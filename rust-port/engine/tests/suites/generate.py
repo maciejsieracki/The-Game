@@ -6,14 +6,18 @@ process state and do not use paths relative to the crate root are included as mo
 (`#[path]`) in several groups tests/suites/gNN.rs, i.e. several binaries instead of
 hundreds. Unsafe files stay standalone targets: detected ones (`crate::`, also in files
 loaded through `mod`) or those listed in MANUAL_STANDALONE.
-Slow targets (SLOW_TESTS) are standalone with `test = false`: the main CI step
-(`cargo test --all-targets`) neither builds nor runs them, and a separate step in
-rust-engine.yml always runs them.
+Slow files (SLOW_TESTS) are all modules of ONE slow binary `suite_slow`
+(tests/suites/slow.rs, `test = false`): the main CI step (`cargo test --all-targets`)
+neither builds nor runs it, and a separate step in rust-engine.yml always runs it
+(with the exceptions below). A slow file that cannot be a module (detected `crate::`)
+stays a standalone target with `test = false` and gets its own step lines in
+rust-engine.yml; that is the only exception (p6_d4_relief_seeds, `crate::` in canon.rs).
 
-The group of a file depends only on its name (sha256 hash with a salt, modulo
+The group of a main file depends only on its name (sha256 hash with a salt, modulo
 GROUP_COUNT). Adding, removing or renaming a file therefore changes at most one group
 (two for a rename), and README and Cargo.toml only when the list of standalone
-targets changes.
+targets changes. A new slow file changes SLOW_TESTS (a manual, measured entry) and
+tests/suites/slow.rs only.
 
 Usage (from rust-port/engine):
     python3 tests/suites/generate.py          # write: groups, README, block in Cargo.toml
@@ -62,11 +66,14 @@ MANUAL_STANDALONE = {
     "p6_m07b4_q4": "wywoływany przez skrypt mutacji (`cargo test --test p6_m07b4_q4`, mutate_m07b4_q4.py); nazwa targetu zachowana",
 }
 
-# Slow targets: stem -> (solo run time in seconds, reason). Measured locally on 2026-12-24 with
+# Slow files: stem -> (solo run time in seconds, reason). Measured locally on 2026-12-24 with
 # `--test-threads=1` on a shared 4-core machine: the sum of the case times of each file (see the
-# README). Each one is a standalone target with `test = false`: `cargo test --all-targets` skips it,
-# and a separate CI step runs it. Tests are not changed (no #[ignore]).
+# README). Each one is a module of the slow binary `suite_slow` (tests/suites/slow.rs, `test = false`),
+# unless it is detected as needing its own crate root (`crate::`): then it stays a standalone
+# target with `test = false`. `cargo test --all-targets` skips both, and a separate CI step runs
+# them. Tests are not changed (no #[ignore]).
 # Measured 2026-12-24 (1 thread, solo sum of cases per file): 11 files >= 60 s, the next one 54.4 s.
+SLOW_GROUP = "slow"  # tests/suites/slow.rs -> binary suite_slow (test = false)
 SLOW_THRESHOLD_S = 60
 SLOW_TESTS = {
     "p4_1i6_dlugi": (211.2, "suma przypadkow solo, pomiar lokalny"),
@@ -125,20 +132,29 @@ def crate_root_source(stem):
 
 
 def standalone_reasons(stems):
-    """stem -> reason: the manual list, slow targets, and files which need their own crate root (detected)."""
+    """stem -> reason: the manual list, detected files which need their own crate root, and slow
+    files which need one (`test = false` standalone). Other slow files are in suite_slow, see slow_stems()."""
     for stem, (secs, _) in SLOW_TESTS.items():
         if secs < SLOW_THRESHOLD_S:
             raise SystemExit(f"SLOW_TESTS: {stem} takes {secs} s, below the entry threshold of {SLOW_THRESHOLD_S} s")
+    missing = sorted((set(MANUAL_STANDALONE) | set(SLOW_TESTS)) - set(stems))
+    if missing:
+        raise SystemExit(f"MANUAL_STANDALONE/SLOW_TESTS: no tests/*.rs file for: {', '.join(missing)}")
     reasons = {}
     for stem in stems:
         source = crate_root_source(stem)
         if source is not None:
             reasons[stem] = f"wykryte: `crate::` w {source.relative_to(ENGINE).as_posix()} wymaga korzenia crate'a tego pliku"
-    slow = {s: f"wolny, {secs} s solo; `test = false`, osobny krok CI: {why}" for s, (secs, why) in SLOW_TESTS.items()}
-    missing = sorted((set(MANUAL_STANDALONE) | set(SLOW_TESTS)) - set(stems))
-    if missing:
-        raise SystemExit(f"MANUAL_STANDALONE/SLOW_TESTS: no tests/*.rs file for: {', '.join(missing)}")
+    slow = {
+        s: f"wolny, {secs} s solo; `test = false`, osobny krok CI (wyjątek od suite_slow): {reasons[s]}"
+        for s, (secs, _) in SLOW_TESTS.items() if s in reasons
+    }
     return {**reasons, **MANUAL_STANDALONE, **slow}
+
+
+def slow_stems(standalone):
+    """Slow files that are modules of suite_slow: SLOW_TESTS minus the standalone slow targets."""
+    return sorted(s for s in SLOW_TESTS if s not in standalone)
 
 
 def top_level_stems():
@@ -207,10 +223,14 @@ def render_readme(groups, standalone):
         "",
         "## Wolne testy (osobny krok CI)",
         "",
-        "Wpisy `SLOW_TESTS` w generate.py: samodzielny target z `test = false` w sekcji GENERATED Cargo.toml.",
-        "`cargo test --all-targets` (krok „All engine targets”) go nie buduje ani nie uruchamia.",
-        "Krok „Slow engine targets” w rust-engine.yml (Linux i Windows) uruchamia go zawsze",
-        "(`if: always() && !cancelled()`), a krok „Clippy (slow targets)” lintuje go osobnym wywołaniem `--test`.",
+        "Wpisy `SLOW_TESTS` w generate.py. Wolne pliki bez `crate::` są modułami JEDNEGO targetu",
+        f"`suite_{SLOW_GROUP}` (`tests/suites/{SLOW_GROUP}.rs`, `test = false`). Wyjątek: wolny plik z `crate::`",
+        "zostaje samodzielnym targetem `test = false` (tabela „Samodzielne targety” poniżej).",
+        "`cargo test --all-targets` (krok „All engine targets”) nie buduje ani nie uruchamia żadnego z nich.",
+        "Krok „Slow engine targets” w rust-engine.yml (Linux i Windows) uruchamia `suite_slow` i wyjątki zawsze",
+        "(`if: always() && !cancelled()`), a krok „Clippy (slow targets)” lintuje je osobnym wywołaniem `--test`.",
+        f"Dodanie wolnego pliku: wpis w SLOW_TESTS (zmierzony czas), plik w `tests/suites/{SLOW_GROUP}.rs`; Cargo.toml,",
+        "kroki CI i mapa bramek bez zmian (wołają `--test suite_slow`), chyba że plik jest wyjątkiem z `crate::`.",
         "Strażnik suite_guard czerwieni, gdy wolny target nie ma dokładnie jednego kroku testów i jednego clippy "
         "na Linuksie i na Windows, gdy w kroku wolnym stoi nie-wolny target, gdy wolny stoi w kroku głównym, "
         "albo gdy wolny target należy też do grupy.",
@@ -242,7 +262,7 @@ def render_readme(groups, standalone):
     return "\n".join(out) + "\n"
 
 
-def render_cargo_block(groups, standalone):
+def render_cargo_block(groups, standalone, slow):
     out = [BEGIN, "# Testy: autotests wyłączone; każdy target jawnie. Lista generowana."]
     for s in sorted(standalone):
         if s in SLOW_TESTS:
@@ -253,6 +273,11 @@ def render_cargo_block(groups, standalone):
         out.append("")
     for g in groups:
         out += ["[[test]]", f'name = "suite_{g}"', f'path = "tests/suites/{g}.rs"', ""]
+    if slow:
+        out += [
+            "# slow group: test = false, so `cargo test --all-targets` skips it; own CI step (suite_slow)",
+            "[[test]]", f'name = "suite_{SLOW_GROUP}"', f'path = "tests/suites/{SLOW_GROUP}.rs"', "test = false", "",
+        ]
     out.append(END)
     return "\n".join(out) + "\n"
 
@@ -268,13 +293,16 @@ def splice_cargo(text, block):
 def build():
     stems = top_level_stems()
     standalone = standalone_reasons(stems)
-    groups = group_stems(stems, standalone)
+    slow = slow_stems(standalone)
+    # Slow modules are excluded from the main groups; main files keep their groups (hash of the name).
+    groups = group_stems(stems, {**standalone, **{s: SLOW_GROUP for s in slow}})
     files = {}
     for g, gs in groups.items():
         files[SUITES / f"{g}.rs"] = render_group(g, gs)
+    files[SUITES / f"{SLOW_GROUP}.rs"] = render_group(SLOW_GROUP, slow)
     files[SUITES / "README.md"] = render_readme(groups, standalone)
     cargo_text = CARGO.read_text(encoding="utf-8")
-    files[CARGO] = splice_cargo(cargo_text, render_cargo_block(groups, standalone))
+    files[CARGO] = splice_cargo(cargo_text, render_cargo_block(groups, standalone, slow))
     return files
 
 

@@ -24,10 +24,14 @@ Stare nazwy: przed zgrupowaniem każdy plik był osobnym targetem `<stem>`. Logi
 
 ## Wolne testy (osobny krok CI)
 
-Wpisy `SLOW_TESTS` w generate.py: samodzielny target z `test = false` w sekcji GENERATED Cargo.toml.
-`cargo test --all-targets` (krok „All engine targets”) go nie buduje ani nie uruchamia.
-Krok „Slow engine targets” w rust-engine.yml (Linux i Windows) uruchamia go zawsze
-(`if: always() && !cancelled()`), a krok „Clippy (slow targets)” lintuje go osobnym wywołaniem `--test`.
+Wpisy `SLOW_TESTS` w generate.py. Wolne pliki bez `crate::` są modułami JEDNEGO targetu
+`suite_slow` (`tests/suites/slow.rs`, `test = false`). Wyjątek: wolny plik z `crate::`
+zostaje samodzielnym targetem `test = false` (tabela „Samodzielne targety” poniżej).
+`cargo test --all-targets` (krok „All engine targets”) nie buduje ani nie uruchamia żadnego z nich.
+Krok „Slow engine targets” w rust-engine.yml (Linux i Windows) uruchamia `suite_slow` i wyjątki zawsze
+(`if: always() && !cancelled()`), a krok „Clippy (slow targets)” lintuje je osobnym wywołaniem `--test`.
+Dodanie wolnego pliku: wpis w SLOW_TESTS (zmierzony czas), plik w `tests/suites/slow.rs`; Cargo.toml,
+kroki CI i mapa bramek bez zmian (wołają `--test suite_slow`), chyba że plik jest wyjątkiem z `crate::`.
 Strażnik suite_guard czerwieni, gdy wolny target nie ma dokładnie jednego kroku testów i jednego clippy na Linuksie i na Windows, gdy w kroku wolnym stoi nie-wolny target, gdy wolny stoi w kroku głównym, albo gdy wolny target należy też do grupy.
 Próg wejścia: 60 s solo (pomiar lokalny).
 
@@ -53,22 +57,17 @@ Pomiar CI układu po zmianie: NIE WYKONANO (wymaga push; poza tą rundą).
 | --- | --- |
 | `ai_turn` | wykryte: `crate::` w tests/ai_turn.rs wymaga korzenia crate'a tego pliku |
 | `bridge_contract` | CI i tests/bridge_contract.cjs uruchamiają `cargo test --test bridge_contract` (D5-38); nazwa targetu bez zmian |
-| `p4_1i6_dlugi` | wolny, 211.2 s solo; `test = false`, osobny krok CI: suma przypadkow solo, pomiar lokalny |
 | `p4_1j_general_target_vectors` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
 | `p4_1j_planned_march_bounds` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
 | `p4_1j_planned_march_pin_vectors` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
 | `p4_1j_planned_march_state` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
 | `p4_364_render_frame` | wykryte: `crate::` w tests/common/render_session.rs wymaga korzenia crate'a tego pliku |
 | `p4_371_reselect` | wykryte: `crate::` w tests/common/render_session.rs wymaga korzenia crate'a tego pliku |
-| `p4_407_fq_speed_bridge` | wolny, 110.5 s solo; `test = false`, osobny krok CI: suma przypadkow solo, pomiar lokalny |
 | `p4_417a_manual_body_vectors` | zależy od liczby wątków (available_parallelism, thread::scope) |
 | `p4_save_load_bridge` | wykryte: `crate::` w tests/common/render_session.rs wymaga korzenia crate'a tego pliku |
 | `p6_combat_harness` | wywoływany przez skrypt mutacji (`cargo test --test p6_combat_harness`); nazwa targetu zachowana |
 | `p6_combat_nan_inf` | wywoływany przez skrypt mutacji (`cargo test --test p6_combat_nan_inf`); nazwa targetu zachowana |
-| `p6_d4_golden_maps_168x120` | wolny, 176.3 s solo; `test = false`, osobny krok CI: suma przypadkow solo, pomiar lokalny |
-| `p6_d4_relief_seeds` | wolny, 230.0 s solo; `test = false`, osobny krok CI: 24 przypadki, suma solo, pomiar lokalny; wczesniej w glownym kroku |
-| `p6_d4_start_city_names` | wolny, 119.7 s solo; `test = false`, osobny krok CI: suma przypadkow solo, pomiar lokalny |
-| `p6_k5loop_wiring_a_pin` | wolny, 147.6 s solo; `test = false`, osobny krok CI: suma przypadkow solo, pomiar lokalny |
+| `p6_d4_relief_seeds` | wolny, 230.0 s solo; `test = false`, osobny krok CI (wyjątek od suite_slow): wykryte: `crate::` w tests/p6_d4_relief_seeds_vectors/canon.rs wymaga korzenia crate'a tego pliku |
 | `p6_m07a_grow` | ustawia env CIV_RIVER_PROFILE i czyta/zeruje globalny profil rzek (stan procesu) |
 | `p6_m07b2_coast` | wywoływany przez skrypt mutacji (`cargo test --test p6_m07b2_coast`); nazwa targetu zachowana |
 | `p6_m07b2_edges` | wywoływany przez skrypt mutacji (`cargo test --test p6_m07b2_edges`); nazwa targetu zachowana |
@@ -79,10 +78,6 @@ Pomiar CI układu po zmianie: NIE WYKONANO (wymaga push; poza tą rundą).
 | `p6_repin_wojna_2_r4_save` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
 | `p6_repin_wojna_3_hook` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
 | `p6_repin_wojna_d_nav` | ustawia globalne nadpisanie war_all_in_capital (stan procesu) |
-| `p6_sesja_ai_b` | wolny, 124.6 s solo; `test = false`, osobny krok CI: suma przypadkow solo, pomiar lokalny |
-| `p6_sesja_ai_c_players` | wolny, 78.0 s solo; `test = false`, osobny krok CI: suma przypadkow solo, pomiar lokalny |
-| `p6_ustaw_adv_a` | wolny, 125.8 s solo; `test = false`, osobny krok CI: suma przypadkow solo, pomiar lokalny |
-| `p6_ustaw_trudnosc_a` | wolny, 83.2 s solo; `test = false`, osobny krok CI: suma przypadkow solo, pomiar lokalny |
 | `p6_wire_war_state` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
 | `p6_wire_war_state_snapshot` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
 | `p6_zapis_erawar_save` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
@@ -90,7 +85,6 @@ Pomiar CI układu po zmianie: NIE WYKONANO (wymaga push; poza tą rundą).
 | `p6_zapis_migracje_snapshot_flags` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
 | `p6_zapis_migracje_snapshot_load` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
 | `parity_suite` | CI uruchamia `cargo test --test parity_suite`; nazwa targetu bez zmian |
-| `r3d_bitwa_dto_kontrakt` | wolny, 65.8 s solo; `test = false`, osobny krok CI: suma przypadkow solo, pomiar lokalny |
 | `r3d_podswietlenie_budowy` | wykryte: `crate::` w tests/common/render_session.rs wymaga korzenia crate'a tego pliku |
 | `r3d_sejw_stan_3d` | wykryte: `crate::` w tests/common/render_session.rs wymaga korzenia crate'a tego pliku |
 | `replay` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |

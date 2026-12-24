@@ -85,14 +85,37 @@ class GroupAssignment(unittest.TestCase):
 
 
 class SlowTargets(unittest.TestCase):
-    def test_slow_target_is_standalone_with_test_false(self):
+    def test_slow_files_are_in_suite_slow_or_standalone_with_test_false(self):
         stems = generate.top_level_stems()
         standalone = generate.standalone_reasons(stems)
-        block = generate.render_cargo_block(generate.group_stems(stems, standalone), standalone)
-        for slow in generate.SLOW_TESTS:
-            entry = (f'name = "{slow}"\npath = "tests/{slow}.rs"\ntest = false\n')
-            self.assertIn(entry, block)
-            self.assertIn(slow, standalone)
+        slow = generate.slow_stems(standalone)
+        block = generate.render_cargo_block(generate.group_stems(stems, standalone), standalone, slow)
+        self.assertIn(
+            f'name = "suite_{generate.SLOW_GROUP}"\npath = "tests/suites/{generate.SLOW_GROUP}.rs"\ntest = false\n',
+            block)
+        for name in generate.SLOW_TESTS:
+            if name in standalone:
+                # Standalone slow target: only when detected or listed as an exception, with test = false.
+                self.assertIn(f'name = "{name}"\npath = "tests/{name}.rs"\ntest = false\n', block)
+                self.assertNotIn(name, slow)
+            else:
+                self.assertIn(name, slow)
+                self.assertNotIn(f'name = "{name}"', block)
+
+    def test_slow_group_holds_every_slow_file_without_crate_root(self):
+        stems = generate.top_level_stems()
+        standalone = generate.standalone_reasons(stems)
+        slow = generate.slow_stems(standalone)
+        self.assertEqual(sorted(set(slow) | (set(standalone) & set(generate.SLOW_TESTS))), sorted(generate.SLOW_TESTS))
+        self.assertEqual(set(slow) & set(standalone), set())
+        for stem in slow:
+            self.assertIsNone(generate.crate_root_source(stem), stem)
+
+    def test_slow_group_renders_path_modules_of_each_slow_file(self):
+        text = generate.render_group(generate.SLOW_GROUP, ["alpha", "beta"])
+        self.assertIn('#[path = "../alpha.rs"]\nmod alpha;', text)
+        self.assertIn('#[path = "../beta.rs"]\nmod beta;', text)
+        self.assertIn("suite_slow", text)
 
     def test_slow_threshold_is_enforced(self):
         saved = dict(generate.SLOW_TESTS)
@@ -110,12 +133,14 @@ class RealTree(unittest.TestCase):
     def test_detected_files_are_not_in_groups(self):
         stems = generate.top_level_stems()
         standalone = generate.standalone_reasons(stems)
-        grouped = {s for g in generate.group_stems(stems, standalone).values() for s in g}
+        slow = generate.slow_stems(standalone)
+        grouped = {s for g in generate.group_stems(stems, {**standalone, **{s: "slow" for s in slow}}).values() for s in g}
         for stem in ("r3d_sejw_stan_3d", "save_load", "ai_turn"):
             self.assertIn("crate::", standalone[stem])
             self.assertNotIn(stem, grouped)
-        self.assertEqual(grouped | set(standalone), set(stems))
+        self.assertEqual(grouped | set(slow) | set(standalone), set(stems))
         self.assertFalse(grouped & set(generate.SLOW_TESTS))
+        self.assertFalse(set(slow) & set(standalone))
 
 
 if __name__ == "__main__":

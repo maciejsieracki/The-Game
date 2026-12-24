@@ -3,9 +3,11 @@
 //! Each `tests/*.rs` file must belong to exactly one CI step:
 //! - main: a standalone `[[test]]` target (without `test = false`), or a module of one
 //!   of the groups `tests/suites/gNN.rs` (`#[path = "../<file>.rs"]`);
-//! - slow: a `[[test]]` target with `test = false` (an entry in SLOW_TESTS in generate.py),
-//!   which rust-engine.yml runs in its own step (`cargo test --test <file>`) and lints in
-//!   its own step (`cargo clippy --test <file>`), on Linux and Windows.
+//! - slow: a module of the group `tests/suites/slow.rs` (target `suite_slow`, `test = false`),
+//!   or a standalone `[[test]]` target with `test = false` (the exception: a file with its own
+//!   crate root). Both are entries in SLOW_TESTS in generate.py. rust-engine.yml runs them in
+//!   their own step (`cargo test --test suite_slow` / `--test <file>`) and lints them in their
+//!   own step (`cargo clippy ...`), on Linux and Windows.
 //!
 //! A file without registration, a registration pointing at a missing file, a group without
 //! a Cargo target, a file in two steps at once, a main target in the slow CI step, a slow
@@ -87,6 +89,23 @@ struct Layout {
     slow_listed: BTreeSet<String>,
 }
 
+/// Stems of the top-level `tests/<stem>.rs` paths of a Cargo path set (subdirectories excluded).
+fn stems_of(paths: &BTreeSet<String>) -> BTreeSet<String> {
+    paths
+        .iter()
+        .filter_map(|p| p.strip_prefix("tests/")?.strip_suffix(".rs"))
+        .filter(|s| !s.contains('/'))
+        .map(str::to_owned)
+        .collect()
+}
+
+/// Cargo target name of a group file, as rust-engine.yml passes it to `--test`:
+/// `tests/suites/slow.rs` -> `suite_slow`.
+fn group_target(group: &str) -> Option<String> {
+    let name = group.strip_prefix("tests/suites/")?.strip_suffix(".rs")?;
+    Some(format!("suite_{name}"))
+}
+
 /// Occurrences of `stem` after `--test` in the `tool` lines of `job`, across all its steps.
 fn ci_count(runs: &[CiRun], job: &str, tool: CiTool, stem: &str) -> usize {
     runs.iter()
@@ -101,26 +120,44 @@ fn check(layout: &Layout) -> Result<(), String> {
     let mut problems: Vec<String> = Vec::new();
     let mut ci_problems: Vec<String> = Vec::new();
 
-    let all_standalone: BTreeSet<String> = layout
-        .cargo_paths
-        .iter()
-        .filter_map(|p| p.strip_prefix("tests/")?.strip_suffix(".rs"))
-        .filter(|s| !s.contains('/'))
-        .map(str::to_owned)
+    let all_standalone: BTreeSet<String> = stems_of(&layout.cargo_paths);
+    let slow_standalone: BTreeSet<String> = stems_of(&layout.slow_paths);
+    let standalone: BTreeSet<String> = all_standalone
+        .difference(&slow_standalone)
+        .cloned()
         .collect();
-    let slow: BTreeSet<String> = layout
-        .slow_paths
-        .iter()
-        .filter_map(|p| p.strip_prefix("tests/")?.strip_suffix(".rs"))
-        .filter(|s| !s.contains('/'))
-        .map(str::to_owned)
+
+    // A group whose Cargo target has `test = false` is the slow group (tests/suites/slow.rs);
+    // every other group is a main group.
+    let slow_group_files: BTreeSet<String> = layout
+        .group_members
+        .keys()
+        .filter(|g| layout.slow_paths.contains(*g))
+        .cloned()
         .collect();
-    let standalone: BTreeSet<String> = all_standalone.difference(&slow).cloned().collect();
+    let slow_grouped: BTreeSet<String> = slow_group_files
+        .iter()
+        .filter_map(|g| layout.group_members.get(g))
+        .flatten()
+        .cloned()
+        .collect();
+    let main_grouped: BTreeSet<String> = layout
+        .group_members
+        .iter()
+        .filter(|(g, _)| !slow_group_files.contains(*g))
+        .flat_map(|(_, members)| members.iter().cloned())
+        .collect();
     let grouped: BTreeSet<String> = layout.group_members.values().flatten().cloned().collect();
+    // Slow CI targets as rust-engine.yml names them: standalone slow stems and `suite_<name>` per slow group.
+    let slow: BTreeSet<String> = slow_standalone
+        .iter()
+        .cloned()
+        .chain(slow_group_files.iter().filter_map(|g| group_target(g)))
+        .collect();
 
     for stem in &layout.top_level {
-        let in_main = standalone.contains(stem) || grouped.contains(stem);
-        let in_slow = slow.contains(stem);
+        let in_main = standalone.contains(stem) || main_grouped.contains(stem);
+        let in_slow = slow_standalone.contains(stem) || slow_grouped.contains(stem);
         if !in_main && !in_slow {
             problems.push(format!(
                 "tests/{stem}.rs nie ma rejestracji (ani [[test]], ani w grupie tests/suites)"
@@ -150,11 +187,27 @@ fn check(layout: &Layout) -> Result<(), String> {
         }
     }
 
-    // generate.py's SLOW_TESTS is the source of truth: test = false in Cargo.toml must match it exactly.
-    if layout.slow_listed != slow {
+    // generate.py's SLOW_TESTS is the source of truth: the slow files (modules of the slow group
+    // plus standalone slow targets) must match it exactly.
+    let slow_files: BTreeSet<String> = slow_standalone
+        .iter()
+        .chain(slow_grouped.iter())
+        .cloned()
+        .collect();
+    if layout.slow_listed != slow_files {
         problems.push(format!(
-            "SLOW_TESTS in generate.py {:?} differs from test = false targets in Cargo.toml {:?}",
-            layout.slow_listed, slow
+            "SLOW_TESTS in generate.py {:?} differs from test = false targets in Cargo.toml and the slow group {:?}",
+            layout.slow_listed, slow_files
+        ));
+    }
+    // A file in two groups is registered twice (the generator never writes this; a hand edit can).
+    let mut group_count: BTreeMap<&str, usize> = BTreeMap::new();
+    for member in layout.group_members.values().flatten() {
+        *group_count.entry(member.as_str()).or_default() += 1;
+    }
+    for (stem, count) in group_count.iter().filter(|(_, n)| **n > 1) {
+        problems.push(format!(
+            "tests/{stem}.rs zarejestrowany dwa razy (w {count} grupach)"
         ));
     }
 
@@ -398,6 +451,21 @@ fn slow_ci_runs(stem: &str) -> Vec<CiRun> {
             ]
         })
         .collect()
+}
+
+/// `consistent()` plus the slow group `suite_slow` (tests/suites/slow.rs, `test = false`) with one
+/// module `slow_a`; CI runs the group in its own steps on both systems.
+fn with_slow_group() -> Layout {
+    let mut layout = consistent();
+    layout.top_level.insert("slow_a".to_owned());
+    layout.cargo_paths.insert("tests/suites/slow.rs".to_owned());
+    layout.slow_paths.insert("tests/suites/slow.rs".to_owned());
+    layout
+        .group_members
+        .insert("tests/suites/slow.rs".to_owned(), set(&["slow_a"]));
+    layout.slow_listed.insert("slow_a".to_owned());
+    layout.ci_runs = slow_ci_runs("suite_slow");
+    layout
 }
 
 /// `consistent()` plus one slow target `slow_one`, registered in its own CI steps.
@@ -663,6 +731,95 @@ fn guard_registration_problem_points_to_generator_not_workflow() {
     let err = check(&layout).expect_err("an unregistered file must fail");
     assert!(err.contains("python3 tests/suites/generate.py"), "{err}");
     assert!(!err.contains("rust-engine.yml"), "{err}");
+}
+
+#[test]
+fn guard_accepts_slow_group_run_by_ci_on_both_systems() {
+    assert_eq!(check(&with_slow_group()), Ok(()));
+}
+
+#[test]
+fn guard_rejects_slow_group_without_ci_step() {
+    let mut layout = with_slow_group();
+    layout.ci_runs.clear();
+    let err = check(&layout).expect_err("the slow group without a CI step must fail");
+    assert!(
+        err.contains("slow target suite_slow: needs `cargo test --test suite_slow` in its own CI step on linux (found 0)"),
+        "{err}"
+    );
+    assert!(err.contains("rust-engine.yml"), "{err}");
+}
+
+#[test]
+fn guard_rejects_slow_group_in_main_step() {
+    let mut layout = with_slow_group();
+    layout.ci_runs.push(CiRun::new(
+        "linux",
+        "All engine targets",
+        CiTool::Test,
+        &["suite_slow"],
+    ));
+    let err = check(&layout).expect_err("the slow group in a main step must fail");
+    assert!(
+        err.contains("slow target suite_slow in main step 'All engine targets' (job linux)"),
+        "{err}"
+    );
+}
+
+#[test]
+fn guard_rejects_slow_module_run_by_its_own_name() {
+    // Mutation of rust-engine.yml: `--test slow_a` added to the slow step next to `--test suite_slow`
+    // (a module of the group is not a Cargo target, and running it twice would repeat its tests).
+    let mut layout = with_slow_group();
+    layout.ci_runs.push(
+        CiRun::new("linux", "Slow engine targets", CiTool::Test, &["slow_a"])
+            .with_condition("always() && !cancelled()"),
+    );
+    let err = check(&layout).expect_err("a slow module named as a target must fail");
+    assert!(
+        err.contains(
+            "slow step 'Slow engine targets' (job linux) runs slow_a, which is not a slow target"
+        ),
+        "{err}"
+    );
+}
+
+#[test]
+fn guard_rejects_slow_module_also_in_main_group() {
+    let mut layout = with_slow_group();
+    layout
+        .group_members
+        .get_mut("tests/suites/g01.rs")
+        .expect("grupa g01")
+        .insert("slow_a".to_owned());
+    let err = check(&layout).expect_err("a slow module also in a main group must fail");
+    assert!(
+        err.contains("tests/slow_a.rs belongs to both the main and the slow CI step"),
+        "{err}"
+    );
+}
+
+#[test]
+fn guard_rejects_slow_module_missing_from_slow_list() {
+    let mut layout = with_slow_group();
+    layout.slow_listed.remove("slow_a");
+    let err = check(&layout).expect_err("a slow module without a SLOW_TESTS entry must fail");
+    assert!(err.contains("differs from test = false targets"), "{err}");
+}
+
+#[test]
+fn guard_rejects_file_in_two_groups() {
+    // Hand edit: `a` (member of g01 in consistent()) is listed in g02 as well (the generator writes one group per file).
+    let mut layout = consistent();
+    layout.cargo_paths.insert("tests/suites/g02.rs".to_owned());
+    layout
+        .group_members
+        .insert("tests/suites/g02.rs".to_owned(), set(&["a"]));
+    let err = check(&layout).expect_err("a file in two groups must fail");
+    assert!(
+        err.contains("tests/a.rs zarejestrowany dwa razy (w 2 grupach)"),
+        "{err}"
+    );
 }
 
 #[test]

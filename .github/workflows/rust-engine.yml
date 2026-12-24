@@ -85,21 +85,21 @@ jobs:
       - name: All engine targets
         run: cargo test --locked --all-targets --no-fail-fast
 
-      # Slow targets (test = false, SLOW_TESTS in tests/suites/generate.py) are not
-      # built or run by the step above. This step runs them on every run, also when
+      # Slow targets (test = false: suite_slow and p6_d4_relief_seeds, which needs its own
+      # crate root; SLOW_TESTS in tests/suites/generate.py) are not built or run by the step above. This step runs them on every run, also when
       # the step above failed; only a cancelled job skips it.
       - name: Slow engine targets
         if: always() && !cancelled()
-        run: cargo test --locked --test p4_1i6_dlugi --test p6_d4_golden_maps_168x120 --test p6_k5loop_wiring_a_pin --test p6_ustaw_adv_a --test p6_sesja_ai_b --test p6_d4_start_city_names --test p4_407_fq_speed_bridge --test p6_ustaw_trudnosc_a --test p6_sesja_ai_c_players --test r3d_bitwa_dto_kontrakt --test p6_d4_relief_seeds --no-fail-fast
+        run: cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast
 
       - name: Clippy
         if: success() || failure()
         run: cargo clippy --locked --all-targets -- -D warnings
 
-      # Clippy --all-targets skips test = false targets, so the slow target is linted here.
+      # Clippy --all-targets skips test = false targets, so the slow targets are linted here.
       - name: Clippy (slow targets)
         if: success() || failure()
-        run: cargo clippy --locked --test p4_1i6_dlugi --test p6_d4_golden_maps_168x120 --test p6_k5loop_wiring_a_pin --test p6_ustaw_adv_a --test p6_sesja_ai_b --test p6_d4_start_city_names --test p4_407_fq_speed_bridge --test p6_ustaw_trudnosc_a --test p6_sesja_ai_c_players --test r3d_bitwa_dto_kontrakt --test p6_d4_relief_seeds -- -D warnings
+        run: cargo clippy --locked --test suite_slow --test p6_d4_relief_seeds -- -D warnings
 
       - name: Benchmark profile compile
         if: success() || failure()
@@ -207,21 +207,21 @@ jobs:
       - name: All engine targets
         run: cargo test --locked --all-targets --no-fail-fast
 
-      # Slow targets (test = false, SLOW_TESTS in tests/suites/generate.py) are not
-      # built or run by the step above. This step runs them on every run, also when
+      # Slow targets (test = false: suite_slow and p6_d4_relief_seeds, which needs its own
+      # crate root; SLOW_TESTS in tests/suites/generate.py) are not built or run by the step above. This step runs them on every run, also when
       # the step above failed; only a cancelled job skips it.
       - name: Slow engine targets
         if: always() && !cancelled()
-        run: cargo test --locked --test p4_1i6_dlugi --test p6_d4_golden_maps_168x120 --test p6_k5loop_wiring_a_pin --test p6_ustaw_adv_a --test p6_sesja_ai_b --test p6_d4_start_city_names --test p4_407_fq_speed_bridge --test p6_ustaw_trudnosc_a --test p6_sesja_ai_c_players --test r3d_bitwa_dto_kontrakt --test p6_d4_relief_seeds --no-fail-fast
+        run: cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast
 
       - name: Clippy
         if: success() || failure()
         run: cargo clippy --locked --all-targets -- -D warnings
 
-      # Clippy --all-targets skips test = false targets, so the slow target is linted here.
+      # Clippy --all-targets skips test = false targets, so the slow targets are linted here.
       - name: Clippy (slow targets)
         if: success() || failure()
-        run: cargo clippy --locked --test p4_1i6_dlugi --test p6_d4_golden_maps_168x120 --test p6_k5loop_wiring_a_pin --test p6_ustaw_adv_a --test p6_sesja_ai_b --test p6_d4_start_city_names --test p4_407_fq_speed_bridge --test p6_ustaw_trudnosc_a --test p6_sesja_ai_c_players --test r3d_bitwa_dto_kontrakt --test p6_d4_relief_seeds -- -D warnings
+        run: cargo clippy --locked --test suite_slow --test p6_d4_relief_seeds -- -D warnings
 
       - name: Benchmark profile compile
         if: success() || failure()
