@@ -147,6 +147,8 @@ jobs:
   windows:
     name: Native Windows parity, tests, clippy and benchmarks
     runs-on: windows-latest
+    # 90 min is unchanged. The job time after the suite_slow split is not measured yet: it needs a CI
+    # run after the push (D5 GRUPY-STABILNE, criterion G8). Change the limit only on that measurement.
     timeout-minutes: 90
     defaults:
       run:

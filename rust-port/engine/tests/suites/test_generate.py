@@ -111,6 +111,11 @@ class SlowTargets(unittest.TestCase):
         for stem in slow:
             self.assertIsNone(generate.crate_root_source(stem), stem)
 
+    def test_slow_tests_keys_are_in_alphabetical_order(self):
+        # Merge rule (README, "Wolne testy"): the order keeps two added slow files apart in git.
+        keys = list(generate.SLOW_TESTS)
+        self.assertEqual(keys, sorted(keys))
+
     def test_slow_group_renders_path_modules_of_each_slow_file(self):
         text = generate.render_group(generate.SLOW_GROUP, ["alpha", "beta"])
         self.assertIn('#[path = "../alpha.rs"]\nmod alpha;', text)

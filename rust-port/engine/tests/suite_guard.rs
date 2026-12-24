@@ -9,11 +9,15 @@
 //!   their own step (`cargo test --test suite_slow` / `--test <file>`) and lints them in their
 //!   own step (`cargo clippy ...`), on Linux and Windows.
 //!
+//! Each OS job also runs `cargo test --all-targets` in exactly one main step: that line is what
+//! puts every main target into CI (a narrowed command such as `--lib` would leave the main
+//! targets out without any other check noticing), and it must not appear in a slow step.
+//!
 //! A file without registration, a registration pointing at a missing file, a group without
 //! a Cargo target, a file in two steps at once, a main target in the slow CI step, a slow
-//! target in a main CI step, or a slow target missing from its step on one of the two OSes
-//! fails this test. Fix: `python3 tests/suites/generate.py` from rust-port/engine; a slow
-//! target also needs its step lines in rust-engine.yml.
+//! target in a main CI step, a slow target missing from its step on one of the two OSes, or
+//! a missing or narrowed `--all-targets` line fails this test. Fix: `python3 tests/suites/generate.py`
+//! from rust-port/engine; a slow target also needs its step lines in rust-engine.yml.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -45,7 +49,8 @@ enum CiTool {
 }
 
 /// One `cargo test` or `cargo clippy` line of rust-engine.yml: its job, its step name, the
-/// step's `if:` condition (empty when absent) and the stems given with `--test`.
+/// step's `if:` condition (empty when absent), the stems given with `--test` and whether the
+/// line has `--all-targets`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct CiRun {
     job: String,
@@ -53,6 +58,7 @@ struct CiRun {
     condition: String,
     tool: CiTool,
     stems: Vec<String>,
+    all_targets: bool,
 }
 
 impl CiRun {
@@ -63,6 +69,7 @@ impl CiRun {
             condition: String::new(),
             tool,
             stems: stems.iter().map(|s| (*s).to_owned()).collect(),
+            all_targets: false,
         }
     }
 
@@ -70,6 +77,19 @@ impl CiRun {
         self.condition = condition.to_owned();
         self
     }
+
+    fn with_all_targets(mut self) -> Self {
+        self.all_targets = true;
+        self
+    }
+}
+
+/// The main `cargo test --all-targets` step of each OS job, as rust-engine.yml has it.
+fn main_ci_runs() -> Vec<CiRun> {
+    SLOW_OSES
+        .iter()
+        .map(|os| CiRun::new(os, "All engine targets", CiTool::Test, &[]).with_all_targets())
+        .collect()
 }
 
 /// Registration state read from the file tree, Cargo.toml and rust-engine.yml.
@@ -223,6 +243,12 @@ fn check(layout: &Layout) -> Result<(), String> {
                 run.step, run.job, run.condition
             ));
         }
+        if slow_step && run.all_targets {
+            ci_problems.push(format!(
+                "slow step '{}' (job {}) runs `--all-targets`; the main step already runs every main target, so this line repeats it",
+                run.step, run.job
+            ));
+        }
         for stem in &run.stems {
             let is_slow = slow.contains(stem);
             if slow_step && !is_slow {
@@ -237,6 +263,26 @@ fn check(layout: &Layout) -> Result<(), String> {
                     run.step, run.job
                 ));
             }
+        }
+    }
+
+    // `cargo test --all-targets` in a main step is what runs every main target in CI. A narrowed
+    // command (`--lib`) passes every other check, so each OS needs exactly one such line.
+    for os in SLOW_OSES {
+        let main_all_targets = layout
+            .ci_runs
+            .iter()
+            .filter(|r| {
+                r.job == os
+                    && r.tool == CiTool::Test
+                    && r.all_targets
+                    && !r.step.to_lowercase().contains(SLOW_STEP_MARK)
+            })
+            .count();
+        if main_all_targets != 1 {
+            ci_problems.push(format!(
+                "job {os}: needs exactly one `cargo test --all-targets` in a main step (found {main_all_targets})"
+            ));
         }
     }
 
@@ -325,6 +371,7 @@ fn parse_ci_runs(workflow: &str) -> Vec<CiRun> {
             condition: condition.clone(),
             tool,
             stems,
+            all_targets: line.contains("--all-targets"),
         });
     }
     runs
@@ -432,6 +479,7 @@ fn consistent() -> Layout {
         top_level: set(&["a", "b", "solo"]),
         cargo_paths: set(&["tests/solo.rs", "tests/suites/g01.rs"]),
         group_members,
+        ci_runs: main_ci_runs(),
         ..Layout::default()
     }
 }
@@ -464,7 +512,7 @@ fn with_slow_group() -> Layout {
         .group_members
         .insert("tests/suites/slow.rs".to_owned(), set(&["slow_a"]));
     layout.slow_listed.insert("slow_a".to_owned());
-    layout.ci_runs = slow_ci_runs("suite_slow");
+    layout.ci_runs.extend(slow_ci_runs("suite_slow"));
     layout
 }
 
@@ -475,7 +523,7 @@ fn with_slow_target() -> Layout {
     layout.cargo_paths.insert("tests/slow_one.rs".to_owned());
     layout.slow_paths.insert("tests/slow_one.rs".to_owned());
     layout.slow_listed.insert("slow_one".to_owned());
-    layout.ci_runs = slow_ci_runs("slow_one");
+    layout.ci_runs.extend(slow_ci_runs("slow_one"));
     layout
 }
 
@@ -805,6 +853,88 @@ fn guard_rejects_slow_module_missing_from_slow_list() {
     layout.slow_listed.remove("slow_a");
     let err = check(&layout).expect_err("a slow module without a SLOW_TESTS entry must fail");
     assert!(err.contains("differs from test = false targets"), "{err}");
+}
+
+#[test]
+fn parse_ci_runs_marks_lines_with_all_targets() {
+    let yml = "jobs:\n  linux:\n    steps:\n      - name: All engine targets\n        run: cargo test --locked --all-targets --no-fail-fast\n      - name: Public parity\n        run: cargo test --locked --test parity_suite\n";
+    let runs = parse_ci_runs(yml);
+    assert_eq!(runs.len(), 2);
+    assert!(runs[0].all_targets);
+    assert!(!runs[1].all_targets);
+}
+
+#[test]
+fn guard_rejects_main_step_without_all_targets() {
+    // Mutation: `cargo test --all-targets` -> `cargo test --lib` in the main step on Linux.
+    let mut layout = consistent();
+    for run in layout.ci_runs.iter_mut().filter(|r| r.job == "linux") {
+        run.all_targets = false;
+    }
+    let err = check(&layout).expect_err("a main step without --all-targets must fail");
+    assert!(
+        err.contains(
+            "job linux: needs exactly one `cargo test --all-targets` in a main step (found 0)"
+        ),
+        "{err}"
+    );
+    assert!(!err.contains("job windows"), "{err}");
+    assert!(err.contains("rust-engine.yml"), "{err}");
+}
+
+#[test]
+fn guard_rejects_two_all_targets_lines_in_main_steps() {
+    let mut layout = consistent();
+    layout.ci_runs.push(
+        CiRun::new("windows", "All engine targets (again)", CiTool::Test, &[]).with_all_targets(),
+    );
+    let err = check(&layout).expect_err("two --all-targets lines in main steps must fail");
+    assert!(
+        err.contains(
+            "job windows: needs exactly one `cargo test --all-targets` in a main step (found 2)"
+        ),
+        "{err}"
+    );
+}
+
+#[test]
+fn guard_rejects_all_targets_in_slow_step() {
+    let mut layout = with_slow_target();
+    layout.ci_runs.push(
+        CiRun::new("linux", "Slow engine targets", CiTool::Test, &[])
+            .with_condition("always() && !cancelled()")
+            .with_all_targets(),
+    );
+    let err = check(&layout).expect_err("--all-targets in the slow step must fail");
+    assert!(
+        err.contains("slow step 'Slow engine targets' (job linux) runs `--all-targets`"),
+        "{err}"
+    );
+}
+
+#[test]
+fn guard_rejects_real_main_step_narrowed_to_lib() {
+    // Mutation of the real rust-engine.yml, applied in memory (the file is not changed): the
+    // main step `cargo test --locked --all-targets` becomes `--lib` on both OSes.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut layout = read_layout(root);
+    let workflow = fs::read_to_string(root.join("../../.github/workflows/rust-engine.yml"))
+        .expect("rust-engine.yml czytelny");
+    let mutant = workflow.replace(
+        "cargo test --locked --all-targets --no-fail-fast",
+        "cargo test --locked --lib --no-fail-fast",
+    );
+    assert_ne!(mutant, workflow, "the mutation must change the file");
+    layout.ci_runs = parse_ci_runs(&mutant);
+    let err = check(&layout).expect_err("a main step narrowed to --lib must fail");
+    assert!(
+        err.contains("job linux: needs exactly one `cargo test --all-targets`"),
+        "{err}"
+    );
+    assert!(
+        err.contains("job windows: needs exactly one `cargo test --all-targets`"),
+        "{err}"
+    );
 }
 
 #[test]

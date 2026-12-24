@@ -73,20 +73,27 @@ MANUAL_STANDALONE = {
 # target with `test = false`. `cargo test --all-targets` skips both, and a separate CI step runs
 # them. Tests are not changed (no #[ignore]).
 # Measured 2026-12-24 (1 thread, solo sum of cases per file): 11 files >= 60 s, the next one 54.4 s.
+# Keys are in ALPHABETICAL order (keep it so when adding). Two branches that add slow files conflict
+# in this block only when the new names are neighbours in that order. Resolve such a conflict by hand:
+# keep BOTH lines, sorted, then run `python3 tests/suites/generate.py`. Dropping a line in a resolution
+# is silent: that file then becomes a main-group module (the guard still passes), so check the list.
 SLOW_GROUP = "slow"  # tests/suites/slow.rs -> binary suite_slow (test = false)
 SLOW_THRESHOLD_S = 60
 SLOW_TESTS = {
     "p4_1i6_dlugi": (211.2, "suma przypadkow solo, pomiar lokalny"),
-    "p6_d4_golden_maps_168x120": (176.3, "suma przypadkow solo, pomiar lokalny"),
-    "p6_k5loop_wiring_a_pin": (147.6, "suma przypadkow solo, pomiar lokalny"),
-    "p6_ustaw_adv_a": (125.8, "suma przypadkow solo, pomiar lokalny"),
-    "p6_sesja_ai_b": (124.6, "suma przypadkow solo, pomiar lokalny"),
-    "p6_d4_start_city_names": (119.7, "suma przypadkow solo, pomiar lokalny"),
     "p4_407_fq_speed_bridge": (110.5, "suma przypadkow solo, pomiar lokalny"),
-    "p6_ustaw_trudnosc_a": (83.2, "suma przypadkow solo, pomiar lokalny"),
-    "p6_sesja_ai_c_players": (78.0, "suma przypadkow solo, pomiar lokalny"),
-    "r3d_bitwa_dto_kontrakt": (65.8, "suma przypadkow solo, pomiar lokalny"),
+    "p6_d4_golden_maps_168x120": (176.3, "suma przypadkow solo, pomiar lokalny"),
+    # Source: 10-operator-r1.md (R1 local measurement, 2026-12-24): sum of the 24 cases, 1 thread,
+    # 230,0 s; the wall time of the whole binary with 4 threads was 101 s. The 279 s in the dispatch
+    # of round 3 was not reproduced locally (Evaluator r1 and Operator r1 both failed to reproduce it).
     "p6_d4_relief_seeds": (230.0, "24 przypadki, suma solo, pomiar lokalny; wczesniej w glownym kroku"),
+    "p6_d4_start_city_names": (119.7, "suma przypadkow solo, pomiar lokalny"),
+    "p6_k5loop_wiring_a_pin": (147.6, "suma przypadkow solo, pomiar lokalny"),
+    "p6_sesja_ai_b": (124.6, "suma przypadkow solo, pomiar lokalny"),
+    "p6_sesja_ai_c_players": (78.0, "suma przypadkow solo, pomiar lokalny"),
+    "p6_ustaw_adv_a": (125.8, "suma przypadkow solo, pomiar lokalny"),
+    "p6_ustaw_trudnosc_a": (83.2, "suma przypadkow solo, pomiar lokalny"),
+    "r3d_bitwa_dto_kontrakt": (65.8, "suma przypadkow solo, pomiar lokalny"),
 }
 
 
@@ -231,9 +238,14 @@ def render_readme(groups, standalone):
         "(`if: always() && !cancelled()`), a krok „Clippy (slow targets)” lintuje je osobnym wywołaniem `--test`.",
         f"Dodanie wolnego pliku: wpis w SLOW_TESTS (zmierzony czas), plik w `tests/suites/{SLOW_GROUP}.rs`; Cargo.toml,",
         "kroki CI i mapa bramek bez zmian (wołają `--test suite_slow`), chyba że plik jest wyjątkiem z `crate::`.",
+        "`SLOW_TESTS` jest w porządku alfabetycznym. Konflikt git w tym bloku (dwie gałęzie dodały wolne pliki w "
+        "sąsiednich miejscach) rozwiązuje się RĘCZNIE: zostawić obie linie, posortowane, potem "
+        "`python3 tests/suites/generate.py`. Linia usunięta przy rozwiązaniu po cichu przenosi plik do grupy "
+        "głównej, a strażnik tego nie widzi, więc po scaleniu sprawdź listę.",
         "Strażnik suite_guard czerwieni, gdy wolny target nie ma dokładnie jednego kroku testów i jednego clippy "
         "na Linuksie i na Windows, gdy w kroku wolnym stoi nie-wolny target, gdy wolny stoi w kroku głównym, "
-        "albo gdy wolny target należy też do grupy.",
+        "albo gdy wolny target należy też do grupy. Osobno sprawdza, że każdy OS ma dokładnie jedną linię "
+        "`cargo test --all-targets` w kroku niewolnym (bez niej główne targety nie biegną w CI).",
         f"Próg wejścia: {SLOW_THRESHOLD_S} s solo (pomiar lokalny).",
         "",
         "## Koszt przebudowy",

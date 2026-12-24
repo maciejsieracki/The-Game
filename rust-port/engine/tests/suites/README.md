@@ -32,7 +32,8 @@ Krok „Slow engine targets” w rust-engine.yml (Linux i Windows) uruchamia `su
 (`if: always() && !cancelled()`), a krok „Clippy (slow targets)” lintuje je osobnym wywołaniem `--test`.
 Dodanie wolnego pliku: wpis w SLOW_TESTS (zmierzony czas), plik w `tests/suites/slow.rs`; Cargo.toml,
 kroki CI i mapa bramek bez zmian (wołają `--test suite_slow`), chyba że plik jest wyjątkiem z `crate::`.
-Strażnik suite_guard czerwieni, gdy wolny target nie ma dokładnie jednego kroku testów i jednego clippy na Linuksie i na Windows, gdy w kroku wolnym stoi nie-wolny target, gdy wolny stoi w kroku głównym, albo gdy wolny target należy też do grupy.
+`SLOW_TESTS` jest w porządku alfabetycznym. Konflikt git w tym bloku (dwie gałęzie dodały wolne pliki w sąsiednich miejscach) rozwiązuje się RĘCZNIE: zostawić obie linie, posortowane, potem `python3 tests/suites/generate.py`. Linia usunięta przy rozwiązaniu po cichu przenosi plik do grupy głównej, a strażnik tego nie widzi, więc po scaleniu sprawdź listę.
+Strażnik suite_guard czerwieni, gdy wolny target nie ma dokładnie jednego kroku testów i jednego clippy na Linuksie i na Windows, gdy w kroku wolnym stoi nie-wolny target, gdy wolny stoi w kroku głównym, albo gdy wolny target należy też do grupy. Osobno sprawdza, że każdy OS ma dokładnie jedną linię `cargo test --all-targets` w kroku niewolnym (bez niej główne targety nie biegną w CI).
 Próg wejścia: 60 s solo (pomiar lokalny).
 
 ## Koszt przebudowy
