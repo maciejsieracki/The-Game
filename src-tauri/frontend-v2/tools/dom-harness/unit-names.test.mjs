@@ -2,7 +2,8 @@
 // (R-CLAUDE-D5-I18N-LISTA-ARMII-20261224, criteria A2, A3, A6). The REAL modules are bundled with esbuild
 // (`tools/dom-harness/build.mjs`, the same emulation of Vite as the other harnesses) and run in a child process with jsdom.
 // Mutation (must turn this test red): in src/ui/engineTextKeys.ts `unitTypeDisplay` returns the typeId; or the
-// `tryT` argument of cameraFocusPanels.ts `armyEntries` is replaced by `() => undefined`.
+// `tryT` argument of cameraFocusPanels.ts `armyEntries` is replaced by `() => undefined`; or the aria-label of the
+// ⓘ button in src/ui/armyListHud.ts uses `a.unitTypeId` instead of `a.unitTypeName ?? a.unitTypeId`.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -78,8 +79,12 @@ test('EN: army list, hex panel and attack window show the English unit names', a
   assert.ok(en.hexUnits[0].includes('Archer ('), en.hexUnits[0]);
   assert.ok(en.hexPower.some((x) => x.includes('Archer')), `field power row: ${en.hexPower.join(' | ')}`);
   assert.ok(en.attackWindow[0].includes('Archer'), en.attackWindow[0]);
+  // A2: the aria-label of the ⓘ button names the unit in the UI language (EN: the English name, not the engine typeId).
+  assert.ok(en.armyCardLabels.includes('Open unit card Archer'), `ⓘ labels: ${en.armyCardLabels.join(' | ')}`);
+  assert.ok(en.armyCardLabels.includes('Open unit card Chinese horseman'), en.armyCardLabels.join(' | '));
+  assert.ok(en.armyCardLabels.includes('Open unit card Tajemnicza jednostka'), 'unknown typeId: engine text in the label (K4)');
   // Visible texts only: `armyTypeIds` are engine values (PL by design) and are checked in the A3 test.
-  const visible = JSON.stringify([en.armyNames, en.armyMeta, en.hexUnits, en.hexPower, en.attackWindow]);
+  const visible = JSON.stringify([en.armyNames, en.armyMeta, en.armyCardLabels, en.hexUnits, en.hexPower, en.attackWindow]);
   for (const pl of ['Łucznik', 'Wojownik', 'Jeździec chiński']) {
     assert.ok(!visible.includes(pl), `no PL name „${pl}” in the visible EN text`);
   }
@@ -103,6 +108,9 @@ test('PL: the same places show the PL names character for character', async () =
   assert.ok(pl.armyMeta.includes('Łucznik, Wojownik'), pl.armyMeta.join(' | '));
   assert.ok(pl.hexUnits[0].includes('Łucznik ('), pl.hexUnits[0]);
   assert.ok(pl.attackWindow[0].includes('Łucznik'), pl.attackWindow[0]);
+  // A2/A3: the ⓘ label keeps the PL typeId character for character.
+  assert.ok(pl.armyCardLabels.includes('Otwórz kartę jednostki Łucznik'), pl.armyCardLabels.join(' | '));
+  assert.ok(pl.armyCardLabels.includes('Otwórz kartę jednostki Jeździec chiński'), pl.armyCardLabels.join(' | '));
 });
 
 test('language switch: EN → PL → EN draws the same EN texts again', async () => {

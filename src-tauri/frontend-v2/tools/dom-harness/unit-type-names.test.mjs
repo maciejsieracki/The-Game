@@ -18,15 +18,18 @@ const tryTFor = (lang) => {
 const tryEn = tryTFor('en');
 const tryPl = tryTFor('pl');
 
+/** typeIds without an EN key; the completeness check runs on whatever list it is given (here: units.json). */
+const missingEnKeys = (ids) => ids.filter((id) => tryEn(unitTypeKey(id)) === undefined);
+
 test('A5: every typeId of units.json has an EN key (a new type without a key is red)', () => {
-  assert.equal(typeIds.length, 75, 'units.json holds 75 types (update the test deliberately if the catalogue grows)');
-  const missing = typeIds.filter((id) => tryEn(unitTypeKey(id)) === undefined);
+  assert.ok(typeIds.length > 0, 'units.json is read and is not empty');
+  const missing = missingEnKeys(typeIds);
   assert.deepEqual(missing, [], `no EN key for: ${missing.join(', ')}`);
 });
 
-test('A5: a unit type added to units.json without a key is reported as missing', () => {
+test('A5: a type added to the units.json list without a key is reported as missing (the check itself)', () => {
   const added = 'Nowa jednostka testowa';
-  assert.equal(tryEn(unitTypeKey(added)), undefined);
+  assert.deepEqual(missingEnKeys([...typeIds, added]), [added], 'the added type is the only one reported');
   assert.equal(unitTypeDisplay(tryEn, added), added, 'the engine value is shown until the key exists (K4)');
 });
 

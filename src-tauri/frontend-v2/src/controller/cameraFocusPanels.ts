@@ -138,6 +138,7 @@ export function armyEntries(rendered: RenderSessionSnapshot): ArmyListEntry[] {
     return {
       id: String(lead.id),
       unitTypeId: lead.typeId,
+      unitTypeName: typeName(lead.typeId),
       name,
       unitCount: stack.length,
       hexLabel: `(${lead.hex.q}, ${lead.hex.r})`,

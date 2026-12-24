@@ -40,10 +40,13 @@ const texts = (root: ParentNode, selector: string): string[] =>
 function collect(): Record<string, unknown> {
   const rendered = snapshot();
 
-  const hud = createArmyListHud({ getArmies: () => armyEntries(rendered), onSelectArmy: () => undefined });
+  // onOpenUnitCard is set so that the ⓘ buttons (with their aria-label) are rendered.
+  const hud = createArmyListHud({ getArmies: () => armyEntries(rendered), onSelectArmy: () => undefined, onOpenUnitCard: () => undefined });
   hud.show();
   const armyNames = texts(hud.el, '.sl-name');
   const armyMeta = texts(hud.el, '.al-meta');
+  // aria-label of the ⓘ button (A2): the unit name in the UI language, not the engine typeId.
+  const armyCardLabels = [...hud.el.querySelectorAll('.sl-unit-card-btn')].map((b) => b.getAttribute('aria-label') ?? '');
   hud.destroy();
 
   const doc = document.createElement('div');
@@ -71,7 +74,7 @@ function collect(): Record<string, unknown> {
   hideCityAttackChoice();
 
   const armyTypeIds = armyEntries(rendered).map((a) => a.unitTypeId ?? '');
-  return { armyNames, armyMeta, armyTypeIds, hexUnits, hexPower, attackWindow };
+  return { armyNames, armyMeta, armyCardLabels, armyTypeIds, hexUnits, hexPower, attackWindow };
 }
 
 /** Runs the three places in EN, PL and EN again; the runner prints the result as JSON. */

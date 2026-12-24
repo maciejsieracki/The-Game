@@ -143,7 +143,7 @@
       "plik_src": "ui/armyListHud.ts",
       "wzorzec": "  name: string;",
       "klasa": "d",
-      "dowod": "Runda 6 (R-CLAUDE-D5-I18N-LISTA-ARMII-20261224, F1 rundy 5). Nazwa stosu w liście armii: controller/cameraFocusPanels.ts armyEntries → unitTypeDisplay(tryT, typeId) (ui/engineTextKeys.ts), klucz data-unit-<slug> w locales/en/data.ftl dla 75 typów z rust-port/engine/data/units.json „Jednostka”; ×N i etykieta stosu mieszanego zachowane. PL: typeId znak w znak; nieznany typ: typeId. Dowód: src/ui/unitTypeNames.test.mjs (A1, A3–A5), tools/dom-harness/unit-names.test.mjs (EN/PL/powrót, A6)."
+      "dowod": "Runda 6 (R-CLAUDE-D5-I18N-LISTA-ARMII-20261224, F1 rundy 5). Nazwa stosu w liście armii: controller/cameraFocusPanels.ts armyEntries → unitTypeDisplay(tryT, typeId) (ui/engineTextKeys.ts), klucz data-unit-<slug> w locales/en/data.ftl dla 75 typów z rust-port/engine/data/units.json „Jednostka”; ×N i etykieta stosu mieszanego zachowane. PL: typeId znak w znak; nieznany typ: typeId. Dowód: tools/dom-harness/unit-type-names.test.mjs (A1, A3–A5), tools/dom-harness/unit-names.test.mjs (EN/PL/powrót, A6)."
     },
     {
       "dto": "ArmyListEntry",
@@ -155,13 +155,22 @@
       "dowod": "Runda 6 (lista-armii, F1 rundy 5). Lista typów w stosie mieszanym: armyEntries → types.map(typeName).join(', ') (controller/cameraFocusPanels.ts), te same klucze data-unit-* co w polu name. Dowód: tools/dom-harness/unit-names.test.mjs (EN „Archer, Warrior”, PL „Łucznik, Wojownik”)."
     },
     {
+      "dto": "ArmyListEntry",
+      "pole": "unitTypeName",
+      "typ": "string (opcjonalne)",
+      "plik_src": "ui/armyListHud.ts",
+      "wzorzec": "  unitTypeName?: string;",
+      "klasa": "d",
+      "dowod": "Runda 6 (lista-armii, A2). Nazwa typu w języku UI dla aria-label przycisku ⓘ: controller/cameraFocusPanels.ts armyEntries → unitTypeName = unitTypeDisplay(tryT, typeId) (ui/engineTextKeys.ts). PL: typeId znak w znak. Dowód: tools/dom-harness/unit-names.test.mjs (aria-label ⓘ: EN „Open unit card Archer”, PL „Otwórz kartę jednostki Łucznik”)."
+    },
+    {
       "dto": "FrameUnit",
       "pole": "typeId",
       "typ": "string",
       "plik_src": "controller/cameraFocusPanels.ts",
       "wzorzec": "  typeId: string;",
       "klasa": "d",
-      "dowod": "Runda 6 (lista-armii, F1 rundy 5). Pole UnitViewDto.typeId (units.json „Jednostka”) czytane przez armyEntries: wyświetlane jako nazwa/metaLine przez unitTypeDisplay (klasa d). Wysyłane do silnika i używane jako klucz ikony pozostają typeId (unitTypeId, A3). Dowód: src/ui/unitTypeNames.test.mjs, tools/dom-harness/unit-names.test.mjs."
+      "dowod": "Runda 6 (lista-armii, F1 rundy 5). Pole UnitViewDto.typeId (units.json „Jednostka”) czytane przez armyEntries: wyświetlane jako nazwa/metaLine przez unitTypeDisplay (klasa d). Wysyłane do silnika i używane jako klucz ikony pozostają typeId (unitTypeId, A3). Dowód: tools/dom-harness/unit-type-names.test.mjs, tools/dom-harness/unit-names.test.mjs."
     },
     {
       "dto": "OwnerLabel",
