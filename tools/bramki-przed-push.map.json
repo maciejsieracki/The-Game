@@ -96,7 +96,8 @@
       "cargo": true,
       "polecenia": [
         ["cargo", "fmt", "--all", "--", "--check"],
-        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"]
+        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"],
+        ["cargo", "clippy", "--locked", "--test", "p4_1i6_dlugi", "--test", "p6_d4_golden_maps_168x120", "--test", "p6_k5loop_wiring_a_pin", "--test", "p6_ustaw_adv_a", "--test", "p6_sesja_ai_b", "--test", "p6_d4_start_city_names", "--test", "p4_407_fq_speed_bridge", "--test", "p6_ustaw_trudnosc_a", "--test", "p6_sesja_ai_c_players", "--test", "r3d_bitwa_dto_kontrakt", "--test", "p6_d4_relief_seeds", "--", "-D", "warnings"]
       ]
     },
     "engine-testy": {
@@ -104,7 +105,10 @@
       "szybka": false,
       "katalog": "rust-port/engine",
       "cargo": true,
-      "polecenia": [["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]]
+      "polecenia": [
+        ["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"],
+        ["cargo", "test", "--locked", "--test", "p4_1i6_dlugi", "--test", "p6_d4_golden_maps_168x120", "--test", "p6_k5loop_wiring_a_pin", "--test", "p6_ustaw_adv_a", "--test", "p6_sesja_ai_b", "--test", "p6_d4_start_city_names", "--test", "p4_407_fq_speed_bridge", "--test", "p6_ustaw_trudnosc_a", "--test", "p6_sesja_ai_c_players", "--test", "r3d_bitwa_dto_kontrakt", "--test", "p6_d4_relief_seeds", "--no-fail-fast"]
+      ]
     },
     "view-model-clippy": {
       "opis": "fmt i clippy -D warnings view-model (rust-lint.yml)",

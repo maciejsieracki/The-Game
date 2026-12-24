@@ -49,3 +49,7 @@ R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agen
 1. G6: próg 5% bez zmian. Pomiary lokalne (+4,8%, +5,4%, +6,0% przy szumie ok. 10%) nie rozstrzygają, powtórki lokalnej nie robimy. Rozstrzyga dział pomiarem w CI po pushu: suma kroków „All engine targets” + „Slow engine targets” wobec kroku „All engine targets” przed zmianą. Punkt odniesienia (zielone przebiegi): Linux 51582413349 = 23 min 08 s, 51581401167 = 27 min 01 s; Windows 51581401167 = 50 min 06 s. Wynik trafi do meldunku o integracji; przekroczenie ponad rozrzut punktów odniesienia zgłasza dział orkiestratorowi. W Final Control G6 opisz jako NIEROZSTRZYGNIĘTE LOKALNIE; to nie jest powód FAIL ani DECISION_REQUIRED.
 2. Dział dołączył aktualny wip. Konflikty były tylko w plikach generowanych (g*.rs, README); rozwiązane generatorem, `--check` i strażnik zielone. Scalenie jest częścią ocenianego stanu.
 3. Trailery z argumentów Workflow są prawidłowe, brak decyzji.
+
+## DOPISEK DZIAŁU D5 — wpis w mapie bramek (24.12, w trakcie Final Control)
+
+CI 29d8b2d75: test K2 mapy bramek czerwony, bo po dołączeniu wip dwa nowe kroki rust-engine.yml nie miały odpowiednika w tools/bramki-przed-push.map.json. Dodane te same polecenia do bramek `engine-testy` i `engine-clippy` (plik poza allowlistą, konieczny). Przy dopisywaniu wolnego testu trzeba zmienić także te dwa wpisy; test mapy to wymusza.
