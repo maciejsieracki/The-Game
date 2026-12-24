@@ -105,11 +105,14 @@ test('DOM events reach invoke(gpu3d_input) with the fixture payloads and are cou
   for (const [type, e] of KEY_SESSION) win.fire(type, e);
   await tick();
   assert.ok(calls.every((c) => c.cmd === 'gpu3d_input'));
-  assert.deepEqual(
-    plain(calls.map((c) => c.args.input)),
-    FIXTURE
-  );
-  assert.deepEqual(plain(win.civMap3dInput.stats()), { sent: FIXTURE.length, ok: FIXTURE.length, err: 0, lastError: null });
+  // Each arrow goes out a second time for the `main` window; testdata/map-keys.json has the payload of the copy.
+  const sent = plain(calls.map((c) => c.args.input));
+  const isCopy = (i) => i.key.startsWith('Arrow') && 'code' in i;
+  assert.deepEqual(sent.filter((i) => !('key' in i && isCopy(i))), FIXTURE);
+  const arrows = FIXTURE.filter((i) => i.kind === 'keyDown' && i.key.startsWith('Arrow')).map((i) => i.key);
+  assert.deepEqual(sent.filter((i) => 'key' in i && isCopy(i)).map((i) => i.key), arrows);
+  const total = FIXTURE.length + arrows.length;
+  assert.deepEqual(plain(win.civMap3dInput.stats()), { sent: total, ok: total, err: 0, lastError: null });
 });
 
 // The Rust tests of `gpu3d/map_click.rs` replay the payloads into the window loop.

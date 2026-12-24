@@ -28,14 +28,14 @@ use super::{UI_WINDOW_LABEL, WINDOW_LABEL};
 pub const CITY_PICK_EVENT: &str = "map3d://city-pick";
 
 /// What the web gives `showCityUnitPick`, and what `main` needs to refuse a
-/// choice the game has moved past.
+/// choice of another game or of a unit that is gone. An end of turn leaves the
+/// choice open with these values, as in the web.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CityPick {
     /// Number of the click ([`CityPickGate`]).
     pub id: u64,
     pub session_generation: u64,
-    pub turn: u32,
     pub city_id: u64,
     pub city_name: String,
     pub city_population: u32,
@@ -60,7 +60,7 @@ impl CityPick {
     /// `frame` of the same state; `None` when the frame lacks one of them.
     #[must_use]
     pub fn new(
-        (id, session_generation, turn): (u64, u64, u32),
+        (id, session_generation): (u64, u64),
         city: &PlayableCity,
         unit_ids: Vec<u64>,
         unit_id: u64,
@@ -75,7 +75,6 @@ impl CityPick {
         Some(Self {
             id,
             session_generation,
-            turn,
             city_id: city.id.get(),
             city_name: city.name.clone(),
             city_population: city.population,

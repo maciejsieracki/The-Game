@@ -31,6 +31,7 @@ import { createMapViewClient, EVENT_MAP_VIEW_CHANGED } from './controller/mapVie
 import { createMapViewToggle } from './ui/mapViewToggle.ts';
 import { createCameraFocus } from './controller/cameraFocus.ts';
 import { createCityPick } from './controller/cityPick.ts';
+import { listenMapPress } from './controller/mapPress.ts';
 import { createMapStateRefresh } from './controller/mapStateEvents.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
@@ -314,20 +315,19 @@ async function boot(): Promise<void> {
       if (cityPick.active) cityPick.close(true);
       else if (is3dGame()) focusPanels.dismissSelection();
     },
-    endTurn: () => {
-      void endTurn.run();
-      if (endTurn.busy) cityPick.close(true);
-    },
+    endTurn: () => { void endTurn.run(); },
   });
   // Click on an own city with units in the 3D window.
   const cityPick = createCityPick({
     transport: tauriTransport,
-    canUse: () => is3dGame() && !saveLoad.busy && !endTurn.busy,
+    canUse: () => is3dGame() && !saveLoad.busy,
+    turnEnd: () => endTurn.running,
     sessionGeneration: () => activeGeneration,
     panels: focusPanels,
     openCityPanel,
   });
   listenMapKeys(tauriTransport, is3dGame);
+  listenMapPress({ transport: tauriTransport, sessionGeneration: () => activeGeneration, panels: focusPanels });
   // Orders given in the 3D window refresh the view in place.
   let refreshSession: (state: SessionState, rendered: RenderSessionSnapshot) => void = () => {};
   const mapState = createMapStateRefresh({
@@ -348,7 +348,6 @@ async function boot(): Promise<void> {
     // Generacja i próba bieżącej sesji (ustawiane przy CreateSession i LoadGame); zamknięte na czas tej prezentacji.
     const sessionGeneration = activeGeneration;
     const attempt = activeAttempt;
-    cityPick.close(false);
     focusPanels.unmount();
     const unsupported = Array.isArray(state.params?.unsupportedFeatures)
       ? state.params.unsupportedFeatures.map(String).join('\n')
@@ -430,6 +429,7 @@ async function boot(): Promise<void> {
         if (!shouldPresentRenderResult(loadAttempt, latestStartAttempt, outcome.sessionGeneration, outcome.rendered)) return;
         activeGeneration = outcome.sessionGeneration;
         activeAttempt = loadAttempt;
+        cityPick.close(false); // `resetStuckInteractiveState`, `:9705`
         presentSession(outcome.state, outcome.rendered, 'session-notice-loaded');
       },
     });
@@ -597,6 +597,7 @@ async function boot(): Promise<void> {
             }
             activeGeneration = sessionGeneration;
             activeAttempt = attempt;
+            cityPick.close(false);
             flow?.hideNewGameFlow();
             flow = null;
             startLock.unlock();

@@ -51,6 +51,16 @@ pub struct MapClick {
     pub drag: bool,
 }
 
+/// What a button does over the map.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum MapMouse {
+    /// The page got a `pointerdown`, of any button. In the web it closes the
+    /// side lists before the map sees it (`ui/hudPanelDismiss.ts:17-31`).
+    Press,
+    /// A left release (`mouseup`).
+    Release(MapClick),
+}
+
 /// `mouseDownX` / `mouseDownY` (`main.ts:32205-32216`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ClickTracker {
@@ -58,20 +68,21 @@ pub struct ClickTracker {
 }
 
 impl ClickTracker {
-    /// Follows the button inputs; `Some` for a left release. A release with no
-    /// press seen by the map is nothing: the press was outside the window, was
-    /// cancelled, or a battle covered the map (`covered`) at either end.
+    /// Follows the button inputs; `Some` for a press and a left release. A
+    /// release with no press seen by the map is nothing: the press was outside
+    /// the window, was cancelled, or a battle covered the map (`covered`) at
+    /// either end. A press on the battle is nothing either.
     pub fn on_input(
         &mut self,
         input: &WindowInput,
         rig: &CameraRig,
         covered: bool,
-    ) -> Option<MapClick> {
+    ) -> Option<MapMouse> {
         match *input {
             // Any button: the web `mousedown` does not check it.
             WindowInput::MouseDown { x, y, .. } => {
                 self.down = (!covered).then(|| rig.css_point(x, y));
-                None
+                self.down.map(|_| MapMouse::Press)
             }
             WindowInput::MouseRelease { button, x, y } => {
                 let (dx, dy) = self.down.take()?;
@@ -80,7 +91,7 @@ impl ClickTracker {
                 }
                 let (x, y) = rig.css_point(x, y);
                 let drag = (x - dx).hypot(y - dy) >= DRAG_THRESHOLD_PX;
-                Some(MapClick { x, y, drag })
+                Some(MapMouse::Release(MapClick { x, y, drag }))
             }
             WindowInput::MouseUp => {
                 self.down = None;
@@ -172,7 +183,7 @@ pub fn run_click(
             unit_id,
         }) => {
             let (city, generation) = (city.clone(), scene.generation());
-            let number = (pick_id, generation, adapter.state().turn);
+            let number = (pick_id, generation);
             // The shown frame may be older than the state.
             let get = EngineCommand::GetRenderFrame {
                 seat: None,
@@ -554,7 +565,7 @@ mod tests {
         test_open_battle, test_reload_world, test_scene, test_to_main, test_world, tick_frame,
         LoopStats, World,
     };
-    use crate::gpu3d::state_event::STATE_EVENT;
+    use crate::gpu3d::state_event::{PRESS_EVENT, STATE_EVENT};
     use crate::gpu3d::surface::SurfacePhase;
     use crate::gpu3d::window_keys::MapKey;
     use crate::gpu3d::{parse_input, Gpu3dHandle, SurfaceSlot, UI_WINDOW_LABEL, WINDOW_LABEL};
@@ -1394,7 +1405,7 @@ mod tests {
         let mut frame = frame.clone();
         let city = w.read(|s| s.cities[0].clone());
         let percent = |frame: &_| {
-            let pick = CityPick::new((1, 1, 1), &city, vec![SCOUT, WARRIOR], WARRIOR, frame);
+            let pick = CityPick::new((1, 1), &city, vec![SCOUT, WARRIOR], WARRIOR, frame);
             pick.expect("pick").unit_health_percent
         };
         assert_eq!(percent(&frame), Some(hp));
@@ -1499,6 +1510,29 @@ mod tests {
         assert_eq!(w.answer(&refused), None);
         w.click(ROME);
         assert_eq!(number(&w.events(), "open"), third + 1);
+    }
+
+    /// N under the choice: the turn ends, the choice stays (web `advanceSeat`,
+    /// `main.ts:43815`, never closes it) and the unit is there to be selected.
+    #[test]
+    fn an_end_of_turn_leaves_the_city_pick_open() {
+        let mut w = Window::load(&save(), 1.0);
+        w.click(ROME);
+        let pick = w.events().remove(0)["pick"].take();
+        let turn = w.read(|s| s.turn);
+        let r = send(&w.engine, EngineCommand::AdvanceTurn);
+        let generation = r.session_generation.expect("generation");
+        w.handle.send(LoopCmd::SessionChanged { generation });
+        assert!(reloaded(w.frame()));
+        assert_eq!(w.read(|s| s.turn), turn + 1);
+        assert_eq!(pick["sessionGeneration"], json!(generation), "same game");
+        assert_eq!(w.events(), [] as [Value; 0]);
+        assert!(w.handle.stats().city_pick.is_open());
+
+        let closed = json!({ "kind": "cityPickClosed", "id": pick["id"], "focusMap": true });
+        assert_eq!(w.answer(&closed), Some(WINDOW_LABEL));
+        w.select(pick["unitId"].as_u64().expect("unit"));
+        assert!(reloaded(w.click((128, 62))), "it marches");
     }
 
     /// No question: an empty city, a selected unit (it marches), the open
@@ -1699,5 +1733,128 @@ mod tests {
             send_to_main(&mut w.world, &|event| event.name() != lost);
             assert_eq!(w.handle.stats().city_pick.is_open(), open, "{lost}");
         }
+    }
+
+    /// `testdata/map-press.json`: what a gesture on the map tells `main`. The
+    /// node test `main.mapState.test.mjs` gives the events to the real
+    /// `main.ts` with an open army list. `closes` = the web closes the list.
+    #[derive(serde::Deserialize)]
+    struct PressCase {
+        name: String,
+        #[serde(default)]
+        units: Vec<(u64, (i32, i32))>,
+        select: Option<u64>,
+        /// What happens before the gesture; its events do not count.
+        #[serde(default)]
+        before: String,
+        /// The hex under the cursor, `None` = off the map.
+        hex: Option<(i32, i32)>,
+        gesture: Option<String>,
+        #[serde(default)]
+        inputs: Vec<Value>,
+        closes: bool,
+        /// `press`, `state`, or the kind of a [`CITY_PICK_EVENT`].
+        events: Vec<String>,
+    }
+
+    impl Window {
+        /// All unread events in their order, with the session of the first two kinds.
+        fn all_events(&mut self) -> Vec<(String, Option<u64>)> {
+            assert!(self.sent.is_empty());
+            let events = test_to_main(&mut self.world, &self.handle.stats().city_pick);
+            let named = events.iter().map(|event| {
+                let payload = serde_json::to_value(event).expect("event");
+                let name = match event.name() {
+                    PRESS_EVENT => "press",
+                    STATE_EVENT => "state",
+                    _ => payload["kind"].as_str().expect("kind"),
+                };
+                (name.to_owned(), payload["sessionGeneration"].as_u64())
+            });
+            named.collect()
+        }
+    }
+
+    /// Every press on the map tells `main`, before the event of the order and
+    /// also when there is no order; nothing else does.
+    #[test]
+    fn every_press_on_the_map_tells_main_to_close_its_lists() {
+        let cases: Vec<PressCase> =
+            serde_json::from_str(include_str!("testdata/map-press.json")).expect("fixture");
+        for case in cases {
+            let name = &case.name;
+            let mut w = if case.before == "new game" {
+                let engine = new_engine();
+                let params = Default::default();
+                let r = send(&engine, EngineCommand::CreateSession { params });
+                Window::open(engine, r.session_generation.expect("generation"), 1.0)
+            } else {
+                Window::with(&case.units)
+            };
+            if let Some(unit) = case.select {
+                w.select(unit);
+            }
+            match case.before.as_str() {
+                "" | "new game" => {}
+                "pick" => assert_eq!(w.click(ROME), FramePlan::Present),
+                "march" => {
+                    assert!(reloaded(w.click((130, 60))));
+                    assert!(w.gliding());
+                }
+                "panel" => {
+                    w.rig.apply(&WindowInput::SaveFocus);
+                }
+                "battle" => {
+                    test_open_battle(&mut w.world, &battle());
+                    w.tick();
+                }
+                other => panic!("{other}"),
+            }
+            w.all_events();
+            match case.hex {
+                Some(hex) => w.aim(hex),
+                None => w.aim_off_map(),
+            }
+            if let Some(gesture) = &case.gesture {
+                w.gesture(gesture);
+            }
+            for payload in &case.inputs {
+                w.page(payload);
+            }
+            w.drain();
+            let told = w.all_events();
+            let names: Vec<_> = told.iter().map(|(n, _)| n.clone()).collect();
+            assert_eq!(names, case.events, "{name}");
+            assert_eq!(names.iter().any(|n| n == "press"), case.closes, "{name}");
+            let shown = test_scene(&w.world).generation();
+            for (event, session) in told {
+                let named = matches!(event.as_str(), "press" | "state");
+                assert_eq!(session, named.then_some(shown), "{name}: {event}");
+            }
+            // Neither the frames after it nor the end of a glide.
+            w.tick();
+            w.tick();
+            assert_eq!(w.all_events(), [], "{name}: later");
+        }
+    }
+
+    /// The press is told while the button is still down, also with the engine
+    /// busy; on the picture of a replaced game it names that game.
+    #[test]
+    fn a_press_asks_no_engine_and_names_the_shown_game() {
+        let mut w = Window::load(&save(), 1.0);
+        let shown = test_scene(&w.world).generation();
+        let engine = Arc::clone(&w.engine);
+        let busy = engine.lock().expect("engine lock");
+        w.gesture("press");
+        w.drain();
+        assert_eq!(w.all_events(), [("press".to_owned(), Some(shown))]);
+        drop(busy);
+        let text = save().to_string();
+        let r = send(&w.engine, EngineCommand::LoadGame { save: text });
+        assert_ne!(r.session_generation, Some(shown));
+        w.gesture("click");
+        w.drain();
+        assert_eq!(w.all_events(), [("press".to_owned(), Some(shown))]);
     }
 }
