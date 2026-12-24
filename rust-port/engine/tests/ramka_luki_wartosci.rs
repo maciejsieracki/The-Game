@@ -4,6 +4,8 @@
 //! - `overlays.buildHighlight` of founding: 3 hexes from a start city-state (`cities.ts:1303-1305`) and the city
 //!   limit without cities taken from full civilizations (`main.ts:17721`, `cities.ts:1122-1124`);
 //! - `cities[].badge.cityName`: the city-state suffix (`display-names.ts:171`);
+//! - `owners[].isCityState`, `owners[].ringHex` and `cities[].badge.isCapital`: the primary seat is never a
+//!   city-state (`display-names.ts:114`, `main.ts:10373-10384`, `cities.ts:855-859`);
 //! - `overlays.workerFields`: the fields every city works (`main.ts:15432-15448`).
 //!
 //! Expected values: `ramka_luki_vectors/web.json`, written by the generator next to it, which RUNS the pin code.
@@ -174,6 +176,75 @@ fn city_plate_name_has_the_web_city_state_suffix() {
         }
     }
     assert_eq!(suffixes, 2);
+}
+
+/// The web answers "not a city-state" for `ownerId <= 0`, the player. In the port the player is owner 1, so the
+/// frame has to name the primary seat; the viewer does not decide.
+#[test]
+fn the_player_is_never_a_city_state() {
+    let web = web();
+    let base = base(&web);
+    for case in list(&web["ownerSigns"]) {
+        let mut state = base.clone();
+        for (player, civ) in state.players.iter_mut().zip(list(&case["civs"])) {
+            text(civ).clone_into(&mut player.civilization);
+        }
+        let ids = |key: &str| -> Vec<PlayerId> { list(&case[key]).iter().map(owner).collect() };
+        if case["name"] == "no start plan" {
+            state.start_plan = None;
+        } else {
+            let plan = state.start_plan.as_mut().expect("plan");
+            plan.simplified_diplomacy_owners = ids("simplified");
+            plan.typ_city_copy_owners = ids("typCopies");
+            plan.cluster_capital_owner_ids = ids("clusterCapitals");
+        }
+        for (i, at) in (0..).zip(list(&web["signCities"])) {
+            state.cities.push(PlayableCity {
+                id: CityId::new(100 + i),
+                owner_id: PlayerId::new(i + 1),
+                name: format!("Miasto {i}"),
+                position: PositionDto::new(small(&at[0]), small(&at[1])),
+                is_capital: true,
+                population: 1,
+                culture: 0,
+            });
+        }
+        let mut session = PlayableFogSession::for_new_game(&state);
+        session.fog_on = false;
+        let seat = owner(&case["viewer"]);
+        let dto = build_render_frame(&state, &mut session, seat, &RenderUiParams::default());
+        let frame = serde_json::to_value(dto.expect("frame")).expect("json");
+        let got: Value = list(&frame["owners"])
+            .iter()
+            .zip(list(&frame["cities"]))
+            .map(|(o, c)| {
+                assert_eq!(o["ownerId"], c["ownerId"]);
+                assert_eq!(o["isCityState"], c["badge"]["isCityState"]);
+                json!({
+                    "isCityState": o["isCityState"],
+                    "ringHex": o["ringHex"],
+                    "isCapital": c["badge"]["isCapital"],
+                })
+            })
+            .collect();
+        assert_eq!(got, case["byOwner"], "{}", case["name"]);
+    }
+}
+
+#[test]
+fn a_new_session_shows_the_player_as_a_civilization() {
+    let mut game = PlayableGame::new(StartGameParams {
+        seed: 11,
+        ..StartGameParams::default()
+    })
+    .expect("session");
+    game.found_first_city(None).expect("first city");
+    let frame = frame(game.state(), &RenderUiParams::default());
+    let mine = &list(&frame["owners"])[0];
+    assert_eq!(mine["ownerId"], 1);
+    assert_eq!(mine["isCityState"], false);
+    let color = mine["color"].as_u64().expect("color");
+    assert_eq!(mine["ringHex"], format!("#{color:06x}"));
 }
 
 #[test]

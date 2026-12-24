@@ -566,12 +566,16 @@ fn owner_raw(id: PlayerId) -> Result<i64, RenderFrameError> {
 /// without a start plan has none.
 fn city_state_facts(state: &PlayableState) -> Result<CityStateFacts, RenderFrameError> {
     let Some(plan) = state.start_plan.as_ref() else {
-        return Ok(CityStateFacts::default());
+        return Ok(CityStateFacts {
+            primary_seat_id: HUMAN_OWNER_ID,
+            ..CityStateFacts::default()
+        });
     };
     let owners = |ids: &[PlayerId]| -> Result<HashSet<i64>, RenderFrameError> {
         ids.iter().map(|&id| owner_raw(id)).collect()
     };
     Ok(CityStateFacts {
+        primary_seat_id: HUMAN_OWNER_ID,
         simplified_owners: owners(&plan.simplified_diplomacy_owners)?,
         typ_copy_owners: owners(&plan.typ_city_copy_owners)?,
         cluster_capital_owner_ids: owners(&plan.cluster_capital_owner_ids)?,

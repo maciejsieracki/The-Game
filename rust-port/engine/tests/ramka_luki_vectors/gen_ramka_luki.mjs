@@ -9,7 +9,8 @@
 // `game/ai.ts` and `render/cities.ts` (they import the renderer) is cut by unique anchors and run unchanged: aiDiffLevelForOwner, difficultyCombatMultForOwner,
 // isCityStateOwner, the `foundedByOwner` line of resolveSiegeSurrender (:17721), the canFoundCity call of
 // canFoundPlayerCityAt, okolicaHexWorkable, the collectWorkedHexOwnerMap call of refreshWorkerFieldOverlay,
-// getAiParam, loadDifficultyParams, CityRenderer._cityMapLabel.
+// getAiParam, loadDifficultyParams, CityRenderer._cityMapLabel and _isCapitalCity, the owner emblem resolver (:10373)
+// with portraitForceCultureIcon, ownerCityStateOpts, civColorFn and civRingHexFn.
 // Owner ids are the web ones: 0 = player, 1 = full civilization, 2 and 3 = city-states.
 
 import { execFileSync } from 'node:child_process';
@@ -40,6 +41,7 @@ const fn = (start) => cut(main, start, '\n    }\n');
 
 const harness = `
 import { formatCityMapLabel, clearCityStateFlagOnCapture, shouldForceCultureIconForOwner } from './game/display-names';
+import { civColorForOwner } from './game/civ-visual';
 import { isInTerritory } from './map/territory';
 import { armyFieldPower } from './game/unit-power';
 import { canFoundCity, wasIndependentCityStateBeforeCapture } from './game/cities';
@@ -53,6 +55,8 @@ ${cut(ai, 'function getAiParam(', '\n}\n')}
 ${cut(ai, 'export function loadDifficultyParams(', '\n}\n')}
 class CityRenderer {
   ${cut(show('src/render/cities.ts'), 'private _cityMapLabel(', '\n  }\n')}
+  ${cut(show('src/render/cities.ts'), 'private _isCapitalCity(', '\n  }\n')}
+  isCapital(city: any, options: any) { return this._isCapitalCity(city, options); }
   label(city: any, isCapital: boolean, options: any) { return this._cityMapLabel(city, isCapital, options); }
 }
 export function world(env: any) {
@@ -88,6 +92,26 @@ export function world(env: any) {
     power(def: any, ownerId: number) {
       return Math.round(armyFieldPower(applyDifficultyCombatToUnitDef(def, difficultyCombatMultForOwner(ownerId))) * 10) / 10;
     },
+    ownerSigns(viewer: number, civs: string[], clusterCapitals: number[]) {
+      const clusterCapitalOwnerIds = new Set<number>(clusterCapitals), meNow = () => viewer;
+      const civTypeForOwner = (o: number) => civs[o]!, empireEpochForOwner = (_: number) => env.era;
+      const isBarbarian = (_: number) => false;
+      let emblem: any;
+      const unitRenderer = { setOwnerEmblemResolver: (f: any) => { emblem = f; } };
+      ${fn('function ownerCityStateOpts() {')}
+      ${fn('function portraitForceCultureIcon(ownerId: number): boolean {')}
+      ${fn('function civColorFn(ownerId: number): number {')}
+      ${fn('function civRingHexFn(ownerId: number): string {')}
+      ${cut(main, 'unitRenderer.setOwnerEmblemResolver((ownerId: number) => ({', '\n      }));\n')}
+      const options = {
+        isCityStateOwner: portraitForceCultureIcon,
+        getCapitalCityId: (o: number) => cities.find((c: any) => c.ownerId === o).id,
+      };
+      return cities.map((c: any) => {
+        const { isCityState, ringHex } = emblem(c.ownerId);
+        return { isCityState, ringHex, isCapital: new CityRenderer().isCapital(c, options) };
+      });
+    },
     workerFields() {
       const buildAllTerritoryNodes = () => nodesOf(cities), empireEpochForOwner = (_: number) => env.era;
       ${cut(cut(main, 'function refreshWorkerFieldOverlay(): void {', '\n    }\n'), 'const workedByOwner', '\n      });\n')}
@@ -116,7 +140,7 @@ registerHooks({
 });
 const web = await import(HARNESS);
 
-const data = { aiParams: JSON.parse(show('data/ai-params.json')) };
+const data = { aiParams: JSON.parse(show('data/ai-params.json')), civs: JSON.parse(show('data/civs.json')) };
 const units = JSON.parse(show('data/units.json'));
 const owners = { simplified: [2], typCopies: [2, 3] };
 
@@ -155,6 +179,22 @@ const scenarios = [
     })),
     found,
   };
+});
+
+// ------------------------------------------------------------------ owners[]: city-state sign, ring, capital crown
+// One city per owner; `byOwner` is indexed by the web owner id.
+const signCities = [[12, 8], [20, 8], [4, 5], [4, 12]];
+const PLAN = { ...owners, clusterCapitals: [1] };
+const NO_PLAN = { simplified: [], typCopies: [], clusterCapitals: [] };
+const ownerSigns = [
+  ['city-state of the player civilization', 0, PLAN, ['rzymianie', 'grecy', 'egipt', 'rzymianie']],
+  ['seat 1 looks, player has another civilization', 1, PLAN, ['rzymianie', 'grecy', 'egipt', 'rzymianie']],
+  ['seat 1 looks, player has the same civilization', 1, PLAN, ['rzymianie', 'rzymianie', 'egipt', 'rzymianie']],
+  ['no start plan', 0, NO_PLAN, ['rzymianie', 'grecy', 'egipt', 'rzymianie']],
+].map(([name, viewer, { simplified, typCopies, clusterCapitals }, civs]) => {
+  const cities = signCities.map(([q, r], ownerId) => ({ id: `city${ownerId}`, ownerId, q, r, population: 1 }));
+  const w = web.world({ data, cities, map, era: 1, simplified, typCopies });
+  return { name, viewer, civs, simplified, typCopies, clusterCapitals, byOwner: w.ownerSigns(viewer, civs, clusterCapitals) };
 });
 
 // ------------------------------------------------------------------ stacks[].fieldPowerM
@@ -206,6 +246,10 @@ const text = `{
  "width": ${WIDTH}, "height": ${HEIGHT}, "simplified": ${row(owners.simplified)}, "typCopies": ${row(owners.typCopies)},
  "scenarios": [
 ${scenarios.map((s) => `  ${row(s)}`).join(',\n')}
+ ],
+ "signCities": ${row(signCities)},
+ "ownerSigns": [
+${ownerSigns.map((s) => `  ${row(s)}`).join(',\n')}
  ],
  "power": [
 ${power.map((p) => `  ${row(p)}`).join(',\n')}
