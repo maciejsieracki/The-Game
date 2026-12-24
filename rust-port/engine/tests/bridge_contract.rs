@@ -2286,7 +2286,7 @@ fn field_battle_bridge_answers_with_state_and_outcome() {
             "march",
             EngineCommand::MoveUnit {
                 unit_id: 900,
-                destination: PositionDto::new(2, 0),
+                destination: civ_engine::PositionDto::new(2, 0),
                 attack_unit_id: Some(950),
             },
         ))
@@ -2322,4 +2322,133 @@ fn field_battle_bridge_answers_with_state_and_outcome() {
         ))
         .expect_err("brak okna");
     assert_eq!(err.code, BridgeErrorCode::EngineRejected);
+}
+
+/// Most z oknem przed bitwa w polu (K5/K6, obrona r1): stan gry z jednostka 900 gracza 1 i wrogiem 950 gracza 2,
+/// `at_war` ustawia wojne (web: `playerIsAtWarWith`). Bez wojny `MoveUnit` z atakiem jest odmowa zgody.
+fn most_przed_bitwa(at_war: bool) -> EngineBridge<CivEngineAdapter> {
+    use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
+    use civ_engine::domain::playable::MovementPoints;
+    use civ_engine::domain::PlayerId;
+    use civ_engine::{
+        PlayableGame, PlayableMap, PlayablePlayer, PlayableTerrain, PlayableTile, PlayableUnit,
+        PlayableUnitKind, PositionDto, UnitId,
+    };
+    let mut state = PlayableGame::new(StartGameParams::default())
+        .expect("scenariusz startowy")
+        .state()
+        .clone();
+    let tile = |x: u16| PlayableTile {
+        position: PositionDto::new(x, 0),
+        terrain: PlayableTerrain::Plains,
+        passable: PlayableTerrain::Plains.is_passable(),
+    };
+    let unit = |id: u64, owner: u64, x: u16| PlayableUnit {
+        id: UnitId::new(id),
+        owner_id: PlayerId::new(owner),
+        kind: PlayableUnitKind::Warrior,
+        position: PositionDto::new(x, 0),
+        movement: MovementPoints::new(1.0),
+        movement_max: MovementPoints::new(1.0),
+        selected: false,
+    };
+    state.map = PlayableMap {
+        width: 4,
+        height: 1,
+        tiles: (0..4).map(tile).collect(),
+        improvements: Vec::new(),
+        features: Default::default(),
+    };
+    state.cities.clear();
+    state.units = vec![unit(900, 1, 0), unit(950, 2, 2)];
+    state.players.push(PlayablePlayer {
+        id: PlayerId::new(2),
+        name: "AI".to_owned(),
+        civilization: "player-2".to_owned(),
+        is_human: false,
+    });
+    state.planned_marches.clear();
+    state.economy = Default::default();
+    if at_war {
+        state.war.diplomacy.set_relation(
+            CivilizationPair::new(PlayerId::new(1), PlayerId::new(2)),
+            Relation::new(0.0, 0.0, RelationStatus::War),
+        );
+    }
+    let mut game = PlayableGame::from_state(state);
+    game.select_unit(900).expect("zaznaczenie");
+    EngineBridge::new(CivEngineAdapter::from_game(game))
+}
+
+/// K6 (obrona r1, pkt 8): odmowa zgody na wojne ma osobny kod maszynowy `war_consent_required` (nie
+/// `engine_rejected`), a stan gry jest identyczny przed i po odmowie.
+#[test]
+fn move_z_atakiem_bez_wojny_ma_kod_war_consent_required_bez_zmiany_stanu() {
+    let mut bridge = most_przed_bitwa(false);
+    let before = serde_json::to_value(state_from(
+        &bridge
+            .handle(BridgeRequest::new("stan-przed", EngineCommand::GetState))
+            .expect("stan przed")
+            .response
+            .result,
+    ))
+    .expect("json stanu");
+    let err = bridge
+        .handle(BridgeRequest::new(
+            "march-bez-wojny",
+            EngineCommand::MoveUnit {
+                unit_id: 900,
+                destination: civ_engine::PositionDto::new(2, 0),
+                attack_unit_id: Some(950),
+            },
+        ))
+        .expect_err("atak bez wojny");
+    assert_eq!(err.code, BridgeErrorCode::WarConsentRequired);
+    let wire = serde_json::to_value(&err).expect("json bledu");
+    assert_eq!(wire["code"], json!("war_consent_required"));
+    let after = serde_json::to_value(state_from(
+        &bridge
+            .handle(BridgeRequest::new("stan-po", EngineCommand::GetState))
+            .expect("stan po")
+            .response
+            .result,
+    ))
+    .expect("json stanu");
+    assert_eq!(before, after, "odmowa nie zmienia stanu");
+}
+
+/// K5 (obrona r1): okno przed bitwa w polu jest modalne (web `showPreBattle`), wiec szturm z mapy
+/// (`StartSiegeStorm`) jest odrzucony, a okno zostaje otwarte.
+#[test]
+fn start_siege_storm_w_oknie_bitwy_w_polu_jest_odrzucony() {
+    let mut bridge = most_przed_bitwa(true);
+    bridge
+        .handle(BridgeRequest::new(
+            "march",
+            EngineCommand::MoveUnit {
+                unit_id: 900,
+                destination: civ_engine::PositionDto::new(2, 0),
+                attack_unit_id: Some(950),
+            },
+        ))
+        .expect("marsz z atakiem: okno otwarte");
+    let err = bridge
+        .handle(BridgeRequest::new(
+            "storm",
+            EngineCommand::StartSiegeStorm {
+                city_id: 1,
+                unit_id: 900,
+            },
+        ))
+        .expect_err("szturm w oknie bitwy w polu");
+    assert_eq!(err.code, BridgeErrorCode::EngineRejected);
+    let state = serde_json::to_value(state_from(
+        &bridge
+            .handle(BridgeRequest::new("stan", EngineCommand::GetState))
+            .expect("stan")
+            .response
+            .result,
+    ))
+    .expect("json stanu");
+    assert_eq!(state["fieldBattle"]["defenderUnitId"], json!(950));
 }

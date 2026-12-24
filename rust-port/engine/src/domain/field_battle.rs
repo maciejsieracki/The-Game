@@ -1,8 +1,9 @@
 //! R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224 (pozycja 38 D6, czesc A): bitwa w polu po odcinku marszu z atakiem.
 //!
 //! Pin `07d2fbd72` (`gra/src/main.ts`):
-//! - `tryLaunchMarchAttack` (`:31132-31143`): cel istnieje, jest widoczny (w porcie: NIE_ZMIERZONO, mgla jest poza
-//!   `PlayableState`), dystans `<= 1`; wtedy `clearPlannedMarch(atk, force=true)` i `openPlayerMapUnitAttack`;
+//! - `tryLaunchMarchAttack` (`:31132-31143`): cel istnieje, jest widoczny (`currentVisible().has`, port: przy
+//!   dojsciu odcinka, `execute_march_segment_for_unit`), dystans `<= 1`; wtedy `clearPlannedMarch(atk, force=true)`
+//!   i `openPlayerMapUnitAttack`;
 //! - `openPlayerMapUnitAttack` (`:33396-33402`): zgoda na wojne (`withPlayerWarConsent`); bez wojny -> odmowa;
 //! - `openPlayerMapUnitAttackCore` (`:33404-33560`): sklady (`collectBarbarianAwareBattleRoster`), `atkStartSnap`,
 //!   okno przed bitwa (`showPreBattle`): `onCancel` = `hidePreBattle()` bez zmiany stanu, `onAuto` = `doMapAutoResolve`;
@@ -13,28 +14,37 @@
 //! Sesja bitwy: [`PlayableFieldBattle`] w [`PlayableState::field_battle`]. Okno przed bitwa web nie zapisuje (zapis
 //! z okna zapisuje stan po skasowaniu planu marszu), wiec pole nie trafia do zapisu ([`PlayableGame::save_snapshot`]).
 //!
-//! ## Jawne odstepstwa od weba (NIE parytet; luki dla kolejnej rundy)
-//! 1. Widocznosc celu (`currentVisible`) pominieta: mgla nie jest w `PlayableState` (P4-1C, NIE_ZMIERZONO).
-//! 2. Kotwica ataku: `combatAnchorFor` (`R-WEB-ARMY-SCOUT-NOT-LEADER-Q1`) nieportowana; kotwica = jednostka
-//!    z marszu (`attackerUnitId`).
-//! 3. Bonus struktur obronnych (`structureDefenseBonusFor`, `cityDefenseBreakdownFor`) i szanse przed bitwa
-//!    (`preBattleSzanseAtkPct`): nieportowane. Heks z miastem albo fortem/posterunkiem -> [`PlayableError::FieldBattleUnsupported`]
-//!    (odmowa przed zmiana stanu; inne ulepszenia nie wplywaja na bitwe, jak w pinie).
-//! 4. Zdobycie miasta i bitwa o miasto: nieportowane (odrzucone jak pkt 3, gdy na heksie jest miasto).
-//! 5. Zaokretowana kotwica: brak pola `embarked` w `PlayableUnit` (web-falsy), bramka pominieta.
+//! ## Jawne odstepstwa od weba (NIE parytet; K8 raportu obrony r1)
+//! 1. Widocznosc celu (`currentVisible().has`, `main.ts:31134`) sprawdzana PRZY DOJSCIU odcinka
+//!    (`execute_march_segment_for_unit`, jak `tryLaunchMarchAttack` po `refreshFog`), nie przy rozkazie.
+//! 2. Zaokretowana kotwica: brak pola `embarked` w `PlayableUnit` (web `atkUnit.embarked === true`,
+//!    `main.ts:33410-33413`); port czyta `RuchJednostka::embarked`, ktore dla stanu portu jest puste.
+//! 3. Heks z miastem: zdobycie miasta, mur miasta i `cityDefenseBreakdownFor` nieportowane (D6-53, D6-54);
+//!    odmowa [`PlayableError::FieldBattleUnsupported`] przed zmiana stanu. Fort (+100 %) i posterunek (+50 %)
+//!    na heksie: portowane (`structureDefenseBonusFor`, `main.ts:32961-32990`).
+//! 4. Warunki okna (`cityDefenseBreakdownFor`, `preBattlePlaceInfo`, `main.ts:33351`, `:10812`): tekst
+//!    wyjasnien, nieportowany; szanse (`preBattleSzanseAtkPct`) sa w stanie sesji.
+//! 5. `seaRaider` (kontrakt kotwicy kooperacji, `diplomacy-barbarian-cooperation.ts:30`): brak pola w `PlayableUnit`.
 //! 6. Lupy (`BattleLoot`), kredyt dyplomacji (`chargeCombatCredibilityPenalties`), punkty mocy po pokonaniu,
 //!    kroniki (`WPISY-KRONIKI`), `defLossesThisTurn`, awans weterana (`registerVeteranProgressAfterBattle`, D6-56):
 //!    nieportowane (poza zakresem tematu lub osobne pozycje D6).
 //! 7. Reczna bitwa (`onBattlefield`, scena) i raport po bitwie: poza zakresem (czesc B).
-//! 8. Los `upset` i ziarno: deterministyczny splitmix z (tura, atakujacy, obronca, licznik rozstrzygniec),
+//! 8. Los `upset` i ziarno: deterministyczny splitmix z (tura, kotwica, obronca, licznik rozstrzygniec),
 //!    licznik [`PlayableState::field_battles_resolved`] jest w stanie i w zapisie (DEC-5).
+//! 9. Wspolpraca z barbarzyncami (`collectBarbarianAwareBattleRoster`, `main.ts:33248-33262`): galaz nieosiagalna
+//!    w stanie portu. `PlayerId` nie przyjmuje wlasciciela -1 (`ids.rs`), a stan gracza nigdy nie jest barbarzyncy
+//!    (`player.rs:23`), wiec web zwraca tu roster bazowy (`if (!isBarbarian(...) && !isBarbarian(...)) return base`).
+//! 10. Zbior `activeBattleUnitIds` (`diplomacy-barbarian-cooperation.ts:30`): w porcie pusty, bo bitwa
+//!     oblezniczna i sesja w polu blokuja sie wzajemnie (`ensure_no_siege_battle` / `ensure_no_field_battle`).
 
 use serde::{Deserialize, Serialize};
 
 use crate::domain::ai_turn_attack::{
-    apply_losses, collect_roster, effective_defender_m, fighter, resolve_auto_battle_by_power,
-    roster_field_m, seeded_rng, terrain_label, unit_record, AutoWinner, Fighter,
+    apply_losses, collect_roster, effective_defender_m_struct, fighter,
+    resolve_auto_battle_by_power, roster_field_m, seeded_rng, terrain_label, unit_record,
+    AutoWinner, Fighter,
 };
+use crate::domain::pathfinding::ruch_jednostek::stack_group_id_of;
 use crate::domain::playable::{PlayableError, PlayableState};
 use crate::domain::playable_movement::ruch_jednostka_of;
 use crate::domain::siege_battle_adapter::is_civilian_unit;
@@ -63,6 +73,10 @@ pub struct PlayableFieldBattle {
     pub terrain: String,
     /// Web `canRetreat: true` (okno przed bitwa zawsze ma odwrot).
     pub can_retreat: bool,
+    /// Web `dStructBonus4` (`structureDefenseBonusFor`, `main.ts:32961-32990`): fort 100, posterunek 50, inaczej 0.
+    pub struct_bonus_pct: u32,
+    /// Web `szanse4` = `preBattleSzanseAtkPct` (`main.ts:33287`): `autoBattleWinPct(mAtk, mDef)`, cale procenty.
+    pub pre_battle_szanse_atk_pct: u32,
 }
 
 /// Rozstrzygniecie bitwy (web `winner` z `resolveAutoBattleByPower`, `auto-battle-power.ts:151`).
@@ -96,12 +110,13 @@ pub fn field_battles_resolved_is_zero(value: &u32) -> bool {
 
 /// Web `openPlayerMapUnitAttackCore` (bez okna i UI): buduje sesje bitwy i ustawia ja w stanie.
 ///
-/// Wywolywane po `clearPlannedMarch(force)` (`main.ts:31132-31143`). Bramki: cel istnieje i nie jest jednostka
-/// atakujacego, dystans `<= 1` (sprawdza wolajacy). Blad, gdy na heksie jest miasto albo ulepszenie heksu
-/// ([`PlayableError::FieldBattleUnsupported`], fort/posterunek w pinie); stan bez zmian.
+/// Wywolywane po `clearPlannedMarch(force)` (`main.ts:31132-31143`). Kotwica ataku = [`combat_anchor`]
+/// (`combatAnchorFor`, `main.ts:33406-33409`); sklad: [`collect_roster`] (`collectBattleRoster`, promien 1);
+/// bonus heksu: fort/posterunek ([`field_structure_bonus_pct`]); szanse: [`pre_battle_szanse_atk_pct`].
+/// Heks z miastem daje [`PlayableError::FieldBattleUnsupported`] przed zmiana stanu (odstepstwo 3).
 ///
 /// # Errors
-/// [`PlayableError::FieldBattleUnsupported`] (pkt 3-4 w module), [`PlayableError::UnitNotFound`].
+/// [`PlayableError::FieldBattleUnsupported`] (miasto na heksie), [`PlayableError::UnitNotFound`].
 pub fn open_field_battle(
     state: &mut PlayableState,
     attacker: UnitId,
@@ -125,29 +140,14 @@ pub fn open_field_battle(
         .any(|c| (i32::from(c.position.x()), i32::from(c.position.y())) == (battle_q, battle_r))
     {
         return Err(PlayableError::FieldBattleUnsupported(
-            "miasto na heksie bitwy: zdobycie i bonus struktur nieportowane".to_owned(),
+            "miasto na heksie bitwy: zdobycie i mur miasta nieportowane (D6-53, D6-54)".to_owned(),
         ));
     }
-    // Web `structureDefenseBonusFor` (`main.ts:32961-32990`): bonus daje tylko fort (+100) i posterunek (+50)
-    // na heksie terenu; inne ulepszenia (drogi, uprawy) bonusu nie daja i nie blokuja bitwy.
-    if state.map.improvements.iter().any(|imp| {
-        (i32::from(imp.position.x()), i32::from(imp.position.y())) == (battle_q, battle_r)
-            && imp
-                .ulepszenie
-                .iter()
-                .chain(imp.ulepszenia.iter().flatten())
-                .any(|name| {
-                    let lower = name.to_lowercase();
-                    lower == "fort" || lower == "posterunek"
-                })
-    }) {
-        return Err(PlayableError::FieldBattleUnsupported(
-            "fort lub posterunek na heksie bitwy: bonus struktur nieportowany".to_owned(),
-        ));
-    }
-    let atk_roster = collect_roster(state, attacker.get(), true, (battle_q, battle_r));
+    let anchor = combat_anchor(state, attacker)?;
+    let atk_roster = collect_roster(state, anchor.get(), true, (battle_q, battle_r));
     let def_roster = collect_roster(state, defender.get(), false, (battle_q, battle_r));
     let terrain = terrain_label(state, battle_q, battle_r).to_owned();
+    let struct_bonus_pct = field_structure_bonus_pct(state, battle_q, battle_r);
     let atk_start = atk_roster
         .iter()
         .filter_map(|f| {
@@ -158,8 +158,9 @@ pub fn open_field_battle(
                 .map(|u| (f.id, i32::from(u.position.x()), i32::from(u.position.y())))
         })
         .collect();
+    let szanse = pre_battle_szanse_atk_pct(&atk_roster, &def_roster, &terrain, struct_bonus_pct);
     state.field_battle = Some(PlayableFieldBattle {
-        attacker_unit_id: attacker,
+        attacker_unit_id: anchor,
         defender_unit_id: defender,
         battle_q,
         battle_r,
@@ -168,13 +169,109 @@ pub fn open_field_battle(
         atk_start,
         terrain,
         can_retreat: true,
+        struct_bonus_pct,
+        pre_battle_szanse_atk_pct: szanse,
     });
     state.status = format!(
         "Bitwa w polu: jednostka {} kontra {} (hex {battle_q},{battle_r}).",
-        attacker.get(),
+        anchor.get(),
         defender.get()
     );
     Ok(())
+}
+
+/// Web `combatAnchorFor` (`game/stack-leader.ts:53`) z `unitAttackScore` (`main.ts:14436`, `meleeAttack`):
+/// zwiadowca/cywil w stosie z jednostka bojowa (ten sam wlasciciel, heks, grupa stosu, bez zaokretowania)
+/// nie jest kotwica; kotwica = najsilniejsza bojowa z tego stosu (remis: mniejsze id). Inaczej jednostka bez zmian.
+fn combat_anchor(state: &PlayableState, attacker: UnitId) -> Result<UnitId, PlayableError> {
+    let unit = state
+        .units
+        .iter()
+        .find(|u| u.id == attacker)
+        .ok_or(PlayableError::UnitNotFound(attacker.get()))?;
+    let own = ruch_jednostka_of(state, unit);
+    if !is_civilian_unit(&own.category, own.type_id.as_deref().unwrap_or("")) {
+        return Ok(attacker);
+    }
+    let group = stack_group_id_of(&own);
+    let mut best: Option<(UnitId, f64)> = None;
+    for mate in &state.units {
+        if mate.owner_id != unit.owner_id || mate.position != unit.position {
+            continue;
+        }
+        let rj = ruch_jednostka_of(state, mate);
+        let civilian = is_civilian_unit(&rj.category, rj.type_id.as_deref().unwrap_or(""));
+        if civilian || rj.embarked == Some(true) || stack_group_id_of(&rj) != group {
+            continue;
+        }
+        let score = rj
+            .type_id
+            .as_deref()
+            .and_then(unit_record)
+            .map_or(0.0, |rec| rec.melee_attack as f64);
+        let better = match best {
+            None => true,
+            Some((id, s)) => score > s || (score == s && mate.id < id),
+        };
+        if better {
+            best = Some((mate.id, score));
+        }
+    }
+    Ok(best.map_or(attacker, |(id, _)| id))
+}
+
+/// Web `structureDefenseBonusFor` (`main.ts:32961-32990`) poza miastem: fort +100 %, posterunek +50 %
+/// na heksie (ulepszenie terenu); inne ulepszenia (drogi, uprawy) bonusu nie daja.
+fn field_structure_bonus_pct(state: &PlayableState, q: i32, r: i32) -> u32 {
+    let mut bonus = 0;
+    for imp in state
+        .map
+        .improvements
+        .iter()
+        .filter(|imp| (i32::from(imp.position.x()), i32::from(imp.position.y())) == (q, r))
+    {
+        for name in imp.ulepszenie.iter().chain(imp.ulepszenia.iter().flatten()) {
+            match name.to_lowercase().as_str() {
+                "fort" => return 100,
+                "posterunek" => bonus = bonus.max(50),
+                _ => {}
+            }
+        }
+    }
+    bonus
+}
+
+/// Web `preBattleSzanseAtkPct` (`main.ts:33287`) = `autoBattleWinPct(rosterFieldPowerM(atk), effectiveDefenderM(def))`.
+fn pre_battle_szanse_atk_pct(
+    atk: &[Fighter],
+    def: &[Fighter],
+    terrain: &str,
+    struct_bonus_pct: u32,
+) -> u32 {
+    let lead_rola = atk
+        .first()
+        .and_then(|f| unit_record(&f.type_id))
+        .map(|rec| rec.rola_linia.clone())
+        .unwrap_or_default();
+    let m_atk = roster_field_m(atk);
+    let m_def = effective_defender_m_struct(def, terrain, &lead_rola, struct_bonus_pct);
+    auto_battle_win_pct(m_atk, m_def)
+}
+
+/// Web `autoBattleWinPct` (`game/auto-battle-power.ts:138-145`): calkowity procent `a / (a + d)`.
+fn auto_battle_win_pct(m_atk: f64, m_def: f64) -> u32 {
+    let a = m_atk.max(0.0);
+    let d = m_def.max(0.0);
+    if a <= 0.0 && d <= 0.0 {
+        return 50;
+    }
+    if a <= 0.0 {
+        return 0;
+    }
+    if d <= 0.0 {
+        return 100;
+    }
+    ((a / (a + d)) * 100.0).round() as u32
 }
 
 /// Web `onCancel: () => hidePreBattle()` (`main.ts:33630-33632`): zamkniecie okna bez zmiany stanu
@@ -221,7 +318,8 @@ pub fn resolve_field_battle_auto(
         .map(|rec| rec.rola_linia.clone())
         .unwrap_or_default();
     let m_atk = roster_field_m(&atk);
-    let m_def = effective_defender_m(&def, &battle.terrain, &lead_rola, false);
+    let m_def =
+        effective_defender_m_struct(&def, &battle.terrain, &lead_rola, battle.struct_bonus_pct);
     let counter = state.field_battles_resolved;
     let mut rng = seeded_rng(
         state.turn,

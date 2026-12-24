@@ -29,6 +29,7 @@ use civ_view_model::overlays::{PathRouteDto, PathTurnStopDto};
 use crate::domain::army_follow_auto_merge::{
     can_join_stack_at, trim_path_to_stack_room, FollowAutoMergeUnit,
 };
+use crate::domain::dto_bridge::fog_inputs_of;
 use crate::domain::pathfinding::ruch_jednostek::{
     apply_fog_to_path_plan, build_move_occupancy, execute_march_step_occ, hex_distance, path_cost,
     plan_path_turns_occ, stack_group_id_of, Klucz, MarchStopReason, MoveOccupancy, PathTurnPlan,
@@ -38,10 +39,11 @@ use crate::domain::pathfinding::{
     add_foreign_city_block_coords, can_unit_occupy_city_hex, CityHexRef,
 };
 use crate::domain::playable::{
-    base_type_id, MovementPoints, PlayableError, PlayableMarchStopReason, PlayablePlannedMarch,
-    PlayableState, PlayableTerrain, PlayableTile, PlayableUnit,
+    base_type_id, MovementPoints, PlayableError, PlayableFogSession, PlayableMarchStopReason,
+    PlayablePlannedMarch, PlayableState, PlayableTerrain, PlayableTile, PlayableUnit,
 };
 use crate::domain::save_migrations::ARMY_STACK_LIMIT;
+use crate::domain::terrain::visibility::fog_view::current_visible;
 use crate::domain::unit_replace_defs::category_of;
 use crate::domain::{PlayerId, PositionDto, UnitId};
 
@@ -632,6 +634,7 @@ pub enum MarchSegmentOutcome {
 pub fn execute_march_segment_for_unit(
     state: &mut PlayableState,
     unit_id: UnitId,
+    fog: &PlayableFogSession,
 ) -> MarchSegmentOutcome {
     let Some(plan) = state
         .planned_marches
@@ -742,15 +745,22 @@ pub fn execute_march_segment_for_unit(
         unit.movement = left;
     }
     // `main.ts:44180-44194`: atak po dotarciu albo `finishMarchSegmentHints`.
+    // Web `currentVisible()` (`main.ts:13007`) liczone po ruchu, tak jak `refreshFog` przed
+    // `tryLaunchMarchAttack` (`main.ts:31652-31654`). Stan mgly sesji = `PlayableGame::fog_session`.
+    let visible = {
+        let map = ruch_mapa_from_state(state);
+        current_visible(state, &map, &fog_inputs_of(fog, fog.active_seat))
+    };
     let attack_pending = state
         .march_attack_targets
         .get(&unit_id)
         .and_then(|target| state.units.iter().find(|u| u.id == *target))
         .is_some_and(|target| {
-            // `tryLaunchMarchAttack` (`:31132-31143`): `currentVisible()` - brak widocznosci w
-            // `PlayableState` (P4-1C), NIE_ZMIERZONO: warunek widocznosci pominiety.
+            // `tryLaunchMarchAttack` (`main.ts:31132-31143`): cel widoczny (`currentVisible().has`)
+            // i `hexDistance <= 1`; niewidoczny cel = brak bitwy, plan zostaje (jak `return false`).
             let (tq, tr) = klucz_of(target.position);
-            hex_distance(last.0, last.1, tq, tr) <= 1
+            visible.contains(&klucz_of(target.position))
+                && hex_distance(last.0, last.1, tq, tr) <= 1
         });
     if attack_pending {
         // Web `tryLaunchMarchAttack` (`main.ts:31132-31143`): `clearPlannedMarch(unitId, force=true)` przed
@@ -784,7 +794,7 @@ pub fn execute_march_segment_for_unit(
 ///    unitWithPlanningStackRuch(u, stack)` (`:31239-31241`);
 /// 2. `attackTarget` = jednostka o `attackUnitId` (gdy podane; nieistniejaca -> brak ataku) albo obca
 ///    jednostka na celu (`!isMe(x.ownerId) && x.ownerId !== u.ownerId`, `:31243-31247`); widocznosc
-///    celu (`:31248-31251`) - brak widocznosci w `PlayableState` (P4-1C), NIE_ZMIERZONO, pominieta;
+///    celu (`:31248-31251`) - widocznosc celu (`currentVisible`) sprawdzana przy dojsciu (K1 obrony r1);
 /// 3. `marchPathPlan(mover, dest, occ, perTurnMoveForUnit(u), planningStackRuchLeft(stack), ...)`
 ///    (`:31257-31266`); `fullPath` puste -> [`PlayableError::MarchNoRoute`] (`:31267-31270`);
 /// 4. bez ataku: `!canOccupyHexForUnit` -> [`PlayableError::MarchForeignCity`] (`:31271-31277`);
@@ -801,11 +811,12 @@ pub fn plan_march_to(
     unit_id: UnitId,
     destination: PositionDto,
     attack_unit_id: Option<UnitId>,
+    fog: &PlayableFogSession,
 ) -> Result<MarchOrderOutcome, PlayableError> {
     // Rozkaz dziala na kopii: odmowa (wojna, nieobslugiwany heks bitwy) zostawia `state` bez zmian.
     let mut trial = state.clone();
     let (outcome, attack_target) =
-        plan_march_to_inner(&mut trial, unit_id, destination, attack_unit_id)?;
+        plan_march_to_inner(&mut trial, unit_id, destination, attack_unit_id, fog)?;
     if let MarchOrderOutcome::Segment(MarchSegmentOutcome::Moved {
         attack_pending: true,
         ..
@@ -845,6 +856,7 @@ fn plan_march_to_inner(
     unit_id: UnitId,
     destination: PositionDto,
     attack_unit_id: Option<UnitId>,
+    fog: &PlayableFogSession,
 ) -> Result<(MarchOrderOutcome, Option<UnitId>), PlayableError> {
     let model = PlayableMoveModel::from_state(state);
     let unit = model
@@ -872,6 +884,27 @@ fn plan_march_to_inner(
         }),
     }
     .map(|target| target.id);
+
+    // Web `planMarchTo` (`main.ts:31248-31251`): `currentVisible().has(cel)` przy rozkazie; niewidoczny cel =
+    // odmowa bez zmiany stanu (K1 obrony r1). Widocznosc liczona na stanie przed ruchem, jak w pinie.
+    if let Some(target_id) = attack_target {
+        let target_pos = state
+            .units
+            .iter()
+            .find(|u| u.id == target_id)
+            .map(|u| u.position);
+        let visible = {
+            let map = ruch_mapa_from_state(state);
+            current_visible(state, &map, &fog_inputs_of(fog, fog.active_seat))
+        };
+        if let Some(target_pos) = target_pos {
+            if !visible.contains(&klucz_of(target_pos)) {
+                return Err(PlayableError::AttackTargetHidden {
+                    target_unit_id: target_id.get(),
+                });
+            }
+        }
+    }
 
     let per_turn = per_turn_move_for_unit(unit);
     let plan = apply_fog_to_path_plan(
@@ -944,7 +977,7 @@ fn plan_march_to_inner(
     }
     state.status = format!("Jednostka {unit_id}: marsz do {destination}.");
     let outcome = if planning_ruch > 0.0 {
-        MarchOrderOutcome::Segment(execute_march_segment_for_unit(state, unit_id))
+        MarchOrderOutcome::Segment(execute_march_segment_for_unit(state, unit_id, fog))
     } else {
         MarchOrderOutcome::PlannedWithoutSegment
     };

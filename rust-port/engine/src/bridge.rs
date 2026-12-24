@@ -883,6 +883,17 @@ impl BridgeEvent {
     }
 }
 
+/// Odmowa silnika portu jako blad mostu: [`PlayableError::WarConsentRequired`] dostaje osobny kod
+/// [`BridgeErrorCode::WarConsentRequired`], reszta zostaje `engine_rejected` z tym samym tekstem.
+fn playable_rejected(error: civ_engine::domain::playable::PlayableError) -> BridgeError {
+    match error {
+        civ_engine::domain::playable::PlayableError::WarConsentRequired { .. } => {
+            BridgeError::war_consent_required(error.to_string())
+        }
+        other => BridgeError::engine_rejected(other.to_string()),
+    }
+}
+
 /// Stable, serializable error returned when the command cannot be completed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -890,6 +901,9 @@ pub enum BridgeErrorCode {
     InvalidRequest,
     UnsupportedVersion,
     EngineRejected,
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224 (K6, obrona r1): atak na obcego wlasciciela bez wojny. Web pyta o zgode
+    /// (`withPlayerWarConsent`, `main.ts:33397`); port odmawia kodem maszynowym, stan bez zmian. Kod dodany addytywnie.
+    WarConsentRequired,
     EventEmission,
     Internal,
 }
@@ -931,6 +945,15 @@ impl BridgeError {
     pub fn engine_rejected(message: impl Into<String>) -> Self {
         Self {
             code: BridgeErrorCode::EngineRejected,
+            message: message.into(),
+            siege_battle: None,
+        }
+    }
+
+    /// K6 (obrona r1): odmowa zgody na wojne, osobny kod maszynowy zamiast `engine_rejected`.
+    pub fn war_consent_required(message: impl Into<String>) -> Self {
+        Self {
+            code: BridgeErrorCode::WarConsentRequired,
             message: message.into(),
             siege_battle: None,
         }
@@ -1412,6 +1435,9 @@ fn siege_battle_on_game(
 ) -> Result<SiegeBattlePayload, BridgeError> {
     let result = match command {
         EngineCommand::StartSiegeStorm { city_id, unit_id } => {
+            // K5 obrony r1: okno przed bitwa w polu jest modalne (web `showPreBattle`), szturm z mapy czeka.
+            game.ensure_no_field_battle()
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
             game.start_siege_storm(*city_id, *unit_id)
         }
         EngineCommand::StepSiegeBattle { wall_ms } => game.step_siege_battle(wall_ms.0),
@@ -2052,7 +2078,7 @@ impl EnginePort for CivEngineAdapter {
             } => self
                 .game
                 .move_unit_with_attack(unit_id, destination, attack_unit_id)
-                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+                .map_err(playable_rejected)?,
             EngineCommand::CancelPlannedMarch { unit_id, force } => self
                 .game
                 .cancel_planned_march(unit_id, force)
@@ -2301,7 +2327,7 @@ impl EnginePort for MockEngineAdapter {
                     BridgeError::engine_rejected("create session before moving a unit")
                 })?;
                 game.move_unit_with_attack(unit_id, destination, attack_unit_id)
-                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                    .map_err(playable_rejected)?;
                 self.state = game.state().clone();
             }
             EngineCommand::ResolveFieldBattle | EngineCommand::CancelFieldBattle => {

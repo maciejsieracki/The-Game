@@ -453,6 +453,32 @@ export interface FieldBattleOutcomeDto {
   deadDefenderIds: number[];
 }
 
+/**
+ * Rust `PlayableFieldBattle` (`field_battle.rs`, camelCase): pole `fieldBattle` STANU gry (okno przed bitwa w polu
+ * czekajace po marszu z atakiem). Obecne tylko, gdy okno jest otwarte (`skip_serializing_if`). `atkStart` = pozycje
+ * atakujacych w chwili otwarcia, `[id, q, r]`. `structBonusPct` = fort 100 / posterunek 50 / 0 (web `dStructBonus4`);
+ * `preBattleSzanseAtkPct` = szanse atakujacego w procentach (web `szanse4`).
+ */
+export interface FieldBattleWindowDto {
+  attackerUnitId: number;
+  defenderUnitId: number;
+  battleQ: number;
+  battleR: number;
+  atkRosterIds: number[];
+  defRosterIds: number[];
+  atkStart: [number, number, number][];
+  terrain: string;
+  canRetreat: boolean;
+  structBonusPct: number;
+  preBattleSzanseAtkPct: number;
+}
+
+/** Pola stanu gry dotyczace bitwy w polu (addytywne): `fieldBattle` tylko przy otwartym oknie, licznik zawsze gdy > 0. */
+export interface FieldBattleStateFieldsDto {
+  fieldBattle?: FieldBattleWindowDto;
+  fieldBattlesResolved?: number;
+}
+
 // ─── Odpowiedź GetCityPanel (view-model/src/city_panel.rs) ───────────────────
 
 /**

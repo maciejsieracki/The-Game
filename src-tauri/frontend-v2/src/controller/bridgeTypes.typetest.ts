@@ -40,6 +40,8 @@ import type {
   TurnEventsBridgeDto,
   DiploListBridgeDto,
   FieldBattleOutcomeDto,
+  FieldBattleWindowDto,
+  FieldBattleStateFieldsDto,
   DiploListEntryBridgeDto,
   HexResourceProductionDto,
   HexYieldDeltaDto,
@@ -344,6 +346,27 @@ export const BRIDGE_ERROR_FIXTURE = {
   message: 'no battle in progress',
   siegeBattle: { code: 'no_active_battle' },
 } satisfies BridgeError;
+/** K6 (obrona r1): odmowa zgody na wojne ma kod `war_consent_required` (bridge_contract.rs, `move_z_atakiem_bez_wojny...`). */
+export const BRIDGE_ERROR_WAR_CONSENT = {
+  code: 'war_consent_required',
+  message: 'war consent required',
+} satisfies BridgeError;
+/** K7 (obrona r1): okno bitwy w polu w stanie gry (`PlayableFieldBattle`, bridge_contract.rs `field_battle_bridge_answers...`). */
+export const FIELD_BATTLE_WINDOW_FIXTURE = {
+  attackerUnitId: 900,
+  defenderUnitId: 950,
+  battleQ: 2,
+  battleR: 0,
+  atkRosterIds: [900],
+  defRosterIds: [950],
+  atkStart: [[900, 0, 0]],
+  terrain: 'Równina',
+  canRetreat: true,
+  structBonusPct: 0,
+  preBattleSzanseAtkPct: 50,
+} satisfies FieldBattleWindowDto;
+export const FIELD_BATTLE_STATE_FIELDS = { fieldBattle: FIELD_BATTLE_WINDOW_FIXTURE, fieldBattlesResolved: 1 } satisfies FieldBattleStateFieldsDto;
+export type _FieldBattleWindowCamel = Expect<Equal<keyof FieldBattleWindowDto, 'attackerUnitId' | 'defenderUnitId' | 'battleQ' | 'battleR' | 'atkRosterIds' | 'defRosterIds' | 'atkStart' | 'terrain' | 'canRetreat' | 'structBonusPct' | 'preBattleSzanseAtkPct'>>;
 /** Błąd spoza bitwy: bez klucza `siegeBattle` (bridge_contract.rs:269-280). */
 export const BRIDGE_ERROR_PLAIN = { code: 'invalid_request', message: 'requestId must contain …' } satisfies BridgeError;
 

@@ -152,7 +152,13 @@ export interface BridgeResponse<S = unknown> {
 }
 
 /** `BridgeErrorCode` (bridge.rs:122-129). */
-export type BridgeErrorCode = 'invalid_request' | 'unsupported_version' | 'engine_rejected' | 'event_emission' | 'internal';
+export type BridgeErrorCode =
+  | 'invalid_request'
+  | 'unsupported_version'
+  | 'engine_rejected'
+  | 'war_consent_required'
+  | 'event_emission'
+  | 'internal';
 
 export interface BridgeError {
   code: BridgeErrorCode;

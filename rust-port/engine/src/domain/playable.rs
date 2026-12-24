@@ -1678,6 +1678,11 @@ pub enum PlayableError {
     WarConsentRequired {
         defender_owner_id: u64,
     },
+    /// Web `planMarchTo` (`main.ts:31248-31251`): cel ataku niewidoczny (mgla) przy rozkazie -> `showHintMessage('Cel
+    /// niewidoczny (mgła).')` i `return false`: rozkaz odrzucony, plan nie powstaje (K1 obrony r1).
+    AttackTargetHidden {
+        target_unit_id: u64,
+    },
     /// Bitwa w polu, ktorej port jeszcze nie odwzorowuje (miasto / ulepszenie na heksie bitwy): sesja zostaje otwarta.
     FieldBattleUnsupported(String),
     /// R-CLAUDE-SESJA-AI-B-20261220: komenda "zaloz pierwsze miasto" odrzucona (brak planu startu, miasto
@@ -1751,6 +1756,10 @@ impl fmt::Display for PlayableError {
             Self::WarConsentRequired { defender_owner_id } => write!(
                 formatter,
                 "war consent required (defender owner {defender_owner_id})"
+            ),
+            Self::AttackTargetHidden { target_unit_id } => write!(
+                formatter,
+                "attack target {target_unit_id} is hidden by fog"
             ),
             Self::FieldBattleUnsupported(reason) => {
                 write!(formatter, "field battle unsupported: {reason}")
@@ -2155,6 +2164,8 @@ impl PlayableGame {
     pub fn add_player(&mut self, id: u64, name: String) -> Result<(), PlayableError> {
         // D-WIRB-2 (obrona r1, U1): w trakcie bitwy stan gry = migawka startu bitwy.
         self.ensure_no_siege_battle()?;
+        // R-CLAUDE-D6-MARSZ-ATAK-BITWA (obrona r1, K5): okno przed bitwa jest modalne (`showPreBattle`).
+        self.ensure_no_field_battle()?;
         if self
             .state
             .players
@@ -2198,6 +2209,10 @@ impl PlayableGame {
     /// (`main.ts:7090-7106` @ `07d2fbd72`): `clearPlannedMarch(selectedId, false)` (a
     /// march-then-attack order survives), then `selectedId = null`. No selection: no change.
     pub fn clear_selection(&mut self) {
+        // Okno przed bitwa jest modalne (`showPreBattle`): kliknięcia mapy nie docierają, więc brak zmiany.
+        if self.state.field_battle.is_some() {
+            return;
+        }
         let Some(selected) = self.state.selected_unit_id else {
             return;
         };
@@ -2263,6 +2278,7 @@ impl PlayableGame {
             id,
             destination,
             attack_unit_id.map(UnitId::new),
+            &self.fog,
         )?;
         if let super::playable_movement::MarchOrderOutcome::Segment(
             super::playable_movement::MarchSegmentOutcome::Moved { path, .. },
@@ -2285,8 +2301,8 @@ impl PlayableGame {
         self.last_player_move.as_ref()
     }
 
-    /// D-WIRB-2: bramka komend mapy w trakcie bitwy oblezniczej.
-    fn ensure_no_field_battle(&self) -> Result<(), PlayableError> {
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: bramka komend mapy w oknie przed bitwa w polu (modalne, web `showPreBattle`).
+    pub fn ensure_no_field_battle(&self) -> Result<(), PlayableError> {
         match &self.state.field_battle {
             Some(b) => Err(PlayableError::FieldBattleInProgress {
                 attacker_unit_id: b.attacker_unit_id.get(),
@@ -2314,6 +2330,7 @@ impl PlayableGame {
         self.state.field_battle.as_ref()
     }
 
+    /// D-WIRB-2: bramka komend mapy w trakcie bitwy oblezniczej.
     fn ensure_no_siege_battle(&self) -> Result<(), PlayableError> {
         match &self.siege_battle {
             Some(b) => Err(PlayableError::SiegeBattleInProgress { city_id: b.city_id }),

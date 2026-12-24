@@ -7,7 +7,7 @@
 //! Droga do bitwy zawsze idzie komenda `move_unit_with_attack` przez most ([`PlayableGame`]), bez recznego
 //! ustawiania stanu bitwy (REGULA PRZECIW SAMOOSZUKIWANIU, dispatch).
 use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
-use civ_engine::domain::field_battle::FieldBattleWinner;
+use civ_engine::domain::field_battle::{FieldBattleWinner, PlayableFieldBattle};
 use civ_engine::domain::playable::{MovementPoints, PlayableHexImprovement};
 use civ_engine::domain::PlayerId;
 use civ_engine::{
@@ -101,6 +101,37 @@ fn pos(x: u16) -> PositionDto {
 
 // --- K1: otwarcie bitwy po odcinku marszu z atakiem ----------------------------------------------
 
+/// K1 (obrona r1, pkt 1): cel ataku ukryty mgla przy ROZKAZIE (web `planMarchTo`, `main.ts:31248-31251`) jest odrzucany
+/// bez planu i bez zmiany stanu. Korytarz 6 heksow: jednostka na x=0 widzi do x=2 (`Wojownik` widok 2), cel na x=4.
+#[test]
+fn k1_cel_ukryty_przy_rozkazie_odrzucany_bez_zmiany_stanu() {
+    let mut game = game(at_war(corridor(6, 1.0, 4)));
+    let before = game.state().clone();
+    let err = game
+        .move_unit_with_attack(MOVER, pos(3), Some(TARGET))
+        .expect_err("cel ukryty mgla");
+    assert!(
+        matches!(
+            err,
+            PlayableError::AttackTargetHidden {
+                target_unit_id: TARGET
+            }
+        ),
+        "{err:?}"
+    );
+    assert_eq!(game.state(), &before);
+    assert!(game.field_battle().is_none());
+}
+
+/// K1 (obrona r1, pkt 1): ten sam cel widoczny (sasiad) otwiera bitwe przy dojsciu; kontrola dla testu wyzej.
+#[test]
+fn k1_cel_widoczny_przy_rozkazie_przechodzi_do_bitwy() {
+    let mut game = game(at_war(corridor(6, 1.0, 2)));
+    game.move_unit_with_attack(MOVER, pos(2), Some(TARGET))
+        .expect("cel widoczny");
+    assert!(game.field_battle().is_some());
+}
+
 #[test]
 fn k1_cel_w_zasiegu_po_marszu_otwiera_bitwe_i_kasuje_plan() {
     // Cel na x=2, ruch 1: pierwszy odcinek konczy na x=1 (dystans 1 od celu) -> bitwa, plan skasowany.
@@ -125,9 +156,10 @@ fn k1_cel_w_zasiegu_po_marszu_otwiera_bitwe_i_kasuje_plan() {
 
 #[test]
 fn k1_cel_dalej_niz_1_nie_otwiera_bitwy() {
-    // Cel na x=5, ruch 2: odcinek konczy na x=2 (dystans 3) -> brak bitwy, plan z atakiem zostaje.
-    let mut game = game(at_war(corridor(6, 2.0, 5)));
-    game.move_unit_with_attack(MOVER, pos(5), Some(TARGET))
+    // Cel na x=2 (widoczny z x=0, widok 2), ruch 0: odcinek nie dochodzi, dystans 2 > 1 -> brak bitwy, plan z atakiem
+    // zostaje (web `tryLaunchMarchAttack` falsz -> `finishMarchSegmentHints`). Cel ukryty: test `k1_cel_ukryty_...`.
+    let mut game = game(at_war(corridor(6, 0.0, 2)));
+    game.move_unit_with_attack(MOVER, pos(2), Some(TARGET))
         .expect("rozkaz");
     assert!(game.field_battle().is_none());
     assert_eq!(game.state().planned_marches.len(), 1);
@@ -296,24 +328,70 @@ fn k2_droga_na_heksie_bitwy_nie_blokuje_bitwy() {
     assert!(game.field_battle().is_some());
 }
 
-#[test]
-fn k2_fort_na_heksie_bitwy_odrzuca_rozkaz_bez_zmiany_stanu() {
+/// Okno przed bitwa po marszu z atakiem na heks `pos(2)`; `ulepszenie` = ulepszenie heksu bitwy (fort/posterunek).
+fn okno_po_marszu(ulepszenie: Option<&str>) -> PlayableFieldBattle {
     let mut state = at_war(corridor(4, 1.0, 2));
-    state.map.improvements.push(PlayableHexImprovement {
-        position: pos(2),
-        ulepszenie: None,
-        ulepszenia: Some(vec!["fort".to_owned()]),
-    });
+    if let Some(nazwa) = ulepszenie {
+        state.map.improvements.push(PlayableHexImprovement {
+            position: pos(2),
+            ulepszenie: None,
+            ulepszenia: Some(vec![nazwa.to_owned()]),
+        });
+    }
     let mut game = game(state);
-    let before = game.state().clone();
-    let err = game
-        .move_unit_with_attack(MOVER, pos(2), Some(TARGET))
-        .expect_err("fort na heksie bitwy");
+    game.move_unit_with_attack(MOVER, pos(2), Some(TARGET))
+        .expect("marsz z atakiem na sasiada");
+    game.field_battle().expect("okno bitwy").clone()
+}
+
+/// K2 (obrona r1, pkt 5): fort (+100 %) i posterunek (+50 %) na heksie bitwy daja bonus obrony jak web
+/// (`structureDefenseBonusFor`, `main.ts:32961-32990`) zamiast odmowy; bonus obniza szanse atakujacego.
+#[test]
+fn k2_fort_i_posterunek_daja_bonus_i_obnizaja_szanse() {
+    let goly = okno_po_marszu(None);
+    let posterunek = okno_po_marszu(Some("posterunek"));
+    let fort = okno_po_marszu(Some("fort"));
+    assert_eq!(goly.struct_bonus_pct, 0);
+    assert_eq!(posterunek.struct_bonus_pct, 50);
+    assert_eq!(fort.struct_bonus_pct, 100);
     assert!(
-        matches!(err, PlayableError::FieldBattleUnsupported(_)),
-        "{err:?}"
+        goly.pre_battle_szanse_atk_pct > posterunek.pre_battle_szanse_atk_pct,
+        "goly {} posterunek {}",
+        goly.pre_battle_szanse_atk_pct,
+        posterunek.pre_battle_szanse_atk_pct
     );
-    assert_eq!(game.state(), &before);
+    assert!(
+        posterunek.pre_battle_szanse_atk_pct > fort.pre_battle_szanse_atk_pct,
+        "posterunek {} fort {}",
+        posterunek.pre_battle_szanse_atk_pct,
+        fort.pre_battle_szanse_atk_pct
+    );
+    assert!(fort.pre_battle_szanse_atk_pct <= 100);
+}
+
+/// K2 (obrona r1, pkt 3): kotwica ataku = `combatAnchorFor` (`game/stack-leader.ts:53`). Bojowa jednostka z marszu
+/// jest swoja kotwica (pierwsza linia `combatAnchorFor`: `!isNonCombatStackMember` -> `return unit`), a jej stos
+/// wchodzi do skladu (`collectBattleRoster`, promien 1), kotwica pierwsza. Zwiadowca jako kotwica wymaga cywila w
+/// stosie; stan portu ma tylko `PlayableUnitKind::Warrior` (`playable.rs`), wiec ta galaz jest w K8.
+#[test]
+fn k2_bojowa_jednostka_z_marszu_jest_kotwica_a_stos_wchodzi_do_skladu() {
+    let mut state = at_war(corridor(4, 1.0, 2));
+    state.units.push(unit(5, HUMAN, 0, 1.0));
+    let mut game = game(state);
+    game.move_unit_with_attack(MOVER, pos(2), Some(TARGET))
+        .expect("marsz z atakiem");
+    let okno = game.field_battle().expect("okno bitwy");
+    assert_eq!(okno.attacker_unit_id, UnitId::new(MOVER));
+    assert_eq!(
+        okno.atk_roster_ids.first(),
+        Some(&MOVER),
+        "kotwica pierwsza w skladzie"
+    );
+    assert!(
+        okno.atk_roster_ids.contains(&5),
+        "stos w skladzie: {:?}",
+        okno.atk_roster_ids
+    );
 }
 
 fn city_at(x: u16, owner: u64) -> PlayableCity {

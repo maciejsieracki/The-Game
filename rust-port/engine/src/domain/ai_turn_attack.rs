@@ -389,6 +389,37 @@ pub(crate) fn effective_defender_m(
     atk_lead_rola: &str,
     on_city: bool,
 ) -> f64 {
+    if on_city {
+        let (attack, defense) = defender_split(roster);
+        return round1(attack + defense);
+    }
+    effective_defender_m_struct(roster, terrain, atk_lead_rola, 0)
+}
+
+/// Web `effectiveDefenderM`, galaz pola (`main.ts:33861-33868`): `structMult = 1 + structBonusPct / 100`
+/// mnozy tylko obrone, teren mnozy cala sume; `structBonusPct` = fort +100 %, posterunek +50 % (`:32961-32990`).
+pub(crate) fn effective_defender_m_struct(
+    roster: &[Fighter],
+    terrain: &str,
+    atk_lead_rola: &str,
+    struct_bonus_pct: u32,
+) -> f64 {
+    let (attack, defense) = defender_split(roster);
+    let table = parse_terrain_combat().expect("embedded terrain-combat.json must parse");
+    let entries: Vec<TerrainEntry<'_>> = table
+        .iter()
+        .map(|t| TerrainEntry {
+            teren: &t.teren,
+            bonus_obrona: Some(t.bonus_obrona.as_str()),
+        })
+        .collect();
+    let mult = terrain_defense_multiplier(terrain, atk_lead_rola, &entries);
+    let struct_mult = 1.0 + f64::from(struct_bonus_pct) / 100.0;
+    round1(attack * mult + defense * mult * struct_mult)
+}
+
+/// Podzial M obrony na atak i obrone (`sumRosterFieldMSplit`, zaokraglony do 0,1 jak w pinie).
+fn defender_split(roster: &[Fighter]) -> (f64, f64) {
     let mut attack = 0.0;
     let mut defense = 0.0;
     for f in roster {
@@ -399,20 +430,7 @@ pub(crate) fn effective_defender_m(
         attack += split.attack;
         defense += split.defense;
     }
-    let (attack, defense) = (round1(attack), round1(defense));
-    if on_city {
-        return round1(attack + defense);
-    }
-    let table = parse_terrain_combat().expect("embedded terrain-combat.json must parse");
-    let entries: Vec<TerrainEntry<'_>> = table
-        .iter()
-        .map(|t| TerrainEntry {
-            teren: &t.teren,
-            bonus_obrona: Some(t.bonus_obrona.as_str()),
-        })
-        .collect();
-    let mult = terrain_defense_multiplier(terrain, atk_lead_rola, &entries);
-    round1(attack * mult + defense * mult)
+    (round1(attack), round1(defense))
 }
 
 /// Web `applyLossPctToRoster` + `applyAutoLosses`: `hp' = floor(hp * (1 - min(1, loss * waga)))`; `hp' <= 0` = zgon.
