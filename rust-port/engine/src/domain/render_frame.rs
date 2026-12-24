@@ -47,9 +47,11 @@ use std::fmt;
 use std::sync::OnceLock;
 
 use civ_view_model as vm;
+use civ_view_model::map::FogRevealDto;
 use civ_view_model::{
-    HexCoord, MapViewDto, OverlaysViewDto, OwnerHexesDto, RenderLayersDto, StackViewDto,
-    StackVitalsDto, TerritoryViewDto, UnitViewDto, ViewerDto, WorkerFieldDto,
+    FogState, FogViewDto, HexCoord, HexStaticDto, MapViewDto, OverlaysViewDto, OwnerHexesDto,
+    RenderLayersDto, StackViewDto, StackVitalsDto, TerritoryViewDto, UnitViewDto, ViewerDto,
+    WorkerFieldDto,
 };
 use serde::{Deserialize, Serialize};
 
@@ -66,7 +68,8 @@ use crate::domain::combat::unit_building_bonuses::{
 };
 use crate::domain::diplomacy::RelationStatus;
 use crate::domain::dto_bridge::{
-    build_view_layers, engine_territory_nodes, fog_inputs_of, DtoBridgeError,
+    build_fog_layers, engine_territory_nodes, fog_inputs_of, is_awaiting_first_city,
+    DtoBridgeError, FogLayers,
 };
 use crate::domain::fort_territory::{is_hex_in_foreign_fort_territory, OrderedFortNode};
 use crate::domain::hex::HexCoord as DomainHexCoord;
@@ -77,27 +80,33 @@ use crate::domain::improvement_build::{
 use crate::domain::improvements::{
     is_improvement_allowed_for_civ, HexLike, TerrainType as ImprovementTerrain,
 };
+use crate::domain::map_generator::Terrain as MapgenTerrain;
 use crate::domain::map_snapshot::{
     JsKeyedMap, SnapshotCoords, SnapshotHex, SnapshotMap, SnapshotRiver, SnapshotVillage,
 };
-use crate::domain::map_view::{build_hex_dyn_for_era, build_map_view, MapViewError};
+use crate::domain::map_view::{
+    build_hex_dyn_for_era, build_map_view, build_rivers, river_render_paths, road_hex_keys,
+    MapViewError,
+};
 use crate::domain::mapgen::prims::hex_key;
+use crate::domain::mapgen::terrain_class::{HexRecord, TerrainHex};
 use crate::domain::overlays_view::{
     build_highlight, build_highlight_mode_active, path_route_overlay, reachable_overlay, selection,
     siege_views, trade_routes_view, unit_overlays_view, wonder_views, worker_fields_view,
     BuildHighlightSources, BuildHighlightUi, OverlaysUi, OverlaysViewError, OverlaysWorld,
     SelectionUi, UnitOverlaysInput,
 };
-use crate::domain::pathfinding::ruch_jednostek::{Klucz, RuchJednostka};
+use crate::domain::pathfinding::ruch_jednostek::{Klucz, RuchHex, RuchJednostka, RuchMapa};
 use crate::domain::playable::PlayableFortKind;
 use crate::domain::playable::{
     PlayableCity, PlayableFogSession, PlayableGame, PlayableHexFeatures, PlayableHexImprovement,
     PlayableState, PlayableTerrain, PlayableTile, PlayableUnit,
 };
-use crate::domain::playable_movement::{klucz_of, ruch_jednostki_from_state};
+use crate::domain::playable_movement::{klucz_of, ruch_jednostki_from_state, teren_of};
 use crate::domain::recruitment::army_merge::{
     compute_stack_display, RosterEntry, StackVitals, StackVitalsDeps, StosJednostka,
 };
+use crate::domain::road_network::compute_road_mask;
 use crate::domain::roads::collect_road_keys;
 use crate::domain::society_breakdown::js_round;
 use crate::domain::start_position::Overlay;
@@ -107,14 +116,16 @@ use crate::domain::state::p6_6b::cities::{
     GameConfig,
 };
 use crate::domain::state::p6_6b::display_names::{is_owner_cluster_city_state, OwnerCityStateOpts};
-use crate::domain::terrain::visibility::fog_view::hex_order;
-use crate::domain::terrain::visibility::units_visible_on_map;
-use crate::domain::terrain::{
-    city_range_for_population, founding_nodes_for_owner, CityNode, FortImprovementType, FortNode,
-    TerrainType as WonderTerrain,
+use crate::domain::terrain::visibility::fog_view::{current_visible, hex_order, FogViewInputs};
+use crate::domain::terrain::visibility::{
+    add_explored, all_reveal_land_keys, compute_visible_at, explored_set_for_render,
+    units_visible_on_map,
 };
-use crate::domain::territory::collect_territory_hex_keys_by_owner;
-use crate::domain::territory::{is_in_territory, TerritoryNode};
+use crate::domain::terrain::{
+    city_range_for_population, city_territory_radius, founding_nodes_for_owner, CityNode,
+    FortImprovementType, FortNode, TerrainType as WonderTerrain,
+};
+use crate::domain::territory::{is_in_territory, territory_owner_at, TerritoryNode};
 use crate::domain::turn_war_epoch::{
     empire_epoch_for_owner, game_start_era, owner_era_facts, OwnerEpochError, OwnerEraFacts,
 };
@@ -437,6 +448,25 @@ const fn terrain_labels(terrain: PlayableTerrain) -> (&'static str, &'static str
     }
 }
 
+/// Whether the tiles are exactly the `width * height` grid in the contract order (§1.4: `r`-major), as every
+/// session map is. Then the index of a hex is `r * width + q` and the frame is built without text keys and
+/// without sorting; any other map goes through the general functions.
+fn is_grid(state: &PlayableState) -> bool {
+    let width = usize::from(state.map.width);
+    state.map.tiles.len() == width * usize::from(state.map.height)
+        && state.map.tiles.iter().enumerate().all(|(i, tile)| {
+            usize::from(tile.position.x()) == i % width
+                && usize::from(tile.position.y()) == i / width
+        })
+}
+
+/// Index of a hex of a grid map ([`is_grid`]); `None` outside the map.
+fn grid_index(state: &PlayableState, q: i32, r: i32) -> Option<usize> {
+    let (width, height) = (usize::from(state.map.width), usize::from(state.map.height));
+    let (q, r) = (usize::try_from(q).ok()?, usize::try_from(r).ok()?);
+    (q < width && r < height).then_some(r * width + q)
+}
+
 /// Per-hex records of the state indexed by map position: every tile asks for them, so a lookup must not hash or
 /// search.
 struct ByHex<'a, T> {
@@ -480,6 +510,43 @@ fn improvements_by_position(state: &PlayableState) -> ByHex<'_, PlayableHexImpro
     ByHex::new(state, &state.map.improvements, |entry| entry.position)
 }
 
+/// Wpis `map.hexes` jednego kafla ([`snapshot_map_of`]).
+fn snapshot_hex_of(
+    tile: &PlayableTile,
+    layers: Option<&PlayableHexImprovement>,
+    feature: Option<&PlayableHexFeatures>,
+) -> (String, SnapshotHex) {
+    let (q, r) = klucz_of(tile.position);
+    let (teren, nakladka) = terrain_labels(tile.terrain);
+    (
+        hex_key(i64::from(q), i64::from(r)),
+        SnapshotHex {
+            coords: SnapshotCoords { q, r },
+            teren_bazowy: teren.to_owned(),
+            nakladka: nakladka.to_owned(),
+            ulepszenie: layers
+                .and_then(|l| l.ulepszenie.clone())
+                .unwrap_or_else(|| "brak".to_owned()),
+            wlasciciel: None,
+            wioska: SnapshotVillage {
+                istnieje: feature.is_some_and(|f| f.village),
+                ludnosc: feature.map_or(0.0, |f| f64::from(f.village_population)),
+            },
+            widocznosc: JsKeyedMap::new(),
+            rzeka: SnapshotRiver {
+                obecna: feature.is_some_and(|f| f.river),
+                krawedzie: feature.map_or_else(Vec::new, |f| {
+                    f.river_edges.iter().map(|&e| i32::from(e)).collect()
+                }),
+            },
+            zloze: feature.and_then(|f| f.deposit.clone()),
+            zloze_min_era: feature.and_then(|f| f.deposit_min_era).map(f64::from),
+            ulepszenia: layers.and_then(|l| l.ulepszenia.clone()),
+            improvement_key: None,
+        },
+    )
+}
+
 /// Web `GameMap` dla mapy [`PlayableState`] (D-OP-2): kazdy kafel -> heks pod kluczem `"q,r"`
 /// (`PositionDto.x` = `q`, `.y` = `r`), warstwy ulepszen z `map.improvements`. Pol, ktorych stan nie ma,
 /// nie zgaduje: brak wlasciciela heksa (jak `ruch_hex_of`). Rzeki, wioski i zloza pochodza z
@@ -494,36 +561,10 @@ pub fn snapshot_map_of(state: &PlayableState) -> SnapshotMap {
         .tiles
         .iter()
         .map(|tile| {
-            let (q, r) = klucz_of(tile.position);
-            let (teren, nakladka) = terrain_labels(tile.terrain);
-            let layers = improvements.get(tile.position);
-            let feature = features.get(tile.position);
-            (
-                hex_key(i64::from(q), i64::from(r)),
-                SnapshotHex {
-                    coords: SnapshotCoords { q, r },
-                    teren_bazowy: teren.to_owned(),
-                    nakladka: nakladka.to_owned(),
-                    ulepszenie: layers
-                        .and_then(|l| l.ulepszenie.clone())
-                        .unwrap_or_else(|| "brak".to_owned()),
-                    wlasciciel: None,
-                    wioska: SnapshotVillage {
-                        istnieje: feature.is_some_and(|f| f.village),
-                        ludnosc: feature.map_or(0.0, |f| f64::from(f.village_population)),
-                    },
-                    widocznosc: JsKeyedMap::new(),
-                    rzeka: SnapshotRiver {
-                        obecna: feature.is_some_and(|f| f.river),
-                        krawedzie: feature.map_or_else(Vec::new, |f| {
-                            f.river_edges.iter().map(|&e| i32::from(e)).collect()
-                        }),
-                    },
-                    zloze: feature.and_then(|f| f.deposit.clone()),
-                    zloze_min_era: feature.and_then(|f| f.deposit_min_era).map(f64::from),
-                    ulepszenia: layers.and_then(|l| l.ulepszenia.clone()),
-                    improvement_key: None,
-                },
+            snapshot_hex_of(
+                tile,
+                improvements.get(tile.position),
+                features.get(tile.position),
             )
         })
         .collect();
@@ -543,7 +584,65 @@ pub fn snapshot_map_of(state: &PlayableState) -> SnapshotMap {
 ///
 /// [`RenderFrameError::Map`] dla wartosci mapy bez reprezentacji w DTO.
 pub fn render_map(state: &PlayableState) -> Result<MapViewDto, RenderFrameError> {
-    Ok(build_map_view(&snapshot_map_of(state))?)
+    if !is_grid(state) {
+        return Ok(build_map_view(&snapshot_map_of(state))?);
+    }
+    // The same result as above, without a copy of the whole map under text keys.
+    let features = hex_features_by_position(state);
+    let hexes = state
+        .map
+        .tiles
+        .iter()
+        .map(|tile| {
+            let (q, r) = klucz_of(tile.position);
+            HexStaticDto {
+                coord: HexCoord::new(q, r),
+                teren_bazowy: match tile.terrain {
+                    PlayableTerrain::Plains | PlayableTerrain::Forest => vm::Terrain::Rownina,
+                    PlayableTerrain::Hills => vm::Terrain::Wzgorza,
+                    PlayableTerrain::Water => vm::Terrain::Morze,
+                },
+                rzeka_krawedzie: features
+                    .get(tile.position)
+                    .map_or_else(Vec::new, |f| f.river_edges.clone()),
+            }
+        })
+        .collect();
+    let rivers = build_rivers(&SnapshotMap {
+        szerokosc_q: f64::from(state.map.width),
+        wysokosc_r: f64::from(state.map.height),
+        seed: f64::from(state.params.seed),
+        hexes: Vec::new(),
+        river_paths: state.map.features.river_paths.clone(),
+        river_path_kinds: state.map.features.river_path_kinds.clone(),
+    })?;
+    let kinds: Vec<_> = rivers.iter().map(|river| river.kind).collect();
+    // Only the land: `landRiverRenderPath`, `mediumRiverRenderPath` and `canRiverFlowThrough` treat a sea hex
+    // and a hex that is not on the map the same way.
+    let mut land = HexRecord::new();
+    if !rivers.is_empty() {
+        for tile in &state.map.tiles {
+            let terrain = match tile.terrain {
+                PlayableTerrain::Plains | PlayableTerrain::Forest => MapgenTerrain::Plains,
+                PlayableTerrain::Hills => MapgenTerrain::Hills,
+                PlayableTerrain::Water => continue,
+            };
+            let (q, r) = klucz_of(tile.position);
+            let (q, r) = (i64::from(q), i64::from(r));
+            let mut hex = TerrainHex::new(q, r, terrain);
+            hex.river_present = features.get(tile.position).is_some_and(|f| f.river);
+            land.insert(hex_key(q, r), hex);
+        }
+    }
+    let river_render_paths = river_render_paths(&land, &state.map.features.river_paths, &kinds)?;
+    Ok(MapViewDto {
+        width: u32::from(state.map.width),
+        height: u32::from(state.map.height),
+        seed: f64::from(state.params.seed),
+        hexes,
+        rivers,
+        river_render_paths,
+    })
 }
 
 fn vm_player(id: PlayerId) -> Result<vm::PlayerId, RenderFrameError> {
@@ -1028,7 +1127,9 @@ fn vitals_dto(v: &StackVitals) -> Result<StackVitalsDto, RenderFrameError> {
 /// `territoryBorderVisible` domyslnie `true`, `:15338`): `collectTerritoryHexKeysByOwner(map,
 /// buildAllTerritoryNodes(), filtr)` z filtrem `isMe(owner) || !fogOn || vis.has(key) ||
 /// explored.has(key)`. Kolejnosc `Map`/`Set` = kolejnosc pierwszego wystapienia przy przejsciu
-/// `Object.keys(map.hexes)` ([`hex_order`]).
+/// `Object.keys(map.hexes)` ([`hex_order`]). Wynik jest rowny
+/// [`collect_territory_hex_keys_by_owner`](crate::domain::territory::collect_territory_hex_keys_by_owner) na
+/// calej mapie (`tests/odswiezanie_ramka.rs`), a koszt zalezy od zasiegu wezlow, nie od rozmiaru mapy.
 fn territory_view(
     state: &PlayableState,
     me: i64,
@@ -1036,36 +1137,48 @@ fn territory_view(
     visible: &BTreeSet<Klucz>,
     explored: &BTreeSet<Klucz>,
 ) -> Result<TerritoryViewDto, RenderFrameError> {
-    let order = hex_order(state);
-    let keys: Vec<String> = order
-        .iter()
-        .map(|&(q, r)| hex_key(i64::from(q), i64::from(r)))
-        .collect();
-    let key_to_hex: HashMap<&str, Klucz> = keys
-        .iter()
-        .map(String::as_str)
-        .zip(order.iter().copied())
-        .collect();
     let nodes = engine_territory_nodes(state)?;
-    let filter = |key: &str, owner: i64| -> bool {
-        if owner == me || !fog_on {
-            return true;
+    // `territoryOwnerAt` pomija wezel, ktorego promien nie siega heksa, wiec kazdy heks w zasiegu dostaje tylko
+    // swoje wezly (kolejnosc wezlow bez zmian), a heksy poza zasiegiem nie sa sprawdzane wcale.
+    let mut reach: Vec<(Klucz, usize)> = Vec::new();
+    for (at, node) in nodes.iter().enumerate() {
+        let radius = city_territory_radius(&node.node);
+        if radius < 0.0 {
+            continue;
         }
-        key_to_hex
-            .get(key)
-            .is_some_and(|h| visible.contains(h) || explored.contains(h))
+        // Odleglosc osiowa jest calkowita, promien to najwyzej kilkanascie heksow.
+        #[allow(clippy::cast_possible_truncation)]
+        let radius = radius as i32;
+        let (q, r) = (node.node.q, node.node.r);
+        for dq in -radius..=radius {
+            for dr in (-radius).max(-dq - radius)..=radius.min(radius - dq) {
+                reach.push(((r + dr, q + dq), at));
+            }
+        }
+    }
+    reach.sort_unstable();
+    let listed: Option<HashSet<Klucz>> =
+        (!is_grid(state)).then(|| hex_order(state).into_iter().collect());
+    let is_on_map = |q: i32, r: i32| match &listed {
+        Some(keys) => keys.contains(&(q, r)),
+        None => grid_index(state, q, r).is_some(),
     };
-    let by_owner = collect_territory_hex_keys_by_owner(&keys, &nodes, Some(&filter));
-    let owner_of: HashMap<&str, i64> = by_owner
-        .iter()
-        .flat_map(|(owner, set)| set.iter().map(move |k| (k.as_str(), *owner)))
-        .collect();
+    let mut near: Vec<TerritoryNode> = Vec::new();
     let mut out: Vec<OwnerHexesDto> = Vec::new();
     let mut index: BTreeMap<i64, usize> = BTreeMap::new();
-    for (key, &(q, r)) in keys.iter().zip(order.iter()) {
-        let Some(&owner) = owner_of.get(key.as_str()) else {
+    for group in reach.chunk_by(|a, b| a.0 == b.0) {
+        let (r, q) = group[0].0;
+        if !is_on_map(q, r) {
+            continue;
+        }
+        near.clear();
+        near.extend(group.iter().map(|&(_, at)| nodes[at].clone()));
+        let Some(owner) = territory_owner_at(q, r, &near) else {
             continue;
         };
+        if fog_on && owner != me && !visible.contains(&(q, r)) && !explored.contains(&(q, r)) {
+            continue;
+        }
         let at = match index.get(&owner) {
             Some(&at) => at,
             None => {
@@ -1110,11 +1223,202 @@ fn hex_state_of(
         .collect();
     let start = game_start_era(&state.params.epoch_id);
     let (era, _) = empire_epoch_for_owner(HUMAN_OWNER_ID, facts, start)?;
-    Ok(build_hex_dyn_for_era(
-        &snapshot_map_of(state),
-        &city_hexes,
-        era as i64,
-    )?)
+    if !is_grid(state) {
+        return Ok(build_hex_dyn_for_era(
+            &snapshot_map_of(state),
+            &city_hexes,
+            era as i64,
+        )?);
+    }
+    grid_hex_state(state, &city_hexes, era as i64)
+}
+
+/// Everything [`build_hex_dyn_for_era`] reads from one hex, except the roads of its neighbours: equal looks
+/// give equal hexes.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+struct HexLook<'a> {
+    nakladka: &'static str,
+    ulepszenie: Option<&'a str>,
+    ulepszenia: Option<&'a [String]>,
+    deposit: Option<&'a str>,
+    deposit_min_era: Option<i32>,
+    village: bool,
+    city: bool,
+}
+
+/// [`build_hex_dyn_for_era`] of a grid map: the rule runs once per distinct look (a map has at most a few
+/// hundred), on a map of that one hex, and the road mask is read from a per-hex table.
+fn grid_hex_state(
+    state: &PlayableState,
+    city_hexes: &[HexCoord],
+    era: i64,
+) -> Result<Vec<vm::HexDynDto>, RenderFrameError> {
+    let features = hex_features_by_position(state);
+    let improvements = improvements_by_position(state);
+    let cities: HashSet<HexCoord> = city_hexes.iter().copied().collect();
+    let mut known: Vec<(vm::HexDynDto, bool)> = Vec::new();
+    let mut position_of: HashMap<HexLook<'_>, usize> = HashMap::new();
+    // Neighbouring hexes often look the same (sea, plains): no hashing for a repeated look.
+    let mut last: Option<(HexLook<'_>, usize)> = None;
+    let mut roads = vec![false; state.map.tiles.len()];
+    let mut hexes = Vec::with_capacity(state.map.tiles.len());
+    for (i, tile) in state.map.tiles.iter().enumerate() {
+        let layers = improvements.get(tile.position);
+        let feature = features.get(tile.position);
+        let village = feature.is_some_and(|f| f.village);
+        let look = HexLook {
+            nakladka: terrain_labels(tile.terrain).1,
+            ulepszenie: layers.and_then(|l| l.ulepszenie.as_deref()),
+            ulepszenia: layers.and_then(|l| l.ulepszenia.as_deref()),
+            deposit: feature.and_then(|f| f.deposit.as_deref()),
+            deposit_min_era: feature.and_then(|f| f.deposit_min_era),
+            village,
+            // A city changes only the village of its hex.
+            city: village && {
+                let (q, r) = klucz_of(tile.position);
+                cities.contains(&HexCoord::new(q, r))
+            },
+        };
+        let at = match last {
+            Some((seen, at)) if seen == look => at,
+            _ => match position_of.get(&look) {
+                Some(&at) => at,
+                None => {
+                    let one = SnapshotMap {
+                        szerokosc_q: f64::from(state.map.width),
+                        wysokosc_r: f64::from(state.map.height),
+                        seed: f64::from(state.params.seed),
+                        hexes: vec![snapshot_hex_of(tile, layers, feature)],
+                        river_paths: Vec::new(),
+                        river_path_kinds: None,
+                    };
+                    let road = !road_hex_keys(&one).is_empty();
+                    for hex in build_hex_dyn_for_era(&one, city_hexes, era)? {
+                        known.push((hex, road));
+                    }
+                    position_of.insert(look, known.len() - 1);
+                    known.len() - 1
+                }
+            },
+        };
+        last = Some((look, at));
+        let (hex, road) = &known[at];
+        roads[i] = *road;
+        hexes.push(hex.clone());
+    }
+    if known.iter().any(|(_, road)| *road) {
+        for (hex, tile) in hexes.iter_mut().zip(&state.map.tiles) {
+            let (q, r) = klucz_of(tile.position);
+            hex.road_mask = compute_road_mask(q, r, |q, r| {
+                grid_index(state, q, r).is_some_and(|i| roads[i])
+            });
+        }
+    }
+    Ok(hexes)
+}
+
+/// Mapa modelu ruchu BEZ warstw ulepszen, dla regul, ktore czytaja tylko obecnosc heksa i jego teren
+/// (widocznosc, `visibility.ts:64`, `:219`). [`ruch_mapa_from_state`](crate::domain::playable_movement) szuka
+/// ulepszen kazdego kafla liniowo, wiec na zabudowanej mapie kosztuje (kafle x ulepszenia).
+fn sight_map_of(state: &PlayableState) -> RuchMapa {
+    let mut hexes: Vec<(Klucz, RuchHex)> = state
+        .map
+        .tiles
+        .iter()
+        .map(|tile| {
+            let (teren, las) = teren_of(tile.terrain);
+            let mut hex = RuchHex::new(teren);
+            hex.las = las;
+            (klucz_of(tile.position), hex)
+        })
+        .collect();
+    hexes.sort_by_key(|(key, _)| *key);
+    RuchMapa {
+        hexes: hexes.into_iter().collect(),
+    }
+}
+
+/// `ruch_mapa_from_state` (ta sama mapa, z warstwami ulepszen) w czasie liniowym.
+fn movement_map_of(state: &PlayableState) -> RuchMapa {
+    let mut map = sight_map_of(state);
+    // Od konca, bo przy powtorzonym heksie obowiazuje pierwszy wpis.
+    for layers in state.map.improvements.iter().rev() {
+        if let Some(hex) = map.hexes.get_mut(&klucz_of(layers.position)) {
+            hex.ulepszenie.clone_from(&layers.ulepszenie);
+            hex.ulepszenia.clone_from(&layers.ulepszenia);
+        }
+    }
+    map
+}
+
+/// [`build_fog_layers`] dla tego samego stanu: ta sama mgla, eksploracja i `reveal`, ale jedna mapa zamiast
+/// dwoch, bez warstw ulepszen, a stan heksow wpisany po indeksie. Warstwy terytorium z
+/// [`build_view_layers`](crate::domain::dto_bridge::build_view_layers) ramka nie bierze: ma wlasne
+/// ([`territory_view`]).
+fn fog_layers_of(
+    state: &PlayableState,
+    inputs: &FogViewInputs<'_>,
+    ever_owned_city: &BTreeSet<PlayerId>,
+    explored_by_human: &mut BTreeMap<PlayerId, BTreeSet<Klucz>>,
+) -> Result<FogLayers, RenderFrameError> {
+    if !is_grid(state) {
+        return Ok(build_fog_layers(
+            state,
+            inputs,
+            ever_owned_city,
+            explored_by_human,
+        )?);
+    }
+    let me = inputs.active_seat;
+    let map = sight_map_of(state);
+    let visible = current_visible(state, &map, inputs);
+    let explored = explored_by_human.entry(me).or_default();
+    add_explored(explored, &visible);
+    let explored_for_render = if inputs.reveal_all_land {
+        let all_land = all_reveal_land_keys(&map).into_iter().collect();
+        explored_set_for_render(explored, &all_land, true)
+    } else {
+        explored.clone()
+    };
+    let fog_active = inputs.fog_on || inputs.reveal_all_land;
+    let hidden = if fog_active {
+        FogState::Unexplored
+    } else {
+        FogState::Visible
+    };
+    let mut fog = vec![hidden; state.map.tiles.len()];
+    if fog_active {
+        for (keys, seen) in [
+            (&explored_for_render, FogState::Explored),
+            (&visible, FogState::Visible),
+        ] {
+            for &(q, r) in keys {
+                if let Some(i) = grid_index(state, q, r) {
+                    fog[i] = seen;
+                }
+            }
+        }
+    }
+    let start_hex = inputs.player_start_hex_by_owner.get(&me).copied();
+    let river_reveal_keys = start_hex
+        .filter(|_| fog_active && is_awaiting_first_city(state, me, ever_owned_city))
+        .map(|(q, r)| {
+            // `startRevealKeysForRiverFog` w kolejnosci kontraktu (`r`-major).
+            let keys = compute_visible_at(q, r, &map, inputs.start_reveal_radius);
+            let mut keys: Vec<Klucz> = keys.into_iter().collect();
+            keys.sort_by_key(|&(q, r)| (r, q));
+            keys.into_iter().map(|(q, r)| HexCoord::new(q, r)).collect()
+        });
+    Ok(FogLayers {
+        fog: FogViewDto { state: fog },
+        fog_active,
+        reveal: FogRevealDto {
+            reveal_all_land: fog_active && inputs.reveal_all_land,
+            river_reveal_keys,
+        },
+        visible,
+        explored_for_render,
+    })
 }
 
 /// Pelna ramka renderera fotela `seat` (D-R3-4, D-R3-5). Kolejnosc jak gra: najpierw `refreshFog`
@@ -1122,11 +1426,11 @@ fn hex_state_of(
 ///
 /// Zrodla pol: `contractVersion` = [`vm::CONTRACT_VERSION`]; `viewer` = fotel + `fogActive` z mgly;
 /// `turn` = `state.turn`; `hexState` = `hex_state_of` (kolejnosc [`build_map_view`]); `fog` =
-/// [`build_view_layers`]; `owners`/`cities` = [`owner_views`]/[`city_views`]; `units`/`stacks` = filtr
+/// [`build_fog_layers`]; `owners`/`cities` = [`owner_views`]/[`city_views`]; `units`/`stacks` = filtr
 /// mgly + [`compute_stack_display`]; `sieges` = [`siege_views`]; `wonders` = [`wonder_views`];
-/// `territory` = [`collect_territory_hex_keys_by_owner`]; `overlays` = [`unit_overlays_view`] +
+/// `territory` = [`territory_view`]; `overlays` = [`unit_overlays_view`] +
 /// [`trade_routes_view`]; `battle` = `None` (stan nie ma otwartej bitwy); `reveal` = opcje `setFog`
-/// ([`civ_view_model::map::FogRevealDto`] z [`build_view_layers`]) tylko przy aktywnej mgle, inaczej
+/// ([`civ_view_model::map::FogRevealDto`] z [`build_fog_layers`]) tylko przy aktywnej mgle, inaczej
 /// `None` (R-RUSTPORT-P4-403A-FOG-REVEAL-FRAME-Q1, D-403A-1/2).
 ///
 /// # Errors
@@ -1164,15 +1468,15 @@ pub fn build_render_frame_with_deposit_facts(
     let mut explored = std::mem::take(&mut session.explored_by_human);
     explored.entry(seat).or_default();
     let ever = state.player_ever_owned_city_by_owner();
-    let layers = build_view_layers(state, &fog_inputs_of(session, seat), &ever, &mut explored);
+    let fog = fog_layers_of(state, &fog_inputs_of(session, seat), &ever, &mut explored);
     session.explored_by_human = explored;
-    let layers = layers?;
+    let fog = fog?;
     let fog_on = session.fog_on;
-    let visible = &layers.fog.visible;
+    let visible = &fog.visible;
     // R-RUSTPORT-P4-403A-FOG-REVEAL-FRAME-Q1 (D-403A-1, D-403A-2): opcje `setFog` tego samego przebiegu
     // `refreshFog` - galaz mgly (`useFogRender`, `main.ts:13485-13494`) podaje `{ landReveal,
     // riverRevealKeys }`, galaz bez mgly (`:13505-13506`) wola `setFog(ALL_KEYS, ALL_KEYS)` BEZ opcji -> `None`.
-    let reveal = layers.fog.fog_active.then(|| layers.fog.reveal.clone());
+    let reveal = fog.fog_active.then(|| fog.reveal.clone());
 
     let hex_state = hex_state_of(state, deposit_facts)?;
 
@@ -1218,18 +1522,18 @@ pub fn build_render_frame_with_deposit_facts(
 
     let sieges = siege_views(state, |a, b| are_enemy_owners(state, a, b))?;
     let wonders = wonder_views(state)?;
-    let territory = territory_view(state, me, fog_on, visible, &layers.fog.explored_for_render)?;
+    let territory = territory_view(state, me, fog_on, visible, &fog.explored_for_render)?;
     let overlays = overlays_view(state, session, &city_states, seat, me, ui)?;
 
     Ok(RenderLayersDto {
         contract_version: vm::CONTRACT_VERSION,
         viewer: ViewerDto {
             owner_id: vm::OwnerRef::Player(vm_player(seat)?),
-            fog_active: layers.fog.fog_active,
+            fog_active: fog.fog_active,
         },
         turn: state.turn,
         hex_state,
-        fog: layers.fog.fog,
+        fog: fog.fog,
         owners,
         cities,
         units,
@@ -1509,7 +1813,7 @@ impl FoundCityCtx {
             era: owner_era(state, HUMAN_OWNER_ID)?,
             city_limit_base: f64::from(state.params.advanced.city_limit_base),
             cities: econ_cities_of(state, city_states)?,
-            ruch_map: crate::domain::playable_movement::ruch_mapa_from_state(state),
+            ruch_map: movement_map_of(state),
             forts,
             all_nodes: engine_territory_nodes(state)?,
             founding_nodes,
@@ -1820,9 +2124,9 @@ fn improvement_build_state(
     Ok((build_state, civ_arch))
 }
 
-/// Wejscie [`collect_road_keys`] ograniczone do heksow z droga: ta funkcja szuka powtorzen klucza liniowo, wiec
-/// cala mapa kosztuje kwadrat liczby kafli, a i tak zwraca tylko heksy z droga. [`BuildMap::hexes`] ma juz
-/// klucze unikalne w tej samej kolejnosci, wiec pominiecie reszty nie zmienia wyniku.
+/// Wejscie [`collect_road_keys`] ograniczone do heksow z droga (bez kopii kluczy reszty mapy): zwraca i tak
+/// tylko heksy z droga. [`BuildMap::hexes`] ma juz klucze unikalne w tej samej kolejnosci, wiec pominiecie
+/// reszty nie zmienia wyniku.
 fn road_entries(map: &BuildMap) -> Vec<(String, HexLike)> {
     map.hexes()
         .iter()

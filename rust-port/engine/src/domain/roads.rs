@@ -8,6 +8,9 @@
 //! `data/derived/ruch-jednostek-params.json`. Wektory: `tests/p6_m15_vectors/*.json` (z
 //! URUCHOMIONEGO weba), test: `tests/p6_m15_roads.rs`.
 
+use std::collections::hash_map::Entry;
+use std::collections::HashMap;
+
 use crate::data::derived::{road_movement_value, ruch_jednostek_params};
 use crate::domain::improvements::{improvement_keys_for_hex, HexLike};
 
@@ -93,16 +96,17 @@ fn js_array_index(key: &str) -> Option<u32> {
 /// `Object.entries(map.hexes)`. `entries` = pary `(klucz, heks)` w kolejnosci WSTAWIANIA do
 /// obiektu; powtorzony klucz nadpisuje wartosc na pierwotnej pozycji (semantyka wlasciwosci JS).
 /// Kolejnosc wyniku (zbior JS `Set`): najpierw klucze-indeksy tablicy rosnaco, potem reszta wg
-/// wstawiania.
+/// wstawiania. Koszt: liniowy + sortowanie kluczy-indeksow.
 pub fn collect_road_keys(entries: &[(String, HexLike)]) -> Vec<String> {
-    let mut slots: Vec<(&str, &HexLike)> = Vec::new();
+    let mut slots: Vec<(&str, &HexLike)> = Vec::with_capacity(entries.len());
+    let mut slot_of: HashMap<&str, usize> = HashMap::with_capacity(entries.len());
     for (key, hex) in entries {
-        match slots
-            .iter_mut()
-            .find(|(existing, _)| *existing == key.as_str())
-        {
-            Some(slot) => slot.1 = hex,
-            None => slots.push((key.as_str(), hex)),
+        match slot_of.entry(key.as_str()) {
+            Entry::Occupied(slot) => slots[*slot.get()].1 = hex,
+            Entry::Vacant(slot) => {
+                slot.insert(slots.len());
+                slots.push((key.as_str(), hex));
+            }
         }
     }
     let mut indexed: Vec<(u32, &str, &HexLike)> = Vec::new();
