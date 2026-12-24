@@ -1,0 +1,9 @@
+# Web pins: git commits of the web sources (gra/) that CI fetches with --depth=1. One list for every job.
+# .github/scripts/web-pins.sh fetches them and tools/check-web-pins-ci.mjs checks that a node step of a job names only the
+# pins listed for that job. Columns, tab-separated: name, full SHA, jobs (comma-separated), purpose, control path.
+# The control path (optional) must exist at the pin; it is checked right after the fetch.
+newgame-86d510c	86d510c667268880414d693532ca012c9310589e	frontend-v2	newgame (web86, repin-ui2/ui3); domyslny NEWGAME_PIN w tools/dom-harness/run-newgame-current.mjs	gra/src/ui/newGameFlow.ts
+repin-ui3-9b019a7d	9b019a7d89090c7491a4c2ad75278a7a60d42a90	frontend-v2	pin repin-ui3	
+portbase-dde5e903	dde5e90348c6d85d5530888bac4f68c939689c6c	frontend-v2	portBase repin-ui3; bramka DELTA portDomUI3B	
+pin-manifest	edb8fb56115e9dec0a58614dfb23ca6173d60c9a	frontend-v2	pin-manifest (tools/pin-manifest.json); harness Start Rust (git archive)	gra/index.html
+repin-r4-07d2fbd7	07d2fbd72f758705f8e1d59cc4968027ffbafe75	frontend-v2,rust-engine	repin-r4-exclusions, verify-port-completeness; testy battleScene (rust-engine)	gra/src/battle/battleScene.ts

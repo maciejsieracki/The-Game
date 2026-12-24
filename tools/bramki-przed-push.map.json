@@ -8,6 +8,12 @@
       "katalog": ".",
       "polecenia": [["node", "--test", "tools/bramki-przed-push.test.mjs"]]
     },
+    "web-pins-testy": {
+      "opis": "Testy listy pinow weba (web-pins.sh na plytkim klonie) i straznika pinow CI (check-web-pins-ci.mjs, jego probe)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["bash", ".github/scripts/web-pins.test.sh"], ["node", "--test", "tools/check-web-pins-ci.test.mjs"]]
+    },
     "git-diff-check": {
       "opis": "Biale znaki i konflikty w zmianach wzgledem bazy (git diff --check)",
       "szybka": true,
@@ -295,7 +301,13 @@
         "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json",
         ".github/workflows/**",
         ".github/scripts/apt-install.sh",
-        ".github/scripts/playwright-deps.sh"
+        ".github/scripts/playwright-deps.sh",
+        ".github/scripts/web-pins.sh",
+        ".github/scripts/web-pins.tsv",
+        ".github/scripts/web-pins.test.sh",
+        "tools/check-web-pins-ci.mjs",
+        "tools/check-web-pins-ci.probe.mjs",
+        "tools/check-web-pins-ci.test.mjs"
       ],
       "bramki": ["frontend-v2-typecheck", "frontend-ci-sciezki-testy"]
     },
@@ -318,6 +330,11 @@
       "opis": "testy skryptu bramek i jego mapy",
       "wzorce": ["tools/bramki-przed-push*"],
       "bramki": ["bramki-testy"]
+    },
+    {
+      "opis": "lista pinow weba CI i straznik pinow (web-pins.tsv, web-pins.sh, check-web-pins-ci)",
+      "wzorce": [".github/scripts/web-pins*", "tools/check-web-pins-ci*"],
+      "bramki": ["web-pins-testy"]
     }
   ],
   "pozaCrate": ["src-tauri/frontend-v2/**"],
@@ -372,8 +389,9 @@
       ]
     },
     "frontend-v2.yml": {
-      "lokalne": ["frontend-v2-typecheck", "frontend-ci-sciezki-testy", "apt-install-test"],
+      "lokalne": ["frontend-v2-typecheck", "frontend-ci-sciezki-testy", "apt-install-test", "web-pins-testy"],
       "rozbieznosci": [
+        {"wzorzec": "node tools/check-web-pins-ci.mjs --job frontend-v2", "powod": "Straznik pinow weba: czyta log probe'a git z krokow node (CI_WEB_PINS_PROBE_LOG, tools/check-web-pins-ci.probe.mjs); log powstaje tylko w CI, lokalnie tej kontroli nie ma. Lista i straznik sa sprawdzane lokalnie przez bramke web-pins-testy."},
         {
           "wzorzec": "node --test \"${files[@]}\"",
           "powod": "Testy *.test.mjs frontendu v2 w src/ i tools/ uruchamia tylko CI (wymagaja npm ci); lokalnie jest typecheck (frontend-v2-typecheck)."
@@ -386,7 +404,7 @@
       "tylkoCI": "Harness mapa-duza i newgame wymaga Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH) oraz npm ci; lokalnie nie ma gwarancji srodowiska."
     },
     "rust-engine.yml": {
-      "lokalne": ["engine-clippy", "engine-testy", "i18n-clippy", "i18n-testy"],
+      "lokalne": ["engine-clippy", "engine-testy", "i18n-clippy", "i18n-testy", "web-pins-testy"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --test parity_suite",
