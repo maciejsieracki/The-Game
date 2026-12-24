@@ -16,7 +16,11 @@ Bez zmian w src, gra/, playable*.rs i w istniejących asercjach. Brak #[ignore].
 genOpts pochodzą z prawdziwego kreatora pinu (ui/newGameFlow.ts uruchomiony w jsdom z pustymi preferencjami, wybór tylko rozmiaru i typu świata). Kilka wierszy main.ts, które składają genOpts, jest powtórzonych w generatorze; skrypt przerywa, jeśli nie znajdzie ich w main.ts pinu. Port dostaje dokładnie te zapisane genOpts.
 - Udział lądu: kontynenty 30%, pangea 60%, wyspy 50%, ziemia 20% (gen-helpers.ts:3254-3262, zaokrąglenie do opcji kreatora newGameMapDefaults.ts:460-477; Ziemia 21% → 20%).
 - Gęstości: wszystkie „medium” (newGameMapDefaults.ts:219-225).
-- Typy cywilizacji / miasta-państwa: Malenki 5/4, Mały 6/6, Standardowy 7/6 (gra/data/e-start-params.json:11, 23, 35, przez newGameMapDefaults.ts:696 i 719).
+- Typy cywilizacji / miasta-państwa: Malenki 5/4, Mały 6/6, Standardowy 7/6. To wynik działania kreatora, a nie wartości „default” z e-start-params.json (te dla epoki kamień to 3/4, 4/5 i 5/6). Źródło w pinie:
+  - start kreatora: gra/data/ui-params.json:190-198 (typy „7”) i :153-161 (miasta-państwa „6”), rozmiar początkowy Standardowy (:118);
+  - typy: syncCivTypesOptions (gra/src/ui/newGameFlow.ts:772-791) przycina 7 do maksimum rozmiaru dla epoki kamień (gra/data/e-start-params.json:16, 28, 40: 5, 6, 7), stąd 5, 6, 7;
+  - miasta-państwa: syncMiastaPanstwaOptions (gra/src/ui/newGameFlow.ts:754-765) zostawia 6, gdy jest wśród opcji rozmiaru, a inaczej bierze wartość domyślną rozmiaru. Opcje to wartość z gra/data/e-start-params.json:13, 25, 37 (4, 5, 6) oraz o 1 mniej i o 1 więcej (gra/src/map/newGameMapDefaults.ts:665-675, 687). Malenki ma opcje 3, 4, 5, więc wychodzi 4; Mały 4, 5, 6 i Standardowy 5, 6, 7 zawierają 6, więc zostaje 6.
+  (Punkt poprawiony w Obronie rundy 1, zarzut 1 Evaluatora.)
 - Przekazanie do generatora: main.ts:44956-44964. Trudność normal, wioski włączone.
 - Mapy: 4 typy × Malenki 76x52 i Mały 108x74 × 10 seedów (1019, 23057, 36973, 58211, 135791, 91807, 246803, 402137, 577721, 886363) = 80; Standardowy 168x120 × 4 typy × 2 seedy (246803, 577721) = 8.
 - Żaden z tych seedów nie był seedem mapy w istniejących testach. Liczba 1019 występuje jako seed strumienia w p6_m07a (wzrost rzek, nie mapa).
