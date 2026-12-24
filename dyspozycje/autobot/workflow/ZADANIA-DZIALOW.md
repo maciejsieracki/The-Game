@@ -198,7 +198,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 32. DUZE-MAPY-SEEDY — [OPUS/low] test złotych map dla rozmiarów Duży, Ogromny i Superogromny, 4 typy świata (dziś złote mapy kończą się na 168x120); czasy z poz. 26: Duży ok. 153 s, Superogromny ok. 929 s, Ogromny ponad 1800 s, więc pełne mapy jako test uruchamiany ręcznie; po poz. 15.
 33. POSTEP-GENERACJI — [HAIKU/high] tylko silnik: fazy i procent generacji mapy jak web (generator.ts reportMapGenPhase, mapGenAsync.ts), wystawione w kontrakcie mostu. Ekran i src-tauri robi D2-33 GEN-STATUS-EKRAN po -fc tej pozycji.
 34. MIASTA-PANSTWA-ROZMIESZCZENIE — [OPUS/low] pozycje, właściciele i liczba miast-państw sesji vs web na seedach: 4 typy świata × poziomy trudności miast-państw; naprawa tylko przy różnicy; po poz. 10.
-35. MARTWE-RZUTOWANIA-MAPY — [HAIKU/high] build_ai_turn_input i project_session_map_for_barbarians nie mają wołającego, a czytają mapę inaczej niż web (las na wzgórzach, obozy na heksach polarnych: barbarians.ts:781, 1057); ustalić z D6-8, czy będą potrzebne: poprawić według pinu albo usunąć (reszty R3 i R4 z poz. 7). Start po uzgodnieniu z D6 (przez orkiestratora).
+35. MARTWE-RZUTOWANIA-MAPY — [HAIKU/high] usunięcie build_ai_turn_input (ai_turn_exec.rs:326), które nie ma wołającego i czyta mapę inaczej niż web (las na wzgórzach; reszta R3 z poz. 7); przed zmianą w ai_turn.rs sprawdzić jego testy i importy. project_session_map_for_barbarians bez zmian: przerobi je D6-8. Po poz. 7 (ten sam plik).
 
 ## D5 CI-NARZEDZIA-I18N
 
