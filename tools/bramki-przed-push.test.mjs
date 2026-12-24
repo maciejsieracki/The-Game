@@ -1004,10 +1004,10 @@ test('runner: a declared not-checked exit code is NOT CHECKED with the reason an
   }
 });
 
-test('L1 map: i18n-kod-en declares exit 3 as not checked and names the fetch that creates origin/main', () => {
+test('L1 map: i18n-kod-en declares exit 3 as not checked; the fetch command has one source, the checker message', () => {
   const gate = map.bramki['i18n-kod-en'];
   assert.equal(gate.kodNieSprawdzono, 3);
-  assert.match(gate.podpowiedz, /git fetch --no-tags origin main:refs\/remotes\/origin\/main/);
+  assert.equal(gate.podpowiedz, undefined, 'a second copy of the fetch command would repeat it in the reason');
 });
 
 test('L1 real: the i18n gate in a clone without origin/main is NOT CHECKED with the fetch command, never red', () => {
@@ -1034,7 +1034,9 @@ test('L1 real: the i18n gate in a clone without origin/main is NOT CHECKED with 
     const result = runGate(map.bramki['i18n-kod-en'], { root: clone, baseSha: '0'.repeat(40), cargoTarget: () => clone });
     assert.equal(result.status, 'NIE SPRAWDZONO', JSON.stringify(result));
     assert.match(result.powod, /nie jest commitem w tym klonie/);
-    assert.match(result.powod, /co uruchomic: git fetch --no-tags origin main:refs\/remotes\/origin\/main/);
+    assert.match(result.powod, /gotowe polecenie: git fetch --no-tags origin main:refs\/remotes\/origin\/main/);
+    // The fetch command appears once in the reason, not once per source.
+    assert.equal(result.powod.split('git fetch --no-tags origin main:').length - 1, 1, result.powod);
   } finally {
     rmSync(src, { recursive: true, force: true });
     rmSync(dst, { recursive: true, force: true });

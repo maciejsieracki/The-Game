@@ -83,16 +83,18 @@
 // from the side that is not wip are checked too (the first-parent path of the head
 // is checked as before). The wip side is the parent that is exactly a candidate or
 // fallback tip, or else the one parent that lies on the same line of history as a
-// candidate or fallback tip. The other side's own commits (its first-parent path,
-// minus commits reachable from the reference tips) are checked against the lines the
-// merge adds relative to the wip side (git diff wip..head). So a line that is
-// already on wip is not reported, and a line the other branch wrote is. Commits
-// deeper than the head are not checked; the notes say how many. When the wip side
-// cannot be determined, the other side is reported as not checked (exit 3).
+// candidate tip (the fallback counts only for an exact match: the default branch is an
+// ancestor of almost every branch, so it cannot tell the sides apart). The other side's
+// own commits (its first-parent path, minus commits reachable from the reference tips)
+// are checked against the lines the merge adds relative to the wip side (git diff
+// wip..head). So a line that is already on wip is not reported, and a line the other
+// branch wrote is. Commits deeper than the head are not checked; the notes say how many.
+// When the wip side cannot be determined, the other side is reported as not checked (exit 3).
 //
 // Exit codes: 0 = no hits, or hits in warn mode;
 //             1 = hits in error mode (the default);
-//             2 = usage error or configuration error (exception list): red;
+//             2 = usage error, configuration error (exception list), or a bug of
+//                 this script (an unexpected exception): red;
 //             3 = the check did not finish, which is not a defect in the code:
 //                 a failure of the check itself (missing base or fallback
 //                 object, shallow history, no merge base, git error), or a merge
@@ -322,6 +324,15 @@ export class ConfigError extends LintError {
   }
 }
 
+// An exception this script did not expect (a bug of the script itself, not a clone or git
+// problem). It is red, exit 2: it is never reported as a check that did not finish.
+export class ScriptError extends LintError {
+  constructor(message) {
+    super(message);
+    this.name = 'ScriptError';
+  }
+}
+
 // Returns null when the file is in scope, otherwise the reason it is not.
 // Explicit path exclusions are checked first, so every listed exclusion
 // reports its own id (also for paths outside SCOPE_DIRS such as gra/).
@@ -503,7 +514,7 @@ export function toLintError(err) {
     return new LintError('wyj\u015Bcie git przekroczy\u0142o limit bufora; zaw\u0119\u017A zakres i pon\u00F3w');
   }
   const detail = err && err.message ? err.message : String(err);
-  return new LintError(`nieoczekiwana awaria: ${detail}`);
+  return new ScriptError(`nieoczekiwana awaria: ${detail}`);
 }
 
 // Runs git and returns its status and output. An output over maxBuffer is the
@@ -683,13 +694,14 @@ function isAncestor(repo, ancestor, descendant) {
   return git(repo, ['merge-base', '--is-ancestor', ancestor, descendant]).status === 0;
 }
 
-// The wip side of a merge head. The parent that is exactly a reference tip (candidate or
-// fallback) wins. Otherwise the one parent that lies on the same line of history as a
-// reference tip (either contains it or is contained in it). Anything else is undetermined:
-// the result is { wip: null, other: null, reason }.
-export function pickWipSide(repo, parents, refs) {
-  const exact = parents.filter((parent) => refs.includes(parent));
-  const related = exact.length > 0 ? exact : parents.filter((parent) => refs.some(
+// The wip side of a merge head. The parent that is exactly a reference tip (a candidate
+// or the fallback) wins. Otherwise the one parent that lies on the same line of history as
+// a candidate tip (either contains it or is contained in it). The fallback is not used for
+// that second test: the default branch is an ancestor of almost every branch, so both
+// sides would look like wip. Anything else is undetermined: { wip: null, other: null, reason }.
+export function pickWipSide(repo, parents, { exact: exactRefs, candidates }) {
+  const exact = parents.filter((parent) => exactRefs.includes(parent));
+  const related = exact.length > 0 ? exact : parents.filter((parent) => candidates.some(
     (ref) => isAncestor(repo, ref, parent) || isAncestor(repo, parent, ref),
   ));
   if (related.length === 1) {
@@ -697,10 +709,11 @@ export function pickWipSide(repo, parents, refs) {
     return { wip, other: parents.find((parent) => parent !== wip), reason: null };
   }
   const reason = related.length === 0
-    ? 'nie ustalono strony wip scalenia: \u017Cadna ze stron nie le\u017Cy na gal\u0119zi wip ani na domy\u015Blnej ' +
-      '(brak kandydata w tym klonie; git fetch --no-tags origin <ga\u0142\u0105\u017A wip>:refs/remotes/origin/<ga\u0142\u0105\u017A wip>); ' +
+    ? 'nie ustalono strony wip scalenia: \u017Cadna ze stron nie le\u017Cy na linii historii kandydata wip ' +
+      '(w tym klonie brak kandydata albo strony s\u0105 z innej linii; git fetch --no-tags origin <ga\u0142\u0105\u017A wip>:refs/remotes/origin/<ga\u0142\u0105\u017A wip>); ' +
       'linie drugiej strony nie zosta\u0142y sprawdzone'
-    : 'nie ustalono strony wip scalenia: obie strony le\u017C\u0105 na gal\u0119zi wip; linie drugiej strony nie zosta\u0142y sprawdzone';
+    : 'nie ustalono strony wip scalenia: obie strony pasuj\u0105 do tipu kandydata wip albo domy\u015Blnej ga\u0142\u0119zi ' +
+      'albo le\u017C\u0105 na linii historii kandydata wip; linie drugiej strony nie zosta\u0142y sprawdzone';
   return { wip: null, other: null, reason };
 }
 
@@ -1200,7 +1213,9 @@ function lintOneRange({
       };
       (entry.severity === 'block' ? result.hits : result.warnings).push(finding);
     }
-    return { result, commits, scanned: scannedFiles, refs: excludedAll, headParents };
+    return {
+      result, commits, scanned: scannedFiles, refs: excludedAll, candidateRefs: excluded, headParents,
+    };
   } finally {
     fs.rmSync(workDir, { recursive: true, force: true });
   }
@@ -1221,7 +1236,7 @@ export function lintRange(opts = {}) {
     );
     return result;
   }
-  const side = pickWipSide(repo, pass.headParents, pass.refs);
+  const side = pickWipSide(repo, pass.headParents, { exact: pass.refs, candidates: pass.candidateRefs });
   if (side.reason !== null) {
     result.unchecked.push(side.reason);
     return result;
@@ -1340,20 +1355,23 @@ export function hitMessage(hit) {
 const escapeData = (s) => s.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 const escapeProperty = (s) => escapeData(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
 
-// Maps an error to the one line the CLI prints.
-// Exit code of a failure: 2 for the caller's mistakes (usage, exception list), 3 for a check
-// that did not finish because of the clone or git (see the header). Both are reported as
-// red or as not checked by the caller, which tells them apart by the code.
+// Exit code of a failure: 2 for the caller's mistakes (usage, exception list) and for a bug of
+// this script (ScriptError), 3 for a check that did not finish because of the clone or git (see
+// the header). The caller reports 2 as red and 3 as not checked.
 export function exitCodeOfFailure(err) {
-  return err instanceof UsageError || err instanceof ConfigError ? 2 : 3;
+  return err instanceof UsageError || err instanceof ConfigError || err instanceof ScriptError ? 2 : 3;
 }
 
+// Maps an error to the one line the CLI prints.
 export function describeFailure(err) {
   if (err instanceof UsageError) {
     return `error: ${err.message}`;
   }
   if (err instanceof ConfigError) {
     return `error: ${EXCEPTION_LIST_FILE}: ${err.message}`;
+  }
+  if (err instanceof ScriptError) {
+    return `error: b\u0142\u0105d samego skryptu kontroli, to nie wynik sprawdzania kodu: ${err.message}`;
   }
   return `error: awaria kontroli, to nie wina kodu: ${err.message}`;
 }

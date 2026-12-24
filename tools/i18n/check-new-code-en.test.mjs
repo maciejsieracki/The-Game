@@ -10,10 +10,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  ConfigError, EXCEPTION_LIST_FILE, EXCLUSIONS, LintError, RENAME_LIMIT, SCOPE_PATHSPECS, forEachLine,
+  ConfigError, EXCEPTION_LIST_FILE, EXCLUSIONS, LintError, RENAME_LIMIT, SCOPE_PATHSPECS, UsageError, forEachLine,
   git as runGit, hitKind, outOfScopeReason, parseExceptionList, parseUnifiedDiff, rangeDiffArgs,
   renamePartnerPathspecs, toLintError, unquoteGitPath, blankQuoted, judgeLine, judgeAddedLine,
-  splitTrailingComment,
+  splitTrailingComment, describeFailure, exitCodeOfFailure,
 } from './check-new-code-en.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -1047,6 +1047,12 @@ test('R6-3 errors: a string-length failure becomes a LintError with a readable m
   const other = toLintError(new TypeError('boom'));
   assert.ok(other instanceof LintError);
   assert.equal(other.message, 'nieoczekiwana awaria: boom');
+  // A bug of the script is red (exit 2), never "not checked" (exit 3).
+  assert.equal(exitCodeOfFailure(other), 2);
+  assert.match(describeFailure(other), /^error: b\u0142\u0105d samego skryptu kontroli, to nie wynik sprawdzania kodu: nieoczekiwana awaria: boom$/);
+  // The known environment failures keep exit 3.
+  assert.equal(exitCodeOfFailure(new LintError('brak commita')), 3);
+  assert.equal(exitCodeOfFailure(new UsageError('zla flaga')), 2);
 });
 
 test('R6-3 errors: a failure while preparing the diff exits 3 with one line and no stack trace', () => {
@@ -1331,6 +1337,24 @@ test('merge head: a wip side that cannot be determined is NOT CHECKED (exit 3), 
   assert.equal(run.code, 3, run.stdout + run.stderr);
   assert.match(run.stdout, /^nie sprawdzono: nie ustalono strony wip scalenia/m);
   assert.equal(run.stderr, '');
+});
+
+test('merge head: a candidate behind wip still gives the wip side; the side cut from main is checked, not NOT CHECKED', () => {
+  // The candidate ref keeps the older wip tip (WIP_REF); wip has one commit more. The other side
+  // forks from the fallback (origin/main), which is an ancestor of both sides: it must not count
+  // as a line of wip, or both sides look like wip and the other side is never checked.
+  const { repo, root } = wipRepo();
+  commit(repo, { 'tools/w2.mjs': CLEAN_JS }, 'wip: one commit past the candidate');
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/b.mjs': CLEAN_JS + PL_COMMENT }, 'feature: Polish comment');
+  git(repo, ['checkout', '-q', 'wip']);
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature into wip', 'feature']);
+  const json = lintJson(repo, MERGE_FLAGS);
+  assert.equal(json.unchecked.length, 0, JSON.stringify(json.unchecked));
+  assert.equal(json.hits.length, 1, JSON.stringify(json.hits));
+  assert.equal(json.hits[0].file, 'tools/b.mjs');
+  const run = lint(repo, MERGE_FLAGS);
+  assert.equal(run.code, 1, run.stdout + run.stderr);
 });
 
 test('merge head: merges deeper than the head on the other side are not linted, and the result says so', () => {
