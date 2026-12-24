@@ -18,6 +18,16 @@ publish = false
 default = []
 gpu = ["dep:wgpu", "dep:pollster", "dep:png"]
 
+[lints.clippy]
+# `as_chunks` is stable since 1.88, so raising rust-version to 1.88 switches this
+# style lint on (clippy 1.100, 23 places). The rewrite belongs to the renderer
+# owners; behaviour is identical.
+chunks_exact_to_as_chunks = "allow"
+
+[lints.rust]
+# clippy older than 1.100 does not know the lint above.
+unknown_lints = "allow"
+
 [dependencies]
 # Engine decision D-RR-1 = A (wgpu directly). Pinned to an exact version;
 # MSRV of wgpu 30.0.1 is 1.87; the crate declares the common port MSRV 1.88

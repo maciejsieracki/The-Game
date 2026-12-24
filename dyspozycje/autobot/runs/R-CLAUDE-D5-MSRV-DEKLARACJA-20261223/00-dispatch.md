@@ -51,3 +51,11 @@ Rozstrzyga dział D5; orkiestrator dostaje informację w meldunku.
 - D3: kod testów silnika niekompilujący się na 1.88 (tests/p6_forced_war_g2.rs:151, E0716) zostaje poza bramką MSRV; bramka obejmuje kod biblioteki i bridge_contract. Zapisz to jawnie w msrv.yml i w raporcie.
 - D4: przypięcie ordered-float ma być chronione: strażnik lub job MSRV z --features gpu3d musi czerwienić, gdy ktoś podniesie tę paczkę ponad wersję zgodną z 1.88. Pokaż to mutacją.
 - D5: K7 robi dział po pushu, nie jest zarzutem. Nowe commity wyłącznie z „Co-Authored-By: Claude <noreply@anthropic.com>”; istniejących nie przepisujemy.
+
+## DOPISEK DZIAŁU D5 — RUNDA 3 (2026-12-24, po CI 51473186963)
+Wyzwalacz: CI używa stable 1.100 (kontener domyślnie 1.97). Po rust-version 1.88 clippy 1.100 zgłosił chunks_exact_to_as_chunks w rendererze, a `fetch_update` wprowadzone w rundzie 1 jest w nowym Rust oznaczone jako wycofywane na rzecz `try_update` (1.95+), więc żadne z nich nie buduje się czysto na 1.88 i 1.100. Poprawkę przygotował dział; ocenia ją Evaluator i Final Control.
+- R3-1: rust-port/engine/src/bridge.rs, next_session_generation: pętla compare_exchange_weak, bez try_update i fetch_update; zachowanie (kolejne wartości, ostatnia reprezentowalna, przepełnienie bez zawinięcia i bez zmiany licznika) jak w testach.
+- R3-2: chunks_exact_to_as_chunks wyłączony jawnie z powodem w [lints] renderera (23 miejsca) i src-tauri (34); kod D1/D2/D3 nieprzepisywany; w view-model (2 miejsca w teście) kod poprawiony.
+- R3-3: engine_inputs (D1-5) we wspólnej wersji 1.88, w strażniku i zadaniu libs.
+- R3-4: bramki na trzech wersjach: `cargo +1.100.1 clippy … -D warnings` (jak CI), domyślny stable, `cargo +1.88.0 check --locked`; dla wszystkich crate'ów, src-tauri także z gpu3d, renderer także z gpu. src-tauri wymaga katalogu frontend-v2/dist (npm run build w src-tauri/frontend-v2 albo pusty index.html, usunięty po bramkach).
+Allowlista rundy 3: jak wyżej plus rust-port/view-model/tests/pin_vectors.rs, rust-port/renderer/tools/web_compare/engine_inputs/Cargo.toml, [lints] w Cargo.toml renderera i src-tauri. CI i atrybucja nie są powodem DECISION_REQUIRED.

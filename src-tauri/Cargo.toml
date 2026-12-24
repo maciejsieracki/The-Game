@@ -37,3 +37,12 @@ pollster = { version = "0.4", optional = true }
 # `tauri dev` and in this crate's tests. Optimise only the engine crate in dev.
 [profile.dev.package.civ-engine]
 opt-level = 2
+
+[lints.clippy]
+# Switched on by rust-version 1.88 (clippy 1.100, 34 places); same exception and
+# reason as in rust-port/renderer/Cargo.toml.
+chunks_exact_to_as_chunks = "allow"
+
+[lints.rust]
+# clippy older than 1.100 does not know the lint above.
+unknown_lints = "allow"

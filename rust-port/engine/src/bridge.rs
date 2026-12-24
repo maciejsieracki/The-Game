@@ -36,16 +36,23 @@ fn allocate_session_generation() -> Result<u64, BridgeError> {
 
 /// Returns the counter's current value and advances it by one.
 ///
-/// `fetch_update` (stable since Rust 1.45) has the same result as `try_update`
-/// (stable only since Rust 1.95) and keeps the crate usable on the 1.88 MSRV.
 /// When the counter already holds `u64::MAX` it is left unchanged and an error
 /// is returned, so the counter never wraps around.
+///
+/// Written as a compare-exchange loop on purpose: `try_update` needs Rust 1.95
+/// (the port MSRV is 1.88) and its older name `fetch_update` is deprecated on
+/// current stable, so neither builds cleanly on both.
 fn next_session_generation(counter: &AtomicU64) -> Result<u64, BridgeError> {
-    counter
-        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |generation| {
-            generation.checked_add(1)
-        })
-        .map_err(|_| BridgeError::internal("session generation counter is exhausted"))
+    let mut current = counter.load(Ordering::Relaxed);
+    loop {
+        let next = current
+            .checked_add(1)
+            .ok_or_else(|| BridgeError::internal("session generation counter is exhausted"))?;
+        match counter.compare_exchange_weak(current, next, Ordering::Relaxed, Ordering::Relaxed) {
+            Ok(previous) => return Ok(previous),
+            Err(seen) => current = seen,
+        }
+    }
 }
 
 /// Commands accepted by [`TAURI_COMMAND`].
