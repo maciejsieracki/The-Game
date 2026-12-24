@@ -49,3 +49,11 @@ Uwaga z wip (D1-15+39): nowe literały MeshBatch w rust-port/renderer wymagają 
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-panele-proba-fc → decyzja orkiestratora do D2-52.
+
+## DOPISEK, RUNDA 2/5 (2026-12-24)
+Runda 1: Final Control PASS-WITH-NOTES. Powód rundy 2: node tools/bramki-przed-push.mjs na scaleniu z wip jest czerwony (tools/rust-lint-coverage.test.mjs): każdy plik o nazwie Cargo.toml w repo musi mieć zadanie fmt + clippy w CI, a próba zostawia dwa (proba/okno/Cargo.toml i proba/panel-wgpu/Cargo.toml).
+Runda od Obrony, potem Final Control. Dodatkowe kryteria:
+8. W katalogu runu nie ma pliku o nazwie Cargo.toml; źródła są zachowane pod inną nazwą (wzór w repo: payload-probe-Cargo.toml), a powtorz.sh odtwarza właściwe nazwy w katalogu roboczym. Nie dopisuj wyjątku w tools/.
+9. powtorz.sh uruchomiony z zapisanych źródeł po zmianie daje ten sam skrót widoczności, klików i klawiszy (731b97ff088d92cebac2fa60b2d3c080).
+10. node --test tools/rust-lint-coverage.test.mjs na scaleniu gałęzi z aktualnym lokalnie znanym wip jest zielony.
+Wyniki, rekomendacja i pozostałe dokumenty bez zmian merytorycznych.
