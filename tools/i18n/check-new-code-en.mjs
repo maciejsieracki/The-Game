@@ -47,7 +47,10 @@
 //   - quoted (not listed): a comment with diacritics only inside backticks, the
 //     quoted name of the game data (`Wloczknik`), e.g. a unit name.
 // Dispensations (a block line is still reported; these lines are not):
-//   - web citations: a comment with `web:` quotes a name of the web version;
+//   - a trailing comment (`//` or `/*` after code, `#` after a space in .sh and
+//     .yml) is judged as a comment: it blocks and is never dispensed;
+//   - web citations: a backtick-quoted name after `web:` in a comment quotes the web
+//     version; only that span is exempt, the rest of the line is judged;
 //   - inline: `i18n-allow: <reason>` on the added line; a marker with no reason
 //     text is ignored, so the line still counts as a hit. Comments and test names
 //     are never dispensed: a marker on them is ignored (they block);
@@ -116,8 +119,11 @@ export const EXCLUSIONS = Object.freeze({
   lines: Object.freeze([
     {
       id: 'web-citation',
-      pattern: /(?:\/\/|#|\/\*|--)\s*web:/,
-      reason: 'comment quotes a name from the web version',
+      pattern: /(?:\/\/|#|\/\*|--)\s*web:\s*`[^`]*`/,
+      // The quoted name alone (after the marker and `web:`) is the exempt span; the
+      // marker stays, so the rest of the comment is still a comment and is judged.
+      span: /(?<=(?:\/\/|#|\/\*|--)\s*web:\s*)`[^`]*`/,
+      reason: 'comment quotes a name from the web version in backticks; only the quoted span is exempt, the rest of the line is judged',
     },
   ]),
   // Inline exception: `i18n-allow: <reason>` on the added line. A marker with
@@ -132,9 +138,10 @@ const POLISH_WORD = new RegExp(`[\\p{L}\\p{M}]*[${POLISH_LETTERS}][\\p{L}\\p{M}]
 // Polish words written without diacritics (B5). Substring match on purpose: Polish
 // words are inflected and camelCase joins them. English words that contain one of
 // these stems are excluded by a lookahead: brake, brakes and braking; bitwise;
-// armies and ArmIK; and linearMipmapLinear, matched through its join (lookbehind on
-// line). Whether a match blocks is decided by isPlainWord and judgeLine.
-const UNACCENTED_POLISH = /(?:nie ma|bledu|wiersz|zapisz|dodaj|usun|ustaw|jednostk|gracz|bitw(?!ise)|brak(?!e|ing)|prosze|zmien|sprawdz|wczytaj|wyjatk|wersj|nastepn|poprzedn|zamknij|anuluj|potwierdz|kolejn|(?<!line)armi(?!es|k)|zasieg|miast)/i; // i18n-allow: slowa polskie bez diakrytykow (B5), zamierzone
+// armies, ArmIK, Armistice, Armin, Armiger, armillary and Armitage; and
+// linearMipmapLinear, matched through its join (lookbehind on line). Whether a match
+// blocks is decided by isPlainWord and judgeLine.
+const UNACCENTED_POLISH = /(?:nie ma|bledu|wiersz|zapisz|dodaj|usun|ustaw|jednostk|gracz|bitw(?!ise)|brak(?!e|ing)|prosze|zmien|sprawdz|wczytaj|wyjatk|wersj|nastepn|poprzedn|zamknij|anuluj|potwierdz|kolejn|(?<!line)armi(?!es|k|stic|n|ger|llar|tage)|zasieg|miast)/i; // i18n-allow: slowa polskie bez diakrytykow (B5), zamierzone
 const UNACCENTED_GLOBAL = new RegExp(UNACCENTED_POLISH.source, 'gi');
 const isPolish = (text) => POLISH_DIACRITICS.test(text) || UNACCENTED_POLISH.test(text);
 
@@ -739,19 +746,101 @@ function loadExceptionList(repo, headSha) {
 }
 
 // Hit kind: comment, test name, message for a person (a string literal with a
-// message-like context), literal (a string literal), or code.
+// message-like context), literal (a string literal), or code. The kind of a line
+// with a trailing comment is the kind of its code part (judgeAddedLine judges the
+// comment apart). A fn line with a Polish literal is a literal, not a test name: its
+// identifier is no test title, and the literal is the data it returns (a unit name).
+const TITLE_CALL = /\b(?:test|it|describe)\s*\(/;
 export function hitKind(file, text) {
   if (COMMENT_LINE.test(text)) {
     return 'comment';
   }
-  if (TEST_FILE.test(file) && TEST_NAME.test(text)) {
+  const literals = text.match(STRING_LITERAL) ?? [];
+  const polishLiteral = literals.some(isPolish);
+  if (TEST_FILE.test(file) && TEST_NAME.test(text) && !(polishLiteral && !TITLE_CALL.test(text))) {
     return 'test-name';
   }
-  const literals = text.match(STRING_LITERAL) ?? [];
-  if (literals.some(isPolish)) {
+  if (polishLiteral) {
     return MESSAGE_CONTEXT.test(text) ? 'message' : 'literal';
   }
   return 'code';
+}
+
+// Files whose single quote opens a string (JavaScript, TypeScript, shell, YAML); in
+// Rust a single quote is a char literal or a lifetime (CHAR_LITERAL).
+const SINGLE_QUOTE_STRING = /\.(?:m?jsx?|tsx?|sh|yml)$/;
+const SHELL_LIKE = /\.(?:sh|yml)$/;
+const CHAR_LITERAL = /'(?:\\[^']*|[^'\\])'/y;
+
+// Splits a line into its code and its trailing comment: `//` or `/*` after code in
+// code files, `#` after a space in shell and YAML files. A marker inside a string
+// literal is not a comment. A whole-line comment is all comment. The comment keeps
+// its marker, so comment.length is the length of the line's suffix.
+export function splitTrailingComment(text, file = '') {
+  if (COMMENT_LINE.test(text)) {
+    return { code: '', comment: text };
+  }
+  const shell = SHELL_LIKE.test(file);
+  const singleIsString = SINGLE_QUOTE_STRING.test(file);
+  let quote = null;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === '\\' && !(shell && quote === "'")) {
+        i += 1;
+      } else if (ch === quote) {
+        quote = null;
+      }
+    } else if (ch === '"' || ch === '`' || (ch === "'" && singleIsString)) {
+      quote = ch;
+    } else if (ch === "'") {
+      CHAR_LITERAL.lastIndex = i;
+      if (CHAR_LITERAL.test(text)) {
+        i = CHAR_LITERAL.lastIndex - 1;
+      }
+    } else if (shell
+      ? ch === '#' && /\s/.test(text[i - 1] ?? '')
+      : ch === '/' && (text[i + 1] === '/' || text[i + 1] === '*')) {
+      return { code: text.slice(0, i), comment: text.slice(i) };
+    }
+  }
+  return { code: text, comment: '' };
+}
+
+// Rank of a verdict when a line has more than one: a block of a comment or a test
+// name is the strongest (it is never dispensed), then any other block, a warning,
+// and a quoted name (not a hit).
+const verdictRank = (verdict) => {
+  if (verdict.severity === 'block') {
+    return verdict.kind === 'comment' || verdict.kind === 'test-name' ? 4 : 3;
+  }
+  return verdict.severity === 'warn' ? 2 : 1;
+};
+
+// The verdict of one added line, or null. The trailing comment is judged as a comment
+// and the code part by its hit kind; the verdict of the strongest part is returned,
+// with its kind and its index in the whole line.
+export function judgeAddedLine(file, text) {
+  const { code, comment } = splitTrailingComment(text, file);
+  const verdicts = [];
+  if (comment.trim()) {
+    const verdict = judgeLine(comment, 'comment');
+    if (verdict) {
+      const offset = text.length - comment.length;
+      verdicts.push({ ...verdict, kind: 'comment', index: verdict.index < 0 ? -1 : verdict.index + offset });
+    }
+  }
+  if (code.trim()) {
+    const kind = hitKind(file, code);
+    const verdict = judgeLine(code, kind);
+    if (verdict) {
+      verdicts.push({ ...verdict, kind });
+    }
+  }
+  if (verdicts.length === 0) {
+    return null;
+  }
+  return verdicts.reduce((best, verdict) => (verdictRank(verdict) > verdictRank(best) ? verdict : best));
 }
 
 // Lints the own lines of base..head (see the header).
@@ -902,12 +991,15 @@ export function lintRange({
         if (!isPolish(entry.text)) {
           return;
         }
-        if (EXCLUSIONS.lines.some((rule) => rule.pattern.test(entry.text))) {
+        // A web citation (a backtick-quoted name after `web:`) is exempt as a span
+        // only: it is blanked to spaces, its length kept, and the rest is judged.
+        let text = entry.text;
+        const citation = EXCLUSIONS.lines.find((rule) => rule.pattern.test(text));
+        if (citation) {
+          text = text.replace(citation.span, (span) => ' '.repeat(span.length));
           result.webSkipped += 1;
-          return;
         }
-        const kind = hitKind(entry.file, entry.text);
-        const verdict = judgeLine(entry.text, kind);
+        const verdict = judgeAddedLine(entry.file, text);
         if (verdict === null) {
           return;
         }
@@ -915,6 +1007,7 @@ export function lintRange({
           result.quotedSkipped += 1;
           return;
         }
+        const { kind } = verdict;
         // Comments and test names are never dispensed (they block); a diacritic
         // word in literals, messages and code can be, with a reason (inline marker
         // or list). A warning needs no dispensation.
@@ -930,7 +1023,7 @@ export function lintRange({
             return;
           }
         }
-        candidates.push({ ...entry, kind, ...verdict });
+        candidates.push({ ...entry, ...verdict });
       },
       onRemoved: () => {},
     }));
@@ -1031,6 +1124,9 @@ export function hitMessage(hit) {
     `${hit.file}:${hit.line}.`;
   if (hit.severity !== 'block') {
     return `${WARN_PREFIX}${head} Nie wp\u0142ywa na wynik; napisz kod i komentarze po angielsku.`;
+  }
+  if (hit.kind === 'comment' || hit.kind === 'test-name') {
+    return `${head} Jak poprawi\u0107: komentarze i nazwy test\u00F3w nie maj\u0105 dopuszczenia: napisz po angielsku.`;
   }
   return `${head} Jak poprawi\u0107: napisz kod i komentarze po angielsku. ` +
     'Jak dopu\u015Bci\u0107 z powodem: dopisz na tej linii "i18n-allow: <pow\u00F3d>" ' +

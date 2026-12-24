@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url';
 import {
   ConfigError, EXCEPTION_LIST_FILE, EXCLUSIONS, LintError, RENAME_LIMIT, SCOPE_PATHSPECS, forEachLine,
   git as runGit, hitKind, outOfScopeReason, parseExceptionList, parseUnifiedDiff, rangeDiffArgs,
-  renamePartnerPathspecs, toLintError, unquoteGitPath, blankQuoted, judgeLine,
+  renamePartnerPathspecs, toLintError, unquoteGitPath, blankQuoted, judgeLine, judgeAddedLine,
+  splitTrailingComment,
 } from './check-new-code-en.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -214,10 +215,10 @@ test('control: the same content in an in-scope path is a hit', () => {
   assert.equal(json.hits.length, 2);
 });
 
-test('line exclusion: web citation skips the line and is counted', () => {
+test('line exclusion: a backtick-quoted web citation is exempt and counted', () => {
   const repo = makeRepo();
   const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
-  commit(repo, { 'tools/a.mjs': CLEAN_JS + '// web: Obs\u0142uga gracza\n' }, 'web');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + '// web: `Obs\u0142uga gracza`\n' }, 'web');
   const json = lintJson(repo, ['--base', base]);
   assert.equal(json.hits.length, 0);
   assert.equal(json.webSkipped, 1);
@@ -227,13 +228,30 @@ test('line exclusion: web citation is recognized after #, -- and /* comment mark
   const repo = makeRepo();
   const base = commit(repo, { 'tools/a.sh': 'echo ok\n', 'tools/b.yml': 'a: 1\n', 'tools/c.mjs': CLEAN_JS }, 'base');
   commit(repo, {
-    'tools/a.sh': 'echo ok\n# web: Obs\u0142uga gracza\n',
-    'tools/b.yml': 'a: 1\n-- web: Obs\u0142uga gracza\n',
-    'tools/c.mjs': CLEAN_JS + '/* web: Obs\u0142uga gracza */\n',
+    'tools/a.sh': 'echo ok\n# web: `Obs\u0142uga gracza`\n',
+    'tools/b.yml': 'a: 1\n-- web: `Obs\u0142uga gracza`\n',
+    'tools/c.mjs': CLEAN_JS + '/* web: `Obs\u0142uga gracza` */\n',
   }, 'web forms');
   const json = lintJson(repo, ['--base', base]);
   assert.equal(json.hits.length, 0);
   assert.equal(json.webSkipped, 3);
+});
+
+// Only the quoted name is exempt: Polish prose after web: and a trailing comment still block.
+test('line exclusion: only the quoted web name is exempt; prose after web: still blocks', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, {
+    'tools/a.mjs': CLEAN_JS
+      + '// web: `Wloczkarz` brak danych w silniku\n' // i18n-allow: test data, Polish word by design
+      + '// web: Obs\u0142uga gracza\n'
+      + 'let q = 1; // web: brak danych w silniku\n', // i18n-allow: test data, Polish word by design
+  }, 'web prose');
+  const json = lintJson(repo, ['--base', base]);
+  assert.deepEqual(json.hits.map((hit) => [hit.line, hit.kind, hit.word]), [
+    [2, 'comment', 'brak'], [3, 'comment', 'Obs\u0142uga'], [4, 'comment', 'brak'],
+  ]);
+  assert.equal(json.webSkipped, 1);
 });
 
 test('line exclusion: i18n-allow with a reason skips the line and records the reason', () => {
@@ -477,8 +495,19 @@ test('B3 message: the annotation names file, line, the word found, the fix and t
   assert.match(run.stdout, /^::error file=tools\/a\.mjs,line=2,title=Nowy kod po polsku::/m);
   assert.match(run.stdout, /tools\/a\.mjs:2: comment:/);
   assert.match(run.stdout, /"Obs\u0142uga"/);
-  assert.match(run.stdout, /Jak poprawi\u0107/);
-  assert.match(run.stdout, /i18n-allow: <pow\u00F3d>/);
+  // A comment is never dispensed, so the annotation names no dispensation route.
+  assert.match(run.stdout, /Jak poprawi\u0107: komentarze i nazwy test\u00F3w nie maj\u0105 dopuszczenia: napisz po angielsku\./);
+  assert.doesNotMatch(run.stdout, /i18n-allow/);
+  assert.doesNotMatch(run.stdout, /kod-en-dopuszczenia\.tsv/);
+});
+
+test('B3 message: a Polish literal names the inline marker and the list as the dispensation', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_LITERAL }, 'literal');
+  const run = lint(repo, ['--base', base]);
+  assert.equal(run.code, 1);
+  assert.match(run.stdout, /Jak dopu\u015Bci\u0107 z powodem: dopisz na tej linii "i18n-allow: <pow\u00F3d>"/);
   assert.match(run.stdout, /kod-en-dopuszczenia\.tsv/);
 });
 
@@ -640,6 +669,63 @@ test('hit kinds: comment, test name in a test file, message with a message-like 
   assert.equal(hitKind('tools/a.mjs', 'throw new Error("Zr\u00F3b ruch");'), 'message');
   assert.equal(hitKind('tools/a.mjs', 'const x = "Zr\u00F3b";'), 'literal');
   assert.equal(hitKind('tools/a.mjs', 'const zasieg = 1;'), 'code'); // i18n-allow: test data, Polish word by design
+});
+
+// A fn line with a Polish literal is a literal (the data it returns); a test title stays a test name.
+test('hit kind: a fn line with a Polish literal in a test file is a literal, not a test name', () => {
+  assert.equal(hitKind('rust-port/engine/tests/units.rs', 'fn nazwa() -> &\'static str { "W\u0142\u00F3cznik" }'), 'literal');
+  assert.equal(hitKind('rust-port/engine/tests/units.rs', 'fn with_gracze() {}'), 'test-name'); // i18n-allow: test data, Polish name by design
+  assert.equal(hitKind('tools/x.test.mjs', "test('za\u017C\u00F3\u0142\u0107', () => {"), 'test-name');
+});
+
+test('hit kind: a fn line with a Polish literal reports the literal as a block, dispensable with a reason', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'rust-port/engine/tests/units.rs': 'fn a() {}\n' }, 'base');
+  commit(repo, {
+    'rust-port/engine/tests/units.rs': 'fn a() {}\n'
+      + 'fn nazwa() -> &\'static str { "W\u0142\u00F3cznik" }\n'
+      + 'fn nazwa2() -> &\'static str { "W\u0142\u00F3cznik" } // i18n-allow: game data unit name\n',
+  }, 'fn literals');
+  const json = lintJson(repo, ['--base', base]);
+  assert.deepEqual(json.hits.map((hit) => [hit.line, hit.kind, hit.word]), [[2, 'literal', 'W\u0142\u00F3cznik']]);
+  assert.equal(json.allowed.length, 1);
+});
+
+// A trailing comment after code is judged as a comment: it blocks and no marker dispenses it.
+test('trailing comment after code: an ordinary word blocks, a marker does not dispense it, a quoted name is not a hit', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, {
+    'tools/a.mjs': CLEAN_JS
+      + 'let n = 3; // brak danych\n' // i18n-allow: test data, Polish word by design
+      + 'let w = 1; // W\u0142\u00F3cznik jest jednostk\u0105 // i18n-allow: powod\n'
+      + 'let v = 2; // see `W\u0142\u00F3cznik` in the data\n',
+  }, 'trailing');
+  const json = lintJson(repo, ['--base', base]);
+  assert.deepEqual(json.hits.map((hit) => [hit.line, hit.kind, hit.word]), [[2, 'comment', 'brak'], [3, 'comment', 'W\u0142\u00F3cznik']]);
+  assert.equal(json.allowed.length, 0);
+  assert.equal(json.quotedSkipped, 1);
+});
+
+test('splitTrailingComment: a marker inside a string, a char literal or a lifetime is not a comment', () => {
+  assert.deepEqual(splitTrailingComment('const u = "a // b"; // c', 'tools/a.mjs'), { code: 'const u = "a // b"; ', comment: '// c' });
+  assert.deepEqual(splitTrailingComment("const u = 'a // b'; // c", 'tools/a.mjs'), { code: "const u = 'a // b'; ", comment: '// c' });
+  assert.deepEqual(splitTrailingComment("let c = '/'; // x", 'rust-port/a.rs'), { code: "let c = '/'; ", comment: '// x' });
+  assert.deepEqual(splitTrailingComment("fn f<'a>(x: &'a str) -> u8 { 1 } // x", 'rust-port/a.rs'), { code: "fn f<'a>(x: &'a str) -> u8 { 1 } ", comment: '// x' });
+  assert.deepEqual(splitTrailingComment('x(); /* y */', 'tools/a.mjs'), { code: 'x(); ', comment: '/* y */' });
+  assert.deepEqual(splitTrailingComment('key: v # note', 'tools/a.yml'), { code: 'key: v ', comment: '# note' });
+  assert.deepEqual(splitTrailingComment('echo $# x', 'tools/a.sh'), { code: 'echo $# x', comment: '' });
+  assert.deepEqual(splitTrailingComment('#[derive(Debug)] struct A; // x', 'rust-port/a.rs'), { code: '#[derive(Debug)] struct A; ', comment: '// x' });
+  assert.deepEqual(splitTrailingComment('#[derive(Debug)] struct A;', 'rust-port/a.rs'), { code: '#[derive(Debug)] struct A;', comment: '' });
+});
+
+// English words with a Polish stem (a diplomacy term, a name, a word of the same root) are not hits.
+test('B5 English words Armistice, Armin, Armitage and armillary are not hits', () => {
+  assert.equal(judgeLine('// Armistice was signed in turn 40.', 'comment'), null);
+  assert.equal(judgeLine('// Armin and Armitage met.', 'comment'), null);
+  assert.equal(judgeLine('// armillary sphere', 'comment'), null);
+  assert.equal(judgeLine('// Armii jest wiele', 'comment').severity, 'block'); // i18n-allow: test data, Polish word by design
+  assert.equal(judgeAddedLine('tools/a.mjs', '// Armistice was signed in turn 40.'), null);
 });
 
 test('K4 shallow clone: base missing from the clone fails loudly', () => {
