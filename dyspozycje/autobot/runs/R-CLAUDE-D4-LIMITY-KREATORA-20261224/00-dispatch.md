@@ -62,3 +62,12 @@ R-PROC-AUTOBOT.md §9. Kod nowy i komentarze w kodzie po angielsku. Bez zmian gr
 
 ## OBIEG
 Operator → Evaluator → Obrona (gdy są zarzuty) → Final Control → push -fc przez kierownika działu → integracja orkiestratora.
+
+## RUNDA 2 (2026-12-24, kierownik działu, po BLOCK rundy 1)
+Brak main.ts na allowliście był przeoczeniem w dispatchu, nie sprawą dla właściciela. Allowlista rozszerzona o: src-tauri/frontend-v2/src/main.ts (wyłącznie prepareQueries i readCatalog: przekazanie nowych pól i klucz pamięci podręcznej) oraz istniejące testy src-tauri/frontend-v2/src/main.newgame-*.test.mjs albo jeden nowy test main.newgame-limits.test.mjs. Do gałęzi dołączono wip 037c0e9ee; zakres sprawdzaj wobec niego.
+Część silnika z 03e040ccc zostaje; zmieniaj ją tylko, gdy wymaga tego frontend albo punkt 4. Zakres rundy:
+1. Frontend według listy „Pozostała praca” z raportu rundy 1 i kryteriów 5, 6, 7 dispatchu. Klucz pamięci podręcznej katalogu (baseKey) musi zawierać nowe pola, inaczej po zmianie suwaka lądu lub liczby cywilizacji wróci stara odpowiedź; test ma to wykrywać na prawdziwym main.ts.
+2. Domyślny udział lądu nowego typu świata przychodzi dopiero z odpowiedzią silnika (syncAdvLandFromWorldType): limit ma być policzony dla wartości obowiązującej, nie poprzedniej. Żadna droga (szybkie kliknięcie „Dalej”, wczytane preferencje, powrót z ekranu błędu) nie może przepuścić pary ponad limit do buildParams; przetestuj.
+3. Mutacja frontendowa (brak obniżenia wartości z preferencji) oraz mutacja klucza pamięci podręcznej czerwienią testy; cofnięte przez kopię pliku.
+4. KOD-EN (blokuje CI): komentarze, nazwy funkcji testów i identyfikatory po angielsku; dane gry z dopiskiem `i18n-allow: <powód>`. Przetłumacz polskie nazwy z rundy 1 (testy d4_limity_*, PROG_ZAPAS, pola pomiar/tabela w JSON i podobne). Kontrola z katalogu worktree, ma dać 0 trafień: node tools/i18n/check-new-code-en.mjs --mode error --base 0000000000000000000000000000000000000000 --fallback-base origin/main --base-candidate 'refs/remotes/origin/rust-port-wip/civ3-*' --push
+5. Bramki na RUSTUP_TOOLCHAIN=1.100.1 (nie zmieniaj rustup default): testy silnika z dispatchu, bridge_contract, fmt, clippy; frontend: npm ci, npm run check, typecheck, wszystkie *.test.mjs, harness kreatora; na końcu node tools/bramki-przed-push.mjs --pelne --cel-cargo <prywatny target>. Kod 2 (niesprawdzone) opisz z powodem.
