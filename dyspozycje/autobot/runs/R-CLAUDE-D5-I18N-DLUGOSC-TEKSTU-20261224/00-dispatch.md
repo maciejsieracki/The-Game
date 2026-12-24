@@ -37,3 +37,12 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Zanim zgłosisz pytanie lub DECISION_REQUIRED, sprawdź web (pin 07d2fbd72: git show/git grep gra/src, gra/data). Jeśli web rozstrzyga, zrób jak w webie i zapisz w raporcie plik:linia; pytanie „czy jak w webie” jest zakazane, także w uwagach „decyzja człowieka”. DECISION_REQUIRED tylko, gdy web nie rozstrzyga albo sprawa jest spoza gry (limit rund, uprawnienia, środowisko, zmiana progu). Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK DZIAŁU D5 — RUNDA 2 (24.12)
+
+1. Dokończ D1: panel miasta (wszystkie zakładki dostępne dla gracza), okno ataku na miasto i lista miast. Dane weź z istniejących fixtur (src/cityPanel.fixture.mjs, src-tauri/src/gpu3d/testdata/city-panel.json i city-attack.json), nie wymyślaj własnych. Główne okno: 1280x720; to jest ważniejsze niż małe okno.
+2. 360x640: wyniki z rundy 1 (opisy epok, siatka ustawień, nagłówek) mają ten sam styl w webie, więc zostają tylko wypisane; rozstrzygnięte, nie zgłaszaj jako blokady. Dla nowych ekranów to samo: wypisz krótko, bez poprawek. Podaj minimalny i domyślny rozmiar okna z src-tauri/tauri.conf.json.
+3. Porównanie z webem: wystarczy wskazać tę samą regułę CSS i strukturę w `git show 07d2fbd72:gra/src/...` (plik:linia) dla każdego trafienia, w którym gracz traci treść. Uruchamianie weba nie jest wymagane.
+4. Poprawki tylko dla utraty treści przy 1280x720 (D3). Jeżeli takich trafień nie ma, temat kończy się pomiarem bez zmian w kodzie gry; to jest prawidłowy wynik.
+5. Rozmiar skryptu do ok. 400 linii razem z atrapą: przyjęty, jeśli wystarczy dla nowych ekranów; nie rozbudowuj go ponad potrzebę.
+6. Raport r2: jedna krótka tabela ekran × język × okno: liczba tekstów, liczba utrat treści, pozycje do decyzji. Pełna lista w tsv.
