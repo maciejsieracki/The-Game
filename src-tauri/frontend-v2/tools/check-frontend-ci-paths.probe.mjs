@@ -1,8 +1,10 @@
 // Read probe of the node steps of frontend-v2.yml (R-CLAUDE-D5-CI-FRONTEND-SCIEZKI): NODE_OPTIONS=--import=<this file>,
-// CI_PATHS_PROBE_LOG=<log>. Each node process appends "<absolute path>\t<main script>" once per pair (sync fs calls below,
-// CommonJS loads and resolved ES modules, see check-frontend-ci-paths.probe-hooks.mjs). Async fs and non-node processes are not seen.
+// CI_PATHS_PROBE_LOG=<log>. Each node process appends "<absolute path>\t<main script>" once per pair. Seen: the sync fs calls
+// below, which node's own loaders use for CommonJS and ES module sources (checked on Node 22.24 with .mjs and .json imports from
+// outside frontend-v2). Not seen: async fs (fs/promises is not patched), non-node processes (esbuild, tsc, git, Chromium).
+// No module hooks: they were tried and made unrelated tests flaky under load (26-operator-r5.md).
 import { appendFileSync } from 'node:fs';
-import { createRequire, register, syncBuiltinESMExports } from 'node:module';
+import { createRequire, syncBuiltinESMExports } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -37,5 +39,4 @@ if (LOG) {
       return original.call(this, module, filename);
     };
   }
-  register(new URL('./check-frontend-ci-paths.probe-hooks.mjs', import.meta.url), { data: { log: LOG, script } });
 }
