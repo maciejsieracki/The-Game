@@ -11,6 +11,7 @@ pub mod deposits;
 pub mod generate;
 pub mod landsea;
 pub mod masks;
+pub mod new_game_limits;
 pub mod params;
 pub mod prims;
 pub mod relief;

@@ -178,6 +178,7 @@ fn every_command() -> Vec<EngineCommand> {
             civ_start_epochs: None,
             civ_selected_epoch_id: None,
             civ_availability_batch: None,
+            new_game_limits: None,
         },
         EngineCommand::FoundFirstCity {
             position: Some(civ_engine::PositionDto::new(3, 4)),
@@ -454,6 +455,7 @@ fn new_game_catalog_query_returns_confirmed_city_state_menu_helpers() {
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         ))
         .expect("read-only catalog query succeeds");
@@ -518,6 +520,7 @@ fn assert_civ_roster_query_matches_canonical_helpers(map_label: &str, epoch_id: 
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         ))
         .expect("read-only roster query succeeds for a supported epoch");
@@ -597,6 +600,7 @@ fn assert_world_queries_match_canonical_helpers(
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         ))
         .expect("world query returns canonical helper results");
@@ -680,6 +684,7 @@ fn get_new_game_catalog_omits_absent_optional_world_inputs_on_the_wire() {
             civ_start_epochs: None,
             civ_selected_epoch_id: None,
             civ_availability_batch: None,
+            new_game_limits: None,
         },
     );
     let encoded = serde_json::to_value(&request).expect("request serializes");
@@ -706,6 +711,7 @@ fn new_game_catalog_clamps_city_state_count_with_provider_default_and_remains_re
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         ))
         .expect("read-only clamp query succeeds");
@@ -741,6 +747,7 @@ fn new_game_catalog_clamps_city_state_count_with_provider_default_and_remains_re
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         ))
         .expect("default clamp query handles zero input");
@@ -776,6 +783,7 @@ fn new_game_catalog_civ_matrix_profile_matches_canonical_builder_for_known_and_u
                     civ_start_epochs: None,
                     civ_selected_epoch_id: None,
                     civ_availability_batch: None,
+                    new_game_limits: None,
                 },
             ))
             .expect("read-only civ matrix profile query succeeds");
@@ -881,6 +889,7 @@ fn new_game_catalog_civ_availability_uses_only_start_epoch_list_and_matches_cano
                     civ_start_epochs: Some(epoki_startowe.to_vec()),
                     civ_selected_epoch_id: Some(epoch_id.to_owned()),
                     civ_availability_batch: None,
+                    new_game_limits: None,
                 },
             ))
             .expect("paired availability query succeeds");
@@ -964,6 +973,7 @@ fn new_game_catalog_civ_availability_batch_equals_single_queries_in_one_call() {
             civ_start_epochs,
             civ_selected_epoch_id,
             civ_availability_batch: batch,
+            new_game_limits: None,
         }
     }
 
@@ -1084,6 +1094,7 @@ fn new_game_catalog_civ_availability_rejects_unpaired_inputs() {
                     civ_start_epochs,
                     civ_selected_epoch_id,
                     civ_availability_batch: None,
+                    new_game_limits: None,
                 },
             ))
             .expect_err("half-present availability inputs are rejected");
@@ -1722,6 +1733,7 @@ fn new_game_catalog_response_is_light_without_map_tiles() {
                 civ_start_epochs: with_queries.then(|| vec!["starozytnosc".to_owned()]),
                 civ_selected_epoch_id: with_queries.then(|| "starozytnosc".to_owned()),
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         )
     };
@@ -2232,5 +2244,87 @@ fn get_city_panel_rejects_an_unknown_city_without_a_state_change() {
         state_from(&after.response.result),
         state_from(&created.response.result),
         "state unchanged after a rejected query"
+    );
+}
+
+#[test]
+fn new_game_limits_request_is_additive_and_lowers_measured_menus() {
+    use bridge::NewGameLimitsInput;
+
+    let query = |map: &str, limits: Option<NewGameLimitsInput>| {
+        let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+        let dispatch = bridge
+            .handle(BridgeRequest::new(
+                "limits-catalog",
+                EngineCommand::GetNewGameCatalog {
+                    map_size_menu_label: Some(map.to_owned()),
+                    start_epoch_id: Some("kamien".to_owned()),
+                    world_type_menu_label: None,
+                    world_density_labels: None,
+                    city_states_count_raw: None,
+                    civ_matrix_civ_key: None,
+                    civ_start_epochs: None,
+                    civ_selected_epoch_id: None,
+                    civ_availability_batch: None,
+                    new_game_limits: limits,
+                },
+            ))
+            .expect("read-only catalog query succeeds");
+        serde_json::to_value(&dispatch.response).expect("response serializes")
+    };
+
+    // Bez nowego pola: brak `limits`, menu Malenki jak web (2, 3, 5).
+    let plain = query("Malenki", None);
+    let plain_queries = &plain["newGameCatalog"]["newGameQueries"];
+    assert!(plain_queries.get("limits").is_none());
+    assert_eq!(
+        plain_queries["civTypes"]["civTypesMenuForMapLabel"]["opts"],
+        json!(["2", "3", "5"])
+    );
+
+    // Z polem: Kontynenty, udzial lądu 20%, wybor 5 cywilizacji i 5 miast-panstw.
+    let limited = query(
+        "Malenki",
+        Some(NewGameLimitsInput {
+            world_type_menu_label: "Kontynenty".to_owned(),
+            land_fraction_percent: 20,
+            civ_types_count: Some(5),
+            city_states_count: Some(5),
+        }),
+    );
+    let queries = &limited["newGameCatalog"]["newGameQueries"];
+    assert_eq!(queries["limits"]["measured"], json!(true));
+    assert_eq!(queries["limits"]["civTypesMax"], json!(4));
+    // Miasta-panstwa liczone dla liczby cywilizacji PO obnizeniu (3), nie dla wybranej 5.
+    assert_eq!(queries["limits"]["cityStatesMax"], json!(3));
+    assert_eq!(queries["limits"]["civTypesEffective"], json!(3));
+    assert_eq!(queries["limits"]["cityStatesEffective"], json!(3));
+    assert_eq!(
+        queries["civTypes"]["civTypesMenuForMapLabel"]["opts"],
+        json!(["2", "3"])
+    );
+    assert_eq!(queries["civTypes"]["defaultCivTypesFromMapLabel"], json!(3));
+    assert_eq!(
+        queries["miastaPanstwaMenuForMapLabel"]["opts"],
+        json!(["3"])
+    );
+    assert_eq!(queries["defaultMiastaPanstwaFromMapLabel"], json!(3));
+
+    // Standardowy: poza pomiarem, bez limitu, menu jak dzis.
+    let standard = query(
+        "Standardowy",
+        Some(NewGameLimitsInput {
+            world_type_menu_label: "Kontynenty".to_owned(),
+            land_fraction_percent: 20,
+            civ_types_count: Some(7),
+            city_states_count: Some(7),
+        }),
+    );
+    let standard_queries = &standard["newGameCatalog"]["newGameQueries"];
+    assert_eq!(standard_queries["limits"]["measured"], json!(false));
+    assert!(standard_queries["limits"].get("civTypesMax").is_none());
+    assert_eq!(
+        standard_queries["civTypes"]["civTypesMenuForMapLabel"]["opts"],
+        json!(["4", "5", "7"])
     );
 }

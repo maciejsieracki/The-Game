@@ -1217,38 +1217,68 @@ fn miasta_panstwa_triple(menu_label: &str) -> TripleRow {
         .expect("mapgen-nowa-gra.json: miasta_panstwa.menu_wg_rozmiaru")
 }
 
-fn menu_bundle_from_triple(
+/// Najwyzsza wartosc menu `opts` (rosnaco) dozwolona przez limit gorny `cap`; najmniejsza opcja
+/// zawsze zostaje (menu nigdy nie jest puste). Bez limitu (`cap = None`) = ostatnia opcja.
+pub fn highest_allowed(opts: &[i64], cap: Option<i64>) -> i64 {
+    let first = *opts
+        .first()
+        .expect("menu musi miec co najmniej jedna opcje");
+    match cap {
+        None => *opts.last().unwrap_or(&first),
+        Some(limit) => opts
+            .iter()
+            .copied()
+            .filter(|v| *v <= limit)
+            .max()
+            .unwrap_or(first),
+    }
+}
+
+/// Wartosc biezaca (lub domyslna) po limicie: ponad `cap` schodzi do `highest_allowed`
+/// (D4 limity kreatora, pkt 8 decyzji: bez zmiany wartosci w granicach limitu).
+pub fn value_under_cap(value: i64, opts: &[i64], cap: Option<i64>) -> i64 {
+    match cap {
+        Some(limit) if value > limit => highest_allowed(opts, cap),
+        _ => value,
+    }
+}
+
+/// Menu z trojki z opcjonalnym limitem gornym: zostaja opcje `<= cap` oraz zawsze pierwsza
+/// (najmniejsza). Domyslna ponad limit schodzi do najwyzszej dozwolonej opcji.
+fn menu_bundle_from_triple_capped(
     triple: TripleRow,
     default_hint: &str,
     low_hint: &str,
     high_hint: &str,
+    cap: Option<i64>,
 ) -> MenuBundle {
-    let opts = vec![
-        triple.min.to_string(),
-        triple.default.to_string(),
-        triple.max.to_string(),
-    ];
-    let descs = opts
+    let all = [triple.min, triple.default, triple.max];
+    let kept: Vec<i64> = all
+        .iter()
+        .enumerate()
+        .filter(|(index, value)| *index == 0 || cap.is_none_or(|limit| **value <= limit))
+        .map(|(_, value)| *value)
+        .collect();
+    let default = value_under_cap(triple.default, &kept, cap);
+    let opts: Vec<String> = kept.iter().map(|v| v.to_string()).collect();
+    let descs = kept
         .iter()
         .map(|n| {
-            if *n == triple.default.to_string() {
+            if *n == default {
                 default_hint.to_owned()
-            } else if n.parse::<i64>().expect("liczba") < triple.default {
+            } else if *n < default {
                 low_hint.to_owned()
             } else {
                 high_hint.to_owned()
             }
         })
         .collect();
-    let domyslny = opts
-        .iter()
-        .position(|o| *o == triple.default.to_string())
-        .unwrap_or(
-            table()
-                .typy_cywilizacji
-                .triple_z_domyslnej
-                .indeks_awaryjny_menu as usize,
-        );
+    let domyslny = kept.iter().position(|o| *o == default).unwrap_or(
+        table()
+            .typy_cywilizacji
+            .triple_z_domyslnej
+            .indeks_awaryjny_menu as usize,
+    );
     MenuBundle {
         opts,
         descs,
@@ -1266,14 +1296,25 @@ pub fn default_miasta_panstwa_from_map_label(menu_label: &str) -> i64 {
     miasta_panstwa_triple(menu_label).default
 }
 
+/// Trojka miast-panstw (min, domyslna, max) dla etykiety mapy (web `miastaPanstwaTriple`).
+pub fn miasta_panstwa_triple_for_map_label(menu_label: &str) -> TripleRow {
+    miasta_panstwa_triple(menu_label)
+}
+
 /// Web `miastaPanstwaMenuForMapLabel` (newGameMapDefaults.ts:695).
 pub fn miasta_panstwa_menu_for_map_label(menu_label: &str) -> MenuBundle {
+    miasta_panstwa_menu_for_map_label_capped(menu_label, None)
+}
+
+/// Menu miast-panstw z limitem gornym `cap` (D4 limity kreatora); `None` = jak web.
+pub fn miasta_panstwa_menu_for_map_label_capped(menu_label: &str, cap: Option<i64>) -> MenuBundle {
     let hints = &table().miasta_panstwa.podpowiedzi;
-    menu_bundle_from_triple(
+    menu_bundle_from_triple_capped(
         miasta_panstwa_triple(menu_label),
         &hints.domyslna,
         &hints.mniej,
         &hints.wiecej,
+        cap,
     )
 }
 
@@ -1299,6 +1340,16 @@ pub fn civ_types_menu_for_map_label(
     epoch_id: Option<&str>,
     civ_roster: Option<&[CivEntryRow<'_>]>,
 ) -> MenuBundle {
+    civ_types_menu_for_map_label_capped(menu_label, epoch_id, civ_roster, None)
+}
+
+/// Menu typow cywilizacji z limitem gornym `cap` (D4 limity kreatora); `None` = jak web.
+pub fn civ_types_menu_for_map_label_capped(
+    menu_label: &str,
+    epoch_id: Option<&str>,
+    civ_roster: Option<&[CivEntryRow<'_>]>,
+    cap: Option<i64>,
+) -> MenuBundle {
     let epoch = epoch_id.unwrap_or(&table().typy_cywilizacji.epoka_domyslna);
     let triple = clamp_typy_triple_to_epoch(
         civ_types_triple_for_map_label(menu_label, Some(epoch)),
@@ -1306,7 +1357,7 @@ pub fn civ_types_menu_for_map_label(
         civ_roster,
     );
     let hints = &table().typy_cywilizacji.podpowiedzi;
-    menu_bundle_from_triple(triple, &hints.domyslna, &hints.mniej, &hints.wiecej)
+    menu_bundle_from_triple_capped(triple, &hints.domyslna, &hints.mniej, &hints.wiecej, cap)
 }
 
 // ---------------------------------------------------------------------------
