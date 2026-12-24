@@ -2,8 +2,11 @@
 //!
 //! Wartosci oczekiwane sa przepisane z `git show 07d2fbd72:gra/data/units.json` (nie z wyjscia Rust).
 //! `fieldPower` z pinu jest zgodny z formula `unit-power.ts:122` (`field_power`) na statystykach tej
-//! samej jednostki: to sprawdza test `pin_field_power_formula_matches_cache` (ta sama sciezka, co
-//! `GetFieldPower` dla jednostki bez bonusow budynkow i weterana).
+//! samej jednostki: to sprawdza test `pin_field_power_formula_matches_cache`. Test wola bezposrednio
+//! `domain::unit_power::field_power` z wejsciem zbudowanym tak samo jak `ArmyUnitDef::from_unit_record`
+//! (`src/domain/brake_power_army.rs:50-67`). Most `GetFieldPower` (`src/bridge.rs` ok. 1110-1180) liczy to samo
+//! dla jednostki gracza bez weterana i bez mnoznika trudnosci AI, ale sama komenda `GetFieldPower` w tym tescie
+//! NIE jest wolana i ta sciezka nie jest tu pokryta.
 //!
 //! Test musi byc czerwony na danych sprzed repinu (Falanga 5/10/2/0, Procarz 12, Konnica w Brazie).
 
