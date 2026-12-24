@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { bundle } from '../tools/dom-harness/build.mjs';
+import { NOBODY_KNOWN } from './diploList.fixture.mjs';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const out = mkdtempSync(join(tmpdir(), 'main-camera-focus-'));
@@ -97,6 +98,7 @@ W.__TAURI__ = {
         assert.equal(rust.units.find((u) => u.id === engine.unit_id)?.ownerId, 1, 'only an own unit can be selected');
         rust.selected = engine.unit_id;
       } else if (engine.kind === 'clear_selection') rust.selected = null;
+      else if (engine.kind === 'get_diplo_list') extra.diploList = NOBODY_KNOWN;
       else assert.equal(engine.kind, 'get_state');
       return { contractVersion, requestId, sessionGeneration: rust.generation, result: { kind: 'state', state: state() }, ...extra };
     },
@@ -182,7 +184,7 @@ test('minimap: click focuses the clicked hex', async () => {
 
 test('army list: rows from the frame; click selects the unit in Rust, then focuses it', async () => {
   await startGame();
-  assert.deepEqual($$('.civ-map-toolbar .tb').filter((b) => b.style.visibility !== 'hidden').map((b) => b.dataset.act), ['army']);
+  assert.deepEqual($$('.civ-map-toolbar .tb').filter((b) => b.style.visibility !== 'hidden').map((b) => b.dataset.act), ['diplo', 'army']);
   assert.deepEqual(await focusOf(openArmies), []);
   assert.deepEqual(rows().map((r) => r.querySelector('.sl-name').textContent), ['Wojownik', 'Wojownik ×2', 'Zwiadowca']);
   assert.match(row('×2').textContent, /\(2, 2\).*20\/20.*1\/2.*armia/);
@@ -298,7 +300,7 @@ test('language change redraws the panels in place', async () => {
   choose('en');
   assert.equal(armyButton().title, 'Army');
   assert.match(row('×2').textContent, /army/);
-  assert.equal($$('.civ-map-toolbar .tb').filter((b) => b.style.visibility !== 'hidden').length, 1);
+  assert.equal($$('.civ-map-toolbar .tb').filter((b) => b.style.visibility !== 'hidden').length, 2);
   assert.deepEqual(await focusOf(() => row('Scout').click()), [hex(3, 0)]);
   choose('pl');
   assert.equal(armyButton().title, 'Wojsko');
