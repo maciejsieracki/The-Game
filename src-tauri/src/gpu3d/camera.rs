@@ -54,6 +54,9 @@ pub enum WindowInput {
     KeyDown { key: String },
     /// Key released.
     KeyUp { key: String },
+    /// V, H or P pressed without Ctrl/Meta/Alt: keys of the battle
+    /// ([`super::siege_lead::BattleKey`]), never of the map or its camera.
+    BattleKey { key: String, code: String },
     /// Window focus changed (`false` = web `blur`).
     Focus { focused: bool },
     /// Cursor left the window (web `mouseleave`).
@@ -180,6 +183,7 @@ pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
         // is followed by its `MouseUp`.
         WindowInput::Focus { focused: true }
         | WindowInput::MouseRelease { .. }
+        | WindowInput::BattleKey { .. }
         | WindowInput::ScaleFactor { .. }
         | WindowInput::FocusHex { .. }
         | WindowInput::SaveFocus

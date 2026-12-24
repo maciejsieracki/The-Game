@@ -1494,6 +1494,30 @@
       "webValue": "<div class=\"civ-emp-foot\">Grupy wg `BUILDING_GROUP_ORDER` (building-upgrades.ts):{\" \"}",
       "value": "<div class=\"civ-emp-foot\">Grupy budynków w kolejności:{\" \"}",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, znacznik <div class=\"civ-emp-foot\"> bez zmian."
+    },
+    {
+      "key": "mlo-unknown-error",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "nieznany błąd (odrzucone null/undefined)",
+      "value": "nieznany błąd (brak wartości błędu)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224; runda 3, ustalenie Evaluatora 2: null/undefined, src/ui/mapLoadingOverlay.ts:140). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k06b-garnizon-brak-hooka-silnika",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "(brak hooka silnika)",
+      "value": "(silnik jeszcze tego nie obsługuje)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224; runda 3, ustalenie Evaluatora 2: słowo „hook”, src/ui/cityPanel/k06b-garnizon.ts:133). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k09a-tabs-podzial-pracy-niedostepny-brak",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Podział pracy niedostępny (brak hooka silnika).",
+      "value": "Podział pracy niedostępny (silnik jeszcze tego nie obsługuje).",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224; runda 3, ustalenie Evaluatora 2: słowo „hook”, src/ui/cityPanel/k09a-tabs.ts:101). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     }
   ]
 }

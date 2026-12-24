@@ -60,7 +60,7 @@ export interface LoadOutcome<S> {
 export class NoSaveError extends LocalizedError {
   readonly code = 'NO_SAVE';
   constructor() {
-    super('Brak zapisu do wczytania.', 'err-load-no-save');
+    super('There is no save to load.', 'err-load-no-save');
     this.name = 'NoSaveError';
   }
 }
@@ -88,7 +88,7 @@ export function createSaveLoadActions(deps: SaveLoadDeps) {
         const response = await deps.send({ kind: 'save_game' });
         const text = response.saveGame;
         if (typeof text !== 'string' || text.length === 0) {
-          throw new LocalizedError('Silnik zwrócił odpowiedź zapisu gry bez tekstu zapisu; nic nie zapisano.', 'err-save-no-text');
+          throw new LocalizedError('The engine returned a game-saving response without the save text; nothing was saved.', 'err-save-no-text');
         }
         deps.store.set(text);
         return { bytes: text.length };
@@ -101,16 +101,16 @@ export function createSaveLoadActions(deps: SaveLoadDeps) {
         const response = await deps.send({ kind: 'load_game', save });
         const state = response.result?.state;
         if (state === null || typeof state !== 'object') {
-          throw new LocalizedError('Silnik zwrócił odpowiedź wczytania gry bez stanu; nie ponawiamy polecenia.', 'err-load-no-state');
+          throw new LocalizedError('The engine returned a game-loading response without state; the command is not sent again.', 'err-load-no-state');
         }
         const sessionGeneration = response.sessionGeneration;
         if (!isGeneration(sessionGeneration)) {
-          throw new LocalizedError('Silnik nie zwrócił numeru generacji sesji po wczytaniu gry; nie ponawiamy polecenia.',
+          throw new LocalizedError('The engine returned no session generation number after loading the game; the command is not sent again.',
             'err-load-no-generation');
         }
         const rendered = decodeRenderSession(await deps.renderSession(sessionGeneration));
         if (rendered === null || typeof rendered !== 'object' || rendered.sessionGeneration !== sessionGeneration) {
-          throw new LocalizedError('Podgląd po wczytaniu gry zwrócił ramkę z innej generacji sesji.', 'err-load-frame');
+          throw new LocalizedError('The preview after loading the game returned a frame from another session generation.', 'err-load-frame');
         }
         return { state: state as S, rendered, sessionGeneration };
       });

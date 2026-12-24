@@ -31,6 +31,7 @@ import { createMapViewClient, EVENT_MAP_VIEW_CHANGED } from './controller/mapVie
 import { createMapViewToggle } from './ui/mapViewToggle.ts';
 import { createCameraFocus } from './controller/cameraFocus.ts';
 import { createCityPick } from './controller/cityPick.ts';
+import { createMapStateRefresh } from './controller/mapStateEvents.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
 import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t } from './i18n';
@@ -313,20 +314,26 @@ async function boot(): Promise<void> {
       if (cityPick.active) cityPick.close(true);
       else if (is3dGame()) focusPanels.dismissSelection();
     },
-    endTurn: () => {
-      void endTurn.run();
-      if (endTurn.busy) cityPick.close(true);
-    },
+    endTurn: () => { void endTurn.run(); },
   });
   // Click on an own city with units in the 3D window.
   const cityPick = createCityPick({
     transport: tauriTransport,
-    canUse: () => is3dGame() && !saveLoad.busy && !endTurn.busy,
+    canUse: () => is3dGame() && !saveLoad.busy,
+    turnEnd: () => endTurn.running,
     sessionGeneration: () => activeGeneration,
     panels: focusPanels,
     openCityPanel,
   });
   listenMapKeys(tauriTransport, is3dGame);
+  // Orders given in the 3D window refresh the view in place.
+  let refreshSession: (state: SessionState, rendered: RenderSessionSnapshot) => void = () => {};
+  const mapState = createMapStateRefresh({
+    transport: tauriTransport,
+    sessionGeneration: () => activeGeneration,
+    isBusy: () => foundFirstCity.busy || saveLoad.busy || endTurn.busy,
+    refresh: () => focusPanels.refresh((state, rendered) => refreshSession(state, rendered)),
+  });
   // Settings section of the current session view; its open state survives a rebuild of the view.
   let sessionSettings: HTMLDetailsElement | null = null;
 
@@ -339,7 +346,6 @@ async function boot(): Promise<void> {
     // Generacja i próba bieżącej sesji (ustawiane przy CreateSession i LoadGame); zamknięte na czas tej prezentacji.
     const sessionGeneration = activeGeneration;
     const attempt = activeAttempt;
-    cityPick.close(false);
     focusPanels.unmount();
     const unsupported = Array.isArray(state.params?.unsupportedFeatures)
       ? state.params.unsupportedFeatures.map(String).join('\n')
@@ -389,7 +395,7 @@ async function boot(): Promise<void> {
     // Gracz bez miasta (web `isAwaitingFirstPlayerCity`): akcja zakłada stolicę na heksie zaznaczonym kliknięciem
     // (R-CLAUDE-MAPA-KLIK-B; web `handleFoundCityMapClick`), a bez zaznaczenia — na heksie startowym z planu Rust.
     let pickedHex: MapCoord | null = null;
-    const cityPanel = renderFoundFirstCityPanel(document, {
+    const createCityPanel = () => renderFoundFirstCityPanel(document, {
       state,
       sessionGeneration,
       action: foundFirstCity,
@@ -403,19 +409,13 @@ async function boot(): Promise<void> {
         presentSession(outcome.state, outcome.rendered, 'session-notice-founded');
       },
     });
+    let foundAvailability = foundFirstCityAvailability(state);
+    let cityPanel = createCityPanel();
     if (cityPanel) result.append(cityPanel);
     // Rywale AI i miasta-państwa z DTO (`startPlan.aiOwners`, `cities`); kolor z katalogu.
     let rivalsPanel = renderRivalsPanel(document, state, civColors, t);
-    if (rivalsPanel) {
-      result.append(rivalsPanel);
-      redraws.push(() => {
-        const next = renderRivalsPanel(document, state, civColors, t);
-        if (!rivalsPanel || !next) return;
-        rivalsPanel.replaceWith(next);
-        rivalsPanel = next;
-      });
-    }
-    result.append(renderSaveLoadPanel<SessionState>(document, {
+    if (rivalsPanel) result.append(rivalsPanel);
+    const saveLoadPanel = renderSaveLoadPanel<SessionState>(document, {
       actions: saveLoad,
       t,
       registerRedraw: (draw) => { redraws.push(draw); },
@@ -427,10 +427,25 @@ async function boot(): Promise<void> {
         if (!shouldPresentRenderResult(loadAttempt, latestStartAttempt, outcome.sessionGeneration, outcome.rendered)) return;
         activeGeneration = outcome.sessionGeneration;
         activeAttempt = loadAttempt;
+        cityPick.close(false); // `resetStuckInteractiveState`, `:9705`
         presentSession(outcome.state, outcome.rendered, 'session-notice-loaded');
       },
-    }));
-    if (notice) append('p', () => t(notice));
+    });
+    result.append(saveLoadPanel);
+    redraws.push(() => {
+      const next = renderRivalsPanel(document, state, civColors, t);
+      rivalsPanel?.remove();
+      if (next) saveLoadPanel.before(next);
+      rivalsPanel = next;
+    });
+    const noticeLine = node('p');
+    const drawNotice = () => {
+      noticeLine.textContent = notice ? t(notice) : '';
+      noticeLine.hidden = !notice;
+    };
+    drawNotice();
+    redraws.push(drawNotice);
+    result.append(noticeLine);
     append('p', () => t('session-render-info', {
       width: String(rendered.map.width),
       height: String(rendered.map.height),
@@ -463,22 +478,22 @@ async function boot(): Promise<void> {
     redraws.push(drawMapLabel);
     mapFigure.append(svg);
     // Wybór heksa kliknięciem (odwrotna projekcja, R-CLAUDE-MAPA-KLIK-A): obrys + zdarzenie `hexSelected`; część B użyje go do stolicy/panelu kafla.
+    // Panel at once, then the yields (`get_tile_yield`) and field power (`get_field_power`) from the engine.
+    const fillHexInfo = (hex: MapCoord, hexInfo: HTMLElement): Promise<void> => presentHexInfo({
+      doc: document, container: hexInfo, hex, rendered, state, t, icon: tileIcon,
+      send: (command) => controller.send(command),
+      isCurrent: () => pickedHex === hex,
+      registerRedraw: (redraw) => { redrawHexInfo = redraw; },
+    });
     const hexInfo = node('div');
     hexInfo.setAttribute('data-hex-selection', '');
     hexInfo.append(bindText(redraws, node('p'), () => t('session-click-hex')));
-    const foundAvailability = foundFirstCityAvailability(state);
     attachHexSelection(svg, {
       width: rendered.map.width,
       height: rendered.map.height,
       onHexSelected: (hex) => {
         pickedHex = hex;
-        // Panel at once, then the yields (`get_tile_yield`) and field power (`get_field_power`) from the engine.
-        void presentHexInfo({
-          doc: document, container: hexInfo, hex, rendered, state, t, icon: tileIcon,
-          send: (command) => controller.send(command),
-          isCurrent: () => pickedHex === hex,
-          registerRedraw: (redraw) => { redrawHexInfo = redraw; },
-        });
+        void fillHexInfo(hex, hexInfo);
         if (cityPanel && foundAvailability.available) setFoundCityTarget(cityPanel, hex, foundAvailability.position, t);
       },
     });
@@ -488,24 +503,50 @@ async function boot(): Promise<void> {
     renderData.append(bindText(redraws, node('summary'), () => t('session-render-data')));
     const renderJson = node('pre');
     // Surowe DTO (MB przy dużych mapach) serializujemy dopiero po rozwinięciu — nie blokuje pierwszego rysunku.
-    renderData.addEventListener('toggle', () => {
+    const drawRenderJson = () => {
       if (!renderData.open || renderJson.textContent) return;
       renderJson.textContent = JSON.stringify({
         sessionGeneration: rendered.sessionGeneration,
         map: rendered.map,
         frame: rendered.frame,
       }, null, 2);
-    });
+    };
+    renderData.addEventListener('toggle', drawRenderJson);
     renderData.append(renderJson);
     result.append(renderData);
     append('h2', () => t('session-unsupported-title'));
     append('pre', () => unsupported ?? t('session-unsupported-missing'));
     app.replaceChildren(result);
     focusPanels.mount(rendered, state.selectedUnitId ?? null);
+    // Every text above reads `state` and `rendered`, so the elements, the picked hex and the scroll position stay.
+    refreshSession = (nextState, nextRendered) => {
+      state = nextState;
+      rendered = nextRendered;
+      const availability = foundFirstCityAvailability(state);
+      if (availability.available !== foundAvailability.available) {
+        foundAvailability = availability;
+        const next = createCityPanel();
+        if (next) cityPanel?.replaceWith(next);
+        else cityPanel?.remove();
+        cityPanel = next;
+        if (!availability.available) notice = 'session-notice-founded';
+      }
+      for (const draw of redraws) draw();
+      renderJson.textContent = '';
+      drawRenderJson();
+      if (!pickedHex) return;
+      // The old panel stays until the new one is complete; the copy drops answers still due for the old one.
+      const hex = { ...pickedHex };
+      const next = node('div');
+      pickedHex = hex;
+      void fillHexInfo(hex, next).then(() => { if (pickedHex === hex) hexInfo.replaceChildren(next); });
+    };
+    mapState.presented();
   };
 
   const startButton = async () => {
-    if (flow) return;
+    // `newGame.disabled` też chroni okres między kliknięciem a przypisaniem `flow` (await importu): drugi klik nie otwiera drugiego kreatora.
+    if (flow || newGame.disabled) return;
     newGame.disabled = true;
     setStatus(() => t('start-opening-wizard'));
     try {
@@ -554,12 +595,15 @@ async function boot(): Promise<void> {
             }
             activeGeneration = sessionGeneration;
             activeAttempt = attempt;
+            cityPick.close(false);
             flow?.hideNewGameFlow();
+            flow = null;
             startLock.unlock();
             presentSession(state, rendered);
           } catch (error) {
             if (attempt !== latestStartAttempt) return;
             flow?.hideNewGameFlow();
+            flow = null;
             startLock.unlock();
             focusPanels.unmount();
             app.replaceChildren(
@@ -570,6 +614,19 @@ async function boot(): Promise<void> {
         },
       });
     } catch (error) {
+      // Błąd po przypisaniu `flow` albo po dodaniu nakładki do DOM: `flow` zerujemy (inaczej `if (flow) return;` blokuje
+      // każde kolejne otwarcie), a częściowo zbudowaną nakładkę ukrywamy (`hideNewGameFlow` zostawia ją w DOM z display:none
+      // i kolejne `showNewGameFlow` ją przebudowuje). Błąd `hideNewGameFlow` nie może przerwać odblokowania przycisku.
+      const partial = flow;
+      flow = null;
+      try {
+        partial?.hideNewGameFlow();
+      } catch {
+        // `hideNewGameFlow` rzucił, więc nakładka zostałaby z display:flex i zasłaniała ekran startowy: ukrywamy ją bezpośrednio.
+        // Nakładka mogła też nie powstać (brak elementu); odblokowanie niżej musi się wykonać mimo to.
+        const overlay = document.querySelector<HTMLElement>('.civ-newgame');
+        if (overlay) overlay.style.display = 'none';
+      }
       startLock.unlock();
       newGame.disabled = false;
       setStatus(() => t('start-wizard-open-failed', { message: errorText(error) }));

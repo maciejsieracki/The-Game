@@ -5,7 +5,7 @@
 # src/main.ts: boot and start screen.
 boot-connecting = Łączenie z silnikiem gry…
 boot-rust-unavailable-title = Silnik gry niedostępny
-boot-rust-unavailable-text = Uruchom aplikację Tauri. Tryb MOCK nie zastępuje zwykłego startu.
+boot-rust-unavailable-text = Uruchom aplikację desktopową. Tryb testowy nie zastępuje zwykłego startu.
 boot-rust-connect-failed = Nie udało się połączyć z silnikiem gry
 start-title = Civ The Game — nowa gra
 start-catalog-read = Dane startowe wczytane.

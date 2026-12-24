@@ -88,7 +88,7 @@ amg-more = ▼ jeszcze {""}
 amg-scroll-more = Przewiń w dół: jeszcze {""}
 
 # src/ui/mapLoadingOverlay.ts
-mlo-unknown-error = nieznany błąd (odrzucone null/undefined)
+mlo-unknown-error = nieznany błąd (brak wartości błędu)
 mlo-no-message = Error (brak message)
 mlo-rejected = odrzucone: { $s }
 mlo-load-title = Wczytywanie zapisu

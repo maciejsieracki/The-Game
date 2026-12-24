@@ -137,7 +137,7 @@ export function divergenceViolations(root = LOCALES, div = DIVERGENCE) {
     if (d.webValue === d.value) out.push(`K4 ${where}: webValue = value, odstępstwa nie ma`);
     if (leakIn(d.value)) out.push(`K4 ${where}: zadeklarowana wartość nadal zawiera numer zgłoszenia lub skrót P-A`);
     if (d.kind === 'nazwa-z-kodu') {
-      // R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224: rodzaj „nazwa-z-kodu” — webValue to tekst weba z nazwą z kodu, którą wartość usuwa.
+      // R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224: kind "nazwa-z-kodu" — webValue is the web text with the code name that the value removes.
       if (!/decyzja właściciela/.test(d.reason)) out.push(`K4 ${where}: rodzaj nazwa-z-kodu bez odesłania do decyzji właściciela`);
       if (codeNamesIn(d.webValue).length === 0) out.push(`K4 ${where}: webValue nie zawiera nazwy z kodu, którą wartość usuwa`);
     } else if (!leakIn(d.webValue)) out.push(`K4 ${where}: webValue nie zawiera numeru zgłoszenia ani skrótu P-A, który ma zniknąć`);

@@ -1,19 +1,19 @@
-// K4 w DOM (R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224): świadome odstępstwa tekstu od webu z `i18n-web-divergence.json`
-// (rodzaje „nazwa-z-kodu” i pozostałe nie-plural, pl) są zamieniane w tekście portu na `webValue`, tak jak w
-// run-repin-ui2e.mjs i w bramkach bajtowych (i18n-overlay.mjs). Odmiana liczebnika (plural) jest obsługiwana osobno
-// przez plural-variants.mjs; ta funkcja działa po niej. Zamienia się tylko zadeklarowane pary.
+// K4 in the DOM (R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224): deliberate text divergences from the web listed in `i18n-web-divergence.json`
+// (kinds "nazwa-z-kodu" and the other non-plural pl entries) are replaced in the port text by `webValue`, the same way as in
+// run-repin-ui2e.mjs and the byte gates (i18n-overlay.mjs). Plural (number inflection) is handled separately
+// by plural-variants.mjs; this function runs after it. Only the declared pairs are replaced.
 import { readFileSync } from 'node:fs';
 import { expandDivergence } from '../i18n-overlay.mjs';
 
 /**
- * `{" "}` w zapisie Fluent (koniec wartości, np. stopka „Grupy …:{" "}”) to w renderowanym DOM zwykła spacja. Wpisy
- * odstępstw są zapisane w formie źródłowej Fluent, więc przed dopasowaniem do DOM zamieniamy ją na spację (B2, runda 2:
- * spacja na końcu wartości nie jest już wyjątkiem poza mechanizmem odstępstw).
+ * `{" "}` in Fluent source (the end of a value, e.g. the footer "Grupy …:{" "}") is a plain space in the rendered DOM. Divergence
+ * entries are stored in Fluent source form, so before matching against the DOM we turn it into a space (B2, round 2:
+ * a space at the end of a value is no longer an exception outside the divergence mechanism).
  */
 const asRendered = (s) => s.replaceAll('{" "}', ' ');
 const ENTRIES = JSON.parse(readFileSync(new URL('../i18n-web-divergence.json', import.meta.url), 'utf8'))
   .entries.filter((e) => e.lang === 'pl' && e.kind !== 'plural')
   .map((e) => ({ ...e, value: asRendered(e.value), webValue: asRendered(e.webValue) }));
 
-/** Tekst portu po zamianie zadeklarowanych odstępstw na `webValue` (zmienne Fluent dopasowują dowolny tekst). */
+/** Port text after the declared divergences are replaced by `webValue` (Fluent variables match any text). */
 export const k4DomText = (text) => expandDivergence(text, ENTRIES).out;

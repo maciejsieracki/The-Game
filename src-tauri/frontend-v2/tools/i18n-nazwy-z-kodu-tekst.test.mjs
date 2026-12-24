@@ -1,6 +1,6 @@
-// K5 (R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224): pełne teksty wpisane ręcznie dla kluczy z różnych rodzin (pl i en),
-// sprawdzone przez prawdziwy @fluent/bundle na plikach locales/pl i locales/en. Oczekiwane napisy nie są generowane
-// z locales; test wyłapie każdą różnicę między wpisanym tekstem a tym, co faktycznie wyświetli gra.
+// K5 (R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224): full texts typed by hand for keys from different families (pl and en),
+// checked through the real @fluent/bundle on the files in locales/pl and locales/en. The expected strings are not generated
+// from locales; the test catches every difference between the typed text and what the game actually displays.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -18,18 +18,18 @@ function bundleFor(lang) {
 }
 const BUNDLES = { pl: bundleFor('pl'), en: bundleFor('en') };
 
-/** Tekst wiadomości `key` z `lang` dla argumentów `args`; błędy Fluent kończą test. */
+/** Text of message `key` in `lang` for the arguments `args`; Fluent errors end the test. */
 function render(lang, key, args = {}) {
   const bundle = BUNDLES[lang];
   const msg = bundle.getMessage(key);
-  assert.ok(msg && msg.value, `brak klucza ${lang}:${key}`);
+  assert.ok(msg && msg.value, `missing key ${lang}:${key}`);
   const errors = [];
   const text = bundle.formatPattern(msg.value, args, errors);
   assert.deepEqual(errors.map(String), [], `${lang}:${key}`);
   return text;
 }
 
-// Rodziny: sesja i nowa gra, miasto (handel, praca, porządek, garnizon, zasoby), haki silnika, błędy, interfejs.
+// Families: session and new game, city (trade, labour, order, garrison, resources), engine hooks, errors, interface.
 const CASES = [
   { key: 'start-sending', pl: 'Tworzenie nowej gry…', en: 'Creating the new game…' },
   { key: 'start-title', pl: 'Civ The Game — nowa gra', en: 'Civ The Game — new game' },
@@ -58,6 +58,16 @@ const CASES = [
     en: "Empty queue: all of the city's Labour (share for buildings + share to the pool) goes to the imperial pool." },
   { key: 'urc-needs-engine', pl: 'Wymaga obsługi przez silnik (w przygotowaniu)', en: 'Requires engine support (in preparation)' },
   { key: 'k04b-surowce-podglad-czeka-hak-getresourcea', pl: 'PODGLĄD — czeka na obsługę przez silnik', en: 'PREVIEW — waiting for engine support' },
+  { key: 'err-field-power-fields', args: { where: '2' },
+    pl: 'Siła pola: jednostka nr 2 musi mieć dokładnie pola: atak, obrona, suma.',
+    en: 'Field power: unit no. 2 must have exactly three parts: attack, defence and total.' },
+  { key: 'boot-rust-unavailable-text',
+    pl: 'Uruchom aplikację desktopową. Tryb testowy nie zastępuje zwykłego startu.',
+    en: 'Run the desktop application. Test mode does not replace a normal start.' },
+  { key: 'mlo-unknown-error', pl: 'nieznany błąd (brak wartości błędu)', en: 'unknown error (no error value)' },
+  { key: 'k09a-tabs-podzial-pracy-niedostepny-brak',
+    pl: 'Podział pracy niedostępny (silnik jeszcze tego nie obsługuje).',
+    en: 'Labour split unavailable (the engine does not support this yet).' },
   { key: 'err-field-power-finite', args: { where: '1', value: 'abc' },
     pl: 'Siła pola: wartość siły jednostki nr 1 musi być skończoną liczbą, dostałem abc.',
     en: 'Field power: a power value of unit no. 1 must be a finite number, got abc.' },
@@ -85,7 +95,7 @@ const CASES = [
   { key: 'pbe-zapis-nieudany-brak-localstora', pl: 'Zapis nieudany (brak pamięci przeglądarki?)', en: 'Save failed (no browser storage?)' },
 ];
 
-test('K5: pełne teksty ręczne (≥15 kluczy z różnych rodzin, pl i en) przez @fluent/bundle', () => {
+test('K5: full hand-typed texts (15+ keys from different families, pl and en) through @fluent/bundle', () => {
   assert.ok(CASES.length >= 15);
   for (const c of CASES) {
     assert.equal(render('pl', c.key, c.args), c.pl, `pl:${c.key}`);
@@ -93,7 +103,7 @@ test('K5: pełne teksty ręczne (≥15 kluczy z różnych rodzin, pl i en) przez
   }
 });
 
-test('K5: liczba kafli i odmiana w tekście są zgodne z liczbą (1 kafel, 5 kafli) — próg wyboru formy', () => {
+test('K5: the tile count and the word forms agree with the number (1 tile, 5 tiles) — the form-selection threshold', () => {
   assert.equal(render('pl', 'session-map-summary', { width: '3', height: '2', count: '5', countNum: 5 }), 'Silnik zwrócił mapę 3 × 2 (5 kafli).');
   assert.equal(render('en', 'session-map-summary', { width: '3', height: '2', count: '5', countNum: 5 }), 'The engine returned a 3 × 2 map (5 tiles).');
 });

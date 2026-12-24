@@ -626,7 +626,7 @@ k09a-rerender-zarzadca-automatyczny = Automatic steward —
 k09a-rerender-podzial-daninalbl-i-zamoznosc = { $daninaLbl } split and wealth — Treasury / Science / Wealth sliders
 
 # src/ui/cityPanel/k09a-tabs.ts
-k09a-tabs-podzial-pracy-niedostepny-brak = Labour split unavailable (no engine hook).
+k09a-tabs-podzial-pracy-niedostepny-brak = Labour split unavailable (the engine does not support this yet).
 k09a-tabs-brak-danych-spoleczenstwa = No society data
 k09a-tabs-brak-danych-zdrowia = No health data
 k08b-owned-cegielnia = Brickworks

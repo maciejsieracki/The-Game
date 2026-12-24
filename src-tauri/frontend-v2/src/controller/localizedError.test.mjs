@@ -1,6 +1,6 @@
 /**
- * localizedError.test.mjs: every controller error shown to the player has the same Polish text in its `message`
- * and in `locales/pl/ui-errors.ftl`, and an English text (R-CLAUDE-I18N-TEKSTY-UI-B-20261222).
+ * localizedError.test.mjs: every controller error shown to the player has the same English text in its `message` (a log text)
+ * and in `locales/en/ui-errors.ftl`, and a Polish text (R-CLAUDE-I18N-TEKSTY-UI-B-20261222).
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -24,8 +24,8 @@ const caught = (run) => {
 const rejected = async (promise) => promise.then(() => assert.fail('expected a rejection'), (error) => error);
 
 /**
- * Klucze, których tekst gracza nie równa `message`: log (`message`) niesie ścieżkę techniczną (`units[0].power`),
- * a tekst gracza ma ją zastąpioną słowami („jednostka nr 1”) — R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224, T10.
+ * Keys whose player text differs from `message`: the log (`message`) carries the technical path (`units[0].power`),
+ * and the player text has it replaced by words ("jednostka nr 1", unit no. 1) — R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224, T10.
  */
 const LOG_PATH_KEYS = new Set(['err-field-power-fields', 'err-field-power-finite', 'err-field-power-entry',
   'err-field-power-unit-id', 'err-field-power-order', 'err-field-power-not-number']);
@@ -56,7 +56,7 @@ const saves = (response, stored = null) => {
   return createSaveLoadActions({ send: async () => response, renderSession: async () => ({ sessionGeneration: 9 }), store });
 };
 
-test('every controller error: PL message of the key = error.message, EN exists', async () => {
+test('every controller error: EN message of the key = error.message, PL exists', async () => {
   const errors = [
     ...fieldPowerErrors,
     await rejected(found(null, {}, {})),
@@ -71,16 +71,16 @@ test('every controller error: PL message of the key = error.message, EN exists',
   ];
   for (const error of errors) {
     assert.ok(error instanceof LocalizedError, String(error));
-    const playerText = errorMessage(error, pl.t);
+    const englishText = errorMessage(error, en.t);
     if (LOG_PATH_KEYS.has(error.textKey)) {
       assert.match(error.message, /units\[|\.power/, error.textKey);
-      assert.doesNotMatch(playerText, /units\[|\.power|unitId/, error.textKey);
+      assert.doesNotMatch(englishText, /units\[|\.power|unitId/, error.textKey);
     } else {
-      assert.equal(playerText, error.message, error.textKey);
+      assert.equal(englishText, error.message, error.textKey);
     }
-    const english = errorMessage(error, en.t);
-    assert.notEqual(english, error.message, error.textKey);
-    assert.doesNotMatch(english, /[ąćęłńóśźż]/i, error.textKey);
+    const polishText = errorMessage(error, pl.t);
+    assert.notEqual(polishText, error.message, error.textKey);
+    assert.doesNotMatch(error.message, /[ąćęłńóśźż]/i, error.textKey);
   }
   // Every key of the file is reached by the cases above, except the frame checks that need a decoded frame.
   const keys = [...readFileSync(new URL('pl/ui-errors.ftl', locales), 'utf8').matchAll(/^([a-z0-9-]+) =/gm)].map((m) => m[1]);

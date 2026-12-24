@@ -3,7 +3,7 @@
 # src/main.ts: boot and start screen.
 boot-connecting = Connecting to the game engine…
 boot-rust-unavailable-title = Game engine unavailable
-boot-rust-unavailable-text = Run the Tauri application. MOCK mode does not replace a normal start.
+boot-rust-unavailable-text = Run the desktop application. Test mode does not replace a normal start.
 boot-rust-connect-failed = Could not connect to the game engine
 start-title = Civ The Game — new game
 start-catalog-read = Starting data loaded.

@@ -88,7 +88,7 @@ amg-more = ▼ more: {""}
 amg-scroll-more = Scroll down, more: {""}
 
 # src/ui/mapLoadingOverlay.ts
-mlo-unknown-error = unknown error (rejected with null/undefined)
+mlo-unknown-error = unknown error (no error value)
 mlo-no-message = Error (no message)
 mlo-rejected = rejected: { $s }
 mlo-load-title = Loading the save
