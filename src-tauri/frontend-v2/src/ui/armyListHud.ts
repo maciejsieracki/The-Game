@@ -30,7 +30,7 @@ const ARMY_STATUS_BADGE: Readonly<Record<ArmyUnitStatusDto, { text: string; vari
   garrison: { get text() { return t('alhd-w-garnizonie'); }, variant: 'gold' },
   fieldFortified: { get text() { return t('alhd-ufortyfikowana-w-polu'); }, variant: 'gold' },
   sentry: { get text() { return t('alhd-uspiona'); }, variant: 'neutral' },
-  autoExplore: { text: 'auto-eksploracja', variant: 'blue' },
+  autoExplore: { get text() { return t('alhd-auto-eksploracja'); }, variant: 'blue' },
 };
 
 export interface ArmyListEntry {

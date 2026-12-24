@@ -209,7 +209,7 @@ export function appendBuildQueueSection(
       if (cumEta !== null) {
         etaEl.textContent = `${t('k06b-kolejki-gotowy-za')}${cumEta} ${tury(cumEta)}`;
         etaEl.title =
-          `${t('k06b-kolejki-szacunek-przy-pracabudynki-pra', { pracaBudynki: String(pracaBudynki) })}` +
+          `${t('k06b-kolejki-szacunek-przy-pracabudynki-pra', { pracaBudynki: String(pracaBudynki), pracaBudynkiNum: pracaBudynki })}` +
           (ownEta !== null && ownEta !== cumEta ? ` · ${t('k06b-kolejki-sam-budynek')}${ownEta} ${tury(ownEta)}` : '');
       } else if (ownEta !== null) {
         etaEl.textContent = `~${ownEta} ${tury(ownEta)}`;
@@ -217,7 +217,7 @@ export function appendBuildQueueSection(
         etaEl.title =
           prod.wstrzymana === true
             ? `${t('k06b-kolejki-budynek-owneta-owneta2-po', { ownEta: String(ownEta), ownEta2: String(tury(ownEta)) })}`
-            : `${t('k06b-kolejki-sam-budynek-owneta-owneta2', { ownEta: String(ownEta), ownEta2: String(tury(ownEta)), pracaBudynki: String(pracaBudynki) })}`;
+            : `${t('k06b-kolejki-sam-budynek-owneta-owneta2', { ownEta: String(ownEta), ownEta2: String(tury(ownEta)), pracaBudynki: String(pracaBudynki), pracaBudynkiNum: pracaBudynki })}`;
       } else {
         etaEl.textContent = t('k06b-kolejki-brak-pracy');
         etaEl.classList.add('muted-eta');

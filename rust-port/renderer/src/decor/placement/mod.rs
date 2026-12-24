@@ -2,7 +2,7 @@
 //! `dyspozycje/rust-port/p4/P4-1G-ADAPTER-ROZPOZNANIE.md` §4, topic
 //! `R-RUSTPORT-P4-1-R2-DECOR-PLACEMENT`): where the forest / jungle clumps of
 //! [`super::forest`] and [`super::jungle`] stand on the world map, and which
-//! of them are hidden by a city, a wonder or a unit.
+//! of them are hidden by a city, a wonder, an improvement or a unit.
 //!
 //! Pin `07d2fbd72`, `gra/src/render/scene.ts` (roblox style, `styledTerrain`):
 //! - placement (`:2348-2374`): a hex gets a clump when
@@ -39,20 +39,20 @@
 //!
 //! Decision D-DTO-1 = A: the producer in the engine computes the DTO; this
 //! module only places models. No game rule is evaluated here: the forest flag
-//! is `HexDynDto.nakladka`, the hidden hexes are the cities and the placed
-//! wonders of the snapshot (the same set as
-//! [`crate::view::solid_hidden_hexes`]), the unit hexes are given by the
-//! caller. Not covered (outside the DTO, see `view/terrain.rs` module doc):
-//! the event-driven hides of `main.ts:16801`, `:16884`, `:16891`, `:16944`,
-//! `:17014`, `:42967` (forest cut, improvements); a wonder build site under
-//! construction does not hide decor in the pin either (only `:5264`, on
-//! completion).
+//! is `HexDynDto.nakladka`, the hidden hexes are the set of
+//! [`crate::view::solid_hidden_hexes`] (cities, placed wonders and the
+//! improvements that hide the decor), the unit hexes are given by the caller.
+//! The hides after a forest cut (`main.ts:16801`, `:17014`, `:42967`) are not
+//! in that set: [`sync`] derives them from a hex that lost `Nakladka.Las`
+//! between two frames. A wonder build site under construction does not hide
+//! decor, as in the pin (only `:5264`, on completion).
 //!
 //! The non-styled paths of the pin (`buildStyleForestCluster`, the
 //! `forestMesh` cones, `:2375+`) and the zoom LOD flag
 //! (`zoomFlags.styledDecor`, layer visibility) are not part of this module.
 
 pub mod desert;
+pub mod sync;
 
 use std::collections::HashSet;
 

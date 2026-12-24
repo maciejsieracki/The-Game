@@ -1,0 +1,97 @@
+typ	modul	plik	linie_stare	linie_pin	rodzaj	nazwa	uwaga
+zmieniona	M12	cluster-spawn.ts	216-438	216-439	FunctionDeclaration	buildClusterSpawnPlan	-
+zmieniona	M12	clusters.ts	128-144	129-147	InterfaceDeclaration	ClusterPlacement	-
+dodana	M10	clusters.ts	-	378-395	FunctionDeclaration	polarProximityTier	leży w starym zakresie M10 (za regionMassDominance)
+zmieniona	M10	clusters.ts	584-589	613-620	TypeAliasDeclaration	SpawnLandCandidate	-
+zmieniona	M10	clusters.ts	591-613	622-646	FunctionDeclaration	sortSpawnLandCandidates	-
+zmieniona	M10	clusters.ts	616-668	649-703	FunctionDeclaration	sortSpawnCandidatesWithSpreadBias	-
+dodana	M10	clusters.ts	-	787-790	FunctionDeclaration	dropPolarHexCandidates	woła ją pickBestLocalLandSpawn i pickCenterInMassSpread (M10)
+zmieniona	M10	clusters.ts	748-785	793-831	FunctionDeclaration	pickBestLocalLandSpawn	-
+zmieniona	M10	clusters.ts	916-986	962-1033	FunctionDeclaration	pickCenterInMassSpread	-
+zmieniona	M10	clusters.ts	1146-1344	1193-1392	FunctionDeclaration	placeClusterCentersAcrossLandmasses	-
+dodana	M11	clusters.ts	-	1533-1542	FunctionDeclaration	capitalMinSeparationProportional	woła ją capitalMinSeparationForMap (M11)
+dodana	M11	clusters.ts	-	1545-1550	FunctionDeclaration	capitalSepFeasibleCap	woła ją capitalMinSeparationForMap (M11)
+dodana	M11	clusters.ts	-	1552-1552	FirstStatement	CAPITAL_SEP_AREA_FACTOR	stała capitalSepFeasibleCap
+dodana	M11	clusters.ts	-	1553-1553	FirstStatement	CAPITAL_SEP_AREA_FACTOR_SMALL	stała capitalSepFeasibleCap
+zmieniona	M11	clusters.ts	1485-1493	1561-1582	FunctionDeclaration	capitalMinSeparationForMap	-
+zmieniona	M11	clusters.ts	1522-1530	1602-1611	FunctionDeclaration	clusterCenterPlacementSepForMap	-
+zmieniona	M11	clusters.ts	1697-1768	1788-1864	FunctionDeclaration	pickSpawnHexWithCapitalGates	-
+zmieniona	M11	clusters.ts	2195-2265	2291-2361	FunctionDeclaration	pickCapitalHexInRegion	-
+zmieniona	M11	clusters.ts	2320-2349	2416-2446	FunctionDeclaration	buildClusterCities	-
+zmieniona	M11	clusters.ts	2455-2587	2552-2685	FunctionDeclaration	enforceLocalLandDominance	-
+zmieniona	M11	clusters.ts	2597-2652	2695-2752	FunctionDeclaration	buildClusterCitiesWithLandGate	-
+zmieniona	M12	clusters.ts	3373-4250	3473-4373	FunctionDeclaration	computeClusters	-
+dodana	M16	freshwater.ts	-	19-21	FirstStatement	NEIGHBORS	nowy plik: woda słodka dla irygacji i farm
+dodana	M16	freshwater.ts	-	23-23	FirstStatement	EMPTY_SET	nowy plik: woda słodka dla irygacji i farm
+dodana	M16	freshwater.ts	-	26-26	FirstStatement	__riverHexSetCache	nowy plik: woda słodka dla irygacji i farm
+dodana	M16	freshwater.ts	-	29-29	FirstStatement	__lakeHexSetCache	nowy plik: woda słodka dla irygacji i farm
+dodana	M16	freshwater.ts	-	32-44	FunctionDeclaration	getRiverPathHexSet	nowy plik: woda słodka dla irygacji i farm
+dodana	M16	freshwater.ts	-	46-48	FunctionDeclaration	isWaterHex	nowy plik: woda słodka dla irygacji i farm
+dodana	M16	freshwater.ts	-	54-108	FunctionDeclaration	getLakeHexSet	nowy plik: woda słodka dla irygacji i farm
+dodana	M16	freshwater.ts	-	111-113	FunctionDeclaration	isLakeHex	nowy plik: woda słodka dla irygacji i farm
+dodana	M16	freshwater.ts	-	116-124	FunctionDeclaration	isLakeAdjacent	nowy plik: woda słodka dla irygacji i farm
+dodana	M16	freshwater.ts	-	127-136	FunctionDeclaration	hasRiverWaterAccess	nowy plik: woda słodka dla irygacji i farm
+dodana	M16	freshwater.ts	-	143-148	FunctionDeclaration	hasFreshwaterAccess	nowy plik: woda słodka dla irygacji i farm
+dodana	M16	freshwater.ts	-	157-167	FunctionDeclaration	isFreshwaterReservedHex	nowy plik: woda słodka dla irygacji i farm
+dodana	M16	freshwater.ts	-	170-172	FunctionDeclaration	invalidateFreshwaterCache	nowy plik: woda słodka dla irygacji i farm
+dodana	M06A	gen-helpers.ts	-	3705-3837	FunctionDeclaration	topUpPangeaLandFraction	udział lądu Pangei; leży w starym zakresie M06A
+dodana	M06A	gen-helpers.ts	-	3840-3840	FirstStatement	PANGEA_TOPUP_MARGIN_MIN_D	stała topUpPangeaLandFraction
+dodana	M06A	gen-helpers.ts	-	3841-3841	FirstStatement	PANGEA_TOPUP_MARGIN_RING_CEIL	stała topUpPangeaLandFraction
+dodana	M06A	gen-helpers.ts	-	3844-3844	FirstStatement	PANGEA_TOPUP_DEFICIT_PHASE2_FRACTION	stała topUpPangeaLandFraction
+dodana	M06A	gen-helpers.ts	-	3845-3845	FirstStatement	PANGEA_TOPUP_PHASE2_MAX_ROUNDS	stała topUpPangeaLandFraction
+zmieniona	M07A	gen-helpers.ts	5982-6014	6132-6165	FunctionDeclaration	estimateLandCentroidFromSeed	-
+zmieniona	M07D	gen-helpers.ts	8443-8485	8594-8637	FunctionDeclaration	buildOceanReachableRiverHexKeys	-
+zmieniona	M07E1	gen-helpers.ts	10343-10376	10495-10529	FunctionDeclaration	bfsNearestRiverHexOnLowland	-
+zmieniona	M07E1	gen-helpers.ts	10379-10422	10532-10576	FunctionDeclaration	bfsLowlandRiverPath	-
+zmieniona	M07E2	gen-helpers.ts	10532-10558	10686-10713	FunctionDeclaration	maxDryLowlandPatchSize	-
+zmieniona	M07E2	gen-helpers.ts	10679-10736	10834-10892	FunctionDeclaration	fillDryLowlandPatches	-
+zmieniona	M07E2	gen-helpers.ts	10767-10794	10923-10951	FunctionDeclaration	findAllOversizedDryLandPatches	-
+zmieniona	M07E2	gen-helpers.ts	10796-10821	10953-10979	FunctionDeclaration	findLargestDryLowlandPatch	-
+dodana	M08	gen-helpers.ts	-	12634-12669	FunctionDeclaration	relocateForestHorses	złoża koni; leży w starym zakresie M08
+zmieniona	M18	generator.ts	148-756	150-764	FunctionDeclaration	generateMap	-
+zmieniona	M16	improvement-build.ts	133-146	138-153	InterfaceDeclaration	ImprovementBuildCallbacks	-
+zmieniona	M16	improvement-build.ts	770-805	780-815	FunctionDeclaration	depositAllowsPlayerImprovement	-
+dodana	M16	improvement-build.ts	-	904-914	FunctionDeclaration	builtStudHexKeys	reguła budowy stadniny
+dodana	M16	improvement-build.ts	-	922-932	FunctionDeclaration	hasBuiltOwnStudNeighbor	reguła budowy stadniny
+zmieniona	M16	improvement-build.ts	890-896	934-940	FunctionDeclaration	buildRiverHexSet	-
+dodana	M16	improvement-build.ts	-	950-965	FunctionDeclaration	isHexNearRiver	wydzielona z createQualifier.isRiverAdjacent (M16)
+dodana	M16	improvement-build.ts	-	993-1009	FunctionDeclaration	roadAdjacencyOk	wydzielona z createQualifier.isRoadQualified (M16)
+dodana	M16	improvement-build.ts	-	1015-1026	FunctionDeclaration	roadBuildBlockReason	opis reguły qualifies('droga') (M16)
+zmieniona	M16	improvement-build.ts	920-1166	1028-1272	FunctionDeclaration	createQualifier	-
+dodana	M16	improvement-build.ts	-	1523-1548	FunctionDeclaration	buildCandidateHexKeys	wydzielona z createImprovementBuildApi (M16)
+dodana	M16	improvement-build.ts	-	1551-1556	FunctionDeclaration	isHexInPlayerTerritoryForState	logika createQualifier.inPlayerTerritory (M16)
+dodana	M16	improvement-build.ts	-	1563-1603	FunctionDeclaration	getStadninaBuildBlockReason	komunikat blokady budowy, jak getForestBuildBlockReason (M16)
+zmieniona	M16	improvement-build.ts	1415-1557	1613-1742	FunctionDeclaration	createImprovementBuildApi	-
+zmieniona	-	map-attack-city.ts	31-41	32-44	InterfaceDeclaration	ResolveEnemyCityClickInput	-
+dodana	-	map-attack-city.ts	-	50-64	FunctionDeclaration	armyLeaderForSelection	plik poza tabelą P6-25 (atak na miasto)
+zmieniona	-	map-attack-city.ts	83-155	106-180	FunctionDeclaration	resolveEnemyCityClick	-
+zmieniona	-	minimap.ts	77-86	79-79	FirstStatement	TEREN_KEY	-
+zmieniona	M14	range-hexes.ts	28-50	28-53	FunctionDeclaration	collectTerritoryHexKeysByOwner	-
+dodana	M14	range-hexes.ts	-	55-55	InterfaceDeclaration	ParsedHexKeys	typ parsedHexKeysOf
+dodana	M14	range-hexes.ts	-	56-56	FirstStatement	parsedHexKeysCache	pamięć podręczna parsedHexKeysOf
+dodana	M14	range-hexes.ts	-	62-76	FunctionDeclaration	parsedHexKeysOf	woła ją collectTerritoryHexKeysByOwner (M14)
+dodana	-	terrain-names.ts	-	14-24	InterfaceDeclaration	TerenRow	nowy plik: nazwy terenów, bez udziału generatora
+dodana	-	terrain-names.ts	-	26-35	FirstStatement	TEREN_TABLE	nowy plik: nazwy terenów, bez udziału generatora
+dodana	-	terrain-names.ts	-	38-40	FirstStatement	TEREN_LABEL_PL	nowy plik: nazwy terenów, bez udziału generatora
+dodana	-	terrain-names.ts	-	43-45	FirstStatement	TEREN_MINIMAP_KEY	nowy plik: nazwy terenów, bez udziału generatora
+dodana	-	terrain-names.ts	-	48-50	FirstStatement	TEREN_DANE_LABEL_TO_ENUM	nowy plik: nazwy terenów, bez udziału generatora
+dodana	-	terrain-names.ts	-	53-57	FirstStatement	TEREN_MOVEMENT_KEY_ALIASES	nowy plik: nazwy terenów, bez udziału generatora
+zmieniona	M14	territory-work.ts	37-46	37-53	FunctionDeclaration	makeTerritoryWorkableFilter	-
+zmieniona	M14	territory.ts	37-37	38-47	TypeAliasDeclaration	TerritoryNode	-
+dodana	M14	territory.ts	-	75-75	FirstStatement	FORT_TERRITORY_RADIUS	stała cityTerritoryRadius
+dodana	M14	territory.ts	-	77-77	FirstStatement	OUTPOST_TERRITORY_RADIUS	stała cityTerritoryRadius
+zmieniona	M14	territory.ts	74-78	89-93	FunctionDeclaration	cityTerritoryRadius	-
+zmieniona	M14	territory.ts	106-125	122-160	FunctionDeclaration	territoryOwnerAt	-
+dodana	M14	territory.ts	-	166-166	InterfaceDeclaration	HexOwnerCell	indeks właściciela heksu
+dodana	M14	territory.ts	-	167-171	InterfaceDeclaration	NodesEntry	indeks właściciela heksu
+dodana	M14	territory.ts	-	172-172	FirstStatement	NODES_ENTRY_MAX	indeks właściciela heksu
+dodana	M14	territory.ts	-	173-173	FirstStatement	nodesEntries	indeks właściciela heksu
+dodana	M14	territory.ts	-	174-174	FirstStatement	nodesEntrySeq	indeks właściciela heksu
+dodana	M14	territory.ts	-	175-175	FirstStatement	NO_ORDER	indeks właściciela heksu
+dodana	M14	territory.ts	-	177-177	FunctionDeclaration	ownerIndexPack	indeks właściciela heksu
+dodana	M14	territory.ts	-	179-179	TypeAliasDeclaration	NodeLike	indeks właściciela heksu
+dodana	M14	territory.ts	-	180-180	FunctionDeclaration	nodeKind	indeks właściciela heksu
+dodana	M14	territory.ts	-	183-217	FunctionDeclaration	nodesEntryFor	indeks właściciela heksu
+dodana	M14	territory.ts	-	223-226	FunctionDeclaration	territoryNodesContentId	indeks właściciela heksu
+dodana	M14	territory.ts	-	236-273	FunctionDeclaration	territoryOwnerIndex	indeks właściciela heksu
+dodana	M14	territory.ts	-	280-289	FunctionDeclaration	territoryOwnerLookup	indeks właściciela heksu

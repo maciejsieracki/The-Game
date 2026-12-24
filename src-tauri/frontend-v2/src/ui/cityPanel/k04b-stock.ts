@@ -10,7 +10,7 @@
  */
 import { CS_RES_STRIP_CORE, CS_RES_STRIP_ICON_PX, CS_RES_STRIP_ORDER, EPOCH_LABEL } from './k01a-fundament';
 import { el } from './k01b-dom';
-import type { StockCostMap } from './k04-stock';
+import { stockResourceText, type StockCostMap } from './k04-stock';
 import { t } from '../../i18n'; // i18n-overlay
 import { valueLabel } from '../i18nValues'; // i18n-overlay
 
@@ -35,7 +35,7 @@ export function appendCityResourceStockStripK04b(
   if (entries.length === 0) return;
   const strip = el('div', 'civ-cs-res-strip');
   for (const e of entries) {
-    const label = stockLabels[e.k] ?? e.k;
+    const label = stockResourceText(e.k, stockLabels);
     const chip = el('span', 'civ-cs-res-chip');
     chip.title = label;
     const ic = el('span', 'civ-cs-res-chip-ic');
@@ -98,7 +98,7 @@ export function appendRecruitMilitaryResourceStripK04b(mount: HTMLElement, input
   strip.appendChild(eraTag);
   for (const key of ordered) {
     const qty = Math.floor(input.pool[key] ?? 0);
-    const label = input.stockLabels[key] ?? key;
+    const label = stockResourceText(key, input.stockLabels);
     const chip = el('span', 'civ-cs-res-chip');
     chip.title = `${label} — ${t('k04b-stock-pula-panstwa')}`;
     const ic = el('span', 'civ-cs-res-chip-ic');

@@ -143,7 +143,12 @@ ttvw-postep = Postęp
 ttvw-kosztcelu-pn = / { $kosztCelu } PN
 ttvw-koszt-nauki = Koszt nauki
 ttvw-baza-koszt-pn = baza { $koszt } PN
-ttvw-rate-tur-przy-rate2 = ≈ { $rate } tur przy { $rate2 } PN/turę
+ttvw-rate-tur-przy-rate2 = ≈ { $rate } { $rateNum ->
+    [one] tura
+    [few] tury
+    [many] tur
+   *[other] tury
+  } przy { $rate2 } PN/turę
 ttvw-brak-przychodu-nauki = (brak przychodu Nauki)
 ttvw-czas = Czas
 ttvw-wymaga = Wymaga

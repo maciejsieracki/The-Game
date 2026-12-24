@@ -29,7 +29,10 @@ session-civ-id-missing = no civId field in the Rust response
 session-civ-name = Civilization (Rust response): { $value }
 session-civ-name-missing = no civName field in the Rust response
 session-turn = Turn: { $turn }
-session-map-summary = Rust returned a { $width } × { $height } map ({ $count } tiles).
+session-map-summary = Rust returned a { $width } × { $height } map ({ $count } { $countNum ->
+    [one] tile
+   *[other] tiles
+  }).
 session-map-count-missing = count missing
 session-map-missing = The response contained no map size.
 session-unsupported-missing = No unsupportedFeatures list in the Rust response.
@@ -68,7 +71,10 @@ save-game = Save game
 load-game = Load game
 save-none = No saved game
 save-saving = Saving…
-save-saved = Game saved ({ $count } characters).
+save-saved = Game saved ({ $count } { $countNum ->
+    [one] character
+   *[other] characters
+  }).
 save-failed = Could not save: { $message }
 load-loading = Loading…
 load-failed = Could not load: { $message }

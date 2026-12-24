@@ -13,7 +13,7 @@ const dpr = 1.5;
 const cases = [
   ['pointerdown', { button: 0, clientX: 100, clientY: 40 }],
   ['pointermove', { clientX: 110.5, clientY: 42 }],
-  ['pointerup', {}],
+  ['pointerup', { button: 0, clientX: 110.5, clientY: 42 }],
   ['pointercancel', {}],
   ['wheel', { clientX: 20, clientY: 30, deltaY: -120 }],
   ['keydown', { key: 'w', repeat: false }],

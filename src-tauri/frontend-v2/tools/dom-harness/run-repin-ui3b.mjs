@@ -38,6 +38,7 @@ import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
+import { pluralPortExpander } from './plural-variants.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -678,10 +679,11 @@ try {
   }
   const ua = await (async () => { const p = await browser.newPage(); const u = await p.evaluate(() => navigator.userAgent); await p.close(); return u; })();
   let diffs = 0;
+  const plural = pluralPortExpander();
   const groups = new Map();
   for (const key of Object.keys(web)) {
     const w = web[key];
-    const p = port[key] ?? [];
+    const p = (port[key] ?? []).map((x, i) => plural.apply(x, w[i]));
     const g = key.split('@')[0].split('-')[0];
     const gr = groups.get(g) ?? { scenes: 0, steps: 0, diffs: 0, first: '' };
     gr.scenes++;
@@ -717,6 +719,8 @@ try {
     }
   }
   diffs += pixDiff;
+  diffs += plural.acc.stale;
+  console.log(`ODMIANA_LICZEBNIKA zamian=${plural.acc.n} zostawionych=${plural.acc.kept} błędnych_form=${plural.acc.stale} (klucze: ${Object.keys(plural.acc.byKey).length})`);
   // Q1 r2 (N1): zrzut `~row` przed i po przełączeniu „Automatyzacja budowy” MUSI się różnić (inaczej PNG nie widzi wiersza).
   if (KINDS.has('ng')) {
     for (const vp of VIEWPORTS) {

@@ -1,0 +1,111 @@
+{
+  "full": {
+    "pixels": 256000,
+    "mae": 0.5810091145833334,
+    "rmse": 3.148773529421151,
+    "badPct": 0.0609375,
+    "ssim": 0.9874180212073139,
+    "windows": 4000,
+    "partialWindows": 0
+  },
+  "masked": {
+    "pixels": 255999,
+    "mae": 0.58091893588126,
+    "rmse": 3.1484287867562384,
+    "badPct": 0.06093773803803921,
+    "ssim": 0.9874209401759184,
+    "windows": 4000,
+    "partialWindows": 1
+  },
+  "maskedPct": 0.000390625,
+  "thresholds": {
+    "maeMax": 8,
+    "badPctMax": 12,
+    "ssimMin": 0.9
+  },
+  "framePass": true,
+  "roi": [
+    {
+      "h": 36,
+      "label": "worker@10,8",
+      "w": 36,
+      "x": 274,
+      "y": 157,
+      "masked": {
+        "pixels": 1296,
+        "mae": 0.7986111111111112,
+        "rmse": 4.730357915446827,
+        "badPct": 0.6944444444444444,
+        "ssim": 0.9918207104544472,
+        "windows": 16,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 36,
+      "label": "worker@11,8",
+      "w": 36,
+      "x": 330,
+      "y": 157,
+      "masked": {
+        "pixels": 1296,
+        "mae": 1.1666666666666667,
+        "rmse": 6.178833509578863,
+        "badPct": 1.1574074074074074,
+        "ssim": 0.9936680857358122,
+        "windows": 16,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 38,
+      "label": "worker@10,9",
+      "w": 38,
+      "x": 301,
+      "y": 195,
+      "masked": {
+        "pixels": 1444,
+        "mae": 0.4512927054478301,
+        "rmse": 4.235970270983666,
+        "badPct": 0.2770083102493075,
+        "ssim": 0.9945472929912618,
+        "windows": 16,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 38,
+      "label": "worker@9,9",
+      "w": 38,
+      "x": 241,
+      "y": 195,
+      "masked": {
+        "pixels": 1444,
+        "mae": 0.27100646352723917,
+        "rmse": 2.9421162476648974,
+        "badPct": 0.2770083102493075,
+        "ssim": 0.9961408995087531,
+        "windows": 16,
+        "partialWindows": 0
+      },
+      "pass": true
+    }
+  ],
+  "roiMissing": false,
+  "roiPass": true,
+  "reference": {
+    "expected": "llvmpipe",
+    "quality": "high",
+    "angle": "gl-egl",
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL ES 3.2)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "samples": 4,
+    "antialias": true,
+    "problems": [],
+    "pass": true
+  },
+  "pass": true
+}

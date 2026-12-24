@@ -10,7 +10,7 @@
 //! sprite quads are rebuilt (billboards depend on the camera, as in the web).
 
 use crate::gpu::draw::MeshBatch;
-use crate::gpu::objects::scene_batches;
+use crate::gpu::objects::{scene_batches, tag_node_shadow};
 use crate::gpu::sprites::export_sprite_batches;
 use crate::models::misc::siege::SiegeMarkerRenderer;
 use crate::pick::camera::PickCamera;
@@ -47,8 +47,10 @@ impl SiegeBatchCache {
 
     /// Draw batches of the siege markers of `sieges` for `camera` on a
     /// `width` x `height` viewport: label `siege:<city id>`, the static
-    /// meshes of the marker model, then its sprites. The model data is
-    /// rebuilt only when `sieges` differs from the last call.
+    /// meshes of the marker model (`siege:<city id>#<node>~<shadow tag>`,
+    /// web `castShadow` / `receiveShadow` of the source mesh,
+    /// `siegeCampModels.ts`), then its sprites. The model data is rebuilt
+    /// only when `sieges` differs from the last call.
     ///
     /// # Errors
     ///
@@ -66,8 +68,12 @@ impl SiegeBatchCache {
                 .iter()
                 .map(|(city_id, marker)| {
                     let label = format!("siege:{city_id}");
+                    let mut statics = scene_batches(&marker.model, &label);
+                    for b in &mut statics {
+                        tag_node_shadow(b, &marker.model);
+                    }
                     Entry {
-                        statics: scene_batches(&marker.model, &label),
+                        statics,
                         export: marker.model.export_gpu(None),
                         label,
                     }

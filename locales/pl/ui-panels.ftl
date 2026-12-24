@@ -24,7 +24,7 @@ mtb-army = Wojsko
 mtb-build = Budowa ulepszeń
 
 # src/ui/powerOverlayHud.ts
-pow-subtitle = Siła imperium — punkty obiektywne (P-A) · ranking · Respekt %
+pow-subtitle = Siła imperium — punkty obiektywne · ranking · Respekt %
 pow-your-position = Twoja pozycja: {""}
 pow-of = {"."} z {""}
 pow-civs = {""} cywilizacji (uwzględnia nieodkryte)
@@ -199,7 +199,12 @@ urc-more-aria = Zwiększ liczbę rekrutowanych jednostek
 urc-more = Zwiększ liczbę jednostek
 urc-needs-engine = Wymaga podpięcia onPurchaseUnit przez silnik
 urc-no-gold = Za mało złota (
-urc-buy-many = Rekrutuj { $q } jednostki za { $cost } ze skarbca
+urc-buy-many = Rekrutuj { $q } { $qNum ->
+    [one] jednostkę
+    [few] jednostki
+    [many] jednostek
+   *[other] jednostki
+  } za { $cost } ze skarbca
 urc-buy = Rekrutuj za { $cost } ze skarbca
 urc-recruit = Rekrutuj
 

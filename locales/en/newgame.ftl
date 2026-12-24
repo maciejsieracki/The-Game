@@ -69,7 +69,10 @@ ng-matrix-status-aria = Consumer status: { $status }
 ng-matrix-explanation = { $reason } The panel shows the Normal identity only.
 ng-matrix-profile-aria = Normal civilization parameters: { $name }
 ng-matrix-title = Civilization parameters — Normal
-ng-matrix-note = { $count } indicators · median of all 15 civilizations · active by default: { $active }
+ng-matrix-note = { $count } { $countNum ->
+    [one] indicator
+   *[other] indicators
+  } · median of all 15 civilizations · active by default: { $active }
 ng-matrix-search = Search by parameter, domain or status…
 ng-matrix-search-aria = Search the civilization parameters
 ng-matrix-filter-aria = Filter the civilization parameters
@@ -90,7 +93,7 @@ ng-seat1-civ-blocked = Civilization of seat 1 — unavailable for seat 2.
 ng-seat2-no-other = No other civilization available in this epoch for seat 2.
 ng-seat2-pick = Choose the civilization of seat 2 from the grid.
 ng-seat2-civ = Civilization of seat 2
-ng-seat2-distance = Distance of the seat 2 starting hex (ABC-Q4)
+ng-seat2-distance = Distance of the seat 2 starting hex
 ng-distance-blisko = Close
 ng-distance-daleko = Far
 ng-distance-losowo = Random
@@ -133,7 +136,10 @@ ng-movement-short = Short
 ng-movement-long = Long
 ng-city-limit = Founded city limit (base)
 ng-city-limit-hint = Base number of cities you can found yourself — the actual limit per epoch = base + (epoch−1)×5. Captured cities do not use the limit. Default = 10.
-ng-city-limit-opt = { $count } cities
+ng-city-limit-opt = { $count } { $countNum ->
+    [one] city
+   *[other] cities
+  }
 ng-battles = Battles
 ng-battles-hint = Automatic battle — the result without entering the battlefield. Manual and automatic battle — before each battle you choose whether to enter the battlefield or resolve it automatically.
 ng-battle-auto = Automatic battle

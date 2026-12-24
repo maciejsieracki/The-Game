@@ -239,6 +239,11 @@ pub trait LoopBody {
     /// `_activateUnit` (np. `_startRout` z okrążenia i pierwsze wejście `_fleeStep`, `:6055`, `:6117`, `:9845-9897`), trafiają
     /// do stanu od razu, więc zegary z okna marszu (trafienia wież) czytają je jak w pinie. Domyślnie bez efektu.
     fn after_start(&mut self, _unit: UnitRef, _st: &mut TurnSeqState) {}
+    /// Morale jednostki na scenie (dla ramki DTO, R-CLAUDE-R3D-D3-BITWA-DTO): `in_state` = morale ze stanu sterownika.
+    /// Domyślnie bez zmian; ciało produkcyjne dolicza okrążenie aktywacji w toku ([`ProdBody`]).
+    fn scene_morale(&self, _unit: UnitRef, in_state: f64) -> f64 {
+        in_state
+    }
     /// MARCH-INCREMENTAL-Q1 (D-MI-1): `done()` marszu krok po kroku zgłoszone w ostatnim [`LoopBody::fire_timer`]:
     /// jednostka i czas (ms) od bieżącej chwili do [`LoopTimer::BodyDone`] (`0` = teraz; cios/strzał = chwila skutku).
     /// Domyślnie brak.
@@ -1527,6 +1532,8 @@ struct ProdPending {
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct ProdShot {
     target: usize,
+    /// Czas wirtualny wystrzału; od tej chwili ramka pokazuje amunicję po strzale ([`ProdBody::ammo_after_launch`]).
+    t0: f64,
     /// Czas wirtualny trafienia (`vNow` wystrzału + [`RANGED_FLY_MS`]); akcje trafienia mają ten `t0`.
     hit_at: f64,
 }
@@ -1856,6 +1863,11 @@ pub struct ProdBody<R: RollSource> {
     raf_plans: Vec<(RafPlanKey, RafPlan)>,
     /// Stan `facing` każdej jednostki (`ru.facing`, liczba 0..3). Zmieniany przez `_updateFacing` i `_doMeleeAttack`.
     facing: [Vec<f64>; 2],
+    /// `ru.facing` widoczny na scenie = `dir` ostatniej akcji [`BattleAction::Facing`] jednostki (na starcie rozstawienie).
+    /// Od [`Self::facing`] różni się po starcie wypadu: [`Self::strike`] zapisuje zwrot atakującego dopiero w chwili ciosu,
+    /// także gdy atakujący rozbił się w trakcie wypadu i pin zostawia go zwróconego ku własnej krawędzi. Czytają go tylko
+    /// ramka DTO i emisja akcji w [`Self::update_facing`]; łuki trafień i decyzje czytają [`Self::facing`].
+    scene_facing: [Vec<f64>; 2],
     /// `ru.moraleMax` każdej jednostki (`_gainMorale`, `_armyMoraleRatio`). Domyślnie morale startowe z `activate.morale`.
     pub morale_max: [Vec<f64>; 2],
     /// `ru.isArmyCommander`. Domyślnie `false`. Flaga wyłącza jednostkę z `_armyMoraleRatio`
@@ -2687,6 +2699,10 @@ impl<R: RollSource> ProdBody<R> {
             units[0].iter().map(|u| u.facing).collect(),
             units[1].iter().map(|u| u.facing).collect(),
         ];
+        let scene_facing = [
+            units[0].iter().map(|u| u.facing).collect(),
+            units[1].iter().map(|u| u.facing).collect(),
+        ];
         let morale_max = [
             units[0].iter().map(|u| u.activate.morale).collect(),
             units[1].iter().map(|u| u.activate.morale).collect(),
@@ -2797,6 +2813,7 @@ impl<R: RollSource> ProdBody<R> {
             tail,
             shot_done_timer,
             facing,
+            scene_facing,
             morale_max,
             is_army_commander,
             army_leader_bonus_frac,
@@ -2841,6 +2858,9 @@ impl<R: RollSource> ProdBody<R> {
             let ord = self.timeline_ord();
             self.move_timeline.push((unit, self.now, from, to, ord));
         }
+        if let BattleAction::Facing { unit, dir } = action {
+            self.scene_facing[side_ix(unit.side)][unit.idx] = dir;
+        }
         // P4-1I3 (obrona r1, zarzut 1): `_spawnDamageLabel` (`:9940-9943`): `if (this._ffActive) return;`, jedyne
         // miejsce filtra (trzy wywołania: cios `:9125`, kontratak `:9142`, wieża `:4265`).
         if self.ff_active && matches!(action, BattleAction::Damage { .. }) {
@@ -2873,6 +2893,12 @@ impl<R: RollSource> ProdBody<R> {
     /// Aktualny `facing` jednostki (`ru.facing` w pinie).
     pub fn facing(&self, unit: UnitRef) -> f64 {
         self.facing[side_ix(unit.side)][unit.idx]
+    }
+
+    /// `ru.facing` sceny dla ramki DTO (R-CLAUDE-R3D-D3-BITWA-DTO): web obraca atakującego wręcz na STARCIE wypadu
+    /// (`_doMeleeAttack`, `:9104`), a [`Self::facing`] zmienia się dopiero w chwili ciosu.
+    pub fn scene_facing(&self, unit: UnitRef) -> f64 {
+        self.scene_facing[side_ix(unit.side)][unit.idx]
     }
 
     /// Stan doktryny jednostki (K5DOC-PROD-UNIT-STAN): tylko odczyt, wartości domyślne z pinu.
@@ -2996,7 +3022,13 @@ impl<R: RollSource> ProdBody<R> {
         .to_number();
         self.set_facing(unit, next);
         // P4-1I3: pin zmienia `rotation.y` tylko przy zmianie (`if (newFacing === ru.facing) return;`, `:8338`).
-        if next != cur {
+        // `ru.facing` pinu = zwrot sceny; w marszu atomowym (akcje z przyszłym `t0`) porównanie ze stanem ciała.
+        let shown = if self.march_incremental {
+            self.scene_facing[ix][unit.idx]
+        } else {
+            cur
+        };
+        if next != shown {
             self.emit(BattleAction::Facing { unit, dir: next });
         }
     }
@@ -5728,7 +5760,28 @@ impl<R: RollSource> ProdBody<R> {
             land_at: hit_at,
         });
         self.now = saved;
-        Some(ProdShot { target, hit_at })
+        Some(ProdShot {
+            target,
+            t0: t_shot,
+            hit_at,
+        })
+    }
+
+    /// `ammoLeft` sceny w chwili `v_now` (R-CLAUDE-R3D-D3-BITWA-DTO): web zdejmuje pocisk i skraca pasek przy WYSTRZALE
+    /// (`_doRangedAttack`, `:9191-9193`), a [`Self::ammo_left`] maleje dopiero przy trafieniu ([`Self::complete_shot`]).
+    /// Wartość wyłącznie dla ramki DTO: `canShoot` i zasady czytają nadal [`Self::ammo_left`].
+    pub fn ammo_after_launch(&self, unit: UnitRef, v_now: f64) -> f64 {
+        let ix = side_ix(unit.side);
+        let left = self.ammo_left[ix][unit.idx];
+        let in_flight = self.pending[ix][unit.idx]
+            .as_ref()
+            .and_then(|p| p.shot)
+            .is_some_and(|s| s.t0 <= v_now);
+        if in_flight && left.is_finite() {
+            left - 1.0
+        } else {
+            left
+        }
     }
 
     /// K5LOOP-CLOSE r3: trafienie strzału (`_doRangedAttack` callback `:9223-9228`): amunicja (`ammoLeft -= 1` przy
@@ -5924,6 +5977,22 @@ impl<R: RollSource> LoopBody for ProdBody<R> {
         st.atk.clone_from(&fa.atk);
         st.def.clone_from(&fa.def);
         fa.applied = true;
+    }
+    /// R-CLAUDE-R3D-D3-BITWA-DTO (U4): web odejmuje morale okrążenia i skraca pasek na POCZĄTKU aktywacji (`:6112-6115`),
+    /// a stan sterownika dostaje je dopiero w `complete` ([`ProdPending::morale`]). Wartość wyłącznie dla ramki:
+    /// zasady czytają nadal stan. Ucieczka z okrążenia jest już w stanie ([`Self::after_start`]), więc bez korekty.
+    fn scene_morale(&self, unit: UnitRef, in_state: f64) -> f64 {
+        match &self.pending[side_ix(unit.side)][unit.idx] {
+            Some(p) if !p.flee && p.morale.to_bits() != p.morale_before.to_bits() => {
+                if in_state.to_bits() == p.morale_before.to_bits() {
+                    p.morale
+                } else {
+                    // Trafienie wieży w trakcie aktywacji zmieniło stan: odejmuje się od morale po okrążeniu.
+                    js_max(0.0, in_state - (p.morale_before - p.morale))
+                }
+            }
+            _ => in_state,
+        }
     }
     fn take_march_done(&mut self) -> Option<(UnitRef, f64)> {
         self.march_done.take()
@@ -10553,6 +10622,25 @@ mod march_incremental_tests {
         b.set_now(at);
         b.fire_timer(t[0].1, st);
         raf
+    }
+
+    /// R-CLAUDE-R3D-D3-BITWA-DTO (U4): morale okrążenia w ramce od startu aktywacji; stan bez zmian do `complete`.
+    #[test]
+    fn morale_okrazenia_w_ramce_od_startu_aktywacji() {
+        let (mut b, _st) = setup(3.0);
+        assert_eq!(b.scene_morale(A0, 50.0), 50.0, "bez aktywacji w toku");
+        pend(&mut b, false);
+        assert_eq!(b.scene_morale(A0, 50.0), 50.0, "aktywacja bez okrążenia");
+        let p = b.pending[0][0].as_mut().unwrap();
+        (p.morale_before, p.morale) = (50.0, 40.0);
+        assert_eq!(b.scene_morale(A0, 50.0), 40.0);
+        assert_eq!(b.scene_morale(D0, 50.0), 50.0, "tylko okrążona jednostka");
+        // Trafienie wieży w trakcie aktywacji odejmuje się od morale po okrążeniu, nie poniżej zera.
+        assert_eq!(b.scene_morale(A0, 45.0), 35.0);
+        assert_eq!(b.scene_morale(A0, 5.0), 0.0);
+        // Ucieczka z okrążenia: stan ma już nowe morale (`after_start`), bez drugiego odjęcia.
+        b.pending[0][0].as_mut().unwrap().flee = true;
+        assert_eq!(b.scene_morale(A0, 40.0), 40.0);
     }
 
     /// Pin `_fallBackStep` (`:7228-7243`): krok od razu, callback (faza kroków) `moveLeft > 0` = `_schedule(STEP_GAP_MS)`,

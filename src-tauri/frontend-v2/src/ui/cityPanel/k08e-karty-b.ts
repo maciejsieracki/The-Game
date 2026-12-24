@@ -100,7 +100,7 @@ export function buildTopBarKulturaDetailCard(
     const g1 = appendDetailGrid(card);
     gridDetailRow(g1, t('k08e-karty-b-suma-kultury'), String(cultState.kulturaSuma));
     gridDetailRow(g1, t('k08e-karty-b-przyrost'), `+${cultState.przyrost}`);
-    gridDetailRow(g1, t('k08e-karty-b-granice'), `${t('k08e-karty-b-borderradius-pierscieni-wokol', { borderRadius: String(cultState.borderRadius) })}`);
+    gridDetailRow(g1, t('k08e-karty-b-granice'), `${t('k08e-karty-b-borderradius-pierscieni-wokol', { borderRadius: String(cultState.borderRadius), borderRadiusNum: Number(cultState.borderRadius) })}`);
   } else {
     appendDetailSection(card, t('k08e-karty-b-skad-bierze-sie-kultura'));
     const g1 = appendDetailGrid(card);

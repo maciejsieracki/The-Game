@@ -1,0 +1,392 @@
+{
+ "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+ "pinSha256": "3eeeb760bc0efdbb8108ac3dcf36efe5a202a8f1bec5583ede354abc0d4da34d",
+ "vectors": [
+  {
+   "name": "palisada_taran_11",
+   "mode": "skip",
+   "seed": 11,
+   "battleIndex": 1,
+   "teren": "rownina",
+   "built": [
+    "palisada"
+   ],
+   "atk": [
+    "Wojownik",
+    "Wojownik",
+    "Wojownik",
+    "Wojownik",
+    "Wojownik",
+    "Taran"
+   ],
+   "def": [
+    "Wojownik",
+    "Włócznik"
+   ],
+   "expect": {
+    "winner": "atakujacy",
+    "resultWinner": null,
+    "roundNo": 89,
+    "wallEverBreached": true,
+    "rollsDrawn": 261,
+    "otherRandom": 0,
+    "units": [
+     {
+      "id": "a0",
+      "side": "atk",
+      "hpBits": "402e000000000000",
+      "hp": 15,
+      "dead": true,
+      "routed": true,
+      "removed": true
+     },
+     {
+      "id": "a1",
+      "side": "atk",
+      "hpBits": "4036000000000000",
+      "hp": 22,
+      "dead": false,
+      "routed": false,
+      "removed": false
+     },
+     {
+      "id": "a2",
+      "side": "atk",
+      "hpBits": "4034000000000000",
+      "hp": 20,
+      "dead": false,
+      "routed": false,
+      "removed": false
+     },
+     {
+      "id": "a3",
+      "side": "atk",
+      "hpBits": "402e000000000000",
+      "hp": 15,
+      "dead": true,
+      "routed": true,
+      "removed": true
+     },
+     {
+      "id": "a4",
+      "side": "atk",
+      "hpBits": "402a000000000000",
+      "hp": 13,
+      "dead": true,
+      "routed": true,
+      "removed": true
+     },
+     {
+      "id": "a5",
+      "side": "atk",
+      "hpBits": "4078400000000000",
+      "hp": 388,
+      "dead": false,
+      "routed": false,
+      "removed": false
+     },
+     {
+      "id": "d0",
+      "side": "def",
+      "hpBits": "402a000000000000",
+      "hp": 13,
+      "dead": true,
+      "routed": true,
+      "removed": true
+     },
+     {
+      "id": "d1",
+      "side": "def",
+      "hpBits": "4030000000000000",
+      "hp": 16,
+      "dead": false,
+      "routed": false,
+      "removed": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "palisada_taran_11_rt",
+   "mode": "realtime",
+   "seed": 11,
+   "battleIndex": 1,
+   "teren": "rownina",
+   "built": [
+    "palisada"
+   ],
+   "atk": [
+    "Wojownik",
+    "Wojownik",
+    "Wojownik",
+    "Wojownik",
+    "Wojownik",
+    "Taran"
+   ],
+   "def": [
+    "Wojownik",
+    "Włócznik"
+   ],
+   "expect": {
+    "winner": "atakujacy",
+    "resultWinner": null,
+    "roundNo": 89,
+    "wallEverBreached": true,
+    "rollsDrawn": 261,
+    "otherRandom": 0,
+    "units": [
+     {
+      "id": "a0",
+      "side": "atk",
+      "hpBits": "402e000000000000",
+      "hp": 15,
+      "dead": true,
+      "routed": true,
+      "removed": true
+     },
+     {
+      "id": "a1",
+      "side": "atk",
+      "hpBits": "4036000000000000",
+      "hp": 22,
+      "dead": false,
+      "routed": false,
+      "removed": false
+     },
+     {
+      "id": "a2",
+      "side": "atk",
+      "hpBits": "4034000000000000",
+      "hp": 20,
+      "dead": false,
+      "routed": false,
+      "removed": false
+     },
+     {
+      "id": "a3",
+      "side": "atk",
+      "hpBits": "402e000000000000",
+      "hp": 15,
+      "dead": true,
+      "routed": true,
+      "removed": true
+     },
+     {
+      "id": "a4",
+      "side": "atk",
+      "hpBits": "402a000000000000",
+      "hp": 13,
+      "dead": true,
+      "routed": true,
+      "removed": true
+     },
+     {
+      "id": "a5",
+      "side": "atk",
+      "hpBits": "4078400000000000",
+      "hp": 388,
+      "dead": false,
+      "routed": false,
+      "removed": false
+     },
+     {
+      "id": "d0",
+      "side": "def",
+      "hpBits": "402a000000000000",
+      "hp": 13,
+      "dead": true,
+      "routed": true,
+      "removed": true
+     },
+     {
+      "id": "d1",
+      "side": "def",
+      "hpBits": "4030000000000000",
+      "hp": 16,
+      "dead": false,
+      "routed": false,
+      "removed": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "wzgorza_palisada_taran_12",
+   "mode": "skip",
+   "seed": 12,
+   "battleIndex": 1,
+   "teren": "wzgorza",
+   "built": [
+    "palisada"
+   ],
+   "atk": [
+    "Wojownik",
+    "Wojownik",
+    "Wojownik",
+    "Włócznik",
+    "Włócznik",
+    "Taran"
+   ],
+   "def": [
+    "Wojownik",
+    "Wojownik",
+    "Włócznik"
+   ],
+   "expect": {
+    "winner": "atakujacy",
+    "resultWinner": null,
+    "roundNo": 71,
+    "wallEverBreached": true,
+    "rollsDrawn": 151,
+    "otherRandom": 0,
+    "units": [
+     {
+      "id": "a0",
+      "side": "atk",
+      "hpBits": "402e000000000000",
+      "hp": 15,
+      "dead": true,
+      "routed": true,
+      "removed": true
+     },
+     {
+      "id": "a1",
+      "side": "atk",
+      "hpBits": "402a000000000000",
+      "hp": 13,
+      "dead": true,
+      "routed": true,
+      "removed": true
+     },
+     {
+      "id": "a2",
+      "side": "atk",
+      "hpBits": "4020000000000000",
+      "hp": 8,
+      "dead": true,
+      "routed": true,
+      "removed": true
+     },
+     {
+      "id": "a3",
+      "side": "atk",
+      "hpBits": "403f000000000000",
+      "hp": 31,
+      "dead": false,
+      "routed": false,
+      "removed": false
+     },
+     {
+      "id": "a4",
+      "side": "atk",
+      "hpBits": "403c000000000000",
+      "hp": 28,
+      "dead": true,
+      "routed": true,
+      "removed": true
+     },
+     {
+      "id": "a5",
+      "side": "atk",
+      "hpBits": "4081400000000000",
+      "hp": 552,
+      "dead": false,
+      "routed": false,
+      "removed": false
+     },
+     {
+      "id": "d0",
+      "side": "def",
+      "hpBits": "402a000000000000",
+      "hp": 13,
+      "dead": true,
+      "routed": true,
+      "removed": true
+     },
+     {
+      "id": "d1",
+      "side": "def",
+      "hpBits": "402c000000000000",
+      "hp": 14,
+      "dead": true,
+      "routed": true,
+      "removed": true
+     },
+     {
+      "id": "d2",
+      "side": "def",
+      "hpBits": "4038000000000000",
+      "hp": 24,
+      "dead": false,
+      "routed": false,
+      "removed": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "mur_remis_13",
+   "mode": "skip",
+   "seed": 13,
+   "battleIndex": 1,
+   "teren": "rownina",
+   "built": [
+    "mury"
+   ],
+   "atk": [
+    "Wojownik",
+    "Wojownik"
+   ],
+   "def": [
+    "Wojownik",
+    "Włócznik"
+   ],
+   "expect": {
+    "winner": "remis",
+    "resultWinner": null,
+    "roundNo": 150,
+    "wallEverBreached": false,
+    "rollsDrawn": 0,
+    "otherRandom": 0,
+    "units": [
+     {
+      "id": "a0",
+      "side": "atk",
+      "hpBits": "4036000000000000",
+      "hp": 22,
+      "dead": false,
+      "routed": false,
+      "removed": false
+     },
+     {
+      "id": "a1",
+      "side": "atk",
+      "hpBits": "4036000000000000",
+      "hp": 22,
+      "dead": false,
+      "routed": false,
+      "removed": false
+     },
+     {
+      "id": "d0",
+      "side": "def",
+      "hpBits": "4036000000000000",
+      "hp": 22,
+      "dead": false,
+      "routed": false,
+      "removed": false
+     },
+     {
+      "id": "d1",
+      "side": "def",
+      "hpBits": "4040000000000000",
+      "hp": 32,
+      "dead": false,
+      "routed": false,
+      "removed": false
+     }
+    ]
+   }
+  }
+ ]
+}

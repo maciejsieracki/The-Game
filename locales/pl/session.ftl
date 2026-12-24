@@ -31,7 +31,12 @@ session-civ-id-missing = brak pola civId w odpowiedzi Rust
 session-civ-name = Cywilizacja (odpowiedź Rust): { $value }
 session-civ-name-missing = brak pola civName w odpowiedzi Rust
 session-turn = Tura: { $turn }
-session-map-summary = Rust zwrócił mapę { $width } × { $height } ({ $count } kafli).
+session-map-summary = Rust zwrócił mapę { $width } × { $height } ({ $count } { $countNum ->
+    [one] kafel
+    [few] kafle
+    [many] kafli
+   *[other] kafli
+  }).
 session-map-count-missing = brak liczby
 session-map-missing = Odpowiedź nie zawierała rozmiaru mapy.
 session-unsupported-missing = Brak listy unsupportedFeatures w odpowiedzi Rust.
@@ -70,7 +75,12 @@ save-game = Zapisz grę
 load-game = Wczytaj grę
 save-none = Brak zapisu
 save-saving = Zapisywanie…
-save-saved = Gra zapisana ({ $count } znaków).
+save-saved = Gra zapisana ({ $count } { $countNum ->
+    [one] znak
+    [few] znaki
+    [many] znaków
+   *[other] znaka
+  }).
 save-failed = Nie udało się zapisać: { $message }
 load-loading = Wczytywanie…
 load-failed = Nie udało się wczytać: { $message }

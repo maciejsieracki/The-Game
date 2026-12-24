@@ -49,6 +49,7 @@ spr-x1f512-zablokowana = &#x1F512; zablokowana
 alhd-w-garnizonie = w garnizonie
 alhd-ufortyfikowana-w-polu = ufortyfikowana w polu
 alhd-uspiona = uśpiona
+alhd-auto-eksploracja = auto-eksploracja
 alhd-armie = Armie
 alhd-jedn = jedn.
 alhd-zamknij-liste-esc = Zamknij listę (Esc)

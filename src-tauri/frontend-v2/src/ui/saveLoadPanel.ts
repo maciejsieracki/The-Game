@@ -63,7 +63,7 @@ export function renderSaveLoadPanel<S>(doc: Document, options: SaveLoadPanelOpti
     setStatus(() => ` ${t('save-saving')}`);
     void actions.save().then((outcome) => {
       if (!isCurrent()) return;
-      setStatus(() => ` ${t('save-saved', { count: String(outcome.bytes) })}`);
+      setStatus(() => ` ${t('save-saved', { count: String(outcome.bytes), countNum: outcome.bytes })}`);
       setBusy(false);
     }, (error: unknown) => {
       if (!isCurrent()) return;

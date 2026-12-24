@@ -204,10 +204,10 @@ ${DIPLO_1E_SHARED_CSS}
 
 const PLACEHOLDER_RELATIONS: DiploRelation[] = [
   { get civ() { return tx('dpl-sparta-miasto-panstwo'); }, isCityState: true, tier: 0, zaufanie: 3,  respekt: 70 },
-  { civ: 'Hunowie',    tier: 1, zaufanie: 12, respekt: 50 },
-  { civ: 'Chińczycy',  tier: 2, zaufanie: 50, respekt: 30 },
-  { civ: 'Grecy',      tier: 3, zaufanie: 65, respekt: 40 },
-  { civ: 'Egipcjanie', tier: 4, zaufanie: 90, respekt: 55 },
+  { get civ() { return tx('dpl-hunowie'); },    tier: 1, zaufanie: 12, respekt: 50 },
+  { get civ() { return tx('dpl-chinczycy'); },  tier: 2, zaufanie: 50, respekt: 30 },
+  { get civ() { return tx('dpl-grecy'); },      tier: 3, zaufanie: 65, respekt: 40 },
+  { get civ() { return tx('dpl-egipcjanie'); }, tier: 4, zaufanie: 90, respekt: 55 },
 ];
 
 // ---------------------------------------------------------------------------

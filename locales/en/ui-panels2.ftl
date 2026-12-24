@@ -31,13 +31,16 @@ bmhd-automatyzacja-ulepszen-terenu = Terrain improvement automation
 bmhd-z-puli-imperium-na = From the empire pool for automatic labor:
 bmhd-ile-ze-skumulowanej-puli = How much of the empire's accumulated Labor pool the terrain improvement automation may spend in one turn;
 bmhd-reszta-puli-zostaje-na = the rest of the pool stays for manual work (improvements placed 🔨, wonders on the map, founding cities).
-bmhd-zakres-0-max-ulepszenia = Range 0–{ $MAX_ULEPSZENIA_P }% (P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: its own,
+bmhd-zakres-0-max-ulepszenia = Range 0–{ $MAX_ULEPSZENIA_P }% (its own,
 bmhd-niezalezny-zakres-tego-pola = independent range for this field — it does NOT follow the { $MAX_PROCENT_PULI }% cap of the Labor split
 bmhd-miedzy-budynki-a-pule = between buildings and the empire pool, which is set in the empire panel and in the city panel).
 bmhd-to-nie-jest-ten = This is NOT that split — it is only the spending rate of the automation itself.
 bmhd-tryb-reczny-cala-pula = Manual mode — the whole pool stays for manual work. The slider takes effect once automation is on (profile above).
 bmhd-budzet-niewydany = Unspent budget:
-bmhd-zywnosc-powstaje-tylko-na = food is produced only on tiles with citizens ({ $waitingHexes } tiles waiting for a citizen).
+bmhd-zywnosc-powstaje-tylko-na = food is produced only on tiles with citizens ({ $waitingHexes } { $waitingHexesNum ->
+    [one] tile waiting
+   *[other] tiles waiting
+  } for a citizen).
 bmhd-pracy = % of Labor
 bmhd-efekt-w-miescie = Effect in city:
 bmhd-wlasne = (own)
@@ -48,7 +51,7 @@ bmhd-lokalny-suwak-dotyczy-tylko = The local slider applies only to the selected
 bmhd-z-puli-imperium-na-2 = From the empire pool for this city's automation:
 bmhd-lokalny-limit-tego-miasta = This city's local limit on how much of the empire's accumulated Labor pool the terrain improvement
 bmhd-imperium-reszta-zostaje-na = automation may spend; the rest stays for manual work. Range 0–{ $MAX_ULEPSZENIA_P }%
-bmhd-p-praca-ulepszenia-reczny = (P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: its own, independent range for this field, also in
+bmhd-p-praca-ulepszenia-reczny = (its own, independent range for this field, also in
 bmhd-indywidualne-to-nie-jest = “Individual” mode). This is NOT the Labor split between buildings and the empire pool.
 bmhd-reczny-w-tym-miescie = Manual in this city — the slider takes effect once an automation profile is chosen above.
 bmhd-ulepszenia-terenu = Terrain improvements
@@ -189,8 +192,14 @@ dnml-uzyj-koszyka-wymiany-zamiast = Use the trade basket instead of this form
 
 # src/ui/diplomacyDealDisplay.ts
 dddy-na-ture = per turn
-dddy-lacznie-turns-przez-turns2 = { $turns } ¤ in total over { $turns2 } turns
-dddy-lacznie-turns-label-przez = { $turns } { $label } in total over { $turns2 } turns
+dddy-lacznie-turns-przez-turns2 = { $turns } ¤ in total over { $turns2 } { $turns2Num ->
+    [one] turn
+   *[other] turns
+  }
+dddy-lacznie-turns-label-przez = { $turns } { $label } in total over { $turns2 } { $turns2Num ->
+    [one] turn
+   *[other] turns
+  }
 dddy-dostep = access:
 dddy-nieaktualne = (outdated)
 dddy-dostep-do-zloza = access to deposit:
@@ -203,7 +212,10 @@ dddy-baza-basepw = (base { $basePw })
 dddy-punkty-wymiany-po-korekcie = Exchange points after the Relations adjustment
 dddy-chcemy-w-zamian = We want in return
 dddy-w-zamian-prosza = They ask in return
-dddy-wymiana-co-ture-przez = Exchange every turn for { $turns } turns
+dddy-wymiana-co-ture-przez = Exchange every turn for { $turns } { $turnsNum ->
+    [one] turn
+   *[other] turns
+  }
 dddy-wymiana-co-ture = Exchange every turn
 
 # src/ui/scienceHubHud.ts

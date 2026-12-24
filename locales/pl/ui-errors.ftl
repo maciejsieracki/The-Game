@@ -8,7 +8,12 @@ err-field-power-not-number = fieldPower: { $where } ma nieliczbowe pole.
 err-field-power-not-object = fieldPower: odpowiedź mostu nie jest obiektem.
 err-field-power-missing = fieldPower: odpowiedź mostu nie zawiera pola fieldPower (silnik bez GetFieldPower?).
 err-field-power-units = fieldPower: pole fieldPower musi mieć dokładnie tablicę units.
-err-field-power-count = fieldPower: żądano { $asked } jednostek, silnik zwrócił { $got }.
+err-field-power-count = fieldPower: żądano { $asked } { $askedNum ->
+    [one] jednostkę
+    [few] jednostki
+    [many] jednostek
+   *[other] jednostki
+  }, silnik zwrócił { $got }.
 err-field-power-entry = fieldPower: { $where } musi mieć dokładnie pola unitId i power.
 err-field-power-unit-id = fieldPower: { $where }.unitId musi być nieujemną liczbą całkowitą.
 err-field-power-order = fieldPower: { $where }.unitId={ $got }, oczekiwano { $expected } (kolejność żądania).

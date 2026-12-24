@@ -738,7 +738,7 @@ function buildCardHTML(node: TreeNode, st: TtvStatus, s: TtvState): string {
       if (st === 'av') {
       const remaining = Math.max(0, eff - s.pula);
       const czas = rate > 0
-        ? `${i18nT('ttvw-rate-tur-przy-rate2', { rate: String(Math.max(1, Math.ceil(remaining / rate))), rate2: String(rate) })}`
+        ? `${i18nT('ttvw-rate-tur-przy-rate2', { rate: String(Math.max(1, Math.ceil(remaining / rate))), rateNum: Math.max(1, Math.ceil(remaining / rate)), rate2: String(rate) })}`
         : /*q'*/`— ${i18nT('ttvw-brak-przychodu-nauki')}`;
       h += `<div class="row"><span class="k">${i18nT('ttvw-czas')}</span><span class="v">${esc(czas)}</span></div>`;
     }

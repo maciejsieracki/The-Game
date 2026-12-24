@@ -1,0 +1,100 @@
+{
+  "full": {
+    "pixels": 256000,
+    "mae": 0.13787369791666668,
+    "rmse": 3.0890087828325554,
+    "badPct": 0.154296875,
+    "ssim": 0.9926701701830721,
+    "windows": 4000,
+    "partialWindows": 0
+  },
+  "masked": {
+    "pixels": 256000,
+    "mae": 0.13787369791666668,
+    "rmse": 3.0890087828325554,
+    "badPct": 0.154296875,
+    "ssim": 0.9926701701830721,
+    "windows": 4000,
+    "partialWindows": 0
+  },
+  "maskedPct": 0,
+  "thresholds": {
+    "maeMax": 8,
+    "badPctMax": 12,
+    "ssimMin": 0.9
+  },
+  "framePass": true,
+  "roi": [
+    {
+      "h": 62,
+      "label": "unit@10,8",
+      "w": 72,
+      "x": 152,
+      "y": 180,
+      "masked": {
+        "pixels": 4464,
+        "mae": 0.29711768219832735,
+        "rmse": 3.1532563623938508,
+        "badPct": 0.22401433691756273,
+        "ssim": 0.9872326865956496,
+        "windows": 63,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 52,
+      "label": "unit@12,5",
+      "w": 59,
+      "x": 206,
+      "y": 81,
+      "masked": {
+        "pixels": 3068,
+        "mae": 0.2121903520208605,
+        "rmse": 3.0585159430696613,
+        "badPct": 0.22816166883963493,
+        "ssim": 0.9944502705935124,
+        "windows": 42,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 87,
+      "label": "unit@13,10",
+      "w": 87,
+      "x": 397,
+      "y": 264,
+      "masked": {
+        "pixels": 7569,
+        "mae": 0.8064033117540846,
+        "rmse": 9.15790967635077,
+        "badPct": 0.8059188796406395,
+        "ssim": 0.9712561823952984,
+        "windows": 100,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 60,
+      "label": "unit@15,7",
+      "w": 73,
+      "x": 407,
+      "y": 143,
+      "masked": {
+        "pixels": 4380,
+        "mae": 0.7760273972602739,
+        "rmse": 10.030785944614044,
+        "badPct": 0.5251141552511416,
+        "ssim": 0.9672745117415787,
+        "windows": 63,
+        "partialWindows": 0
+      },
+      "pass": true
+    }
+  ],
+  "roiMissing": false,
+  "roiPass": true,
+  "pass": true
+}

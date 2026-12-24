@@ -8,7 +8,7 @@
 //! (recon `dyspozycje/rust-port/p4/P4-1I-BATTLE-ROZPOZNANIE.md` §2b).
 //!
 //! Źródła pól:
-//! - z pętli [`SiegeLoop`] (tylko odczyt): `hp`, `morale`, `routed`, `dead`, `removed` ([`TurnSeqState`] /
+//! - z pętli [`SiegeLoop`] (tylko odczyt): `hp`, `morale` (przez [`LoopBody::scene_morale`]), `routed`, `dead`, `removed` ([`TurnSeqState`] /
 //!   [`crate::domain::siege_tactics_unit::CombatUnit`]), `round_no`, `finished`, wiersze żywych kafli
 //!   ([`crate::domain::siege_tactics_loop::SiegeEnv::wall_tile_rows`]), `wall_ever_breached` i `towers_destroyed`
 //!   (flaga wież w pętli, [`SiegeLoop::towers_destroyed_rows`]; recon L4);
@@ -34,6 +34,7 @@ use civ_view_model::validate::ViewError;
 use crate::domain::siege_tactics_breach::WallState;
 use crate::domain::siege_tactics_end::BattleSide;
 use crate::domain::siege_tactics_loop::{LoopBody, SiegeLoop};
+use crate::domain::siege_tactics_turnseq::UnitRef;
 
 /// Wejście adaptera dla jednej jednostki (pola sceny spoza `CombatUnit`).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -129,14 +130,14 @@ pub fn battle_frame<B: LoopBody>(
                 actual: poses.len(),
             });
         }
-        for (u, p) in roster.iter().zip(poses.iter()) {
+        for (idx, (u, p)) in roster.iter().zip(poses.iter()).enumerate() {
             units.push(BattleFrameUnitDto {
                 id: UnitId::try_new(u.id)?,
                 col: p.col,
                 row: p.row,
                 facing: p.facing,
                 hp: u.c.hp,
-                morale: u.c.morale,
+                morale: lp.env.body.scene_morale(UnitRef { side, idx }, u.c.morale),
                 ammo_left: ammo_to_dto(p.ammo_left),
                 routed: u.c.routed,
                 dead: u.c.dead,

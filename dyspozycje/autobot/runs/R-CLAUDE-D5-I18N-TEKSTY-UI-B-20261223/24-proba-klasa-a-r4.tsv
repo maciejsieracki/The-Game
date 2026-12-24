@@ -1,0 +1,22 @@
+lp	wiersz_tsv	plik	linia	tekst	miejsce_uzycia	werdykt	dowod
+1	390	src/ui/newGameFlow.ts	1902	normalny	ConditionalExpression	ZGODNE	wartość wewnętrzna poziomu barbarzyńców (przypisanie advOpts.barbariansLevel); etykieta osobno
+2	68	src/ui/cityPanel/k01a-fundament.ts	368	plony	stala activeDrawerTab	ZGODNE	identyfikator zakładki CityDrawerTab
+3	14	src/controller/cityPanelK05a.ts	51	Rolnictwo	element tablicy	ZGODNE	klucz danych łańcucha technologii (nazwa techn. jako klucz mapy, nierysowana)
+4	447	src/ui/perfReport.ts	162	POST-SCENE — podkroki (ms):	perfReport.ts / sceneTimingReport.ts: importowane tylko przez portLevel0.ts:18 i portHudEmpire.ts:14, a te nie są importowane przez nikogo (grep src/tools)	ZGODNE	martwy kod: perfReport.ts / sceneTimingReport.ts nie są używane w aplikacji (importują je tylko portLevel0.ts i portHudEmpire.ts, a te nie mają importerów; grep src/tools); wiersz 422 uzasadnienia
+5	166	src/ui/cityPanel/k07b-p2.ts	268	priorytet	operator =	ZGODNE	wartość trybu nextTryb
+6	151	src/ui/cityPanel/k07b-deps.ts	30	tury	k07b-deps.ts:30 (lista nazw)	ZGODNE	nazwa funkcji na liście zależności K07B, nierysowana
+7	140	src/ui/cityPanel/k07a-fundament.ts	337	nauka	wlasciwosc nauka	ZGODNE	klucz mapy identyfikatora; etykieta osobno
+8	92	src/ui/cityPanel/k01b-t.ts	316	nauka	wlasciwosc key	ZGODNE	klucz; etykieta t('k01b-t-nauka') w tej samej linii
+9	445	src/ui/perfReport.ts	152	WALL-CLOCK (Nowa gra → hide overlay): {} ms	perfReport.ts / sceneTimingReport.ts: importowane tylko przez portLevel0.ts:18 i portHudEmpire.ts:14, a te nie są importowane przez nikogo (grep src/tools)	ZGODNE	martwy kod, jak pozycja 4 (perfReport.ts:152)
+10	60	src/ui/cityListHud.ts	206	i	argument document.createElement	ZGODNE	nazwa tagu HTML document.createElement('i'); fałszywe trafienie skanera
+11	414	src/ui/newGameFlow.ts	2340	✓ Finalizowanie parametrów…	element tablicy	ZGODNE	element stałej GEN_STATUS: w HEAD jedyne trafienie to definicja (martwy kod); wiersz 414 uzasadnienie „martwy kod”
+12	560	src/ui/wikiHubHud.ts	470	encyklopedia	operator =	ZGODNE	identyfikator zakładki wikiHubHud
+13	337	src/ui/hud.ts	1503	kultura	argument resourceTextClass	ZGODNE	nazwa klasy CSS przez resourceTextClass
+14	51	src/rendering/visibleMapSvg.ts	23	Mapa {} × {}, sessionGeneration {}	argument svg.setAttribute	ZGODNE (uzasadnienie poprawione)	domyślna etykieta aria-label nadpisywana w main.ts:419 przed wstawieniem do DOM; wiersz 51 zaktualizowany
+15	363	src/ui/newGameFlow.ts	426	normalny	ConditionalExpression	ZGODNE	identyfikator poziomu barbarzyńców w porównaniu
+16	260	src/ui/empireDetailPanel.ts	3982	rekruci	wlasciwosc id	ZGODNE	identyfikator wiersza; etykieta i18nT('edpl-rekruci-pula-werbu')
+17	22	src/controller/mock.ts	75	MOCK: zła wersja kontraktu	atrapa: createMockTransport: wyłącznie re-eksport controller/index.ts:16; main.ts:22–25 kończy boot przed transportem	ZGODNE	atrapa transportu (controller/mock.ts:2 „ATRAPA transportu”); main.ts nie używa createMockTransport
+18	21	src/controller/mock.ts	64	Atrapa kontrolera P5.1 — brak połączenia z silnikiem Rust.	atrapa: createMockTransport: wyłącznie re-eksport controller/index.ts:16; main.ts:22–25 kończy boot przed transportem	ZGODNE	atrapa transportu, jak pozycja 17
+19	54	src/ui/armyStackLabel.ts	11	Zwiadowca	element tablicy	ZGODNE	identyfikator typu jednostki w Set
+20	137	src/ui/cityPanel/k07a-fundament.ts	278	miasto	k07a-fundament.ts:278 (tabPanel(id, ...))	ZGODNE	identyfikator zakładki w tabPanel
+zarzut-9	—	src/controller/cameraFocusPanels.ts	61 i 63	Gory / Morze (MINIMAP_TERRAIN)	teren → TEREN_KOLOR[hex.teren] (minimapHud.ts:269)	ZGODNE	klucz koloru wypełnienia (fillStyle), nie tekst: minimapHud.ts nie rysuje pola teren jako tekstu (fillText/textContent tylko css/msg)

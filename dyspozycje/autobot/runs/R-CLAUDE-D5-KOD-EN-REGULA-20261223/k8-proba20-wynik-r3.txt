@@ -1,0 +1,441 @@
+## kamien N=1289
+1|a4d013daa|rust-port/renderer/src/cities/overlay/badge_assets.rs|ascii|"portrait-zulusi-kamien.jpg",
+2|bac05bbd1|rust-port/engine/tests/p6_8b_helpers_vectors.rs|ascii|//! Sekcja `applyCompleted` zaktualizowana do pinu `07d2fbd72` (poziomy muru: `mury_kamienne`/`mury`/`pal
+3|2f797070d|rust-port/engine/src/domain/ai_turn_core.rs|ascii|const MAJOR_FORTIFICATION_IDS: [&str; 4] = ["mury", "mury_kamienne", "fort", "baszta"];
+4|56fddce83|rust-port/engine/tests/p6_k5loop_wiring_a_pin.rs|PL|"LANDAT-TB: trafień wieży {tower_hits}, kamienia {boulder_hits}, bez pary {unpaired}; wystrzały {per_fram
+5|b6d1b1a79|rust-port/engine/src/domain/city_towers.rs|ascii|//! * [`tower_material_for`] = `towerMaterialFor`: palisada -> drewno, mur -> kamien.
+6|1c572c448|rust-port/engine/tests/p6_siege_tactics_inputs_wall_gen.mjs|ascii|const vals = { mur: wartosc(), murKamienny: wartosc(), cytadela: wartosc(), baszta: wartosc(), palisada:
+7|16ba41054|rust-port/engine/tests/p6_wire_war_forced_step.rs|ascii|// Gracz (0) w aktywnej wojnie kamienia z 3 -> pula gracza zamknieta (kamien: brak jakiejkolwiek wojny).
+8|33a8128b4|rust-port/engine/src/domain/turn_economy_territory.rs|ascii|/// Web `computeWorkedMagazynYieldsByCity` (`:870-905`): suma drewno/kamien/glina z `tileYield` po
+9|e0eef2b84|src-tauri/frontend-v2/tools/dom-harness/run-repin-ui2d.mjs|ascii|const bonusToTileYield = (b) => ({ zywnosc: b.zywnosc ?? 0, praca: b.praca ?? 0, handel: (b.handel ?? 0)
+10|c836d99c2|rust-port/engine/tests/p6_adv_city_econ_pipeline.rs|ascii|kamien: g("kamien"),
+11|1b8247dce|rust-port/engine/src/domain/production_units.rs|PL|format!("Obrona (jednostki broniące miasta) +{proc}% — zastąpione przez Mury kamienne")
+12|61179ee98|src-tauri/frontend-v2/src/ui/newGameFlow.ts|ascii|if (epochId === 'braz') return 'Masz juz <strong>wszystkie technologie epoki Kamienia</strong>. Epoke Bra
+13|563b0c7e4|rust-port/renderer/tests/cities_web_parity.rs|ascii|CityWallKind, DrawKind, MiastoBrazOpts, MiastoKamienOpts, Poziom, Rozmiar, SceneObject,
+14|0643bf763|rust-port/renderer/src/models/units_kamien/kit.rs|ascii|/// so the existing `units_kamien::kit::js_asin` path keeps working.
+15|0ee126378|rust-port/renderer/src/models/cities/kamien.rs|ascii|/// `poziomZArgumentu(a)` (`miasto-kamien.ts:592-595`, same in `miasto-braz.ts`).
+16|0ee126378|rust-port/renderer/tests/cities_web_parity.rs|ascii|MiastoKamienOpts, Poziom, Rozmiar, SceneObject, STONE_CIVS,
+17|6e7fd11fd|rust-port/renderer/src/models/improvements/p3b.rs|ascii|let brzeg_m = m.lambert(KAMIEN);
+18|c6b69f963|rust-port/renderer/src/models/units_kamien/lucznicy.rs|ascii|/// `buildEgyptianArcherOpus5` (`kamien-lucznicy-opus5.ts:653-817`).
+19|401a625f1|rust-port/engine/tests/data_units_combat.rs|ascii|"SPOT units count={} epoki Kamien={} Braz={} Zelazo={}",
+20|286058218|rust-port/engine/src/domain/building_costs.rs|ascii|record("baszta", 70, 15, &[("drewno", 50), ("kamien", 100)]),
+## wylacznie N=213
+1|dc009442d|rust-port/engine/tests/p6_tura_ai_db_gen.mjs|ascii|// Web loguje diagnostyke przez console.log; stdout generatora to wylacznie JSON.
+2|f5f6288c9|rust-port/engine/tests/p6_k5loop_wiring_a_gen.mjs|ascii|// WYLACZNIE `tower_due_order_vectors.json` (albo `WIRING_A_OUT`): nazwa, scenariusz bazowy (wejscie z `v
+3|24c6e5359|rust-port/engine/tests/p6_k5loop_tags_rest_gen.mjs|ascii|// ZASTUBOWANE (WYLACZNIE efekty zewnetrzne / delegaty poza zakresem ProdBody):
+4|a17f28d42|rust-port/engine/tests/p4_1c_fog_view.rs|ascii|// Zmiana fotela: B widzi wylacznie swoja eksploracje.
+5|ffbc5c7d4|rust-port/engine/tests/p6_player_order_move_gate_gen.mjs|ascii|// Oczekiwania (`expected`) pochodza wylacznie z wykonania tych fragmentow kodu weba.
+6|ff6392336|rust-port/engine/tests/p6_cred_hak_kolejnosc.rs|ascii|/// Kara `zlamana_obietnica` liczona z tempem wiarygodnosci WYLACZNIE gdy relacja jest jeszcze w pokoju
+7|ca23053a3|rust-port/engine/tests/p6_unit_power_maxnan_gen.mjs|ascii|// nie ma reprezentacji w typie; wektory tej funkcji pokrywaja wylacznie wartosci skonczone (istniejace t
+8|161e7f9a8|rust-port/engine/tests/p6_siege_tactics_breach_gen.mjs|ascii|// Poza wykonaniem zostaja wylacznie:
+9|a91b3b766|rust-port/engine/tests/p6_brake_inputs_vectors.rs|ascii|/// UWAGA (zarzut FC r2 nr 4): ten test sprawdza WYLACZNIE konwersje Set -> Vec. Web `getDiplomaticContac
+10|f1d3a5f71|rust-port/engine/src/domain/unit_replace.rs|ascii|/// Web `executeUnitReplace`: mutuje wylacznie przy sukcesie; brak zasobow = brak mutacji.
+11|4509f00fe|rust-port/engine/src/domain/diplomacy_rejection_cooldown.rs|ascii|/// Pierwsza tura, w ktorej AI MOZE ponownie zaproponowac te akcje (wylacznie).
+12|383bdf3d3|src-tauri/frontend-v2/src/ui/siegeMapPanel.ts|ascii|// R-WEB-SIEGE-STARVATION-SURRENDER-Q1: atrycja HP garnizonu dziala WYLACZNIE w etapie glodu (zapasy = 0)
+13|33ca78668|rust-port/engine/src/domain/territory.rs|ascii|/// pierwszy). Heks w promieniu KTOREGOKOLWIEK miasta rozstrzygaja wylacznie miasta
+14|5f6510522|rust-port/engine/tests/p6_m06b1_overlay.rs|ascii|//! Stare wektory mialy heksy wodne WYLACZNIE z nakladka `brak`, wiec resety nakladki w kodzie
+15|6e94dd575|src-tauri/frontend-v2/src/ui/cityPanel/k01a-fundament.ts|ascii|* Kopia 1:1 linii pinu (numer linii w komentarzu przy kazdej jednostce); dodano wylacznie `export`
+16|fd2f50649|rust-port/engine/tests/p6_7b_spichlerz.rs|ascii|//! Wektory z URUCHOMIONEGO weba (pin edb8fb56), porownanie BITOWE f64; oczekiwania wylacznie z `gate.jso
+17|ffc28657f|rust-port/engine/tests/p6_m14_territory.rs|ascii|//! oczekiwania pochodza wylacznie z `tests/p6_m14_vectors/territory.json`.
+18|6fb1e57bc|rust-port/engine/src/domain/mapgen/masks.rs|ascii|//! Zadnego kodu w M00; kolejne tematy edytuja wylacznie swoje pliki.
+19|6fb1e57bc|rust-port/engine/src/domain/mapgen/terrain_class.rs|ascii|//! Zadnego kodu w M00; kolejne tematy edytuja wylacznie swoje pliki.
+20|8c8a68c7e|rust-port/engine/src/domain/start_position.rs|ascii|//! wylacznie stale ALGORYTMICZNE (maska ziarna, mnozniki hasha), ktore sa tozsamoscia generatora.
+## wejscie N=395
+1|2f797070d|rust-port/engine/src/domain/ai_turn_attack.rs|ascii|//!    (`BattleLoot`), odwrot przegranego, wejscie zwyciezcy na heks, awans weterana: nieportowane.
+2|2195249c6|rust-port/engine/tests/p6_k5loop_wiring_a_gen.mjs|ascii|// (nazwa, scenariusz bazowy - wejscie test bierze z `vectors.json`, zmiany zadane i zastosowane, liczba
+3|b721ba702|rust-port/engine/src/domain/siege_battle_adapter.rs|ascii|/// Wejscie przygotowania rosterow szturmu (odpowiednik `launchSiegeStormFromMap`, `main.ts:36799-36835`)
+4|197d98d42|rust-port/engine/tests/p6_k5loop_siege_atk_a_gen.mjs|ascii|// scenariusze koncza sie wejsciem na mur (pokrycie `climb`).
+5|92a91bcc3|rust-port/engine/src/domain/overlays_view.rs|ascii|/// Wejscie UI pol jednostkowych `OverlaysViewDto` (Q6, `R-RUSTPORT-P4-1G-Q6-UNITS-R1`): kursor
+6|24f57d810|rust-port/engine/src/domain/start_reveal.rs|ascii|//! jako wejscie wolajacego (`base`), bo `canFoundCity` jest juz w Rust
+7|a381dd13f|rust-port/engine/src/domain/playable.rs|ascii|/// P6-ZWYCIESTWO-WIRING: wejscie decyzji po turze (pin main.ts:43441-43483). `gracz` = fotel czlowieka.
+8|88dd74796|rust-port/engine/tests/p6_stan_ulepszenia_territory_gen.mjs|ascii|//   Wejscie gry dla skladnika: statsTerritoryNodesForOwner(ownerId) (main.ts:2768 / 2823).
+9|f8882c30d|rust-port/engine/tests/p6_siege_tactics_class_adapters.rs|ascii|//! `is_catapult` jest wejsciem wolajacego (brak klasyfikatora w wektorach), tu ustawiane identycznie po
+10|fdc7847a1|rust-port/engine/src/domain/siege_tactics_activate.rs|ascii|/// Web `_siegeMachineRange(ru)` (wejscie).
+11|434796d6b|rust-port/engine/src/domain/turn_war_inputs.rs|ascii|/// Web `civs.json` jako `Value` (wejscie `civReligionForKey`).
+12|05093c1d5|rust-port/engine/tests/p6_siege_city_fortification.rs|ascii|other => panic!("przypadek {i}: nieoczekiwane wejscie {other}"),
+13|da9c4d77c|rust-port/engine/tests/p6_siege_transfer_gen.mjs|ascii|// Q4-Q1 r2: pola Prawa po przejeciu i okna ochrony rebeliantow (wejscie wykonywanego pinu).
+14|99c094771|rust-port/engine/src/domain/brake_inputs.rs|ascii|/// listy zwraca `Err` zamiast cichego pominiecia (polityka jawna: niekompletne wejscie nie przechodzi).
+15|16ba41054|rust-port/engine/src/domain/war_turn_forced.rs|ascii|/// Wejscie kroku wojen wymuszonych (poza `WarWorldView` i `WarTurnState`).
+16|d56ccdc4f|rust-port/engine/src/domain/siege_enter_city.rs|ascii|//! R-WEB-SIEGE-SURRENDER-ENTER-CITY-Q1 (partia P2, R-RUSTPORT-REPIN-OBLEZENIE-ZDOBYCZE-Q1): wejscie oble
+17|f171ce690|rust-port/engine/tests/p6_adv_q6_wire.rs|ascii|// ---- incomeByOwner (wejscie P23) ----
+18|8a3baa6ab|rust-port/engine/tests/p6_repin_d2_head.rs|ascii|/// Wejscie neutralne: brak wlasciciela, bez Mlyna i Cegielni, bez portu.
+19|1f56b06ec|src-tauri/frontend-v2/src/controller/k08cWiring.ts|ascii|const atrapaNiepusta = (name: string, _wejscie: unknown): never => {
+20|5fa0f8831|rust-port/engine/tests/p6_m17_validate.rs|ascii|/// `serializeMapForSave` (etykieta `serialize:<label>`), a snapshot w tescie pochodzi z `serialize.json`
+## modul N=1262
+1|53a0bb249|src-tauri/frontend-v2/tools/dom-harness/mutate-k04c-units.mjs|ascii|// The patterns quote the pinned text; when a module now reads it through `t()`, mutate its overlay-rever
+2|1551020b6|rust-port/renderer/src/session_map/mod.rs|ascii|//! module decodes exactly the parts the terrain needs into the full view-model
+3|643c1a5ec|rust-port/engine/tests/p6_kapitulacja_gen.mjs|ascii|const TS_JS = process.env.TYPESCRIPT_JS ?? '/opt/node22/lib/node_modules/typescript/lib/typescript.js';
+4|3beb05068|rust-port/engine/tests/p6_battle_setup_units_gen.mjs|ascii|const TS_JS = process.env.TYPESCRIPT_JS ?? '/opt/node22/lib/node_modules/typescript/lib/typescript.js';
+5|ff9a7aaa6|rust-port/engine/tests/p6_k5loop_close_r2_gen.mjs|ascii|'module.exports.Harness = Harness; module.exports.cavalryTerrainMultiplier = cavalryTerrainMultiplier;',
+6|61ffc110f|rust-port/engine/tests/p6_k5doc_t7b_gen.mjs|ascii|'module.exports.P = P;',
+7|57907d39e|rust-port/engine/tests/p6_k5doc_t4b_gen.mjs|ascii|new Function('module', 'exports', 'require', execJs)(pinMod, pinMod.exports, createRequire(import.meta.ur
+8|1e24318c9|rust-port/engine/tests/view_city_pin_vectors.rs|ascii|"stubbedModules": [
+9|b2e284cf1|rust-port/engine/tests/p6_tower_target_gen.mjs|ascii|// Uruchomienie (z korzenia repo; katalog roboczy na pliki modulu poza repo):
+10|195e5ba79|rust-port/engine/src/domain/siege_tactics_blow.rs|ascii|/// Wejscia jednego ciosu (wszystko policzone wyzej, patrz dokument modulu).
+11|ac3f06647|rust-port/engine/src/domain/turn_war_inputs.rs|ascii|//! Gdy magazyny te powstana, producenci tego modulu MUSZA czytac je zamiast stalych (`KNOWN_GAPS`).
+12|e921c6b1d|rust-port/engine/tests/p6_w6s_peace_gen.mjs|ascii|const threeDir = path.join(BUILD_DIR, 'node_modules', 'three');
+13|8bd0d240d|rust-port/engine/tests/p6_repin_ai_home_gen.mjs|ascii|// tych dwoch funkcji (cities.ts:1120-1140), bo caly modul cities.ts nie laduje sie w Node.
+14|e0eef2b84|src-tauri/frontend-v2/tools/dom-harness/run-repin-ui2d.mjs|ascii|const PW_DIR = argOf('--playwright') ?? '/opt/node-tools/node_modules/playwright';
+15|fc842c627|src-tauri/frontend-v2/src/ui/cityPanel/k03-model.ts|ascii|* reguly z pinu `gra/src/ui/cityPanel.ts` (pin edb8fb56). Modul NIE liczy regul gry (P5.13):
+16|fd2f50649|rust-port/engine/tests/p6_7b_tables.rs|ascii|let key = &params.wejscia_z_innych_modulow_weba.zloto_stock_klucz;
+17|c1a87d4fe|rust-port/engine/src/domain/mapgen/params.rs|ascii|/// Stan modulowy `riverGenSwitch.ts` (`_override`, `_phaseOverride`) jako jawna struktura.
+18|d5810fe3c|rust-port/renderer/src/scene/mod.rs|ascii|//!   procedural body owned by a model module ([`GeoBody`]) or a prebuilt
+19|b388e350b|rust-port/spike-gpu-embed/src/lib.rs|ascii|//! - CPU modules (always built, unit-tested in any container): [`report`],
+20|9e33fc779|rust-port/engine/tests/terrain_movement_fix.rs|ascii|// Pathfinder/terrain module is the reference implementation.
+## sciezk N=335
+1|c634a196f|src-tauri/src/gpu3d/scene.rs|ascii|/// `movePath` of `startAnimatedMove`, R-CLAUDE-R3D-RUCH-SCIEZKA-20261223).
+2|842c0c08b|rust-port/engine/tests/p6_m07e1_a.rs|ascii|//! Format jak w M07D-B: `maps[m] = {w, h, h_, rz}`, `scenes[i]` = mapa + diff rzek + sciezki/rodzaje,
+3|fcfbd3fb6|rust-port/engine/src/domain/mapgen/rivers_c/path.rs|ascii|/// za heksem-junction. `down = None` (web `undefined`) lub sciezka < 2 -> bez zmian.
+4|29396c7d4|rust-port/engine/src/domain/playable.rs|ascii|//! blad po koncu bitwy bez sciezki nieportowanej) zamyka bitwe bez zmiany stanu i odblokowuje komendy ma
+5|aa0f55121|rust-port/engine/src/domain/siege_tactics_loop.rs|ascii|unreachable!("ProdPathEnv: helpery sciezki T4a nie usuwaja jednostek")
+6|8d9eacf77|rust-port/engine/tests/p6_k5doc_t4a.rs|ascii|//! P6 SIEGE-TAKTYKA K5DOC-T4a (dispatch R-RUSTPORT-P6-K5DOC-T4A-HELPERY-SCIEZKI): testy zgodnosci helper
+7|85befb9ff|rust-port/engine/tests/p6_k5doc_geometry.rs|ascii|/// `shasum -a 256 -c` na systemach bez `sha256sum`) w katalogu wektorow, bo plik sum ma sciezki wzgledne
+8|a381dd13f|rust-port/engine/src/domain/playable.rs|ascii|/// opisuje kontrakt; po wpieciu wczytania nalezy usunac `cfg(test)` i wolac ja z tej sciezki.
+9|6469c7d12|rust-port/engine/tests/p6_siege_tactics_autophase_gen.mjs|ascii|// Czesc przypadkow: zamiar dla kazdej jednostki, by testowac sciezki ataku i ruchu.
+10|388610589|rust-port/engine/tests/p6_power_army_gen.mjs|ascii|//                                    geomCacheKey = -1 (wymusza sciezke surowa, bez pamieci podrecznej);
+11|f558c4467|rust-port/engine/src/domain/save_load.rs|ascii|/// podmieniaja epoke. Produkcyjna sciezka ladowania uzywa [`SaveSnapshot::migrate_on_load`].
+12|f8c7007ef|rust-port/engine/tests/p6_forced_war_g1_data/gen_cases.mjs|ascii|//   node gen_cases.mjs <DIR>/gra/src <sciezka>/cases.json --write  # przelicza `out` i dopisuje wektory
+13|897a1130e|rust-port/engine/tests/p6_heal_maxhp_wire.rs|ascii|// ta sama sciezka przez gotowy `get_max_hp`
+14|68bdb1ace|rust-port/engine/src/domain/mapgen/rivers_b/window.rs|ascii|//! P6.M07B-Q2 partia 1: sanityzacja sciezki rzeki pod okno skretu.
+15|4e6c4a74d|rust-port/engine/tests/p6_m07a_rivers_a.rs|ascii|//! `dyspozycje/autobot/runs/R-RUSTPORT-P6-M07A-RZEKI-A-SCIEZKI-POLA-Q1/gen-m07a-vectors.mjs`.
+16|27433c61e|src-tauri/frontend-v2/src/ui/preBattle.ts|ascii|// hidePreBattle() (kazda sciezka wyjscia -- deploy/auto/cancel/Esc/Enter -- przechodzi
+17|a76f5aa07|rust-port/engine/tests/p6_5b_tables.rs|ascii|.sciezka_pancerz
+18|cd69a8fbf|src-tauri/frontend-v2/src/ui/leaderPortraits.ts|ascii|* 2026-08-26). Sciezka nizej jest HISTORYCZNA — tresc: git show 39ae5d17:<sciezka>.
+19|0ee126378|rust-port/renderer/src/models/cities/braz.rs|ascii|c.b(g, [0.07, 0.01, 0.55], [0.10, 0.0052, -0.01], m.sciezka);
+20|6e7fd11fd|rust-port/renderer/src/models/improvements/p2.rs|ascii|/// `farma.solo.sciezka`.
+## wlasciciel N=962
+1|1291d8cec|rust-port/engine/src/domain/ai_turn_core.rs|ascii|/// Web `empireEpochForOwner(owner)` jak w [`Ctx::new`]: epoka wlasciciela dla bramek zakupu/rekrutacji
+2|d3d1c19bc|rust-port/engine/tests/p6_m13_a.rs|ascii|//! Temat wlasciciel: R-RUSTPORT-P6-M13-STARTY-WIOSKI-Q1 (realizacja R-CLAUDE-MAPGEN-M13-A-20261221).
+3|4adc6e3fe|rust-port/engine/src/domain/mapgen/rivers_d.rs|ascii|//! Temat wlasciciel dopisanych funkcji: R-CLAUDE-MAPGEN-M07C-B-20261221; reszta zakresu
+4|b721ba702|rust-port/engine/src/domain/siege_battle_adapter.rs|ascii|/// `ownerEra` (epoka wlasciciela miasta).
+5|13ed6c880|rust-port/engine/tests/p4_364_dto_bridge.rs|ascii|//!    `07d2fbd72`) przez `PlayableState` - scenariusze bez wlascicieli ujemnych (barbarzyncy -1,
+6|8408a2535|rust-port/engine/src/domain/playable_movement.rs|ascii|/// fallbacku `owner|q,r` (`armyMerge.ts:57-62`) - stos to wszystkie jednostki wlasciciela na heksie,
+7|78f5db10f|rust-port/engine/src/domain/save_load.rs|ascii|// Wlasciciel porownywany dokladnie w przestrzeni `PlayerId`: 0 = gracz, 1 = ktos inny.
+8|366c42729|rust-port/engine/src/domain/playable.rs|ascii|/// P6-WIRE-WAR-R7K7-C: pule Pracy wlascicieli (web `ownerPracaPool`), klucz: id wlasciciela (takze
+9|8cf5b49c5|rust-port/engine/tests/p6_credibility.rs|ascii|assert_eq!(ev.len(), 1, "wlasciciel {owner}");
+10|06c9a88fb|rust-port/engine/tests/p6_wire_war_inputs.rs|ascii|// Po 3 miasta: granica liczona producentem (W8 r6 klocek 2). Miasta (11,10)/(12,10) roznych wlascicieli
+11|ac3f06647|rust-port/engine/src/domain/turn_war_inputs.rs|ascii|"epoka wlasciciela = epoka startu gry (PlayableState nie ma badan => empireEpochForOwner nie rosnie)",
+12|627ac012f|rust-port/engine/src/domain/brake_power_producers.rs|ascii|/// Skladniki z producentow dla jednego wlasciciela.
+13|4c3e09a48|rust-port/engine/src/domain/war_turn_ai_ai.rs|ascii|/// bilans PW obu AI po zaplacie musi byc `>= minBalancePn` (regula wlasciciela 2026-11-09).
+14|2ad132a1b|rust-port/engine/src/domain/save_migrations.rs|ascii|//! Regula (web): dla kazdego wlasciciela ZOSTAJA najstarsi wodzowie (kolejnosc w rosterze = kolejnosc
+15|53a6f1343|rust-port/engine/tests/p6_repin_ekonomii_era.rs|ascii|//! R-RUSTPORT-REPIN-EKONOMII-JEDNA-WERSJA-Q1 (r5, czesc C): epoka wlasciciela w `tile_yield_full`
+16|039b91bc9|rust-port/engine/src/domain/fort_territory.rs|ascii|/// posterunek jest ZRODLEM WZROKU wlasciciela o promieniu rownym promieniowi jego terytorium (fort 5,
+17|a027eff6b|rust-port/engine/src/domain/turn_economy.rs|ascii|/// Web `previewOwnerTotalResourceUpkeep`: budynki + jednostki wlasciciela.
+18|a2eb258bf|rust-port/engine/tests/p6_7a_empire.rs|ascii|let mut military = |o: i64| army.get(&o).copied().expect("koszt armii dla wlasciciela");
+19|1e80d5549|rust-port/engine/src/domain/roads.rs|ascii|//! Port P6.M15. Temat wlasciciel: R-RUSTPORT-P6-M15-DROGI-RUCH-REGULY-Q1.
+20|6fb1e57bc|rust-port/engine/src/domain/roads.rs|ascii|//! Szkielet P6.M00 (pusty). Temat wlasciciel: R-RUSTPORT-P6-M15-DROGI-RUCH-REGULY-Q1.
+## regul N=511
+1|6fb35f441|rust-port/engine/src/domain/start_found.rs|ascii|//! R-CLAUDE-SESJA-AI-B-20261220: czyste reguly zalozenia pierwszego miasta gracza i spawnu startowego
+2|0964e67a1|rust-port/engine/src/domain/siege_tactics_phalanx.rs|ascii|//! * [`is_phalanx`] = `isPhalanx` (`:1538-1544`). Nowy predykat: istniejace reguly nazwowe (`diplomacy.r
+3|7bd75cf2c|rust-port/engine/tests/p6_siege_tactics_blow_env_gen.mjs|ascii|// Ta sama regula co produkcja (battle-unit-context.ts:13): unit.difficultyCombatMult ?? fallback po stro
+4|c9c21bb98|rust-port/engine/src/domain/siege_surrender.rs|ascii|//! * wojna/dyplomacja: `maybeResolveRegularWarOnCityCapture`, `recordWarCityLossForPair`;
+5|78f9a2d59|rust-port/engine/tests/p6_wire_war_declare_peace.rs|ascii|//! Wektory: web `recordRegularWarCityLoss` (main.ts ok. 35614-35620, bezpiecznik `*ForceWarActiveByPairK
+6|ff1c083fb|rust-port/engine/src/domain/war_turn_declare.rs|ascii|/// Licznik zdobytych miast w wojnie zwyklej (web `regularWarCapturedByPairKey`, `ownerA = min`).
+7|3eda454eb|rust-port/engine/tests/p6_m16_qualifier.rs|ascii|/// R-RUSTPORT-REPIN-AI-ZAKUP-REALNY-STAN-DROGI-Q1: klucz `droga` w tych wektorach (pin edb8fb56) koduje
+8|b02f96ca5|src-tauri/frontend-v2/src/ui/cityPanel/k01b-r.ts|ascii|const cost = reguly().rationFoodCostPerPop(level, params) * mult;
+9|a83465b64|src-tauri/frontend-v2/src/ui/cityPanel/k08e-deps.ts|PL|/** Pin `growthGainPerTurnSlots(...)` — port reguł K01B (`reguly()`). */
+10|b64589c03|src-tauri/frontend-v2/src/ui/cityPanel/k05a-fundament.ts|ascii|return regul() as K05aRules & K05aRulesExt;
+11|bd0bdd542|src-tauri/frontend-v2/tools/dom-harness/run-k04d-units.mjs|ascii|REG.ustawRegulyKontrolera({ rationGrowthPercent: (level) => level - 4 });
+12|c47d9fff2|src-tauri/frontend-v2/tools/dom-harness/run-k01b.mjs|PL|* Port reguł w v2: wstrzykiwany przez `ustawRegulyKontrolera` (k01b-reguly.ts) jako port TESTOWY = funkcj
+13|4d8bf6294|src-tauri/frontend-v2/src/ui/cityPanel/k01b-r.ts|ascii|const rules = reguly();
+14|c6b5f7978|rust-port/engine/tests/p6_m16_tables.rs|ascii|use civ_engine::data::derived::{ulepszenia_budowa, ulepszenia_reguly};
+15|c1a87d4fe|rust-port/engine/tests/p6_m02_tables.rs|ascii|"regula wskazuje nieznany rozmiar"
+16|b59428561|rust-port/engine/src/data/derived.rs|ascii|/// Regula pasuje, gdy formula LUB jednostka parametru jest na liscie.
+17|fd45f6677|rust-port/engine/src/data/derived.rs|ascii|pub struct ZlozeZwierzeceReguly {
+18|fd45f6677|rust-port/engine/src/data/derived.rs|ascii|TABLE.get_or_init(|| parse_teren_ruch_reguly().expect("teren-ruch-reguly.json must parse"))
+19|fd45f6677|rust-port/engine/tests/p6_23_tables.rs|ascii|"tabela regul wskazuje nieznane ulepszenie {key}"
+20|3c53eabcd|rust-port/engine/tests/p6_1d_city_names.rs|ascii|c["regular"].as_u64().unwrap()
+## braz N=723
+1|a4d013daa|rust-port/renderer/src/cities/overlay/badge_assets.rs|ascii|"portrait-hetyci-braz.jpg",
+2|e5d71aa23|rust-port/engine/tests/tile_yield_view.rs|ascii|assert_eq!(braz.total.tax, 5.0);
+3|ebaae9e22|rust-port/engine/tests/bridge_contract.rs|ascii|(None, Some("braz".to_owned())),
+4|1f9665d93|rust-port/engine/tests/p6_wire_war_epoch.rs|ascii|for (menu, want) in [("kamien", 1.0), ("braz", 2.0), ("zelazo", 3.0), ("", 1.0)] {
+5|0945e8000|rust-port/engine/tests/p6_dyplomacja_multiwar3_g.rs|ascii|// Wojna epoki Brazu omija R1 przed tura 40.
+6|8f5aa88d7|rust-port/renderer/tests/repin3d_b4.rs|ascii|("braz", Some("rzym")) => build_miasto_braz(
+7|e289a7673|rust-port/engine/tests/p6_repin_b2_production.rs|ascii|epoka: Some("Braz"),
+8|c1a87d4fe|rust-port/engine/src/data/derived.rs|ascii|pub braz: T,
+9|191830d38|rust-port/renderer/tests/units_kamien_web_parity.rs|ascii|} else if let Some(b) = geo.body_as::<BrazGeo>() {
+10|8c8a68c7e|rust-port/engine/src/domain/start_position.rs|ascii|built_ids.contains(&table.budynek_odlewnia_brazu.wartosc)
+11|eb58bc67b|rust-port/renderer/src/models/units_zelazo/kit.rs|ascii|//! [`crate::models::units_braz::kit`] (which re-exports
+12|0643bf763|rust-port/renderer/src/models/units_braz/miecznik.rs|ascii|/// `buildMiecznikBrazOpus5(ownerColor)` (`braz-miecznik-opus5.ts:514-738`).
+13|0643bf763|rust-port/renderer/src/models/units_braz/wlocznik.rs|ascii|/// `buildWlocznikBrazOpus5(ownerColor)` (`braz-wlocznik-opus5.ts:485-689`).
+14|cd69a8fbf|src-tauri/frontend-v2/src/viewmodel/types.ts|ascii|export type LeaderEpochKey = 'kamien' | 'braz' | 'zelazo' | 'antyk';
+15|0ee126378|rust-port/renderer/src/models/cities/braz.rs|ascii|CywBrazu::Rzym
+16|0ee126378|rust-port/renderer/tests/cities_web_parity.rs|ascii|braz::TRI_POZIOMY_GRECJA.to_vec(),
+17|665895d12|rust-port/engine/src/domain/building_costs.rs|ascii|("odlewnia_brazu", 28, 10),
+18|bfec6c68a|rust-port/engine/tests/playable_slice.rs|ascii|epoch_id: "braz".to_owned(),
+19|f25716ddd|rust-port/engine/src/domain/recruitment.rs|ascii|&[("braz", 15)],
+20|f25716ddd|rust-port/engine/src/domain/recruitment.rs|ascii|&[("braz", 10)],
+## panstw N=494
+1|61624f3d4|src-tauri/frontend-v2/src/ui/cityPanel/k07a-fundament.ts|ascii|`${signed(chip.religia.small)} ${t('k07a-fundament-ture-wierni-religii-panstwa')} ${chip.religia.stock}`
+2|61624f3d4|src-tauri/frontend-v2/src/ui/unitCardStatus.ts|ascii|przyczyna: /*q'*/`${t('ucss-skarbiec-panstwa')} < ${t('ucss-0-po-zbankowaniu-tury')}`,
+3|5f14be4aa|rust-port/engine/src/domain/ai_turn_core.rs|ascii|//! 6. Liczba wolnych miast-panstw (`countFreeIndependentCityStates`): wlasciciele miast spoza `state.pla
+4|2780afed1|rust-port/engine/src/domain/playable.rs|ascii|/// Miasto AI/miasto-panstwo do zalozenia po pierwszym miescie gracza (web `pendingForeignSpawnCities`).
+5|ebaae9e22|rust-port/engine/src/bridge.rs|ascii|catalog.city_states_count_clamped = Some(params::clamp_miasta_panstwa_count(
+6|ebaae9e22|src-tauri/frontend-v2/src/controller/newGameCatalog.ts|ascii|if (!nonNegativeSafeInteger(newGameQueries.defaultMiastaPanstwaFromMapLabel)) {
+7|e7d93127e|rust-port/engine/src/domain/render_frame.rs|ascii|reason: "stan nie ma miast-panstw; web bez miast-panstw daje te same wartosci",
+8|f1d3a5f71|rust-port/engine/src/domain/unit_replace.rs|ascii|/// Web `unitReplaceStockMissing`: brakujace surowce w puli panstwa (pusta = pokryte).
+9|505f9703b|rust-port/engine/tests/p6_repin_ekon_f_storage.rs|ascii|assert_eq!(p.baza_surowce_panstwo, 50000.0);
+10|5932f0b29|rust-port/engine/src/domain/turn_economy_empirefood.rs|ascii|.map_or(0.0, |s| s.zapasy_panstwa);
+11|38fb1e2d0|src-tauri/frontend-v2/src/ui/cityPanel/k08e-karty-a.ts|ascii|gridDetailRow(g3, 'W magazynie', `${Math.round(st?.zapasyPanstwa ?? tick.zapasyPo)} / ${Math.round(tick.m
+12|61179ee98|src-tauri/frontend-v2/src/controller/newGameQueries.ts|ascii|defaultMiastaPanstwaFromMapLabel(mapLabel: string): number;
+13|61179ee98|src-tauri/frontend-v2/tools/dom-harness/run-newgame.mjs|ascii|'maxCivTypesForStartEpoch', 'clampMiastaPanstwaCount', 'typSwiataFromMenuLabel', 'defaultLandFractionPerc
+14|a2eb258bf|rust-port/engine/src/domain/city_growth.rs|ascii|pub zapasy_panstwa: f64,
+15|27435295e|rust-port/engine/tests/p6_6b_tables.rs|ascii|assert!(min_city_distance() >= cities_params().zakladanie.min_dystans_miasto_panstwo);
+16|c1a87d4fe|rust-port/engine/src/data/derived.rs|ascii|pub struct MapgenMiastaPanstwa {
+17|c1a87d4fe|rust-port/engine/src/domain/mapgen/params.rs|ascii|let hints = &table().miasta_panstwa.podpowiedzi;
+18|958c250b0|rust-port/engine/src/domain/mapgen/cluster_rivals.rs|ascii|// Twardy limit klastra miast-panstw - bez rozszerzania poza maxRadius.
+19|8c8a68c7e|rust-port/engine/src/domain/start_position.rs|ascii|.min_dystans_miast_start_miasto_panstwo
+20|a19a3d5a1|rust-port/engine/src/data/civilizations.rs|ascii|pub miasto_panstwo_same_civ_zaufanie: i64,
+## surowc N=1392
+1|61624f3d4|src-tauri/frontend-v2/src/ui/empireDetailPanel.ts|ascii|h += subHdr(i18nT('edpl-zuzycie-surowcow-przez-obywate'));
+2|a1633a12b|rust-port/engine/src/domain/city_capture_apply.rs|PL|/// Web `surowce?: Record<string, number>` w kolejności kluczy obiektu (`None` = pole nieobecne).
+3|e51b61637|rust-port/engine/tests/p6_zloza_basket_gen.mjs|ascii|const surowce = {};
+4|738eec5ad|rust-port/engine/tests/p6_siege_capital_plunder_gen.mjs|ascii|cities: [{ id: 'c1', ownerId: 0, population: 5, surowce: {} }, { id: 'c2', ownerId: 2, population: 5, sur
+5|fc02c9289|rust-port/engine/tests/resource_production.rs|ascii|//! Produkcja surowcow ulepszen terytorium: JEDNA wersja regul (R-RUSTPORT-REPIN-RESPROD-DUPLIKAT-Q1).
+6|4306ccbc9|src-tauri/frontend-v2/tools/dom-harness/run-repin-ui3c.mjs|PL|/** Surowa sekwencja etykiet surowców (kolejność weba) — filtr stosowany osobno (\`dedup\`). */
+7|aaf1d4966|src-tauri/frontend-v2/src/ui/empireDetailPanel.ts|ascii|h += `<div class="civ-emp-foot">${formatLiczbaPl(citizenRate, 1)} szt. surowca `
+8|f171ce690|rust-port/engine/tests/p6_adv_q6_wire.rs|ascii|"q6: scenariuszy {} ticki {n_ticks} trasy {n_routes} morskie {n_sea} cuda {n_wonder} reczny podatek {n_ta
+9|cc2823204|rust-port/engine/tests/p6_8i_pick.rs|ascii|"surowce" => UlepszeniaFocus::Surowce,
+10|1bd9f9d8a|rust-port/engine/tests/p6_8e_upkeep_p1.rs|ascii|want.baza_surowce_panstwo,
+11|f309f46a6|src-tauri/frontend-v2/src/ui/cityPanel/k05b-chipy.ts|ascii|? ownerSurowcePoolFor(city)
+12|5a8849f9e|src-tauri/frontend-v2/tools/dom-harness/mutate-k04b-units.mjs|ascii|// --- surowce miasta ---
+13|1e777e400|src-tauri/frontend-v2/tools/dom-harness/run-k04-units.mjs|ascii|'ownerSurowcePoolFor', 'formatResourceUpkeepSummary', 'buildingStockCostChipsHtml',
+14|5e3d56c36|src-tauri/frontend-v2/src/ui/cityPanel/k02-styles.ts|ascii|Pilnuje tego asercja A5f w tools/kolor-surowce-spojnosc-test.cjs. */
+15|4debc04ff|src-tauri/frontend-v2/src/ui/empireDetailPanel.ts|PL|+ `zużycie surowców <b>${zuzyciePerTyp}</b> szt./turę na każdy z <b>${citizenResCount}</b> `
+16|4debc04ff|src-tauri/frontend-v2/src/ui/empireDetailTypes.ts|PL|/** P5.7: zużycie surowców przez obywateli tego miasta, szt./turę (pin `empireDetailPanel.ts:2576`) — lic
+17|fd2f50649|rust-port/engine/src/domain/building_costs.rs|ascii|/// Web `ownerResourceStock`: zapas wlasciciela dla jednego typu surowca.
+18|27433c61e|src-tauri/frontend-v2/src/ui/hexContextTooltip.ts|PL|/** Etykiety surowców magazynowych (SUROW-TERYT-01 — `surowiec_ilosc_tura`). */
+19|f902a7989|src-tauri/frontend-v2/src/ui/unitRecruitCard.ts|ascii|* JEDNOSTKI-SUROWIEC-01: chip(y) kosztu surowcowego jednostki
+20|318fa367a|rust-port/engine/tests/data_buildings_tech.rs|ascii|.filter(|b| b.koszt_surowce.is_some())
+## zasieg N=416
+1|61624f3d4|src-tauri/frontend-v2/src/ui/cityPanel/k06b-garnizon.ts|ascii|gridDetailRow(g1, t('k06b-garnizon-zasieg-roboczy'), Rwork !== undefined ? `r${Rwork} (${rangeName(Rwork)
+2|61624f3d4|src-tauri/frontend-v2/src/ui/entityCards/improvementAdapter.ts|ascii|resourceRows.push({ label: tx('iar-zasieg-kontroli'), value: `${text(improvement.zasieg_kontroli)} ${tx('
+3|c1a8175b8|rust-port/engine/src/domain/ai_turn.rs|ascii|/// Web `withinTerritory` (zalozenie miasta AI tylko w zasiegu wlasnego miasta). `None` = bez
+4|240a83136|rust-port/engine/tests/p6_k5loop_adapter.rs|ascii|/// zbitym bonusem civ `walka_zasieg_proc` do 1) wynik to 1, nie 6 (mutant M04 `>= 1 -> > 1`).
+5|73813a7dd|rust-port/engine/tests/p6_k5loop_adapter_gen.mjs|ascii|cover.machina_zasieg_6 += e.spawn.def.filter((s, i) => s.isCatapult && e.body.def[i].siegeMachineRange ==
+6|2fc8fa4c1|rust-port/engine/tests/p4_371_reselect.rs|ascii|// 2. `selectPlayerUnit` przy otwartym panelu: pierscien, zasieg i trasa jak poza trybem budowy.
+7|2facff586|rust-port/engine/tests/p4_364_render_frame.rs|ascii|/// (4,3), (3,4) - w zasiegu obcego fortu -> odrzucone. Reszta (wlasciciel = stolica) zostaje.
+8|13ed6c880|rust-port/engine/src/domain/dto_bridge.rs|ascii|/// Mgla, odkrycie i zasiegi terytorium aktywnego fotela na jednym stanie: najpierw
+9|2701a2065|rust-port/engine/src/domain/siege_tactics_ranged_forward.rs|ascii|/// juz w zasiegu (`manhattan <= range`), brak kroku (`_bestForwardStep`).
+10|e34af8294|rust-port/engine/tests/view_overlays_reach_path.rs|ascii|//! - `computeReachable` `gra/src/units/setup.ts:840-975` (heksy `passThrough`: przejscie TAK, zasieg NIE
+11|e7b9a2f0d|rust-port/engine/tests/p6_k5doc_target_gen.mjs|ascii|add('target_in_range', 'dd0_ten_sam_heks_w_zasiegu', { attacker: melee, side: [sameTile, adjHp5], scene:
+12|852c74949|rust-port/engine/tests/p6_tower_target_wiring.rs|ascii|assert!(c.inf_range > 0, "brak zasiegu Infinity: {c:?}");
+13|2f8b69ccd|rust-port/engine/src/domain/siege_tactics_inputs_unit.rs|ascii|zasieg_ataku: or_null(
+14|e0cc8051a|rust-port/engine/tests/p6_siege_tactics_walk_gen.mjs|ascii|// Przypadki odmowy jawnie: prosta linia przez strefe zagrozenia (krok wchodzi w zasieg -> odmowa; krok o
+15|b59220c85|rust-port/engine/tests/p6_order_lane.rs|ascii|("progZasieg2", p.prog_zasieg_2),
+16|cc2823204|rust-port/engine/src/domain/auto_improvements/hex_phases.rs|ascii|/// FAZA 0 - OBRONA (posterunek/fort na granicy zasiegu miasta, pulap `ceil(pop/10)`).
+17|ffc28657f|rust-port/engine/src/domain/territory.rs|ascii|/// Web `isInTerritory` (`territory.ts:92`): heks w zasiegu KTOREGOKOLWIEK wezla.
+18|a5548ab6f|src-tauri/frontend-v2/src/ui/entityCards/improvementAdapter.ts|ascii|zasieg_kontroli?: number;
+19|401a625f1|rust-port/engine/src/data/units_combat.rs|ascii|pub delta_zasieg_dystansowi: String,
+20|92ae1e813|rust-port/engine/src/data/economy_society_part2.rs|ascii|#[serde(rename = "barbarzyncy_zasieg_agresji")]
+## szczegol N=81
+1|61624f3d4|src-tauri/frontend-v2/src/ui/cityPanel/k03-cards.ts|ascii|card.appendChild(el('div', 'dc-h', /*q'*/`<span>${tx('kcs-surowce-szczegoly')}</span>`));
+2|61624f3d4|src-tauri/frontend-v2/src/ui/cityPanel/k04b-surowce.ts|ascii|surowceDetail.setAttribute('aria-label', t('k04b-surowce-pokaz-szczegoly-surowcow'));
+3|61624f3d4|src-tauri/frontend-v2/src/ui/cityPanel/k05b-jednostki.ts|ascii|card.appendChild(el('div', 'dc-h', /*q'*/`<span>${t('k05b-jednostki-rekrutacja-szczegoly')}</span>`));
+4|61624f3d4|src-tauri/frontend-v2/src/ui/cityPanel/k06b-garnizon.ts|ascii|close.setAttribute('aria-label', t('k06b-garnizon-zamknij-szczegoly-garnizonu'));
+5|61624f3d4|src-tauri/frontend-v2/src/ui/cityPanel/k07b-p1.ts|ascii|infoLink.setAttribute('aria-label', tx('k07b-p1-pokaz-szczegoly-okolicy'));
+6|61624f3d4|src-tauri/frontend-v2/src/ui/cityPanel/k08b-title.ts|ascii|infoLink.textContent = t('k08b-title-i-szczegoly');
+7|61624f3d4|src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth-pasek.ts|ascii|card.appendChild(el('div', 'dc-h', /*q'*/`<span>${t('k08d-wealth-pasek-zamoznosc-szczegoly')}</span>`));
+8|61624f3d4|src-tauri/frontend-v2/src/ui/empireDetailPanel.ts|ascii|+ `<summary>${i18nT('edpl-zobacz-szczegoly-zuzycia')}</summary>`
+9|61624f3d4|src-tauri/frontend-v2/src/ui/hud.ts|ascii|+ ` · ${tx('hd-kliknij-po-szczegoly')}`;
+10|61624f3d4|src-tauri/frontend-v2/src/ui/hud.ts|ascii|+ ` · ${tx('hd-kliknij-po-szczegoly')}`;
+11|5e0845a87|src-tauri/frontend-v2/src/ui/diplomacyTradeBasket.ts|ascii|html += '<div class="cdb-verdict cdb-verdict-' + verdictCls + /*q'*/`">${tx('dtbt-szczegoly')} ` + esc(ve
+12|04ff93f2f|rust-port/engine/tests/p6_k5loop_siege_def.rs|ascii|panic!("{label}: rozbieznosc z pinem (szczegoly wyzej)");
+13|e4fddd050|rust-port/engine/tests/p6_k5loop_close_r2.rs|ascii|panic!("kawaleria NaN: rozbieznosc z pinem (szczegoly wyzej)");
+14|791fcf47c|rust-port/engine/src/domain/siege_capture_events.rs|ascii|/// i NADPISUJE szczegoly pod tym id.
+15|3ba62c6ac|src-tauri/frontend-v2/tools/dom-harness/mutate-k08b-title.mjs|PL|['btn-aria', "'Pokaż szczegóły sekcji'", "'Pokaz szczegoly sekcji'"],
+16|41095a5e3|src-tauri/frontend-v2/src/viewmodel/types.ts|ascii|/** K04C — wejscia kart szczegolow batch 4a (pola pinu `buildKulturaDetailCard`, `buildWealthDetailCard`,
+17|d99a8b10a|src-tauri/frontend-v2/src/ui/cityPanel/k02-units.ts|ascii|* wywolac DOKLADNIE RAZ przy starcie UI (kolejne wywolania sa no-op). Szczegoly: dyspozycje/rust-port/p5/
+18|4debc04ff|src-tauri/frontend-v2/src/ui/empireDetailPanel.ts|ascii|* P-SUROWCE-BRAK-SZCZEGOLOW-ZUZYCIA (Maciej 2026-08-12) + P-ZUZYCIE-ROZBICIE-NIEDOBOR
+19|faca762c3|rust-port/engine/src/data/derived.rs|ascii|pub domyslna_jakosc_mapy_szczegoly: String,
+20|a5548ab6f|src-tauri/frontend-v2/src/ui/entityCards/renderer.ts|ascii|linku ulepszenia "Szczegoly ->" z T7b (techDiscoveryNotice.ts): zloty, podkreslony,
+## dokladnie N=165
+1|3798fda39|rust-port/engine/tests/p6_tura_ai_d_purchase_gen.ts|ascii|// Zakup AI w webie (main.ts:42687) uzywa dokladnie `item.koszt` z tego wywolania (ownerId AI != 0).
+2|a360ca324|rust-port/engine/tests/mapgen_gen_opts.rs|ascii|fn default_opts_daja_dokladnie_mapy_sprzed_zmiany() {
+3|3beb05068|rust-port/engine/tests/p6_battle_setup_units_gen.mjs|ascii|// Dekor 3D (_buildSiegeInteriorBuildings) usuwany jawnie z wycinka konstruktora 3478-3486 (dokladnie jed
+4|7de3417e8|rust-port/engine/tests/p6_k5doc_t5a_gen.mjs|ascii|name: 'gate_prog_dokladnie_2_aktywny', kind: 'kite_gate', pin: 'battleScene.ts:6691',
+5|1849d5eea|rust-port/engine/src/domain/siege_tactics_breach.rs|ascii|/// zburzona dokladnie wtedy, gdy kafla nie ma w `wall_tile_hp` (predykat `!wall_tile_hp.contains_key(row
+6|944d06746|rust-port/engine/tests/p6_victory.rs|ascii|//! - Porownanie: `checkVictory`, `checkDefeat`, `isEliminated`, `isDominacjaVictory` (dokladnie) oraz `p
+7|be4682480|rust-port/engine/tests/p6_combat_harness.rs|ascii|/// Sasiedztwo ULP granicy: `roll_pct` jest dokladnie nastepnym double nad `hit_pct` (hit_pct skonczony,
+8|ed70dd2db|rust-port/engine/tests/p6_siege_tactics_blow_env_gen.mjs|ascii|// Liczby skonczone jako String(x) (najkrotsza forma round-trip JS): Rust parsuje je dokladnie przez `str
+9|ca1d07adc|rust-port/engine/src/domain/siege_tactics_autobatch.rs|ascii|/// Callback `complete` z `_launchAutoBatchResolution`: liczony dokladnie raz, odrzucany po zmianie token
+10|393dae028|rust-port/engine/tests/p6_siege_transfer_q5.rs|ascii|// dokladnie tak jak wola go applyLiveSafeRationForCity (main.ts:21806).
+11|83bc866e6|rust-port/engine/tests/p6_repin_dystans_petla_gen.mjs|ascii|// losowan, wiec Rust odtwarza dokladnie te same wartosci. Modyfikatory civ/budynkow/trudnosci
+12|d56ccdc4f|rust-port/engine/tests/p6_oblezenie_wypad.rs|ascii|//! Granice progu 80% (10 : 8): dokladnie 80% atakuje, 79% nie; EPS 1e-9 jak web.
+13|232d8945b|rust-port/engine/src/domain/mapgen/rivers_a/profile.rs|ascii|/// remisie (dokladnie polowa) wybor wiekszej wartosci - inaczej niz `format!` Rusta (half-even).
+14|3496f1c37|rust-port/engine/src/domain/battle_mode.rs|ascii|/// tylko dokladnie `1` przechodzi, kazda inna wartosc (brak, `2`, NaN, napis, `null`) daje `None`.
+15|5a1fbb338|rust-port/engine/tests/p6_m06a4_jagged.rs|ascii|/// Granica wypelnienia `coast < 0.32`: przy dokladnie progu decyzja NEGATYWNA; 1 ulp nizej - POZYTYWNA;
+16|3db457088|src-tauri/frontend-v2/tools/dom-harness/mutate-k02-styles.mjs|ascii|// mutacja trafia w plik, w ktorym wzorzec wystepuje dokladnie raz (run-k02-styles bundluje oba pliki).
+17|fd2f50649|rust-port/engine/src/domain/building_costs.rs|ascii|/// Web `buildingStockCost`: FALA2, potem dokladnie jeden mnoznik ery.
+18|9436292b1|src-tauri/frontend-v2/src/ui/buildModeHud.ts|ascii|* Warstwa (a) ma dokladnie dwa prawowite miejsca w UI: `empireDetailPanel.ts`
+19|a5548ab6f|src-tauri/frontend-v2/src/ui/entityCards/renderer.ts|ascii|/* font-weight 600 (nie 700) i 2px rant — dokladnie jak .tg-btn-outline w menu-components.css;
+20|ba82e1ae3|rust-port/engine/tests/derived_values.rs|ascii|// Klasa a: dokladnie jedna wartosc, brak mapy po trudnosci.
+## kolejnosc N=1034
+1|d3d1c19bc|rust-port/engine/src/domain/mapgen/starts.rs|ascii|// Stabilna kolejnosc wyjscia: sortuj wg q,r.
+2|ee919d28c|rust-port/engine/tests/p6_k5loop_wiring_a_gen.mjs|ascii|// Stan WSZYSTKICH jednostek i zajetosci po aktywacji (kolejnosc rosterow): [q, r, czy `occByKey` na tym
+3|3beb05068|rust-port/engine/src/domain/battle_setup_units.rs|ascii|/// `_placeSiegeDefenders(defenders)` (`:4442-4744`): korona muru, potem reszta za murem. Kolejnosc wynik
+4|e5e1979f3|rust-port/engine/tests/p6_r7k7c_wiring_work.rs|ascii|fn kolejnosc_platnosci_praca_odwrocona_daje_inny_wynik() {
+5|92dce8414|rust-port/engine/src/domain/overlays_view.rs|ascii|/// w kolejnosci `sieges`. Patrz [`global_camp_owners`].
+6|6b1b5c8ed|rust-port/engine/tests/p4_1b_map_view.rs|ascii|// Kolejnosc `q`-major (najgorszy przypadek dla porzadku r-major).
+7|b6d1b1a79|rust-port/engine/tests/p6_city_towers.rs|ascii|"SR-fix-remis-kolejnosc",
+8|da037341e|rust-port/engine/tests/p6_stan_ulepszenia_border.rs|ascii|// Zapis bez pol kolejnosci (sprzed zmiany) laduje sie z None i nie zapisuje ich ponownie.
+9|58c818576|rust-port/engine/tests/p6_siege_tactics_roundcap_gen.mjs|ascii|//  * 5631-5636       _beginTurn (sufit przed roundNo++, kolejnosc jak w pinie)
+10|63af46170|rust-port/engine/src/domain/brake_inputs.rs|ascii|/// Kolejnosc wstawiania zachowana (jak Set w JS), bez duplikatow.
+11|edbd7f554|rust-port/engine/tests/p6_wire_war_march.rs|ascii|//! Zakres: rdzen na syntetycznych danych (kolejnosc komend, cel kampanii, wykluczenia jednostek,
+12|6b54dc1f3|rust-port/engine/src/domain/ai_resource_needs.rs|ascii|/// skalowanie FALA2 (`scaleStockCostRecord`) robi ta funkcja per klucz, zachowujac kolejnosc.
+13|5932f0b29|rust-port/engine/src/domain/turn_economy_attrition.rs|ascii|/// Miasta, dla ktorych wykonano czesc silnikowa `endMapSiege` (kolejnosc wykonania).
+14|33ca78668|rust-port/engine/src/domain/fort_territory.rs|ascii|/// Web `backfillFortOrder` (`fort-territory.ts:79`): wpisy bez `seq` dostaja kolejne numery w kolejnosci
+15|972518cab|rust-port/engine/src/domain/economy_yield.rs|ascii|/// Web Step 1 (L837-847) z galezia ulepszen, wszystkie sumy w jednej petli, od `+0`, w kolejnosci kafelk
+16|7f2f5d2fe|rust-port/engine/src/domain/diplomacy_tick_war_brake.rs|ascii|//!   jako ZBIOR par (klucz, wartosc); kolejnosc NIE jest czescia kontraktu (patrz `parse_crisis_counters
+17|a8d74a51b|rust-port/engine/tests/p6_m05b_helpers.rs|ascii|assert_eq!(got, out["clusters"], "{id}: skupiska (kolejnosc DFS)");
+18|1a3321054|rust-port/engine/tests/p6_m03_tables.rs|ascii|// `Value::Object` jest posortowany po kluczach, tekst ma kolejnosc pliku: porownanie multizbiorow.
+19|55eb3cb02|rust-port/engine/src/domain/recruitment.rs|ascii|/// Web `NEIGH` (`armyMerge.ts:16`): kolejnosc z `ruch-jednostek-params.json` (ta sama co `HEX_NEIGHBORS`
+20|fd45f6677|rust-port/engine/src/domain/improvements.rs|ascii|// Web pracuje na kluczach tekstowych z `terrain-improvements.json` (dane + kolejnosc kluczy),
+## wartosc N=2012
+1|52892b5c3|rust-port/engine/tests/p6_ustaw_trudnosc_a.rs|ascii|//! `computeObjectivePower`) oraz `_menuDifficulty` jako trudnosc strumieni wiarygodnosci. Wartosci progu
+2|61ffc110f|rust-port/engine/tests/p6_k5doc_t7b_gen.mjs|ascii|// --- Przypadki nazwane (wartosc oczekiwana wg reki wyprowadzona z pina; straznik `want` sprawdza wynik
+3|1e24318c9|rust-port/engine/tests/view_city_pin_vectors.rs|ascii|fn brak_faktow_miasta_to_blad_nie_domyslna_wartosc() {
+4|d0afe1a43|rust-port/engine/src/domain/unit_power.rs|ascii|/// NaN -> 1 (dawne zachowanie `f64::max`); +/-Infinity i wartosci poza zakresem i64 nasycaja sie `as i64
+5|6469c7d12|rust-port/engine/tests/p6_siege_tactics_autophase.rs|ascii|//! Wartosci nieskonczone sa w JSON jako napisy "NaN", "Infinity", "-Infinity"; `undefined` jest pomijane
+6|ac3f06647|rust-port/engine/src/domain/turn_war_inputs.rs|ascii|p.opcje.liczy_osadnik_w_armii.wartosc,
+7|8e58a62ed|rust-port/engine/src/domain/turn_economy.rs|ascii|/// (brak / zla wartosc => domyslne 1).
+8|49309e3be|rust-port/engine/tests/p6_state_src.rs|ascii|/// Jeden tick wiazania; `native`/`labels` jako zrodlo (Rust) albo wartosci web.
+9|b48434a5a|rust-port/engine/src/domain/production_queue.rs|ascii|// `!(praca > 0)` z webu: NaN i wartosci <= 0 daja brak oszacowania.
+10|1294cf840|rust-port/engine/src/domain/mapgen/landsea.rs|ascii|WorldType::Islands => t.wyspy.wartosc,
+11|8afde61f7|src-tauri/frontend-v2/tools/dom-harness/mutate-k05a-units.mjs|ascii|['enum-wartosc-gory', "Gory     = 'gory',", "Gory     = 'gora',"],
+12|a8d74a51b|rust-port/engine/tests/p6_m05b_tables.rs|ascii|assert_eq!(t.siatka_domykanie.min_masa_mop_up.wartosc, 150.0);
+13|44af0e3e3|rust-port/engine/tests/p6_m05a_tables.rs|ascii|[t.low.wartosc, t.medium.wartosc, t.high.wartosc]
+14|c64e29ad4|rust-port/engine/src/domain/mapgen/terrain_class.rs|ascii|forest.minimum_lasu_pangea.wartosc
+15|a7263f4ea|rust-port/engine/src/domain/mapgen/cluster_layout.rs|ascii|(min_sea_dist * t.mnoznik_ceil_drugi.wartosc).ceil(),
+16|081359dec|rust-port/engine/src/data/derived.rs|ascii|// (startScoring.ts). Czytane przez `domain/mapgen/cluster_mass.rs`. Wartosci balansowe sa
+17|081359dec|rust-port/engine/tests/p6_m10_tables.rs|ascii|a.srednia.wartosc,
+18|b59428561|rust-port/engine/tests/p6_1e_civ_matrix.rs|ascii|// Wartosci komorek macierzy z pliku (serde_json bez float_roundtrip) == wartosci weba bit-w-bit.
+19|8c8a68c7e|rust-port/engine/tests/p6_1c_braz_access.rs|ascii|u64::from(llama.zloza_na_start.wartosc),
+20|7aab83f5c|rust-port/engine/src/domain/ai_turn.rs|ascii|ai_params().ekspansja_heurystyka_zywnosc_pkt.wartosc as i32
+## lucznik N=233
+1|dc009442d|rust-port/engine/tests/p6_tura_ai_db_gen.mjs|ascii|G('g10_lucznik_i_wojownik', { units: [[1, 2, W, 3, 4], [2, 2, L, 4, 4]], cities: [[10, 2, 3, 3, 3], [11,
+2|bc49f97a1|rust-port/engine/tests/p6_k5loop_wiring_a_gen.mjs|PL|{ name: 'mr2_wzg_slabi_ds_palisada_534', mode: 'skip', seed: 534, teren: 'Wzgórza', built: ['palisada'],
+3|316218a3b|rust-port/engine/tests/p6_k5loop_wiring_a_gen.mjs|PL|{ name: 'fq_las_lucz2_d3l_mury_125_klatka4', mode: 'skip', ffStepMs: 4, seed: 125, teren: 'Las', built: [
+4|8b8020ae5|rust-port/engine/tests/p6_k5loop_wiring_a_gen.mjs|PL|{ name: 'fq_gory_lucz2_d3l_palisada_190', mode: 'skip', seed: 190, teren: 'Góry', built: ['palisada'], wo
+5|d84a3cb24|rust-port/engine/tests/p6_zdobycie_miasta_a_gen.mjs|PL|u(7003, HUMAN, 'Łucznik', 'lucznik', 6, 3, { hp: 7, ruchLeft: 2 }),
+6|73813a7dd|rust-port/engine/tests/p6_k5loop_adapter_gen.mjs|PL|units: [U('r1', 0, 'Triari', 'legionista', 11, 12), U('r2', 0, 'Łucznik', 'lucznik', 12, 11), U('w1', 1,
+7|e3ec2d944|rust-port/engine/tests/p6_battle_setup_units.rs|ascii|cov.rola_z_kategorii_lucznik,
+8|3beb05068|rust-port/engine/tests/p6_battle_setup_units_gen.mjs|PL|runCase('S2-palisada-1v1', 'palisada-laka', named('Wojownik', 'wojownik', 1), named('Łucznik', 'lucznik',
+9|1e24318c9|rust-port/engine/tests/view_city_pin_vectors.rs|ascii|"jednostka:Lucznik": {
+10|7efb9bd53|rust-port/engine/tests/p6_siege_tactics_blow_full.rs|ascii|"pokrycie lucznik_ranged {} < 14",
+11|738bf1238|rust-port/engine/tests/p6_siege_tactics_blow_env_gen.mjs|PL|const LUCZNIK_IDX = UNIT_ROWS.map((u, i) => [u, i]).filter(([u]) => u.Typ === 'Distance' && /^łucznik/i.t
+12|ed70dd2db|rust-port/engine/tests/p6_siege_tactics_blow_env_gen.mjs|ascii|const KATEGORIE = ['Piechota', 'Lucznik', 'Kawaleria', 'Oblezenie'];
+13|121306fe2|rust-port/engine/src/domain/unit_replace_defs.rs|ascii|/// `lucznik`, `procarz`, `oszczepnik`, `maczuga`, `topor`, `obleznicza`, `domyslny`.
+14|7be18d597|rust-port/engine/tests/p6_repin_dystans_formulas.rs|ascii|// Lucznik x2: rangeDamageTw(3,1)=2; *1.25 = 2.5; *2 = 5.0 -> 5
+15|9a042fac2|rust-port/engine/src/domain/formation_rules.rs|ascii|archer_category: text(&lucznik["kategoria"], "lucznik.kategoria"),
+16|27433c61e|src-tauri/frontend-v2/tools/dom-harness/run-cycles.mjs|PL|U('Hoplita', 'piechota'), U('Łucznik <x>', 'lucznik', { hp: 2, ilosc: 3 }), U('Jeźdźcy', 'kawaleria', { m
+17|cd69a8fbf|src-tauri/frontend-v2/src/ui/unitInfographic.ts|PL|lucznik: 'Łucznik',
+18|a73c36c8a|src-tauri/frontend-v2/src/ui/entityCards/slug.ts|PL|* (`Łucznik` → `ucznik`, nie `lucznik`). Zweryfikowany dowód dryfu na 131 realnych polskich
+19|34abed868|rust-port/renderer/src/models/unit_core/registry.rs|ascii|P1Lucznik => ("buildLucznik", "jednostki-p1-rdzen.ts", Mod04Core),
+20|34abed868|rust-port/renderer/tests/unit_core_web_parity.rs|ascii|"lucznik" => Some(Base::LucznikOpus5),
+## uzycie N=160
+1|8d584d1d6|rust-port/engine/tests/p6_tura_ai_b_gen.mjs|ascii|// Uzycie (WEB_ROOT = wynik `git archive <pin> gra/src gra/data | tar -x -C <katalog>`, poza repo; Node 2
+2|ffbc5c7d4|rust-port/engine/tests/p6_player_order_move_gate_gen.mjs|ascii|// Uzycie (Node >= 22.13; pliki wyciete z pinu, np. `git show <pin>:gra/src/battle/battleScene.ts > plik`
+3|d22e75ed6|rust-port/engine/tests/p6_zloze_wire_expire_tribute_gen.mjs|ascii|// Uzycie: node p6_zloze_wire_expire_tribute_gen.mjs <pinDir-z-gra/src> <outDir> [typescript.js]
+4|a381dd13f|rust-port/engine/tests/p6_victory_wiring_gen.mjs|ascii|// Uzycie (WEB_ROOT = katalog z `git archive 07d2fbd72 gra/src gra/data`, poza repo; Node 22.6+; cwd = ko
+5|1fe2e36c3|rust-port/engine/tests/p6_js_max0_rest_gen.mjs|ascii|// i jej uzycie w turn_economy_loop.rs (pole `population` miasta).
+6|366c42729|rust-port/engine/tests/p6_r7k7c_gen.mjs|ascii|console.error('uzycie: node p6_r7k7c_gen.mjs <esbuild> <pinDir> <workDir> <outDir>');
+7|adcb0694a|rust-port/engine/tests/p6_stan_ulepszenia_gen.mjs|ascii|if (!WEB_ROOT || !PIN) throw new Error('uzycie: gen.mjs <WEB_ROOT> <PIN_SHA>');
+8|8dc812d42|rust-port/engine/tests/p6_wire_war_dipl_steps_gen.mjs|ascii|console.error('uzycie: node gen.mjs <esbuild> <pinDir> <workDir> <outDir>');
+9|be6782e11|rust-port/engine/tests/p6_siege_wonder_watch_gen.mjs|ascii|// Uzycie (katalog z node_modules/esbuild POZA repo, esbuild 0.25.0 jak p6_aipeace_balans_gen.mjs):
+10|738eec5ad|rust-port/engine/tests/p6_siege_capital_plunder_gen.mjs|ascii|throw new Error('uzycie: gen.mjs <capital-capture.ts> <main.ts> <barbarians.ts> <society-breakdown.ts>');
+11|feb5101f9|rust-port/engine/tests/p6_power_rest_gen.mjs|ascii|// Uzycie (WEB_ROOT = wynik `git archive <pin> gra/src gra/data | tar -x -C <katalog>`, poza repo; Node 2
+12|63af46170|rust-port/engine/tests/p6_brake_inputs_gen.mjs|ascii|// Uzycie (WEB_ROOT = wynik `git archive <pin> gra/src gra/data | tar -x -C <katalog>`, poza repo; Node 2
+13|21656e31f|rust-port/engine/tests/p6_aipeace_balans_gen.mjs|ascii|// Uzycie (katalogi robocze POZA repo; Node 22; esbuild 0.25.0 w katalogu <esbuildDir>):
+14|421ad92c3|rust-port/engine/tests/p6_wire_war_diplo_gen.mjs|ascii|console.error('uzycie: node gen.mjs <esbuild> <srcDir> <workDir> <outDir>');
+15|505631741|rust-port/engine/tests/p6_forced_war_g3_data/gen_cases_g3.mjs|ascii|// Uzycie (Node 22; pliki webowe z `git archive origin/main gra/src gra/data` rozpakowane poza repo):
+16|4f24a7a7b|rust-port/engine/src/domain/diplomacy_multiwar_gate.rs|ascii|// (ponowne uzycie, bez drugiego typu); re-eksport zachowuje sciezke `diplomacy_multiwar_gate::ForcedEraT
+17|41095a5e3|src-tauri/frontend-v2/tools/dom-harness/run-k04c-units.mjs|ascii|* Uzycie (z katalogu `src-tauri/frontend-v2/`): node tools/dom-harness/run-k04c-units.mjs
+18|1e777e400|src-tauri/frontend-v2/tools/dom-harness/run-k04-units.mjs|ascii|console.error('Uzycie: node tools/dom-harness/run-k04-units.mjs --pin-dir <katalog z gra/src i gra/data z
+19|be950ff5c|src-tauri/frontend-v2/tools/dom-harness/run-k02-units.mjs|ascii|* Uzycie (z katalogu `src-tauri/frontend-v2/`):
+20|2b0136842|rust-port/engine/tests/road_movement_multipliers.rs|ascii|assert!(!row.definicja_web.is_empty() && !row.uzycie_web.is_empty());
+## zalozen N=301
+1|d3d1c19bc|rust-port/engine/src/domain/mapgen/starts.rs|ascii|//! ZALOZENIA (takie same jak w pozostalych modulach mapgen):
+2|6fb35f441|rust-port/engine/src/domain/playable_map_gen.rs|ascii|/// Pule nazw miast sesji (web `data.cityNamesPools`) - wspolne dla planu klastra i spawnu po zalozeniu m
+3|20310bee2|rust-port/engine/tests/p4_364_render_frame.rs|ascii|/// Kryterium 2b: po zalozeniu miasta (lub wpisie w `playerEverOwnedCityByOwner`) i bez heksu startu ->
+4|24f57d810|rust-port/engine/src/domain/overlays_view.rs|ascii|/// Kolejnosc galezi jak w pinie: zalozenie miasta (`:16352-16361`), cud (`:16363-16367`), brak
+5|9e880b2a6|rust-port/engine/tests/p6_combat_harness.rs|ascii|// Znak zera porownywany z pinem (napis "-0" w wektorze = -0.0), nie z zalozeniem na sztywno.
+6|f868d009e|rust-port/engine/tests/p6_wire_war_inputs.rs|ascii|// Skladniki bez producenta: Missing (nie Provided(0), nie stala zalozenia).
+7|edbd7f554|rust-port/engine/src/domain/ai_war_march_plan.rs|ascii|//! ZALOZENIA (kazde jawne, nie BLOCK):
+8|b927607b6|rust-port/engine/tests/p6_repin_armia_follow_auto_merge.rs|ascii|/// mapuje sie na `false` (zalozenie w module).
+9|6b54dc1f3|rust-port/engine/src/domain/ai_resource_needs.rs|ascii|//! ZALOZENIA (adaptacja typow, logika 1:1 z webem):
+10|8bd0d240d|rust-port/engine/src/domain/war_home_defense_plan.rs|ascii|//! ZALOZENIA: patrz `war_home_defense.rs` (pamiec jawna, sila precomputed, odleglosc = `hex_distance`).
+11|ec61b2461|rust-port/engine/src/domain/diplomacy_war_peace_profile.rs|ascii|/// Web `WarPeaceParams` (:23-37). Pola `_opis` / `_wzor` / `_zalozenie_*` / `_zrodlo_*` JSON sa pomijane
+12|dab374310|rust-port/engine/src/domain/turn_economy_preview.rs|ascii|//! Zalozenie Z-Q4b-1: wejscia terenowe (`lostToSibling`, plony terytorium, plony magazynowe) liczone
+13|cc2823204|rust-port/engine/src/domain/auto_improvements.rs|ascii|/// populacji). ZALOZENIE: `terrain::city_territory_radius` czyta jeszcze stare 10/5 z
+14|79e0273d3|rust-port/engine/tests/p6_8b2_p2_gaps.rs|ascii|// Ostatni poziom = tiebreak bajtowy `a.cmp(b)` (ZALOZENIE Rust, nie zachowanie ICU).
+15|9ef5bdf04|rust-port/engine/src/domain/economy_yield.rs|ascii|//! ZALOZENIA (adaptacja typow, logika bez zmian):
+16|7f2f5d2fe|rust-port/engine/src/domain/diplomacy_tick_war_brake.rs|ascii|/// ZALOZENIE: licznik NaN nie powstaje w potoku (`parse_crisis_counters` odrzuca niefinite, a
+17|9a042fac2|rust-port/engine/src/domain/army_leadership.rs|ascii|//! ZALOZENIE: `commandersToWithdrawAfterArmyBreak` zwraca indeksy jednostek w wejsciowym
+18|41095a5e3|src-tauri/frontend-v2/src/ui/cityPanel/k04c-wyzywienie.ts|ascii|* ZALOZENIA K04C-Z5 (wejscia z silnika, nie liczone w UI):
+19|fd2f50649|rust-port/engine/tests/p6_7b_cost.rs|ascii|/// Jawnie NIE portowane (ZALOZENIE w dokumencie §4): web szuka w zwyklych obiektach JS, wiec klucz
+20|6fb1e57bc|rust-port/engine/src/domain/mapgen/types.rs|ascii|//! Szkielet P6.M00 (pusty). Temat wlasciciel: R-RUSTPORT-P6-M01-RDZEN-WERYFIKACJA-Q1 (model MapHex, ZALO
+## domyslni N=134
+1|6cea098fc|rust-port/engine/src/domain/mapgen/villages.rs|ascii|/// Domyslnie 3 ([`VILLAGE_MIN_SPACING`]).
+2|e1acbaa9e|.github/workflows/frontend-v2.yml|ascii|# harness czyta go z PLAYWRIGHT_DIR (domyslnie lokalne /opt/node-tools). Dlatego wersja
+3|4328d87f2|rust-port/engine/tests/p4_save_load_bridge.rs|ascii|bare.load_game("{}").expect_err("domyslnie").code,
+4|22d34d1b0|rust-port/engine/src/domain/overlays_view.rs|ascii|/// `showWorkerOverlay` (domyslnie `true`, `main.ts:15419`, reset `:15453`).
+5|944d06746|rust-port/engine/src/domain/victory.rs|ascii|//! - `checkDefeat` (victory.ts:214-220): brak miast gracza i `graczKiedysMialMiasto` (domyslnie true w p
+6|8cf5b49c5|rust-port/engine/src/domain/turn_war_dipl_steps.rs|ascii|/// Trudnosc gry (web `_menuDifficulty`): start/wagi strumieni wiarygodnosci. Domyslnie normalna (jak `de
+7|738eec5ad|rust-port/engine/tests/p6_siege_capital_plunder_gen.mjs|ascii|// Stolica ofiary: domyslnie brak wpisu (fallback najstarsze), czasem wskazana (w tym id spoza miast).
+8|8d7f58f12|rust-port/engine/src/domain/diplomacy_truce_flow.rs|ascii|/// `Peace` = pokoj staly, `Truce` = rozejm 5/10/15 (domyslnie 10), pozostale = umowy (`apply_accepted_pr
+9|1116d68f5|rust-port/engine/src/domain/improvements.rs|ascii|/// (domyslnie Kamien = wartosci bazowe z JSON). Bez normalizacji klucza.
+10|b554d888d|rust-port/engine/src/domain/mapgen/cluster_mass.rs|ascii|// REPIN-DELTA-4 hunk 25 (`clusters.ts:1205` @23dd158e9): pula gracza (z Polarny); web: domyslnie `ladowe
+11|afde64cc5|rust-port/engine/src/domain/mapgen/rivers_b/trace_coast.rs|ascii|/// `rand` domyslnie `() => 0`. `max_len` = `growthCap` (limit kroku wzrostu).
+12|47a88052a|rust-port/engine/src/domain/economy_city_params.rs|ascii|suwak_praca_teren: read(em, "suwak_praca_teren_domyslnie", 30.0, d),
+13|4cab4f7bc|rust-port/engine/src/domain/economy_yield.rs|ascii|/// Web `ctx.additionalTax` (`None` = domyslnie 0; ujemne obcinane przez `Math.max(0, ..)`).
+14|9a0f97cd1|rust-port/engine/tests/p6_7a_growth.rs|ascii|// Wektory P6.7A (pin edb8fb56) nie maja ownerEra: web domyslnie 1 (mnoznik 1x).
+15|27435295e|rust-port/engine/src/data/derived.rs|ascii|pub domyslnie: CitiesHandelSplit,
+16|27435295e|rust-port/engine/src/domain/state.rs|ascii|procent_budynki: cities_params().podzial_pracy.domyslnie_budynki,
+17|c1a87d4fe|rust-port/engine/src/domain/mapgen/params.rs|ascii|*pick_size(&map_gen_params().mapa_skala.domyslni_rywale, size)
+18|a5548ab6f|src-tauri/frontend-v2/src/ui/entityCards/renderer.ts|ascii|sa domyslnie niewidoczne dopoki uzytkownik nie zacznie przewijac — to byl zglaszany problem).
+19|92ae1e813|rust-port/engine/src/data/economy_society.rs|ascii|pub suwak_handel_pieniadz_domyslnie: EconParamsEkonomiaMiastaProgWzrostuWspolczynnik,
+20|92ae1e813|rust-port/engine/src/data/economy_society.rs|ascii|#[serde(rename = "suwak_zywnosc_rozwoj_domyslnie")]
+## galaz N=236
+1|20310bee2|rust-port/engine/tests/p4_364_render_frame.rs|ascii|/// `riverRevealKeys = undefined` (`None`); opcje nadal sa (galaz mgly) -> `Some({false, None})`.
+2|478836ba2|rust-port/engine/tests/p6_k5loop_siege_atk_b_gen.mjs|ascii|// Galaz pinu (licznik pokrycia; nazwa = to, co sie wydarzylo).
+3|04ff93f2f|rust-port/engine/tests/p6_k5loop_siege_def_gen.mjs|ascii|// rodzina `ripple` wola `_resolveBlowOutcome` z `defender.bu.hp = 0` (galaz zabicia `:9044-9056`), wiec
+4|1e67ae15c|rust-port/engine/tests/p6_k5loop_close_r3_gen.mjs|ascii|// Scenariusz musi wejsc w galaz rodziny (odwrot: U7.6 w dowolnym wyjsciu -- cios, stoi, odwrot).
+5|4f520783c|rust-port/engine/src/domain/overlays_view.rs|ascii|/// Czy `refreshBuildHighlight()` wchodzi w galaz trybu budowy (`main.ts:16351-16396` @ `07d2fbd72`):
+6|2701a2065|rust-port/engine/tests/p6_k5doc_t5b.rs|ascii|/// Pin `:6784`: wrog w zasiegu -> brak kroku (strzal wybiera galaz strzalu).
+7|2aa1992d3|rust-port/engine/tests/p6_k5loop_auto_v2v7.rs|ascii|/// Zmiana q/r poza `_doMove` (galaz specjalna): bez krokow i bez zmiany zajetosci.
+8|d8f85f7d9|rust-port/engine/tests/p4_1h_cancel_planned_march.rs|ascii|// (c) force=true z atakiem -> wyczyszczone (galaz `!force` nie blokuje).
+9|8cf5b49c5|rust-port/engine/src/domain/turn_war_dipl_steps.rs|ascii|/// D1 -> D2 -> D3 -> D4 -> D5 -> D6 -> D7 (galaz OFF + `syncRelationFromDeals`). Atomowo.
+10|8dc812d42|rust-port/engine/tests/p6_wire_war_dipl_steps_gen.mjs|ascii|// ---- dobra wola (galaz bez hamulca) ----
+11|70e1b3a70|rust-port/engine/src/domain/siege_surrender.rs|ascii|//! Wniosek: galaz przejecia jest zlozona w `siege_transfer::apply_transfer_with_effects` (siege_transfer
+12|40ec02d18|rust-port/engine/tests/p6_siege_tactics_approach_gen.mjs|ascii|// Zwraca { gate, refused }: gate = galaz decydujaca (unrestricted | no-threats | safe-to | refused | all
+13|6cf1bd282|rust-port/engine/tests/p6_siege_transfer.rs|ascii|//! Generator WYKONUJE `resolveSiegeSurrender` (galaz newOwner, do `enterCityAfterSurrender`) z pinu na P
+14|b965a236a|rust-port/engine/tests/p6_siege_surrender.rs|ascii|//! nie reczna transkrypcja. Galaz `resolveSiegeSurrender` jest odczytywana z logu wywolan pinu.
+15|421ad92c3|rust-port/engine/tests/p6_wire_war_diplo_gen.mjs|ascii|// ---------- phase (transkrypcja runDiplomacyTurnTick, galaz brake) ----------
+16|d41279263|rust-port/engine/src/domain/turn_economy_loop.rs|ascii|//! * P19 oblezenie / wzrost V8.5 (`:2664-2755`): galaz oblezenia, `computeCityFoodBalanceV85`,
+17|2c21d762f|rust-port/engine/tests/p6_repin_d2_imp.rs|ascii|/// Galaz `impKeys` (L458-460): niepusta `ulepszeniaKeys` wygrywa z `ulepszenieKey`.
+18|a45f46b1b|rust-port/engine/tests/p6_repin_a_costmult.rs|ascii|/// Macierz cywilizacji (galaz `civMatrixParam`, web `civKey` != undefined): wartosci z
+19|bd0bdd542|src-tauri/frontend-v2/tools/dom-harness/run-k04d-units.mjs|PL|expectRow('rel:udzial-fallback-dto', relUdzialFallback, 'Udział wiary', '55% ludności'); // pin :6003 (ga
+20|8c8a68c7e|rust-port/engine/tests/p6_1c_start_cluster.rs|ascii|// Straznik przed pustymi wektorami: kazda galaz logiki musi wystapic w danych z weba.
+## cial N=124
+1|a050a6bb4|rust-port/engine/tests/p6_k5loop_wiring_a_gen.mjs|ascii|// sceny) tylko na glebokosci 1 (wolane wprost z ciala funkcji). Podfunkcje wykonuja tekst pinu; metody w
+2|d53a6a2ba|rust-port/engine/tests/p4_save_load_bridge.rs|ascii|assert!(body.get(key).is_none(), "{key} poza cialem zapisu (pin)");
+3|4328d87f2|rust-port/engine/tests/p4_save_load_bridge.rs|ascii|// `SaveSnapshot` bez ciala sesji i bez fotela: brak nowych kluczy (zapis sprzed tematu bajt w bajt).
+4|24e512c71|rust-port/engine/src/domain/playable.rs|ascii|/// `restoreGameFromSave` (`main.ts:46225-47400`): stan z ciala `playable`, wojna z `state.war` snapshotu
+5|8b8020ae5|rust-port/engine/tests/p6_k5loop_wiring_a_gen.mjs|ascii|// odcinkow czasu ciala klatka (zgodni @1 ms); zgodni po D-FQ-1..3, zabijaja mutanty kwantyzacji (raport
+6|73813a7dd|rust-port/engine/src/domain/siege_battle_adapter_body.rs|ascii|/// Wejscia jednej jednostki dla ciala, sceny i srodowiska petli (wszystko poza pozycja).
+7|73813a7dd|rust-port/engine/tests/p6_k5loop_adapter.rs|ascii|// Wejscia ciala (czesc 3): statystyki machin, zasieg machiny, punkty ruchu, klasy, `canShoot`.
+8|73813a7dd|rust-port/engine/tests/p6_k5loop_adapter.rs|ascii|// Przed: wartosc domyslna ciala (gate_hp 0 = wylom bramy pierwszym ciosem, dlug N1).
+9|b721ba702|rust-port/engine/tests/p6_k5loop_adapter.rs|ascii|fn doktryna_auto_ze_stanu_ciala() {
+10|3beb05068|rust-port/engine/src/domain/battle_setup_units.rs|ascii|//! * `_repositionSiegeAttackers()` (`:4427-4434`): w pinie NO-OP (cialo puste) - [`reposition_siege_atta
+11|e4fddd050|rust-port/engine/tests/p6_k5loop_close_r2.rs|ascii|let r = std::panic::catch_unwind(kawaleria_nan_cialo);
+12|2701a2065|rust-port/engine/src/domain/siege_tactics_ranged_forward.rs|ascii|//! `_effectiveMetaForUnit`, `_rangedFiringStepStaysBehindMelee`, `_compactAttackAllowsStep`), cialo `_do
+13|8bd36fbee|rust-port/engine/tests/p6_k5loop_auto_gen.mjs|ascii|// Cialo metody od naglowka do domykajacego "  }" w tej samej kolumnie (jak p6_k5doc_geometry_gen.mjs).
+14|c6a405181|rust-port/engine/tests/p6_js_math_equiv.rs|PL|//! Dla KAZDEJ historycznej prywatnej kopii (baza `cfa1edd31`) test trzyma wyrocznie = dosłowna tresc sta
+15|d41853bfc|rust-port/engine/tests/p6_siege_tactics_loop_body_gen.mjs|ascii|// Znacznik sladu 'facing' (jak dotad) + PRAWDZIWE cialo pinu _updateFacing (ponizej jako _updateFacingPi
+16|c298c3f8e|rust-port/engine/tests/p6_siege_tactics_blow_full.rs|ascii|//! (Node 22). Generator WYKONUJE cale cialo `_singleBlow` (battleScene.ts:8812-9010, pin `07d2fbd72`) w
+17|195e5ba79|rust-port/engine/src/domain/siege_tactics_blow.rs|ascii|//! `_boostEnemiesOnBreak`, `_pushClash`) sa ZWRACANE jako jawna lista [`SceneEffect`]; ich cialo NIE jes
+18|5a1fbb338|rust-port/engine/tests/p6_m06a4_jagged.rs|ascii|/// Watchdog (dispatch: limit czasu w testach petli/BFS). Cialo testu biegnie w osobnym watku.
+19|4342b5150|rust-port/engine/tests/p6_m06a2_landsea.rs|ascii|/// Watchdog (dispatch: limit czasu w testach petli/BFS). Cialo testu biegnie w osobnym watku;
+20|6e7fd11fd|rust-port/renderer/src/models/improvements/zwierzeta.rs|ascii|cialo,

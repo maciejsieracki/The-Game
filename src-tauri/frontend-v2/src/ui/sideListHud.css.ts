@@ -12,6 +12,7 @@
  */
 
 import { SIDE_PANEL_LEFT, SIDE_PANEL_TOP } from './sidePanelLayout';
+import { t as tx } from '../i18n'; // i18n-overlay
 
 const TOP_H = SIDE_PANEL_TOP;
 const BOTTOM_BAR_H = 56;
@@ -118,10 +119,10 @@ export function armyStatusBadge(entry: {
   sentry?: boolean;
   autoExplore?: boolean;
 }): { text: string; variant: SideListBadgeVariant } | null {
-  if (entry.inGarnizon) return { text: 'w garnizonie', variant: 'gold' };
-  if (entry.ufortyfikowanyWPolu) return { text: 'ufortyfikowana w polu', variant: 'gold' };
-  if (entry.sentry) return { text: 'uśpiona', variant: 'neutral' };
-  if (entry.autoExplore) return { text: 'auto-eksploracja', variant: 'blue' };
+  if (entry.inGarnizon) return { text: tx('alhd-w-garnizonie'), variant: 'gold' };
+  if (entry.ufortyfikowanyWPolu) return { text: tx('alhd-ufortyfikowana-w-polu'), variant: 'gold' };
+  if (entry.sentry) return { text: tx('alhd-uspiona'), variant: 'neutral' };
+  if (entry.autoExplore) return { text: tx('alhd-auto-eksploracja'), variant: 'blue' };
   return null;
 }
 

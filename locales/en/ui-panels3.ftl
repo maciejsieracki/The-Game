@@ -49,6 +49,7 @@ spr-x1f512-zablokowana = &#x1F512; locked
 alhd-w-garnizonie = in garrison
 alhd-ufortyfikowana-w-polu = fortified in the field
 alhd-uspiona = asleep
+alhd-auto-eksploracja = auto-exploring
 alhd-armie = Armies
 alhd-jedn = units
 alhd-zamknij-liste-esc = Close list (Esc)

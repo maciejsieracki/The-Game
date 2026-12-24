@@ -24,7 +24,8 @@ export interface HexRef {
 export type FocusInput =
   | { kind: 'focusHex'; q: number; r: number; dist?: number }
   | { kind: 'saveFocus' }
-  | { kind: 'restoreFocus' };
+  | { kind: 'restoreFocus' }
+  | { kind: 'keyDown'; key: 'Escape' };
 
 /** Distance for event cards and the first city of a seat (`:16422`, `:18993`, `:27043`, `:27082`). */
 export const EVENT_FOCUS_DIST = 22;
@@ -41,6 +42,8 @@ export interface CameraFocus {
   save(): void;
   /** Return to the remembered camera. */
   restore(): void;
+  /** The 3D window drops the unit selection in the engine; a move animation on the map goes on. */
+  clearSelection(): void;
 }
 
 /** Fire and forget: without the 3D window (build without `gpu3d`, no adapter) there is no camera to move. */
@@ -52,6 +55,7 @@ export function createCameraFocus(transport: Pick<Transport, 'invoke'>): CameraF
     focusHex: ({ q, r }, dist) => send({ kind: 'focusHex', q, r, ...(dist === undefined ? {} : { dist }) }),
     save: () => send({ kind: 'saveFocus' }),
     restore: () => send({ kind: 'restoreFocus' }),
+    clearSelection: () => send({ kind: 'keyDown', key: 'Escape' }),
   };
 }
 
@@ -120,7 +124,7 @@ export interface CameraFocusTriggers {
   onSeatChanged(ownerId: number, startHex: HexRef | null): void;
 }
 
-function isTextInput(element: Element | null): boolean {
+export function isTextInput(element: Element | null): boolean {
   return element !== null
     && (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA' || (element as HTMLElement).isContentEditable);
 }

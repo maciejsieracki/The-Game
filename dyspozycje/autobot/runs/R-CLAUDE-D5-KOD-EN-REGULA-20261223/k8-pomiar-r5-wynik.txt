@@ -1,0 +1,373 @@
+# K8 — pomiar pelnej historii (runda 5). Pin b8c8bdfc7, klon pelnohistoryczny scratchpad/k7-full (nie plytki; 8 618 commitow nie-merge w historii, 9 552 z merge'ami; 1 524 nie-merge z dirs zakresu w --full-history).
+# Wersje lintu (z historii git repo; pliki tymczasowe poza repo, odtwarzane tymi komendami):
+#   po poprawce R3/R4 (8dac591e7):  git show 8dac591e7:tools/i18n/check-new-code-en.mjs > <katalog>/lint-8dac591e7.mjs
+#   przed poprawka R3 (1394aa6be):  git show 1394aa6be:tools/i18n/check-new-code-en.mjs > <katalog>/lint-1394aa6be.mjs
+#   (9bd6d4adb, ad8ba58ce, 3751a9267, cd6d18800 — wersje R1/R2 — daja ten sam wynik co 1394aa6be, patrz B.)
+#
+# A. Wejscie proby K8 (generator, populacja = 1 522 commity z `git log --no-merges TIP -- rust-port src-tauri tools .github`):
+#    REPO=<k7-full> TIP=b8c8bdfc7 LINT=<lint> node runs/R-CLAUDE-D5-KOD-EN-REGULA-20261223/k8-slownik-pomiar.mjs <wyjscie.jsonl>
+#    sha256 wyjscia po poprawce (8dac591e7)  = 0429da9ec5cd0ae1752fd33f26dec490f22b26ebb63a471e08a44fb5839f7416 (11 788 wierszy) = k8-r3b/scan-hits.jsonl
+#    sha256 wyjscia przed poprawka (1394aa6be) = 0300172031b05ce7e1cdecaff106d18747aef6de47f90c6f19a32ca2ce10ceb5 (12 121 wierszy) = k8/scan-hits.jsonl
+#    Uwaga: `git log -- <sciezki>` bez --full-history pomija 2 commity z galezi bocznej (973ccb252, ac69ea182; spike RR-T1 — trafienia 6); dlatego populacja K8 to 1 522, a nie 1 524. Patrz C.
+#
+# B. Suma trafien lintu per commit na populacji K8 (1 522 commity), k8-lint-suma-r5.mjs:
+#    REPO=<k7-full> TIP=b8c8bdfc7 LINT=<lint> node runs/R-CLAUDE-D5-KOD-EN-REGULA-20261223/k8-lint-suma-r5.mjs
+#
+# C. Pelna historia (--full-history, rozszerzenia zakresu, 1 478 commitow z plikiem zakresu), k7-pomiar.mjs (ta sama definicja co K7 pomiar R2):
+#    REPO=<k7-full> TIP=b8c8bdfc7 LINT=<lint> node runs/R-CLAUDE-D5-KOD-EN-REGULA-20261223/k7-pomiar.mjs <wyjscie.jsonl>
+#    Wynik: po poprawce 23 354 trafien w 730 commitach (linii w zakresie 831 894); przed poprawka 23 440 w 738 (856 789).
+#
+## A1. generator, lint po poprawce (8dac591e7), populacja 1 522
+{
+ "commits": 1522,
+ "addedInScope": 821633,
+ "moved": 6175,
+ "webSkipped": 155,
+ "plLines": 23350,
+ "plCommits": 729,
+ "lines": 827963,
+ "byRoot": {
+  "wartosc": {
+   "lines": 2012,
+   "noPl": 1986,
+   "commits": 446
+  },
+  "wylacznie": {
+   "lines": 213,
+   "noPl": 209,
+   "commits": 144
+  },
+  "uzycie": {
+   "lines": 160,
+   "noPl": 159,
+   "commits": 91
+  },
+  "dokladnie": {
+   "lines": 165,
+   "noPl": 161,
+   "commits": 128
+  },
+  "wejscie": {
+   "lines": 395,
+   "noPl": 389,
+   "commits": 218
+  },
+  "kolejnosc": {
+   "lines": 1034,
+   "noPl": 1020,
+   "commits": 304
+  },
+  "zalozen": {
+   "lines": 301,
+   "noPl": 298,
+   "commits": 160
+  },
+  "lucznik": {
+   "lines": 233,
+   "noPl": 144,
+   "commits": 70
+  },
+  "galaz": {
+   "lines": 236,
+   "noPl": 230,
+   "commits": 121
+  },
+  "kamien": {
+   "lines": 1289,
+   "noPl": 1218,
+   "commits": 204
+  },
+  "sciezk": {
+   "lines": 335,
+   "noPl": 331,
+   "commits": 151
+  },
+  "regul": {
+   "lines": 511,
+   "noPl": 488,
+   "commits": 112
+  },
+  "modul": {
+   "lines": 1262,
+   "noPl": 1225,
+   "commits": 397
+  },
+  "szczegol": {
+   "lines": 81,
+   "noPl": 77,
+   "commits": 21
+  },
+  "domyslni": {
+   "lines": 134,
+   "noPl": 134,
+   "commits": 71
+  },
+  "panstw": {
+   "lines": 494,
+   "noPl": 484,
+   "commits": 88
+  },
+  "surowc": {
+   "lines": 1392,
+   "noPl": 1012,
+   "commits": 153
+  },
+  "zasieg": {
+   "lines": 416,
+   "noPl": 394,
+   "commits": 99
+  },
+  "cial": {
+   "lines": 124,
+   "noPl": 121,
+   "commits": 44
+  },
+  "braz": {
+   "lines": 723,
+   "noPl": 682,
+   "commits": 109
+  },
+  "wlasciciel": {
+   "lines": 962,
+   "noPl": 958,
+   "commits": 249
+  }
+ },
+ "anyRoot": 11788,
+ "anyRootNoPl": 11058,
+ "plNoRoot": 0
+}
+
+## A2. generator, lint przed poprawka (1394aa6be), populacja 1 522
+{
+ "commits": 1522,
+ "addedInScope": 846528,
+ "moved": 6175,
+ "webSkipped": 155,
+ "plLines": 23436,
+ "plCommits": 737,
+ "lines": 852858,
+ "byRoot": {
+  "wartosc": {
+   "lines": 2062,
+   "noPl": 2033,
+   "commits": 456
+  },
+  "wylacznie": {
+   "lines": 218,
+   "noPl": 214,
+   "commits": 148
+  },
+  "uzycie": {
+   "lines": 196,
+   "noPl": 195,
+   "commits": 123
+  },
+  "dokladnie": {
+   "lines": 172,
+   "noPl": 168,
+   "commits": 133
+  },
+  "wejscie": {
+   "lines": 416,
+   "noPl": 410,
+   "commits": 228
+  },
+  "kolejnosc": {
+   "lines": 1079,
+   "noPl": 1065,
+   "commits": 307
+  },
+  "zalozen": {
+   "lines": 302,
+   "noPl": 299,
+   "commits": 160
+  },
+  "lucznik": {
+   "lines": 234,
+   "noPl": 145,
+   "commits": 71
+  },
+  "galaz": {
+   "lines": 236,
+   "noPl": 230,
+   "commits": 121
+  },
+  "kamien": {
+   "lines": 1295,
+   "noPl": 1224,
+   "commits": 205
+  },
+  "sciezk": {
+   "lines": 390,
+   "noPl": 386,
+   "commits": 165
+  },
+  "regul": {
+   "lines": 519,
+   "noPl": 496,
+   "commits": 115
+  },
+  "modul": {
+   "lines": 1332,
+   "noPl": 1295,
+   "commits": 430
+  },
+  "szczegol": {
+   "lines": 81,
+   "noPl": 77,
+   "commits": 21
+  },
+  "domyslni": {
+   "lines": 135,
+   "noPl": 135,
+   "commits": 72
+  },
+  "panstw": {
+   "lines": 500,
+   "noPl": 490,
+   "commits": 88
+  },
+  "surowc": {
+   "lines": 1400,
+   "noPl": 1020,
+   "commits": 153
+  },
+  "zasieg": {
+   "lines": 420,
+   "noPl": 398,
+   "commits": 100
+  },
+  "cial": {
+   "lines": 128,
+   "noPl": 125,
+   "commits": 47
+  },
+  "braz": {
+   "lines": 723,
+   "noPl": 682,
+   "commits": 109
+  },
+  "wlasciciel": {
+   "lines": 977,
+   "noPl": 973,
+   "commits": 251
+  }
+ },
+ "anyRoot": 12121,
+ "anyRootNoPl": 11388,
+ "plNoRoot": 0
+}
+
+## B1. suma per commit, 1 522, lint 8dac591e7
+{
+ "tip": "b8c8bdfc7",
+ "lint": "lint-8dac591e7.mjs",
+ "commits": 1522,
+ "rootsNotLinted": 0,
+ "lintErrors": 0,
+ "hits": 23348,
+ "commitsWithHits": 728,
+ "allowedByMarker": 0
+}
+
+## B2. suma per commit, 1 522, lint 1394aa6be
+{
+ "tip": "b8c8bdfc7",
+ "lint": "lint-1394aa6be.mjs",
+ "commits": 1522,
+ "rootsNotLinted": 0,
+ "lintErrors": 0,
+ "hits": 23434,
+ "commitsWithHits": 736
+}
+
+## B. suma per commit, 1 522, lint 9bd6d4adb
+{
+ "tip": "b8c8bdfc7",
+ "lint": "lint-9bd6d4adb.mjs",
+ "commits": 1522,
+ "rootsNotLinted": 0,
+ "lintErrors": 0,
+ "hits": 23434,
+ "commitsWithHits": 736,
+ "allowedByMarker": 0
+}
+
+## B. suma per commit, 1 522, lint ad8ba58ce
+{
+ "tip": "b8c8bdfc7",
+ "lint": "lint-ad8ba58ce.mjs",
+ "commits": 1522,
+ "rootsNotLinted": 0,
+ "lintErrors": 0,
+ "hits": 23434,
+ "commitsWithHits": 736,
+ "allowedByMarker": 0
+}
+
+## B. suma per commit, 1 522, lint 3751a9267
+{
+ "tip": "b8c8bdfc7",
+ "lint": "lint-3751a9267.mjs",
+ "commits": 1522,
+ "rootsNotLinted": 0,
+ "lintErrors": 0,
+ "hits": 23434,
+ "commitsWithHits": 736,
+ "allowedByMarker": 0
+}
+
+## B. suma per commit, 1 522, lint cd6d18800
+{
+ "tip": "b8c8bdfc7",
+ "lint": "lint-cd6d18800.mjs",
+ "commits": 1522,
+ "rootsNotLinted": 0,
+ "lintErrors": 0,
+ "hits": 23434,
+ "commitsWithHits": 736,
+ "allowedByMarker": 0
+}
+
+## C1. pelna historia, k7-pomiar.mjs, lint 8dac591e7
+{
+  "tip": "b8c8bdfc7",
+  "allCommits": 8618,
+  "noMergeWithParent": 8617,
+  "rootsNotMeasured": 1,
+  "codeCommitsScope": 1478,
+  "codeCommitsAnyExtAnyPath": 3370,
+  "linted": 1478,
+  "lintErrors": 0,
+  "commitsWithHits": 730,
+  "hits": 23354,
+  "inScopeAddedLines": 831894,
+  "movedSkipped": 6177,
+  "window20": {
+    "commits": 20,
+    "hits": 3,
+    "inScopeAddedLines": 5082
+  }
+}
+
+## C2. pelna historia, k7-pomiar.mjs, lint 1394aa6be
+{
+  "tip": "b8c8bdfc7",
+  "allCommits": 8618,
+  "noMergeWithParent": 8617,
+  "rootsNotMeasured": 1,
+  "codeCommitsScope": 1478,
+  "codeCommitsAnyExtAnyPath": 3370,
+  "linted": 1478,
+  "lintErrors": 0,
+  "commitsWithHits": 738,
+  "hits": 23440,
+  "inScopeAddedLines": 856789,
+  "movedSkipped": 6177,
+  "window20": {
+    "commits": 20,
+    "hits": 3,
+    "inScopeAddedLines": 5082
+  }
+}

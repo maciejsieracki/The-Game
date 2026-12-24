@@ -72,3 +72,15 @@ test('dekoder: odrzuca brak pola, zły kształt, liczby nieskończone, złą kol
   bad(okResponse([{ unitId: 1, power: { attack: 1, defense: 1, total: 2 }, extra: 1 }]), [1], /unitId i power/);
   assert.deepEqual(decodeFieldPowerResponse(okResponse([]), []), { units: [] });
 });
+
+test('komunikat liczby jednostek = tekst PL klucza err-field-power-count (formy wpisane ręcznie, jak w locales/pl/ui-errors.ftl)', () => {
+  // CLDR pl: one = jednostkę (1), few = jednostki (2-4, 22-24), many/other = jednostek (0, 5-21, 25).
+  const forms = { 0: 'jednostek', 1: 'jednostkę', 2: 'jednostki', 5: 'jednostek', 12: 'jednostek', 21: 'jednostek', 22: 'jednostki', 25: 'jednostek' };
+  for (const [n, noun] of Object.entries(forms)) {
+    const count = Number(n);
+    const ids = Array.from({ length: count }, (_, i) => i + 1);
+    const units = Array.from({ length: count + 1 }, (_, i) => entry(i + 1, 1, 1, 2));
+    assert.throws(() => decodeFieldPowerResponse(okResponse(units), ids),
+      (e) => e instanceof FieldPowerError && e.message === `fieldPower: żądano ${count} ${noun}, silnik zwrócił ${count + 1}.`, `n=${n}`);
+  }
+});

@@ -1,0 +1,366 @@
+{
+  "full": {
+    "pixels": 256000,
+    "mae": 0.29067447916666667,
+    "rmse": 3.829051163473792,
+    "badPct": 0.317578125,
+    "ssim": 0.989787962111739,
+    "windows": 4000,
+    "partialWindows": 0
+  },
+  "masked": {
+    "pixels": 255999,
+    "mae": 0.29052066609635196,
+    "rmse": 3.828236132090236,
+    "badPct": 0.31757936554439664,
+    "ssim": 0.9898519513258489,
+    "windows": 4000,
+    "partialWindows": 1
+  },
+  "maskedPct": 0.000390625,
+  "thresholds": {
+    "maeMax": 8,
+    "badPctMax": 12,
+    "ssimMin": 0.9
+  },
+  "framePass": true,
+  "roi": [
+    {
+      "h": 80,
+      "label": "okolica@8,8",
+      "w": 97,
+      "x": 159,
+      "y": 155,
+      "masked": {
+        "pixels": 7760,
+        "mae": 0.23797250859106528,
+        "rmse": 2.764123370414724,
+        "badPct": 0.12886597938144329,
+        "ssim": 0.9909931071946668,
+        "windows": 120,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 88,
+      "label": "okolica@8,9",
+      "w": 103,
+      "x": 178,
+      "y": 192,
+      "masked": {
+        "pixels": 9064,
+        "mae": 0.5413356869667549,
+        "rmse": 4.280807899157708,
+        "badPct": 0.25375110326566636,
+        "ssim": 0.9869682731129262,
+        "windows": 132,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 97,
+      "label": "okolica@8,10",
+      "w": 109,
+      "x": 200,
+      "y": 235,
+      "masked": {
+        "pixels": 10573,
+        "mae": 0.6081213152999779,
+        "rmse": 5.013217499347694,
+        "badPct": 0.36886408777073676,
+        "ssim": 0.9740493881935831,
+        "windows": 156,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 73,
+      "label": "okolica@9,7",
+      "w": 91,
+      "x": 196,
+      "y": 123,
+      "masked": {
+        "pixels": 6643,
+        "mae": 0.34442270058708413,
+        "rmse": 2.5429621764863497,
+        "badPct": 0.15053439710973957,
+        "ssim": 0.9929489661107396,
+        "windows": 99,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 80,
+      "label": "okolica@9,8",
+      "w": 95,
+      "x": 216,
+      "y": 155,
+      "masked": {
+        "pixels": 7600,
+        "mae": 0.6688157894736843,
+        "rmse": 4.409703216333312,
+        "badPct": 0.3157894736842105,
+        "ssim": 0.9902764751076562,
+        "windows": 110,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 88,
+      "label": "okolica@9,9",
+      "w": 101,
+      "x": 239,
+      "y": 192,
+      "masked": {
+        "pixels": 8888,
+        "mae": 0.9035403540354036,
+        "rmse": 5.151915102456783,
+        "badPct": 0.42754275427542754,
+        "ssim": 0.9832881040543971,
+        "windows": 132,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 97,
+      "label": "okolica@9,10",
+      "w": 108,
+      "x": 266,
+      "y": 235,
+      "masked": {
+        "pixels": 10476,
+        "mae": 0.5548237240677103,
+        "rmse": 5.071692333769914,
+        "badPct": 0.42955326460481097,
+        "ssim": 0.9855746854288455,
+        "windows": 156,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 67,
+      "label": "okolica@10,6",
+      "w": 85,
+      "x": 228,
+      "y": 95,
+      "masked": {
+        "pixels": 5695,
+        "mae": 0.14831723734269828,
+        "rmse": 1.5588729485653419,
+        "badPct": 0.01755926251097454,
+        "ssim": 0.994850181551653,
+        "windows": 80,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 73,
+      "label": "okolica@10,7",
+      "w": 89,
+      "x": 249,
+      "y": 123,
+      "masked": {
+        "pixels": 6497,
+        "mae": 0.6966292134831461,
+        "rmse": 4.256789944678116,
+        "badPct": 0.3078343851008158,
+        "ssim": 0.9902578433350161,
+        "windows": 99,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 80,
+      "label": "okolica@10,8",
+      "w": 96,
+      "x": 272,
+      "y": 155,
+      "masked": {
+        "pixels": 7680,
+        "mae": 1.0293836805555556,
+        "rmse": 5.8573871628056144,
+        "badPct": 0.4296875,
+        "ssim": 0.9784668276308451,
+        "windows": 120,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 88,
+      "label": "okolica@10,9",
+      "w": 101,
+      "x": 300,
+      "y": 192,
+      "masked": {
+        "pixels": 8888,
+        "mae": 0.9887863786378638,
+        "rmse": 5.405278365026203,
+        "badPct": 0.36003600360036003,
+        "ssim": 0.984438004008913,
+        "windows": 132,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 97,
+      "label": "okolica@10,10",
+      "w": 109,
+      "x": 331,
+      "y": 235,
+      "masked": {
+        "pixels": 10573,
+        "mae": 0.5453198398436269,
+        "rmse": 4.768584601150768,
+        "badPct": 0.2648254989123238,
+        "ssim": 0.9830411231136258,
+        "windows": 156,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 67,
+      "label": "okolica@11,6",
+      "w": 84,
+      "x": 278,
+      "y": 95,
+      "masked": {
+        "pixels": 5628,
+        "mae": 0.2835820895522388,
+        "rmse": 2.9025677103142686,
+        "badPct": 0.10660980810234541,
+        "ssim": 0.9925471523776676,
+        "windows": 80,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 73,
+      "label": "okolica@11,7",
+      "w": 89,
+      "x": 302,
+      "y": 123,
+      "masked": {
+        "pixels": 6497,
+        "mae": 0.7424452311323175,
+        "rmse": 3.990837847128953,
+        "badPct": 0.292442665845775,
+        "ssim": 0.9897924338003369,
+        "windows": 99,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 80,
+      "label": "okolica@11,8",
+      "w": 95,
+      "x": 329,
+      "y": 155,
+      "masked": {
+        "pixels": 7600,
+        "mae": 0.9092543859649123,
+        "rmse": 5.222744623615898,
+        "badPct": 0.40789473684210525,
+        "ssim": 0.983864187934039,
+        "windows": 110,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 88,
+      "label": "okolica@11,9",
+      "w": 103,
+      "x": 359,
+      "y": 192,
+      "masked": {
+        "pixels": 9064,
+        "mae": 0.6920785525154457,
+        "rmse": 4.960660924798904,
+        "badPct": 0.3971756398940865,
+        "ssim": 0.9780041366970664,
+        "windows": 132,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 67,
+      "label": "okolica@12,6",
+      "w": 85,
+      "x": 327,
+      "y": 95,
+      "masked": {
+        "pixels": 5695,
+        "mae": 0.3109160081943225,
+        "rmse": 2.9975114056272867,
+        "badPct": 0.14047410008779632,
+        "ssim": 0.992164108371588,
+        "windows": 80,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 73,
+      "label": "okolica@12,7",
+      "w": 91,
+      "x": 353,
+      "y": 123,
+      "masked": {
+        "pixels": 6643,
+        "mae": 0.4129660294043856,
+        "rmse": 2.562833746986362,
+        "badPct": 0.13548095739876562,
+        "ssim": 0.9934552571470872,
+        "windows": 99,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 80,
+      "label": "okolica@12,8",
+      "w": 97,
+      "x": 384,
+      "y": 155,
+      "masked": {
+        "pixels": 7760,
+        "mae": 0.3663230240549828,
+        "rmse": 3.7132969021021616,
+        "badPct": 0.25773195876288657,
+        "ssim": 0.9896897396745367,
+        "windows": 120,
+        "partialWindows": 0
+      },
+      "pass": true
+    }
+  ],
+  "roiMissing": false,
+  "roiPass": true,
+  "reference": {
+    "expected": "SwiftShader",
+    "quality": "medium",
+    "angle": "swiftshader",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "samples": 0,
+    "antialias": false,
+    "problems": [],
+    "pass": true
+  },
+  "pass": true
+}

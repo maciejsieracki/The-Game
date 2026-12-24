@@ -46,3 +46,12 @@ R-PROC-AUTOBOT.md §9. Kod nowy po angielsku. Bez zmian gra/, bez merge do wip, 
 
 ## OBIEG
 Operator → Evaluator → Obrona (gdy są zarzuty) → Final Control → push -fc przez kierownika działu → integracja orkiestratora.
+
+## RUNDA 2 (2026-12-24, kierownik działu)
+Final Control rundy 1: PASS-WITH-NOTES na 6282b3a4e. Do gałęzi dołączono aktualne wip (09ee50f8a), które w międzyczasie dostało warstwę 3D czytającą teren sesji. Konflikt w render_frame.rs (import i improvement_build_state) rozwiązał kierownik: wersja wip z `build_terrain(tile)` z tego tematu; oceń to scalenie jak zwykłą zmianę. Zakres rundy:
+1. Doprowadź testy silnika, client i src-tauri do kompilacji po scaleniu. Znane: rust-port/engine/tests/r3d_sejw_stan_3d.rs:677 używa usuniętego wariantu Forest. Asercje zmieniaj tylko na wartości wynikające z 8 terenów; każdą wymień w raporcie.
+2. Test r3d_podswietlenie_budowy: generator wektorów rzutuje dziś teren webu na 4 rodzaje. Usuń to rzutowanie, żeby web liczył na swoim prawdziwym terenie, wygeneruj web.json od nowa z uruchomionego pinu i dopasuj test. Podaj liczby pól przed i po (np. glinianka: 118 w porcie, 72 w webie według D3). Jeżeli po zmianie terenu zostanie różnica, ustal przyczynę; gdy jest nią luka pozycji 8 lub 21, opisz ją z dowodem i nie maskuj.
+3. Nowy kod z wip, który czyta teren sesji (render_frame.rs, dane sceny, src-tauri, client): sprawdź, czy nie zakłada 4 terenów, i popraw nieaktualne opisy (np. render_frame.rs:347 „teren tylko z 4 rodzajów”).
+4. Kontrakt odpowiedzi mostu: jeżeli odpowiedź na starcie gry lub po ruchu ma nowe pole, dopisz je do RESPONSE_KEYS w tests/r3d_ruch_sciezka_kontrakt.rs; jeżeli nie ma, potwierdź to zielonym testem.
+5. Pełny silnik, client i src-tauri zielone; fmt; clippy silnika; git diff --check. Zakres sprawdzaj wobec wip 09ee50f8a, nie wobec bazy rundy 1.
+Allowlista rozszerzona o: rust-port/engine/src/domain/overlays_view.rs (jeden wiersz w module testowym, uwaga 1 z FC), rust-port/engine/tests/r3d_podswietlenie_budowy.rs, rust-port/engine/tests/r3d_podswietlenie_budowy_vectors/**, rust-port/engine/tests/r3d_ruch_sciezka_kontrakt.rs, rust-port/engine/tests/r3d_sejw_stan_3d.rs oraz inne testy, które bez zmiany typu się nie kompilują (wymień je).

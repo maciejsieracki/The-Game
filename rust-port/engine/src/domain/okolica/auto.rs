@@ -7,7 +7,7 @@ use super::*;
 // Automat (auto-okolica)
 // ---------------------------------------------------------------------------------------------
 
-/// Web `assignWorkedTiles` (`okolica.ts:348`): `population` NAJLEPSZYCH pól (score malejąco).
+/// Web `assignWorkedTiles` (`okolica.ts:371` @ pin `07d2fbd72`): `population` NAJLEPSZYCH pól (score malejąco).
 /// Remis: bliżej centrum, potem klucz. `population` niefinite / <=0 -> [].
 pub fn assign_worked_tiles(
     center_q: i32,
@@ -59,7 +59,7 @@ fn with_focus_potential<'a>(
     opts
 }
 
-/// Web `resolveWorkedTiles` (`okolica.ts:380`): auto lub ręczne przypisanie pól.
+/// Web `resolveWorkedTiles` (`okolica.ts:415` @ pin `07d2fbd72`): auto lub ręczne przypisanie pól.
 pub fn resolve_worked_tiles(
     city: &OkolicaCity,
     map: &BuildMap,
@@ -127,7 +127,7 @@ pub fn resolve_worked_tiles(
     )
 }
 
-/// Web `seedReczneFromAuto` (`okolica.ts:415`): pierwsze wejście w tryb ręczny — kopia auto.
+/// Web `seedReczneFromAuto` (`okolica.ts:482` @ pin `07d2fbd72`): pierwsze wejście w tryb ręczny — kopia auto.
 pub fn seed_reczne_from_auto(
     city: &OkolicaCity,
     map: &BuildMap,

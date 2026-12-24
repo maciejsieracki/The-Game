@@ -9,3 +9,7 @@ Kolejność integracji: ten temat wchodzi na wip PO D1-11 ETYKIETY-SKALA-ZOOM i 
 
 Kryteria końca: K1 testy jednostkowe stylów z wartościami webu; K2 3 nowe sceny PASS medium i high + negatyw czerwony; K3 brak regresji pozostałych scen; K4 cargo test renderera z/bez --features gpu, fmt, clippy -D warnings, git diff --check.
 Allowlista: rust-port/renderer/**, .github/workflows/rust-renderer.yml (tylko lista scen high), dyspozycje/autobot/runs/R-CLAUDE-R3D-SCENA-STREFY-20261223/**. Zakazy: gra/, src-tauri/, engine, push/merge, git add -A.
+
+## RUNDA 2 (2026-12-23, orkiestrator) — KONFLIKT LIST SCEN
+
+BAZA: FC r1 `8325247ce750e164d610cfc09604898bcaf7f4bc` (-fc rust-port-wip/claude-r3d-strefy-fc). Merge do wip (po WYBRZEZE-PIANA) konfliktuje w gpu_web_compare.rs, run.sh, README web_compare i rust-renderer.yml (listy scen). Obrona scala aktualny wip (SHA w defenseBrief), zachowuje WSZYSTKIE sceny wip (w tym shore, labels_*, cities-size) oraz 3 sceny tematu, uruchamia bramki i web_compare scen tematu medium/high z negatywem.

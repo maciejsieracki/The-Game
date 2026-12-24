@@ -5,6 +5,11 @@
   "Zwiadowca"
  ],
  "src/ui/buildModeHud.ts": [
+  "</span><b data-ulepszenia-",
+  "<button type=\"button\" class=\"civ-build-auto-btn{}\" data-ulepszenia-{}-focus=\"{}\"",
+  "<div class=\"civ-build-percent-note\" data-ulepszenia-{}-percent-note>{}</div>",
+  "<div class=\"civ-build-unspent\" role=\"status\" data-ulepszenia-unspent>",
+  "<select class=\"civ-build-auto-city\" data-ulepszenia-city>",
   "Włącz automatyzację budowy w Ustawieniach",
   "infrastruktura"
  ],
@@ -21,12 +26,14 @@
   "plony",
   "produkcja",
   "ruda",
+  "stal",
   "utrzymanie zero",
   "Żelazo"
  ],
  "src/ui/cityPanel/k01b-f.ts": [
   "kultura",
   "nauka",
+  "praca",
   "skarbiec"
  ],
  "src/ui/cityPanel/k01b-t.ts": [
@@ -34,6 +41,7 @@
   "kultura",
   "nauka",
   "obrona",
+  "praca",
   "zadowolenie"
  ],
  "src/ui/cityPanel/k03-cards.ts": [
@@ -58,7 +66,8 @@
   "drewno",
   "glina",
   "kamien",
-  "ruda"
+  "ruda",
+  "stal"
  ],
  "src/ui/cityPanel/k05b-karty.ts": [
   "Buduj",
@@ -76,6 +85,7 @@
   "PODZIAL_PRACY_PULA_LBL_PELNA",
   "PODZIAL_PRACY_PULA_TIP",
   "Ulepszenia (pula)",
+  "praca",
   "skarbiec"
  ],
  "src/ui/cityPanel/k06b-kolejki.ts": [
@@ -89,6 +99,7 @@
   "nauka",
   "okolica",
   "plony",
+  "praca",
   "produkcja",
   "rekruci",
   "religia",
@@ -102,6 +113,7 @@
   "lista",
   "nauka",
   "podatki",
+  "praca",
   "prawo",
   "priorytet",
   "produkcja",
@@ -112,6 +124,7 @@
  "src/ui/cityPanel/k08a-fundament.ts": [
   "budowa",
   "kultura",
+  "praca",
   "rekrutacja",
   "religia",
   "spichlerz",
@@ -125,6 +138,7 @@
  "src/ui/cityPanel/k08e-topbar.ts": [
   "kultura",
   "nauka",
+  "praca",
   "rekruci",
   "religia"
  ],
@@ -160,8 +174,6 @@
   "wasal"
  ],
  "src/ui/diplomacyPanel.ts": [
-  "Chińczycy",
-  "Grecy",
   "Neutralny",
   "Przyjazny",
   "Sojusz",
@@ -174,14 +186,19 @@
   "defensywny",
   "granice",
   "miasto",
+  "praca",
   "rozejm",
   "wasal"
  ],
  "src/ui/empireDetailPanel.ts": [
+  "<b data-praca-empire-split-buildings>{}%</b></span>",
+  "<b data-praca-empire-split-upgrades>{}%</b></span>",
+  "<div class=\"civ-emp-hero\" style=\"margin:2px 0 10px;font-size:20px\" data-praca-empire-split-hero>{} {}%</div>",
   "<span data-racje-lbl><b>{}</b></span></div>",
   "kultura",
   "miasta",
   "nauka",
+  "praca",
   "rekruci",
   "religia",
   "skarbiec"
@@ -189,6 +206,7 @@
  "src/ui/empireMiastaTable.ts": [
   "miasto",
   "obyw",
+  "praca",
   "wzrost"
  ],
  "src/ui/entityCards/buildingAdapter.ts": [
@@ -199,8 +217,12 @@
   "nauka",
   "niski",
   "obrona",
+  "praca",
   "zadowolenie",
   "Żelazo"
+ ],
+ "src/ui/entityCards/improvementAdapter.ts": [
+  "ulepszenia"
  ],
  "src/ui/entityCards/technologyAdapter.ts": [
   "technologie"
@@ -218,6 +240,7 @@
   "kamień",
   "morze",
   "polarny",
+  "praca",
   "pustynia"
  ],
  "src/ui/hud.ts": [
@@ -227,6 +250,7 @@
   "miasta",
   "moc",
   "nauka",
+  "praca",
   "religia",
   "skarbiec",
   "spichlerz"
@@ -248,6 +272,7 @@
   "Niska",
   "Normalnie",
   "Pierwsze osady, kamienne narzedzia. Fundamenty imperium.",
+  "Standardowy",
   "Wysoka",
   "brak",
   "braz",
@@ -272,6 +297,7 @@
  "src/ui/resourceColors.ts": [
   "kultura",
   "nauka",
+  "praca",
   "religia",
   "skarbiec"
  ],
@@ -289,6 +315,7 @@
   "atakuj",
   "brak (?:srodk|pokryci|zasob|wystarcz|surow|zywn|drewn|zlota|zloz|kamien|zelaz|zboz|rekrut|mocy)",
   "bunt",
+  "casus belli",
   "deficyt",
   "do wojny",
   "dyplomacja",
@@ -297,6 +324,7 @@
   "magazyn (?:centraln|ujemn|pust|wyczerp)",
   "nie stac",
   "pokoj nie zawarty",
+  "pokoj zawarty",
   "rozejm",
   "ryzyko wojny",
   "strat[ayi]",
@@ -306,6 +334,7 @@
   "wojna z",
   "wojny z",
   "wojsk",
+  "wypowiada wojn",
   "za malo",
   "zdobyt\\w* przez wrog",
   "zerwano traktat"

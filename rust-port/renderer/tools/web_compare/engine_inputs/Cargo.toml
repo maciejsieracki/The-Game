@@ -1,0 +1,15 @@
+[package]
+name = "web-compare-engine-inputs"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+description = "Engine-computed inputs of the web_compare scenes (march, territory); test tool, never shipped"
+publish = false
+
+# Standalone, like the renderer: `civ-renderer` depends on neither this crate
+# nor `civ-engine` (B-DEP); tests/gpu_web_compare.rs runs it as a process.
+[workspace]
+
+[dependencies]
+civ-engine = { path = "../../../../engine" }
+serde_json = { version = "1.0", features = ["float_roundtrip"] }

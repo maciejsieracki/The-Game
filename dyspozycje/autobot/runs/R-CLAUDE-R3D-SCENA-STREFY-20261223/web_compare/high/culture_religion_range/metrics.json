@@ -1,0 +1,281 @@
+{
+  "full": {
+    "pixels": 256000,
+    "mae": 0.6471263020833333,
+    "rmse": 3.4289053540573753,
+    "badPct": 0.075390625,
+    "ssim": 0.9860786356208627,
+    "windows": 4000,
+    "partialWindows": 0
+  },
+  "masked": {
+    "pixels": 256000,
+    "mae": 0.6471263020833333,
+    "rmse": 3.4289053540573753,
+    "badPct": 0.075390625,
+    "ssim": 0.9860786356208627,
+    "windows": 4000,
+    "partialWindows": 0
+  },
+  "maskedPct": 0,
+  "thresholds": {
+    "maeMax": 8,
+    "badPctMax": 12,
+    "ssimMin": 0.9
+  },
+  "framePass": true,
+  "roi": [
+    {
+      "h": 92,
+      "label": "culture@10,8",
+      "w": 104,
+      "x": 252,
+      "y": 213,
+      "masked": {
+        "pixels": 9568,
+        "mae": 0.6244425863991081,
+        "rmse": 2.9859621396905807,
+        "badPct": 0,
+        "ssim": 0.9921358326269066,
+        "windows": 143,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 92,
+      "label": "culture@11,8",
+      "w": 105,
+      "x": 315,
+      "y": 213,
+      "masked": {
+        "pixels": 9660,
+        "mae": 1.0359213250517598,
+        "rmse": 5.348048411163043,
+        "badPct": 0.4865424430641822,
+        "ssim": 0.9768971720259468,
+        "windows": 143,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 83,
+      "label": "culture@11,7",
+      "w": 98,
+      "x": 286,
+      "y": 173,
+      "masked": {
+        "pixels": 8134,
+        "mae": 1.04893041553971,
+        "rmse": 4.182531063977798,
+        "badPct": 0.13523481681829358,
+        "ssim": 0.9820879418893086,
+        "windows": 120,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 83,
+      "label": "culture@10,7",
+      "w": 98,
+      "x": 227,
+      "y": 173,
+      "masked": {
+        "pixels": 8134,
+        "mae": 0.8667322350626998,
+        "rmse": 3.4159981734513365,
+        "badPct": 0.06147037128104254,
+        "ssim": 0.9834697143539727,
+        "windows": 120,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 92,
+      "label": "culture@9,8",
+      "w": 106,
+      "x": 188,
+      "y": 213,
+      "masked": {
+        "pixels": 9752,
+        "mae": 0.7687312004375171,
+        "rmse": 3.9750383298551144,
+        "badPct": 0.17432321575061527,
+        "ssim": 0.972171236695075,
+        "windows": 143,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 102,
+      "label": "culture@9,9",
+      "w": 113,
+      "x": 212,
+      "y": 259,
+      "masked": {
+        "pixels": 11526,
+        "mae": 0.6564578633813407,
+        "rmse": 4.439440253521856,
+        "badPct": 0.2776331771646712,
+        "ssim": 0.9785171294403228,
+        "windows": 168,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 102,
+      "label": "culture@10,9",
+      "w": 113,
+      "x": 281,
+      "y": 259,
+      "masked": {
+        "pixels": 11526,
+        "mae": 0.7358435999768639,
+        "rmse": 4.745626100832266,
+        "badPct": 0.39042165538781887,
+        "ssim": 0.9783796545681444,
+        "windows": 168,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 71,
+      "label": "religion@12,5",
+      "w": 87,
+      "x": 289,
+      "y": 108,
+      "masked": {
+        "pixels": 6177,
+        "mae": 0.9626571690680481,
+        "rmse": 3.641531580665131,
+        "badPct": 0,
+        "ssim": 0.9780786389653215,
+        "windows": 80,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 71,
+      "label": "religion@13,5",
+      "w": 88,
+      "x": 340,
+      "y": 108,
+      "masked": {
+        "pixels": 6248,
+        "mae": 1.1787772087067863,
+        "rmse": 4.771401458027426,
+        "badPct": 0.2560819462227913,
+        "ssim": 0.9708144747358691,
+        "windows": 88,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 65,
+      "label": "religion@13,4",
+      "w": 83,
+      "x": 315,
+      "y": 82,
+      "masked": {
+        "pixels": 5395,
+        "mae": 0.9286994130367624,
+        "rmse": 5.047779129748522,
+        "badPct": 0.5004633920296571,
+        "ssim": 0.9742375778985124,
+        "windows": 80,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 65,
+      "label": "religion@12,4",
+      "w": 82,
+      "x": 267,
+      "y": 82,
+      "masked": {
+        "pixels": 5330,
+        "mae": 1.0928705440900564,
+        "rmse": 5.2000084187164255,
+        "badPct": 0.37523452157598497,
+        "ssim": 0.9746102680027071,
+        "windows": 80,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 71,
+      "label": "religion@11,5",
+      "w": 87,
+      "x": 238,
+      "y": 108,
+      "masked": {
+        "pixels": 6177,
+        "mae": 0.9184069936862554,
+        "rmse": 3.658253405749938,
+        "badPct": 0.04856726566294318,
+        "ssim": 0.9762034820836867,
+        "windows": 80,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 76,
+      "label": "religion@11,6",
+      "w": 92,
+      "x": 260,
+      "y": 139,
+      "masked": {
+        "pixels": 6992,
+        "mae": 1.095156369183829,
+        "rmse": 3.5545895387106103,
+        "badPct": 0,
+        "ssim": 0.9773487402001044,
+        "windows": 99,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 76,
+      "label": "religion@12,6",
+      "w": 92,
+      "x": 315,
+      "y": 139,
+      "masked": {
+        "pixels": 6992,
+        "mae": 1.1599923722349352,
+        "rmse": 3.7658386593882507,
+        "badPct": 0,
+        "ssim": 0.976337502858102,
+        "windows": 99,
+        "partialWindows": 0
+      },
+      "pass": true
+    }
+  ],
+  "roiMissing": false,
+  "roiPass": true,
+  "reference": {
+    "expected": "llvmpipe",
+    "quality": "high",
+    "angle": "gl-egl",
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL ES 3.2)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "samples": 4,
+    "antialias": true,
+    "problems": [],
+    "pass": true
+  },
+  "pass": true
+}

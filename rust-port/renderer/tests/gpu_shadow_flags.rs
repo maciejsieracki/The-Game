@@ -16,6 +16,11 @@
 
 use std::io::Write as _;
 
+use civ_renderer::cities::overlay::okolica::{
+    build_city_okolica_overlay, CityOkolicaOverlayParams, OkolicaMap, TileYield,
+};
+use civ_renderer::cities::overlay::worker_field::{build_worker_field_overlay, render_worker_icon};
+use civ_renderer::decor::placement::desert::{place_desert, DesertHexInput};
 use civ_renderer::gpu::draw::render_batches_cached;
 use civ_renderer::gpu::effects::{
     shadow_scene_key, web_shadow_flags, ShadowFlags, ShadowMapCache, WEB_SHADOW_FLAGS,
@@ -23,8 +28,20 @@ use civ_renderer::gpu::effects::{
 use civ_renderer::gpu::{
     casts_shadow, receives_shadow, render_batches_with, BatchMaterial, BatchTopology, FaceSide,
     FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier, RgbaImage, SceneLights,
+    SiegeBatchCache,
+};
+use civ_renderer::gpu::{desert_batches, overlay_group_batches, wonder_batches, SpriteDraw};
+use civ_renderer::models::misc::range::{
+    build_range_overlay_group_game, CULTURE_RANGE_STYLE, RELIGION_RANGE_STYLE,
+};
+use civ_renderer::models::misc::{HexKeySet, OverlayMap};
+use civ_renderer::models::wonders::{
+    PlacedWonder, WonderRenderOptions, WonderRenderer, WONDER_MODEL_IDS,
 };
 use civ_renderer::pick::camera::PickCamera;
+use civ_renderer::pick::hex::HexCoord;
+use civ_renderer::pick::terrain::Terrain;
+use civ_renderer::pick::three::{Mat4, Quat, Vec3};
 
 const WIDTH: u32 = 320;
 const HEIGHT: u32 = 240;
@@ -159,12 +176,30 @@ fn flag_table_matches_web_pin() {
         ("improvement:", true, true, "render/mergeDecor.ts:143-144"),
         ("deposit:", true, true, "render/mergeDecor.ts:143-144"),
         ("village:", true, true, "render/mergeDecor.ts:143-144"),
-        ("wonder:", true, true, "render/wonderModels.ts:38-39"),
+        (
+            "dune#",
+            true,
+            false,
+            "render/mapRenderStyle.ts:1935 (buildStyleDune)",
+        ),
+        ("oasis#", true, true, "render/mergeDecor.ts:143-144"),
+        (
+            "wonder:",
+            true,
+            true,
+            "render/wonderModels.ts:38-39,49,59,278 (node flags)",
+        ),
         (
             "city:",
             true,
             false,
             "render/miasto-kamien.ts:106,120,133 / miasto-braz.ts:116,130,143 (node flags)",
+        ),
+        (
+            "siege:",
+            true,
+            false,
+            "render/siegeCampModels.ts:22,26,47,53,58,80,93,112 (node flags)",
         ),
         (
             "unit:",
@@ -225,7 +260,7 @@ fn flag_table_matches_web_pin() {
         .iter()
         .filter(|r| r.per_node)
         .map(|r| r.prefix)
-        .eq(["city:"]));
+        .eq(["wonder:", "city:", "siege:"]));
     // Lit opaque batches follow the table; unknown labels keep the old rule.
     assert!(!casts_shadow(&plate("unit:u1#3", 0.0)));
     assert!(!receives_shadow(&plate("unit:u1#3", 0.0)));
@@ -233,6 +268,216 @@ fn flag_table_matches_web_pin() {
     assert!(receives_shadow(&plate("coast:sand", 0.0)));
     assert!(casts_shadow(&plate("wonder:w@1,2#0", 0.0)));
     assert!(casts_shadow(&plate("ground", 0.0)) && receives_shadow(&plate("ground", 0.0)));
+}
+
+/// `castShadow` / `receiveShadow` per mesh of `buildWonderModel(id, {ruin:
+/// false})` of the pin (counted in the web module, `wonderModels.ts`): meshes
+/// that cast and receive (`box`), only cast (`cyl`, `cone`), only receive (the
+/// colosseum arena). R-CLAUDE-R3D-D1-CIENIE-HIGH-ROI-20261223: with one flag
+/// pair for the whole wonder the round platforms of `roquepertuse` and
+/// `osada_aschaffenburg` received the shadows of their palisades.
+const WONDER_FLAGS: [(&str, usize, usize, usize); 19] = [
+    ("piramidy", 2, 2, 0),
+    ("wielka_stela", 4, 1, 0),
+    ("wiszace_ogrody", 11, 0, 0),
+    ("wyrocznia", 8, 2, 0),
+    ("roquepertuse", 27, 24, 0),
+    ("stupa_sanchi", 3, 3, 0),
+    ("petra", 4, 2, 0),
+    ("hamonga", 5, 0, 0),
+    ("kolos", 19, 2, 0),
+    ("osada_aschaffenburg", 28, 28, 0),
+    ("ziggurat", 11, 0, 0),
+    ("mundo_perdido", 5, 0, 0),
+    ("terakotowa_armia", 18, 0, 0),
+    ("koloseum", 217, 0, 1),
+    ("dur_sharrukin", 8, 1, 0),
+    ("brama_narodow", 8, 0, 0),
+    ("palac_weiyang", 8, 0, 0),
+    ("yerkapi", 6, 0, 0),
+    ("posag_peruna", 6, 0, 0),
+];
+
+#[test]
+fn wonder_batches_keep_the_flags_of_each_web_mesh() {
+    let mut r = WonderRenderer::new([(HexCoord::new(1, 2), Terrain::Laka)]);
+    assert_eq!(WONDER_FLAGS.map(|w| w.0), WONDER_MODEL_IDS);
+    for (id, both, cast_only, receive_only) in WONDER_FLAGS {
+        let placed = PlacedWonder {
+            wonder_id: id.to_owned(),
+            q: 1,
+            r: 2,
+            owner_id: 0,
+            ruin: false,
+        };
+        r.sync(&[placed], WonderRenderOptions::default());
+        let mut got = (0, 0, 0);
+        for b in wonder_batches(&r) {
+            match (casts_shadow(&b), receives_shadow(&b)) {
+                (true, true) => got.0 += 1,
+                (true, false) => got.1 += 1,
+                (false, true) => got.2 += 1,
+                (false, false) => panic!("{}: neither casts nor receives", b.label),
+            }
+        }
+        assert_eq!(got, (both, cast_only, receive_only), "{id}");
+    }
+}
+
+/// Dune (`buildStyleDune`, one mesh, not collapsed): casts only; oasis
+/// (collapsed by `scene.ts:2796-2830`): casts and receives.
+#[test]
+fn desert_batches_keep_the_web_flags() {
+    let hexes: Vec<DesertHexInput> = (0..400)
+        .map(|i| DesertHexInput {
+            coord: HexCoord::new(i % 20, i / 20),
+            terrain: Terrain::Pustynia,
+        })
+        .collect();
+    let batches = desert_batches(&place_desert(20_261_221, &hexes), None);
+    let (dunes, oases): (Vec<_>, Vec<_>) =
+        batches.iter().partition(|b| b.label.starts_with("dune#"));
+    assert!(!dunes.is_empty() && !oases.is_empty());
+    assert!(dunes.iter().all(|b| casts_shadow(b) && !receives_shadow(b)));
+    assert!(oases.iter().all(|b| casts_shadow(b) && receives_shadow(b)));
+}
+
+/// Siege camp (`buildSiegeCampGroup`, not collapsed by `siegeMarker.ts`): the
+/// pin sets `castShadow` alone, on the bodies and heads of the 4 soldiers, the
+/// 2 tents, the body / roof / beam of the ram and the tower and ramp of the
+/// siege tower (`siegeCampModels.ts:22-112`). Helmets, spears, wheels, ram
+/// head, floors and tower roof, the disc and the ring set neither flag.
+#[test]
+fn siege_batches_keep_the_flags_of_each_web_mesh() {
+    use civ_renderer::models::misc::siege::{
+        SiegeMachineKind, SiegeMarkerRenderer, SiegeMarkerSyncOptions,
+    };
+    // (machines of the camp, meshes that cast only, meshes without a flag);
+    // no machine = the default ram of the web.
+    let cases: [(&[SiegeMachineKind], usize, usize); 4] = [
+        (&[], 4 * 2 + 2 + 3, 4 * 2 + 5 + 2),
+        (&[SiegeMachineKind::Taran], 4 * 2 + 2 + 3, 4 * 2 + 5 + 2),
+        (&[SiegeMachineKind::Wieza], 4 * 2 + 2 + 2, 4 * 2 + 8 + 2),
+        (
+            &[SiegeMachineKind::Taran, SiegeMachineKind::Wieza],
+            4 * 2 + 2 + 3 + 2,
+            4 * 2 + 5 + 8 + 2,
+        ),
+    ];
+    for (machines, cast_only, unflagged) in cases {
+        let mut sieges = SiegeMarkerRenderer::new();
+        sieges.sync(
+            &["c1".to_owned()],
+            &[("c1".to_owned(), (3.0, 4.0))],
+            &|_, _| 0.46,
+            &SiegeMarkerSyncOptions {
+                camp_hexes_by_city: vec![("c1".to_owned(), vec!["4,4".to_owned()])],
+                machines_by_camp_hex: vec![("4,4".to_owned(), machines.to_vec())],
+                ..SiegeMarkerSyncOptions::default()
+            },
+        );
+        let batches = SiegeBatchCache::new()
+            .batches(&sieges, &camera(), WIDTH, HEIGHT)
+            .expect("siege batches");
+        let (sprites, meshes): (Vec<_>, Vec<_>) =
+            batches.iter().partition(|b| b.label.contains("/sprite#"));
+        assert_eq!(sprites.len(), 1);
+        assert!(!casts_shadow(sprites[0]) && !receives_shadow(sprites[0]));
+        assert!(meshes.iter().all(|b| b.label.starts_with("siege:c1#")));
+        let cast = meshes.iter().filter(|b| casts_shadow(b)).count();
+        let receive = meshes.iter().filter(|b| receives_shadow(b)).count();
+        assert_eq!(
+            (cast, receive, meshes.len()),
+            (cast_only, 0, cast_only + unflagged),
+            "{machines:?}"
+        );
+    }
+}
+
+/// The overlays of the web_compare scenes `culture_religion_range`,
+/// `city_okolica` and `worker_fields` have no row in [`WEB_SHADOW_FLAGS`] and
+/// need none: the web sets neither flag on them (no `castShadow` /
+/// `receiveShadow` in `rangeOverlay.ts`, `cityOkolicaOverlay.ts`,
+/// `workerFieldOverlay.ts`) and the batches are unlit, so they fail the
+/// "lit, opaque triangles" rule. (`shore` draws `coast:` layers, which have a
+/// row.)
+#[test]
+fn overlay_batches_neither_cast_nor_receive() {
+    let map = OverlayMap {
+        hexes: (0..25).map(|i| ((i % 5, i / 5), Terrain::Laka)).collect(),
+        seed: Some(1.0),
+    };
+    let keys = HexKeySet::new(&[(2, 2), (3, 2)]);
+    let mut batches = Vec::new();
+    for (style, label) in [
+        (&CULTURE_RANGE_STYLE, "culture-range"),
+        (&RELIGION_RANGE_STYLE, "religion-range"),
+    ] {
+        let g = build_range_overlay_group_game(&map, &keys, style);
+        batches.push((label, overlay_group_batches(&g, label)));
+    }
+    let okolica_map = OkolicaMap {
+        map: map.clone(),
+        covering_improvement: std::collections::HashSet::new(),
+    };
+    let yield_of = |_: i32, _: i32| TileYield {
+        zywnosc: Some(2.0),
+        praca: Some(1.0),
+        handel: Some(1.0),
+    };
+    let params = CityOkolicaOverlayParams {
+        city_q: 2,
+        city_r: 2,
+        range: 1.0,
+        worked_keys: &keys,
+        yield_of: &yield_of,
+        show_yields: None,
+        owner_id: Some(0.0),
+    };
+    let okolica = build_city_okolica_overlay(&okolica_map, &params).expect("okolica overlay");
+    let worked = okolica.worked.as_ref().expect("worked tint");
+    for (g, label) in [
+        (&okolica.range, "okolica-range"),
+        (&okolica.center, "okolica-city-center"),
+        (worked, "okolica-worked"),
+    ] {
+        batches.push((label, overlay_group_batches(g, label)));
+    }
+    let rotation = Quat {
+        x: 0.0,
+        y: 0.0,
+        z: 0.0,
+        w: 1.0,
+    };
+    let identity = Mat4::compose(Vec3::new(0.0, 0.0, 0.0), rotation, Vec3::new(1.0, 1.0, 1.0));
+    let world = camera().matrices(f64::from(WIDTH), f64::from(HEIGHT)).world;
+    let yields: Vec<MeshBatch> = okolica
+        .yields
+        .iter()
+        .flatten()
+        .map(|l| {
+            SpriteDraw::from_overlay("okolica-yield", &l.sprite, &identity, &l.texture)
+                .batch_for_camera_world(&world)
+        })
+        .collect();
+    batches.push(("okolica-yield", yields));
+    let icon = render_worker_icon(0.0, 0.0).expect("worker icon");
+    let workers: Vec<MeshBatch> = build_worker_field_overlay(&map, &[((2, 2), 0.0)], 0.0)
+        .sprites
+        .iter()
+        .map(|s| {
+            SpriteDraw::from_overlay("worker", s, &identity, &icon).batch_for_camera_world(&world)
+        })
+        .collect();
+    batches.push(("worker", workers));
+    for (family, group) in &batches {
+        assert!(!group.is_empty(), "{family}: no batch");
+        for b in group {
+            assert_eq!(web_shadow_flags(&b.label), None, "{}", b.label);
+            assert!(b.material.shading.is_unlit(), "{}: lit", b.label);
+            assert!(!casts_shadow(b) && !receives_shadow(b), "{}", b.label);
+        }
+    }
 }
 
 #[test]

@@ -1,0 +1,769 @@
+// Tests for check-new-code-en.mjs. Run: node --test tools/i18n/check-new-code-en.test.mjs
+// Every fixture is built in a throwaway git repository created with mkdtemp.
+// Polish letters are written as \u escapes so this file passes its own check.
+
+import { after, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  EXCLUSIONS, LintError, RENAME_LIMIT, SCOPE_PATHSPECS, forEachLine, git as runGit, outOfScopeReason,
+  parseUnifiedDiff, rangeDiffArgs, renamePartnerPathspecs, toLintError, unquoteGitPath,
+} from './check-new-code-en.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const SCRIPT = path.join(HERE, 'check-new-code-en.mjs');
+const ZERO_SHA = '0'.repeat(40);
+
+// Polish text (ASCII-only in this source).
+const PL_COMMENT = '// Obs\u0142uga gracza\n';
+const PL_LITERAL = 'const label = "Zr\u00F3b ruch";\n';
+const CLEAN_RS = 'pub fn tura() -> u32 { 1 }\n';
+const CLEAN_JS = 'export const tura = 1;\n';
+
+function git(repo, args) {
+  const result = spawnSync(
+    'git',
+    ['-C', repo, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+      '-c', 'commit.gpgsign=false', ...args],
+    { encoding: 'utf8' },
+  );
+  if (result.status !== 0) {
+    throw new Error(`git ${args.join(' ')} failed: ${result.stderr}`);
+  }
+  return result.stdout.trim();
+}
+
+// Every temporary directory is recorded here and removed after the run.
+const tempDirs = [];
+after(() => {
+  for (const dir of tempDirs) {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+function tempDir(prefix) {
+  const dir = mkdtempSync(path.join(tmpdir(), prefix));
+  tempDirs.push(dir);
+  return dir;
+}
+
+function makeRepo() {
+  const dir = tempDir('new-code-en-');
+  git(dir, ['init', '-q', '-b', 'main']);
+  return dir;
+}
+
+// Writes files, removes the listed paths, commits everything, returns the SHA.
+function commit(repo, files, message, removed = []) {
+  for (const [rel, content] of Object.entries(files)) {
+    const abs = path.join(repo, rel);
+    mkdirSync(path.dirname(abs), { recursive: true });
+    writeFileSync(abs, content);
+  }
+  for (const rel of removed) {
+    rmSync(path.join(repo, rel), { force: true });
+  }
+  git(repo, ['add', '-A']);
+  git(repo, ['commit', '-q', '--allow-empty', '-m', message]);
+  return git(repo, ['rev-parse', 'HEAD']);
+}
+
+function lint(repo, args) {
+  const result = spawnSync(process.execPath, [SCRIPT, '--repo', repo, ...args], { encoding: 'utf8' });
+  return { code: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
+function lintJson(repo, args) {
+  const result = lint(repo, [...args, '--json']);
+  return { code: result.code, stderr: result.stderr, ...(result.stdout ? JSON.parse(result.stdout) : {}) };
+}
+
+test('exclusion table: every entry has an id and a reason', () => {
+  for (const entry of [...EXCLUSIONS.paths, ...EXCLUSIONS.lines]) {
+    assert.ok(entry.id, 'entry needs an id');
+    assert.ok(entry.reason && entry.reason.length > 10, `entry ${entry.id} needs a reason`);
+  }
+});
+
+test('hit: Polish comment in new in-scope code, warn mode exits 0 with annotation', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'rust-port/engine/src/lib.rs': CLEAN_RS }, 'base');
+  commit(repo, { 'rust-port/engine/src/lib.rs': CLEAN_RS + PL_COMMENT }, 'add comment');
+
+  const run = lint(repo, ['--base', base]);
+  assert.equal(run.code, 0);
+  assert.match(run.stdout, /^::warning file=rust-port\/engine\/src\/lib\.rs,line=2,title=/m);
+
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.hits.length, 1);
+  assert.equal(json.hits[0].file, 'rust-port/engine/src/lib.rs');
+  assert.equal(json.hits[0].line, 2);
+  assert.equal(json.hits[0].kind, 'comment');
+});
+
+test('hit: error mode exits 1 with error annotation, clean diff exits 0', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/i18n/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, { 'tools/i18n/a.mjs': CLEAN_JS + PL_LITERAL }, 'literal');
+  const hit = lint(repo, ['--base', base, '--mode', 'error']);
+  assert.equal(hit.code, 1);
+  assert.match(hit.stdout, /^::error file=tools\/i18n\/a\.mjs,line=2/m);
+
+  const clean = makeRepo();
+  const cleanBase = commit(clean, { 'tools/i18n/a.mjs': CLEAN_JS }, 'base');
+  commit(clean, { 'tools/i18n/a.mjs': CLEAN_JS + 'export const x = 2;\n' }, 'clean');
+  const ok = lint(clean, ['--base', cleanBase, '--mode', 'error']);
+  assert.equal(ok.code, 0);
+  assert.match(ok.stdout, /0 hit\(s\)/);
+});
+
+test('hit: literal is reported as code-or-literal, clean lines are checked but not hit', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'src-tauri/src/a.rs': CLEAN_RS }, 'base');
+  commit(repo, { 'src-tauri/src/a.rs': CLEAN_RS + PL_LITERAL }, 'literal');
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.hits.length, 1);
+  assert.equal(json.hits[0].kind, 'code-or-literal');
+  assert.ok(json.inScopeAddedLines >= 1);
+});
+
+test('scope: .sh and .yml under tools/ and .github/ are checked', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'seed.txt': 'x\n' }, 'base');
+  commit(repo, {
+    'tools/run.sh': `# Uruchomi\u0107 test\n`,
+    '.github/workflows/x.yml': `# Obs\u0142uga\n`,
+  }, 'scripts');
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.hits.length, 2);
+});
+
+// [expected reason from outOfScopeReason, file]. The reason names the exclusion
+// id, so a test fails if a file is excluded by a different rule than intended.
+const PATH_EXCLUSIONS = [
+  ['excluded: outside-port-scope', 'gra/src/a.ts'],
+  ['excluded: outside-port-scope', 'dyspozycje/tools/a.mjs'],
+  ['excluded: outside-port-scope', 'docs/guide/a.mjs'],
+  ['excluded: locales', 'rust-port/i18n/locales/pl.mjs'],
+  ['excluded: fixtures-and-vectors', 'rust-port/engine/tests/fixtures/v.rs'],
+  ['excluded: fixtures-and-vectors', 'rust-port/renderer/tests/repin3d_fixtures/x.ts'],
+  ['excluded: fixtures-and-vectors', 'tools/i18n/vectors/v.mjs'],
+  ['excluded: fixtures-and-vectors', 'rust-port/engine/tests/p6_m08_vectors/gen_m08_vectors.mjs'],
+  ['excluded: fixtures-and-vectors', 'rust-port/engine/tests/p6_repin_unit_replace_vectors/x.rs'],
+  ['excluded: pinned-web-copies', 'tools/pin-manifest.mjs'],
+  ['excluded: pinned-web-copies', 'rust-port/pinned/copy.rs'],
+  ['outside scope directories', 'src/app.ts'],
+  ['extension not in scope list', 'tools/data.json'],
+  ['extension not in scope list', 'rust-port/engine/README.md'],
+];
+
+for (const [reason, file] of PATH_EXCLUSIONS) {
+  const id = reason.replace(/^excluded: /, '');
+  test(`exclusion ${id}: ${file} is not scanned (reason: ${reason})`, () => {
+    assert.equal(outOfScopeReason(file), reason);
+    const repo = makeRepo();
+    const base = commit(repo, { 'seed.txt': 'x\n' }, 'base');
+    commit(repo, { [file]: PL_COMMENT + PL_LITERAL }, 'excluded file');
+    const json = lintJson(repo, ['--base', base]);
+    assert.equal(json.exitCode, 0);
+    assert.equal(json.hits.length, 0);
+    assert.equal(json.inScopeAddedLines, 0);
+  });
+}
+
+// Git C-quotes paths with a quote, a backslash, a TAB or a control character
+// even with core.quotePath=false. Such files must be scanned, not skipped.
+test('C-quoted paths: quote, backslash and TAB in file names are scanned', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'seed.txt': 'x\n' }, 'base');
+  commit(repo, {
+    'tools/a"b.mjs': PL_COMMENT,
+    'tools/back\\slash.mjs': PL_COMMENT,
+    'tools/tab\tx.mjs': PL_COMMENT,
+  }, 'quoted names');
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.scannedFiles, 3);
+  assert.equal(json.hits.length, 3);
+  assert.deepEqual(json.hits.map((hit) => hit.file).sort(), ['tools/a"b.mjs', 'tools/back\\slash.mjs', 'tools/tab\tx.mjs'].sort());
+});
+
+test('unquoteGitPath: undoes C-style quoting and returns plain paths unchanged', () => {
+  assert.equal(unquoteGitPath('"b/tools/a\\"b.mjs"'), 'b/tools/a"b.mjs');
+  assert.equal(unquoteGitPath('"b/tools/back\\\\slash.mjs"'), 'b/tools/back\\slash.mjs');
+  assert.equal(unquoteGitPath('"b/tools/tab\\tx.mjs"'), 'b/tools/tab\tx.mjs');
+  // Octal escapes are UTF-8 bytes: \303\263 is the letter o with acute (U+00F3).
+  assert.equal(unquoteGitPath('"b/tools/\\303\\263.mjs"'), 'b/tools/\u00F3.mjs');
+  assert.equal(unquoteGitPath('b/tools/plain.mjs'), 'b/tools/plain.mjs');
+});
+
+test('control: the same content in an in-scope path is a hit', () => {
+  assert.equal(outOfScopeReason('rust-port/i18n/pl.mjs'), null);
+  const repo = makeRepo();
+  const base = commit(repo, { 'seed.txt': 'x\n' }, 'base');
+  commit(repo, { 'rust-port/i18n/pl.mjs': PL_COMMENT + PL_LITERAL }, 'in scope');
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.hits.length, 2);
+});
+
+test('line exclusion: web citation skips the line and is counted', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + '// web: Obs\u0142uga gracza\n' }, 'web');
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.hits.length, 0);
+  assert.equal(json.webSkipped, 1);
+});
+
+test('line exclusion: web citation is recognized after #, -- and /* comment markers too', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.sh': 'echo ok\n', 'tools/b.yml': 'a: 1\n', 'tools/c.mjs': CLEAN_JS }, 'base');
+  commit(repo, {
+    'tools/a.sh': 'echo ok\n# web: Obs\u0142uga gracza\n',
+    'tools/b.yml': 'a: 1\n-- web: Obs\u0142uga gracza\n',
+    'tools/c.mjs': CLEAN_JS + '/* web: Obs\u0142uga gracza */\n',
+  }, 'web forms');
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.hits.length, 0);
+  assert.equal(json.webSkipped, 3);
+});
+
+test('line exclusion: i18n-allow with a reason skips the line and records the reason', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, {
+    'tools/a.mjs': CLEAN_JS + '// Obs\u0142uga // i18n-allow: legacy save-file key\n',
+  }, 'allowed');
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.hits.length, 0);
+  assert.equal(json.allowed.length, 1);
+  assert.equal(json.allowed[0].reason, 'legacy save-file key');
+});
+
+test('line exclusion: i18n-allow without a reason does not exempt the line', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + '// Obs\u0142uga // i18n-allow:\n' }, 'no reason');
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.hits.length, 1);
+  assert.equal(json.allowed.length, 0);
+});
+
+test('K4 new branch: zero base without --fallback-base fails loudly', () => {
+  const repo = makeRepo();
+  commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  const run = lint(repo, ['--base', ZERO_SHA]);
+  assert.equal(run.code, 2);
+  assert.match(run.stderr, /all zeros/);
+});
+
+test('K4 new branch: zero base with --fallback-base lints only the branch own lines', () => {
+  const repo = makeRepo();
+  const main = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main');
+  git(repo, ['checkout', '-q', '-b', 'feature']);
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'feature hit');
+  const json = lintJson(repo, ['--base', ZERO_SHA, '--fallback-base', main]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.hits.length, 1);
+  assert.equal(json.mergeBase, main);
+  assert.match(json.notes[0], /fallback base/);
+});
+
+test('K4 base ahead of head (rewound push): exit 0, empty range, note says base is ahead', () => {
+  const repo = makeRepo();
+  const first = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'first');
+  const second = commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'second, Polish comment');
+  const json = lintJson(repo, ['--base', second, '--head', first]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.hits.length, 0);
+  assert.equal(json.inScopeAddedLines, 0);
+  assert.equal(json.mergeBase, first);
+  assert.match(json.notes[0], /is ahead of head/);
+  const same = lintJson(repo, ['--base', first, '--head', first]);
+  assert.equal(same.exitCode, 0);
+  assert.equal(same.notes.length, 0, 'base equal to head is an empty range without a note');
+});
+
+test('K4 rename without content change: no hits, even if the Polish line predates the base', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'rust-port/engine/src/a.rs': CLEAN_RS + PL_COMMENT }, 'base');
+  commit(repo, { 'rust-port/engine/src/b.rs': CLEAN_RS + PL_COMMENT }, 'rename', ['rust-port/engine/src/a.rs']);
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.hits.length, 0);
+  assert.equal(json.inScopeAddedLines, 0);
+});
+
+test('K4 rename with a changed Polish line: only the changed line is a hit, under the new path', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'rust-port/engine/src/a.rs': CLEAN_RS + PL_COMMENT }, 'base');
+  commit(repo, {
+    'rust-port/engine/src/b.rs': CLEAN_RS + '// Obs\u0142ugi gracza (zmiana)\n',
+  }, 'rename and edit', ['rust-port/engine/src/a.rs']);
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.hits.length, 1);
+  assert.equal(json.hits[0].file, 'rust-port/engine/src/b.rs');
+  assert.equal(json.hits[0].line, 2);
+});
+
+test('K4 moved line between files is not new and is not a hit', () => {
+  const repo = makeRepo();
+  const base = commit(repo, {
+    'rust-port/engine/src/a.rs': CLEAN_RS + PL_COMMENT,
+    'rust-port/engine/src/b.rs': 'pub fn b() {}\n',
+  }, 'base');
+  commit(repo, {
+    'rust-port/engine/src/a.rs': CLEAN_RS,
+    'rust-port/engine/src/b.rs': 'pub fn b() {}\n' + PL_COMMENT,
+  }, 'move');
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.hits.length, 0);
+  assert.equal(json.movedSkipped, 1);
+});
+
+test('K4 line removed from an excluded file is not a move: the same text added to code is a hit', () => {
+  const repo = makeRepo();
+  const base = commit(repo, {
+    'rust-port/i18n/locales/pl.mjs': PL_COMMENT,
+    'tools/a.mjs': CLEAN_JS,
+  }, 'base');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'copy from locales into code', ['rust-port/i18n/locales/pl.mjs']);
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.movedSkipped, 0);
+  assert.deepEqual(json.hits.map((hit) => [hit.file, hit.line]), [['tools/a.mjs', 2]]);
+});
+
+test('K4 line removed from a deleted in-scope file is a move: not a hit', () => {
+  const repo = makeRepo();
+  const base = commit(repo, {
+    'tools/old.mjs': PL_COMMENT + CLEAN_JS,
+  }, 'base');
+  commit(repo, { 'tools/new.mjs': CLEAN_JS + PL_COMMENT }, 'moved to a new file', ['tools/old.mjs']);
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.hits.length, 0);
+  assert.equal(json.movedSkipped, 1);
+});
+
+test('K4 merge, PR base (base = main tip): a Polish line already on main is not re-reported', () => {
+  const repo = makeRepo();
+  commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'feature']);
+  commit(repo, { 'tools/feature.mjs': CLEAN_JS }, 'feature clean');
+  git(repo, ['checkout', '-q', 'main']);
+  const mainTip = commit(repo, { 'tools/main.mjs': CLEAN_JS + PL_COMMENT }, 'main hit');
+  git(repo, ['checkout', '-q', 'feature']);
+  git(repo, ['merge', '-q', '--no-edit', 'main']);
+  const json = lintJson(repo, ['--base', mainTip, '--head', 'HEAD']);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.hits.length, 0);
+  assert.equal(json.inScopeAddedLines, 1);
+});
+
+test('K4 merge, push (base = pre-merge tip): merged-in main line is reported without --default-branch', () => {
+  const repo = makeRepo();
+  commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'feature']);
+  const preMergeTip = commit(repo, { 'tools/feature.mjs': CLEAN_JS }, 'feature clean');
+  git(repo, ['checkout', '-q', 'main']);
+  commit(repo, { 'tools/main.mjs': CLEAN_JS + PL_COMMENT }, 'main hit');
+  git(repo, ['checkout', '-q', 'feature']);
+  git(repo, ['merge', '-q', '--no-edit', 'main']);
+  commit(repo, { 'tools/feature.mjs': CLEAN_JS + PL_LITERAL }, 'feature hit');
+
+  const json = lintJson(repo, ['--base', preMergeTip]);
+  assert.equal(json.exitCode, 0);
+  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/feature.mjs', 'tools/main.mjs']);
+});
+
+test('K4 merge, push (base = pre-merge tip): with --default-branch the merged-in line is not reported', () => {
+  const repo = makeRepo();
+  commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'feature']);
+  const preMergeTip = commit(repo, { 'tools/feature.mjs': CLEAN_JS }, 'feature clean');
+  git(repo, ['checkout', '-q', 'main']);
+  commit(repo, { 'tools/main.mjs': CLEAN_JS + PL_COMMENT }, 'main hit');
+  git(repo, ['checkout', '-q', 'feature']);
+  git(repo, ['merge', '-q', '--no-edit', 'main']);
+  commit(repo, { 'tools/feature.mjs': CLEAN_JS + PL_LITERAL }, 'feature hit');
+
+  const json = lintJson(repo, ['--base', preMergeTip, '--default-branch', 'main']);
+  assert.equal(json.exitCode, 0);
+  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/feature.mjs']);
+  assert.match(json.notes[0], /contains a merge; linting against merge-base with main/);
+});
+
+test('K4 merge: --default-branch on a range without a merge changes nothing', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'hit');
+  const json = lintJson(repo, ['--base', base, '--default-branch', 'main']);
+  assert.equal(json.hits.length, 1);
+  assert.equal(json.notes.length, 0);
+});
+
+test('K4 merge, push to the default branch (default = head): a direct main commit is still checked', () => {
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'feature']);
+  commit(repo, { 'tools/feature.mjs': CLEAN_JS }, 'feature clean');
+  git(repo, ['checkout', '-q', 'main']);
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'direct main commit');
+  git(repo, ['merge', '-q', '--no-edit', 'feature']);
+
+  // CI push: origin/main is the head itself, so the anchor must fall back to base.
+  const json = lintJson(repo, ['--base', root, '--default-branch', 'main']);
+  assert.equal(json.exitCode, 0);
+  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/a.mjs']);
+  assert.equal(json.hits[0].line, 2);
+  assert.match(json.notes[0], /already contains head; linting against base/);
+});
+
+test('K4 merge, push to the default branch: a feature hit merged into main is reported again (duplicate, by design)', () => {
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'feature']);
+  commit(repo, { 'tools/feature.mjs': CLEAN_JS + PL_COMMENT }, 'feature hit');
+  git(repo, ['checkout', '-q', 'main']);
+  commit(repo, { 'tools/main.mjs': CLEAN_JS }, 'direct main commit');
+  git(repo, ['merge', '-q', '--no-edit', 'feature']);
+
+  // The pull request already reported tools/feature.mjs:2. The push run starts
+  // at base, so the same line is reported again: a duplicate, never a miss.
+  const json = lintJson(repo, ['--base', root, '--default-branch', 'main']);
+  assert.equal(json.exitCode, 0);
+  assert.deepEqual(json.hits.map((hit) => [hit.file, hit.line]), [['tools/feature.mjs', 2]]);
+  assert.match(json.notes[0], /Lines merged in from other branches are reported again/);
+});
+
+test('K4 shallow clone: base missing from the clone fails loudly', () => {
+  const src = makeRepo();
+  const first = commit(src, { 'tools/a.mjs': CLEAN_JS }, 'first');
+  commit(src, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'second');
+  const parent = path.join(tempDir('new-code-en-clone-'), 'clone');
+  const cloned = spawnSync('git', ['clone', '-q', '--depth', '1', `file://${src}`, parent], { encoding: 'utf8' });
+  assert.equal(cloned.status, 0, cloned.stderr);
+
+  const run = lint(parent, ['--base', first]);
+  assert.equal(run.code, 2);
+  assert.match(run.stderr, /not a commit in this clone/);
+  assert.equal(run.stdout, '');
+});
+
+test('K4 shallow clone: disjoint history yields a no-merge-base error, not success', () => {
+  const main = makeRepo();
+  commit(main, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  commit(main, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'main tip');
+  const other = makeRepo();
+  commit(other, { 'tools/o.mjs': CLEAN_JS }, 'unrelated root');
+
+  const parent = path.join(tempDir('new-code-en-clone-'), 'clone');
+  const cloned = spawnSync('git', ['clone', '-q', '--depth', '1', `file://${main}`, parent], { encoding: 'utf8' });
+  assert.equal(cloned.status, 0, cloned.stderr);
+  const fetched = spawnSync(
+    'git', ['-C', parent, 'fetch', '-q', '--depth', '1', `file://${other}`, 'main:refs/remotes/origin/other'],
+    { encoding: 'utf8' },
+  );
+  assert.equal(fetched.status, 0, fetched.stderr);
+
+  const run = lint(parent, ['--base', 'refs/remotes/origin/other']);
+  assert.equal(run.code, 2);
+  assert.match(run.stderr, /no merge base/);
+});
+
+test('usage errors exit 2: bad mode, unknown argument, missing base, not a repository', () => {
+  const repo = makeRepo();
+  commit(repo, { 'seed.txt': 'x\n' }, 'base');
+  const badMode = lint(repo, ['--base', 'HEAD', '--mode', 'loud']);
+  assert.equal(badMode.code, 2);
+  assert.match(badMode.stderr, /--mode must be/);
+
+  const unknown = lint(repo, ['--base', 'HEAD', '--frobnicate']);
+  assert.equal(unknown.code, 2);
+  assert.match(unknown.stderr, /unknown argument/);
+
+  const noBase = lint(repo, []);
+  assert.equal(noBase.code, 2);
+  assert.match(noBase.stderr, /--base is required/);
+
+  const notRepo = tempDir('new-code-en-plain-');
+  const plain = lint(notRepo, ['--base', 'HEAD']);
+  assert.equal(plain.code, 2);
+  assert.match(plain.stderr, /not a git work tree|not a commit/);
+});
+
+test('parseUnifiedDiff: header lines are not content, deleted files add nothing', () => {
+  const diff = [
+    'diff --git a/tools/x.sh b/tools/x.sh',
+    '--- a/tools/x.sh',
+    '+++ b/tools/x.sh',
+    '@@ -3,2 +3,1 @@',
+    '--- old comment',
+    '+new line',
+    'diff --git a/tools/gone.mjs b/tools/gone.mjs',
+    '--- a/tools/gone.mjs',
+    '+++ /dev/null',
+    '@@ -1 +0,0 @@',
+    '-removed',
+  ].join('\n');
+  const parsed = parseUnifiedDiff(diff);
+  assert.deepEqual(parsed.added, [{ file: 'tools/x.sh', line: 3, text: 'new line' }]);
+  assert.deepEqual(parsed.removed.map((r) => r.text), ['-- old comment', 'removed']);
+});
+
+test('parseUnifiedDiff: a path with a space loses the TAB git appends to the +++ line', () => {
+  const diff = [
+    'diff --git a/tools/sub dir/a.mjs b/tools/sub dir/a.mjs',
+    '--- a/tools/sub dir/a.mjs',
+    '+++ b/tools/sub dir/a.mjs\t',
+    '@@ -0,0 +1 @@',
+    '+x',
+  ].join('\n');
+  assert.deepEqual(parseUnifiedDiff(diff).added, [{ file: 'tools/sub dir/a.mjs', line: 1, text: 'x' }]);
+  assert.equal(outOfScopeReason('tools/sub dir/a.mjs'), null);
+});
+
+test('exclusion pinned-web-copies is narrowed: other pin-* names are in scope', () => {
+  assert.equal(outOfScopeReason('tools/pin-manifest.mjs'), 'excluded: pinned-web-copies');
+  assert.equal(outOfScopeReason('tools/pin-helper.mjs'), null);
+  assert.equal(outOfScopeReason('rust-port/engine/src/pin-exec.rs'), null);
+});
+
+test('parseUnifiedDiff: removed lines carry the old path, added lines the new path', () => {
+  const diff = [
+    'diff --git a/rust-port/i18n/locales/pl.mjs b/tools/new.mjs',
+    'similarity index 60%',
+    'rename from rust-port/i18n/locales/pl.mjs',
+    'rename to tools/new.mjs',
+    '--- a/rust-port/i18n/locales/pl.mjs',
+    '+++ b/tools/new.mjs',
+    '@@ -1 +1 @@',
+    '-old text',
+    '+new text',
+    'diff --git a/tools/gone.mjs b/tools/gone.mjs',
+    '--- a/tools/gone.mjs',
+    '+++ /dev/null',
+    '@@ -1 +0,0 @@',
+    '-removed',
+  ].join('\n');
+  const parsed = parseUnifiedDiff(diff);
+  assert.deepEqual(parsed.removed, [
+    { file: 'rust-port/i18n/locales/pl.mjs', text: 'old text' },
+    { file: 'tools/gone.mjs', text: 'removed' },
+  ]);
+  assert.deepEqual(parsed.added, [{ file: 'tools/new.mjs', line: 1, text: 'new text' }]);
+});
+
+test('scope: a path with a space is still scanned (git TAB after the name)', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'seed.txt': 'x\n' }, 'base');
+  commit(repo, { 'tools/sub dir/a.mjs': CLEAN_JS + PL_COMMENT }, 'spaced path');
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.inScopeAddedLines, 2);
+  assert.equal(json.hits.length, 1);
+  assert.equal(json.hits[0].file, 'tools/sub dir/a.mjs');
+});
+
+// R6-1: the diff is read in chunks, and git limits it to the lint scope.
+
+test('R6-1 streaming: forEachLine yields the same lines for every chunk size, multi-byte letters included', () => {
+  const dir = tempDir('new-code-en-chunks-');
+  const file = path.join(dir, 'range.diff');
+  const text = `+// Obs\u0142uga gracza\n${'y'.repeat(40)}\n\n-old \u00F3\n+last line without newline`;
+  writeFileSync(file, text);
+  const expected = text.split('\n');
+  for (const chunkBytes of [1, 2, 3, 7, 64, 1024]) {
+    const lines = [];
+    forEachLine(file, (line) => lines.push(line), chunkBytes);
+    assert.deepEqual(lines, expected, `chunk size ${chunkBytes}`);
+  }
+});
+
+test('R6-1 rename partners: a file moved in from outside the scope is still a rename, not new code', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'gra/legacy.ts': PL_COMMENT + CLEAN_JS }, 'base');
+  commit(repo, { 'rust-port/legacy.ts': PL_COMMENT + CLEAN_JS }, 'move gra file into the port', ['gra/legacy.ts']);
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.hits.length, 0);
+  assert.equal(json.inScopeAddedLines, 0);
+});
+
+test('R6-1 rename partners: a file moved out of scope keeps its unchanged lines as removals, so a copy in code is a hit', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/old.mjs': PL_COMMENT + CLEAN_JS }, 'base');
+  commit(repo, {
+    'docs/old.mjs': PL_COMMENT + CLEAN_JS,
+    'tools/new.mjs': CLEAN_JS + PL_COMMENT,
+  }, 'move tools file out of scope, copy its Polish line into code', ['tools/old.mjs']);
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.exitCode, 0);
+  assert.deepEqual(json.hits.map((hit) => [hit.file, hit.line]), [['tools/new.mjs', 2]]);
+  assert.equal(json.movedSkipped, 0);
+});
+
+// R6-2: a new branch is linted against the closest candidate, not always the default branch.
+
+test('R6-2 zero base: the candidate with the fewest commits to head wins over the fallback', () => {
+  const repo = makeRepo();
+  commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-old']);
+  const wipTip = commit(repo, { 'tools/wip.mjs': CLEAN_JS }, 'wip tip');
+  git(repo, ['checkout', '-q', '-b', 'feature']);
+  commit(repo, { 'tools/feature.mjs': CLEAN_JS + PL_COMMENT }, 'feature hit');
+
+  const json = lintJson(repo, [
+    '--base', ZERO_SHA, '--fallback-base', 'main',
+    '--base-candidate', 'refs/heads/rust-port-wip/civ3-*',
+  ]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.mergeBase, wipTip);
+  assert.deepEqual(json.hits.map((hit) => [hit.file, hit.line]), [['tools/feature.mjs', 2]]);
+  assert.match(json.notes[0], /linting against candidate base refs\/heads\/rust-port-wip\/civ3-old/);
+  assert.match(json.notes[1], /main=2, refs\/heads\/rust-port-wip\/civ3-old=1/);
+});
+
+test('R6-2 zero base: the fallback wins when it is closer than every candidate', () => {
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['branch', 'rust-port-wip/civ3-older', root]);
+  const mainTip = commit(repo, { 'tools/b.mjs': CLEAN_JS }, 'main tip');
+  git(repo, ['checkout', '-q', '-b', 'feature']);
+  commit(repo, { 'tools/feature.mjs': CLEAN_JS + PL_COMMENT }, 'feature hit');
+
+  const json = lintJson(repo, [
+    '--base', ZERO_SHA, '--fallback-base', 'main',
+    '--base-candidate', 'refs/heads/rust-port-wip/civ3-*',
+  ]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.mergeBase, mainTip);
+  assert.match(json.notes[0], /linting against fallback base main/);
+  assert.equal(json.hits.length, 1);
+});
+
+test('R6-2 zero base: on a tie in commit count the fallback is chosen', () => {
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-tie']);
+  commit(repo, { 'tools/tie.mjs': CLEAN_JS }, 'candidate commit');
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/feature.mjs': CLEAN_JS + PL_COMMENT }, 'feature hit');
+
+  const json = lintJson(repo, [
+    '--base', ZERO_SHA, '--fallback-base', 'main',
+    '--base-candidate', 'refs/heads/rust-port-wip/civ3-*',
+  ]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.mergeBase, root);
+  assert.match(json.notes[0], /linting against fallback base main/);
+  assert.equal(json.hits.length, 1);
+});
+
+test('R6-2 zero base: the branch being pushed is never a candidate, even when it is the closest', () => {
+  const repo = makeRepo();
+  commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-other']);
+  const other = commit(repo, { 'tools/other.mjs': CLEAN_JS }, 'other tip');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-own']);
+  const own = commit(repo, { 'tools/own.mjs': CLEAN_JS }, 'own tip, the branch being pushed');
+  git(repo, ['checkout', '-q', '-b', 'feature']);
+  commit(repo, { 'tools/feature.mjs': CLEAN_JS + PL_COMMENT }, 'feature hit');
+
+  const args = ['--base', ZERO_SHA, '--fallback-base', 'main', '--base-candidate', 'refs/heads/rust-port-wip/civ3-*'];
+  const without = lintJson(repo, args);
+  assert.equal(without.mergeBase, own, 'without --own-branch the closest candidate is the own branch');
+
+  const withOwn = lintJson(repo, [...args, '--own-branch', 'rust-port-wip/civ3-own']);
+  assert.equal(withOwn.exitCode, 0);
+  assert.equal(withOwn.mergeBase, other);
+  assert.deepEqual(withOwn.hits.map((hit) => hit.file), ['tools/feature.mjs']);
+});
+
+// R6-3: any other failure ends as one readable line with exit 2, never a stack trace.
+
+test('R6-3 errors: a string-length failure becomes a LintError with a readable message', () => {
+  const tooLong = Object.assign(
+    new RangeError('Cannot create a string longer than 0x1fffffe8 characters'),
+    { code: 'ERR_STRING_TOO_LONG' },
+  );
+  const mapped = toLintError(tooLong);
+  assert.ok(mapped instanceof LintError);
+  assert.match(mapped.message, /too large/);
+
+  const lintError = new LintError('kept as it is');
+  assert.equal(toLintError(lintError), lintError);
+  const other = toLintError(new TypeError('boom'));
+  assert.ok(other instanceof LintError);
+  assert.equal(other.message, 'unexpected failure: boom');
+});
+
+test('R6-3 errors: a failure while preparing the diff exits 2 with one line and no stack trace', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'hit');
+  const run = spawnSync(process.execPath, [SCRIPT, '--repo', repo, '--base', base], {
+    encoding: 'utf8',
+    env: { ...process.env, TMPDIR: path.join(repo, 'no-such-dir') },
+  });
+  assert.equal(run.status, 2);
+  assert.equal(run.stdout, '');
+  assert.match(run.stderr, /^error: cannot create a temporary directory for the diff/);
+  assert.equal(run.stderr.trim().split('\n').length, 1, 'one line only, no stack');
+});
+
+// R6 defence: the diff arguments carry the pathspec, the rename limit and the file output.
+
+test('R6-1 pathspec: the lint diff is limited to the scope and its rename partners, written to a file', () => {
+  const partner = ':(literal)gra/moved.ts';
+  const args = rangeDiffArgs({
+    mergeBase: 'aaa', headSha: 'bbb', diffFile: '/x/range.diff', partnerPathspecs: [partner],
+  });
+  const sep = args.indexOf('--');
+  assert.ok(sep > 0, 'the pathspec follows --');
+  assert.deepEqual(args.slice(sep + 1), [...SCOPE_PATHSPECS, partner]);
+  assert.equal(SCOPE_PATHSPECS.length, 28);
+  assert.deepEqual(args.slice(sep - 2, sep), ['aaa', 'bbb']);
+  assert.ok(args.includes('-M'));
+  assert.ok(args.includes(`-l${RENAME_LIMIT}`));
+  assert.ok(args.includes('--output=/x/range.diff'));
+});
+
+// Body of a file long enough that a moved copy with one changed line is still a rename.
+const bodyOf = (tag) => Array.from({ length: 24 }, (_, i) => `export const ${tag}${i} = ${i};\n`).join('');
+
+test('R6-1 rename limit: a move across the scope boundary is a partner pair; a limit that is too low is reported', () => {
+  // Five removals and five additions: enough for git to skip the exhaustive search at a low limit.
+  const removedFiles = { 'gra/moved.ts': bodyOf('m') };
+  // A different basename: git still matches same-basename pairs over the limit, so this one is the real test.
+  const addedFiles = { 'src-tauri/relocated.ts': bodyOf('m') + PL_COMMENT };
+  for (let i = 1; i <= 4; i += 1) {
+    removedFiles[`gra/other${i}.ts`] = bodyOf(`o${i}`);
+    addedFiles[`src-tauri/extra${i}.ts`] = bodyOf(`x${i}`);
+  }
+  const repo = makeRepo();
+  const base = commit(repo, removedFiles, 'base');
+  const head = commit(repo, addedFiles, 'move gra file into the port, drop four others', Object.keys(removedFiles));
+  const full = renamePartnerPathspecs(repo, base, head, RENAME_LIMIT);
+  assert.equal(full.incomplete, false);
+  assert.deepEqual(full.pathspecs.sort(), [':(literal)gra/moved.ts', ':(literal)src-tauri/relocated.ts']);
+
+  const low = renamePartnerPathspecs(repo, base, head, 2);
+  assert.equal(low.incomplete, true, 'git skipped exhaustive rename detection and the result says so');
+  assert.deepEqual(low.pathspecs, []);
+});
+
+test('R6-3 buffer: git output over its buffer limit is one readable LintError, never a spawn error', () => {
+  const repo = makeRepo();
+  commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  assert.equal(runGit(repo, ['rev-parse', 'HEAD']).status, 0, 'output within the limit passes');
+  assert.throws(
+    () => runGit(repo, ['log', '--format=%H %B'], { maxBuffer: 8 }),
+    (err) => err instanceof LintError
+      && /^git output exceeded the buffer size/.test(err.message)
+      && !/spawnSync|ENOBUFS/.test(err.message),
+  );
+});

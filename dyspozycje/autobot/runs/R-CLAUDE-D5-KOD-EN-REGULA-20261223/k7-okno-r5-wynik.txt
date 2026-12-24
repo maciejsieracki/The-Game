@@ -1,0 +1,244 @@
+# K7 — wyniki k7-okno-r5.mjs (runda 5). Wszystkie pomiary na klonie pelnohistorycznym scratchpad/k7-full, lint = 8dac591e7.
+# Polecenie (jedno tipu):
+#   git -C <klon> show 8dac591e7:tools/i18n/check-new-code-en.mjs > <katalog>/lint.mjs
+#   REPO=<klon> TIP=<pelny sha> LINT=<katalog>/lint.mjs node runs/R-CLAUDE-D5-KOD-EN-REGULA-20261223/k7-okno-r5.mjs <wiersze.jsonl>
+# Kolumny: D_dirs = okno glowne (git log --no-merges -n 20 TIP -- rust-port src-tauri tools .github);
+#          E_ext = okno wariant (20 nie-merge commitow z plikiem o rozszerzeniu z zakresu, jak k7-okno20-tip.mjs);
+#          A = per commit; B = netto (jeden lint od rodzica najstarszego commita okna do TIP).
+# Tip e2e8b0fe = FETCH_HEAD tej rundy (remote wip w chwili pomiaru). Ten sam wynik na plytkim klonie /home/user/The-Game (sprawdzone).
+
+## === tip e2e8 ===
+{
+ "tip": "e2e8b0fef",
+ "D_dirs": {
+  "commits": 20,
+  "first": "7444db37c",
+  "oldest": "3d8e7cf01",
+  "oldestParent": "866161a6d"
+ },
+ "E_ext": {
+  "commits": 20,
+  "first": "7444db37c",
+  "oldest": "3d8e7cf01"
+ },
+ "A_perCommit_D": {
+  "hits": 136,
+  "commitsWithHits": 9,
+  "inScopeAddedLines": 3212,
+  "files": 13
+ },
+ "B_netto_D": {
+  "hits": 142,
+  "inScope": 5874,
+  "files": 15
+ },
+ "A_perCommit_E": {
+  "hits": 136,
+  "commitsWithHits": 9,
+  "inScopeAddedLines": 3212,
+  "files": 13
+ },
+ "B_netto_E": {
+  "hits": 142,
+  "inScope": 5874,
+  "files": 15
+ }
+}
+sample of 20 (D/A, systematic positions floor((k+0.5)*N/20)):
+1|idx3|38b00ff3f|tools/cargo-locked-check.mjs:42|comment|"ne opcje cargo przed podkomendą, które przyjmują wartość w następnym tokenie."
+2|idx10|38b00ff3f|tools/cargo-locked-check.test.mjs:101|code-or-literal|"test('ścieżka do binarki cargo i wrappery (timeout, time"
+3|idx17|da194181c|tools/cargo-locked-check.mjs:4|comment|"// Dwa sprawdzenia, bez zależności spoza Node i Cargo:"
+4|idx23|da194181c|tools/cargo-locked-check.mjs:11|comment|"_cmd.args(&options.args)`), więc `--locked` musi stać po `--`."
+5|idx30|da194181c|tools/cargo-locked-check.mjs:36|code-or-literal|"throw new Error(`Wyjątek bez powodu: ${JSON.stringify(e)}`);"
+6|idx37|da194181c|tools/cargo-locked-check.mjs:127|comment|"// Skanuje treść jednego pliku workflow. Zwraca listę naruszeń ["
+7|idx44|da194181c|tools/cargo-locked-check.test.mjs:45|code-or-literal|"--locked tylko w komentarzu pełnej linii bloku nie liczy się', () => {"
+8|idx51|da194181c|tools/cargo-locked-check.test.mjs:113|code-or-literal|"tualny Cargo.lock (dodana zależność) daje błąd cargo metadata --locked', () => {"
+9|idx57|2888c4e17|.github/workflows/actionlint.yml:8|comment|"ylko jego, a ten plik nadal się uruchamia"
+10|idx64|2888c4e17|.github/workflows/actionlint.yml:46|comment|"nera ubuntu-latest. Jego wersję"
+11|idx71|03391d82a|src-tauri/frontend-v2/src/main.cameraFocus.test.mjs:240|code-or-literal|"const save = byText('Zapisz grę');"
+12|idx78|54e9b994b|src-tauri/frontend-v2/tools/i18n-parity.test.mjs:145|code-or-literal|"tions.push(`K2 ${id}: selektorów pl ${ps.length}, en ${es.length}`);"
+13|idx85|05f679414|rust-port/renderer/tests/gpu_web_compare.rs:379|comment|"/// Bronze era (`Epoka = Brąz`)."
+14|idx91|0287526b1|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:72|comment|"// Zależności `dep(…)` wstrzykuje `setK06bDeps` (jak kont"
+15|idx98|0287526b1|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:271|comment|"// K1: ta sama funkcja, gałąź miasta rywala (komunikat o niedostępnej budowi"
+16|idx105|0287526b1|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:223|code-or-literal|"fail(`${sceneId}: main.ts odświeża moduł w refreshTranslatedViews, a wyjątki „"
+17|idx112|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-catalog.ts:7|comment|"// Ten moduł MUSI być PIERWSZYM importem `i18n-panels-entry.t"
+18|idx119|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:191|code-or-literal|"group: 'panel miasta: nagłówek sekcji',"
+19|idx125|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:104|comment|"*   z słowem = fragment z ciągiem ≥3 liter; wykryty = `is"
+20|idx132|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs:72|code-or-literal|"ule panelu miasta (stopka: „Wróć na mapę”)',"
+
+## === tip a9dc88746 ===
+{
+ "tip": "a9dc88746",
+ "D_dirs": {
+  "commits": 20,
+  "first": "09f1b2f0c",
+  "oldest": "ee824d81c",
+  "oldestParent": "d91f13665"
+ },
+ "E_ext": {
+  "commits": 20,
+  "first": "09f1b2f0c",
+  "oldest": "078fc3913"
+ },
+ "A_perCommit_D": {
+  "hits": 159,
+  "commitsWithHits": 7,
+  "inScopeAddedLines": 3901,
+  "files": 8
+ },
+ "B_netto_D": {
+  "hits": 146,
+  "inScope": 4157,
+  "files": 8
+ },
+ "A_perCommit_E": {
+  "hits": 159,
+  "commitsWithHits": 7,
+  "inScopeAddedLines": 3907,
+  "files": 8
+ },
+ "B_netto_E": {
+  "hits": 146,
+  "inScope": 4174,
+  "files": 8
+ }
+}
+sample of 20 (D/A, systematic positions floor((k+0.5)*N/20)):
+1|idx3|05f679414|rust-port/renderer/tests/unit_era_variant.rs:193|comment|"// Żelazo), as the web rows do."
+2|idx11|0287526b1|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:106|comment|"ockNewGameQueries` (ten sam wzór co testy modułu), cywilizacje z fixture'a. Krea"
+3|idx19|0287526b1|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:210|comment|"est tylko funkcja main.ts; wpięcie w innym pliku (np. hud.ts) tego nie wykryje."
+4|idx27|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-catalog.ts:7|comment|"// Ten moduł MUSI być PIERWSZYM importem `i18n-panels-entry.t"
+5|idx35|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:21|comment|"--niewykryte-lista` drukuje każdy niewykryty fragment pl; liczby z linii „detekt"
+6|idx43|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:331|code-or-literal|"iepuste=${cov.niepuste}; bez słowa ≥3 liter=${cov.bezSlowa}; z słowem=${cov.zeSl"
+7|idx51|cb809e899|src-tauri/src/render_payload_fog_tests.rs:20|comment|"/// 5 579 B (start, \"Łatwy\", reveal radius 10); headroom 2 421 B (43 %"
+8|idx59|00e8e34ce|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:13|comment|"blony z `${…}`, zmienne) NIE są sprawdzane."
+9|idx67|00e8e34ce|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:151|comment|"// Każde wpięcie to wzorzec, który musi występować w źr"
+10|idx75|00e8e34ce|src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs:13|comment|"irstCityPanel.ts: przycisk „Załóż miasto” jako literał PL;"
+11|idx83|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:2|comment|"// Renderuje PRAWDZIWE moduły paneli frontendu (bez kopii) i zwraca je runner"
+12|idx91|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:122|code-or-literal|"group: 'panel ogólny',"
+13|idx99|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:10|comment|"*       z polem `reason`); wyjątek, który już nie pasuje, też czerwieni (lista n"
+14|idx107|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:59|comment|"sty wzorca (bez zmiennych): ciągi, `str` i warianty `select` — jak w i18n-visibl"
+15|idx115|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:170|comment|"ing aplikacji: tylko sceny, które main.ts / session odświeżają po zmianie języka"
+16|idx123|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:193|code-or-literal|"ail(`${scene.id}: aplikacja odświeża widok, a po EN nadal polski tekst „${text}”"
+17|idx131|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:233|code-or-literal|".scene}|${e.text}`)) fail(`wyjątek ${kind}/${e.scene} „${e.text}” nie pasuje do"
+18|idx139|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:271|code-or-literal|"wall} ms, CPU ${cpuMs} ms (budżet ${BUDGET_MS} ms)`);"
+19|idx147|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs:10|comment|"*   M1 usunięty klucz en           — locales/en/common.ftl: `l"
+20|idx155|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs:72|code-or-literal|"? 'ZIELONY — harness NIE wykrył mutacji' : `błąd harnessu (kod ${run.status})`;"
+
+## === tip be1bb4e2b ===
+{
+ "tip": "be1bb4e2b",
+ "D_dirs": {
+  "commits": 20,
+  "first": "09f1b2f0c",
+  "oldest": "ee824d81c",
+  "oldestParent": "d91f13665"
+ },
+ "E_ext": {
+  "commits": 20,
+  "first": "09f1b2f0c",
+  "oldest": "078fc3913"
+ },
+ "A_perCommit_D": {
+  "hits": 159,
+  "commitsWithHits": 7,
+  "inScopeAddedLines": 3901,
+  "files": 8
+ },
+ "B_netto_D": {
+  "hits": 146,
+  "inScope": 4157,
+  "files": 8
+ },
+ "A_perCommit_E": {
+  "hits": 159,
+  "commitsWithHits": 7,
+  "inScopeAddedLines": 3907,
+  "files": 8
+ },
+ "B_netto_E": {
+  "hits": 146,
+  "inScope": 4174,
+  "files": 8
+ }
+}
+sample of 20 (D/A, systematic positions floor((k+0.5)*N/20)):
+1|idx3|05f679414|rust-port/renderer/tests/unit_era_variant.rs:193|comment|"// Żelazo), as the web rows do."
+2|idx11|0287526b1|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:106|comment|"ockNewGameQueries` (ten sam wzór co testy modułu), cywilizacje z fixture'a. Krea"
+3|idx19|0287526b1|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:210|comment|"est tylko funkcja main.ts; wpięcie w innym pliku (np. hud.ts) tego nie wykryje."
+4|idx27|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-catalog.ts:7|comment|"// Ten moduł MUSI być PIERWSZYM importem `i18n-panels-entry.t"
+5|idx35|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:21|comment|"--niewykryte-lista` drukuje każdy niewykryty fragment pl; liczby z linii „detekt"
+6|idx43|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:331|code-or-literal|"iepuste=${cov.niepuste}; bez słowa ≥3 liter=${cov.bezSlowa}; z słowem=${cov.zeSl"
+7|idx51|cb809e899|src-tauri/src/render_payload_fog_tests.rs:20|comment|"/// 5 579 B (start, \"Łatwy\", reveal radius 10); headroom 2 421 B (43 %"
+8|idx59|00e8e34ce|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:13|comment|"blony z `${…}`, zmienne) NIE są sprawdzane."
+9|idx67|00e8e34ce|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:151|comment|"// Każde wpięcie to wzorzec, który musi występować w źr"
+10|idx75|00e8e34ce|src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs:13|comment|"irstCityPanel.ts: przycisk „Załóż miasto” jako literał PL;"
+11|idx83|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:2|comment|"// Renderuje PRAWDZIWE moduły paneli frontendu (bez kopii) i zwraca je runner"
+12|idx91|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:122|code-or-literal|"group: 'panel ogólny',"
+13|idx99|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:10|comment|"*       z polem `reason`); wyjątek, który już nie pasuje, też czerwieni (lista n"
+14|idx107|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:59|comment|"sty wzorca (bez zmiennych): ciągi, `str` i warianty `select` — jak w i18n-visibl"
+15|idx115|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:170|comment|"ing aplikacji: tylko sceny, które main.ts / session odświeżają po zmianie języka"
+16|idx123|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:193|code-or-literal|"ail(`${scene.id}: aplikacja odświeża widok, a po EN nadal polski tekst „${text}”"
+17|idx131|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:233|code-or-literal|".scene}|${e.text}`)) fail(`wyjątek ${kind}/${e.scene} „${e.text}” nie pasuje do"
+18|idx139|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:271|code-or-literal|"wall} ms, CPU ${cpuMs} ms (budżet ${BUDGET_MS} ms)`);"
+19|idx147|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs:10|comment|"*   M1 usunięty klucz en           — locales/en/common.ftl: `l"
+20|idx155|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs:72|code-or-literal|"? 'ZIELONY — harness NIE wykrył mutacji' : `błąd harnessu (kod ${run.status})`;"
+
+## === tip 4a0c6d4dc ===
+{
+ "tip": "4a0c6d4dc",
+ "D_dirs": {
+  "commits": 20,
+  "first": "2888c4e17",
+  "oldest": "a6b0f904a",
+  "oldestParent": "d91b1645a"
+ },
+ "E_ext": {
+  "commits": 20,
+  "first": "2888c4e17",
+  "oldest": "a6b0f904a"
+ },
+ "A_perCommit_D": {
+  "hits": 114,
+  "commitsWithHits": 8,
+  "inScopeAddedLines": 3236,
+  "files": 10
+ },
+ "B_netto_D": {
+  "hits": 178,
+  "inScope": 5393,
+  "files": 11
+ },
+ "A_perCommit_E": {
+  "hits": 114,
+  "commitsWithHits": 8,
+  "inScopeAddedLines": 3236,
+  "files": 10
+ },
+ "B_netto_E": {
+  "hits": 178,
+  "inScope": 5393,
+  "files": 11
+ }
+}
+sample of 20 (D/A, systematic positions floor((k+0.5)*N/20)):
+1|idx2|2888c4e17|.github/workflows/actionlint.yml:4|comment|"e. Wyzwalacz paths obejmuje cały .github/**, więc zmiana w"
+2|idx8|2888c4e17|.github/workflows/actionlint.yml:34|comment|"v na poziomie joba NIE wolno używać kontekstu `runner`"
+3|idx14|2888c4e17|.github/workflows/actionlint.yml:49|comment|"# integrację, gdy binarki nie ma)."
+4|idx19|03391d82a|src-tauri/frontend-v2/src/main.cameraFocus.test.mjs:277|code-or-literal|"byText('Zapisz grę').click();"
+5|idx25|54e9b994b|src-tauri/frontend-v2/tools/i18n-parity.test.mjs:145|code-or-literal|"tions.push(`K2 ${id}: selektorów pl ${ps.length}, en ${es.length}`);"
+6|idx31|54e9b994b|src-tauri/frontend-v2/tools/i18n-parity.test.mjs:265|code-or-literal|"t.diagnostic(`sprawdzone wywołania t/tx/i18nT z literalnym kluczem: ${checked};"
+7|idx37|0287526b1|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:71|comment|"// K1 (runda 3): główny widok panelu miasta — `renderBuildList` (k06"
+8|idx42|0287526b1|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:105|comment|"wdziwym module; katalog zapytań = atrapa"
+9|idx48|0287526b1|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:207|comment|"// Probe = wzorzec wywołania modułu w jedynej funkcji odświeżającej tekst"
+10|idx54|0287526b1|src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs:20|comment|"OBES dla city-build-list); wyjątki „stale” tej sceny nadal istnieją → czerwień ("
+11|idx59|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-catalog.ts:7|comment|"// Ten moduł MUSI być PIERWSZYM importem `i18n-panels-entry.t"
+12|idx65|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:189|comment|"// K1: prawdziwy moduł src/ui/cityPanel/ (nagłówek sekcji z przyciskiem"
+13|idx71|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:103|comment|"*   bez słowa = fragment bez ciągu ≥3 liter (np. „→”, „12”,"
+14|idx76|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs:17|comment|"Panel/k08b-rail.ts: stopka „Wróć na mapę” jako literał PL"
+15|idx82|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs:90|code-or-literal|"katalogu (pierwszy import wejścia)"
+16|idx88|00e8e34ce|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:8|comment|"o wtedy, gdy wszystkie jej wpięcia są obecne w źródle; brak wpięcia = czerwień."
+17|idx94|00e8e34ce|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:16|comment|"odtwarza harness (jak wpięcie aplikacji), żeby zmierzyć teksty."
+18|idx99|00e8e34ce|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:151|comment|"// Każde wpięcie to wzorzec, który musi występować w źr"
+19|idx105|00e8e34ce|src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs:11|comment|"*   M2 podpis przełącznika w refresh() — src/ui/languageSwitch.ts: r"
+20|idx111|00e8e34ce|src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs:39|code-or-literal|"title: 'przełącznik języka: refresh() bez podpisu (refresh woł"

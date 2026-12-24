@@ -24,6 +24,9 @@
  *   KLASY     każda klasa z wpisów ma uzasadnienie (≥ 40 znaków, bez etykiety „pozostałość”); klasy w uzasadnieniach
  *             i reason.klasy są tym samym zbiorem; liczność per klasa z wpisów = reason.klasy; suma klas = onlyPortCount.
  *
+ * D5-33 (runda 1): ZAKRES = 12 z DECYZJA-4 + 21 plików bez wpisu w manifeście (sekcja „brak-wpisu-manifestu”,
+ *   ledger jest ich jedynym rejestrem pinu; ich kompletność pilnuje verify-port-completeness.mjs).
+ *
  * Użycie (z `src-tauri/frontend-v2/`): node tools/verify-repin-r4-exclusions.mjs [--no-git]
  * `--no-git` pomija WEB i DIFF (jawny komunikat NIE_ZMIERZONO); bez tej flagi brak obiektu git to błąd.
  */
@@ -38,7 +41,9 @@ import { portMinusWeb } from './port-web-diff.mjs';
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 export const LEDGER_PATH = new URL('./repin-r4-exclusions.json', import.meta.url);
 export const MIN_UZASADNIENIE = 40;
-export const ZAKRES = [
+/** Sekcja ledgera dla plików bez wpisu w żadnym manifeście (D5-33): ledger jest ich jedynym rejestrem pinu. */
+export const BRAK_WPISU = 'brak-wpisu-manifestu';
+export const ZAKRES_DECYZJA4 = [
   'src/ui/buildModeHud.ts',
   'src/ui/diploListHud.ts',
   'src/ui/diploUiSkin.ts',
@@ -52,11 +57,71 @@ export const ZAKRES = [
   'src/ui/minimapHud.ts',
   'src/ui/unitReplacePicker.ts',
 ];
+/** D5-33 (runda 1): 21 plików adaptacji bez wpisu w manifeście; strażnik verify-port-completeness.mjs. */
+export const ZAKRES_PIN_RESZTA = [
+  'src/ui/diplomacyAcceptanceBalance.ts',
+  'src/ui/diplomacyTradeBasket.ts',
+  'src/ui/entityCards/improvementAdapter.ts',
+  'src/ui/entityCards/technologyAdapter.ts',
+  'src/ui/entityCards/unitAdapter.ts',
+  'src/ui/preBattle.ts',
+  'src/ui/scienceHubHud.ts',
+  'src/ui/sciencePicker.ts',
+  'src/ui/techDiscoveryNotice.ts',
+  'src/ui/techTreeView.ts',
+  'src/ui/cityUxFrame.ts',
+  'src/ui/civBrandDisplay.ts',
+  'src/ui/entityCards/registry.ts',
+  'src/ui/icons/brandAssets.ts',
+  'src/ui/leaderPortraits.ts',
+  'src/ui/perfReport.ts',
+  'src/ui/power-labels.ts',
+  'src/ui/sceneTimingReport.ts',
+  'src/ui/techUnlockParse.ts',
+  'src/ui/uiParams.ts',
+  'src/ui/unitMiniPreview.ts',
+];
+export const ZAKRES = [...ZAKRES_DECYZJA4, ...ZAKRES_PIN_RESZTA];
 const SIGNS = new Set(['+', '−']);
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+/** Linie wewnątrz bloków `import { … } from …` w tekście (specyfikatory z przecinkiem liczą się tylko w bloku). */
+const importBlockLines = (tekst) => {
+  const out = new Set();
+  for (const m of tekst.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from/g)) {
+    for (const ln of m[1].split('\n')) out.add(ln.trim());
+  }
+  return out;
+};
+/** Liczność linii (po trim) wewnątrz bloków `import { … } from …` (z powtórzeniami; r2, zarzut 4). */
+const importBlockCounts = (tekst) => {
+  const out = new Map();
+  for (const m of tekst.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from/g)) {
+    for (const ln of m[1].split('\n')) out.set(ln.trim(), (out.get(ln.trim()) ?? 0) + 1);
+  }
+  return out;
+};
+const SPECYFIKATOR = /^(type\s+)?[A-Za-z_$][\w$]*(\s+as\s+[A-Za-z_$][\w$]*)?,$/;
+/** Treść wymagana dla klas, których linię da się sprawdzić tekstowo (ta sama definicja co TRESC_KLASY w ui3). */
+export const KLASA_TRESC = {
+  komentarze: {
+    opis: 'komentarza (// albo /* albo *)',
+    test: (l) => /^\s*(\/\/|\/\*|\*)/.test(l),
+  },
+  importy: {
+    opis: 'importu (import … / } from … / export … from … / specyfikator w bloku import { … } from w tym samym tekście)',
+    test: (l, tekst) =>
+      /^\s*import\b|^\s*\}\s*from\s+['"][^'"]+['"];?\s*$|^\s*export\b.*\bfrom\s+['"]/.test(l)
+      || (/^\s*(type\s+)?[A-Za-z_$][\w$]*(\s+as\s+[A-Za-z_$][\w$]*)?,\s*$/.test(l) && importBlockLines(tekst).has(l.trim())),
+  },
+  struktura_nawiasy: {
+    opis: 'pustej linii albo samych nawiasów, średników i przecinków',
+    test: (l) => /^[\s(){}\[\];,]*$/.test(l),
+  },
+};
 
 /** Wczytuje sekcję manifestu wskazaną jako `plik:sekcja[.sekcja2]` (sekcja może mieć pole `files`). */
 export function locateSection(sekcja, rootDir = ROOT) {
+  if (!sekcja.includes(':')) return null; // BRAK_WPISU: brak sekcji w manifeście
   const [file, path] = sekcja.split(':');
   const man = JSON.parse(readFileSync(join(rootDir, 'tools', file), 'utf8'));
   let node = man;
@@ -84,7 +149,9 @@ export function checkEntry(entry, { port, web, section, localesDir }) {
   const errs = [];
   const p = entry.path;
   // PIN
-  if (!section) {
+  if (entry.sekcja === BRAK_WPISU) {
+    // Plik bez wpisu w manifeście: ledger jest jedynym rejestrem pinu; kompletność pilnuje verify-port-completeness.mjs.
+  } else if (!section) {
     errs.push(`PIN ${p}: brak sekcji „${entry.sekcja}” w manifeście`);
   } else {
     if (entry.sekcja.startsWith('repin-ui2-')) {
@@ -158,6 +225,46 @@ export function checkEntry(entry, { port, web, section, localesDir }) {
       );
     }
   }
+  // KLASA-TREŚĆ (D5-33 r2): linia wpisu z klasą `komentarze`, `importy` albo `struktura_nawiasy` musi mieć treść tej klasy
+  // (ta sama definicja co TRESC_KLASY w verify-repin-ui3-copies.mjs). Linie „+” sprawdzane są w porcie po odwróceniu
+  // nakładki, linie „−” w źródle weba; bez źródła weba (--no-git) sprawdzane są tylko linie portu.
+  if (pb) {
+    const portTxt = pb.toString('utf8');
+    const webTxt = web ? web.toString('utf8') : null;
+    for (const e of exc) {
+      if (!Array.isArray(e) || e.length !== 3) continue;
+      const regula = KLASA_TRESC[e[2]];
+      if (!regula) continue;
+      const tekst = e[0] === '+' ? portTxt : webTxt;
+      if (tekst === null) continue;
+      if (!regula.test(e[1], tekst)) {
+        errs.push(`KLASA-TREŚĆ ${p}: wpis ${e[0]}${JSON.stringify(e[1]).slice(0, 90)} w klasie ${e[2]} nie jest linią ${regula.opis}`);
+      }
+    }
+  }
+  // KLASA-TREŚĆ importy, liczność (D5-33 r2, zarzut 4): samo „linia jest w jakimś bloku importu” nie wykrywa zdublowania.
+  // Wpisy specyfikatorów `Nazwa,` po stronie „+” (port) mogą być tylko nadmiarem wystąpień w blokach importu portu
+  // ponad web (i odwrotnie dla „−”); każdy nadliczbowy wpis poza blokiem importu jest czerwienią.
+  if (pb && web) {
+    const bp = importBlockCounts(pb.toString('utf8'));
+    const bw = importBlockCounts(web.toString('utf8'));
+    const grupy = new Map();
+    for (const e of exc) {
+      if (!Array.isArray(e) || e.length !== 3 || e[2] !== 'importy') continue;
+      const t = e[1].trim();
+      if (!SPECYFIKATOR.test(t)) continue;
+      const k = e[0] + t;
+      grupy.set(k, (grupy.get(k) ?? 0) + 1);
+    }
+    for (const [k, n] of grupy) {
+      const strona = k[0];
+      const t = k.slice(1);
+      const b = strona === '+'
+        ? Math.max(0, (bp.get(t) ?? 0) - (bw.get(t) ?? 0))
+        : Math.max(0, (bw.get(t) ?? 0) - (bp.get(t) ?? 0));
+      if (n > b) errs.push(`KLASA-TREŚĆ ${p}: specyfikator „${t}” (${strona}) wpisany ${n} raz(y) w klasie importy, a nadmiarowych wystąpień w blokach import { … } jest ${b}`);
+    }
+  }
   return errs;
 }
 
@@ -168,7 +275,7 @@ export function checkLedger(ledger, io, { noGit = false } = {}) {
   const sciezki = files.map((f) => f.path);
   const oczek = new Set(ZAKRES);
   if (sciezki.length !== ZAKRES.length || new Set(sciezki).size !== sciezki.length || sciezki.some((s) => !oczek.has(s)) || ZAKRES.some((s) => !sciezki.includes(s))) {
-    errs.push(`ZAKRES: ledger ma ${files.length} wpisów, oczekiwano dokładnie ${ZAKRES.length} ścieżek z DECYZJA-4 (każda raz)`);
+    errs.push(`ZAKRES: ledger ma ${files.length} wpisów, oczekiwano dokładnie ${ZAKRES.length} ścieżek (DECYZJA-4 + D5-33, każda raz)`);
   }
   let wyl = 0;
   let webOk = 0;

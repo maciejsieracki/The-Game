@@ -46,7 +46,7 @@ export function renderBasketItemValueHtml(item: BasketItem, ctx: BasketItemForma
         if (turns != null && turns > 0) {
           return (
             main
-            + `<span class="da-deal-total">${t('dddy-lacznie-turns-przez-turns2', { turns: String(amt * turns), turns2: String(turns) })}</span>`
+            + `<span class="da-deal-total">${t('dddy-lacznie-turns-przez-turns2', { turns: String(amt * turns), turns2: String(turns), turns2Num: turns })}</span>`
           );
         }
         return main;
@@ -63,7 +63,7 @@ export function renderBasketItemValueHtml(item: BasketItem, ctx: BasketItemForma
         if (turns != null && turns > 0) {
           return (
             main
-            + `<span class="da-deal-total">${t('dddy-lacznie-turns-label-przez', { turns: String(szt * turns), label: String(esc(label)), turns2: String(turns) })}</span>`
+            + `<span class="da-deal-total">${t('dddy-lacznie-turns-label-przez', { turns: String(szt * turns), label: String(esc(label)), turns2: String(turns), turns2Num: turns })}</span>`
           );
         }
         return main;
@@ -295,7 +295,7 @@ export function renderTradeBasketDealPreviewHtml(
   const turns = opts.turns;
   if (opts.resourceTradeMode === 'per_turn') {
     if (turns != null && turns > 0) {
-      html += `<div class="da-deal-sched-foot">${t('dddy-wymiana-co-ture-przez', { turns: String(turns) })}</div>`;
+      html += `<div class="da-deal-sched-foot">${t('dddy-wymiana-co-ture-przez', { turns: String(turns), turnsNum: turns })}</div>`;
     } else {
       html += /*q'*/`<div class="da-deal-sched-foot">${t('dddy-wymiana-co-ture')}</div>`;
     }

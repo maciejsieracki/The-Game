@@ -22,9 +22,10 @@
 //!
 //! **CPU only.** Tokens are [`crate::scene::Scene`] trees (model + owner
 //! rings); "dispose" drops them. The memory optimisations of the web class
-//! (`MaterialContentPool`, `GeometryContentPool`, `mergeUnitStaticParts`,
-//! `SmallPartLod`) change neither what is drawn nor its state and are not
-//! ported here. The plate, badges, stack badge and suffering icons are kept
+//! (`MaterialContentPool`, `GeometryContentPool`, `mergeUnitStaticParts`)
+//! change neither what is drawn nor its state and are not ported here.
+//! `SmallPartLod` (parts below 3 px are hidden) does change the far-zoom
+//! picture; it works on the draw batches (`gpu::part_lod`). The plate, badges, stack badge and suffering icons are kept
 //! as the inputs the web passes to their builders ([`TokenOverlays`]); the
 //! trees and textures come from [`crate::units::overlay`] in the GPU layer.
 

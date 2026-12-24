@@ -13,4 +13,7 @@ import uiParams from '../../../../rust-port/engine/data/ui-params.json';
 
 // Sekcja `uiParams` = prawdziwa (ui-params.json). Reszta = MOCK_STATIC_CATALOG: kreator nowej gry (newGameFlow.ts) czyta
 // `constants` NA POZIOMIE MODUŁU (brak prawdziwego katalogu Rust w jsdom). Wartości MOCK nie są tekstami UI.
-installStaticCatalog({ ...MOCK_STATIC_CATALOG, uiParams } as never);
+// Runda 5 (FC r4 F2): etykiety magazynu dla panelu imperium (staticCatalog().labels.stockResourceLabels, empireDetailPanel.ts:62).
+// Wartości jak w DTO magazynu (building-cost-params.json); sekcja MOCK zostaje bez zmian poza tym kluczem.
+const STOCK_LABELS_PL = { braz: 'Brąz', zelazo: 'Żelazo' };
+installStaticCatalog({ ...MOCK_STATIC_CATALOG, labels: { ...MOCK_STATIC_CATALOG.labels, stockResourceLabels: STOCK_LABELS_PL }, uiParams } as never);

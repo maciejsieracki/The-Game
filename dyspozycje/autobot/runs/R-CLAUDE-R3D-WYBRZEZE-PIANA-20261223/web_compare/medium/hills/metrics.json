@@ -1,0 +1,100 @@
+{
+  "full": {
+    "pixels": 256000,
+    "mae": 0.1585390625,
+    "rmse": 2.757674424069431,
+    "badPct": 0.11953125,
+    "ssim": 0.9929440678579038,
+    "windows": 4000,
+    "partialWindows": 0
+  },
+  "masked": {
+    "pixels": 256000,
+    "mae": 0.1585390625,
+    "rmse": 2.757674424069431,
+    "badPct": 0.11953125,
+    "ssim": 0.9929440678579038,
+    "windows": 4000,
+    "partialWindows": 0
+  },
+  "maskedPct": 0,
+  "thresholds": {
+    "maeMax": 8,
+    "badPctMax": 12,
+    "ssimMin": 0.9
+  },
+  "framePass": true,
+  "roi": [
+    {
+      "h": 21,
+      "label": "hill@15,8",
+      "w": 21,
+      "x": 285,
+      "y": 92,
+      "masked": {
+        "pixels": 441,
+        "mae": 0.5230536659108088,
+        "rmse": 6.524446730553765,
+        "badPct": 0.45351473922902497,
+        "ssim": 0.9720011702725316,
+        "windows": 4,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 22,
+      "label": "hill@17,8",
+      "w": 23,
+      "x": 361,
+      "y": 100,
+      "masked": {
+        "pixels": 506,
+        "mae": 0.4795783926218709,
+        "rmse": 4.281128734470236,
+        "badPct": 0.3952569169960474,
+        "ssim": 0.9990328076729816,
+        "windows": 4,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 18,
+      "label": "hill@14,12",
+      "w": 19,
+      "x": 374,
+      "y": 281,
+      "masked": {
+        "pixels": 342,
+        "mae": 0.47953216374269003,
+        "rmse": 0.6924826089821245,
+        "badPct": 0,
+        "ssim": 0.9998972090459682,
+        "windows": 4,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 27,
+      "label": "hill@12,12",
+      "w": 31,
+      "x": 230,
+      "y": 249,
+      "masked": {
+        "pixels": 837,
+        "mae": 0.41855834328952607,
+        "rmse": 5.179340450577357,
+        "badPct": 0.23894862604540024,
+        "ssim": 0.9913289003062388,
+        "windows": 9,
+        "partialWindows": 0
+      },
+      "pass": true
+    }
+  ],
+  "roiMissing": false,
+  "roiPass": true,
+  "pass": true
+}

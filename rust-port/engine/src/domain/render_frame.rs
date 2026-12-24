@@ -69,7 +69,7 @@ use crate::domain::dto_bridge::{
 use crate::domain::fort_territory::{is_hex_in_foreign_fort_territory, OrderedFortNode};
 use crate::domain::hex::HexCoord as DomainHexCoord;
 use crate::domain::improvement_build::{
-    create_improvement_build_api, hex_key as build_hex_key, BuildHex, BuildMap,
+    create_improvement_build_api, hex_has_road, hex_key as build_hex_key, BuildHex, BuildMap,
     ImprovementBuildState, PlacedLayers,
 };
 use crate::domain::improvements::{
@@ -88,7 +88,8 @@ use crate::domain::overlays_view::{
 use crate::domain::pathfinding::ruch_jednostek::{Klucz, RuchJednostka};
 use crate::domain::playable::PlayableFortKind;
 use crate::domain::playable::{
-    PlayableFogSession, PlayableGame, PlayableState, PlayableTerrain, PlayableTile, PlayableUnit,
+    PlayableFogSession, PlayableGame, PlayableHexFeatures, PlayableHexImprovement, PlayableState,
+    PlayableTerrain, PlayableTile, PlayableUnit,
 };
 use crate::domain::playable_movement::{klucz_of, ruch_jednostki_from_state, teren_of};
 use crate::domain::recruitment::army_merge::{
@@ -285,8 +286,8 @@ pub const RENDER_FRAME_GAPS: &[RenderFrameGap] = &[
         produced: "[]",
         reason: "web liczy pola robotnikow wszystkich miast (showWorkerOverlay = true, main.ts:15432-15448) z \
                  collectWorkedHexOwnerMapByOwnerYield nad City ekonomii (okolicaFocus / okolicaTryb / reczne heksy, \
-                 magazyn, populacja na zywo) i plonami heksow (zloza, rzeki); PlayableCity niesie tylko id, \
-                 wlasciciela, pozycje, populacje i kulture, a mapa stanu nie ma zloz ani rzek \
+                 magazyn, populacja na zywo) i plonami heksow (zloza, rzeki); zloza i rzeki sa w map.features, ale \
+                 PlayableCity niesie tylko id, wlasciciela, pozycje, populacje i kulture \
                  (zaleznosc: #310 EKONOMIA-STAN)",
     },
     RenderFrameGap {
@@ -300,7 +301,8 @@ pub const RENDER_FRAME_GAPS: &[RenderFrameGap] = &[
 ];
 
 /// Pola ramki z wartoscia webu dla stanu, ktory NIE niesie danego faktu (obrona r1 zarzut 5). To nie sa
-/// rozbieznosci z webem (web w takim stanie daje te same wartosci), ale zrodlo jest stala, nie stan: gdy
+/// rozbieznosci z webem (web w takim stanie daje te same wartosci; wyjatek nazwany w pozycji
+/// `overlays.buildHighlight`: teren i nakladki zloz), ale zrodlo jest stala, nie stan: gdy
 /// [`PlayableState`] dostanie fakt, pozycja musi przejsc na producenta. Kazda pozycja jest tez w tabeli
 /// raportu operatora / obrony.
 pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
@@ -341,9 +343,14 @@ pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
     },
     RenderFrameGap {
         field: "overlays.buildHighlight zrodla spoza stanu",
-        produced: "wonderBuildSites = [], hexClearingStates = {}, tradeRouteKonUnlocked = false, zloza i rzeki brak",
-        reason: "stan nie ma budow cudow w toku, wycinki lasu, grantow tras handlowych ani zloz/rzek mapy; web \
-                 w takim stanie daje te same wejscia (main.ts:5199-5205, :16293-16325)",
+        produced: "wonderBuildSites = [], hexClearingStates = {}, tradeRouteKonUnlocked = false; nakladka tylko \
+                   Brak / Las (nakladki zloz zawsze puste); teren tylko z 4 rodzajow PlayableTerrain",
+        reason: "stan nie ma budow cudow w toku, wycinki lasu ani grantow tras handlowych; web w takim stanie \
+                 daje te same wejscia (main.ts:5199-5205, :16293-16325). Zloza (hex.zloze) i rzeki pochodza z \
+                 map.features. Rozbieznosc z webem: stan nie ma zloz zapisanych w nakladce \
+                 (Nakladka.Zloze*, D4-21 i D3-29) ani pelnego terenu (plytkie morze = woda, gory = wzgorza, \
+                 las zakrywa wzgorze; D4-7), wiec web na pelnym terenie wskazuje inne heksy, np. glinianka \
+                 118 zamiast 72, warzelnia soli 72 zamiast 10 (Standardowy, seed 42)",
     },
     RenderFrameGap {
         field: "overlays.tradeRoutes",
@@ -381,6 +388,17 @@ fn terrain_labels(tile: &PlayableTile) -> (&'static str, &'static str) {
     (teren_of(tile.terrain).web_value(), overlay)
 }
 
+/// Pola generatora mapy (`map.features.hexes`: rzeka, wioska, zloze) po pozycji heksa.
+fn hex_features_by_position(state: &PlayableState) -> HashMap<PositionDto, &PlayableHexFeatures> {
+    state
+        .map
+        .features
+        .hexes
+        .iter()
+        .map(|f| (f.position, f))
+        .collect()
+}
+
 /// Web `GameMap` dla mapy [`PlayableState`] (D-OP-2): kazdy kafel -> heks pod kluczem `"q,r"`
 /// (`PositionDto.x` = `q`, `.y` = `r`), warstwy ulepszen z `map.improvements`. Pol, ktorych stan nie ma,
 /// nie zgaduje: brak wlasciciela heksa (jak `ruch_hex_of`). Rzeki, wioski i zloza pochodza z
@@ -388,16 +406,7 @@ fn terrain_labels(tile: &PlayableTile) -> (&'static str, &'static str) {
 /// `hex.wioska`, `hex.zloze`, `hex.zlozeMinEra`).
 #[must_use]
 pub fn snapshot_map_of(state: &PlayableState) -> SnapshotMap {
-    let features: std::collections::HashMap<
-        PositionDto,
-        &crate::domain::playable::PlayableHexFeatures,
-    > = state
-        .map
-        .features
-        .hexes
-        .iter()
-        .map(|f| (f.position, f))
-        .collect();
+    let features = hex_features_by_position(state);
     let hexes = state
         .map
         .tiles
@@ -1440,8 +1449,13 @@ pub(crate) const fn build_terrain(tile: &PlayableTile) -> (ImprovementTerrain, O
 /// `0`: `playerCityNodes()` `:16214-16218`, `playerOwnerIdNum: 0`, `citySurowceSumForOwner(0)`,
 /// `ownUnitHexKeysForOwner(0)`; `player.civType`, `player.era`, `player.zbadane`) - Rust
 /// [`HUMAN_OWNER_ID`]. Wejscia spoza stanu = wartosci webu dla stanu bez nich: `hexClearingStates`
-/// puste, `pendingImprovementsTurn` puste, brak grantow tras (`tradeRouteKonUnlocked` = false), mapa bez
-/// zloz i rzek (RENDER_FRAME_STATE_DEFAULTS).
+/// puste, `pendingImprovementsTurn` puste, brak grantow tras (`tradeRouteKonUnlocked` = false)
+/// (RENDER_FRAME_STATE_DEFAULTS).
+///
+/// Zloza i rzeki mapy z `map.features`: `hex.zloze`, `hex.rzeka.obecna`, `map.riverPaths`. Web czyta tu
+/// SUROWE `hex.zloze` (`hexZloze`, `improvement-build.ts:985`), bez `zlozeMinEra` i epoki gracza, wiec
+/// `deposit_min_era` celowo nie jest uzywane. Zloza zapisane w webie w nakladce (`Nakladka.Zloze*`) nie
+/// istnieja w stanie ([`build_terrain`] zna tylko `Brak` i `Las`).
 fn improvement_build_state(
     state: &PlayableState,
 ) -> Result<(ImprovementBuildState, String), RenderFrameError> {
@@ -1452,48 +1466,42 @@ fn improvement_build_state(
         .map(|p| p.civilization.clone())
         .filter(|c| !c.is_empty())
         .unwrap_or_else(|| "rzymianie".to_owned());
+    let features = hex_features_by_position(state);
+    // Pierwszy wpis heksu wygrywa.
+    let mut improvements: HashMap<PositionDto, &PlayableHexImprovement> = HashMap::new();
+    for entry in &state.map.improvements {
+        improvements.entry(entry.position).or_insert(entry);
+    }
     let mut hexes = Vec::with_capacity(state.map.tiles.len());
-    let mut road_entries: Vec<(String, HexLike)> = Vec::with_capacity(state.map.tiles.len());
     let mut placed_from_hex: Vec<String> = Vec::new();
     for tile in &state.map.tiles {
         let (q, r) = klucz_of(tile.position);
         let (terrain, overlay) = build_terrain(tile);
-        let layers = state
-            .map
-            .improvements
-            .iter()
-            .find(|e| e.position == tile.position);
+        let layers = improvements.get(&tile.position);
         let mut hex = BuildHex::new(q, r, terrain, overlay);
-        // `hex.ulepszenie` zawsze obecne w mapie webu (`Ulepszenie.Brak` = "brak"), jak [`snapshot_map_of`].
-        hex.ulepszenie = Some(
-            layers
-                .and_then(|l| l.ulepszenie.clone())
-                .unwrap_or_else(|| "brak".to_owned()),
-        );
+        // Web ma na kazdym heksie `hex.ulepszenie` (`Ulepszenie.Brak` = "brak"). Tu `None`: reguly czytaja brak
+        // pola tak samo jak "brak", a tekst na kazdym kaflu to 20 tys. alokacji na ramke.
+        hex.ulepszenie = layers.and_then(|l| l.ulepszenie.clone());
         hex.ulepszenia = layers.and_then(|l| l.ulepszenia.clone());
-        if hex.ulepszenie.as_deref() != Some("brak") {
+        if let Some(feature) = features.get(&tile.position) {
+            hex.zloze.clone_from(&feature.deposit);
+            hex.river_present = feature.river;
+        }
+        if hex.ulepszenie.as_deref().is_some_and(|u| u != "brak") {
             placed_from_hex.push(hex.key());
         }
-        road_entries.push((
-            hex.key(),
-            HexLike {
-                ulepszenie: hex.ulepszenie.clone(),
-                ulepszenia: hex.ulepszenia.clone(),
-                nakladka: Some(overlay),
-                zloze: None,
-            },
-        ));
         hexes.push(hex);
     }
     // `placedImprovements` (Map klucz -> warstwy gracza) = heksy z niepustymi `ulepszenia`
     // (`syncHexUlepszenieFields`, `main.ts:16273-16287`), kolejnosc `map.improvements`.
     let mut placed_improvements = BTreeMap::new();
     let mut placed_keys: Vec<String> = Vec::new();
+    let mut placed_seen: HashSet<String> = HashSet::new();
     for entry in &state.map.improvements {
         if let Some(layers) = entry.ulepszenia.as_ref().filter(|l| !l.is_empty()) {
             let (q, r) = klucz_of(entry.position);
             let k = build_hex_key(q, r);
-            if !placed_keys.contains(&k) {
+            if placed_seen.insert(k.clone()) {
                 placed_keys.push(k.clone());
             }
             placed_improvements.insert(k, PlacedLayers::Many(layers.clone()));
@@ -1502,7 +1510,7 @@ fn improvement_build_state(
     // `collectPlacedImprovementKeys()` (`main.ts:16252-16258`): klucze `placedImprovements`, potem heksy
     // z `ulepszenie !== Brak` (kolejnosc `Set`).
     for k in placed_from_hex {
-        if !placed_keys.contains(&k) {
+        if placed_seen.insert(k.clone()) {
             placed_keys.push(k);
         }
     }
@@ -1522,14 +1530,21 @@ fn improvement_build_state(
         .filter_map(|c| state.economy.city_stock.get(&c.id.get()))
         .filter_map(|stock| stock.get("kon"))
         .sum();
+    let river_paths = state
+        .map
+        .features
+        .river_paths
+        .iter()
+        .map(|path| path.iter().map(|p| (p.q, p.r)).collect())
+        .collect();
     let mut build_state = ImprovementBuildState::new(
-        BuildMap::new(hexes, Vec::new()),
+        BuildMap::new(hexes, river_paths),
         city_nodes_for_owner(state, primary),
     );
     build_state.territory_nodes = Some(engine_territory_nodes(state)?);
     build_state.player_owner_id_num = Some(HUMAN_OWNER_ID);
     build_state.placed_keys = Some(placed_keys);
-    build_state.road_keys = Some(collect_road_keys(&road_entries));
+    build_state.road_keys = Some(collect_road_keys(&road_entries(&build_state.map)));
     build_state.player_civ_archetype = Some(civ_arch.clone());
     build_state.player_era = Some(owner_era(state, HUMAN_OWNER_ID)?);
     build_state.placed_improvements = Some(placed_improvements);
@@ -1547,6 +1562,17 @@ fn improvement_build_state(
     build_state.horse_stock_available = Some(horse);
     build_state.own_unit_hex_keys = Some(own_unit_keys);
     Ok((build_state, civ_arch))
+}
+
+/// Wejscie [`collect_road_keys`] ograniczone do heksow z droga: ta funkcja szuka powtorzen klucza liniowo, wiec
+/// cala mapa kosztuje kwadrat liczby kafli, a i tak zwraca tylko heksy z droga. [`BuildMap::hexes`] ma juz
+/// klucze unikalne w tej samej kolejnosci, wiec pominiecie reszty nie zmienia wyniku.
+fn road_entries(map: &BuildMap) -> Vec<(String, HexLike)> {
+    map.hexes()
+        .iter()
+        .filter(|hex| hex_has_road(hex))
+        .map(|hex| (hex.key(), hex.as_hex_like()))
+        .collect()
 }
 
 /// Web `buildApi.getQualifyingHexes(key)` (`main.ts:16336-16337`): `isImprovementAllowedForCiv(key,

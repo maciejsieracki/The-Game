@@ -145,7 +145,12 @@ k05b-karty-niedostepne = Niedostępne
 k05b-karty-lancuch = Łańcuch
 k05b-karty-rozbudowa-z-2 = Rozbudowa z:
 k05b-karty-koszt-kolejki = Koszt kolejki:
-k05b-karty-koszt-koszt-pracy = Koszt: { $koszt } pracy
+k05b-karty-koszt-koszt-pracy = Koszt: { $koszt } { $kosztNum ->
+    [one] praca
+    [few] pracy
+    [many] pracy
+   *[other] pracy
+  }
 
 # src/ui/cityPanel/k05b-podzial.ts
 k05b-podzial-plony-i = Plony i
@@ -226,7 +231,12 @@ k06b-garnizon-brak-garnizonu = Brak garnizonu
 k06b-garnizon-lista-jednostek = Lista jednostek
 k06b-garnizon-odfortyfikuj-wszystkie = Odfortyfikuj wszystkie
 k06b-garnizon-odfortyfikuj = Odfortyfikuj
-k06b-garnizon-odfortyfikuj-wszystkie-hiddenc = Odfortyfikuj wszystkie { $hiddenCount } jednostki — zostają na heksie miasta
+k06b-garnizon-odfortyfikuj-wszystkie-hiddenc = Odfortyfikuj wszystkie { $hiddenCount } { $hiddenCountNum ->
+    [one] jednostkę
+    [few] jednostki
+    [many] jednostek
+   *[other] jednostki
+  } — zostają na heksie miasta
 k06b-garnizon-odfortyfikuj-jednostke-zostaje = Odfortyfikuj jednostkę — zostaje na heksie miasta
 k06b-garnizon-wplyw-na-prawo = Wpływ na Prawo
 k06b-garnizon-1-jednostka = 1 jednostka
@@ -251,10 +261,20 @@ k06b-garnizon-centrum-miasta = Centrum miasta
 k06b-garnizon-plony-z-terenu-bez = Plony z terenu bez 👤 (jak Civ V)
 k06b-garnizon-kultura-i-terytorium = Kultura i terytorium
 k06b-garnizon-granica-kultury = Granica kultury
-k06b-garnizon-borderr-pierscien-e-poza = +{ $borderR } pierścień(e) poza zasięgiem
+k06b-garnizon-borderr-pierscien-e-poza = +{ $borderR } { $borderRNum ->
+    [one] pierścień
+    [few] pierścienie
+    [many] pierścieni
+   *[other] pierścienia
+  } poza zasięgiem
 k06b-garnizon-brak-dodatkowego-pierscienia = Brak dodatkowego pierścienia
 k06b-garnizon-pelny-zasieg = Pełny zasięg
-k06b-garnizon-total-pol-roboczy-kultura = ~{ $total } pól (roboczy + kultura)
+k06b-garnizon-total-pol-roboczy-kultura = ~{ $total } { $totalNum ->
+    [one] pole
+    [few] pola
+    [many] pól
+   *[other] pola
+  } (roboczy + kultura)
 k06b-garnizon-mapa-swiata = Mapa świata
 k06b-garnizon-granice-i-pelny-zasieg = Granice i pełny zasięg widoczne na mapie
 k06b-garnizon-profile-i-tryb = Profile i tryb
@@ -301,7 +321,12 @@ k06b-jednostki-wstrzymana = wstrzymana
 k06b-jednostki-brak-pracy = brak pracy
 k06b-jednostki-kolejka-budowy = Kolejka budowy
 k06b-jednostki-kolejka-budowy-pusta-wybierz = Kolejka budowy pusta — wybierz Buduj w lewym railu
-k06b-jednostki-zapas-calej-cywilizacji-pool = Zapas całej cywilizacji: { $pool } Pracy.
+k06b-jednostki-zapas-calej-cywilizacji-pool = Zapas całej cywilizacji: { $pool } { $poolNum ->
+    [one] Praca
+    [few] Pracy
+    [many] Pracy
+   *[other] Pracy
+  }.
 k06b-jednostki-zapas-pracy-na-ulepszenia = Zapas Pracy na ulepszenia pól: { $pool }{ $cityPanelChipIco } · farma, kamieniołom, projekty mapy
 k06b-jednostki-kolejka-rekrutacji-rq-oplacone = Kolejka rekrutacji: { $rq } · opłacone złotem
 k06b-jednostki-jednostki-kupujesz-za-zloto = Jednostki kupujesz za złoto ze skarbca (zakładka Rekrut.)
@@ -330,10 +355,20 @@ k06b-jednostki-usun-nazwa-z-kolejki = Usuń „{ $nazwa }” z kolejki rekrutacj
 k06b-kolejki-kolejka-budowy = Kolejka budowy:
 k06b-kolejki-przeciagnij-aby-zmienic-kolejn = Przeciągnij, aby zmienić kolejność
 k06b-kolejki-gotowy-za = gotowy za ~
-k06b-kolejki-szacunek-przy-pracabudynki-pra = Szacunek przy +{ $pracaBudynki } Pracy/turę do budynków
+k06b-kolejki-szacunek-przy-pracabudynki-pra = Szacunek przy +{ $pracaBudynki } { $pracaBudynkiNum ->
+    [one] Praca/turę
+    [few] Pracy/turę
+    [many] Pracy/turę
+   *[other] Pracy/turę
+  } do budynków
 k06b-kolejki-sam-budynek = sam budynek: ~
 k06b-kolejki-budynek-owneta-owneta2-po = Budynek: ~{ $ownEta } { $ownEta2 } po wznowieniu (kolejka wstrzymana)
-k06b-kolejki-sam-budynek-owneta-owneta2 = Sam budynek: ~{ $ownEta } { $ownEta2 } przy +{ $pracaBudynki } Pracy/turę
+k06b-kolejki-sam-budynek-owneta-owneta2 = Sam budynek: ~{ $ownEta } { $ownEta2 } przy +{ $pracaBudynki } { $pracaBudynkiNum ->
+    [one] Praca/turę
+    [few] Pracy/turę
+    [many] Pracy/turę
+   *[other] Pracy/turę
+  }
 k06b-kolejki-brak-pracy = brak Pracy
 k06b-kolejki-brak-pracy-skierowanej-do = Brak Pracy skierowanej do budynków — ustaw suwak „Budynki”
 k06b-kolejki-ustaw-jako-aktualnie-budowane = Ustaw jako aktualnie budowane — zamienia miejscami z „
@@ -462,7 +497,12 @@ k07b-p1-szczescia-prawa-w-miescie = Szczęścia/Prawa w mieście i zmienia się 
 k07b-p1-stala-waga-bazowa-mechanizmu = Stała waga bazowa mechanizmu (trudność: { $difficultyDlaWag }):
 k07b-p1-szczescie-wagaszpct-prawo-waga = Szczęście { $wagaSzPct }% / Prawo { $wagaPrawPct }%.
 k07b-p1-waga-bazowa-difficultydlawag-s = Waga bazowa ({ $difficultyDlaWag }): Szczęście { $wagaSzPct }% / Prawo { $wagaPrawPct }%
-k07b-p1-grozi-bunt-revoltgraceremai-tu = Grozi bunt · { $revoltGraceRemai } tur
+k07b-p1-grozi-bunt-revoltgraceremai-tu = Grozi bunt · { $revoltGraceRemai } { $revoltGraceRemaiNum ->
+    [one] tura
+    [few] tury
+    [many] tur
+   *[other] tury
+  }
 k07b-p1-rebelia-aktywna = Rebelia aktywna
 k07b-p1-zdrowie-miasta = Zdrowie miasta
 k07b-p1-razem = = Razem
@@ -500,7 +540,12 @@ k07b-p1-wstrzymaj-produkcje-postep-zac = Wstrzymaj produkcję (postęp zachowany
 k07b-p1-usun = Usuń
 k07b-p1-usun-z-kolejki-zwrot = Usuń z kolejki (zwrot surowców do puli państwa)
 k07b-p1-klik-heks-przypisz-zabierz = Klik heks = przypisz/zabierz pracownika. Centrum daje plony bez pracownika. Scroll = zoom.
-k07b-p1-pelny-zasieg-borderr-pol = Pełny zasięg (~{ $borderR } pól) na mapie świata.
+k07b-p1-pelny-zasieg-borderr-pol = Pełny zasięg (~{ $borderR } { $borderRNum ->
+    [one] pole
+    [few] pola
+    [many] pól
+   *[other] pola
+  }) na mapie świata.
 k07b-p1-zarzadzanie-polami = Zarządzanie polami
 k07b-p1-szczegoly = szczegóły
 k07b-p1-pokaz-szczegoly-okolicy = Pokaż szczegóły okolicy
@@ -516,7 +561,12 @@ k07b-p1-max-population-obok-citypanelc = max { $population } obok + { $cityPanel
 k07b-p1-granica-kultury = Granica kultury
 k07b-p1-pierscien-e = pierścień(e)
 k07b-p1-plony-z-terenu-bez = = plony z terenu (bez { $cityPanelChipIco }). Max { $cityPanelChipIco2 } obok = ludność. Klik: przypisz/zabierz. Pełna pula + wolne pole = brak efektu. „↩ Przywróć auto”.
-k07b-p1-pelny-zasieg-total-pol = Pełny zasięg (~{ $total } pól) i granice kultury widoczne na mapie świata.
+k07b-p1-pelny-zasieg-total-pol = Pełny zasięg (~{ $total } { $totalNum ->
+    [one] pole
+    [few] pola
+    [many] pól
+   *[other] pola
+  }) i granice kultury widoczne na mapie świata.
 k07b-p1-pelna-okolica-widoczna-na = Pełna okolica widoczna na mapie świata (render po stronie MAPY).
 k07b-p1-obywateli-osobrazem-epoka = obywateli · ≈ { $osobRazem } · epoka
 k07b-p1-brak-danych-ekonomii = Brak danych ekonomii
@@ -569,7 +619,12 @@ k07b-p2-stworz-liste = Stwórz listę
 k07b-p2-zapisz-biezaca-liste-budynkow = Zapisz bieżącą listę budynków jako nowy szablon
 k07b-p2-nazwa-listy = Nazwa listy:
 k07b-p2-wgraj = Wgraj
-k07b-p2-wgraj-nazwa-budynki-pozycji = Wgraj „{ $nazwa }” ({ $budynki } pozycji)
+k07b-p2-wgraj-nazwa-budynki-pozycji = Wgraj „{ $nazwa }” ({ $budynki } { $budynkiNum ->
+    [one] pozycja
+    [few] pozycje
+    [many] pozycji
+   *[other] pozycji
+  })
 k07b-p2-zmien-nazwe = Zmień nazwę
 k07b-p2-zmien-nazwe-nazwa = Zmień nazwę „{ $nazwa }”
 k07b-p2-nowa-nazwa-listy = Nowa nazwa listy:

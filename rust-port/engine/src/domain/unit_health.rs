@@ -1,20 +1,20 @@
-//! R-RUSTPORT-P6-ECON-TICK-HEAL-MAXHP-Q1 (pin weba `4bbef081d`): zrodlo `getMaxHp` dla leczenia jednostek
+//! R-RUSTPORT-P6-ECON-TICK-HEAL-MAXHP-Q1 (pin weba `07d2fbd72`, numery linii sprawdzone na tym pinie): zrodlo `getMaxHp` dla leczenia jednostek
 //! w ticku ekonomii (`advance_manpower_heal` / `run_economy_tick_for_game`).
 //!
-//! Lancuch weba (`main.ts:34561-34568`, closure `manpowerHeal.getMaxHp`):
+//! Lancuch weba (`main.ts:38377-38384`, closure `manpowerHeal.getMaxHp`):
 //! `effectiveMaxHp(unitHealth(def), unitParametryBonusFrac(liveUnit), veteranCombatBonusFrac(liveUnit))`
 //! gdzie `def = data.units.find(ud => ud.Jednostka === typeId) ?? {}`.
 //!
-//! * `unitHealth` (`main.ts:29877`): `normFieldVal(def['health'] ?? def['Health'], 30)` - KLUCZ MALYMI
+//! * `unitHealth` (`main.ts:33093`): `normFieldVal(def['health'] ?? def['Health'], 30)` - KLUCZ MALYMI
 //!   LITERAMI (`health`, TW v3) wygrywa z `Health`; w `units.json` oba istnieja i sie ROZNIA (Wojownik:
 //!   `health` 22, `Health` 60). W typowanym `UnitRecord` to `health_lc` (NIE `health`).
-//! * `effectiveMaxHp` (`unit-card-stats.ts:79`): `roundCardStat(base * (1 + (parametryFrac + veteranFrac)))`,
+//! * `effectiveMaxHp` (`unit-card-stats.ts:85`): `roundCardStat(base * (1 + (parametryFrac + veteranFrac)))`,
 //!   bonusy dodawane PRZED jednym mnozeniem.
 //! * `veteranCombatBonusFrac` (`veteran.ts:139`) i pochodne - tabela 0 / 0.10 / 0.15 / 0.20.
 //! * `unitParametryBonusFrac` istnieje w Rust (`combat::unit_building_bonuses`), uzywany bez zmian.
 //!
 //! ZALOZENIA: (Z-HM-1) `get_max_hp` w `HealRequest` / `AdvanceManpowerHealInput` dostaje teraz zywa jednostke
-//! (web `manpower.ts:319` wola `getMaxHp(u.typeId, u)`); (Z-HM-2) wartosci `health` spoza liczby/napisu
+//! (web `manpower.ts:320` wola `getMaxHp(u.typeId, u)`); (Z-HM-2) wartosci `health` spoza liczby/napisu
 //! (tablica, obiekt) -> `fallback` (web zwrocilby je bez zmian; dane pinu to zawsze liczby calkowite).
 
 use std::collections::HashMap;
@@ -28,7 +28,7 @@ use crate::domain::combat::unit_building_bonuses::{
 use crate::domain::recruitment::manpower::ManpowerHealUnit;
 use crate::domain::society_breakdown::js_round;
 
-/// Web `unitHealth` fallback (`main.ts:29878`).
+/// Web `unitHealth` fallback (`main.ts:33094`).
 pub const UNIT_HEALTH_FALLBACK: f64 = 30.0;
 /// Web `VETERAN_MAX_BATTLES_TRACKED` (`veteran.ts:65`).
 pub const VETERAN_MAX_BATTLES_TRACKED: f64 = 3.0;
@@ -95,7 +95,7 @@ pub fn js_parse_float(s: &str) -> f64 {
     }
 }
 
-/// Web `normFieldVal(v, fallback)` (`main.ts:29777`). `None` = `undefined` (brak klucza).
+/// Web `normFieldVal(v, fallback)` (`main.ts:32993`). `None` = `undefined` (brak klucza).
 pub fn norm_field_val(v: Option<&Value>, fallback: f64) -> f64 {
     let n = match v {
         None | Some(Value::Null) => return fallback,
@@ -122,7 +122,7 @@ pub fn norm_field_val(v: Option<&Value>, fallback: f64) -> f64 {
     }
 }
 
-/// Web `unitHealth(def)` (`main.ts:29877`) dla wiersza jako JSON: `def['health'] ?? def['Health']`
+/// Web `unitHealth(def)` (`main.ts:33093`) dla wiersza jako JSON: `def['health'] ?? def['Health']`
 /// (`??` - tylko `null`/`undefined` przechodza do `Health`). `None` = `{}` (`?? {}` przy braku typu).
 pub fn unit_health_value(def: Option<&Value>) -> f64 {
     let lower = def.and_then(|d| d.get("health"));
@@ -141,7 +141,7 @@ pub fn unit_health(def: Option<&UnitRecord>) -> f64 {
     }
 }
 
-/// Web `roundCardStat` (`unit-card-stats.ts:65`).
+/// Web `roundCardStat` (`unit-card-stats.ts:71`).
 pub fn round_card_stat(n: f64) -> f64 {
     if !n.is_finite() {
         return 0.0;
@@ -154,7 +154,7 @@ pub fn round_card_stat(n: f64) -> f64 {
     }
 }
 
-/// Web `effectiveMaxHp(baseHp, parametryBonusFrac, veteranBonusFrac)` (`unit-card-stats.ts:79`).
+/// Web `effectiveMaxHp(baseHp, parametryBonusFrac, veteranBonusFrac)` (`unit-card-stats.ts:85`).
 pub fn effective_max_hp(base_hp: f64, parametry_bonus_frac: f64, veteran_bonus_frac: f64) -> f64 {
     round_card_stat(base_hp * (1.0 + (parametry_bonus_frac + veteran_bonus_frac)))
 }
@@ -183,7 +183,7 @@ pub fn veteran_combat_bonus_frac(battles_survived: Option<f64>) -> f64 {
     veteran_bonus_frac_for_wins(veteran_star_count(battles_survived))
 }
 
-/// Web closure `manpowerHeal.getMaxHp` (`main.ts:34561`) dla juz znalezionego wiersza.
+/// Web closure `manpowerHeal.getMaxHp` (`main.ts:38377`) dla juz znalezionego wiersza.
 pub fn heal_max_hp(def: Option<&UnitRecord>, live: Option<&ManpowerHealUnit>) -> f64 {
     let progress = live.map(|u| UnitBuildingProgress {
         pancerz_bonus_proc: None,

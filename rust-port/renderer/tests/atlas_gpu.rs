@@ -2,11 +2,13 @@
 //!
 //! - Device-free checks (always run with `--features gpu`): formats, blend
 //!   states, descriptors, the 2048 ceiling against wgpu's downlevel limit.
-//! - `#[ignore]`d: real upload + read-back of every mip level. Needs a GPU
-//!   adapter; the container has none (`tests/gpu_probe.rs` reports
-//!   `SKIPPED: no GPU adapter`). To be run by the owner with the P4-15
-//!   spike: `cargo test --features gpu --test atlas_gpu -- --ignored`.
+//! - Real upload + read-back of every mip level. Runs on any adapter, also a
+//!   software one (Mesa lavapipe / llvmpipe in the container and in CI). No
+//!   adapter → PASS with a `SKIPPED` line on the real stderr, as in
+//!   `tests/gpu_probe.rs`; any other adapter error fails.
 #![cfg(feature = "gpu")]
+
+use std::io::Write as _;
 
 use civ_renderer::gpu::wgpu;
 use civ_renderer::raster::atlas::gpu::{
@@ -18,6 +20,12 @@ use civ_renderer::raster::atlas::scale::MAX_TEXTURE_SIZE;
 use civ_renderer::raster::atlas::upload::{
     blend_for, prepare, AlphaMode, MinFilter, Producer, TexFormat,
 };
+
+/// Write one report line to the real stderr, bypassing libtest capture.
+fn report(line: &str) {
+    let mut err = std::io::stderr().lock();
+    writeln!(err, "{line}").expect("write report to stderr");
+}
 
 fn t9_like() -> civ_renderer::raster::atlas::TextureData {
     let (w, h) = (72u32, 126u32);
@@ -98,13 +106,20 @@ fn descriptors_follow_the_texture_data() {
 }
 
 #[test]
-#[ignore = "needs a GPU adapter (none in the container); run on the owner's machine with the P4-15 spike"]
 fn upload_and_read_back_every_level() {
     let instance =
         wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle_from_env());
-    let adapter =
-        pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions::default()))
-            .expect("GPU adapter");
+    let options = wgpu::RequestAdapterOptions::default();
+    let adapter = match pollster::block_on(instance.request_adapter(&options)) {
+        Ok(adapter) => adapter,
+        Err(err @ wgpu::RequestAdapterError::NotFound { .. }) => {
+            report(&format!(
+                "SKIPPED [upload_and_read_back_every_level]: no GPU adapter ({err})"
+            ));
+            return;
+        }
+        Err(other) => panic!("GPU adapter: unexpected error (not a skip): {other}"),
+    };
     let (device, queue) =
         pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default()))
             .expect("device");

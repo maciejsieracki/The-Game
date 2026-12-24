@@ -277,3 +277,53 @@ fn offscreen_frame_draws_the_rivers() {
         "river colour: {bluish} / {changed}"
     );
 }
+
+/// Rivers are opaque in the web (`riverWaterMat`, `coastDeltaMat`:
+/// `scene.ts:2005-2029`, no `transparent`), so three r169 draws them before
+/// every transparent object, whatever its `renderOrder` or depth: highlight
+/// discs and selection ring (0), plates (11-13). R-CLAUDE-R3D-D1-RZEKI-SORT-HIGH.
+#[test]
+fn rivers_are_drawn_before_the_transparent_objects_over_them() {
+    use civ_renderer::gpu::draw::draw_order;
+    use civ_renderer::gpu::offscreen::camera_view_proj_wgpu;
+    use civ_renderer::gpu::{unit_overlay_batches, HIGHLIGHT_LABEL, SELECTION_LABEL};
+    use civ_renderer::session_map::objects::SessionObjects;
+    let full = fixture::river_map(W, H);
+    let compact = fixture::compact(&full);
+    let mut objects = SessionObjects::new(&compact.compact).expect("objects");
+    // Discs on the river hexes (column 8) and the hexes across the river.
+    let river_hexes: Vec<HexCoord> = (9..14)
+        .flat_map(|r| [HexCoord::new(8, r), HexCoord::new(9, r)])
+        .collect();
+    objects.units.set_selection_hex(HexCoord::new(8, 12), 0);
+    objects.units.set_highlight_default(&river_hexes);
+    let overlays = unit_overlay_batches(&objects.units);
+    assert!(overlays.iter().all(|b| b.material.transparent));
+    for l in [HIGHLIGHT_LABEL, SELECTION_LABEL] {
+        assert!(overlays.iter().any(|b| b.label.starts_with(l)), "{l}");
+    }
+    let rivers = river_batches(&objects.rivers, &RiverFog::off());
+    assert!(!rivers.is_empty() && rivers.iter().all(|b| !b.material.transparent));
+    // Transparent batches first in the list: the order must come from the sort.
+    let mut batches = overlays.clone();
+    batches.extend(rivers.iter().cloned());
+    let order = draw_order(
+        &batches,
+        &camera_view_proj_wgpu(&camera(), FRAME_W, FRAME_H),
+    );
+    let (first, last): (Vec<_>, Vec<_>) = order
+        .iter()
+        .enumerate()
+        .partition(|(_, &i)| batches[i].label.starts_with(RIVER_LABEL));
+    assert_eq!(first.len(), rivers.len());
+    assert!(
+        first.iter().map(|x| x.0).max() < last.iter().map(|x| x.0).min(),
+        "a river is drawn after a transparent object: {order:?}"
+    );
+    // Funnel (50) before land (55) before mouth (58).
+    let orders: Vec<i32> = first
+        .iter()
+        .map(|&(_, &i)| batches[i].render_order)
+        .collect();
+    assert!(orders.is_sorted(), "{orders:?}");
+}

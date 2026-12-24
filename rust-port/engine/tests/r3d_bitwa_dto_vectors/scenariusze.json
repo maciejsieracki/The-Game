@@ -1,0 +1,198 @@
+[
+ {
+  "name": "palisada_taran_11",
+  "mode": "skip",
+  "seed": 11,
+  "battleIndex": 1,
+  "teren": "rownina",
+  "world": {
+   "baza": "rownina",
+   "las": false,
+   "rzeka": false
+  },
+  "defCiv": "grecja",
+  "built": [
+   "palisada"
+  ],
+  "atk": [
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Taran",
+    "obleznicza"
+   ]
+  ],
+  "def": [
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Włócznik",
+    "wlocznik"
+   ]
+  ]
+ },
+ {
+  "name": "palisada_taran_11_rt",
+  "mode": "realtime",
+  "seed": 11,
+  "battleIndex": 1,
+  "teren": "rownina",
+  "world": {
+   "baza": "rownina",
+   "las": false,
+   "rzeka": false
+  },
+  "defCiv": "grecja",
+  "built": [
+   "palisada"
+  ],
+  "atk": [
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Taran",
+    "obleznicza"
+   ]
+  ],
+  "def": [
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Włócznik",
+    "wlocznik"
+   ]
+  ]
+ },
+ {
+  "name": "wzgorza_palisada_taran_12",
+  "mode": "skip",
+  "seed": 12,
+  "battleIndex": 1,
+  "teren": "wzgorza",
+  "world": {
+   "baza": "wzgorza",
+   "las": false,
+   "rzeka": false
+  },
+  "defCiv": "grecja",
+  "built": [
+   "palisada"
+  ],
+  "atk": [
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Włócznik",
+    "wlocznik"
+   ],
+   [
+    "Włócznik",
+    "wlocznik"
+   ],
+   [
+    "Taran",
+    "obleznicza"
+   ]
+  ],
+  "def": [
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Włócznik",
+    "wlocznik"
+   ]
+  ]
+ },
+ {
+  "name": "mur_remis_13",
+  "mode": "skip",
+  "seed": 13,
+  "battleIndex": 1,
+  "teren": "rownina",
+  "world": {
+   "baza": "rownina",
+   "las": false,
+   "rzeka": false
+  },
+  "defCiv": "grecja",
+  "built": [
+   "mury"
+  ],
+  "atk": [
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ]
+  ],
+  "def": [
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Włócznik",
+    "wlocznik"
+   ]
+  ]
+ }
+]

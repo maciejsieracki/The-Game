@@ -484,3 +484,199 @@ pub(crate) fn collect_land_sand(
         );
     }
 }
+
+#[cfg(test)]
+mod tests {
+    //! Coast / shallow-water parameters against the web pin `07d2fbd72`
+    //! (`gra/src/render/mapRenderStyle.ts`, R-CLAUDE-R3D-WYBRZEZE-PIANA-20261223).
+    use super::*;
+
+    const SEA: f64 = 0.25;
+
+    fn tr(m: &[f32; 16]) -> (f64, f64, f64) {
+        (f64::from(m[12]), f64::from(m[13]), f64::from(m[14]))
+    }
+
+    fn len(x: f64, z: f64) -> f64 {
+        (x * x + z * z).sqrt()
+    }
+
+    fn close(a: f64, b: f64) {
+        assert!((a - b).abs() < 1e-5, "{a} != {b}");
+    }
+
+    fn bbox(m: &Mesh) -> [f64; 6] {
+        let mut b = [f64::MAX, f64::MAX, f64::MAX, f64::MIN, f64::MIN, f64::MIN];
+        for p in m.positions.chunks(3) {
+            for k in 0..3 {
+                b[k] = b[k].min(f64::from(p[k]));
+                b[k + 3] = b[k + 3].max(f64::from(p[k]));
+            }
+        }
+        b
+    }
+
+    /// `(0,0)` shallow, Morze on `(1,0)` and `(0,1)`, land on `(-1,0)`.
+    fn map() -> TerrainAt {
+        let mut m = TerrainAt::new();
+        m.insert(HexCoord::new(0, 0), Terrain::PlytkieMorze);
+        m.insert(HexCoord::new(1, 0), Terrain::Morze);
+        m.insert(HexCoord::new(0, 1), Terrain::Morze);
+        m.insert(HexCoord::new(-1, 0), Terrain::Laka);
+        m
+    }
+
+    fn layer(buf: &CoastBuffers, kind: CoastLayerKind) -> &Vec<([f32; 16], HexCoord)> {
+        &buf.layers[CoastLayerKind::ORDER
+            .iter()
+            .position(|k| *k == kind)
+            .unwrap()]
+    }
+
+    #[test]
+    fn colours_and_render_order_match_web() {
+        // TERRAIN_ROBLOX[PlytkieMorze] = 0x82c8e0 (`:519`), COAST_SAND_ROBLOX
+        // = 0xe8d4a0 (`:513`), LAND_COAST_SAND_FRAC = 0.30 (`:201`).
+        assert_eq!(CoastLayerKind::WaterPool.material_hex(), 0x0082_c8e0);
+        assert_eq!(CoastLayerKind::WaterEdge.material_hex(), 0x0082_c8e0);
+        assert_eq!(CoastLayerKind::LandSand.material_hex(), 0x00e8_d4a0);
+        close(LAND_COAST_SAND_FRAC, 0.30);
+        // flushCoastLayer renderOrder 0/1/1/1/3 (`scene.ts:2786-2790`).
+        let orders: Vec<i32> = CoastLayerKind::ORDER
+            .iter()
+            .map(|k| k.render_order())
+            .collect();
+        assert_eq!(orders, vec![0, 1, 1, 1, 3]);
+    }
+
+    #[test]
+    fn shared_geometries_match_web() {
+        // getCoastSharedGeometries (`:1490-1517`): stripH 0.028 lite / 0.038 full.
+        for (lite, sh) in [(false, 0.038), (true, 0.028)] {
+            let pool = bbox(&coast_geometry(CoastLayerKind::WaterPool, lite));
+            close(pool[4] - pool[1], sh * 1.15);
+            close(pool[5], HEX_R * 0.93);
+            let edge = bbox(&coast_geometry(CoastLayerKind::WaterEdge, lite));
+            close(edge[3] - edge[0], HEX_R * 1.04);
+            close(edge[4] - edge[1], sh);
+            close(edge[5] - edge[2], HEX_R * 0.50);
+            let lag = bbox(&coast_geometry(CoastLayerKind::WaterLagoon, lite));
+            close(lag[4] - lag[1], sh * 1.35);
+            close(lag[5], HEX_R * 0.88);
+            let tongue = bbox(&coast_geometry(CoastLayerKind::WaterTongue, lite));
+            close(tongue[3] - tongue[0], HEX_R * 0.78);
+            close(tongue[4] - tongue[1], sh * 1.25);
+            close(tongue[5] - tongue[2], HEX_R * 1.22);
+            let sand = bbox(&coast_geometry(CoastLayerKind::LandSand, lite));
+            close(sand[3] - sand[0], HEX_R * 1.02);
+            close(sand[4] - sand[1], HEX_R * if lite { 0.010 } else { 0.013 });
+            close(sand[5] - sand[2], HEX_R * 0.30);
+        }
+    }
+
+    #[test]
+    fn shallow_pool_and_sea_edges_match_web() {
+        // collectRobloxCoastWaterInst (`:1524-1609`).
+        let apothem = HEX_R * sqrt3() / 2.0;
+        let mut buf = CoastBuffers::default();
+        let h = HexCoord::new(0, 0);
+        collect_coast_water(
+            &mut buf,
+            &map(),
+            h,
+            0.0,
+            0.0,
+            SEA,
+            false,
+            false,
+            &HashSet::new(),
+        );
+        let pool = layer(&buf, CoastLayerKind::WaterPool);
+        assert_eq!(pool.len(), 1);
+        close(tr(&pool[0].0).1, SEA + 0.038 * 0.55);
+        let edges = layer(&buf, CoastLayerKind::WaterEdge);
+        assert_eq!(
+            edges.len(),
+            2,
+            "one strip per Morze neighbour, none to land"
+        );
+        for (m, _) in edges {
+            let (x, y, z) = tr(m);
+            close(y, SEA + 0.038 * 0.52 + 0.014);
+            close(len(x, z), apothem + HEX_R * 0.50 * 0.42);
+        }
+        // Lite: pool only (stripH 0.028), no edge strips.
+        let mut lite = CoastBuffers::default();
+        collect_coast_water(
+            &mut lite,
+            &map(),
+            h,
+            0.0,
+            0.0,
+            SEA,
+            true,
+            false,
+            &HashSet::new(),
+        );
+        close(
+            tr(&layer(&lite, CoastLayerKind::WaterPool)[0].0).1,
+            SEA + 0.028 * 0.55,
+        );
+        assert!(layer(&lite, CoastLayerKind::WaterEdge).is_empty());
+        // A river-mouth edge `sea|shallow` gets no strip.
+        let mouth: HashSet<_> = [(HexCoord::new(1, 0), h)].into_iter().collect();
+        let mut m = CoastBuffers::default();
+        collect_coast_water(&mut m, &map(), h, 0.0, 0.0, SEA, false, false, &mouth);
+        assert_eq!(layer(&m, CoastLayerKind::WaterEdge).len(), 1);
+    }
+
+    #[test]
+    fn delta_lagoon_and_tongue_match_web() {
+        let apothem = HEX_R * sqrt3() / 2.0;
+        let mut buf = CoastBuffers::default();
+        let h = HexCoord::new(0, 0);
+        collect_coast_water(
+            &mut buf,
+            &map(),
+            h,
+            0.0,
+            0.0,
+            SEA,
+            false,
+            true,
+            &HashSet::new(),
+        );
+        assert!(layer(&buf, CoastLayerKind::WaterPool).is_empty());
+        let lag = layer(&buf, CoastLayerKind::WaterLagoon);
+        close(tr(&lag[0].0).1, SEA + 0.038 * 0.58 + 0.012);
+        let t = layer(&buf, CoastLayerKind::WaterTongue);
+        assert_eq!(t.len(), 1);
+        let (x, y, z) = tr(&t[0].0);
+        close(y, SEA + 0.038 * 0.58 + 0.014);
+        close(len(x, z), apothem + HEX_R * 1.22 * 0.44);
+        // Delta edges use the 0.62·R strip depth.
+        for (m, _) in layer(&buf, CoastLayerKind::WaterEdge) {
+            let (x, _, z) = tr(m);
+            close(len(x, z), apothem + HEX_R * 0.62 * 0.42);
+        }
+    }
+
+    #[test]
+    fn land_sand_strip_matches_web() {
+        // collectRobloxLandCoastSandInst (`:1614-1654`).
+        let apothem = HEX_R * sqrt3() / 2.0;
+        let land = HexCoord::new(-1, 0);
+        let m = map();
+        assert!(land_coast_sand_needed(&m, land, Terrain::Laka));
+        let (x0, z0) = axial_to_world(land, HEX_R);
+        for (lite, k) in [(false, 0.013), (true, 0.010)] {
+            let mut buf = CoastBuffers::default();
+            collect_land_sand(&mut buf, &m, land, (x0, z0), 0.5, lite);
+            let s = layer(&buf, CoastLayerKind::LandSand);
+            assert_eq!(s.len(), 1);
+            let (x, y, z) = tr(&s[0].0);
+            close(y, 0.5 + 0.002 + HEX_R * k * 0.5);
+            close(len(x - x0, z - z0), apothem - HEX_R * 0.30 * 0.52);
+        }
+    }
+}

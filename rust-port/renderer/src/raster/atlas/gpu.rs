@@ -2,8 +2,9 @@
 //! level via `Queue::write_texture`, the matching sampler and blend state.
 //!
 //! Compiled and linted in CI with `--features gpu`; running it needs a GPU
-//! adapter (none in the container — `tests/atlas_gpu.rs` is `#[ignore]`d,
-//! to be run on the owner's machine together with the P4-15 spike).
+//! adapter, a software one (Mesa lavapipe / llvmpipe) is enough:
+//! `tests/atlas_gpu.rs` uploads and reads back every mip level, and writes a
+//! `SKIPPED` line only when there is no adapter.
 
 use crate::gpu::wgpu;
 

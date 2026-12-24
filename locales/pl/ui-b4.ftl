@@ -46,3 +46,8 @@ wyz-auto-korekta = Auto-korekta
 sz-skrot = Sz
 k07a-fundament-las = Las
 dpl-sparta-miasto-panstwo = Sparta · miasto-państwo
+# src/ui/diplomacyPanel.ts (podgląd bez haka: nazwy cywilizacji zastępczych)
+dpl-hunowie = Hunowie
+dpl-chinczycy = Chińczycy
+dpl-grecy = Grecy
+dpl-egipcjanie = Egipcjanie

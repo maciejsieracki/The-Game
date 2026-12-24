@@ -1,0 +1,64 @@
+# K7 — przeglad reczny proby 20 (runda 5, odpowiedz na ustalenie 1 FC R4)
+# Okno (glowne, D): git log --no-merges -n 20 <TIP> -- rust-port src-tauri tools .github (20 commitow, dowolny typ pliku).
+# Metoda A (per commit): lint kazdego commita wzgledem pierwszego rodzica, trafienia sumowane. Lint = 8dac591e7 (po poprawce).
+# Klon: scratchpad/k7-full (pelnohistoryczny). Polecenie i pelne wyniki: k7-okno-r5-wynik.txt.
+# Pozycje proby: floor((k+0.5)*N/20), N = liczba trafien okna metody A, kolejnosc od najnowszego commita (jak w k7-okno-r5.mjs).
+# Klasyfikacja: P = polskie slowo w komentarzu, tekscie lub literale (trafienie prawdziwe); D = dyskusyjne (nazwa z webu w komentarzu); F = falszywy alarm.
+# Zakres przegladu: tylko proba 20 na okno. Pozostale trafienia okien nie zostaly zrecenzowane.
+
+## tip e2e8b0fe (= FETCH_HEAD tej rundy), N=136 — proba 20: 20 P, 0 D, 0 F (FA 0 %)
+# Pozycje i fragmenty zgodne z k7-przeglad-r4.txt (sekcja e2e8b0fe); cmp wejscia: k7-okno-r5-e2e8b0fe-trafienia.jsonl.
+1|idx3|38b00ff3f|tools/cargo-locked-check.mjs:42|P|komentarz po polsku
+2|idx10|38b00ff3f|tools/cargo-locked-check.test.mjs:101|P|nazwa testu po polsku
+3|idx17|da194181c|tools/cargo-locked-check.mjs:4|P|komentarz po polsku
+4|idx23|da194181c|tools/cargo-locked-check.mjs:11|P|komentarz po polsku
+5|idx30|da194181c|tools/cargo-locked-check.mjs:36|P|komunikat bledu po polsku (literal)
+6|idx37|da194181c|tools/cargo-locked-check.mjs:127|P|komentarz po polsku
+7|idx44|da194181c|tools/cargo-locked-check.test.mjs:45|P|nazwa testu po polsku (literal)
+8|idx51|da194181c|tools/cargo-locked-check.test.mjs:113|P|nazwa testu po polsku (literal)
+9|idx57|2888c4e17|.github/workflows/actionlint.yml:8|P|komentarz po polsku
+10|idx64|2888c4e17|.github/workflows/actionlint.yml:46|P|komentarz po polsku
+11|idx71|03391d82a|src-tauri/frontend-v2/src/main.cameraFocus.test.mjs:240|P|tekst UI po polsku (literal)
+12|idx78|54e9b994b|src-tauri/frontend-v2/tools/i18n-parity.test.mjs:145|P|komunikat po polsku (literal)
+13|idx85|05f679414|rust-port/renderer/tests/gpu_web_compare.rs:379|P|komentarz po polsku
+14|idx91|0287526b1|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:72|P|komentarz po polsku
+15|idx98|0287526b1|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:271|P|komentarz po polsku
+16|idx105|0287526b1|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:223|P|komunikat po polsku (literal)
+17|idx112|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-catalog.ts:7|P|komentarz po polsku
+18|idx119|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:191|P|tekst po polsku (literal)
+19|idx125|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:104|P|komentarz po polsku
+20|idx132|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs:72|P|tekst po polsku (literal)
+
+## tip a9dc88746 = be1bb4e2b (identyczne okna D i listy 159 trafien), N=159 — proba 20: 19 P, 1 D, 0 F (FA 0 % sciśle; 5 % z D)
+# Klasyfikacja z 18-operator-r3.md (przeglad R3, ta sama proba: cmp wierszy z eval4-w-a9dc88746.jsonl i eval4-w-be1bb4e2b.jsonl bez roznic).
+# Ponownie przejrzana w tej rundzie: zgodna z R3.
+1|idx3|05f679414|rust-port/renderer/tests/unit_era_variant.rs:193|D|komentarz cytuje nazwe z webu („Żelazo”) bez znacznika web:
+2|idx11|0287526b1|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:106|P|komentarz po polsku
+3|idx19|0287526b1|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:210|P|komentarz po polsku
+4|idx27|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-catalog.ts:7|P|komentarz po polsku
+5|idx35|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:21|P|komentarz po polsku
+6|idx43|3d8e7cf01|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:331|P|tekst po polsku (literal)
+7|idx51|cb809e899|src-tauri/src/render_payload_fog_tests.rs:20|P|komentarz po polsku
+8|idx59|00e8e34ce|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:13|P|komentarz po polsku
+9|idx67|00e8e34ce|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:151|P|komentarz po polsku
+10|idx75|00e8e34ce|src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs:13|P|komentarz po polsku
+11|idx83|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:2|P|komentarz po polsku
+12|idx91|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts:122|P|tekst po polsku (literal)
+13|idx99|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:10|P|komentarz po polsku
+14|idx107|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:59|P|komentarz po polsku
+15|idx115|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:170|P|komentarz po polsku
+16|idx123|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:193|P|tekst po polsku (literal)
+17|idx131|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:233|P|tekst po polsku (literal)
+18|idx139|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs:271|P|tekst po polsku (literal)
+19|idx147|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs:10|P|komentarz po polsku
+20|idx155|1ca4e65c0|src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs:72|P|tekst po polsku (literal)
+
+## tip 4a0c6d4dc, N=114 — proba 20 (R4): 20 P, 0 F. Pozostale 94 trafienia NIE SA zrecenzowane.
+# Pozycje i klasyfikacja jak w k7-przeglad-r4.txt (sekcja 4a0c6d4dc). Przy 20 probkach z 114 przedzial niepewnosci FA jest szeroki.
+# Okno 4a0c6d4dc to nie jest okno tipu, na ktorym opiera sie werdykt K7 (werdykt: tip a9dc88746 = be1bb4e2b).
+
+## Wnioski
+- Tip a9dc88746 (= be1bb4e2b, okno D): proba 20 — 0 F (FA 0 % sciśle, 5 % z D).
+- Tip e2e8b0fe (aktualny FETCH_HEAD): proba 20 — 0 F (FA 0 %).
+- Tip 4a0c6d4dc: proba 20 — 0 F; 94 z 114 trafien niezrecenzowane.
+- Pozostale trafienia okien (116 z 136 dla e2e8b0fe, 139 z 159 dla a9dc88746) nie zostaly zrecenzowane recznie; FA dla calego okna nieznany.
