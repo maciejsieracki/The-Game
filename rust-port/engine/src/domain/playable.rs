@@ -3366,8 +3366,11 @@ impl PlayableGame {
         }
     }
 
-    /// Web `finalizeCityFounding` (`main.ts:16172-16173`) i `enforceNoForestUnderCities` (`:16199-16200`):
-    /// heks z miastem konczy wycinke wczesniej (bez zwrotu Pracy) i traci las pod miastem.
+    /// Web `finalizeCityFounding` (`main.ts:16172-16173`) i `enforceNoForestUnderCities` (`:16199-16200`).
+    /// ZAKRES ZREALIZOWANY: heks z miastem, na ktorym trwa wycinka, konczy ja wczesniej (bez zwrotu Pracy),
+    /// a jego las znika przez `finalize_hex_clearing`. NIE jest realizowany zwykly las pod miastem (web
+    /// `clearForestUnderCity`, `game/city-hex-clear.ts`, R-WEB-CITY-CLEARS-FOREST-Q1, macierz B): kandydat
+    /// na osobna pozycje (raport obrony r3).
     fn end_clearings_under_cities(&mut self) {
         let under_city: Vec<(String, i32, i32)> = self
             .hex_clearing

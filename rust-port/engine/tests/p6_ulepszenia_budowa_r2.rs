@@ -933,6 +933,11 @@ fn c_klucze_wycinki_i_cofniecia_docieraja_do_ramki_przez_most() {
 
     // (2) Budowa w tej turze: wpis `pendingImprovementsTurn` (klucz `q,r:farma`) wycina heks z podswietlenia
     // (web `filterBuildHighlightHexes`, `render/buildHighlight.ts:22-28`), heks zostaje klikalny do cofniecia.
+    // Zakres dowodu tej czesci (obrona r3, zarzut 1): asercje obejmuja wejscie FILTRA `pending_undo_keys`
+    // (`render_frame.rs:1098`): mutacja na `HashSet::new()` daje FAILED na asercji „wpis tej tury nie dotarl do ramki”.
+    // Wejscie KWALIFIKATORA (`render_frame.rs:1559`, `Some(Vec::new())`) nie ma skutku w ramce: wynik to
+    // kwalifikowane minus cofniecia, a kwalifikator dokleja heksy z cofniecia tylko po to, by filtr je usunal;
+    // mutacja tego wejscia daje PASSED. Ten test nie dowodzi wiec wejscia kwalifikatora.
     let (fq, fr) = candidates_near_capital(&base)
         .into_iter()
         .filter(|&p| p != capital(&base))
