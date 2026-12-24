@@ -19,6 +19,7 @@ mod canon;
 #[path = "p6_d4_golden_maps_vectors/golden.rs"]
 mod golden;
 
+use civ_engine::domain::mapgen::generate::GenRng;
 use golden::{cases, PIN};
 use serde_json::Value;
 
@@ -108,4 +109,80 @@ fn p6_d4_relief_seeds_vectors_are_pinned_and_cover_the_reported_seeds() {
     }
     let file: Value = serde_json::from_str(VECTORS).expect("vectors json");
     assert_eq!(file["pin"].as_str(), Some(PIN));
+}
+
+// Round 3 (R-CLAUDE-D4-RELIEF-SEEDY-20261223): the rand streams of the two generator markers around the
+// web double-state divergence of seed 1548 (call 4917759, numbered from 1). Marker 2 (`GenRng::new`) must
+// follow the web; marker 1 (`GenRng::new_exact`) must keep the exact 32-bit stream of before round 2.
+// No whole map is generated here; the values are in `p6_d4_relief_seeds_vectors/rand-1548-window.txt`.
+
+const SEED_1548: u32 = 1548;
+const DIVERGENT_CALL_1548: u64 = 4_917_759;
+
+/// `(call, web text, exact u32 text)` for calls 4917700..=4917800 of seed 1548, as printed in the evidence
+/// (17 decimal places, `{:.17}`). The text is compared, not the parsed `f64`: 17 decimal places hold only
+/// 16 significant digits below 0.1, so parsing would not restore the bits.
+fn rand_window_1548() -> Vec<(u64, String, String)> {
+    const WINDOW: &str = include_str!("p6_d4_relief_seeds_vectors/rand-1548-window.txt");
+    WINDOW
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .map(|line| {
+            let mut cols = line.split_whitespace();
+            let call: u64 = cols.next().expect("call").parse().expect("call number");
+            let web = cols.next().expect("web").to_owned();
+            let exact = cols.next().expect("exact").to_owned();
+            (call, web, exact)
+        })
+        .collect()
+}
+
+/// Draws the stream up to each call of the window and compares that call, printed with 17 decimal places,
+/// with the expected column.
+fn check_window_1548(mut rng: GenRng, expected: fn(&(u64, String, String)) -> &str, stream: &str) {
+    let mut drawn = 0u64;
+    let window = rand_window_1548();
+    assert_eq!(window.len(), 101, "window 4917700..=4917800");
+    for row in &window {
+        let call = row.0;
+        while drawn + 1 < call {
+            rng.next_f64();
+            drawn += 1;
+        }
+        let value = rng.next_f64();
+        drawn += 1;
+        assert_eq!(rng.calls(), call, "{stream}: calls counter at {call}");
+        assert_eq!(
+            format!("{value:.17}"),
+            expected(row),
+            "{stream} stream, call {call}"
+        );
+    }
+}
+
+#[test]
+fn rand_web_stream_1548_matches_the_web_around_call_4917759() {
+    check_window_1548(GenRng::new(SEED_1548), |row| row.1.as_str(), "web");
+}
+
+#[test]
+fn rand_exact_stream_1548_matches_the_marker_1_stream_around_call_4917759() {
+    check_window_1548(GenRng::new_exact(SEED_1548), |row| row.2.as_str(), "exact");
+}
+
+/// Both streams agree on every call before 4917759 and first differ exactly there (the 100 calls after
+/// it are also drawn, so the split is checked on both sides of the threshold).
+#[test]
+fn rand_streams_of_seed_1548_agree_before_call_4917759_and_split_at_it() {
+    let mut web = GenRng::new(SEED_1548);
+    let mut exact = GenRng::new_exact(SEED_1548);
+    let mut first_difference = None;
+    for call in 1..=DIVERGENT_CALL_1548 + 100 {
+        let (a, b) = (web.next_f64(), exact.next_f64());
+        if a.to_bits() != b.to_bits() && first_difference.is_none() {
+            first_difference = Some(call);
+        }
+    }
+    assert_eq!(first_difference, Some(DIVERGENT_CALL_1548));
+    assert_eq!(web.calls(), exact.calls());
 }
