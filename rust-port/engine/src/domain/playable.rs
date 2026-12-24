@@ -4259,13 +4259,22 @@ mod clearing_city_tests {
     }
 
     /// Web `finalizeCityFounding` (`main.ts:16172-16173`): miasto na heksie wycinki konczy wycinke bez zwrotu Pracy
-    /// i las znika. Test idzie przez komendy i `advance_turn`: wycinka startuje `build_improvement`, miasto jest
-    /// dolozone w stanie (scenariusz), a zakonczenie wykonuje hook fazy AI (`end_clearings_under_cities` po
-    /// `run_ai_phase_session`), nie wywolanie funkcji z testu.
+    /// i las znika. Przypadek to zalozenie miasta w FAZIE AI (web `foundCityAt`, `main.ts:42551`; Rust
+    /// `exec_found_city`, `ai_turn_exec.rs`). Kolejnosc weba: tick wycinek (`main.ts:38710`) idzie PRZED faza AI
+    /// (`runWorldEndTurn`, `main.ts:40305+`), wiec w turze zalozenia tick jeszcze widzi wycinke i daje jej plon jednej
+    /// tury. Zwrotu Pracy nie ma: asercja `praca_pool == pool_after_start` dotyczy wlasnie braku zwrotu, a asercja
+    /// drewna dotyczy kolejnosci AI wzgledem ticku (plon tury przed zakonczeniem), nie zakladania przed tickiem.
+    /// Rust: `CANONICAL_PHASE_ORDER` ma Economy przed Ai, wiec miasto dolozone przed `advance_turn` (zapis stanu,
+    /// bo planista AI nie jest wywolywany z testu) odpowiada zalozeniu w fazie AI; tick Economy nie patrzy na miasta,
+    /// wiec daje ten sam plon co web. Zalozenie miasta PRZED tickiem (pierwsze miasto gracza, `found_first_city`,
+    /// `first_city.rs:146`) konczy wycinke od razu i plonu nie daje; to inny przypadek, nie ten test.
+    /// Test idzie przez komendy i `advance_turn`: wycinka startuje `build_improvement`, a zakonczenie wykonuje hook
+    /// fazy AI (`end_clearings_under_cities` po `run_ai_phase_session`), nie wywolanie funkcji z testu.
     /// Ograniczenie danych: pin ma `wyrab.wycinka.tury = 1`, a faza Economy (tick wycinek) idzie przed faza AI tej
     /// samej tury (`CANONICAL_PHASE_ORDER`), wiec przy danych pinu wycinka konczy sie w Economy i hook AI nie ma
-    /// czego zakonczyc. Dlatego przypadek ustawia `turns_left = 2` wprost (synthetyczny, jak w tescie ponizej):
-    /// tick Economy daje plon jednej tury i zostawia 1 ture, a zakonczenie pochodzi z hooka AI.
+    /// czego zakonczyc. Dlatego przypadek ustawia `turns_left = 2` WPROST (jedyny zapis stanu wycinki w tym tescie,
+    /// synthetyczny, jak w tescie ponizej): tick Economy daje plon jednej tury i zostawia 1 ture, a zakonczenie
+    /// pochodzi z hooka AI.
     #[test]
     fn zalozenie_miasta_na_wycince_konczy_ja_bez_zwrotu_pracy() {
         let mut game = PlayableGame::new_with_founded_start_city(StartGameParams {
