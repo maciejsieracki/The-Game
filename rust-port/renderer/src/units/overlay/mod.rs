@@ -38,6 +38,7 @@
 //! (`texture`); when no image ever loads (no asset source, empty SVG, decode
 //! error — the web `onerror` path) both are identical.
 
+pub mod bundled;
 pub mod emblem;
 pub mod stat_plate;
 pub mod upgrade_badges;

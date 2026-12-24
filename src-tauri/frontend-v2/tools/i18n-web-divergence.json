@@ -490,12 +490,13 @@
       "selectors": [
         "aktywneTrasyCounNum"
       ],
-      "value": "Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handelBrutto ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum -> [one] aktywna [few] aktywne [many] aktywnych *[other] aktywnej } — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).",
+      "value": "Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handlu brutto ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum -> [one] aktywna [few] aktywne [many] aktywnych *[other] aktywnej } — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).",
       "webValue": "Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handelBrutto ({ $aktywneTrasyCoun } aktywnych — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).",
       "changedWords": [
-        "aktywnych"
+        "aktywnych",
+        "handelBrutto"
       ],
-      "reason": "Odmiana liczebnika (selektory { $aktywneTrasyCounNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „aktywnych”; reszta zdania i napis liczby bez zmian."
+      "reason": "Odmiana liczebnika (selektory { $aktywneTrasyCounNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są słowa „aktywnych” oraz nazwa „handelBrutto” zastąpiona zwykłymi słowami „handlu brutto” (R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224, decyzja właściciela 2026-12-23, wariant B); reszta zdania i napis liczby bez zmian."
     },
     {
       "key": "k08d-handel-trasy-handlowe-z-budynkiem",
@@ -504,12 +505,13 @@
       "selectors": [
         "aktywneTrasyCounNum"
       ],
-      "value": "Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handelBrutto ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum -> [one] aktywna [few] aktywne [many] aktywnych *[other] aktywnej } — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).",
+      "value": "Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handlu brutto ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum -> [one] aktywna [few] aktywne [many] aktywnych *[other] aktywnej } — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).",
       "webValue": "Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handelBrutto ({ $aktywneTrasyCoun } aktywnych — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).",
       "changedWords": [
-        "aktywnych"
+        "aktywnych",
+        "handelBrutto"
       ],
-      "reason": "Odmiana liczebnika (selektory { $aktywneTrasyCounNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „aktywnych”; reszta zdania i napis liczby bez zmian."
+      "reason": "Odmiana liczebnika (selektory { $aktywneTrasyCounNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są słowa „aktywnych” oraz nazwa „handelBrutto” zastąpiona zwykłymi słowami „handlu brutto” (R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224, decyzja właściciela 2026-12-23, wariant B); reszta zdania i napis liczby bez zmian."
     },
     {
       "key": "dtbt-wybierz-czas-umowy-od",
@@ -796,6 +798,726 @@
         "Handlu"
       ],
       "reason": "Odmiana rzeczownika masowego (selektor { $premiaTrasHandloNum }; kategorie pl one/few/many/other): dla 1 mianownik „Handel”, dla pozostałych liczb dopełniacz „Handlu”. Web pokazuje „Handlu” niezależnie od liczby. Zmienione jest wyłącznie słowo „Handlu”/„Handel”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k04d-zycie-bilans-produkcja-brutto-koszt",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "bilans = produkcja_brutto − koszt_racji",
+      "value": "bilans = produkcja brutto − koszt racji",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04d-gospodarka-dobudynkow-round-praca-budynki",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "doBudynkow = round(praca × %Budynki)",
+      "value": "Część na budynki = praca × %Budynki (zaokrąglone)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "kcs-stratakorupcji-handelbrutto-ha",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "strataKorupcji = handelBrutto × { $HANDEL_KORUPCJA_ }% (dziś: stały %)",
+      "value": "Strata z korupcji = handel brutto × { $HANDEL_KORUPCJA_ }% (dziś: stały %)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-handel-floor-handelnetto-handel-zamoz",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "= floor(handelNetto × %{ $HANDEL_ZAMOZNOSC }) → pula zamożności  ← też już zawiera mnożnik",
+      "value": "= ⌊handel netto × %{ $HANDEL_ZAMOZNOSC }⌋ → pula zamożności ← też już zawiera mnożnik",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08e-magazyn-ulamek-ponizej-1-zostaje",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Ułamek poniżej 1 zostaje w buforze (wzrostUlamkowy) i sumuje się co turę — tylko gdy miasto jest nakarmione.",
+      "value": "Ułamek poniżej 1 (ułamkowy wzrost) zostaje w buforze i sumuje się co turę — tylko gdy miasto jest nakarmione.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04c-kultura-brak-danych-silnika-hak",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Brak danych silnika (hak getReligionState) — wartości z parametów powyżej.",
+      "value": "Brak danych silnika — wartości z parametrów powyżej.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04c-porzadek-porpct",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "PorPct",
+      "value": "Porządek %",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "pbe-zapis-nieudany-brak-localstora",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Zapis nieudany (brak localStorage?)",
+      "value": "Zapis nieudany (brak pamięci przeglądarki?)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "sld-idb-warning",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "⚠ IndexedDB niedostępne w tej karcie — lista może pokazywać PRZESTARZAŁE zapisy (awaryjny odczyt ze starszej pamięci przeglądarki).",
+      "value": "⚠ Główna pamięć zapisów w przeglądarce jest niedostępna w tej karcie — lista może pokazywać PRZESTARZAŁE zapisy (awaryjny odczyt ze starszej pamięci).",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04c-porzadek-porpct-waga-sz-szpct",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "PorPct ≈ waga_Sz × SzPct + waga_Prawo × PrawPct",
+      "value": "Porządek % ≈ waga szczęścia × Szczęście % + waga prawa × Prawo %",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "ng-civ-none",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Brak cywilizacji dostępnych w tej epoce (epokaWejscia + kaskada).",
+      "value": "Brak cywilizacji dostępnych w tej epoce (zasada wejścia w epokę i kaskada).",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08c-praca-dopuli-praca-dobudynkow-nigdy",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "doPuli = praca − doBudynkow  (nigdy nie gubi reszty)",
+      "value": "Część do puli = praca − część na budynki (nigdy nie gubi reszty)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04c-zamoznosc-podzial-daninalblgen-handel-za",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Podział { $daninaLblGen }: %{ $HANDEL_ZAMOZNOSC } × handelNetto → wpływ do puli zamożności.",
+      "value": "Podział { $daninaLblGen }: %{ $HANDEL_ZAMOZNOSC } × handel netto → wpływ do puli zamożności.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08e-karty-b-przelicza-na-szpct-i",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Przelicza na SzPct i PrawPct (skala zależy od epoki).",
+      "value": "Przelicza na Szczęście % i Prawo % (skala zależy od epoki).",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08c-praca-dopuli-trafia-do-zapasu",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "doPuli trafia do zapasu Pracy imperium (nie oznacza automatycznie wydatku na ulepszenia pól).",
+      "value": "Część do puli trafia do zapasu Pracy imperium (nie oznacza automatycznie wydatku na ulepszenia pól).",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k06b-garnizon-auto-przydzial-pol-assignworke",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Auto-przydział pól (assignWorkedTiles)",
+      "value": "Automatyczny przydział pól",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "kcs-handelbrutto-daninalblgen-pol",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "handelBrutto = Σ { $daninaLblGen } pól",
+      "value": "Handel brutto = Σ { $daninaLblGen } pól",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "kcs-nauka-floor-handelnetto-nauka",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "nauka = floor(handelNetto × %Nauka) + budynki  ← już zawiera mnożnik Waluty+Mennicy powyżej",
+      "value": "Nauka = ⌊handel netto × %Nauka⌋ + budynki ← już zawiera mnożnik Waluty+Mennicy powyżej",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-wealth-koszt-utrzymania-rownowaga-w",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Koszt utrzymania = rownowaga(W) × pieniądz brutto miasta tej tury.",
+      "value": "Koszt utrzymania = procent równowagi × pieniądz brutto miasta tej tury.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "kcs-floor-handelnetto-handel-zamoz",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "= floor(handelNetto × %{ $HANDEL_ZAMOZNOSC }) → pula zamożności  ← też już zawiera mnożnik",
+      "value": "= ⌊handel netto × %{ $HANDEL_ZAMOZNOSC }⌋ → pula zamożności ← też już zawiera mnożnik",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04c-porzadek-przelicza-na-szpct-i",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Przelicza na SzPct i PrawPct (skala zależy od epoki).",
+      "value": "Przelicza na Szczęście % i Prawo % (skala zależy od epoki).",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-handel-kroki-co-10-handel",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Kroki co 10% (HANDEL_PCT_STEP). Suma zawsze 100%.",
+      "value": "Kroki co 10%. Suma zawsze 100%.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04c-porzadek-progi-porpct-efekty-gameplay",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Progi PorPct (efekty gameplay)",
+      "value": "Progi porządku (efekty w grze)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04c-zamoznosc-utrzymanie-rownowaga-w-pieniad",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Utrzymanie = rownowaga(W) × pieniądz_miasta",
+      "value": "Utrzymanie = procent równowagi × pieniądz miasta",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-handel-suwak-ui-adjusthandelsplit",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Suwak UI (adjustHandelSplit)",
+      "value": "Suwak podziału handlu",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08e-karty-a-bilans-produkcja-brutto-koszt",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "bilans = produkcja_brutto − koszt_racji",
+      "value": "bilans = produkcja brutto − koszt racji",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-religia-brak-danych-silnika-hak",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Brak danych silnika (hak getReligionState).",
+      "value": "Brak danych silnika.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-handel-skarb-z-handlu-floor",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "skarb_z_handlu = floor(handelNetto × %Skarb)  ← już zawiera mnożnik Waluty+Mennicy powyżej",
+      "value": "Skarb z handlu = ⌊handel netto × %Skarb⌋ ← już zawiera mnożnik Waluty+Mennicy powyżej",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04c-porzadek-porpct-spada-kary-na",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "PorPct spada → kary na pracę, pieniądz, naukę, wzrost; przy skrajnym spadku bunt.",
+      "value": "Porządek % spada → kary na pracę, pieniądz, naukę, wzrost; przy skrajnym spadku bunt.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08c-praca-dobudynkow-idzie-do-kolejki",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "doBudynkow idzie do kolejki produkcji (budynki, jednostki) co turę.",
+      "value": "Część na budynki idzie do kolejki produkcji (budynki, jednostki) co turę.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08e-magazyn-bilans-produkcja-brutto-ludnos",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "bilans = produkcja_brutto − (ludność × koszt_racji)",
+      "value": "bilans = produkcja brutto − (ludność × koszt racji)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "kcs-podziel-handelnetto-suwakami-s",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Podziel handelNetto suwakami: Skarb / Nauka / { $HANDEL_ZAMOZNOSC } (suma 100%).",
+      "value": "Podziel handel netto suwakami: Skarb / Nauka / { $HANDEL_ZAMOZNOSC } (suma 100%).",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08c-praca-dobudynkow-round-praca-budynki",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "doBudynkow = round(praca × %Budynki)",
+      "value": "Część na budynki = praca × %Budynki (zaokrąglone)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "smpl-prebattle-bitwa-z-murem",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "preBattle · bitwa z murem",
+      "value": "ekran przed bitwą · bitwa z murem",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-handel-bez-aktywnych-tras-handlowych",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Bez aktywnych tras handlowych z budynkiem — brak premii do handelBrutto.",
+      "value": "Bez aktywnych tras handlowych z budynkiem — brak premii do handlu brutto.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k06b-garnizon-prawpct-do-100-cap",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "PrawPct do 100% (cap)",
+      "value": "Prawo % do 100% (limit)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04b-surowce-podglad-czeka-hak-getresourcea",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "PODGLĄD — czeka hak getResourceAccess",
+      "value": "PODGLĄD — czeka na obsługę przez silnik",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04c-porzadek-efekty-zdejmuja-sie-od",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Efekty zdejmują się od razu po poprawie PorPct (bez opóźnienia).",
+      "value": "Efekty zdejmują się od razu po poprawie Porządku % (bez opóźnienia).",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08e-karty-b-porpct",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "PorPct",
+      "value": "Porządek %",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04c-zamoznosc-w-0-karazero-dalej",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "W=0: { $karaZero }; dalej floor(W × { $zadowolenieMax } / cap epoki) — max +{ $zadowolenieMax2 } w każdej epoce (cap { $cap })",
+      "value": "W=0: { $karaZero }; dalej ⌊W × { $zadowolenieMax } / limit epoki⌋ — max +{ $zadowolenieMax2 } w każdej epoce (limit { $cap })",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08c-praca-kolejka-zajeta-postep-dobudynk",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Kolejka zajęta: postęp += doBudynkow; gdy postęp ≥ koszt → budynek gotowy; reszta → doPuli.",
+      "value": "Kolejka zajęta: postęp rośnie o część na budynki; gdy postęp ≥ koszt → budynek gotowy; reszta → część do puli.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-wealth-w-0-karazero-dalej",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "W=0: { $karaZero }; dalej floor(W × { $zadowolenieMax } / cap epoki) — max +{ $zadowolenieMax2 } w każdej epoce (cap { $cap })",
+      "value": "W=0: { $karaZero }; dalej ⌊W × { $zadowolenieMax } / limit epoki⌋ — max +{ $zadowolenieMax2 } w każdej epoce (limit { $cap })",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04d-gospodarka-dopuli-praca-dobudynkow-nigdy",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "doPuli = praca − doBudynkow  (nigdy nie gubi reszty)",
+      "value": "Część do puli = praca − część na budynki (nigdy nie gubi reszty)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08e-karty-b-porpct-waga-sz-szpct",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "PorPct ≈ waga_Sz × SzPct + waga_Prawo × PrawPct",
+      "value": "Porządek % ≈ waga szczęścia × Szczęście % + waga prawa × Prawo %",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04b-queue-wymaga-wpiecia-onpurchasebuild",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Wymaga wpiecia onPurchaseBuilding przez silnik",
+      "value": "Zakup wymaga obsługi przez silnik (w przygotowaniu)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "kcs-algorytm-podzialu-daninalblgen",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Algorytm podziału { $daninaLblGen } (cityYieldPerTurn)",
+      "value": "Algorytm podziału { $daninaLblGen } (plony miasta na turę)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "kcs-koszt-surowcowy-budynku-koszt",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Koszt surowcowy budynku (`koszt_surowce`): tylko magazyn państwa (suma po wszystkich miastach).",
+      "value": "Koszt surowcowy budynku: tylko z magazynu państwa (suma po wszystkich miastach).",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04c-zamoznosc-wejscie-strumien-z-daninalblge",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Wejście: strumień z { $daninaLblGen } = floor(handelNetto × %{ $HANDEL_ZAMOZNOSC }) — nie trafia do skarbca.",
+      "value": "Wejście: strumień z { $daninaLblGen } = ⌊handel netto × %{ $HANDEL_ZAMOZNOSC }⌋ — nie trafia do skarbca.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-handel-docelowo-dystans-miasta-cap",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "docelowo: dystans, miasta, cap) → handelNetto.",
+      "value": "docelowo: dystans, miasta, limit) → handel netto.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04d-gospodarka-skarbiec-pieniadznetto-miast-w",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Skarbiec += Σ pieniadzNetto_miast − wydatki",
+      "value": "Skarbiec rośnie o: Σ pieniądz netto miast − wydatki",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k05b-podzial-pieniadznetto-podatki-handel-n",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "pieniadzNetto = podatki + handel_netto + budynki − utrzymanie",
+      "value": "Pieniądz netto = podatki + handel netto + budynki − utrzymanie",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-handel-stratakorupcji-handelbrutto-ha",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "strataKorupcji = handelBrutto × { $HANDEL_KORUPCJA_ }% (dziś: stały %)",
+      "value": "Strata z korupcji = handel brutto × { $HANDEL_KORUPCJA_ }% (dziś: stały %)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04c-zamoznosc-koszt-utrzymania-rownowaga-w",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Koszt utrzymania = rownowaga(W) × pieniądz brutto miasta tej tury.",
+      "value": "Koszt utrzymania = procent równowagi × pieniądz brutto miasta tej tury.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-handel-algorytm-podzialu-daninalblgen",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Algorytm podziału { $daninaLblGen } (cityYieldPerTurn)",
+      "value": "Algorytm podziału { $daninaLblGen } (plony miasta na turę)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-wealth-utrzymanie-rownowaga-w-pieniad",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Utrzymanie = rownowaga(W) × pieniądz_miasta",
+      "value": "Utrzymanie = procent równowagi × pieniądz miasta",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "ucss-procmaxhp-maxhp-na-ture",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "−{ $procMaxHp }% maxHP na turę",
+      "value": "−{ $procMaxHp }% maks. HP na turę",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "kcs-potencjal-szare-zloze-widoczne",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Potencjał (szare) = złoże widoczne w zasięgu tego miasta — jeszcze nieużywalne. Surowce magazynowe (Drewno, Glina, Ruda…) wymagają zapasu w magazynie państwa — koszt budowy (`koszt_surowce`) też stamtąd.",
+      "value": "Potencjał (szare) = złoże widoczne w zasięgu tego miasta — jeszcze nieużywalne. Surowce magazynowe (Drewno, Glina, Ruda…) wymagają zapasu w magazynie państwa; stamtąd pochodzi też koszt budowy.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08e-karty-b-efekty-zdejmuja-sie-od",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Efekty zdejmują się od razu po poprawie PorPct (bez opóźnienia).",
+      "value": "Efekty zdejmują się od razu po poprawie Porządku % (bez opóźnienia).",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-handel-nauka-floor-handelnetto-nauka",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "nauka = floor(handelNetto × %Nauka) + budynki  ← już zawiera mnożnik Waluty+Mennicy powyżej",
+      "value": "Nauka = ⌊handel netto × %Nauka⌋ + budynki ← już zawiera mnożnik Waluty+Mennicy powyżej",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "kcs-skarb-z-handlu-floor",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "skarb_z_handlu = floor(handelNetto × %Skarb)  ← już zawiera mnożnik Waluty+Mennicy powyżej",
+      "value": "Skarb z handlu = ⌊handel netto × %Skarb⌋ ← już zawiera mnożnik Waluty+Mennicy powyżej",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "ucss-ulamek-maxhp",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": ", ułamek maxHP)",
+      "value": ", ułamek maks. HP)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04c-kultura-religia-laczy-sie-z",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Religia łączy się z Porządkiem: wpływ idzie do SzPct → PorPct → kary/bonusy ekonomii.",
+      "value": "Religia łączy się z Porządkiem: wpływ idzie do Szczęścia % → Porządku % → kary/bonusy ekonomii.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-handel-handelbrutto-daninalblgen-pol",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "handelBrutto = Σ { $daninaLblGen } pól",
+      "value": "Handel brutto = Σ { $daninaLblGen } pól",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "kcs-suwak-ui-adjusthandelsplit",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Suwak UI (adjustHandelSplit)",
+      "value": "Suwak podziału handlu",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-wealth-rownowaga-w-utrzymaniebaza-w",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Równowaga(W) = { $utrzymanieBaza }% + (W/cap)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)",
+      "value": "Procent równowagi = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08e-karty-b-liczy-porpct-od-tego",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Liczy PorPct — od tego zależą mnożniki plonów i ryzyko buntu.",
+      "value": "Liczy Porządek % — od tego zależą mnożniki plonów i ryzyko buntu.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-wealth-podzial-daninalblgen-handel-za",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Podział { $daninaLblGen }: %{ $HANDEL_ZAMOZNOSC } × handelNetto → wpływ do puli zamożności.",
+      "value": "Podział { $daninaLblGen }: %{ $HANDEL_ZAMOZNOSC } × handel netto → wpływ do puli zamożności.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "urc-needs-engine",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Wymaga podpięcia onPurchaseUnit przez silnik",
+      "value": "Wymaga obsługi przez silnik (w przygotowaniu)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08e-karty-b-porpct-spada-kary-na",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "PorPct spada → kary na pracę, pieniądz, naukę, wzrost; przy skrajnym spadku bunt.",
+      "value": "Porządek % spada → kary na pracę, pieniądz, naukę, wzrost; przy skrajnym spadku bunt.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "kcs-docelowo-dystans-miasta-cap",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "docelowo: dystans, miasta, cap) → handelNetto.",
+      "value": "docelowo: dystans, miasta, limit) → handel netto.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "kcs-kroki-co-10-handel",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Kroki co 10% (HANDEL_PCT_STEP). Suma zawsze 100%.",
+      "value": "Kroki co 10%. Suma zawsze 100%.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "kcs-bez-aktywnych-tras-handlowych",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Bez aktywnych tras handlowych z budynkiem — brak premii do handelBrutto.",
+      "value": "Bez aktywnych tras handlowych z budynkiem — brak premii do handlu brutto.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04c-wyzywienie-bilans-produkcja-brutto-ludnos",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "bilans = produkcja_brutto − (ludność × koszt_racji)",
+      "value": "bilans = produkcja brutto − (ludność × koszt racji)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-wealth-wejscie-strumien-z-daninalblge",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Wejście: strumień z { $daninaLblGen } = floor(handelNetto × %{ $HANDEL_ZAMOZNOSC }) — nie trafia do skarbca.",
+      "value": "Wejście: strumień z { $daninaLblGen } = ⌊handel netto × %{ $HANDEL_ZAMOZNOSC }⌋ — nie trafia do skarbca.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-handel-podziel-handelnetto-suwakami-s",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Podziel handelNetto suwakami: Skarb / Nauka / { $HANDEL_ZAMOZNOSC } (suma 100%).",
+      "value": "Podziel handel netto suwakami: Skarb / Nauka / { $HANDEL_ZAMOZNOSC } (suma 100%).",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04d-gospodarka-pieniadznetto-podatki-handel-n",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "pieniadzNetto = podatki + handel_netto + budynki − utrzymanie",
+      "value": "Pieniądz netto = podatki + handel netto + budynki − utrzymanie",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "kcs-ulamek-ponizej-1-zostaje",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Ułamek poniżej 1 zostaje w buforze (wzrostUlamkowy) i sumuje się co turę — tylko gdy miasto jest nakarmione.",
+      "value": "Ułamek poniżej 1 (ułamkowy wzrost) zostaje w buforze i sumuje się co turę — tylko gdy miasto jest nakarmione.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "kcs-handelnetto-handelbrutto-strat",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "handelNetto = handelBrutto − strataKorupcji",
+      "value": "Handel netto = handel brutto − strata z korupcji",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04c-zamoznosc-rownowaga-w-utrzymaniebaza-w",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Równowaga(W) = { $utrzymanieBaza }% + (W/cap)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)",
+      "value": "Procent równowagi = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08c-praca-kolejka-pusta-cala-praca",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Kolejka pusta: cała Praca miasta (doBudynkow + doPuli) idzie do puli imperium.",
+      "value": "Kolejka pusta: cała Praca miasta (część na budynki + część do puli) idzie do puli imperium.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-handel-handelnetto-handelbrutto-strat",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "handelNetto = handelBrutto − strataKorupcji",
+      "value": "Handel netto = handel brutto − strata z korupcji",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k05b-podzial-skarbiec-pieniadznetto-miast-w",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Skarbiec += Σ pieniadzNetto_miast − wydatki",
+      "value": "Skarbiec rośnie o: Σ pieniądz netto miast − wydatki",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08e-karty-b-progi-porpct-efekty-gameplay",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Progi PorPct (efekty gameplay)",
+      "value": "Progi porządku (efekty w grze)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k04c-porzadek-liczy-porpct-od-tego",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Liczy PorPct — od tego zależą mnożniki plonów i ryzyko buntu.",
+      "value": "Liczy Porządek % — od tego zależą mnożniki plonów i ryzyko buntu.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08c-praca-algorytm-splitpraca-production",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Algorytm (splitPraca + productionProgress)",
+      "value": "Algorytm podziału Pracy i postępu produkcji",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "kcs-zdrowie-dodaje-do-wzrost",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Zdrowie dodaje do WZROST%: floor(Zdrowie ÷ 10) × 1 p.p.",
+      "value": "Zdrowie dodaje do WZROST%: ⌊Zdrowie ÷ 10⌋ × 1 p.p.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "edpl-grupy-wg-building-group",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "<div class=\"civ-emp-foot\">Grupy wg `BUILDING_GROUP_ORDER` (building-upgrades.ts):{\" \"}",
+      "value": "<div class=\"civ-emp-foot\">Grupy budynków w kolejności:{\" \"}",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, znacznik <div class=\"civ-emp-foot\"> bez zmian."
+    },
+    {
+      "key": "mlo-unknown-error",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "nieznany błąd (odrzucone null/undefined)",
+      "value": "nieznany błąd (brak wartości błędu)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224; runda 3, ustalenie Evaluatora 2: null/undefined, src/ui/mapLoadingOverlay.ts:140). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k06b-garnizon-brak-hooka-silnika",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "(brak hooka silnika)",
+      "value": "(silnik jeszcze tego nie obsługuje)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224; runda 3, ustalenie Evaluatora 2: słowo „hook”, src/ui/cityPanel/k06b-garnizon.ts:133). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k09a-tabs-podzial-pracy-niedostepny-brak",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Podział pracy niedostępny (brak hooka silnika).",
+      "value": "Podział pracy niedostępny (silnik jeszcze tego nie obsługuje).",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224; runda 3, ustalenie Evaluatora 2: słowo „hook”, src/ui/cityPanel/k09a-tabs.ts:101). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     }
   ]
 }
