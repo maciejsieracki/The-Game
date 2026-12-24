@@ -102,9 +102,10 @@ fn queue_commands_change_the_queue_in_web_order() {
         targowisko_cost.values().any(|v| *v > 0.0),
         "dodanie targowiska pobiera zapas"
     );
-    // Absolutny koszt: surowe `gra/data/buildings.json` targowisko drewno 30, podwojone przez FALA2 x2
-    // (`building-stock-cost.ts`, `buildingStockCost`) = 60; wartosc z tabeli pochodnej portu
-    // `rust-port/engine/data/derived/building-stock-costs.json`.
+    // Absolutny koszt liczy silnik wzorem `building_stock_cost` (`building_costs.rs`, modul `p6_7b`): surowe
+    // `gra/data/buildings.json` targowisko drewno 30, podwojone przez FALA2 x2 (`building-stock-cost.ts`) = 60.
+    // Tabela pochodna `rust-port/engine/data/derived/building-stock-costs.json` jest sprawdzana przeciw wzorowi
+    // w `tests/p6_7b_tables.rs`; ta asercja sprawdza wynik silnika, nie wpis tabeli.
     assert_eq!(
         targowisko_cost.get("drewno"),
         Some(&60.0),
@@ -117,9 +118,10 @@ fn queue_commands_change_the_queue_in_web_order() {
         ["stolarnia", "targowisko", "palisada"]
     );
     let with_palisada = stock_of(&game, city).expect("stock");
-    // Absolutny koszt: surowe `gra/data/buildings.json` palisada drewno 60, podwojone przez FALA2 x2
-    // (`building-stock-cost.ts`, `buildingStockCost`) = 120; wartosc z tabeli pochodnej portu
-    // `rust-port/engine/data/derived/building-stock-costs.json`.
+    // Absolutny koszt liczy silnik wzorem `building_stock_cost` (`building_costs.rs`, modul `p6_7b`): surowe
+    // `gra/data/buildings.json` palisada drewno 60, podwojone przez FALA2 x2 (`building-stock-cost.ts`) = 120.
+    // Tabela pochodna `rust-port/engine/data/derived/building-stock-costs.json` jest sprawdzana przeciw wzorowi
+    // w `tests/p6_7b_tables.rs`; ta asercja sprawdza wynik silnika, nie wpis tabeli.
     assert_eq!(
         stock_drop(&before_palisada, &with_palisada).get("drewno"),
         Some(&120.0),

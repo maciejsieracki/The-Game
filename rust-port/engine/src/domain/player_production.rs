@@ -27,10 +27,27 @@
 //! - Pace: `params.advanced.building_cost_pace` = web `player.buildingCostPace` (`main.ts:44499`; getter dla
 //!   `cityPanel`: `main.ts:9391`). Zgodne co do zrodla.
 //! - Trudnosc: `owner_difficulty` dla czlowieka (nie miasto-panstwo) = `params.difficulty` (`playable.rs:125`);
-//!   web `getDifficulty` = `_menuDifficulty` (`main.ts:9392`). Zgodne co do zrodla.
+//!   web `getDifficulty` = `_menuDifficulty` (`main.ts:9394`). Zgodne co do zrodla.
 //! - Tie-break rozdzialu zapasu miast gracza (`owner_stock_rows`, `building_costs.rs:762`, `:809`): sortowanie po
 //!   ciagu id. Web `city` + n 0-based (`gra/src/game/cities.ts:1348`), port 1-based (`first_city.rs:159-169`).
 //!   Kolejnosc rozdzialu zapasu moze sie rozjechac od 10 miast. Dotyczy zapasu, nie kolejki; zaleznosc D6-12.
+//! - Strzalka ↑ (przesuniecie o jedna pozycje w gore dla indeksu >=2, `moveQueueItem`, `ui/cityPanel.ts` ok. 8863-8866)
+//!   jest poza zakresem tego tematu; port ma tylko przeniesienie na poczatek (`promote_city_production`).
+//! - Bramka bitwy oblezniczej (`ensure_no_siege_battle`, `playable.rs` ok. 2028) w `enqueue`, `remove`, `promote`
+//!   i `pause` (ok. 2157, 2172, 2182, 2193) nie ma odpowiednika reguly w webie: `addItem`, `cancelQueueItem`,
+//!   `promoteToFront` i `setPaused` nie sprawdzaja oblezenia; bramka oblezenia w panelu miasta dotyczy rekrutacji
+//!   (`ui/cityPanel.ts:8610`). Port trzyma ja swiadomie: web otwiera na czas bitwy oblezniczej `BattleScene`
+//!   (`main.ts` ok. 36980), a nakladka `isBattleSceneOpen` blokuje wejscie do mapy (`main.ts:6742`), wiec gracz
+//!   nie wysyla tych akcji z UI w tym czasie. Bramka odtwarza ten stan dla komend silnika. Test odmowy w czasie
+//!   bitwy nie zostal dodany (opcjonalny; pole `siege_battle` jest prywatne, test wymagalby zbudowania aktywnej
+//!   bitwy oblezniczej).
+//! - Luka K6, `ownerResearchedTechs` (web `gra/src/main.ts:4092`; zbadane gracza startuja puste:
+//!   `gra/src/game/playerState.ts:143`, reset `gra/src/main.ts:45295`). Port: `stores.researched_techs_by_owner`
+//!   jest w stanie produkcyjnym puste, bo sesja nie symuluje badan czlowieka (`playable.rs` doc `PlayableStores`;
+//!   `ai_turn_research.rs:14-18`); odczyt przez `unwrap_or_default` (`player_production.rs` ok. 279-284).
+//!   Skutek: w sesji produkcyjnej dozwolone sa tylko budynki bez wymagania technologii (w nowej grze: `palac`,
+//!   test `tests/p6_produkcja_kolejka.rs` ok. 464-477); reszta po D6-18. Bez zmiany kodu wykonawczego; scenariusz
+//!   testowy ustawia technologie przez `set_human_researched_techs_for_scenario` (`playable.rs:2226`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
@@ -260,6 +277,9 @@ fn city_has_coast_or_river(map: &BuildMap, q: i32, r: i32) -> bool {
 /// `activeResourceLabels` nie wplywa na bramke surowca ani w webie (`buildingResourceGateMet` ignoruje
 /// `_activeLabels`), ani w porcie; `placedImprovements` i `hasKopalniaNaZlozuZelaza` nie sa czytane przez
 /// `availableProduction` w webie, wiec port ich tez nie czyta. Tempo/trudnosc sa brane z parametrow startu.
+/// LUKA K6 (ustalenie Final Control R3): `ownerResearchedTechs` nie ma zrodla w stanie produkcyjnym. Techniki
+/// gracza sa puste (`researched_techs_by_owner`), wiec dozwolone sa tylko budynki bez wymagania technologii.
+/// Szczegoly i skutek: naglowek modulu, sekcja zakresu i luk.
 fn player_available_items(state: &PlayableState, city: &PlayableCity) -> Vec<ProductionItem> {
     let owner = player_owner();
     let owner_raw = owner_i64(owner);

@@ -3,7 +3,7 @@
 //   * gra/src/game/production.ts -> forfeitedProgressForIndex, bankRemovedBuildingProgress,
 //       withdrawBankedBuildingProgress, enqueue, dropFrontItem, dequeue, promoteToFront, setPaused,
 //       buildingTypeQueued, isWallTierBlockedByStrongerWall (bramka dozwolonych pozycji, `availableProduction`
-//       :1032; sama `enqueue` jej nie sprawdza, wiec generator wybiera tylko pozycje dozwolone w webie)
+//       :1006; sama `enqueue` jej nie sprawdza, wiec generator wybiera tylko pozycje dozwolone w webie)
 //       (wyciete po nazwie, wykonane bez atrap).
 // Akcje (sekwencja deterministyczna, LCG z ustalonym ziarnem) to: enqueue (budynek, bez duplikatow w kolejce),
 // dequeue(index), promoteToFront(index), setPaused(bool), ustawienie postepu frontu (scenariusz testowy: web
