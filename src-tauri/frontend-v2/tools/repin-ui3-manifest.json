@@ -4854,9 +4854,9 @@
         "webRev": "9b019a7d8",
         "webSha256": "5a69c709aabeedc9da99e12a778af914e253579af49a239636b771c62892a7b4",
         "webBytes": 10843,
-        "sha256": "746ae9be9d6d46e2eb46ac8d56dde11da932695d06913b4b37a5df485cb732ff",
-        "bytes": 10861,
-        "onlyPortCount": 2,
+        "sha256": "81defc8ef4410bb95d8afa76d9f19fdc5d85211485282b1b69d2582a5e9229fb",
+        "bytes": 10971,
+        "onlyPortCount": 6,
         "onlyPort": [
           [
             "+",
@@ -4865,15 +4865,33 @@
           [
             "−",
             "import type { MapSiegeContext } from '../game/mapSiegeDetect';"
+          ],
+          [
+            "+",
+            "import { tryT } from '../i18n';"
+          ],
+          [
+            "+",
+            "import { unitTypeDisplay } from './engineTextKeys.ts';"
+          ],
+          [
+            "+",
+            "      <div class=\"civ-cac-attacker\">${modalIcon('tb-army', 20)}Atakujesz jednostką <b>${esc(unitTypeDisplay(tryT, unit.typeId))}</b></div>"
+          ],
+          [
+            "−",
+            "      <div class=\"civ-cac-attacker\">${modalIcon('tb-army', 20)}Atakujesz jednostką <b>${esc(unit.typeId)}</b></div>"
           ]
         ],
         "reason": {
-          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount.",
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount. Od R-CLAUDE-D5-I18N-LISTA-ARMII-20261224 dochodzi klasa nazwa_typu_jednostki (2 linie) i 2 importy: re-pin sha256/bytes po tej zmianie.",
           "klasy": {
-            "importy_dto_uslugi": 2
+            "importy_dto_uslugi": 4,
+            "nazwa_typu_jednostki": 2
           },
           "uzasadnienia": {
-            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web."
+            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web. Od D5 lista-armii także import tryT (i18n) i unitTypeDisplay (ui/engineTextKeys.ts) dla nazwy typu jednostki.",
+            "nazwa_typu_jednostki": "NAZWA TYPU JEDNOSTKI (D5 lista-armii, A2): atakujący pokazywany przez unitTypeDisplay(tryT, typeId) zamiast surowego typeId; klucz data-unit-<slug> w locales/en/data.ftl, PL i nieznany typ bez zmian (K4). Linia nie jest t(), więc odwrócenie nakładki jej nie obejmuje; typeId w danych kontekstu zostaje bez zmian."
           }
         }
       },

@@ -8,10 +8,11 @@
  * @07d2fbd72.
  */
 import type { RenderSessionSnapshot } from '../rendering/renderPayload.ts';
-import { getLanguage, t } from '../i18n';
+import { getLanguage, t, tryT } from '../i18n';
 import { createArmyListHud, setArmyListSelectedId } from '../ui/armyListHud';
 import type { ArmyListEntry, ArmyListHudApi } from '../ui/armyListHud';
 import { formatArmiaLabel } from '../ui/formatPlI18n';
+import { unitTypeDisplay } from '../ui/engineTextKeys.ts';
 import { createMapToolbarHud } from '../ui/mapToolbarHud';
 import type { MapToolbarHudApi } from '../ui/mapToolbarHud';
 import { createMinimapHud } from '../ui/minimapHud';
@@ -130,8 +131,10 @@ export function armyEntries(rendered: RenderSessionSnapshot): ArmyListEntry[] {
       ...(stack.length > 1 ? [t('army-list-stack')] : []),
       ...(ruchLeft === 0 ? [t('army-list-moves-used')] : []),
     ];
-    let name = lead.typeId;
-    if (stack.length > 1) name = types.length === 1 ? `${lead.typeId} ×${stack.length}` : formatArmiaLabel(stack.length);
+    // Shown names are translated (locales/en/data.ftl `data-unit-*`); `unitTypeId` and the icon keep the engine typeId.
+    const typeName = (typeId: string): string => unitTypeDisplay(tryT, typeId);
+    let name = typeName(lead.typeId);
+    if (stack.length > 1) name = types.length === 1 ? `${typeName(lead.typeId)} ×${stack.length}` : formatArmiaLabel(stack.length);
     return {
       id: String(lead.id),
       unitTypeId: lead.typeId,
@@ -139,7 +142,7 @@ export function armyEntries(rendered: RenderSessionSnapshot): ArmyListEntry[] {
       unitCount: stack.length,
       hexLabel: `(${lead.hex.q}, ${lead.hex.r})`,
       ...(details.length > 0 ? { detailLine: details.join(' · ') } : {}),
-      ...(types.length > 1 ? { metaLine: types.join(', ') } : {}),
+      ...(types.length > 1 ? { metaLine: types.map(typeName).join(', ') } : {}),
       ruchLeft,
       ruchMax: Math.max(...stack.map((u) => u.ruchMax)),
       hp: stack.reduce((sum, u) => sum + u.hp, 0),

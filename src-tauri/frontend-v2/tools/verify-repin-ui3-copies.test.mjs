@@ -99,7 +99,7 @@ test('kopia bez zmian przechodzi bramkę (kontrola poprawności kopii)', opts, (
   try {
     const r = runVerifier(ctx);
     assert.equal(r.code, 0, r.out);
-    assert.match(r.out, /overlayDomPorts plików=14 web_sprawdzone=14 wyłączeń=287/);
+    assert.match(r.out, /overlayDomPorts plików=14 web_sprawdzone=14 wyłączeń=291/);
     assert.match(r.out, /niezgodnych=0/);
   } finally {
     rmSync(ctx.dir, { recursive: true, force: true });
