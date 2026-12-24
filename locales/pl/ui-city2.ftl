@@ -198,8 +198,8 @@ k05b-podzial-netto-split-suwakow = ~{ $netto } → split suwaków
 k05b-podzial-do-skarbu = do Skarbu
 k05b-podzial-zamoznosc-w = Zamożność W
 k05b-podzial-w-poziom-czesc-daninalblgen = W{ $poziom } — część { $daninaLblGen } karmi pulę W (mnożnik podatków)
-k05b-podzial-pieniadznetto-podatki-handel-n = pieniadzNetto = podatki + handel_netto + budynki − utrzymanie
-k05b-podzial-skarbiec-pieniadznetto-miast-w = Skarbiec += Σ pieniadzNetto_miast − wydatki
+k05b-podzial-pieniadznetto-podatki-handel-n = Pieniądz netto = podatki + handel netto + budynki − utrzymanie
+k05b-podzial-skarbiec-pieniadznetto-miast-w = Skarbiec rośnie o: Σ pieniądz netto miast − wydatki
 k05b-podzial-gdzie-zarzadzac = Gdzie zarządzać
 k05b-podzial-prawa-kolumna-podzial-daninalb = Prawa kolumna → „Podział { $daninaLblGen }”: Skarb vs Nauka vs Zamożność.
 k05b-podzial-prawa-kolumna-zamoznosc-pasek = Prawa kolumna → „Zamożność”: pasek puli W.
@@ -226,7 +226,7 @@ k06b-garnizon-zamknij-szczegoly-garnizonu = Zamknij szczegóły garnizonu
 k06b-garnizon-jednostki-w-miescie-wzmacniaja = Jednostki w mieście — wzmacniają prawo (porządek) i bronią przed atakiem.
 k06b-garnizon-stan = Stan
 k06b-garnizon-jednostki = Jednostki
-k06b-garnizon-brak-hooka-silnika = (brak hooka silnika)
+k06b-garnizon-brak-hooka-silnika = (silnik jeszcze tego nie obsługuje)
 k06b-garnizon-brak-garnizonu = Brak garnizonu
 k06b-garnizon-lista-jednostek = Lista jednostek
 k06b-garnizon-odfortyfikuj-wszystkie = Odfortyfikuj wszystkie
@@ -242,7 +242,7 @@ k06b-garnizon-wplyw-na-prawo = Wpływ na Prawo
 k06b-garnizon-1-jednostka = 1 jednostka
 k06b-garnizon-20-pkt-prawa-szac = +20 pkt Prawa (szac.)
 k06b-garnizon-5-jednostek = 5+ jednostek
-k06b-garnizon-prawpct-do-100-cap = PrawPct do 100% (cap)
+k06b-garnizon-prawpct-do-100-cap = Prawo % do 100% (limit)
 k06b-garnizon-duze-miasto-bez-wojska = Duże miasto bez wojska
 k06b-garnizon-kara-prawa-6-mieszk = Kara Prawa (≥6 mieszk.)
 k06b-garnizon-mechanika = Mechanika
@@ -288,7 +288,7 @@ k06b-garnizon-reczny-na-mapie = Ręczny 👤 na mapie
 k06b-garnizon-automatyczny = Automatyczny
 k06b-garnizon-score-w-zywnosc-w = score = w🌾×żywność + w🔨×praca + w💰×
 k06b-garnizon-zasieg-r-min-max = Zasięg: r = min(max(5, populacja), 15)
-k06b-garnizon-auto-przydzial-pol-assignworke = Auto-przydział pól (assignWorkedTiles)
+k06b-garnizon-auto-przydzial-pol-assignworke = Automatyczny przydział pól
 k06b-garnizon-zbierz-wszystkie-heksy-w = Zbierz wszystkie heksy w promieniu r od centrum (bez centrum miasta).
 k06b-garnizon-dla-kazdego-pola-oblicz = Dla każdego pola oblicz plony (teren + rzeka + las + ulepszenie).
 k06b-garnizon-profil-focus-wagi-score = Profil „{ $focus }”: wagi score — np. Żywność 3/0.5/0.5, Zrówn. 1/1/1.
@@ -371,7 +371,7 @@ k06b-kolejki-sam-budynek-owneta-owneta2 = Sam budynek: ~{ $ownEta } { $ownEta2 }
   }
 k06b-kolejki-brak-pracy = brak Pracy
 k06b-kolejki-brak-pracy-skierowanej-do = Brak Pracy skierowanej do budynków — ustaw suwak „Budynki”
-k06b-kolejki-ustaw-jako-aktualnie-budowane = Ustaw jako aktualnie budowane — zamienia miejscami z „
+k06b-kolejki-ustaw-jako-aktualnie-budowane = Ustaw jako aktualnie budowane — zamienia miejscami z „{ $nazwa }"
 k06b-kolejki-zebrana-praca-nazwa-postep = (zebrana Praca „{ $nazwa }": { $postep }/{ $koszt } — zostanie zachowana i wróci na front,
 k06b-kolejki-gdy-ten-element-ponownie = gdy ten element ponownie stanie się aktualnie budowanym — czy to przez kolejną zamianę, czy przez naturalne dokończenie poprzedzającego elementu)
 k06b-kolejki-przesun-w-gore-kolejki = Przesuń w górę kolejki oczekujących

@@ -17,7 +17,7 @@
 #      WEB_COMPARE_DROP_OBJECT=1 (negative test: the first city / unit is left
 #      out of the Rust frame only, so its ROI must fail),
 #      WEB_COMPARE_DROP_INDEX=<k> (the same with the k-th object alone;
-#      map-object scenes only).
+#      map-object scenes and trade_routes only).
 #      WEB_COMPARE_LABEL_SCALE=<s> (negative test of the labels_* scenes: the
 #      labels of the Rust frame scaled by <s>, so their ROI must fail).
 #      WEB_COMPARE_DROP_LABEL=<prefix> (negative test of the labels_* scenes:
@@ -82,7 +82,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 CRATE=$(cd "$HERE/../.." && pwd)
 # Object scenes whose scene.json must carry `roi` (a missing `roi` there is a
 # FAIL, never a frame-only PASS).
-ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range relief_objects galley herd_oasis roads"
+ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads"
 # Every scene: the one-line `const SCENES` of tests/gpu_web_compare.rs
 # (asserted by `web_compare_scene_exports_rust_frame_and_map`), "" = terrain.
 list_scenes() {

@@ -44,7 +44,7 @@ export function renderPodzialPracy(
   // wartosci globalnej je gasi (logika: `applyCityPodzialPracyChange` w main.ts).
   const podzialTip = `${t('k08c-podzial-podzial-przyrostu-pracy-tego', { MIN_PODZIAL_PRAC: String(MIN_PODZIAL_PRACY_BUDYNKI_PERCENT) })} `
     + `${valueLabel(PULA_LBL_PELNA)} ${t('k08c-podzial-0-max-procent-puli', { MAX_PROCENT_PULI: String(MAX_PROCENT_PULI_IMPERIUM), HANDEL_PCT_STEP: String(HANDEL_PCT_STEP) })} `
-    + /*q'*/`${t('k08c-podzial-ustawienie-inne-niz-globalne')}" ${t('k08c-podzial-samo-powrot-do-globalnego')}`;
+    + /*q'*/`${t('k08c-podzial-ustawienie-inne-niz-globalne')} ${t('k08c-podzial-samo-powrot-do-globalnego')}`;
 
   // Sygnał na samej górze: ile z tegorocznego przyrostu Pracy trafia do Ulepszeń.
   const summary = el('div', 'praca-split-summary');

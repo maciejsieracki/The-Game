@@ -8,6 +8,8 @@
  * Użycie (z `src-tauri/frontend-v2/`):
  *   node tools/dom-harness/mutate-repin-ui3b.mjs --web-dir <WEB3_DIR> [--tmp-dir <dir>] [--from N] [--to M] [--list]
  *   → EXIT 0 ⇔ każda mutacja z zakresu [N, M) wykryta.
+ * Detection rule for non-gate mutants: the run's NIEOCZEKIWANA / NIEAKTUALNY-WPIS set must differ from the unmutated
+ * run of the same --kinds (see baselineOf). EXIT=1 alone is not detection, because the baseline is red by design.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -81,8 +83,40 @@ for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) {
     process.exit(2);
   });
 }
+/**
+ * Identifiers of the observed differences (NIEOCZEKIWANA / NIEAKTUALNY-WPIS lines), without the snippet after " @",
+ * so that a changed snippet alone is not counted as a new difference.
+ */
+const diffSet = (r) => {
+  const out = (r.stdout ?? '') + (r.stderr ?? '');
+  return new Set(out.split('\n').filter((l) => /^(NIEOCZEKIWANA|NIEAKTUALNY-WPIS) /.test(l)).map((l) => l.replace(/ @.*$/, '')));
+};
+const harnessRun = (kind) => {
+  const hArgs = ['tools/dom-harness/run-repin-ui3b.mjs', '--web-dir', webDir, '--kinds', kind];
+  if (argOf('--tmp-dir')) hArgs.push('--tmp-dir', argOf('--tmp-dir'));
+  return spawnSync(process.execPath, hArgs, { cwd: ROOT, encoding: 'utf8', timeout: 400000 });
+};
+/**
+ * Unmutated run per kind (cached). The baseline is red on purpose (known gap: ng-k4-ziemia #0), so EXIT=1 alone
+ * proves nothing: a non-gate mutant is detected only when its difference set differs from this baseline.
+ * Must be called while the source file is still unmutated.
+ */
+const baselines = new Map();
+const baselineOf = (kind) => {
+  if (!baselines.has(kind)) {
+    const r = harnessRun(kind);
+    if (r.status !== 0 && r.status !== 1) {
+      console.error(`BASELINE --kinds ${kind}: EXIT=${r.status} (expected 0 or 1)`);
+      process.exit(2);
+    }
+    baselines.set(kind, diffSet(r));
+    console.log(`BASELINE --kinds ${kind}: EXIT=${r.status} differences=${baselines.get(kind).size}`);
+  }
+  return baselines.get(kind);
+};
 for (const [idx, [name, rel, kind, before, after]] of MUTS.entries()) {
   if (idx < from || idx >= to) continue;
+  const base = kind === 'gate' ? null : baselineOf(kind);
   const file = join(ROOT, rel);
   const orig = readFileSync(file);
   pending = { file, orig };
@@ -98,9 +132,7 @@ for (const [idx, [name, rel, kind, before, after]] of MUTS.entries()) {
     if (kind === 'gate') {
       r = spawnSync(process.execPath, ['tools/verify-repin-ui3-copies.mjs', '--web-dir', webDir], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
     } else {
-      const hArgs = ['tools/dom-harness/run-repin-ui3b.mjs', '--web-dir', webDir, '--kinds', kind];
-      if (argOf('--tmp-dir')) hArgs.push('--tmp-dir', argOf('--tmp-dir'));
-      r = spawnSync(process.execPath, hArgs, { cwd: ROOT, encoding: 'utf8', timeout: 400000 });
+      r = harnessRun(kind);
     }
   } finally {
     writeFileSync(file, orig);
@@ -112,11 +144,20 @@ for (const [idx, [name, rel, kind, before, after]] of MUTS.entries()) {
   }
   ran++;
   const out = (r.stdout ?? '') + (r.stderr ?? '');
-  const ok = r.status === 1 && (kind !== 'gate' || out.includes(`DELTA ${rel}`));
+  let ok;
+  let line;
+  if (kind === 'gate') {
+    ok = r.status === 1 && out.includes(`DELTA ${rel}`);
+    line = out.split('\n').find((l) => l.startsWith('DELTA ')) ?? '';
+  } else {
+    // A completed run (EXIT 0 or 1) counts only if its difference set differs from the unmutated run of the same kind.
+    const mut = diffSet(r);
+    const added = [...mut].filter((k) => !base.has(k));
+    const removed = [...base].filter((k) => !mut.has(k));
+    ok = (r.status === 0 || r.status === 1) && (added.length > 0 || removed.length > 0);
+    line = `vs baseline: new=${added.length} removed=${removed.length}${added.length ? ` [${added.join('; ')}]` : ''}`;
+  }
   if (!ok) missed++;
-  const line = kind === 'gate'
-    ? (out.split('\n').find((l) => l.startsWith('DELTA ')) ?? '')
-    : ((r.stdout ?? '').split('\n').find((l) => l.startsWith('run-repin-ui3b:')) ?? '').replace(/ webVectorsSha256=.*/, '').replace(/^run-repin-ui3b: /, '');
   console.log(`${ok ? 'WYKRYTA ' : 'PRZEŻYŁA'} #${idx} ${name} (EXIT=${r.status}) ${line}`);
 }
 console.log(`mutate-repin-ui3b: zakres=[${from},${Math.min(to, MUTS.length)}) z ${MUTS.length} mutacji=${ran} wykrytych=${ran - missed} przeżyło=${missed}`);

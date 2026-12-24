@@ -1,0 +1,318 @@
+{
+  "ask": {
+    "id": 1,
+    "kind": "ask"
+  },
+  "close": {
+    "id": 1,
+    "kind": "close"
+  },
+  "closed": {
+    "focusMap": true,
+    "id": 1,
+    "kind": "siegeEndClosed"
+  },
+  "event": "map3d://siege-end",
+  "refused": {
+    "id": 1,
+    "kind": "siegeEndRefused"
+  },
+  "scenes": [
+    {
+      "name": "victory",
+      "open": {
+        "end": {
+          "atk": {
+            "civLabel": "Rzymianie",
+            "totalAfter": 653.0,
+            "totalBefore": 854.0,
+            "units": [
+              {
+                "fate": "destroyed",
+                "hpAfter": 0.0,
+                "hpBefore": 22.0,
+                "kind": "melee",
+                "maxHp": 22.0,
+                "name": "Wojownik"
+              },
+              {
+                "fate": "destroyed",
+                "hpAfter": 0.0,
+                "hpBefore": 22.0,
+                "kind": "melee",
+                "maxHp": 22.0,
+                "name": "Wojownik"
+              },
+              {
+                "fate": "destroyed",
+                "hpAfter": 0.0,
+                "hpBefore": 22.0,
+                "kind": "melee",
+                "maxHp": 22.0,
+                "name": "Wojownik"
+              },
+              {
+                "fate": "survived",
+                "hpAfter": 49.0,
+                "hpBefore": 56.0,
+                "kind": "mounted",
+                "maxHp": 56.0,
+                "name": "Konnica"
+              },
+              {
+                "fate": "destroyed",
+                "hpAfter": 0.0,
+                "hpBefore": 16.0,
+                "kind": "ranged",
+                "maxHp": 16.0,
+                "name": "Łucznik"
+              },
+              {
+                "fate": "routed",
+                "hpAfter": 13.0,
+                "hpBefore": 16.0,
+                "kind": "ranged",
+                "maxHp": 16.0,
+                "name": "Łucznik"
+              },
+              {
+                "fate": "survived",
+                "hpAfter": 591.0,
+                "hpBefore": 700.0,
+                "kind": "melee",
+                "maxHp": 700.0,
+                "name": "Taran"
+              }
+            ]
+          },
+          "def": {
+            "civLabel": "Grecy",
+            "totalAfter": 32.0,
+            "totalBefore": 102.0,
+            "units": [
+              {
+                "fate": "survived",
+                "hpAfter": 32.0,
+                "hpBefore": 32.0,
+                "kind": "melee",
+                "maxHp": 32.0,
+                "name": "Włócznik"
+              },
+              {
+                "fate": "destroyed",
+                "hpAfter": 0.0,
+                "hpBefore": 22.0,
+                "kind": "melee",
+                "maxHp": 22.0,
+                "name": "Wojownik"
+              },
+              {
+                "fate": "destroyed",
+                "hpAfter": 0.0,
+                "hpBefore": 16.0,
+                "kind": "ranged",
+                "maxHp": 16.0,
+                "name": "Łucznik"
+              },
+              {
+                "fate": "destroyed",
+                "hpAfter": 0.0,
+                "hpBefore": 16.0,
+                "kind": "ranged",
+                "maxHp": 16.0,
+                "name": "Łucznik"
+              },
+              {
+                "fate": "destroyed",
+                "hpAfter": 0.0,
+                "hpBefore": 16.0,
+                "kind": "ranged",
+                "maxHp": 16.0,
+                "name": "Łucznik"
+              }
+            ]
+          },
+          "elapsedMs": 282768.0,
+          "id": 1,
+          "playerSide": "atk",
+          "roundNo": 63,
+          "sessionGeneration": 1,
+          "stats": {
+            "atk": {
+              "hp": 640.0,
+              "hpMax": 854.0,
+              "lost": 5,
+              "remaining": 2,
+              "total": 7
+            },
+            "def": {
+              "hp": 32.0,
+              "hpMax": 102.0,
+              "lost": 4,
+              "remaining": 1,
+              "total": 5
+            }
+          },
+          "winner": "atakujacy"
+        },
+        "kind": "open"
+      }
+    },
+    {
+      "name": "defeat",
+      "open": {
+        "end": {
+          "atk": {
+            "civLabel": "Rzymianie",
+            "totalAfter": 16.0,
+            "totalBefore": 22.0,
+            "units": [
+              {
+                "fate": "routed",
+                "hpAfter": 16.0,
+                "hpBefore": 22.0,
+                "kind": "melee",
+                "maxHp": 22.0,
+                "name": "Wojownik"
+              }
+            ]
+          },
+          "def": {
+            "civLabel": "Grecy",
+            "totalAfter": 73.0,
+            "totalBefore": 76.0,
+            "units": [
+              {
+                "fate": "survived",
+                "hpAfter": 22.0,
+                "hpBefore": 22.0,
+                "kind": "melee",
+                "maxHp": 22.0,
+                "name": "Wojownik"
+              },
+              {
+                "fate": "survived",
+                "hpAfter": 19.0,
+                "hpBefore": 22.0,
+                "kind": "melee",
+                "maxHp": 22.0,
+                "name": "Wojownik"
+              },
+              {
+                "fate": "survived",
+                "hpAfter": 16.0,
+                "hpBefore": 16.0,
+                "kind": "ranged",
+                "maxHp": 16.0,
+                "name": "Łucznik"
+              },
+              {
+                "fate": "survived",
+                "hpAfter": 16.0,
+                "hpBefore": 16.0,
+                "kind": "ranged",
+                "maxHp": 16.0,
+                "name": "Łucznik"
+              }
+            ]
+          },
+          "elapsedMs": 25424.0,
+          "id": 1,
+          "playerSide": "atk",
+          "roundNo": 14,
+          "sessionGeneration": 1,
+          "stats": {
+            "atk": {
+              "hp": 0.0,
+              "hpMax": 22.0,
+              "lost": 1,
+              "remaining": 0,
+              "total": 1
+            },
+            "def": {
+              "hp": 73.0,
+              "hpMax": 76.0,
+              "lost": 0,
+              "remaining": 4,
+              "total": 4
+            }
+          },
+          "winner": "obronca"
+        },
+        "kind": "open"
+      }
+    },
+    {
+      "name": "draw",
+      "open": {
+        "end": {
+          "atk": {
+            "civLabel": "Rzymianie",
+            "totalAfter": 44.0,
+            "totalBefore": 44.0,
+            "units": [
+              {
+                "fate": "survived",
+                "hpAfter": 22.0,
+                "hpBefore": 22.0,
+                "kind": "melee",
+                "maxHp": 22.0,
+                "name": "Wojownik"
+              },
+              {
+                "fate": "survived",
+                "hpAfter": 22.0,
+                "hpBefore": 22.0,
+                "kind": "melee",
+                "maxHp": 22.0,
+                "name": "Wojownik"
+              }
+            ]
+          },
+          "def": {
+            "civLabel": "Grecy",
+            "totalAfter": 22.0,
+            "totalBefore": 22.0,
+            "units": [
+              {
+                "fate": "survived",
+                "hpAfter": 22.0,
+                "hpBefore": 22.0,
+                "kind": "melee",
+                "maxHp": 22.0,
+                "name": "Wojownik"
+              }
+            ]
+          },
+          "elapsedMs": 130080.0,
+          "id": 1,
+          "playerSide": "atk",
+          "roundNo": 150,
+          "sessionGeneration": 1,
+          "stats": {
+            "atk": {
+              "hp": 44.0,
+              "hpMax": 44.0,
+              "lost": 0,
+              "remaining": 2,
+              "total": 2
+            },
+            "def": {
+              "hp": 22.0,
+              "hpMax": 22.0,
+              "lost": 0,
+              "remaining": 1,
+              "total": 1
+            }
+          },
+          "winner": "remis"
+        },
+        "kind": "open"
+      }
+    }
+  ],
+  "shown": {
+    "id": 1,
+    "kind": "siegeEndShown"
+  }
+}

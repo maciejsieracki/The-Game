@@ -50,11 +50,11 @@ export function humanCityOf(state: FirstCityState): { name: string; position: Po
  * (web `isAwaitingFirstPlayerCity`, `main.ts:12882-12884`).
  */
 export function foundFirstCityAvailability(state: FirstCityState | null | undefined): FoundFirstCityAvailability {
-  if (!state) return { available: false, reason: 'Brak stanu sesji.', reasonKey: 'err-found-city-no-state' };
-  if (humanCityOf(state)) return { available: false, reason: 'Gracz ma już miasto.', reasonKey: 'err-found-city-has-city' };
+  if (!state) return { available: false, reason: 'There is no session state.', reasonKey: 'err-found-city-no-state' };
+  if (humanCityOf(state)) return { available: false, reason: 'The player already has a city.', reasonKey: 'err-found-city-has-city' };
   const plan = state.startPlan;
   if (!plan || !isPosition(plan.playerStartHex)) {
-    return { available: false, reason: 'Sesja nie ma planu startu pierwszego miasta.', reasonKey: 'err-found-city-no-plan' };
+    return { available: false, reason: 'The session has no start plan for the first city.', reasonKey: 'err-found-city-no-plan' };
   }
   const name = typeof plan.playerStartCityName === 'string' ? plan.playerStartCityName : '';
   return { available: true, position: plan.playerStartHex, cityName: name };
@@ -104,16 +104,16 @@ export function createFoundFirstCityAction(deps: FoundFirstCityDeps) {
         const response = await deps.send(foundFirstCityCommand(position));
         const nextState = response.result?.state;
         if (nextState === null || typeof nextState !== 'object') {
-          throw new LocalizedError('Rust zwrócił odpowiedź bez stanu po found_first_city; nie ponawiamy komendy.',
+          throw new LocalizedError('The engine returned a response without state after founding the first city; the command is not sent again.',
             'err-found-city-no-response-state');
         }
         if (response.sessionGeneration !== sessionGeneration) {
-          throw new LocalizedError('Odpowiedź found_first_city należy do innej generacji sesji; nie ponawiamy komendy.',
+          throw new LocalizedError('The response to founding the first city belongs to another session generation; the command is not sent again.',
             'err-found-city-generation');
         }
         const rendered = decodeRenderSession(await deps.renderSession(sessionGeneration));
         if (rendered === null || typeof rendered !== 'object' || rendered.sessionGeneration !== sessionGeneration) {
-          throw new LocalizedError('render_session po found_first_city zwrócił ramkę z innej generacji sesji.',
+          throw new LocalizedError('The preview after founding the first city returned a frame from another session generation.',
             'err-found-city-frame');
         }
         return { state: nextState as S, rendered, sessionGeneration };

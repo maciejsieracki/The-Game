@@ -439,6 +439,9 @@ pub fn world_input_allowed(input: &WindowInput, battle_open: bool) -> bool {
                 | WindowInput::MouseUp
                 | WindowInput::KeyDown { .. }
                 | WindowInput::KeyUp { .. }
+                | WindowInput::CodeDown { .. }
+                | WindowInput::CodeUp { .. }
+                | WindowInput::BattleKey { .. }
                 | WindowInput::Focus { .. }
                 | WindowInput::CursorLeft
         )
