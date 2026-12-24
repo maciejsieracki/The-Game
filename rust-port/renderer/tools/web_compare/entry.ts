@@ -58,6 +58,7 @@ import { IMPROVEMENT_BUILD_HIGHLIGHT_OPACITY, MINE_BUILD_HIGHLIGHT_OPACITY } fro
 import { MINE_ELIGIBLE_STYLE } from './render/rangeOverlay';
 import { buildSettlementModel } from './render/settlementModel';
 import { cloneObject3DMaterialsForTransient } from './render/transientObjectResources';
+import { buildTradeRoutesOverlayGroup } from './render/tradeRoutesOverlay';
 // Badge medallion images (R-CLAUDE-R3D-MEDALION-OBRAZY-20261222): the web
 // injects them in main.ts:10361-10362 (civIconSvg(id, 40),
 // leaderPortraitUrl(civId, era)). brandAssets.ts / leaderPortraits.ts load
@@ -949,6 +950,10 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     // ownerColorFn (OWNER_COLORS), as the Rust scene.
     new WonderRenderer(res.scene, map).sync(sc.wonders);
   }
+  // reapplyCityHexDecorHides / reapplyWonderHexDecorHides (main.ts:16209-16212,
+  // :4311-4313): `hideDecorAtHex` of the pin scene on every city and wonder hex
+  // (R-CLAUDE-R3D-D1-SCENY-MODELE-20261224).
+  for (const hexKey of sc.decorHides ?? []) res.hideDecorAtHex(hexKey);
   if (sc.selection) {
     // syncPlayerUnitSelectionOnMap order (main.ts:7119-7132): ring,
     // highlight, route (units.ts:6524-6684), no turn labels.
@@ -1002,6 +1007,11 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     const worked = new Map<string, number>();
     for (const w of sc.workers) worked.set(w.hex, w.ownerId);
     res.scene.add(buildWorkerFieldOverlayGroup(map, worked, 0));
+  }
+  if (sc.tradeRoutes) {
+    // refreshTradeRoutesOverlay (main.ts:15395-15396,
+    // R-CLAUDE-R3D-D1-OKNO-NAKLADKI-20261224).
+    res.scene.add(buildTradeRoutesOverlayGroup(map, sc.tradeRoutes));
   }
   res.renderer.render(res.scene, res.camera);
   w.__PNG = canvas.toDataURL('image/png');

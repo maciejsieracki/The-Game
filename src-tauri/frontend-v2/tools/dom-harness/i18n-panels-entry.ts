@@ -9,7 +9,7 @@
 // widoku (wyjątek „stale” w pliku wyjątków). UWAGA: to sprawdzenie tekstu źródła, nie dowód działania aplikacji w runtime.
 // PIERWSZY import: katalog statyczny (uiParams) musi być zainstalowany przed modułami cityPanel (ZAŁOŻENIE P5.2-Z1).
 import './i18n-panels-catalog.ts';
-import { t, setLanguage, onLanguageChange, availableLanguages, getLanguage } from '../../src/i18n/index.ts';
+import { t, tryT, setLanguage, onLanguageChange, availableLanguages, getLanguage } from '../../src/i18n/index.ts';
 import { createLanguageSetting } from '../../src/controller/languageSetting.ts';
 import { createLanguageSwitch, createSettingsPanel } from '../../src/ui/languageSwitch.ts';
 import { renderFoundFirstCityPanel } from '../../src/ui/foundFirstCityPanel.ts';
@@ -214,13 +214,13 @@ export const scenes: Scene[] = [
     appWiring: ['lang-subscribe', 'lang-session-view', 'session-redraws', 'rivals-redraw'],
     mount(doc) {
       const root = doc.createElement('div');
-      let current = renderRivalsPanel(doc, RIVALS_STATE, RIVALS_COLORS, testTranslate);
+      let current = renderRivalsPanel(doc, RIVALS_STATE, RIVALS_COLORS, testTranslate, tryT);
       if (!current) throw new Error('rivals: panel nie wyrenderowany dla stanu fixture');
       root.append(current);
       return {
         root,
         redraw: () => {
-          const next = renderRivalsPanel(doc, RIVALS_STATE, RIVALS_COLORS, testTranslate);
+          const next = renderRivalsPanel(doc, RIVALS_STATE, RIVALS_COLORS, testTranslate, tryT);
           if (!current || !next) return;
           current.replaceWith(next);
           current = next;

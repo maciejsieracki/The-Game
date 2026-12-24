@@ -9,11 +9,13 @@
 //! `runtime::send_to_main` -> event [`STATE_EVENT`] -> `frontend-v2/src/controller/mapStateEvents.ts`
 //! -> `get_state` and `render_session`.
 //!
-//! One event per accepted order. A refused order, hover, the camera and a
-//! reload after a command of `main` give none, so the two windows cannot wake
-//! each other in a circle. An order added to the window later puts the event
-//! there right after the engine has accepted it, with the generation of the
-//! answer; the loop sends the events after `handle_cmd` and `tick_frame`.
+//! One event per accepted order, for a march when it is over
+//! ([`super::arrival`]). A refused order, hover, the camera and a reload after
+//! a command of `main` give none, so the two windows cannot wake each other in
+//! a circle. An order added to the window later gives the event to
+//! `Arrival::order` right after the engine has accepted it, with the
+//! generation of the answer; the loop sends the events after `handle_cmd` and
+//! `tick_frame`.
 //!
 //! A mouse press on the map is told apart ([`PRESS_EVENT`],
 //! R-CLAUDE-R3D-D2-ARMIA-LISTA-ZAMKNIECIE-20261224): it closes the side lists
@@ -24,6 +26,7 @@ use serde::Serialize;
 
 use super::city_attack::{CityAttack, CITY_ATTACK_EVENT};
 use super::city_pick::{ToMain, CITY_PICK_EVENT};
+use super::siege_end::{self, SIEGE_END_EVENT};
 
 /// Event for the `main` window; payload [`StateChanged`].
 pub const STATE_EVENT: &str = "map3d://state-changed";
@@ -54,6 +57,7 @@ pub enum MainEvent {
     CityAttack(Box<CityAttack>),
     State(StateChanged),
     Press(MapPressed),
+    SiegeEnd(siege_end::ToMain),
 }
 
 impl MainEvent {
@@ -77,6 +81,7 @@ impl MainEvent {
             Self::CityAttack(_) => CITY_ATTACK_EVENT,
             Self::State(_) => STATE_EVENT,
             Self::Press(_) => PRESS_EVENT,
+            Self::SiegeEnd(_) => SIEGE_END_EVENT,
         }
     }
 }

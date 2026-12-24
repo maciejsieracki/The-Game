@@ -215,19 +215,19 @@ jobs:
       # another rasteriser fails the scene (tools/web_compare/reference.mjs).
       # Rust runs on lavapipe, also Mesa: agreement here says nothing about a
       # physical GPU.
-      # Measured 2026-12-23, masked MAE / SSIM: cities 0.65 / 0.9880, units
+      # Measured 2026-12-24, masked MAE / SSIM: cities 0.64 / 0.9880, units
       # 0.63 / 0.9871 (medium: 0.17 / 0.9913 and 0.14 / 0.9927);
       # worst ROI SSIM 0.9692 unit@12,5 (medium 0.9673 unit@15,7).
       # Scenes: an explicit list of those measured within the thresholds in
-      # high, today all 49 scenes of `run.sh --list-scenes`. clouds_low and
+      # high, today all 54 scenes of `run.sh --list-scenes`. clouds_low and
       # clouds_medium set their own lower quality, so web and Rust draw them
       # without MSAA: their reference is llvmpipe with 0 samples
       # (reference.mjs). `animals` joined
       # with the llvmpipe reference: its cattle ROI animal@10,8 (20x19 px, 4
       # SSIM windows) had SSIM 0.8597 < 0.90 against SwiftShader and has
-      # 0.9522 now (tools/web_compare/README.md). The four wonders* scenes
+      # 0.9523 now (tools/web_compare/README.md). The four wonders* scenes
       # (masked MAE / SSIM 0.45-0.46 / 0.9895-0.9898, worst ROI SSIM 0.9554)
-      # and three units_era* (0.62-0.63 / 0.9871-0.9873, worst ROI SSIM 0.9690)
+      # and three units_era* (0.62-0.63 / 0.9871-0.9874, worst ROI SSIM 0.9690)
       # were measured on the llvmpipe reference too, and so were the six
       # labels_* scenes (0.01-1.39 / 0.9796-0.9998, worst ROI SSIM 0.9327
       # stack:101; labels_max, 4K window: 0.9401 plate:101, was 0.8953
@@ -235,32 +235,40 @@ jobs:
       # joined the list as well, and so did the three overlay scenes of
       # R-CLAUDE-R3D-SCENA-STREFY-20261223, fog_edge and shore. `rivers`
       # has river ROIs since R-CLAUDE-R3D-D1-RZEKI-SORT-HIGH-20261223 (close-up,
-      # 14 ROIs, worst SSIM 0.9791; without the rivers 10 of them fail). The four scenes of
-      # R-CLAUDE-R3D-D1-SCENY-4-20261223 (0.33-0.78 / 0.9864-0.9919) joined with
+      # 14 ROIs, worst SSIM 0.9802; without the rivers 10 of them fail). The four scenes of
+      # R-CLAUDE-R3D-D1-SCENY-4-20261223 (0.32-0.77 / 0.9864-0.9921) joined with
       # that topic; the last three run tools/web_compare/engine_inputs
       # (civ-engine, built on first use).
       # small_objects (clay / copper / sheep / ore,
-      # R-CLAUDE-R3D-D1-CLAY-ROI-20261223): 0.30 / 0.9889, worst ROI SSIM
+      # R-CLAUDE-R3D-D1-CLAY-ROI-20261223): 0.30 / 0.9890, worst ROI SSIM
       # 0.9781; each object left out alone fails (its lowest ROI
       # SSIM 0.2778-0.5910).
       # The city and unit scenes also gate the ground shadows here (ROIs
       # shadow:*, R-CLAUDE-R3D-D1-CIENIE-HIGH-ROI-20261223): worst SSIM 0.9512
       # shadow:city@12,5; without shadows at most 0.2108.
       # token_signs, general_ring and general_ring_far
-      # (R-CLAUDE-R3D-D1-ZETON-ZNACZKI-20261223): 0.73-0.78 / 0.9863-0.9885,
+      # (R-CLAUDE-R3D-D1-ZETON-ZNACZKI-20261223): 0.72-0.78 / 0.9865-0.9885,
       # worst ROI SSIM 0.9204 commander:311 of general_ring; a missing or wrong
       # sign fails (README, "Token signs and the general's band").
       # move_range (R-CLAUDE-R3D-D1-PODSWIETLENIE-ZASIEGU-HIGH-20261224): 0.48 /
       # 0.9906, worst ROI SSIM 0.9638 target@17,8; missing or recoloured range
       # discs or attack target marks fail.
+      # trade_routes (land and sea route, R-CLAUDE-R3D-D1-OKNO-NAKLADKI-
+      # 20261224): 0.64 / 0.9880, worst ROI SSIM 0.9467; each route left out
+      # alone fails by its ROIs.
+      # relief_objects, galley, herd_oasis and roads
+      # (R-CLAUDE-R3D-D1-SCENY-MODELE-20261224): 0.44-0.63 / 0.9849-0.9926,
+      # worst ROI SSIM 0.9543 cow@5,4; every object left out alone, every solid,
+      # forest or beach left under a city or wonder and every missing road link
+      # fails.
       # siege and build_highlight (R-CLAUDE-R3D-D1-SCENY-NAKLADKI-20261224):
       # 0.50 / 0.9906 and 0.70 / 0.9840, worst ROI SSIM 0.9607 camp:18,9 and
       # 0.9428 mine-border#10; any kind of mark missing fails, so does a siege
       # camp without its shadow.
-      - name: Web compare at quality high (MSAA, llvmpipe reference, 49 scenes)
+      - name: Web compare at quality high (MSAA, llvmpipe reference, 54 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range siege build_highlight
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |
