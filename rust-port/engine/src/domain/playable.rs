@@ -4259,7 +4259,13 @@ mod clearing_city_tests {
     }
 
     /// Web `finalizeCityFounding` (`main.ts:16172-16173`): miasto na heksie wycinki konczy wycinke bez zwrotu Pracy
-    /// i las znika. Miasto dokladane w scenariuszu (stan), zakonczenie wywolane przez ten sam punkt co faza AI.
+    /// i las znika. Test idzie przez komendy i `advance_turn`: wycinka startuje `build_improvement`, miasto jest
+    /// dolozone w stanie (scenariusz), a zakonczenie wykonuje hook fazy AI (`end_clearings_under_cities` po
+    /// `run_ai_phase_session`), nie wywolanie funkcji z testu.
+    /// Ograniczenie danych: pin ma `wyrab.wycinka.tury = 1`, a faza Economy (tick wycinek) idzie przed faza AI tej
+    /// samej tury (`CANONICAL_PHASE_ORDER`), wiec przy danych pinu wycinka konczy sie w Economy i hook AI nie ma
+    /// czego zakonczyc. Dlatego przypadek ustawia `turns_left = 2` wprost (synthetyczny, jak w tescie ponizej):
+    /// tick Economy daje plon jednej tury i zostawia 1 ture, a zakonczenie pochodzi z hooka AI.
     #[test]
     fn zalozenie_miasta_na_wycince_konczy_ja_bez_zwrotu_pracy() {
         let mut game = PlayableGame::new_with_founded_start_city(StartGameParams {
@@ -4295,24 +4301,21 @@ mod clearing_city_tests {
         game.build_improvement("wyrab", target.0, target.1)
             .expect("start wycinki");
         let pool_after_start = game.praca_pool();
-
-        let mut founded = capital.clone();
-        founded.id = CityId::new(9_999);
-        founded.is_capital = false;
-        founded.position = PositionDto::new(target.0 as u16, target.1 as u16);
-        game.state.cities.push(founded);
-        game.end_clearings_under_cities();
-
-        assert!(
-            game.hex_clearing.is_empty(),
-            "wycinka miasta nie zakonczyla"
-        );
-        assert_eq!(
-            game.praca_pool(),
-            pool_after_start,
-            "miasto nie moze zwracac Pracy"
-        );
-        assert_eq!(game.state.map.tiles[index].terrain, PlayableTerrain::Plains);
+        let hk = hex_key(target.0, target.1);
+        game.hex_clearing
+            .iter_mut()
+            .find(|entry| entry.0 == hk)
+            .expect("wycinka po starcie")
+            .1
+            .turns_left = 2;
+        let per_turn = game
+            .hex_clearing
+            .iter()
+            .find(|entry| entry.0 == hk)
+            .expect("wycinka po starcie")
+            .1
+            .praca_per_turn as f64;
+        let one_turn_wood = game.wood_inflow(per_turn);
         let wood_before: f64 = game
             .state
             .economy
@@ -4320,7 +4323,25 @@ mod clearing_city_tests {
             .values()
             .filter_map(|stock| stock.get("drewno"))
             .sum();
+
+        let mut founded = capital.clone();
+        founded.id = CityId::new(9_999);
+        founded.is_capital = false;
+        founded.position = PositionDto::new(target.0 as u16, target.1 as u16);
+        game.state.cities.push(founded);
+
         game.advance_turn().expect("koniec tury");
+
+        assert!(
+            game.hex_clearing.is_empty(),
+            "faza AI nie zakonczyla wycinki pod miastem"
+        );
+        assert_eq!(
+            game.praca_pool(),
+            pool_after_start,
+            "miasto nie moze zwracac Pracy"
+        );
+        assert_eq!(game.state.map.tiles[index].terrain, PlayableTerrain::Plains);
         let wood_after: f64 = game
             .state
             .economy
@@ -4329,8 +4350,8 @@ mod clearing_city_tests {
             .filter_map(|stock| stock.get("drewno"))
             .sum();
         assert!(
-            (wood_after - wood_before).abs() < 1e-9,
-            "zakonczona przez miasto wycinka nie moze dac drewna"
+            (wood_after - wood_before - one_turn_wood).abs() < 1e-9,
+            "w tej turze wplynal tylko plon jednej tury tick-u Economy (bez drugiego plonu)"
         );
     }
     /// Web `tickHexClearing` (`game/improvement-tech.ts:176`) dla stanu z `turnsLeft: 3` (przypadek syntetyczny
