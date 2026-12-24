@@ -14,6 +14,11 @@
 //! each other in a circle. An order added to the window later puts the event
 //! there right after the engine has accepted it, with the generation of the
 //! answer; the loop sends the events after `handle_cmd` and `tick_frame`.
+//!
+//! A mouse press on the map is told apart ([`PRESS_EVENT`],
+//! R-CLAUDE-R3D-D2-ARMIA-LISTA-ZAMKNIECIE-20261224): it closes the side lists
+//! of `main` (`controller/mapPress.ts`) and reads nothing, because it changes
+//! no state. The order of the release, if any, follows as its own event.
 
 use serde::Serialize;
 
@@ -21,6 +26,16 @@ use super::city_pick::{ToMain, CITY_PICK_EVENT};
 
 /// Event for the `main` window; payload [`StateChanged`].
 pub const STATE_EVENT: &str = "map3d://state-changed";
+
+/// Event for the `main` window; payload [`MapPressed`].
+pub const PRESS_EVENT: &str = "map3d://map-press";
+
+/// The game whose map was pressed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MapPressed {
+    pub session_generation: u64,
+}
 
 /// Names the session only: `main` reads the values from the engine, so a
 /// late or merged event never shows an old state.
@@ -36,6 +51,7 @@ pub struct StateChanged {
 pub enum MainEvent {
     CityPick(ToMain),
     State(StateChanged),
+    Press(MapPressed),
 }
 
 impl MainEvent {
@@ -45,12 +61,19 @@ impl MainEvent {
         Self::State(StateChanged { session_generation })
     }
 
+    /// A mouse button went down on the map of this session.
+    #[must_use]
+    pub const fn map_pressed(session_generation: u64) -> Self {
+        Self::Press(MapPressed { session_generation })
+    }
+
     /// Name of the Tauri event.
     #[must_use]
     pub const fn name(&self) -> &'static str {
         match self {
             Self::CityPick(_) => CITY_PICK_EVENT,
             Self::State(_) => STATE_EVENT,
+            Self::Press(_) => PRESS_EVENT,
         }
     }
 }
