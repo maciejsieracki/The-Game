@@ -67,3 +67,15 @@ B. Brakujące testy odmów z K1: odmowa terenu lub lasu z compute_improvement_bu
 C. Test, że klucze wycinki i cofania docierają do ramki przez komendę renderera (bez wołania funkcji wewnętrznych).
 D. Dołącz do commita raport 11-evaluator-r1.md.
 Pełny zestaw testów raz, na 1.97.0; na 1.100.1 tylko testy tego tematu, bridge_contract, clippy i fmt.
+
+## DOPISEK, RUNDA 5/5 (2026-12-24, dział D6): dołączenie wip
+Final Control r4: PASS-WITH-NOTES na aae5d1ed3, bez poprawek obowiązkowych. Rozstrzygnięcia działu, bo decyduje web na pinie:
+- Zawężenie K3 („założenie miasta” dowiedzione tylko testem z zapisem turns_left = 2) przyjęte: przy danych pinu (1 tura) ścieżka jest nieosiągalna komendami.
+- Lustro RUST_COMMAND_KINDS w bridgeTypes.typetest.ts: poza tym tematem, zgłaszane orkiestratorowi. Nie zmieniaj frontu.
+Do zrobienia, wyłącznie:
+1. Dołącz świeży wip: git merge 826b1c77bec6136061b2fb327b53d048004bd45b (commit jest w klonie). Konflikty: domain/playable.rs, domain/render_frame.rs, tests/bridge_contract.rs. Zachowaj obie strony; żadna zmiana z wip nie może zniknąć. Scalenie nie usuwa ani nie osłabia testów żadnej strony.
+2. Potem w rust-port/engine: python3 tests/suites/generate.py i zatwierdź wynik (tests/suites/** i blok w engine/Cargo.toml należą do allowlisty). Konfliktów w tests/suites nie rozwiązuj ręcznie.
+3. MSRV: biblioteka silnika oraz test bridge_contract, src-tauri, client, view-model i i18n kompilują się na Rust 1.88.0 (cargo +1.88.0 check; czego nie da się zbudować w kontenerze, opisz z powodem).
+4. Nit z FC r4: w tests/p6_ulepszenia_budowa_r2.rs ok. 936-940 zastąp „nie ma skutku w ramce” zdaniem „nie zmienia podświetlenia, jedynego wyjścia mierzonego w tym teście”.
+5. Pełne bramki na stanie po scaleniu (sekcja BRAMKI). Czerwony test sprawdź na samym wip: czerwony także tam = błąd zastany, opisz i nie naprawiaj.
+6. Raport etapu zapisz w katalogu runs tego tematu i zatwierdź w commicie.
