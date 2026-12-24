@@ -208,6 +208,18 @@ fn flag_table_matches_web_pin() {
             "render/units.ts (unset, three default false)",
         ),
         (
+            "stars:",
+            false,
+            false,
+            "render/unitVeteranBadges.ts (unset, three default false)",
+        ),
+        (
+            "commander:",
+            false,
+            false,
+            "render/unitVeteranBadges.ts (unset, three default false)",
+        ),
+        (
             "battle/cr",
             true,
             true,
