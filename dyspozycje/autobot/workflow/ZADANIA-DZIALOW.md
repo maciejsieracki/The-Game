@@ -97,6 +97,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 44. SZTURM-PRZYCISK — [OPUS/low] po poz. 8: przycisk szturmu miasta we froncie wysyła StartSiegeStorm, 1:1 z webem (pin 07d2fbd72); dziś nikt nie wysyła tej komendy (z D2-8).
 45. BITWA-PANELE — [OPUS/low] po poz. 8: panele HTML bitwy jak web (statystyki oddziałów, ekran końca, łup), 1:1 z webem (pin 07d2fbd72) (z D2-8).
 46. WYBOR-MIASTO-JEDNOSTKA-PARYTET — [OPUS/low] okno wyboru „miasto czy jednostka” zamyka się na końcu tury tylko wtedy, gdy robi to web, a Spacja z okna 3D przy otwartym wyborze działa jak w webie (z D2-43, uwagi 2 i 3). ▶ W TOKU 2026-12-24 01 UTC R-CLAUDE-R3D-D2-WYBOR-MIASTO-JEDNOSTKA-PARYTET-20261224
+47. ARMIA-LISTA-ZAMKNIECIE — [OPUS/low] klik w mapę okna 3D zamyka listę armii w oknie main jak w webie (pin 07d2fbd72, gra/src/main.ts:32478 i :7264); samo odświeżenie stanu jej nie zamyka (z D2-30, uwaga 2).
+48. MAIN-POZYCJA-PO-DOJSCIU — [OPUS/low] minimapa i panele main pokazują nowe pole jednostki dopiero po dojściu figurki w oknie 3D, jak w webie (z D2-30, uwaga 3).
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
