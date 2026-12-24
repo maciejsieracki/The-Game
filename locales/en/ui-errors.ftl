@@ -7,7 +7,10 @@ err-field-power-not-number = fieldPower: { $where } has a non-numeric field.
 err-field-power-not-object = fieldPower: the bridge response is not an object.
 err-field-power-missing = fieldPower: the bridge response has no fieldPower field (engine without GetFieldPower?).
 err-field-power-units = fieldPower: the fieldPower field must have exactly the units array.
-err-field-power-count = fieldPower: asked for { $asked } units, the engine returned { $got }.
+err-field-power-count = fieldPower: asked for { $asked } { $askedNum ->
+    [one] unit
+   *[other] units
+  }, the engine returned { $got }.
 err-field-power-entry = fieldPower: { $where } must have exactly the fields unitId and power.
 err-field-power-unit-id = fieldPower: { $where }.unitId must be a non-negative integer.
 err-field-power-order = fieldPower: { $where }.unitId={ $got }, expected { $expected } (request order).

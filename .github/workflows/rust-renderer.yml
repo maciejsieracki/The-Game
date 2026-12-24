@@ -4,10 +4,16 @@ name: Rust renderer (scaffold, CPU + GPU feature build)
   pull_request:
     paths:
       - "rust-port/renderer/**"
+      # web_compare/engine_inputs builds scene inputs through civ-engine.
+      - "rust-port/engine/**"
+      - "rust-port/view-model/**"
       - ".github/workflows/rust-renderer.yml"
   push:
     paths:
       - "rust-port/renderer/**"
+      # web_compare/engine_inputs builds scene inputs through civ-engine.
+      - "rust-port/engine/**"
+      - "rust-port/view-model/**"
       - ".github/workflows/rust-renderer.yml"
   workflow_dispatch:
 
@@ -213,7 +219,7 @@ jobs:
       # 0.63 / 0.9871 (medium: 0.17 / 0.9913 and 0.14 / 0.9927);
       # worst ROI SSIM 0.9692 unit@12,5 (medium 0.9673 unit@15,7).
       # Scenes: an explicit list of those measured within the thresholds in
-      # high, today all 38 scenes of `run.sh --list-scenes`. clouds_low and
+      # high, today all 43 scenes of `run.sh --list-scenes`. clouds_low and
       # clouds_medium set their own lower quality, so web and Rust draw them
       # without MSAA: their reference is llvmpipe with 0 samples
       # (reference.mjs). `animals` joined
@@ -229,14 +235,21 @@ jobs:
       # joined the list as well, and so did the three overlay scenes of
       # R-CLAUDE-R3D-SCENA-STREFY-20261223, fog_edge and shore. `rivers`
       # has river ROIs since R-CLAUDE-R3D-D1-RZEKI-SORT-HIGH-20261223 (close-up,
-      # 14 ROIs, worst SSIM 0.9791; without the rivers 10 of them fail).
+      # 14 ROIs, worst SSIM 0.9791; without the rivers 10 of them fail). The four scenes of
+      # R-CLAUDE-R3D-D1-SCENY-4-20261223 (0.33-0.78 / 0.9864-0.9919) joined with
+      # that topic; the last three run tools/web_compare/engine_inputs
+      # (civ-engine, built on first use).
+      # small_objects (clay / copper / sheep / ore,
+      # R-CLAUDE-R3D-D1-CLAY-ROI-20261223): 0.30 / 0.9889, worst ROI SSIM
+      # 0.9781; each object left out alone fails (its lowest ROI
+      # SSIM 0.2778-0.5910).
       # The city and unit scenes also gate the ground shadows here (ROIs
       # shadow:*, R-CLAUDE-R3D-D1-CIENIE-HIGH-ROI-20261223): worst SSIM 0.9512
       # shadow:city@12,5; without shadows at most 0.2108.
-      - name: Web compare at quality high (MSAA, llvmpipe reference, 38 scenes)
+      - name: Web compare at quality high (MSAA, llvmpipe reference, 43 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |

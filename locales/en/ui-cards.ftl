@@ -143,7 +143,10 @@ ttvw-postep = Progress
 ttvw-kosztcelu-pn = / { $kosztCelu } PN
 ttvw-koszt-nauki = Research cost
 ttvw-baza-koszt-pn = base { $koszt } PN
-ttvw-rate-tur-przy-rate2 = ≈ { $rate } turns at { $rate2 } PN/turn
+ttvw-rate-tur-przy-rate2 = ≈ { $rate } { $rateNum ->
+    [one] turn
+   *[other] turns
+  } at { $rate2 } PN/turn
 ttvw-brak-przychodu-nauki = (no Research income)
 ttvw-czas = Time
 ttvw-wymaga = Requires
