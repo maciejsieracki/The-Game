@@ -61,7 +61,7 @@ import type {
 } from './bridgeTypes';
 import type { NewGameCatalogDto } from './newGameCatalog';
 import type { UnitContextTooltipInput } from '../ui/hexContextTooltip';
-import type { BridgeError, BridgeErrorCode, BridgeRequest, BridgeResponse, StateChangedEvent } from './commands';
+import type { BridgeError, BridgeErrorCode, BridgeRefusal, BridgeRequest, BridgeResponse, StateChangedEvent } from './commands';
 import type {
   FogRevealDto,
   FogStateCode,
@@ -649,8 +649,19 @@ export type _NarrowSiege = Expect<Equal<BridgeResponse['siegeBattle'], SiegeBatt
 export type _NarrowCatalog = Expect<Equal<BridgeResponse['newGameCatalog'], NewGameCatalogDto | undefined>>;
 export type _NarrowSave = Expect<Equal<BridgeResponse['saveGame'], string | undefined>>;
 export type _BridgeError = Expect<
-  Equal<BridgeError, { code: BridgeErrorCode; message: string; siegeBattle?: SiegeBattleErrorDto }>
+  Equal<
+    BridgeError,
+    { code: BridgeErrorCode; message: string; siegeBattle?: SiegeBattleErrorDto; refusal?: BridgeRefusal }
+  >
 >;
+/** R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: odmowa wojny z kodem maszynowym (bridge.rs `BridgeRefusal`). */
+export const BRIDGE_ERROR_REFUSAL = {
+  code: 'engine_rejected',
+  message: 'declare_war: brak kontaktu',
+  refusal: 'no_contact',
+} satisfies BridgeError;
+// @ts-expect-error — kod odmowy spoza zbioru `peace_locked | no_contact`.
+export const BAD_REFUSAL = { code: 'engine_rejected', message: 'x', refusal: 'war' } satisfies BridgeError;
 
 /** Z2: literał (nie identyfikator) — `satisfies` sprawdza nadmiarowe klucze zawężonej koperty. */
 export const SPEED_RESPONSE_NARROW_LITERAL = {

@@ -98,6 +98,7 @@ pub mod order_effects_culture;
 pub mod order_effects_lane;
 pub mod overlays_view;
 pub mod pathfinding;
+pub mod player_war_session;
 pub mod playable;
 pub mod playable_map_gen;
 pub mod playable_movement;

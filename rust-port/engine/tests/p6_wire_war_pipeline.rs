@@ -298,6 +298,8 @@ fn playable_advance_turn_runs_the_diplomacy_phase_without_ai_owners() {
     );
 }
 
+/// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: sejw kontaktow w ksztalcie webu `[[humanId, [ownerId...]]]`
+/// (dawniej plaska tablica bez producenta; zob. `player_war_session::read_discovered`).
 #[test]
 fn from_playable_reads_contacts_from_the_raw_war_key() {
     let game = PlayableGame::new_with_founded_start_city(StartGameParams {
@@ -308,7 +310,7 @@ fn from_playable_reads_contacts_from_the_raw_war_key() {
     let mut war = WarTurnState::default();
     war.opaque.insert(
         "diplomaticallyDiscoveredOwners".to_owned(),
-        serde_json::json!([AI_A, AI_B]),
+        serde_json::json!([[HUMAN, [AI_A, AI_B]]]),
     );
     let inputs = WarTurnInputs::from_playable(game.state(), &war);
     assert_eq!(inputs.contacts, vec![AI_A, AI_B]);

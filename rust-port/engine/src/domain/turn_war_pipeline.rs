@@ -228,13 +228,12 @@ impl WarTurnInputs {
                 city_count,
             });
         }
-        // Kontakty: surowa tablica `diplomaticallyDiscoveredOwners` (klucz web, brak => pusta, jak `?? []`).
-        let contacts = war
-            .opaque
-            .get("diplomaticallyDiscoveredOwners")
-            .and_then(|v| v.as_array())
-            .map(|a| a.iter().filter_map(|v| v.as_i64()).collect())
-            .unwrap_or_default();
+        // Kontakty fotela ME: sejw webu `diplomaticallyDiscoveredOwners` = `[[humanId, [ownerId...]]]`
+        // (R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224; brak klucza = pusta, jak web `?? []`).
+        let contacts = crate::domain::player_war_session::read_discovered(&war.opaque, me_id)
+            .unwrap_or_default()
+            .into_iter()
+            .collect();
         Self {
             me_id,
             human_ids,

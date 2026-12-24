@@ -78,8 +78,8 @@ use crate::data::civilizations::parse_diplomacy;
 use crate::data::economy_society_part2::parse_ai_params;
 
 /// Klucze agresora w `opaque` (web `aggressorFlagUntilByOwner`, `casusBelliUntilByPair`).
-const KEY_AGGRESSOR_FLAG: &str = "aggressorFlagUntilByOwner";
-const KEY_CASUS_BELLI: &str = "casusBelliUntilByPair";
+pub(crate) const KEY_AGGRESSOR_FLAG: &str = "aggressorFlagUntilByOwner";
+pub(crate) const KEY_CASUS_BELLI: &str = "casusBelliUntilByPair";
 
 /// Fakty dla skutkow sojuszniczych (web: `buildAllianceWarObligationCtx`, `interCivWarBlockedForAi`,
 /// `isPeaceLockedBetween`, `isMe`, `isHuman`, `peacefulArchetypeForOwner`, `objectivePowerForOwner`,

@@ -5,7 +5,9 @@
 #[allow(dead_code)]
 mod bridge;
 
-use bridge::{BridgeErrorCode, CivEngineAdapter, EngineCommand, EnginePort, MockEngineAdapter};
+use bridge::{
+    BridgeErrorCode, BridgeRefusal, CivEngineAdapter, EngineCommand, EnginePort, MockEngineAdapter,
+};
 use serde_json::json;
 
 fn declare_cmd() -> EngineCommand {
@@ -26,14 +28,18 @@ fn declare_war_serializuje_sie_jak_pozostale_komendy() {
     assert_eq!(back, declare_cmd());
 }
 
+/// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: wiring wlaczony. Domyslna sesja nie ma kontaktu z
+/// wlascicielem 2 (web `pre_contact`), wiec odmowa jest jawna i niesie kod maszynowy `no_contact`.
+/// (Dawniej ten test przypinal odrzucenie bez wiringu; zmiana jest zamierzona, zob. raport tematu.)
 #[test]
-fn civ_engine_adapter_odrzuca_declare_war_jawnie() {
+fn civ_engine_adapter_odrzuca_declare_war_bez_kontaktu_z_kodem() {
     let mut adapter = CivEngineAdapter::default();
     let err = adapter
         .execute(declare_cmd())
-        .expect_err("declare_war bez wiringu musi byc odrzucone");
+        .expect_err("declare_war bez kontaktu musi byc odrzucone");
     assert_eq!(err.code, BridgeErrorCode::EngineRejected);
     assert!(err.message.contains("declare_war"), "{}", err.message);
+    assert_eq!(err.refusal, Some(BridgeRefusal::NoContact));
 }
 
 #[test]

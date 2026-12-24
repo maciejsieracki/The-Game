@@ -869,6 +869,39 @@ pub struct BridgeError {
         skip_serializing_if = "Option::is_none"
     )]
     pub siege_battle: Option<SiegeBattleErrorDto>,
+    /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: kod maszynowy odmowy `declare_war` (web: pokoj albo brak
+    /// kontaktu), obok tekstu `message`. Absent dla kazdego innego bledu, wiec ich JSON sie nie zmienia.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub refusal: Option<BridgeRefusal>,
+}
+
+/// Kod maszynowy odmowy wypowiedzenia wojny (`declare_war`), addytywny w `BridgeError::refusal`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BridgeRefusal {
+    /// Web `isPeaceLockedBetween` (traktat pokoju / karencja / wojna epoki).
+    PeaceLocked,
+    /// Web `pre_contact`: brak kontaktu dyplomatycznego z wlascicielem.
+    NoContact,
+}
+
+impl From<civ_engine::domain::player_war_session::PlayerWarError> for BridgeError {
+    fn from(error: civ_engine::domain::player_war_session::PlayerWarError) -> Self {
+        use civ_engine::domain::player_war_session::{PlayerWarError, PlayerWarRefusal};
+        let refusal = match &error {
+            PlayerWarError::Refused(PlayerWarRefusal::PeaceLocked) => {
+                Some(BridgeRefusal::PeaceLocked)
+            }
+            PlayerWarError::Refused(PlayerWarRefusal::NoContact) => Some(BridgeRefusal::NoContact),
+            PlayerWarError::Rejected(_) => None,
+        };
+        Self {
+            code: BridgeErrorCode::EngineRejected,
+            message: error.to_string(),
+            siege_battle: None,
+            refusal,
+        }
+    }
 }
 
 impl BridgeError {
@@ -877,6 +910,7 @@ impl BridgeError {
             code: BridgeErrorCode::InvalidRequest,
             message: message.into(),
             siege_battle: None,
+            refusal: None,
         }
     }
 
@@ -887,6 +921,7 @@ impl BridgeError {
                 "unsupported bridge contract version {actual}; expected {CONTRACT_VERSION}"
             ),
             siege_battle: None,
+            refusal: None,
         }
     }
 
@@ -895,6 +930,7 @@ impl BridgeError {
             code: BridgeErrorCode::EngineRejected,
             message: message.into(),
             siege_battle: None,
+            refusal: None,
         }
     }
 
@@ -903,6 +939,7 @@ impl BridgeError {
             code: BridgeErrorCode::EventEmission,
             message: message.into(),
             siege_battle: None,
+            refusal: None,
         }
     }
 
@@ -912,6 +949,7 @@ impl BridgeError {
             code: BridgeErrorCode::EngineRejected,
             message: error.to_string(),
             siege_battle: Some(SiegeBattleErrorDto::from(error)),
+            refusal: None,
         }
     }
 
@@ -920,6 +958,7 @@ impl BridgeError {
             code: BridgeErrorCode::Internal,
             message: message.into(),
             siege_battle: None,
+            refusal: None,
         }
     }
 }
@@ -1969,10 +2008,8 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::GetRenderFrame { seat, ui } => {
                 self.render_frame(seat, ui)?;
             }
-            EngineCommand::DeclareWar { .. } => {
-                return Err(BridgeError::engine_rejected(
-                    "declare_war: wiring stanu dyplomacji poza zakresem tematu CRED-HAK-WYPOWIEDZENIE-IMPL-Q1",
-                ));
+            EngineCommand::DeclareWar { declarer, target } => {
+                self.game.declare_war(declarer, target)?;
             }
             EngineCommand::StartSiegeStorm { .. }
             | EngineCommand::StepSiegeBattle { .. }
@@ -2038,6 +2075,10 @@ impl EnginePort for CivEngineAdapter {
     }
 
     fn render_layers(&mut self, seat: Option<u64>) -> Result<RenderLayersPayload, BridgeError> {
+        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: zapytanie o warstwy = web `refreshFog` (kontakty).
+        self.game
+            .refresh_diplomatic_discovery()
+            .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
         civ_engine::domain::dto_bridge::session_render_layers(&mut self.game, seat)
             .map_err(|error| BridgeError::engine_rejected(error.to_string()))
     }
@@ -2054,6 +2095,10 @@ impl EnginePort for CivEngineAdapter {
         ui: Option<RenderUiParams>,
     ) -> Result<RenderFramePayload, BridgeError> {
         let ui = ui.unwrap_or_default();
+        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: klatka = web `refreshFog` (kontakty).
+        self.game
+            .refresh_diplomatic_discovery()
+            .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
         civ_engine::domain::render_frame::session_render_frame(&mut self.game, seat, &ui)
             .map(RenderFramePayload)
             .map_err(|error| BridgeError::engine_rejected(error.to_string()))
