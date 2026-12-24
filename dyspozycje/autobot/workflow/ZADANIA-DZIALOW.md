@@ -197,7 +197,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 16. PLAN-P6-25 — aktualizacja numerów linii tabeli mapgen w planie (dokument).  ✅ ZROBIONE 2026-12-23 FC PASS (runda 2) na wip 2bd7c4077, -fc rust-port-wip/claude-d4-plan-p6-25-fc@7e79a51c4
 17. KONTYNENTY-WYSPY — [OPUS/low] tryby lądu (landFraction/worldDensity) — porównanie z webem dla skrajnych wartości.  ▶ W TOKU 2026-12-24 04:32 UTC R-CLAUDE-D4-KONTYNENTY-WYSPY-20261224
 18. BIOMY-KLIMAT — [OPUS/low] rozkład biomów/klimatu vs web (statystyka na seedach).  ▶ W TOKU 2026-12-24 06:53 UTC R-CLAUDE-D4-BIOMY-KLIMAT-20261224
-19. ZLOZA-ROZKLAD — [OPUS/low] rozkład złóż vs web (statystyka na seedach).
+19. ZLOZA-ROZKLAD — [OPUS/low] rozkład złóż vs web (statystyka na seedach).  ▶ W TOKU 2026-12-24 10:23 UTC R-CLAUDE-D4-ZLOZA-ROZKLAD-20261224
 20. RAPORT-PARYTET-MAPGEN — [OPUS/low] końcowy raport parytetu generatora (tabela modułów, seedy, hash).
 21. ZLOZA-NAKLADKA-STAN — [OPUS/low] złoża zapisane w webie tylko w nakładce (glina, konie; ok. 25% złóż) trafiają do stanu sesji, sejwu i mapy 3D jak web (luka L5 ze STAN-MAPGEN; po poz. 6, przed 8).
 22. ZLOZA-ERA-META — [OPUS/low] ensureDepositEraMeta po generacji jak web main.ts:44973: cyna bez zlozeMinEra dostaje erę, także w danych dla renderu (luka L8; po poz. 6).
