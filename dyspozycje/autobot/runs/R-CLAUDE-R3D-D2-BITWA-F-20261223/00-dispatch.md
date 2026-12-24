@@ -54,3 +54,12 @@ NIE wykonuj git fetch origin bez nazwy gałęzi (pobiera ok. 2 GB).
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-bitwa-f-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2 (2026-12-24): przebazowanie
+Runda 1 zakończona oceną PASS-WITH-NOTES na beac8ed583fdcf6f553182aac19c4762c3e28a1c. Od bazy rundy 1 na wip weszły m.in. D2-43 (wybór miasto czy jednostka) i zmiany D1 w scene.rs; gałąź koliduje w src-tauri/src/gpu3d/runtime.rs (handle_cmd). Start tej rundy: Obrona, potem Final Control.
+Nowa baza: 42372d005848729997c134cfd588187fbeec6724 (wip, zawiera D2-5 i D2-43). Zakres tematu liczony jest względem tej bazy; allowlista bez zmian.
+Kryteria dodatkowe (PRAWDA/FAŁSZ):
+11. Gałąź przebazowana na tę bazę; w handle_cmd zostają zmiany obu stron: zamknięcie bitwy silnika przy nowej sesji (siege.session_changed) oraz covered = otwarta bitwa albo otwarte okienko wyboru miasta (D2-43). Każdy konflikt i sposób rozwiązania opisany w raporcie.
+12. Start szturmu przy otwartym okienku wyboru miasta (D2-43): jest test, który pokazuje, co się wtedy dzieje; okienko nie przejmuje klawiszy ani kliku bitwy i nie zostaje otwarte po niej.
+13. Testy D2-5, D2-27, D2-28, D2-29, D2-34 i D2-43 zielone na nowej bazie; żaden test nie usunięty ani osłabiony.
+14. Wszystkie bramki tematu powtórzone na nowej bazie; numery linii w tabela-klawisze.md zgodne z kodem.
