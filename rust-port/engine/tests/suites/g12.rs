@@ -91,3 +91,5 @@ mod view_overlays_reach_path;
 mod view_overlays_siege_wonder;
 #[path = "../view_overlays_trade_workers.rs"]
 mod view_overlays_trade_workers;
+#[path = "../wejscia_modeli_dto.rs"]
+mod wejscia_modeli_dto;
