@@ -717,6 +717,15 @@ function epochFlavor(id: string): string {
 }
 
 /**
+ * Civilization data from `civs.json` (engine data, Polish) shown in the UI language (R-CLAUDE-D5-I18N-TEKSTY-SILNIK, class d, K2).
+ * Key = `data-civ-<field>-<dataSlug(PL value)>` in `locales/<lang>/data.ftl`; without a key (PL) the value is returned.
+ * The PL value stays the internal value (start parameters, engine queries).
+ */
+const civDisplayName = (value: string): string => dataText(tryT, `data-civ-name-${dataSlug(value)}`, value);
+const civDisplayStyle = (value: string): string => dataText(tryT, `data-civ-style-${dataSlug(value)}`, value);
+const civDisplaySpecialUnit = (value: string): string => dataText(tryT, `data-civ-unit-${dataSlug(value)}`, value);
+
+/**
  * Deklaracja `border-color` medalionu cywilizacji. `kolorHex` pochodzi z katalogu Rust (nie jest zaufany):
  * do atrybutu `style` trafia wyłącznie ścisły `#rrggbb` / `#rgb`. Web (pin 07d2fbd72) nie waliduje wartości —
  * wstawia ją wprost; fallback dla wartości niepoprawnej = brak deklaracji (jak dla pustego `kolorHex`).
@@ -1399,7 +1408,7 @@ function appendCivMatrixProfile(parent: HTMLElement, civKey: string): void {
   const profile = buildCivMatrixSemanticProfile(civKey);
   const box = el('section', 'civ-matrix-profile');
   box.dataset.civMatrixProfile = profile.civilizationId;
-  box.setAttribute('aria-label', t('ng-matrix-profile-aria', { name: profile.civilizationName }));
+  box.setAttribute('aria-label', t('ng-matrix-profile-aria', { name: civDisplayName(profile.civilizationName) }));
 
   const head = el('div', 'civ-matrix-profile-head');
   head.appendChild(el('div', 'civ-matrix-profile-title', t('ng-matrix-title')));
@@ -1511,7 +1520,7 @@ function renderCivStep(host: HTMLElement): void {
   const grid = el('div', 'civ-grid');
   for (const c of available) {
     const card = el('div', 'card' + (selCiv === c.id ? ' sel' : ''));
-    card.innerHTML = civMedallionHtml(c.id, selCiv === c.id, 'card', c.kolorHex) + '<div class="cn">' + escHtml(c.name) + '</div>';
+    card.innerHTML = civMedallionHtml(c.id, selCiv === c.id, 'card', c.kolorHex) + '<div class="cn">' + escHtml(civDisplayName(c.name)) + '</div>';
     card.addEventListener('click', () => { selCiv = c.id; markNewGamePrefsDirtyAndSave(); render(); });
     grid.appendChild(card);
   }
@@ -1527,13 +1536,13 @@ function renderCivStep(host: HTMLElement): void {
     detail.appendChild(empty);
   } else {
     const head = el('div', 'civ-dh');
-    head.innerHTML = civMedallionHtml(c.id, true, 'detail', c.kolorHex) + '<div><div class="dn">' + escHtml(c.name) + '</div><div class="civ-dmeta">' + t('ng-civ-label') + '</div></div>';
+    head.innerHTML = civMedallionHtml(c.id, true, 'detail', c.kolorHex) + '<div><div class="dn">' + escHtml(civDisplayName(c.name)) + '</div><div class="civ-dmeta">' + t('ng-civ-label') + '</div></div>';
     detail.appendChild(head);
     const ds = el('div', 'civ-ds');
     ds.appendChild(el('div', 'dlbl', t('ng-civ-params')));
     if (c.styl) {
       const styl = el('div', 'meta-row');
-      styl.textContent = t('ng-civ-style', { value: c.styl });
+      styl.textContent = t('ng-civ-style', { value: civDisplayStyle(c.styl) });
       ds.appendChild(styl);
     }
     if (c.religia) {
@@ -1548,7 +1557,7 @@ function renderCivStep(host: HTMLElement): void {
     }
     detail.appendChild(ds);
     if (c.superJednostka) {
-      detail.appendChild(el('div', 'su', '<div class="l">\u2694 ' + t('ng-civ-special-unit') + '</div><div class="v">' + escHtml(c.superJednostka) + '</div>'));
+      detail.appendChild(el('div', 'su', '<div class="l">\u2694 ' + t('ng-civ-special-unit') + '</div><div class="v">' + escHtml(civDisplaySpecialUnit(c.superJednostka)) + '</div>'));
     }
     const preview = currentStartPreview();
     if (preview) appendKlasterBlock(detail, preview);
@@ -1628,7 +1637,7 @@ function renderSeat2Step(host: HTMLElement): void {
     const isPlayer1Civ = c.id === selCiv; // ABC-Q3: obrona w głębi — wyszarzone, nieklikalne.
     const isSel = selCiv2 === c.id;
     const card = el('div', 'card' + (isSel ? ' sel' : '') + (isPlayer1Civ ? ' disabled' : ''));
-    card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class="cn">' + escHtml(c.name) + '</div>';
+    card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class="cn">' + escHtml(civDisplayName(c.name)) + '</div>';
     if (isPlayer1Civ) {
       (card as HTMLElement).title = t('ng-seat1-civ-blocked');
     } else {
@@ -1648,18 +1657,18 @@ function renderSeat2Step(host: HTMLElement): void {
     detail.appendChild(empty);
   } else {
     const head = el('div', 'civ-dh');
-    head.innerHTML = civMedallionHtml(c2.id, true, 'detail', c2.kolorHex) + '<div><div class="dn">' + escHtml(c2.name) + '</div><div class="civ-dmeta">' + t('ng-seat2-civ') + '</div></div>';
+    head.innerHTML = civMedallionHtml(c2.id, true, 'detail', c2.kolorHex) + '<div><div class="dn">' + escHtml(civDisplayName(c2.name)) + '</div><div class="civ-dmeta">' + t('ng-seat2-civ') + '</div></div>';
     detail.appendChild(head);
     const ds = el('div', 'civ-ds');
     ds.appendChild(el('div', 'dlbl', t('ng-civ-params')));
     if (c2.styl) {
       const styl = el('div', 'meta-row');
-      styl.textContent = t('ng-civ-style', { value: c2.styl });
+      styl.textContent = t('ng-civ-style', { value: civDisplayStyle(c2.styl) });
       ds.appendChild(styl);
     }
     detail.appendChild(ds);
     if (c2.superJednostka) {
-      detail.appendChild(el('div', 'su', '<div class="l">\u2694 ' + t('ng-civ-special-unit') + '</div><div class="v">' + escHtml(c2.superJednostka) + '</div>'));
+      detail.appendChild(el('div', 'su', '<div class="l">\u2694 ' + t('ng-civ-special-unit') + '</div><div class="v">' + escHtml(civDisplaySpecialUnit(c2.superJednostka)) + '</div>'));
     }
     appendCivMatrixProfile(detail, c2.id);
   }
@@ -2121,7 +2130,7 @@ function renderAiCivPicker(host: HTMLElement): void {
       const isSel = selAiCivIds.includes(c.id);
       const atCap = isAiCivCardDisabled(isSel, selAiCivIds.length, cap);
       const card = el('div', 'card' + (isSel ? ' sel' : '') + (atCap ? ' disabled' : ''));
-      card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class="cn">' + escHtml(c.name) + '</div>';
+      card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class="cn">' + escHtml(civDisplayName(c.name)) + '</div>';
       if (atCap) {
         (card as HTMLElement).title = t('ng-ai-cap', { cap: String(cap) });
       } else {
@@ -2345,7 +2354,7 @@ function renderGenStep(host: HTMLElement): void {
   const wrap = el('div', 'gen');
   wrap.appendChild(el('div', 'gt', t('ng-summary-title')));
   const rows: [string, string][] = [
-    [t('ng-sum-civ'), p.civName || t('ng-sum-not-selected')],
+    [t('ng-sum-civ'), p.civName ? civDisplayName(p.civName) : t('ng-sum-not-selected')],
     [t('ng-sum-epoch'), p.epoch ? epochName(p.epochId) : ''],
     [t('ng-sum-difficulty'), settingOptionText('difficulty', p.difficulty)],
     [t('ng-sum-map-size'), settingOptionText('map_size', p.mapSize)],

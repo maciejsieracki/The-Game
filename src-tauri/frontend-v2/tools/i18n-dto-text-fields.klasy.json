@@ -1,11 +1,269 @@
 {
-  "_opis": "Hand-written classes a-e for the text fields of the engine DTOs (K1, R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224). One entry = dto + pole + klasa + dowod. Fields without an entry are class e (not measured). Class b needs the translation point and harness or marker evidence.",
+  "_opis": "Klasy a-e pól tekstowych DTO (K1/L2, R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, runda 2). Wpis = dto + pole + klasa + dowód. Klasa f nadaje narzędzie (brak czytelnika osiągalnego z main.ts) — nie wpisywać ręcznie. Pola bez wpisu, czytane przez moduł osiągalny, to klasa e z dowodem „nie zmierzone”. Wpis dla pola niedostępnego z main.ts jest błędem (exit 1).",
   "wpisy": [
     {
-      "dto": "StaticCatalogLabelsDto",
-      "pole": "stockResourceLabels",
+      "dto": "CivDefDto",
+      "pole": "Cywilizacja",
+      "klasa": "d",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 i 4 (⟦CivDefDto.Cywilizacja⟧Grecy). Przed poprawką EN pokazywał 15 polskich nazw z civs.json (Grecy, Rzymianie, Chińczycy…). Poprawka: newGameFlow.ts civDisplayName → dataText(tryT,'data-civ-name-<slug>'); klucze EN w locales/en/data.ftl; PL bez zmian. Test: i18n-dto-marker.test.mjs (EN Greeks/Romans, PL Grecy); mutacja M1 czerwieni."
+    },
+    {
+      "dto": "CivDefDto",
+      "pole": "Styl / charakter",
+      "klasa": "d",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 („Style: ⟦…⟧ofensywna piechota + inżynieria”). Przed poprawką EN: „Style: ofensywna piechota + inżynieria”. Poprawka: civDisplayStyle (data-civ-style-<slug>); test jak wyżej."
+    },
+    {
+      "dto": "CivDefDto",
+      "pole": "Jednostka specjalna",
+      "klasa": "d",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 (sekcja „Special unit”). Przed poprawką EN: „Legion (Legionista)”. Poprawka: civDisplaySpecialUnit (data-civ-unit-<slug>); test jak wyżej."
+    },
+    {
+      "dto": "CivMatrixProfileDto",
+      "pole": "civilizationName",
+      "klasa": "d",
+      "dowod": "Marker: widoczne w aria-label profilu macierzy, kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3. Przed poprawką EN: „Normal civilization parameters: Grecy”. Poprawka: civDisplayName w appendCivMatrixProfile; test: aria-label EN 'Greeks'."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "paramLabel",
+      "klasa": "d",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 (nazwa parametru macierzy, ⟦…⟧Produkcja). Tekst PL z silnika (civMatrixParameterLabelPl; tabela w Rust, brak w danych JSON). Klucz końcowy (K2) wymaga tabeli 93 parametrów z silnika: OTWARTE."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "intensityLabel",
+      "klasa": "d",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 („Strength: ⟦…⟧Umiarkowany / 10”). Etykieta PL z silnika (civMatrixIntensityLabel): skończony zbiór kilku etykiet. OTWARTE (K2)."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "statusLabelPl",
+      "klasa": "d",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 (status komórki). Etykieta PL z silnika, skończony zbiór statusów (consumerStatus). OTWARTE (K2)."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "statusReasonPl",
+      "klasa": "d",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 (tekst „powód” w rozwinięciu komórki). Zdanie PL z silnika; zakres (K2 czy K3) do ustalenia z tabelą powodów. OTWARTE."
+    },
+    {
+      "dto": "CivMatrixProfileDto",
+      "pole": "blockedReasonPl",
+      "klasa": "d",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 (komunikat blokady profilu). Zdanie PL z silnika (newGameCatalog.ts blockedReasonPl). OTWARTE; kandydat K3 jeśli składane."
+    },
+    {
+      "dto": "NewGameMenuBundleDto",
+      "pole": "descs",
+      "klasa": "d",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 4 (title opcji menu, ⟦…⟧Dwa typy). Opisy PL z menu silnika (per mapa/epoka). Skończony zbiór w silniku. OTWARTE (K2)."
+    },
+    {
+      "dto": "StartPreviewDto",
+      "pole": "modelLine",
+      "klasa": "d",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 4 (linia modelu startu). Tekst PL z silnika (buildStartPreview). OTWARTE; zakres K2/K3 do ustalenia."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "formatted",
+      "klasa": "c",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 („Value: ⟦…⟧+2”). Wartość liczbowa ze znakiem (civMatrixFormattedValue); nie niesie tekstu polskiego. Zostaje."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "baselineFormatted",
+      "klasa": "c",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 („Normal median: ⟦…⟧+1”). Wartość liczbowa ze znakiem. Zostaje."
+    },
+    {
+      "dto": "NewGameMenuBundleDto",
+      "pole": "opts",
+      "klasa": "c",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 4 (⟦…⟧1). Opcje menu liczby miast-państw i liczby typów cywilizacji (liczby, nie tekst). Zostaje; uwaga: pole obejmuje oba wiersze NewGameMenuBundleDto."
+    },
+    {
+      "dto": "StartPreviewDto",
+      "pole": "playerCapitalName",
+      "klasa": "c",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 („Capital: ⟦…⟧Ateny”). Nazwa własna miasta (city-names-pools). Zostaje."
+    },
+    {
+      "dto": "StartPreviewDto",
+      "pole": "sameTypeRivalNames",
+      "klasa": "c",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 („Rivals (1): ⟦…⟧Sparta”). Nazwy własne rywali. Zostaje."
+    },
+    {
+      "dto": "StaticCatalogConstantsDto",
+      "pole": "newGameDefaultStartEpochId",
       "klasa": "b",
-      "dowod": "Values (Drewno, Kamien, Braz, Zelazo...) do not reach the EN text: the UI translates by key stock-resource-<dataSlug> in src/ui/cityPanel/k04-stock.ts (stockResourceText). Evidence: harness:i18n PASS with scenes stock-resource-labels, stock-resource-empire, stock-cost-chips, city-resource-strip, recruit-resource-strip, queue-missing-stock-title, stock-resource-k05a, stock-resource-building-card (no PL text in EN); harness:i18n:mutate M10-M17 and M20 red. Limitation: the scenes feed a map of the DTO shape as a literal (STOCK_LABELS_DTO in tools/dom-harness/i18n-panels-entry.ts), not the object from the engine bridge; this proves the translation path, not the read from the DTO."
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 (linia epoki). Tłumaczenie: newGameFlow.ts epochName → EPOCH_TEXT_KEYS → t('ng-epoch-kamien'); EN baseline „Stone Age — civilizations available: 15”. Test: i18n-dto-marker.test.mjs; mutacja M3 czerwieni."
+    },
+    {
+      "dto": "HexYieldLineDto",
+      "pole": "key",
+      "klasa": "b",
+      "dowod": "Marker: widoczne w hexTileYieldSection (rozbicie, partLabel → named(t,'tile-improvement',key)). EN baseline „Farm” (common.ftl tile-improvement-farma). Test: i18n-dto-marker.test.mjs; mutacja M2 czerwieni."
+    },
+    {
+      "dto": "HexResourceProductionDto",
+      "pole": "improvementKey",
+      "klasa": "b",
+      "dowod": "Marker: widoczne w hexTileYieldSection („Built improvements: ⟦…⟧”), named(t,'tile-improvement'). EN „Farm”. Test jak wyżej."
+    },
+    {
+      "dto": "HexResourceProductionDto",
+      "pole": "resourceKey",
+      "klasa": "b",
+      "dowod": "Marker: widoczne w hexTileYieldSection (named(t,'tile-resource', key) + ‘/turn’). EN baseline „+1 Wood/turn” dla klucza drewno (common.ftl tile-resource-drewno). Uwaga: klucze spoza common.ftl (np. zywnosc) pokazują się surowo; pełne pokrycie EN — OTWARTE. Test: i18n-dto-marker.test.mjs; mutacja M2."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "consumerStatus",
+      "klasa": "a",
+      "dowod": "Marker: komórka ukryta. Pole idzie do filtra (statusFilterMatches: REAL_GAMEPLAY/UI_ONLY) i do atrybutu data-status (newGameFlow.ts ~1324, ~1346, ~1378). Nie do tekstu."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "domain",
+      "klasa": "a",
+      "dowod": "Marker: niewidoczne. Pole tylko w civMatrixCellSearchText (wyszukiwanie, ~1334), nie w tekście."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "explanationPl",
+      "klasa": "a",
+      "dowod": "Marker: niewidoczne. Pole tylko w civMatrixCellSearchText (~1338); tekst objaśnienia to statusReasonPl (~1383)."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "parameterId",
+      "klasa": "a",
+      "dowod": "Marker: niewidoczne. Pole w data-parameter-id (~1348) i w wyszukiwaniu (~1332); nie w tekście widocznym."
+    },
+    {
+      "dto": "CivMatrixProfileDto",
+      "pole": "civilizationId",
+      "klasa": "a",
+      "dowod": "Marker: niewidoczne. Klucz profilu (ta sama wartość co civKey), nie jest rysowany jako tekst."
+    },
+    {
+      "dto": "StaticCatalogConstantsDto",
+      "pole": "newGameDefaultPlayerCivId",
+      "klasa": "a",
+      "dowod": "Marker: krok 3 blokuje „dalej” (błąd w przebiegu: przycisk wyłączony). Pole to klucz domyślnej cywilizacji (selCiv), nie tekst."
+    },
+    {
+      "dto": "BuildingDefDto",
+      "pole": "id",
+      "klasa": "a",
+      "dowod": "Marker, scena runUnits (brandAssets.ts unitIconSvg/buildingIconSvg): wynik to SVG bez tekstu (przebieg: ukryte). Pole = klucz wyboru ikony."
+    },
+    {
+      "dto": "BuildingDefDto",
+      "pole": "kategoria",
+      "klasa": "a",
+      "dowod": "Marker, scena runUnits (brandAssets.ts unitIconSvg/buildingIconSvg): wynik to SVG bez tekstu (przebieg: ukryte). Pole = klucz wyboru ikony."
+    },
+    {
+      "dto": "UnitDefDto",
+      "pole": "Jednostka",
+      "klasa": "a",
+      "dowod": "Marker, scena runUnits (brandAssets.ts unitIconSvg/buildingIconSvg): wynik to SVG bez tekstu (przebieg: ukryte). Pole = klucz wyboru ikony."
+    },
+    {
+      "dto": "StaticCatalogDto",
+      "pole": "unitCategory",
+      "klasa": "a",
+      "dowod": "Marker, scena runUnits: wartość kategorii jest kluczem wyboru ikony (brandAssets.ts unitCategoryKey); w scenie niewidoczna. Odczyt przez unitCategoryFromCatalog (staticCatalog.ts). Uwaga: unitInfoCard.ts pokazuje kategorię jako etykietę, lecz ten moduł nie jest osiągalny z main.ts."
+    },
+    {
+      "dto": "StaticCatalogDto",
+      "pole": "unitCategoryNameOnly",
+      "klasa": "a",
+      "dowod": "Marker, scena runUnits: wartość kategorii jest kluczem wyboru ikony (brandAssets.ts unitCategoryKey); w scenie niewidoczna. Odczyt przez unitCategoryFromCatalog (staticCatalog.ts). Uwaga: unitInfoCard.ts pokazuje kategorię jako etykietę, lecz ten moduł nie jest osiągalny z main.ts."
+    },
+    {
+      "dto": "CivAvailabilityQueryDto",
+      "pole": "selectedEpochId",
+      "klasa": "e",
+      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+    },
+    {
+      "dto": "CivAvailabilityQueryDto",
+      "pole": "startEpochs",
+      "klasa": "e",
+      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+    },
+    {
+      "dto": "CivTypesMenuQueriesDto",
+      "pole": "startEpochId",
+      "klasa": "e",
+      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+    },
+    {
+      "dto": "GetNewGameCatalogRequest",
+      "pole": "requestId",
+      "klasa": "e",
+      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+    },
+    {
+      "dto": "NewGameCatalogQueriesDto",
+      "pole": "mapSizeMenuLabel",
+      "klasa": "e",
+      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+    },
+    {
+      "dto": "StartPreviewInputDto",
+      "pole": "playerCivId",
+      "klasa": "e",
+      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+    },
+    {
+      "dto": "WorldDensityLabelsInput",
+      "pole": "desert",
+      "klasa": "e",
+      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+    },
+    {
+      "dto": "WorldDensityLabelsInput",
+      "pole": "forest",
+      "klasa": "e",
+      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+    },
+    {
+      "dto": "WorldDensityLabelsInput",
+      "pole": "relief",
+      "klasa": "e",
+      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+    },
+    {
+      "dto": "WorldDensityLabelsInput",
+      "pole": "resources",
+      "klasa": "e",
+      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+    },
+    {
+      "dto": "WorldDensityLabelsInput",
+      "pole": "rivers",
+      "klasa": "e",
+      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+    },
+    {
+      "dto": "WorldQueriesDto",
+      "pole": "worldType",
+      "klasa": "e",
+      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+    },
+    {
+      "dto": "WorldQueriesDto",
+      "pole": "worldTypeMenuLabel",
+      "klasa": "e",
+      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
     }
   ]
 }
