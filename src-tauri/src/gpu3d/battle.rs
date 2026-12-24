@@ -427,13 +427,18 @@ pub fn wall_delta(clock: &BattleClock, wall_ms: f64) -> f64 {
 }
 
 /// Whether `input` may reach the world-map camera rig. With a battle open
-/// (`main.ts:6742` / `:44285`) only the window size, keys, button releases
-/// and UI focus requests pass; the battle stops only `camCtrl.update()`:
+/// (`main.ts:6742` / `:44285`) only the window size, keys, cursor moves, button
+/// releases and UI focus requests pass; the battle stops only
+/// `camCtrl.update()`:
 /// - the `window` `keydown` / `keyup` listeners of the web camera keep the
 ///   set of held keys all the time (`camera.ts:222-223`, `:230-231`), and the
 ///   battle's own key listeners never stop the event
 ///   (`battleScene.ts:10814-10834`). A key only marks itself held here, the
 ///   map moves in `tick_camera`, which is off while the battle is open;
+/// - `mousemove` and `mouseup` are on the `window` too (`camera.ts:227-228`): a
+///   drag begun on the map goes on until its release, `mousemove` moves the
+///   camera itself (`:181-204`). A press goes to the canvas of the battle, so
+///   no drag of the map begins there;
 /// - `camCtrl.focusAt` works (Esc in a battle closes the city panel and
 ///   restores its camera, `main.ts:43908-43929`, `:6600-6603`).
 #[must_use]
@@ -444,6 +449,7 @@ pub fn world_input_allowed(input: &WindowInput, battle_open: bool) -> bool {
             input,
             WindowInput::Resize { .. }
                 | WindowInput::ScaleFactor { .. }
+                | WindowInput::MouseMove { .. }
                 | WindowInput::MouseUp
                 | WindowInput::KeyDown { .. }
                 | WindowInput::KeyUp { .. }
@@ -588,6 +594,12 @@ pub(super) mod tests {
         // Web `_onKeyDown` (`camera.ts:222`) has no battle gate.
         assert!(world_input_allowed(&down, true));
         assert!(!world_input_allowed(&wheel, true));
+        // A drag begun on the map goes on (`camera.ts:227-228`), none begins.
+        let (x, y) = (0.0, 0.0);
+        assert!(world_input_allowed(&WindowInput::MouseMove { x, y }, true));
+        assert!(world_input_allowed(&WindowInput::MouseUp, true));
+        let press = WindowInput::MouseDown { button: 0, x, y };
+        assert!(!world_input_allowed(&press, true));
         assert!(world_input_allowed(&up, true));
         assert!(world_input_allowed(
             &WindowInput::Resize {

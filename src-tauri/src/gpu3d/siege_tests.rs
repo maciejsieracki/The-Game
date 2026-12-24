@@ -321,7 +321,12 @@ impl Window {
 
     /// A payload of `input.js`.
     fn input(&mut self, payload: Value) {
-        let input = parse_input(WINDOW_LABEL, payload).expect("accepted");
+        self.input_from(WINDOW_LABEL, payload);
+    }
+
+    /// A payload of the window `sender`.
+    fn input_from(&mut self, sender: &str, payload: Value) {
+        let input = parse_input(sender, payload).expect("accepted");
         self.cmd(LoopCmd::Input(input));
     }
 
@@ -1626,41 +1631,44 @@ fn battle_keys_do_what_the_fixture_says() {
     assert_eq!(selected, Some(ANCHOR), "Escape reached the map");
 }
 
-/// The battle keys of `testdata/key-layouts.json` (see `battle_camera.rs`).
+/// The battle keys of `testdata/key-layouts.json` (see `battle_camera.rs`),
+/// pressed in the 3D window and in `main`.
 #[test]
 fn keyboard_layouts_work_the_battle_keys_like_the_web() {
     let layouts: Vec<Value> =
         serde_json::from_str(include_str!("testdata/key-layouts.json")).expect("fixture");
-    let mut w = Window::new(catapult());
-    w.ui(START);
-    w.frame(16.0);
     let look = |w: &mut Window| {
         let a = w.active();
         (a.clock.speed_idx(), a.bars_visible, a.clock.paused())
     };
-    let mut acted = 0;
-    for step in layouts
-        .iter()
-        .flat_map(|l| l["steps"].as_array().expect("steps"))
-    {
-        let (idx, bars, paused) = look(&mut w);
-        for sent in step["sent"].as_array().expect("sent") {
-            if MapKey::from_payload(WINDOW_LABEL, sent).is_none() {
-                w.input(sent.clone());
-            }
-        }
+    for (sender, payloads) in [(WINDOW_LABEL, "sent"), (UI_WINDOW_LABEL, "main")] {
+        let mut w = Window::new(catapult());
+        w.ui(START);
         w.frame(16.0);
-        let acts = |name: &str| {
-            let acts = step["acts"].as_array();
-            acts.is_some_and(|a| a.iter().any(|x| x == name))
-        };
-        let speed = idx + usize::from(acts("speed"));
-        let want = (speed, bars != acts("bars"), paused != acts("pause"));
-        assert_eq!(look(&mut w), want, "{step}");
-        acted += usize::from(look(&mut w) != (idx, bars, paused));
+        let mut acted = 0;
+        for step in layouts
+            .iter()
+            .flat_map(|l| l["steps"].as_array().expect("steps"))
+        {
+            let (idx, bars, paused) = look(&mut w);
+            for sent in step[payloads].as_array().expect("payloads") {
+                if MapKey::from_payload(sender, sent).is_none() {
+                    w.input_from(sender, sent.clone());
+                }
+            }
+            w.frame(16.0);
+            let acts = |name: &str| {
+                let acts = step["acts"].as_array();
+                acts.is_some_and(|a| a.iter().any(|x| x == name))
+            };
+            let speed = idx + usize::from(acts("speed"));
+            let want = (speed, bars != acts("bars"), paused != acts("pause"));
+            assert_eq!(look(&mut w), want, "{sender}: {step}");
+            acted += usize::from(look(&mut w) != (idx, bars, paused));
+        }
+        assert_eq!(acted, 8, "{sender}");
+        assert_eq!(w.errors, Vec::<String>::new());
     }
-    assert_eq!(acted, 8);
-    assert_eq!(w.errors, Vec::<String>::new());
 }
 
 /// Cost of the battle (`--ignored --nocapture`): the time the window holds the

@@ -438,7 +438,7 @@ fn raise<R: Runtime>(app: &AppHandle<R>, label: &str) {
 }
 
 /// Input of the command `gpu3d_input`: accepted from the webview labelled
-/// [`WINDOW_LABEL`], focus requests and pan keys also from [`UI_WINDOW_LABEL`]
+/// [`WINDOW_LABEL`], focus requests and camera and battle keys also from [`UI_WINDOW_LABEL`]
 /// (`sender` is the label Tauri gives the command), which also answers the
 /// choice "city or unit?" ([`city_pick::FromMain`]) and tells about the end
 /// screen of a battle ([`siege_end::FromMain`]) here.
@@ -517,7 +517,7 @@ pub fn input_trace_line(sender: &str, parsed: &Result<WindowInput, String>, coun
 /// Pointer, wheel and key input comes only from the 3D window; the `main`
 /// window, where the HTML panels are, may only ask for a camera focus
 /// ([`WindowInput::is_focus_request`], R-CLAUDE-R3D-D2-FOCUSHEX-UI-20261223)
-/// and send the pan keys ([`WindowInput::is_pan_key`],
+/// and send the keys of the cameras and of a battle ([`WindowInput::is_main_key`],
 /// R-CLAUDE-R3D-D2-KLAWISZE-FOKUS-MAIN-20261223) and the Escape that none of
 /// its panels took ([`WindowInput::is_escape`]).
 ///
@@ -532,7 +532,7 @@ pub fn parse_input(sender: &str, input: serde_json::Value) -> Result<WindowInput
     }
     let input: WindowInput = serde_json::from_value(input)
         .map_err(|e| format!("gpu3d: bad {INPUT_EVENT} payload: {e}"))?;
-    if from_ui && !input.is_focus_request() && !input.is_pan_key() && !input.is_escape() {
+    if from_ui && !input.is_focus_request() && !input.is_main_key() && !input.is_escape() {
         return Err(rejected());
     }
     Ok(input)
@@ -1106,7 +1106,8 @@ mod tests {
         }
     }
 
-    /// `main` steers the camera only with focus requests and the pan keys.
+    /// `main` steers the cameras only with focus requests and the keys of the
+    /// map and of a battle.
     #[test]
     fn main_window_input_is_a_closed_list() {
         const PAN: [&str; 12] = [
@@ -1133,17 +1134,61 @@ mod tests {
             let escape = from_main(serde_json::json!({ "kind": kind, "key": "Escape" }));
             assert_eq!(escape.is_ok(), kind == "keyDown", "Escape {kind}");
             for key in [
-                " ", "n", "N", "q", "e", "+", "-", "Home", "PageUp", "Enter", "Tab", "Shift",
+                " ", "n", "N", "q", "e", "v", "h", "p", "Home", "PageUp", "Enter", "Tab", "Shift",
                 "Control", "F9", "KeyW", "ww", "",
             ] {
                 let payload = serde_json::json!({ "kind": kind, "key": key });
                 assert!(from_main(payload.clone()).is_err(), "{payload}");
             }
+            // The zoom of a battle has no release (`battleScene.ts:3502`).
+            for key in ["+", "=", "Add", "-", "_", "Subtract"] {
+                let zoom = from_main(serde_json::json!({ "kind": kind, "key": key }));
+                assert_eq!(zoom.is_ok(), kind == "keyDown", "{key} {kind}");
+            }
+        }
+        // With the physical key: `code` counts for a battle, `key` for the map.
+        for (key, code, down, up) in [
+            ("z", "KeyW", true, true),
+            ("ф", "KeyA", true, true),
+            ("W", "KeyZ", true, true),
+            ("ArrowLeft", "Numpad4", true, true),
+            ("+", "Equal", true, false),
+            ("q", "KeyQ", false, false),
+            ("м", "KeyV", false, false),
+            ("n", "KeyN", false, false),
+            ("Escape", "Escape", false, false),
+            (" ", "Space", false, false),
+            ("6", "Digit6", false, false),
+            ("x", "ArrowUp", false, false),
+            ("x", "keyw", false, false),
+            ("", "", false, false),
+        ] {
+            for (kind, ok) in [("codeDown", down), ("codeUp", up)] {
+                let payload = serde_json::json!({ "kind": kind, "key": key, "code": code });
+                assert_eq!(from_main(payload.clone()).is_ok(), ok, "{payload}");
+                assert!(parse_input(WINDOW_LABEL, payload.clone()).is_ok());
+                assert!(parse_input("other", payload).is_err());
+            }
+        }
+        for (key, code, ok) in [
+            ("v", "", true),
+            ("H", "KeyH", true),
+            ("p", "KeyP", true),
+            ("м", "KeyV", true),
+            ("w", "KeyW", false),
+            ("i", "KeyI", false),
+            ("m", "KeyM", false),
+            ("", "", false),
+        ] {
+            let payload = serde_json::json!({ "kind": "battleKey", "key": key, "code": code });
+            assert_eq!(from_main(payload.clone()).is_ok(), ok, "{payload}");
+            assert!(parse_input("other", payload).is_err());
         }
         for payload in [
             serde_json::json!({ "kind": "mouseDown", "button": 0, "x": 1.0, "y": 1.0 }),
             serde_json::json!({ "kind": "mouseMove", "x": 1.0, "y": 1.0 }),
             serde_json::json!({ "kind": "mouseUp" }),
+            serde_json::json!({ "kind": "mouseRelease", "button": 0, "x": 1.0, "y": 1.0 }),
             serde_json::json!({ "kind": "wheel", "x": 1.0, "y": 1.0, "deltaY": 1.0 }),
             serde_json::json!({ "kind": "focus", "focused": true }),
             serde_json::json!({ "kind": "cursorLeft" }),
