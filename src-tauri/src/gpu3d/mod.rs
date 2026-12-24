@@ -44,6 +44,7 @@ pub mod plate_pick;
 pub mod present;
 pub mod runtime;
 pub mod scene;
+pub mod state_event;
 pub mod surface;
 pub mod window_keys;
 
@@ -282,9 +283,10 @@ fn create_and_spawn<R: Runtime>(
         }
     };
     let app = window.app_handle().clone();
-    let to_main = Box::new(move |event: city_pick::ToMain| {
-        app.emit_to(UI_WINDOW_LABEL, city_pick::CITY_PICK_EVENT, event)
-            .map_err(|e| log::warn!("gpu3d: city pick for {UI_WINDOW_LABEL}: {e}"))
+    let to_main = Box::new(move |event: state_event::MainEvent| {
+        let name = event.name();
+        app.emit_to(UI_WINDOW_LABEL, name, event)
+            .map_err(|e| log::warn!("gpu3d: {name} for {UI_WINDOW_LABEL}: {e}"))
             .is_ok()
     });
     let PendingStart {
