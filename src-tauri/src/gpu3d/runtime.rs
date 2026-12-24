@@ -1138,6 +1138,12 @@ pub(super) fn send_to_main(world: &mut World, to_main: &dyn Fn(MainEvent) -> boo
     }
 }
 
+/// The panels over the battle, when they have changed.
+fn panels_event(siege: &mut SiegeLead) -> Option<MainEvent> {
+    let panels = siege.take_panels()?;
+    Some(MainEvent::BattlePanels(panels.map(Box::new)))
+}
+
 /// The world while the loop runs. When it is dropped (the loop has ended or a
 /// panic unwinds its thread), the events that still wait go to `main`: nobody
 /// else would send them.
@@ -1170,6 +1176,10 @@ impl Drop for LastEvents<'_> {
     fn drop(&mut self) {
         let world = &mut *self.world;
         world.arrival.end(&mut world.to_main);
+        if let Some(siege) = world.siege.as_mut() {
+            siege.close_panels();
+            world.to_main.extend(panels_event(siege));
+        }
         send_to_main(world, self.to_main);
     }
 }
@@ -1196,6 +1206,7 @@ pub(super) fn tick_frame(
         world.to_main.extend(saved);
         let end = siege.take_events().into_iter().map(MainEvent::SiegeEnd);
         world.to_main.extend(end);
+        world.to_main.extend(panels_event(siege));
     }
     if world.battle.is_open() {
         world.cancel_city_pick();
