@@ -104,6 +104,12 @@ export type EngineCommand =
    * (stan bez zmian) + `cityPanel`. Obce i nieznane miasto dają ten sam błąd `engine_rejected`. Luki w `gaps`, nie zera.
    */
   | { kind: 'get_city_panel'; city_id: number }
+  /**
+   * `GetTurnEvents` (R-CLAUDE-R3D-D3-WYDARZENIA-TURY-DTO-20261224): lista wydarzeń tury aktywnego fotela (web
+   * `collectTurnEventsUncached`, `main.ts:18843`). Bez parametrów. Odpowiedź: `State` (stan bez zmian) + `turnEvents`.
+   * Źródła, których silnik nie niesie, są w `gaps`.
+   */
+  | { kind: 'get_turn_events' }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -397,6 +403,11 @@ export interface EngineBridgeResponse<S = unknown> {
    * → `?:`. Tylko odpowiedź `get_city_panel`.
    */
   cityPanel?: CityPanelBridgeDto;
+  /**
+   * R-CLAUDE-R3D-D3-WYDARZENIA-TURY-DTO-20261224: Rust `BridgeResponse.turn_events: Option<TurnEventsDto>` (camelCase)
+   * → `?:`. Tylko odpowiedź `get_turn_events`.
+   */
+  turnEvents?: TurnEventsBridgeDto;
 }
 
 // ─── Odpowiedź GetCityPanel (view-model/src/city_panel.rs) ───────────────────
@@ -419,7 +430,41 @@ export interface CityPanelBridgeDto {
   gaps: string[];
 }
 
+// ─── Odpowiedź GetTurnEvents (view-model/src/turn_events.rs) ─────────────────
+
+/** Rodzaj karty z webowego `SidePanelEventKind` (`gra/src/ui/sidePanelHud.ts:35`). */
+export type TurnEventKindBridge = 'science' | 'culture' | 'city' | 'unit' | 'enemy' | 'info' | 'diplo';
+
+/**
+ * Wpis listy wydarzeń (`TurnEventDto`, camelCase, `deny_unknown_fields`). `subtitle` i `negative` są POMIJANE, gdy brak
+ * (nigdy `null`; `negative` nigdy `false`). Pól `hex`, `cityId`, `ownerId`, `action`, `origin`, `blocking`, `important` w tym
+ * typie nie ma: silnik ich nie niesie (luka `polaWpisu`).
+ */
+export interface TurnEventBridgeDto {
+  id: string;
+  icon: string;
+  /** Pusty napis = karta bez własnego tytułu (jak w webie). */
+  title: string;
+  subtitle?: string;
+  kind: TurnEventKindBridge;
+  negative?: true;
+  turnCreated: number;
+}
+
+/** `TurnEventsDto` z mostu: wpisy w kolejności dziennika (najnowszy pierwszy) i nazwy luk w kolejności tabeli raportu. */
+export interface TurnEventsBridgeDto {
+  events: TurnEventBridgeDto[];
+  gaps: string[];
+}
+
 // ─── Budowniczowie komend (D-411-1, D-411-2) ─────────────────────────────────
+
+/**
+ * `GetTurnEvents` (R-CLAUDE-R3D-D3-WYDARZENIA-TURY-DTO-20261224). Bez parametrów: lista dotyczy aktywnego fotela.
+ */
+export function getTurnEvents(): Extract<EngineCommand, { kind: 'get_turn_events' }> {
+  return { kind: 'get_turn_events' };
+}
 
 /**
  * D-411-2: `SetSiegeBattleSpeed`. `idx` musi być bezpieczną liczbą całkowitą (serde `i64` odrzuca
