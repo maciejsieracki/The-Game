@@ -60,3 +60,11 @@ Rust: CI używa 1.100.1. Wszystkie polecenia cargo uruchamiaj z RUSTUP_TOOLCHAIN
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-minimapa-tempo-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/5 (2026-12-24): scalenie z D2-35+56 i aktualnym wip
+Final Control rundy 1: PASS-WITH-NOTES, kod bez zarzutów. Gałąź koliduje z D2-35+56, który wchodzi pierwszy.
+Zadanie: scal (git merge --no-ff, bez przebazowania) commit 4edaf8e8ef (claude-wip/d2-mapa-ui, runda 3), a potem lokalny origin/rust-port-wip/civ3-claude-20261220. Konflikt w src-tauri/src/gpu3d/siege_tests.rs: zachować testy obu stron w całości.
+Sprawdź i pokryj testem zachowania łączone: otwarcie panelu miasta nad bitwą nie zmienia minimapy bitwy, a mapUi nie jest przyjmowany z okna battle-panels także po dodaniu jego nowych wejść; nowa gra i wczytanie podczas przeciągania minimapy.
+Kryterium: kryteria rundy 1 i testy obu stron zielone na scalonym drzewie, żaden test nie usunięty ani nie osłabiony, próbne scalenie z wip bez konfliktu, komplet bramek (RUSTUP_TOOLCHAIN=1.100.1), check-new-code-en.mjs z bazą wip kod 0.
+Allowlista: jak w rundzie 1 oraz pliki wchodzące samym scaleniem i testy tych połączeń w src-tauri/src/gpu3d/** i src-tauri/frontend-v2/src/**/*.test.mjs.
+Stopka commita dokładnie jak w poleceniu roli, bez nazwy modelu. Próby okien pod Xvfb nie trzeba powtarzać, jeśli scalenie nie zmienia panel_window.rs.
