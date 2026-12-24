@@ -53,3 +53,11 @@ Do gałęzi dołączono wip 560406ac5. Seedy zgłoszone w pozycji 11 są zgodne 
 4. Dodaj tę konfigurację do testu (wektor webu jest już w katalogu runu). Jeżeli mapa liczy się w teście ponad 5 min, dodaj szybki test samej naprawionej fazy, a całą mapę jako #[ignore] z uzasadnieniem.
 5. Po naprawie dołóż przegląd co najmniej 6 kolejnych konfiguracji kontynenty 60-80% lądu, z limitem 30 min na mapę webu; mapy ponad limit oznacz NIE_ZMIERZONO.
 Zapisz w raporcie czasy web i port dla tych samych map: to wejście do pozycji 15.
+
+## RUNDA 3 (2026-12-24, kierownik działu)
+Do gałęzi dołączono wip 7f1d495c7. Przyczyna z rundy 2 (licznik losowy webu trzymany jako double, po ok. 4,9 mln wywołań gubi bity) i jej naprawa przyjęte do oceny.
+1. Punkt 5 rundy 2 (przegląd 6 map kontynenty 60-80% i czasy webu) przeniesiony do pozycji 15 WYDAJNOSC-GEN, która i tak mierzy web na tych ustawieniach. W tym temacie nie jest już kryterium i nie blokuje.
+2. Znacznik generatora 1 (generate_keeping_deleted_deposits) jest zamrożony: zapisane sesje muszą odtworzyć tę samą mapę. Naprawa zmienia mu strumień losowy po ok. 4,9 mln wywołań. Zachowaj dla znacznika 1 dawny strumień (dokładne u32), a WebMulberry32 zostaw dla znacznika 2. Sprawdź też, czy znacznik 0 nie korzysta z GenRng. Dowód: test, który dla obu wariantów porównuje strumień przed i po progu (bez liczenia całej mapy).
+3. Dodaj szybki test strumienia: wartości webu z r2-evidence wokół wywołania 4917759 (przed, w punkcie i po) wobec WebMulberry32.
+4. Sprawdź, czy inne miejsca portu zastępujące mulberry32 webu mogą przekroczyć próg (np. klastry, starty). Tylko raport: miejsce i oszacowana liczba wywołań.
+Zakres zmian w src: tylko generate.rs.
