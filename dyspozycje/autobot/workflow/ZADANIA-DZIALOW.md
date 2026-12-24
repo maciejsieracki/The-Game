@@ -58,7 +58,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 5. GPU-SKALOWANIE — skalowanie na GPU zamiast CPU readback przy pixel ratio < DPI. runda 2 od Obrony (runda 1 FC PASS-WITH-NOTES; konflikt z D2-28/29/34) ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 2) -fc rust-port-wip/claude-d2-gpu-skalowanie-fc@a5a0757b8
 6. WYCIEK-RESIZE — bezpośredni licznik buforów po 20 zmianach rozmiaru. ▶ W TOKU 2026-12-23 16:01 UTC R-CLAUDE-R3D-D2-WYCIEK-RESIZE-20261223
 7. FRONT-PRZELACZNIK-B — 3D domyślne, przełącznik 2D/3D w UI jak ustalono (bez natywnej próby). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-przelacznik-b-fc@85128744a
-8. BITWA-F — akcje i klatki walki z silnika do okna bitwy (po D3-BITWA-DTO, jeśli potrzebne). Zakres obejmuje też klawisze bitwy V H I P M R, Ctrl+M, Esc, spację oraz pauzę (z D2-29). ▶ W TOKU 2026-12-23 20:07 UTC R-CLAUDE-R3D-D2-BITWA-F-20261223
+8. BITWA-F — akcje i klatki walki z silnika do okna bitwy (po D3-BITWA-DTO, jeśli potrzebne). Zakres obejmuje też klawisze bitwy V H I P M R, Ctrl+M, Esc, spację oraz pauzę (z D2-29). ▶ W TOKU 2026-12-24 00 UTC R-CLAUDE-R3D-D2-BITWA-F-20261223 runda 2 (r1 PASS-WITH-NOTES beac8ed58; konflikt z D2-43, Obrona i FC na wip 42372d005)
 9. ULEPSZENIA-BUDOWA-OKNO — modele ulepszeń w trakcie budowy i zmiana po turze w oknie (po D3-ULEPSZENIA-BUDOWA-DTO).
 10. KLAWIATURA-KAMERA — skróty klawiszowe kamery (WASD/strzałki/zoom) jak web. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-klawiatura-kamera-fc@9c61b9e45
 11. KURSOR-TRYBY — kursor nad mapą wg trybu (ruch, atak, budowa) jak web.
