@@ -1531,6 +1531,43 @@ fn battle_keys_do_what_the_fixture_says() {
     assert_eq!(selected, Some(ANCHOR), "Escape reached the map");
 }
 
+/// The battle keys of `testdata/key-layouts.json` (see `battle_camera.rs`).
+#[test]
+fn keyboard_layouts_work_the_battle_keys_like_the_web() {
+    let layouts: Vec<Value> =
+        serde_json::from_str(include_str!("testdata/key-layouts.json")).expect("fixture");
+    let mut w = Window::new(catapult());
+    w.ui(START);
+    w.frame(16.0);
+    let look = |w: &mut Window| {
+        let a = w.active();
+        (a.clock.speed_idx(), a.bars_visible, a.clock.paused())
+    };
+    let mut acted = 0;
+    for step in layouts
+        .iter()
+        .flat_map(|l| l["steps"].as_array().expect("steps"))
+    {
+        let (idx, bars, paused) = look(&mut w);
+        for sent in step["sent"].as_array().expect("sent") {
+            if MapKey::from_payload(WINDOW_LABEL, sent).is_none() {
+                w.input(sent.clone());
+            }
+        }
+        w.frame(16.0);
+        let acts = |name: &str| {
+            let acts = step["acts"].as_array();
+            acts.is_some_and(|a| a.iter().any(|x| x == name))
+        };
+        let speed = idx + usize::from(acts("speed"));
+        let want = (speed, bars != acts("bars"), paused != acts("pause"));
+        assert_eq!(look(&mut w), want, "{step}");
+        acted += usize::from(look(&mut w) != (idx, bars, paused));
+    }
+    assert_eq!(acted, 8);
+    assert_eq!(w.errors, Vec::<String>::new());
+}
+
 /// Cost of the battle (`--ignored --nocapture`): the time the window holds the
 /// engine lock for one step and the time of one frame.
 #[test]

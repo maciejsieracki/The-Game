@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   decodeTurnEventsResponse,
@@ -163,4 +164,22 @@ test('a subset of gaps in table order decodes, and hasTurnEventsGap reads it', (
 test('getTurnEvents builds the bare command the Rust wire expects', () => {
   assert.deepEqual(getTurnEvents(), { kind: 'get_turn_events' });
   assert.equal(JSON.stringify(getTurnEvents()), '{"kind":"get_turn_events"}');
+});
+
+/**
+ * Zgodność z Rustem (D3-27, uwaga Final Control): lista luk czytana z rust-port/view-model/src/turn_events.rs
+ * (`KNOWN_TURN_EVENTS_GAPS`, te same nazwy i kolejność). Rozjazd kopii wykrywa ten test, nie ręczne przeglądanie.
+ */
+test('lista luk jest zgodna z KNOWN_TURN_EVENTS_GAPS w rust-port/view-model/src/turn_events.rs (nazwy i kolejność)', () => {
+  const src = readFileSync(new URL('../../../../rust-port/view-model/src/turn_events.rs', import.meta.url), 'utf8');
+  const values = new Map();
+  for (const m of src.matchAll(/pub const (GAP_\w+): &str = "([^"]+)";/g)) values.set(m[1], m[2]);
+  const block = /pub const KNOWN_TURN_EVENTS_GAPS: \[&str; \d+\] = \[([\s\S]*?)\];/.exec(src);
+  assert.ok(block, 'KNOWN_TURN_EVENTS_GAPS jest w turn_events.rs');
+  const rust = [...block[1].matchAll(/GAP_\w+/g)].map(m => {
+    assert.ok(values.has(m[0]), `${m[0]} ma wartość`);
+    return values.get(m[0]);
+  });
+  assert.deepEqual([...KNOWN_TURN_EVENTS_GAPS], rust);
+  assert.equal(rust.length, 21);
 });

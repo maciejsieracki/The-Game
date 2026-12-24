@@ -13,6 +13,8 @@ mod barbarian_land_phase_composition;
 mod data_entity_ids;
 #[path = "../data_units_combat.rs"]
 mod data_units_combat;
+#[path = "../diplo_list_web_vectors.rs"]
+mod diplo_list_web_vectors;
 #[path = "../hex_terrain.rs"]
 mod hex_terrain;
 #[path = "../p4_1b_river_trim.rs"]

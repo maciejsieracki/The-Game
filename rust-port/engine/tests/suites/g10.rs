@@ -25,6 +25,8 @@ mod p6_8a_building_upgrades;
 mod p6_counter_falangita;
 #[path = "../p6_cred_hak_kolejnosc.rs"]
 mod p6_cred_hak_kolejnosc;
+#[path = "../p6_d4_land_modes.rs"]
+mod p6_d4_land_modes;
 #[path = "../p6_d4_start_hex.rs"]
 mod p6_d4_start_hex;
 #[path = "../p6_dyplo_multiwar_gates.rs"]
@@ -113,3 +115,5 @@ mod p6_zdobycie_miasta_a_bridge;
 mod p6_zloze_wire_expire_tribute;
 #[path = "../steam_adapter.rs"]
 mod steam_adapter;
+#[path = "../wejscia_modeli_dto.rs"]
+mod wejscia_modeli_dto;

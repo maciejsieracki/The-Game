@@ -37,7 +37,7 @@ import { createSiegeEnd } from './controller/siegeEnd.ts';
 import { createMapStateRefresh } from './controller/mapStateEvents.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
-import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t } from './i18n';
+import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t, tryT } from './i18n';
 import { createLanguageSetting } from './controller/languageSetting.ts';
 import { createLanguageSwitch, createSettingsPanel } from './ui/languageSwitch.ts';
 import { createStartScreenLock, keepViewState } from './viewRefresh.ts';
@@ -438,7 +438,7 @@ async function boot(): Promise<void> {
     let cityPanel = createCityPanel();
     if (cityPanel) result.append(cityPanel);
     // Rywale AI i miasta-państwa z DTO (`startPlan.aiOwners`, `cities`); kolor z katalogu.
-    let rivalsPanel = renderRivalsPanel(document, state, civColors, t);
+    let rivalsPanel = renderRivalsPanel(document, state, civColors, t, tryT);
     if (rivalsPanel) result.append(rivalsPanel);
     const saveLoadPanel = renderSaveLoadPanel<SessionState>(document, {
       actions: saveLoad,
@@ -460,7 +460,7 @@ async function boot(): Promise<void> {
     });
     result.append(saveLoadPanel);
     redraws.push(() => {
-      const next = renderRivalsPanel(document, state, civColors, t);
+      const next = renderRivalsPanel(document, state, civColors, t, tryT);
       rivalsPanel?.remove();
       if (next) saveLoadPanel.before(next);
       rivalsPanel = next;

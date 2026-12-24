@@ -7,6 +7,8 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../diplo_list_view.rs"]
+mod diplo_list_view;
 #[path = "../economy_city_vectors_r3.rs"]
 mod economy_city_vectors_r3;
 #[path = "../improvements.rs"]

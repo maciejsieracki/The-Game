@@ -70,6 +70,7 @@ fn terrain_batch(
         material: BatchMaterial::lambert_flat(),
         render_order: 0,
         sort_center,
+        sort_point: None,
     }
 }
 

@@ -19,6 +19,7 @@ use civ_renderer::gpu::{
 };
 use serde::Serialize;
 
+use super::arrival::Arrival;
 use super::battle::{world_input_allowed, BattleOverlay};
 use super::battle_camera::tick_battle_camera;
 use super::camera::{CameraRig, MarchPoint, WindowInput};
@@ -307,6 +308,8 @@ pub(crate) struct World {
     city_pick_seq: u64,
     /// Events for `main`, sent by the loop ([`send_to_main`]).
     to_main: Vec<MainEvent>,
+    /// Events of a march, which wait for its end.
+    arrival: Arrival,
 }
 
 /// [`SessionScene::world_batches`] kept between frames, with the slot of the
@@ -606,10 +609,10 @@ impl World {
         let id = self.city_pick_seq + 1;
         let effect = run_click(scene, engine, rig, click, id)?;
         self.march_sent = effect == ClickEffect::Changed { moved: true };
-        if matches!(effect, ClickEffect::Changed { .. }) {
+        if let ClickEffect::Changed { moved } = effect {
             // `run_click` gives orders to this session only.
-            self.to_main
-                .push(MainEvent::state_changed(scene.generation()));
+            self.arrival
+                .order(scene.generation(), moved, &mut self.to_main);
         }
         if let ClickEffect::CityPick(pick) = &effect {
             self.city_pick_seq = id;
@@ -660,7 +663,7 @@ impl World {
         };
         // Before the refresh: when it fails, the engine has changed anyway.
         if let Some(generation) = answer.session_generation {
-            self.to_main.push(MainEvent::state_changed(generation));
+            self.arrival.order(generation, false, &mut self.to_main);
         }
         scene.refresh()?;
         scene.set_hover_hex(None)?;
@@ -780,18 +783,19 @@ fn map_input(
 
 /// The keys V, H and P of the shown battle ([`BattleKey`]).
 fn battle_key(world: &mut World, state: &mut LoopState, input: &WindowInput) {
-    match BattleKey::of(input) {
-        Some(BattleKey::Speed) => {
-            if let Some(siege) = world.siege.as_mut() {
-                siege.next_speed();
+    for key in BattleKey::of(input) {
+        match key {
+            BattleKey::Speed => {
+                if let Some(siege) = world.siege.as_mut() {
+                    siege.next_speed();
+                }
             }
+            BattleKey::Bars => {
+                world.battle.toggle_bars();
+                state.camera_changed();
+            }
+            BattleKey::Pause => world.battle.toggle_pause(),
         }
-        Some(BattleKey::Bars) => {
-            world.battle.toggle_bars();
-            state.camera_changed();
-        }
-        Some(BattleKey::Pause) => world.battle.toggle_pause(),
-        None => {}
     }
 }
 
@@ -822,6 +826,7 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         city_pick: CityPickGate::default(),
         city_pick_seq: 0,
         to_main: Vec::new(),
+        arrival: Arrival::default(),
     }
 }
 
@@ -1125,12 +1130,48 @@ pub(super) fn send_to_main(world: &mut World, to_main: &dyn Fn(MainEvent) -> boo
     }
 }
 
+/// The world while the loop runs. When it is dropped (the loop has ended or a
+/// panic unwinds its thread), the events that still wait go to `main`: nobody
+/// else would send them.
+pub(super) struct LastEvents<'a> {
+    world: &'a mut World,
+    to_main: &'a dyn Fn(MainEvent) -> bool,
+}
+
+impl<'a> LastEvents<'a> {
+    pub(super) fn new(world: &'a mut World, to_main: &'a dyn Fn(MainEvent) -> bool) -> Self {
+        Self { world, to_main }
+    }
+}
+
+impl std::ops::Deref for LastEvents<'_> {
+    type Target = World;
+
+    fn deref(&self) -> &World {
+        self.world
+    }
+}
+
+impl std::ops::DerefMut for LastEvents<'_> {
+    fn deref_mut(&mut self) -> &mut World {
+        self.world
+    }
+}
+
+impl Drop for LastEvents<'_> {
+    fn drop(&mut self) {
+        let world = &mut *self.world;
+        world.arrival.end(&mut world.to_main);
+        send_to_main(world, self.to_main);
+    }
+}
+
 /// Everything that moves in one window frame, `dt` seconds after the last
 /// one, at `now` (seconds of the loop clock): world camera, battle playback,
 /// siege battle of the engine, battle camera, move glide. `shown` = the last
 /// frame reached the screen. `main` hears of a battle result the window has
-/// applied. An open battle ends the choice "city or unit?": in the web its
-/// backdrop keeps the player from starting one.
+/// applied and of a march that is over. An open battle ends the choice "city
+/// or unit?": in the web its backdrop keeps the player from starting one.
 pub(super) fn tick_frame(
     state: &mut LoopState,
     world: &mut World,
@@ -1153,6 +1194,13 @@ pub(super) fn tick_frame(
     }
     tick_battle_camera(state, &mut world.battle, rig, shown);
     tick_move(state, world, now, report);
+    // A battle stops the glide; a window without an area loads nothing.
+    let glide = world.move_anim.as_ref().filter(|_| !world.battle.is_open());
+    let glide = glide.map(|mv| mv.animation().points().len().saturating_sub(1));
+    let loading = world.march_sent && state.drawable();
+    world
+        .arrival
+        .release(glide, loading, now, &mut world.to_main);
 }
 
 #[allow(clippy::too_many_lines)]
@@ -1230,7 +1278,9 @@ fn thread_main(args: ThreadArgs) {
             .unwrap_or_default(),
         city_pick_seq: 0,
         to_main: Vec::new(),
+        arrival: Arrival::default(),
     };
+    let mut world = LastEvents::new(&mut world, &to_main);
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
     let started = Instant::now();
@@ -1362,6 +1412,7 @@ fn thread_main(args: ThreadArgs) {
             std::thread::sleep(pause);
         }
     }
+    drop(world);
     with_stats(&stats, |s| s.finished = true);
     log_line("render loop ended, GPU resources released");
     drop(presenter);

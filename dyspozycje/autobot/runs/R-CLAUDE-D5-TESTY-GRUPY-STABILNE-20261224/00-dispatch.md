@@ -43,3 +43,9 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK DZIAŁU D5 — RUNDA 1, po Obronie (24.12)
+
+1. G6: próg 5% bez zmian. Pomiary lokalne (+4,8%, +5,4%, +6,0% przy szumie ok. 10%) nie rozstrzygają, powtórki lokalnej nie robimy. Rozstrzyga dział pomiarem w CI po pushu: suma kroków „All engine targets” + „Slow engine targets” wobec kroku „All engine targets” przed zmianą. Punkt odniesienia (zielone przebiegi): Linux 51582413349 = 23 min 08 s, 51581401167 = 27 min 01 s; Windows 51581401167 = 50 min 06 s. Wynik trafi do meldunku o integracji; przekroczenie ponad rozrzut punktów odniesienia zgłasza dział orkiestratorowi. W Final Control G6 opisz jako NIEROZSTRZYGNIĘTE LOKALNIE; to nie jest powód FAIL ani DECISION_REQUIRED.
+2. Dział dołączył aktualny wip. Konflikty były tylko w plikach generowanych (g*.rs, README); rozwiązane generatorem, `--check` i strażnik zielone. Scalenie jest częścią ocenianego stanu.
+3. Trailery z argumentów Workflow są prawidłowe, brak decyzji.
