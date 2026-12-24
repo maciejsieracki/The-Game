@@ -154,3 +154,26 @@ test('a start that failed and returns to the wizard sends the same limited pair 
   assert.equal(second.civTypesCount, 6);
   assert.equal(second.cityStatesCount, 4);
 });
+
+test('a map-size change and a manual civilization choice are lowered to the limit before the start', async () => {
+  const app = await bootMain({ realWizard: true });
+  test.after(() => app.cleanup());
+  // Standard map (no limit) with 20% land: the first answer has no cap; then the map becomes Malenki (two arrows left).
+  seedPrefs(app, { size: 'Standardowy', world: 'Kontynenty', landPercent: 20 }); // i18n-allow: game data labels (map size, world type)
+  await openSettings(app);
+  arrowOf(app, settingLabel('map_size'), 'left').click();
+  await settled(app);
+  arrowOf(app, settingLabel('map_size'), 'left').click();
+  await settled(app);
+  assert.equal(valueOf(app, settingLabel('map_size')), 'Malenki'); // i18n-allow: game data label of the map-size menu
+  // Malenki, continents, 20%: civilizations capped at 4 (menu 2, 3), city-states at 3 for 3 civilizations.
+  assert.equal(valueOf(app, settingLabel('civ_types_count')), '3', 'map change lowers the civilization choice');
+  assert.equal(valueOf(app, settingLabel('city_states_count')), '3');
+  // A manual choice of 2 civilizations is taken as chosen (no cap reached); the city-states menu follows it.
+  arrowOf(app, settingLabel('civ_types_count'), 'left').click();
+  await settled(app);
+  assert.equal(valueOf(app, settingLabel('civ_types_count')), '2');
+  const sent = await startGame(app);
+  assert.equal(sent.civTypesCount, 2);
+  assert.equal(sent.cityStatesCount, 3);
+});
