@@ -119,6 +119,11 @@ fn measure_after_turns(turns: u32) -> Pomiar {
 
 /// K4: nowa gra, ziarno 42, 40 tur, produkcyjna sciezka. Co najmniej jeden zapis wojny z hamulca; kazdy zapis ma
 /// relacje War w tej samej turze; zbior zapisow = zbior relacji War; dwa przebiegi daja identyczny stan.
+///
+/// Zakres asercji (runda 4, nit): rownosc `zapisy_wojny == relacje_war` na koncu zachodzi, gdy w 40 turach zadna
+/// para wojny nie wrocila do pokoju. Zbior zapisow nie maleje, wiec pokoj w tym przebiegu zlamalby rownosc (asercja
+/// wtedy padnie, a nie przejdzie po cichu). Dla ziarna 42 rownosc zachodzi (test zielony), wiec w tym przebiegu
+/// pokoju nie bylo.
 #[test]
 fn k4_deklaracje_hamulca_maja_relacje_war_produkcja_40_tur() {
     let first = measure_after_turns(40);
@@ -177,6 +182,18 @@ fn k5_zapis_i_odczyt_sesji_w_trakcie_wojny_z_hamulca() {
         war_relation_pairs(&game),
         "relacje War po odczycie"
     );
+    // Dziennik kart (`capture_events`, w tym karta wojny z hamulca) nie wchodzi do zapisu: `save_snapshot` i odczyt
+    // zeruja go (jak web, gdzie `warEventLog` jest pamiecia sesji, nie czescia zapisu). Pelne porownanie stanu dotyczy
+    // wiec stanu bez dziennika; sam dziennik po odczycie ma byc pusty.
+    assert!(
+        restored.state().capture_events.war_event_log.is_empty(),
+        "dziennik kart pusty po odczycie"
+    );
+    let bez_dziennika = |state: &civ_engine::domain::playable::PlayableState| {
+        let mut state = state.clone();
+        state.capture_events = Default::default();
+        state
+    };
     for step in 1..=5 {
         game.advance_turn().expect("tura bez zapisu");
         restored.advance_turn().expect("tura po odczycie");
@@ -191,9 +208,9 @@ fn k5_zapis_i_odczyt_sesji_w_trakcie_wojny_z_hamulca() {
             "stan wojny po turze {step} po odczycie"
         );
         assert_eq!(
-            restored.state(),
-            game.state(),
-            "pelny stan sesji po turze {step} po odczycie"
+            bez_dziennika(restored.state()),
+            bez_dziennika(game.state()),
+            "pelny stan sesji (bez dziennika kart) po turze {step} po odczycie"
         );
     }
 }

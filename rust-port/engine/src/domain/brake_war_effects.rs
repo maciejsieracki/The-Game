@@ -36,7 +36,10 @@
 //!   po zerwaniu wola `showHintMessage` i `syncRelationFromDeals(ME(), ally)` - tego skutku Rust nie ma,
 //! - `clearTruceEndOffer` tylko w meta (wpis skrzynki nie jest czyszczony), tempo wiarygodnosci
 //!   `applyDiploEventTracked` dla par z graczem (Rust: zdarzenie bez tempa),
-//! - `recordWarDeclarationEvent` (main.ts:10753): wpis karty zdarzen to pole `PlayableState`, nie `WarTurnState`,
+//! - `recordWarDeclarationEvent` (main.ts:10753, `processDiploCrisisQueue` main.ts:11716 z powodem 'Wojna z progu
+//!   zaufania'): karta zapisuje sie w `PlayableState::capture_events.war_event_log` (`playable.rs`,
+//!   `record_brake_war_card`) dla par z udzialem gracza; pary bez gracza i z barbarzynca nie dostaja karty (jak web).
+//!   Ten modul nie zapisuje karty, bo `WarTurnState` nie ma dziennika zdarzen,
 //! - `pruneTributeNegotiationsBetween`, `pruneInvalidNegotiations` (main.ts:24481, 20315): brak magazynu negocjacji,
 //! - `showHintMessage`, `updateDiplomacyPanel` i inne UI.
 
@@ -661,5 +664,34 @@ mod tests {
             .expect("skutki sojuszy");
         assert!(report.pending_player, "web: honor gracza = true zawsze");
         assert_eq!(report.refused, vec![ALLY], "odmowa ALLY nadal zapisana");
+    }
+
+    /// Web `zarejestrujWypowiedzenie(declarer, turn, 'hamulec')` (main.ts:11716): przyczyna `hamulec` nie daje flagi
+    /// agresora. Kontrola dodatnia: ta sama rejestracja z `BezPowodu` daje flage dla tego samego wlasciciela, wiec
+    /// brak flagi po hamulcu nie jest skutkiem pustego przebiegu funkcji.
+    #[test]
+    fn rejestracja_hamulca_bez_flagi_agresora_a_bez_powodu_z_flaga() {
+        let agresor_aktywny = |war: &WarTurnState| {
+            let meta = Value::Object(Map::from_iter([(
+                KEY_AGGRESSOR_FLAG.to_owned(),
+                war.opaque
+                    .get(KEY_AGGRESSOR_FLAG)
+                    .cloned()
+                    .unwrap_or(Value::Null),
+            )]));
+            AggressorEngineState::from_save_meta(&meta).czy_agresor_aktywny(AI as f64, 40.0)
+        };
+        let mut hamulec = WarTurnState::default();
+        register_declaration(&mut hamulec, AI, 40.0, WarCause::Hamulec);
+        assert!(
+            !agresor_aktywny(&hamulec),
+            "przyczyna hamulec: brak flagi agresora"
+        );
+        let mut bez_powodu = WarTurnState::default();
+        register_declaration(&mut bez_powodu, AI, 40.0, WarCause::BezPowodu);
+        assert!(
+            agresor_aktywny(&bez_powodu),
+            "kontrola dodatnia: BezPowodu daje flage agresora"
+        );
     }
 }

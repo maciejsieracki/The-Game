@@ -15,7 +15,7 @@ use super::ai_turn_profile::{objective_power_by_owner, peaceful_archetype_for_ow
 use super::brake_inputs::peace_locked_set;
 use super::brake_power::{objective_power_for_owner, ObjectivePowerRaw};
 use super::brake_war_effects::{
-    apply_brake_war_declarations, sync_brake_at_war_from_relations, AllianceFacts,
+    apply_brake_war_declaration, sync_brake_at_war_from_relations, AllianceFacts,
 };
 use super::building_costs::p6_7b::StockRecord;
 use super::map_snapshot::RiverPoint;
@@ -2471,8 +2471,24 @@ impl PlayableGame {
         if !report.declarations.is_empty() {
             let facts = Self::alliance_facts(&self.state, &inputs, &config, turn)
                 .map_err(|error| PlayableError::WarTurn(error.to_string()))?;
-            apply_brake_war_declarations(&mut self.state.war, &facts, &report.declarations, turn)
+            // Web `processDiploCrisisQueue` po kazdej parze: skutki (kroki 1-5), potem karta `recordWarDeclarationEvent`.
+            // Karta idzie po kazdej parze, bo jej podtytul liczy wrogow z relacja `wojna` juz po tej deklaracji.
+            for declaration in &report.declarations {
+                apply_brake_war_declaration(
+                    &mut self.state.war,
+                    &facts,
+                    declaration.declarer,
+                    declaration.victim,
+                    turn,
+                )
                 .map_err(|error| PlayableError::WarTurn(error.to_string()))?;
+                record_brake_war_card(
+                    &mut self.state,
+                    &inputs,
+                    declaration.declarer,
+                    declaration.victim,
+                );
+            }
         }
         // P6-WIRE-R7K7C (#106): przyrosty skarbcow i pul Pracy z krokow D1-D7 (raport `dipl`) stosowane do
         // stanu gry, jak web `ownerTreasury`/`setOwnerPracaPool` w pinie. Blad = zero zmian w ekonomii
@@ -2918,6 +2934,58 @@ fn event_for_phase(turn: u32, phase: TurnPhase) -> TurnEvent {
         TurnPhase::Victory => TurnEvent::VictoryCheck,
         TurnPhase::EndTurn => TurnEvent::TurnEnded(turn),
     }
+}
+
+/// R-CLAUDE-D6-WOJNA-HAMULEC-20261223 (runda 4, K2): web `recordWarDeclarationEvent(declarer, victim,
+/// 'Wojna z progu zaufania')` (`processDiploCrisisQueue`, main.ts:11716) po skutkach pary. Karta trafia do
+/// `capture_events.war_event_log`; pary bez gracza i z barbarzynca pomija magazyn (jak web).
+/// Etykiety wlascicieli w konwencji `owner{idWebu}` (D-ZMB-7, jak karty zdobycia miasta).
+fn record_brake_war_card(
+    state: &mut PlayableState,
+    inputs: &WarTurnInputs,
+    declarer: i64,
+    victim: i64,
+) {
+    use crate::domain::diplomacy::RelationStatus;
+    use crate::domain::siege_capture_events::WarDeclarationArgs;
+    use crate::domain::turn_war_inputs::web_owner_id;
+
+    let me = inputs.me_id;
+    let owner_label = |id: i64| format!("owner{}", web_owner_id(id));
+    let barbarian_involved = [declarer, victim]
+        .iter()
+        .any(|id| inputs.owner_facts.get(id).is_some_and(|f| f.is_barbarian));
+    let enemy = if declarer == me { victim } else { declarer };
+    // Web `enemyNames`: wrogowie gracza w relacji `wojna` z kontaktem (stan po tej deklaracji).
+    let other_enemy_labels: Vec<String> = state
+        .war
+        .diplomacy
+        .relations
+        .iter()
+        .filter(|(_, relation)| relation.status == RelationStatus::War)
+        .filter_map(|(pair, _)| {
+            let (a, b) = (pair.first.get() as i64, pair.second.get() as i64);
+            let other = if a == me {
+                b
+            } else if b == me {
+                a
+            } else {
+                return None;
+            };
+            inputs.contacts.contains(&other).then(|| owner_label(other))
+        })
+        .collect();
+    let mut store = state.capture_events.to_store(i64::from(state.turn));
+    store.record_war_declaration_event(&WarDeclarationArgs {
+        declarer: web_owner_id(declarer),
+        victim: web_owner_id(victim),
+        barbarian_involved,
+        enemy_label: &owner_label(enemy),
+        other_enemy_labels: &other_enemy_labels,
+        reason_label: Some("Wojna z progu zaufania"),
+    });
+    state.capture_events =
+        crate::domain::city_capture_apply::PlayableCaptureEvents::from_store(&store);
 }
 
 #[cfg(test)]
@@ -3864,6 +3932,93 @@ mod brake_war_advance_tests {
                 .at_war
                 .contains(&(HUMAN as i64, AI as i64)),
             "pokoj zdejmuje pare z at_war (jeden stan wojny)"
+        );
+    }
+
+    /// K2 (web `recordWarDeclarationEvent(declarer, victim, 'Wojna z progu zaufania')`, main.ts:11716): wojna z hamulca
+    /// z udzialem gracza dopisuje karte `war-<tura>-<declarer>-<victim>` z id webowymi (gracz = 0, AI = 1).
+    /// Deklaruje AI (gracz nie wypowiada automatycznie), wiec id to `war-<tura>-1-0`.
+    #[test]
+    fn hamulec_war_z_graczem_dopisuje_karte_zdarzenia_z_powodem_progu() {
+        let mut game = crisis_game_at_40();
+        let declared_in = advance_until_war(&mut game);
+        let karty: Vec<_> = game
+            .state()
+            .capture_events
+            .war_event_log
+            .iter()
+            .filter(|e| e.id.starts_with("war-"))
+            .collect();
+        assert_eq!(karty.len(), 1, "jedna karta wojny z hamulca: {karty:?}");
+        let karta = karty[0];
+        assert_eq!(karta.id, format!("war-{declared_in}-1-0"));
+        assert_eq!(karta.turn_created, i64::from(declared_in));
+        assert_eq!(karta.kind, "enemy");
+        assert!(!karta.negative, "web: wpis bez pola negative");
+        assert!(
+            karta.title.starts_with("Wojna z progu zaufania \u{2014} "),
+            "powod 'Wojna z progu zaufania' przed tytulem: {}",
+            karta.title
+        );
+    }
+
+    /// Web `recordWarDeclarationEvent`: para bez gracza i para z barbarzynca nie dostaja karty; powtorka tej samej
+    /// pary w tej turze nie dubluje karty; podtytul tylko przy wiecej niz jednym wrogu (sortowany).
+    #[test]
+    fn karta_wojny_pomija_pary_bez_gracza_i_deduplikuje() {
+        use crate::domain::siege_capture_events::{CaptureEventStore, WarDeclarationArgs};
+        let mut store = CaptureEventStore {
+            turn: 40,
+            ..CaptureEventStore::default()
+        };
+        fn args<'a>(
+            declarer: i64,
+            victim: i64,
+            barbarian_involved: bool,
+            enemy_label: &'a str,
+            other_enemy_labels: &'a [String],
+        ) -> WarDeclarationArgs<'a> {
+            WarDeclarationArgs {
+                declarer,
+                victim,
+                barbarian_involved,
+                enemy_label,
+                other_enemy_labels,
+                reason_label: Some("Wojna z progu zaufania"),
+            }
+        }
+        let brak: Vec<String> = Vec::new();
+        store.record_war_declaration_event(&args(1, 2, false, "owner1", &brak));
+        assert!(
+            store.war_event_log.is_empty(),
+            "para AI-AI bez gracza: brak karty"
+        );
+        store.record_war_declaration_event(&args(1, 0, true, "owner1", &brak));
+        assert!(
+            store.war_event_log.is_empty(),
+            "para z barbarzynca: brak karty"
+        );
+        store.record_war_declaration_event(&args(1, 0, false, "owner1", &brak));
+        store.record_war_declaration_event(&args(1, 0, false, "owner1", &brak));
+        assert_eq!(
+            store.war_event_log.len(),
+            1,
+            "powtorka pary w turze nie dubluje karty"
+        );
+        assert_eq!(
+            store.war_event_log[0].subtitle, "",
+            "jeden wrog: bez podtytulu"
+        );
+        let inni = vec!["owner3".to_owned()];
+        store.record_war_declaration_event(&args(4, 0, false, "owner4", &inni));
+        assert_eq!(store.war_event_log.len(), 2);
+        assert_eq!(
+            store.war_event_log[0].subtitle,
+            "W stanie wojny z: owner3, owner4"
+        );
+        assert_eq!(
+            store.war_event_log[0].title,
+            "Wojna z progu zaufania \u{2014} owner4 wypowiedziało wojnę"
         );
     }
 
