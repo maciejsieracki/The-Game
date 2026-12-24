@@ -61,3 +61,12 @@ Gdy temat zmienia src-tauri/frontend-v2 lub locales/, bramkami są też kroki fr
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-mapa-ui-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/5 (2026-12-24): scalenie z D2-52A, D2-60 i D2-40
+Final Control rundy 1: PASS-WITH-NOTES, kod tematu bez zarzutów. Gałąź koliduje jednak z tematami wypchniętymi w międzyczasie i jeszcze niescalonymi do wip.
+Zadanie: scal (git merge --no-ff, bez przebazowania) commit 7b5c0168219ee1b88aee0be04a5f8802593ec520 (rust-port-wip/claude-d2-strzalki-panel-fc; zawiera też D2-52A 1fadab8a92 i D2-60 2a497e5594) i rozwiąż konflikty:
+1. src-tauri/src/gpu3d/mod.rs, parse_input: `mapUi` przyjmowane tylko z main; klawisze z main według `is_main_key()`, nie `is_pan_key()`.
+2. src-tauri/src/gpu3d/runtime.rs, komentarz nad `map_input`: zachować treść obu stron.
+Poza konfliktami sprawdź zachowania łączone: panel miasta otwarty pod bitwą (stan mapy z mapUi i strzałki z D2-40), okna z D2-52A (okno battle-panels nie może wysyłać mapUi), nowa gra i wczytanie w trakcie bitwy. Test na każde połączenie, którego dziś nie pilnuje żaden test.
+Kryterium: wszystkie kryteria rundy 1 i testy obu stron zielone na scalonym drzewie, żaden test nie usunięty ani nie osłabiony, próbne scalenie z rust-port-wip/civ3-claude-20261220 bez konfliktu, komplet bramek z sekcji BRAMKI.
+Allowlista: jak w rundzie 1 oraz pliki wchodzące samym scaleniem i testy tych połączeń w src-tauri/src/gpu3d/** i src-tauri/frontend-v2/src/**/*.test.mjs. Zakres własnych zmian liczyć bez treści scalonych gałęzi.
