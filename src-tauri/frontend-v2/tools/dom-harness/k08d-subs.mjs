@@ -202,6 +202,12 @@ export const LINE_SUBS_K08D = [
   { a: 4917, b: 5039, from: '  p: WealthParams,\n  view: CityView | null,\n): HTMLDivElement {', to: '  p: WealthParams,\n  view: CityView | null,\n  data: GameData | null,\n): HTMLDivElement {' },
   { a: 4917, b: 5039, from: '  const data = gameData();\n', to: '' },
   { a: 4917, b: 5039, from: 'const podzial = readPodzialHandlu(city, gameData());', to: 'const podzial = readPodzialHandlu(city, data);' },
+  // D5 nazwy-z-kodu (T4-T8, runda 2): tekst kopii zgodny z locales (nazwa z kodu zastąpiona słowami).
+  { a: 4917, b: 5039, from: "gridDetailRow(g3, 'Równowaga W', `${Math.round(p.utrzymanieBaza * 100)}%→${Math.round(p.utrzymaniePrzyCap * 100)}% pieniędzy (W0→cap)`);", to: "gridDetailRow(g3, 'Procent równowagi', `${Math.round(p.utrzymanieBaza * 100)}%→${Math.round(p.utrzymaniePrzyCap * 100)}% pieniędzy (W0→cap)`);" },
+  // D5 nazwy-z-kodu (T4-T8, runda 2): tekst kopii zgodny z locales (nazwa z kodu zastąpiona słowami).
+  { a: 4917, b: 5039, from: '`Pula += wpływ z ${daninaLblGen} − utrzymanie. Gdy pula < 0 → pula=0 i W−1.`,', to: '`Pula rośnie o wpływ z ${daninaLblGen} − utrzymanie. Gdy pula < 0 → pula=0 i W−1.`,' },
+  // D5 nazwy-z-kodu (T4-T8, runda 2): tekst kopii zgodny z locales (nazwa z kodu zastąpiona słowami).
+  { a: 4917, b: 5039, from: "'Dopóki pula ≥ próg awansu i W < cap: W+1, pula −= próg, pula ×= zachowanie po awansie.',", to: "'Dopóki pula ≥ próg awansu i W < limit: W+1, pula maleje o próg, pula mnoży się przez zachowanie po awansie.'," },
 ];
 
 /**

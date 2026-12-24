@@ -116,7 +116,7 @@ sld-overwrite-1 = Overwrite the existing save «
 sld-overwrite-2 = Other saves will not change.
 sld-load-title = Load game
 sld-load-hint = Choose a save from the list. Delete the ones you do not need with ✕.
-sld-idb-warning = ⚠ Browser storage is not available in this tab — the list may show OUTDATED saves (fallback read from the older browser storage).
+sld-idb-warning = ⚠ The main browser save storage is not available in this tab — the list may show OUTDATED saves (fallback read from older storage).
 sld-empty = No saves on this device.
 sld-empty-hint = Save the game in the pause menu (Ctrl+S = quick save).
 sld-last-played = last played

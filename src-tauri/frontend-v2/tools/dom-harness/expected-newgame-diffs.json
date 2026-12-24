@@ -96,13 +96,13 @@
       "scenario": "getCivs-start",
       "kind": "DOM",
       "part": "body",
-      "id": "a82e1f3362d2389b",
+      "id": "bd81f54c8bb3c981",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę w silniku\"</button>"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "getCivs-start",
@@ -319,13 +319,13 @@
       "scenario": "k4-bitwy-auto",
       "kind": "DOM",
       "part": "body",
-      "id": "a82e1f3362d2389b",
+      "id": "bd81f54c8bb3c981",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę w silniku\"</button>"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-bitwy-auto",
@@ -386,47 +386,47 @@
       "scenario": "k4-fotel2",
       "kind": "DOM",
       "part": "body",
-      "id": "69db486df4e53ed2",
+      "id": "47f8a3f9799b6a1e",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne przy starcie z silnikiem: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.\"<…(+3)"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne w tej wersji: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.\"</p> | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-fotel2",
       "kind": "DOM",
       "part": "body",
-      "id": "8988a18123f8601e",
+      "id": "87de6040831a28a2",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 758px;\">"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 740px;\"> | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-fotel2",
       "kind": "DOM",
       "part": "layout",
-      "id": "26e8b239aedbaaf6",
+      "id": "9678634f9ccfa199",
       "viewports": [
         "1280x720"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "web=content:952x550 | port=content:1082x550"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "| web=content:952x550 | port=content:1064x550 | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-fotel2",
       "kind": "DOM",
       "part": "layout",
-      "id": "6e8d2e4e35949bc2",
+      "id": "37af1d439140ac63",
       "viewports": [
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@  | web=content:1055x396 | port=content:1509x396"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "| web=content:1055x396 | port=content:1491x396 | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-fotel2-ekran",
@@ -468,13 +468,13 @@
       "scenario": "k4-fotel2-start",
       "kind": "DOM",
       "part": "body",
-      "id": "a82e1f3362d2389b",
+      "id": "bd81f54c8bb3c981",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę w silniku\"</button>"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-fotel2-start",
@@ -535,47 +535,47 @@
       "scenario": "k4-fotel2-wstecz",
       "kind": "DOM",
       "part": "body",
-      "id": "69db486df4e53ed2",
+      "id": "47f8a3f9799b6a1e",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne przy starcie z silnikiem: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.\"<…(+3)"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne w tej wersji: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.\"</p> | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-fotel2-wstecz",
       "kind": "DOM",
       "part": "body",
-      "id": "8988a18123f8601e",
+      "id": "87de6040831a28a2",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 758px;\">"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 740px;\"> | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-fotel2-wstecz",
       "kind": "DOM",
       "part": "layout",
-      "id": "26e8b239aedbaaf6",
+      "id": "9678634f9ccfa199",
       "viewports": [
         "1280x720"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "web=content:952x550 | port=content:1082x550"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "| web=content:952x550 | port=content:1064x550 | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-fotel2-wstecz",
       "kind": "DOM",
       "part": "layout",
-      "id": "6e8d2e4e35949bc2",
+      "id": "37af1d439140ac63",
       "viewports": [
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@  | web=content:1055x396 | port=content:1509x396"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "| web=content:1055x396 | port=content:1491x396 | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-fotel2-wybor",
@@ -628,13 +628,13 @@
       "scenario": "k4-oferty-off",
       "kind": "DOM",
       "part": "body",
-      "id": "a82e1f3362d2389b",
+      "id": "bd81f54c8bb3c981",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę w silniku\"</button>"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-oferty-off",
@@ -722,13 +722,13 @@
       "scenario": "k4-siatka-cykle",
       "kind": "DOM",
       "part": "body",
-      "id": "a82e1f3362d2389b",
+      "id": "bd81f54c8bb3c981",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę w silniku\"</button>"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-siatka-cykle",
@@ -816,13 +816,13 @@
       "scenario": "k4-siatka-dodatkowe",
       "kind": "DOM",
       "part": "body",
-      "id": "a82e1f3362d2389b",
+      "id": "bd81f54c8bb3c981",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę w silniku\"</button>"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-siatka-dodatkowe",
@@ -883,13 +883,13 @@
       "scenario": "k4-start-domyslne",
       "kind": "DOM",
       "part": "body",
-      "id": "a82e1f3362d2389b",
+      "id": "bd81f54c8bb3c981",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę w silniku\"</button>"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-start-domyslne",
@@ -962,13 +962,13 @@
       "scenario": "k4-typ-pangea",
       "kind": "DOM",
       "part": "body",
-      "id": "a82e1f3362d2389b",
+      "id": "bd81f54c8bb3c981",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę w silniku\"</button>"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-typ-pangea",
@@ -1029,47 +1029,47 @@
       "scenario": "k4-typ-wyspy",
       "kind": "DOM",
       "part": "body",
-      "id": "69db486df4e53ed2",
+      "id": "47f8a3f9799b6a1e",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne przy starcie z silnikiem: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.\"<…(+3)"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne w tej wersji: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.\"</p> | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-typ-wyspy",
       "kind": "DOM",
       "part": "body",
-      "id": "8988a18123f8601e",
+      "id": "87de6040831a28a2",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 758px;\">"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 740px;\"> | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-typ-wyspy",
       "kind": "DOM",
       "part": "layout",
-      "id": "26e8b239aedbaaf6",
+      "id": "9678634f9ccfa199",
       "viewports": [
         "1280x720"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "web=content:952x550 | port=content:1082x550"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "| web=content:952x550 | port=content:1064x550 | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-typ-wyspy",
       "kind": "DOM",
       "part": "layout",
-      "id": "6e8d2e4e35949bc2",
+      "id": "37af1d439140ac63",
       "viewports": [
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@  | web=content:1055x396 | port=content:1509x396"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "| web=content:1055x396 | port=content:1491x396 | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-typ-wyspy",
@@ -1096,47 +1096,47 @@
       "scenario": "k4-typ-ziemia",
       "kind": "DOM",
       "part": "body",
-      "id": "69db486df4e53ed2",
+      "id": "47f8a3f9799b6a1e",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne przy starcie z silnikiem: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.\"<…(+3)"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne w tej wersji: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.\"</p> | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-typ-ziemia",
       "kind": "DOM",
       "part": "body",
-      "id": "8988a18123f8601e",
+      "id": "87de6040831a28a2",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 758px;\">"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 740px;\"> | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-typ-ziemia",
       "kind": "DOM",
       "part": "layout",
-      "id": "24a0c83eb2b171c1",
-      "viewports": [
-        "360x640"
-      ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@  | web=content:1002x396 | port=content:1456x396"
-    },
-    {
-      "scenario": "k4-typ-ziemia",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "26e8b239aedbaaf6",
+      "id": "9678634f9ccfa199",
       "viewports": [
         "1280x720"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "web=content:952x550 | port=content:1082x550"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "| web=content:952x550 | port=content:1064x550 | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
+    },
+    {
+      "scenario": "k4-typ-ziemia",
+      "kind": "DOM",
+      "part": "layout",
+      "id": "999b83a282dab0fe",
+      "viewports": [
+        "360x640"
+      ],
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "| web=content:1002x396 | port=content:1438x396 | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-typ-ziemia",
@@ -1174,13 +1174,13 @@
       "scenario": "k4-typ-ziemia-start",
       "kind": "DOM",
       "part": "body",
-      "id": "a82e1f3362d2389b",
+      "id": "bd81f54c8bb3c981",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę w silniku\"</button>"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-typ-ziemia-start",
@@ -1241,47 +1241,47 @@
       "scenario": "k4-ustawienia",
       "kind": "DOM",
       "part": "body",
-      "id": "69db486df4e53ed2",
+      "id": "47f8a3f9799b6a1e",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne przy starcie z silnikiem: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.\"<…(+3)"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne w tej wersji: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.\"</p> | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-ustawienia",
       "kind": "DOM",
       "part": "body",
-      "id": "8988a18123f8601e",
+      "id": "87de6040831a28a2",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 758px;\">"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 740px;\"> | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-ustawienia",
       "kind": "DOM",
       "part": "layout",
-      "id": "26e8b239aedbaaf6",
+      "id": "9678634f9ccfa199",
       "viewports": [
         "1280x720"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "web=content:952x550 | port=content:1082x550"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "| web=content:952x550 | port=content:1064x550 | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-ustawienia",
       "kind": "DOM",
       "part": "layout",
-      "id": "6e8d2e4e35949bc2",
+      "id": "37af1d439140ac63",
       "viewports": [
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@  | web=content:1055x396 | port=content:1509x396"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "| web=content:1055x396 | port=content:1491x396 | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-ustawienia",
@@ -1310,13 +1310,13 @@
       "scenario": "k4-wojna-epoki-off",
       "kind": "DOM",
       "part": "body",
-      "id": "a82e1f3362d2389b",
+      "id": "bd81f54c8bb3c981",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę w silniku\"</button>"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-wojna-epoki-off",
@@ -1416,25 +1416,25 @@
       "scenario": "k4-zaawansowane",
       "kind": "DOM",
       "part": "body",
-      "id": "4a8728d855443a81",
+      "id": "47f8a3f9799b6a1e",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@ div.adv-overlay.open > div.adv-modal > div.adv-modal-body > div.adv-row | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne przy starcie z silnikiem: Wymagaj rozpatrzenia ofert przed końcem tury. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozosta…(+18)"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne w tej wersji: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.\"</p> | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-zaawansowane",
       "kind": "DOM",
       "part": "body",
-      "id": "69db486df4e53ed2",
+      "id": "87de6040831a28a2",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne przy starcie z silnikiem: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.\"<…(+3)"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 740px;\"> | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-zaawansowane",
@@ -1452,35 +1452,35 @@
       "scenario": "k4-zaawansowane",
       "kind": "DOM",
       "part": "body",
-      "id": "8988a18123f8601e",
+      "id": "0c0fe081d63ec49a",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 758px;\">"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ div.adv-overlay.open > div.adv-modal > div.adv-modal-body > div.adv-row | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne w tej wersji: Wymagaj rozpatrzenia ofert przed końcem tury. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian…(+6) | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-zaawansowane",
       "kind": "DOM",
       "part": "layout",
-      "id": "26e8b239aedbaaf6",
+      "id": "9678634f9ccfa199",
       "viewports": [
         "1280x720"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "web=content:952x550 | port=content:1082x550"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "| web=content:952x550 | port=content:1064x550 | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-zaawansowane",
       "kind": "DOM",
       "part": "layout",
-      "id": "6e8d2e4e35949bc2",
+      "id": "37af1d439140ac63",
       "viewports": [
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@  | web=content:1055x396 | port=content:1509x396"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "| web=content:1055x396 | port=content:1491x396 | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-zaawansowane",
@@ -1510,13 +1510,13 @@
       "scenario": "k4-zaawansowane-wszystkie",
       "kind": "DOM",
       "part": "body",
-      "id": "a82e1f3362d2389b",
+      "id": "bd81f54c8bb3c981",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę w silniku\"</button>"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "k4-zaawansowane-wszystkie",
@@ -1577,13 +1577,13 @@
       "scenario": "prefs-v4-start",
       "kind": "DOM",
       "part": "body",
-      "id": "a82e1f3362d2389b",
+      "id": "bd81f54c8bb3c981",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę w silniku\"</button>"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "prefs-v4-start",
@@ -1644,47 +1644,47 @@
       "scenario": "prefs-v4-ziemia",
       "kind": "DOM",
       "part": "body",
-      "id": "69db486df4e53ed2",
+      "id": "47f8a3f9799b6a1e",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne przy starcie z silnikiem: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.\"<…(+3)"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne w tej wersji: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.\"</p> | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "prefs-v4-ziemia",
       "kind": "DOM",
       "part": "body",
-      "id": "8988a18123f8601e",
+      "id": "87de6040831a28a2",
       "viewports": [
         "1280x720",
         "360x640"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 758px;\">"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 740px;\"> | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
       "scenario": "prefs-v4-ziemia",
       "kind": "DOM",
       "part": "layout",
-      "id": "24a0c83eb2b171c1",
-      "viewports": [
-        "360x640"
-      ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "@  | web=content:1002x396 | port=content:1456x396"
-    },
-    {
-      "scenario": "prefs-v4-ziemia",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "26e8b239aedbaaf6",
+      "id": "9678634f9ccfa199",
       "viewports": [
         "1280x720"
       ],
-      "category": "NOT_IMPLEMENTED_DISABLED",
-      "note": "web=content:952x550 | port=content:1082x550"
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "| web=content:952x550 | port=content:1064x550 | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
+    },
+    {
+      "scenario": "prefs-v4-ziemia",
+      "kind": "DOM",
+      "part": "layout",
+      "id": "999b83a282dab0fe",
+      "viewports": [
+        "360x640"
+      ],
+      "category": "NAZWY_Z_KODU_WARIANT_B",
+      "note": "| web=content:1002x396 | port=content:1438x396 | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     }
   ]
 }

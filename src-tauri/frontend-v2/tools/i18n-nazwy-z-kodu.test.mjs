@@ -61,4 +61,6 @@ test('K2: wzorce wykrywają nazwy z kodu, nie łapią polskiej odmiany ani skró
   assert.deepEqual(codeNamesIn('{ $HANDEL_KORUPCJA_ }% (dziś: stały %)'), []);
   assert.deepEqual(codeNamesIn('tur(y) na reakcję'), []);
   assert.deepEqual(codeNamesIn('Silnik zwrócił mapę { $width } × { $height }'), []);
+  assert.deepEqual(codeNamesIn('Skarbiec += Σ pieniądz netto'), ['assign']);
+  assert.deepEqual(codeNamesIn('pula −= próg, pula ×= zachowanie'), ['assign']);
 });

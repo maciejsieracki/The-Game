@@ -86,7 +86,7 @@ k08c-praca-praca-netto-suma-z = Net labour = sum from worked tiles + buildings �
 k08c-praca-dobudynkow-idzie-do-kolejki = The share for buildings goes into the production queue (buildings, units) every turn.
 k08c-praca-dopuli-trafia-do-zapasu = The share to the pool goes into the imperial Labour stock (it does not mean automatic spending on tile improvements).
 k08c-praca-kolejka-pusta-cala-praca = Empty queue: all of the city's Labour (share for buildings + share to the pool) goes to the imperial pool.
-k08c-praca-kolejka-zajeta-postep-dobudynk = Busy queue: progress += share for buildings; when progress ≥ cost → building ready; the remainder → share to the pool.
+k08c-praca-kolejka-zajeta-postep-dobudynk = Busy queue: progress grows by the share for buildings; when progress ≥ cost → building ready; the remainder → share to the pool.
 k08c-praca-targowisko-odblokowuje-reczna = A Market unlocks manual conversion of a chosen part of the imperial Labour pool into tax; it is not a permanent city income.
 k08c-praca-bez-targowiska-reczna-konwersj = Without a Market, manual conversion of the imperial Labour pool into tax is unavailable.
 k08c-praca-brak-pracy-brak-postepu = No labour = no construction progress and no contribution to the pool — assign 👤 in the surroundings.
@@ -143,10 +143,10 @@ k08d-handel-zam-pula = ~+{ $zam } → pool
 k08d-handel-pula = pool
 k08d-handel-uwaga = Note
 k08d-handel-pieniadz-i-nauka-zawieraja = {"*"} Money and Science also include buildings (chips = only the share of net { $daninaLblGen })
-k08d-handel-handelbrutto-daninalblgen-pol = gross trade = Σ { $daninaLblGen } of tiles
+k08d-handel-handelbrutto-daninalblgen-pol = Gross trade = Σ { $daninaLblGen } of tiles
 k08d-handel-premia-tras-handlowych-z = + trade route bonus (with a building)
 k08d-handel-targowisko-premia-procentowa-z = Market: a percentage bonus increases route income; this income goes to the treasury separately, outside the city tax.
-k08d-handel-stratakorupcji-handelbrutto-ha = Corruption loss = trade gross × { $HANDEL_KORUPCJA_ }% (today: fixed %)
+k08d-handel-stratakorupcji-handelbrutto-ha = Corruption loss = gross trade × { $HANDEL_KORUPCJA_ }% (today: fixed %)
 k08d-handel-handelnetto-handelbrutto-strat = Net trade = gross trade − corruption loss
 k08d-handel-waluta-mennica-mennicamnoznikt = × Currency+Mint ({ $mennicaMnoznikTx })
 k08d-handel-1-mennica-spi-brak = × ×1 (Mint dormant — no Gold in storage)
@@ -286,8 +286,8 @@ k08d-wealth-brak-wplywu-do-puli = No inflow to the pool — increase the “Weal
 k08d-wealth-wzory = Formulas
 k08d-wealth-skarb-max-1-1 = ×Treasury = max(1, 1 + (W−1) × { $mnoznikNaPoziom })
 k08d-wealth-prog-w-l-l = Threshold W(L→L+1) = { $progNaPoziom } × (L+1) × era
-k08d-wealth-utrzymanie-rownowaga-w-pieniad = Upkeep = equilibrium at wealth W × city money
-k08d-wealth-rownowaga-w-utrzymaniebaza-w = Equilibrium at wealth W = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)
+k08d-wealth-utrzymanie-rownowaga-w-pieniad = Upkeep = equilibrium rate × city money
+k08d-wealth-rownowaga-w-utrzymaniebaza-w = Equilibrium rate = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)
 k08d-wealth-skad-bierze-sie-pula = Where the pool comes from
 k08d-wealth-suwak = Slider
 k08d-wealth-udzialu = % share
@@ -302,17 +302,17 @@ k08d-wealth-awans = Advance
 k08d-wealth-pula-prog-w-1 = Pool ≥ threshold → W+1, { $zachowaniePoAwan }% of the pool remains
 k08d-wealth-spadek = Drop
 k08d-wealth-gdy-pula-spadnie-ponizej = When the pool falls below 0 → W−1 (buffer exhausted)
-k08d-wealth-rownowaga-w = W equilibrium
+k08d-wealth-rownowaga-w = Equilibrium rate
 k08d-wealth-utrzymanieprzyca-pieniedzy-w0 = %→{ $utrzymaniePrzyCa }% of money (W0→cap)
 k08d-wealth-szczescie = Happiness
 k08d-wealth-w-0-karazero-dalej = W=0: { $karaZero }; then ⌊W × { $zadowolenieMax } / era limit⌋ — max +{ $zadowolenieMax2 } in every era (limit { $cap })
 k08d-wealth-kolejnosc-ticku-zamoznosci = Order of the wealth tick
 k08d-wealth-wejscie-strumien-z-daninalblge = Input: the stream from { $daninaLblGen } = ⌊net trade × %{ $HANDEL_ZAMOZNOSC }⌋ — does not go to the treasury.
-k08d-wealth-koszt-utrzymania-rownowaga-w = Upkeep cost = equilibrium at wealth W × the city's gross money this turn.
-k08d-wealth-pula-wplyw-z-daninalblgen = Pool += inflow from { $daninaLblGen } − upkeep. When the pool
+k08d-wealth-koszt-utrzymania-rownowaga-w = Upkeep cost = equilibrium rate × the city's gross money this turn.
+k08d-wealth-pula-wplyw-z-daninalblgen = The pool grows by the inflow from { $daninaLblGen } − upkeep. When the pool
 k08d-wealth-0-pula-0-i = 0 → pool=0 and W−1.
 k08d-wealth-dopoki-pula-prog-awansu = While the pool ≥ advance threshold and W
-k08d-wealth-cap-w-1-pula = cap: W+1, pool −= threshold, pool ×= retention after advance.
+k08d-wealth-cap-w-1-pula = limit: W+1, pool falls by the threshold, pool is multiplied by the retention after advance.
 k08d-wealth-mnoznik-skarbca-rosnie-z = The treasury multiplier grows with level W — applied to the city's money (not to science).
 k08d-wealth-skad-bierze-sie-wplyw = Where the pool inflow comes from
 k08d-wealth-brutto-z-pol-i = gross from tiles and buildings → local net tax (after corruption; ×Mint when active).
@@ -422,7 +422,7 @@ k08e-karty-b-glownie-pola-z-nauka = Mainly science tiles + buildings
 k08e-karty-b-udzial-handlu = Trade share
 k08e-karty-b-handlu-netto-nauka = % of net trade → science
 k08e-karty-b-z-handlu-szac = from trade (est.)
-k08e-karty-b-nauka-plony-budynki-handlu = science += yields + buildings + % of trade
+k08e-karty-b-nauka-plony-budynki-handlu = science grows by: yields + buildings + % of trade
 k08e-karty-b-gdzie-zarzadzac = Where to manage
 k08e-karty-b-panel-badan-mapa-wydajesz = Research panel (map) — you spend the bank on a tech.
 k08e-karty-b-podzial-handlu-wiecej-na = Trade split → more % to Science = faster tech, less gold.

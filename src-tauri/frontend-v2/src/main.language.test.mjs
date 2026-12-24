@@ -108,7 +108,7 @@ test('stored language is applied before the first view; the switch retranslates 
   await until('wizard opened', () => globalThis.__flowConfig);
   await globalThis.__flowConfig.onStart({ civId: 'grecja' });
   await until('session view', () => $('[data-role="settings"]'));
-  assert.ok(texts('h1').includes('Session created by the engine'), texts('h1').join('|'));
+  assert.ok(texts('h1').includes('Game created'), texts('h1').join('|'));
   assert.ok(texts('p').includes('Turn: 1'), texts('p').join('|'));
   assert.ok(texts('h2').some((h) => h.startsWith('AI rivals (1)')), texts('h2').join('|'));
   assert.equal($('[data-action="found-first-city"]').textContent, 'Found city');
@@ -122,7 +122,7 @@ test('stored language is applied before the first view; the switch retranslates 
   assert.equal($('#app > section'), view, 'the view is retranslated in place');
   assert.equal(settings.open, true);
   assert.equal(settings.querySelector('summary').textContent, 'Ustawienia');
-  assert.ok(texts('h1').includes('Sesja utworzona przez silnik'), texts('h1').join('|'));
+  assert.ok(texts('h1').includes('Gra utworzona'), texts('h1').join('|'));
   assert.ok(texts('p').includes('Tura: 1'));
   assert.ok(texts('h2').some((h) => h.startsWith('Rywale AI (1)')), texts('h2').join('|'));
   assert.equal($('[data-action="found-first-city"]').textContent, 'Załóż miasto');

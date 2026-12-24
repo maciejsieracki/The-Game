@@ -84,3 +84,24 @@ test('komunikat liczby jednostek = tekst PL klucza err-field-power-count (formy 
       (e) => e instanceof FieldPowerError && e.message === `Siła pola: żądano ${count} ${noun}, silnik zwrócił ${count + 1}.`, `n=${n}`);
   }
 });
+
+test('T10: tekst dla gracza nie niesie ścieżki z kodu (units[i], .power); ścieżka zostaje w message (log)', () => {
+  // Pole power bez `total`: błąd kształtu pola, argument where = „siła jednostki nr 2”.
+  assert.throws(() => decodeFieldPowerResponse(okResponse([entry(1, 1, 1, 2), { unitId: 2, power: { attack: 1, defense: 1 } }]), [1, 2]),
+    (e) => e instanceof FieldPowerError && e.textKey === 'err-field-power-fields' && e.textArgs.where === '2'
+      && e.message.includes('units[1].power'));
+  // Pole nie-liczbowe: nazwa pola słowami („atak”), numer jednostki zamiast ścieżki.
+  assert.throws(() => decodeFieldPowerResponse(okResponse([{ unitId: 1, power: { attack: '1', defense: 1, total: 2 } }]), [1]),
+    (e) => e instanceof FieldPowerError && e.textKey === 'err-field-power-finite' && e.textArgs.where === '1'
+      && e.textArgs.value === '1' && e.message.includes('units[0].power.attack'));
+  // Kolejność żądania: wpis nr 1 zamiast units[0].
+  assert.throws(() => decodeFieldPowerResponse(okResponse([entry(2, 1, 1, 2)]), [1]),
+    (e) => e instanceof FieldPowerError && e.textKey === 'err-field-power-order' && e.textArgs.where === '1'
+      && e.textArgs.got === '2' && e.textArgs.expected === '1');
+  // Żaden argument tekstu nie zawiera ścieżki ani nazwy klucza DTO.
+  for (const [units, ids] of [[[{ unitId: 1, power: null }], [1]], [[entry(1, 1, 1, 2), entry(1, 1, 1, 2)], [1, 2]]]) {
+    try { decodeFieldPowerResponse(okResponse(units), ids); } catch (e) {
+      for (const v of Object.values(e.textArgs ?? {})) assert.doesNotMatch(String(v), /units\[|\.power|unitId/);
+    }
+  }
+});

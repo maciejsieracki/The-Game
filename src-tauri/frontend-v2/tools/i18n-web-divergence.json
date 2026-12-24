@@ -868,7 +868,7 @@
       "lang": "pl",
       "kind": "nazwa-z-kodu",
       "webValue": "⚠ IndexedDB niedostępne w tej karcie — lista może pokazywać PRZESTARZAŁE zapisy (awaryjny odczyt ze starszej pamięci przeglądarki).",
-      "value": "⚠ Pamięć przeglądarki niedostępna w tej karcie — lista może pokazywać PRZESTARZAŁE zapisy (awaryjny odczyt ze starszej pamięci przeglądarki).",
+      "value": "⚠ Główna pamięć zapisów w przeglądarce jest niedostępna w tej karcie — lista może pokazywać PRZESTARZAŁE zapisy (awaryjny odczyt ze starszej pamięci).",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
@@ -932,7 +932,7 @@
       "lang": "pl",
       "kind": "nazwa-z-kodu",
       "webValue": "handelBrutto = Σ { $daninaLblGen } pól",
-      "value": "handel brutto = Σ { $daninaLblGen } pól",
+      "value": "Handel brutto = Σ { $daninaLblGen } pól",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
@@ -948,7 +948,7 @@
       "lang": "pl",
       "kind": "nazwa-z-kodu",
       "webValue": "Koszt utrzymania = rownowaga(W) × pieniądz brutto miasta tej tury.",
-      "value": "Koszt utrzymania = równowaga przy zamożności W × pieniądz brutto miasta tej tury.",
+      "value": "Koszt utrzymania = procent równowagi × pieniądz brutto miasta tej tury.",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
@@ -988,7 +988,7 @@
       "lang": "pl",
       "kind": "nazwa-z-kodu",
       "webValue": "Utrzymanie = rownowaga(W) × pieniądz_miasta",
-      "value": "Utrzymanie = równowaga przy zamożności W × pieniądz miasta",
+      "value": "Utrzymanie = procent równowagi × pieniądz miasta",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
@@ -1124,7 +1124,7 @@
       "lang": "pl",
       "kind": "nazwa-z-kodu",
       "webValue": "Kolejka zajęta: postęp += doBudynkow; gdy postęp ≥ koszt → budynek gotowy; reszta → doPuli.",
-      "value": "Kolejka zajęta: postęp += część na budynki; gdy postęp ≥ koszt → budynek gotowy; reszta → część do puli.",
+      "value": "Kolejka zajęta: postęp rośnie o część na budynki; gdy postęp ≥ koszt → budynek gotowy; reszta → część do puli.",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
@@ -1196,7 +1196,7 @@
       "lang": "pl",
       "kind": "nazwa-z-kodu",
       "webValue": "Skarbiec += Σ pieniadzNetto_miast − wydatki",
-      "value": "Skarbiec += Σ pieniądz netto miast − wydatki",
+      "value": "Skarbiec rośnie o: Σ pieniądz netto miast − wydatki",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
@@ -1220,7 +1220,7 @@
       "lang": "pl",
       "kind": "nazwa-z-kodu",
       "webValue": "Koszt utrzymania = rownowaga(W) × pieniądz brutto miasta tej tury.",
-      "value": "Koszt utrzymania = równowaga przy zamożności W × pieniądz brutto miasta tej tury.",
+      "value": "Koszt utrzymania = procent równowagi × pieniądz brutto miasta tej tury.",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
@@ -1236,7 +1236,7 @@
       "lang": "pl",
       "kind": "nazwa-z-kodu",
       "webValue": "Utrzymanie = rownowaga(W) × pieniądz_miasta",
-      "value": "Utrzymanie = równowaga przy zamożności W × pieniądz miasta",
+      "value": "Utrzymanie = procent równowagi × pieniądz miasta",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
@@ -1252,7 +1252,7 @@
       "lang": "pl",
       "kind": "nazwa-z-kodu",
       "webValue": "Potencjał (szare) = złoże widoczne w zasięgu tego miasta — jeszcze nieużywalne. Surowce magazynowe (Drewno, Glina, Ruda…) wymagają zapasu w magazynie państwa — koszt budowy (`koszt_surowce`) też stamtąd.",
-      "value": "Potencjał (szare) = złoże widoczne w zasięgu tego miasta — jeszcze nieużywalne. Surowce magazynowe (Drewno, Glina, Ruda…) wymagają zapasu w magazynie państwa — koszt budowy też z magazynu państwa.",
+      "value": "Potencjał (szare) = złoże widoczne w zasięgu tego miasta — jeszcze nieużywalne. Surowce magazynowe (Drewno, Glina, Ruda…) wymagają zapasu w magazynie państwa; stamtąd pochodzi też koszt budowy.",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
@@ -1292,7 +1292,7 @@
       "lang": "pl",
       "kind": "nazwa-z-kodu",
       "webValue": "Religia łączy się z Porządkiem: wpływ idzie do SzPct → PorPct → kary/bonusy ekonomii.",
-      "value": "Religia łączy się z Porządkiem %: wpływ idzie do Szczęścia % → Porządku % → kary/bonusy ekonomii.",
+      "value": "Religia łączy się z Porządkiem: wpływ idzie do Szczęścia % → Porządku % → kary/bonusy ekonomii.",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
@@ -1300,7 +1300,7 @@
       "lang": "pl",
       "kind": "nazwa-z-kodu",
       "webValue": "handelBrutto = Σ { $daninaLblGen } pól",
-      "value": "handel brutto = Σ { $daninaLblGen } pól",
+      "value": "Handel brutto = Σ { $daninaLblGen } pól",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
@@ -1316,7 +1316,7 @@
       "lang": "pl",
       "kind": "nazwa-z-kodu",
       "webValue": "Równowaga(W) = { $utrzymanieBaza }% + (W/cap)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)",
-      "value": "Równowaga przy zamożności W = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)",
+      "value": "Procent równowagi = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
@@ -1428,7 +1428,7 @@
       "lang": "pl",
       "kind": "nazwa-z-kodu",
       "webValue": "Równowaga(W) = { $utrzymanieBaza }% + (W/cap)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)",
-      "value": "Równowaga przy zamożności W = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)",
+      "value": "Procent równowagi = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
@@ -1452,7 +1452,7 @@
       "lang": "pl",
       "kind": "nazwa-z-kodu",
       "webValue": "Skarbiec += Σ pieniadzNetto_miast − wydatki",
-      "value": "Skarbiec += Σ pieniądz netto miast − wydatki",
+      "value": "Skarbiec rośnie o: Σ pieniądz netto miast − wydatki",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
@@ -1492,7 +1492,7 @@
       "lang": "pl",
       "kind": "nazwa-z-kodu",
       "webValue": "<div class=\"civ-emp-foot\">Grupy wg `BUILDING_GROUP_ORDER` (building-upgrades.ts):{\" \"}",
-      "value": "<div class=\"civ-emp-foot\">Grupy wg kolejności grup budynków:{\" \"}",
+      "value": "<div class=\"civ-emp-foot\">Grupy budynków w kolejności:{\" \"}",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, znacznik <div class=\"civ-emp-foot\"> bez zmian."
     }
   ]

@@ -86,7 +86,7 @@ k08c-praca-praca-netto-suma-z = Praca netto = suma z obrabianych pól + budynki 
 k08c-praca-dobudynkow-idzie-do-kolejki = Część na budynki idzie do kolejki produkcji (budynki, jednostki) co turę.
 k08c-praca-dopuli-trafia-do-zapasu = Część do puli trafia do zapasu Pracy imperium (nie oznacza automatycznie wydatku na ulepszenia pól).
 k08c-praca-kolejka-pusta-cala-praca = Kolejka pusta: cała Praca miasta (część na budynki + część do puli) idzie do puli imperium.
-k08c-praca-kolejka-zajeta-postep-dobudynk = Kolejka zajęta: postęp += część na budynki; gdy postęp ≥ koszt → budynek gotowy; reszta → część do puli.
+k08c-praca-kolejka-zajeta-postep-dobudynk = Kolejka zajęta: postęp rośnie o część na budynki; gdy postęp ≥ koszt → budynek gotowy; reszta → część do puli.
 k08c-praca-targowisko-odblokowuje-reczna = Targowisko odblokowuje ręczną konwersję wybranej części puli Pracy imperium na podatek; to nie jest stały dochód miasta.
 k08c-praca-bez-targowiska-reczna-konwersj = Bez Targowiska ręczna konwersja puli Pracy imperium na podatek jest niedostępna.
 k08c-praca-brak-pracy-brak-postepu = Brak pracy = brak postępu budowy i brak wpływu do puli — przypisz 👤 w okolicy.
@@ -145,7 +145,7 @@ k08d-handel-zam-pula = ~+{ $zam } → pula
 k08d-handel-pula = pula
 k08d-handel-uwaga = Uwaga
 k08d-handel-pieniadz-i-nauka-zawieraja = {"*"} Pieniądz i Nauka zawierają też budynki (chipy = tylko udział z { $daninaLblGen } netto)
-k08d-handel-handelbrutto-daninalblgen-pol = handel brutto = Σ { $daninaLblGen } pól
+k08d-handel-handelbrutto-daninalblgen-pol = Handel brutto = Σ { $daninaLblGen } pól
 k08d-handel-premia-tras-handlowych-z = + premia tras handlowych (z budynkiem)
 k08d-handel-targowisko-premia-procentowa-z = Targowisko: premia procentowa zwiększa dochód ze szlaków; te wpływy trafiają do skarbca osobno, poza podatkiem miejskim.
 k08d-handel-stratakorupcji-handelbrutto-ha = Strata z korupcji = handel brutto × { $HANDEL_KORUPCJA_ }% (dziś: stały %)
@@ -290,8 +290,8 @@ k08d-wealth-brak-wplywu-do-puli = Brak wpływu do puli — zwiększ udział „Z
 k08d-wealth-wzory = Wzory
 k08d-wealth-skarb-max-1-1 = ×Skarb = max(1, 1 + (W−1) × { $mnoznikNaPoziom })
 k08d-wealth-prog-w-l-l = Próg W(L→L+1) = { $progNaPoziom } × (L+1) × epoka
-k08d-wealth-utrzymanie-rownowaga-w-pieniad = Utrzymanie = równowaga przy zamożności W × pieniądz miasta
-k08d-wealth-rownowaga-w-utrzymaniebaza-w = Równowaga przy zamożności W = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)
+k08d-wealth-utrzymanie-rownowaga-w-pieniad = Utrzymanie = procent równowagi × pieniądz miasta
+k08d-wealth-rownowaga-w-utrzymaniebaza-w = Procent równowagi = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)
 k08d-wealth-skad-bierze-sie-pula = Skąd bierze się pula
 k08d-wealth-suwak = Suwak
 k08d-wealth-udzialu = % udziału
@@ -306,17 +306,17 @@ k08d-wealth-awans = Awans
 k08d-wealth-pula-prog-w-1 = Pula ≥ próg → W+1, zostaje { $zachowaniePoAwan }% puli
 k08d-wealth-spadek = Spadek
 k08d-wealth-gdy-pula-spadnie-ponizej = Gdy pula spadnie poniżej 0 → W−1 (bufor wyczerpany)
-k08d-wealth-rownowaga-w = Równowaga W
+k08d-wealth-rownowaga-w = Procent równowagi
 k08d-wealth-utrzymanieprzyca-pieniedzy-w0 = %→{ $utrzymaniePrzyCa }% pieniędzy (W0→cap)
 k08d-wealth-szczescie = Szczęście
 k08d-wealth-w-0-karazero-dalej = W=0: { $karaZero }; dalej ⌊W × { $zadowolenieMax } / limit epoki⌋ — max +{ $zadowolenieMax2 } w każdej epoce (limit { $cap })
 k08d-wealth-kolejnosc-ticku-zamoznosci = Kolejność ticku zamożności
 k08d-wealth-wejscie-strumien-z-daninalblge = Wejście: strumień z { $daninaLblGen } = ⌊handel netto × %{ $HANDEL_ZAMOZNOSC }⌋ — nie trafia do skarbca.
-k08d-wealth-koszt-utrzymania-rownowaga-w = Koszt utrzymania = równowaga przy zamożności W × pieniądz brutto miasta tej tury.
-k08d-wealth-pula-wplyw-z-daninalblgen = Pula += wpływ z { $daninaLblGen } − utrzymanie. Gdy pula
+k08d-wealth-koszt-utrzymania-rownowaga-w = Koszt utrzymania = procent równowagi × pieniądz brutto miasta tej tury.
+k08d-wealth-pula-wplyw-z-daninalblgen = Pula rośnie o wpływ z { $daninaLblGen } − utrzymanie. Gdy pula
 k08d-wealth-0-pula-0-i = 0 → pula=0 i W−1.
 k08d-wealth-dopoki-pula-prog-awansu = Dopóki pula ≥ próg awansu i W
-k08d-wealth-cap-w-1-pula = cap: W+1, pula −= próg, pula ×= zachowanie po awansie.
+k08d-wealth-cap-w-1-pula = limit: W+1, pula maleje o próg, pula mnoży się przez zachowanie po awansie.
 k08d-wealth-mnoznik-skarbca-rosnie-z = Mnożnik skarbca rośnie z poziomem W — stosowany do pieniędzy miasta (nie do nauki).
 k08d-wealth-skad-bierze-sie-wplyw = Skąd bierze się wpływ do puli
 k08d-wealth-brutto-z-pol-i = brutto z pól i budynków → lokalny podatek netto (po korupcji; ×Mennica, gdy aktywna).
@@ -430,7 +430,7 @@ k08e-karty-b-glownie-pola-z-nauka = Głównie pola z nauką + budynki
 k08e-karty-b-udzial-handlu = Udział handlu
 k08e-karty-b-handlu-netto-nauka = % handlu netto → nauka
 k08e-karty-b-z-handlu-szac = z handlu (szac.)
-k08e-karty-b-nauka-plony-budynki-handlu = nauka += plony + budynki + % handlu
+k08e-karty-b-nauka-plony-budynki-handlu = nauka rośnie o: plony + budynki + % handlu
 k08e-karty-b-gdzie-zarzadzac = Gdzie zarządzać
 k08e-karty-b-panel-badan-mapa-wydajesz = Panel badań (mapa) — wydajesz bank na tech.
 k08e-karty-b-podzial-handlu-wiecej-na = Podział handlu → więcej % na Naukę = szybsze tech, mniej złota.

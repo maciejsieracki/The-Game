@@ -708,11 +708,20 @@ try {
   for (const [g, gr] of groups) console.log(`${g.padEnd(8)} scen=${String(gr.scenes).padStart(4)} kroków=${String(gr.steps).padStart(5)} różnic=${gr.diffs}${gr.first ? ' PIERWSZA ' + gr.first : ''}`);
   const webShots = shots.filter((s) => s.side === 'web');
   let pixDiff = 0;
+  // D5 nazwy-z-kodu (T10/B2, runda 2): etykieta fazy bitwy z wpisu nazwa-z-kodu `smpl-prebattle-bitwa-z-murem` (i18n-web-divergence.json).
+  // DOM jest równy po K4 (k4DomText), ale PNG pokazuje tekst portu „ekran przed bitwą” zamiast tekstu weba „preBattle”.
+  // Lista jawna, jak PIX_PLURAL_TEXT w run-repin-ui2c.mjs: wpis, którego PNG już jest równy, jest nieaktualny i liczy się jako różnica.
+  const PIX_TEXT_DIVERGENCE = new Map([
+    ['siege-m7-g40-s0.08@360x640', 'smpl-prebattle-bitwa-z-murem (360×640, węższy układ)'],
+    ['siege-m0-g0-snull@360x640', 'smpl-prebattle-bitwa-z-murem (360×640, węższy układ)'],
+    ['siege-m0-g40-s0.08@360x640', 'smpl-prebattle-bitwa-z-murem (360×640, węższy układ)'],
+  ]);
   for (const ws of webShots) {
     const ps = shots.find((s) => s.side === 'port' && s.key === ws.key);
     const eq = !!ps && Buffer.compare(ws.png, ps.png) === 0;
-    if (!eq) pixDiff++;
-    console.log(`PIX ${ws.key.padEnd(44)} ${eq ? 'identyczny' : 'RÓŻNY'} (PNG ${ws.png.length} B, sha256 ${createHash('sha256').update(ws.png).digest('hex').slice(0, 16)}…)`);
+    const div = PIX_TEXT_DIVERGENCE.get(ws.key);
+    if (div === undefined ? !eq : eq) pixDiff++;
+    console.log(`PIX ${ws.key.padEnd(44)} ${eq ? 'identyczny' : 'RÓŻNY'} (PNG ${ws.png.length} B, sha256 ${createHash('sha256').update(ws.png).digest('hex').slice(0, 16)}…)${div !== undefined ? ` [odstępstwo tekstu: ${div}]` : ''}`);
     if (PNG_DIR) {
       mkdirSync(PNG_DIR, { recursive: true });
       writeFileSync(join(PNG_DIR, `web-${ws.key.replace(/[^\w.-]+/g, '_')}.png`), ws.png);

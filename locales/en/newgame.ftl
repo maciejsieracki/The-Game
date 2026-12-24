@@ -20,7 +20,7 @@ ng-head-civ = Choose a Civilization
 ng-head-seat2 = Seat 2 — Second Player
 ng-head-settings = Game Settings
 ng-info-aria = Information: { $text }
-ng-loading = Loading the engine catalog…
+ng-loading = Loading game data…
 ng-load-error = Could not read the start data from the engine: { $message }
 ng-retry = Retry reading the data
 ng-return = Back
@@ -124,7 +124,7 @@ ng-barbarians-hint = Density of barbarian factions on the map — independent of
 ng-unsupported-deals = Require resolving offers before ending the turn
 ng-unsupported-epoch-war = Epoch war involving the player
 ng-unsupported-auto-build = Build automation
-ng-unsupported-note = Unavailable with the engine start: { $label }. This setting will not be applied to this game. The saved value stays unchanged.
+ng-unsupported-note = Unavailable in this version: { $label }. This setting will not be applied to this game. The saved value stays unchanged.
 
 # Advanced options.
 ng-adv-title = Advanced options
@@ -171,7 +171,7 @@ ng-ai-cap = The "Number of civilizations" limit ({ $cap }) is reached — raise 
 
 # Settings step footer.
 ng-preview-title = Your start (preview)
-ng-hotseat-unavailable = Hot-seat is not available in the current engine version
+ng-hotseat-unavailable = Hot-seat is not available in this version of the game
 ng-hotseat-add = Add a second player (hot-seat)
 ng-settings-note = City-states = cities in your cluster (Sparta, Capua…). Number of civilizations = how many factions / foreign clusters on the map. World density — under Advanced.
 
@@ -210,6 +210,6 @@ ng-sum-movement-short = Short (x1)
 ng-sum-movement-normal = Normal (x3)
 ng-sum-movement-long = Long (x6)
 ng-sum-as-main = { $difficulty } (as main)
-ng-sum-no-preview = Start preview is not available in the current engine version.
+ng-sum-no-preview = Start preview is not available in this version of the game.
 ng-start-blocked = Start blocked
-ng-create-session = Create the game in the engine
+ng-create-session = Create the game

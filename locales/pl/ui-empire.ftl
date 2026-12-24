@@ -591,4 +591,4 @@ edpl-kultura-2 = KULTURA
 edpl-zasieg = ZASIĘG
 edpl-szczegoly-per-miasto-zrodla = Szczegóły per miasto (źródła, progi) — panel miasta → zakładka Kultura. Przycisk Kultura na toolbarze = zasięg na mapie.
 edpl-zamknij = Zamknij
-edpl-grupy-wg-building-group = <div class="civ-emp-foot">Grupy wg kolejności grup budynków:{" "}
+edpl-grupy-wg-building-group = <div class="civ-emp-foot">Grupy budynków w kolejności:{" "}

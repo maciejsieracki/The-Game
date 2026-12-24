@@ -10,6 +10,8 @@ export const PATTERNS = {
   backtick: /`/,
   call: /\b[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{4,}\(/,
   word: /\b(Rust|serde|DTO|CreateSession|NOT_IMPLEMENTED)\b/,
+  // Zapis z kodu zamiast zdania: „+=”, „−=”, „×=” (także znak minus U+2212 i × U+00D7).
+  assign: /[+\-−×*]=/,
 };
 
 /** Tekst bez zmiennych Fluent (zastąpionych znakiem neutralnym, żeby nie tworzyły pozornej nazwy). */

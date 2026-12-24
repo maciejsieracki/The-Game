@@ -197,6 +197,8 @@ export const LINE_SUBS_K08E = [
   { a: 3520, b: 3642, from: 'readPodzialHandlu(city, gameData())', to: 'readPodzialHandlu(city, gameData() as GameData | null)' },
   { a: 5574, b: 5679, from: 'tick?.perCityRows?.find(r => r.cityId === city.id)', to: 'tick?.perCityRows?.find(r => r.cityId === String(city.id))' },
   { a: 5574, b: 5679, from: 'resolveCityFedForUi(city.id, foodSplit.total, tick)', to: 'resolveCityFedForUi(String(city.id), foodSplit.total, tick)' },
+  // D5 nazwy-z-kodu (T8, runda 2): zapis „nauka += …” (nazwa z kodu) → „nauka rośnie o: …” (locales k08e-karty-b-nauka-plony-budynki-handlu).
+  { a: 6004, b: 6047, from: "appendDetailFormula(card, 'nauka += plony + budynki + % handlu');", to: "appendDetailFormula(card, 'nauka rośnie o: plony + budynki + % handlu');" },
 ];
 
 /** Zastosowanie podstawień K08E do bloku pinu. */

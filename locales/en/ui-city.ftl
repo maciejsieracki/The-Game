@@ -114,7 +114,7 @@ kcs-wyzsze-zdrowie-szybszy-wzrost = Higher health = faster population growth; ne
 kcs-czesc-skladnikow-pochodzi-z = Some components come from buildings, surrounding terrain and the state of war/disease.
 kcs-surowce-szczegoly = Resources — details
 kcs-surowce-w-zasiegu-tego = Resources within range of THIS city — a local map preview (not a condition for building in another city). A building's resource cost = the storage of the whole civilization.
-kcs-potencjal-szare-zloze-widoczne = Potential (grey) = a deposit visible within this city's range — not usable yet. Storage resources (Wood, Clay, Ore…) require stock in the state storage — the construction cost also comes from the state storage.
+kcs-potencjal-szare-zloze-widoczne = Potential (grey) = a deposit visible within this city's range — not usable yet. Storage resources (Wood, Clay, Ore…) require stock in the state storage; the construction cost also comes from there.
 kcs-lista = List
 kcs-dostep-aktywny = Access active
 kcs-potencjal-zloze = Potential (deposit)
@@ -190,10 +190,10 @@ kcs-zam-pula = ~+{ $zam } → pool
 kcs-pula-2 = pool
 kcs-uwaga = Note
 kcs-pieniadz-i-nauka-zawieraja = {"*"} Money and Science also include buildings (chips = only the share of net { $daninaLblGen })
-kcs-handelbrutto-daninalblgen-pol = gross trade = Σ { $daninaLblGen } of tiles
+kcs-handelbrutto-daninalblgen-pol = Gross trade = Σ { $daninaLblGen } of tiles
 kcs-premia-tras-handlowych-z = + trade route bonus (with a building)
 kcs-targowisko-premia-procentowa-z = Market: a percentage bonus increases route income; this income goes to the treasury separately, outside the city tax.
-kcs-stratakorupcji-handelbrutto-ha = Corruption loss = trade gross × { $HANDEL_KORUPCJA_ }% (today: fixed %)
+kcs-stratakorupcji-handelbrutto-ha = Corruption loss = gross trade × { $HANDEL_KORUPCJA_ }% (today: fixed %)
 kcs-handelnetto-handelbrutto-strat = Net trade = gross trade − corruption loss
 kcs-waluta-mennica-mennicamnoznikt = × Currency+Mint ({ $mennicaMnoznikTx })
 kcs-1-mennica-spi-brak = × ×1 (Mint dormant — no Gold in storage)
@@ -315,7 +315,7 @@ k04c-kultura-po-podboju-miasto = After conquest a city
 k04c-kultura-konwertuje = converts
 k04c-kultura-stopniowo-ku-religii-wlascicie = gradually (%) towards the owner's religion — a Temple speeds it up.
 k04c-kultura-strategia-misjonerskie-imperiu = Strategy: a missionary empire vs a tolerant one (accept foreign cities, but pay a happiness penalty).
-k04c-kultura-religia-laczy-sie-z = Religion is tied to Order %: its effect goes into Happiness % → Order % → economic penalties/bonuses.
+k04c-kultura-religia-laczy-sie-z = Religion is tied to Order: its effect goes into Happiness % → Order % → economic penalties/bonuses.
 k04c-kultura-religia-parametry-normal = Religion — parameters (normal)
 k04c-kultura-prog-dominacji = Dominance threshold
 k04c-kultura-wyznawcow-opis-skladu-szczesci = % of followers (description of composition; Happiness is computed from the share)
@@ -502,8 +502,8 @@ k04c-zamoznosc-brak-wplywu-do-puli = No inflow to the pool — increase the “W
 k04c-zamoznosc-wzory = Formulas
 k04c-zamoznosc-skarb-max-1-1 = ×Treasury = max(1, 1 + (W−1) × { $mnoznikNaPoziom })
 k04c-zamoznosc-prog-w-l-l = Threshold W(L→L+1) = { $progNaPoziom } × (L+1) × era
-k04c-zamoznosc-utrzymanie-rownowaga-w-pieniad = Upkeep = equilibrium at wealth W × city money
-k04c-zamoznosc-rownowaga-w-utrzymaniebaza-w = Equilibrium at wealth W = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)
+k04c-zamoznosc-utrzymanie-rownowaga-w-pieniad = Upkeep = equilibrium rate × city money
+k04c-zamoznosc-rownowaga-w-utrzymaniebaza-w = Equilibrium rate = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)
 k04c-zamoznosc-skad-bierze-sie-pula = Where the pool comes from
 k04c-zamoznosc-suwak = Slider
 k04c-zamoznosc-udzialu = % share
@@ -518,17 +518,17 @@ k04c-zamoznosc-awans = Advance
 k04c-zamoznosc-pula-prog-w-1 = Pool ≥ threshold → W+1, { $zachowaniePoAwan }% of the pool remains
 k04c-zamoznosc-spadek = Drop
 k04c-zamoznosc-gdy-pula-spadnie-ponizej = When the pool falls below 0 → W−1 (buffer exhausted)
-k04c-zamoznosc-rownowaga-w = W equilibrium
+k04c-zamoznosc-rownowaga-w = Equilibrium rate
 k04c-zamoznosc-utrzymanieprzyca-pieniedzy-w0 = %→{ $utrzymaniePrzyCa }% of money (W0→cap)
 k04c-zamoznosc-szczescie = Happiness
 k04c-zamoznosc-w-0-karazero-dalej = W=0: { $karaZero }; then ⌊W × { $zadowolenieMax } / era limit⌋ — max +{ $zadowolenieMax2 } in every era (limit { $cap })
 k04c-zamoznosc-kolejnosc-ticku-zamoznosci = Order of the wealth tick
 k04c-zamoznosc-wejscie-strumien-z-daninalblge = Input: the stream from { $daninaLblGen } = ⌊net trade × %{ $HANDEL_ZAMOZNOSC }⌋ — does not go to the treasury.
-k04c-zamoznosc-koszt-utrzymania-rownowaga-w = Upkeep cost = equilibrium at wealth W × the city's gross money this turn.
-k04c-zamoznosc-pula-wplyw-z-daninalblgen = Pool += inflow from { $daninaLblGen } − upkeep. When the pool
+k04c-zamoznosc-koszt-utrzymania-rownowaga-w = Upkeep cost = equilibrium rate × the city's gross money this turn.
+k04c-zamoznosc-pula-wplyw-z-daninalblgen = The pool grows by the inflow from { $daninaLblGen } − upkeep. When the pool
 k04c-zamoznosc-0-pula-0-i = 0 → pool=0 and W−1.
 k04c-zamoznosc-dopoki-pula-prog-awansu = While the pool ≥ advance threshold and W
-k04c-zamoznosc-cap-w-1-pula = cap: W+1, pool −= threshold, pool ×= retention after advance.
+k04c-zamoznosc-cap-w-1-pula = limit: W+1, pool falls by the threshold, pool is multiplied by the retention after advance.
 k04c-zamoznosc-mnoznik-skarbca-rosnie-z = The treasury multiplier grows with level W — applied to the city's money (not to science).
 k04c-zamoznosc-skad-bierze-sie-wplyw = Where the pool inflow comes from
 k04c-zamoznosc-brutto-z-pol-bonus = gross from tiles + Market bonus → net trade (after corruption, optionally ×Currency).
@@ -591,7 +591,7 @@ k04d-gospodarka-do-skarbu = to Treasury
 k04d-gospodarka-zamoznosc-w = Wealth W
 k04d-gospodarka-w-wealthpoziom-czesc-daninalbl = W{ $wealthPoziom } — part of { $daninaLblGen } feeds the W pool (tax multiplier)
 k04d-gospodarka-pieniadznetto-podatki-handel-n = Net money = taxes + net trade + buildings − upkeep
-k04d-gospodarka-skarbiec-pieniadznetto-miast-w = Treasury += Σ net money of cities − expenses
+k04d-gospodarka-skarbiec-pieniadznetto-miast-w = Treasury grows by: Σ net money of cities − expenses
 k04d-gospodarka-prawa-kolumna-podzial-daninalb = Right column → “{ $daninaLblGen } split”: Treasury vs Science vs Wealth.
 k04d-gospodarka-prawa-kolumna-zamoznosc-pasek = Right column → “Wealth”: the W pool bar.
 k04d-gospodarka-lewa-kolumna-wykup-rekrutuj = Left column → Buy out / Recruit for gold from the treasury.
@@ -609,7 +609,7 @@ k04d-gospodarka-glownie-pola-z-nauka = Mainly science tiles + buildings
 k04d-gospodarka-udzial-handlu = Trade share
 k04d-gospodarka-handlu-netto-nauka = % of net trade → science
 k04d-gospodarka-z-handlu-szac = from trade (est.)
-k04d-gospodarka-nauka-plony-budynki-handlu = science += yields + buildings + % of trade
+k04d-gospodarka-nauka-plony-budynki-handlu = science grows by: yields + buildings + % of trade
 k04d-gospodarka-panel-badan-mapa-wydajesz = Research panel (map) — you spend the bank on a tech.
 k04d-gospodarka-podzial-handlu-wiecej-na = Trade split → more % to Science = faster tech, less gold.
 k04d-gospodarka-buduj-biblioteke-przypisuj-na = Build a Library, assign 👤 to science tiles.

@@ -116,7 +116,7 @@ sld-overwrite-1 = Nadpisać istniejący zapis «
 sld-overwrite-2 = Inne sejwy pozostaną bez zmian.
 sld-load-title = Wczytaj grę
 sld-load-hint = Wybierz sejw z listy. Usuń niepotrzebne przyciskiem ✕.
-sld-idb-warning = ⚠ Pamięć przeglądarki niedostępna w tej karcie — lista może pokazywać PRZESTARZAŁE zapisy (awaryjny odczyt ze starszej pamięci przeglądarki).
+sld-idb-warning = ⚠ Główna pamięć zapisów w przeglądarce jest niedostępna w tej karcie — lista może pokazywać PRZESTARZAŁE zapisy (awaryjny odczyt ze starszej pamięci).
 sld-empty = Brak zapisów na tym urządzeniu.
 sld-empty-hint = Zapisz grę w menu pauzy (Ctrl+S = szybki zapis).
 sld-last-played = ostatnio grane

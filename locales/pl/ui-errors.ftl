@@ -2,11 +2,11 @@
 # of the error in controller/*.ts (checked by controller/localizedError.test.mjs).
 
 # src/controller/fieldPower.ts
-err-field-power-fields = Siła pola: { $where } musi mieć dokładnie pola: atak, obrona, suma.
-err-field-power-finite = Siła pola: { $where } musi być skończoną liczbą, dostałem { $value }.
-err-field-power-not-number = Siła pola: { $where } ma pole, które nie jest liczbą.
+err-field-power-fields = Siła pola: siła jednostki nr { $where } musi mieć dokładnie pola: atak, obrona, suma.
+err-field-power-finite = Siła pola: siła jednostki nr { $where } musi być skończoną liczbą, dostałem { $value }.
+err-field-power-not-number = Siła pola: siła jednostki nr { $where } ma pole, które nie jest liczbą.
 err-field-power-not-object = Siła pola: odpowiedź silnika nie jest obiektem.
-err-field-power-missing = Siła pola: odpowiedź silnika nie zawiera danych o sile pola (silnik bez pobrania siły pola?).
+err-field-power-missing = Siła pola: odpowiedź silnika nie zawiera danych o sile pola (starsza wersja silnika?).
 err-field-power-units = Siła pola: dane muszą mieć dokładnie listę jednostek.
 err-field-power-count = Siła pola: żądano { $asked } { $askedNum ->
     [one] jednostkę
@@ -14,9 +14,9 @@ err-field-power-count = Siła pola: żądano { $asked } { $askedNum ->
     [many] jednostek
    *[other] jednostki
   }, silnik zwrócił { $got }.
-err-field-power-entry = Siła pola: { $where } musi mieć dokładnie pola: identyfikator jednostki i siła.
-err-field-power-unit-id = Siła pola: { $where }: identyfikator jednostki musi być nieujemną liczbą całkowitą.
-err-field-power-order = Siła pola: { $where }: identyfikator jednostki = { $got }, oczekiwano { $expected } (kolejność żądania).
+err-field-power-entry = Siła pola: jednostka nr { $where } musi mieć dokładnie pola: identyfikator jednostki i siła.
+err-field-power-unit-id = Siła pola: jednostka nr { $where }: identyfikator jednostki musi być nieujemną liczbą całkowitą.
+err-field-power-order = Siła pola: jednostka nr { $where }: identyfikator jednostki = { $got }, oczekiwano { $expected } (kolejność żądania).
 err-field-power-no-entry = Siła pola: brak wpisu dla jednostki { $id }.
 
 # src/controller/foundFirstCity.ts

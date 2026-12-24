@@ -199,7 +199,7 @@ k05b-podzial-do-skarbu = do Skarbu
 k05b-podzial-zamoznosc-w = Zamożność W
 k05b-podzial-w-poziom-czesc-daninalblgen = W{ $poziom } — część { $daninaLblGen } karmi pulę W (mnożnik podatków)
 k05b-podzial-pieniadznetto-podatki-handel-n = Pieniądz netto = podatki + handel netto + budynki − utrzymanie
-k05b-podzial-skarbiec-pieniadznetto-miast-w = Skarbiec += Σ pieniądz netto miast − wydatki
+k05b-podzial-skarbiec-pieniadznetto-miast-w = Skarbiec rośnie o: Σ pieniądz netto miast − wydatki
 k05b-podzial-gdzie-zarzadzac = Gdzie zarządzać
 k05b-podzial-prawa-kolumna-podzial-daninalb = Prawa kolumna → „Podział { $daninaLblGen }”: Skarb vs Nauka vs Zamożność.
 k05b-podzial-prawa-kolumna-zamoznosc-pasek = Prawa kolumna → „Zamożność”: pasek puli W.

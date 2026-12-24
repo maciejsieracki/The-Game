@@ -23,7 +23,7 @@ ng-head-seat2 = Fotel 2 — Drugi Gracz
 ng-head-settings = Ustawienia Rozgrywki
 ng-info-aria = Informacja: { $text }
 # port
-ng-loading = Wczytywanie katalogu silnika…
+ng-loading = Wczytywanie danych gry…
 # port
 ng-load-error = Nie udało się odczytać danych startowych z silnika: { $message }
 # port
@@ -136,7 +136,7 @@ ng-unsupported-epoch-war = Wojna epoki z udziałem gracza
 # port
 ng-unsupported-auto-build = Automatyzacja budowy
 # port
-ng-unsupported-note = Niedostępne przy starcie z silnikiem: { $label }. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.
+ng-unsupported-note = Niedostępne w tej wersji: { $label }. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.
 
 # Advanced options.
 ng-adv-title = Zaawansowane opcje
@@ -186,7 +186,7 @@ ng-ai-cap = Limit „Liczba cywilizacji” ({ $cap }) osiągnięty — zwiększ 
 # Settings step footer.
 ng-preview-title = Twój start (podgląd)
 # port
-ng-hotseat-unavailable = Hot-seat niedostępny w bieżącej wersji silnika
+ng-hotseat-unavailable = Hot-seat niedostępny w tej wersji gry
 ng-hotseat-add = Dodaj drugiego gracza (hot-seat)
 ng-settings-note = Miasta-państwa = miasta w Twoim klastrze (Sparta, Kapua…). Liczba cywilizacji = ile frakcji / obcych klastrów na mapie. Gęstość świata — w zaawansowanych.
 
@@ -227,8 +227,8 @@ ng-sum-movement-normal = Normalny (x3)
 ng-sum-movement-long = Długi (x6)
 ng-sum-as-main = { $difficulty } (jak glowna)
 # port
-ng-sum-no-preview = Podgląd startu niedostępny w bieżącej wersji silnika.
+ng-sum-no-preview = Podgląd startu niedostępny w tej wersji gry.
 # port
 ng-start-blocked = Start zablokowany
 # port
-ng-create-session = Utwórz grę w silniku
+ng-create-session = Utwórz grę

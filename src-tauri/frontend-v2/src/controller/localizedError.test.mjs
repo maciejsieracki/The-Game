@@ -23,6 +23,13 @@ const caught = (run) => {
 };
 const rejected = async (promise) => promise.then(() => assert.fail('expected a rejection'), (error) => error);
 
+/**
+ * Klucze, których tekst gracza nie równa `message`: log (`message`) niesie ścieżkę techniczną (`units[0].power`),
+ * a tekst gracza ma ją zastąpioną słowami („jednostka nr 1”, „siła jednostki nr 1”) — R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224, T10.
+ */
+const LOG_PATH_KEYS = new Set(['err-field-power-fields', 'err-field-power-finite', 'err-field-power-entry',
+  'err-field-power-unit-id', 'err-field-power-order', 'err-field-power-not-number']);
+
 const power = { attack: 1, defense: 2, total: 3 };
 const entry = { unitId: 5, power };
 const fieldPowerErrors = [
@@ -64,7 +71,13 @@ test('every controller error: PL message of the key = error.message, EN exists',
   ];
   for (const error of errors) {
     assert.ok(error instanceof LocalizedError, String(error));
-    assert.equal(errorMessage(error, pl.t), error.message, error.textKey);
+    const playerText = errorMessage(error, pl.t);
+    if (LOG_PATH_KEYS.has(error.textKey)) {
+      assert.match(error.message, /units\[|\.power/, error.textKey);
+      assert.doesNotMatch(playerText, /units\[|\.power|unitId/, error.textKey);
+    } else {
+      assert.equal(playerText, error.message, error.textKey);
+    }
     const english = errorMessage(error, en.t);
     assert.notEqual(english, error.message, error.textKey);
     assert.doesNotMatch(english, /[ąćęłńóśźż]/i, error.textKey);

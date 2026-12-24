@@ -44,20 +44,24 @@ function hasExactKeys(obj: Record<string, unknown>, keys: readonly string[]): bo
   return own.length === keys.length && keys.every((k) => Object.prototype.hasOwnProperty.call(obj, k));
 }
 
-function decodePower(raw: unknown, where: string): FieldPowerDto {
+/**
+ * `where` (ścieżka w odpowiedzi, np. `units[0].power`) idzie tylko do `message` (log). Do tekstu gracza idzie numer
+ * jednostki `nr` (od 1); słowa („siła jednostki nr”, „jednostka nr”) są w locales, bo argument jest językowo neutralny.
+ */
+function decodePower(raw: unknown, where: string, nr: number): FieldPowerDto {
   if (!isRecord(raw) || !hasExactKeys(raw, ['attack', 'defense', 'total'])) {
-    throw new FieldPowerError(`Siła pola: ${where} musi mieć dokładnie pola: atak, obrona, suma.`, 'err-field-power-fields', { where });
+    throw new FieldPowerError(`Siła pola: ${where} musi mieć dokładnie pola: atak, obrona, suma.`, 'err-field-power-fields', { where: String(nr) });
   }
   const { attack, defense, total } = raw;
   for (const [name, v] of [['attack', attack], ['defense', defense], ['total', total]] as const) {
     if (typeof v !== 'number' || !Number.isFinite(v)) {
       throw new FieldPowerError(`Siła pola: ${where}.${name} musi być skończoną liczbą, dostałem ${String(v)}.`,
-        'err-field-power-finite', { where: `${where}.${name}`, value: String(v) });
+        'err-field-power-finite', { where: String(nr), value: String(v) });
     }
   }
   // Po pętli TS nie zawęża krotki; zawężenie jawne (bez rzutowania).
   if (typeof attack !== 'number' || typeof defense !== 'number' || typeof total !== 'number') {
-    throw new FieldPowerError(`Siła pola: ${where} ma pole, które nie jest liczbą.`, 'err-field-power-not-number', { where });
+    throw new FieldPowerError(`Siła pola: ${where} ma pole, które nie jest liczbą.`, 'err-field-power-not-number', { where: String(nr) });
   }
   return { attack, defense, total };
 }
@@ -70,7 +74,7 @@ export function decodeFieldPowerResponse(response: unknown, requestedIds: readon
   if (!isRecord(response)) throw new FieldPowerError('Siła pola: odpowiedź silnika nie jest obiektem.', 'err-field-power-not-object');
   const raw = response.fieldPower;
   if (raw === undefined) {
-    throw new FieldPowerError('Siła pola: odpowiedź silnika nie zawiera danych o sile pola (silnik bez pobrania siły pola?).',
+    throw new FieldPowerError('Siła pola: odpowiedź silnika nie zawiera danych o sile pola (starsza wersja silnika?).',
       'err-field-power-missing');
   }
   if (!isRecord(raw) || !hasExactKeys(raw, ['units']) || !Array.isArray(raw.units)) {
@@ -86,19 +90,19 @@ export function decodeFieldPowerResponse(response: unknown, requestedIds: readon
   const units: UnitFieldPowerDto[] = rawUnits.map((entry, i) => {
     const where = `units[${i}]`;
     if (!isRecord(entry) || !hasExactKeys(entry, ['unitId', 'power'])) {
-      throw new FieldPowerError(`Siła pola: ${where} musi mieć dokładnie pola: identyfikator jednostki i siła.`, 'err-field-power-entry', { where });
+      throw new FieldPowerError(`Siła pola: ${where} musi mieć dokładnie pola: identyfikator jednostki i siła.`, 'err-field-power-entry', { where: String(i + 1) });
     }
     const unitId = entry.unitId;
     if (typeof unitId !== 'number' || !Number.isSafeInteger(unitId) || unitId < 0) {
-      throw new FieldPowerError(`Siła pola: ${where}: identyfikator jednostki musi być nieujemną liczbą całkowitą.`, 'err-field-power-unit-id', { where });
+      throw new FieldPowerError(`Siła pola: ${where}: identyfikator jednostki musi być nieujemną liczbą całkowitą.`, 'err-field-power-unit-id', { where: String(i + 1) });
     }
     if (unitId !== requestedIds[i]) {
       throw new FieldPowerError(
         `Siła pola: ${where}: identyfikator jednostki = ${unitId}, oczekiwano ${String(requestedIds[i])} (kolejność żądania).`,
-        'err-field-power-order', { where, got: String(unitId), expected: String(requestedIds[i]) },
+        'err-field-power-order', { where: String(i + 1), got: String(unitId), expected: String(requestedIds[i]) },
       );
     }
-    return { unitId, power: decodePower(entry.power, `${where}.power`) };
+    return { unitId, power: decodePower(entry.power, `${where}.power`, i + 1) };
   });
   return { units };
 }

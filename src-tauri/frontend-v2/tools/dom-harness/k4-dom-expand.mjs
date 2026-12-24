@@ -5,8 +5,15 @@
 import { readFileSync } from 'node:fs';
 import { expandDivergence } from '../i18n-overlay.mjs';
 
+/**
+ * `{" "}` w zapisie Fluent (koniec wartości, np. stopka „Grupy …:{" "}”) to w renderowanym DOM zwykła spacja. Wpisy
+ * odstępstw są zapisane w formie źródłowej Fluent, więc przed dopasowaniem do DOM zamieniamy ją na spację (B2, runda 2:
+ * spacja na końcu wartości nie jest już wyjątkiem poza mechanizmem odstępstw).
+ */
+const asRendered = (s) => s.replaceAll('{" "}', ' ');
 const ENTRIES = JSON.parse(readFileSync(new URL('../i18n-web-divergence.json', import.meta.url), 'utf8'))
-  .entries.filter((e) => e.lang === 'pl' && e.kind !== 'plural');
+  .entries.filter((e) => e.lang === 'pl' && e.kind !== 'plural')
+  .map((e) => ({ ...e, value: asRendered(e.value), webValue: asRendered(e.webValue) }));
 
 /** Tekst portu po zamianie zadeklarowanych odstępstw na `webValue` (zmienne Fluent dopasowują dowolny tekst). */
 export const k4DomText = (text) => expandDivergence(text, ENTRIES).out;

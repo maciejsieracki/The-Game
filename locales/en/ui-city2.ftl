@@ -197,7 +197,7 @@ k05b-podzial-do-skarbu = to Treasury
 k05b-podzial-zamoznosc-w = Wealth W
 k05b-podzial-w-poziom-czesc-daninalblgen = W{ $poziom } — part of { $daninaLblGen } feeds the W pool (tax multiplier)
 k05b-podzial-pieniadznetto-podatki-handel-n = Net money = taxes + net trade + buildings − upkeep
-k05b-podzial-skarbiec-pieniadznetto-miast-w = Treasury += Σ net money of cities − expenses
+k05b-podzial-skarbiec-pieniadznetto-miast-w = Treasury grows by: Σ net money of cities − expenses
 k05b-podzial-gdzie-zarzadzac = Where to manage
 k05b-podzial-prawa-kolumna-podzial-daninalb = Right column → “{ $daninaLblGen } split”: Treasury vs Science vs Wealth.
 k05b-podzial-prawa-kolumna-zamoznosc-pasek = Right column → “Wealth”: the W pool bar.

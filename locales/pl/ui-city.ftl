@@ -114,7 +114,7 @@ kcs-wyzsze-zdrowie-szybszy-wzrost = Wyższe zdrowie = szybszy wzrost ludności; 
 kcs-czesc-skladnikow-pochodzi-z = Część składników pochodzi z budynków, terenu okolicy i stanu wojny/chorób.
 kcs-surowce-szczegoly = Surowce — szczegóły
 kcs-surowce-w-zasiegu-tego = Surowce w zasięgu TEGO miasta — podgląd mapy lokalnej (nie warunek budowy w innym mieście). Koszt surowcowy budynku = magazyn całej cywilizacji.
-kcs-potencjal-szare-zloze-widoczne = Potencjał (szare) = złoże widoczne w zasięgu tego miasta — jeszcze nieużywalne. Surowce magazynowe (Drewno, Glina, Ruda…) wymagają zapasu w magazynie państwa — koszt budowy też z magazynu państwa.
+kcs-potencjal-szare-zloze-widoczne = Potencjał (szare) = złoże widoczne w zasięgu tego miasta — jeszcze nieużywalne. Surowce magazynowe (Drewno, Glina, Ruda…) wymagają zapasu w magazynie państwa; stamtąd pochodzi też koszt budowy.
 kcs-lista = Lista
 kcs-dostep-aktywny = Dostęp aktywny
 kcs-potencjal-zloze = Potencjał (złoże)
@@ -192,7 +192,7 @@ kcs-zam-pula = ~+{ $zam } → pula
 kcs-pula-2 = pula
 kcs-uwaga = Uwaga
 kcs-pieniadz-i-nauka-zawieraja = {"*"} Pieniądz i Nauka zawierają też budynki (chipy = tylko udział z { $daninaLblGen } netto)
-kcs-handelbrutto-daninalblgen-pol = handel brutto = Σ { $daninaLblGen } pól
+kcs-handelbrutto-daninalblgen-pol = Handel brutto = Σ { $daninaLblGen } pól
 kcs-premia-tras-handlowych-z = + premia tras handlowych (z budynkiem)
 kcs-targowisko-premia-procentowa-z = Targowisko: premia procentowa zwiększa dochód ze szlaków; te wpływy trafiają do skarbca osobno, poza podatkiem miejskim.
 kcs-stratakorupcji-handelbrutto-ha = Strata z korupcji = handel brutto × { $HANDEL_KORUPCJA_ }% (dziś: stały %)
@@ -325,7 +325,7 @@ k04c-kultura-po-podboju-miasto = Po podboju miasto
 k04c-kultura-konwertuje = konwertuje
 k04c-kultura-stopniowo-ku-religii-wlascicie = stopniowo (%) ku religii właściciela — Świątynia przyspiesza.
 k04c-kultura-strategia-misjonerskie-imperiu = Strategia: misjonerskie imperium vs tolerancyjne (akceptuj obce miasta, ale płać karą Sz).
-k04c-kultura-religia-laczy-sie-z = Religia łączy się z Porządkiem %: wpływ idzie do Szczęścia % → Porządku % → kary/bonusy ekonomii.
+k04c-kultura-religia-laczy-sie-z = Religia łączy się z Porządkiem: wpływ idzie do Szczęścia % → Porządku % → kary/bonusy ekonomii.
 k04c-kultura-religia-parametry-normal = Religia — parametry (normal)
 k04c-kultura-prog-dominacji = Próg dominacji
 k04c-kultura-wyznawcow-opis-skladu-szczesci = % wyznawców (opis składu; Szczęście liczy się z udziału)
@@ -514,8 +514,8 @@ k04c-zamoznosc-brak-wplywu-do-puli = Brak wpływu do puli — zwiększ udział �
 k04c-zamoznosc-wzory = Wzory
 k04c-zamoznosc-skarb-max-1-1 = ×Skarb = max(1, 1 + (W−1) × { $mnoznikNaPoziom })
 k04c-zamoznosc-prog-w-l-l = Próg W(L→L+1) = { $progNaPoziom } × (L+1) × epoka
-k04c-zamoznosc-utrzymanie-rownowaga-w-pieniad = Utrzymanie = równowaga przy zamożności W × pieniądz miasta
-k04c-zamoznosc-rownowaga-w-utrzymaniebaza-w = Równowaga przy zamożności W = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)
+k04c-zamoznosc-utrzymanie-rownowaga-w-pieniad = Utrzymanie = procent równowagi × pieniądz miasta
+k04c-zamoznosc-rownowaga-w-utrzymaniebaza-w = Procent równowagi = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)
 k04c-zamoznosc-skad-bierze-sie-pula = Skąd bierze się pula
 k04c-zamoznosc-suwak = Suwak
 k04c-zamoznosc-udzialu = % udziału
@@ -530,17 +530,17 @@ k04c-zamoznosc-awans = Awans
 k04c-zamoznosc-pula-prog-w-1 = Pula ≥ próg → W+1, zostaje { $zachowaniePoAwan }% puli
 k04c-zamoznosc-spadek = Spadek
 k04c-zamoznosc-gdy-pula-spadnie-ponizej = Gdy pula spadnie poniżej 0 → W−1 (bufor wyczerpany)
-k04c-zamoznosc-rownowaga-w = Równowaga W
+k04c-zamoznosc-rownowaga-w = Procent równowagi
 k04c-zamoznosc-utrzymanieprzyca-pieniedzy-w0 = %→{ $utrzymaniePrzyCa }% pieniędzy (W0→cap)
 k04c-zamoznosc-szczescie = Szczęście
 k04c-zamoznosc-w-0-karazero-dalej = W=0: { $karaZero }; dalej ⌊W × { $zadowolenieMax } / limit epoki⌋ — max +{ $zadowolenieMax2 } w każdej epoce (limit { $cap })
 k04c-zamoznosc-kolejnosc-ticku-zamoznosci = Kolejność ticku zamożności
 k04c-zamoznosc-wejscie-strumien-z-daninalblge = Wejście: strumień z { $daninaLblGen } = ⌊handel netto × %{ $HANDEL_ZAMOZNOSC }⌋ — nie trafia do skarbca.
-k04c-zamoznosc-koszt-utrzymania-rownowaga-w = Koszt utrzymania = równowaga przy zamożności W × pieniądz brutto miasta tej tury.
-k04c-zamoznosc-pula-wplyw-z-daninalblgen = Pula += wpływ z { $daninaLblGen } − utrzymanie. Gdy pula
+k04c-zamoznosc-koszt-utrzymania-rownowaga-w = Koszt utrzymania = procent równowagi × pieniądz brutto miasta tej tury.
+k04c-zamoznosc-pula-wplyw-z-daninalblgen = Pula rośnie o wpływ z { $daninaLblGen } − utrzymanie. Gdy pula
 k04c-zamoznosc-0-pula-0-i = 0 → pula=0 i W−1.
 k04c-zamoznosc-dopoki-pula-prog-awansu = Dopóki pula ≥ próg awansu i W
-k04c-zamoznosc-cap-w-1-pula = cap: W+1, pula −= próg, pula ×= zachowanie po awansie.
+k04c-zamoznosc-cap-w-1-pula = limit: W+1, pula maleje o próg, pula mnoży się przez zachowanie po awansie.
 k04c-zamoznosc-mnoznik-skarbca-rosnie-z = Mnożnik skarbca rośnie z poziomem W — stosowany do pieniędzy miasta (nie do nauki).
 k04c-zamoznosc-skad-bierze-sie-wplyw = Skąd bierze się wpływ do puli
 k04c-zamoznosc-brutto-z-pol-bonus = brutto z pól + bonus Targowiska → handel netto (po korupcji, opcjonalnie ×Waluta).
@@ -603,7 +603,7 @@ k04d-gospodarka-do-skarbu = do Skarbu
 k04d-gospodarka-zamoznosc-w = Zamożność W
 k04d-gospodarka-w-wealthpoziom-czesc-daninalbl = W{ $wealthPoziom } — część { $daninaLblGen } karmi pulę W (mnożnik podatków)
 k04d-gospodarka-pieniadznetto-podatki-handel-n = Pieniądz netto = podatki + handel netto + budynki − utrzymanie
-k04d-gospodarka-skarbiec-pieniadznetto-miast-w = Skarbiec += Σ pieniądz netto miast − wydatki
+k04d-gospodarka-skarbiec-pieniadznetto-miast-w = Skarbiec rośnie o: Σ pieniądz netto miast − wydatki
 k04d-gospodarka-prawa-kolumna-podzial-daninalb = Prawa kolumna → „Podział { $daninaLblGen }”: Skarb vs Nauka vs Zamożność.
 k04d-gospodarka-prawa-kolumna-zamoznosc-pasek = Prawa kolumna → „Zamożność”: pasek puli W.
 k04d-gospodarka-lewa-kolumna-wykup-rekrutuj = Lewa kolumna → Wykup / Rekrutuj za złoto ze skarbca.
@@ -621,7 +621,7 @@ k04d-gospodarka-glownie-pola-z-nauka = Głównie pola z nauką + budynki
 k04d-gospodarka-udzial-handlu = Udział handlu
 k04d-gospodarka-handlu-netto-nauka = % handlu netto → nauka
 k04d-gospodarka-z-handlu-szac = z handlu (szac.)
-k04d-gospodarka-nauka-plony-budynki-handlu = nauka += plony + budynki + % handlu
+k04d-gospodarka-nauka-plony-budynki-handlu = nauka rośnie o: plony + budynki + % handlu
 k04d-gospodarka-panel-badan-mapa-wydajesz = Panel badań (mapa) — wydajesz bank na tech.
 k04d-gospodarka-podzial-handlu-wiecej-na = Podział handlu → więcej % na Naukę = szybsze tech, mniej złota.
 k04d-gospodarka-buduj-biblioteke-przypisuj-na = Buduj Bibliotekę, przypisuj 👤 na pola z nauką.
