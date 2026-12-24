@@ -1029,6 +1029,28 @@ pub(crate) const fn test_move_anim(world: &World) -> Option<&ActiveMove> {
     world.move_anim.as_ref()
 }
 
+/// Takes the scene away: [`World::render`] then uploads the solid frame that
+/// the window shows before a session.
+#[cfg(test)]
+pub(super) fn test_close_scene(world: &mut World) {
+    world.scene = None;
+}
+
+/// The drawing part of one redraw of `thread_main` (drawing-buffer size, then
+/// [`World::render`]) for a window without a surface; returns the size.
+#[cfg(test)]
+pub(super) fn test_render_window(
+    world: &mut World,
+    ctx: &GpuContext,
+    (window, out): ((u32, u32), &mut WindowFrame),
+    rig: &CameraRig,
+) -> Result<(u32, u32), String> {
+    let ratio = frame_pixel_ratio(world.scene.as_ref(), rig.scale());
+    let size = render_target_size(window, rig.scale(), ratio);
+    world.render(ctx, size, out, rig)?;
+    Ok(size)
+}
+
 /// One frame of continuous camera pan (held keys) lasting `dt` seconds;
 /// a move marks a redraw. Web `main.ts:44285`
 /// `if (!isBattleSceneOpen()) camCtrl.update();`: nothing while a battle is
