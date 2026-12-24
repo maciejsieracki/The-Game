@@ -86,6 +86,7 @@ pub fn sample_hex_dyn_full() -> HexDynDto {
         ulepszenia: Some(vec!["droga".into(), "kopalnia".into()]),
         improvement_key: Some("kopalnia_rudy".into()),
         zloze: Some("zloze_rudy".into()),
+        zloze_ukryte: Some("Ruda żelaza — ukryte (widoczne od epoki Żelazo)".into()),
         village_present: true,
         terraces: true,
         covering_improvement: true,
@@ -100,6 +101,7 @@ pub fn sample_hex_dyn_none() -> HexDynDto {
         ulepszenia: None,
         improvement_key: None,
         zloze: None,
+        zloze_ukryte: None,
         village_present: false,
         terraces: false,
         covering_improvement: false,
@@ -728,6 +730,7 @@ pub fn synthetic_view(s: &Scenario) -> RenderViewDto {
                 improvement_key: improved.then(|| "farma".to_owned()),
                 zloze: matches!(nakladka, Nakladka::ZlozeRudy | Nakladka::ZlozeKonia)
                     .then(|| "zloze_rudy".to_owned()),
+                zloze_ukryte: None,
                 village_present: rng.chance(200),
                 terraces: rng.chance(20),
                 covering_improvement: improved,

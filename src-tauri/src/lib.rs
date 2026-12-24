@@ -486,6 +486,8 @@ pub fn run() {
 
 #[cfg(test)]
 mod render_payload_fog_tests;
+#[cfg(test)]
+mod render_payload_limit_tests;
 
 #[cfg(test)]
 mod tests {
@@ -620,7 +622,7 @@ mod tests {
             "compact render_session must be <= 500 kB, got {}",
             compact_json.len()
         );
-        assert!(compact_json.starts_with("{\"format\":2,"));
+        assert!(compact_json.starts_with("{\"format\":3,"));
 
         // The wire form decodes (through JSON text, as the frontend receives it) into DTOs
         // equal to the full ones, without any loss.
@@ -674,8 +676,8 @@ mod tests {
             .count();
         assert!(non_default >= 4, "the test hexes above are non-default");
         assert_eq!(
-            packed.frame.hex_state.len(),
-            non_default,
+            packed.frame.hex_state.hexes.len(),
+            3 * non_default,
             "exactly the non-default hexes are sent"
         );
     }
@@ -704,7 +706,7 @@ mod tests {
         assert!(render_payload::decode_session(&bad_fog).is_err());
 
         let mut bad_format = good;
-        bad_format.format = 3;
+        bad_format.format = 2;
         assert!(render_payload::decode_session(&bad_format).is_err());
 
         let rejected = render_session_response(

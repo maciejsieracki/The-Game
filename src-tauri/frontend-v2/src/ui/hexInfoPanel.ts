@@ -132,6 +132,8 @@ export function renderHexInfoPanel(doc: Document, options: HexInfoOptions): HTML
   if (isObj(dyn)) {
     if (typeof dyn.nakladka === 'string' && dyn.nakladka !== 'brak') row(doc, list, 'hex-overlay', t('hex-overlay'), dyn.nakladka);
     if (typeof dyn.zloze === 'string' && dyn.zloze) row(doc, list, 'hex-deposit', t('hex-deposit'), dyn.zloze);
+    // Złoże ukryte przed epoką fotela głównego: gotowa podpowiedź z silnika (web `hexContextTooltip.ts:355`).
+    else if (typeof dyn.zlozeUkryte === 'string' && dyn.zlozeUkryte) row(doc, list, 'hex-deposit', t('hex-deposit'), dyn.zlozeUkryte);
     // With engine yields the improvements get their own web-style block below.
     if (tileYield?.status !== 'ok' && typeof dyn.ulepszenie === 'string' && dyn.ulepszenie !== 'brak') {
       row(doc, list, 'hex-improvement', t('hex-improvement'), dyn.ulepszenie);

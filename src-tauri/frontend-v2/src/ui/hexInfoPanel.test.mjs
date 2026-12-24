@@ -55,6 +55,20 @@ test('panel kafla: teren, rzeka, widoczność, złoże, terytorium, miasto i jed
   assert.equal(text(panel, 'hex-units'), 'wojownik (Rzym (id 1)) HP 8/10');
 });
 
+test('panel kafla: ukryte złoże ma podpowiedź z silnika, widoczne ma pierwszeństwo, a pod pełną mgłą nic', () => {
+  const r = rendered();
+  const hint = 'Ruda żelaza — ukryte (widoczne od epoki Żelazo)';
+  const deposit = (q, y) => text(renderHexInfoPanel(document, { t, hex: { q, r: y }, rendered: r, state }), 'hex-deposit');
+  for (const [q, y] of [[2, 1], [0, 0]]) Object.assign(r.frame.hexState[idx(q, y)], { zloze: null, zlozeUkryte: hint });
+  assert.equal(deposit(2, 1), hint);
+  assert.equal(r.frame.fog.state[idx(0, 0)], 0);
+  assert.equal(deposit(0, 0), null);
+  Object.assign(r.frame.hexState[idx(2, 1)], { zloze: 'zelazo', zlozeUkryte: null });
+  assert.equal(deposit(2, 1), 'zelazo');
+  r.frame.hexState[idx(2, 1)].zloze = null;
+  assert.equal(deposit(2, 1), null);
+});
+
 test('panel kafla: pusty kafel bez rzeki i miasta; odkryty-poza-zasięgiem; nieodkryty bez szczegółów', () => {
   const r = rendered();
   const empty = renderHexInfoPanel(document, { t, tryT, hex: { q: 3, r: 0 }, rendered: r, state });

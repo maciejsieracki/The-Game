@@ -144,8 +144,13 @@ pub struct HexDynDto {
     pub ulepszenia: Option<Vec<String>>,
     /// `HexExt.improvementKey`.
     pub improvement_key: Option<String>,
-    /// `HexExt.zloze`.
+    /// `visibleZloze(hex, era)` (`map/deposit-era.ts:25-28`) for the era of the primary seat, the same
+    /// for every viewer (web `player.era`): `None` for no deposit and for a hidden one (metals before
+    /// their era, `wegiel` always).
     pub zloze: Option<String>,
+    /// `hexHiddenDepositHint(hex, era)` for the same era (`game/resource-access.ts:109-117`): tile panel text
+    /// for a deposit that `zloze` hides. Additive (a missing key reads as `None`); not a renderer input.
+    pub zloze_ukryte: Option<String>,
     /// `wioska.istnieje && no city on the hex` (contract §3.2).
     pub village_present: bool,
     /// `improvementKeysForHex(hex)` contains `tarasy`.
