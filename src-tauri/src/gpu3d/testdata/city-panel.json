@@ -1,0 +1,28 @@
+[
+  {
+   "name": "empty city",
+   "units": [[128, 60], [128, 60]],
+   "event": ["map3d://city-panel", {"kind": "open", "sessionGeneration": 0, "cityId": 1}],
+   "game": {
+     "cityPanel": {"builtBuildingIds": [], "cityId": 1, "gaps": ["kolejkaProdukcji", "plonyBilans", "zywnoscIWzrost", "populacjaWTurze", "kultura", "religia", "budynkiBudowa"], "garrisonCount": 0.0, "hex": {"q": 126, "r": 63}, "name": "Rzym", "ownerId": 1, "population": 4.0, "rangeRadius": 5.0},
+     "frame": {"cities": [{"badge": {"cityName": "Rzym", "civIconId": "rzymianie", "defenseTier": 0, "era": 1.0, "growthPercent": null, "growthStarving": false, "isCapital": false, "isCityState": true, "ownerColor": 9116186, "population": 4.0, "prodActive": false, "prodCategoryLabel": null, "prodId": null, "prodItemName": null, "prodKind": null, "prodPaused": false, "resourceWarning": false}, "besieged": false, "fogVisible": true, "hex": {"q": 126, "r": 63}, "id": 1, "level": 4.0, "name": "Rzym", "ownerId": 1, "population": 4.0, "revolt": false, "unitCountOnHex": 0, "wallKind": "none"}], "units": [{"armorBadgeLevel": 0, "category": "zwiadowca", "dimmed": false, "embarked": false, "hex": {"q": 128, "r": 60}, "hp": 10.0, "hpMax": 10.0, "id": 1, "inGarnizon": false, "isGeneral": false, "ownerId": 1, "ruchLeft": 3.0, "ruchMax": 3.0, "softBadgeLevel": 0, "typeId": "Zwiadowca", "veteranStars": 0}, {"armorBadgeLevel": 0, "category": "miecznik", "dimmed": false, "embarked": false, "hex": {"q": 128, "r": 60}, "hp": 22.0, "hpMax": 22.0, "id": 2, "inGarnizon": false, "isGeneral": false, "ownerId": 1, "ruchLeft": 2.0, "ruchMax": 2.0, "softBadgeLevel": 0, "typeId": "Wojownik", "veteranStars": 0}]},
+     "state": {"cities": [{"culture": 0, "id": 1, "isCapital": true, "name": "Rzym", "ownerId": 1, "population": 4, "position": {"x": 126, "y": 63}}], "selectedUnitId": null, "units": [{"id": 1, "kind": "Warrior", "movement": 3, "movementMax": 3, "ownerId": 1, "position": {"x": 128, "y": 60}, "selected": false}, {"id": 2, "kind": "Warrior", "movement": 2, "movementMax": 2, "ownerId": 1, "position": {"x": 128, "y": 60}, "selected": false}]}},
+   "shown": {"kind": "cityPanelShown"},
+   "inputs": [{"kind": "saveFocus"}, {"kind": "focusHex", "q": 126, "r": 63, "dist": 29.0}],
+   "clicks": [["click", [126, 63], {"kind": "hex", "sessionGeneration": 0, "q": 126, "r": 63}], ["click", [127, 62], {"kind": "hex", "sessionGeneration": 0, "q": 127, "r": 62}], ["click", [133, 62], {"kind": "hex", "sessionGeneration": 0, "q": 133, "r": 62}], ["click", null, null], ["drag", [127, 62], null], ["right", [127, 62], null]],
+   "closed": [{"kind": "restoreFocus"}],
+   "buildings": []},
+  {
+   "name": "city with units and a building",
+   "units": [[126, 63], [126, 63]],
+   "event": ["map3d://city-pick", {"kind": "open", "pick": {"id": 1, "sessionGeneration": 1, "cityId": 1, "cityName": "Rzym", "cityPopulation": 4, "unitIds": [1, 2], "unitId": 2, "unitLabel": "Wojownik", "unitHealthPercent": 100.0, "unitRuchLeft": 2.0, "unitRuchMax": 3.0}}],
+   "game": {
+     "cityPanel": {"builtBuildingIds": ["stolarnia"], "cityId": 1, "gaps": ["kolejkaProdukcji", "plonyBilans", "zywnoscIWzrost", "populacjaWTurze", "kultura", "religia", "budynkiBudowa"], "garrisonCount": 2.0, "hex": {"q": 126, "r": 63}, "name": "Rzym", "ownerId": 1, "population": 4.0, "rangeRadius": 5.0},
+     "frame": {"cities": [{"badge": {"cityName": "Rzym", "civIconId": "rzymianie", "defenseTier": 0, "era": 1.0, "growthPercent": null, "growthStarving": false, "isCapital": false, "isCityState": true, "ownerColor": 9116186, "population": 4.0, "prodActive": false, "prodCategoryLabel": null, "prodId": null, "prodItemName": null, "prodKind": null, "prodPaused": false, "resourceWarning": false}, "besieged": false, "fogVisible": true, "hex": {"q": 126, "r": 63}, "id": 1, "level": 4.0, "name": "Rzym", "ownerId": 1, "population": 4.0, "revolt": false, "unitCountOnHex": 2, "wallKind": "none"}], "units": [{"armorBadgeLevel": 0, "category": "zwiadowca", "dimmed": false, "embarked": false, "hex": {"q": 126, "r": 63}, "hp": 10.0, "hpMax": 10.0, "id": 1, "inGarnizon": false, "isGeneral": false, "ownerId": 1, "ruchLeft": 3.0, "ruchMax": 3.0, "softBadgeLevel": 0, "typeId": "Zwiadowca", "veteranStars": 0}, {"armorBadgeLevel": 0, "category": "miecznik", "dimmed": false, "embarked": false, "hex": {"q": 126, "r": 63}, "hp": 22.0, "hpMax": 22.0, "id": 2, "inGarnizon": false, "isGeneral": false, "ownerId": 1, "ruchLeft": 2.0, "ruchMax": 2.0, "softBadgeLevel": 0, "typeId": "Wojownik", "veteranStars": 0}]},
+     "state": {"cities": [{"culture": 0, "id": 1, "isCapital": true, "name": "Rzym", "ownerId": 1, "population": 4, "position": {"x": 126, "y": 63}}], "selectedUnitId": null, "units": [{"id": 1, "kind": "Warrior", "movement": 3, "movementMax": 3, "ownerId": 1, "position": {"x": 126, "y": 63}, "selected": false}, {"id": 2, "kind": "Warrior", "movement": 2, "movementMax": 2, "ownerId": 1, "position": {"x": 126, "y": 63}, "selected": false}]}},
+   "shown": {"kind": "cityPanelShown"},
+   "inputs": [{"kind": "saveFocus"}, {"kind": "focusHex", "q": 126, "r": 63, "dist": 29.0}],
+   "clicks": [["click", [126, 63], {"kind": "hex", "sessionGeneration": 0, "q": 126, "r": 63}], ["click", [127, 62], {"kind": "hex", "sessionGeneration": 0, "q": 127, "r": 62}], ["click", [133, 62], {"kind": "hex", "sessionGeneration": 0, "q": 133, "r": 62}], ["click", null, null], ["drag", [127, 62], null], ["right", [127, 62], null]],
+   "closed": [{"kind": "restoreFocus"}],
+   "buildings": ["stolarnia"]}
+]
