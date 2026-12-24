@@ -728,8 +728,8 @@ test('usage: an unknown option exits 2 with a message', () => {
   assert.ok(run.stderr.includes('nieznana opcja'));
 });
 
-// B7: the local i18n gate passes the same mode, fallback and work-branch candidates as the CI lint step.
-// Only the base differs by design (the local base is the merge-base with the wip tip; see the map).
+// B7: the local i18n gate passes the same mode, zero base, fallback and work-branch candidates as the
+// CI lint step for a new branch. The difference that remains is listed in the map (see rozbieznosci).
 function flagsOf(tokens) {
   const flags = new Map();
   for (let i = 0; i < tokens.length; i += 1) {
@@ -770,6 +770,67 @@ test('B7: the local i18n gate has the same mode, fallback and work-branch candid
   // CI passes the pushed branch as --own-branch; a local run without it uses the current branch.
   assert.deepEqual(ciFlags.get('--own-branch'), ['$OWN_BRANCH']);
   assert.equal(localFlags.has('--own-branch'), false);
-  // The base is the one difference, and it is listed with its reason.
-  assert.ok((map.workflowy['code-language.yml'].rozbieznosci ?? []).some((d) => d.powod.includes('--base')));
+  // The base is the zero revision, as in the CI step for a new branch; the difference that
+  // remains (all own commits are counted locally) is listed with its reason.
+  assert.deepEqual(localFlags.get('--base'), ['0'.repeat(40)]);
+  assert.ok((map.workflowy['code-language.yml'].rozbieznosci ?? []).some((d) => d.powod.includes('zerow')));
+});
+
+// B7 behaviour: on a temporary repository the local command of the map and the CI step (new-branch
+// case) give the same exit code. dev2 is cut from main, which already has a Polish line that the
+// work-branch candidate also has: the fewest-commits base is main, so the line is not counted, as in CI.
+// dev3 is cut from the common root and adds its own Polish line: both runs fail.
+test('B7 behaviour: local map command and CI step give the same exit code for a branch cut from main and a new branch', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'bramki-b7-'));
+  try {
+    const git = (args) => {
+      const run = spawnSync('git', ['-C', root, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+        '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' });
+      assert.equal(run.status, 0, run.stderr);
+      return run.stdout.trim();
+    };
+    const commit = (file, text, message) => {
+      mkdirSync(path.join(root, path.dirname(file)), { recursive: true });
+      writeFileSync(path.join(root, file), text);
+      git(['add', '-A']);
+      git(['commit', '-q', '-m', message]);
+      return git(['rev-parse', 'HEAD']);
+    };
+    const CLEAN = 'export const tura = 1;\n';
+    const POLISH = '// Obs\u0142uga\n';
+    git(['init', '-q', '-b', 'main']);
+    const root0 = commit('tools/a.mjs', CLEAN, 'M0 root');
+    git(['checkout', '-q', '-b', 'rust-port-wip/civ3-claude-20261220']);
+    commit('tools/w.mjs', CLEAN + POLISH, 'W1 wip Polish line');
+    git(['update-ref', 'refs/remotes/origin/rust-port-wip/civ3-claude-20261220', 'HEAD']);
+    git(['checkout', '-q', 'main']);
+    commit('tools/p.mjs', CLEAN + POLISH, 'P main Polish line');
+    git(['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+    git(['checkout', '-q', '-b', 'dev2']);
+    commit('tools/d2.mjs', CLEAN, 'D2 English line');
+    const script = path.join(HERE, 'i18n', 'check-new-code-en.mjs');
+    const zero = '0'.repeat(40);
+    const candidate = 'refs/remotes/origin/rust-port-wip/civ3-*';
+
+    // Local: the map command, run in the repository root with the script path made absolute.
+    const mapArgs = map.bramki['i18n-kod-en'].polecenia[0].slice(2);
+    const localRun = (cwd) => spawnSync(process.execPath, [script, ...mapArgs], { cwd, encoding: 'utf8' });
+    // CI: the lint step of code-language.yml for a new branch (previous tip all zeros), own branch = pushed branch.
+    const ciRun = (ownBranch) => spawnSync(process.execPath, [script, '--mode', 'error', '--base', zero,
+      '--fallback-base', 'origin/main', '--base-candidate', candidate, '--own-branch', ownBranch], { cwd: root, encoding: 'utf8' });
+
+    const dev2Local = localRun(root);
+    const dev2Ci = ciRun('dev2');
+    assert.equal(dev2Local.status, 0, dev2Local.stdout + dev2Local.stderr);
+    assert.equal(dev2Ci.status, 0, dev2Ci.stdout + dev2Ci.stderr);
+
+    git(['checkout', '-q', '-b', 'dev3', root0]);
+    commit('tools/q.mjs', CLEAN + POLISH, 'own Polish line on a new branch');
+    const dev3Local = localRun(root);
+    const dev3Ci = ciRun('dev3');
+    assert.equal(dev3Local.status, 1, dev3Local.stdout + dev3Local.stderr);
+    assert.equal(dev3Ci.status, 1, dev3Ci.stdout + dev3Ci.stderr);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

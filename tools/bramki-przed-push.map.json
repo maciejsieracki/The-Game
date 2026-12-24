@@ -18,7 +18,7 @@
       "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb blokujacy; sprawdza linie wlasnych commitow do HEAD, bez scalonych galezi)",
       "szybka": true,
       "katalog": ".",
-      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "error", "--base", "{BAZA}", "--fallback-base", "origin/main", "--base-candidate", "refs/remotes/origin/rust-port-wip/civ3-*"]]
+      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "error", "--base", "0000000000000000000000000000000000000000", "--fallback-base", "origin/main", "--base-candidate", "refs/remotes/origin/rust-port-wip/civ3-*"]]
     },
     "i18n-kod-en-testy": {
       "opis": "Testy skryptu sprawdzajacego nowy kod po angielsku",
@@ -329,7 +329,7 @@
       "rozbieznosci": [
         {
           "wzorzec": "node tools/i18n/check-new-code-en.mjs --mode error",
-          "powod": "Flagi trybu, fallbacku (origin/main) i kandydatow galezi wip sa takie same jak w CI (test B7). Nazwe galezi wlasnej lokalnie daje biezaca galaz (CI podaje ja z GitHub). Baza zostaje inna: CI bierze baze PR, poprzedni tip przy pushu albo dla nowej galezi fallback lub kandydata z najmniejsza liczba commitow; lokalnie --base to merge-base HEAD z origin/rust-port-wip/civ3-claude-20261220. Galaz odcieta od main (nie od wip) z linia po polsku w main jest liczona lokalnie, a w CI nie: DO DECYZJI ORKIESTRATORA (B7)."
+          "powod": "Flagi trybu, bazy zerowej, fallbacku (origin/main) i kandydatow galezi wip sa takie same jak w CI dla nowej galezi (test B7); baza zerowa wybiera fallback albo kandydata z najmniejsza liczba commitow od merge-base do HEAD, tak jak CI. Nazwe galezi wlasnej lokalnie daje biezaca galaz (CI podaje ja z GitHub). Roznica: CI przy pushu sprawdza tylko nowe commity (od poprzedniego tipu), a przy PR zakres od bazy PR; lokalnie liczone sa wszystkie wlasne commity galezi, takze juz wypchniete. Lokalny wynik moze wiec czerwienic za stare linie, ktorych kolejny push w CI nie sprawdzi."
         }
       ]
     },

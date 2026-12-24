@@ -36,7 +36,17 @@
 // to head wins, a tie goes to the fallback. --own-branch is never a candidate,
 // and a candidate at head itself is skipped.
 //
-// Dispensations (a line that stays a hit is still reported; these lines are not):
+// Severity of a Polish-looking added line (own lines only):
+//   - block (a hit, exit 1 in error mode): a word with diacritics anywhere, except
+//     the quoted case below; an unaccented word (a stem from the list UNACCENTED_POLISH)
+//     in a comment or a test name, when it is an ordinary word and not part of a name;
+//   - warn (listed, exit 0 in every mode): an unaccented word in code, a string
+//     literal or a message, and an unaccented word that is part of a name in a
+//     comment or a test name (snake_case, camelCase, kebab-case, a path, a call
+//     `name(`, a member `obj.field`) or quoted in backticks;
+//   - quoted (not listed): a comment with diacritics only inside backticks, the
+//     quoted name of the game data (`Wloczknik`), e.g. a unit name.
+// Dispensations (a block line is still reported; these lines are not):
 //   - web citations: a comment with `web:` quotes a name of the web version;
 //   - inline: `i18n-allow: <reason>` on the added line; a marker with no reason
 //     text is ignored, so the line still counts as a hit. Comments and test names
@@ -123,11 +133,105 @@ const POLISH_WORD = new RegExp(`[\\p{L}\\p{M}]*[${POLISH_LETTERS}][\\p{L}\\p{M}]
 // words are inflected and camelCase joins them. English words that contain one of
 // these stems are excluded by a lookahead: brake, brakes and braking; bitwise;
 // armies and ArmIK; and linearMipmapLinear, matched through its join (lookbehind on
-// line). Measured on the tree a2cc6d72 (2206 files in scope, 851406
-// lines): 22837 lines matched before these exclusions, 22317 after; the 520 lines
-// that stopped matching held only English words (87 distinct tokens).
+// line). Whether a match blocks is decided by isPlainWord and judgeLine.
 const UNACCENTED_POLISH = /(?:nie ma|bledu|wiersz|zapisz|dodaj|usun|ustaw|jednostk|gracz|bitw(?!ise)|brak(?!e|ing)|prosze|zmien|sprawdz|wczytaj|wyjatk|wersj|nastepn|poprzedn|zamknij|anuluj|potwierdz|kolejn|(?<!line)armi(?!es|k)|zasieg|miast)/i; // i18n-allow: slowa polskie bez diakrytykow (B5), zamierzone
+const UNACCENTED_GLOBAL = new RegExp(UNACCENTED_POLISH.source, 'gi');
 const isPolish = (text) => POLISH_DIACRITICS.test(text) || UNACCENTED_POLISH.test(text);
+
+// Letters, marks, digits and underscore: the characters of one name or one word.
+const WORD_CHAR = /[\p{L}\p{M}\p{N}_]/u;
+const BACKTICK_SPAN = /`[^`]*`/g;
+
+// The text with backtick-quoted spans blanked to spaces. The length is kept, so
+// indexes into the blanked text are indexes into the line. A name quoted in backticks
+// in a comment is a citation of the game data, not prose.
+export const blankQuoted = (text) => text.replace(BACKTICK_SPAN, (span) => ' '.repeat(span.length));
+
+// True when the match [start, end) is an ordinary word and not part of a name. The
+// run of word characters around the match must have no digit, no underscore and no
+// camelCase join (brakePower, ArmIK). It must not touch a path separator, a call
+// bracket, `::`, or a dotted, kebab or colon join with another word (obj.pole,
+// kebab-case, a::b). A full stop, comma or colon followed by a space ends a sentence.
+export function isPlainWord(text, start, end) {
+  const at = (i) => (i >= 0 && i < text.length ? text[i] : '');
+  let from = start;
+  while (from > 0 && WORD_CHAR.test(at(from - 1))) {
+    from -= 1;
+  }
+  let to = end;
+  while (to < text.length && WORD_CHAR.test(at(to))) {
+    to += 1;
+  }
+  const run = text.slice(from, to);
+  if (/[\d_]/.test(run) || /\p{Ll}\p{Lu}/u.test(run)) {
+    return false;
+  }
+  const left = at(from - 1);
+  const right = at(to);
+  if (left === '/' || left === '\\' || right === '/' || right === '\\' || right === '(') {
+    return false;
+  }
+  if (at(from - 2) + at(from - 1) === '::' || at(to) + at(to + 1) === '::') {
+    return false;
+  }
+  if (/[.\-:]/.test(left) && WORD_CHAR.test(at(from - 2))) {
+    return false;
+  }
+  if (/[.\-:]/.test(right) && WORD_CHAR.test(at(to + 1))) {
+    return false;
+  }
+  return true;
+}
+
+// The first unaccented word of the text that is an ordinary word (see isPlainWord).
+function findPlainUnaccented(text) {
+  for (const match of text.matchAll(UNACCENTED_GLOBAL)) {
+    if (isPlainWord(text, match.index, match.index + match[0].length)) {
+      return match;
+    }
+  }
+  return null;
+}
+
+// Decides what a Polish-looking added line is (kind from hitKind). Returns null when
+// the line has none, otherwise { severity, word, index } with severity:
+//   'block'  a hit: diacritics (outside the quoted case), or an ordinary unaccented
+//            word in a comment or a test name;
+//   'quoted' a comment whose diacritics are only inside backticks: a quoted name, not a hit;
+//   'warn'   an unaccented word that does not block (code, literal, message, a name).
+export function judgeLine(text, kind) {
+  const prose = kind === 'comment' ? blankQuoted(text) : text;
+  const diacritic = POLISH_WORD.exec(prose);
+  if (diacritic) {
+    return { severity: 'block', word: diacritic[0], index: diacritic.index };
+  }
+  if (POLISH_DIACRITICS.test(text)) {
+    return { severity: 'quoted', word: '', index: -1 };
+  }
+  const scope = proseScopeOf(text, kind);
+  const plain = scope ? findPlainUnaccented(blankQuoted(scope.text)) : null;
+  if (plain) {
+    return { severity: 'block', word: plain[0], index: scope.offset + plain.index };
+  }
+  const any = UNACCENTED_POLISH.exec(text);
+  return any ? { severity: 'warn', word: any[0], index: any.index } : null;
+}
+
+// The part of a line where an unaccented word can block: the whole line of a comment;
+// for a test name only the title, the first string of test(, it( or describe(. So an
+// identifier on a fn line of a test file (a parameter, for example) is code, a
+// warning, and not a test name. Returns null when the line has no title.
+const TEST_TITLE = /\b(?:test|it|describe)\s*\(\s*(["'`])((?:\\.|(?!\1).)*)\1/;
+function proseScopeOf(text, kind) {
+  if (kind === 'comment') {
+    return { text, offset: 0 };
+  }
+  if (kind !== 'test-name') {
+    return null;
+  }
+  const title = TEST_TITLE.exec(text);
+  return title ? { text: title[2], offset: title.index + title[0].length - 1 - title[2].length } : null;
+}
 const COMMENT_LINE = /^\s*(\/\/|#(?!\[)|\/\*|\*|--|<!--)/;
 const TEST_FILE = /(\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)tests?\/|_test\.rs$)/;
 const TEST_NAME = /\b(?:test|it|describe)\s*\(\s*["'`]|\bfn\s+\w/;
@@ -634,18 +738,6 @@ function loadExceptionList(repo, headSha) {
   return parseExceptionList(shown.stdout);
 }
 
-// The word that carries the Polish letter, for the message and the JSON.
-export function polishWordOf(text) {
-  const match = POLISH_WORD.exec(text) ?? UNACCENTED_POLISH.exec(text);
-  return match ? match[0] : '';
-}
-
-// Where the Polish text starts in the line: the first diacritic, else the word.
-const polishIndexOf = (text) => {
-  const diacritic = text.search(POLISH_DIACRITICS);
-  return diacritic >= 0 ? diacritic : Math.max(0, text.search(UNACCENTED_POLISH));
-};
-
 // Hit kind: comment, test name, message for a person (a string literal with a
 // message-like context), literal (a string literal), or code.
 export function hitKind(file, text) {
@@ -742,8 +834,10 @@ export function lintRange({
     scannedFiles: 0,
     movedSkipped: 0,
     webSkipped: 0,
+    quotedSkipped: 0,
     allowed: [],
     hits: [],
+    warnings: [],
   };
   if (commits.length === 0) {
     return result;
@@ -785,8 +879,8 @@ export function lintRange({
       },
     }));
 
-    // Pass 2: added lines. A Polish line (diacritics or the unaccented words) that
-    // is not moved, web-cited, or dispensed is a candidate; whether it is ours is
+    // Pass 2: added lines. A Polish-looking line that is not moved, web-cited, or
+    // dispensed is a candidate with its severity (judgeLine); whether it is ours is
     // decided next, with blame.
     const scannedFiles = new Set();
     const candidates = [];
@@ -812,10 +906,19 @@ export function lintRange({
           result.webSkipped += 1;
           return;
         }
-        // Comments and test names are never dispensed (they block); literals,
-        // messages and code can be, with a reason (inline marker or list).
         const kind = hitKind(entry.file, entry.text);
-        if (kind !== 'comment' && kind !== 'test-name') {
+        const verdict = judgeLine(entry.text, kind);
+        if (verdict === null) {
+          return;
+        }
+        if (verdict.severity === 'quoted') {
+          result.quotedSkipped += 1;
+          return;
+        }
+        // Comments and test names are never dispensed (they block); a diacritic
+        // word in literals, messages and code can be, with a reason (inline marker
+        // or list). A warning needs no dispensation.
+        if (verdict.severity === 'block' && kind !== 'comment' && kind !== 'test-name') {
           const marker = EXCLUSIONS.allowMarker.exec(entry.text);
           if (marker) {
             result.allowed.push({ file: entry.file, line: entry.line, source: 'inline', reason: marker[1] });
@@ -827,15 +930,15 @@ export function lintRange({
             return;
           }
         }
-        candidates.push({ ...entry, kind });
+        candidates.push({ ...entry, kind, ...verdict });
       },
       onRemoved: () => {},
     }));
     result.scannedFiles = scannedFiles.size;
 
-    // Ownership: a candidate is a hit only when the commit that introduced its
+    // Ownership: a candidate is a finding only when the commit that introduced its
     // line at head is an own commit. A line that came in with a merged branch or
-    // with a candidate branch is counted in mergedInSkipped, never as a hit.
+    // with a candidate branch is counted in mergedInSkipped, never as a finding.
     const ownSet = new Set(commits);
     const owners = new Map();
     for (const entry of candidates) {
@@ -850,14 +953,16 @@ export function lintRange({
         result.mergedInSkipped += 1;
         continue;
       }
-      result.hits.push({
+      const finding = {
         file: entry.file,
         line: entry.line,
         commit: commit.slice(0, 12),
         kind: entry.kind,
-        word: polishWordOf(entry.text),
-        fragment: fragmentAround(entry.text, polishIndexOf(entry.text)),
-      });
+        severity: entry.severity,
+        word: entry.word,
+        fragment: fragmentAround(entry.text, entry.index),
+      };
+      (entry.severity === 'block' ? result.hits : result.warnings).push(finding);
     }
     return result;
   } finally {
@@ -913,11 +1018,21 @@ export function parseArgs(argv, env = {}) {
   return opts;
 }
 
-// Polish message for one hit: file, line, the word found, how to fix it, and how
-// to dispense it. Letters with diacritics are escapes (see POLISH_LETTERS).
+// Polish texts of the messages, with letters as escapes (see POLISH_LETTERS).
+const WHAT_DIACRITIC = 'Polskie znaki';
+const WHAT_PLAIN = 'Polskie s\u0142owo bez znak\u00F3w diakrytycznych';
+const WARN_PREFIX = 'Ostrze\u017Cenie, nie blokuje: ';
+
+// Polish message for one finding: file, line, the word found, how to fix it, and how
+// to dispense it (a block). A warning names the same things and says it does not block.
 export function hitMessage(hit) {
-  return `Polskie znaki (${KIND_LABEL[hit.kind]}) w nowej linii: "${hit.word}" w ` +
-    `${hit.file}:${hit.line}. Jak poprawi\u0107: napisz kod i komentarze po angielsku. ` +
+  const what = POLISH_DIACRITICS.test(hit.word) ? WHAT_DIACRITIC : WHAT_PLAIN;
+  const head = `${what} (${KIND_LABEL[hit.kind]}) w nowej linii: "${hit.word}" w ` +
+    `${hit.file}:${hit.line}.`;
+  if (hit.severity !== 'block') {
+    return `${WARN_PREFIX}${head} Nie wp\u0142ywa na wynik; napisz kod i komentarze po angielsku.`;
+  }
+  return `${head} Jak poprawi\u0107: napisz kod i komentarze po angielsku. ` +
     'Jak dopu\u015Bci\u0107 z powodem: dopisz na tej linii "i18n-allow: <pow\u00F3d>" ' +
     `albo wpis w ${EXCEPTION_LIST_FILE} (\u015Bcie\u017Cka, TAB, dok\u0142adny tekst linii, TAB, pow\u00F3d).`;
 }
@@ -954,7 +1069,6 @@ export function runCli(argv, env = process.env) {
       opts.ownBranch = currentBranchOf(opts.repo);
     }
     const result = lintRange(opts);
-    const level = opts.mode === 'error' ? 'error' : 'warning';
     const exitCode = result.hits.length > 0 && opts.mode === 'error' ? 1 : 0;
     if (opts.json) {
       return { exitCode, stdout: `${JSON.stringify({ mode: opts.mode, exitCode, ...result }, null, 2)}\n`, stderr: '' };
@@ -963,17 +1077,22 @@ export function runCli(argv, env = process.env) {
     for (const note of result.notes) {
       stdout += `note: ${note}\n`;
     }
-    for (const hit of result.hits) {
-      const message = hitMessage(hit);
-      stdout += `::${level} file=${escapeProperty(hit.file)},line=${hit.line},title=Nowy kod po polsku::${escapeData(message)}\n`;
-      stdout += `${hit.file}:${hit.line}: ${hit.kind}: ${hit.fragment}\n`;
+    for (const finding of [...result.hits, ...result.warnings]) {
+      const blocking = finding.severity === 'block';
+      const level = opts.mode === 'error' && blocking ? 'error' : 'warning';
+      const title = blocking ? 'Nowy kod po polsku' : 'Nowy kod po polsku (ostrze\u017Cenie)';
+      const message = hitMessage(finding);
+      stdout += `::${level} file=${escapeProperty(finding.file)},line=${finding.line},title=${title}::${escapeData(message)}\n`;
+      stdout += `${finding.file}:${finding.line}: ${finding.kind}: ${finding.fragment}\n`;
     }
     stdout +=
-      `new-code-en: ${result.hits.length} hit(s); ${result.inScopeAddedLines} in-scope added line(s) ` +
+      `new-code-en: ${result.hits.length} hit(s); ${result.warnings.length} warning(s); ` +
+      `${result.inScopeAddedLines} in-scope added line(s) ` +
       `in ${result.scannedFiles} file(s) checked; own commits ${result.ownCommits}; ` +
       `merges not linted ${result.mergesSkipped}; merged-in not counted ${result.mergedInSkipped}; ` +
       `moved ${result.movedSkipped}; ` +
-      `web-citations ${result.webSkipped}; allowed ${result.allowed.length}; mode=${opts.mode}\n`;
+      `web-citations ${result.webSkipped}; quoted ${result.quotedSkipped}; ` +
+      `allowed ${result.allowed.length}; mode=${opts.mode}\n`;
     return { exitCode, stdout, stderr: '' };
   } catch (err) {
     return { exitCode: 2, stdout: '', stderr: `${describeFailure(toLintError(err))}\n` };

@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import {
   ConfigError, EXCEPTION_LIST_FILE, EXCLUSIONS, LintError, RENAME_LIMIT, SCOPE_PATHSPECS, forEachLine,
   git as runGit, hitKind, outOfScopeReason, parseExceptionList, parseUnifiedDiff, rangeDiffArgs,
-  renamePartnerPathspecs, toLintError, unquoteGitPath,
+  renamePartnerPathspecs, toLintError, unquoteGitPath, blankQuoted, judgeLine,
 } from './check-new-code-en.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -524,6 +524,101 @@ test('B5 Polish stems next to the English exclusions still hit', () => {
   commit(repo, { 'tools/a.mjs': CLEAN_JS + '// bitwy\n' + '// Obsluga armii\n' + '// brakuje wpisu\n' }, 'polish'); // i18n-allow: test data, Polish words by design
   const json = lintJson(repo, ['--base', base]);
   assert.deepEqual(json.hits.map((hit) => hit.word), ['bitw', 'armi', 'brak']); // i18n-allow: test data, Polish words by design
+});
+
+// B5 round 2: an unaccented word blocks only as an ordinary word in a comment or a test name.
+test('B5 r2: an unaccented word in code or in a literal is a warning, so error mode still exits 0', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + 'export const koszt_armii = 1;\n' + 'const tag = "brak wpisu";\n' }, 'code and literal'); // i18n-allow: test data, Polish words by design
+  const run = lint(repo, ['--base', base, '--mode', 'error']);
+  assert.equal(run.code, 0);
+  assert.match(run.stdout, /^::warning file=tools\/a\.mjs,line=2,title=Nowy kod po polsku \(ostrze/m);
+  const json = lintJson(repo, ['--base', base]);
+  assert.deepEqual(json.hits, []);
+  assert.deepEqual(json.warnings.map((hit) => [hit.line, hit.kind, hit.severity]), [[2, 'code', 'warn'], [3, 'literal', 'warn']]);
+});
+
+test('B5 r2: a name in a comment (snake_case, call, path) is a warning; an ordinary word in the same file blocks', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, {
+    'tools/a.mjs': CLEAN_JS
+      + '// see koszt_armii and brakuje(x) and tools/brak.mjs\n' // i18n-allow: test data, Polish names by design
+      + '// wpis brak\n', // i18n-allow: test data, Polish word by design
+  }, 'names and a word');
+  const json = lintJson(repo, ['--base', base]);
+  assert.deepEqual(json.hits.map((hit) => [hit.line, hit.word]), [[3, 'brak']]); // i18n-allow: test data, Polish word by design
+  assert.deepEqual(json.warnings.map((hit) => [hit.line, hit.kind]), [[2, 'comment']]);
+});
+
+test('B5 r2: an unaccented word quoted in backticks in a comment is a warning, not a hit', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + '// nazwa `brak` z danych gry\n' }, 'quoted unaccented'); // i18n-allow: test data, Polish word by design
+  const json = lintJson(repo, ['--base', base]);
+  assert.deepEqual(json.hits, []);
+  assert.equal(json.warnings.length, 1);
+});
+
+test('B5 r2: diacritics quoted in backticks in a comment are not a hit; outside them the same comment blocks', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, {
+    'tools/a.mjs': CLEAN_JS
+      + '// Jednostka `W\u0142\u00F3cznik` z danych gry\n'
+      + '// Zasi\u0119g `W\u0142\u00F3cznik`\n'
+      + 'const unit = `W\u0142\u00F3cznik`;\n',
+  }, 'quoted diacritics');
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.quotedSkipped, 1);
+  assert.deepEqual(json.hits.map((hit) => [hit.line, hit.kind, hit.word]), [[3, 'comment', 'Zasi\u0119g'], [4, 'literal', 'W\u0142\u00F3cznik']]);
+});
+
+test('B5 r2: in a test name a plain unaccented word blocks, a name only warns', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/x.test.mjs': CLEAN_JS }, 'base');
+  commit(repo, {
+    'tools/x.test.mjs': CLEAN_JS
+      + "\u0074est('brak wpisu', () => {});\n" // i18n-allow: test data, Polish word by design
+      + "test('koszt_armii liczy', () => {});\n", // i18n-allow: test data, Polish name by design
+  }, 'test names');
+  const json = lintJson(repo, ['--base', base]);
+  assert.deepEqual(json.hits.map((hit) => [hit.line, hit.kind, hit.word]), [[2, 'test-name', 'brak']]);
+  assert.deepEqual(json.warnings.map((hit) => [hit.line, hit.kind]), [[3, 'test-name']]);
+});
+
+test('B5 r2 message: a plain unaccented hit is named as a plain word, a warning says it does not block', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + '// brak wpisu\n' + 'export const koszt_armii = 1;\n' }, 'plain and name'); // i18n-allow: test data, Polish word by design
+  const run = lint(repo, ['--base', base, '--mode', 'error']);
+  assert.equal(run.code, 1);
+  assert.match(run.stdout, /Polskie s\u0142owo bez znak\u00F3w diakrytycznych \(komentarz\)/);
+  assert.match(run.stdout, /^::warning file=tools\/a\.mjs,line=3,title=Nowy kod po polsku \(ostrze.*Ostrze.*nie blokuje/m);
+});
+
+test('B5 r2 judgeLine: ordinary words block, names and quoted words do not', () => {
+  assert.equal(judgeLine('// brak wpisu', 'comment').severity, 'block'); // i18n-allow: test data, Polish word by design
+  assert.equal(judgeLine('// Brak.', 'comment').severity, 'block'); // i18n-allow: test data, Polish word by design
+  assert.equal(judgeLine('// wiersz: Brak', 'comment').severity, 'block'); // i18n-allow: test data, Polish word by design
+  assert.equal(judgeLine('// liczBraki', 'comment').severity, 'warn'); // i18n-allow: test data, Polish name by design
+  assert.equal(judgeLine('// zob. obiekt.brak', 'comment').severity, 'warn'); // i18n-allow: test data, Polish word by design
+  assert.equal(judgeLine('// a-brak-b', 'comment').severity, 'warn'); // i18n-allow: test data, Polish word by design
+  assert.equal(judgeLine('// a::brak', 'comment').severity, 'warn'); // i18n-allow: test data, Polish word by design
+  assert.equal(judgeLine('// the brake is on', 'comment'), null);
+  assert.equal(judgeLine('const x = 1;', 'code'), null);
+  assert.equal(judgeLine('const tag = "brak";', 'literal').severity, 'warn'); // i18n-allow: test data, Polish word by design
+  assert.equal(blankQuoted('a `b` c'), 'a     c');
+});
+
+// B5 round 2: a test name blocks through its title only; an identifier on a fn line is code.
+test('B5 r2 judgeLine: a plain word in the title of test() blocks; a fn line identifier only warns', () => {
+  assert.equal(judgeLine("\u0074est('brak wpisu', () => {});", 'test-name').severity, 'block'); // i18n-allow: test data, Polish word by design
+  assert.equal(judgeLine('fn with_gracze(text: &str, gracze: Value) -> String {', 'test-name').severity, 'warn'); // i18n-allow: test data, Polish word by design
+  assert.equal(judgeLine("test('koszt_armii liczy', () => {});", 'test-name').severity, 'warn'); // i18n-allow: test data, Polish name by design
+  assert.equal(judgeLine("test('K2 mutacja', () => {}); const brak = 1;", 'test-name').severity, 'warn'); // i18n-allow: test data, Polish word by design
+  assert.equal(judgeLine("it('za\u017C\u00F3\u0142\u0107', () => {});", 'test-name').severity, 'block');
 });
 
 // B2: comments and test names block; a dispensation marker on them is ignored.
