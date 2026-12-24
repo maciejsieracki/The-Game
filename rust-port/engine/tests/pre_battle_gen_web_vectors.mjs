@@ -1,12 +1,14 @@
 // R-CLAUDE-R3D-D3-PREBATTLE-DTO-20261224: generator wektorów podglądu bitwy z KODU WEBA (pin 07d2fbd72).
 //
 // Wykonywane są prawdziwe funkcje z `gra/src/main.ts` (wycięte z drzewa składni TypeScript, bez przepisywania):
-// `openPlayerMapUnitAttackCore`, `launchIncomingMapFieldBattle` i `launchSiegeStormFromMap`, z całym ciągiem wywołań
+// `openPlayerMapUnitAttackCore` (scenariusz `marched`: `tryLaunchMarchAttack`), `launchIncomingMapFieldBattle` i `launchSiegeStormFromMap`, z całym ciągiem wywołań
 // (składy, moc, szanse, miejsce, rozbicie obrony, imię władcy). Obiekt `PreBattleInfo` jest przechwytywany w miejscu
 // wywołania `showPreBattle`. Moduły `gra/src/game`, `units`, `map` są ładowane z pinu. Odwołanie do nazwy, której
 // generator nie dostarcza, kończy się błędem (żadnych cichych atrap); wywołania czysto wizualne są na liście `NOOP`.
 // Etykiety właścicieli (`ownerDiploLabel`) to znaczniki `<owner:ID>`: ich treść ma własny port i testy
 // (`playable_owner_labels.rs`).
+//
+// `cityClick`: co web robi po kliknięciu heksu miasta z celem (`resolveEnemyCityClick`, `map/map-attack-city.ts:106`).
 //
 // Uruchomienie: node rust-port/engine/tests/pre_battle_gen_web_vectors.mjs [--pin <sha>] [--check]
 // Wynik: rust-port/engine/tests/pre_battle_vectors.json (`--check`: tylko porównanie z plikiem).
@@ -92,6 +94,7 @@ const FROM_MAIN = [
   'MUR_BONUS_PROC', 'MUR_KAMIENNY_BONUS_PROC', 'CYTADELA_BONUS_PROC', 'BASZTA_BONUS_PROC', 'PALISADA_BONUS_PROC',
   'cityDefenseBonusParams', 'FORTIFY_OBRONA_PROC_FIELD',
   'openPlayerMapUnitAttackCore', 'launchIncomingMapFieldBattle', 'launchSiegeStormFromMap',
+  'tryLaunchMarchAttack', 'openPlayerMapUnitAttack', 'playerIsAtWarWith',
   'preBattleSzanseAtkPct', 'preBattleSideFromRoster', 'preBattleUnitFromRuntime', 'cityDefenseBreakdownFor',
   'leaderNameForOwnerId', 'allPowerOwnerIds', 'fieldBattlePlaceInfo', 'terrainLabelPl',
   'collectBattleRoster', 'collectBarbarianAwareBattleRoster',
@@ -112,6 +115,7 @@ const mainCode = transpile(FROM_MAIN.map(name => declarations.get(name)).join('\
 
 const NOOP = new Set([
   'showHintMessage', 'hideSiegeMapPanel', 'hidePreBattle', 'syncUnitsRender', 'refreshFog', 'updateHud',
+  'clearPlannedMarch',
 ]);
 
 const units = readJson('gra/data/units.json');
@@ -181,6 +185,7 @@ function environment(s, capture) {
     areEnemyOwners: (a, b) => has(wars, a, b), hasAllianceDealBetween: (a, b) => has(allies, a, b),
     cityAtUnit: u => cities.find(c => c.q === u.q && c.r === u.r) ?? null,
     playerBattleAutomaticOnly: () => false,
+    currentVisible: () => ({ has: () => true }),
     loadDifficultyParams: (d, n) => ({ bonusWalka: d.aiParams[`trudnosc_poziom${n}_bonus_walka`].wartosc }),
     leaderNameFromPool: loadModule('gra/src/ui/leaderPortraits.ts').leaderNameFromPool,
     stackGroupIdOfAnchor: game('armyMerge').stackGroupIdOf,
@@ -208,9 +213,11 @@ function run(s) {
   const env = environment(s, capture);
   const f = new Function('__env', `with (__env) { return (function () { ${mainCode}
     return { openPlayerMapUnitAttackCore, launchIncomingMapFieldBattle, launchSiegeStormFromMap,
-      collectBarbarianAwareBattleRoster, structureDefenseBonusFor }; })(); }`)(env);
+      tryLaunchMarchAttack, collectBarbarianAwareBattleRoster, structureDefenseBonusFor, completedBuildingIdsForCity, unitAttackScore }; })(); }`)(env);
   const unit = id => env.units.find(u => u.id === String(id));
-  if (s.route === 'field') {
+  if (s.marched) {
+    f.tryLaunchMarchAttack(unit(s.unitId), String(s.targetId));
+  } else if (s.route === 'field') {
     f.openPlayerMapUnitAttackCore(unit(s.unitId), unit(s.targetId));
   } else if (s.route === 'incoming') {
     const [a, d] = [unit(s.unitId), unit(s.targetId)];
@@ -234,7 +241,16 @@ function run(s) {
       { side: role, terrain: info.teren, isChargeRound: false },
     ),
   });
-  return { ...info, atakujacy: side(info.atakujacy, 'attacker'), obronca: side(info.obronca, 'defender') };
+  const expected = { ...info, atakujacy: side(info.atakujacy, 'attacker'), obronca: side(info.obronca, 'defender') };
+  const target = s.route === 'field' ? unit(s.targetId) : null;
+  const clicked = s.route === 'incoming' ? undefined
+    : env.cities.find(c => (target ? c.q === target.q && c.r === target.r : c.id === String(s.cityId)));
+  if (!clicked) return { expected };
+  const cityClick = loadModule('gra/src/map/map-attack-city.ts').resolveEnemyCityClick({
+    city: clicked, selectedUnit: unit(s.unitId), units: env.units, playerOwnerId: 0,
+    attackScoreOf: f.unitAttackScore, getCompletedBuildingIds: f.completedBuildingIdsForCity,
+  }).kind;
+  return { expected, cityClick };
 }
 
 // ---- scenariusze (heks bitwy domyślnie (4,3)) ----
@@ -264,8 +280,8 @@ const SCENARIOS = [
     u(11, 1, 'Włócznik', 5, 3), u(12, 1, 'Procarz', 5, 3), u(13, 1, 'Taran', 5, 3), u(14, 1, 'Oszczepnik', 6, 3), u(15, 1, 'Wojownik', 8, 3),
     u(20, 2, 'Oszczepnik', 3, 4), u(21, 2, 'Wojownik', 4, 3), u(22, 2, 'Rydwan konny', 4, 2), u(24, 3, 'Wojownik', 4, 3)] },
   { ...base, name: 'przy-miescie', cities: [city({ q: 3, r: 3, built: [] })], units: [u(11, 1, 'Wojownik', 5, 3), u(21, 2, 'Wojownik', 4, 3)] },
-  { ...base, name: 'cel-w-miescie-bez-muru', terrain: { '4,3': 'wzgorza' }, cities: [city({ built: ['garnizon'] })], units: [u(11, 1, 'Wojownik', 5, 3), u(21, 2, 'Wojownik', 4, 3)] },
-  { ...base, name: 'cel-w-miescie-z-murem', terrain: { '4,3': 'wzgorza' }, cities: [city({ built: ['mury', 'baszta'] })], units: [u(11, 1, 'Wojownik', 5, 3), u(12, 1, 'Wojownik', 5, 3), u(21, 2, 'Wojownik', 4, 3)] },
+  { ...base, marched: true, name: 'cel-w-miescie-bez-muru', terrain: { '4,3': 'wzgorza' }, cities: [city({ built: ['garnizon'] })], units: [u(11, 1, 'Wojownik', 5, 3), u(21, 2, 'Wojownik', 4, 3)] },
+  { ...base, marched: true, name: 'cel-w-miescie-z-murem', terrain: { '4,3': 'wzgorza' }, cities: [city({ built: ['mury', 'baszta'] })], units: [u(11, 1, 'Wojownik', 5, 3), u(12, 1, 'Wojownik', 5, 3), u(21, 2, 'Wojownik', 4, 3)] },
   { ...base, name: 'przychodzacy-pole', route: 'incoming', difficulty: 'hard', unitId: 21, targetId: 11, units: [u(21, 2, 'Wojownik', 4, 3), u(22, 2, 'Łucznik', 4, 3), u(11, 1, 'Wojownik', 5, 3, { battlesSurvived: 2 })] },
   { ...base, name: 'przychodzacy-obrona-miasta', route: 'incoming', unitId: 21, targetId: 11, cities: [city({ owner: 1, name: 'Ateny', built: ['palisada'] })], units: [u(21, 2, 'Wojownik', 5, 3), u(22, 2, 'Włócznik', 5, 3), u(11, 1, 'Wojownik', 4, 3), u(12, 1, 'Łucznik', 4, 3)] },
   { ...storm, name: 'szturm-palisada', cities: [city()], units: [u(11, 1, 'Wojownik', 5, 3), u(12, 1, 'Wojownik', 5, 3), u(21, 2, 'Wojownik', 4, 3)] },
@@ -287,7 +303,7 @@ const chances = [];
 for (const [a, d] of [[0, 0], [0, 5], [5, 0], [-1, 3], [10, 10], [10, 5], [5, 10], [1, 199], [199, 1], [33.3, 66.6], [48.5, 51.5], [0.1, 1000]]) {
   chances.push({ mAtk: a, mDef: d, pct: game('auto-battle-power').autoBattleWinPct(a, d) });
 }
-const vectors = { pin: PIN, chances, scenarios: SCENARIOS.map(s => ({ input: s, expected: run(s) })), gapScenarios: GAP_SCENARIOS.map(s => ({ input: s, expected: run(s) })) };
+const vectors = { pin: PIN, chances, scenarios: SCENARIOS.map(s => ({ input: s, ...run(s) })), gapScenarios: GAP_SCENARIOS.map(s => ({ input: s, ...run(s) })) };
 const out = path.join(here, 'pre_battle_vectors.json');
 const textOut = `${JSON.stringify(vectors, null, 1)}\n`;
 if (process.argv.includes('--check')) {

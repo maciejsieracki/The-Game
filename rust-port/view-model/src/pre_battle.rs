@@ -45,7 +45,8 @@ pub const GAP_AUTO: &str = "autoRozstrzygniecie";
 /// zapytać: skład `incoming` liczy funkcja silnika, a most odmawia, żeby nie ujawniać cudzych sił na życzenie.
 pub const GAP_ATAK_PRZYCHODZACY: &str = "atakPrzychodzacy";
 /// Luka: miasto bez muru (web `planOpenCityFieldBattle`, `gra/src/battle/mapFieldBattle.ts:302`). Port nie ma rozkazu
-/// ataku na takie miasto; podgląd odmawia tą samą regułą co `StartSiegeStorm`.
+/// ataku na takie miasto; podgląd miasta odmawia tą samą regułą co `StartSiegeStorm`, a podgląd jednostki w mieście
+/// odsyła do miasta.
 pub const GAP_MIASTO_BEZ_MURU: &str = "miastoBezMuru";
 /// Luka: tryb „tylko automatyczna bitwa” (web `playerBattleAutomaticOnly`, `main.ts:33385`). Stan nie ma znacznika
 /// wersji `battleModeSettingVersion`, bez którego web nie ufa ustawieniu.

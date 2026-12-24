@@ -79,6 +79,10 @@ pub enum PreBattleError {
     TargetNotAvailable(u64),
     /// Cel dalej niż jeden heks (web `main.ts:31136`, `main.ts:32687`).
     NotAdjacent { unit_id: u64, target_id: u64 },
+    /// Cel stoi na heksie miasta, a atak nie kończy marszu na ten cel. Web kieruje klik w heks miasta zawsze do gałęzi
+    /// miasta (`main.ts:32509`, `resolveEnemyCityClick`, `gra/src/map/map-attack-city.ts:106`), nigdy do ataku na
+    /// jednostkę: front pyta wtedy o cel `city`.
+    TargetInCity { target_id: u64, city_id: u64 },
     /// Stos atakującego bez ruchu (web `stackCanMove`, `main.ts:32686`), a cel nie jest celem jego marszu.
     NoMovement(u64),
     /// Brak wojny z właścicielem celu (web `playerIsAtWarWith`, `main.ts:33397`).
@@ -96,6 +100,12 @@ impl std::fmt::Display for PreBattleError {
             Self::TargetNotAvailable(id) => write!(f, "target unit {id} is not available"),
             Self::NotAdjacent { unit_id, target_id } => {
                 write!(f, "unit {unit_id} is not adjacent to unit {target_id}")
+            }
+            Self::TargetInCity { target_id, city_id } => {
+                write!(
+                    f,
+                    "unit {target_id} stands in city {city_id}: the city is the target"
+                )
             }
             Self::NoMovement(id) => write!(f, "unit {id} has no movement left"),
             Self::NotAtWar { target_id } => {
@@ -991,13 +1001,27 @@ pub fn field_pre_battle(
     if !adjacent(selected, target) {
         return Err(PreBattleError::NotAdjacent { unit_id, target_id });
     }
-    // Atak kliknięciem wymaga ruchu stosu (`main.ts:32686`); atak po dojściu marszem już nie (`main.ts:31132`).
+    // Atak po dojściu marszem (`tryLaunchMarchAttack`, `main.ts:31132`) omija bramki kliknięcia: miasto i ruch stosu.
     let marched = state
         .march_attack_targets
         .iter()
         .any(|(unit, goal)| unit.get() == unit_id && goal.get() == target_id);
-    if !marched && !stack_can_move(state, unit_id) {
-        return Err(PreBattleError::NoMovement(unit_id));
+    if !marched {
+        // Klik w heks miasta kończy się w gałęzi miasta (`main.ts:32509-32667`).
+        let hex = (target.q, target.r);
+        let city = state.cities.iter().find(|c| {
+            let (q, r) = (i64::from(c.position.x()), i64::from(c.position.y()));
+            (q, r) == hex
+        });
+        if let Some(city) = city {
+            return Err(PreBattleError::TargetInCity {
+                target_id,
+                city_id: city.id.get(),
+            });
+        }
+        if !stack_can_move(state, unit_id) {
+            return Err(PreBattleError::NoMovement(unit_id));
+        }
     }
     if !at_war(state, me, target.owner_id)? {
         return Err(PreBattleError::NotAtWar { target_id });

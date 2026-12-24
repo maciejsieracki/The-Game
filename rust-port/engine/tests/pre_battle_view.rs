@@ -21,9 +21,9 @@ use civ_engine::domain::diplomacy::{
     ActiveDeal, CivilizationPair, Relation, RelationStatus, TreatyKind,
 };
 use civ_engine::domain::playable::{
-    PlayableAiOwner, PlayableCity, PlayableGame, PlayableHexImprovement, PlayablePlayer,
-    PlayableReplaceUnit, PlayableSiegeMachineKind, PlayableStartPlan, PlayableState,
-    PlayableTerrain, PlayableUnit, PlayableUnitKind,
+    PlayableAiOwner, PlayableCity, PlayableFort, PlayableFortKind, PlayableGame,
+    PlayableHexImprovement, PlayablePlayer, PlayableReplaceUnit, PlayableSiegeMachineKind,
+    PlayableStartPlan, PlayableState, PlayableTerrain, PlayableUnit, PlayableUnitKind,
 };
 use civ_engine::domain::playable_owner_labels::PlayableOwnerLabel;
 use civ_engine::domain::pre_battle_view::{
@@ -221,6 +221,13 @@ fn state_of(s: &Value) -> PlayableState {
                 parametry_bonus_proc: u["parametryBonusProc"].as_f64(),
                 ..PlayableReplaceUnit::default()
             },
+        );
+    }
+    // Atak kończący marsz (web `tryLaunchMarchAttack`, `main.ts:31132`).
+    if s["marched"] == true {
+        state.march_attack_targets.insert(
+            UnitId::new(id(&s["unitId"])),
+            UnitId::new(id(&s["targetId"])),
         );
     }
     state
@@ -530,6 +537,138 @@ fn ask_city(unit_id: u64, city_id: u64) -> EngineCommand {
         unit_id,
         target: PreBattleTarget::City { city_id },
     }
+}
+
+/// Cel na heksie obcego miasta: web kieruje klik do miasta (`cityClick` z wykonanego `resolveEnemyCityClick`), więc
+/// podgląd jednostki odmawia, z murem i bez. Wyjątek: atak kończący marsz na ten cel.
+#[test]
+fn a_unit_inside_a_foreign_city_is_not_a_field_target() {
+    let vectors = vectors();
+    for (name, click) in [
+        ("cel-w-miescie-z-murem", "attack_choice"),
+        ("szturm-garnizon-i-milicja", "attack_choice"),
+        ("cel-w-miescie-bez-muru", "field_battle"),
+    ] {
+        let case = list(&vectors["scenarios"])
+            .iter()
+            .find(|c| c["input"]["name"] == name)
+            .expect(name);
+        assert_eq!(case["cityClick"], click, "{name}: the web acts on the city");
+        let mut state = state_of(&case["input"]);
+        state.march_attack_targets.clear();
+        assert_eq!(
+            field(&state, 11, 21),
+            Err(PreBattleError::TargetInCity {
+                target_id: 21,
+                city_id: 900
+            }),
+            "{name}"
+        );
+        let error = send(&mut game_bridge(state.clone()), ask_unit(11, 21)).expect_err(name);
+        assert_eq!(error.code, BridgeErrorCode::EngineRejected, "{name}");
+        assert_eq!(
+            error.message, "get_pre_battle: unit 21 stands in city 900: the city is the target",
+            "{name}"
+        );
+
+        // Pytanie o miasto: szturm z murem, odmowa rozkazu bez muru (luka `miastoBezMuru`).
+        let city = send(&mut game_bridge(state.clone()), ask_city(11, 900));
+        if click == "attack_choice" {
+            assert!(city.expect(name).response.pre_battle.is_some(), "{name}");
+        } else {
+            let refused = city.expect_err(name);
+            let ordered = send(&mut game_bridge(state.clone()), storm(900, 11)).expect_err(name);
+            assert!(refused.siege_battle.is_some(), "{name}");
+            assert_eq!(refused, ordered, "{name}");
+        }
+
+        // Marsz na inny cel nie otwiera miasta; marsz na ten cel tak.
+        let march = |target: u64| {
+            let mut marched = state.clone();
+            marched
+                .march_attack_targets
+                .insert(UnitId::new(11), UnitId::new(target));
+            send(&mut game_bridge(marched), ask_unit(11, 21))
+        };
+        march(77).expect_err(name);
+        assert!(march(21).expect(name).response.pre_battle.is_some());
+    }
+}
+
+/// Prawdziwa gra nie ma etykiety człowieka w `owner_labels`, więc jego `civLabel` to nazwa cywilizacji.
+#[test]
+fn the_human_without_an_owner_label_is_named_by_the_civilization() {
+    let game = PlayableGame::new(StartGameParams::default()).expect("start");
+    assert!(!game.state().owner_labels.is_empty());
+    assert!(game
+        .state()
+        .owner_labels
+        .iter()
+        .all(|l| l.owner_id != HUMAN));
+
+    for name in ["rowne-sily", "przychodzacy-pole", "szturm-palisada"] {
+        let s = scenario(name);
+        let mut state = state_of(&s);
+        state.owner_labels.retain(|l| l.owner_id != HUMAN);
+        let dto = preview(&s, &state).expect(name);
+        let (human, ai) = if name == "przychodzacy-pole" {
+            (dto.defender, dto.attacker)
+        } else {
+            (dto.attacker, dto.defender)
+        };
+        assert_eq!(human.owner_id, 1, "{name}");
+        assert_eq!(human.civ_label.as_deref(), Some("Grecy"), "{name}");
+        assert_eq!(ai.civ_label.as_deref(), Some("<owner:2>"), "{name}");
+    }
+}
+
+/// Fort i posterunek z `state.forts` liczą się jak wpis w `improvements` (te same odpowiedzi co wektory weba).
+#[test]
+fn forts_kept_in_the_state_give_the_web_structure_bonus() {
+    for (name, kind) in [
+        ("wzgorza-i-fort", PlayableFortKind::Fort),
+        ("posterunek", PlayableFortKind::Posterunek),
+    ] {
+        let s = scenario(name);
+        let state = state_of(&s);
+        let expected = preview(&s, &state).expect(name);
+        let mut bare = state.clone();
+        bare.map.improvements.clear();
+        let mut forts = bare.clone();
+        forts.forts = vec![PlayableFort {
+            q: 4,
+            r: 3,
+            owner_id: PlayerId::new(2),
+            kind,
+            contested_useless: None,
+            built_at_turn: None,
+            seq: None,
+        }];
+        assert_eq!(preview(&s, &forts).expect(name), expected, "{name}");
+        assert_ne!(
+            preview(&s, &bare).expect(name).attacker_win_pct,
+            expected.attacker_win_pct,
+            "{name}: the structure matters"
+        );
+    }
+}
+
+/// Las stanu to nakładka na równinie (web czyta `terenBazowy`), więc nie daje premii obronnej.
+#[test]
+fn a_target_in_a_forest_fights_on_the_plain() {
+    let s = scenario("rowne-sily");
+    let plain = state_of(&s);
+    let mut forest = plain.clone();
+    forest
+        .map
+        .tiles
+        .iter_mut()
+        .find(|t| t.position == PositionDto::new(4, 3))
+        .expect("tile")
+        .terrain = PlayableTerrain::Forest;
+    let dto = preview(&s, &forest).expect("forest");
+    assert_eq!(dto.terrain, "rownina");
+    assert_eq!(dto, preview(&s, &plain).expect("plain"));
 }
 
 fn storm(city_id: u64, unit_id: u64) -> EngineCommand {

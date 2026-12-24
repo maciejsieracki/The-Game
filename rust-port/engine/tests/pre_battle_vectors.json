@@ -1971,6 +1971,7 @@
     ],
     "unitId": 11,
     "targetId": 21,
+    "marched": true,
     "name": "cel-w-miescie-bez-muru",
     "units": [
      {
@@ -2053,7 +2054,8 @@
       "typ": "pos"
      }
     ]
-   }
+   },
+   "cityClick": "field_battle"
   },
   {
    "input": {
@@ -2098,6 +2100,7 @@
     ],
     "unitId": 11,
     "targetId": 21,
+    "marched": true,
     "name": "cel-w-miescie-z-murem",
     "units": [
      {
@@ -2196,7 +2199,8 @@
       "typ": "pos"
      }
     ]
-   }
+   },
+   "cityClick": "attack_choice"
   },
   {
    "input": {
@@ -2633,7 +2637,8 @@
       "typ": "pos"
      }
     ]
-   }
+   },
+   "cityClick": "attack_choice"
   },
   {
    "input": {
@@ -2809,7 +2814,8 @@
       "typ": "pos"
      }
     ]
-   }
+   },
+   "cityClick": "attack_choice"
   },
   {
    "input": {
@@ -2979,7 +2985,8 @@
       "typ": "pos"
      }
     ]
-   }
+   },
+   "cityClick": "attack_choice"
   },
   {
    "input": {
@@ -3131,7 +3138,8 @@
       "typ": "pos"
      }
     ]
-   }
+   },
+   "cityClick": "attack_choice"
   },
   {
    "input": {
@@ -3304,7 +3312,8 @@
       "typ": "pos"
      }
     ]
-   }
+   },
+   "cityClick": "attack_choice"
   }
  ],
  "gapScenarios": [

@@ -168,6 +168,7 @@ pub enum EngineCommand {
     /// pin `07d2fbd72`): jednostka `unit_id` aktywnego fotela atakuje `target`. Odpowiedź: `State` (stan bez zmian) oraz
     /// `preBattle`; bez `StateChanged`, bez losowania. Niedozwolony cel: `engine_rejected`; dla miasta te same bramki i
     /// ten sam typowany błąd `siegeBattle` co [`EngineCommand::StartSiegeStorm`], w trakcie bitwy oblężniczej odmowa.
+    /// Jednostka stojąca w mieście: odmowa, trzeba pytać o miasto (wyjątek: cel zapisanego marszu z atakiem).
     /// Cel ukryty we mgle daje tę samą odmowę co nieistniejący. Atak przychodzący i „Auto”: luki w `gaps`.
     /// Addytywne: `CONTRACT_VERSION` zostaje 1.
     GetPreBattle {
@@ -273,7 +274,7 @@ pub enum EngineCommand {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum PreBattleTarget {
-    /// Obca jednostka na sąsiednim heksie (web `openPlayerMapUnitAttack`, `main.ts:33396`).
+    /// Obca jednostka na sąsiednim heksie poza miastem (web `openPlayerMapUnitAttack`, `main.ts:33396`).
     Unit { unit_id: u64 },
     /// Miasto z murem: szturm (web `launchSiegeStormFromMap`, `main.ts:36799`).
     City { city_id: u64 },
