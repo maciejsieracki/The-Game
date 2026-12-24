@@ -514,16 +514,25 @@ function loadNewGamePrefs(): void {
   }
 }
 
+// Set by a world-type change until the new land share is resolved. The prefs saved at the click still hold the
+// previous world type's share, so the next sync writes the resolved value to the prefs once more.
+let landFractionPrefsResavePending = false;
+
 function syncAdvLandFromWorldType(): void {
   if (advOpts.landFractionCustom) return;
   const worldLabel = settingValue('world_type') || 'Kontynenty';
   advOpts.landFractionPercent = defaultLandFractionPercentForTyp(typSwiataFromMenuLabel(worldLabel));
+  if (landFractionPrefsResavePending) {
+    landFractionPrefsResavePending = false;
+    markNewGamePrefsDirtyAndSave();
+  }
 }
 
 /** Zmiana typu świata → domyślny udział lądu per typ (chyba że gracz znów ruszy suwak). */
 function resetAdvLandOnWorldTypeChange(): void {
   // The exact Rust default is applied after the next asynchronous query snapshot arrives.
   advOpts.landFractionCustom = false;
+  landFractionPrefsResavePending = true;
 }
 
 function landFractionOptLabels(): string[] {

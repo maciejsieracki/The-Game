@@ -158,7 +158,7 @@ test('M4: onlyPortCount portDomUI3B podniesiony o 1 czerwieni WYŁĄCZENIA z naz
     });
     const r = runVerifier(ctx);
     assert.notEqual(r.code, 0);
-    assert.match(r.out, /WYŁĄCZENIA src\/ui\/newGameFlow\.ts \(portDomUI3B\): onlyPortCount=506 ≠ wpisów onlyPort 505/);
+    assert.match(r.out, /WYŁĄCZENIA src\/ui\/newGameFlow\.ts \(portDomUI3B\): onlyPortCount=515 ≠ wpisów onlyPort 514/);
   } finally {
     restore(ctx);
     rmSync(ctx.dir, { recursive: true, force: true });
@@ -219,7 +219,7 @@ test('M8: linia onlyPort bez klasy (skrócona onlyPortKlasa) czerwieni UZASADNIE
     });
     const r = runVerifier(ctx);
     assert.notEqual(r.code, 0);
-    assert.match(r.out, /UZASADNIENIE src\/ui\/newGameFlow\.ts \(portDomUI3B\): onlyPortKlasa ma 504 wpisów, onlyPort 505/);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/newGameFlow\.ts \(portDomUI3B\): onlyPortKlasa ma 513 wpisów, onlyPort 514/);
   } finally {
     restore(ctx);
     rmSync(ctx.dir, { recursive: true, force: true });
