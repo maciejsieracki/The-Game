@@ -1507,3 +1507,16 @@ ring is a transparent object, so `WEB_COMPARE_WRONG_RELATION` sets `webOnlyAllow
 this scene. `WEB_COMPARE_WRONG_SIGNS=1` (medallion of the next owner): the medallions of
 all six players fail (SSIM 0.3828-0.8369 medium, 0.3832-0.8349 high);
 `WEB_COMPARE_DROP_OBJECT=1`: model, frame and medallion of the first unit fail.
+
+Why ring@0#right is so close to the threshold in medium (measured,
+R-CLAUDE-R3D-D1-JEDNOSTKI-KOLOR-20261224 round 2): of its 625 pixels 11 differ by more
+than 8 levels, all on the edge between the dark field of the unit and the light field
+next to it, (118, 165, 62) in the web and (53, 115, 28) in Rust; no pixel of the ring
+does. The edge of the field runs under the place of the war ring, so no box can
+hold both rings without it. Tried: one 8 x 8 window on the outer rim of the owner ring
+has no edge in it (worst SSIM 0.97 in high), but with the relation swapped the peace and
+no contact owners then pass; a quarter of the way to the war ring the swap is caught for
+all five owners, but one row of the edge is inside and ring@0#right drops to 0.4200. The
+25 x 25 box stays: it catches both, and one row of the edge costs it less. Other
+positions and camera distances only move the same effect to another ring. If a new
+version of Mesa or SwiftShader makes this ROI fail, look at that edge first.
