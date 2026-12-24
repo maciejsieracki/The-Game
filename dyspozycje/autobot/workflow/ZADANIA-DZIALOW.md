@@ -201,7 +201,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 4. M07E1 — dokończenie M07E1 (jeśli niedomknięte).  ✅ ZROBIONE przed działem D4, potwierdzone przez FC poz. 1 2026-12-23: na wip 0f7e9f60d, b812be34e
 5. M18 — moduł M18 wg planu.  ✅ ZROBIONE przed działem D4, potwierdzone przez FC poz. 1 2026-12-23: na wip 7404302d1, 09d087b3e
 6. GENOPTS-GENERATE — pełne genOpts → generate_map (wszystkie opcje z kreatora jak web).  ✅ ZROBIONE 2026-12-23 FC PASS (runda 2) na wip 552b823b9, -fc rust-port-wip/claude-d4-genopts-generate-fc@d3f913b66
-7. TERENY-8 — [OPUS/low] 8 terenów w PlayableTerrain + forest, migracja „Forest” (Q54 / MAPGEN-E1).  ▶ W TOKU od 2026-12-23 14:38 UTC, runda 2 po FC r1 PASS-WITH-NOTES (dołączone wip, testy i wektory podświetlenia) R-CLAUDE-D4-TERENY-8-20261223
+7. TERENY-8 — [OPUS/low] 8 terenów w PlayableTerrain + forest, migracja „Forest” (Q54 / MAPGEN-E1).  ▶ W TOKU runda 3 (FC r2 PASS-WITH-NOTES; dostosowanie do wycinki lasu D6-21 i kolejki D6-29a po dołączeniu wip) R-CLAUDE-D4-TERENY-8-20261223
 8. RZEKI-ZLOZA-PLONY — [OPUS/low] wpływ rzek/złóż na plony i ruch jak web (MAPGEN-D2-B). Bez zapisu gliny/koni w stanie i bez ery złóż: to poz. 21 i 22.
 9. WIOSKI-ZDEJMOWANIE — [OPUS/low] zdejmowanie wiosek przy generacji/starcie jak web. Bez marszu AI do wiosek: to poz. 23.
 10. CIV-PM-COUNT — [OPUS/low] civTypesCount/cityStatesCount przekazane do generatora jak web. + „Trudność miast-państw: Wyłączone” ma blokować powstanie PM jak web (uwaga STAN-MAPGEN).
@@ -213,7 +213,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 16. PLAN-P6-25 — aktualizacja numerów linii tabeli mapgen w planie (dokument).  ✅ ZROBIONE 2026-12-23 FC PASS (runda 2) na wip 2bd7c4077, -fc rust-port-wip/claude-d4-plan-p6-25-fc@7e79a51c4
 17. KONTYNENTY-WYSPY — [OPUS/low] tryby lądu (landFraction/worldDensity) — porównanie z webem dla skrajnych wartości.  ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES (runda 1) na wip f0cbb6f40, -fc rust-port-wip/claude-d4-kontynenty-wyspy-fc@515a41125
 18. BIOMY-KLIMAT — [OPUS/low] rozkład biomów/klimatu vs web (statystyka na seedach).  ✅ ZROBIONE 2026-12-24 FC PASS (runda 1) na wip 8c3742085, -fc rust-port-wip/claude-d4-biomy-klimat-fc@3aafa9b3e
-19. ZLOZA-ROZKLAD — [OPUS/low] rozkład złóż vs web (statystyka na seedach).  FC PASS r1 2026-12-24, trwają bramki przed -fc; R-CLAUDE-D4-ZLOZA-ROZKLAD-20261224
+19. ZLOZA-ROZKLAD — [OPUS/low] rozkład złóż vs web (statystyka na seedach).  FC PASS r1 2026-12-24, trwają bramki przed -fc; R-CLAUDE-D4-ZLOZA-ROZKLAD-20261224  ✅ ZROBIONE 2026-12-24 FC PASS (r1) -fc rust-port-wip/claude-d4-zloza-rozklad-fc@0011b1844
 20. RAPORT-PARYTET-MAPGEN — [OPUS/low] końcowy raport parytetu generatora (tabela modułów, seedy, hash).
 21. ZLOZA-NAKLADKA-STAN — [OPUS/low] złoża zapisane w webie tylko w nakładce (glina, konie; ok. 25% złóż) trafiają do stanu sesji, sejwu i mapy 3D jak web (luka L5 ze STAN-MAPGEN; po poz. 6, przed 8).
 22. ZLOZA-ERA-META — [OPUS/low] ensureDepositEraMeta po generacji jak web main.ts:44973: cyna bez zlozeMinEra dostaje erę, także w danych dla renderu (luka L8; po poz. 6).
