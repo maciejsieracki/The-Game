@@ -59,3 +59,11 @@ STAŁA DYSPOZYCJA WŁAŚCICIELA (2026-12-24): zanim zgłosisz pytanie lub DECISI
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-nowa-gra-blad-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/5 (2026-12-24)
+Runda 1: Final Control PASS na 310080a20d. Powód rundy 2: npm run harness:i18n:mutate (krok frontend-v2.yml) kończy się kodem 2: „M24: BŁĄD MUTACJI — podmiana trafia 0 razy w src/main.ts”, bo ten temat przeniósł zdjęcie blokady startLock do closeWizard. Na czystym wip 35f34c28a bramka ma kod 0.
+Gałąź ma już scalony wip 35f34c28a (commit ab1ef6de6f7b2f5feff588f4eeee5497a31f80cb). Runda od Obrony, potem Final Control.
+ALLOWLISTA dodatkowo: src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs (tylko miejsce podmiany mutacji, których tekst źródłowy zmienił ten temat; opis i cel mutacji bez zmian).
+Dodatkowe kryteria:
+9. M24 znów usuwa zdjęcie blokady przy anulowaniu kreatora i czerwieni ten sam test co przedtem („the start screen is inert while the wizard is open; cancelling releases it”). Liczba mutacji nie spada. npm run harness:i18n:mutate: kod 0.
+10. Wszystkie kroki frontend-v2.yml, które da się uruchomić w kontenerze, zielone na tej gałęzi; lista z wynikiem albo powodem braku.
