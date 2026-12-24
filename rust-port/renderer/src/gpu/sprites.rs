@@ -279,6 +279,7 @@ impl SpriteDraw {
             },
             render_order: self.render_order,
             sort_center: None,
+            sort_point: Some([origin.x, origin.y, origin.z]),
         }
     }
 }

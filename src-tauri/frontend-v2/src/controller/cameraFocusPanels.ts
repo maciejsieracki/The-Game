@@ -223,6 +223,12 @@ export interface CameraFocusPanels {
   refresh(apply: (state: FocusSessionState, rendered: RenderSessionSnapshot) => void): Promise<void>;
   /** Web `dismissToolbarSidePanels` (`:7146`). */
   hideLists(): void;
+  /**
+   * A press on the map of the 3D window: web `bindHudPanelOutsideDismiss` (`ui/hudPanelDismiss.ts`), whose
+   * `pointerdown` cannot reach this window. The news may come late; a press from before the player opened the list
+   * leaves the list open. Reads nothing from the engine.
+   */
+  mapPressed(): void;
   /** Texts again after a language change. */
   redraw(): void;
 }
@@ -288,7 +294,16 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
     toolbar.el.querySelectorAll<HTMLElement>('.tb:not([data-act="army"])').forEach((b) => { b.style.visibility = 'hidden'; });
   };
 
+  /**
+   * The last click on the army medallion. A press on the map takes the focus from this window, so while this window has
+   * kept it since that click (`left` = false), every press reported now is older than the click.
+   */
+  let asked = { left: true, dismissed: false };
+  window.addEventListener('blur', () => { asked.left = true; });
+
   const toggleArmyList = (): void => {
+    const click = { left: false, dismissed: false };
+    asked = click;
     void enqueue(async (current) => {
       await stateAfter(current, { kind: 'clear_selection' }); // `:26675`
       if (current !== view) return;
@@ -302,6 +317,7 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
       current.rendered = rendered;
       current.minimapData = minimapData(rendered);
       current.minimap.update();
+      if (click.dismissed) return; // the map was pressed while the engine was answering
       current.armies.show();
       drawToolbar(current);
     });
@@ -399,6 +415,11 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
       });
     },
     hideLists() { view?.armies.hide(); },
+    mapPressed() {
+      if (!asked.left && document.hasFocus()) return;
+      asked.dismissed = true;
+      view?.armies.hide();
+    },
     redraw() {
       if (!view) return;
       view.minimap.update();

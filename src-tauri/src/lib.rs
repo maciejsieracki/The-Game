@@ -5,13 +5,9 @@
 //! A real Tauri crate should depend on the engine crate as `civ_engine` and call
 //! [`run`] from its binary entry point.
 
-// Wąski wyjątek (R-CLAUDE-D5-FMT-CLIPPY-WSZYSTKIE-20261223): bridge.rs należy do
-// rust-port/engine i jest tu włączony przez #[path]. Jego `AtomicU64::try_update`
-// (stabilne od 1.95) łamie deklarowany rust-version = 1.77.2 tego crate'a. Trwała
-// poprawka (pętla compare_exchange w engine albo zmiana rust-version) jest poza
-// allowlistą tematu i wymaga decyzji właściciela. Lint jest wyciszony tylko dla
-// tego modułu, nie dla całego crate'a.
-#[allow(clippy::incompatible_msrv)]
+// bridge.rs belongs to rust-port/engine and is included here via #[path]. It uses
+// only std APIs available on this crate's rust-version (1.88), so no MSRV lint
+// waiver is needed.
 #[path = "../../rust-port/engine/src/bridge.rs"]
 pub mod bridge;
 #[cfg(feature = "gpu3d")]
@@ -22,8 +18,8 @@ pub mod settings;
 use std::sync::{Arc, Mutex};
 
 use bridge::{
-    BridgeError, BridgeRequest, BridgeResponse, BridgeResult, CivEngineAdapter, EngineBridge,
-    EngineCommand,
+    BridgeDispatch, BridgeError, BridgeRequest, BridgeResponse, BridgeResult, CivEngineAdapter,
+    EngineBridge, EngineCommand,
 };
 use civ_client::{
     ClientError, MapDetailQuality, RenderClient, RenderFramePayload, RenderMapPayload,
@@ -192,6 +188,25 @@ struct RenderSessionSnapshot {
     frame: RenderFramePayload,
 }
 
+/// Runs one request. `siege` gets the answer of a siege battle command
+/// (`true` = `SkipSiegeBattle`) while the engine is still locked: the order of
+/// the calls is the order of the engine.
+fn handle_request(
+    engine: &Mutex<EngineBridge<CivEngineAdapter>>,
+    request: BridgeRequest,
+    siege: impl FnOnce(bool, &BridgeResponse),
+) -> Result<BridgeDispatch, BridgeError> {
+    let skip = matches!(request.command, EngineCommand::SkipSiegeBattle);
+    let mut engine = engine
+        .lock()
+        .map_err(|_| BridgeError::internal("engine state lock is poisoned"))?;
+    let dispatch = engine.handle(request)?;
+    if dispatch.response.siege_battle.is_some() {
+        siege(skip, &dispatch.response);
+    }
+    Ok(dispatch)
+}
+
 /// The only command the frontend invokes.  Mutating commands return a snapshot
 /// and emit `engine_state_changed`; `get_state` returns a snapshot without an
 /// event.  The request id is echoed in both response and event for correlation.
@@ -201,13 +216,13 @@ fn engine_command<R: Runtime>(
     state: State<'_, EngineStateHandle>,
     request: BridgeRequest,
 ) -> Result<BridgeResponse, BridgeError> {
-    let dispatch = {
-        let mut engine = state
-            .0
-            .lock()
-            .map_err(|_| BridgeError::internal("engine state lock is poisoned"))?;
-        engine.handle(request)?
-    };
+    let dispatch = handle_request(&state.0, request, |skip, response| {
+        // Feature `gpu3d`: the native 3D window shows and runs the siege battle.
+        #[cfg(feature = "gpu3d")]
+        gpu3d::siege_answer(&app, skip, response);
+        #[cfg(not(feature = "gpu3d"))]
+        let _ = (skip, response);
+    })?;
 
     for event in &dispatch.events {
         app.emit(event.channel(), event)

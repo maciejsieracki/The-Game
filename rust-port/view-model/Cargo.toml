@@ -2,7 +2,7 @@
 name = "civ-view-model"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.87"
+rust-version = "1.88"
 description = "Render view model (DTO) between civ-engine (producer) and civ-renderer / webview UI (consumers); types only (R-RUSTPORT-P4-1A-VIEW-TYPES-Q1)"
 publish = false
 

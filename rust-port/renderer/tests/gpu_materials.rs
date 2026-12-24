@@ -194,6 +194,7 @@ fn batch(
         material: m,
         render_order: 0,
         sort_center: None,
+        sort_point: None,
     }
 }
 

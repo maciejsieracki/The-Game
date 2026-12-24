@@ -1068,7 +1068,7 @@ function cityEconMiniSkarbiec(
     ], grid);
   }
   h += '</div>';
-  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-do-skarbca-2')}" ${i18nT('edpl-wplyw-miasta-po-suwakach')}</div>`;
+  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-do-skarbca-2')} ${i18nT('edpl-wplyw-miasta-po-suwakach')}</div>`;
   return h;
 }
 
@@ -1233,7 +1233,7 @@ function renderSkarbiecSection(
     + `<div style="text-align:right">${treasuryBalanceSignedTxt(sumUtrz)}</div></div>`;
   h += '</div>';
 
-  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-do-skarbca-2')}" ${i18nT('edpl-wplyw-miasta-po-suwakach-2')} `
+  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-do-skarbca-2')} ${i18nT('edpl-wplyw-miasta-po-suwakach-2')} `
     + /*q'*/`${i18nT('edpl-budynkow-zloto-i-wojska')} `
     + /*q'*/`${i18nT('edpl-z-magazynu-panstwa-1')} `
     + /*q'*/`${i18nT('edpl-per-miasto-w-tabeli')}</div>`;
@@ -1330,7 +1330,7 @@ function cityEconMiniPraca(rows: EmpireDetailSnap['cityEcon'], upkeep?: number):
   const grid = '1fr 1fr 1fr';
   let h = `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-do-puli'), i18nT('edpl-do-budynkow')], grid)}`;
   for (const c of rows) h += miniRow([esc(c.name), signedTxt(c.pracaPula), signedTxt(c.pracaBudynki)], grid);
-  h += /*q'*/`</div><div class="civ-emp-foot">${i18nT('edpl-do-puli-2')}" ${i18nT('edpl-trafia-do-globalnej-puli')}" ${i18nT('edpl-zasila-kolejke-w-miescie')}</div>`;
+  h += /*q'*/`</div><div class="civ-emp-foot">${i18nT('edpl-do-puli-2')} ${i18nT('edpl-trafia-do-globalnej-puli')} ${i18nT('edpl-zasila-kolejke-w-miescie')}</div>`;
   if (upkeep && upkeep > 0) {
     h += `<div class="civ-emp-foot">${i18nT('edpl-ulepszenia-utrzymanie-upkeep-p', { upkeep: String(Math.round(upkeep)), upkeepNum: Math.round(upkeep) })}</div>`;
   }
@@ -1482,7 +1482,7 @@ function renderPracaSection(
     + `<div style="text-align:right">${signedTxt(tblSumBud)}</div></div>`;
   h += '</div>';
 
-  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-do-puli-2')}" ${i18nT('edpl-trafia-do-globalnej-puli')}" ${i18nT('edpl-zasila-kolejke-w-miescie')}</div>`;
+  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-do-puli-2')} ${i18nT('edpl-trafia-do-globalnej-puli')} ${i18nT('edpl-zasila-kolejke-w-miescie')}</div>`;
   if (upkeep > 0) {
     h += `<div class="civ-emp-foot">${i18nT('edpl-ulepszenia-utrzymanie-upkeep-p', { upkeep: String(upkeep), upkeepNum: upkeep })}</div>`;
   }
@@ -1830,7 +1830,7 @@ function renderReligiaSection(religion: EmpireDetailSnap['religion']): string {
   h += '</div>';
 
   h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-pelne-rozbicie-per-miasto')} `
-    + /*q'*/`${i18nT('edpl-efekty-2')}" — ${i18nT('edpl-bonusy-religii-panstwa-aktywne')}</div>`;
+    + /*q'*/`${i18nT('edpl-efekty-2')} — ${i18nT('edpl-bonusy-religii-panstwa-aktywne')}</div>`;
   h += '</div>';
   return h;
 }
@@ -1991,12 +1991,12 @@ export function cityMiastaMiniDetail(
     + /*q'*/`${i18nT('edpl-zywnosc-bilans-lokalny-miasta')} · `
     + /*q'*/`${i18nT('edpl-wzrost-szacowany-wzrostu-ludno')} · `
     + /*q'*/`${i18nT('edpl-surowce-zapotrzebowanie-surowc')} `
-    + /*q'*/`${i18nT('edpl-bez-klamrowania-do-zapasu')}" ${i18nT('edpl-nizej-obywatele')} `
+    + /*q'*/`${i18nT('edpl-bez-klamrowania-do-zapasu')} ${i18nT('edpl-nizej-obywatele')} `
     + /*q'*/`${i18nT('edpl-magazyn-centralny-i-wojsko')} `
     + /*q'*/`${i18nT('edpl-to-popyt-przypisany-do')} `
     + /*q'*/`${i18nT('edpl-surowiec-moze-zejsc-z')} `
     + /*q'*/`${i18nT('edpl-surowiec-sekcja-surowce-karta')}</div>`
-    + /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-wiersz-suma-srednia')}" ${i18nT('edpl-na-dole-suma-dla')} `
+    + /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-wiersz-suma-srednia')} ${i18nT('edpl-na-dole-suma-dla')} `
     + /*q'*/`${i18nT('edpl-wzrost-tam-srednia-z')}</div>`;
   // N1 (Evaluator, notatka na 89c16ec1): queueMicrotask(wireMiastaColFilter) NIE jest tu wołane —
   // ta funkcja bywa wołana 2x na render() (patrz detailFor w render()), co podpinałoby listenery
@@ -2363,7 +2363,7 @@ export function renderMiastoSection(
         + /*q'*/`${i18nT('edpl-koszt-0-100')} <b>${i18nT('edpl-nie')}</b> ${i18nT('edpl-udzial-wzgledem-innych-miast')} `
         + /*q'*/`${i18nT('edpl-produkcja-nauki-wygaszony-pase')} `
         + /*q'*/`${i18nT('edpl-procent-dotyczy-wylacznie-pozy')} `
-        + /*q'*/`${i18nT('edpl-zgromadzony-na-tym-budynku')}" ${i18nT('edpl-liczba-pozycji-za-frontem')} `
+        + /*q'*/`${i18nT('edpl-zgromadzony-na-tym-budynku')} ${i18nT('edpl-liczba-pozycji-za-frontem')} `
         + /*q'*/`${i18nT('edpl-ewentualny-wczesniejszy-postep')}</div>`
       : /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-brak-aktywnej-produkcji-w')}</div>`;
   }
@@ -2611,7 +2611,7 @@ export function renderObywateleSection(
       + `<div>${i18nT('edpl-cywilizacja')}</div><div>${sZdrowie}</div></div>`;
     h += '</div>';
     h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-studnia-akwedukt-laznia-public')} `
-      + /*q'*/`${i18nT('edpl-patrz-budynki')}" ${i18nT('edpl-w-rozbiciu-zrodel-nizej')}</div>`;
+      + /*q'*/`${i18nT('edpl-patrz-budynki')} ${i18nT('edpl-w-rozbiciu-zrodel-nizej')}</div>`;
   }
 
   // — SZCZĘŚCIE / ZADOWOLENIE — rozbicie na źródła (dociągnięcie
@@ -3533,7 +3533,7 @@ function renderSurowceSection(rows: EmpireResourceRow[], economy?: EconomyGrossN
   }
 
   sur += `<div class="civ-emp-res-foodnote"><span class="k">${i18nT('edpl-zywnosc')}</span>`
-    + `<span>${i18nT('edpl-ma-osobny')} <b>${i18nT('edpl-magazyn-centralny')}</b> — ${i18nT('edpl-chip-hud-spichlerz')}" · ${i18nT('edpl-panel-spichlerz-centralny')} `
+    + `<span>${i18nT('edpl-ma-osobny')} <b>${i18nT('edpl-magazyn-centralny')}</b> — ${i18nT('edpl-chip-hud-spichlerz')} · ${i18nT('edpl-panel-spichlerz-centralny')} `
     + `${i18nT('edpl-nie-wchodzi-do-wspolnej')}</span></div>`;
 
   sur += `<div class="civ-emp-res-legend">`
