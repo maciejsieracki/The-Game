@@ -1,0 +1,82 @@
+=== MUT=none exit 0
+test p6_d4_deposit_stats_vectors_cover_types_seeds_and_densities ... ok
+test p6_d4_deposit_stats_ziemia ... ok
+test p6_d4_deposit_stats_pangea ... ok
+test p6_d4_deposit_stats_kontynenty ... ok
+test p6_d4_deposit_stats_wyspy ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 54.98s
+=== MUT=rarity exit 101
+test p6_d4_deposit_stats_vectors_cover_types_seeds_and_densities ... ok
+test p6_d4_deposit_stats_ziemia ... ok
+test p6_d4_deposit_stats_pangea ... ok
+test p6_d4_deposit_stats_kontynenty ... ok
+test p6_d4_deposit_stats_wyspy ... FAILED
+malenki-wyspy-20011-medium: field cyna@gory: port 23, web 21
+malenki-wyspy-20011-medium: field cyna@wzgorza: port 21, web 23
+malenki-wyspy-20011-medium: field glina@laka: port 195, web 196
+malenki-wyspy-20011-medium: field glina@wzgorza: port 21, web 20
+malenki-wyspy-20011-medium: field miedz@wzgorza: port 109, web 111
+malenki-wyspy-20011-medium: field sol@laka: port 77, web 76
+malenki-wyspy-20011-medium: field zloto@wzgorza: port 8, web 7
+malenki-wyspy-20011-medium: eras miedz:2: port 109, web 111
+malenki-wyspy-20011-medium: eras sol:: port 131, web 130
+=== MUT=terrain exit 101
+test p6_d4_deposit_stats_vectors_cover_types_seeds_and_densities ... ok
+test p6_d4_deposit_stats_ziemia ... FAILED
+test p6_d4_deposit_stats_pangea ... FAILED
+test p6_d4_deposit_stats_kontynenty ... FAILED
+test p6_d4_deposit_stats_wyspy ... FAILED
+malenki-ziemia-20011-medium: field cyna@gory: port 8, web 6
+malenki-ziemia-20011-medium: field cyna@wzgorza: port 5, web 7
+malenki-ziemia-20011-medium: field glina@laka: port 48, web 51
+malenki-ziemia-20011-medium: field glina@rownina: port 16, web 24
+malenki-ziemia-20011-medium: field glina@wzgorza: port 2, web 4
+malenki-ziemia-20011-medium: field miedz@wzgorza: port 44, web 33
+malenki-ziemia-20011-medium: field sol@gory: port 6, web 2
+malenki-ziemia-20011-medium: field sol@laka: port 14, web 9
+malenki-ziemia-20011-medium: field sol@pustynia: port 3, web 4
+=== MUT=coverage exit 101
+test p6_d4_deposit_stats_vectors_cover_types_seeds_and_densities ... ok
+test p6_d4_deposit_stats_ziemia ... FAILED
+test p6_d4_deposit_stats_pangea ... ok
+test p6_d4_deposit_stats_kontynenty ... FAILED
+test p6_d4_deposit_stats_wyspy ... FAILED
+malenki-ziemia-20011-medium: field cyna@wzgorza: port 6, web 7
+malenki-ziemia-20011-medium: field miedz@wzgorza: port 32, web 33
+malenki-ziemia-20011-medium: field zelazo@gory: port 11, web 12
+malenki-ziemia-20011-medium: eras cyna:: port 12, web 13
+malenki-ziemia-20011-medium: eras miedz:2: port 32, web 33
+malenki-ziemia-20011-medium: eras zelazo:3: port 11, web 12
+malenki-ziemia-20011-medium: coverage cyna: port 9, web 10
+malenki-ziemia-20011-medium: coverage full: port 9, web 10
+malenki-ziemia-20011-medium: coverage miedz: port 9, web 10
+=== MUT=era exit 101
+test p6_d4_deposit_stats_vectors_cover_types_seeds_and_densities ... ok
+test p6_d4_deposit_stats_ziemia ... FAILED
+test p6_d4_deposit_stats_pangea ... FAILED
+test p6_d4_deposit_stats_kontynenty ... FAILED
+test p6_d4_deposit_stats_wyspy ... FAILED
+malenki-ziemia-20011-medium: eras zelazo:2: port 12, web 0
+malenki-ziemia-20011-medium: eras zelazo:3: port 0, web 12
+malenki-ziemia-20011-medium: map part deposits (port f52430d58e80c24a, web 1551ee7fc9344ebc)
+malenki-ziemia-333667-low: eras zelazo:2: port 12, web 0
+malenki-ziemia-333667-low: eras zelazo:3: port 0, web 12
+malenki-ziemia-333667-low: map part deposits (port 3965709841258d11, web 4688d2bb937e7221)
+malenki-ziemia-20011-high: eras zelazo:2: port 14, web 0
+malenki-ziemia-20011-high: eras zelazo:3: port 0, web 14
+malenki-ziemia-20011-high: map part deposits (port 593afaf79178464c, web 0f37429c3881f71e)
+=== MUT=mult exit 101
+test p6_d4_deposit_stats_vectors_cover_types_seeds_and_densities ... ok
+test p6_d4_deposit_stats_ziemia ... FAILED
+test p6_d4_deposit_stats_pangea ... FAILED
+test p6_d4_deposit_stats_kontynenty ... FAILED
+test p6_d4_deposit_stats_wyspy ... FAILED
+malenki-ziemia-20011-high: field sol@rownina: port 14, web 13
+malenki-ziemia-20011-high: eras sol:: port 50, web 49
+malenki-ziemia-20011-high: map part overlay (port 8d398e5260d9b159, web 80232fb673b95cfd)
+malenki-ziemia-20011-high: map part deposits (port b366e789a91572c8, web 0f37429c3881f71e)
+malenki-pangea-20011-high: field cyna@gory: port 15, web 17
+malenki-pangea-20011-high: field cyna@wzgorza: port 15, web 12
+malenki-pangea-20011-high: field glina@laka: port 266, web 270
+malenki-pangea-20011-high: field glina@rownina: port 55, web 57
+malenki-pangea-20011-high: field miedz@wzgorza: port 139, web 140

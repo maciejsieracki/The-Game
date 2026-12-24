@@ -140,8 +140,7 @@ export function buildPorzadekDetailCardK(i: PorzadekCardInputK): HTMLDivElement 
     `${t('k04c-porzadek-obecnie-procentluksus-im-wyzej', { procentLuksus: String(i.procentLuksus) })} ` +
     /*q'*/`${t('k04c-porzadek-dlugoterminowo-teatr-laznia-wy')}<br><br>` +
     `<b>${t('k04c-porzadek-podnies-prawo')}</b> ${t('k04c-porzadek-stacjonuj-wojsko-w-miescie', { gCount: String(i.gCount) })} ` +
-    /*q'*/`${t('k04c-porzadek-lub-rozwijaj-administracje-lok')} ` +
-    /*q'*/`${t('k04c-porzadek-palac-w-stolicy-trybunal')}<br><br>` +
+    /*q'*/`${t('k04c-porzadek-lub-rozwijaj-administracje-lok')}<br><br>` +
     /*q'*/`<span class="muted">${t('k04c-porzadek-kompromis-wiecej-zamoznosci-mn')} ` +
     /*q'*/`${t('k04c-porzadek-wojsko-w-miescie-wyzsze')}</span>`,
   );

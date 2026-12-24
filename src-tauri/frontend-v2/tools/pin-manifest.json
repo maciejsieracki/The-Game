@@ -2380,12 +2380,6 @@
       "bytes": 546
     },
     {
-      "path": "src/ui/powerOverlayHud.ts",
-      "pin": "edb8fb56:gra/src/ui/powerOverlayHud.ts",
-      "sha256": "742083841504f0dc21809ddb21624217b1160a4ca16b829448ed5c00b020cde7",
-      "bytes": 11387
-    },
-    {
       "path": "src/ui/resourceColors.ts",
       "pin": "edb8fb56:gra/src/ui/resourceColors.ts",
       "sha256": "257bf5674faccdcdeaa9ddf53282af23521789a371aa3e6b54b71f0436ba8b5b",
@@ -2474,12 +2468,6 @@
       "pin": "edb8fb56:gra/src/ui/leaderBannersHud.ts",
       "sha256": "a12292966eeef48c674b0316ca3b3aa18fb800768d9f236d46356658dde5732e",
       "bytes": 3114
-    },
-    {
-      "path": "src/ui/cityCaptureNotice.ts",
-      "pin": "edb8fb56:gra/src/ui/cityCaptureNotice.ts",
-      "sha256": "0d7f631041e4fcb4813397c80f1c59aab43a2af8d287bd3c0a8b2ca8e1b68293",
-      "bytes": 15952
     },
     {
       "path": "src/ui/cityForeignPick.ts",

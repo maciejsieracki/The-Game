@@ -197,6 +197,11 @@ export const LINE_SUBS_K08E = [
   { a: 3520, b: 3642, from: 'readPodzialHandlu(city, gameData())', to: 'readPodzialHandlu(city, gameData() as GameData | null)' },
   { a: 5574, b: 5679, from: 'tick?.perCityRows?.find(r => r.cityId === city.id)', to: 'tick?.perCityRows?.find(r => r.cityId === String(city.id))' },
   { a: 5574, b: 5679, from: 'resolveCityFedForUi(city.id, foodSplit.total, tick)', to: 'resolveCityFedForUi(String(city.id), foodSplit.total, tick)' },
+  // R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 (Obrona r1, zarzut 2 Evaluatora): the two pin literals `'lub rozwijaj … Pretorium; ' +` and
+  // the second pin literal (the line with the palace phrase, cityPanel.ts:3626-3627) is one sentence with the first one.
+  // (`k08e-karty-b-lub-rozwijaj-administracje-lok` + `k08e-karty-b-palac-w-stolicy-trybunal` -> one `t()` line, k08e-karty-b.ts:227).
+  // After overlay expansion the port line is the pin sentence in one literal, so the text is identical (N2).
+  { a: 3520, b: 3642, from: "    'lub rozwijaj administrację lokalną (Dom Starszyzny → Dwór Zarządcy → Pretorium; ' +\n    'Pałac w stolicy), Trybunał albo Sąd.<br><br>' +", to: "    'lub rozwijaj administrację lokalną (Dom Starszyzny → Dwór Zarządcy → Pretorium; Pałac w stolicy), Trybunał albo Sąd.<br><br>' +" }, // i18n-allow: pin literal copied verbatim for the two-line K08E-Z18 comparison
   // D5 nazwy-z-kodu (T8, round 2): the code-style "nauka += …" becomes "nauka rośnie o: …" (locales k08e-karty-b-nauka-plony-budynki-handlu).
   { a: 6004, b: 6047, from: "appendDetailFormula(card, 'nauka += plony + budynki + % handlu');", to: "appendDetailFormula(card, 'nauka rośnie o: plony + budynki + % handlu');" },
 ];

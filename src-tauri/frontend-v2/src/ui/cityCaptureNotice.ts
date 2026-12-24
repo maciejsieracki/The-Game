@@ -193,7 +193,7 @@ function reportRowsHtml(rows: readonly CaptureReportRow[] | undefined, title?: s
   const moreHtml = moreRows.length === 0 ? '' :
     '<details class="civ-ccn-more">'
       + '<summary class="civ-ccn-more-sum">'
-        + /*q'*/`<span>${t('ccn-show-all-resources')}` + moreRows.length + ')</span>'
+        + /*q'*/`<span>${t('ccn-show-all-resources', { n: String(moreRows.length) })}</span>`
         + '<span class="civ-ccn-more-chevron">▸</span>'
       + '</summary>'
       + '<div class="civ-ccn-more-body">' + moreRows.map(rowHtml).join('') + '</div>'
