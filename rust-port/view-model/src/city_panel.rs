@@ -12,13 +12,19 @@ use serde::{Deserialize, Serialize};
 /// produkcji miasta gracza; kolejka powstaje w D6-29 (porządek miast w D6-34).
 pub const GAP_KOLEJKA_PRODUKCJI: &str = "kolejkaProdukcji";
 /// Luka: bilans plonów miasta (Praca, Pieniądz, Nauka, Kultura, Żywność; web `computeView`, `cityPanel.ts:1283`,
-/// które woła `cityYieldPerTurn`, `economy.ts:832`). Stan silnika nie niesie wejść tego rachunku: pracujących
-/// kafelków (web `cityWorkedTilesForEconomy`, `turn-economy.ts:633`; port liczy je prywatnie w `turn_economy_loop.rs`
-/// z wejść tury, nie z `PlayableState`), podziału handlu i pracy miasta (`toEconomyCity`, `turn-economy.ts:1009`;
-/// `PlayableCity` nie ma tych pól), mnożników Porządku (`cfg.getOrderYieldMults`, `cityPanel.ts:1362`), premii tras
-/// i ręcznej pracy (`ctx.premiaHandluTrasHandlowych`, `ctx.additionalTax`), badań właściciela (`researched_techs_by_owner`,
-/// pusty w produkcyjnym stanie, `turn_war_inputs.rs:103`), dostępu do złota (`cityPanel.ts:1327`) i administratora
-/// miasta (`cityPanel.ts:1333`). Żadna wartość plonów nie jest podawana.
+/// które woła `cityYieldPerTurn`, `economy.ts:832`). Funkcja `resolve_worked_tiles` (`domain/okolica/auto.rs:63`)
+/// jest publiczna, więc nie ona blokuje rachunek. Brakuje wejść, których `PlayableState` nie niesie: epoki właściciela
+/// dla plonu kafelka (`hex_tile_yield(..., owner_era)`, `turn_economy_loop.rs:405`; `PlayableState` nie ma epoki per
+/// właściciel, `turn_war_inputs.rs:100`, `KNOWN_GAPS`), węzłów terytorium (`territory_nodes_of(cities)`,
+/// `turn_economy_loop.rs:489`, budowane z modelu `City` tury) oraz ustawień okolicy miasta (tryb, fokus i ręczne
+/// przypisanie pól, `okolica_city_of`, `turn_economy_territory.rs:77`; `PlayableCity` ich nie ma, `playable.rs:443-458`).
+/// Dalej: pracujące kafelki (web `cityWorkedTilesForEconomy`, `turn-economy.ts:633`), podział handlu i pracy miasta
+/// (`toEconomyCity`, `turn-economy.ts:1009`), mnożniki Porządku (`cfg.getOrderYieldMults`, `cityPanel.ts:1362`), premie
+/// tras i ręczna praca (`ctx.premiaHandluTrasHandlowych`, `ctx.additionalTax`), badania właściciela
+/// (`researched_techs_by_owner`, pusty w produkcyjnym stanie, `turn_war_inputs.rs:103`), dostęp do złota
+/// (`cityPanel.ts:1327`) i administrator miasta (`cityPanel.ts:1333`). Kopia `city_worked_hexes`
+/// (`turn_economy_loop.rs:382`) powtarza prywatną funkcję `turn_economy_territory.rs:247`; to nie jest przyczyna luki.
+/// Żadna wartość plonów nie jest podawana.
 pub const GAP_PLONY_BILANS: &str = "plonyBilans";
 /// Luka: bilans żywności netto (`bilansLokalny = zywnoscBrutto - kosztRacji`, `cityPanel.ts:1400`) i wzrost ludności
 /// (`computeGrowthPercentV85`, wywołanie `cityPanel.ts:1417`, wiersz „Wzrost ludności” `cityPanel.ts:1736`).
@@ -26,13 +32,17 @@ pub const GAP_PLONY_BILANS: &str = "plonyBilans";
 /// (`getCityRationLevel`, `cityPanel.ts:1382`), stanu Porządku (szczęście i `citizenUpkeep` z `resolveOrderState`),
 /// stanu bogactwa miasta (`City.wealthState`) i postępu wzrostu (`City.wzrostUlamkowy`, `cityPanel.ts:1448`).
 pub const GAP_ZYWNOSC_WZROST: &str = "zywnoscIWzrost";
-/// Luka: populacja w stanie jest wartością z ostatniej zapisanej chwili. `PlayableState` nie symuluje fazy
-/// Economy, więc populacja nie rośnie między turami (`PlayableCity::population`, znana luka). Wartość
-/// [`CityPanelDto::population`] jest więc wartością stanu, nie wzrostem na żywo.
+/// Luka: populacja w stanie nie rośnie między turami (`PlayableCity::population`, znana luka: `PlayableState` nie
+/// symuluje fazy Economy). Reguła luk dla populacji i kultury ([`GAP_KULTURA`]) jest jedna: nazwa luki jest zawsze
+/// w `gaps`; wartość stanu trafia do DTO tylko dla pola, którego wymaga zlecenie (populacja: źródło
+/// [`CityPanelDto::range_radius`] i pole populacji). Wartość [`CityPanelDto::population`] jest więc wartością stanu,
+/// nie wzrostem na żywo.
 pub const GAP_POPULACJA_W_TURZE: &str = "populacjaWTurze";
 /// Luka: skumulowana kultura miasta (web `kulturaSkumulowana`, sekcja Kultura, `cityPanel.ts:4018`).
-/// `PlayableCity::culture` istnieje w stanie, ale nie rośnie między turami (`playable.rs:457`, brak fazy Economy),
-/// więc jego wartość nie jest kulturą z gry i nie jest podawana.
+/// `PlayableCity::culture` istnieje w stanie, ale nie rośnie między turami (`playable.rs:457`, brak fazy Economy).
+/// Ta sama reguła co przy [`GAP_POPULACJA_W_TURZE`]: nazwa luki jest w `gaps`. Różnica leży w zakresie zlecenia,
+/// nie w stanie: populacja jest wymagana i jest źródłem zasięgu, kultura nie jest wymagana, więc nie jest podawana
+/// nawet z luką. Podanie jej z luką (jak populacji) wymagałoby nowego pola kontraktu, czyli innego tematu.
 pub const GAP_KULTURA: &str = "kultura";
 /// Luka: religia miasta (web `getReligionState`, `main.ts:8924`, pola panelu `cityPanel.ts:4145-4150`). Składy
 /// wyznań są w `stores.religion_by_city` (`playable.rs:1062`), który w produkcyjnym stanie jest pusty
@@ -81,8 +91,10 @@ pub struct CityPanelDto {
     /// `unitsOnCityHexForLaw`, `armyMerge.ts:1207`): jednostki właściciela miasta na jego heksie, bez oblegających.
     /// Liczy ją `order_effects_lane::count_law_garrison_on_city_hex`.
     pub garrison_count: f64,
-    /// Nazwy luk ([`GAP_KOLEJKA_PRODUKCJI`] … [`GAP_BUDYNKI_BUDOWA`]): dane panelu, których ta odpowiedź NIE podaje.
-    /// Pusta = brak luk (wszystkie pola powyżej są policzone i sprawdzone).
+    /// Nazwy luk ([`GAP_KOLEJKA_PRODUKCJI`] … [`GAP_BUDYNKI_BUDOWA`]): części panelu, których ta odpowiedź nie daje
+    /// jako wartości z gry. Pole z luką może być w DTO jako wartość stanu (populacja, lista budynków); pole bez
+    /// wartości jest tylko nazwane (plony, żywność, kultura, religia, kolejka produkcji).
+    /// Pusta = brak luk (wszystkie pola są policzone jak web i sprawdzone testem parytetu).
     pub gaps: Vec<String>,
 }
 
