@@ -215,6 +215,12 @@ export interface CameraFocusPanels {
   selectUnitIf(
     unitId: number, allowed: (state: FocusSessionState, sessionGeneration: number | undefined) => boolean,
   ): Promise<void>;
+  /**
+   * Reads the session again and shows it in the same panels, then gives it to `apply`. Nothing happens when another
+   * session view came meanwhile. In the queue of the panels, so a selection made here is never overwritten by an
+   * older answer.
+   */
+  refresh(apply: (state: FocusSessionState, rendered: RenderSessionSnapshot) => void): Promise<void>;
   /** Web `dismissToolbarSidePanels` (`:7146`). */
   hideLists(): void;
   /** Texts again after a language change. */
@@ -257,6 +263,24 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
   const stateAfter = async (current: Mounted, command: FocusCommand): Promise<FocusSessionState | null> => (
     (await answerAfter(current, command))?.state ?? null
   );
+
+  /** Shows a newer frame; an open list keeps its scroll position and the row with the focus. */
+  const showFrame = (current: Mounted, rendered: RenderSessionSnapshot, selectedUnitId: number | null): void => {
+    const { armies, minimap } = current;
+    const rows = () => Array.from(armies.el.querySelectorAll<HTMLElement>('.sl-item'));
+    const scrolled = armies.el.querySelector('.sl-scroll')?.scrollTop ?? 0;
+    const focused = rows().findIndex((row) => row === document.activeElement);
+    const focusedId = focused < 0 ? undefined : armyEntries(current.rendered)[focused]?.id;
+    current.rendered = rendered;
+    current.minimapData = minimapData(rendered);
+    minimap.update();
+    setArmyListSelectedId(selectedUnitId === null ? null : String(selectedUnitId)); // draws the open list
+    const list = armies.el.querySelector('.sl-scroll');
+    if (list) list.scrollTop = scrolled;
+    if (focusedId !== undefined) {
+      rows()[armyEntries(rendered).findIndex((army) => army.id === focusedId)]?.focus({ preventScroll: true });
+    }
+  };
 
   /** Medallions of panels without data stay hidden, the army one keeps its web place. */
   const drawToolbar = ({ toolbar }: Mounted): void => {
@@ -361,6 +385,17 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
         if (!now || !allowed(now.state, now.sessionGeneration)) return;
         await stateAfter(current, { kind: 'select_unit', unit_id: unitId });
         if (current === view) current.armies.hide(); // `keepListOpen = false`, `:7269`
+      });
+    },
+    async refresh(apply) {
+      await enqueue(async (current) => {
+        const { state: read } = (await deps.send({ kind: 'get_state' })).result;
+        const rendered = await deps.renderSession(current.rendered.sessionGeneration);
+        if (current !== view || rendered.sessionGeneration !== current.rendered.sessionGeneration) return;
+        const state = read as FocusSessionState;
+        unitHexes = new Map(state.units.map((u) => [String(u.id), { q: u.position.x, r: u.position.y }]));
+        showFrame(current, rendered, state.selectedUnitId ?? null);
+        apply(state, rendered);
       });
     },
     hideLists() { view?.armies.hide(); },

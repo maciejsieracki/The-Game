@@ -1406,7 +1406,7 @@ function appendCivMatrixProfile(parent: HTMLElement, civKey: string): void {
   head.appendChild(el(
     'div',
     'civ-matrix-profile-note',
-    t('ng-matrix-note', { count: String(profile.parameterCount), active: String(profile.activeCount) }),
+    t('ng-matrix-note', { count: String(profile.parameterCount), countNum: profile.parameterCount, active: String(profile.activeCount) }),
   ));
   box.appendChild(head);
 
@@ -1925,7 +1925,7 @@ function advancedSettingRows(): AdvSettingRow[] {
       key: 'cityLimitBase',
       lbl: t('ng-city-limit'),
       hint: t('ng-city-limit-hint'),
-      opts: ['10', '15', '20'].map((count) => t('ng-city-limit-opt', { count })),
+      opts: ['10', '15', '20'].map((count) => t('ng-city-limit-opt', { count, countNum: Number(count) })),
       getIdx: () => {
         const limits = [10, 15, 20];
         const i = limits.indexOf(advOpts.cityLimitBase);
@@ -2405,10 +2405,10 @@ function renderGenStep(host: HTMLElement): void {
             ? t('ng-level-normal')
             : t('ng-sum-as-main', { difficulty: settingOptionText('difficulty', p.difficulty) });
     const cityLimitLabel = p.advanced.cityLimitBase === 15
-      ? t('ng-city-limit-opt', { count: '15' })
+      ? t('ng-city-limit-opt', { count: '15', countNum: 15 })
       : p.advanced.cityLimitBase === 20
-        ? t('ng-city-limit-opt', { count: '20' })
-        : t('ng-city-limit-opt', { count: '10' });
+        ? t('ng-city-limit-opt', { count: '20', countNum: 20 })
+        : t('ng-city-limit-opt', { count: '10', countNum: 10 });
     rows.push(
       [t('ng-sum-barbarians'), bLabel],
       [t('ng-battles'), p.advanced.battleAlwaysManual ? t('ng-battle-manual') : t('ng-battle-auto')],

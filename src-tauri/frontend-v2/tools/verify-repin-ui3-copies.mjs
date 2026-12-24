@@ -305,14 +305,74 @@ const lineDelta = (a, b) => {
  * linia albo same nawiasy, średniki i przecinki.
  */
 const TRESC_KLASY = [
-  ['IMP-', /^\s*import\b|^\s*\}\s*from\s+['"][^'"]+['"];?\s*$|^\s*(type\s+)?[A-Za-z_$][\w$]*(\s+as\s+[A-Za-z_$][\w$]*)?,\s*$/, 'importu (import … / } from … / specyfikator z przecinkiem)'],
+  ['IMP-', /^\s*import\b|^\s*\}\s*from\s+['"][^'"]+['"];?\s*$/, 'importu (import … / } from …); gołe specyfikatory „Nazwa,” sprawdza kontekst bloku importu'],
   ['KOMENT-', /^\s*(\/\/|\/\*|\*)/, 'komentarza (// albo /* albo *)'],
   ['STRUKT-', /^[\s(){}\[\];,]*$/, 'pustej linii albo samych nawiasów, średników i przecinków'],
 ];
-const trescBlad = (path, who, s, l, k) => {
+/** Linie wewnątrz bloków `import { … } from …` (N3 r5: specyfikator z przecinkiem liczy się jako import tylko w bloku). */
+const importBlockLines = (text) => {
+  const out = new Set();
+  for (const m of text.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from/g)) {
+    for (const ln of m[1].split('\n')) out.add(ln.trim());
+  }
+  return out;
+};
+/** Liczność linii (po trim) wewnątrz bloków `import { … } from …` (z powtórzeniami; obrona r3, zarzut 1 Evaluatora r3). */
+const importBlockCounts = (text) => {
+  const out = new Map();
+  for (const m of text.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from/g)) {
+    for (const ln of m[1].split('\n')) out.set(ln.trim(), (out.get(ln.trim()) ?? 0) + 1);
+  }
+  return out;
+};
+const SPECYFIKATOR = /^\s*(type\s+)?[A-Za-z_$][\w$]*(\s+as\s+[A-Za-z_$][\w$]*)?,\s*$/;
+/**
+ * Źródło kontekstu importu dla wpisu strony diffu: „+” = linia obecna w porcie, więc sprawdza WYŁĄCZNIE port;
+ * „−” = linia obecna w webie, więc sprawdza WYŁĄCZNIE web (D5-33 obrona r2, zarzut 1). Sprawdzenie obu źródeł naraz
+ * przepuszczało wpis „+”, gdy ta sama linia stała w bloku importu weba, i odwrotnie dla „−”.
+ * Brak źródła (np. brak obiektu git bez --web-dir) = brak kontekstu = czerwień, nie cichy przepust.
+ */
+const zrodloWpisu = (s, portTxt, webTxt) => () => (s === '+' ? [portTxt] : s === '−' ? [webTxt()] : []);
+/** `zrodla()` zwraca teksty źródła strony wpisu do sprawdzenia kontekstu importu (zob. `zrodloWpisu`); wywoływane tylko gdy trzeba. */
+const trescBlad = (path, who, s, l, k, zrodla = () => []) => {
   const w = TRESC_KLASY.find(([p]) => k.startsWith(p));
-  if (!w || w[1].test(l)) return null;
+  if (!w) return null;
+  // Gołe `Nazwa,` jest specyfikatorem importu tylko wewnątrz bloku import { … } from w źródle (N3 r5), nie każdym `foo,`.
+  if (w[0] === 'IMP-' && SPECYFIKATOR.test(l) && !/^\s*import\b|^\s*\}\s*from\s/.test(l)) {
+    const key = l.trim();
+    if (zrodla().some((t) => typeof t === 'string' && importBlockLines(t).has(key))) return null;
+    return `KLASA-TREŚĆ ${path} (${who}): wpis ${s}${JSON.stringify(l).slice(0, 90)} w klasie ${k} nie jest linią ${w[2]} (brak bloku import { … } from z tą linią w źródle)`;
+  }
+  if (w[1].test(l)) return null;
   return `KLASA-TREŚĆ ${path} (${who}): wpis ${s}${JSON.stringify(l).slice(0, 90)} w klasie ${k} nie jest linią ${w[2]}`;
+};
+/**
+ * Liczność gołych „Nazwa,” w klasie IMP- (obrona r3, zarzut 1 Evaluatora r3; ta sama zasada co r4 `importBlockCounts`):
+ * wpisy tej samej linii ze znakiem w klasie IMP- (onlyPort i odziedziczone łącznie) nie mogą przekroczyć nadmiaru
+ * wystąpień w blokach import { … } from: dla „+” port minus web, dla „−” web minus port. Sama obecność w bloku (trescBlad)
+ * nie wykrywa linii ciała zdublowanej po obu stronach jako import. Wywoływane tylko przy znanym źródle weba.
+ */
+const importCountBlad = (path, wpisy, portTxt, webTxt) => {
+  const grupy = new Map();
+  for (const [s, l, k] of wpisy) {
+    if (typeof k !== 'string' || !k.startsWith('IMP-')) continue;
+    if (/^\s*import\b|^\s*\}\s*from\s/.test(l) || !SPECYFIKATOR.test(l)) continue;
+    const key = s + l.trim();
+    grupy.set(key, (grupy.get(key) ?? 0) + 1);
+  }
+  if (grupy.size === 0) return [];
+  const bp = importBlockCounts(portTxt);
+  const bw = importBlockCounts(webTxt);
+  const errs = [];
+  for (const [key, n] of grupy) {
+    const s = key[0];
+    const t = key.slice(1);
+    const b = s === '+'
+      ? Math.max(0, (bp.get(t) ?? 0) - (bw.get(t) ?? 0))
+      : Math.max(0, (bw.get(t) ?? 0) - (bp.get(t) ?? 0));
+    if (n > b) errs.push(`KLASA-TREŚĆ ${path} (portDomUI3B): specyfikator „${t}” (${s}) wpisany ${n} raz(y) w klasie IMP-, a nadmiarowych wystąpień w blokach import { … } jest ${b}`);
+  }
+  return errs;
 };
 const fmtDelta = (d) => [...d].map(([l, n]) => (n > 0 ? '+' : '−') + Math.abs(n) + ' ' + JSON.stringify(l));
 const gitBlob = (rev, rel) => {
@@ -372,11 +432,11 @@ for (const f of man.portDomUI3B ?? []) {
   for (const msg of badSigns([...(f.onlyWeb ?? []), ...onlyE0, ...inhE0.map(([s, l]) => [s, l])], f.path)) fail(msg);
   for (const [i, [s, l]] of onlyE0.entries()) {
     const k = Array.isArray(f.onlyPortKlasa) ? f.onlyPortKlasa[i] : undefined;
-    const msg = typeof k === 'string' ? trescBlad(f.path, 'portDomUI3B, onlyPort', s, l, k) : null;
+    const msg = typeof k === 'string' ? trescBlad(f.path, 'portDomUI3B, onlyPort', s, l, k, zrodloWpisu(s, buf.toString('utf8'), () => webSrc(f.src)?.toString('utf8'))) : null;
     if (msg) fail(msg);
   }
   for (const [s, l, k] of inhE0) {
-    const msg = typeof k === 'string' ? trescBlad(f.path, 'portDomUI3B, odziedziczone', s, l, k) : null;
+    const msg = typeof k === 'string' ? trescBlad(f.path, 'portDomUI3B, odziedziczone', s, l, k, zrodloWpisu(s, buf.toString('utf8'), () => webSrc(f.src)?.toString('utf8'))) : null;
     if (msg) fail(msg);
   }
   const web = webSrc(f.src);
@@ -406,6 +466,9 @@ for (const f of man.portDomUI3B ?? []) {
     else if (/POZOSTA/i.test(t)) fail(`UZASADNIENIE ${f.path} (portDomUI3B): klasa odziedziczona ${k} ma etykietę „pozostałość” zamiast powodu`);
   }
   for (const k of Object.keys(inhUz)) if (!Object.prototype.hasOwnProperty.call(perKl, k)) fail(`UZASADNIENIE ${f.path} (portDomUI3B): klasa odziedziczona ${k} w uzasadnieniach nie występuje we wpisach`);
+  // Obrona r3 (zarzut 1 Evaluatora r3): liczność gołych „Nazwa,” w klasie IMP- po obu listach wpisów (onlyPort + odziedziczone).
+  const wpisyIMP = [...onlyE0.map(([s, l], i) => [s, l, Array.isArray(f.onlyPortKlasa) ? f.onlyPortKlasa[i] : undefined]), ...inhE];
+  for (const msg of importCountBlad(f.path, wpisyIMP, buf.toString('utf8'), web.toString('utf8'))) fail(msg);
   const pmwL = signedLineDelta(buf.toString('utf8'), web.toString('utf8'));
   const expL = signedSum([...(f.onlyPort ?? []), ...inhE.map(([s, l]) => [s, l])]);
   const rozjazd = [];

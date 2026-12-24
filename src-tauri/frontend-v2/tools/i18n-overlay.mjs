@@ -19,6 +19,8 @@
  *   t('key'<comment uU or ul>)                          -> non-ASCII text written as `\uXXXX` (upper/lower hex)
  *   get name() { return t('key'); }                     -> name: '<text>' (module-level objects: read when drawn)
  *   <comment =NAME>t('key')                             -> NAME; `const NAME = '<PL text of key>';` in the file
+ *   t('key', { n: String(expr), nNum: expr }) where key has a "plural" entry in i18n-web-divergence.json
+ *                                                       -> webValue with `${expr}` (nNum only selects the form, see PLURAL_ENTRIES)
  * In a file that aliases the import (`t as tx`) the calls are `tx(…)`.
  */
 import { readdirSync, readFileSync } from 'node:fs';
@@ -39,6 +41,32 @@ const COUNT_IMPORT = /^(import \{ [\w, ]+ \} from '(?:\.\/|(?:\.\.\/)+(?:ui\/)?)
  */
 const DIVERGENCE_FILE = new URL('./i18n-web-divergence.json', import.meta.url);
 
+/**
+ * R-CLAUDE-D5-I18N-ODMIANA-RESZTA-20261223 (wariant A): entries of kind "plural" (key -> entry). The key's locale text selects
+ * its form by `<nazwa>Num` (a number), while the displayed text stays `<nazwa>` (String(n)). The byte gates expand such a key to
+ * `webValue`, and `<nazwa>Num` is skipped only when `expand` checks the conditions below.
+ */
+const PLURAL_ENTRIES = new Map(JSON.parse(readFileSync(DIVERGENCE_FILE, 'utf8')).entries
+  .filter((e) => e.kind === 'plural').map((e) => [e.key, e]));
+/** messages map -> key -> selectors (`<nazwa>Num`) used in the locale only as selectors (set by `webPolishMessages`). */
+const SELECTOR_ONLY = new WeakMap();
+
+/** Uses of `name` in a parsed Fluent pattern: plain variable references, and selects on it (the selector is counted apart). */
+function refsOf(node, name, acc) {
+  if (Array.isArray(node)) {
+    for (const n of node) refsOf(n, name, acc);
+  } else if (node !== null && typeof node === 'object') {
+    if (node.type === 'var' && node.name === name) acc.vars += 1;
+    if (node.type === 'select') {
+      if (node.selector?.type === 'var' && node.selector.name === name) acc.selects += 1;
+      for (const v of node.variants) refsOf(v.value, name, acc);
+    } else {
+      for (const k of Object.keys(node)) if (k !== 'type') refsOf(node[k], name, acc);
+    }
+  }
+  return acc;
+}
+
 /** key -> Fluent pattern of `locales/<lang>/*.ftl`. */
 export function loadMessages(lang = 'pl', localesDir = new URL('../../../locales/', import.meta.url)) {
   const messages = new Map();
@@ -54,6 +82,15 @@ export function loadMessages(lang = 'pl', localesDir = new URL('../../../locales
 /** Polish messages as the web shows them: `loadMessages('pl')` with the listed divergences replaced by their `webValue`. */
 function webPolishMessages(localesDir) {
   const messages = loadMessages('pl', localesDir);
+  const localeOnly = new Map();
+  for (const e of PLURAL_ENTRIES.values()) {
+    const ok = e.selectors.filter((sel) => {
+      const refs = refsOf(messages.get(e.key), sel, { vars: 0, selects: 0 });
+      return refs.selects === 1 && refs.vars === 0;
+    });
+    localeOnly.set(e.key, new Set(ok));
+  }
+  SELECTOR_ONLY.set(messages, localeOnly);
   const divergence = JSON.parse(readFileSync(DIVERGENCE_FILE, 'utf8')).entries.filter((e) => e.lang === 'pl');
   for (const d of divergence) {
     const [entry] = new FluentResource(`${d.key} = ${d.webValue}`).body;
@@ -72,6 +109,7 @@ export function expandDivergence(text, entries) {
   let out = text;
   let n = 0;
   for (const d of entries) {
+    if (d.kind === 'plural') continue;
     const names = [...d.value.matchAll(/\{ \$(\w+) \}/g)].map((m) => m[1]);
     const pattern = d.value.split(/\{ \$\w+ \}/)
       .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
@@ -123,6 +161,16 @@ function expand(call, sf, messages, quote) {
       // A repeated name would silently drop the first expression.
       if (args.has(p.name.text)) throw new Error(`i18n-overlay: ${key}: repeated argument`);
       args.set(p.name.text, value);
+    }
+  }
+  // Plural key: `<nazwa>Num` is only the selector of the form when `<nazwa>` is passed as the displayed text and the locale uses
+  // `<nazwa>Num` nowhere else. Otherwise the argument stays and the call fails below ("unused arguments").
+  const plural = PLURAL_ENTRIES.get(key);
+  if (plural) {
+    const onlySel = SELECTOR_ONLY.get(messages)?.get(key) ?? new Set();
+    for (const sel of plural.selectors) {
+      const count = sel.slice(0, -'Num'.length);
+      if (args.has(count) && args.has(sel) && onlySel.has(sel)) args.delete(sel);
     }
   }
   const used = new Set();

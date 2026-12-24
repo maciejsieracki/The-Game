@@ -627,7 +627,7 @@ export function buildBuildingBuildTabDetailCard(
     const workIc = cityPanelChipIconWrap('res-work', 12);
     const note = el('div', 'dc-note');
     note.style.fontStyle = 'normal';
-    note.textContent = `${tx('k05b-karty-koszt-koszt-pracy', { koszt: String(opts.item.koszt) })}${e !== null ? ' · ~' + e + ' ' + tury(e) : ''}`;
+    note.textContent = `${tx('k05b-karty-koszt-koszt-pracy', { koszt: String(opts.item.koszt), kosztNum: opts.item.koszt })}${e !== null ? ' · ~' + e + ' ' + tury(e) : ''}`;
     card.appendChild(note);
   }
 

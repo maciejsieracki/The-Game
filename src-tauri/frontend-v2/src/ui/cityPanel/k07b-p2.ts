@@ -521,7 +521,7 @@ export function appendBudowaListaBar(
         const loadBtn = document.createElement('button');
         loadBtn.type = 'button';
         loadBtn.textContent = t('k07b-p2-wgraj');
-        loadBtn.title = `${t('k07b-p2-wgraj-nazwa-budynki-pozycji', { nazwa: String(tpl.nazwa), budynki: String(tpl.budynki.length) })}`;
+        loadBtn.title = `${t('k07b-p2-wgraj-nazwa-budynki-pozycji', { nazwa: String(tpl.nazwa), budynki: String(tpl.budynki.length), budynkiNum: tpl.budynki.length })}`;
         loadBtn.addEventListener('click', () => {
           cfg.onBudowaListaLoadTemplate?.(city.id, tpl.id);
           rerender();
