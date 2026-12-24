@@ -25,12 +25,14 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
 # Timing from CI (the three latest green runs, jobs 159083450876, 159077704075,
 # 159069206820): job total 10.2-28.8 min (median 15.2 min). Apt install step
 # 0.4-13.4 min (median 0.5 min): one download of 92 MB took 12.6 min at 122 kB/s
-# (job 159083450876), and job 159041785705 was cancelled at the 30 min limit
-# during an apt download that had not finished after 29.6 min. Cargo build is
-# 4-6 min and test binaries 5-8.5 min (no cargo cache in this job). The apt steps
-# are capped at about 7.8 min (see the comment at apt-keys), so the other steps
-# must stay under about 22 min for the 30 min timeout-minutes to hold. Measured,
-# they take 9.8-15.4 min (job time minus apt). timeout-minutes is unchanged.
+# (job 159083450876). Job 159041785705 was cancelled at about 30 min (no timeout
+# message in the log) during an apt download that had not finished after 29.6 min.
+# Cargo build is 4-6 min and test binaries 5-8.5 min (no cargo cache in this job;
+# the gain is not measured yet, see the report of the D5 cache run). The apt
+# download is capped at about 4.8 min (see the comment at apt-keys); the update
+# has no wrapper cap. With a 0.3 min install, the other steps must stay under
+# about 25 min for the 30 min timeout-minutes to hold. Measured, they take
+# 9.8-15.4 min (job time minus apt). timeout-minutes is unchanged.
 
 "on":
   pull_request:
@@ -81,18 +83,19 @@ jobs:
       # Apt package cache. The key holds the candidate versions the archive offers
       # now (apt-cache policy after an update), so a newer package gets a new key and
       # is downloaded again; the cache never serves an old .deb as the current one.
-      # Time caps of the apt steps: update at most 2 attempts of 75 s, download at
-      # most 3 attempts of 75 s (each attempt has a 10 s kill grace, pauses are 15 s),
-      # so the apt steps before the install take about 7.8 min at most. The install
-      # has no cap: it works on the downloaded files and never uses the network.
-      # A failed update or download still fails the job, so a slow archive turns the
-      # job red early instead of hitting the 30 min limit; tests are not retried.
+      # Time cap of the apt download: 3 attempts of 75 s each (10 s kill grace,
+      # pauses are 15 s), so the download takes about 4.8 min at most. The update
+      # has no wrapper cap: apt's own Acquire::http::Timeout=30 ends a stalled
+      # connection and Acquire::Retries=3 retries it. The install has no cap: it
+      # works on the downloaded files and never uses the network. A failed update
+      # or download still fails the job, so a slow archive turns the job red early
+      # instead of hitting the 30 min limit; tests are not retried.
       - name: Apt candidate versions (cache key)
         id: apt-keys
         run: |
           set -euo pipefail
           for attempt in 1 2; do
-            if sudo timeout --kill-after=10 75 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update; then
+            if sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update; then
               break
             fi
             if [ "$attempt" -eq 2 ]; then
@@ -116,7 +119,8 @@ jobs:
 
       # Phase 1 downloads only, with a cap per attempt. The archive directory is the
       # cache directory: finished .deb files stay in it, and a partial file is resumed
-      # by the next attempt and, through the partial cache entry, by the next run.
+      # by the next attempt and, through the partial cache entry, by the next run
+      # (not yet verified on CI).
       # A download that still fails after 3 attempts fails the job.
       # Phase 2 installs from the downloaded files with no time cap, so dpkg is never
       # interrupted by a timeout.
