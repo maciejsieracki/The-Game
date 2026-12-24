@@ -5,6 +5,8 @@ set -e
 TU=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$TU/../../../../.." && pwd); K=$(mkdir -p "$1" && cd "$1" && pwd); LOCK=${2:-$K/cargo.lock}
 export CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_TARGET_DIR=$K/target
 rm -rf "$K/src" && mkdir "$K/src" && cp -r "$TU"/{okno,panel-wgpu,xtools} "$K/src/"; cd "$K/src"
+# W repo manifesty nie nazywaja sie Cargo.toml (tools/rust-lint-coverage.mjs wymaga dla takich plikow zadania w CI).
+for d in okno panel-wgpu; do mv "$d/$d-Cargo.toml" "$d/Cargo.toml"; done
 mkdir -p okno/icons; convert -size 64x64 xc:'#224466' PNG32:okno/icons/icon.png
 sed -i "s#@REPO@#$REPO#" panel-wgpu/Cargo.toml
 cp "$REPO/src-tauri/Cargo.lock" okno/; cp "$REPO/src-tauri/Cargo.lock" panel-wgpu/   # te same wersje co gra
