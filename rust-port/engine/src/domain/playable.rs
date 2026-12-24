@@ -2222,7 +2222,9 @@ impl PlayableGame {
 
     /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223 (scenariusz testowy, jak `set_human_treasury`; brak komendy w UI):
     /// ustawia zbior zbadanych technologii gracza ludzkiego (web `ownerResearchedTechs`). Bez tego w nowej grze
-    /// dostepny jest tylko `palac` (budynki epoki 1 maja wymagania technologii). Logika: `player_production`.
+    /// w stolicy dostepny jest tylko `palac`. Z trzech budynkow epoki 1 bez technologii (`palac`, `dom_starszyzny`,
+    /// `garnizon`; web `gra/data/buildings.json`, pin 07d2fbd72: `techUnlock` `-`) `dom_starszyzny` i `garnizon`
+    /// maja `lokalizacja` `region` i w stolicy odpadaja. Logika: `player_production`.
     pub fn set_human_researched_techs_for_scenario(&mut self, techs: &[&str]) {
         crate::domain::player_production::set_human_researched_techs_for_scenario(
             &mut self.state,

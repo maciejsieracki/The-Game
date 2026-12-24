@@ -37,17 +37,26 @@
 //!   i `pause` (ok. 2157, 2172, 2182, 2193) nie ma odpowiednika reguly w webie: `addItem`, `cancelQueueItem`,
 //!   `promoteToFront` i `setPaused` nie sprawdzaja oblezenia; bramka oblezenia w panelu miasta dotyczy rekrutacji
 //!   (`ui/cityPanel.ts:8610`). Port trzyma ja swiadomie: web otwiera na czas bitwy oblezniczej `BattleScene`
-//!   (`main.ts` ok. 36980), a nakladka `isBattleSceneOpen` blokuje wejscie do mapy (`main.ts:6742`), wiec gracz
-//!   nie wysyla tych akcji z UI w tym czasie. Bramka odtwarza ten stan dla komend silnika. Test odmowy w czasie
-//!   bitwy nie zostal dodany (opcjonalny; pole `siege_battle` jest prywatne, test wymagalby zbudowania aktywnej
-//!   bitwy oblezniczej).
+//!   (`main.ts` ok. 36980). Sprawdzenie wejsc z UI w czasie bitwy (ustalenie R4): `isBattleSceneOpen`
+//!   (`main.ts:6742`) steruje tylko kamera i trybem jednostek mapy (`isWorldMapUnitMode`, `main.ts:6733`), nie HUD.
+//!   Blokada jest fizyczna: nakladka `BattleScene` (`battleScene.ts` ok. 2820-2823) to `position: fixed`,
+//!   `inset: 0`, `zIndex: 9999`, bez `pointer-events: none`, nad HUD (`ui/hud.ts:2102`, pasek z `zIndex` 310),
+//!   nad lista miast (`ui/sideListHud.css.ts:32`, `zIndex` 311) i panelem zdarzen (`ui/sidePanelHud.ts:185`,
+//!   `zIndex` 305). Klik w liste miast (`onSelectCity`, `main.ts:26533-26537`) i w linki zdarzen (`main.ts:17253`,
+//!   `main.ts:27074`) nie dociera wiec do handlera. Ograniczenie: sprawdzenie statyczne (bez uruchomienia
+//!   przegladarki); wejscia klawiatura i pozostale wywolania `openCityPanelForPlayer` (`main.ts:19011`, `27083`,
+//!   `30149`, `30387`, `32630`) nie zostaly sprawdzone pojedynczo. Bramka odtwarza ten stan dla komend silnika.
+//!   Czy zachowac bramke jako swiadome odstepstwo od webu, decyduje wlasciciel. Test odmowy w czasie bitwy nie
+//!   zostal dodany (opcjonalny; pole `siege_battle` jest prywatne, test wymagalby zbudowania aktywnej bitwy
+//!   oblezniczej).
 //! - Luka K6, `ownerResearchedTechs` (web `gra/src/main.ts:4092`; zbadane gracza startuja puste:
 //!   `gra/src/game/playerState.ts:143`, reset `gra/src/main.ts:45295`). Port: `stores.researched_techs_by_owner`
 //!   jest w stanie produkcyjnym puste, bo sesja nie symuluje badan czlowieka (`playable.rs` doc `PlayableStores`;
-//!   `ai_turn_research.rs:14-18`); odczyt przez `unwrap_or_default` (`player_production.rs` ok. 279-284).
+//!   `ai_turn_research.rs:14-18`); odczyt przez `unwrap_or_default` (`player_production.rs` ok. 307-312,
+//!   w `player_available_items`; ok. 283-290 to komentarz dokumentacyjny tej funkcji).
 //!   Skutek: w sesji produkcyjnej dozwolone sa tylko budynki bez wymagania technologii (w nowej grze: `palac`,
 //!   test `tests/p6_produkcja_kolejka.rs` ok. 464-477); reszta po D6-18. Bez zmiany kodu wykonawczego; scenariusz
-//!   testowy ustawia technologie przez `set_human_researched_techs_for_scenario` (`playable.rs:2226`).
+//!   testowy ustawia technologie przez `set_human_researched_techs_for_scenario` (`playable.rs:2228`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
