@@ -15,10 +15,10 @@
       "polecenia": [["git", "diff", "--check", "{BAZA}"]]
     },
     "i18n-kod-en": {
-      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb warn; sprawdza zacommitowane linie do HEAD)",
+      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb blokujacy; sprawdza linie wlasnych commitow do HEAD, bez scalonych galezi)",
       "szybka": true,
       "katalog": ".",
-      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "warn", "--base", "{BAZA}"]]
+      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "error", "--base", "0000000000000000000000000000000000000000", "--fallback-base", "origin/main", "--base-candidate", "refs/remotes/origin/rust-port-wip/civ3-*", "--push"]]
     },
     "i18n-kod-en-testy": {
       "opis": "Testy skryptu sprawdzajacego nowy kod po angielsku",
@@ -54,7 +54,7 @@
       ]
     },
     "msrv-spojnosc": {
-      "opis": "Deklaracje rust-version i piny toolchaina zgodne ze wspolna wersja MSRV (msrv.yml)",
+      "opis": "Rust toolchain pins: MSRV jobs on the common MSRV, every other job on the CI Rust version, no moving channel, cargo only after an install step (msrv.yml, cargo-locked.yml)",
       "szybka": true,
       "katalog": ".",
       "polecenia": [["node", "--test", "tools/msrv-spojnosc.test.mjs"], ["node", "tools/msrv-spojnosc.mjs"]]
@@ -228,8 +228,8 @@
       "bramki": ["apt-install-test"]
     },
     {
-      "opis": "wspolna wersja MSRV (msrv.yml)",
-      "wzorce": ["**/Cargo.toml", "tools/msrv-spojnosc*.mjs", ".github/workflows/msrv.yml", ".github/workflows/rust-renderer.yml"],
+      "opis": "common MSRV and CI Rust version in every workflow (msrv.yml, cargo-locked.yml)",
+      "wzorce": ["**/Cargo.toml", "tools/msrv-spojnosc*.mjs", ".github/workflows/**"],
       "bramki": ["msrv-spojnosc"]
     },
     {
@@ -337,14 +337,14 @@
       }
     },
     "cargo-locked.yml": {
-      "lokalne": ["cargo-locked"]
+      "lokalne": ["cargo-locked", "msrv-spojnosc"]
     },
     "code-language.yml": {
       "lokalne": ["i18n-kod-en", "i18n-kod-en-testy", "bramki-testy"],
       "rozbieznosci": [
         {
-          "wzorzec": "node tools/i18n/check-new-code-en.mjs --mode warn",
-          "powod": "CI podaje baze PR/push, fallback, domyslna galaz i kandydatow galezi (zmienne GitHub); lokalnie ta sama bramka z --base <merge-base>."
+          "wzorzec": "node tools/i18n/check-new-code-en.mjs --mode error",
+          "powod": "Flagi trybu, bazy zerowej, fallbacku (origin/main) i kandydatow galezi wip sa takie same jak w CI dla nowej galezi (test B7); baza zerowa wybiera fallback albo kandydata z najmniejsza liczba commitow od merge-base do HEAD, tak jak CI. Nazwe galezi wlasnej lokalnie daje biezaca galaz (CI podaje ja z GitHub). Roznica: CI przy pushu sprawdza tylko nowe commity (od poprzedniego tipu), a przy PR zakres od bazy PR; lokalnie liczone sa wszystkie wlasne commity galezi, takze juz wypchniete. Lokalny wynik moze wiec czerwienic za stare linie, ktorych kolejny push w CI nie sprawdzi."
         }
       ]
     },

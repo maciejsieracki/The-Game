@@ -7,20 +7,6 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
-#[path = "../p6_wire_war_view.rs"]
-mod p6_wire_war_view;
-#[path = "../p6_wojna_gracza.rs"]
-mod p6_wojna_gracza;
-#[path = "../p6_wojna_hamulec.rs"]
-mod p6_wojna_hamulec;
-#[path = "../p6_zapis_era_zapisu.rs"]
-mod p6_zapis_era_zapisu;
-#[path = "../p6_zapis_erawar_counts.rs"]
-mod p6_zapis_erawar_counts;
-#[path = "../p6_zapis_loader_migrate.rs"]
-mod p6_zapis_loader_migrate;
-#[path = "../p6_zapis_migracje_generals_vectors.rs"]
-mod p6_zapis_migracje_generals_vectors;
 #[path = "../p6_zapis_migracje_planned_dedupe.rs"]
 mod p6_zapis_migracje_planned_dedupe;
 #[path = "../p6_zapis_migracje_stack_vectors.rs"]

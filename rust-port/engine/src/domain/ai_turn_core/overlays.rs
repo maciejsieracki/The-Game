@@ -210,7 +210,7 @@ impl Ctx<'_> {
                     .iter()
                     .rev()
                     .find(|c| (c.q, c.r) == (*to_q, *to_r));
-                if city.is_some_and(&ends_threat) {
+                if city.is_some_and(ends_threat) {
                     locked.insert(unit_id.to_string());
                 }
             }

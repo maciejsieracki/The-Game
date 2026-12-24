@@ -91,6 +91,24 @@ pub enum EngineCommand {
     /// `main.ts:31051-31056` @ `07d2fbd72`). `force=false` keeps a march-then-attack plan; no plan is
     /// `Ok` without changes; an unknown or foreign unit is rejected (`UnitNotFound` / `UnitNotOwned`).
     CancelPlannedMarch { unit_id: u64, force: bool },
+    /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: web `addItem` (`ui/cityPanel.ts:6454`) dla miasta gracza
+    /// `city_id`: dodaje do kolejki budowy pozycje `id` rodzaju `item_kind` (`budynek`; `jednostka` jest odrzucana).
+    /// Klient podaje tylko rodzaj i id; dozwolone pozycje i koszt liczy silnik (`available_production`).
+    /// Odmowa (nieistniejace / obce miasto, niedozwolona pozycja, brak surowcow) zostawia stan bez zmian.
+    EnqueueCityProduction {
+        city_id: u64,
+        item_kind: civ_engine::domain::city_capture_apply::PlayableProductionKind,
+        id: String,
+    },
+    /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: web `cancelQueueItem` (`ui/cityPanel.ts:6314`): usuwa pozycje
+    /// `index` (front lub oczekujaca) i zwraca surowce budynku do puli panstwa; postep budynku zostaje zbankowany.
+    RemoveCityProduction { city_id: u64, index: u64 },
+    /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: web `promoteToFront` (`game/production.ts:1862`): pozycja
+    /// `index` zamienia sie miejscami z frontem kolejki (postep zbankowany na itemie, nie przeskakuje).
+    PromoteCityProduction { city_id: u64, index: u64 },
+    /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: web `setPaused` (`ui/cityPanel.ts:9005`): wstrzymuje (`true`)
+    /// albo wznawia (`false`) produkcje miasta gracza; kolejka i postep bez zmian.
+    SetCityProductionPaused { city_id: u64, paused: bool },
     /// R-CLAUDE-SESJA-AI-B-20261220: found the human player's FIRST city (web `tryFoundPlayerCityAt`,
     /// `main.ts:16445-16530` @ `07d2fbd72`): the capital goes to `position` (absent = `start_plan.playerStartHex`),
     /// the start units (scout + difficulty warriors) and the cities of city-states and AI civilisations from
@@ -100,6 +118,13 @@ pub enum EngineCommand {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         position: Option<PositionDto>,
     },
+    /// R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (K1-K2): budowa ulepszenia `key` na heksie `(q, r)` (web
+    /// `applyBuildRequest`, `main.ts:16637` @ `07d2fbd72`). Wpis tej samej tury oznacza cofniecie (web toggle).
+    /// Odmowa (kwalifikacja, technologia, pula Pracy, warstwy) nie zmienia stanu.
+    BuildImprovement { key: String, q: i32, r: i32 },
+    /// R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (K1-K2): cofniecie wpisu biezacej tury (web
+    /// `undoPendingBuildRequest`, `main.ts:16548`). Po `AdvanceTurn` wpisy sa zatwierdzone i cofniecie jest odrzucane.
+    UndoImprovement { key: String, q: i32, r: i32 },
     /// Resolve the current turn through the canonical phase queue.
     AdvanceTurn,
     /// Read the current state without emitting a state-change event.
@@ -2051,9 +2076,37 @@ impl EnginePort for CivEngineAdapter {
                 .game
                 .cancel_planned_march(unit_id, force)
                 .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::EnqueueCityProduction {
+                city_id,
+                item_kind,
+                id,
+            } => self
+                .game
+                .enqueue_city_production(city_id, item_kind, &id)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::RemoveCityProduction { city_id, index } => self
+                .game
+                .remove_city_production(city_id, index)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::PromoteCityProduction { city_id, index } => self
+                .game
+                .promote_city_production(city_id, index)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::SetCityProductionPaused { city_id, paused } => self
+                .game
+                .set_city_production_paused(city_id, paused)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
             EngineCommand::FoundFirstCity { position } => self
                 .game
                 .found_first_city(position)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::BuildImprovement { key, q, r } => self
+                .game
+                .build_improvement(&key, q, r)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::UndoImprovement { key, q, r } => self
+                .game
+                .undo_improvement(&key, q, r)
                 .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
             EngineCommand::AdvanceTurn => self
                 .game
@@ -2301,11 +2354,63 @@ impl EnginePort for MockEngineAdapter {
                     .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
                 self.state = game.state().clone();
             }
+            EngineCommand::EnqueueCityProduction {
+                city_id,
+                item_kind,
+                id,
+            } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before queueing production")
+                })?;
+                game.enqueue_city_production(city_id, item_kind, &id)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::RemoveCityProduction { city_id, index } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before editing production")
+                })?;
+                game.remove_city_production(city_id, index)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::PromoteCityProduction { city_id, index } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before editing production")
+                })?;
+                game.promote_city_production(city_id, index)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::SetCityProductionPaused { city_id, paused } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before editing production")
+                })?;
+                game.set_city_production_paused(city_id, paused)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
             EngineCommand::FoundFirstCity { position } => {
                 let game = self.game.as_mut().ok_or_else(|| {
                     BridgeError::engine_rejected("create session before founding the first city")
                 })?;
                 game.found_first_city(position)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::BuildImprovement { key, q, r } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before building an improvement")
+                })?;
+                game.build_improvement(&key, q, r)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::UndoImprovement { key, q, r } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before undoing an improvement")
+                })?;
+                game.undo_improvement(&key, q, r)
                     .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
                 self.state = game.state().clone();
             }
