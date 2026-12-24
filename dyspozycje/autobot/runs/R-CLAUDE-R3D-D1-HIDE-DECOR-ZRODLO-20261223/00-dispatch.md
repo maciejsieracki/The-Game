@@ -33,3 +33,12 @@ Evaluator wskazuje konkretny defekt (plik:linia) i poprawkę; kolejna runda na t
 R-PROC-AUTOBOT.md §9; progi bez zmian; bez gra/ i engine; bez push, merge, PR, deployu i natywnego uruchamiania aplikacji.
 ## ŚRODOWISKO
 Równolegle działają inne tematy na tych samych 4 rdzeniach: pliki robocze i WORK_DIR trzymaj we własnym podkatalogu /tmp/claude-0/s/218333677448/scratchpad/tmp-zrodlo, nie zmieniaj cudzych katalogów ani procesów. Duże katalogi (target, node_modules, klatki) usuń po użyciu.
+
+## RUNDA 2, dopisana 2026-12-24
+Wyzwalacz: runda 1 skończyła się BLOCK wyłącznie na allowliście; uwag do kodu nie było. Rozszerzenie allowlisty zatwierdził orkiestrator 2026-12-24: rust-port/client/tests/decor_hidden_improvements.rs, tylko oczekiwania trzech testów (engine_improvements_hide_solids_of_their_hex_only, map_object_rules_do_not_change_the_hidden_set, engine_farm_hides_the_forest_clump). Powód: testy zapisują powrót wzgórza i kępy po usunięciu ulepszenia, a web (scene.ts:3145) niczego nie przywraca do przebudowy sceny. Gotowa łatka: koniec raportu 10-operator-r1.md.
+Baza rundy: 17d19bc725a3037c5b10dd65dc682a34b36dea97 = praca rundy 1 scalona bez konfliktów z wip, D1-9 (flagi cienia) i D1-28+31 (znaki żetonu); 46 scen.
+Kryteria rundy 2 (kryteria rundy 1 obowiązują nadal):
+R2-1. Trzy testy klienta oczekują zachowania weba; reszta pliku bez zmian; komplet testów klienta zielony, a mutacja przywracająca zbiór liczony z jednej klatki czerwieni je.
+R2-2. Po scaleniu trwały zbiór nadal jest jeden na scenę, a nowe miejsca z wip nie czytają zbioru jednej klatki tam, gdzie web używa trwałego.
+R2-3. Bez regresji: run.sh all medium i all high rc=0 (po 46 scen), klatki identyczne bajtowo z d329edf1c68d502d1fc0a4f44631b64a04f556f4 (ta sama baza bez tego tematu), komplet bramek z rundy 1 i cargo test klienta.
+Równolegle działają D1-40+30 i D1-15+39. Ustaw CARGO_PROFILE_DEV_DEBUG=0 i CARGO_PROFILE_TEST_DEBUG=0, usuwaj target po każdym etapie.
