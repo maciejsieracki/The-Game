@@ -43,6 +43,7 @@ pub mod building_costs;
 pub mod city_capture_apply;
 pub mod city_growth;
 pub mod city_names;
+pub mod city_panel;
 pub mod city_towers;
 pub mod city_view;
 pub mod civ_bonuses;
