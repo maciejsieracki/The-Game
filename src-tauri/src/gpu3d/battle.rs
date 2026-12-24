@@ -17,8 +17,10 @@
 //! [`build_battle_scene_with_units_fort`]) and marks it open in
 //! [`OpenBattleScenes`]; `None` closes it. While open the window draws the
 //! battle (static field + deployment, [`civ_renderer::gpu::battle`]) instead
-//! of the world, and [`world_input_allowed`] keeps mouse camera moves out
-//! (held keys are remembered and UI focus requests pass, as in the web).
+//! of the world, and [`world_input_allowed`] keeps presses and the wheel out
+//! of the map. A drag begun on the map goes on until its release
+//! (`camera.ts:227-228`), held keys are remembered and UI focus requests
+//! pass, as in the web.
 //!
 //! Camera (R-CLAUDE-R3D-BITWA-D): the battle's own `BattleCamera`
 //! (`field.camera`, `_applyCamera` of the constructor) with the aspect of the
