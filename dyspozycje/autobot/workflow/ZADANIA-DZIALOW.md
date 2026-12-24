@@ -70,7 +70,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 6. WYCIEK-RESIZE — bezpośredni licznik buforów po 20 zmianach rozmiaru. ✅ ZROBIONE 2026-12-24 FC PASS (runda 3) -fc rust-port-wip/claude-d2-wyciek-resize-fc@3c1869eeb, scalone na wip
 7. FRONT-PRZELACZNIK-B — 3D domyślne, przełącznik 2D/3D w UI jak ustalono (bez natywnej próby). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-przelacznik-b-fc@85128744a, scalone na wip
 8. BITWA-F — akcje i klatki walki z silnika do okna bitwy (po D3-BITWA-DTO, jeśli potrzebne). Zakres obejmuje też klawisze bitwy V H I P M R, Ctrl+M, Esc, spację oraz pauzę (z D2-29). ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES (runda 3) -fc rust-port-wip/claude-d2-bitwa-f-r3-fc@8d133cc46, rundy 1-2 scalone na wip, runda 3 czeka na scalenie
-9. ULEPSZENIA-BUDOWA-OKNO — modele ulepszeń w trakcie budowy i zmiana po turze w oknie (po D3-ULEPSZENIA-BUDOWA-DTO). ⛔ BLOK silnik nie ma budowy ani cofania ulepszeń (D3-2 zablokowane, potrzebny temat D6)
+9. ULEPSZENIA-BUDOWA-OKNO — modele ulepszeń w trakcie budowy i zmiana po turze w oknie (po D3-ULEPSZENIA-BUDOWA-DTO). ⛔ BLOK czeka na D6-21 na wip (budowa i cofanie ulepszeń w silniku)
 10. KLAWIATURA-KAMERA — skróty klawiszowe kamery (WASD/strzałki/zoom) jak web. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-klawiatura-kamera-fc@9c61b9e45, scalone na wip
 11. KURSOR-TRYBY — kursor nad mapą wg trybu (ruch, atak, budowa) jak web.
 12. TOOLTIP-HEKSA-3D — podpowiedź heksa po najechaniu w oknie 3D (dane jak hexContextTooltip web).
@@ -120,6 +120,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 56. MAPA-UI-STAN-OKNO — [OPUS/low] po poz. 55: okno 3D przekazuje klientowi stan interfejsu mapy (set_map_ui, client/src/lib.rs: otwarty panel miasta, szlaki, strefy), a przyciski szlaków i stref przy minimapie (ui/minimapHud.ts:65-77) działają jak web (pin 07d2fbd72) (z D1-40+30). ⛔ BLOK czeka na poz. 55
 57. LISTA-DYPLOMACJI-MONTAZ — [OPUS/low] po D3-28 na wip: najpierw jedna kopia funkcji powtórzonych w controller/diploList.ts, ui/diploListHud.ts i ui/diplomacyPanel.ts, z tekstami z i18n (dziś na sztywno po polsku), potem lista dyplomacji w main podłączona do GetDiploList jak web (pin 07d2fbd72) (z D3-28). ⏸ W KOLEJCE (D3-28 jest na wip)
 58. BITWA-PANELE-PROBA — [OPUS/low] tylko odczyt i spike w scratchpad, bez zmian w kodzie: b) osobne przezroczyste okno nad map3d pod Xvfb (widoczność, przechodzenie kliku, koszt synchronizacji położenia i rozmiaru) kontra c) panele rysowane w wgpu (ile paneli z pinu 07d2fbd72, jaki koszt); wynik z rekomendacją dla orkiestratora odblokowuje poz. 52.
+59. ULEPSZENIA-KOMENDY-FRONT — [OPUS/low] po D6-21 na wip: bridgeTypes i bridgeTypes.typetest.ts:81-82 znają wszystkie komendy silnika (dziś 22, będzie 26, m.in. build_improvement, undo_improvement), a gracz buduje i cofa ulepszenia z frontu jak web (pin 07d2fbd72); przed startem sprawdzić zakres wspólny z poz. 9 (z D6). ⛔ BLOK czeka na D6-21 na wip
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
