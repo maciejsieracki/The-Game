@@ -61,8 +61,16 @@ export function checkLog(logText, { feDir, repoRoot, paths }) {
     const [logged, script = '(unknown)'] = line.split('\t');
     if (!logged || !path.isAbsolute(logged)) continue;
     const abs = path.resolve(logged);
+    // Not reads. Paths outside the repo, and frontend-v2 itself (its own trigger covers it). Ancestors of frontend-v2 (src-tauri,
+    // rust-port, the repo root): tools probe them for existence or walk up the tree looking for package.json and tsconfig.json.
+    // Node does not read a directory's content this way; a file that a step opens below an ancestor is logged on its own line.
+    // Counting an ancestor would walk the whole tree and demand paths for files no step opened.
     if (!within(abs, repoRoot) || within(abs, feDir) || within(feDir, abs)) continue;
     const rel = toRel(repoRoot, abs);
+    // Not reads either: .git and node_modules, and absent paths. The probe logs every existsSync/statSync call, so a walk-up
+    // lookup of an absent config (tsconfig.json, package.json) lands in the log with no content read behind it; counting it
+    // would turn red on any PR that adds such a file. Known limit: a step whose behavior depends on an absent repo file
+    // (existence check, then a branch) is not caught here. Such a file must go into paths by hand, with a reason in the workflow.
     if (/(^|\/)(\.git|node_modules)(\/|$)/.test(rel) || !existsSync(abs)) continue;
     for (const file of statSync(abs).isDirectory() ? walkFiles(abs) : [abs]) {
       const read = toRel(repoRoot, file);

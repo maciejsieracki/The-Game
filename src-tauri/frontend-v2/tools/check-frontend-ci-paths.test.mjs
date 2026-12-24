@@ -46,7 +46,7 @@ test('checkLog: a read outside paths is an error that names the file, the readin
   }
 });
 
-test('checkLog: covered reads pass; reads inside frontend-v2, of its ancestors, of .git, node_modules, missing files or relative paths are not reads', () => {
+test('checkLog: covered reads pass; reads inside frontend-v2, of its ancestors, of .git, node_modules or relative paths are not reads', () => {
   const repo = fixtureRepo({ 'gra/data/a.json': '', 'node_modules/x/index.js': '' });
   try {
     const log = [
@@ -54,7 +54,6 @@ test('checkLog: covered reads pass; reads inside frontend-v2, of its ancestors, 
       line(path.join(repo.feDir, 'src/a.test.mjs')),
       line(repo.repoRoot),
       line(repo.feDir),
-      line(path.join(repo.repoRoot, 'gra/data/missing.json')),
       line(path.join(repo.repoRoot, 'node_modules/x/index.js')),
       line(path.join(repo.repoRoot, '.git/HEAD')),
       'relative/path.txt\tsrc/x.test.mjs\n',
@@ -62,6 +61,31 @@ test('checkLog: covered reads pass; reads inside frontend-v2, of its ancestors, 
     const result = repo.check(log, ['gra/**']);
     assert.deepEqual(result.errors, []);
     assert.equal(result.touched, 1);
+  } finally {
+    repo.cleanup();
+  }
+});
+
+test('checkLog: an absent path outside paths is a lookup, not a read (documented rule in check-frontend-ci-paths.mjs): no error, not counted', () => {
+  const repo = fixtureRepo({ 'gra/data/a.json': '' });
+  try {
+    const log = line(path.join(repo.repoRoot, 'gra/data/a.json')) + line(path.join(repo.repoRoot, 'rust-port/engine/data/missing.json'));
+    const result = repo.check(log, ['gra/**']);
+    assert.deepEqual(result.errors, []);
+    assert.equal(result.touched, 1);
+  } finally {
+    repo.cleanup();
+  }
+});
+
+test('checkLog: a file that a step opens below an ancestor of frontend-v2 is a read; the ancestor directory itself is not', () => {
+  const repo = fixtureRepo({ 'src-tauri/src/other.rs': '', 'gra/data/a.json': '' });
+  try {
+    const opened = repo.check(line(path.join(repo.repoRoot, 'src-tauri/src/other.rs')), ['gra/**']);
+    assert.deepEqual(opened.uncovered, ['src-tauri/src/other.rs']);
+    const ancestor = repo.check(line(path.join(repo.repoRoot, 'gra/data/a.json')) + line(path.join(repo.repoRoot, 'src-tauri')), ['gra/**']);
+    assert.deepEqual(ancestor.errors, []);
+    assert.equal(ancestor.touched, 1);
   } finally {
     repo.cleanup();
   }
@@ -124,4 +148,11 @@ test('real workflow: push and pull_request list the same paths, and the job chec
   assert.ok(triggers.push.length > 0, 'no paths under push');
   assert.deepEqual(triggers.push, triggers.pull_request);
   assert.match(text, /node tools\/check-frontend-ci-paths\.mjs --dynamic/);
+});
+
+test('real workflow: no step replaces NODE_OPTIONS; the probe is appended to the runner value once, through GITHUB_ENV', () => {
+  const text = readFileSync(path.join(REPO_ROOT, '.github/workflows/frontend-v2.yml'), 'utf8');
+  assert.doesNotMatch(text, /^\s+NODE_OPTIONS:/m, 'a step-level env NODE_OPTIONS replaces the runner value (e.g. the heap limit)');
+  assert.ok(text.includes('NODE_OPTIONS=${NODE_OPTIONS:+$NODE_OPTIONS }--import='), 'the probe must be appended to NODE_OPTIONS');
+  assert.ok(text.includes('} >> "$GITHUB_ENV"'));
 });

@@ -74,14 +74,20 @@ jobs:
           cache: npm
           cache-dependency-path: src-tauri/frontend-v2/package-lock.json
 
+      - name: Instalacja zaleznosci frontendu
+        run: npm ci
+
       # Read probe of the node steps below (R-CLAUDE-D5-CI-FRONTEND-SCIEZKI): every node process appends the repository
       # files it reads outside src-tauri/frontend-v2 to one log; the last step of the job compares that log with paths.
+      # NODE_OPTIONS is appended to the runner's own value through GITHUB_ENV. A step-level `env: NODE_OPTIONS:` would
+      # replace that value (e.g. --max-old-space-size) in every node step below.
       - name: Start the read log of the node steps
         run: |
           : > "$RUNNER_TEMP/frontend-v2-reads.log"
-
-      - name: Instalacja zaleznosci frontendu
-        run: npm ci
+          {
+            echo "CI_PATHS_PROBE_LOG=$RUNNER_TEMP/frontend-v2-reads.log"
+            echo "NODE_OPTIONS=${NODE_OPTIONS:+$NODE_OPTIONS }--import=$GITHUB_WORKSPACE/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs"
+          } >> "$GITHUB_ENV"
 
       # Obiekty pinow weba (checkout plytki, depth 1). Testy i `npm run check` czytaja zrodla weba przez `git show <pin>:...`:
       # 86d510c (newgame, web86 repin-ui2/ui3), 9b019a7d (pin repin-ui3), dde5e903 (portBase repin-ui3, bramka DELTA
@@ -105,9 +111,6 @@ jobs:
       # Pusty wynik wyszukiwania = blad. Nowy plik testu wchodzi do CI sam. Bez przegladarki (jsdom), wiec przed Playwright.
       - name: Testy frontend-v2 (node --test, wszystkie *.test.mjs)
         shell: bash
-        env:
-          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
-          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
         run: |
           # shell: bash = bash --noprofile --norc -eo pipefail {0}: blad find (brak src/ lub tools/) przerywa krok; pusty wynik tez.
           files_list=$(find src tools -name '*.test.mjs' | sort)
@@ -120,31 +123,19 @@ jobs:
           node --test "${files[@]}"
 
       - name: Bramki statyczne (npm run check)
-        env:
-          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
-          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
         run: npm run check
 
       # Harness i18n (jsdom, bez przegladarki): przelaczanie PL <-> EN na prawdziwych panelach, klucze pl/en,
       # wiring main.ts. Bez continue-on-error: regresja jezyka czerwieni PR.
       - name: Harness i18n (PL <-> EN, jsdom)
-        env:
-          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
-          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
         run: npm run harness:i18n
 
       - name: Typecheck harnessu i18n (tools/dom-harness)
-        env:
-          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
-          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
         run: npm run typecheck:harness
 
       # Dowod, ze bramka i18n gryzie: 7 mutacji (uszkodzony klucz, brak wpiecia, tekst na sztywno) musi byc czerwonych.
       # Polecenie konczy sie kodem 0 tylko wtedy, gdy kazda mutacja zostala wykryta (1 = harness przepuscil mutacje).
       - name: Mutacje harnessu i18n (dowod czerwieni)
-        env:
-          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
-          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
         run: npm run harness:i18n:mutate
 
       # Harness Start Rust path of the new-game wizard (jsdom, no browser). It was not wired into any job, so drift in its
@@ -152,9 +143,6 @@ jobs:
       # git archive to a temp dir. A missing pin or locale directory is a harness error (exit 2), never a skip or a pass.
       - name: Harness Start Rust kreatora nowej gry (jsdom)
         shell: bash
-        env:
-          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
-          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
         run: |
           pin_dir="$RUNNER_TEMP/pin-newgame-rust-path"
           rm -rf "$pin_dir"
@@ -174,16 +162,11 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Typecheck
-        env:
-          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
-          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
         run: npm run typecheck
 
       - name: Harness mapy 168x120 (Chromium)
         run: npm run harness:mapa-duza
         env:
-          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
-          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
 
@@ -195,8 +178,6 @@ jobs:
       - name: Harness nowej gry (newgame, Chromium)
         run: npm run harness:newgame
         env:
-          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
-          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
 
