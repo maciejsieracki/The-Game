@@ -20,7 +20,7 @@
 //! feeds the city badge / panel. Districts do not exist in the pin.
 
 use super::draw::MeshBatch;
-use super::objects::scene_batches;
+use super::objects::{scene_batches, tag_node_shadow};
 use crate::models::wonders::{RenderedWonder, WonderRenderer};
 use crate::scene::{Scene, ROOT};
 
@@ -36,13 +36,22 @@ pub fn placed_wonder_scene(w: &RenderedWonder) -> Scene {
 }
 
 /// Draw batches of every wonder of `wonders` in scene order, labelled
-/// `"wonder:<wonderId>@<q>,<r>#<node>"`. Hidden wonders produce none.
+/// `"wonder:<wonderId>@<q>,<r>#<node>~<shadow tag>"` (web `castShadow` /
+/// `receiveShadow` of the source mesh, `wonderModels.ts:38-59`, `:278`).
+/// Hidden wonders produce none.
 #[must_use]
 pub fn wonder_batches(wonders: &WonderRenderer) -> Vec<MeshBatch> {
     wonders
         .wonders()
         .iter()
         .filter(|w| w.visible())
-        .flat_map(|w| scene_batches(&placed_wonder_scene(w), &format!("wonder:{}", w.key)))
+        .flat_map(|w| {
+            let scene = placed_wonder_scene(w);
+            let mut batches = scene_batches(&scene, &format!("wonder:{}", w.key));
+            for b in &mut batches {
+                tag_node_shadow(b, &scene);
+            }
+            batches
+        })
         .collect()
 }

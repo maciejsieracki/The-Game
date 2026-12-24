@@ -93,7 +93,7 @@ async function engineCommand({ requestId, contractVersion, command }) {
 /** `gpu3d_input` of both windows (`Gpu3dHandle::take`). */
 function windowInput(sender, input) {
   if (sender === 'map3d') {
-    const step = steps.find((s) => same(s.sent, input));
+    const step = steps.flatMap((s) => [s, ...s.copy ? [s.copy] : []]).find((s) => same(s.sent, input));
     if (step?.event) for (const handler of rust.onKey) handler({ payload: structuredClone(step.event) });
     return;
   }
@@ -220,7 +220,7 @@ test('fixture: DOM key of the map window -> its payload -> the effect in the eng
     sentByMap.length = 0;
     rust.fromMain = [];
     const log = await logOf(() => press(map, step.dom));
-    assert.deepEqual(sentByMap, [step.sent], what);
+    assert.deepEqual(sentByMap, [step.sent, ...step.copy ? [step.copy.sent] : []], what);
     assert.deepEqual(log, { space: ['select 11', 'focus 3,0'], escape: ['clear'], endTurn: ['turn'] }[step.effect] ?? [], what);
     if (step.back) assert.deepEqual(rust.fromMain, [step.back], what);
   }

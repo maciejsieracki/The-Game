@@ -32,11 +32,17 @@
 //! plays the queued actions / frames up to `vNow`, which moves, turns and
 //! hides the unit nodes of the drawn `FieldScene` and updates the bars (the
 //! scene calls of the pin, `civ_renderer::battle::playback`). The actions
-//! enter through [`BattleOverlay::push_actions`] / [`BattleOverlay::push_frame`];
-//! the engine frame does not carry them yet (`BattleViewDto` holds only the
-//! setup, see the topic report).
+//! enter through [`BattleOverlay::push_actions`] / [`BattleOverlay::push_frame`].
+//!
+//! Siege storm (R-CLAUDE-R3D-D2-BITWA-F-20261223): the running battle comes in
+//! the answers of the siege commands, not in the engine frame
+//! (`RenderLayersDto.battle` stays `None`). [`super::siege_lead`] opens it with
+//! [`BattleOverlay::open_siege`] and feeds every answer to
+//! [`BattleOverlay::feed`]; the engine clock (`frame.vNow`) then replaces the
+//! clock of the window, and a map refresh does not close the battle.
 
-use civ_renderer::battle::clock::BattleClock;
+use civ_client::{playback_opts_of, SiegeBattlePayload, SIEGE_BATTLE_START_SPEED_MUL};
+use civ_renderer::battle::clock::{BattleClock, BATTLE_FRAME_MAX_WALL_DELTA_MS};
 use civ_renderer::battle::field::BattleCamera;
 use civ_renderer::battle::open::{BattleSceneId, OpenBattleScenes};
 use civ_renderer::battle::playback::{BattlePlayback, PlaybackError, PlaybackOpts};
@@ -64,6 +70,34 @@ pub struct ActiveBattle {
     pub clock: BattleClock,
     /// Keyboard control of `scene.field.camera`.
     pub camera_control: BattleCameraControl,
+    /// `vNow` of the engine for a battle the engine runs; `None` = the window
+    /// clock (`clock.v_now()`).
+    pub engine_now: Option<f64>,
+    /// `barsVisible` (`battleScene.ts:2584`).
+    pub bars_visible: bool,
+}
+
+impl ActiveBattle {
+    /// `vNow` the scene is played to.
+    fn v_now(&self) -> f64 {
+        self.engine_now.unwrap_or_else(|| self.clock.v_now())
+    }
+
+    /// Plays up to [`Self::v_now`]. An action the scene cannot show is
+    /// dropped, the rest is still played; returns the first error.
+    fn play(&mut self) -> Result<(), PlaybackError> {
+        let (now, wall) = (self.v_now(), self.clock.v_last_wall());
+        let mut first = Ok(());
+        loop {
+            // Every error drops one queued item, so this ends.
+            let played = self.playback.play_until(&mut self.scene, now, wall);
+            let done = played.is_ok();
+            first = first.and(played);
+            if done {
+                return first;
+            }
+        }
+    }
 }
 
 /// Open-battle registry plus the scene of the shown battle.
@@ -89,30 +123,132 @@ impl BattleOverlay {
     /// The adapter error text for an invalid setup; the overlay is then
     /// closed (the world map stays shown).
     pub fn sync(&mut self, battle: Option<&BattleViewDto>) -> Result<bool, String> {
+        if self.siege_open() {
+            // Not a battle of the frame: its end comes with the siege answers.
+            return Ok(false);
+        }
         match battle {
             None => Ok(self.close()),
             Some(view) => {
                 if self.active.as_ref().is_some_and(|a| a.setup == view.setup) {
                     return Ok(false);
                 }
-                self.close();
-                let inputs =
-                    battle_view_inputs(view).map_err(|e| format!("battle setup: {e:?}"))?;
-                let scene = build_battle_scene_with_units_fort(inputs.opts, &inputs.fort);
-                let playback = BattlePlayback::new(&scene, PlaybackOpts::default());
-                let camera_control = BattleCameraControl::new(scene.field.camera);
-                self.next_id += 1;
-                let id = self.next_id;
-                self.open.mark_open(id);
-                self.active = Some(ActiveBattle {
-                    id,
-                    setup: view.setup.clone(),
-                    scene,
-                    playback,
-                    clock: BattleClock::new(),
-                    camera_control,
-                });
+                self.show(view, PlaybackOpts::default(), None)?;
                 Ok(true)
+            }
+        }
+    }
+
+    /// Builds and shows a battle in place of the shown one.
+    fn show(
+        &mut self,
+        view: &BattleViewDto,
+        opts: PlaybackOpts,
+        engine_now: Option<f64>,
+    ) -> Result<(), String> {
+        self.close();
+        let inputs = battle_view_inputs(view).map_err(|e| format!("battle setup: {e:?}"))?;
+        let scene = build_battle_scene_with_units_fort(inputs.opts, &inputs.fort);
+        let playback = BattlePlayback::new(&scene, opts);
+        let camera_control = BattleCameraControl::new(scene.field.camera);
+        self.next_id += 1;
+        let id = self.next_id;
+        self.open.mark_open(id);
+        self.active = Some(ActiveBattle {
+            id,
+            setup: view.setup.clone(),
+            scene,
+            playback,
+            clock: BattleClock::new(),
+            camera_control,
+            engine_now,
+            bars_visible: true,
+        });
+        Ok(())
+    }
+
+    /// Opens the battle of a `StartSiegeStorm` answer. The answer itself still
+    /// goes through [`Self::feed`].
+    ///
+    /// # Errors
+    ///
+    /// No or invalid setup; no battle is shown then.
+    pub fn open_siege(&mut self, start: &SiegeBattlePayload) -> Result<(), String> {
+        let Some(mut setup) = start.setup.clone() else {
+            self.close();
+            return Err("battle setup: missing in the start answer".to_owned());
+        };
+        // The engine starts the fight at once: the scene is the one after
+        // `_endDeployPhase` (`:17311-17322`), without the deploy zone.
+        setup.deploy = None;
+        let opts = playback_opts_of(start, SIEGE_BATTLE_START_SPEED_MUL);
+        self.show(&BattleViewDto { setup }, opts, Some(0.0))
+    }
+
+    /// One answer of a siege command: the speed, then the actions, the frame
+    /// and the scene played to `frame.vNow` (an answer without a frame: to its
+    /// last action). `skip` = the answer of `SkipSiegeBattle`: it carries no
+    /// damage actions, so the bars are taken from the frame.
+    ///
+    /// # Errors
+    ///
+    /// The first thing the scene could not show. The battle can go on: the
+    /// rest of the answer is played and the bars follow the frame.
+    pub fn feed(&mut self, answer: &SiegeBattlePayload, skip: bool) -> Result<(), String> {
+        if let Some(idx) = answer.speed_idx {
+            self.set_speed_idx(i64::try_from(idx).unwrap_or(0), true);
+        }
+        let a = self.active.as_mut().ok_or("no battle shown")?;
+        if skip {
+            // `skip()` ends a pause (`:3696`).
+            a.clock.set_paused(false);
+        }
+        let last = answer.actions.last().map(|x| x.t0);
+        if let Some(now) = answer.frame.as_ref().map(|f| f.v_now).or(last) {
+            a.engine_now = Some(now);
+        }
+        let mut shown = a.playback.push_actions(&answer.actions);
+        if let Some(frame) = &answer.frame {
+            shown = shown.and(a.playback.push_frame(frame));
+        }
+        shown = shown.and(a.play());
+        if let Some(frame) = answer.frame.as_ref().filter(|_| skip || shown.is_err()) {
+            shown = shown.and(a.playback.apply_snapshot(&mut a.scene, frame));
+        }
+        shown.map_err(|e| format!("battle playback: {e:?}"))
+    }
+
+    /// A battle run by the engine is shown.
+    #[must_use]
+    pub fn siege_open(&self) -> bool {
+        self.active.as_ref().is_some_and(|a| a.engine_now.is_some())
+    }
+
+    /// Closes the battle opened by [`Self::open_siege`].
+    pub fn close_siege(&mut self) {
+        if self.siege_open() {
+            self.close();
+        }
+    }
+
+    /// `_togglePause` (`:10922-10927`).
+    pub fn toggle_pause(&mut self) {
+        if let Some(a) = self.active.as_mut() {
+            a.clock.set_paused(!a.clock.paused());
+        }
+    }
+
+    /// `_onKeyToggleBars` (`:10888-10898`): the bars of all units still on
+    /// the field.
+    pub fn toggle_bars(&mut self) {
+        let Some(a) = self.active.as_mut() else {
+            return;
+        };
+        a.bars_visible = !a.bars_visible;
+        let scene = &mut a.scene.field.field.scene;
+        for unit in a.scene.atk.iter().chain(&a.scene.def) {
+            if !unit.removed {
+                scene.nodes[unit.bars.group].visible = a.bars_visible;
             }
         }
     }
@@ -148,12 +284,18 @@ impl BattleOverlay {
         let Some(a) = self.active.as_mut() else {
             return Ok(false);
         };
+        let wall = wall_delta(&a.clock, wall_ms);
         a.clock.advance(wall_ms);
+        if let Some(now) = a.engine_now.as_mut() {
+            // The engine clock moves with its answers; after the end only the
+            // window plays on what is still in the air.
+            if a.playback.finished() {
+                *now += a.clock.scaled_wall_delta(wall);
+            }
+        }
         let before = (a.playback.calls().len(), a.playback.queued());
         let was_animating = a.playback.animating();
-        let res = a
-            .playback
-            .play_until(&mut a.scene, a.clock.v_now(), a.clock.v_last_wall());
+        let res = a.play();
         let changed = was_animating
             || a.playback.animating()
             || before != (a.playback.calls().len(), a.playback.queued());
@@ -263,6 +405,17 @@ impl BattleOverlay {
                 .map_err(|e| format!("render_battle_field_texture {width}x{height}: {e}")),
         )
     }
+}
+
+/// The wall time [`BattleClock::advance`] is about to count for a frame at
+/// `wall_ms` (`_advanceVClock`, `battleScene.ts:9500-9515`): nothing in the
+/// first frame and in a pause, at most 100 ms.
+#[must_use]
+pub fn wall_delta(clock: &BattleClock, wall_ms: f64) -> f64 {
+    if clock.v_last_wall() == 0.0 || clock.paused() {
+        return 0.0;
+    }
+    (wall_ms - clock.v_last_wall()).clamp(0.0, BATTLE_FRAME_MAX_WALL_DELTA_MS)
 }
 
 /// Whether `input` may reach the world-map camera rig. With a battle open

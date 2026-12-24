@@ -172,7 +172,7 @@ pub fn run_click(
             unit_id,
         }) => {
             let (city, generation) = (city.clone(), scene.generation());
-            let number = (pick_id, generation, adapter.state().turn);
+            let number = (pick_id, generation);
             // The shown frame may be older than the state.
             let get = EngineCommand::GetRenderFrame {
                 seat: None,
@@ -547,12 +547,14 @@ mod tests {
     use serde_json::{json, Value};
 
     use crate::bridge::BridgeResponse;
-    use crate::gpu3d::city_pick::{answer, FromMain, ToMain};
+    use crate::gpu3d::city_pick::{answer, FromMain, CITY_PICK_EVENT};
     use crate::gpu3d::pacing::{FramePlan, LoopCmd, LoopState};
     use crate::gpu3d::runtime::{
-        handle_cmd, test_battle, test_draw_is_fresh, test_move_anim, test_open_battle,
-        test_reload_world, test_scene, test_to_main, test_world, tick_frame, LoopStats, World,
+        handle_cmd, send_to_main, test_battle, test_draw_is_fresh, test_move_anim,
+        test_open_battle, test_reload_world, test_scene, test_to_main, test_world, tick_frame,
+        LoopStats, World,
     };
+    use crate::gpu3d::state_event::STATE_EVENT;
     use crate::gpu3d::surface::SurfacePhase;
     use crate::gpu3d::window_keys::MapKey;
     use crate::gpu3d::{parse_input, Gpu3dHandle, SurfaceSlot, UI_WINDOW_LABEL, WINDOW_LABEL};
@@ -654,6 +656,8 @@ mod tests {
         world: World,
         dpr: f64,
         now: f64,
+        /// Events for `main` no test has read yet: name and payload.
+        sent: Vec<(&'static str, Value)>,
     }
 
     impl Window {
@@ -689,6 +693,7 @@ mod tests {
                 world,
                 dpr,
                 now: 0.0,
+                sent: Vec::new(),
             }
         }
 
@@ -837,11 +842,26 @@ mod tests {
             self.frame()
         }
 
-        /// What the loop sends to `main`.
+        /// The unread events `name` which the loop sends to `main`.
+        fn sent(&mut self, name: &str) -> Vec<Value> {
+            for event in test_to_main(&mut self.world, &self.handle.stats().city_pick) {
+                let payload = serde_json::to_value(&event).expect("event");
+                self.sent.push((event.name(), payload));
+            }
+            let all = std::mem::take(&mut self.sent);
+            let (wanted, rest) = all.into_iter().partition(|(n, _)| *n == name);
+            self.sent = rest;
+            wanted.into_iter().map(|(_, payload)| payload).collect()
+        }
+
+        /// The questions "city or unit?".
         fn events(&mut self) -> Vec<Value> {
-            let events = test_to_main(&mut self.world, &self.handle.stats().city_pick);
-            let json = |e: &ToMain| serde_json::to_value(e).expect("event");
-            events.iter().map(json).collect()
+            self.sent(CITY_PICK_EVENT)
+        }
+
+        /// The events about a changed game.
+        fn state_events(&mut self) -> Vec<Value> {
+            self.sent(STATE_EVENT)
         }
 
         /// `main` answers through the command; the window that comes to front.
@@ -869,7 +889,9 @@ mod tests {
         /// The click changed nothing: same game, no reload, no glide.
         fn refuses(&mut self, hex: (i32, i32), what: &str) {
             let before = self.read(PlayableState::clone);
+            self.state_events();
             let plan = self.click(hex);
+            assert_eq!(self.state_events(), [] as [Value; 0], "{what}");
             let after = self.read(PlayableState::clone);
             assert!(before == after, "{what}: the state changed");
             assert_eq!(plan, FramePlan::Present, "{what}");
@@ -1372,7 +1394,7 @@ mod tests {
         let mut frame = frame.clone();
         let city = w.read(|s| s.cities[0].clone());
         let percent = |frame: &_| {
-            let pick = CityPick::new((1, 1, 1), &city, vec![SCOUT, WARRIOR], WARRIOR, frame);
+            let pick = CityPick::new((1, 1), &city, vec![SCOUT, WARRIOR], WARRIOR, frame);
             pick.expect("pick").unit_health_percent
         };
         assert_eq!(percent(&frame), Some(hp));
@@ -1479,6 +1501,29 @@ mod tests {
         assert_eq!(number(&w.events(), "open"), third + 1);
     }
 
+    /// N under the choice: the turn ends, the choice stays (web `advanceSeat`,
+    /// `main.ts:43815`, never closes it) and the unit is there to be selected.
+    #[test]
+    fn an_end_of_turn_leaves_the_city_pick_open() {
+        let mut w = Window::load(&save(), 1.0);
+        w.click(ROME);
+        let pick = w.events().remove(0)["pick"].take();
+        let turn = w.read(|s| s.turn);
+        let r = send(&w.engine, EngineCommand::AdvanceTurn);
+        let generation = r.session_generation.expect("generation");
+        w.handle.send(LoopCmd::SessionChanged { generation });
+        assert!(reloaded(w.frame()));
+        assert_eq!(w.read(|s| s.turn), turn + 1);
+        assert_eq!(pick["sessionGeneration"], json!(generation), "same game");
+        assert_eq!(w.events(), [] as [Value; 0]);
+        assert!(w.handle.stats().city_pick.is_open());
+
+        let closed = json!({ "kind": "cityPickClosed", "id": pick["id"], "focusMap": true });
+        assert_eq!(w.answer(&closed), Some(WINDOW_LABEL));
+        w.select(pick["unitId"].as_u64().expect("unit"));
+        assert!(reloaded(w.click((128, 62))), "it marches");
+    }
+
     /// No question: an empty city, a selected unit (it marches), the open
     /// city panel, a unit on the move, a drag, a picture of a replaced game.
     #[test]
@@ -1516,5 +1561,166 @@ mod tests {
         w.gesture("click");
         w.drain();
         assert_eq!(w.events(), NONE, "a click on the old picture");
+    }
+
+    /// `testdata/state-event.json`: a game played from both windows. The node
+    /// test `main.mapState.test.mjs` gives `events` to the real `main.ts`,
+    /// serves `state` as the engine and checks the minimap and the army list.
+    #[derive(serde::Deserialize)]
+    struct GameStep {
+        name: String,
+        #[serde(rename = "do")]
+        action: GameAction,
+        /// Payloads of [`STATE_EVENT`].
+        events: Vec<Value>,
+        /// The own part of the state after the step.
+        state: Value,
+    }
+
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    enum GameAction {
+        /// A gesture of `testdata/map-click.json` on a hex, `None` = off the map.
+        Gesture(String, Option<(i32, i32)>),
+        /// `gpu3d_input` payloads: the window that sends them and the inputs.
+        Input(String, Vec<Value>),
+        /// A command of `main` (`engine_command`, then `notify_state_changed`).
+        Main(Box<EngineCommand>),
+    }
+
+    /// The units, cities and marches of the player in `state`.
+    fn own_part(state: &PlayableState) -> Value {
+        let me = PlayerId::new(1);
+        let units = state.units.iter().filter(|u| u.owner_id == me);
+        let cities = state.cities.iter().filter(|c| c.owner_id == me);
+        let marches = state.planned_marches.iter();
+        json!({
+            "selectedUnitId": state.selected_unit_id,
+            "units": units.map(|u| json!({
+                "id": u.id.get(), "hex": klucz_of(u.position), "movement": u.movement,
+            })).collect::<Vec<_>>(),
+            "cities": cities.map(|c| json!({
+                "id": c.id.get(), "name": c.name, "hex": klucz_of(c.position),
+            })).collect::<Vec<_>>(),
+            "marches": marches.map(|m| json!({
+                "unitId": m.unit_id.get(), "to": [m.dest_q, m.dest_r],
+            })).collect::<Vec<_>>(),
+        })
+    }
+
+    /// One event for each accepted order of this window, none for a refused
+    /// click, hover, the camera, the choice "city or unit?" and the commands
+    /// of `main`.
+    #[test]
+    fn every_order_of_the_window_tells_main_once() {
+        let steps: Vec<GameStep> =
+            serde_json::from_str(include_str!("testdata/state-event.json")).expect("fixture");
+        let engine = new_engine();
+        let params = Default::default();
+        let r = send(&engine, EngineCommand::CreateSession { params });
+        let generation = r.session_generation.expect("generation");
+        let mut w = Window::open(engine, generation, 1.0);
+        let mut told = 0;
+        for GameStep {
+            name,
+            action,
+            mut events,
+            state,
+        } in steps
+        {
+            match action {
+                GameAction::Gesture(gesture, hex) => {
+                    match hex {
+                        Some(hex) => w.aim(hex),
+                        None => w.aim_off_map(),
+                    }
+                    w.gesture(&gesture);
+                }
+                GameAction::Input(sender, inputs) => {
+                    for payload in inputs {
+                        let input = parse_input(&sender, payload.clone()).expect("payload");
+                        w.handle.send_input(input);
+                    }
+                }
+                GameAction::Main(command) => {
+                    let r = send(&w.engine, *command);
+                    let generation = r.session_generation.expect("generation");
+                    w.handle.send(LoopCmd::SessionChanged { generation });
+                }
+            }
+            // The number of the session is the only value of the test run.
+            for event in &mut events {
+                event["sessionGeneration"] = json!(generation);
+            }
+            told += events.len();
+            w.drain();
+            assert_eq!(w.state_events(), events, "{name}");
+            assert_eq!(w.read(own_part), state, "{name}");
+            // The reload, the glide and quiet frames after it tell nothing.
+            w.frame();
+            w.end_glide();
+            w.frame();
+            assert_eq!(w.state_events(), [] as [Value; 0], "{name}: later");
+        }
+        assert!(told >= 6, "the fixture plays too little: {told}");
+    }
+
+    /// Each order in a quick series has its own event, also when the window
+    /// draws no frame between them.
+    #[test]
+    fn a_series_of_orders_tells_main_once_each() {
+        let a = (128, 60);
+        let mut w = Window::with(&[(WARRIOR, a)]);
+        let event = json!({ "sessionGeneration": test_scene(&w.world).generation() });
+        w.aim(a);
+        w.gesture("click");
+        w.handle.send(LoopCmd::Input(WindowInput::KeyDown {
+            key: "Escape".into(),
+        }));
+        w.gesture("click");
+        w.drain();
+        assert_eq!(w.selected(), Some(WARRIOR));
+        assert_eq!(w.state_events(), [event.clone(), event.clone(), event]);
+    }
+
+    /// `main` has loaded a game and selected a unit in it, the window still
+    /// shows the old one: Escape clears that selection, the event names the
+    /// loaded game, not the shown one.
+    #[test]
+    fn escape_before_the_reload_names_the_game_it_has_changed() {
+        let mut w = Window::load(&save(), 1.0);
+        let shown = test_scene(&w.world).generation();
+        let text = save().to_string();
+        let r = send(&w.engine, EngineCommand::LoadGame { save: text });
+        let loaded = r.session_generation.expect("generation");
+        assert_ne!(shown, loaded);
+        send(&w.engine, EngineCommand::SelectUnit { unit_id: WARRIOR });
+        let escape = LoopCmd::Input(WindowInput::KeyDown {
+            key: "Escape".into(),
+        });
+        // The picture of the old game cannot be refreshed: only a report.
+        let (world, rig, state) = (&mut w.world, &mut w.rig, &mut w.state);
+        handle_cmd(state, world, rig, &w.engine, escape, |_| {});
+        assert_eq!(w.selected(), None);
+        assert_eq!(w.state_events(), [json!({ "sessionGeneration": loaded })]);
+    }
+
+    /// A lost event about the game does not close the choice "city or unit?"
+    /// of the player; a lost choice frees the map.
+    #[test]
+    fn only_a_lost_question_frees_the_map() {
+        for (lost, open) in [(STATE_EVENT, true), (CITY_PICK_EVENT, false)] {
+            let mut w = Window::load(&save(), 1.0);
+            w.select(WARRIOR);
+            // Escape, then a click on the city, before the events are sent.
+            w.handle.send(LoopCmd::Input(WindowInput::KeyDown {
+                key: "Escape".into(),
+            }));
+            w.aim(ROME);
+            w.gesture("click");
+            w.drain();
+            send_to_main(&mut w.world, &|event| event.name() != lost);
+            assert_eq!(w.handle.stats().city_pick.is_open(), open, "{lost}");
+        }
     }
 }
