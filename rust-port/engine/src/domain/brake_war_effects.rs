@@ -19,9 +19,10 @@
 //! - obowiazki: `alliance_obligations_for_war_declaration` + filtr blokady pokoju (main.ts:23867),
 //! - sojusznik juz w wojnie z celem = dolaczony; R1/R2 (`interCivWarBlockedForAi`) = pominiety bez kary,
 //! - honor: `should_honor_alliance_war_obligation` z kontekstem `buildAllianceWarObligationCtx` (main.ts:23761),
+//!   progi z `ai-params.json` (`honor_thresholds`),
 //! - dolaczenie (`joinAllyToWar` main.ts:23797): `chargeWarDeclarationCredibility` (N2 bez odwetu/obrony),
 //!   `breakTreatiesOnWar` bez `bezKary` (zlamana_obietnica_ai), wojna, `zarejestrujWypowiedzenie` z
-//!   `wymuszona_inna`, P5 `pomoc_sojusznikowi_realna`,
+//!   `wymuszona_inna`, P5 `pomoc_sojusznikowi_realna`; zwracane jako `JoinedWar` w kolejnosci web,
 //! - odmowa (`finalizeAllianceObligationRefusals`): N4 `odmowa_obowiazku_sojuszu`, meta
 //!   `ostatniePrzewinienieWobecNas`, usuniecie traktatow z `treatiesBrokenByRefusal`.
 //!
@@ -36,10 +37,14 @@
 //!   po zerwaniu wola `showHintMessage` i `syncRelationFromDeals(ME(), ally)` - tego skutku Rust nie ma,
 //! - `clearTruceEndOffer` tylko w meta (wpis skrzynki nie jest czyszczony), tempo wiarygodnosci
 //!   `applyDiploEventTracked` dla par z graczem (Rust: zdarzenie bez tempa),
-//! - `recordWarDeclarationEvent` (main.ts:10753, `processDiploCrisisQueue` main.ts:11716 z powodem 'Wojna z progu
-//!   zaufania'): karta zapisuje sie w `PlayableState::capture_events.war_event_log` (`playable.rs`,
-//!   `record_brake_war_card`) dla par z udzialem gracza; pary bez gracza i z barbarzynca nie dostaja karty (jak web).
-//!   Ten modul nie zapisuje karty, bo `WarTurnState` nie ma dziennika zdarzen,
+//! - `recordWarDeclarationEvent` (main.ts:10753): karty zapisuje `playable.rs` (`PlayableState::capture_events.war_event_log`),
+//!   bo `WarTurnState` nie ma dziennika zdarzen. Karta dolaczenia (`joinAllyToWar`, main.ts:23817, `recordWarDeclarationEvent(ally, must)`)
+//!   idzie z `AllianceReport::joined` (`JoinedWar`), karta hamulca (main.ts:11716, powod 'Wojna z progu zaufania') po
+//!   wszystkich skutkach pary; obie tylko dla par z udzialem gracza, bez barbarzyncow (jak web),
+//! - bramka R1/R2 w kolejce hamulca (main.ts:11708) liczy wojny na zywo tylko z `at_war` deklaracji hamulca
+//!   (`run_brake_phase_with_gate`). Dolaczenia sojusznikow z tej samej tury sa stosowane PO fazie hamulca (playable.rs),
+//!   wiec nie wchodza do licznika kolejnych wpisow; web liczy je na zywo (main.ts:23797 ustawia relacje przed kolejnym wpisem).
+//!   Odstepstwo swiadome, opisane w raporcie obrony r4,
 //! - `pruneTributeNegotiationsBetween`, `pruneInvalidNegotiations` (main.ts:24481, 20315): brak magazynu negocjacji,
 //! - `showHintMessage`, `updateDiplomacyPanel` i inne UI.
 
@@ -70,6 +75,7 @@ use super::turn_war_pipeline::WarTurnError;
 use super::war_turn_state::WarTurnState;
 use super::PlayerId;
 use crate::data::civilizations::parse_diplomacy;
+use crate::data::economy_society_part2::parse_ai_params;
 
 /// Klucze agresora w `opaque` (web `aggressorFlagUntilByOwner`, `casusBelliUntilByPair`).
 const KEY_AGGRESSOR_FLAG: &str = "aggressorFlagUntilByOwner";
@@ -94,11 +100,24 @@ pub struct AllianceFacts {
     pub peace_locked: BTreeSet<PairKey>,
 }
 
+/// Dolaczenie sojusznika do wojny (web `joinAllyToWar`, main.ts:23797).
+#[derive(Debug, Clone, PartialEq)]
+pub struct JoinedWar {
+    /// Dolaczajacy sojusznik (Rust id, nigdy gracz: gracz trafia do `pending_player`).
+    pub ally: i64,
+    /// Wlasciciel, z ktorym sojusznik wszedl w wojne (web `mustDeclareWarOn`).
+    pub must: i64,
+    /// Wlasciciele w relacji `War` z graczem w chwili dolaczenia (po ustawieniu wojny sojusznika), Rust id.
+    /// Web liczy z nich podtytul karty; kontakty filtruje zapisujacy karte (tak jak przy karcie hamulca).
+    pub at_war_with_me: Vec<i64>,
+}
+
 /// Wynik skutkow sojuszniczych dla jednej deklaracji.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct AllianceReport {
-    /// Sojusznicy dolaczeni do wojny (bez stron deklaracji), w kolejnosci web.
-    pub joined: Vec<i64>,
+    /// Sojusznicy dolaczeni do wojny (bez stron deklaracji), w kolejnosci web. `playable.rs` zapisuje z nich
+    /// karte `recordWarDeclarationEvent(ally, must)` (web `joinAllyToWar`, main.ts:23817), przed karta hamulca pary.
+    pub joined: Vec<JoinedWar>,
     /// Sojusznicy pominieci przez bramke R1/R2 (bez kary, bez dolaczenia). Web traktuje ich jak odmowe
     /// (`finalizeAllianceObligationRefusals` nie wyklucza ich z odmow), wiec sa tez w `refused`.
     pub gate_skipped: Vec<i64>,
@@ -264,8 +283,30 @@ fn military_ratio(facts: &AllianceFacts, ally: i64, target: i64) -> f64 {
     ally_power / enemy_power
 }
 
+/// Progi honoru obowiazku sojuszu (web `aiSojuszObowiazekParam`, `gra/data/ai-params.json`), czytane z
+/// `rust-port/engine/data/ai-params.json` przez `parse_ai_params` (jak `ai_turn.rs`), nie ze stalych modulu.
+struct HonorThresholds {
+    min_ratio: f64,
+    min_ratio_peaceful: f64,
+    max_wars: f64,
+    min_trust: f64,
+}
+
+fn honor_thresholds() -> &'static HonorThresholds {
+    static VALUES: OnceLock<HonorThresholds> = OnceLock::new();
+    VALUES.get_or_init(|| {
+        let p = parse_ai_params().expect("embedded ai-params.json must parse");
+        HonorThresholds {
+            min_ratio: p.ai_sojusz_obowiazek_min_ratio.wartosc,
+            min_ratio_peaceful: p.ai_sojusz_obowiazek_min_ratio_pokojowy.wartosc,
+            max_wars: p.ai_sojusz_obowiazek_max_wojny.wartosc as f64,
+            min_trust: p.ai_sojusz_obowiazek_min_zaufanie.wartosc as f64,
+        }
+    })
+}
+
 /// Web `aiHonorsAllianceWarObligation(allyId, must, attacker, victim, buildAllianceWarObligationCtx(...))`.
-/// Parametry progow (`aiSojuszObowiazekParam`) przyjmowane z domyslnych wartosci modulu (zgodne z pinem).
+/// Progi (`aiSojuszObowiazekParam`) z `ai-params.json` (`honor_thresholds`).
 fn ally_honors_obligation(
     war: &WarTurnState,
     facts: &AllianceFacts,
@@ -287,11 +328,11 @@ fn ally_honors_obligation(
         military_ratio: military_ratio(facts, ally, must),
         active_war_count: wars_of(war, ally, &BTreeSet::new()) as f64,
         peaceful_archetype: facts.peaceful.contains(&ally),
-        min_ratio_honor: None,
-        min_ratio_honor_peaceful: None,
-        max_wars_before_refuse: None,
+        min_ratio_honor: Some(honor_thresholds().min_ratio),
+        min_ratio_honor_peaceful: Some(honor_thresholds().min_ratio_peaceful),
+        max_wars_before_refuse: Some(honor_thresholds().max_wars),
         trust_to_requesting_ally: Some(trust),
-        min_trust_honor: None,
+        min_trust_honor: Some(honor_thresholds().min_trust),
     };
     should_honor_alliance_war_obligation(&input)
 }
@@ -378,6 +419,25 @@ fn charge_ally_declaration(
     note_war_declarations(war, &[(declarer, target)], turn)
 }
 
+/// Wlasciciele w relacji `War` z `owner` (Rust id), w kolejnosci kanonicznych par.
+pub(crate) fn war_partners(war: &WarTurnState, owner: i64) -> Vec<i64> {
+    war.diplomacy
+        .relations
+        .iter()
+        .filter(|(_, relation)| relation.status == RelationStatus::War)
+        .filter_map(|(pair, _)| {
+            let (a, b) = (pair.first.get() as i64, pair.second.get() as i64);
+            if a == owner {
+                Some(b)
+            } else if b == owner {
+                Some(a)
+            } else {
+                None
+            }
+        })
+        .collect()
+}
+
 /// Web `joinAllyToWar(allyId, mustDeclareWarOn, attackerId)` (main.ts:23797).
 fn join_ally_to_war(
     war: &mut WarTurnState,
@@ -386,7 +446,7 @@ fn join_ally_to_war(
     must: i64,
     attacker: i64,
     turn: f64,
-) -> Result<(), WarTurnError> {
+) -> Result<JoinedWar, WarTurnError> {
     let skip_n2 = is_defensive_alliance_war_obligation(pid(must), pid(attacker));
     charge_ally_declaration(war, facts, ally, must, skip_n2, turn)?;
     // web `breakTreatiesOnWar(allyId, must, isMe(allyId))` - bez `bezKary`: zerwane traktaty = kara `zlamana_obietnica_ai`.
@@ -406,7 +466,12 @@ fn join_ally_to_war(
         CredibilityEvent::PomocSojusznikowiRealna,
         p5,
         turn,
-    )
+    )?;
+    Ok(JoinedWar {
+        ally,
+        must,
+        at_war_with_me: war_partners(war, facts.me_id),
+    })
 }
 
 /// Web `finalizeAllianceObligationRefusals` (main.ts:23829): odmowa sojusznika AI, meta przewinienia, zerwanie traktatow.
@@ -509,9 +574,10 @@ pub fn apply_alliance_obligations_on_war(
                 report.pending_player = true;
                 continue;
             }
-            join_ally_to_war(war, facts, ally, must, declarer, turn)?;
+            report
+                .joined
+                .push(join_ally_to_war(war, facts, ally, must, declarer, turn)?);
             joined.push(ally);
-            report.joined.push(ally);
         }
     }
 

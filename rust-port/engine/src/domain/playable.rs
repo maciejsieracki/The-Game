@@ -15,7 +15,8 @@ use super::ai_turn_profile::{objective_power_by_owner, peaceful_archetype_for_ow
 use super::brake_inputs::peace_locked_set;
 use super::brake_power::{objective_power_for_owner, ObjectivePowerRaw};
 use super::brake_war_effects::{
-    apply_brake_war_declaration, sync_brake_at_war_from_relations, AllianceFacts,
+    apply_brake_war_declaration, sync_brake_at_war_from_relations, war_partners, AllianceFacts,
+    JoinedWar,
 };
 use super::building_costs::p6_7b::StockRecord;
 use super::map_snapshot::RiverPoint;
@@ -32,6 +33,7 @@ use super::save_load::{SaveSnapshot, SavedPlayableSession};
 use super::siege_battle_apply::{self, ActiveSiegeBattle, SiegeBattleError, SiegeBattlePayload};
 use super::terrain::visibility::fog_view::ExploredByHuman;
 use super::turn_war_dipl_steps::apply_dipl_deltas_to_state;
+use super::turn_war_inputs::web_owner_id;
 use super::turn_war_inputs::{
     build_war_inputs, power_raw_for_owner, production_config, start_epoch_number,
 };
@@ -2474,7 +2476,7 @@ impl PlayableGame {
             // Web `processDiploCrisisQueue` po kazdej parze: skutki (kroki 1-5), potem karta `recordWarDeclarationEvent`.
             // Karta idzie po kazdej parze, bo jej podtytul liczy wrogow z relacja `wojna` juz po tej deklaracji.
             for declaration in &report.declarations {
-                apply_brake_war_declaration(
+                let effects = apply_brake_war_declaration(
                     &mut self.state.war,
                     &facts,
                     declaration.declarer,
@@ -2482,6 +2484,11 @@ impl PlayableGame {
                     turn,
                 )
                 .map_err(|error| PlayableError::WarTurn(error.to_string()))?;
+                // Web `joinAllyToWar` zapisuje karte dolaczenia w trakcie skutkow pary; karta hamulca idzie po nich
+                // (`unshift`), wiec zostaje nad nimi.
+                for join in &effects.joined {
+                    record_join_war_card(&mut self.state, &inputs, join);
+                }
                 record_brake_war_card(
                     &mut self.state,
                     &inputs,
@@ -2946,46 +2953,75 @@ fn record_brake_war_card(
     declarer: i64,
     victim: i64,
 ) {
-    use crate::domain::diplomacy::RelationStatus;
+    // Web `enemyNames`: wrogowie gracza w relacji `wojna` (stan po tej deklaracji, tak jak przy wpisie karty).
+    let at_war_with_me = war_partners(&state.war, inputs.me_id);
+    record_war_card(
+        state,
+        inputs,
+        declarer,
+        victim,
+        &at_war_with_me,
+        Some("Wojna z progu zaufania"),
+    );
+}
+
+/// Karta dolaczenia sojusznika (web `joinAllyToWar` -> `recordWarDeclarationEvent(ally, mustDeclareWarOn)`,
+/// main.ts:23817, bez powodu). Karta powstaje tylko, gdy wymuszajacy jest graczem (web `isMe`).
+/// Wrogowie gracza liczeni w chwili dolaczenia (`JoinedWar::at_war_with_me`), jak w webie.
+fn record_join_war_card(state: &mut PlayableState, inputs: &WarTurnInputs, join: &JoinedWar) {
+    if join.must != inputs.me_id {
+        return;
+    }
+    record_war_card(
+        state,
+        inputs,
+        join.ally,
+        join.must,
+        &join.at_war_with_me,
+        None,
+    );
+}
+
+/// Wspolne wpisy kart wojny (web `recordWarDeclarationEvent`): etykiety `owner{idWebu}` (D-ZMB-7), karta tylko
+/// dla par z graczem i bez barbarzyncow, deduplikacja po id i podtytul w domenie `CaptureEventStore`.
+fn record_war_card(
+    state: &mut PlayableState,
+    inputs: &WarTurnInputs,
+    declarer: i64,
+    victim: i64,
+    at_war_with_me: &[i64],
+    reason_label: Option<&str>,
+) {
     use crate::domain::siege_capture_events::WarDeclarationArgs;
-    use crate::domain::turn_war_inputs::web_owner_id;
 
     let me = inputs.me_id;
-    let owner_label = |id: i64| format!("owner{}", web_owner_id(id));
     let barbarian_involved = [declarer, victim]
         .iter()
         .any(|id| inputs.owner_facts.get(id).is_some_and(|f| f.is_barbarian));
     let enemy = if declarer == me { victim } else { declarer };
-    // Web `enemyNames`: wrogowie gracza w relacji `wojna` z kontaktem (stan po tej deklaracji).
-    let other_enemy_labels: Vec<String> = state
-        .war
-        .diplomacy
-        .relations
+    // Web `enemyNames`: tylko wrogowie z kontaktem (`inputs.contacts`).
+    let other_enemy_labels: Vec<String> = at_war_with_me
         .iter()
-        .filter(|(_, relation)| relation.status == RelationStatus::War)
-        .filter_map(|(pair, _)| {
-            let (a, b) = (pair.first.get() as i64, pair.second.get() as i64);
-            let other = if a == me {
-                b
-            } else if b == me {
-                a
-            } else {
-                return None;
-            };
-            inputs.contacts.contains(&other).then(|| owner_label(other))
-        })
+        .copied()
+        .filter(|o| inputs.contacts.contains(o))
+        .map(war_card_owner_label)
         .collect();
     let mut store = state.capture_events.to_store(i64::from(state.turn));
     store.record_war_declaration_event(&WarDeclarationArgs {
         declarer: web_owner_id(declarer),
         victim: web_owner_id(victim),
         barbarian_involved,
-        enemy_label: &owner_label(enemy),
+        enemy_label: &war_card_owner_label(enemy),
         other_enemy_labels: &other_enemy_labels,
-        reason_label: Some("Wojna z progu zaufania"),
+        reason_label,
     });
     state.capture_events =
         crate::domain::city_capture_apply::PlayableCaptureEvents::from_store(&store);
+}
+
+/// Etykieta wlasciciela w kartach wojny: `owner{idWebu}` (konwencja D-ZMB-7).
+fn war_card_owner_label(id: i64) -> String {
+    format!("owner{}", web_owner_id(id))
 }
 
 #[cfg(test)]
@@ -4128,6 +4164,47 @@ mod brake_war_advance_tests {
         );
     }
 
+    /// Obrona r4 (zarzut 1, K2): dolaczenie sojusznika AI do wojny z graczem zapisuje karte
+    /// `war-<tura>-<sojusznik web>-0` (web `joinAllyToWar` -> `recordWarDeclarationEvent(ally, gracz)`, main.ts:23817),
+    /// a karta hamulca tej pary (`war-<tura>-1-0`) lezy nad nia (web `unshift` po `applyAllianceObligationsOnWar`).
+    #[test]
+    fn sojusznik_dolaczajacy_do_wojny_z_graczem_dopisuje_karte_przed_karta_hamulca() {
+        let mut game = alliance_game(50.0);
+        let tura = advance_until_war(&mut game);
+        assert_eq!(
+            ally_relation(&game, ALLY, HUMAN),
+            Some(RelationStatus::War),
+            "sojusznik AI wszedl w wojne z graczem"
+        );
+        let karty: Vec<&str> = game
+            .state()
+            .capture_events
+            .war_event_log
+            .iter()
+            .filter(|e| e.id.starts_with("war-"))
+            .map(|e| e.id.as_str())
+            .collect();
+        assert_eq!(
+            karty,
+            vec![format!("war-{tura}-1-0"), format!("war-{tura}-2-0")],
+            "kolejnosc web: karta hamulca (AI 1 -> gracz 0) przed karta dolaczenia (sojusznik 2 -> gracz 0)"
+        );
+        let dolaczenie = game
+            .state()
+            .capture_events
+            .war_event_log
+            .iter()
+            .find(|e| e.id == format!("war-{tura}-2-0"))
+            .expect("karta dolaczenia");
+        assert_eq!(dolaczenie.title, "owner2 wypowiedziało wojnę");
+        assert!(
+            !dolaczenie.title.contains("progu"),
+            "joinAllyToWar: bez powodu 'Wojna z progu zaufania'"
+        );
+        assert_eq!(dolaczenie.kind, "enemy");
+        assert!(!dolaczenie.negative, "web: wpis bez pola negative");
+    }
+
     #[test]
     fn sojusznik_ai_odmawia_i_traktat_zostaje_zerwany() {
         let mut game = alliance_game(0.0);
@@ -4344,44 +4421,44 @@ mod brake_war_advance_tests {
         assert_eq!(relation_status(&game), RelationStatus::War);
     }
 
+    /// Obrona r4 (zarzut 5, regula dispatchu): skutki wojny z hamulca przez `advance_turn`, a nie przez
+    /// bezposrednie wywolanie. Web `processDiploCrisisQueue` nie wola `chargeWarDeclarationCredibility`, wiec tura
+    /// wojny nie dopisuje kary i nie zmienia licznika "bez wojny" (P4, `wiarygodnoscOstatniaWojnaTuraByOwner`).
+    /// Rejestr przed wojna ma naturalne wpisy (np. `WieloletniPokoj`), wiec kary szukamy w zdarzeniach dopisanych
+    /// w turze wojny.
     #[test]
     fn wojna_z_hamulca_nie_zmienia_rejestru_wiarygodnosci() {
-        let mut war = WarTurnState::default();
-        let facts = crate::domain::brake_war_effects::AllianceFacts {
-            me_id: HUMAN as i64,
-            human_ids: [HUMAN as i64].into_iter().collect(),
-            barbarians: Default::default(),
-            multiwar_enabled: false,
-            epochs: Default::default(),
-            power: Default::default(),
-            peaceful: Default::default(),
-            peace_locked: Default::default(),
-        };
-        let before = CredibilityRegistry::from_meta(&war.opaque).expect("pusty rejestr");
-        let params = crate::domain::credibility::CredibilityParams::load();
-        let total_before = before.total_of(HUMAN as i64, 7.0, Difficulty::Normal, params);
-        crate::domain::brake_war_effects::apply_brake_war_declaration(
-            &mut war,
-            &facts,
-            AI as i64,
-            HUMAN as i64,
-            7.0,
-        )
-        .expect("skutki hamulca");
-        let after = CredibilityRegistry::from_meta(&war.opaque).expect("rejestr po wojnie");
+        use crate::domain::credibility::EventSign;
+        let mut game = crisis_game_at_40();
+        let mut przed_wojna = None;
+        for _ in 0..20 {
+            let przed = CredibilityRegistry::from_meta(&game.state().war.opaque)
+                .expect("rejestr przed tura");
+            game.advance_turn().expect("tura przechodzi");
+            if relation_status(&game) == RelationStatus::War {
+                przed_wojna = Some(przed);
+                break;
+            }
+        }
+        let przed = przed_wojna.expect("hamulec wypowiedzial wojne w 20 turach");
+        let po =
+            CredibilityRegistry::from_meta(&game.state().war.opaque).expect("rejestr po wojnie");
+        for owner in [HUMAN as i64, AI as i64] {
+            let przed_n = przed.events_of(owner).len();
+            let nowe = po.events_of(owner).get(przed_n..).unwrap_or(&[]);
+            assert!(
+                nowe.iter().all(|e| e.sign != EventSign::Penalty),
+                "wojna z hamulca nie karze wlasciciela {owner}: {nowe:?}"
+            );
+        }
         assert_eq!(
-            after, before,
-            "brak kary i brak zerowania licznika bez wojny"
+            po.last_war_turn, przed.last_war_turn,
+            "licznik 'bez wojny' (P4) nie jest zerowany przez hamulec (web: brak chargeWarDeclarationCredibility)"
         );
         assert_eq!(
-            after.total_of(HUMAN as i64, 7.0, Difficulty::Normal, params),
-            total_before
-        );
-        assert_eq!(
-            war.diplomacy
-                .relation(PlayerId::new(HUMAN), PlayerId::new(AI))
-                .map(|r| r.status),
-            Some(RelationStatus::War)
+            relation_status(&game),
+            RelationStatus::War,
+            "relacja obu stron = War"
         );
     }
 }
