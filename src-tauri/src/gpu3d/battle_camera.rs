@@ -44,26 +44,27 @@ impl BattleCameraControl {
     }
 
     /// One window input: `keydown` / `keyup` of the pan keys and `keydown` of
-    /// the zoom keys. The camera itself moves in [`Self::frame`]. As in the
+    /// the zoom keys. The web pans by `KeyboardEvent.code` (the place on the
+    /// keyboard, `:10828-10832`) and zooms by `key` (`:10803`); an event
+    /// without a `code` pans by its `key`. The camera itself moves in [`Self::frame`]. As in the
     /// web, Ctrl/Alt/Shift are not checked, every `keydown` repeat zooms by
     /// another step and a focus loss releases nothing. The 3D window has no
     /// text fields (web: `isEditableTarget`, pan keys only).
     pub fn input(&mut self, input: &WindowInput, drawn: &mut BattleCamera) {
-        match input {
-            WindowInput::KeyDown { key } => {
-                self.view.camera = *drawn;
-                self.view.on_key_zoom(key);
-                drawn.dist_target = self.view.camera.dist_target;
-                self.pan_key(key, true);
-            }
-            WindowInput::KeyUp { key } => self.pan_key(key, false),
-            _ => {}
+        let Some(event) = input.key_event() else {
+            return;
+        };
+        if event.down {
+            self.view.camera = *drawn;
+            self.view.on_key_zoom(event.key);
+            drawn.dist_target = self.view.camera.dist_target;
         }
-    }
-
-    fn pan_key(&mut self, key: &str, down: bool) {
-        if let Some(code) = pan_key_code(key) {
-            self.view.set_pan_key(code, down, false);
+        let code = match event.code {
+            "" => pan_key_code(event.key),
+            code => Some(code),
+        };
+        if let Some(code) = code {
+            self.view.set_pan_key(code, event.down, false);
         }
     }
 
@@ -80,7 +81,7 @@ impl BattleCameraControl {
 }
 
 /// The DOM `KeyboardEvent.code` the web pan reads (`:10814-10825`) for the
-/// `key` (or `code`) of a [`WindowInput`], in any letter case: Shift and Caps
+/// `key` of a [`WindowInput`] without a `code`, in any letter case: Shift and Caps
 /// Lock do not change a `code`, and `release_pan_keys` sends lower case.
 fn pan_key_code(key: &str) -> Option<&'static str> {
     Some(match key.to_ascii_lowercase().as_str() {
@@ -316,6 +317,132 @@ mod tests {
             w.up(key);
             assert_eq!(w.frame(), FramePlan::Present, "{key}: released");
             w.at(x, z);
+        }
+    }
+
+    /// One step of `testdata/key-layouts.json`: DOM events with the `key` and
+    /// `code` of several layouts. The node test `map3dInput.test.mjs` plays
+    /// `dom` on the real `input.js` and checks that it sends `sent`; the pan
+    /// directions were compared with the web in Chromium.
+    #[derive(serde::Deserialize)]
+    struct LayoutStep {
+        dom: serde_json::Value,
+        sent: Vec<serde_json::Value>,
+        battle: (f64, f64),
+        map: (f64, f64),
+        #[serde(default)]
+        zoom: i32,
+    }
+
+    #[derive(serde::Deserialize)]
+    struct Layout {
+        name: String,
+        steps: Vec<LayoutStep>,
+    }
+
+    fn layouts() -> Vec<Layout> {
+        serde_json::from_str(include_str!("testdata/key-layouts.json")).expect("fixture")
+    }
+
+    impl Window {
+        /// `sent` as `gpu3d_input` takes it; a copy for `main` stays out.
+        fn page(&mut self, step: &LayoutStep) {
+            use super::super::window_keys::MapKey;
+            for sent in &step.sent {
+                if MapKey::from_payload(WINDOW_LABEL, sent).is_none() {
+                    let input = parse_input(WINDOW_LABEL, sent.clone()).expect("accepted");
+                    self.cmd(LoopCmd::Input(input));
+                }
+            }
+        }
+
+        /// Move of the world camera in the next frame, in steps of the web
+        /// (`keyPanSpeed * dist / 30`, 0.3 at distance 30).
+        fn map_move(&mut self) -> (f64, f64) {
+            let at = |w: &Self| w.rig.focus_state().expect("camera");
+            let before = at(self);
+            self.frame();
+            let after = at(self);
+            self.rig.focus_hex(40, 33, Some(30.0));
+            let steps = |d: f64| (d / 0.3 * 1e6).round() / 1e6;
+            (steps(after.x - before.x), steps(after.z - before.z))
+        }
+    }
+
+    #[test]
+    fn keyboard_layouts_pan_the_battle_and_the_map_like_the_web() {
+        let mut steps = 0;
+        for layout in layouts() {
+            let mut battle = Window::in_battle();
+            // Closer, so that the field margin stops no move.
+            for _ in 0..10 {
+                battle.down("+");
+            }
+            for _ in 0..80 {
+                battle.frame();
+            }
+            let mut map = Window::new();
+            for (i, step) in layout.steps.iter().enumerate() {
+                let what = format!("{} {i}: {}", layout.name, step.dom);
+                let before = battle.cam();
+                battle.page(step);
+                close(
+                    battle.cam().dist_target,
+                    before.dist_target * 0.88_f64.powi(-step.zoom),
+                );
+                battle.frame();
+                let cam = battle.cam();
+                let s = self::step(cam.dist, H);
+                let moved = (
+                    ((cam.target.x - before.target.x) / s).round(),
+                    ((cam.target.z - before.target.z) / s).round(),
+                );
+                assert_eq!(moved, step.battle, "battle: {what}");
+                map.page(step);
+                assert_eq!(map.map_move(), step.map, "map: {what}");
+                steps += 1;
+            }
+        }
+        assert!(steps > 100, "{steps}");
+    }
+
+    /// A battle opens and closes at any moment of the key session: the map
+    /// stands still in it, moves after it exactly as if it had not been there,
+    /// and no key is left held.
+    #[test]
+    fn no_key_stays_held_over_the_start_and_the_end_of_a_battle() {
+        let dto = battle_dto(false, "atk");
+        let mut w = Window::new();
+        for layout in layouts().iter().filter(|l| l.steps.len() <= 10) {
+            let n = layout.steps.len();
+            for open in 0..=n {
+                for shut in open..=n {
+                    for i in 0..=n {
+                        if i == open {
+                            w.battle(Some(&dto));
+                            w.frame();
+                            w.at(START.0, START.1);
+                        }
+                        if i == shut {
+                            w.battle(None);
+                        }
+                        let fighting = i >= open && i < shut;
+                        let held = match i.checked_sub(1) {
+                            Some(last) if !fighting => layout.steps[last].map,
+                            _ => (0.0, 0.0),
+                        };
+                        let what = format!("{} {open}..{shut} at {i}", layout.name);
+                        assert_eq!(w.map_move(), held, "{what}");
+                        if let Some(step) = layout.steps.get(i) {
+                            w.page(step);
+                        }
+                    }
+                    w.battle(Some(&dto));
+                    assert_eq!(w.frame(), FramePlan::Present, "{}", layout.name);
+                    w.at(START.0, START.1);
+                    w.battle(None);
+                }
+            }
         }
     }
 
