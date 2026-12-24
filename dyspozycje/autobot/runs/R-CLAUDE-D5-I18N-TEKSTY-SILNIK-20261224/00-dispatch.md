@@ -83,3 +83,7 @@ Runda 3 przyjęta. Dział przeczytał 137 tłumaczeń. Zostaje tylko:
 - Q3: test w zestawie `node --test`: EN „Sparta · Greeks · city-state”, PL „Sparta · Grecy · miasto-państwo”, nieznana cywilizacja i etykieta bez separatora pokazują tekst z silnika; po przełączeniu języka panel się przerysowuje. Mutacja czerwieni.
 - Q4: rivalsPanel i CivOption.religia dopisz do tabeli jako pozycje spoza inwentarza, z klasą.
 Bramki K6 jak dotąd. Nic nie wymaga decyzji właściciela; po Q1–Q4 status PASS lub PASS-WITH-NOTES.
+
+## DOPISEK DZIAŁU — po rundzie 5 (2026-12-24), LIMIT-5-EXCEEDED
+Final Control r5 = FAIL. Nie ma regresji: wszystkie bramki zielone, tłumaczenia i testy sprawdzone. Powód: (F1) lista armii pokazuje surowe typy jednostek („wojownik”), brak znany sprzed tematu i dotąd niezauważony; (F2) opis wykluczenia 96 pól w nagłówku narzędzia brzmiał jak dowód.
+Dział: F1 → nowa pozycja 68 I18N-LISTA-ARMII w rejestrze; F2 → zdanie w nagłówku narzędzia poprawione (tylko komentarz, po Final Control). F3–F5 → do poz. 68 jako drobne. O przyjęciu decyduje orkiestrator.

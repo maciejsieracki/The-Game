@@ -38,8 +38,9 @@
  *    `poza inwentarzem`: a read row whose owner is not in scope and that has no entry in section 5. Entries of
  *    section 5 move a displayed field out of this count into the table. Round 5 measured the count: 96 (of 109
  *    read fields of named non-Dto types; 13 are listed in section 5). Reason: the field owners are local types of
- *    panels and controllers, mostly ids, inputs, colours and paths; their visibility was not measured in round 5
- *    (no harness scene per field). Pinned by `i18n-dto-text-fields.test.mjs`: a new reader changes the number.
+ *    panels and controllers; their visibility was NOT measured (no harness scene per field), so the count is an
+ *    open list, not a proof that nothing is shown. Known shown fields in it: `ArmyListEntry.name` and `metaLine`
+ *    (raw unit type ids in the army list, D5 register item 68). Pinned by `i18n-dto-text-fields.test.mjs`: a new reader changes the number.
  *
  * Usage (from `src-tauri/frontend-v2/`):
  *   node tools/i18n-dto-text-fields.mjs [--root <frontend-v2 copy>] [--tsv <file>] [--klasy <file.json>] [--spoza <file.json>] [--ranking]
