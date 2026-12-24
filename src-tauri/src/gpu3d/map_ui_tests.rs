@@ -20,6 +20,7 @@ use serde_json::{json, Value};
 use super::camera::{CameraRig, WindowInput};
 use super::map_ui::BuildMode;
 use super::pacing::{FramePlan, LoopCmd, LoopState};
+use super::panel_window::{call_of, Call, LABEL as PANELS_LABEL};
 use super::present::{WindowFrame, TEST_WINDOW_USAGES};
 use super::runtime::{
     handle_cmd, test_close_scene, test_draw_is_fresh, test_move_anim, test_reload_world,
@@ -117,14 +118,14 @@ fn busy(frame: &mut vm::RenderLayersDto) {
     }
 }
 
-fn send(engine: &SharedEngine, cmd: EngineCommand) -> crate::bridge::BridgeResponse {
+pub(super) fn send(engine: &SharedEngine, cmd: EngineCommand) -> crate::bridge::BridgeResponse {
     let mut engine = engine.lock().expect("engine lock");
     let answer = engine.handle(BridgeRequest::new("gpu3d-map-ui", cmd));
     answer.expect("command").response
 }
 
 /// A game after the first city.
-fn new_game(engine: &SharedEngine) -> u64 {
+pub(super) fn new_game(engine: &SharedEngine) -> u64 {
     let params = Default::default();
     send(engine, EngineCommand::CreateSession { params });
     let founded = send(engine, EngineCommand::FoundFirstCity { position: None });
@@ -248,7 +249,8 @@ impl Window {
     }
 }
 
-fn state(change: &Value) -> Value {
+/// The message of `main` with the web values, changed by `change`.
+pub(super) fn state(change: &Value) -> Value {
     let mut state = json!({
         "kind": "mapUi", "sessionGeneration": 0, "borders": true, "tradeRoutes": true,
         "workers": true, "cityPanel": null, "buildMode": { "kind": "off" },
@@ -367,7 +369,9 @@ fn the_state_of_main_changes_the_picture() {
 fn other_windows_and_other_shapes_are_refused() {
     let good = state(&json!({}));
     assert!(parse_input(UI_WINDOW_LABEL, good.clone()).is_ok());
-    for window in [WINDOW_LABEL, "other"] {
+    // The page of the battle panels does not even reach the filter.
+    assert_eq!(call_of(PANELS_LABEL, "gpu3d_input"), Call::Refused);
+    for window in [WINDOW_LABEL, PANELS_LABEL, "other"] {
         assert!(parse_input(window, good.clone()).is_err(), "{window}");
     }
     for bad in [

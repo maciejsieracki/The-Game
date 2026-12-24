@@ -3,6 +3,7 @@
 //! `StartSiegeStorm`, through the function `engine_command` runs, and the loop
 //! ([`handle_cmd`], [`tick_frame`], reload) does the rest.
 
+use std::collections::BTreeSet;
 use std::slice::from_ref;
 use std::sync::{Arc, Mutex};
 
@@ -15,6 +16,7 @@ use civ_engine::domain::playable::{
 };
 use civ_engine::domain::siege_battle_apply::SiegeUnitHpDto;
 use civ_engine::{CityId, PlayerId, PositionDto, UnitId};
+use civ_renderer::battle::field::BattleCamera;
 use civ_renderer::gpu::{wgpu, GpuContext, RgbaImage};
 use civ_view_model::battle::{BattleActionDto, BattleActionKindDto, BattleFrameDto};
 use serde_json::{json, Value};
@@ -24,13 +26,14 @@ use super::battle_panels::{for_page, BattlePanels, SiegeHud};
 use super::camera::{CameraRig, WindowInput};
 use super::city_attack::CITY_ATTACK_EVENT;
 use super::city_pick::{answer, CityPickGate, FromMain, ToMain};
+use super::map_ui_tests::{new_game, send, state as map_ui};
 use super::pacing::{FramePlan, LoopCmd, LoopState};
 use super::present::{WindowFrame, TEST_WINDOW_USAGES};
 use super::runtime::{
-    handle_cmd, test_battle, test_reload_world, test_render, test_scene, test_siege, test_to_main,
-    test_world, tick_frame, LastEvents, LoopStats, World,
+    handle_cmd, test_battle, test_reload_world, test_render, test_scene, test_scene_mut,
+    test_siege, test_to_main, test_world, tick_frame, LastEvents, LoopStats, World,
 };
-use super::scene::SessionScene;
+use super::scene::{initial_zoom_flags, SessionScene};
 use super::siege_end::{self, SiegeEndDesk};
 use super::siege_lead::SiegeInbox;
 use super::state_event::MainEvent;
@@ -374,6 +377,10 @@ impl Window {
 
     fn active(&mut self) -> &ActiveBattle {
         test_battle(&mut self.world).active().expect("battle")
+    }
+
+    fn active_camera(&mut self) -> Option<BattleCamera> {
+        test_battle(&mut self.world).camera().copied()
     }
 
     fn engine_in_battle(&self) -> bool {
@@ -2307,6 +2314,156 @@ fn the_end_of_the_loop_takes_the_panels_away() {
         sent.into_inner().expect("sent"),
         [MainEvent::BattlePanels(None)]
     );
+}
+
+// ---- The map under a battle (R-CLAUDE-R3D-D2-MAPA-UI-STAN-OKNO-20261224) ----
+
+/// The city of [`besieged`] that nobody storms.
+const OTHER_CITY: u64 = 1;
+
+impl Window {
+    /// `main` sends the interface state of the map for `generation`.
+    fn main_state(&mut self, generation: u64, change: &Value) {
+        let mut state = map_ui(change);
+        state["sessionGeneration"] = json!(generation);
+        self.input_from(UI_WINDOW_LABEL, state);
+    }
+
+    /// The map as the scene draws it: whether it has borders, its cities, the
+    /// cities with a badge.
+    fn on_map(&mut self) -> (bool, Vec<u64>, Vec<u64>) {
+        let camera = self.rig.pick_camera().expect("camera");
+        let (width, height) = self.state.size();
+        let scene = test_scene_mut(&mut self.world);
+        let mut list = scene.object_batches(&initial_zoom_flags()).expect("map");
+        let labels = scene.label_batches(&camera, width, height);
+        list.extend(labels.expect("labels"));
+        let ids = |kind: &str| -> Vec<u64> {
+            let rest = list.iter().filter_map(|b| b.label.strip_prefix(kind));
+            let id = rest.filter_map(|r| r.split(|c: char| !c.is_ascii_digit()).next());
+            let ids: BTreeSet<u64> = id.map(|id| id.parse().expect("city id")).collect();
+            ids.into_iter().collect()
+        };
+        let borders = list.iter().any(|b| b.label.starts_with("territory:"));
+        (borders, ids("city:"), ids("badge:"))
+    }
+}
+
+/// The city panel is opened, changes its city and stays open over a storm: the
+/// map follows `main`, the battle does not notice, and after it the map is the
+/// one of the panel until the panel closes.
+#[test]
+fn the_city_panel_over_a_storm_changes_only_the_map_under_it() {
+    let mut w = Window::new(catapult());
+    let generation = w.generation;
+    let both = vec![OTHER_CITY, CITY];
+    assert_eq!(w.on_map(), (true, both.clone(), both.clone()));
+    w.main_state(generation, &json!({ "borders": false }));
+    w.ui(START);
+    w.battle_key("p");
+    for _ in 0..3 {
+        w.frame(16.7);
+    }
+    w.battle_key("p");
+    w.frame(0.0);
+    assert!(w.open() && w.active().clock.paused());
+    let mut screen = Screen::new();
+    let field = screen.as_mut().map(|s| s.picture(&mut w, "panel-field"));
+    let camera = w.active_camera();
+
+    w.input_from(UI_WINDOW_LABEL, json!({ "kind": "saveFocus" }));
+    let panel = |city: u64| json!({ "borders": false, "cityPanel": city });
+    w.main_state(generation, &panel(OTHER_CITY));
+    assert_eq!(w.frame(0.0), FramePlan::Redraw);
+    assert_eq!(w.on_map(), (true, vec![OTHER_CITY], vec![]));
+    // The arrow of the panel, pressed in the 3D window; `main` answers.
+    for kind in ["codeDown", "codeUp"] {
+        w.input(json!({ "kind": kind, "key": "ArrowLeft", "code": "ArrowLeft" }));
+        w.frame(0.0);
+    }
+    w.main_state(generation, &panel(CITY));
+    w.frame(0.0);
+    assert_eq!(w.on_map(), (true, vec![CITY], vec![]));
+    assert_eq!(w.active_camera(), camera, "the arrow moved the battle");
+    if let (Some(screen), Some(field)) = (screen.as_mut(), &field) {
+        let now = screen.picture(&mut w, "panel-open");
+        assert!(now.data == field.data, "the battle shows the panel");
+    }
+    // A refresh of the game in the middle of the battle.
+    w.cmd(LoopCmd::SessionChanged { generation });
+    assert_eq!(w.frame(0.0), FramePlan::Reload { generation });
+    assert!(w.open());
+    assert_eq!(w.on_map(), (true, vec![CITY], vec![]));
+
+    w.battle_key("p");
+    w.play_out();
+    w.frame(16.7);
+    assert!(w.rig.city_panel_open());
+    assert_eq!(w.on_map(), (true, vec![CITY], vec![]), "after the battle");
+    w.main_state(generation, &json!({ "borders": false }));
+    w.input_from(UI_WINDOW_LABEL, json!({ "kind": "restoreFocus" }));
+    w.frame(16.7);
+    assert_eq!(w.on_map(), (false, both.clone(), both));
+    assert_eq!(w.errors, Vec::<String>::new());
+    w.assert_map_is_back();
+}
+
+/// A new game and a loaded one during a storm with the city panel open: the
+/// battle, its panels, the city panel and the switches of the old game are
+/// gone; what `main` has already sent for the new game counts.
+#[test]
+fn another_game_during_a_storm_starts_with_its_own_map() {
+    let save = {
+        let engine = Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
+        new_game(&engine);
+        let saved = send(&engine, EngineCommand::SaveGame).save_game;
+        saved.expect("save")
+    };
+    for (load, early) in [(false, false), (false, true), (true, false), (true, true)] {
+        let what = format!("load {load}, early state {early}");
+        let mut w = Window::new(catapult());
+        let old = w.generation;
+        w.ui(START);
+        w.frame(16.7);
+        w.frame(16.7);
+        w.input_from(UI_WINDOW_LABEL, json!({ "kind": "saveFocus" }));
+        let bare = json!({ "borders": false, "tradeRoutes": false, "cityPanel": OTHER_CITY });
+        w.main_state(old, &bare);
+        w.frame(16.7);
+        assert!(w.open() && w.rig.city_panel_open(), "{what}");
+        assert_eq!(w.on_map(), (true, vec![OTHER_CITY], vec![]), "{what}");
+
+        let generation = if load {
+            let save = save.clone();
+            let loaded = send(&w.engine, EngineCommand::LoadGame { save });
+            loaded.session_generation.expect("generation")
+        } else {
+            new_game(&w.engine)
+        };
+        assert!(generation > old, "{what}");
+        if early {
+            w.main_state(generation, &json!({ "borders": false }));
+        }
+        // The last word of the panel of the old game.
+        w.main_state(old, &bare);
+        w.cmd(LoopCmd::SessionChanged { generation });
+        assert_eq!(w.frame(16.7), FramePlan::Reload { generation }, "{what}");
+        assert!(!w.open() && !w.rig.city_panel_open(), "{what}");
+        assert_eq!(w.panels.last(), Some(&None), "{what}");
+        let (borders, cities, badges) = w.on_map();
+        assert_eq!(borders, !early, "{what}");
+        assert!(cities.len() > 1 && cities == badges, "{what}: {cities:?}");
+        assert!(!cities.contains(&CITY), "{what}");
+        w.main_state(old, &bare);
+        w.frame(16.7);
+        assert_eq!(
+            w.on_map(),
+            (borders, cities, badges),
+            "{what}: a late state"
+        );
+        assert_eq!(w.errors, Vec::<String>::new(), "{what}");
+        w.assert_map_is_back();
+    }
 }
 
 /// Cost of the panels in one window frame (`--ignored --nocapture`).

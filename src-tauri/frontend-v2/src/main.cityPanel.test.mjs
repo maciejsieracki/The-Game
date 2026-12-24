@@ -565,6 +565,7 @@ test('keys under the panel, with and without a battle: the web keys change the c
     let at = 0;
     for (const [i, step] of steps.entries()) {
       const what = `${name}, step ${i}: ${step.on} ${step.dom?.key}`;
+      const shown = rust.mapCity;
       const { inputs } = await effect(async () => {
         if (step.on === 'open') {
           clickCity(EMPTY_CITY);
@@ -581,6 +582,10 @@ test('keys under the panel, with and without a battle: the web keys change the c
       });
       const own = focus === 'main' || !step.dom ? step.sent ?? [] : [];
       assert.deepEqual(inputs.filter((input) => input.kind !== 'cityPanelShown'), [...own, ...step.follows ?? []], what);
+      // The map of the 3D window changes with the panel: once with its city, else not.
+      const cities = rust.mapUi.map(({ cityPanel }) => cityPanel);
+      assert.deepEqual(cities, rust.mapCity === shown ? [] : [rust.mapCity], what);
+      if (step.city) assert.notEqual(rust.mapCity, shown, what);
       if (step.on === 'open') at = 0;
       if (step.city) {
         at = (at + step.city + names.length) % names.length;
@@ -825,6 +830,35 @@ test('a new game and a loaded one start with everything on', async () => {
     const [sent] = await states(toggleRoutes);
     assert.deepEqual([sent.borders, sent.tradeRoutes, sent.cityPanel, sent.sessionGeneration], [true, false, null, rust.generation]);
   }
+});
+
+test('a battle that ends closes the panel on the map too; another game under its end screen starts with everything on', async () => {
+  for (const load of [false, true]) {
+    await startGame();
+    if (load) {
+      $('[data-action="save-game"]').click();
+      await until('saved', () => !$('[data-action="load-game"]').disabled);
+    }
+    toggleBorders();
+    toggleRoutes();
+    await openPanel();
+    const end = { ...SIEGE_END.end, sessionGeneration: rust.generation };
+    const [closed, ...more] = await states(() => emit('map3d://siege-end', { kind: 'open', end }));
+    assert.deepEqual([closed.borders, closed.tradeRoutes, closed.cityPanel, more], [false, false, null, []]);
+    assert.ok($('[data-battle-end-screen]'));
+    const old = $('#app > section');
+    const sent = await states(async () => {
+      if (!load) return startGame();
+      $('[data-action="load-game"]').click();
+      return until('loaded', () => $('#app > section') !== old);
+    });
+    assert.deepEqual(sent, [], 'the 3D window starts with the same values');
+    assert.equal($('[data-battle-end-screen]'), null);
+    assert.deepEqual(lit(), [true, true]);
+    const [next] = await states(toggleRoutes);
+    assert.deepEqual([next.borders, next.tradeRoutes, next.sessionGeneration], [true, false, rust.generation]);
+  }
+  assert.deepEqual(errors, []);
 });
 
 // Web: only the trade routes mark the minimap as changed (`:15414`); the borders wait for its next drawing.
