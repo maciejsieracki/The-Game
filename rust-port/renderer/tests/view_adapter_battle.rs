@@ -70,6 +70,7 @@ fn spawn_dto(
         side,
         category: "INFANTRY".to_owned(),
         model_name: model.to_owned(),
+        commander_title: None,
         owner_color: if side == vm::BattleSide::Atk {
             0x00c0_3020
         } else {
