@@ -415,7 +415,7 @@ test('own texts have the same keys and variables in both languages', () => {
   assert.equal(shape('pl').length, 9);
 });
 
-// The storm texts as they stood in src/i18n/{pl,en}/city-attack.ftl before they moved to locales/: [args, PL, EN].
+// The storm texts as they stood at base 35f34c28a, before the move to locales/: [args, PL, EN].
 const STORM_TEXTS = {
   'storm-wall-intact': [{ city: 'Ur' }, 'Ur: mur/palisada nienaruszone \u2014 bez machin obl\u0119\u017cniczych miasta nie zdob\u0119dziesz (brama lub mur musz\u0105 run\u0105\u0107).', 'Ur: the wall or palisade is intact \u2014 without siege engines you cannot take the city (the gate or the wall has to fall).'],
   'storm-no-defenders': [{ city: 'Ur' }, 'Ur: miasto nie ma obro\u0144c\u00f3w. Zaj\u0119cia miasta bez bitwy jeszcze nie ma w tej wersji gry.', 'Ur: the city has no defenders. Taking a city without a battle is not in this version of the game yet.'],
