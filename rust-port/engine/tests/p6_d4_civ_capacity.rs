@@ -1,32 +1,35 @@
-//! R-CLAUDE-D4-MACIERZ-CYWILIZACJI-20261223 (pozycja 26 sekcji D4): pomiar pojemnosci klastrow.
+//! R-CLAUDE-D4-MACIERZ-CYWILIZACJI-20261223 (section D4, item 26): measurement of cluster capacity.
 //!
-//! Dwa narzedzia w jednym pliku:
-//! - `d4_capacity_measure` (#[ignore], uruchamiany w --release): dla jednego rozmiaru i jednego typu
-//!   swiata liczy wszystkie 7 udzialow lądu i `D4_SEEDS` seedow (domyslnie 20, od `D4_SEED_FROM`,
-//!   domyslnie 1). Parametry przez zmienne srodowiskowe: `D4_SIZE`
+//! Two tools in one file:
+//! - `d4_capacity_measure` (#[ignore], run in --release): for one map size and one world type it
+//!   computes all 7 land shares and `D4_SEEDS` seeds (20 by default, starting from `D4_SEED_FROM`,
+//!   which defaults to 1). Parameters are passed as environment variables: `D4_SIZE`
 //!   (malenki|maly|standardowy|duzy|ogromny|superogromny), `D4_TYP` (kontynenty|wyspy),
-//!   `D4_OUT` (sciezka pliku CSV, wymagana), opcjonalnie `D4_LANDS` (lista udzialow lądu po
-//!   przecinku, domyslnie wszystkie 7), `D4_MARKER` (generator: 2 = CURRENT, domyslnie; 1 = FAITHFUL,
-//!   uzyty w rundzie 1) oraz `D4_LIMIT_S` (limit czasu jednej generacji w sekundach, domyslnie 0 =
-//!   bez limitu; po przekroczeniu wiersz ma status `LIMIT_CZASU`; z limitem jeden seed na proces).
-//!   Kolumna `gen` w CSV zapisuje marker generatora danej komorki.
-//! - `d4_capacity_control_cells` (bez #[ignore]): odtwarza wybrane komorki z zapisanych danych
-//!   w `tests/p6_d4_civ_capacity_data/` i czerwienieje, gdy wynik generatora albo rozmieszczenia
-//!   klastrow nie zgadza sie z zapisem. Marker generatora kazdej komorki brany jest z kolumny `gen`
-//!   (lista komorek: w ciele testu). Dane Malenkiego i Malego: gen 2 (CURRENT); Standardowy: gen 1 (FAITHFUL).
+//!   `D4_OUT` (path of the CSV file, required), optionally `D4_LANDS` (comma-separated list of land
+//!   shares, all 7 by default), `D4_MARKER` (generator: 2 = CURRENT, the default; 1 = FAITHFUL,
+//!   used in round 1) and `D4_LIMIT_S` (time limit of one generation in seconds, default 0 = no
+//!   limit; when it is exceeded the row gets status `LIMIT_CZASU`; with a limit, one seed per
+//!   process).
+//!   The `gen` column in the CSV records the generator marker of the given cell.
+//! - `d4_capacity_control_cells` (no #[ignore]): reconstructs selected cells from the saved data
+//!   in `tests/p6_d4_civ_capacity_data/` and fails when the generator output or the cluster
+//!   placement does not match the saved record. The generator marker of each cell is taken from
+//!   the `gen` column (list of cells: in the test body). Data for Malenki and Maly: gen 2 (CURRENT);
+//!   Standardowy: gen 1 (FAITHFUL).
 //!
-//! Pomiar uzywa prawdziwego generatora sesji (`session_generated_map(&params, marker)` z
-//! `playable_map_gen.rs`; marker domyslnie CURRENT, FAITHFUL tylko dla danych rundy 1, Standardowy)
-//! i prawdziwego rozmieszczania klastrow portu: `build_cluster_spawn_plan`
-//! (`cluster_compute.rs`) oraz `build_cluster_start_plan` (`start_position.rs`), z tymi samymi
-//! krokami co `build_session_cluster_start_plan` (`playable_map_gen.rs`): przesuniecie id AI,
-//! sprawdzenie klastra gracza i przejezdnosci startu. Filtr miast odtwarza `session_can_found`
-//! (kopia `check_can_found`) w kolejnosci `found_first_city`: stolica gracza, rywale tego samego typu
-//! (kandydaci `build_same_type_rival_candidate_hexes`, prog 5), potem przyjete sloty (prog 4 albo 5).
-//! Liczone sa miasta faktycznie postawione przez ten filtr, nie zadane.
+//! The measurement uses the real session generator (`session_generated_map(&params, marker)` from
+//! `playable_map_gen.rs`; the marker defaults to CURRENT, FAITHFUL only for the round-1 data and
+//! Standardowy) and the real placement of the player's clusters: `build_cluster_spawn_plan`
+//! (`cluster_compute.rs`) and `build_cluster_start_plan` (`start_position.rs`), with the same
+//! steps as `build_session_cluster_start_plan` (`playable_map_gen.rs`): the AI owner-id shift,
+//! the check of the player's cluster and of start passability. The city filter replicates
+//! `session_can_found` (a copy of `check_can_found`) in the order of `found_first_city`: the
+//! player's capital, same-type rivals (candidates from `build_same_type_rival_candidate_hexes`,
+//! threshold 5), then the accepted slots (threshold 4 or 5).
+//! The counts are cities actually placed by this filter, not requested ones.
 //!
-//! Epoka: `kamien` (domyslna epoka kreatora, `defaulty.start_epoch_id`). Pula cywilizacji tej epoki
-//! (`epoch_civ_type_pool`) jest zadaniem gornym liczby cywilizacji.
+//! Epoch: `kamien` (the wizard's default epoch, `defaulty.start_epoch_id`). The civilization pool
+//! of that epoch (`epoch_civ_type_pool`) is the upper bound on the number of civilizations.
 
 use std::io::Write as _;
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -58,14 +61,14 @@ use civ_engine::domain::start_position::{
 };
 use civ_engine::domain::PlayerId;
 
-/// Udzialy lądu z kreatora (`udzial_ladu.opcje_procent`), w procentach.
+/// Land-share options from the wizard (`udzial_ladu.opcje_procent`), in percent.
 const LAND_PERCENTS: [u32; 7] = [80, 70, 60, 50, 40, 30, 20];
 
 const CSV_HEADER: &str = "size,typ,land,seed,k_label,k_req,c_label,c_req,requested_typy,civs_raw,\
 cs_slots_raw,civ_slots_raw,pend_raw,pend_kolizje,status,civs_placed,cs_placed,cs_min_per_civ,fits,\
 gen_ms,plan_ms,blad,gen";
 
-/// Jeden wiersz pomiaru: jeden seed, jeden udzial lądu, jedna kombinacja zadan.
+/// One measurement row: one seed, one land share, one combination of requests.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Row {
     size: String,
@@ -76,33 +79,33 @@ struct Row {
     k_req: i64,
     c_label: &'static str,
     c_req: i64,
-    /// `min(zadanie, pula roster epoki)` - liczba klastrow, ktora generator w ogole probuje postawic.
+    /// `min(request, roster pool of the epoch)` - the number of clusters the generator actually tries to place.
     requested_typy: i64,
-    /// Klastry z miastami przed filtrem dystansow (surowy wynik `computeClusters`).
+    /// Clusters with cities before the distance filter (raw result of `computeClusters`).
     civs_raw: i64,
-    /// Sloty miast-panstw (nie-stolice) przed filtrem dystansow; powinny byc `c_req` na klaster.
+    /// City-state slots (non-capitals) before the distance filter; should be `c_req` per cluster.
     cs_slots_raw: i64,
-    /// Sloty stolic obcych typow przed filtrem dystansow (bez gracza).
+    /// Capital slots of foreign types before the distance filter (without the player).
     civ_slots_raw: i64,
-    /// Rywale tego samego typu co gracz (`pending_state_slots`) - planowane, bez filtra dystansu w starcie.
+    /// Same-type rivals of the player (`pending_state_slots`) - planned, without the distance filter at start.
     pend_raw: i64,
-    /// Rywale tego samego typu, ktorych sesja nie postawila (`rywale_na_klaster` minus postawieni):
-    /// odrzuceni przez `session_can_found` (dystans 5 od juz postawionych miast) albo brak kandydata.
+    /// Same-type rivals that the session did not place (`rywale_na_klaster` minus placed):
+    /// rejected by `session_can_found` (distance 5 from cities already placed) or no candidate.
     pend_kolizje: i64,
     /// `BRAK_KLASTRA_GRACZA`, `START_NIEPRZEJEZDNY`, `OK`, `BLAD_*`, `PANIKA`.
     status: String,
-    /// Cywilizacje po filtrze: gracz + zaakceptowane stolice obcych typow. 0 bez planu sesji.
+    /// Civilizations after the filter: the player plus accepted capitals of foreign types. 0 without a session plan.
     civs_placed: i64,
-    /// Zaakceptowane miasta-panstwa (miasta niebedace stolica) po filtrze.
+    /// City-states (cities that are not capitals) accepted after the filter.
     cs_placed: i64,
-    /// Najmniej miast-panstw wsrod postawionych cywilizacji (dolny ogon).
+    /// Fewest city-states among the placed civilizations (lower tail).
     cs_min_per_civ: i64,
-    /// Czy wszystkie zadania zmiescily sie: `civs_placed == requested_typy` i `cs_min_per_civ >= c_req`.
+    /// `fits`: all requests fit: `civs_placed == requested_typy` and `cs_min_per_civ >= c_req`.
     fits: bool,
     gen_ms: u128,
     plan_ms: u128,
     blad: String,
-    /// Marker generatora sesji (`SESSION_MAP_GENERATOR_*`), ktorym powstala mapa tego wiersza.
+    /// Marker of the session generator (`SESSION_MAP_GENERATOR_*`) that produced this row's map.
     gen: u8,
 }
 
@@ -137,7 +140,7 @@ impl Row {
     }
 }
 
-/// Jedna kombinacja zadan (cywilizacje, miasta-panstwa na klaster).
+/// One combination of requests (civilizations, city-states per cluster).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Combo {
     k_label: &'static str,
@@ -146,7 +149,7 @@ struct Combo {
     c: i64,
 }
 
-/// Wynik jednego uruchomienia rozmieszczania klastrow (przed zlozeniem wiersza).
+/// Result of one cluster placement run (before the row is assembled).
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 struct Outcome {
     requested_typy: i64,
@@ -174,23 +177,23 @@ fn size_label_of(key: &str) -> Option<&'static str> {
     }
 }
 
-/// Wartosci z menu kreatora: `(min, domyslna, max)`; domyslna z `domyslny` (indeks) jak w webie.
+/// Values from the wizard menu: `(min, default, max)`; the default comes from `domyslny` (index), as on the web.
 fn menu_values(menu: &MenuBundle) -> (i64, i64, i64) {
     assert_eq!(
         menu.opts.len(),
         3,
-        "menu kreatora ma trzy opcje: min, domyslna, max"
+        "wizard menu must have three options: min, default, max"
     );
     let v: Vec<i64> = menu
         .opts
         .iter()
-        .map(|o| o.parse::<i64>().expect("opcja menu jest liczba"))
+        .map(|o| o.parse::<i64>().expect("menu option must be a number"))
         .collect();
     (v[0], v[menu.domyslny], v[2])
 }
 
-/// Poziomy zadan z kreatora dla rozmiaru (epoka domyslna, bez ograniczenia rosterem - roster
-/// ogranicza generator sam, a jego wynik trafia do `requested_typy`).
+/// Request levels from the wizard for a size (default epoch, without a roster limit - the roster
+/// limits the generator itself, and its result goes into `requested_typy`).
 struct WizardLevels {
     civ_min: i64,
     civ_def: i64,
@@ -225,13 +228,13 @@ fn push_unique(out: &mut Vec<Combo>, combo: Combo) {
     }
 }
 
-/// Etykiety liczby cywilizacji `k0..k15` (pula epoki kamien = 8, brąz/żelazo do 15).
+/// Labels for the number of civilizations `k0..k15` (the stone-age pool is 8; bronze/iron go up to 15).
 const K_LABELS: [&str; 16] = [
     "k0", "k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8", "k9", "k10", "k11", "k12", "k13", "k14",
     "k15",
 ];
 
-/// Etykiety miast-panstw na klaster `c0..c9` (sufit kreatora = 9).
+/// Labels for city-states per cluster `c0..c9` (the wizard ceiling is 9).
 const C_LABELS: [&str; 10] = ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9"];
 
 fn k_label(k: i64) -> &'static str {
@@ -242,11 +245,11 @@ fn c_label(c: i64) -> &'static str {
     C_LABELS[usize::try_from(c).expect("c >= 0")]
 }
 
-/// Zestaw kombinacji dla rozmiaru (epoka kamien):
-/// (a) pelna krzywa liczby cywilizacji `2..=pula` przy 0, minimum i domyslnej liczbie miast-panstw;
-/// (b) minimum i domyslna liczba cywilizacji przy kazdej liczbie miast-panstw `1..=sufit`
-///     (maksimum miast-panstw na cywilizacje);
-/// (c) maksimum kreatora razem (cywilizacje i miasta-panstwa).
+/// Set of combinations for a size (stone-age epoch):
+/// (a) the full curve of civilization counts `2..=pool` at 0, the minimum and the default number of city-states;
+/// (b) the minimum and default number of civilizations at every number of city-states `1..=sufit`
+///     (the maximum of city-states per civilization);
+/// (c) the wizard maximum together (civilizations and city-states).
 fn combos_for(size: &str) -> Vec<Combo> {
     let w = wizard_levels(size);
     let mut out = Vec::new();
@@ -288,7 +291,7 @@ fn combos_for(size: &str) -> Vec<Combo> {
     out
 }
 
-/// Przejezdnosc heksu w mapie sesji (kopia `tile_at` + `tile.passable` z `playable_map_gen.rs`).
+/// Passability of a hex in the session map (a copy of `tile_at` + `tile.passable` from `playable_map_gen.rs`).
 fn tile_passable(map: &PlayableMap, q: i32, r: i32) -> bool {
     let (Ok(q), Ok(r)) = (usize::try_from(q), usize::try_from(r)) else {
         return false;
@@ -305,11 +308,12 @@ fn shifted(id: PlayerId) -> PlayerId {
     PlayerId::new(id.get() + OWNER_ID_SHIFT)
 }
 
-/// Kopia `PlayableSession::check_can_found` (playable/first_city.rs:177-216) dla miasta zakladanego
-/// po stolicy gracza, bez `cluster_start_slot`: poza mapa, morze, gory, potem dystans do juz
-/// postawionych miast. Prog: `min_dist_start_city_state()` (5), gdy zaklada miasto-panstwo albo
-/// istniejace miasto nalezy do miasta-panstwa planu; w pozostalych przypadkach `min_city_distance()` (4).
-/// `placed`: heks i czy wlasciciel tego miasta jest miastem-panstwem planu.
+/// Copy of `PlayableSession::check_can_found` (playable/first_city.rs:177-216) for a city founded
+/// after the player's capital, without `cluster_start_slot`: outside the map, sea, mountains, then
+/// distance to the cities already placed. Threshold: `min_dist_start_city_state()` (5) when founding
+/// a city-state or when the existing city belongs to a city-state of the plan; otherwise
+/// `min_city_distance()` (4).
+/// `placed`: hex and whether the owner of that city is a city-state of the plan.
 fn session_can_found(
     generated: &GeneratedMap,
     placed: &[(HexCoord, bool)],
@@ -337,7 +341,7 @@ fn session_can_found(
     })
 }
 
-/// Jedno rozmieszczenie klastrow z filtrami sesji dla jednej kombinacji zadan.
+/// One cluster placement with the session filters for one combination of requests.
 fn measure_combo(
     generated: &GeneratedMap,
     map: &PlayableMap,
@@ -403,7 +407,7 @@ fn measure_combo(
         return out;
     }
 
-    // Kopia kroku `build_session_cluster_start_plan` (przesuniecie id AI o OWNER_ID_SHIFT).
+    // Copy of the step in `build_session_cluster_start_plan` (shift of AI ids by OWNER_ID_SHIFT).
     let mut start_spawn = spawn.to_start_plan();
     for slot in &mut start_spawn.slots {
         slot.owner_id = shifted(slot.owner_id);
@@ -441,12 +445,12 @@ fn measure_combo(
         }
     };
 
-    // Filtr sesji w kolejnosci `found_first_city` (first_city.rs:105-141): stolica gracza, potem
-    // rywale tego samego typu (`spawn_pending_same_type_rivals`), potem zaakceptowane sloty
-    // (`spawn_pending_foreign_clusters`). Kazde miasto przechodzi `session_can_found` wzgledem juz
-    // postawionych miast. Zaakceptowane przez plan sloty to dopiero kandydaci sesji.
-    // Miasta-panstwa planu: `ctx.start_city_state_owners` (first_city.rs:116-121) = uproszczona
-    // dyplomacja + kopie typu z planu, liczone przed rywalami, wiec rywale tam nie wchodza.
+    // Session filter in the order of `found_first_city` (first_city.rs:105-141): the player's capital,
+    // then same-type rivals (`spawn_pending_same_type_rivals`), then the accepted slots
+    // (`spawn_pending_foreign_clusters`). Every city passes `session_can_found` relative to the cities
+    // already placed. Slots accepted by the plan are only candidates for the session.
+    // City-states of the plan: `ctx.start_city_state_owners` (first_city.rs:116-121) = simplified
+    // diplomacy + type copies from the plan, computed before the rivals, so the rivals are not in it.
     let cs_owners: Vec<PlayerId> = start_plan
         .simplified_diplomacy_owners
         .iter()
@@ -454,9 +458,9 @@ fn measure_combo(
         .copied()
         .collect();
     let mut placed: Vec<(HexCoord, bool)> = vec![(start_plan.player_start_hex, false)];
-    // Rywale: sesja bierze `plan.pending_same_type_rivals` jako liczbe, kandydatow z
-    // `build_same_type_rival_candidate_hexes` (plan `pending_same_type_rival_hexes` jest czyszczony)
-    // i zaklada miasto tylko przy `check_can_found(.., true, false)`.
+    // Rivals: the session takes `plan.pending_same_type_rivals` as a number, candidates come from
+    // `build_same_type_rival_candidate_hexes` (the plan's `pending_same_type_rival_hexes` is cleared),
+    // and a city is founded only when `check_can_found(.., true, false)` passes.
     let rivals_target = i64::from(start_plan.pending_same_type_rivals);
     let rival_candidates = build_same_type_rival_candidate_hexes(
         generated,
@@ -474,9 +478,9 @@ fn measure_combo(
             rivals_placed += 1;
         }
     }
-    // Cywilizacje: gracz (zawsze, skoro plan istnieje) + przyjete stolice obcych typow.
-    // Miasta-panstwa: kazdy przyjety slot niebedacy stolica klastra. Rywale gracza ida do licznika
-    // gracza. Typ = jeden klaster = jedna cywilizacja, wiec liczniki miast-panstw sa po typie.
+    // Civilizations: the player (always, since the plan exists) plus accepted capitals of foreign types.
+    // City-states: every accepted slot that is not a cluster capital. The player's rivals go into the
+    // player's counter. A type = one cluster = one civilization, so the city-state counters are per type.
     let accepted: Vec<PlayerId> = start_plan
         .spawn_cities
         .iter()
@@ -486,7 +490,7 @@ fn measure_combo(
     let mut civs_placed = 1_i64;
     let mut cs_placed = rivals_placed;
     let mut cs_by_typ: Vec<(String, i64)> = vec![(player.to_owned(), rivals_placed)];
-    // Kolejnosc slotow = kolejnosc `spawn_cities` (obie z tej samej petli planu).
+    // Order of the slots = order of `spawn_cities` (both come from the same loop of the plan).
     for slot in &start_spawn.slots {
         if !accepted.contains(&slot.owner_id) {
             continue;
@@ -535,10 +539,11 @@ fn sanitize(text: &str) -> String {
         .collect()
 }
 
-/// Parametry sesji dla jednej mapy: rozmiar, typ swiata, seed i udzial lądu jawny (`custom`), tak jak
-/// kreator po zmianie suwaka. Liczniki cywilizacji i miast-panstw = domyslne z kreatora dla rozmiaru:
-/// generator uzywa ich tylko do wiosek (`pass_villages`), a mapa z `GeneratedMap` od nich nie zalezy
-/// (dowod w raporcie rundy 2). Kombinacje zadan ida osobno do rozmieszczenia klastrow.
+/// Session parameters for one map: size, world type, seed and an explicit land share (`custom`), as
+/// the wizard does after the slider is moved. The civilization and city-state counters are the wizard
+/// defaults for the size: the generator uses them only for villages (`pass_villages`), and the map
+/// from `GeneratedMap` does not depend on them (proof in the round-2 report). Request combinations
+/// go separately to the cluster placement.
 fn measure_params(size: &str, typ: &str, land: u32, seed: u32) -> StartGameParams {
     let w = wizard_levels(size);
     let mut params = StartGameParams {
@@ -554,9 +559,10 @@ fn measure_params(size: &str, typ: &str, land: u32, seed: u32) -> StartGameParam
     params
 }
 
-/// Generacja mapy sesji z markerem `marker` (`SESSION_MAP_GENERATOR_*`). Z `limit` generacja idzie
-/// w osobnym watku; po przekroczeniu limitu zwraca `Err(None)` (watek zostaje, proces konczy
-/// test i zamyka go razem z procesem; pomiar jest jednym seedem na proces).
+/// Generation of a session map with marker `marker` (`SESSION_MAP_GENERATOR_*`). With `limit`, the
+/// generation runs in a separate thread; after the limit is exceeded it returns `Err(None)` (the
+/// thread stays, and the process ends the test and closes it together with the process; the
+/// measurement is one seed per process).
 fn generate_for(
     params: StartGameParams,
     marker: u8,
@@ -568,7 +574,7 @@ fn generate_for(
     };
     let (tx, rx) = mpsc::channel();
     std::thread::spawn(move || {
-        // Wynik nieistotny po zamknieciu kanalu (limit minal); blad wysylki ignorujemy.
+        // The result is irrelevant after the channel is closed (limit passed); ignore the send error.
         let _ = tx.send(session_generated_map(&params, marker));
     });
     match rx.recv_timeout(limit) {
@@ -578,9 +584,9 @@ fn generate_for(
     }
 }
 
-/// Wszystkie wiersze dla jednego rozmiaru, typu swiata, udzialu lądu i seeda.
-/// `limit`: limit czasu generacji mapy (`None` = bez limitu). Po przekroczeniu wiersze dostaja
-/// status `LIMIT_CZASU` (bez wynikow rozmieszczenia), a `gen_ms` = limit.
+/// All rows for one map size, world type, land share and seed.
+/// `limit`: time limit of the map generation (`None` = no limit). When it is exceeded, the rows get
+/// status `LIMIT_CZASU` (without placement results), and `gen_ms` = the limit.
 fn rows_for_seed(
     size: &str,
     typ: &str,
@@ -590,7 +596,7 @@ fn rows_for_seed(
     marker: u8,
     limit: Option<Duration>,
 ) -> Vec<Row> {
-    let civs = parse_civs().expect("civs.json musi sie parsowac");
+    let civs = parse_civs().expect("civs.json must parse");
     let t_gen = Instant::now();
     let generated = generate_for(measure_params(size, typ, land, seed), marker, limit);
     let gen_ms = t_gen.elapsed().as_millis();
@@ -637,8 +643,8 @@ fn rows_for_seed(
         .collect()
 }
 
-/// Wiersze bez wynikow rozmieszczenia (blad generatora, limit czasu). `blad` zaczyna sie od statusu
-/// (przed dwukropkiem); status `LIMIT_CZASU` jest wykluczany z rozkladow w agregacie.
+/// Rows without placement results (generator error, time limit). `blad` starts with the status
+/// (before the colon); the `LIMIT_CZASU` status is excluded from the distributions in the aggregation.
 #[allow(clippy::too_many_arguments)]
 fn error_rows(
     size: &str,
@@ -707,55 +713,55 @@ fn env_or(key: &str, default: &str) -> String {
     std::env::var(key).unwrap_or_else(|_| default.to_owned())
 }
 
-/// Pomiar: jeden rozmiar x jeden typ swiata x 7 udzialow lądu x `D4_SEEDS` seedow.
+/// Measurement: one map size x one world type x 7 land shares x `D4_SEEDS` seeds.
 #[test]
-#[ignore = "pomiar D4 (macierz cywilizacji): uruchamiac w --release, parametry w D4_* i D4_OUT"]
+#[ignore = "D4 (civilization capacity) measurement: run in --release, parameters in D4_* and D4_OUT"]
 fn d4_capacity_measure() {
     let size_key = env_or("D4_SIZE", "malenki");
-    let size = size_label_of(&size_key).expect("D4_SIZE: nieznany rozmiar");
+    let size = size_label_of(&size_key).expect("D4_SIZE: unknown size");
     let typ = env_or("D4_TYP", "kontynenty");
-    let seeds: u32 = env_or("D4_SEEDS", "20").parse().expect("D4_SEEDS: liczba");
+    let seeds: u32 = env_or("D4_SEEDS", "20").parse().expect("D4_SEEDS: number");
     let seed_from: u32 = env_or("D4_SEED_FROM", "1")
         .parse()
-        .expect("D4_SEED_FROM: liczba");
+        .expect("D4_SEED_FROM: number");
     let marker: u8 = env_or("D4_MARKER", &SESSION_MAP_GENERATOR_CURRENT.to_string())
         .parse()
-        .expect("D4_MARKER: 1 (FAITHFUL) albo 2 (CURRENT)");
+        .expect("D4_MARKER: 1 (FAITHFUL) or 2 (CURRENT)");
     assert!(
         marker == SESSION_MAP_GENERATOR_FAITHFUL || marker == SESSION_MAP_GENERATOR_CURRENT,
-        "D4_MARKER: dozwolone 1 albo 2"
+        "D4_MARKER: allowed values are 1 or 2"
     );
     let limit_s: u64 = env_or("D4_LIMIT_S", "0")
         .parse()
-        .expect("D4_LIMIT_S: liczba sekund");
+        .expect("D4_LIMIT_S: number of seconds");
     let limit = (limit_s > 0).then(|| Duration::from_secs(limit_s));
     if limit.is_some() {
         assert_eq!(
             seeds, 1,
-            "z D4_LIMIT_S jeden seed na proces (watek generacji)"
+            "with D4_LIMIT_S only one seed per process (generation thread)"
         );
     }
-    let out_path = PathBuf::from(std::env::var("D4_OUT").expect("D4_OUT: sciezka pliku CSV"));
+    let out_path = PathBuf::from(std::env::var("D4_OUT").expect("D4_OUT: path of the CSV file"));
     let combos = combos_for(size);
     let lands: Vec<u32> = match std::env::var("D4_LANDS") {
         Ok(list) => list
             .split(',')
-            .map(|t| t.trim().parse().expect("D4_LANDS: liczby procentow"))
+            .map(|t| t.trim().parse().expect("D4_LANDS: percentage numbers"))
             .collect(),
         Err(_) => LAND_PERCENTS.to_vec(),
     };
     if let Some(parent) = out_path.parent() {
-        std::fs::create_dir_all(parent).expect("katalog wyjscia");
+        std::fs::create_dir_all(parent).expect("output directory");
     }
-    // Zapis przyrostowy: kazdy seed dopisuje swoje wiersze od razu, zeby przerwany przebieg
-    // nie tracil calej czesci.
-    let mut out = std::fs::File::create(&out_path).expect("plik wyjscia");
-    writeln!(out, "{CSV_HEADER}").expect("zapis naglowka");
+    // Incremental write: every seed appends its rows immediately, so an interrupted run
+    // does not lose the whole part.
+    let mut out = std::fs::File::create(&out_path).expect("output file");
+    writeln!(out, "{CSV_HEADER}").expect("header write");
     for land in lands {
         for seed in seed_from..seed_from + seeds {
             let t = Instant::now();
             for row in rows_for_seed(size, &typ, land, seed, &combos, marker, limit) {
-                writeln!(out, "{}", row.csv_line()).expect("zapis wiersza");
+                writeln!(out, "{}", row.csv_line()).expect("row write");
             }
             out.flush().expect("flush");
             eprintln!(
@@ -766,32 +772,33 @@ fn d4_capacity_measure() {
     }
 }
 
-/// Czas jednej mapy kazdego rozmiaru (sam generator, bez rozmieszczania): probka jednego seeda.
+/// Map generation time for each size (the generator alone, without placement): a sample of one seed.
 #[test]
-#[ignore = "pomiar czasu generatora D4: uruchamiac w --release"]
+#[ignore = "D4 generator time measurement: run in --release"]
 fn d4_capacity_map_time() {
     let size_key = env_or("D4_SIZE", "malenki");
-    let size = size_label_of(&size_key).expect("D4_SIZE: nieznany rozmiar");
+    let size = size_label_of(&size_key).expect("D4_SIZE: unknown size");
     let typ = env_or("D4_TYP", "kontynenty");
-    let land: u32 = env_or("D4_LAND", "30").parse().expect("D4_LAND: procent");
-    let seed: u32 = env_or("D4_SEED", "1").parse().expect("D4_SEED: liczba");
+    let land: u32 = env_or("D4_LAND", "30").parse().expect("D4_LAND: percent");
+    let seed: u32 = env_or("D4_SEED", "1").parse().expect("D4_SEED: number");
     let marker: u8 = env_or("D4_MARKER", &SESSION_MAP_GENERATOR_CURRENT.to_string())
         .parse()
-        .expect("D4_MARKER: 1 albo 2");
+        .expect("D4_MARKER: 1 or 2");
     let t = Instant::now();
     let result = session_generated_map(&measure_params(size, &typ, land, seed), marker);
     let ms = t.elapsed().as_millis();
-    assert!(result.is_ok(), "generator zwrocil blad");
+    assert!(result.is_ok(), "generator returned an error");
     eprintln!("d4-czas: {size_key} {typ} land={land} seed={seed} gen={marker} generacja_ms={ms}");
 }
 
-/// Dowod dla pomiaru: liczniki cywilizacji i miast-panstw (`civ_types_count`, `city_states_count`)
-/// nie zmieniaja mapy generatora (sa tylko wejsciem wiosek), wiec mapa liczona raz na seed jest
-/// ta sama dla kazdej kombinacji zadan. Zakres dowodu pomiarowego: Malenki, 30%, seedy 1-3, oba typy.
-/// Inne rozmiary i udzialy tym testem nie sa sprawdzane; dla nich wniosek opiera sie na kodzie
-/// (`pass_villages` w generate.rs, liczniki tylko dla wiosek; wioski osobno w `GeneratedWorld`).
+/// Proof for the measurement: the civilization and city-state counters (`civ_types_count`,
+/// `city_states_count`) do not change the generator's map (they are only an input for villages),
+/// so the map generated once per seed is the same for every combination of requests. Scope of the
+/// proof: Malenki, 30%, seeds 1-3, both types. Other sizes and shares are not checked by this test;
+/// for them the conclusion rests on the code (`pass_villages` in generate.rs, counters only for
+/// villages; villages separately in `GeneratedWorld`).
 #[test]
-#[ignore = "dowod D4: uruchamiac w --release"]
+#[ignore = "D4 proof: run in --release"]
 fn d4_capacity_counts_do_not_change_map() {
     for typ in ["kontynenty", "wyspy"] {
         for seed in 1..=3_u32 {
@@ -810,22 +817,22 @@ fn d4_capacity_counts_do_not_change_map() {
                 })
                 .collect();
             for other in &maps[1..] {
-                assert_eq!(maps[0].tiles.len(), other.tiles.len(), "rozmiar mapy");
+                assert_eq!(maps[0].tiles.len(), other.tiles.len(), "map size");
                 for (a, b) in maps[0].tiles.iter().zip(other.tiles.iter()) {
                     assert_eq!(
                         (a.coord.q, a.coord.r, a.terrain, a.forest),
                         (b.coord.q, b.coord.r, b.terrain, b.forest),
-                        "kafelek rozni sie przy innych licznikach: {typ} seed={seed}"
+                        "tile differs with other counters: {typ} seed={seed}"
                     );
                 }
             }
-            eprintln!("d4-dowod: {typ} seed={seed} mapa niezalezna od licznikow");
+            eprintln!("d4-dowod: {typ} seed={seed} map independent of counters");
         }
     }
 }
 
-/// Poziomy kreatora zapisane w kodzie pomiaru musza zgadzac sie z menu portu (ochrona przed
-/// cicha zmiana tabel z `e-start-params.json` / `mapgen-nowa-gra.json`).
+/// The wizard levels written into the measurement code must match the port's menu (protection
+/// against a silent change of the tables from `e-start-params.json` / `mapgen-nowa-gra.json`).
 #[test]
 fn d4_capacity_wizard_levels_match_table() {
     let w = wizard_levels("Malenki");
@@ -837,14 +844,14 @@ fn d4_capacity_wizard_levels_match_table() {
     let w = wizard_levels("Standardowy");
     assert_eq!((w.civ_min, w.civ_def, w.civ_max), (4, 5, 7));
     assert_eq!((w.cs_min, w.cs_def, w.cs_max), (5, 6, 7));
-    assert_eq!(w.pool, 8, "pula cywilizacji epoki kamien");
-    assert_eq!(w.sufit, 9, "sufit miast-panstw");
+    assert_eq!(w.pool, 8, "civilization pool of the stone-age epoch");
+    assert_eq!(w.sufit, 9, "city-state ceiling");
 }
 
-/// Test kontrolny: odtwarza wybrane komorki z zapisanych danych i porownuje pole po polu
-/// (bez czasow generacji i rozmieszczenia). Zmiana generatora, rozmieszczania albo danych CSV
-/// czerwieni ten test. Komorki (wszystkie gen 2, CURRENT): Malenki kontynenty 30%, Malenki wyspy 20%
-/// i Malenki wyspy 80%, seedy 1-2.
+/// Control test: reconstructs selected cells from the saved data and compares them field by field
+/// (without generation times and placement time). A change of the generator, of the placement or of
+/// the CSV data fails this test. Cells (all gen 2, CURRENT): Malenki kontynenty 30%, Malenki wyspy 20%
+/// and Malenki wyspy 80%, seeds 1-2.
 #[test]
 fn d4_capacity_control_cells() {
     const COMPARED: [&str; 12] = [
@@ -870,14 +877,14 @@ fn d4_capacity_control_cells() {
     for (size, key, typ, land) in cells {
         let path = dir.join(format!("{key}-{typ}.csv"));
         let stored = std::fs::read_to_string(&path)
-            .unwrap_or_else(|e| panic!("brak danych {}: {e}", path.display()));
+            .unwrap_or_else(|e| panic!("missing data {}: {e}", path.display()));
         let mut lines = stored.lines();
-        let header: Vec<&str> = lines.next().expect("naglowek CSV").split(',').collect();
+        let header: Vec<&str> = lines.next().expect("CSV header").split(',').collect();
         let col = |name: &str| {
             header
                 .iter()
                 .position(|h| *h == name)
-                .unwrap_or_else(|| panic!("brak kolumny {name} w {}", path.display()))
+                .unwrap_or_else(|| panic!("missing column {name} in {}", path.display()))
         };
         let key_cols: Vec<usize> = [
             "size", "typ", "land", "seed", "k_label", "k_req", "c_label", "c_req",
@@ -887,15 +894,15 @@ fn d4_capacity_control_cells() {
         .collect();
         let value_cols: Vec<usize> = COMPARED.iter().map(|n| col(n)).collect();
         let body: Vec<Vec<&str>> = lines.map(|l| l.split(',').collect()).collect();
-        // Marker generatora zapisany w danych (kolumna `gen`) dla tej komorki.
+        // Generator marker stored in the data (`gen` column) for this cell.
         let gen_col = col("gen");
         let land_col = col("land");
         let cell_marker: u8 = body
             .iter()
             .find(|f| f.len() == header.len() && f[land_col] == land.to_string())
-            .unwrap_or_else(|| panic!("brak wierszy komorki {size}/{typ}/{land}"))[gen_col]
+            .unwrap_or_else(|| panic!("no rows for cell {size}/{typ}/{land}"))[gen_col]
             .parse()
-            .expect("kolumna gen: 1 albo 2");
+            .expect("gen column: 1 or 2");
         let combos = combos_for(size);
         for seed in 1..=2_u32 {
             for row in rows_for_seed(size, typ, land, seed, &combos, cell_marker, None) {
@@ -918,7 +925,7 @@ fn d4_capacity_control_cells() {
                                 .zip(key_vals.iter())
                                 .all(|(&c, v)| f[c] == v.as_str())
                     })
-                    .unwrap_or_else(|| panic!("brak wiersza w danych: {}", key_vals.join(",")));
+                    .unwrap_or_else(|| panic!("no row in data: {}", key_vals.join(",")));
                 let fresh = [
                     row.requested_typy.to_string(),
                     row.civs_raw.to_string(),
@@ -937,7 +944,7 @@ fn d4_capacity_control_cells() {
                     assert_eq!(
                         stored_row[c],
                         fresh[i],
-                        "rozjazd {} w komorce {}",
+                        "mismatch in {} in cell {}",
                         COMPARED[i],
                         key_vals.join(",")
                     );
@@ -947,18 +954,19 @@ fn d4_capacity_control_cells() {
     }
 }
 
-/// Walidacja emulacji filtra: prawdziwa sesja (`PlayableGame::new` + `found_first_city`) dla tych samych
-/// parametrow co pomiar, jeden kombinacja (`D4_K`, `D4_C`). Wypisuje wiersze `sesja,...` z liczba
-/// cywilizacji (gracz + stolice obcych typow) i miast-panstw (miasta niebedace stolica ani graczem,
-/// w tym rywale). Porownywane z wierszami pomiaru dla tej samej komorki (`D4_SIZE`, `D4_TYP`, `D4_LAND`,
-/// `D4_SEED_FROM`, `D4_SEEDS`). Wolny: jedna sesja to generacja mapy dwa razy.
+/// Validation of the filter emulation: a real session (`PlayableGame::new` + `found_first_city`) for the
+/// same parameters as the measurement, one combination (`D4_K`, `D4_C`). Prints `sesja,...` lines with the
+/// number of civilizations (the player plus capitals of foreign types) and city-states (cities that are
+/// neither the capital nor the player's, including the rivals). Compared with the measurement rows for the
+/// same cell (`D4_SIZE`, `D4_TYP`, `D4_LAND`, `D4_SEED_FROM`, `D4_SEEDS`). Slow: one session means
+/// generating the map twice.
 #[test]
-#[ignore = "walidacja D4: prawdziwa sesja dla wybranych seedow, uruchamiac w --release"]
+#[ignore = "D4 validation: real session for selected seeds, run in --release"]
 fn d4_capacity_session_check() {
     let size_key = env_or("D4_SIZE", "malenki");
-    let size = size_label_of(&size_key).expect("D4_SIZE: nieznany rozmiar");
+    let size = size_label_of(&size_key).expect("D4_SIZE: unknown size");
     let typ = env_or("D4_TYP", "kontynenty");
-    let land: u32 = env_or("D4_LAND", "50").parse().expect("D4_LAND: procent");
+    let land: u32 = env_or("D4_LAND", "50").parse().expect("D4_LAND: percent");
     let seed_from: u32 = env_or("D4_SEED_FROM", "1").parse().expect("D4_SEED_FROM");
     let seeds: u32 = env_or("D4_SEEDS", "1").parse().expect("D4_SEEDS");
     let k: u16 = env_or("D4_K", "5").parse().expect("D4_K");
@@ -968,8 +976,8 @@ fn d4_capacity_session_check() {
         let mut params = measure_params(size, &typ, land, seed);
         params.civ_types_count = k;
         params.city_states_count = c;
-        let mut game = PlayableGame::new(params).expect("sesja: nowa gra");
-        game.found_first_city(None).expect("sesja: pierwsze miasto");
+        let mut game = PlayableGame::new(params).expect("session: new game");
+        game.found_first_city(None).expect("session: first city");
         let cities = &game.state().cities;
         let mut capital_owners: Vec<PlayerId> = cities
             .iter()

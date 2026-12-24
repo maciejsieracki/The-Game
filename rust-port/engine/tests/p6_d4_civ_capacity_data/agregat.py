@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
-"""Agregaty pomiaru D4 (macierz cywilizacji), przeliczane z surowych wierszy CSV.
+"""D4 measurement aggregates (civilization capacity matrix), recomputed from the raw CSV rows.
 
-Uzycie (z katalogu tests/p6_d4_civ_capacity_data):
-    python3 agregat.py <plik_agregatu.csv> [<plik_tabeli.md>] [<plik_czasow_map.csv>]
+Usage (from the tests/p6_d4_civ_capacity_data directory):
+    python3 agregat.py <aggregate_file.csv> [<table_file.md>] [<map_times_file.csv>]
 
-Wejscie: wszystkie pliki `<rozmiar>-<typ>.csv` z tego katalogu (wiersz na seed x udzial lądu x
-kombinacje zadan, zapisane przez `d4_capacity_measure`). Kolumna `gen` = marker generatora sesji
-(1 = FAITHFUL, runda 1; 2 = CURRENT, runda 2). Wiersz `LIMIT_CZASU` = mapa przerwana limitem czasu
-generacji; nie wchodzi do rozkladow, liczona osobno jako `n_limit`.
+Input: all `<size>-<typ>.csv` files from this directory (one row per seed x land share x
+combination of requests, written by `d4_capacity_measure`). Column `gen` = session generator marker
+(1 = FAITHFUL, round 1; 2 = CURRENT, round 2). A `LIMIT_CZASU` row = a map interrupted by the
+generation time limit; it does not enter the distributions and is counted separately as `n_limit`.
 
-Zasady liczenia (jawne, zeby Evaluator mogl odtworzyc tabele bez zalozen):
-- Wiersz bez planu sesji (status inny niz OK: BRAK_KLASTRA_GRACZA, START_NIEPRZEJEZDNY, BLAD_*,
-  PANIKA) liczy sie jako 0 postawionych cywilizacji i 0 miast-panstw w statystykach rozkladu.
-  Osobno podawana jest liczba takich seedow (n_brak_gracza, n_start, n_blad).
-- Percentyl 10 = metoda najblizszego rzedu (dolny ogon): v[ceil(0.1*n)-1].
-- Mediana = mediana dolna dla parzystego n (liczby calkowite).
-- `share_fits` = odsetek seedow, w ktorych zmiescilo sie wszystko, co zadano (cywilizacje i
-  co najmniej `c_req` miast-panstw na kazda postawiona cywilizacje).
-- Mapa `LIMIT_CZASU` nie wchodzi do rozkladow (ani do odsetka seedow). Komorka z przerwanymi mapami
-  ma `n_limit > 0` i jest oznaczona w tabeli jako obciazona.
-- Poziomy kreatora (epoka kamien) sa wpisane tu z tych samych wartosci, co asercje testu
-  `d4_capacity_wizard_levels_match_table` w p6_d4_civ_capacity.rs.
+Counting rules (explicit, so that the Evaluator can reproduce the table without assumptions):
+- A row without a session plan (status other than OK: BRAK_KLASTRA_GRACZA, START_NIEPRZEJEZDNY, BLAD_*,
+  PANIKA) counts as 0 placed civilizations and 0 city-states in the distribution statistics.
+  The number of such seeds is reported separately (n_brak_gracza, n_start, n_blad).
+- 10th percentile = nearest-rank method (lower tail): v[ceil(0.1*n)-1].
+- Median = lower median for an even n (integers).
+- `share_fits` = share of seeds in which everything requested fit (civilizations and
+  at least `c_req` city-states for every placed civilization).
+- A `LIMIT_CZASU` map does not enter the distributions (nor the share of seeds). A cell with interrupted
+  maps has `n_limit > 0` and is marked in the table as loaded.
+- Wizard levels (stone-age epoch) are entered here with the same values as the assertions of the
+  `d4_capacity_wizard_levels_match_table` test in p6_d4_civ_capacity.rs.
 """
 
 import csv
@@ -33,7 +33,7 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-# Poziomy kreatora, epoka kamien (e-start-params.json, miasta_panstwa_triple).
+# Wizard levels, stone-age epoch (e-start-params.json, miasta_panstwa_triple).
 WIZ = {
     "Malenki": dict(civ_min=2, civ_def=3, civ_max=5, cs_min=3, cs_def=4, cs_max=5),
     "Mały": dict(civ_min=3, civ_def=4, civ_max=6, cs_min=4, cs_def=5, cs_max=6),
@@ -75,10 +75,10 @@ def load_rows():
 
 
 def keep_complete_seeds(rows):
-    """Odrzuca seedy niepelne (przerwany przebieg zapisuje seed wiersz po wierszu).
+    """Drops incomplete seeds (an interrupted run writes a seed row by row).
 
-    Pelny seed ma tyle wierszy, ile kombinacji zadan dla danego rozmiaru i typu (maksimum po seedach).
-    Zwraca (zachowane_wiersze, liczba_odrzuconych_seedow)."""
+    A complete seed has as many rows as there are request combinations for the given size and type (maximum over seeds).
+    Returns (kept_rows, number_of_dropped_seeds)."""
     by_seed = defaultdict(list)
     for r in rows:
         by_seed[(r["size"], r["typ"], r["land"], r["seed"])].append(r)
@@ -111,7 +111,7 @@ def level_of_c(size, c):
 
 
 def limit_seeds_of(rows):
-    """Klucze (rozmiar, typ, land, seed) mapy przerwanej limitem czasu."""
+    """Keys (size, typ, land, seed) of maps interrupted by the time limit."""
     return {(r["size"], r["typ"], r["land"], r["seed"]) for r in rows if r["status"] == LIMIT}
 
 
@@ -128,7 +128,7 @@ def aggregate(rows):
         all_rs = groups[key]
         n_limit = len({r["seed"] for r in all_rs if (r["size"], r["typ"], r["land"], r["seed"]) in limits})
         gens = sorted({r["gen"] for r in all_rs})
-        # Mapy przerwane nie wchodza do rozkladow.
+        # Interrupted maps do not enter the distributions.
         rs = [r for r in all_rs if r["status"] != LIMIT]
         seeds = {r["seed"] for r in rs}
         n = len(rs)
@@ -219,9 +219,9 @@ def find(agg, size, typ, land, k=None, c=None):
 
 
 def limit_civs_at_c(agg, size, typ, land, c_req, thr):
-    """Najwieksza liczba cywilizacji przy zadanych c miast-panstw na klaster, z odsetkiem seedow >= thr.
+    """Largest number of civilizations at the requested c city-states per cluster, with a share of seeds >= thr.
 
-    Zwraca None, gdy zaden poziom nie spelnia progu (wtedy w tabeli: 0 po zaokragleniu w dol)."""
+    Returns None when no level meets the threshold (the table then shows 'brak', i.e. none)."""
     best = None
     for a in find(agg, size, typ, land, c=c_req):
         if a["share_fits"] >= thr and (best is None or a["k_req"] > best):
@@ -230,7 +230,7 @@ def limit_civs_at_c(agg, size, typ, land, c_req, thr):
 
 
 def limit_cs_per_civ(agg, size, typ, land, k_req, thr):
-    """Najwieksza liczba miast-panstw na cywilizacje przy k_req cywilizacjach (c >= 1, prog thr)."""
+    """Largest number of city-states per civilization at k_req civilizations (c >= 1, threshold thr)."""
     best = 0
     for a in find(agg, size, typ, land, k=k_req):
         if a["c_req"] > 0 and a["share_fits"] >= thr and a["c_req"] > best:
@@ -255,10 +255,10 @@ def triple(values):
 
 
 def build_table(agg):
-    """Tabela dla wlasciciela: trzy warianty (ostrzejszy · zapas · lagodniejszy) w kazdej komorce.
+    """Table for the owner: three variants (sharper · reserve · milder) in every cell.
 
-    Kolumny odpowiadaja pozycjom 4a i 4b z dispatchu: cywilizacje przy 0, minimum i domyslnej liczbie
-    miast-panstw; miasta-panstwa na cywilizacje przy minimum i domyslnej liczbie cywilizacji."""
+    The columns correspond to items 4a and 4b of the dispatch: civilizations at 0, the minimum and the
+    default number of city-states; city-states per civilization at the minimum and default number of civilizations."""
     variants = [("ostrzejszy", 1.00), ("zapas", 0.90), ("lagodniejszy", 0.50)]
     lines = []
     lines.append("# Tabela limitow kreatora - pomiar D4 (epoka kamien)")
@@ -314,17 +314,17 @@ def build_table(agg):
 
 
 def check_unique(rows):
-    """Ten sam (rozmiar, typ, land, seed, kombinacja) nie moze wystapic dwa razy (np. dwa markery)."""
+    """The same (size, typ, land, seed, combination) must not occur twice (e.g. two markers)."""
     seen = set()
     for r in rows:
         key = (r["size"], r["typ"], r["land"], r["seed"], r["k_label"], r["c_label"])
         if key in seen:
-            sys.exit(f"duplikat wiersza: {key} (sprawdz kolumne gen i pliki)")
+            sys.exit(f"duplicate row: {key} (check the gen column and the files)")
         seen.add(key)
 
 
 def slow_maps(rows):
-    """Jedna linia na mape: rozmiar, typ, land, seed, marker, czas generacji, status (do pozycji 15)."""
+    """One line per map: size, type, land, seed, marker, generation time, status (for item 15)."""
     maps = {}
     for r in rows:
         key = (r["size"], r["typ"], int(r["land"]), int(r["seed"]), r["gen"])
@@ -349,22 +349,22 @@ def main():
         sys.exit(2)
     rows = load_rows()
     if not rows:
-        sys.exit("brak wierszy CSV w " + HERE)
+        sys.exit("no CSV rows in " + HERE)
     check_unique(rows)
     maps = slow_maps(rows)
     if len(sys.argv) > 3:
         write_slow_maps(sys.argv[3], maps)
-        print(f"czasy map: {len(maps)} map -> {sys.argv[3]}")
+        print(f"map times: {len(maps)} maps -> {sys.argv[3]}")
     rows, dropped = keep_complete_seeds(rows)
     if dropped:
-        print(f"uwaga: odrzucono {dropped} niepelnych seedow (przerwany przebieg)")
+        print(f"warning: dropped {dropped} incomplete seeds (interrupted run)")
     agg = aggregate(rows)
     write_agg(sys.argv[1], agg)
-    print(f"agregat: {len(agg)} komorek z {len(rows)} wierszy -> {sys.argv[1]}")
+    print(f"aggregate: {len(agg)} cells from {len(rows)} rows -> {sys.argv[1]}")
     if len(sys.argv) > 2:
         with open(sys.argv[2], "w", encoding="utf-8") as fh:
             fh.write(build_table(agg))
-        print(f"tabela -> {sys.argv[2]}")
+        print(f"table -> {sys.argv[2]}")
 
 
 if __name__ == "__main__":

@@ -7,7 +7,24 @@
 **Co się mieści (Malenki i Mały, tylko tam, gdzie miejsce ogranicza bardziej niż maksimum kreatora):**
 - Cywilizacje przy 0 miast-państw: 8 (pula epoki) we wszystkich zmierzonych komórkach. Kreator nie wymaga tu zmiany.
 - W części komórek 20–40% lądu liczba cywilizacji spada już przy zadanych miastach-państwach, nie tylko przy maksimum: np. Malenki wyspy 40% — przy 3 miastach-państwach w zapasie 4 cywilizacje, przy 0 miast-państw 8 (pula). Wiersz 40% w tabeli „Malenki, wyspy”.
-- Maksimum razem (5 × 5 Malenki, 6 × 6 Mały) nie mieści się w zapasie w: Malenki kontynenty 20%, 30%, 50%, 60%; Malenki wyspy 20%, 30%, 40%; Mały kontynenty 20%; Mały wyspy 20%, 30%. Na granicy: Malenki wyspy 50%.
+- Maksimum razem (5 × 5 Malenki, 6 × 6 Mały) nie mieści się w zapasie w komórkach z tabeli niżej (bez oznaczenia „na granicy”). Na granicy (dokładnie 90%): Malenki wyspy 50%. Liczby zapasu każdej wymienionej komórki (największa wartość, przy której zmieściło się co najmniej 90% seedów; zgodne z pełnymi tabelami poniżej):
+
+| Komórka | Cywilizacje przy min. miast-państw | Cywilizacje przy dom. miast-państw | Miasta-państwa na cywilizację przy min. cywilizacji | Miasta-państwa na cywilizację przy dom. cywilizacji |
+|---|---|---|---|---|
+| Malenki, kontynenty 20% | 3 | 2 | 6 | 3 |
+| Malenki, kontynenty 30% | 6 | 5 | 8 | 7 |
+| Malenki, kontynenty 50% | 7 | 6 | 9 (sufit) | 9 (sufit) |
+| Malenki, kontynenty 60% (16 zmierzonych seedów, 4 przerwane) | 8 (pula) | 5 | 9 (sufit) | 9 (sufit) |
+| Malenki, wyspy 20% | 4 | 3 | 8 | 4 |
+| Malenki, wyspy 30% | 4 | 3 | 9 (sufit) | 6 |
+| Malenki, wyspy 40% | 4 | 3 | 9 (sufit) | 4 |
+| Malenki, wyspy 50% (na granicy) | 7 | 6 | 9 (sufit) | 9 (sufit) |
+| Mały, kontynenty 20% | 6 | 5 | 8 | 8 |
+| Mały, wyspy 20% | 5 | 4 | 8 | 5 |
+| Mały, wyspy 30% | 7 | 6 | 9 (sufit) | 9 (sufit) |
+
+Progi kreatora: Malenki — miasta-państwa 3/4, cywilizacje 2/3 (min./dom.); Mały — 4/5 i 3/4. Przy 0 miast-państw: 8 (pula) we wszystkich tych komórkach.
+
 - Pary w zapasie (co najmniej 90% seedów): nie są wypisane pojedynczo, zob. akapit „Pary w zapasie” pod „Pełne tabele”.
 
 **Rekomendacja:** wariant zapas (co najmniej 90% seedów); ostrzejszy = 100%, łagodniejszy = 50% (kolumny w tabelach niżej). Wyniki nie są monotoniczne (np. Malenki kontynenty 50%: 6 przy 4 miastach-państwach = 100%, 5 przy 4 = 90%), więc każdą parę czytaj osobno.
