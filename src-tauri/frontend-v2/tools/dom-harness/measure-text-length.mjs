@@ -17,7 +17,10 @@
  *
  * Usage (from src-tauri/frontend-v2/):
  *   node tools/dom-harness/measure-text-length.mjs [--lang pl,en] [--viewport 1280x720,360x640] [--out <file.json>]
- *        [--shots <dir>] [--full] [--mutate] [--chromium <path>] [--playwright <dir>]
+ *        [--shots <dir>] [--full] [--mutate] [--no-city] [--chromium <path>] [--playwright <dir>]
+ * City pass (3D view, skipped by --no-city): the city panel with every tab of the player (drawer tabs and both icon
+ * rails) for the empty city and the city with units (src/cityPanel.fixture.mjs), then the city-attack choice
+ * (testdata/city-attack.json) and the city list (toolbar "Miasta"). The screens are named `city-*`.
  * --mutate: on the start screen, injects a deliberately overlong label and checks that the measurement reports it
  * (EXIT 1 when it does not). EXIT 0 = measurement ran; EXIT 2 = harness error.
  */
@@ -30,6 +33,7 @@ import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
 import { detectChromium } from './chromium-path.mjs';
 import { createRustStub } from './text-length-backend.mjs';
+import { CITY_WITH_UNITS, EMPTY_CITY } from '../../src/cityPanel.fixture.mjs';
 
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const args = process.argv.slice(2);
@@ -40,6 +44,9 @@ const OUT = argOf('--out');
 const SHOTS = argOf('--shots');
 const FULL = args.includes('--full');
 const MUTATE = args.includes('--mutate');
+const CITY = !args.includes('--no-city');
+// The attack choice as the 3D window sends it (testdata/city-attack.json, the same event the city-attack test plays).
+const CITY_ATTACK = JSON.parse(readFileSync(new URL('../../../src/gpu3d/testdata/city-attack.json', import.meta.url), 'utf8')).event;
 const PW_DIR = argOf('--playwright') ?? process.env.PLAYWRIGHT_DIR ?? '/opt/node-tools/node_modules/playwright';
 
 /** Measurement run inside the browser (self-contained: passed to page.evaluate as source). */
@@ -172,7 +179,9 @@ const CONTENT_TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.h
 const INDEX_HTML = `<!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>text-length</title></head>
 <body style="margin:0"><div id="app"></div>
 <script>
-window.__TAURI__ = { event: { listen: async () => () => {} }, core: { invoke: async (command, args) => {
+const handlers = new Map();
+window.__emit = (name, payload) => { for (const h of handlers.get(name) ?? []) h({ payload }); };
+window.__TAURI__ = { event: { listen: async (name, h) => { handlers.set(name, [...(handlers.get(name) ?? []), h]); return () => {}; } }, core: { invoke: async (command, args) => {
   const r = await fetch('/invoke', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ command, args }) });
   const j = await r.json();
   if (!r.ok) throw new Error(j.error);
@@ -243,15 +252,62 @@ try {
     }
   };
 
-  const runCombo = async (lang, [w, h], mutate) => {
-    stub = createRustStub(lang);
+  /** City pass (3D view): the city panel in each tab, the city-attack choice and the city list. */
+  const cityScreens = async (page, screen) => {
+    for (const [name, game] of [['city-empty', EMPTY_CITY.game], ['city-units', CITY_WITH_UNITS.game]]) {
+      stub.setScene(game);
+      await page.evaluate((gen) => window.__emit('map3d://city-panel', { kind: 'open', sessionGeneration: gen, cityId: 1 }), stub.generation);
+      await page.waitForSelector('.civ-ux-frame', { timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(250);
+      const counts = await page.evaluate(() => ({
+        drawer: document.querySelectorAll('.civ-ux-frame .civ-cs-tab[data-tab]').length,
+        rail: document.querySelectorAll('.civ-ux-frame .civ-v-icon-btn').length,
+      }));
+      await screen(`${name} panel`, '.civ-ux-frame');
+      for (let i = 0; i < counts.drawer; i += 1) {
+        const label = await page.evaluate((k) => {
+          const b = document.querySelectorAll('.civ-ux-frame .civ-cs-tab[data-tab]')[k];
+          if (b) b.click();
+          return b ? b.dataset.tab : '';
+        }, i);
+        await page.waitForTimeout(150);
+        await screen(`${name} drawer ${label}`, '.civ-ux-frame');
+      }
+      for (let i = 0; i < counts.rail; i += 1) {
+        const label = await page.evaluate((k) => {
+          const b = document.querySelectorAll('.civ-ux-frame .civ-v-icon-btn')[k];
+          if (b) b.click();
+          return b ? b.getAttribute('title') : '';
+        }, i);
+        await page.waitForTimeout(150);
+        await screen(`${name} rail ${label}`, '.civ-ux-frame');
+      }
+      await page.evaluate(() => document.querySelector('#civ-v-map-close')?.click());
+      await page.waitForTimeout(200);
+    }
+    // The attack choice of a foreign walled city (the event of the city-attack test) on the units scene.
+    await page.evaluate((ev) => window.__emit('map3d://city-attack', ev), CITY_ATTACK);
+    await page.waitForSelector('.civ-cac-overlay', { timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(250);
+    await screen('city-attack', '.civ-cac-overlay');
+    await page.evaluate(() => document.querySelector('.civ-cac [data-act="cancel"]')?.click());
+    await page.waitForTimeout(200);
+    // The city list of the player (toolbar medallion "Miasta").
+    await page.evaluate(() => document.querySelector('.civ-map-toolbar [data-act="cities"]')?.click());
+    await page.waitForSelector('.civ-city-list-hud.open', { timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(250);
+    await screen('city-list', '.civ-city-list-hud.open');
+  };
+
+  const runCombo = async (lang, [w, h], mutate, view = '2d') => {
+    stub = createRustStub(lang, view);
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
-    const combo = { lang, viewport: `${w}x${h}`, screens: [], pageErrors: [] };
+    const combo = { lang, view, viewport: `${w}x${h}`, screens: [], pageErrors: [] };
     page.on('pageerror', (e) => combo.pageErrors.push(String(e.message)));
     page.on('console', (m) => { if (m.type() === 'error') combo.pageErrors.push(`console: ${m.text()}`); });
     const fonts = () => page.evaluate(() => document.fonts.ready.then(() => true));
-    const screen = async (name) => {
-      const r = await page.evaluate(probePage, { scopeSel: name.startsWith('wizard') ? '.civ-newgame' : null });
+    const screen = async (name, scope) => {
+      const r = await page.evaluate(probePage, { scopeSel: scope ?? (name.startsWith('wizard') ? '.civ-newgame' : null) });
       combo.screens.push({ name, checked: r.checked, hits: r.hits });
       if (SHOTS) await shoot(page, `${lang}-${w}x${h}-${name}`, r.hits, [w, h]);
     };
@@ -317,6 +373,12 @@ try {
     await page.waitForTimeout(400);
     await fonts();
     await screen('game');
+    if (view === '3d') {
+      // The 3D pass measures the city screens only; the toolbar panels are measured in the 2D pass.
+      if (CITY) await cityScreens(page, screen);
+      await page.close();
+      return combo;
+    }
     // Panels opened from the map toolbar (mapToolbarHud.ts): diplomacy list and army list.
     for (const [name, act] of [['diplomacy', 'diplo'], ['army', 'army']]) {
       const clicked = await page.evaluate((a) => {
@@ -333,12 +395,15 @@ try {
     return combo;
   };
 
-  for (const lang of LANGS) {
-    for (const vp of VIEWPORTS) {
-      const combo = await runCombo(lang, vp, false);
-      report.combos.push(combo);
-      console.log(`[${lang} ${combo.viewport}] ${combo.screens.map((s) => `${s.name}: ${s.checked} txt, ${s.hits.length} hits${s.note ? ` (${s.note})` : ''}`).join(' | ')}`);
-      for (const e of combo.pageErrors) console.log(`  page error: ${e.slice(0, 200)}`);
+  for (const view of ['2d', '3d']) {
+    if (view === '3d' && !CITY) continue;
+    for (const lang of LANGS) {
+      for (const vp of VIEWPORTS) {
+        const combo = await runCombo(lang, vp, false, view);
+        report.combos.push(combo);
+        console.log(`[${view} ${lang} ${combo.viewport}] ${combo.screens.map((s) => `${s.name}: ${s.checked} txt, ${s.hits.length} hits${s.note ? ` (${s.note})` : ''}`).join(' | ')}`);
+        for (const e of combo.pageErrors) console.log(`  page error: ${e.slice(0, 200)}`);
+      }
     }
   }
   if (MUTATE) {
