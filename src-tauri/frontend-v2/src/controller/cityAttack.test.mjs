@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { bundle } from '../../tools/dom-harness/build.mjs';
+import { NOBODY_KNOWN } from '../diploList.fixture.mjs';
 
 const root = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const out = mkdtempSync(join(tmpdir(), 'city-attack-'));
@@ -77,6 +78,7 @@ async function engineCommand({ requestId, contractVersion, command }) {
     if (rust.refusal) throw rust.refusal; // Tauri rejects with the plain object
   } else if (kind === 'abort_siege_battle') rust.log.push(kind);
   else if (kind === 'get_state') rust.reads += 1;
+  else if (kind === 'get_diplo_list') extra.diploList = NOBODY_KNOWN;
   else assert.equal(kind, 'clear_selection');
   const response = { contractVersion, requestId, sessionGeneration: rust.generation, result: { kind: 'state', state: state() }, ...extra };
   await rust.hold[kind];
