@@ -69,3 +69,13 @@ Dowody i harnessy:
 - B2 (K4): ui3c +4 (spacja na końcu wartości) — mechanizm odstępstw ma obsłużyć końcowe `{" "}`; po naprawie 0. ui3b +3 PNG (etykieta „ekran przed bitwą”) — jawna lista scen wzorem PIX_PLURAL_TEXT z ui2c, z testem na nieaktualny wpis.
 - B3: allowlista rozszerzona o pliki zmienione w rundzie 1 (controller/*, rendering/visibleMapSvg.ts, native-harness, i18n-visible-text.allow.json) i $where w fieldPower.ts.
 Trailer i CI nie są powodem BLOCK ani DECISION_REQUIRED.
+
+## DOPISEK DZIAŁU — rozstrzygnięcia po Obronie rundy 2 (2026-12-24)
+Pytania Q1–Q6 z 16-obrona-r2.md są techniczne i mieszczą się w decyzji właściciela (wariant B); nic nie wymaga właściciela.
+- Q1 (identyfikatory cywilizacji w dwóch błędach i w panelu sesji): zostają. To wartość danych, nie nazwa funkcji, pola, pliku ani stałej; w błędzie „brak wpisu cywilizacji” jest jedyną wskazówką, czego brakuje, a w panelu sesji opis mówi wprost, że to identyfikator.
+- Q2, Q3 (zapasowe wartości, gdy brakuje nazwy; nazwa religii): bez zmian, zachowanie sprzed tematu i takie samo jak w webie; poza zakresem.
+- Q4: err-field-power-finite bez nazwy pola; nazwa pola zostaje w logu. Brzmienie „jednostka nr N musi być skończoną liczbą” było bez sensu; dział poprawił na „wartość siły jednostki nr N musi być skończoną liczbą” (EN: „a power value of unit no. N must be a finite number”).
+- Dział ujednolicił EN w err-load-no-generation: „the command is not sent again”, jak w pozostałych błędach.
+- Q5: brak zrzutów paneli handlu i porządku nie blokuje (dopisek B1).
+- Q6: pliki strażnika K2 i run-newgame-rust-path.mjs należą do allowlisty; trailer z atrybucji systemowej nie blokuje.
+Następny krok: Final Control rundy 2.

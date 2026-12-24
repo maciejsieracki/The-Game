@@ -2,7 +2,7 @@
 
 # src/controller/fieldPower.ts
 err-field-power-fields = Field power: unit no. { $where } must have exactly the fields: attack, defense, total.
-err-field-power-finite = Field power: unit no. { $where } must be a finite number, got { $value }.
+err-field-power-finite = Field power: a power value of unit no. { $where } must be a finite number, got { $value }.
 err-field-power-not-number = Field power: unit no. { $where } has a field that is not a number.
 err-field-power-not-object = Field power: the engine response is not an object.
 err-field-power-missing = Field power: the engine response has no field-power data (an older engine version?).
@@ -28,5 +28,5 @@ err-found-city-frame = The preview after founding the first city returned a fram
 err-load-no-save = There is no save to load.
 err-save-no-text = The engine returned a game-saving response without the save text; nothing was saved.
 err-load-no-state = The engine returned a game-loading response without state; the command is not sent again.
-err-load-no-generation = The engine returned no session generation number after loading the game; the command is not repeated.
+err-load-no-generation = The engine returned no session generation number after loading the game; the command is not sent again.
 err-load-frame = The preview after loading the game returned a frame from another session generation.
