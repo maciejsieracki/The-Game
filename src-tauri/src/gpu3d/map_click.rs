@@ -593,6 +593,7 @@ impl Selected<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::slice::from_ref;
     use std::sync::mpsc::{self, Receiver};
     use std::sync::{Arc, Mutex};
 
@@ -603,8 +604,8 @@ mod tests {
     use crate::gpu3d::pacing::{FramePlan, LoopCmd, LoopState};
     use crate::gpu3d::runtime::{
         handle_cmd, send_to_main, test_battle, test_draw_is_fresh, test_move_anim,
-        test_open_battle, test_reload_world, test_scene, test_to_main, test_world, tick_frame,
-        LoopStats, World,
+        test_open_battle, test_reload, test_reload_world, test_scene, test_to_main, test_world,
+        tick_frame, LoopStats, World,
     };
     use crate::gpu3d::state_event::{PRESS_EVENT, STATE_EVENT};
     use crate::gpu3d::surface::SurfacePhase;
@@ -708,6 +709,8 @@ mod tests {
         world: World,
         dpr: f64,
         now: f64,
+        /// Seconds between two iterations of the loop.
+        dt: f64,
         /// Events for `main` no test has read yet: name and payload.
         sent: Vec<(&'static str, Value)>,
     }
@@ -745,6 +748,7 @@ mod tests {
                 world,
                 dpr,
                 now: 0.0,
+                dt: 0.05,
                 sent: Vec::new(),
             }
         }
@@ -859,7 +863,7 @@ mod tests {
 
         /// One iteration of the loop up to the plan of the frame.
         fn tick(&mut self) {
-            let dt = 0.05;
+            let dt = self.dt;
             self.now += dt;
             self.drain();
             let (world, rig, state) = (&mut self.world, &mut self.rig, &mut self.state);
@@ -934,6 +938,18 @@ mod tests {
                     return;
                 }
                 self.frame();
+            }
+            panic!("the glide never ends");
+        }
+
+        /// The same in a window that draws nothing.
+        fn end_glide_without_frames(&mut self) {
+            for _ in 0..200 {
+                if !self.gliding() {
+                    return;
+                }
+                self.tick();
+                assert_eq!(self.state.plan(), FramePlan::Idle);
             }
             panic!("the glide never ends");
         }
@@ -1625,6 +1641,9 @@ mod tests {
         action: GameAction,
         /// Payloads of [`STATE_EVENT`].
         events: Vec<Value>,
+        /// A march: they come when the figure has arrived.
+        #[serde(default)]
+        arrives: bool,
         /// The own part of the state after the step.
         state: Value,
     }
@@ -1660,7 +1679,8 @@ mod tests {
         })
     }
 
-    /// One event for each accepted order of this window, none for a refused
+    /// One event for each accepted order of this window (for a march when it
+    /// has arrived), none for a refused
     /// click, hover, the camera, the choice "city or unit?" and the commands
     /// of `main`.
     #[test]
@@ -1677,6 +1697,7 @@ mod tests {
             name,
             action,
             mut events,
+            arrives,
             state,
         } in steps
         {
@@ -1706,11 +1727,19 @@ mod tests {
             }
             told += events.len();
             w.drain();
-            assert_eq!(w.state_events(), events, "{name}");
+            let (now, later) = if arrives {
+                (Vec::new(), events)
+            } else {
+                (events, Vec::new())
+            };
+            assert_eq!(w.state_events(), now, "{name}");
             assert_eq!(w.read(own_part), state, "{name}");
-            // The reload, the glide and quiet frames after it tell nothing.
+            // The reload and quiet frames after the glide tell nothing.
             w.frame();
+            assert_eq!(w.gliding(), arrives, "{name}");
+            assert_eq!(w.state_events(), [] as [Value; 0], "{name}: loaded");
             w.end_glide();
+            assert_eq!(w.state_events(), later, "{name}: arrived");
             w.frame();
             assert_eq!(w.state_events(), [] as [Value; 0], "{name}: later");
         }
@@ -1796,6 +1825,9 @@ mod tests {
         closes: bool,
         /// `press`, `state`, or the kind of a [`CITY_PICK_EVENT`].
         events: Vec<String>,
+        /// What a march tells when it has arrived.
+        #[serde(default)]
+        later: Vec<String>,
     }
 
     impl Window {
@@ -1872,10 +1904,14 @@ mod tests {
                 let named = matches!(event.as_str(), "press" | "state");
                 assert_eq!(session, named.then_some(shown), "{name}: {event}");
             }
-            // Neither the frames after it nor the end of a glide.
-            w.tick();
-            w.tick();
-            assert_eq!(w.all_events(), [], "{name}: later");
+            // The frames after it tell only of a march that is over.
+            w.frame();
+            w.end_glide();
+            w.frame();
+            let told = w.all_events();
+            let names: Vec<_> = told.iter().map(|(n, _)| n.clone()).collect();
+            assert_eq!(names, case.later, "{name}: later");
+            assert!(told.iter().all(|t| t.1 == Some(shown)), "{name}: later");
         }
     }
 
@@ -1897,5 +1933,240 @@ mod tests {
         w.gesture("click");
         w.drain();
         assert_eq!(w.all_events(), [("press".to_owned(), Some(shown))]);
+    }
+
+    /// `testdata/arrival.json`: marches ordered with the mouse. The node test
+    /// `main.mapState.test.mjs` serves `from` and `to` as the states of the
+    /// engine, gives the events to the real `main.ts` and checks that the
+    /// minimap and the army list change with them and not before.
+    #[derive(serde::Deserialize)]
+    struct March {
+        name: String,
+        units: Vec<(u64, (i32, i32))>,
+        select: u64,
+        hex: (i32, i32),
+        /// What cuts the march short after its second frame.
+        cut: Option<Cut>,
+        /// Hexes of the glide.
+        path: usize,
+        /// Frames of 20 ms after the order without an event.
+        quiet: usize,
+        /// Payloads of the frame after them.
+        events: Vec<Value>,
+        from: Value,
+        to: Value,
+    }
+
+    #[derive(serde::Deserialize, Clone, Copy, PartialEq)]
+    #[serde(rename_all = "camelCase")]
+    enum Cut {
+        /// The player deselects; the figure goes on.
+        Escape,
+        /// `main` ends the turn; the figure jumps to the end of its way.
+        EndTurn,
+    }
+
+    fn glide_hexes(w: &Window) -> usize {
+        let glide = test_move_anim(&w.world).expect("a glide");
+        glide.animation().points().len() - 1
+    }
+
+    /// `main` hears of a march in the frame in which the figure stands on its
+    /// new hex, once, and not before: a short one, a long one, one that goes on
+    /// in the next turns, one onto another own unit, one cut short.
+    #[test]
+    fn main_hears_of_a_march_when_the_figure_arrives() {
+        let marches: Vec<March> =
+            serde_json::from_str(include_str!("testdata/arrival.json")).expect("fixture");
+        let mut lengths = Vec::new();
+        for march in marches {
+            let name = &march.name;
+            let mut w = Window::with(&march.units);
+            w.dt = 0.02;
+            w.select(march.select);
+            assert_eq!(w.read(own_part), march.from, "{name}");
+            w.state_events();
+            w.click(march.hex);
+            assert_eq!(glide_hexes(&w), march.path, "{name}");
+            lengths.push(march.path);
+            let mut quiet = 1;
+            let told = loop {
+                let told = w.state_events();
+                if !told.is_empty() {
+                    break told;
+                }
+                assert!(w.gliding() || march.cut.is_some(), "{name}: {quiet}");
+                quiet += 1;
+                if quiet == 3 {
+                    match march.cut {
+                        None => {}
+                        Some(Cut::Escape) => w.page(&json!({ "kind": "keyDown", "key": "Escape" })),
+                        Some(Cut::EndTurn) => {
+                            let r = send(&w.engine, EngineCommand::AdvanceTurn);
+                            let generation = r.session_generation.expect("generation");
+                            w.handle.send(LoopCmd::SessionChanged { generation });
+                        }
+                    }
+                }
+                w.frame();
+            };
+            assert!(!w.gliding(), "{name}: told on the way");
+            assert_eq!(quiet - 1, march.quiet, "{name}");
+            let mut events = march.events;
+            for event in &mut events {
+                event["sessionGeneration"] = json!(test_scene(&w.world).generation());
+            }
+            assert_eq!(told, events, "{name}");
+            assert_eq!(w.read(own_part), march.to, "{name}");
+            for _ in 0..5 {
+                w.frame();
+            }
+            assert_eq!(w.state_events(), [] as [Value; 0], "{name}: later");
+        }
+        assert!(lengths.contains(&1) && lengths.iter().any(|n| *n >= 3));
+    }
+
+    /// Every way in which a march ends without an arrival: the event leaves
+    /// at once, or after the limit when the frames are too slow, and once.
+    #[test]
+    fn a_march_without_an_arrival_is_told_too() {
+        let a = (128, 60);
+        let to = (130, 60);
+        // The warrior ordered to march; `reload` = its frame is loaded.
+        let ordered = |reload: bool| {
+            let mut w = Window::with(&[(WARRIOR, a)]);
+            w.select(WARRIOR);
+            w.state_events();
+            w.aim(to);
+            w.gesture("click");
+            if reload {
+                assert!(reloaded(w.frame()));
+                assert!(w.gliding());
+            } else {
+                w.drain();
+            }
+            assert_ne!(w.unit_at(WARRIOR), a);
+            assert_eq!(w.state_events(), [] as [Value; 0]);
+            w
+        };
+        let once = |w: &mut Window, session: u64, what: &str| {
+            let event = json!({ "sessionGeneration": session });
+            assert_eq!(w.state_events(), [event], "{what}");
+            for _ in 0..40 {
+                w.tick();
+            }
+            assert_eq!(w.state_events(), [] as [Value; 0], "{what}: later");
+        };
+
+        let mut w = ordered(true);
+        let session = test_scene(&w.world).generation();
+        w.select(SCOUT);
+        w.tick();
+        once(&mut w, session, "main selects another unit");
+
+        let mut w = ordered(true);
+        let session = test_scene(&w.world).generation();
+        let text = save().to_string();
+        let r = send(&w.engine, EngineCommand::LoadGame { save: text });
+        let loaded = r.session_generation.expect("generation");
+        assert_ne!(session, loaded);
+        w.handle
+            .send(LoopCmd::SessionChanged { generation: loaded });
+        assert!(reloaded(w.frame()));
+        w.tick();
+        once(&mut w, session, "a loaded game: the old session is named");
+
+        let mut w = ordered(true);
+        let session = test_scene(&w.world).generation();
+        test_open_battle(&mut w.world, &battle());
+        w.tick();
+        once(&mut w, session, "a battle over the map");
+
+        // `reload` fails: a session the engine does not have.
+        for with_frame in [false, true] {
+            let mut w = ordered(with_frame);
+            let session = test_scene(&w.world).generation();
+            let failed = test_reload(&mut w.world, &w.engine, session + 100, w.now);
+            assert!(failed.is_err());
+            w.tick();
+            once(&mut w, session, "an error of the scene");
+        }
+
+        let size = |w: &Window, width, height| w.handle.send(LoopCmd::Resize { width, height });
+        // Without an area the loop loads nothing.
+        let mut w = ordered(false);
+        let session = test_scene(&w.world).generation();
+        size(&w, 0, 0);
+        w.tick();
+        assert_eq!(w.state.plan(), FramePlan::Idle);
+        once(&mut w, session, "minimised before the frame of the march");
+        // Minimised on the way: the glide goes on.
+        let mut w = ordered(true);
+        let session = test_scene(&w.world).generation();
+        size(&w, 0, 0);
+        w.end_glide_without_frames();
+        once(&mut w, session, "minimised on the way");
+
+        // The window shows another unit as selected: nothing glides.
+        let mut w = Window::with(&[(WARRIOR, a), (SCOUT, (124, 60))]);
+        w.select(SCOUT);
+        w.state_events();
+        let session = test_scene(&w.world).generation();
+        send(&w.engine, EngineCommand::SelectUnit { unit_id: WARRIOR });
+        w.click(to);
+        assert!(!w.gliding());
+        assert_ne!(w.unit_at(WARRIOR), a);
+        w.tick();
+        once(&mut w, session, "no glide");
+
+        // Slow frames: each moves the figure by 0.1 s only, so 0.42 s of march
+        // take 4.5 s, but `main` waits 1 s and three times the march at most.
+        let mut w = Window::with(&[(SCOUT, a)]);
+        w.select(SCOUT);
+        w.click((131, 60));
+        w.state_events();
+        let session = test_scene(&w.world).generation();
+        let hexes = glide_hexes(&w);
+        w.dt = 0.9;
+        let (mut waited, mut told) = (0.0, Vec::new());
+        while told.is_empty() {
+            w.tick();
+            waited += w.dt;
+            told = w.state_events();
+        }
+        assert!(w.gliding(), "the figure is still on its way");
+        assert_eq!(told, [json!({ "sessionGeneration": session })]);
+        #[allow(clippy::cast_precision_loss)]
+        let limit = 1.0 + 3.0 * 0.14 * hexes as f64;
+        // The limit counts from the first frame and is seen by a frame.
+        assert!(waited <= w.dt + limit + w.dt, "{hexes} hexes: {waited}");
+        w.end_glide();
+        assert_eq!(w.state_events(), [] as [Value; 0], "slow frames: later");
+    }
+
+    /// The map takes no order during a march. Orders without a march are told
+    /// at once; after an arrival the next march waits for its own.
+    #[test]
+    fn a_series_of_marches_tells_main_once_for_each() {
+        let mut w = Window::with(&[(SCOUT, (128, 60)), (WARRIOR, (132, 60))]);
+        let event = json!({ "sessionGeneration": test_scene(&w.world).generation() });
+        let quiet: [Value; 0] = [];
+        for (unit, to) in [((128, 60), (129, 60)), ((132, 60), (133, 60))] {
+            // The scout stays selected after its march.
+            let mut told = w.selected().map_or(vec![], |_| vec![event.clone()]);
+            told.push(event.clone());
+            w.handle.send(LoopCmd::Input(WindowInput::KeyDown {
+                key: "Escape".into(),
+            }));
+            w.click(unit);
+            assert_eq!(w.state_events(), told, "a selection");
+            w.click(to);
+            assert!(w.gliding());
+            w.gesture("click");
+            w.drain();
+            assert_eq!(w.state_events(), quiet, "on the way");
+            w.end_glide();
+            assert_eq!(w.state_events(), from_ref(&event), "arrived");
+        }
     }
 }
