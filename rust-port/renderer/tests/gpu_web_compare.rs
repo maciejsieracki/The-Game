@@ -145,6 +145,14 @@
 //!   `=target`: the discs / the target marks are missing,
 //!   `WEB_COMPARE_WRONG_COLOR=1`: their colours are swapped.
 //!
+//! Scene of R-CLAUDE-R3D-D1-JEDNOSTKI-KOLOR-20261224 (with ROI):
+//! - `owner_colors`: one unit per kind of owner (own, war, alliance, peace,
+//!   city-state, no contact, barbarians) from `owners[]` of a frame through
+//!   `MapScene::apply` ([`owner_scene`]). `WEB_COMPARE_WRONG_COLOR=1`: the
+//!   fallback colours of the unit renderer, `WEB_COMPARE_WRONG_RELATION=1`: war
+//!   and no war swapped, `WEB_COMPARE_WRONG_SIGNS=1`: medallions of the next
+//!   owner, `WEB_COMPARE_DROP_OBJECT=1`: the first unit is missing.
+//!
 //! Besides `map.json` the test writes `scene.json` (fog sets, cities, units:
 //! the extra input of `tools/web_compare/entry.ts`, `{}` for map-only
 //! scenes).
@@ -201,7 +209,7 @@ use civ_renderer::gpu::{
     unit_plate_batches, DrawCamera, FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier,
     RiverFog, HIGHLIGHT_LABEL, RIVER_LABEL, ROUTE_LABEL, SELECTION_LABEL,
 };
-use civ_renderer::gpu::{casts_shadow, BatchTopology, ShadowSettings};
+use civ_renderer::gpu::{casts_shadow, BatchTopology, Shading, ShadowSettings};
 use civ_renderer::gpu::{
     city_batches_lod, retain_terrain_at_zoom, small_part_cutoff, unit_batches_lod,
 };
@@ -216,7 +224,8 @@ use civ_renderer::gpu::{map_overlay_batches, map_overlay_sprites, MapOverlays, T
 use civ_renderer::gpu::{
     unit_label_sprites, worker_icon_sprites, yield_label_sprites, SpriteDraw, UnitLabelTextures,
 };
-use civ_renderer::map_units::PathRouteOptions;
+use civ_renderer::map_units::consts::WAR_RING_SCALE;
+use civ_renderer::map_units::{default_owner_color, PathRouteOptions};
 use civ_renderer::models::cities::outline::CityMapOutlineKind;
 use civ_renderer::models::cities::renderer::{owner_color, City, CityRenderOptions};
 use civ_renderer::models::misc::range::{
@@ -243,7 +252,9 @@ use civ_renderer::units::overlay::emblem::OwnerEmblemContext;
 use civ_renderer::view::overlays::{territory_border_group, RELATION_BORDER_COLOR_WOJNA};
 use civ_renderer::view::terrain as view_terrain;
 use civ_renderer::view::terrain::okolica_map;
-use civ_renderer::view::{trade_routes_group, FogSets, MapUiState};
+use civ_renderer::view::{
+    trade_routes_group, FogSets, FrameInputs, MapScene, MapStatic, MapUiState,
+};
 use civ_view_model as vm;
 
 /// Map size of the compared scenes (small, so the web build stays fast);
@@ -1327,7 +1338,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "owner_colors"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -3385,6 +3396,9 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         .then(|| sign_setup(&full, &scene));
     let (cam, cam_json) = if let Some(z) = &zoom {
         (z.cam, None)
+    } else if scene == OWNER_SCENE {
+        let (c, j) = owner_scene_camera(&full);
+        (c, Some(j))
     } else if let Some(s) = &signs {
         (s.cam, None)
     } else if focus.is_empty() {
@@ -3963,6 +3977,13 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         batches.extend(objs);
         scene_json = json;
     }
+    if scene == OWNER_SCENE {
+        let (objs, mut json) = owner_scene(&full, &cam, drop_object);
+        object_batches = objs.len();
+        batches.extend(objs);
+        json["camera"] = cam_json.clone().expect("owner camera");
+        scene_json = json;
+    }
     if scene == "rivers" && std::env::var_os("WEB_COMPARE_RIVER_OVERLAY").is_some() {
         let (objs, json) = river_overlay(&full, &compact.compact, &cam);
         object_batches = objs.len();
@@ -3994,6 +4015,10 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     if scene == "trade_routes" && drop_index.is_some() {
         // The dropped arc is transparent, unlike the map objects.
         scene_json["webOnlyAllowed"] = serde_json::json!("WEB_COMPARE_DROP_INDEX");
+    }
+    if scene == OWNER_SCENE && std::env::var_os("WEB_COMPARE_WRONG_RELATION").is_some() {
+        // The war ring of the enemy, a transparent object, is gone.
+        scene_json["webOnlyAllowed"] = serde_json::json!("WEB_COMPARE_WRONG_RELATION");
     }
     let draw = |effects: &FrameEffects, lights: &SceneLights| {
         render_batches_with(
@@ -4073,6 +4098,8 @@ fn label_css(scene: &str) -> (u32, u32) {
         LABEL_MAX_ICONS_CSS
     } else if label_zoom_out(scene) {
         LABEL_MAX_CSS
+    } else if scene == OWNER_SCENE {
+        OWNER_CSS
     } else {
         (FRAME_W, FRAME_H)
     }
@@ -5132,4 +5159,361 @@ fn sign_scene(
     assert!(prefix.is_none() || signs.len() < before, "no such sign");
     rest.extend(signs.into_iter().flat_map(|(_, own)| own));
     (rest, json)
+}
+
+// ---------------------------------------------------------------------------
+// Owners of the unit tokens (R-CLAUDE-R3D-D1-JEDNOSTKI-KOLOR-20261224).
+// ---------------------------------------------------------------------------
+
+/// The scene of the unit owners.
+const OWNER_SCENE: &str = "owner_colors";
+/// Window in CSS px. In 640 x 400 both rings, the figures and the digits are
+/// 1-3 px, and without anti-aliasing (medium) one row more or less moved a ROI
+/// over the thresholds: the picture would say more about the rasteriser than
+/// about the owner.
+const OWNER_CSS: (u32, u32) = (1280, 800);
+/// Camera distance (about 84 px per world unit).
+const OWNER_CAM_DIST: f64 = 8.0;
+
+/// Node of the frame of the power box in the tree of a stat plate with a
+/// medallion (`build_stat_plate`); its digits follow.
+const POWER_NODE: usize = 7;
+
+/// `(ownerId, ikonaId, relation to the viewer, city-state, hex)`: one unit per
+/// owner on open ground, at least two hexes apart. Owner 0 is the viewer. Every civ colour differs
+/// from the fallback colour of the same id ([`default_owner_color`]).
+type OwnerSpec = (i64, &'static str, &'static str, bool, (i32, i32));
+const UNIT_OWNERS: [OwnerSpec; 7] = [
+    (0, "grecy", "self", false, (10, 9)),
+    (1, "rzymianie", "wojna", false, (12, 10)),
+    (2, "egipt", "sojusz", false, (14, 10)),
+    (3, "sumer", "pokoj", false, (8, 13)),
+    (4, "celtowie", "neutralni", true, (8, 10)),
+    (5, "zulusi", "neutralni", false, (10, 11)),
+    // `civTypeForOwner(-1)` falls back to 'grecy' (`main.ts:4031-4047`).
+    (-1, "grecy", "wojna", false, (10, 13)),
+];
+
+/// The camera over the units of [`UNIT_OWNERS`].
+fn owner_scene_camera(full: &fixture::FullMap) -> (WebInitialCamera, serde_json::Value) {
+    let hexes = UNIT_OWNERS.map(|o| o.4);
+    let terrain = |(q, r): (i32, i32)| {
+        let i = full
+            .view
+            .hexes
+            .iter()
+            .position(|h| h.coord == vm::HexCoord::new(q, r));
+        full.terrain[i.expect("hex on the map")]
+    };
+    for (q, r) in hexes {
+        // Nothing high in front of the unit hides the rings.
+        for h in [(q, r), (q, r + 1), (q - 1, r + 1)] {
+            let high = matches!(terrain(h), vm::Terrain::Wzgorza | vm::Terrain::Gory);
+            assert!(!high, "open ground in front of {q},{r}");
+        }
+    }
+    let at = hexes.map(|(q, r)| axial_to_world(HexCoord::new(q, r), HEX_R));
+    let mid = |v: [f64; 7]| {
+        let (lo, hi) =
+            (v.into_iter()).fold((f64::MAX, f64::MIN), |(lo, hi), x| (lo.min(x), hi.max(x)));
+        f64::midpoint(lo, hi)
+    };
+    let mut cam = camera(MAP_W, MAP_H);
+    // The medallions stand left of their hexes; the front rings need room.
+    cam.target = (mid(at.map(|p| p.0)) - 0.3, mid(at.map(|p| p.1)) + 0.4);
+    cam.cam_dist = OWNER_CAM_DIST;
+    let json = serde_json::json!({
+        "target": [cam.target.0, cam.target.1], "dist": cam.cam_dist
+    });
+    (cam, json)
+}
+
+/// `owners[]` of the frame: the civ colours of the engine
+/// (`civ_color_for_owner`), the rest from [`UNIT_OWNERS`]. The negative tests
+/// change this table and nothing else.
+fn owner_dtos(full: &fixture::FullMap) -> Vec<vm::OwnerViewDto> {
+    let on = |name: &str| std::env::var_os(name).is_some();
+    let (wrong_color, wrong_relation, wrong_signs) = (
+        on("WEB_COMPARE_WRONG_COLOR"),
+        on("WEB_COMPARE_WRONG_RELATION"),
+        on("WEB_COMPARE_WRONG_SIGNS"),
+    );
+    let map: serde_json::Value = serde_json::from_str(&game_map_json(full)).expect("map");
+    // The colour depends on the civ alone; the rules take ids >= 0 only.
+    let request: serde_json::Value = (0..)
+        .zip(&UNIT_OWNERS)
+        .map(|(k, o): (u64, _)| serde_json::json!({ "ownerId": k, "civ": o.1 }))
+        .collect();
+    let engine = engine_inputs(&serde_json::json!({
+        "kind": "territory", "map": map, "cities": [], "owners": request,
+    }));
+    let n = UNIT_OWNERS.len();
+    let mut out: Vec<vm::OwnerViewDto> = UNIT_OWNERS
+        .iter()
+        .enumerate()
+        .map(|(k, &(id, civ, relation, city_state, _))| {
+            let color = engine["colors"][k]["color"].as_u64().expect("civ colour");
+            assert_ne!(color, u64::from(default_owner_color(id)), "owner {id}");
+            let barbarian = id == -1;
+            let relation = match relation {
+                "wojna" if wrong_relation => "pokoj",
+                "self" => "self",
+                _ if wrong_relation => "wojna",
+                r => r,
+            };
+            serde_json::from_value(serde_json::json!({
+                "ownerId": id, "color": color, "civIconId": civ, "bronzeCiv": "grecja",
+                "era": 1.0, "isCityState": city_state, "isBarbarian": barbarian,
+                "ringHex": (!barbarian && !city_state).then(|| format!("#{color:06x}")),
+                "displayName": null, "mapOutlineKind": null, "capitalCityId": null,
+                "relationToViewer": relation,
+            }))
+            .expect("owner dto")
+        })
+        .collect();
+    if wrong_color {
+        report("WEB COMPARE: negative test, fallback owner colours in the Rust frame");
+        for o in &mut out {
+            o.color = default_owner_color(o.owner_id.legacy_i64());
+        }
+    }
+    if wrong_relation {
+        report("WEB COMPARE: negative test, war and no war swapped in the Rust frame");
+    }
+    if wrong_signs {
+        report("WEB COMPARE: negative test, medallions of the next owner in the Rust frame");
+        let right = out.clone();
+        // Barbarians keep theirs: the flag also decides the ring.
+        for k in 0..n - 1 {
+            let next = &right[(k + 1) % (n - 1)];
+            out[k].civ_icon_id.clone_from(&next.civ_icon_id);
+            out[k].is_city_state = next.is_city_state;
+            out[k].ring_hex.clone_from(&next.ring_hex);
+        }
+    }
+    out
+}
+
+/// The `owner_colors` scene: a frame DTO through [`FrameInputs::from_dto`] and
+/// [`MapScene::apply`], as in the window, then the batches of the window
+/// (`SessionScene::unit_object_batches`: tokens, plates) and the owner
+/// medallions. ROI per unit: `model@<id>`, `frame@<id>` (right edge of the
+/// power box of the plate, framed in the owner colour), `emblem@<id>` and
+/// `ring@<id>#left` / `#right` ([`ring_edges`]). The bars of the plate carry no
+/// owner and have their ROIs in the `units` scenes; the digits of the power box
+/// are left out too, the font of the web differs here (README, "Fonts").
+fn owner_scene(
+    full: &fixture::FullMap,
+    cam: &WebInitialCamera,
+    drop: bool,
+) -> (Vec<MeshBatch>, serde_json::Value) {
+    let owners = owner_dtos(full);
+    let units: Vec<vm::UnitViewDto> = (401..)
+        .zip(&owners)
+        .enumerate()
+        .map(|(k, (id, o))| {
+            let (q, r) = UNIT_OWNERS[k].4;
+            let spec = (id, 0, 2.0, 2.0, "Wojownik", "maczuga");
+            vm::UnitViewDto {
+                owner_id: o.owner_id,
+                ..unit_dto(&spec, q, r)
+            }
+        })
+        .collect();
+    // The power box of the plate is framed in the owner colour.
+    let vitals: Vec<(vm::UnitId, vm::StackVitalsDto)> = units
+        .iter()
+        .map(|u| {
+            let v = sign_vitals(&sign_unit(0, 0, (0, 0), [0; 3]), |l| l);
+            (
+                u.id,
+                vm::StackVitalsDto {
+                    field_power_m: 27.0,
+                    count: 1,
+                    ..v
+                },
+            )
+        })
+        .collect();
+    let web_units: serde_json::Value = units
+        .iter()
+        .map(|u| {
+            serde_json::json!({
+                "id": u.id.to_string(), "ownerId": u.owner_id, "typeId": u.type_id,
+                "category": u.category, "q": u.hex.q, "r": u.hex.r, "ruch": 2, "ruchLeft": 2,
+                "hp": 10,
+            })
+        })
+        .collect();
+    let web_vitals: Vec<_> = vitals.iter().map(|(id, v)| (id.to_string(), v)).collect();
+    let ids: Vec<String> = units.iter().map(|u| u.id.to_string()).collect();
+    let mut json = serde_json::json!({
+        "frame": [OWNER_CSS.0, OWNER_CSS.1],
+        "units": web_units,
+        "stack": {
+            "visibleIds": ids, "badgeByRepId": [], "starvingRepIds": [],
+            "goldDeficitRepIds": [], "vitalsByRepId": web_vitals,
+        },
+        "unitOwners": {
+            "me": 0,
+            "owners": UNIT_OWNERS.iter().map(|&(id, civ, relation, city_state, _)| serde_json::json!({
+                "ownerId": id, "civ": civ, "relation": relation, "cityState": city_state,
+            })).collect::<Vec<_>>(),
+        },
+    });
+
+    let draw = |units: &[vm::UnitViewDto]| {
+        let n = full.view.hexes.len();
+        let layers = vm::RenderLayersDto {
+            contract_version: vm::CONTRACT_VERSION,
+            viewer: vm::ViewerDto {
+                owner_id: owners[0].owner_id,
+                fog_active: false,
+            },
+            turn: 1,
+            hex_state: full.hex_state.clone(),
+            fog: vm::FogViewDto {
+                state: vec![vm::FogState::Visible; n],
+            },
+            owners: owners.clone(),
+            cities: Vec::new(),
+            units: units.to_vec(),
+            stacks: vm::StackViewDto {
+                visible_ids: units.iter().map(|u| u.id).collect(),
+                badge_by_rep_id: Vec::new(),
+                starving_rep_ids: Vec::new(),
+                gold_deficit_rep_ids: Vec::new(),
+                vitals_by_rep_id: vitals.clone(),
+            },
+            sieges: Vec::new(),
+            wonders: Vec::new(),
+            territory: vm::TerritoryViewDto {
+                by_owner: Vec::new(),
+            },
+            overlays: vm::OverlaysViewDto {
+                culture_range: None,
+                religion_range: None,
+                trade_routes: Vec::new(),
+                okolica: None,
+                worker_fields: Vec::new(),
+                reachable: Vec::new(),
+                build_highlight: vm::BuildHighlightDto {
+                    kind: vm::BuildHighlightKind::Improvement,
+                    hexes: Vec::new(),
+                },
+                selection: None,
+                path_route: None,
+            },
+            battle: None,
+            reveal: None,
+        };
+        let map = MapStatic::from_dto(&full.view).expect("map");
+        let frame = FrameInputs::from_dto(&map, &layers, &MapUiState::WEB_INITIAL, false)
+            .expect("frame inputs");
+        let mut scene = MapScene::new(&map, &frame, MapDetailQuality::High);
+        scene.apply(&frame).expect("apply");
+        let mut out = unit_batches(scene.units());
+        out.extend(unit_plate_batches(scene.units()));
+        let mut textures = TokenSignTextures::default();
+        out.extend(unit_sign_batches(
+            scene.units(),
+            &BundledTokenAssets,
+            &mut textures,
+            None,
+        ));
+        out
+    };
+    let all = draw(&units);
+    let mut rois = Vec::new();
+    for (k, id) in ids.iter().enumerate() {
+        let part = |prefix: &str, unlit: bool| -> Vec<MeshBatch> {
+            (all.iter())
+                .filter(|b| b.label.starts_with(&format!("{prefix}:{id}")))
+                .filter(|b| (b.material.shading == Shading::Unlit) == unlit)
+                .cloned()
+                .collect()
+        };
+        // The power box of the plate (`push_power_group`): its last nodes.
+        let node = |b: &MeshBatch| b.label.rsplit('/').next().and_then(|n| n.parse().ok());
+        let power: Vec<MeshBatch> = (part("plate", true).into_iter())
+            .filter(|b| node(b).is_some_and(|n: usize| n >= POWER_NODE))
+            .collect();
+        let boxed = |b: &[MeshBatch]| label_px_box(b, cam, OWNER_CSS);
+        let owner = UNIT_OWNERS[k].0;
+        let (plate, power) = (boxed(&part("plate", true)), boxed(&power));
+        let mut model = boxed(&part("unit", false));
+        // Below the plate, which hides the head.
+        model[1] = model[1].max(plate[3] + ROI_PAD);
+        rois.push(owner_roi(&format!("model@{owner}"), model));
+        rois.push(owner_roi(
+            &format!("frame@{owner}"),
+            [power[2] + 2.0, power[1], power[2] + 6.0, power[3]],
+        ));
+        for (side, edge) in
+            ["left", "right"]
+                .into_iter()
+                .zip(ring_edges(UNIT_OWNERS[k].4, &all, id, cam))
+        {
+            rois.push(owner_roi(&format!("ring@{owner}#{side}"), edge));
+        }
+        rois.push(owner_roi(
+            &format!("emblem@{owner}"),
+            boxed(&part("owner", false)),
+        ));
+    }
+    json["roi"] = rois.into();
+    let objs = if drop {
+        report("WEB COMPARE: negative test, first unit left out of the Rust frame");
+        draw(&units[1..])
+    } else {
+        all
+    };
+    (objs, json)
+}
+
+/// A ROI of the [`OWNER_CSS`] window: `b` padded by `ROI_PAD`.
+fn owner_roi(label: &str, b: [f64; 4]) -> serde_json::Value {
+    let (x0, y0) = ((b[0] - ROI_PAD).floor(), (b[1] - ROI_PAD).floor());
+    let (x1, y1) = ((b[2] + ROI_PAD).ceil(), (b[3] + ROI_PAD).ceil());
+    let (w, h) = (f64::from(OWNER_CSS.0), f64::from(OWNER_CSS.1));
+    assert!(
+        x0 >= 0.0 && y0 >= 0.0 && x1 <= w && y1 <= h,
+        "{label} in the frame"
+    );
+    serde_json::json!({ "label": label, "x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0 })
+}
+
+/// The middles of the two front edges (left, right) of the rings of unit `id`
+/// on the screen, halfway between the owner ring and the war ring
+/// (`WAR_RING_SCALE`). The point is the same whether the war ring is there or
+/// not, and the figure hides none of it. Both rings are thin lines: a box
+/// around a whole edge would be mostly ground.
+fn ring_edges(
+    (q, r): (i32, i32),
+    batches: &[MeshBatch],
+    id: &str,
+    cam: &WebInitialCamera,
+) -> [[f64; 4]; 2] {
+    let ring = (batches.iter())
+        .find(|b| {
+            b.label.starts_with(&format!("unit:{id}#")) && b.material.shading == Shading::Unlit
+        })
+        .expect("owner ring");
+    let (cx, cz) = axial_to_world(HexCoord::new(q, r), HEX_R);
+    let outer = (ring.positions.chunks_exact(3))
+        .map(|p| f64::from(p[0]).hypot(f64::from(p[1])))
+        .fold(0.0, f64::max);
+    let radius = outer * f64::midpoint(1.0, WAR_RING_SCALE);
+    let y = f64::from(ring.matrices[0][13]);
+    // Pointy hexagon: front vertex (0, radius), next ones (±√3/2, 1/2) radius.
+    [-1.0, 1.0].map(|side| {
+        let at = Vec3::new(
+            cx + side * radius * 3.0_f64.sqrt() / 4.0,
+            y,
+            cz + radius * 0.75,
+        );
+        let [x, y] =
+            project_to_pixel(at, cam, OWNER_CSS.0, OWNER_CSS.1).expect("ring in the frame");
+        [x - 6.0, y - 6.0, x + 6.0, y + 6.0]
+    })
 }
