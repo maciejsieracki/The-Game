@@ -221,7 +221,7 @@ jobs:
       # SSIM windows) had SSIM 0.8597 < 0.90 against SwiftShader and has
       # 0.9522 now (tools/web_compare/README.md). The four wonders* scenes
       # (masked MAE / SSIM 0.45-0.46 / 0.9895-0.9898, worst ROI SSIM 0.9554)
-      # and three units_era* (0.63 / 0.9871-0.9873, worst ROI SSIM 0.9690)
+      # and three units_era* (0.62-0.63 / 0.9871-0.9873, worst ROI SSIM 0.9690)
       # were measured on the llvmpipe reference too, and so were the six
       # labels_* scenes (0.01-1.39 / 0.9796-0.9998, worst ROI SSIM 0.9327
       # stack:101; labels_max, 4K window: 0.9401 plate:101, was 0.8953
