@@ -489,7 +489,7 @@ fn count_input(stats: &Mutex<LoopStats>, accepted: bool) -> u64 {
 /// Trace only the first 20 inputs, then every 100th (a drag sends many).
 #[must_use]
 pub fn should_trace(count: u64) -> bool {
-    count <= 20 || count % 100 == 0
+    count <= 20 || count.is_multiple_of(100)
 }
 
 /// One `CIV_GPU3D_TRACE` line of an input call.
