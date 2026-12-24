@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { bundle } from '../../tools/dom-harness/build.mjs';
+import { CITY_WITH_UNITS, UI_PARAMS } from '../cityPanel.fixture.mjs';
 
 const root = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const out = mkdtempSync(join(tmpdir(), 'city-pick-'));
@@ -37,7 +38,7 @@ const KEYS = testdata('map-keys.json').flatMap((step) => [step, ...step.copy ? [
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const frameFixture = JSON.parse(read('src/rendering/fixtures/render-session-full.json'));
 const catalog = {
-  civs: { cywilizacje: [] }, cityNamesPools: {}, eStartParams: {}, uiParams: {},
+  civs: { cywilizacje: [] }, cityNamesPools: {}, eStartParams: {}, uiParams: UI_PARAMS,
   constants: {
     newGameDefaultPlayerCivId: 'grecja', newGameDefaultStartEpochId: 'kamien', newGameDefaultRenderQuality: 'medium',
     maxTypyCywilizacjiMenu: 8, landFractionPercentOpts: [30, 50],
@@ -90,6 +91,7 @@ async function engineCommand({ requestId, contractVersion, command }) {
   else if (command.kind === 'advance_turn') { rust.log.push('turn'); Object.assign(rust, { turn: rust.turn + 1, selected: null }); }
   else if (command.kind === 'save_game') extra.saveGame = JSON.stringify({ turn: rust.turn });
   else if (command.kind === 'load_game') newSession(ROME);
+  else if (command.kind === 'get_city_panel') extra.cityPanel = { ...CITY_WITH_UNITS.game.cityPanel, cityId: command.city_id };
   else assert.equal(command.kind, 'get_state');
   const response = { contractVersion, requestId, sessionGeneration: rust.generation, result: { kind: 'state', state: state() }, ...extra };
   await rust.hold[command.kind];
@@ -182,6 +184,8 @@ const press = (win, key, code = key, repeat = false) => (win.document.activeElem
   new win.KeyboardEvent('keydown', { key, code, repeat, bubbles: true, cancelable: true }),
 );
 const dialog = () => $('.civ-cup');
+/** The city panel; its own tests are in `main.cityPanel.test.mjs`. */
+const cityPanel = () => $('.civ-ux-frame');
 const button = (act) => $(`.civ-cup [data-act="${act}"]`);
 /** What `action` did, after everything it started has settled. */
 async function effect(action) {
@@ -252,11 +256,14 @@ test('right after the first city: the click asks, the unit is selected, the next
 });
 
 for (const [label, win] of [['3D window', map], ['main', W]]) {
-  test(`${label}: 2 selects the unit, 1 is the city, which has no panel yet`, async () => {
+  test(`${label}: 2 selects the unit, 1 opens the panel of the city`, async () => {
     await startAndAsk();
     assert.deepEqual(await effect(() => press(win, '2', 'Digit2')), { log: ['select 2'], answers: [closedAnswer()] });
     await startAndAsk();
-    assert.deepEqual(await effect(() => press(win, '1', 'Digit1')), { log: [], answers: [closedAnswer()] });
+    assert.equal(cityPanel(), null);
+    // The panel is in `main`, so the map window does not come to the front.
+    assert.deepEqual(await effect(() => press(win, '1', 'Digit1')), { log: [], answers: [closedAnswer(false)] });
+    await until('city panel', cityPanel);
     assert.equal(dialog(), null);
     assert.deepEqual(await effect(() => { press(win, '1', 'Digit1'); press(win, '2', 'Digit2'); }), { log: [], answers: [] });
   });
@@ -312,12 +319,12 @@ for (const [label, win] of [['3D window', map], ['main', W]]) {
 for (const [name, key, code] of [['Space', ' ', 'Space'], ['Enter', 'Enter', 'Enter']]) {
   test(`3D window: ${name} takes the tile with the focus, once`, async () => {
     const cases = [
-      { arrows: [], log: [] }, // the city: no panel yet (D2-35)
+      { arrows: [], log: [], panel: true }, // the city
       { arrows: ['ArrowRight'], log: ['select 2'] },
       { arrows: ['ArrowRight', 'ArrowRight'], log: [] }, // Cancel
       { arrows: ['ArrowLeft', 'ArrowUp'], log: ['select 2'] },
     ];
-    for (const { arrows, log } of cases) {
+    for (const { arrows, log, panel = false } of cases) {
       await startAndAsk();
       const got = await effect(() => {
         for (const arrow of arrows) press(map, arrow);
@@ -325,7 +332,9 @@ for (const [name, key, code] of [['Space', ' ', 'Space'], ['Enter', 'Enter', 'En
         // Still held: the window is closed, the repeats of both windows do nothing.
         for (const win of [map, W]) press(win, key, code, true);
       });
-      assert.deepEqual(got, { log, answers: [closedAnswer()] }, arrows.join());
+      assert.deepEqual(got, { log, answers: [closedAnswer(!panel)] }, arrows.join());
+      if (panel) await until('city panel', cityPanel);
+      assert.equal(cityPanel() !== null, panel, arrows.join());
       assert.deepEqual([dialog(), rust.turn], [null, 1]);
     }
   });
