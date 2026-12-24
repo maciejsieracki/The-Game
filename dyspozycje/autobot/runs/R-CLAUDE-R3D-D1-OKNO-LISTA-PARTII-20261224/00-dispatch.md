@@ -31,3 +31,29 @@ Evaluator wskazuje konkretny defekt (plik:linia) i poprawkę; kolejna runda na t
 R-PROC-AUTOBOT.md §9; progi bez zmian; bez gra/, engine, view-model i client; bez push, merge, PR, deployu i natywnego uruchamiania aplikacji. Decyzja produktowa lub zmiana progu = DECISION_REQUIRED.
 ## ŚRODOWISKO
 Równolegle działają inne tematy na tych samych 4 rdzeniach: pliki robocze i WORK_DIR trzymaj we własnym podkatalogu /tmp/claude-0/s/218333677448/scratchpad/tmp-lista, nie zmieniaj cudzych katalogów ani procesów. Ustaw CARGO_PROFILE_DEV_DEBUG=0 i CARGO_PROFILE_TEST_DEBUG=0; duże katalogi (target, node_modules, klatki) usuń po użyciu.
+
+# RUNDA 2/5: dostosowanie po scaleniu (dopisek orkiestracji D1, 2026-12-24)
+## WYZWALACZ
+Runda 1: Final Control PASS na 3ba124eae, z uwagą „po scaleniu z wip trzeba skompilować renderer, src-tauri i client”. Po scaleniu z wip, D1-51 (kolory jednostek) i D1-52 (puls oblężenia, tryb budowy) kod się nie kompiluje, a nowe części listy okna nie korzystają ze współdzielonych partii.
+## BAZA RUNDY
+HEAD gałęzi claude-wip/d1-okno-lista (scalenie 7e91265b9649a0f8f2439b20d7f245463807f274 oraz ten dopisek). Konflikt tekstowy w src-tauri/src/gpu3d/scene.rs jest rozwiązany (zostały pola obu stron). Kod NIE kompiluje się i to jest oczekiwany stan wejściowy, nie BLOCK.
+## GOAL RUNDY
+Scalony kod działa: okno pokazuje puls oblężenia, tryb budowy i kolory właścicieli jak na gałęzi D1-52 (16b19a200), a niezmienione partie nadal nie są kopiowane.
+## KRYTERIA KOŃCA RUNDY 2
+R2-1. Renderer (z gpu i bez), src-tauri z gpu3d i bez, client oraz tools/web_compare/engine_inputs kompilują się; testy z dispatchu, z D1-51 i z D1-52 są zielone bez osłabiania ich warunków.
+R2-2. Puls oblężenia: co klatkę powstają na nowo tylko partie pierścienia i mieczy, a modele obozu i pozostałe części zostają tymi samymi partiami (Arc::ptr_eq); bez oblężenia nic się nie przebudowuje. Test czerwienieje po skopiowaniu całego znacznika.
+R2-3. Tryb budowy: duch i warstwa kopalni są tymi samymi partiami w kolejnych klatkach, dopóki nie zmieni się heks albo wybór. Test czerwienieje po kopiowaniu.
+R2-4. Kolory właścicieli: zmiana relacji albo koloru właściciela daje nowe partie tylko dotkniętych jednostek i nie zostawia starych kolorów w pamięci podręcznej (test na zmianie relacji w oknie). Ukrywanie partii przez pamięć po starym kluczu jest tu głównym ryzykiem: sprawdź, czy klucz żetonu obejmuje kolor, relację, medalion i przyciemnienie.
+R2-5. Tabliczki po D1-38 (oświetlone, z normalnymi) przechodzą przez pamięć podręczną bez zmian: lista okna równa się zwykłym eksportom.
+R2-6. run.sh all medium i high: rc 0 i klatki identyczne bajtowo z klatkami gałęzi D1-52 (16b19a200).
+R2-7. Krótki pomiar w tych samych scenariuszach: żaden nie jest wolniejszy niż w rundzie 1 poza szumem.
+## ALLOWLISTA RUNDY 2
+Jak w rundzie 1, a dodatkowo src-tauri/src/gpu3d/build_ghost.rs, mod.rs oraz testy D1-51 i D1-52, które trzeba dostosować do typu partii (rust-port/client/tests/engine_bridge_renderer.rs tylko w tym zakresie).
+## ŚRODOWISKO I REGUŁY
+Clippy i fmt jako cargo +1.100.1 (wersja z CI). Pozostałe zasady jak w rundzie 1.
+
+## REGUŁA WEB ROZSTRZYGA (dyspozycja właściciela 2026-12-24, zasada 13 w CLAUDE.md na claude/rust-sivvrn)
+Jeśli masz pytanie, najpierw sprawdź w kodzie gry webowej (pin 07d2fbd72f758705f8e1d59cc4968027ffbafe75, git show i git grep w gra/src), czy nie ma rozwiązania i konkretnego sposobu działania. Jeśli jest, przyjmij je tak jak w wersji webowej, bez pytania, i zapisz w raporcie z plik:linia. Pytanie (DECISION_REQUIRED) zgłoś dopiero, gdy widzisz konflikt, nierozwiązany problem albo coś w webie nie jest przedstawione, lub gdy sprawa jest spoza gry (allowlista, limit rund, uprawnienia, środowisko). Dotyczy to też uwag Final Control oznaczonych jako decyzja człowieka.
+
+## REGUŁA KOD-EN (od wip 25752064e, blokuje CI: code-language.yml)
+Komentarze i nazwy testów w kodzie po angielsku, bez polskich znaków. Dane gry w kodzie oznacz `i18n-allow: <powód>` albo wpisem w tools/i18n/kod-en-dopuszczenia.tsv (wpis tylko, gdy plik jest na allowliście). Sprawdź krokiem i18n-kod-en w node tools/bramki-przed-push.mjs. Raporty i commity zostają po polsku.
