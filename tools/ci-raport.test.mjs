@@ -56,7 +56,23 @@ test('API paths: branch with a slash is encoded, pages of 100', () => {
     runsPath(REPO, BRANCH, 2),
     'repos/maciejsieracki/The-Game/actions/runs?branch=rust-port-wip%2Fciv3-claude-20261220&per_page=100&page=2',
   );
-  assert.equal(jobsPath(REPO, 42), 'repos/maciejsieracki/The-Game/actions/runs/42/jobs?per_page=100');
+  assert.equal(jobsPath(REPO, 42), 'repos/maciejsieracki/The-Game/actions/runs/42/jobs?per_page=100&page=1');
+  assert.equal(jobsPath(REPO, 42, 3), 'repos/maciejsieracki/The-Game/actions/runs/42/jobs?per_page=100&page=3');
+});
+
+test('collectJobs follows job pages: a run with 230 jobs keeps all of them', () => {
+  const allJobs = Array.from({ length: 230 }, (_, i) => ({ id: i + 1, name: `job ${i + 1}`, conclusion: 'success' }));
+  const calls = [];
+  const api = (endpoint) => {
+    calls.push(endpoint);
+    const url = new URL(endpoint, 'https://fixture.invalid/');
+    const page = Number(url.searchParams.get('page'));
+    const per = Number(url.searchParams.get('per_page'));
+    return { total_count: allJobs.length, jobs: allJobs.slice((page - 1) * per, page * per) };
+  };
+  const byRun = collectJobs(api, { repo: REPO }, [{ id: 7, status: 'completed' }]);
+  assert.equal(byRun.get(7).length, 230);
+  assert.equal(calls.length, 3, 'three pages: 100 + 100 + 30');
 });
 
 test('collectRuns follows pages and returns exactly maxRuns', () => {

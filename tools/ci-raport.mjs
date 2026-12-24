@@ -44,8 +44,8 @@ export function runsPath(repo, branch, page) {
   return `repos/${repo}/actions/runs?branch=${encodeURIComponent(branch)}&per_page=${PER_PAGE}&page=${page}`;
 }
 
-export function jobsPath(repo, runId) {
-  return `repos/${repo}/actions/runs/${runId}/jobs?per_page=${PER_PAGE}`;
+export function jobsPath(repo, runId, page = 1) {
+  return `repos/${repo}/actions/runs/${runId}/jobs?per_page=${PER_PAGE}&page=${page}`;
 }
 
 // Collects up to maxRuns runs, newest first, following pages of per_page=100.
@@ -62,13 +62,23 @@ export function collectRuns(api, { repo, branch, maxRuns }) {
   return out.slice(0, maxRuns);
 }
 
-// Fetches jobs (with steps) for every completed run. Runs in progress have no final data.
+// Fetches jobs (with steps) for every completed run, following pages of per_page=100
+// until total_count is reached, so a run with more than 100 jobs is not cut short.
+// Runs in progress have no final data.
 export function collectJobs(api, { repo }, runs) {
   const byRun = new Map();
   for (const run of runs) {
     if (run.status !== 'completed') continue;
-    const data = api(jobsPath(repo, run.id));
-    byRun.set(run.id, data.jobs ?? []);
+    const jobs = [];
+    let total = Infinity;
+    for (let page = 1; jobs.length < total; page++) {
+      const data = api(jobsPath(repo, run.id, page));
+      total = data.total_count ?? 0;
+      const items = data.jobs ?? [];
+      if (items.length === 0) break;
+      jobs.push(...items);
+    }
+    byRun.set(run.id, jobs);
   }
   return byRun;
 }
