@@ -918,7 +918,8 @@ pub(crate) fn test_open_battle(world: &mut World, battle: &civ_view_model::Battl
 /// Routes one command: window inputs (and resizes) go to the camera rig,
 /// everything goes to the loop state; a camera move marks a redraw. With a
 /// battle or the choice "city or unit?" over the map (`covered`, web
-/// `main.ts:6742`, `:6748`) mouse camera inputs are dropped and keys are only
+/// `main.ts:6742`, `:6748`) presses and the wheel are dropped, a drag begun
+/// before goes on until its release and keys are only
 /// remembered ([`world_input_allowed`]); the battle also stops
 /// [`tick_camera`], under the choice the keys pan (`main.ts:44285`).
 pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, covered: bool) {
@@ -1210,9 +1211,6 @@ pub(super) fn tick_frame(
     }
     if world.battle.is_open() {
         world.cancel_city_pick();
-        // The map gets no moves under a battle: a drag begun on it ends here,
-        // or it would jump to the cursor after the battle.
-        rig.apply(&WindowInput::MouseUp);
     }
     tick_battle_camera(state, &mut world.battle, rig, shown);
     tick_move(state, world, now, report);

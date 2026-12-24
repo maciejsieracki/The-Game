@@ -16,6 +16,7 @@ const SCRIPT = readFileSync(here('../../public/map3d/input.js'), 'utf8');
 const CLICKS = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/map-click.json'), 'utf8'));
 const BATTLE_KEYS = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/battle-keys.json'), 'utf8'));
 const BATTLE_MOUSE = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/battle-mouse.json'), 'utf8'));
+const MAP_DRAG = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/map-drag.json'), 'utf8'));
 const KEY_LAYOUTS = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/key-layouts.json'), 'utf8'));
 const FIXTURE = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/map3d-input.json'), 'utf8'));
 
@@ -139,6 +140,20 @@ test('mouse gestures of a battle send the fixture payloads, the page does not sc
       // An arrow goes out a second time, for the `main` window.
       assert.deepEqual(plain(calls.splice(0)[0].args.input), sent, `${name} @${dpr} ${i}: ${event}`);
       assert.equal(prevented, event === 'wheel', `${name} @${dpr} ${i}: ${event}`);
+    });
+  }
+});
+
+// The Rust test `gpu3d::battle_camera::tests::a_drag_of_the_map_goes_on_under_a_battle_like_the_web` replays the payloads.
+test('a drag of the map with battles over it sends the fixture payloads', () => {
+  const windowEvents = ['wheel', 'keydown', 'keyup', 'blur'];
+  for (const { name, dpr, steps } of MAP_DRAG) {
+    const { win, doc, calls } = load({ dpr });
+    steps.forEach(({ event, dom, sent }, i) => {
+      if (!dom) return;
+      const on = event === 'pointerleave' ? doc.documentElement : windowEvents.includes(event) ? win : doc;
+      on.fire(event, dom);
+      assert.deepEqual(plain(calls.splice(0)[0].args.input), sent, `${name} @${dpr} ${i}: ${event}`);
     });
   }
 });
