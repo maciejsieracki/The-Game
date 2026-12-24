@@ -653,6 +653,30 @@ test('summary: CI-only and long parts are never reported as green (K5)', () => {
   assert.ok(!onlyCi.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
 });
 
+test('summary: a code file without gate or a map note is never reported as all green (review r3, finding 1)', () => {
+  const green = [{ nazwa: 'fast', status: 'ZIELONA' }];
+  const codeGap = summarize(green, { codeWithoutGate: ['rust-port/spike-gpu-embed/src/gpu.rs'], notes: [] });
+  assert.equal(codeGap.exitCode, 0);
+  assert.ok(codeGap.lines.includes('bez bramki kodowej: 1 (patrz plan)'), codeGap.lines.join('\n'));
+  assert.ok(!codeGap.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
+
+  const noteGap = summarize(green, { codeWithoutGate: [], notes: ['crate d (zalezy od b) bez bramki kodowej: brak powodu w mapie'] });
+  assert.ok(noteGap.lines.includes('uwagi mapy: 1 (patrz plan)'), noteGap.lines.join('\n'));
+  assert.ok(!noteGap.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
+
+  const clean = summarize(green, { codeWithoutGate: [], notes: [] });
+  assert.ok(clean.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
+  assert.ok(!clean.lines.some((line) => line.startsWith('bez bramki kodowej')));
+});
+
+test('plan: only code files without gate are listed for the summary; documentation is not (real map)', () => {
+  const code = 'rust-port/spike-gpu-embed/src/gpu.rs';
+  const doc = 'dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md';
+  const plan = planGates([code, doc], map, realGraph);
+  assert.deepEqual(plan.bezBramki, [code, doc]);
+  assert.deepEqual(plan.codeWithoutGate, [code]);
+});
+
 test('K6: the frontend typecheck gate declares npm, so a missing npm is not checked, never red', () => {
   assert.deepEqual(map.bramki['frontend-v2-typecheck'].narzedzia, ['npm']);
 });

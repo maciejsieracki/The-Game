@@ -34,7 +34,7 @@ ZMIANY/COMMIT: allowlista: tools/bramki-przed-push.mjs, tools/bramki-przed-push.
    - Dowod: test K2 jobow przechodzi; mutacje (cmp OK po kazdej): M1 usuniecie `--features gpu3d` z src-tauri-clippy -> CZERWONY; M6 usuniecie `--features gpu` z renderer-clippy -> CZERWONY; M2 usuniecie rozbieznosci parity_suite -> CZERWONY; M5 wpis przeterminowany (cargo check w actionlint.yml) -> CZERWONY.
 
 4. DO DECYZJI CZLOWIEKA - wyjatki sciezkowe tauri-windows-check.yml.
-   - Fakt: map:401-416 (wyjatki.sciezki, 12 sciezek src-tauri/**, rust-port/*/src/**, locales/** itd.). Test K2 (test:316-343) przyjmuje je jako jawny wyjatek z powodem, wiec nie czerwieni sie. Dosłowny K2 z dispatchu mowi: "sciezka z paths workflow nie wywoluje zadnej bramki -> test czerwony". W tym sensie zarzut jest trafny.
+   - Fakt: map:401-416 (wyjatki.sciezki, 13 sciezek src-tauri/**, rust-port/*/src/**, locales/** itd.; korekta r3: bylo 12). Test K2 (test:316-343) przyjmuje je jako jawny wyjatek z powodem, wiec nie czerwieni sie. Dosłowny K2 z dispatchu mowi: "sciezka z paths workflow nie wywoluje zadnej bramki -> test czerwony". W tym sensie zarzut jest trafny.
    - Nie usunieto wyjatkow, bo ich usuniecie czerwieniloby test na stale: Windows check (cargo check na windows-latest, kod cfg(windows)) nie ma lokalnego odpowiednika na tym hoscie; lintowanie na Linuksie nie jest tym samym sprawdzeniem.
    - To jest zmiana progu K2 albo jego doslowna realizacja niemozliwa lokalnie, wiec wybor nalezy do Final Control lub wlasciciela (wg Evaluatora r2). Obrona nie zmienia progu.
    - Co juz jest zrobione: wyjatki sa widoczne w planie jako "Tylko CI (NIE URUCHOMIONO)" przy kazdej zmianie w tych sciezkach (patrz odpowiedz 2), wiec nie sa ukryte ani zielone.
@@ -60,7 +60,27 @@ ZMIANY/COMMIT: allowlista: tools/bramki-przed-push.mjs, tools/bramki-przed-push.
 | R2: d4df7c63b / e03524244 | git-diff-check ZIELONA 0,2 | brak | ZIELONA | 0,6 | 0 |
 | R3: 4ef41dfb5 / 992fa0757 | git-diff-check ZIELONA 0,6; i18n-kod-en ZIELONA 0,1; bridge-contract-engine ZIELONA 193,7 / 427,7; engine-inputs-clippy ZIELONA 44,9 / 48,5; frontend-v2-typecheck NIE SPRAWDZONO | dlugie: bridge-contract-cjs, engine-clippy, engine-testy, view-model-clippy, client-clippy, renderer-clippy, renderer-testy, src-tauri-clippy; tylko CI: frontend-v2.yml, rust-engine.yml, tauri-gpu3d.yml, tauri-windows.yml, tauri-windows-check.yml | NIEPELNY (frontend nie sprawdzony) | 240,2 (user 477,7) | 2 |
 
-Warunki pomiaru: 4 rdzenie, maszyna wspoldzielona z innymi tematami, obciazenie 1 min 2,98-5,72 wg naglowkow przebiegow; cargo w katalogach zimnych, osobnych dla kazdego zakresu, usuwanych po biegu.
+Warunki pomiaru tabeli Operatora: 4 rdzenie, maszyna wspoldzielona z innymi tematami, obciazenie 1 min 2,98-5,72 wg naglowkow i linii bramek; cargo w katalogach zimnych (domyslny katalog tymczasowy skryptu, bez `--cel-cargo`), osobnych dla kazdego zakresu, usuwanych po biegu.
+
+K7 z obciazeniem, stanem cache i pomiarem finalnym FC obok czasow Operatora (korekta r3, zarzut 5 Final Control r2):
+- Pomiar FC: logi `fc-k7-R1/R2/R3-run.txt` i `fc-k7-R*-plan.txt` w scratchpad; ten sam kod (commit tematu), te same bazy, te same zakresy co u Operatora.
+- Rdzenie: 4 we wszystkich przebiegach (naglowek `rdzenie 4`).
+- Obciazenie 1 min: pierwsza liczba = naglowek przebiegu (start), dalej = w chwili linii danej bramki.
+- Cache cargo: zimny w obu pomiarach (katalog tworzony i usuwany przez skrypt dla kazdego biegu, nie wspoldzielony).
+
+| Zakres (head / baza) | Przebieg | Wynik / exit | bridge-contract-engine real / user s | engine-inputs-clippy real / user s | git-diff-check real s | Wall s | Obciazenie 1 min: start / przy bramce bridge / przy bramce engine-inputs |
+|---|---|---|---|---|---|---|---|
+| R1: 7369a34ba / 6f5b3c098 | Operator | CZERWONA / 1 | 259,0 / 509,6 | - | 0,8 | 260,9 | 3,62 / 3,45 / - |
+| R1 | FC (finalny) | CZERWONA / 1 | 335,2 / 477,3 | - | 0,0 | 335,6 | 1,40 / 9,22 / - |
+| R2: d4df7c63b / e03524244 | Operator | ZIELONA / 0 | - | - | 0,2 | 0,6 | 3,25 / - / - |
+| R2 | FC (finalny) | ZIELONA / 0 | - | - | 0,0 | 0,1 | 1,52 / - / - |
+| R3: 4ef41dfb5 / 992fa0757 | Operator | NIEPELNY / 2 | 193,7 / 427,7 | 44,9 / 48,5 | 0,6 | 240,2 (user 477,7) | 3,15 / 5,72 / 5,46 |
+| R3 | FC (finalny) | NIEPELNY / 2 | 304,7 / 480,9 | 41,9 / 44,9 | 0,0 | 347,1 | 9,22 / 8,47 / 6,55 |
+
+Wnioski z tabeli:
+- Czas bramki bridge-contract-engine: 193,7-335,2 s real w czterech przebiegach (R1 i R3, Operator i FC). Rozrzut jest zgodny z obciazeniem maszyny (1 min 1,40-9,22 na 4 rdzeniach) i nie jest zmiana kodu. Tych liczb nie wolno uzywac jako progu czasu ani jako dowodu wydajnosci.
+- Wyzwalacz dispatchu mowi, ze test trwa ponizej minuty. Pomiar tego nie potwierdza: 3-6 min na 4 rdzeniach. Dzial powinien to wiedziec przed planowaniem czasu bramki.
+- R3 nie jest zielony w obu pomiarach: frontend-v2-typecheck NIE SPRAWDZONO (brak node_modules), exit 2.
 
 ## BLOKADY
 

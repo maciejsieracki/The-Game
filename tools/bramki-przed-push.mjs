@@ -9,7 +9,7 @@
 // tests, clippy, browser harnesses, Tauri probe) are listed as NOT RUN and run only with --pelne.
 // Workflow parts that run only in CI are listed under "Tylko CI" as NOT RUN, never as green.
 // Cargo gates use a private target directory (temporary, removed at the end, unless --cel-cargo is
-// given). Nothing is pushed, merged or deployed by this script.
+// given), and the script never pushes, merges or deploys anything.
 //
 // Usage:  node tools/bramki-przed-push.mjs [--base <ref>] [--plan] [--pelne] [--cel-cargo <dir>]
 //   --base <ref>      diff against merge-base(HEAD, ref); default origin/rust-port-wip/civ3-claude-20261220
@@ -188,8 +188,11 @@ export function parseWorkflowPaths(text) {
 
 // Selects gates for the changed files. Returns the gates in map order (quick first) with the
 // reasons (file and rule or crate), the files that have no code gate (only general rules such as
-// "git diff --check" apply to them, or their crate has an empty gate list) and notes.
+// "git diff --check" apply to them, or their crate has an empty gate list), the subset of those that
+// are code files (by extension; documentation is not counted) and notes.
 // Rules marked "ogolna" (general) add a gate but do not count as a code gate for a file.
+const CODE_EXTENSIONS = /\.(rs|toml|lock|mjs|cjs|js|ts|tsx|jsx|json|ya?ml|sh|ps1|wgsl)$/i;
+
 export function planGates(files, map, graph) {
   const byGate = new Map();
   const coded = new Set();
@@ -241,7 +244,8 @@ export function planGates(files, map, graph) {
   const ordered = [...selected.filter((n) => map.bramki[n].szybka), ...selected.filter((n) => !map.bramki[n].szybka)];
   const gates = ordered.map((name) => ({ nazwa: name, ...map.bramki[name], powody: byGate.get(name) }));
   const bezBramki = files.filter((file) => !coded.has(file));
-  return { gates, bezBramki, notes: [...new Set(notes)] };
+  const codeWithoutGate = bezBramki.filter((file) => CODE_EXTENSIONS.test(file));
+  return { gates, bezBramki, codeWithoutGate, notes: [...new Set(notes)] };
 }
 
 // Workflow parts that run only in CI are listed with NOT RUN status (K5), so the plan never hides them.
@@ -274,18 +278,29 @@ export function loadWorkflowPaths(root) {
 }
 
 // Pure summary of the run. Never claims a full green unless nothing was skipped or left out.
-export function summarize(results) {
+// `gaps` (optional): codeWithoutGate = code files without a code gate, notes = map notes from the plan.
+// Either one blocks the words "wszystkie wybrane bramki zielone"; the exit code is not changed by them.
+export function summarize(results, gaps = {}) {
   const of = (status) => results.filter((r) => r.status === status);
   const red = of('CZERWONA');
   const green = of('ZIELONA');
   const unchecked = of('NIE SPRAWDZONO');
   const notRun = of('NIE URUCHOMIONO');
+  const noCodeGate = gaps.codeWithoutGate ?? [];
+  const notes = gaps.notes ?? [];
+  const hasGap = noCodeGate.length > 0 || notes.length > 0;
   const lines = [];
   const names = (list) => list.map((r) => (r.powod ? `${r.nazwa} (${r.powod})` : r.nazwa)).join(', ') || '-';
   lines.push(`Zielone: ${names(green)}`);
   lines.push(`Czerwone: ${names(red)}`);
   lines.push(`Nie sprawdzono: ${names(unchecked)}`);
   lines.push(`Nie uruchomiono (dlugie i tylko CI; zrobi CI, --pelne uruchamia dlugie): ${names(notRun)}`);
+  if (noCodeGate.length > 0) {
+    lines.push(`bez bramki kodowej: ${noCodeGate.length} (patrz plan)`);
+  }
+  if (notes.length > 0) {
+    lines.push(`uwagi mapy: ${notes.length} (patrz plan)`);
+  }
   let exitCode = 0;
   if (red.length > 0) {
     exitCode = 1;
@@ -299,6 +314,8 @@ export function summarize(results) {
     lines.push('WYNIK: szybkie bramki zielone; dlugie i tylko-CI bramki NIE URUCHOMIONO (zrobi CI). To nie jest zielony zestaw pelny.');
   } else if (results.length === 0) {
     lines.push('WYNIK: brak bramek dla tych zmian.');
+  } else if (hasGap) {
+    lines.push('WYNIK: uruchomione bramki zielone, ale czesc zmian nie ma bramki kodowej albo mapa zglasza uwagi (patrz plan); to nie jest pelny zielony wynik.');
   } else {
     lines.push('WYNIK: wszystkie wybrane bramki zielone.');
   }
@@ -593,7 +610,7 @@ export function main(argv) {
   for (const entry of ciOnly) {
     results.push({ nazwa: `${entry.workflow} (tylko CI)`, status: 'NIE URUCHOMIONO', powod: entry.powod });
   }
-  const summary = summarize(results);
+  const summary = summarize(results, { codeWithoutGate: plan.codeWithoutGate, notes: plan.notes });
   process.stdout.write(`${summary.lines.join('\n')}\n`);
   return summary.exitCode;
 }
