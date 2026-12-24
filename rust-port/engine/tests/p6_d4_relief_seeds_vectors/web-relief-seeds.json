@@ -1,0 +1,705 @@
+{
+ "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+ "cases": [
+  {
+   "name": "malenki-wyspy-555001-l40-relief-high",
+   "typ": "wyspy",
+   "seed": 555001,
+   "width": 76,
+   "height": 52,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "high"
+    },
+    "mapSizeMenuLabel": "Malenki",
+    "landFraction": 0.4,
+    "difficulty": "normal",
+    "civTypesCount": 3,
+    "cityStatesCount": 4,
+    "villageRewardsEnabled": true
+   },
+   "full": "082bedbf1d108737",
+   "parts": {
+    "keys": "74602b36ea6cd75d",
+    "terrain": "f047ace494c06d57",
+    "overlay": "d0244859a4f6cb49",
+    "rivers": "dce4578c0afbd599",
+    "deposits": "720926b28e6ce041",
+    "villages": "2edca35c71761559",
+    "riverPaths": "1c0107154cfa427e",
+    "starts": "6579c7c805b62096",
+    "randCalls": "4910a0cd61c131bf"
+   },
+   "randCalls": 98247
+  },
+  {
+   "name": "standardowy-wyspy-1-l20",
+   "typ": "wyspy",
+   "seed": 1,
+   "width": 168,
+   "height": 120,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "medium"
+    },
+    "mapSizeMenuLabel": "Standardowy",
+    "landFraction": 0.2,
+    "difficulty": "normal",
+    "civTypesCount": 5,
+    "cityStatesCount": 6,
+    "villageRewardsEnabled": true
+   },
+   "full": "de8ce8506acb2d8b",
+   "parts": {
+    "keys": "7409ecc7a16a5039",
+    "terrain": "b44949b86b23e479",
+    "overlay": "7ac8d3cb37cc717b",
+    "rivers": "b29617f1d904f087",
+    "deposits": "4faf29532ed7f7f4",
+    "villages": "c996afd0a23fde85",
+    "riverPaths": "43b05cdc28ce6764",
+    "starts": "9e129288ecbd4a71",
+    "randCalls": "7cbf7928f0f1909b"
+   },
+   "randCalls": 231097
+  },
+  {
+   "name": "malenki-wyspy-42-l30",
+   "typ": "wyspy",
+   "seed": 42,
+   "width": 76,
+   "height": 52,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "medium"
+    },
+    "mapSizeMenuLabel": "Malenki",
+    "landFraction": 0.3,
+    "difficulty": "normal",
+    "civTypesCount": 3,
+    "cityStatesCount": 4,
+    "villageRewardsEnabled": true
+   },
+   "full": "1095f00fe388164c",
+   "parts": {
+    "keys": "74602b36ea6cd75d",
+    "terrain": "944f5f0f24daaf9b",
+    "overlay": "b06609de3608c438",
+    "rivers": "34eb048d5dcf73f9",
+    "deposits": "adc348c7a91b2dbe",
+    "villages": "50e73603ffaf178b",
+    "riverPaths": "cf0465198b93f566",
+    "starts": "279d8752389ea794",
+    "randCalls": "afb5f67c1940b586"
+   },
+   "randCalls": 69372
+  },
+  {
+   "name": "maly-wyspy-808-l30",
+   "typ": "wyspy",
+   "seed": 808,
+   "width": 108,
+   "height": 74,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "medium"
+    },
+    "mapSizeMenuLabel": "Mały",
+    "landFraction": 0.3,
+    "difficulty": "normal",
+    "civTypesCount": 4,
+    "cityStatesCount": 5,
+    "villageRewardsEnabled": true
+   },
+   "full": "deca1d53eb159d4f",
+   "parts": {
+    "keys": "7fd3c451dd4f7cb7",
+    "terrain": "ed009fb835e47082",
+    "overlay": "bb77440ecf42cfc4",
+    "rivers": "6d5d790ee8bb94e6",
+    "deposits": "95cba3ca2f30789f",
+    "villages": "88f98b6836324957",
+    "riverPaths": "b85f6be7ac73cc40",
+    "starts": "6dd1afe2fb528fae",
+    "randCalls": "e45d029b15886bea"
+   },
+   "randCalls": 158870
+  },
+  {
+   "name": "maly-ziemia-4242-l30",
+   "typ": "ziemia",
+   "seed": 4242,
+   "width": 108,
+   "height": 74,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "medium"
+    },
+    "mapSizeMenuLabel": "Mały",
+    "landFraction": 0.3,
+    "difficulty": "normal",
+    "civTypesCount": 4,
+    "cityStatesCount": 5,
+    "villageRewardsEnabled": true
+   },
+   "full": "948a6e4a53b36608",
+   "parts": {
+    "keys": "7fd3c451dd4f7cb7",
+    "terrain": "8bdc0793f464788e",
+    "overlay": "a5ae5c8433ce9ab8",
+    "rivers": "f6f6f372e272079d",
+    "deposits": "1f3d766eec35f5d4",
+    "villages": "5d6769dbcc3ca4a3",
+    "riverPaths": "0fca3c3b2ec7adff",
+    "starts": "95f79081e78488ca",
+    "randCalls": "98ee4f5845e28266"
+   },
+   "randCalls": 64582
+  },
+  {
+   "name": "standardowy-kontynenty-1234-l30",
+   "typ": "kontynenty",
+   "seed": 1234,
+   "width": 168,
+   "height": 120,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "medium"
+    },
+    "mapSizeMenuLabel": "Standardowy",
+    "landFraction": 0.3,
+    "difficulty": "normal",
+    "civTypesCount": 5,
+    "cityStatesCount": 6,
+    "villageRewardsEnabled": true
+   },
+   "full": "c27d9735dde646a1",
+   "parts": {
+    "keys": "7409ecc7a16a5039",
+    "terrain": "612d789321888b72",
+    "overlay": "d5daee5df2f8b211",
+    "rivers": "247790135550fdb3",
+    "deposits": "522649cee46d1c18",
+    "villages": "11fc50c8b8f34b23",
+    "riverPaths": "c7225546af814e29",
+    "starts": "2aff69d7953a55b3",
+    "randCalls": "ea41547a1af711a9"
+   },
+   "randCalls": 453440
+  },
+  {
+   "name": "sweep-malenki-ziemia-3055-l20-rlow",
+   "typ": "ziemia",
+   "seed": 3055,
+   "width": 76,
+   "height": 52,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "low"
+    },
+    "mapSizeMenuLabel": "Malenki",
+    "landFraction": 0.2,
+    "difficulty": "normal",
+    "civTypesCount": 3,
+    "cityStatesCount": 4,
+    "villageRewardsEnabled": true
+   },
+   "full": "81b2eed5c7308165",
+   "parts": {
+    "keys": "74602b36ea6cd75d",
+    "terrain": "2e33bb0c5640f1bb",
+    "overlay": "c73fa43e108977e1",
+    "rivers": "b42d5f439c5e359d",
+    "deposits": "0ace53ea137ede73",
+    "villages": "d3aeb49943037239",
+    "riverPaths": "de18b92267407f55",
+    "starts": "6d8dfd8dead8b1ec",
+    "randCalls": "2f7e6692b9b1fc50"
+   },
+   "randCalls": 29082
+  },
+  {
+   "name": "sweep-malenki-wyspy-1274-l40-rhigh",
+   "typ": "wyspy",
+   "seed": 1274,
+   "width": 76,
+   "height": 52,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "high"
+    },
+    "mapSizeMenuLabel": "Malenki",
+    "landFraction": 0.4,
+    "difficulty": "normal",
+    "civTypesCount": 3,
+    "cityStatesCount": 4,
+    "villageRewardsEnabled": true
+   },
+   "full": "62231a9ddb83bf6a",
+   "parts": {
+    "keys": "74602b36ea6cd75d",
+    "terrain": "b9828f1aad6050a1",
+    "overlay": "237ea554096e9bb1",
+    "rivers": "f26baf6a2be3b434",
+    "deposits": "61bae4d34868e30d",
+    "villages": "3cf09b30292ff7b9",
+    "riverPaths": "5eade34f137ce78e",
+    "starts": "37999269155fd73d",
+    "randCalls": "14504c55add0f956"
+   },
+   "randCalls": 96891
+  },
+  {
+   "name": "sweep-malenki-wyspy-1822-l30-rlow",
+   "typ": "wyspy",
+   "seed": 1822,
+   "width": 76,
+   "height": 52,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "low"
+    },
+    "mapSizeMenuLabel": "Malenki",
+    "landFraction": 0.3,
+    "difficulty": "normal",
+    "civTypesCount": 3,
+    "cityStatesCount": 4,
+    "villageRewardsEnabled": true
+   },
+   "full": "274b039811c237f8",
+   "parts": {
+    "keys": "74602b36ea6cd75d",
+    "terrain": "10fafe1accdcc7eb",
+    "overlay": "0d26eaaeaedbc8a7",
+    "rivers": "4565a666fc5bc0fe",
+    "deposits": "8fc9f17bc1648038",
+    "villages": "9f603aab7279e08d",
+    "riverPaths": "7936e8bfa77089af",
+    "starts": "ef7c319f20aba58c",
+    "randCalls": "7f4956c4bc8029d1"
+   },
+   "randCalls": 105574
+  },
+  {
+   "name": "sweep-malenki-kontynenty-2096-l60-rhigh",
+   "typ": "kontynenty",
+   "seed": 2096,
+   "width": 76,
+   "height": 52,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "high"
+    },
+    "mapSizeMenuLabel": "Malenki",
+    "landFraction": 0.6,
+    "difficulty": "normal",
+    "civTypesCount": 3,
+    "cityStatesCount": 4,
+    "villageRewardsEnabled": true
+   },
+   "full": "3eaead3dd8218fc4",
+   "parts": {
+    "keys": "74602b36ea6cd75d",
+    "terrain": "c90f5a5fd0bf651e",
+    "overlay": "41b5c98b757b36f4",
+    "rivers": "7262b68a1f556152",
+    "deposits": "123d09777986586b",
+    "villages": "a3b8bc0b6e2e63c5",
+    "riverPaths": "257bbe35c9b372a1",
+    "starts": "9b961e1a464e82bf",
+    "randCalls": "cbd1e1c421c85eb3"
+   },
+   "randCalls": 4570242
+  },
+  {
+   "name": "sweep-malenki-pangea-2233-l80-rlow",
+   "typ": "pangea",
+   "seed": 2233,
+   "width": 76,
+   "height": 52,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "low"
+    },
+    "mapSizeMenuLabel": "Malenki",
+    "landFraction": 0.8,
+    "difficulty": "normal",
+    "civTypesCount": 3,
+    "cityStatesCount": 4,
+    "villageRewardsEnabled": true
+   },
+   "full": "ea71de497d8e5543",
+   "parts": {
+    "keys": "74602b36ea6cd75d",
+    "terrain": "84925c93541e91a9",
+    "overlay": "79abc4582ace5e48",
+    "rivers": "db0667eb2f2dcab2",
+    "deposits": "cae03944577c395b",
+    "villages": "60c15f69e965fa75",
+    "riverPaths": "04a7507865e36d07",
+    "starts": "ccf36df2546c2a25",
+    "randCalls": "00ee10f944ee3629"
+   },
+   "randCalls": 428437
+  },
+  {
+   "name": "sweep-maly-wyspy-7110-l20-rmedium",
+   "typ": "wyspy",
+   "seed": 7110,
+   "width": 108,
+   "height": 74,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "medium"
+    },
+    "mapSizeMenuLabel": "Mały",
+    "landFraction": 0.2,
+    "difficulty": "normal",
+    "civTypesCount": 4,
+    "cityStatesCount": 5,
+    "villageRewardsEnabled": true
+   },
+   "full": "52aba033a22f6e66",
+   "parts": {
+    "keys": "7fd3c451dd4f7cb7",
+    "terrain": "b9689e9c2a8f8317",
+    "overlay": "64587d7056ff487b",
+    "rivers": "b9a3d98e397e7253",
+    "deposits": "e481f2ebe5fd5887",
+    "villages": "fee9a0ea3e4fe6b9",
+    "riverPaths": "0ea4244363a79d1c",
+    "starts": "f051ae76be033540",
+    "randCalls": "4fb28bd96ac821dc"
+   },
+   "randCalls": 97858
+  },
+  {
+   "name": "sweep-maly-ziemia-7321-l30-rhigh",
+   "typ": "ziemia",
+   "seed": 7321,
+   "width": 108,
+   "height": 74,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "high"
+    },
+    "mapSizeMenuLabel": "Mały",
+    "landFraction": 0.3,
+    "difficulty": "normal",
+    "civTypesCount": 4,
+    "cityStatesCount": 5,
+    "villageRewardsEnabled": true
+   },
+   "full": "3ffc3f09057ecce1",
+   "parts": {
+    "keys": "7fd3c451dd4f7cb7",
+    "terrain": "1249c67f56095cf2",
+    "overlay": "83cae3c2e5f8ca65",
+    "rivers": "6d48d2b2dc2c1c24",
+    "deposits": "f7731ebbb0119dd7",
+    "villages": "7569912cca53a363",
+    "riverPaths": "60f496f6107b9dcd",
+    "starts": "4c7fe55c5fabf9fd",
+    "randCalls": "12608a6685fab405"
+   },
+   "randCalls": 91453
+  },
+  {
+   "name": "sweep-maly-wyspy-7954-l80-rhigh",
+   "typ": "wyspy",
+   "seed": 7954,
+   "width": 108,
+   "height": 74,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "high"
+    },
+    "mapSizeMenuLabel": "Mały",
+    "landFraction": 0.8,
+    "difficulty": "normal",
+    "civTypesCount": 4,
+    "cityStatesCount": 5,
+    "villageRewardsEnabled": true
+   },
+   "full": "969424ba2c7c0b1e",
+   "parts": {
+    "keys": "7fd3c451dd4f7cb7",
+    "terrain": "833d655e778d9473",
+    "overlay": "a6be1baecc971d25",
+    "rivers": "c7cc8ea338ffd5b2",
+    "deposits": "e30b4553a466c08e",
+    "villages": "66e4412febff01a7",
+    "riverPaths": "51b5de8b3b4cca61",
+    "starts": "78aeeae63b94c08e",
+    "randCalls": "9b262740f5346ae9"
+   },
+   "randCalls": 231536
+  },
+  {
+   "name": "sweep-maly-pangea-8587-l40-rhigh",
+   "typ": "pangea",
+   "seed": 8587,
+   "width": 108,
+   "height": 74,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "high"
+    },
+    "mapSizeMenuLabel": "Mały",
+    "landFraction": 0.4,
+    "difficulty": "normal",
+    "civTypesCount": 4,
+    "cityStatesCount": 5,
+    "villageRewardsEnabled": true
+   },
+   "full": "98e2532e7f490a8d",
+   "parts": {
+    "keys": "7fd3c451dd4f7cb7",
+    "terrain": "6f5e8e30aaeea41b",
+    "overlay": "3fe3b4fe8a0eab31",
+    "rivers": "3220d2fd67d2e268",
+    "deposits": "0fc2cce4f1e2f854",
+    "villages": "80d8d8b5f89c08e3",
+    "riverPaths": "035264293cdafcf1",
+    "starts": "00a94adfb7e62207",
+    "randCalls": "5755993b6734b735"
+   },
+   "randCalls": 65685
+  },
+  {
+   "name": "sweep-maly-wyspy-8798-l60-rlow",
+   "typ": "wyspy",
+   "seed": 8798,
+   "width": 108,
+   "height": 74,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "low"
+    },
+    "mapSizeMenuLabel": "Mały",
+    "landFraction": 0.6,
+    "difficulty": "normal",
+    "civTypesCount": 4,
+    "cityStatesCount": 5,
+    "villageRewardsEnabled": true
+   },
+   "full": "3b966a220308a9a1",
+   "parts": {
+    "keys": "7fd3c451dd4f7cb7",
+    "terrain": "c4317e769e616723",
+    "overlay": "90d9497816e8923e",
+    "rivers": "13b5f440ea45693f",
+    "deposits": "f9a6f682ab7b2af0",
+    "villages": "d7bdc17385347d5f",
+    "riverPaths": "99806aa1d827dad4",
+    "starts": "0d03cce7a6d6bca0",
+    "randCalls": "744a66fa33483105"
+   },
+   "randCalls": 242974
+  },
+  {
+   "name": "sweep-maly-wyspy-5422-l40-rhigh",
+   "typ": "wyspy",
+   "seed": 5422,
+   "width": 108,
+   "height": 74,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "high"
+    },
+    "mapSizeMenuLabel": "Mały",
+    "landFraction": 0.4,
+    "difficulty": "normal",
+    "civTypesCount": 4,
+    "cityStatesCount": 5,
+    "villageRewardsEnabled": true
+   },
+   "full": "5f016c7657590fc3",
+   "parts": {
+    "keys": "7fd3c451dd4f7cb7",
+    "terrain": "aab0c48167a73a22",
+    "overlay": "4c5e1031e3ca5672",
+    "rivers": "24c69819b8fdf8bc",
+    "deposits": "ce4f008db4c045b4",
+    "villages": "9a8d8ae8080130cb",
+    "riverPaths": "e7e66997ba1e89a2",
+    "starts": "8b9694b9da353a1a",
+    "randCalls": "dba39331133abd05"
+   },
+   "randCalls": 217323
+  },
+  {
+   "name": "sweep-maly-kontynenty-9220-l20-rhigh",
+   "typ": "kontynenty",
+   "seed": 9220,
+   "width": 108,
+   "height": 74,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "high"
+    },
+    "mapSizeMenuLabel": "Mały",
+    "landFraction": 0.2,
+    "difficulty": "normal",
+    "civTypesCount": 4,
+    "cityStatesCount": 5,
+    "villageRewardsEnabled": true
+   },
+   "full": "082d6946e541c347",
+   "parts": {
+    "keys": "7fd3c451dd4f7cb7",
+    "terrain": "214c6238d3267cef",
+    "overlay": "0203577293f93770",
+    "rivers": "a59410ee47a244fe",
+    "deposits": "21d286e7b1257091",
+    "villages": "3177d567e85aa447",
+    "riverPaths": "8b7a0e0f6eec7161",
+    "starts": "744a71cd491775ac",
+    "randCalls": "38cdd10921b12aaa"
+   },
+   "randCalls": 114243
+  },
+  {
+   "name": "sweep-maly-kontynenty-6688-l60-rhigh",
+   "typ": "kontynenty",
+   "seed": 6688,
+   "width": 108,
+   "height": 74,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "high"
+    },
+    "mapSizeMenuLabel": "Mały",
+    "landFraction": 0.6,
+    "difficulty": "normal",
+    "civTypesCount": 4,
+    "cityStatesCount": 5,
+    "villageRewardsEnabled": true
+   },
+   "full": "8bfff0b40ce19c37",
+   "parts": {
+    "keys": "7fd3c451dd4f7cb7",
+    "terrain": "444c4d161b499fea",
+    "overlay": "e06185209120feac",
+    "rivers": "63de87d3f554cddb",
+    "deposits": "cf9514299ddf722e",
+    "villages": "79ebe39912071b65",
+    "riverPaths": "67d86713f0f31409",
+    "starts": "2c8b0a301091f30b",
+    "randCalls": "24130634e0f4605a"
+   },
+   "randCalls": 744851
+  },
+  {
+   "name": "sweep-malenki-kontynenty-1548-l80-rmedium",
+   "typ": "kontynenty",
+   "seed": 1548,
+   "width": 76,
+   "height": 52,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "medium"
+    },
+    "mapSizeMenuLabel": "Malenki",
+    "landFraction": 0.8,
+    "difficulty": "normal",
+    "civTypesCount": 3,
+    "cityStatesCount": 4,
+    "villageRewardsEnabled": true
+   },
+   "full": "f6cdbe2c4c2a0cb9",
+   "parts": {
+    "keys": "74602b36ea6cd75d",
+    "terrain": "873bdba49dc320ab",
+    "overlay": "a201f5f4ee24fe14",
+    "rivers": "b35eeae13fa8b3d4",
+    "deposits": "a05a8220edbf79fc",
+    "villages": "eacbe007140c423b",
+    "riverPaths": "4401e88447128c46",
+    "starts": "8792fa89a86b2080",
+    "randCalls": "2b877ace67520574"
+   },
+   "randCalls": 11057450
+  }
+ ]
+}
