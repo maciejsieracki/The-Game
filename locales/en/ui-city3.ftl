@@ -131,7 +131,10 @@ k08d-handel-netto-split-suwakow = ~{ $netto } → slider split
 k08d-handel-planowane-zmiany = Planned changes
 k08d-handel-dystans-korupcjawspolczy-miast = distance×{ $korupcjaWspolczy } + cities×{ $korupcjaWspolczy2 }, cap { $korupcjaCap }%
 k08d-handel-premia-za-trasy-handlowe = Trade route bonus
-k08d-handel-premiatrashandlo-handlu-aktywn = +{ $premiaTrasHandlo } Trade ({ $aktywneTrasyCoun } with a building) — already in gross above
+k08d-handel-premiatrashandlo-handlu-aktywn = +{ $premiaTrasHandlo } { $premiaTrasHandloNum ->
+    [one] Trade
+   *[other] Trade
+  } ({ $aktywneTrasyCoun } with a building) — already in gross above
 k08d-handel-brak-tras-z-budynkiem = no routes with a trade building
 k08d-handel-aktualny-podzial = Current split
 k08d-handel-skarb = Treas.
@@ -155,7 +158,10 @@ k08d-handel-algorytm-podzialu-daninalblgen = { $daninaLblGen } split algorithm (
 k08d-handel-zbierz-daninalblacc-ze-wszystk = Collect { $daninaLblAcc } from all worked tiles + the city centre.
 k08d-handel-targowisko-zwieksza-dochod-ze = A Market increases route income; that revenue goes entirely to the treasury outside the city tax.
 k08d-handel-bez-targowiska-szlaki-nie = Without a Market — routes get no Market bonus.
-k08d-handel-trasy-handlowe-z-budynkiem = Trade routes with a building: +{ $premiaTrasHandlo } to tradeGross ({ $aktywneTrasyCoun } active — details of routes and partners in the Trade panel, resource bar token).
+k08d-handel-trasy-handlowe-z-budynkiem = Trade routes with a building: +{ $premiaTrasHandlo } to tradeGross ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum ->
+    [one] active
+   *[other] active
+  } — details of routes and partners in the Trade panel, resource bar token).
 k08d-handel-bez-aktywnych-tras-handlowych = No active trade routes with a building — no bonus to tradeGross.
 k08d-handel-odejmij-korupcje-dzis-staly = Subtract corruption (today: a fixed { $HANDEL_KORUPCJA_ }% of gross
 k08d-handel-docelowo-dystans-miasta-cap = eventually: distance, cities, cap) → tradeNet.
@@ -372,7 +378,10 @@ k08e-karty-a-co-widzisz-na-pasku-2 = What you see on the bar
 k08e-karty-a-duza-liczba = Large number
 k08e-karty-a-obywatele-sloty-tego-miasta = citizens (slots) of this city
 k08e-karty-a-ludnosc-absolutna = Absolute population
-k08e-karty-a-osobrazem-osob = ≈ { $osobRazem } people
+k08e-karty-a-osobrazem-osob = ≈ { $osobRazem } { $osobRazemNum ->
+    [one] person
+   *[other] people
+  }
 k08e-karty-a-epoka-2 = Era
 k08e-karty-a-wzrost-ludnosci-2 = Population growth
 k08e-karty-a-wyzywienie = Food supply
@@ -386,7 +395,10 @@ k08e-karty-a-w-tej-turze = this turn
 k08e-karty-a-za = in ≈
 k08e-karty-a-bilans-zywnosci = Food balance
 k08e-karty-a-limit = Limit
-k08e-karty-a-max-popcapaktualny-mieszkancow = max { $popCapAktualny } residents
+k08e-karty-a-max-popcapaktualny-mieszkancow = max { $popCapAktualny } { $popCapAktualnyNum ->
+    [one] resident
+   *[other] residents
+  }
 k08e-karty-a-zdrowie-wplyw-na-wzrost = Health (effect on growth)
 k08e-karty-a-zdrowie-lacznie = Total health
 k08e-karty-a-wzrost-ludnosc-wzrost-100-2 = growth = population × GROWTH% / 100 — a fraction
@@ -423,7 +435,10 @@ k08e-karty-b-stan-miasta-silnik = City state (engine)
 k08e-karty-b-suma-kultury = Culture total
 k08e-karty-b-przyrost = Growth
 k08e-karty-b-granice = Borders
-k08e-karty-b-borderradius-pierscieni-wokol = +{ $borderRadius } rings around the city
+k08e-karty-b-borderradius-pierscieni-wokol = +{ $borderRadius } { $borderRadiusNum ->
+    [one] ring
+   *[other] rings
+  } around the city
 k08e-karty-b-skad-bierze-sie-kultura = Where culture comes from
 k08e-karty-b-plony-budynki = Yields + buildings
 k08e-karty-b-teatr-swiatynia-cuda-patrz = Theatre, Temple, wonders — see the city card.
@@ -510,7 +525,10 @@ k08e-magazyn-ulamek-ponizej-1-zostaje = A fraction below 1 stays in the buffer (
 k08e-magazyn-brak-wzrostu-przy-glodzie = No growth during starvation — the buffer does not grow until the balance is covered from the central storage.
 k08e-magazyn-wyzywienie-i-wzrost = Food supply and growth
 k08e-magazyn-ludnosc = Population
-k08e-magazyn-osobrazem-osob = ≈ { $osobRazem } people
+k08e-magazyn-osobrazem-osob = ≈ { $osobRazem } { $osobRazemNum ->
+    [one] person
+   *[other] people
+  }
 k08e-magazyn-1-obywatel-osobnaobywatela = (1 citizen = { $osobNaObywatela })
 k08e-magazyn-produkcja = Production
 k08e-magazyn-uprawa-i-hodowla-w = Farming and husbandry in this city (gross)

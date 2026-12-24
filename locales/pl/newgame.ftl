@@ -75,7 +75,12 @@ ng-matrix-status-aria = Status konsumenta: { $status }
 ng-matrix-explanation = { $reason } W panelu pokazano wyłącznie tożsamość Normal.
 ng-matrix-profile-aria = Parametry cywilizacji Normal: { $name }
 ng-matrix-title = Parametry cywilizacji — Normal
-ng-matrix-note = { $count } wskaźników · mediana wszystkich 15 cywilizacji · aktywne domyślnie: { $active }
+ng-matrix-note = { $count } { $countNum ->
+    [one] wskaźnik
+    [few] wskaźniki
+    [many] wskaźników
+   *[other] wskaźnika
+  } · mediana wszystkich 15 cywilizacji · aktywne domyślnie: { $active }
 ng-matrix-search = Szukaj parametru, domeny lub statusu…
 ng-matrix-search-aria = Szukaj w parametrach cywilizacji
 ng-matrix-filter-aria = Filtruj parametry cywilizacji
@@ -143,7 +148,12 @@ ng-movement-short = Krótki
 ng-movement-long = Długi
 ng-city-limit = Limit miast zakładanych (baza)
 ng-city-limit-hint = Bazowa liczba samodzielnie zakładanych miast — rzeczywisty limit per epoka = baza + (epoka−1)×5. Miasta zdobyte nie zużywają limitu. Domyślnie = 10. / EN: base limit for founded cities — actual limit per era = base + (era−1)×5. Captured cities do not use the limit.
-ng-city-limit-opt = { $count } miast
+ng-city-limit-opt = { $count } { $countNum ->
+    [one] miasto
+    [few] miasta
+    [many] miast
+   *[other] miasta
+  }
 ng-battles = Bitwy
 ng-battles-hint = Bitwa automatyczna — wynik bez wchodzenia na pole bitwy. Bitwa ręczna i automatyczna — przed każdą bitwą wybierasz, czy wejść na pole bitwy, czy rozstrzygnąć ją automatycznie.
 ng-battle-auto = Bitwa automatyczna

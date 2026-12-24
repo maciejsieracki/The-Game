@@ -59,3 +59,8 @@ Wyzwalacz: CI używa stable 1.100 (kontener domyślnie 1.97). Po rust-version 1.
 - R3-3: engine_inputs (D1-5) we wspólnej wersji 1.88, w strażniku i zadaniu libs.
 - R3-4: bramki na trzech wersjach: `cargo +1.100.1 clippy … -D warnings` (jak CI), domyślny stable, `cargo +1.88.0 check --locked`; dla wszystkich crate'ów, src-tauri także z gpu3d, renderer także z gpu. src-tauri wymaga katalogu frontend-v2/dist (npm run build w src-tauri/frontend-v2 albo pusty index.html, usunięty po bramkach).
 Allowlista rundy 3: jak wyżej plus rust-port/view-model/tests/pin_vectors.rs, rust-port/renderer/tools/web_compare/engine_inputs/Cargo.toml, [lints] w Cargo.toml renderera i src-tauri. CI i atrybucja nie są powodem DECISION_REQUIRED.
+
+## DOPISEK DZIAŁU — po Final Control rundy 3 (2026-12-24)
+- Dołączono wip (konflikt w rust-port/engine/src/bridge.rs: dwa moduły testów w tym samym miejscu; zostały oba). Bramki po scaleniu: fmt, check 1.88.0 i clippy 1.100.1 dla 7 crate'ów, także z gpu i gpu3d, oraz bridge_contract: zielone.
+- Uwaga o nieaktualnym „(1.87)” w trzech plikach .cargo/config.toml: poprawiona przez dział (tylko komentarz, po Final Control). „1.87.0” w renderer/Cargo.toml:60 i :72 zostaje: to opis pomiaru z P4-29/P4-30.
+- Trailer Claude-Session jest dozwolony; commitów nie przepisujemy. Zakres przy integracji oceniać względem wip, nie bazy ze zlecenia. Dopisek rundy 3 dział wydał przed zmianami; wszedł jednym commitem z kodem.

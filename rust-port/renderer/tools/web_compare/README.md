@@ -91,7 +91,7 @@ exceptions listed there.
 ## Measurement (2026-12-23, Mesa 25.2.8, Chromium 159, 640 × 400)
 
 Every value is MAE / BAD% / SSIM; all rows were measured again in one run per
-quality with all 42 scenes in the list; the worst ROI is the one with the
+quality with all 43 scenes in the list; the worst ROI is the one with the
 lowest SSIM. Older tables
 of this file (2026-12-22) described earlier renderer states and were removed;
 they are in the git history. Two web runs of the same page give identical
@@ -134,6 +134,7 @@ Medium (Rust lavapipe vs Chromium SwiftShader):
 | borders_multi | 0.16 / 0.13 / 0.9923 | 0.16 / 0.13 / 0.9923 | contact1-2@11,8>12,8 0.26 / 0.11 / 0.9733 | PASS |
 | unit_moved | 0.26 / 0.21 / 0.9928 | 0.26 / 0.21 / 0.9929 | unit_figure 2.00 / 2.36 / 0.9597 | PASS |
 | unit_march | 0.15 / 0.16 / 0.9905 | 0.15 / 0.16 / 0.9905 | left_hex@10,12 0.22 / 0.26 / 0.9772 | PASS |
+| small_objects | 0.18 / 0.29 / 0.9871 | 0.18 / 0.29 / 0.9871 | miedz@9,10#3 0.05 / 0.00 / 0.9932 | PASS |
 
 High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 
@@ -172,8 +173,9 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | borders_multi | 0.78 / 0.03 / 0.9863 | 0.78 / 0.03 / 0.9863 | contact0-1@12,6>12,7 1.19 / 0.00 / 0.9695 | PASS |
 | unit_moved | 0.60 / 0.06 / 0.9884 | 0.60 / 0.06 / 0.9884 | unit_figure 3.08 / 0.41 / 0.9418 | PASS |
 | unit_march | 0.68 / 0.07 / 0.9870 | 0.68 / 0.07 / 0.9870 | unit_figure 3.56 / 2.21 / 0.9368 | PASS |
+| small_objects | 0.30 / 0.16 / 0.9889 | 0.30 / 0.16 / 0.9889 | owce@10,10#0 0.70 / 0.00 / 0.9781 | PASS |
 
-All 42 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 43 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
@@ -211,9 +213,12 @@ Margin = 0.90 − SSIM of the failing ROI:
 (`WEB_COMPARE_NO_RIVERS=1`) in `rivers` is caught by the river ROIs, see
 "River ROIs"; the frame thresholds alone still do not catch it.
 
-Not every single object is caught either (each map object left out alone,
-experiment 2026-12-23). In high these pass: `resources` ore (SSIM 0.9386) and
-clay (0.9195), `metals` copper (0.9006), `animals` sheep (0.9881, the same
+Not every single object is caught by these scenes either (each map object left
+out alone, experiment 2026-12-23; clay, copper, sheep and ore are caught by
+`small_objects` since R-CLAUDE-R3D-D1-CLAY-ROI-20261223, see "Small objects
+scene"; the sheep and the farm of `hills` are still not caught in either
+quality). In high these pass: `resources` ore (SSIM 0.9386) and clay (0.9195),
+`metals` copper (0.9006), `animals` sheep (0.9881, the same
 value as with the sheep), `hills` sheep (0.9656) and farm (0.9400). The same
 six pass against SwiftShader in high (0.9214, 0.9206, 0.9014, 0.9848, 0.9615,
 0.9342), so the reference did not change the sensitivity. In medium ore
@@ -305,7 +310,7 @@ The scene list is now the one-line `const SCENES` of
 | scene | input (same on both sides) | ROI | negative test (`WEB_COMPARE_DROP_OBJECT=1`, Rust frame only) |
 |---|---|---|---|
 | `improvements` | `hex.ulepszenia` farma / kamieniolom / droga / kopalnia_miedzi on 4 flat hexes (`map.json` + `hexState`) | one per hex | first improvement left out |
-| `resources` | `hex.nakladka` zloze_konia / zloze_rudy / zloze_gliny on 3 flat hexes | one per hex | horse deposit left out (the clay pit alone is not caught: ROI SSIM 0.9018 medium / 0.9195 high) |
+| `resources` | `hex.nakladka` zloze_konia / zloze_rudy / zloze_gliny on 3 flat hexes | one per hex | horse deposit left out (the clay pit alone is not caught here: ROI SSIM 0.9018 medium / 0.9195 high; `small_objects` catches it) |
 | `villages` | `wioska.istnieje` / `village_present` on 3 flat hexes | one per hex | first village left out |
 | `coast` | the base map, close-up on 3 land hexes next to water | hex prism box × 1.25; one per `waterPool` instance in the frame (see "Coast layers") | first coast hex flooded (deep sea); `WEB_COMPARE_DROP_COAST=<layer>` |
 | `clouds` | the base map, start camera (`addRobloxSkyDecor`, medium) | one per cloud puff in the frame | first puff left out |
@@ -335,7 +340,7 @@ with the pin tables (`gra/data/map-gen-params.json:116-121`,
 
 | scene | input (same on both sides) | ROI | negative test (`WEB_COMPARE_DROP_OBJECT=1`, Rust frame only) |
 |---|---|---|---|
-| `metals` | `HexExt.zloze` zloto / miedz / cyna / zelazo on 4 flat hexes, `scene.json` `depositEra: 2` (`map.json` `zloze`) | one per shown deposit; hidden iron (min era 3): hex prism box `hidden_metal@q,r` | gold left out (copper alone is caught in medium, ROI SSIM 0.8611, not in high, 0.9006) |
+| `metals` | `HexExt.zloze` zloto / miedz / cyna / zelazo on 4 flat hexes, `scene.json` `depositEra: 2` (`map.json` `zloze`) | one per shown deposit; hidden iron (min era 3): hex prism box `hidden_metal@q,r` | gold left out (copper alone is caught in medium, ROI SSIM 0.8611, not in high, 0.9006; `small_objects` catches it in both) |
 | `animals` | `hex.nakladka` zloze_bydla / zloze_owiec / zloze_lamy on 3 flat hexes (`bydlo` / `owce` meshes, suppressed overlays, llama overlay) | one per hex | cattle left out |
 | `camps` | `scene.json` `camps` (2 flat hexes) → `buildObozBarbarzyncow()` as `syncCampMeshes` (`main.ts:3401-3427`) | one per camp | first camp left out |
 | `hills` | `hex.ulepszenia` kopalnia_miedzi / kamieniolom / owce / farma on 4 `Wzgorza` hexes without terraces (relief kept for the first three) | one per hex | copper mine left out |
@@ -414,7 +419,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 42 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 43 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -711,6 +716,56 @@ the Rust frame draws the explored hexes undimmed (visible = explored).
 The visible | unknown band does not involve the dim, so it stays green in
 the negative test by design (it guards the hidden side: clear colour and
 zero matrix).
+
+## Small objects scene (R-CLAUDE-R3D-D1-CLAY-ROI-20261223)
+
+Why the clay, copper and sheep left out alone were not caught (web with and
+without the object, medium):
+
+| object | ROI | web pixels it changes | SSIM windows it touches | contrast (mean abs. diff) | missing in Rust: medium / high |
+|---|---|---|---|---|---|
+| clay (`resources` 13,10) | 55 × 48 | 73 (2.8 %) | 8 of 36 | 52 | 0.9018 / 0.9195, not caught |
+| copper (`metals` 12,5) | 44 × 36 | 60 (3.8 %) | 8 of 20 | 43 | 0.8611 / 0.9006, not caught in high |
+| ore (`resources` 12,5) | 17 × 16 | 8 (2.9 %) | 4 of 4 | 45 | 0.7513 / 0.9386, not caught in high |
+| sheep (`animals` 12,5) | 17 × 16 | 0 | 0 of 4 | none | 1.0000 / 0.9881, not caught |
+
+- Clay: not contrast and not a port defect (71 of the 73 pixels are equal in
+  Rust, the other two are edge pixels; the model is checked against the pin by
+  `tests/improvements_web_parity.rs`). The deposit is separate piles, the ROI
+  is one box around all of them, so the 28 windows of bare grass (SSIM ≈ 1)
+  dilute it. Two of its piles are also swallowed by the mountains behind.
+- Hex 12,5 lies behind mountains (12,6 / 11,6 / 11,7): the sheep are hidden
+  completely, in the web too; only a part of the ore and the copper is seen.
+
+`small_objects` places clay (10,9), copper (9,10), sheep (10,10) and ore (8,11)
+on flat hexes without hills or mountains around (`open_hexes`), under the object
+camera at `SMALL_ZOOM` 0.4 of its distance, and takes one ROI per clump of the
+projected triangles (`clump_rois`: triangles closer than the ROI padding of
+6 px are one clump; a clump under 8 px, one SSIM window, has no own ROI: the
+two loose lumps of the clay, missing alone, are not caught). Neither the
+thresholds nor the other scenes changed.
+
+ROI SSIM of the complete frame (worst ROI) and of the missing object (range)
+(`WEB_COMPARE_DROP_INDEX=<k>` leaves out object `k` alone,
+`WEB_COMPARE_DROP_OBJECT=1` the clay); every ROI of the missing object fails:
+
+| object (k) | ROIs | complete: medium / high | missing: medium | missing: high |
+|---|---|---|---|---|
+| clay (0) | 4 | 0.9937 / 0.9865 | 0.5173–0.6976 | 0.5565–0.7385 |
+| copper (1) | 4 | 0.9932 / 0.9815 | 0.4716–0.7296 | 0.5308–0.7444 |
+| sheep (2) | 1 | 1.0000 / 0.9781 | 0.2652 | 0.2778 |
+| ore (3) | 1 | 0.9990 / 0.9832 | 0.6037 | 0.5910 |
+
+Frame (masked): 0.18 / 0.29 / 0.9871 medium, 0.30 / 0.16 / 0.9889 high.
+
+The margin of the complete frame in medium depends on the camera: worst ROI at
+0.35 / 0.4 / 0.45 / 0.5 / 0.6 of the distance 0.9281 / 0.9932 / 0.9739 / 0.9205
+/ 0.8542 (a FAIL) in medium, 0.9646 / 0.9781 / 0.9671 / 0.9714 / 0.9747 in high.
+At 0.6 in medium 10 pixels of the failing ROI (miedz@9,10#3) differ: 7 on the
+edge between two grass hexes that runs through it, 3 on the outline of the
+copper (both edge rasterisation, known cause 3). The frame at 0.4 is
+deterministic; whoever moves the camera, the hexes or the objects must measure
+the complete frame again. Every missing object fails at all five distances.
 
 ## Scenes 4 (R-CLAUDE-R3D-D1-SCENY-4-20261223)
 
@@ -1018,10 +1073,12 @@ Rust `draw_order`; the page compares it with the sorted render lists of three.js
 fails the scene. So does a web object without a Rust counterpart (`webOnly`: no
 object with the same renderOrder and sort point within 1e-3): its pairs would drop
 out of the comparison, and the ROIs do not see a drawn object whose sort point is
-wrong. `webOnly` is 0 in all 42 scenes, in medium and in high. Negative tests that
+wrong. `webOnly` is 0 in all 43 scenes, in medium and in high. Negative tests that
 change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
 `_DROP_LABEL`, `_LABEL_SCALE`, `_WRONG_CLOUDS`) set `webOnlyAllowed` in
-`scene.json`, so they fail by their ROIs. Rust objects without a web counterpart
+`scene.json`, so they fail by their ROIs. `WEB_COMPARE_DROP_INDEX` does not need
+it: the map objects are opaque, and `webOnly` stays 0 for every index of all 7
+map-object scenes in both qualities, so the order is checked in full there. Rust objects without a web counterpart
 (`rustOnly`) are only counted: the web list is frustum culled.
 
 - Rivers are opaque in the web (`scene.ts:2005-2029`), so they never take part in

@@ -37,6 +37,11 @@
    "desc": "Port pokazuje etykietę „Odległość heksu startowego fotela 2” bez wewnętrznego numeru zgłoszenia (ABC-Q4), który web nadal pokazuje. Decyzja właściciela 2026-12-23 (R-CLAUDE-D5-I18N-NUMER-ZGLOSZENIA-20261223): numer nie ma być widoczny dla gracza. Odstępstwo od webu jest jawnie zadeklarowane w tools/i18n-web-divergence.json (klucz ng-seat2-distance).",
    "ref": "R-CLAUDE-D5-I18N-NUMER-ZGLOSZENIA-20261223; locales/pl/newgame.ftl ng-seat2-distance",
    "bug": false
+  },
+  "ODMIANA_LICZEBNIKA": {
+   "desc": "Odmiana liczebnika w porcie (pl, locales/pl/newgame.ftl, klucz ng-matrix-note): dla liczby 93 kategoria CLDR pl to few (wskaźniki), a web pokazuje wskaźników (many). Port jest poprawny, web nie. Różnica wynika wyłącznie z odmiany po liczbie; liczba i reszta zdania bez zmian.",
+   "ref": "R-CLAUDE-D5-I18N-ODMIANA-RESZTA-20261223 (poz. 2 tabeli; klucz ng-matrix-note)",
+   "bug": false
   }
  },
  "entries": [
@@ -1508,6 +1513,149 @@
    ],
    "category": "NUMER_ZGLOSZENIA_USUNIETY",
    "note": "@ body > div.flow-body > div.start-preview.seat2-dist > div.kh | web=\"Odległość heksu startowego fotela 2 (ABC-Q4)\" | port=\"Odległość heksu startowego fotela 2\""
+  },
+  {
+   "scenario": "k3-cyw-profil-zwiniety",
+   "kind": "DOM",
+   "part": "body",
+   "id": "b840b55d5e10681c",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "ODMIANA_LICZEBNIKA",
+   "note": "@ div.detail > section.civ-matrix-profile > div.civ-matrix-profile-head > div.civ-matrix-profile-note | web=\"93 wskaźników · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\" | port=\"93 wskaźniki · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\""
+  },
+  {
+   "scenario": "k3-cyw-profil-rozwiniety",
+   "kind": "DOM",
+   "part": "body",
+   "id": "b840b55d5e10681c",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "ODMIANA_LICZEBNIKA",
+   "note": "@ div.detail > section.civ-matrix-profile > div.civ-matrix-profile-head > div.civ-matrix-profile-note | web=\"93 wskaźników · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\" | port=\"93 wskaźniki · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\""
+  },
+  {
+   "scenario": "k3-profil-x2",
+   "kind": "DOM",
+   "part": "body",
+   "id": "b840b55d5e10681c",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "ODMIANA_LICZEBNIKA",
+   "note": "@ div.detail > section.civ-matrix-profile > div.civ-matrix-profile-head > div.civ-matrix-profile-note | web=\"93 wskaźników · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\" | port=\"93 wskaźniki · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\""
+  },
+  {
+   "scenario": "k3-komorka-details",
+   "kind": "DOM",
+   "part": "body",
+   "id": "b840b55d5e10681c",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "ODMIANA_LICZEBNIKA",
+   "note": "@ div.detail > section.civ-matrix-profile > div.civ-matrix-profile-head > div.civ-matrix-profile-note | web=\"93 wskaźników · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\" | port=\"93 wskaźniki · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\""
+  },
+  {
+   "scenario": "k3-inna-cyw",
+   "kind": "DOM",
+   "part": "body",
+   "id": "6a00416244f51f0d",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "ODMIANA_LICZEBNIKA",
+   "note": "@ div.detail > section.civ-matrix-profile > div.civ-matrix-profile-head > div.civ-matrix-profile-note | web=\"93 wskaźników · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 68\" | port=\"93 wskaźniki · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 68\""
+  },
+  {
+   "scenario": "k3-filtr-szukaj",
+   "kind": "DOM",
+   "part": "body",
+   "id": "b840b55d5e10681c",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "ODMIANA_LICZEBNIKA",
+   "note": "@ div.detail > section.civ-matrix-profile > div.civ-matrix-profile-head > div.civ-matrix-profile-note | web=\"93 wskaźników · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\" | port=\"93 wskaźniki · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\""
+  },
+  {
+   "scenario": "k3-ponowne-otwarcie-resetuje-profil",
+   "kind": "DOM",
+   "part": "body",
+   "id": "b840b55d5e10681c",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "ODMIANA_LICZEBNIKA",
+   "note": "@ div.detail > section.civ-matrix-profile > div.civ-matrix-profile-head > div.civ-matrix-profile-note | web=\"93 wskaźników · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\" | port=\"93 wskaźniki · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\""
+  },
+  {
+   "scenario": "k4-fotel2-ekran",
+   "kind": "DOM",
+   "part": "body",
+   "id": "b840b55d5e10681c",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "ODMIANA_LICZEBNIKA",
+   "note": "@ div.detail > section.civ-matrix-profile > div.civ-matrix-profile-head > div.civ-matrix-profile-note | web=\"93 wskaźników · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\" | port=\"93 wskaźniki · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\""
+  },
+  {
+   "scenario": "k4-fotel2-wybor",
+   "kind": "DOM",
+   "part": "body",
+   "id": "6a00416244f51f0d",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "ODMIANA_LICZEBNIKA",
+   "note": "@ div.detail > section.civ-matrix-profile > div.civ-matrix-profile-head > div.civ-matrix-profile-note | web=\"93 wskaźników · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 68\" | port=\"93 wskaźniki · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 68\""
+  },
+  {
+   "scenario": "k4-fotel2-wybor",
+   "kind": "PIX",
+   "part": "png",
+   "id": "png",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "ODMIANA_LICZEBNIKA",
+   "note": "PNG różni się tylko w miejscu napisu liczebnika (ng-matrix-note), jak DOM ODMIANA_LICZEBNIKA"
+  },
+  {
+   "scenario": "k4-wstecz-k3",
+   "kind": "DOM",
+   "part": "body",
+   "id": "b840b55d5e10681c",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "ODMIANA_LICZEBNIKA",
+   "note": "@ div.detail > section.civ-matrix-profile > div.civ-matrix-profile-head > div.civ-matrix-profile-note | web=\"93 wskaźników · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\" | port=\"93 wskaźniki · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\""
+  },
+  {
+   "scenario": "getCivs-k3",
+   "kind": "DOM",
+   "part": "body",
+   "id": "b840b55d5e10681c",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "ODMIANA_LICZEBNIKA",
+   "note": "@ div.detail > section.civ-matrix-profile > div.civ-matrix-profile-head > div.civ-matrix-profile-note | web=\"93 wskaźników · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\" | port=\"93 wskaźniki · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\""
   }
  ]
 }
