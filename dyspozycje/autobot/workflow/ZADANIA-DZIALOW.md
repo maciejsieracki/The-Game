@@ -118,6 +118,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 54. BITWA-MUZYKA-KONCA — [OPUS/low] po poz. 45 i 53: muzyka zwycięstwa i porażki na ekranie końca bitwy jak web (z D2-45, K4). ⛔ BLOK czeka na poz. 53
 55. PANEL-MIASTA-MONTAZ — [OPUS/low] WYSOKI PRIORYTET, następny po zwolnieniu miejsca: klik własnego miasta (okno 3D, wybór „Miasto”, lista) otwiera w main panel miasta jak web (pin 07d2fbd72) na danych get_city_panel; pola zależne od D3-43..45 i D6-47, 48 pokazane jako brak danych, lista w raporcie (z D2-35). ▶ W TOKU 2026-12-24 08 UTC R-CLAUDE-R3D-D2-PANEL-MIASTA-MONTAZ-20261224
 56. MAPA-UI-STAN-OKNO — [OPUS/low] po poz. 55: okno 3D przekazuje klientowi stan interfejsu mapy (set_map_ui, client/src/lib.rs: otwarty panel miasta, szlaki, strefy), a przyciski szlaków i stref przy minimapie (ui/minimapHud.ts:65-77) działają jak web (pin 07d2fbd72) (z D1-40+30). ⛔ BLOK czeka na poz. 55
+57. LISTA-DYPLOMACJI-MONTAZ — [OPUS/low] po D3-28 na wip: najpierw jedna kopia funkcji powtórzonych w controller/diploList.ts, ui/diploListHud.ts i ui/diplomacyPanel.ts, z tekstami z i18n (dziś na sztywno po polsku), potem lista dyplomacji w main podłączona do GetDiploList jak web (pin 07d2fbd72) (z D3-28). ⛔ BLOK czeka na D3-28 na wip (GetDiploList)
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
