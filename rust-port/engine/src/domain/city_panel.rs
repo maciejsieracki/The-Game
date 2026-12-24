@@ -8,7 +8,9 @@
 //! * populacja, nazwa, heks, właściciel: pola `PlayableCity`.
 //!
 //! Czego tu NIE ma, wymienia [`CityPanelDto::gaps`]: plony i bilans żywności (`computeView`, `cityPanel.ts:1283`),
-//! wzrost ludności, kolejka produkcji (D6-29), kultura, religia i budynki (budowa). Nie są wyliczane ani zerowane.
+//! wzrost ludności, kolejka produkcji (D6-29), kultura, religia i budowa budynków (kolejka budowy). Te dane nie są
+//! wyliczane ani zerowane. Lista `built_building_ids` jest, ale podaje tylko zbudowane budynki (`stores.buildings_by_city`);
+//! luka [`GAP_BUDYNKI_BUDOWA`] dotyczy samej budowy.
 //!
 //! Kto może zobaczyć panel, decyduje most (`bridge::city_panel_for_seat`): tylko miasto aktywnego fotela.
 

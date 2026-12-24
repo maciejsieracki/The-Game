@@ -5,7 +5,8 @@
 //! Funkcje czyste (pin): `orderEffectsWithCivMatrix` (`order.ts:162`), `post-capture-law.ts`
 //! (`markCityRebellionStarted`, `tickPostCaptureLawEndOfTurn`, `tickRebelProtectionEndOfTurn`,
 //! `applyPostCaptureLawOverride`, `shouldSuppressRevoltDuringPostCaptureLaw`), `countLawGarrisonOnCityHex`
-//! (`armyMerge.ts:991`), `isOwnerAtWarInRelations` (`diplomacy.ts:82`).
+//! (`armyMerge.ts:1192` na pinie `07d2fbd72`; na pinie `4bbef081d` ta funkcja jest w `armyMerge.ts:991`),
+//! `isOwnerAtWarInRelations` (`diplomacy.ts:82`).
 //! Sklejka `main.ts` (zamknięcia) jest przepisana w [`compute_order_lane`] z numerami linii.
 //!
 //! ZAŁOŻENIA (do akceptacji):
@@ -232,7 +233,7 @@ pub fn apply_post_capture_law_override(
 }
 
 // ---------------------------------------------------------------------------------------------
-// armyMerge.ts:991 countLawGarrisonOnCityHex, diplomacy.ts:82 isOwnerAtWarInRelations
+// armyMerge.ts:1192 (pin 07d2fbd72) countLawGarrisonOnCityHex, diplomacy.ts:82 isOwnerAtWarInRelations
 // ---------------------------------------------------------------------------------------------
 
 /// Pola `RuntimeUnit` czytane przez `countLawGarrisonOnCityHex`.
@@ -245,7 +246,7 @@ pub struct LawGarrisonUnit {
     pub oblega: bool,
 }
 
-/// Web `countLawGarrisonOnCityHex` (`armyMerge.ts:991`).
+/// Web `countLawGarrisonOnCityHex` (`armyMerge.ts:1192` @ pin `07d2fbd72`).
 pub fn count_law_garrison_on_city_hex(
     units: &[LawGarrisonUnit],
     city_q: f64,

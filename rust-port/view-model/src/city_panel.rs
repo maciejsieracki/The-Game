@@ -38,7 +38,9 @@ pub const GAP_ZYWNOSC_WZROST: &str = "zywnoscIWzrost";
 /// [`CityPanelDto::range_radius`] i pole populacji). Wartość [`CityPanelDto::population`] jest więc wartością stanu,
 /// nie wzrostem na żywo.
 pub const GAP_POPULACJA_W_TURZE: &str = "populacjaWTurze";
-/// Luka: skumulowana kultura miasta (web `kulturaSkumulowana`, sekcja Kultura, `cityPanel.ts:4018`).
+/// Luka: skumulowana kultura miasta (web `kulturaSkumulowana`, pole budowane z `city.kultura` w `main.ts:2751`,
+/// pin `07d2fbd72`; tej nazwy nie ma w `cityPanel.ts`). Funkcja karty Kultury w panelu: `buildKulturaDetailCard`,
+/// `cityPanel.ts:4018` (pin `07d2fbd72`).
 /// `PlayableCity::culture` istnieje w stanie, ale nie rośnie między turami (`playable.rs:457`, brak fazy Economy).
 /// Ta sama reguła co przy [`GAP_POPULACJA_W_TURZE`]: nazwa luki jest w `gaps`. Różnica leży w zakresie zlecenia,
 /// nie w stanie: populacja jest wymagana i jest źródłem zasięgu, kultura nie jest wymagana, więc nie jest podawana
