@@ -10,7 +10,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 1. MALE-OBIEKTY — (już przydzielone) animals/high SSIM 0.8597 + margines negatywu metals.  ✅ ZROBIONE 2026-12-23 FC PASS (runda 4) -fc rust-port-wip/claude-d1-male-obiekty-fc@dd75ebd38
 2. SFERA-INSTANCJI-CACHE — sfera InstancedMesh liczona raz jak three (computeBoundingSphere), nie co klatkę; obraz bez zmian.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 1) -fc rust-port-wip/claude-d1-sfera-instancji-cache-fc@39f220a8c
 3. HIDE-DECOR-ZRODLO — jeden zbiór ukrytych heksów (frame.rs, session_map/objects.rs, view::solid_hidden_hexes) — po D3-HIDE-DECOR-ULEPSZENIA.  ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES r2 -fc rust-port-wip/claude-d1-hide-decor-zrodlo-fc@23032a5eb
-4. SCENA-MIASTO-WZGORZE — scena web_compare z miastem i cudem na wzgórzu/górze (dowód obrazowy HIDE-DECOR).  ▶ RUNDA 1 2026-12-24 R-CLAUDE-R3D-D1-SCENY-MODELE-20261224 (razem z poz. 33, 34, 35)
+4. SCENA-MIASTO-WZGORZE — scena web_compare z miastem i cudem na wzgórzu/górze (dowód obrazowy HIDE-DECOR).  ⏸ FC PASS r1 aaaacaa2 2026-12-24; scalone z wip (52 sceny), kontrola przed -fc
 5. SCENY-4 — mgła odkryta (dim), granice kilku państw, jednostka po ruchu (klatka końcowa).  ✅ ZROBIONE 2026-12-23 FC PASS (r2) -fc rust-port-wip/claude-d1-sceny-4-fc@c4d1b09d5
 6. ZNISZCZENIE-MIASTA-DEKOR — web nie przywraca bryły po zniszczeniu miasta; parytet w rendererze.  ✅ ZROBIONE 2026-12-24 razem z poz. 3
 7. CLAY-ROI — złoże gliny niewykrywane samo (SSIM 0.905): przyczyna, analiza jak PASKI-HIGH; decyzja o progu per obiekt → DECISION_REQUIRED.  ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d1-clay-roi-fc@c9aae11ad
@@ -39,9 +39,9 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 30. SCENA-SZLAKI — [OPUS/low] scena web_compare szlaków (luka 5, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).  ✅ ZROBIONE 2026-12-24 razem z poz. 40
 31. SCENA-GENERAL-PIERSCIEN — [OPUS/low] scena web_compare pierścienia generała (luka 7, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223); obwódka generała powstaje w poz. 28.  ✅ ZROBIONE 2026-12-24 razem z poz. 28
 32. SCENA-BUILD-HIGHLIGHT — [OPUS/low] scena web_compare podświetlenia budowy (luka 8, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).  ▶ RUNDA 1 razem z poz. 29
-33. SCENA-GALERA — [OPUS/low] scena web_compare galery (luka 9, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).  ▶ RUNDA 1 razem z poz. 4
-34. SCENA-SWINIE-OAZA — [OPUS/low] scena web_compare świń i oazy (luki 10–11, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).  ▶ RUNDA 1 razem z poz. 4
-35. SCENA-DROGI-SIEC — [OPUS/low] scena web_compare sieci dróg (luka 13, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).  ▶ RUNDA 1 razem z poz. 4
+33. SCENA-GALERA — [OPUS/low] scena web_compare galery (luka 9, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).  ⏸ razem z poz. 4
+34. SCENA-SWINIE-OAZA — [OPUS/low] scena web_compare świń i oazy (luki 10–11, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).  ⏸ razem z poz. 4
+35. SCENA-DROGI-SIEC — [OPUS/low] scena web_compare sieci dróg (luka 13, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).  ⏸ razem z poz. 4
 36. WEB-COMPARE-CLOUDS-LOW-HIGH — [OPUS/low] narzędzia web_compare: run.sh w high z WEB_COMPARE_SCENES=all pada na clouds_low (scena bez MSAA); poprawne pomijanie lub osobna referencja, bez zmiany progów.  ✅ ZROBIONE 2026-12-23 razem z poz. 25
 37. WZGORZE-KRAWEDZ-KADRU — [OPUS/low] w scenie general_ring_far przy lewej krawędzi kadru web rysuje bryłę wzgórza, a port płaski heks: przyczyna i naprawa (znalezisko D1-28).
 38. TABLICZKA-ODBLASK — [OPUS/low] tło, paski i ramka tabliczki jednostki bez słabego odblasku światła, który web ma na tym samym materiale: pomiar i parytet (znalezisko D1-28); zmieni istniejące klatki.
