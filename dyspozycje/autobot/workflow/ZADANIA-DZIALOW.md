@@ -331,7 +331,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 26. MARSZ-STOP-MGLA — [HAIKU/high] zatrzymanie marszu na granicy mgły jak web + powód zatrzymania w PlayerMoveRecord (po D6-23). (uwaga D2-3)
 27. AUDYT-MECHANIKI-GRACZA — [HAIKU/high] co z listy D2-21 już jest w porcie, szkice dispatchów.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d6-audyt-mechaniki-gracza-fc@19ee1749f; scalone na wip
 28. AUTO-EKSPLORACJA — [HAIKU/high] auto-eksploracja jednostek jak web (z D2-21).
-29. PRODUKCJA-REKRUTACJA-GRACZA — [HAIKU/high] produkcja i rekrutacja gracza (po poz. 17).  ▶ W TOKU od 2026-12-23 14:05 UTC R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223 (część a, runda 4/5; sprawdzone 2026-12-24 07:29 UTC)
+29. PRODUKCJA-REKRUTACJA-GRACZA — [HAIKU/high] produkcja i rekrutacja gracza (po poz. 17).  ▶ W TOKU część a R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: FC PASS-WITH-NOTES (r5/5) 2026-12-24, trwają bramki przed push -fc; części b i c po niej
 30. BUNT-MIASTA — [HAIKU/high] bunt miasta jak web.  Dołącz ostrzeżenie i kartę buntu w wydarzeniach (main.ts:18865, 18875; z D3-27).
 31. NAGRODY-Z-WIOSEK — [HAIKU/high] nagrody z wiosek jak web.  Zakres obejmuje też zniknięcie wioski z mapy po nagrodzie (przejęte z D3-10; checkVillageRewardAt, main.ts:31794): pole wioski wyzerowane i pamięć złupionych wiosek w sejwie (lootedVillageHexKeys), żeby wczytanie jej nie przywracało.  Dołącz dziennik wiosek villageEventLog, limit 6 (main.ts:31955; z D3-27).
 32. UKONCZENIE-CUDU — [HAIKU/high] zdarzenie ukończenia cudu.
