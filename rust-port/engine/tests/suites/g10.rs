@@ -7,6 +7,8 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_sesja_ai_a.rs"]
+mod p6_sesja_ai_a;
 #[path = "../p6_sesja_ai_b.rs"]
 mod p6_sesja_ai_b;
 #[path = "../p6_sesja_ai_c_players.rs"]
@@ -103,5 +105,3 @@ mod p6_state_src;
 mod p6_szturm_odznaczenie;
 #[path = "../p6_tickdiplo.rs"]
 mod p6_tickdiplo;
-#[path = "../p6_tower_target.rs"]
-mod p6_tower_target;

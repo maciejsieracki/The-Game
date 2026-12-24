@@ -25,6 +25,8 @@ mod building_costs;
 mod city_growth;
 #[path = "../city_id.rs"]
 mod city_id;
+#[path = "../city_panel_web_vectors.rs"]
+mod city_panel_web_vectors;
 #[path = "../combat.rs"]
 mod combat;
 #[path = "../combat_ai_multipliers.rs"]
@@ -103,5 +105,3 @@ mod p4_1i5a_move_shot;
 mod p4_1i5b_siege_actions;
 #[path = "../p4_1i5b_support.rs"]
 mod p4_1i5b_support;
-#[path = "../p4_1i6_dlugi.rs"]
-mod p4_1i6_dlugi;

@@ -7,6 +7,8 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_8h_access.rs"]
+mod p6_8h_access;
 #[path = "../p6_8i_pick.rs"]
 mod p6_8i_pick;
 #[path = "../p6_8i_relief.rs"]
@@ -103,5 +105,3 @@ mod p6_dyplomacja_multiwar3_f;
 mod p6_dyplomacja_multiwar3_g;
 #[path = "../p6_dyplomacja_profil_wojny_pokoju.rs"]
 mod p6_dyplomacja_profil_wojny_pokoju;
-#[path = "../p6_dyplomacja_truce_aggressor.rs"]
-mod p6_dyplomacja_truce_aggressor;
