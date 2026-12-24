@@ -158,8 +158,7 @@ kcs-obywatele = Citizens
 kcs-epoka = era
 kcs-skad-bierze-sie-pula = Where the pool comes from
 kcs-max-10-ludnosci-absolutnej = Max ≈ 10% of the city's absolute population (era table).
-kcs-regen-max-parametr-balansu = Regen = % of max (balance parameter, see "Replenishment"
-kcs-wyzej-modyfikator-regeneracji = above) × the regeneration modifier from the civilization matrix.
+kcs-regen-max-parametr-balansu = Regen = % of max (balance parameter, see "Replenishment" above) × the regeneration modifier from the civilization matrix.
 kcs-oblezenie-blokuje-odnowe-do = A siege blocks replenishment until the siege is lifted.
 kcs-podzial-daninalblgen-szczegoly = { $daninaLblGen } split — details
 kcs-z-pol-okolicy-to = from surrounding tiles is a separate 💰 stream. First we subtract the loss (corruption), then the sliders split the rest between treasury, science and { $toLowerCase }. The sliders sum to 100%, steps of 10%.
@@ -210,8 +209,7 @@ kcs-trasy-handlowe-z-budynkiem = Trade routes with a building: +{ $premiaTrasHan
    *[other] active
   } — details of routes and partners in the Trade panel, resource bar token).
 kcs-bez-aktywnych-tras-handlowych = No active trade routes with a building — no bonus to gross trade.
-kcs-odejmij-korupcje-dzis-staly = Subtract corruption (today: a fixed { $HANDEL_KORUPCJA_ }% of gross
-kcs-docelowo-dystans-miasta-cap = eventually: distance, cities, limit) → net trade.
+kcs-odejmij-korupcje-dzis-staly = Subtract corruption (today: a fixed { $HANDEL_KORUPCJA_ }% of gross; eventually: distance, cities, limit) → net trade.
 kcs-jesli-bramka-mennica-waluta = If the Mint + Currency + access to Gold gate is active, after corruption the multiplier { $mennicaMnoznikTx } increases the local city tax before the slider split; trade routes are settled separately and are not subject to this multiplier.
 kcs-podziel-handelnetto-suwakami-s = Split net trade with the sliders: Treasury / Science / { $HANDEL_ZAMOZNOSC } (total 100%).
 kcs-mennica-waluta-mnoza-lokalny = Mint + Currency multiply the local { $daninaLbl } tax { $mennicaMnoznikTx } before the slider split; route income remains separate.
@@ -404,8 +402,7 @@ k04c-porzadek-obecnie-procentluksus-im-wyzej = (currently { $procentLuksus }% �
 k04c-porzadek-dlugoterminowo-teatr-laznia-wy = Long term: Theatre, Bath, higher W.
 k04c-porzadek-podnies-prawo = Raise Law:
 k04c-porzadek-stacjonuj-wojsko-w-miescie = station troops in the city (currently { $gCount } units in the garrison)
-k04c-porzadek-lub-rozwijaj-administracje-lok = or develop local administration (Elders' House → Steward's Court → Praetorium;
-k04c-porzadek-palac-w-stolicy-trybunal = Palace in the capital), Tribunal or Court.
+k04c-porzadek-lub-rozwijaj-administracje-lok = or develop local administration (Elders' House → Steward's Court → Praetorium; Palace in the capital), Tribunal or Court.
 k04c-porzadek-kompromis-wiecej-zamoznosci-mn = Compromise: more wealth = less 💰 and science now, but a calmer city.
 k04c-porzadek-wojsko-w-miescie-wyzsze = Army in the city = higher Law, but the cost of army upkeep.
 k04c-porzadek-co-robi-silnik-co = What the engine does each turn

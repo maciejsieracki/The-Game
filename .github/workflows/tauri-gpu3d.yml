@@ -41,6 +41,7 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
       - "rust-port/client/**"
       - "rust-port/i18n/**"
       - ".github/workflows/tauri-gpu3d.yml"
+      - ".github/scripts/apt-install.sh"
   push:
     paths:
       - "src-tauri/**"
@@ -50,6 +51,7 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
       - "rust-port/client/**"
       - "rust-port/i18n/**"
       - ".github/workflows/tauri-gpu3d.yml"
+      - ".github/scripts/apt-install.sh"
   workflow_dispatch:
 
 permissions:
@@ -77,11 +79,10 @@ jobs:
 
       - name: Install Tauri system libraries and Mesa lavapipe
         run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential file libssl-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libwebkit2gtk-4.1-0 libwebkit2gtk-4.1-dev mesa-vulkan-drivers libvulkan1
+          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" build-essential file libssl-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libwebkit2gtk-4.1-0 libwebkit2gtk-4.1-dev mesa-vulkan-drivers libvulkan1
 
-      - name: Install stable Rust
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.100.1
+        uses: dtolnay/rust-toolchain@1.100.1
 
       - name: Tests (feature gpu3d, serial, REQUIRE_GPU=1)
         env:

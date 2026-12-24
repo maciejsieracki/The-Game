@@ -423,12 +423,14 @@ dependencies = [
  "civ-i18n",
  "civ-renderer",
  "civ-view-model",
+ "gtk",
  "log",
  "pollster",
  "serde",
  "serde_json",
  "tauri",
  "tauri-build",
+ "windows 0.61.3",
 ]
 
 [[package]]

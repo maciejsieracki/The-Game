@@ -22,6 +22,8 @@ const translator = (lang) => {
   return (key, args) => i18n.t(key, args);
 };
 const t = translator('pl');
+const tryTFor = (lang) => { const i18n = createI18n(sources, lang); return (key) => i18n.tryT(key); };
+const tryT = tryTFor('pl');
 
 const fixture = JSON.parse(read('../rendering/fixtures/render-session-full.json'));
 const W = fixture.map.width;
@@ -59,7 +61,7 @@ const { document } = new JSDOM('<!doctype html><body></body>').window;
 const all = (root, role) => [...root.querySelectorAll(`[data-role="${role}"]`)].map((n) => n.textContent);
 const one = (root, role) => all(root, role)[0] ?? null;
 const panelFor = (data, opts = {}, extra = {}) =>
-  renderHexInfoPanel(document, { hex: HEX, rendered: rendered(opts), tileYield: { status: 'ok', data }, t, ...extra });
+  renderHexInfoPanel(document, { hex: HEX, rendered: rendered(opts), tileYield: { status: 'ok', data }, t, tryT, ...extra });
 
 test('get_tile_yield: one command for the hex, decoded as sent by the engine', async () => {
   const log = [];
@@ -128,7 +130,7 @@ test('panel: terrain resources on the city centre; useless hex; bare terrain', (
 test('panel: English texts, icons in the web places, unknown keys fall back to the raw key', () => {
   const icon = (id) => `<svg data-icon="${id}"></svg>`;
   const data = dto({ production: [{ improvementKey: 'nowe', resourceKey: 'mithril', amount: 3 }] });
-  const panel = panelFor(data, {}, { t: translator('en'), icon });
+  const panel = panelFor(data, {}, { t: translator('en'), tryT: tryTFor('en'), icon });
   assert.equal(one(panel, 'hex-yield-head'), 'City yields — breakdown (with 👤)');
   assert.equal(one(panel, 'hex-yield-food'), ' Food 4 ( Food: 2 -1 forest +3 river · with 👤)');
   assert.deepEqual([...panel.querySelectorAll('[data-role="hex-yield-total"] svg')].map((n) => n.dataset.icon), ['food', 'labor', 'tax']);
@@ -138,12 +140,12 @@ test('panel: English texts, icons in the web places, unknown keys fall back to t
 
 test('panel: engine error is shown; without tileYield nothing is guessed', () => {
   const panel = renderHexInfoPanel(document, {
-    hex: HEX, rendered: rendered({ hexState: { ulepszenie: 'tartak' } }), t, tileYield: { status: 'error', message: 'boom' },
+    hex: HEX, rendered: rendered({ hexState: { ulepszenie: 'tartak' } }), t, tryT, tileYield: { status: 'error', message: 'boom' },
   });
   assert.equal(one(panel, 'hex-yield-error'), 'Nie udało się pobrać plonów: boom');
   assert.equal(one(panel, 'hex-yields'), null);
   assert.equal(one(panel, 'hex-improvement'), 'tartak');
-  assert.equal(one(renderHexInfoPanel(document, { hex: HEX, rendered: rendered(), t }), 'hex-yields'), null);
+  assert.equal(one(renderHexInfoPanel(document, { hex: HEX, rendered: rendered(), t, tryT }), 'hex-yields'), null);
 });
 
 const unit = { id: 1, ownerId: 1, typeId: 'wojownik', hex: HEX, hp: 8 };
@@ -156,7 +158,7 @@ const present = (over) => {
   const container = document.createElement('div');
   const log = [];
   const done = presentHexInfo({
-    doc: document, container, hex: HEX, rendered: rendered({ units: [unit] }), send: engine(log), t, isCurrent: () => true, ...over,
+    doc: document, container, hex: HEX, rendered: rendered({ units: [unit] }), send: engine(log), t, tryT, isCurrent: () => true, ...over,
   });
   return { container, log, done };
 };

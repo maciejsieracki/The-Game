@@ -37,10 +37,14 @@
  *    catalog types) are NOT classified here. The tool counts them and prints the count on stderr as
  *    `poza inwentarzem`: a read row whose owner is not in scope and that has no entry in section 5. Entries of
  *    section 5 move a displayed field out of this count into the table. Round 5 measured the count: 96 (of 109
- *    read fields of named non-Dto types; 13 are listed in section 5). Reason: the field owners are local types of
- *    panels and controllers; their visibility was NOT measured (no harness scene per field), so the count is an
- *    open list, not a proof that nothing is shown. Known shown fields in it: `ArmyListEntry.name` and `metaLine`
- *    (raw unit type ids in the army list, D5 register item 68). The number is printed, not pinned.
+ *    read fields of named non-Dto types; 13 are listed in section 5), at commit e93633b. Round 6 (lista-armii, D5
+ *    register item 68) measured 106 on base b2aade075 before its change and 100 after it. Seven fields are listed in
+ *    section 5 by the temat (ArmyListEntry.name, metaLine and unitTypeName, FrameUnit.typeId, OwnerLabel.label,
+ *    NewGameFlowConfig.startNotice and startBlockedReason; unitTypeName was added in round 1 of the temat, its
+ *    Obrona), 22 entries in section 5 in total; the tool printed 100 on the round-2 tree. Reason: the field owners are local types of panels
+ *    and controllers; their visibility was NOT measured for every field (no harness scene per field), so the count
+ *    is an open list, not a proof that nothing is shown. The army list fields were the known shown ones (raw unit
+ *    type ids); they are translated now (class d). The number is printed, not pinned.
  *
  * Usage (from `src-tauri/frontend-v2/`):
  *   node tools/i18n-dto-text-fields.mjs [--root <frontend-v2 copy>] [--tsv <file>] [--klasy <file.json>] [--spoza <file.json>] [--ranking]

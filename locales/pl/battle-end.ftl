@@ -28,7 +28,5 @@ bend-back-to-summary = Wróć do podsumowania
 bend-attacker = Atakujący
 bend-defender = Obrońca
 bend-result-victory = zwycięstwo { $civ }
-# Port only: the web calls a draw a victory of the enemy.
-bend-result-draw = remis
 bend-player = Gracz
 bend-opponent = Przeciwnik

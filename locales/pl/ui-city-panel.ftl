@@ -1,0 +1,30 @@
+# City panel mounted on the data of the engine: controller/cityPanelMount.ts, controller/cityPanelSections.ts
+# (R-CLAUDE-R3D-D2-PANEL-MIASTA-MONTAZ-20261224). Port only: the web always has these values.
+city-panel-no-data = brak danych
+city-panel-open-failed = Nie można otworzyć panelu miasta: { $message }
+city-panel-lost = Miasto nie należy już do ciebie.
+city-panel-population-state = Ludność miasta. Wzrostu ludności między turami jeszcze nie ma w tej wersji gry.
+city-panel-why-yields = Bilansu plonów miasta jeszcze nie ma w tej wersji gry.
+city-panel-why-food = Bilansu żywności i wzrostu ludności jeszcze nie ma w tej wersji gry.
+city-panel-why-culture = Kultury miasta jeszcze nie ma w tej wersji gry.
+city-panel-why-religion = Religii miasta jeszcze nie ma w tej wersji gry.
+city-panel-why-order = Porządku, szczęścia i prawa w mieście jeszcze nie ma w tej wersji gry.
+city-panel-why-health = Zdrowia miasta jeszcze nie ma w tej wersji gry.
+city-panel-why-wealth = Zamożności miasta jeszcze nie ma w tej wersji gry.
+city-panel-why-queue = Produkcji, budowy i wykupu w mieście jeszcze nie ma w tej wersji gry.
+city-panel-why-recruit = Rekrutacji w mieście jeszcze nie ma w tej wersji gry.
+city-panel-why-buildings = Budowy budynków jeszcze nie ma w tej wersji gry, więc ta lista może być niepełna.
+city-panel-why-split = Zmiany tego podziału jeszcze nie ma w tej wersji gry.
+city-panel-why-rations = Zmiany racji jeszcze nie ma w tej wersji gry.
+city-panel-why-fields = Przydziału pól wokół miasta jeszcze nie ma w tej wersji gry.
+city-panel-why-capital = Przeniesienia stolicy jeszcze nie ma w tej wersji gry.
+city-panel-why-garrison = Nie wiadomo, jakie jednostki są w mieście.
+city-panel-in-production = W produkcji
+city-panel-build = Buduj
+city-panel-buy = Kup
+city-panel-recruit = Rekrutuj
+city-panel-buy-out = Wykup
+city-panel-available = Dostępne
+city-panel-change-split = Zmień podział
+city-panel-change-rations = Zmień racje
+city-panel-spread = Przyrost wiernych

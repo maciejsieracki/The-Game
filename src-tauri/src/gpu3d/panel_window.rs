@@ -1,0 +1,770 @@
+//! The window with the HTML panels of a battle, over the picture of the 3D
+//! window (R-CLAUDE-R3D-D2-BITWA-WARSTWA-A-20261224; chosen by the trial
+//! R-CLAUDE-R3D-D2-BITWA-PANELE-PROBA-20261224, `tabela-porownanie.md`).
+//!
+//! In the web the panels are HTML over the canvas. Here the webview of the 3D
+//! window lies under the wgpu picture, so the panels have a transparent window
+//! of their own: no frame, no entry on the taskbar, no focus, owned by the 3D
+//! window ([`OWNER`]) and as large as its client area.
+//!
+//! [`update`] (any thread) -> window created on the first battle -> event
+//! [`STATE_EVENT`] -> page `frontend-v2/src/battlePanels/page.ts` -> command
+//! [`COMMAND`] with the rectangles of the drawn panels ([`FromPage`]) ->
+//! [`sync`]. The window is on the screen only after that answer and only while
+//! the 3D window is ([`placement`]).
+//!
+//! # Input
+//!
+//! Only panels that take the mouse in the web (`pointer-events`) take it here;
+//! everywhere else it goes to the 3D window ([`Shape::input`]).
+//!
+//! # Platforms
+//!
+//! - X11 with a compositor: input shape of the window.
+//! - X11 without one: a transparent window is black there, so the window is
+//!   also cut to its panels ([`Shape::outline`]).
+//! - Wayland: a program cannot place its windows; no panels, one line in the
+//!   log, the battle runs as before.
+//! - Windows: owned window; `SetWindowRgn` as soon as a panel takes the mouse,
+//!   before that the whole window lets it through. Compiled, not measured.
+//!
+//! This file knows nothing of the game or of the other modules, so the trial
+//! program of the topic runs the same code.
+
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use tauri::ipc::{Invoke, InvokeBody};
+use tauri::{
+    AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, Runtime, WebviewUrl,
+    WebviewWindow, WebviewWindowBuilder, WindowEvent,
+};
+
+/// Label of the window with the panels.
+pub const LABEL: &str = "battle-panels";
+
+/// Label of the window under the panels.
+pub const OWNER: &str = "map3d";
+
+/// Page of the window (second entry of `frontend-v2/vite.config.ts`).
+pub const PAGE: &str = "battle-panels.html";
+
+/// The only command of the page; argument `input` = [`FromPage`].
+pub const COMMAND: &str = "battle_panels";
+
+/// Event for the page; payload [`State`].
+pub const STATE_EVENT: &str = "battle-panels://state";
+
+/// What the page draws.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct State {
+    /// Number of this state, given back in [`FromPage::Layout`].
+    pub seq: u64,
+    /// The language the player chose; `None` = language of the system.
+    pub language: Option<String>,
+    pub panels: Value,
+}
+
+/// One drawn panel, in CSS pixels of the window.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PanelRect {
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    /// The panel takes the mouse (`pointer-events` is not `none`).
+    pub input: bool,
+}
+
+/// What the page says.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
+pub enum FromPage {
+    /// The page listens (also after a reload).
+    Ready {},
+    /// State `seq` is drawn, or the window has a new size.
+    Layout { seq: u64, rects: Vec<PanelRect> },
+}
+
+/// The 3D window at this moment, in physical pixels.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct OwnerNow {
+    pub visible: bool,
+    pub minimized: bool,
+    pub position: (i32, i32),
+    pub size: (u32, u32),
+}
+
+/// Client area for the panels, in physical pixels of the screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Placement {
+    pub position: (i32, i32),
+    pub size: (u32, u32),
+}
+
+/// Where the panels go: over the client area of the 3D window; `None` = they
+/// are not on the screen, because there is nothing to show (`drawn`) or nothing
+/// under them.
+#[must_use]
+pub fn placement(drawn: bool, owner: Option<OwnerNow>) -> Option<Placement> {
+    let owner = owner?;
+    let shown = drawn && owner.visible && !owner.minimized;
+    (shown && owner.size.0 > 0 && owner.size.1 > 0).then_some(Placement {
+        position: owner.position,
+        size: owner.size,
+    })
+}
+
+/// A rectangle of whole pixels: x, y, width, height.
+pub type Cut = [i32; 4];
+
+/// Which parts of the window exist for the mouse and for the eye.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Shape {
+    /// Takes the mouse; everything else belongs to the 3D window.
+    pub input: Vec<Cut>,
+    /// The window is cut to these parts; `None` = whole window.
+    pub outline: Option<Vec<Cut>>,
+}
+
+/// Shape for the drawn panels. `scale` = window pixels per CSS pixel;
+/// `see_through` = the screen can mix the window with the one below.
+#[must_use]
+pub fn shape(rects: &[PanelRect], scale: f64, see_through: bool) -> Shape {
+    let cuts = |input_only: bool| -> Vec<Cut> {
+        let wanted = rects.iter().filter(|r| r.input || !input_only);
+        wanted.filter_map(|r| cut(r, scale)).collect()
+    };
+    Shape {
+        input: cuts(true),
+        outline: (!see_through).then(|| cuts(false)),
+    }
+}
+
+/// `rect` rounded outwards; `None` = nothing drawn.
+fn cut(rect: &PanelRect, scale: f64) -> Option<Cut> {
+    if !(rect.width > 0.0 && rect.height > 0.0) {
+        return None;
+    }
+    #[allow(clippy::cast_possible_truncation)]
+    let px = |v: f64| v as i32;
+    let (left, top) = ((rect.x * scale).floor(), (rect.y * scale).floor());
+    let right = ((rect.x + rect.width) * scale).ceil();
+    let bottom = ((rect.y + rect.height) * scale).ceil();
+    Some([px(left), px(top), px(right - left), px(bottom - top)])
+}
+
+/// Life of the window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+enum Stage {
+    /// No battle yet.
+    #[default]
+    None,
+    Creating,
+    There,
+    /// This system cannot show it, or its creation failed; not tried again.
+    Unavailable,
+}
+
+/// Everything known about the panels.
+#[derive(Debug, Default)]
+struct Desk {
+    stage: Stage,
+    panels: Option<Value>,
+    language: Option<String>,
+    /// Number of the last state.
+    seq: u64,
+    /// The first state since the panels were last away: an answer to an older
+    /// one describes panels of another battle.
+    since: u64,
+    page_ready: bool,
+    /// The page has drawn a state of this battle.
+    drawn: bool,
+    rects: Vec<PanelRect>,
+}
+
+impl Desk {
+    /// New panels; `true` = the window has something to do.
+    fn set(&mut self, panels: Option<Value>) -> bool {
+        if self.stage == Stage::Unavailable {
+            return false;
+        }
+        if panels.is_none() {
+            self.drawn = false;
+            self.rects.clear();
+            return self.panels.take().is_some();
+        }
+        self.seq += 1;
+        if self.panels.is_none() {
+            self.since = self.seq;
+        }
+        self.panels = panels;
+        true
+    }
+
+    /// The message for a page that listens.
+    fn state(&self) -> Option<State> {
+        let panels = self.panels.clone().filter(|_| self.page_ready)?;
+        Some(State {
+            seq: self.seq,
+            language: self.language.clone(),
+            panels,
+        })
+    }
+
+    /// Takes the answer of the page; `true` = the page waits for the state.
+    fn hear(&mut self, from: FromPage) -> bool {
+        match from {
+            FromPage::Ready {} => {
+                self.page_ready = true;
+                true
+            }
+            FromPage::Layout { seq, rects } => {
+                if self.panels.is_some() && seq >= self.since {
+                    self.drawn = !rects.is_empty();
+                    self.rects = rects;
+                }
+                false
+            }
+        }
+    }
+}
+
+/// Tauri-managed state of the panels.
+#[derive(Debug, Clone, Default)]
+pub struct PanelWindow(Arc<Mutex<Desk>>);
+
+impl PanelWindow {
+    fn lock(&self) -> MutexGuard<'_, Desk> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+fn desk<R: Runtime>(app: &AppHandle<R>) -> Option<PanelWindow> {
+    Some(app.try_state::<PanelWindow>()?.inner().clone())
+}
+
+/// Shows `panels` or takes them away (`None`). Any thread; does not wait for
+/// the window.
+pub fn update<R: Runtime>(app: &AppHandle<R>, panels: Option<Value>, language: Option<String>) {
+    let Some(desk) = desk(app) else {
+        return;
+    };
+    {
+        let mut desk = desk.lock();
+        desk.language = language;
+        if !desk.set(panels) {
+            return;
+        }
+    }
+    on_main(app, |app| {
+        create_once(app);
+        send(app);
+        sync(app);
+    });
+}
+
+/// The player chose another language.
+pub fn set_language<R: Runtime>(app: &AppHandle<R>, language: Option<String>) {
+    if let Some(desk) = desk(app) {
+        desk.lock().language = language;
+        on_main(app, send);
+    }
+}
+
+/// [`sync`] from any thread.
+pub fn sync_soon<R: Runtime>(app: &AppHandle<R>) {
+    on_main(app, sync);
+}
+
+fn on_main<R: Runtime>(app: &AppHandle<R>, f: impl FnOnce(&AppHandle<R>) + Send + 'static) {
+    let handle = app.clone();
+    if let Err(e) = app.run_on_main_thread(move || f(&handle)) {
+        log::warn!("gpu3d: {LABEL}: {e}");
+    }
+}
+
+/// Sends the state to the page.
+fn send<R: Runtime>(app: &AppHandle<R>) {
+    let Some(state) = desk(app).and_then(|desk| desk.lock().state()) else {
+        return;
+    };
+    if let Err(e) = app.emit_to(LABEL, STATE_EVENT, state) {
+        log::warn!("gpu3d: {STATE_EVENT}: {e}");
+    }
+}
+
+/// Whether this system can show such a window at all (main thread).
+fn supported() -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    {
+        use gtk::gdk::prelude::DisplayExtManual;
+        let display = gtk::gdk::Display::default().ok_or("no display")?;
+        if !display.backend().is_x11() {
+            return Err("only on X11 (Wayland places windows itself)".to_owned());
+        }
+    }
+    Ok(())
+}
+
+/// Creates the window for the first battle (main thread).
+fn create_once<R: Runtime>(app: &AppHandle<R>) {
+    let Some(panels) = desk(app) else {
+        return;
+    };
+    {
+        let mut desk = panels.lock();
+        if desk.stage != Stage::None || desk.panels.is_none() {
+            return;
+        }
+        desk.stage = Stage::Creating;
+    }
+    if let Err(e) = supported() {
+        unavailable(app, &e);
+        return;
+    }
+    let handle = app.clone();
+    let make = move || match create(&handle) {
+        Ok(()) => {
+            if let Some(panels) = desk(&handle) {
+                panels.lock().stage = Stage::There;
+            }
+            sync_soon(&handle);
+        }
+        Err(e) => unavailable(&handle, &e),
+    };
+    // On Windows the event loop must stay free while a webview is created
+    // (`WebviewWindowBuilder`); GTK windows belong to the main thread.
+    #[cfg(windows)]
+    {
+        let thread = std::thread::Builder::new().name("civ-battle-panels".into());
+        if let Err(e) = thread.spawn(make) {
+            unavailable(app, &e.to_string());
+        }
+    }
+    #[cfg(not(windows))]
+    make();
+}
+
+/// The battle runs without panels; said once.
+fn unavailable<R: Runtime>(app: &AppHandle<R>, why: &str) {
+    if let Some(panels) = desk(app) {
+        let mut desk = panels.lock();
+        desk.set(None);
+        desk.stage = Stage::Unavailable;
+    }
+    eprintln!("gpu3d: no battle panels: {why}");
+    log::error!("gpu3d: no battle panels: {why}");
+}
+
+fn create<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
+    let owner = app
+        .get_webview_window(OWNER)
+        .ok_or_else(|| format!("window {OWNER} does not exist"))?;
+    let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App(PAGE.into()))
+        .title("Civ The Game - battle panels")
+        .visible(false)
+        .transparent(true)
+        .decorations(false)
+        .shadow(false)
+        .skip_taskbar(true)
+        .focusable(false)
+        .focused(false)
+        .parent(&owner)
+        .and_then(WebviewWindowBuilder::build)
+        .map_err(|e| format!("create window {LABEL}: {e}"))?;
+    let handle = app.clone();
+    window.on_window_event(move |event| match event {
+        // It goes away with the battle, not alone.
+        WindowEvent::CloseRequested { api, .. } => api.prevent_close(),
+        // The system resizes a window that enters a screen with another DPI.
+        WindowEvent::ScaleFactorChanged { .. } => sync(&handle),
+        _ => {}
+    });
+    let handle = app.clone();
+    owner.on_window_event(move |event| {
+        if matches!(
+            event,
+            WindowEvent::Moved(_)
+                | WindowEvent::Resized(_)
+                | WindowEvent::Focused(_)
+                | WindowEvent::ScaleFactorChanged { .. }
+                | WindowEvent::Destroyed
+        ) {
+            sync(&handle);
+        }
+    });
+    #[cfg(target_os = "linux")]
+    watch(app, &owner)?;
+    Ok(())
+}
+
+/// GTK tells about hiding, showing and minimising the 3D window, whoever does
+/// it, and about a compositor that comes or goes; Tauri has no such events.
+#[cfg(target_os = "linux")]
+fn watch<R: Runtime>(app: &AppHandle<R>, owner: &WebviewWindow<R>) -> Result<(), String> {
+    use gtk::prelude::*;
+    let owner = owner.gtk_window().map_err(|e| e.to_string())?;
+    let handle = app.clone();
+    owner.connect_unmap(move |_| sync(&handle));
+    let handle = app.clone();
+    owner.connect_map(move |_| sync(&handle));
+    let handle = app.clone();
+    owner.connect_window_state_event(move |_, _| {
+        // Tao notes the new state in its own handler of this signal.
+        sync_soon(&handle);
+        gtk::glib::Propagation::Proceed
+    });
+    if let Some(screen) = WidgetExt::screen(&owner) {
+        let handle = app.clone();
+        screen.connect_composited_changed(move |_| sync(&handle));
+    }
+    Ok(())
+}
+
+fn owner_now<R: Runtime>(app: &AppHandle<R>) -> Option<OwnerNow> {
+    let owner = app.get_webview_window(OWNER)?;
+    let position = owner.inner_position().ok()?;
+    let size = owner.inner_size().ok()?;
+    Some(OwnerNow {
+        visible: owner.is_visible().ok()?,
+        minimized: owner.is_minimized().ok()?,
+        position: (position.x, position.y),
+        size: (size.width, size.height),
+    })
+}
+
+/// Puts the window where it belongs, or takes it off the screen (main thread).
+pub fn sync<R: Runtime>(app: &AppHandle<R>) {
+    let (Some(window), Some(panels)) = (app.get_webview_window(LABEL), desk(app)) else {
+        return;
+    };
+    let (drawn, rects) = {
+        let desk = panels.lock();
+        (desk.drawn, desk.rects.clone())
+    };
+    let visible = window.is_visible().unwrap_or(false);
+    let Some(place) = placement(drawn, owner_now(app)) else {
+        if visible {
+            warn("hide", window.hide());
+        }
+        return;
+    };
+    follow(&window, place);
+    if let Err(e) = apply_shape(&window, &rects) {
+        // Without its shape the window would keep the mouse from the map.
+        if visible {
+            warn("hide", window.hide());
+        }
+        unavailable(app, &format!("shape of the window: {e}"));
+        return;
+    }
+    if !visible {
+        warn("show", show(app, &window));
+        // A window manager may place a window when it appears.
+        follow(&window, place);
+    }
+}
+
+fn warn(what: &str, result: tauri::Result<()>) {
+    if let Err(e) = result {
+        log::warn!("gpu3d: {LABEL}: {what}: {e}");
+    }
+}
+
+fn follow<R: Runtime>(window: &WebviewWindow<R>, place: Placement) {
+    let size = PhysicalSize::new(place.size.0, place.size.1);
+    if window.inner_size().ok() != Some(size) {
+        warn("size", window.set_size(size));
+    }
+    let position = PhysicalPosition::new(place.position.0, place.position.1);
+    if window.inner_position().ok() != Some(position) {
+        warn("position", window.set_position(position));
+    }
+}
+
+#[cfg(windows)]
+fn show<R: Runtime>(app: &AppHandle<R>, window: &WebviewWindow<R>) -> tauri::Result<()> {
+    // Tao shows a window without activating it only the first time.
+    let owner = app.get_webview_window(OWNER);
+    let owner = owner.filter(|w| w.is_focused().unwrap_or(false));
+    window.show()?;
+    owner.map_or(Ok(()), |owner| owner.set_focus())
+}
+
+#[cfg(not(windows))]
+fn show<R: Runtime>(_: &AppHandle<R>, window: &WebviewWindow<R>) -> tauri::Result<()> {
+    window.show()
+}
+
+#[cfg(target_os = "linux")]
+fn apply_shape<R: Runtime>(window: &WebviewWindow<R>, rects: &[PanelRect]) -> Result<(), String> {
+    use gtk::cairo::{RectangleInt, Region};
+    use gtk::prelude::*;
+    let region = |cuts: &[Cut]| {
+        let cuts: Vec<_> = cuts
+            .iter()
+            .map(|c| RectangleInt::new(c[0], c[1], c[2], c[3]))
+            .collect();
+        Region::create_rectangles(&cuts)
+    };
+    let window = window.gtk_window().map_err(|e| e.to_string())?;
+    let screen = WidgetExt::screen(&window).ok_or("no screen")?;
+    // GTK counts in CSS pixels.
+    let shape = shape(rects, 1.0, screen.is_composited());
+    window.input_shape_combine_region(Some(&region(&shape.input)));
+    let outline = shape.outline.map(|cuts| region(&cuts));
+    window.shape_combine_region(outline.as_ref());
+    Ok(())
+}
+
+/// A region cuts the picture too, also the shadows of the panels, so it is set
+/// only when a panel takes the mouse; then the other panels take it as well.
+#[cfg(windows)]
+fn apply_shape<R: Runtime>(window: &WebviewWindow<R>, rects: &[PanelRect]) -> Result<(), String> {
+    use windows::Win32::Graphics::Gdi::{
+        CombineRgn, CreateRectRgn, DeleteObject, SetWindowRgn, HRGN, RGN_OR,
+    };
+    let scale = window.scale_factor().map_err(|e| e.to_string())?;
+    let hwnd = window.hwnd().map_err(|e| e.to_string())?;
+    let through = shape(rects, scale, true).input.is_empty();
+    window
+        .set_ignore_cursor_events(through)
+        .map_err(|e| e.to_string())?;
+    let cuts = shape(rects, scale, false).outline.unwrap_or_default();
+    // SAFETY: plain GDI calls on a live window of this process. A region given
+    // to `SetWindowRgn` belongs to the system unless the call fails.
+    unsafe {
+        let region: Option<HRGN> = (!through).then(|| {
+            let all = CreateRectRgn(0, 0, 0, 0);
+            for [x, y, w, h] in cuts {
+                let one = CreateRectRgn(x, y, x + w, y + h);
+                let _ = CombineRgn(Some(all), Some(all), Some(one), RGN_OR);
+                let _ = DeleteObject(one.into());
+            }
+            all
+        });
+        if SetWindowRgn(hwnd, region, true) == 0 {
+            if let Some(region) = region {
+                let _ = DeleteObject(region.into());
+            }
+            return Err("SetWindowRgn".to_owned());
+        }
+    }
+    Ok(())
+}
+
+/// Elsewhere there is no input shape: the window lets the whole mouse through.
+#[cfg(not(any(target_os = "linux", windows)))]
+fn apply_shape<R: Runtime>(window: &WebviewWindow<R>, _: &[PanelRect]) -> Result<(), String> {
+    window
+        .set_ignore_cursor_events(true)
+        .map_err(|e| e.to_string())
+}
+
+/// Who may run a command of the app.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Call {
+    /// Any other window: as before.
+    App,
+    /// The page of the panels, its own command.
+    Page,
+    /// The page of the panels, any other command.
+    Refused,
+}
+
+/// The commands of the app have no permissions in Tauri (`capabilities/`
+/// covers only the commands of Tauri itself), so the page is held here.
+#[must_use]
+pub fn call_of(label: &str, command: &str) -> Call {
+    match (label == LABEL, command == COMMAND) {
+        (false, _) => Call::App,
+        (true, true) => Call::Page,
+        (true, false) => Call::Refused,
+    }
+}
+
+/// The command handler of the app with [`call_of`] before it.
+pub fn guarded<R: Runtime>(
+    next: impl Fn(Invoke<R>) -> bool + Send + Sync + 'static,
+) -> impl Fn(Invoke<R>) -> bool + Send + Sync + 'static {
+    move |invoke| {
+        let message = &invoke.message;
+        match call_of(message.webview_ref().label(), message.command()) {
+            Call::App => next(invoke),
+            Call::Page => {
+                let app = message.webview_ref().app_handle().clone();
+                let result = from_page(&app, message.payload());
+                invoke.resolver.respond(result.map_err(Into::into));
+                true
+            }
+            Call::Refused => {
+                let why = format!("{} is not for {LABEL}", message.command());
+                invoke.resolver.reject(why);
+                true
+            }
+        }
+    }
+}
+
+/// The page speaks: a new layout or its first word.
+fn from_page<R: Runtime>(app: &AppHandle<R>, body: &InvokeBody) -> Result<(), String> {
+    let input = match body {
+        InvokeBody::Json(args) => args.get("input"),
+        InvokeBody::Raw(_) => None,
+    };
+    let input = input.ok_or("no input")?;
+    let from = FromPage::deserialize(input).map_err(|e| format!("{COMMAND}: {e}"))?;
+    if let Some(panels) = desk(app) {
+        let asks = panels.lock().hear(from);
+        on_main(app, move |app| if asks { send(app) } else { sync(app) });
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn owner() -> OwnerNow {
+        OwnerNow {
+            visible: true,
+            minimized: false,
+            position: (-20, 40),
+            size: (1280, 800),
+        }
+    }
+
+    fn panel(x: f64, y: f64, width: f64, height: f64, input: bool) -> PanelRect {
+        PanelRect {
+            x,
+            y,
+            width,
+            height,
+            input,
+        }
+    }
+
+    #[test]
+    fn panels_are_on_the_screen_only_over_a_visible_map() {
+        let over = Placement {
+            position: (-20, 40),
+            size: (1280, 800),
+        };
+        assert_eq!(placement(true, Some(owner())), Some(over));
+        assert_eq!(placement(false, Some(owner())), None, "nothing drawn");
+        assert_eq!(placement(true, None), None, "no 3D window");
+        let hidden = OwnerNow {
+            visible: false,
+            ..owner()
+        };
+        assert_eq!(placement(true, Some(hidden)), None, "hidden (2D view)");
+        let minimized = OwnerNow {
+            minimized: true,
+            ..owner()
+        };
+        assert_eq!(placement(true, Some(minimized)), None, "minimised");
+        let flat = OwnerNow {
+            size: (0, 0),
+            ..owner()
+        };
+        assert_eq!(placement(true, Some(flat)), None, "no area");
+    }
+
+    #[test]
+    fn mouse_goes_through_panels_that_ignore_it() {
+        let quiet = panel(16.0, 114.0, 236.0, 170.4, false);
+        let button = panel(956.0, 114.5, 236.0, 20.0, true);
+        let nothing = panel(0.0, 0.0, 0.0, 10.0, true);
+        let rects = [quiet, button, nothing];
+        let through = shape(&rects, 1.0, true);
+        assert_eq!(through.input, [[956, 114, 236, 21]], "rounded outwards");
+        assert_eq!(through.outline, None);
+        let cut = shape(&rects, 1.0, false);
+        assert_eq!(cut.input, through.input);
+        let outline = vec![[16, 114, 236, 171], [956, 114, 236, 21]];
+        assert_eq!(cut.outline, Some(outline));
+        let dpi = shape(&rects[..1], 1.5, false);
+        assert_eq!(dpi.input, Vec::<Cut>::new());
+        assert_eq!(dpi.outline, Some(vec![[24, 171, 354, 256]]));
+    }
+
+    #[test]
+    fn the_window_waits_for_the_page_to_draw_this_battle() {
+        let rects = || vec![panel(16.0, 114.0, 236.0, 170.0, false)];
+        let mut desk = Desk::default();
+        assert!(!desk.set(None), "no battle: nothing to do");
+        assert!(desk.set(Some(json!(1))));
+        assert_eq!(desk.state(), None, "the page does not listen yet");
+        assert!(desk.hear(FromPage::Ready {}));
+        let state = desk.state().expect("state");
+        assert_eq!((state.seq, state.panels), (1, json!(1)));
+        assert!(!desk.drawn);
+        let layout = |seq, rects| FromPage::Layout { seq, rects };
+        assert!(!desk.hear(layout(1, rects())));
+        assert!(desk.drawn);
+        // A new state of the same battle does not take the window away.
+        assert!(desk.set(Some(json!(2))));
+        assert!(desk.drawn);
+        // The battle is over; its late answer changes nothing.
+        assert!(desk.set(None));
+        assert!(!desk.drawn && desk.rects.is_empty());
+        desk.hear(layout(2, rects()));
+        assert!(!desk.drawn);
+        // Nor does it in the next battle.
+        assert!(desk.set(Some(json!(3))));
+        desk.hear(layout(2, rects()));
+        assert!(!desk.drawn, "panels of the last battle");
+        desk.hear(layout(3, rects()));
+        assert!(desk.drawn);
+        desk.hear(layout(3, Vec::new()));
+        assert!(!desk.drawn, "an empty page is not shown");
+    }
+
+    #[test]
+    fn a_system_without_panels_is_left_alone() {
+        let mut desk = Desk {
+            stage: Stage::Unavailable,
+            ..Desk::default()
+        };
+        assert!(!desk.set(Some(json!(1))));
+        assert!(!desk.set(None));
+        assert_eq!(desk.seq, 0);
+    }
+
+    #[test]
+    fn the_page_of_the_panels_runs_only_its_own_command() {
+        assert_eq!(call_of(LABEL, COMMAND), Call::Page);
+        for command in ["engine_command", "gpu3d_input", "set_map_view"] {
+            assert_eq!(call_of(LABEL, command), Call::Refused);
+            assert_eq!(call_of("main", command), Call::App);
+        }
+        assert_eq!(call_of(OWNER, COMMAND), Call::App);
+        let capability = include_str!("../../capabilities/battle-panels.json");
+        let capability: Value = serde_json::from_str(capability).expect("json");
+        assert_eq!(capability["windows"], json!([LABEL]));
+        assert_eq!(
+            capability["permissions"],
+            json!(["core:event:allow-listen"])
+        );
+    }
+
+    #[test]
+    fn answers_of_the_page_are_read_strictly() {
+        let read = |v: Value| FromPage::deserialize(&v).ok();
+        assert_eq!(read(json!({"kind": "ready"})), Some(FromPage::Ready {}));
+        let rect = json!({"x": 1, "y": 2.5, "width": 3, "height": 4, "input": false});
+        assert_eq!(
+            read(json!({"kind": "layout", "seq": 7, "rects": [rect]})),
+            Some(FromPage::Layout {
+                seq: 7,
+                rects: vec![panel(1.0, 2.5, 3.0, 4.0, false)],
+            })
+        );
+        assert_eq!(read(json!({"kind": "keyDown", "key": "w"})), None);
+        assert_eq!(read(json!({"kind": "ready", "x": 1})), None);
+    }
+}

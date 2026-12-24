@@ -203,7 +203,7 @@ test('hex panel redraws in the new language without new engine queries; stale se
   let current = true;
   let redraw = null;
   await presentHexInfo({
-    doc, container, hex: { q: 1, r: 1 }, rendered, t: i18n.t,
+    doc, container, hex: { q: 1, r: 1 }, rendered, t: i18n.t, tryT: (key) => i18n.tryT(key),
     send: async () => { queries += 1; throw new Error('engine says no'); },
     isCurrent: () => current,
     registerRedraw: (fn) => { redraw = fn; },

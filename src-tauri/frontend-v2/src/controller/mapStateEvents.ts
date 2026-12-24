@@ -25,6 +25,8 @@ export interface MapStateRefreshDeps {
   isBusy(): boolean;
   /** Reads the engine and refreshes the shown view; must not reject. */
   refresh(): Promise<void>;
+  /** No event waits for another read: what needs one more read of its own (the city panel) does it now, once. */
+  settled?(): void;
 }
 
 export interface MapStateRefresh {
@@ -48,6 +50,7 @@ export function createMapStateRefresh(deps: MapStateRefreshDeps): MapStateRefres
       await deps.refresh();
     }
     reading = false;
+    deps.settled?.();
   };
 
   deps.transport.listen<MapStateChanged>(EVENT_MAP_STATE, ({ sessionGeneration }) => {

@@ -1,5 +1,5 @@
 {
-  "_opis": "Pola tekstowe spoza inwentarza tools/i18n-dto-text-fields.mjs (runda 4, Q4, R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224): typy lokalne paneli i pola typu unknown, których inwentarz nie widzi. Wpis = dto, pole, typ, plik_src (względem src/), wzorzec (tekst linii, który musi nadal występować), klasa a-e (f nie dotyczy: pola są osiągalne), dowod. Narzędzie dopisuje je do tabeli z oznaczeniem [poza inwentarzem]; nieaktualny wpis = błąd (exit 1). Runda 5 (zarzut 1, wariant B): dopisano pola wyświetlane z typów nazwanych spoza *Dto (CivOption, EpochOption, FoundFirstCityAvailability, HexTileYieldState, HexFieldPowerState, LanguageSaveResult); pozostałe odczyty typów nie-Dto są wykluczone z zakresu (nagłówek narzędzia, pkt 6).",
+  "_opis": "Pola tekstowe spoza inwentarza tools/i18n-dto-text-fields.mjs (runda 4, Q4, R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224): typy lokalne paneli i pola typu unknown, których inwentarz nie widzi. Wpis = dto, pole, typ, plik_src (względem src/), wzorzec (tekst linii, który musi nadal występować), klasa a-e (f nie dotyczy: pola są osiągalne), dowod. Narzędzie dopisuje je do tabeli z oznaczeniem [poza inwentarzem]; nieaktualny wpis = błąd (exit 1). Runda 5 (zarzut 1, wariant B): dopisano pola wyświetlane z typów nazwanych spoza *Dto (CivOption, EpochOption, FoundFirstCityAvailability, HexTileYieldState, HexFieldPowerState, LanguageSaveResult); pozostałe odczyty typów nie-Dto są wykluczone z zakresu (nagłówek narzędzia, pkt 6). Runda 6 (R-CLAUDE-D5-I18N-LISTA-ARMII-20261224): dopisano ArmyListEntry.name, metaLine i unitTypeName (F1; unitTypeName dodany w obronie r1 tematu, bo niesie tekst aria-label przycisku ⓘ), FrameUnit.typeId (F1), OwnerLabel.label (F3: tłumaczone przez localizeOwnerLabel, było liczone wśród nieklasyfikowanych), NewGameFlowConfig.startNotice (klasa b; F4 poprawione: ustawiane w main.ts) i startBlockedReason (klasa a, harness-only: ustawiane tylko w tools/dom-harness, runda 2 tematu LISTA-ARMII). Wpisy RivalsState.ownerLabels[].label i RivalsState.startPlan.aiOwners[].displayName (runda 4) nie są postaci owner.field: pole zagnieżdżone w tablicy (zapis „ścieżka[]”); wzorzec wskazuje linię deklaracji, a nie pełny klucz. Liczba wpisów w tabeli: 22.",
   "wpisy": [
     {
       "dto": "RivalsState",
@@ -135,6 +135,69 @@
       "wzorzec": "  typGlowny?: string;",
       "klasa": "a",
       "dowod": "Runda 5 (zarzut 1 i obrona: pole wyświetlane z martwą ścieżką). Odczyt: raw['Typ główny'] (newGameFlow.ts:617) → typGlowny (:626) → c.typGlowny (:1572-1574, t(ng-civ-type)). Klucza „Typ główny” nie ma w rust-port/engine/data/civs.json ani gra/data/civs.json (grep: 0 trafień w obu), więc pole jest zawsze undefined i linia nie dochodzi do tekstu."
+    },
+    {
+      "dto": "ArmyListEntry",
+      "pole": "name",
+      "typ": "string",
+      "plik_src": "ui/armyListHud.ts",
+      "wzorzec": "  name: string;",
+      "klasa": "d",
+      "dowod": "Runda 6 (R-CLAUDE-D5-I18N-LISTA-ARMII-20261224, F1 rundy 5). Nazwa stosu w liście armii: controller/cameraFocusPanels.ts armyEntries → unitTypeDisplay(tryT, typeId) (ui/engineTextKeys.ts), klucz data-unit-<slug> w locales/en/data.ftl dla 75 typów z rust-port/engine/data/units.json „Jednostka”; ×N i etykieta stosu mieszanego zachowane. PL: typeId znak w znak; nieznany typ: typeId. Dowód: tools/dom-harness/unit-type-names.test.mjs (A1, A3–A5), tools/dom-harness/unit-names.test.mjs (EN/PL/powrót, A6)."
+    },
+    {
+      "dto": "ArmyListEntry",
+      "pole": "metaLine",
+      "typ": "string (opcjonalne)",
+      "plik_src": "ui/armyListHud.ts",
+      "wzorzec": "metaLine?: string;",
+      "klasa": "d",
+      "dowod": "Runda 6 (lista-armii, F1 rundy 5). Lista typów w stosie mieszanym: armyEntries → types.map(typeName).join(', ') (controller/cameraFocusPanels.ts), te same klucze data-unit-* co w polu name. Dowód: tools/dom-harness/unit-names.test.mjs (EN „Archer, Warrior”, PL „Łucznik, Wojownik”)."
+    },
+    {
+      "dto": "ArmyListEntry",
+      "pole": "unitTypeName",
+      "typ": "string (opcjonalne)",
+      "plik_src": "ui/armyListHud.ts",
+      "wzorzec": "  unitTypeName?: string;",
+      "klasa": "d",
+      "dowod": "Runda 6 (lista-armii, A2). Nazwa typu w języku UI dla aria-label przycisku ⓘ: controller/cameraFocusPanels.ts armyEntries → unitTypeName = unitTypeDisplay(tryT, typeId) (ui/engineTextKeys.ts). PL: typeId znak w znak. Dowód: tools/dom-harness/unit-names.test.mjs (aria-label ⓘ: EN „Open unit card Archer”, PL „Otwórz kartę jednostki Łucznik”)."
+    },
+    {
+      "dto": "FrameUnit",
+      "pole": "typeId",
+      "typ": "string",
+      "plik_src": "controller/cameraFocusPanels.ts",
+      "wzorzec": "  typeId: string;",
+      "klasa": "d",
+      "dowod": "Runda 6 (lista-armii, F1 rundy 5). Pole UnitViewDto.typeId (units.json „Jednostka”) czytane przez armyEntries: wyświetlane jako nazwa/metaLine przez unitTypeDisplay (klasa d). Wysyłane do silnika i używane jako klucz ikony pozostają typeId (unitTypeId, A3). Dowód: tools/dom-harness/unit-type-names.test.mjs, tools/dom-harness/unit-names.test.mjs."
+    },
+    {
+      "dto": "OwnerLabel",
+      "pole": "label",
+      "typ": "string",
+      "plik_src": "ui/rivalsPanel.ts",
+      "wzorzec": "  label: string;",
+      "klasa": "d",
+      "dowod": "Runda 6 (F3 rundy 5, zgodność inwentarza). Etykieta właściciela z silnika tłumaczona przez localizeOwnerLabel (ui/rivalsPanel.ts:61): część cywilizacji → civNameDisplay (data-civ-name-*), sufiks miasto-państwo → data-city-state; reszta bez zmian. Dowód: src/ui/rivalsPanel.test.mjs (EN „Sparta · Greeks · city-state”, PL znak w znak)."
+    },
+    {
+      "dto": "NewGameFlowConfig",
+      "pole": "startNotice",
+      "typ": "string",
+      "plik_src": "ui/newGameFlow.ts",
+      "wzorzec": "  startNotice?: string;",
+      "klasa": "b",
+      "dowod": "Runda 6 (F4 rundy 5, poprawka faktu). Ustawiane w src/main.ts (showNewGameFlow, startNotice: t('start-notice')), wyświetlane przez newGameFlow.ts:2464-2466. Tekst z tabeli kluczy (klasa b); poprzednie twierdzenie „nigdzie nie ustawiane” było błędne."
+    },
+    {
+      "dto": "NewGameFlowConfig",
+      "pole": "startBlockedReason",
+      "typ": "string",
+      "plik_src": "ui/newGameFlow.ts",
+      "wzorzec": "  startBlockedReason?: string;",
+      "klasa": "a",
+      "dowod": "Runda 6 (F4 rundy 5), doprecyzowane w rundzie 2 tematu R-CLAUDE-D5-I18N-LISTA-ARMII-20261224 (F2 Final Control r5). Pole HARNESS-ONLY: jedyne ustawienie to tools/dom-harness/run-newgame-rust-path.mjs (cfg startBlockedReason); src/main.ts przekazuje tylko startNotice. Odczyty newGameFlow.ts:2469-2479 są osiągalne, ale w produkcji gałąź „blocked” nie jest aktywowana, więc tekst nie dochodzi do ekranu. Klasa a. Nie wpinane w produkcję w tym temacie: warunek blokady startu wymaga decyzji produktowej (DECISION_REQUIRED). Nie usuwane w tym temacie: newGameFlow.ts nie jest na allowliście, a usunięcie wymaga re-pinu tools/repin-ui3-manifest.json."
     }
   ]
 }

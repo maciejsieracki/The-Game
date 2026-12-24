@@ -24,8 +24,11 @@
 
 use serde::Serialize;
 
+use super::battle_panels::SiegeHud;
 use super::city_attack::{CityAttack, CITY_ATTACK_EVENT};
+use super::city_panel::{CityPanelClick, CITY_PANEL_EVENT};
 use super::city_pick::{ToMain, CITY_PICK_EVENT};
+use super::panel_window;
 use super::siege_end::{self, SIEGE_END_EVENT};
 
 /// Event for the `main` window; payload [`StateChanged`].
@@ -49,15 +52,19 @@ pub struct StateChanged {
     pub session_generation: u64,
 }
 
-/// Everything the render loop sends to `main`.
+/// Everything the render loop sends to `main`; the panels of a battle go to
+/// their own window instead ([`panel_window`]).
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(untagged)]
 pub enum MainEvent {
     CityPick(ToMain),
     CityAttack(Box<CityAttack>),
+    CityPanel(CityPanelClick),
     State(StateChanged),
     Press(MapPressed),
     SiegeEnd(siege_end::ToMain),
+    /// `None` = no panels.
+    BattlePanels(Option<Box<SiegeHud>>),
 }
 
 impl MainEvent {
@@ -79,9 +86,11 @@ impl MainEvent {
         match self {
             Self::CityPick(_) => CITY_PICK_EVENT,
             Self::CityAttack(_) => CITY_ATTACK_EVENT,
+            Self::CityPanel(_) => CITY_PANEL_EVENT,
             Self::State(_) => STATE_EVENT,
             Self::Press(_) => PRESS_EVENT,
             Self::SiegeEnd(_) => SIEGE_END_EVENT,
+            Self::BattlePanels(_) => panel_window::STATE_EVENT,
         }
     }
 }

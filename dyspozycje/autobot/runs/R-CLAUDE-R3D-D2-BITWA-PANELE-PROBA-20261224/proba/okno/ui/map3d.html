@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>map3d</title>
+<style>html,body{margin:0;height:100%;background:transparent}</style><body>
+<script>
+// Jak public/map3d/input.js: pusta strona w oknie 3D wysyla wejscie do Rusta.
+for (const t of ['pointerdown','pointerup','keydown','wheel'])
+  addEventListener(t, e => __TAURI__.core.invoke('hit', { win: 'map3d', what: t + ':' + (e.key || (e.clientX + ',' + e.clientY)) }));
+__TAURI__.core.invoke('hit', { win: 'map3d', what: 'ready dpr=' + devicePixelRatio });
+</script>

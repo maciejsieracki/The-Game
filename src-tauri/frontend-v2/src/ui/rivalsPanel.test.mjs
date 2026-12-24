@@ -97,7 +97,7 @@ test('PL: the same panel shows the engine text character for character', () => {
   assert.ok(/Grecy — rywal AI/.test(text), text);
 });
 
-test('language switch: the panel is redrawn in the new language (main.ts wiring is covered by harness:i18n)', () => {
+test('language switch: render() in EN, PL and EN again gives the texts of each language (no event redraw here; the redraw wiring is covered by harness:i18n)', () => {
   const en = render('en').join('\n');
   const pl = render('pl').join('\n');
   assert.ok(en.includes('Sparta · Greeks · city-state'));

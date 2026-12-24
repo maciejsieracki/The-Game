@@ -92,7 +92,7 @@ test('cancelling while the session is being created drops the start: no error vi
   await started;
   await app.tick();
   assert.equal(app.state.generation, 1, 'silnik utworzył sesję mimo anulowania (osierocona w UI)');
-  assert.equal(app.$('#app > h1'), null, 'po porzuconym starcie nie ma ekranu błędu');
+  assert.equal(app.$('#app > .civ-newgame-error'), null, 'po porzuconym starcie nie ma ekranu błędu');
   assert.equal(app.$('#app > section'), shell, 'ekran startowy zostaje');
   assert.equal(app.calls.filter((c) => c === 'render_session').length, 1, 'render porzuconej sesji wykonany, wynik odrzucony');
   assert.equal(shell.hasAttribute('inert'), false, 'po porzuconym starcie nic nie jest zablokowane');
@@ -124,7 +124,7 @@ for (const failure of [{ failRender: true }, { deferCreateFails: true }]) {
     app.releaseCreate();
     await started;
     await app.tick();
-    assert.equal(app.$('#app > h1'), null, 'po porzuconym błędzie startu nie ma ekranu błędu');
+    assert.equal(app.$('#app > .civ-newgame-error'), null, 'po porzuconym błędzie startu nie ma ekranu błędu');
     assert.equal(app.$('#app > section'), shell, 'ekran startowy zostaje');
     assert.equal(shell.hasAttribute('inert'), false, 'po porzuconym błędzie startu nic nie jest zablokowane');
     assert.equal(newGameButton(app).disabled, false, 'po porzuconym błędzie startu przycisk odblokowany');
@@ -160,18 +160,19 @@ test('a wizard module that fails to load releases the start screen and the next 
   assert.equal(shell.hasAttribute('inert'), false, 'po ponowionym imporcie nic nie jest zablokowane');
 });
 
-// Ekran błędu tworzenia sesji. Zamknięcie kreatora (hideNewGameFlow) jest obserwowalne; zerowanie zmiennej `flow`
-// w onStart (main.ts, po sukcesie i po błędzie) nie jest: przycisk „Nowa gra” znika z DOM, a `flow` nie ma innego
-// czytelnika, więc mutacje tych linii przechodzą. Brak przycisku na ekranie błędu = brak drogi powrotu bez
-// przeładowania (decyzja właściciela; treść ekranu nie jest zmieniana).
+// Ekran błędu tworzenia sesji (D2-62, decyzja właściciela 2026-12-24): powrót do kreatora z wyborami gracza.
+// Pełne przypadki z prawdziwym kreatorem: main.newgame-error.test.mjs.
 test('a failed session creation shows the error view, closes the wizard and leaves nothing inert', async () => {
   const app = await bootMain({ failCreate: true });
   test.after(() => app.cleanup());
   await waitStartScreen(app);
   await openWizard(app);
   await app.flow().onStart({ civId: 'grecja' });
-  await app.until('error view', () => app.$('#app > h1') && !app.$('[data-testid="language-select"]'));
+  await app.until('error view', () => app.$('#app > .civ-newgame-error'));
   assert.equal(app.W.document.querySelectorAll('[inert]').length, 0, 'po błędzie tworzenia nic nie zostaje zablokowane');
   assert.equal(app.flow(), null, 'kreator został zamknięty (hideNewGameFlow wywołany)');
-  assert.equal(app.$$('#app button').length, 0, 'ekran błędu nie ma przycisku powrotu (droga powrotu: tylko przeładowanie)');
+  assert.deepEqual(app.texts('#app button'), ['Wróć do kreatora'], 'ekran błędu ma jedną drogę: powrót do kreatora');
+  app.$('#app button').click();
+  await app.until('wizard reopened', () => app.flow());
+  assert.equal(app.flow().resume.civId, 'grecja', 'kreator dostaje wybory nieudanej próby');
 });

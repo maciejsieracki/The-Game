@@ -307,7 +307,10 @@ export async function showSaveGameDialog(opts: SaveDialogOptions): Promise<void>
     const hint = document.createElement('p');
     hint.className = 'civ-sl-sub';
     hint.style.marginTop = '0';
-    hint.textContent = `${t('sld-existing')}${existing.length}): ${existing.slice(0, 3).map(s => s.label).join(', ')}${existing.length > 3 ? '…' : ''}`;
+    hint.textContent = t('sld-existing', {
+      count: String(existing.length),
+      names: existing.slice(0, 3).map(s => s.label).join(', ') + (existing.length > 3 ? '…' : ''),
+    });
     box.appendChild(hint);
   }
 

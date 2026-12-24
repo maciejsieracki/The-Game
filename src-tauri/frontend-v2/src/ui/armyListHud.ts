@@ -38,6 +38,8 @@ export interface ArmyListEntry {
   id: string;
   /** Typ jednostki używany do otwarcia generycznej karty informacyjnej. */
   unitTypeId?: string;
+  /** Type name in the UI language (aria-label of the ⓘ button); `unitTypeId` stays the engine value. */
+  unitTypeName?: string;
   /** Nazwa stosu / typu. */
   name: string;
   unitCount: number;
@@ -227,7 +229,7 @@ export function createArmyListHud(config: ArmyListHudConfig): ArmyListHudApi {
           cardBtn.type = 'button';
           cardBtn.className = 'sl-unit-card-btn';
           cardBtn.title = t('alhd-otworz-karte-jednostki');
-          cardBtn.setAttribute('aria-label', /*q'*/`${t('alhd-otworz-karte-jednostki')} ` + a.unitTypeId);
+          cardBtn.setAttribute('aria-label', /*q'*/`${t('alhd-otworz-karte-jednostki')} ` + (a.unitTypeName ?? a.unitTypeId));
           cardBtn.textContent = 'ⓘ';
           cardBtn.addEventListener('click', (ev) => {
             ev.stopPropagation();

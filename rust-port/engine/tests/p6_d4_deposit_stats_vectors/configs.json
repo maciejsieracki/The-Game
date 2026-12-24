@@ -1,0 +1,18 @@
+[
+{"size": "Malenki", "typ": "kontynenty", "seed": 20011, "resources": "medium"},
+{"size": "Malenki", "typ": "kontynenty", "seed": 333667, "resources": "low"},
+{"size": "Malenki", "typ": "kontynenty", "seed": 20011, "resources": "high"},
+{"size": "Mały", "typ": "kontynenty", "seed": 20029, "resources": "medium"},
+{"size": "Malenki", "typ": "pangea", "seed": 20011, "resources": "medium"},
+{"size": "Malenki", "typ": "pangea", "seed": 333667, "resources": "low"},
+{"size": "Malenki", "typ": "pangea", "seed": 20011, "resources": "high"},
+{"size": "Mały", "typ": "pangea", "seed": 20029, "resources": "medium"},
+{"size": "Malenki", "typ": "wyspy", "seed": 20011, "resources": "medium"},
+{"size": "Malenki", "typ": "wyspy", "seed": 333667, "resources": "low"},
+{"size": "Malenki", "typ": "wyspy", "seed": 20011, "resources": "high"},
+{"size": "Mały", "typ": "wyspy", "seed": 20029, "resources": "medium"},
+{"size": "Malenki", "typ": "ziemia", "seed": 20011, "resources": "medium"},
+{"size": "Malenki", "typ": "ziemia", "seed": 333667, "resources": "low"},
+{"size": "Malenki", "typ": "ziemia", "seed": 20011, "resources": "high"},
+{"size": "Mały", "typ": "ziemia", "seed": 20029, "resources": "medium"}
+]

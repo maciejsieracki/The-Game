@@ -230,11 +230,9 @@ ucss-koszary = Koszary
 ucss-kuznia = Kuźnia
 ucss-1-ture = 1 turę
 ucss-atak-obrona-hp-bojowe = Atak / Obrona / HP bojowe ×
-ucss-ubytekproc-wartosci-bojowej-be = = −{ $ubytekProc }% wartości bojowej (bez Pancerza; parametr
-ucss-mnoznik = , mnożnik)
+ucss-ubytekproc-wartosci-bojowej-be = = −{ $ubytekProc }% wartości bojowej (bez Pancerza; parametr { $param }, mnożnik)
 ucss-procmaxhp-maxhp-na-ture = −{ $procMaxHp }% maks. HP na turę
-ucss-parametr = (parametr
-ucss-ulamek-maxhp = , ułamek maks. HP)
+ucss-parametr = (parametr { $param }, ułamek maks. HP)
 ucss-atrycja-hp-trwa = atrycja HP TRWA:
 ucss-atrycja-hp-za-turdoatrycji = atrycja HP za { $turDoAtrycji }:
 ucss-po-karencji-atrycja-hp = po karencji atrycja HP:

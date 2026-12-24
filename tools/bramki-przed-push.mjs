@@ -422,14 +422,26 @@ export function cargoTargetProvider(celCargo, makeTemp = () => mkdtempSync(path.
   };
 }
 
+// Commits the gate needs (e.g. the web pins of frontend-v2.yml) that are absent from the local object
+// database. Only checked, never fetched: the reason and the fetch command are reported instead.
+export function missingGitObjects(root, shas) {
+  return shas.filter((sha) => spawnSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd: root, stdio: 'ignore' }).status !== 0);
+}
+
 // ctx: { root, baseSha, cargoTarget(): string }. Returns the gate result.
+// A gate with missing inputs is NOT CHECKED with a hint on what to run (gate.podpowiedz), never green.
 export function runGate(gate, ctx) {
+  const missingPins = missingGitObjects(ctx.root, gate.wymagaObiektowGit ?? []);
   const missing = [
     ...missingTools(gate.narzedzia ?? []).map((t) => `brak narzedzia ${t}`),
     ...(gate.wymagaSciezek ?? []).filter((p) => !existsSync(path.join(ctx.root, p))).map((p) => `brak ${p}`),
+    ...(missingPins.length > 0
+      ? [`brak obiektow commitow: ${missingPins.map((sha) => sha.slice(0, 9)).join(', ')} (git fetch --no-tags --depth=1 origin <pelny sha>)`]
+      : []),
   ];
   if (missing.length > 0) {
-    return { status: 'NIE SPRAWDZONO', powod: missing.join(', '), real: 0, user: 0, sys: 0 };
+    const hint = gate.podpowiedz ? `; co uruchomic: ${gate.podpowiedz}` : '';
+    return { status: 'NIE SPRAWDZONO', powod: `${missing.join(', ')}${hint}`, real: 0, user: 0, sys: 0 };
   }
   const cwd = path.join(ctx.root, gate.katalog ?? '.');
   const env = gate.cargo
