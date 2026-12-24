@@ -55,6 +55,18 @@ Dla R3 plan wybrał przez graf Cargo także długie: engine-clippy, engine-testy
 
 Uwaga do pomiaru: pierwszy przebieg pomiaru PO miał błąd w sprzątaniu (`ReferenceError` w bloku `finally`, usunięty) i zostawił 2 katalogi tymczasowe w `/tmp` (usunięte ręcznie, rozpoznane po czasie utworzenia z tego przebiegu). Dodano `cargoTargetProvider` z testem sprzątania; przebieg powtórzony w całości. Wyniki w tabeli pochodzą z przebiegu po poprawce; w `/tmp` nie zostały żadne `bramki-cargo-*`.
 
+### K7 po Obronie r2 (finalne narzedzie; zastepuje tabele powyzej)
+
+Tabela powyzej mierzona byla poprzednia mapa (commit 435892878). Ponizej: plan i czas tymi samymi trzema zakresami, narzedziem z commita tematu po Obronie r2 (`node tools/bramki-przed-push.mjs --base <baza>`, uruchomione z katalogu historycznego worktree `git worktree add --detach`, bez kopiowania plikow do zakresu, wiec `git diff` zakresu jest czysty). Cargo: `--cel-cargo` w katalogu zimnym, usuwanym po kazdym zakresie. Maszyna: 4 rdzenie, wspoldzielona z innymi tematami, obciazenie 1 min 2,98-5,72.
+
+| Zakres (head / baza) | Plan: szybkie bramki | Plan: dlugie (NIE URUCHOMIONO) | Plan: tylko CI (NIE URUCHOMIONO) | Wynik | Czas real / user (s) | exit |
+|---|---|---|---|---|---|---|
+| R1: `7369a34ba` / `6f5b3c098` (D2-8 BITWA-F, dotyka `src-tauri/src/lib.rs`) | git-diff-check ZIELONA 0,8; i18n-kod-en ZIELONA 0,1; bridge-contract-engine CZERWONA 259,0 / 509,6; frontend-v2-typecheck NIE SPRAWDZONO (brak node_modules) | bridge-contract-cjs, src-tauri-clippy | frontend-v2.yml, tauri-gpu3d.yml, tauri-windows.yml, tauri-windows-check.yml | CZERWONA (bridge_contract) | 260,9 wall (cala komenda) | 1 |
+| R2: `d4df7c63b` / `e03524244` (tylko ZADANIA-DZIALOW.md) | git-diff-check ZIELONA 0,2 | - | - | ZIELONA | 0,6 wall | 0 |
+| R3: `4ef41dfb5` / `992fa0757` (D3-26, dotyka `rust-port/engine/src`) | git-diff-check ZIELONA 0,6; i18n-kod-en ZIELONA 0,1; bridge-contract-engine ZIELONA 193,7 / 427,7; engine-inputs-clippy ZIELONA 44,9 / 48,5 (nowa bramka); frontend-v2-typecheck NIE SPRAWDZONO | bridge-contract-cjs, engine-clippy, engine-testy, view-model-clippy, client-clippy, renderer-clippy, renderer-testy, src-tauri-clippy | frontend-v2.yml, rust-engine.yml, tauri-gpu3d.yml, tauri-windows.yml, tauri-windows-check.yml | NIEPELNY (frontend-v2-typecheck nie sprawdzono) | 240,2 wall; user 477,7 | 2 |
+
+Uwagi: engine-inputs-clippy zmierzone na zimnym katalogu (fmt + clippy, 44,9 s real) - dlatego jest szybka. Zakres R1 jest czerwony na tym samym tescie, ktory w R3 jest zielony: to jest dokladnie defekt z tematu (K3). Plany pelne: `/tmp/claude-0/s/978716030049/scratchpad/k7r2-R1-plan.txt`, `k7r2-R2-plan.txt`, `k7r2-R3-plan.txt`; wyniki: `k7r2-R1-run.txt`, `k7r2-R2-run.txt`, `k7r2-R3-run.txt`.
+
 ## K1–K9
 
 - K1 OK: `--base` (domyślnie merge-base z origin/rust-port-wip/civ3-claude-20261220), pliki z `git diff --name-only` i nowe pliki, plan z bramką, powodem, poleceniem i katalogiem; `--plan` nic nie uruchamia.

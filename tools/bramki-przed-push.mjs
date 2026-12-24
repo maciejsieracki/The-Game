@@ -7,6 +7,7 @@
 // and by the workflow map, and prints the plan with the file that selected each gate. It then runs
 // the quick gates and reports red, not-checked and not-run gates separately. Long gates (full engine
 // tests, clippy, browser harnesses, Tauri probe) are listed as NOT RUN and run only with --pelne.
+// Workflow parts that run only in CI are listed under "Tylko CI" as NOT RUN, never as green.
 // Cargo gates use a private target directory (temporary, removed at the end, unless --cel-cargo is
 // given). Nothing is pushed, merged or deployed by this script.
 //
@@ -20,7 +21,7 @@
 // Tests: node --test tools/bramki-przed-push.test.mjs
 
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -217,12 +218,14 @@ export function planGates(files, map, graph) {
     if (crate === null) {
       continue;
     }
-    if (map.crate[crate] && (map.crate[crate].bramki ?? []).length === 0) {
-      notes.push(`crate ${crate} bez bramki kodowej: ${map.crate[crate].powod ?? 'brak powodu w mapie'}`);
-    }
     for (const dir of [crate, ...dependentClosure(crate, graph.dependents)]) {
       if (!map.crate[dir]) {
         notes.push(`crate ${dir} nie ma wpisu w mapie (dodaj go do sekcji crate)`);
+      } else if ((map.crate[dir].bramki ?? []).length === 0) {
+        // Reported for the owner of the file and for every dependent crate: the change reaches a
+        // dependent through its Cargo.toml path= and it has no code gate to catch the breakage.
+        const via = dir === crate ? '' : ` (zalezy od ${crate})`;
+        notes.push(`crate ${dir}${via} bez bramki kodowej: ${map.crate[dir].powod ?? 'brak powodu w mapie'}`);
       }
       const why = dir === crate
         ? `${file}: plik w crate ${dir}`
@@ -241,6 +244,35 @@ export function planGates(files, map, graph) {
   return { gates, bezBramki, notes: [...new Set(notes)] };
 }
 
+// Workflow parts that run only in CI are listed with NOT RUN status (K5), so the plan never hides them.
+// A workflow is relevant when one of its paths matches a changed file and it has a CI-only reason
+// (`tylkoCI`), or when a changed file matches one of its excepted paths (`wyjatki.sciezki`).
+// Pure: the paths of each workflow are passed in as a map (file name -> globs).
+export function planCiOnly(files, map, workflowPaths) {
+  const entries = [];
+  for (const [name, entry] of Object.entries(map.workflowy ?? {})) {
+    const globs = workflowPaths.get(name) ?? [];
+    const excepted = entry.wyjatki?.sciezki ?? [];
+    const pliki = files.filter((file) => (entry.tylkoCI && matchesAny(file, globs)) || matchesAny(file, excepted));
+    if (pliki.length > 0) {
+      entries.push({ workflow: name, powod: entry.tylkoCI ?? entry.wyjatki?.powod ?? 'brak powodu w mapie', pliki });
+    }
+  }
+  return entries;
+}
+
+export function loadWorkflowPaths(root) {
+  const dir = path.join(root, '.github', 'workflows');
+  const paths = new Map();
+  if (!existsSync(dir)) {
+    return paths;
+  }
+  for (const name of readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).sort()) {
+    paths.set(name, parseWorkflowPaths(readFileSync(path.join(dir, name), 'utf8')));
+  }
+  return paths;
+}
+
 // Pure summary of the run. Never claims a full green unless nothing was skipped or left out.
 export function summarize(results) {
   const of = (status) => results.filter((r) => r.status === status);
@@ -253,7 +285,7 @@ export function summarize(results) {
   lines.push(`Zielone: ${names(green)}`);
   lines.push(`Czerwone: ${names(red)}`);
   lines.push(`Nie sprawdzono: ${names(unchecked)}`);
-  lines.push(`Nie uruchomiono (dlugie; zrobi CI, --pelne uruchamia): ${names(notRun)}`);
+  lines.push(`Nie uruchomiono (dlugie i tylko CI; zrobi CI, --pelne uruchamia dlugie): ${names(notRun)}`);
   let exitCode = 0;
   if (red.length > 0) {
     exitCode = 1;
@@ -261,8 +293,10 @@ export function summarize(results) {
   } else if (unchecked.length > 0) {
     exitCode = 2;
     lines.push('WYNIK: NIEPELNY - czesc bramek nie zostala sprawdzona (patrz wyzej); nie traktowac jako zielone.');
+  } else if (notRun.length > 0 && green.length === 0) {
+    lines.push('WYNIK: nic nie zostalo uruchomione lokalnie (wybrane bramki sa dlugie albo tylko CI); nie traktowac jako zielone.');
   } else if (notRun.length > 0) {
-    lines.push('WYNIK: szybkie bramki zielone; dlugie bramki NIE URUCHOMIONO (zrobi CI). To nie jest zielony zestaw pelny.');
+    lines.push('WYNIK: szybkie bramki zielone; dlugie i tylko-CI bramki NIE URUCHOMIONO (zrobi CI). To nie jest zielony zestaw pelny.');
   } else if (results.length === 0) {
     lines.push('WYNIK: brak bramek dla tych zmian.');
   } else {
@@ -481,6 +515,7 @@ export function main(argv) {
   const graph = buildGraph(loadCrateTexts(root));
   const { files, untrackedCount } = changedFiles(root, baseSha);
   const plan = planGates(files, map, graph);
+  const ciOnly = planCiOnly(files, map, loadWorkflowPaths(root));
   const selectedFast = plan.gates.filter((g) => g.szybka);
   const selectedLong = plan.gates.filter((g) => !g.szybka);
 
@@ -506,6 +541,16 @@ export function main(argv) {
     const state = opts.pelne ? 'uruchomi --pelne' : 'NIE URUCHOMIONO (dluga; zrobi CI albo --pelne)';
     out.push(`  - ${gate.nazwa}  katalog: ${gate.katalog ?? '.'}  status: ${state}`);
     out.push(`    powod: ${gate.powody.slice(0, MAX_LISTED_REASONS).join('; ')}`);
+  }
+  out.push('Tylko CI (NIE URUCHOMIONO; te czesci sprawdza CI, lokalnie ich nie da sie uruchomic):');
+  if (ciOnly.length === 0) {
+    out.push('  (brak)');
+  }
+  for (const entry of ciOnly) {
+    const more = entry.pliki.length > MAX_LISTED_REASONS ? ` (+${entry.pliki.length - MAX_LISTED_REASONS})` : '';
+    out.push(`  - ${entry.workflow}  status: NIE URUCHOMIONO (tylko CI)`);
+    out.push(`    powod: ${entry.powod}`);
+    out.push(`    pliki: ${entry.pliki.slice(0, MAX_LISTED_REASONS).join(', ')}${more}`);
   }
   if (plan.bezBramki.length > 0) {
     out.push('Bez bramki (sprawdz recznie, jesli to kod):');
@@ -544,6 +589,9 @@ export function main(argv) {
   }
   for (const gate of toSkip) {
     results.push({ nazwa: gate.nazwa, status: 'NIE URUCHOMIONO' });
+  }
+  for (const entry of ciOnly) {
+    results.push({ nazwa: `${entry.workflow} (tylko CI)`, status: 'NIE URUCHOMIONO', powod: entry.powod });
   }
   const summary = summarize(results);
   process.stdout.write(`${summary.lines.join('\n')}\n`);

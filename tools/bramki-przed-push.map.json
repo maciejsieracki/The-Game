@@ -121,13 +121,13 @@
       ]
     },
     "i18n-clippy": {
-      "opis": "fmt i clippy -D warnings i18n (rust-engine.yml, parity)",
+      "opis": "fmt i clippy -D warnings i18n (rust-engine.yml, job i18n; argumenty clippy w kolejnosci z CI)",
       "szybka": false,
       "katalog": "rust-port/i18n",
       "cargo": true,
       "polecenia": [
         ["cargo", "fmt", "--all", "--", "--check"],
-        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"]
+        ["cargo", "clippy", "--all-targets", "--locked", "--", "-D", "warnings"]
       ]
     },
     "i18n-testy": {
@@ -138,9 +138,20 @@
       "polecenia": [["cargo", "test", "--locked", "--all-targets"]]
     },
     "renderer-clippy": {
-      "opis": "fmt i clippy -D warnings renderera (rust-renderer.yml)",
+      "opis": "fmt i clippy -D warnings renderera, takze z cecha gpu (rust-renderer.yml)",
       "szybka": false,
       "katalog": "rust-port/renderer",
+      "cargo": true,
+      "polecenia": [
+        ["cargo", "fmt", "--all", "--", "--check"],
+        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"],
+        ["cargo", "clippy", "--locked", "--all-targets", "--features", "gpu", "--", "-D", "warnings"]
+      ]
+    },
+    "engine-inputs-clippy": {
+      "opis": "fmt i clippy -D warnings web_compare/engine_inputs (rust-lint.yml, job web-compare-engine-inputs; osobny workspace z path-dep na civ-engine)",
+      "szybka": true,
+      "katalog": "rust-port/renderer/tools/web_compare/engine_inputs",
       "cargo": true,
       "polecenia": [
         ["cargo", "fmt", "--all", "--", "--check"],
@@ -155,13 +166,15 @@
       "polecenia": [["cargo", "test", "--locked", "--all-targets"]]
     },
     "src-tauri-clippy": {
-      "opis": "fmt i clippy -D warnings powloki Tauri (rust-lint.yml; wymaga bibliotek GTK/WebKit na Linuksie)",
+      "opis": "fmt i clippy -D warnings powloki Tauri, takze z cecha gpu3d (rust-lint.yml; wymaga bibliotek GTK/WebKit na Linuksie). CI buduje frontend (npm run build) przed clippy: lokalnie wymagany jest src-tauri/frontend-v2/dist",
       "szybka": false,
       "katalog": "src-tauri",
       "cargo": true,
+      "wymagaSciezek": ["src-tauri/frontend-v2/dist"],
       "polecenia": [
         ["cargo", "fmt", "--all", "--", "--check"],
-        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"]
+        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"],
+        ["cargo", "clippy", "--locked", "--all-targets", "--features", "gpu3d", "--", "-D", "warnings"]
       ]
     }
   },
@@ -276,8 +289,7 @@
       "bramki": ["renderer-clippy", "renderer-testy"]
     },
     "rust-port/renderer/tools/web_compare/engine_inputs": {
-      "bramki": [],
-      "powod": "Narzedzie web_compare: testowane tylko przez rust-renderer.yml, a ten krok wymaga zbudowanej strony web (CI)."
+      "bramki": ["engine-inputs-clippy"]
     },
     "rust-port/spike-gpu-embed": {
       "bramki": [],
@@ -302,10 +314,22 @@
       "lokalne": ["cargo-locked"]
     },
     "code-language.yml": {
-      "lokalne": ["i18n-kod-en", "i18n-kod-en-testy", "bramki-testy"]
+      "lokalne": ["i18n-kod-en", "i18n-kod-en-testy", "bramki-testy"],
+      "rozbieznosci": [
+        {
+          "wzorzec": "node tools/i18n/check-new-code-en.mjs --mode warn",
+          "powod": "CI podaje baze PR/push, fallback, domyslna galaz i kandydatow galezi (zmienne GitHub); lokalnie ta sama bramka z --base <merge-base>."
+        }
+      ]
     },
     "frontend-v2.yml": {
       "lokalne": ["frontend-v2-typecheck"],
+      "rozbieznosci": [
+        {
+          "wzorzec": "node --test \"${files[@]}\"",
+          "powod": "Testy *.test.mjs frontendu v2 w src/ i tools/ uruchamia tylko CI (wymagaja npm ci); lokalnie jest typecheck (frontend-v2-typecheck)."
+        }
+      ],
       "tylkoCI": "Harness mapa-duza i newgame wymaga Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH) oraz npm ci; lokalnie nie ma gwarancji srodowiska.",
       "wyjatki": {
         "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; harness i typecheck uruchamia CI.",
@@ -314,6 +338,28 @@
     },
     "rust-engine.yml": {
       "lokalne": ["engine-clippy", "engine-testy", "i18n-clippy", "i18n-testy"],
+      "rozbieznosci": [
+        {
+          "wzorzec": "cargo test --locked --test parity_suite",
+          "powod": "Osobny krok CI (job linux i windows) dla parity_suite; lokalnie ten cel jest w engine-testy (--all-targets)."
+        },
+        {
+          "wzorzec": "cargo bench --locked --bench engine_modules --no-run",
+          "powod": "Kompilacja benchmarku silnika w CI; lokalnie nie uruchamiana (czas, bez wyniku testu)."
+        },
+        {
+          "wzorzec": "cargo test --locked --release --bench engine_modules",
+          "powod": "Pomiar benchmarku w release (wynik zalezy od maszyny); tylko CI."
+        },
+        {
+          "wzorzec": "cargo fmt -- --check",
+          "powod": "Job i18n w CI sprawdza fmt bez --all (jeden crate, te same pliki co fmt --all w i18n-clippy)."
+        },
+        {
+          "wzorzec": "cargo test --locked --no-fail-fast",
+          "powod": "Job i18n w CI bez --all-targets; lokalnie i18n-testy uruchamia --all-targets, czyli szerzej."
+        }
+      ],
       "tylkoCI": "Job Windows (parity natywna) wymaga runnera Windows.",
       "wyjatki": {
         "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; joby silnika i i18n uruchamia CI.",
@@ -321,10 +367,16 @@
       }
     },
     "rust-lint.yml": {
-      "lokalne": ["view-model-clippy", "client-clippy", "src-tauri-clippy", "rust-lint-coverage"]
+      "lokalne": ["view-model-clippy", "client-clippy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage"]
     },
     "rust-renderer.yml": {
       "lokalne": ["renderer-clippy", "renderer-testy"],
+      "rozbieznosci": [
+        {
+          "wzorzec": "cargo test --locked --all-targets --features gpu",
+          "powod": "Testy gpu na Mesa lavapipe, szeregowo, z guardem SKIPPED w CI (job linux i msrv na Rust 1.87.0); lokalnie brak gwarancji adaptera, SKIPPED przeszedlby jako zielone. Robi CI."
+        }
+      ],
       "tylkoCI": "Krok web_compare (tools/web_compare/build-web.sh, check-reference.sh) wymaga zbudowanej strony web."
     },
     "tauri-gpu3d.yml": {
@@ -337,6 +389,12 @@
     },
     "tauri-windows-check.yml": {
       "lokalne": ["cargo-lock-wersje"],
+      "rozbieznosci": [
+        {
+          "wzorzec": "cargo check --locked",
+          "powod": "cargo check na runnerze Windows (windows-latest), tylko CI; lokalnie niedostepne (patrz tylkoCI i wyjatki)."
+        }
+      ],
       "tylkoCI": "cargo check --locked na runnerze Windows (windows-latest); lokalnie niedostepne.",
       "wyjatki": {
         "powod": "Kod i dane kompilowane tylko przez cargo check na Windows (CI); lokalnie brak bramki, sprawdza to CI.",

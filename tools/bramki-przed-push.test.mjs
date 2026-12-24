@@ -24,7 +24,9 @@ import {
   parseArgs,
   parseCargoPathDeps,
   parseWorkflowPaths,
+  planCiOnly,
   planGates,
+  loadWorkflowPaths,
   runGate,
   sampleFromGlob,
   summarize,
@@ -179,6 +181,13 @@ test('plan: a crate with an empty gate list is reported with its reason', () => 
   const plan = planGates(['c/src/lib.rs'], crateMap, fixtureGraph);
   assert.deepEqual(plan.bezBramki, ['c/src/lib.rs']);
   assert.ok(plan.notes.includes('crate c bez bramki kodowej: testowane tylko w CI'), plan.notes.join(' | '));
+});
+
+test('plan: a dependent crate without a code gate is reported too, with the crate it depends on (K4)', () => {
+  // graph: a -> b -> c, d -> a. A change in b reaches a and d; d has an empty gate list.
+  const plan = planGates(['b/src/lib.rs'], fixtureMap, fixtureGraph);
+  assert.ok(plan.notes.includes('crate d (zalezy od b) bez bramki kodowej: brak powodu w mapie'), plan.notes.join(' | '));
+  assert.ok(!plan.notes.some((n) => n.startsWith('crate a ')), plan.notes.join(' | '));
 });
 
 test('summary: never claims a full green while long gates were not run or a gate is unchecked', () => {
@@ -396,23 +405,54 @@ test('K3: a change of src-tauri/src/lib.rs selects the engine bridge_contract ga
 test('K4: a change in rust-port/engine/src selects the gates of its real dependents from Cargo.toml', () => {
   const plan = planGates(['rust-port/engine/src/bridge.rs'], map, realGraph);
   const names = plan.gates.map((g) => g.nazwa);
-  for (const expected of ['bridge-contract-engine', 'engine-testy', 'client-clippy', 'src-tauri-clippy']) {
+  for (const expected of ['bridge-contract-engine', 'engine-testy', 'client-clippy', 'src-tauri-clippy', 'engine-inputs-clippy']) {
     assert.ok(names.includes(expected), `${expected} missing in ${names.join(',')}`);
   }
   const client = plan.gates.find((g) => g.nazwa === 'client-clippy');
   assert.ok(client.powody.some((p) => p.includes('zalezy od rust-port/engine')));
+  const inputs = plan.gates.find((g) => g.nazwa === 'engine-inputs-clippy');
+  assert.ok(inputs.powody.some((p) => p.includes('zalezy od rust-port/engine')), inputs.powody.join(' | '));
 });
 
-test('K5: a Rust file of a crate with an empty gate list gets no crate gate and a note (real map)', () => {
-  // engine_inputs has no crate gate of its own. Its only code gate is the path gate of
-  // bridge-contract.yml: rust-port/renderer/** triggers that workflow in CI for every file below it.
-  // The unit test "crate with an empty gate list" covers the bezBramki report itself.
+test('K5: a Rust file of crate web_compare/engine_inputs selects its own clippy gate, no engine or renderer crate gate (real map)', () => {
+  // engine_inputs depends on civ-engine, not on the renderer: a change there selects only its own
+  // gate, plus the path gate of bridge-contract.yml (rust-port/renderer/** triggers it in CI).
   const file = 'rust-port/renderer/tools/web_compare/engine_inputs/src/main.rs';
   const plan = planGates([file], map, realGraph);
-  assert.ok(plan.notes.some((n) => n.startsWith('crate rust-port/renderer/tools/web_compare/engine_inputs bez bramki kodowej: ')), plan.notes.join(' | '));
+  const names = plan.gates.map((g) => g.nazwa);
+  assert.ok(names.includes('engine-inputs-clippy'), names.join(','));
   const crateGates = ['engine-clippy', 'engine-testy', 'renderer-clippy', 'renderer-testy', 'bridge-contract-engine'];
-  assert.ok(!plan.gates.some((g) => crateGates.includes(g.nazwa)), plan.gates.map((g) => g.nazwa).join(','));
+  assert.ok(!plan.gates.some((g) => crateGates.includes(g.nazwa)), names.join(','));
+  assert.equal(plan.gates.find((g) => g.nazwa === 'engine-inputs-clippy').szybka, true, 'fmt and clippy of engine_inputs are quick (measured about 44 s cold)');
   assert.deepEqual(plan.gates.filter((g) => !g.szybka).map((g) => g.nazwa), ['bridge-contract-cjs']);
+  assert.deepEqual(plan.bezBramki, []);
+});
+
+test('K5: a crate with an empty gate list is reported with its reason and its files are listed (real map)', () => {
+  const file = 'rust-port/spike-gpu-embed/src/gpu.rs';
+  const plan = planGates([file], map, realGraph);
+  assert.ok(plan.notes.some((n) => n.startsWith('crate rust-port/spike-gpu-embed bez bramki kodowej: ')), plan.notes.join(' | '));
+  assert.deepEqual(plan.bezBramki, [file]);
+});
+
+test('Tylko CI: CI-only parts of a changed path are listed as NOT RUN with the reason (K5, real workflows)', () => {
+  const workflows = loadWorkflowPaths(REPO_ROOT);
+  assert.ok(workflows.has('tauri-gpu3d.yml'), 'workflow paths are read from .github/workflows');
+  const gpu = planCiOnly(['src-tauri/src/gpu3d/battle.rs'], map, workflows);
+  const gpuEntry = gpu.find((e) => e.workflow === 'tauri-gpu3d.yml');
+  assert.ok(gpuEntry, `tauri-gpu3d.yml missing in ${gpu.map((e) => e.workflow).join(',')}`);
+  assert.ok(gpuEntry.powod.includes('GPU'), gpuEntry.powod);
+  assert.ok(gpu.some((e) => e.workflow === 'tauri-windows-check.yml'), 'excepted Windows check listed for src-tauri/src');
+  const renderer = planCiOnly(['rust-port/renderer/src/lib.rs'], map, workflows);
+  assert.ok(renderer.some((e) => e.workflow === 'rust-renderer.yml'), 'web-compare of rust-renderer.yml listed');
+  assert.deepEqual(planCiOnly(['docs/readme.md'], map, workflows), []);
+});
+
+test('Tylko CI: a fixture workflow with a CI-only reason is listed only for its own paths', () => {
+  const fixtureWorkflows = new Map([['ci.yml', ['src/**']], ['local.yml', ['lib/**']]]);
+  const fixtureMapCi = { workflowy: { 'ci.yml': { lokalne: [], tylkoCI: 'robi to CI' }, 'local.yml': { lokalne: ['fast'] } } };
+  const entries = planCiOnly(['src/a.rs', 'lib/b.rs'], fixtureMapCi, fixtureWorkflows);
+  assert.deepEqual(entries.map((e) => [e.workflow, e.powod, e.pliki]), [['ci.yml', 'robi to CI', ['src/a.rs']]]);
 });
 
 test('K2: every single-file node --test step of a workflow is a local gate of that workflow', () => {
@@ -425,6 +465,192 @@ test('K2: every single-file node --test step of a workflow is a local gate of th
       assert.ok(covered, `${file}: node --test ${testFile} is not a local gate of this workflow`);
     }
   }
+});
+
+// ---- workflow jobs against local gates (K2): cargo, node and actionlint checks per job ----
+
+// Working directory written at the given indentation (job default or step level), or null.
+function workingDirectory(block) {
+  const m = block.match(/^        working-directory:\s*(.+?)\s*$/m);
+  return m ? m[1] : null;
+}
+
+// Logical command lines of a run block: `\` continuation lines are joined, blank lines dropped.
+function logicalLines(body) {
+  const out = [];
+  let acc = '';
+  for (const raw of body) {
+    const line = raw.trim();
+    if (line.endsWith('\\')) {
+      acc += `${line.slice(0, -1).trimEnd()} `;
+      continue;
+    }
+    acc += line;
+    if (acc.trim() !== '') {
+      out.push(acc.trim());
+    }
+    acc = '';
+  }
+  if (acc.trim() !== '') {
+    out.push(acc.trim());
+  }
+  return out;
+}
+
+function runCommands(step) {
+  const out = [];
+  for (let i = 0; i < step.length; i += 1) {
+    const m = step[i].match(/^        run:\s*(.*)$/);
+    if (!m) {
+      continue;
+    }
+    let body = [m[1]];
+    if (/^[|>]-?$/.test(m[1])) {
+      body = [];
+      for (let j = i + 1; j < step.length && (step[j].trim() === '' || /^          /.test(step[j])); j += 1) {
+        body.push(step[j]);
+      }
+    }
+    out.push(...logicalLines(body));
+  }
+  return out;
+}
+
+// A check is a cargo, node or actionlint command that tests or lints. Setup and build steps
+// (cargo fetch, cargo install, cargo tauri build, npm ci) and version probes are not checks.
+function checkOf(command) {
+  const text = command.replace(/\s+/g, ' ').replace(/ 2>&1.*$/, '').replace(/ \|.*$/, '').replace(/ &&.*$/, '').trim();
+  const argv = text.split(/\s+/);
+  const [tool, sub] = argv;
+  const probe = /(^|\s)(--version|-version|-V)(\s|$)/.test(text);
+  let inScope = false;
+  if (tool === 'cargo') {
+    inScope = !probe && !['fetch', 'install', 'tauri'].includes(sub);
+  } else if (tool === 'node') {
+    inScope = sub === '--test' || /^(tools|tests)\//.test(sub ?? '');
+  } else if (tool === 'actionlint') {
+    inScope = !probe;
+  }
+  return inScope ? { text, argv } : null;
+}
+
+// All checks of a workflow: { job, dir, command: { text, argv } }. dir is the repo-relative working
+// directory ('.' by default); steps whose directory is a runner path (${{ ... }}) are skipped.
+function workflowChecks(text) {
+  const lines = text.split(/\r?\n/);
+  const jobs = [];
+  for (const line of lines.slice(lines.indexOf('jobs:') + 1)) {
+    const header = line.match(/^  ([A-Za-z0-9_-]+):\s*$/);
+    if (header) {
+      jobs.push({ name: header[1], lines: [] });
+    } else if (jobs.length > 0) {
+      jobs[jobs.length - 1].lines.push(line);
+    }
+  }
+  const checks = [];
+  for (const job of jobs) {
+    const stepsAt = job.lines.indexOf('    steps:');
+    const head = stepsAt < 0 ? job.lines : job.lines.slice(0, stepsAt);
+    const jobDir = workingDirectory(head.join('\n')) ?? '.';
+    const steps = [];
+    for (const line of stepsAt < 0 ? [] : job.lines.slice(stepsAt + 1)) {
+      if (/^      - /.test(line)) {
+        steps.push([]);
+      }
+      if (steps.length > 0) {
+        steps[steps.length - 1].push(line);
+      }
+    }
+    for (const step of steps) {
+      const raw = workingDirectory(step.join('\n')) ?? jobDir;
+      if (raw.includes('${{')) {
+        continue;
+      }
+      const dir = raw.replace(/^\.\//, '').replace(/\/+$/, '') || '.';
+      for (const command of runCommands(step)) {
+        const check = checkOf(command);
+        if (check) {
+          checks.push({ job: job.name, dir, command: check });
+        }
+      }
+    }
+  }
+  return checks;
+}
+
+test('K2 parser: job and step directories, run blocks, continuation lines and non-checks', () => {
+  const yml = [
+    'name: t',
+    'jobs:',
+    '  first:',
+    '    defaults:',
+    '      run:',
+    '        working-directory: rust-port/view-model/',
+    '    steps:',
+    '      - name: Format',
+    '        run: cargo fmt --all -- --check',
+    '      - name: Clippy',
+    '        working-directory: src-tauri',
+    '        run: |',
+    '          set -e',
+    '          cargo clippy --locked --all-targets -- -D warnings',
+    '          node tools/x.mjs \\',
+    '            --flag',
+    '      - name: Build',
+    '        run: cargo fetch --locked',
+    '  second:',
+    '    steps:',
+    '      - name: Test',
+    '        run: cargo test --locked 2>&1 | tee log.txt',
+    '      - name: Version',
+    '        run: cargo --version',
+    '      - name: Frontend',
+    '        working-directory: ${{ runner.temp }}',
+    '        run: cargo test --locked',
+  ].join('\n');
+  assert.deepEqual(workflowChecks(yml).map((c) => [c.job, c.dir, c.command.text]), [
+    ['first', 'rust-port/view-model', 'cargo fmt --all -- --check'],
+    ['first', 'src-tauri', 'cargo clippy --locked --all-targets -- -D warnings'],
+    ['first', 'src-tauri', 'node tools/x.mjs --flag'],
+    ['second', '.', 'cargo test --locked'],
+  ]);
+});
+
+test('K2: every cargo, node and actionlint check of a workflow with local gates is one of its local gates or a documented difference', () => {
+  for (const file of realWorkflowFiles) {
+    const entry = map.workflowy[file];
+    if ((entry.lokalne ?? []).length === 0) {
+      continue; // CI-only workflow: its tylkoCI reason is checked above.
+    }
+    const differences = entry.rozbieznosci ?? [];
+    for (const difference of differences) {
+      assert.ok(String(difference.powod ?? '').trim() !== '', `${file}: difference "${difference.wzorzec}" has no reason`);
+    }
+    const localGates = entry.lokalne.map((name) => map.bramki[name]);
+    const used = new Set();
+    const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', file), 'utf8');
+    for (const check of workflowChecks(text)) {
+      const local = localGates.some((gate) => (gate.katalog ?? '.') === check.dir
+        && (gate.polecenia ?? []).some((argv) => argv.length === check.command.argv.length
+          && argv.every((token, i) => token === check.command.argv[i])));
+      if (local) {
+        continue;
+      }
+      const difference = differences.find((d) => check.command.text.includes(d.wzorzec));
+      assert.ok(difference, `${file}: job ${check.job} runs "${check.command.text}" in ${check.dir}: no local gate of this workflow and no documented difference`);
+      used.add(difference.wzorzec);
+    }
+    for (const difference of differences) {
+      assert.ok(used.has(difference.wzorzec), `${file}: difference "${difference.wzorzec}" matches no check of this workflow (stale)`);
+    }
+  }
+});
+
+test('summary: CI-only and long parts are never reported as green (K5)', () => {
+  const onlyCi = summarize([{ nazwa: 'tauri-gpu3d.yml (tylko CI)', status: 'NIE URUCHOMIONO', powod: 'GPU' }]);
+  assert.equal(onlyCi.exitCode, 0);
+  assert.ok(onlyCi.lines.join('\n').includes('nic nie zostalo uruchomione'), onlyCi.lines.join('\n'));
+  assert.ok(!onlyCi.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
 });
 
 test('K6: the frontend typecheck gate declares npm, so a missing npm is not checked, never red', () => {
