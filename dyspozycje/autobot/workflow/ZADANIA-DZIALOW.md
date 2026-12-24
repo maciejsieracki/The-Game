@@ -114,12 +114,12 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 8. ZLOZA-ERA-DTO — złoża zależne od ery (widoczność wg technologii gracza) w DTO jak web. ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES r4 -fc rust-port-wip/claude-d3-zloza-era-dto-fc@f01185c34 (scalenie razem z poz. 24 r2)
 9. GRANICE-DTO-PODPIS — podpis zmian granic w DTO (dla cache GRANICE-CACHE), zgodnie z webem. ✅ ZROBIONE 2026-12-23 bez pracy: podpis granic jest już w rendererze i kliencie (decyzja orkiestratora)
 10. WIOSKI-ZNIKANIE — zdjęcie wioski po wejściu jednostki → DTO (jak web). ↪ D6-31 (decyzja orkiestratora 2026-12-23)
-11. CUDA-PLAC-BUDOWY-DTO  [KOREKTA 2026-12-23: web NIE chowa dekoru na placu budowy (main.ts:5358); cel = tylko DTO placu budowy] — plac budowy cudu i postęp w DTO.
-12. JEDNOSTKI-ERA-DTO — wariant modelu jednostki (era/cywilizacja) w DTO.
-13. MIASTA-ROZMIAR-DTO — populacja/era miasta do wyboru modelu w DTO.
-14. DROGI-DTO — drogi/linie kolejowe w DTO, jeśli web je rysuje w 3D.
+11. CUDA-PLAC-BUDOWY-DTO  [KOREKTA 2026-12-23: web NIE chowa dekoru na placu budowy (main.ts:5358); cel = tylko DTO placu budowy] — plac budowy cudu i postęp w DTO. ⛔ BLOK silnik nie ma stanu budowy cudu na mapie (web wonderBuildSites, main.ts:4027), kandydat D6
+12. JEDNOSTKI-ERA-DTO — wariant modelu jednostki (era/cywilizacja) w DTO. ▶ W TOKU 2026-12-24 04:17 UTC R-CLAUDE-R3D-D3-WEJSCIA-MODELI-DTO-20261224 (razem poz. 12, 13, 14)
+13. MIASTA-ROZMIAR-DTO — populacja/era miasta do wyboru modelu w DTO. ▶ W TOKU 2026-12-24 04:17 UTC razem z poz. 12
+14. DROGI-DTO — drogi/linie kolejowe w DTO, jeśli web je rysuje w 3D. ▶ W TOKU 2026-12-24 04:17 UTC razem z poz. 12
 15. RELIGIA-STREFY-DTO — strefy religijne/kulturowe dla przełączników granic, jeśli web je ma.
-16. CLIPPY-MSRV-BRIDGE — incompatible_msrv engine/src/bridge.rs:34 (blokuje clippy src-tauri).
+16. CLIPPY-MSRV-BRIDGE — incompatible_msrv engine/src/bridge.rs:34 (blokuje clippy src-tauri). ↪ D5-37 (ten sam zakres: MSRV)
 17. BRIDGE-CONTRACT-3D — test kontraktu wszystkich komend 3D mostu (nazwy, pola, wersja).
 18. SEJW-STAN-3D — elementy stanu potrzebne 3D zapisywane/odczytywane w sejwie (round-trip). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d3-sejw-stan-3d-fc@e7f05ee3e, na wip 15a78eaa2
 19. DTO-BENCH — benchmark serializacji render_session 168x120 (czas, rozmiar) z progiem regresji.
@@ -138,7 +138,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 32. HEXSTATE-IMPROVEMENT-KEY — [HAIKU/high] hexState.improvementKey niesie ostatnią warstwę ulepszenia jak web (main.ts:16281, pin 07d2fbd72); dziś zawsze null (render_frame.rs snapshot_map_of). Najpierw zmierzyć, kto czyta to pole i czy zmienia obraz. Po D3-8, D3-23 i D3-24 (te same pliki). Z D3-18 (K3), decyzja orkiestratora 2026-12-23.
 33. WYDAJNOSC-TRYB-BUDOWY — [OPUS/low] GetRenderFrame w trybie budowy przy 168x120 zajmuje ponad 200 ms na klatkę, poza nim ok. 25 ms (pomiar D3-23); cel: zbliżyć się do 25 ms bez zmiany wyniku (r3d_podswietlenie_budowy i reszta testów bez zmian). Najpierw profil. Start na najbliższe wolne miejsce, na bazie z D3-23. Decyzja orkiestratora 2026-12-23. ✅ ZROBIONE 2026-12-24 FC PASS r1 -fc rust-port-wip/claude-d3-tryb-budowy-wydajnosc-fc@574658bc2
 34. ODSWIEZANIE-SUPER-HUGE — [OPUS/low] pomiar D2 na mapie 672x476 (release): jedno odświeżenie main ok. 2,4 s (get_state 0,4-0,5 s, render_session 1,9-2,0 s), na standardowej ok. 0,12 s; od D2-30 idzie po każdym rozkazie z okna 3D. Cel: lżejszy odczyt ramki bez mapy (albo delta) i komendy poza głównym wątkiem; próg z pomiaru przed i po. Po poz. 24 (ten sam koder i dekodery); sprawdzić zakres wspólny z poz. 7. Decyzja orkiestratora 2026-12-24. Do zakresu (orkiestrator 2026-12-24, z FC D3-33): kwadratowe collect_road_keys w roads.rs i liniowe szukanie ulepszeń w snapshot_map_of. ⏸ W KOLEJCE
-35. CYTATY-WEB-LINIE — [HAIKU/high] błędne numery linii weba (pin 07d2fbd72) w komentarzach: rust-port/engine/src/domain/order_effects_lane.rs:8, 235, 248 (countLawGarrisonOnCityHex to armyMerge.ts:1192, nie 991) i okolica/auto.rs:62 (resolveWorkedTiles to okolica.ts:415, nie 380); tylko komentarze, przy okazji nity U2 i U3 z FC D3-26 (city_panel.rs). Zlecenie orkiestratora 2026-12-24. ▶ W TOKU 2026-12-24 03:30 UTC R-CLAUDE-R3D-D3-CYTATY-WEB-LINIE-20261224
+35. CYTATY-WEB-LINIE — [HAIKU/high] błędne numery linii weba (pin 07d2fbd72) w komentarzach: rust-port/engine/src/domain/order_effects_lane.rs:8, 235, 248 (countLawGarrisonOnCityHex to armyMerge.ts:1192, nie 991) i okolica/auto.rs:62 (resolveWorkedTiles to okolica.ts:415, nie 380); tylko komentarze, przy okazji nity U2 i U3 z FC D3-26 (city_panel.rs). Zlecenie orkiestratora 2026-12-24. ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES r2 -fc rust-port-wip/claude-d3-cytaty-web-linie-fc@fe50b2908
 
 ## D4 MAPGEN (rust-port/engine/src/mapgen/**, start sesji z generatorem; decyzja właściciela 2026-12-23)
 
