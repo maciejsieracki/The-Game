@@ -808,7 +808,7 @@ test('every way out of the panel gives back the map as it was before it', async 
     assert.equal(sent[0].sessionGeneration, rust.generation, `${name}: the game in the 3D window`);
   }
   globalThis.__flowConfig = null;
-  $$('button').find((b) => b.textContent === 'Wróć do kreatora').click();
+  $$('button').find((b) => b.textContent === 'Wróć do kreatora').click(); // i18n-allow: button label as the Polish UI shows it
   await until('wizard', () => globalThis.__flowConfig);
 });
 
@@ -875,11 +875,11 @@ test('the buttons light up as in the web, in both languages', async () => {
   toggleRoutes();
   assert.deepEqual(lit(), [true, true]);
   const titles = () => mapTools().map((b) => b.title);
-  assert.deepEqual(titles(), ['Zasięg państwa (klik)', 'Pokaż trasy handlowe (klik)']);
+  assert.deepEqual(titles(), ['Zasięg państwa (klik)', 'Pokaż trasy handlowe (klik)']); // i18n-allow: expected Polish UI tooltips
   await choose('en');
   assert.deepEqual(titles(), ['State range (click)', 'Show trade routes (click)']);
   await choose('pl');
-  assert.deepEqual(titles(), ['Zasięg państwa (klik)', 'Pokaż trasy handlowe (klik)']);
+  assert.deepEqual(titles(), ['Zasięg państwa (klik)', 'Pokaż trasy handlowe (klik)']); // i18n-allow: expected Polish UI tooltips
 });
 
 test('without a working 3D window there are no buttons for its layers', async () => {
