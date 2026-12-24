@@ -286,6 +286,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 66. I18N-PANELE-MONTAZ — [HAIKU/high] ponowny pomiar znacznikiem (narzędzie z poz. 43) paneli miasta, imperium, dyplomacji i nauki po ich podłączeniu w main.ts. ⏸ po montażu paneli
 67. I18N-CITY-ATTACK-LOCALES — [HAIKU/high] przenieść src-tauri/frontend-v2/src/i18n/{pl,en}/city-attack.ftl do locales/{pl,en}/ (z D2-44), z ładowaniem i testem zgodności kluczy; teksty bez zmian. ⏸ po scaleniu D2-44 na wip.
 68. I18N-LISTA-ARMII — [HAIKU/high] lista armii pokazuje surowe identyfikatory typów jednostek („wojownik”, „lucznik”) w PL i EN (src/controller/cameraFocusPanels.ts:126-131, src/ui/armyListHud.ts:215): nazwy z danych gry w PL, tłumaczenia w EN, nieznany typ bez zmian. Przy okazji uwagi F3–F5 z Final Control r5 poz. 43. ⏸ po poz. 43
+69. CI-FRONTEND-SCIEZKI — [HAIKU/high] (zgłoszenie D2) wyzwalacze frontend-v2.yml wymieniają 3 pliki z src-tauri/src/gpu3d/testdata/, a testy frontu czytają ich więcej (state-event, map-press, city-attack, siege-end): wpisać cały katalog testdata/**. Test, który czerwieni się, gdy test frontu czyta plik spoza `paths` (także z rust-port/engine/data). ⏸ po integracji poz. 56 (ten sam plik)
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
