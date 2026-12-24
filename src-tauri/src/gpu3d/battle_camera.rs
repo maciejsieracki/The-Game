@@ -196,7 +196,9 @@ mod tests {
         handle_cmd, test_battle, test_to_main, test_world, tick_frame, World,
     };
     use super::super::scene::SessionScene;
-    use super::super::{parse_input, WINDOW_LABEL};
+    use super::super::{
+        focus_inputs, parse_input, ui_window_inputs, UI_WINDOW_LABEL, WINDOW_LABEL,
+    };
     use super::*;
     use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
     use civ_renderer::battle::field::{BF_COLS, BF_ROWS};
@@ -392,12 +394,14 @@ mod tests {
 
     /// One step of `testdata/key-layouts.json`: DOM events with the `key` and
     /// `code` of several layouts. The node test `map3dInput.test.mjs` plays
-    /// `dom` on the real `input.js` and checks that it sends `sent`; the pan
-    /// directions were compared with the web in Chromium.
+    /// `dom` on the real `input.js` and checks that it sends `sent`,
+    /// `main.cameraKeys.test.mjs` on the real `main.ts` and checks `main`; the
+    /// pan directions were compared with the web in Chromium.
     #[derive(serde::Deserialize)]
     struct LayoutStep {
         dom: serde_json::Value,
         sent: Vec<serde_json::Value>,
+        main: Vec<serde_json::Value>,
         battle: (f64, f64),
         map: (f64, f64),
         #[serde(default)]
@@ -415,14 +419,26 @@ mod tests {
     }
 
     impl Window {
-        /// `sent` as `gpu3d_input` takes it; a copy for `main` stays out.
-        fn page(&mut self, step: &LayoutStep) {
+        /// The payloads of the window `sender` as `gpu3d_input` takes them; a
+        /// copy for `main` stays out.
+        fn page(&mut self, sender: &str, step: &LayoutStep) {
             use super::super::window_keys::MapKey;
-            for sent in &step.sent {
-                if MapKey::from_payload(WINDOW_LABEL, sent).is_none() {
-                    let input = parse_input(WINDOW_LABEL, sent.clone()).expect("accepted");
+            let from_main = sender == UI_WINDOW_LABEL;
+            for sent in if from_main { &step.main } else { &step.sent } {
+                if MapKey::from_payload(sender, sent).is_none() {
+                    let input = parse_input(sender, sent.clone()).expect("accepted");
                     self.cmd(LoopCmd::Input(input));
                 }
+            }
+        }
+
+        /// Closer, so that the field margin stops no move.
+        fn zoom_in(&mut self) {
+            for _ in 0..10 {
+                self.down("+");
+            }
+            for _ in 0..80 {
+                self.frame();
             }
         }
 
@@ -442,20 +458,15 @@ mod tests {
     #[test]
     fn keyboard_layouts_pan_the_battle_and_the_map_like_the_web() {
         let mut steps = 0;
-        for layout in layouts() {
+        let senders = [WINDOW_LABEL, UI_WINDOW_LABEL];
+        for (layout, sender) in layouts().iter().flat_map(|l| senders.map(|s| (l, s))) {
             let mut battle = Window::in_battle();
-            // Closer, so that the field margin stops no move.
-            for _ in 0..10 {
-                battle.down("+");
-            }
-            for _ in 0..80 {
-                battle.frame();
-            }
+            battle.zoom_in();
             let mut map = Window::new();
             for (i, step) in layout.steps.iter().enumerate() {
-                let what = format!("{} {i}: {}", layout.name, step.dom);
+                let what = format!("{sender} {} {i}: {}", layout.name, step.dom);
                 let before = battle.cam();
-                battle.page(step);
+                battle.page(sender, step);
                 close(
                     battle.cam().dist_target,
                     before.dist_target * 0.88_f64.powi(-step.zoom),
@@ -468,12 +479,12 @@ mod tests {
                     ((cam.target.z - before.target.z) / s).round(),
                 );
                 assert_eq!(moved, step.battle, "battle: {what}");
-                map.page(step);
+                map.page(sender, step);
                 assert_eq!(map.map_move(), step.map, "map: {what}");
                 steps += 1;
             }
         }
-        assert!(steps > 100, "{steps}");
+        assert!(steps > 200, "{steps}");
     }
 
     /// A battle opens and closes at any moment of the key session: the map
@@ -483,7 +494,10 @@ mod tests {
     fn no_key_stays_held_over_the_start_and_the_end_of_a_battle() {
         let dto = battle_dto(false, "atk");
         let mut w = Window::new();
-        for layout in layouts().iter().filter(|l| l.steps.len() <= 10) {
+        let senders = [WINDOW_LABEL, UI_WINDOW_LABEL];
+        let layouts = layouts();
+        let short = layouts.iter().filter(|l| l.steps.len() <= 10);
+        for (layout, sender) in short.flat_map(|l| senders.map(|s| (l, s))) {
             let n = layout.steps.len();
             for open in 0..=n {
                 for shut in open..=n {
@@ -501,10 +515,10 @@ mod tests {
                             Some(last) if !fighting => layout.steps[last].map,
                             _ => (0.0, 0.0),
                         };
-                        let what = format!("{} {open}..{shut} at {i}", layout.name);
+                        let what = format!("{sender} {} {open}..{shut} at {i}", layout.name);
                         assert_eq!(w.map_move(), held, "{what}");
                         if let Some(step) = layout.steps.get(i) {
-                            w.page(step);
+                            w.page(sender, step);
                         }
                     }
                     w.battle(Some(&dto));
@@ -513,6 +527,53 @@ mod tests {
                     w.battle(None);
                 }
             }
+        }
+    }
+
+    /// One step of `testdata/main-keys.json`, see `mod.rs`.
+    #[derive(serde::Deserialize)]
+    struct FocusStep {
+        window: String,
+        event: String,
+        sent: Option<serde_json::Value>,
+        pan: (f64, f64),
+        /// Pan of a battle; `None` = like the map (`pan`).
+        battle: Option<(f64, f64)>,
+    }
+
+    /// The keys of both windows with the focus going from one to the other in a
+    /// battle: pressed in one and released in the other, no key stays held.
+    #[test]
+    fn keys_of_both_windows_pan_the_battle_like_the_web() {
+        let steps: Vec<FocusStep> =
+            serde_json::from_str(include_str!("testdata/main-keys.json")).expect("fixture");
+        let mut w = Window::in_battle();
+        w.zoom_in();
+        let map = w.map_camera();
+        for (i, step) in steps.iter().enumerate() {
+            let what = format!("step {i}: {} {} {:?}", step.window, step.event, step.sent);
+            let inputs = match (step.event.as_str(), step.window.as_str()) {
+                ("focus", UI_WINDOW_LABEL) => ui_window_inputs(&tauri::WindowEvent::Focused(true)),
+                ("focus", _) => focus_inputs(true, true),
+                _ => {
+                    let sent = step.sent.iter().cloned();
+                    sent.map(|p| parse_input(&step.window, p).expect(&what))
+                        .collect()
+                }
+            };
+            for input in inputs {
+                w.cmd(LoopCmd::Input(input));
+            }
+            let before = w.cam();
+            w.frame();
+            let cam = w.cam();
+            let s = self::step(cam.dist, H);
+            let moved = (
+                ((cam.target.x - before.target.x) / s).round(),
+                ((cam.target.z - before.target.z) / s).round(),
+            );
+            assert_eq!(moved, step.battle.unwrap_or(step.pan), "{what}");
+            assert_eq!(w.map_camera(), map, "the map moved: {what}");
         }
     }
 
@@ -891,44 +952,75 @@ mod tests {
         i > 0 && case.steps[i - 1].event == "finish"
     }
 
-    /// Pressed on the map, then a battle comes and goes with the button down:
-    /// the map stands still and does not jump to the cursor.
+    /// One step of `testdata/map-drag.json`. The node test
+    /// `map3dInput.test.mjs` plays `dom` on the real `input.js` and checks that
+    /// it sends `sent`; `map` comes from the web `CameraController` and was
+    /// compared with Chromium (the header of `gen-map-drag.cjs`).
+    #[derive(serde::Deserialize)]
+    struct DragStep {
+        event: String,
+        sent: Option<serde_json::Value>,
+        battle: Option<bool>,
+        /// Way of the target since the start and the distance.
+        map: [f64; 3],
+    }
+
+    #[derive(serde::Deserialize)]
+    struct DragCase {
+        name: String,
+        dpr: f64,
+        steps: Vec<DragStep>,
+    }
+
+    /// Web `render/camera.ts:225-228`: the press is taken on the canvas of the
+    /// map, moves and the release on the `window`. A drag begun on the map goes
+    /// on under a battle until its release and never moves the battle.
     #[test]
-    fn a_drag_of_the_map_ends_when_a_battle_opens() {
-        for release_in_battle in [true, false] {
+    fn a_drag_of_the_map_goes_on_under_a_battle_like_the_web() {
+        let cases: Vec<DragCase> =
+            serde_json::from_str(include_str!("testdata/map-drag.json")).expect("fixture");
+        let mut dragged_in_battle = 0;
+        for case in cases {
             let mut w = Window::new();
-            let start = w.map_camera();
-            w.mouse("mouseDown", 0, 640.0, 400.0);
-            w.move_to(600.0, 400.0);
-            w.move_to(560.0, 400.0);
-            w.frame();
-            let dragged = w.map_camera();
-            assert_ne!(dragged, start, "the map is dragged");
-            w.battle(Some(&battle_dto(false, "atk")));
-            w.move_to(500.0, 300.0);
-            w.frame();
-            w.move_to(200.0, 700.0);
-            w.frame();
-            // The press was not in the battle: no drag of the field.
-            w.at(START.0, START.1);
-            if release_in_battle {
-                w.mouse("mouseRelease", 0, 200.0, 700.0);
+            w.page_size((1280.0, 800.0), case.dpr);
+            let start = w.rig.focus_state().expect("camera");
+            assert_eq!(start.dist.to_bits(), 30.0_f64.to_bits());
+            // Cases with a press or a key of the battle itself.
+            let battle_moves = [
+                "pressed in the battle",
+                "a new press",
+                "wheel and keys",
+                "the right",
+            ]
+            .iter()
+            .any(|own| case.name.starts_with(own));
+            let mut last = [0.0, 0.0, 30.0];
+            for (i, step) in case.steps.iter().enumerate() {
+                let what = format!("{} @{} {i}: {}", case.name, case.dpr, step.event);
+                match (step.event.as_str(), step.battle) {
+                    ("frame", _) => {
+                        w.frame();
+                    }
+                    (_, Some(true)) => w.battle(Some(&battle_dto(false, "atk"))),
+                    (_, Some(false)) => w.battle(None),
+                    _ => w.send(step.sent.as_ref().expect("sent")),
+                }
+                let now = w.rig.focus_state().expect("camera");
+                let got = [now.x - start.x, now.z - start.z, now.dist];
+                for (got, web) in got.iter().zip(step.map) {
+                    assert!((got - web).abs() < 1e-9, "{what}: {got} != {web}");
+                }
+                if let Some(battle) = test_battle(&mut w.world).camera() {
+                    if !battle_moves {
+                        close(battle.target.x, START.0);
+                        close(battle.target.z, START.1);
+                    }
+                    dragged_in_battle += usize::from(step.map != last);
+                }
+                last = step.map;
             }
-            w.battle(None);
-            w.frame();
-            for x in [210.0, 300.0, 900.0] {
-                w.move_to(x, 500.0);
-                w.frame();
-                assert_eq!(w.map_camera(), dragged, "{release_in_battle} {x}");
-            }
-            w.mouse("mouseRelease", 0, 900.0, 500.0);
-            // The next drag of the map works.
-            w.mouse("mouseDown", 0, 640.0, 400.0);
-            w.move_to(600.0, 400.0);
-            assert_eq!(w.map_camera(), dragged, "the first move arms the drag");
-            w.move_to(590.0, 400.0);
-            assert_ne!(w.map_camera(), dragged);
         }
+        assert!(dragged_in_battle > 10, "{dragged_in_battle}");
     }
 
     /// Pressed in a battle that ends or is replaced before the release.
