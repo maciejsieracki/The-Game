@@ -709,7 +709,8 @@ fn pair_key_str(p: CivilizationPair) -> String {
     format!("{}-{}", p.first.get(), p.second.get())
 }
 
-fn read_pair_meta(
+/// Odczyt `diplomacyPairMeta` z `opaque` (wspolny dla krokow D1-D7 i skutkow wojny z hamulca).
+pub(crate) fn read_pair_meta(
     war: &WarTurnState,
 ) -> Result<BTreeMap<CivilizationPair, PairMetaWeb>, WarTurnError> {
     let mut out = BTreeMap::new();
