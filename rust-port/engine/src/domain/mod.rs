@@ -223,6 +223,7 @@ pub mod turn_economy_territory;
 pub mod turn_economy_tick;
 pub mod turn_economy_upkeep;
 pub mod turn_economy_wire;
+pub mod turn_events_view;
 pub mod turn_war_dipl_steps;
 pub mod turn_war_epoch;
 pub mod turn_war_inputs;
