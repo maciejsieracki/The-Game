@@ -392,7 +392,7 @@ test('map: every Cargo.toml crate of the repo has a crate entry and existing gat
   }
 });
 
-test('map: every gate is used, every reference exists, nothing runs in gra/', () => {
+test('map: every gate is used, every reference exists, no gate runs in gra/ or builds it (npm run build/dev)', () => {
   const used = new Set();
   for (const rule of map.reguly) {
     for (const gate of rule.bramki) {
@@ -415,7 +415,7 @@ test('map: every gate is used, every reference exists, nothing runs in gra/', ()
     assert.ok(!String(gate.katalog ?? '.').startsWith('gra'), `gate ${name} runs in gra/`);
     assert.ok(gate.polecenia.length > 0, `gate ${name} has no commands`);
     for (const argv of gate.polecenia) {
-      assert.ok(!argv.join(' ').includes('gra/'), `gate ${name} touches gra/`);
+      // Reading gra/ through git archive (read-only, as frontend-v2.yml does) is allowed; build and dev are not (R-PROC-AUTOBOT §9 pkt 1).
       assert.ok(!argv.join(' ').match(/npm run (build|dev)\b/), `gate ${name} runs npm build or dev`);
     }
   }
@@ -705,8 +705,8 @@ test('plan: only code files without gate are listed for the summary; documentati
   assert.deepEqual(plan.codeWithoutGate, [code]);
 });
 
-test('K6: the frontend typecheck gate declares npm, so a missing npm is not checked, never red', () => {
-  assert.deepEqual(map.bramki['frontend-v2-typecheck'].narzedzia, ['npm']);
+test('K6: the frontend fast gate declares npm, so a missing npm is not checked, never red', () => {
+  assert.deepEqual(map.bramki['frontend-v2-szybkie'].narzedzia, ['npm']);
 });
 
 test('repository: real Cargo graph contains the path dependencies seen in the manifests', () => {
@@ -742,6 +742,121 @@ test('frontend-v2.yml: the paths guard gate is selected for the workflow file an
 
 test('frontend-v2.yml: the paths guard gate is a local gate of the workflow entry of the map', () => {
   assert.ok(map.workflowy['frontend-v2.yml'].lokalne.includes('frontend-ci-sciezki-testy'));
+});
+
+// Frontend local gates (R-CLAUDE-D5-BRAMKI-FRONTEND-I18N-20261224). The fast gate runs the steps of frontend-v2.yml
+// that need no browser, in dispatch order (not CI order); the node test gate is long (about 2 minutes) and runs only with --pelne.
+const FRONTEND_CI_PINS = [
+  '86d510c667268880414d693532ca012c9310589e',
+  '9b019a7d89090c7491a4c2ad75278a7a60d42a90',
+  'dde5e90348c6d85d5530888bac4f68c939689c6c',
+  'edb8fb56115e9dec0a58614dfb23ca6173d60c9a',
+  '07d2fbd72f758705f8e1d59cc4968027ffbafe75',
+];
+
+test('B1: the fast frontend gate runs typecheck, typecheck:harness, check, harness:i18n and its mutations, in dispatch order', () => {
+  const gate = map.bramki['frontend-v2-szybkie'];
+  assert.equal(gate.szybka, true);
+  assert.deepEqual(gate.polecenia, [
+    ['npm', 'run', 'typecheck'],
+    ['npm', 'run', 'typecheck:harness'],
+    ['npm', 'run', 'check'],
+    ['npm', 'run', 'harness:i18n'],
+    ['npm', 'run', 'harness:i18n:mutate'],
+  ]);
+});
+
+test('B1: a change of frontend or locales selects the fast frontend gate and the long node test gate', () => {
+  for (const file of ['src-tauri/frontend-v2/src/main.ts', 'locales/pl/common.ftl']) {
+    const plan = planGates([file], map, realGraph);
+    const fast = plan.gates.filter((g) => g.szybka).map((g) => g.nazwa);
+    const long = plan.gates.filter((g) => !g.szybka).map((g) => g.nazwa);
+    assert.ok(fast.includes('frontend-v2-szybkie'), `${file}: fast gates ${fast.join(', ')}`);
+    assert.ok(long.includes('frontend-v2-testy-node'), `${file}: long gates ${long.join(', ')}`);
+  }
+});
+
+test('B1: the node test gate finds the same test files as frontend-v2.yml, without the guard file that has its own gate', () => {
+  const script = map.bramki['frontend-v2-testy-node'].polecenia[0][2];
+  const yml = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'frontend-v2.yml'), 'utf8');
+  assert.ok(yml.includes("find src tools -name '*.test.mjs' | sort"), 'frontend-v2.yml finds the test files with this command');
+  assert.ok(script.includes("find src tools -name '*.test.mjs'"), script);
+  assert.ok(script.includes("grep -v '^tools/check-frontend-ci-paths[.]test[.]mjs$'"), script);
+  assert.ok(script.includes('node --test'), script);
+});
+
+test('B1: the newgame-rust-path gate reads the pin from the repository root, runs the harness with --pin-dir, and never builds gra/', () => {
+  const gate = map.bramki['frontend-v2-newgame-rust-path'];
+  assert.equal(gate.szybka, true);
+  assert.deepEqual(gate.wymagaObiektowGit, ['edb8fb56115e9dec0a58614dfb23ca6173d60c9a']);
+  assert.equal(gate.polecenia.length, 1);
+  const script = gate.polecenia[0][2];
+  assert.equal(gate.polecenia[0][0], 'bash');
+  assert.ok(script.includes('git -C "$root" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data'), script);
+  assert.ok(script.includes('mktemp -d'), script);
+  assert.ok(script.includes('npm run harness:newgame-rust-path -- --pin-dir "$pin_dir"'), script);
+  assert.ok(!/npm run (build|dev)\b/.test(script), script);
+});
+
+test('B1: the newgame-rust-path gate is a local gate of frontend-v2.yml and is selected by every rule that selects the fast frontend gate', () => {
+  assert.ok(map.workflowy['frontend-v2.yml'].lokalne.includes('frontend-v2-newgame-rust-path'));
+  const selecting = map.reguly.filter((r) => r.bramki.includes('frontend-v2-szybkie'));
+  assert.ok(selecting.length >= 3, `rules selecting the fast frontend gate: ${selecting.length}`);
+  for (const rule of selecting) {
+    assert.ok(rule.bramki.includes('frontend-v2-newgame-rust-path'), `rule "${rule.opis}" misses frontend-v2-newgame-rust-path`);
+  }
+});
+
+test('B4: the web pins of both frontend gates are the pins fetched by frontend-v2.yml', () => {
+  const yml = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'frontend-v2.yml'), 'utf8');
+  const loop = yml.match(/for pin in ([\s\S]*?); do/);
+  assert.ok(loop, 'frontend-v2.yml has the pin loop');
+  const pins = [...loop[1].matchAll(/[0-9a-f]{40}/g)].map((m) => m[0]);
+  assert.deepEqual(pins, FRONTEND_CI_PINS);
+  assert.deepEqual(map.bramki['frontend-v2-szybkie'].wymagaObiektowGit, pins);
+  assert.deepEqual(map.bramki['frontend-v2-testy-node'].wymagaObiektowGit, pins);
+});
+
+test('B3: a missing web pin object is not checked, with the fetch command; never green', () => {
+  const ctx = { root: REPO_ROOT, baseSha: 'HEAD', cargoTarget: () => '/unused' };
+  const result = runGate({
+    wymagaObiektowGit: ['0000000000000000000000000000000000000001'],
+    podpowiedz: 'cd src-tauri/frontend-v2 && npm ci',
+    polecenia: [[process.execPath, '-e', 'process.exit(0)']],
+  }, ctx);
+  assert.equal(result.status, 'NIE SPRAWDZONO');
+  assert.ok(result.powod.includes('git fetch --no-tags --depth=1 origin'), result.powod);
+  assert.ok(result.powod.includes('npm ci'), result.powod);
+});
+
+test('B3: missing node_modules is not checked, and the reason says to run npm ci', () => {
+  const ctx = { root: REPO_ROOT, baseSha: 'HEAD', cargoTarget: () => '/unused' };
+  const result = runGate({
+    wymagaSciezek: ['src-tauri/frontend-v2/no-such-node_modules'],
+    podpowiedz: 'cd src-tauri/frontend-v2 && npm ci',
+    polecenia: [['true']],
+  }, ctx);
+  assert.equal(result.status, 'NIE SPRAWDZONO');
+  assert.ok(result.powod.includes('npm ci'), result.powod);
+});
+
+test('B5: a mixed change runs each command once: no command repeats across the selected gates', () => {
+  const files = [
+    'src-tauri/frontend-v2/src/main.ts',
+    'src-tauri/frontend-v2/tools/check-frontend-ci-paths.test.mjs',
+    'locales/pl/common.ftl',
+  ];
+  const plan = planGates(files, map, realGraph);
+  const names = plan.gates.map((gate) => gate.nazwa);
+  assert.equal(new Set(names).size, names.length, names.join(', '));
+  const seen = new Map();
+  for (const gate of plan.gates) {
+    for (const argv of gate.polecenia) {
+      const key = `${gate.katalog ?? '.'} :: ${argv.join(' ')}`;
+      assert.ok(!seen.has(key), `${key} is selected by ${seen.get(key)} and ${gate.nazwa}`);
+      seen.set(key, gate.nazwa);
+    }
+  }
 });
 
 // B7: the local i18n gate passes the same mode, zero base, fallback and work-branch candidates as the
