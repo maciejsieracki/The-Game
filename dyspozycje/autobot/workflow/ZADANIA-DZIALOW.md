@@ -46,6 +46,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 37. WZGORZE-KRAWEDZ-KADRU — [OPUS/low] w scenie general_ring_far przy lewej krawędzi kadru web rysuje bryłę wzgórza, a port płaski heks: przyczyna i naprawa (znalezisko D1-28).
 38. TABLICZKA-ODBLASK — [OPUS/low] tło, paski i ramka tabliczki jednostki bez słabego odblasku światła, który web ma na tym samym materiale: pomiar i parytet (znalezisko D1-28); zmieni istniejące klatki.
 39. PIERSCIEN-TRASA-KOLEJNOSC — [OPUS/low] na płaskim lądzie pierścień zaznaczenia i trasa rysują się w porcie w odwrotnej kolejności niż w webie (11 px medium, 13 px high; znalezisko D1-8): pozycja sortowania w f64; razem z poz. 15.  ⏸ razem z poz. 15
+40. OKNO-NAKLADKI — [OPUS/low] okno map3d ma rysować jak web: szlaki handlowe, zasięg kultury i religii, okolicę miasta z plonami i pola robotników; MapScene ma gotowe grupy, brakuje eksportu do listy okna (znalezisko D1-23, zgoda orkiestratora 2026-12-24). Etykiety jednostek = poz. 27, obozy barbarzyńców czekają na pole w DTO (D3/D6).
 
 ## D2 OKNO (src-tauri/src/gpu3d/**, frontend-v2 tylko wywołania 3D)
 
