@@ -40,3 +40,20 @@ exit=0
 
 $ git diff --check (working tree)
 exit=0
+
+## KOREKTA R2 (Operator r2): bramka angielskiego kodu, z --base i bez
+HEAD przy pomiarze: 35788571a9e2aad75ea42fdc3dcdb346ba426c41 (korekta R2 zmienia tylko dyspozycje/, kod bez zmian)
+
+$ node tools/i18n/check-new-code-en.mjs --head HEAD --mode error   # komenda z dispatchu, bez --base
+error: --base is required (or LANG_LINT_BASE)
+exit=2
+
+$ node tools/i18n/check-new-code-en.mjs --base d86cc2de092a1414e03ceed181b736e68ca9fa9f --head HEAD --mode error
+new-code-en: 0 hit(s); 436 in-scope added line(s) in 3 file(s) checked; moved 0; web-citations 0; allowed 0; mode=error
+exit=0
+
+$ cd src-tauri/frontend-v2 && node --test tools/i18n-unused-keys.test.mjs   # korekta R2, kod bez zmian
+# tests 11
+# pass 11
+# fail 0
+exit=0

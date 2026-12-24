@@ -13,7 +13,7 @@ ZMIANY/COMMIT:
   - src-tauri/frontend-v2/tools/i18n-keys.mjs: jedna zmiana, `translatorNames` wyeksportowana; zachowanie bez zmian.
   - dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-KLUCZE-NIEUZYWANE-20261224/keys.tsv (klasy c, d, e; 410 wierszy), prefixes.tsv (215 prefiksów), unexplained-calls.tsv (150 wywołań tłumacza bez wyjaśnionego prefiksu).
 - Nie zmieniano: locales/, src/, gra/, workflow, mapy bramek, istniejących testów, Rust. Brak git add -A.
-- Ten raport leży w worktree bez commitu (żeby nie zmieniać SHA).
+- Ten raport był untracked do commita 35788571a; od tamtego commita jest w repo (korekta R2).
 - Worktree tematu zachowany. node_modules w src-tauri/frontend-v2 (npm ci, 53 pakiety; katalog gitignorowany).
 
 TESTY:
@@ -69,3 +69,9 @@ RUNDY: 1/5. Wynik PASS-WITH-NOTES; kolejna bramka wymagana.
 NASTĘPNY KROK: Evaluator (11-evaluator-r1.md) na commicie 0461901a2676e4fd532f54ae795f7a8496b99c06 w worktree wt-klucze-nieuzywane; potem Obrona i Final Control. Integracja wyłącznie orkiestratora po Final Control.
 
 DEPLOY/PUSH: NIE WYKONANO.
+
+## KOREKTA R2 (Operator, runda 2)
+
+- 11-evaluator-r1.md: dla tego tematu nie istnieje (ani w worktree, ani w indeksie, ani w historii; pliki o tej nazwie są tylko w runs innych tematów). Operator nie pisze raportu Evaluatora, więc brak jest jawny i nie jest uzupełniany. Szczegóły: 12-obrona-r1.md, KOREKTA R2, punkt 1.
+- Panele niepodłączone do gry (dispatch U6, „zostają”): ich klucze są klasy a. Narzędzie nie wyodrębnia ich w proposal(). Do usunięcia: klasa e (1 klucz, ttvw-zelazo). Do ręcznego sprawdzenia: klasa d (3 klucze). Szczegóły: 12-obrona-r1.md, punkt 4.
+- Bramka check-new-code-en wymaga --base; bez niego kod wyjścia to 2. Poprawna komenda i wynik: gates-obrona-r1.txt, sekcja KOREKTA R2.
