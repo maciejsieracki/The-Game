@@ -313,9 +313,9 @@ pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
         field: "cities[].badge kolejka produkcji",
         produced: "production = None: prodActive / prodPaused / resourceWarning = false, prodKind / prodId / \
                    prodItemName / prodCategoryLabel = null",
-        reason: "Rozbieznosc z webem: stan ma city_prod_by_city (kolejki AI i kolejka miasta przejeta przy \
-                 zdobyciu), a web pokazuje kolejke kazdego miasta (getProduction, main.ts:2984, :3451). Gracz nie \
-                 ma jeszcze komend kolejki (D6-29), wiec plakietka jest podlaczana w calosci w D3-31",
+        reason: "Rozbieznosc z webem: web pokazuje kolejke kazdego miasta (getProduction, main.ts:2984, :3451). \
+                 Stan niesie, podlaczenie: D3-31 (city_prod_by_city: kolejki AI, kolejka miasta przejetego przy \
+                 zdobyciu i kolejka gracza z komend D6-29a)",
         absent: &[],
     },
     RenderFrameGap {
@@ -365,23 +365,24 @@ pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
     },
     RenderFrameGap {
         field: "overlays.buildHighlight zrodla spoza stanu",
-        produced: "wonderBuildSites = [], hexClearingStates = {}, pendingImprovementsTurn = [], \
-                   tradeRouteKonUnlocked = false; nakladka tylko Brak / Las (nakladki zloz zawsze puste); teren \
-                   tylko z 4 rodzajow PlayableTerrain",
-        reason: "stan nie ma budow cudow w toku, wycinki lasu, cofalnych budow tej tury ani grantow tras \
-                 handlowych; web w takim stanie daje te same wejscia (main.ts:5199-5205, :16293-16325). Zloza \
-                 (hex.zloze) i rzeki pochodza z map.features. Rozbieznosc z webem: stan nie ma zloz zapisanych w \
+        produced: "wonderBuildSites = [], tradeRouteKonUnlocked = false; nakladka tylko Brak / Las (nakladki zloz \
+                   zawsze puste); teren tylko z 4 rodzajow PlayableTerrain",
+        reason: "stan nie ma budow cudow w toku ani grantow tras handlowych; web w takim stanie daje te same \
+                 wejscia (main.ts:5199-5205, :16293-16325). Wycinki w toku i cofalne budowy tej tury (D6-21) \
+                 przychodza z PlayableGame (session_render_frame, ImprovementTurnKeys); build_render_frame z samego \
+                 stanu daje puste. Zloza (hex.zloze) i rzeki pochodza z map.features. Rozbieznosc z webem: stan nie ma zloz zapisanych w \
                  nakladce (Nakladka.Zloze*, D4-21 i D3-29) ani pelnego terenu (plytkie morze = woda, gory = \
                  wzgorza, las zakrywa wzgorze; D4-7), wiec web na pelnym terenie wskazuje inne heksy, np. \
                  glinianka 118 zamiast 72, warzelnia soli 72 zamiast 10 (Standardowy, seed 42)",
-        absent: &[
-            "wonder_build",
-            "clearing",
-            "pending_improvement",
-            "trade_route",
-            "overlay",
-            "nakladka",
-        ],
+        absent: &["wonder_build", "trade_route", "overlay", "nakladka"],
+    },
+    RenderFrameGap {
+        field: "hexState[] wycinka w toku",
+        produced: "heks lasu bez znaku wycinki (HexDynDto nie ma takiego pola)",
+        reason: "Rozbieznosc z webem: web stawia na heksie model wyrebu na czas wycinki (spawnClearingMesh, \
+                 main.ts:16958-16973, :16982). Stan niesie, podlaczenie: D3-2 (PlayableGame::hex_clearing, D6-21; \
+                 dzis zasila tylko overlays.buildHighlight)",
+        absent: &[],
     },
     RenderFrameGap {
         field: "overlays.workerFields wybor pol miasta",
