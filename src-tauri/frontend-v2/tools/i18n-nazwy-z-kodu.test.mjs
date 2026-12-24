@@ -63,4 +63,8 @@ test('K2: patterns detect code names and do not catch Polish inflection or abbre
   assert.deepEqual(codeNamesIn('Silnik zwrócił mapę { $width } × { $height }'), []);
   assert.deepEqual(codeNamesIn('Skarbiec += Σ pieniądz netto'), ['assign']);
   assert.deepEqual(codeNamesIn('pula −= próg, pula ×= zachowanie'), ['assign']);
+  assert.deepEqual(codeNamesIn('Uruchom aplikację Tauri.'), ['word']);
+  assert.deepEqual(codeNamesIn('Tryb MOCK nie zastępuje zwykłego startu.'), ['word']);
+  assert.deepEqual(codeNamesIn('nieznany błąd (odrzucone null/undefined)'), ['word']);
+  assert.deepEqual(codeNamesIn('(brak hooka silnika)'), ['word']);
 });

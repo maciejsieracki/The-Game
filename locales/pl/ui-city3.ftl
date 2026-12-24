@@ -638,7 +638,7 @@ k09a-rerender-zarzadca-automatyczny = Zarządca automatyczny —
 k09a-rerender-podzial-daninalbl-i-zamoznosc = Podział { $daninaLbl } i zamożność — suwaki Skarb / Nauka / Zamożność
 
 # src/ui/cityPanel/k09a-tabs.ts
-k09a-tabs-podzial-pracy-niedostepny-brak = Podział pracy niedostępny (brak hooka silnika).
+k09a-tabs-podzial-pracy-niedostepny-brak = Podział pracy niedostępny (silnik jeszcze tego nie obsługuje).
 k09a-tabs-brak-danych-spoleczenstwa = Brak danych społeczeństwa
 k09a-tabs-brak-danych-zdrowia = Brak danych zdrowia
 k08b-owned-cegielnia = Cegielnia
