@@ -75,3 +75,11 @@ Kierunek rundy 2 przyjęty, 45 tłumaczeń przeczytanych, bez uwag. Do domknięc
 - P7: klasa f a dostępy przez `any` (5%): wypisz te miejsca w plikach osiągalnych i potwierdź, że nie czytają pól klasy f.
 - repin-ui3b: porównaj zbiór 37 różnic z bazą, nie tylko liczbę.
 Pisownia EN brytyjska w nowych tekstach (Labour, Defence).
+
+## DOPISEK DZIAŁU — runda 4 (2026-12-24)
+Runda 3 przyjęta. Dział przeczytał 137 tłumaczeń. Zostaje tylko:
+- Q1 (błędy tłumaczenia): „obleczenie” to literówka w danych (oblężenie), nie „encirclement”: `data-matrix-param-walka_atak_obleczenie` = „Combat · attack · siege”, `…walka_obrona_obleczenie` = „Combat · defence · siege”. `kult_slonca_inti` = „Cult of the Sun (Inti)”. Literówki w danych PL nie poprawiaj (zgodność z webem); wpisz ją na listę K3 dla D3/D6.
+- Q2 (rivalsPanel, trzeci panel): w EN przetłumacz etykietę bez zmian w Rust. Etykieta to części rozdzielone „ · ” (display-names-params.json): część równa nazwie cywilizacji z civs.json → `data-civ-name-*` (ten sam klucz co kreator); ostatnia część równa „miasto-państwo”, tylko gdy isCityState → nowy klucz w locales/en/data.ftl („city-state”); nazwa miasta i każda nieznana część bez zmian. To samo dla `startPlan.aiOwners[].displayName`. PL znak w znak bez zmian; wielkość i kolejność części bez zmian. Popraw opis na górze pliku („front używa label 1:1”). Helper cywilizacji wspólny z kreatorem, bez kopiowania.
+- Q3: test w zestawie `node --test`: EN „Sparta · Greeks · city-state”, PL „Sparta · Grecy · miasto-państwo”, nieznana cywilizacja i etykieta bez separatora pokazują tekst z silnika; po przełączeniu języka panel się przerysowuje. Mutacja czerwieni.
+- Q4: rivalsPanel i CivOption.religia dopisz do tabeli jako pozycje spoza inwentarza, z klasą.
+Bramki K6 jak dotąd. Nic nie wymaga decyzji właściciela; po Q1–Q4 status PASS lub PASS-WITH-NOTES.
