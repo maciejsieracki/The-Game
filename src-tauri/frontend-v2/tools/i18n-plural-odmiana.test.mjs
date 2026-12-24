@@ -362,11 +362,14 @@ const ROWS = [
       '+22 Handlu (2 z budynkiem) — już w brutto powyżej',
       '+25 Handlu (2 z budynkiem) — już w brutto powyżej'],
     en: ['+1 Trade (2 with a building) — already in gross above', '+2 Trade (2 with a building) — already in gross above'] },
+  { key: 'edpl-budynki-licznik', args: (n) => ({ count: d(n), countNum: n }),
+    pl: ['0 budynków', '1 budynek', '2 budynki', '5 budynków', '12 budynków', '21 budynków', '22 budynki', '25 budynków', '1.5 budynków'],
+    en: ['1 building', '2 buildings'] },
 ];
 
-test('K1: 55 klucze (53 pozycje listy + 2 klucze premii, zarzut 1 obrony r5), pl: 0, 1, 2, 5, 12, 21, 22, 25 i ułamek 1.5 (tam, gdzie wywołanie go dopuszcza) daje oczekiwany pełny tekst (prawdziwy @fluent/bundle, locales/pl)', () => {
-  assert.equal(ROWS.length, 55, 'lista ma 53 pozycje (55 minus dwa klucze gainslots przywrócone do bazy, W2) i 2 klucze premii (poza listą)');
-  assert.equal(new Set(ROWS.map((r) => r.key)).size, 55, 'klucze są różne');
+test('K1: 56 klucze (53 pozycje listy + 2 klucze premii + licznik budynków przy kosztach, R-CLAUDE-D5-I18N-EN-PRZEGLAD-2), pl: 0, 1, 2, 5, 12, 21, 22, 25 i ułamek 1.5 (tam, gdzie wywołanie go dopuszcza) daje oczekiwany pełny tekst (prawdziwy @fluent/bundle, locales/pl)', () => {
+  assert.equal(ROWS.length, 56, 'lista ma 53 pozycje (55 minus dwa klucze gainslots przywrócone do bazy, W2), 2 klucze premii (poza listą) i licznik budynków (EN-PRZEGLAD-2)');
+  assert.equal(new Set(ROWS.map((r) => r.key)).size, 56, 'klucze są różne');
   for (const row of ROWS) {
     const samples = row.fraction === false ? PL_SAMPLES.slice(0, -1) : PL_SAMPLES;
     assert.equal(row.pl.length, samples.length, `${row.key}: liczba wierszy pl`);
@@ -376,7 +379,7 @@ test('K1: 55 klucze (53 pozycje listy + 2 klucze premii, zarzut 1 obrony r5), pl
   }
 });
 
-test('K4: 55 klucze, en: 1 i 2 daje oczekiwany pełny tekst (prawdziwy @fluent/bundle, locales/en)', () => {
+test('K4: 56 klucze, en: 1 i 2 daje oczekiwany pełny tekst (prawdziwy @fluent/bundle, locales/en)', () => {
   for (const row of ROWS) {
     assert.equal(row.en.length, 2, `${row.key}: dwa wiersze en`);
     [1, 2].forEach((n, i) => {
@@ -412,7 +415,7 @@ const PORT_ONLY_K3 = {
   },
 };
 
-test('K3: zapis liczby bez zmian dla 55 kluczy: 1000, 12345 i 1.5 — napis liczby przed (web) i po (port) jest identyczny', () => {
+test('K3: zapis liczby bez zmian dla 56 kluczy: 1000, 12345 i 1.5 — napis liczby przed (web) i po (port) jest identyczny', () => {
   for (const row of ROWS) {
     // "przed": the web text of the key (webValue) where the key has a plural entry; otherwise the hand-typed text.
     const web = DIVERGENCE.entries.find((e) => e.key === row.key && e.kind === 'plural');

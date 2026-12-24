@@ -1682,9 +1682,9 @@
       "src": "gra/src/ui/empireDetailPanel.ts",
       "webSha256": "e99cd3256c0c975262de0fe20d861edad1a6e16e9724909ebadd01b150fe7aa9",
       "webBytes": 275368,
-      "portSha256": "a7caa4273e1b7c7707d0259a51c610ae283a51c18ccb0cf12c2a5346be4f5c51",
-      "portBytes": 278680,
-      "onlyPortCount": 183,
+      "portSha256": "d116fe2cfd1095164a0b064cde435ab2b73166917d8a5ae145c249c1c1f62a0c",
+      "portBytes": 278554,
+      "onlyPortCount": 181,
       "onlyPort": [
         [
           "+",
@@ -1694,12 +1694,12 @@
         [
           "+",
           "/**",
-          "tekst_i18n"
+          "komentarze"
         ],
         [
           "+",
           "/**",
-          "tekst_i18n"
+          "komentarze"
         ],
         [
           "+",
@@ -1709,12 +1709,12 @@
         [
           "+",
           " */",
-          "tekst_i18n"
+          "komentarze"
         ],
         [
           "+",
           " */",
-          "tekst_i18n"
+          "komentarze"
         ],
         [
           "−",
@@ -1724,7 +1724,7 @@
         [
           "−",
           "import {",
-          "tekst_i18n"
+          "importy"
         ],
         [
           "+",
@@ -1944,17 +1944,17 @@
         [
           "+",
           "}",
-          "tekst_i18n"
+          "struktura_nawiasy"
         ],
         [
           "+",
           "}",
-          "tekst_i18n"
+          "struktura_nawiasy"
         ],
         [
           "+",
           "}",
-          "tekst_i18n"
+          "struktura_nawiasy"
         ],
         [
           "+",
@@ -2054,11 +2054,6 @@
         [
           "+",
           "    + 'doliczone addytywnie do Podatku tego miasta (nie wprost do skarbca — przechodzi jeszcze przez korupcję i podział suwakami Nauka/Skarb/Zamożność).';",
-          "tekst_i18n"
-        ],
-        [
-          "+",
-          "    ? `<span style=\"font-size:11px;color:#e07a7a;font-weight:600\">${utrzB} ${utrzB === 1 ? 'budynek' : (utrzB % 10 >= 2 && utrzB % 10 <= 4 && (utrzB % 100 < 12 || utrzB % 100 > 14)) ? 'budynki' : 'budynków'}</span>` : '';",
           "tekst_i18n"
         ],
         [
@@ -2324,11 +2319,6 @@
         [
           "−",
           "    + 'przez korupcję i podział suwakami Nauka/Skarb/Zamożność).';",
-          "tekst_i18n"
-        ],
-        [
-          "−",
-          "    ? `<span style=\"font-size:11px;color:#e07a7a;font-weight:600\">${utrzB} budynki</span>` : '';",
           "tekst_i18n"
         ],
         [
@@ -2605,15 +2595,15 @@
       "reason": {
         "tekst": "Port DOM z kopii weba (repin-ui3 portDomUI3C, pin 9b019a7d8): panel miast i imperium na katalogu, zapytaniach silnika i polach snapshotu P5.7.",
         "klasy": {
-          "komentarze": 46,
-          "tekst_i18n": 40,
-          "importy": 26,
+          "komentarze": 50,
+          "importy": 27,
           "katalog_staticCatalog": 12,
           "typy": 2,
           "kod_portu_lokalny": 6,
           "zapytanie_silnika": 4,
           "kopia_funkcji_z_pinu": 14,
-          "struktura_nawiasy": 3,
+          "struktura_nawiasy": 6,
+          "tekst_i18n": 30,
           "odczyt_pola_dto": 7,
           "wyrazenie_logiki_web": 21,
           "wywolanie_logiki_web": 2
@@ -2630,7 +2620,7 @@
           "odczyt_pola_dto": "ODCZYT POLA DTO: pola snapshotu P5.7 (zuzycieObywateliPerTyp, zuzycieObywateliPerTurn, wzrostProcentEff, tradeBaseIncome, magazynyCount, u.total) zamiast obliczeń sumy, wzrostu i zużycia w UI.",
           "wyrazenie_logiki_web": "WYRAŻENIE WEB: obliczenia w panelu webowym (np. floor(sumObyw × citizenRate), efektywny wzrost miasta głodującego, liczba Magazynów z capBase i capBonus, baza dochodu szlaków); w porcie wynik z pól snapshotu P5.7 albo z silnika.",
           "wywolanie_logiki_web": "WYWOŁANIE LOGIKI WEB: web wywołuje computeMiastaSummaryRow i resourceUsageTotal z game/*; port nie ma tych wywołań, bo wynik to pole summary lub total z DTO.",
-          "tekst_i18n": "TEKST I18N: fragment tekstu przeniesiony do locales/*.ftl z argumentem. R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: linie tej klasy różniące się od weba to składanie tekstu, czyli zdanie w jednym kluczu locales/*.ftl z argumentami (t()) zamiast łańcucha literałów; po odwróceniu nakładki treść PL jest znak w znak ta sama co przed zmianą (N2). R-CLAUDE-D5-I18N-EN-PRZEGLAD-2-20261224 (P3, jedna linia): licznik budynków w „utrzymanie” ma formę budynek/budynki/budynków przez valueLabel wg liczby (zamiast „1 budynki” z pinu); wartość PL zachowana, EN „building/buildings”."
+          "tekst_i18n": "TEKST I18N: fragment tekstu przeniesiony do locales/*.ftl z argumentem. R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: linie tej klasy różniące się od weba to składanie tekstu, czyli zdanie w jednym kluczu locales/*.ftl z argumentami (t()) zamiast łańcucha literałów; po odwróceniu nakładki treść PL jest znak w znak ta sama co przed zmianą (N2)."
         }
       }
     },

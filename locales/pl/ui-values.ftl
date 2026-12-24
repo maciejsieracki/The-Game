@@ -55,6 +55,3 @@ val-city-many = miast
 val-resource-one = surowiec
 val-resource-few = surowce
 val-resource-many = surowców
-val-building-one = budynek
-val-building-few = budynki
-val-building-many = budynków

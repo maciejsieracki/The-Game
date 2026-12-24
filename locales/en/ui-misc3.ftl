@@ -72,7 +72,7 @@ ebe-zywnosc = Food
 ebe-skarbiec = Treasury
 ebe-nauka-zapas = Science (stock)
 ebe-epoka = Era
-ebe-badana = Researched
+ebe-badana = Researching
 
 # src/ui/hexContextTooltip.ts
 hctp-odblok = unlock.

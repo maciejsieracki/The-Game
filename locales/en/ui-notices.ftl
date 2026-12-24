@@ -12,7 +12,7 @@ ccn-close = Close
 
 # src/ui/cityAttackChoice.ts
 cac-garrison-count = Garrison: {""}
-cac-garrison-units = {""} units
+cac-garrison-units = {""} unit(s)
 cac-garrison = Garrison
 cac-garrison-empty = Empty garrison
 cac-kicker = Attack on a city

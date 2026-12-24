@@ -1518,6 +1518,7 @@
       "webValue": "(parametr { $param }, ułamek maxHP)",
       "value": "(parametr { $param }, ułamek maks. HP)",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian. Klucz scalony z ucss-ulamek-maxhp (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224)."
-    }
+    },
+    {"key": "edpl-budynki-licznik", "lang": "pl", "kind": "plural", "selectors": ["countNum"], "value": "{ $count } { $countNum -> [one] budynek [few] budynki [many] budynków *[other] budynków }", "webValue": "{ $count } budynki", "changedWords": ["budynki"], "reason": "Odmiana liczebnika w licznik budynków przy kosztach utrzymania (selektor { $countNum }; kategorie pl one/few/many/other): dla 1 „budynek”, dla 2–4 (bez 12–14) „budynki”, dla pozostałych „budynków”. Web pokazuje „budynki” niezależnie od liczby. Zmienione jest wyłącznie słowo weba „budynki” (w portie: „budynek”/„budynki”/„budynków” wg liczby); liczba i reszta linii bez zmian (R-CLAUDE-D5-I18N-EN-PRZEGLAD-2-20261224, P3)."}
   ]
 }

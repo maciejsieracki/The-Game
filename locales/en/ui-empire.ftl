@@ -54,6 +54,10 @@ edpl-koszty-przewyzszaja-wplywy = costs exceed income.
 edpl-przy-zerze-utrzymanie-budynkow = At zero, building upkeep is no longer covered.
 edpl-handel-handel = +{ $handel } from trade
 edpl-bez-handlu = no trade
+edpl-budynki-licznik = { $count } { $countNum ->
+    [one] building
+   *[other] buildings
+    }
 edpl-wplywy-ture = INCOME / TURN
 edpl-koszty-ture = COSTS / TURN
 edpl-skarbiec-imperium-bilans-ture-2 = IMPERIAL TREASURY — BALANCE / TURN
@@ -183,7 +187,7 @@ edpl-surowiec-moze-zejsc-z = (a resource may come from another city's stock); fu
 edpl-surowiec-sekcja-surowce-karta = resource: RESOURCES section → resource card → "See consumption details".
 edpl-wiersz-suma-srednia = The “TOTAL / AVERAGE” row
 edpl-na-dole-suma-dla = at the bottom — a sum for each column except
-edpl-wzrost-tam-srednia-z = GROWTH (there an average of the cities whose growth is known).
+edpl-wzrost-tam-srednia-z = GROWTH (an average of the cities whose growth is known).
 edpl-cale-imperium = Whole empire
 edpl-miasta-produkcja = CITIES — PRODUCTION
 edpl-0-miast = 0 cities

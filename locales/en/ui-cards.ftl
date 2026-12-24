@@ -72,7 +72,7 @@ hctp-ulepszenia-budynki = Improvements (buildings)
 # src/ui/sciencePicker.ts
 spr-wymaga-wczesniejszych-badan = Requires earlier research
 spr-wymaga = Requires:
-spr-epoka = AGE
+spr-epoka = ERA
 spr-0-bramkowy = 0 (Gatekeeper)
 spr-pn = SP
 spr-zbadana = Researched
@@ -121,7 +121,7 @@ ttvw-konczy = ends
 ttvw-antyk = Antiquity
 ttvw-wymaga-budynku = requires building:
 ttvw-wymaga-ulepszenia = requires improvement:
-ttvw-wymaga-wczesniejszych-badan-ep = requires more research of the age
+ttvw-wymaga-wczesniejszych-badan-ep = requires further research in this age
 ttvw-dlugie = long
 ttvw-pn = SP
 ttvw-poziom = Level

@@ -49,8 +49,8 @@ function argsFor(entry, n) {
   return args;
 }
 
-test('wszystkie 52 wpisy: wynik modułu = render webValue, dla każdej liczby (render Fluent niezależny od modułu)', () => {
-  assert.equal(entries.length, 52, 'liczba wpisów plural (50 z listy: 52 minus dwa gainslots przywrócone do bazy, W2, plus 2 klucze premii, zarzut 1 obrony r5)');
+test('wszystkie 53 wpisy: wynik modułu = render webValue, dla każdej liczby (render Fluent niezależny od modułu)', () => {
+  assert.equal(entries.length, 53, 'liczba wpisów plural (50 z listy: 52 minus dwa gainslots przywrócone do bazy, W2, plus 2 klucze premii, zarzut 1 obrony r5, plus licznik budynków)');
   for (const entry of entries) {
     const webSource = `k = ${entry.webValue}`;
     for (const n of NUMBERS) {
