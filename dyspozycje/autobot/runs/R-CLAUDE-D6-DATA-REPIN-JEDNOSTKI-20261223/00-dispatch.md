@@ -81,3 +81,9 @@ Blokada K4 z rundy 2 jest zdjęta, decyzja człowieka niepotrzebna. Pin `f873221
 Przed końcem tej rundy dołącz wip: `git fetch -q --depth=400 origin rust-port-wip/civ3-claude-20261220`, potem `git merge FETCH_HEAD` w tym worktree.
 - KOD PO ANGIELSKU (od wip 25752064e, CI code-language.yml blokuje): w nowych i zmienionych liniach kodu (rust-port, src-tauri, tools, .github) komentarze, nazwy testów i identyfikatory po angielsku, bez polskich słów i liter. Polskie dane gry w kodzie: dopisek `i18n-allow: <powód>` w linii albo wpis w tools/i18n/kod-en-dopuszczenia.tsv (wolno go dopisać, należy do allowlisty). Raporty, dispatch i opisy commitów zostają po polsku. Dotyczy wszystkich linii dodanych w commitach tematu, także w poprzednich rundach: przetłumacz je bez zmiany działania. Sprawdzenie (po dołączeniu wip z tą regułą): `node tools/bramki-przed-push.mjs`, krok i18n-kod-en ma być zielony, na zatwierdzonym commicie.
 - TOOLCHAIN: wywołuj wersję jawnie (`cargo +1.100.1 ...`, jak CI); nie zmieniaj `rustup default`, bo maszynę dzielą trzy tematy.
+
+## STAN PRZED EVALUATOREM RUNDY 4 (dział, 2026-12-24)
+1. Operator r4 naprawił punkty 1 i 2 z FC r3 (5226ed5a7). Jego status DECISION_REQUIRED jest bezprzedmiotowy: zarzut 3 rozstrzyga „DOPISEK, RUNDA 4” punkt 1 powyżej.
+2. git-diff-check: czerwony był tylko przy zbyt starej bazie (cudze pliki z wip). Bazą jest dziś dołączony wip 582e412d8: `node tools/bramki-przed-push.mjs --base 582e412d8`.
+3. Dział dołączył wip 582e412d8 (konflikty tylko w tests/suites, rozwiązane generatorem) i przetłumaczył na angielski komentarze i komunikaty w p6_repin_jednostki.rs oraz data_units_combat.rs, bez zmiany asercji. Sprawdź to tłumaczenie z diffem.
+4. Pełny `cargo test --locked --no-fail-fast` silnika nie był jeszcze uruchomiony na stanie po dołączeniu wip: Evaluator uruchamia go raz (CARGO_BUILD_JOBS=2, prywatny target usuwany po bramkach); Final Control nie powtarza pełnego zestawu, jeśli kod się nie zmienił.
