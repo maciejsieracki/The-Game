@@ -2730,6 +2730,21 @@
           "wywolanie": "fileURLToPath(target)",
           "cel": "none",
           "powod": "record(target) of the probe converts the URL (or the path) of a probed call to a string; fileURLToPath opens no file."
+        },
+        {
+          "wywolanie": "path.resolve(file)",
+          "cel": "none",
+          "powod": "record(target) of the probe makes the probed path absolute before it is put in the log (and in the once-per-process Set); path.resolve opens no file."
+        }
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe-hooks.mjs",
+      "wywolania": [
+        {
+          "wywolanie": "fileURLToPath(url)",
+          "cel": "none",
+          "powod": "load() of the probe hooks converts the file: URL of an ES module that node loads to a path for the log (once per process); fileURLToPath opens no file."
         }
       ]
     }

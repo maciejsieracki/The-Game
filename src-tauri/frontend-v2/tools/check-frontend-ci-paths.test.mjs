@@ -567,8 +567,6 @@ test('objection F1 (r3): the real workflow runs the probe in the test step and c
   assert.ok(text.includes(`--import=./${PROBE_FILE}`), 'the test step must load the probe');
   assert.ok(text.includes('CI_PATHS_PROBE_LOG'), 'the test step must write the probe log');
   assert.ok(text.includes('check-frontend-ci-paths.mjs --dynamic'), 'a later step must check the probe log');
-  assert.ok(parseTriggerPaths(text).push.includes(CARGO));
-  assert.ok(parseTriggerPaths(text).pull_request.includes(CARGO));
 });
 
 test('objection F1 (r3): a probe log with a repo file outside paths is red; covered files, frontend-v2 files and paths outside the repo are not reads', () => {

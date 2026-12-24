@@ -271,7 +271,6 @@
         "rust-port/engine/data/**",
         "rust-port/view-model/src/diplo_list.rs",
         "rust-port/view-model/src/turn_events.rs",
-        "tools/cargo-locked-check.mjs",
         "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json",
         "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json",
         "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1/r3-logi/wybrane.json",

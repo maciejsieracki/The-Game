@@ -1,7 +1,8 @@
 name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
 
-# paths: below lists every file outside src-tauri/frontend-v2 that a step of this workflow reads (checked by
-# tools/check-frontend-ci-paths.test.mjs, run by the "Testy frontend-v2" step). Keep pull_request and push identical.
+# paths: below lists the files outside src-tauri/frontend-v2 that steps of this workflow read, as measured by the static
+# scan of all steps (src-tauri/frontend-v2/tools/check-frontend-ci-paths.mjs; its test runs in the "Testy frontend-v2" step)
+# and by the dynamic probe of that test step (--dynamic check). Keep pull_request and push identical.
 "on":
   pull_request:
     paths:
@@ -12,7 +13,6 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
       - "rust-port/engine/data/**"
       - "rust-port/view-model/src/diplo_list.rs"
       - "rust-port/view-model/src/turn_events.rs"
-      - "tools/cargo-locked-check.mjs"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1/r3-logi/wybrane.json"
@@ -41,7 +41,6 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
       - "rust-port/engine/data/**"
       - "rust-port/view-model/src/diplo_list.rs"
       - "rust-port/view-model/src/turn_events.rs"
-      - "tools/cargo-locked-check.mjs"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1/r3-logi/wybrane.json"

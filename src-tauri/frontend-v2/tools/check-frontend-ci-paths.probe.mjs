@@ -2,9 +2,11 @@
 //
 // Loaded in the "Testy frontend-v2" step with `NODE_OPTIONS=--import=./tools/check-frontend-ci-paths.probe.mjs`
 // and `CI_PATHS_PROBE_LOG=<file>`. Every node process of that step (the `node --test` parent, each test file and every
-// child process a test starts with node) then appends the absolute path of each synchronous fs call that tests use to
-// read or probe a file (existsSync, statSync, lstatSync, accessSync, readFileSync, openSync, readdirSync) and the path of
-// each ES module that node loads. `node tools/check-frontend-ci-paths.mjs --dynamic <log>` compares that set with `paths`.
+// child process a test starts with node) then appends the absolute path of each file that a synchronous fs call used by
+// the tests reads or probes (existsSync, statSync, lstatSync, accessSync, readFileSync, openSync, readdirSync) and the path
+// of each ES module that node loads. A path is appended once per node process (a Set in the process), not once per call:
+// one line per call made the log ~94 MB on the test step (measured in R-CLAUDE-D5-CI-FRONTEND-SCIEZKI r3). `node
+// tools/check-frontend-ci-paths.mjs --dynamic <log>` compares that set with `paths`.
 //
 // Not seen by this probe: reads made by git itself (for example .mailmap), fs/promises, and fs calls made through
 // file descriptors. The static scanner covers the imports and literal paths of the sources; the strace measurement
@@ -18,11 +20,16 @@ const LOG = process.env.CI_PATHS_PROBE_LOG;
 if (LOG) {
   const require = createRequire(import.meta.url);
   const fs = require('node:fs');
+  const seen = new Set();
   const record = (target) => {
     let file = null;
     if (typeof target === 'string') file = target;
     else if (target instanceof URL && target.protocol === 'file:') file = fileURLToPath(target);
-    if (file !== null) appendFileSync(LOG, `${path.resolve(file)}\n`);
+    if (file === null) return;
+    const abs = path.resolve(file);
+    if (seen.has(abs)) return;
+    seen.add(abs);
+    appendFileSync(LOG, `${abs}\n`);
   };
   for (const name of ['existsSync', 'statSync', 'lstatSync', 'accessSync', 'readFileSync', 'openSync', 'readdirSync']) {
     const original = fs[name];
