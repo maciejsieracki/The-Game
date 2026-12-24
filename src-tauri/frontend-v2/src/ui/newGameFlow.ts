@@ -578,6 +578,10 @@ export interface NewGameFlowQueryInput {
   worldTypeLabel: string;
   worldDensityLabels: { resources: string; rivers: string; desert: string; forest: string; relief: string };
   cityStatesCountRaw: number;
+  /** Current land share (advanced option); the Rust wizard limits depend on it. */
+  landFractionPercent: number;
+  /** Chosen civilization count; `undefined` when the setting holds no number. */
+  civTypesCount?: number;
   civKey: string;
   epochIds: readonly string[];
   civilizations: readonly { id: string; startEpochs: readonly string[] }[];
@@ -1801,6 +1805,7 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
           setting.setIdx(next);
           refreshSv();
           markNewGamePrefsDirtyAndSave();
+          if (key === 'landFraction') render();
         };
         left.addEventListener('click', () => ch(-1));
         right.addEventListener('click', () => ch(1));
@@ -2296,6 +2301,8 @@ function buildParams(): NewGameParams {
   const epochCivMax = civRosterRows().length > 0
     ? maxCivTypesForStartEpoch(selEpoch, civRosterRows())
     : MAX_TYPY_CYWILIZACJI_MENU;
+  // Engine limits of the installed snapshot (D4); absent when the snapshot carries none.
+  const wizardLimits = newGameQueries().newGameLimits?.();
   const data = gameData();
   const startPreview = data && cfg?.previewAvailable !== false
     ? buildStartPreview({
@@ -2344,9 +2351,11 @@ function buildParams(): NewGameParams {
     civTypesCount: Math.min(
       Number.isFinite(civTypesCount) ? civTypesCount : typesDefault,
       epochCivMax,
+      wizardLimits?.civTypesEffective ?? Number.POSITIVE_INFINITY,
     ),
-    cityStatesCount: clampMiastaPanstwaCount(
-      Number.isFinite(cityStatesCount) ? cityStatesCount : cityDefault,
+    cityStatesCount: Math.min(
+      clampMiastaPanstwaCount(Number.isFinite(cityStatesCount) ? cityStatesCount : cityDefault),
+      wizardLimits?.cityStatesEffective ?? Number.POSITIVE_INFINITY,
     ),
     worldDensity,
     worldDensityLabels: densityLabels,
@@ -2491,6 +2500,11 @@ function renderGenStep(host: HTMLElement): void {
   start.disabled = startSubmitted || !!cfg?.startBlockedReason;
   start.addEventListener('click', () => {
     if (startSubmitted || !cfg || cfg.startBlockedReason) return;
+    // The parameters were built from the snapshot of the input at draw time; if the settings moved since, redraw.
+    if (installedQueryKey !== null && installedQueryKey !== JSON.stringify(currentQueryInput())) {
+      render();
+      return;
+    }
     startSubmitted = true;
     start.disabled = true;
     void cfg.onStart(p);
@@ -2521,6 +2535,10 @@ function appendMenuBackButton(parent: HTMLElement, className = 'hdr-menu-back'):
 }
 
 let renderGeneration = 0;
+/** Key of the query input the installed snapshot answers; `null` = no snapshot (no prepareQueries). */
+let installedQueryKey: string | null = null;
+/** Rounds of "prepare, sync menus and land share, prepare again if the input moved" before giving up. */
+const MAX_QUERY_SNAPSHOT_ROUNDS = 4;
 
 function currentQueryInput(): NewGameFlowQueryInput {
   const data = gameData();
@@ -2536,6 +2554,7 @@ function currentQueryInput(): NewGameFlowQueryInput {
     return { id, startEpochs: epochs };
   }).filter((entry) => entry.id.length > 0);
   const count = Number.parseInt(get('city_states_count', '0'), 10);
+  const civCount = Number.parseInt(get('civ_types_count', '0'), 10);
   return {
     mapSizeLabel: get('map_size', 'Standardowy'),
     startEpochId: selEpoch,
@@ -2548,6 +2567,8 @@ function currentQueryInput(): NewGameFlowQueryInput {
       relief: get('relief_density', 'Normalnie'),
     },
     cityStatesCountRaw: Number.isFinite(count) ? count : 0,
+    landFractionPercent: advOpts.landFractionPercent,
+    civTypesCount: Number.isFinite(civCount) ? civCount : undefined,
     civKey: selCiv ?? civilizations[0]?.id ?? DEFAULT_PLAYER_CIV_ID,
     epochIds: EPOCHS.map((epoch) => epoch.id),
     civilizations,
@@ -2558,6 +2579,7 @@ function render(): void {
   if (rootEl === null) return;
   const prepare = cfg?.prepareQueries;
   if (!prepare) {
+    installedQueryKey = null;
     renderReady();
     return;
   }
@@ -2569,19 +2591,24 @@ function render(): void {
   rootEl.appendChild(loading);
   const load = async () => {
     try {
-      const requested = currentQueryInput();
-      const firstProvider = await prepare(requested);
-      if (generation !== renderGeneration || rootEl === null) return;
-      installNewGameQueries(firstProvider);
-      ensureSelCivForEpoch();
-      syncMapScaleOptions();
-      syncAdvLandFromWorldType();
-      const synchronized = currentQueryInput();
-      if (JSON.stringify(requested) !== JSON.stringify(synchronized)) {
-        const selectedProvider = await prepare(synchronized);
+      let requested = currentQueryInput();
+      let provider = await prepare(requested);
+      // Each round installs the snapshot of the current input and lets the menus and the land share follow it.
+      // A moved input (a lowered count, the land share of a new world type) gets its own snapshot before the step
+      // is drawn, so the limits always belong to the values that are shown and sent.
+      for (let round = 1; ; round += 1) {
         if (generation !== renderGeneration || rootEl === null) return;
-        installNewGameQueries(selectedProvider);
+        installNewGameQueries(provider);
+        ensureSelCivForEpoch();
+        syncMapScaleOptions();
+        syncAdvLandFromWorldType();
+        const synchronized = currentQueryInput();
+        if (JSON.stringify(requested) === JSON.stringify(synchronized)) break;
+        if (round >= MAX_QUERY_SNAPSHOT_ROUNDS) throw new Error('new-game query snapshot does not settle');
+        requested = synchronized;
+        provider = await prepare(requested);
       }
+      installedQueryKey = JSON.stringify(requested);
       renderReady();
     } catch (error) {
       if (generation !== renderGeneration || rootEl === null) return;

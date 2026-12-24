@@ -23,7 +23,7 @@ import type {
   TypSwiataDto,
   WorldGenerationPresetDto,
 } from '../viewmodel/types';
-import type { CivAvailabilityQueryDto, NewGameCatalogDto } from './newGameCatalog.ts';
+import type { CivAvailabilityQueryDto, NewGameCatalogDto, NewGameLimitsDto } from './newGameCatalog.ts';
 
 /** Odczytowy katalog Rust (`readonly`) → mutowalny `NewGameMenuBundleDto` interfejsu kreatora (kopia, bez zmiany wartości). */
 function menuBundle(bundle: { readonly opts: readonly string[]; readonly descs: readonly string[]; readonly domyslny: number }): NewGameMenuBundleDto {
@@ -58,6 +58,13 @@ export interface NewGameQueriesProvider {
    * w epoce `epochId` — reguła pinu `newGameFlow.ts:509-521,580-582` (najwcześniejsza epoka startu ≤ wybrana).
    */
   civAvailableAtEpoch(epokiStartowe: readonly string[], epochId: string): boolean;
+  /**
+   * D4 wizard limits of the Rust snapshot (`newGameQueries.limits`): the engine's answer for the chosen
+   * world, land share and counts. `undefined` = the snapshot was read without limits (MOCK, older requests).
+   * The frontend does not compute the rule; it applies `civTypesEffective` / `cityStatesEffective`.
+   * Optional: providers built elsewhere (harnesses, older mocks) do not carry limits.
+   */
+  newGameLimits?(): NewGameLimitsDto | undefined;
 }
 
 /** Klucz komórki macierzy cywilizacja×epoka w mapie dostępności dostawcy (`createRustNewGameQueriesProvider`). */
@@ -194,6 +201,9 @@ export function createRustNewGameQueriesProvider(
       if (value === undefined) throw new Error(`Rust catalog missing civilization availability for ${epoch}`);
       return value;
     },
+    newGameLimits() {
+      return mapQueries.limits;
+    },
   };
 }
 
@@ -245,5 +255,6 @@ export function createMockNewGameQueries(): NewGameQueriesProvider {
       civilizationId: civKey, civilizationName: 'MOCK', parameterCount: 0, activeCount: 0, inactiveCount: 0, cells: [],
     }),
     civAvailableAtEpoch: () => true,
+    newGameLimits: () => undefined,
   };
 }

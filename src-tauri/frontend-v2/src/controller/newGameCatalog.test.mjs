@@ -672,3 +672,101 @@ test('K2: availability batch result must match the request (length, booleans, un
     civAvailabilityBatch: [{ startEpochs: [1], selectedEpochId: 'braz' }],
   }), /invalid civilization availability batch input/);
 });
+
+// --- D4 wizard limits (additive request field and answer) ---
+function limitsQueries(overrides = {}) {
+  return {
+    mapSizeMenuLabel: 'Malenki',
+    miastaPanstwaMenuForMapLabel: { opts: ['3'], descs: ['Trzy'], domyslny: 0 },
+    defaultMiastaPanstwaFromMapLabel: 3,
+    ...overrides,
+  };
+}
+
+function limitsTransport(answer, calls = []) {
+  return {
+    source: 'TAURI',
+    async invoke(command, { request }) {
+      calls.push({ command, request });
+      return catalogResponse(request, catalogFixture({ newGameQueries: limitsQueries(answer(request)) }));
+    },
+    async listen() {
+      throw new Error('read-only limits query must not install an event listener');
+    },
+  };
+}
+
+test('wizard limits: the request carries the given inputs and the answer maps the engine limits', async () => {
+  const calls = [];
+  const transport = limitsTransport(() => ({
+    limits: {
+      measured: true, landFractionPercent: 20, civTypesMax: 4, cityStatesMax: 3, civTypesEffective: 3, cityStatesEffective: 3,
+    },
+  }), calls);
+  const reader = createNewGameCatalogReader(transport, 'Malenki', undefined, undefined, undefined, {
+    newGameLimits: { worldTypeMenuLabel: 'Kontynenty', landFractionPercent: 20, civTypesCount: 5, cityStatesCount: 5 },
+  });
+  const dto = await reader.load();
+  assert.equal(calls.length, 1, 'one catalog request');
+  assert.deepEqual(calls[0].request.command.new_game_limits, {
+    worldTypeMenuLabel: 'Kontynenty', landFractionPercent: 20, civTypesCount: 5, cityStatesCount: 5,
+  });
+  assert.deepEqual(dto.newGameQueries.limits, {
+    measured: true, landFractionPercent: 20, civTypesMax: 4, cityStatesMax: 3, civTypesEffective: 3, cityStatesEffective: 3,
+  });
+});
+
+test('wizard limits: without the input the request has no new_game_limits field, and an unexpected answer is rejected', async () => {
+  const calls = [];
+  const plain = createNewGameCatalogReader(limitsTransport(() => ({}), calls), 'Malenki');
+  await plain.load();
+  assert.equal('new_game_limits' in calls[0].request.command, false, 'old request shape is unchanged');
+  assert.equal(plain.getState().status, 'ready');
+  const unexpected = createNewGameCatalogReader(limitsTransport(() => ({
+    limits: { measured: false, landFractionPercent: 30 },
+  })), 'Malenki');
+  await assert.rejects(unexpected.load(), /unexpected wizard limits result/);
+});
+
+test('wizard limits: an effective value is present exactly when its count was requested', async () => {
+  const request = { worldTypeMenuLabel: 'Kontynenty', landFractionPercent: 20 };
+  const counted = { ...request, civTypesCount: 5 };
+  const answerWith = (limits) => limitsTransport(() => ({ limits }));
+  await assert.rejects(
+    createNewGameCatalogReader(answerWith({ measured: true, landFractionPercent: 20 }), 'Malenki', undefined, undefined, undefined, { newGameLimits: counted }).load(),
+    /civTypesEffective presence/,
+  );
+  await assert.rejects(
+    createNewGameCatalogReader(answerWith({ measured: true, landFractionPercent: 20, civTypesEffective: 3 }), 'Malenki', undefined, undefined, undefined, { newGameLimits: request }).load(),
+    /civTypesEffective presence/,
+  );
+  const ok = await createNewGameCatalogReader(answerWith({ measured: false, landFractionPercent: 30 }), 'Malenki', undefined, undefined, undefined, { newGameLimits: request }).load();
+  assert.deepEqual(ok.newGameQueries.limits, { measured: false, landFractionPercent: 30 });
+});
+
+test('wizard limits: a malformed measured flag is rejected', async () => {
+  const reader = createNewGameCatalogReader(limitsTransport(() => ({
+    limits: { measured: 'yes', landFractionPercent: 20 },
+  })), 'Malenki', undefined, undefined, undefined, {
+    newGameLimits: { worldTypeMenuLabel: 'Kontynenty', landFractionPercent: 20 },
+  });
+  await assert.rejects(reader.load(), /measured flag/);
+});
+
+test('wizard limits: the input needs the map-size label and whole numbers, and is checked before any invoke', () => {
+  let invoked = 0;
+  const transport = { source: 'TAURI', async invoke() { invoked += 1; }, async listen() {} };
+  assert.throws(
+    () => createNewGameCatalogReader(transport, undefined, undefined, undefined, undefined, {
+      newGameLimits: { worldTypeMenuLabel: 'Kontynenty', landFractionPercent: 20 },
+    }),
+    /require map-size label/,
+  );
+  assert.throws(
+    () => createNewGameCatalogReader(transport, 'Malenki', undefined, undefined, undefined, {
+      newGameLimits: { worldTypeMenuLabel: 'Kontynenty', landFractionPercent: 20.5 },
+    }),
+    /invalid new-game limits input/,
+  );
+  assert.equal(invoked, 0);
+});

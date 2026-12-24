@@ -6,7 +6,7 @@ import type { NewGameParams } from './ui/newGameFlow';
 import type { NewGameCatalogReader } from './controller/newGameCatalog.ts';
 import { createNewGameCatalogReader } from './controller/newGameCatalog.ts';
 import { availabilityMapFromBatch, createRustNewGameQueriesProvider, planCivAvailabilityBatch } from './controller/newGameQueries';
-import type { CivAvailabilityQueryDto, NewGameCatalogDto } from './controller/newGameCatalog.ts';
+import type { CivAvailabilityQueryDto, NewGameCatalogDto, NewGameLimitsRequestDto } from './controller/newGameCatalog.ts';
 import { createSessionEventTransport } from './controller/sessionEvents.ts';
 import { EVENT_STATE_CHANGED, TAURI_ENGINE_COMMAND } from './controller/commands';
 import type { EngineCommand, StartGameParams } from './controller/commands';
@@ -225,6 +225,7 @@ async function boot(): Promise<void> {
       civStartEpochs?: readonly string[];
       civSelectedEpochId?: string;
       civAvailabilityBatch?: readonly CivAvailabilityQueryDto[];
+      newGameLimits?: NewGameLimitsRequestDto;
     };
   };
   const readCatalog = (
@@ -251,8 +252,16 @@ async function boot(): Promise<void> {
     if (!selected) throw new Error(t('error-missing-civ', { civKey: input.civKey }));
     // K2: cała macierz cywilizacja×epoka w JEDNYM żądaniu (`civ_availability_batch`), razem z resztą katalogu kreatora.
     const plan = planCivAvailabilityBatch(input.civilizations, input.epochIds);
+    // D4 wizard limits: the land share and the chosen civ count are part of the request, so they are part of the key too.
+    const limitsRequest: NewGameLimitsRequestDto = {
+      worldTypeMenuLabel: input.worldTypeLabel,
+      landFractionPercent: input.landFractionPercent,
+      ...(input.civTypesCount === undefined ? {} : { civTypesCount: input.civTypesCount }),
+      cityStatesCount: input.cityStatesCountRaw,
+    };
     const baseKey = JSON.stringify(['base', input.mapSizeLabel, input.startEpochId, input.worldTypeLabel,
-      input.worldDensityLabels, input.cityStatesCountRaw, input.civKey, plan.queries]);
+      input.worldDensityLabels, input.cityStatesCountRaw, input.landFractionPercent, input.civTypesCount,
+      input.civKey, plan.queries]);
     const base = await readCatalog(baseKey, {
       map: input.mapSizeLabel,
       epoch: input.startEpochId,
@@ -262,6 +271,7 @@ async function boot(): Promise<void> {
         cityStatesCountRaw: input.cityStatesCountRaw,
         civMatrixCivKey: input.civKey,
         civAvailabilityBatch: plan.queries,
+        newGameLimits: limitsRequest,
       },
     });
     const availability = availabilityMapFromBatch(plan.keys, base.civAvailabilityBatch);
