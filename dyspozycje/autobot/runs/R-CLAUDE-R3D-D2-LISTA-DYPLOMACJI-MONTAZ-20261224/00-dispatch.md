@@ -58,3 +58,13 @@ STAŁA DYSPOZYCJA WŁAŚCICIELA (2026-12-24): zanim zgłosisz pytanie lub DECISI
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-lista-dyplomacji-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/5 (2026-12-24)
+Runda 1: Final Control PASS-WITH-NOTES na 39a21ace77. Powód rundy 2: temat ma stanąć na D2-55 rundzie 3 (naprawione harness:i18n) i na D2-62 (ekran błędu nowej gry), z którym koliduje w main.ts i main.cameraFocus.test.mjs.
+NOWA BAZA: 6c9177cfd9d76d075bb71654c9c225d2a33910f7 (lokalne scalenie: wip b85e55d53, -fc D2-55 r3 03490544b, D2-62 b99695516 w trakcie rundy 2, która zmienia tylko tools/dom-harness/mutate-i18n-panels.mjs). Zakres liczony względem niej. Runda od Obrony, potem Final Control.
+ALLOWLISTA dodatkowo: src-tauri/frontend-v2/tools/dom-harness/{i18n-panels.mjs,i18n-panels.exceptions.json,mutate-i18n-panels.mjs} (tylko, jeśli wymaga tego nowy zamontowany widok).
+Dodatkowe kryteria:
+10. Gałąź stoi na nowej bazie, konflikty rozwiązane z zachowaniem obu stron i opisane.
+11. Ekran błędu nowej gry (showNewGameError) zamyka też listę dyplomacji (diploList.drop) i panel miasta (cityPanelHost.close(false)); żadne okno gry nie zostaje na ekranie błędu ani w kreatorze, a druga udana próba otwiera nową grę z działającą listą i panelem. Test na prawdziwym main.ts czerwienieje po usunięciu każdego z tych wywołań.
+12. npm run harness:i18n, typecheck:harness, harness:i18n:mutate: kod 0 (mutacja M24 może być czerwona „podmiana trafia 0 razy” wyłącznie z powodu D2-62; wtedy zapisz to jawnie i sprawdź pozostałe mutacje). Pozostałe kroki frontend-v2.yml wykonalne w kontenerze zielone: lista z wynikami.
+13. Testy D2-43 do D2-48, D2-55, D2-61 i D2-62 zielone, żaden nie usunięty ani osłabiony.
