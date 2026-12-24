@@ -42,7 +42,7 @@ Zakaz: gra/, src-tauri/src/gpu3d (D2), render_frame i DTO (D3), mapgen (D4), ren
 Równolegle inne tematy zmieniają bridge.rs i playable.rs: logika w nowym module, w plikach wspólnych tylko krótkie wywołania.
 
 ## IZOLACJA
-Worktree /tmp/claude-0/s/681008379446/scratchpad/d6-badania, gałąź claude-wip/d6-badania-gracza, baza 7ba1ad185. CARGO_TARGET_DIR prywatny poza worktree, CARGO_INCREMENTAL=0.
+Worktree /tmp/claude-0/s/681008379446/scratchpad/d6-badania, gałąź claude-wip/d6-badania-gracza, baza 25752064e. CARGO_TARGET_DIR prywatny poza worktree, CARGO_INCREMENTAL=0.
 
 ## REGUŁA PRZECIW SAMOOSZUKIWANIU
 Wpis wprost do researched_techs_by_owner niczego nie dowodzi: technologia w teście końcowym ma pochodzić z advance_turn. Nie twierdź, że gracz bada w zwykłej grze, dopóki dochód nauki wynosi 0.
@@ -57,8 +57,10 @@ Poprawka wskazanych punktów na tym samym ID i gałęzi. Po 5 rundach LIMIT-5-EX
 R-PROC-AUTOBOT §9; bez zmian gra/, bez merge do wip, PR, parity-v2, deployu, pusha. Bez `npm run build` i `npm run dev` w gra/.
 
 ## BRAMKI
-Pełny cargo test engine (--no-fail-fast) RAZ po zmianie w etapie Operatora, CARGO_BUILD_JOBS=2; pozostałe role: testy tematu, bridge_contract, testy badań AI i zapisu; clippy --all-targets -D warnings, fmt --check, git diff --check. Rust 1.97.0 i 1.100.1 oraz cargo +1.88.0 check biblioteki silnika, client i src-tauri (niemożliwe w kontenerze: opisz powód). Po zmianie zestawu testów: python3 tests/suites/generate.py, --check, test_generate.py. Na końcu node tools/bramki-przed-push.mjs --base 7ba1ad185. Raport każdego etapu zapisz w katalogu runs i zatwierdź commitem.
+Pełny cargo test engine (--no-fail-fast) RAZ po zmianie w etapie Operatora, CARGO_BUILD_JOBS=2; pozostałe role: testy tematu, bridge_contract, testy badań AI i zapisu; clippy --all-targets -D warnings, fmt --check, git diff --check. Rust 1.97.0 i 1.100.1 oraz cargo +1.88.0 check biblioteki silnika, client i src-tauri (niemożliwe w kontenerze: opisz powód). Po zmianie zestawu testów: python3 tests/suites/generate.py, --check, test_generate.py. Na końcu node tools/bramki-przed-push.mjs --base 25752064e. Raport każdego etapu zapisz w katalogu runs i zatwierdź commitem.
 
 ## REGUŁY STAŁE D6 (wklejane do każdego dispatchu)
 - WEB ROZSTRZYGA (dyspozycja właściciela 2026-12-24): zanim jakakolwiek rola zapisze DECISION_REQUIRED, „do decyzji człowieka” albo pytanie, sprawdza kod webu na pinie (git show 07d2fbd72:..., git grep ... 07d2fbd72 -- gra/src). Jeśli web rozstrzyga, rób dokładnie jak web i zapisz to w raporcie z plikiem i linią. Pytanie wolno zadać tylko, gdy widać konflikt, nierozwiązany problem albo coś, czego web nie przedstawia, lub gdy dotyczy ona rzeczy spoza gry (limit rund, uprawnienia, środowisko); wtedy raport podaje, czego szukano w webie i gdzie. Pytanie „czy zrobić jak w webie” jest zakazane.
 - PROCESY: maszynę dzielą trzy tematy naraz. Zatrzymuj wyłącznie własne procesy, po PID zapisanym przy starcie. Zakaz `pkill`, `killall` i `kill` po nazwie programu lub wzorcu („cargo test”, „cargo clippy”, „bramki-przed-push”): 2026-12-24 takie polecenie przerwało testy innego tematu.
+- KOD PO ANGIELSKU (od wip 25752064e, CI code-language.yml blokuje): w nowych i zmienionych liniach kodu (rust-port, src-tauri, tools, .github) komentarze, nazwy testów i identyfikatory po angielsku, bez polskich słów i liter. Polskie dane gry w kodzie: dopisek `i18n-allow: <powód>` w linii albo wpis w tools/i18n/kod-en-dopuszczenia.tsv (wolno go dopisać, należy do allowlisty). Raporty, dispatch i opisy commitów zostają po polsku. Dotyczy wszystkich linii dodanych w commitach tematu, także w poprzednich rundach: przetłumacz je bez zmiany działania. Sprawdzenie (po dołączeniu wip z tą regułą): `node tools/bramki-przed-push.mjs`, krok i18n-kod-en ma być zielony, na zatwierdzonym commicie.
+- TOOLCHAIN: wywołuj wersję jawnie (`cargo +1.100.1 ...`, jak CI); nie zmieniaj `rustup default`, bo maszynę dzielą trzy tematy.
