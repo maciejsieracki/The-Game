@@ -17,6 +17,7 @@
 //!
 //! Mapy sa korytarzem jednego rzedu (`r = 0`), wiec `computePath` ma dokladnie jedna trase.
 
+use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
 use civ_engine::domain::playable::{
     MovementPoints, PlayableHexImprovement, PlayableMarchStopReason, PlayablePlannedMarch,
 };
@@ -408,10 +409,15 @@ fn game_from(state: PlayableState) -> PlayableGame {
 #[test]
 fn cel_wroga_w_zasiegu_konczy_na_granicy_bitwy() {
     // Wrog obok (1,0), ruch 1: segment (1) (`canOccupy` = cel ataku, `:31504-31506`), `arrived`;
-    // `tryLaunchMarchAttack`: `hexDistance <= 1` -> w webie bitwa i `clearPlannedMarch(force)`.
-    // Bitwa jest poza zakresem: plan z `attackUnitId` zostaje, `finishMarchSegmentHints` nie jest wolane.
+    // `tryLaunchMarchAttack`: `hexDistance <= 1` -> `clearPlannedMarch(force)` i `openPlayerMapUnitAttack`
+    // (`main.ts:31132-31143`, `:33396-33402`). Wojna jest wymagana (`withPlayerWarConsent`, `:33397`); bitwa
+    // jest otwarta w stanie (`field_battle`, R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224), plan znika.
     let mut state = corridor(&plains(3), 1.0, 1.0);
     state.units.push(unit(950, ENEMY, 1, 1.0, 1.0));
+    state.war.diplomacy.set_relation(
+        CivilizationPair::new(PlayerId::new(HUMAN), PlayerId::new(ENEMY)),
+        Relation::new(0.0, 0.0, RelationStatus::War),
+    );
     let outcome = plan_march_to(&mut state, UnitId::new(MOVER), pos(1), None).expect("rozkaz");
     assert_eq!(
         outcome,
@@ -424,7 +430,11 @@ fn cel_wroga_w_zasiegu_konczy_na_granicy_bitwy() {
             attack_pending: true,
         })
     );
-    assert_eq!(state.planned_marches, vec![plan(1, Some(950))]);
+    assert!(state.planned_marches.is_empty(), "plan skasowany (force)");
+    assert!(state.march_attack_targets.is_empty());
+    let battle = state.field_battle.as_ref().expect("bitwa otwarta");
+    assert_eq!(battle.defender_unit_id, UnitId::new(950));
+    assert_eq!((battle.battle_q, battle.battle_r), (1, 0));
 }
 
 // --- 8. Brak MP: plan zapisany, bez segmentu ---------------------------------------------------

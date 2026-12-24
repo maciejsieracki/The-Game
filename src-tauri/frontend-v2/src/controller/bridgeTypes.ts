@@ -74,6 +74,15 @@ export type EngineCommand =
   /** `CancelPlannedMarch { unit_id: u64, force: bool }` (oba wymagane). */
   | { kind: 'cancel_planned_march'; unit_id: number; force: boolean }
   /**
+   * `ResolveFieldBattle` (R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224; web `onAuto` -> `doMapAutoResolve`): rozstrzyga bitwę
+   * w polu czekającą po marszu z atakiem. Odpowiedź: `State` + `fieldBattle`. Bez otwartego okna: błąd `engine_rejected`.
+   */
+  | { kind: 'resolve_field_battle' }
+  /**
+   * `CancelFieldBattle` (web `onCancel` -> `hidePreBattle()`): zamknięcie okna przed bitwą bez rozstrzygnięcia.
+   */
+  | { kind: 'cancel_field_battle' }
+  /**
    * `FoundFirstCity { #[serde(default, skip_serializing_if)] position }` (R-CLAUDE-SESJA-AI-B-20261220): pierwsze miasto
    * człowieka (web `tryFoundPlayerCityAt`). Brak `position` = `start_plan.playerStartHex`; klucz pomijany, gdy brak.
    */
@@ -419,6 +428,29 @@ export interface EngineBridgeResponse<S = unknown> {
    * → `?:`. Tylko odpowiedź `get_diplo_list`.
    */
   diploList?: DiploListBridgeDto;
+  /**
+   * R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: Rust `BridgeResponse.field_battle: Option<FieldBattleOutcome>`
+   * (`skip_serializing_if = "Option::is_none"`, camelCase) → `?:`. Tylko odpowiedź `resolve_field_battle`.
+   */
+  fieldBattle?: FieldBattleOutcomeDto;
+}
+
+/** Rust `FieldBattleWinner` (`snake_case`): wynik automatycznego rozstrzygnięcia bitwy w polu. */
+export type FieldBattleWinnerDto = 'none' | 'tie' | 'attacker' | 'defender';
+
+/**
+ * Rust `FieldBattleOutcome` (`field_battle.rs`, camelCase): wynik `resolve_field_battle`. `mAtk` / `mDef` = siła
+ * bojowa stron (`rosterFieldPowerM` / `effectiveDefenderM`), straty w procentach (`resolveAutoBattleByPower`),
+ * zgony po id jednostek.
+ */
+export interface FieldBattleOutcomeDto {
+  winner: FieldBattleWinnerDto;
+  mAtk: number;
+  mDef: number;
+  lossAtkPct: number;
+  lossDefPct: number;
+  deadAttackerIds: number[];
+  deadDefenderIds: number[];
 }
 
 // ─── Odpowiedź GetCityPanel (view-model/src/city_panel.rs) ───────────────────

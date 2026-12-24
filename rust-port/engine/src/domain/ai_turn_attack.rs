@@ -164,9 +164,9 @@ fn line_weight(rola: &str) -> f64 {
 }
 
 /// Jednostka skladu bitwy z danymi mocy.
-struct Fighter {
-    id: u64,
-    type_id: String,
+pub(crate) struct Fighter {
+    pub(crate) id: u64,
+    pub(crate) type_id: String,
     hp: f64,
     max_hp: f64,
     def: ArmyUnitDef,
@@ -240,7 +240,7 @@ pub fn resolve_auto_battle_by_power(
 }
 
 /// Deterministyczny zamiennik `Math.random` (splitmix64) z (tura, atakujacy, cel).
-fn seeded_rng(turn: u32, attacker: u64, target: u64) -> impl FnMut() -> f64 {
+pub(crate) fn seeded_rng(turn: u32, attacker: u64, target: u64) -> impl FnMut() -> f64 {
     let mut state = (u64::from(turn) << 40) ^ (attacker << 20) ^ target ^ 0x9E37_79B9_7F4A_7C15;
     move || {
         state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
@@ -256,7 +256,7 @@ fn owner_is_human(state: &PlayableState, owner: PlayerId) -> bool {
     state.players.iter().any(|p| p.id == owner && p.is_human)
 }
 
-fn is_war(state: &PlayableState, a: PlayerId, b: PlayerId) -> bool {
+pub(crate) fn is_war(state: &PlayableState, a: PlayerId, b: PlayerId) -> bool {
     state
         .war
         .diplomacy
@@ -276,7 +276,7 @@ fn city_is_fortified(state: &PlayableState, city_id: u64) -> bool {
         })
 }
 
-fn terrain_label(state: &PlayableState, q: i32, r: i32) -> &'static str {
+pub(crate) fn terrain_label(state: &PlayableState, q: i32, r: i32) -> &'static str {
     use crate::domain::playable::PlayableTerrain;
     let tile = u16::try_from(q)
         .ok()
@@ -292,7 +292,7 @@ fn terrain_label(state: &PlayableState, q: i32, r: i32) -> &'static str {
 
 /// Web `collectBattleRoster` (`units/battleRoster.ts:92`): wlasne jednostki w promieniu 1 od kotwicy, kotwica
 /// pierwsza; cywil tylko jako kotwica atakujacego albo na heksie starcia (obronca).
-fn collect_roster(
+pub(crate) fn collect_roster(
     state: &PlayableState,
     anchor_id: u64,
     attacker_side: bool,
@@ -337,7 +337,7 @@ fn collect_roster(
         .collect()
 }
 
-fn fighter(state: &PlayableState, id: u64) -> Option<Fighter> {
+pub(crate) fn fighter(state: &PlayableState, id: u64) -> Option<Fighter> {
     let unit = state.units.iter().find(|u| u.id.get() == id)?;
     let rj = ruch_jednostka_of(state, unit);
     let type_id = rj.type_id.clone().unwrap_or_else(|| "Wojownik".to_owned());
@@ -372,7 +372,7 @@ fn fighter(state: &PlayableState, id: u64) -> Option<Fighter> {
 }
 
 /// Web `rosterFieldPowerM`: suma `armyFieldPower` jednostek walczacych polowo, `round(sum * 10) / 10`.
-fn roster_field_m(roster: &[Fighter]) -> f64 {
+pub(crate) fn roster_field_m(roster: &[Fighter]) -> f64 {
     round1(
         roster
             .iter()
@@ -383,7 +383,7 @@ fn roster_field_m(roster: &[Fighter]) -> f64 {
 
 /// Web `effectiveDefenderM` (`main.ts:33802`) bez struktur obronnych: miasto bez muru = `atak + obrona`;
 /// pole = `(atak + obrona) * terrainDefenseMultiplier(teren, rola atakujacego)`.
-fn effective_defender_m(
+pub(crate) fn effective_defender_m(
     roster: &[Fighter],
     terrain: &str,
     atk_lead_rola: &str,
@@ -416,7 +416,11 @@ fn effective_defender_m(
 }
 
 /// Web `applyLossPctToRoster` + `applyAutoLosses`: `hp' = floor(hp * (1 - min(1, loss * waga)))`; `hp' <= 0` = zgon.
-fn apply_losses(state: &mut PlayableState, roster: &[Fighter], loss_pct: f64) -> Vec<u64> {
+pub(crate) fn apply_losses(
+    state: &mut PlayableState,
+    roster: &[Fighter],
+    loss_pct: f64,
+) -> Vec<u64> {
     let mut dead = Vec::new();
     if loss_pct <= 0.0 {
         return dead;

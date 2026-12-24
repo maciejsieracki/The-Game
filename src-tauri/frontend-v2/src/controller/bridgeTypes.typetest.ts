@@ -39,6 +39,7 @@ import type {
   TurnEventBridgeDto,
   TurnEventsBridgeDto,
   DiploListBridgeDto,
+  FieldBattleOutcomeDto,
   DiploListEntryBridgeDto,
   HexResourceProductionDto,
   HexYieldDeltaDto,
@@ -91,6 +92,8 @@ const RUST_COMMAND_KINDS = [
   'select_unit',
   'move_unit',
   'cancel_planned_march',
+  'resolve_field_battle',
+  'cancel_field_battle',
   'found_first_city',
   'advance_turn',
   'get_state',
@@ -114,7 +117,7 @@ const RUST_COMMAND_KINDS = [
   'get_diplo_list',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _TwentySixKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 26>>;
+export type _TwentyEightKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 28>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<
@@ -145,6 +148,8 @@ export const COMMAND_FIXTURES = {
     { kind: 'move_unit', unit_id: 1, destination: { x: 3, y: 1 }, attack_unit_id: 50 },
   ],
   cancel_planned_march: [{ kind: 'cancel_planned_march', unit_id: 1, force: false }],
+  resolve_field_battle: [{ kind: 'resolve_field_battle' }],
+  cancel_field_battle: [{ kind: 'cancel_field_battle' }],
   // bridge_contract.rs:163 i 1394 (`{"kind":"found_first_city"}`); `position` opcjonalne, klucz pomijany
   found_first_city: [{ kind: 'found_first_city' }, { kind: 'found_first_city', position: { x: 3, y: 1 } }],
   // bridge.rs `GetFieldPower { unit_ids }` (A1): lista id w kolejności żądania; pusta dozwolona
@@ -464,6 +469,8 @@ export type _CmdMoveUnit = Expect<
 export type _CmdCancelMarch = Expect<
   Equal<Cmd<'cancel_planned_march'>, { kind: 'cancel_planned_march'; unit_id: number; force: boolean }>
 >;
+export type _CmdResolveFieldBattle = Expect<Equal<Cmd<'resolve_field_battle'>, { kind: 'resolve_field_battle' }>>;
+export type _CmdCancelFieldBattle = Expect<Equal<Cmd<'cancel_field_battle'>, { kind: 'cancel_field_battle' }>>;
 export type _CmdFoundFirstCity = Expect<
   Equal<Cmd<'found_first_city'>, { kind: 'found_first_city'; position?: PositionDto }>
 >;
@@ -616,6 +623,7 @@ export type _EngineResponse = Expect<
       cityPanel?: CityPanelBridgeDto;
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
+      fieldBattle?: FieldBattleOutcomeDto;
     }
   >
 >;
@@ -636,6 +644,7 @@ export type _NarrowResponse = Expect<
       cityPanel?: CityPanelBridgeDto;
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
+      fieldBattle?: FieldBattleOutcomeDto;
     }
   >
 >;

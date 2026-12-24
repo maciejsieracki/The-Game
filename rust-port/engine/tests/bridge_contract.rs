@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 28] = [
+const COMMAND_KINDS: [&str; 30] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -60,6 +60,8 @@ const COMMAND_KINDS: [&str; 28] = [
     "get_city_panel",
     "get_turn_events",
     "get_diplo_list",
+    "resolve_field_battle",
+    "cancel_field_battle",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -94,6 +96,8 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::GetCityPanel { .. } => 25,
         EngineCommand::GetTurnEvents => 26,
         EngineCommand::GetDiploList => 27,
+        EngineCommand::ResolveFieldBattle => 28,
+        EngineCommand::CancelFieldBattle => 29,
     }
 }
 
@@ -134,6 +138,8 @@ fn every_command() -> Vec<EngineCommand> {
             unit_id: 1,
             force: false,
         },
+        EngineCommand::ResolveFieldBattle,
+        EngineCommand::CancelFieldBattle,
         EngineCommand::AdvanceTurn,
         EngineCommand::GetState,
         EngineCommand::DeclareWar {
@@ -2219,4 +2225,101 @@ fn get_city_panel_rejects_an_unknown_city_without_a_state_change() {
         state_from(&created.response.result),
         "state unchanged after a rejected query"
     );
+}
+
+/// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: most rozstrzyga bitwe w polu komendami `move_unit` (z atakiem) ->
+/// `resolve_field_battle`; stan niesie `fieldBattle` tylko w oknie, odpowiedz `field_battle` tylko po rozstrzygnieciu.
+#[test]
+fn field_battle_bridge_answers_with_state_and_outcome() {
+    use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
+    use civ_engine::domain::playable::MovementPoints;
+    use civ_engine::domain::PlayerId;
+    use civ_engine::{
+        PlayableGame, PlayableMap, PlayablePlayer, PlayableTerrain, PlayableTile, PlayableUnit,
+        PlayableUnitKind, PositionDto, UnitId,
+    };
+    let mut state = PlayableGame::new(StartGameParams::default())
+        .expect("scenariusz startowy")
+        .state()
+        .clone();
+    let tile = |x: u16| PlayableTile {
+        position: PositionDto::new(x, 0),
+        terrain: PlayableTerrain::Plains,
+        passable: PlayableTerrain::Plains.is_passable(),
+    };
+    let unit = |id: u64, owner: u64, x: u16| PlayableUnit {
+        id: UnitId::new(id),
+        owner_id: PlayerId::new(owner),
+        kind: PlayableUnitKind::Warrior,
+        position: PositionDto::new(x, 0),
+        movement: MovementPoints::new(1.0),
+        movement_max: MovementPoints::new(1.0),
+        selected: false,
+    };
+    state.map = PlayableMap {
+        width: 4,
+        height: 1,
+        tiles: (0..4).map(tile).collect(),
+        improvements: Vec::new(),
+        features: Default::default(),
+    };
+    state.cities.clear();
+    state.units = vec![unit(900, 1, 0), unit(950, 2, 2)];
+    state.players.push(PlayablePlayer {
+        id: PlayerId::new(2),
+        name: "AI".to_owned(),
+        civilization: "player-2".to_owned(),
+        is_human: false,
+    });
+    state.planned_marches.clear();
+    state.economy = Default::default();
+    state.war.diplomacy.set_relation(
+        CivilizationPair::new(PlayerId::new(1), PlayerId::new(2)),
+        Relation::new(0.0, 0.0, RelationStatus::War),
+    );
+    let mut game = PlayableGame::from_state(state);
+    game.select_unit(900).expect("zaznaczenie");
+    let mut bridge = EngineBridge::new(CivEngineAdapter::from_game(game));
+
+    let moved = bridge
+        .handle(BridgeRequest::new(
+            "march",
+            EngineCommand::MoveUnit {
+                unit_id: 900,
+                destination: PositionDto::new(2, 0),
+                attack_unit_id: Some(950),
+            },
+        ))
+        .expect("move_unit z atakiem");
+    assert!(
+        moved.response.field_battle.is_none(),
+        "odpowiedz bez wyniku"
+    );
+    let window = serde_json::to_value(state_from(&moved.response.result)).expect("json stanu");
+    assert_eq!(window["fieldBattle"]["defenderUnitId"], json!(950));
+    assert_eq!(window["fieldBattle"]["canRetreat"], json!(true));
+
+    let resolved = bridge
+        .handle(BridgeRequest::new(
+            "resolve",
+            EngineCommand::ResolveFieldBattle,
+        ))
+        .expect("resolve_field_battle");
+    let outcome = resolved.response.field_battle.clone().expect("wynik bitwy");
+    let after = serde_json::to_value(state_from(&resolved.response.result)).expect("json stanu");
+    assert!(after.get("fieldBattle").is_none(), "okno zamkniete");
+    assert_eq!(after["fieldBattlesResolved"], json!(1));
+    let wire = serde_json::to_value(&resolved.response).expect("json odpowiedzi");
+    assert_eq!(
+        wire["fieldBattle"]["winner"],
+        serde_json::to_value(outcome.winner).expect("winner json")
+    );
+
+    let err = bridge
+        .handle(BridgeRequest::new(
+            "cancel-none",
+            EngineCommand::CancelFieldBattle,
+        ))
+        .expect_err("brak okna");
+    assert_eq!(err.code, BridgeErrorCode::EngineRejected);
 }

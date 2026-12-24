@@ -27,6 +27,8 @@ mod p6_m17_validate;
 mod p6_m18_a_generate;
 #[path = "../p6_m18_b_generate.rs"]
 mod p6_m18_b_generate;
+#[path = "../p6_marsz_bitwa.rs"]
+mod p6_marsz_bitwa;
 #[path = "../p6_oblezenie_glod.rs"]
 mod p6_oblezenie_glod;
 #[path = "../p6_oblezenie_wejscie.rs"]
@@ -103,5 +105,3 @@ mod p6_repin_b3_route;
 mod p6_repin_b3_wealth;
 #[path = "../p6_repin_b_ration_era.rs"]
 mod p6_repin_b_ration_era;
-#[path = "../p6_repin_b_recompute_era.rs"]
-mod p6_repin_b_recompute_era;

@@ -753,9 +753,10 @@ pub fn execute_march_segment_for_unit(
             hex_distance(last.0, last.1, tq, tr) <= 1
         });
     if attack_pending {
-        state.status = format!(
-            "Jednostka {unit_id} dotarła do celu ataku (bitwa poza zakresem tego wycinka)."
-        );
+        // Web `tryLaunchMarchAttack` (`main.ts:31132-31143`): `clearPlannedMarch(unitId, force=true)` przed
+        // `openPlayerMapUnitAttack`. Samo otwarcie bitwy robi [`plan_march_to`] (wojna, heks, sesja).
+        state.clear_planned_march_for_unit(unit_id, true);
+        state.status = format!("Jednostka {unit_id} dotarła do celu ataku.");
     } else {
         state.status = format!("Jednostka {unit_id} ruszyła na {to}.");
         finish_march_segment_hints(
@@ -801,6 +802,50 @@ pub fn plan_march_to(
     destination: PositionDto,
     attack_unit_id: Option<UnitId>,
 ) -> Result<MarchOrderOutcome, PlayableError> {
+    // Rozkaz dziala na kopii: odmowa (wojna, nieobslugiwany heks bitwy) zostawia `state` bez zmian.
+    let mut trial = state.clone();
+    let (outcome, attack_target) =
+        plan_march_to_inner(&mut trial, unit_id, destination, attack_unit_id)?;
+    if let MarchOrderOutcome::Segment(MarchSegmentOutcome::Moved {
+        attack_pending: true,
+        ..
+    }) = outcome
+    {
+        // Web `openPlayerMapUnitAttack` (`main.ts:33396-33402`): atak na obcego wlasciciela wymaga wojny
+        // (`withPlayerWarConsent`); odmowa z kodem maszynowym, bez zmiany stanu.
+        let defender = attack_target.ok_or(PlayableError::NoFieldBattle)?;
+        let defender_owner = trial
+            .units
+            .iter()
+            .find(|u| u.id == defender)
+            .map(|u| u.owner_id)
+            .ok_or(PlayableError::UnitNotFound(defender.get()))?;
+        let attacker_owner = trial
+            .units
+            .iter()
+            .find(|u| u.id == unit_id)
+            .map(|u| u.owner_id)
+            .ok_or(PlayableError::UnitNotFound(unit_id.get()))?;
+        if defender_owner != attacker_owner
+            && !crate::domain::ai_turn_attack::is_war(&trial, attacker_owner, defender_owner)
+        {
+            return Err(PlayableError::WarConsentRequired {
+                defender_owner_id: defender_owner.get(),
+            });
+        }
+        crate::domain::field_battle::open_field_battle(&mut trial, unit_id, defender)?;
+    }
+    *state = trial;
+    Ok(outcome)
+}
+
+/// Cialo [`plan_march_to`] na podanym stanie (bez kopii); zwraca takze cel ataku rozkazu.
+fn plan_march_to_inner(
+    state: &mut PlayableState,
+    unit_id: UnitId,
+    destination: PositionDto,
+    attack_unit_id: Option<UnitId>,
+) -> Result<(MarchOrderOutcome, Option<UnitId>), PlayableError> {
     let model = PlayableMoveModel::from_state(state);
     let unit = model
         .jednostka(unit_id)
@@ -898,11 +943,10 @@ pub fn plan_march_to(
         }
     }
     state.status = format!("Jednostka {unit_id}: marsz do {destination}.");
-    if planning_ruch > 0.0 {
-        Ok(MarchOrderOutcome::Segment(execute_march_segment_for_unit(
-            state, unit_id,
-        )))
+    let outcome = if planning_ruch > 0.0 {
+        MarchOrderOutcome::Segment(execute_march_segment_for_unit(state, unit_id))
     } else {
-        Ok(MarchOrderOutcome::PlannedWithoutSegment)
-    }
+        MarchOrderOutcome::PlannedWithoutSegment
+    };
+    Ok((outcome, attack_target))
 }
