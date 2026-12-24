@@ -97,7 +97,7 @@ test('collectJobs does not ask for jobs of runs in progress', () => {
   assert.equal(calls.length, 1);
 });
 
-test('mediana: nieparzysta, parzysta, pusta', () => {
+test('median: odd, even and empty input', () => {
   assert.equal(median([5, 1, 3]), 3);
   assert.equal(median([4, 1, 3, 2]), 2.5);
   assert.equal(median([]), null);
@@ -109,7 +109,7 @@ test('time between marks and rejection of incomplete data', () => {
   assert.equal(secondsBetween('2026-12-24T10:05:00Z', '2026-12-24T10:00:00Z'), null);
 });
 
-test('system operacyjny z etykiet joba', () => {
+test('operating system is read from job labels', () => {
   assert.equal(osOf(['ubuntu-latest']), 'linux');
   assert.equal(osOf(['windows-latest']), 'windows');
   assert.equal(osOf(['macos-14']), 'macos');
@@ -131,7 +131,7 @@ test('fixture sample: run counters, run in progress skipped', () => {
   assert.deepEqual(s.runCounts, { green: 2, red: 2, cancelled: 2, other: 0 });
 });
 
-test('przebieg w toku nie wchodzi do wierszy tabeli', () => {
+test('run in progress is not a row in the table', () => {
   const s = fixtureSummary();
   assert.ok(s.rows.every((r) => r.last === null || r.last.runId !== 51510160188));
 });
@@ -173,7 +173,7 @@ test('red runs older than 7 days are skipped', () => {
   assert.match(renderMarkdown(s), /Czerwone przebiegi w próbie z ostatnich 7 dni: brak/);
 });
 
-test('koszt minut jest oznaczony jako szacunek i sumuje mediany per workflow', () => {
+test('minute cost is marked as an estimate and sums per-workflow medians', () => {
   const s = fixtureSummary();
   assert.equal(s.cost.estimateOnly, true);
   // 279 (bridge) + 57 (cargo guard) + 127 (code language) + 428 (rust lint: 91+228+67+42)
@@ -189,14 +189,14 @@ test('empty sample: missing data written as words, no table of zeros', () => {
   assert.doesNotMatch(md, /\| Workflow \|/);
 });
 
-test('same przebiegi w toku: brak danych o jobach, nie zero', () => {
+test('runs still in progress: no job data is shown, not zero', () => {
   const runs = [{ id: 9, name: 'X', status: 'in_progress', conclusion: null, run_number: 1, head_sha: 'abcdef1234', created_at: '2026-12-24T10:00:00Z' }];
   const md = renderMarkdown(summarize({ runs, jobsByRun: new Map(), repo: REPO, branch: BRANCH, now: NOW }));
   assert.match(md, /W toku, pominięte: 1/);
   assert.match(md, /Brak danych o jobach/);
 });
 
-test('w tabeli znak | w nazwie jest escapowany', () => {
+test('a | character in a name is escaped in the table', () => {
   const runs = [{ id: 5, name: 'A|B', status: 'completed', conclusion: 'success', run_number: 1, head_sha: 'abcdef1234', created_at: '2026-12-24T10:00:00Z' }];
   const jobs = new Map([[5, [{ name: 'j', conclusion: 'success', started_at: '2026-12-24T10:00:00Z', completed_at: '2026-12-24T10:01:00Z', labels: ['ubuntu-latest'], steps: [] }]]]);
   const md = renderMarkdown(summarize({ runs, jobsByRun: jobs, repo: REPO, branch: BRANCH, now: NOW }));
