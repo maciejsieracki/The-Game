@@ -29,6 +29,7 @@ use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::plate_pick::{hover_badge, map_target};
 use super::present::{read_back, PresentOutcome, Presenter, WindowFrame};
 use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
+use super::siege_end::SiegeEndDesk;
 use super::siege_lead::{BattleKey, SiegeInbox, SiegeLead};
 use super::state_event::MainEvent;
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
@@ -81,6 +82,9 @@ pub struct LoopStats {
     /// `isCityUnitPickOpen()`; the copies made by `clone` share it.
     #[serde(skip)]
     pub city_pick: CityPickGate,
+    /// The end screen of a battle in `main`; shared like `city_pick`.
+    #[serde(skip)]
+    pub siege_end: SiegeEndDesk,
 }
 
 /// Self-driving run for one native pass (no human at the keyboard).
@@ -854,8 +858,17 @@ pub(crate) const fn test_battle(world: &mut World) -> &mut BattleOverlay {
 
 /// Lets a test world run the siege battle of `engine`, like `thread_main`.
 #[cfg(test)]
-pub(crate) fn test_siege(world: &mut World, engine: &SharedEngine, inbox: &SiegeInbox) {
-    world.siege = Some(SiegeLead::new(Arc::clone(engine), inbox.clone()));
+pub(crate) fn test_siege(
+    world: &mut World,
+    engine: &SharedEngine,
+    inbox: &SiegeInbox,
+    desk: &SiegeEndDesk,
+) {
+    world.siege = Some(SiegeLead::new(
+        Arc::clone(engine),
+        inbox.clone(),
+        desk.clone(),
+    ));
 }
 
 /// [`World::render`] of a test world, read back.
@@ -1098,9 +1111,16 @@ pub(super) fn handle_cmd(
 pub(super) fn send_to_main(world: &mut World, to_main: &dyn Fn(MainEvent) -> bool) {
     for event in world.to_main.drain(..) {
         let asks = matches!(event, MainEvent::CityPick(_));
-        if !to_main(event) && asks {
+        let ends = matches!(event, MainEvent::SiegeEnd(_));
+        if to_main(event) {
+            continue;
+        }
+        if asks {
             // Nobody shows the choice: the map stays free.
             world.city_pick.take();
+        }
+        if let Some(siege) = world.siege.as_ref().filter(|_| ends) {
+            siege.main_is_gone();
         }
     }
 }
@@ -1125,6 +1145,8 @@ pub(super) fn tick_frame(
         siege.frame(state, &mut world.battle, dt * 1000.0, report);
         let saved = siege.take_saved().map(MainEvent::state_changed);
         world.to_main.extend(saved);
+        let end = siege.take_events().into_iter().map(MainEvent::SiegeEnd);
+        world.to_main.extend(end);
     }
     if world.battle.is_open() {
         world.cancel_city_pick();
@@ -1185,7 +1207,14 @@ fn thread_main(args: ThreadArgs) {
         image: None,
         texture: None,
         battle: BattleOverlay::new(),
-        siege: Some(SiegeLead::new(Arc::clone(&engine), siege)),
+        siege: Some(SiegeLead::new(
+            Arc::clone(&engine),
+            siege,
+            stats
+                .lock()
+                .map(|s| s.siege_end.clone())
+                .unwrap_or_default(),
+        )),
         draw: WorldDrawList::default(),
         gpu_cache: GpuFrameCache::new(),
         move_anim: None,

@@ -11,12 +11,19 @@ const glob = import.meta.glob('../../../../locales/*/*.ftl', {
   eager: true,
 }) as Record<string, string>;
 
+// Texts of the port that are not in the shared `locales/` yet (R-CLAUDE-R3D-D2-BITWA-PANELE-20261224).
+const portGlob = import.meta.glob('./locales/*/*.ftl', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+
 function systemLanguages(): readonly string[] {
   if (typeof navigator === 'undefined') return [];
   return navigator.languages?.length ? navigator.languages : navigator.language ? [navigator.language] : [];
 }
 
-const i18n = createI18n(sourcesFromGlob(glob), systemLanguages());
+const i18n = createI18n(sourcesFromGlob({ ...glob, ...portGlob }), systemLanguages());
 
 export const t = (key: string, args?: MessageArgs): string => i18n.t(key, args);
 export const tryT = (key: string, args?: MessageArgs): string | undefined => i18n.tryT(key, args);

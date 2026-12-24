@@ -33,6 +33,7 @@ import { createCameraFocus } from './controller/cameraFocus.ts';
 import { createCityAttack } from './controller/cityAttack.ts';
 import { createCityPick } from './controller/cityPick.ts';
 import { listenMapPress } from './controller/mapPress.ts';
+import { createSiegeEnd } from './controller/siegeEnd.ts';
 import { createMapStateRefresh } from './controller/mapStateEvents.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
@@ -296,7 +297,7 @@ async function boot(): Promise<void> {
     send: (command: FocusCommand) => controller.send(command as EngineCommand),
     renderSession,
     isTurnEnding: () => endTurn.busy,
-    isCityPickOpen: () => cityPick.active,
+    isCityPickOpen: () => cityPick.active || siegeEnd.active,
   });
   // The one place that opens the city panel of this window. The panel is not mounted yet (D2-35): nothing opens.
   const openCityPanel = (_cityId: string): boolean => false;
@@ -312,11 +313,12 @@ async function boot(): Promise<void> {
   // Escape and N of the game; the same keys and Space pressed in the 3D window.
   attachGameKeys({
     dismissSelection: () => {
+      if (siegeEnd.active) return; // `isBattleSceneOpen`
       // Pressed before the choice is on the screen; later the window itself takes Escape.
       if (cityPick.active) cityPick.close(true);
       else if (is3dGame()) focusPanels.dismissSelection();
     },
-    endTurn: () => { void endTurn.run(); },
+    endTurn: () => { if (!siegeEnd.active) void endTurn.run(); },
   });
   // Click on an own city with units in the 3D window.
   const cityPick = createCityPick({
@@ -336,6 +338,12 @@ async function boot(): Promise<void> {
     turnEnd: () => endTurn.running,
     sessionGeneration: () => activeGeneration,
     panels: focusPanels,
+  });
+  // End of a siege battle fought in the 3D window.
+  const siegeEnd = createSiegeEnd({
+    transport: tauriTransport,
+    sessionGeneration: () => activeGeneration,
+    is3dView: () => mapViewToggle.status().view === '3d',
   });
   listenMapKeys(tauriTransport, is3dGame);
   listenMapPress({ transport: tauriTransport, sessionGeneration: () => activeGeneration, panels: focusPanels });
@@ -442,6 +450,7 @@ async function boot(): Promise<void> {
         activeAttempt = loadAttempt;
         cityPick.close(false); // `resetStuckInteractiveState`, `:9705`
         cityAttack.close(); // `prepareSessionForLoad`, `:9790`
+        siegeEnd.drop();
         presentSession(outcome.state, outcome.rendered, 'session-notice-loaded');
       },
     });
@@ -611,6 +620,7 @@ async function boot(): Promise<void> {
             activeAttempt = attempt;
             cityPick.close(false);
             cityAttack.close();
+            siegeEnd.drop();
             flow?.hideNewGameFlow();
             flow = null;
             startLock.unlock();
