@@ -162,9 +162,15 @@ fn diff(a: &RgbaImage, b: &RgbaImage) -> Vec<usize> {
         .collect()
 }
 
+/// Merged decor: the web sets `receiveShadow = true` on a mesh without a
+/// `normal` attribute and draws no shadow on it.
+const MERGED_DECOR: &str =
+    "render/mergeDecor.ts:134-144 (receiveShadow = true, but no normal: no shadow drawn)";
+
 #[test]
 fn flag_table_matches_web_pin() {
-    // (prefix, castShadow, receiveShadow, gra/src line at 07d2fbd72)
+    // (prefix, castShadow, receiveShadow, gra/src line at 07d2fbd72); the
+    // receive column of `MERGED_DECOR` rows is what the web draws.
     let expected: &[(&str, bool, bool, &str)] = &[
         ("prism:", true, true, "render/scene.ts:1790-1791"),
         ("solid:gora", true, true, "render/scene.ts:1840-1841"),
@@ -174,16 +180,17 @@ fn flag_table_matches_web_pin() {
         ("backdrop:frame", true, true, "render/scene.ts:3056-3057"),
         ("las:", true, true, "render/scene.ts:1806-1807"),
         ("djungla:", true, true, "render/scene.ts:1806-1807"),
-        ("improvement:", true, true, "render/mergeDecor.ts:143-144"),
-        ("deposit:", true, true, "render/mergeDecor.ts:143-144"),
-        ("village:", true, true, "render/mergeDecor.ts:143-144"),
+        ("improvement:", true, false, MERGED_DECOR),
+        ("deposit:", true, false, MERGED_DECOR),
+        ("village:", true, false, MERGED_DECOR),
+        ("camp:", true, false, MERGED_DECOR),
         (
             "dune#",
             true,
             false,
             "render/mapRenderStyle.ts:1935 (buildStyleDune)",
         ),
-        ("oasis#", true, true, "render/mergeDecor.ts:143-144"),
+        ("oasis#", true, false, MERGED_DECOR),
         (
             "wonder:",
             true,
@@ -338,7 +345,8 @@ fn wonder_batches_keep_the_flags_of_each_web_mesh() {
 }
 
 /// Dune (`buildStyleDune`, one mesh, not collapsed): casts only; oasis
-/// (collapsed by `scene.ts:2796-2830`): casts and receives.
+/// (collapsed by `scene.ts:2796-2830`, so without a `normal`): casts, and the
+/// web draws no shadow on it.
 #[test]
 fn desert_batches_keep_the_web_flags() {
     let hexes: Vec<DesertHexInput> = (0..400)
@@ -352,7 +360,48 @@ fn desert_batches_keep_the_web_flags() {
         batches.iter().partition(|b| b.label.starts_with("dune#"));
     assert!(!dunes.is_empty() && !oases.is_empty());
     assert!(dunes.iter().all(|b| casts_shadow(b) && !receives_shadow(b)));
-    assert!(oases.iter().all(|b| casts_shadow(b) && receives_shadow(b)));
+    assert!(oases.iter().all(|b| casts_shadow(b) && !receives_shadow(b)));
+}
+
+/// Pixels of the merged decor (R-CLAUDE-R3D-D1-SCENY-MODELE-20261224): the web
+/// draws no shadow on it, because the merged mesh has no `normal`
+/// (`mergeDecor.ts:134-144`); it still casts. The ROI thresholds of
+/// `web_compare` do not see the difference (at most 3.7 MAE in a road ROI).
+///
+/// A plate that only casts hangs over a floor of the family: the frame must be
+/// the one with a plate that does not cast. Then the family hangs over the
+/// ground and must darken it.
+#[test]
+fn merged_decor_casts_but_shows_no_shadow() {
+    let Some(ctx) = context_or_skip("merged_decor") else {
+        return;
+    };
+    let caster = || plate("wonder:w@0,0#0~c-", 0.0);
+    let idle = || plate("unit:u1#0", 0.0);
+    let floor_diff = |label: &str| {
+        let floor = || quad(label, 30.0, 0.0, 0.0);
+        diff(
+            &render(&ctx, &[floor(), caster()]),
+            &render(&ctx, &[floor(), idle()]),
+        )
+        .len()
+    };
+    // Control: the same floor as a terrain prism shows the shadow.
+    let control = floor_diff("prism:Laka");
+    report(&format!("merged decor: shadow on a prism {control} px"));
+    assert!(control > 100, "the caster must shadow a receiving floor");
+    let without = render(&ctx, &[ground(), idle()]);
+    for label in [
+        "improvement:0,0#0",
+        "deposit:0,0#0",
+        "village:0,0#0",
+        "camp:0,0#0",
+        "oasis#0",
+    ] {
+        assert_eq!(floor_diff(label), 0, "{label}: shadow drawn on it");
+        let cast = diff(&render(&ctx, &[ground(), plate(label, 0.0)]), &without).len();
+        assert!(cast > 100, "{label}: casts no shadow on the ground");
+    }
 }
 
 /// Siege camp (`buildSiegeCampGroup`, not collapsed by `siegeMarker.ts`): the

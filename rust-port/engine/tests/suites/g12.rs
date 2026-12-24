@@ -7,6 +7,8 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_wire_war_state_owner.rs"]
+mod p6_wire_war_state_owner;
 #[path = "../p6_wire_war_stores.rs"]
 mod p6_wire_war_stores;
 #[path = "../p6_wire_war_view.rs"]
