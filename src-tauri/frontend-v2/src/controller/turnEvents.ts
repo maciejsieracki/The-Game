@@ -20,6 +20,8 @@ export const GAP_DZIENNIK_SZLAKOW = 'dziennikSzlakowHandlowych';
 export const GAP_DZIENNIK_PRZEMARSZOW = 'dziennikPrzemarszow';
 /** Luka: wpis zmiany epoki `era-*` w `warEventLog` (web `main.ts:17343`). */
 export const GAP_ZMIANA_EPOKI = 'zmianaEpoki';
+/** Luka: wpis „Epoka Ludów Morza” `sea-peoples-epoch-t<tura>` w `warEventLog` (web `main.ts:43122-43130`, kind `enemy`). */
+export const GAP_EPOKA_LUDOW_MORZA = 'epokaLudowMorza';
 /** Luka: wpis wypowiedzenia wojny `war-*` w `warEventLog` (web `main.ts:10758`). */
 export const GAP_WYPOWIEDZENIE_WOJNY = 'wypowiedzenieWojny';
 /** Luka: wpisy administratora miasta `city-admin-*` w `warEventLog` (web `main.ts:10160`, `main.ts:47174`). */
@@ -30,7 +32,11 @@ export const GAP_DOSWIADCZENI_WOJOWNICY = 'doswiadczeniWojownicy';
 export const GAP_ZATRZYMANIE_MARSZU = 'zatrzymanieMarszu';
 /** Luka: wpis „Zbadano” `tech-done-*` w `warEventLog` (web `main.ts:39054`). */
 export const GAP_ZBADANA_TECHNOLOGIA = 'zbadanaTechnologia';
-/** Luka: odłożone skutki końca tury `eot-hint-*` i ich scalanie (web `eot-event-defer.ts`). */
+/**
+ * Luka: odłożone skutki końca tury (web `shouldDeferEotEvents(endTurnInProgress)`, `main.ts:18850`; `eot-hint-*`,
+ * `eot-event-defer.ts`). W fazie końca tury web zwraca pustą listę dla pięciu dzienników (w tym `warEventLog`); karty
+ * z samego stanu (`revolt-*`, `prod-empty-*`, dyplomacja) są dokładane dalej. Port nie ma tej fazy.
+ */
 export const GAP_ODLOZONE_EOT = 'odlozoneEot';
 /** Luka: karta „KRYTYCZNE” ostrzeżenia buntu `revolt-warn-*` (web `main.ts:18865`). */
 export const GAP_OSTRZEZENIE_BUNTU = 'ostrzezenieBuntu';
@@ -42,12 +48,21 @@ export const GAP_PUSTA_PRODUKCJA = 'pustaProdukcja';
 export const GAP_SKRZYNKA_DYPLOMACJI = 'skrzynkaDyplomacji';
 /** Luka: stół negocjacyjny `negotiationTable` (web `main.ts:18914`; brak portu podsumowania, kandydat D3-28). */
 export const GAP_STOL_NEGOCJACYJNY = 'stolNegocjacyjny';
-/** Luka: miękko ukryte wpisy `dismissedSidePanelEventIds` (web `main.ts:18926`). */
+/**
+ * Luka: ukrycia kart przyciskiem ✕ (web `handleSidePanelEventDismiss`, `main.ts:26370-26420`; miękkie
+ * `dismissedSidePanelEventIds`, `main.ts:18926`). Web usuwa TRWALE z `warEventLog` `war-*`, `elim-cs-*`, `capture-*`,
+ * `tech-done-*`, `era-*`, `eot-hint-*`; pozostałe karty ukrywa miękko. Silnik nie zapisuje żadnego ukrycia.
+ */
 export const GAP_UKRYTE_WPISY = 'ukryteWpisy';
 /** Luka: podpowiedzi przydziału farmy i akcja `centerCamera` (web `main.ts:18846`, `farm-assign-hint.ts:234`). */
 export const GAP_PODPOWIEDZI_FARMY = 'podpowiedziFarmy';
 /** Luka: pola wpisu `blocking`, `origin`, `hex`, `cityId`, `ownerId`, `action`, `important`. */
 export const GAP_POLA_WPISU = 'polaWpisu';
+/**
+ * Luka: wspólny limit 8 wpisów `warEventLog` (web `trimWarEventLog`, `main.ts:10630`). Web liczy do limitu także wpisy bez
+ * portu, więc lista z portu może różnić się od webu.
+ */
+export const GAP_LIMIT_WSPOLNY = 'limitWspolnyDziennika';
 
 /** Wszystkie znane luki w kolejności tabeli raportu; nieznana nazwa albo zła kolejność w odpowiedzi jest błędem. */
 export const KNOWN_TURN_EVENTS_GAPS: readonly string[] = [
@@ -56,6 +71,7 @@ export const KNOWN_TURN_EVENTS_GAPS: readonly string[] = [
   GAP_DZIENNIK_SZLAKOW,
   GAP_DZIENNIK_PRZEMARSZOW,
   GAP_ZMIANA_EPOKI,
+  GAP_EPOKA_LUDOW_MORZA,
   GAP_WYPOWIEDZENIE_WOJNY,
   GAP_ADMINISTRATOR_MIASTA,
   GAP_DOSWIADCZENI_WOJOWNICY,
@@ -70,6 +86,7 @@ export const KNOWN_TURN_EVENTS_GAPS: readonly string[] = [
   GAP_UKRYTE_WPISY,
   GAP_PODPOWIEDZI_FARMY,
   GAP_POLA_WPISU,
+  GAP_LIMIT_WSPOLNY,
 ];
 
 /** Rodzaje karty z webowego `SidePanelEventKind`; inny rodzaj w odpowiedzi jest błędem. */

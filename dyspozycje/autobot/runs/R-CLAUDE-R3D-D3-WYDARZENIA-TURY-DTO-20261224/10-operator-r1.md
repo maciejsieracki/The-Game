@@ -6,7 +6,7 @@ GOAL: Front dostaje z silnika listę wydarzeń tury aktywnego gracza w kolejnoś
 ZMIANY/COMMIT:
 - Pin web: 07d2fbd72 (tylko `git show`). Baza: 915d29ee5 (ancestor HEAD). Worktree: /tmp/claude-0/s/895838939024/scratchpad/wt-wydarzenia, gałąź claude-wip/d3-wydarzenia. Commit: SHA w polu `commit` wyniku (commit zawiera także ten raport).
 - Allowlista (wszystko w zakresie; nic poza listą poza wymuszonymi polami):
-  - rust-port/view-model/src/turn_events.rs (nowy: DTO `TurnEventDto`, `TurnEventsDto`, `validate_turn_events`, 19 stałych `GAP_*`, `KNOWN_TURN_EVENTS_GAPS`, `TURN_EVENT_KINDS`); rust-port/view-model/src/lib.rs (moduł + eksporty).
+  - rust-port/view-model/src/turn_events.rs (nowy: DTO `TurnEventDto`, `TurnEventsDto`, `validate_turn_events`, 21 stałych `GAP_*` (w tym `epokaLudowMorza` i `limitWspolnyDziennika` z obrony R1), `KNOWN_TURN_EVENTS_GAPS`, `TURN_EVENT_KINDS`); rust-port/view-model/src/lib.rs (moduł + eksporty).
   - rust-port/view-model/tests/turn_events_dto.rs (nowy: kształt JSON, pola pomijane, walidacja, nazwy luk = tabela).
   - rust-port/engine/src/domain/turn_events_view.rs (nowy: `turn_events_dto(state)`, `turn_events_from_captures(captures, turn)`); rust-port/engine/src/domain/mod.rs (wpis).
   - rust-port/engine/src/bridge.rs: wariant `EngineCommand::GetTurnEvents` (kind `get_turn_events`, bez pól), pole odpowiedzi `turn_events: Option<TurnEventsDto>` (addytywne, `skip_serializing_if`), metoda trait `turn_events` (domyślnie odrzuca), implementacje w `CivEngineAdapter` i `MockEngineAdapter`, gałęzie dispatch i match, `turn_events: None` w konstruktorach `BridgeResponse` (wymuszone przez kompilator), 3 testy jednostkowe (odczyt bez zmian stanu, dwa fotele, kształt JSON).
@@ -27,6 +27,7 @@ TABELA ŹRÓDEŁ WEBA (NAJPIERW). Web: `collectTurnEventsUncached`, gra/src/main
 | 5 | `warEventLog` `elim-cs-*` (`recordCivElimEvent`) | main.ts:10583, zapis 10591 | diplo, negative | TAK | PODAJE |
 | 6 | `warEventLog` `war-*` (`recordWarDeclarationEvent`) | main.ts:10753, zapis 10786 | enemy | nie | LUKA `wypowiedzenieWojny` |
 | 7 | `warEventLog` `era-*` (`notifyPlayerEraChangeIfAdvanced`) | main.ts:17324, zapis 17343 | info | nie | LUKA `zmianaEpoki` |
+| 7a | `warEventLog` `sea-peoples-epoch-t<tura>` (Epoka Ludów Morza; dodane w obronie R1) | main.ts:43122-43130 | enemy, negative | nie (grep `sea-peoples\|Morza` w engine, view-model, frontend przed obroną: 0 trafień) | LUKA `epokaLudowMorza` |
 | 8 | `warEventLog` `city-admin-*` (`noteAdministratorChange`; migracja autobudowy) | main.ts:10149, zapis 10160; 47174 | enemy | nie | LUKA `administratorMiasta` |
 | 9 | `warEventLog` `edu-veteran-enemy-q3` (VETERAN_ENEMY_EDU) | main.ts:5630, zapis 13562 | — | nie | LUKA `doswiadczeniWojownicy` |
 | 10 | `warEventLog` `march-stop-*` (`noteMarchStop`) | main.ts:31442 | enemy | nie | LUKA `zatrzymanieMarszu` (dodana po przeglądzie) |
@@ -43,7 +44,7 @@ TABELA ŹRÓDEŁ WEBA (NAJPIERW). Web: `collectTurnEventsUncached`, gra/src/main
 | 21 | `dismissedSidePanelEventIds` (miękkie ukrycie) | main.ts:18926 | — | nie | LUKA `ukryteWpisy` |
 | 22 | pola `blocking`, `origin`, `hex`, `cityId`, `ownerId`, `action`, `important` | sidePanelHud.ts:35–86 | — | nie (`PlayableSidePanelEvent` ma 7 pól) | LUKA `polaWpisu` |
 | K1 | wygasanie: `expireInformationalEventsBeforeTurn` → `expireEventsBeforeTurn` (event-lifetime.ts) | main.ts:13531–13537 | — | tak: filtr `turnCreated >= tura` przy odczycie | PODAJE |
-| K2 | limit 8: `trimWarEventLog` → `trimSidePanelEventLog(…, 8)` | main.ts:10630; retained-side-panel-events.ts | — | tak: przycięcie w zapisie + `take(8)` w odczycie | PODAJE |
+| K2 | limit 8: `trimWarEventLog` → `trimSidePanelEventLog(…, 8)` | main.ts:10630; retained-side-panel-events.ts | — | częściowo: port przycina tylko dziennik zdobyczy (`take(8)`); web liczy do limitu też wpisy bez portu | LUKA `limitWspolnyDziennika` (korekta obrony R1; wcześniej „PODAJE”) |
 | K3 | kolejność: `unshift` (najnowszy pierwszy); w collect: racje, war, wioski, szlaki, przemarsze, karty blokujące, dyplomacja | main.ts:18854–18914 | — | tak dla `warEventLog` (kolejność dziennika); reszta luką | PODAJE / LUKI |
 | K4 | filtr właściciela: `warEventLog` NIE jest filtrowany po właścicielu; web (komentarz przy resecie, main.ts ok. 13970–13980) mówi, że wpis nie ma pola właściciela | main.ts:13979–13980 | — | silnik też nie | parytet: brak filtru, test dwóch foteli |
 | K5 | `negative`: web czyta `ev.negative === true` (sidePanelHud.ts:490) | sidePanelHud.ts:490 | — | tak | DTO pomija `false` (równoważne) |
@@ -54,7 +55,7 @@ Stan PO: nowa komenda `GetTurnEvents` czyta `war_event_log` (wpisy z bieżącej 
 
 REGUŁA PRZECIW SAMOOSZUKIWANIU: każda luka wskazuje wzorzec przeszukania w `rust-port/engine/src` i `rust-port/view-model/src`. Wzorce `rationAuto`, `village`, `trade_route`, `border_march`, `dismissed`, `farm_assign`, `eot_defer`, `edu-veteran`: 0 trafień poza nowym modułem. `city-admin`: tylko w nowym module. `era-`/`war-`: tylko w nazwy plików danych (np. `era-diakrytyki.json`, `war-allin-params.json`). `pending_diplomacy`: trafienia w `war_turn_state.rs` i `turn_war_dipl_steps.rs` to surowy klucz `pendingDiplomacyInbox` w `war.opaque` (stan niesie dane, patrz wiersz 19); `diplomacy_truce_flow.rs` ma typ `InboxOffer` poza `PlayableState`. `tech-done`/`march-stop`: 0 trafień poza komentarzami nowego modułu `view-model/src/turn_events.rs`. `revolt`/`rebel`/`bunt`: trafienia w silniku dotyczą `order_effects_lane`, `city_view`, `siege_transfer` (stan miast poza `PlayableState`); w `PlayableState` nie ma pola ostrzeżenia ani buntu (jedyny trafień to komentarz pola `postCaptureLawTurnsRemaining`). `production_queue`: kolejka miasta jest w `PlayableState.city_prod_by_city` (nie w `PlayableCity`); brak reguły `cityHasActionableProduction` (`cityHasAffordableBuildingEnqueue`, `cityHasAffordableUnitRecruitment`: 0 trafień) i pamięci odrzucenia (`prodEmptyDismissFp`: 0 trafień). Poprzednia wersja raportu błędnie twierdziła, że kolejki nie ma w stanie; poprawiono.
 
-TESTY (PRZED = 366e3bd68, PO = commit):
+TESTY (PRZED = 366e3bd68, PO = commit; liczby poniżej są sprzed obrony R1, aktualne: `12-obrona-r1.md`):
 
 | Bramka | PRZED | PO |
 |---|---|---|
@@ -84,7 +85,7 @@ Po każdej mutacji plik przywrócono z kopii; `cmp` potwierdził zgodność.
 Wektory: `turn_events_gen_web_vectors.mjs` wykonuje na kodzie pinu `expireEventsBeforeTurn` i `trimSidePanelEventLog`. Sześć przypadków: pusta lista, dwie tury, limit 8 w jednej turze, dwie tury z limitem, same wpisy przeterminowane, wpis z przyszłej tury (zostaje, `>=`). Tabela w Rust jest przepisana z wyjścia generatora.
 
 BLOKADY / LUKI (wynik, nie błąd):
-- 19 luk (tabela wyżej). Bunt: `PlayableState` nie ma pól ostrzeżenia ani buntu. Pusta kolejka, skrzynka i stół negocjacyjny: stan niesie dane (`city_prod_by_city`, `war.opaque`, meta), ale brak portu reguł i tekstów kart; skrzynka i stół są kandydatami D3-28 (DYPLOMACJA-LISTA-DTO), reguła kolejki nie należy do tego tematu. Nie dopisano zapisów do silnika (zakaz z dispatchu).
+- 21 luk (tabela wyżej; po obronie R1 dodano `epokaLudowMorza` i `limitWspolnyDziennika`). Bunt: `PlayableState` nie ma pól ostrzeżenia ani buntu. Pusta kolejka, skrzynka i stół negocjacyjny: stan niesie dane (`city_prod_by_city`, `war.opaque`, meta), ale brak portu reguł i tekstów kart; skrzynka i stół są kandydatami D3-28 (DYPLOMACJA-LISTA-DTO), reguła kolejki nie należy do tego tematu. Nie dopisano zapisów do silnika (zakaz z dispatchu).
 - Filtr właściciela: web nie filtruje `warEventLog` po właścicielu (K4). Port zachowuje ten sam parytet, więc każdy aktywny fotel dostaje tę samą listę (test `turn_events_are_the_same_list_for_every_active_seat`). Dispatch oczekiwał, że gracz dostanie „tylko swoje” wydarzenia; to wymaga tagowania właściciela w silniku i wykracza poza ten temat. DO DECYZJI CZŁOWIEKA, czy dodać właściciela do `PlayableSidePanelEvent` (osobny temat D6).
 - Web wystawia `elim-cs-*` dla każdej eliminacji cywilizacji, także AI przeciw AI; port robi to samo (parytet, nie poprawiano).
 - Brak pól `hex`, `cityId`, `action`: żaden wpis dziennika zdobyczy w webie ich nie ustawia (zapisy 10591, 10707 podają tylko id, icon, title, subtitle, kind, negative, turnCreated), więc nie ma czego przenosić; propozycja dla D2: dla wpisów `capture-*` nawigację robi `cityCaptureEventDetails`, nie pole `hex`.

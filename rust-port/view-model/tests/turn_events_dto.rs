@@ -6,12 +6,13 @@ use civ_view_model::{
 use serde_json::json;
 
 /// Nazwy luk w kolejności tabeli raportu. Zmiana nazwy albo kolejności to zmiana kontraktu z webem i frontem.
-const TABLE_GAPS: [&str; 19] = [
+const TABLE_GAPS: [&str; 21] = [
     "dziennikRacjiAuto",
     "dziennikWiosek",
     "dziennikSzlakowHandlowych",
     "dziennikPrzemarszow",
     "zmianaEpoki",
+    "epokaLudowMorza",
     "wypowiedzenieWojny",
     "administratorMiasta",
     "doswiadczeniWojownicy",
@@ -26,6 +27,7 @@ const TABLE_GAPS: [&str; 19] = [
     "ukryteWpisy",
     "podpowiedziFarmy",
     "polaWpisu",
+    "limitWspolnyDziennika",
 ];
 
 fn all_gaps() -> Vec<String> {
@@ -53,7 +55,7 @@ fn answer() -> TurnEventsDto {
 
 #[test]
 fn gap_names_are_the_report_table_in_order() {
-    assert_eq!(KNOWN_TURN_EVENTS_GAPS.len(), 19);
+    assert_eq!(KNOWN_TURN_EVENTS_GAPS.len(), 21);
     assert_eq!(KNOWN_TURN_EVENTS_GAPS.to_vec(), TABLE_GAPS.to_vec());
 }
 
@@ -94,7 +96,7 @@ fn an_entry_without_subtitle_or_negative_has_no_such_key() {
 fn the_answer_writes_events_and_gaps_in_camel_case() {
     let v = serde_json::to_value(answer()).expect("json");
     assert!(v["events"].is_array());
-    assert_eq!(v["gaps"].as_array().map(Vec::len), Some(19));
+    assert_eq!(v["gaps"].as_array().map(Vec::len), Some(21));
     assert_eq!(v.as_object().map(|o| o.len()), Some(2), "no extra keys");
 }
 
@@ -157,7 +159,7 @@ fn an_unknown_or_duplicated_gap_is_rejected() {
     dto.gaps.push("nieznanaLuka".to_owned());
     assert_eq!(
         validate_turn_events(&dto).expect_err("unknown").field,
-        "gaps[19]"
+        "gaps[21]"
     );
 
     let mut dto = answer();

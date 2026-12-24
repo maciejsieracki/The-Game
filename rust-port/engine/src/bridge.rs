@@ -3257,7 +3257,7 @@ mod city_panel_bridge_tests {
         assert_eq!(turn_events.events[1].negative, Some(true));
         assert_eq!(
             turn_events.gaps.len(),
-            19,
+            21,
             "every source the state does not carry is named"
         );
         assert!(dispatch.events.is_empty(), "read-only: no StateChanged");
@@ -3315,6 +3315,6 @@ mod city_panel_bridge_tests {
         assert!(event.get("negative").is_none(), "omitted, never false");
         assert!(event.get("subtitle").is_some());
         assert!(event.get("hex").is_none() && event.get("cityId").is_none());
-        assert_eq!(v["gaps"].as_array().map(Vec::len), Some(19));
+        assert_eq!(v["gaps"].as_array().map(Vec::len), Some(21));
     }
 }

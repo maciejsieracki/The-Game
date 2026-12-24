@@ -6,6 +6,7 @@ import {
   KNOWN_TURN_EVENTS_GAPS,
   GAP_BUNT_MIASTA,
   GAP_DZIENNIK_RACJI,
+  GAP_LIMIT_WSPOLNY,
   GAP_POLA_WPISU,
   GAP_ZMIANA_EPOKI,
   TurnEventsDecodeError,
@@ -15,7 +16,7 @@ import { getTurnEvents } from './bridgeTypes.ts';
 
 /**
  * Odpowiedź mostu w kształcie `BridgeResponse.turnEvents` (camelCase), taka jak daje Rust dla dwóch wpisów webowego
- * `warEventLog` (`capture-*`, `elim-cs-*`) w bieżącej turze 5. Wszystkie 19 luk: dzienniki, karty blokujące i pola,
+ * `warEventLog` (`capture-*`, `elim-cs-*`) w bieżącej turze 5. Wszystkie 21 luk: dzienniki, karty blokujące i pola,
  * których silnik nie niesie. Kolejność luk = kolejność tabeli raportu (`KNOWN_TURN_EVENTS_GAPS`).
  */
 const RUST_ALL_GAPS = [
@@ -24,6 +25,7 @@ const RUST_ALL_GAPS = [
   'dziennikSzlakowHandlowych',
   'dziennikPrzemarszow',
   'zmianaEpoki',
+  'epokaLudowMorza',
   'wypowiedzenieWojny',
   'administratorMiasta',
   'doswiadczeniWojownicy',
@@ -38,6 +40,7 @@ const RUST_ALL_GAPS = [
   'ukryteWpisy',
   'podpowiedziFarmy',
   'polaWpisu',
+  'limitWspolnyDziennika',
 ];
 
 const EVENT_CAPTURE = {
@@ -68,8 +71,8 @@ test('the Rust wire answer decodes to the same events and gaps, in order', () =>
   assert.deepEqual(decoded.gaps, RUST_ALL_GAPS);
 });
 
-test('the known gap list is the report table order and has 19 names', () => {
-  assert.equal(KNOWN_TURN_EVENTS_GAPS.length, 19);
+test('the known gap list is the report table order and has 21 names', () => {
+  assert.equal(KNOWN_TURN_EVENTS_GAPS.length, 21);
   assert.deepEqual([...KNOWN_TURN_EVENTS_GAPS], RUST_ALL_GAPS);
   assert.equal(new Set(KNOWN_TURN_EVENTS_GAPS).size, KNOWN_TURN_EVENTS_GAPS.length);
 });

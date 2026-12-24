@@ -8,7 +8,7 @@
 
 use civ_engine::domain::city_capture_apply::{PlayableCaptureEvents, PlayableSidePanelEvent};
 use civ_engine::domain::turn_events_view::turn_events_from_captures;
-use civ_view_model::{validate_turn_events, KNOWN_TURN_EVENTS_GAPS};
+use civ_view_model::{validate_turn_events, GAP_LIMIT_WSPOLNY, KNOWN_TURN_EVENTS_GAPS};
 
 /// Przypadek z webu: `writes` to zapisy w kolejności chronologicznej (najstarszy pierwszy), `web_live_ids` to wynik
 /// webu po tych zapisach i granicy tury `current_turn`, najnowszy pierwszy.
@@ -147,7 +147,24 @@ fn every_answer_names_every_gap_in_table_order_even_the_empty_one() {
             "case {}: an empty list is not proof of anything without its gaps",
             case.name
         );
-        assert_eq!(dto.gaps.len(), 19);
+        assert_eq!(dto.gaps.len(), 21);
+    }
+}
+
+/// Limit 8 liczy web także wpisy bez portu, więc port nie może go podać jako pełnego: luka jest nazwana i zawsze obecna.
+#[test]
+fn the_shared_limit_is_always_named_as_a_gap() {
+    assert!(
+        KNOWN_TURN_EVENTS_GAPS.contains(&GAP_LIMIT_WSPOLNY),
+        "gap {GAP_LIMIT_WSPOLNY} is in the table"
+    );
+    for case in WEB_CASES {
+        let dto = turn_events_from_captures(&captures_from_writes(case.writes), case.current_turn);
+        assert!(
+            dto.gaps.iter().any(|g| g == GAP_LIMIT_WSPOLNY),
+            "case {}: the answer names the shared limit",
+            case.name
+        );
     }
 }
 
@@ -224,7 +241,7 @@ fn validation_rejects_an_unknown_gap_and_a_false_negative() {
     let mut dto = turn_events_from_captures(&captures_from_writes(&[("capture-5-1-1-2", 5)]), 5);
     dto.gaps.push("nieznanaLuka".to_owned());
     let err = validate_turn_events(&dto).expect_err("unknown gap");
-    assert_eq!(err.field, "gaps[19]");
+    assert_eq!(err.field, "gaps[21]");
 
     let mut dto = turn_events_from_captures(&captures_from_writes(&[("capture-5-1-1-2", 5)]), 5);
     dto.events[0].negative = Some(false);

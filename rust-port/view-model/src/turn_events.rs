@@ -21,6 +21,10 @@ pub const GAP_DZIENNIK_PRZEMARSZOW: &str = "dziennikPrzemarszow";
 /// Luka: wpis zmiany epoki `era-<tura>-<epoka>` w `warEventLog` (web `notifyPlayerEraChangeIfAdvanced`,
 /// `main.ts:17343`). Silnik nie zapisuje tego wpisu.
 pub const GAP_ZMIANA_EPOKI: &str = "zmianaEpoki";
+/// Luka: wpis „Epoka Ludów Morza” `sea-peoples-epoch-t<tura>` w `warEventLog` (web `main.ts:43122-43130`, kind `enemy`,
+/// `negative: true`; zapis `warEventLog.unshift(stampEventTurn(...))` jednorazowo, gdy działa boost Ludów Morza przy
+/// erze gracza 2 (flaga `seaPeoplesNoticeShown`)). Silnik nie zapisuje tego wpisu ani nie ma reguły jego powstawania.
+pub const GAP_EPOKA_LUDOW_MORZA: &str = "epokaLudowMorza";
 /// Luka: wpis wypowiedzenia wojny `war-<tura>-<deklarujący>-<cel>` w `warEventLog` (web `recordWarDeclarationEvent`,
 /// `main.ts:10758`). Silnik nie zapisuje tego wpisu.
 pub const GAP_WYPOWIEDZENIE_WOJNY: &str = "wypowiedzenieWojny";
@@ -37,8 +41,11 @@ pub const GAP_ZATRZYMANIE_MARSZU: &str = "zatrzymanieMarszu";
 /// Luka: wpis „Zbadano” `tech-done-<tura>-<technologia>` w `warEventLog` (web `main.ts:39054`, kind `science`).
 /// Silnik nie zapisuje tego wpisu.
 pub const GAP_ZBADANA_TECHNOLOGIA: &str = "zbadanaTechnologia";
-/// Luka: odłożone skutki końca tury `eot-hint-*` (web `shouldDeferEotEvents`, `eot-event-defer.ts`, scalanie kart
-/// `kind:'info'`). Silnik nie odkłada skutków końca tury do startu tury gracza, więc nie ma tych wpisów.
+/// Luka: odłożone skutki końca tury (web `shouldDeferEotEvents(endTurnInProgress)`, `main.ts:18850`; `eot-hint-*`
+/// i scalanie kart `kind:'info'`, `eot-event-defer.ts`). W fazie końca tury web zwraca PUSTĄ listę dla pięciu dzienników:
+/// racji, `warEventLog` (w tym `eot-hint-*` i zdobycia), wiosek, szlaków i przemarszów. Karty z samego stanu (`revolt-*`,
+/// `prod-empty-*`, dyplomacja) są dokładane także wtedy. Silnik nie ma fazy końca tury ani odkładania, więc w tej fazie
+/// pokazuje wpisy, których web nie pokazuje.
 pub const GAP_ODLOZONE_EOT: &str = "odlozoneEot";
 /// Luka: karta „KRYTYCZNE” ostrzeżenia buntu `revolt-warn-*` (web `main.ts:18865`, z `cityOrderState`). Stan silnika
 /// nie niesie ostrzeżenia buntu w `PlayableState`, więc karty nie ma.
@@ -58,7 +65,10 @@ pub const GAP_SKRZYNKA_DYPLOMACJI: &str = "skrzynkaDyplomacji";
 /// Luka: stół negocjacyjny `negotiationTable` (web `main.ts:18914`). Stan niesie klucz tylko jako surowe meta
 /// (`DIPLOMACY_RAW_META_KEYS`), bez typu i bez portu podsumowania karty (`negotiationSummary`); kandydat D3-28.
 pub const GAP_STOL_NEGOCJACYJNY: &str = "stolNegocjacyjny";
-/// Luka: miękko ukryte wpisy `dismissedSidePanelEventIds` (web `main.ts:18926`). Silnik nie zapisuje ukryć.
+/// Luka: ukrycia kart przyciskiem ✕ (web `handleSidePanelEventDismiss`, `main.ts:26370-26420`, oraz miękkie
+/// `dismissedSidePanelEventIds`, `main.ts:18926`). Web usuwa TRWALE z `warEventLog` wpisy `war-*`, `elim-cs-*`, `capture-*`,
+/// `tech-done-*` oraz `era-*` i `eot-hint-*` (przez `dismissEotOrEraWarLogEntry`); pozostałe karty (np. `revolt-*`,
+/// `prod-empty-*`) ukrywa miękko, do końca tury. Silnik nie zapisuje ani jednego, ani drugiego ukrycia.
 pub const GAP_UKRYTE_WPISY: &str = "ukryteWpisy";
 /// Luka: podpowiedzi przydziału farmy (web `applyFarmAssignHints`, `main.ts:18846`; jedyne źródło akcji
 /// `centerCamera`, `farm-assign-hint.ts:234`). Silnik nie ma podpowiedzi farmy.
@@ -67,14 +77,21 @@ pub const GAP_PODPOWIEDZI_FARMY: &str = "podpowiedziFarmy";
 /// `important`. Zapisy wpisów dziennika zdobycia i eliminacji w webie (`main.ts:10591`, `main.ts:10707`) ustawiają
 /// tylko `id`, `icon`, `title`, `subtitle`, `kind`, `negative`, `turnCreated`, więc pól z luką nie ma czego przenosić.
 pub const GAP_POLA_WPISU: &str = "polaWpisu";
+/// Luka: wspólny limit `warEventLog` (web `trimWarEventLog`, `main.ts:10630`: `trimSidePanelEventLog(warEventLog, 8, …)`).
+/// Web przycina CAŁY dziennik do ośmiu wpisów przy każdym zapisie, także wpisami bez portu (`war-*`, `era-*`,
+/// `city-admin-*`, `tech-done-*`, `sea-peoples-*`, `march-stop-*`, `edu-veteran-*`), więc taki wpis może wypchnąć kartę
+/// zdobyczy, którą web jeszcze pokazuje. Port przycina tylko dziennik zdobyczy, więc lista przy tych wpisach może różnić
+/// się od webu (dłuższa albo z inną kartą na końcu).
+pub const GAP_LIMIT_WSPOLNY: &str = "limitWspolnyDziennika";
 
 /// Wszystkie znane nazwy luk, w kolejności tabeli raportu. [`validate_turn_events`] odrzuca inne.
-pub const KNOWN_TURN_EVENTS_GAPS: [&str; 19] = [
+pub const KNOWN_TURN_EVENTS_GAPS: [&str; 21] = [
     GAP_DZIENNIK_RACJI,
     GAP_DZIENNIK_WIOSEK,
     GAP_DZIENNIK_SZLAKOW,
     GAP_DZIENNIK_PRZEMARSZOW,
     GAP_ZMIANA_EPOKI,
+    GAP_EPOKA_LUDOW_MORZA,
     GAP_WYPOWIEDZENIE_WOJNY,
     GAP_ADMINISTRATOR_MIASTA,
     GAP_DOSWIADCZENI_WOJOWNICY,
@@ -89,6 +106,7 @@ pub const KNOWN_TURN_EVENTS_GAPS: [&str; 19] = [
     GAP_UKRYTE_WPISY,
     GAP_PODPOWIEDZI_FARMY,
     GAP_POLA_WPISU,
+    GAP_LIMIT_WSPOLNY,
 ];
 
 /// Rodzaje karty z webowego `SidePanelEventKind` (`sidePanelHud.ts:35`).
@@ -127,7 +145,8 @@ pub struct TurnEventDto {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TurnEventsDto {
     /// Wpisy w kolejności dziennika: najnowszy pierwszy. Wpisy z tur wcześniejszych niż bieżąca są już odrzucone
-    /// (web `expireEventsBeforeTurn`, `event-lifetime.ts`); najwyżej osiem (web `trimWarEventLog`).
+    /// (web `expireEventsBeforeTurn`, `event-lifetime.ts`); najwyżej osiem wpisów zdobyczy. Limit web (`trimWarEventLog`)
+    /// liczy też wpisy bez portu, więc przy nich lista może się różnić; to nazwa [`GAP_LIMIT_WSPOLNY`] w `gaps`.
     pub events: Vec<TurnEventDto>,
     /// Luki tej odpowiedzi ([`KNOWN_TURN_EVENTS_GAPS`], kolejność tabeli raportu). Źródło z luką nie ma wpisów w `events`
     /// i nie jest czytane jak pusta lista.
