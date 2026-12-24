@@ -37,7 +37,7 @@ Różnice: teksty EN (web ich nie ma); „brak danych”; rogi paneli bez kompoz
 | Zdarzenie | Co robi okno paneli | Jak sprawdzone |
 |---|---|---|
 | aplikacja przed pierwszą bitwą | nie istnieje | X (lista okien) |
-| pierwsza bitwa | powstaje ukryte, pokazuje się dopiero, gdy strona narysuje ten stan i poda prostokąty (623 ms od startu bitwy na tej maszynie, wersja nieoptymalizowana) | X, T (`the_window_waits_for_the_page_to_draw_this_battle`) |
+| pierwsza bitwa | powstaje ukryte, pokazuje się dopiero, gdy strona narysuje ten stan i poda prostokąty (353 i 623 ms od startu bitwy w dwóch przebiegach, wersja nieoptymalizowana) | X, T (`the_window_waits_for_the_page_to_draw_this_battle`) |
 | ramka, pasek zadań, fokus | bez ramki, `skip_taskbar`, `focusable(false)`; `transient_for = map3d`, `wmhints.input = 0`; fokus i klawisze zostają w `map3d` także po kliku w panel | X; wpis na pasku prawdziwego pulpitu NZ |
 | nowy stan w bitwie | najwyżej jeden na klatkę i tylko po zmianie; okno nie mruga | T, X |
 | przesunięcie, rozmiar `map3d` | dosuwa się do obszaru klienta i zgłasza nowy układ | X (`geom` po ruchu) |
