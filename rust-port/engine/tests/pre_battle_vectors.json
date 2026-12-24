@@ -1,0 +1,3461 @@
+{
+ "pin": "07d2fbd72",
+ "chances": [
+  {
+   "mAtk": 0,
+   "mDef": 0,
+   "pct": 50
+  },
+  {
+   "mAtk": 0,
+   "mDef": 5,
+   "pct": 0
+  },
+  {
+   "mAtk": 5,
+   "mDef": 0,
+   "pct": 100
+  },
+  {
+   "mAtk": -1,
+   "mDef": 3,
+   "pct": 0
+  },
+  {
+   "mAtk": 10,
+   "mDef": 10,
+   "pct": 50
+  },
+  {
+   "mAtk": 10,
+   "mDef": 5,
+   "pct": 67
+  },
+  {
+   "mAtk": 5,
+   "mDef": 10,
+   "pct": 33
+  },
+  {
+   "mAtk": 1,
+   "mDef": 199,
+   "pct": 1
+  },
+  {
+   "mAtk": 199,
+   "mDef": 1,
+   "pct": 100
+  },
+  {
+   "mAtk": 33.3,
+   "mDef": 66.6,
+   "pct": 33
+  },
+  {
+   "mAtk": 48.5,
+   "mDef": 51.5,
+   "pct": 49
+  },
+  {
+   "mAtk": 0.1,
+   "mDef": 1000,
+   "pct": 0
+  }
+ ],
+ "scenarios": [
+  {
+   "input": {
+    "route": "field",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "targetId": 21,
+    "name": "rowne-sily",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 50,
+    "miejsce": "rownina",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "field",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "targetId": 21,
+    "name": "przewaga-atakujacego",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 12,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 13,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 2
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Skład (3)",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 75,
+    "miejsce": "rownina",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "field",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "targetId": 21,
+    "name": "przewaga-obroncy",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     },
+     {
+      "id": 22,
+      "owner": 2,
+      "type": "Włócznik",
+      "q": 4,
+      "r": 3
+     },
+     {
+      "id": 23,
+      "owner": 2,
+      "type": "Łucznik",
+      "q": 3,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Skład (3)",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Włócznik",
+       "kategoria": "wlocznik",
+       "hp": 32,
+       "maxHp": 32,
+       "atak": 5,
+       "moc": 44,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Łucznik",
+       "kategoria": "lucznik",
+       "hp": 16,
+       "maxHp": 16,
+       "atak": 2,
+       "moc": 19,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 23,
+    "miejsce": "rownina",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 2 z 3 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 2 z 3 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "field",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [],
+    "terrain": {
+     "4,3": "wzgorza"
+    },
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "targetId": 21,
+    "name": "wzgorza",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "wzgorza",
+    "szanseAtkPct": 40,
+    "miejsce": "wzgorza",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "field",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [],
+    "terrain": {
+     "4,3": "wzgorza"
+    },
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "targetId": 21,
+    "name": "wzgorza-i-fort",
+    "improvements": {
+     "4,3": "fort"
+    },
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "wzgorza",
+    "szanseAtkPct": 29,
+    "miejsce": "wzgorza",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "field",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "targetId": 21,
+    "name": "posterunek",
+    "improvements": {
+     "4,3": "posterunek"
+    },
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Łucznik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Procarz",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Łucznik",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Łucznik",
+       "kategoria": "lucznik",
+       "hp": 16,
+       "maxHp": 16,
+       "atak": 2,
+       "moc": 19,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Procarz",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Procarz",
+       "kategoria": "procarz",
+       "hp": 16,
+       "maxHp": 16,
+       "atak": 1,
+       "moc": 16,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 48,
+    "miejsce": "rownina",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": []
+   }
+  },
+  {
+   "input": {
+    "route": "field",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "targetId": 21,
+    "name": "weterani-i-rany",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3,
+      "battlesSurvived": 1,
+      "hp": 7
+     },
+     {
+      "id": 12,
+      "owner": 1,
+      "type": "Łucznik",
+      "q": 5,
+      "r": 3,
+      "battlesSurvived": 2
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Włócznik",
+      "q": 4,
+      "r": 3,
+      "battlesSurvived": 3,
+      "parametryBonusProc": 10,
+      "hp": 999
+     },
+     {
+      "id": 22,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3,
+      "battlesSurvived": 1
+     },
+     {
+      "id": 23,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Skład (2)",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 7,
+       "maxHp": 24.2,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": "★ Doświadczony +10%"
+      },
+      {
+       "nazwa": "Łucznik",
+       "kategoria": "lucznik",
+       "hp": 18.4,
+       "maxHp": 18.4,
+       "atak": 2,
+       "moc": 19,
+       "veteranBadge": "★★ Doświadczony +15%"
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Skład (3)",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Włócznik",
+       "kategoria": "wlocznik",
+       "hp": 41.6,
+       "maxHp": 41.6,
+       "atak": 5,
+       "moc": 44,
+       "veteranBadge": "★★★ Weteran +20%"
+      },
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 24.2,
+       "maxHp": 24.2,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": "★ Doświadczony +10%"
+      },
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 32,
+    "miejsce": "rownina",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Premia weterana +20% Obrony — 1 z 3 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 3 z 3 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 3 z 3 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "field",
+    "difficulty": "hard",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "targetId": 21,
+    "name": "trudny-ai",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     },
+     {
+      "id": 22,
+      "owner": 2,
+      "type": "Łucznik",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Skład (2)",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Łucznik",
+       "kategoria": "lucznik",
+       "hp": 16,
+       "maxHp": 16,
+       "atak": 2,
+       "moc": 19,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 37,
+    "miejsce": "rownina",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 2 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 2 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus trudności (Trudny)",
+      "wartosc": "+5% Atak/Obrona",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "field",
+    "difficulty": "easy",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "targetId": 21,
+    "name": "latwy-ai",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 50,
+    "miejsce": "rownina",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "field",
+    "difficulty": "hard",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      3
+     ]
+    ],
+    "unitId": 11,
+    "targetId": 21,
+    "name": "miasto-panstwo-bez-premii",
+    "cityStates": [
+     3
+    ],
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 21,
+      "owner": 3,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:3>",
+     "ownerId": 3,
+     "wodz": "Temistokles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": true,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_obrona_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 50,
+    "miejsce": "rownina",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "field",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "targetId": 21,
+    "name": "zwiadowca-oddaje-dowodzenie",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Zwiadowca",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 12,
+      "owner": 1,
+      "type": "Łucznik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 13,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     },
+     {
+      "id": 22,
+      "owner": 2,
+      "type": "Zwiadowca",
+      "q": 3,
+      "r": 3
+     },
+     {
+      "id": 23,
+      "owner": 2,
+      "type": "Zwiadowca",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Skład (2)",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Łucznik",
+       "kategoria": "lucznik",
+       "hp": 16,
+       "maxHp": 16,
+       "atak": 2,
+       "moc": 19,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Skład (2)",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Zwiadowca",
+       "kategoria": "zwiadowca",
+       "hp": 10,
+       "maxHp": 10,
+       "atak": 0,
+       "moc": 6,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 63,
+    "miejsce": "rownina",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 2 z 2 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 2 z 2 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "field",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "targetId": 21,
+    "name": "sam-zwiadowca",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Zwiadowca",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Zwiadowca",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Zwiadowca",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Zwiadowca",
+       "kategoria": "zwiadowca",
+       "hp": 10,
+       "maxHp": 10,
+       "atak": 0,
+       "moc": 6,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Zwiadowca",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Zwiadowca",
+       "kategoria": "zwiadowca",
+       "hp": 10,
+       "maxHp": 10,
+       "atak": 0,
+       "moc": 6,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 50,
+    "miejsce": "rownina",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "field",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "targetId": 21,
+    "name": "stos-mieszany",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Włócznik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 12,
+      "owner": 1,
+      "type": "Procarz",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 13,
+      "owner": 1,
+      "type": "Taran",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 14,
+      "owner": 1,
+      "type": "Oszczepnik",
+      "q": 6,
+      "r": 3
+     },
+     {
+      "id": 15,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 8,
+      "r": 3
+     },
+     {
+      "id": 20,
+      "owner": 2,
+      "type": "Oszczepnik",
+      "q": 3,
+      "r": 4
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     },
+     {
+      "id": 22,
+      "owner": 2,
+      "type": "Rydwan konny",
+      "q": 4,
+      "r": 2
+     },
+     {
+      "id": 24,
+      "owner": 3,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Skład (4)",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Włócznik",
+       "kategoria": "wlocznik",
+       "hp": 32,
+       "maxHp": 32,
+       "atak": 5,
+       "moc": 44,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Procarz",
+       "kategoria": "procarz",
+       "hp": 16,
+       "maxHp": 16,
+       "atak": 1,
+       "moc": 16,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Taran",
+       "kategoria": "obleznicza",
+       "hp": 700,
+       "maxHp": 700,
+       "atak": 0,
+       "moc": 0,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Oszczepnik",
+       "kategoria": "oszczepnik",
+       "hp": 16,
+       "maxHp": 16,
+       "atak": 1,
+       "moc": 12,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Skład (3)",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Oszczepnik",
+       "kategoria": "oszczepnik",
+       "hp": 16,
+       "maxHp": 16,
+       "atak": 1,
+       "moc": 12,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Rydwan konny",
+       "kategoria": "rydwan",
+       "hp": 112,
+       "maxHp": 112,
+       "atak": 14,
+       "moc": 108,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 33,
+    "miejsce": "rownina",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 3 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 3 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_rydwany — 1 z 3 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "field",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [
+     {
+      "id": 900,
+      "owner": 2,
+      "name": "Twierdza",
+      "q": 3,
+      "r": 3,
+      "population": 3,
+      "built": []
+     }
+    ],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "targetId": 21,
+    "name": "przy-miescie",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 50,
+    "miejsce": "rownina przy Twierdza",
+    "lokacja": "Twierdza · (4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "field",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [
+     {
+      "id": 900,
+      "owner": 2,
+      "name": "Twierdza",
+      "q": 4,
+      "r": 3,
+      "population": 3,
+      "built": [
+       "garnizon"
+      ]
+     }
+    ],
+    "terrain": {
+     "4,3": "wzgorza"
+    },
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "targetId": 21,
+    "name": "cel-w-miescie-bez-muru",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "wzgorza",
+    "szanseAtkPct": 50,
+    "miejsce": "atak miasta Twierdza",
+    "lokacja": "Twierdza · heks miasta",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "field",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [
+     {
+      "id": 900,
+      "owner": 2,
+      "name": "Twierdza",
+      "q": 4,
+      "r": 3,
+      "population": 3,
+      "built": [
+       "mury",
+       "baszta"
+      ]
+     }
+    ],
+    "terrain": {
+     "4,3": "wzgorza"
+    },
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "targetId": 21,
+    "name": "cel-w-miescie-z-murem",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 12,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Skład (2)",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "wzgorza",
+    "szanseAtkPct": 38,
+    "miejsce": "atak miasta Twierdza",
+    "lokacja": "Twierdza · heks miasta",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "incoming",
+    "difficulty": "hard",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 21,
+    "targetId": 11,
+    "name": "przychodzacy-pole",
+    "units": [
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     },
+     {
+      "id": 22,
+      "owner": 2,
+      "type": "Łucznik",
+      "q": 4,
+      "r": 3
+     },
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3,
+      "battlesSurvived": 2
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "<owner:2> — atak",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Łucznik",
+       "kategoria": "lucznik",
+       "hp": 16,
+       "maxHp": 16,
+       "atak": 2,
+       "moc": 19,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "obronca": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 25.3,
+       "maxHp": 25.3,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": "★★ Doświadczony +15%"
+      }
+     ],
+     "chips": [
+      "Matrix:walka_obrona_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 60,
+    "miejsce": "rownina",
+    "lokacja": "(5,3)",
+    "tura": 1,
+    "canRetreat": false,
+    "defenderCanRetreat": true,
+    "retreatExhaustedThisTurn": false,
+    "warunki": [
+     {
+      "tekst": "Premia weterana +15% Obrony — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "incoming",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [
+     {
+      "id": 900,
+      "owner": 1,
+      "name": "Ateny",
+      "q": 4,
+      "r": 3,
+      "population": 3,
+      "built": [
+       "palisada"
+      ]
+     }
+    ],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 21,
+    "targetId": 11,
+    "name": "przychodzacy-obrona-miasta",
+    "units": [
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 22,
+      "owner": 2,
+      "type": "Włócznik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     },
+     {
+      "id": 12,
+      "owner": 1,
+      "type": "Łucznik",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "<owner:2> — atak",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Włócznik",
+       "kategoria": "wlocznik",
+       "hp": 32,
+       "maxHp": 32,
+       "atak": 5,
+       "moc": 44,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "obronca": {
+     "nazwa": "Twoja obrona (2)",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Łucznik",
+       "kategoria": "lucznik",
+       "hp": 16,
+       "maxHp": 16,
+       "atak": 2,
+       "moc": 19,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_obrona_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 49,
+    "miejsce": "obrona miasta Ateny",
+    "lokacja": "Ateny · heks miasta",
+    "tura": 1,
+    "canRetreat": false,
+    "defenderCanRetreat": true,
+    "retreatExhaustedThisTurn": false,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 2 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 2 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "storm",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [
+     {
+      "id": 900,
+      "owner": 2,
+      "name": "Twierdza",
+      "q": 4,
+      "r": 3,
+      "population": 3,
+      "built": [
+       "palisada"
+      ]
+     }
+    ],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "cityId": 900,
+    "name": "szturm-palisada",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 12,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Szturm (2)",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 55,
+    "miejsce": "Twierdza (mur)",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "storm",
+    "difficulty": "hard",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [
+     {
+      "id": 900,
+      "owner": 2,
+      "name": "Twierdza",
+      "q": 4,
+      "r": 3,
+      "population": 3,
+      "built": [
+       "mury",
+       "fort"
+      ],
+      "machines": [
+       "taran",
+       "wieza"
+      ]
+     }
+    ],
+    "terrain": {
+     "4,3": "wzgorza"
+    },
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "cityId": 900,
+    "name": "szturm-mur-wzgorza-machiny",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3,
+      "battlesSurvived": 3
+     },
+     {
+      "id": 12,
+      "owner": 1,
+      "type": "Łucznik",
+      "q": 4,
+      "r": 4
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Włócznik",
+      "q": 4,
+      "r": 3,
+      "battlesSurvived": 1
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Szturm (4)",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 26.4,
+       "maxHp": 26.4,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": "★★★ Weteran +20%"
+      },
+      {
+       "nazwa": "Łucznik",
+       "kategoria": "lucznik",
+       "hp": 16,
+       "maxHp": 16,
+       "atak": 2,
+       "moc": 19,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Taran",
+       "kategoria": "obleznicza",
+       "hp": 700,
+       "maxHp": 700,
+       "atak": 0,
+       "moc": 0,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Wieża oblężnicza",
+       "kategoria": "obleznicza",
+       "hp": 900,
+       "maxHp": 900,
+       "atak": 0,
+       "moc": 0,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Włócznik",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Włócznik",
+       "kategoria": "wlocznik",
+       "hp": 35.2,
+       "maxHp": 35.2,
+       "atak": 5,
+       "moc": 44,
+       "veteranBadge": "★ Doświadczony +10%"
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "wzgorza",
+    "szanseAtkPct": 59,
+    "miejsce": "Twierdza (mur)",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Premia weterana +10% Obrony — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus trudności (Trudny)",
+      "wartosc": "+5% Atak/Obrona",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "storm",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [
+     {
+      "id": 900,
+      "owner": 2,
+      "name": "Twierdza",
+      "q": 4,
+      "r": 3,
+      "population": 5,
+      "built": [
+       "palisada",
+       "garnizon"
+      ]
+     }
+    ],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "cityId": 900,
+    "name": "szturm-milicja",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 12,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Szturm (2)",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Milicja (5)",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "domyslny",
+       "hp": 11,
+       "maxHp": 11,
+       "atak": 2,
+       "moc": 14,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "domyslny",
+       "hp": 11,
+       "maxHp": 11,
+       "atak": 2,
+       "moc": 14,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "domyslny",
+       "hp": 11,
+       "maxHp": 11,
+       "atak": 2,
+       "moc": 14,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Oszczepnik",
+       "kategoria": "domyslny",
+       "hp": 16,
+       "maxHp": 16,
+       "atak": 1,
+       "moc": 12,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Oszczepnik",
+       "kategoria": "domyslny",
+       "hp": 16,
+       "maxHp": 16,
+       "atak": 1,
+       "moc": 12,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 33,
+    "miejsce": "Twierdza (mur)",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 3 z 5 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 3 z 5 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "storm",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [
+     {
+      "id": 900,
+      "owner": 2,
+      "name": "Twierdza",
+      "q": 4,
+      "r": 3,
+      "population": 3,
+      "built": [
+       "palisada",
+       "garnizon"
+      ]
+     }
+    ],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "cityId": 900,
+    "name": "szturm-garnizon-i-milicja",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Łucznik",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Łucznik + Milicja (3)",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Łucznik",
+       "kategoria": "lucznik",
+       "hp": 16,
+       "maxHp": 16,
+       "atak": 2,
+       "moc": 19,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "domyslny",
+       "hp": 11,
+       "maxHp": 11,
+       "atak": 2,
+       "moc": 14,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "domyslny",
+       "hp": 11,
+       "maxHp": 11,
+       "atak": 2,
+       "moc": 14,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Oszczepnik",
+       "kategoria": "domyslny",
+       "hp": 16,
+       "maxHp": 16,
+       "atak": 1,
+       "moc": 12,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 22,
+    "miejsce": "Twierdza (mur)",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 2 z 4 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 2 z 4 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "route": "storm",
+    "difficulty": "hard",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [
+     {
+      "id": 900,
+      "owner": 2,
+      "name": "Twierdza",
+      "q": 4,
+      "r": 3,
+      "population": 3,
+      "built": [
+       "palisada"
+      ]
+     }
+    ],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "unitId": 11,
+    "cityId": 900,
+    "name": "szturm-z-sojusznikiem-obroncy",
+    "alliances": [
+     [
+      2,
+      3
+     ]
+    ],
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 31,
+      "owner": 3,
+      "type": "Włócznik",
+      "q": 3,
+      "r": 3,
+      "battlesSurvived": 1
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Wojownik",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Garnizon (2)",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Włócznik",
+       "kategoria": "wlocznik",
+       "hp": 35.2,
+       "maxHp": 35.2,
+       "atak": 5,
+       "moc": 44,
+       "veteranBadge": "★ Doświadczony +10%"
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 18,
+    "miejsce": "Twierdza (mur)",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus trudności (Trudny)",
+      "wartosc": "+5% Atak/Obrona",
+      "typ": "pos"
+     },
+     {
+      "tekst": "<owner:3>: Premia weterana +10% Obrony — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "<owner:3>: Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "<owner:3>: Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 1 z 1 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "<owner:3>: Bonus trudności (Trudny)",
+      "wartosc": "+5% Atak/Obrona",
+      "typ": "pos"
+     }
+    ]
+   }
+  }
+ ],
+ "gapScenarios": [
+  {
+   "input": {
+    "route": "field",
+    "difficulty": "medium",
+    "owners": [
+     {
+      "id": 1,
+      "civ": "grecy"
+     },
+     {
+      "id": 2,
+      "civ": "rzymianie"
+     },
+     {
+      "id": 3,
+      "civ": "grecy"
+     }
+    ],
+    "cities": [],
+    "terrain": {},
+    "wars": [
+     [
+      1,
+      2
+     ]
+    ],
+    "unitId": 11,
+    "targetId": 21,
+    "name": "ufortyfikowany-obronca",
+    "units": [
+     {
+      "id": 11,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 12,
+      "owner": 1,
+      "type": "Wojownik",
+      "q": 5,
+      "r": 3
+     },
+     {
+      "id": 21,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3,
+      "ufortyfikowanyWPolu": true
+     },
+     {
+      "id": 22,
+      "owner": 2,
+      "type": "Wojownik",
+      "q": 4,
+      "r": 3
+     }
+    ]
+   },
+   "expected": {
+    "atakujacy": {
+     "nazwa": "Skład (2)",
+     "cywilizacja": "<owner:1>",
+     "ownerId": 1,
+     "wodz": "Perykles",
+     "civId": "grecy",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": []
+    },
+    "obronca": {
+     "nazwa": "Skład (2)",
+     "cywilizacja": "<owner:2>",
+     "ownerId": 2,
+     "wodz": "Kamillus",
+     "civId": "rzymianie",
+     "era": 1,
+     "isCityState": false,
+     "isBarbarian": false,
+     "units": [
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      },
+      {
+       "nazwa": "Wojownik",
+       "kategoria": "miecznik",
+       "hp": 22,
+       "maxHp": 22,
+       "atak": 4,
+       "moc": 27,
+       "veteranBadge": ""
+      }
+     ],
+     "chips": [
+      "Matrix:walka_atak_piechota",
+      "Matrix:walka_pancerz_piechota"
+     ]
+    },
+    "teren": "rownina",
+    "szanseAtkPct": 49,
+    "miejsce": "rownina",
+    "lokacja": "(4,3)",
+    "tura": 1,
+    "canRetreat": true,
+    "warunki": [
+     {
+      "tekst": "Garnizon (Ufortyfikuj) +50% Obrony — 1 z 2 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_obrona_piechota — 2 z 2 jednostek",
+      "typ": "pos"
+     },
+     {
+      "tekst": "Bonus cywilizacji obrońcy: Matrix:walka_hp_piechota — 2 z 2 jednostek",
+      "typ": "pos"
+     }
+    ]
+   }
+  }
+ ]
+}

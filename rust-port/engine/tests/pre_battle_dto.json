@@ -1,0 +1,2328 @@
+[
+  {
+    "name": "rowne-sily",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "attackerWinPct": 50,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 1
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "kind": "field",
+        "q": 4,
+        "r": 3
+      },
+      "route": "field",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "przewaga-atakujacego",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "attackerWinPct": 75,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 1
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "kind": "field",
+        "q": 4,
+        "r": 3
+      },
+      "route": "field",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "przewaga-obroncy",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "attackerWinPct": 23,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 5.0,
+            "category": "wlocznik",
+            "fieldPower": 44.0,
+            "hp": 32.0,
+            "maxHp": 32.0,
+            "unitType": "Włócznik"
+          },
+          {
+            "attack": 2.0,
+            "category": "lucznik",
+            "fieldPower": 19.0,
+            "hp": 16.0,
+            "maxHp": 16.0,
+            "unitType": "Łucznik"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 2,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 3
+        },
+        {
+          "affected": 2,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 3
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "kind": "field",
+        "q": 4,
+        "r": 3
+      },
+      "route": "field",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "wzgorza",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "attackerWinPct": 40,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 1
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "kind": "field",
+        "q": 4,
+        "r": 3
+      },
+      "route": "field",
+      "terrain": "wzgorza",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "wzgorza-i-fort",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "attackerWinPct": 29,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 1
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "kind": "field",
+        "q": 4,
+        "r": 3
+      },
+      "route": "field",
+      "terrain": "wzgorza",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "posterunek",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 2.0,
+            "category": "lucznik",
+            "fieldPower": 19.0,
+            "hp": 16.0,
+            "maxHp": 16.0,
+            "unitType": "Łucznik"
+          }
+        ]
+      },
+      "attackerWinPct": 48,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 1.0,
+            "category": "procarz",
+            "fieldPower": 16.0,
+            "hp": 16.0,
+            "maxHp": 16.0,
+            "unitType": "Procarz"
+          }
+        ]
+      },
+      "defenseModifiers": [],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "kind": "field",
+        "q": 4,
+        "r": 3
+      },
+      "route": "field",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "weterani-i-rany",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 7.0,
+            "maxHp": 24.2,
+            "unitType": "Wojownik",
+            "veteranBonusPct": 10,
+            "veteranStars": 1
+          },
+          {
+            "attack": 2.0,
+            "category": "lucznik",
+            "fieldPower": 19.0,
+            "hp": 18.4,
+            "maxHp": 18.4,
+            "unitType": "Łucznik",
+            "veteranBonusPct": 15,
+            "veteranStars": 2
+          }
+        ]
+      },
+      "attackerWinPct": 32,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 5.0,
+            "category": "wlocznik",
+            "fieldPower": 44.0,
+            "hp": 41.6,
+            "maxHp": 41.6,
+            "unitType": "Włócznik",
+            "veteranBonusPct": 20,
+            "veteranStars": 3
+          },
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 24.2,
+            "maxHp": 24.2,
+            "unitType": "Wojownik",
+            "veteranBonusPct": 10,
+            "veteranStars": 1
+          },
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "veteran",
+          "ownerId": 2,
+          "pct": 20,
+          "total": 3
+        },
+        {
+          "affected": 3,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 3
+        },
+        {
+          "affected": 3,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 3
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "kind": "field",
+        "q": 4,
+        "r": 3
+      },
+      "route": "field",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "trudny-ai",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "attackerWinPct": 37,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 2.0,
+            "category": "lucznik",
+            "fieldPower": 19.0,
+            "hp": 16.0,
+            "maxHp": 16.0,
+            "unitType": "Łucznik"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 2
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 2
+        },
+        {
+          "kind": "difficulty",
+          "ownerId": 2,
+          "pct": 5
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "kind": "field",
+        "q": 4,
+        "r": 3
+      },
+      "route": "field",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "latwy-ai",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "attackerWinPct": 50,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 1
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "kind": "field",
+        "q": 4,
+        "r": 3
+      },
+      "route": "field",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "miasto-panstwo-bez-premii",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "attackerWinPct": 50,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_obrona_piechota"
+        ],
+        "civId": "grecy",
+        "civLabel": "<owner:3>",
+        "era": 1.0,
+        "isCityState": true,
+        "leaderName": "Temistokles",
+        "ownerId": 3,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 3,
+          "paramId": "walka_obrona_piechota",
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 3,
+          "paramId": "walka_hp_piechota",
+          "total": 1
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "kind": "field",
+        "q": 4,
+        "r": 3
+      },
+      "route": "field",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "zwiadowca-oddaje-dowodzenie",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 2.0,
+            "category": "lucznik",
+            "fieldPower": 19.0,
+            "hp": 16.0,
+            "maxHp": 16.0,
+            "unitType": "Łucznik"
+          }
+        ]
+      },
+      "attackerWinPct": 63,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 0.0,
+            "category": "zwiadowca",
+            "fieldPower": 6.0,
+            "hp": 10.0,
+            "maxHp": 10.0,
+            "unitType": "Zwiadowca"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 2,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 2
+        },
+        {
+          "affected": 2,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 2
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "kind": "field",
+        "q": 4,
+        "r": 3
+      },
+      "route": "field",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "sam-zwiadowca",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 0.0,
+            "category": "zwiadowca",
+            "fieldPower": 6.0,
+            "hp": 10.0,
+            "maxHp": 10.0,
+            "unitType": "Zwiadowca"
+          }
+        ]
+      },
+      "attackerWinPct": 50,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 0.0,
+            "category": "zwiadowca",
+            "fieldPower": 6.0,
+            "hp": 10.0,
+            "maxHp": 10.0,
+            "unitType": "Zwiadowca"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 1
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "kind": "field",
+        "q": 4,
+        "r": 3
+      },
+      "route": "field",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "stos-mieszany",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 5.0,
+            "category": "wlocznik",
+            "fieldPower": 44.0,
+            "hp": 32.0,
+            "maxHp": 32.0,
+            "unitType": "Włócznik"
+          },
+          {
+            "attack": 1.0,
+            "category": "procarz",
+            "fieldPower": 16.0,
+            "hp": 16.0,
+            "maxHp": 16.0,
+            "unitType": "Procarz"
+          },
+          {
+            "attack": 0.0,
+            "category": "obleznicza",
+            "fieldPower": 0.0,
+            "hp": 700.0,
+            "maxHp": 700.0,
+            "unitType": "Taran"
+          },
+          {
+            "attack": 1.0,
+            "category": "oszczepnik",
+            "fieldPower": 12.0,
+            "hp": 16.0,
+            "maxHp": 16.0,
+            "unitType": "Oszczepnik"
+          }
+        ]
+      },
+      "attackerWinPct": 33,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 1.0,
+            "category": "oszczepnik",
+            "fieldPower": 12.0,
+            "hp": 16.0,
+            "maxHp": 16.0,
+            "unitType": "Oszczepnik"
+          },
+          {
+            "attack": 14.0,
+            "category": "rydwan",
+            "fieldPower": 108.0,
+            "hp": 112.0,
+            "maxHp": 112.0,
+            "unitType": "Rydwan konny"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 3
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 3
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_rydwany",
+          "total": 3
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "kind": "field",
+        "q": 4,
+        "r": 3
+      },
+      "route": "field",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "przy-miescie",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "attackerWinPct": 50,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 1
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "cityName": "Twierdza",
+        "kind": "nearCity",
+        "q": 4,
+        "r": 3
+      },
+      "route": "field",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "cel-w-miescie-bez-muru",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "attackerWinPct": 50,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 1
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "cityName": "Twierdza",
+        "kind": "cityAttack",
+        "q": 4,
+        "r": 3
+      },
+      "route": "field",
+      "terrain": "wzgorza",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "cel-w-miescie-z-murem",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "attackerWinPct": 38,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 1
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "cityName": "Twierdza",
+        "kind": "cityAttack",
+        "q": 4,
+        "r": 3
+      },
+      "route": "field",
+      "terrain": "wzgorza",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "przychodzacy-pole",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 2.0,
+            "category": "lucznik",
+            "fieldPower": 19.0,
+            "hp": 16.0,
+            "maxHp": 16.0,
+            "unitType": "Łucznik"
+          }
+        ]
+      },
+      "attackerWinPct": 60,
+      "canRetreat": false,
+      "defender": {
+        "bonusParamIds": [
+          "walka_obrona_piechota"
+        ],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 25.3,
+            "maxHp": 25.3,
+            "unitType": "Wojownik",
+            "veteranBonusPct": 15,
+            "veteranStars": 2
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "veteran",
+          "ownerId": 1,
+          "pct": 15,
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 1,
+          "paramId": "walka_obrona_piechota",
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 1,
+          "paramId": "walka_hp_piechota",
+          "total": 1
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "kind": "field",
+        "q": 5,
+        "r": 3
+      },
+      "route": "incoming",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "przychodzacy-obrona-miasta",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 5.0,
+            "category": "wlocznik",
+            "fieldPower": 44.0,
+            "hp": 32.0,
+            "maxHp": 32.0,
+            "unitType": "Włócznik"
+          }
+        ]
+      },
+      "attackerWinPct": 49,
+      "canRetreat": false,
+      "defender": {
+        "bonusParamIds": [
+          "walka_obrona_piechota"
+        ],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 2.0,
+            "category": "lucznik",
+            "fieldPower": 19.0,
+            "hp": 16.0,
+            "maxHp": 16.0,
+            "unitType": "Łucznik"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 1,
+          "paramId": "walka_obrona_piechota",
+          "total": 2
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 1,
+          "paramId": "walka_hp_piechota",
+          "total": 2
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "cityName": "Ateny",
+        "kind": "cityDefense",
+        "q": 4,
+        "r": 3
+      },
+      "route": "incoming",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "szturm-palisada",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "attackerWinPct": 55,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 1
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "cityName": "Twierdza",
+        "kind": "storm",
+        "q": 4,
+        "r": 3
+      },
+      "route": "storm",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "szturm-mur-wzgorza-machiny",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 26.4,
+            "maxHp": 26.4,
+            "unitType": "Wojownik",
+            "veteranBonusPct": 20,
+            "veteranStars": 3
+          },
+          {
+            "attack": 2.0,
+            "category": "lucznik",
+            "fieldPower": 19.0,
+            "hp": 16.0,
+            "maxHp": 16.0,
+            "unitType": "Łucznik"
+          },
+          {
+            "attack": 0.0,
+            "category": "obleznicza",
+            "fieldPower": 0.0,
+            "hp": 700.0,
+            "maxHp": 700.0,
+            "unitType": "Taran"
+          },
+          {
+            "attack": 0.0,
+            "category": "obleznicza",
+            "fieldPower": 0.0,
+            "hp": 900.0,
+            "maxHp": 900.0,
+            "unitType": "Wieża oblężnicza"
+          }
+        ]
+      },
+      "attackerWinPct": 59,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 5.0,
+            "category": "wlocznik",
+            "fieldPower": 44.0,
+            "hp": 35.2,
+            "maxHp": 35.2,
+            "unitType": "Włócznik",
+            "veteranBonusPct": 10,
+            "veteranStars": 1
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "veteran",
+          "ownerId": 2,
+          "pct": 10,
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 1
+        },
+        {
+          "kind": "difficulty",
+          "ownerId": 2,
+          "pct": 5
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "cityName": "Twierdza",
+        "kind": "storm",
+        "q": 4,
+        "r": 3
+      },
+      "route": "storm",
+      "terrain": "wzgorza",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "szturm-milicja",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "attackerWinPct": 33,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 2.0,
+            "category": "domyslny",
+            "fieldPower": 14.0,
+            "hp": 11.0,
+            "isMilitia": true,
+            "maxHp": 11.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 2.0,
+            "category": "domyslny",
+            "fieldPower": 14.0,
+            "hp": 11.0,
+            "isMilitia": true,
+            "maxHp": 11.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 2.0,
+            "category": "domyslny",
+            "fieldPower": 14.0,
+            "hp": 11.0,
+            "isMilitia": true,
+            "maxHp": 11.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 1.0,
+            "category": "domyslny",
+            "fieldPower": 12.0,
+            "hp": 16.0,
+            "isMilitia": true,
+            "maxHp": 16.0,
+            "unitType": "Oszczepnik"
+          },
+          {
+            "attack": 1.0,
+            "category": "domyslny",
+            "fieldPower": 12.0,
+            "hp": 16.0,
+            "isMilitia": true,
+            "maxHp": 16.0,
+            "unitType": "Oszczepnik"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 3,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 5
+        },
+        {
+          "affected": 3,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 5
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "cityName": "Twierdza",
+        "kind": "storm",
+        "q": 4,
+        "r": 3
+      },
+      "route": "storm",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "szturm-garnizon-i-milicja",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "attackerWinPct": 22,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 2.0,
+            "category": "lucznik",
+            "fieldPower": 19.0,
+            "hp": 16.0,
+            "maxHp": 16.0,
+            "unitType": "Łucznik"
+          },
+          {
+            "attack": 2.0,
+            "category": "domyslny",
+            "fieldPower": 14.0,
+            "hp": 11.0,
+            "isMilitia": true,
+            "maxHp": 11.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 2.0,
+            "category": "domyslny",
+            "fieldPower": 14.0,
+            "hp": 11.0,
+            "isMilitia": true,
+            "maxHp": 11.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 1.0,
+            "category": "domyslny",
+            "fieldPower": 12.0,
+            "hp": 16.0,
+            "isMilitia": true,
+            "maxHp": 16.0,
+            "unitType": "Oszczepnik"
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 2,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 4
+        },
+        {
+          "affected": 2,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 4
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "cityName": "Twierdza",
+        "kind": "storm",
+        "q": 4,
+        "r": 3
+      },
+      "route": "storm",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  },
+  {
+    "name": "szturm-z-sojusznikiem-obroncy",
+    "preBattle": {
+      "attacker": {
+        "bonusParamIds": [],
+        "civId": "grecy",
+        "civLabel": "<owner:1>",
+        "era": 1.0,
+        "leaderName": "Perykles",
+        "ownerId": 1,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          }
+        ]
+      },
+      "attackerWinPct": 18,
+      "canRetreat": true,
+      "defender": {
+        "bonusParamIds": [
+          "walka_atak_piechota",
+          "walka_pancerz_piechota"
+        ],
+        "civId": "rzymianie",
+        "civLabel": "<owner:2>",
+        "era": 1.0,
+        "leaderName": "Kamillus",
+        "ownerId": 2,
+        "units": [
+          {
+            "attack": 4.0,
+            "category": "miecznik",
+            "fieldPower": 27.0,
+            "hp": 22.0,
+            "maxHp": 22.0,
+            "unitType": "Wojownik"
+          },
+          {
+            "attack": 5.0,
+            "category": "wlocznik",
+            "fieldPower": 44.0,
+            "hp": 35.2,
+            "maxHp": 35.2,
+            "unitType": "Włócznik",
+            "veteranBonusPct": 10,
+            "veteranStars": 1
+          }
+        ]
+      },
+      "defenseModifiers": [
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_obrona_piechota",
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 2,
+          "paramId": "walka_hp_piechota",
+          "total": 1
+        },
+        {
+          "kind": "difficulty",
+          "ownerId": 2,
+          "pct": 5
+        },
+        {
+          "affected": 1,
+          "kind": "veteran",
+          "ownerId": 3,
+          "ownerLabel": "<owner:3>",
+          "pct": 10,
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 3,
+          "ownerLabel": "<owner:3>",
+          "paramId": "walka_obrona_piechota",
+          "total": 1
+        },
+        {
+          "affected": 1,
+          "kind": "civBonus",
+          "ownerId": 3,
+          "ownerLabel": "<owner:3>",
+          "paramId": "walka_hp_piechota",
+          "total": 1
+        },
+        {
+          "kind": "difficulty",
+          "ownerId": 3,
+          "ownerLabel": "<owner:3>",
+          "pct": 5
+        }
+      ],
+      "gaps": [
+        "generalWSkladzie",
+        "ufortyfikowanie",
+        "zaokretowanie",
+        "wycofanieObroncy",
+        "barbarzyncyWBitwie",
+        "awansEpoki",
+        "flagaMiastaPanstwaStartowa",
+        "terenBazowy",
+        "odnowaMilicji",
+        "autoRozstrzygniecie",
+        "atakPrzychodzacy",
+        "miastoBezMuru",
+        "trybBitwy"
+      ],
+      "place": {
+        "cityName": "Twierdza",
+        "kind": "storm",
+        "q": 4,
+        "r": 3
+      },
+      "route": "storm",
+      "terrain": "rownina",
+      "turn": 1,
+      "viewerOwnerId": 1
+    }
+  }
+]

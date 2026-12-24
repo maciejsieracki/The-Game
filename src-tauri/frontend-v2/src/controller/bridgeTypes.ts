@@ -116,6 +116,12 @@ export type EngineCommand =
    * Luki w `gaps`, nie zera.
    */
   | { kind: 'get_diplo_list' }
+  /**
+   * `GetPreBattle { unit_id: u64, target: PreBattleTarget }` (R-CLAUDE-R3D-D3-PREBATTLE-DTO-20261224): podgląd bitwy
+   * przed decyzją (web `PreBattleInfo`, `ui/preBattle.ts:80`). Odpowiedź: `State` (stan bez zmian) + `preBattle`.
+   * Niedozwolony cel: `engine_rejected`; dla miasta ten sam typowany błąd `siegeBattle` co `start_siege_storm`.
+   */
+  | { kind: 'get_pre_battle'; unit_id: number; target: PreBattleTargetBridge }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -419,6 +425,11 @@ export interface EngineBridgeResponse<S = unknown> {
    * → `?:`. Tylko odpowiedź `get_diplo_list`.
    */
   diploList?: DiploListBridgeDto;
+  /**
+   * R-CLAUDE-R3D-D3-PREBATTLE-DTO-20261224: Rust `BridgeResponse.pre_battle: Option<PreBattleDto>` (camelCase) → `?:`.
+   * Tylko odpowiedź `get_pre_battle`.
+   */
+  preBattle?: PreBattleBridgeDto;
 }
 
 // ─── Odpowiedź GetCityPanel (view-model/src/city_panel.rs) ───────────────────
@@ -523,6 +534,82 @@ export interface DiploListBridgeDto {
  */
 export function getDiploList(): Extract<EngineCommand, { kind: 'get_diplo_list' }> {
   return { kind: 'get_diplo_list' };
+}
+
+// ─── GetPreBattle (view-model/src/pre_battle.rs) ─────────────────────────────
+
+/** Cel podglądu bitwy (Rust `PreBattleTarget`): obca jednostka obok albo miasto z murem (szturm). */
+export type PreBattleTargetBridge = { kind: 'unit'; unit_id: number } | { kind: 'city'; city_id: number };
+
+/** Droga webu (Rust `PreBattleRoute`). `incoming` liczy silnik, ale komenda go dziś nie zwraca (luka `atakPrzychodzacy`). */
+export type PreBattleRouteBridge = 'field' | 'incoming' | 'storm';
+
+/** Miejsce bitwy (`PreBattlePlaceDto`); `cityName` pominięte tylko przy `field`. */
+export interface PreBattlePlaceBridgeDto {
+  kind: 'cityDefense' | 'cityAttack' | 'nearCity' | 'field' | 'storm';
+  q: number;
+  r: number;
+  cityName?: string;
+}
+
+/** Jednostka składu (`PreBattleUnitDto`); pola opcjonalne są pominięte przy zerze i `false`. */
+export interface PreBattleUnitBridgeDto {
+  unitType: string;
+  category: string;
+  hp: number;
+  maxHp: number;
+  attack: number;
+  fieldPower: number;
+  veteranStars?: 1 | 2 | 3;
+  veteranBonusPct?: number;
+  isMilitia?: true;
+}
+
+/** Strona bitwy (`PreBattleSideDto`). `leaderName` to władca państwa, nie generał. */
+export interface PreBattleSideBridgeDto {
+  ownerId: number;
+  civId: string;
+  civLabel?: string;
+  leaderName?: string;
+  era: number;
+  isCityState?: true;
+  bonusParamIds: string[];
+  units: PreBattleUnitBridgeDto[];
+}
+
+/** Modyfikator obrony (`PreBattleModifierDto`); `ownerLabel` tylko dla sojusznika broniącego miasta. */
+export type PreBattleModifierBridgeDto = { ownerId: number; ownerLabel?: string } & (
+  | { kind: 'garrisonFortify' | 'veteran'; pct: number; affected: number; total: number }
+  | { kind: 'civBonus'; paramId: string; affected: number; total: number }
+  | { kind: 'difficulty'; pct: number }
+);
+
+/** `PreBattleDto` z mostu. Teksty składa `controller/preBattleInfo.ts`. */
+export interface PreBattleBridgeDto {
+  route: PreBattleRouteBridge;
+  viewerOwnerId: number;
+  turn: number;
+  terrain: string;
+  place: PreBattlePlaceBridgeDto;
+  attackerWinPct: number;
+  canRetreat: boolean;
+  attacker: PreBattleSideBridgeDto;
+  defender: PreBattleSideBridgeDto;
+  defenseModifiers: PreBattleModifierBridgeDto[];
+  gaps: string[];
+}
+
+/** `GetPreBattle`: podgląd ataku jednostki `unitId` na `target`. Id muszą być bezpiecznymi liczbami u64. */
+export function getPreBattle(
+  unitId: number,
+  target: PreBattleTargetBridge,
+): Extract<EngineCommand, { kind: 'get_pre_battle' }> {
+  for (const id of [unitId, target.kind === 'unit' ? target.unit_id : target.city_id]) {
+    if (!Number.isSafeInteger(id) || id < 0) {
+      throw new RangeError(`get_pre_battle: id musi być nieujemną liczbą całkowitą (u64), dostałem ${String(id)}`);
+    }
+  }
+  return { kind: 'get_pre_battle', unit_id: unitId, target };
 }
 
 /**

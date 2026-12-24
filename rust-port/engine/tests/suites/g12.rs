@@ -47,6 +47,8 @@ mod playable_mapgen_d1b;
 mod playable_slice;
 #[path = "../playable_speed_tempo.rs"]
 mod playable_speed_tempo;
+#[path = "../pre_battle_view.rs"]
+mod pre_battle_view;
 #[path = "../r3d_bitwa_dto_kontrakt.rs"]
 mod r3d_bitwa_dto_kontrakt;
 #[path = "../r3d_ruch_sciezka_kontrakt.rs"]

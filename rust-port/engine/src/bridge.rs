@@ -11,8 +11,8 @@ pub use civ_engine::domain::siege_battle_apply::{SiegeBattleErrorDto, SiegeBattl
 pub use civ_engine::StartGameParams;
 use civ_engine::{PlayableGame, PlayablePlayer, PlayableState, PositionDto};
 use civ_view_model::{
-    CityPanelDto, DiploListDto, FieldPowerDto, FieldPowerQueryDto, HexYieldDto, TurnEventsDto,
-    UnitCardDto, UnitFieldPowerDto, UnitId as VmUnitId,
+    CityPanelDto, DiploListDto, FieldPowerDto, FieldPowerQueryDto, HexYieldDto, PreBattleDto,
+    TurnEventsDto, UnitCardDto, UnitFieldPowerDto, UnitId as VmUnitId,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -164,6 +164,16 @@ pub enum EngineCommand {
     /// oraz pole `diploList`; bez `StateChanged`. Fotel: `fog_session().active_seat` (jak `GetCityPanel`). Luki w `gaps`.
     /// Addytywne: `CONTRACT_VERSION` zostaje 1.
     GetDiploList,
+    /// R-CLAUDE-R3D-D3-PREBATTLE-DTO-20261224: podgląd bitwy przed decyzją (web `PreBattleInfo`, `ui/preBattle.ts:80` @
+    /// pin `07d2fbd72`): jednostka `unit_id` aktywnego fotela atakuje `target`. Odpowiedź: `State` (stan bez zmian) oraz
+    /// `preBattle`; bez `StateChanged`, bez losowania. Niedozwolony cel: `engine_rejected`; dla miasta te same bramki i
+    /// ten sam typowany błąd `siegeBattle` co [`EngineCommand::StartSiegeStorm`], w trakcie bitwy oblężniczej odmowa.
+    /// Cel ukryty we mgle daje tę samą odmowę co nieistniejący. Atak przychodzący i „Auto”: luki w `gaps`.
+    /// Addytywne: `CONTRACT_VERSION` zostaje 1.
+    GetPreBattle {
+        unit_id: u64,
+        target: PreBattleTarget,
+    },
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
     /// [`BridgeEvent::StateChanged`]. The response echoes the exact generation; read-only.
@@ -257,6 +267,16 @@ pub enum EngineCommand {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         civ_availability_batch: Option<Vec<CivAvailabilityQueryInput>>,
     },
+}
+
+/// Cel podglądu bitwy ([`EngineCommand::GetPreBattle`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum PreBattleTarget {
+    /// Obca jednostka na sąsiednim heksie (web `openPlayerMapUnitAttack`, `main.ts:33396`).
+    Unit { unit_id: u64 },
+    /// Miasto z murem: szturm (web `launchSiegeStormFromMap`, `main.ts:36799`).
+    City { city_id: u64 },
 }
 
 impl EngineCommand {
@@ -836,6 +856,10 @@ pub struct BridgeResponse {
     /// (`State`); a sibling field like `turnEvents`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diplo_list: Option<DiploListDto>,
+    /// R-CLAUDE-R3D-D3-PREBATTLE-DTO-20261224: answer of [`EngineCommand::GetPreBattle`] next to `result` (`State`); a
+    /// sibling field like `diploList`. Absent for every other command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pre_battle: Option<PreBattleDto>,
 }
 
 /// Events produced by a successful mutating command.
@@ -1037,6 +1061,19 @@ pub trait EnginePort {
         ))
     }
 
+    /// R-CLAUDE-R3D-D3-PREBATTLE-DTO-20261224: [`EngineCommand::GetPreBattle`]: the unchanged state and the battle
+    /// preview. Adapters without a game session reject it.
+    fn pre_battle(
+        &mut self,
+        unit_id: u64,
+        target: PreBattleTarget,
+    ) -> Result<(EngineState, PreBattleDto), BridgeError> {
+        let _ = (unit_id, target);
+        Err(BridgeError::engine_rejected(
+            "get_pre_battle: this adapter does not provide a game session",
+        ))
+    }
+
     /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: [`EngineCommand::GetUnitCard`]: the unchanged state and the
     /// unit card. Adapters without a game session reject it.
     fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
@@ -1215,6 +1252,73 @@ fn diplo_list_for_state(
     let dto = civ_engine::domain::diplo_list_view::diplo_list_dto(state, viewer);
     civ_view_model::validate_diplo_list(&dto)
         .map_err(|e| BridgeError::internal(format!("get_diplo_list: {e:?}")))?;
+    Ok(dto)
+}
+
+/// R-CLAUDE-R3D-D3-PREBATTLE-DTO-20261224: answer of [`EngineCommand::GetPreBattle`] for the ACTIVE seat. The preview is
+/// built by the engine (`civ_engine::domain::pre_battle_view`); fog is a session fact, so the visibility of the target
+/// is decided here with the engine fog rule. The answer is checked by `validate_pre_battle` before it leaves.
+fn pre_battle_for_seat(
+    game: &PlayableGame,
+    unit_id: u64,
+    target: PreBattleTarget,
+) -> Result<PreBattleDto, BridgeError> {
+    use civ_engine::domain::dto_bridge::fog_inputs_of;
+    use civ_engine::domain::playable_movement::{ruch_jednostki_from_state, ruch_mapa_from_state};
+    use civ_engine::domain::pre_battle_view::{field_pre_battle, storm_pre_battle, PreBattleError};
+    use civ_engine::domain::terrain::visibility::fog_view::current_visible;
+    use civ_engine::domain::terrain::visibility::units_visible_on_map;
+
+    let (state, fog) = (game.state(), game.fog_session());
+    let seat = fog.active_seat;
+    let me = i64::try_from(seat.get())
+        .map_err(|_| BridgeError::internal("get_pre_battle: seat id out of range"))?;
+    if let Some(battle) = game.siege_battle() {
+        return Err(BridgeError::from_siege_battle(
+            &SiegeBattleError::BattleInProgress {
+                city_id: battle.city_id,
+            },
+        ));
+    }
+    let visible = fog.fog_on.then(|| {
+        current_visible(
+            state,
+            &ruch_mapa_from_state(state),
+            &fog_inputs_of(fog, seat),
+        )
+    });
+    let result = match target {
+        PreBattleTarget::Unit { unit_id: target_id } => {
+            let target_visible = visible.as_ref().is_none_or(|hexes| {
+                let units = ruch_jednostki_from_state(state);
+                units_visible_on_map(&units, hexes, Some(me))
+                    .iter()
+                    .any(|u| u.id == target_id.to_string())
+            });
+            field_pre_battle(state, seat, unit_id, target_id, target_visible)
+        }
+        PreBattleTarget::City { city_id } => {
+            let city_visible = visible.as_ref().is_none_or(|hexes| {
+                state
+                    .cities
+                    .iter()
+                    .find(|c| c.id.get() == city_id)
+                    .is_some_and(|c| {
+                        hexes.contains(&(i32::from(c.position.x()), i32::from(c.position.y())))
+                    })
+            });
+            storm_pre_battle(state, seat, city_id, unit_id, city_visible)
+        }
+    };
+    let dto = result.map_err(|error| match error {
+        PreBattleError::Storm(storm) => BridgeError::from_siege_battle(&storm),
+        PreBattleError::Data(message) => {
+            BridgeError::internal(format!("get_pre_battle: {message}"))
+        }
+        refused => BridgeError::engine_rejected(format!("get_pre_battle: {refused}")),
+    })?;
+    civ_view_model::validate_pre_battle(&dto)
+        .map_err(|e| BridgeError::internal(format!("get_pre_battle: {e}")))?;
     Ok(dto)
 }
 
@@ -1487,6 +1591,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    pre_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1514,6 +1619,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    pre_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1541,6 +1647,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    pre_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1563,6 +1670,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    pre_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1585,6 +1693,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    pre_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1607,6 +1716,7 @@ where
                     city_panel: Some(city_panel),
                     turn_events: None,
                     diplo_list: None,
+                    pre_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1629,6 +1739,7 @@ where
                     city_panel: None,
                     turn_events: Some(turn_events),
                     diplo_list: None,
+                    pre_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1651,6 +1762,30 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: Some(diplo_list),
+                    pre_battle: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if let EngineCommand::GetPreBattle { unit_id, target } = &command {
+            // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
+            let (state, pre_battle) = self.adapter.pre_battle(*unit_id, *target)?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: None,
+                    unit_card: None,
+                    city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
+                    pre_battle: Some(pre_battle),
                 },
                 events: Vec::new(),
             });
@@ -1673,6 +1808,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    pre_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1793,6 +1929,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    pre_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1815,6 +1952,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    pre_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1848,6 +1986,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    pre_battle: None,
                 },
                 events,
             });
@@ -1884,6 +2023,7 @@ where
             city_panel: None,
             turn_events: None,
             diplo_list: None,
+            pre_battle: None,
         };
         let events = if matches!(command, EngineCommand::GetState) {
             Vec::new()
@@ -2047,6 +2187,9 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::GetDiploList => {
                 self.diplo_list()?;
             }
+            EngineCommand::GetPreBattle { unit_id, target } => {
+                self.pre_battle(unit_id, target)?;
+            }
             EngineCommand::GetRenderMap => {
                 self.render_map()?;
             }
@@ -2119,6 +2262,15 @@ impl EnginePort for CivEngineAdapter {
     fn diplo_list(&mut self) -> Result<(EngineState, DiploListDto), BridgeError> {
         let viewer = self.game.fog_session().active_seat;
         let dto = diplo_list_for_state(self.game.state(), viewer)?;
+        Ok((self.game.state().clone(), dto))
+    }
+
+    fn pre_battle(
+        &mut self,
+        unit_id: u64,
+        target: PreBattleTarget,
+    ) -> Result<(EngineState, PreBattleDto), BridgeError> {
+        let dto = pre_battle_for_seat(&self.game, unit_id, target)?;
         Ok((self.game.state().clone(), dto))
     }
 
@@ -2308,6 +2460,9 @@ impl EnginePort for MockEngineAdapter {
             EngineCommand::GetDiploList => {
                 return self.diplo_list().map(|(state, _)| state);
             }
+            EngineCommand::GetPreBattle { unit_id, target } => {
+                return self.pre_battle(unit_id, target).map(|(state, _)| state);
+            }
             EngineCommand::GetRenderMap => {
                 return self.render_map().map(|_| self.state.clone());
             }
@@ -2383,6 +2538,20 @@ impl EnginePort for MockEngineAdapter {
         })?;
         let viewer = game.fog_session().active_seat;
         let dto = diplo_list_for_state(game.state(), viewer)?;
+        Ok((self.state.clone(), dto))
+    }
+
+    fn pre_battle(
+        &mut self,
+        unit_id: u64,
+        target: PreBattleTarget,
+    ) -> Result<(EngineState, PreBattleDto), BridgeError> {
+        self.calls
+            .push(EngineCommand::GetPreBattle { unit_id, target });
+        let game = self.game.as_ref().ok_or_else(|| {
+            BridgeError::engine_rejected("get_pre_battle: mock adapter has no game session")
+        })?;
+        let dto = pre_battle_for_seat(game, unit_id, target)?;
         Ok((self.state.clone(), dto))
     }
 

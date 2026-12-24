@@ -421,6 +421,7 @@ pub fn sample_spawn(ammo: Option<f64>) -> BattleUnitSpawnDto {
         side: BattleSide::Atk,
         category: "miecznik".into(),
         model_name: "Legionista".into(),
+        commander_title: None,
         owner_color: 0x00_e5_39,
         col: 3,
         row: 4,

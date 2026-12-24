@@ -40,6 +40,9 @@ import type {
   TurnEventsBridgeDto,
   DiploListBridgeDto,
   DiploListEntryBridgeDto,
+  PreBattleBridgeDto,
+  PreBattleTargetBridge,
+  PreBattleUnitBridgeDto,
   HexResourceProductionDto,
   HexYieldDeltaDto,
   HexYieldDto,
@@ -112,9 +115,10 @@ const RUST_COMMAND_KINDS = [
   'get_city_panel',
   'get_turn_events',
   'get_diplo_list',
+  'get_pre_battle',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _TwentySixKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 26>>;
+export type _TwentySevenKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 27>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<
@@ -159,6 +163,11 @@ export const COMMAND_FIXTURES = {
   get_turn_events: [{ kind: 'get_turn_events' }],
   // bridge.rs `handle_answers_the_diplo_list_read_only` (moduł `city_panel_bridge_tests`): `{"kind":"get_diplo_list"}`
   get_diplo_list: [{ kind: 'get_diplo_list' }],
+  // bridge_contract.rs `get_pre_battle_command_wire_shape`: oba cele
+  get_pre_battle: [
+    { kind: 'get_pre_battle', unit_id: 7, target: { kind: 'unit', unit_id: 9 } },
+    { kind: 'get_pre_battle', unit_id: 7, target: { kind: 'city', city_id: 900 } },
+  ],
   advance_turn: [{ kind: 'advance_turn' }],
   // p4_364_render_frame.rs:384
   get_state: [{ kind: 'get_state' }],
@@ -473,6 +482,9 @@ export type _CmdUnitCard = Expect<Equal<Cmd<'get_unit_card'>, { kind: 'get_unit_
 export type _CmdCityPanel = Expect<Equal<Cmd<'get_city_panel'>, { kind: 'get_city_panel'; city_id: number }>>;
 export type _CmdTurnEvents = Expect<Equal<Cmd<'get_turn_events'>, { kind: 'get_turn_events' }>>;
 export type _CmdDiploList = Expect<Equal<Cmd<'get_diplo_list'>, { kind: 'get_diplo_list' }>>;
+export type _CmdPreBattle = Expect<
+  Equal<Cmd<'get_pre_battle'>, { kind: 'get_pre_battle'; unit_id: number; target: PreBattleTargetBridge }>
+>;
 export type _CmdAdvanceTurn = Expect<Equal<Cmd<'advance_turn'>, { kind: 'advance_turn' }>>;
 export type _CmdGetState = Expect<Equal<Cmd<'get_state'>, { kind: 'get_state' }>>;
 export type _CmdDeclareWar = Expect<Equal<Cmd<'declare_war'>, { kind: 'declare_war'; declarer: number; target: number }>>;
@@ -616,6 +628,7 @@ export type _EngineResponse = Expect<
       cityPanel?: CityPanelBridgeDto;
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
+      preBattle?: PreBattleBridgeDto;
     }
   >
 >;
@@ -636,6 +649,7 @@ export type _NarrowResponse = Expect<
       cityPanel?: CityPanelBridgeDto;
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
+      preBattle?: PreBattleBridgeDto;
     }
   >
 >;
@@ -810,3 +824,7 @@ export type _DiploTier = Expect<Equal<DiploListEntryBridgeDto['tier'], 0 | 1 | 2
 export type _DiploTreatyKinds = Expect<Equal<DiploListEntryBridgeDto['treatyKinds'], import('./bridgeTypes').DiploTreatyKindBridge[] | undefined>>;
 /** Luki odpowiedzi: lista napisów (kolejność w `diploList.ts`). */
 export type _DiploGaps = Expect<Equal<DiploListBridgeDto['gaps'], string[]>>;
+
+// ─── GetPreBattle: zera i `false` są pominięte, nie wysyłane ─────
+export type _PreBattleStars = Expect<Equal<PreBattleUnitBridgeDto['veteranStars'], 1 | 2 | 3 | undefined>>;
+export type _PreBattleMilitia = Expect<Equal<PreBattleUnitBridgeDto['isMilitia'], true | undefined>>;
