@@ -186,9 +186,12 @@ export function parseWorkflowPaths(text) {
 }
 
 // Selects gates for the changed files. Returns the gates in map order (quick first) with the
-// reasons (file and rule or crate) and the files that selected no gate at all.
+// reasons (file and rule or crate), the files that have no code gate (only general rules such as
+// "git diff --check" apply to them, or their crate has an empty gate list) and notes.
+// Rules marked "ogolna" (general) add a gate but do not count as a code gate for a file.
 export function planGates(files, map, graph) {
   const byGate = new Map();
+  const coded = new Set();
   const notes = [];
   const add = (gate, reason) => {
     if (!byGate.has(gate)) {
@@ -202,6 +205,9 @@ export function planGates(files, map, graph) {
         for (const gate of rule.bramki) {
           add(gate, `${file}: ${rule.opis}`);
         }
+        if (rule.ogolna !== true && rule.bramki.length > 0) {
+          coded.add(file);
+        }
       }
     }
     if (matchesAny(file, map.pozaCrate ?? [])) {
@@ -210,6 +216,9 @@ export function planGates(files, map, graph) {
     const crate = nearestCrate(file, graph.dirs);
     if (crate === null) {
       continue;
+    }
+    if (map.crate[crate] && (map.crate[crate].bramki ?? []).length === 0) {
+      notes.push(`crate ${crate} bez bramki kodowej: ${map.crate[crate].powod ?? 'brak powodu w mapie'}`);
     }
     for (const dir of [crate, ...dependentClosure(crate, graph.dependents)]) {
       if (!map.crate[dir]) {
@@ -220,6 +229,7 @@ export function planGates(files, map, graph) {
         : `${file}: crate ${dir} zalezy od ${crate} (Cargo.toml path=)`;
       for (const gate of map.crate[dir]?.bramki ?? []) {
         add(gate, why);
+        coded.add(file);
       }
     }
   }
@@ -227,7 +237,7 @@ export function planGates(files, map, graph) {
   const selected = known.filter((name) => byGate.has(name));
   const ordered = [...selected.filter((n) => map.bramki[n].szybka), ...selected.filter((n) => !map.bramki[n].szybka)];
   const gates = ordered.map((name) => ({ nazwa: name, ...map.bramki[name], powody: byGate.get(name) }));
-  const bezBramki = files.filter((file) => !gates.some((g) => g.powody.some((p) => p.startsWith(`${file}:`))));
+  const bezBramki = files.filter((file) => !coded.has(file));
   return { gates, bezBramki, notes: [...new Set(notes)] };
 }
 
@@ -387,6 +397,10 @@ export function runGate(gate, ctx) {
     total.sys += run.sys;
     if (run.error) {
       return { status: 'NIE SPRAWDZONO', powod: `nie uruchomiono ${argv[0]} (${run.error.code})`, ...total };
+    }
+    // Exit 127 is the shell's "command not found": the tool is missing, the gate was not checked.
+    if (run.code === 127) {
+      return { status: 'NIE SPRAWDZONO', powod: `brak polecenia ${argv[0]} (kod 127)`, ...total };
     }
     if (run.code !== 0) {
       return {

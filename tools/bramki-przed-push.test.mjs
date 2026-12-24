@@ -120,7 +120,7 @@ const fixtureMap = {
   },
   reguly: [
     { opis: 'lib.rs test', wzorce: ['src-tauri/src/lib.rs'], bramki: ['engineTest'] },
-    { opis: 'all', wzorce: ['**'], bramki: ['fast'] },
+    { opis: 'all', ogolna: true, wzorce: ['**'], bramki: ['fast'] },
   ],
   pozaCrate: ['a/front/**'],
   crate: {
@@ -153,13 +153,32 @@ test('plan: a changed crate selects the gates of crates that depend on it (K4)',
 test('plan: a file under an excluded path does not select crate gates', () => {
   const plan = planGates(['a/front/x.js'], fixtureMap, fixtureGraph);
   assert.ok(!plan.gates.some((g) => g.nazwa === 'slow'));
-  assert.deepEqual(plan.bezBramki, []);
+  // Only the general rule applies to it, so it has no code gate and is listed for a manual check.
+  assert.deepEqual(plan.bezBramki, ['a/front/x.js']);
 });
 
 test('plan: a file that selects no gate is reported as without gate', () => {
   const emptyMap = { bramki: {}, reguly: [], crate: {} };
   const plan = planGates(['docs/x.md'], emptyMap, fixtureGraph);
   assert.deepEqual(plan.bezBramki, ['docs/x.md']);
+});
+
+test('plan: a general rule adds its gate but does not make the file covered', () => {
+  const plan = planGates(['docs/readme.md'], fixtureMap, fixtureGraph);
+  assert.deepEqual(plan.gates.map((g) => g.nazwa), ['fast']);
+  assert.deepEqual(plan.bezBramki, ['docs/readme.md']);
+});
+
+test('plan: a file in a crate with a code gate is not reported as without gate', () => {
+  const plan = planGates(['c/src/lib.rs'], fixtureMap, fixtureGraph);
+  assert.deepEqual(plan.bezBramki, []);
+});
+
+test('plan: a crate with an empty gate list is reported with its reason', () => {
+  const crateMap = { bramki: { fast: { szybka: true, polecenia: [['true']] } }, reguly: [{ opis: 'all', ogolna: true, wzorce: ['**'], bramki: ['fast'] }], crate: { c: { bramki: [], powod: 'testowane tylko w CI' } } };
+  const plan = planGates(['c/src/lib.rs'], crateMap, fixtureGraph);
+  assert.deepEqual(plan.bezBramki, ['c/src/lib.rs']);
+  assert.ok(plan.notes.includes('crate c bez bramki kodowej: testowane tylko w CI'), plan.notes.join(' | '));
 });
 
 test('summary: never claims a full green while long gates were not run or a gate is unchecked', () => {
@@ -203,6 +222,14 @@ test('runner: missing tool and missing input are not checked, never green', () =
   assert.ok(noTool.powod.includes('bramki-no-such-tool-xyz'));
   const noInput = runGate({ wymagaSciezek: ['no/such/dir'], polecenia: [['true']] }, ctx);
   assert.equal(noInput.status, 'NIE SPRAWDZONO');
+});
+
+test('runner: a program that does not exist (exit 127) is not checked, never red (K6)', () => {
+  const ctx = { root: REPO_ROOT, baseSha: 'HEAD', cargoTarget: () => '/unused' };
+  const noProgram = runGate({ polecenia: [['bramki-no-such-tool-xyz', '--version']] }, ctx);
+  assert.equal(noProgram.status, 'NIE SPRAWDZONO', JSON.stringify(noProgram));
+  assert.ok(noProgram.powod.includes('bramki-no-such-tool-xyz'));
+  assert.equal(noProgram.polecenie, undefined);
 });
 
 test('runner: exit status decides red and green; base placeholder is replaced', () => {
@@ -337,6 +364,30 @@ test('K4: a change in rust-port/engine/src selects the gates of its real depende
   }
   const client = plan.gates.find((g) => g.nazwa === 'client-clippy');
   assert.ok(client.powody.some((p) => p.includes('zalezy od rust-port/engine')));
+});
+
+test('K5: a Rust file of a crate with an empty gate list is reported as without code gate (real map)', () => {
+  const file = 'rust-port/renderer/tools/web_compare/engine_inputs/src/main.rs';
+  const plan = planGates([file], map, realGraph);
+  assert.deepEqual(plan.bezBramki, [file]);
+  assert.ok(plan.notes.some((n) => n.startsWith('crate rust-port/renderer/tools/web_compare/engine_inputs bez bramki kodowej: ')), plan.notes.join(' | '));
+  assert.ok(!plan.gates.some((g) => g.nazwa === 'engine-clippy'));
+});
+
+test('K2: every single-file node --test step of a workflow is a local gate of that workflow', () => {
+  for (const file of realWorkflowFiles) {
+    const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', file), 'utf8');
+    for (const m of text.matchAll(/run:\s*node --test\s+(\S+)/g)) {
+      const testFile = m[1];
+      const local = (map.workflowy[file]?.lokalne ?? []).map((name) => map.bramki[name]);
+      const covered = local.some((gate) => (gate?.polecenia ?? []).some((argv) => argv.join(' ') === `node --test ${testFile}`));
+      assert.ok(covered, `${file}: node --test ${testFile} is not a local gate of this workflow`);
+    }
+  }
+});
+
+test('K6: the frontend typecheck gate declares npm, so a missing npm is not checked, never red', () => {
+  assert.deepEqual(map.bramki['frontend-v2-typecheck'].narzedzia, ['npm']);
 });
 
 test('repository: real Cargo graph contains the path dependencies seen in the manifests', () => {

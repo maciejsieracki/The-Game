@@ -72,6 +72,7 @@
       "opis": "Typecheck frontendu v2 (wymaga node_modules: npm ci w src-tauri/frontend-v2)",
       "szybka": true,
       "katalog": "src-tauri/frontend-v2",
+      "narzedzia": ["npm"],
       "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
       "polecenia": [["npm", "run", "typecheck"]]
     },
@@ -167,11 +168,13 @@
   "reguly": [
     {
       "opis": "git diff --check dla kazdej zmiany",
+      "ogolna": true,
       "wzorce": ["**"],
       "bramki": ["git-diff-check"]
     },
     {
       "opis": "nowy kod po angielsku (code-language.yml)",
+      "ogolna": true,
       "wzorce": ["rust-port/**", "src-tauri/**", "tools/**", ".github/**"],
       "bramki": ["i18n-kod-en"]
     },
@@ -266,7 +269,7 @@
       "lokalne": ["cargo-locked"]
     },
     "code-language.yml": {
-      "lokalne": ["i18n-kod-en", "i18n-kod-en-testy"]
+      "lokalne": ["i18n-kod-en", "i18n-kod-en-testy", "bramki-testy"]
     },
     "frontend-v2.yml": {
       "lokalne": ["frontend-v2-typecheck"],
