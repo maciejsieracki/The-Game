@@ -175,11 +175,11 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.68 / 0.07 / 0.9870 | 0.68 / 0.07 / 0.9870 | unit_figure 3.56 / 2.21 / 0.9368 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9889 | 0.30 / 0.16 / 0.9889 | owce@10,10#0 0.70 / 0.00 / 0.9781 | PASS |
 
-All 43 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 44 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
-`worker_fields`.
+`worker_fields`, `trade_routes`.
 
 Negatives (`WEB_COMPARE_DROP_OBJECT=1`, first object missing in Rust only);
 every one is a FAIL (rc 1) by the ROI, while the whole frame still passes.
@@ -419,7 +419,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 43 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 44 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -1134,3 +1134,28 @@ Measured 2026-12-23 (masked frame MAE / SSIM, worst ROI SSIM):
 
 The 4 (medium) / 5 (high) okolica ROIs that pass in the negative are outer range hexes
 (tint alpha 0.12, no label); the missing overlay is caught by the other 15 / 14.
+
+Since R-CLAUDE-R3D-D1-OKNO-NAKLADKI-20261224 these three scenes draw through
+`gpu::map_overlay_batches` and `gpu::map_overlay_sprites`, the conversion the map
+window uses too; the frames did not change by a byte.
+
+## Trade routes (R-CLAUDE-R3D-D1-OKNO-NAKLADKI-20261224)
+
+`trade_routes`: a land route (9,10 to 13,10, plains) and a sea route (5,7 to
+8,11, between two coasts) of `refreshTradeRoutesOverlay` (`main.ts:15379-15397`;
+`render/tradeRoutesOverlay.ts:43-87`: `THREE.Line` of 29 points, `#d9a441` / `#49b6e0`,
+opacity 0.85, `depthWrite: false`, `renderOrder` 7). The Rust frame takes the
+routes from the DTO (`view::trade_routes_group`). A territory border lies under
+the ends of both routes, so `checkDrawOrder` compares 13 overlapping pairs.
+The arc is a 1 px line: seven ROIs along each route (4 of 28 segments each); one
+box around the whole sea arc would be mostly empty sea.
+
+| run | medium: masked MAE / SSIM, worst ROI | high: masked MAE / SSIM, worst ROI |
+|---|---|---|
+| full | 0.23 / 0.9906, route_lad#2 0.9363, PASS | 0.66 / 0.9878, route_lad#6 0.9467, PASS |
+| `WEB_COMPARE_DROP_INDEX=0` (no land route) | FAIL 7/7 ROI of the route, SSIM 0.4739-0.7479 | FAIL 7/7, 0.4378-0.7783 |
+| `WEB_COMPARE_DROP_INDEX=1` (no sea route) | FAIL 6/7 ROI of the route, SSIM 0.6789-0.8097 | FAIL 6/7, 0.6810-0.8325 |
+
+In every negative the whole frame passes and the ROIs of the other route pass.
+Gap: `route_morze#1` (light blue line over the snow and the shore) stays above
+0.90 without the route (0.9276 / 0.9279); the other six catch it.

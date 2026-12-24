@@ -48,8 +48,8 @@ use civ_renderer::gpu::{
     city_badge_sprites, city_batches, city_outline_batches, map_scene_background,
     map_scene_river_batches, map_scene_terrain_batches, map_scene_territory_batches, unit_batches,
     unit_overlay_batches, unit_plate_batches, wgpu, DecorBatchCache, FrameEffects, GpuContext,
-    MapObjectBatchCache, MeshBatch, QualityEffects, RgbaImage, SceneLights, SiegeBatchCache,
-    WonderBatchCache, HIGHLIGHT_LABEL, ROUTE_LABEL,
+    MapObjectBatchCache, MapOverlayCache, MapOverlays, MeshBatch, QualityEffects, RgbaImage,
+    SceneLights, SiegeBatchCache, WonderBatchCache, HIGHLIGHT_LABEL, ROUTE_LABEL,
 };
 use civ_renderer::improvements::sync::build::ulepszenie_web;
 use civ_renderer::improvements::sync::{
@@ -128,6 +128,8 @@ pub struct SessionScene {
     decor_cache: Mutex<DecorBatchCache>,
     /// Wonder batches.
     wonder_cache: Mutex<WonderBatchCache>,
+    /// Trade routes, ranges, city surroundings and worker fields.
+    overlay_cache: Mutex<MapOverlayCache>,
 }
 
 /// Selection, its hex and its planned march (destination, attack target).
@@ -389,6 +391,7 @@ impl SessionScene {
             map_object_cache: Mutex::new(MapObjectBatchCache::default()),
             decor_cache: Mutex::new(DecorBatchCache::default()),
             wonder_cache: Mutex::new(WonderBatchCache::default()),
+            overlay_cache: Mutex::default(),
         };
         scene.sync_map_object_rules()?;
         scene.sync_selection()?;
@@ -554,7 +557,8 @@ impl SessionScene {
     }
 
     /// The camera-facing badge quads of the visible cities for `camera` on a
-    /// `width` x `height` viewport (sprites: rebuilt per frame).
+    /// `width` x `height` viewport (sprites: rebuilt per frame), then the
+    /// worker icons and yield labels ([`Self::map_overlay_labels`]).
     ///
     /// # Errors
     ///
@@ -581,10 +585,59 @@ impl SessionScene {
             &mut self.badge_textures,
         )
         .map_err(|e| format!("city badge paint: {e:?}"))?;
-        Ok(sprites
+        let mut out: Vec<MeshBatch> = sprites
             .iter()
             .map(|s| s.batch(camera, width, height))
-            .collect())
+            .collect();
+        out.extend(self.map_overlay_labels(camera, width, height)?);
+        Ok(out)
+    }
+
+    /// The trade routes, culture / religion range and city surroundings of the
+    /// last frame (R-CLAUDE-R3D-D1-OKNO-NAKLADKI-20261224): behind the borders
+    /// in the list, outside the unit range; `renderOrder` puts them between
+    /// the objects and the city outlines.
+    fn extend_map_overlays(
+        &self,
+        scene: &MapScene,
+        batches: &mut Vec<MeshBatch>,
+    ) -> Result<(), String> {
+        let Some(layers) = scene.overlays() else {
+            return Ok(());
+        };
+        let mut cache = self
+            .overlay_cache
+            .lock()
+            .map_err(|_| "overlay cache lock poisoned".to_owned())?;
+        let overlays = cache
+            .batches(&MapOverlays::from(layers))
+            .map_err(|e| format!("map overlay paint: {e:?}"))?;
+        batches.extend_from_slice(overlays);
+        Ok(())
+    }
+
+    /// The worker icons and the yield labels of the last frame as billboards
+    /// of `camera`; the icons themselves are kept between frames.
+    fn map_overlay_labels(
+        &self,
+        camera: &PickCamera,
+        width: u32,
+        height: u32,
+    ) -> Result<Vec<MeshBatch>, String> {
+        let Some(layers) = self.scene()?.overlays() else {
+            return Ok(Vec::new());
+        };
+        self.overlay_cache
+            .lock()
+            .map_err(|_| "overlay cache lock poisoned".to_owned())?
+            .sprite_batches(&MapOverlays::from(layers), camera, width, height)
+            .map_err(|e| format!("map overlay paint: {e:?}"))
+    }
+
+    /// How many times the map overlays were converted (cache diagnostics).
+    #[must_use]
+    pub fn map_overlay_rebuilds(&self) -> u64 {
+        self.overlay_cache.lock().map_or(0, |c| c.rebuilds())
     }
 
     /// The revolt and siege icons over the cities for `camera` on a
@@ -1018,8 +1071,8 @@ impl SessionScene {
     /// Draw batches of the objects on the terrain, in the order of
     /// `civ_renderer::gpu::session_object_batches`: river ribbons, forest /
     /// jungle clumps, dunes and oases (`buildScene`), improvements, deposits
-    /// and villages, wonders, then territory borders, units, cities,
-    /// outlines. The rivers
+    /// and villages, wonders, then territory borders, map overlays (ranges,
+    /// trade routes, city surroundings), units, cities, outlines. The rivers
     /// follow the fog of the last frame and its `riverRevealKeys`, and are
     /// left out while `zoom.rivers` is off (`applyZoomLodDecor`,
     /// `scene.ts:3431-3508`). `applyZoomLodDecor` touches no improvement,
@@ -1074,6 +1127,7 @@ impl SessionScene {
         // (`refreshTerritoryBorderOverlay`, `main.ts:15582-15616`; fog filter
         // of the engine, `renderOrder` 6, transparent, no depth write).
         batches.extend(map_scene_territory_batches(scene));
+        self.extend_map_overlays(scene, &mut batches)?;
         let start = batches.len();
         batches.extend(self.unit_object_batches()?);
         let units = start..batches.len();
@@ -3417,6 +3471,7 @@ mod tests {
         scene.map_object_cache = Mutex::default();
         scene.decor_cache = Mutex::default();
         scene.wonder_cache = Mutex::default();
+        scene.overlay_cache = Mutex::default();
         map
     }
 
@@ -4003,6 +4058,441 @@ mod tests {
         check(&scene, "dzungla", "djungla:", jungle);
         check(&scene, "wydma", "dune", dune);
         check(&scene, "oaza", "oasis", oasis);
+    }
+
+    // -------- R-CLAUDE-R3D-D1-OKNO-NAKLADKI-20261224: map overlays
+
+    /// Label prefixes of the five overlays in the draw list of the window.
+    const OVERLAYS: [&str; 5] = [
+        "culture-range:",
+        "religion-range:",
+        "trade-route@",
+        "worker:",
+        "okolica-",
+    ];
+
+    /// A session after the first city whose frame gets the overlay data the
+    /// engine does not send yet (`render_frame.rs` `overlays_view`:
+    /// `cultureRange` / `religionRange` / `okolica` `None`, no `tradeRoutes`,
+    /// no `workerFields`). Everything after the DTO is the window path.
+    struct OverlayWindow {
+        scene: SessionScene,
+        map: civ_client::MapStatic,
+        dto: civ_view_model::RenderLayersDto,
+        cache: civ_renderer::view::TerritoryBorderCache,
+        city: (i32, i32),
+    }
+
+    impl OverlayWindow {
+        fn new() -> Self {
+            use civ_view_model as vm;
+            let (engine, generation) = engine_with_session();
+            engine
+                .lock()
+                .expect("engine lock")
+                .handle(BridgeRequest::new(
+                    "gpu3d-test",
+                    EngineCommand::FoundFirstCity { position: None },
+                ))
+                .expect("FoundFirstCity");
+            let scene = SessionScene::load(engine, generation).expect("load");
+            let map = scene.client.map().expect("map").clone();
+            let mut dto = scene.last_frame().expect("frame").clone();
+            let me = dto.viewer.owner_id;
+            let c = dto.cities.iter().find(|c| c.owner_id == me).expect("city");
+            let (id, city) = (c.id, (c.hex.q, c.hex.r));
+            // Every hex around the city is known: icons are not fogged out.
+            dto.fog.state.fill(vm::FogState::Visible);
+            let near = |range: i32| -> Vec<vm::HexCoord> {
+                let all = map.map().hexes.iter().map(|h| h.coord);
+                all.filter(|h| {
+                    let (dq, dr) = (h.q - city.0, h.r - city.1);
+                    dq.abs().max(dr.abs()).max((dq + dr).abs()) <= range
+                })
+                .collect()
+            };
+            let at = |dq, dr| vm::HexCoord::new(city.0 + dq, city.1 + dr);
+            let land: Vec<_> = near(3)
+                .into_iter()
+                .filter(|h| {
+                    let t = map.map().hexes.iter().find(|m| m.coord == *h);
+                    let t = t.expect("hex").teren_bazowy;
+                    let no = [vm::Terrain::Morze, vm::Terrain::Gory];
+                    !no.contains(&t) && (h.q, h.r) != city
+                })
+                .collect();
+            assert!(land.len() >= 3, "land around the city");
+            let o = &mut dto.overlays;
+            o.culture_range = Some(near(1));
+            o.religion_range = Some(near(2));
+            o.trade_routes = vec![
+                vm::TradeRouteDto {
+                    from: at(0, 0),
+                    to: at(4, 0),
+                    medium: vm::TradeMedium::Lad,
+                },
+                vm::TradeRouteDto {
+                    from: at(0, 0),
+                    to: at(-2, 4),
+                    medium: vm::TradeMedium::Morze,
+                },
+            ];
+            let field = |hex| vm::WorkerFieldDto { hex, owner_id: me };
+            o.worker_fields = land.iter().take(3).copied().map(field).collect();
+            let value = vm::TileYieldDto {
+                zywnosc: Some(2.0),
+                praca: Some(1.0),
+                handel: None,
+            };
+            o.okolica = Some(vm::OkolicaViewDto {
+                city_id: id,
+                city_hex: at(0, 0),
+                range: 2.0,
+                worked_hexes: land.iter().take(2).copied().collect(),
+                yields: near(2).into_iter().map(|h| (h, value)).collect(),
+                show_yields: Some(true),
+                owner_id: me,
+            });
+            Self {
+                scene,
+                map,
+                dto,
+                cache: Default::default(),
+                city,
+            }
+        }
+
+        /// The frame of the DTO, as the client applies it.
+        fn show(&mut self, panel: bool) {
+            use civ_client::HighlightPriority;
+            let ui = MapUiState {
+                is_city_panel_open: panel,
+                ..MapUiState::WEB_INITIAL
+            };
+            let inputs = civ_client::FrameInputs::from_dto_cached(
+                &self.map,
+                &self.dto,
+                &ui,
+                false,
+                HighlightPriority::Build,
+                &mut self.cache,
+            )
+            .expect("inputs");
+            let scene = self.scene.client.scene_mut().expect("scene");
+            scene.apply(&inputs).expect("apply");
+        }
+
+        fn camera(&self) -> PickCamera {
+            let (x, z) = civ_renderer::pick::hex::axial_to_world(
+                HexCoord::new(self.city.0, self.city.1),
+                civ_renderer::pick::hex::HEX_R,
+            );
+            PickCamera {
+                target_x: x,
+                target_z: z,
+                dist: 14.0,
+                ..world_camera(self.scene.map_size(), OVERLAY_FRAME.0, OVERLAY_FRAME.1)
+            }
+        }
+
+        /// The object list and the billboards of one frame, as `World::render`
+        /// puts them together.
+        fn list(&mut self) -> Vec<MeshBatch> {
+            let (camera, (w, h)) = (self.camera(), OVERLAY_FRAME);
+            let zoom = super::initial_zoom_flags();
+            let mut out = self.scene.object_batches(&zoom).expect("objects");
+            out.extend(self.scene.label_batches(&camera, w, h).expect("labels"));
+            out
+        }
+
+        fn drawn(&mut self) -> Vec<&'static str> {
+            let list = self.list();
+            let has = |p: &&str| list.iter().any(|b| b.label.starts_with(*p));
+            OVERLAYS.into_iter().filter(|p| has(p)).collect()
+        }
+    }
+
+    const OVERLAY_FRAME: (u32, u32) = (640, 400);
+
+    /// Criterion 2: every overlay of the frame is in the draw list of the
+    /// window, an overlay the frame does not have is not; the open city panel
+    /// swaps the world overlays for the surroundings (`main.ts:6645`,
+    /// `:15382`, `:15434`, `:15629`).
+    #[test]
+    fn window_draws_each_map_overlay_of_the_frame() {
+        let mut w = OverlayWindow::new();
+        assert!(w.drawn().is_empty(), "the session frame has no overlay");
+        w.show(false);
+        assert_eq!(w.drawn(), OVERLAYS[..4], "all world overlays");
+        let list = w.list();
+        let of = |p: &str| -> Vec<&MeshBatch> {
+            list.iter().filter(|b| b.label.starts_with(p)).collect()
+        };
+        let arcs = of("trade-route@");
+        assert_eq!(arcs.len(), 2, "one line per route");
+        for a in &arcs {
+            assert_eq!(a.topology, civ_renderer::gpu::BatchTopology::Lines);
+            assert_eq!(a.indices.len(), 2 * 28, "ARC_SEGMENTS");
+            assert_eq!(a.render_order, 7);
+            assert!(a.material.transparent && !a.material.depth_write && a.material.depth_test);
+        }
+        assert_ne!(arcs[0].colors, arcs[1].colors, "land and sea colour");
+        assert_eq!(of("worker:").len(), 3, "one icon per field");
+        assert!(of("worker:").iter().all(|b| !b.material.depth_test));
+
+        // Outside the part a move glide replaces.
+        let zoom = super::initial_zoom_flags();
+        let (objects, units) = w.scene.object_batches_with_units(&zoom).expect("objects");
+        for (i, b) in objects.iter().enumerate() {
+            let overlay = OVERLAYS.iter().any(|p| b.label.starts_with(p));
+            assert!(!(overlay && units.contains(&i)), "{} in units", b.label);
+        }
+
+        // Each one alone out of the frame.
+        let full = w.dto.clone();
+        for (i, gone) in OVERLAYS[..4].iter().enumerate() {
+            w.dto = full.clone();
+            match i {
+                0 => w.dto.overlays.culture_range = None,
+                1 => w.dto.overlays.religion_range = None,
+                2 => w.dto.overlays.trade_routes.clear(),
+                _ => w.dto.overlays.worker_fields.clear(),
+            }
+            w.show(false);
+            let left: Vec<_> = OVERLAYS[..4]
+                .iter()
+                .copied()
+                .filter(|p| p != gone)
+                .collect();
+            assert_eq!(w.drawn(), left, "without {gone}");
+        }
+
+        w.dto = full;
+        w.show(true);
+        assert_eq!(w.drawn(), ["okolica-"], "open city panel");
+        let list = w.list();
+        for p in ["okolica-range:", "okolica-city-center:", "okolica-worked:"] {
+            assert!(list.iter().any(|b| b.label.starts_with(p)), "{p}");
+        }
+        let yields = list
+            .iter()
+            .filter(|b| b.label.starts_with("yield:"))
+            .count();
+        assert!(yields > 5, "yield labels: {yields}");
+        w.dto.overlays.okolica = None;
+        w.show(true);
+        assert!(w.drawn().is_empty(), "foreign city: no surroundings");
+        assert!(!w.list().iter().any(|b| b.label.starts_with("yield:")));
+        // The next state of the session replaces the frame.
+        w.show(false);
+        w.scene.refresh().expect("refresh");
+        assert!(w.drawn().is_empty(), "session refresh");
+    }
+
+    /// Criterion 2: the order of the renderer over the whole list of the
+    /// window: opaque objects, range tints and lines, routes, city outlines
+    /// and badges, worker icons, yield labels (`renderOrder` 3 / 6 / 7 / 12 /
+    /// 18 / 20, `rangeOverlay.ts:69`, `:222`, `:791`,
+    /// `tradeRoutesOverlay.ts:71`, `cityMapOutline.ts`, `cityMapStatChip.ts`,
+    /// `workerFieldOverlay.ts`, `cityOkolicaOverlay.ts`).
+    #[test]
+    fn window_map_overlays_keep_the_web_draw_order() {
+        use civ_renderer::gpu::{camera_view_proj_wgpu, draw::draw_order};
+        let mut w = OverlayWindow::new();
+        let check = |w: &mut OverlayWindow, order: &[&str]| {
+            let list = w.list();
+            let (list, _) = w.scene.world_batches(&list).expect("world");
+            let view = camera_view_proj_wgpu(&w.camera(), OVERLAY_FRAME.0, OVERLAY_FRAME.1);
+            let drawn: Vec<&MeshBatch> = draw_order(&list, &view)
+                .into_iter()
+                .map(|i| &list[i])
+                .collect();
+            let span = |p: &str| {
+                let hit = |b: &&MeshBatch| b.label.starts_with(p);
+                let first = drawn.iter().position(hit);
+                let last = drawn.iter().rposition(hit);
+                (
+                    first.unwrap_or_else(|| panic!("{p} drawn")),
+                    last.unwrap_or_default(),
+                )
+            };
+            for pair in order.windows(2) {
+                let (a, b) = (span(pair[0]), span(pair[1]));
+                assert!(a.1 < b.0, "{} before {}: {a:?} {b:?}", pair[0], pair[1]);
+            }
+            let first = span(order[0]).0;
+            let opaque = drawn.iter().rposition(|b| !b.material.transparent);
+            assert!(opaque < Some(first), "after every opaque object");
+        };
+        w.show(false);
+        check(
+            &mut w,
+            &["culture-range:", "trade-route@", "outline:", "worker:"],
+        );
+        check(&mut w, &["religion-range:", "trade-route@", "badge:"]);
+        check(&mut w, &["territory:", "trade-route@", "badge:", "worker:"]);
+        w.show(true);
+        check(&mut w, &["okolica-", "outline:", "yield:"]);
+        check(&mut w, &["territory:", "badge:", "yield:"]);
+    }
+
+    /// Criterion 3: a new frame without a change (hover), a zoom level and a
+    /// camera move build no overlay again; every change of the state does and
+    /// is seen in the list.
+    #[test]
+    fn window_map_overlays_are_rebuilt_only_on_a_change() {
+        let mut w = OverlayWindow::new();
+        for panel in [false, true] {
+            w.show(panel);
+            let before = w.list();
+            let builds = (w.cache.layer_builds(), w.scene.map_overlay_rebuilds());
+            assert!(builds.0 > 0 && builds.1 > 0);
+            for i in 0..5 {
+                w.show(panel);
+                let zoom = zoom_flags_at(f64::from(i) / 4.0, 0.0, 1.0);
+                w.scene.object_batches(&zoom).expect("objects");
+                let mut camera = w.camera();
+                camera.target_x += f64::from(i);
+                w.scene.label_batches(&camera, 640, 400).expect("labels");
+            }
+            let after = (w.cache.layer_builds(), w.scene.map_overlay_rebuilds());
+            assert_eq!(after, builds, "panel {panel}: nothing built again");
+            assert!(w.list() == before, "panel {panel}: the same list");
+        }
+        w.show(false);
+        let count = |w: &mut OverlayWindow, p: &str| {
+            let list = w.list();
+            list.iter().filter(|b| b.label.starts_with(p)).count()
+        };
+        assert_eq!(count(&mut w, "trade-route@"), 2);
+        w.dto.overlays.trade_routes.pop();
+        let builds = w.cache.layer_builds();
+        w.show(false);
+        assert_eq!(count(&mut w, "trade-route@"), 1, "a route is gone");
+        assert_eq!(w.cache.layer_builds(), builds + 1, "only the routes");
+        // The fog of a worked hex alone (`syncWorkerFieldOverlayFog`).
+        let hex = w.dto.overlays.worker_fields[0].hex;
+        let i = w.map.map().hexes.iter().position(|h| h.coord == hex);
+        let i = i.expect("hex");
+        let label = format!("worker:{},{}", hex.q, hex.r);
+        let opacity = |w: &mut OverlayWindow| {
+            let list = w.list();
+            let icon = list.iter().find(|b| b.label == label);
+            icon.expect("icon").material.opacity
+        };
+        let clear = opacity(&mut w);
+        w.dto.fog.state[i] = civ_view_model::FogState::Explored;
+        w.show(false);
+        let dim = opacity(&mut w);
+        assert!(dim > 0.0 && dim < clear, "explored: {dim} < {clear}");
+        w.dto.fog.state[i] = civ_view_model::FogState::Unexplored;
+        w.show(false);
+        assert_eq!(count(&mut w, "worker:"), 2, "icon under the fog");
+    }
+
+    /// Every overlay of the list changes the pixels of the window frame.
+    #[test]
+    fn window_frame_shows_the_map_overlays() {
+        let mut w = OverlayWindow::new();
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err @ GpuError::NoAdapter(_)) => {
+                eprintln!("SKIPPED [gpu3d overlays]: no GPU adapter ({err})");
+                return;
+            }
+            Err(other) => panic!("unexpected GPU error: {other}"),
+        };
+        for (panel, labels) in [
+            (false, &OVERLAYS[..4]),
+            (true, &["okolica-", "yield:"] as &[&str]),
+        ] {
+            w.show(panel);
+            let list = w.list();
+            let camera = w.camera();
+            let render = |list: &[MeshBatch]| {
+                w.scene
+                    .render(&ctx, OVERLAY_FRAME.0, OVERLAY_FRAME.1, list, &camera)
+                    .expect("render")
+            };
+            let with = render(&list);
+            if let Ok(dir) = std::env::var("CIV_GPU3D_OBJECTS_DIR") {
+                let name = format!("okno-nakladki-panel-{panel}.png");
+                with.save_png(&std::path::Path::new(&dir).join(name))
+                    .expect("png");
+            }
+            for label in labels {
+                let mut without = list.clone();
+                without.retain(|b| !b.label.starts_with(label));
+                let bare = render(&without);
+                let pairs = with.data.chunks_exact(4).zip(bare.data.chunks_exact(4));
+                let changed = pairs.filter(|(a, b)| a != b).count();
+                eprintln!("{label} {changed} px changed");
+                assert!(changed > 100, "{label} is drawn: {changed} px");
+            }
+        }
+    }
+
+    /// Cost of the window list on the 168x120 session map with many overlays.
+    /// Run with `cargo test --release --features gpu3d --lib
+    /// window_overlay_cost -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "measurement"]
+    fn window_overlay_cost_168x120() {
+        let mut w = OverlayWindow::new();
+        // Late game: 600 hexes of culture / religion, 40 routes, 400 workers.
+        let land: Vec<_> = (w.map.map().hexes.iter())
+            .filter(|h| h.teren_bazowy == civ_view_model::Terrain::Rownina)
+            .map(|h| h.coord)
+            .collect();
+        let me = w.dto.viewer.owner_id;
+        let field = |hex| civ_view_model::WorkerFieldDto { hex, owner_id: me };
+        let route = |i: usize| civ_view_model::TradeRouteDto {
+            from: land[i],
+            to: land[i + 200],
+            medium: civ_view_model::TradeMedium::Lad,
+        };
+        let none = w.dto.clone();
+        let mut many = w.dto.clone();
+        many.overlays.culture_range = Some(land.iter().take(600).copied().collect());
+        many.overlays.religion_range = Some(land.iter().skip(300).take(600).copied().collect());
+        many.overlays.trade_routes = (0..40).map(route).collect();
+        many.overlays.worker_fields = land.iter().take(400).copied().map(field).collect();
+        let mut none = none;
+        none.overlays = w.scene.last_frame().expect("frame").overlays.clone();
+        let zoom = super::initial_zoom_flags();
+        for (name, dto, panel) in [
+            ("no overlay", &none, false),
+            ("world overlays", &many, false),
+            ("city panel", &many, true),
+        ] {
+            w.dto = dto.clone();
+            w.show(panel);
+            w.list();
+            let camera = w.camera();
+            let mut rows = [Vec::new(), Vec::new(), Vec::new()];
+            for _ in 0..21 {
+                let mut time = |k: usize, f: &mut dyn FnMut()| {
+                    let t = std::time::Instant::now();
+                    f();
+                    rows[k].push(t.elapsed().as_secs_f64() * 1e3);
+                };
+                time(0, &mut || w.show(panel));
+                time(1, &mut || {
+                    w.scene.object_batches(&zoom).expect("objects");
+                });
+                time(2, &mut || {
+                    w.scene.label_batches(&camera, 1280, 800).expect("labels");
+                });
+            }
+            let median = rows.map(|mut r| {
+                r.sort_by(f64::total_cmp);
+                r[r.len() / 2]
+            });
+            eprintln!(
+                "{name}: equal frame {:.3} ms, object list {:.3} ms, labels per frame {:.3} ms",
+                median[0], median[1], median[2]
+            );
+        }
     }
 
     /// R-CLAUDE-R3D-PICK-TEREN-20261222: the window picks the hex under the
