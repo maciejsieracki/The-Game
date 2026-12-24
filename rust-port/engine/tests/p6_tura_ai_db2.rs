@@ -114,6 +114,17 @@ fn state_of(sc: &Value, step: &Value) -> PlayableState {
             Relation::new(0.0, 0.0, RelationStatus::War),
         );
     }
+    // Stare zalozenie harnessu: kontakt z kazdym AI, zapisany jawnie w numeracji webowej (produkcja nie zaklada
+    // kontaktu, R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224, A1). Wektory tej klasy nie niosa `contacts`.
+    let web_ids: Vec<i64> = owners
+        .iter()
+        .filter(|&&o| o != 1)
+        .map(|&o| civ_engine::domain::turn_war_inputs::web_owner_id(o as i64))
+        .collect();
+    state.war.opaque.insert(
+        "diplomaticContactEstablished".to_owned(),
+        serde_json::json!(web_ids),
+    );
     for owner in owners {
         state.players.push(PlayablePlayer {
             id: PlayerId::new(owner),

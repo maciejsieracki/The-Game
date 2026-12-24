@@ -14,40 +14,22 @@ use crate::domain::ai_turn::AiCommand;
 use crate::domain::ai_war_rules::{is_home_defense_threat, unit_combat_strength};
 use crate::domain::pathfinding::ruch_jednostek::RuchJednostka;
 use crate::domain::playable::PlayableState;
+use crate::domain::player_war_session::read_established;
 use crate::domain::terrain::{city_territory_radius, CityNode};
 use crate::domain::territory::territory_owner_at;
-use crate::domain::turn_war_inputs::web_owner_id;
 use crate::domain::{CityId, PlayerId};
-use serde_json::Value;
 
-/// Web save meta key of the human diplomatic contacts (`main.ts:37307`).
-const CONTACT_META_KEY: &str = "diplomaticContactEstablished";
-
-/// Web `tradeContactBetween(owner, target)` for an AI `owner` (`main.ts:10049`): every AI target is known;
-/// the human target only when the human has contact with `owner`. The session port has no discovery producer
-/// yet, so without the meta key (a session that never imported contacts) contact is assumed, as web does when
-/// `hasContactWith` is not provided. The meta stays in web id space (`main.ts:37307`, read back `:46828`):
-/// `[[humanWebId, [webId, ..]], ..]`, or the older `[webId, ..]` of the primary human (web seat 0).
+/// Web `tradeContactBetween(owner, target)` dla AI `owner` (`main.ts:10049`): kazdy cel AI jest znany; cel-czlowiek
+/// TYLKO gdy fotel ma formalny kontakt z `owner` (`diplomaticContactEstablishedSet(human).has(owner)`).
+/// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, A1): brak wpisu = brak kontaktu, jak web (dawne zakladanie
+/// kontaktu przy braku klucza usuniete). Odczyt przez `read_established` (numeracja webowa w sejwie, `main.ts:37311`,
+/// odczyt `:46828`). Zly ksztalt sejwu = brak kontaktu.
 fn human_contact_allows(state: &PlayableState, owner: i64, target: PlayerId) -> bool {
     if !state.players.iter().any(|p| p.id == target && p.is_human) {
         return true;
     }
-    let Some(Value::Array(rows)) = state.war.opaque.get(CONTACT_META_KEY) else {
-        return true;
-    };
-    let owner = web_owner_id(owner);
-    let human = web_owner_id(i64::try_from(target.get()).unwrap_or(i64::MAX));
-    let listed = |ids: &[Value]| ids.iter().any(|id| id.as_i64() == Some(owner));
-    if rows.iter().all(|row| !row.is_array()) {
-        return human == 0 && listed(rows);
-    }
-    rows.iter().any(|row| {
-        row.get(0).and_then(Value::as_i64) == Some(human)
-            && row
-                .get(1)
-                .and_then(Value::as_array)
-                .is_some_and(|ids| listed(ids))
-    })
+    let human = i64::try_from(target.get()).unwrap_or(i64::MAX);
+    read_established(&state.war.opaque, human).is_ok_and(|owners| owners.contains(&owner))
 }
 
 /// Web `isField` of the home-war overlay: combat units (no civilians, no scouts).
@@ -469,5 +451,49 @@ impl Ctx<'_> {
         if changed {
             order_moves_to_unblock(commands, &self.units);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::human_contact_allows;
+    use crate::domain::playable::{PlayableGame, StartGameParams};
+    use crate::domain::player_war_session::merge_established;
+    use std::collections::BTreeSet;
+
+    /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, A4/A1, konsument): handel AI z czlowiekiem wymaga
+    /// formalnego kontaktu (web `tradeContactBetween`, `main.ts:10049`). Brak wpisu = brak kontaktu; cel AI zawsze
+    /// znany. Producent zapisu (`merge_established`) wpisuje kontakt w numeracji webowej; zapis drugiego zbioru po
+    /// odkryciu pokrywa test `formalny_kontakt_powstaje_przy_odkryciu_w_turze` (p6_wojna_gracza.rs). Mutacji
+    /// producenta nie uruchomiono (brak dowodu czerwieni przez mutacje, zob. raport).
+    #[test]
+    fn handel_z_czlowiekiem_wymaga_formalnego_kontaktu() {
+        let game = PlayableGame::new_with_founded_start_city(StartGameParams {
+            seed: 11,
+            ..StartGameParams::default()
+        })
+        .expect("scenariusz startowy");
+        let mut state = game.state().clone();
+        let human = state.players.iter().find(|p| p.is_human).expect("gracz").id;
+        let ai = state.players.iter().find(|p| !p.is_human).expect("AI").id;
+        let ai_id = ai.get() as i64;
+        assert!(
+            !human_contact_allows(&state, ai_id, human),
+            "bez formalnego kontaktu handel z czlowiekiem niedostepny (brak wpisu = brak kontaktu)"
+        );
+        assert!(
+            human_contact_allows(&state, ai_id, ai),
+            "cel AI jest zawsze znany (web tradeContactBetween)"
+        );
+        let owners: BTreeSet<i64> = [ai_id].into_iter().collect();
+        merge_established(&mut state.war.opaque, human.get() as i64, &owners).expect("kontakt");
+        assert!(
+            human_contact_allows(&state, ai_id, human),
+            "po formalnym kontakcie handel z czlowiekiem dostepny"
+        );
+        assert!(
+            !human_contact_allows(&state, ai_id + 100, human),
+            "kontakt dotyczy tylko wlasciciela z wpisu"
+        );
     }
 }

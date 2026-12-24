@@ -547,7 +547,13 @@ fn json_po_niedokonczonym_marszu_i_marszu_na_wroga_ma_dokladny_zestaw_pol() {
     // `WarTurnState::opaque` jest w JSON spłaszczone (klucze web na poziomie `war`).
     assert_eq!(
         war["diplomaticallyDiscoveredOwners"],
-        serde_json::json!([[HUMAN, [ENEMY]]]),
+        // Numeracja WEBOWA w sejwie (gracz = 0, wrog = id web = rust - 1), zob. `player_war_session` (r2, A3).
+        serde_json::json!([[
+            civ_engine::domain::turn_war_inputs::web_owner_id(HUMAN as i64),
+            [civ_engine::domain::turn_war_inputs::web_owner_id(
+                ENEMY as i64
+            )]
+        ]]),
         "kontakt gracza z wrogiem po ruchu"
     );
     assert_response_keys_value("marsz na wroga", &response, &extra);

@@ -196,6 +196,18 @@ fn state_of(sc: &Value, step: &Value) -> PlayableState {
             .war
             .opaque
             .insert("diplomaticContactEstablished".to_owned(), json!(web_ids));
+    } else {
+        // Wektor bez `contacts`: stare zalozenie harnessu (kontakt z kazdym AI) zapisane jawnie, w numeracji webowej.
+        // Produkcja (`human_contact_allows`) nie zaklada kontaktu (R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224, A1).
+        let web_ids: Vec<i64> = owners
+            .iter()
+            .filter(|&&o| o != 1)
+            .map(|&o| web_owner_id(o as i64))
+            .collect();
+        state
+            .war
+            .opaque
+            .insert("diplomaticContactEstablished".to_owned(), json!(web_ids));
     }
     add_players(&mut state, &owners);
     state

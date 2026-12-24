@@ -308,9 +308,16 @@ fn from_playable_reads_contacts_from_the_raw_war_key() {
     })
     .expect("scenario");
     let mut war = WarTurnState::default();
+    // Sejw w numeracji WEBOWEJ (gracz = 0, AI = id web = rust - 1), zob. `player_war_session` (r2, A3).
     war.opaque.insert(
         "diplomaticallyDiscoveredOwners".to_owned(),
-        serde_json::json!([[HUMAN, [AI_A, AI_B]]]),
+        serde_json::json!([[
+            civ_engine::domain::turn_war_inputs::web_owner_id(HUMAN),
+            [
+                civ_engine::domain::turn_war_inputs::web_owner_id(AI_A),
+                civ_engine::domain::turn_war_inputs::web_owner_id(AI_B)
+            ]
+        ]]),
     );
     let inputs = WarTurnInputs::from_playable(game.state(), &war).expect("sejw webu");
     assert_eq!(inputs.contacts, vec![AI_A, AI_B]);
