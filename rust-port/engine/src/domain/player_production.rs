@@ -14,6 +14,23 @@
 //! Dozwolone pozycje: `available_production` (port `production.ts` `availableProduction` :1006), z kontekstem
 //! gracza zbudowanym z danych stanu (zob. [`player_available_items`] i lista luk w raporcie). Klient podaje tylko
 //! rodzaj i id; koszt liczy silnik.
+//!
+//! Zakres i luki tego modulu (R3, zarzuty 2-4 Evaluatora; dowody w raporcie `20-obrona-r3.md`):
+//! - Ulepszenia poziomow budynkow (`addItem` z `upgrade: true`, `ui/cityPanel.ts:6531`; lista `ups` w
+//!   `cityPanel.ts:9259-9331`, przycisk `Ulepsz`) sa POZA zakresem tego tematu. Port odrzuca ulepszenie poziomu juz
+//!   zbudowanego budynku, a web je dopuszcza. Wlasciwy zakres: D6-21 ULEPSZENIA-BUDOWA-SILNIK. Wiersz „juz zbudowana”
+//!   z K4 dotyczy wylacznie zwyklego `Buduj` (`enqueue`), nie ulepszenia.
+//! - Epoka wlasciciela (`owner_epoch`, `ai_turn_core.rs`) dla czlowieka = epoka startu gry (`DerivedFromStartEra`,
+//!   `turn_war_epoch.rs:128`). Web `empireEpochForOwner` (`gra/src/main.ts:2419-2422`) czyta
+//!   `playerStateByHuman.get(id).era`, ktora rosnie po awansie badan (`reconcilePlayerEraFromResearch`, main.ts:2522).
+//!   LUKA (znana, `turn_war_inputs.rs:100`): bramki epoki budynkow sa statyczne miedzy turami; awans epoki = D6-36.
+//! - Pace: `params.advanced.building_cost_pace` = web `player.buildingCostPace` (`main.ts:44499`; getter dla
+//!   `cityPanel`: `main.ts:9391`). Zgodne co do zrodla.
+//! - Trudnosc: `owner_difficulty` dla czlowieka (nie miasto-panstwo) = `params.difficulty` (`playable.rs:125`);
+//!   web `getDifficulty` = `_menuDifficulty` (`main.ts:9392`). Zgodne co do zrodla.
+//! - Tie-break rozdzialu zapasu miast gracza (`owner_stock_rows`, `building_costs.rs:762`, `:809`): sortowanie po
+//!   ciagu id. Web `city` + n 0-based (`gra/src/game/cities.ts:1348`), port 1-based (`first_city.rs:159-169`).
+//!   Kolejnosc rozdzialu zapasu moze sie rozjechac od 10 miast. Dotyczy zapasu, nie kolejki; zaleznosc D6-12.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
@@ -304,6 +321,9 @@ fn player_available_items(state: &PlayableState, city: &PlayableCity) -> Vec<Pro
     let (cq, cr) = (i32::from(city.position.x()), i32::from(city.position.y()));
     let coast_or_river = city_has_coast_or_river(&map, cq, cr);
     let near_river = is_hex_near_river(&map, cq, cr);
+    // Zrodla kontekstu gracza (zob. naglowek modulu): epoka `owner_epoch` dla czlowieka = epoka startu (LUKA,
+    // awans epoki = D6-36); pace = `params.advanced.building_cost_pace` (web `player.buildingCostPace`);
+    // trudnosc = `owner_difficulty` (dla czlowieka poziom gry, web `_menuDifficulty`).
     let difficulty = owner_difficulty(state, owner);
     let pace = state.params.advanced.building_cost_pace.as_str();
     let ctx = ProductionAvailabilityCtx {
@@ -366,6 +386,9 @@ fn owner_stock_rows(state: &PlayableState) -> Vec<StockCityRow> {
         .filter(|c| c.owner_id == player_owner())
         .map(|c| StockCityRow {
             city: c.id.get(),
+            // Tie-break rozdzialu zapasu sortuje po tym ciagu (`building_costs.rs:762`, `:809`). Web daje id
+            // `city` + n 0-based (`cities.ts:1348`), port 1-based (`first_city.rs:159-169`): kolejnosc rozdzialu
+            // zapasu moze sie rozjechac od 10 miast. Zaleznosc D6-12 (poza allowlista tematu); kolejki nie dotyczy.
             id: c.id.get().to_string(),
             owner,
             surowce: state.economy.city_stock.get(&c.id.get()).cloned(),

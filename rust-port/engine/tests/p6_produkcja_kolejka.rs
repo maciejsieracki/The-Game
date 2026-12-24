@@ -102,7 +102,9 @@ fn queue_commands_change_the_queue_in_web_order() {
         targowisko_cost.values().any(|v| *v > 0.0),
         "dodanie targowiska pobiera zapas"
     );
-    // Absolutny koszt z danych pinu (`building-stock-costs.json`: targowisko koszt_surowce drewno 60).
+    // Absolutny koszt: surowe `gra/data/buildings.json` targowisko drewno 30, podwojone przez FALA2 x2
+    // (`building-stock-cost.ts`, `buildingStockCost`) = 60; wartosc z tabeli pochodnej portu
+    // `rust-port/engine/data/derived/building-stock-costs.json`.
     assert_eq!(
         targowisko_cost.get("drewno"),
         Some(&60.0),
@@ -115,7 +117,9 @@ fn queue_commands_change_the_queue_in_web_order() {
         ["stolarnia", "targowisko", "palisada"]
     );
     let with_palisada = stock_of(&game, city).expect("stock");
-    // Absolutny koszt z danych pinu (palisada koszt_surowce drewno 120).
+    // Absolutny koszt: surowe `gra/data/buildings.json` palisada drewno 60, podwojone przez FALA2 x2
+    // (`building-stock-cost.ts`, `buildingStockCost`) = 120; wartosc z tabeli pochodnej portu
+    // `rust-port/engine/data/derived/building-stock-costs.json`.
     assert_eq!(
         stock_drop(&before_palisada, &with_palisada).get("drewno"),
         Some(&120.0),
@@ -458,6 +462,8 @@ fn scenario_banked_progress_survives_save_load_and_advance_turn() {
 fn new_game_queue_survives_save_load_and_advance_turn() {
     // Zwykla nowa gra: PlayableGame::new + found_first_city(None), bez scenariuszy (technologie, zapas i postep
     // ustawiane tylko w testach z `game_with_city`). Jedyna dozwolona pozycja w stolicy to `palac`.
+    // Ograniczenie na zwyklej grze (zapisane w raporcie R3): ⇈ (promote) wymaga dwoch pozycji, wiec ten test go nie
+    // wykonuje; przenoszenie na poczatek jest pokryte przez `queue_commands_change_the_queue_in_web_order`.
     let mut game = PlayableGame::new(StartGameParams::default()).expect("new game");
     game.found_first_city(None).expect("first city");
     let city = human_city(game.state());
@@ -485,6 +491,50 @@ fn new_game_queue_survives_save_load_and_advance_turn() {
     assert_eq!(
         game.state().city_prod_by_city[&key],
         prod_before[&key],
-        "advance_turn keeps the human queue and progress (pause is not set in this test)"
+        "advance_turn keeps the human queue and progress (before the pause step below)"
+    );
+
+    // K5 na tej samej zwyklej grze: wstrzymanie produkcji (flaga `wstrzymana`) przechodzi zapis, odczyt i advance_turn.
+    game.set_city_production_paused(city, true).expect("pause");
+    assert_eq!(
+        game.state().city_prod_by_city[&key].wstrzymana,
+        Some(true),
+        "pause flag set"
+    );
+    let save = game.save_json().expect("save paused");
+    let (loaded, _report) = PlayableGame::load_json(&save).expect("load paused");
+    assert_eq!(
+        loaded.state().city_prod_by_city[&key].wstrzymana,
+        Some(true),
+        "pause flag after load"
+    );
+    assert_eq!(
+        queue_ids(loaded.state(), city),
+        ["palac"],
+        "queue after load while paused"
+    );
+    game.advance_turn().expect("advance turn while paused");
+    assert_eq!(
+        game.state().city_prod_by_city[&key].wstrzymana,
+        Some(true),
+        "advance_turn keeps the pause flag"
+    );
+
+    // Usuniecie pozycji 0 (`palac`, bez kosztu surowcowego): kolejka pusta, po zapisie i odczycie tez pusta.
+    game.remove_city_production(city, 0).expect("remove palac");
+    assert!(
+        queue_ids(game.state(), city).is_empty(),
+        "queue empty after remove"
+    );
+    let save = game.save_json().expect("save removed");
+    let (loaded, _report) = PlayableGame::load_json(&save).expect("load removed");
+    assert!(
+        queue_ids(loaded.state(), city).is_empty(),
+        "queue empty after load"
+    );
+    assert_eq!(
+        loaded.state().city_prod_by_city[&key].wstrzymana,
+        Some(true),
+        "pause flag persists after remove and load"
     );
 }
