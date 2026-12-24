@@ -437,10 +437,21 @@ fn gpu3d_input<R: Runtime>(
     }
 }
 
+#[cfg(feature = "gpu3d")]
+use gpu3d::guarded_commands;
+
+/// Without the 3D window there is no window to keep out of the commands.
+#[cfg(not(feature = "gpu3d"))]
+fn guarded_commands<R: Runtime>(
+    handler: impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static,
+) -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static {
+    handler
+}
+
 fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     builder
         .manage(EngineStateHandle::default())
-        .invoke_handler(tauri::generate_handler![
+        .invoke_handler(guarded_commands(tauri::generate_handler![
             engine_command,
             render_session,
             settings::get_language_setting,
@@ -449,7 +460,7 @@ fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             set_map_view,
             focus_map3d,
             gpu3d_input
-        ])
+        ]))
 }
 
 /// Build and run the desktop shell.  The frontend must invoke `engine_command`.
