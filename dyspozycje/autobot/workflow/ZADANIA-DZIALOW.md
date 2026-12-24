@@ -99,7 +99,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 35. PANEL-MIASTA-PLAKIETKI — [OPUS/low] okno 3D chowa plakietki przy otwartym panelu miasta jak web (stan panelu z main do okna). (z D2-4) ⛔ BLOK czeka na poz. 55 (montaż panelu miasta)
 36. KLAWISZ-TRZYMANY-ZMIANA-OKNA — [OPUS/low] niski priorytet; najpierw sprawdzić web: klawisz kamery trzymany przy przejściu między oknami i Alt+Tab (uwaga D2-26).
 37. BITWA-KLAWISZE-CODE — [OPUS/low] pole `code` (położenie klawisza) w input.js i WindowInput; klawisze kamery bitwy czytają `code` jak web, zgodnie przy innym układzie klawiatury i AltGr (z D2-29). ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-klawisze-code-fc@0ed5c9d2b, scalone na wip
-38. BITWA-MYSZ — [OPUS/low] kółko i przeciąganie myszą w bitwie: podpięcie BattleView::on_wheel i drag_pan jak web (z D2-29). ▶ FC PASS-WITH-NOTES r1, trwa bramka przed push
+38. BITWA-MYSZ — [OPUS/low] kółko i przeciąganie myszą w bitwie: podpięcie BattleView::on_wheel i drag_pan jak web (z D2-29). ▶ FC PASS-WITH-NOTES r1, trwa bramka przed push ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-bitwa-mysz-fc@c4fe16ef2, czeka na scalenie
 39. BITWA-PASKI-DO-KAMERY — [OPUS/low] paski nad jednostkami obracają się do kamery bitwy jak web battleScene.ts:9258, :9289 (renderer billboard_all, brak wywołania w oknie) (z D2-29).
 40. BITWA-STRZALKI-PANEL-MIASTA — [OPUS/low] panel miasta otwarty pod bitwą zabiera strzałki lewo/prawo jak web (publiczna metoda w camera.rs) (z D2-29). ⛔ BLOK czeka na poz. 55 (montaż panelu miasta)
 41. BITWA-MINIMAPA-KAMERA — [OPUS/low] minimapa bitwy przesuwa kamerę bitwy jak web battleScene.ts:11835-11875 (z D2-29).
