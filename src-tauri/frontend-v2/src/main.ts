@@ -30,11 +30,13 @@ import type { RivalsState } from './ui/rivalsPanel.ts';
 import { createMapViewClient, EVENT_MAP_VIEW_CHANGED } from './controller/mapView.ts';
 import { createMapViewToggle } from './ui/mapViewToggle.ts';
 import { createCameraFocus } from './controller/cameraFocus.ts';
+import { createCityPick } from './controller/cityPick.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
 import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t } from './i18n';
 import { createLanguageSetting } from './controller/languageSetting.ts';
 import { createLanguageSwitch, createSettingsPanel } from './ui/languageSwitch.ts';
+import { createStartScreenLock, keepViewState } from './viewRefresh.ts';
 
 type SessionState = FirstCityState & RivalsState & {
   sessionId?: unknown;
@@ -155,6 +157,8 @@ async function boot(): Promise<void> {
   } as unknown as StaticCatalogDto);
   const shell = node('section');
   shell.style.cssText = 'display:flex;flex-direction:column;gap:12px;padding:24px;min-width:320px;';
+  // Ekran startowy jest `inert`, gdy otwarty jest kreator (nakładka zasłania przełącznik; Tab wraca pod spód).
+  const startLock = createStartScreenLock(shell);
   // Start screen texts; re-read on a language change.
   const startRedraws: Array<() => void> = [];
   shell.append(bindText(startRedraws, node('h1'), () => t('start-title')));
@@ -289,7 +293,10 @@ async function boot(): Promise<void> {
     send: (command: FocusCommand) => controller.send(command as EngineCommand),
     renderSession,
     isTurnEnding: () => endTurn.busy,
+    isCityPickOpen: () => cityPick.active,
   });
+  // The one place that opens the city panel of this window. The panel is not mounted yet (D2-35): nothing opens.
+  const openCityPanel = (_cityId: string): boolean => false;
 
   let flow: typeof import('./ui/newGameFlow') | null = null;
   let nextStartAttempt = 0;
@@ -301,8 +308,23 @@ async function boot(): Promise<void> {
   attachCameraKeys(tauriTransport, is3dGame);
   // Escape and N of the game; the same keys and Space pressed in the 3D window.
   attachGameKeys({
-    dismissSelection: () => { if (is3dGame()) focusPanels.dismissSelection(); },
-    endTurn: () => { void endTurn.run(); },
+    dismissSelection: () => {
+      // Pressed before the choice is on the screen; later the window itself takes Escape.
+      if (cityPick.active) cityPick.close(true);
+      else if (is3dGame()) focusPanels.dismissSelection();
+    },
+    endTurn: () => {
+      void endTurn.run();
+      if (endTurn.busy) cityPick.close(true);
+    },
+  });
+  // Click on an own city with units in the 3D window.
+  const cityPick = createCityPick({
+    transport: tauriTransport,
+    canUse: () => is3dGame() && !saveLoad.busy && !endTurn.busy,
+    sessionGeneration: () => activeGeneration,
+    panels: focusPanels,
+    openCityPanel,
   });
   listenMapKeys(tauriTransport, is3dGame);
   // Settings section of the current session view; its open state survives a rebuild of the view.
@@ -317,6 +339,7 @@ async function boot(): Promise<void> {
     // Generacja i próba bieżącej sesji (ustawiane przy CreateSession i LoadGame); zamknięte na czas tej prezentacji.
     const sessionGeneration = activeGeneration;
     const attempt = activeAttempt;
+    cityPick.close(false);
     focusPanels.unmount();
     const unsupported = Array.isArray(state.params?.unsupportedFeatures)
       ? state.params.unsupportedFeatures.map(String).join('\n')
@@ -343,7 +366,8 @@ async function boot(): Promise<void> {
       settingsPanel.refresh();
       for (const draw of redraws) draw();
       redrawHexInfo();
-      focusPanels.redraw();
+      // Lista armii przebudowuje się w miejscu: przewinięcie i fokus klawiatury wraca przez keepViewState.
+      keepViewState(document.querySelector<HTMLElement>('.civ-army-list-hud'), () => focusPanels.redraw());
     };
     result.append(settingsPanel.element);
     append('p', () => t('session-id', { id: String(state.sessionId) }));
@@ -486,6 +510,7 @@ async function boot(): Promise<void> {
     setStatus(() => t('start-opening-wizard'));
     try {
       flow = await import('./ui/newGameFlow');
+      startLock.lock();
       flow.showNewGameFlow({
         previewAvailable: false,
         hotSeatSupported: false,
@@ -495,7 +520,10 @@ async function boot(): Promise<void> {
           latestStartAttempt = ++nextStartAttempt;
           flow?.hideNewGameFlow();
           flow = null;
+          startLock.unlock();
           newGame.disabled = false;
+          // Blokada (inert) odebrała fokus przyciskowi, który otworzył kreator: wraca na niego (jak zamknięcie okna dialogowego).
+          newGame.focus();
           setStatus(() => t('start-wizard-closed'));
         },
         onStart: async (newGameParams) => {
@@ -527,10 +555,12 @@ async function boot(): Promise<void> {
             activeGeneration = sessionGeneration;
             activeAttempt = attempt;
             flow?.hideNewGameFlow();
+            startLock.unlock();
             presentSession(state, rendered);
           } catch (error) {
             if (attempt !== latestStartAttempt) return;
             flow?.hideNewGameFlow();
+            startLock.unlock();
             focusPanels.unmount();
             app.replaceChildren(
               node('h1', t('create-unconfirmed-title')),
@@ -540,6 +570,7 @@ async function boot(): Promise<void> {
         },
       });
     } catch (error) {
+      startLock.unlock();
       newGame.disabled = false;
       setStatus(() => t('start-wizard-open-failed', { message: errorText(error) }));
     }
