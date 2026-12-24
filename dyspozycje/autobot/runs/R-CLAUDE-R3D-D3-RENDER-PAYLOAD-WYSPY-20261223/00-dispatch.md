@@ -39,3 +39,25 @@ Zakaz podawania szacunku jako pomiaru. Zakaz testu limitu tylko na stanie, któr
 Konkretny defekt i poprawka, to samo ID i ta sama gałąź; po 5 rundach LIMIT-5-EXCEEDED.
 ## GRANICE
 R-PROC-AUTOBOT.md §9. Bez pushu, merge, PR i deployu; bez uruchamiania natywnej aplikacji.
+
+# RUNDA 2/5 (2026-12-24)
+WYZWALACZ: runda 1 miała FC PASS-WITH-NOTES, ale krok CI `npm run harness:mapa-duza` jest czerwony: atrapa odpowiedzi w harnessie nie zna pola `zlozeUkryte` (D3-8) ani układu 3. Orkiestrator scali D3-8 r4 i tę rundę jednym pushem.
+BAZA RUNDY: f40834f20d6c228e378ade05b2b0b4be00835cbc = wip f82d118f6 + -fc D3-8 r4 (f01185c34) + -fc tego tematu r1 (a4b95aec3). `git merge` przeszedł bez konfliktów; kompilacji scalonego drzewa NIE sprawdzono, to pierwszy krok rundy.
+
+## GOAL RUNDY
+Scalona gałąź D3-8 r4 + D3-24 ma zielone wszystkie bramki tematu i wszystkie kroki workflow frontend-v2.yml dające się uruchomić w kontenerze, a limit 500 000 B jest dotrzymany.
+
+## KRYTERIA RUNDY (PRAWDA/FAŁSZ)
+1. `npm run harness:mapa-duza` zielony; PRZED czerwony z tego samego powodu (wynik w raporcie). Atrapa ma domyślny heks i układ 3 zgodne z prawdziwym koderem Rust; harness nadal porównuje odpowiedź pełną z kompaktową i nadal czerwienieje, gdy dekoder zgubi pole (mutacja). Gotowa łatka: 10a-pomiary-i-latka.md; sprawdź ją z kodem, nie wklejaj na wiarę.
+2. Pozostałe kroki .github/workflows/frontend-v2.yml uruchomione po kolei i zielone; krok niemożliwy w kontenerze nazwany z powodem.
+3. `dense_wizard()` w render_payload_limit_tests.rs ma `relief: "low"` (FC r1, uwaga 1: 446 226 B), a komentarz mówi tylko to, co zmierzono; limit 500 000 B i asercje bez zmian; nowy najmniejszy zapas podany liczbowo.
+4. Każdy odbiorca odpowiedzi render_session we froncie i w narzędziach (także te, które przyszły z nowego wip) czyta układ 3: lista z wyszukania.
+5. Bez zmian kodera, dekoderów i drutu względem r1, chyba że wymusi to kompilator lub czerwony test; nazwij to w raporcie.
+6. Tuż przed Final Control: git merge-tree ze świeżym wip i kompilacja testów renderera (`cargo test --features gpu --no-run`), bo nowy literał HexDynDto w wip psuje kompilację bez konfliktu w Git.
+
+## ALLOWLISTA RUNDY (dodatkowo do części pierwszej)
+src-tauri/frontend-v2/tools/dom-harness/run-mapa-duza.mjs (za zgodą orkiestratora; powód: ten plik zawiera nieaktualną atrapę odpowiedzi i czerwieni CI). Inne harnessy DOM: tylko gdy czerwienieją z tego samego powodu, minimalnie i z opisem.
+
+## BRAMKI RUNDY
+Z części pierwszej oraz: renderer cargo test bez gpu i z gpu; engine: r3d_sejw_stan_3d, bridge_contract, p4_364_render_frame; client cargo test; src-tauri cargo test --lib, --features gpu3d --lib i `payload_limit -- --ignored`; clippy i fmt zmienionych crate'ów; front jak w kryterium 2.
+Zakaz pkill/killall po wzorcu nazwy: zatrzymuj tylko własne procesy po PID. Stopka commitów dokładnie „Co-Authored-By: Claude <noreply@anthropic.com>”, bez nazwy modelu; to rozstrzygnięte, nie zgłaszaj tego jako decyzji.
