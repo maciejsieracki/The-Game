@@ -14,7 +14,7 @@ test('a failed session start releases the start-screen lock and closes the wizar
   assert.equal(shell.hasAttribute('inert'), true, 'przy otwartym kreatorze ekran startowy jest zablokowany');
 
   await app.flow().onStart({ civId: 'grecja' });
-  await app.until('error view', () => app.$('#app > h1') && !app.$('[data-testid="language-select"]'));
+  await app.until('error view', () => app.$('#app > .civ-newgame-error'));
   assert.equal(app.W.document.querySelectorAll('[inert]').length, 0, 'po błędzie nic nie zostaje zablokowane');
   assert.equal(app.flow(), null, 'kreator został zamknięty');
 });

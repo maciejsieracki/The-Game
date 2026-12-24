@@ -6,9 +6,10 @@
 //! walks the branches of the handler in their order and gives the engine
 //! command of the branch that applies. An own city with units asks `main` for
 //! the choice "city or unit?" ([`super::city_pick`]), a foreign city with a
-//! wall for "besiege or storm?" ([`super::city_attack`]). Branches that only
-//! open another web dialog (city panel, declaration of war, foreign city /
-//! unit) or show a hint give no command: the window has neither. The full list
+//! wall for "besiege or storm?" ([`super::city_attack`]), an empty own city its
+//! panel ([`super::city_panel`]). Branches that only open another web dialog
+//! (declaration of war, foreign city / unit) or show a hint give no command:
+//! the window has neither. The full list
 //! of branches is in `tabela-klik.md` of the topic run.
 
 use std::collections::HashMap;
@@ -36,6 +37,7 @@ use civ_view_model::FogState;
 
 use super::camera::{CameraRig, WindowInput};
 use super::city_attack::{has_wall, CityAttack};
+use super::city_panel::CityPanelClick;
 use super::city_pick::CityPick;
 use super::plate_pick::map_target;
 use super::scene::SessionScene;
@@ -122,6 +124,10 @@ pub enum ClickOrder<'a> {
         /// The unit that storms (`ctx.atakujacy`).
         attacker: u64,
     },
+    /// `openCityPanelForPlayer` (`main.ts:32635`).
+    CityPanel {
+        city: &'a PlayableCity,
+    },
 }
 
 /// What a click did.
@@ -138,6 +144,8 @@ pub enum ClickEffect {
     CityPick(Box<CityPick>),
     /// The player has to choose how to attack a city; nothing has changed.
     CityAttack(Box<CityAttack>),
+    /// The city panel of `main` opens or gets the click; nothing has changed.
+    CityPanel(CityPanelClick),
 }
 
 /// Runs a click against the engine of `scene` under one engine lock, so the
@@ -159,13 +167,20 @@ pub fn run_click(
     let Some(camera) = rig.pick_camera() else {
         return Ok(ClickEffect::None);
     };
-    // Off the map with the city panel open: nothing (`main.ts:32390`). On it
-    // the web closes the panel or assigns a worker: the panel of the `main`
-    // window has no command for either.
-    if rig.city_panel_open() {
-        return Ok(ClickEffect::None);
-    }
     let hit = map_target(scene, &camera, &rig.client_rect(), click.x, click.y)?;
+    // The open city panel takes every click (`main.ts:32390`, `:32423-32443`);
+    // off the map and after a drag it is nothing.
+    if rig.city_panel_open() {
+        let hex = hit.filter(|_| !click.drag);
+        return Ok(hex.map_or(ClickEffect::None, |HexCoord { q, r }| {
+            let session_generation = scene.generation();
+            ClickEffect::CityPanel(CityPanelClick::Hex {
+                session_generation,
+                q,
+                r,
+            })
+        }));
+    }
     let mut engine = engine
         .lock()
         .map_err(|_| "engine lock poisoned".to_owned())?;
@@ -212,6 +227,12 @@ pub fn run_click(
         Some(ClickOrder::CityAttack { city, attacker }) => {
             let attack = CityAttack::new(adapter.state(), city, attacker, scene.generation());
             return Ok(attack.map_or(ClickEffect::None, |a| ClickEffect::CityAttack(Box::new(a))));
+        }
+        Some(ClickOrder::CityPanel { city }) => {
+            return Ok(ClickEffect::CityPanel(CityPanelClick::Open {
+                session_generation: scene.generation(),
+                city_id: city.id.get(),
+            }));
         }
     };
     let moves = |e: &EngineBridge<CivEngineAdapter>| e.adapter().last_player_move().map(|m| m.seq);
@@ -410,14 +431,16 @@ impl<'a> Board<'a> {
     }
 
     /// Own city, nothing selected (`:32606-32636`): the choice between the
-    /// city and `visibleStackOnHex`. An empty city opens its panel in the
-    /// web; `main` has none yet, so nothing.
+    /// city and `visibleStackOnHex`, or at once the panel of an empty city.
     fn city_pick<'s>(&self, city: &'s PlayableCity, hit: HexCoord) -> Option<ClickOrder<'s>> {
         let stack: Vec<&RuchJednostka> = self
             .units
             .iter()
             .filter(|u| (u.q, u.r) == (hit.q, hit.r) && self.mine(u) && !u.in_garnizon)
             .collect();
+        if stack.is_empty() {
+            return Some(ClickOrder::CityPanel { city });
+        }
         Some(ClickOrder::CityPick {
             city,
             unit_id: unit_id(strongest(&stack)?)?,
@@ -601,6 +624,7 @@ mod tests {
     use serde_json::{json, Value};
 
     use crate::bridge::BridgeResponse;
+    use crate::gpu3d::city_panel::CITY_PANEL_EVENT;
     use crate::gpu3d::city_pick::{answer, FromMain, CITY_PICK_EVENT};
     use crate::gpu3d::pacing::{FramePlan, LoopCmd, LoopState};
     use crate::gpu3d::runtime::{
@@ -1632,6 +1656,331 @@ mod tests {
         assert_eq!(w.events(), NONE, "a click on the old picture");
     }
 
+    /// Gesture, hex (`None` = off the map), payload for `main` (`null` = none).
+    type PanelClick = (String, Option<(i32, i32)>, Value);
+
+    /// `testdata/city-panel.json`, shared with `main.cityPanel.test.mjs`:
+    /// the node test gives `event` to the real `main.ts`, answers it with
+    /// `game` and checks that `main` sends `inputs`.
+    #[derive(serde::Deserialize)]
+    struct PanelCase {
+        name: String,
+        /// Hexes of the scout and the warrior.
+        units: [(i32, i32); 2],
+        /// Buildings of the save.
+        buildings: Vec<String>,
+        /// The unread events of a click on the city: name and payload.
+        event: (String, Value),
+        /// What `main` reads after it ([`Window::panel_game`]).
+        game: Value,
+        /// `main` opens the panel: the question about the window, the camera.
+        shown: Value,
+        inputs: Vec<Value>,
+        /// Clicks under the open panel.
+        clicks: Vec<PanelClick>,
+        /// `main` closes it.
+        closed: Vec<Value>,
+    }
+
+    impl Window {
+        /// The own part of the answers of the engine about the capital.
+        fn panel_game(&self) -> Value {
+            let city_id = self.read(|s| s.cities[0].id.get());
+            let answer = send(&self.engine, EngineCommand::GetCityPanel { city_id });
+            let get = EngineCommand::GetRenderFrame {
+                seat: None,
+                ui: None,
+            };
+            let generation = answer.session_generation.expect("generation");
+            let get = BridgeRequest::new("panel", get).with_session_generation(generation);
+            let drawn = self.engine.lock().expect("engine lock").handle(get);
+            let BridgeResult::RenderFrame { frame } = drawn.expect("frame").response.result else {
+                panic!("no frame");
+            };
+            let BridgeResult::State { state } = &answer.result else {
+                panic!("no state");
+            };
+            let mine = |list: &Value| -> Vec<Value> {
+                let all = list.as_array().expect("list").iter();
+                all.filter(|x| x["ownerId"] == 1).cloned().collect()
+            };
+            let state = serde_json::to_value(state).expect("state");
+            let frame = serde_json::to_value(frame).expect("frame");
+            json!({
+                "cityPanel": serde_json::to_value(&answer.city_panel).expect("panel"),
+                "state": {
+                    "selectedUnitId": state["selectedUnitId"],
+                    "cities": mine(&state["cities"]),
+                    "units": mine(&state["units"]),
+                },
+                "frame": { "cities": mine(&frame["cities"]), "units": mine(&frame["units"]) },
+            })
+        }
+
+        /// `main` sends camera inputs through the command.
+        fn main_sends(&mut self, payloads: &[Value]) {
+            for payload in payloads {
+                let input = parse_input(UI_WINDOW_LABEL, payload.clone()).expect("payload");
+                self.handle.send_input(input);
+            }
+            self.frame();
+        }
+    }
+
+    /// An own city opens its panel: an empty one at once, one with units
+    /// after the choice. Under the open panel every click on a hex goes to
+    /// `main` and changes nothing; after it the camera is where it was.
+    #[test]
+    fn own_city_opens_its_panel_and_the_panel_gets_the_clicks() {
+        let cases: Vec<PanelCase> =
+            serde_json::from_str(include_str!("testdata/city-panel.json")).expect("fixture");
+        for case in cases {
+            let name = &case.name;
+            let mut save = save();
+            place(
+                &mut save,
+                &[(SCOUT, case.units[0]), (WARRIOR, case.units[1])],
+            );
+            let city = save.pointer_mut("/playable/state/cities/0/population");
+            *city.expect("population") = json!(4);
+            save["playable"]["state"]["stores"]["buildingsByCity"] = json!({ "1": case.buildings });
+            let mut w = Window::load(&save, 1.0);
+            w.aim(ROME);
+            let camera = w.rig.focus_state();
+            let before = w.read(PlayableState::clone);
+            w.gesture("click");
+            assert_eq!(w.frame(), FramePlan::Present, "{name}");
+            let generation = json!(test_scene(&w.world).generation());
+            let told = w.sent(&case.event.0);
+            let mut event = case.event.1.clone();
+            let place = if event["pick"].is_object() {
+                &mut event["pick"]
+            } else {
+                &mut event
+            };
+            place["sessionGeneration"] = generation.clone();
+            assert_eq!(told, [event], "{name}");
+            assert_eq!(w.panel_game(), case.game, "{name}");
+            if let Some(id) = told[0]["pick"]["id"].as_u64() {
+                let closed = json!({ "kind": "cityPickClosed", "id": id, "focusMap": false });
+                assert_eq!(w.answer(&closed), None);
+            }
+
+            assert_eq!(w.answer(&case.shown), Some(UI_WINDOW_LABEL));
+            w.main_sends(&case.inputs);
+            assert!(w.rig.city_panel_open(), "{name}");
+            assert_ne!(w.rig.focus_state(), camera, "{name}: the city in full");
+            for (gesture, hex, want) in &case.clicks {
+                match hex {
+                    Some(hex) => w.aim(*hex),
+                    None => w.aim_off_map(),
+                }
+                w.gesture(gesture);
+                w.frame();
+                let mut want: Vec<Value> =
+                    want.is_object().then(|| want.clone()).into_iter().collect();
+                for event in &mut want {
+                    event["sessionGeneration"] = generation.clone();
+                }
+                assert_eq!(w.sent(CITY_PANEL_EVENT), want, "{name}: {gesture} {hex:?}");
+            }
+            w.main_sends(&case.closed);
+            assert!(!w.rig.city_panel_open(), "{name}");
+            assert_eq!(w.rig.focus_state(), camera, "{name}: closed");
+            assert!(before == w.read(PlayableState::clone), "{name}: no order");
+            w.click(ROME);
+            assert_eq!(w.sent(&case.event.0).len(), 1, "{name}: again");
+        }
+    }
+
+    /// No panel: a selected unit (it marches), a drag, a unit on the move, a
+    /// foreign city, the picture of a replaced game. The garrison is inside
+    /// the city, so it does not count as units on the hex (`:32607`).
+    #[test]
+    fn only_an_empty_own_city_opens_the_panel() {
+        const NONE: [Value; 0] = [];
+        let out = (128, 60);
+        let mut w = Window::with(&[(SCOUT, out), (WARRIOR, (124, 64))]);
+        w.aim(ROME);
+        w.gesture("drag");
+        w.frame();
+        assert_eq!(w.sent(CITY_PANEL_EVENT), NONE, "drag");
+        w.click(OSTIA);
+        assert_eq!(w.sent(CITY_PANEL_EVENT), NONE, "foreign city");
+        w.select(SCOUT);
+        assert!(reloaded(w.click(ROME)));
+        assert!(w.gliding());
+        w.click(ROME);
+        assert_eq!(w.sent(CITY_PANEL_EVENT), NONE, "march and glide");
+
+        let save_text = save().to_string();
+        let mut w = Window::with(&[(SCOUT, out), (WARRIOR, out)]);
+        send(&w.engine, EngineCommand::LoadGame { save: save_text });
+        w.aim(ROME);
+        w.gesture("click");
+        w.drain();
+        assert_eq!(w.sent(CITY_PANEL_EVENT), NONE, "the old picture");
+    }
+
+    /// `testdata/city-panel-march.json`, shared with `main.cityPanel.test.mjs`:
+    /// a march and the city panel at once. The node test serves `before` and
+    /// `after` as the engine, checks that `main` sends `inputs`, and that the
+    /// panel is read once after `events`.
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct PanelMarch {
+        name: String,
+        /// Hexes of the scout and the warrior.
+        units: [(i32, i32); 2],
+        select: u64,
+        hex: (i32, i32),
+        /// Frames of 20 ms from the order to the panel; 1 = `main` had asked
+        /// for the city before the order.
+        opened: usize,
+        /// Frames of 20 ms from the order to `events`.
+        quiet: usize,
+        before: Value,
+        after: Value,
+        /// `main` opens the panel and drops the selection.
+        inputs: Vec<Value>,
+        /// Payloads of [`STATE_EVENT`]: the march and the dropped selection.
+        events: Vec<Value>,
+    }
+
+    /// A march under the city panel: `main` hears of it when the figure has
+    /// arrived, with the new garrison in the engine. A click on the way does
+    /// nothing (`isAnimating`, `main.ts:32373`), the next one is for the panel.
+    #[test]
+    fn a_march_under_the_city_panel_is_told_at_its_end() {
+        const QUIET: [Value; 0] = [];
+        let marches: Vec<PanelMarch> =
+            serde_json::from_str(include_str!("testdata/city-panel-march.json")).expect("fixture");
+        for march in marches {
+            let name = &march.name;
+            let mut w = Window::with(&[(SCOUT, march.units[0]), (WARRIOR, march.units[1])]);
+            w.dt = 0.02;
+            w.select(march.select);
+            assert_eq!(w.panel_game(), march.before, "{name}");
+            w.state_events();
+            w.aim(march.hex);
+            w.gesture("click");
+            let mut quiet = 0;
+            let told = loop {
+                if quiet == march.opened {
+                    for payload in &march.inputs {
+                        let input = parse_input(UI_WINDOW_LABEL, payload.clone());
+                        w.handle.send_input(input.expect("payload"));
+                    }
+                }
+                w.frame();
+                let told = w.state_events();
+                if !told.is_empty() {
+                    break told;
+                }
+                quiet += 1;
+                assert!(w.gliding(), "{name}: {quiet}");
+                if quiet == march.opened + 2 {
+                    assert!(w.rig.city_panel_open(), "{name}");
+                    w.gesture("click");
+                }
+            };
+            assert!(!w.gliding(), "{name}: told on the way");
+            assert_eq!(quiet, march.quiet, "{name}");
+            let mut events = march.events;
+            for event in &mut events {
+                event["sessionGeneration"] = json!(test_scene(&w.world).generation());
+            }
+            assert_eq!(told, events, "{name}");
+            assert_eq!(w.panel_game(), march.after, "{name}");
+            assert_eq!(w.sent(CITY_PANEL_EVENT), QUIET, "{name}: on the way");
+            for _ in 0..5 {
+                w.frame();
+            }
+            assert_eq!(w.state_events(), QUIET, "{name}: later");
+            w.gesture("click");
+            w.frame();
+            assert_eq!(w.sent(CITY_PANEL_EVENT).len(), 1, "{name}: arrived");
+        }
+    }
+
+    /// `testdata/city-panel-keys.json`: keys of the page under the open panel.
+    /// The node test makes `down`, `up` and `copy` with the real `input.js`
+    /// and gives what reaches `main` to the open panel.
+    #[derive(serde::Deserialize)]
+    struct PanelKey {
+        down: Value,
+        up: Value,
+        /// The key as `main` hears of it besides the map (arrows).
+        copy: Option<Value>,
+        /// The key moves the map.
+        pans: bool,
+        effect: Option<String>,
+    }
+
+    /// `codeDown` / `codeUp` do under the panel what `keyDown` / `keyUp` do:
+    /// the left and right arrows are for the panel, the others pan, and the
+    /// camera from before the panel comes back.
+    #[test]
+    fn keys_with_a_code_work_under_the_city_panel_like_those_without() {
+        let keys: Vec<PanelKey> =
+            serde_json::from_str(include_str!("testdata/city-panel-keys.json")).expect("fixture");
+        for key in keys {
+            let played = |payloads: [&Value; 2]| {
+                let mut w = Window::load(&save(), 1.0);
+                w.aim(ROME);
+                let start = w.rig.focus_state();
+                w.main_sends(&[json!({ "kind": "saveFocus" })]);
+                let mut cameras = vec![w.rig.focus_state()];
+                let mut to_main = Vec::new();
+                for payload in payloads {
+                    let map_key = MapKey::from_payload(WINDOW_LABEL, payload);
+                    let input = parse_input(WINDOW_LABEL, payload.clone()).expect("payload");
+                    let taken = w.handle.take(map_key, input, |_, key| {
+                        to_main.push(serde_json::to_value(key).expect("key"));
+                        Ok::<_, String>(())
+                    });
+                    taken.expect("taken");
+                    for _ in 0..4 {
+                        w.frame();
+                        cameras.push(w.rig.focus_state());
+                    }
+                }
+                assert!(w.rig.city_panel_open(), "{payloads:?}");
+                w.main_sends(&[json!({ "kind": "restoreFocus" })]);
+                assert_eq!(w.rig.focus_state(), start, "{payloads:?}");
+                (cameras, to_main)
+            };
+            let (cameras, to_main) = played([&key.down, &key.up]);
+            assert_eq!(cameras[0] != cameras[4], key.pans, "{}", key.down);
+            assert_eq!(cameras[5], cameras[8], "{}: released", key.down);
+            let old = |kind: &str| {
+                let mut payload = key.down.clone();
+                payload["kind"] = json!(kind);
+                if key.effect.as_deref() != Some("close") {
+                    payload.as_object_mut().expect("payload").remove("code");
+                }
+                payload
+            };
+            assert_eq!(
+                played([&old("keyDown"), &old("keyUp")]),
+                (cameras, to_main.clone()),
+                "{}",
+                key.down
+            );
+            // Escape is for `main` only, an arrow comes as a copy.
+            assert_eq!(
+                to_main.len(),
+                usize::from(key.effect.as_deref() == Some("close"))
+            );
+            if let Some(copy) = &key.copy {
+                let mut sent = copy.clone();
+                sent["kind"] = json!("keyDown");
+                let key = MapKey::from_payload(WINDOW_LABEL, &sent).expect("a key of main");
+                assert_eq!(&serde_json::to_value(key).expect("key"), copy);
+            }
+        }
+    }
+
     /// `testdata/state-event.json`: a game played from both windows. The node
     /// test `main.mapState.test.mjs` gives `events` to the real `main.ts`,
     /// serves `state` as the engine and checks the minimap and the army list.
@@ -1841,6 +2190,7 @@ mod tests {
                 let name = match event.name() {
                     PRESS_EVENT => "press",
                     STATE_EVENT => "state",
+                    CITY_PANEL_EVENT if payload["kind"] == "open" => "openCityPanel",
                     _ => payload["kind"].as_str().expect("kind"),
                 };
                 (name.to_owned(), payload["sessionGeneration"].as_u64())
@@ -1902,7 +2252,8 @@ mod tests {
             assert_eq!(names.iter().any(|n| n == "press"), case.closes, "{name}");
             let shown = test_scene(&w.world).generation();
             for (event, session) in told {
-                let named = matches!(event.as_str(), "press" | "state");
+                let panel = matches!(event.as_str(), "openCityPanel" | "hex");
+                let named = panel || matches!(event.as_str(), "press" | "state");
                 assert_eq!(session, named.then_some(shown), "{name}: {event}");
             }
             // The frames after it tell only of a march that is over.

@@ -131,11 +131,11 @@ const press = (key, code = key) => (W.document.activeElement ?? W.document.body)
 );
 /** The end of a storm in the 3D window: the event of the fixture for the session of this test. */
 let seq = 0;
-function endOf(name, generation = rust.generation) {
+function endOf(name, generation = rust.generation, changed = {}) {
   seq += 1;
   rust.open = seq;
   const { end } = structuredClone(scene(name));
-  emit(FIXTURE.event, { kind: 'open', end: { ...end, id: seq, sessionGeneration: generation } });
+  emit(FIXTURE.event, { kind: 'open', end: { ...end, ...changed, id: seq, sessionGeneration: generation } });
 }
 const say = (what, id = seq) => ({ ...FIXTURE[what], id });
 async function startGame() {
@@ -214,7 +214,7 @@ test('victory: the values of the engine, the details, one result after "Powrót 
 
 test('defeat and draw', async () => {
   for (const [name, word, result, winner] of [
-    ['defeat', 'Porażka', 'zwycięstwo Grecy', 'obronca'], ['draw', 'Remis', 'remis', 'remis'],
+    ['defeat', 'Porażka', 'zwycięstwo Grecy', 'obronca'], ['draw', 'Remis', 'zwycięstwo Grecy', 'remis'],
   ]) {
     assert.equal(scene(name).end.winner, winner);
     await effect(() => endOf(name));
@@ -383,18 +383,50 @@ test('in the 2D view the window of the 3D map is not brought to the front', asyn
 const PIN = '07d2fbd72';
 const pinned = (name) => execFileSync('git', ['show', `${PIN}:gra/src/battle/${name}.ts`], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
 
+/** `BattleScene` of the pin, only with the methods that open the details, unchanged; `end` stands for the battle. */
+const webScene = () => {
+  const source = pinned('battleScene');
+  const methods = ['_showEndDetails', '_buildEndDetailsSide', '_battleSummaryWinner', '_playerWonFromBattleWinner',
+    '_playerControlSide', '_civLabelForSide', '_fmtBattleClock'].map((name) => {
+    const found = source.match(new RegExp(`^  private ${name}\\([\\s\\S]*?^  }$`, 'm'));
+    assert.ok(found, name);
+    return found[0];
+  });
+  return `import { showEndDetails1E } from './endDetails1E';
+export class WebScene {
+  constructor(end) {
+    const roster = (side) => side.units.map((u, id) => ({
+      bu: { id, hp: u.hpAfter, maxHp: u.maxHp }, dead: u.fate === 'destroyed', routed: u.fate === 'routed', row: u,
+    }));
+    const snaps = (side) => side.units.map((u, id) => ({ id, hp: u.hpBefore, maxHp: u.maxHp }));
+    Object.assign(this, {
+      overlay: document.body, started: true, _battleStartVNow: 0, vNow: end.elapsedMs, roundNo: end.roundNo,
+      _endWinner: end.winner, _deployPlayerSideOpt: end.playerSide,
+      _attackerCivLabel: end.atk.civLabel, _defenderCivLabel: end.def.civLabel,
+      atk: roster(end.atk), def: roster(end.def), _startAtkSnaps: snaps(end.atk), _startDefSnaps: snaps(end.def),
+    });
+  }
+  _hideEndDetails() {}
+  _unitDisplayLabel(ru) { return ru.row.name; }
+  _unitBattleClass(ru) { return ru.row.kind; }
+${methods.join('\n')}
+}
+`;
+};
+
 test('the same elements, styles and texts as the panels of the web', async () => {
   const webDir = mkdtempSync(join(out, 'web-'));
   const names = ['battleHudTheme', 'endScreen1E', 'endDetails1E'];
   for (const name of names) writeFileSync(join(webDir, `${name}.ts`), pinned(name));
-  await bundle([join(webDir, 'endScreen1E.ts'), join(webDir, 'endDetails1E.ts')], join(webDir, 'out'));
+  writeFileSync(join(webDir, 'webScene.ts'), webScene());
+  await bundle([join(webDir, 'endScreen1E.ts'), join(webDir, 'webScene.ts')], join(webDir, 'out'));
   const web = {
     ...await import(pathToFileURL(join(webDir, 'out/endScreen1E.js')).href),
-    ...await import(pathToFileURL(join(webDir, 'out/endDetails1E.js')).href),
+    ...await import(pathToFileURL(join(webDir, 'out/webScene.js')).href),
   };
-  for (const name of ['victory', 'defeat', 'draw']) {
-    const { end } = scene(name);
-    await effect(() => endOf(name));
+  for (const [name, playerSide] of [['victory', 'atk'], ['defeat', 'atk'], ['draw', 'atk'], ['draw', 'def']]) {
+    const end = { ...scene(name).end, playerSide };
+    await effect(() => endOf(name, rust.generation, { playerSide }));
     const port = [$('[data-battle-end-screen="backdrop"]'), wrap()].map((el) => el.outerHTML);
     const battleTitle = texts(wrap())[1];
     button('Szczegóły bitwy').click();
@@ -402,17 +434,16 @@ test('the same elements, styles and texts as the panels of the web', async () =>
     button('Wróć do podsumowania').click();
     await effect(() => button('Powrót na mapę').click());
 
-    // As `_showEndScreen` and `_showEndDetails` call them.
+    // As `_showEndScreen` calls it.
     const playerWon = end.winner === 'atakujacy';
     const cb = { onDetails() {}, onReplay() {}, onFinish() {} };
     const screen = web.showEndScreen1E(W.document.body, {
-      playerWon, draw: end.winner === 'remis', playerSide: 'atk', winnerLabel: '', battleTitle, atk: end.stats.atk, def: end.stats.def,
+      playerWon, draw: end.winner === 'remis', playerSide, winnerLabel: '', battleTitle, atk: end.stats.atk, def: end.stats.def,
       lootGold: 0, lootNote: 'brak łupów', heroLabel: '—', heroPromo: '',
     }, cb);
-    const webDetails = web.showEndDetails1E(W.document.body, {
-      battleSubtitle: battleTitle, resultLabel: `zwycięstwo ${playerWon ? 'Rzymianie' : 'Grecy'}`, playerWon, playerSide: 'atk',
-      atk: { ...end.atk, roleLabel: 'Atakujący' }, def: { ...end.def, roleLabel: 'Obrońca' },
-    }, { onClose() {} });
+    const webBattle = new web.WebScene(end);
+    webBattle._showEndDetails();
+    const webDetails = webBattle._endDetailsEl;
 
     // The known differences, each made once in the web text: loot and replay that the engine does not have.
     const change = (html, pairs) => pairs.reduce((s, [a, b]) => {
@@ -428,13 +459,8 @@ test('the same elements, styles and texts as the panels of the web', async () =>
       ['„Rozegraj ponownie": ta sama armia · pełne HP · wynik zapisze się na mapę dopiero po „Powrocie".', PLAIN[3]],
     ]);
     assert.deepEqual(port, [screen.backdrop.outerHTML, want], name);
-    if (name === 'draw') {
-      // The web calls a draw a victory of the enemy and marks the enemy as the winner.
-      assert.ok(webDetails.outerHTML.includes('zwycięstwo Grecy'));
-      assert.match(portDetails, /<b style="color:#c8b898;">remis<\/b>/);
-      const plain = (html) => html.replaceAll(/<b style="color:[^"]*;">(zwycięstwo Grecy|remis|\d+)<\/b>/g, (_, s) => (/\d/.test(s) ? s : 'result'));
-      assert.equal(plain(portDetails), plain(webDetails.outerHTML));
-    } else assert.equal(portDetails, webDetails.outerHTML, name);
+    if (name === 'draw') assert.ok(portDetails.includes(`zwycięstwo ${playerSide === 'atk' ? 'Grecy' : 'Rzymianie'}</b>`));
+    assert.equal(portDetails, webDetails.outerHTML, name);
     for (const el of [screen.wrap, screen.backdrop, webDetails]) el.remove();
   }
 });

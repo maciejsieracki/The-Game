@@ -36,6 +36,7 @@ name: Bridge contract (engine test, Tauri shell probe, frontend contract)
       - "rust-port/i18n/**"
       - "locales/**"
       - ".github/workflows/bridge-contract.yml"
+      - ".github/scripts/apt-install.sh"
   push:
     paths:
       - "tests/bridge_contract.cjs"
@@ -48,6 +49,7 @@ name: Bridge contract (engine test, Tauri shell probe, frontend contract)
       - "rust-port/i18n/**"
       - "locales/**"
       - ".github/workflows/bridge-contract.yml"
+      - ".github/scripts/apt-install.sh"
   workflow_dispatch:
 
 permissions:
@@ -78,8 +80,7 @@ jobs:
 
       - name: Install Tauri system libraries
         run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential file libssl-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libwebkit2gtk-4.1-0 libwebkit2gtk-4.1-dev
+          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" build-essential file libssl-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libwebkit2gtk-4.1-0 libwebkit2gtk-4.1-dev
 
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
