@@ -51,7 +51,7 @@ wip 7f1d495c7cf1ffca11d31e600a5685689e4805c7 jest w całości w gałęzi: `git m
 ## UWAGI
 
 1. **Ryzyko wraca z każdym nowym testem w wip.** Nowy literał `HexDynDto` bez `zloze_ukryte` zepsuje kompilację bez konfliktu w git. Tuż przed Final Control i przed integracją trzeba ponownie skompilować testy renderera na aktualnym wip: `cargo test --features gpu --no-run` w `rust-port/renderer`.
-2. **Stopka commitów odbiega od zlecenia.** Zlecenie chce `Co-Authored-By: Claude`. Użyłem `Claude Opus 5.6`, tak jak Operator, bo tak każe ustawienie sesji, a zlecenie ze skryptu go nie zmienia. Dotyczy to wszystkich commitów rundy 4; decyzja przed publikacją należy do orkiestratora.
+2. **Stopka commitów odbiega od zlecenia.** Zlecenie chce `Co-Authored-By: Claude`. Użyłem `Claude <model>`, tak jak Operator, bo tak każe ustawienie sesji, a zlecenie ze skryptu go nie zmienia. Dotyczy to wszystkich commitów rundy 4; decyzja przed publikacją należy do orkiestratora.
 3. Uwaga Evaluatora o `zloze_hidden` liczonym w oknie 3D z epoki patrzącego pozostaje otwarta jako osobna pozycja dla D1/D2. Runda 4 nie pozwala zmieniać kodu produkcyjnego.
 
 BLOKADY: brak

@@ -66,7 +66,7 @@ Nie uruchomiono: aplikacji Tauri (zakaz), harnessów DOM, clippy i fmt dla engin
 
 ## UWAGI
 
-- **Stopka commitów odbiega od zlecenia.** Zlecenie i dispatch chcą `Co-Authored-By: Claude`. Użyłem `Claude Opus 5.6`, bo tak każe ustawienie sesji, a odstępstwo dopuszcza ono tylko na polecenie użytkownika. Jeśli ma być bez modelu, trzeba zmienić opis dwóch commitów tej rundy przed publikacją.
+- **Stopka commitów odbiega od zlecenia.** Zlecenie i dispatch chcą `Co-Authored-By: Claude`. Użyłem `Claude <model>`, bo tak każe ustawienie sesji, a odstępstwo dopuszcza ono tylko na polecenie użytkownika. Jeśli ma być bez modelu, trzeba zmienić opis dwóch commitów tej rundy przed publikacją.
 - **Dwie różne epoki w oknie 3D.** `map_object_rules` w scene.rs liczy ukrycie złóż z epoki patrzącego, a ramka z epoki fotela głównego. Dziś obie są zawsze równe, bo silnik nie awansuje epok. Gdy zacznie (D3-30), patrzący w niższej epoce niż fotel główny nie zobaczy złóż, które web pokazuje. To kod okna (D1/D2), poza tą rundą; wystarczy usunąć tam liczenie `zloze_hidden`.
 - Uwaga 4 z raportu 21 jest nieaktualna: po scaleniu okno 3D tworzy `ExternalInputs` i rysuje złoża (test `window_draws_improvements_deposits_and_villages_of_the_session`).
 
