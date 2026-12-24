@@ -192,7 +192,7 @@ export function showPowerOverlay(
   if (data.respektExample) {
     const ex = data.respektExample;
     html += /*q'*/`<div class="civ-pow-resp">${t('pow-respect')}<b>` + esc(ex.civ) + '</b>: '
-      + ex.respekt + t('pow-your-power') + ex.playerPower + ' vs ' + ex.theirPower + ')</div>';
+      + ex.respekt + t('pow-your-power', { mine: String(ex.playerPower), theirs: String(ex.theirPower) }) + '</div>';
   }
   if (data.diagMajorAi && data.diagMajorAi.length > 0) {
     html += '<div class="civ-pow-diag"><b>Diag major AI</b>'

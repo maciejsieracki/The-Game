@@ -6,12 +6,16 @@ name: Code language (new lines in English, blocking)
       - "rust-port/**"
       - "src-tauri/**"
       - "tools/**"
+      # Read by tools/bramki-przed-push.test.mjs.
+      - ".github/scripts/web-pins.tsv"
       - ".github/**"
   push:
     paths:
       - "rust-port/**"
       - "src-tauri/**"
       - "tools/**"
+      # Read by tools/bramki-przed-push.test.mjs.
+      - ".github/scripts/web-pins.tsv"
       - ".github/**"
 
 permissions:

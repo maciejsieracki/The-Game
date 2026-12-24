@@ -1,7 +1,7 @@
 # UI texts moved to Fluent by the i18n codemod (R-CLAUDE-I18N-TEKSTY-UI-B-20261222); English draft.
 
 # src/ui/preBattle.ts
-pbe-zaleglych-zadan = pending requests)
+pbe-zaleglych-zadan = ({ $n } pending requests)
 pbe-wycofaj-2 = = Withdraw
 
 # src/ui/diplomacyDealDisplay.ts
@@ -13,15 +13,14 @@ dddy-pw = PW
 dtbt-pw = PW
 dtbt-miasto = city:
 dtbt-wycena = valuation
-dtbt-dost = (avail.
-dtbt-szt = pcs)
-dtbt-1-pw = (1 PW =
-dtbt-krok = (step
-dtbt-obecnie = (currently:
+dtbt-dost = (avail. { $n } pcs)
+dtbt-1-pw = (1 PW = { $hint })
+dtbt-krok = (step { $n } pcs)
+dtbt-obecnie = (currently: { $rel })
 dtbt-partner = partner:
 
 # src/ui/diplomacyAcceptanceBalance.ts
-dabe-baza = (base
+dabe-baza = (base { $basePw }{ $modHint })
 dabe-wym = req.
 dabe-bilans = balance
 
