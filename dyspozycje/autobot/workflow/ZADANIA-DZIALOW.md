@@ -110,6 +110,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 47. ARMIA-LISTA-ZAMKNIECIE — [OPUS/low] klik w mapę okna 3D zamyka listę armii w oknie main jak w webie (pin 07d2fbd72, gra/src/main.ts:32478 i :7264); samo odświeżenie stanu jej nie zamyka (z D2-30, uwaga 2). ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES (runda 2) -fc rust-port-wip/claude-d2-armia-lista-fc@f2db4031e, czeka na scalenie
 48. MAIN-POZYCJA-PO-DOJSCIU — [OPUS/low] minimapa i panele main pokazują nowe pole jednostki dopiero po dojściu figurki w oknie 3D, jak w webie (z D2-30, uwaga 3). ▶ W TOKU 2026-12-24 05 UTC R-CLAUDE-R3D-D2-MAIN-POZYCJA-PO-DOJSCIU-20261224
 49. ZLOZA-UKRYTE-Z-RAMKI — [OPUS/low] po D3-24 r2 na wip, przed D3-30: map_object_rules w gpu3d/scene.rs nie liczy samo ukrytych złóż (zloze_hidden z epoki patrzącego), tylko bierze pole zloze_ukryte z ramki, jak web (z uwag FC D3-8). ⛔ BLOK czeka na D3-24 r2 na wip (pole zloze_ukryte)
+50. WYPOWIEDZENIE-WOJNY-OKNO — [OPUS/low] najwyższy priorytet po -fc D6 (WYPOWIEDZENIE-WOJNY-GRACZA): klik obcego miasta lub jednostki w oknie 3D bez trwającej wojny otwiera w main okno wypowiedzenia wojny jak web (pin 07d2fbd72), a po potwierdzeniu idzie declare_war (z D2-44). ⛔ BLOK czeka na -fc D6 (declare_war gracza)
+51. PREBATTLE-OKNO — [OPUS/low] po -fc D3 (PREBATTLE-DTO): okno przed bitwą (szanse, składy armii, warunki obrony, „Auto” i „Pole bitwy”) przed szturmem jak web (ui/preBattle.ts, pin 07d2fbd72), z danymi z silnika (z D2-44). ⛔ BLOK czeka na -fc D3 (PREBATTLE-DTO)
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
