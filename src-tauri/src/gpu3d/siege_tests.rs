@@ -942,8 +942,10 @@ fn a_storm_closes_the_choice_city_or_unit() {
                 w.input(json!({ "kind": kind, "button": 0, "x": 240, "y": 150 }));
             }
         };
+        // Each press on the map comes first, once (D2-47).
+        let press = MainEvent::map_pressed(w.generation);
         let opened = |events: &[MainEvent]| match events {
-            [MainEvent::CityPick(ToMain::Open { pick }), ..] => {
+            [first, MainEvent::CityPick(ToMain::Open { pick }), ..] if *first == press => {
                 (pick.id, pick.city_id, pick.unit_ids.clone())
             }
             _ => panic!("no choice: {events:?}"),
@@ -967,7 +969,7 @@ fn a_storm_closes_the_choice_city_or_unit() {
         let (id, city, units) = opened(&events);
         assert_eq!((id, city, units), (1, 901, vec![7900]));
         let close = MainEvent::CityPick(ToMain::Close { id });
-        assert_eq!(events[1..], [close]);
+        assert_eq!(events[2..], [close]);
         // Late answers of `main` move no window over the battle.
         let focus_map = true;
         for late in [FromMain::Shown { id }, FromMain::Closed { id, focus_map }] {
@@ -1008,9 +1010,107 @@ fn a_storm_closes_the_choice_city_or_unit() {
         w.rig.apply(&WindowInput::FocusHex { q, r, dist });
         click(&mut w);
         assert_eq!(opened(&w.told).0, 2);
+        assert_eq!(w.told.len(), 2);
         click(&mut w);
+        let close = MainEvent::CityPick(ToMain::Close { id: 2 });
+        assert_eq!(w.told[2..], [press, close]);
         w.assert_map_is_back();
     }
+}
+
+/// A press on the map closes the side lists of `main` (D2-47): so does one
+/// between the start of the storm and the opening of the battle, and the first
+/// one after the battle; a press on the battle does not, in none of its phases.
+#[test]
+fn only_a_press_on_the_map_is_told_around_a_battle() {
+    // An own unit away from the battle, free to be selected; without an own
+    // city the click would found one.
+    let mut st = catapult().state().clone();
+    st.selected_unit_id = None;
+    let mut home = st.cities[0].clone();
+    home.id = CityId::new(901);
+    home.owner_id = PlayerId::new(HUMAN);
+    home.position = PositionDto::new(7, 1);
+    st.cities.push(home);
+    let mut guard = st.units[0].clone();
+    guard.id = UnitId::new(7900);
+    guard.position = PositionDto::new(7, 3);
+    st.units.push(guard);
+    let economy = st.economy.units[&ANCHOR].clone();
+    st.economy.units.insert(7900, economy);
+    let game = PlayableGame::from_state(st);
+
+    let aim = |w: &mut Window| {
+        let (q, r, dist) = (7, 3, Some(9.0));
+        w.rig.apply(&WindowInput::FocusHex { q, r, dist });
+    };
+    let mouse = |w: &mut Window, kind: &str, button: u8| {
+        w.input(json!({ "kind": kind, "button": button, "x": 240, "y": 150 }));
+    };
+    // What the click of one button tells `main`.
+    let click = |w: &mut Window, button: u8| {
+        assert_eq!(w.told, []);
+        mouse(w, "mouseDown", button);
+        mouse(w, "mouseRelease", button);
+        std::mem::take(&mut w.told)
+    };
+    let quiet = |w: &mut Window, phase: &str| {
+        assert!(w.open(), "{phase}");
+        for button in [0, 1, 2] {
+            assert_eq!(click(w, button), [], "{phase}: button {button}");
+        }
+    };
+
+    // The same click with no storm at all: the press, then the selection.
+    let mut plain = Window::new(game.clone());
+    aim(&mut plain);
+    let press = MainEvent::map_pressed(plain.generation);
+    let selected = MainEvent::state_changed(plain.generation);
+    assert_eq!(click(&mut plain, 0), [press, selected]);
+
+    let mut w = Window::new(game);
+    aim(&mut w);
+    let press = MainEvent::map_pressed(w.generation);
+    let changed = MainEvent::state_changed(w.generation);
+    w.ui(START);
+    assert!(!w.open());
+    // The engine takes no order any more, the map is still on the screen.
+    for button in [0, 1, 2] {
+        assert_eq!(click(&mut w, button), [press.clone()], "button {button}");
+    }
+    // Pressed on the map, released on the battle: told once.
+    mouse(&mut w, "mouseDown", 0);
+    w.frame(16.0);
+    assert!(w.open());
+    mouse(&mut w, "mouseRelease", 0);
+    assert_eq!(std::mem::take(&mut w.told), [press.clone()]);
+
+    quiet(&mut w, "first frame");
+    for _ in 0..100 {
+        w.frame(16.7);
+    }
+    quiet(&mut w, "running");
+    w.battle_key("p");
+    w.frame(16.7);
+    quiet(&mut w, "paused");
+    w.battle_key("p");
+    w.ui(EngineCommand::SkipSiegeBattle);
+    w.frame(16.7);
+    assert!(w.last_frame().finished);
+    quiet(&mut w, "finished, still shown");
+    // Pressed on the battle, released on the map: nothing.
+    mouse(&mut w, "mouseDown", 0);
+    for _ in 0..21 {
+        w.frame(100.0);
+    }
+    assert!(!w.open());
+    assert_eq!(std::mem::take(&mut w.told), [changed.clone()], "the result");
+    aim(&mut w);
+    mouse(&mut w, "mouseRelease", 0);
+    // The first click after the battle is a plain one.
+    assert_eq!(click(&mut w, 0), [press, changed]);
+    assert_eq!(w.errors, Vec::<String>::new());
+    w.assert_map_is_back();
 }
 
 /// The payloads of `input.js` (fixture checked by `map3dInput.test.mjs`): only

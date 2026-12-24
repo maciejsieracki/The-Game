@@ -11,7 +11,7 @@ Web: pin `07d2fbd72`. `main.ts` = `gra/src/main.ts`, `dismiss.ts` = `gra/src/ui/
 
 ## Droga w porcie
 
-`public/map3d/input.js` (`pointerdown` → `mouseDown`) → `map_click.rs:85` (`MapMouse::Press`) → `runtime.rs:583-587` (`World::click`) → zdarzenie `map3d://map-press` (`state_event.rs`) → `controller/mapPress.ts:25-27` → `cameraFocusPanels.ts:418-422`. W tabeli: **N**. Każdy wiersz z gestem ma przypadek w `testdata/map-press.json`, chyba że zaznaczono inaczej.
+`public/map3d/input.js` (`pointerdown` → `mouseDown`) → `map_click.rs:85` (`MapMouse::Press`) → `runtime.rs:588-592` (`World::click`) → zdarzenie `map3d://map-press` (`state_event.rs`) → `controller/mapPress.ts:25-27` → `cameraFocusPanels.ts:418-422`. W tabeli: **N**. Każdy wiersz z gestem ma przypadek w `testdata/map-press.json`, chyba że zaznaczono inaczej (numery linii portu po przebazowaniu rundy 2).
 
 | Gest | Web: zamyka? którędy | Port | Wynik |
 |---|---|---|---|
@@ -37,6 +37,8 @@ Web: pin `07d2fbd72`. `main.ts` = `gra/src/main.ts`, `dismiss.ts` = `gra/src/ui/
 | Klik mapy pod oknem „miasto czy jednostka” | TAK: P (tło okna leży poza listą); klik tylko anuluje wybór | N, potem `close` jak dotąd | ZROBIONE |
 | Klik w okno wyboru w `main` | bez zmian (D2-43, D2-46) | bez zmian | ZROBIONE |
 | Bitwa zasłaniająca mapę | Klik bitwy nie jest klikiem mapy; bitwa zasłania też listę | brak zdarzenia | RÓŻNICA: w porcie `main` jest osobnym oknem, więc lista otwarta podczas bitwy zostaje po kliku bitwy (kryterium 6) |
+| Klik po starcie szturmu, zanim okno otworzy bitwę | TAK: P (działa na całej stronie, niezależnie od bitwy) | N; silnik odmawia rozkazu, więc bez zdarzenia stanu (`siege_tests.rs`, `only_a_press_on_the_map_is_told_around_a_battle`) | ZROBIONE |
+| Pierwszy klik po bitwie | TAK: P; M `:32478` | N, potem jak zwykły klik (ten sam test) | ZROBIONE |
 | Zmiana stanu bez kliku (Escape w oknie 3D, ruch, tura, wczytanie) | `refreshFog` / `refreshD1bHud` nie zamykają | samo `state-changed` nie zamyka; wczytanie i tura budują widok od nowa jak dotąd | ZROBIONE |
 
 ## Panele zamykane przez `dismissMapOverlayModes` (`main.ts:7154-7168`)
