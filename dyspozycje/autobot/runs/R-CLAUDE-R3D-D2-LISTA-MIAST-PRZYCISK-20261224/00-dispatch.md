@@ -59,3 +59,14 @@ Rust: CI używa 1.100.1. Wszystkie polecenia cargo uruchamiaj z RUSTUP_TOOLCHAIN
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-lista-miast-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/5 (2026-12-24): po BLOCK Operatora
+Blokada rundy 1 (kryterium 7) nie jest prawdziwa. Porównanie z web robi się bez budowania gra/: tak jak runs/R-CLAUDE-R3D-D2-LISTA-DYPLOMACJI-MONTAZ-20261224/zrzut-chromium.mjs (plik panelu z pinu przez git show, spakowany esbuild poza repo, obok prawdziwego main.ts w Chromium). Użyj tego wzoru.
+Do zrobienia:
+1. Kryterium 7: skrypt porównania w katalogu runu, dwa rozmiary okna, te same dane po obu stronach, wynik i zrzuty w runie; każda różnica w tabeli. Skrypt nie może mieć polskich komentarzy, jeśli podlega kontroli KOD-EN.
+2. Brakujące testy przez prawdziwy main.ts: wczytanie gry, ekran błędu, odświeżenie po turze oraz zamknięcie listy armii przy wyborze miasta. Każdy czerwienieje po usunięciu swojego wywołania.
+3. tabela-lista-miast.md musi być w commicie. Pola bez źródła (postęp i koszt produkcji, plakietka „kolejka pusta”): wskaż dokładnie brakujące pola DTO jako kandydata dla działu D3. Filtr garnizonu: użyj wartości silnika, jeśli DTO ją ma; jeśli nie, zapisz jako BRAK ŹRÓDŁA albo uzasadnij, że to tylko policzenie flag z DTO.
+4. Stopka commita dokładnie `Co-Authored-By: Claude <noreply@anthropic.com>` i wiersz Claude-Session, bez nazwy modelu.
+Allowlista rozszerzona o tools/dom-harness/i18n-panels.mjs i i18n-panels-entry.ts (tylko wpisy listy miast, wymuszone przez harness).
+Przed końcem rundy scal (git merge --no-ff, bez przebazowania) aktualny wip: origin/rust-port-wip/civ3-claude-20261220 w stanie, jaki już jest w repozytorium lokalnym.
+bridge-contract-cjs: zostaje dla CI, nie jest blokadą.
