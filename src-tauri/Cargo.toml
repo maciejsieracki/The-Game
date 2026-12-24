@@ -39,10 +39,15 @@ pollster = { version = "0.4", optional = true }
 opt-level = 2
 
 [lints.clippy]
-# Switched on by rust-version 1.88 (clippy 1.100, 34 places); same exception and
+# Switched on by rust-version 1.88. Count with clippy 1.100.1: 34 places with
+# `--features gpu3d --all-targets` (2 in the default lib build); same exception and
 # reason as in rust-port/renderer/Cargo.toml.
 chunks_exact_to_as_chunks = "allow"
 
 [lints.rust]
-# clippy older than 1.100 does not know the lint above.
+# Crate-wide: Cargo `[lints]` has no per-lint or per-file scope, so this silences
+# unknown lint names in every file of this crate, not only the lint above. Needed
+# because clippy older than 1.100 (the container default is 1.97) does not know
+# `clippy::chunks_exact_to_as_chunks`. Narrowing it needs `#[allow(unknown_lints)]`
+# in source files, which this change does not touch.
 unknown_lints = "allow"
