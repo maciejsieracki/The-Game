@@ -16,6 +16,11 @@
 //! "Zakończ bitwę" (`_showEndScreen` `onFinish`, `:10718-10733`). This window
 //! has no end screen, so the field stays visible for the life of the last damage labels
 //! ([`FLOAT_LABEL_MS`]) and the result is applied then.
+//!
+//! `main` hears of the result only when this window has applied it
+//! ([`SiegeLead::take_saved`] -> [`super::state_event`]): only that command
+//! changes the state of the game. Start, step, speed, skip and abort leave it
+//! as it was, and `main` refreshes itself after its own commands.
 
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -159,6 +164,8 @@ pub struct SiegeLead {
     led: Option<Led>,
     /// The next map refresh shows the result of a battle.
     applied: bool,
+    /// Session of a result this window has applied, `main` not told yet.
+    saved: Option<u64>,
 }
 
 impl SiegeLead {
@@ -169,6 +176,7 @@ impl SiegeLead {
             inbox,
             led: None,
             applied: false,
+            saved: None,
         }
     }
 
@@ -269,8 +277,9 @@ impl SiegeLead {
         }
     }
 
-    fn send(&self, command: EngineCommand) -> Result<bool, String> {
+    fn send(&mut self, command: EngineCommand) -> Result<bool, String> {
         let skip = matches!(command, EngineCommand::SkipSiegeBattle);
+        let finish = matches!(command, EngineCommand::FinishSiegeBattle);
         let mut engine = self.engine.lock().map_err(|_| "engine lock poisoned")?;
         if !self.inbox.is_empty() {
             return Ok(false);
@@ -280,6 +289,9 @@ impl SiegeLead {
             .handle(request)
             .map_err(|e| format!("siege battle: {}", e.message))?;
         self.inbox.accept(skip, &dispatch.response);
+        if finish {
+            self.saved = dispatch.response.session_generation;
+        }
         Ok(true)
     }
 
@@ -343,12 +355,14 @@ impl SiegeLead {
                 let mut close = |command| {
                     engine
                         .handle(BridgeRequest::new("gpu3d-siege-battle", command))
-                        .is_ok()
+                        .ok()
                 };
                 // Two errors = no battle in the engine (`FinishSiegeBattle`
                 // closes it also when it fails).
-                let _ = close(EngineCommand::AbortSiegeBattle)
-                    || close(EngineCommand::FinishSiegeBattle);
+                if close(EngineCommand::AbortSiegeBattle).is_none() {
+                    let finished = close(EngineCommand::FinishSiegeBattle);
+                    self.saved = finished.and_then(|d| d.response.session_generation);
+                }
             }
         }
         if !replaced {
@@ -386,6 +400,11 @@ impl SiegeLead {
     /// `true` once after a battle: the map refresh that shows its result.
     pub fn take_applied(&mut self) -> bool {
         std::mem::take(&mut self.applied)
+    }
+
+    /// Session of a result this window has applied since the last call.
+    pub fn take_saved(&mut self) -> Option<u64> {
+        self.saved.take()
     }
 
     /// A press of V (`_cycleSpeed`); the engine gets it in the next frame.

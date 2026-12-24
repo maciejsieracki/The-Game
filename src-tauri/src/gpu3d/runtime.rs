@@ -584,8 +584,7 @@ impl World {
         rig: &CameraRig,
         click: MapClick,
     ) -> Result<ClickEffect, String> {
-        if let Some(id) = self.city_pick.take() {
-            self.to_main.push(MainEvent::CityPick(ToMain::Close { id }));
+        if self.cancel_city_pick() {
             return Ok(ClickEffect::None);
         }
         let Some(scene) = self.scene.as_ref() else {
@@ -610,6 +609,15 @@ impl World {
                 .push(MainEvent::CityPick(ToMain::Open { pick }));
         }
         Ok(effect)
+    }
+
+    /// Closes the choice "city or unit?" here and in `main`; `false` = none
+    /// was open.
+    fn cancel_city_pick(&mut self) -> bool {
+        let id = self.city_pick.take();
+        let close = id.map(|id| MainEvent::CityPick(ToMain::Close { id }));
+        self.to_main.extend(close);
+        id.is_some()
     }
 
     /// Escape (`dismissPlayerUnitSelectionIfAny`, `main.ts:43910-43927`): the
@@ -650,7 +658,7 @@ impl World {
     }
 
     /// What stops the game keys of the window ([`super::window_keys`]).
-    fn publish_key_guards(&self, stats: &mut LoopStats) {
+    pub(super) fn publish_key_guards(&self, stats: &mut LoopStats) {
         stats.battle_open = self.battle.is_open();
         stats.gliding = self.move_anim.is_some();
     }
@@ -1068,7 +1076,10 @@ pub(super) fn send_to_main(world: &mut World, to_main: &dyn Fn(MainEvent) -> boo
 
 /// Everything that moves in one window frame, `dt` seconds after the last
 /// one, at `now` (seconds of the loop clock): world camera, battle playback,
-/// siege battle of the engine, battle camera, move glide. `shown` = the last frame reached the screen.
+/// siege battle of the engine, battle camera, move glide. `shown` = the last
+/// frame reached the screen. `main` hears of a battle result the window has
+/// applied. An open battle ends the choice "city or unit?": in the web its
+/// backdrop keeps the player from starting one.
 pub(super) fn tick_frame(
     state: &mut LoopState,
     world: &mut World,
@@ -1081,6 +1092,11 @@ pub(super) fn tick_frame(
     tick_battle(state, &mut world.battle, now * 1000.0, &mut *report);
     if let Some(siege) = world.siege.as_mut() {
         siege.frame(state, &mut world.battle, dt * 1000.0, report);
+        let saved = siege.take_saved().map(MainEvent::state_changed);
+        world.to_main.extend(saved);
+    }
+    if world.battle.is_open() {
+        world.cancel_city_pick();
     }
     tick_battle_camera(state, &mut world.battle, rig, shown);
     tick_move(state, world, now, report);
