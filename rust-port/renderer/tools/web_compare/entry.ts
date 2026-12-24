@@ -795,6 +795,10 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     // ownerColorFn (OWNER_COLORS), as the Rust scene.
     new WonderRenderer(res.scene, map).sync(sc.wonders);
   }
+  // reapplyCityHexDecorHides / reapplyWonderHexDecorHides (main.ts:16209-16212,
+  // :4311-4313): `hideDecorAtHex` of the pin scene on every city and wonder hex
+  // (R-CLAUDE-R3D-D1-SCENY-MODELE-20261224).
+  for (const hexKey of sc.decorHides ?? []) res.hideDecorAtHex(hexKey);
   if (sc.selection) {
     // syncPlayerUnitSelectionOnMap order (main.ts:7119-7132): ring,
     // highlight, route (units.ts:6524-6684), no turn labels.

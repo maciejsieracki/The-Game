@@ -137,6 +137,14 @@
 //!   `=target`: the discs / the target marks are missing,
 //!   `WEB_COMPARE_WRONG_COLOR=1`: their colours are swapped.
 //!
+//! Scenes of R-CLAUDE-R3D-D1-SCENY-MODELE-20261224 (all with ROI, code and
+//! negative tests in [`models`]):
+//! - `relief_objects`: city and wonder on a hill and a mountain, the solid,
+//!   forest and beach under them hidden (`hideDecorAtHex`);
+//! - `galley`: galleys on shallow and deep water;
+//! - `herd_oasis`: herds (cow and pig), oases and a dune;
+//! - `roads`: a road network with bends, forks and a crossing.
+//!
 //! Besides `map.json` the test writes `scene.json` (fog sets, cities, units:
 //! the extra input of `tools/web_compare/entry.ts`, `{}` for map-only
 //! scenes).
@@ -165,6 +173,8 @@
 
 #[path = "fixtures/session_map/mod.rs"]
 mod fixture;
+#[path = "gpu_web_compare/models.rs"]
+mod models;
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -355,6 +365,9 @@ fn object_camera(w: u32, h: u32, hexes: &[(i32, i32)]) -> (WebInitialCamera, ser
 
 /// Hexes of the objects of the `cities` / `units` scene.
 fn object_hexes(full: &fixture::FullMap, scene: &str) -> Vec<(i32, i32)> {
+    if let Some(hexes) = models::focus(scene) {
+        return hexes;
+    }
     flat_hexes(
         full,
         if scene == "cities" {
@@ -554,6 +567,7 @@ fn unit_scene_items(scene: &str) -> Option<&'static [UnitSpec]> {
         "units_era" => Some(&UNITS_ERA),
         "units_era_b" => Some(&UNITS_ERA_B),
         "units_era_c" => Some(&UNITS_ERA_C),
+        models::GALLEY => Some(&models::GALLEYS),
         _ => None,
     }
 }
@@ -697,13 +711,13 @@ fn border_scene(
 }
 
 /// Objects of the `cities` / `units` scenes: draw batches (Rust) and the
-/// `scene.json` entries (web).
+/// `scene.json` entries (web); `drop` = the objects left out of the batches.
 fn object_scene(
     full: &fixture::FullMap,
     compact: &civ_renderer::session_map::CompactSessionMap,
     scene: &str,
     cam: &WebInitialCamera,
-    drop: usize,
+    drop: std::ops::Range<usize>,
 ) -> (Vec<MeshBatch>, serde_json::Value, Vec<(i32, i32)>) {
     let fog = session_fog_sets(compact, false).expect("fog off");
     let mut objects = SessionObjects::new(compact).expect("objects");
@@ -729,7 +743,7 @@ fn object_scene(
                 "id": id.to_string(), "ownerId": owner, "q": q, "r": r,
                 "name": name, "population": pop
             }));
-            if k < drop {
+            if drop.contains(&k) {
                 continue;
             }
             frame.cities.push(City {
@@ -756,7 +770,7 @@ fn object_scene(
             // Negative test: the first `drop` cities get the WRONG variant
             // (other era, mirrored level) in the Rust frame only; the badge
             // (population, era) stays, so only the model differs.
-            let (r_era, r_level) = if k < drop {
+            let (r_era, r_level) = if drop.contains(&k) {
                 (3.0 - era, 11.0 - pop)
             } else {
                 (*era, *pop)
@@ -785,7 +799,7 @@ fn object_scene(
         let items = unit_scene_items(scene).expect("unit scene");
         for (k, (u, (q, r))) in items.iter().zip(at).enumerate() {
             let &(id, owner, left, max, type_id, category) = u;
-            if k >= drop {
+            if !drop.contains(&k) {
                 frame.units.push(unit_dto(u, q, r));
             }
             web.push(serde_json::json!({
@@ -1318,7 +1332,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "relief_objects", "galley", "herd_oasis", "roads"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -3170,6 +3184,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     // selection; the clouds are measured from the start camera).
     let focus: Vec<(i32, i32)> = if objects {
         object_hexes(&full, &scene)
+    } else if let Some(hexes) = models::focus(&scene) {
+        hexes
     } else if scene == "hills" {
         hill_hexes(&full, map_object_count(&scene))
     } else if scene == SMALL_OBJECTS_SCENE {
@@ -3222,6 +3238,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     if scene == "fog_objects" {
         place_fog_objects(&mut full);
     }
+    models::prepare(&mut full, &scene);
     let compact = fixture::compact(&full);
     // Negative test of `coast`: the first coast hex flooded (Rust only).
     let terrain_compact = if scene == "coast" && drop_object {
@@ -3278,12 +3295,18 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             c.cam_dist *= MOVE_RANGE_ZOOM;
             j["dist"] = serde_json::json!(c.cam_dist);
         }
+        if models::focus(&scene).is_some() {
+            c.cam_dist *= models::zoom(&scene);
+            j["dist"] = serde_json::json!(c.cam_dist);
+        }
         if scene == SMALL_OBJECTS_SCENE {
             c.cam_dist *= SMALL_ZOOM;
             j["dist"] = serde_json::json!(c.cam_dist);
         }
         (c, Some(j))
     };
+    let relief = (scene == models::RELIEF)
+        .then(|| models::hide_relief(&mut terrain.scene, &full, &compact.compact, &cam));
     let mut clear = BACKGROUND.map(|v| f64::from(v) / 255.0);
     let lights = SceneLights::web_roblox();
     // Scene fog + (no) shadows of the web world map at `renderQuality:
@@ -3454,7 +3477,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     if objects {
         // ROI from the full object set; the negative test then drops the
         // first object from the Rust frame only.
-        let (objs, mut json, hexes) = object_scene(&full, &compact.compact, &scene, &cam, 0);
+        let (objs, mut json, hexes) = object_scene(&full, &compact.compact, &scene, &cam, 0..0);
         let kind = if unit_scene_items(&scene).is_some() {
             "unit"
         } else {
@@ -3483,12 +3506,18 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             let rois = shadow_rois(&full, &objs, &ids, &hexes, &cam, kind);
             json["roi"].as_array_mut().expect("roi").extend(rois);
         }
-        let objs = if drop_object {
-            object_scene(&full, &compact.compact, &scene, &cam, 1).0
-        } else {
-            objs
-        };
         let mut objs = objs;
+        let mut drop = 0..usize::from(drop_object);
+        if scene == models::GALLEY {
+            let (rois, dropped) = models::galley_hulls(&mut objs, &cam);
+            json["roi"].as_array_mut().expect("roi").extend(rois);
+            if !dropped.is_empty() {
+                drop = dropped;
+            }
+        }
+        if !drop.is_empty() {
+            objs = object_scene(&full, &compact.compact, &scene, &cam, drop).0;
+        }
         if let (true, Ok(mode)) = (high, std::env::var("WEB_COMPARE_SHADOW")) {
             shadow_negative(&mode, &mut objs, &mut effects);
         }
@@ -3707,6 +3736,19 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         let objs = map_object_scene_batches(rust, &fixture::compact(rust).compact, &fog_off);
         object_batches = objs.len();
         assert!(object_batches > 0, "map objects drawn");
+        batches.extend(objs);
+    }
+    let models_scene = match (relief, scene.as_str()) {
+        (Some(hidden), _) => Some(models::relief_scene(&full, &compact.compact, &cam, hidden)),
+        (None, "herd_oasis" | "roads") => {
+            Some(models::map_scene(&full, &scene, &cam, &mut batches))
+        }
+        _ => None,
+    };
+    if let Some((objs, mut json)) = models_scene {
+        json["camera"] = cam_json.clone().expect("models camera");
+        scene_json = json;
+        object_batches = objs.len();
         batches.extend(objs);
     }
     if scene == "camps" {

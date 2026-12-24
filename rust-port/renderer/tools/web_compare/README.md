@@ -92,7 +92,7 @@ exceptions listed there.
 ## Measurement (2026-12-24, Mesa 25.2.8, Chromium 159, 640 × 400)
 
 Every value is MAE / BAD% / SSIM; all rows were measured again in one run per
-quality with all 47 scenes in the list; the worst ROI is the one with the
+quality with the 47 scenes then in the list; the worst ROI is the one with the
 lowest SSIM. Older tables
 of this file (2026-12-22) described earlier renderer states and were removed;
 they are in the git history. Two web runs of the same page give identical
@@ -176,11 +176,12 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.68 / 0.07 / 0.9870 | 0.68 / 0.07 / 0.9870 | unit_figure 3.56 / 2.21 / 0.9368 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9889 | 0.30 / 0.16 / 0.9889 | owce@10,10#0 0.70 / 0.00 / 0.9781 | PASS |
 
-All 47 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 51 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
-`worker_fields`, `token_signs`, `general_ring*`, `move_range`.
+`worker_fields`, `token_signs`, `general_ring*`, `move_range`, `relief_objects`, `galley`,
+`herd_oasis`, `roads`.
 
 The `shadow:*` ROIs of the city and unit scenes are not in this table, see
 "Shadow ROIs".
@@ -423,7 +424,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 47 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 51 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -1310,7 +1311,7 @@ Rust `draw_order`; the page compares it with the sorted render lists of three.js
 fails the scene. So does a web object without a Rust counterpart (`webOnly`: no
 object with the same renderOrder and sort point within 1e-3): its pairs would drop
 out of the comparison, and the ROIs do not see a drawn object whose sort point is
-wrong. `webOnly` is 0 in all 47 scenes, in medium and in high. Negative tests that
+wrong. `webOnly` is 0 in all 51 scenes, in medium and in high. Negative tests that
 change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
 `_DROP_LABEL`, `_LABEL_SCALE`, `_WRONG_CLOUDS`) set `webOnlyAllowed` in
 `scene.json`, so they fail by their ROIs. `WEB_COMPARE_DROP_INDEX` does not need
@@ -1430,3 +1431,121 @@ Every negative is rc 1 in both qualities. What two ROIs do not prove:
   rows 8, 9, 12 and 13). The ROI only checks that the port hides it too: with the
   depth test of the torus switched off it fails (SSIM 0.7508 medium, 0.7188 high).
   The attack target is thus proven by pixels on flat land only.
+
+## Models without a scene (R-CLAUDE-R3D-D1-SCENY-MODELE-20261224)
+
+Four scenes, code in `tests/gpu_web_compare/models.rs`. Web first (pin `07d2fbd72`):
+
+| scene | web | in the frame |
+|---|---|---|
+| `relief_objects` | `hideDecorAtHex` (`scene.ts:3172-3216`) on every city (`main.ts:16158`, `:16211`) and wonder (`:4312`) hex: solid, forest and coast sand get a zero matrix, the prism stays | city on a hill 12,13 and on a mountain 17,13, wonder on a hill 14,13 and on a mountain 15,13; every hex has a forest and a beach. Bare 13,13 and 16,13 stand between them |
+| `galley` | `buildGalera` (`galera-model.ts:63`) as the unit token (`units.ts:4754`) | shallow water by the shore 8,14 and 10,14 (own, neutral), deep water next to land 7,12 (at war) |
+| `herd_oasis` | `buildTrzoda` (`swinia-trzoda.ts:171`, cow + pig) as the `bydlo` layer; `buildOaza` (`oaza-pustynia.ts:201`), `buildStyleDune` (`mapRenderStyle.ts:1919`) on desert hexes (`scene.ts:2568-2607`) | herds 5,5 and 5,4, oases 6,5 and 6,4, a dune on 6,4 |
+| `roads` | `buildDrogaGwiazda` (`droga-6-ramion.ts:153`) with `computeRoadMask` | 10 hexes: straight, wide and sharp bends, forks, a crossing of four arms, ends; dirt and cobbled |
+
+The web side calls the functions of the pin; `hideDecorAtHex` is the one
+`buildScene` returns (`scene.json` `decorHides`). The road mask of the Rust side is
+computed in the scene (in the game the engine sends it in the DTO). The herd
+and road groups go through the existing `mapObjects` path of `entry.ts`. These
+scenes have no terraces: the port leaves the solid out of a terraced hill and
+`map.json` does not tell the web about terraces (see "Shadow ROIs").
+
+ROIs come from projected geometry: `relief@`, `shore@` and `forest@` are the boxes of
+what is hidden, `hull@` a ship without its plate, `link@a>b` the middle half of the
+road between two hexes. Negatives, one ROI label at a time:
+`WEB_COMPARE_DROP_LABEL=<label>` (the object or link is missing) and
+`WEB_COMPARE_KEEP_DECOR=<label>` (that solid, beach or forest is not hidden).
+"web px" = pixels inside the ROI that differ by more than 8 levels when the web page
+is drawn without the object (for `relief@` / `shore@` / `forest@`: with it), medium /
+high; the other columns are MAE / BAD% / SSIM, the negative ones of the object's own
+ROI. All 100 negatives are rc 1 by that ROI, while the whole frame passes in every
+one.
+
+`relief_objects` (frame 0.17 / 0.10 / 0.9946 medium, 0.63 / 0.02 / 0.9908 high):
+
+| ROI | web px | medium | high | negative, medium | negative, high |
+|---|---|---|---|---|---|
+| city@12,13 | 841 / 961 | 0.33 / 0.50 / 0.9882 | 1.13 / 0.12 / 0.9800 | 17.23 / 29.56 / 0.4276 | 17.85 / 29.40 / 0.4200 |
+| city@17,13 | 927 / 1124 | 0.16 / 0.16 / 0.9984 | 1.48 / 0.00 / 0.9769 | 14.12 / 25.28 / 0.5385 | 15.25 / 24.40 / 0.5355 |
+| wonder@14,13 | 847 / 943 | 0.03 / 0.03 / 0.9971 | 0.21 / 0.00 / 0.9957 | 20.26 / 28.04 / 0.5482 | 20.80 / 27.97 / 0.5568 |
+| wonder@15,13 | 1336 / 1734 | 0.46 / 0.32 / 0.9743 | 1.50 / 0.00 / 0.9656 | 11.22 / 18.51 / 0.4369 | 11.37 / 9.98 / 0.4787 |
+| relief@12,13 | 4219 / 4315 | 0.68 / 0.64 / 0.9817 | 1.95 / 0.49 / 0.9764 | 31.82 / 45.05 / 0.5906 | 32.76 / 44.93 / 0.5881 |
+| relief@17,13 | 3073 / 3169 | 0.75 / 0.30 / 0.9918 | 2.07 / 0.01 / 0.9824 | 15.66 / 27.12 / 0.6541 | 16.67 / 26.03 / 0.6500 |
+| relief@14,13 | 3757 / 3848 | 0.03 / 0.04 / 0.9985 | 0.37 / 0.00 / 0.9940 | 24.86 / 43.10 / 0.4656 | 25.14 / 42.48 / 0.4776 |
+| relief@15,13 | 3433 / 3513 | 0.22 / 0.15 / 0.9871 | 0.81 / 0.00 / 0.9811 | 10.90 / 7.95 / 0.6001 | 11.18 / 6.19 / 0.6153 |
+| shore@12,13 | 1315 / 1390 | 0.60 / 0.68 / 0.9743 | 1.85 / 0.18 / 0.9744 | 27.64 / 24.78 / 0.5998 | 28.02 / 25.61 / 0.6061 |
+| shore@17,13 | 1344 / 1421 | 0.34 / 0.49 / 0.9924 | 1.67 / 0.02 / 0.9844 | 19.25 / 25.03 / 0.5517 | 19.95 / 26.47 / 0.5628 |
+| shore@14,13 | 1320 / 1389 | 0.03 / 0.02 / 0.9978 | 0.59 / 0.00 / 0.9931 | 30.27 / 26.48 / 0.5541 | 30.73 / 26.84 / 0.5609 |
+| shore@15,13 | 1346 / 1415 | 0.03 / 0.02 / 0.9969 | 0.50 / 0.00 / 0.9931 | 22.98 / 27.07 / 0.6129 | 23.39 / 27.36 / 0.6195 |
+| forest@12,13 | 2400 / 2585 | 1.10 / 0.47 / 0.9850 | 1.94 / 0.48 / 0.9795 | 13.76 / 25.14 / 0.7499 | 14.22 / 23.62 / 0.7539 |
+| forest@17,13 | 1809 / 2299 | 0.70 / 0.35 / 0.9925 | 2.02 / 0.01 / 0.9815 | 6.97 / 8.52 / 0.7909 | 8.93 / 7.41 / 0.7920 |
+| forest@14,13 | 1824 / 2790 | 0.04 / 0.06 / 0.9982 | 0.28 / 0.00 / 0.9925 | 17.50 / 24.47 / 0.5964 | 18.77 / 23.28 / 0.5955 |
+| forest@15,13 | 1846 / 2457 | 0.23 / 0.16 / 0.9898 | 0.86 / 0.00 / 0.9800 | 10.52 / 18.48 / 0.6333 | 12.50 / 16.61 / 0.6129 |
+
+`galley` (0.14 / 0.14 / 0.9935, 0.45 / 0.03 / 0.9925):
+
+| ROI | web px | medium | high | negative, medium | negative, high |
+|---|---|---|---|---|---|
+| unit@8,14 | 2596 / 2942 | 0.49 / 0.34 / 0.9863 | 0.88 / 0.01 / 0.9896 | 9.54 / 14.66 / 0.7859 | 9.67 / 13.75 / 0.7842 |
+| unit@7,12 | 1806 / 2283 | 0.42 / 0.44 / 0.9904 | 1.08 / 0.27 / 0.9829 | 8.17 / 15.24 / 0.7368 | 8.23 / 14.24 / 0.7504 |
+| unit@10,14 | 3641 / 4207 | 0.51 / 0.40 / 0.9810 | 1.17 / 0.05 / 0.9890 | 11.09 / 14.06 / 0.8376 | 11.09 / 13.65 / 0.8385 |
+| hull@8,14 | 1421 / 1535 | 2.24 / 1.48 / 0.9384 | 1.36 / 0.00 / 0.9894 | 26.37 / 32.35 / 0.3817 | 23.77 / 31.76 / 0.4513 |
+| hull@7,12 | 788 / 922 | 0.40 / 0.40 / 0.9905 | 1.50 / 0.00 / 0.9783 | 18.78 / 27.94 / 0.5204 | 18.61 / 27.86 / 0.5410 |
+| hull@10,14 | 1736 / 1889 | 1.24 / 0.83 / 0.9709 | 1.73 / 0.09 / 0.9849 | 26.88 / 29.74 / 0.5146 | 26.07 / 30.24 / 0.5413 |
+
+`herd_oasis` (0.12 / 0.16 / 0.9896, 0.56 / 0.39 / 0.9840):
+
+| ROI | web px | medium | high | negative, medium | negative, high |
+|---|---|---|---|---|---|
+| pig@5,5 | 97 / 113 | 0.16 / 0.13 / 0.9976 | 0.89 / 0.13 / 0.9812 | 9.56 / 12.86 / 0.5000 | 11.25 / 12.86 / 0.5114 |
+| cow@5,5 | 113 / 138 | 0.19 / 0.26 / 0.9983 | 1.88 / 0.51 / 0.9757 | 7.73 / 8.59 / 0.4414 | 9.52 / 10.42 / 0.4587 |
+| pig@5,4 | 48 / 59 | 0.10 / 0.21 / 0.9949 | 1.31 / 0.00 / 0.9668 | 6.27 / 9.92 / 0.5343 | 6.70 / 9.50 / 0.6259 |
+| cow@5,4 | 63 / 70 | 0.23 / 0.17 / 0.9976 | 2.09 / 0.87 / 0.9542 | 8.09 / 9.20 / 0.4378 | 7.06 / 9.38 / 0.5314 |
+| oasis@6,4 | 4108 / 7994 | 0.11 / 0.21 / 0.9930 | 0.69 / 0.00 / 0.9903 | 8.74 / 18.39 / 0.7395 | 11.09 / 18.44 / 0.7529 |
+| oasis@6,5 | 9004 / 21486 | 0.05 / 0.04 / 0.9969 | 0.80 / 0.00 / 0.9896 | 9.98 / 20.62 / 0.7732 | 13.92 / 20.93 / 0.7962 |
+| dune@6,4 | 1528 / 1598 | 0.09 / 0.11 / 0.9961 | 1.09 / 0.00 / 0.9882 | 11.90 / 22.40 / 0.7386 | 17.40 / 29.57 / 0.6462 |
+
+`roads` (0.10 / 0.09 / 0.9939, 0.79 / 0.05 / 0.9890):
+
+| ROI | web px | medium | high | negative, medium | negative, high |
+|---|---|---|---|---|---|
+| road@19,10 | 1797 / 2340 | 0.39 / 0.34 / 0.9845 | 2.71 / 0.31 / 0.9758 | 14.74 / 15.66 / 0.5851 | 15.93 / 15.81 / 0.6026 |
+| road@18,10 | 1442 / 1785 | 0.71 / 0.63 / 0.9708 | 3.01 / 0.63 / 0.9754 | 17.98 / 27.01 / 0.5904 | 18.85 / 27.16 / 0.5996 |
+| road@18,11 | 1792 / 2513 | 0.17 / 0.17 / 0.9916 | 2.98 / 0.00 / 0.9727 | 19.05 / 27.24 / 0.6089 | 21.17 / 27.75 / 0.6131 |
+| road@20,9 | 698 / 902 | 0.57 / 0.43 / 0.9814 | 3.28 / 0.22 / 0.9707 | 14.37 / 25.65 / 0.6522 | 15.64 / 25.00 / 0.6533 |
+| road@20,10 | 918 / 1161 | 0.20 / 0.17 / 0.9899 | 2.78 / 0.14 / 0.9805 | 20.54 / 21.82 / 0.4872 | 22.15 / 21.99 / 0.4836 |
+| road@17,10 | 1055 / 1089 | 0.11 / 0.04 / 0.9946 | 3.18 / 0.44 / 0.9747 | 23.90 / 38.13 / 0.3248 | 24.76 / 38.49 / 0.3556 |
+| road@16,10 | 528 / 553 | 0.07 / 0.07 / 0.9964 | 2.41 / 0.00 / 0.9851 | 21.94 / 35.42 / 0.2523 | 22.99 / 32.66 / 0.2819 |
+| road@18,12 | 1917 / 2744 | 0.11 / 0.13 / 0.9898 | 2.00 / 0.00 / 0.9831 | 13.06 / 19.20 / 0.7085 | 14.94 / 19.61 / 0.7122 |
+| road@18,13 | 2714 / 4081 | 0.06 / 0.09 / 0.9962 | 2.36 / 0.00 / 0.9807 | 16.80 / 25.32 / 0.6303 | 18.70 / 25.29 / 0.6404 |
+| road@19,13 | 1437 / 2029 | 0.08 / 0.07 / 0.9946 | 3.17 / 0.00 / 0.9789 | 33.34 / 46.99 / 0.2384 | 35.93 / 47.06 / 0.2859 |
+| link@19,10>20,10 | 696 / 835 | 0.00 / 0.00 / 1.0000 | 3.33 / 0.00 / 0.9822 | 35.19 / 36.44 / 0.1331 | 35.44 / 36.68 / 0.1464 |
+| link@19,10>20,9 | 631 / 929 | 0.89 / 0.68 / 0.9590 | 4.42 / 0.23 / 0.9563 | 20.27 / 28.53 / 0.4641 | 22.26 / 27.62 / 0.4877 |
+| link@18,10>19,10 | 684 / 820 | 0.06 / 0.16 / 0.9995 | 3.26 / 0.00 / 0.9843 | 35.90 / 45.45 / 0.0855 | 35.28 / 45.45 / 0.1260 |
+| link@18,11>19,10 | 854 / 1157 | 0.19 / 0.13 / 0.9904 | 2.82 / 0.00 / 0.9746 | 23.14 / 30.44 / 0.4868 | 24.59 / 30.57 / 0.4894 |
+| link@18,11>18,10 | 837 / 1137 | 0.18 / 0.18 / 0.9929 | 3.28 / 0.00 / 0.9729 | 24.33 / 36.75 / 0.4368 | 25.84 / 37.23 / 0.4525 |
+| link@20,10>20,9 | 665 / 860 | 0.26 / 0.20 / 0.9932 | 3.52 / 0.20 / 0.9773 | 19.59 / 26.93 / 0.5033 | 21.36 / 26.43 / 0.4944 |
+| link@17,10>18,10 | 696 / 765 | 0.15 / 0.08 / 0.9993 | 3.67 / 0.71 / 0.9692 | 34.47 / 52.59 / 0.1086 | 34.59 / 52.98 / 0.1382 |
+| link@16,10>17,10 | 732 / 753 | 0.01 / 0.00 / 1.0000 | 2.92 / 0.00 / 0.9821 | 32.45 / 52.24 / 0.0870 | 32.74 / 50.00 / 0.1070 |
+| link@18,12>18,11 | 1169 / 1620 | 0.15 / 0.19 / 0.9929 | 2.91 / 0.00 / 0.9734 | 25.59 / 37.32 / 0.4724 | 27.92 / 38.35 / 0.4812 |
+| link@18,13>19,13 | 1826 / 2589 | 0.10 / 0.10 / 0.9945 | 4.45 / 0.00 / 0.9677 | 43.19 / 62.86 / 0.1218 | 45.10 / 62.86 / 0.2096 |
+| link@18,13>18,12 | 1661 / 2378 | 0.13 / 0.17 / 0.9933 | 2.86 / 0.00 / 0.9761 | 24.09 / 36.09 / 0.5638 | 26.75 / 36.87 / 0.5574 |
+
+Narrowest margins (SSIM − 0.90): complete frame 0.0384 (hull@8,14, medium), 0.0542
+(cow@5,4, high); negatives 0.0615 below the threshold (unit@10,14, high).
+
+Draw order: 10 overlapping pairs in `relief_objects` and 44 in `galley`, 0 wrong,
+`webOnly` 0; the objects of `herd_oasis` and `roads` are opaque, so there is no pair
+to compare and only the ROIs guard them.
+
+What the frames do not prove:
+
+- The **pond of the oasis** changes 0 px in medium, in the web too: `tafla`
+  (`oaza-pustynia.ts:122-142`) winds its triangles downwards, so they are culled from
+  above. In high only its shadow shows (1222 / 3828 px). The port copies the winding;
+  its vertices are compared with the web by `tests/decor_web_parity.rs` (`buildOaza`).
+- A cow or a pig is 48-138 px even in this close-up (`SECTOR_SCALE` halves the herd):
+  presence, place and colour are proven, details of the model are not. Those are
+  compared by `tests/improvements_web_parity.rs`.
+- Galleys are drawn from one side only; the whole model is compared by
+  `tests/unit_core_web_parity.rs`.
