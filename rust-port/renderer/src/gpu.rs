@@ -112,8 +112,8 @@ pub use label_sprites::{
 pub use lighting::{DirLight, SceneLights};
 pub use object_cache::{DecorBatchCache, MapObjectBatchCache, WonderBatchCache};
 pub use objects::{
-    city_batches, city_outline_batches, render_world, scene_batches, unit_batches,
-    unit_overlay_batches, HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL,
+    city_batches, city_outline_batches, ghost_batches, render_world, scene_batches, unit_batches,
+    unit_overlay_batches, GHOST_LABEL, HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL,
 };
 pub use offscreen::{
     camera_view_proj_wgpu, read_texture_rgba8, render_ground_quad, GroundQuadScene,

@@ -26,9 +26,9 @@ use civ_renderer::gpu::effects::{
     shadow_scene_key, web_shadow_flags, ShadowFlags, ShadowMapCache, WEB_SHADOW_FLAGS,
 };
 use civ_renderer::gpu::{
-    casts_shadow, receives_shadow, render_batches_with, BatchMaterial, BatchTopology, FaceSide,
-    FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier, RgbaImage, SceneLights,
-    SiegeBatchCache,
+    casts_shadow, ghost_batches, receives_shadow, render_batches_with, BatchMaterial,
+    BatchTopology, FaceSide, FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier, RgbaImage,
+    SceneLights, SiegeBatchCache,
 };
 use civ_renderer::gpu::{desert_batches, overlay_group_batches, wonder_batches, SpriteDraw};
 use civ_renderer::models::misc::range::{
@@ -202,6 +202,7 @@ fn flag_table_matches_web_pin() {
             false,
             "render/siegeCampModels.ts:22,26,47,53,58,80,93,112 (node flags)",
         ),
+        ("ghost:", false, true, "main.ts:15719-15724 (node flags)"),
         (
             "unit:",
             false,
@@ -273,7 +274,7 @@ fn flag_table_matches_web_pin() {
         .iter()
         .filter(|r| r.per_node)
         .map(|r| r.prefix)
-        .eq(["wonder:", "city:", "siege:"]));
+        .eq(["wonder:", "city:", "siege:", "ghost:"]));
     // Lit opaque batches follow the table; unknown labels keep the old rule.
     assert!(!casts_shadow(&plate("unit:u1#3", 0.0)));
     assert!(!receives_shadow(&plate("unit:u1#3", 0.0)));
@@ -405,6 +406,30 @@ fn siege_batches_keep_the_flags_of_each_web_mesh() {
             "{machines:?}"
         );
     }
+}
+
+/// Build-mode ghost: `applyGhostMaterial` clears `castShadow` only
+/// (`main.ts:15719-15724`), and three shades a translucent lit mesh with the
+/// shadow, so the parts built with `receiveShadow` receive it.
+#[test]
+fn ghost_receives_and_does_not_cast() {
+    use civ_renderer::core::bronze::BronzeCiv;
+    use civ_renderer::improvements::ghost::city_ghost;
+    let g = city_ghost(
+        1.0,
+        BronzeCiv::Grecja,
+        HexCoord::new(1, 1),
+        Terrain::Laka,
+        true,
+    );
+    let batches = ghost_batches(&g, "city@1,1");
+    assert!(batches
+        .iter()
+        .all(|b| b.material.transparent && !casts_shadow(b)));
+    let receive = batches.iter().filter(|b| receives_shadow(b)).count();
+    assert!(receive > 0);
+    let nodes = |b: &&MeshBatch| b.label.ends_with("~-r");
+    assert_eq!(receive, batches.iter().filter(nodes).count());
 }
 
 /// The overlays of the web_compare scenes `culture_religion_range`,

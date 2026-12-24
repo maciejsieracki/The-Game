@@ -219,7 +219,7 @@ jobs:
       # 0.63 / 0.9871 (medium: 0.17 / 0.9913 and 0.14 / 0.9927);
       # worst ROI SSIM 0.9692 unit@12,5 (medium 0.9673 unit@15,7).
       # Scenes: an explicit list of those measured within the thresholds in
-      # high, today all 47 scenes of `run.sh --list-scenes`. clouds_low and
+      # high, today all 49 scenes of `run.sh --list-scenes`. clouds_low and
       # clouds_medium set their own lower quality, so web and Rust draw them
       # without MSAA: their reference is llvmpipe with 0 samples
       # (reference.mjs). `animals` joined
@@ -253,10 +253,14 @@ jobs:
       # move_range (R-CLAUDE-R3D-D1-PODSWIETLENIE-ZASIEGU-HIGH-20261224): 0.48 /
       # 0.9906, worst ROI SSIM 0.9638 target@17,8; missing or recoloured range
       # discs or attack target marks fail.
-      - name: Web compare at quality high (MSAA, llvmpipe reference, 47 scenes)
+      # siege and build_highlight (R-CLAUDE-R3D-D1-SCENY-NAKLADKI-20261224):
+      # 0.50 / 0.9906 and 0.70 / 0.9840, worst ROI SSIM 0.9607 camp:18,9 and
+      # 0.9428 mine-border#10; any kind of mark missing fails, so does a siege
+      # camp without its shadow.
+      - name: Web compare at quality high (MSAA, llvmpipe reference, 49 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range siege build_highlight
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |
