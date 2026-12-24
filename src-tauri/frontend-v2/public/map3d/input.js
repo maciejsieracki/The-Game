@@ -31,6 +31,16 @@
       || e.key === '1' || e.key === '2';
   }
 
+  /**
+   * Keys of a battle: V speed, H bars, P pause (web battleScene.ts:10869-10919 @07d2fbd72). With Ctrl, Meta or
+   * Alt they are no battle keys. Outside a battle Rust ignores them (gpu3d/siege_lead.rs).
+   */
+  function isBattleKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return false;
+    var k = String(e.key).toLowerCase();
+    return k === 'v' || k === 'h' || k === 'p' || e.code === 'KeyV';
+  }
+
   /** Maps one DOM event onto a WindowInput object, or null (ignored). */
   function toWindowInput(type, e, dpr) {
     switch (type) {
@@ -51,6 +61,9 @@
         // battle pans again.
         if (isGameKey(e)) {
           return { kind: 'keyDown', key: String(e.key), code: String(e.code || ''), repeat: !!e.repeat };
+        }
+        if (isBattleKey(e)) {
+          return { kind: 'battleKey', key: String(e.key), code: String(e.code || '') };
         }
         return { kind: 'keyDown', key: String(e.key) };
       case 'keyup':
