@@ -1,0 +1,411 @@
+key	ftl_file	line	class	kinds	evidence	proposal
+turn-counter	common.ftl	2	d	test	rust-port/i18n/tests/i18n.rs, src-tauri/frontend-v2/src/i18n/i18n.test.mjs, src-tauri/frontend-v2/tools/i18n-parity.test.mjs	keep: used only by tests/harnesses (panel not yet connected)
+units-count	common.ftl	3	d	test	rust-port/i18n/tests/i18n.rs, src-tauri/frontend-v2/src/i18n/i18n.test.mjs, src-tauri/frontend-v2/tools/i18n-parity.exceptions.json	keep: used only by tests/harnesses (panel not yet connected)
+tile-yield-food	common.ftl	17	c		tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:78), tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:119)	uncertain: dynamic prefix
+tile-yield-labor	common.ftl	18	c		tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:78), tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:119)	uncertain: dynamic prefix
+tile-yield-tax	common.ftl	19	c		tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:78), tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:119)	uncertain: dynamic prefix
+tile-yield-part-terrain	common.ftl	20	c		tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:78), tile-yield-part-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:84), tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:119)	uncertain: dynamic prefix
+tile-yield-part-forest	common.ftl	21	c		tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:78), tile-yield-part-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:84), tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:119)	uncertain: dynamic prefix
+tile-yield-part-river	common.ftl	22	c		tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:78), tile-yield-part-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:84), tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:119)	uncertain: dynamic prefix
+tile-resource-drewno	common.ftl	33	c	test	tile-resource-* (src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:84), tile-resource* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:105), tile-resource* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:144)	uncertain: dynamic prefix
+tile-resource-kamien	common.ftl	34	c		tile-resource-* (src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:84), tile-resource* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:105), tile-resource* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:144)	uncertain: dynamic prefix
+tile-resource-glina	common.ftl	35	c		tile-resource-* (src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:84), tile-resource* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:105), tile-resource* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:144)	uncertain: dynamic prefix
+tile-resource-ruda	common.ftl	36	c		tile-resource-* (src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:84), tile-resource* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:105), tile-resource* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:144)	uncertain: dynamic prefix
+tile-resource-ruda_zelaza	common.ftl	37	c		tile-resource-* (src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:84), tile-resource* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:105), tile-resource* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:144)	uncertain: dynamic prefix
+tile-resource-ruda_cyny	common.ftl	38	c		tile-resource-* (src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:84), tile-resource* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:105), tile-resource* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:144)	uncertain: dynamic prefix
+tile-resource-sol	common.ftl	39	c		tile-resource-* (src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:84), tile-resource* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:105), tile-resource* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:144)	uncertain: dynamic prefix
+tile-resource-kon	common.ftl	41	c		tile-resource-* (src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:84), tile-resource* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:105), tile-resource* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:144)	uncertain: dynamic prefix
+stock-resource-zloto	common.ftl	42	c	test	stock-resource-* (src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:85)	uncertain: dynamic prefix
+stock-resource-braz	common.ftl	43	c	test	stock-resource-* (src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:85)	uncertain: dynamic prefix
+stock-resource-zelazo	common.ftl	44	c		stock-resource-* (src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:85)	uncertain: dynamic prefix
+stock-resource-cegla	common.ftl	45	c		stock-resource-* (src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:85)	uncertain: dynamic prefix
+stock-resource-ceramika	common.ftl	46	c		stock-resource-* (src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:85)	uncertain: dynamic prefix
+stock-resource-stal	common.ftl	47	c		stock-resource-* (src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:85)	uncertain: dynamic prefix
+stock-resource-wegiel	common.ftl	48	c		stock-resource-* (src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:85)	uncertain: dynamic prefix
+tile-improvement-farma	common.ftl	54	c	test	tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-irygacja	common.ftl	55	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-bydlo	common.ftl	56	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-owce	common.ftl	57	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-lama	common.ftl	58	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-stadnina	common.ftl	59	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-glinianka	common.ftl	60	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-kamieniolom	common.ftl	61	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-oboz_lowiecki	common.ftl	62	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-wyrab	common.ftl	63	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-tartak	common.ftl	64	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-tarasy	common.ftl	65	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-lodzie_rybackie	common.ftl	66	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-warzelnia_soli	common.ftl	67	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-fort	common.ftl	68	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-droga	common.ftl	69	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-droga_brukowana	common.ftl	70	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-kopalnia_miedzi	common.ftl	71	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-kopalnia_zelaza	common.ftl	72	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-kopalnia_cyny	common.ftl	73	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-kopalnia_zlota	common.ftl	74	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+tile-improvement-posterunek	common.ftl	75	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
+language-name-pl	common.ftl	80	c		language-name-* (src-tauri/frontend-v2/src/ui/languageSwitch.ts:47)	uncertain: dynamic prefix
+language-name-en	common.ftl	81	c		language-name-* (src-tauri/frontend-v2/src/ui/languageSwitch.ts:47)	uncertain: dynamic prefix
+menu-quit	menu.ftl	4	d	test	rust-port/i18n/tests/i18n.rs	keep: used only by tests/harnesses (panel not yet connected)
+ttvw-zelazo	ui-cards.ftl	115	e			orphan: candidate for removal in a separate topic
+data-menu-stage-alfa	data.ftl	7	c		data-menu-stage-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:2647)	uncertain: dynamic prefix
+data-power-label-moc	data.ftl	9	c		data-power-label-* (src-tauri/frontend-v2/src/ui/power-labels.ts:27)	uncertain: dynamic prefix
+data-setting-difficulty-label	data.ftl	11	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-difficulty-opt-latwy	data.ftl	12	c	test	data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-difficulty-opt-normalny	data.ftl	13	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-difficulty-opt-trudny	data.ftl	14	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_size-label	data.ftl	16	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_size-opt-malenki	data.ftl	17	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_size-opt-maly	data.ftl	18	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_size-opt-standardowy	data.ftl	19	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_size-opt-duzy	data.ftl	20	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_size-opt-ogromny	data.ftl	21	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_size-opt-super_huge	data.ftl	22	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_size-desc-malenki	data.ftl	23	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_size-desc-maly	data.ftl	24	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_size-desc-standardowy	data.ftl	25	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_size-desc-duzy	data.ftl	26	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_size-desc-ogromny	data.ftl	27	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_size-desc-super_huge	data.ftl	28	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-world_type-label	data.ftl	30	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-world_type-opt-kontynenty	data.ftl	31	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-world_type-opt-pangea	data.ftl	32	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-world_type-opt-wyspy	data.ftl	33	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-world_type-opt-ziemia	data.ftl	34	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-world_type-desc-kontynenty	data.ftl	35	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-world_type-desc-pangea	data.ftl	36	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-world_type-desc-wyspy	data.ftl	37	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-world_type-desc-ziemia	data.ftl	38	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-game_speed-label	data.ftl	40	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-game_speed-opt-standardowa	data.ftl	41	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-game_speed-opt-szybka	data.ftl	42	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-game_speed-opt-dluga	data.ftl	43	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-game_speed-desc-standardowa	data.ftl	44	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-game_speed-desc-szybka	data.ftl	45	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-game_speed-desc-dluga	data.ftl	46	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-city_states_count-label	data.ftl	48	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-deals_end_turn_gate-label	data.ftl	50	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-deals_end_turn_gate-opt-wlaczona	data.ftl	51	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-deals_end_turn_gate-opt-wylaczona	data.ftl	52	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-deals_end_turn_gate-desc-wlaczona	data.ftl	53	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-deals_end_turn_gate-desc-wylaczona	data.ftl	54	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-player_epoch_war-label	data.ftl	56	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-player_epoch_war-opt-wlaczona	data.ftl	57	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-player_epoch_war-opt-wylaczona	data.ftl	58	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-player_epoch_war-desc-wlaczona	data.ftl	59	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-player_epoch_war-desc-wylaczona	data.ftl	60	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-civ_types_count-label	data.ftl	62	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-resources_density-label	data.ftl	64	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-resources_density-opt-malo	data.ftl	65	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-resources_density-opt-normalnie	data.ftl	66	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-resources_density-opt-duzo	data.ftl	67	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-resources_density-desc-malo	data.ftl	68	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-resources_density-desc-normalnie	data.ftl	69	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-resources_density-desc-duzo	data.ftl	70	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-rivers_density-label	data.ftl	72	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-rivers_density-opt-malo	data.ftl	73	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-rivers_density-opt-normalnie	data.ftl	74	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-rivers_density-opt-duzo	data.ftl	75	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-rivers_density-desc-malo	data.ftl	76	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-rivers_density-desc-normalnie	data.ftl	77	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-rivers_density-desc-duzo	data.ftl	78	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-desert_density-label	data.ftl	80	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-desert_density-opt-malo	data.ftl	81	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-desert_density-opt-normalnie	data.ftl	82	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-desert_density-opt-duzo	data.ftl	83	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-desert_density-desc-malo	data.ftl	84	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-desert_density-desc-normalnie	data.ftl	85	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-desert_density-desc-duzo	data.ftl	86	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_quality-label	data.ftl	88	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_quality-opt-niska	data.ftl	89	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_quality-opt-srednia	data.ftl	90	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_quality-opt-wysoka	data.ftl	91	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_quality-desc-niska	data.ftl	92	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_quality-desc-srednia	data.ftl	93	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-map_quality-desc-wysoka	data.ftl	94	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-forest_density-label	data.ftl	96	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-forest_density-opt-malo	data.ftl	97	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-forest_density-opt-normalnie	data.ftl	98	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-forest_density-opt-duzo	data.ftl	99	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-forest_density-desc-malo	data.ftl	100	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-forest_density-desc-normalnie	data.ftl	101	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-forest_density-desc-duzo	data.ftl	102	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-relief_density-label	data.ftl	104	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-relief_density-opt-malo	data.ftl	105	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-relief_density-opt-normalnie	data.ftl	106	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-relief_density-opt-duzo	data.ftl	107	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-relief_density-desc-malo	data.ftl	108	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-relief_density-desc-normalnie	data.ftl	109	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-relief_density-desc-duzo	data.ftl	110	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-village_rewards_enabled-label	data.ftl	112	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-village_rewards_enabled-opt-wlaczone	data.ftl	113	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-village_rewards_enabled-opt-wylaczone	data.ftl	114	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-village_rewards_enabled-desc-wlaczone	data.ftl	115	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-village_rewards_enabled-desc-wylaczone	data.ftl	116	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-auto_build_enabled-label	data.ftl	118	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-auto_build_enabled-opt-wlaczona	data.ftl	119	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-auto_build_enabled-opt-wylaczona	data.ftl	120	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-auto_build_enabled-desc-wlaczona	data.ftl	121	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-auto_build_enabled-desc-wylaczona	data.ftl	122	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-fog_reveal_key_f-label	data.ftl	124	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-fog_reveal_key_f-opt-wlaczone	data.ftl	125	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-fog_reveal_key_f-opt-wylaczone	data.ftl	126	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-fog_reveal_key_f-desc-wlaczone	data.ftl	127	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-setting-fog_reveal_key_f-desc-wylaczone	data.ftl	128	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
+data-civ-name-grecy	data.ftl	131	c		data-civ-name-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:34)	uncertain: dynamic prefix
+data-civ-name-rzymianie	data.ftl	132	c		data-civ-name-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:34)	uncertain: dynamic prefix
+data-civ-name-chinczycy	data.ftl	133	c		data-civ-name-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:34)	uncertain: dynamic prefix
+data-civ-name-inkowie	data.ftl	134	c		data-civ-name-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:34)	uncertain: dynamic prefix
+data-civ-name-zulusi	data.ftl	135	c		data-civ-name-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:34)	uncertain: dynamic prefix
+data-civ-name-egipt	data.ftl	136	c		data-civ-name-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:34)	uncertain: dynamic prefix
+data-civ-name-sumerowie	data.ftl	137	c		data-civ-name-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:34)	uncertain: dynamic prefix
+data-civ-name-celtowie	data.ftl	138	c		data-civ-name-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:34)	uncertain: dynamic prefix
+data-civ-name-germanie	data.ftl	139	c		data-civ-name-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:34)	uncertain: dynamic prefix
+data-civ-name-harappa	data.ftl	140	c		data-civ-name-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:34)	uncertain: dynamic prefix
+data-civ-name-hetyci	data.ftl	141	c		data-civ-name-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:34)	uncertain: dynamic prefix
+data-civ-name-slowianie	data.ftl	142	c		data-civ-name-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:34)	uncertain: dynamic prefix
+data-civ-name-babilonia	data.ftl	143	c		data-civ-name-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:34)	uncertain: dynamic prefix
+data-civ-name-asyria	data.ftl	144	c		data-civ-name-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:34)	uncertain: dynamic prefix
+data-civ-name-fenicjanie	data.ftl	145	c		data-civ-name-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:34)	uncertain: dynamic prefix
+data-civ-style-defensywna_piechota	data.ftl	146	c		data-civ-style-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:738)	uncertain: dynamic prefix
+data-civ-style-ofensywna_piechota_inzynieria	data.ftl	147	c		data-civ-style-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:738)	uncertain: dynamic prefix
+data-civ-style-dystans_kawaleria	data.ftl	148	c		data-civ-style-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:738)	uncertain: dynamic prefix
+data-civ-style-nauka_kultura_elitarna_piechota	data.ftl	149	c		data-civ-style-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:738)	uncertain: dynamic prefix
+data-civ-style-szybka_agresywna_piechota	data.ftl	150	c		data-civ-style-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:738)	uncertain: dynamic prefix
+data-civ-style-rydwany_lucznicy_dystansowi	data.ftl	151	c		data-civ-style-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:738)	uncertain: dynamic prefix
+data-civ-style-ciezka_piechota_lucznicy_mocne_rydwany	data.ftl	152	c		data-civ-style-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:738)	uncertain: dynamic prefix
+data-civ-style-agresywna_piechota_z_bronia_sieczna_brawurowa_szarza	data.ftl	153	c		data-civ-style-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:738)	uncertain: dynamic prefix
+data-civ-style-piechota_lesna_zasadzki_i_furia_bojowa	data.ftl	154	c		data-civ-style-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:738)	uncertain: dynamic prefix
+data-civ-style-miasta_plan_handel_wewnetrzny_obrona_murow_niska_agresja_ekspansji	data.ftl	155	c		data-civ-style-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:738)	uncertain: dynamic prefix
+data-civ-style-charyotycy_fortyfikacje_gorskie_traktaty_obrona	data.ftl	156	c		data-civ-style-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:738)	uncertain: dynamic prefix
+data-civ-style-osady_lesne_liczna_piechota_ekspansja_wschodnia	data.ftl	157	c		data-civ-style-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:738)	uncertain: dynamic prefix
+data-civ-style-prawo_astronomia_kaplani_nauka_i_dyplomacja	data.ftl	158	c		data-civ-style-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:738)	uncertain: dynamic prefix
+data-civ-style-imperium_obleznicze_lucznicy_podboj	data.ftl	159	c		data-civ-style-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:738)	uncertain: dynamic prefix
+data-civ-style-handel_morski_kolonie_barter	data.ftl	160	c		data-civ-style-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:738)	uncertain: dynamic prefix
+data-civ-unit-falanga_hoplita	data.ftl	161	c		data-civ-unit-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:739)	uncertain: dynamic prefix
+data-civ-unit-legion_legionista	data.ftl	162	c		data-civ-unit-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:739)	uncertain: dynamic prefix
+data-civ-unit-jezdziec_chinski	data.ftl	163	c		data-civ-unit-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:739)	uncertain: dynamic prefix
+data-civ-unit-chaska_maczuga_gwiazdzista_krolewska_gwardia_elita	data.ftl	164	c		data-civ-unit-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:739)	uncertain: dynamic prefix
+data-civ-unit-impi	data.ftl	165	c		data-civ-unit-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:739)	uncertain: dynamic prefix
+data-civ-unit-medzaj_gwardia_faraona	data.ftl	166	c		data-civ-unit-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:739)	uncertain: dynamic prefix
+data-civ-unit-gwardia_krolewska_sumeru	data.ftl	167	c		data-civ-unit-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:739)	uncertain: dynamic prefix
+data-civ-unit-soldurii	data.ftl	168	c		data-civ-unit-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:739)	uncertain: dynamic prefix
+data-civ-unit-wojownik_germanski_framea	data.ftl	169	c		data-civ-unit-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:739)	uncertain: dynamic prefix
+data-civ-unit-straznik_bram_harappy	data.ftl	170	c		data-civ-unit-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:739)	uncertain: dynamic prefix
+data-civ-unit-rydwan_kapadokijski	data.ftl	171	c		data-civ-unit-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:739)	uncertain: dynamic prefix
+data-civ-unit-druzynnik	data.ftl	172	c		data-civ-unit-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:739)	uncertain: dynamic prefix
+data-civ-unit-gwardia_ishtar	data.ftl	173	c		data-civ-unit-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:739)	uncertain: dynamic prefix
+data-civ-unit-lucznik_asyryjski	data.ftl	174	c		data-civ-unit-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:739)	uncertain: dynamic prefix
+data-civ-unit-tyrski_miecznik	data.ftl	175	c		data-civ-unit-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:739)	uncertain: dynamic prefix
+data-matrix-param-ai_agresywnosc	data.ftl	178	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-ai_ekspansywnosc	data.ftl	179	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-ai_priorytet_ekonomia	data.ftl	180	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-ai_priorytet_militarny	data.ftl	181	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-ai_priorytet_nauka	data.ftl	182	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-ai_profil_obronna	data.ftl	183	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-ai_sklonnosc_podboju	data.ftl	184	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-ai_tolerancja_ryzyka	data.ftl	185	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-dip_agresja_archetyp	data.ftl	186	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-dip_handlowosc_archetyp	data.ftl	187	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-dip_lojalnosc	data.ftl	188	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-dip_nastawienie_bazowe	data.ftl	189	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-dip_otwartosc_handel	data.ftl	190	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-dip_pamietliwosc	data.ftl	191	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-dip_prog_wojny	data.ftl	192	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-dip_sklonnosc_sojusze	data.ftl	193	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-eko_handel_brutto_proc	data.ftl	194	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-eko_korupcja_proc	data.ftl	195	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-eko_kultura_proc	data.ftl	196	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-eko_luksus_proc	data.ftl	197	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-eko_nauka_proc	data.ftl	198	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-eko_pieniadz_port_proc	data.ftl	199	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-eko_pieniadz_proc	data.ftl	200	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-eko_praca_proc	data.ftl	201	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-eko_zadowolenie_proc	data.ftl	202	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-eko_zywnosc_proc	data.ftl	203	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-kultura_naplyw_proc	data.ftl	204	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-lud_limit_populacji	data.ftl	205	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-lud_spadek_proc	data.ftl	206	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-lud_wzrost_proc	data.ftl	207	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-lud_zadowolenie_bazowe	data.ftl	208	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-lud_zdrowie_proc	data.ftl	209	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-meta_mnoznik_waluta	data.ftl	210	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-mp_koszt_jednostki_proc	data.ftl	211	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-mp_max_proc	data.ftl	212	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-mp_regen_proc	data.ftl	213	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-obl_machines_proc	data.ftl	214	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-obl_mur_proc	data.ftl	215	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-obl_obrona_miasta_proc	data.ftl	216	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-porzadek_kultura_proc	data.ftl	217	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-porzadek_nauka_proc	data.ftl	218	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-porzadek_pieniadz_proc	data.ftl	219	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-porzadek_produkcja_proc	data.ftl	220	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-porzadek_wzrost_proc	data.ftl	221	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-prod_koszt_budynku_proc	data.ftl	222	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-prod_koszt_jednostki_proc	data.ftl	223	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-prod_rush_koszt_proc	data.ftl	224	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-prod_szybkosc_budynku_proc	data.ftl	225	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-prod_szybkosc_jednostki_proc	data.ftl	226	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-religia_spread_proc	data.ftl	227	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_atak_kawaleria	data.ftl	228	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_atak_lukownicy	data.ftl	229	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_atak_morska	data.ftl	230	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_atak_obleczenie	data.ftl	231	c	test	data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_atak_piechota	data.ftl	232	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_atak_piechota_runda_szarzy	data.ftl	233	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_atak_piechota_teren_las	data.ftl	234	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_atak_piechota_teren_plytkie_morze	data.ftl	235	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_atak_piechota_terytorium_wlasne	data.ftl	236	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_atak_piechota_w_murze	data.ftl	237	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_atak_rydwany	data.ftl	238	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_atak_wszystkie	data.ftl	239	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_dystans_lukownicy	data.ftl	240	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_dystans_rydwany	data.ftl	241	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_hp_kawaleria	data.ftl	242	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_hp_piechota	data.ftl	243	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_hp_rydwany	data.ftl	244	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_koszt_rekrutacji_proc	data.ftl	245	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_oblezenie_proc	data.ftl	246	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_obrona_kawaleria	data.ftl	247	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_obrona_lukownicy	data.ftl	248	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_obrona_morska	data.ftl	249	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_obrona_obleczenie	data.ftl	250	c	test	data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_obrona_piechota	data.ftl	251	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_obrona_piechota_runda_szarzy	data.ftl	252	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_obrona_piechota_teren_las	data.ftl	253	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_obrona_piechota_teren_plytkie_morze	data.ftl	254	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_obrona_piechota_terytorium_wlasne	data.ftl	255	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_obrona_piechota_w_murze	data.ftl	256	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_obrona_rydwany	data.ftl	257	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_pancerz_kawaleria	data.ftl	258	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_pancerz_lukownicy	data.ftl	259	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_pancerz_piechota	data.ftl	260	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_pancerz_rydwany	data.ftl	261	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_ruch_bitwa_proc	data.ftl	262	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_ruch_piechota_teren_plytkie_morze	data.ftl	263	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_ruch_rydwany	data.ftl	264	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_uderzenie_kawaleria	data.ftl	265	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_uderzenie_piechota	data.ftl	266	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_uderzenie_rydwany	data.ftl	267	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-walka_zasieg_proc	data.ftl	268	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-wealth_cap_proc	data.ftl	269	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-param-wealth_mnoznik_proc	data.ftl	270	c		data-matrix-param-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11)	uncertain: dynamic prefix
+data-matrix-status-aktywne	data.ftl	271	c		data-matrix-status-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:14)	uncertain: dynamic prefix
+data-matrix-status-tylko_informacja	data.ftl	272	c		data-matrix-status-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:14)	uncertain: dynamic prefix
+data-matrix-status-do_weryfikacji	data.ftl	273	c		data-matrix-status-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:14)	uncertain: dynamic prefix
+data-matrix-status-nieaktywne_brak_konsumenta	data.ftl	274	c		data-matrix-status-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:14)	uncertain: dynamic prefix
+data-matrix-status-zamkniete_nieaktywne	data.ftl	275	c		data-matrix-status-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:14)	uncertain: dynamic prefix
+data-matrix-status-propozycja	data.ftl	276	c		data-matrix-status-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:14)	uncertain: dynamic prefix
+data-matrix-status-zablokowane	data.ftl	277	c		data-matrix-status-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:14)	uncertain: dynamic prefix
+data-matrix-status-wymaga_decyzji_wlasciciela	data.ftl	278	c		data-matrix-status-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:14)	uncertain: dynamic prefix
+data-matrix-reason-wartosc_ma_potwierdzone_uzycie_w_profilu_ai_relacji_badge_pozostaje_neutralny_a_opis_profilu_jest_osobny	data.ftl	279	c		data-matrix-reason-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:25)	uncertain: dynamic prefix
+data-matrix-reason-wartosc_ma_potwierdzony_konsument_produkcyjny_badge_opisuje_kierunek_wzgledem_mediany_nie_dodatkowy_efekt	data.ftl	280	c		data-matrix-reason-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:25)	uncertain: dynamic prefix
+data-matrix-reason-wartosc_sluzy_tylko_do_opisu_relacji_profilu_w_ui_nie_jest_premia_gameplayowa	data.ftl	281	c		data-matrix-reason-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:25)	uncertain: dynamic prefix
+data-matrix-reason-pole_zachowane_jako_proweniencja_bez_aktywnego_wplywu	data.ftl	282	c		data-matrix-reason-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:25)	uncertain: dynamic prefix
+data-matrix-reason-wartosc_specyfikacja_jest_propozycja_nie_wplywa_na_runtime	data.ftl	283	c		data-matrix-reason-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:25)	uncertain: dynamic prefix
+data-matrix-reason-znaleziono_slad_referencyjny_ale_brak_dowodu_efektu_w_runtime	data.ftl	284	c		data-matrix-reason-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:25)	uncertain: dynamic prefix
+data-matrix-reason-unwired-wyjatek-dip-nastawienie	data.ftl	285	c		data-matrix-reason-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:25)	uncertain: dynamic prefix
+data-matrix-reason-wylaczone_dla_egiptu_zgodnie_z_decyzja_wlasciciela_1b_pole_ogolnego_ruchu_w_bitwie_jest_zastapione_przez_specyficzne_pole_ruchu_rydwanow_konsument_id_pozostaje_aktywny_dla_innych_nacji_wartosc_komorki_egiptu_nie_jest_stosowana	data.ftl	286	c		data-matrix-reason-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:25)	uncertain: dynamic prefix
+data-matrix-reason-decision-wyjatek-dip-nastawienie	data.ftl	287	c		data-matrix-reason-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:25)	uncertain: dynamic prefix
+data-matrix-reason-decision-wyjatek-dip-agresja	data.ftl	288	c		data-matrix-reason-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:25)	uncertain: dynamic prefix
+data-matrix-reason-pole_zablokowane_do_decyzji_nie_ma_efektywnego_wplywu	data.ftl	289	c		data-matrix-reason-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:25)	uncertain: dynamic prefix
+data-matrix-reason-pole_wymaga_decyzji_wlasciciela_przed_wiringiem_brak_jednoznacznego_kontraktu_aktora_warunku_formuly_i_precedencji	data.ftl	290	c		data-matrix-reason-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:25)	uncertain: dynamic prefix
+data-menu-desc-gestsza_mapa	data.ftl	291	c		data-menu-desc-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:28)	uncertain: dynamic prefix
+data-menu-desc-mniej_frakcji_na_mapie	data.ftl	292	c		data-menu-desc-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:28)	uncertain: dynamic prefix
+data-menu-desc-mniej_miast_w_klastrze	data.ftl	293	c		data-menu-desc-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:28)	uncertain: dynamic prefix
+data-menu-desc-mniej_starc	data.ftl	294	c		data-menu-desc-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:28)	uncertain: dynamic prefix
+data-menu-desc-wiecej_frakcji_na_mapie	data.ftl	295	c		data-menu-desc-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:28)	uncertain: dynamic prefix
+data-menu-desc-wiecej_miast_w_klastrze	data.ftl	296	c		data-menu-desc-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:28)	uncertain: dynamic prefix
+data-menu-desc-zalecane_dla_tej_mapy	data.ftl	297	c		data-menu-desc-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:28)	uncertain: dynamic prefix
+data-menu-desc-zalecane_dla_tej_mapy_np_sparta_kapua_min_3_hex	data.ftl	298	c		data-menu-desc-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:28)	uncertain: dynamic prefix
+data-menu-desc-zalecane_dla_tej_mapy_obce_klastry_5_hex_od_stolicy	data.ftl	299	c		data-menu-desc-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:28)	uncertain: dynamic prefix
+data-civ-religion-konfucjanizm_taoizm	data.ftl	300	c		data-civ-religion-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:31)	uncertain: dynamic prefix
+data-civ-religion-kult_slonca_inti	data.ftl	301	c		data-civ-religion-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:31)	uncertain: dynamic prefix
+data-civ-religion-kult_przodkow_animizm	data.ftl	302	c		data-civ-religion-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:31)	uncertain: dynamic prefix
+data-civ-religion-kultura_indusko_dolinna	data.ftl	303	c		data-civ-religion-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:31)	uncertain: dynamic prefix
+data-civ-religion-poganstwo_slowianskie	data.ftl	304	c		data-civ-religion-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:31)	uncertain: dynamic prefix
+data-civ-religion-politeizm_hetycki	data.ftl	305	c		data-civ-religion-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:31)	uncertain: dynamic prefix
+data-civ-religion-politeizm_olimpijski	data.ftl	306	c		data-civ-religion-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:31)	uncertain: dynamic prefix
+data-civ-religion-religia_asyryjska_aszur	data.ftl	307	c		data-civ-religion-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:31)	uncertain: dynamic prefix
+data-civ-religion-religia_babilonska_marduk	data.ftl	308	c		data-civ-religion-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:31)	uncertain: dynamic prefix
+data-civ-religion-religia_celtycka_druidyzm	data.ftl	309	c		data-civ-religion-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:31)	uncertain: dynamic prefix
+data-civ-religion-religia_egipska_faraon_bog	data.ftl	310	c		data-civ-religion-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:31)	uncertain: dynamic prefix
+data-civ-religion-religia_fenicka_ba_al	data.ftl	311	c		data-civ-religion-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:31)	uncertain: dynamic prefix
+data-civ-religion-religia_germanska_wotan_odyn	data.ftl	312	c		data-civ-religion-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:31)	uncertain: dynamic prefix
+data-civ-religion-religia_rzymska_kult_panstwa	data.ftl	313	c		data-civ-religion-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:31)	uncertain: dynamic prefix
+data-civ-religion-religia_sumeryjska_mezopotamska_enlil_anu	data.ftl	314	c		data-civ-religion-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:31)	uncertain: dynamic prefix
+data-unit-wojownik	data.ftl	319	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-procarz	data.ftl	320	c	test	data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-oszczepnik	data.ftl	321	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-lucznik	data.ftl	322	c	test	data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-zwiadowca	data.ftl	323	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-wlocznik	data.ftl	324	c	test	data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-wojownik_z_mieczem_i_tarcza	data.ftl	325	c	test	data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-rydwan_woly	data.ftl	326	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-konnica	data.ftl	327	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-galera	data.ftl	328	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-falanga	data.ftl	329	c	test	data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-hieros_lochos_swiety_zastep	data.ftl	330	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-hastati	data.ftl	331	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-triari	data.ftl	332	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-jezdziec_chinski	data.ftl	333	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-hu_ben_wei_gwardia_tygrysa	data.ftl	334	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-impi	data.ftl	335	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-oszczepnik_zulu_izijula	data.ftl	336	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-uthulwana_biale_tarcze	data.ftl	337	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-wojownik_z_maczuga_chaska	data.ftl	338	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-wojownik_z_toporem	data.ftl	339	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-procarz_huaracoc	data.ftl	340	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-oszczepnik_estolica	data.ftl	341	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-krolewska_gwardia	data.ftl	342	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-rydwan_konny	data.ftl	343	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-lucznik_egipski	data.ftl	344	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-rydwan_egipski	data.ftl	345	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-wojownik_z_khopesh	data.ftl	346	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-medzaj_gwardia_faraona	data.ftl	347	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-lucznik_nubijski	data.ftl	348	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-lucznik_sumeryjski	data.ftl	349	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-rydwan_sumeryjski	data.ftl	350	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-wlocznik_sumeryjski	data.ftl	351	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-gwardia_krolewska_sumeru	data.ftl	352	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-wojownik_mykenski	data.ftl	353	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-rydwan_mykenski	data.ftl	354	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-wojownik_sherden	data.ftl	355	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-halabardnik_shang	data.ftl	356	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-rydwan_shang	data.ftl	357	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-lucznik_akadyjski	data.ftl	358	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-gaesatae	data.ftl	359	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-soldurii	data.ftl	360	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-rydwan_celtycki	data.ftl	361	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-wojownik_germanski	data.ftl	362	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-berserker_germanski	data.ftl	363	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-taran	data.ftl	364	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-taran_okuty	data.ftl	365	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-katapulta	data.ftl	366	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-wieza_obleznicza	data.ftl	367	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-wojownik_tyrrenski	data.ftl	368	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-wojownik_szekelesz	data.ftl	369	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-konnica_lancowa_asyryjska	data.ftl	370	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-konnica_lucznicza_asyryjska	data.ftl	371	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-lucznik_asyryjski	data.ftl	372	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-druzynnik	data.ftl	373	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-jezdziec_z_oszczepami	data.ftl	374	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-straznik_bram_harappy	data.ftl	375	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-piechota_induska	data.ftl	376	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-garnizon_harappy	data.ftl	377	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-rydwan_kapadokijski	data.ftl	378	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-piechota_hetycka	data.ftl	379	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-gwardia_hetycka	data.ftl	380	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-gwardia_ishtar	data.ftl	381	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-wojownik_babilonski	data.ftl	382	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-piechota_neobabilonska	data.ftl	383	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-tyrski_miecznik	data.ftl	384	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-wojownik_fenicki	data.ftl	385	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-gwardia_tyrenska	data.ftl	386	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-thorakites	data.ftl	387	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-evocati	data.ftl	388	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-ibutho_z_iklwa	data.ftl	389	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-gwardzista_z_champi	data.ftl	390	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-wojownik_z_zelaznym_khopesh	data.ftl	391	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-mur_tarcz_sargonid	data.ftl	392	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix
+data-unit-miecznik_galijski	data.ftl	393	c		data-unit-* (src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49)	uncertain: dynamic prefix

@@ -134,7 +134,7 @@ export function valueUse(node, isTranslated = () => false) {
 }
 
 /** Local names under which a file calls the translators. */
-function translatorNames(sf) {
+export function translatorNames(sf) {
   const names = new Set(TRANSLATOR_NAMES);
   for (const s of sf.statements) {
     if (!ts.isImportDeclaration(s) || !/(^|\/)(i18n|i18nValues|formatPlI18n)$/.test(s.moduleSpecifier.text)) continue;
