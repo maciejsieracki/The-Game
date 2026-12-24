@@ -4,7 +4,7 @@ TEMAT: R-CLAUDE-R3D-D3-SLOTY-ZAPISU-KOMENDY-20261224
 GOAL: Powloka Tauri trzyma zapisy gry w plikach i udostepnia je komendami: lista slotow z metadanymi, zapis, odczyt, usuniecie, nowy identyfikator slotu, ostatnio grany. Reguly jak web gra/src/game/save.ts na pinie 07d2fbd72. Front ma prawdziwa usluge SaveSlotsService zamiast atrapy. Ta runda: poprawka ustalenia 1 Final Control (komendy w osobnym bloku na koncu guarded_commands) oraz czesc backendu wg dispatchu.
 
 ZMIANY/COMMIT: 8dc061b35b4ea3cecc770b74c345f492c16340cc (galaz claude-wip/d3-sloty, worktree /tmp/claude-0/s/895838939024/scratchpad/wt-sloty, baza 0d4dbe887). Commit nie jest pushowany ani scalany.
-Allowlista (zgodna z dispatchem): 
+Allowlista (zgodna z dispatchem):
 - src-tauri/src/save_slots.rs (nowy): logika na katalogu, walidacja slotu, slug 1:1 z web, meta, zapis atomowy, lista, ostatnio grany, nowy identyfikator, komendy Tauri (cienkie) z ensure_main_window.
 - src-tauri/src/save_slots_tests.rs (nowy): 20 testow na katalogach tymczasowych.
 - src-tauri/src/save_slots_slug_vectors.json (nowy, ASCII-only) + src-tauri/src/save_slots_slug_vectors.gen.mjs (generator: czyta slotSlugFromLabel z pliku save.ts na pinie 07d2fbd72 przez git show, Date.now ustalone na 1700000000000). Wygenerowany plik odtwarza sie bajt w bajt.
