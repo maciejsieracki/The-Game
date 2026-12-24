@@ -25,6 +25,7 @@
 use serde::Serialize;
 
 use super::city_attack::{CityAttack, CITY_ATTACK_EVENT};
+use super::city_panel::{CityPanelClick, CITY_PANEL_EVENT};
 use super::city_pick::{ToMain, CITY_PICK_EVENT};
 use super::siege_end::{self, SIEGE_END_EVENT};
 
@@ -55,6 +56,7 @@ pub struct StateChanged {
 pub enum MainEvent {
     CityPick(ToMain),
     CityAttack(Box<CityAttack>),
+    CityPanel(CityPanelClick),
     State(StateChanged),
     Press(MapPressed),
     SiegeEnd(siege_end::ToMain),
@@ -79,6 +81,7 @@ impl MainEvent {
         match self {
             Self::CityPick(_) => CITY_PICK_EVENT,
             Self::CityAttack(_) => CITY_ATTACK_EVENT,
+            Self::CityPanel(_) => CITY_PANEL_EVENT,
             Self::State(_) => STATE_EVENT,
             Self::Press(_) => PRESS_EVENT,
             Self::SiegeEnd(_) => SIEGE_END_EVENT,

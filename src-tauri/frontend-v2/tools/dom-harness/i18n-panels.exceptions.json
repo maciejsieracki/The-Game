@@ -1,180 +1,268 @@
 {
   "_opis": "Jawna lista znanych wyjątków harnessu i18n-panels (R-CLAUDE-D5-I18N-TEST-PL-EN). stale = polski tekst po przełączeniu na EN w scenie, której aplikacja NIE odświeża (pusty appWiring w i18n-panels-entry.ts); untranslated = polski tekst w EN po odczycie modułu (brak tłumaczenia). Każdy wpis MUSI mieć reason; wpis nie pasujący do żadnego tekstu czerwieni harness. Dopisanie wpisu = świadoma decyzja, widoczna w diffie. OGRANICZENIE: wpisy stale dla scen z pustym appWiring NIE znikają po naprawie wiringu w src/main.ts ani w src/ui — harness nie wykrywa dopisania wpięcia do sceny bez zmiany jej appWiring w i18n-panels-entry.ts (ręczna zmiana w diffie). Wpis znika (czerwieni „nie pasuje”) dopiero, gdy sam moduł przestanie pokazywać polski tekst po EN albo scena dostanie appWiring i tekst zostanie poprawnie odświeżony.",
+  "_opis_importedNotShown": "Widoki, które main.ts wczytuje, ale których gracz nie może dziś zobaczyć. importers = dokładna lista plików osiągalnych z main.ts, które importują symbol: nowy importer albo zbędny wpis czerwieni harness. Że widok nie jest wywoływany, dowodzi src/main.cityPanel.test.mjs (prawdziwy main.ts, wszystkie zakładki panelu, licznik wywołań). Gdy panel zacznie pokazywać widok: usuń wpis i jego wyjątki stale, ustaw appWiring.",
+  "importedNotShown": [
+    {
+      "scene": "hud-bottom-bar",
+      "file": "ui/bottomBarHud.ts",
+      "symbols": [
+        "createBottomBarHud"
+      ],
+      "importers": [
+        "ui/hud.ts"
+      ],
+      "reason": "Pasek dolny tworzy showHud (ui/hud.ts), którego w porcie nic nie wywołuje; panel miasta bierze z ui/hud.ts tylko setMapHudChromeSuppressed (controller/k09aWiring.ts)."
+    },
+    {
+      "scene": "city-section-title",
+      "file": "ui/cityPanel/k08b-title.ts",
+      "symbols": [
+        "appendSectionTitleWithDetails"
+      ],
+      "importers": [
+        "ui/cityPanel/k08b-purchase.ts",
+        "ui/cityPanel/k08c-podzial.ts",
+        "ui/cityPanel/k08d-religia.ts",
+        "ui/cityPanel/k08d-slider.ts",
+        "ui/cityPanel/k08d-wealth.ts",
+        "ui/cityPanel/k08e-karty-b.ts",
+        "ui/cityPanel/k08e-magazyn.ts"
+      ],
+      "reason": "Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. Nagłówek z przyciskiem „i szczegóły” rysują tylko sekcje portu K08, a panel ich nie wywołuje."
+    },
+    {
+      "scene": "city-build-list",
+      "file": "ui/cityPanel/k06b-kolejki.ts",
+      "symbols": [
+        "renderBuildList"
+      ],
+      "importers": [
+        "ui/cityPanel/k09a-rerender.ts"
+      ],
+      "reason": "Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. renderBuildList woła tylko rysowanie bez ramki (k09a-rerender.ts), a panel gracza zawsze ma ramkę."
+    },
+    {
+      "scene": "city-build-list-rival",
+      "file": "ui/cityPanel/k06b-kolejki.ts",
+      "symbols": [
+        "renderBuildList"
+      ],
+      "importers": [
+        "ui/cityPanel/k09a-rerender.ts"
+      ],
+      "reason": "Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. renderBuildList woła tylko rysowanie bez ramki (k09a-rerender.ts), a panel obcego miasta w ogóle się nie otwiera."
+    },
+    {
+      "scene": "stock-resource-labels",
+      "file": "ui/cityPanel/k04-stock.ts",
+      "symbols": [
+        "formatResourceUpkeepSummary"
+      ],
+      "importers": [
+        "ui/cityPanel/k05b-host.ts"
+      ],
+      "reason": "Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. Zestawienie surowców jest w kartach podziału i jednostek (K05B), których panel nie pokazuje."
+    },
+    {
+      "scene": "stock-resource-k05a",
+      "file": "ui/cityPanel/k05a-fundament.ts",
+      "symbols": [
+        "setK05aFromDto",
+        "stockResourceLabel"
+      ],
+      "importers": [
+        "controller/cityPanelK06bDelegates.ts"
+      ],
+      "reason": "Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. Etykiety surowców K05A czytają listy budowy i rekrutacji K06B, których panel nie pokazuje; setK05aFromDto nie jest wołane."
+    },
+    {
+      "scene": "stock-resource-building-card",
+      "file": "ui/entityCards/buildingAdapter.ts",
+      "symbols": [
+        "buildingAdapter"
+      ],
+      "importers": [
+        "ui/cityPanel/k05b-karty.ts",
+        "ui/entityCards/renderer.ts"
+      ],
+      "reason": "Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. Budynki panel pokazuje jako listę identyfikatorów, bez karty budynku."
+    }
+  ],
   "stale": [
     {
       "scene": "hud-bottom-bar",
       "text": "Nie możesz zakończyć tury: Alpha i Beta czekają na decyzję.",
-      "reason": "KLASA N: createBottomBarHud (ui/bottomBarHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Pasek dolny tworzy showHud (ui/hud.ts), którego w porcie nic nie wywołuje; panel miasta bierze z ui/hud.ts tylko setMapHudChromeSuppressed (controller/k09aWiring.ts)."
     },
     {
       "scene": "hud-bottom-bar",
       "text": "Pokaż →",
-      "reason": "KLASA N: createBottomBarHud (ui/bottomBarHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Pasek dolny tworzy showHud (ui/hud.ts), którego w porcie nic nie wywołuje; panel miasta bierze z ui/hud.ts tylko setMapHudChromeSuppressed (controller/k09aWiring.ts)."
     },
     {
       "scene": "hud-bottom-bar",
       "text": "Blokują zakończenie tury",
-      "reason": "KLASA N: createBottomBarHud (ui/bottomBarHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Pasek dolny tworzy showHud (ui/hud.ts), którego w porcie nic nie wywołuje; panel miasta bierze z ui/hud.ts tylko setMapHudChromeSuppressed (controller/k09aWiring.ts)."
     },
     {
       "scene": "hud-bottom-bar",
       "text": "Kliknij, aby przejść do pierwszej.",
-      "reason": "KLASA N: createBottomBarHud (ui/bottomBarHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Pasek dolny tworzy showHud (ui/hud.ts), którego w porcie nic nie wywołuje; panel miasta bierze z ui/hud.ts tylko setMapHudChromeSuppressed (controller/k09aWiring.ts)."
     },
     {
       "scene": "hud-bottom-bar",
       "text": "Wykonaj",
-      "reason": "KLASA N: createBottomBarHud (ui/bottomBarHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Pasek dolny tworzy showHud (ui/hud.ts), którego w porcie nic nie wywołuje; panel miasta bierze z ui/hud.ts tylko setMapHudChromeSuppressed (controller/k09aWiring.ts)."
     },
     {
       "scene": "hud-bottom-bar",
       "text": "Zakończ turę",
-      "reason": "KLASA N: createBottomBarHud (ui/bottomBarHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Pasek dolny tworzy showHud (ui/hud.ts), którego w porcie nic nie wywołuje; panel miasta bierze z ui/hud.ts tylko setMapHudChromeSuppressed (controller/k09aWiring.ts)."
     },
     {
       "scene": "hud-bottom-bar",
       "text": "Tura 12 · Year 1",
-      "reason": "KLASA N: createBottomBarHud (ui/bottomBarHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Pasek dolny tworzy showHud (ui/hud.ts), którego w porcie nic nie wywołuje; panel miasta bierze z ui/hud.ts tylko setMapHudChromeSuppressed (controller/k09aWiring.ts)."
     },
     {
       "scene": "city-list",
       "text": "Miasta",
-      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "2 miasta",
-      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "4 mieszk. · 1 kolejka w toku",
-      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "W budowie",
-      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "Garnizony",
-      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "jedn.",
-      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "3 mieszk.",
-      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "kolejka pusta",
-      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "1 mieszk.",
-      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "Kolejka pusta",
-      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "Kliknij miasto, aby wejść. ✕ lub Esc — powrót na mapę. Ponowne 🏛 — zamknij listę.",
-      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "title: Zamknij listę (Esc)",
-      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "aria-label: Zamknij listę miast",
-      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "title: Wejdź do miasta Alpha",
-      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "title: Wejdź do miasta Beta",
-      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-exit-footer",
       "text": "Wróć na mapę",
-      "reason": "KLASA N: renderCityExitFooter (ui/cityPanel/k08b-rail.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: renderCityExitFooter (ui/cityPanel/k08b-rail.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-exit-footer",
       "text": "Esc — szybkie zamknięcie",
-      "reason": "KLASA N: renderCityExitFooter (ui/cityPanel/k08b-rail.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: renderCityExitFooter (ui/cityPanel/k08b-rail.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-exit-footer",
       "text": "title: Wróć na mapę świata (Esc)",
-      "reason": "KLASA N: renderCityExitFooter (ui/cityPanel/k08b-rail.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: renderCityExitFooter (ui/cityPanel/k08b-rail.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-section-title",
       "text": "i szczegóły",
-      "reason": "KLASA N: appendSectionTitleWithDetails (ui/cityPanel/k08b-title.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. Nagłówek z przyciskiem „i szczegóły” rysują tylko sekcje portu K08, a panel ich nie wywołuje."
     },
     {
       "scene": "city-section-title",
       "text": "aria-label: Pokaż szczegóły sekcji",
-      "reason": "KLASA N: appendSectionTitleWithDetails (ui/cityPanel/k08b-title.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. Nagłówek z przyciskiem „i szczegóły” rysują tylko sekcje portu K08, a panel ich nie wywołuje."
     },
     {
       "scene": "city-build-list",
       "text": "Dostępne do budowy",
-      "reason": "KLASA N: renderBuildList (ui/cityPanel/k06b-kolejki.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. renderBuildList woła tylko rysowanie bez ramki (k09a-rerender.ts), a panel gracza zawsze ma ramkę."
     },
     {
       "scene": "city-build-list",
       "text": "Podgląd badań",
-      "reason": "KLASA N: renderBuildList (ui/cityPanel/k06b-kolejki.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. renderBuildList woła tylko rysowanie bez ramki (k09a-rerender.ts), a panel gracza zawsze ma ramkę."
     },
     {
       "scene": "city-build-list",
       "text": "(brak budynków — zbadaj technologie)",
-      "reason": "KLASA N: renderBuildList (ui/cityPanel/k06b-kolejki.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. renderBuildList woła tylko rysowanie bez ramki (k09a-rerender.ts), a panel gracza zawsze ma ramkę."
     },
     {
       "scene": "city-build-list",
       "text": "aria-label: Podgląd badań — cała epoka na dole listy",
-      "reason": "KLASA N: renderBuildList (ui/cityPanel/k06b-kolejki.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. renderBuildList woła tylko rysowanie bez ramki (k09a-rerender.ts), a panel gracza zawsze ma ramkę."
     },
     {
       "scene": "city-build-list-rival",
       "text": "Dostępne do budowy",
-      "reason": "KLASA N: renderBuildList (ui/cityPanel/k06b-kolejki.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. renderBuildList woła tylko rysowanie bez ramki (k09a-rerender.ts), a panel obcego miasta w ogóle się nie otwiera."
     },
     {
       "scene": "city-build-list-rival",
       "text": "Podgląd badań",
-      "reason": "KLASA N: renderBuildList (ui/cityPanel/k06b-kolejki.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. renderBuildList woła tylko rysowanie bez ramki (k09a-rerender.ts), a panel obcego miasta w ogóle się nie otwiera."
     },
     {
       "scene": "city-build-list-rival",
       "text": "Miasto rywala — budowa niedostępna (podgląd).",
-      "reason": "KLASA N: renderBuildList (ui/cityPanel/k06b-kolejki.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. renderBuildList woła tylko rysowanie bez ramki (k09a-rerender.ts), a panel obcego miasta w ogóle się nie otwiera."
     },
     {
       "scene": "city-build-list-rival",
       "text": "aria-label: Podgląd badań — cała epoka na dole listy",
-      "reason": "KLASA N: renderBuildList (ui/cityPanel/k06b-kolejki.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. renderBuildList woła tylko rysowanie bez ramki (k09a-rerender.ts), a panel obcego miasta w ogóle się nie otwiera."
     },
     {
       "scene": "new-game-flow",
@@ -219,87 +307,87 @@
     {
       "scene": "diplomacy-placeholder",
       "text": "Dyplomacja",
-      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "podgląd",
-      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Sparta · miasto-państwo",
-      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Wojna",
-      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Relacja: 73 · Zaufanie: 3",
-      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Hunowie",
-      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Wrogi",
-      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Relacja: 62 · Zaufanie: 12",
-      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Chińczycy",
-      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Neutralny",
-      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Relacja: 80 · Zaufanie: 50",
-      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Grecy",
-      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Przyjazny",
-      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Relacja: 105 · Zaufanie: 65",
-      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Egipcjanie",
-      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Sojusz",
-      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Relacja: 145 · Zaufanie: 90",
-      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "army-status-badges",
@@ -319,22 +407,22 @@
     {
       "scene": "stock-resource-labels",
       "text": "−3 Drewno · −2 Kamień · −1 Złoto (surowiec) · −1 Brąz · −2 Żelazo · −1 Cegła · −1 Ceramika · −1 Stal · −4 Węgiel",
-      "reason": "KLASA N: formatResourceUpkeepSummary (ui/cityPanel/k04-stock.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. Zestawienie surowców jest w kartach podziału i jednostek (K05B), których panel nie pokazuje."
     },
     {
       "scene": "stock-cost-chips",
       "text": "1 Brąz",
-      "reason": "KLASA N: buildingStockCostChipsHtml (ui/cityPanel/k04-stock.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: buildingStockCostChipsHtml (ui/cityPanel/k04-stock.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "stock-cost-chips",
       "text": "2 Cegła",
-      "reason": "KLASA N: buildingStockCostChipsHtml (ui/cityPanel/k04-stock.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: buildingStockCostChipsHtml (ui/cityPanel/k04-stock.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "stock-cost-chips",
       "text": "4 Węgiel",
-      "reason": "KLASA N: buildingStockCostChipsHtml (ui/cityPanel/k04-stock.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: buildingStockCostChipsHtml (ui/cityPanel/k04-stock.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-resource-strip",
@@ -384,17 +472,17 @@
     {
       "scene": "stock-resource-k05a",
       "text": "Brąz · Żelazo · Złoto (surowiec)",
-      "reason": "KLASA N: setK05aFromDto / stockResourceLabel (ui/cityPanel/k05a-fundament.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. Etykiety surowców K05A czytają listy budowy i rekrutacji K06B, których panel nie pokazuje; setK05aFromDto nie jest wołane."
     },
     {
       "scene": "stock-resource-empire",
       "text": "2 Brąz · 1 Żelazo",
-      "reason": "KLASA N: renderMassRecruitmentSection (ui/empireDetailPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA N: renderMassRecruitmentSection (ui/empireDetailPanel.ts) nie jest importowany w kodzie osiągalnym z src/main.ts (sam moduł jest osiągalny przez panel miasta), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "stock-resource-building-card",
       "text": "1 Brąz + 2 Żelazo — z magazynu państwa",
-      "reason": "KLASA N: buildingAdapter (ui/entityCards/buildingAdapter.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
+      "reason": "KLASA I (zaimportowany, niepokazywany; wpis importedNotShown): Panel miasta wczytuje ten moduł, ale sekcje rysuje controller/cityPanelSections.ts, bo silnik nie podaje danych tego widoku. Budynki panel pokazuje jako listę identyfikatorów, bez karty budynku."
     }
   ],
   "untranslated": []
