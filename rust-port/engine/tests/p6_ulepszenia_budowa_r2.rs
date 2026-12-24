@@ -35,11 +35,20 @@
 //! | Odmowa lasem (`bydlo` na lesie): kwalifikacja konczy sie `computeImprovementBuildImpact` (`improvement-build.ts:1089` i `:617`); galaz wplywu w `commit` nieosiagalna | `k1_bydlo_na_lesie_odrzucone_przez_kwalifikacje` |
 //! | Heks innego panstwa (bramka terytorium, komunikat webu) | `assertPlayerTerritoryForBuild` `:16607`, `:16595-16605` | `k1_heks_innego_panstwa_odrzucony_przed_mutacja` |
 //! | Klucze wycinki w toku i cofniecia docieraja do ramki przez most (`GetRenderFrame`); wpis tury wycina heks z podswietlenia | `refreshBuildHighlight` `main.ts:16351-16396`, `filterBuildHighlightHexes` `render/buildHighlight.ts:22-28`, `:16377` | `c_klucze_wycinki_i_cofniecia_docieraja_do_ramki_przez_most` |
+//! | Runda 3, zarzut 1: galezie `compute_improvement_build_impact` = None (funkcja, bez komendy) | `improvement-build.ts:617` | blokada lasu: `k1_impact_blokada_lasu_dla_kluczy_zablokowanych`; owce: `k1_impact_owce_tylko_na_wzgorzu`; oboz: `k1_impact_oboz_lowiecki_wymaga_lasu_i_tartaku`; juz stoi: `k1_impact_juz_stojace_ulepszenie_daje_none`; warstwa zywnosci: `k1_impact_warstwa_zywnosci_odrzuca_zestaw_bez_dozwolonego_ukladu`; sektor: `k1_impact_sektor_wylaczny_zdejmuje_stary_element` (galaz odmowy sektora: NIEOSIAGALNA, dowod nizej) |
+//! | Runda 3: galaz sektora wylacznego w `compute_improvement_build_impact` (`if key != DROGA && sekt exclusive && after.any(sektor)`) jest NIEOSIAGALNA: wpis tego samego sektora (inny niz `key`) jest dodawany do `removed` przez `improvements_replaced_by_build` (ta sama galaz `sekt` wylaczny), a `key` juz w `after` daje `None` wczesniej; zatem `after` nigdy nie zawiera elementu tego sektora | `improvement-build.ts:575-617` | dowod z kodu; zob. `k1_impact_sektor_wylaczny_zdejmuje_stary_element` |
+//! | Runda 3: galaz "brak danych wycinki dla tego ulepszenia" (`playable.rs`, `clearing_yield`) jest NIEOSIAGALNA przy danych pinu: `is_clearing` wymaga `typ == "wycinka"` z katalogu `data/terrain-improvements.json`; jedyny taki wpis to `wyrab`, a `clearing_yield` czyta ten sam plik i dla `wyrab` ma `wycinka` (`praca_per_tura`, `tury`) | `game/improvement-tech.ts:165,176`; dane pinu | dowod z kodu, test nieobowiazkowy |
+//! | Runda 3, zarzut 2: komunikat "ten las jest juz w wycince" (`playable.rs:3101-3103`) jest NIEOSIAGALNY przez komendy. Dowod: `build_improvement` (`playable.rs:3023-3026`) kieruje kazde powtorzenie z wpisem tury do cofniecia (`pending_improvements.has`), wiec `commit` nie widzi wpisu tego samego heksu i klucza. Bez wpisu `clearing_hex_keys` (z `hex_clearing`, `playable.rs` `improvement_turn_keys`) odrzuca heks w kwalifikatorze (`qualifies`, galaz `WYRAB`) wczesniej, z komunikatem "nie mozna tu postawic". Zapisany stan wycinki zachowuje wiec te odmowe; test `k4_zapisany_stan_wycinki_blokuje_druga_wycinke_na_heksie` asercje na osiagalny komunikat. Galaz do decyzji (usunac jako martwa albo zostawic jako obrone) | `main.ts:16651-16685` | `k4_zapisany_stan_wycinki_blokuje_druga_wycinke_na_heksie`; powtorzenie w tej turze: `build_improvement` przechodzi w cofniecie (`k3_wycinka_koszt_startu_cofniecie_plon_i_koniec_lasu`) |
+//! | Runda 3: komunikat "ulepszenie niedostepne na tym terenie" (`playable.rs`, galaz `compute` = None w `commit`) jest NIEOSIAGALNY przy spojnym stanie: `commit` dostaje ten sam `existing` co kwalifikator (`placed_improvements` buduje sie z `map.improvements`, `render_frame.rs:1504-1513`), a `create_build_request` -> `qualifies` konczy sie tym samym `compute...is_some()` (`improvement_build.rs`, koniec `qualifies`). Kwalifikator skraca przez `pending_undo` tylko dla heksu z wpisem tury, a wtedy `build_improvement` kieruje do cofniecia. Tresc galezi do decyzji (raport); sama funkcja pokryta testami `k1_impact_*` | `main.ts:16790-16797` (web: `prev.includes`) | `k1_impact_*` (funkcja) |
 
 use std::collections::BTreeSet;
 
-use civ_engine::domain::improvement_build::get_improvement_meta;
+use civ_engine::domain::improvement_build::{
+    compute_improvement_build_impact, get_improvement_meta,
+};
+use civ_engine::domain::improvements::TerrainType;
 use civ_engine::domain::playable::{PlayableCity, PlayableTerrain};
+use civ_engine::domain::start_position::Overlay;
 use civ_engine::{CityId, PlayableGame, PlayerId, PositionDto, StartGameParams};
 use serde_json::Value;
 
@@ -1199,5 +1208,120 @@ fn k1_owce_na_rownine_odrzucone_przez_teren() {
         q,
         r,
         "nie mozna tu postawic tego ulepszenia",
+    );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Poprawki obrony, runda 3 (zarzuty 1-3): galezie `compute_improvement_build_impact` = None testowane na funkcji.
+// Galezie nieosiagalne przez komendy (sektor, "ten las jest juz w wycince", "ulepszenie niedostepne", "brak danych
+// wycinki") maja dowod z kodu w naglowku tabeli, bez testu komendowego.
+// ---------------------------------------------------------------------------------------------
+
+/// Wywolanie `compute_improvement_build_impact` z listą `existing` (kolejnosc jak w `hex_layers`); zwraca zdjęte
+/// warstwy (`removed_improvements`) albo `None` = twarda blokada.
+fn impact(
+    key: &str,
+    teren: TerrainType,
+    nakladka: Overlay,
+    existing: &[&str],
+) -> Option<Vec<String>> {
+    let existing: Vec<String> = existing.iter().map(|s| (*s).to_owned()).collect();
+    compute_improvement_build_impact(key, teren, nakladka, &existing)
+        .map(|impact| impact.removed_improvements)
+}
+
+/// Zarzut 1 (runda 3), galaz blokady lasu (`is_improvement_blocked_on_forest`, `las.zablokowane`). Przez komende
+/// galaz nie dochodzi: `qualifies` konczy sie tym samym `compute...is_some()` i odrzuca wczesniej. Test pokrywa
+/// funkcje. Kontrola: `tartak` (z `las.wspolistnieje`) na tym samym lesie przechodzi.
+#[test]
+fn k1_impact_blokada_lasu_dla_kluczy_zablokowanych() {
+    for key in ["farma", "irygacja", "bydlo", "owce", "tarasy"] {
+        assert_eq!(
+            impact(key, TerrainType::Rownina, Overlay::Las, &[]),
+            None,
+            "{key} na lesie powinno byc zablokowane"
+        );
+    }
+    assert_eq!(
+        impact("tartak", TerrainType::Rownina, Overlay::Las, &[]),
+        Some(Vec::new())
+    );
+}
+
+/// Zarzut 1 (runda 3), galaz owiec (`is_owce_base_terrain`, web `isOwceBaseTerrain` `:513`): owce tylko na wzgorzu
+/// (nakladka pusta albo zloze owiec). Kontrola: wzgorze przechodzi.
+#[test]
+fn k1_impact_owce_tylko_na_wzgorzu() {
+    assert_eq!(
+        impact("owce", TerrainType::Rownina, Overlay::Brak, &[]),
+        None
+    );
+    assert_eq!(impact("owce", TerrainType::Gory, Overlay::Brak, &[]), None);
+    assert!(impact("owce", TerrainType::Wzgorza, Overlay::Brak, &[]).is_some());
+    assert!(impact("owce", TerrainType::Wzgorza, Overlay::ZlozeOwiec, &[]).is_some());
+}
+
+/// Zarzut 1 (runda 3), galezie oboz lowiecki (web `:617`): poza lasem i bez tartaku -> `None`. Kontrola: las
+/// z tartakiem przechodzi.
+#[test]
+fn k1_impact_oboz_lowiecki_wymaga_lasu_i_tartaku() {
+    assert_eq!(
+        impact(
+            "oboz_lowiecki",
+            TerrainType::Rownina,
+            Overlay::Brak,
+            &["tartak"]
+        ),
+        None
+    );
+    assert_eq!(
+        impact("oboz_lowiecki", TerrainType::Rownina, Overlay::Las, &[]),
+        None
+    );
+    assert!(impact(
+        "oboz_lowiecki",
+        TerrainType::Rownina,
+        Overlay::Las,
+        &["tartak"]
+    )
+    .is_some());
+}
+
+/// Zarzut 1 (runda 3), galaz "juz stoi" w funkcji: warstwa tego samego klucza zostaje w `after`, wiec `None`.
+#[test]
+fn k1_impact_juz_stojace_ulepszenie_daje_none() {
+    assert_eq!(
+        impact("farma", TerrainType::Rownina, Overlay::Brak, &["farma"]),
+        None
+    );
+}
+
+/// Zarzut 1 (runda 3), galaz warstwy zywnosci (web `canAddFoodLayer` `:808`): farma przy irygacji i bydle (dwie
+/// warstwy) nie ma dozwolonego ukladu -> `None`. Kontrola: farma przy samej irygacji przechodzi.
+#[test]
+fn k1_impact_warstwa_zywnosci_odrzuca_zestaw_bez_dozwolonego_ukladu() {
+    assert_eq!(
+        impact(
+            "farma",
+            TerrainType::Rownina,
+            Overlay::Brak,
+            &["irygacja", "bydlo"]
+        ),
+        None
+    );
+    assert_eq!(
+        impact("farma", TerrainType::Rownina, Overlay::Brak, &["irygacja"]),
+        Some(Vec::new())
+    );
+}
+
+/// Zarzut 1 (runda 3), sektor wylaczny (`militaria`): posterunek zdejmuje fort z tego samego sektora. Odmowa
+/// sektorowa w funkcji jest nieosiagalna (dowod w naglowku, wiersz "galaz sektora wylacznego"), wiec test pokrywa
+/// zdejmowanie, a nie odmowe.
+#[test]
+fn k1_impact_sektor_wylaczny_zdejmuje_stary_element() {
+    assert_eq!(
+        impact("posterunek", TerrainType::Rownina, Overlay::Brak, &["fort"]),
+        Some(vec!["fort".to_owned()])
     );
 }
