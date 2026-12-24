@@ -724,10 +724,20 @@ fn a_new_session_closes_a_paused_battle() {
     w.battle_key("p");
     w.frame(16.7);
     assert!(w.open());
+    // In the middle of a drag of the field.
+    w.input(json!({ "kind": "mouseDown", "button": 0, "x": 240, "y": 150 }));
+    w.input(json!({ "kind": "mouseMove", "x": 200, "y": 150 }));
     let generation = new_session(&w.engine);
     w.cmd(LoopCmd::SessionChanged { generation });
     assert_eq!(w.frame(16.7), FramePlan::Reload { generation });
     assert!(!w.open());
+    let map = w.rig.focus_state();
+    for x in [100, 50, 10] {
+        w.input(json!({ "kind": "mouseMove", "x": x, "y": 150 }));
+    }
+    w.frame(16.7);
+    assert_eq!(w.rig.focus_state(), map, "the drag went on on the new map");
+    w.input(json!({ "kind": "mouseRelease", "button": 0, "x": 10, "y": 150 }));
     assert_eq!(w.errors, Vec::<String>::new());
     w.assert_told(0);
     w.assert_map_is_back();
@@ -1217,6 +1227,91 @@ fn only_a_press_on_the_map_is_told_around_a_battle() {
     w.assert_map_is_back();
 }
 
+/// The mouse in the storm the engine runs: every button drags the field and the
+/// wheel zooms while it runs and in a pause, at any speed. The end screen
+/// covers the page in the web, so after the fight there is no new gesture; a
+/// drag that has begun goes on until its release.
+#[test]
+fn the_mouse_moves_the_camera_of_a_running_storm() {
+    let mut w = Window::new(catapult());
+    w.main = MainWindow::Shows;
+    let map = w.rig.focus_state();
+    w.ui(START);
+    w.frame(16.7);
+    let camera = |w: &mut Window| *test_battle(&mut w.world).camera().expect("battle");
+    let mouse = |w: &mut Window, kind: &str, button: u8, x: f64| {
+        w.input(json!({ "kind": kind, "button": button, "x": x, "y": 150.0 }));
+    };
+    let to = |w: &mut Window, x: f64| w.input(json!({ "kind": "mouseMove", "x": x, "y": 150.0 }));
+    let wheel = |w: &mut Window, delta: f64| {
+        w.input(json!({ "kind": "wheel", "x": 240.0, "y": 150.0, "deltaY": delta }));
+    };
+    // `:12286-12288`: `dx * camDist * 1.2 / clientHeight`.
+    let drags = |w: &mut Window, phase: &str| {
+        for button in [0, 1, 2] {
+            let before = camera(w);
+            mouse(w, "mouseDown", button, 240.0);
+            to(w, 230.0);
+            let moved = camera(w).target.x - before.target.x;
+            let web = 10.0 * before.dist * 1.2 / 300.0;
+            assert!(
+                (moved - web).abs() < 1e-9,
+                "{phase} {button}: {moved} {web}"
+            );
+            assert_eq!(w.frame(16.7), FramePlan::Redraw, "{phase} {button}");
+            to(w, 240.0);
+            mouse(w, "mouseRelease", button, 240.0);
+        }
+        let before = camera(w).dist_target;
+        wheel(w, -100.0);
+        let web = before * (-0.12_f64).exp();
+        assert!((camera(w).dist_target - web).abs() < 1e-9, "{phase}");
+        for _ in 0..60 {
+            w.frame(16.7);
+        }
+        assert!((camera(w).dist - web).abs() < 1e-9, "{phase}: zoomed");
+    };
+    drags(&mut w, "running");
+    w.battle_key("v");
+    drags(&mut w, "faster");
+    w.battle_key("p");
+    w.frame(16.7);
+    drags(&mut w, "paused");
+    w.battle_key("p");
+
+    mouse(&mut w, "mouseDown", 0, 240.0);
+    w.ui(EngineCommand::SkipSiegeBattle);
+    w.frame(16.7);
+    w.frame(16.7);
+    assert!(w.last_frame().finished);
+    let before = camera(&mut w);
+    to(&mut w, 230.0);
+    let dragged = camera(&mut w);
+    assert!(dragged.target.x > before.target.x, "the drag goes on");
+    mouse(&mut w, "mouseRelease", 0, 230.0);
+    for button in [0, 1, 2] {
+        mouse(&mut w, "mouseDown", button, 240.0);
+        to(&mut w, 100.0);
+        mouse(&mut w, "mouseRelease", button, 100.0);
+        wheel(&mut w, 100.0);
+        w.frame(16.7);
+        assert_eq!(camera(&mut w), dragged, "under the end screen");
+    }
+    // The screen is closed with a button down: the map does not move.
+    mouse(&mut w, "mouseDown", 0, 240.0);
+    w.close_screen();
+    w.frame(16.7);
+    w.frame(16.7);
+    assert!(!w.open());
+    to(&mut w, 100.0);
+    to(&mut w, 50.0);
+    w.frame(16.7);
+    assert_eq!(w.rig.focus_state(), map);
+    mouse(&mut w, "mouseRelease", 0, 50.0);
+    assert_eq!(w.errors, Vec::<String>::new());
+    w.assert_map_is_back();
+}
+
 /// The storms of `testdata/siege-end.json`: won, lost and a draw at the round
 /// cap (no machine, the wall stands).
 fn end_scenes() -> [(&'static str, PlayableGame); 3] {
@@ -1529,6 +1624,43 @@ fn battle_keys_do_what_the_fixture_says() {
         .state()
         .selected_unit_id;
     assert_eq!(selected, Some(ANCHOR), "Escape reached the map");
+}
+
+/// The battle keys of `testdata/key-layouts.json` (see `battle_camera.rs`).
+#[test]
+fn keyboard_layouts_work_the_battle_keys_like_the_web() {
+    let layouts: Vec<Value> =
+        serde_json::from_str(include_str!("testdata/key-layouts.json")).expect("fixture");
+    let mut w = Window::new(catapult());
+    w.ui(START);
+    w.frame(16.0);
+    let look = |w: &mut Window| {
+        let a = w.active();
+        (a.clock.speed_idx(), a.bars_visible, a.clock.paused())
+    };
+    let mut acted = 0;
+    for step in layouts
+        .iter()
+        .flat_map(|l| l["steps"].as_array().expect("steps"))
+    {
+        let (idx, bars, paused) = look(&mut w);
+        for sent in step["sent"].as_array().expect("sent") {
+            if MapKey::from_payload(WINDOW_LABEL, sent).is_none() {
+                w.input(sent.clone());
+            }
+        }
+        w.frame(16.0);
+        let acts = |name: &str| {
+            let acts = step["acts"].as_array();
+            acts.is_some_and(|a| a.iter().any(|x| x == name))
+        };
+        let speed = idx + usize::from(acts("speed"));
+        let want = (speed, bars != acts("bars"), paused != acts("pause"));
+        assert_eq!(look(&mut w), want, "{step}");
+        acted += usize::from(look(&mut w) != (idx, bars, paused));
+    }
+    assert_eq!(acted, 8);
+    assert_eq!(w.errors, Vec::<String>::new());
 }
 
 /// Cost of the battle (`--ignored --nocapture`): the time the window holds the

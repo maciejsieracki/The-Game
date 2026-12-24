@@ -1,0 +1,467 @@
+{
+  "wersja": 1,
+  "opis": "Mapa plik -> bramki dla tools/bramki-przed-push.mjs. Czytana przez skrypt i przez test tools/bramki-przed-push.test.mjs. Bramka bez powiazania z regula, crate albo workflow jest bledem testu. Kazdy workflow z .github/workflows ma wpis w sekcji workflowy: lokalne bramki albo jawny powod tylko-CI.",
+  "bramki": {
+    "bramki-testy": {
+      "opis": "Testy samego skryptu bramek i jego mapy",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/bramki-przed-push.test.mjs"]]
+    },
+    "git-diff-check": {
+      "opis": "Biale znaki i konflikty w zmianach wzgledem bazy (git diff --check)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["git", "diff", "--check", "{BAZA}"]]
+    },
+    "i18n-kod-en": {
+      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb warn; sprawdza zacommitowane linie do HEAD)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "warn", "--base", "{BAZA}"]]
+    },
+    "i18n-kod-en-testy": {
+      "opis": "Testy skryptu sprawdzajacego nowy kod po angielsku",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/i18n/check-new-code-en.test.mjs"]]
+    },
+    "actionlint": {
+      "opis": "Skladnia wszystkich workflow w .github/workflows (actionlint.yml)",
+      "szybka": true,
+      "katalog": ".",
+      "narzedzia": ["actionlint", "shellcheck"],
+      "polecenia": [["actionlint", "-no-color"]]
+    },
+    "cargo-locked": {
+      "opis": "Kazde polecenie cargo w workflow ma --locked, Cargo.lock aktualny (cargo-locked.yml)",
+      "szybka": true,
+      "katalog": ".",
+      "narzedzia": ["cargo"],
+      "polecenia": [
+        ["node", "--test", "tools/cargo-locked-check.test.mjs"],
+        ["node", "tools/cargo-locked-check.mjs"]
+      ]
+    },
+    "apt-install-test": {
+      "opis": "Skrypty instalacji pakietow CI na atrapach (actionlint.yml)",
+      "szybka": true,
+      "katalog": ".",
+      "narzedzia": ["shellcheck"],
+      "polecenia": [
+        ["shellcheck", ".github/scripts/apt-install.sh", ".github/scripts/playwright-deps.sh", ".github/scripts/apt-install.test.sh"],
+        ["bash", ".github/scripts/apt-install.test.sh"]
+      ]
+    },
+    "msrv-spojnosc": {
+      "opis": "Rust toolchain pins: MSRV jobs on the common MSRV, every other job on the CI Rust version, no moving channel, cargo only after an install step (msrv.yml, cargo-locked.yml)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/msrv-spojnosc.test.mjs"], ["node", "tools/msrv-spojnosc.mjs"]]
+    },
+    "cargo-lock-wersje": {
+      "opis": "Spojnosc wersji wspolnych zaleznosci w Cargo.lock (tauri-windows-check.yml)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [
+        ["node", "--test", "tools/cargo-lock-wersje.test.mjs"],
+        ["node", "tools/cargo-lock-wersje.mjs"]
+      ]
+    },
+    "rust-lint-coverage": {
+      "opis": "Pokrycie fmt i clippy dla sledzonych Cargo.toml (rust-lint.yml, straznik)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [
+        ["node", "--test", "tools/rust-lint-coverage.test.mjs"],
+        ["node", "tools/rust-lint-coverage.mjs"]
+      ]
+    },
+    "bridge-contract-engine": {
+      "opis": "Test kontraktu mostu: rust-port/engine/tests/bridge_contract.rs (include_str! na src-tauri/src/lib.rs)",
+      "szybka": true,
+      "katalog": "rust-port/engine",
+      "cargo": true,
+      "polecenia": [["cargo", "test", "--locked", "--test", "bridge_contract"]]
+    },
+    "frontend-v2-typecheck": {
+      "opis": "Typecheck frontendu v2 (wymaga node_modules: npm ci w src-tauri/frontend-v2)",
+      "szybka": true,
+      "katalog": "src-tauri/frontend-v2",
+      "narzedzia": ["npm"],
+      "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
+      "polecenia": [["npm", "run", "typecheck"]]
+    },
+    "bridge-contract-cjs": {
+      "opis": "Kontrakt mostu w JS: tests/bridge_contract.cjs (kompiluje probe powloki Tauri, ok. 20 min)",
+      "szybka": false,
+      "katalog": ".",
+      "cargo": true,
+      "polecenia": [["node", "tests/bridge_contract.cjs"]]
+    },
+    "engine-clippy": {
+      "opis": "fmt i clippy -D warnings silnika (rust-engine.yml)",
+      "szybka": false,
+      "katalog": "rust-port/engine",
+      "cargo": true,
+      "polecenia": [
+        ["cargo", "fmt", "--all", "--", "--check"],
+        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"]
+      ]
+    },
+    "engine-testy": {
+      "opis": "Wszystkie testy silnika, w tym parity_suite (rust-engine.yml; dlugie)",
+      "szybka": false,
+      "katalog": "rust-port/engine",
+      "cargo": true,
+      "polecenia": [["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]]
+    },
+    "view-model-clippy": {
+      "opis": "fmt i clippy -D warnings view-model (rust-lint.yml)",
+      "szybka": false,
+      "katalog": "rust-port/view-model",
+      "cargo": true,
+      "polecenia": [
+        ["cargo", "fmt", "--all", "--", "--check"],
+        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"]
+      ]
+    },
+    "client-clippy": {
+      "opis": "fmt i clippy -D warnings client (rust-lint.yml)",
+      "szybka": false,
+      "katalog": "rust-port/client",
+      "cargo": true,
+      "polecenia": [
+        ["cargo", "fmt", "--all", "--", "--check"],
+        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"]
+      ]
+    },
+    "i18n-clippy": {
+      "opis": "fmt i clippy -D warnings i18n (rust-engine.yml, job i18n; argumenty clippy w kolejnosci z CI)",
+      "szybka": false,
+      "katalog": "rust-port/i18n",
+      "cargo": true,
+      "polecenia": [
+        ["cargo", "fmt", "--all", "--", "--check"],
+        ["cargo", "clippy", "--all-targets", "--locked", "--", "-D", "warnings"]
+      ]
+    },
+    "i18n-testy": {
+      "opis": "Testy i18n (locales/ wbudowane przez include_str!)",
+      "szybka": false,
+      "katalog": "rust-port/i18n",
+      "cargo": true,
+      "polecenia": [["cargo", "test", "--locked", "--all-targets"]]
+    },
+    "renderer-clippy": {
+      "opis": "fmt i clippy -D warnings renderera, takze z cecha gpu (rust-renderer.yml)",
+      "szybka": false,
+      "katalog": "rust-port/renderer",
+      "cargo": true,
+      "polecenia": [
+        ["cargo", "fmt", "--all", "--", "--check"],
+        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"],
+        ["cargo", "clippy", "--locked", "--all-targets", "--features", "gpu", "--", "-D", "warnings"]
+      ]
+    },
+    "engine-inputs-clippy": {
+      "opis": "fmt i clippy -D warnings web_compare/engine_inputs (rust-lint.yml, job web-compare-engine-inputs; osobny workspace z path-dep na civ-engine)",
+      "szybka": true,
+      "katalog": "rust-port/renderer/tools/web_compare/engine_inputs",
+      "cargo": true,
+      "polecenia": [
+        ["cargo", "fmt", "--all", "--", "--check"],
+        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"]
+      ]
+    },
+    "renderer-testy": {
+      "opis": "Testy renderera (rust-renderer.yml; dlugie)",
+      "szybka": false,
+      "katalog": "rust-port/renderer",
+      "cargo": true,
+      "polecenia": [["cargo", "test", "--locked", "--all-targets"]]
+    },
+    "src-tauri-clippy": {
+      "opis": "fmt i clippy -D warnings powloki Tauri, takze z cecha gpu3d (rust-lint.yml; wymaga bibliotek GTK/WebKit na Linuksie). CI buduje frontend (npm run build) przed clippy: lokalnie wymagany jest src-tauri/frontend-v2/dist",
+      "szybka": false,
+      "katalog": "src-tauri",
+      "cargo": true,
+      "wymagaSciezek": ["src-tauri/frontend-v2/dist"],
+      "polecenia": [
+        ["cargo", "fmt", "--all", "--", "--check"],
+        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"],
+        ["cargo", "clippy", "--locked", "--all-targets", "--features", "gpu3d", "--", "-D", "warnings"]
+      ]
+    }
+  },
+  "reguly": [
+    {
+      "opis": "git diff --check dla kazdej zmiany",
+      "ogolna": true,
+      "wzorce": ["**"],
+      "bramki": ["git-diff-check"]
+    },
+    {
+      "opis": "nowy kod po angielsku (code-language.yml)",
+      "ogolna": true,
+      "wzorce": ["rust-port/**", "src-tauri/**", "tools/**", ".github/**"],
+      "bramki": ["i18n-kod-en"]
+    },
+    {
+      "opis": "testy skryptu i18n (code-language.yml)",
+      "wzorce": ["tools/i18n/**"],
+      "bramki": ["i18n-kod-en-testy"]
+    },
+    {
+      "opis": "skladnia workflow (actionlint.yml)",
+      "wzorce": [".github/**"],
+      "bramki": ["actionlint"]
+    },
+    {
+      "opis": "--locked i spojnosc Cargo.lock (cargo-locked.yml)",
+      "wzorce": ["**/Cargo.toml", "**/Cargo.lock", ".github/workflows/**", "tools/cargo-locked-check*.mjs"],
+      "bramki": ["cargo-locked"]
+    },
+    {
+      "opis": "skrypty instalacji pakietow CI (actionlint.yml)",
+      "wzorce": [".github/scripts/apt-install*.sh", ".github/scripts/playwright-deps.sh"],
+      "bramki": ["apt-install-test"]
+    },
+    {
+      "opis": "common MSRV and CI Rust version in every workflow (msrv.yml, cargo-locked.yml)",
+      "wzorce": ["**/Cargo.toml", "tools/msrv-spojnosc*.mjs", ".github/workflows/**"],
+      "bramki": ["msrv-spojnosc"]
+    },
+    {
+      "opis": "spojnosc wersji w Cargo.lock (tauri-windows-check.yml)",
+      "wzorce": ["**/Cargo.toml", "**/Cargo.lock", "tools/cargo-lock-wersje*.mjs"],
+      "bramki": ["cargo-lock-wersje"]
+    },
+    {
+      "opis": "straznik pokrycia fmt/clippy (rust-lint.yml)",
+      "wzorce": ["**/Cargo.toml", "tools/rust-lint-coverage*.mjs", ".github/workflows/**"],
+      "bramki": ["rust-lint-coverage"]
+    },
+    {
+      "opis": "kontrakt mostu: src-tauri/src/lib.rs jest czytany przez bridge_contract.rs (include_str!)",
+      "wzorce": ["src-tauri/src/lib.rs"],
+      "bramki": ["bridge-contract-engine"]
+    },
+    {
+      "opis": "frontend v2 (bridge-contract.yml, frontend-v2.yml)",
+      "wzorce": ["src-tauri/frontend-v2/**"],
+      "bramki": ["frontend-v2-typecheck"]
+    },
+    {
+      "opis": "kontrakt mostu w JS (bridge-contract.yml)",
+      "wzorce": ["tests/bridge_contract.cjs", "tests/frontend_contract.cjs"],
+      "bramki": ["bridge-contract-cjs"]
+    },
+    {
+      "opis": "bridge-contract.yml uruchamia kontrakt mostu w JS dla tych sciezek (dlugi; CI robi to samo)",
+      "wzorce": [
+        "src-tauri/**",
+        "rust-port/engine/**",
+        "rust-port/view-model/**",
+        "rust-port/client/**",
+        "rust-port/renderer/**",
+        "rust-port/i18n/**",
+        "locales/**"
+      ],
+      "bramki": ["bridge-contract-cjs"]
+    },
+    {
+      "opis": "frontend-v2.yml: dane testow i ui-params czytane przez harness i typecheck frontendu v2",
+      "wzorce": [
+        "src-tauri/src/gpu3d/testdata/ui-focus.json",
+        "src-tauri/src/gpu3d/testdata/main-keys.json",
+        "src-tauri/src/gpu3d/testdata/map3d-input.json",
+        "rust-port/engine/data/ui-params.json",
+        "rust-port/engine/data/terrain-improvements.json"
+      ],
+      "bramki": ["frontend-v2-typecheck"]
+    },
+    {
+      "opis": "rust-engine.yml: zmiana i18n uruchamia job silnika (testy i clippy) obok joba civ-i18n",
+      "wzorce": ["rust-port/i18n/**"],
+      "bramki": ["engine-clippy", "engine-testy"]
+    },
+    {
+      "opis": "locales/ jest wbudowane w i18n i w frontend (locales/** w workflow)",
+      "wzorce": ["locales/**"],
+      "bramki": ["i18n-testy", "frontend-v2-typecheck"]
+    },
+    {
+      "opis": "testy skryptu bramek i jego mapy",
+      "wzorce": ["tools/bramki-przed-push*"],
+      "bramki": ["bramki-testy"]
+    }
+  ],
+  "pozaCrate": ["src-tauri/frontend-v2/**"],
+  "crate": {
+    "rust-port/engine": {
+      "bramki": ["bridge-contract-engine", "engine-clippy", "engine-testy"]
+    },
+    "rust-port/view-model": {
+      "bramki": ["view-model-clippy"]
+    },
+    "rust-port/client": {
+      "bramki": ["client-clippy"]
+    },
+    "rust-port/i18n": {
+      "bramki": ["i18n-clippy", "i18n-testy"]
+    },
+    "rust-port/renderer": {
+      "bramki": ["renderer-clippy", "renderer-testy"]
+    },
+    "rust-port/renderer/tools/web_compare/engine_inputs": {
+      "bramki": ["engine-inputs-clippy"]
+    },
+    "rust-port/spike-gpu-embed": {
+      "bramki": [],
+      "powod": "Spike poza workflow z zakresu galezi; brak bramki lokalnej."
+    },
+    "src-tauri": {
+      "bramki": ["src-tauri-clippy"]
+    }
+  },
+  "workflowy": {
+    "actionlint.yml": {
+      "lokalne": ["actionlint", "apt-install-test"]
+    },
+    "bridge-contract.yml": {
+      "lokalne": ["bridge-contract-engine", "bridge-contract-cjs", "apt-install-test"],
+      "wyjatki": {
+        "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; kontrakt mostu uruchamia CI.",
+        "sciezki": [".github/workflows/bridge-contract.yml"]
+      }
+    },
+    "cargo-locked.yml": {
+      "lokalne": ["cargo-locked", "msrv-spojnosc"]
+    },
+    "code-language.yml": {
+      "lokalne": ["i18n-kod-en", "i18n-kod-en-testy", "bramki-testy"],
+      "rozbieznosci": [
+        {
+          "wzorzec": "node tools/i18n/check-new-code-en.mjs --mode warn",
+          "powod": "CI podaje baze PR/push, fallback, domyslna galaz i kandydatow galezi (zmienne GitHub); lokalnie ta sama bramka z --base <merge-base>."
+        }
+      ]
+    },
+    "frontend-v2.yml": {
+      "lokalne": ["frontend-v2-typecheck"],
+      "rozbieznosci": [
+        {
+          "wzorzec": "node --test \"${files[@]}\"",
+          "powod": "Testy *.test.mjs frontendu v2 w src/ i tools/ uruchamia tylko CI (wymagaja npm ci); lokalnie jest typecheck (frontend-v2-typecheck)."
+        }
+      ],
+      "tylkoCI": "Harness mapa-duza i newgame wymaga Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH) oraz npm ci; lokalnie nie ma gwarancji srodowiska.",
+      "wyjatki": {
+        "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; harness i typecheck uruchamia CI.",
+        "sciezki": [".github/workflows/frontend-v2.yml"]
+      }
+    },
+    "rust-engine.yml": {
+      "lokalne": ["engine-clippy", "engine-testy", "i18n-clippy", "i18n-testy"],
+      "rozbieznosci": [
+        {
+          "wzorzec": "cargo test --locked --test parity_suite",
+          "powod": "Osobny krok CI (job linux i windows) dla parity_suite; lokalnie ten cel jest w engine-testy (--all-targets)."
+        },
+        {
+          "wzorzec": "cargo bench --locked --bench engine_modules --no-run",
+          "powod": "Kompilacja benchmarku silnika w CI; lokalnie nie uruchamiana (czas, bez wyniku testu)."
+        },
+        {
+          "wzorzec": "cargo test --locked --release --bench engine_modules",
+          "powod": "Pomiar benchmarku w release (wynik zalezy od maszyny); tylko CI."
+        },
+        {
+          "wzorzec": "cargo fmt -- --check",
+          "powod": "Job i18n w CI sprawdza fmt bez --all (jeden crate, te same pliki co fmt --all w i18n-clippy)."
+        },
+        {
+          "wzorzec": "cargo test --locked --no-fail-fast",
+          "powod": "Job i18n w CI bez --all-targets; lokalnie i18n-testy uruchamia --all-targets, czyli szerzej."
+        }
+      ],
+      "tylkoCI": "Job Windows (parity natywna) wymaga runnera Windows.",
+      "wyjatki": {
+        "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; joby silnika i i18n uruchamia CI.",
+        "sciezki": [".github/workflows/rust-engine.yml"]
+      }
+    },
+    "rust-lint.yml": {
+      "lokalne": ["view-model-clippy", "client-clippy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage", "apt-install-test"]
+    },
+    "rust-renderer.yml": {
+      "lokalne": ["renderer-clippy", "renderer-testy", "apt-install-test"],
+      "rozbieznosci": [
+        {
+          "wzorzec": "cargo test --locked --all-targets --features gpu",
+          "powod": "Testy gpu na Mesa lavapipe, szeregowo, z guardem SKIPPED w CI (job linux i msrv na Rust 1.88); lokalnie brak gwarancji adaptera, SKIPPED przeszedlby jako zielone. Robi CI."
+        }
+      ],
+      "tylkoCI": "Krok web_compare (tools/web_compare/build-web.sh, check-reference.sh) wymaga zbudowanej strony web."
+    },
+    "tauri-gpu3d.yml": {
+      "lokalne": [],
+      "tylkoCI": "Testy gpu3d i e2e Tauri wymagaja GPU i uruchomienia powloki; robi to CI."
+    },
+    "tauri-windows.yml": {
+      "lokalne": [],
+      "tylkoCI": "Budowa MSI/NSIS na Windows przy pushu na autobot/real24-staging; robi to CI."
+    },
+    "msrv.yml": {
+      "lokalne": ["msrv-spojnosc", "apt-install-test"],
+      "rozbieznosci": [
+        {
+          "wzorzec": "cargo check --locked",
+          "powod": "cargo check na toolchainie 1.88 (tylko CI): lokalnie zwykle nie ma tej wersji Rust (patrz tylkoCI i wyjatki)."
+        }
+      ],
+      "tylkoCI": "cargo check --locked na Rust 1.88 dla wszystkich crate'ow; wymaga osobnego toolchaina, robi CI.",
+      "wyjatki": {
+        "powod": "Kod i dane kompilowane na Rust 1.88 tylko w CI; lokalnie brak bramki na tej wersji.",
+        "sciezki": [
+          "rust-port/engine/**",
+          "rust-port/client/**",
+          "rust-port/view-model/**",
+          "rust-port/i18n/**",
+          "rust-port/renderer/**",
+          "src-tauri/**",
+          "**/Cargo.lock"
+        ]
+      }
+    },
+    "tauri-windows-check.yml": {
+      "lokalne": ["cargo-lock-wersje"],
+      "rozbieznosci": [
+        {
+          "wzorzec": "cargo check --locked",
+          "powod": "cargo check na runnerze Windows (windows-latest), tylko CI; lokalnie niedostepne (patrz tylkoCI i wyjatki)."
+        }
+      ],
+      "tylkoCI": "cargo check --locked na runnerze Windows (windows-latest); lokalnie niedostepne.",
+      "wyjatki": {
+        "powod": "Kod i dane kompilowane tylko przez cargo check na Windows (CI); lokalnie brak bramki, sprawdza to CI.",
+        "sciezki": [
+          ".github/workflows/tauri-windows-check.yml",
+          "src-tauri/src/**",
+          "src-tauri/build.rs",
+          "src-tauri/tauri.conf.json",
+          "src-tauri/capabilities/**",
+          "rust-port/client/src/**",
+          "rust-port/engine/src/**",
+          "rust-port/engine/data/**",
+          "rust-port/renderer/src/**",
+          "rust-port/renderer/assets/**",
+          "rust-port/view-model/src/**",
+          "rust-port/i18n/src/**",
+          "locales/**"
+        ]
+      }
+    }
+  }
+}

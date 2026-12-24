@@ -78,6 +78,10 @@ name = "p6_combat_nan_inf"
 path = "tests/p6_combat_nan_inf.rs"
 
 [[test]]
+name = "p6_d4_biome_stats"
+path = "tests/p6_d4_biome_stats.rs"
+
+[[test]]
 name = "p6_d4_deposit_stats"
 path = "tests/p6_d4_deposit_stats.rs"
 

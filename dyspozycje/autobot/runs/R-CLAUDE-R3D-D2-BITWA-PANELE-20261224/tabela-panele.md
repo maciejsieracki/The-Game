@@ -24,7 +24,7 @@ Web: pin `07d2fbd72`, `gra/src/battle/battleScene.ts` (skrót BS), `gra/src/main
 | – ikona klasy | BS:17486 | jw. | konnica / dystans / wręcz | `SetupUnit::is_mounted`, `is_primary_ranged`, `ranged` (`battle_setup_units.rs:124`) | ZROBIONE |
 | – nazwa oddziału | BS:17595 (`bu.nazwa`) | jw. | typ; dla wodza tytuł | `setup.units[].modelName` = typ | ZROBIONE; RÓŻNICA dla wodza: typ zamiast tytułu, bo `nazwa` nie wychodzi z `battle_setup` (K5) |
 | – nazwa cywilizacji strony | WM:36576 `civLabelForOwner` | jw. | etykieta właściciela | gracz: `params.civ_id` → `civs.json`; pozostali: `PlayableState.owner_labels`; bez etykiety „Gracz” / „Przeciwnik” jak BS:2736 | ZROBIONE |
-| – wynik przy remisie | BS:10437-10443 | remis | – | – | RÓŻNICA świadoma: web pisze „zwycięstwo <wróg>” i zaznacza wroga jako zwycięzcę; port pisze „remis” (K6) |
+| – wynik przy remisie | BS:10437-10443 | remis | `winner`, strona gracza | akcja `End { winner }`, `setup.playerSide` | ZROBIONE, zgodne z web: „zwycięstwo <wróg>”, wróg zaznaczony jako zwycięzca. Decyzja właściciela z 2026-12-24 ([dispatch D2-61](../R-CLAUDE-R3D-D2-BITWA-REMIS-TEKST-20261224/00-dispatch.md)) (K6) |
 | Podsumowanie na mapie | `showPostBattleSummary`, WM:33697-33759 | po „Powrocie”, szturm gracza | składy przed i po, łup, teren, portrety, epoki | częściowo: `SiegeBattleResultDto.hp/removed_unit_ids`; brak łupu, terenu, epok i portretów stron | RÓŻNICA: nie pokazujemy. Kryterium 8 oddaje po ekranie końca fokus oknu 3D; drugi modal w `main` temu przeczy. Panel `ui/postBattleSummary.ts` jest gotowy (K7) |
 | Komunikaty po szturmie | WM:36650-36710 (`Szturm udany`, `mur stoi`, `odparty`, `remis`) | po podsumowaniu | wynik zdobycia | `SiegeBattleResultDto.capture`, `capture_blocked`, `siege_ended` (jest) | RÓŻNICA: brak wspólnego komunikatu (`showHintMessage`) w porcie (K8) |
 
@@ -51,7 +51,7 @@ Okno 3D nie ma warstwy HTML (`public/map3d/index.html` ma tylko `input.js` i jes
 - K3 silnik: komenda powtórzenia bitwy (ta sama `ActiveSiegeBattle` od `StartSiegeStorm`, nowe losowanie jak w web).
 - K4 dźwięk końca bitwy.
 - K5 silnik: `nazwa` jednostki (tytuł wodza) w `BattleUnitSpawnDto`.
-- K6 web i port, do decyzji właściciela: remis w „Szczegółach” (web: „zwycięstwo wroga”) oraz oddział, który uciekł z pola. Web liczy go jako „Zniszczone, 0%” (`_removeUnitFromScene` ustawia `dead`, BS:9913; warunek BS:10408), choć na mapę wraca z HP. W drugim przypadku port zachowuje się jak web.
+- K6 remis w „Szczegółach”: rozstrzygnięte, zgodne z web („zwycięstwo <wróg>”), decyzja właściciela z 2026-12-24, wykonane w [R-CLAUDE-R3D-D2-BITWA-REMIS-TEKST-20261224](../R-CLAUDE-R3D-D2-BITWA-REMIS-TEKST-20261224/00-dispatch.md). Oddział, który uciekł z pola: web liczy go jako „Zniszczone, 0%” (`_removeUnitFromScene` ustawia `dead`, BS:9913; warunek BS:10408), choć na mapę wraca z HP. Port zachowuje się jak web.
 - K7 podsumowanie na mapie po szturmie.
 - K8 komunikat o wyniku szturmu na mapie.
 - K9 panele w trakcie walki: decyzja o warstwie HTML nad oknem 3D.
