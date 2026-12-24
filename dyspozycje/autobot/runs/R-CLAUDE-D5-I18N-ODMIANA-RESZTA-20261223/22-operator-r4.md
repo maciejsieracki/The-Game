@@ -84,7 +84,7 @@ TABELA W4 (55 pozycji z listy; kolumny: klucz; napis (wywołanie src); wartość
   | 37 | edpl-pozostala-pula-n-pracy (n, taxRate) | String(max), String(taxRate) | max, taxRate | tak | — |
   | 38 | edpl-zamienic-amount-pracy-na (amount, tax) | String(amount), String(tax) | amount, tax | tak | — |
   | 39 | edpl-z-citizenrescount-surowcow-wym | String(citizenResCount) | citizenResCount | tak | — |
-  | 40 | edpl-glod-wojska-za-zywnosckarencja | String(zywnoscKarencjaZaTur) | zywnoscKarencjaZaTur ?? NaN | tak w osiągalnym zakresie (> 0) | W3: NaN nieosiągalne, zapisane |
+  | 40 | edpl-glod-wojska-za-zywnosckarencja | String(zywnoscKarencjaZaTur) | zywnoscKarencjaZaTur ?? NaN | tak w osiągalnym zakresie (> 0) | W3: NaN nieosiągalne; korekta r5: `?? Number.NaN` zastąpione `?? 0` (zob. 26-operator-r5.md) |
   | 41 | edpl-prog-i-t-kultury | String(t) | t | tak | — |
   | 42 | err-field-power-count | String(requestedIds.length) | requestedIds.length | tak | — |
   | 43 | hd-mozna-zwerbowac-rekrutekw-peln | String(rekrutEkw) | rekrutEkw (liczba, `?? 0`) | tak | — |
@@ -101,7 +101,7 @@ TABELA W4 (55 pozycji z listy; kolumny: klucz; napis (wywołanie src); wartość
   | 54 | dddy-lacznie-turns-label-przez | String(turns) | turns | tak | — |
   | 55 | dddy-wymiana-co-ture-przez | String(turns) | turns | tak | — |
 
-  POZOSTAŁOŚĆ w W4 (poz. 47): ZAMKNIĘTA w obronie r4 (zarzut 1 Evaluatora). Sterujący argument `summaryNum` przechodzi przez `pluralCountSelector(Number(summary), summary)`; dla napisów „x/y” i „—” daje napis, więc Fluent wybiera *[other] (tekst bazy). Blokada „manifest PORT-D poza zakresem” była błędna: wpis PORT-D hud.ts jest w allowliście i został zaktualizowany (tools/repin-ui3-manifest.json, edits + sha/bytes), a bramki repin zielone. Przykład „03” nie jest osiągalny z producenta; po zmianie i tak daje formę bazy.
+  POZOSTAŁOŚĆ w W4 (poz. 47): ZAMKNIĘTA w obronie r4 (zarzut 1 Evaluatora). Sterujący argument `summaryNum` przechodzi przez `pluralCountSelector(Number(summary), summary)`; dla napisów „x/y” i „—” daje napis, więc Fluent wybiera *[other] (tekst bazy). Blokada „manifest PORT-D poza zakresem” była błędna: wpis PORT-D hud.ts jest w allowliście i został zaktualizowany (tools/repin-ui3-manifest.json, edits + sha/bytes), a bramki repin zielone. Przykład „03” nie jest osiągalny z producenta; po zmianie i tak daje formę bazy. KOREKTA r5: dla wejścia „1” (niedostępnego z producenta) baza daje „1 surowców magazynowanych”, a cel „1 surowiec magazynowany”; to jest poprawka, nie zgodność (poprzednie „stare: to samo” dla „1” było fałszywe). Zob. 26-operator-r5.md.
 
 ODKRYCIA (informacyjnie, poza zakresem):
   - Formater skrótu k03-cards.ts:51 składa liczbę przez konkatenację JS: 1234 → „1.2 tys.” (kropka), a nie „1,2 tys.” z dispatchu. Napis jest taki sam jak na bazie (K3: zapis liczby bez zmian).

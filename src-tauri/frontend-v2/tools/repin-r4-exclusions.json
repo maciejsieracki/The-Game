@@ -1599,9 +1599,9 @@
       "src": "gra/src/ui/empireDetailPanel.ts",
       "webSha256": "e99cd3256c0c975262de0fe20d861edad1a6e16e9724909ebadd01b150fe7aa9",
       "webBytes": 275368,
-      "portSha256": "dece8d89f74efb1e2137eea14096f78e386414678d7407083e4e98af8ea6e300",
-      "portBytes": 278200,
-      "onlyPortCount": 147,
+      "portSha256": "8db0d32dd0ff36cbafa4d4857b70a2a9b41efa014631638ecc57ba052ec271f8",
+      "portBytes": 278662,
+      "onlyPortCount": 151,
       "onlyPort": [
         [
           "+",
@@ -2337,12 +2337,32 @@
           "−",
           "    miasta: cityMiastaMiniDetail(ce, cp, snap.food, e),",
           "wyrazenie_logiki_web"
+        ],
+        [
+          "+",
+          "    // R-CLAUDE-D5-I18N-ODMIANA-RESZTA (runda 5, zarzut FC W3): gałąź działa tylko dla zywnoscKarencjaZaTur > 0",
+          "komentarze"
+        ],
+        [
+          "+",
+          "    // (glodZaTur, wyżej), więc `?? 0` jest nieosiągalne i służy tylko typowi argumentu (FluentVariable bez undefined).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "    // Dawne `?? Number.NaN` było martwe. Gdyby wartość zniknęła: przy 0 selektor pl daje [many] „tur” (jak baza),",
+          "komentarze"
+        ],
+        [
+          "+",
+          "    // a przy NaN *[other] „tury” (różni się od bazy „tur”), więc 0 zostaje wyborem.",
+          "komentarze"
         ]
       ],
       "reason": {
         "tekst": "Port DOM z kopii weba (repin-ui3 portDomUI3C, pin 9b019a7d8): panel miast i imperium na katalogu, zapytaniach silnika i polach snapshotu P5.7.",
         "klasy": {
-          "komentarze": 46,
+          "komentarze": 50,
           "importy": 27,
           "katalog_staticCatalog": 12,
           "typy": 2,

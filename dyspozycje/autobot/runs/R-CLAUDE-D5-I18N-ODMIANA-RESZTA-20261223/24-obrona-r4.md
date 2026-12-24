@@ -23,7 +23,7 @@ ODPOWIEDZI NA ZARZUTY:
        "3/5" → nowe: „Podsumowanie: 3/5 surowców magazynowanych bez alertu (OK / wszystkie)”; stare: to samo
        "—"   → nowe: „Podsumowanie: — surowców magazynowanych bez alertu (OK / wszystkie)”; stare: to samo
        "5"   → nowe: „… 5 surowców magazynowanych …”; stare: to samo
-       "1"   → nowe: „… 1 surowiec magazynowany …”; stare: to samo
+       "1"   → nowe: „… 1 surowiec magazynowany …”; stare: „… 1 surowców magazynowanych …” (RÓŻNI SIĘ — korekta runda 5: poprzednie „stare: to samo” było fałszywe; baza dla 1 jest błędna, cel poprawny; wejście „1” nie występuje, producent main.ts:18770 zwraca tylko „ok/total” albo „—”; zob. 26-operator-r5.md)
        "03"  → nowe: „… 03 surowców magazynowanych …” (forma bazy); stare: „… 03 surowce magazynowane …” (ta forma była osiągalna tylko przy niekanonicznej liczbie, której producent nie daje)
      Blokada z raportu 22 („zmiana wymaga manifestu PORT-D, poza zakresem”) była błędna: wpis PORT-D hud.ts jest w allowliście i został zaktualizowany (edits + sha/bytes; zob. ZMIANY). Bramki repin zielone: verify-repin-ui3-copies niezgodnych=0 (z gitem), verify-repin-r4-exclusions niezgodnych=0. Wiersz 47 i POZOSTAŁOŚĆ w 22-operator-r4.md skorygowane.
 

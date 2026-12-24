@@ -117,8 +117,8 @@
         "src": "gra/src/ui/empireDetailPanel.ts",
         "webSha256": "e99cd3256c0c975262de0fe20d861edad1a6e16e9724909ebadd01b150fe7aa9",
         "webBytes": 275368,
-        "sha256": "dece8d89f74efb1e2137eea14096f78e386414678d7407083e4e98af8ea6e300",
-        "bytes": 278200
+        "sha256": "8db0d32dd0ff36cbafa4d4857b70a2a9b41efa014631638ecc57ba052ec271f8",
+        "bytes": 278662
       },
       {
         "path": "src/ui/hexContextTooltip.ts",

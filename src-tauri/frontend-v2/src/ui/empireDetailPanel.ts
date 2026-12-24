@@ -4141,7 +4141,11 @@ function render(): void {
     // jednego czerwonego `.civ-emp-alert`. Dwa poziomy pilności wracają przez modyfikator `.warn`.
     // / EN: AMBER variant — this is an UPCOMING event, not one already happening; the reskin had
     // flattened both urgency levels into the single red alert.
-    armia += `<div class="civ-emp-alert warn"><b>${i18nT('edpl-glod-wojska-za-zywnosckarencja', { zywnoscKarencjaZ: String(e.zywnoscKarencjaZaTur), zywnoscKarencjaZNum: e.zywnoscKarencjaZaTur ?? Number.NaN })}</b> — ${i18nT('edpl-magazyn-ujemny')}</div>`;
+    // R-CLAUDE-D5-I18N-ODMIANA-RESZTA (runda 5, zarzut FC W3): gałąź działa tylko dla zywnoscKarencjaZaTur > 0
+    // (glodZaTur, wyżej), więc `?? 0` jest nieosiągalne i służy tylko typowi argumentu (FluentVariable bez undefined).
+    // Dawne `?? Number.NaN` było martwe. Gdyby wartość zniknęła: przy 0 selektor pl daje [many] „tur” (jak baza),
+    // a przy NaN *[other] „tury” (różni się od bazy „tur”), więc 0 zostaje wyborem.
+    armia += `<div class="civ-emp-alert warn"><b>${i18nT('edpl-glod-wojska-za-zywnosckarencja', { zywnoscKarencjaZ: String(e.zywnoscKarencjaZaTur), zywnoscKarencjaZNum: e.zywnoscKarencjaZaTur ?? 0 })}</b> — ${i18nT('edpl-magazyn-ujemny')}</div>`;
   }
   if (uchwaly.length > 0) {
     armia += renderUchwalyHtml(uchwaly);
