@@ -25,7 +25,9 @@
 #      frame only, so their ROI must fail).
 #      WEB_COMPARE_DROP_LABEL also works in token_signs / general_ring*
 #      (`stars:`, `commander:`, `barracks:`, `forge:`, `owner:`, `general:`;
-#      `stars:` has ROIs in token_signs only).
+#      `stars:` has its own ROIs in token_signs only; general_ring* fail
+#      through commander:311 and commander:314, whose ROIs contain the
+#      stars; no ROI catches the missing star of 313).
 #      WEB_COMPARE_WRONG_SIGNS=1 (negative test of these scenes: wrong levels,
 #      medallions and band in the Rust frame, so their ROI must fail; every
 #      transparent object keeps its place, so the draw order is still checked

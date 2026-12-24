@@ -1006,12 +1006,14 @@ prefix drops all = the frame before this topic), `WEB_COMPARE_DROP_OBJECT=1`
 (the first sign of every kind), `WEB_COMPARE_WRONG_SIGNS=1` (levels one step
 further, medallion of another owner, band in another colour or, far, without
 the zoom width). Every one fails, by ROI and in both qualities, every scene with
-a ROI of that kind; `stars:` therefore works in `token_signs` only. Failing ROI
-of the kind and their SSIM range, medium / high:
+a ROI of that kind. `stars:` also fails `general_ring*`, which have no `stars:`
+ROI: the rectangles of `commander:311` and `commander:314` contain the veteran
+stars of those tokens. Failing ROI of the kind (for `stars:` in `general_ring*`:
+these two) and their SSIM range, medium / high:
 
 | negative | `token_signs` | `general_ring` | `general_ring_far` |
 |---|---|---|---|
-| no `stars:` | 4 of 4, 0.336-0.470 / 0.335-0.477 | no ROI | no ROI |
+| no `stars:` | 4 of 4, 0.336-0.470 / 0.335-0.477 | no own ROI; `commander:` 2 of 2, 0.787-0.836 / 0.784-0.805 | no own ROI; `commander:` 2 of 2, 0.845-0.886 / 0.749-0.855 |
 | no `commander:` | 1 of 1, 0.598 / 0.605 | 2 of 2, 0.613-0.723 / 0.592-0.656 | 2 of 2, 0.804-0.825 / 1 of 2 (0.826; 311 0.9095 **not caught**) |
 | no `barracks:` | 4 of 4, 0.353-0.677 / 0.345-0.671 | - | - |
 | no `forge:` | 4 of 4, 0.254-0.427 / 0.246-0.422 | - | - |
@@ -1019,7 +1021,7 @@ of the kind and their SSIM range, medium / high:
 | no `general:` | 4 of 8 | 34 of 36 | 36 of 36 |
 | wrong stars | 4 of 4, at most 0.478 / 0.460 | no ROI | no ROI |
 | wrong Barracks | 4 of 4, at most 0.791 / 0.817 | - | - |
-| wrong Forge | 4 of 4, at most 0.891 (forge:305, also MAE and BAD%) / 0.891 | - | - |
+| wrong Forge | 4 of 4, at most 0.891 (forge:305, also MAE and BAD%) / 0.892 | - | - |
 | wrong commander (extra stars around it) | 0.864 / 0.868 | 2 of 2 | 2 of 2 |
 | wrong medallion | 6 of 6, at most 0.655 / 0.771 | 4 of 4 | 4 of 4 |
 | wrong band | 8 of 8 | 35 of 36 | 29 / 31 of 36 |
@@ -1047,10 +1049,14 @@ war ring, in both. The missing-sign negatives set `webOnlyAllowed`;
 `WEB_COMPARE_WRONG_SIGNS=1` does not and still has 0 wrong and `webOnly` 0.
 
 What the image does not catch: single band edges with little contrast to
-the ground, in `token_signs` also edges behind a medallion; the commander star of 311 at the far camera in high. The veteran
-stars of `general_ring*` have no ROI on purpose: at most 9 px, with the right
-stars SSIM was 0.905 in high, so a ROI there would measure the rasteriser; the
-set, the boxes and the hidden parts are compared exactly. Material state,
+the ground, in `token_signs` also edges behind a medallion; the commander star of 311 at the far camera in high;
+the veteran star of 313 in `general_ring*`. The veteran stars there have no ROI
+of their own on purpose: at most 9 px, with the right stars SSIM was 0.905 in
+high, so a ROI would measure the rasteriser. Those of 311 and 314 are caught by
+the `commander:` ROIs (table above). 313 has no commander, and its star reaches
+the `owner:313` ROI by a few pixels at most, which still passes: only the
+comparison of the set, the boxes and the hidden parts (`checkSigns`) and
+`tests/token_signs_web.rs` guard it. Material state,
 `renderOrder`, LOD steps, stack rules and the empty cases are pinned by
 `tests/token_signs_web.rs`.
 
