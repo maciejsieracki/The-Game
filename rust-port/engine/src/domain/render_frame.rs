@@ -314,8 +314,10 @@ pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
     },
     RenderFrameGap {
         field: "owners[] / cities[] miasta-panstwa",
-        produced: "CityStateFacts::default()",
-        reason: "stan nie ma miast-panstw; web bez miast-panstw daje te same wartosci",
+        produced: "city_state_facts(state): zbiory z start_plan; sesja bez start_plan = CityStateFacts::default(); \
+                   City.startCityState = None",
+        reason: "bez planu startu web tez nie ma miast-panstw; startCityState miasta nie ma w stanie \
+                 (etykieta plakietki bez dopisku miasto-panstwo)",
     },
     RenderFrameGap {
         field: "units[].isGeneral / units[].dimmed",
@@ -485,6 +487,23 @@ fn vm_unit(id: &str) -> Result<vm::UnitId, RenderFrameError> {
 
 fn owner_raw(id: PlayerId) -> Result<i64, RenderFrameError> {
     i64::try_from(id.get()).map_err(|_| RenderFrameError::IdOutOfRange(id.get().to_string()))
+}
+
+/// City-state sets of the session (web `simplifiedDiplomacyOwners`, `typCityCopyOwners`,
+/// `clusterCapitalOwnerIds`, filled from the start plan in `main.ts:10915-10943`, `:11134-11136`). A session
+/// without a start plan has none.
+fn city_state_facts(state: &PlayableState) -> Result<CityStateFacts, RenderFrameError> {
+    let Some(plan) = state.start_plan.as_ref() else {
+        return Ok(CityStateFacts::default());
+    };
+    let owners = |ids: &[PlayerId]| -> Result<HashSet<i64>, RenderFrameError> {
+        ids.iter().map(|&id| owner_raw(id)).collect()
+    };
+    Ok(CityStateFacts {
+        simplified_owners: owners(&plan.simplified_diplomacy_owners)?,
+        typ_copy_owners: owners(&plan.typ_city_copy_owners)?,
+        cluster_capital_owner_ids: owners(&plan.cluster_capital_owner_ids)?,
+    })
 }
 
 /// Web `areEnemyOwners(a, b)` (`main.ts:13129-13133`): rozne, a relacja pary = `'wojna'`. Wlasciciele
@@ -977,8 +996,8 @@ pub fn build_render_frame(
         .collect();
     let hex_state = build_hex_dyn(&snapshot, &city_hexes)?;
 
-    // Miasta i wlasciciele: fakty spoza stanu = wartosci webu dla stanu bez kolejki, buntu,
-    // wzrostu na zywo i miast-panstw; `besieged` = `state.oblegane`.
+    // Miasta i wlasciciele: fakty spoza stanu = wartosci webu dla stanu bez kolejki, buntu i
+    // wzrostu na zywo; `besieged` = `state.oblegane`; miasta-panstwa z `state.start_plan`.
     let facts: BTreeMap<u64, CityViewCityFacts> = state
         .cities
         .iter()
@@ -992,7 +1011,7 @@ pub fn build_render_frame(
             )
         })
         .collect();
-    let city_states = CityStateFacts::default();
+    let city_states = city_state_facts(state)?;
     // Bez kolejki produkcji (`production = None`) koszt pozycji nie jest czytany.
     let item_stock_cost = |_: &crate::domain::production_units::ProductionItem| StockRecord::new();
     let city_inputs = CityViewInputs {
