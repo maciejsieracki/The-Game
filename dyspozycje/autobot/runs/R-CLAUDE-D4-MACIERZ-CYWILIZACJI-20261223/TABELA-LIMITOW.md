@@ -29,6 +29,8 @@ Pozostałe zmierzone komórki Malenkiego i Małego mieszczą pełne maksimum kre
 
 **Rekomendacja:** wariant zapas. Ostrzejszy = kolumna 100%, łagodniejszy = kolumna 50% (pełne tabele niżej).
 
+**Duży, Ogromny, Superogromny: NIE_ZMIERZONO (liczby miast nie zmierzono).** Te rozmiary są większe niż Normalna, więc limity z pozycji 26 ich nie dotyczą. Zmierzono tylko czas jednej mapy (generator CURRENT, seed 1, 30% lądu, kontynenty; jeden przebieg na rozmiar): Duży 153 s; Superogromny 929 s; Ogromny nie skończył się w 1800 s (przerwany). Czasy z maszyny współdzielonej (obciążenie 4–8 przy 4 rdzeniach), więc są pojedynczym przebiegiem, nie stałą. Szczegóły: sekcja „Większe rozmiary” na końcu pliku.
+
 ---
 
 ## Pełne tabele (wszystkie komórki)
@@ -117,3 +119,15 @@ Kazda komorka: **ostrzejszy · zapas · łagodniejszy**. Ostrzejszy = wszystkie 
 - **Generator:** Malenki kontynenty i wyspy 20–50%, Mały wyspy 20–50% oraz Mały kontynenty 20–80%: CURRENT (gen 2, runda 2). Malenki 60–80% (oba typy) i Mały wyspy 60–80%: FAITHFUL (runda 1), bez powtórki. W porównaniu na próbie różnice między generatorami są rzadkie (11 z 1728 par w 4 komórkach), ale nie zerowe; dotyczy to tylko udziałów 20–50%. Komórki 60–80% oznaczone gen 1 (Malenki oba typy, Mały wyspy) nie były porównane z CURRENT, więc dla nich nie ma wyniku porównania.
 - **Standardowy:** wszystko FAITHFUL (gen 1, runda 1, 5 seedów), bez powtórki pomiaru na CURRENT. Sprawdzenie Ewaluatora rundy 3 (wg jego zarzutu, nie odtworzone w Obronie): CURRENT dla Standardowego wyspy 20% i 40%, seedy 1–5, daje „brak” zgodnie z danymi gen 1 (wszystkie wiersze c0 to BRAK_KLASTRA_GRACZA); porównanie danych gen 1 z CURRENT: 359 z 360 porównanych wierszy identycznych, jedna różnica w polu pend_kolizje (seed 3, 20%, k7 c7: FAITHFUL 0, CURRENT 1; ponowny przebieg FAITHFUL daje 0), pola fits bez zmian. Standardowy nie jest więc w pełni porównany z CURRENT (w tym 30%).
 - **Poprawka do rundy 1:** zdanie „cywilizacje nie wymagają zmiany" było za ogólne. Przy 20–40% lądu i zadanych miastach-państwach liczba cywilizacji spada wyraźnie: np. Malenki wyspy 40% przy 3 miastach-państwach na cywilizację mieści w zapasie tylko 4 cywilizacje (z 8 przy 0 miast-państw).
+
+## Większe rozmiary (runda 4, poprawka po Final Control rundy 3)
+
+Pomiar czasu jednej mapy: test `d4_capacity_map_time`, generator CURRENT (gen 2), seed 1, 30% lądu, kontynenty, jeden przebieg na rozmiar. Dane: `tests/p6_d4_civ_capacity_data/mapy-czas-duze.csv`. Maszyna współdzielona (obciążenie 4–8 przy 4 rdzeniach); pojedynczy przebieg, nie stała.
+
+| Rozmiar | Czas jednej mapy | Status | Uwaga |
+|---|---|---|---|
+| Duży (240×168) | 153 s | zmierzony | Runda 1 (FAITHFUL): 102,5 s |
+| Ogromny (336×238) | > 1800 s | przerwany (limit 1800 s) | Runda 1 (FAITHFUL): > 1200 s, przerwany; wynik nieznany |
+| Superogromny (672×476) | 929 s | zmierzony | Runda 1 (FAITHFUL): 677,8 s |
+
+Liczba cywilizacji i miast-państw dla tych rozmiarów: **NIE_ZMIERZONO**. Limity z pozycji 26 dotyczą rozmiarów mniejszych niż Normalna; wpis ma tylko podać czas jednej mapy.

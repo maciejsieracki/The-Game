@@ -159,4 +159,29 @@ Polecenia odtworzenia:
 
 NASTĘPNY KROK: (1) Evaluator: odtworzyć losowe komórki (kontrola, dowód liczników) i przeliczyć `agregat-pomiar.csv` z CSV; sprawdzić Mały kontynenty 70–80% w danych i listę map >60 s. (2) Właściciel: wybór wariantu (zapas rekomendowany) i decyzja o Mały kontynenty 70–80% (uzupełnić przerwane mapy albo przyjąć próbę). (3) Po akceptacji tabeli — pozycja 28. Zalecane zamknięcie luki z kombinacjami „maks. cywilizacji przy maks. miast-państw” osobnym krokiem, jeśli właściciel uzna to za potrzebne.
 
+## Uzupełnienie rundy 4 (poprawka po Final Control rundy 3, zarzut 2)
+
+Ta sekcja potwierdza lub dopisuje punkty wskazane przez Final Control rundy 3. Dane pomiarowe nie zmieniły się.
+
+**Pozycja 27 (kryterium 7), odpowiedź: wynik nie zmierzony, powód:** start gracza wybiera `player_pick` wewnątrz `build_cluster_spawn_plan` (`rust-port/engine/src/domain/mapgen/cluster_compute.rs:1343`; wybór w `cluster_compute.rs:1454–1481`, ziarna `PLAYER_CAP_SEED_XOR` i `PLAYER_CAP_RETRY_SEED_XOR` w `cluster_compute.rs:87–89`). Pola `ComputeClustersOpts` (`cluster_compute.rs:116`) nie przyjmują startu gracza. Start w kilku miejscach wymaga więc przekazania startu do generatora klastrów, czyli zmiany kodu gry, a ten temat jej nie wykonuje. Podstawienie heksu startu w gotowym planie (`build_cluster_start_plan`, `rust-port/engine/src/domain/start_position.rs:302`) mierzyłoby tylko filtr odległości, bez wpływu na rozmieszczenie klastrów AI i liczniki, więc nie zostało wykonane. Do decyzji właściciela: czy taki pomiar częściowy ma być osobnym tematem.
+
+**Kryterium 2, plik:linia funkcji i progów odległości (zweryfikowane w kodzie na tym commicie):**
+- Odległość między miastami przy zakładaniu: `min_city_distance()` = 4 heksy (`rust-port/engine/src/domain/start_position.rs:177`; wartość w `rust-port/engine/data/miasto-params.json`, `min_dystans_miast`); użycie w `start_position.rs:314`.
+- Odległość między miastem startowym a miastem-państwem: `min_city_distance_start_city_state()` = 3 heksy (`start_position.rs:187`; wartość w `rust-port/engine/data/derived/start-cluster-params.json`, `min_dystans_miast_start_miasto_panstwo`); użycie w `start_position.rs:315`.
+- Odległość między stolicami: `passes_min_capital_separation_gate` (`rust-port/engine/src/domain/mapgen/cluster_layout.rs:516`); próg `min_capital_sep` z `sep_for_map` (`cluster_compute.rs:469–481`), a ten z `capital_min_separation_for_map_pin` (`cluster_layout.rs:321`). Próg zależy od rozmiaru, liczby cywilizacji i pól lądu, więc nie jest jedną stałą; wartości nie zapisano dla każdej komórki.
+- Lądowa bramka gracza: `passes_local_land_gate` (`rust-port/engine/src/domain/mapgen/cluster_mass.rs:1181`; wywołanie `cluster_compute.rs:1513`).
+
+**Kryterium 8, polecenie i czas:** polecenia jak wyżej, plus pomiar czasu jednej mapy dla dużych rozmiarów (runda 4, `mapy-czas-duze.csv`): `D4_SIZE=duzy|ogromny|superogromny D4_TYP=kontynenty D4_LAND=30 D4_SEED=1 D4_MARKER=2 cargo test --release --locked --test p6_d4_civ_capacity -- --ignored --exact d4_capacity_map_time --nocapture`, z zewnętrznym limitem czasu po PID. Czas przebiegu mierzonej części (Mały kontynenty, krok 2): ok. 73 min.
+
+**Lista map powyżej 60 s (runda 2, pkt 5), sprawdzona z `mapy-czas-generacji.csv`:**
+- CURRENT (gen 2): 35 map powyżej 60 s, zgodnie z listą w sekcji „Mapy powyżej 60 s” wiersz po wierszu (26 OK, 9 `LIMIT_CZASU`). Wszystkie w Mały, kontynenty: 50% (3), 60% (10), 70% (13), 80% (9).
+- FAITHFUL (gen 1): 89 map powyżej 60 s (82 OK, 7 `BRAK_KLASTRA_GRACZA`), zgodnie z pozycją w sekcji „Mapy powyżej 60 s”.
+
+**Korekty zdań:**
+- Zdanie o czasach CURRENT 20–50% (linia 81) było niepełne. Malenki (kontynenty i wyspy) i Mały wyspy CURRENT 20–50%: żadna mapa nie przekroczyła 60 s (maks.: Malenki 6,3 s, Mały wyspy 42,9 s).
+- Zdanie „Cywilizacje przy 0 miast-państw: 8 (pula epoki) wszędzie” (linia 104) było zbyt szerokie. Dotyczy Malenkiego i Małego we wszystkich zmierzonych udziałach. Standardowy wyspy 20–40% przy 0 miast-państw daje „brak” (5 z 5 seedów bez klastra gracza, dane gen 1).
+- Zdanie o cywilizacjach „nie wymagają zmiany” jest poprawione w poprzedniej sekcji „Poprawka do rundy 1” i w TABELA-LIMITOW.md.
+
+**Duży, Ogromny, Superogromny (kryterium 3):** w rundzie 2 podano czasy z rundy 1 (FAITHFUL, bez pliku danych). Od rundy 4 pomiar CURRENT jest w `mapy-czas-duze.csv`: Duży 153 s, Superogromny 929 s, Ogromny przerwany po 1800 s. Liczby miast dla tych rozmiarów: NIE_ZMIERZONO (TABELA-LIMITOW.md, sekcja „Większe rozmiary”).
+
 DEPLOY/PUSH: NIE WYKONANO
