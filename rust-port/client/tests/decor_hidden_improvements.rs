@@ -152,9 +152,13 @@ fn engine_improvements_hide_solids_of_their_hex_only() {
     }
     assert_eq!(solids(scene.terrain(), GOLE).len(), 1);
 
-    // Improvements gone: every hill as built (state, not events).
+    // Improvements gone: the hills stay hidden until the scene is built again.
+    let hidden = scene.terrain().clone();
     scene.apply(&first).expect("apply");
-    assert_eq!(scene.terrain(), &bare);
+    assert_eq!(scene.terrain(), &hidden);
+    let mut loaded = MapScene::new(&statik, &first, MapDetailQuality::High);
+    loaded.apply(&first).expect("apply");
+    assert_eq!(loaded.terrain(), &bare);
 }
 
 /// `ExternalInputs` with every flag of every hex equal to `on`.
@@ -219,7 +223,8 @@ fn map_object_rules_do_not_change_the_hidden_set() {
         // The next frame without the improvements, then new rules.
         s.apply(&bare).expect("apply");
         s.set_map_object_rules(rules(&bare, true));
-        assert_eq!(s.terrain(), fresh(&bare).terrain(), "hills are back");
+        // The hides last until the scene is built again (`scene.ts:3145`).
+        assert_eq!(s.terrain(), want.terrain(), "hills stay hidden");
     }
 }
 
@@ -263,10 +268,12 @@ fn compact(map: &vm::MapViewDto) -> CompactSessionMap {
 }
 
 /// The forest clump of the engine state: gone under the farm, kept under the
-/// sawmill, back when the farm is gone; the same set as the 3D window.
+/// sawmill, not back when the farm is gone (`decorHiddenHexKeys` only
+/// grows); the same set as the 3D window.
 #[test]
 fn engine_farm_hides_the_forest_clump() {
-    let sync = |o: &mut SessionObjects, state: PlayableState| {
+    let mut window = None;
+    let mut sync = |o: &mut SessionObjects, state: PlayableState| {
         let (map, layers) = dto_of(state, &RenderUiParams::default());
         let statik = MapStatic::from_dto(&map).expect("static map");
         let f = FrameInputs::from_dto(&statik, &layers, &MapUiState::WEB_INITIAL, false)
@@ -278,7 +285,9 @@ fn engine_farm_hides_the_forest_clump() {
             ..SessionObjectsFrame::default()
         };
         o.sync(&frame, &rules(&f, false), &f.fog).expect("sync");
-        assert_eq!(o.decor_hidden, f.decor_hidden, "one set");
+        let w = window.get_or_insert_with(|| MapScene::new(&statik, &f, MapDetailQuality::High));
+        w.apply(&f).expect("apply");
+        assert_eq!(o.decor_hidden, *w.decor_hidden(), "one set");
     };
     // (clumps of the hex, hidden)
     let clump = |o: &SessionObjects, (q, r): (i32, i32)| {
@@ -291,7 +300,7 @@ fn engine_farm_hides_the_forest_clump() {
     for (state, farm_hidden) in [
         (state_with_hills(), false),
         (improved_state(), true),
-        (state_with_hills(), false),
+        (state_with_hills(), true),
     ] {
         sync(&mut o, state);
         assert_eq!(clump(&o, FARMA_LAS), (1, farm_hidden));
