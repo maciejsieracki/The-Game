@@ -46,12 +46,12 @@ try {
   await waitClick('Dalej'); await sleep(300);
   await waitClick('Rozpocznij grę'); await sleep(300);
   const tClick = Date.now();
-  await waitClick('Utwórz sesję w Rust');
+  await waitClick('Utwórz grę w silniku');
   // Pomiar: czas od kliknięcia do pierwszej klatki z mapą (SVG z >=1 <path>/<polygon>), próbkowanie co 50 ms.
   let tMap = null;
   for (let i = 0; i < 1200; i++) { const n = await exec('const s=document.querySelector("#app svg[aria-label]"); return s ? s.querySelectorAll("path,polygon").length : 0'); if (n > 0) { tMap = Date.now(); break; } await sleep(50); }
   let h1 = '', txt = '';
-  for (let i = 0; i < 120; i++) { txt = await exec('const a=document.querySelector("#app"); return a ? a.innerText : ""'); if (/Sesja utworzona przez Rust|Nie udało|error|błąd/i.test(txt)) break; await sleep(500); }
+  for (let i = 0; i < 120; i++) { txt = await exec('const a=document.querySelector("#app"); return a ? a.innerText : ""'); if (/Sesja utworzona przez silnik|Nie udało|error|błąd/i.test(txt)) break; await sleep(500); }
   await sleep(500);
   h1 = await exec('const h=document.querySelector("#app h1"); return h ? h.textContent : ""');
   note('wynik h1: ' + h1);
@@ -81,7 +81,7 @@ try {
   const tCreate = creates[0] ? creates[0].t : null, tRender = renders[0] ? renders[0].t : null;
   note(`CZASY: klik->pierwsza klatka z mapa=${tMap ? tMap - tClick : 'NIE_ZMIERZONO'} ms; klik->start create_session=${tCreate ? tCreate - tClick : 'NIE_ZMIERZONO'} ms; create_session->start render_session=${tCreate && tRender ? tRender - tCreate : 'NIE_ZMIERZONO'} ms; rozmiar odpowiedzi render_session=${renders[0] && renders[0].res ? renders[0].res.length : 'NIE_ZMIERZONO'} B; liczba <path>=${svg ? svg.paths : '-'}`);
   const c = { ok: creates[0] && creates[0].status === 200 && cR && !cR.error }, r = { ok: renders[0] && renders[0].status === 200 && rR && !rR.error };
-  const pass = creates.length === 1 && c.ok && renders.length >= 1 && r.ok && genResp != null && genResp === genArg && genArg === genRender && /Sesja utworzona przez Rust/.test(h1 + ' ' + txt) && svg && (svg.polygons === rR.map.width * rR.map.height || (svg.polygons === 0 && svg.paths > 0)) && svg.aria.includes('sessionGeneration ' + genResp);
+  const pass = creates.length === 1 && c.ok && renders.length >= 1 && r.ok && genResp != null && genResp === genArg && genArg === genRender && /Sesja utworzona przez silnik/.test(h1 + ' ' + txt) && svg && (svg.polygons === rR.map.width * rR.map.height || (svg.polygons === 0 && svg.paths > 0)) && svg.aria.includes('sessionGeneration ' + genResp);
   verdict = pass ? 'PASS' : 'FAIL';
   note('WERDYKT: ' + verdict);
 } catch (e) { note('BŁĄD: ' + (e && e.stack || e)); }

@@ -23,9 +23,9 @@ ng-head-seat2 = Fotel 2 — Drugi Gracz
 ng-head-settings = Ustawienia Rozgrywki
 ng-info-aria = Informacja: { $text }
 # port
-ng-loading = Wczytywanie katalogu Rust…
+ng-loading = Wczytywanie katalogu silnika…
 # port
-ng-load-error = Nie udało się odczytać danych startowych z Rust: { $message }
+ng-load-error = Nie udało się odczytać danych startowych z silnika: { $message }
 # port
 ng-retry = Ponów odczyt danych
 # port
@@ -47,7 +47,7 @@ ng-epoch-navhint = Wybrana epoka — kliknij „Dalej", aby wybrać cywilizację
 
 # Civilization step.
 ng-civ-available-count = { $epoch } — dostępnych cywilizacji: { $count }
-ng-civ-none = Brak cywilizacji dostępnych w tej epoce (epokaWejscia + kaskada).
+ng-civ-none = Brak cywilizacji dostępnych w tej epoce (zasada wejścia w epokę i kaskada).
 ng-civ-pick-hint = Wybierz cywilizację z siatki,<br>aby zobaczyć jej parametry i jednostkę specjalną.
 ng-civ-label = Cywilizacja
 ng-civ-params = Parametry cywilizacji
@@ -136,7 +136,7 @@ ng-unsupported-epoch-war = Wojna epoki z udziałem gracza
 # port
 ng-unsupported-auto-build = Automatyzacja budowy
 # port
-ng-unsupported-note = Niedostępne przy Starcie Rust: { $label }. To ustawienie nie należy do CreateSession i nie zostanie zastosowane do tej sesji. Zapisana wartość pozostaje bez zmian.
+ng-unsupported-note = Niedostępne przy starcie z silnikiem: { $label }. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.
 
 # Advanced options.
 ng-adv-title = Zaawansowane opcje
@@ -186,13 +186,13 @@ ng-ai-cap = Limit „Liczba cywilizacji” ({ $cap }) osiągnięty — zwiększ 
 # Settings step footer.
 ng-preview-title = Twój start (podgląd)
 # port
-ng-hotseat-unavailable = Hot-seat niedostępny w bieżącym kontrakcie Rust
+ng-hotseat-unavailable = Hot-seat niedostępny w bieżącej wersji silnika
 ng-hotseat-add = Dodaj drugiego gracza (hot-seat)
 ng-settings-note = Miasta-państwa = miasta w Twoim klastrze (Sparta, Kapua…). Liczba cywilizacji = ile frakcji / obcych klastrów na mapie. Gęstość świata — w zaawansowanych.
 
 # Summary step.
 # port
-ng-summary-title = Podsumowanie nowej sesji Rust
+ng-summary-title = Podsumowanie nowej gry
 ng-sum-civ = Cywilizacja
 ng-sum-not-selected = (nie wybrano)
 ng-sum-epoch = Epoka startowa
@@ -227,8 +227,8 @@ ng-sum-movement-normal = Normalny (x3)
 ng-sum-movement-long = Długi (x6)
 ng-sum-as-main = { $difficulty } (jak glowna)
 # port
-ng-sum-no-preview = Podgląd startu niedostępny w bieżącym kontrakcie Rust.
+ng-sum-no-preview = Podgląd startu niedostępny w bieżącej wersji silnika.
 # port
 ng-start-blocked = Start zablokowany
 # port
-ng-create-session = Utwórz sesję w Rust
+ng-create-session = Utwórz grę w silniku

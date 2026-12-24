@@ -83,7 +83,7 @@ test('wczytanie: brak sessionGeneration lub ramka z innej generacji są odrzucon
   const store = createSaveStore(null);
   store.set('{}');
   const noGen = { send: async () => ({ result: { state: {} } }), renderSession: async () => payloadFor(1), store };
-  await assert.rejects(createSaveLoadActions(noGen).load(), /sessionGeneration/);
+  await assert.rejects(createSaveLoadActions(noGen).load(), /numeru generacji sesji/);
   const wrong = { send: async () => ({ result: { state: {} }, sessionGeneration: 5 }), renderSession: async () => payloadFor(6), store };
   await assert.rejects(createSaveLoadActions(wrong).load(), /innej generacji/);
 });

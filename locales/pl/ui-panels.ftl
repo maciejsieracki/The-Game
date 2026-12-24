@@ -116,7 +116,7 @@ sld-overwrite-1 = Nadpisać istniejący zapis «
 sld-overwrite-2 = Inne sejwy pozostaną bez zmian.
 sld-load-title = Wczytaj grę
 sld-load-hint = Wybierz sejw z listy. Usuń niepotrzebne przyciskiem ✕.
-sld-idb-warning = ⚠ IndexedDB niedostępne w tej karcie — lista może pokazywać PRZESTARZAŁE zapisy (awaryjny odczyt ze starszej pamięci przeglądarki).
+sld-idb-warning = ⚠ Pamięć przeglądarki niedostępna w tej karcie — lista może pokazywać PRZESTARZAŁE zapisy (awaryjny odczyt ze starszej pamięci przeglądarki).
 sld-empty = Brak zapisów na tym urządzeniu.
 sld-empty-hint = Zapisz grę w menu pauzy (Ctrl+S = szybki zapis).
 sld-last-played = ostatnio grane
@@ -197,7 +197,7 @@ urc-less = Zmniejsz liczbę jednostek
 urc-count-aria = Liczba rekrutowanych jednostek
 urc-more-aria = Zwiększ liczbę rekrutowanych jednostek
 urc-more = Zwiększ liczbę jednostek
-urc-needs-engine = Wymaga podpięcia onPurchaseUnit przez silnik
+urc-needs-engine = Wymaga obsługi przez silnik (w przygotowaniu)
 urc-no-gold = Za mało złota (
 urc-buy-many = Rekrutuj { $q } { $qNum ->
     [one] jednostkę

@@ -39,6 +39,7 @@ import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
 import { pluralPortExpander } from './plural-variants.mjs';
+import { k4DomText } from './k4-dom-expand.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -683,7 +684,7 @@ try {
   const groups = new Map();
   for (const key of Object.keys(web)) {
     const w = web[key];
-    const p = (port[key] ?? []).map((x, i) => plural.apply(x, w[i]));
+    const p = (port[key] ?? []).map((x, i) => k4DomText(plural.apply(x, w[i])));
     const g = key.split('@')[0].split('-')[0];
     const gr = groups.get(g) ?? { scenes: 0, steps: 0, diffs: 0, first: '' };
     gr.scenes++;

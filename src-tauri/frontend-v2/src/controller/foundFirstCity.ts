@@ -104,16 +104,16 @@ export function createFoundFirstCityAction(deps: FoundFirstCityDeps) {
         const response = await deps.send(foundFirstCityCommand(position));
         const nextState = response.result?.state;
         if (nextState === null || typeof nextState !== 'object') {
-          throw new LocalizedError('Rust zwrócił odpowiedź bez stanu po found_first_city; nie ponawiamy komendy.',
+          throw new LocalizedError('Silnik zwrócił odpowiedź bez stanu po zakładaniu pierwszego miasta; nie ponawiamy polecenia.',
             'err-found-city-no-response-state');
         }
         if (response.sessionGeneration !== sessionGeneration) {
-          throw new LocalizedError('Odpowiedź found_first_city należy do innej generacji sesji; nie ponawiamy komendy.',
+          throw new LocalizedError('Odpowiedź na zakładanie pierwszego miasta należy do innej generacji sesji; nie ponawiamy polecenia.',
             'err-found-city-generation');
         }
         const rendered = decodeRenderSession(await deps.renderSession(sessionGeneration));
         if (rendered === null || typeof rendered !== 'object' || rendered.sessionGeneration !== sessionGeneration) {
-          throw new LocalizedError('render_session po found_first_city zwrócił ramkę z innej generacji sesji.',
+          throw new LocalizedError('Podgląd po zakładaniu pierwszego miasta zwrócił ramkę z innej generacji sesji.',
             'err-found-city-frame');
         }
         return { state: nextState as S, rendered, sessionGeneration };

@@ -116,7 +116,7 @@ sld-overwrite-1 = Overwrite the existing save «
 sld-overwrite-2 = Other saves will not change.
 sld-load-title = Load game
 sld-load-hint = Choose a save from the list. Delete the ones you do not need with ✕.
-sld-idb-warning = ⚠ IndexedDB is not available in this tab — the list may show OUTDATED saves (fallback read from the older browser storage).
+sld-idb-warning = ⚠ Browser storage is not available in this tab — the list may show OUTDATED saves (fallback read from the older browser storage).
 sld-empty = No saves on this device.
 sld-empty-hint = Save the game in the pause menu (Ctrl+S = quick save).
 sld-last-played = last played
@@ -197,7 +197,7 @@ urc-less = Decrease the number of units
 urc-count-aria = Number of recruited units
 urc-more-aria = Increase the number of recruited units
 urc-more = Increase the number of units
-urc-needs-engine = Requires the engine to provide onPurchaseUnit
+urc-needs-engine = Requires engine support (in preparation)
 urc-no-gold = Not enough gold (
 urc-buy-many = Recruit { $q } { $qNum ->
     [one] unit

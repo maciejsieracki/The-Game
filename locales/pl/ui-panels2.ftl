@@ -144,7 +144,7 @@ pbe-wycofanie-niedostepne-to-wrog = Wycofanie niedostępne — to wróg wybrał 
 pbe-dostepny-przed-bitwa = dostępny przed bitwą
 pbe-bez-wodza-lub-generala = Bez Wodza lub Generała możesz wejść na pole bitwy, ale walka rozegra się automatycznie bez indywidualnego sterowania.
 pbe-zapisano-tura = Zapisano · tura
-pbe-zapis-nieudany-brak-localstora = Zapis nieudany (brak localStorage?)
+pbe-zapis-nieudany-brak-localstora = Zapis nieudany (brak pamięci przeglądarki?)
 
 # src/ui/diplomacyNegotiationModal.ts
 dnml-brak = brak —

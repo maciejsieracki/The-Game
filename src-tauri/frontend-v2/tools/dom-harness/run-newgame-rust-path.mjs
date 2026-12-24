@@ -182,7 +182,7 @@ try {
   S.showNewGameFlow({ prepareQueries: () => Promise.reject(new Error('IPC Rust niedostępny (test)')), onStart: () => {}, onCancel: () => { report.cancelled = true; } });
   const loading = snap(root().querySelector('section'));
   check('ładowanie: className=v2-new-game-loading', loading.className === 'v2-new-game-loading', loading);
-  check('ładowanie: tekst niepusty, nie jest klasą', loading.textContent === 'Wczytywanie katalogu Rust…', loading);
+  check('ładowanie: tekst niepusty, nie jest klasą', loading.textContent === 'Wczytywanie katalogu silnika…', loading);
   await sleep(50);
   const fail = root().querySelector('section');
   const failSnap = snap(fail);
@@ -229,9 +229,9 @@ try {
   if (nav) { nav.dispatchEvent(new W.MouseEvent('click', { bubbles: true })); await sleep(20); }
   const warn = [...document.querySelectorAll('.civ-newgame p.v2-query-warning:not([role="note"])')].map(snap);
   const errP = snap(document.querySelector('.civ-newgame p.v2-query-error'));
-  const startBtn = [...document.querySelectorAll('.civ-newgame button')].find((b) => /Start zablokowany|Utwórz sesję w Rust/.test(b.textContent));
+  const startBtn = [...document.querySelectorAll('.civ-newgame button')].find((b) => /Start zablokowany|Utwórz grę w silniku/.test(b.textContent));
   report.step5 = { warn, errP, startBtn: snap(startBtn) };
-  check('krok 5: ostrzeżenie „Podgląd startu niedostępny…”', warn.some((w) => w.className === 'v2-query-warning' && w.textContent === 'Podgląd startu niedostępny w bieżącym kontrakcie Rust.'), warn);
+  check('krok 5: ostrzeżenie „Podgląd startu niedostępny…”', warn.some((w) => w.className === 'v2-query-warning' && w.textContent === 'Podgląd startu niedostępny w bieżącej wersji silnika.'), warn);
   check('krok 5: startNotice jako tekst', warn.some((w) => w.className === 'v2-query-warning' && w.textContent === 'Uwaga <b>x</b>&amp; startNotice' && w.children === 0), warn);
   check('krok 5: startBlockedReason jako tekst, role=alert', errP && errP.className === 'v2-query-error' && errP.textContent === 'Powód <b>x</b>&amp; blokady' && errP.children === 0 && errP.role === 'alert', errP);
   check('krok 5: przycisk „Start zablokowany”, type=button, disabled, klasa ≠ tekst', startBtn && startBtn.textContent === 'Start zablokowany' && startBtn.type === 'button' && startBtn.disabled === true && startBtn.className === 'nb next', snap(startBtn));

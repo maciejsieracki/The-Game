@@ -1,0 +1,88 @@
+// K5 (R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224): pełne teksty wpisane ręcznie dla kluczy z różnych rodzin (pl i en),
+// sprawdzone przez prawdziwy @fluent/bundle na plikach locales/pl i locales/en. Oczekiwane napisy nie są generowane
+// z locales; test wyłapie każdą różnicę między wpisanym tekstem a tym, co faktycznie wyświetli gra.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { FluentBundle, FluentResource } from '@fluent/bundle';
+
+const LOCALES = new URL('../../../locales/', import.meta.url);
+
+function bundleFor(lang) {
+  const bundle = new FluentBundle(lang, { useIsolating: false });
+  const dir = new URL(`${lang}/`, LOCALES);
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.ftl')).sort()) {
+    bundle.addResource(new FluentResource(readFileSync(new URL(file, dir), 'utf8')));
+  }
+  return bundle;
+}
+const BUNDLES = { pl: bundleFor('pl'), en: bundleFor('en') };
+
+/** Tekst wiadomości `key` z `lang` dla argumentów `args`; błędy Fluent kończą test. */
+function render(lang, key, args = {}) {
+  const bundle = BUNDLES[lang];
+  const msg = bundle.getMessage(key);
+  assert.ok(msg && msg.value, `brak klucza ${lang}:${key}`);
+  const errors = [];
+  const text = bundle.formatPattern(msg.value, args, errors);
+  assert.deepEqual(errors.map(String), [], `${lang}:${key}`);
+  return text;
+}
+
+// Rodziny: sesja i nowa gra, miasto (handel, praca, porządek, garnizon, zasoby), haki silnika, błędy, interfejs.
+const CASES = [
+  { key: 'start-sending', pl: 'Tworzenie nowej gry…', en: 'Creating the new game…' },
+  { key: 'start-title', pl: 'Civ The Game — nowa gra', en: 'Civ The Game — new game' },
+  { key: 'error-no-session-id', pl: 'Silnik zwrócił odpowiedź bez identyfikatora sesji; wynik zmiany jest niejednoznaczny. Nie ponawiamy tworzenia gry.',
+    en: 'The engine returned a response without a session ID; the outcome of the change is ambiguous. Creating the game is not repeated.' },
+  { key: 'session-render-info', args: { width: '168', height: '120', turn: '1', generation: '3' },
+    pl: 'Podgląd mapy odebrał mapę 168 × 120 i pierwszą ramkę tury 1 dla numeru generacji sesji 3.',
+    en: 'The map preview received the 168 × 120 map and the first frame of turn 1 for session generation number 3.' },
+  { key: 'session-map-summary', args: { width: '168', height: '120', count: '1', countNum: 1 },
+    pl: 'Silnik zwrócił mapę 168 × 120 (1 kafel).', en: 'The engine returned a 168 × 120 map (1 tile).' },
+  { key: 'kcs-handelbrutto-daninalblgen-pol', args: { daninaLblGen: 'podatku' },
+    pl: 'handel brutto = Σ podatku pól', en: 'gross trade = Σ podatku of tiles' },
+  { key: 'kcs-nauka-floor-handelnetto-nauka',
+    pl: 'Nauka = ⌊handel netto × %Nauka⌋ + budynki ← już zawiera mnożnik Waluty+Mennicy powyżej',
+    en: 'Science = ⌊net trade × %Science⌋ + buildings ← already includes the Currency+Mint multiplier above' },
+  { key: 'k04c-porzadek-porpct-waga-sz-szpct', pl: 'Porządek % ≈ waga szczęścia × Szczęście % + waga prawa × Prawo %',
+    en: 'Order % ≈ happiness weight × Happiness % + law weight × Law %' },
+  { key: 'k04c-porzadek-porpct-spada-kary-na', pl: 'Porządek % spada → kary na pracę, pieniądz, naukę, wzrost; przy skrajnym spadku bunt.',
+    en: 'Order % falls → penalties to labour, money, science, growth; in an extreme fall, a revolt.' },
+  { key: 'k06b-garnizon-prawpct-do-100-cap', pl: 'Prawo % do 100% (limit)', en: 'Law % up to 100% (limit)' },
+  { key: 'k08c-praca-dobudynkow-idzie-do-kolejki',
+    pl: 'Część na budynki idzie do kolejki produkcji (budynki, jednostki) co turę.',
+    en: 'The share for buildings goes into the production queue (buildings, units) every turn.' },
+  { key: 'k08c-praca-kolejka-pusta-cala-praca',
+    pl: 'Kolejka pusta: cała Praca miasta (część na budynki + część do puli) idzie do puli imperium.',
+    en: "Empty queue: all of the city's Labour (share for buildings + share to the pool) goes to the imperial pool." },
+  { key: 'urc-needs-engine', pl: 'Wymaga obsługi przez silnik (w przygotowaniu)', en: 'Requires engine support (in preparation)' },
+  { key: 'k04b-surowce-podglad-czeka-hak-getresourcea', pl: 'PODGLĄD — czeka na obsługę przez silnik', en: 'PREVIEW — waiting for engine support' },
+  { key: 'err-field-power-finite', args: { where: 'units[0]', value: 'abc' },
+    pl: 'Siła pola: units[0] musi być skończoną liczbą, dostałem abc.', en: 'Field power: units[0] must be a finite number, got abc.' },
+  { key: 'err-found-city-generation',
+    pl: 'Odpowiedź na zakładanie pierwszego miasta należy do innej generacji sesji; nie ponawiamy polecenia.',
+    en: 'The response to founding the first city belongs to another session generation; the command is not sent again.' },
+  { key: 'err-load-no-state', pl: 'Silnik zwrócił odpowiedź wczytania gry bez stanu; nie ponawiamy polecenia.',
+    en: 'The engine returned a game-loading response without state; the command is not sent again.' },
+  { key: 'ucss-procmaxhp-maxhp-na-ture', args: { procMaxHp: '5' }, pl: '−5% maks. HP na turę', en: '−5% max HP per turn' },
+  { key: 'sld-idb-warning',
+    pl: '⚠ Pamięć przeglądarki niedostępna w tej karcie — lista może pokazywać PRZESTARZAŁE zapisy (awaryjny odczyt ze starszej pamięci przeglądarki).',
+    en: '⚠ Browser storage is not available in this tab — the list may show OUTDATED saves (fallback read from the older browser storage).' },
+  { key: 'edpl-grupy-wg-building-group', pl: '<div class="civ-emp-foot">Grupy wg kolejności grup budynków: ',
+    en: '<div class="civ-emp-foot">Groups in building-group order: ' },
+  { key: 'pbe-zapis-nieudany-brak-localstora', pl: 'Zapis nieudany (brak pamięci przeglądarki?)', en: 'Save failed (no browser storage?)' },
+];
+
+test('K5: pełne teksty ręczne (≥15 kluczy z różnych rodzin, pl i en) przez @fluent/bundle', () => {
+  assert.ok(CASES.length >= 15);
+  for (const c of CASES) {
+    assert.equal(render('pl', c.key, c.args), c.pl, `pl:${c.key}`);
+    assert.equal(render('en', c.key, c.args), c.en, `en:${c.key}`);
+  }
+});
+
+test('K5: liczba kafli i odmiana w tekście są zgodne z liczbą (1 kafel, 5 kafli) — próg wyboru formy', () => {
+  assert.equal(render('pl', 'session-map-summary', { width: '3', height: '2', count: '5', countNum: 5 }), 'Silnik zwrócił mapę 3 × 2 (5 kafli).');
+  assert.equal(render('en', 'session-map-summary', { width: '3', height: '2', count: '5', countNum: 5 }), 'The engine returned a 3 × 2 map (5 tiles).');
+});

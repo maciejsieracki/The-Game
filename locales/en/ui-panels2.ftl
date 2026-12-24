@@ -142,7 +142,7 @@ pbe-wycofanie-niedostepne-to-wrog = Retreat unavailable — the enemy chose to f
 pbe-dostepny-przed-bitwa = available before the battle
 pbe-bez-wodza-lub-generala = Without a Chief or a General you can enter the battlefield, but the fight will play out automatically without individual control.
 pbe-zapisano-tura = Saved · turn
-pbe-zapis-nieudany-brak-localstora = Save failed (no localStorage?)
+pbe-zapis-nieudany-brak-localstora = Save failed (no browser storage?)
 
 # src/ui/diplomacyNegotiationModal.ts
 dnml-brak = none —

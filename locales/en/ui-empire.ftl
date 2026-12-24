@@ -569,4 +569,4 @@ edpl-kultura-2 = CULTURE
 edpl-zasieg = RANGE
 edpl-szczegoly-per-miasto-zrodla = Per-city details (sources, thresholds) — city panel → Culture tab. The Culture button on the toolbar = range on the map.
 edpl-zamknij = Close
-edpl-grupy-wg-building-group = <div class="civ-emp-foot">Groups by `BUILDING_GROUP_ORDER` (building-upgrades.ts):{" "}
+edpl-grupy-wg-building-group = <div class="civ-emp-foot">Groups in building-group order:{" "}

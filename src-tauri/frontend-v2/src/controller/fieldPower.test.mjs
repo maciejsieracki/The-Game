@@ -58,18 +58,18 @@ test('fetch: nieznane id = czytelny błąd silnika, bez ponowień', async () => 
 test('dekoder: odrzuca brak pola, zły kształt, liczby nieskończone, złą kolejność i długość', () => {
   const bad = (resp, ids, re) => assert.throws(() => decodeFieldPowerResponse(resp, ids), (e) => e instanceof FieldPowerError && re.test(e.message));
   bad(null, [1], /nie jest obiektem/);
-  bad({}, [1], /nie zawiera pola fieldPower/);
-  bad({ fieldPower: [] }, [1], /tablicę units/);
-  bad({ fieldPower: { units: [], extra: 1 } }, [], /tablicę units/);
+  bad({}, [1], /nie zawiera danych o sile pola/);
+  bad({ fieldPower: [] }, [1], /listę jednostek/);
+  bad({ fieldPower: { units: [], extra: 1 } }, [], /listę jednostek/);
   bad(okResponse([]), [1], /żądano 1/);
   bad(okResponse([entry(2, 1, 1, 2)]), [1], /oczekiwano 1/);
   bad(okResponse([entry(1, 1, 1, 2), entry(2, 1, 1, 2)]), [2, 1], /oczekiwano 2/);
-  bad(okResponse([{ unitId: 1, power: { attack: 1, defense: 1 } }]), [1], /dokładnie pola attack/);
-  bad(okResponse([{ unitId: 1, power: { attack: 1, defense: 1, total: 2, x: 0 } }]), [1], /dokładnie pola attack/);
+  bad(okResponse([{ unitId: 1, power: { attack: 1, defense: 1 } }]), [1], /dokładnie pola: atak/);
+  bad(okResponse([{ unitId: 1, power: { attack: 1, defense: 1, total: 2, x: 0 } }]), [1], /dokładnie pola: atak/);
   bad(okResponse([{ unitId: 1, power: { attack: '1', defense: 1, total: 2 } }]), [1], /attack musi być skończoną/);
   bad(okResponse([{ unitId: 1, power: { attack: null, defense: 1, total: 2 } }]), [1], /attack musi być skończoną/);
   bad(okResponse([{ unitId: -1, power: { attack: 1, defense: 1, total: 2 } }]), [-1], /nieujemną/);
-  bad(okResponse([{ unitId: 1, power: { attack: 1, defense: 1, total: 2 }, extra: 1 }]), [1], /unitId i power/);
+  bad(okResponse([{ unitId: 1, power: { attack: 1, defense: 1, total: 2 }, extra: 1 }]), [1], /identyfikator jednostki i siła/);
   assert.deepEqual(decodeFieldPowerResponse(okResponse([]), []), { units: [] });
 });
 
@@ -81,6 +81,6 @@ test('komunikat liczby jednostek = tekst PL klucza err-field-power-count (formy 
     const ids = Array.from({ length: count }, (_, i) => i + 1);
     const units = Array.from({ length: count + 1 }, (_, i) => entry(i + 1, 1, 1, 2));
     assert.throws(() => decodeFieldPowerResponse(okResponse(units), ids),
-      (e) => e instanceof FieldPowerError && e.message === `fieldPower: żądano ${count} ${noun}, silnik zwrócił ${count + 1}.`, `n=${n}`);
+      (e) => e instanceof FieldPowerError && e.message === `Siła pola: żądano ${count} ${noun}, silnik zwrócił ${count + 1}.`, `n=${n}`);
   }
 });
