@@ -137,7 +137,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 12. JEDNOSTKI-ERA-DTO — wariant modelu jednostki (era/cywilizacja) w DTO. ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES r1 -fc rust-port-wip/claude-d3-wejscia-modeli-dto-fc@3bc7866e8 (razem poz. 12, 13, 14)
 13. MIASTA-ROZMIAR-DTO — populacja/era miasta do wyboru modelu w DTO. ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES r1 -fc rust-port-wip/claude-d3-wejscia-modeli-dto-fc@3bc7866e8
 14. DROGI-DTO — drogi/linie kolejowe w DTO, jeśli web je rysuje w 3D. ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES r1 -fc rust-port-wip/claude-d3-wejscia-modeli-dto-fc@3bc7866e8
-15. RELIGIA-STREFY-DTO — strefy religijne/kulturowe dla przełączników granic, jeśli web je ma. ⏸ W KOLEJCE
+15. RELIGIA-STREFY-DTO — strefy religijne/kulturowe dla przełączników granic, jeśli web je ma. ↪ D3-49 (szerszy zakres, zlecenie orkiestratora 2026-12-24)
 16. CLIPPY-MSRV-BRIDGE — incompatible_msrv engine/src/bridge.rs:34 (blokuje clippy src-tauri). ↪ D5-37 (ten sam zakres: MSRV)
 17. BRIDGE-CONTRACT-3D — test kontraktu wszystkich komend 3D mostu (nazwy, pola, wersja). ⏸ W KOLEJCE po poz. 28 (bridge_contract.rs)
 18. SEJW-STAN-3D — elementy stanu potrzebne 3D zapisywane/odczytywane w sejwie (round-trip). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d3-sejw-stan-3d-fc@e7f05ee3e, na wip 15a78eaa2
