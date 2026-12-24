@@ -14,6 +14,7 @@ COMMIT: ostatni commit na gałęzi claude-wip/d5-nawiasy-src (ten raport jest je
 - repin-ui2c / repin-ui3b / repin-ui3c / repin-ui3d: różnic=0 (web = git archive 9b019a7d8 gra/src gra/data, katalog poza repo).
 - harness:i18n PASS; harness:i18n:mutate: 32 mutanty, wszystkie CZERWONE zgodnie z oczekiwaniem; typecheck, typecheck:harness, test:i18n, harness:newgame: rc 0.
 - git diff --check: czysto.
+- Finalny przebieg bramek (check, typecheck, typecheck:harness, test:i18n, node --test, repin-ui2c/3b/3c/3d, harness:newgame, harness:i18n) wykonany na końcowym kodzie tej rundy; harness:i18n:mutate uruchomiono przed ostatnimi commitami zawierającymi wyłącznie komentarze i dane weryfikatorów (32/32 czerwone, oczekiwane).
 - Dwa punkty dopisku wymagały odstępstwa od sformułowania dispatchu (sekcja 3): dispatch zakładał, że jedno wywołanie t() zapisane w dwóch liniach da w porcie dwie linie po odwróceniu nakładki. Tak nie jest (dowód w sekcji 3.1). Zachowano wymóg 1:1 i niezmienione weryfikatory logiki, ale dane podstawień w weryfikatorach zostały rozszerzone.
 
 ## 1. Punkt startowy i merge
