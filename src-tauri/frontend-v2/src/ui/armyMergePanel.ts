@@ -244,7 +244,7 @@ export function showArmyMergePanel(opts: ArmyMergePanelOpts): void {
     '</div>' +
     '<div class="civ-amp-body" id="civ-amp-roster">' +
       '<div class="civ-amp-sec" data-sec="field">' +
-        /*q'*/`<div class="civ-amp-col-h">${t('amg-on-tile-head')}` + fieldN + ')</div>' +
+        /*q'*/`<div class="civ-amp-col-h">${t('amg-on-tile-head', { n: String(fieldN) })}</div>` +
         (fieldN > 0
           ? '<div class="civ-amp-wrap">' +
               /*q'*/`<div class="civ-amp-units" role="list" tabindex="0" aria-label="${t('amg-on-tile-aria')}` + fieldN + '">' +
@@ -259,7 +259,7 @@ export function showArmyMergePanel(opts: ArmyMergePanelOpts): void {
         /*q'*/`<span class="civ-amp-mid-lbl">${t('amg-joins')}</span>` +
       '</div>' +
       '<div class="civ-amp-sec" data-sec="arrive">' +
-        /*q'*/`<div class="civ-amp-col-h">${t('amg-arriving-head')}` + arriveN + ')</div>' +
+        /*q'*/`<div class="civ-amp-col-h">${t('amg-arriving-head', { n: String(arriveN) })}</div>` +
         /*q'*/`<div class="civ-amp-units arr" role="list" aria-label="${t('amg-arriving-aria')}` + arriveN + '">' +
           unitRowHtml(opts.arriving, true) +
         '</div>' +

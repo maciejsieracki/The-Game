@@ -13,6 +13,11 @@
 //! them. An arrow goes from tile to tile there and pans the map as well, so
 //! the page sends it twice: as a camera key and as a [`MapKey`].
 //!
+//! While the city panel is open, left, right, comma and period change the city
+//! (web `cityUxFrame.ts:131-146`), also under a battle. The arrows are the copy
+//! above; comma and period come as the payload of the cameras, which do not use
+//! them, and go to `main` instead.
+//!
 //! The event leaves the command handler, not the render thread: a key pressed
 //! while a turn is ending reaches `main` before its end of turn is over and is
 //! refused there. The render thread only reports what `main` cannot see (an
@@ -20,11 +25,45 @@
 
 use serde::{Deserialize, Serialize};
 
+use super::camera::{KeyEvent, WindowInput};
 use super::runtime::LoopStats;
 use super::WINDOW_LABEL;
 
 /// Event for the `main` window; payload [`MapKey`].
 pub const KEY_EVENT: &str = "map3d://key";
+
+/// Event for the `main` window; payload `bool`: a battle covers the map. The
+/// battle of the web keeps its camera keys from scrolling the page
+/// (`preventDefault`, `battleScene.ts:10802-10834`). The key events of `main`
+/// are its own and it has to decide at once, so it must know beforehand
+/// (`frontend-v2/src/controller/cameraKeys.ts`).
+pub const BATTLE_EVENT: &str = "map3d://battle";
+
+/// Tells `main` when a battle opens and when the map is back, once each. The
+/// render loop holds it: when the loop ends or panics, the battle ends too.
+pub struct BattleSignal<F: Fn(bool)> {
+    told: bool,
+    emit: F,
+}
+
+impl<F: Fn(bool)> BattleSignal<F> {
+    pub const fn new(emit: F) -> Self {
+        Self { told: false, emit }
+    }
+
+    /// Once per frame, after the last thing that opens or closes a battle.
+    pub fn tell(&mut self, open: bool) {
+        if std::mem::replace(&mut self.told, open) != open {
+            (self.emit)(open);
+        }
+    }
+}
+
+impl<F: Fn(bool)> Drop for BattleSignal<F> {
+    fn drop(&mut self) {
+        self.tell(false);
+    }
+}
 
 /// The fields of the DOM `KeyboardEvent` read by the handlers of `main`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -32,6 +71,9 @@ pub struct MapKey {
     key: String,
     code: String,
     repeat: bool,
+    /// Comma or period: does nothing in `main` but change the city.
+    #[serde(skip)]
+    panel_only: bool,
 }
 
 impl MapKey {
@@ -40,15 +82,45 @@ impl MapKey {
     /// Enter and the second payload of an arrow.
     #[must_use]
     pub fn from_payload(sender: &str, input: &serde_json::Value) -> Option<Self> {
-        if sender != WINDOW_LABEL || input["kind"] != "keyDown" {
+        if sender != WINDOW_LABEL {
             return None;
         }
-        Self::deserialize(input).ok()
+        if input["kind"] == "keyDown" {
+            if let Ok(key) = Self::deserialize(input) {
+                return Some(key);
+            }
+        }
+        // Comma and period: a camera payload that no camera uses. One that is
+        // also a key of a camera (Dvorak: `,` at `KeyW`, `w` at `Comma`) stays
+        // with the render thread, which asks `city_panel_takes`.
+        let input = WindowInput::deserialize(input).ok()?;
+        let KeyEvent { key, code, .. } = input
+            .key_event()
+            .filter(|e| e.switches_city() && !input.is_main_key())?;
+        Some(Self {
+            key: key.to_owned(),
+            code: code.to_owned(),
+            // Not in the payload; the panel does not read it.
+            repeat: false,
+            panel_only: true,
+        })
+    }
+
+    /// Whether the open city panel changes the city with this key.
+    fn switches_city(&self) -> bool {
+        KeyEvent {
+            down: true,
+            key: &self.key,
+            code: &self.code,
+        }
+        .switches_city()
     }
 
     /// Hands the key to `emit(event, key)` unless the web would ignore it: a
-    /// battle covers the map (`isWorldMapUnitMode`, `main.ts:6733`), or Space
-    /// while a unit moves (`isAnimating`, `:43936`).
+    /// battle covers the map (`isWorldMapUnitMode`, `main.ts:6733`), Space
+    /// while a unit moves (`isAnimating`, `:43936`), or comma and period without
+    /// the city panel. A key of the open city panel passes: its listener asks
+    /// about no battle.
     ///
     /// # Errors
     ///
@@ -59,7 +131,12 @@ impl MapKey {
         emit: impl FnOnce(&str, Self) -> Result<(), E>,
     ) -> Result<(), E> {
         let space = self.code == "Space" || self.key == " ";
-        if guards.battle_open || (space && guards.gliding) {
+        let stopped = if guards.city_panel_open && self.switches_city() {
+            false
+        } else {
+            guards.battle_open || (space && guards.gliding) || self.panel_only
+        };
+        if stopped {
             return Ok(());
         }
         emit(KEY_EVENT, self)
@@ -193,6 +270,36 @@ mod tests {
         assert_eq!(Vec::from_iter(seen), ["endTurn", "escape", "space"]);
     }
 
+    /// Comma and period go to `main` only for the open panel, and a key with
+    /// another job keeps it (web `main.ts:44027`: N by `key`).
+    #[test]
+    fn comma_and_period_are_keys_of_the_open_panel_only() {
+        let panel = LoopStats {
+            city_panel_open: true,
+            ..Default::default()
+        };
+        let closed = LoopStats::default();
+        for kind in ["codeDown", "codeUp"] {
+            for (key, code) in [(",", "Comma"), (".", "Period"), ("б", "Comma")] {
+                let sent = serde_json::json!({ "kind": kind, "key": key, "code": code });
+                let event = serde_json::json!({ "key": key, "code": code, "repeat": false });
+                let down = kind == "codeDown";
+                let want = down.then(|| (KEY_EVENT.to_owned(), event));
+                let (to_main, inputs) = call(WINDOW_LABEL, &sent, &panel);
+                assert_eq!((to_main, inputs.len()), (want, usize::from(!down)));
+                let (to_main, inputs) = call(WINDOW_LABEL, &sent, &closed);
+                assert_eq!((to_main, inputs.len()), (None, usize::from(!down)));
+            }
+        }
+        let n =
+            serde_json::json!({ "kind": "keyDown", "key": "n", "code": "Period", "repeat": false });
+        assert!(call(WINDOW_LABEL, &n, &closed).0.is_some());
+        assert_eq!(MapKey::from_payload(UI_WINDOW_LABEL, &n), None);
+        // The dot of the numpad has the `key` of the panel.
+        let dot = serde_json::json!({ "kind": "codeDown", "key": ".", "code": "NumpadDecimal" });
+        assert!(call(WINDOW_LABEL, &dot, &panel).0.is_some());
+    }
+
     /// The battle guard is for the game keys only: the camera keys go on to the
     /// render thread, where they move the battle camera
     /// ([`super::super::battle_camera`]).
@@ -217,5 +324,233 @@ mod tests {
                 );
             }
         }
+    }
+}
+
+/// The signal [`BATTLE_EVENT`] over a real storm, in the steps of the loop.
+#[cfg(test)]
+mod battle_signal_tests {
+    use std::cell::RefCell;
+    use std::rc::Rc;
+    use std::sync::{Arc, Mutex};
+
+    use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
+    use civ_engine::domain::playable::{
+        PlayableCity, PlayableGame, PlayablePlayer, PlayableReplaceUnit, PlayableState,
+        PlayableTerrain, PlayableUnit, PlayableUnitKind,
+    };
+    use civ_engine::{CityId, PlayerId, PositionDto, UnitId};
+
+    use super::super::camera::CameraRig;
+    use super::super::pacing::{FramePlan, LoopCmd, LoopState};
+    use super::super::runtime::{
+        handle_cmd, test_battle, test_reload_world, test_siege, test_to_main, test_world,
+        tick_frame, World,
+    };
+    use super::super::scene::SessionScene;
+    use super::super::siege_end::SiegeEndDesk;
+    use super::super::siege_lead::SiegeInbox;
+    use super::BattleSignal;
+    use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
+    use crate::handle_request;
+
+    const HUMAN: u64 = 1;
+    const ENEMY: u64 = 101;
+    const CITY: u64 = 900;
+    const ANCHOR: u64 = 7001;
+    const START: EngineCommand = EngineCommand::StartSiegeStorm {
+        city_id: CITY,
+        unit_id: ANCHOR,
+    };
+
+    /// The player besieges a walled city of 101.
+    fn siege() -> PlayableGame {
+        let start = PlayableGame::new_with_fixture_map(Default::default()).expect("start");
+        let mut st: PlayableState = start.state().clone();
+        for t in &mut st.map.tiles {
+            t.terrain = PlayableTerrain::Hills;
+            t.passable = true;
+        }
+        st.units.clear();
+        st.economy.units.clear();
+        st.players.push(PlayablePlayer {
+            id: PlayerId::new(ENEMY),
+            name: "wrog".into(),
+            civilization: "rzymianie".into(),
+            is_human: false,
+        });
+        st.war.diplomacy.set_relation(
+            CivilizationPair::new(PlayerId::new(HUMAN), PlayerId::new(ENEMY)),
+            Relation::new(50.0, 50.0, RelationStatus::War),
+        );
+        st.cities.push(PlayableCity {
+            id: CityId::new(CITY),
+            owner_id: PlayerId::new(ENEMY),
+            name: "Twierdza".into(),
+            position: PositionDto::new(4, 3),
+            is_capital: true,
+            population: 3,
+            culture: 0,
+        });
+        let walls = std::iter::once("palisada".to_owned()).collect();
+        st.stores.buildings_by_city.insert(CITY, walls);
+        st.oblegane.insert(CityId::new(CITY));
+        for (id, owner, q, ty) in [
+            (ANCHOR, HUMAN, 5, "Wojownik"),
+            (7002, HUMAN, 5, "Katapulta"),
+            (8001, ENEMY, 4, "Wojownik"),
+        ] {
+            st.units.push(PlayableUnit {
+                id: UnitId::new(id),
+                owner_id: PlayerId::new(owner),
+                kind: PlayableUnitKind::Warrior,
+                position: PositionDto::new(q, 3),
+                movement: 1u8.into(),
+                movement_max: 1u8.into(),
+                selected: false,
+            });
+            let type_id = Some(ty.to_owned());
+            let unit = PlayableReplaceUnit {
+                type_id,
+                ..Default::default()
+            };
+            st.economy.units.insert(id, unit);
+        }
+        st.selected_unit_id = Some(ANCHOR);
+        PlayableGame::from_state(st)
+    }
+
+    /// One [`Loop::frame`] = one iteration of `thread_main`.
+    struct Loop {
+        engine: Arc<Mutex<EngineBridge<CivEngineAdapter>>>,
+        inbox: SiegeInbox,
+        world: World,
+        rig: CameraRig,
+        state: LoopState,
+        now: f64,
+        signal: BattleSignal<Box<dyn Fn(bool)>>,
+        /// What `main` was told.
+        told: Rc<RefCell<Vec<bool>>>,
+    }
+
+    impl Loop {
+        fn new() -> Self {
+            let engine = Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
+            let params = Default::default();
+            let new = BridgeRequest::new("new", EngineCommand::CreateSession { params });
+            let new = engine.lock().expect("lock").handle(new).expect("session");
+            let generation = new.response.session_generation.expect("generation");
+            *engine.lock().expect("lock").adapter_mut() = CivEngineAdapter::from_game(siege());
+            let scene = SessionScene::load(Arc::clone(&engine), generation).expect("scene");
+            let mut rig = CameraRig::new(480, 300);
+            let (w, h) = scene.map_size();
+            rig.set_map(w, h, generation);
+            let mut world = test_world(scene);
+            let inbox = SiegeInbox::default();
+            test_siege(&mut world, &engine, &inbox, &SiegeEndDesk::default());
+            let mut state = LoopState::new(480, 300);
+            state.frame_ready();
+            let told = Rc::new(RefCell::new(Vec::new()));
+            let main = Rc::clone(&told);
+            Self {
+                engine,
+                inbox,
+                world,
+                rig,
+                state,
+                now: 0.0,
+                signal: BattleSignal::new(Box::new(move |open| main.borrow_mut().push(open))),
+                told,
+            }
+        }
+
+        /// A command of `main`, like `engine_command`.
+        fn ui(&mut self, command: EngineCommand) -> Option<String> {
+            let inbox = &self.inbox;
+            let request = BridgeRequest::new("ui", command);
+            let answer = handle_request(&self.engine, request, |skip, r| inbox.accept(skip, r));
+            let answer = answer.expect("command of the UI");
+            if !answer.events.is_empty() {
+                let generation = answer.response.session_generation.expect("generation");
+                let (state, world, rig) = (&mut self.state, &mut self.world, &mut self.rig);
+                let cmd = LoopCmd::SessionChanged { generation };
+                handle_cmd(state, world, rig, &self.engine, cmd, |e| panic!("{e}"));
+            }
+            answer.response.save_game
+        }
+
+        fn frame(&mut self) {
+            self.now += 0.1;
+            let (state, world, rig) = (&mut self.state, &mut self.world, &mut self.rig);
+            tick_frame(state, world, rig, (0.1, self.now), true, &mut |e| {
+                panic!("{e}")
+            });
+            test_to_main(world, &Default::default());
+            if let FramePlan::Reload { generation } = state.plan() {
+                test_reload_world(world, rig, &self.engine, generation, self.now);
+            }
+            state.frame_ready();
+            self.signal.tell(test_battle(&mut self.world).is_open());
+        }
+
+        fn storm(&mut self) {
+            self.ui(START);
+            self.frame();
+        }
+
+        fn told(&self) -> Vec<bool> {
+            self.told.borrow().clone()
+        }
+    }
+
+    #[test]
+    fn the_signal_goes_out_with_the_end_of_the_battle() {
+        let mut l = Loop::new();
+        l.frame();
+        assert!(l.told().is_empty(), "no battle, no signal");
+        l.storm();
+        assert_eq!(l.told(), [true]);
+        for _ in 0..20 {
+            l.frame();
+        }
+        l.ui(EngineCommand::SkipSiegeBattle);
+        l.frame();
+        // The listeners of the web battle live until `dispose()`, also under
+        // the end screen.
+        assert_eq!(l.told(), [true], "the field is still there");
+        for _ in 0..200 {
+            l.frame();
+        }
+        assert_eq!(l.told(), [true, false], "the map is back");
+    }
+
+    #[test]
+    fn a_new_and_a_loaded_game_take_the_signal_away() {
+        for load in [false, true] {
+            let mut l = Loop::new();
+            let save = l.ui(EngineCommand::SaveGame).expect("save");
+            l.storm();
+            l.frame();
+            assert_eq!(l.told(), [true]);
+            l.ui(if load {
+                EngineCommand::LoadGame { save }
+            } else {
+                let params = Default::default();
+                EngineCommand::CreateSession { params }
+            });
+            for _ in 0..3 {
+                l.frame();
+            }
+            assert_eq!(l.told(), [true, false], "load: {load}");
+        }
+    }
+
+    #[test]
+    fn the_end_of_the_loop_takes_the_signal_away() {
+        let mut l = Loop::new();
+        l.storm();
+        let told = Rc::clone(&l.told);
+        drop(l);
+        assert_eq!(*told.borrow(), [true, false]);
     }
 }

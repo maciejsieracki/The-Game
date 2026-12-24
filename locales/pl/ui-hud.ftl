@@ -189,7 +189,7 @@ uicd-brak-wymogu = brak wymogu
 # src/ui/postBattleSummary.ts
 pbsy-gracz = Gracz
 pbsy-wrog = Wróg
-pbsy-sklad = Skład (
+pbsy-sklad = Skład ({ $n })
 pbsy-atakujacy = Atakujący
 pbsy-obronca = Obrońca
 pbsy-zniszczona = zniszczona

@@ -4904,4 +4904,285 @@ mod tests {
         assert_eq!(scene.pick_index_builds(), 1, "0 rebuilds on cursor moves");
         eprintln!("window pick == web pick for {n} points, hill {hill:?}");
     }
+
+    // -------- R-CLAUDE-R3D-D1-JEDNOSTKI-KOLOR-20261224: owners of the units
+
+    /// Player number, colour of its civilisation (`kolorHex` of the pin's
+    /// `gra/data/civs.json`, `civColorFn`, `main.ts:4049-4051`), civ, relation
+    /// written into the session, whether the web ring is the hostile one
+    /// (`unitRingStanceForPlayer`, `main.ts:10337-10342`). Player 17 is a
+    /// city-state.
+    type OwnerRow = (
+        u64,
+        u32,
+        &'static str,
+        Option<&'static str>,
+        civ_renderer::map_units::RingStance,
+    );
+    const UNIT_OWNERS: [OwnerRow; 6] = {
+        use civ_renderer::map_units::RingStance::{Hostile, Neutral, Own};
+        [
+            (1, 0x8b_1a1a, "rzymianie", None, Own),
+            (2, 0x1e_5aa8, "grecy", Some("sojusz"), Neutral),
+            (9, 0xd4_a017, "inkowie", Some("wojna"), Hostile),
+            (16, 0xc4_1e3a, "chinczycy", Some("pokoj"), Neutral),
+            (17, 0xc4_1e3a, "chinczycy", Some("neutralni"), Neutral),
+            (23, 0xc8_e838, "zulusi", Some("neutralni"), Neutral),
+        ]
+    };
+    /// `WAR_RING_COLOR` (`units.ts:445`).
+    const WAR_RED: u32 = 0xff_4444;
+
+    /// `0xRRGGBB` as a batch keeps it.
+    #[allow(clippy::cast_possible_truncation)]
+    fn batch_color(hex: u32) -> [f32; 3] {
+        let c = civ_renderer::scene::Material::basic(hex)
+            .color
+            .expect("colour");
+        [c.r as f32, c.g as f32, c.b as f32]
+    }
+
+    /// The save with the relation of player 1 to the owners of `rows` and with
+    /// the units of `moves` on other hexes.
+    fn edit_owners(save: &str, rows: &[(u64, &str)], moves: &[(u64, (i32, i32))]) -> String {
+        use serde_json::json;
+        let mut v: serde_json::Value = serde_json::from_str(save).expect("save json");
+        for (o, status) in rows {
+            let r = &mut v["state"]["war"]["rustDiplomacyState"]["relations"][format!("1_{o}")];
+            assert!(r.is_object(), "relation 1_{o}");
+            r["status"] = json!(status);
+        }
+        for (id, (q, r)) in moves {
+            for state in ["/state", "/playable/state"] {
+                let units = v.pointer_mut(&format!("{state}/units")).expect("units");
+                let units = units.as_array_mut().expect("units");
+                let u = units.iter_mut().find(|u| u["id"] == *id).expect("unit");
+                u["position"] = json!({ "x": q, "y": r });
+            }
+        }
+        v.to_string()
+    }
+
+    /// A session after the first city with one unit of every owner of
+    /// [`UNIT_OWNERS`] on its own visible hex near the city, and their ids.
+    fn session_with_owners() -> (SharedEngine, SessionScene, [u64; 6]) {
+        let (engine, generation) = engine_with_session();
+        send(&engine, EngineCommand::FoundFirstCity { position: None });
+        let scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        let save = save_of(&engine);
+        let json: serde_json::Value = serde_json::from_str(&save).expect("save json");
+        let units = json["playable"]["state"]["units"]
+            .as_array()
+            .expect("units");
+        let ids = UNIT_OWNERS.map(|(o, ..)| {
+            // A warrior: a scout has no field power, so no power box.
+            let warrior = |u: &&serde_json::Value| u["ownerId"] == o && u["movementMax"] == 2;
+            units.iter().find(warrior).expect("a warrior of the owner")["id"]
+                .as_u64()
+                .expect("id")
+        });
+        let frame = scene.last_frame().expect("frame").clone();
+        let map = scene.client.map().expect("map").map().clone();
+        let free = (map.hexes.iter().zip(&frame.hex_state).zip(&frame.fog.state))
+            .filter(|((h, d), f)| {
+                **f == civ_view_model::FogState::Visible
+                    && h.teren_bazowy == civ_view_model::Terrain::Rownina
+                    && d.nakladka == civ_view_model::Nakladka::Brak
+                    && frame.cities.iter().all(|c| c.hex != h.coord)
+                    && frame.units.iter().all(|u| u.hex != h.coord)
+            })
+            .map(|((h, _), _)| (h.coord.q, h.coord.r));
+        let moves: Vec<_> = ids.into_iter().zip(free).collect();
+        assert_eq!(moves.len(), 6, "free visible hexes");
+        let rows: Vec<_> = (UNIT_OWNERS.iter())
+            .filter_map(|r| r.3.map(|rel| (r.0, rel)))
+            .collect();
+        change_state(&engine, &edit_owners(&save, &rows, &moves));
+        // The window starts on this session.
+        let scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        (engine, scene, ids)
+    }
+
+    /// Colours of the ring batches of unit `id` in the draw list of the window:
+    /// owner ring, then the war ring.
+    fn ring_colors(batches: &[MeshBatch], id: u64) -> Vec<[f32; 3]> {
+        unit_part(batches, id, true).map(|b| b.colors[0]).collect()
+    }
+
+    /// Batches of the token of unit `id`: its rings or its model.
+    fn unit_part(batches: &[MeshBatch], id: u64, rings: bool) -> impl Iterator<Item = &MeshBatch> {
+        let label = format!("unit:{id}#");
+        (batches.iter()).filter(move |b| {
+            let ring = b.material.shading == civ_renderer::gpu::Shading::Unlit;
+            b.label.starts_with(&label) && ring == rings
+        })
+    }
+
+    fn window_list(scene: &SessionScene) -> Vec<MeshBatch> {
+        let zoom = super::initial_zoom_flags();
+        scene.object_batches(&zoom).expect("objects")
+    }
+
+    /// Criterion 1: colour, relation ring and emblem of the unit tokens of a
+    /// live session with several states equal the values of the web rules.
+    /// Red when any of the three resolvers of `UnitOwners::apply` is left out:
+    /// every owner here differs from the fallback colour, every foreign one but
+    /// player 9 from the fallback ring, and without the resolver there is no
+    /// emblem. The window does not draw the medallion yet (its state is
+    /// checked; the picture is in web_compare `owner_colors`).
+    #[test]
+    fn window_units_have_the_colour_ring_and_emblem_of_their_owner() {
+        use civ_renderer::map_units::{default_owner_color, default_ring_stance, RingStance};
+        let (_engine, scene, ids) = session_with_owners();
+        let list = window_list(&scene);
+        for ((owner, color, civ, _, stance), id) in UNIT_OWNERS.into_iter().zip(ids) {
+            let legacy = i64::try_from(owner).expect("owner");
+            assert_ne!(color, default_owner_color(legacy), "owner {owner}");
+            if !matches!(owner, 9) {
+                assert_ne!(stance, default_ring_stance(legacy), "owner {owner}");
+            }
+            let mut want = vec![batch_color(color)];
+            if stance == RingStance::Hostile {
+                want.push(batch_color(WAR_RED));
+            }
+            assert_eq!(ring_colors(&list, id), want, "rings of owner {owner}");
+            let tint =
+                |c: u32| unit_part(&list, id, false).any(|b| b.colors.contains(&batch_color(c)));
+            assert!(tint(color), "model of owner {owner}");
+            assert!(!tint(default_owner_color(legacy)), "model of owner {owner}");
+            // Power box of the stat plate (`unitStatPlate.ts:640`).
+            let plate = format!("plate:{id}/");
+            let framed = (list.iter())
+                .any(|b| b.label.starts_with(&plate) && b.colors.contains(&batch_color(color)));
+            assert!(framed, "power box of owner {owner}");
+            let units = scene.units().expect("units");
+            let token = units.token(&id.to_string()).expect("token");
+            let e = token.overlays.plate_owner.as_ref().expect("emblem");
+            // The engine marks the player's own seat (id 1, not the web's 0) as a
+            // city-state: `shouldForceCultureIconForOwner` lets out only
+            // `ownerId <= 0` (`display-names.ts:114`). A producer defect
+            // outside this path; the token must follow the frame.
+            let dto = &scene.last_frame().expect("frame").owners;
+            let dto = dto.iter().find(|o| o.owner_id.legacy_i64() == legacy);
+            let city_state = dto.expect("owner").is_city_state;
+            assert!(owner == 1 || city_state == (owner == 17), "owner {owner}");
+            assert_eq!(e.civ_id.as_deref(), Some(civ), "owner {owner}");
+            assert_eq!((e.is_city_state, e.is_barbarian), (city_state, false));
+            let ring = (!city_state).then(|| format!("#{color:06x}"));
+            assert_eq!(e.ring_hex, ring, "owner {owner}");
+        }
+    }
+
+    /// Criterion 3: war and peace between two frames of the session change the
+    /// ring in the draw list and the pixels of the token, only that token is
+    /// built again, and an equal frame builds none.
+    #[test]
+    fn window_unit_ring_follows_a_change_of_relation() {
+        let (engine, mut scene, ids) = session_with_owners();
+        let builds = |s: &SessionScene| s.units().expect("units").token_builds();
+        let first = builds(&scene);
+        scene.refresh().expect("refresh");
+        scene.refresh().expect("refresh");
+        assert_eq!(builds(&scene), first, "equal frames build no token");
+
+        let (owner, color, id) = (UNIT_OWNERS[3].0, UNIT_OWNERS[3].1, ids[3]);
+        let peace = window_list(&scene);
+        assert_eq!(ring_colors(&peace, id), [batch_color(color)]);
+        change_state(
+            &engine,
+            &edit_owners(&save_of(&engine), &[(owner, "wojna")], &[]),
+        );
+        scene.refresh().expect("refresh");
+        assert_eq!(builds(&scene), first + 1, "one token built again");
+        let war = window_list(&scene);
+        let red = [batch_color(color), batch_color(WAR_RED)];
+        assert_eq!(ring_colors(&war, id), red);
+
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => Some(ctx),
+            Err(err @ GpuError::NoAdapter(_)) => {
+                eprintln!("SKIPPED [gpu3d unit rings]: no GPU adapter ({err})");
+                None
+            }
+            Err(other) => panic!("unexpected GPU error: {other}"),
+        };
+        if let Some(ctx) = ctx {
+            let (w, h) = (640, 400);
+            let token = scene.units().expect("units").token(&id.to_string());
+            let (x, _, z) = token.expect("token").position();
+            let camera = PickCamera {
+                target_x: x,
+                target_z: z,
+                dist: 8.0,
+                ..world_camera(scene.map_size(), w, h)
+            };
+            let [a, b] = [&peace, &war].map(|list| {
+                let img = scene.render(&ctx, w, h, list, &camera).expect("render");
+                img.data
+            });
+            let diff = (a.chunks_exact(4).zip(b.chunks_exact(4)))
+                .filter(|(a, b)| a != b)
+                .count();
+            eprintln!("pixels changed by the war ring: {diff}");
+            assert!(diff > 200, "the war ring is drawn: {diff}");
+        }
+
+        change_state(
+            &engine,
+            &edit_owners(&save_of(&engine), &[(owner, "sojusz")], &[]),
+        );
+        scene.refresh().expect("refresh");
+        assert_eq!(builds(&scene), first + 2);
+        assert_eq!(ring_colors(&window_list(&scene), id), [batch_color(color)]);
+    }
+
+    /// Cost of a frame on the 168x120 session map with 640 visible units of
+    /// all owners (criterion 3). Run with `cargo test --release --features gpu3d
+    /// --lib window_unit_owner_cost -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "measurement"]
+    fn window_unit_owner_cost_168x120() {
+        let mut w = OverlayWindow::new();
+        let mut dto = w.scene.last_frame().expect("frame").clone();
+        let owners: Vec<_> = dto.owners.iter().map(|o| o.owner_id).collect();
+        let base = dto.units[1].clone();
+        let hexes = w.map.map().hexes.iter().map(|h| h.coord);
+        dto.units = (1..)
+            .zip(hexes.step_by(31))
+            .take(640)
+            .map(|(id, hex)| {
+                let mut u = base.clone();
+                u.id = civ_view_model::UnitId::try_new(id).expect("id");
+                u.owner_id = owners[usize::try_from(id).expect("id") % owners.len()];
+                u.hex = hex;
+                u
+            })
+            .collect();
+        dto.stacks.visible_ids = dto.units.iter().map(|u| u.id).collect();
+        dto.stacks.vitals_by_rep_id.clear();
+        dto.fog.state.fill(civ_view_model::FogState::Visible);
+        w.dto = dto;
+        w.show(false);
+        let zoom = super::initial_zoom_flags();
+        let mut rows = [Vec::new(), Vec::new()];
+        for _ in 0..41 {
+            let mut time = |k: usize, f: &mut dyn FnMut()| {
+                let t = std::time::Instant::now();
+                f();
+                rows[k].push(t.elapsed().as_secs_f64() * 1e3);
+            };
+            time(0, &mut || w.show(false));
+            time(1, &mut || {
+                w.scene.object_batches(&zoom).expect("objects");
+            });
+        }
+        let median = rows.map(|mut r| {
+            r.sort_by(f64::total_cmp);
+            r[r.len() / 2]
+        });
+        eprintln!(
+            "640 units: equal frame {:.3} ms, object list {:.3} ms",
+            median[0], median[1]
+        );
+    }
 }

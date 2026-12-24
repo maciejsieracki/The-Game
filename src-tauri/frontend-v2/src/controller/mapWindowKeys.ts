@@ -13,6 +13,7 @@ import type { RenderSessionSnapshot } from '../rendering/renderPayload.ts';
 import { isCityUnitPickOpen } from '../ui/cityUnitPick';
 import type { EngineCommand } from './bridgeTypes.ts';
 import { isTextInput } from './cameraFocus.ts';
+import { markReplayed } from './cameraKeys.ts';
 import { foundFirstCityAvailability } from './foundFirstCity.ts';
 import type { FirstCityState } from './foundFirstCity.ts';
 import type { Transport } from './transport.ts';
@@ -69,7 +70,7 @@ export function listenMapKeys(transport: Pick<Transport, 'listen'>, canUse: () =
     if (key === 'Enter' && !tile) return; // it belongs to no other control: the click on the map took the focus away
     // In the web the click on the map has taken the focus from a text field or a button.
     if (!tile && focused instanceof HTMLElement) focused.blur();
-    const free = (tile ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { ...init, bubbles: true }));
+    const free = (tile ?? document.body).dispatchEvent(markReplayed(new KeyboardEvent('keydown', { ...init, bubbles: true })));
     // The browser presses the focused button only for its own keys, not for a replayed event. Now, not on release as
     // for Space of its own: by then the keyboard may be in the other window.
     if (free && (key === ' ' || key === 'Enter')) tile?.click();

@@ -1,7 +1,8 @@
 // R-CLAUDE-R3D-D2-KLAWISZE-FOKUS-MAIN-20261223: the pan keys of the 3D camera pressed in the `main` window.
 // The real main.ts is bundled and run in jsdom; only the wizard and the Rust side are fake. The steps of
 // `src-tauri/src/gpu3d/testdata/main-keys.json` are played as DOM events here and their payloads (`sent`) go through
-// the real Rust filter and camera in `main_window_keys_pan_the_camera_like_the_web` (gpu3d/mod.rs).
+// the real Rust filter and camera in `main_window_keys_pan_the_camera_like_the_web` (gpu3d/mod.rs) and
+// `keys_of_both_windows_pan_the_battle_like_the_web` (gpu3d/battle_camera.rs).
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -33,6 +34,7 @@ W.HTMLCanvasElement.prototype.getContext = () => null;
 
 const read = (path) => readFileSync(join(root, path), 'utf8');
 const steps = JSON.parse(read('../src/gpu3d/testdata/main-keys.json'));
+const layouts = JSON.parse(read('../src/gpu3d/testdata/key-layouts.json'));
 const frame = JSON.parse(read('src/rendering/fixtures/render-session-full.json'));
 const state = {
   sessionId: 's-1',
@@ -53,7 +55,13 @@ const catalog = {
 
 const rust = { view: '3d', generation: 0, sent: [] };
 W.__TAURI__ = {
-  event: { async listen() { return () => {}; } },
+  event: {
+    async listen(name, handler) {
+      if (name === 'map3d://key') rust.onKey = handler;
+      if (name === 'map3d://battle') rust.onBattle = handler;
+      return () => {};
+    },
+  },
   core: {
     async invoke(command, args) {
       if (command === 'get_language_setting') return 'pl';
@@ -101,7 +109,13 @@ function fire(type, key, target = W.document.body, init = {}) {
   if (PAN.includes(key)) assert.equal(event.defaultPrevented, false, `${type} ${key} keeps its default action`);
   return rust.sent;
 }
-const tap = (key, target) => [...fire('keydown', key, target), ...fire('keyup', key, target)];
+const tap = (key, target, init) => [...fire('keydown', key, target, init), ...fire('keyup', key, target, init)];
+/** The other keys of a battle: [key, code]. */
+const BATTLE = [['z', 'KeyW'], ['+', 'Equal'], ['-', 'Minus'], ['v', 'KeyV'], ['h', 'KeyH'], ['p', 'KeyP']];
+const assertQuiet = () => {
+  for (const key of PAN) assert.deepEqual(tap(key), []);
+  for (const [key, code] of BATTLE) assert.deepEqual(tap(key, undefined, { code }), [], key);
+};
 
 /** Payload mapping of the map window (`public/map3d/input.js`). */
 const map3d = { module: { exports: {} } };
@@ -110,10 +124,10 @@ vm.runInNewContext(read('public/map3d/input.js'), map3d);
 test('start screen and wizard: no key is sent', async () => {
   await import(pathToFileURL(join(out, 'main.js')).href);
   await until('start screen', () => byText('Nowa gra'));
-  for (const key of PAN) assert.deepEqual(tap(key), []);
+  assertQuiet();
   byText('Nowa gra').click();
   await until('wizard', () => globalThis.__flowConfig);
-  for (const key of PAN) assert.deepEqual(tap(key), []);
+  assertQuiet();
 });
 
 test('game: every step of the shared fixture sends its payload', async () => {
@@ -136,6 +150,38 @@ test('game: every step of the shared fixture sends its payload', async () => {
   });
 });
 
+// The Rust tests `keyboard_layouts_pan_the_battle_and_the_map_like_the_web`,
+// `no_key_stays_held_over_the_start_and_the_end_of_a_battle` (gpu3d/battle_camera.rs) and
+// `keyboard_layouts_work_the_battle_keys_like_the_web` (gpu3d/siege_tests.rs) replay the payloads.
+test('game: keyboard layouts send the payloads of the shared fixture', () => {
+  let sent = 0;
+  for (const { name, steps: events } of layouts) {
+    events.forEach(({ event, dom: { key, ...init }, main }, i) => {
+      const what = `${name} ${i}: ${event} ${key} ${init.code}`;
+      if (event === 'blur') {
+        W.dispatchEvent(new W.Event('blur'));
+        return;
+      }
+      assert.deepEqual(fire(event, key, undefined, init), main, what);
+      sent += main.length;
+      for (const field of Object.values(fields)) {
+        if (event === 'keydown') assert.deepEqual(fire(event, key, field, init), [], `${what} in a text field`);
+      }
+    });
+  }
+  assert.ok(sent > 100, String(sent));
+});
+
+test('game: a key of the map window played again here is not sent back', () => {
+  // `input.js` has sent them itself: D of the Halmak layout is N too, `v` may stand on the physical N.
+  for (const [key, code] of [['n', 'KeyD'], ['v', 'KeyN'], ['w', 'KeyN'], ['Escape', 'Escape']]) {
+    rust.sent = [];
+    rust.onKey({ payload: { key, code, repeat: false } });
+    assert.deepEqual(rust.sent.filter((input) => input.key !== 'Escape'), [], key);
+    assert.deepEqual(fire('keyup', key, undefined, { code: 'F13' }), key === 'w' ? [{ kind: 'codeUp', key, code: 'F13' }] : []);
+  }
+});
+
 test('game: a key pans from any panel element, once per event', () => {
   const button = $('#app button');
   button.focus();
@@ -151,8 +197,88 @@ test('2D view: no key is sent, a key held through the switch is released', async
   await until('2D', () => toggle.dataset.view === '2d' && !toggle.disabled);
   assert.deepEqual(fire('keydown', 'w', undefined, { repeat: true }), []);
   assert.deepEqual(fire('keyup', 'w'), [{ kind: 'keyUp', key: 'w' }]);
-  for (const key of PAN) assert.deepEqual(tap(key), []);
+  assertQuiet();
   toggle.click();
   await until('3D', () => toggle.dataset.view === '3d' && !toggle.disabled);
   assert.deepEqual(tap('w').length, 2);
+});
+
+/** One DOM event: [payloads sent, default action prevented]. */
+function press(type, key, code, target = W.document.body, init = {}) {
+  rust.sent = [];
+  const event = new W.KeyboardEvent(type, { key, code, bubbles: true, cancelable: true, ...init });
+  target.dispatchEvent(event);
+  return [rust.sent, event.defaultPrevented];
+}
+const prevented = (...args) => press(...args)[1];
+/** [key, code, pressed prevented, released prevented] in a web battle (`battleScene.ts:10802-10834`). */
+const CAMERA = [
+  ...PAN.map((key) => [key, key.length === 1 ? `Key${key.toUpperCase()}` : key, true, true]),
+  ['W', 'KeyW', true, true], ['z', 'KeyW', true, true], ['ц', 'KeyW', true, true],
+  ['+', 'Equal', true, false], ['=', 'Equal', true, false], ['+', 'NumpadAdd', true, false], ['Add', '', true, false],
+  ['-', 'Minus', true, false], ['_', 'Minus', true, false], ['-', 'NumpadSubtract', true, false], ['Subtract', '', true, false],
+];
+/** These keep their action: the pan of a battle reads the `code` only. */
+const FREE = [['w', 'KeyX'], ['ArrowUp', 'Numpad8'], ['PageDown', 'PageDown'], ['Home', 'Home'], ['Tab', 'Tab'], ['q', 'KeyQ'], ['5', 'Digit5']];
+const battle = (open) => rust.onBattle({ payload: open });
+function assertFree(what, target) {
+  for (const [key, code] of [...CAMERA, ...FREE, ['v', 'KeyV'], ['h', 'KeyH'], ['p', 'KeyP']]) {
+    assert.deepEqual([prevented('keydown', key, code, target), prevented('keyup', key, code, target)], [false, false], `${what}: ${key} ${code}`);
+  }
+}
+
+test('battle: the camera keys do not scroll this window, the payloads stay the same', () => {
+  const places = [W.document.body, $('#app button')];
+  assertFree('before the battle');
+  for (const target of places) {
+    const before = CAMERA.map(([key, code]) => [press('keydown', key, code, target)[0], press('keyup', key, code, target)[0]]);
+    battle(true);
+    CAMERA.forEach(([key, code, down, up], i) => {
+      assert.deepEqual(press('keydown', key, code, target), [before[i][0], down], `keydown ${key} ${code}`);
+      assert.equal(prevented('keydown', key, code, target, { repeat: true, ctrlKey: true }), down, `repeat ${key} ${code}`);
+      assert.deepEqual(press('keyup', key, code, target), [before[i][1], up], `keyup ${key} ${code}`);
+    });
+    for (const [key, code] of FREE) {
+      assert.deepEqual([prevented('keydown', key, code, target), prevented('keyup', key, code, target)], [false, false], `${key} ${code}`);
+    }
+    // V, H, P (`:10869-10919`): not with Ctrl, Meta or Alt.
+    for (const [key, code] of [['v', 'KeyV'], ['h', 'KeyH'], ['p', 'KeyP']]) {
+      assert.equal(prevented('keydown', key, code, target), true, key);
+      assert.equal(prevented('keydown', key, code, target, { altKey: true }), false, `Alt ${key}`);
+      assert.equal(prevented('keyup', key, code, target), false, key);
+    }
+    battle(false);
+    assertFree('after the battle', target);
+  }
+});
+
+test('battle: a text field keeps its letters and arrows, + and - zoom from it too', () => {
+  battle(true);
+  for (const [name, field] of Object.entries(fields)) {
+    for (const [key, code, , up] of CAMERA) {
+      const zoom = !up;
+      const what = `${name}: ${key} ${code}`;
+      // `_onKeyZoom` (`:10802`) does not ask about the target, `_setPanKey` (`:10815`) does.
+      assert.deepEqual(press('keydown', key, code, field), [zoom ? [{ kind: 'keyDown', key }] : [], zoom], what);
+      assert.equal(prevented('keyup', key, code, field), false, what);
+    }
+    assert.deepEqual(press('keydown', 'v', 'KeyV', field), [[], false], name);
+    // `+` on the place of D (a layout of the player): only the zoom.
+    assert.deepEqual(press('keydown', '+', 'KeyD', field), [[{ kind: 'keyDown', key: '+' }], true], name);
+  }
+  battle(false);
+  for (const field of Object.values(fields)) assertFree('a text field without a battle', field);
+});
+
+test('battle: in the 2D view the keys scroll the page', async () => {
+  const toggle = $('[data-testid="map-view-toggle"]');
+  battle(true);
+  toggle.click();
+  await until('2D', () => toggle.dataset.view === '2d' && !toggle.disabled);
+  assertFree('2D');
+  toggle.click();
+  await until('3D', () => toggle.dataset.view === '3d' && !toggle.disabled);
+  assert.equal(prevented('keydown', 'ArrowDown', 'ArrowDown'), true);
+  battle(false);
+  assertFree('3D after the battle');
 });

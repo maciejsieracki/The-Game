@@ -278,11 +278,11 @@ function formatCityYieldBreakdownHtml(view: HexTooltipViewDto): string {
     if (sumVal === 0 && baseVal === 0 && mods.length === 0) continue;
 
     let text = `<b>${sumVal}</b>`;
-    text += ` <span class="cp-yield-detail">(${icon} ${label}: ${baseVal}`;
+    let modsTxt = '';
     for (const m of mods) {
-      text += ` ${m.v > 0 ? '+' : ''}${m.v} ${m.label}`;
+      modsTxt += ` ${m.v > 0 ? '+' : ''}${m.v} ${m.label}`;
     }
-    text += /*q'*/` · ${t('hctp-przy')}</span>`;
+    text += ` <span class="cp-yield-detail">${t('hctp-yield-detail', { icon, label, base: String(baseVal), mods: modsTxt })}</span>`;
     lines.push(yieldDetailLine(`${icon} ${label}`, text));
   }
 

@@ -531,6 +531,57 @@ test('keys of the 3D window under the panel: the arrows change the city, Escape 
   }
 });
 
+// R-CLAUDE-R3D-D2-BITWA-STRZALKI-PANEL-MIASTA-20261224. `panel_and_battle_share_the_keys_like_the_web`
+// (gpu3d/battle_camera.rs) plays the same file on the real window, with its battles: this window does not know of them.
+test('keys under the panel, with and without a battle: the web keys change the city once, whichever window has the focus', async () => {
+  const scenes = JSON.parse(readFileSync(join(root, '../src/gpu3d/testdata/battle-city-keys.json'), 'utf8'));
+  const page = { exports: {} };
+  vm.runInNewContext(readFileSync(join(root, 'public/map3d/input.js'), 'utf8'), { module: page });
+  const game = structuredClone(EMPTY_CITY.game);
+  const [rome] = game.state.cities;
+  // From left to right; three, so that a key taken twice shows another city than the one before.
+  const names = [rome.name, 'Ostia', 'Veii'];
+  for (const at of [1, 2]) {
+    const [id, x, y] = [6 + at, rome.position.x + 5 * at, rome.position.y];
+    game.state.cities.push({ ...rome, id, name: names[at], isCapital: false, position: { x, y } });
+    game.frame.cities.push({ ...game.frame.cities[0], id, hex: { q: x, r: y } });
+  }
+  let switched = 0;
+  for (const { name, focus, steps } of scenes) {
+    if (frame()) press('Escape');
+    await startGame(game);
+    let at = 0;
+    for (const [i, step] of steps.entries()) {
+      const what = `${name}, step ${i}: ${step.on} ${step.dom?.key}`;
+      const { inputs } = await effect(async () => {
+        if (step.on === 'open') {
+          clickCity(EMPTY_CITY);
+          await until('panel', frame);
+        } else if (step.on === 'close') press('Escape');
+        else if (step.dom && focus === 'main') {
+          W.document.body.dispatchEvent(new W.KeyboardEvent(step.on, { ...step.dom, bubbles: true, cancelable: true }));
+        } else if (step.dom) {
+          const { toWindowInput, toMainCopy } = page.exports;
+          const sent = [toWindowInput(step.on, step.dom, 1), toMainCopy(step.on, step.dom)].filter((p) => p);
+          assert.deepEqual(JSON.parse(JSON.stringify(sent)), step.sent, what);
+          if (step.event) emit('map3d://key', step.event);
+        }
+      });
+      const own = focus === 'main' || !step.dom ? step.sent ?? [] : [];
+      assert.deepEqual(inputs.filter((input) => input.kind !== 'cityPanelShown'), [...own, ...step.follows ?? []], what);
+      if (step.on === 'open') at = 0;
+      if (step.city) {
+        at = (at + step.city + names.length) % names.length;
+        switched += 1;
+      }
+      if (frame()) assert.equal($('.civ-v-w3-city-name').textContent, names[at], what);
+    }
+  }
+  assert.ok(switched > 50, String(switched));
+  if (frame()) press('Escape');
+  assert.deepEqual(errors, []);
+});
+
 test('an answer that comes late opens and changes nothing', async () => {
   // Closed, or replaced by a load, before the city was read.
   for (const [name, change] of [

@@ -7,10 +7,6 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
-#[path = "../p6_5b_manpower.rs"]
-mod p6_5b_manpower;
-#[path = "../p6_5b_replenish.rs"]
-mod p6_5b_replenish;
 #[path = "../p6_5b_tables.rs"]
 mod p6_5b_tables;
 #[path = "../p6_6a_conquest.rs"]
@@ -105,3 +101,9 @@ mod p6_8g_web_vectors;
 mod p6_8g_web_vectors_r4;
 #[path = "../p6_8h2_active_access.rs"]
 mod p6_8h2_active_access;
+#[path = "../p6_8h2_capital_labels.rs"]
+mod p6_8h2_capital_labels;
+#[path = "../p6_8h2_society_inputs.rs"]
+mod p6_8h2_society_inputs;
+#[path = "../p6_8h_access.rs"]
+mod p6_8h_access;

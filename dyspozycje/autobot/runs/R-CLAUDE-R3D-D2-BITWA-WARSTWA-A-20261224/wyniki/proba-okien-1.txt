@@ -1,0 +1,149 @@
+##### BEZ KOMPOZYTORA
+== przed bitwa
+    OKNO main widoczne=true pos={ x: 1090, y: 660 } rozmiar={ width: 200, height: 90 } fokus=false
+    OKNO map3d widoczne=true pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=true
+== pierwsza bitwa
+  okno utworzone i widoczne po 623 ms
+    OKNO battle-panels widoczne=true pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=false
+    OKNO main widoczne=true pos={ x: 1090, y: 660 } rozmiar={ width: 200, height: 90 } fokus=false
+    OKNO map3d widoczne=true pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=true
+  3D czerwone: panel lewy (240,300)=0b0f15 prawy (890,290)=0c0f16 obraz 3D (500,500)=cc0000
+  3D niebieskie: panel lewy (240,300)=0b0f15 prawy (890,290)=0c0f16 obraz 3D (500,500)=0000cc
+PROBA-map3d x=100 y=80 w=900 h=600 depth=32 map=2 transient_for=brak wmhints.input=1
+Civ The Game - battle panels x=100 y=80 w=900 h=600 depth=32 map=2 transient_for=map3d wmhints.input=0
+  klik w lewy panel (240,300):
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":140,"y":220}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseDown","x":140,"y":220}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":140,"y":220}
+  klik obok (500,500):
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":400,"y":420}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseDown","x":400,"y":420}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":400,"y":420}
+  kolko nad panelem:
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":140,"y":220}
+    HIT gpu3d_input od=map3d {"deltaY":71,"kind":"wheel","x":140,"y":220}
+  przeciagniecie z mapy przez panel:
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":400,"y":420}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":140,"y":220}
+fokus=PROBA-map3d
+  klawisz v po kliku w panel:
+    HIT gpu3d_input od=map3d {"code":"KeyV","key":"v","kind":"battleKey"}
+    HIT gpu3d_input od=map3d {"code":"KeyV","key":"v","kind":"codeUp"}
+== map3d przesuniete i zmniejszone
+PROBA-map3d x=160 y=40 w=760 h=560 depth=32 map=2 transient_for=brak wmhints.input=1
+Civ The Game - battle panels x=160 y=40 w=760 h=560 depth=32 map=2 transient_for=map3d wmhints.input=0
+== jezyk en
+== map3d ukryte
+    OKNO battle-panels widoczne=false pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=false
+    OKNO main widoczne=true pos={ x: 1090, y: 660 } rozmiar={ width: 200, height: 90 } fokus=false
+    OKNO map3d widoczne=false pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=false
+  ukryte: panel lewy (240,300)=000000 prawy (890,290)=000000 obraz 3D (500,500)=000000
+== nowy stan przy ukrytym map3d
+    OKNO battle-panels widoczne=false pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=false
+    OKNO main widoczne=true pos={ x: 1090, y: 660 } rozmiar={ width: 200, height: 90 } fokus=false
+    OKNO map3d widoczne=false pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=false
+  ukryte: panel lewy (240,300)=000000 prawy (890,290)=000000 obraz 3D (500,500)=000000
+== map3d pokazane
+    OKNO battle-panels widoczne=true pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=false
+    OKNO main widoczne=true pos={ x: 1090, y: 660 } rozmiar={ width: 200, height: 90 } fokus=false
+    OKNO map3d widoczne=true pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=true
+  pokazane: panel lewy (240,300)=0b0f15 prawy (890,290)=0c0f16 obraz 3D (500,500)=0000cc
+== map3d zminimalizowane (stan okna ustawiony zamiast menedzera okien) i przywrocone
+    OKNO battle-panels widoczne=false pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=false
+    OKNO main widoczne=true pos={ x: 1090, y: 660 } rozmiar={ width: 200, height: 90 } fokus=false
+    OKNO map3d widoczne=true pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=true
+  zminimalizowane: panel lewy (240,300)=0000cc prawy (890,290)=0000cc obraz 3D (500,500)=0000cc
+    OKNO battle-panels widoczne=true pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=false
+    OKNO main widoczne=true pos={ x: 1090, y: 660 } rozmiar={ width: 200, height: 90 } fokus=false
+    OKNO map3d widoczne=true pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=true
+  przywrocone: panel lewy (240,300)=0b0f15 prawy (890,290)=0c0f16 obraz 3D (500,500)=0000cc
+== koniec bitwy
+    OKNO battle-panels widoczne=false pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=false
+    OKNO main widoczne=true pos={ x: 1090, y: 660 } rozmiar={ width: 200, height: 90 } fokus=false
+    OKNO map3d widoczne=true pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=true
+  koniec: panel lewy (240,300)=0000cc prawy (890,290)=0000cc obraz 3D (500,500)=0000cc
+== druga bitwa
+    OKNO battle-panels widoczne=true pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=false
+    OKNO main widoczne=true pos={ x: 1090, y: 660 } rozmiar={ width: 200, height: 90 } fokus=false
+    OKNO map3d widoczne=true pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=true
+  druga: panel lewy (240,300)=0b0f15 prawy (890,290)=0c0f16 obraz 3D (500,500)=0000cc
+== strona paneli probuje wydac polecenia aplikacji i zdarzenia; panel z pointer-events:auto
+  klik w panel, ktory bierze mysz (500,120):
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":400,"y":40}
+    HIT gpu3d_input od=map3d {"focused":false,"kind":"focus"}
+  klik obok niego (500,170):
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":400,"y":90}
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":400,"y":90}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseDown","x":400,"y":90}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":400,"y":90}
+== zamkniecie okna main przy panelach na ekranie
+EXIT aplikacja zakonczona
+  proces zakonczony
+  ostrzezenia:
+      1 libEGL warning: DRI3 error: Could not get DRI3 device
+      1 libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+##### Z KOMPOZYTOREM
+    OKNO battle-panels widoczne=true pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=false
+    OKNO main widoczne=true pos={ x: 1090, y: 660 } rozmiar={ width: 200, height: 90 } fokus=false
+    OKNO map3d widoczne=true pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=true
+  3D czerwone: panel lewy (240,300)=110f15 prawy (890,290)=120f16 obraz 3D (500,500)=cc0000
+  3D niebieskie: panel lewy (240,300)=0b0f1b prawy (890,290)=0c0f1c obraz 3D (500,500)=0000cc
+PROBA-map3d x=100 y=80 w=900 h=600 depth=32 map=2 transient_for=brak wmhints.input=1
+Civ The Game - battle panels x=100 y=80 w=900 h=600 depth=32 map=2 transient_for=map3d wmhints.input=0
+  klik w lewy panel (240,300):
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":140,"y":220}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseDown","x":140,"y":220}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":140,"y":220}
+  klik obok (500,500):
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":400,"y":420}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseDown","x":400,"y":420}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":400,"y":420}
+  kolko nad panelem:
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":140,"y":220}
+    HIT gpu3d_input od=map3d {"deltaY":71,"kind":"wheel","x":140,"y":220}
+  przeciagniecie z mapy przez panel:
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":400,"y":420}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":140,"y":220}
+fokus=PROBA-map3d
+  klawisz v po kliku w panel:
+    HIT gpu3d_input od=map3d {"code":"KeyV","key":"v","kind":"battleKey"}
+    HIT gpu3d_input od=map3d {"code":"KeyV","key":"v","kind":"codeUp"}
+== map3d ukryte
+    OKNO battle-panels widoczne=false pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=false
+    OKNO main widoczne=true pos={ x: 1090, y: 660 } rozmiar={ width: 200, height: 90 } fokus=false
+    OKNO map3d widoczne=false pos={ x: 100, y: 80 } rozmiar={ width: 900, height: 600 } fokus=false
+  ukryte: panel lewy (240,300)=404040 prawy (890,290)=404040 obraz 3D (500,500)=404040
+  pokazane: panel lewy (240,300)=0b0f1b prawy (890,290)=0c0f1c obraz 3D (500,500)=0000cc
+== kompozytor znika w trakcie bitwy
+  bez kompozytora: panel lewy (240,300)=0b0f15 prawy (890,290)=0c0f16 obraz 3D (500,500)=0000cc
+  koszt wyslania zmiany (watek renderera):
+  UPDATE 70.8 us w watku wysylajacym
+  UPDATE 76.7 us w watku wysylajacym
+  UPDATE 80.3 us w watku wysylajacym
+  UPDATE 80.6 us w watku wysylajacym
+  UPDATE 80.6 us w watku wysylajacym
+  UPDATE 82.0 us w watku wysylajacym
+  UPDATE 83.6 us w watku wysylajacym
+  UPDATE 84.7 us w watku wysylajacym
+  UPDATE 84.8 us w watku wysylajacym
+  UPDATE 84.9 us w watku wysylajacym
+  UPDATE 91.5 us w watku wysylajacym
+  UPDATE 92.4 us w watku wysylajacym
+  UPDATE 93.9 us w watku wysylajacym
+  UPDATE 93.9 us w watku wysylajacym
+  UPDATE 102.1 us w watku wysylajacym
+  UPDATE 107.7 us w watku wysylajacym
+  UPDATE 122.5 us w watku wysylajacym
+  UPDATE 414.4 us w watku wysylajacym
+  UPDATE 556.5 us w watku wysylajacym
+  UPDATE 3156.9 us w watku wysylajacym
+  UPDATE 3518.9 us w watku wysylajacym
+##### DPI 2
+PROBA-map3d x=40 y=40 w=1200 h=680 depth=32 map=2 transient_for=brak wmhints.input=1
+Civ The Game - battle panels x=40 y=40 w=1200 h=680 depth=32 map=2 transient_for=map3d wmhints.input=0
+##### OKNA NIE DA SIE UTWORZYC
+      1 gpu3d: no battle panels: create window battle-panels: a webview with label `battle-panels` already exists
+  klik w map3d dziala dalej:
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":140,"y":220}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseDown","x":140,"y":220}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":140,"y":220}
