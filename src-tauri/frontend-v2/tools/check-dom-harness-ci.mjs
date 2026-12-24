@@ -66,22 +66,22 @@ export function checkDomHarnessCi({ harnessFiles, readHarness, scripts, workflow
 
   for (const f of uncovered) {
     if (!Object.prototype.hasOwnProperty.call(exceptions, f)) {
-      errors.push(`nieuruchamiany w CI i bez wpisu w dom-harness-ci-exceptions.json: ${f}`);
+      errors.push(`not run by CI and without an entry in dom-harness-ci-exceptions.json: ${f}`);
     }
   }
   for (const [f, reason] of Object.entries(exceptions)) {
     if (!known.has(f)) {
-      errors.push(`wpis dla nieistniejącego pliku harnessu: ${f}`);
+      errors.push(`exception entry for a missing harness file: ${f}`);
       continue;
     }
     if (!RUN_FILE_RE.test(f)) {
-      errors.push(`wpis dotyczy pliku spoza wzorca run-*.mjs: ${f}`);
+      errors.push(`exception refers to a file outside the run-*.mjs pattern: ${f}`);
     }
     if (covered.has(f)) {
-      errors.push(`wpis nieaktualny, harness jest już uruchamiany w CI (usuń wpis): ${f}`);
+      errors.push(`stale exception, CI already runs this harness (remove the entry): ${f}`);
     }
     if (typeof reason !== 'string' || reason.trim().length < MIN_REASON_LENGTH) {
-      errors.push(`wpis bez uzasadnienia (min. ${MIN_REASON_LENGTH} znaków): ${f}`);
+      errors.push(`exception without a reason (min. ${MIN_REASON_LENGTH} characters): ${f}`);
     }
   }
 
@@ -94,7 +94,7 @@ export function loadRepoInputs(toolsDir = fileURLToPath(new URL('.', import.meta
   const repoRoot = resolve(toolsDir, '../../..');
   const workflowsDir = join(repoRoot, '.github', 'workflows');
   if (!existsSync(harnessDir) || !existsSync(workflowsDir)) {
-    throw new Error(`brak katalogu harnessu (${harnessDir}) lub workflowów (${workflowsDir})`);
+    throw new Error(`missing harness dir (${harnessDir}) or workflows dir (${workflowsDir})`);
   }
   const pkg = JSON.parse(readFileSync(join(toolsDir, '..', 'package.json'), 'utf8'));
   const workflowTexts = readdirSync(workflowsDir)
@@ -116,13 +116,13 @@ export function loadRepoInputs(toolsDir = fileURLToPath(new URL('.', import.meta
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const result = checkDomHarnessCi(loadRepoInputs());
   if (process.argv.includes('--list')) {
-    console.log(`run-*.mjs poza CI (z wpisem): ${result.uncovered.length}`);
+    console.log(`run-*.mjs outside CI (with an entry): ${result.uncovered.length}`);
     for (const f of result.uncovered) console.log(`  ${f}`);
   }
   if (result.errors.length > 0) {
     for (const e of result.errors) console.error(`check-dom-harness-ci: ${e}`);
-    console.error(`check-dom-harness-ci: naruszeń: ${result.errors.length}`);
+    console.error(`check-dom-harness-ci: violations: ${result.errors.length}`);
     process.exit(1);
   }
-  console.log(`check-dom-harness-ci: ok; plików harnessu osiągniętych z CI: ${result.covered.length}; run-*.mjs poza CI z wpisem: ${result.uncovered.length}`);
+  console.log(`check-dom-harness-ci: ok; harness files reached from CI: ${result.covered.length}; run-*.mjs outside CI with an entry: ${result.uncovered.length}`);
 }

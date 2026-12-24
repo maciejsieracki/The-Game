@@ -56,7 +56,7 @@ test('entry for a runner that CI already runs is stale and an error', () => {
     exceptions: { 'run-a.mjs': REASON },
   }));
   assert.equal(result.errors.length, 1);
-  assert.match(result.errors[0], /nieaktualny/);
+  assert.match(result.errors[0], /stale exception/);
 });
 
 test('entry for a file that does not exist is an error', () => {
@@ -65,7 +65,7 @@ test('entry for a file that does not exist is an error', () => {
     exceptions: { 'run-gone.mjs': REASON },
   }));
   assert.equal(result.errors.length, 1);
-  assert.match(result.errors[0], /nieistniejącego pliku/);
+  assert.match(result.errors[0], /missing harness file/);
 });
 
 test('entry without a real reason is an error', () => {
@@ -74,7 +74,7 @@ test('entry without a real reason is an error', () => {
       files: { 'run-b.mjs': '' },
       exceptions: { 'run-b.mjs': reason },
     }));
-    assert.ok(result.errors.some((e) => /bez uzasadnienia/.test(e)), `reason ${JSON.stringify(reason)} must be rejected`);
+    assert.ok(result.errors.some((e) => /without a reason/.test(e)), `reason ${JSON.stringify(reason)} must be rejected`);
   }
 });
 
