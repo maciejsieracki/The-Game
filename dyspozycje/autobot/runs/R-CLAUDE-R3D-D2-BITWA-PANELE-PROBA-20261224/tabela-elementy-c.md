@@ -7,7 +7,7 @@ Web: pin `07d2fbd72`. BS = `gra/src/battle/battleScene.ts`, TH = `gra/src/battle
 | Panel | Teksty | Ikony i obrazy | Przyciski | Wykresy i kształty | Przewijanie, najechanie |
 |---|---|---|---|---|---|
 | Boczne oblężenia, faza `siege` (SH:136-176) | tytuł wersalikami z odstępem liter; % muru 36 px; opis wyłomu (1-2 wiersze); 4 liczby sił | brak | brak (`pointer-events:none`) | pasek muru z gradientem; ramka, cień | prawy panel ma `overflow-y:auto` (SH:87) |
-| Boczne oblężenia, faza `storm` (SH:136-176) | „Punkty szturmu”, stan bramy, drabiny i wieża, „Obrona muru”, liczba obrońców z odmianą „oddziały” (SH:95) | brak | brak | ramka wyróżniona | jw. |
+| Boczne oblężenia, faza `storm` (SH:136-176) | „Punkty szturmu”, stan bramy, drabiny i wieża, „Obrona muru”, liczba obrońców z odmianą „oddziały” (SH:95), „Szturm przez wyłom omija bonus muru.” (SH:157) | brak | brak | ramka wyróżniona | jw. |
 | Pasek górny, lewa część (BS:2997-3045) | tura, `x` prędkość, znacznik pauzy | godło tylko przy rozstawianiu | brak | dwie otoczki | brak |
 | Pasek górny, dowódcy (BS:3055-3177) | 2 × nazwa, imię władcy (kursywa), rola, skład (3 liczby i suma) | 2 × portret JPG, godło albo czaszka; 6 ikon typu | brak | 2 × pierścień HP (TH:318) | brak |
 | Pasek górny, środek (BS:3181-3240) | zegar MM:SS, podpis, „Przewaga na polu: a% Ty · b% wróg” w 3 kolorach | brak | brak | dwubarwny pasek ze znacznikiem | brak |
@@ -16,6 +16,7 @@ Web: pin `07d2fbd72`. BS = `gra/src/battle/battleScene.ts`, TH = `gra/src/battle
 | Minimapa i tempo (BS:11756-11885, MM) | „Tempo” | 4 ikony | pauza, wolniej, szybciej, AUTO (stan włączony i nieaktywny) | 68 × 156 pól terenu, kropki oddziałów, ramka kadru | podpisy; przeciąganie i klik przesuwają kamerę |
 | Znacznik pauzy (BS:2898) | „\|\| PAUZA (P)” | brak | brak | otoczka | brak |
 | Stan oddziałów pod I (BS:10354, PBS, 609 wierszy) | tytuł, wynik, 2 nagłówki, na każdy oddział: nazwa, klasa, HP, strata | 2 portrety, ikona na oddział | „Zamknij” | 2 paski HP na oddział | 2 kolumny z `overflow-y:auto` (PBS:332), zamyka Esc |
+| Karta oddziału pod kursorem (BS:12035-12125) | nazwa (krój tytułowy); HP / maksimum; podtytuł „kategoria · rola”; wiersze „Postawa”, „Grupa” (numer albo „—”) i „Teren” (tylko gdy są dane, kolor zależny od terenu, wartość może się zawijać); „Zdrowie” %, „Morale” %, „Amunicja” % (tylko dystansowe ze skończoną pulą) | 3 ikony SVG: zdrowie, morale, amunicja | brak | 300 px szerokości; gradient tła i nagłówka, ramka, cień, 2 linie podziału, siatka 2 kolumn | pojawia się po 300 ms nad oddziałem (BS:693, 12157), idzie za kursorem (+14 px), znika poza oddziałem i przy przeciąganiu |
 
 **Sprostowanie do `tabela-panele.md` cz. 3.** W pinie dwa z tych elementów nigdy nie są widoczne:
 - **dziennik starć**: `display:'none'` w BS:2952, a jedyne dalsze użycie (`_renderClashLog`, BS:9569) zmienia tylko treść;
@@ -24,7 +25,7 @@ Web: pin `07d2fbd72`. BS = `gra/src/battle/battleScene.ts`, TH = `gra/src/battle
 Zgodność 1:1 nie wymaga więc dziennika starć. Dowód: `grep -n "clashLog\|speedHud\|muteHud" battleScene.ts` nie zwraca żadnej zmiany `display` na widoczne.
 
 **Brakuje w tamtej tabeli, a web to pokazuje także w szturmie bez ręcznego dowodzenia:**
-- karta oddziału pod kursorem (300 px, BS:12111; nasłuch BS:3532);
+- karta oddziału pod kursorem (ostatni wiersz tabeli wyżej; nasłuch BS:3532);
 - unoszące się liczby obrażeń, w web `div` (BS:7825, 9964). Renderer liczy ich ruch (`R/battle/playback.rs:337`) i umie je narysować (`R/labels/paint.rs:93`), ale `src-tauri/src/gpu3d` ich nie używa (grep `FloatLabel` bez trafień).
 
 ## 2. Co renderer już umie
@@ -65,6 +66,10 @@ Kroje pisma: `Segoe UI` i `Georgia` nie są dołączone. Renderer użyje Liberat
 | Rozwiązanie | Tematy AutoBot |
 |---|---|
 | c) | **8**: warstwa i trafianie (1, 12, 17); układ i kontrolki (2-5, 7); teksty i panele boczne (15); pasek górny (6); ustawienia i podpowiedzi (8-10); minimapa i tempo (13, 14); stan oddziałów (11); rozmycie i jakość (16) |
-| b) | **5**: okno paneli z położeniem, obszarem i fokusem (Linux); to samo na Windows z próbą natywną; stan bitwy dla okna oraz panele boczne i pasek górny; minimapa i tempo z komendą kamery; stan oddziałów, ustawienia, „Wycofaj” |
+| b) | **6**: okno paneli z położeniem, obszarem i fokusem (Linux); to samo na Windows z próbą natywną; stan bitwy dla okna oraz panele boczne i pasek górny; minimapa i tempo z komendą kamery; stan oddziałów, ustawienia, „Wycofaj”; karta oddziału pod kursorem |
+
+**Oba wiersze obejmują te same panele, także kartę oddziału pod kursorem:** w c) w temacie „ustawienia i podpowiedzi” (element 10), w b) jako osobny, szósty temat. W b) najechanie wykrywa okno `map3d`, a karta jest w oknie HTML. Trzeba więc przesyłać jej treść i położenie kursora, trzymać ją poza obszarem wejścia, a bez kompozytora przy każdym ruchu zmieniać kształt okna. Opóźnienia takiej karty nie zmierzono (N).
+
+Jedna różnica zakresu: rozmycie obrazu 3D pod panelem (element 16) liczy tylko c), bo w b) raczej nie da się go zrobić (N). Unoszących się liczb obrażeń nie liczy żaden wiersz.
 
 W b) gotowe są już `ui/postBattleSummary.ts`, `ui/battleHudTheme.ts`, portrety, ikony i funkcja `t` (`src-tauri/frontend-v2/src/ui/`, `src/i18n`).

@@ -7,7 +7,7 @@ GOAL: zmierzone porównanie b) osobnego przezroczystego okna HTML nad oknem 3D i
 
 ## Wynik
 
-**Rekomendacja: b), osobne okno HTML**, z natywną próbą na Windows jako pierwszym krokiem. Na X11 pod Xvfb panel i obraz 3D widać jednocześnie, a klik w panel trafia do HTML, a obok panelu do okna 3D. Szacunek pracy: 5 tematów dla b), 8 dla c).
+**Rekomendacja: b), osobne okno HTML**, z natywną próbą na Windows jako pierwszym krokiem. Na X11 pod Xvfb panel i obraz 3D widać jednocześnie, a klik w panel trafia do HTML, a obok panelu do okna 3D. Szacunek pracy: 6 tematów dla b), 8 dla c); oba zawierają kartę oddziału pod kursorem.
 
 **Ta próba nie potwierdza zachowania pulpitu gracza.** Xvfb to ekran w pamięci, bez menedżera okien, z kartą llvmpipe. Windows, prawdziwy menedżer okien i Wayland nie były sprawdzone.
 
@@ -116,8 +116,8 @@ Największy zrzut ma ok. 50 KB. Nie ma plików wynikowych ani kopii `Cargo.lock`
 ## Uwagi dla orkiestratora
 
 1. **Dziennik starć nie jest w web widoczny.** W pinie ma `display:'none'` (`battleScene.ts:2952`) i nic go nie pokazuje; tak samo znacznik prędkości na mapie. `tabela-panele.md` z D2-45 podaje „TAK”. Tych dwóch elementów nie trzeba przenosić.
-2. **W tamtej tabeli brakuje** karty oddziału pod kursorem (`battleScene.ts:12111`) i liczb obrażeń (`:7825, 9964`). Liczby obrażeń renderer już potrafi narysować, ale okno 3D ich nie używa. To kandydat na osobny temat, niezależny od wyboru b) lub c).
-3. **Wayland:** tao nie ustawia tam położenia okna (`src/window.rs:721`), więc b) wymagałoby XWayland (K).
+2. **W tamtej tabeli brakuje** karty oddziału pod kursorem (`battleScene.ts:12035-12125`) i liczb obrażeń (`:7825, 9964`). Liczby obrażeń renderer już potrafi narysować, ale okno 3D ich nie używa. To kandydat na osobny temat, niezależny od wyboru b) lub c).
+3. **Wayland:** tao nie ustawia tam położenia okna (`src/window.rs:736`), więc b) wymagałoby XWayland (K).
 4. **Rozmycie tła paneli** (`backdrop-filter`) w b) raczej nie obejmie obrazu z innego okna (N). To różnica względem web.
 5. **Przezroczystość samego obrazu 3D:** na X11 powierzchnia okna `transparent(true)` nie oferuje trybu `Opaque` (dostępne `PreMultiplied` i `Inherit`, Z), a gra też tworzy `map3d` jako przezroczyste. Czy klatka gry ma wszędzie pełną alfę, nie sprawdzano (N). Jeśli nie, z kompozytorem prześwitywałby pulpit.
 
