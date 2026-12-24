@@ -57,6 +57,8 @@ mod p6_repin_ekonomia_e_spichlerz;
 mod p6_repin_ekonomia_e_terrain_rates;
 #[path = "../p6_repin_ekonomii_era.rs"]
 mod p6_repin_ekonomii_era;
+#[path = "../p6_repin_jednostki.rs"]
+mod p6_repin_jednostki;
 #[path = "../p6_repin_oblezenie_cooldown.rs"]
 mod p6_repin_oblezenie_cooldown;
 #[path = "../p6_repin_oblezenie_limit_cap.rs"]
@@ -103,5 +105,3 @@ mod p6_repin_wojna_a_promotion;
 mod p6_repin_wojna_b_ai_general;
 #[path = "../p6_repin_wojna_b_army_consolidation.rs"]
 mod p6_repin_wojna_b_army_consolidation;
-#[path = "../p6_repin_wojna_c_move_range.rs"]
-mod p6_repin_wojna_c_move_range;
