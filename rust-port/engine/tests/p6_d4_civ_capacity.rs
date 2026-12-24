@@ -765,7 +765,7 @@ fn d4_capacity_measure() {
             }
             out.flush().expect("flush");
             eprintln!(
-                "d4: {size_key}/{typ} land={land} seed={seed} gen={marker} czas_seeda_s={:.1}",
+                "d4: {size_key}/{typ} land={land} seed={seed} gen={marker} time_per_seed_s={:.1}",
                 t.elapsed().as_secs_f64()
             );
         }
@@ -788,7 +788,7 @@ fn d4_capacity_map_time() {
     let result = session_generated_map(&measure_params(size, &typ, land, seed), marker);
     let ms = t.elapsed().as_millis();
     assert!(result.is_ok(), "generator returned an error");
-    eprintln!("d4-czas: {size_key} {typ} land={land} seed={seed} gen={marker} generacja_ms={ms}");
+    eprintln!("d4-time: {size_key} {typ} land={land} seed={seed} gen={marker} generation_ms={ms}");
 }
 
 /// Proof for the measurement: the civilization and city-state counters (`civ_types_count`,
@@ -826,7 +826,7 @@ fn d4_capacity_counts_do_not_change_map() {
                     );
                 }
             }
-            eprintln!("d4-dowod: {typ} seed={seed} map independent of counters");
+            eprintln!("d4-proof: {typ} seed={seed} map independent of counters");
         }
     }
 }

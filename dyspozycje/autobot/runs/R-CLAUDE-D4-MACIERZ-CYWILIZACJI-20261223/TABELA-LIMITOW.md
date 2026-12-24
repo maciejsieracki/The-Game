@@ -1,4 +1,4 @@
-# Tabela limitów kreatora — pomiar D4 (epoka kamień), runda 5
+# Tabela limitów kreatora — pomiar D4 (epoka kamień), runda 6
 
 **Do akceptacji właściciela, nie decyzja.** Malenki i Mały: generator bieżący (gen 2), filtr miast zgodny z sesją (patrz „Ograniczenia”). Standardowy: dane rundy 1 (gen 1), sprzed poprawki filtra, nieprzeliczone.
 
