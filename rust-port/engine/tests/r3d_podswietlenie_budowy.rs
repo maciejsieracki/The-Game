@@ -3,8 +3,12 @@
 //! `map.riverPaths` (pin `07d2fbd72`, `main.ts:16290-16396`, `map/improvement-build.ts`).
 //!
 //! Wektory: `r3d_podswietlenie_budowy_vectors/web.json`, wynik URUCHOMIONEGO weba (generator obok). Web sam
-//! generuje mape; test buduje te sama sesje z seeda i sprawdza, ze zloza, rzeki i sciezki sa identyczne, wiec
-//! wejscie nie jest przepisane z portu.
+//! generuje mape i liczy na swoim prawdziwym terenie; test buduje te sama sesje z seeda i sprawdza, ze teren,
+//! las, zloza, rzeki i sciezki sa identyczne, wiec wejscie nie jest przepisane z portu.
+//!
+//! Znana luka (D4-21): glina i konie zapisane w webie w nakladce heksu (`Nakladka.ZlozeGliny`, `.ZlozeKonia`)
+//! nie istnieja w stanie sesji. Test oczekuje wtedy wyniku weba bez tych nakladek (`bezNakladekZloz`), a
+//! [`luka_zloz_w_nakladce_ma_zmierzony_zakres`] sprawdza, co i na ktorych heksach przez to sie rozni.
 
 #[path = "../src/bridge.rs"]
 #[allow(dead_code)]
@@ -15,7 +19,7 @@ mod render_session;
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
 
 use bridge::{
@@ -26,7 +30,7 @@ use civ_engine::domain::improvement_build::{hex_key, BuildHex, BuildMap};
 use civ_engine::domain::improvements::TerrainType;
 use civ_engine::domain::playable::{
     PlayableFogSession, PlayableFort, PlayableFortKind, PlayableHexImprovement, PlayablePlayer,
-    PlayableTerrain, PlayableUnit, PlayableUnitKind,
+    PlayableTerrain, PlayableTile, PlayableUnit, PlayableUnitKind,
 };
 use civ_engine::domain::render_frame::build_render_frame;
 use civ_engine::domain::start_position::Overlay;
@@ -146,6 +150,12 @@ fn base_state(m: &Value) -> PlayableState {
             culture: 0,
         })
         .collect();
+    // Miasta wstawione wprost, a nie zalozone: las spod nich zdejmuje regula webu (`clearForestUnderCity`).
+    for city in &state.cities {
+        let tile = state.map.tiles.iter_mut();
+        tile.filter(|t| t.position == city.position)
+            .for_each(|t| t.forest = false);
+    }
     state.map.improvements = list(&m["ulepszenia"])
         .iter()
         .map(|u| PlayableHexImprovement {
@@ -224,9 +234,16 @@ fn hexes(dto: &BuildHighlightDto) -> Vec<Hex> {
     dto.hexes.iter().map(|h| (h.q, h.r)).collect()
 }
 
+/// Wynik weba na mapie, ktora stan sesji umie zapisac: bez zloz w nakladce, gdy zmieniaja wynik.
 fn expected(case: &Value, key: &str) -> Vec<Hex> {
+    let gap = &case["bezNakladekZloz"];
+    let has_gap = gap.as_object().expect("obiekt").contains_key(key);
+    web_hexes(if has_gap { gap } else { &case["wynik"] }, key)
+}
+
+fn web_hexes(results: &Value, key: &str) -> Vec<Hex> {
     // `null` = web zdjal warstwe; pusty zbior i brak warstwy to ten sam brak podswietlenia.
-    case["wynik"][key]["hexes"]
+    results[key]["hexes"]
         .as_array()
         .map(|l| l.iter().map(|h| hex(text(h))).collect())
         .unwrap_or_default()
@@ -285,11 +302,47 @@ fn compare(
     }
 }
 
-/// Mapa sesji = mapa weba: zloza (z `zlozeMinEra`), heksy rzek i sciezki.
+/// Litera pola `teren` wektorow: teren bazowy, wielka litera = las.
+fn terrain_letter(tile: &PlayableTile) -> char {
+    let letter = match tile.terrain {
+        PlayableTerrain::Grassland => 'l',
+        PlayableTerrain::Plains => 'r',
+        PlayableTerrain::Hills => 'w',
+        PlayableTerrain::Mountains => 'g',
+        PlayableTerrain::Desert => 'p',
+        PlayableTerrain::Polar => 'b',
+        PlayableTerrain::ShallowWater => 's',
+        PlayableTerrain::Water => 'm',
+    };
+    if tile.forest {
+        letter.to_ascii_uppercase()
+    } else {
+        letter
+    }
+}
+
+/// Mapa sesji = mapa weba: teren z lasem, zloza (z `zlozeMinEra`), heksy rzek i sciezki.
 #[test]
-fn mapa_sesji_ma_zloza_i_rzeki_weba() {
+fn mapa_sesji_ma_teren_zloza_i_rzeki_weba() {
     for m in list(&vectors()["mapy"]) {
         let state = base_state(m);
+        let rows: Vec<&[u8]> = list(&m["teren"])
+            .iter()
+            .map(|r| text(r).as_bytes())
+            .collect();
+        assert_eq!(
+            rows.iter().map(|r| r.len()).sum::<usize>(),
+            state.map.tiles.len()
+        );
+        for tile in &state.map.tiles {
+            let (q, r) = (tile.position.x(), tile.position.y());
+            assert_eq!(
+                terrain_letter(tile),
+                char::from(rows[usize::from(r)][usize::from(q)]),
+                "{} teren {q},{r}",
+                m["nazwa"]
+            );
+        }
         let features = &state.map.features;
         let strings = |v: &Value| -> BTreeSet<String> {
             list(v).iter().map(|s| text(s).to_owned()).collect()
@@ -346,6 +399,48 @@ fn podswietlenie_rowne_webowi_dla_kazdego_ulepszenia() {
             });
         }
     }
+}
+
+/// Luka D4-21 zmierzona: web na pelnej mapie rozni sie od oczekiwania portu tylko na heksach ze zlozem w
+/// nakladce. Port nie wskazuje tam glinianki (glina) ani stadniny (konie), a wskazuje owce, ktore web wyklucza
+/// (`isOwceBaseTerrain`, `improvement-build.ts:523`). Zaden inny klucz sie nie zmienia.
+#[test]
+fn luka_zloz_w_nakladce_ma_zmierzony_zakres() {
+    let mut keys_with_gap = BTreeSet::new();
+    for m in list(&vectors()["mapy"]) {
+        let overlays: BTreeMap<Hex, &str> = list(&m["zlozaNakladka"])
+            .iter()
+            .map(|z| {
+                let (at, overlay) = text(z).split_once(':').expect("q,r:nakladka");
+                (hex(at), overlay)
+            })
+            .collect();
+        for case in list(&m["przypadki"]) {
+            for key in case["bezNakladekZloz"].as_object().expect("obiekt").keys() {
+                let label = name(m, case, key);
+                let web: BTreeSet<Hex> = web_hexes(&case["wynik"], key).into_iter().collect();
+                let port: BTreeSet<Hex> = expected(case, key).into_iter().collect();
+                assert_ne!(web, port, "{label}");
+                for at in web.difference(&port) {
+                    let want = match key.as_str() {
+                        "glinianka" => "zloze_gliny",
+                        "stadnina" => "zloze_konia",
+                        _ => panic!("{label}: port nie wskazuje {at:?}"),
+                    };
+                    assert_eq!(overlays.get(at), Some(&want), "{label} {at:?}");
+                }
+                for at in port.difference(&web) {
+                    assert_eq!(key, "owce", "{label}: port wskazuje ponad web {at:?}");
+                    assert!(overlays.contains_key(at), "{label} {at:?}");
+                }
+                keys_with_gap.insert(key.clone());
+            }
+        }
+    }
+    assert_eq!(
+        keys_with_gap.iter().map(String::as_str).collect::<Vec<_>>(),
+        ["glinianka", "owce", "stadnina"]
+    );
 }
 
 /// To samo przez most: zapis stanu -> `LoadGame` -> `GetRenderFrame` w trybie budowy.
@@ -428,7 +523,12 @@ fn late_state(m: &Value) -> PlayableState {
         .map
         .tiles
         .iter()
-        .filter(|t| t.terrain != PlayableTerrain::Water)
+        .filter(|t| {
+            !matches!(
+                t.terrain,
+                PlayableTerrain::Water | PlayableTerrain::ShallowWater
+            )
+        })
         .map(|t| t.position)
         .collect();
     for &position in &land {

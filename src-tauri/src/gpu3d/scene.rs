@@ -3258,7 +3258,8 @@ mod tests {
         wonder: (i32, i32),
         /// A forest tile where a wonder is built later.
         site: (i32, i32),
-        /// The first city, its tile made a forest.
+        /// The first city, its tile made a forest in the save; the engine clears
+        /// a forest under a city on load (`enforceNoForestUnderCities`).
         city: (i32, i32),
     }
 
@@ -3283,7 +3284,9 @@ mod tests {
                             .iter_mut()
                             .find(|t| t["position"] == json!({ "x": q, "y": r }))
                             .expect("tile");
+                        // `"Forest"` of an old save loads as plains with the overlay.
                         t["terrain"] = json!(terrain);
+                        t["forest"] = json!(false);
                         n += 1;
                     }
                     n
@@ -3398,8 +3401,8 @@ mod tests {
         batches.iter().any(|b| b.label.starts_with(&label))
     }
 
-    /// Puts a scene of the DTO `map` + `layers` into the window: the engine
-    /// session knows no desert (`terrain_labels` of the engine), the DTO does.
+    /// Puts a scene of the DTO `map` + `layers` into the window: a terrain
+    /// arranged by the test, independent of the generated session map.
     fn show_dto(
         scene: &mut SessionScene,
         map: &civ_view_model::MapViewDto,

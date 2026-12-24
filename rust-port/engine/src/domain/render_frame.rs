@@ -344,13 +344,13 @@ pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
     RenderFrameGap {
         field: "overlays.buildHighlight zrodla spoza stanu",
         produced: "wonderBuildSites = [], hexClearingStates = {}, tradeRouteKonUnlocked = false; nakladka tylko \
-                   Brak / Las (nakladki zloz zawsze puste); teren tylko z 4 rodzajow PlayableTerrain",
+                   Brak / Las (nakladki zloz zawsze puste)",
         reason: "stan nie ma budow cudow w toku, wycinki lasu ani grantow tras handlowych; web w takim stanie \
                  daje te same wejscia (main.ts:5199-5205, :16293-16325). Zloza (hex.zloze) i rzeki pochodza z \
-                 map.features. Rozbieznosc z webem: stan nie ma zloz zapisanych w nakladce \
-                 (Nakladka.Zloze*, D4-21 i D3-29) ani pelnego terenu (plytkie morze = woda, gory = wzgorza, \
-                 las zakrywa wzgorze; D4-7), wiec web na pelnym terenie wskazuje inne heksy, np. glinianka \
-                 118 zamiast 72, warzelnia soli 72 zamiast 10 (Standardowy, seed 42)",
+                 map.features, teren i las z kafli (8 terenow webu). Rozbieznosc z webem: stan nie ma zloz \
+                 zapisanych w nakladce (Nakladka.ZlozeGliny i .ZlozeKonia; D4-21 i D3-29), wiec port nie \
+                 wskazuje tam glinianki ani stadniny, a owce wskazuje mimo zloza; np. glinianka 65 zamiast \
+                 99, stadnina 0 zamiast 3, owce 15 zamiast 12 (Standardowy, seed 42)",
     },
     RenderFrameGap {
         field: "overlays.tradeRoutes",
