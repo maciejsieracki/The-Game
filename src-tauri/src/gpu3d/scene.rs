@@ -43,13 +43,12 @@ use civ_renderer::core::zoom_lod::{
     normalized_zoom_t, resolve_zoom_lod_level, zoom_lod_flags, ZoomLodFlags,
 };
 use civ_renderer::gpu::draw::{render_batches_with, render_batches_with_target};
-use civ_renderer::gpu::sprites::export_sprite_batches;
+use civ_renderer::gpu::sprites::{export_sprites, route_label_sprites_with, GlyphTextures};
 use civ_renderer::gpu::{
-    city_badge_sprites, city_batches, city_outline_batches, map_scene_background,
-    map_scene_river_batches, map_scene_terrain_batches, map_scene_territory_batches, unit_batches,
-    unit_overlay_batches, unit_plate_batches, wgpu, DecorBatchCache, FrameEffects, GpuContext,
-    MapObjectBatchCache, MapOverlayCache, MapOverlays, MeshBatch, QualityEffects, RgbaImage,
-    SceneLights, SiegeBatchCache, WonderBatchCache, HIGHLIGHT_LABEL, ROUTE_LABEL,
+    city_badge_sprites, map_scene_background, share, wgpu, BatchTexture, BillboardCache,
+    DecorBatchCache, FrameEffects, GpuContext, MapListCache, MapObjectBatchCache, MapOverlayCache,
+    MapOverlays, QualityEffects, RgbaImage, SceneLights, SharedBatch, SiegeBatchCache,
+    WonderBatchCache,
 };
 use civ_renderer::improvements::sync::build::ulepszenie_web;
 use civ_renderer::improvements::sync::{
@@ -81,7 +80,7 @@ pub struct SessionScene {
     /// Quality settings of the session resolved for its map.
     quality: QualityEffects,
     /// Clouds of `addRobloxSkyDecor(..., robloxLite)` for `quality`.
-    sky: Vec<MeshBatch>,
+    sky: Vec<SharedBatch>,
     /// `zoomLodFlags(level, true).shadows` of the current camera: the zoom
     /// level allows shadows (level 0); the preset decides the rest.
     zoom_shadows: bool,
@@ -130,6 +129,21 @@ pub struct SessionScene {
     wonder_cache: Mutex<WonderBatchCache>,
     /// Trade routes, ranges, city surroundings and worker fields.
     overlay_cache: Mutex<MapOverlayCache>,
+    /// Terrain, rivers, borders, units and cities
+    /// (R-CLAUDE-R3D-D1-OKNO-LISTA-PARTII-20261224).
+    lists: Mutex<MapListCache>,
+    /// City badges, revolt glyphs and route turn labels.
+    labels: Mutex<LabelCache>,
+}
+
+/// Billboards the scene makes itself, with their painted canvases.
+#[derive(Default)]
+struct LabelCache {
+    badges: BillboardCache,
+    revolts: BillboardCache,
+    glyphs: GlyphTextures,
+    route: BillboardCache,
+    route_textures: HashMap<String, BatchTexture>,
 }
 
 /// Selection, its hex and its planned march (destination, attack target).
@@ -372,7 +386,7 @@ impl SessionScene {
             engine,
             client,
             generation,
-            sky: quality.sky_batches(),
+            sky: share(quality.sky_batches()),
             quality,
             zoom_shadows: true,
             zoom_pixel_ratio_mul: initial_zoom_flags().pixel_ratio_mul,
@@ -394,6 +408,8 @@ impl SessionScene {
             decor_cache: Mutex::new(DecorBatchCache::default()),
             wonder_cache: Mutex::new(WonderBatchCache::default()),
             overlay_cache: Mutex::default(),
+            lists: Mutex::default(),
+            labels: Mutex::default(),
         };
         scene.sync_map_object_rules()?;
         scene.sync_selection()?;
@@ -570,7 +586,7 @@ impl SessionScene {
         camera: &PickCamera,
         width: u32,
         height: u32,
-    ) -> Result<Vec<MeshBatch>, String> {
+    ) -> Result<Vec<SharedBatch>, String> {
         let models = self
             .client
             .scene()
@@ -587,10 +603,11 @@ impl SessionScene {
             &mut self.badge_textures,
         )
         .map_err(|e| format!("city badge paint: {e:?}"))?;
-        let mut out: Vec<MeshBatch> = sprites
-            .iter()
-            .map(|s| s.batch(camera, width, height))
-            .collect();
+        let labels = self
+            .labels
+            .get_mut()
+            .map_err(|_| "label cache lock poisoned".to_owned())?;
+        let mut out = labels.badges.batches(&sprites, camera, width, height);
         out.extend(self.map_overlay_labels(camera, width, height)?);
         Ok(out)
     }
@@ -602,7 +619,7 @@ impl SessionScene {
     fn extend_map_overlays(
         &self,
         scene: &MapScene,
-        batches: &mut Vec<MeshBatch>,
+        batches: &mut Vec<SharedBatch>,
     ) -> Result<(), String> {
         let Some(layers) = scene.overlays() else {
             return Ok(());
@@ -625,7 +642,7 @@ impl SessionScene {
         camera: &PickCamera,
         width: u32,
         height: u32,
-    ) -> Result<Vec<MeshBatch>, String> {
+    ) -> Result<Vec<SharedBatch>, String> {
         let Some(layers) = self.scene()?.overlays() else {
             return Ok(Vec::new());
         };
@@ -648,7 +665,7 @@ impl SessionScene {
     /// at local `(0, 1.35, 0)`, hidden with the fog-hidden group) and the
     /// siege markers of `refreshSiegeMarkers` (`main.ts:17521-17527`: disc,
     /// ring, camp models and the siege sprite). Sprites are billboards of
-    /// this frame's camera, so the batches are rebuilt per frame.
+    /// this frame's camera, so a moving camera makes their quads again.
     ///
     /// # Errors
     ///
@@ -658,10 +675,14 @@ impl SessionScene {
         camera: &PickCamera,
         width: u32,
         height: u32,
-    ) -> Result<Vec<MeshBatch>, String> {
+    ) -> Result<Vec<SharedBatch>, String> {
         let scene = self.scene()?;
         let paint = |e| format!("city alert glyph: {e:?}");
-        let mut out = Vec::new();
+        let mut labels = self
+            .labels
+            .lock()
+            .map_err(|_| "label cache lock poisoned".to_owned())?;
+        let mut revolts = Vec::new();
         for s in scene.revolt().sprites() {
             let Some(parent) = scene.cities().city(&s.city_id) else {
                 continue;
@@ -673,17 +694,10 @@ impl SessionScene {
             };
             let overlay = scene.revolt().city_overlay_scene(&input, parent);
             let export = overlay.export_gpu(None);
-            out.extend(
-                export_sprite_batches(
-                    &export,
-                    &format!("revolt:{}", s.city_id),
-                    camera,
-                    width,
-                    height,
-                )
-                .map_err(paint)?,
-            );
+            let prefix = format!("revolt:{}", s.city_id);
+            revolts.extend(export_sprites(&export, &prefix, &mut labels.glyphs).map_err(paint)?);
         }
+        let mut out = labels.revolts.batches(&revolts, camera, width, height);
         let mut sieges = self
             .siege_cache
             .lock()
@@ -711,19 +725,20 @@ impl SessionScene {
         camera: &PickCamera,
         width: u32,
         height: u32,
-    ) -> Result<Vec<MeshBatch>, String> {
+    ) -> Result<Vec<SharedBatch>, String> {
         if self.gliding {
             return Ok(Vec::new());
         }
         let Some(route) = self.scene()?.units().path_route() else {
             return Ok(Vec::new());
         };
-        let sprites = civ_renderer::gpu::sprites::route_label_sprites(route)
+        let mut labels = self
+            .labels
+            .lock()
+            .map_err(|_| "label cache lock poisoned".to_owned())?;
+        let sprites = route_label_sprites_with(route, &mut labels.route_textures)
             .map_err(|e| format!("route turn label: {e:?}"))?;
-        Ok(sprites
-            .iter()
-            .map(|s| s.batch(camera, width, height))
-            .collect())
+        Ok(labels.route.batches(&sprites, camera, width, height))
     }
 
     /// How many times the terrain pick index was built (cache diagnostics).
@@ -977,7 +992,7 @@ impl SessionScene {
             return Ok(true);
         }
         self.quality = QualityEffects::new(render, detail, self.map_size.0, self.map_size.1);
-        self.sky = self.quality.sky_batches();
+        self.sky = share(self.quality.sky_batches());
         Ok(true)
     }
 
@@ -1085,10 +1100,13 @@ impl SessionScene {
     /// Forest, dunes and oases are left out while `zoom.styled_decor` is off
     /// (levels 2+, `scene.ts:3381-3389`, `:3507-3513`).
     ///
+    /// A batch whose source did not change since the last call is the same
+    /// [`SharedBatch`], not a copy (`civ_renderer::gpu::list_cache`).
+    ///
     /// # Errors
     ///
     /// When the scene was not built.
-    pub fn object_batches(&self, zoom: &ZoomLodFlags) -> Result<Vec<MeshBatch>, String> {
+    pub fn object_batches(&self, zoom: &ZoomLodFlags) -> Result<Vec<SharedBatch>, String> {
         self.object_batches_with_units(zoom).map(|(b, _)| b)
     }
 
@@ -1102,9 +1120,11 @@ impl SessionScene {
     pub fn object_batches_with_units(
         &self,
         zoom: &ZoomLodFlags,
-    ) -> Result<(Vec<MeshBatch>, std::ops::Range<usize>), String> {
+    ) -> Result<(Vec<SharedBatch>, std::ops::Range<usize>), String> {
         let scene = self.scene()?;
-        let mut batches = map_scene_river_batches(&self.rivers, scene, &self.hexes, zoom.rivers);
+        let mut lists = self.lists()?;
+        let rivers = &mut lists.rivers;
+        let mut batches = rivers.batches(&self.rivers, scene, &self.hexes, zoom.rivers);
         if let Some((fog, _)) = scene.last_fog().filter(|_| zoom.styled_decor) {
             let mut cache = self
                 .decor_cache
@@ -1130,13 +1150,12 @@ impl SessionScene {
         // R-CLAUDE-R3D-GRANICE-STREF: territory border bands of the frame
         // (`refreshTerritoryBorderOverlay`, `main.ts:15582-15616`; fog filter
         // of the engine, `renderOrder` 6, transparent, no depth write).
-        batches.extend(map_scene_territory_batches(scene));
+        batches.extend(lists.territory.territory(scene).cloned());
         self.extend_map_overlays(scene, &mut batches)?;
         let start = batches.len();
-        batches.extend(self.unit_object_batches()?);
+        batches.extend(lists.units.batches(scene.units(), !self.gliding));
         let units = start..batches.len();
-        batches.extend(city_batches(scene.cities()));
-        batches.extend(city_outline_batches(scene.cities()));
+        batches.extend(lists.cities.batches(scene.cities()));
         Ok((batches, units))
     }
 
@@ -1150,15 +1169,15 @@ impl SessionScene {
     /// # Errors
     ///
     /// When the scene was not built.
-    pub fn unit_object_batches(&self) -> Result<Vec<MeshBatch>, String> {
+    pub fn unit_object_batches(&self) -> Result<Vec<SharedBatch>, String> {
         let units = self.scene()?.units();
-        let mut batches = unit_batches(units);
-        batches.extend(unit_overlay_batches(units).into_iter().filter(|b| {
-            !self.gliding
-                || !(b.label.starts_with(HIGHLIGHT_LABEL) || b.label.starts_with(ROUTE_LABEL))
-        }));
-        batches.extend(unit_plate_batches(units));
-        Ok(batches)
+        Ok(self.lists()?.units.batches(units, !self.gliding))
+    }
+
+    fn lists(&self) -> Result<std::sync::MutexGuard<'_, MapListCache>, String> {
+        self.lists
+            .lock()
+            .map_err(|_| "list cache lock poisoned".to_owned())
     }
 
     /// Number of terrain prism layers (diagnostics / tests).
@@ -1182,10 +1201,10 @@ impl SessionScene {
     /// When the scene was not built.
     pub fn world_batches(
         &self,
-        objects: &[MeshBatch],
-    ) -> Result<(Vec<MeshBatch>, [f64; 4]), String> {
+        objects: &[SharedBatch],
+    ) -> Result<(Vec<SharedBatch>, [f64; 4]), String> {
         let scene = self.scene()?;
-        let mut batches = map_scene_terrain_batches(scene);
+        let mut batches = self.lists()?.terrain.batches(scene).to_vec();
         batches.extend_from_slice(objects);
         // `addRobloxSkyDecor` puts the clouds straight into the scene: not
         // under the fog of war, not LOD-gated (`gpu::sky`).
@@ -1206,7 +1225,7 @@ impl SessionScene {
         ctx: &GpuContext,
         width: u32,
         height: u32,
-        objects: &[MeshBatch],
+        objects: &[SharedBatch],
         camera: &PickCamera,
     ) -> Result<RgbaImage, String> {
         let (batches, clear) = self.world_batches(objects)?;
@@ -1236,7 +1255,7 @@ impl SessionScene {
         ctx: &GpuContext,
         width: u32,
         height: u32,
-        objects: &[MeshBatch],
+        objects: &[SharedBatch],
         camera: &PickCamera,
     ) -> Result<wgpu::Texture, String> {
         let (batches, clear) = self.world_batches(objects)?;
@@ -1266,6 +1285,188 @@ pub fn world_camera(map_size: (u32, u32), width: u32, height: u32) -> PickCamera
     };
     CameraController::for_world_map(map_size.0, map_size.1, rect)
         .pick_camera(far_clip_roblox(map_size.0, map_size.1))
+}
+
+#[cfg(test)]
+impl SessionScene {
+    /// [`Self::object_batches`] and [`Self::world_batches`] made by the plain
+    /// exports, without any cache.
+    pub(super) fn exported_batches(
+        &self,
+        zoom: &ZoomLodFlags,
+    ) -> (Vec<SharedBatch>, Vec<SharedBatch>) {
+        use civ_renderer::gpu::{self, HIGHLIGHT_LABEL, ROUTE_LABEL};
+        let scene = self.scene().expect("scene");
+        let mut out = gpu::map_scene_river_batches(&self.rivers, scene, &self.hexes, zoom.rivers);
+        if let Some((fog, _)) = scene.last_fog().filter(|_| zoom.styled_decor) {
+            out.extend(gpu::forest_batches(scene.decor().forests(), Some(fog)));
+            out.extend(gpu::desert_batches(scene.decor().desert(), Some(fog)));
+        }
+        out.extend(gpu::map_object_batches(scene.map_objects().layer()));
+        out.extend(gpu::wonder_batches(scene.wonders()));
+        out.extend(gpu::map_scene_territory_batches(scene));
+        if let Some(layers) = scene.overlays() {
+            out.extend(gpu::map_overlay_batches(&MapOverlays::from(layers)));
+        }
+        let units = scene.units();
+        out.extend(gpu::unit_batches(units));
+        let orders = [HIGHLIGHT_LABEL, ROUTE_LABEL];
+        out.extend(
+            gpu::unit_overlay_batches(units)
+                .into_iter()
+                .filter(|b| !self.gliding || !orders.iter().any(|p| b.label.starts_with(p))),
+        );
+        out.extend(gpu::unit_plate_batches(units));
+        out.extend(gpu::city_batches(scene.cities()));
+        out.extend(gpu::city_outline_batches(scene.cities()));
+        let objects = share(out);
+        let mut world = share(gpu::map_scene_terrain_batches(scene));
+        world.extend_from_slice(&objects);
+        world.extend(share(self.quality.sky_batches()));
+        (objects, world)
+    }
+
+    /// Terrain batches before the objects in the world list.
+    pub(super) fn terrain_batch_count(&self) -> usize {
+        civ_renderer::gpu::map_scene_terrain_batches(self.scene().expect("scene")).len()
+    }
+}
+
+/// Frames of a crowded 168x120 map for the draw list tests of the window
+/// (R-CLAUDE-R3D-D1-OKNO-LISTA-PARTII-20261224): the session after the first
+/// city, its frame edited as a DTO.
+#[cfg(test)]
+pub(super) struct DenseFrames {
+    pub(super) scene: SessionScene,
+    pub(super) dto: civ_view_model::RenderLayersDto,
+    /// Free flat land hexes, in map order.
+    pub(super) land: Vec<civ_view_model::HexCoord>,
+    map: civ_client::MapStatic,
+    territory: civ_renderer::view::TerritoryBorderCache,
+}
+
+#[cfg(test)]
+impl DenseFrames {
+    /// `objects` improvements, `units` more units and `icons` worker icons.
+    pub(super) fn new(objects: usize, units: usize, icons: usize) -> Self {
+        use crate::bridge::{BridgeRequest, EngineCommand};
+        use civ_view_model as vm;
+        let engine: SharedEngine =
+            Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
+        let send = |command| {
+            let request = BridgeRequest::new("gpu3d-dense", command);
+            let answer = engine.lock().expect("lock").handle(request);
+            answer.expect("command").response.session_generation
+        };
+        let params = Default::default();
+        let generation = send(EngineCommand::CreateSession { params }).expect("generation");
+        send(EngineCommand::FoundFirstCity { position: None });
+        let scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        let map = scene.client.map().expect("map").clone();
+        let mut dto = scene.last_frame().expect("frame").clone();
+        dto.fog.state.fill(vm::FogState::Visible);
+        let mut taken: HashSet<_> = dto.cities.iter().map(|c| c.hex).collect();
+        taken.extend(dto.units.iter().map(|u| u.hex));
+        let mut land = Vec::new();
+        for (h, d) in map.map().hexes.iter().zip(&mut dto.hex_state) {
+            let flat = matches!(h.teren_bazowy, vm::Terrain::Laka | vm::Terrain::Rownina);
+            if !flat || taken.contains(&h.coord) || d.village_present {
+                continue;
+            }
+            land.push(h.coord);
+            if land.len() <= objects {
+                let kinds = ["farma", "kopalnia_miedzi", "pastwisko"];
+                d.nakladka = vm::Nakladka::Brak;
+                d.zloze = None;
+                d.ulepszenia = Some(vec![kinds[land.len() % kinds.len()].to_owned()]);
+            }
+        }
+        let me = dto.viewer.owner_id;
+        let free = |i: usize| land[(objects + 7 * i) % land.len()];
+        let first = dto.cities[0].clone();
+        for i in 1..12_u64 {
+            let mut c = first.clone();
+            c.id = vm::CityId::try_new(9000 + i).expect("id");
+            c.hex = land[1500 + 97 * usize::try_from(i).expect("small")];
+            dto.cities.push(c);
+        }
+        let unit = dto.units[0].clone();
+        for i in 0..units {
+            let mut u = unit.clone();
+            u.id = vm::UnitId::try_new(9100 + i as u64).expect("id");
+            u.hex = free(i);
+            dto.stacks.visible_ids.push(u.id);
+            dto.units.push(u);
+        }
+        let o = &mut dto.overlays;
+        o.culture_range = Some(land.iter().take(600).copied().collect());
+        o.trade_routes = (0..40)
+            .map(|i| vm::TradeRouteDto {
+                from: land[i],
+                to: land[i + 200],
+                medium: vm::TradeMedium::Lad,
+            })
+            .collect();
+        o.worker_fields = (land.iter().take(icons).copied())
+            .map(|hex| vm::WorkerFieldDto { hex, owner_id: me })
+            .collect();
+        o.selection = Some(vm::SelectionDto {
+            hex: unit.hex,
+            owner_id: me,
+        });
+        o.reachable = land.iter().skip(300).take(40).copied().collect();
+        let mut out = Self {
+            scene,
+            dto,
+            land,
+            map,
+            territory: Default::default(),
+        };
+        out.route_to(5);
+        out.show();
+        out
+    }
+
+    /// The hover route to the free hex number `i`.
+    pub(super) fn route_to(&mut self, i: usize) {
+        let hexes = self.land[i..i + 6].to_vec();
+        let turn_stops = vec![civ_view_model::overlays::PathTurnStopDto {
+            hex: hexes[5],
+            turn: 2,
+        }];
+        self.dto.overlays.path_route =
+            Some(civ_view_model::overlays::PathRouteDto { hexes, turn_stops });
+    }
+
+    /// The frame of the DTO, as the client applies it.
+    pub(super) fn show(&mut self) {
+        let inputs = civ_client::FrameInputs::from_dto_cached(
+            &self.map,
+            &self.dto,
+            &MapUiState::WEB_INITIAL,
+            false,
+            civ_client::HighlightPriority::Build,
+            &mut self.territory,
+        );
+        let scene = self.scene.client.scene_mut().expect("scene");
+        scene.apply(&inputs.expect("inputs")).expect("apply");
+    }
+
+    /// Hex number `i` of [`Self::land`] gets the improvement `key`.
+    pub(super) fn improve(&mut self, i: usize, key: &str) {
+        let at = self.land[i];
+        let hexes = &self.map.map().hexes;
+        let i = hexes.iter().position(|h| h.coord == at).expect("hex");
+        self.dto.hex_state[i].ulepszenia = Some(vec![key.to_owned()]);
+    }
+
+    /// Fog of hex number `i` of [`Self::land`].
+    pub(super) fn fog(&mut self, i: usize, state: civ_view_model::FogState) {
+        let at = self.land[i];
+        let hexes = &self.map.map().hexes;
+        let i = hexes.iter().position(|h| h.coord == at).expect("hex");
+        self.dto.fog.state[i] = state;
+    }
 }
 
 #[cfg(test)]
@@ -1642,18 +1843,18 @@ mod tests {
             !scene.rivers.entries.is_empty(),
             "the session map has rivers"
         );
-        let count = |b: &[MeshBatch]| -> (usize, usize) {
+        let count = |b: &[SharedBatch]| -> (usize, usize) {
             let r: Vec<_> = b
                 .iter()
                 .filter(|b| b.label.starts_with(RIVER_LABEL))
                 .collect();
             (r.len(), r.iter().map(|b| b.indices.len()).sum())
         };
-        let full = count(&river_batches(&scene.rivers, &RiverFog::off()));
-        let no_keys = count(&river_batches(
+        let full = count(&share(river_batches(&scene.rivers, &RiverFog::off())));
+        let no_keys = count(&share(river_batches(
             &scene.rivers,
             &RiverFog::from_sets(fog, scene.hexes.iter().copied(), land_reveal, None),
-        ));
+        )));
         let lod0 = initial_zoom_flags();
         let objects = scene.object_batches(&lod0).expect("objects");
         let window = count(&objects);
@@ -1685,7 +1886,7 @@ mod tests {
             .expect("objects");
         assert_eq!(count(&far), (0, 0), "no river at LOD 4");
         // Beside the rivers only the forest / desert decor is LOD-gated.
-        let decor = |b: &&MeshBatch| {
+        let decor = |b: &&SharedBatch| {
             let mut kinds = FOREST.iter().chain(&DESERT);
             kinds.any(|k| b.label.starts_with(k))
         };
@@ -1935,7 +2136,7 @@ mod tests {
         let target = Vec3::new(root.e[12], root.e[13], root.e[14]);
         for id in &visible {
             let pre = format!("city:{id}#");
-            let mine: Vec<&MeshBatch> = objects
+            let mine: Vec<&SharedBatch> = objects
                 .iter()
                 .filter(|b| b.label.starts_with(&pre))
                 .collect();
@@ -1978,7 +2179,7 @@ mod tests {
             dist: 12.0,
             ..world_camera(scene.map_size(), w, h)
         };
-        let without: Vec<MeshBatch> = objects
+        let without: Vec<SharedBatch> = objects
             .iter()
             .filter(|b| !b.label.starts_with("city:"))
             .cloned()
@@ -2168,7 +2369,7 @@ mod tests {
         let mut scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
         assert_eq!(scene.map_size(), (168, 120), "default session map");
         let zoom = super::initial_zoom_flags();
-        let count = |b: &[MeshBatch], p: &str| {
+        let count = |b: &[SharedBatch], p: &str| {
             b.iter()
                 .filter(|x| x.label.starts_with(p))
                 .map(|x| x.matrices.len().max(1))
@@ -2453,7 +2654,8 @@ mod tests {
         scene.refresh().expect("refresh after ClearSelection");
         scene.refresh().expect("second refresh");
         assert_eq!(scene.selected_unit(), None);
-        let count = |b: &[MeshBatch], p: &str| b.iter().filter(|x| x.label.starts_with(p)).count();
+        let count =
+            |b: &[SharedBatch], p: &str| b.iter().filter(|x| x.label.starts_with(p)).count();
         let cleared = scene.object_batches(&zoom).expect("objects");
         assert_eq!(count(&cleared, SELECTION_LABEL), 0);
         assert_eq!(count(&cleared, HIGHLIGHT_LABEL), 0);
@@ -2702,7 +2904,7 @@ mod tests {
         let objects = scene
             .object_batches(&super::initial_zoom_flags())
             .expect("objects");
-        let borders: Vec<&MeshBatch> = objects
+        let borders: Vec<&SharedBatch> = objects
             .iter()
             .filter(|b| b.label.starts_with("territory:"))
             .collect();
@@ -2790,7 +2992,7 @@ mod tests {
             dist: 18.0,
             ..world_camera(scene.map_size(), w, h)
         };
-        let without: Vec<MeshBatch> = objects
+        let without: Vec<SharedBatch> = objects
             .iter()
             .filter(|b| !b.label.starts_with("territory:"))
             .cloned()
@@ -2833,7 +3035,7 @@ mod tests {
         let mut scene = SessionScene::load(engine, generation).expect("load");
         assert_eq!(scene.territory_border_builds(), 1, "first frame builds");
         let zoom = super::initial_zoom_flags();
-        let territory = |s: &SessionScene| -> Vec<MeshBatch> {
+        let territory = |s: &SessionScene| -> Vec<SharedBatch> {
             s.object_batches(&zoom)
                 .expect("objects")
                 .into_iter()
@@ -2978,7 +3180,7 @@ mod tests {
         }
     }
 
-    fn labelled(batches: &[MeshBatch], kind: &str, (q, r): (i32, i32)) -> Vec<MeshBatch> {
+    fn labelled(batches: &[SharedBatch], kind: &str, (q, r): (i32, i32)) -> Vec<SharedBatch> {
         let pre = format!("{kind}:{q},{r}#");
         batches
             .iter()
@@ -2987,7 +3189,7 @@ mod tests {
             .collect()
     }
 
-    fn is_map_object(b: &MeshBatch) -> bool {
+    fn is_map_object(b: &SharedBatch) -> bool {
         ["improvement:", "deposit:", "village:"]
             .iter()
             .any(|p| b.label.starts_with(p))
@@ -3033,7 +3235,7 @@ mod tests {
             }
         }
         // The unit range holds exactly the unit part.
-        let labels = |b: &[MeshBatch]| b.iter().map(|b| b.label.clone()).collect::<Vec<_>>();
+        let labels = |b: &[SharedBatch]| b.iter().map(|b| b.label.clone()).collect::<Vec<_>>();
         assert_eq!(
             labels(&batches[units.clone()]),
             labels(&scene.unit_object_batches().expect("units"))
@@ -3233,7 +3435,7 @@ mod tests {
         eprintln!("map objects: 5 refresh + hover + zoom {:?}", t.elapsed());
         assert_eq!(stats(&scene), first, "nothing built again");
         let after = scene.object_batches(&zoom).expect("objects");
-        let labels = |b: &[MeshBatch]| {
+        let labels = |b: &[SharedBatch]| {
             b.iter()
                 .filter(|b| is_map_object(b))
                 .map(|b| b.label.clone())
@@ -3275,7 +3477,7 @@ mod tests {
                 ..world_camera(scene.map_size(), w, h)
             };
             let pre = format!("{kind}:{},{}#", hex.0, hex.1);
-            let without: Vec<MeshBatch> = objects
+            let without: Vec<SharedBatch> = objects
                 .iter()
                 .filter(|b| !b.label.starts_with(&pre))
                 .cloned()
@@ -3434,7 +3636,7 @@ mod tests {
 
     /// First colour channel of every drawn instance (non-zero matrix) of the
     /// batches labelled `kinds…` that stands on `hex`.
-    fn drawn_on(batches: &[MeshBatch], kinds: &[&str], (q, r): (i32, i32)) -> Vec<f32> {
+    fn drawn_on(batches: &[SharedBatch], kinds: &[&str], (q, r): (i32, i32)) -> Vec<f32> {
         use civ_renderer::pick::hex::{axial_to_world, HEX_R};
         let (x, z) = axial_to_world(HexCoord::new(q, r), HEX_R);
         batches
@@ -3451,7 +3653,7 @@ mod tests {
         format!("wonder:{WONDER}@{},{}#", hex.0, hex.1)
     }
 
-    fn has_wonder(batches: &[MeshBatch], hex: (i32, i32)) -> bool {
+    fn has_wonder(batches: &[SharedBatch], hex: (i32, i32)) -> bool {
         let label = wonder_label(hex);
         batches.iter().any(|b| b.label.starts_with(&label))
     }
@@ -3476,6 +3678,8 @@ mod tests {
         scene.decor_cache = Mutex::default();
         scene.wonder_cache = Mutex::default();
         scene.overlay_cache = Mutex::default();
+        scene.lists = Mutex::default();
+        scene.labels = Mutex::default();
         map
     }
 
@@ -3584,7 +3788,7 @@ mod tests {
         assert!(drawn_on(&batches, &FOREST, at.wonder).is_empty(), "wonder");
         assert!(drawn_on(&batches, &FOREST, at.city).is_empty(), "city");
 
-        let labels = |b: &[MeshBatch]| b.iter().map(|b| b.label.clone()).collect::<Vec<_>>();
+        let labels = |b: &[SharedBatch]| b.iter().map(|b| b.label.clone()).collect::<Vec<_>>();
         assert!(!units.is_empty());
         assert_eq!(
             labels(&batches[units]),
@@ -3627,7 +3831,7 @@ mod tests {
             "wonder:",
             "territory:",
         ];
-        let rank = |b: &MeshBatch| order.iter().position(|p| b.label.starts_with(p));
+        let rank = |b: &SharedBatch| order.iter().position(|p| b.label.starts_with(p));
         let ranks: Vec<_> = batches[..units.start]
             .iter()
             .map(|b| rank(b).unwrap_or_else(|| panic!("unknown batch {}", b.label)))
@@ -3732,7 +3936,7 @@ mod tests {
         assert!(!has_wonder(&explored, free), "visible hexes only");
         assert!(!has_wonder(&hidden, free));
 
-        let is = |b: &MeshBatch, kinds: &[&str]| kinds.iter().any(|k| b.label.starts_with(k));
+        let is = |b: &SharedBatch, kinds: &[&str]| kinds.iter().any(|k| b.label.starts_with(k));
         let mut levels = HashSet::new();
         for t in [0.0, 0.1, 0.3, 0.5, 0.7, 1.0] {
             let level = resolve_zoom_lod_level(t);
@@ -4219,7 +4423,7 @@ mod tests {
                 dist: 10.0,
                 ..world_camera(scene.map_size(), w, h)
             };
-            let without: Vec<MeshBatch> = objects
+            let without: Vec<SharedBatch> = objects
                 .iter()
                 .filter(|b| !b.label.starts_with(label))
                 .cloned()
@@ -4390,7 +4594,7 @@ mod tests {
 
         /// The object list and the billboards of one frame, as `World::render`
         /// puts them together.
-        fn list(&mut self) -> Vec<MeshBatch> {
+        fn list(&mut self) -> Vec<SharedBatch> {
             let (camera, (w, h)) = (self.camera(), OVERLAY_FRAME);
             let zoom = super::initial_zoom_flags();
             let mut out = self.scene.object_batches(&zoom).expect("objects");
@@ -4418,7 +4622,7 @@ mod tests {
         w.show(false);
         assert_eq!(w.drawn(), OVERLAYS[..4], "all world overlays");
         let list = w.list();
-        let of = |p: &str| -> Vec<&MeshBatch> {
+        let of = |p: &str| -> Vec<&SharedBatch> {
             list.iter().filter(|b| b.label.starts_with(p)).collect()
         };
         let arcs = of("trade-route@");
@@ -4496,12 +4700,12 @@ mod tests {
             let list = w.list();
             let (list, _) = w.scene.world_batches(&list).expect("world");
             let view = camera_view_proj_wgpu(&w.camera(), OVERLAY_FRAME.0, OVERLAY_FRAME.1);
-            let drawn: Vec<&MeshBatch> = draw_order(&list, &view)
+            let drawn: Vec<&SharedBatch> = draw_order(&list, &view)
                 .into_iter()
                 .map(|i| &list[i])
                 .collect();
             let span = |p: &str| {
-                let hit = |b: &&MeshBatch| b.label.starts_with(p);
+                let hit = |b: &&SharedBatch| b.label.starts_with(p);
                 let first = drawn.iter().position(hit);
                 let last = drawn.iter().rposition(hit);
                 (
@@ -4602,7 +4806,7 @@ mod tests {
             w.show(panel);
             let list = w.list();
             let camera = w.camera();
-            let render = |list: &[MeshBatch]| {
+            let render = |list: &[SharedBatch]| {
                 w.scene
                     .render(&ctx, OVERLAY_FRAME.0, OVERLAY_FRAME.1, list, &camera)
                     .expect("render")

@@ -539,6 +539,18 @@ pub struct MapScene {
     /// Number of [`Self::apply`] calls (cache key of derived data such as
     /// [`Self::terrain_pick_scene`]).
     applied: u64,
+    /// See [`Self::terrain_revision`].
+    terrain_revision: u64,
+}
+
+/// Whether `a` and `b` show every hex of one map alike. The visible hexes and
+/// `prism_hidden` give the state of each hex; the other sets of [`FogSets`]
+/// hold the same states under other keys ([`FogSets::from_dto`]).
+fn same_fog_state(a: &FogSets, b: &FogSets) -> bool {
+    a.fog_on == b.fog_on
+        && a.prism_hidden == b.prism_hidden
+        && a.explored.len() == b.explored.len()
+        && a.visible == b.visible
 }
 
 impl MapScene {
@@ -566,6 +578,7 @@ impl MapScene {
             map_objects_input: None,
             covering_improvement: HashSet::new(),
             applied: 0,
+            terrain_revision: 0,
         }
     }
 
@@ -598,6 +611,7 @@ impl MapScene {
             .advance(&f.decor_hidden, las.map(|h| h.coord))
         {
             self.terrain.set_decor_hidden(&self.decor_hidden);
+            self.terrain_revision += 1;
         }
         // 5. refreshSiegeMarkers (`:46151`, `:17521-17527`), getTopY =
         //    unitRenderer.topYAt(q, r) (`:17522`).
@@ -608,8 +622,15 @@ impl MapScene {
         self.sieges.sync(&s.ids, &s.positions, &top_y, &s.options);
         // 6. refreshFog (`:46152`, `:13475-13519`).
         self.show_ocean_backdrop = apply_terrain_fog(&mut self.terrain, &f.fog, f.land_reveal);
-        self.last_fog = Some((f.fog.clone(), f.land_reveal));
-        self.last_river_reveal_keys.clone_from(&f.river_reveal_keys);
+        let same_fog = self
+            .last_fog
+            .as_ref()
+            .is_some_and(|(fog, reveal)| *reveal == f.land_reveal && same_fog_state(fog, &f.fog));
+        if !same_fog || self.last_river_reveal_keys != f.river_reveal_keys {
+            self.last_fog = Some((f.fog.clone(), f.land_reveal));
+            self.last_river_reveal_keys.clone_from(&f.river_reveal_keys);
+            self.terrain_revision += 1;
+        }
         if self.map_objects_input.as_ref() != Some(&f.map_objects) {
             self.map_objects_input = Some(f.map_objects.clone());
         }
@@ -720,6 +741,14 @@ impl MapScene {
     #[must_use]
     pub const fn applied_frames(&self) -> u64 {
         self.applied
+    }
+
+    /// Grows with every [`Self::apply`] that changed the fog, the river reveal
+    /// keys or the hidden decor: while it stands, terrain and rivers are drawn
+    /// as before.
+    #[must_use]
+    pub const fn terrain_revision(&self) -> u64 {
+        self.terrain_revision
     }
 
     /// The terrain prisms (`setFog` state).
