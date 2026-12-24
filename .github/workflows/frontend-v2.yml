@@ -175,6 +175,10 @@ jobs:
           # System packages through the same scripts as rust-renderer.yml: playwright-deps.sh asks Playwright which
           # packages are missing and installs them with apt-install.sh (mirror fallback, time limit). `install --with-deps`
           # would run apt-get on the default mirror with neither. Browsers are installed without --with-deps.
+          # The dry run only simulates `apt-get install` and does not refresh the package lists, which `install --with-deps`
+          # used to do. This refresh has a time limit. If it fails, the job goes on: stale lists still give the right answer
+          # (apt-install.sh refreshes them again), and empty lists make playwright-deps.sh fail with a clear message.
+          sudo timeout --kill-after=10 120 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update || echo "::warning::apt-get update did not finish in 120 s, the package lists may be stale"
           bash "$GITHUB_WORKSPACE/.github/scripts/playwright-deps.sh" "$PWD/node_modules/playwright/cli.js"
           node "$PWD/node_modules/playwright/cli.js" install chromium
 
