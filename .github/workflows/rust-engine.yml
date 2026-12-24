@@ -70,6 +70,13 @@ jobs:
       - name: Format check
         run: cargo fmt --all -- --check
 
+      # Seconds instead of a compile error (E0432) after half an hour: a new test
+      # file which is not registered, or needs its own crate root, fails here.
+      - name: Test groups are up to date
+        run: |
+          python3 -m unittest discover -s tests/suites -p 'test_*.py'
+          python3 tests/suites/generate.py --check
+
       - name: Public parity and golden vectors
         run: cargo test --locked --test parity_suite
 

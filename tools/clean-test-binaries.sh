@@ -23,7 +23,8 @@
 #   - domyslnie tryb podgladu; usuwanie wymaga --delete.
 #   - zaleznosci: bash, coreutils, findutils oraz flock (util-linux). flock jest
 #     wyjatkiem od K1 ("bez zaleznosci poza coreutils/findutils"): bez niego nie
-#     da sie wykryc blokad cargo (K3). Wyjatek czeka na decyzje wlasciciela.
+#     da sie wykryc blokad cargo (K3). Wyjatek zaakceptowany rozstrzygnieciem
+#     dopiskiem (R-CLAUDE-D5-HARNESS-DYSK-20261223, 17-final-control-r2).
 #
 # Kody wyjscia: 0 ok, 1 blad uzycia lub walidacji, 2 kompilacja w toku (blokada),
 # 3 nieczytelne exe innych procesow (--delete odmowione).
