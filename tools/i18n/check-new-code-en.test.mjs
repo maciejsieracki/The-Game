@@ -10,8 +10,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  EXCLUSIONS, LintError, RENAME_LIMIT, SCOPE_PATHSPECS, forEachLine, git as runGit, outOfScopeReason,
-  parseUnifiedDiff, rangeDiffArgs, renamePartnerPathspecs, toLintError, unquoteGitPath,
+  ConfigError, EXCEPTION_LIST_FILE, EXCLUSIONS, LintError, RENAME_LIMIT, SCOPE_PATHSPECS, forEachLine,
+  git as runGit, hitKind, outOfScopeReason, parseExceptionList, parseUnifiedDiff, rangeDiffArgs,
+  renamePartnerPathspecs, toLintError, unquoteGitPath,
 } from './check-new-code-en.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -77,8 +78,11 @@ function lint(repo, args) {
   return { code: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
+// JSON runs default to warn mode, so a test that counts hits reads exit 0; a test
+// about the blocking exit code passes --mode error explicitly.
 function lintJson(repo, args) {
-  const result = lint(repo, [...args, '--json']);
+  const mode = args.includes('--mode') ? [] : ['--mode', 'warn'];
+  const result = lint(repo, [...args, ...mode, '--json']);
   return { code: result.code, stderr: result.stderr, ...(result.stdout ? JSON.parse(result.stdout) : {}) };
 }
 
@@ -94,11 +98,11 @@ test('hit: Polish comment in new in-scope code, warn mode exits 0 with annotatio
   const base = commit(repo, { 'rust-port/engine/src/lib.rs': CLEAN_RS }, 'base');
   commit(repo, { 'rust-port/engine/src/lib.rs': CLEAN_RS + PL_COMMENT }, 'add comment');
 
-  const run = lint(repo, ['--base', base]);
+  const run = lint(repo, ['--base', base, '--mode', 'warn']);
   assert.equal(run.code, 0);
   assert.match(run.stdout, /^::warning file=rust-port\/engine\/src\/lib\.rs,line=2,title=/m);
 
-  const json = lintJson(repo, ['--base', base]);
+  const json = lintJson(repo, ['--base', base, '--mode', 'warn']);
   assert.equal(json.hits.length, 1);
   assert.equal(json.hits[0].file, 'rust-port/engine/src/lib.rs');
   assert.equal(json.hits[0].line, 2);
@@ -121,13 +125,13 @@ test('hit: error mode exits 1 with error annotation, clean diff exits 0', () => 
   assert.match(ok.stdout, /0 hit\(s\)/);
 });
 
-test('hit: literal is reported as code-or-literal, clean lines are checked but not hit', () => {
+test('hit: a string with a label is reported as message, clean lines are checked but not hit', () => {
   const repo = makeRepo();
   const base = commit(repo, { 'src-tauri/src/a.rs': CLEAN_RS }, 'base');
   commit(repo, { 'src-tauri/src/a.rs': CLEAN_RS + PL_LITERAL }, 'literal');
   const json = lintJson(repo, ['--base', base]);
   assert.equal(json.hits.length, 1);
-  assert.equal(json.hits[0].kind, 'code-or-literal');
+  assert.equal(json.hits[0].kind, 'message');
   assert.ok(json.inScopeAddedLines >= 1);
 });
 
@@ -236,7 +240,7 @@ test('line exclusion: i18n-allow with a reason skips the line and records the re
   const repo = makeRepo();
   const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
   commit(repo, {
-    'tools/a.mjs': CLEAN_JS + '// Obs\u0142uga // i18n-allow: legacy save-file key\n',
+    'tools/a.mjs': CLEAN_JS + 'const key = "Obs\u0142uga"; // i18n-allow: legacy save-file key\n',
   }, 'allowed');
   const json = lintJson(repo, ['--base', base]);
   assert.equal(json.hits.length, 0);
@@ -364,80 +368,157 @@ test('K4 merge, PR base (base = main tip): a Polish line already on main is not 
   assert.equal(json.inScopeAddedLines, 1);
 });
 
-test('K4 merge, push (base = pre-merge tip): merged-in main line is reported without --default-branch', () => {
+// B1: a dev merges wip into the dev branch. The wip lines were linted on the wip
+// push; the dev is charged only for the dev's own lines.
+test('B1 dev merges wip into own branch: merged-in wip line is not counted, the own Polish line is', () => {
   const repo = makeRepo();
-  commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
-  git(repo, ['checkout', '-q', '-b', 'feature']);
-  const preMergeTip = commit(repo, { 'tools/feature.mjs': CLEAN_JS }, 'feature clean');
-  git(repo, ['checkout', '-q', 'main']);
-  commit(repo, { 'tools/main.mjs': CLEAN_JS + PL_COMMENT }, 'main hit');
-  git(repo, ['checkout', '-q', 'feature']);
-  git(repo, ['merge', '-q', '--no-edit', 'main']);
-  commit(repo, { 'tools/feature.mjs': CLEAN_JS + PL_LITERAL }, 'feature hit');
+  const main = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'wip']);
+  commit(repo, { 'tools/wip.mjs': CLEAN_JS + PL_COMMENT }, 'wip commit with a Polish comment');
+  git(repo, ['checkout', '-q', main]);
+  git(repo, ['checkout', '-q', '-b', 'dev']);
+  const devBefore = commit(repo, { 'tools/dev.mjs': CLEAN_JS }, 'dev clean');
+  commit(repo, { 'tools/dev.mjs': CLEAN_JS + PL_LITERAL }, 'dev own Polish literal');
+  git(repo, ['merge', '-q', '--no-edit', 'wip']);
 
-  const json = lintJson(repo, ['--base', preMergeTip]);
-  assert.equal(json.exitCode, 0);
-  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/feature.mjs', 'tools/main.mjs']);
+  const withCandidate = lintJson(repo, [
+    '--base', devBefore, '--own-branch', 'dev', '--base-candidate', 'refs/heads/wip', '--mode', 'error',
+  ]);
+  assert.equal(withCandidate.exitCode, 1);
+  assert.deepEqual(withCandidate.hits.map((hit) => hit.file), ['tools/dev.mjs']);
+  assert.equal(withCandidate.hits[0].kind, 'message');
+
+  // Without the candidate option the blame check alone gives the same answer.
+  const withoutCandidate = lintJson(repo, ['--base', devBefore]);
+  assert.deepEqual(withoutCandidate.hits.map((hit) => hit.file), ['tools/dev.mjs']);
+  assert.equal(withoutCandidate.mergedInSkipped, 1);
 });
 
-test('K4 merge, push (base = pre-merge tip): with --default-branch the merged-in line is not reported', () => {
+// B1: an orchestrator merges a feature branch into wip. The feature line was
+// linted on the feature push; the merger is not charged for it. A later direct
+// commit of the merger is checked.
+test('B1 orchestrator merges a feature branch into wip: merged-in feature line is not counted, a direct commit is', () => {
   const repo = makeRepo();
-  commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  const main = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
   git(repo, ['checkout', '-q', '-b', 'feature']);
-  const preMergeTip = commit(repo, { 'tools/feature.mjs': CLEAN_JS }, 'feature clean');
-  git(repo, ['checkout', '-q', 'main']);
-  commit(repo, { 'tools/main.mjs': CLEAN_JS + PL_COMMENT }, 'main hit');
-  git(repo, ['checkout', '-q', 'feature']);
-  git(repo, ['merge', '-q', '--no-edit', 'main']);
-  commit(repo, { 'tools/feature.mjs': CLEAN_JS + PL_LITERAL }, 'feature hit');
+  commit(repo, { 'tools/feature.mjs': CLEAN_JS + PL_COMMENT }, 'feature commit with a Polish comment');
+  git(repo, ['checkout', '-q', main]);
+  git(repo, ['checkout', '-q', '-b', 'wip']);
+  const wipBefore = commit(repo, { 'tools/wip.mjs': CLEAN_JS }, 'wip clean');
+  commit(repo, { 'tools/wip2.mjs': CLEAN_JS }, 'wip own clean commit, so the range has an own commit');
+  git(repo, ['merge', '-q', '--no-edit', 'feature']);
+  const mergeTip = git(repo, ['rev-parse', 'HEAD']);
 
-  const json = lintJson(repo, ['--base', preMergeTip, '--default-branch', 'main']);
-  assert.equal(json.exitCode, 0);
-  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/feature.mjs']);
-  assert.match(json.notes[0], /contains a merge; linting against merge-base with main/);
+  const merged = lintJson(repo, [
+    '--base', wipBefore, '--own-branch', 'wip', '--base-candidate', 'refs/heads/feature',
+  ]);
+  assert.equal(merged.exitCode, 0);
+  assert.equal(merged.hits.length, 0);
+  assert.equal(merged.mergedInSkipped, 1);
+
+  commit(repo, { 'tools/wip.mjs': CLEAN_JS + PL_COMMENT }, 'direct wip commit with a Polish comment');
+  const direct = lintJson(repo, ['--base', mergeTip, '--own-branch', 'wip']);
+  assert.deepEqual(direct.hits.map((hit) => [hit.file, hit.kind]), [['tools/wip.mjs', 'comment']]);
 });
 
-test('K4 merge: --default-branch on a range without a merge changes nothing', () => {
+// Churn: a Polish line added and rewritten in English in the same range is not a
+// hit, because the range diff (what the pull request shows) does not contain it.
+test('net diff: a Polish line added and rewritten in English inside the range is not a hit', () => {
   const repo = makeRepo();
   const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
-  commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'hit');
-  const json = lintJson(repo, ['--base', base, '--default-branch', 'main']);
-  assert.equal(json.hits.length, 1);
-  assert.equal(json.notes.length, 0);
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'first: Polish comment');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + '// Handling of the player\n' }, 'second: rewritten in English');
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.hits.length, 0);
 });
 
-test('K4 merge, push to the default branch (default = head): a direct main commit is still checked', () => {
+test('dispensation list: an entry with path, exact line text and reason allows the line (source list)', () => {
   const repo = makeRepo();
-  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
-  git(repo, ['checkout', '-q', '-b', 'feature']);
-  commit(repo, { 'tools/feature.mjs': CLEAN_JS }, 'feature clean');
-  git(repo, ['checkout', '-q', 'main']);
-  commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'direct main commit');
-  git(repo, ['merge', '-q', '--no-edit', 'feature']);
-
-  // CI push: origin/main is the head itself, so the anchor must fall back to base.
-  const json = lintJson(repo, ['--base', root, '--default-branch', 'main']);
+  const base = commit(repo, { 'tools/i18n/a.mjs': CLEAN_JS }, 'base');
+  const head = commit(repo, {
+    'tools/i18n/a.mjs': CLEAN_JS + PL_LITERAL,
+    [EXCEPTION_LIST_FILE]: 'tools/i18n/a.mjs\tconst label = "Zr\u00F3b ruch";\tgame data name, test vector\n',
+  }, 'literal with a reason in the list');
+  assert.equal(head.length, 40);
+  const json = lintJson(repo, ['--base', base]);
   assert.equal(json.exitCode, 0);
-  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/a.mjs']);
-  assert.equal(json.hits[0].line, 2);
-  assert.match(json.notes[0], /already contains head; linting against base/);
+  assert.equal(json.hits.length, 0);
+  assert.deepEqual(json.allowed.map((entry) => [entry.source, entry.reason]), [['list', 'game data name, test vector']]);
 });
 
-test('K4 merge, push to the default branch: a feature hit merged into main is reported again (duplicate, by design)', () => {
+test('dispensation list: an entry without a reason is a configuration error, red with exit 2', () => {
   const repo = makeRepo();
-  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
-  git(repo, ['checkout', '-q', '-b', 'feature']);
-  commit(repo, { 'tools/feature.mjs': CLEAN_JS + PL_COMMENT }, 'feature hit');
-  git(repo, ['checkout', '-q', 'main']);
-  commit(repo, { 'tools/main.mjs': CLEAN_JS }, 'direct main commit');
-  git(repo, ['merge', '-q', '--no-edit', 'feature']);
+  const base = commit(repo, { 'tools/i18n/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, {
+    'tools/i18n/a.mjs': CLEAN_JS + PL_LITERAL,
+    [EXCEPTION_LIST_FILE]: 'tools/i18n/a.mjs\tconst label = "Zr\u00F3b ruch";\t\n',
+  }, 'entry without a reason');
+  const run = lint(repo, ['--base', base]);
+  assert.equal(run.code, 2);
+  assert.match(run.stderr, /^error: tools\/i18n\/kod-en-dopuszczenia\.tsv: line 1: .*entry without a reason/m);
+});
 
-  // The pull request already reported tools/feature.mjs:2. The push run starts
-  // at base, so the same line is reported again: a duplicate, never a miss.
-  const json = lintJson(repo, ['--base', root, '--default-branch', 'main']);
-  assert.equal(json.exitCode, 0);
-  assert.deepEqual(json.hits.map((hit) => [hit.file, hit.line]), [['tools/feature.mjs', 2]]);
-  assert.match(json.notes[0], /Lines merged in from other branches are reported again/);
+test('dispensation list: a line with the wrong number of fields is a configuration error', () => {
+  assert.throws(() => parseExceptionList('tools/a.mjs\tonly two fields\n'), (err) => err instanceof ConfigError
+    && /expected 3 TAB-separated fields/.test(err.message));
+  const entries = parseExceptionList('# comment\n\ntools/a.mjs\tx = "Zr\u00F3b";\tpowod\n');
+  assert.equal(entries.get('tools/a.mjs\u0000x = "Zr\u00F3b";'), 'powod');
+});
+
+// B3: the annotation names the file, the line, the word found, how to fix it and
+// how to dispense it. The text is Polish.
+test('B3 message: the annotation names file, line, the word found, the fix and the dispensation, in Polish', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'comment');
+  const run = lint(repo, ['--base', base]);
+  assert.equal(run.code, 1);
+  assert.match(run.stdout, /^::error file=tools\/a\.mjs,line=2,title=Nowy kod po polsku::/m);
+  assert.match(run.stdout, /tools\/a\.mjs:2: comment:/);
+  assert.match(run.stdout, /"Obs\u0142uga"/);
+  assert.match(run.stdout, /Jak poprawi\u0107/);
+  assert.match(run.stdout, /i18n-allow: <pow\u00F3d>/);
+  assert.match(run.stdout, /kod-en-dopuszczenia\.tsv/);
+});
+
+// B6: a failure of the check itself (base object missing) is not a defect in the code.
+test('B6 infrastructure: a missing base object is a check failure that says it is not the code', () => {
+  const repo = makeRepo();
+  commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  const run = lint(repo, ['--base', '1234567890abcdef1234567890abcdef12345678']);
+  assert.equal(run.code, 2);
+  assert.match(run.stderr, /^error: awaria kontroli, to nie wina kodu: base "1234567890ab.*" is not a commit in this clone/m);
+});
+
+// B5: unaccented Polish words block as well (measured: 0 of 160 sampled matches were not Polish).
+test('B5 unaccented Polish word is a hit; an English line is not', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + '// brak wpisu w tabeli\n' + '// the marker is missing\n' }, 'unaccented'); // i18n-allow: test data, Polish word by design
+  const json = lintJson(repo, ['--base', base]);
+  assert.deepEqual(json.hits.map((hit) => [hit.line, hit.kind, hit.word]), [[2, 'comment', 'brak']]); // i18n-allow: test data, Polish word by design
+});
+
+// B2: comments and test names block; a dispensation marker on them is ignored.
+test('B2 comments and test names are never dispensed: a marker on them still blocks', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS, 'tools/x.test.mjs': CLEAN_JS }, 'base');
+  commit(repo, {
+    'tools/a.mjs': CLEAN_JS + '// Obs\u0142uga // i18n-allow: powod\n',
+    'tools/x.test.mjs': CLEAN_JS + "test('za\u017C\u00F3\u0142\u0107', () => {}); // i18n-allow: powod\n",
+  }, 'comment and test name with markers');
+  const json = lintJson(repo, ['--base', base]);
+  assert.deepEqual(json.hits.map((hit) => hit.kind).sort(), ['comment', 'test-name']);
+  assert.equal(json.allowed.length, 0);
+});
+
+test('hit kinds: comment, test name in a test file, message with a message-like call, literal, code', () => {
+  assert.equal(hitKind('tools/a.mjs', '// Obs\u0142uga'), 'comment');
+  assert.equal(hitKind('tools/x.test.mjs', "test('za\u017C\u00F3\u0142\u0107', () => {"), 'test-name');
+  assert.equal(hitKind('tools/a.mjs', 'throw new Error("Zr\u00F3b ruch");'), 'message');
+  assert.equal(hitKind('tools/a.mjs', 'const x = "Zr\u00F3b";'), 'literal');
+  assert.equal(hitKind('tools/a.mjs', 'const zasieg = 1;'), 'code'); // i18n-allow: test data, Polish word by design
 });
 
 test('K4 shallow clone: base missing from the clone fails loudly', () => {
@@ -711,7 +792,7 @@ test('R6-3 errors: a failure while preparing the diff exits 2 with one line and 
   });
   assert.equal(run.status, 2);
   assert.equal(run.stdout, '');
-  assert.match(run.stderr, /^error: cannot create a temporary directory for the diff/);
+  assert.match(run.stderr, /^error: awaria kontroli, to nie wina kodu: cannot create a temporary directory for the diff/);
   assert.equal(run.stderr.trim().split('\n').length, 1, 'one line only, no stack');
 });
 

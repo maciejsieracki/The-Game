@@ -15,10 +15,10 @@
       "polecenia": [["git", "diff", "--check", "{BAZA}"]]
     },
     "i18n-kod-en": {
-      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb warn; sprawdza zacommitowane linie do HEAD)",
+      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb blokujacy; sprawdza linie wlasnych commitow do HEAD, bez scalonych galezi)",
       "szybka": true,
       "katalog": ".",
-      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "warn", "--base", "{BAZA}"]]
+      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "error", "--base", "{BAZA}"]]
     },
     "i18n-kod-en-testy": {
       "opis": "Testy skryptu sprawdzajacego nowy kod po angielsku",
@@ -328,8 +328,8 @@
       "lokalne": ["i18n-kod-en", "i18n-kod-en-testy", "bramki-testy"],
       "rozbieznosci": [
         {
-          "wzorzec": "node tools/i18n/check-new-code-en.mjs --mode warn",
-          "powod": "CI podaje baze PR/push, fallback, domyslna galaz i kandydatow galezi (zmienne GitHub); lokalnie ta sama bramka z --base <merge-base>."
+          "wzorzec": "node tools/i18n/check-new-code-en.mjs --mode error",
+          "powod": "CI podaje baze PR/push, fallback i kandydatow galezi wip oraz nazwe galezi (zmienne GitHub), zeby commity juz lezace na wip nie byly liczone; lokalnie ta sama bramka z --base <merge-base> bez kandydatow, wiec commity wip na sciezce pierwszego rodzica galezi roboczej sa liczone lokalnie, a w CI nie."
         }
       ]
     },

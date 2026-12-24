@@ -1,67 +1,63 @@
 #!/usr/bin/env node
-// New-code English check.
+// New-code English check (blocking by default).
 //
-// Scans the lines ADDED between a base revision and a head revision and
-// reports Polish diacritic letters in them (code, comments and string
-// literals alike). Only lines that are new relative to the merge-base of base
-// and head are checked, so existing code is never reported. A line whose text
-// was removed somewhere else in the same diff is a moved line, not a new one,
-// and is skipped.
+// Reports Polish diacritic letters in the lines that a push or a pull request
+// adds: code, comments, test names and string literals alike. Existing code is
+// never reported.
+//
+// Which lines count ("own commits"): the net diff of the range (merge-base of
+// base and head, to head) is the content the range adds. Each added line is then
+// attributed with git blame to the commit that introduced it at head, and it
+// counts only when that commit is an own commit: a non-merge commit on the
+// first-parent path of head that is reachable from neither base nor a
+// --base-candidate branch (other than --own-branch). A line brought in by a merge
+// or by a candidate branch belongs to the branch it was written on, and was
+// linted when that branch was pushed, so it is not counted for the merging
+// author. Known gap: lines a person writes by hand while resolving a merge
+// conflict belong to a merge commit, which is not checked.
+//
+// A line removed and added again in the range (same text) is a moved line and
+// is not a hit, as before.
 //
 // Usage:
 //   node tools/i18n/check-new-code-en.mjs --base <rev> [--head <rev>]
-//        [--mode warn|error] [--fallback-base <rev>] [--default-branch <rev>]
+//        [--mode error|warn] [--fallback-base <rev>]
 //        [--base-candidate <ref-pattern>]... [--own-branch <name>]
 //        [--repo <dir>] [--json]
 //
 // Environment equivalents: LANG_LINT_BASE, LANG_LINT_HEAD, LANG_LINT_MODE,
-// LANG_LINT_FALLBACK_BASE, LANG_LINT_DEFAULT_BRANCH, LANG_LINT_OWN_BRANCH.
-// Command-line values win over the environment.
+// LANG_LINT_FALLBACK_BASE, LANG_LINT_OWN_BRANCH. Command-line values win.
 //
 // Base all zeros (a new branch or a first push) means there is no previous
 // state to diff against. The script then needs --fallback-base and chooses the
 // base among the fallback and the --base-candidate refs (glob patterns for
-// git for-each-ref). The chosen base is the one whose merge-base with head is
-// closest: the candidate with the fewest commits from that merge-base to head
-// wins, so a new branch cut from a work branch is linted against that branch,
-// not against the whole default branch. A tie goes to the fallback, then to
-// the candidate that sorts first. --own-branch is never a candidate, and a
-// candidate at head itself is skipped. Without a usable candidate the fallback
-// is the base.
+// git for-each-ref): the candidate with the fewest commits from its merge-base
+// to head wins, a tie goes to the fallback. --own-branch is never a candidate,
+// and a candidate at head itself is skipped.
 //
-// Base ahead of head (a push that rewound history, or base and head swapped):
-// the range is empty, so the run exits 0 with zero in-scope lines, and the
-// result notes "base ... is ahead of head". A rewound push adds no new lines,
-// so this is not an error; the note keeps the empty result from being silent.
+// Dispensations (a line that stays a hit is still reported; these lines are not):
+//   - web citations: a comment with `web:` quotes a name of the web version;
+//   - inline: `i18n-allow: <reason>` on the added line; a marker with no reason
+//     text is ignored, so the line still counts as a hit. Comments and test names
+//     are never dispensed: a marker on them is ignored (they block);
+//   - list: tools/i18n/kod-en-dopuszczenia.tsv at the head revision, one entry per
+//     line: path, TAB, exact trimmed text of the line, TAB, reason. An entry with
+//     no reason is a configuration error (exit 2), so it is red.
 //
-// Scope: git itself limits the diff to the in-scope directories and extensions
-// (SCOPE_PATHSPECS), so changes outside the scope never reach this process. A
-// rename across the scope boundary keeps both of its paths in the diff, so it
-// is still detected as a rename (renamePartnerPathspecs). The diff is written
-// to a temporary file and read line by line in chunks; it is never held as one
-// string. The exclusions are still applied in JS.
+// Base ahead of head (a push that rewound history): the range is empty, the run
+// exits 0 with zero lines, and the result notes "base ... is ahead of head".
 //
-// Merges: when the range base..head contains a merge commit, the lines that
-// came in through the merge belong to the other parent, not to this range.
-// With --default-branch the diff then starts at merge-base(default branch,
-// head), so a merged-in default-branch line is not reported. When the default
-// branch already contains head (a push to it, as in CI, where origin/<default>
-// is head itself), that anchor would make the diff empty; the diff then starts
-// at base instead, so direct commits to the default branch are still checked.
-// The cost of that fallback: lines that a merged-in feature branch brought in
-// are reported again on the push, although the pull request already reported
-// them. That is a duplicate annotation, never a missed line, and the result
-// notes it.
-// Without --default-branch, a push whose range contains a merge reports the
-// merged-in lines too. The workflow always passes it. A PR base is already the
-// default branch tip, so a PR never reports a line that is already on the
-// default branch.
+// Scope: git limits the diff to the in-scope directories and extensions
+// (SCOPE_PATHSPECS). A rename across the scope boundary keeps both paths in the
+// diff (renamePartnerPathspecs), so it is still a rename and not new code.
 //
-// Exit codes: 0 = no hits, or hits in warn mode (default);
-//             1 = hits in error mode;
-//             2 = usage or git error (bad base, missing object, shallow
-//                 history, no merge base, diff too large or unreadable). An
-//                 error never exits 0, and it prints one line, never a stack.
+// Exit codes: 0 = no hits, or hits in warn mode;
+//             1 = hits in error mode (the default);
+//             2 = usage error, configuration error (exception list), or a
+//                 failure of the check itself (missing base object, shallow
+//                 history, no merge base, git error). Each prints one line on
+//                 stderr, never a stack. A failure of the check is not a
+//                 defect in the code, and the message says so.
 //
 // Dependency-free: Node.js 18+ and git only.
 
@@ -76,6 +72,9 @@ export const SCOPE_EXTENSIONS = ['.rs', '.ts', '.tsx', '.mjs', '.js', '.sh', '.y
 // The same scope as git pathspecs, so git limits the diff to these files.
 export const SCOPE_PATHSPECS = SCOPE_DIRS.flatMap((dir) =>
   SCOPE_EXTENSIONS.map((ext) => `:(glob)${dir}**/*${ext}`));
+
+// The dispensation list, read at the head revision.
+export const EXCEPTION_LIST_FILE = 'tools/i18n/kod-en-dopuszczenia.tsv';
 
 // Every exclusion is listed here, each with its reason. Path exclusions apply
 // to a file; line exclusions apply to one added line. Data files (.json and
@@ -116,29 +115,60 @@ export const EXCLUSIONS = Object.freeze({
 });
 
 // Polish letters with diacritics, written as escapes so this file has none.
-const POLISH_DIACRITICS = /[\u0104\u0105\u0106\u0107\u0118\u0119\u0141\u0142\u0143\u0144\u00D3\u00F3\u015A\u015B\u0179\u017A\u017B\u017C]/;
+const POLISH_LETTERS = '\u0104\u0105\u0106\u0107\u0118\u0119\u0141\u0142\u0143\u0144\u00D3\u00F3\u015A\u015B\u0179\u017A\u017B\u017C';
+const POLISH_DIACRITICS = new RegExp(`[${POLISH_LETTERS}]`);
+const POLISH_WORD = new RegExp(`[\\p{L}\\p{M}]*[${POLISH_LETTERS}][\\p{L}\\p{M}]*`, 'u');
+// Polish words written without diacritics. Measured (B5): 0 of 160 sampled matches
+// in the wip history were not Polish, so the rule error rate is below 1 in 20 and
+// these words block as well. Substring match, as measured.
+const UNACCENTED_POLISH = /(?:nie ma|bledu|wiersz|zapisz|dodaj|usun|ustaw|jednostk|gracz|bitw|brak|prosze|zmien|sprawdz|wczytaj|wyjatk|wersj|nastepn|poprzedn|zamknij|anuluj|potwierdz|kolejn|armi|zasieg|miast)/i; // i18n-allow: slowa polskie bez diakrytykow (B5), zamierzone
+const isPolish = (text) => POLISH_DIACRITICS.test(text) || UNACCENTED_POLISH.test(text);
 const COMMENT_LINE = /^\s*(\/\/|#(?!\[)|\/\*|\*|--|<!--)/;
+const TEST_FILE = /(\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)tests?\/|_test\.rs$)/;
+const TEST_NAME = /\b(?:test|it|describe)\s*\(\s*["'`]|\bfn\s+\w/;
+const STRING_LITERAL = /(["'`])(?:\\.|(?!\1).)*\1/g;
+const MESSAGE_CONTEXT = /\b(?:throw|Error|panic|format|println|eprintln|console|alert|message|msg|title|label|text|hint|tooltip|toast|bail|anyhow|warn)\b/i;
 const ZERO_REV = /^0+$/;
-const HUNK_HEADER = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/;
-// Bytes read per chunk when the diff file is streamed.
+// Bytes read per chunk when a diff file is streamed.
 const READ_CHUNK_BYTES = 1024 * 1024;
-// Output limit for git commands that print to stdout. The diff itself goes to a
-// file, so only small outputs (revisions, counts) pass through this limit.
+// Output limit for git commands that print to stdout.
 const GIT_OUTPUT_LIMIT_BYTES = 64 * 1024 * 1024;
-// Rename detection limit (git -l) for every diff and name-status listing of the
-// range. Git skips exhaustive rename detection above its default of 1000 files,
-// and then a file moved across the scope boundary is reported as a removal plus
-// an addition. 20000 covers the whole work branch history (measured: 11402 is
-// the number git asks for); the cost of exhaustive detection grows with the
-// number of files, so a much larger range is the only case that is slow.
+// Rename detection limit (git -l). Above it git skips exhaustive rename
+// detection and a file moved across the scope boundary is a removal and an
+// addition. 20000 covers the measured work branch history (11402 files).
 export const RENAME_LIMIT = 20000;
 // git prints this warning on stderr when the rename limit was exceeded anyway.
 const RENAME_SKIPPED_WARNING = 'exhaustive rename detection was skipped';
+
+// Polish labels of the hit kinds, written as escapes (see POLISH_LETTERS).
+const KIND_LABEL = Object.freeze({
+  comment: 'komentarz',
+  'test-name': 'nazwa testu',
+  message: 'komunikat dla ludzi',
+  literal: 'litera\u0142 w kodzie',
+  code: 'kod',
+});
 
 export class LintError extends Error {
   constructor(message) {
     super(message);
     this.name = 'LintError';
+  }
+}
+
+// A usage mistake of the caller (arguments, missing base argument).
+export class UsageError extends LintError {
+  constructor(message) {
+    super(message);
+    this.name = 'UsageError';
+  }
+}
+
+// A mistake in the dispensation list. The check is red until it is fixed.
+export class ConfigError extends LintError {
+  constructor(message) {
+    super(message);
+    this.name = 'ConfigError';
   }
 }
 
@@ -227,7 +257,7 @@ export function createDiffParser({ onAdded, onRemoved }) {
     }
     if (line.startsWith('@@')) {
       inHeader = false;
-      const match = HUNK_HEADER.exec(line);
+      const match = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
       newLine = match ? Number(match[1]) : 0;
       return;
     }
@@ -348,13 +378,13 @@ export function git(repo, args, { maxBuffer = GIT_OUTPUT_LIMIT_BYTES } = {}) {
 
 function resolveCommit(repo, rev, label) {
   if (rev.startsWith('-')) {
-    throw new LintError(`${label} "${rev}" looks like an option, not a revision`);
+    throw new UsageError(`${label} "${rev}" looks like an option, not a revision`);
   }
   const result = git(repo, ['rev-parse', '--verify', '--quiet', `${rev}^{commit}`]);
   if (result.status !== 0) {
     throw new LintError(
       `${label} "${rev}" is not a commit in this clone; in a shallow clone fetch it first ` +
-        '(git fetch --deepen=N, or git fetch origin <rev>)',
+        '(git fetch --deepen=N, or git fetch origin <rev>), or the object was removed by a force-push',
     );
   }
   return result.stdout.trim();
@@ -380,7 +410,7 @@ function listCandidateRefs(repo, patterns) {
   const refs = new Set();
   for (const pattern of patterns) {
     if (pattern.startsWith('-')) {
-      throw new LintError(`base candidate "${pattern}" looks like an option, not a ref pattern`);
+      throw new UsageError(`base candidate "${pattern}" looks like an option, not a ref pattern`);
     }
     const listed = git(repo, ['for-each-ref', '--format=%(refname)', pattern]);
     if (listed.status !== 0) {
@@ -445,28 +475,56 @@ function chooseZeroBase({ repo, headSha, fallbackBase, candidatePatterns, ownBra
   return { sha: best.sha, notes };
 }
 
+// Shas of the candidate branches whose commits are not counted (already linted
+// on that branch). The branch being pushed is never excluded, and neither is a
+// candidate at head itself.
+function candidateExclusions({ repo, headSha, candidatePatterns, ownBranch }) {
+  if (candidatePatterns.length === 0) {
+    return [];
+  }
+  const ownName = ownBranch ? branchName(ownBranch) : null;
+  const shas = new Set();
+  for (const ref of listCandidateRefs(repo, candidatePatterns)) {
+    if (ownName !== null && branchName(ref) === ownName) {
+      continue;
+    }
+    const resolved = git(repo, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
+    if (resolved.status !== 0) {
+      continue;
+    }
+    const sha = resolved.stdout.trim();
+    if (sha !== headSha) {
+      shas.add(sha);
+    }
+  }
+  return [...shas];
+}
+
+// The own commits of base..head: first-parent path of head, merges left out.
+function ownCommits(repo, headSha, baseSha, excluded, { merges = false } = {}) {
+  const listed = git(repo, [
+    'rev-list', '--first-parent', ...(merges ? ['--merges', '--count'] : ['--no-merges']),
+    headSha, '--not', baseSha, ...excluded,
+  ]);
+  if (listed.status !== 0) {
+    throw new LintError(`cannot list the commits of ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)}: ${listed.stderr}`);
+  }
+  if (merges) {
+    return Number(listed.stdout.trim());
+  }
+  return listed.stdout.split('\n').filter(Boolean);
+}
+
 // True when git's pathspec for the scope (SCOPE_PATHSPECS) selects the file.
 const inPathspec = (filePath) => SCOPE_DIRS.some((dir) => filePath.startsWith(dir))
   && SCOPE_EXTENSIONS.includes(path.posix.extname(filePath));
 
-// Rename partners. Git detects a rename only when both of its paths are in the
-// diff, so a pathspec alone would turn a file moved across the scope boundary
-// into a new file (or a removal into a plain deletion) and change the result.
-// The name-status list of the whole range finds those renames; both paths of
-// each such rename go into the pathspec, and the result matches an unrestricted
-// diff. The list is names only, never content. The rename limit applies to this
-// list too: above it git skips the exhaustive search (a warning on stderr), and
-// then the result says so (`incomplete`) instead of hiding it.
-export function renamePartnerPathspecs(repo, mergeBase, headSha, renameLimit = RENAME_LIMIT) {
-  const listed = git(repo, [
-    'diff', '-M', `-l${renameLimit}`, '--name-status', '-z', '--no-color', mergeBase, headSha,
-  ]);
-  if (listed.status !== 0) {
-    throw new LintError(`git diff --name-status failed: ${listed.stderr}`);
-  }
-  const incomplete = listed.stderr.includes(RENAME_SKIPPED_WARNING);
-  // With -z: "<status>\0<path>\0" for a change, "<status>\0<old>\0<new>\0" for a rename.
-  const tokens = listed.stdout.split('\0');
+// Rename partners from `git diff|log --name-status -z` output. A rename whose two
+// paths differ in scope is a rename across the boundary: both paths must be in
+// the diff, or git sees a removal and an addition. Names only, never content.
+// With -z: "<status>\0<path>\0" for a change, "<status>\0<old>\0<new>\0" for a rename.
+function renamePartnersFromNameStatus(stdout) {
+  const tokens = stdout.split('\0');
   const partners = new Set();
   for (let i = 0; i < tokens.length;) {
     const status = tokens[i];
@@ -484,10 +542,38 @@ export function renamePartnerPathspecs(repo, mergeBase, headSha, renameLimit = R
       i += 2;
     }
   }
+  return partners;
+}
+
+// Rename partners of a diff between two revisions (kept for diff callers).
+export function renamePartnerPathspecs(repo, mergeBase, headSha, renameLimit = RENAME_LIMIT) {
+  const listed = git(repo, [
+    'diff', '-M', `-l${renameLimit}`, '--name-status', '-z', '--no-color', mergeBase, headSha,
+  ]);
+  if (listed.status !== 0) {
+    throw new LintError(`git diff --name-status failed: ${listed.stderr}`);
+  }
   return {
-    pathspecs: [...partners].map((filePath) => `:(literal)${filePath}`),
-    incomplete,
+    pathspecs: [...renamePartnersFromNameStatus(listed.stdout)].map((filePath) => `:(literal)${filePath}`),
+    incomplete: listed.stderr.includes(RENAME_SKIPPED_WARNING),
   };
+}
+
+// The commit that introduced each line of a file at head, from git blame:
+// final line number -> full sha. Used only for the files that carry a candidate hit.
+export function blameLines(repo, headSha, file) {
+  const shown = git(repo, ['blame', '--porcelain', headSha, '--', file]);
+  if (shown.status !== 0) {
+    throw new LintError(`cannot attribute the lines of ${file} at head: ${shown.stderr}`);
+  }
+  const owner = new Map();
+  for (const row of shown.stdout.split('\n')) {
+    const match = /^([0-9a-f]{40}) \d+ (\d+)/.exec(row);
+    if (match) {
+      owner.set(Number(match[2]), match[1]);
+    }
+  }
+  return owner;
 }
 
 // Arguments of the git diff that feeds the lint. After `--` comes the pathspec:
@@ -510,23 +596,83 @@ function makeWorkDir() {
   }
 }
 
-// Lints the lines added between merge-base(base, head) and head.
+// The dispensation list at the head revision. A missing file means no entries.
+export function parseExceptionList(text) {
+  const entries = new Map();
+  text.split('\n').forEach((raw, index) => {
+    const line = raw.replace(/\r$/, '');
+    if (!line.trim() || line.trimStart().startsWith('#')) {
+      return;
+    }
+    const where = `line ${index + 1}`;
+    const fields = line.split('\t');
+    if (fields.length !== 3) {
+      throw new ConfigError(`${where}: expected 3 TAB-separated fields (path, exact line text, reason), found ${fields.length}`);
+    }
+    const [file, text, reason] = fields.map((field) => field.trim());
+    if (!file || !text) {
+      throw new ConfigError(`${where}: path and exact line text are required`);
+    }
+    if (!reason) {
+      throw new ConfigError(`${where}: ${file}: entry without a reason; every dispensation needs a reason`);
+    }
+    entries.set(`${file}\u0000${text}`, reason);
+  });
+  return entries;
+}
+
+function loadExceptionList(repo, headSha) {
+  const shown = git(repo, ['show', `${headSha}:${EXCEPTION_LIST_FILE}`]);
+  if (shown.status !== 0) {
+    return new Map();
+  }
+  return parseExceptionList(shown.stdout);
+}
+
+// The word that carries the Polish letter, for the message and the JSON.
+export function polishWordOf(text) {
+  const match = POLISH_WORD.exec(text) ?? UNACCENTED_POLISH.exec(text);
+  return match ? match[0] : '';
+}
+
+// Where the Polish text starts in the line: the first diacritic, else the word.
+const polishIndexOf = (text) => {
+  const diacritic = text.search(POLISH_DIACRITICS);
+  return diacritic >= 0 ? diacritic : Math.max(0, text.search(UNACCENTED_POLISH));
+};
+
+// Hit kind: comment, test name, message for a person (a string literal with a
+// message-like context), literal (a string literal), or code.
+export function hitKind(file, text) {
+  if (COMMENT_LINE.test(text)) {
+    return 'comment';
+  }
+  if (TEST_FILE.test(file) && TEST_NAME.test(text)) {
+    return 'test-name';
+  }
+  const literals = text.match(STRING_LITERAL) ?? [];
+  if (literals.some(isPolish)) {
+    return MESSAGE_CONTEXT.test(text) ? 'message' : 'literal';
+  }
+  return 'code';
+}
+
+// Lints the own lines of base..head (see the header).
 export function lintRange({
-  repo = process.cwd(), base, head = 'HEAD', fallbackBase, defaultBranch,
-  baseCandidates = [], ownBranch,
+  repo = process.cwd(), base, head = 'HEAD', fallbackBase, baseCandidates = [], ownBranch,
 } = {}) {
   if (!base) {
-    throw new LintError('--base is required (or LANG_LINT_BASE)');
+    throw new UsageError('--base is required (or LANG_LINT_BASE)');
   }
   const repoCheck = git(repo, ['rev-parse', '--is-inside-work-tree']);
   if (repoCheck.status !== 0) {
-    throw new LintError(`not a git work tree: ${repo}`);
+    throw new UsageError(`not a git work tree: ${repo}`);
   }
 
   const notes = [];
   const zeroBase = ZERO_REV.test(base);
   if (zeroBase && !fallbackBase) {
-    throw new LintError(
+    throw new UsageError(
       'base is all zeros (new branch or first push) and no --fallback-base was given, ' +
         'so there is nothing to diff against',
     );
@@ -543,59 +689,66 @@ export function lintRange({
     baseSha = resolveCommit(repo, base, 'base');
   }
 
-  // The diff starts at merge-base(anchor, head). The anchor is the base, except
-  // when the range holds a merge and a default branch is given: then lines
-  // merged in from the default branch are not new in this range.
-  let anchor = baseSha;
-  if (defaultBranch) {
-    const merges = git(repo, ['rev-list', '--merges', '--max-count=1', `${baseSha}..${headSha}`]);
-    if (merges.status !== 0) {
-      throw new LintError(`cannot list merges in ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)}: ${merges.stderr}`);
-    }
-    if (merges.stdout.trim()) {
-      anchor = resolveCommit(repo, defaultBranch, 'default branch');
-      if (git(repo, ['merge-base', '--is-ancestor', headSha, anchor]).status === 0) {
-        // Head is already on the default branch (a push to it): merge-base would
-        // be head and the diff empty. Lint from the base instead.
-        anchor = baseSha;
-        notes.push(
-          `range ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)} contains a merge and ` +
-            `${defaultBranch} already contains head; linting against base, so direct commits ` +
-            `to ${defaultBranch} are checked. Lines merged in from other branches are reported ` +
-            'again here (duplicates of the pull request run)',
-        );
-      } else {
-        notes.push(
-          `range ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)} contains a merge; ` +
-            `linting against merge-base with ${defaultBranch}, so lines merged in are not reported`,
-        );
-      }
-    }
-  }
-
-  const mergeBaseResult = git(repo, ['merge-base', anchor, headSha]);
+  const mergeBaseResult = git(repo, ['merge-base', baseSha, headSha]);
   const mergeBase = mergeBaseResult.stdout.trim();
   if (mergeBaseResult.status !== 0 || !mergeBase) {
     throw new LintError(
-      `no merge base between ${anchor.slice(0, 12)} and ${headSha.slice(0, 12)}: ` +
+      `no merge base between ${baseSha.slice(0, 12)} and ${headSha.slice(0, 12)}: ` +
         'history may be too shallow (git fetch --deepen=N or --unshallow), ' +
         'or the histories are unrelated',
     );
   }
-  if (mergeBase === headSha && anchor !== headSha) {
-    // The merge-base is head itself: base is a descendant of head, so the
-    // diff below is empty. Not an error (a rewound push adds no lines), but noted.
+  if (mergeBase === headSha && baseSha !== headSha) {
     notes.push(
-      `base ${anchor.slice(0, 12)} is ahead of head ${headSha.slice(0, 12)}; ` +
+      `base ${baseSha.slice(0, 12)} is ahead of head ${headSha.slice(0, 12)}; ` +
         'empty range, no lines are linted (history was rewound, or base and head are swapped)',
     );
+  }
+
+  const excluded = candidateExclusions({
+    repo, headSha, candidatePatterns: baseCandidates, ownBranch,
+  });
+  if (excluded.length > 0) {
+    notes.push(
+      `commits reachable from ${excluded.length} candidate branch tip(s) are not counted; ` +
+        'they belong to that branch and were linted there',
+    );
+  }
+  const commits = ownCommits(repo, headSha, baseSha, excluded);
+  const mergesSkipped = ownCommits(repo, headSha, baseSha, excluded, { merges: true });
+  if (mergesSkipped > 0) {
+    notes.push(
+      `${mergesSkipped} merge commit(s) on the first-parent path are not linted: ` +
+        'lines a merge brings in belong to the merged branch; lines written by hand in a merge are not checked',
+    );
+  }
+  const exceptions = loadExceptionList(repo, headSha);
+
+  const result = {
+    base: baseSha,
+    head: headSha,
+    mergeBase,
+    notes,
+    ownCommits: commits.length,
+    mergesSkipped,
+    mergedInSkipped: 0,
+    addedLines: 0,
+    inScopeAddedLines: 0,
+    scannedFiles: 0,
+    movedSkipped: 0,
+    webSkipped: 0,
+    allowed: [],
+    hits: [],
+  };
+  if (commits.length === 0) {
+    return result;
   }
 
   const workDir = makeWorkDir();
   try {
     const diffFile = path.join(workDir, 'range.diff');
-    // git limits the diff to the lint scope (plus rename partners), and
-    // --output writes it to a file instead of memory.
+    // The net diff of the range: the content this range adds to mergeBase. It is
+    // limited to the lint scope (plus rename partners) and written to a file.
     const partners = renamePartnerPathspecs(repo, mergeBase, headSha);
     if (partners.incomplete) {
       notes.push(
@@ -627,64 +780,81 @@ export function lintRange({
       },
     }));
 
-    // Pass 2: added lines, classified against the removal counts.
+    // Pass 2: added lines. A Polish line (diacritics or the unaccented words) that
+    // is not moved, web-cited, or dispensed is a candidate; whether it is ours is
+    // decided next, with blame.
     const scannedFiles = new Set();
-    const hits = [];
-    const allowed = [];
-    let addedLines = 0;
-    let inScopeAddedLines = 0;
-    let movedSkipped = 0;
-    let webSkipped = 0;
+    const candidates = [];
     forEachLine(diffFile, createDiffParser({
       onAdded: (entry) => {
-        addedLines += 1;
+        result.addedLines += 1;
         if (!entry.file || outOfScopeReason(entry.file)) {
           return;
         }
-        inScopeAddedLines += 1;
+        result.inScopeAddedLines += 1;
         scannedFiles.add(entry.file);
 
         const key = entry.text.trim();
         if (key && (removedCounts.get(key) ?? 0) > 0) {
           removedCounts.set(key, removedCounts.get(key) - 1);
-          movedSkipped += 1;
+          result.movedSkipped += 1;
           return;
         }
-        if (!POLISH_DIACRITICS.test(entry.text)) {
+        if (!isPolish(entry.text)) {
           return;
         }
-        if (EXCLUSIONS.lines.some((entryRule) => entryRule.pattern.test(entry.text))) {
-          webSkipped += 1;
+        if (EXCLUSIONS.lines.some((rule) => rule.pattern.test(entry.text))) {
+          result.webSkipped += 1;
           return;
         }
-        const marker = EXCLUSIONS.allowMarker.exec(entry.text);
-        if (marker) {
-          allowed.push({ file: entry.file, line: entry.line, reason: marker[1] });
-          return;
+        // Comments and test names are never dispensed (they block); literals,
+        // messages and code can be, with a reason (inline marker or list).
+        const kind = hitKind(entry.file, entry.text);
+        if (kind !== 'comment' && kind !== 'test-name') {
+          const marker = EXCLUSIONS.allowMarker.exec(entry.text);
+          if (marker) {
+            result.allowed.push({ file: entry.file, line: entry.line, source: 'inline', reason: marker[1] });
+            return;
+          }
+          const listed = exceptions.get(`${entry.file}\u0000${key}`);
+          if (listed !== undefined) {
+            result.allowed.push({ file: entry.file, line: entry.line, source: 'list', reason: listed });
+            return;
+          }
         }
-        hits.push({
-          file: entry.file,
-          line: entry.line,
-          kind: COMMENT_LINE.test(entry.text) ? 'comment' : 'code-or-literal',
-          fragment: fragmentAround(entry.text, entry.text.search(POLISH_DIACRITICS)),
-        });
+        candidates.push({ ...entry, kind });
       },
       onRemoved: () => {},
     }));
+    result.scannedFiles = scannedFiles.size;
 
-    return {
-      base: baseSha,
-      head: headSha,
-      mergeBase,
-      notes,
-      addedLines,
-      inScopeAddedLines,
-      scannedFiles: scannedFiles.size,
-      movedSkipped,
-      webSkipped,
-      allowed,
-      hits,
-    };
+    // Ownership: a candidate is a hit only when the commit that introduced its
+    // line at head is an own commit. A line that came in with a merged branch or
+    // with a candidate branch is counted in mergedInSkipped, never as a hit.
+    const ownSet = new Set(commits);
+    const owners = new Map();
+    for (const entry of candidates) {
+      if (!owners.has(entry.file)) {
+        owners.set(entry.file, blameLines(repo, headSha, entry.file));
+      }
+      const commit = owners.get(entry.file).get(entry.line);
+      if (commit === undefined) {
+        throw new LintError(`cannot attribute line ${entry.line} of ${entry.file} at head`);
+      }
+      if (!ownSet.has(commit)) {
+        result.mergedInSkipped += 1;
+        continue;
+      }
+      result.hits.push({
+        file: entry.file,
+        line: entry.line,
+        commit: commit.slice(0, 12),
+        kind: entry.kind,
+        word: polishWordOf(entry.text),
+        fragment: fragmentAround(entry.text, polishIndexOf(entry.text)),
+      });
+    }
+    return result;
   } finally {
     fs.rmSync(workDir, { recursive: true, force: true });
   }
@@ -695,7 +865,6 @@ const VALUE_OPTIONS = new Map([
   ['--head', 'head'],
   ['--mode', 'mode'],
   ['--fallback-base', 'fallbackBase'],
-  ['--default-branch', 'defaultBranch'],
   ['--base-candidate', 'baseCandidates'],
   ['--own-branch', 'ownBranch'],
   ['--repo', 'repo'],
@@ -705,9 +874,8 @@ export function parseArgs(argv, env = {}) {
   const opts = {
     base: env.LANG_LINT_BASE,
     head: env.LANG_LINT_HEAD || 'HEAD',
-    mode: env.LANG_LINT_MODE || 'warn',
+    mode: env.LANG_LINT_MODE || 'error',
     fallbackBase: env.LANG_LINT_FALLBACK_BASE,
-    defaultBranch: env.LANG_LINT_DEFAULT_BRANCH,
     ownBranch: env.LANG_LINT_OWN_BRANCH,
     baseCandidates: [],
     repo: process.cwd(),
@@ -721,11 +889,11 @@ export function parseArgs(argv, env = {}) {
     }
     const key = VALUE_OPTIONS.get(arg);
     if (!key) {
-      throw new LintError(`unknown argument: ${arg}`);
+      throw new UsageError(`unknown argument: ${arg}`);
     }
     const value = argv[i + 1];
     if (value === undefined || value.startsWith('--')) {
-      throw new LintError(`${arg} needs a value`);
+      throw new UsageError(`${arg} needs a value`);
     }
     if (key === 'baseCandidates') {
       opts.baseCandidates.push(value);
@@ -735,17 +903,37 @@ export function parseArgs(argv, env = {}) {
     i += 1;
   }
   if (opts.mode !== 'warn' && opts.mode !== 'error') {
-    throw new LintError(`--mode must be "warn" or "error", got "${opts.mode}"`);
+    throw new UsageError(`--mode must be "warn" or "error", got "${opts.mode}"`);
   }
   return opts;
+}
+
+// Polish message for one hit: file, line, the word found, how to fix it, and how
+// to dispense it. Letters with diacritics are escapes (see POLISH_LETTERS).
+export function hitMessage(hit) {
+  return `Polskie znaki (${KIND_LABEL[hit.kind]}) w nowej linii: "${hit.word}" w ` +
+    `${hit.file}:${hit.line}. Jak poprawi\u0107: napisz kod i komentarze po angielsku. ` +
+    'Jak dopu\u015Bci\u0107 z powodem: dopisz na tej linii "i18n-allow: <pow\u00F3d>" ' +
+    `albo wpis w ${EXCEPTION_LIST_FILE} (\u015Bcie\u017Cka, TAB, dok\u0142adny tekst linii, TAB, pow\u00F3d).`;
 }
 
 // GitHub workflow command escaping.
 const escapeData = (s) => s.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 const escapeProperty = (s) => escapeData(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
 
+// Maps an error to the one line the CLI prints.
+export function describeFailure(err) {
+  if (err instanceof UsageError) {
+    return `error: ${err.message}`;
+  }
+  if (err instanceof ConfigError) {
+    return `error: ${EXCEPTION_LIST_FILE}: ${err.message}`;
+  }
+  return `error: awaria kontroli, to nie wina kodu: ${err.message}`;
+}
+
 // Runs the CLI and returns { exitCode, stdout, stderr } without exiting. Every
-// failure, LintError or not, returns exit code 2 with one line on stderr.
+// failure returns exit code 2 with one line on stderr.
 export function runCli(argv, env = process.env) {
   try {
     const opts = parseArgs(argv, env);
@@ -760,17 +948,19 @@ export function runCli(argv, env = process.env) {
       stdout += `note: ${note}\n`;
     }
     for (const hit of result.hits) {
-      const message = `Polish diacritic in new ${hit.kind} line: "${hit.fragment}". Write new code and comments in English.`;
-      stdout += `::${level} file=${escapeProperty(hit.file)},line=${hit.line},title=New code in English::${escapeData(message)}\n`;
+      const message = hitMessage(hit);
+      stdout += `::${level} file=${escapeProperty(hit.file)},line=${hit.line},title=Nowy kod po polsku::${escapeData(message)}\n`;
       stdout += `${hit.file}:${hit.line}: ${hit.kind}: ${hit.fragment}\n`;
     }
     stdout +=
       `new-code-en: ${result.hits.length} hit(s); ${result.inScopeAddedLines} in-scope added line(s) ` +
-      `in ${result.scannedFiles} file(s) checked; moved ${result.movedSkipped}; ` +
+      `in ${result.scannedFiles} file(s) checked; own commits ${result.ownCommits}; ` +
+      `merges not linted ${result.mergesSkipped}; merged-in not counted ${result.mergedInSkipped}; ` +
+      `moved ${result.movedSkipped}; ` +
       `web-citations ${result.webSkipped}; allowed ${result.allowed.length}; mode=${opts.mode}\n`;
     return { exitCode, stdout, stderr: '' };
   } catch (err) {
-    return { exitCode: 2, stdout: '', stderr: `error: ${toLintError(err).message}\n` };
+    return { exitCode: 2, stdout: '', stderr: `${describeFailure(toLintError(err))}\n` };
   }
 }
 
