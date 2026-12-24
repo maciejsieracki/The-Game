@@ -44,11 +44,11 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Zanim zgłosisz pytanie lub DECISION_REQUIRED, sprawdź web (pin 07d2fbd72: git show/git grep gra/src, gra/data). Jeśli web rozstrzyga, zrób jak w webie i zapisz w raporcie plik:linia; pytanie „czy jak w webie” jest zakazane, także w uwagach „decyzja człowieka”. DECISION_REQUIRED tylko, gdy web nie rozstrzyga albo sprawa jest spoza gry (limit rund, uprawnienia, środowisko, zmiana progu). Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
 
-## DOPISEK DZIAŁU, RUNDA 2 (2026-12-24): sprzeczność L3 i L4 rozstrzygnięta (decyzja techniczna działu)
+## DOPISEK DZIAŁU, RUNDA 3 (2026-12-24): sprzeczność L3 i L4 rozstrzygnięta (decyzja techniczna działu)
 Sprawdzanie drugiej strony scalenia jest TYLKO lokalne i włącza je osobna flaga (np. `--check-merged-side`), którą podaje bramka i18n-kod-en w mapie. CI jej nie podaje.
 - Bez flagi: zachowanie dla scaleń dokładnie jak na bazie 0e5c01ce7 (wynik i kod wyjścia), więc code-language.yml bez zmian zachowania. Powód: linie scalanej gałęzi sprawdził już push tej gałęzi.
 - Z flagą: strona nieustalona = NIE SPRAWDZONO (kod 3), nigdy zielone; trafienie = czerwone.
 - Kod 3 zamiast 2 dla awarii środowiska może zostać także w CI (job i tak jest czerwony); komentarz code-language.yml:57-61 popraw. Ten plik jest dopisany do allowlisty tylko dla komentarza.
 - Test B7 mapy (te same flagi co CI) dopuszcza tę jedną różnicę jawnie, z powodem w `rozbieznosci`.
 - Naprawa F1 z testem regresji i powtórzone L5 na aktualnym wip z co najmniej 3 gałęziami -fc są obowiązkowe. Porównanie „bez flagi = baza” pokaż na co najmniej 3 prawdziwych scaleniach z historii wip.
-Runda 2 trwa dalej tym samym ID; nie zgłaszaj tej sprawy ponownie jako DECISION_REQUIRED.
+Praca idzie dalej jako runda 3 z 5, to samo ID; nie zgłaszaj tej sprawy ponownie jako DECISION_REQUIRED.
