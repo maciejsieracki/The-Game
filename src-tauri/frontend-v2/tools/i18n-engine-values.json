@@ -1,0 +1,433 @@
+{
+  "_opis": "Wartosci PL tekstow silnika (DTO nowej gry), ktore UI tlumaczy kluczami data-* (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, runda 3). Zrodla: matrix = zrzut katalogu Rust (cells[].paramLabel dla 16 wejsc, w tym Nieznana), statusy/powody = rust-port/engine/data/derived/civ-matrix-semantic.json, podpowiedzi = mapgen-nowa-gra.json, religie = zrzut katalogu Rust (civs.cywilizacje[].Religia).",
+  "matrix_param": [
+    {
+      "parameterId": "ai_agresywnosc",
+      "pl": "Profil AI · agresywność"
+    },
+    {
+      "parameterId": "ai_ekspansywnosc",
+      "pl": "Profil AI · ekspansywność"
+    },
+    {
+      "parameterId": "ai_priorytet_ekonomia",
+      "pl": "Profil AI · priorytet · ekonomia"
+    },
+    {
+      "parameterId": "ai_priorytet_militarny",
+      "pl": "Profil AI · priorytet · militarny"
+    },
+    {
+      "parameterId": "ai_priorytet_nauka",
+      "pl": "Profil AI · priorytet · nauka"
+    },
+    {
+      "parameterId": "ai_profil_obronna",
+      "pl": "Profil AI · profil · obronny"
+    },
+    {
+      "parameterId": "ai_sklonnosc_podboju",
+      "pl": "Profil AI · skłonność · podboju"
+    },
+    {
+      "parameterId": "ai_tolerancja_ryzyka",
+      "pl": "Profil AI · tolerancja · ryzyka"
+    },
+    {
+      "parameterId": "dip_agresja_archetyp",
+      "pl": "Dyplomacja · agresja · archetypu"
+    },
+    {
+      "parameterId": "dip_handlowosc_archetyp",
+      "pl": "Dyplomacja · handlowość · archetypu"
+    },
+    {
+      "parameterId": "dip_lojalnosc",
+      "pl": "Dyplomacja · lojalność"
+    },
+    {
+      "parameterId": "dip_nastawienie_bazowe",
+      "pl": "Dyplomacja · nastawienie bazowe · bazowe"
+    },
+    {
+      "parameterId": "dip_otwartosc_handel",
+      "pl": "Dyplomacja · otwartość · handlu"
+    },
+    {
+      "parameterId": "dip_pamietliwosc",
+      "pl": "Dyplomacja · pamiętliwość"
+    },
+    {
+      "parameterId": "dip_prog_wojny",
+      "pl": "Dyplomacja · prog · wojny"
+    },
+    {
+      "parameterId": "dip_sklonnosc_sojusze",
+      "pl": "Dyplomacja · skłonność · sojusze"
+    },
+    {
+      "parameterId": "eko_handel_brutto_proc",
+      "pl": "Ekonomia · handlu · brutto · %"
+    },
+    {
+      "parameterId": "eko_korupcja_proc",
+      "pl": "Ekonomia · korupcji · %"
+    },
+    {
+      "parameterId": "eko_kultura_proc",
+      "pl": "Ekonomia · Kultura · %"
+    },
+    {
+      "parameterId": "eko_luksus_proc",
+      "pl": "Ekonomia · luksusu · %"
+    },
+    {
+      "parameterId": "eko_nauka_proc",
+      "pl": "Ekonomia · nauka · %"
+    },
+    {
+      "parameterId": "eko_pieniadz_port_proc",
+      "pl": "Ekonomia · pieniędzy · portu · %"
+    },
+    {
+      "parameterId": "eko_pieniadz_proc",
+      "pl": "Ekonomia · pieniędzy · %"
+    },
+    {
+      "parameterId": "eko_praca_proc",
+      "pl": "Ekonomia · pracy · %"
+    },
+    {
+      "parameterId": "eko_zadowolenie_proc",
+      "pl": "Ekonomia · zadowolenia · %"
+    },
+    {
+      "parameterId": "eko_zywnosc_proc",
+      "pl": "Ekonomia · żywności · %"
+    },
+    {
+      "parameterId": "kultura_naplyw_proc",
+      "pl": "Kultura · napływu · %"
+    },
+    {
+      "parameterId": "lud_limit_populacji",
+      "pl": "Ludność · limitu · populacji"
+    },
+    {
+      "parameterId": "lud_spadek_proc",
+      "pl": "Ludność · spadku · %"
+    },
+    {
+      "parameterId": "lud_wzrost_proc",
+      "pl": "Ludność · wzrostu · %"
+    },
+    {
+      "parameterId": "lud_zadowolenie_bazowe",
+      "pl": "Ludność · zadowolenia · bazowe"
+    },
+    {
+      "parameterId": "lud_zdrowie_proc",
+      "pl": "Ludność · zdrowia · %"
+    },
+    {
+      "parameterId": "meta_mnoznik_waluta",
+      "pl": "Meta · mnożnik · waluty"
+    },
+    {
+      "parameterId": "mp_koszt_jednostki_proc",
+      "pl": "Manpower · koszt · jednostki · %"
+    },
+    {
+      "parameterId": "mp_max_proc",
+      "pl": "Manpower · maksimum · %"
+    },
+    {
+      "parameterId": "mp_regen_proc",
+      "pl": "Manpower · regeneracji · %"
+    },
+    {
+      "parameterId": "obl_machines_proc",
+      "pl": "Oblężenie · machin · %"
+    },
+    {
+      "parameterId": "obl_mur_proc",
+      "pl": "Oblężenie · muru · %"
+    },
+    {
+      "parameterId": "obl_obrona_miasta_proc",
+      "pl": "Oblężenie · obrona · miasta · %"
+    },
+    {
+      "parameterId": "porzadek_kultura_proc",
+      "pl": "Porządek · Kultura · %"
+    },
+    {
+      "parameterId": "porzadek_nauka_proc",
+      "pl": "Porządek · nauka · %"
+    },
+    {
+      "parameterId": "porzadek_pieniadz_proc",
+      "pl": "Porządek · pieniędzy · %"
+    },
+    {
+      "parameterId": "porzadek_produkcja_proc",
+      "pl": "Porządek · produkcja · %"
+    },
+    {
+      "parameterId": "porzadek_wzrost_proc",
+      "pl": "Porządek · wzrostu · %"
+    },
+    {
+      "parameterId": "prod_koszt_budynku_proc",
+      "pl": "Produkcja · koszt · budynku · %"
+    },
+    {
+      "parameterId": "prod_koszt_jednostki_proc",
+      "pl": "Produkcja · koszt · jednostki · %"
+    },
+    {
+      "parameterId": "prod_rush_koszt_proc",
+      "pl": "Produkcja · przyspieszenia · koszt · %"
+    },
+    {
+      "parameterId": "prod_szybkosc_budynku_proc",
+      "pl": "Produkcja · szybkość · budynku · %"
+    },
+    {
+      "parameterId": "prod_szybkosc_jednostki_proc",
+      "pl": "Produkcja · szybkość · jednostki · %"
+    },
+    {
+      "parameterId": "religia_spread_proc",
+      "pl": "Religia · rozprzestrzeniania · %"
+    },
+    {
+      "parameterId": "walka_atak_kawaleria",
+      "pl": "Walka · atak · kawalerii"
+    },
+    {
+      "parameterId": "walka_atak_lukownicy",
+      "pl": "Walka · atak · łuczników"
+    },
+    {
+      "parameterId": "walka_atak_morska",
+      "pl": "Walka · atak · morski"
+    },
+    {
+      "parameterId": "walka_atak_obleczenie",
+      "pl": "Walka · atak · obleczenie"
+    },
+    {
+      "parameterId": "walka_atak_piechota",
+      "pl": "Walka · atak · piechoty"
+    },
+    {
+      "parameterId": "walka_atak_piechota_runda_szarzy",
+      "pl": "Walka · atak · piechoty · rundzie szarży · szarzy"
+    },
+    {
+      "parameterId": "walka_atak_piechota_teren_las",
+      "pl": "Walka · atak · piechoty · teren · lasu"
+    },
+    {
+      "parameterId": "walka_atak_piechota_teren_plytkie_morze",
+      "pl": "Walka · atak · piechoty · teren · płytkim morzu · morze"
+    },
+    {
+      "parameterId": "walka_atak_piechota_terytorium_wlasne",
+      "pl": "Walka · atak · piechoty · własnym terytorium · wlasne"
+    },
+    {
+      "parameterId": "walka_atak_piechota_w_murze",
+      "pl": "Walka · atak · piechoty · w · murze"
+    },
+    {
+      "parameterId": "walka_atak_rydwany",
+      "pl": "Walka · atak · rydwanów"
+    },
+    {
+      "parameterId": "walka_atak_wszystkie",
+      "pl": "Walka · atak · wszystkich"
+    },
+    {
+      "parameterId": "walka_dystans_lukownicy",
+      "pl": "Walka · dystans · łuczników"
+    },
+    {
+      "parameterId": "walka_dystans_rydwany",
+      "pl": "Walka · dystans · rydwanów"
+    },
+    {
+      "parameterId": "walka_hp_kawaleria",
+      "pl": "Walka · punkty zdrowia · kawalerii"
+    },
+    {
+      "parameterId": "walka_hp_piechota",
+      "pl": "Walka · punkty zdrowia · piechoty"
+    },
+    {
+      "parameterId": "walka_hp_rydwany",
+      "pl": "Walka · punkty zdrowia · rydwanów"
+    },
+    {
+      "parameterId": "walka_koszt_rekrutacji_proc",
+      "pl": "Walka · koszt · rekrutacji · %"
+    },
+    {
+      "parameterId": "walka_oblezenie_proc",
+      "pl": "Walka · oblężenia · %"
+    },
+    {
+      "parameterId": "walka_obrona_kawaleria",
+      "pl": "Walka · obrona · kawalerii"
+    },
+    {
+      "parameterId": "walka_obrona_lukownicy",
+      "pl": "Walka · obrona · łuczników"
+    },
+    {
+      "parameterId": "walka_obrona_morska",
+      "pl": "Walka · obrona · morski"
+    },
+    {
+      "parameterId": "walka_obrona_obleczenie",
+      "pl": "Walka · obrona · obleczenie"
+    },
+    {
+      "parameterId": "walka_obrona_piechota",
+      "pl": "Walka · obrona · piechoty"
+    },
+    {
+      "parameterId": "walka_obrona_piechota_runda_szarzy",
+      "pl": "Walka · obrona · piechoty · rundzie szarży · szarzy"
+    },
+    {
+      "parameterId": "walka_obrona_piechota_teren_las",
+      "pl": "Walka · obrona · piechoty · teren · lasu"
+    },
+    {
+      "parameterId": "walka_obrona_piechota_teren_plytkie_morze",
+      "pl": "Walka · obrona · piechoty · teren · płytkim morzu · morze"
+    },
+    {
+      "parameterId": "walka_obrona_piechota_terytorium_wlasne",
+      "pl": "Walka · obrona · piechoty · własnym terytorium · wlasne"
+    },
+    {
+      "parameterId": "walka_obrona_piechota_w_murze",
+      "pl": "Walka · obrona · piechoty · w · murze"
+    },
+    {
+      "parameterId": "walka_obrona_rydwany",
+      "pl": "Walka · obrona · rydwanów"
+    },
+    {
+      "parameterId": "walka_pancerz_kawaleria",
+      "pl": "Walka · pancerz · kawalerii"
+    },
+    {
+      "parameterId": "walka_pancerz_lukownicy",
+      "pl": "Walka · pancerz · łuczników"
+    },
+    {
+      "parameterId": "walka_pancerz_piechota",
+      "pl": "Walka · pancerz · piechoty"
+    },
+    {
+      "parameterId": "walka_pancerz_rydwany",
+      "pl": "Walka · pancerz · rydwanów"
+    },
+    {
+      "parameterId": "walka_ruch_bitwa_proc",
+      "pl": "Walka · ruch · bitwa · %"
+    },
+    {
+      "parameterId": "walka_ruch_piechota_teren_plytkie_morze",
+      "pl": "Walka · ruch · piechoty · teren · płytkim morzu · morze"
+    },
+    {
+      "parameterId": "walka_ruch_rydwany",
+      "pl": "Walka · ruch · rydwanów"
+    },
+    {
+      "parameterId": "walka_uderzenie_kawaleria",
+      "pl": "Walka · uderzenie · kawalerii"
+    },
+    {
+      "parameterId": "walka_uderzenie_piechota",
+      "pl": "Walka · uderzenie · piechoty"
+    },
+    {
+      "parameterId": "walka_uderzenie_rydwany",
+      "pl": "Walka · uderzenie · rydwanów"
+    },
+    {
+      "parameterId": "walka_zasieg_proc",
+      "pl": "Walka · zasięg · %"
+    },
+    {
+      "parameterId": "wealth_cap_proc",
+      "pl": "Bogactwo · cap · %"
+    },
+    {
+      "parameterId": "wealth_mnoznik_proc",
+      "pl": "Bogactwo · mnożnik · %"
+    }
+  ],
+  "matrix_status": [
+    "AKTYWNE",
+    "DO WERYFIKACJI",
+    "NIEAKTYWNE — BRAK KONSUMENTA",
+    "PROPOZYCJA",
+    "TYLKO INFORMACJA",
+    "WYMAGA DECYZJI WŁAŚCICIELA",
+    "ZABLOKOWANE",
+    "ZAMKNIĘTE — NIEAKTYWNE"
+  ],
+  "matrix_reason_fixed": [
+    "Wartość ma potwierdzone użycie w profilu AI/relacji; badge pozostaje neutralny, a opis profilu jest osobny.",
+    "Wartość ma potwierdzony konsument produkcyjny; badge opisuje kierunek względem mediany, nie dodatkowy efekt.",
+    "Wartość służy tylko do opisu relacji/profilu w UI; nie jest premią gameplayową.",
+    "Pole zachowane jako proweniencja, bez aktywnego wpływu.",
+    "Wartość/specyfikacja jest propozycją; nie wpływa na runtime.",
+    "Znaleziono ślad referencyjny, ale brak dowodu efektu w runtime.",
+    "Brak potwierdzonego live konsumenta dla dip_nastawienie_bazowe; inicjalizator klastra nie używa tego pola, a kontrakt właściciela dla aktora i warunku pozostaje nierozstrzygnięty.",
+    "Wyłączone dla Egiptu zgodnie z decyzją właściciela 1B: pole ogólnego ruchu w bitwie jest zastąpione przez specyficzne pole ruchu rydwanów. Konsument ID pozostaje aktywny dla innych nacji; wartość komórki Egiptu nie jest stosowana.",
+    "Runda 2: potwierdzono ponownie brak żywego konsumenta — pomocnik nastawienieBazoweZaufanieDelta jest wołany wyłącznie z czystego initialRelation, a initialRelation nie ma żadnego wywołania runtime w main.ts/cluster-start.ts (żywy start klastra używa startRelationForPair, który tego pola nie czyta). Decyzja właściciela (aktor, warunek, precedencja) wymagana przed jakimkolwiek wiringiem — patrz pakiet A/B/C.",
+    "Runda 2: potwierdzono ponownie brak jakiegokolwiek wywołania runtime dla dip_agresja_archetyp w gra/src poza samym klasyfikatorem/danymi macierzy; istniejący konsument agresji (resolveArchetypeAggression) czyta wyłącznie ai_agresywnosc. Decyzja właściciela (aktor, warunek, relacja wobec ai_agresywnosc) wymagana przed jakimkolwiek wiringiem — patrz pakiet A/B/C.",
+    "Pole zablokowane do decyzji; nie ma efektywnego wpływu.",
+    "Pole wymaga decyzji właściciela przed wiringiem; brak jednoznacznego kontraktu aktora, warunku, formuły i precedencji."
+  ],
+  "matrix_reason_szablon_k3": [
+    "Brak potwierdzonego konsumenta dla {parametr}; wymagane osobne rozstrzygnięcie aktora, warunku, formuły, precedencji i testu.",
+    "Zablokowane do decyzji właściciela (runda 2, R-CYWILIZACJE-MACIERZ-WIRING-COMBAT-RECON-ORIGIN-20260922): {parametr} opisuje ten sam efekt walki, który już dziś dostarcza niezależny kanał civs.json→bonusy[]→civ-bonuses.ts; bez decyzji o precedencji (zastąp / sumuj / ignoruj macierz) podłączenie civ-matrix.json ryzykuje ciche podwojenie lub konflikt bonusu. Patrz 02-decision-packet-combat.md."
+  ],
+  "menu_desc": [
+    "Gęstsza mapa",
+    "Mniej frakcji na mapie",
+    "Mniej miast w klastrze",
+    "Mniej starć",
+    "Więcej frakcji na mapie",
+    "Więcej miast w klastrze",
+    "Zalecane dla tej mapy",
+    "Zalecane dla tej mapy (np. Sparta, Kapua) — min 3 hex",
+    "Zalecane dla tej mapy (obce klastry ≥5 hex od stolicy)"
+  ],
+  "civ_religion": [
+    "Konfucjanizm / Taoizm",
+    "Kult Słońca Inti",
+    "Kult przodków / animizm",
+    "Kultura indusko-dolinna",
+    "Pogaństwo słowiańskie",
+    "Politeizm hetycki",
+    "Politeizm olimpijski",
+    "Religia asyryjska (Aszur)",
+    "Religia babilońska (Marduk)",
+    "Religia celtycka (druidyzm)",
+    "Religia egipska — faraon-bóg",
+    "Religia fenicka (Ba'al)",
+    "Religia germańska (Wotan / Odyn)",
+    "Religia rzymska / kult państwa",
+    "Religia sumeryjska (mezopotamska) — Enlil/Anu"
+  ]
+}

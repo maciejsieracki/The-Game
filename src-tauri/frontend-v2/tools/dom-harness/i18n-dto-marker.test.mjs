@@ -4,8 +4,11 @@
 //     special units from civs.json = class d fixed in newGameFlow.ts; "Farm" and "+1 Wood/turn" from hexTileYieldSection.ts = class b);
 //   - EN: no Polish civilization names from civs.json in the visible wizard text;
 //   - PL: the same fields show the PL data unchanged (character for character).
+// Round 3 (P2): EN texts of the matrix cell (parameter label by parameterId, status label, fixed reason), the menu
+// descs and the civ religion (civs.json) are translated; PL shows the engine text unchanged.
 // Mutations (they must turn this test red): in newGameFlow.ts `civDisplayName` returns the PL value; in
-// hexTileYieldSection.ts `named` returns the key; in newGameFlow.ts `epochName` returns the id. Each must fail this test.
+// hexTileYieldSection.ts `named` returns the key; in newGameFlow.ts `epochName` returns the id; in newGameFlow.ts
+// `matrixStatusDisplay` / `menuDescDisplay` / `civReligionDisplay` return the value. Each must fail this test.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -61,4 +64,28 @@ test('PL: te same pola pokazują dane PL bez zmian', () => {
   assert.ok(wizard.includes('Legion (Legionista)'), 'jednostka PL bez zmian');
   assert.ok(hex.includes('Farma'), 'ulepszenie PL bez zmian');
   assert.ok(hex.some((t) => t.includes('Drewno')), 'zasób PL bez zmian');
+});
+
+test('EN: teksty silnika macierzy, menu i wyznania są tłumaczone (runda 3, P2)', () => {
+  const en = dump('en');
+  const wizard = texts(en, 'runWizard');
+  assert.ok(wizard.includes('Meta · multiplier · currency'), 'nazwa parametru macierzy EN (klucz po parameterId)');
+  assert.ok(wizard.includes('ACTIVE'), 'etykieta statusu EN (AKTYWNE)');
+  assert.ok(wizard.some((t) => t.startsWith('The value has a confirmed production consumer')), 'stałe zdanie powodu EN');
+  assert.ok(wizard.includes('Strength: +5 / 10'), 'siła komórki: wartość liczbowa z silnika (klasa c) bez zmian');
+  assert.ok(wizard.includes('Religion: Roman religion / state cult'), 'wyznanie cywilizacji EN (civs.json)');
+  assert.ok(wizard.includes('title: Recommended for this map (foreign clusters ≥5 hexes from the capital)'), 'opis menu EN');
+  for (const pl of ['Meta · mnożnik · waluty', 'AKTYWNE', 'Mniej miast w klastrze', 'Religia rzymska / kult państwa']) {
+    assert.ok(!wizard.some((t) => t.includes(pl)), `w EN nie ma polskiego tekstu „${pl}”`);
+  }
+});
+
+test('PL: teksty silnika macierzy, menu i wyznania bez zmian (runda 3, K2)', () => {
+  const pl = dump('pl');
+  const wizard = texts(pl, 'runWizard');
+  assert.ok(wizard.includes('Meta · mnożnik · waluty'), 'nazwa parametru PL bez zmian');
+  assert.ok(wizard.includes('AKTYWNE'), 'status PL bez zmian');
+  assert.ok(wizard.includes('Religia: Religia rzymska / kult państwa'), 'wyznanie PL bez zmian');
+  assert.ok(wizard.includes('Siła: +5 / 10'), 'siła PL bez zmian');
+  assert.ok(wizard.some((t) => t.includes('title: Zalecane dla tej mapy (obce klastry ≥5 hex od stolicy)')), 'opis menu PL bez zmian');
 });

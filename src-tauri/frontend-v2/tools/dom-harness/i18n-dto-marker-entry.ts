@@ -24,8 +24,10 @@ function provider(): NewGameQueriesProvider {
   });
   return {
     ...base,
-    miastaPanstwaMenuForMapLabel: () => menu('NewGameMenuBundleDto', ['1', '2', '3'], ['Mało', 'Średnio', 'Dużo']),
-    civTypesMenuForMapLabel: () => menu('NewGameMenuBundleDto', ['1', '2'], ['Jeden typ', 'Dwa typy']),
+    // R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224 (runda 3): opisy menu i wartości komórki macierzy to prawdziwe
+    // wartości silnika (civ-matrix-semantic.json, mapgen-nowa-gra.json, zrzut katalogu), nie atrapy.
+    miastaPanstwaMenuForMapLabel: () => menu('NewGameMenuBundleDto', ['1', '2', '3'], ['Mniej miast w klastrze', 'Zalecane dla tej mapy (np. Sparta, Kapua) — min 3 hex', 'Więcej miast w klastrze']),
+    civTypesMenuForMapLabel: () => menu('NewGameMenuBundleDto', ['1', '2'], ['Mniej frakcji na mapie', 'Zalecane dla tej mapy (obce klastry ≥5 hex od stolicy)']),
     buildStartPreview: (input) => ({
       summaryRows: [[F('StartPreviewDto', 'summaryRows', 'Podsumowanie'), 'x']],
       playerCivId: input.playerCivId,
@@ -45,17 +47,17 @@ function provider(): NewGameQueriesProvider {
       inactiveCount: 0,
       blockedReasonPl: F('CivMatrixProfileDto', 'blockedReasonPl', ''),
       cells: [{
-        paramLabel: F('CivMatrixCellDto', 'paramLabel', 'Produkcja'),
+        paramLabel: F('CivMatrixCellDto', 'paramLabel', 'Meta · mnożnik · waluty'),
         formatted: F('CivMatrixCellDto', 'formatted', '+2'),
         intensity: 0.5,
         visibleByDefault: true,
         baselineFormatted: F('CivMatrixCellDto', 'baselineFormatted', '+1'),
-        intensityLabel: F('CivMatrixCellDto', 'intensityLabel', 'Umiarkowany'),
-        parameterId: F('CivMatrixCellDto', 'parameterId', 'produkcja.miasto'),
+        intensityLabel: F('CivMatrixCellDto', 'intensityLabel', '+5'),
+        parameterId: F('CivMatrixCellDto', 'parameterId', 'meta_mnoznik_waluta'),
         domain: F('CivMatrixCellDto', 'domain', 'gospodarka'),
         consumerStatus: F('CivMatrixCellDto', 'consumerStatus', 'REAL_GAMEPLAY'),
-        statusLabelPl: F('CivMatrixCellDto', 'statusLabelPl', 'Aktywny'),
-        statusReasonPl: F('CivMatrixCellDto', 'statusReasonPl', 'powód'),
+        statusLabelPl: F('CivMatrixCellDto', 'statusLabelPl', 'AKTYWNE'),
+        statusReasonPl: F('CivMatrixCellDto', 'statusReasonPl', 'Wartość ma potwierdzony konsument produkcyjny; badge opisuje kierunek względem mediany, nie dodatkowy efekt.'),
         explanationPl: F('CivMatrixCellDto', 'explanationPl', 'wyjaśnienie'),
         label: 'POZYTYWNY',
         polarity: 'beneficial',

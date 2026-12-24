@@ -936,16 +936,16 @@
       "path": "src/ui/newGameFlow.ts",
       "src": "gra/src/ui/newGameFlow.ts",
       "class": "PD",
-      "sha256": "5859f7b6420cc7dbe04359a6114887ba139e8f2ac31711651233ea46440cd580",
-      "bytes": 138354,
+      "sha256": "f2645e90ca0996fb63c933f5d28c05af715d3cdb1c506098a49826509d2ccb1a",
+      "bytes": 139616,
       "webSha256": "0ecaba855a19197d0b42ba60c0c1b5002ed0da35e8137c2e0a0aca910e67054c",
       "webBytes": 124356,
       "web86": "86d510c667268880414d693532ca012c9310589e",
       "web86Sha256": "dd158388a047fd573919bfe17c08feee06e762008c1320da40fd039c7cf7c4ae",
       "portBase": "dde5e90348c6d85d5530888bac4f68c939689c6c",
       "portBaseSha256": "98441768e3fc000c6951078596288e157682b8931b2464665246667da28db74c",
-      "note": "port DOM P5.7 r2/UI-2-F; UI-3-B: ustawienie auto_build_enabled + NewGameParams.autoBuildEnabled (wiersz z StaticCatalogDto.uiParams; dane Rust = P6, ZAŁOŻENIE U3B-Z4); R-CLAUDE-BUILD-PORZADKI-B-20261220: onlyPort = adaptacje portu po 9b4c95329 (CIV3-08 ścieżka Start Rust: async prepare/retry/Wróć, hot-seat niedostępny w kontrakcie Rust, dane katalogu z newGameQueries; CIV1-A/B: el() z typami przycisków, textContent/escHtml dla danych z Rust) — nie zmiana weba ; R-CLAUDE-KOLORHEX-B-20261220: walidacja kolorHex przez ./kolorHex (safeKolorHex) ; R-CLAUDE-I18N-TEKSTY-UI-A-20261222: onlyPort/onlyWeb = teksty kreatora przez t() i locales/*/newgame.ftl (PL dosłownie jak w webie; dane uiParams tłumaczone tylko przy wyświetlaniu, data.ftl) — nie zmiana weba R-CLAUDE-D5-I18N-MANIFEST-2-20261223: newGameFlow.ts ma znacznik nakładki (// i18n-overlay): sha256/bytes = postać odwrócona (pinnedBytes, t() → tekst PL z locales/pl); onlyPort przeliczony po odwróceniu (N1 r5 (obrona r1): 620 linii netto = 630 wpisów (467 onlyPort + 163 odziedziczone) minus 2×5 par +/− o tej samej treści; metoda: dla każdej treści wpisu pary = min(liczba „+”, liczba „−”), netto = wpisy − 2×pary; wartość 697 z manifestu bazowego nie była bramkowana i nie jest tu używana); onlyPortCount jawny. R-CLAUDE-D5-I18N-MANIFEST-2-20261223 r2 (K3): onlyPortKlasa — klasa dla każdej z 467 linii onlyPort (ta sama kolejność); onlyPortUzasadnienia — konkretny powód dla każdej użytej klasy; klasy RZ-* to kandydaci do rejestru (ustalenia FC 1 i 2). | R-CLAUDE-D5-I18N-TEKSTY-SILNIK r2: klasa I18N-DANE-CYWILIZACJI (tłumaczenie nazw/stylów/jednostek cywilizacji po stronie UI).",
-      "onlyPortCount": 480,
+      "note": "port DOM P5.7 r2/UI-2-F; UI-3-B: ustawienie auto_build_enabled + NewGameParams.autoBuildEnabled (wiersz z StaticCatalogDto.uiParams; dane Rust = P6, ZAŁOŻENIE U3B-Z4); R-CLAUDE-BUILD-PORZADKI-B-20261220: onlyPort = adaptacje portu po 9b4c95329 (CIV3-08 ścieżka Start Rust: async prepare/retry/Wróć, hot-seat niedostępny w kontrakcie Rust, dane katalogu z newGameQueries; CIV1-A/B: el() z typami przycisków, textContent/escHtml dla danych z Rust) — nie zmiana weba ; R-CLAUDE-KOLORHEX-B-20261220: walidacja kolorHex przez ./kolorHex (safeKolorHex) ; R-CLAUDE-I18N-TEKSTY-UI-A-20261222: onlyPort/onlyWeb = teksty kreatora przez t() i locales/*/newgame.ftl (PL dosłownie jak w webie; dane uiParams tłumaczone tylko przy wyświetlaniu, data.ftl) — nie zmiana weba R-CLAUDE-D5-I18N-MANIFEST-2-20261223: newGameFlow.ts ma znacznik nakładki (// i18n-overlay): sha256/bytes = postać odwrócona (pinnedBytes, t() → tekst PL z locales/pl); onlyPort przeliczony po odwróceniu (N1 r5 (obrona r1): 620 linii netto = 630 wpisów (467 onlyPort + 163 odziedziczone) minus 2×5 par +/− o tej samej treści; metoda: dla każdej treści wpisu pary = min(liczba „+”, liczba „−”), netto = wpisy − 2×pary; wartość 697 z manifestu bazowego nie była bramkowana i nie jest tu używana); onlyPortCount jawny. R-CLAUDE-D5-I18N-MANIFEST-2-20261223 r2 (K3): onlyPortKlasa — klasa dla każdej z 467 linii onlyPort (ta sama kolejność); onlyPortUzasadnienia — konkretny powód dla każdej użytej klasy; klasy RZ-* to kandydaci do rejestru (ustalenia FC 1 i 2). | R-CLAUDE-D5-I18N-TEKSTY-SILNIK r2: klasa I18N-DANE-CYWILIZACJI (tłumaczenie nazw/stylów/jednostek cywilizacji po stronie UI). | R-CLAUDE-D5-I18N-TEKSTY-SILNIK r3: klasa I18N-TEKSTY-SILNIKA (stałe teksty silnika przez dataText; onlyPortUzasadnienia).",
+      "onlyPortCount": 504,
       "onlyPort": [
         [
           "+",
@@ -2065,10 +2065,6 @@
         ],
         [
           "+",
-          "      rel.textContent = `Religia: ${c.religia}`;"
-        ],
-        [
-          "+",
           "      typ.textContent = `Typ: ${c.typGlowny}`;"
         ],
         [
@@ -2866,6 +2862,106 @@
         [
           "+",
           " * The PL value stays the internal value (start parameters, engine queries)."
+        ],
+        [
+          "−",
+          "  cityRow.descs = bundle.descs;"
+        ],
+        [
+          "−",
+          "  civRow.descs = bundle.descs;"
+        ],
+        [
+          "−",
+          "function appendCivMatrixCell(parent: HTMLElement, cell: CivMatrixSemanticCell): HTMLElement {"
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          "import { civReligionKey, matrixParamKey, matrixReasonKey, matrixStatusKey, menuDescKey } from './engineTextKeys';"
+        ],
+        [
+          "+",
+          "}"
+        ],
+        [
+          "+",
+          "  };"
+        ],
+        [
+          "+",
+          "// R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224 (runda 3): stałe teksty silnika; klucze w engineTextKeys.ts."
+        ],
+        [
+          "+",
+          "const matrixParamDisplay = (parameterId: string, value: string): string => dataText(tryT, matrixParamKey(parameterId), value);"
+        ],
+        [
+          "+",
+          "const matrixStatusDisplay = (value: string): string => dataText(tryT, matrixStatusKey(value), value);"
+        ],
+        [
+          "+",
+          "const matrixReasonDisplay = (value: string): string => dataText(tryT, matrixReasonKey(value), value);"
+        ],
+        [
+          "+",
+          "const menuDescDisplay = (value: string): string => dataText(tryT, menuDescKey(value), value);"
+        ],
+        [
+          "+",
+          "const civReligionDisplay = (value: string): string => dataText(tryT, civReligionKey(value), value);"
+        ],
+        [
+          "+",
+          "/** Kopia komórki macierzy z tłumaczonymi stałymi tekstami silnika (nazwa parametru, status, powód). */"
+        ],
+        [
+          "+",
+          "function localizeMatrixCell(raw: CivMatrixSemanticCell): CivMatrixSemanticCell {"
+        ],
+        [
+          "+",
+          "  return {"
+        ],
+        [
+          "+",
+          "    ...raw,"
+        ],
+        [
+          "+",
+          "    paramLabel: matrixParamDisplay(raw.parameterId, raw.paramLabel),"
+        ],
+        [
+          "+",
+          "    statusLabelPl: matrixStatusDisplay(raw.statusLabelPl),"
+        ],
+        [
+          "+",
+          "    statusReasonPl: matrixReasonDisplay(raw.statusReasonPl),"
+        ],
+        [
+          "+",
+          "  cityRow.descs = bundle.descs.map(menuDescDisplay);"
+        ],
+        [
+          "+",
+          "  civRow.descs = bundle.descs.map(menuDescDisplay);"
+        ],
+        [
+          "+",
+          "function appendCivMatrixCell(parent: HTMLElement, rawCell: CivMatrixSemanticCell): HTMLElement {"
+        ],
+        [
+          "+",
+          "  const cell = localizeMatrixCell(rawCell);"
+        ],
+        [
+          "+",
+          "      rel.textContent = `Religia: ${civReligionDisplay(c.religia)}`;"
         ]
       ],
       "onlyPortKlasa": [
@@ -3149,7 +3245,6 @@
         "DOM-adapt-konstrukcja",
         "DOM-adapt-konstrukcja",
         "DOM-adapt-konstrukcja",
-        "DOM-adapt-konstrukcja",
         "KLUCZE-ng-klucze",
         "KLUCZE-ng-klucze",
         "KLUCZE-ng-klucze",
@@ -3348,7 +3443,32 @@
         "I18N-DANE-CYWILIZACJI",
         "I18N-DANE-CYWILIZACJI",
         "I18N-DANE-CYWILIZACJI",
-        "I18N-DANE-CYWILIZACJI"
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA"
       ],
       "onlyPortUzasadnienia": {
         "ADAPT-async-blad-ui": "Reguła przypisania klasy ADAPT-async-blad-ui (reguła z rundy 1, bez zmiany): NOWY EKRAN BŁĘDU (port-only): błąd odczytu danych z Rust (load(), gałąź catch @2544-2562): tekst błędu, przycisk „Ponów odczyt danych” (ponowne render()) i „Wróć” (cancelNewGameFlow). Web nie czyta danych zewnętrznych, więc nie ma tego stanu. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
@@ -3376,10 +3496,11 @@
         "TR-para-klucz-i18n": "Reguła przypisania klasy TR-para-klucz-i18n (reguła z rundy 1, bez zmiany): TA SAMA TREŚĆ PL, INNA POSTAĆ WIERSZA: web trzyma tekst PL w tablicy lub zmiennej (STEP_LABELS @1173, filtry macierzy @1329-1335, epName @1405, DISTANCE_MODE_LABELS @1589), port trzyma klucz ng-* i tłumaczy przy rysowaniu (t(lbl) @2586, t(label) @1444, epochName @1507, t(DISTANCE_MODE_LABELS[mode]) @1691). Nakładka i18n-overlay odwraca tylko wywołania t('…') z literałem, nie klucze w tablicach, więc linie różnią się w multizbiorze mimo tej samej treści PL. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "WALIDACJA-kolorHex": "Reguła przypisania klasy WALIDACJA-kolorHex (reguła z rundy 1, bez zmiany): ZAMIERZONA WALIDACJA (R-CLAUDE-KOLORHEX-B, komentarz @720-724 w porcie): civMedallionBorderDecl przepuszcza do style wyłącznie #rrggbb / #rgb (safeKolorHex). Dla poprawnej wartości wynik identyczny; dla niepoprawnej web wstawia wartość wprost, port pomija deklarację. Różnica tylko dla danych niepoprawnych; wpisać do rejestru jako znaną różnicę. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "WRAP-lamanie-literalow": "Reguła przypisania klasy WRAP-lamanie-literalow (reguła z rundy 1, bez zmiany): łamanie literałów, web wielowierszowy ciąg `'…' +` vs port jednowierszowy (opisy trudności). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
-        "I18N-DANE-CYWILIZACJI": "R-CLAUDE-D5-I18N-TEKSTY-SILNIK (runda 2, K2): nazwy, style i jednostki specjalne cywilizacji z civs.json (dane silnika, PL) są pokazywane w języku interfejsu przez dataText (klucze data-civ-*) zamiast surowego PL; wartość wewnętrzna zostaje PL. Linie nowe (civDisplay*) i zastąpione (escHtml(c.name) → civDisplayName) są adaptacją portu; web nie ma tych kluczy."
+        "I18N-DANE-CYWILIZACJI": "R-CLAUDE-D5-I18N-TEKSTY-SILNIK (runda 2, K2): nazwy, style i jednostki specjalne cywilizacji z civs.json (dane silnika, PL) są pokazywane w języku interfejsu przez dataText (klucze data-civ-*) zamiast surowego PL; wartość wewnętrzna zostaje PL. Linie nowe (civDisplay*) i zastąpione (escHtml(c.name) → civDisplayName) są adaptacją portu; web nie ma tych kluczy.",
+        "I18N-TEKSTY-SILNIKA": "R-CLAUDE-D5-I18N-TEKSTY-SILNIK runda 3 (P2): stałe teksty silnika w kreatorze (nazwa parametru macierzy, status, powód, podpowiedzi menu, wyznanie cywilizacji) przez dataText z kluczami z src/ui/engineTextKeys.ts; komórka macierzy tłumaczona raz przy wejściu (localizeMatrixCell), PL bez zmian (brak kluczy w pl)."
       },
       "odziedziczoneCount": 163,
-      "wylaczeniaRazem": 643,
+      "wylaczeniaRazem": 667,
       "odziedziczoneKlasy": {
         "KOMENT-komentarz-portu": 19,
         "STRUKT-nawiasy-puste": 10,

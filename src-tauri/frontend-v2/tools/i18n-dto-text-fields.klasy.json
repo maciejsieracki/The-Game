@@ -29,43 +29,43 @@
       "dto": "CivMatrixCellDto",
       "pole": "paramLabel",
       "klasa": "d",
-      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 (nazwa parametru macierzy, ⟦…⟧Produkcja). Tekst PL z silnika (civMatrixParameterLabelPl; tabela w Rust, brak w danych JSON). Klucz końcowy (K2) wymaga tabeli 93 parametrów z silnika: OTWARTE."
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Wartość PL z silnika (zrzut katalogu Rust, 93 parametry, jeden paramLabel na parameterId; tools/i18n-engine-values.json). Widoczne w kreatorze (ui/newGameFlow.ts, krok 3, nazwa komórki i aria). Poprawka: matrixParamDisplay → dataText(data-matrix-param-<parameterId>) (src/ui/engineTextKeys.ts); 93 klucze EN w locales/en/data.ftl; PL bez zmian. Dowód: i18n-dto-marker.test.mjs („Meta · multiplier · currency”), mutacja matrixParamDisplay czerwieni test; i18n-engine-values.test.mjs (kompletność kluczy)."
     },
     {
       "dto": "CivMatrixCellDto",
       "pole": "intensityLabel",
-      "klasa": "d",
-      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 („Strength: ⟦…⟧Umiarkowany / 10”). Etykieta PL z silnika (civMatrixIntensityLabel): skończony zbiór kilku etykiet. OTWARTE (K2)."
+      "klasa": "c",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Liczba ze znakiem z silnika (civ_matrix_intensity_label, rust-port/engine/src/domain/civ_matrix.rs:1606): „0”, „+N”, „-N”; 27 wartości w zrzucie (od -10 do +10). Liczba nie ma języka: zostaje. Korekta rundy 2: wcześniejsze „Umiarkowany” było wartością atrapy w i18n-dto-marker-entry.ts, nie wartością silnika (atrapa ustawiona na +5 w rundzie 3). Dowód: i18n-dto-marker.test.mjs („Strength: +5 / 10” w EN i PL)."
     },
     {
       "dto": "CivMatrixCellDto",
       "pole": "statusLabelPl",
       "klasa": "d",
-      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 (status komórki). Etykieta PL z silnika, skończony zbiór statusów (consumerStatus). OTWARTE (K2)."
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Etykieta statusu z tabeli civ-matrix-semantic.json (etykiety_statusow, 8 wartości; w zrzucie 4 zaobserwowane: AKTYWNE, TYLKO INFORMACJA, ZAMKNIĘTE — NIEAKTYWNE, ZABLOKOWANE). Skończony zbiór, stały tekst. Poprawka: matrixStatusDisplay → data-matrix-status-<slug> (8 kluczy EN). Dowód: i18n-dto-marker.test.mjs („ACTIVE” w EN, „AKTYWNE” w PL), mutacja czerwieni test."
     },
     {
       "dto": "CivMatrixCellDto",
       "pole": "statusReasonPl",
       "klasa": "d",
-      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 (tekst „powód” w rozwinięciu komórki). Zdanie PL z silnika; zakres (K2 czy K3) do ustalenia z tabelą powodów. OTWARTE."
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Zdania z civ-matrix-semantic.json (powody). Zaobserwowano 5 tekstów w zrzucie (wszystkie stałe); zbiór stałych to 12 zdań (w tym wyjątki Egipt, dip_nastawienie_bazowe, dip_agresja_archetyp), szablony z {parametr} to 2 zdania (UNWIRED.domyslny, BLOCKED.grupa_walka_zablokowana): NIE tłumaczone, lista K3 dla D3/D6 (plik rust-port/engine/src/domain/civ_matrix.rs:1162 status_reason, fill(template, {parametr})). Stałe: matrixReasonDisplay → data-matrix-reason-<slug>, 12 kluczy EN. Dowód: i18n-dto-marker.test.mjs („The value has a confirmed production consumer…”)."
     },
     {
       "dto": "CivMatrixProfileDto",
       "pole": "blockedReasonPl",
       "klasa": "d",
-      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 (komunikat blokady profilu). Zdanie PL z silnika (newGameCatalog.ts blockedReasonPl). OTWARTE; kandydat K3 jeśli składane."
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Komunikat blokady profilu: w silniku szablony (civ_matrix.rs:1480, fill(...) z {cywilizacja}/{parametr}; blokada_wejscia w civ-matrix-semantic.json). Zrzut dla „Nieznana”: „Nieznana cywilizacja „Nieznana”; profil zablokowany. Nie użyto danych Grecji jako fallbacku.” Zmienna część = nazwa cywilizacji: NIE tłumaczone w tej rundzie, lista K3 dla D3/D6 (pole, przykład, plik:linia civ_matrix.rs:1480, propozycja: kod blokady + argumenty w DTO)."
     },
     {
       "dto": "NewGameMenuBundleDto",
       "pole": "descs",
       "klasa": "d",
-      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 4 (title opcji menu, ⟦…⟧Dwa typy). Opisy PL z menu silnika (per mapa/epoka). Skończony zbiór w silniku. OTWARTE (K2)."
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Podpowiedzi menu z mapgen-nowa-gra.json (podpowiedzi: miasta-państwa, typy cywilizacji, rywale; 9 stałych zdań, w tym „Zalecane dla tej mapy”). Brak zmiennych. Poprawka: menuDescDisplay → data-menu-desc-<slug> (9 kluczy EN) na dwóch przypisaniach bundle.descs w newGameFlow.ts; PL bez zmian. Dowód: i18n-dto-marker.test.mjs (title „Recommended for this map (foreign clusters ≥5 hexes from the capital)”), mutacja czerwieni test."
     },
     {
       "dto": "StartPreviewDto",
       "pole": "modelLine",
-      "klasa": "d",
-      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 4 (linia modelu startu). Tekst PL z silnika (buildStartPreview). OTWARTE; zakres K2/K3 do ustalenia."
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Pole nie dochodzi do widocznego tekstu w grze: main.ts:515 podaje showNewGameFlow({ previewAvailable: false }); newGameFlow.ts:1294 currentStartPreview() zwraca null, gdy previewAvailable === false, a blok z preview.modelLine (newGameFlow.ts:2199-2203) renderowany jest tylko dla preview !== null. Rust nie ma buildStartPreview (newGameQueries.ts provider w grze rzuca „Rust start preview is unavailable”). Klasa a: nie dochodzi do widocznego tekstu w grze; w atrapie widoczne tylko w scenie."
     },
     {
       "dto": "CivMatrixCellDto",
@@ -190,80 +190,80 @@
     {
       "dto": "CivAvailabilityQueryDto",
       "pole": "selectedEpochId",
-      "klasa": "e",
-      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania dostępności (UI → silnik). Czytane wyłącznie w controller/newGameCatalog.ts (klucz mapy dostępności); żaden moduł renderujący go nie czyta; odpowiedź to bool."
     },
     {
       "dto": "CivAvailabilityQueryDto",
       "pole": "startEpochs",
-      "klasa": "e",
-      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania dostępności (UI → silnik). Czytane wyłącznie w controller/newGameCatalog.ts (budowa zapytania i klucz mapy dostępności); żaden moduł renderujący go nie czyta; odpowiedź wraca jako bool (civAvailableAtEpoch), nie jako tekst."
     },
     {
       "dto": "CivTypesMenuQueriesDto",
       "pole": "startEpochId",
-      "klasa": "e",
-      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania menu typów cywilizacji (UI → silnik). Czytane wyłącznie w controller/newGameQueries.ts (porównanie z odpowiedzią); żaden moduł renderujący."
     },
     {
       "dto": "GetNewGameCatalogRequest",
       "pole": "requestId",
-      "klasa": "e",
-      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole żądania (UI → silnik): identyfikator żądania. Czytane wyłącznie w controller/newGameCatalog.ts; odpowiedź nie zawiera tekstu dla gracza z tego pola."
     },
     {
       "dto": "NewGameCatalogQueriesDto",
       "pole": "mapSizeMenuLabel",
-      "klasa": "e",
-      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania katalogu (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie z odpowiedzią, wyjątek przy niezgodności); żaden moduł renderujący go nie czyta."
     },
     {
       "dto": "StartPreviewInputDto",
       "pole": "playerCivId",
-      "klasa": "e",
-      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania podglądu startu (UI → silnik). Czytane w controller/newGameQueries.ts (provider w grze rzuca przy buildStartPreview); żaden moduł renderujący go nie czyta."
     },
     {
       "dto": "WorldDensityLabelsInput",
       "pole": "desert",
-      "klasa": "e",
-      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania gęstości świata (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie etykiet z odpowiedzią); żaden moduł renderujący."
     },
     {
       "dto": "WorldDensityLabelsInput",
       "pole": "forest",
-      "klasa": "e",
-      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania gęstości świata (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie etykiet z odpowiedzią); żaden moduł renderujący."
     },
     {
       "dto": "WorldDensityLabelsInput",
       "pole": "relief",
-      "klasa": "e",
-      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania gęstości świata (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie etykiet z odpowiedzią); żaden moduł renderujący."
     },
     {
       "dto": "WorldDensityLabelsInput",
       "pole": "resources",
-      "klasa": "e",
-      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania gęstości świata (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie etykiet z odpowiedzią); żaden moduł renderujący."
     },
     {
       "dto": "WorldDensityLabelsInput",
       "pole": "rivers",
-      "klasa": "e",
-      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania gęstości świata (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie etykiet z odpowiedzią); żaden moduł renderujący."
     },
     {
       "dto": "WorldQueriesDto",
       "pole": "worldType",
-      "klasa": "e",
-      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania świata (UI → silnik). Czytane wyłącznie w controller/newGameQueries.ts (porównanie z odpowiedzią); żaden moduł renderujący."
     },
     {
       "dto": "WorldQueriesDto",
       "pole": "worldTypeMenuLabel",
-      "klasa": "e",
-      "dowod": "e: scena kreatora podaje dostawcę zapytań atrapą (i18n-dto-marker-entry.ts provider) i nie uruchamia czytnika katalogu Rust (createNewGameCatalogReader/catalogFromResponse, newGameCatalog.ts). Pole jest echem wejścia zapytania albo kluczem porównania w newGameQueries.ts/newGameCatalog.ts (wyjątek przy niezgodności), bez renderu tekstu w kreatorze; pomiar wymaga sceny z pełną odpowiedzią transportu (kolejne zadanie)."
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania świata (UI → silnik). Czytane wyłącznie w controller/newGameQueries.ts (porównanie z odpowiedzią); żaden moduł renderujący."
     }
   ]
 }

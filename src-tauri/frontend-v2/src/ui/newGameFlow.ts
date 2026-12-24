@@ -54,6 +54,7 @@ import { safeKolorHex } from './kolorHex';
 import { t } from '../i18n'; // i18n-overlay
 import { tryT } from '../i18n';
 import { dataSlug, dataText, settingDescId, settingLabelId, settingOptionId } from './dataText';
+import { civReligionKey, matrixParamKey, matrixReasonKey, matrixStatusKey, menuDescKey } from './engineTextKeys';
 
 /** Pin `map/newGameMapDefaults.ts:131,134,141,460,540` — stałe z katalogu (odczyt przy ewaluacji modułu, P5.2-Z1). */
 const DEFAULT_PLAYER_CIV_ID = staticCatalog().constants.newGameDefaultPlayerCivId;
@@ -724,6 +725,22 @@ function epochFlavor(id: string): string {
 const civDisplayName = (value: string): string => dataText(tryT, `data-civ-name-${dataSlug(value)}`, value);
 const civDisplayStyle = (value: string): string => dataText(tryT, `data-civ-style-${dataSlug(value)}`, value);
 const civDisplaySpecialUnit = (value: string): string => dataText(tryT, `data-civ-unit-${dataSlug(value)}`, value);
+// R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224 (runda 3): stałe teksty silnika; klucze w engineTextKeys.ts.
+const matrixParamDisplay = (parameterId: string, value: string): string => dataText(tryT, matrixParamKey(parameterId), value);
+const matrixStatusDisplay = (value: string): string => dataText(tryT, matrixStatusKey(value), value);
+const matrixReasonDisplay = (value: string): string => dataText(tryT, matrixReasonKey(value), value);
+const menuDescDisplay = (value: string): string => dataText(tryT, menuDescKey(value), value);
+const civReligionDisplay = (value: string): string => dataText(tryT, civReligionKey(value), value);
+
+/** Kopia komórki macierzy z tłumaczonymi stałymi tekstami silnika (nazwa parametru, status, powód). */
+function localizeMatrixCell(raw: CivMatrixSemanticCell): CivMatrixSemanticCell {
+  return {
+    ...raw,
+    paramLabel: matrixParamDisplay(raw.parameterId, raw.paramLabel),
+    statusLabelPl: matrixStatusDisplay(raw.statusLabelPl),
+    statusReasonPl: matrixReasonDisplay(raw.statusReasonPl),
+  };
+}
 
 /**
  * Deklaracja `border-color` medalionu cywilizacji. `kolorHex` pochodzi z katalogu Rust (nie jest zaufany):
@@ -848,7 +865,7 @@ function syncMiastaPanstwaOptions(): void {
   const bundle = miastaPanstwaMenuForMapLabel(mapLabel);
   const prev = cityRow.opts[cityRow.idx];
   cityRow.opts = bundle.opts;
-  cityRow.descs = bundle.descs;
+  cityRow.descs = bundle.descs.map(menuDescDisplay);
   const keepIdx = prev != null ? bundle.opts.indexOf(prev) : -1;
   cityRow.idx = keepIdx >= 0 ? keepIdx : bundle.domyslny;
 }
@@ -866,7 +883,7 @@ function syncCivTypesOptions(): void {
   const bundle = civTypesMenuForMapLabel(mapLabel, selEpoch, civRosterRows());
   const prev = civRow.opts[civRow.idx];
   civRow.opts = bundle.opts;
-  civRow.descs = bundle.descs;
+  civRow.descs = bundle.descs.map(menuDescDisplay);
   const min = parseInt(bundle.opts[0] ?? '1', 10);
   const max = parseInt(bundle.opts[bundle.opts.length - 1] ?? '1', 10);
   const prevNum = prev != null ? parseInt(prev, 10) : NaN;
@@ -1348,7 +1365,8 @@ function civMatrixCellSearchText(cell: CivMatrixSemanticCell): string {
   ].join(' ').toLocaleLowerCase('pl-PL');
 }
 
-function appendCivMatrixCell(parent: HTMLElement, cell: CivMatrixSemanticCell): HTMLElement {
+function appendCivMatrixCell(parent: HTMLElement, rawCell: CivMatrixSemanticCell): HTMLElement {
+  const cell = localizeMatrixCell(rawCell);
   const row = document.createElement('details');
   row.className = 'civ-matrix-cell';
   row.dataset.civMatrixRow = 'true';
@@ -1547,7 +1565,7 @@ function renderCivStep(host: HTMLElement): void {
     }
     if (c.religia) {
       const rel = el('div', 'meta-row');
-      rel.textContent = t('ng-civ-religion', { value: c.religia });
+      rel.textContent = t('ng-civ-religion', { value: civReligionDisplay(c.religia) });
       ds.appendChild(rel);
     }
     if (c.typGlowny) {
