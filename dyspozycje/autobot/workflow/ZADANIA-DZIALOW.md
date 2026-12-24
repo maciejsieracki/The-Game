@@ -58,6 +58,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 49. OKNO-LISTA-ZGODNOSC — [OPUS/low] test, że lista partii okna map3d i lista sceny web_compare dla tego samego stanu są równe (etykieta, macierz, materiał, kolejność), żeby zgodność obrazu z webem obejmowała też okno; po poz. 27 i 40. Parytet z webem, pin 07d2fbd72.
 50. WYDAJNOSC-KLATKI-PONOWNIE — [OPUS/low] ponowny profil klatki 168x120 w medium i high po lasach, cudach, cieniach, znakach żetonów i nakładkach, porównanie z pomiarem poz. 19; regresja > 10% → przyczyna; po poz. 26, 27 i 40. Parytet z webem, pin 07d2fbd72.
 51. JEDNOSTKI-KOLOR-WLASCICIELA — [OPUS/low] jednostki na mapie mają kolor właściciela i obwódkę relacji jak web: MapScene nie woła setterów z map_units/mod.rs (179-189), więc zostaje kolor zapasowy; dane w DTO od D3-12/13/14; ze sceną web_compare (zgłoszenie D3, przydział orkiestratora 2026-12-24). Po wejściu D3-12/13/14 na wip; przed poz. 27. Parytet z webem, pin 07d2fbd72.  ▶ RUNDA 2 2026-12-24 po zgodzie orkiestratora na dwa pliki klienta i scaleniu z wip
+52. OKNO-OBLEZENIE-BUDOWA — [OPUS/low] okno map3d jak web: pulsowanie znaczników oblężenia (SiegeMarkerRenderer::pulse, main.ts:44270-44304), warstwa heksów pod kopalnię (mine_eligible_group) i duch budowli oraz miasta pod kursorem (main.ts:15816-15863); podział uzgodniony 2026-12-24: D1 rysuje z wejścia „tryb + heks” (gpu3d/build_ghost.rs), D2 dostarcza stan trybu budowy. Parytet z webem, pin 07d2fbd72.
 
 ## D2 OKNO (src-tauri/src/gpu3d/**, frontend-v2 tylko wywołania 3D)
 
