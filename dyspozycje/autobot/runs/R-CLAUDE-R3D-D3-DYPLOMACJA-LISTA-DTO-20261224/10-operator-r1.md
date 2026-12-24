@@ -28,7 +28,7 @@ Port: `rust-port/engine/src/domain/diplo_list_view.rs` i `rust-port/view-model/s
 |---|---|---|---|---|
 | 1 | `id` (`String(ownerId)`) | `diploListEntryFromRelation`, `ownerId` | `owner_id: u64` (`PlayerId`) | PODAJE |
 | 2 | `name` | `rel.civ = ownerDiploLabel(otherId)`, `main.ts:8350` / `10500` | etykieta z cache `state.owner_labels[].label` (`playable_owner_labels.rs`); brak etykiety = wpis pominięty | PODAJE (brak → luka `brakEtykietyWlasciciela`) |
-| 3 | `isCityState` | `isOwnerClusterCityState` | `owner_labels[].is_city_state`; w JSON pominięte, gdy `false` | PODAJE |
+| 3 | `isCityState` | `isOwnerClusterCityState` (klaster, typ, `cities`) | `owner_labels[].is_city_state` z klastra i typu; flaga `startCityState` miast nie jest w stanie; w JSON pominięte, gdy `false` | LUKA `flagaMiastaPanstwaStartowa` (klaster i typ: PODAJE) |
 | 4 | `kolorHex` (nazwa w kolorze) | `civKolorHexFn` = `civColorHex` (`civ-visual.ts:34`): poprawny `kolorHex` z civs.json, znormalizowany; inaczej paleta zapasowa | `kolor_hex` z `data/civilizations.rs` (`normalize_kolor_hex`, wektory 10/10 zgodne); pominięte bez poprawnego koloru | PODAJE; paleta zapasowa = LUKA `kolorZapasowy` |
 | 5 | Linia meta: kultura · epoka | `formatDiploCivListLines.metaLine`; `civCultureLabelForKey` (`main.ts:8330`), `epochLabelForOwner` (`main.ts:8333`) | brak funkcji etykiety kultury dla właściciela (wzorzec `culture_label|cultureLabel|civCultureLabel` w engine: tylko parametr `owner_culture_label` w `resource_access.rs`); epoka właściciela nie jest w DTO (kandydat D3-30) | LUKA `etykietaKultury`, `etykietaEpoki` |
 | 6 | „Obywatele: N” | `theirPopulation` = suma `cities.population` właściciela (`main.ts:8331`), `Math.floor` we froncie | `population: u64` (suma `PlayableCity.population`) | PODAJE |
@@ -118,15 +118,15 @@ Zgodność luk (kryterium 10): `diploList.test.mjs` czyta `rust-port/view-model/
 3. PRAWDA: DTO niesie liczby i identyfikatory, formatowanie linii i etykiet we froncie (kopia reguł webu, testy na wektorach), pole bez danych pominięte w JSON i we froncie (`lineInputFromEntry` nie daje respektu i kultury).
 4. PRAWDA: brak odkrywania kontaktów → pusta lista, luka `kontaktyDyplomatyczne` (decyzja opisana wyżej).
 5. CZĘŚCIOWO (nazwana luka): próg i zaufanie z silnika; kierunek respektu = luka `respektKierunkowy`.
-6. PRAWDA: wektory z kodu weba na pinie, z generatora w repo (progi, wojna, sojusz, miasto-państwo, widoczność, kolejność). Miasto-państwo: flaga z etykiety (test), nie wektor z webu (`isOwnerClusterCityState` nie jest w generatorze). Ten punkt odnotowany jako zakres.
-7. PRAWDA: test przez most dla dwóch foteli.
+6. PRAWDA: wektory z kodu weba na pinie, z generatora w repo (progi, wojna, sojusz, miasto-państwo, widoczność, kolejność). Miasto-państwo: `isOwnerClusterCityState` jest w generatorze (9 wektorów, pole `cityState`, test `city_state_flag_matches_the_web_on_every_vector`); przypadek tylko-`startCityState` jest przypięty jako luka `flagaMiastaPanstwaStartowa` (test `the_port_city_state_divergence_is_only_the_named_start_city_flag_gap`).
+7. PRAWDA: test przez most `diplo_list_follows_the_active_seat` sprawdza pole `warPartnerIds` wpisu właściciela 3: fotel 1 dostaje `[1, 2]`, fotel 2 dostaje `[2]`; fotel 2 nie jest wpisany sam do siebie.
 8. PRAWDA: pięć mutacji czerwonych (M1–M5, w tym kompilacyjna M4 i parzystość frontu osobno).
 9. PRAWDA: dekoder i typ we froncie z testem; HUD nie jest podłączony.
-10. PRAWDA: test zgodności luk listy dyplomacji i listy D3-27 z plikami Rust.
+10. PRAWDA: test zgodności luk listy dyplomacji i listy D3-27 z plikami Rust; test zgodności listy rodzajów traktatów (`DIPLO_LIST_TREATY_KINDS` vs `DIPLO_TREATY_KINDS`).
 
 ## BLOKADY / LUKI (jawna lista, `gaps` odpowiedzi)
 
-Nazwy w odpowiedzi `gaps` (wszystkie 11, w tej kolejności): `kontaktyDyplomatyczne`, `respektKierunkowy`, `etykietaKultury`, `etykietaEpoki`, `rekruciRozmowcy`, `kolorZapasowy`, `barbarzyncy`, `eliminacjaWlascicieli`, `podsumowanieGracza`, `brakEtykietyWlasciciela`, `kolejnoscPartnerow`.
+Nazwy w odpowiedzi `gaps` (wszystkie 12, w tej kolejności): `kontaktyDyplomatyczne`, `respektKierunkowy`, `etykietaKultury`, `etykietaEpoki`, `rekruciRozmowcy`, `kolorZapasowy`, `barbarzyncy`, `eliminacjaWlascicieli`, `podsumowanieGracza`, `brakEtykietyWlasciciela`, `kolejnoscPartnerow`, `flagaMiastaPanstwaStartowa`. Zmiany po obronie rundy 1: zob. `12-obrona-r1.md`.
 
 Kandydaci do następnych kroków (nie blokują tego tematu): `rekruciRozmowcy` (klocki w `recruitment.rs`, manpower), `etykietaEpoki` (kandydat D3-30 EPOKA-GRACZA-DTO), `respektKierunkowy` (wymaga portu potęgi `objectivePowerForOwnerEffective` i `computeRespekt`), `etykietaKultury` (`civCultureLabelForKey`), `kolorZapasowy` (paleta web), `eliminacjaWlascicieli` (zbiór eliminacji w stanie), `barbarzyncy` (id barbarzyńców w stanie).
 

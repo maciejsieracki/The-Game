@@ -19,7 +19,7 @@ import { getDiploList } from './bridgeTypes.ts';
 
 /**
  * Odpowiedź mostu w kształcie `BridgeResponse.diploList` (camelCase), taka jak daje Rust dla dwóch cywilizacji
- * i miasta-państwa. Wszystkie 11 luk w kolejności `KNOWN_DIPLO_LIST_GAPS`.
+ * i miasta-państwa. Wszystkie 12 luk w kolejności `KNOWN_DIPLO_LIST_GAPS`.
  */
 const RUST_GAPS = [
   'kontaktyDyplomatyczne',
@@ -33,6 +33,7 @@ const RUST_GAPS = [
   'podsumowanieGracza',
   'brakEtykietyWlasciciela',
   'kolejnoscPartnerow',
+  'flagaMiastaPanstwaStartowa',
 ];
 
 const ENTRY_GRECY = {
@@ -85,7 +86,17 @@ function rustKnownGaps(relPath, knownConst) {
 test('lista luk jest zgodna z KNOWN_DIPLO_LIST_GAPS w rust-port/view-model/src/diplo_list.rs (ta sama nazwa i kolejność)', () => {
   const rust = rustKnownGaps('../../../../rust-port/view-model/src/diplo_list.rs', 'KNOWN_DIPLO_LIST_GAPS');
   assert.deepEqual([...KNOWN_DIPLO_LIST_GAPS], rust);
-  assert.equal(KNOWN_DIPLO_LIST_GAPS.length, 11);
+  assert.equal(KNOWN_DIPLO_LIST_GAPS.length, 12);
+});
+
+test('lista rodzajów traktatów jest zgodna z DIPLO_LIST_TREATY_KINDS w rust-port/view-model/src/diplo_list.rs (ta sama nazwa i kolejność)', () => {
+  const src = readFileSync(new URL('../../../../rust-port/view-model/src/diplo_list.rs', import.meta.url), 'utf8');
+  const block = /pub const DIPLO_LIST_TREATY_KINDS: \[&str; \d+\] = \[([\s\S]*?)\];/.exec(src);
+  assert.ok(block, 'DIPLO_LIST_TREATY_KINDS is in diplo_list.rs');
+  const rust = [...block[1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
+  assert.equal(rust.length, 9);
+  assert.deepEqual([...DIPLO_TREATY_KINDS], rust);
+  for (const kind of rust) assert.equal(typeof treatyDisplayLabel(kind), 'string', `etykieta dla ${kind}`);
 });
 
 test('decodeDiploListResponse przyjmuje poprawną odpowiedź i zwraca wpisy bez zmian', () => {

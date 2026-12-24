@@ -46,10 +46,15 @@ pub const GAP_BRAK_ETYKIETY: &str = "brakEtykietyWlasciciela";
 /// Luka: kolejność partnerów wojny. Web iteruje mapę relacji w kolejności wstawiania (`diplomacyRelations`, klucz
 /// „a_b”); port iteruje `BTreeMap` rosnąco po parze. Zbiór jest ten sam, kolejność nazw może się różnić.
 pub const GAP_KOLEJNOSC_PARTNEROW: &str = "kolejnoscPartnerow";
+/// Luka: flaga miasta-państwa z per-miastowego `startCityState` (web `ownerCityStateOpts().cities`, `main.ts:8462`).
+/// Web uznaje właściciela za miasto-państwo także wtedy, gdy któreś z jego miast ma `startCityState`. Port nie trzyma
+/// tej flagi w stanie miasta (`PlayableCity`), więc `isCityState` wynika tylko z klastra (`simplifiedDiplomacyOwners`,
+/// `typCityCopyOwners`). Właściciel rozpoznany tylko przez `startCityState` dostaje `isCityState` pominięte (= false).
+pub const GAP_FLAGA_MIASTA_STARTOWA: &str = "flagaMiastaPanstwaStartowa";
 
 /// Wszystkie znane nazwy luk listy dyplomacji, w kolejności tabeli raportu. [`validate_diplo_list`] wymaga dokładnie
 /// tej listy w `gaps` (kolejność i zawartość), bo DTO zawsze podaje wszystkie luki swojego kształtu.
-pub const KNOWN_DIPLO_LIST_GAPS: [&str; 11] = [
+pub const KNOWN_DIPLO_LIST_GAPS: [&str; 12] = [
     GAP_KONTAKTY,
     GAP_RESPEKT_KIERUNKOWY,
     GAP_ETYKIETA_KULTURY,
@@ -61,6 +66,7 @@ pub const KNOWN_DIPLO_LIST_GAPS: [&str; 11] = [
     GAP_PODSUMOWANIE_GRACZA,
     GAP_BRAK_ETYKIETY,
     GAP_KOLEJNOSC_PARTNEROW,
+    GAP_FLAGA_MIASTA_STARTOWA,
 ];
 
 /// Najwyższy poziom relacji wyświetlany na liście (web `relationTierDisplay`, `game/diplomacy.ts:1550`).
@@ -94,7 +100,8 @@ pub struct DiploListEntryDto {
     pub name: String,
     /// Poziom relacji 0–4 (web `relationTierDisplay`); 0 = wojna.
     pub tier: u8,
-    /// Miasto-państwo klastra (web `isCityState`); pominięte, gdy `false`.
+    /// Miasto-państwo klastra (web `isCityState`); pominięte, gdy `false`. Port nie zna flagi `startCityState` miast,
+    /// więc miasto-państwo rozpoznane tylko po niej jest tu pominięte (zob. [`GAP_FLAGA_MIASTA_STARTOWA`]).
     #[serde(default, skip_serializing_if = "is_false")]
     pub is_city_state: bool,
     /// Zaufanie zaokrąglone do pełnej liczby i przycięte do 0–100 (web `zaufanie`, `main.ts:8326`).
@@ -150,7 +157,7 @@ impl std::fmt::Display for DiploListInvalid {
 impl std::error::Error for DiploListInvalid {}
 
 /// Sprawdza odpowiedź listy dyplomacji: id unikalne, nazwa niepusta, tier 0–4, zaufanie 0–100, rodzaje traktatów
-/// ze znanego zbioru, partnerzy bez powtórzeń, a `gaps` to dokładnie [`DIPLO_LIST_GAPS`] w tej kolejności.
+/// ze znanego zbioru, partnerzy bez powtórzeń, a `gaps` to dokładnie [`KNOWN_DIPLO_LIST_GAPS`] w tej kolejności.
 ///
 /// # Errors
 ///

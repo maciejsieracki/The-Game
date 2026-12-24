@@ -13,8 +13,13 @@ use civ_engine::domain::diplomacy::{
     TreatyKind,
 };
 use civ_engine::domain::playable::PlayableGame;
+use civ_engine::domain::terrain::city_founding::p6_6b::display_names::{
+    is_owner_cluster_city_state, OwnerCityRef, OwnerCityStateOpts,
+};
 use civ_engine::domain::PlayerId;
 use civ_engine::StartGameParams;
+use civ_view_model::KNOWN_DIPLO_LIST_GAPS;
+use std::collections::HashSet;
 
 /// Przypadek progu: `(status webowy, zaufanie, respekt, czy aktywny sojusz, tier z webu)`.
 const WEB_TIERS: &[(&str, f64, f64, bool, u8)] = &[
@@ -1027,5 +1032,80 @@ fn kolor_matches_the_web_on_every_vector() {
             web.map(str::to_owned),
             "kolor {raw:?}"
         );
+    }
+}
+
+/// Przypadek flagi miasta-państwa (web `isOwnerClusterCityState`, `gra/src/game/display-names.ts:50`):
+/// `(właściciel, simplifiedOwners, typCopyOwners, cities jako (ownerId, startCityState), wynik webu)`.
+/// Tabela z wyjścia `diplo_list_gen_web_vectors.mjs` (pin `07d2fbd72`), pole `cityState`.
+type CityStateVector = (
+    i64,
+    &'static [i64],
+    &'static [i64],
+    &'static [(i64, Option<bool>)],
+    bool,
+);
+const WEB_CITY_STATE: &[CityStateVector] = &[
+    (0, &[0], &[], &[], false),
+    (-1, &[], &[-1], &[], false),
+    (2, &[2], &[], &[], true),
+    (3, &[], &[3], &[], true),
+    (4, &[], &[], &[(4, Some(true))], true),
+    (5, &[], &[], &[(5, Some(false))], false),
+    (6, &[], &[], &[(6, None)], false),
+    (7, &[], &[], &[], false),
+    (8, &[2], &[3], &[(4, Some(true))], false),
+];
+
+#[test]
+fn city_state_flag_matches_the_web_on_every_vector() {
+    for &(owner, simplified, typ_copy, cities, web) in WEB_CITY_STATE {
+        let simplified_set: HashSet<i64> = simplified.iter().copied().collect();
+        let typ_set: HashSet<i64> = typ_copy.iter().copied().collect();
+        let refs: Vec<OwnerCityRef> = cities
+            .iter()
+            .map(|&(owner_id, start)| OwnerCityRef {
+                owner_id,
+                start_city_state: start,
+            })
+            .collect();
+        let opts = OwnerCityStateOpts {
+            simplified_owners: Some(&simplified_set),
+            typ_copy_owners: Some(&typ_set),
+            cities: Some(&refs),
+        };
+        assert_eq!(
+            is_owner_cluster_city_state(owner, Some(&opts)),
+            web,
+            "owner {owner}"
+        );
+    }
+}
+
+/// Port nie trzyma per-miastowej flagi `startCityState` (`PlayableCity` jej nie ma), więc `owner_labels` liczy flagę
+/// z `cities: None` (`playable_owner_labels.rs:70`). Jedyna rozbieżność z webem to właściciel, którego miasto-państwo
+/// wynika wyłącznie z `startCityState`; ta luka ma nazwę `flagaMiastaPanstwaStartowa` i jest przypięta tym testem.
+#[test]
+fn the_port_city_state_divergence_is_only_the_named_start_city_flag_gap() {
+    assert!(KNOWN_DIPLO_LIST_GAPS.contains(&"flagaMiastaPanstwaStartowa"));
+    for &(owner, simplified, typ_copy, cities, web) in WEB_CITY_STATE {
+        let simplified_set: HashSet<i64> = simplified.iter().copied().collect();
+        let typ_set: HashSet<i64> = typ_copy.iter().copied().collect();
+        let opts = OwnerCityStateOpts {
+            simplified_owners: Some(&simplified_set),
+            typ_copy_owners: Some(&typ_set),
+            cities: None,
+        };
+        let port = is_owner_cluster_city_state(owner, Some(&opts));
+        let by_cluster = owner > 0 && (simplified.contains(&owner) || typ_copy.contains(&owner));
+        assert_eq!(port, by_cluster, "port = klaster/typ, owner {owner}");
+        if port != web {
+            assert!(
+                cities
+                    .iter()
+                    .any(|&(id, start)| id == owner && start == Some(true)),
+                "owner {owner}: rozbieżność tylko przez startCityState"
+            );
+        }
     }
 }

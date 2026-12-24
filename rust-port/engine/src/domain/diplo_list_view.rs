@@ -9,6 +9,9 @@
 //!   z miastem lub jednostką. Brak zbioru `eliminatedOwners` jest luką ([`GAP_ELIMINACJA`]). Nazwa z cache
 //!   `owner_labels` (web `ownerDiploLabel`), bez niej właściciel jest pominięty
 //!   ([`GAP_BRAK_ETYKIETY`]);
+//! * miasto-państwo (web `isOwnerClusterCityState`): flaga z `owner_labels` (klaster i typ z planu startu). Flagi
+//!   `startCityState` miast port nie ma w stanie; właściciel rozpoznany tylko przez nią dostaje `isCityState` pominięte
+//!   (luka `flagaMiastaPanstwaStartowa`, `civ_view_model::GAP_FLAGA_MIASTA_STARTOWA`);
 //! * poziom: `relation_tier` z progami silnika (`DiplomacyParams`), 0 przy wojnie, 4 wyłącznie z aktywnym sojuszem
 //!   (web `relationTierDisplay`: tier 4 bez traktatu staje się 3);
 //! * zaufanie: `Math.round(clamp(zaufanie, 0, 100))` jak w webie;

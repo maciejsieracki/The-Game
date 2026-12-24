@@ -3,7 +3,8 @@
 // Funkcje wykonywane z kodu weba (zrodlo tylko przez `git show <pin>:<sciezka>`, transpilacja TypeScript):
 // * `relationTierDisplay` i `relationTier` z `gra/src/game/diplomacy.ts` (progi relacji, wojna, sojusz);
 // * `warPartnerIdsForOwner` i `dealPartnerIdsForOwner` z `gra/src/game/diplomacy-pair-summary.ts` (partnerzy listy);
-// * `formatDiploCivListLines` z `gra/src/game/diplomacy-display.ts` (linie karty, kolejnosc pol i separatory).
+// * `formatDiploCivListLines` z `gra/src/game/diplomacy-display.ts` (linie karty, kolejnosc pol i separatory);
+// * `isOwnerClusterCityState` z `gra/src/game/display-names.ts` (flaga miasta-panstwa: klaster, typ, startCityState).
 // Moduly, ktorych te funkcje nie uzywaja (np. ladowanie gry), sa zastepowane atrapami; zadna funkcja nie jest
 // przepisana recznie.
 //
@@ -35,6 +36,7 @@ const REAL = new Set([
   'gra/src/types/diplomacy.ts',
   'gra/src/ui/diploListHud.ts',
   'gra/src/game/civ-visual.ts',
+  'gra/src/game/display-names.ts',
 ]);
 
 function show(rel) {
@@ -89,6 +91,8 @@ const web = {};
 for (const rel of ['gra/src/game/diplomacy.ts', 'gra/src/game/diplomacy-pair-summary.ts', 'gra/src/game/diplomacy-display.ts', 'gra/src/ui/diploListHud.ts', 'gra/src/game/civ-visual.ts']) {
   Object.assign(web, loadRel(rel));
 }
+// Osobny obiekt: nazwy z display-names.ts nie mieszaja sie z reszta (np. etykiety miast-panstw).
+const displayNames = loadRel('gra/src/game/display-names.ts');
 
 // ---- wektory progow relacji (relationTierDisplay) ----
 const STATUSES = ['neutralni', 'pokoj', 'sojusz', 'wojna'];
@@ -213,4 +217,33 @@ const kolor = kolorInputs.map(raw => {
   return { raw, web: out };
 });
 
-process.stdout.write(JSON.stringify({ pin: PIN, tiers, zaufanie, partners, lines, treatyLabels, order: { input: orderInput, sorted: orderSorted }, kolor }, null, 1) + '\n');
+// ---- flaga miasta-panstwa (isOwnerClusterCityState, display-names.ts:50): ownerId<=0; klaster; typ; miasta ze startCityState ----
+// `opts` opisuje wejscie w JSON (tablice); do wywolania web zamieniane sa na Set/obiekty.
+const cityStateCases = [
+  { name: 'gracz-zawsze-nie', owner: 0, opts: { simplified: [0] } },
+  { name: 'ujemny-id-nie', owner: -1, opts: { typCopy: [-1] } },
+  { name: 'klaster-tak', owner: 2, opts: { simplified: [2] } },
+  { name: 'typ-kopia-tak', owner: 3, opts: { typCopy: [3] } },
+  { name: 'start-miasto-tak', owner: 4, opts: { cities: [{ ownerId: 4, startCityState: true }] } },
+  { name: 'start-miasto-false-nie', owner: 5, opts: { cities: [{ ownerId: 5, startCityState: false }] } },
+  { name: 'start-pole-nieobecne-nie', owner: 6, opts: { cities: [{ ownerId: 6 }] } },
+  { name: 'bez-opcji-nie', owner: 7, opts: {} },
+  { name: 'inny-owner-nie', owner: 8, opts: { simplified: [2], typCopy: [3], cities: [{ ownerId: 4, startCityState: true }] } },
+];
+const cityState = cityStateCases.map(c => {
+  const call = {};
+  if (c.opts.simplified) call.simplifiedOwners = new Set(c.opts.simplified);
+  if (c.opts.typCopy) call.typCopyOwners = new Set(c.opts.typCopy);
+  if (c.opts.cities) call.cities = c.opts.cities;
+  const hasOpts = Object.keys(call).length > 0;
+  return {
+    name: c.name,
+    owner: c.owner,
+    simplified: c.opts.simplified ?? null,
+    typCopy: c.opts.typCopy ?? null,
+    cities: c.opts.cities ?? null,
+    out: displayNames.isOwnerClusterCityState(c.owner, hasOpts ? call : undefined),
+  };
+});
+
+process.stdout.write(JSON.stringify({ pin: PIN, tiers, zaufanie, partners, lines, treatyLabels, order: { input: orderInput, sorted: orderSorted }, kolor, cityState }, null, 1) + '\n');

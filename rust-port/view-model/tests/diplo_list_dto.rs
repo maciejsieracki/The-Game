@@ -32,14 +32,15 @@ fn list(entries: Vec<DiploListEntryDto>) -> DiploListDto {
 }
 
 #[test]
-fn known_gaps_are_eleven_unique_names_in_order() {
-    assert_eq!(KNOWN_DIPLO_LIST_GAPS.len(), 11);
+fn known_gaps_are_twelve_unique_names_in_order() {
+    assert_eq!(KNOWN_DIPLO_LIST_GAPS.len(), 12);
     let mut names = KNOWN_DIPLO_LIST_GAPS.to_vec();
     names.sort_unstable();
     names.dedup();
-    assert_eq!(names.len(), 11, "no duplicate gap names");
+    assert_eq!(names.len(), 12, "no duplicate gap names");
     assert_eq!(KNOWN_DIPLO_LIST_GAPS[0], "kontaktyDyplomatyczne");
     assert_eq!(KNOWN_DIPLO_LIST_GAPS[10], "kolejnoscPartnerow");
+    assert_eq!(KNOWN_DIPLO_LIST_GAPS[11], "flagaMiastaPanstwaStartowa");
 }
 
 #[test]
@@ -67,7 +68,7 @@ fn json_omits_absent_optional_fields_and_keeps_zero_population() {
     assert_eq!(first["population"], 0, "a real zero population is written");
     assert_eq!(first["warPartnerIds"], serde_json::json!([]));
     assert_eq!(json["viewerOwnerId"], 1);
-    assert_eq!(json["gaps"].as_array().map(Vec::len), Some(11));
+    assert_eq!(json["gaps"].as_array().map(Vec::len), Some(12));
 }
 
 #[test]

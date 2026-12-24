@@ -35,6 +35,8 @@ export const GAP_PODSUMOWANIE_GRACZA = 'podsumowanieGracza';
 export const GAP_BRAK_ETYKIETY = 'brakEtykietyWlasciciela';
 /** Luka: kolejność partnerów wojny (web: kolejność wstawiania mapy relacji; port: po parze). */
 export const GAP_KOLEJNOSC_PARTNEROW = 'kolejnoscPartnerow';
+/** Luka: flaga miasta-państwa z per-miastowego `startCityState` (web `ownerCityStateOpts().cities`, `main.ts:8462`); port jej nie ma, `isCityState` pominięte. */
+export const GAP_FLAGA_MIASTA_STARTOWA = 'flagaMiastaPanstwaStartowa';
 
 /**
  * Wszystkie znane luki w kolejności tabeli raportu. Kopia listy `KNOWN_DIPLO_LIST_GAPS` z
@@ -53,6 +55,7 @@ export const KNOWN_DIPLO_LIST_GAPS: readonly string[] = [
   GAP_PODSUMOWANIE_GRACZA,
   GAP_BRAK_ETYKIETY,
   GAP_KOLEJNOSC_PARTNEROW,
+  GAP_FLAGA_MIASTA_STARTOWA,
 ];
 
 /** Rodzaje traktatów z `DIPLO_LIST_TREATY_KINDS` (wire); etykiety niżej. */

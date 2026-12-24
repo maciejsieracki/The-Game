@@ -3352,7 +3352,7 @@ mod city_panel_bridge_tests {
     }
 
     /// R-CLAUDE-R3D-D3-DYPLOMACJA-LISTA-DTO-20261224: `GetDiploList` is read-only: no event, the state is unchanged,
-    /// the answer carries the diplomacy list and all eleven gaps (`turnEvents` stays absent).
+    /// the answer carries the diplomacy list and all twelve gaps (`turnEvents` stays absent).
     #[test]
     fn handle_answers_the_diplo_list_read_only() {
         let adapter = CivEngineAdapter::with_fixture_map();
@@ -3375,7 +3375,7 @@ mod city_panel_bridge_tests {
         );
         assert_eq!(
             list.gaps.len(),
-            11,
+            12,
             "every source the state does not carry is named"
         );
         assert!(dispatch.events.is_empty(), "read-only: no StateChanged");
@@ -3383,11 +3383,33 @@ mod city_panel_bridge_tests {
         assert_eq!(bridge.adapter().state(), &before, "state unchanged");
     }
 
-    /// The list is built for the ACTIVE seat (web `ME()`): seat 2 gets its own perspective and is not listed to itself.
+    /// The list is built for the ACTIVE seat (web `ME()`), and the perspective reaches the bridge answer. Contacts 2 and 3
+    /// are at war with each other and with seat 1. Seat 1 sees both war partners of owner 3; seat 2 is itself a contact
+    /// (not listed to itself) and sees only its own war with owner 3, because owner 1 is neither seat 2 nor a contact.
+    /// So the war partners of owner 3 differ per seat: `[1, 2]` for seat 1 and `[2]` for seat 2.
     #[test]
     fn diplo_list_follows_the_active_seat() {
-        let adapter = CivEngineAdapter::with_fixture_map();
-        let state = adapter.state().clone();
+        let mut state = civ_engine::PlayableGame::new(civ_engine::StartGameParams::default())
+            .expect("start")
+            .state()
+            .clone();
+        state.war.opaque.insert(
+            "diplomaticallyDiscoveredOwners".to_owned(),
+            serde_json::json!([2, 3]),
+        );
+        for (a, b) in [(1, 3), (2, 3)] {
+            state.war.diplomacy.set_relation(
+                civ_engine::domain::diplomacy::CivilizationPair::new(
+                    civ_engine::domain::PlayerId::new(a),
+                    civ_engine::domain::PlayerId::new(b),
+                ),
+                civ_engine::domain::diplomacy::Relation::new(
+                    100.0,
+                    100.0,
+                    civ_engine::domain::diplomacy::RelationStatus::War,
+                ),
+            );
+        }
         let seat1 = PlayableGame::from_state(state.clone());
         let mut seat2_game = PlayableGame::from_state(state);
         seat2_game.fog_session_parts().1.active_seat = civ_engine::domain::PlayerId::new(2);
@@ -3401,8 +3423,24 @@ mod city_panel_bridge_tests {
                 .diplo_list
                 .expect("diploList answer")
         };
-        assert_eq!(answer(seat1).viewer_owner_id, 1);
-        assert_eq!(answer(seat2_game).viewer_owner_id, 2);
+        let seat1_list = answer(seat1);
+        let seat2_list = answer(seat2_game);
+        assert_eq!(seat1_list.viewer_owner_id, 1);
+        assert_eq!(seat2_list.viewer_owner_id, 2);
+        assert!(
+            seat2_list.entries.iter().all(|e| e.owner_id != 2),
+            "seat 2 is not listed to itself"
+        );
+        let war_partners_of_3 = |list: &civ_view_model::DiploListDto| {
+            list.entries
+                .iter()
+                .find(|e| e.owner_id == 3)
+                .expect("owner 3 is listed")
+                .war_partner_ids
+                .clone()
+        };
+        assert_eq!(war_partners_of_3(&seat1_list), vec![1, 2]);
+        assert_eq!(war_partners_of_3(&seat2_list), vec![2]);
     }
 
     /// Wire kind of the command (camelCase answer field `diploList`).

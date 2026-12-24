@@ -157,7 +157,7 @@ export const COMMAND_FIXTURES = {
   get_city_panel: [{ kind: 'get_city_panel', city_id: 5 }],
   // bridge.rs `handle_answers_the_turn_events_read_only` (moduł `city_panel_bridge_tests`): `{"kind":"get_turn_events"}`
   get_turn_events: [{ kind: 'get_turn_events' }],
-  // bridge.rs `diplo_list_dispatch_is_read_only_and_answers_the_list` (moduł `city_panel_bridge_tests`): `{"kind":"get_diplo_list"}`
+  // bridge.rs `handle_answers_the_diplo_list_read_only` (moduł `city_panel_bridge_tests`): `{"kind":"get_diplo_list"}`
   get_diplo_list: [{ kind: 'get_diplo_list' }],
   advance_turn: [{ kind: 'advance_turn' }],
   // p4_364_render_frame.rs:384
