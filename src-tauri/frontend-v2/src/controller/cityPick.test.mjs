@@ -33,7 +33,7 @@ W.HTMLCanvasElement.prototype.getContext = () => null;
 const testdata = (name) => JSON.parse(read(`../src/gpu3d/testdata/${name}`));
 const FIXTURE = testdata('city-pick.json');
 const CLICK = testdata('map-click.json').find((g) => g.name === 'click' && g.dpr === 1);
-const KEYS = testdata('map-keys.json');
+const KEYS = testdata('map-keys.json').flatMap((step) => [step, ...step.copy ? [step.copy] : []]);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const frameFixture = JSON.parse(read('src/rendering/fixtures/render-session-full.json'));
 const catalog = {
@@ -45,9 +45,10 @@ const catalog = {
 };
 
 const CITY = { x: 1, y: 1 };
-/** Fake Rust. `log` = changes of the engine state; `answers` = what `main` sent about the choice. */
+/** Fake Rust. `log` = changes of the engine state; `answers` = what `main` sent about the choice; `pans` = pan keys that
+ * reached the camera, with the window that sent them. */
 const rust = {
-  generation: 0, turn: 1, selected: null, units: [], city: null, pick: 0, open: 0, log: [], answers: [], hold: {},
+  generation: 0, turn: 1, selected: null, units: [], city: null, pick: 0, open: 0, log: [], answers: [], pans: [], hold: {},
   refuse: null, listeners: new Map(),
 };
 const newUnits = () => [1, 2].map((id) => ({ id, ownerId: 1, position: { ...CITY }, movement: id === 1 ? 3 : 2, movementMax: 3 }));
@@ -109,12 +110,14 @@ function mapClick() {
   } else {
     rust.pick += 1;
     rust.open = rust.pick;
-    const pick = { ...FIXTURE.open.pick, id: rust.open, sessionGeneration: rust.generation, turn: rust.turn };
+    const pick = { ...FIXTURE.open.pick, id: rust.open, sessionGeneration: rust.generation };
     emit('map3d://city-pick', { kind: 'open', pick });
   }
 }
 let sentByMap = [];
 function windowInput(sender, input) {
+  // The copy of an arrow (it has a `code`) goes back to `main`, not to the camera: `window_keys.rs`.
+  if (input.kind === 'keyDown' && !(sender === 'map3d' && 'code' in input)) rust.pans.push(`${sender} ${input.key}`);
   if (sender === 'main') {
     if (!input.kind.startsWith('cityPick')) return;
     rust.answers.push(input);
@@ -175,8 +178,8 @@ const clickMap = () => {
     map.document.body.dispatchEvent(new map.MouseEvent(type, { bubbles: true, cancelable: true, ...init }));
   }
 };
-const press = (win, key, code = key) => win.document.body.dispatchEvent(
-  new win.KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true }),
+const press = (win, key, code = key, repeat = false) => (win.document.activeElement ?? win.document.body).dispatchEvent(
+  new win.KeyboardEvent('keydown', { key, code, repeat, bubbles: true, cancelable: true }),
 );
 const dialog = () => $('.civ-cup');
 const button = (act) => $(`.civ-cup [data-act="${act}"]`);
@@ -265,18 +268,91 @@ for (const [label, win] of [['3D window', map], ['main', W]]) {
     assert.deepEqual([dialog(), rust.selected], [null, 1]);
   });
 
-  // In a browser Space also presses the focused tile, as in the web; jsdom does not press buttons with keys.
-  test(`${label}: Space does not switch armies under the choice, N ends the turn and closes it`, async () => {
+  // Web `advanceSeat` (`main.ts:43815`) and the end of turn behind it never close the window.
+  test(`${label}: N ends the turn and leaves the choice as it was; it acts on the new turn`, async () => {
     await startAndAsk();
-    assert.deepEqual(await effect(() => press(win, ' ', 'Space')), { log: [], answers: [] });
-    assert.ok(dialog());
-    assert.deepEqual(await effect(() => press(win, 'n', 'KeyN')), { log: ['turn'], answers: [closedAnswer()] });
-    assert.equal(dialog(), null);
-    assert.deepEqual((await effect(clickMap)).answers, [shownAnswer()], 'the next turn asks again');
-    assert.deepEqual((await effect(() => press(win, '2', 'Digit2'))).log, ['select 2']);
+    press(win, 'ArrowRight');
+    const [before, text] = [dialog(), dialog().textContent];
+    assert.deepEqual(await effect(() => press(win, 'n', 'KeyN')), { log: ['turn'], answers: [] });
+    assert.match($('#app').textContent, /Tura:? 2/);
+    assert.deepEqual([dialog(), dialog().textContent, W.document.activeElement], [before, text, button('unit')]);
+    assert.equal(rust.open, rust.pick, 'the map stays covered');
+    assert.deepEqual(await effect(() => press(win, '2', 'Digit2')), { log: ['select 2'], answers: [closedAnswer()] });
     assert.deepEqual((await effect(() => press(win, ' ', 'Space'))).log, ['select 1'], 'Space works again');
   });
+
+  test(`${label}: after N a unit that has died or left the city is not selected`, async () => {
+    for (const change of [() => { rust.units.pop(); }, () => { rust.units[1].position = { x: 2, y: 1 }; }]) {
+      await startAndAsk();
+      assert.deepEqual((await effect(() => { press(win, 'n', 'KeyN'); change(); })).log, ['turn']);
+      assert.ok(dialog());
+      assert.deepEqual(await effect(() => press(win, '2', 'Digit2')), { log: [], answers: [closedAnswer()] }, String(change));
+      assert.deepEqual([dialog(), rust.selected], [null, null]);
+    }
+  });
+
+  test(`${label}: arrows go from tile to tile and pan the map once, from the window of the key`, async () => {
+    await startAndAsk();
+    const arrows = ['ArrowRight', 'ArrowDown', 'ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowLeft'];
+    rust.pans = [];
+    const order = arrows.map((key) => {
+      press(win, key);
+      return W.document.activeElement.dataset.act;
+    });
+    assert.deepEqual(order, ['unit', 'cancel', 'city', 'cancel', 'unit', 'city']);
+    assert.deepEqual(rust.pans, arrows.map((key) => `${win === map ? 'map3d' : 'main'} ${key}`));
+    W.document.activeElement.blur(); // a click beside the tiles
+    press(win, 'ArrowLeft');
+    assert.equal(W.document.activeElement, button('city'), 'cityUnitPick.ts:257');
+  });
 }
+
+// jsdom does not press the focused button with a key; a browser does it for its own keys (`pomiar-chromium.mjs` of the
+// topic compares both windows of the port with the web). A replayed key presses it in no browser, so `main` does.
+for (const [name, key, code] of [['Space', ' ', 'Space'], ['Enter', 'Enter', 'Enter']]) {
+  test(`3D window: ${name} takes the tile with the focus, once`, async () => {
+    const cases = [
+      { arrows: [], log: [] }, // the city: no panel yet (D2-35)
+      { arrows: ['ArrowRight'], log: ['select 2'] },
+      { arrows: ['ArrowRight', 'ArrowRight'], log: [] }, // Cancel
+      { arrows: ['ArrowLeft', 'ArrowUp'], log: ['select 2'] },
+    ];
+    for (const { arrows, log } of cases) {
+      await startAndAsk();
+      const got = await effect(() => {
+        for (const arrow of arrows) press(map, arrow);
+        press(map, key, code);
+        // Still held: the window is closed, the repeats of both windows do nothing.
+        for (const win of [map, W]) press(win, key, code, true);
+      });
+      assert.deepEqual(got, { log, answers: [closedAnswer()] }, arrows.join());
+      assert.deepEqual([dialog(), rust.turn], [null, 1]);
+    }
+  });
+
+  test(`3D window: ${name} beside the tiles does nothing`, async () => {
+    await startAndAsk();
+    W.document.activeElement.blur();
+    assert.deepEqual(await effect(() => press(map, key, code)), { log: [], answers: [] });
+    assert.ok(dialog());
+  });
+}
+
+test('3D window: Enter and arrows touch nothing in main without the choice', async () => {
+  await startGame();
+  const save = $('[data-action="save-game"]');
+  save.focus();
+  let clicks = 0;
+  save.addEventListener('click', () => { clicks += 1; });
+  await effect(() => { for (const key of ['Enter', 'ArrowRight']) press(map, key); });
+  assert.deepEqual([W.document.activeElement, clicks], [save, 0]);
+});
+
+test('Space in main under the choice switches no army', async () => {
+  await startAndAsk();
+  assert.deepEqual(await effect(() => press(W, ' ', 'Space')), { log: [], answers: [] });
+  assert.ok(dialog());
+});
 
 test('Cancel, the backdrop and a click on the map close without a choice', async () => {
   await startAndAsk();
@@ -332,10 +408,6 @@ test('a load closes the choice; a click of the old session never opens or select
 test('the click is checked against the engine before the choice opens', async () => {
   for (const change of [
     () => { rust.generation += 1; },
-    () => { rust.turn += 1; },
-    () => { rust.units[0].position = { x: 2, y: 1 }; },
-    () => { rust.units.pop(); },
-    () => { rust.city.ownerId = 2; },
     () => { rust.refuse = 'get_state'; },
   ]) {
     await startGame();
@@ -350,7 +422,6 @@ test('a unit that has left the city or died is not selected', async () => {
     () => { rust.units[1].position = { x: 2, y: 1 }; },
     () => { rust.units.pop(); },
     () => { rust.units[1].ownerId = 2; },
-    () => { rust.turn += 1; },
   ]) {
     await startAndAsk();
     change();
@@ -359,8 +430,8 @@ test('a unit that has left the city or died is not selected', async () => {
   }
 });
 
-test('Escape, N and a second click before the choice is on the screen leave none behind', async () => {
-  for (const act of [() => press(map, 'Escape'), () => press(W, 'n', 'KeyN'), clickMap]) {
+test('Escape and a second click before the choice is on the screen leave none behind', async () => {
+  for (const act of [() => press(map, 'Escape'), clickMap]) {
     await startGame();
     const { answers, log } = await effect(async () => {
       const answer = holdAnswer('get_state');
@@ -375,15 +446,77 @@ test('Escape, N and a second click before the choice is on the screen leave none
   }
 });
 
-test('N refuses while a turn is ending and the click with it', async () => {
+// In the web the window is on the screen at once and the end of turn leaves it there.
+test('N before the choice is on the screen, a click while a turn is ending: the choice comes with the new turn', async () => {
+  for (const steps of [
+    [clickMap, () => press(map, 'n', 'KeyN')],
+    [() => press(map, 'n', 'KeyN'), () => wait(20), clickMap],
+  ]) {
+    for (const held of ['get_state', 'advance_turn', 'render_session']) {
+      await startGame();
+      const got = await effect(async () => {
+        const finish = holdAnswer(held);
+        for (const step of steps) await step();
+        await wait(20);
+        assert.equal(dialog(), null);
+        finish();
+      });
+      assert.deepEqual(got, { log: ['turn'], answers: [shownAnswer()] }, held);
+      assert.ok(dialog());
+      assert.deepEqual((await effect(() => press(map, '2', 'Digit2'))).log, ['select 2']);
+    }
+  }
+});
+
+// Web: the window is on the screen before the turn takes the units or the city.
+test('N before the choice is on the screen: a unit or the city lost in that turn leaves the choice of the click', async () => {
+  for (const [change, log] of [
+    [() => { rust.units[0].position = { x: 2, y: 1 }; }, ['select 2']],
+    [() => { rust.units.shift(); }, ['select 2']],
+    [() => { rust.units[1].position = { x: 2, y: 1 }; }, []],
+    [() => { rust.units.pop(); }, []],
+    [() => { rust.city.ownerId = 2; }, []],
+  ]) {
+    await startGame();
+    const got = await effect(async () => {
+      const finish = holdAnswer('advance_turn');
+      clickMap();
+      press(map, 'n', 'KeyN');
+      await wait(20);
+      change();
+      finish();
+    });
+    assert.deepEqual(got, { log: ['turn'], answers: [shownAnswer()] }, String(change));
+    assert.match(button('unit').textContent, /Armia — 2 jednostki/);
+    assert.deepEqual(await effect(() => press(map, '2', 'Digit2')), { log, answers: [closedAnswer()] }, String(change));
+  }
+});
+
+test('Escape while the choice waits for the end of the turn cancels it', async () => {
   await startGame();
   const finish = holdAnswer('advance_turn');
-  const { answers } = await effect(async () => {
+  const got = await effect(async () => {
     press(map, 'n', 'KeyN');
     await wait(20);
     clickMap();
-    await wait(20);
+    press(map, 'Escape');
     finish();
   });
-  assert.deepEqual([dialog(), answers], [null, [closedAnswer(false)]]);
+  assert.deepEqual([got, dialog(), rust.open], [{ log: ['turn'], answers: [closedAnswer(false)] }, null, 0]);
+});
+
+test('a unit chosen while the turn is ending is selected in the new turn', async () => {
+  for (const held of ['get_state', 'advance_turn', 'render_session']) {
+    await startAndAsk();
+    const got = await effect(async () => {
+      const finish = holdAnswer(held);
+      press(map, 'n', 'KeyN');
+      await wait(20);
+      press(map, '2', 'Digit2');
+      await wait(20);
+      assert.ok(!rust.log.includes('select 2'), held);
+      finish();
+    });
+    assert.deepEqual([got, rust.selected], [{ log: ['turn', 'select 2'], answers: [closedAnswer()] }, 2], held);
+  }
 });

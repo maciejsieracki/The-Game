@@ -91,6 +91,7 @@ fn quad(label: &str, half: f64, y: f64, material: BatchMaterial) -> MeshBatch {
         material,
         render_order: 0,
         sort_center: None,
+        sort_point: None,
     }
 }
 

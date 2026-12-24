@@ -3,7 +3,7 @@
 // was the app event `gpu3d://input`); Rust checks the sender webview is `map3d`.
 // The argument `input` is one `WindowInput`
 // (src-tauri/src/gpu3d/camera.rs): physical pixels (CSS px * devicePixelRatio),
-// DOM button numbering, WheelEvent.deltaY sign, KeyboardEvent.key.
+// DOM button numbering, WheelEvent.deltaY sign, KeyboardEvent.key and .code.
 // Resize/scale/focus-gain come from Tauri window events on the Rust side.
 // Counted path (R-CLAUDE-R3D-WEJSCIE-DIAG-20261222): every send is counted in
 // `civMap3dInput.stats()` (sent/ok/err). Native trials read this counter, not
@@ -22,13 +22,54 @@
 
   /**
    * Keys that act in the `main` window too (web main.ts:43908-44040 @07d2fbd72): Space, Escape, N;
-   * and 1, 2 of the "city or unit?" window (web ui/cityUnitPick.ts), which opens in `main` after a click here.
+   * and 1, 2, Enter of the "city or unit?" window (web ui/cityUnitPick.ts), which opens in `main` after a click here.
    * They carry the other fields its handlers read; Rust passes them on (gpu3d/window_keys.rs).
    */
   function isGameKey(e) {
     return e.key === 'Escape' || e.key === ' ' || e.code === 'Space'
       || e.code === 'KeyN' || String(e.key).toLowerCase() === 'n'
-      || e.key === '1' || e.key === '2';
+      || e.key === '1' || e.key === '2' || e.key === 'Enter';
+  }
+
+  /** The DOM fields for the handlers of `main`. */
+  function gameKey(e) {
+    return { kind: 'keyDown', key: String(e.key), code: String(e.code || ''), repeat: !!e.repeat };
+  }
+
+  /**
+   * An arrow does two things in the web: it pans the map (render/camera.ts:222) and goes from tile to tile of the
+   * "city or unit?" window (ui/cityUnitPick.ts:251). The second one is this copy for `main`; null = no copy.
+   * So does a game key which on this keyboard layout is a key of the 3D window too (Halmak: N at `KeyD`).
+   */
+  function toMainCopy(type, e) {
+    if (type !== 'keydown') return null;
+    return /^Arrow(Left|Right|Up|Down)$/.test(e.key) || (isGameKey(e) && isWindowKey(e)) ? gameKey(e) : null;
+  }
+
+  /** Pan keys: the map reads `key` (web camera.ts:278-281), a battle `code` (battleScene.ts:10814-10825). */
+  function isWindowKey(e) {
+    return /^([wasd]|Arrow(Left|Right|Up|Down))$/i.test(e.key) || /^Key[WASD]$/.test(e.code) || isBattleKey(e);
+  }
+
+  /**
+   * A key for the cameras. Rust gets `code` as well, unless there is none or it says the same as `key` (arrows; the
+   * arrows of the numpad have another `code`, which does not pan a battle).
+   */
+  function cameraKey(down, e) {
+    var key = String(e.key);
+    var code = String(e.code || '');
+    if (!code || code === key) return { kind: down ? 'keyDown' : 'keyUp', key: key };
+    return { kind: down ? 'codeDown' : 'codeUp', key: key, code: code };
+  }
+
+  /**
+   * Keys of a battle: V speed, H bars, P pause (web battleScene.ts:10869-10919 @07d2fbd72). With Ctrl, Meta or
+   * Alt they are no battle keys. Outside a battle Rust ignores them (gpu3d/siege_lead.rs).
+   */
+  function isBattleKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return false;
+    var k = String(e.key).toLowerCase();
+    return k === 'v' || k === 'h' || k === 'p' || e.code === 'KeyV';
   }
 
   /** Maps one DOM event onto a WindowInput object, or null (ignored). */
@@ -49,12 +90,15 @@
         // Repeats are sent too: the web `_onKeyDown` (camera.ts:222 @07d2fbd72)
         // does not check `e.repeat`, so a key still held after a new game or a
         // battle pans again.
-        if (isGameKey(e)) {
-          return { kind: 'keyDown', key: String(e.key), code: String(e.code || ''), repeat: !!e.repeat };
+        if (isGameKey(e) && !isWindowKey(e)) {
+          return gameKey(e);
         }
-        return { kind: 'keyDown', key: String(e.key) };
+        if (isBattleKey(e)) {
+          return { kind: 'battleKey', key: String(e.key), code: String(e.code || '') };
+        }
+        return cameraKey(true, e);
       case 'keyup':
-        return { kind: 'keyUp', key: String(e.key) };
+        return cameraKey(false, e);
       case 'blur':
         return { kind: 'focus', focused: false };
       case 'pointerleave':
@@ -71,7 +115,7 @@
     return { sent: counts.sent, ok: counts.ok, err: counts.err, lastError: counts.lastError };
   }
 
-  var api = { COMMAND: COMMAND, toWindowInput: toWindowInput, stats: stats };
+  var api = { COMMAND: COMMAND, toWindowInput: toWindowInput, toMainCopy: toMainCopy, stats: stats };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
@@ -105,6 +149,7 @@
           e.preventDefault();
         }
         send(toWindowInput(type, e, root.devicePixelRatio));
+        send(toMainCopy(type, e));
       },
       opts
     );

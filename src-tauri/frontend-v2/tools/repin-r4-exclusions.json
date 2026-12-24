@@ -9,9 +9,9 @@
       "src": "gra/src/ui/buildModeHud.ts",
       "webSha256": "80abf00fb6781a2567871f1666520ffd1d22fdf30e009d48f9806f3e5e6324f4",
       "webBytes": 50321,
-      "portSha256": "ae99dbde131e9c65d7c09491c6722a28ca2197f48bbf553db7ba9fabcb8221f7",
-      "portBytes": 51483,
-      "onlyPortCount": 31,
+      "portSha256": "5e7d04adc5d62110e8be99f4567bce636ca70af8d84ea3b275c148d60bd1a929",
+      "portBytes": 51478,
+      "onlyPortCount": 33,
       "onlyPort": [
         [
           "+",
@@ -167,6 +167,16 @@
           "−",
           "      const insufficientPraca = !techLocked && t.kosztPraca > pracaPool;",
           "wyrazenie_logiki_web"
+        ],
+        [
+          "+",
+          "        ? (t.lockHint ?? (t.techLabel ? `Technologia: «${t.techLabel}»` : 'Zablokowane'))",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "        ? (t.lockHint ?? (t.techLabel ? 'Technologia: «' + t.techLabel + '»' : 'Zablokowane'))",
+          "tekst_i18n"
         ]
       ],
       "reason": {
@@ -178,7 +188,8 @@
           "kod_portu_lokalny": 2,
           "katalog_staticCatalog": 2,
           "odczyt_pola_dto": 1,
-          "wyrazenie_logiki_web": 1
+          "wyrazenie_logiki_web": 1,
+          "tekst_i18n": 2
         },
         "uzasadnienia": {
           "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
@@ -187,7 +198,8 @@
           "kod_portu_lokalny": "KOD PORTU BUDOWY: stała AUTO_BUILD_DISABLED_HINT z tekstem skopiowanym z web game/auto-build-gate.ts:48 (identyczny literał, wg komentarza REPIN UI-3-C) oraz pole affordable w typie opcji ulepszenia, którego wartość liczy Rust.",
           "katalog_staticCatalog": "KATALOG: stałe MAX_PROCENT_PULI_IMPERIUM i MAX_ULEPSZENIA_PRACA_AUTO_PERCENT z game/cities czytane z staticCatalog().constants.",
           "odczyt_pola_dto": "ODCZYT POLA DTO: const insufficientPraca = !techLocked && !t.affordable czyta affordable policzone przez Rust zamiast porównania kosztu z pulą Pracy.",
-          "wyrazenie_logiki_web": "WYRAŻENIE WEB: const insufficientPraca = !techLocked && t.kosztPraca > pracaPool — porównanie kosztu z pulą Pracy liczone w webie; w porcie zastąpione odczytem affordable z Rust (P5.5)."
+          "wyrazenie_logiki_web": "WYRAŻENIE WEB: const insufficientPraca = !techLocked && t.kosztPraca > pracaPool — porównanie kosztu z pulą Pracy liczone w webie; w porcie zastąpione odczytem affordable z Rust (P5.5).",
+          "tekst_i18n": "TEKST I18N: fragment tekstu (Technologia / zamknij to okno) przeniesiony do locales/*.ftl z argumentem { $label } albo { $techLabel }, a w pinowanym widoku ten sam tekst zapisany jako szablon zamiast łączenia ciągów; treść wyjściowa bez zmian."
         }
       }
     },
@@ -1401,9 +1413,9 @@
       "src": "gra/src/ui/diplomacyNegotiationModal.ts",
       "webSha256": "5abbc4db78b7a0b99e00bd334a08ed38fc10174f68cc20c5f765ddebd99c00b2",
       "webBytes": 27396,
-      "portSha256": "a535d692f1f47c3606464075b917ba80e6a40ede1ff3e0789cfa0b771c03bd5d",
-      "portBytes": 27735,
-      "onlyPortCount": 25,
+      "portSha256": "89e839b36ae06f8fbb53741b52e089a35a27f2a7627c3b60607b454cd883809a",
+      "portBytes": 27725,
+      "onlyPortCount": 27,
       "onlyPort": [
         [
           "+",
@@ -1529,6 +1541,16 @@
           "−",
           "  ) => { accepted: boolean; pwBalance?: number };",
           "wyrazenie_logiki_web"
+        ],
+        [
+          "+",
+          "      return sub + `<p class=\"cdn-sub\">${TRAKTAT_HANDLOWY_LABEL} — zamknij to okno i użyj przycisku „${TRAKTAT_HANDLOWY_LABEL}\" na stole (bez koszyka).</p>`;",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "      return sub + '<p class=\"cdn-sub\">' + TRAKTAT_HANDLOWY_LABEL + ' — zamknij to okno i użyj przycisku „' + TRAKTAT_HANDLOWY_LABEL + '\" na stole (bez koszyka).</p>';",
+          "tekst_i18n"
         ]
       ],
       "reason": {
@@ -1539,7 +1561,8 @@
           "struktura_nawiasy": 1,
           "typy": 2,
           "katalog_staticCatalog": 1,
-          "wyrazenie_logiki_web": 4
+          "wyrazenie_logiki_web": 4,
+          "tekst_i18n": 2
         },
         "uzasadnienia": {
           "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
@@ -1547,7 +1570,8 @@
           "struktura_nawiasy": "STRUKTURA: wiersze złożone wyłącznie z nawiasów, przecinków, średników lub pustych linii, czyli przesunięcie granic bloków po zmianie treści; nie zawierają kodu wykonywalnego ani tekstu widocznego w UI.",
           "typy": "TYPY: deklaracje interface, type i aliasy przepisane na typy DTO z viewmodel/types albo na lokalne aliasy string; kształt danych podaje Rust, a nie logika web.",
           "katalog_staticCatalog": "KATALOG: stała TRAKTAT_HANDLOWY_LABEL z staticCatalog().labels (web: TRAKTAT_HANDLOWY_LABEL z game/diplomacy-display).",
-          "wyrazenie_logiki_web": "HAK PODGLĄDU WEB: pola tradeFairnessPreview (callback gry: givePn, receivePn, accepted, pwBalance) usunięte z typu w porcie; bramkę PW wymiany liczy Rust w DiplomacyBasketPreviewDto (accepted, balancePn; zapytanie basketSummary, P5.2)."
+          "wyrazenie_logiki_web": "HAK PODGLĄDU WEB: pola tradeFairnessPreview (callback gry: givePn, receivePn, accepted, pwBalance) usunięte z typu w porcie; bramkę PW wymiany liczy Rust w DiplomacyBasketPreviewDto (accepted, balancePn; zapytanie basketSummary, P5.2).",
+          "tekst_i18n": "TEKST I18N: fragment tekstu (Technologia / zamknij to okno) przeniesiony do locales/*.ftl z argumentem { $label } albo { $techLabel }, a w pinowanym widoku ten sam tekst zapisany jako szablon zamiast łączenia ciągów; treść wyjściowa bez zmian."
         }
       }
     },
@@ -1599,9 +1623,9 @@
       "src": "gra/src/ui/empireDetailPanel.ts",
       "webSha256": "e99cd3256c0c975262de0fe20d861edad1a6e16e9724909ebadd01b150fe7aa9",
       "webBytes": 275368,
-      "portSha256": "dece8d89f74efb1e2137eea14096f78e386414678d7407083e4e98af8ea6e300",
-      "portBytes": 278200,
-      "onlyPortCount": 147,
+      "portSha256": "8db0d32dd0ff36cbafa4d4857b70a2a9b41efa014631638ecc57ba052ec271f8",
+      "portBytes": 278662,
+      "onlyPortCount": 151,
       "onlyPort": [
         [
           "+",
@@ -2337,12 +2361,32 @@
           "−",
           "    miasta: cityMiastaMiniDetail(ce, cp, snap.food, e),",
           "wyrazenie_logiki_web"
+        ],
+        [
+          "+",
+          "    // R-CLAUDE-D5-I18N-ODMIANA-RESZTA (runda 5, zarzut FC W3): gałąź działa tylko dla zywnoscKarencjaZaTur > 0",
+          "komentarze"
+        ],
+        [
+          "+",
+          "    // (glodZaTur, wyżej), więc `?? 0` jest nieosiągalne i służy tylko typowi argumentu (FluentVariable bez undefined).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "    // Dawne `?? Number.NaN` było martwe. Gdyby wartość zniknęła: przy 0 selektor pl daje [many] „tur” (jak baza),",
+          "komentarze"
+        ],
+        [
+          "+",
+          "    // a przy NaN *[other] „tury” (różni się od bazy „tur”), więc 0 zostaje wyborem.",
+          "komentarze"
         ]
       ],
       "reason": {
         "tekst": "Port DOM z kopii weba (repin-ui3 portDomUI3C, pin 9b019a7d8): panel miast i imperium na katalogu, zapytaniach silnika i polach snapshotu P5.7.",
         "klasy": {
-          "komentarze": 46,
+          "komentarze": 50,
           "importy": 27,
           "katalog_staticCatalog": 12,
           "typy": 2,
@@ -4797,9 +4841,9 @@
       "src": "gra/src/ui/hud.ts",
       "webSha256": "116cfe7bd384170f047dbcf2f016d092feb56dc251bec5efb48f7143300194ce",
       "webBytes": 110049,
-      "portSha256": "998638d2080d975655be588f0e7811c8174d7c7fd75c475ca5c542fe493b8ff8",
-      "portBytes": 111890,
-      "onlyPortCount": 39,
+      "portSha256": "4bf6f010e21e7cabbc062589e24123f48b55c4288b2747232813b419516e5e2e",
+      "portBytes": 111966,
+      "onlyPortCount": 42,
       "onlyPort": [
         [
           "+",
@@ -4995,6 +5039,21 @@
           "−",
           "import { createStateFrame } from '../game/frame-memo';",
           "importy"
+        ],
+        [
+          "+",
+          "import { pluralCountSelector } from './pluralCountSelector';",
+          "odmiana_liczebnika"
+        ],
+        [
+          "−",
+          "  const recruitCount = Number.isSafeInteger(s.rekrutEkw) && (s.rekrutEkw ?? 0) > 0 ? s.rekrutEkw : 0;",
+          "odmiana_liczebnika"
+        ],
+        [
+          "+",
+          "  const recruitCount: number = Number.isSafeInteger(s.rekrutEkw) && (s.rekrutEkw ?? 0) > 0 ? (s.rekrutEkw ?? 0) : 0;",
+          "odmiana_liczebnika"
         ]
       ],
       "reason": {
@@ -5005,7 +5064,8 @@
           "typy": 1,
           "blok_adaptera_pin": 17,
           "importy": 2,
-          "kod_portu_lokalny": 1
+          "kod_portu_lokalny": 1,
+          "odmiana_liczebnika": 3
         },
         "uzasadnienia": {
           "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
@@ -5013,7 +5073,8 @@
           "typy": "TYPY: deklaracje interface, type i aliasy przepisane na typy DTO z viewmodel/types albo na lokalne aliasy string; kształt danych podaje Rust, a nie logika web.",
           "blok_adaptera_pin": "BLOK ADAPTERA: lokalna kopia StateFrame i createStateFrame z gra/src/game/frame-memo.ts:37-67 (pin 9b019a7d8) zastępuje import logiki; bajty bloku sprawdza verify-repin-ui3-copies (PORT-D, markery // pin-adapter), a ta bramka liczy je jako wyłączenia.",
           "importy": "IMPORTY: linie importów (także wieloliniowe bloki importów) po obu stronach. Web importuje z game/*, map/*, render/*, types/*, data/* albo audio/* (zakaz check-no-logic-imports w v2); port importuje typy z viewmodel/types, katalog z controller/staticCatalog, kontrolery albo lokalne moduły. Wyłączenie dotyczy różnicy importów, nie ich użycia.",
-          "kod_portu_lokalny": "MOST P5.7: wywołanie registerArmyStackHudSuppression(setArmyStackHudSuppressed) rejestruje implementację tłumienia stosu armii (ZAŁOŻENIE P5.6-Z3); web nie ma tej linii."
+          "kod_portu_lokalny": "MOST P5.7: wywołanie registerArmyStackHudSuppression(setArmyStackHudSuppressed) rejestruje implementację tłumienia stosu armii (ZAŁOŻENIE P5.6-Z3); web nie ma tej linii.",
+          "odmiana_liczebnika": "ODMIANA LICZEBNIKA (R-CLAUDE-D5-I18N-ODMIANA-RESZTA, obrona r4): import pluralCountSelector z src/ui/pluralCountSelector.ts (wybór argumentu selektora dla poz. 47 hd-podsumowanie-summary-surowcow) oraz typ `recruitCount: number` w linii recruitCount bez gałęzi NaN (martwy kod usunięty). Web nie ma tych linii; tekst widoczny w UI po zmianie jest taki sam jak na bazie (zapisane w raporcie 24-obrona-r4.md)."
         }
       }
     },

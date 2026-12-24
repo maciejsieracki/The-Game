@@ -145,7 +145,10 @@ k05b-karty-niedostepne = Unavailable
 k05b-karty-lancuch = Chain
 k05b-karty-rozbudowa-z-2 = Upgrade from:
 k05b-karty-koszt-kolejki = Queue cost:
-k05b-karty-koszt-koszt-pracy = Cost: { $koszt } labour
+k05b-karty-koszt-koszt-pracy = Cost: { $koszt } { $kosztNum ->
+    [one] labour
+   *[other] labour
+  }
 
 # src/ui/cityPanel/k05b-podzial.ts
 k05b-podzial-plony-i = Yields and
@@ -193,8 +196,8 @@ k05b-podzial-netto-split-suwakow = ~{ $netto } → slider split
 k05b-podzial-do-skarbu = to Treasury
 k05b-podzial-zamoznosc-w = Wealth W
 k05b-podzial-w-poziom-czesc-daninalblgen = W{ $poziom } — part of { $daninaLblGen } feeds the W pool (tax multiplier)
-k05b-podzial-pieniadznetto-podatki-handel-n = netMoney = taxes + net_trade + buildings − upkeep
-k05b-podzial-skarbiec-pieniadznetto-miast-w = Treasury += Σ netMoney_cities − expenses
+k05b-podzial-pieniadznetto-podatki-handel-n = Net money = taxes + net trade + buildings − upkeep
+k05b-podzial-skarbiec-pieniadznetto-miast-w = Treasury grows by: Σ net money of cities − expenses
 k05b-podzial-gdzie-zarzadzac = Where to manage
 k05b-podzial-prawa-kolumna-podzial-daninalb = Right column → “{ $daninaLblGen } split”: Treasury vs Science vs Wealth.
 k05b-podzial-prawa-kolumna-zamoznosc-pasek = Right column → “Wealth”: the W pool bar.
@@ -221,18 +224,21 @@ k06b-garnizon-zamknij-szczegoly-garnizonu = Close garrison details
 k06b-garnizon-jednostki-w-miescie-wzmacniaja = Units in the city — strengthen law (order) and defend against attack.
 k06b-garnizon-stan = State
 k06b-garnizon-jednostki = Units
-k06b-garnizon-brak-hooka-silnika = (no engine hook)
+k06b-garnizon-brak-hooka-silnika = (the engine does not support this yet)
 k06b-garnizon-brak-garnizonu = No garrison
 k06b-garnizon-lista-jednostek = Unit list
 k06b-garnizon-odfortyfikuj-wszystkie = Unfortify all
 k06b-garnizon-odfortyfikuj = Unfortify
-k06b-garnizon-odfortyfikuj-wszystkie-hiddenc = Unfortify all { $hiddenCount } units — they stay on the city hex
+k06b-garnizon-odfortyfikuj-wszystkie-hiddenc = Unfortify all { $hiddenCount } { $hiddenCountNum ->
+    [one] unit
+   *[other] units
+  } — they stay on the city hex
 k06b-garnizon-odfortyfikuj-jednostke-zostaje = Unfortify the unit — it stays on the city hex
 k06b-garnizon-wplyw-na-prawo = Effect on Law
 k06b-garnizon-1-jednostka = 1 unit
 k06b-garnizon-20-pkt-prawa-szac = +20 Law pts (est.)
 k06b-garnizon-5-jednostek = 5+ units
-k06b-garnizon-prawpct-do-100-cap = Law% up to 100% (cap)
+k06b-garnizon-prawpct-do-100-cap = Law % up to 100% (limit)
 k06b-garnizon-duze-miasto-bez-wojska = Large city without an army
 k06b-garnizon-kara-prawa-6-mieszk = Law penalty (≥6 residents)
 k06b-garnizon-mechanika = Mechanics
@@ -251,10 +257,16 @@ k06b-garnizon-centrum-miasta = City centre
 k06b-garnizon-plony-z-terenu-bez = Terrain yields without 👤 (like Civ V)
 k06b-garnizon-kultura-i-terytorium = Culture and territory
 k06b-garnizon-granica-kultury = Culture border
-k06b-garnizon-borderr-pierscien-e-poza = +{ $borderR } ring(s) beyond range
+k06b-garnizon-borderr-pierscien-e-poza = +{ $borderR } { $borderRNum ->
+    [one] ring
+   *[other] rings
+  } beyond range
 k06b-garnizon-brak-dodatkowego-pierscienia = No additional ring
 k06b-garnizon-pelny-zasieg = Full range
-k06b-garnizon-total-pol-roboczy-kultura = ~{ $total } tiles (working + culture)
+k06b-garnizon-total-pol-roboczy-kultura = ~{ $total } { $totalNum ->
+    [one] tile
+   *[other] tiles
+  } (working + culture)
 k06b-garnizon-mapa-swiata = World map
 k06b-garnizon-granice-i-pelny-zasieg = Borders and full range visible on the map
 k06b-garnizon-profile-i-tryb = Profiles and mode
@@ -268,7 +280,7 @@ k06b-garnizon-reczny-na-mapie = Manual 👤 on the map
 k06b-garnizon-automatyczny = Automatic
 k06b-garnizon-score-w-zywnosc-w = score = w🌾×food + w🔨×labour + w💰×
 k06b-garnizon-zasieg-r-min-max = Range: r = min(max(5, population), 15)
-k06b-garnizon-auto-przydzial-pol-assignworke = Auto tile assignment (assignWorkedTiles)
+k06b-garnizon-auto-przydzial-pol-assignworke = Automatic tile assignment
 k06b-garnizon-zbierz-wszystkie-heksy-w = Collect all hexes within radius r of the centre (without the city centre).
 k06b-garnizon-dla-kazdego-pola-oblicz = For each tile compute yields (terrain + river + forest + improvement).
 k06b-garnizon-profil-focus-wagi-score = Profile “{ $focus }”: score weights — e.g. Food 3/0.5/0.5, Balanced 1/1/1.
@@ -301,7 +313,10 @@ k06b-jednostki-wstrzymana = paused
 k06b-jednostki-brak-pracy = no labour
 k06b-jednostki-kolejka-budowy = Construction queue
 k06b-jednostki-kolejka-budowy-pusta-wybierz = Construction queue empty — choose Build in the left rail
-k06b-jednostki-zapas-calej-cywilizacji-pool = Stock of the whole civilization: { $pool } Labour.
+k06b-jednostki-zapas-calej-cywilizacji-pool = Stock of the whole civilization: { $pool } { $poolNum ->
+    [one] Labour
+   *[other] Labour
+  }.
 k06b-jednostki-zapas-pracy-na-ulepszenia = Labour stock for tile improvements: { $pool }{ $cityPanelChipIco } · farm, quarry, map projects
 k06b-jednostki-kolejka-rekrutacji-rq-oplacone = Recruitment queue: { $rq } · paid with gold
 k06b-jednostki-jednostki-kupujesz-za-zloto = You buy units for gold from the treasury (Recruit tab)
@@ -330,13 +345,19 @@ k06b-jednostki-usun-nazwa-z-kolejki = Remove “{ $nazwa }” from the recruitme
 k06b-kolejki-kolejka-budowy = Construction queue:
 k06b-kolejki-przeciagnij-aby-zmienic-kolejn = Drag to change the order
 k06b-kolejki-gotowy-za = ready in ~
-k06b-kolejki-szacunek-przy-pracabudynki-pra = Estimate at +{ $pracaBudynki } Labour/turn to buildings
+k06b-kolejki-szacunek-przy-pracabudynki-pra = Estimate at +{ $pracaBudynki } { $pracaBudynkiNum ->
+    [one] Labour/turn
+   *[other] Labour/turn
+  } to buildings
 k06b-kolejki-sam-budynek = the building alone: ~
 k06b-kolejki-budynek-owneta-owneta2-po = Building: ~{ $ownEta } { $ownEta2 } after resuming (queue paused)
-k06b-kolejki-sam-budynek-owneta-owneta2 = The building alone: ~{ $ownEta } { $ownEta2 } at +{ $pracaBudynki } Labour/turn
+k06b-kolejki-sam-budynek-owneta-owneta2 = The building alone: ~{ $ownEta } { $ownEta2 } at +{ $pracaBudynki } { $pracaBudynkiNum ->
+    [one] Labour/turn
+   *[other] Labour/turn
+  }
 k06b-kolejki-brak-pracy = no Labour
 k06b-kolejki-brak-pracy-skierowanej-do = No Labour directed to buildings — set the “Buildings” slider
-k06b-kolejki-ustaw-jako-aktualnie-budowane = Set as currently being built — swaps places with “
+k06b-kolejki-ustaw-jako-aktualnie-budowane = Set as currently being built — swaps places with “{ $nazwa }”
 k06b-kolejki-zebrana-praca-nazwa-postep = (accumulated Labour "{ $nazwa }": { $postep }/{ $koszt } — it is kept and returns to the front
 k06b-kolejki-gdy-ten-element-ponownie = when this item becomes the one being built again — either by another swap or by naturally finishing the preceding item)
 k06b-kolejki-przesun-w-gore-kolejki = Move up in the waiting queue
@@ -462,7 +483,10 @@ k07b-p1-szczescia-prawa-w-miescie = Happiness/Law in the city and changes over t
 k07b-p1-stala-waga-bazowa-mechanizmu = Fixed base weight of the mechanism (difficulty: { $difficultyDlaWag }):
 k07b-p1-szczescie-wagaszpct-prawo-waga = Happiness { $wagaSzPct }% / Law { $wagaPrawPct }%.
 k07b-p1-waga-bazowa-difficultydlawag-s = Base weight ({ $difficultyDlaWag }): Happiness { $wagaSzPct }% / Law { $wagaPrawPct }%
-k07b-p1-grozi-bunt-revoltgraceremai-tu = Revolt threatens · { $revoltGraceRemai } turns
+k07b-p1-grozi-bunt-revoltgraceremai-tu = Revolt threatens · { $revoltGraceRemai } { $revoltGraceRemaiNum ->
+    [one] turn
+   *[other] turns
+  }
 k07b-p1-rebelia-aktywna = Rebellion active
 k07b-p1-zdrowie-miasta = City health
 k07b-p1-razem = = Total
@@ -500,7 +524,10 @@ k07b-p1-wstrzymaj-produkcje-postep-zac = Pause production (progress kept)
 k07b-p1-usun = Remove
 k07b-p1-usun-z-kolejki-zwrot = Remove from queue (resources returned to the state pool)
 k07b-p1-klik-heks-przypisz-zabierz = Click hex = assign/remove a worker. The centre gives yields without a worker. Scroll = zoom.
-k07b-p1-pelny-zasieg-borderr-pol = Full range (~{ $borderR } tiles) on the world map.
+k07b-p1-pelny-zasieg-borderr-pol = Full range (~{ $borderR } { $borderRNum ->
+    [one] tile
+   *[other] tiles
+  }) on the world map.
 k07b-p1-zarzadzanie-polami = Tile management
 k07b-p1-szczegoly = details
 k07b-p1-pokaz-szczegoly-okolicy = Show surroundings details
@@ -516,7 +543,10 @@ k07b-p1-max-population-obok-citypanelc = max { $population } adjacent + { $cityP
 k07b-p1-granica-kultury = Culture border
 k07b-p1-pierscien-e = ring(s)
 k07b-p1-plony-z-terenu-bez = = terrain yields (without { $cityPanelChipIco }). Max { $cityPanelChipIco2 } adjacent = population. Click: assign/remove. Full pool + free tile = no effect. “↩ Restore auto”.
-k07b-p1-pelny-zasieg-total-pol = Full range (~{ $total } tiles) and culture borders visible on the world map.
+k07b-p1-pelny-zasieg-total-pol = Full range (~{ $total } { $totalNum ->
+    [one] tile
+   *[other] tiles
+  }) and culture borders visible on the world map.
 k07b-p1-pelna-okolica-widoczna-na = Full surroundings visible on the world map (rendered by MAP).
 k07b-p1-obywateli-osobrazem-epoka = citizens · ≈ { $osobRazem } · era
 k07b-p1-brak-danych-ekonomii = No economy data
@@ -569,7 +599,10 @@ k07b-p2-stworz-liste = Create list
 k07b-p2-zapisz-biezaca-liste-budynkow = Save the current building list as a new template
 k07b-p2-nazwa-listy = List name:
 k07b-p2-wgraj = Load
-k07b-p2-wgraj-nazwa-budynki-pozycji = Load “{ $nazwa }” ({ $budynki } items)
+k07b-p2-wgraj-nazwa-budynki-pozycji = Load “{ $nazwa }” ({ $budynki } { $budynkiNum ->
+    [one] item
+   *[other] items
+  })
 k07b-p2-zmien-nazwe = Rename
 k07b-p2-zmien-nazwe-nazwa = Rename “{ $nazwa }”
 k07b-p2-nowa-nazwa-listy = New list name:

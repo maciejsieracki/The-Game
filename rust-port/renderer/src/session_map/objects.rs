@@ -40,7 +40,8 @@
 //! `scene.ts:3431-3508`).
 //!
 //! `hideDecorAtHex` on city, wonder and improvement hexes (forest and
-//! desert here, solids / coast in `gpu::session_world_batches` from [`SessionObjects::decor_hidden`]).
+//! desert here, solids / coast in `gpu::session_world_batches`, all from the
+//! lasting set [`SessionObjects::decor_hidden`]).
 //!
 //! Not done here (no input in the session payload yet, debt for the window
 //! topic): `syncForestForUnits(unitForestHexKeys)` (`main.ts:14554-14562`,
@@ -64,7 +65,9 @@ use crate::models::wonders::{PlacedWonder, WonderRenderOptions, WonderRenderer};
 use crate::pick::hex::HexCoord;
 use crate::pick::terrain::Terrain;
 use crate::rivers::{RiverRibbonError, RiverRibbons, DEFAULT_RIVER_RENDER_STAGE};
-use crate::view::{pick_hex, seed_i32, solid_hidden_hexes, terrain, FogSets, ViewAdapterError};
+use crate::view::{
+    pick_hex, seed_i32, solid_hidden_hexes, terrain, DecorHiddenHexes, FogSets, ViewAdapterError,
+};
 
 /// One frame of session map objects (what the caller reads from the
 /// `render_session` frame).
@@ -121,29 +124,19 @@ pub struct SessionObjects {
     pub wonders: WonderRenderer,
     /// Forest / jungle clumps (rebuilt from `hexState.nakladka`).
     pub forests: ForestPlacement,
-    /// Dunes and oases of the desert hexes (static terrain; placed again only
-    /// when a hex leaves [`Self::decor_hidden`]).
+    /// Dunes and oases of the desert hexes (static terrain, placed once).
     pub desert: DesertPlacement,
     /// Improvements, deposits, villages.
     pub map_objects: MapObjectsLayer,
     /// River ribbons of the static map (default river stage).
     pub rivers: RiverRibbons,
-    /// `decorHiddenHexKeys` of the last frame ([`solid_hidden_hexes`]: city,
-    /// placed wonder and improvement hexes); applied to the terrain solids / coast
+    /// `decorHiddenHexKeys` since [`Self::new`] (city, placed wonder,
+    /// improvement and cut forest hexes); applied to the terrain solids / coast
     /// by `gpu::session_world_batches`.
-    pub decor_hidden: HashSet<HexCoord>,
+    pub decor_hidden: DecorHiddenHexes,
     view: vm::MapViewDto,
     grid: Vec<(HexCoord, Terrain)>,
     map_height: u32,
-}
-
-/// The dunes and oases of the hex grid, nothing hidden.
-fn desert_of(seed: i32, grid: &[(HexCoord, Terrain)]) -> DesertPlacement {
-    let input: Vec<DesertHexInput> = grid
-        .iter()
-        .map(|&(coord, terrain)| DesertHexInput { coord, terrain })
-        .collect();
-    place_desert(seed, &input)
 }
 
 impl SessionObjects {
@@ -165,14 +158,18 @@ impl SessionObjects {
             .map(|h| (pick_hex(h.coord), terrain(h.teren_bazowy)))
             .collect();
         let seed = seed_i32(view.seed);
+        let desert: Vec<DesertHexInput> = grid
+            .iter()
+            .map(|&(coord, terrain)| DesertHexInput { coord, terrain })
+            .collect();
         Ok(Self {
-            desert: desert_of(seed, &grid),
+            desert: place_desert(seed, &desert),
             seed,
             units: MapUnitRenderer::new(grid.clone()),
             cities: CityRenderer::new(grid.clone()),
             wonders: WonderRenderer::new(grid.clone()),
             forests: place_forests(seed, view.height, &[]),
-            decor_hidden: HashSet::new(),
+            decor_hidden: DecorHiddenHexes::default(),
             map_objects: MapObjectsLayer::new(),
             rivers,
             map_height: view.height,
@@ -246,25 +243,21 @@ impl SessionObjects {
             ..CityRenderOptions::default()
         };
         self.cities.sync(&frame.cities, &opts);
-        // hideDecorAtHex on city, wonder and improvement hexes
+        // hideDecorAtHex on city, wonder, improvement and cut forest hexes
         // (`view::decor_hide`): forest and desert here, solids / coast by the caller.
         let wonder_hexes = frame.wonders.iter().map(|w| HexCoord::new(w.q, w.r));
-        let hidden = solid_hidden_hexes(
+        let frame_hidden = solid_hidden_hexes(
             &self.view,
             &frame.hex_state,
             city_hexes.iter().copied().chain(wonder_hexes),
         )
         .map_err(SessionObjectsError::Adapter)?;
-        // The desert overlays are placed once and only collect hides: a hex
-        // that left the set (razed city) needs them placed again.
-        if !self.decor_hidden.is_subset(&hidden) {
-            self.desert = desert_of(self.seed, &self.grid);
-        }
-        for h in &hidden {
+        let las = forest_input.iter().filter(|h| h.las).map(|h| h.coord);
+        self.decor_hidden.advance(&frame_hidden, las);
+        for h in self.decor_hidden.iter() {
             self.forests.hide_decor_at_hex(*h);
             self.desert.hide_decor_at_hex(*h);
         }
-        self.decor_hidden = hidden;
 
         // refreshFog: villages + object fog.
         let input = MapObjectsInput::from_dto(&self.view, &frame.hex_state)

@@ -215,8 +215,20 @@ export interface CameraFocusPanels {
   selectUnitIf(
     unitId: number, allowed: (state: FocusSessionState, sessionGeneration: number | undefined) => boolean,
   ): Promise<void>;
+  /**
+   * Reads the session again and shows it in the same panels, then gives it to `apply`. Nothing happens when another
+   * session view came meanwhile. In the queue of the panels, so a selection made here is never overwritten by an
+   * older answer.
+   */
+  refresh(apply: (state: FocusSessionState, rendered: RenderSessionSnapshot) => void): Promise<void>;
   /** Web `dismissToolbarSidePanels` (`:7146`). */
   hideLists(): void;
+  /**
+   * A press on the map of the 3D window: web `bindHudPanelOutsideDismiss` (`ui/hudPanelDismiss.ts`), whose
+   * `pointerdown` cannot reach this window. The news may come late; a press from before the player opened the list
+   * leaves the list open. Reads nothing from the engine.
+   */
+  mapPressed(): void;
   /** Texts again after a language change. */
   redraw(): void;
 }
@@ -258,13 +270,40 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
     (await answerAfter(current, command))?.state ?? null
   );
 
+  /** Shows a newer frame; an open list keeps its scroll position and the row with the focus. */
+  const showFrame = (current: Mounted, rendered: RenderSessionSnapshot, selectedUnitId: number | null): void => {
+    const { armies, minimap } = current;
+    const rows = () => Array.from(armies.el.querySelectorAll<HTMLElement>('.sl-item'));
+    const scrolled = armies.el.querySelector('.sl-scroll')?.scrollTop ?? 0;
+    const focused = rows().findIndex((row) => row === document.activeElement);
+    const focusedId = focused < 0 ? undefined : armyEntries(current.rendered)[focused]?.id;
+    current.rendered = rendered;
+    current.minimapData = minimapData(rendered);
+    minimap.update();
+    setArmyListSelectedId(selectedUnitId === null ? null : String(selectedUnitId)); // draws the open list
+    const list = armies.el.querySelector('.sl-scroll');
+    if (list) list.scrollTop = scrolled;
+    if (focusedId !== undefined) {
+      rows()[armyEntries(rendered).findIndex((army) => army.id === focusedId)]?.focus({ preventScroll: true });
+    }
+  };
+
   /** Medallions of panels without data stay hidden, the army one keeps its web place. */
   const drawToolbar = ({ toolbar }: Mounted): void => {
     toolbar.update();
     toolbar.el.querySelectorAll<HTMLElement>('.tb:not([data-act="army"])').forEach((b) => { b.style.visibility = 'hidden'; });
   };
 
+  /**
+   * The last click on the army medallion. A press on the map takes the focus from this window, so while this window has
+   * kept it since that click (`left` = false), every press reported now is older than the click.
+   */
+  let asked = { left: true, dismissed: false };
+  window.addEventListener('blur', () => { asked.left = true; });
+
   const toggleArmyList = (): void => {
+    const click = { left: false, dismissed: false };
+    asked = click;
     void enqueue(async (current) => {
       await stateAfter(current, { kind: 'clear_selection' }); // `:26675`
       if (current !== view) return;
@@ -278,6 +317,7 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
       current.rendered = rendered;
       current.minimapData = minimapData(rendered);
       current.minimap.update();
+      if (click.dismissed) return; // the map was pressed while the engine was answering
       current.armies.show();
       drawToolbar(current);
     });
@@ -363,7 +403,23 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
         if (current === view) current.armies.hide(); // `keepListOpen = false`, `:7269`
       });
     },
+    async refresh(apply) {
+      await enqueue(async (current) => {
+        const { state: read } = (await deps.send({ kind: 'get_state' })).result;
+        const rendered = await deps.renderSession(current.rendered.sessionGeneration);
+        if (current !== view || rendered.sessionGeneration !== current.rendered.sessionGeneration) return;
+        const state = read as FocusSessionState;
+        unitHexes = new Map(state.units.map((u) => [String(u.id), { q: u.position.x, r: u.position.y }]));
+        showFrame(current, rendered, state.selectedUnitId ?? null);
+        apply(state, rendered);
+      });
+    },
     hideLists() { view?.armies.hide(); },
+    mapPressed() {
+      if (!asked.left && document.hasFocus()) return;
+      asked.dismissed = true;
+      view?.armies.hide();
+    },
     redraw() {
       if (!view) return;
       view.minimap.update();

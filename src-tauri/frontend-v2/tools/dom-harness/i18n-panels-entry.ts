@@ -9,7 +9,7 @@
 // widoku (wyjątek „stale” w pliku wyjątków). UWAGA: to sprawdzenie tekstu źródła, nie dowód działania aplikacji w runtime.
 // PIERWSZY import: katalog statyczny (uiParams) musi być zainstalowany przed modułami cityPanel (ZAŁOŻENIE P5.2-Z1).
 import './i18n-panels-catalog.ts';
-import { t, setLanguage, onLanguageChange, availableLanguages, getLanguage } from '../../src/i18n/index.ts';
+import { t, tryT, setLanguage, onLanguageChange, availableLanguages, getLanguage } from '../../src/i18n/index.ts';
 import { createLanguageSetting } from '../../src/controller/languageSetting.ts';
 import { createLanguageSwitch, createSettingsPanel } from '../../src/ui/languageSwitch.ts';
 import { renderFoundFirstCityPanel } from '../../src/ui/foundFirstCityPanel.ts';
@@ -25,7 +25,8 @@ import type { NewGameFlowConfig } from '../../src/ui/newGameFlow.ts';
 import { createMockNewGameQueries, installNewGameQueries } from '../../src/controller/newGameQueries.ts';
 import { showDiplomacyPanel, updateDiplomacyPanel, hideDiplomacyPanel } from '../../src/ui/diplomacyPanel.ts';
 import { armyStatusBadge, sideListBadgeHtml } from '../../src/ui/sideListHud.css.ts';
-import { createArmyListHud } from '../../src/ui/armyListHud.ts';
+import { createArmyListHud, type ArmyListEntry } from '../../src/ui/armyListHud.ts';
+import { keepViewState } from '../../src/viewRefresh.ts';
 import { formatResourceUpkeepSummary, buildingStockCostChipsHtml } from '../../src/ui/cityPanel/k04-stock.ts';
 import { appendCityResourceStockStripK04b, appendRecruitMilitaryResourceStripK04b } from '../../src/ui/cityPanel/k04b-stock.ts';
 import { appendBuildActionButtonsK04b } from '../../src/ui/cityPanel/k04b-queue.ts';
@@ -213,13 +214,13 @@ export const scenes: Scene[] = [
     appWiring: ['lang-subscribe', 'lang-session-view', 'session-redraws', 'rivals-redraw'],
     mount(doc) {
       const root = doc.createElement('div');
-      let current = renderRivalsPanel(doc, RIVALS_STATE, RIVALS_COLORS, testTranslate);
+      let current = renderRivalsPanel(doc, RIVALS_STATE, RIVALS_COLORS, testTranslate, tryT);
       if (!current) throw new Error('rivals: panel nie wyrenderowany dla stanu fixture');
       root.append(current);
       return {
         root,
         redraw: () => {
-          const next = renderRivalsPanel(doc, RIVALS_STATE, RIVALS_COLORS, testTranslate);
+          const next = renderRivalsPanel(doc, RIVALS_STATE, RIVALS_COLORS, testTranslate, tryT);
           if (!current || !next) return;
           current.replaceWith(next);
           current = next;
@@ -387,18 +388,48 @@ export const scenes: Scene[] = [
   },
   {
     // Runda 3 (zarzut 4/K6): plakietka „auto-eksploracja” w prawdziwym module armyListHud (createArmyListHud), nie sideListHud.
+    // OGRANICZENIE SCENY (runda 3 Obrony, zarzut 5; runda 4, zarzut 1): ta scena mierzy TYLKO wiersz auto-eksploracja
+    // (status autoExplore). Plakietki „w garnizonie”, „ufortyfikowana w polu”, „uśpiona” i podpowiedzi title tych wierszy
+    // mierzy osobna scena army-list-status-badges (poniżej, ta sama ścieżka createArmyListHud + update()).
+    // Badge „zaznaczona” (armyListHud.ts:209) dowodzi test jsdom: src/main.viewRefresh.test.mjs (K3, zaznaczenie).
     id: 'army-list-autoexplore',
     group: 'lista armii (panel HUD)',
     module: 'ui/armyListHud.ts (createArmyListHud, plakietka autoExplore)',
-    appWiring: [],
+    // ODSWIEZANIE-WIDOKOW (K1, grupa M): lista armii jest montowana w sesji (controller/cameraFocusPanels.ts mount),
+    // a main.ts odświeża ją przez refreshSessionView → focusPanels.redraw() → armies.update(). Scena wola ten sam update().
+    appWiring: ['lang-subscribe', 'lang-session-view', 'focus-panels-redraw'],
     plExpect: ['auto-eksploracja'],
     enExpect: ['auto-exploring'],
     mount(doc) {
       void doc;
-      const entry = { id: 'u1', name: 'Alpha', unitCount: 1, hexLabel: 'Hex 3,4', status: 'autoExplore' as const, autoExplore: true };
+      const entry = { id: 'u1', name: 'Alpha', unitCount: 1, hexLabel: '(3, 4)', status: 'autoExplore' as const, autoExplore: true };
       const api = createArmyListHud({ getArmies: () => [entry], onSelectArmy: noop });
       api.show();
-      return { root: api.el, redraw: () => api.update(), destroy: () => api.destroy() };
+      // Ta sama ścieżka co refreshSessionView w main.ts: przerysowanie przez keepViewState (przewinięcie i fokus).
+      return { root: api.el, redraw: () => keepViewState(api.el, () => api.update()), destroy: () => api.destroy() };
+    },
+  },
+  {
+    // Runda 4 (zarzut 1, K6): produkcyjne plakietki ARMY_STATUS_BADGE (armyListHud.ts:29–34) i podpowiedzi title
+    // wiersza (armyListHud.ts:184–190) w prawdziwym createArmyListHud, ta sama ścieżka co refreshSessionView (keepViewState + update).
+    // Plakietka idzie z pola `status` (wybór Rust, viewmodel/types.ts:1333), a flagi inGarnizon/ufortyfikowanyWPolu/sentry
+    // sterują podpowiedzią title — dlatego każdy wpis ustawia oba. Pokrywa też stany, których nie mierzy army-list-autoexplore.
+    id: 'army-list-status-badges',
+    group: 'lista armii (panel HUD)',
+    module: 'ui/armyListHud.ts (createArmyListHud: ARMY_STATUS_BADGE, podpowiedź title wiersza)',
+    appWiring: ['lang-subscribe', 'lang-session-view', 'focus-panels-redraw'],
+    plExpect: ['w garnizonie', 'ufortyfikowana w polu', 'uśpiona', 'uśpiona; rozkaz ruchu ją obudzi'],
+    enExpect: ['in garrison', 'fortified in the field', 'asleep'],
+    mount(doc) {
+      void doc;
+      const armies: ArmyListEntry[] = [
+        { id: 'g1', name: 'Alpha', unitCount: 1, hexLabel: '(1, 1)', status: 'garrison', inGarnizon: true },
+        { id: 'f1', name: 'Bravo', unitCount: 1, hexLabel: '(2, 2)', status: 'fieldFortified', ufortyfikowanyWPolu: true },
+        { id: 's1', name: 'Charlie', unitCount: 1, hexLabel: '(3, 3)', status: 'sentry', sentry: true },
+      ];
+      const api = createArmyListHud({ getArmies: () => armies, onSelectArmy: noop });
+      api.show();
+      return { root: api.el, redraw: () => keepViewState(api.el, () => api.update()), destroy: () => api.destroy() };
     },
   },
   {

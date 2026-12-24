@@ -7,6 +7,12 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_szturm_odznaczenie.rs"]
+mod p6_szturm_odznaczenie;
+#[path = "../p6_tickdiplo.rs"]
+mod p6_tickdiplo;
+#[path = "../p6_tower_target.rs"]
+mod p6_tower_target;
 #[path = "../p6_tower_target_wiring.rs"]
 mod p6_tower_target_wiring;
 #[path = "../p6_trade_pin.rs"]
@@ -41,6 +47,8 @@ mod p6_unit_replace_l3;
 mod p6_unit_replace_l3_state;
 #[path = "../p6_unit_replace_progress.rs"]
 mod p6_unit_replace_progress;
+#[path = "../p6_ustaw_adv_a.rs"]
+mod p6_ustaw_adv_a;
 #[path = "../p6_ustaw_trudnosc_a.rs"]
 mod p6_ustaw_trudnosc_a;
 #[path = "../p6_victory.rs"]
@@ -95,13 +103,5 @@ mod p6_wire_war_state_owner;
 mod p6_wire_war_stores;
 #[path = "../p6_wire_war_view.rs"]
 mod p6_wire_war_view;
-#[path = "../p6_zapis_era_zapisu.rs"]
-mod p6_zapis_era_zapisu;
-#[path = "../p6_zapis_erawar_counts.rs"]
-mod p6_zapis_erawar_counts;
-#[path = "../p6_zapis_loader_migrate.rs"]
-mod p6_zapis_loader_migrate;
-#[path = "../p6_zapis_migracje_generals_vectors.rs"]
-mod p6_zapis_migracje_generals_vectors;
-#[path = "../p6_zapis_migracje_planned_dedupe.rs"]
-mod p6_zapis_migracje_planned_dedupe;
+#[path = "../p6_wojna_hamulec.rs"]
+mod p6_wojna_hamulec;

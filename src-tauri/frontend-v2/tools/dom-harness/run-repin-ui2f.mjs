@@ -257,11 +257,11 @@ const DRIVER = async (sc) => {
     else if (k === 'nav') {
       const el = $$('.nav .nb.next')[0];
       if (el) el.click(); else missing.push('nav');
-      // PORT: start przechodzi przez krok podsumowania „Utwórz sesję w Rust” (web wywołuje onStart od razu) — harness klika
-      // go, żeby parametry `onStart(...)` obu stron trafiły do logu i były porównywane (inaczej mutacje wejść startu byłyby ślepe).
+      // PORT: start goes through the summary step "Utwórz grę" (the web calls onStart at once), so the harness clicks
+      // it, and the `onStart(...)` parameters of both sides reach the log and are compared (otherwise mutations of the start inputs would be blind).
       if (G.side === 'port') {
         await sleep();
-        const go = [...document.querySelectorAll('.civ-newgame .nb.next')].find((b) => b.textContent === 'Utwórz sesję w Rust');
+        const go = [...document.querySelectorAll('.civ-newgame .nb.next')].find((b) => b.textContent === 'Utwórz grę');
         if (go) go.click();
       }
     }

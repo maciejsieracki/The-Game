@@ -20,8 +20,8 @@ ng-head-civ = Choose a Civilization
 ng-head-seat2 = Seat 2 — Second Player
 ng-head-settings = Game Settings
 ng-info-aria = Information: { $text }
-ng-loading = Loading the Rust catalog…
-ng-load-error = Could not read the start data from Rust: { $message }
+ng-loading = Loading game data…
+ng-load-error = Could not read the start data from the engine: { $message }
 ng-retry = Retry reading the data
 ng-return = Back
 
@@ -41,7 +41,7 @@ ng-epoch-navhint = Epoch selected — click "Next" to choose a civilization avai
 
 # Civilization step.
 ng-civ-available-count = { $epoch } — civilizations available: { $count }
-ng-civ-none = No civilizations available in this epoch (epokaWejscia + cascade).
+ng-civ-none = No civilizations available in this epoch (era entry rule and cascade).
 ng-civ-pick-hint = Choose a civilization from the grid<br>to see its parameters and special unit.
 ng-civ-label = Civilization
 ng-civ-params = Civilization parameters
@@ -69,7 +69,10 @@ ng-matrix-status-aria = Consumer status: { $status }
 ng-matrix-explanation = { $reason } The panel shows the Normal identity only.
 ng-matrix-profile-aria = Normal civilization parameters: { $name }
 ng-matrix-title = Civilization parameters — Normal
-ng-matrix-note = { $count } indicators · median of all 15 civilizations · active by default: { $active }
+ng-matrix-note = { $count } { $countNum ->
+    [one] indicator
+   *[other] indicators
+  } · median of all 15 civilizations · active by default: { $active }
 ng-matrix-search = Search by parameter, domain or status…
 ng-matrix-search-aria = Search the civilization parameters
 ng-matrix-filter-aria = Filter the civilization parameters
@@ -121,7 +124,7 @@ ng-barbarians-hint = Density of barbarian factions on the map — independent of
 ng-unsupported-deals = Require resolving offers before ending the turn
 ng-unsupported-epoch-war = Epoch war involving the player
 ng-unsupported-auto-build = Build automation
-ng-unsupported-note = Unavailable with the Rust start: { $label }. This setting is not part of CreateSession and will not be applied to this session. The saved value stays unchanged.
+ng-unsupported-note = Unavailable in this version: { $label }. This setting will not be applied to this game. The saved value stays unchanged.
 
 # Advanced options.
 ng-adv-title = Advanced options
@@ -133,7 +136,10 @@ ng-movement-short = Short
 ng-movement-long = Long
 ng-city-limit = Founded city limit (base)
 ng-city-limit-hint = Base number of cities you can found yourself — the actual limit per epoch = base + (epoch−1)×5. Captured cities do not use the limit. Default = 10.
-ng-city-limit-opt = { $count } cities
+ng-city-limit-opt = { $count } { $countNum ->
+    [one] city
+   *[other] cities
+  }
 ng-battles = Battles
 ng-battles-hint = Automatic battle — the result without entering the battlefield. Manual and automatic battle — before each battle you choose whether to enter the battlefield or resolve it automatically.
 ng-battle-auto = Automatic battle
@@ -165,12 +171,12 @@ ng-ai-cap = The "Number of civilizations" limit ({ $cap }) is reached — raise 
 
 # Settings step footer.
 ng-preview-title = Your start (preview)
-ng-hotseat-unavailable = Hot-seat is not available in the current Rust contract
+ng-hotseat-unavailable = Hot-seat is not available in this version of the game
 ng-hotseat-add = Add a second player (hot-seat)
 ng-settings-note = City-states = cities in your cluster (Sparta, Capua…). Number of civilizations = how many factions / foreign clusters on the map. World density — under Advanced.
 
 # Summary step.
-ng-summary-title = New Rust session summary
+ng-summary-title = New game summary
 ng-sum-civ = Civilization
 ng-sum-not-selected = (not selected)
 ng-sum-epoch = Starting epoch
@@ -204,6 +210,6 @@ ng-sum-movement-short = Short (x1)
 ng-sum-movement-normal = Normal (x3)
 ng-sum-movement-long = Long (x6)
 ng-sum-as-main = { $difficulty } (as main)
-ng-sum-no-preview = Start preview is not available in the current Rust contract.
+ng-sum-no-preview = Start preview is not available in this version of the game.
 ng-start-blocked = Start blocked
-ng-create-session = Create session in Rust
+ng-create-session = Create the game

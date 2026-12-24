@@ -18,6 +18,21 @@ publish = false
 default = []
 gpu = ["dep:wgpu", "dep:pollster", "dep:png"]
 
+[lints.clippy]
+# `as_chunks` is stable since 1.88, so raising rust-version to 1.88 switches this
+# style lint on. Count with clippy 1.100.1: 23 places in the default lib build
+# (49 with --all-targets). The rewrite belongs to the renderer owners; behaviour
+# is identical.
+chunks_exact_to_as_chunks = "allow"
+
+[lints.rust]
+# Crate-wide: Cargo `[lints]` has no per-lint or per-file scope, so this silences
+# unknown lint names in every file of this crate, not only the lint above. Needed
+# because clippy older than 1.100 (the container default is 1.97) does not know
+# `clippy::chunks_exact_to_as_chunks`. Narrowing it needs `#[allow(unknown_lints)]`
+# in source files, which this change does not touch.
+unknown_lints = "allow"
+
 [dependencies]
 # Engine decision D-RR-1 = A (wgpu directly). Pinned to an exact version;
 # MSRV of wgpu 30.0.1 is 1.87; the crate declares the common port MSRV 1.88

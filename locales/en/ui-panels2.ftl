@@ -37,7 +37,10 @@ bmhd-miedzy-budynki-a-pule = between buildings and the empire pool, which is set
 bmhd-to-nie-jest-ten = This is NOT that split — it is only the spending rate of the automation itself.
 bmhd-tryb-reczny-cala-pula = Manual mode — the whole pool stays for manual work. The slider takes effect once automation is on (profile above).
 bmhd-budzet-niewydany = Unspent budget:
-bmhd-zywnosc-powstaje-tylko-na = food is produced only on tiles with citizens ({ $waitingHexes } tiles waiting for a citizen).
+bmhd-zywnosc-powstaje-tylko-na = food is produced only on tiles with citizens ({ $waitingHexes } { $waitingHexesNum ->
+    [one] tile waiting
+   *[other] tiles waiting
+  } for a citizen).
 bmhd-pracy = % of Labor
 bmhd-efekt-w-miescie = Effect in city:
 bmhd-wlasne = (own)
@@ -52,7 +55,7 @@ bmhd-p-praca-ulepszenia-reczny = (its own, independent range for this field, als
 bmhd-indywidualne-to-nie-jest = “Individual” mode). This is NOT the Labor split between buildings and the empire pool.
 bmhd-reczny-w-tym-miescie = Manual in this city — the slider takes effect once an automation profile is chosen above.
 bmhd-ulepszenia-terenu = Terrain improvements
-bmhd-technologia = Technology: «
+bmhd-technologia = Technology: “{ $techLabel }”
 bmhd-zablokowane = Locked
 bmhd-za-malo-pracy-potrzeba = Not enough Labor: need { $kosztPraca } L, you have { $pracaPool } L
 bmhd-podglad-karty-ulepszenia = Improvement card preview
@@ -139,7 +142,7 @@ pbe-wycofanie-niedostepne-to-wrog = Retreat unavailable — the enemy chose to f
 pbe-dostepny-przed-bitwa = available before the battle
 pbe-bez-wodza-lub-generala = Without a Chief or a General you can enter the battlefield, but the fight will play out automatically without individual control.
 pbe-zapisano-tura = Saved · turn
-pbe-zapis-nieudany-brak-localstora = Save failed (no localStorage?)
+pbe-zapis-nieudany-brak-localstora = Save failed (no browser storage?)
 
 # src/ui/diplomacyNegotiationModal.ts
 dnml-brak = none —
@@ -160,10 +163,10 @@ dnml-prawo-wojskowe-oplata = Military law (+ fee)
 dnml-oplata-cywilne = Civilian fee:
 dnml-wojskowe = ¤ · military:
 dnml-jednorazowo = ¤ (one-off)
-dnml-zamknij-to-okno-i = close this window and use the button “
+dnml-zamknij-to-okno-i = { $label } — close this window and use the button “{ $label }”
 dnml-na-stole-bez-koszyka = on the table (without a basket).
-dnml-umowa-wymiany-pw-zamknij = PW trade agreement — close this window and choose “Trade agreement
-dnml-dar-pw-otwiera-sie = A PW gift opens in the basket — close this window and choose “Give a gift
+dnml-umowa-wymiany-pw-zamknij = PW trade agreement — close this window and choose “Trade agreement”
+dnml-dar-pw-otwiera-sie = A PW gift opens in the basket — close this window and choose “Give a gift”
 dnml-brak-technologii-do-sprzedazy = No technology to sell (the ENGINE provides the list).
 dnml-technologia = Technology
 dnml-cena = Price ¤
@@ -189,8 +192,14 @@ dnml-uzyj-koszyka-wymiany-zamiast = Use the trade basket instead of this form
 
 # src/ui/diplomacyDealDisplay.ts
 dddy-na-ture = per turn
-dddy-lacznie-turns-przez-turns2 = { $turns } ¤ in total over { $turns2 } turns
-dddy-lacznie-turns-label-przez = { $turns } { $label } in total over { $turns2 } turns
+dddy-lacznie-turns-przez-turns2 = { $turns } ¤ in total over { $turns2 } { $turns2Num ->
+    [one] turn
+   *[other] turns
+  }
+dddy-lacznie-turns-label-przez = { $turns } { $label } in total over { $turns2 } { $turns2Num ->
+    [one] turn
+   *[other] turns
+  }
 dddy-dostep = access:
 dddy-nieaktualne = (outdated)
 dddy-dostep-do-zloza = access to deposit:
@@ -203,7 +212,10 @@ dddy-baza-basepw = (base { $basePw })
 dddy-punkty-wymiany-po-korekcie = Exchange points after the Relations adjustment
 dddy-chcemy-w-zamian = We want in return
 dddy-w-zamian-prosza = They ask in return
-dddy-wymiana-co-ture-przez = Exchange every turn for { $turns } turns
+dddy-wymiana-co-ture-przez = Exchange every turn for { $turns } { $turnsNum ->
+    [one] turn
+   *[other] turns
+  }
 dddy-wymiana-co-ture = Exchange every turn
 
 # src/ui/scienceHubHud.ts
@@ -238,7 +250,7 @@ shhd-drzewo-technologii = Technology tree
 shhd-mozesz-wybrac = You can choose
 shhd-brak-dostepnych-technologii-w = No technologies available in this age — research the required tech or open the tree.
 shhd-wkrotce-zablokowane = Coming soon · locked
-shhd-klik-odblokowanej-technologii = Click an unlocked technology = add it to the research plan. The “Card
+shhd-klik-odblokowanej-technologii = Click an unlocked technology = add it to the research plan. The “Card”
 shhd-podglad-karty-technologii-esc = = technology card preview. Esc closes the card/hub.
 shhd-odblok = Unlocks:
 shhd-pozycja = Position

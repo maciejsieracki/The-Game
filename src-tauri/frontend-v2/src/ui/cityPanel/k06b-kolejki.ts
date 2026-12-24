@@ -209,7 +209,7 @@ export function appendBuildQueueSection(
       if (cumEta !== null) {
         etaEl.textContent = `${t('k06b-kolejki-gotowy-za')}${cumEta} ${tury(cumEta)}`;
         etaEl.title =
-          `${t('k06b-kolejki-szacunek-przy-pracabudynki-pra', { pracaBudynki: String(pracaBudynki) })}` +
+          `${t('k06b-kolejki-szacunek-przy-pracabudynki-pra', { pracaBudynki: String(pracaBudynki), pracaBudynkiNum: pracaBudynki })}` +
           (ownEta !== null && ownEta !== cumEta ? ` · ${t('k06b-kolejki-sam-budynek')}${ownEta} ${tury(ownEta)}` : '');
       } else if (ownEta !== null) {
         etaEl.textContent = `~${ownEta} ${tury(ownEta)}`;
@@ -217,7 +217,7 @@ export function appendBuildQueueSection(
         etaEl.title =
           prod.wstrzymana === true
             ? `${t('k06b-kolejki-budynek-owneta-owneta2-po', { ownEta: String(ownEta), ownEta2: String(tury(ownEta)) })}`
-            : `${t('k06b-kolejki-sam-budynek-owneta-owneta2', { ownEta: String(ownEta), ownEta2: String(tury(ownEta)), pracaBudynki: String(pracaBudynki) })}`;
+            : `${t('k06b-kolejki-sam-budynek-owneta-owneta2', { ownEta: String(ownEta), ownEta2: String(tury(ownEta)), pracaBudynki: String(pracaBudynki), pracaBudynkiNum: pracaBudynki })}`;
       } else {
         etaEl.textContent = t('k06b-kolejki-brak-pracy');
         etaEl.classList.add('muted-eta');
@@ -246,7 +246,7 @@ export function appendBuildQueueSection(
       const promote = el('button', 'btn btn-sm', '⇈');
       promote.style.cssText = 'padding:0 0.35em;';
       promote.title =
-        `${t('k06b-kolejki-ustaw-jako-aktualnie-budowane')}${front.nazwa}" ` +
+        `${t('k06b-kolejki-ustaw-jako-aktualnie-budowane', { nazwa: String(front.nazwa) })} ` +
         `${t('k06b-kolejki-zebrana-praca-nazwa-postep', { nazwa: String(front.nazwa), postep: String(Math.round(prod.postep)), koszt: String(front.koszt) })} ` +
         `${t('k06b-kolejki-gdy-ten-element-ponownie')}`;
       promote.addEventListener('click', () => { setProd(city.id, promoteToFront(getProd(city.id), idx)); rerender(); });
@@ -254,7 +254,7 @@ export function appendBuildQueueSection(
       up.style.cssText = 'padding:0 0.35em;';
       (up as HTMLButtonElement).disabled = false;
       up.title = idx === 1
-        ? `${t('k06b-kolejki-ustaw-jako-aktualnie-budowane')}${front.nazwa}"`
+        ? `${t('k06b-kolejki-ustaw-jako-aktualnie-budowane', { nazwa: String(front.nazwa) })}`
         : t('k06b-kolejki-przesun-w-gore-kolejki');
       up.addEventListener('click', () => {
         if (idx === 1) { setProd(city.id, promoteToFront(getProd(city.id), idx)); }

@@ -19,6 +19,7 @@ import type { CityView } from './k01b-t';
 import { cityFoodSplit } from './k03-model';
 import { clampedGrowthBreakdown } from './k01b-r';
 import { formatManpowerK } from './k03-cards';
+import { pluralCountSelector } from '../pluralCountSelector';
 import { formatWyzwienieLabelK, WYZYWIENIE_SKALA, resolveCityHealthK } from './k04c-model';
 import { t } from '../../i18n'; // i18n-overlay
 
@@ -136,7 +137,7 @@ export function buildTopBarLudnoscDetailCardK(i: LudnoscCardInputK): HTMLDivElem
   appendDetailSection(card, t('k04d-zycie-co-widzisz-na-pasku-2'));
   const g0 = appendDetailGrid(card);
   gridDetailRow(g0, /*q'*/`${t('k04d-zycie-duza-liczba')} 👥`, `${i.population} — ${t('k04d-zycie-obywatele-sloty-tego-miasta')}`);
-  gridDetailRow(g0, t('k04d-zycie-ludnosc-absolutna'), `${t('k04d-zycie-osobrazem-osob', { osobRazem: String(formatManpowerK(osobRazem)) })}`);
+  gridDetailRow(g0, t('k04d-zycie-ludnosc-absolutna'), `${t('k04d-zycie-osobrazem-osob', { osobRazem: String(formatManpowerK(osobRazem)), osobRazemNum: pluralCountSelector(osobRazem, formatManpowerK(osobRazem)) })}`);
   gridDetailRow(g0, t('k04d-zycie-epoka'), String(i.epoka));
   gridDetailRow(g0, t('k04d-zycie-wzrost'), bd ? `${bd.total}%` : '—');
 
@@ -161,7 +162,7 @@ export function buildTopBarLudnoscDetailCardK(i: LudnoscCardInputK): HTMLDivElem
     // C-039 / P-WZROSTPROCENT-SUROWY-POZIOM: przycięty bilans (foodSplit.total), nie surowy bilansLokalny.
     gridDetailRow(g1, t('k04d-zycie-bilans-zywnosci'), `${signed(foodSplit.total)} 🍞/t`);
     if (view.atPopCap) {
-      gridDetailRow(g1, t('k04d-zycie-limit'), `${t('k04d-zycie-max-popcapaktualny-mieszkancow', { popCapAktualny: String(view.popCapAktualny) })}`);
+      gridDetailRow(g1, t('k04d-zycie-limit'), `${t('k04d-zycie-max-popcapaktualny-mieszkancow', { popCapAktualny: String(view.popCapAktualny), popCapAktualnyNum: view.popCapAktualny })}`);
     }
   }
 

@@ -5,10 +5,11 @@
 //! `:32352-32719`): [`ClickTracker`] tells a click from a drag, [`click_order`]
 //! walks the branches of the handler in their order and gives the engine
 //! command of the branch that applies. An own city with units asks `main` for
-//! the choice "city or unit?" ([`super::city_pick`]). Branches that only open
-//! another web dialog (city panel, attack choice, declaration of war, foreign
-//! city / unit) or show a hint give no command: the window has neither. The
-//! full list of branches is in `tabela-klik.md` of the topic run.
+//! the choice "city or unit?" ([`super::city_pick`]), a foreign city with a
+//! wall for "besiege or storm?" ([`super::city_attack`]). Branches that only
+//! open another web dialog (city panel, declaration of war, foreign city /
+//! unit) or show a hint give no command: the window has neither. The full list
+//! of branches is in `tabela-klik.md` of the topic run.
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -34,6 +35,7 @@ use civ_renderer::pick::hex::HexCoord;
 use civ_view_model::FogState;
 
 use super::camera::{CameraRig, WindowInput};
+use super::city_attack::{has_wall, CityAttack};
 use super::city_pick::CityPick;
 use super::plate_pick::map_target;
 use super::scene::SessionScene;
@@ -51,6 +53,16 @@ pub struct MapClick {
     pub drag: bool,
 }
 
+/// What a button does over the map.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum MapMouse {
+    /// The page got a `pointerdown`, of any button. In the web it closes the
+    /// side lists before the map sees it (`ui/hudPanelDismiss.ts:17-31`).
+    Press,
+    /// A left release (`mouseup`).
+    Release(MapClick),
+}
+
 /// `mouseDownX` / `mouseDownY` (`main.ts:32205-32216`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ClickTracker {
@@ -58,20 +70,21 @@ pub struct ClickTracker {
 }
 
 impl ClickTracker {
-    /// Follows the button inputs; `Some` for a left release. A release with no
-    /// press seen by the map is nothing: the press was outside the window, was
-    /// cancelled, or a battle covered the map (`covered`) at either end.
+    /// Follows the button inputs; `Some` for a press and a left release. A
+    /// release with no press seen by the map is nothing: the press was outside
+    /// the window, was cancelled, or a battle covered the map (`covered`) at
+    /// either end. A press on the battle is nothing either.
     pub fn on_input(
         &mut self,
         input: &WindowInput,
         rig: &CameraRig,
         covered: bool,
-    ) -> Option<MapClick> {
+    ) -> Option<MapMouse> {
         match *input {
             // Any button: the web `mousedown` does not check it.
             WindowInput::MouseDown { x, y, .. } => {
                 self.down = (!covered).then(|| rig.css_point(x, y));
-                None
+                self.down.map(|_| MapMouse::Press)
             }
             WindowInput::MouseRelease { button, x, y } => {
                 let (dx, dy) = self.down.take()?;
@@ -80,7 +93,7 @@ impl ClickTracker {
                 }
                 let (x, y) = rig.css_point(x, y);
                 let drag = (x - dx).hypot(y - dy) >= DRAG_THRESHOLD_PX;
-                Some(MapClick { x, y, drag })
+                Some(MapMouse::Release(MapClick { x, y, drag }))
             }
             WindowInput::MouseUp => {
                 self.down = None;
@@ -103,6 +116,12 @@ pub enum ClickOrder<'a> {
         /// Their representative.
         unit_id: u64,
     },
+    /// `showCityAttackChoice` (`main.ts:32524-32531`).
+    CityAttack {
+        city: &'a PlayableCity,
+        /// The unit that storms (`ctx.atakujacy`).
+        attacker: u64,
+    },
 }
 
 /// What a click did.
@@ -117,6 +136,8 @@ pub enum ClickEffect {
     },
     /// The player has to choose between the city and its units.
     CityPick(Box<CityPick>),
+    /// The player has to choose how to attack a city; nothing has changed.
+    CityAttack(Box<CityAttack>),
 }
 
 /// Runs a click against the engine of `scene` under one engine lock, so the
@@ -172,7 +193,7 @@ pub fn run_click(
             unit_id,
         }) => {
             let (city, generation) = (city.clone(), scene.generation());
-            let number = (pick_id, generation, adapter.state().turn);
+            let number = (pick_id, generation);
             // The shown frame may be older than the state.
             let get = EngineCommand::GetRenderFrame {
                 seat: None,
@@ -187,6 +208,10 @@ pub fn run_click(
             let pick = CityPick::new(number, &city, unit_ids, unit_id, &frame.0)
                 .ok_or_else(|| "city pick: a unit is missing in the frame".to_owned())?;
             return Ok(ClickEffect::CityPick(Box::new(pick)));
+        }
+        Some(ClickOrder::CityAttack { city, attacker }) => {
+            let attack = CityAttack::new(adapter.state(), city, attacker, scene.generation());
+            return Ok(attack.map_or(ClickEffect::None, |a| ClickEffect::CityAttack(Box::new(a))));
         }
     };
     let moves = |e: &EngineBridge<CivEngineAdapter>| e.adapter().last_player_move().map(|m| m.seq);
@@ -250,9 +275,17 @@ pub fn click_order<'a>(
             Some(selected) => selected.march(hit, None),
             None => return board.city_pick(city, hit),
         },
-        Some(city) => board
-            .own_unit_selected()?
-            .foreign_city(hit, state.oblegane.contains(&city.id)),
+        Some(city) => {
+            if !visible(hit) {
+                return None;
+            }
+            let selected = board.own_unit_selected();
+            if let Some(attacker) = board.attacker(city, selected.as_ref().map(|s| s.unit)) {
+                return board.city_attack(city, attacker);
+            }
+            let selected = selected?;
+            selected.march(selected.hex_next_to(hit)?, None)
+        }
         None => board.open_hex(hit),
     };
     command.map(command_order)
@@ -392,6 +425,70 @@ impl<'a> Board<'a> {
         })
     }
 
+    /// The unit that attacks the foreign `city` (`isMilitaryAction` of
+    /// `resolveEnemyCityClick`, `map-attack-city.ts:106-190`) with the own unit
+    /// `selected`; `None` = no attack: the selected unit marches to the
+    /// cheapest hex next to the city (`main.ts:32601-32603`). A stack here is
+    /// all units of one owner on one hex, none of them embarked.
+    fn attacker(
+        &self,
+        city: &PlayableCity,
+        selected: Option<&RuchJednostka>,
+    ) -> Option<&RuchJednostka> {
+        let (q, r) = klucz_of(city.position);
+        let next_to = |u: &RuchJednostka| hex_distance(u.q, u.r, q, r) == 1;
+        let fit = |u: &&RuchJednostka| u.ruch_left > 0.0 && !is_civilian(u);
+        // `siege_panel`: the first unit of another owner next to a besieged city.
+        if self.state.oblegane.contains(&city.id) {
+            let mut units = self.units.iter();
+            let foreign = |u: &RuchJednostka| u64::try_from(u.owner_id) != Ok(city.owner_id.get());
+            let besieger = units.find(|u| next_to(u) && foreign(u));
+            if besieger.is_some() {
+                return besieger;
+            }
+        }
+        let army: Vec<&RuchJednostka> = match selected {
+            Some(unit) if !next_to(unit) => return None,
+            Some(unit) => player_stack_at(&self.units, unit),
+            None => self
+                .units
+                .iter()
+                .filter(|u| self.mine(u) && next_to(u))
+                .collect(),
+        };
+        let army: Vec<&RuchJednostka> = army.into_iter().filter(fit).collect();
+        if let Some(unit) = selected {
+            if is_civilian(unit) {
+                // `armyLeaderForSelection`: the army of a selected scout attacks.
+                return strongest(&army);
+            }
+            if let Some(own) = army.iter().copied().find(|u| u.id == unit.id) {
+                return Some(own);
+            }
+        }
+        // The only one that can (`resolveAttacker`).
+        army.first().copied().filter(|_| army.len() == 1)
+    }
+
+    /// An attack on a foreign city (`isMilitaryAction`, `:32594-32600`): the
+    /// choice needs a war (without one the web asks about it first,
+    /// `withPlayerWarConsent`) and a wall (without it the web opens the
+    /// pre-battle window or takes the city); neither exists here, so nothing.
+    /// The siege of another player is nothing too: in the web it is a panel
+    /// whose storm button is off (`siegeMapPanel.ts`, `playerCanStorm`). The
+    /// player's own siege has only that panel in the web; its data is not in
+    /// the engine, so its storm goes through the same choice.
+    fn city_attack<'s>(
+        &self,
+        city: &'s PlayableCity,
+        attacker: &RuchJednostka,
+    ) -> Option<ClickOrder<'s>> {
+        let owner = i64::try_from(city.owner_id.get()).ok()?;
+        let open = self.mine(attacker) && self.at_war_with(owner) && has_wall(self.state, city);
+        let attacker = unit_id(attacker)?;
+        open.then_some(ClickOrder::CityAttack { city, attacker })
+    }
+
     /// A hex without a city (`:32671-32718`).
     fn open_hex(&self, hit: HexCoord) -> Option<EngineCommand> {
         let stack: Vec<&RuchJednostka> = self
@@ -464,51 +561,6 @@ impl Selected<'_> {
         self.march(hit, unit_id(target))
     }
 
-    /// A foreign city (`:32578-32604`): an attack (`resolveEnemyCityClick`)
-    /// needs a web window and sends nothing, otherwise the unit marches to
-    /// the cheapest hex next to the city.
-    fn foreign_city(&self, city: HexCoord, besieged: bool) -> Option<EngineCommand> {
-        if !(self.board.visible)(city) || self.attacks_city(city, besieged) {
-            return None;
-        }
-        self.march(self.hex_next_to(city)?, None)
-    }
-
-    /// `isMilitaryAction` of `resolveEnemyCityClick`
-    /// (`map-attack-city.ts:106-190`) for the selected unit. A stack here is
-    /// all units of one owner on one hex, none of them embarked.
-    fn attacks_city(&self, city: HexCoord, besieged: bool) -> bool {
-        let next_to = |u: &RuchJednostka| hex_distance(u.q, u.r, city.q, city.r) == 1;
-        let owner_at_city = |u: &RuchJednostka| {
-            let home = self.board.state.cities.iter();
-            home.filter(|c| klucz_of(c.position) == (city.q, city.r))
-                .any(|c| u64::try_from(u.owner_id) == Ok(c.owner_id.get()))
-        };
-        // `siege_panel`: any unit of another owner next to a besieged city.
-        if besieged
-            && self
-                .board
-                .units
-                .iter()
-                .any(|u| next_to(u) && !owner_at_city(u))
-        {
-            return true;
-        }
-        if !next_to(self.unit) {
-            return false;
-        }
-        let fit: Vec<&RuchJednostka> = player_stack_at(&self.board.units, self.unit)
-            .into_iter()
-            .filter(|u| u.ruch_left > 0.0 && !is_civilian(u))
-            .collect();
-        if is_civilian(self.unit) {
-            // `armyLeaderForSelection`: the army of a selected scout attacks.
-            return !fit.is_empty();
-        }
-        // The unit itself, or the only one of its stack that can (`resolveAttacker`).
-        fit.iter().any(|u| u.id == self.unit.id) || fit.len() == 1
-    }
-
     /// `pickMarchHexAdjacentToCity` (`:13332-13350`).
     fn hex_next_to(&self, city: HexCoord) -> Option<HexCoord> {
         let state = self.board.state;
@@ -541,18 +593,22 @@ impl Selected<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::panic::{catch_unwind, resume_unwind, AssertUnwindSafe};
+    use std::slice::from_ref;
     use std::sync::mpsc::{self, Receiver};
     use std::sync::{Arc, Mutex};
 
     use serde_json::{json, Value};
 
     use crate::bridge::BridgeResponse;
-    use crate::gpu3d::city_pick::{answer, FromMain, ToMain};
+    use crate::gpu3d::city_pick::{answer, FromMain, CITY_PICK_EVENT};
     use crate::gpu3d::pacing::{FramePlan, LoopCmd, LoopState};
     use crate::gpu3d::runtime::{
-        handle_cmd, test_battle, test_draw_is_fresh, test_move_anim, test_open_battle,
-        test_reload_world, test_scene, test_to_main, test_world, tick_frame, LoopStats, World,
+        handle_cmd, send_to_main, test_battle, test_draw_is_fresh, test_move_anim,
+        test_open_battle, test_reload, test_reload_world, test_scene, test_to_main, test_world,
+        tick_frame, LastEvents, LoopStats, World,
     };
+    use crate::gpu3d::state_event::{MainEvent, PRESS_EVENT, STATE_EVENT};
     use crate::gpu3d::surface::SurfacePhase;
     use crate::gpu3d::window_keys::MapKey;
     use crate::gpu3d::{parse_input, Gpu3dHandle, SurfaceSlot, UI_WINDOW_LABEL, WINDOW_LABEL};
@@ -654,6 +710,10 @@ mod tests {
         world: World,
         dpr: f64,
         now: f64,
+        /// Seconds between two iterations of the loop.
+        dt: f64,
+        /// Events for `main` no test has read yet: name and payload.
+        sent: Vec<(&'static str, Value)>,
     }
 
     impl Window {
@@ -689,6 +749,8 @@ mod tests {
                 world,
                 dpr,
                 now: 0.0,
+                dt: 0.05,
+                sent: Vec::new(),
             }
         }
 
@@ -802,7 +864,7 @@ mod tests {
 
         /// One iteration of the loop up to the plan of the frame.
         fn tick(&mut self) {
-            let dt = 0.05;
+            let dt = self.dt;
             self.now += dt;
             self.drain();
             let (world, rig, state) = (&mut self.world, &mut self.rig, &mut self.state);
@@ -837,11 +899,26 @@ mod tests {
             self.frame()
         }
 
-        /// What the loop sends to `main`.
+        /// The unread events `name` which the loop sends to `main`.
+        fn sent(&mut self, name: &str) -> Vec<Value> {
+            for event in test_to_main(&mut self.world, &self.handle.stats().city_pick) {
+                let payload = serde_json::to_value(&event).expect("event");
+                self.sent.push((event.name(), payload));
+            }
+            let all = std::mem::take(&mut self.sent);
+            let (wanted, rest) = all.into_iter().partition(|(n, _)| *n == name);
+            self.sent = rest;
+            wanted.into_iter().map(|(_, payload)| payload).collect()
+        }
+
+        /// The questions "city or unit?".
         fn events(&mut self) -> Vec<Value> {
-            let events = test_to_main(&mut self.world, &self.handle.stats().city_pick);
-            let json = |e: &ToMain| serde_json::to_value(e).expect("event");
-            events.iter().map(json).collect()
+            self.sent(CITY_PICK_EVENT)
+        }
+
+        /// The events about a changed game.
+        fn state_events(&mut self) -> Vec<Value> {
+            self.sent(STATE_EVENT)
         }
 
         /// `main` answers through the command; the window that comes to front.
@@ -866,10 +943,24 @@ mod tests {
             panic!("the glide never ends");
         }
 
+        /// The same in a window that draws nothing.
+        fn end_glide_without_frames(&mut self) {
+            for _ in 0..200 {
+                if !self.gliding() {
+                    return;
+                }
+                self.tick();
+                assert_eq!(self.state.plan(), FramePlan::Idle);
+            }
+            panic!("the glide never ends");
+        }
+
         /// The click changed nothing: same game, no reload, no glide.
         fn refuses(&mut self, hex: (i32, i32), what: &str) {
             let before = self.read(PlayableState::clone);
+            self.state_events();
             let plan = self.click(hex);
+            assert_eq!(self.state_events(), [] as [Value; 0], "{what}");
             let after = self.read(PlayableState::clone);
             assert!(before == after, "{what}: the state changed");
             assert_eq!(plan, FramePlan::Present, "{what}");
@@ -1372,7 +1463,7 @@ mod tests {
         let mut frame = frame.clone();
         let city = w.read(|s| s.cities[0].clone());
         let percent = |frame: &_| {
-            let pick = CityPick::new((1, 1, 1), &city, vec![SCOUT, WARRIOR], WARRIOR, frame);
+            let pick = CityPick::new((1, 1), &city, vec![SCOUT, WARRIOR], WARRIOR, frame);
             pick.expect("pick").unit_health_percent
         };
         assert_eq!(percent(&frame), Some(hp));
@@ -1479,6 +1570,29 @@ mod tests {
         assert_eq!(number(&w.events(), "open"), third + 1);
     }
 
+    /// N under the choice: the turn ends, the choice stays (web `advanceSeat`,
+    /// `main.ts:43815`, never closes it) and the unit is there to be selected.
+    #[test]
+    fn an_end_of_turn_leaves_the_city_pick_open() {
+        let mut w = Window::load(&save(), 1.0);
+        w.click(ROME);
+        let pick = w.events().remove(0)["pick"].take();
+        let turn = w.read(|s| s.turn);
+        let r = send(&w.engine, EngineCommand::AdvanceTurn);
+        let generation = r.session_generation.expect("generation");
+        w.handle.send(LoopCmd::SessionChanged { generation });
+        assert!(reloaded(w.frame()));
+        assert_eq!(w.read(|s| s.turn), turn + 1);
+        assert_eq!(pick["sessionGeneration"], json!(generation), "same game");
+        assert_eq!(w.events(), [] as [Value; 0]);
+        assert!(w.handle.stats().city_pick.is_open());
+
+        let closed = json!({ "kind": "cityPickClosed", "id": pick["id"], "focusMap": true });
+        assert_eq!(w.answer(&closed), Some(WINDOW_LABEL));
+        w.select(pick["unitId"].as_u64().expect("unit"));
+        assert!(reloaded(w.click((128, 62))), "it marches");
+    }
+
     /// No question: an empty city, a selected unit (it marches), the open
     /// city panel, a unit on the move, a drag, a picture of a replaced game.
     #[test]
@@ -1516,5 +1630,589 @@ mod tests {
         w.gesture("click");
         w.drain();
         assert_eq!(w.events(), NONE, "a click on the old picture");
+    }
+
+    /// `testdata/state-event.json`: a game played from both windows. The node
+    /// test `main.mapState.test.mjs` gives `events` to the real `main.ts`,
+    /// serves `state` as the engine and checks the minimap and the army list.
+    #[derive(serde::Deserialize)]
+    struct GameStep {
+        name: String,
+        #[serde(rename = "do")]
+        action: GameAction,
+        /// Payloads of [`STATE_EVENT`].
+        events: Vec<Value>,
+        /// A march: they come when the figure has arrived.
+        #[serde(default)]
+        arrives: bool,
+        /// The own part of the state after the step.
+        state: Value,
+    }
+
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    enum GameAction {
+        /// A gesture of `testdata/map-click.json` on a hex, `None` = off the map.
+        Gesture(String, Option<(i32, i32)>),
+        /// `gpu3d_input` payloads: the window that sends them and the inputs.
+        Input(String, Vec<Value>),
+        /// A command of `main` (`engine_command`, then `notify_state_changed`).
+        Main(Box<EngineCommand>),
+    }
+
+    /// The units, cities and marches of the player in `state`.
+    fn own_part(state: &PlayableState) -> Value {
+        let me = PlayerId::new(1);
+        let units = state.units.iter().filter(|u| u.owner_id == me);
+        let cities = state.cities.iter().filter(|c| c.owner_id == me);
+        let marches = state.planned_marches.iter();
+        json!({
+            "selectedUnitId": state.selected_unit_id,
+            "units": units.map(|u| json!({
+                "id": u.id.get(), "hex": klucz_of(u.position), "movement": u.movement,
+            })).collect::<Vec<_>>(),
+            "cities": cities.map(|c| json!({
+                "id": c.id.get(), "name": c.name, "hex": klucz_of(c.position),
+            })).collect::<Vec<_>>(),
+            "marches": marches.map(|m| json!({
+                "unitId": m.unit_id.get(), "to": [m.dest_q, m.dest_r],
+            })).collect::<Vec<_>>(),
+        })
+    }
+
+    /// One event for each accepted order of this window (for a march when it
+    /// has arrived), none for a refused
+    /// click, hover, the camera, the choice "city or unit?" and the commands
+    /// of `main`.
+    #[test]
+    fn every_order_of_the_window_tells_main_once() {
+        let steps: Vec<GameStep> =
+            serde_json::from_str(include_str!("testdata/state-event.json")).expect("fixture");
+        let engine = new_engine();
+        let params = Default::default();
+        let r = send(&engine, EngineCommand::CreateSession { params });
+        let generation = r.session_generation.expect("generation");
+        let mut w = Window::open(engine, generation, 1.0);
+        let mut told = 0;
+        for GameStep {
+            name,
+            action,
+            mut events,
+            arrives,
+            state,
+        } in steps
+        {
+            match action {
+                GameAction::Gesture(gesture, hex) => {
+                    match hex {
+                        Some(hex) => w.aim(hex),
+                        None => w.aim_off_map(),
+                    }
+                    w.gesture(&gesture);
+                }
+                GameAction::Input(sender, inputs) => {
+                    for payload in inputs {
+                        let input = parse_input(&sender, payload.clone()).expect("payload");
+                        w.handle.send_input(input);
+                    }
+                }
+                GameAction::Main(command) => {
+                    let r = send(&w.engine, *command);
+                    let generation = r.session_generation.expect("generation");
+                    w.handle.send(LoopCmd::SessionChanged { generation });
+                }
+            }
+            // The number of the session is the only value of the test run.
+            for event in &mut events {
+                event["sessionGeneration"] = json!(generation);
+            }
+            told += events.len();
+            w.drain();
+            let (now, later) = if arrives {
+                (Vec::new(), events)
+            } else {
+                (events, Vec::new())
+            };
+            assert_eq!(w.state_events(), now, "{name}");
+            assert_eq!(w.read(own_part), state, "{name}");
+            // The reload and quiet frames after the glide tell nothing.
+            w.frame();
+            assert_eq!(w.gliding(), arrives, "{name}");
+            assert_eq!(w.state_events(), [] as [Value; 0], "{name}: loaded");
+            w.end_glide();
+            assert_eq!(w.state_events(), later, "{name}: arrived");
+            w.frame();
+            assert_eq!(w.state_events(), [] as [Value; 0], "{name}: later");
+        }
+        assert!(told >= 6, "the fixture plays too little: {told}");
+    }
+
+    /// Each order in a quick series has its own event, also when the window
+    /// draws no frame between them.
+    #[test]
+    fn a_series_of_orders_tells_main_once_each() {
+        let a = (128, 60);
+        let mut w = Window::with(&[(WARRIOR, a)]);
+        let event = json!({ "sessionGeneration": test_scene(&w.world).generation() });
+        w.aim(a);
+        w.gesture("click");
+        w.handle.send(LoopCmd::Input(WindowInput::KeyDown {
+            key: "Escape".into(),
+        }));
+        w.gesture("click");
+        w.drain();
+        assert_eq!(w.selected(), Some(WARRIOR));
+        assert_eq!(w.state_events(), [event.clone(), event.clone(), event]);
+    }
+
+    /// `main` has loaded a game and selected a unit in it, the window still
+    /// shows the old one: Escape clears that selection, the event names the
+    /// loaded game, not the shown one.
+    #[test]
+    fn escape_before_the_reload_names_the_game_it_has_changed() {
+        let mut w = Window::load(&save(), 1.0);
+        let shown = test_scene(&w.world).generation();
+        let text = save().to_string();
+        let r = send(&w.engine, EngineCommand::LoadGame { save: text });
+        let loaded = r.session_generation.expect("generation");
+        assert_ne!(shown, loaded);
+        send(&w.engine, EngineCommand::SelectUnit { unit_id: WARRIOR });
+        let escape = LoopCmd::Input(WindowInput::KeyDown {
+            key: "Escape".into(),
+        });
+        // The picture of the old game cannot be refreshed: only a report.
+        let (world, rig, state) = (&mut w.world, &mut w.rig, &mut w.state);
+        handle_cmd(state, world, rig, &w.engine, escape, |_| {});
+        assert_eq!(w.selected(), None);
+        assert_eq!(w.state_events(), [json!({ "sessionGeneration": loaded })]);
+    }
+
+    /// A lost event about the game does not close the choice "city or unit?"
+    /// of the player; a lost choice frees the map.
+    #[test]
+    fn only_a_lost_question_frees_the_map() {
+        for (lost, open) in [(STATE_EVENT, true), (CITY_PICK_EVENT, false)] {
+            let mut w = Window::load(&save(), 1.0);
+            w.select(WARRIOR);
+            // Escape, then a click on the city, before the events are sent.
+            w.handle.send(LoopCmd::Input(WindowInput::KeyDown {
+                key: "Escape".into(),
+            }));
+            w.aim(ROME);
+            w.gesture("click");
+            w.drain();
+            send_to_main(&mut w.world, &|event| event.name() != lost);
+            assert_eq!(w.handle.stats().city_pick.is_open(), open, "{lost}");
+        }
+    }
+
+    /// `testdata/map-press.json`: what a gesture on the map tells `main`. The
+    /// node test `main.mapState.test.mjs` gives the events to the real
+    /// `main.ts` with an open army list. `closes` = the web closes the list.
+    #[derive(serde::Deserialize)]
+    struct PressCase {
+        name: String,
+        #[serde(default)]
+        units: Vec<(u64, (i32, i32))>,
+        select: Option<u64>,
+        /// What happens before the gesture; its events do not count.
+        #[serde(default)]
+        before: String,
+        /// The hex under the cursor, `None` = off the map.
+        hex: Option<(i32, i32)>,
+        gesture: Option<String>,
+        #[serde(default)]
+        inputs: Vec<Value>,
+        closes: bool,
+        /// `press`, `state`, or the kind of a [`CITY_PICK_EVENT`].
+        events: Vec<String>,
+        /// What a march tells when it has arrived.
+        #[serde(default)]
+        later: Vec<String>,
+    }
+
+    impl Window {
+        /// All unread events in their order, with the session of the first two kinds.
+        fn all_events(&mut self) -> Vec<(String, Option<u64>)> {
+            assert!(self.sent.is_empty());
+            let events = test_to_main(&mut self.world, &self.handle.stats().city_pick);
+            let named = events.iter().map(|event| {
+                let payload = serde_json::to_value(event).expect("event");
+                let name = match event.name() {
+                    PRESS_EVENT => "press",
+                    STATE_EVENT => "state",
+                    _ => payload["kind"].as_str().expect("kind"),
+                };
+                (name.to_owned(), payload["sessionGeneration"].as_u64())
+            });
+            named.collect()
+        }
+    }
+
+    /// Every press on the map tells `main`, before the event of the order and
+    /// also when there is no order; nothing else does.
+    #[test]
+    fn every_press_on_the_map_tells_main_to_close_its_lists() {
+        let cases: Vec<PressCase> =
+            serde_json::from_str(include_str!("testdata/map-press.json")).expect("fixture");
+        for case in cases {
+            let name = &case.name;
+            let mut w = if case.before == "new game" {
+                let engine = new_engine();
+                let params = Default::default();
+                let r = send(&engine, EngineCommand::CreateSession { params });
+                Window::open(engine, r.session_generation.expect("generation"), 1.0)
+            } else {
+                Window::with(&case.units)
+            };
+            if let Some(unit) = case.select {
+                w.select(unit);
+            }
+            match case.before.as_str() {
+                "" | "new game" => {}
+                "pick" => assert_eq!(w.click(ROME), FramePlan::Present),
+                "march" => {
+                    assert!(reloaded(w.click((130, 60))));
+                    assert!(w.gliding());
+                }
+                "panel" => {
+                    w.rig.apply(&WindowInput::SaveFocus);
+                }
+                "battle" => {
+                    test_open_battle(&mut w.world, &battle());
+                    w.tick();
+                }
+                other => panic!("{other}"),
+            }
+            w.all_events();
+            match case.hex {
+                Some(hex) => w.aim(hex),
+                None => w.aim_off_map(),
+            }
+            if let Some(gesture) = &case.gesture {
+                w.gesture(gesture);
+            }
+            for payload in &case.inputs {
+                w.page(payload);
+            }
+            w.drain();
+            let told = w.all_events();
+            let names: Vec<_> = told.iter().map(|(n, _)| n.clone()).collect();
+            assert_eq!(names, case.events, "{name}");
+            assert_eq!(names.iter().any(|n| n == "press"), case.closes, "{name}");
+            let shown = test_scene(&w.world).generation();
+            for (event, session) in told {
+                let named = matches!(event.as_str(), "press" | "state");
+                assert_eq!(session, named.then_some(shown), "{name}: {event}");
+            }
+            // The frames after it tell only of a march that is over.
+            w.frame();
+            w.end_glide();
+            w.frame();
+            let told = w.all_events();
+            let names: Vec<_> = told.iter().map(|(n, _)| n.clone()).collect();
+            assert_eq!(names, case.later, "{name}: later");
+            assert!(told.iter().all(|t| t.1 == Some(shown)), "{name}: later");
+        }
+    }
+
+    /// The press is told while the button is still down, also with the engine
+    /// busy; on the picture of a replaced game it names that game.
+    #[test]
+    fn a_press_asks_no_engine_and_names_the_shown_game() {
+        let mut w = Window::load(&save(), 1.0);
+        let shown = test_scene(&w.world).generation();
+        let engine = Arc::clone(&w.engine);
+        let busy = engine.lock().expect("engine lock");
+        w.gesture("press");
+        w.drain();
+        assert_eq!(w.all_events(), [("press".to_owned(), Some(shown))]);
+        drop(busy);
+        let text = save().to_string();
+        let r = send(&w.engine, EngineCommand::LoadGame { save: text });
+        assert_ne!(r.session_generation, Some(shown));
+        w.gesture("click");
+        w.drain();
+        assert_eq!(w.all_events(), [("press".to_owned(), Some(shown))]);
+    }
+
+    /// `testdata/arrival.json`: marches ordered with the mouse. The node test
+    /// `main.mapState.test.mjs` serves `from` and `to` as the states of the
+    /// engine, gives the events to the real `main.ts` and checks that the
+    /// minimap and the army list change with them and not before.
+    #[derive(serde::Deserialize)]
+    struct March {
+        name: String,
+        units: Vec<(u64, (i32, i32))>,
+        select: u64,
+        hex: (i32, i32),
+        /// What cuts the march short after its second frame.
+        cut: Option<Cut>,
+        /// Hexes of the glide.
+        path: usize,
+        /// Frames of 20 ms after the order without an event.
+        quiet: usize,
+        /// Payloads of the frame after them.
+        events: Vec<Value>,
+        from: Value,
+        to: Value,
+    }
+
+    #[derive(serde::Deserialize, Clone, Copy, PartialEq)]
+    #[serde(rename_all = "camelCase")]
+    enum Cut {
+        /// The player deselects; the figure goes on.
+        Escape,
+        /// `main` ends the turn; the figure jumps to the end of its way.
+        EndTurn,
+    }
+
+    fn glide_hexes(w: &Window) -> usize {
+        let glide = test_move_anim(&w.world).expect("a glide");
+        glide.animation().points().len() - 1
+    }
+
+    /// `main` hears of a march in the frame in which the figure stands on its
+    /// new hex, once, and not before: a short one, a long one, one that goes on
+    /// in the next turns, one onto another own unit, one cut short.
+    #[test]
+    fn main_hears_of_a_march_when_the_figure_arrives() {
+        let marches: Vec<March> =
+            serde_json::from_str(include_str!("testdata/arrival.json")).expect("fixture");
+        let mut lengths = Vec::new();
+        for march in marches {
+            let name = &march.name;
+            let mut w = Window::with(&march.units);
+            w.dt = 0.02;
+            w.select(march.select);
+            assert_eq!(w.read(own_part), march.from, "{name}");
+            w.state_events();
+            w.click(march.hex);
+            assert_eq!(glide_hexes(&w), march.path, "{name}");
+            lengths.push(march.path);
+            let mut quiet = 1;
+            let told = loop {
+                let told = w.state_events();
+                if !told.is_empty() {
+                    break told;
+                }
+                assert!(w.gliding() || march.cut.is_some(), "{name}: {quiet}");
+                quiet += 1;
+                if quiet == 3 {
+                    match march.cut {
+                        None => {}
+                        Some(Cut::Escape) => w.page(&json!({ "kind": "keyDown", "key": "Escape" })),
+                        Some(Cut::EndTurn) => {
+                            let r = send(&w.engine, EngineCommand::AdvanceTurn);
+                            let generation = r.session_generation.expect("generation");
+                            w.handle.send(LoopCmd::SessionChanged { generation });
+                        }
+                    }
+                }
+                w.frame();
+            };
+            assert!(!w.gliding(), "{name}: told on the way");
+            assert_eq!(quiet - 1, march.quiet, "{name}");
+            let mut events = march.events;
+            for event in &mut events {
+                event["sessionGeneration"] = json!(test_scene(&w.world).generation());
+            }
+            assert_eq!(told, events, "{name}");
+            assert_eq!(w.read(own_part), march.to, "{name}");
+            for _ in 0..5 {
+                w.frame();
+            }
+            assert_eq!(w.state_events(), [] as [Value; 0], "{name}: later");
+        }
+        assert!(lengths.contains(&1) && lengths.iter().any(|n| *n >= 3));
+    }
+
+    /// Every way in which a march ends without an arrival: the event leaves
+    /// at once, or after the limit when the frames are too slow, and once.
+    #[test]
+    fn a_march_without_an_arrival_is_told_too() {
+        let a = (128, 60);
+        let to = (130, 60);
+        // The warrior ordered to march; `reload` = its frame is loaded.
+        let ordered = |reload: bool| {
+            let mut w = Window::with(&[(WARRIOR, a)]);
+            w.select(WARRIOR);
+            w.state_events();
+            w.aim(to);
+            w.gesture("click");
+            if reload {
+                assert!(reloaded(w.frame()));
+                assert!(w.gliding());
+            } else {
+                w.drain();
+            }
+            assert_ne!(w.unit_at(WARRIOR), a);
+            assert_eq!(w.state_events(), [] as [Value; 0]);
+            w
+        };
+        let once = |w: &mut Window, session: u64, what: &str| {
+            let event = json!({ "sessionGeneration": session });
+            assert_eq!(w.state_events(), [event], "{what}");
+            for _ in 0..40 {
+                w.tick();
+            }
+            assert_eq!(w.state_events(), [] as [Value; 0], "{what}: later");
+        };
+
+        let mut w = ordered(true);
+        let session = test_scene(&w.world).generation();
+        w.select(SCOUT);
+        w.tick();
+        once(&mut w, session, "main selects another unit");
+
+        let mut w = ordered(true);
+        let session = test_scene(&w.world).generation();
+        let text = save().to_string();
+        let r = send(&w.engine, EngineCommand::LoadGame { save: text });
+        let loaded = r.session_generation.expect("generation");
+        assert_ne!(session, loaded);
+        w.handle
+            .send(LoopCmd::SessionChanged { generation: loaded });
+        assert!(reloaded(w.frame()));
+        w.tick();
+        once(&mut w, session, "a loaded game: the old session is named");
+
+        let mut w = ordered(true);
+        let session = test_scene(&w.world).generation();
+        test_open_battle(&mut w.world, &battle());
+        w.tick();
+        once(&mut w, session, "a battle over the map");
+
+        // `reload` fails: a session the engine does not have.
+        for with_frame in [false, true] {
+            let mut w = ordered(with_frame);
+            let session = test_scene(&w.world).generation();
+            let failed = test_reload(&mut w.world, &w.engine, session + 100, w.now);
+            assert!(failed.is_err());
+            w.tick();
+            once(&mut w, session, "an error of the scene");
+        }
+
+        let size = |w: &Window, width, height| w.handle.send(LoopCmd::Resize { width, height });
+        // Without an area the loop loads nothing.
+        let mut w = ordered(false);
+        let session = test_scene(&w.world).generation();
+        size(&w, 0, 0);
+        w.tick();
+        assert_eq!(w.state.plan(), FramePlan::Idle);
+        once(&mut w, session, "minimised before the frame of the march");
+        // Minimised on the way: the glide goes on.
+        let mut w = ordered(true);
+        let session = test_scene(&w.world).generation();
+        size(&w, 0, 0);
+        w.end_glide_without_frames();
+        once(&mut w, session, "minimised on the way");
+
+        // The window shows another unit as selected: nothing glides.
+        let mut w = Window::with(&[(WARRIOR, a), (SCOUT, (124, 60))]);
+        w.select(SCOUT);
+        w.state_events();
+        let session = test_scene(&w.world).generation();
+        send(&w.engine, EngineCommand::SelectUnit { unit_id: WARRIOR });
+        w.click(to);
+        assert!(!w.gliding());
+        assert_ne!(w.unit_at(WARRIOR), a);
+        w.tick();
+        once(&mut w, session, "no glide");
+
+        // Slow frames: each moves the figure by 0.1 s only, so 0.42 s of march
+        // take 4.5 s, but `main` waits 1 s and three times the march at most.
+        let mut w = Window::with(&[(SCOUT, a)]);
+        w.select(SCOUT);
+        w.click((131, 60));
+        w.state_events();
+        let session = test_scene(&w.world).generation();
+        let hexes = glide_hexes(&w);
+        w.dt = 0.9;
+        let (mut waited, mut told) = (0.0, Vec::new());
+        while told.is_empty() {
+            w.tick();
+            waited += w.dt;
+            told = w.state_events();
+        }
+        assert!(w.gliding(), "the figure is still on its way");
+        assert_eq!(told, [json!({ "sessionGeneration": session })]);
+        #[allow(clippy::cast_precision_loss)]
+        let limit = 1.0 + 3.0 * 0.14 * hexes as f64;
+        // The limit counts from the first frame and is seen by a frame.
+        assert!(waited <= w.dt + limit + w.dt, "{hexes} hexes: {waited}");
+        w.end_glide();
+        assert_eq!(w.state_events(), [] as [Value; 0], "slow frames: later");
+    }
+
+    /// The end of the loop on the way, a panic included: the event leaves with
+    /// the world of the loop, once, and not twice when the loop has sent it.
+    #[test]
+    fn a_loop_that_ends_on_the_way_tells_main() {
+        for (panics, arrived) in [(true, false), (false, false), (true, true)] {
+            let what = format!("panic {panics}, arrived {arrived}");
+            let mut w = Window::with(&[(SCOUT, (128, 60))]);
+            w.select(SCOUT);
+            w.state_events();
+            let session = test_scene(&w.world).generation();
+            w.click((131, 60));
+            assert!(w.gliding());
+            assert_eq!(w.state_events(), [] as [Value; 0], "{what}: on the way");
+            if arrived {
+                w.end_glide();
+            }
+            let sent = std::cell::RefCell::new(Vec::new());
+            let to_main = |event| {
+                sent.borrow_mut().push(event);
+                true
+            };
+            let (state, rig, now) = (&mut w.state, &mut w.rig, w.now);
+            let world = &mut w.world;
+            // The loop of `thread_main`: frames, then the end inside of one.
+            let ended = catch_unwind(AssertUnwindSafe(|| {
+                let mut world = LastEvents::new(world, &to_main);
+                for step in [0.02, 0.04] {
+                    let time = (0.02, now + step);
+                    tick_frame(state, &mut world, rig, time, true, &mut |e| panic!("{e}"));
+                    send_to_main(&mut world, &to_main);
+                }
+                assert_eq!(test_move_anim(&world).is_none(), arrived);
+                assert_eq!(sent.borrow().len(), usize::from(arrived));
+                if panics {
+                    resume_unwind(Box::new("the driver failed"));
+                }
+            }));
+            let reason = ended.err().map(|e| *e.downcast::<&str>().expect("test"));
+            assert_eq!(reason, panics.then_some("the driver failed"), "{what}");
+            let sent = sent.into_inner();
+            assert_eq!(sent, [MainEvent::state_changed(session)], "{what}");
+            assert_eq!(w.state_events(), [] as [Value; 0], "{what}: later");
+        }
+    }
+
+    /// The map takes no order during a march. Orders without a march are told
+    /// at once; after an arrival the next march waits for its own.
+    #[test]
+    fn a_series_of_marches_tells_main_once_for_each() {
+        let mut w = Window::with(&[(SCOUT, (128, 60)), (WARRIOR, (132, 60))]);
+        let event = json!({ "sessionGeneration": test_scene(&w.world).generation() });
+        let quiet: [Value; 0] = [];
+        for (unit, to) in [((128, 60), (129, 60)), ((132, 60), (133, 60))] {
+            // The scout stays selected after its march.
+            let mut told = w.selected().map_or(vec![], |_| vec![event.clone()]);
+            told.push(event.clone());
+            w.handle.send(LoopCmd::Input(WindowInput::KeyDown {
+                key: "Escape".into(),
+            }));
+            w.click(unit);
+            assert_eq!(w.state_events(), told, "a selection");
+            w.click(to);
+            assert!(w.gliding());
+            w.gesture("click");
+            w.drain();
+            assert_eq!(w.state_events(), quiet, "on the way");
+            w.end_glide();
+            assert_eq!(w.state_events(), from_ref(&event), "arrived");
+        }
     }
 }

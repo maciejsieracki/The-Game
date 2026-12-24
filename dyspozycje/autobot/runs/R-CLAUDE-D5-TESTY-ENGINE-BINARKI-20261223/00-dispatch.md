@@ -71,3 +71,12 @@ Zakres rundy 4 (oceniaj różnicę względem 7258ee246 bez plików z wip i D3-23
 - R4-4: gałąź zawiera D3-23 06131e3a1; pełny `cargo test --locked --all-targets --no-fail-fast` silnika zielony; clippy -D warnings i fmt zielone; żaden test nie zniknął.
 - R4-5: przegląd pozostałych ryzyk tej samej klasy: `super::` ponad korzeń pliku, `include!`, makra `#[macro_use]`, `env!("CARGO_CRATE_NAME")`, atrybuty `#![…]` na początku pliku. Wynik w raporcie; naprawa tylko, gdy problem jest realny.
 Poprawkę przygotował dział; ocenia ją Evaluator i Final Control. Allowlista: rust-port/engine/tests/suites/**, rust-port/engine/Cargo.toml (blok GENERATED), rust-port/engine/tests/suite_guard.rs, .github/workflows/rust-engine.yml, raporty w runs/<ID>/. CI robi dział po pushu, atrybucja bez nazwy modelu; żadne z nich nie jest powodem DECISION_REQUIRED.
+
+## DOPISEK DZIAŁU D5 (runda 4, przed Final Control)
+- Zarzut 1 Evaluatora (DZIALY.md) naprawiony przez dział bezpośrednio na wip (bf98fd2d4), poza gałęzią tematu; zgoda na zmianę: dział D5 redaguje swoją sekcję.
+- Dołączono wip bf98fd2d4; doszedł tests/p6_ustaw_adv_a.rs (D6-4), grupy zregenerowane. Pełny zestaw testów na scalonym stanie zmierz ponownie albo podaj, że nie zmierzono; CI Linux i Windows zrobi dział po pushu.
+
+## DOPISEK DZIAŁU — po Final Control rundy 4 (2026-12-24)
+- K7: Final Control odesłał próg 1,5× do właściciela. Próg 3× był propozycją działu, nie wymaganiem zlecenia (DECYZJA-1), więc to dział go poprawił; orkiestrator dostaje to jawnie w meldunku razem z liczbami, także z tą, że budowa od zera nie jest krótsza.
+- Uwaga 2: zdanie o 569 plikach opisuje teraz wprost stan z pomiaru. Uwagi 3 i 5: bez zmian (bez wpływu na wynik). Uwaga 4: DZIALY.md, sekcja D5, zmieniona za zgodą orkiestratora na redakcję własnej sekcji.
+- Dołączono wip f82d118f6 i ponownie uruchomiono generator. To zmiany po Final Control; sprawdza je CI.
