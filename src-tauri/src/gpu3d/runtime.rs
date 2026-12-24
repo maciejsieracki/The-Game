@@ -2393,6 +2393,7 @@ mod tests {
                 units: 0..0,
                 extra: Vec::new(),
             };
+            w.frames.add_wonders_and_alerts();
             w.compose();
             w
         }
@@ -2403,6 +2404,17 @@ mod tests {
             let (objects, units) = scene.object_batches_with_units(&self.zoom).expect("list");
             self.draw = WorldDrawList::build(scene, &objects).expect("draw");
             self.units = units;
+        }
+
+        /// A glide frame that moves token number `i`; its id.
+        fn glide(&mut self, i: usize) -> String {
+            let id = self.frames.dto.units[i].id.to_string();
+            let tokens = self.frames.scene.units_mut().expect("units");
+            tokens.set_token_world_position(&id, 3.0, 1.0, 2.0);
+            let part = self.frames.scene.unit_object_batches().expect("units");
+            self.draw.splice_objects(self.units.clone(), &part);
+            self.units.end = self.units.start + part.len();
+            id
         }
 
         /// The billboards of `World::render` for a camera moved by `dx`.
@@ -2452,6 +2464,8 @@ mod tests {
             "river:",
             "las:",
             "improvement:",
+            "wonder:piramidy@",
+            "wonder:stonehenge@",
             "territory:",
             "culture-range:",
             "trade-route@",
@@ -2500,6 +2514,24 @@ mod tests {
         let one = format!("improvement:{hex}");
         of(&w.new_batches(&before, "improvement"), &[&one]);
 
+        // One wonder falls into ruin: the other one stays as it is.
+        let before = w.draw.batches.clone();
+        w.frames.dto.wonders[1].ruin = true;
+        w.frames.show();
+        w.compose();
+        of(&w.new_batches(&before, "wonder"), &["wonder:stonehenge@"]);
+
+        // The last trade route gets another end: the other 39 stay.
+        let before = w.draw.batches.clone();
+        let to = w.frames.land[250];
+        let routes = &mut w.frames.dto.overlays.trade_routes;
+        routes.last_mut().expect("route").to = to;
+        w.frames.show();
+        w.compose();
+        let made = w.new_batches(&before, "trade route");
+        of(&made, &["trade-route@"]);
+        assert_eq!(made.len(), 1, "one route: {made:?}");
+
         // One hex in the fog: only batches with an instance on it (and the
         // ocean backdrop, which hides while any hex is unknown).
         let before = w.draw.batches.clone();
@@ -2519,11 +2551,7 @@ mod tests {
 
         // A glide frame moves one token.
         let before = w.draw.batches.clone();
-        let id = w.frames.dto.units[3].id.to_string();
-        let tokens = w.frames.scene.units_mut().expect("units");
-        tokens.set_token_world_position(&id, 3.0, 1.0, 2.0);
-        let part = w.frames.scene.unit_object_batches().expect("units");
-        w.draw.splice_objects(w.units.clone(), &part);
+        let id = w.glide(3);
         let own = [format!("unit:{id}#"), format!("plate:{id}/")];
         let own = own.each_ref().map(String::as_str);
         of(&w.new_batches(&before, "glide"), &own);
@@ -2531,13 +2559,14 @@ mod tests {
 
     /// Criterion 1 for the billboards: a frame with a still camera draws the
     /// batches of the last one; a moving camera makes the quads again, with
-    /// the textures of the last frame.
+    /// the textures of the last frame, and keeps the siege models; another
+    /// siege keeps them too.
     #[test]
     fn window_billboards_share_batches_and_textures() {
         let mut w = ListWindow::new();
         w.frame(0.0);
         let first = std::mem::take(&mut w.extra);
-        for part in ["badge:", "worker:", "route-turn#"] {
+        for part in ["badge:", "worker:", "route-turn#", "revolt:", "siege:"] {
             let has = first.iter().any(|b| b.label.starts_with(part));
             assert!(has, "{part} in the frame");
         }
@@ -2548,9 +2577,28 @@ mod tests {
         }
         w.frame(1.0);
         assert_eq!(w.extra.len(), first.len());
+        let mut models = Vec::new();
         for (a, b) in first.iter().zip(&w.extra) {
-            let texels = |b: &SharedBatch| Arc::clone(&b.texture.as_ref().expect("canvas").rgba);
-            assert!(Arc::ptr_eq(&texels(a), &texels(b)), "{} copied", b.label);
+            match (&a.texture, &b.texture) {
+                (Some(s), Some(t)) => {
+                    assert!(!Arc::ptr_eq(a, b), "{} faces the camera", b.label);
+                    assert!(Arc::ptr_eq(&s.rgba, &t.rgba), "{} copied", b.label);
+                }
+                _ => {
+                    assert!(b.label.starts_with("siege:"), "{}: no canvas", b.label);
+                    assert!(Arc::ptr_eq(a, b), "{} copied", b.label);
+                    models.push(Arc::clone(b));
+                }
+            }
+        }
+        assert!(models.len() > 1, "disc, ring and camp of the siege");
+        w.frames.besiege(4);
+        w.frames.show();
+        w.frame(1.0);
+        assert!(w.extra.len() > first.len(), "the second siege is drawn");
+        for m in &models {
+            let kept = w.extra.iter().any(|b| Arc::ptr_eq(b, m));
+            assert!(kept, "{} made again", m.label);
         }
         // `with_frame` lends the list itself, not a copy of it.
         let total = w.draw.batches.len();
@@ -2607,6 +2655,14 @@ mod tests {
             stats.uploads <= made + 1 && stats.uploads > 0,
             "{} uploads for {made} new batches",
             stats.uploads
+        );
+        let before = w.draw.batches.clone();
+        w.glide(3);
+        let made = w.new_batches(&before, "glide").len();
+        let uploads = render(&mut w).uploads;
+        assert!(
+            uploads <= made && uploads > 0,
+            "glide: {uploads} uploads for {made} new batches"
         );
     }
 

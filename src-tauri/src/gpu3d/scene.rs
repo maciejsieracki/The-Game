@@ -1427,6 +1427,38 @@ impl DenseFrames {
         out
     }
 
+    /// Two wonders, a city in revolt and a besieged one. Apart from
+    /// [`Self::new`], so the map of the cost measurement stays as it was.
+    pub(super) fn add_wonders_and_alerts(&mut self) {
+        let owner_id = self.dto.viewer.owner_id;
+        self.dto.wonders = ([("piramidy", 2200), ("stonehenge", 2300)].iter())
+            .map(|&(id, i)| civ_view_model::PlacedWonderDto {
+                wonder_id: id.to_owned(),
+                hex: self.land[i],
+                owner_id,
+                ruin: false,
+            })
+            .collect();
+        self.dto.cities[2].revolt = true;
+        self.besiege(3);
+        self.show();
+    }
+
+    /// A siege of city number `i` with one camp.
+    pub(super) fn besiege(&mut self, i: usize) {
+        let city = &self.dto.cities[i];
+        let siege = civ_view_model::SiegeViewDto {
+            city_id: city.id,
+            city_hex: city.hex,
+            camp_hexes: vec![civ_view_model::overlays::SiegeCampDto {
+                hex: civ_view_model::HexCoord::new(city.hex.q + 1, city.hex.r),
+                owner_id: self.dto.viewer.owner_id,
+            }],
+            ready_machines: Vec::new(),
+        };
+        self.dto.sieges.push(siege);
+    }
+
     /// The hover route to the free hex number `i`.
     pub(super) fn route_to(&mut self, i: usize) {
         let hexes = self.land[i..i + 6].to_vec();
