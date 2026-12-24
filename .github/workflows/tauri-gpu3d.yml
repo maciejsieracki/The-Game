@@ -22,22 +22,14 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
 # czytają jego pliki (camera.rs, render_payload.rs). rust-port/client i
 # rust-port/i18n są path-deps src-tauri (Cargo.toml), więc też wyzwalają.
 #
-# Timing from CI, checked with gh api (started_at, completed_at and step times):
-# the three green gpu3d jobs with the latest completion time up to 02:13 UTC on
-# 2026-12-24 (commit aa63d81), jobs 159091276696, 159087181923 and 159079430812.
-# Job total 12.5-17.1 min (median 13.6 min). Apt install step 0.4-0.5 min (median
-# 0.47 min). Tests step 11.3-15.9 min. Job 159077957570 (completed 01:41:34) is
-# the fourth green job and is not in this set. Job 159083450876 (green, completed
-# 01:29:22) had an apt install step of 13.4 min: one download of 92 MB took 12.6
-# min at 122 kB/s. Job 159041785705 was cancelled at about 30 min (no timeout
-# message in the log) during an apt download that had not finished after 29.6 min.
-# Cargo: no cargo cache in this job (decision for this iteration, see the K1
-# comment above the restore step); no cargo gain is claimed.
-# The apt download is capped at about 4.8 min (see the comment at apt-keys); the
-# update has no wrapper cap. The 30 min timeout-minutes holds only if the other
-# steps stay under about 25 min. Measured, the other steps (job time minus the
-# install step) take 12.1-16.7 min in the three jobs above. timeout-minutes is
-# unchanged.
+# Czas (pomiar lokalny, 4 rdzenie, inne tematy w tle, -j 2; brak cache cargo,
+# więc każdy przebieg to cold build):
+# cold build `cargo test --locked --features gpu3d --no-run`: 12 min 52 s
+# (real, pomiar operatora) i 14 min 43 s (real, pomiar ewaluatora pod
+# większym obciążeniem); testy `cargo test --features gpu3d --
+# --test-threads=1`: 4 min 35 s (przed zmianą) i 5 min 16 s - 5 min 48 s
+# (po zmianie; 121 passed, 1 ignored); apt ok. 1-2 min.
+# Najgorszy pomiar razem: ok. 23 min. Timeout 30 min daje zapas ok. 7 min.
 
 "on":
   pull_request:
@@ -49,6 +41,7 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
       - "rust-port/client/**"
       - "rust-port/i18n/**"
       - ".github/workflows/tauri-gpu3d.yml"
+      - ".github/scripts/apt-install.sh"
   push:
     paths:
       - "src-tauri/**"
@@ -58,6 +51,7 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
       - "rust-port/client/**"
       - "rust-port/i18n/**"
       - ".github/workflows/tauri-gpu3d.yml"
+      - ".github/scripts/apt-install.sh"
   workflow_dispatch:
 
 permissions:
@@ -79,155 +73,13 @@ jobs:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
       CARGO_BUILD_JOBS: 2
-      # Package list of the apt step (same packages and versions as before).
-      APT_PACKAGES: build-essential file libssl-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libwebkit2gtk-4.1-0 libwebkit2gtk-4.1-dev mesa-vulkan-drivers libvulkan1
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Apt package cache. The key holds the candidate versions the archive offers
-      # now (apt-cache policy after an update), so a newer package gets a new key and
-      # is downloaded again; the cache never serves an old .deb as the current one.
-      # Time cap of the apt download: 3 attempts of 75 s each (10 s kill grace,
-      # pauses are 15 s), so the download takes about 4.8 min at most. The update
-      # has no wrapper cap: apt's own Acquire::http::Timeout=30 ends a stalled
-      # connection and Acquire::Retries=3 retries it. The install has no cap: it
-      # works on the downloaded files and never uses the network. A failed update
-      # or download still fails the job, so a slow archive turns the job red early
-      # instead of hitting the 30 min limit; tests are not retried.
-      - name: Apt candidate versions (cache key)
-        id: apt-keys
-        run: |
-          set -euo pipefail
-          for attempt in 1 2; do
-            if sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update; then
-              break
-            fi
-            if [ "$attempt" -eq 2 ]; then
-              echo "::error::apt update failed after 2 attempts"
-              exit 1
-            fi
-            echo "apt update attempt $attempt failed, retrying in 15 s"
-            sleep 15
-          done
-          read -r -a apt_list <<< "$APT_PACKAGES"
-          echo "candidates=$({ apt-cache policy "${apt_list[@]}" || true; } | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
-
-      # K1, cache size and eviction. Upper bound for the apt entries, counted on the
-      # 23 branches that ran this workflow since 2026-12-23 19:00 UTC (API on
-      # 2026-12-24: 36 runs on 23 head branches). Per branch and candidate set, at
-      # most two entries exist: one exact entry (92.0 MB, saved on push after a
-      # complete install) and one partial entry (at most 92 MB, saved on push after a
-      # failed install under a fixed key, so it is written once per branch and
-      # candidate set and never again). Sum: 23 x 2 x 92 MB = 4.23 GB, below 7 GB
-      # (the assumed 10 GB repository limit less 30%); the sum stays below 7 GB up to
-      # 37 branches. A new candidate set adds two entries per branch; the older set is
-      # then not restored and goes only by eviction. Two candidate sets alive at once
-      # (8.46 GB) are above 7 GB, so K1 holds only if the assumed 7 day expiry of
-      # unused entries or the assumed least recently used (LRU) eviction removes the
-      # older set. These inputs are NOT verified: the 10 GB limit, the expiry and the
-      # LRU eviction were not read from GitHub documentation in this session.
-      # Cargo for this job is DEFERRED to a later iteration: there is no cargo key and
-      # no cargo entry, so it adds 0 MB to the sum above.
-      #
-      # Trade-off of the fixed partial key: the first failed run of a candidate set
-      # saves its progress; a later failed run restores that partial entry and does
-      # not extend it, so the partial cache resumes at most one earlier download. This
-      # is the price of the bounded sum. A missing or evicted entry only means a full
-      # download (K5), never a failed job.
-      #
-      # K6, measurement plan (D5 cache run; NOT YET DONE, runs after the team's push,
-      # K7). Baseline without the cache (the three jobs in the timing comment above):
-      # job median 13.6 min, install step median 0.47 min, and the download inside the
-      # install step 7 s in job 159091276696 (log "Fetched 92.0 MB in 7s"). For each
-      # later push run, record from the API step times and the logs: the restore
-      # outcome (steps.apt-cache.outputs.cache-hit for an exact hit,
-      # cache-matched-key for a partial hit), the restore step time (T_restore), the
-      # install step time (T_install), the save step time (T_save, on a miss only),
-      # the download time from the "Fetched ... in" line, the number of "Get:" lines
-      # (0 means nothing was downloaded), and the job time (started_at, completed_at).
-      # Gain threshold, one of the two alternatives in K6:
-      # (a) the median job time over the exact-hit runs is at least 25% below the
-      # baseline, i.e. at most 10.2 min. The apt step cannot reach (a) on the median:
-      # the whole download is 7 s in the median job, 0.9% of the job.
-      # (b) the download is removed on every exact-hit run (0 "Get:" lines) and the net
-      # gain per run, the baseline download time minus T_restore, is positive. On the
-      # median run the net gain is below 1% of the job, and it can be negative if
-      # T_restore exceeds the 7 s download; a negative median gain removes the restore
-      # and save steps of this key, whatever the tail shows.
-      # So the cache shortens the tail (slow archive: 12.6 min download in job
-      # 159083450876, 29.6 min in job 159041785705), not the median. If (b) does not
-      # hold after 3 exact-hit runs, the restore and save steps of this key are removed.
-      #
-      # A missing or unreadable entry is a normal download (K5): the restore step
-      # never fails the job, the download steps below run as on a cache miss.
-      - name: Restore apt package cache
-        id: apt-cache
-        continue-on-error: true
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/apt-debs
-          key: apt-debs-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.apt-keys.outputs.candidates }}
-          restore-keys: |
-            apt-partial-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.apt-keys.outputs.candidates }}
-
-      # Phase 1 downloads only, with a cap per attempt. The archive directory is the
-      # cache directory: finished .deb files stay in it, and a partial file is resumed
-      # by the next attempt and, through the partial cache entry, by the next run
-      # (not yet verified on CI).
-      # A download that still fails after 3 attempts fails the job.
-      # Phase 2 installs from the downloaded files with no time cap, so dpkg is never
-      # interrupted by a timeout.
       - name: Install Tauri system libraries and Mesa lavapipe
-        id: apt-install
         run: |
-          set -euo pipefail
-          read -r -a apt_list <<< "$APT_PACKAGES"
-          archives="$RUNNER_TEMP/apt-debs"
-          mkdir -p "$archives/partial"
-          apt_opts=(-o "Dir::Cache::Archives=$archives" -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
-          for attempt in 1 2 3; do
-            if sudo timeout --kill-after=10 75 apt-get "${apt_opts[@]}" -d -y install "${apt_list[@]}"; then
-              break
-            fi
-            if [ "$attempt" -eq 3 ]; then
-              echo "::error::apt download failed after 3 attempts"
-              exit 1
-            fi
-            echo "apt download attempt $attempt failed, retrying in 15 s"
-            sleep 15
-          done
-          sudo env DEBIAN_FRONTEND=noninteractive apt-get "${apt_opts[@]}" install -y "${apt_list[@]}"
-
-      # apt runs as root and creates files that actions/cache cannot read as the
-      # runner user. The ownership goes back to the runner before the save steps.
-      - name: Give the apt package cache back to the runner
-        if: always()
-        run: |
-          if [ -d "$RUNNER_TEMP/apt-debs" ]; then
-            sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/apt-debs" || echo "::warning::could not change the owner of the apt cache directory"
-          fi
-
-      - name: Save apt package cache (push only, complete install, cache miss)
-        if: success() && github.event_name == 'push' && steps.apt-cache.outputs.cache-hit != 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/apt-debs
-          key: apt-debs-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.apt-keys.outputs.candidates }}
-
-      # Partial key: one per branch and candidate set, without a run id, so the entry
-      # is written once and the number of partial entries stays bounded (K1). It holds
-      # the finished .deb files and the partial downloads of the first failed run. A
-      # run that restored a partial entry does not save another one (the condition
-      # below); the next run restores that entry by the same candidates.
-      - name: Save partial apt package cache (push only, failed install, no partial restored)
-        if: failure() && github.event_name == 'push' && steps.apt-install.outcome == 'failure' && steps.apt-cache.outputs.cache-matched-key == ''
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/apt-debs
-          key: apt-partial-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.apt-keys.outputs.candidates }}
+          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" build-essential file libssl-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libwebkit2gtk-4.1-0 libwebkit2gtk-4.1-dev mesa-vulkan-drivers libvulkan1
 
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable

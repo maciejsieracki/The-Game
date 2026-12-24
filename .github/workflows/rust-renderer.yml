@@ -8,6 +8,7 @@ name: Rust renderer (scaffold, CPU + GPU feature build)
       - "rust-port/engine/**"
       - "rust-port/view-model/**"
       - ".github/workflows/rust-renderer.yml"
+      - ".github/scripts/apt-install.sh"
   push:
     paths:
       - "rust-port/renderer/**"
@@ -15,6 +16,7 @@ name: Rust renderer (scaffold, CPU + GPU feature build)
       - "rust-port/engine/**"
       - "rust-port/view-model/**"
       - ".github/workflows/rust-renderer.yml"
+      - ".github/scripts/apt-install.sh"
   workflow_dispatch:
 
 permissions:
@@ -84,8 +86,7 @@ jobs:
 
       - name: Install Mesa lavapipe (Vulkan CPU adapter for the gpu tests)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1
+          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends mesa-vulkan-drivers libvulkan1
 
       - name: Tests (feature gpu, on lavapipe, serial; SKIPPED without adapter fails)
         run: |
@@ -119,8 +120,7 @@ jobs:
 
       - name: Install Mesa lavapipe (Vulkan CPU adapter for the gpu tests)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1
+          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends mesa-vulkan-drivers libvulkan1
 
       - name: Tests on MSRV with the committed lock (gpu on lavapipe, serial; SKIPPED or crash fails)
         run: |
@@ -171,8 +171,7 @@ jobs:
       # mesa-vulkan-drivers nor playwright's --with-deps installs it.
       - name: Install Mesa lavapipe (Vulkan adapter for wgpu) and EGL (llvmpipe for Chromium)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1 libegl1
+          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends mesa-vulkan-drivers libvulkan1 libegl1
 
       - name: Build the web bundle of the pin (outside the repo)
         run: tools/web_compare/build-web.sh "$WEB_COMPARE_WORK"

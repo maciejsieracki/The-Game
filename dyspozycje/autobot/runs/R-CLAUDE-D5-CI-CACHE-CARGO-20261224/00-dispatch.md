@@ -43,3 +43,22 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK DZIAŁU — zmiana kierunku przed rundą 5 (2026-12-24)
+Po rundzie 4 dział wycofał pamięć podręczną cargo i apt. Powód: błędny był kierunek w zleceniu, nie wykonanie.
+- Pamięć GitHuba jest osobna dla gałęzi, a praca idzie na wiele krótkich gałęzi i wip, który nie jest gałęzią domyślną: większość przebiegów i tak nie miałaby trafienia.
+- Pobranie pakietów trwa zwykle kilka sekund; problemem jest tylko sporadycznie wolny serwer (job 158972462317: 28 z 30 minut).
+- Sztywny limit czasu pobierania z rundy 4 (4,75 min) czerwieniłby przebiegi, które dziś kończą się zielono.
+
+Nowy GOAL: wolny domyślny serwer Ubuntu nie zużywa limitu czasu joba. Zastępuje poprzedni GOAL.
+
+Nowe kryteria (zastępują K1–K7):
+- N1: `.github/scripts/apt-install.sh` pobiera z domyślnego serwera najwyżej APT_FAST_SECONDS na krok, potem przełącza się na drugi serwer; druga próba nie ma własnego limitu, więc wolny, ale działający serwer kończy się zielono.
+- N2: nieudane pobranie czerwieni job; instalacja (dpkg) nie jest przerywana limitem; testy nie są ponawiane.
+- N3: każde `apt-get install` w workflow z listy zmian idzie przez skrypt, z tą samą listą pakietów co w bazie; zmiana skryptu uruchamia te workflow.
+- N4: test skryptu działa w CI (actionlint.yml) i czerwienieje po zepsuciu przełączania.
+- N5: nie zostaje nic z pamięci podręcznej (skrypty, strażnik, kroki actions/cache).
+- N6: próba na prawdziwej maszynie CI (gałąź diagnostyczna, wykonuje dział): zwykła ścieżka i wymuszone przełączenie zielone.
+
+Allowlista: `.github/workflows/*.yml`, `.github/scripts/apt-install*`, raporty. Odstępstwo od zapisu „bez zmian w paths”: dopisana wyłącznie ścieżka skryptu (N3).
+Runda 5 = przepisanie przez dział (rola Operatora) + Evaluator + Final Control. Limit rund się nie zeruje.

@@ -74,3 +74,10 @@ jobs:
       # i sprawdza wszystkie pliki YAML tam leżące. Bez wyciszania reguł.
       - name: Lint wszystkich workflow
         run: actionlint -no-color
+
+      # apt-install.sh is used by several workflows; the test runs on stubs
+      # of sudo and apt-get, so it needs no network and takes seconds.
+      - name: Test apt-install.sh
+        run: |
+          shellcheck .github/scripts/apt-install.sh .github/scripts/apt-install.test.sh
+          bash .github/scripts/apt-install.test.sh
