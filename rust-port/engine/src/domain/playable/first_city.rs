@@ -90,7 +90,7 @@ impl PlayableGame {
     /// miast-panstw oraz AI z planu klastra. Odrzuca: sesje bez planu startu, ponowne zalozenie pierwszego
     /// miasta oraz heks, na ktorym `canFoundCity` mowi nie.
     pub fn found_first_city(&mut self, position: Option<PositionDto>) -> Result<(), PlayableError> {
-        // Okno przed bitwa jest modalne (K5 obrony r1): zakładanie miasta czeka na jego koniec.
+        // The pre-battle window is modal (K5, defense round 1): founding a city waits until it closes.
         self.ensure_no_field_battle()?;
         if let Some(result) = self.state.koniec_gry {
             return Err(PlayableError::GameAlreadyOver(result));

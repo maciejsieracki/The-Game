@@ -360,7 +360,7 @@ export const FIELD_BATTLE_WINDOW_FIXTURE = {
   atkRosterIds: [900],
   defRosterIds: [950],
   atkStart: [[900, 0, 0]],
-  terrain: 'Równina',
+  terrain: 'Równina', // i18n-allow: game data terrain label (terrain-combat table)
   canRetreat: true,
   structBonusPct: 0,
   preBattleSzanseAtkPct: 50,

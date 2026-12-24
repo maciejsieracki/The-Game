@@ -74,12 +74,12 @@ export type EngineCommand =
   /** `CancelPlannedMarch { unit_id: u64, force: bool }` (oba wymagane). */
   | { kind: 'cancel_planned_march'; unit_id: number; force: boolean }
   /**
-   * `ResolveFieldBattle` (R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224; web `onAuto` -> `doMapAutoResolve`): rozstrzyga bitwę
-   * w polu czekającą po marszu z atakiem. Odpowiedź: `State` + `fieldBattle`. Bez otwartego okna: błąd `engine_rejected`.
+   * `ResolveFieldBattle` (R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224; web `onAuto` -> `doMapAutoResolve`): resolves the
+   * field battle waiting after a march attack. Answer: `State` + `fieldBattle`. Without an open window: `engine_rejected`.
    */
   | { kind: 'resolve_field_battle' }
   /**
-   * `CancelFieldBattle` (web `onCancel` -> `hidePreBattle()`): zamknięcie okna przed bitwą bez rozstrzygnięcia.
+   * `CancelFieldBattle` (web `onCancel` -> `hidePreBattle()`): closes the pre-battle window without resolving it.
    */
   | { kind: 'cancel_field_battle' }
   /**
@@ -430,17 +430,17 @@ export interface EngineBridgeResponse<S = unknown> {
   diploList?: DiploListBridgeDto;
   /**
    * R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: Rust `BridgeResponse.field_battle: Option<FieldBattleOutcome>`
-   * (`skip_serializing_if = "Option::is_none"`, camelCase) → `?:`. Tylko odpowiedź `resolve_field_battle`.
+   * (`skip_serializing_if = "Option::is_none"`, camelCase) → `?:`. Only the `resolve_field_battle` answer.
    */
   fieldBattle?: FieldBattleOutcomeDto;
 }
 
-/** Rust `FieldBattleWinner` (`snake_case`): wynik automatycznego rozstrzygnięcia bitwy w polu. */
+/** Rust `FieldBattleWinner` (`snake_case`): result of the automatic field battle resolution. */
 export type FieldBattleWinnerDto = 'none' | 'tie' | 'attacker' | 'defender';
 
 /**
- * Rust `FieldBattleOutcome` (`field_battle.rs`, camelCase): wynik `resolve_field_battle`. `mAtk` / `mDef` = siła
- * bojowa stron (`rosterFieldPowerM` / `effectiveDefenderM`), straty w procentach (`resolveAutoBattleByPower`),
+ * Rust `FieldBattleOutcome` (`field_battle.rs`, camelCase): result of `resolve_field_battle`. `mAtk` / `mDef` = combat
+ * strength of the sides (`rosterFieldPowerM` / `effectiveDefenderM`), straty w procentach (`resolveAutoBattleByPower`),
  * zgony po id jednostek.
  */
 export interface FieldBattleOutcomeDto {

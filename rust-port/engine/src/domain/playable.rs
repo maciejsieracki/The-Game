@@ -1678,8 +1678,8 @@ pub enum PlayableError {
     WarConsentRequired {
         defender_owner_id: u64,
     },
-    /// Web `planMarchTo` (`main.ts:31248-31251`): cel ataku niewidoczny (mgla) przy rozkazie -> `showHintMessage('Cel
-    /// niewidoczny (mgła).')` i `return false`: rozkaz odrzucony, plan nie powstaje (K1 obrony r1).
+    /// Web `planMarchTo` (`main.ts:31248-31251`): attack target hidden by fog at order time -> the web shows a hint
+    /// and returns false, so the order is rejected and no plan is created (K1, defense round 1).
     AttackTargetHidden {
         target_unit_id: u64,
     },
@@ -2209,7 +2209,7 @@ impl PlayableGame {
     /// (`main.ts:7090-7106` @ `07d2fbd72`): `clearPlannedMarch(selectedId, false)` (a
     /// march-then-attack order survives), then `selectedId = null`. No selection: no change.
     pub fn clear_selection(&mut self) {
-        // Okno przed bitwa jest modalne (`showPreBattle`): kliknięcia mapy nie docierają, więc brak zmiany.
+        // The pre-battle window is modal (`showPreBattle`): map clicks do not arrive, so nothing changes.
         if self.state.field_battle.is_some() {
             return;
         }

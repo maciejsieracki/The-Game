@@ -766,7 +766,7 @@ pub fn execute_march_segment_for_unit(
         // Web `tryLaunchMarchAttack` (`main.ts:31132-31143`): `clearPlannedMarch(unitId, force=true)` przed
         // `openPlayerMapUnitAttack`. Samo otwarcie bitwy robi [`plan_march_to`] (wojna, heks, sesja).
         state.clear_planned_march_for_unit(unit_id, true);
-        state.status = format!("Jednostka {unit_id} dotarła do celu ataku.");
+        state.status = format!("Jednostka {unit_id} dotarła do celu ataku."); // i18n-allow: user-facing engine status text (Polish UI string)
     } else {
         state.status = format!("Jednostka {unit_id} ruszyła na {to}.");
         finish_march_segment_hints(

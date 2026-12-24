@@ -370,9 +370,9 @@ fn wlasna_jednostka_na_trasie_nie_jest_koncem_segmentu() {
 
 #[test]
 fn cel_wrog_ukryty_przy_rozkazie_jest_odrzucany() {
-    // Wrog na (4,0) ukryty mgla (jednostka widzi do x=2, widok 2): web `planMarchTo` (`main.ts:31248-31251`)
-    // odrzuca rozkaz ("Cel niewidoczny (mgła).", `return false`), bez planu i bez zmiany stanu. Pin P4-1H Q6 sprzed
-    // K1 obrony r1 zakladal brak mgly i zapisywal plan; zmieniony z uzasadnieniem z webu.
+    // Enemy at (4,0) hidden by fog (the unit sees up to x=2, sight 2): web `planMarchTo` (`main.ts:31248-31251`)
+    // rejects the order (`return false`), leaving no plan and no state change. The P4-1H Q6 pin from before
+    // K1 (defense round 1) assumed no fog and stored the plan; changed with the web rationale.
     let mut state = corridor(&plains(6), 2.0, 2.0);
     state.units.push(unit(950, ENEMY, 4, 1.0, 1.0));
     let mut game = game(state);

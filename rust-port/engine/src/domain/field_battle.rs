@@ -19,9 +19,12 @@
 //!    (`execute_march_segment_for_unit`, jak `tryLaunchMarchAttack` po `refreshFog`), nie przy rozkazie.
 //! 2. Zaokretowana kotwica: brak pola `embarked` w `PlayableUnit` (web `atkUnit.embarked === true`,
 //!    `main.ts:33410-33413`); port czyta `RuchJednostka::embarked`, ktore dla stanu portu jest puste.
-//! 3. Heks z miastem: zdobycie miasta, mur miasta i `cityDefenseBreakdownFor` nieportowane (D6-53, D6-54);
-//!    odmowa [`PlayableError::FieldBattleUnsupported`] przed zmiana stanu. Fort (+100 %) i posterunek (+50 %)
-//!    na heksie: portowane (`structureDefenseBonusFor`, `main.ts:32961-32990`).
+//! 3. City on the battle hex (K8 item, ruling of the owner's department in 6fa009f55, point 2): capture of the city,
+//!    city walls and `cityDefenseBreakdownFor` are not ported. Web lines: `structureDefenseBonusFor` city branch
+//!    (`main.ts:32962-32968`), `cityWallStatusAtHex` in `effectiveDefenderM` (`main.ts:33846`), capture
+//!    `applyCityCaptureAfterBattle` (`game/post-battle-map.ts:493`). Positions D6-53, D6-54 and D6-73 in the register.
+//!    The port refuses with [`PlayableError::FieldBattleUnsupported`] before any state change. Fort (+100 %) and
+//!    posterunek (+50 %) on the hex are ported (`structureDefenseBonusFor`, `main.ts:32961-32990`).
 //! 4. Warunki okna (`cityDefenseBreakdownFor`, `preBattlePlaceInfo`, `main.ts:33351`, `:10812`): tekst
 //!    wyjasnien, nieportowany; szanse (`preBattleSzanseAtkPct`) sa w stanie sesji.
 //! 5. `seaRaider` (kontrakt kotwicy kooperacji, `diplomacy-barbarian-cooperation.ts:30`): brak pola w `PlayableUnit`.
@@ -283,7 +286,7 @@ pub fn cancel_field_battle(state: &mut PlayableState) -> Result<(), PlayableErro
     if state.field_battle.take().is_none() {
         return Err(PlayableError::NoFieldBattle);
     }
-    state.status = "Odwrót z okna przed bitwą.".to_owned();
+    state.status = "Odwrót z okna przed bitwą.".to_owned(); // i18n-allow: user-facing engine status text (Polish UI string)
     Ok(())
 }
 
@@ -339,7 +342,7 @@ pub fn resolve_field_battle_auto(
     };
     state.field_battle = None;
     if winner == FieldBattleWinner::None {
-        state.status = "Atak: brak sił bojowych w składzie.".to_owned();
+        state.status = "Atak: brak sił bojowych w składzie.".to_owned(); // i18n-allow: user-facing engine status text (Polish UI string)
         return Ok(FieldBattleOutcome {
             winner,
             m_atk,

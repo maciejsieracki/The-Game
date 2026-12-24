@@ -292,7 +292,7 @@ fn k2_dane_bitwy_w_dto_stanu_sa_addytywne() {
     assert_eq!(battle["battleR"], serde_json::json!(0));
     assert_eq!(battle["atkRosterIds"], serde_json::json!([MOVER]));
     assert_eq!(battle["defRosterIds"], serde_json::json!([TARGET]));
-    assert_eq!(battle["terrain"], serde_json::json!("Równina"));
+    assert_eq!(battle["terrain"], serde_json::json!("Równina")); // i18n-allow: game data terrain label (terrain-combat table)
     assert_eq!(battle["canRetreat"], serde_json::json!(true));
 }
 
