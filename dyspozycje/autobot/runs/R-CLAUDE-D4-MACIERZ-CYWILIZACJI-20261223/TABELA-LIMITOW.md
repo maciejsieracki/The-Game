@@ -6,8 +6,9 @@
 
 **Co się mieści (Malenki i Mały, tylko tam, gdzie miejsce ogranicza bardziej niż maksimum kreatora):**
 - Cywilizacje przy 0 miast-państw: 8 (pula epoki) we wszystkich zmierzonych komórkach. Kreator nie wymaga tu zmiany.
+- W części komórek 20–40% lądu liczba cywilizacji spada już przy zadanych miastach-państwach, nie tylko przy maksimum: np. Malenki wyspy 40% — przy 3 miastach-państwach w zapasie 4 cywilizacje, przy 0 miast-państw 8 (pula). Wiersz 40% w tabeli „Malenki, wyspy”.
 - Maksimum razem (5 × 5 Malenki, 6 × 6 Mały) nie mieści się w zapasie w: Malenki kontynenty 20%, 30%, 50%, 60%; Malenki wyspy 20%, 30%, 40%; Mały kontynenty 20%; Mały wyspy 20%, 30%. Na granicy: Malenki wyspy 50%.
-- Pary w zapasie (co najmniej 90% seedów) z liczbami zmierzonymi: lista pod „Pełne tabele”.
+- Pary w zapasie (co najmniej 90% seedów): nie są wypisane pojedynczo, zob. akapit „Pary w zapasie” pod „Pełne tabele”.
 
 **Rekomendacja:** wariant zapas (co najmniej 90% seedów); ostrzejszy = 100%, łagodniejszy = 50% (kolumny w tabelach niżej). Wyniki nie są monotoniczne (np. Malenki kontynenty 50%: 6 przy 4 miastach-państwach = 100%, 5 przy 4 = 90%), więc każdą parę czytaj osobno.
 
@@ -17,23 +18,9 @@
 
 ## Pełne tabele (wszystkie komórki)
 
-Każda komórka: **ostrzejszy · zapas · łagodniejszy**. Ostrzejszy = wszystkie seedy (100%), zapas = co najmniej 90% seedów, łagodniejszy = co najmniej 50% seedów. Liczba to największa wartość, przy której odpowiedni odsetek seedów zmieścił wszystko, co zadano. `(pula)` = limit daje pula cywilizacji epoki (8), `(sufit)` = sufit kreatora (9 miast-państw), `brak` = żaden poziom nie spełnił progu. Kolumna gen: 1 = FAITHFUL (runda 1), 2 = CURRENT (runda 4 dla Malenkiego i Małego).
+Każda komórka: **ostrzejszy · zapas · łagodniejszy**. Ostrzejszy = wszystkie seedy (100%), zapas = co najmniej 90% seedów, łagodniejszy = co najmniej 50% seedów. Liczba to największa wartość, przy której odpowiedni odsetek seedów zmieścił wszystko, co zadano. `(pula)` = limit daje pula cywilizacji epoki (8), `(sufit)` = sufit kreatora (9 miast-państw), `brak` = żaden poziom nie spełnił progu. Kolumna gen: 1 = FAITHFUL (runda 1), 2 = CURRENT (Malenki i Mały: wszystkie komórki zmierzone w rundzie 4, po poprawce filtra miast; Malenki 60–80% i Mały wyspy 60–80% pierwszy raz na CURRENT w rundzie 4).
 
-**Pary w zapasie (co najmniej 90% seedów), liczby zmierzone, bez interpolacji:**
-- Malenki kontynenty 20%: 3 cywilizacje przy 3 miastach-państwach (100%); 2 przy 6 (90%).
-- Malenki kontynenty 30%: 5 przy 4 (95%); 6 przy 3 (95%).
-- Malenki kontynenty 40%: 5 × 5 (95%) mieści się w zapasie.
-- Malenki kontynenty 50%: 6 przy 4 (100%); 5 przy 4 (90%); 7 przy 3 (90%).
-- Malenki kontynenty 60%: 5 przy 4 (94%).
-- Malenki wyspy 20%: 4 przy 3 (100%); 3 przy 4 (90%); 2 przy 8 (95%).
-- Malenki wyspy 30%: 4 przy 3 (95%); 3 przy 4 (95%); 3 przy 6 (90%); 2 przy 9 (100%).
-- Malenki wyspy 40%: 4 przy 3 (90%); 3 przy 4 (100%).
-- Malenki wyspy 50%–80%: 5 × 5 (90–95%) mieści się w zapasie.
-- Mały kontynenty 20%: 6 przy 4 (95%); 5 przy 5 (95%).
-- Mały kontynenty 30%: 6 × 6 (95%) mieści się w zapasie.
-- Mały wyspy 20%: 5 przy 4 (95%); 4 przy 5 (95%).
-- Mały wyspy 30%: 6 przy 5 (100%); 7 przy 4 (90%).
-- Mały wyspy 40%: 6 × 6 (95%) mieści się w zapasie.
+**Pary w zapasie (co najmniej 90% seedów) — nie są wypisywane pojedynczo.** Przy progu 90% jest 887 par (cywilizacje × miasta-państwa) w 28 komórkach Malenkiego i Małego (gen 2), więc lista byłaby niepełna albo nieczytelna. Wartości zapasu są w tabelach niżej (środkowa liczba w każdej trójce, definicja w akapicie powyżej). Pojedynczą parę sprawdza się w `tests/p6_d4_civ_capacity_data/agregat-pomiar.csv`: wiersz z `gen` = 2, `k_req` (cywilizacje), `c_req` (miasta-państwa), kolumna `share_fits` (udział seedów, które się zmieściły; próg 0,90).
 
 **Minimum, 10. centyl i mediana** postawionych cywilizacji i miast-państw (kryterium 5) są w `tests/p6_d4_civ_capacity_data/agregat-pomiar.csv`, kolumny `civs_min`, `civs_p10`, `civs_med`, `cs_min`, `cs_p10`, `cs_med`, `cs_civ_min`, `cs_civ_p10`, `cs_civ_med` (jeden wiersz na komórkę; `n_limit` = mapy przerwane). Standardowy w tym pliku: dane rundy 1.
 

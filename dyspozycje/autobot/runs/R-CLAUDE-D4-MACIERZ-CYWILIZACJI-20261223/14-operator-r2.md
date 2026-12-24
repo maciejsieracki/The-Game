@@ -9,7 +9,7 @@ GOAL: w repo jest odtwarzalna tabela pomiarowa: dla każdego rozmiaru mapy, udzi
 
 1. Narzędzie przełączone na generator CURRENT (marker 2, `SESSION_MAP_GENERATOR_CURRENT`), czyli tę samą ścieżkę co start nowej gry (`session_generated_map` -> `faithful_map_with_features` z `session_web_gen_options`). Runda 1 mierzyła FAITHFUL (marker 1).
 2. Porównanie na próbie (Malenki i Mały, oba typy, udziały 20–50%, seedy 1–3, obie wersje): **różnice są, więc** Malenki i Mały ≤50% zmierzono od nowa na CURRENT, a stare wiersze FAITHFUL dla tych komórek usunięto.
-3. Mały kontynenty: 20–80%, po 20 seedów, CURRENT, limit 120 s na mapę. Przerwane limitem: 9 map (70%: 4 seedy; 80%: 5 seedów), wiersze `LIMIT_CZASU`, poza rozkładami.
+3. Mały kontynenty: 20–80%, po 20 seedów, CURRENT, limit 120 s na mapę. Przerwane limitem: 4 mapy (70%: seed 15; 80%: seedy 3, 6, 19), wiersze `LIMIT_CZASU`, poza rozkładami (liczby z aktualnego `mapy-czas-generacji.csv`; tekst rundy 2 podawał 9 map, zob. tabelę czasów niżej).
 4. TABELA-LIMITOW.md: na początku podsumowanie dla właściciela (po polsku, ok. pół strony), pełne tabele niżej.
 5. Lista map powyżej 60 s (rozdział „Mapy powyżej 60 s”), wejście do pozycji 15.
 
@@ -54,17 +54,17 @@ Uzasadnienie w kodzie: `pass_villages` (generate.rs:1039–1092, cała funkcja) 
 
 ## Mały kontynenty (krok 2): czasy i przerwania
 
-Kolejka 140 map (20–80%, seedy 1–20, marker 2, limit 120 s). Czas od ok. 20:52 do ok. 22:05.
+Kolejka 140 map (20–80%, seedy 1–20, marker 2, limit 120 s). Czas od ok. 20:52 do ok. 22:05. **Tabela poniżej jest odtworzona z aktualnego `mapy-czas-generacji.csv` (poprawka rundy 5, zarzut 2 Evaluatora):** wartości z przebiegu rundy 2 zostały zastąpione ponownym pomiarem z rundy 4 (commit d6e97050d, wszystkie komórki Malenkiego i Małego, 560 map).
 
 | Udział lądu | Zmierzone seedy | Przerwane LIMIT_CZASU | Mediana czasu generacji (zmierzone) | Maks. zmierzone |
 |---|---|---|---|---|
-| 20% | 20 | 0 | 5,5 s | 10,6 s |
-| 30% | 20 | 0 | 7,2 s | 14,1 s |
-| 40% | 20 | 0 | 13,1 s | 25,4 s |
-| 50% | 20 | 0 | 51,5 s | 66,6 s |
-| 60% | 20 | 0 | 60,1 s | 78,8 s |
-| 70% | 16 | 4 (seedy 4, 6, 10, 15) | 76,0 s (z wartościami 120 s dla przerwanych) | 120 s (limit) |
-| 80% | 15 | 5 (seedy 3, 4, 6, 9, 19) | 58,3 s (z wartościami 120 s dla przerwanych) | 120 s (limit) |
+| 20% | 20 | 0 | 4,6 s | 5,8 s |
+| 30% | 20 | 0 | 5,8 s | 8,4 s |
+| 40% | 20 | 0 | 7,4 s | 11,6 s |
+| 50% | 20 | 0 | 26,2 s | 41,9 s |
+| 60% | 20 | 0 | 27,5 s | 42,6 s |
+| 70% | 19 | 1 (seed 15) | 42,3 s (z wartością 120 s za przerwaną) | 113,5 s |
+| 80% | 17 | 3 (seedy 3, 6, 19) | 54,3 s (z wartościami 120 s dla przerwanych) | 114,8 s |
 
 Komórki 70% i 80% są obciążone (przerwane mapy to najwolniejsze wylosowane przypadki). W tabeli oznaczono je jako przerwane.
 
@@ -72,15 +72,20 @@ Komórki 70% i 80% są obciążone (przerwane mapy to najwolniejsze wylosowane p
 
 Dane pełne: `tests/p6_d4_civ_capacity_data/mapy-czas-generacji.csv` (630 map, obie generacje). Poniżej mapy rundy 2 (gen 2, CURRENT), czas generacji w sekundach; `*` = przerwana limitem 120 s.
 
-Liczba map rundy 2 powyżej 60 s: 35 (w tym 9 przerwanych limitem).
+Liczba map CURRENT (gen 2) powyżej 60 s w aktualnym CSV: 55, w tym 21 zmierzonych (OK) i 34 przerwanych limitem 120 s (Malenki, kontynenty: 2 OK + 27 `LIMIT_CZASU`; Mały, kontynenty: 12 OK + 4; Mały, wyspy: 7 OK + 3). W rundzie 2 podano 35 map, wszystkie z Mały, kontynenty; Malenki 60–80% i Mały wyspy 60–80% weszły na CURRENT dopiero w rundzie 4.
 
-- Mały, kontynenty, 80%: 9 map. Seedy 2 (82 s), 3 (120 s*), 4 (120 s*), 5 (74 s), 6 (120 s*), 9 (120 s*), 10 (92 s), 14 (63 s), 19 (120 s*).
-- Mały, kontynenty, 70%: 13 map. Seedy 1 (101 s), 2 (80 s), 3 (111 s), 4 (120 s*), 5 (69 s), 6 (120 s*), 7 (75 s), 8 (76 s), 9 (102 s), 10 (120 s*), 11 (79 s), 15 (120 s*), 18 (72 s).
-- Mały, kontynenty, 60%: 10 map. Seedy 1 (61 s), 4 (77 s), 5 (66 s), 9 (63 s), 11 (61 s), 12 (78 s), 16 (65 s), 17 (73 s), 18 (74 s), 20 (70 s).
-- Mały, kontynenty, 50%: 3 mapy. Seedy 8 (66 s), 18 (63 s), 19 (63 s).
-- Malenki i Mały wyspy (CURRENT, 20–50%): żadna mapa nie przekroczyła 60 s.
+- Mały, kontynenty, 80%: 9 map. OK: seedy 4 (67,0 s), 9 (114,8 s), 10 (72,4 s), 14 (100,0 s), 17 (63,2 s), 18 (66,8 s); `LIMIT_CZASU` (120 s): seedy 3, 6, 19.
+- Mały, kontynenty, 70%: 7 map. OK: seedy 1 (64,9 s), 3 (67,9 s), 4 (82,0 s), 6 (67,8 s), 10 (113,5 s), 18 (68,5 s); `LIMIT_CZASU`: seed 15.
+- Mały, kontynenty, 60%: brak map powyżej 60 s (maks. 42,6 s).
+- Mały, kontynenty, 50%: brak map powyżej 60 s (maks. 41,9 s).
+- Malenki, kontynenty, 80%: 12 map. OK: seedy 10 (98,1 s), 18 (95,5 s); `LIMIT_CZASU`: seedy 1, 2, 4, 6, 7, 9, 11, 15, 16, 19.
+- Malenki, kontynenty, 70%: 13 map, wszystkie `LIMIT_CZASU`: seedy 1, 3, 4, 7, 9, 10, 12, 13, 14, 15, 16, 17, 19.
+- Malenki, kontynenty, 60%: 4 mapy, wszystkie `LIMIT_CZASU`: seedy 2, 11, 15, 19.
+- Mały, wyspy, 70%: 6 map. OK: seedy 1 (96,8 s), 7 (68,1 s), 12 (76,1 s), 19 (73,5 s); `LIMIT_CZASU`: seedy 2, 3.
+- Mały, wyspy, 60%: 4 mapy. OK: seedy 10 (60,4 s), 11 (76,1 s), 12 (81,4 s); `LIMIT_CZASU`: seed 3.
+- Brak map powyżej 60 s w pozostałych komórkach: Malenki, kontynenty, 20–50%; Malenki, wyspy, 20–80%; Mały, kontynenty, 20–60%; Mały, wyspy, 20–50% (maks.: Malenki, kontynenty, 20–50% — 4,2 s; Mały, wyspy, 20–50% — 29,6 s).
 
-Poza rundą 2: w danych rundy 1 (gen 1, FAITHFUL) jest 89 map powyżej 60 s (Malenki 60–80%, Mały wyspy 60–80%, Standardowy). Listę tych map ma `mapy-czas-generacji.csv` (kolumna gen = 1).
+Gen 1 (FAITHFUL, runda 1) w aktualnym `mapy-czas-generacji.csv`: 43 mapy powyżej 60 s, wszystkie Standardowy (kontynenty 24 OK; wyspy 12 OK i 7 `BRAK_KLASTRA_GRACZA`). Liczba 89 (82 OK, 7 `BRAK_KLASTRA_GRACZA`) z pierwotnej wersji tego zdania dotyczy pliku sprzed rundy 4 (commit 208eb790f): były tam jeszcze wiersze FAITHFUL Malenki, kontynenty, 60–80% (29 map powyżej 60 s) i Mały, wyspy, 60–80% (17), usunięte z katalogu danych (29 + 17 = 46).
 
 Skrajne wartości rundy 1 (gen 1, FAITHFUL), wejście do pozycji 15: Malenki kontynenty 60%, seed 19: 1197,8 s; Standardowy kontynenty 50%, seed 5: 1045,1 s; Malenki kontynenty 80%, seed 15: 928,1 s; Malenki kontynenty 60%, seed 2: 831,0 s. Mediana FAITHFUL dla Malenkiego (120 map): 4,6 s. Powtórka Evaluatora: Malenki kontynenty 70%, seed 9, gen 1 dała te same pola wyniku (36/36), a czas spadł z 804 s (CSV) do 439 s (o 45%). Powtórka Final Control: ta sama mapa (Malenki kontynenty 70%, seed 9, gen 1), pola wyniku identyczne z CSV, czas 536,2 s (CSV: 804,1 s), obciążenie maszyny 4–5. Powtórka Ewaluatora rundy 3 (wg jego zarzutu 3; nie powtórzona w Obronie): ta sama mapa, 36/36 pól identycznych z CSV, czas 543,9 s. Zmienność między przebiegami; przyczyna nieustalona. Nie zmierzono, czy wartości 800–1200 s wynikają z obciążenia, czy także z generatora FAITHFUL: brak pomiaru na nieobciążonej maszynie.
 
@@ -173,12 +178,12 @@ Ta sekcja potwierdza lub dopisuje punkty wskazane przez Final Control rundy 3. D
 
 **Kryterium 8, polecenie i czas:** polecenia jak wyżej, plus pomiar czasu jednej mapy dla dużych rozmiarów (runda 4, `mapy-czas-duze.csv`): `D4_SIZE=duzy|ogromny|superogromny D4_TYP=kontynenty D4_LAND=30 D4_SEED=1 D4_MARKER=2 cargo test --release --locked --test p6_d4_civ_capacity -- --ignored --exact d4_capacity_map_time --nocapture`, z zewnętrznym limitem czasu po PID. Czas przebiegu mierzonej części (Mały kontynenty, krok 2): ok. 73 min.
 
-**Lista map powyżej 60 s (runda 2, pkt 5), sprawdzona z `mapy-czas-generacji.csv`:**
-- CURRENT (gen 2): 35 map powyżej 60 s, zgodnie z listą w sekcji „Mapy powyżej 60 s” wiersz po wierszu (26 OK, 9 `LIMIT_CZASU`). Wszystkie w Mały, kontynenty: 50% (3), 60% (10), 70% (13), 80% (9).
-- FAITHFUL (gen 1): 89 map powyżej 60 s (82 OK, 7 `BRAK_KLASTRA_GRACZA`), zgodnie z pozycją w sekcji „Mapy powyżej 60 s”.
+**Lista map powyżej 60 s (runda 2, pkt 5), liczby z `mapy-czas-generacji.csv` (stan po rundzie 4; poprawka rundy 5, zarzut 1 Evaluatora):**
+- CURRENT (gen 2): 55 map powyżej 60 s (21 OK, 34 `LIMIT_CZASU`), wiersz po wierszu w sekcji „Mapy powyżej 60 s”. Malenki, kontynenty: 29 (2 OK, 27 `LIMIT_CZASU`: 60% — 4, 70% — 13, 80% — 10 przerwanych i 2 OK). Mały, kontynenty: 16 (12 OK, 4 `LIMIT_CZASU`: 70% — 6 + 1, 80% — 6 + 3). Mały, wyspy: 10 (7 OK, 3 `LIMIT_CZASU`: 60% — 3 + 1, 70% — 4 + 2).
+- FAITHFUL (gen 1), aktualny CSV: 43 mapy powyżej 60 s (36 OK, 7 `BRAK_KLASTRA_GRACZA`), wszystkie Standardowy. Liczba 89 (82 OK, 7 BRAK) dotyczy pliku sprzed rundy 4 (commit 208eb790f), patrz sekcja „Mapy powyżej 60 s”.
 
 **Korekty zdań:**
-- Zdanie o czasach CURRENT 20–50% (linia 81) było niepełne. Malenki (kontynenty i wyspy) i Mały wyspy CURRENT 20–50%: żadna mapa nie przekroczyła 60 s (maks.: Malenki 6,3 s, Mały wyspy 42,9 s).
+- Zdanie o czasach CURRENT 20–50% (linia 81) było niepełne. Malenki (kontynenty i wyspy) i Mały wyspy CURRENT 20–50%: żadna mapa nie przekroczyła 60 s (maks. w CSV: Malenki, kontynenty, 20–50% — 4,2 s; Mały wyspy 20–50% — 29,6 s).
 - Zdanie „Cywilizacje przy 0 miast-państw: 8 (pula epoki) wszędzie” (linia 104) było zbyt szerokie. Dotyczy Malenkiego i Małego we wszystkich zmierzonych udziałach. Standardowy wyspy 20–40% przy 0 miast-państw daje „brak” (5 z 5 seedów bez klastra gracza, dane gen 1).
 - Zdanie o cywilizacjach „nie wymagają zmiany” jest poprawione w poprzedniej sekcji „Poprawka do rundy 1” i w TABELA-LIMITOW.md.
 
