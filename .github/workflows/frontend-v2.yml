@@ -6,6 +6,7 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
   pull_request:
     paths:
       - "src-tauri/frontend-v2/**"
+      - "gra/**"
       - "src-tauri/src/gpu3d/testdata/**"
       - "locales/**"
       - "rust-port/engine/data/**"
@@ -33,6 +34,7 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
   push:
     paths:
       - "src-tauri/frontend-v2/**"
+      - "gra/**"
       - "src-tauri/src/gpu3d/testdata/**"
       - "locales/**"
       - "rust-port/engine/data/**"

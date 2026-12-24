@@ -482,3 +482,73 @@ test('real repo: the paths of the workflow include every workflow file the guard
   const files = readdirSync(path.join(inputs.repoRoot, '.github', 'workflows')).filter((n) => n.endsWith('.yml'));
   for (const f of files) assert.ok(triggers.push.includes(`.github/workflows/${f}`), `${f} is not in paths`);
 });
+
+const NAME_READ_REF = 'Fixture: the value is built at run time (Array#join, a template with an unknown part or a parameter); the read target is named in cel.';
+const listedRead = (call, cel) => ({ unresolved: [{ file: 'src-tauri/frontend-v2/src/r.test.mjs', wywolania: [{ wywolanie: call, cel, powod: NAME_READ_REF }] }] });
+
+test('objection 1 (r2): a file API argument that is a name, a call or a template with no known value is unresolved (red without an entry)', () => {
+  const cases = [
+    ["const target = ['..', '..', 'tools', 'cargo-locked-check.mjs'].join('/'); readFileSync(target, 'utf8');", 'target'],
+    ["const file = `${base}/tools/cargo-locked-check.mjs`; readFileSync(file);", 'file'],
+    ['function f(p) { return readFileSync(p); }', 'p'],
+  ];
+  for (const [read, call] of cases) {
+    const fx = readFixture('', read);
+    try {
+      const r = runCheck(fx.inputs);
+      assert.ok(r.errors.some((e) => e.includes('not resolved by the scanner') && e.endsWith(` ${call}`)), `${read}\n${r.errors.join('\n')}`);
+      assert.equal(r.unresolvedCount, 1, read);
+    } finally { fx.cleanup(); }
+  }
+});
+
+test('objection 1 (r2): an unresolved name is green when it is listed with a read target in paths, and red when the target is outside paths', () => {
+  // A real external read (docs/x.md) keeps the zero-reads rule satisfied; it is in paths only for the green case.
+  const read = "const target = ['..', '..', 'tools', 'cargo-locked-check.mjs'].join('/'); readFileSync(target, 'utf8'); readFileSync(join(ROOT, 'docs/x.md'));";
+  const inPaths = readFixture('', read, { inPaths: true, exceptions: listedRead('target', 'src-tauri/frontend-v2/src') });
+  try {
+    assert.deepEqual(runCheck(inPaths.inputs).errors, []);
+  } finally { inPaths.cleanup(); }
+  const outside = readFixture('', read, { exceptions: listedRead('target', 'docs') });
+  try {
+    assert.ok(runCheck(outside.inputs).errors.some((e) => e.includes('unresolved call reads outside paths') && e.includes('docs/x.md is outside paths')));
+  } finally { outside.cleanup(); }
+});
+
+test('objection 1 (r2): a name with a known value is still resolved: a read of a file outside paths through it is red', () => {
+  const fx = readFixture('', "const p = join(ROOT, 'docs/x.md'); readFileSync(p);");
+  try {
+    assert.ok(runCheck(fx.inputs).errors.some((e) => e.includes('read outside the paths') && e.includes('docs/x.md')));
+  } finally { fx.cleanup(); }
+});
+
+test('objection 2 (r3): a gra/ name in a JSON manifest that the frontend reads is a disk read: red unless gra/** is in paths', () => {
+  const files = {
+    'src-tauri/frontend-v2/src/r.test.mjs': [
+      "import { readFileSync } from 'node:fs';",
+      "import { fileURLToPath } from 'node:url';",
+      "import { resolve, dirname, join } from 'node:path';",
+      "const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');",
+      "readFileSync(join(ROOT, 'src-tauri/frontend-v2/tools/m.json'), 'utf8');",
+    ].join('\n') + '\n',
+    'src-tauri/frontend-v2/tools/m.json': '{ "f": "gra/src/x.ts" }',
+    'gra/src/x.ts': 'x',
+  };
+  const red = fixtureRepo(files, { workflowText: workflowWith(['src-tauri/frontend-v2/**']) });
+  try {
+    assert.ok(runCheck(red.inputs).errors.some((e) => e.includes('read outside the paths') && e.includes('gra/src/x.ts')));
+  } finally { red.cleanup(); }
+  const green = fixtureRepo(files, { workflowText: workflowWith(['src-tauri/frontend-v2/**', 'gra/**']) });
+  try {
+    assert.deepEqual(runCheck(green.inputs).errors, []);
+  } finally { green.cleanup(); }
+});
+
+test('mutation (objection 2 r3): removing gra/** from the paths of the workflow makes the guard red (the verifiers probe gra/ files)', () => {
+  const inputs = loadRepoInputs();
+  const real = readFileSync(path.join(inputs.repoRoot, WORKFLOW_PATH), 'utf8');
+  const mutated = real.split('\n').filter((l) => l.trim() !== '- "gra/**"').join('\n');
+  assert.notEqual(mutated, real);
+  const result = runCheck(inputs, { workflowText: mutated });
+  assert.ok(result.errors.some((e) => e.includes('read outside the paths') && e.includes('gra/')), result.errors.slice(0, 3).join('\n'));
+});

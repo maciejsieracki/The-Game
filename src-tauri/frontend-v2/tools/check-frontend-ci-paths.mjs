@@ -173,6 +173,8 @@ function constRhs(src, index) {
 
 /** Calls whose first argument is a path that is read from disk (or loaded as code). */
 const FILE_API_RE = /(?<![\w$])(?:readFileSync|readFile|readdirSync|readdir|existsSync|statSync|lstatSync|accessSync|openSync|createReadStream|copyFileSync|cpSync|readJsonSync|import|require)\s*\(/g;
+/** A whole argument that is a plain string literal: quoted, or a template without `${}`. */
+const PLAIN_LITERAL_RE = /^(?:'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\$]|\\.|\$(?!\{))*`)$/s;
 const GIT_EXEC_RE = /(?<![\w$.])(?:execFileSync|execFile|spawnSync|spawn|execSync|exec)\s*\(/g;
 const GIT_OBJECT_READS = new Set(['show', 'archive', 'ls-tree', 'cat-file']);
 
@@ -290,6 +292,13 @@ export function evalExpr(expr, ctx) {
     return out;
   }
   if (e === 'import.meta.url') return { url: pathToFileURL(ctx.file).href };
+  // `pathToFileURL(x).href`: the href of a file URL value is the same URL, so the value stays a URL.
+  const href = e.match(/^(.+)\.href$/s);
+  if (href) {
+    const v = evalExpr(href[1], ctx);
+    if (v && v.tmp === true) return v;
+    return v && v.url ? { url: v.url } : undefined;
+  }
   if (/^[A-Za-z_$][\w$]*$/.test(e)) return ctx.env.get(e);
   const call = e.match(/^(new\s+URL|[A-Za-z_$][\w$.]*)\s*\(/);
   if (!call) return undefined;
@@ -310,6 +319,7 @@ export function evalExpr(expr, ctx) {
     return { url: new URL(vals[0], base).href };
   }
   if (name === 'fileURLToPath') return asPath(vals[0]);
+  if (name === 'pathToFileURL') return { url: pathToFileURL(path.resolve(ctx.dir, asPath(vals[0]))).href };
   if (name === 'dirname') return path.dirname(asPath(vals[0]));
   if (name === 'resolve') return path.resolve(ctx.dir, ...vals.map(asPath));
   if (name === 'join') return path.resolve(ctx.dir, path.join(...vals.map(asPath)));
@@ -326,7 +336,7 @@ export function pathBuilderNames(src) {
       const [orig, alias] = part.trim().split(/\s+as\s+/);
       if (!orig) continue;
       const local = (alias ?? orig).trim();
-      if (['join', 'resolve', 'dirname', 'fileURLToPath'].includes(orig.trim())) names.set(local, orig.trim());
+      if (['join', 'resolve', 'dirname', 'fileURLToPath', 'pathToFileURL'].includes(orig.trim())) names.set(local, orig.trim());
       if (orig.trim() === 'tmpdir' || orig.trim() === 'mkdtempSync') names.set(local, 'tmp');
     }
   }
@@ -365,7 +375,7 @@ function fileBindings(src, file) {
   const moduleNames = [...names].filter(([, v]) => v === 'module').map(([k]) => k);
   const ctx = { file, dir: path.dirname(file), env: new Map(), names: new Map() };
   for (const [k, v] of names) if (v !== 'module') ctx.names.set(k, v);
-  for (const mod of moduleNames) for (const f of ['join', 'resolve', 'dirname', 'fileURLToPath']) ctx.names.set(`${mod}.${f}`, f);
+  for (const mod of moduleNames) for (const f of ['join', 'resolve', 'dirname', 'fileURLToPath', 'pathToFileURL']) ctx.names.set(`${mod}.${f}`, f);
   // A name is bound when every `const`/`let` of that name in the file evaluates to the same value. Three passes
   // let a constant refer to one declared after it in source order (a name bound twice is checked the same way).
   const decls = [...src.matchAll(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*/g)]
@@ -433,8 +443,10 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
   };
 
   // Resolves one path value found in a file; values outside the repo are ignored. `pin` tells whether the reference is
-  // an argument of a git object read (see gitCallSpans); JSON manifests and script values pass true, since their gra/
-  // names are pin names passed on as data.
+  // an argument of a git object read (see gitCallSpans). Every other gra/ reference is a disk read: JSON manifests and
+  // script values are not pins, since the scanner cannot see whether a verifier passes a manifest's gra/ name to git
+  // or probes it on disk (measured r3: the verifiers probe 65 gra/ files with access(F_OK)). Those reads must be covered
+  // by paths, which therefore include gra/**.
   const classify = (abs, fromFile, line, pin) => {
     if (!abs) return;
     // A file URL of a directory ends in '/': normalise it, or the ancestor check below sees no ancestor and walks the repo.
@@ -475,7 +487,7 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
         if (!TOP_DIRS.test(v) && !v.startsWith('./') && !v.startsWith('../')) continue;
         for (const b of base) {
           const abs = path.resolve(b, v);
-          if (existing(abs)) { classify(abs, file, lineOf(m.index), true); break; }
+          if (existing(abs)) { classify(abs, file, lineOf(m.index), false); break; }
         }
       }
       return;
@@ -486,7 +498,7 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
     const inLiteral = (index) => literals.some((l) => index > l.index && index < l.end);
     const builderSpans = [];
     const insideBuilder = (index) => builderSpans.some((s) => index >= s.start && index <= s.end);
-    const builderRe = /(?<![\w$.])(join|resolve|dirname|fileURLToPath)\s*\(|(?<![\w$])([\w$]+\.(?:join|resolve|dirname|fileURLToPath))\s*\(|new\s+URL\s*\(/g;
+    const builderRe = /(?<![\w$.])(join|resolve|dirname|fileURLToPath|pathToFileURL)\s*\(|(?<![\w$])([\w$]+\.(?:join|resolve|dirname|fileURLToPath|pathToFileURL))\s*\(|new\s+URL\s*\(/g;
     for (const m of stripped.matchAll(builderRe)) {
       if (inLiteral(m.index)) continue; // builder text inside a string is data, not a call
       const callee = m[1] ?? m[2] ?? 'new URL';
@@ -531,8 +543,10 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
       const parsed = parseArgs(stripped, m.index + m[0].length - 1);
       if (!parsed || parsed.args.length === 0) continue;
       const arg = parsed.args[0];
-      const isTemplate = arg.startsWith('`') && arg.includes('${');
-      if (!isTemplate && splitConcat(arg).length === 1) continue; // a plain literal or a name: see the literal loop
+      // A plain string literal (no `${}`) is scanned by the literal loop below. Anything else is evaluated here: a name,
+      // a call, a `+` concatenation or a template. A name or call whose value the scanner cannot know is unresolved, so
+      // `readFileSync(file)` in a loop or `readFileSync([...].join('/'))` cannot pass unchecked (fail closed).
+      if (PLAIN_LITERAL_RE.test(arg)) continue;
       const start = stripped.indexOf(arg, m.index + m[0].length);
       evaluateExpression(start, start + arg.length);
     }
@@ -563,7 +577,7 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
     for (const tok of scripts[name].matchAll(/([\w./-]+\.(?:mjs|cjs|js|ts|json|sh))\b/g)) {
       for (const b of [feDir, path.join(feDir, 'tools', 'dom-harness')]) {
         const abs = path.resolve(b, tok[1]);
-        if (existing(abs) && statSync(abs).isFile()) { if (insideDir(abs, feDir)) enqueue(abs); else classify(abs, path.join(feDir, 'package.json'), 0, true); break; }
+        if (existing(abs) && statSync(abs).isFile()) { if (insideDir(abs, feDir)) enqueue(abs); else classify(abs, path.join(feDir, 'package.json'), 0, false); break; }
       }
     }
   }
@@ -573,9 +587,9 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
     const cfg = JSON.parse(readFileSync(abs, 'utf8').replace(/\/\/.*$/gm, ''));
     for (const inc of cfg.include ?? []) {
       const p = path.resolve(path.dirname(abs), inc);
-      if (existsSync(p) && statSync(p).isDirectory()) for (const f of walkFiles(p)) { if (insideDir(f, feDir)) enqueue(f); else classify(f, abs, 0, true); }
+      if (existsSync(p) && statSync(p).isDirectory()) for (const f of walkFiles(p)) { if (insideDir(f, feDir)) enqueue(f); else classify(f, abs, 0, false); }
       else if (insideDir(p, feDir)) enqueue(p);
-      else classify(p, abs, 0, true);
+      else classify(p, abs, 0, false);
     }
   }
 

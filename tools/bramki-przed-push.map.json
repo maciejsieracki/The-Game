@@ -82,6 +82,12 @@
       "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
       "polecenia": [["npm", "run", "typecheck"]]
     },
+    "frontend-ci-sciezki-testy": {
+      "opis": "Strażnik paths frontend-v2.yml: odczyty plików spoza src-tauri/frontend-v2 w krokach workflow są w paths (bez npm ci)",
+      "szybka": true,
+      "katalog": "src-tauri/frontend-v2",
+      "polecenia": [["node", "--test", "tools/check-frontend-ci-paths.test.mjs"]]
+    },
     "bridge-contract-cjs": {
       "opis": "Kontrakt mostu w JS: tests/bridge_contract.cjs (kompiluje probe powloki Tauri, ok. 20 min)",
       "szybka": false,
@@ -258,6 +264,7 @@
     {
       "opis": "frontend-v2.yml: pliki spoza src-tauri/frontend-v2 czytane przez kroki workflow (testy, check, harnessy); lista zgodna z paths w workflow, pilnuje tools/check-frontend-ci-paths.test.mjs",
       "wzorce": [
+        "gra/**",
         "src-tauri/src/gpu3d/testdata/**",
         "rust-port/engine/data/**",
         "rust-port/view-model/src/diplo_list.rs",
@@ -281,7 +288,12 @@
         ".github/workflows/tauri-windows-check.yml",
         ".github/workflows/tauri-windows.yml"
       ],
-      "bramki": ["frontend-v2-typecheck"]
+      "bramki": ["frontend-v2-typecheck", "frontend-ci-sciezki-testy"]
+    },
+    {
+      "opis": "strażnik paths frontend-v2.yml (skaner i jego wyjątki w src-tauri/frontend-v2/tools)",
+      "wzorce": ["src-tauri/frontend-v2/tools/check-frontend-ci-paths*"],
+      "bramki": ["frontend-ci-sciezki-testy"]
     },
     {
       "opis": "rust-engine.yml: zmiana i18n uruchamia job silnika (testy i clippy) obok joba civ-i18n",
@@ -351,7 +363,7 @@
       ]
     },
     "frontend-v2.yml": {
-      "lokalne": ["frontend-v2-typecheck"],
+      "lokalne": ["frontend-v2-typecheck", "frontend-ci-sciezki-testy"],
       "rozbieznosci": [
         {
           "wzorzec": "node --test \"${files[@]}\"",

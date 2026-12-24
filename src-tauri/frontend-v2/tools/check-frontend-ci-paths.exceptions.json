@@ -12,6 +12,11 @@
           "wywolanie": "join(SRC, m)",
           "cel": "src-tauri/frontend-v2/src",
           "powod": "SRC = fileURLToPath(new URL('..', import.meta.url)) (L12) is frontend-v2/src; m is a module name from the test list"
+        },
+        {
+          "wywolanie": "pathToFileURL(join(OUT, m.replace(/\\.ts$/, '.js')))",
+          "cel": "tmp",
+          "powod": "OUT = mkdtempSync(join(tmpdir(), ...)) (cameraFocus.test.mjs, L13): kompilacja do katalogu tymczasowego; m z listy MODULES/CATALOG tego testu."
         }
       ]
     },
@@ -107,6 +112,11 @@
           "wywolanie": "new URL(`${lang}/`, localesDir)",
           "cel": "locales",
           "powod": "localesDir = new URL('../../../../locales/') (L20) is the repo locales directory, covered by locales/**"
+        },
+        {
+          "wywolanie": "out",
+          "cel": "tmp",
+          "powod": "out = join(dir, \"core.mjs\"), dir = mkdtempSync(join(tmpdir(), ...)) (L14-15): bundle w katalogu tymczasowym usuwanym po teście."
         }
       ]
     },
@@ -193,6 +203,31 @@
             "src-tauri/src/gpu3d/testdata"
           ],
           "powod": "here(p) is called with literals: ../../public/map3d/input.js (frontend-v2) and ../../../src/gpu3d/testdata/*.json (covered by testdata/**)"
+        },
+        {
+          "wywolanie": "here('../../public/map3d/input.js')",
+          "cel": "src-tauri/frontend-v2/public/map3d/input.js",
+          "powod": "here(p) = fileURLToPath(new URL(p, import.meta.url)) (L14); argument ../../public/map3d/input.js względem src/map3d: skrypt wejściowy 3D, odczyt treści."
+        },
+        {
+          "wywolanie": "here('../../../src/gpu3d/testdata/map-click.json')",
+          "cel": "src-tauri/src/gpu3d/testdata/map-click.json",
+          "powod": "here(p) (L14) z argumentem ../../../src/gpu3d/testdata/map-click.json: plik w testdata/** (w paths workflow)."
+        },
+        {
+          "wywolanie": "here('../../../src/gpu3d/testdata/battle-keys.json')",
+          "cel": "src-tauri/src/gpu3d/testdata/battle-keys.json",
+          "powod": "here(p) (L14) z argumentem ../../../src/gpu3d/testdata/battle-keys.json: plik w testdata/** (w paths workflow)."
+        },
+        {
+          "wywolanie": "here('../../../src/gpu3d/testdata/key-layouts.json')",
+          "cel": "src-tauri/src/gpu3d/testdata/key-layouts.json",
+          "powod": "here(p) (L14) z argumentem ../../../src/gpu3d/testdata/key-layouts.json: plik w testdata/** (w paths workflow)."
+        },
+        {
+          "wywolanie": "here('../../../src/gpu3d/testdata/map3d-input.json')",
+          "cel": "src-tauri/src/gpu3d/testdata/map3d-input.json",
+          "powod": "here(p) (L14) z argumentem ../../../src/gpu3d/testdata/map3d-input.json: plik w testdata/** (w paths workflow)."
         }
       ]
     },
@@ -218,6 +253,11 @@
           "wywolanie": "join(root, `src/${n}.ts`)",
           "cel": "src-tauri/frontend-v2",
           "powod": "root = resolve(new URL('../../../')) (L11) is frontend-v2; src/ prefix, names from a test list"
+        },
+        {
+          "wywolanie": "pathToFileURL(join(out, `${n}.js`))",
+          "cel": "tmp",
+          "powod": "out = mkdtempSync(join(tmpdir(), ...)) (katalog tymczasowy testu); n z literalnej listy nazw modułów w tym pliku."
         }
       ]
     },
@@ -233,6 +273,11 @@
           "wywolanie": "join(root, `src/${n}.ts`)",
           "cel": "src-tauri/frontend-v2",
           "powod": "root = resolve(new URL('../../')) (L11) is frontend-v2; src/ prefix, names from a test list"
+        },
+        {
+          "wywolanie": "pathToFileURL(join(out, `${n}.js`))",
+          "cel": "tmp",
+          "powod": "out = mkdtempSync(join(tmpdir(), ...)) (katalog tymczasowy testu); n z literalnej listy nazw modułów w tym pliku."
         }
       ]
     },
@@ -248,6 +293,11 @@
           "wywolanie": "join(root, `src/${n}.ts`)",
           "cel": "src-tauri/frontend-v2",
           "powod": "root = resolve(new URL('../../')) (L14) is frontend-v2; src/ prefix, names from a test list"
+        },
+        {
+          "wywolanie": "pathToFileURL(join(out, `${n}.js`))",
+          "cel": "tmp",
+          "powod": "out = mkdtempSync(join(tmpdir(), \"odmiana-pl-\")) (katalog tymczasowy testu); n z literalnej listy nazw modułów."
         }
       ]
     },
@@ -288,6 +338,16 @@
           "wywolanie": "join(viewsOut, `${n}.js`)",
           "cel": "tmp",
           "powod": "viewsOut = mkdtempSync(join(tmpdir(), 'keys-')) (L82): bundle output in a temp directory"
+        },
+        {
+          "wywolanie": "pathToFileURL(join(out, `${n}.js`))",
+          "cel": "tmp",
+          "powod": "out = mkdtempSync(join(tmpdir(), ...)) (katalog tymczasowy testu); n z literalnej listy nazw modułów w tym pliku."
+        },
+        {
+          "wywolanie": "pathToFileURL(join(viewsOut, `${n}.js`))",
+          "cel": "tmp",
+          "powod": "viewsOut = mkdtempSync(join(tmpdir(), \"keys-\")) (L82, usuwany po teście); n z literalnej listy views."
         }
       ]
     },
@@ -303,6 +363,11 @@
           "wywolanie": "join(root, `src/${n}.ts`)",
           "cel": "src-tauri/frontend-v2",
           "powod": "root = resolve(new URL('../../')) (L17) is frontend-v2; src/ prefix, names from a test list"
+        },
+        {
+          "wywolanie": "pathToFileURL(join(out, `${n}.js`))",
+          "cel": "tmp",
+          "powod": "out = mkdtempSync(join(tmpdir(), ...)) (katalog tymczasowy testu); n z literalnej listy nazw modułów w tym pliku."
         }
       ]
     },
@@ -458,6 +523,46 @@
           "wywolanie": "path.resolve(path.dirname(file), v)",
           "cel": "none",
           "powod": "path.resolve on a path value only joins strings and reads no file (L504); the value read is then classified by classify, which checks it against paths."
+        },
+        {
+          "wywolanie": "pathToFileURL(ctx.file)",
+          "cel": "none",
+          "powod": "pathToFileURL(ctx.file) (check-frontend-ci-paths.mjs): URL pliku bieżącego do obliczenia import.meta.url, bez odczytu pliku."
+        },
+        {
+          "wywolanie": "pathToFileURL(vals[1])",
+          "cel": "none",
+          "powod": "pathToFileURL(vals[1]) (check-frontend-ci-paths.mjs): normalizacja bazy URL dla new URL, bez odczytu pliku."
+        },
+        {
+          "wywolanie": "pathToFileURL(path.resolve(ctx.dir, asPath(vals[0])))",
+          "cel": "none",
+          "powod": "pathToFileURL(path.resolve(ctx.dir, asPath(vals[0]))) (check-frontend-ci-paths.mjs): obliczenie URL, bez odczytu pliku."
+        },
+        {
+          "wywolanie": "path.resolve(ctx.dir, asPath(vals[0]))",
+          "cel": "none",
+          "powod": "path.resolve(ctx.dir, asPath(vals[0])) (check-frontend-ci-paths.mjs): obliczenie ścieżki bez otwierania pliku."
+        },
+        {
+          "wywolanie": "dir",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "walkFiles(dir) (check-frontend-ci-paths.mjs): katalogi frontendu z loadRepoInputs (src, tools) i katalogi odczytów z classify, które są same sprawdzane jako odczyty."
+        },
+        {
+          "wywolanie": "p",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "p w walkFiles(dir) (check-frontend-ci-paths.mjs): statSync(p) na katalogach jak w pozycji dir, ta sama lista odczytów."
+        },
+        {
+          "wywolanie": "abs",
+          "cel": "none",
+          "powod": "abs w classify i existing (check-frontend-ci-paths.mjs): sonda istnienia kandydata; istniejący cel trafia do reads i jest sprawdzany, sama sonda nie czyta treści."
+        },
+        {
+          "wywolanie": "file",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "file z kolejki scanSource (check-frontend-ci-paths.mjs, pętla domknięcia): wyłącznie pliki pod feDir (enqueue sprawdza insideDir), odczyt treści tych plików."
         }
       ]
     },
@@ -511,6 +616,22 @@
             "locales"
           ],
           "powod": "base = resolve(dirname(fromFile), clean) (L58) for the targets of the check (src, index.html, vite.config.ts); the existence probes of base + extension (L59) were recorded with a preload hook: they stay in the frontend tree or probe locales/ at the repo root."
+        },
+        {
+          "wywolanie": "p",
+          "cel": [
+            "src-tauri/frontend-v2",
+            "locales"
+          ],
+          "powod": "walk(p) i statSync(p) w check-no-logic-imports (L122-130): katalogi skanowane to src-tauri/frontend-v2 i locales (sonda istnienia zmierzona hakiem existsSync w r2)."
+        },
+        {
+          "wywolanie": "f",
+          "cel": [
+            "src-tauri/frontend-v2",
+            "locales"
+          ],
+          "powod": "f z plików zbieranych przez walk(p) (L249-253): readFileSync(f) plików w src-tauri/frontend-v2 i w locales."
         }
       ]
     },
@@ -562,6 +683,43 @@
           "wywolanie": "resolve(p)",
           "cel": "none",
           "powod": "commonBase normalizes esbuild entry paths (resolve) for the output base; no file is read"
+        },
+        {
+          "wywolanie": "dir",
+          "cel": [
+            "src-tauri/frontend-v2",
+            "locales"
+          ],
+          "powod": "walk(dir) wywołany z walk(root) (L61) dla importów import.meta.glob: root w src-tauri/frontend-v2 albo REPO_LOCALES (L55-56), locales/ repozytorium."
+        },
+        {
+          "wywolanie": "p",
+          "cel": [
+            "src-tauri/frontend-v2",
+            "locales"
+          ],
+          "powod": "p = join(dir, name) w walk (L23-26): statSync(p) pod katalogami z walk(root), tj. frontend-v2 i locales/."
+        },
+        {
+          "wywolanie": "root",
+          "cel": [
+            "src-tauri/frontend-v2",
+            "locales"
+          ],
+          "powod": "root = resolve(base, fixed...) (L52) z katalogu pliku frontendu, albo REPO_LOCALES (L56): readdirSync(root) w walk."
+        },
+        {
+          "wywolanie": "abs",
+          "cel": [
+            "src-tauri/frontend-v2",
+            "locales"
+          ],
+          "powod": "abs z walk(root) (L61): existsSync(root) (L55) i odczyt plików glob pod frontend-v2 albo locales/."
+        },
+        {
+          "wywolanie": "args.path",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "args.path w onResolve esbuild (L104-107): import rozwiązywany w kodzie frontendu, odczyt plików zbundlowanych z frontend-v2."
         }
       ]
     },
@@ -577,6 +735,21 @@
           "wywolanie": "join(root, n, rel)",
           "cel": "outside",
           "powod": "browser cache directories (PLAYWRIGHT_BROWSERS_PATH or the user cache), outside the repository"
+        },
+        {
+          "wywolanie": "path",
+          "cel": "outside",
+          "powod": "path = jawna ścieżka --chromium albo CHROMIUM_PATH (chromium-path.mjs:21-23): plik przeglądarki poza repo; existsSync, bez czytania treści."
+        },
+        {
+          "wywolanie": "root",
+          "cel": "outside",
+          "powod": "root z PLAYWRIGHT_BROWSERS_PATH albo /opt/pw-browsers (chromium-path.mjs:24-28): cache przeglądarki poza repo, readdirSync."
+        },
+        {
+          "wywolanie": "p",
+          "cel": "outside",
+          "powod": "p w wyszukiwaniu przeglądarki (chromium-path.mjs:26-29): katalogi cache przeglądarki poza repo; nie jest to odczyt pliku repo."
         }
       ]
     },
@@ -587,6 +760,11 @@
           "wywolanie": "join(dir, `${lang}.json`)",
           "cel": "tmp",
           "powod": "dir = mkdtempSync(join(tmpdir(), 'd5-marker-test-')) (L22): marker output of this test"
+        },
+        {
+          "wywolanie": "file",
+          "cel": "tmp",
+          "powod": "dump(lang): file = join(dir, `${lang}.json`), dir = mkdtempSync(join(tmpdir(), \"d5-marker-test-\")) (L22); wynik runnera w katalogu tymczasowym."
         }
       ]
     },
@@ -660,6 +838,46 @@
           "wywolanie": "resolve(dirname(fromFile), spec)",
           "cel": "src-tauri/frontend-v2",
           "powod": "import probe relative to a frontend-v2 file (resolveImport)"
+        },
+        {
+          "wywolanie": "pathToFileURL(join(outdir, outputs[0]))",
+          "cel": "tmp",
+          "powod": "outdir = mkdtempSync(join(tmpdir(), \"i18n-panels-\")) (L310), outputs[0] z readdirSync(outdir): bundle w katalogu tymczasowym."
+        },
+        {
+          "wywolanie": "dir",
+          "cel": "locales",
+          "powod": "dir = join(LOCALES, lang) (L54), readdirSync(dir) (L56): pliki .ftl pl i en w locales/."
+        },
+        {
+          "wywolanie": "cand",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "cand z listy kandydatów resolveImport (L257-259): base = resolve(dirname(fromFile), spec), pliki importów pod src/; existsSync i statSync."
+        },
+        {
+          "wywolanie": "file",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "file = ścieżka pliku SCENE_MOUNT pod src/ (L234-251): readFileSync(file) (L269), pliki widoków w src/ui."
+        },
+        {
+          "wywolanie": "from",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "from = plik importujący z domknięcia importów main.ts (src/): readFileSync(from) (L283)."
+        },
+        {
+          "wywolanie": "target",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "target = join(ROOT, \"src\", spec.file) (L295), existsSync(target) (L296): plik sceny pod src/."
+        },
+        {
+          "wywolanie": "d",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "d w walk(d) (L503-506) wywołanym z scanUsedKeys(join(ROOT, \"src\")) (L449): readdirSync i statSync pod src/."
+        },
+        {
+          "wywolanie": "p",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "p = join(d, name) w walk (L503-506), wywołanym z scanUsedKeys(join(ROOT, \"src\")) (L449): statSync pod src/."
         }
       ]
     },
@@ -690,6 +908,26 @@
           "wywolanie": "resolve(uiDir, spec)",
           "cel": "pin",
           "powod": "uiDir is inside the pin copy (gra/src/ui), not a repo read"
+        },
+        {
+          "wywolanie": "p",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "p w resolveModuleFile(uiDir, spec) (k01a-select-lib.mjs:153-156): existsSync i statSync kandydatów importu pod src/ui."
+        },
+        {
+          "wywolanie": "file",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "file z resolveModuleFile (k01a-select-lib.mjs:162-164): readFileSync(file) pliku źródłowego pod src/."
+        },
+        {
+          "wywolanie": "pinCp",
+          "cel": "pin",
+          "powod": "pinCp = PIN_CP z selectK01a/pinu (k01a-select-lib.mjs:179): readFileSync(pinCp) pliku pinu z git archive."
+        },
+        {
+          "wywolanie": "path",
+          "cel": "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json",
+          "powod": "path w loadPomiar(path) (k01a-select-lib.mjs:281-285), wywołanym z POMIAR (run-k01a.mjs:198): plik pomiaru w dyspozycje, w paths workflow."
         }
       ]
     },
@@ -715,6 +953,11 @@
           "wywolanie": "join(tmpdir(), `i18n-mut-${m.id}-`)",
           "cel": "tmp",
           "powod": "mkdtemp prefix under os tmpdir (L266): mutation copy in a temp directory"
+        },
+        {
+          "wywolanie": "target",
+          "cel": "tmp",
+          "powod": "target = join(copyFront, m.file) (L279), copyFront = join(tmp, \"src-tauri/frontend-v2\") (L268): mutacja w kopii w katalogu tymczasowym."
         }
       ]
     },
@@ -878,6 +1121,69 @@
           "wywolanie": "resolve(dirname(V2_FILE), spec)",
           "cel": "src-tauri/frontend-v2/src",
           "powod": "import probe relative to the V2 file under frontend-v2/src"
+        },
+        {
+          "wywolanie": "pathToFileURL(findFile(outV2, 'staticCatalog.js'))",
+          "cel": "tmp",
+          "powod": "findFile(outV2, \"staticCatalog.js\") (run-k01a.mjs:301): outV2 = join(tmp, \"v2\"), tmp = mkdtempSync(join(tmpdir(), \"k01a-harness-\")) (L270-271)."
+        },
+        {
+          "wywolanie": "pathToFileURL(findFile(outV2, 'k01a-fundament.js'))",
+          "cel": "tmp",
+          "powod": "findFile(outV2, \"k01a-fundament.js\") (run-k01a.mjs:304): katalog wyjściowy bundla w tmp (L270-271)."
+        },
+        {
+          "wywolanie": "pathToFileURL(findFile(outPin, '__k01a_pin_ref.js'))",
+          "cel": "tmp",
+          "powod": "findFile(outPin, \"__k01a_pin_ref.js\") (run-k01a.mjs:305): katalog wyjściowy bundla pinu w tmp (L272)."
+        },
+        {
+          "wywolanie": "pathToFileURL(VU)",
+          "cel": "tmp",
+          "powod": "VU = findFile(outV2, \"uiParams.js\") (run-k01a.mjs:398): plik zbundlowany w katalogu tymczasowym."
+        },
+        {
+          "wywolanie": "pathToFileURL(PU)",
+          "cel": "tmp",
+          "powod": "PU = findFile(outPin, \"uiParams.js\") (run-k01a.mjs:400): plik zbundlowany pinu w katalogu tymczasowym."
+        },
+        {
+          "wywolanie": "pathToFileURL(VB)",
+          "cel": "tmp",
+          "powod": "VB = findFile(outV2, \"brandAssets.js\") (run-k01a.mjs:399): plik zbundlowany w katalogu tymczasowym."
+        },
+        {
+          "wywolanie": "pathToFileURL(PB)",
+          "cel": "tmp",
+          "powod": "PB = findFile(outPin, \"brandAssets.js\") (run-k01a.mjs:401): plik zbundlowany pinu w katalogu tymczasowym."
+        },
+        {
+          "wywolanie": "PIN_CP",
+          "cel": "pin",
+          "powod": "PIN_CP = join(PIN_SRC, \"ui/cityPanel.ts\") (run-k01a.mjs:61), PIN_SRC = resolve(PIN_DIR, \"gra/src\") (L60): pin z git archive, tylko istnienie i odczyt pinu."
+        },
+        {
+          "wywolanie": "POMIAR",
+          "cel": "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json",
+          "powod": "POMIAR = resolve(argOf(\"--pomiar\") ?? ...pomiar-r2.json) (run-k01a.mjs:55-58): plik pomiaru w dyspozycje, w paths workflow."
+        },
+        {
+          "wywolanie": "p",
+          "cel": [
+            "src-tauri/frontend-v2/src",
+            "pin"
+          ],
+          "powod": "p w sha(p) (run-k01a.mjs:79): odczyt plików V2 pod src/ i plików pinu przez sha(v2p), sha(pinp)."
+        },
+        {
+          "wywolanie": "dir",
+          "cel": "tmp",
+          "powod": "dir w findFile(dir, base) (run-k01a.mjs:89-95): readdirSync w katalogach wyjściowych bundla w tmp."
+        },
+        {
+          "wywolanie": "V2_FILE",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel/k01a-fundament.ts",
+          "powod": "V2_FILE = resolve(argOf(\"--v2\") ?? src/ui/cityPanel/k01a-fundament.ts) (run-k01a.mjs:53): domyślny plik portu frontendu."
         }
       ]
     },
@@ -958,6 +1264,16 @@
           "wywolanie": "resolve(PIN_DIR, 'gra/src')",
           "cel": "pin",
           "powod": "PIN_SRC = resolve(PIN_DIR, 'gra/src') (L31): a pin copy from git archive (CI --pin-dir is a temp copy)"
+        },
+        {
+          "wywolanie": "pathToFileURL(join(base, rel.replace(/\\.ts$/, '.js')))",
+          "cel": "tmp",
+          "powod": "pathToFileURL(join(base, ...)): base = pinOut/v2Out w tmp = mkdtempSync(join(tmpdir(), \"civ1-ui-fix-a-\")) (L119-121): bundle tymczasowy."
+        },
+        {
+          "wywolanie": "dir",
+          "cel": "pin",
+          "powod": "dir z listy [PIN_SRC, PIN_DATA] (L34): PIN_SRC/PIN_DATA = katalogi pinu gra/src i gra/data podane przez --pin-dir (katalog z git archive)."
         }
       ]
     },
@@ -983,6 +1299,11 @@
           "wywolanie": "resolve(argOf('--odroczone') ?? join(FRONT, '../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json'))",
           "cel": "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json",
           "powod": "default --odroczone file in dyspozycje, listed in paths"
+        },
+        {
+          "wywolanie": "ODR",
+          "cel": "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json",
+          "powod": "ODR = resolve(argOf(\"--odroczone\") ?? ...odroczone.json) (verify-k01b-copies.mjs:36), odczyt w L160: plik w paths workflow."
         }
       ]
     },
@@ -1013,6 +1334,16 @@
           "wywolanie": "resolve(argOf('--port') ?? join(FRONT, 'src/ui/cityPanel/k05a-fundament.ts'))",
           "cel": "src-tauri/frontend-v2/src/ui/cityPanel/k05a-fundament.ts",
           "powod": "default --port file is frontend-v2/src/ui/cityPanel/k05a-fundament.ts"
+        },
+        {
+          "wywolanie": "PORT",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel/k05a-fundament.ts",
+          "powod": "PORT = resolve(argOf(\"--port\") ?? src/ui/cityPanel/k05a-fundament.ts) (verify-k05a-copies.mjs:35): domyślny plik portu."
+        },
+        {
+          "wywolanie": "WYBRANE",
+          "cel": "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1/r3-logi/wybrane.json",
+          "powod": "WYBRANE = resolve(argOf(\"--wybrane\") ?? ...K05A-Q1/r3-logi/wybrane.json) (verify-k05a-copies.mjs:36-37): plik w paths workflow."
         }
       ]
     },
@@ -1043,6 +1374,16 @@
           "wywolanie": "resolve(PIN_DIR)",
           "cel": "pin",
           "powod": "resolve(PIN_DIR) is a pin copy from git archive (CI temp copy), not a repo read"
+        },
+        {
+          "wywolanie": "PIN_CP",
+          "cel": "pin",
+          "powod": "PIN_CP = join(resolve(PIN_DIR), \"gra/src/ui/cityPanel.ts\") (verify-k05b-copies.mjs:35): odczyt pinu z katalogu git archive."
+        },
+        {
+          "wywolanie": "PIN_CITIES",
+          "cel": "pin",
+          "powod": "PIN_CITIES = join(resolve(PIN_DIR), \"gra/src/game/cities.ts\") (verify-k05b-copies.mjs:36): odczyt pinu z katalogu git archive."
         }
       ]
     },
@@ -1073,6 +1414,16 @@
           "wywolanie": "resolve(argOf('--port') ?? join(FRONT, 'src/ui/cityPanel/k06a-fundament.ts'))",
           "cel": "src-tauri/frontend-v2/src/ui/cityPanel/k06a-fundament.ts",
           "powod": "default --port file is frontend-v2/src/ui/cityPanel/k06a-fundament.ts"
+        },
+        {
+          "wywolanie": "PORT",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel/k06a-fundament.ts",
+          "powod": "PORT = resolve(argOf(\"--port\") ?? src/ui/cityPanel/k06a-fundament.ts) (verify-k06a-copies.mjs:39): domyślny plik portu."
+        },
+        {
+          "wywolanie": "WYBRANE",
+          "cel": "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06A-Q1/r2-logi/wybrane.json",
+          "powod": "WYBRANE = resolve(argOf(\"--wybrane\") ?? ...K06A-Q1/r2-logi/wybrane.json) (verify-k06a-copies.mjs:40-42): plik w paths workflow."
         }
       ]
     },
@@ -1113,6 +1464,16 @@
           "wywolanie": "resolve(argOf('--port-dir') ?? join(FRONT, 'src/ui/cityPanel'))",
           "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
           "powod": "default --port-dir is frontend-v2/src/ui/cityPanel (L40); CI passes no --port-dir"
+        },
+        {
+          "wywolanie": "PORT_DIR",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "PORT_DIR = resolve(argOf(\"--port-dir\") ?? src/ui/cityPanel) (verify-k06b-copies.mjs:40): domyślny katalog portu."
+        },
+        {
+          "wywolanie": "WYBRANE",
+          "cel": "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json",
+          "powod": "WYBRANE = resolve(argOf(\"--wybrane\") ?? join(REPO, ...K06B-Q1/r2-logi/wybrane.json)) (verify-k06b-copies.mjs:41-42): plik w paths workflow."
         }
       ]
     },
@@ -1148,6 +1509,16 @@
           "wywolanie": "resolve(argOf('--port') ?? join(FRONT, 'src/ui/cityPanel/k07a-fundament.ts'))",
           "cel": "src-tauri/frontend-v2/src/ui/cityPanel/k07a-fundament.ts",
           "powod": "default --port file is frontend-v2/src/ui/cityPanel/k07a-fundament.ts"
+        },
+        {
+          "wywolanie": "PORT",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel/k07a-fundament.ts",
+          "powod": "PORT = resolve(argOf(\"--port\") ?? src/ui/cityPanel/k07a-fundament.ts) (verify-k07a-copies.mjs:35): domyślny plik portu."
+        },
+        {
+          "wywolanie": "WYBRANE",
+          "cel": "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json",
+          "powod": "WYBRANE = resolve(argOf(\"--wybrane\") ?? ...K07A-Q1/r3-logi/wybrane.json) (verify-k07a-copies.mjs:36-38): plik w paths workflow."
         }
       ]
     },
@@ -1203,6 +1574,16 @@
           "wywolanie": "resolve(argOf('--port') ?? join(FRONT, 'src/ui/cityPanel/k08a-fundament.ts'))",
           "cel": "src-tauri/frontend-v2/src/ui/cityPanel/k08a-fundament.ts",
           "powod": "default --port file is frontend-v2/src/ui/cityPanel/k08a-fundament.ts"
+        },
+        {
+          "wywolanie": "PORT",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel/k08a-fundament.ts",
+          "powod": "PORT = resolve(argOf(\"--port\") ?? src/ui/cityPanel/k08a-fundament.ts) (verify-k08a-copies.mjs:35): domyślny plik portu."
+        },
+        {
+          "wywolanie": "WYBRANE",
+          "cel": "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json",
+          "powod": "WYBRANE = resolve(argOf(\"--wybrane\") ?? ...K08A-Q1/r1-logi/wybrane.json) (verify-k08a-copies.mjs:36-38): plik w paths workflow."
         }
       ]
     },
@@ -1228,6 +1609,11 @@
           "wywolanie": "resolve(argOf('--port') ?? join(HERE, '../../src/ui/cityPanel', BATCH.file))",
           "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
           "powod": "default --port is HERE/../../src/ui/cityPanel/BATCH.file, frontend-v2 sources"
+        },
+        {
+          "wywolanie": "PORT",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "PORT = resolve(argOf(\"--port\") ?? join(HERE, \"../../src/ui/cityPanel\", BATCH.file)) (verify-k08b-copies.mjs:36): plik z katalogu cityPanel (BATCH.file)."
         }
       ]
     },
@@ -1253,6 +1639,11 @@
           "wywolanie": "resolve(argOf('--port') ?? join(HERE, '../../src/ui/cityPanel', BATCH.file))",
           "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
           "powod": "default --port is HERE/../../src/ui/cityPanel/BATCH.file, frontend-v2 sources"
+        },
+        {
+          "wywolanie": "PORT",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "PORT = resolve(argOf(\"--port\") ?? join(HERE, \"../../src/ui/cityPanel\", BATCH.file)) (verify-k08c-copies.mjs:36): plik z katalogu cityPanel."
         }
       ]
     },
@@ -1278,6 +1669,11 @@
           "wywolanie": "resolve(argOf('--port') ?? join(HERE, '../../src/ui/cityPanel', BATCH.file))",
           "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
           "powod": "default --port is HERE/../../src/ui/cityPanel/BATCH.file, frontend-v2 sources"
+        },
+        {
+          "wywolanie": "PORT",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "PORT = resolve(argOf(\"--port\") ?? join(HERE, \"../../src/ui/cityPanel\", BATCH.file)) (verify-k08d-copies.mjs:36): plik z katalogu cityPanel."
         }
       ]
     },
@@ -1303,6 +1699,11 @@
           "wywolanie": "resolve(argOf('--port') ?? join(HERE, '../../src/ui/cityPanel', BATCH.file))",
           "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
           "powod": "default --port is HERE/../../src/ui/cityPanel/BATCH.file, frontend-v2 sources"
+        },
+        {
+          "wywolanie": "PORT",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "PORT = resolve(argOf(\"--port\") ?? join(HERE, \"../../src/ui/cityPanel\", BATCH.file)) (verify-k08e-copies.mjs:36): plik z katalogu cityPanel."
         }
       ]
     },
@@ -1323,6 +1724,11 @@
           "wywolanie": "resolve(pinFile)",
           "cel": "pin",
           "powod": "--pin-file is a file of the pin revision (git show output); CI passes none and the script uses git show instead"
+        },
+        {
+          "wywolanie": "portDir",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "portDir = resolve(argOf(\"--port-dir\") ?? join(FRONT, \"src/ui/cityPanel\")) (verify-k09a-copies.mjs:41): domyślny katalog portu."
         }
       ]
     },
@@ -1348,6 +1754,26 @@
           "wywolanie": "resolve(specPath)",
           "cel": "none",
           "powod": "main(specPath) runs only from the command line (argv), never in the CI closure; the spec is loaded only by the codemod CLI"
+        },
+        {
+          "wywolanie": "pathToFileURL(resolve(specPath))",
+          "cel": "outside",
+          "powod": "pathToFileURL(resolve(specPath)) (i18n-codemod.mjs:167): specyfikacja kodmodu podawana w wierszu poleceń; narzędzie ręczne, nie wywoływane w krokach CI."
+        },
+        {
+          "wywolanie": "pathToFileURL(resolve(process.argv[1]))",
+          "cel": "none",
+          "powod": "pathToFileURL(resolve(process.argv[1])) (i18n-codemod.mjs:200): sprawdzenie, czy skrypt jest uruchamiany bezpośrednio, bez odczytu pliku."
+        },
+        {
+          "wywolanie": "url",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "url = new URL(path, ROOT) (i18n-codemod.mjs:187), ROOT = new URL(\"../\") = frontend-v2: plik źródłowy z listy kodmodu (odczyt i zapis)."
+        },
+        {
+          "wywolanie": "file",
+          "cel": "locales",
+          "powod": "file = new URL(`${lang}/${spec.name}.ftl`, LOCALES) (i18n-codemod.mjs:195): existsSync i zapis pliku .ftl w locales/."
         }
       ]
     },
@@ -1413,6 +1839,43 @@
           "wywolanie": "resolve(dirname(fromFile), spec)",
           "cel": "src-tauri/frontend-v2",
           "powod": "import probe relative to a frontend-v2 file (resolveSpec)"
+        },
+        {
+          "wywolanie": "MAIN",
+          "cel": [
+            "src-tauri/frontend-v2/src",
+            "tmp"
+          ],
+          "powod": "MAIN = join(SRC, \"main.ts\") (i18n-dto-text-fields.mjs:63), SRC = ROOT/src, ROOT z --root (L61): domyślnie frontend-v2, testy podają kopie w tmp."
+        },
+        {
+          "wywolanie": "p",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "p = base + c (L86), existsSync(p) i statSync(p) (L87): sonda istnienia kandydata importu pod src/."
+        },
+        {
+          "wywolanie": "file",
+          "cel": [
+            "src-tauri/frontend-v2/src",
+            "tmp"
+          ],
+          "powod": "file z reachableTs (src/ lub kopia w tmp przez --root): parseFile(file) -> readFileSync (L113)."
+        },
+        {
+          "wywolanie": "KLASY_FILE",
+          "cel": [
+            "src-tauri/frontend-v2/tools/i18n-dto-text-fields.klasy.json",
+            "tmp"
+          ],
+          "powod": "KLASY_FILE = resolve(argOf(\"--klasy\", join(ROOT, \"tools/i18n-dto-text-fields.klasy.json\"))) (L66): domyślnie plik ręcznych klas; testy podają pliki w tmp."
+        },
+        {
+          "wywolanie": "SPOZA_FILE",
+          "cel": [
+            "src-tauri/frontend-v2/tools/i18n-dto-text-fields.spoza-inwentarza.json",
+            "tmp"
+          ],
+          "powod": "SPOZA_FILE = domyślny plik spoza inwentarza (i18n-dto-text-fields.mjs, obok KLASY_FILE, L66-67): odczyt pliku JSON; testy podają pliki w tmp."
         }
       ]
     },
@@ -1423,6 +1886,11 @@
           "wywolanie": "join(dir, `${name}.tsv`)",
           "cel": "tmp",
           "powod": "dir = mkdtempSync(join(tmpdir(), 'd5-reach-test-')) (L15): a temp directory of this test"
+        },
+        {
+          "wywolanie": "tsv",
+          "cel": "tmp",
+          "powod": "rowsOf(tsv): tsv = join(dir, ...), dir = mkdtempSync(join(tmpdir(), \"d5-reach-test-\")) (L15); wynik narzędzia w katalogu tymczasowym."
         }
       ]
     },
@@ -1448,6 +1916,11 @@
           "wywolanie": "new URL(file, dir)",
           "cel": "locales",
           "powod": "dir = new URL(`${lang}/`, LOCALES) (L13): the repo locales directory"
+        },
+        {
+          "wywolanie": "dir",
+          "cel": "locales",
+          "powod": "dir = new URL(`${lang}/`, LOCALES), LOCALES = ../../../locales/ (L9): czytane pliki .ftl pl i en."
         }
       ]
     },
@@ -1463,6 +1936,11 @@
           "wywolanie": "new URL(file, dir)",
           "cel": "locales",
           "powod": "dir = new URL(`${lang}/`, root) with the default root LOCALES (L28)"
+        },
+        {
+          "wywolanie": "dir",
+          "cel": "locales",
+          "powod": "dir = new URL(`${lang}/`, root), root = LOCALES (domyślnie, locales/ repozytorium); czytane pliki .ftl pl i en."
         }
       ]
     },
@@ -1478,6 +1956,11 @@
           "wywolanie": "new URL(file, dir)",
           "cel": "locales",
           "powod": "dir = new URL(`${lang}/`, localesDir): the repo locales directory (L73)"
+        },
+        {
+          "wywolanie": "dir",
+          "cel": "locales",
+          "powod": "dir = new URL(`${lang}/`, localesDir), localesDir = new URL(\"../../../locales/\") (i18n-overlay.mjs:71-74): pliki .ftl."
         }
       ]
     },
@@ -1493,6 +1976,21 @@
           "wywolanie": "new URL(`${lang}/${file}`, locales)",
           "cel": "locales",
           "powod": "locales = new URL('../../../../locales/') (L97) is the repo locales directory"
+        },
+        {
+          "wywolanie": "dir",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "walk(dir) (L84-85) wywołany z walk(join(root, \"src\")) (L88, L142), root = frontend-v2 (L14): pliki .ts pod src/."
+        },
+        {
+          "wywolanie": "f",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "f z walk(join(root, \"src\")) (L88, L142): readFileSync(f) plików .ts pod src/."
+        },
+        {
+          "wywolanie": "file",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "file z walk(join(root, \"src\")) (L88, L142), root = frontend-v2 (L14): odczyt plików .ts pod src/."
         }
       ]
     },
@@ -1530,6 +2028,24 @@
             "tmp"
           ],
           "powod": "root is the default LOCALES (L36, L114) or a mkdtemp copy passed by this test (L283-334)"
+        },
+        {
+          "wywolanie": "dir",
+          "cel": "locales",
+          "powod": "readLocales(root = LOCALES) (L36-40): dir = join(root, lang), czytane pliki .ftl locales/pl i locales/en."
+        },
+        {
+          "wywolanie": "file",
+          "cel": [
+            "src-tauri/frontend-v2/src",
+            "tmp"
+          ],
+          "powod": "checkCode(srcDir = SRC, root = LOCALES): file z walk(srcDir) (L203-207); SRC domyślnie, a testy mutacji podają kopię w katalogu tymczasowym."
+        },
+        {
+          "wywolanie": "path",
+          "cel": "tmp",
+          "powod": "path = join(dir, ...) w mutated(): dir = mkdtempSync(join(tmpdir(), \"i18n-parity-\")) (L251-252): kopia w katalogu tymczasowym."
         }
       ]
     },
@@ -1545,6 +2061,21 @@
           "wywolanie": "new URL(n, dir)",
           "cel": "src-tauri/frontend-v2/src",
           "powod": "dir is SRC = new URL('../src/') (L19), frontend-v2/src"
+        },
+        {
+          "wywolanie": "dir",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "tsFiles(dir): readdirSync(dir) z dir = SRC = new URL(\"../src/\", import.meta.url) (L19, L125): pliki .ts pod src/."
+        },
+        {
+          "wywolanie": "p",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "p = new URL(n, dir) w tsFiles (L107-111), dir = SRC: statSync(p) i odczyt plików .ts pod src/."
+        },
+        {
+          "wywolanie": "f",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "f z tsFiles(SRC) (L125): odczyt pliku .ts pod src/ (L125-127), bez plików testowych i .d.ts."
         }
       ]
     },
@@ -1560,6 +2091,11 @@
           "wywolanie": "join(root, `src/${n}.ts`)",
           "cel": "src-tauri/frontend-v2",
           "powod": "root = resolve(new URL('../')) (L19) is frontend-v2; src/ prefix, names from a test list"
+        },
+        {
+          "wywolanie": "pathToFileURL(join(out, `${n}.js`))",
+          "cel": "tmp",
+          "powod": "out = mkdtempSync(join(tmpdir(), \"odmiana-formatery-\")) (L20, katalog tymczasowy testu); n z literalnej listy modułów."
         }
       ]
     },
@@ -1575,6 +2111,11 @@
           "wywolanie": "new URL(f, dir)",
           "cel": "locales",
           "powod": "dir = new URL(`${lang}/`, LOCALES) (L27): the repo locales directory"
+        },
+        {
+          "wywolanie": "dir",
+          "cel": "locales",
+          "powod": "dir = new URL(`${lang}/`, LOCALES), LOCALES = ../../../locales/ (L17, L27): pliki .ftl pl i en."
         }
       ]
     },
@@ -1636,6 +2177,16 @@
             "tmp"
           ],
           "powod": "dir is the default LOCALES tree or the mkdtemp copy of the fixture (L168-170)"
+        },
+        {
+          "wywolanie": "dir",
+          "cel": "locales",
+          "powod": "dir = new URL(`${lang}/`, root) (L28): pliki .ftl locales/<lang>/ (LOCALES = ../../../locales/, L18)."
+        },
+        {
+          "wywolanie": "p",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "p = new URL(...) w walk(dir) (L87-88), wywołanym z usedInOverlay(key, srcRoot = SRC): statSync i odczyt pod src/."
         }
       ]
     },
@@ -1689,6 +2240,11 @@
             "tmp"
           ],
           "powod": "dir is the default LOCALES tree or a mkdtemp copy made by this test (fixture at L168-170)"
+        },
+        {
+          "wywolanie": "dir",
+          "cel": "locales",
+          "powod": "dir = new URL(`${lang}/`, root) (L51), root = LOCALES domyślnie (L23): pliki .ftl locales/pl i locales/en."
         }
       ]
     },
@@ -1704,6 +2260,21 @@
           "wywolanie": "resolve(process.argv[1])",
           "cel": "none",
           "powod": "resolve(process.argv[1]) compares the entry script path with this module; no file is read"
+        },
+        {
+          "wywolanie": "pathToFileURL(resolve(process.argv[1]))",
+          "cel": "none",
+          "powod": "pathToFileURL(resolve(process.argv[1])) (i18n-visible-text-scan.mjs:117): sprawdzenie uruchomienia skryptu, bez odczytu pliku."
+        },
+        {
+          "wywolanie": "dir",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "walk(join(root, \"src\")) (i18n-visible-text-scan.mjs:101), root = frontend-v2 (L25): katalogi pod src/."
+        },
+        {
+          "wywolanie": "file",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "file z walk pod src/ (i18n-visible-text-scan.mjs:101, scanAll): readFileSync(file, \"utf8\") plików .ts."
         }
       ]
     },
@@ -1714,6 +2285,16 @@
           "wywolanie": "join(dir, e.name)",
           "cel": "src-tauri/frontend-v2/src",
           "powod": "walk is called only with join(root, 'src') (L28): frontend-v2/src"
+        },
+        {
+          "wywolanie": "dir",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "walk(join(root, \"src\")) (L28), root = frontend-v2 (L16): katalogi pod src/."
+        },
+        {
+          "wywolanie": "file",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "file z walk(join(root, \"src\")) (L28): readFileSync(file) plików .ts pod src/."
         }
       ]
     },
@@ -1744,6 +2325,11 @@
           "wywolanie": "path.join(HERE, 'run-gpu3d-proba.sh')",
           "cel": "src-tauri/frontend-v2/tools/native-harness/run-gpu3d-proba.sh",
           "powod": "HERE/run-gpu3d-proba.sh: a file of the native harness (exists)"
+        },
+        {
+          "wywolanie": "INPUT_JS",
+          "cel": "src-tauri/frontend-v2/public/map3d/input.js",
+          "powod": "INPUT_JS = path.join(HERE, \"../../public/map3d/input.js\") (gpu3d-proba-lib.test.mjs, L13): skrypt wejściowy frontendu."
         }
       ]
     },
@@ -1754,6 +2340,11 @@
           "wywolanie": "new URL(f.path, root)",
           "cel": "src-tauri/frontend-v2",
           "powod": "root = new URL('../') is frontend-v2; f.path is a src/ path from pin-manifest.json"
+        },
+        {
+          "wywolanie": "url",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "url = new URL(f.path, root), root = new URL(\"../\", import.meta.url) = frontend-v2 (L17, L20): existsSync i odczyt plików z manifestu."
         }
       ]
     },
@@ -1769,6 +2360,21 @@
           "wywolanie": "join(toolsDir, f)",
           "cel": "src-tauri/frontend-v2/tools",
           "powod": "toolsDir default is join(ROOT, 'tools'): frontend-v2/tools"
+        },
+        {
+          "wywolanie": "pathToFileURL(process.argv[1])",
+          "cel": "none",
+          "powod": "pathToFileURL(process.argv[1]) (verify-port-completeness.mjs): porównanie ścieżki skryptu z import.meta.url, żaden plik nie jest otwierany."
+        },
+        {
+          "wywolanie": "dir",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "collectSrc(rootDir = ROOT) (L34-43): walk(join(rootDir, \"src\")), ROOT = frontend-v2: readdirSync katalogów pod src/."
+        },
+        {
+          "wywolanie": "p",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "p = join(dir, e) w walk (L36-40) pod src/: statSync(p) i zebranie ścieżek plików."
         }
       ]
     },
@@ -1784,6 +2390,11 @@
           "wywolanie": "join(rootDir, 'tools', file)",
           "cel": "src-tauri/frontend-v2",
           "powod": "ROOT/f.path: f.path is a src/ path inside frontend-v2 (repin-r4-exclusions.json)"
+        },
+        {
+          "wywolanie": "pathToFileURL(process.argv[1])",
+          "cel": "none",
+          "powod": "pathToFileURL(process.argv[1]) (verify-repin-r4-exclusions.mjs): porównanie ścieżki skryptu z import.meta.url, żaden plik nie jest otwierany."
         }
       ]
     },
@@ -1799,6 +2410,11 @@
           "wywolanie": "ROOT + cel.f.path",
           "cel": "src-tauri/frontend-v2/src",
           "powod": "ROOT is the frontend-v2 root (verify-repin-r4-exclusions.mjs:41); f.path and cel.f.path come from repin-r4-exclusions.json, where all 33 paths are under src/ (L296)."
+        },
+        {
+          "wywolanie": "LEDGER_PATH",
+          "cel": "src-tauri/frontend-v2/tools/repin-r4-exclusions.json",
+          "powod": "LEDGER_PATH = new URL(\"./repin-r4-exclusions.json\", import.meta.url) (verify-repin-r4-exclusions.mjs, L42): ledger w tools/ frontendu."
         }
       ]
     },
@@ -1844,6 +2460,26 @@
           "wywolanie": "new URL(name, portsDir)",
           "cel": "src-tauri/frontend-v2",
           "powod": "portsDir = new URL('./repin-ui2-overlay-ports/') (L103): frontend-v2/tools overlay ports"
+        },
+        {
+          "wywolanie": "abs",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "abs = join(ROOT, f.path) (L72, L229), ROOT = frontend-v2 (L34): odczyt pliku portu z manifestu; pinnedOrFail(abs) (L63-65)."
+        },
+        {
+          "wywolanie": "p",
+          "cel": "pin",
+          "powod": "p = join(webDir, srcPath) (L85), webDir = argOf(\"--web-dir\") (L51): katalog webu z git archive (pin), odczyt tylko pinu."
+        },
+        {
+          "wywolanie": "portPath",
+          "cel": "src-tauri/frontend-v2/src/ui",
+          "powod": "portPath = join(ROOT, \"src/ui\", ...) (L121): existsSync(portPath) (L122), sonda istnienia pliku portu pod src/ui."
+        },
+        {
+          "wywolanie": "cp",
+          "cel": "pin",
+          "powod": "cp = join(webDir, \"gra/src/ui/cityPanel.ts\") (L198), webDir = pin z --web-dir: readFileSync(cp) (L200) czyta tylko pin."
         }
       ]
     },
@@ -1879,6 +2515,11 @@
           "wywolanie": "new URL(n, pdir)",
           "cel": "src-tauri/frontend-v2",
           "powod": "pdir = new URL('./repin-ui2-overlay-ports/') (L65): frontend-v2/tools overlay ports"
+        },
+        {
+          "wywolanie": "abs",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "abs = join(ROOT, f.path) (L89-90), ROOT = frontend-v2 (L36): existsSync i odczyt plików z manifestu."
         }
       ]
     },
@@ -1914,6 +2555,21 @@
           "wywolanie": "join(dir, 'web', rel)",
           "cel": "tmp",
           "powod": "dir is the mkdtemp directory of this test (L32): a synthetic web tree written by the test"
+        },
+        {
+          "wywolanie": "abs",
+          "cel": "tmp",
+          "powod": "writeCopy(ctx, abs): abs w kopii frontendu w katalogu tymczasowym (ctx.fe = join(dir, ...), dir = mkdtempSync, L32-33)."
+        }
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/i18n-dto-marker.mjs",
+      "wywolania": [
+        {
+          "wywolanie": "keysFile",
+          "cel": "outside",
+          "powod": "keysFile = argOf(\"--keys\") (i18n-dto-marker.mjs:87): plik kluczy podawany ręcznie w wierszu poleceń (opis L15); nie podawany w testach ani w tools/."
         }
       ]
     }
