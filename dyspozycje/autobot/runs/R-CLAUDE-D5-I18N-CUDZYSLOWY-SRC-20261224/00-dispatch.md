@@ -43,3 +43,8 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK DZIAŁU — K3 (2026-12-24)
+Wariant A. K3 brzmi: angielska wersja używa angielskich cudzysłowów typograficznych “…”. Błąd był w zleceniu: większość tekstów locales/en ma już “…”, a istniejąca reguła tools/i18n-overlay.test.mjs zabrania prostego `"` w EN, gdy nie ma go w PL. Klucze, które w PL i EN miały proste cudzysłowy (kcs-/k08e-…-regen-max-…), zostają proste. PL kończy cudzysłów prostym `"` jak dotąd (zgodność z webem znak w znak).
+Dział przeczytał cały diff locales i src (22 klucze + mlo-save-label): brzmienia bez uwag. Lista z sekcji 2b raportu (nawiasy, dwukropki) przechodzi do poz. 46.
+Następny krok: Final Control rundy 1.
