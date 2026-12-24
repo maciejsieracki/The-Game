@@ -41,3 +41,8 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK DZIAŁU — po Final Control rundy 2 (2026-12-24)
+- Gałąź zawiera poz. 43 (ta sama zmiana pliku newGameFlow.ts). Konflikt był tylko w repin-ui3-manifest.json: zostały wpisy obu tematów (505 + 9 = 514), suma kontrolna i liczby w teście M4/M8 przeliczone. Bramki i repin-ui3b powtórzone przez dział po scaleniu.
+- Uwaga o blokadzie „Automatyzacja budowy”: zamierzona i opisana graczowi w tekście start-notice; bez pytania do właściciela.
+- Luka N1/N4 (harness nie klika „Utwórz grę”, więc nie porównuje parametrów startu) → do poz. 55 HARNESS-REPIN-CI.
