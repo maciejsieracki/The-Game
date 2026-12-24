@@ -11,6 +11,13 @@ Zasady działu: temat TYLKO z dispatchu orkiestratora (dyspozycje/autobot/runs/<
 | D6 ROZGRYWKA | rust-port/engine/src/** poza DTO/render (D3) i mapgen (D4): tura AI, ustawienia gry, barbarzyńcy, sejw, zasady | claude-wip/d6-…, …-d6-…-fc |
 Właściciel 2026-12-23: ograniczenie „tylko 3D” zniesione dla D5/D6 (duży wolny limit); 3D pracuje dalej.
 
+### D5: testy silnika w grupach (obowiązuje po wejściu poz. 24 na wip)
+
+- Nowy, usunięty lub przemianowany plik `rust-port/engine/tests/<nazwa>.rs`: z katalogu `rust-port/engine` uruchom `python3 tests/suites/generate.py` i zacommituj zmienione pliki `tests/suites/*` oraz `Cargo.toml`. Bez tego test `suite_guard` jest czerwony.
+- Pliki z `crate::` (także pośrednio przez `tests/common/*`) generator wykrywa sam i daje im osobny program. Ręcznie do `MANUAL_STANDALONE` w `generate.py`, z powodem, dopisz tylko plik zmieniający stan procesu (env, katalog, hook paniki, globalne nadpisania) albo uruchamiany w skrypcie po nazwie `--test <nazwa>`; potem uruchom generator.
+- Jeden dawny plik: `cargo test --locked --test suite_gNN <nazwa>::`; grupę podaje `tests/suites/README.md`. Plik samodzielny: `cargo test --locked --test <nazwa>`.
+- Konflikt scalania w `tests/suites/*` lub w bloku GENERATED w `Cargo.toml`: weź dowolną stronę i uruchom generator ponownie.
+
 ## Modele (dyspozycja właściciela 2026-12-23; źródło dla działów)
 
 - Prace 3D (renderer, okno, kamera, mapa 3D, DTO/mosty pod 3D, generator map pod 3D): OPUS, effort LOW, wszystkie etapy (Operator, Evaluator, Obrona, Final Control).

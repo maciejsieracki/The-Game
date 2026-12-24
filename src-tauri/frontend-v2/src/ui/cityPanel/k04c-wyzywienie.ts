@@ -19,6 +19,7 @@ import { appendDetailGrid, appendDetailFormula } from './k03-detail';
 import { fmtDecPl, pluralTur, signed } from './k01a-fundament';
 import { cityFoodSplit } from './k03-model';
 import { formatManpowerK } from './k03-cards';
+import { pluralCountSelector } from '../pluralCountSelector';
 import { formatWyzwienieLabelK, WYZYWIENIE_SKALA } from './k04c-model';
 import { t } from '../../i18n'; // i18n-overlay
 
@@ -62,7 +63,7 @@ export function buildWyzywienieDetailCardK(i: WyzywienieCardInputK): HTMLDivElem
   appendDetailSection(card, t('k04c-wyzywienie-ludnosc-miasta'));
   const g0 = appendDetailGrid(card);
   gridDetailRow(g0, t('k04c-wyzywienie-obywatele-sloty'), String(i.population));
-  gridDetailRow(g0, t('k04c-wyzywienie-ludnosc-absolutna'), `${t('k04c-wyzywienie-ludnoscabsolutna-osob', { ludnoscAbsolutna: String(formatManpowerK(w.ludnoscAbsolutna)) })}`);
+  gridDetailRow(g0, t('k04c-wyzywienie-ludnosc-absolutna'), `${t('k04c-wyzywienie-ludnoscabsolutna-osob', { ludnoscAbsolutna: String(formatManpowerK(w.ludnoscAbsolutna)), ludnoscAbsolutnaNum: pluralCountSelector(w.ludnoscAbsolutna, formatManpowerK(w.ludnoscAbsolutna)) })}`);
   gridDetailRow(g0, t('k04c-wyzywienie-skala-epoki'), `${t('k04c-wyzywienie-1-obywatel')} ${formatManpowerK(w.ludnoscNaObywatela)}`);
 
   appendDetailSection(card, t('k04c-wyzywienie-bilans-lokalny-to-miasto'));

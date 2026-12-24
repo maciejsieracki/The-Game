@@ -31,8 +31,24 @@ import {
   TERRITORY_BORDER_BAND_WIDTH,
   TERRITORY_BORDER_OPACITY,
 } from './render/rangeOverlay';
+// R-CLAUDE-R3D-D1-SCENY-4: fog dim of map objects (main.ts:161), territory
+// owners and civ / relation colours (main.ts:4049-4068, :5667-5678), march
+// (main.ts:31110-31544, :44060-44194).
+import { applyFogDimToObject3D, fogBrightnessForHex } from './render/fogDim';
+import { collectTerritoryHexKeysByOwner } from './map/range-hexes';
+import type { TerritoryNode } from './map/territory';
+import { civColorForOwner, relationBorderColor } from './game/civ-visual';
+import civsJson from '../data/civs.json';
+import { applyFogToPathPlan, executeMarchStep, planPathTurns } from './game/planned-march';
+import {
+  activeUnitStack, deductStackRuchLeft, planningStackRuchLeft, unitWithPlanningStackRuch,
+} from './game/armyMerge';
+import { canUnitOccupyCityHex } from './game/city-hex-movement';
+import { buildMoveOccupancy, computeReachable, configureTerrainMovement, type RuntimeUnit } from './units/setup';
+import terrainMovementJson from '../data/terrain-movement.json';
 import { buildCityOkolicaOverlayGroup } from './render/cityOkolicaOverlay';
 import { buildWorkerFieldOverlayGroup } from './render/workerFieldOverlay';
+import { buildTradeRoutesOverlayGroup } from './render/tradeRoutesOverlay';
 // Badge medallion images (R-CLAUDE-R3D-MEDALION-OBRAZY-20261222): the web
 // injects them in main.ts:10361-10362 (civIconSvg(id, 40),
 // leaderPortraitUrl(civId, era)). brandAssets.ts / leaderPortraits.ts load
@@ -56,6 +72,13 @@ const CIV_SVG_BY_REL: Record<string, string> = {
 const PORTRAITS: Record<string, Partial<Record<string, string>>> = {
   grecy: { kamien: portraitGrecyKamien, braz: portraitGrecyBraz, zelazo: portraitGrecyZelazo },
 };
+// Token signs (R-CLAUDE-R3D-D1-ZETON-ZNACZKI): main.ts:10356-10372. The files
+// `brandIconSvg(id, 40)` resolves to (brandAssets.ts:73-84).
+import { setUnitOwnerEmblemAssets } from './render/unitOwnerEmblem';
+import { setUnitUpgradeBadgeAssets } from './render/unitUpgradeBadges';
+import chipDeathSvg from './ui/icons/brand/tier4/chip-death-40.svg';
+import bldKoszarySvg from './ui/icons/brand/buildings/bld-koszary.svg';
+import bldKuzniaSvg from './ui/icons/brand/buildings/bld-kuznia.svg';
 const EPOCH_BY_ERA = ['kamien', 'braz', 'zelazo', 'antyk'];
 
 // brandAssets.ts:50-60
@@ -101,7 +124,11 @@ function leaderPortraitUrl(civId: string | null | undefined, era: number): strin
 // no fog. Hills with terraces are not used by the scenes; `hills`
 // (R-CLAUDE-R3D-SCENY-3) uses hills without terraces, `depositEra` from scene.json.
 // ---------------------------------------------------------------------------
-function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, depositEra: number = 1): void {
+// Returns the added groups with their hex keys (`resourceOverlays`,
+// `improvementMeshes`, `villageMeshes`), the input of the fog sync below.
+type HexGroup = { group: THREE.Object3D; hexKey: string };
+function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, depositEra: number = 1): HexGroup[] {
+  const added: HexGroup[] = [];
   const keyOf = (q: number, r: number) => `${q},${r}`;
   const placed = (k: string): string[] | undefined => map.hexes[k]?.ulepszenia ?? undefined;
   // main.ts:3051-3094 compactDepositAtEdge
@@ -171,6 +198,7 @@ function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, deposi
     compactDepositAtEdge(ov, x, z, topY, hex.coords.q * 1.3 + hex.coords.r * 0.7, relief);
     ov.matrixAutoUpdate = false; ov.updateMatrix();
     scene.add(ov);
+    added.push({ group: ov, hexKey });
   }
   // main.ts:16838-16875 keepsReliefUnderImprovement / improvementReliefOpts / improvementMeshPlacement
   function keepsReliefUnderImprovement(hexKey: string, layers: readonly string[]): boolean {
@@ -216,6 +244,7 @@ function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, deposi
     g.position.set(wp.x, improvementMeshPlacement(q, r, layers), wp.z);
     g.matrixAutoUpdate = false; g.updateMatrix();
     scene.add(g);
+    added.push({ group: g, hexKey });
   }
   // main.ts:3360-3399 syncVillageMeshes (no cities in these scenes)
   for (const hex of Object.values(map.hexes) as any[]) {
@@ -228,7 +257,101 @@ function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, deposi
     g.rotation.y = WIOSKA_OBOZ_LAYOUT.wioska.budynek.rotY;
     g.matrixAutoUpdate = false; g.updateMatrix();
     scene.add(g);
+    added.push({ group: g, hexKey: keyOf(q, r) });
   }
+  return added;
+}
+// syncResourceOverlayFog / syncImprovementMeshFog / syncSettlementMeshFog
+// (main.ts:3284-3292, :3314-3329, :3430-3443): one body over their groups, in
+// the refreshFog order (deposits, improvements, villages, camps).
+function syncObjectFog(groups: HexGroup[], vis: Set<string>, exploredKeys: Set<string>): void {
+  for (const { group, hexKey } of groups) {
+    const hidden = !vis.has(hexKey) && !exploredKeys.has(hexKey);
+    group.visible = !hidden;
+    if (hidden) continue;
+    applyFogDimToObject3D(group, fogBrightnessForHex(hexKey, vis, exploredKeys, true));
+  }
+}
+// The march order of the selected unit and the frame after its glide
+// (`scene.json` `march`: units, unitId, dest). main.ts bodies reduced to what
+// the map shows: no cities, no fog, no embarking, no merge panel, one-unit
+// stacks, `moveCostFnForUnit` = undefined (no seafaring, no civ bonus).
+function runMarch(units: UnitRenderer, map: any, m: any): unknown {
+  // main.ts:1959-1963: the terrain costs of the data file (desert 2), not the
+  // code defaults of units/setup.ts (desert 1).
+  configureTerrainMovement(terrainMovementJson.costs, terrainMovementJson.forestExtra);
+  const list = (m.units as RuntimeUnit[]).map((u) => ({ ...u }));
+  const u = list.find((x) => x.id === m.unitId)!;
+  const plannedMarches = new Map<string, { destQ: number; destR: number }>();
+  const stackOf = () => activeUnitStack(list, u);
+  const occ = () => buildMoveOccupancy(list, u.ownerId, stackOf().map((s) => s.id));
+  const perTurn = Math.max(1, u.ruch);
+  // main.ts:31110-31122 marchPathPlan + :31145-31179 refreshPlannedMarchPreview
+  const refreshPlannedMarchPreview = () => {
+    const dest = plannedMarches.get(u.id);
+    if (!dest) { units.clearPathRoute(); return; }
+    const mover = unitWithPlanningStackRuch(u, stackOf());
+    const plan = applyFogToPathPlan(
+      planPathTurns(mover, dest.destQ, dest.destR, map, occ(), perTurn, undefined, undefined),
+      map, perTurn, undefined, undefined,
+    );
+    if (plan.fullPath.length === 0) { units.clearPathRoute(); return; }
+    units.setPathRoute([{ q: u.q, r: u.r }, ...plan.fullPath], { turnStops: plan.turnStops });
+  };
+  // Selected unit before the order: ring + reach (main.ts:7115-7137).
+  const syncSelection = () => {
+    units.setSelectionHex(u.q, u.r, u.ownerId);
+    if (planningStackRuchLeft(stackOf()) > 0) {
+      units.setHighlight(computeReachable(unitWithPlanningStackRuch(u, stackOf()), map, occ()));
+    } else units.clearHighlight();
+  };
+  units.sync(list);
+  syncSelection();
+  // planMarchTo (main.ts:31284-31296)
+  plannedMarches.set(u.id, { destQ: m.dest.q, destR: m.dest.r });
+  refreshPlannedMarchPreview();
+  // executeMarchSegmentForUnit (main.ts:31477-31544)
+  const stack = stackOf();
+  const result = executeMarchStep(
+    unitWithPlanningStackRuch(u, stack), plannedMarches.get(u.id)!, map, occ(),
+    planningStackRuchLeft(stack), (q, r) => canUnitOccupyCityHex(u.ownerId, q, r, []), perTurn,
+    undefined, undefined,
+  );
+  if (!result.ok || result.movePath.length === 0) throw new Error(`web_compare march: ${result.stopDetail}`);
+  const start = { q: u.q, r: u.r };
+  const last = result.movePath[result.movePath.length - 1]!;
+  // startAnimatedMove (main.ts:31387-31419)
+  const anim = {
+    points: [start, ...result.movePath].map((h) => units.getTokenPlacement(h.q, h.r)),
+    seg: 0,
+    t: 0,
+  };
+  units.setSelectionHex(last.q, last.r, u.ownerId);
+  units.sync(list);
+  units.clearPathRoute();
+  units.clearHighlight();
+  // renderLoop (main.ts:44060-44224), 60 frames per second.
+  const ANIM_SEG_DUR = 0.14;
+  let frames = 0;
+  for (;;) {
+    frames++;
+    anim.t += Math.min(1 / 60, 0.1) / ANIM_SEG_DUR;
+    while (anim.t >= 1 && anim.seg < anim.points.length - 2) { anim.t -= 1; anim.seg++; }
+    if (anim.seg >= anim.points.length - 2 && anim.t >= 1) break;
+    const tc = Math.min(Math.max(anim.t, 0), 1);
+    const p0 = anim.points[anim.seg]!, p1 = anim.points[anim.seg + 1]!;
+    units.setTokenWorldPosition(
+      u.id, p0.x + (p1.x - p0.x) * tc, p0.y + (p1.y - p0.y) * tc, p0.z + (p1.z - p0.z) * tc,
+    );
+  }
+  // Animation complete (main.ts:44084-44194)
+  for (const su of stack) { su.q = last.q; su.r = last.r; }
+  deductStackRuchLeft(stack, result.cost);
+  units.sync(list); // refreshFog → syncUnitsRender
+  syncSelection();
+  if (result.arrived) plannedMarches.delete(u.id); // finishMarchSegmentHints
+  else if (!result.stopReason) refreshPlannedMarchPreview();
+  return { movePath: result.movePath, cost: result.cost, arrived: result.arrived, stopReason: result.stopReason, ruchLeft: u.ruchLeft, frames };
 }
 setCityMapBadgeCivSigil((id) => civIconSvg(id, 40));
 setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
@@ -362,12 +485,161 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
   if (bad.length) throw new Error(`web_compare labels: ${bad.join('; ')}`);
   return { zoom: z, buffer: [canvas.width, canvas.height], labelBoxMaxDelta: maxDelta, labelBoxes: Object.fromEntries(boxes) };
 }
+// ---------------------------------------------------------------------------
+// Sign scenes `token_signs`, `general_ring*` (R-CLAUDE-R3D-D1-ZETON-ZNACZKI):
+// the levels, stars and bands come from `UnitRenderer.sync` itself (raw unit
+// fields and `vitalsByRepId`); the assets and the owner resolver are wired as
+// main.ts does. `scene.json` `signs`: the names and exact screen boxes of the
+// signs drawn by Rust and the parts hidden by `SmallPartLod`; any difference
+// fails the scene.
+// ---------------------------------------------------------------------------
+function wireSigns(units: UnitRenderer, signs: any): void {
+  setUnitOwnerEmblemAssets({
+    leaderPortraitUrl: (civId, era) => leaderPortraitUrl(civId, era),
+    civSigilSvg: (civId) => civIconSvg(civId, 40),
+    barbarianSigilSvg: () => normalizeSvg(chipDeathSvg, 40),
+  });
+  setUnitUpgradeBadgeAssets({
+    barracksSvg: () => normalizeSvg(bldKoszarySvg, 40),
+    forgeSvg: () => normalizeSvg(bldKuzniaSvg, 40),
+  });
+  units.setOwnerEmblemResolver((o: number) => signs.emblems[String(o)]);
+}
+function checkSigns(units: any, res: any, signs: any, canvas: HTMLCanvasElement): object {
+  // main.ts:44291-44293 (frame loop).
+  units.applySmallPartLod(signs.dist, res.camera.fov, canvas.clientHeight);
+  units.applyGeneralRingLod(signs.dist, res.camera.fov, canvas.clientHeight);
+  res.scene.updateMatrixWorld();
+  const found = new Map<string, THREE.Object3D[]>();
+  const add = (label: string, o: THREE.Object3D) => found.set(label, [...(found.get(label) ?? []), o]);
+  for (const [id, token] of units.tokens as Map<string, THREE.Object3D>) {
+    if (!token.visible) continue;
+    for (const g of token.children) {
+      for (const o of g.children) {
+        if (!o.visible) continue;
+        if (g.name === 'veteranBadge') add(`stars:${id}`, o);
+        else if (g.name === 'commanderStarBadge') add(`commander:${id}`, o);
+        else if (g.name === 'upgradeBadgeRow') add(`${o.position.x < 0 ? 'barracks' : 'forge'}:${id}`, o);
+        // PLATE_OWNER_ICON_SIZE = 0.80 (unitStatPlate.ts:164), the only such quad.
+        else if (g.name === 'unitStatPlate' && o.renderOrder === 14 && o.scale.x === 0.8) add(`owner:${id}`, o);
+      }
+    }
+  }
+  for (const [id, e] of units.generalRings) if (e.ring.mesh.visible) add(`general:${id}`, e.ring.mesh);
+  const bad: string[] = [];
+  const names = [...found.keys()].sort().join(), want = Object.keys(signs.boxes).sort().join();
+  if (names !== want) bad.push(`signs web ${names} rust ${want}`);
+  const hidden = units.smallPartLod.hiddenPartCount;
+  if (hidden !== signs.hiddenParts) bad.push(`hidden parts web ${hidden} rust ${signs.hiddenParts}`);
+  let maxDelta = 0;
+  for (const [label, meshes] of found) {
+    const b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const m of meshes as THREE.Mesh[]) {
+      const pos = m.geometry.getAttribute('position');
+      for (let k = 0; k < pos.count; k++) {
+        const p = new THREE.Vector3().fromBufferAttribute(pos as any, k).applyMatrix4(m.matrixWorld).project(res.camera);
+        const x = (p.x * 0.5 + 0.5) * canvas.width, y = (0.5 - p.y * 0.5) * canvas.height;
+        b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y);
+        b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y);
+      }
+    }
+    const r = signs.boxes[label];
+    if (!r) continue;
+    const d = Math.max(...b.map((v, k) => Math.abs(v - r[k])));
+    maxDelta = Math.max(maxDelta, d);
+    if (!(d <= LABEL_BOX_TOL)) bad.push(`${label} box web ${b} rust ${r}`);
+  }
+  if (bad.length) throw new Error(`web_compare signs: ${bad.join('; ')}`);
+  return { signs: found.size, signBoxMaxDelta: maxDelta, hiddenParts: hidden };
+}
+// Draw order (R-CLAUDE-R3D-D1-RZEKI-SORT-HIGH-20261223): the order in which
+// three.js really drew the frame, read from its sorted render lists
+// (`renderer.renderLists`), against `drawOrder` of scene.json (the order of the
+// Rust renderer): river meshes (opaque list) and all transparent objects. An
+// object is identified by renderOrder + world sort point. The order is compared
+// for every pair whose screen boxes overlap; a wrong pair is an error.
+// A web object without a Rust counterpart (`webOnly`) is an error too: its pairs
+// cannot be compared, and the ROIs do not see it when the object is drawn but its
+// sort point or renderOrder is wrong. Only the negative tests that change the
+// Rust objects on purpose are exempt (`webOnlyAllowed` of scene.json, the name of
+// the variable), so that they fail by their ROIs. `rustOnly` is only counted: the
+// web list is frustum culled.
+const SORT_POINT_TOL = 1e-3;
+function checkDrawOrder(res: any, want: [number, number, number, number, string][], webOnlyAllowed?: string): object {
+  const cam = res.camera as THREE.PerspectiveCamera;
+  const list = res.renderer.renderLists.get(res.scene, 0);
+  const webRiver = (o: any) => o.isMesh && [50, 55, 58].includes(o.renderOrder) && o.material.fog === false;
+  const items: { ro: number; z: number; at: THREE.Vector3; box: number[]; river: boolean }[] = [];
+  for (const [entries, transparent] of [[list.opaque, false], [list.transparent, true]] as [any[], boolean][]) {
+    for (const { object: o, z } of entries) {
+      if (!transparent && !webRiver(o)) continue;
+      const g = o.geometry as THREE.BufferGeometry;
+      if (!g.boundingBox) g.computeBoundingBox();
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      const n = o.isInstancedMesh ? o.count : 1;
+      for (let k = 0; k < n; k++) {
+        const m = new THREE.Matrix4();
+        if (o.isInstancedMesh) o.getMatrixAt(k, m);
+        m.premultiply(o.matrixWorld);
+        const at = o.isSprite ? new THREE.Vector3().setFromMatrixPosition(m) : g.boundingSphere!.center.clone().applyMatrix4(m);
+        const pts: THREE.Vector3[] = [];
+        if (o.isSprite) {
+          const mv = at.clone().applyMatrix4(cam.matrixWorldInverse);
+          const e = m.elements;
+          const sx = Math.hypot(e[0], e[1], e[2]) / 2, sy = Math.hypot(e[4], e[5], e[6]) / 2;
+          for (const i of [-1, 1]) for (const j of [-1, 1]) {
+            pts.push(new THREE.Vector3(mv.x + i * sx, mv.y + j * sy, mv.z).applyMatrix4(cam.projectionMatrix));
+          }
+        } else {
+          const { min, max } = g.boundingBox!;
+          for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) {
+            pts.push(new THREE.Vector3(x, y, z).applyMatrix4(m).project(cam));
+          }
+        }
+        const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+        items.push({ ro: o.renderOrder, z, at, river: !transparent,
+          box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
+      }
+    }
+  }
+  const used = new Set<number>();
+  let ambiguous = 0;
+  const pos = items.map((it) => {
+    const hits = want.map((_, k) => k).filter((k) => !used.has(k) && want[k][0] === it.ro &&
+      Math.hypot(want[k][1] - it.at.x, want[k][2] - it.at.y, want[k][3] - it.at.z) <= SORT_POINT_TOL);
+    if (hits.length === 0) return -1;
+    if (hits.length > 1) ambiguous++;
+    used.add(hits[0]);
+    return hits[0];
+  });
+  const bad: string[] = [];
+  let overlaps = 0, riverOverlaps = 0;
+  for (let i = 0; i < items.length; i++) {
+    for (let j = i + 1; j < items.length; j++) {
+      const a = items[i].box, b = items[j].box;
+      if (pos[i] < 0 || pos[j] < 0 || a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1]) continue;
+      overlaps++;
+      if (items[i].river !== items[j].river) riverOverlaps++;
+      if (pos[i] > pos[j]) bad.push(`${want[pos[i]][4]} (z ${items[i].z}) before ${want[pos[j]][4]} (z ${items[j].z})`);
+    }
+  }
+  const missing = items.filter((_, i) => pos[i] < 0)
+    .map((it) => `${it.river ? 'river' : 'transparent'} renderOrder ${it.ro} at ${it.at.toArray().map((v) => v.toFixed(4))}`);
+  const info = { web: items.length, rust: want.length, webOnly: missing.length, webOnlyAllowed,
+    rustOnly: want.length - used.size, ambiguous, overlaps, riverOverlaps, wrong: bad.length };
+  const errors: string[] = [];
+  if (bad.length) errors.push(`web draws ${bad.slice(0, 5).join('; ')}`);
+  if (missing.length && !webOnlyAllowed) errors.push(`no Rust object for ${missing.slice(0, 5).join('; ')}`);
+  if (errors.length) throw new Error(`web_compare draw order ${JSON.stringify(info)}: ${errors.join(' | ')}`);
+  return info;
+}
 // Extra scene input (`scene.json` of tests/gpu_web_compare.rs,
 // R-CLAUDE-R3D-WEB-COMPARE-SCENY): fog sets for `setFog`, cities for
 // `CityRenderer.sync` (models, stat badges, hex outlines), units for
 // `UnitRenderer.sync` (tokens, stat plates), `mapObjects` (improvements,
 // deposits, villages from map.json), `selection` (ring, highlight discs,
-// route). `{}` = map only.
+// route), `march` (a unit order, the frame after the glide), `states`
+// (territory borders of several states). `{}` = map only.
 (async () => {
   const w = (window as any);
   const map = w.__MAP;
@@ -391,7 +663,9 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
     // main.ts: addExplored(explored, vis) before setFog → explored ⊇ visible.
     res.setFog(new Set<string>(sc.fog.visible), new Set<string>(sc.fog.explored));
   }
+  const fogged: HexGroup[] = [];
   // Camera at a zoom limit (R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM), see below.
+  let signInfo = {};
   const zoomed = sc.zoomLimit ? zoomToLimit(res, map, canvas, sc.zoomLimit) : null;
   if (sc.cities) {
     const cities = new CityRenderer(res.scene, map);
@@ -419,13 +693,20 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
     const units = new UnitRenderer(res.scene, map);
     units.setCityHexKeys(new Set<string>());
     const st = sc.stack;
+    if (sc.signs) wireSigns(units, sc.signs);
     units.sync(sc.units, st && {
       visibleIds: new Set<string>(st.visibleIds),
       badgeByRepId: new Map<string, number>(st.badgeByRepId),
       starvingRepIds: new Set<string>(st.starvingRepIds),
       goldDeficitRepIds: new Set<string>(st.goldDeficitRepIds),
+      ...(st.vitalsByRepId ? { vitalsByRepId: new Map(st.vitalsByRepId) } : {}),
     } as any);
     if (st) tagUnitSprites(units);
+    if (sc.signs) {
+      signInfo = checkSigns(units, res, sc.signs, canvas);
+      // Portraits and SVG icons repaint the canvases on `Image.onload`.
+      await new Promise((r) => setTimeout(r, 1500));
+    }
     if (zoomed) {
       // main.ts:44291-44293 (frame loop).
       checkHiddenParts(units, 'units', res, sc, canvas);
@@ -440,6 +721,33 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
         }
       }
     }
+  }
+  if (sc.march) {
+    // R-CLAUDE-R3D-D1-SCENY-4: a unit after a move made by the pin rules.
+    const units = new UnitRenderer(res.scene, map);
+    units.setCityHexKeys(new Set<string>());
+    w.__INFO = runMarch(units, map, sc.march);
+  }
+  if (sc.states) {
+    // R-CLAUDE-R3D-D1-SCENY-4: refreshTerritoryBorderOverlay (main.ts:15582-
+    // 15616, fog off) over buildAllTerritoryNodes (:5667-5678), civColorFn
+    // (:4049-4051) and relationColorFn (:4065-4068); territory and colours
+    // are computed here from cities, civs and relations.
+    const st = sc.states;
+    const nodes: TerritoryNode[] = st.cities.map((c: any) => ({
+      q: c.q, r: c.r, pop: c.population, level: 1, ownerId: c.ownerId,
+    }));
+    const ownerOf = (o: number) => st.owners.find((x: any) => x.ownerId === o);
+    const civColorFn = (o: number) => civColorForOwner(civsJson as any, o, (id) => ownerOf(id).civ);
+    const relationColorFn = (o: number) => (o === st.me
+      ? civColorFn(st.me) : relationBorderColor(ownerOf(o).relation));
+    const byOwner = collectTerritoryHexKeysByOwner(map, nodes, () => true);
+    res.scene.add(buildTerritoryBorderGroup(
+      map, byOwner, civColorFn, TERRITORY_BORDER_BAND_WIDTH, TERRITORY_BORDER_OPACITY, relationColorFn,
+    ));
+    w.__INFO = [...byOwner].map(([o, set]) => ({
+      owner: o, hexes: set.size, civ: civColorFn(o).toString(16), relation: relationColorFn(o).toString(16),
+    }));
   }
   if (sc.fields) addFieldLabels(res.scene, map, sc.fields);
   if (sc.territory) {
@@ -461,7 +769,7 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
     // Improvements, deposits, villages (R-CLAUDE-R3D-WEB-COMPARE-SCENY-2).
     // `depositEra` = overlayDepositEra (R-CLAUDE-R3D-SCENY-3, `metals`).
     const units = new UnitRenderer(res.scene, map);
-    addMapObjects(res.scene, map, units, sc.depositEra ?? 1);
+    fogged.push(...addMapObjects(res.scene, map, units, sc.depositEra ?? 1));
   }
   if (sc.camps) {
     // syncCampMeshes (main.ts:3401-3427) over `barbCamps` = sc.camps
@@ -475,7 +783,12 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
       g.rotation.y = WIOSKA_OBOZ_LAYOUT.obozBarbarzyncow.budynek.rotY;
       g.matrixAutoUpdate = false; g.updateMatrix();
       res.scene.add(g);
+      fogged.push({ group: g, hexKey: `${camp.q},${camp.r}` });
     }
+  }
+  if (sc.fog && fogged.length > 0) {
+    // refreshFog (main.ts:13475-13513): the object groups after setFog.
+    syncObjectFog(fogged, new Set<string>(sc.fog.visible), new Set<string>(sc.fog.explored));
   }
   if (sc.wonders) {
     // syncWonderRender (main.ts:4315-4318) over placedWonderSnapshot() =
@@ -491,6 +804,20 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
     units.setSelectionHex(s.hex[0], s.hex[1], s.owner);
     units.setHighlight(new Set<string>(s.highlight));
     units.setPathRoute(s.route);
+  }
+  if (sc.moveRange) {
+    // syncPlayerUnitSelectionOnMap (main.ts:7119-7132) with the route of an
+    // attack order (setPathRoute, main.ts:31175); the second route needs a
+    // second renderer (R-CLAUDE-R3D-D1-PODSWIETLENIE-ZASIEGU-HIGH-20261224).
+    const s = sc.moveRange;
+    s.routes.forEach((route: any, k: number) => {
+      const units = new UnitRenderer(res.scene, map);
+      if (k === 0) {
+        units.setSelectionHex(s.hex[0], s.hex[1], s.owner);
+        units.setHighlight(new Set<string>(s.highlight));
+      }
+      units.setPathRoute(route);
+    });
   }
   if (sc.ranges) {
     // refreshRangeOverlays (main.ts:15625-15647): culture, then religion
@@ -521,9 +848,15 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
     for (const w of sc.workers) worked.set(w.hex, w.ownerId);
     res.scene.add(buildWorkerFieldOverlayGroup(map, worked, 0));
   }
+  if (sc.tradeRoutes) {
+    // refreshTradeRoutesOverlay (main.ts:15395-15396,
+    // R-CLAUDE-R3D-D1-OKNO-NAKLADKI-20261224).
+    res.scene.add(buildTradeRoutesOverlayGroup(map, sc.tradeRoutes));
+  }
   res.renderer.render(res.scene, res.camera);
   w.__PNG = canvas.toDataURL('image/png');
   const zoomInfo = zoomed ? checkLabels(res, zoomed, sc, canvas) : {};
+  const drawOrder = sc.drawOrder ? checkDrawOrder(res, sc.drawOrder, sc.webOnlyAllowed) : undefined;
   // What really drew the frame: the WebGL renderer and the sample count of
   // the canvas framebuffer of this very context (reference.mjs checks them).
   const gl = res.renderer.getContext() as WebGL2RenderingContext;
@@ -534,7 +867,23 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
     version: gl.getParameter(gl.VERSION),
     samples: gl.getParameter(gl.SAMPLES),
     antialias: gl.getContextAttributes()?.antialias ?? null,
+    // The option `buildScene` got (absent = its default, medium).
+    renderQuality: opts?.renderQuality ?? 'medium',
   };
-  w.__CAM = { ...zoomInfo, pos: res.camera.position.toArray(), fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
+  if (sc.roi?.some((r: any) => r.layer)) {
+    // Ends of the shadow layer of compare.mjs (R-CLAUDE-R3D-D1-CIENIE-HIGH-ROI):
+    // the same frame fully lit (no shadows) and fully shadowed (sun light 0).
+    const suns: THREE.DirectionalLight[] = [];
+    res.scene.traverse((o: any) => { if (o.isDirectionalLight && o.castShadow) suns.push(o); });
+    if (suns.length !== 1) throw new Error(`web_compare: ${suns.length} shadow casting lights, expected the sun`);
+    res.renderer.shadowMap.enabled = false;
+    suns[0]!.castShadow = false;
+    res.renderer.render(res.scene, res.camera);
+    w.__PNG_LIT = canvas.toDataURL('image/png');
+    suns[0]!.intensity = 0;
+    res.renderer.render(res.scene, res.camera);
+    w.__PNG_DARK = canvas.toDataURL('image/png');
+  }
+  w.__CAM = { ...zoomInfo, ...signInfo, drawOrder, pos: res.camera.position.toArray(), fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
   w.__DONE = true;
 })().catch(e => { (window as any).__ERR = String(e && e.stack || e); });

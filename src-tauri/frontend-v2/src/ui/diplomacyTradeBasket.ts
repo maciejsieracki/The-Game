@@ -1337,7 +1337,7 @@ function validateBasketForm(
     const needsTurns = hasResourceAccess || (hasQtyRes && resourceTradeMode === 'per_turn');
     const maxTurns = hasResourceAccess ? 20 : 30;
     if (needsTurns && (dealTurns < 1 || dealTurns > maxTurns)) {
-      return { valid: false, reason: `${tx('dtbt-wybierz-czas-umowy-od', { maxTurns: String(maxTurns) })}` };
+      return { valid: false, reason: `${tx('dtbt-wybierz-czas-umowy-od', { maxTurns: String(maxTurns), maxTurnsNum: maxTurns })}` };
     }
     return { valid: true };
   }
@@ -1365,7 +1365,7 @@ function validateBasketForm(
   const needsTurns = mode === 'trade' && (hasResourceAccess || (hasQtyRes && resourceTradeMode === 'per_turn'));
   const maxTurns = hasResourceAccess ? 20 : 30;
   if (needsTurns && (dealTurns < 1 || dealTurns > maxTurns)) {
-    return { valid: false, reason: `${tx('dtbt-wybierz-czas-umowy-od', { maxTurns: String(maxTurns) })}` };
+    return { valid: false, reason: `${tx('dtbt-wybierz-czas-umowy-od', { maxTurns: String(maxTurns), maxTurnsNum: maxTurns })}` };
   }
   return { valid: true };
 }
@@ -2411,7 +2411,7 @@ function renderBasket(
     ? tx('dtbt-dostep-do-surowcow-trwa')
     : tx('dtbt-surowiec-i-zaplata-plyna');
   const dealSettingsHint = !hasQtyRes && !hasResourceAccess
-    ? /*q'*/`${tx('dtbt-tryb-co-ture')}" ${tx('dtbt-i-czas-obowiazuja-po')}`
+    ? /*q'*/`${tx('dtbt-tryb-co-ture')} ${tx('dtbt-i-czas-obowiazuja-po')}`
     : undefined;
 
   const dealSettings = (blocked || !showReceiveCol)

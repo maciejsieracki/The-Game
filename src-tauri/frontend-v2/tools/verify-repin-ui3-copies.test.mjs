@@ -158,7 +158,7 @@ test('M4: onlyPortCount portDomUI3B podniesiony o 1 czerwieni WYŁĄCZENIA z naz
     });
     const r = runVerifier(ctx);
     assert.notEqual(r.code, 0);
-    assert.match(r.out, /WYŁĄCZENIA src\/ui\/newGameFlow\.ts \(portDomUI3B\): onlyPortCount=468 ≠ wpisów onlyPort 467/);
+    assert.match(r.out, /WYŁĄCZENIA src\/ui\/newGameFlow\.ts \(portDomUI3B\): onlyPortCount=515 ≠ wpisów onlyPort 514/);
   } finally {
     restore(ctx);
     rmSync(ctx.dir, { recursive: true, force: true });
@@ -219,7 +219,7 @@ test('M8: linia onlyPort bez klasy (skrócona onlyPortKlasa) czerwieni UZASADNIE
     });
     const r = runVerifier(ctx);
     assert.notEqual(r.code, 0);
-    assert.match(r.out, /UZASADNIENIE src\/ui\/newGameFlow\.ts \(portDomUI3B\): onlyPortKlasa ma 466 wpisów, onlyPort 467/);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/newGameFlow\.ts \(portDomUI3B\): onlyPortKlasa ma 513 wpisów, onlyPort 514/);
   } finally {
     restore(ctx);
     rmSync(ctx.dir, { recursive: true, force: true });
@@ -429,4 +429,103 @@ test('M20: port-web-diff: znak inny niż „+” i „−” nie liczy się jako
   assert.equal(bledy.length, 2);
   assert.match(bledy[0], /^ZNAK src\/ui\/przyklad\.ts: znak "x"/);
   assert.match(bledy[1], /^ZNAK src\/ui\/przyklad\.ts: znak "-"/);
+});
+
+// D5-33 N3 (K5): gołe „Nazwa,” oznaczone klasą IMP poza blokiem import { … } from w źródle = czerwień z nazwą pliku.
+test('M21 (N3): gołe „Nazwa,” w klasie IMP bez bloku importu w źródle czerwieni KLASA-TREŚĆ', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts');
+      const i = ngfIndex(o, 'PORT-kod-lokalny');
+      assert.ok(i >= 0, 'brak wpisu PORT-kod-lokalny w newGameFlow.ts');
+      f.odziedziczone[i][1] = '  NazwaBezImportuD533,';
+      f.odziedziczone[i][2] = 'IMP-test-n3';
+      f.odziedziczoneKlasy['PORT-kod-lokalny'] -= 1;
+      f.odziedziczoneKlasy['IMP-test-n3'] = 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /KLASA-TREŚĆ src\/ui\/newGameFlow\.ts \(portDomUI3B, odziedziczone\): wpis \+"  NazwaBezImportuD533,".*w klasie IMP-test-n3 nie jest linią importu.*brak bloku import/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+// D5-33 obrona r2 (zarzut 1 Evaluatora r2): kontekst importu sprawdza TYLKO źródło strony wpisu. Wpis „+” (linia z portu)
+// nie może zostać zaliczony, bo ta sama gołą nazwa stoi w bloku importu weba; symetrycznie wpis „−” nie może zostać
+// zaliczony przez blok importu portu.
+test('M22: gołe „Nazwa,” ze znakiem „+” poza blokiem importu portu, nazwa w bloku importu weba, czerwieni KLASA-TREŚĆ', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts');
+      const i = ngfIndex(o, 'PORT-kod-lokalny');
+      assert.ok(i >= 0, 'brak wpisu PORT-kod-lokalny w newGameFlow.ts');
+      // DEFAULT_PLAYER_CIV_ID jest w bloku import { … } weba (linia 28 pinu), w porcie to stała, nie import.
+      f.odziedziczone[i][1] = '  DEFAULT_PLAYER_CIV_ID,';
+      f.odziedziczone[i][2] = 'IMP-test-m22';
+      f.odziedziczoneKlasy['PORT-kod-lokalny'] -= 1;
+      f.odziedziczoneKlasy['IMP-test-m22'] = 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /KLASA-TREŚĆ src\/ui\/newGameFlow\.ts \(portDomUI3B, odziedziczone\): wpis \+"  DEFAULT_PLAYER_CIV_ID,".*w klasie IMP-test-m22 nie jest linią importu.*brak bloku import/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M23: gołe „Nazwa,” ze znakiem „−” w bloku importu portu, brak w bloku importu weba, czerwieni KLASA-TREŚĆ', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts');
+      const i = f.odziedziczone.findIndex(([s]) => s === '−');
+      assert.ok(i >= 0, 'brak wpisu „−” w newGameFlow.ts');
+      const stara = f.odziedziczone[i][2];
+      // CivsCatalogDto, jest w bloku import { … } portu, w bloku importu weba go nie ma.
+      f.odziedziczone[i][1] = '  CivsCatalogDto,';
+      f.odziedziczone[i][2] = 'IMP-test-m23';
+      f.odziedziczoneKlasy[stara] -= 1;
+      f.odziedziczoneKlasy['IMP-test-m23'] = 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /KLASA-TREŚĆ src\/ui\/newGameFlow\.ts \(portDomUI3B, odziedziczone\): wpis −"  CivsCatalogDto,".*w klasie IMP-test-m23 nie jest linią importu.*brak bloku import/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+// Obrona r3 (zarzut 1 Evaluatora r3): linia ciała zdublowana jako import PO OBU STRONACH. `aiCivSelectionCap,` stoi raz
+// w bloku import { … } portu i raz w bloku weba (pin 9b019a7d8), więc sama obecność w bloku przepuszcza wpis „+”.
+// Liczność (nadmiar portu nad web = 0) musi go odrzucić. Wpis jest w klasie IMP-, więc przechodzi kontrolę znaku i liczby klas.
+test('M24: gołe „Nazwa,” ze znakiem „+” w klasie IMP, zdublowane w blokach importu portu i weba, czerwieni liczność KLASA-TREŚĆ', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts');
+      const i = ngfIndex(o, 'PORT-kod-lokalny');
+      assert.ok(i >= 0, 'brak wpisu PORT-kod-lokalny w newGameFlow.ts');
+      // Klasa IMP-dto-zamiast-game ma już uzasadnienie, więc czerwień pochodzi wyłącznie z kontroli treści/liczności.
+      f.odziedziczone[i][1] = '  aiCivSelectionCap,';
+      f.odziedziczone[i][2] = 'IMP-dto-zamiast-game';
+      f.odziedziczoneKlasy['PORT-kod-lokalny'] -= 1;
+      f.odziedziczoneKlasy['IMP-dto-zamiast-game'] += 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    // Kontrola obecności przepuszcza wpis (linia jest w bloku importu portu) …
+    assert.doesNotMatch(r.out, /w klasie IMP-dto-zamiast-game nie jest linią importu/);
+    // … a liczność go wychwytuje: nadmiar w blokach importu portu nad web wynosi 0.
+    assert.match(r.out, /KLASA-TREŚĆ src\/ui\/newGameFlow\.ts \(portDomUI3B\): specyfikator „aiCivSelectionCap,” \(\+\) wpisany 1 raz\(y\) w klasie IMP-, a nadmiarowych wystąpień w blokach import \{ … \} jest 0/);
+    assert.doesNotMatch(r.out, /UZASADNIENIE src\/ui\/newGameFlow\.ts/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
 });

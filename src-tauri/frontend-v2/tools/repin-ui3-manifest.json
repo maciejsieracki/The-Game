@@ -117,8 +117,8 @@
         "src": "gra/src/ui/empireDetailPanel.ts",
         "webSha256": "e99cd3256c0c975262de0fe20d861edad1a6e16e9724909ebadd01b150fe7aa9",
         "webBytes": 275368,
-        "sha256": "dece8d89f74efb1e2137eea14096f78e386414678d7407083e4e98af8ea6e300",
-        "bytes": 278200
+        "sha256": "8db0d32dd0ff36cbafa4d4857b70a2a9b41efa014631638ecc57ba052ec271f8",
+        "bytes": 278662
       },
       {
         "path": "src/ui/hexContextTooltip.ts",
@@ -133,8 +133,8 @@
         "src": "gra/src/ui/buildModeHud.ts",
         "webSha256": "80abf00fb6781a2567871f1666520ffd1d22fdf30e009d48f9806f3e5e6324f4",
         "webBytes": 50321,
-        "sha256": "ae99dbde131e9c65d7c09491c6722a28ca2197f48bbf553db7ba9fabcb8221f7",
-        "bytes": 51483
+        "sha256": "5e7d04adc5d62110e8be99f4567bce636ca70af8d84ea3b275c148d60bd1a929",
+        "bytes": 51478
       }
     ],
     "overlayDeps": [
@@ -175,7 +175,7 @@
       }
     ]
   },
-  "portDomUI3BNote": "R-RUSTPORT-REPIN-WEB-UI-3-B-Q1 (partia UI-3-B, addytywnie): pliki PORTU DOM przepięte na web pin (zmiana web86→pin przeniesiona do portu). Bramka verify-repin-ui3-copies: SHA portu, DISJ, WEB (sha256 źródła), DELTA (zmiana portu względem portBase = zmiana weba web86→pin jako multizbiór linii, wyjątki onlyWeb/onlyPort jawnie). Nakładka repin-ui2-overlay.mjs --web3-dir wstawia wersję weba pin. Patrz P5-REPIN-UI-2.md §11.6. R-CLAUDE-D5-I18N-MANIFEST-2-20261223 r5 (ustalenie 1 FC r4, wariant a): port − web (wielozbiór znakowany) = onlyPort + odziedziczone; odziedziczone = linie różniące się od weba, odziedziczone z bazy portu (portBase) i nieruszone w tej partii, każda z klasą (odziedziczone = [znak, linia, klasa]); odziedziczoneKlasy = liczby per klasa, odziedziczoneUzasadnienia = powód per klasa; wylaczeniaRazem = onlyPortCount + odziedziczoneCount. Bramka DELTA/WEB sprawdza to per linia (tools/verify-repin-ui3-copies.mjs). R-CLAUDE-D5-I18N-MANIFEST-2 obrona r5 (zarzuty 1 i 3 Evaluatora r5): klasa IMP-dto-zamiast-game zawiera wyłącznie składnię importu (import / } from / specyfikator); kod portu z wartościami i funkcjami przeniesiono do PORT-kod-lokalny. Odziedziczone = (portBase dde5e90 − web 86d510c6) bez wyjątków onlyWeb, sprawdzone dla 5 plików.",
+  "portDomUI3BNote": "N2 r5: wylaczeniaRazem i onlyPortCount liczą WPISY (linie z klasą), nie linie netto: pary wpisów +/− na tej samej linii się znoszą (newGameFlow: 630 wpisów = 620 netto; siegeMapPanel: 72 wpisy = 70 netto). R-RUSTPORT-REPIN-WEB-UI-3-B-Q1 (partia UI-3-B, addytywnie): pliki PORTU DOM przepięte na web pin (zmiana web86→pin przeniesiona do portu). Bramka verify-repin-ui3-copies: SHA portu, DISJ, WEB (sha256 źródła), DELTA (zmiana portu względem portBase = zmiana weba web86→pin jako multizbiór linii, wyjątki onlyWeb/onlyPort jawnie). Nakładka repin-ui2-overlay.mjs --web3-dir wstawia wersję weba pin. Patrz P5-REPIN-UI-2.md §11.6. R-CLAUDE-D5-I18N-MANIFEST-2-20261223 r5 (ustalenie 1 FC r4, wariant a): port − web (wielozbiór znakowany) = onlyPort + odziedziczone; odziedziczone = linie różniące się od weba, odziedziczone z bazy portu (portBase) i nieruszone w tej partii, każda z klasą (odziedziczone = [znak, linia, klasa]); odziedziczoneKlasy = liczby per klasa, odziedziczoneUzasadnienia = powód per klasa; wylaczeniaRazem = onlyPortCount + odziedziczoneCount. Bramka DELTA/WEB sprawdza to per linia (tools/verify-repin-ui3-copies.mjs). R-CLAUDE-D5-I18N-MANIFEST-2 obrona r5 (zarzuty 1 i 3 Evaluatora r5): klasa IMP-dto-zamiast-game zawiera wyłącznie składnię importu (import / } from / specyfikator); kod portu z wartościami i funkcjami przeniesiono do PORT-kod-lokalny. Odziedziczone = (portBase dde5e90 − web 86d510c6) bez wyjątków onlyWeb, sprawdzone dla 5 plików.",
   "portDomUI3B": [
     {
       "path": "src/ui/armyStackHud.ts",
@@ -936,16 +936,16 @@
       "path": "src/ui/newGameFlow.ts",
       "src": "gra/src/ui/newGameFlow.ts",
       "class": "PD",
-      "sha256": "f64dfe62148a926a7ef44c55953678edf8cffbf30b61651b4e96738b081c6365",
-      "bytes": 137554,
+      "sha256": "17c54e610ea35b67bb3ad2068a7376b857e3ff71075a2cab28aac47859ae4ce3",
+      "bytes": 140122,
       "webSha256": "0ecaba855a19197d0b42ba60c0c1b5002ed0da35e8137c2e0a0aca910e67054c",
       "webBytes": 124356,
       "web86": "86d510c667268880414d693532ca012c9310589e",
       "web86Sha256": "dd158388a047fd573919bfe17c08feee06e762008c1320da40fd039c7cf7c4ae",
       "portBase": "dde5e90348c6d85d5530888bac4f68c939689c6c",
       "portBaseSha256": "98441768e3fc000c6951078596288e157682b8931b2464665246667da28db74c",
-      "note": "port DOM P5.7 r2/UI-2-F; UI-3-B: ustawienie auto_build_enabled + NewGameParams.autoBuildEnabled (wiersz z StaticCatalogDto.uiParams; dane Rust = P6, ZAŁOŻENIE U3B-Z4); R-CLAUDE-BUILD-PORZADKI-B-20261220: onlyPort = adaptacje portu po 9b4c95329 (CIV3-08 ścieżka Start Rust: async prepare/retry/Wróć, hot-seat niedostępny w kontrakcie Rust, dane katalogu z newGameQueries; CIV1-A/B: el() z typami przycisków, textContent/escHtml dla danych z Rust) — nie zmiana weba ; R-CLAUDE-KOLORHEX-B-20261220: walidacja kolorHex przez ./kolorHex (safeKolorHex) ; R-CLAUDE-I18N-TEKSTY-UI-A-20261222: onlyPort/onlyWeb = teksty kreatora przez t() i locales/*/newgame.ftl (PL dosłownie jak w webie; dane uiParams tłumaczone tylko przy wyświetlaniu, data.ftl) — nie zmiana weba R-CLAUDE-D5-I18N-MANIFEST-2-20261223: newGameFlow.ts ma znacznik nakładki (// i18n-overlay): sha256/bytes = postać odwrócona (pinnedBytes, t() → tekst PL z locales/pl); onlyPort przeliczony po odwróceniu (697 → 467: 294 wpisów t() wyjaśnionych nakładką usunięto, 64 nowych = łamanie wierszy tekstu, reszta = adaptacja portu); onlyPortCount jawny. R-CLAUDE-D5-I18N-MANIFEST-2-20261223 r2 (K3): onlyPortKlasa — klasa dla każdej z 467 linii onlyPort (ta sama kolejność); onlyPortUzasadnienia — konkretny powód dla każdej użytej klasy; klasy RZ-* to kandydaci do rejestru (ustalenia FC 1 i 2).",
-      "onlyPortCount": 467,
+      "note": "port DOM P5.7 r2/UI-2-F; UI-3-B: ustawienie auto_build_enabled + NewGameParams.autoBuildEnabled (wiersz z StaticCatalogDto.uiParams; dane Rust = P6, ZAŁOŻENIE U3B-Z4); R-CLAUDE-BUILD-PORZADKI-B-20261220: onlyPort = adaptacje portu po 9b4c95329 (CIV3-08 ścieżka Start Rust: async prepare/retry/Wróć, hot-seat niedostępny w kontrakcie Rust, dane katalogu z newGameQueries; CIV1-A/B: el() z typami przycisków, textContent/escHtml dla danych z Rust) — nie zmiana weba ; R-CLAUDE-KOLORHEX-B-20261220: walidacja kolorHex przez ./kolorHex (safeKolorHex) ; R-CLAUDE-I18N-TEKSTY-UI-A-20261222: onlyPort/onlyWeb = teksty kreatora przez t() i locales/*/newgame.ftl (PL dosłownie jak w webie; dane uiParams tłumaczone tylko przy wyświetlaniu, data.ftl) — nie zmiana weba R-CLAUDE-D5-I18N-MANIFEST-2-20261223: newGameFlow.ts ma znacznik nakładki (// i18n-overlay): sha256/bytes = postać odwrócona (pinnedBytes, t() → tekst PL z locales/pl); onlyPort przeliczony po odwróceniu (N1 r5 (obrona r1): 620 linii netto = 630 wpisów (467 onlyPort + 163 odziedziczone) minus 2×5 par +/− o tej samej treści; metoda: dla każdej treści wpisu pary = min(liczba „+”, liczba „−”), netto = wpisy − 2×pary; wartość 697 z manifestu bazowego nie była bramkowana i nie jest tu używana); onlyPortCount jawny. R-CLAUDE-D5-I18N-MANIFEST-2-20261223 r2 (K3): onlyPortKlasa — klasa dla każdej z 467 linii onlyPort (ta sama kolejność); onlyPortUzasadnienia — konkretny powód dla każdej użytej klasy; klasy RZ-* to kandydaci do rejestru (ustalenia FC 1 i 2). | R-CLAUDE-D5-I18N-TEKSTY-SILNIK r2: klasa I18N-DANE-CYWILIZACJI (tłumaczenie nazw/stylów/jednostek cywilizacji po stronie UI). | R-CLAUDE-D5-I18N-TEKSTY-SILNIK r3: klasa I18N-TEKSTY-SILNIKA (stałe teksty silnika przez dataText; onlyPortUzasadnienia). | R-CLAUDE-D5-REPIN-UI3B-37-20261224 r2 (K4): ponowny zapis prefs po przeliczeniu udziału lądu w zmianie typu świata (9 linii onlyPort: ADAPT-zapis-prefs-po-sync 5, KOMENT 2, STRUKT 2); sha256/bytes po pinnedBytes.",
+      "onlyPortCount": 514,
       "onlyPort": [
         [
           "+",
@@ -2061,31 +2061,11 @@
         ],
         [
           "+",
-          "    card.innerHTML = civMedallionHtml(c.id, selCiv === c.id, 'card', c.kolorHex) + '<div class=\"cn\">' + escHtml(c.name) + '</div>';"
-        ],
-        [
-          "+",
           "    empty.innerHTML = '<div class=\"arr\">&#8592;</div><div>' + 'Wybierz cywilizację z siatki,<br>aby zobaczyć jej parametry i jednostkę specjalną.' + '</div>';"
         ],
         [
           "+",
-          "    head.innerHTML = civMedallionHtml(c.id, true, 'detail', c.kolorHex) + '<div><div class=\"dn\">' + escHtml(c.name) + '</div><div class=\"civ-dmeta\">' + 'Cywilizacja' + '</div></div>';"
-        ],
-        [
-          "+",
-          "      styl.textContent = `Styl: ${c.styl}`;"
-        ],
-        [
-          "+",
-          "      rel.textContent = `Religia: ${c.religia}`;"
-        ],
-        [
-          "+",
           "      typ.textContent = `Typ: ${c.typGlowny}`;"
-        ],
-        [
-          "+",
-          "      detail.appendChild(el('div', 'su', '<div class=\"l\">\\u2694 ' + 'Jednostka specjalna' + '</div><div class=\"v\">' + escHtml(c.superJednostka) + '</div>'));"
         ],
         [
           "+",
@@ -2101,23 +2081,7 @@
         ],
         [
           "+",
-          "    card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class=\"cn\">' + escHtml(c.name) + '</div>';"
-        ],
-        [
-          "+",
           "    empty.innerHTML = '<div class=\"arr\">&#8592;</div><div>' + 'Wybierz cywilizację fotela 2 z siatki.' + '</div>';"
-        ],
-        [
-          "+",
-          "    head.innerHTML = civMedallionHtml(c2.id, true, 'detail', c2.kolorHex) + '<div><div class=\"dn\">' + escHtml(c2.name) + '</div><div class=\"civ-dmeta\">' + 'Cywilizacja fotela 2' + '</div></div>';"
-        ],
-        [
-          "+",
-          "      styl.textContent = `Styl: ${c2.styl}`;"
-        ],
-        [
-          "+",
-          "      detail.appendChild(el('div', 'su', '<div class=\"l\">\\u2694 ' + 'Jednostka specjalna' + '</div><div class=\"v\">' + escHtml(c2.superJednostka) + '</div>'));"
         ],
         [
           "+",
@@ -2261,7 +2225,7 @@
         ],
         [
           "+",
-          "  note.textContent = `Niedostępne przy Starcie Rust: ${label}. To ustawienie nie należy do CreateSession i nie zostanie zastosowane do tej sesji. Zapisana wartość pozostaje bez zmian.`;"
+          "  note.textContent = `Niedostępne w tej wersji: ${label}. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.`;"
         ],
         [
           "+",
@@ -2297,10 +2261,6 @@
         ],
         [
           "+",
-          "      card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class=\"cn\">' + escHtml(c.name) + '</div>';"
-        ],
-        [
-          "+",
           "        (card as HTMLElement).title = `Limit „Liczba cywilizacji” (${cap}) osiągnięty — zwiększ suwak albo odznacz inną cywilizację.`;"
         ],
         [
@@ -2313,7 +2273,7 @@
         ],
         [
           "+",
-          "      ? 'Hot-seat niedostępny w bieżącym kontrakcie Rust'"
+          "      ? 'Hot-seat niedostępny w tej wersji gry'"
         ],
         [
           "+",
@@ -2337,7 +2297,7 @@
         ],
         [
           "+",
-          "  wrap.appendChild(el('div', 'gt', 'Podsumowanie nowej sesji Rust'));"
+          "  wrap.appendChild(el('div', 'gt', 'Podsumowanie nowej gry'));"
         ],
         [
           "+",
@@ -2405,7 +2365,7 @@
         ],
         [
           "+",
-          "    host.appendChild(el('p', 'v2-query-warning', 'Podgląd startu niedostępny w bieżącym kontrakcie Rust.'));"
+          "    host.appendChild(el('p', 'v2-query-warning', 'Podgląd startu niedostępny w tej wersji gry.'));"
         ],
         [
           "+",
@@ -2445,7 +2405,7 @@
         ],
         [
           "+",
-          "  const start = el('button', 'nb next', cfg?.startBlockedReason ? 'Start zablokowany' : 'Utwórz sesję w Rust') as HTMLButtonElement;"
+          "  const start = el('button', 'nb next', cfg?.startBlockedReason ? 'Start zablokowany' : 'Utwórz grę') as HTMLButtonElement;"
         ],
         [
           "+",
@@ -2617,7 +2577,7 @@
         ],
         [
           "+",
-          "  loading.textContent = 'Wczytywanie katalogu Rust…';"
+          "  loading.textContent = 'Wczytywanie danych gry…';"
         ],
         [
           "+",
@@ -2709,7 +2669,7 @@
         ],
         [
           "+",
-          "      errorText.textContent = `Nie udało się odczytać danych startowych z Rust: ${message}`;"
+          "      errorText.textContent = `Nie udało się odczytać danych startowych z silnika: ${message}`;"
         ],
         [
           "+",
@@ -2814,6 +2774,234 @@
         [
           "+",
           "  startSubmitted = false;"
+        ],
+        [
+          "+",
+          "/**"
+        ],
+        [
+          "+",
+          " */"
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          "// Shared helper from engineTextKeys.ts (round 4, Q2): the rivals list (rivalsPanel.ts) uses the same key."
+        ],
+        [
+          "+",
+          "const civDisplayName = (value: string): string => civNameDisplay(tryT, value);"
+        ],
+        [
+          "+",
+          "const civDisplayStyle = (value: string): string => dataText(tryT, `data-civ-style-${dataSlug(value)}`, value);"
+        ],
+        [
+          "+",
+          "const civDisplaySpecialUnit = (value: string): string => dataText(tryT, `data-civ-unit-${dataSlug(value)}`, value);"
+        ],
+        [
+          "+",
+          "  box.setAttribute('aria-label', `Parametry cywilizacji Normal: ${civDisplayName(profile.civilizationName)}`);"
+        ],
+        [
+          "+",
+          "    card.innerHTML = civMedallionHtml(c.id, selCiv === c.id, 'card', c.kolorHex) + '<div class=\"cn\">' + escHtml(civDisplayName(c.name)) + '</div>';"
+        ],
+        [
+          "+",
+          "    head.innerHTML = civMedallionHtml(c.id, true, 'detail', c.kolorHex) + '<div><div class=\"dn\">' + escHtml(civDisplayName(c.name)) + '</div><div class=\"civ-dmeta\">' + 'Cywilizacja' + '</div></div>';"
+        ],
+        [
+          "+",
+          "      styl.textContent = `Styl: ${civDisplayStyle(c.styl)}`;"
+        ],
+        [
+          "+",
+          "      detail.appendChild(el('div', 'su', '<div class=\"l\">\\u2694 ' + 'Jednostka specjalna' + '</div><div class=\"v\">' + escHtml(civDisplaySpecialUnit(c.superJednostka)) + '</div>'));"
+        ],
+        [
+          "+",
+          "    card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class=\"cn\">' + escHtml(civDisplayName(c.name)) + '</div>';"
+        ],
+        [
+          "+",
+          "    head.innerHTML = civMedallionHtml(c2.id, true, 'detail', c2.kolorHex) + '<div><div class=\"dn\">' + escHtml(civDisplayName(c2.name)) + '</div><div class=\"civ-dmeta\">' + 'Cywilizacja fotela 2' + '</div></div>';"
+        ],
+        [
+          "+",
+          "      styl.textContent = `Styl: ${civDisplayStyle(c2.styl)}`;"
+        ],
+        [
+          "+",
+          "      detail.appendChild(el('div', 'su', '<div class=\"l\">\\u2694 ' + 'Jednostka specjalna' + '</div><div class=\"v\">' + escHtml(civDisplaySpecialUnit(c2.superJednostka)) + '</div>'));"
+        ],
+        [
+          "+",
+          "      card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class=\"cn\">' + escHtml(civDisplayName(c.name)) + '</div>';"
+        ],
+        [
+          "+",
+          "    ['Cywilizacja', p.civName ? civDisplayName(p.civName) : '(nie wybrano)'],"
+        ],
+        [
+          "−",
+          "  box.setAttribute('aria-label', `Parametry cywilizacji Normal: ${profile.civilizationName}`);"
+        ],
+        [
+          "−",
+          "    ['Cywilizacja', p.civName || '(nie wybrano)'],"
+        ],
+        [
+          "+",
+          " * Civilization data from `civs.json` (engine data, Polish) shown in the UI language (R-CLAUDE-D5-I18N-TEKSTY-SILNIK, class d, K2)."
+        ],
+        [
+          "+",
+          " * Key = `data-civ-<field>-<dataSlug(PL value)>` in `locales/<lang>/data.ftl`; without a key (PL) the value is returned."
+        ],
+        [
+          "+",
+          " * The PL value stays the internal value (start parameters, engine queries)."
+        ],
+        [
+          "−",
+          "  cityRow.descs = bundle.descs;"
+        ],
+        [
+          "−",
+          "  civRow.descs = bundle.descs;"
+        ],
+        [
+          "−",
+          "function appendCivMatrixCell(parent: HTMLElement, cell: CivMatrixSemanticCell): HTMLElement {"
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          "import { civNameDisplay, civReligionKey, matrixParamKey, matrixReasonKey, matrixStatusKey, menuDescKey } from './engineTextKeys';"
+        ],
+        [
+          "+",
+          "}"
+        ],
+        [
+          "+",
+          "  };"
+        ],
+        [
+          "+",
+          "// R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224 (round 3): fixed engine texts; keys in engineTextKeys.ts."
+        ],
+        [
+          "+",
+          "const matrixParamDisplay = (parameterId: string, value: string): string => dataText(tryT, matrixParamKey(parameterId), value);"
+        ],
+        [
+          "+",
+          "const matrixStatusDisplay = (value: string): string => dataText(tryT, matrixStatusKey(value), value);"
+        ],
+        [
+          "+",
+          "const matrixReasonDisplay = (value: string): string => dataText(tryT, matrixReasonKey(value), value);"
+        ],
+        [
+          "+",
+          "const menuDescDisplay = (value: string): string => dataText(tryT, menuDescKey(value), value);"
+        ],
+        [
+          "+",
+          "const civReligionDisplay = (value: string): string => dataText(tryT, civReligionKey(value), value);"
+        ],
+        [
+          "+",
+          "/** Copy of a matrix cell with the engine's fixed texts translated (parameter name, status, reason). */"
+        ],
+        [
+          "+",
+          "function localizeMatrixCell(raw: CivMatrixSemanticCell): CivMatrixSemanticCell {"
+        ],
+        [
+          "+",
+          "  return {"
+        ],
+        [
+          "+",
+          "    ...raw,"
+        ],
+        [
+          "+",
+          "    paramLabel: matrixParamDisplay(raw.parameterId, raw.paramLabel),"
+        ],
+        [
+          "+",
+          "    statusLabelPl: matrixStatusDisplay(raw.statusLabelPl),"
+        ],
+        [
+          "+",
+          "    statusReasonPl: matrixReasonDisplay(raw.statusReasonPl),"
+        ],
+        [
+          "+",
+          "  cityRow.descs = bundle.descs.map(menuDescDisplay);"
+        ],
+        [
+          "+",
+          "  civRow.descs = bundle.descs.map(menuDescDisplay);"
+        ],
+        [
+          "+",
+          "function appendCivMatrixCell(parent: HTMLElement, rawCell: CivMatrixSemanticCell): HTMLElement {"
+        ],
+        [
+          "+",
+          "  const cell = localizeMatrixCell(rawCell);"
+        ],
+        [
+          "+",
+          "      rel.textContent = `Religia: ${civReligionDisplay(c.religia)}`;"
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          "  }"
+        ],
+        [
+          "+",
+          "// Set by a world-type change until the new land share is resolved. The prefs saved at the click still hold the"
+        ],
+        [
+          "+",
+          "// previous world type's share, so the next sync writes the resolved value to the prefs once more."
+        ],
+        [
+          "+",
+          "let landFractionPrefsResavePending = false;"
+        ],
+        [
+          "+",
+          "  if (landFractionPrefsResavePending) {"
+        ],
+        [
+          "+",
+          "    landFractionPrefsResavePending = false;"
+        ],
+        [
+          "+",
+          "    markNewGamePrefsDirtyAndSave();"
+        ],
+        [
+          "+",
+          "  landFractionPrefsResavePending = true;"
         ]
       ],
       "onlyPortKlasa": [
@@ -3097,18 +3285,9 @@
         "DOM-adapt-konstrukcja",
         "DOM-adapt-konstrukcja",
         "DOM-adapt-konstrukcja",
-        "DOM-adapt-konstrukcja",
-        "DOM-adapt-konstrukcja",
-        "DOM-adapt-konstrukcja",
-        "DOM-adapt-konstrukcja",
-        "DOM-adapt-konstrukcja",
         "KLUCZE-ng-klucze",
         "KLUCZE-ng-klucze",
         "KLUCZE-ng-klucze",
-        "DOM-adapt-konstrukcja",
-        "DOM-adapt-konstrukcja",
-        "DOM-adapt-konstrukcja",
-        "DOM-adapt-konstrukcja",
         "DOM-adapt-konstrukcja",
         "TR-dyn-tlumaczenie",
         "FORM-zapis-ta-sama-wartosc",
@@ -3153,7 +3332,6 @@
         "DOM-adapt-konstrukcja",
         "TR-dyn-tlumaczenie",
         "DTO-dane-odczyt",
-        "DOM-adapt-konstrukcja",
         "DOM-adapt-konstrukcja",
         "FORM-zapis-ta-sama-wartosc",
         "DOM-adapt-konstrukcja",
@@ -3283,7 +3461,64 @@
         "DOM-adapt-konstrukcja",
         "DOM-adapt-konstrukcja",
         "DOM-adapt-konstrukcja",
-        "DTO-dane-odczyt"
+        "DTO-dane-odczyt",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-DANE-CYWILIZACJI",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "I18N-TEKSTY-SILNIKA",
+        "STRUKT-nawiasy-puste",
+        "STRUKT-nawiasy-puste",
+        "KOMENT-komentarze",
+        "KOMENT-komentarze",
+        "ADAPT-zapis-prefs-po-sync",
+        "ADAPT-zapis-prefs-po-sync",
+        "ADAPT-zapis-prefs-po-sync",
+        "ADAPT-zapis-prefs-po-sync",
+        "ADAPT-zapis-prefs-po-sync"
       ],
       "onlyPortUzasadnienia": {
         "ADAPT-async-blad-ui": "Reguła przypisania klasy ADAPT-async-blad-ui (reguła z rundy 1, bez zmiany): NOWY EKRAN BŁĘDU (port-only): błąd odczytu danych z Rust (load(), gałąź catch @2544-2562): tekst błędu, przycisk „Ponów odczyt danych” (ponowne render()) i „Wróć” (cancelNewGameFlow). Web nie czyta danych zewnętrznych, więc nie ma tego stanu. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
@@ -3302,7 +3537,7 @@
         "KLUCZE-ng-klucze": "Reguła przypisania klasy KLUCZE-ng-klucze (reguła z rundy 1, bez zmiany): klucze ng-* w tablicach i mapach, tłumaczone przy rysowaniu (t(klucz) z pętli lub Record). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "KOMENT-komentarze": "Reguła przypisania klasy KOMENT-komentarze (reguła z rundy 1, bez zmiany): komentarze JSDoc, komentarze adaptacji i notatki DTO. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "KONTRAKT-rust-start": "Reguła przypisania klasy KONTRAKT-rust-start (reguła z rundy 1, bez zmiany): ZAMIERZONA ADAPTACJA KONTRAKTU RUST (udokumentowana komentarzami w porcie): podgląd startu niedostępny (pole konfiguracji previewAvailable: port @551, użycie @1285, @2259, @2433; web NewGameFlowConfig @499-507 nie ma tego pola, grep 0 trafień w @9b019a7d8; podgląd buduje port currentStartPreview @1283 i buildParams @2230); hot-seat niedostępny (pole konfiguracji hotSeatSupported: port @553, użycie @2194-2198; web @499-507 nie ma pola); ustawienia nieobecne w StartGameParams (deals_end_turn_gate, player_epoch_war, auto_build_enabled: unsupportedStartSetting @1810-1826, wyłączone w UI); przycisk startu z onStart async i blokadą podwójnego wysłania (port @2447-2455; web @2306 `if (cfg) cfg.onStart(p);` ↔ port @2454 `void cfg.onStart(p);`). Różnica UI względem weba jest zamierzona; wpisać do rejestru jako znane różnice kontraktu. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
-        "RZ-kolejnosc-zapisu-prefs": "Reguła przypisania klasy RZ-kolejnosc-zapisu-prefs (reguła z rundy 1, bez zmiany): RÓŻNICA ZACHOWANIA (kolejność zapisu; stan w pamięci po load() zgodny): web resetAdvLandOnWorldTypeChange (@469-473) ustawia landFractionPercent od razu, port tylko landFractionCustom=false, a wartość przychodzi po snapshot Rust w load(). Handler zmiany typu świata zapisuje prefs przed renderem, więc zapisany landFractionPercent może być nieaktualny (zależy od serializacji advOpts, niepotwierdzone). Web epoch click (@1619-1620) koryguje selCiv przed markNewGamePrefsDirtyAndSave; port (epoch click @1719-1721) zapisuje selCiv przed korektą. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "RZ-kolejnosc-zapisu-prefs": "Reguła przypisania klasy RZ-kolejnosc-zapisu-prefs (reguła z rundy 1, bez zmiany): RÓŻNICA ZACHOWANIA (kolejność zapisu; stan w pamięci po load() zgodny): web resetAdvLandOnWorldTypeChange (@469-473) ustawia landFractionPercent od razu, port tylko landFractionCustom=false, a wartość przychodzi po snapshot Rust w load(). Handler zmiany typu świata zapisuje prefs przed renderem, więc zapisany landFractionPercent może być nieaktualny (zależy od serializacji advOpts, niepotwierdzone). Web epoch click (@1619-1620) koryguje selCiv przed markNewGamePrefsDirtyAndSave; port (epoch click @1719-1721) zapisuje selCiv przed korektą. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort). Stan po rundzie 2 (R-CLAUDE-D5-REPIN-UI3B-37-20261224): hipoteza „niepotwierdzone” sprawdzona pomiarem (log przy saveNewGamePrefs w kopii, bez commita: zapis przy kliknięciu niósł udział poprzedniego typu); różnica zamknięta przez ponowny zapis prefs, klasa ADAPT-zapis-prefs-po-sync.",
         "RZ-latentny-fallback-epok": "Reguła przypisania klasy RZ-latentny-fallback-epok (reguła z rundy 1, bez zmiany): RÓŻNICA ZACHOWANIA, LATENTNA: web parseEpokiStartowe / parseEpokaWejscia wracają do DEFAULT_CIV_START_EPOCHS ['kamien','braz','zelazo'] oraz 'kamien' (parseEpokiStartowe web @537-546, parseEpokaWejscia web @548-552); port zwraca [] i ''. W webowym katalogu gra/data/civs.json @9b019a7d8 wszystkie 15 cywilizacji ma niepusty epokiStartowe, więc różnica nie jest osiągalna dla obecnych danych. Nie sprawdzono, czy katalog Rust (StaticCatalogDto) pochodzi z tego samego pliku. Zgłoszenie rejestru: potwierdzić kontrakt katalogu. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "NOOP-migracja-legacy-landFraction": "Reguła przypisania klasy NOOP-migracja-legacy-landFraction (reguła z rundy 1, bez zmiany): BEZ RÓŻNICY WYNIKU (no-op; ustalenie Evaluatora r2 pkt 3, potwierdzone): web migrateAdvLandFractionFromLegacy (wywołanie w loadNewGamePrefs @453, definicja @476-481) ustawia landFractionPercent przez syncAdvLandFromWorldType tylko przy !landFractionCustom i landFractionPercent = 20; web @454 wywołuje syncAdvLandFromWorldType() bezwarunkowo po migracji, a ta funkcja ustawia wartość wyłącznie z typu świata (bez zależności od poprzedniej wartości), więc wynik końcowy landFractionPercent jest ten sam. Port load() wywołuje tę samą funkcję (@2536). Linie syncAdvLandFromWorldType (wcięcie 4, web @454 i @479) są w jednej klasie, bo identyczny tekst nie rozstrzyga, które wystąpienie należy do którego miejsca. Kod nie zmieniony. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "RZ-renderGenStep": "Reguła przypisania klasy RZ-renderGenStep (reguła z rundy 1, bez zmiany): RÓŻNICA ZACHOWANIA (zgłoszenie rejestru, obrona r1 pkt 6): renderGenStep w webie (gra/src/ui/newGameFlow.ts @9b019a7d8, linie 2212-2218) dodaje ring, tytuł „Generowanie świata…” i gen-status z GEN_STATUS[0]; port (renderGenStep, linie 2343-2346) tego nie robi, a GEN_STATUS jest w porcie tylko definicją. Istnieje przed tematem (e311a87da). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
@@ -3310,10 +3545,13 @@
         "TR-dyn-tlumaczenie": "Reguła przypisania klasy TR-dyn-tlumaczenie (reguła z rundy 1, bez zmiany): tłumaczenie przy rysowaniu: t(zmienna), tryT, dataText, settingOptionText, settingLabelText, settingDescText. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "TR-para-klucz-i18n": "Reguła przypisania klasy TR-para-klucz-i18n (reguła z rundy 1, bez zmiany): TA SAMA TREŚĆ PL, INNA POSTAĆ WIERSZA: web trzyma tekst PL w tablicy lub zmiennej (STEP_LABELS @1173, filtry macierzy @1329-1335, epName @1405, DISTANCE_MODE_LABELS @1589), port trzyma klucz ng-* i tłumaczy przy rysowaniu (t(lbl) @2586, t(label) @1444, epochName @1507, t(DISTANCE_MODE_LABELS[mode]) @1691). Nakładka i18n-overlay odwraca tylko wywołania t('…') z literałem, nie klucze w tablicach, więc linie różnią się w multizbiorze mimo tej samej treści PL. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "WALIDACJA-kolorHex": "Reguła przypisania klasy WALIDACJA-kolorHex (reguła z rundy 1, bez zmiany): ZAMIERZONA WALIDACJA (R-CLAUDE-KOLORHEX-B, komentarz @720-724 w porcie): civMedallionBorderDecl przepuszcza do style wyłącznie #rrggbb / #rgb (safeKolorHex). Dla poprawnej wartości wynik identyczny; dla niepoprawnej web wstawia wartość wprost, port pomija deklarację. Różnica tylko dla danych niepoprawnych; wpisać do rejestru jako znaną różnicę. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
-        "WRAP-lamanie-literalow": "Reguła przypisania klasy WRAP-lamanie-literalow (reguła z rundy 1, bez zmiany): łamanie literałów, web wielowierszowy ciąg `'…' +` vs port jednowierszowy (opisy trudności). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort)."
+        "WRAP-lamanie-literalow": "Reguła przypisania klasy WRAP-lamanie-literalow (reguła z rundy 1, bez zmiany): łamanie literałów, web wielowierszowy ciąg `'…' +` vs port jednowierszowy (opisy trudności). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "I18N-DANE-CYWILIZACJI": "R-CLAUDE-D5-I18N-TEKSTY-SILNIK (runda 2, K2): nazwy, style i jednostki specjalne cywilizacji z civs.json (dane silnika, PL) są pokazywane w języku interfejsu przez dataText (klucze data-civ-*) zamiast surowego PL; wartość wewnętrzna zostaje PL. Linie nowe (civDisplay*) i zastąpione (escHtml(c.name) → civDisplayName) są adaptacją portu; web nie ma tych kluczy.",
+        "I18N-TEKSTY-SILNIKA": "R-CLAUDE-D5-I18N-TEKSTY-SILNIK runda 3 (P2): stałe teksty silnika w kreatorze (nazwa parametru macierzy, status, powód, podpowiedzi menu, wyznanie cywilizacji) przez dataText z kluczami z src/ui/engineTextKeys.ts; komórka macierzy tłumaczona raz przy wejściu (localizeMatrixCell), PL bez zmian (brak kluczy w pl).",
+        "ADAPT-zapis-prefs-po-sync": "Reguła przypisania klasy ADAPT-zapis-prefs-po-sync (R-CLAUDE-D5-REPIN-UI3B-37-20261224, runda 2, poprawka K4): ADAPTACJA PORTU bez odpowiednika w webie. Flaga landFractionPrefsResavePending jest ustawiana w resetAdvLandOnWorldTypeChange i zerowana w syncAdvLandFromWorldType, który po przeliczeniu udziału lądu nowego typu zapisuje prefs ponownie. Web zapisuje landFractionPercent nowego typu od razu przy kliknięciu; port przelicza go po renderze, więc bez tego zapisu prefs niosą udział poprzedniego typu (pomiar: zapisy 30/60/50 zamiast nowego typu). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort)."
       },
       "odziedziczoneCount": 163,
-      "wylaczeniaRazem": 630,
+      "wylaczeniaRazem": 677,
       "odziedziczoneKlasy": {
         "KOMENT-komentarz-portu": 19,
         "STRUKT-nawiasy-puste": 10,
@@ -6093,8 +6331,8 @@
         "src": "gra/src/ui/hud.ts",
         "webSha256": "116cfe7bd384170f047dbcf2f016d092feb56dc251bec5efb48f7143300194ce",
         "webBytes": 110049,
-        "sha256": "998638d2080d975655be588f0e7811c8174d7c7fd75c475ca5c542fe493b8ff8",
-        "bytes": 111890,
+        "sha256": "4bf6f010e21e7cabbc062589e24123f48b55c4288b2747232813b419516e5e2e",
+        "bytes": 111966,
         "markers": 1,
         "edits": [
           {
@@ -6111,6 +6349,16 @@
             "why": "P5.7: rejestracja `setArmyStackHudSuppressed` w moście — jak przed repinem",
             "web": "export function setArmyStackHudSuppressed(suppressed: boolean): void {\n  if (armyStackSuppressed === suppressed) return;\n  armyStackSuppressed = suppressed;\n  if (armyStackApi === null) return;\n  if (suppressed) {\n    armyStackApi.el.style.display = 'none';\n  } else {\n    armyStackApi.el.style.display = '';\n    armyStackApi.update();\n  }\n}\n",
             "port": "export function setArmyStackHudSuppressed(suppressed: boolean): void {\n  if (armyStackSuppressed === suppressed) return;\n  armyStackSuppressed = suppressed;\n  if (armyStackApi === null) return;\n  if (suppressed) {\n    armyStackApi.el.style.display = 'none';\n  } else {\n    armyStackApi.el.style.display = '';\n    armyStackApi.update();\n  }\n}\nregisterArmyStackHudSuppression(setArmyStackHudSuppressed);\n"
+          },
+          {
+            "why": "R-CLAUDE-D5-I18N-ODMIANA-RESZTA (obrona r4, zarzut 1): import selektora liczby `pluralCountSelector` dla klucza hd-podsumowanie-summary-surowcow (poz. 47)",
+            "web": "import { signedPl } from './formatPl';\n",
+            "port": "import { signedPl } from './formatPl';\nimport { pluralCountSelector } from './pluralCountSelector';\n"
+          },
+          {
+            "why": "R-CLAUDE-D5-I18N-ODMIANA-RESZTA (obrona r4, zarzut 6): typ `recruitCount: number` bez gałęzi `?? Number.NaN` (martwy kod; wartość jak w bazie)",
+            "web": "  const recruitCount = Number.isSafeInteger(s.rekrutEkw) && (s.rekrutEkw ?? 0) > 0 ? s.rekrutEkw : 0;\n",
+            "port": "  const recruitCount: number = Number.isSafeInteger(s.rekrutEkw) && (s.rekrutEkw ?? 0) > 0 ? (s.rekrutEkw ?? 0) : 0;\n"
           }
         ]
       }

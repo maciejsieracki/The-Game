@@ -7,7 +7,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test:i18n": "node src/i18n/i18n.test.mjs",
-    "check": "node tools/check-no-logic-imports.mjs --self-test && node tools/check-no-logic-imports.mjs src index.html vite.config.ts && node tools/verify-pin-copies.mjs && node tools/verify-repin-ui2-copies.mjs && node tools/verify-repin-ui3-copies.mjs && node tools/verify-repin-r4-exclusions.mjs",
+    "check": "node tools/check-no-logic-imports.mjs --self-test && node tools/check-no-logic-imports.mjs src index.html vite.config.ts && node tools/verify-pin-copies.mjs && node tools/verify-repin-ui2-copies.mjs && node tools/verify-repin-ui3-copies.mjs && node tools/verify-repin-r4-exclusions.mjs && node tools/verify-port-completeness.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "tauri:dev": "cd .. && cargo tauri dev",
@@ -28,6 +28,7 @@
     "harness:newgame:mutate": "node tools/dom-harness/run-newgame-current.mjs --mutate",
     "harness:newgame:edb8fb56": "node tools/dom-harness/run-newgame.mjs",
     "harness:newgame:edb8fb56:mutate": "node tools/dom-harness/mutate-newgame.mjs",
+    "harness:newgame-rust-path": "node tools/dom-harness/run-newgame-rust-path.mjs",
     "harness:cityux": "node tools/dom-harness/run-cityux.mjs",
     "harness:cityux:mutate": "node tools/dom-harness/mutate-cityux.mjs",
     "harness:repin-ui2a": "node tools/dom-harness/run-repin-ui2a.mjs",
