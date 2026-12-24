@@ -1825,6 +1825,11 @@ impl PlayableGame {
     /// P4-1H Q6: gra z gotowego stanu (scenariusz startowy/testowy, jak `set_human_treasury`; brak
     /// komendy w UI i brak produkcyjnej sciezki wczytania). Kolejka faz = swieza kolejka biezacej tury
     /// (`enqueue_turn_phases(state.turn)`), tak jak po `new` i po `advance_turn`.
+    ///
+    /// UWAGA (K3/K4, runda 2): ta funkcja NIE przenosi wycinek w toku (`hex_clearing`) ani wpisow biezacej tury
+    /// (`pending_improvements`); oba pola startuja puste, wiec `state.clone()` z gry, ktora je ma, je gubi.
+    /// Gdy scenariusz ma je zachowac, uzyj `save_json` / `load_json` (zapis niesie `hexClearingStates` i
+    /// `pendingImprovementsTurn`).
     pub fn from_state(state: PlayableState) -> Self {
         let turn = state.turn;
         let fog = PlayableFogSession::for_new_game(&state);
@@ -4227,6 +4232,28 @@ mod owner_labels_refresh_tests {
 #[cfg(test)]
 mod clearing_city_tests {
     use super::*;
+
+    /// Galaz `ResourceCapUnknown` w `human_resource_cap` (nieznana etykieta trudnosci). Przez `advance_turn` jest
+    /// zaslonieta przez faze wojny (`run_diplomacy_war_phase`, ta sama mapa etykiet przez `game_difficulty_of`),
+    /// wiec galaz sprawdzana jest bezposrednio. Stan nie jest zmieniany (`&self`).
+    #[test]
+    fn k3_nieznana_trudnosc_daje_resource_cap_unknown() {
+        let base = PlayableGame::new_with_founded_start_city(StartGameParams {
+            seed: 7,
+            ..StartGameParams::default()
+        })
+        .expect("scenariusz: sesja z miastem gracza");
+        let mut state = base.state.clone();
+        state.params.difficulty = "Koszmar".to_owned();
+        let broken = PlayableGame::from_state(state);
+        assert!(
+            matches!(
+                broken.human_resource_cap(),
+                Err(PlayableError::ResourceCapUnknown(_))
+            ),
+            "cap magazynu przy nieznanej trudnosci musi byc bledem ResourceCapUnknown"
+        );
+    }
 
     /// Web `finalizeCityFounding` (`main.ts:16172-16173`): miasto na heksie wycinki konczy wycinke bez zwrotu Pracy
     /// i las znika. Miasto dokladane w scenariuszu (stan), zakonczenie wywolane przez ten sam punkt co faza AI.

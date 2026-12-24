@@ -20,7 +20,7 @@
 //! | Bramka terytorium przed wycinka i technologia; komunikaty | `assertPlayerTerritoryForBuild` 16607, wywolanie 16643-16648, komunikaty 16595-16605 | `k1_poza_terytorium_gracza` |
 //! | Wycinka: wymaga lasu, start z kosztem, bez technologii | `applyBuildRequest` 16651-16685 | `k1_wycinka_odrzucona_poza_lasem`, `k1_wycinka_odrzucona_bez_pracy_na_koszt_startu` |
 //! | Plon wycinki: `freshClearingState` i tick, DREWNO (nie Praca) | 16672, tick 38712-38753; `game/improvement-tech.ts:165,176` | `k3_wycinka_koszt_startu_cofniecie_plon_i_koniec_lasu`, `k7_wycinka_zgodna_z_wektorami_weba`, `tick_wycinki_trzy_tury_zgodny_z_wektorem_weba` |
-//! | Wygasniecie: las i ulepszenia zalezne od lasu znikaja | `finalizeHexClearing` 17008-17017 | `k3_wycinka_koszt_startu_cofniecie_plon_i_koniec_lasu` |
+//! | Wygasniecie: las znika (`k3_wycinka_koszt_startu_cofniecie_plon_i_koniec_lasu`); warstwy zalezne od lasu znikaja (`tartak` tylko; `oboz_lowiecki` bez testu) | `finalizeHexClearing` 17008-17017 | `k3_wycinka_zdejmuje_tartak_zalezny_od_lasu_przy_wygasnieciu` |
 //! | Zalozenie miasta konczy wycinke, bez Pracy | 16172-16173, 16199-16200 | `zalozenie_miasta_na_wycince_konczy_ja_bez_zwrotu_pracy` (modul `playable`) |
 //! | Koniec tury zatwierdza wpisy (cofniecie niemozliwe) | `commitTurn` 38207 | `k2_undo_after_end_of_turn_is_rejected` (r1), `k3_wycinka_koszt_startu_cofniecie_plon_i_koniec_lasu` |
 //! | Zapis wpisow i wycinek | 37447-37448 | `k4_*` (r2) |
@@ -29,7 +29,9 @@
 //! | Potwierdzenie usuniecia warstw/lasu (`needsConfirm`) | 16722 | ODROCZONE: decyzja wlasciciela (raport) |
 //! | Fort / posterunek / stadnina (rejestracja wezla, 50 koni) | 16735-16790 | ODROCZONE: `k1_fort_posterunek_stadnina_odroczone_bez_zmiany_stanu` |
 //! | Budowa wycinki przez AI (usuniecie lasu od razu) | 42934-42962 | NIEPORTOWANE: kandydat, bez kodu |
-//! | Cap magazynu drewna przy tiku wycinki (`drewnoCap`) | 38742-38747, `ownerResourceCapFor` `turn-economy.ts:2543` | `k3_cap_drewna_pelny_magazyn_nie_dodaje_plonu`, `k3_cap_drewna_prawie_pelny_magazyn_obcina_plon` |
+//! | Cap magazynu drewna przy tiku wycinki (`drewnoCap`) | 38742-38747, `ownerResourceCapFor` `turn-economy.ts:2543` | `k3_cap_drewna_pelny_magazyn_nie_dodaje_plonu`, `k3_cap_drewna_prawie_pelny_magazyn_obcina_plon`, `k3_cap_drewna_magazyn_podnosi_cap_o_bonus_procentowy`, `k3_cap_drewna_latwy_i_trudny_maja_ten_sam_bazowy_cap` |
+//! | Nieznana etykieta trudnosci w trakcie wycinki: tura odrzucona w fazie wojny, zapis bez zmian; galaz `ResourceCapUnknown` tylko jednostkowo | `game_difficulty_of` (`turn_war_inputs.rs:143`), `human_resource_cap` (`playable.rs`) | `k3_nieznana_trudnosc_w_trakcie_wycinki_zatrzymuje_ture_w_fazie_wojny`; `k3_nieznana_trudnosc_daje_resource_cap_unknown` (`playable.rs`) |
+//! | Odmowa terenem: owce tylko na wzgorzu (`is_owce_base_terrain`) | `improvement_build.rs` (`compute_improvement_build_impact`) | `k1_owce_na_rownine_odrzucone_przez_teren` |
 //! | Odmowa lasem (`bydlo` na lesie): kwalifikacja konczy sie `computeImprovementBuildImpact` (`improvement-build.ts:1089` i `:617`); galaz wplywu w `commit` nieosiagalna | `k1_bydlo_na_lesie_odrzucone_przez_kwalifikacje` |
 //! | Heks innego panstwa (bramka terytorium, komunikat webu) | `assertPlayerTerritoryForBuild` `:16607`, `:16595-16605` | `k1_heks_innego_panstwa_odrzucony_przed_mutacja` |
 //! | Klucze wycinki w toku i cofniecia docieraja do ramki przez most (`GetRenderFrame`); wpis tury wycina heks z podswietlenia | `refreshBuildHighlight` `main.ts:16351-16396`, `filterBuildHighlightHexes` `render/buildHighlight.ts:22-28`, `:16377` | `c_klucze_wycinki_i_cofniecia_docieraja_do_ramki_przez_most` |
@@ -962,28 +964,240 @@ fn c_klucze_wycinki_i_cofniecia_docieraja_do_ramki_przez_most() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// K3 (zarzut A, runda 2): nieznana etykieta trudnosci przy tiku wycinki = blad, tura nie zaliczona, stan bez zmian.
+// Poprawki obrony, runda 2 (zarzuty 1, 2, 5, 6): nieznana trudnosc w trakcie wycinki, zaleznosc od lasu przy
+// wygasnieciu wycinki, cap drewna (trudnosc i Magazyn), odmowa przez teren.
 // ---------------------------------------------------------------------------------------------
 
+/// Ustawia etykiete trudnosci w `params` zapisu (pierwszy obiekt `params` z kluczem `difficulty`).
+fn set_save_difficulty(value: &mut Value, label: &str) -> bool {
+    match value {
+        Value::Object(map) => {
+            let params = map.get_mut("params").and_then(Value::as_object_mut);
+            if let Some(params) = params.filter(|p| p.contains_key("difficulty")) {
+                params.insert("difficulty".to_owned(), Value::String(label.to_owned()));
+                return true;
+            }
+            map.values_mut()
+                .any(|child| set_save_difficulty(child, label))
+        }
+        Value::Array(items) => items
+            .iter_mut()
+            .any(|child| set_save_difficulty(child, label)),
+        _ => false,
+    }
+}
+
+/// Wycinka w toku w chwili `advance_turn`: zapis z `hexClearingStates`, bez wpisu biezacej tury (jak w c_ testach),
+/// a etykieta trudnosci zmieniona w zapisie. Faza wojny (Diplomacy, `run_diplomacy_war_phase`) czyta te sama
+/// etykiete przez `game_difficulty_of` i odrzuca ture PRZED faza Economy (`tick_hex_clearing`), wiec galaz
+/// `ResourceCapUnknown` nie jest osiagalna przez `advance_turn`; ta galaz ma test jednostkowy
+/// `k3_nieznana_trudnosc_daje_resource_cap_unknown` (`playable.rs`, `clearing_city_tests`).
 #[test]
-fn k3_nieznana_trudnosc_przy_wycince_odrzuca_ture_bez_zmiany_stanu() {
+fn k3_nieznana_trudnosc_w_trakcie_wycinki_zatrzymuje_ture_w_fazie_wojny() {
     let base = new_game();
     let (mut game, q, r) = forest_game_with_clearing(&base);
     game.build_improvement("wyrab", q, r)
         .expect("start wycinki");
-    let mut state = game.state().clone();
-    state.params.difficulty = "Koszmar".to_owned();
-    let mut broken = PlayableGame::from_state(state);
+    let mut value: Value =
+        serde_json::from_str(&game.save_json().expect("zapis wycinki")).expect("JSON zapisu");
+    playable_session_object(&mut value)
+        .expect("obiekt sesji zapisu")
+        .insert(
+            "pendingImprovementsTurn".to_owned(),
+            Value::Array(Vec::new()),
+        );
+    assert!(
+        set_save_difficulty(&mut value, "Koszmar"),
+        "scenariusz: brak etykiety trudnosci w zapisie"
+    );
+    let text = value.to_string();
+    assert!(
+        !frame_highlight(&mut bridge_from_save(text.clone()), "wyrab").contains(&(q, r)),
+        "scenariusz: wycinka w toku nie dotarla do zapisu (heks podswietlony jako cel wycinki)"
+    );
+
+    let mut broken = PlayableGame::load_json(&text)
+        .expect("odczyt zapisu z nieznana trudnoscia")
+        .0;
     let before = snapshot(&broken);
+    let before_save = broken.save_json().expect("zapis przed tura");
     let turn_before = broken.state().turn;
     let error = broken
         .advance_turn()
-        .expect_err("cap magazynu bez trudnosci musi odrzucic ture");
-    assert!(error.to_string().contains("Koszmar"), "{error}");
+        .expect_err("nieznana trudnosc musi odrzucic ture w fazie wojny");
+    assert!(
+        error
+            .to_string()
+            .contains("nieznana trudnosc gry 'Koszmar'"),
+        "{error}"
+    );
     assert_eq!(snapshot(&broken), before, "odrzucona tura zmienila stan");
     assert_eq!(
         broken.state().turn,
         turn_before,
         "odrzucona tura przesunela numer tury"
+    );
+    assert_eq!(
+        broken.save_json().expect("zapis po odrzuconej turze"),
+        before_save,
+        "odrzucona tura zmienila zapis (wycinka w toku)"
+    );
+}
+
+/// Heks lasu z tartakiem i startem wycinki w tej samej turze, wszystko przez komendy. Start wycinki nie zdejmuje
+/// warstw (galaz wycinki w `commit_improvement_build` wraca przed `compute_improvement_build_impact`, jak web
+/// `applyBuildRequest`, `main.ts:16651-16685`), wiec tartak (zalezny od lasu, `las.zaleznosc`) stoi do wygasniecia.
+fn forest_game_with_tartak_and_clearing(base: &PlayableGame) -> (PlayableGame, i32, i32) {
+    for (q, r) in candidates_near_capital(base) {
+        if (q, r) == capital(base) {
+            continue;
+        }
+        let mut game = game_with_forest_at(base, q, r);
+        if game.build_improvement("tartak", q, r).is_ok()
+            && game.build_improvement("wyrab", q, r).is_ok()
+        {
+            return (game, q, r);
+        }
+    }
+    panic!("zaden heks lasu w poblizu stolicy nie przyjmuje tartaku i wycinki");
+}
+
+/// Web `finalizeHexClearing` (`main.ts:17008-17017`): przy wygasnieciu wycinki las znika i `stripImprovementsWhenForestRemoved`
+/// zdejmuje warstwy zalezne od lasu. Test pokrywa `tartak`; `oboz_lowiecki` (tez zalezny) nie ma osobnego testu.
+#[test]
+fn k3_wycinka_zdejmuje_tartak_zalezny_od_lasu_przy_wygasnieciu() {
+    let base = new_game();
+    let (mut game, q, r) = forest_game_with_tartak_and_clearing(&base);
+    let has_tartak = |game: &PlayableGame| {
+        hex_entry(game, q, r).is_some_and(|(_, layers)| layers.iter().any(|k| k == "tartak"))
+    };
+    assert!(
+        has_tartak(&game),
+        "scenariusz: tartak stoi po starcie wycinki"
+    );
+    let before = snapshot(&game);
+    game.advance_turn().expect("tura: wycinka wygasa");
+    let after = snapshot(&game);
+    assert_eq!(after.forest, before.forest - 1, "las znika z heksu wycinki");
+    assert!(
+        !has_tartak(&game),
+        "tartak zalezny od lasu zostal na heksie po wygasnieciu wycinki"
+    );
+}
+
+/// Kopia sesji z zapasem drewna w stolicy, etykieta trudnosci `label` i opcjonalnie jednym Magazynem w stolicy
+/// (ustawienie scenariusza przez stan sesji, przed startem wycinki).
+fn game_with_capital_storage(
+    base: &PlayableGame,
+    wood: f64,
+    label: &str,
+    magazyn: bool,
+) -> PlayableGame {
+    let mut state = base.state().clone();
+    let capital_id = state
+        .cities
+        .iter()
+        .find(|c| c.owner_id.get() == HUMAN_OWNER)
+        .map(|c| c.id.get())
+        .expect("scenariusz: miasto gracza");
+    state
+        .economy
+        .city_stock
+        .entry(capital_id)
+        .or_default()
+        .insert("drewno".to_owned(), wood);
+    if magazyn {
+        state
+            .stores
+            .buildings_by_city
+            .entry(capital_id)
+            .or_default()
+            .push("magazyn".to_owned());
+    }
+    state.params.difficulty = label.to_owned();
+    PlayableGame::from_state(state)
+}
+
+/// Magazyn w stolicy: cap per typ = 50000 x (1 + 0.2 x 1) = 60000 (`econ-params.json`,
+/// `magazyn_bonus_surowce_proc_na_budynek` = 0.2 na kazdej trudnosci). Zapas o 10 mniejszy: plon obciety do 10.
+#[test]
+fn k3_cap_drewna_magazyn_podnosi_cap_o_bonus_procentowy() {
+    let base = game_with_capital_storage(&new_game(), 60_000.0 - 10.0, "Normalny", true);
+    let (mut game, q, r) = forest_game_with_clearing(&base);
+    game.build_improvement("wyrab", q, r)
+        .expect("start wycinki");
+    game.advance_turn()
+        .expect("tura przy prawie pelnym magazynie z Magazynem");
+    let after = snapshot(&game);
+    assert!(
+        (after.wood - 60_000.0).abs() < 1e-6,
+        "oczekiwano capu 60000 z jednym Magazynem, jest {}",
+        after.wood
+    );
+}
+
+/// `magazyn_baza_surowce` = 50000 na easy i hard (plasko, jak normal): etykiety „Łatwy” i „Trudny” daja ten sam
+/// bazowy cap, a zapas 10 pod capem obcina plon do 10.
+#[test]
+fn k3_cap_drewna_latwy_i_trudny_maja_ten_sam_bazowy_cap() {
+    for label in ["Łatwy", "Trudny"] {
+        let base =
+            game_with_capital_storage(&new_game(), MAGAZYN_BAZA_SUROWCE - 10.0, label, false);
+        let (mut game, q, r) = forest_game_with_clearing(&base);
+        game.build_improvement("wyrab", q, r)
+            .expect("start wycinki");
+        game.advance_turn()
+            .expect("tura przy prawie pelnym magazynie");
+        let after = snapshot(&game);
+        assert!(
+            (after.wood - MAGAZYN_BAZA_SUROWCE).abs() < 1e-9,
+            "{label}: oczekiwano capu {MAGAZYN_BAZA_SUROWCE}, jest {}",
+            after.wood
+        );
+    }
+}
+
+/// Kopia sesji z terenem `terrain` na heksie `(q, r)` (ustawienie scenariusza przez stan sesji) i pula Pracy.
+fn game_with_terrain(
+    base: &PlayableGame,
+    q: i32,
+    r: i32,
+    terrain: PlayableTerrain,
+) -> PlayableGame {
+    let mut state = base.state().clone();
+    let tile = state
+        .map
+        .tiles
+        .iter_mut()
+        .find(|t| i32::from(t.position.x()) == q && i32::from(t.position.y()) == r)
+        .expect("heks na mapie");
+    tile.terrain = terrain;
+    let mut game = PlayableGame::from_state(state);
+    game.set_owner_praca_pool(HUMAN_OWNER, BIG_POOL)
+        .expect("pula");
+    game
+}
+
+/// Owce stawiane tylko na wzgorzu (`is_owce_base_terrain`, `improvement_build.rs`). Kontrola: heks, ktory na
+/// wzgorzu przyjmuje owce; ten sam heks na rownine ma byc odrzucony przez teren, stan bez zmian.
+#[test]
+fn k1_owce_na_rownine_odrzucone_przez_teren() {
+    let base = new_game();
+    let (q, r) = candidates_near_capital(&base)
+        .into_iter()
+        .find(|&(q, r)| {
+            (q, r) != capital(&base)
+                && game_with_terrain(&base, q, r, PlayableTerrain::Hills)
+                    .build_improvement("owce", q, r)
+                    .is_ok()
+        })
+        .expect("heks w poblizu stolicy, na ktorym owce stawia sie na wzgorzu");
+    let mut plains = game_with_terrain(&base, q, r, PlayableTerrain::Plains);
+    assert_rejected_unchanged(
+        &mut plains,
+        "owce",
+        q,
+        r,
+        "nie mozna tu postawic tego ulepszenia",
     );
 }

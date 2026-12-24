@@ -1764,7 +1764,6 @@ impl ImprovementBuildApi<'_> {
         }
     }
 
-    /// Web `createBuildRequest`.
     /// Web `assertPlayerTerritoryForBuild` (`main.ts:16607`) bez galezi fort/posterunek (odroczone w silniku,
     /// odrzucane przed ta bramka w `commit_improvement_build`). `None` = heks w terytorium gracza; inaczej
     /// komunikat webu `showBuildTerritoryBlockedHint` (`main.ts:16594-16605`).
@@ -1780,6 +1779,7 @@ impl ImprovementBuildApi<'_> {
         }
     }
 
+    /// Web `createBuildRequest`.
     pub fn create_build_request(
         &self,
         key: &str,
