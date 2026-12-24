@@ -5,12 +5,6 @@
   "note": "Kopie bajtowe (files) i adaptery (adapters) przepięte z weba 86d510c66/edb8fb56 na 9b019a7d8. Wpisy usunięte z pin-manifest.json (5) i repin-ui2-manifest.json files (3) — patrz P5-REPIN-UI-2.md §11. Bramka: tools/verify-repin-ui3-copies.mjs; odniesienie starszych harnessów: tools/repin-ui2-overlay.mjs --web3-dir.",
   "files": [
     {
-      "path": "src/ui/armyMergePanel.ts",
-      "src": "gra/src/ui/armyMergePanel.ts",
-      "sha256": "ca4975b450dfd903cc871c88bacf551e3249e3057613b03aa6a7531d549409e0",
-      "bytes": 17103
-    },
-    {
       "path": "src/ui/armyMergePickPanel.ts",
       "src": "gra/src/ui/armyMergePickPanel.ts",
       "sha256": "6e1dc3b1a9475f9afd8d64de68bda03b152f2babb9cd0e056ed26593578fd435",
@@ -117,24 +111,24 @@
         "src": "gra/src/ui/empireDetailPanel.ts",
         "webSha256": "e99cd3256c0c975262de0fe20d861edad1a6e16e9724909ebadd01b150fe7aa9",
         "webBytes": 275368,
-        "sha256": "8db0d32dd0ff36cbafa4d4857b70a2a9b41efa014631638ecc57ba052ec271f8",
-        "bytes": 278662
+        "sha256": "d116fe2cfd1095164a0b064cde435ab2b73166917d8a5ae145c249c1c1f62a0c",
+        "bytes": 278554
       },
       {
         "path": "src/ui/hexContextTooltip.ts",
         "src": "gra/src/ui/hexContextTooltip.ts",
         "webSha256": "7d484174ba7eccdb3784c01092bd71a8b6c559c9704523c4ed3fa04e4e0989ee",
         "webBytes": 47674,
-        "sha256": "97d6ed90367a4c2d194e161a94a26da0d561f8e71dcd460ecb28631a7f370706",
-        "bytes": 40081
+        "sha256": "584af940059ad4aff0fa0a67573667184889005557af7cc565c80933c9246933",
+        "bytes": 40100
       },
       {
         "path": "src/ui/buildModeHud.ts",
         "src": "gra/src/ui/buildModeHud.ts",
         "webSha256": "80abf00fb6781a2567871f1666520ffd1d22fdf30e009d48f9806f3e5e6324f4",
         "webBytes": 50321,
-        "sha256": "5e7d04adc5d62110e8be99f4567bce636ca70af8d84ea3b275c148d60bd1a929",
-        "bytes": 51478
+        "sha256": "b43a7768ecd440b00c475ee0e97a6d35411c57183be427905b3a74b133ebf3b7",
+        "bytes": 51419
       }
     ],
     "overlayDeps": [
@@ -181,8 +175,8 @@
       "path": "src/ui/armyStackHud.ts",
       "src": "gra/src/ui/armyStackHud.ts",
       "class": "PD",
-      "sha256": "785191ad0792cbb0161b8d76c88ff3e80be703740e190c9c38c075a4d01a8373",
-      "bytes": 20436,
+      "sha256": "6fec1358c475a97024b2f8b4c38196212ab1aea2b1c1c3c211ce460adc5412db",
+      "bytes": 20431,
       "webSha256": "5458dfbb14c5ae71cc6603fa99065c02db8f23ba39f882da10dfbd831d76b840",
       "webBytes": 20218,
       "web86": "86d510c667268880414d693532ca012c9310589e",
@@ -190,9 +184,9 @@
       "portBase": "dde5e90348c6d85d5530888bac4f68c939689c6c",
       "portBaseSha256": "63abc4807d4d80da8cdffa872e9f4ebe4ca4004d8bc0badc6c0f3d255d0b8752",
       "note": "port DOM UI-2-C (DTO UnitCardCombatDisplay/badges); UI-3-B: typ ArmyCommanderTitle z ./armyStackLabel (adapter UI-3-A) + pole picked",
-      "onlyPortCount": 0,
+      "onlyPortCount": 2,
       "odziedziczoneCount": 5,
-      "wylaczeniaRazem": 5,
+      "wylaczeniaRazem": 7,
       "odziedziczoneKlasy": {
         "IMP-dto-zamiast-game": 2,
         "KOMENT-komentarz-portu": 1,
@@ -229,7 +223,25 @@
           "import type { UnitCardCombatDisplay } from '../game/unit-card-stats';",
           "IMP-dto-zamiast-game"
         ]
-      ]
+      ],
+      "onlyPort": [
+        [
+          "+",
+          "      + (hpMax !== st.combat.hpMaxBase ? ' <span class=\"uc-stat-base\">(baza ${st.combat.hpMaxBase})</span>' : '')"
+        ],
+        [
+          "−",
+          "      + (hpMax !== st.combat.hpMaxBase ? ' <span class=\"uc-stat-base\">(baza ' + st.combat.hpMaxBase + ')</span>' : '')"
+        ]
+      ],
+      "onlyPortKlasa": [
+        "TEKST-i18n-baza-zakres",
+        "TEKST-i18n-baza-zakres"
+      ],
+      "onlyPortUzasadnienia": {
+        "TEKST-i18n-baza-zakres": "TEKST I18N (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2, ahd-base): nawias „(baza …)” z literału i konkatenacji przeniesiony do jednego klucza locales/*.ftl z argumentem { $n }; treść PL po odwróceniu nakładki = pin (N2). Zmiana dotyczy składania tekstu, nie logiki portu."
+      },
+      "onlyNote": "R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: jedyna nowa różnica port−web to ahd-base (klucz z parametrem zamiast konkatenacji); odziedziczone bez zmian."
     },
     {
       "path": "src/ui/siegeMapPanel.ts",
@@ -5742,9 +5754,9 @@
         "webRev": "9b019a7d8",
         "webSha256": "0371e9c56551540938ac5669dbc6ebb3b217c8f93d0238749b5a3a9ffc2415c4",
         "webBytes": 18925,
-        "sha256": "9f96c3dfc1c7a53f507cca0c912fb5c6448daeaa2406b5ac94fd413882b6d649",
-        "bytes": 18998,
-        "onlyPortCount": 11,
+        "sha256": "dd1d1f4ddbd88f17a2fb338106651422114118be5d660c70577d25dc9e45ab52",
+        "bytes": 18989,
+        "onlyPortCount": 13,
         "onlyPort": [
           [
             "+",
@@ -5772,6 +5784,10 @@
           ],
           [
             "+",
+            "    : n > 1 ? `Skład (${n})` : '';"
+          ],
+          [
+            "+",
             "  // P5.3: bez `build` (pin `buildPostBattleSummary` = reguła → Rust `BattleSummaryDto`, P5-0 §6.13)."
           ],
           [
@@ -5788,6 +5804,10 @@
           ],
           [
             "−",
+            "    : n > 1 ? 'Sk\\u0142ad (' + n + ')' : '';"
+          ],
+          [
+            "−",
             "    build: buildPostBattleSummary,"
           ]
         ],
@@ -5796,12 +5816,14 @@
           "klasy": {
             "importy_dto_uslugi": 3,
             "logika-podsumowanie-z-dto": 7,
-            "komentarze_adaptacji": 1
+            "komentarze_adaptacji": 1,
+            "tekst_i18n": 2
           },
           "uzasadnienia": {
             "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
             "logika-podsumowanie-z-dto": "LOGIKA PODSUMOWANIA BITWY (7 linii): dane podsumowania z BattleSummaryDto (Rust, P5-0 §6.13) zamiast buildPostBattleSummary z web; opcja build usunięta z konfiguracji.",
-            "komentarze_adaptacji": "KOMENTARZE ADAPTACJI: komentarze i JSDoc dopisane w porcie przy przepisaniu na DTO/usługi Rust (odwołania do P5.x i pinów web). Nie są kodem wykonywalnym."
+            "komentarze_adaptacji": "KOMENTARZE ADAPTACJI: komentarze i JSDoc dopisane w porcie przy przepisaniu na DTO/usługi Rust (odwołania do P5.x i pinów web). Nie są kodem wykonywalnym.",
+            "tekst_i18n": "TEKST I18N: składanie tekstu w t() z argumentami (klucze w locales/*.ftl). R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: nowe linie tej klasy to składanie tekstu w t() z argumentami (klucz w locales/*.ftl zamiast łańcucha literałów); treść PL po odwróceniu nakładki = pin (N2)."
           }
         }
       },
@@ -5811,9 +5833,9 @@
         "webRev": "9b019a7d8",
         "webSha256": "699da2f77afe4d8621046304ac3fcfb8a9a971a2c3785960685514d888a63679",
         "webBytes": 27174,
-        "sha256": "c51794da8ab1f85ed8c891ec38fc466ec92e87afde89dff0746b5f74a243f127",
-        "bytes": 26889,
-        "onlyPortCount": 82,
+        "sha256": "2fd57eaafa6f543d96b5985e69f3a052480caa3bbea0879fe04cfd01c000e933",
+        "bytes": 26891,
+        "onlyPortCount": 84,
         "onlyPort": [
           [
             "+",
@@ -5950,6 +5972,10 @@
           [
             "−",
             "    });"
+          ],
+          [
+            "+",
+            "    hint.textContent = `Istniejące sejwy (${existing.length}): ${existing.slice(0, 3).map(s => s.label).join(', ') + (existing.length > 3 ? '…' : '')}`;"
           ],
           [
             "+",
@@ -6137,6 +6163,10 @@
           ],
           [
             "−",
+            "    hint.textContent = `Istniejące sejwy (${existing.length}): ${existing.slice(0, 3).map(s => s.label).join(', ')}${existing.length > 3 ? '…' : ''}`;"
+          ],
+          [
+            "−",
             "      slotId = uniqueSlotIdFromLabel(label);"
           ],
           [
@@ -6151,14 +6181,16 @@
             "komentarze_adaptacji": 10,
             "logika-zapisy-przez-usluge-slotow": 64,
             "struktura_nawiasy_puste": 3,
-            "typy_dto": 1
+            "typy_dto": 1,
+            "tekst_i18n": 2
           },
           "uzasadnienia": {
             "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
             "komentarze_adaptacji": "KOMENTARZE ADAPTACJI: komentarze i JSDoc dopisane w porcie przy przepisaniu na DTO/usługi Rust (odwołania do P5.x i pinów web). Nie są kodem wykonywalnym.",
             "logika-zapisy-przez-usluge-slotow": "LOGIKA ZAPISÓW (64 linie): lista, odczyt, usuwanie i identyfikatory slotów przez SaveSlotsService (powłoka Rust, P5.2) zamiast listSaves, loadSaveSlotMeta, loadFromLocal, deleteLocal z game/save.ts i listFsaAutosaveFiles z game/fsa-autosave.ts.",
             "struktura_nawiasy_puste": "STRUKTURA BLOKÓW: linie złożone wyłącznie z nawiasów, średników lub pustych, czyli przesunięcie granic bloków po przepisaniu funkcji na DTO/usługi Rust.",
-            "typy_dto": "TYPY DTO: deklaracje interface/type i pola kontraktu Rust (viewmodel/types) zastępujące typy web z game/*; kształt danych pochodzi z DTO, nie z logiki web."
+            "typy_dto": "TYPY DTO: deklaracje interface/type i pola kontraktu Rust (viewmodel/types) zastępujące typy web z game/*; kształt danych pochodzi z DTO, nie z logiki web.",
+            "tekst_i18n": "TEKST I18N: składanie tekstu w t() z argumentami (klucze w locales/*.ftl). R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: nowe linie tej klasy to składanie tekstu w t() z argumentami (klucz w locales/*.ftl zamiast łańcucha literałów); treść PL po odwróceniu nakładki = pin (N2)."
           }
         }
       },
@@ -6168,9 +6200,9 @@
         "webRev": "9b019a7d8",
         "webSha256": "1dba5f98361a66baba9774c9cf8b98be6e5d53d2e01e31a4bd0c8a5acd4cc217",
         "webBytes": 16601,
-        "sha256": "7353b71dfa67526223a28efd67195336a59f81be4172718a4e6fb6629540d8e8",
-        "bytes": 16348,
-        "onlyPortCount": 31,
+        "sha256": "4737df2bdddc323bb044bca10e2b08fe8dec16620ee946197043507c9ad09fb2",
+        "bytes": 16355,
+        "onlyPortCount": 36,
         "onlyPort": [
           [
             "+",
@@ -6241,6 +6273,14 @@
             "  if (input.badges.armorPath > 0) return true;"
           ],
           [
+            "+",
+            "        + ` = −${ubytekProc}% wartości bojowej (bez Pancerza; parametr ${'<code>' + esc(opts.statMultParam) + '</code>'}, mnożnik)`,"
+          ],
+          [
+            "+",
+            "      + ` (parametr ${'<code>' + esc(opts.hpFracParam) + '</code>'}, ułamek maxHP)`;"
+          ],
+          [
             "−",
             "import {"
           ],
@@ -6295,6 +6335,18 @@
           [
             "−",
             "  if (armorPathBadgeLevel({ pancerzBonusProc: armorPct }) > 0) return true;"
+          ],
+          [
+            "−",
+            "        + ` = −${ubytekProc}% wartości bojowej (bez Pancerza; parametr `"
+          ],
+          [
+            "−",
+            "        + `<code>${esc(opts.statMultParam)}</code>, mnożnik)`,"
+          ],
+          [
+            "−",
+            "      + ` (parametr <code>${esc(opts.hpFracParam)}</code>, ułamek maxHP)`;"
           ]
         ],
         "reason": {
@@ -6303,13 +6355,15 @@
             "importy_dto_uslugi": 4,
             "logika-odznaki-i-weteran-z-rust": 24,
             "komentarze_adaptacji": 1,
-            "typy_dto": 2
+            "typy_dto": 2,
+            "tekst_i18n": 5
           },
           "uzasadnienia": {
             "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
             "logika-odznaki-i-weteran-z-rust": "LOGIKA ODZNAK I WETERANA (24 linie): poziomy odznak ścieżek (softPath, armorPath) i gwiazdki weterana z UnitCardBadgesDto (Rust, P5.3) zamiast softPathBadgeLevel, armorPathBadgeLevel i veteranStarCount liczonych w UI z web.",
             "komentarze_adaptacji": "KOMENTARZE ADAPTACJI: komentarze i JSDoc dopisane w porcie przy przepisaniu na DTO/usługi Rust (odwołania do P5.x i pinów web). Nie są kodem wykonywalnym.",
-            "typy_dto": "TYPY DTO: deklaracje interface/type i pola kontraktu Rust (viewmodel/types) zastępujące typy web z game/*; kształt danych pochodzi z DTO, nie z logiki web."
+            "typy_dto": "TYPY DTO: deklaracje interface/type i pola kontraktu Rust (viewmodel/types) zastępujące typy web z game/*; kształt danych pochodzi z DTO, nie z logiki web.",
+            "tekst_i18n": "TEKST I18N: składanie tekstu w t() z argumentami (klucze w locales/*.ftl). R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: nowe linie tej klasy to składanie tekstu w t() z argumentami (klucz w locales/*.ftl zamiast łańcucha literałów); treść PL po odwróceniu nakładki = pin (N2)."
           }
         }
       },
@@ -6597,6 +6651,101 @@
             "komentarze_adaptacji": "KOMENTARZE ADAPTACJI: komentarze i JSDoc dopisane w porcie przy przepisaniu na DTO/usługi Rust (odwołania do P5.x i pinów web). Nie są kodem wykonywalnym.",
             "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
             "logika-wiki-z-katalogu": "LOGIKA DANYCH WIKI (1 linia): wikiBundle z staticCatalog().wiki (StaticCatalogDto) zamiast importu src/data/wikiBundle.json z web."
+          }
+        }
+      },
+      {
+        "path": "src/ui/powerOverlayHud.ts",
+        "src": "gra/src/ui/powerOverlayHud.ts",
+        "webRev": "9b019a7d8",
+        "webSha256": "742083841504f0dc21809ddb21624217b1160a4ca16b829448ed5c00b020cde7",
+        "webBytes": 11387,
+        "sha256": "f5d460d570a7872242c4cbc82535725013cf03f8246dc2bd0207ddfaf18d7744",
+        "bytes": 11382,
+        "onlyPortCount": 2,
+        "onlyPort": [
+          [
+            "+",
+            "      + ex.respekt + `% (Twoja moc ${ex.playerPower} vs ${ex.theirPower})` + '</div>';"
+          ],
+          [
+            "−",
+            "      + ex.respekt + '% (Twoja moc ' + ex.playerPower + ' vs ' + ex.theirPower + ')</div>';"
+          ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką i18n: jedyna różnica do weba to składanie tekstu w wywołaniach t() zamiast łańcuchów literałów; treść PL po odwróceniu nakładki = pin (N2, R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2).",
+          "klasy": {
+            "tekst_i18n": 2
+          },
+          "uzasadnienia": {
+            "tekst_i18n": "TEKST I18N (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2): zdanie z nawiasem i zmiennymi przeniesione do jednego klucza locales/*.ftl z argumentami (t()) zamiast składania łańcucha literałów; po odwróceniu nakładki treść PL jest znak w znak ta sama co w pinie (N2). Zmiana dotyczy składania tekstu, nie logiki."
+          }
+        }
+      },
+      {
+        "path": "src/ui/cityCaptureNotice.ts",
+        "src": "gra/src/ui/cityCaptureNotice.ts",
+        "webRev": "9b019a7d8",
+        "webSha256": "0d7f631041e4fcb4813397c80f1c59aab43a2af8d287bd3c0a8b2ca8e1b68293",
+        "webBytes": 15952,
+        "sha256": "b88229a99772e9b8e73ae52c30aa0e8bd3353a1226f29481719eeaf259f958c1",
+        "bytes": 15947,
+        "onlyPortCount": 2,
+        "onlyPort": [
+          [
+            "+",
+            "        + '<span>Pokaż wszystkie surowce (${moreRows.length})</span>'"
+          ],
+          [
+            "−",
+            "        + '<span>Pokaż wszystkie surowce (' + moreRows.length + ')</span>'"
+          ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką i18n: jedyna różnica do weba to składanie tekstu w wywołaniach t() zamiast łańcuchów literałów; treść PL po odwróceniu nakładki = pin (N2, R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2).",
+          "klasy": {
+            "tekst_i18n": 2
+          },
+          "uzasadnienia": {
+            "tekst_i18n": "TEKST I18N (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2): zdanie z nawiasem i zmiennymi przeniesione do jednego klucza locales/*.ftl z argumentami (t()) zamiast składania łańcucha literałów; po odwróceniu nakładki treść PL jest znak w znak ta sama co w pinie (N2). Zmiana dotyczy składania tekstu, nie logiki."
+          }
+        }
+      },
+      {
+        "path": "src/ui/armyMergePanel.ts",
+        "src": "gra/src/ui/armyMergePanel.ts",
+        "webRev": "9b019a7d8",
+        "webSha256": "ca4975b450dfd903cc871c88bacf551e3249e3057613b03aa6a7531d549409e0",
+        "webBytes": 17103,
+        "sha256": "80ec2d416eae96bbaec70862ef2c53583cbc494a7d0afe41a799d51c3e91e776",
+        "bytes": 17093,
+        "onlyPortCount": 4,
+        "onlyPort": [
+          [
+            "+",
+            "        '<div class=\"civ-amp-col-h\">Na polu (${fieldN})</div>' +"
+          ],
+          [
+            "+",
+            "        '<div class=\"civ-amp-col-h\">Przybywa (${arriveN})</div>' +"
+          ],
+          [
+            "−",
+            "        '<div class=\"civ-amp-col-h\">Na polu (' + fieldN + ')</div>' +"
+          ],
+          [
+            "−",
+            "        '<div class=\"civ-amp-col-h\">Przybywa (' + arriveN + ')</div>' +"
+          ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką i18n: jedyna różnica do weba to składanie tekstu w wywołaniach t() zamiast łańcuchów literałów; treść PL po odwróceniu nakładki = pin (N2, R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2).",
+          "klasy": {
+            "tekst_i18n": 4
+          },
+          "uzasadnienia": {
+            "tekst_i18n": "TEKST I18N (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2): zdanie z nawiasem i zmiennymi przeniesione do jednego klucza locales/*.ftl z argumentami (t()) zamiast składania łańcucha literałów; po odwróceniu nakładki treść PL jest znak w znak ta sama co w pinie (N2). Zmiana dotyczy składania tekstu, nie logiki."
           }
         }
       }
