@@ -197,8 +197,7 @@ fn d4_limits_smallest_pair_always_has_margin() {
 
 #[test]
 fn d4_limits_outside_measurement_menu_unchanged() {
-    for size in ["Standardowy", "Duży", "Ogromny"] {
-        // i18n-allow: game data labels of the map-size menu
+    for size in ["Standardowy", "Duży", "Ogromny"] { // i18n-allow: game data labels of the map-size menu
         for world in [WorldType::Continents, WorldType::Islands] {
             assert_eq!(limits::civ_types_max(size, world, 20), None, "{size}");
             assert_eq!(limits::city_states_max(size, world, 20, 8), None, "{size}");
