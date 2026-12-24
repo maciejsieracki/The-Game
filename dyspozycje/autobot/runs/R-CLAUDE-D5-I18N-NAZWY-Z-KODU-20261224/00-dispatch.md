@@ -50,3 +50,22 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK DZIAŁU D5 — RUNDA 2 (2026-12-24, po przeglądzie wszystkich tekstów PL i EN)
+Brakujące zrzuty nie są blokadą (B1). Poniższe brzmienia obowiązują; EN analogicznie, naturalnym językiem.
+Teksty:
+- T1: create-unconfirmed-text nadal mówi „Nie ponowiono mutacji” → „Nie wiadomo, czy gra powstała. Nie próbowano ponownie. { $message }”; create-unconfirmed-title bez kropki na końcu (nagłówek).
+- T2: gracz nie musi wiedzieć o silniku tam, gdzie to nic nie wyjaśnia: ng-loading „Wczytywanie danych gry…”, ng-create-session „Utwórz grę”, start-catalog-read „Dane startowe wczytane.”, start-opening-wizard „Otwieranie kreatora nowej gry…”, ng-unsupported-note „Niedostępne w tej wersji: { $label }. …”, ng-hotseat-unavailable i ng-sum-no-preview „… w tej wersji gry”, session-title „Gra utworzona”. „Silnik” zostaje w komunikatach błędów i stanu połączenia.
+- T3: session-render-info: „Odebrano mapę { $width } × { $height } i pierwszą ramkę tury { $turn } (sesja { $generation }).”; error-stale-render: „Otrzymano mapę lub ramkę z innej sesji.”
+- T4: „równowaga przy zamożności W × pieniądz miasta” czyta się jak mnożenie W × pieniądz. Nazwa: „Procent równowagi” / „Equilibrium rate” we wszystkich czterech rodzinach (k04c-zamoznosc-*, k08d-wealth-*): „Utrzymanie = procent równowagi × pieniądz miasta”, „Procent równowagi = …”.
+- T5: EN kcs-/k08d-handel-stratakorupcji: „trade gross” → „gross trade”.
+- T6: sld-idb-warning przeczy sam sobie (pamięć przeglądarki niedostępna, odczyt z pamięci przeglądarki) → „⚠ Główna pamięć zapisów w przeglądarce jest niedostępna w tej karcie — lista może pokazywać PRZESTARZAŁE zapisy (awaryjny odczyt ze starszej pamięci).”
+- T7: kcs-potencjal…: bez powtórzenia → „… wymagają zapasu w magazynie państwa; stamtąd pochodzi też koszt budowy.”
+- T8: „+=” to zapis z kodu: „Skarbiec += Σ …” → „Skarbiec rośnie o: Σ pieniądz netto miast − wydatki”; „postęp += część na budynki” → „postęp rośnie o część na budynki”. Strażnik K2 ma łapać `+=`.
+- T9: k04c-kultura-religia-laczy-sie-z: „Religia łączy się z Porządkiem:” (bez %), dalej jak jest. edpl-grupy…: „Grupy budynków w kolejności:” / „Building groups, in order:”. err-field-power-missing: „(starsza wersja silnika?)”. „Handel brutto = Σ …” wielką literą, jak pozostałe wzory.
+- T10: skan objął tylko locales, a zmienne też są widoczne: sprawdź wartości przekazywane do kluczy z listy ({ $where } w err-field-power-*: ścieżki typu units[0].power). Dla gracza: „jednostka nr N” z nazwą pola słowami; techniczną ścieżkę wolno zostawić tylko w logu. Wypisz wszystkie zmienne, które mogą nieść nazwę z kodu.
+Dowody i harnessy:
+- B1 (K6): zrób zrzuty tymczasowym skryptem poza repo ($S scratchpadu), na prawdziwych modułach portu w Chromium, wzorem $S/k7/ (poz. 40) i harnessów run-k08d-*/run-k04*: panel handlu miasta, panel porządku, ekran startowy; przed (e7d23daca) i po, 1280x720 i 360x640. Obejrzyj, zacytuj tekst, sprawdź, czy nic nie wychodzi poza ramkę.
+- B2 (K4): ui3c +4 (spacja na końcu wartości) — mechanizm odstępstw ma obsłużyć końcowe `{" "}`; po naprawie 0. ui3b +3 PNG (etykieta „ekran przed bitwą”) — jawna lista scen wzorem PIX_PLURAL_TEXT z ui2c, z testem na nieaktualny wpis.
+- B3: allowlista rozszerzona o pliki zmienione w rundzie 1 (controller/*, rendering/visibleMapSvg.ts, native-harness, i18n-visible-text.allow.json) i $where w fieldPower.ts.
+Trailer i CI nie są powodem BLOCK ani DECISION_REQUIRED.
