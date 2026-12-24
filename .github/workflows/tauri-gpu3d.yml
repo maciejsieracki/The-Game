@@ -22,14 +22,15 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
 # czytają jego pliki (camera.rs, render_payload.rs). rust-port/client i
 # rust-port/i18n są path-deps src-tauri (Cargo.toml), więc też wyzwalają.
 #
-# Czas (pomiar lokalny, 4 rdzenie, inne tematy w tle, -j 2; brak cache cargo,
-# więc każdy przebieg to cold build):
-# cold build `cargo test --locked --features gpu3d --no-run`: 12 min 52 s
-# (real, pomiar operatora) i 14 min 43 s (real, pomiar ewaluatora pod
-# większym obciążeniem); testy `cargo test --features gpu3d --
-# --test-threads=1`: 4 min 35 s (przed zmianą) i 5 min 16 s - 5 min 48 s
-# (po zmianie; 121 passed, 1 ignored); apt ok. 1-2 min.
-# Najgorszy pomiar razem: ok. 23 min. Timeout 30 min daje zapas ok. 7 min.
+# Timing from CI (the three latest green runs, jobs 159083450876, 159077704075,
+# 159069206820): job total 10.2-28.8 min (median 15.2 min). Apt install step
+# 0.4-13.4 min (median 0.5 min): one download of 92 MB took 12.6 min at 122 kB/s
+# (job 159083450876), and job 159041785705 was cancelled at the 30 min limit
+# during an apt download that had not finished after 29.6 min. Cargo build is
+# 4-6 min and test binaries 5-8.5 min (no cargo cache in this job). The apt steps
+# are capped at about 7.8 min (see the comment at apt-keys), so the other steps
+# must stay under about 22 min for the 30 min timeout-minutes to hold. Measured,
+# they take 9.8-15.4 min (job time minus apt). timeout-minutes is unchanged.
 
 "on":
   pull_request:
@@ -80,25 +81,26 @@ jobs:
       # Apt package cache. The key holds the candidate versions the archive offers
       # now (apt-cache policy after an update), so a newer package gets a new key and
       # is downloaded again; the cache never serves an old .deb as the current one.
-      # Every apt attempt is capped (update 120 s, install 180 s), so this part of
-      # the job ends in about 19 min at most even on a very slow archive. Packages
-      # that were downloaded are kept in every case: a complete install is saved
-      # under the exact key, a failed install under a partial key that the next run
-      # restores. A failed download still fails the job; tests are not retried.
+      # Time caps of the apt steps: update at most 2 attempts of 75 s, download at
+      # most 3 attempts of 75 s (each attempt has a 10 s kill grace, pauses are 15 s),
+      # so the apt steps before the install take about 7.8 min at most. The install
+      # has no cap: it works on the downloaded files and never uses the network.
+      # A failed update or download still fails the job, so a slow archive turns the
+      # job red early instead of hitting the 30 min limit; tests are not retried.
       - name: Apt candidate versions (cache key)
         id: apt-keys
         run: |
           set -euo pipefail
-          for attempt in 1 2 3; do
-            if sudo timeout --kill-after=30 120 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update; then
+          for attempt in 1 2; do
+            if sudo timeout --kill-after=10 75 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update; then
               break
             fi
-            if [ "$attempt" -eq 3 ]; then
-              echo "::error::apt update failed after 3 attempts"
+            if [ "$attempt" -eq 2 ]; then
+              echo "::error::apt update failed after 2 attempts"
               exit 1
             fi
-            echo "apt update attempt $attempt failed, retrying in 20 s"
-            sleep 20
+            echo "apt update attempt $attempt failed, retrying in 15 s"
+            sleep 15
           done
           read -r -a apt_list <<< "$APT_PACKAGES"
           echo "candidates=$({ apt-cache policy "${apt_list[@]}" || true; } | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
@@ -112,35 +114,41 @@ jobs:
           restore-keys: |
             apt-partial-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.apt-keys.outputs.candidates }}-
 
+      # Phase 1 downloads only, with a cap per attempt. The archive directory is the
+      # cache directory: finished .deb files stay in it, and a partial file is resumed
+      # by the next attempt and, through the partial cache entry, by the next run.
+      # A download that still fails after 3 attempts fails the job.
+      # Phase 2 installs from the downloaded files with no time cap, so dpkg is never
+      # interrupted by a timeout.
       - name: Install Tauri system libraries and Mesa lavapipe
         id: apt-install
         run: |
           set -euo pipefail
           read -r -a apt_list <<< "$APT_PACKAGES"
-          if [ -d "$RUNNER_TEMP/apt-debs" ]; then
-            sudo mkdir -p /var/cache/apt/archives/partial
-            sudo cp -n "$RUNNER_TEMP"/apt-debs/*.deb /var/cache/apt/archives/ || true
-          fi
+          archives="$RUNNER_TEMP/apt-debs"
+          mkdir -p "$archives/partial"
+          apt_opts=(-o "Dir::Cache::Archives=$archives" -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
           for attempt in 1 2 3; do
-            # apt keeps the .deb files it has finished, so a retry continues the download.
-            if sudo timeout --kill-after=30 180 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y "${apt_list[@]}"; then
+            if sudo timeout --kill-after=10 75 apt-get "${apt_opts[@]}" -d -y install "${apt_list[@]}"; then
               break
             fi
             if [ "$attempt" -eq 3 ]; then
-              echo "::error::apt install failed after 3 attempts"
+              echo "::error::apt download failed after 3 attempts"
               exit 1
             fi
-            echo "apt install attempt $attempt failed, retrying in 20 s"
-            sleep 20
+            echo "apt download attempt $attempt failed, retrying in 15 s"
+            sleep 15
           done
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get "${apt_opts[@]}" install -y "${apt_list[@]}"
 
-      # Runs after success and after failure: copies the finished .deb files into
-      # the cache directory. A partial download is not kept (apt fetches it again).
-      - name: Keep downloaded apt packages
+      # apt runs as root and creates files that actions/cache cannot read as the
+      # runner user. The ownership goes back to the runner before the save steps.
+      - name: Give the apt package cache back to the runner
         if: always()
         run: |
-          mkdir -p "$RUNNER_TEMP/apt-debs"
-          cp -n /var/cache/apt/archives/*.deb "$RUNNER_TEMP/apt-debs/" 2>/dev/null || true
+          if [ -d "$RUNNER_TEMP/apt-debs" ]; then
+            sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/apt-debs" || echo "::warning::could not change the owner of the apt cache directory"
+          fi
 
       - name: Save apt package cache (push only, complete install, cache miss)
         if: success() && github.event_name == 'push' && steps.apt-cache.outputs.cache-hit != 'true'
@@ -151,7 +159,8 @@ jobs:
           key: apt-debs-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.apt-keys.outputs.candidates }}
 
       # Partial key: unique per run, so it never blocks a later save under the exact
-      # key. The next run restores the newest partial entry with the same candidates.
+      # key. It holds the finished .deb files and the partial downloads; the next run
+      # restores the newest partial entry with the same candidates.
       - name: Save partial apt package cache (push only, failed install)
         if: failure() && github.event_name == 'push' && steps.apt-install.outcome == 'failure'
         continue-on-error: true
