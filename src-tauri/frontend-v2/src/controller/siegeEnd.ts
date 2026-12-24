@@ -9,7 +9,7 @@
  * back to the map — only then the engine applies the result, once — or `siegeEndRefused`. Without an answer the map
  * window ends the battle itself.
  */
-import { tBattle } from '../i18n/battleEnd.ts';
+import { t } from '../i18n';
 import { showEndDetails1E } from '../ui/endDetails1E';
 import type { EndDetailsSideData, EndDetailsUnitRow } from '../ui/endDetails1E';
 import { showEndScreen1E } from '../ui/endScreen1E';
@@ -61,6 +61,8 @@ export interface SiegeEndDeps {
   sessionGeneration(): number;
   /** The 3D map is the view in use: closing the screen brings its window to the front. */
   is3dView(): boolean;
+  /** Closes the choices opened by a click on the map: no key may answer them under the screen. */
+  closeChoices(): void;
 }
 
 export interface SiegeEnd {
@@ -93,9 +95,9 @@ export function createSiegeEnd(deps: SiegeEndDeps): SiegeEnd {
   const show = (end: SiegeEndData): void => {
     const draw = end.winner === 'remis';
     const playerWon = end.winner === (end.playerSide === 'atk' ? 'atakujacy' : 'obronca');
-    const battleTitle = tBattle('bend-title', { round: String(end.roundNo), clock: battleClock(end.elapsedMs) });
+    const battleTitle = t('bend-title', { round: String(end.roundNo), clock: battleClock(end.elapsedMs) });
     // `_attackerCivLabel` / `_defenderCivLabel` (`:2736-2737`).
-    const civ = { atk: end.atk.civLabel ?? tBattle('bend-player'), def: end.def.civLabel ?? tBattle('bend-opponent') };
+    const civ = { atk: end.atk.civLabel ?? t('bend-player'), def: end.def.civLabel ?? t('bend-opponent') };
     const sideData = (side: Side, roleLabel: string): EndDetailsSideData => ({ ...end[side], civLabel: civ[side], roleLabel });
 
     let details: HTMLElement | null = null;
@@ -115,12 +117,12 @@ export function createSiegeEnd(deps: SiegeEndDeps): SiegeEnd {
         const winner: Side = end.winner === 'atakujacy' ? 'atk' : 'def';
         details = showEndDetails1E(document.body, {
           battleSubtitle: battleTitle,
-          resultLabel: draw ? tBattle('bend-result-draw') : tBattle('bend-result-victory', { civ: civ[winner] }),
+          resultLabel: draw ? t('bend-result-draw') : t('bend-result-victory', { civ: civ[winner] }),
           playerWon,
           draw,
           playerSide: end.playerSide,
-          atk: sideData('atk', tBattle('bend-attacker')),
-          def: sideData('def', tBattle('bend-defender')),
+          atk: sideData('atk', t('bend-attacker')),
+          def: sideData('def', t('bend-defender')),
         }, {
           onClose: () => {
             details?.remove();
@@ -153,6 +155,7 @@ export function createSiegeEnd(deps: SiegeEndDeps): SiegeEnd {
     drop();
     if (end.sessionGeneration === deps.sessionGeneration()) {
       try {
+        deps.closeChoices();
         show(end);
         // The button that started the storm must not take Enter or Space under the screen.
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();

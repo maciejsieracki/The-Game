@@ -40,7 +40,7 @@ Okno 3D nie ma warstwy HTML (`public/map3d/index.html` ma tylko `input.js` i jes
 | Dziennik starć | BS:2931, 9570 | TAK | wpisy starć | akcje `Clash`, `Log` | RÓŻNICA: brak miejsca (K9) |
 | Znacznik pauzy i prędkości | BS:2875, 2898 | po P / V | – | `clock` okna | RÓŻNICA: brak miejsca (K9) |
 | Pasek oddziałów | BS:3589, 19254 | NIE (budowany tylko w trybie ręcznym) | skład, rozkazy | – | kandydat po D2-38 |
-| Karta zaznaczonego oddziału | BS:3392, 15792 | NIE (zaznaczanie tylko w trybie ręcznym, BS:12200) | oddział, rozkaz | ramka; rozkazy: brak | kandydat po D2-38 |
+| Karta zaznaczonego oddziału | BS:3392, 18965 | NIE (zaznaczanie tylko w trybie ręcznym, BS:12200) | oddział, rozkaz | ramka; rozkazy: brak | kandydat po D2-38 |
 | Pasek trybu (R / Spacja) | BS:3407, 3635 | NIE: w oblężeniu AUTO jest ukryty (BS:3642-3648) | – | – | nie dotyczy |
 | Stan oddziałów (klawisz I) | BS:10354, 10901 | po I | składy teraz | ramka, `setup` | RÓŻNICA: brak miejsca (K9) |
 
@@ -55,4 +55,4 @@ Okno 3D nie ma warstwy HTML (`public/map3d/index.html` ma tylko `input.js` i jes
 - K7 podsumowanie na mapie po szturmie.
 - K8 komunikat o wyniku szturmu na mapie.
 - K9 panele w trakcie walki: decyzja o warstwie HTML nad oknem 3D.
-- K10 teksty: przenieść `src/i18n/locales/*/battle-end.ftl` do wspólnego `locales/` (poza allowlistą tego tematu).
+- K10 (zrobione w rundzie 2): teksty są w `locales/{pl,en}/battle-end.ftl` i idą wspólną funkcją `t`.

@@ -1267,7 +1267,12 @@ fn the_end_screen_carries_the_result_of_the_engine() {
         w.close_screen();
         w.close_screen();
         w.frame(16.0);
+        // And once more when the map is already back.
+        w.close_screen();
+        w.frame(16.0);
         assert_eq!(w.applied(), 1, "{name}");
+        // Only the first answer moves a window: not over what the player does.
+        assert_eq!(w.raised, [UI_WINDOW_LABEL, WINDOW_LABEL], "{name}");
         w.assert_map_is_back();
         w.assert_told(1);
         assert_eq!(w.errors, Vec::<String>::new());
@@ -1689,6 +1694,62 @@ fn a_click_on_a_walled_city_asks_and_the_answer_of_main_starts_the_storm() {
     w.play_out();
     assert_eq!(w.errors, Vec::<String>::new());
     w.assert_told(1);
+    w.assert_map_is_back();
+}
+
+/// The whole way of the player: the click on the city, the storm button of
+/// `main`, the battle, the end screen, back to the map. `siegeEnd.test.mjs`
+/// goes the same way on the real `main.ts` with the same fixtures.
+#[test]
+fn from_the_click_on_the_city_to_the_map_through_the_end_screen() {
+    let AttackFixture { event, command, .. } = attack_fixture();
+    // The won storm of `testdata/siege-end.json`, not besieged yet.
+    let [(name, game), ..] = end_scenes();
+    let mut st = game.state().clone();
+    st.oblegane.clear();
+    let mut w = Window::new(PlayableGame::from_state(st));
+    w.main = MainWindow::Shows;
+    let asked = w.click_city();
+    assert_eq!(asked.len(), 1);
+    for key in ["cityId", "attacker"] {
+        assert_eq!(asked[0][key], event[key], "{key}");
+    }
+    w.ui(serde_json::from_value(command).expect("command"));
+    w.frame(16.0);
+    assert!(w.open());
+    w.ui(EngineCommand::SkipSiegeBattle);
+    w.frame(16.0);
+    w.frame(16.0);
+
+    // The event the front shows.
+    let mut end = serde_json::to_value(&w.screen).expect("json");
+    end[0]["end"]["sessionGeneration"] = json!(1);
+    let fixture: Value =
+        serde_json::from_str(include_str!("testdata/siege-end.json")).expect("fixture");
+    assert_eq!(fixture["scenes"][0]["name"], name);
+    assert_eq!(end, json!([fixture["scenes"][0]["open"]]));
+
+    // Under the screen the map takes nothing: no press for the lists of
+    // `main`, no question about the city.
+    for _ in 0..100 {
+        assert_eq!(w.click_city(), [] as [Value; 0]);
+        w.frame(100.0);
+        assert!(w.open());
+    }
+    w.input(json!({ "kind": "mouseDown", "button": 0, "x": 240, "y": 150 }));
+    w.input(json!({ "kind": "mouseRelease", "button": 0, "x": 240, "y": 150 }));
+    w.assert_told(0);
+    assert_eq!(w.applied(), 0);
+
+    w.close_screen();
+    w.close_screen();
+    for _ in 0..30 {
+        w.frame(100.0);
+    }
+    assert_eq!(w.applied(), 1);
+    w.assert_told(1);
+    assert_eq!(w.raised, [UI_WINDOW_LABEL, WINDOW_LABEL]);
+    assert_eq!(w.errors, Vec::<String>::new());
     w.assert_map_is_back();
 }
 

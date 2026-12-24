@@ -8,7 +8,7 @@
  * from Fluent, loot that the engine does not count (`lootGold` missing) and a replay that it cannot do (`onReplay`
  * missing) are shown as unavailable.
  */
-import { tBattle } from '../i18n/battleEnd.ts';
+import { t } from '../i18n';
 import {
   BATTLE_ENEMY_TEXT,
   BATTLE_FONT,
@@ -132,7 +132,7 @@ export function showEndScreen1E(
 
   const won = p.playerWon;
   const draw = p.draw === true;
-  const winWord = draw ? tBattle('bend-draw') : won ? tBattle('bend-victory') : tBattle('bend-defeat');
+  const winWord = draw ? t('bend-draw') : won ? t('bend-victory') : t('bend-defeat');
   const accent = draw ? '#c8b898' : won ? BATTLE_GOLD : BATTLE_ENEMY_TEXT;
   const border = draw ? 'rgba(200,184,152,0.5)' : won ? 'rgba(232,216,138,0.5)' : 'rgba(200,64,64,0.5)';
   const glow = draw ? 'rgba(200,184,152,0.12)' : won ? 'rgba(232,216,138,0.12)' : 'rgba(200,64,64,0.12)';
@@ -179,11 +179,11 @@ export function showEndScreen1E(
     `</div>` +
     `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:0 30px 20px;">` +
       // R-WEB-BATTLE-DAMAGE-COLORS: straty gracza czerwone, straty wroga żółte.
-      statTileHtml('−' + playerLost, tBattle('bend-your-losses'), BATTLE_LOSS_PLAYER_TEXT, 'rgba(229,72,77,0.35)', BATTLE_LOSS_PLAYER_BG) +
-      statTileHtml('−' + enemyLost, tBattle('bend-enemy-losses'), BATTLE_LOSS_ENEMY_TEXT, 'rgba(255,213,74,0.35)', BATTLE_LOSS_ENEMY_BG) +
+      statTileHtml('−' + playerLost, t('bend-your-losses'), BATTLE_LOSS_PLAYER_TEXT, 'rgba(229,72,77,0.35)', BATTLE_LOSS_PLAYER_BG) +
+      statTileHtml('−' + enemyLost, t('bend-enemy-losses'), BATTLE_LOSS_ENEMY_TEXT, 'rgba(255,213,74,0.35)', BATTLE_LOSS_ENEMY_BG) +
       statTileHtml(
         loot > 0 ? '+' + formatEndLoss(loot) : lootKnown ? '0' : '—',
-        loot > 0 ? (p.lootNote ?? tBattle('bend-loot-gold')) : lootKnown ? tBattle('bend-loot') : tBattle('bend-loot-unavailable'),
+        loot > 0 ? (p.lootNote ?? t('bend-loot-gold')) : lootKnown ? t('bend-loot') : t('bend-loot-unavailable'),
         loot > 0 ? BATTLE_GOLD : BATTLE_TEXT_DIM,
         loot > 0 ? 'rgba(232,216,138,0.35)' : 'rgba(232,216,138,0.25)',
         loot > 0 ? 'rgba(232,216,138,0.06)' : 'rgba(232,216,138,0.04)',
@@ -194,7 +194,7 @@ export function showEndScreen1E(
     `display:flex;align-items:center;gap:9px;">` +
       `<span style="color:${BATTLE_GOLD};display:inline-flex;flex-shrink:0;">${INFO_ICON_SVG}</span>` +
       `<span style="font-size:11px;color:#c8b898;line-height:1.4;">` +
-      `${cb.onReplay ? tBattle('bend-hint') : tBattle('bend-hint-no-replay')}</span>` +
+      `${cb.onReplay ? t('bend-hint') : t('bend-hint-no-replay')}</span>` +
     `</div>`;
 
   wrap.appendChild(card);
@@ -204,7 +204,7 @@ export function showEndScreen1E(
 
   const btnMap = document.createElement('button');
   btnMap.type = 'button';
-  btnMap.innerHTML = `<span style="display:inline-flex;line-height:0;">${MAP_ICON_SVG}</span>${tBattle('bend-back-to-map')}`;
+  btnMap.innerHTML = `<span style="display:inline-flex;line-height:0;">${MAP_ICON_SVG}</span>${t('bend-back-to-map')}`;
   Object.assign(btnMap.style, {
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '9px',
     height: '48px', borderRadius: '9px',
@@ -234,16 +234,16 @@ export function showEndScreen1E(
     return b;
   };
 
-  const btnReplay = mkOutlineBtn(resizeSvg(FMT_SVG.reset, 15), tBattle('bend-replay'));
+  const btnReplay = mkOutlineBtn(resizeSvg(FMT_SVG.reset, 15), t('bend-replay'));
   btnReplay.onclick = () => (cb.onReplay ? cb.onReplay() : undefined);
   if (!cb.onReplay) {
     btnReplay.disabled = true;
-    btnReplay.title = tBattle('bend-replay-unavailable');
+    btnReplay.title = t('bend-replay-unavailable');
     Object.assign(btnReplay.style, { opacity: '0.45', cursor: 'not-allowed' });
   }
   btnRow.appendChild(btnReplay);
 
-  const btnDetails = mkOutlineBtn(resizeSvg(CMD_SVG.bars, 15), tBattle('bend-details'));
+  const btnDetails = mkOutlineBtn(resizeSvg(CMD_SVG.bars, 15), t('bend-details'));
   btnDetails.onclick = () => cb.onDetails();
   btnRow.appendChild(btnDetails);
 

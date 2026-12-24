@@ -6,8 +6,7 @@
  * Port 1:1 of `gra/src/battle/endDetails1E.ts` @07d2fbd72 (R-CLAUDE-R3D-D2-BITWA-PANELE-20261224): only the texts come
  * from Fluent, and in a draw (`draw`) no side is marked as the winner.
  */
-import { tBattle } from '../i18n/battleEnd.ts';
-import type { BattleEndKey } from '../i18n/battleEnd.ts';
+import { t } from '../i18n';
 import {
   BATTLE_ENEMY,
   BATTLE_ENEMY_TEXT,
@@ -85,7 +84,7 @@ function hexToRgba(hex: string, alpha: number): string {
 }
 
 const FATE_ORDER: readonly EndDetailsUnitFate[] = ['destroyed', 'routed', 'survived'];
-const FATE_META: Record<EndDetailsUnitFate, { labelKey: BattleEndKey; color: string }> = {
+const FATE_META: Record<EndDetailsUnitFate, { labelKey: string; color: string }> = {
   destroyed: { labelKey: 'bend-destroyed', color: '#ff7b7b' },
   routed: { labelKey: 'bend-routed', color: '#ffd54a' },
   survived: { labelKey: 'bend-survived', color: '#7ad0a0' },
@@ -113,7 +112,7 @@ function hpText(u: EndDetailsUnitRow): string {
   const base = u.fate === 'destroyed'
     ? 'HP ' + before + '% \u2192 0%'
     : 'HP ' + before + '% \u2192 ' + after + '%';
-  return u.fate === 'routed' ? base + ' \u00B7 ' + tBattle('bend-fled') : base;
+  return u.fate === 'routed' ? base + ' \u00B7 ' + t('bend-fled') : base;
 }
 
 /** ZNALEZISKO-86: mini-pasek HP (before = jasne tło, after = kolor sekcji). */
@@ -160,12 +159,12 @@ function sectionHtml(fate: EndDetailsUnitFate, units: readonly EndDetailsUnitRow
     '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">' +
     '<span style="width:10px;height:10px;border-radius:3px;background:' + meta.color + ';flex-shrink:0;"></span>' +
     '<span style="font:700 11px ' + BATTLE_FONT + ';letter-spacing:0.14em;text-transform:uppercase;' +
-    'white-space:nowrap;color:' + meta.color + ';">' + tBattle(meta.labelKey) + ' · ' + rows.length + '</span>' +
+    'white-space:nowrap;color:' + meta.color + ';">' + t(meta.labelKey) + ' · ' + rows.length + '</span>' +
     '<span style="flex:1;height:1px;background:' + hexToRgba(meta.color, 0.2) + ';"></span>' +
     '</div>';
   const body = rows.length
     ? '<div style="display:flex;flex-direction:column;gap:6px;">' + rows.map(u => unitRowHtml(u, meta.color)).join('') + '</div>'
-    : '<div style="font-size:11px;color:' + BATTLE_TEXT_DIM + ';font-style:italic;padding:2px 12px;">' + tBattle('bend-none') + '</div>';
+    : '<div style="font-size:11px;color:' + BATTLE_TEXT_DIM + ';font-style:italic;padding:2px 12px;">' + t('bend-none') + '</div>';
   return '<div>' + header + body + '</div>';
 }
 
@@ -210,7 +209,7 @@ function buildSideColumn(side: 'atk' | 'def', data: EndDetailsSideData, isWinner
     '<div class="tnum" style="text-align:right;flex-shrink:0;">' +
     '<div style="font:700 15px ' + BATTLE_FONT + ';color:' + BATTLE_TEXT + ';">' +
     data.totalBefore + ' → <b style="color:' + afterColor + ';">' + data.totalAfter + '</b></div>' +
-    '<div style="font-size:10px;color:' + BATTLE_TEXT_DIM + ';">' + tBattle('bend-people-after') + '</div></div>';
+    '<div style="font-size:10px;color:' + BATTLE_TEXT_DIM + ';">' + t('bend-people-after') + '</div></div>';
   col.appendChild(hdr);
 
   const scroll = document.createElement('div');
@@ -295,14 +294,14 @@ export function showEndDetails1E(
     resizeSvg(PB_SVG.commander, 22) + '</span>' +
     '<div style="flex:1;min-width:0;">' +
     '<div style="font-family:' + BATTLE_FONT_TITLE + ';font-size:24px;color:' + BATTLE_GOLD + ';line-height:1.1;">' +
-    tBattle('bend-details') + '</div>' +
+    t('bend-details') + '</div>' +
     '<div class="tnum" style="font-size:12px;color:' + BATTLE_TEXT_DIM + ';margin-top:3px;">' +
     esc(p.battleSubtitle) + ' · <b style="color:' + resultColor + ';">' + esc(p.resultLabel) + '</b></div></div>';
   panel.appendChild(head);
 
   const btnClose = document.createElement('button');
   btnClose.type = 'button';
-  btnClose.textContent = tBattle('bend-back-to-summary');
+  btnClose.textContent = t('bend-back-to-summary');
   Object.assign(btnClose.style, {
     display: 'inline-flex',
     alignItems: 'center',

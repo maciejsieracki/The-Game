@@ -323,7 +323,7 @@ async function boot(): Promise<void> {
   // Click on an own city with units in the 3D window.
   const cityPick = createCityPick({
     transport: tauriTransport,
-    canUse: () => is3dGame() && !saveLoad.busy,
+    canUse: () => is3dGame() && !saveLoad.busy && !siegeEnd.active,
     turnEnd: () => endTurn.running,
     sessionGeneration: () => activeGeneration,
     panels: focusPanels,
@@ -334,7 +334,7 @@ async function boot(): Promise<void> {
     transport: tauriTransport,
     send: (command) => controller.send(command),
     mapView: mapViewClient,
-    canUse: () => is3dGame() && !saveLoad.busy,
+    canUse: () => is3dGame() && !saveLoad.busy && !siegeEnd.active,
     turnEnd: () => endTurn.running,
     sessionGeneration: () => activeGeneration,
     panels: focusPanels,
@@ -344,6 +344,10 @@ async function boot(): Promise<void> {
     transport: tauriTransport,
     sessionGeneration: () => activeGeneration,
     is3dView: () => mapViewToggle.status().view === '3d',
+    closeChoices: () => {
+      cityPick.close(false);
+      cityAttack.close();
+    },
   });
   listenMapKeys(tauriTransport, is3dGame);
   listenMapPress({ transport: tauriTransport, sessionGeneration: () => activeGeneration, panels: focusPanels });

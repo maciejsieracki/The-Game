@@ -18,6 +18,8 @@ const read = (path) => readFileSync(join(root, path), 'utf8');
 const FIXTURE = JSON.parse(read('../src/gpu3d/testdata/siege-end.json'));
 const scene = (name) => FIXTURE.scenes.find((s) => s.name === name).open;
 const CITY_PICK = JSON.parse(read('../src/gpu3d/testdata/city-pick.json'));
+const CITY_ATTACK = JSON.parse(read('../src/gpu3d/testdata/city-attack.json'));
+const MAP_KEYS = JSON.parse(read('../src/gpu3d/testdata/map-keys.json'));
 
 const stub = join(out, 'newGameFlowStub.ts');
 writeFileSync(stub, [
@@ -42,7 +44,7 @@ const catalog = {
   },
 };
 /** Fake Rust: `open` = the screen the 3D window waits for, `applied` = results it has sent to the engine. */
-const rust = { generation: 0, view: '3d', open: 0, applied: 0, answers: [], calls: [], hold: null, listeners: new Map() };
+const rust = { generation: 0, view: '3d', open: 0, applied: 0, answers: [], calls: [], storms: [], hold: null, listeners: new Map() };
 const units = [1, 2].map((id) => ({ id, ownerId: 1, position: { x: 1, y: 1 }, movement: 2, movementMax: 3 }));
 const state = () => ({
   sessionId: `s-${rust.generation}`,
@@ -68,6 +70,7 @@ async function engineCommand({ requestId, contractVersion, command }) {
   rust.calls.push(command.kind);
   if (command.kind === 'get_new_game_catalog') extra.newGameCatalog = catalog;
   else if (command.kind === 'create_session' || command.kind === 'load_game') rust.generation += 1;
+  else if (command.kind === 'start_siege_storm') rust.storms.push(command);
   else if (command.kind === 'save_game') extra.saveGame = '{"save":1}';
   const answer = { contractVersion, requestId, sessionGeneration: rust.generation, result: { kind: 'state', state: state() }, ...extra };
   if (command.kind === 'load_game') await rust.hold;
@@ -83,7 +86,7 @@ W.__TAURI__ = {
   core: {
     async invoke(command, args) {
       if (command === 'get_language_setting') return 'pl';
-      if (command === 'get_map_view') return { available: true, stored: rust.view, view: rust.view };
+      if (command === 'get_map_view' || command === 'focus_map3d') return { available: true, stored: rust.view, view: rust.view };
       if (command === 'gpu3d_input') { windowInput(JSON.parse(JSON.stringify(args.input))); return null; }
       if (command === 'render_session') {
         rust.calls.push(command);
@@ -115,7 +118,7 @@ async function until(what, predicate) {
 }
 /** What `main` answered and asked during `action`, after everything has settled. */
 async function effect(action) {
-  Object.assign(rust, { answers: [], calls: [] });
+  Object.assign(rust, { answers: [], calls: [], storms: [] });
   await action();
   await wait(40);
   return { answers: rust.answers, calls: rust.calls };
@@ -307,6 +310,66 @@ test('the choice "city or unit?" works before and after the screen', async () =>
   }
 });
 
+const clickCity = () => emit('map3d://city-attack', { ...CITY_ATTACK.event, sessionGeneration: rust.generation });
+const clickOwnCity = () => emit('map3d://city-pick', { ...CITY_PICK.open, pick: { ...CITY_PICK.open.pick, sessionGeneration: rust.generation } });
+/** A key of this window and the same key passed on by the 3D window. */
+const pressBoth = (key) => {
+  const { event } = MAP_KEYS.find((s) => s.event?.key === key);
+  press(key, event.code);
+  emit('map3d://key', event);
+};
+
+// The same way in the 3D window and the engine: `from_the_click_on_the_city_to_the_map_through_the_end_screen`.
+test('a click on a foreign city, the storm, the end screen, the map: one storm, one result, one refresh', async () => {
+  assert.deepEqual((await effect(clickCity)).answers, [CITY_ATTACK.shown]);
+  await effect(() => $('.civ-cac [data-act="storm"]').click());
+  assert.deepEqual(rust.storms, [CITY_ATTACK.command]);
+  assert.equal($('.civ-cac'), null);
+  const applied = rust.applied;
+  assert.deepEqual(await effect(() => endOf('victory')), { answers: [say('shown')], calls: [] });
+  assert.deepEqual([rust.applied, texts(wrap())[0]], [applied, 'Zwycięstwo']);
+  const back = button('Powrót na mapę');
+  assert.deepEqual(await effect(() => { back.click(); back.click(); }), { answers: [say('closed')], calls: REFRESH });
+  assert.deepEqual([rust.applied, wrap()], [applied + 1, null]);
+  // The map works again: the next click asks again.
+  assert.deepEqual((await effect(clickCity)).answers, [CITY_ATTACK.shown]);
+  await effect(() => press('Escape'));
+  assert.equal($('.civ-cac'), null);
+});
+
+test('nothing of the map gets through the screen: a press, a click on a city, the keys of the choices', async () => {
+  const clear = () => assert.deepEqual([$('.civ-cac'), $('.civ-cup'), $('.civ-army-list-hud.open')], [null, null, null]);
+  const attack = async () => {
+    const { answers } = await effect(async () => {
+      emit('map3d://map-press', { sessionGeneration: rust.generation });
+      clickCity();
+      clickOwnCity();
+      await wait(20);
+      clear();
+      for (const key of ['2', '1', 'Enter', 'Escape', ' ', 'n']) pressBoth(key);
+    });
+    clear();
+    assert.deepEqual(answers.filter((a) => a.kind !== 'cityPickClosed'), []);
+    assert.deepEqual([rust.storms, rust.calls.filter((c) => c !== 'get_state')], [[], []]);
+    assert.ok(wrap());
+  };
+  // The choices were on the screen when the fight ended.
+  for (const [open, selector] of [[clickCity, '.civ-cac'], [clickOwnCity, '.civ-cup']]) {
+    await effect(open);
+    assert.ok($(selector));
+    await effect(() => endOf('draw'));
+    clear();
+    await attack();
+    button('Szczegóły bitwy').click();
+    await attack();
+    assert.ok(details());
+    button('Wróć do podsumowania').click();
+    const { answers } = await effect(() => button('Powrót na mapę').click());
+    assert.deepEqual(answers, [say('closed')]);
+    clear();
+  }
+});
+
 test('in the 2D view the window of the 3D map is not brought to the front', async () => {
   rust.view = '2d';
   await effect(() => emit('map-view://changed', '2d'));
@@ -377,15 +440,13 @@ test('the same elements, styles and texts as the panels of the web', async () =>
 });
 
 test('the texts: the same keys in both languages, all of them used', () => {
-  const entries = (lang) => new Map([...read(`src/i18n/locales/${lang}/battle-end.ftl`).matchAll(/^([a-z-]+) = (.+)$/gm)]
+  const entries = (lang) => new Map([...read(`../../locales/${lang}/battle-end.ftl`).matchAll(/^([a-z-]+) = (.+)$/gm)]
     .map(([, key, text]) => [key, [...text.matchAll(/\{ \$(\w+) \}/g)].map((m) => m[1]).sort().join()]));
   assert.deepEqual(entries('en'), entries('pl'));
   const source = ['src/ui/endScreen1E.ts', 'src/ui/endDetails1E.ts', 'src/controller/siegeEnd.ts'].map(read).join('\n');
   for (const key of entries('pl').keys()) assert.ok(source.includes(`'${key}'`), key);
-  for (const [, key, args] of source.matchAll(/tBattle\('(bend-[a-z-]+)'(?:, \{([^}]*)\})?\)/g)) {
+  for (const [, key, args] of source.matchAll(/\bt\('(bend-[a-z-]+)'(?:, \{([^}]*)\})?\)/g)) {
     const passed = [...(args ?? '').matchAll(/(\w+):/g)].map((m) => m[1]).sort().join();
     assert.equal(entries('pl').get(key), passed, key);
   }
-  const typed = [...read('src/i18n/battleEnd.ts').matchAll(/'(bend-[a-z-]+)'/g)].map((m) => m[1]);
-  assert.deepEqual(typed, [...entries('pl').keys()]);
 });
