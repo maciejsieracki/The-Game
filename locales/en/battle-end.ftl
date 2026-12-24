@@ -25,6 +25,5 @@ bend-back-to-summary = Back to the summary
 bend-attacker = Attacker
 bend-defender = Defender
 bend-result-victory = victory: { $civ }
-bend-result-draw = draw
 bend-player = Player
 bend-opponent = Opponent
