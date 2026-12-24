@@ -11,8 +11,8 @@ pub use civ_engine::domain::siege_battle_apply::{SiegeBattleErrorDto, SiegeBattl
 pub use civ_engine::StartGameParams;
 use civ_engine::{PlayableGame, PlayablePlayer, PlayableState, PositionDto};
 use civ_view_model::{
-    CityPanelDto, FieldPowerDto, FieldPowerQueryDto, HexYieldDto, UnitCardDto, UnitFieldPowerDto,
-    UnitId as VmUnitId,
+    CityPanelDto, DiploListDto, FieldPowerDto, FieldPowerQueryDto, HexYieldDto, TurnEventsDto,
+    UnitCardDto, UnitFieldPowerDto, UnitId as VmUnitId,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -31,11 +31,28 @@ pub const EVENT_STATE_CHANGED: &str = "engine_state_changed";
 static NEXT_SESSION_GENERATION: AtomicU64 = AtomicU64::new(1);
 
 fn allocate_session_generation() -> Result<u64, BridgeError> {
-    NEXT_SESSION_GENERATION
-        .try_update(Ordering::Relaxed, Ordering::Relaxed, |generation| {
-            generation.checked_add(1)
-        })
-        .map_err(|_| BridgeError::internal("session generation counter is exhausted"))
+    next_session_generation(&NEXT_SESSION_GENERATION)
+}
+
+/// Returns the counter's current value and advances it by one.
+///
+/// When the counter already holds `u64::MAX` it is left unchanged and an error
+/// is returned, so the counter never wraps around.
+///
+/// Written as a compare-exchange loop on purpose: `try_update` needs Rust 1.95
+/// (the port MSRV is 1.88) and its older name `fetch_update` is deprecated on
+/// current stable, so neither builds cleanly on both.
+fn next_session_generation(counter: &AtomicU64) -> Result<u64, BridgeError> {
+    let mut current = counter.load(Ordering::Relaxed);
+    loop {
+        let next = current
+            .checked_add(1)
+            .ok_or_else(|| BridgeError::internal("session generation counter is exhausted"))?;
+        match counter.compare_exchange_weak(current, next, Ordering::Relaxed, Ordering::Relaxed) {
+            Ok(previous) => return Ok(previous),
+            Err(seen) => current = seen,
+        }
+    }
 }
 
 /// Commands accepted by [`TAURI_COMMAND`].
@@ -135,6 +152,18 @@ pub enum EngineCommand {
     /// `main.ts:13748`). An unknown id and a foreign city get the same rejection (`engine_rejected`, one answer for
     /// both). Fields the state does not carry are listed in `gaps`, never zeroed. Additive: `CONTRACT_VERSION` stays 1.
     GetCityPanel { city_id: u64 },
+    /// R-CLAUDE-R3D-D3-WYDARZENIA-TURY-DTO-20261224: lista wydarzeń tury (web `collectTurnEventsUncached`,
+    /// `gra/src/main.ts:18843` @ pin `07d2fbd72`). Odpowiedź: `State` (stan bez zmian) + `turnEvents`; bez `StateChanged`,
+    /// bez wymogu generacji sesji. Wpisy pochodzą z dziennika zdobyczy silnika, najnowszy pierwszy, tylko z bieżącej tury,
+    /// najwyżej osiem. Dzienniki i karty, których stan nie niesie, są w `gaps` (nigdy zero ani pusta lista jako dowód).
+    /// Dziennik jest wspólny dla gry (web nie filtruje go po właścicielu), więc każdy aktywny fotel dostaje tę samą listę.
+    /// Addytywne: `CONTRACT_VERSION` zostaje 1.
+    GetTurnEvents,
+    /// R-CLAUDE-R3D-D3-DYPLOMACJA-LISTA-DTO-20261224: lista cywilizacji dyplomacji dla aktywnego fotela (web
+    /// `buildPlayerDiploListEntries`, `gra/src/main.ts:8365` @ pin `07d2fbd72`). Odpowiedź: `State` (stan bez zmian)
+    /// oraz pole `diploList`; bez `StateChanged`. Fotel: `fog_session().active_seat` (jak `GetCityPanel`). Luki w `gaps`.
+    /// Addytywne: `CONTRACT_VERSION` zostaje 1.
+    GetDiploList,
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
     /// [`BridgeEvent::StateChanged`]. The response echoes the exact generation; read-only.
@@ -799,6 +828,14 @@ pub struct BridgeResponse {
     /// (`State`); a sibling field like `unitCard`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub city_panel: Option<CityPanelDto>,
+    /// R-CLAUDE-R3D-D3-WYDARZENIA-TURY-DTO-20261224: answer of [`EngineCommand::GetTurnEvents`] next to `result`
+    /// (`State`); a sibling field like `cityPanel`. Absent for every other command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub turn_events: Option<TurnEventsDto>,
+    /// R-CLAUDE-R3D-D3-DYPLOMACJA-LISTA-DTO-20261224: answer of [`EngineCommand::GetDiploList`] next to `result`
+    /// (`State`); a sibling field like `turnEvents`. Absent for every other command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub diplo_list: Option<DiploListDto>,
 }
 
 /// Events produced by a successful mutating command.
@@ -984,6 +1021,22 @@ pub trait EnginePort {
         ))
     }
 
+    /// R-CLAUDE-R3D-D3-WYDARZENIA-TURY-DTO-20261224: [`EngineCommand::GetTurnEvents`]: the unchanged state and the
+    /// turn event list. Adapters without a game session reject it.
+    fn turn_events(&mut self) -> Result<(EngineState, TurnEventsDto), BridgeError> {
+        Err(BridgeError::engine_rejected(
+            "get_turn_events: this adapter does not provide a game session",
+        ))
+    }
+
+    /// R-CLAUDE-R3D-D3-DYPLOMACJA-LISTA-DTO-20261224: [`EngineCommand::GetDiploList`]: the unchanged state and the
+    /// diplomacy list. Adapters without a game session reject it.
+    fn diplo_list(&mut self) -> Result<(EngineState, DiploListDto), BridgeError> {
+        Err(BridgeError::engine_rejected(
+            "get_diplo_list: this adapter does not provide a game session",
+        ))
+    }
+
     /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: [`EngineCommand::GetUnitCard`]: the unchanged state and the
     /// unit card. Adapters without a game session reject it.
     fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
@@ -1140,6 +1193,29 @@ fn field_power_for_units(
     civ_view_model::validate_field_power(&query)
         .map_err(|e| BridgeError::internal(format!("get_field_power: {e:?}")))?;
     Ok(query)
+}
+
+/// R-CLAUDE-R3D-D3-WYDARZENIA-TURY-DTO-20261224: answer of [`EngineCommand::GetTurnEvents`] (web
+/// `collectTurnEventsUncached`, `main.ts:18843`). The list is built by the engine
+/// (`civ_engine::domain::turn_events_view::turn_events_dto`); the answer is checked by `validate_turn_events` before it leaves.
+fn turn_events_for_state(state: &EngineState) -> Result<TurnEventsDto, BridgeError> {
+    let dto = civ_engine::domain::turn_events_view::turn_events_dto(state);
+    civ_view_model::validate_turn_events(&dto)
+        .map_err(|e| BridgeError::internal(format!("get_turn_events: {e:?}")))?;
+    Ok(dto)
+}
+
+/// R-CLAUDE-R3D-D3-DYPLOMACJA-LISTA-DTO-20261224: answer of [`EngineCommand::GetDiploList`] for the ACTIVE seat
+/// (web `buildPlayerDiploListEntries`, `main.ts:8365`). The list is built by the engine
+/// (`civ_engine::domain::diplo_list_view::diplo_list_dto`); the answer is checked by `validate_diplo_list` before it leaves.
+fn diplo_list_for_state(
+    state: &EngineState,
+    viewer: civ_engine::domain::PlayerId,
+) -> Result<DiploListDto, BridgeError> {
+    let dto = civ_engine::domain::diplo_list_view::diplo_list_dto(state, viewer);
+    civ_view_model::validate_diplo_list(&dto)
+        .map_err(|e| BridgeError::internal(format!("get_diplo_list: {e:?}")))?;
+    Ok(dto)
 }
 
 /// R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223: answer of [`EngineCommand::GetCityPanel`] (web `openCityPanelForPlayer`,
@@ -1409,6 +1485,8 @@ where
                     tile_yield: None,
                     unit_card: None,
                     city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
                 },
                 events: Vec::new(),
             });
@@ -1434,6 +1512,8 @@ where
                     tile_yield: None,
                     unit_card: None,
                     city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
                 },
                 events: Vec::new(),
             });
@@ -1459,6 +1539,8 @@ where
                     tile_yield: None,
                     unit_card: None,
                     city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
                 },
                 events: Vec::new(),
             });
@@ -1479,6 +1561,8 @@ where
                     tile_yield: None,
                     unit_card: None,
                     city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
                 },
                 events: Vec::new(),
             });
@@ -1499,6 +1583,8 @@ where
                     tile_yield: None,
                     unit_card: Some(unit_card),
                     city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
                 },
                 events: Vec::new(),
             });
@@ -1519,6 +1605,52 @@ where
                     tile_yield: None,
                     unit_card: None,
                     city_panel: Some(city_panel),
+                    turn_events: None,
+                    diplo_list: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if matches!(command, EngineCommand::GetTurnEvents) {
+            // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
+            let (state, turn_events) = self.adapter.turn_events()?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: None,
+                    unit_card: None,
+                    city_panel: None,
+                    turn_events: Some(turn_events),
+                    diplo_list: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if matches!(command, EngineCommand::GetDiploList) {
+            // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
+            let (state, diplo_list) = self.adapter.diplo_list()?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: None,
+                    unit_card: None,
+                    city_panel: None,
+                    turn_events: None,
+                    diplo_list: Some(diplo_list),
                 },
                 events: Vec::new(),
             });
@@ -1539,6 +1671,8 @@ where
                     tile_yield: Some(tile_yield),
                     unit_card: None,
                     city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
                 },
                 events: Vec::new(),
             });
@@ -1657,6 +1791,8 @@ where
                     tile_yield: None,
                     unit_card: None,
                     city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
                 },
                 events: Vec::new(),
             });
@@ -1677,6 +1813,8 @@ where
                     tile_yield: None,
                     unit_card: None,
                     city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
                 },
                 events: Vec::new(),
             });
@@ -1708,6 +1846,8 @@ where
                     tile_yield: None,
                     unit_card: None,
                     city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
                 },
                 events,
             });
@@ -1742,6 +1882,8 @@ where
             tile_yield: None,
             unit_card: None,
             city_panel: None,
+            turn_events: None,
+            diplo_list: None,
         };
         let events = if matches!(command, EngineCommand::GetState) {
             Vec::new()
@@ -1899,6 +2041,12 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::GetCityPanel { city_id } => {
                 self.city_panel(city_id)?;
             }
+            EngineCommand::GetTurnEvents => {
+                self.turn_events()?;
+            }
+            EngineCommand::GetDiploList => {
+                self.diplo_list()?;
+            }
             EngineCommand::GetRenderMap => {
                 self.render_map()?;
             }
@@ -1961,6 +2109,17 @@ impl EnginePort for CivEngineAdapter {
     fn city_panel(&mut self, city_id: u64) -> Result<(EngineState, CityPanelDto), BridgeError> {
         let panel = city_panel_for_seat(self.game.state(), self.game.fog_session(), city_id)?;
         Ok((self.game.state().clone(), panel))
+    }
+
+    fn turn_events(&mut self) -> Result<(EngineState, TurnEventsDto), BridgeError> {
+        let dto = turn_events_for_state(self.game.state())?;
+        Ok((self.game.state().clone(), dto))
+    }
+
+    fn diplo_list(&mut self) -> Result<(EngineState, DiploListDto), BridgeError> {
+        let viewer = self.game.fog_session().active_seat;
+        let dto = diplo_list_for_state(self.game.state(), viewer)?;
+        Ok((self.game.state().clone(), dto))
     }
 
     fn tile_yield(&mut self, q: i32, r: i32) -> Result<(EngineState, HexYieldDto), BridgeError> {
@@ -2143,6 +2302,12 @@ impl EnginePort for MockEngineAdapter {
             EngineCommand::GetCityPanel { city_id } => {
                 return self.city_panel(city_id).map(|(state, _)| state);
             }
+            EngineCommand::GetTurnEvents => {
+                return self.turn_events().map(|(state, _)| state);
+            }
+            EngineCommand::GetDiploList => {
+                return self.diplo_list().map(|(state, _)| state);
+            }
             EngineCommand::GetRenderMap => {
                 return self.render_map().map(|_| self.state.clone());
             }
@@ -2200,6 +2365,25 @@ impl EnginePort for MockEngineAdapter {
         })?;
         let panel = city_panel_for_seat(game.state(), game.fog_session(), city_id)?;
         Ok((self.state.clone(), panel))
+    }
+
+    fn turn_events(&mut self) -> Result<(EngineState, TurnEventsDto), BridgeError> {
+        self.calls.push(EngineCommand::GetTurnEvents);
+        let game = self.game.as_ref().ok_or_else(|| {
+            BridgeError::engine_rejected("get_turn_events: mock adapter has no game session")
+        })?;
+        let dto = turn_events_for_state(game.state())?;
+        Ok((self.state.clone(), dto))
+    }
+
+    fn diplo_list(&mut self) -> Result<(EngineState, DiploListDto), BridgeError> {
+        self.calls.push(EngineCommand::GetDiploList);
+        let game = self.game.as_ref().ok_or_else(|| {
+            BridgeError::engine_rejected("get_diplo_list: mock adapter has no game session")
+        })?;
+        let viewer = game.fog_session().active_seat;
+        let dto = diplo_list_for_state(game.state(), viewer)?;
+        Ok((self.state.clone(), dto))
     }
 
     fn tile_yield(&mut self, q: i32, r: i32) -> Result<(EngineState, HexYieldDto), BridgeError> {
@@ -2764,6 +2948,42 @@ mod unit_card_bridge_tests {
     }
 }
 
+#[cfg(test)]
+mod session_generation_tests {
+    use super::*;
+
+    #[test]
+    fn generations_increase_by_one_from_the_stored_value() {
+        let counter = AtomicU64::new(1);
+
+        assert_eq!(next_session_generation(&counter), Ok(1));
+        assert_eq!(next_session_generation(&counter), Ok(2));
+        assert_eq!(next_session_generation(&counter), Ok(3));
+        assert_eq!(counter.load(Ordering::Relaxed), 4);
+    }
+
+    #[test]
+    fn last_representable_generation_is_handed_out_once() {
+        let counter = AtomicU64::new(u64::MAX - 1);
+
+        assert_eq!(next_session_generation(&counter), Ok(u64::MAX - 1));
+        assert_eq!(counter.load(Ordering::Relaxed), u64::MAX);
+    }
+
+    #[test]
+    fn exhausted_counter_reports_an_error_and_does_not_wrap() {
+        let counter = AtomicU64::new(u64::MAX);
+
+        let error = next_session_generation(&counter).expect_err("counter is exhausted");
+        assert_eq!(
+            error,
+            BridgeError::internal("session generation counter is exhausted")
+        );
+        assert!(next_session_generation(&counter).is_err());
+        assert_eq!(counter.load(Ordering::Relaxed), u64::MAX);
+    }
+}
+
 /// R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223: tests of the city panel answer through the bridge builder
 /// [`city_panel_for_seat`] on the fixture session (the same fixture as the unit card tests).
 #[cfg(test)]
@@ -3124,5 +3344,216 @@ mod city_panel_bridge_tests {
         assert!(v["builtBuildingIds"].is_array());
         assert!(v["garrisonCount"].is_number());
         assert_eq!(v["gaps"].as_array().map(Vec::len), Some(7));
+    }
+
+    /// R-CLAUDE-R3D-D3-WYDARZENIA-TURY-DTO-20261224: one entry of the capture log (web `warEventLog`, `SidePanelEvent`).
+    fn turn_event_entry(
+        id: &str,
+        turn_created: i64,
+        negative: bool,
+    ) -> civ_engine::domain::city_capture_apply::PlayableSidePanelEvent {
+        civ_engine::domain::city_capture_apply::PlayableSidePanelEvent {
+            id: id.to_owned(),
+            icon: "\u{1F3F0}".to_owned(),
+            title: format!("Zdobycie: {id}"),
+            subtitle: "Podtytuł".to_owned(),
+            kind: if negative { "enemy" } else { "city" }.to_owned(),
+            negative,
+            turn_created,
+        }
+    }
+
+    /// The COMMAND path: the list is the capture log of the state for the current turn, newest first, expired entries
+    /// left out; read-only (no `StateChanged`, the state is unchanged).
+    #[test]
+    fn handle_answers_the_turn_events_read_only() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let mut state = adapter.state().clone();
+        state.turn = 5;
+        state.capture_events.war_event_log = vec![
+            turn_event_entry("capture-5-1-0-1", 5, false),
+            turn_event_entry("elim-cs-5-2", 5, true),
+            turn_event_entry("capture-4-9-1-0", 4, true),
+        ];
+        let mut bridge =
+            EngineBridge::new(CivEngineAdapter::from_game(PlayableGame::from_state(state)));
+        let before = bridge.adapter().state().clone();
+
+        let dispatch = bridge
+            .handle(BridgeRequest::new("te-1", EngineCommand::GetTurnEvents))
+            .expect("turn events are answered");
+        let turn_events = dispatch.response.turn_events.expect("turnEvents answer");
+        let ids: Vec<&str> = turn_events.events.iter().map(|e| e.id.as_str()).collect();
+        assert_eq!(
+            ids,
+            vec!["capture-5-1-0-1", "elim-cs-5-2"],
+            "expired entry is left out"
+        );
+        assert!(
+            turn_events.events[0].negative.is_none(),
+            "not negative: field omitted"
+        );
+        assert_eq!(turn_events.events[1].negative, Some(true));
+        assert_eq!(
+            turn_events.gaps.len(),
+            21,
+            "every source the state does not carry is named"
+        );
+        assert!(dispatch.events.is_empty(), "read-only: no StateChanged");
+        assert!(dispatch.response.city_panel.is_none());
+        assert_eq!(bridge.adapter().state(), &before, "state unchanged");
+    }
+
+    /// R-CLAUDE-R3D-D3-DYPLOMACJA-LISTA-DTO-20261224: `GetDiploList` is read-only: no event, the state is unchanged,
+    /// the answer carries the diplomacy list and all twelve gaps (`turnEvents` stays absent).
+    #[test]
+    fn handle_answers_the_diplo_list_read_only() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let mut state = adapter.state().clone();
+        state.war.opaque.insert(
+            "diplomaticallyDiscoveredOwners".to_owned(),
+            serde_json::json!([2]),
+        );
+        let mut bridge =
+            EngineBridge::new(CivEngineAdapter::from_game(PlayableGame::from_state(state)));
+        let before = bridge.adapter().state().clone();
+
+        let dispatch = bridge
+            .handle(BridgeRequest::new("dl-1", EngineCommand::GetDiploList))
+            .expect("diplo list is answered");
+        let list = dispatch.response.diplo_list.expect("diploList answer");
+        assert_eq!(
+            list.viewer_owner_id, 1,
+            "the active seat of the fixture game"
+        );
+        assert_eq!(
+            list.gaps.len(),
+            12,
+            "every source the state does not carry is named"
+        );
+        assert!(dispatch.events.is_empty(), "read-only: no StateChanged");
+        assert!(dispatch.response.turn_events.is_none());
+        assert_eq!(bridge.adapter().state(), &before, "state unchanged");
+    }
+
+    /// The list is built for the ACTIVE seat (web `ME()`), and the perspective reaches the bridge answer. Owners 2 and 3
+    /// are at war with each other; seat 1 is at war with owner 3. Seat 1 sees both war partners of owner 3; seat 2 is itself a contact
+    /// (not listed to itself) and sees only its own war with owner 3, because owner 1 is neither seat 2 nor a contact.
+    /// So the war partners of owner 3 differ per seat: `[1, 2]` for seat 1 and `[2]` for seat 2.
+    #[test]
+    fn diplo_list_follows_the_active_seat() {
+        let mut state = civ_engine::PlayableGame::new(civ_engine::StartGameParams::default())
+            .expect("start")
+            .state()
+            .clone();
+        state.war.opaque.insert(
+            "diplomaticallyDiscoveredOwners".to_owned(),
+            serde_json::json!([2, 3]),
+        );
+        for (a, b) in [(1, 3), (2, 3)] {
+            state.war.diplomacy.set_relation(
+                civ_engine::domain::diplomacy::CivilizationPair::new(
+                    civ_engine::domain::PlayerId::new(a),
+                    civ_engine::domain::PlayerId::new(b),
+                ),
+                civ_engine::domain::diplomacy::Relation::new(
+                    100.0,
+                    100.0,
+                    civ_engine::domain::diplomacy::RelationStatus::War,
+                ),
+            );
+        }
+        let seat1 = PlayableGame::from_state(state.clone());
+        let mut seat2_game = PlayableGame::from_state(state);
+        seat2_game.fog_session_parts().1.active_seat = civ_engine::domain::PlayerId::new(2);
+
+        let answer = |game: PlayableGame| {
+            let mut bridge = EngineBridge::new(CivEngineAdapter::from_game(game));
+            bridge
+                .handle(BridgeRequest::new("dl-seat", EngineCommand::GetDiploList))
+                .expect("answered")
+                .response
+                .diplo_list
+                .expect("diploList answer")
+        };
+        let seat1_list = answer(seat1);
+        let seat2_list = answer(seat2_game);
+        assert_eq!(seat1_list.viewer_owner_id, 1);
+        assert_eq!(seat2_list.viewer_owner_id, 2);
+        assert!(
+            seat2_list.entries.iter().all(|e| e.owner_id != 2),
+            "seat 2 is not listed to itself"
+        );
+        let war_partners_of_3 = |list: &civ_view_model::DiploListDto| {
+            list.entries
+                .iter()
+                .find(|e| e.owner_id == 3)
+                .expect("owner 3 is listed")
+                .war_partner_ids
+                .clone()
+        };
+        assert_eq!(war_partners_of_3(&seat1_list), vec![1, 2]);
+        assert_eq!(war_partners_of_3(&seat2_list), vec![2]);
+    }
+
+    /// Wire kind of the command (camelCase answer field `diploList`).
+    #[test]
+    fn get_diplo_list_wire_shape() {
+        let command: EngineCommand =
+            serde_json::from_str(r#"{"kind":"get_diplo_list"}"#).expect("wire");
+        assert_eq!(command, EngineCommand::GetDiploList);
+    }
+
+    /// Seat 2 is the active seat: the war log is one list for the game (web `warEventLog` is not filtered by owner in
+    /// `collectTurnEventsUncached`), so seat 2 gets the same entries as seat 1 and the answer does not change with the seat.
+    #[test]
+    fn turn_events_are_the_same_list_for_every_active_seat() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let mut state = adapter.state().clone();
+        state.turn = 3;
+        state.capture_events.war_event_log = vec![turn_event_entry("elim-cs-3-2", 3, true)];
+        let seat1 = PlayableGame::from_state(state.clone());
+        let mut seat2_game = PlayableGame::from_state(state);
+        seat2_game.fog_session_parts().1.active_seat = civ_engine::domain::PlayerId::new(2);
+
+        let answer = |game: PlayableGame| {
+            let mut bridge = EngineBridge::new(CivEngineAdapter::from_game(game));
+            bridge
+                .handle(BridgeRequest::new("te-seat", EngineCommand::GetTurnEvents))
+                .expect("answered")
+                .response
+                .turn_events
+                .expect("turnEvents answer")
+        };
+        assert_eq!(answer(seat1), answer(seat2_game));
+    }
+
+    /// Wire kind and field names of the command and the answer (camelCase, like the front types).
+    #[test]
+    fn get_turn_events_wire_shape() {
+        let command: EngineCommand =
+            serde_json::from_str(r#"{"kind":"get_turn_events"}"#).expect("wire");
+        assert_eq!(command, EngineCommand::GetTurnEvents);
+
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let mut state = adapter.state().clone();
+        state.turn = 2;
+        state.capture_events.war_event_log = vec![turn_event_entry("capture-2-1-0-1", 2, false)];
+        let mut bridge =
+            EngineBridge::new(CivEngineAdapter::from_game(PlayableGame::from_state(state)));
+        let dto = bridge
+            .handle(BridgeRequest::new("te-wire", EngineCommand::GetTurnEvents))
+            .expect("answered")
+            .response
+            .turn_events
+            .expect("turnEvents");
+        let v = serde_json::to_value(&dto).expect("json");
+        let event = &v["events"][0];
+        assert_eq!(event["id"], serde_json::json!("capture-2-1-0-1"));
+        assert_eq!(event["turnCreated"], serde_json::json!(2));
+        assert!(event.get("negative").is_none(), "omitted, never false");
+        assert!(event.get("subtitle").is_some());
+        assert!(event.get("hex").is_none() && event.get("cityId").is_none());
+        assert_eq!(v["gaps"].as_array().map(Vec::len), Some(21));
     }
 }

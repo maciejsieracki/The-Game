@@ -103,6 +103,7 @@ fn quad(label: &str, half: f64, y: f64, dx: f32) -> MeshBatch {
         },
         render_order: 0,
         sort_center: None,
+        sort_point: None,
     }
 }
 
@@ -206,6 +207,18 @@ fn flag_table_matches_web_pin() {
             false,
             false,
             "render/units.ts (unset, three default false)",
+        ),
+        (
+            "stars:",
+            false,
+            false,
+            "render/unitVeteranBadges.ts (unset, three default false)",
+        ),
+        (
+            "commander:",
+            false,
+            false,
+            "render/unitVeteranBadges.ts (unset, three default false)",
         ),
         (
             "battle/cr",

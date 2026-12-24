@@ -327,7 +327,7 @@ export async function showSaveGameDialog(opts: SaveDialogOptions): Promise<void>
     let slotId: string;
     if (existing) {
       const ok = window.confirm(
-        `${t('sld-overwrite-1')}${existing.label}»?\n${existing.context}\n\n${t('sld-overwrite-2')}`,
+        `${t('sld-overwrite-1', { label: existing.label })}\n${existing.context}\n\n${t('sld-overwrite-2')}`,
       );
       if (!ok) return;
       slotId = existing.slotId;

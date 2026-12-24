@@ -1,0 +1,140 @@
+{
+  "_opis": "Pola tekstowe spoza inwentarza tools/i18n-dto-text-fields.mjs (runda 4, Q4, R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224): typy lokalne paneli i pola typu unknown, których inwentarz nie widzi. Wpis = dto, pole, typ, plik_src (względem src/), wzorzec (tekst linii, który musi nadal występować), klasa a-e (f nie dotyczy: pola są osiągalne), dowod. Narzędzie dopisuje je do tabeli z oznaczeniem [poza inwentarzem]; nieaktualny wpis = błąd (exit 1). Runda 5 (zarzut 1, wariant B): dopisano pola wyświetlane z typów nazwanych spoza *Dto (CivOption, EpochOption, FoundFirstCityAvailability, HexTileYieldState, HexFieldPowerState, LanguageSaveResult); pozostałe odczyty typów nie-Dto są wykluczone z zakresu (nagłówek narzędzia, pkt 6).",
+  "wpisy": [
+    {
+      "dto": "RivalsState",
+      "pole": "ownerLabels[].label",
+      "typ": "unknown (walidowane jako string w ownerLabelsFromState)",
+      "plik_src": "ui/rivalsPanel.ts",
+      "wzorzec": "ownerLabels?:",
+      "klasa": "d",
+      "dowod": "Runda 4 (Q2). Etykieta właściciela liczona przez silnik (rust-port/engine/src/domain/playable_owner_labels.rs, separator i sufiks z display-names-params.json), np. „Sparta · Grecy · miasto-państwo”. Poprawka: localizeOwnerLabel (ui/rivalsPanel.ts): część będąca nazwą cywilizacji → data-civ-name-* (civNameDisplay, ten sam helper co kreator, engineTextKeys.ts), sufiks miasto-państwo (tylko gdy isCityState) → klucz data-city-state (locales/en/data.ftl). Nazwa miasta i nieznane części bez zmian; PL bez zmian. Dowód: src/ui/rivalsPanel.test.mjs (EN „Sparta · Greeks · city-state”, PL znak w znak, mutacje M1-M3 czerwienią)."
+    },
+    {
+      "dto": "RivalsState.startPlan.aiOwners[]",
+      "pole": "displayName",
+      "typ": "unknown (walidowane jako string w buildRivalRows)",
+      "plik_src": "ui/rivalsPanel.ts",
+      "wzorzec": "aiOwners?:",
+      "klasa": "d",
+      "dowod": "Runda 4 (Q2). Nazwa rywala bez etykiety silnika = PL nazwa cywilizacji z civs.json (np. „Grecy”). Poprawka: localizeOwnerLabel (ui/rivalsPanel.ts) → civNameDisplay; EN „Greeks”, PL bez zmian. Dowód: src/ui/rivalsPanel.test.mjs (EN „Greeks — AI rival”, PL „Grecy — rywal AI”)."
+    },
+    {
+      "dto": "CivOption",
+      "pole": "religia",
+      "typ": "string",
+      "plik_src": "ui/newGameFlow.ts",
+      "wzorzec": "religia?: string;",
+      "klasa": "d",
+      "dowod": "Runda 3 (P5), poza inwentarzem typów (typ lokalny newGameFlow.ts, dostęp raw['Religia']). Wartości z civs.json „Religia” (15 w zrzucie). Poprawka: civReligionDisplay → data-civ-religion-* (engineTextKeys.ts), 15 kluczy EN; PL bez zmian. Runda 4 (Q1): klucz kult_slonca_inti = „Cult of the Sun (Inti)”. Dowód: i18n-dto-marker.test.mjs (EN „Religion: Roman religion / state cult”, PL „Religia: Religia rzymska / kult państwa”)."
+    },
+    {
+      "dto": "CivOption",
+      "pole": "name",
+      "typ": "string",
+      "plik_src": "ui/newGameFlow.ts",
+      "wzorzec": "  name: string;",
+      "klasa": "b",
+      "dowod": "Runda 5 (zarzut 1, wariant B). Odczyt: newGameFlow.ts:1542, 1558, 1659, 1679, 2152 przez civDisplayName(c.name) (newGameFlow.ts:726) = civNameDisplay (engineTextKeys.ts:40): tłumaczenie po stronie UI (data-civ-name-*), wartość bez klucza zostaje. Klasa z miejsca tłumaczenia w kodzie, bez znacznika w tej rundzie."
+    },
+    {
+      "dto": "CivOption",
+      "pole": "styl",
+      "typ": "string",
+      "plik_src": "ui/newGameFlow.ts",
+      "wzorzec": "  styl?: string;",
+      "klasa": "b",
+      "dowod": "Runda 5 (zarzut 1, wariant B). Odczyt: newGameFlow.ts:1564, 1685 przez civDisplayStyle (newGameFlow.ts:727): dataText(tryT, data-civ-style-<slug>, wartość). Klasa z miejsca tłumaczenia w kodzie, bez znacznika w tej rundzie."
+    },
+    {
+      "dto": "CivOption",
+      "pole": "superJednostka",
+      "typ": "string",
+      "plik_src": "ui/newGameFlow.ts",
+      "wzorzec": "  superJednostka?: string;",
+      "klasa": "b",
+      "dowod": "Runda 5 (zarzut 1, wariant B). Odczyt: newGameFlow.ts:1579, 1690 przez civDisplaySpecialUnit (newGameFlow.ts:728): dataText(tryT, data-civ-unit-<slug>, wartość). Klasa z miejsca tłumaczenia w kodzie, bez znacznika w tej rundzie."
+    },
+    {
+      "dto": "EpochOption",
+      "pole": "name",
+      "typ": "string",
+      "plik_src": "ui/newGameFlow.ts",
+      "wzorzec": "interface EpochOption {",
+      "klasa": "b",
+      "dowod": "Runda 5 (zarzut 1, wariant B). Odczyt: epochName(e.id) = t(EPOCH_TEXT_KEYS[id].name) (newGameFlow.ts:712, 1745); klucze ng-epoch-kamien, ng-epoch-braz, ng-epoch-zelazo w locales/en/newgame.ftl. Pole literału EPOCHS (PL) nie dochodzi do tekstu. Klasa z kodu, bez znacznika."
+    },
+    {
+      "dto": "EpochOption",
+      "pole": "flavor",
+      "typ": "string",
+      "plik_src": "ui/newGameFlow.ts",
+      "wzorzec": "interface EpochOption {",
+      "klasa": "b",
+      "dowod": "Runda 5 (zarzut 1, wariant B). Odczyt: epochFlavor(e.id) = t(EPOCH_TEXT_KEYS[id].flavor) (newGameFlow.ts:717, 1745); klucze ng-epoch-*-flavor w locales/en/newgame.ftl. Klasa z kodu, bez znacznika."
+    },
+    {
+      "dto": "EpochOption",
+      "pole": "badge",
+      "typ": "string",
+      "plik_src": "ui/newGameFlow.ts",
+      "wzorzec": "interface EpochOption {",
+      "klasa": "a",
+      "dowod": "Runda 5 (zarzut 1, wariant B). Pole zapisane tylko w literale EPOCHS (newGameFlow.ts:698-700, „Dostepna”). Brak odczytu pola: grep .badge w newGameFlow.ts nie trafia w EpochOption (zmienna badge w :1744 to etykieta z t(ng-epoch-civ-count) / t(ng-epoch-no-civs)). Nie dochodzi do widocznego tekstu."
+    },
+    {
+      "dto": "FoundFirstCityAvailability",
+      "pole": "reason",
+      "typ": "string",
+      "plik_src": "controller/foundFirstCity.ts",
+      "wzorzec": "reason: string; reasonKey: string };",
+      "klasa": "a",
+      "dowod": "Runda 5 (zarzut 1, wariant B). Tekst PL zapasowy (message wyjątku, foundFirstCity.ts:53-57, 65-67) dla logów i testów. Widoczny tekst to t(reasonKey) przez LocalizedError (localizedError.ts:22-24, errorMessage czyta textKey). Panel foundFirstCityPanel.ts:59-63 w gałęzi !available nie czyta reason."
+    },
+    {
+      "dto": "FoundFirstCityAvailability",
+      "pole": "reasonKey",
+      "typ": "string",
+      "plik_src": "controller/foundFirstCity.ts",
+      "wzorzec": "reason: string; reasonKey: string };",
+      "klasa": "a",
+      "dowod": "Runda 5 (zarzut 1, wariant B). Klucz tłumaczenia, nie tekst: widoczny jest t(reasonKey). Wartości err-found-city-no-state, err-found-city-has-city, err-found-city-no-plan istnieją w locales/en/ui-errors.ftl (sprawdzone)."
+    },
+    {
+      "dto": "HexTileYieldState",
+      "pole": "message",
+      "typ": "string",
+      "plik_src": "controller/hexTileYield.ts",
+      "wzorzec": "{ status: 'error'; message: string };",
+      "klasa": "e",
+      "dowod": "Runda 5 (zarzut 1, wariant B). Komunikat walidatora DTO (TileYieldError, hexTileYield.ts:49-96), tekst techniczny po angielsku (np. „must be a finite number”), nie PL z danych. Wyświetlany przez t(tile-yield-error, {message}) (hexInfoPanel.ts:175). Klasa e: nie zmierzone w rundzie 5 (wymaga sceny z błędem DTO)."
+    },
+    {
+      "dto": "HexFieldPowerState",
+      "pole": "message",
+      "typ": "string",
+      "plik_src": "ui/hexInfoPanel.ts",
+      "wzorzec": "message: string; error?: unknown };",
+      "klasa": "e",
+      "dowod": "Runda 5 (zarzut 1, wariant B). Komunikat stanu Mocy pola (hexInfoPanel.ts:22). Wyświetlany przez errorMessage(fieldPower.error ?? fieldPower.message, t) (hexInfoPanel.ts:159): LocalizedError → tłumaczenie po textKey, inne błędy → tekst techniczny. Klasa e: nie zmierzone w rundzie 5 (wymaga sceny z błędem)."
+    },
+    {
+      "dto": "LanguageSaveResult",
+      "pole": "message",
+      "typ": "string",
+      "plik_src": "controller/languageSetting.ts",
+      "wzorzec": "saved: false; message: string };",
+      "klasa": "e",
+      "dowod": "Runda 5 (zarzut 1, wariant B). Literał EN „unsupported language …” (languageSetting.ts:61) albo messageOf(error) (:66); wyświetlany przez t(language-save-error, {message}) (languageSwitch.ts:49). Tekst techniczny, nie PL z danych. Klasa e: nie zmierzone w rundzie 5."
+    },
+    {
+      "dto": "CivOption",
+      "pole": "typGlowny",
+      "typ": "string",
+      "plik_src": "ui/newGameFlow.ts",
+      "wzorzec": "  typGlowny?: string;",
+      "klasa": "a",
+      "dowod": "Runda 5 (zarzut 1 i obrona: pole wyświetlane z martwą ścieżką). Odczyt: raw['Typ główny'] (newGameFlow.ts:617) → typGlowny (:626) → c.typGlowny (:1572-1574, t(ng-civ-type)). Klucza „Typ główny” nie ma w rust-port/engine/data/civs.json ani gra/data/civs.json (grep: 0 trafień w obu), więc pole jest zawsze undefined i linia nie dochodzi do tekstu."
+    }
+  ]
+}

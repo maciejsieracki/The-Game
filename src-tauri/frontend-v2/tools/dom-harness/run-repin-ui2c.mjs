@@ -12,9 +12,12 @@
  *   armyStackHud.ts      — karta dowódcy (`commanderTitle`, `armyStackCardIdentity`), nowe ikony split/merge;
  *   unitRecruitCard.ts   — wiersz w jednej linii (head/sub), `unitLabel`, `disabledReason`, `manpowerStatusTitle`, „brak N”.
  *
- * PIN MIARY: liczba różnic (np. 15 dla bazy i WIP) dotyczy weba `9b019a7d8` — to pin, z którym uruchamia się ten
- *   harness w rundach R-CLAUDE-D5-I18N-ODMIANA (`--web-dir` = `git archive 9b019a7d8 gra/src gra/data`). Na pinie
- *   `86d510c66` baza i WIP dają obie ok. 560 różnic (baza 562, WIP 560; pomiar Evaluatora r3), więc miara 15 nie dotyczy `86d510c66`.
+ * PIN MEASURE (dated, not a constant): pin `9b019a7d8` is the web the harness is run against in R-CLAUDE-D5-I18N-ODMIANA
+ *   (`--web-dir` = `git archive 9b019a7d8 gra/src gra/data`). The header of commit a9121eb66 (2026-12-23) gave 15 differences
+ *   for this pin. Measured 2026-12-24 on the same pin: 0 differences (EXIT 0, webVectorsSha256 e8441162…, HeadlessChrome 159),
+ *   reproduced by Operator r1, Evaluator r1 and Defense r1 of R-CLAUDE-D5-REPIN-UI3B-37-20261224. The cause of the change
+ *   15 -> 0 is NOT established (the Chromium version of the 2026-12-23 run is not recorded); do not treat 15 as current.
+ *   Pin `86d510c66`: base and WIP both give about 560 differences (base 562, WIP 560; Evaluator r3 measurement).
  * WEB:  moduły z URUCHOMIONEGO weba — `git archive origin/main gra/src gra/data` (`--web-dir`), pakowane `build.mjs`
  *       i WYKONANE w Chromium (Playwright `/opt/node-tools`, przeglądarka z `/opt/pw-browsers` (autodetekcja)), HTTP localhost.
  * PORT: `src/ui/**` frontend-v2 (`--src`), ten sam `build.mjs`, ta sama instancja Chromium. Rolę „Rust” (producent DTO:
@@ -45,6 +48,7 @@ import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
 import { pluralPortExpander } from './plural-variants.mjs';
+import { k4DomText } from './k4-dom-expand.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -750,7 +754,7 @@ try {
   const plural = pluralPortExpander();
   for (const key of Object.keys(res.web.vec)) {
     const w = res.web.vec[key];
-    const p = (res.port.vec[key] ?? []).map((x, i) => plural.apply(x, w[i]));
+    const p = (res.port.vec[key] ?? []).map((x, i) => k4DomText(plural.apply(x, w[i])));
     let d = 0;
     let first = '';
     for (let i = 0; i < Math.max(w.length, p.length); i++) {

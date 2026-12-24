@@ -11,6 +11,7 @@
  * K4 (explicit web divergence) lives in `i18n-web-divergence.json`: for each listed Polish key the byte-copy gates expand
  * `t()` with the web text (`webValue`), and the locale must still hold the declared `value`. Both are checked here.
  */
+import { codeNamesIn } from './i18n-nazwy-z-kodu-lib.mjs';
 import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -135,7 +136,11 @@ export function divergenceViolations(root = LOCALES, div = DIVERGENCE) {
     if (live !== d.value) out.push(`K4 ${where}: wartość w locales (${live}) różni się od zadeklarowanej (${d.value})`);
     if (d.webValue === d.value) out.push(`K4 ${where}: webValue = value, odstępstwa nie ma`);
     if (leakIn(d.value)) out.push(`K4 ${where}: zadeklarowana wartość nadal zawiera numer zgłoszenia lub skrót P-A`);
-    if (!leakIn(d.webValue)) out.push(`K4 ${where}: webValue nie zawiera numeru zgłoszenia ani skrótu P-A, który ma zniknąć`);
+    if (d.kind === 'nazwa-z-kodu') {
+      // R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224: kind "nazwa-z-kodu" — webValue is the web text with the code name that the value removes.
+      if (!/decyzja właściciela/.test(d.reason)) out.push(`K4 ${where}: rodzaj nazwa-z-kodu bez odesłania do decyzji właściciela`);
+      if (codeNamesIn(d.webValue).length === 0) out.push(`K4 ${where}: webValue nie zawiera nazwy z kodu, którą wartość usuwa`);
+    } else if (!leakIn(d.webValue)) out.push(`K4 ${where}: webValue nie zawiera numeru zgłoszenia ani skrótu P-A, który ma zniknąć`);
     if (varsOf(d.webValue) !== varsOf(d.value)) out.push(`K4 ${where}: zmienne webValue [${varsOf(d.webValue)}] a value [${varsOf(d.value)}]`);
   }
   return out;

@@ -28,14 +28,16 @@ const IDENTITY: [f32; 16] = [
 fn object_batch(label: String, o: &OverlayObject) -> Option<MeshBatch> {
     let topology = match o.kind {
         OverlayKind::Mesh | OverlayKind::InstancedMesh => BatchTopology::Triangles,
-        OverlayKind::LineSegments => BatchTopology::Lines,
-        // `THREE.Line` (a strip) is not used by the drawn overlays.
-        OverlayKind::Line => return None,
+        OverlayKind::LineSegments | OverlayKind::Line => BatchTopology::Lines,
     };
     let material = batch_material(&o.material)?;
     let g = &o.geometry;
     let n = u32::try_from(g.positions.len() / 3).ok()?;
-    let indices = g.indices.clone().unwrap_or_else(|| (0..n).collect());
+    let mut indices = g.indices.clone().unwrap_or_else(|| (0..n).collect());
+    if o.kind == OverlayKind::Line {
+        // `THREE.Line` is a strip: one segment per pair of consecutive points.
+        indices = indices.windows(2).flatten().copied().collect();
+    }
     if indices.is_empty() {
         return None;
     }
@@ -66,6 +68,7 @@ fn object_batch(label: String, o: &OverlayObject) -> Option<MeshBatch> {
         material,
         render_order: o.render_order,
         sort_center: geometry_bounds_center(&g.positions),
+        sort_point: None,
     })
 }
 
