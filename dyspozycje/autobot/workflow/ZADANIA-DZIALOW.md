@@ -52,15 +52,15 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 
 **MODEL dla wszystkich pozycji D2: OPUS, effort LOW (praca 3D).**
 1. ✅ ZROBIONE 2026-12-23 (merge 98b619ace) FOCUSHEX-UI — (już przydzielone) wywołania FocusHex z UI jak web.
-2. KAMERA-PODAZANIE — czy web prowadzi kamerę za ruchem jednostki; parytet lub nie dotyczy. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-kamera-podazanie-fc@a7c2848f0
-3. ZAZNACZENIE-CEL-RUCH — po ruchu: zaznaczenie celu, clearPathRoute jak web (SFX: tylko jeśli front ma audio). ✅ ZROBIONE 2026-12-23 FC PASS -fc rust-port-wip/claude-d2-zaznaczenie-cel-fc@f68b99f0e
-4. PLAKIETKI-HOVER-PICK — najechanie/klik plakietek miast w oknie 3D jak web. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-plakietki-fc@c519b72c9
-5. GPU-SKALOWANIE — skalowanie na GPU zamiast CPU readback przy pixel ratio < DPI. runda 2 od Obrony (runda 1 FC PASS-WITH-NOTES; konflikt z D2-28/29/34) ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 2) -fc rust-port-wip/claude-d2-gpu-skalowanie-fc@a5a0757b8
-6. WYCIEK-RESIZE — bezpośredni licznik buforów po 20 zmianach rozmiaru. ✅ ZROBIONE 2026-12-24 FC PASS (runda 3) -fc rust-port-wip/claude-d2-wyciek-resize-fc@3c1869eeb
-7. FRONT-PRZELACZNIK-B — 3D domyślne, przełącznik 2D/3D w UI jak ustalono (bez natywnej próby). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-przelacznik-b-fc@85128744a
+2. KAMERA-PODAZANIE — czy web prowadzi kamerę za ruchem jednostki; parytet lub nie dotyczy. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-kamera-podazanie-fc@a7c2848f0, scalone na wip
+3. ZAZNACZENIE-CEL-RUCH — po ruchu: zaznaczenie celu, clearPathRoute jak web (SFX: tylko jeśli front ma audio). ✅ ZROBIONE 2026-12-23 FC PASS -fc rust-port-wip/claude-d2-zaznaczenie-cel-fc@f68b99f0e, scalone na wip
+4. PLAKIETKI-HOVER-PICK — najechanie/klik plakietek miast w oknie 3D jak web. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-plakietki-fc@c519b72c9, scalone na wip
+5. GPU-SKALOWANIE — skalowanie na GPU zamiast CPU readback przy pixel ratio < DPI. runda 2 od Obrony (runda 1 FC PASS-WITH-NOTES; konflikt z D2-28/29/34) ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 2) -fc rust-port-wip/claude-d2-gpu-skalowanie-fc@a5a0757b8, scalone na wip
+6. WYCIEK-RESIZE — bezpośredni licznik buforów po 20 zmianach rozmiaru. ✅ ZROBIONE 2026-12-24 FC PASS (runda 3) -fc rust-port-wip/claude-d2-wyciek-resize-fc@3c1869eeb, czeka na scalenie
+7. FRONT-PRZELACZNIK-B — 3D domyślne, przełącznik 2D/3D w UI jak ustalono (bez natywnej próby). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-przelacznik-b-fc@85128744a, scalone na wip
 8. BITWA-F — akcje i klatki walki z silnika do okna bitwy (po D3-BITWA-DTO, jeśli potrzebne). Zakres obejmuje też klawisze bitwy V H I P M R, Ctrl+M, Esc, spację oraz pauzę (z D2-29). ▶ W TOKU 2026-12-24 05 UTC R-CLAUDE-R3D-D2-BITWA-F-20261223 (runda 3: test bridge_contract; rundy 1-2 scalone)
-9. ULEPSZENIA-BUDOWA-OKNO — modele ulepszeń w trakcie budowy i zmiana po turze w oknie (po D3-ULEPSZENIA-BUDOWA-DTO).
-10. KLAWIATURA-KAMERA — skróty klawiszowe kamery (WASD/strzałki/zoom) jak web. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-klawiatura-kamera-fc@9c61b9e45
+9. ULEPSZENIA-BUDOWA-OKNO — modele ulepszeń w trakcie budowy i zmiana po turze w oknie (po D3-ULEPSZENIA-BUDOWA-DTO). ⛔ BLOK silnik nie ma budowy ani cofania ulepszeń (D3-2 zablokowane, potrzebny temat D6)
+10. KLAWIATURA-KAMERA — skróty klawiszowe kamery (WASD/strzałki/zoom) jak web. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-klawiatura-kamera-fc@9c61b9e45, scalone na wip
 11. KURSOR-TRYBY — kursor nad mapą wg trybu (ruch, atak, budowa) jak web.
 12. TOOLTIP-HEKSA-3D — podpowiedź heksa po najechaniu w oknie 3D (dane jak hexContextTooltip web).
 13. MENU-KONTEKSTOWE — prawy klik na heksie/jednostce jak web.
@@ -69,22 +69,22 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 16. DOUBLE-CLICK-I-DRAG — przeciąganie mapy i dwuklik jak web (progi z weba).
 17. EKRAN-LADOWANIA-3D — stan ładowania okna 3D (pierwsza klatka) jak web loading.
 18. BLEDY-GPU — obsługa utraty urządzenia GPU (device lost) i fallback do 2D jak web context lost.
-19. ZRZUT-EKRANU — zrzut okna 3D (jeśli web ma screenshot) lub nie dotyczy. ✅ ZROBIONE 2026-12-23 FC PASS (nie dotyczy, bez kodu) -fc rust-port-wip/claude-d2-zrzut-ekranu-fc@749cef05d
-20. TEST-E2E-OKNA — test integracyjny pętli okna: nowa gra → ruch → koniec tury → klatki bez błędów (bez natywnego uruchamiania). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-test-e2e-okna-fc@399bedc01
-21. CAMERAFOCUS-MONTAZ-MAIN — podpięcie cameraFocus i paneli w frontend-v2/src/main.ts (OPUS/low). ✅ ZROBIONE 2026-12-23 FC PASS -fc rust-port-wip/claude-d2-montaz-main-fc@3f15e101f
-22. CAMERAFOCUS-TEST-CI — cameraFocus.test.mjs w frontend-v2.yml (HAIKU/high). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-camerafocus-ci-fc@078fc3913
+19. ZRZUT-EKRANU — zrzut okna 3D (jeśli web ma screenshot) lub nie dotyczy. ✅ ZROBIONE 2026-12-23 FC PASS (nie dotyczy, bez kodu) -fc rust-port-wip/claude-d2-zrzut-ekranu-fc@749cef05d, scalone na wip
+20. TEST-E2E-OKNA — test integracyjny pętli okna: nowa gra → ruch → koniec tury → klatki bez błędów (bez natywnego uruchamiania). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-test-e2e-okna-fc@399bedc01, scalone na wip
+21. CAMERAFOCUS-MONTAZ-MAIN — podpięcie cameraFocus i paneli w frontend-v2/src/main.ts (OPUS/low). ✅ ZROBIONE 2026-12-23 FC PASS -fc rust-port-wip/claude-d2-montaz-main-fc@3f15e101f, scalone na wip
+22. CAMERAFOCUS-TEST-CI — cameraFocus.test.mjs w frontend-v2.yml (HAIKU/high). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-camerafocus-ci-fc@078fc3913, scalone na wip
 23. KOMENTARZE-ROUTE-CMD — nieaktualne komentarze: runtime.rs:631-633 i lib.rs przy gpu3d_input (OPUS/low).
 24. SKOK-PO-SEQ — skok kamery według last_player_move.seq zamiast różnicy klatek (OPUS/low).
 25. NASTEPNA-ARMIA — skok do następnej armii po wyczerpaniu ruchu, web main.ts:44203 (OPUS/low).
-26. KLAWISZE-FOKUS-MAIN — [OPUS/low] klawisze kamery, gdy fokus ma okno main (jak web; uwaga D2-10). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-klawisze-main-fc@0b929acf4
-27. KLAWISZ-W-BITWIE — [OPUS/low] KeyDown naciśnięty w trakcie bitwy zapamiętany jak web (test w runtime.rs do zmiany). ✅ ZROBIONE 2026-12-23 FC PASS -fc rust-port-wip/claude-d2-klawisz-bitwa-fc@0f393136d
-28. KLAWISZE-SKOKU-OKNO-3D — [OPUS/low] spacja/Esc/N w oknie 3D i zmiana miasta w panelu jak web. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 2) -fc rust-port-wip/claude-d2-klawisze-skoku-fc@f967bdc0c
-29. KAMERA-BITWY-KLAWIATURA — [OPUS/low] sterowanie kamerą bitwy z klawiatury jak web. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-kamera-bitwy-fc@503978e93
-30. ZDARZENIE-STANU-DO-MAIN — [OPUS/low] okno 3D wysyła do main zdarzenie o zmianie stanu; minimapa i lista armii odświeżają się po ruchu w oknie 3D (uwaga D2-21). ✅ ZROBIONE 2026-12-24 FC PASS r2 -fc rust-port-wip/claude-d2-zdarzenie-stanu-fc@a6a9674ea
+26. KLAWISZE-FOKUS-MAIN — [OPUS/low] klawisze kamery, gdy fokus ma okno main (jak web; uwaga D2-10). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-klawisze-main-fc@0b929acf4, scalone na wip
+27. KLAWISZ-W-BITWIE — [OPUS/low] KeyDown naciśnięty w trakcie bitwy zapamiętany jak web (test w runtime.rs do zmiany). ✅ ZROBIONE 2026-12-23 FC PASS -fc rust-port-wip/claude-d2-klawisz-bitwa-fc@0f393136d, scalone na wip
+28. KLAWISZE-SKOKU-OKNO-3D — [OPUS/low] spacja/Esc/N w oknie 3D i zmiana miasta w panelu jak web. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 2) -fc rust-port-wip/claude-d2-klawisze-skoku-fc@f967bdc0c, scalone na wip
+29. KAMERA-BITWY-KLAWIATURA — [OPUS/low] sterowanie kamerą bitwy z klawiatury jak web. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-kamera-bitwy-fc@503978e93, scalone na wip
+30. ZDARZENIE-STANU-DO-MAIN — [OPUS/low] okno 3D wysyła do main zdarzenie o zmianie stanu; minimapa i lista armii odświeżają się po ruchu w oknie 3D (uwaga D2-21). ✅ ZROBIONE 2026-12-24 FC PASS r2 -fc rust-port-wip/claude-d2-zdarzenie-stanu-fc@a6a9674ea, scalone na wip
 31. MONTAZ-TEST-CI — [HAIKU/high] main.cameraFocus.test.mjs w frontend-v2.yml (uwaga D2-21). Dołączyć też mapWindowKeys.test.mjs (z D2-28).
 32. MONTAZ-TESTY-3 — [OPUS/low] testy: podświetlenie zaznaczonej armii po montażu, usunięcie paneli na ekranie błędu startu, odświeżenie minimapy przy otwarciu listy (uwaga D2-21).
 33. GEN-STATUS-EKRAN — [HAIKU/high] (przeniesione z D5-34) po „Utwórz” od razu ekran generowania jak web 07d2fbd72 gra/src/ui/newGameFlow.ts:2219 (buildGenVisual, pierścień, „Generowanie świata…”, GEN_STATUS[0]); usunąć roboczy krok „Podsumowanie nowej sesji Rust” (frontend-v2 newGameFlow.ts:2342). Zaktualizować expected-newgame-diffs.json (RUST_START_STEP), skrypty natywne/harness klikające po tekście, repin-ui3-manifest.json, pl/en ftl. Start po integracji D5-10 i D5-19.
-34. KLIK-LEWY-MAPA — [OPUS/low] PRIORYTET: lewy klik w mapę okna 3D (zaznaczenie jednostki/miasta/heksa) jak web; map_target gotowy, brak położenia w MouseUp (camera.rs, input.js). (z D2-4) na wip 2bd7c4077
+34. KLIK-LEWY-MAPA — [OPUS/low] PRIORYTET: lewy klik w mapę okna 3D (zaznaczenie jednostki/miasta/heksa) jak web; map_target gotowy, brak położenia w MouseUp (camera.rs, input.js). (z D2-4) na wip 2bd7c4077 ✅ ZROBIONE 2026-12-23 FC PASS (runda 2) -fc rust-port-wip/claude-d2-klik-lewy-fc@c99cd7510, scalone na wip
 35. PANEL-MIASTA-PLAKIETKI — [OPUS/low] okno 3D chowa plakietki przy otwartym panelu miasta jak web (stan panelu z main do okna). (z D2-4)
 36. KLAWISZ-TRZYMANY-ZMIANA-OKNA — [OPUS/low] niski priorytet; najpierw sprawdzić web: klawisz kamery trzymany przy przejściu między oknami i Alt+Tab (uwaga D2-26).
 37. BITWA-KLAWISZE-CODE — [OPUS/low] pole `code` (położenie klawisza) w input.js i WindowInput; klawisze kamery bitwy czytają `code` jak web, zgodnie przy innym układzie klawiatury i AltGr (z D2-29).
@@ -93,13 +93,13 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 40. BITWA-STRZALKI-PANEL-MIASTA — [OPUS/low] panel miasta otwarty pod bitwą zabiera strzałki lewo/prawo jak web (publiczna metoda w camera.rs) (z D2-29).
 41. BITWA-MINIMAPA-KAMERA — [OPUS/low] minimapa bitwy przesuwa kamerę bitwy jak web battleScene.ts:11835-11875 (z D2-29).
 42. TESTY-GPU3D-BEZ-ADAPTERA — [OPUS/low] niski priorytet, po poz. 37: 18 testów gpu3d (scene.rs, runtime.rs, present.rs, plate_pick.rs) po cichu pomija się bez adaptera; przy REQUIRE_GPU=1 mają dawać błąd, jak w kroku CI tauri-gpu3d.yml (z D5-35).
-43. OKNO-MIASTO-CZY-JEDNOSTKA — [OPUS/low] WYSOKI PRIORYTET, po D2-34: klik własnego miasta z jednostkami w oknie 3D otwiera okno wyboru „miasto czy jednostka” jak web (frontend-v2 ui/cityUnitPick.ts); dziś nie da się zaznaczyć jednostki stojącej w mieście, także startowych (z D2-34). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-miasto-jednostka-fc@35db9059f
+43. OKNO-MIASTO-CZY-JEDNOSTKA — [OPUS/low] WYSOKI PRIORYTET, po D2-34: klik własnego miasta z jednostkami w oknie 3D otwiera okno wyboru „miasto czy jednostka” jak web (frontend-v2 ui/cityUnitPick.ts); dziś nie da się zaznaczyć jednostki stojącej w mieście, także startowych (z D2-34). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-miasto-jednostka-fc@35db9059f, scalone na wip
 44. SZTURM-PRZYCISK — [OPUS/low] po poz. 8: przycisk szturmu miasta we froncie wysyła StartSiegeStorm, 1:1 z webem (pin 07d2fbd72); dziś nikt nie wysyła tej komendy (z D2-8). ▶ W TOKU 2026-12-24 03 UTC R-CLAUDE-R3D-D2-SZTURM-PRZYCISK-20261224
 45. BITWA-PANELE — [OPUS/low] po poz. 8: panele HTML bitwy jak web (statystyki oddziałów, ekran końca, łup), 1:1 z webem (pin 07d2fbd72) (z D2-8). ▶ W TOKU 2026-12-24 04 UTC R-CLAUDE-R3D-D2-BITWA-PANELE-20261224
-46. WYBOR-MIASTO-JEDNOSTKA-PARYTET — [OPUS/low] okno wyboru „miasto czy jednostka” zamyka się na końcu tury tylko wtedy, gdy robi to web, a Spacja z okna 3D przy otwartym wyborze działa jak w webie (z D2-43, uwagi 2 i 3). ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-wybor-parytet-fc@b6c86b085
-47. ARMIA-LISTA-ZAMKNIECIE — [OPUS/low] klik w mapę okna 3D zamyka listę armii w oknie main jak w webie (pin 07d2fbd72, gra/src/main.ts:32478 i :7264); samo odświeżenie stanu jej nie zamyka (z D2-30, uwaga 2). ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES (runda 2) -fc rust-port-wip/claude-d2-armia-lista-fc@f2db4031e
+46. WYBOR-MIASTO-JEDNOSTKA-PARYTET — [OPUS/low] okno wyboru „miasto czy jednostka” zamyka się na końcu tury tylko wtedy, gdy robi to web, a Spacja z okna 3D przy otwartym wyborze działa jak w webie (z D2-43, uwagi 2 i 3). ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-wybor-parytet-fc@b6c86b085, scalone na wip
+47. ARMIA-LISTA-ZAMKNIECIE — [OPUS/low] klik w mapę okna 3D zamyka listę armii w oknie main jak w webie (pin 07d2fbd72, gra/src/main.ts:32478 i :7264); samo odświeżenie stanu jej nie zamyka (z D2-30, uwaga 2). ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES (runda 2) -fc rust-port-wip/claude-d2-armia-lista-fc@f2db4031e, czeka na scalenie
 48. MAIN-POZYCJA-PO-DOJSCIU — [OPUS/low] minimapa i panele main pokazują nowe pole jednostki dopiero po dojściu figurki w oknie 3D, jak w webie (z D2-30, uwaga 3).
-49. ZLOZA-UKRYTE-Z-RAMKI — [OPUS/low] po D3-24 r2 na wip, przed D3-30: map_object_rules w gpu3d/scene.rs nie liczy samo ukrytych złóż (zloze_hidden z epoki patrzącego), tylko bierze pole zloze_ukryte z ramki, jak web (z uwag FC D3-8).
+49. ZLOZA-UKRYTE-Z-RAMKI — [OPUS/low] po D3-24 r2 na wip, przed D3-30: map_object_rules w gpu3d/scene.rs nie liczy samo ukrytych złóż (zloze_hidden z epoki patrzącego), tylko bierze pole zloze_ukryte z ramki, jak web (z uwag FC D3-8). ⛔ BLOK czeka na D3-24 r2 na wip (pole zloze_ukryte)
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
