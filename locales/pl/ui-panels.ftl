@@ -199,7 +199,12 @@ urc-more-aria = Zwiększ liczbę rekrutowanych jednostek
 urc-more = Zwiększ liczbę jednostek
 urc-needs-engine = Wymaga podpięcia onPurchaseUnit przez silnik
 urc-no-gold = Za mało złota (
-urc-buy-many = Rekrutuj { $q } jednostki za { $cost } ze skarbca
+urc-buy-many = Rekrutuj { $q } { $qNum ->
+    [one] jednostkę
+    [few] jednostki
+    [many] jednostek
+   *[other] jednostki
+  } za { $cost } ze skarbca
 urc-buy = Rekrutuj za { $cost } ze skarbca
 urc-recruit = Rekrutuj
 

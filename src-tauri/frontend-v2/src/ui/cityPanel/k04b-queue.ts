@@ -114,7 +114,7 @@ export function appendBuildActionButtonsK04b(
     if (!purchaseHook) buyTitle = t('k04b-queue-wymaga-wpiecia-onpurchasebuild');
     else if (!canBuild) buyTitle = t('k04b-queue-najpierw-spelnij-wymagania-bud');
     else if (!stac) buyTitle = `${t('k04b-queue-za-malo-zlota-skarb', { skarb: String(ctx.skarb ?? 0), goldKoszt: String(goldKoszt) })}`;
-    else buyTitle = `${t('k04b-queue-kup-natychmiast-za-goldkoszt', { goldKoszt: String(goldKoszt) })}`;
+    else buyTitle = `${t('k04b-queue-kup-natychmiast-za-goldkoszt', { goldKoszt: String(goldKoszt), goldKosztNum: goldKoszt })}`;
     applyBuildButtonVisualState(bBuy, canBuy, buyTitle);
     bBuy.addEventListener('click', () => {
       if (!canBuy) return;
@@ -125,7 +125,7 @@ export function appendBuildActionButtonsK04b(
 
   const bBuild = el('button', 'btn btn-sm btn-b', valueLabel(ctx.buildLabel)) as HTMLButtonElement;
   const buildTitle = canBuild
-    ? `${t('k04b-queue-dodaj-do-kolejki-koszt', { koszt: String(item.koszt) })}`
+    ? `${t('k04b-queue-dodaj-do-kolejki-koszt', { koszt: String(item.koszt), kosztNum: item.koszt })}`
     : (!stockOk
       ? /*q'*/`${t('k04b-queue-brakuje-w-magazynie')} ` + Object.entries(missing)
         .map(([k, v]) => `${v} ${stockResourceText(k, ctx.stockLabels)}`)

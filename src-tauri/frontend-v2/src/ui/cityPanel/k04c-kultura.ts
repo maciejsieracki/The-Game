@@ -65,7 +65,7 @@ export function buildKulturaDetailCardK(i: KulturaCardInputK): HTMLDivElement {
     }
     gridDetailRow(gc, tx('k04c-kultura-suma-kultury'), String(cultState.kulturaSuma));
     gridDetailRow(gc, tx('k04c-kultura-przyrost'), `+${cultState.przyrost}`);
-    gridDetailRow(gc, tx('k04c-kultura-zasieg-granic'), `${tx('k04c-kultura-borderradius-pierscieni', { borderRadius: String(cultState.borderRadius) })}`);
+    gridDetailRow(gc, tx('k04c-kultura-zasieg-granic'), `${tx('k04c-kultura-borderradius-pierscieni', { borderRadius: String(cultState.borderRadius), borderRadiusNum: cultState.borderRadius })}`);
     const next = cultState.thresholds.find(t => t > cultState.kulturaSuma);
     gridDetailRow(gc, tx('k04c-kultura-nastepny-prog'), next !== undefined ? `${next} ${tx('k04c-kultura-pkt-kultury')}` : tx('k04c-kultura-maksymalny-zasieg'));
     if (cultState.zrodla && cultState.zrodla.length > 0) {
