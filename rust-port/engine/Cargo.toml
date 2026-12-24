@@ -77,6 +77,10 @@ path = "tests/p6_combat_harness.rs"
 name = "p6_combat_nan_inf"
 path = "tests/p6_combat_nan_inf.rs"
 
+[[test]]
+name = "p6_d4_biome_stats"
+path = "tests/p6_d4_biome_stats.rs"
+
 # slow target: test = false, so `cargo test --all-targets` skips it; own CI step
 [[test]]
 name = "p6_d4_relief_seeds"

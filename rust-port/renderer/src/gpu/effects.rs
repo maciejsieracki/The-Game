@@ -41,10 +41,12 @@
 //! `castShadow` / `receiveShadow` per mesh; [`WEB_SHADOW_FLAGS`] maps every
 //! batch label prefix of the world map (terrain, coast, backdrop, forests,
 //! improvements, deposits, villages, wonders, cities, siege camps, units,
-//! outlines) to the web flags with the pin line. On top of the flags a batch
+//! outlines) to the web flags with the pin line (merged decor: to what the web
+//! draws, no received shadow, see the table). On top of the flags a batch
 //! must be "lit, opaque triangles" (unlit sprites, stat plates and transparent overlays
 //! neither cast nor receive, as their web materials have no shadow chunk or
-//! are transparent). Labels outside the table keep that rule alone.
+//! are transparent; the one exception are the build-mode ghosts, lit and
+//! translucent, which receive). Labels outside the table keep that rule alone.
 //!
 //! Shadow map cache (web `renderer.shadowMap.autoUpdate = false` +
 //! `needsUpdate = true` on a scene change, `scene.ts:1654-1655`,
@@ -54,6 +56,7 @@
 //! the light changed (key over the casters and [`ShadowSettings`]).
 
 use super::draw::{BatchTopology, MeshBatch};
+use super::objects::GHOST_LABEL;
 use crate::jsmath::js_exp;
 use crate::pick::hex::HEX_R;
 use crate::terrain::color::Color;
@@ -482,8 +485,22 @@ fn node_tag_flags(label: &str) -> Option<ShadowFlags> {
     Some(ShadowFlags { cast, receive })
 }
 
+/// Source of the rows of the merged decor: `collapseToMergedMesh` sets
+/// `receiveShadow = true`, but the web draws no shadow on the result, so the
+/// rows have `receive = false`. The merged geometry has no `normal` attribute
+/// (`mergeDecor.ts:134-140`), so the vertex shader reads the zero vector and
+/// `shadowmap_vertex` of three r169 normalises it; the shadow coordinate most
+/// likely becomes NaN and fails the frustum test of `getShadow`, i.e. "lit".
+/// The effect is measured (llvmpipe and SwiftShader): with a `normal` added to
+/// the merged mesh the web draws those shadows, and without them the port is
+/// closer to the pin in every changed frame (`tools/web_compare/README.md`,
+/// "Shadows on merged decor").
+const MERGED_DECOR: &str =
+    "render/mergeDecor.ts:134-144 (receiveShadow = true, but no normal: no shadow drawn)";
+
 /// Web shadow flags per batch label prefix (first match wins). A flag the
-/// web never sets is three's default `false`.
+/// web never sets is three's default `false`; [`MERGED_DECOR`] rows hold what
+/// the web draws, not the flag it sets.
 pub const WEB_SHADOW_FLAGS: &[ShadowFlagRow] = &[
     // Terrain hex prisms (InstancedMesh per terrain).
     row("prism:", true, true, "render/scene.ts:1790-1791"),
@@ -500,10 +517,12 @@ pub const WEB_SHADOW_FLAGS: &[ShadowFlagRow] = &[
     row("las:", true, true, "render/scene.ts:1806-1807"),
     row("djungla:", true, true, "render/scene.ts:1806-1807"),
     // Per-hex decor collapsed by collapseToMergedMesh (villages main.ts:3382,
-    // deposits main.ts:3410, improvements main.ts:17091).
-    row("improvement:", true, true, "render/mergeDecor.ts:143-144"),
-    row("deposit:", true, true, "render/mergeDecor.ts:143-144"),
-    row("village:", true, true, "render/mergeDecor.ts:143-144"),
+    // camps main.ts:3410, deposits main.ts:3179, improvements main.ts:17091):
+    // casts, receives nothing. `camp:` is drawn only by tests so far.
+    row("improvement:", true, false, MERGED_DECOR),
+    row("deposit:", true, false, MERGED_DECOR),
+    row("village:", true, false, MERGED_DECOR),
+    row("camp:", true, false, MERGED_DECOR),
     // Desert dune (one icosahedron) stays below the collapse limit of
     // `styledOverlays` (`scene.ts:2796-2830`, 7 meshes), so it keeps its own
     // flags; the oasis group is collapsed.
@@ -513,7 +532,7 @@ pub const WEB_SHADOW_FLAGS: &[ShadowFlagRow] = &[
         false,
         "render/mapRenderStyle.ts:1935 (buildStyleDune)",
     ),
-    row("oasis#", true, true, "render/mergeDecor.ts:143-144"),
+    row("oasis#", true, false, MERGED_DECOR),
     // Wonder models (`wonderModels.ts`): flags of each mesh, tagged per node
     // by `gpu::wonders`; `box` casts and receives, `cyl` / `cone` cast only,
     // the colosseum arena receives only. Fallback = `box`.
@@ -542,6 +561,9 @@ pub const WEB_SHADOW_FLAGS: &[ShadowFlagRow] = &[
         false,
         "render/siegeCampModels.ts:22,26,47,53,58,80,93,112 (node flags)",
     ),
+    // Build-mode ghosts: `applyGhostMaterial` clears `castShadow`, each mesh
+    // keeps `receiveShadow`, tagged per node by `gpu::ghost_batches`.
+    node_row("ghost:", false, true, "main.ts:15719-15724 (node flags)"),
     // Unit models: no castShadow / receiveShadow in units.ts (three default).
     row(
         "unit:",
@@ -610,9 +632,11 @@ pub fn web_shadow_flags(label: &str) -> Option<ShadowFlags> {
 }
 
 fn shadow_capable(b: &MeshBatch) -> bool {
-    b.topology == BatchTopology::Triangles
-        && !b.material.transparent
-        && !b.material.shading.is_unlit()
+    lit_triangles(b) && !b.material.transparent
+}
+
+fn lit_triangles(b: &MeshBatch) -> bool {
+    b.topology == BatchTopology::Triangles && !b.material.shading.is_unlit()
 }
 
 /// Whether `b` is drawn into the shadow map (see the module docs).
@@ -621,9 +645,14 @@ pub fn casts_shadow(b: &MeshBatch) -> bool {
     shadow_capable(b) && web_shadow_flags(&b.label).is_none_or(|f| f.cast)
 }
 
-/// Whether `b` is darkened by the sun shadow (see the module docs).
+/// Whether `b` is darkened by the sun shadow (see the module docs). A
+/// build-mode ghost is lit and translucent: three shades it with the shadow
+/// too.
 #[must_use]
 pub fn receives_shadow(b: &MeshBatch) -> bool {
+    if b.label.starts_with(GHOST_LABEL) {
+        return lit_triangles(b) && web_shadow_flags(&b.label).is_some_and(|f| f.receive);
+    }
     shadow_capable(b) && web_shadow_flags(&b.label).is_none_or(|f| f.receive)
 }
 

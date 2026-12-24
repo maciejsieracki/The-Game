@@ -68,6 +68,7 @@ Pomiar CI układu po zmianie: NIE WYKONANO (wymaga push; poza tą rundą).
 | `p4_save_load_bridge` | wykryte: `crate::` w tests/common/render_session.rs wymaga korzenia crate'a tego pliku |
 | `p6_combat_harness` | wywoływany przez skrypt mutacji (`cargo test --test p6_combat_harness`); nazwa targetu zachowana |
 | `p6_combat_nan_inf` | wywoływany przez skrypt mutacji (`cargo test --test p6_combat_nan_inf`); nazwa targetu zachowana |
+| `p6_d4_biome_stats` | wykryte: `crate::` w tests/p6_d4_relief_seeds_vectors/canon.rs wymaga korzenia crate'a tego pliku |
 | `p6_d4_relief_seeds` | wolny, 230.0 s solo; `test = false`, osobny krok CI (wyjątek od suite_slow): wykryte: `crate::` w tests/p6_d4_relief_seeds_vectors/canon.rs wymaga korzenia crate'a tego pliku |
 | `p6_m07a_grow` | ustawia env CIV_RIVER_PROFILE i czyta/zeruje globalny profil rzek (stan procesu) |
 | `p6_m07b2_coast` | wywoływany przez skrypt mutacji (`cargo test --test p6_m07b2_coast`); nazwa targetu zachowana |

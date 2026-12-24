@@ -73,3 +73,9 @@ Do zrobienia:
 3. G6 zmierz lokalnie w sposób odporny na szum: ten sam zestaw wolnych testów, 11 osobnych programów wobec `suite_slow`, na przemian, co najmniej 3 pary, czas ścienny i CPU; oraz pełna suma przed/po, jedna para w tych samych warunkach. Zmierz bez innych własnych zadań w tle. Ostateczny dowód daje CI po pushu przez dział.
 4. G3: pełny przebieg obu kroków na końcowym commicie, raz, z liczbą testów. Lista testów przed = po (nazwy po mapowaniu).
 5. Zachowaj poprawki rundy 2 (f56c6f4dd). tools/bramki-przed-push.map.json i jego test są w allowliście tego tematu (decyzja działu).
+
+## DOPISEK DZIAŁU D5 — po Final Control r3 (24.12)
+
+1. Zarzut 2: wariant (i). Dla wolnych testów (krótka lista SLOW_TESTS) konflikt rozwiązuje się ręcznie, obie linie, potem generator; opisane w generate.py i README. Jawne odstępstwo od literalnego G2 tylko dla tej listy. Zgubiona linia nie gubi testu: trafia do grupy głównej i nadal działa.
+2. Zmiany po FC: dołączony aktualny wip (konflikty tylko w plikach generowanych, rozwiązane generatorem) i angielskie nagłówki w generowanych plikach grup (nit N1; blokada KOD-EN z poz. 61 czerwieniłaby je).
+3. G6 rozstrzyga pomiar w CI po tym pushu.

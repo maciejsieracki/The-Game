@@ -9,6 +9,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { bundle } from '../tools/dom-harness/build.mjs';
+import { EMPTY_CITY, UI_PARAMS } from './cityPanel.fixture.mjs';
+import { NOBODY_KNOWN } from './diploList.fixture.mjs';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const out = mkdtempSync(join(tmpdir(), 'main-map-state-'));
@@ -60,7 +62,7 @@ function dotAt([q, r]) {
 }
 
 const catalog = {
-  civs: { cywilizacje: [] }, cityNamesPools: {}, eStartParams: {}, uiParams: {},
+  civs: { cywilizacje: [] }, cityNamesPools: {}, eStartParams: {}, uiParams: UI_PARAMS,
   constants: {
     newGameDefaultPlayerCivId: 'rzymianie', newGameDefaultStartEpochId: 'kamien', newGameDefaultRenderQuality: 'medium',
     maxTypyCywilizacjiMenu: 8, landFractionPercentOpts: [30, 50],
@@ -127,7 +129,9 @@ async function engineCommand({ requestId, contractVersion, command }) {
   } else if (command.kind === 'found_first_city') {
     if (rust.own.cities.length > 0) throw new Error('the player has a city');
     setOwn(step('the first city').state);
-  } else if (['get_tile_yield', 'get_field_power'].includes(command.kind)) throw new Error('not in this test');
+  } else if (command.kind === 'get_diplo_list') extra.diploList = NOBODY_KNOWN;
+  else if (command.kind === 'get_city_panel') extra.cityPanel = EMPTY_CITY.game.cityPanel;
+  else if (['get_tile_yield', 'get_field_power'].includes(command.kind)) throw new Error('not in this test');
   return { contractVersion, requestId, sessionGeneration: rust.generation, result: { kind: 'state', state: state() }, ...extra };
 }
 W.__TAURI__ = {
@@ -201,6 +205,8 @@ const press = (key, code = key) => W.document.body.dispatchEvent(
   new W.KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true }),
 );
 const REFRESH = ['get_state', 'render_session'];
+/** Reads of a series of events: each one the state and the frame, then the diplomacy list once (medallion, open list). */
+const readsOf = (events) => (events.length === 0 ? [] : [...events.flatMap(() => REFRESH), 'get_diplo_list']);
 const list = () => $('.civ-army-list-hud.open');
 const rows = () => $$('.civ-army-list-hud.open .sl-item');
 const foundButton = () => $('[data-action="found-first-city"]');
@@ -253,7 +259,7 @@ test('the game of the fixture: each event is one read, the minimap and the open 
   let shown = 0;
   for (const played of STEPS) {
     const calls = await callsOf(() => play(played));
-    assert.deepEqual(calls, played.events.flatMap(() => REFRESH), played.name);
+    assert.deepEqual(calls, readsOf(played.events), played.name);
     if (played.events.length === 0) continue;
     shown += 1;
     assertShown(played.state, played.name);
@@ -287,7 +293,7 @@ test('a march: the minimap and the army list keep the old hex until the figure a
       assertShown(to, `${name}: the view of the new turn`);
     }
     const calls = await callsOf(() => { for (const event of events) emit(STATE_EVENT, { ...event, sessionGeneration: rust.generation }); });
-    assert.deepEqual(calls, events.flatMap(() => REFRESH), name);
+    assert.deepEqual(calls, readsOf(events), name);
     assertShown(to, `${name}: arrived`);
   }
 });
@@ -376,7 +382,7 @@ test('founding with the button of main reads once, as before', async () => {
   await startGame();
   let calls;
   await rebuilt(() => { calls = callsOf(() => foundButton().click()); });
-  assert.deepEqual(await calls, ['found_first_city', 'render_session']);
+  assert.deepEqual(await calls, ['found_first_city', 'render_session', 'get_diplo_list']);
   assertShown(step('the first city').state, 'founded in main');
 });
 
@@ -396,7 +402,7 @@ test('a quick series: one read on the way, one waiting, the last state wins', as
     assert.equal(redraws, before, 'nothing is shown yet');
     for (const answer of answers) answer();
   });
-  assert.deepEqual([calls, rust.most], [[...REFRESH, ...REFRESH], 1]);
+  assert.deepEqual([calls, rust.most], [[...REFRESH, ...REFRESH, 'get_diplo_list'], 1]);
   assertShown(rust.own, 'the last state');
 });
 
@@ -445,7 +451,7 @@ test('an order given while main founds the city is shown after the older answer;
   });
   assertShown(step('a march').state, 'the march is not lost');
   await callsOf(() => play(step('a march for the next turns')));
-  assert.deepEqual(await callsOf(() => press('n', 'KeyN')), ['get_state', 'advance_turn', 'render_session']);
+  assert.deepEqual(await callsOf(() => press('n', 'KeyN')), ['get_state', 'advance_turn', 'render_session', 'get_diplo_list']);
 });
 
 test('events of another session: an old one is ignored, one of a game being loaded is shown after the load', async () => {
@@ -558,6 +564,9 @@ test('each gesture on the map closes the open army list exactly when the web doe
     state: () => play({ state: after, events: [{}] }),
     open: () => emit(PICK_EVENT, { ...PICK, pick: { ...PICK.pick, ...session() } }),
     close: () => emit(PICK_EVENT, { kind: 'close', id: PICK.pick.id }),
+    openCityPanel: () => emit('map3d://city-panel', { kind: 'open', ...session(), cityId: 1 }),
+    // The click under the panel, here without one: its own tests are in `main.cityPanel.test.mjs`.
+    hex: () => emit('map3d://city-panel', { kind: 'hex', ...session(), q: 128, r: 60 }),
   };
   assert.ok(PRESSES.length > 20);
   for (const { name, closes, events: now, later = [] } of PRESSES) {
@@ -568,10 +577,12 @@ test('each gesture on the map closes the open army list exactly when the web doe
     const calls = await callsOf(() => { for (const event of names) events[event](); });
     assert.equal(list() === null, closes, name);
     // Only an order and the choice read the engine; the press alone reads nothing.
-    const reads = { press: [], state: REFRESH, open: ['get_state'], close: [] };
+    const reads = { press: [], state: readsOf(['one']), open: ['get_state'], close: [], openCityPanel: ['get_city_panel'], hex: [] };
     assert.deepEqual(calls, names.flatMap((event) => reads[event]), name);
     assert.equal($('.civ-cup') !== null, names.includes('open'), name);
     if (names.includes('open')) await callsOf(events.close);
+    assert.equal($('.civ-ux-frame') !== null, names.includes('openCityPanel'), name);
+    if (names.includes('openCityPanel')) await callsOf(() => $('#civ-v-map-close').click());
   }
 });
 
@@ -580,7 +591,7 @@ test('changes without a press leave the list open', async () => {
   await openByPlayer();
   toMap();
   for (const name of ['a march', 'Escape cancels the march and the selection']) {
-    assert.deepEqual(await callsOf(() => play(step(name))), REFRESH);
+    assert.deepEqual(await callsOf(() => play(step(name))), readsOf(['one']));
     assert.ok(list(), name);
   }
 });
