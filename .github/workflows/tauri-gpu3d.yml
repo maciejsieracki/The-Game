@@ -22,14 +22,45 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
 # czytają jego pliki (camera.rs, render_payload.rs). rust-port/client i
 # rust-port/i18n są path-deps src-tauri (Cargo.toml), więc też wyzwalają.
 #
-# Czas (pomiar lokalny, 4 rdzenie, inne tematy w tle, -j 2; brak cache cargo,
-# więc każdy przebieg to cold build):
-# cold build `cargo test --locked --features gpu3d --no-run`: 12 min 52 s
-# (real, pomiar operatora) i 14 min 43 s (real, pomiar ewaluatora pod
-# większym obciążeniem); testy `cargo test --features gpu3d --
-# --test-threads=1`: 4 min 35 s (przed zmianą) i 5 min 16 s - 5 min 48 s
-# (po zmianie; 121 passed, 1 ignored); apt ok. 1-2 min.
-# Najgorszy pomiar razem: ok. 23 min. Timeout 30 min daje zapas ok. 7 min.
+# Timing. CI runs of this job before the change (gh api, job start to end):
+# 51666097318 = 26.5 min on fd892f9, 51664312003 = 26.7 min on 772bb221.
+# Both runs use the same workflow file (same blob at both commits) and the
+# same 296 tests (287 passed, 9 ignored). Test step of 51666097318: 1512 s =
+# cold build 373 s + tests 1139 s; checkout 39 s, apt 25 s, Rust install 8 s.
+# CI runner: ubuntu-latest. Its core count was NOT read (the API does not give
+# it and the job log does not print it). CI user time was NOT read (the API
+# has no CPU time and the log has no `time` output); the user times below are
+# local, on a shared 4-core machine.
+# Local runs, 4 shared cores, cargo -j 2, Rust 1.100.1, cold build, serial
+# tests, real / user, all on the same 318-test list (308 passed, 10 ignored)
+# at 0654c619c:
+#   - base config (debuginfo on, default opt-level), one session:
+#     build 362 s / 618 s.
+#   - this config (debuginfo off, test opt-level 1), same machine:
+#     build 387 s / 708 s. Build cost of this change: +25 s real, +90 s user.
+#   - isolated opt-level effect, debuginfo off in both (other session):
+#     build 294 s -> 403 s; tests 995 s -> 336-448 s (6 runs, mean 374 s).
+# PREDICTED, not measured on the runner: job about 15.6 min (range 14.8-17.1).
+# Basis: build 373 s x 387/362 = 399 s; tests 1139 s x 318/296 = 1224 s
+# (linear in test count, an assumption) x 374/995 = 460 s (range 413-551 s);
+# overhead 78 s. The same method puts the base at 318 tests at about 27.9 min.
+# Timeout 30 min stays (slack about 14 min predicted) until the first CI run
+# on this code is read with gh api; a lower limit is a threshold decision.
+#
+# Variants considered for the goal (at least 10 min of slack):
+#   (a) split the tests into 2 processes or 2 jobs. NOT measured, NOT used.
+#       The chosen config already predicts about 15.6 min, so the split is not
+#       needed for the goal. PREDICTED only, if it were ever needed: 2 jobs,
+#       each with its own cold build (about 399 s) and half the tests (about
+#       230 s), would take about 11.8 min wall clock, at about twice the
+#       compile CPU time. 2 test processes inside one job were not run on
+#       lavapipe: rust-renderer.yml records SIGSEGV for parallel tests in one
+#       process, and separate processes are unverified. (a) is the next
+#       candidate only if the first CI run on this code leaves less than 10
+#       min of slack.
+#   (b) no debuginfo: part of the chosen config above; its effect alone was
+#       not measured.
+#   (d) other cheap options: none defined, so this item is empty.
 
 "on":
   pull_request:
@@ -65,6 +96,8 @@ jobs:
   gpu3d:
     name: gpu3d tests on lavapipe (serial, no skip)
     runs-on: ubuntu-latest
+    # 30 min kept on purpose in this change: the new job time is PREDICTED
+    # only (see Timing above), so a lower limit would rest on no CI run.
     timeout-minutes: 30
     defaults:
       run:
@@ -73,6 +106,16 @@ jobs:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
       CARGO_BUILD_JOBS: 2
+      # No debuginfo for dev and test profiles (as in rust-engine.yml). The
+      # test profile opt-level 1 applies to normal dependencies and workspace
+      # crates (tauri, wgpu, tokio, ...); build scripts and build-dependencies
+      # stay at opt-level 0; civ-engine keeps opt-level 2 from
+      # [profile.dev.package.civ-engine] in Cargo.toml. Locally this cuts the
+      # serial test step by about 60% (see Timing above). Set by environment
+      # only, Cargo.toml is unchanged.
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_PROFILE_TEST_OPT_LEVEL: 1
     steps:
       - name: Checkout
         uses: actions/checkout@v4
