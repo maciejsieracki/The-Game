@@ -19,6 +19,13 @@ export const EVENT_STATE_CHANGED = 'engine_state_changed' as const;
 /** Komendy Tauri ustawienia języka (`src-tauri/src/settings.rs`; R-CLAUDE-I18N-JEZYK-A-20261221). */
 export const TAURI_GET_LANGUAGE_SETTING = 'get_language_setting' as const;
 export const TAURI_SET_LANGUAGE_SETTING = 'set_language_setting' as const;
+// Save slots (`src-tauri/src/save_slots.rs`, R-CLAUDE-R3D-D3-SLOTY-ZAPISU-KOMENDY-20261224).
+export const TAURI_LIST_SAVES = 'list_saves' as const;
+export const TAURI_WRITE_SAVE = 'write_save' as const;
+export const TAURI_READ_SAVE = 'read_save' as const;
+export const TAURI_DELETE_SAVE = 'delete_save' as const;
+export const TAURI_ALLOCATE_SAVE_SLOT = 'allocate_save_slot' as const;
+export const TAURI_SET_LAST_PLAYED = 'set_last_played' as const;
 
 // ─── 1. Warianty istniejące w silniku ────────────────────────────────────────
 // R-RUSTPORT-P4-411-TS-TYPES-Q1 (#411): pełny `EngineCommand` (19 wariantów `bridge.rs`, w tym
