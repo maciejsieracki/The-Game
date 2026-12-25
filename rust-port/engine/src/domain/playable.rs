@@ -3026,6 +3026,16 @@ impl PlayableGame {
             }
             Some(_) => {}
         }
+        // Pair already at war: explicit refusal before the snapshot, no state change (K5, round 3 item 1).
+        if self
+            .state
+            .war
+            .diplomacy
+            .relation(me, target_id)
+            .is_some_and(|r| r.status == RelationStatus::War)
+        {
+            return Err(PlayerWarError::Refused(PlayerWarRefusal::AlreadyAtWar));
+        }
         // No contact refresh before the refusal check (r2, defence objection 7): web `playerDeclareWarOnOwner`
         // (main.ts:13152-13165) checks `getDiplomaticContacts()`, i.e. the set saved by the last `refreshFog`.
         // Contacts from the current vision are added at the moments listed (move, founding and capture of a city, end of

@@ -934,6 +934,8 @@ pub enum BridgeRefusal {
     PeaceLocked,
     /// Web `pre_contact`: no diplomatic contact with the owner.
     NoContact,
+    /// The pair is already at war; the command changes no state.
+    AlreadyAtWar,
 }
 
 impl From<civ_engine::domain::player_war_session::PlayerWarError> for BridgeError {
@@ -944,6 +946,9 @@ impl From<civ_engine::domain::player_war_session::PlayerWarError> for BridgeErro
                 Some(BridgeRefusal::PeaceLocked)
             }
             PlayerWarError::Refused(PlayerWarRefusal::NoContact) => Some(BridgeRefusal::NoContact),
+            PlayerWarError::Refused(PlayerWarRefusal::AlreadyAtWar) => {
+                Some(BridgeRefusal::AlreadyAtWar)
+            }
             PlayerWarError::Rejected(_) => None,
         };
         Self {

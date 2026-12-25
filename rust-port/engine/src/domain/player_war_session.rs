@@ -59,6 +59,10 @@ pub enum PlayerWarRefusal {
     /// Web `playerDiplomacyActionAllowed(diplomacyLayerForOwner(...), 'war')` = `pre_contact` (`main.ts:13158-13165`):
     /// the owner is not in the player's `diplomaticallyDiscoveredOwners`.
     NoContact,
+    /// The pair is already at war (`RelationStatus::War`). Web has no own guard here: the player path
+    /// `withPlayerWarConsent` (`main.ts:13266-13270`) skips the declaration when `playerIsAtWarWith`, so the port
+    /// rejects the second declaration explicitly, before any state change (K5, round 3 item 1).
+    AlreadyAtWar,
 }
 
 /// Blad komendy `declare_war`: odmowa (stan bez zmian) albo odrzucenie przez silnik (argumenty spoza webu).
@@ -76,6 +80,9 @@ impl fmt::Display for PlayerWarError {
             }
             Self::Refused(PlayerWarRefusal::NoContact) => {
                 f.write_str("declare_war: brak kontaktu dyplomatycznego z tym wlascicielem (web pre_contact)")
+            }
+            Self::Refused(PlayerWarRefusal::AlreadyAtWar) => {
+                f.write_str("declare_war: para jest juz w wojnie (web withPlayerWarConsent, main.ts:13266-13270)")
             }
             Self::Rejected(message) => write!(f, "declare_war: {message}"),
         }

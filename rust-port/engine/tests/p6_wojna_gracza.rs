@@ -341,27 +341,128 @@ fn most_odmowa_bez_kontaktu_nie_zmienia_stanu_przez_adapter() {
 }
 
 #[test]
-fn powtorne_wypowiedzenie_wojny_jak_web_bez_straznika() {
-    // K5 (pair already at war): web `playerDeclareWarOnOwner` has no own state guard; the functions call
-    // it also at `main.ts:20500-20502` (rejected threat). The port therefore runs the function again.
+fn second_declaration_while_at_war_is_rejected_without_state_change() {
+    // K5 (pair already at war). Web never reaches this call from the player path: `withPlayerWarConsent`
+    // (main.ts:13266-13270) skips the declaration when `playerIsAtWarWith`. The bridge therefore rejects the
+    // second command explicitly with its own refusal code, and the whole state stays identical, both within the
+    // same turn and after the next turn (no new war card, no penalty, no aggressor flag change).
     let (mut game, human, ai) = game_with_contact_from_turn();
-    game.declare_war(human.get(), ai.get()).expect("pierwsze");
-    let relation_after_first = game
-        .state()
-        .war
-        .diplomacy
-        .relation(human, ai)
-        .map(|r| r.status);
-    game.declare_war(human.get(), ai.get())
-        .expect("drugie wypowiedzenie przechodzi jak web");
+    game.declare_war(human.get(), ai.get()).expect("pierwsze wypowiedzenie");
+    let after_first = game.state().clone();
+
+    let err = game
+        .declare_war(human.get(), ai.get())
+        .expect_err("druga komenda w tej samej turze");
+    assert_eq!(err, PlayerWarError::Refused(PlayerWarRefusal::AlreadyAtWar));
+    assert_eq!(game.state(), &after_first, "ta sama tura: stan bez zmian");
+
+    game.advance_turn().expect("tura po wypowiedzeniu");
+    let after_turn = game.state().clone();
+    let err = game
+        .declare_war(human.get(), ai.get())
+        .expect_err("druga komenda w nastepnej turze");
+    assert_eq!(err, PlayerWarError::Refused(PlayerWarRefusal::AlreadyAtWar));
+    assert_eq!(game.state(), &after_turn, "nastepna tura: stan bez zmian");
     assert_eq!(
         game.state()
             .war
             .diplomacy
             .relation(human, ai)
             .map(|r| r.status),
-        relation_after_first,
+        Some(civ_engine::domain::diplomacy::RelationStatus::War),
         "relacja pozostaje wojna"
+    );
+}
+
+#[test]
+fn barbarian_target_is_rejected_at_the_wire_and_by_the_engine() {
+    // K5 (barbarian target). Web barbarians have owner id -1 (BARBARIAN_OWNER_ID, gra/src/game/barbarians.ts:51).
+    // The bridge carries owner ids as u64, so the wire form rejects a -1 target before the engine runs. The engine
+    // also rejects any target id that is not a player of PlayableState (barbarians are not stored there).
+    let wire = serde_json::from_str::<EngineCommand>(
+        r#"{"kind":"declare_war","declarer":1,"target":-1}"#,
+    );
+    assert!(wire.is_err(), "cel -1 (barbarzynca) nie przechodzi przez most");
+
+    let mut game = founded_game();
+    let human = human_of(game.state()).get();
+    let before = game.state().clone();
+    let err = game
+        .declare_war(human, u64::from(u32::MAX))
+        .expect_err("cel spoza listy wlascicieli");
+    assert!(matches!(err, PlayerWarError::Rejected(_)), "{err:?}");
+    assert_eq!(game.state(), &before, "odmowa bez zmiany stanu");
+}
+
+#[test]
+fn ally_of_victim_refusing_breaks_alliance_in_game() {
+    // K2 (b') in the game, through `PlayableGame::declare_war` (web `applyAllianceObligationsOnWar`, main.ts:23867,
+    // then `finalizeAllianceObligationRefusals`, main.ts:23821-23857). The victim has a full alliance with a third AI.
+    // In this scenario the ally does not honour the obligation to join the war against the declarer: the port
+    // then (1) keeps the ally out of the war (relation with the declarer is not war, no join card), (2) appends
+    // the N4 credibility event `odmowa_obowiazku_sojuszu` for the ally, (3) writes `ostatniePrzewinienieWobecNas`
+    // for the ally-victim pair, and (4) removes the broken alliance (`treatiesBrokenByRefusal`).
+    let founded = founded_game();
+    let human = human_of(founded.state());
+    let ais: Vec<PlayerId> = founded
+        .state()
+        .players
+        .iter()
+        .filter(|p| !p.is_human)
+        .map(|p| p.id)
+        .collect();
+    assert!(ais.len() >= 2, "scenariusz startowy ma co najmniej dwoch AI");
+    let (victim, ally) = (ais[0], ais[1]);
+    let mut state = with_visible_unit_of(
+        with_visible_unit_of(founded.state().clone(), victim),
+        ally,
+    );
+    state
+        .war
+        .diplomacy
+        .add_deal(ActiveDeal::new(TreatyKind::FullAlliance, victim, ally, 1, None));
+    let mut game = PlayableGame::from_state(state);
+    game.advance_turn().expect("koniec tury z kontaktem z ofiara");
+    assert!(
+        read_discovered(&game.state().war.opaque, human.get() as i64)
+            .expect("sejw")
+            .contains(&(victim.get() as i64)),
+        "kontakt z ofiara powstaje w prawdziwej turze"
+    );
+    assert_eq!(game.state().war.diplomacy.deals.len(), 1, "sojusz przed wypowiedzeniem");
+
+    game.declare_war(human.get(), victim.get())
+        .expect("wypowiedzenie wojny ofierze");
+
+    assert_eq!(
+        game.state().war.diplomacy.relation(human, victim).map(|r| r.status),
+        Some(civ_engine::domain::diplomacy::RelationStatus::War),
+        "relacja deklarujacy-ofiara jest wojna"
+    );
+    assert_ne!(
+        game.state().war.diplomacy.relation(ally, human).map(|r| r.status),
+        Some(civ_engine::domain::diplomacy::RelationStatus::War),
+        "sojusznik odmawia, wiec nie wchodzi do wojny z graczem"
+    );
+    let cred = CredibilityRegistry::from_meta(&game.state().war.opaque).expect("rejestr wiarygodnosci");
+    assert!(
+        cred.events_of(ally.get() as i64)
+            .iter()
+            .any(|e| e.typ == CredibilityEvent::OdmowaObowiazkuSojuszu),
+        "N4 odmowa obowiazku sojuszu zapisana dla sojusznika"
+    );
+    let pair_row = pair_meta_rows(game.state())
+        .into_iter()
+        .find(|row| row[0] == Value::String(pair_row_key(ally, victim)))
+        .expect("wpis pary sojusznik-ofiara");
+    assert_eq!(
+        pair_row[1]["ostatniePrzewinienieWobecNas"]["typ"],
+        json!("odmowa_obowiazku_sojuszu"),
+        "ostatnie przewinienie pary sojusznik-ofiara"
+    );
+    assert!(
+        game.state().war.diplomacy.deals.is_empty(),
+        "sojusz zerwany przez odmowe (treatiesBrokenByRefusal)"
     );
 }
 
