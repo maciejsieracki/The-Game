@@ -6,7 +6,12 @@
 //! - `map_flattened`: hills and mountains whose solid the improvement hides
 //!   (`hideDecorAtHex`, `main.ts:16877-16946`), and water;
 //! - `map_hills`, `map_mountains`: the relief kept under the improvement
-//!   (`preservesHillRelief`) and behind the deposits.
+//!   (`preservesHillRelief`) and behind the deposits; three hexes of
+//!   `map_mountains` are desert;
+//! - `map_forest`: deposits and improvements on a hex that keeps `Nakladka.Las`.
+//!   The generator writes such a deposit to `hex.zloze`, clay and horses too
+//!   (`applyDepositToHex`, `map/gen-helpers.ts:12329-12338`). Two hexes without
+//!   a forest hold the `zloze` keys `owce` and `bydlo`.
 //!
 //! The objects stand on a patch of the fixture map whose terrain is set here,
 //! with bare meadow around it, so nothing but the hex of an object hides it.
@@ -23,11 +28,13 @@
 
 use super::models::{at, batch_box, dropped, env_label, index, rois, Boxes, Hex};
 use super::*;
+use civ_renderer::models::improvements::droga::ROAD_DIRS;
 
 const FLAT: &str = "map_flat";
 const FLATTENED: &str = "map_flattened";
 const HILLS: &str = "map_hills";
 const MOUNTAINS: &str = "map_mountains";
+const FOREST: &str = "map_forest";
 
 /// `overlayDepositEra`: every metal is shown (iron from era 3).
 pub const ERA: u32 = 3;
@@ -75,6 +82,22 @@ const fn metal(t: vm::Terrain, zloze: &'static str) -> Item {
     }
 }
 
+/// An improvement on a forest hex, on its deposit (`zloze`, "" = none).
+const fn in_forest(t: vm::Terrain, zloze: &'static str, layers: &'static [&'static str]) -> Item {
+    Item {
+        nakladka: Las,
+        ..on_zloze(t, zloze, layers)
+    }
+}
+
+/// A deposit under a forest.
+const fn under_forest(t: vm::Terrain, zloze: &'static str) -> Item {
+    Item {
+        nakladka: Las,
+        ..metal(t, zloze)
+    }
+}
+
 const fn deposit(t: vm::Terrain, n: vm::Nakladka) -> Item {
     Item {
         marker: true,
@@ -83,7 +106,7 @@ const fn deposit(t: vm::Terrain, n: vm::Nakladka) -> Item {
 }
 
 use vm::Nakladka::{Las, ZlozeGliny, ZlozeKonia, ZlozeLamy, ZlozeRudy};
-use vm::Terrain::{Gory, Laka, Morze, PlytkieMorze, Rownina, Wzgorza};
+use vm::Terrain::{Gory, Laka, Morze, PlytkieMorze, Pustynia, Rownina, Wzgorza};
 
 /// A mine on tin keeps the marker of its deposit.
 const TIN_MINE_WZGORZA: Item = Item {
@@ -111,10 +134,7 @@ const FLAT_ITEMS: [Item; 16] = [
     metal(Laka, "sol"),
     deposit(Rownina, ZlozeKonia),
     on_nakladka(Laka, Las, &["wyrab"]),
-    Item {
-        nakladka: Las,
-        ..metal(Rownina, "konie")
-    },
+    under_forest(Rownina, "konie"),
     built(Laka, &["droga", "farma", "bydlo", "fort"]),
     on_nakladka(Laka, Las, &["tartak", "oboz_lowiecki"]),
 ];
@@ -126,11 +146,11 @@ const FLATTENED_ITEMS: [Item; 16] = [
     on_zloze(Gory, "sol", &["warzelnia_soli"]),
     on_nakladka(Wzgorza, ZlozeGliny, &["glinianka"]),
     built(Wzgorza, &["fort"]),
-    EMPTY,
+    built(Gory, &["droga_brukowana"]),
     on_zloze(Wzgorza, "sol", &["warzelnia_soli"]),
     built(Wzgorza, &["farma"]),
     built(Wzgorza, &["droga"]),
-    EMPTY,
+    built(Wzgorza, &["droga_brukowana"]),
     built(PlytkieMorze, &["warzelnia_soli"]),
     built(Gory, &["posterunek"]),
     built(PlytkieMorze, &["lodzie_rybackie"]),
@@ -145,12 +165,12 @@ const HILL_ITEMS: [Item; 16] = [
     TIN_MINE_WZGORZA,
     metal(Wzgorza, "zloto"),
     on_zloze(Wzgorza, "zloto", &["kopalnia_zlota"]),
-    EMPTY,
+    metal(Wzgorza, "sol"),
     metal(Wzgorza, "cyna"),
-    deposit(Wzgorza, ZlozeGliny),
+    on_nakladka(Wzgorza, Las, &["wyrab"]),
     metal(Wzgorza, "zelazo"),
     deposit(Wzgorza, ZlozeLamy),
-    EMPTY,
+    deposit(Wzgorza, ZlozeGliny),
     metal(Wzgorza, "miedz"),
     on_nakladka(Wzgorza, Las, &["tartak", "oboz_lowiecki"]),
     built(Wzgorza, &["owce"]),
@@ -159,15 +179,15 @@ const HILL_ITEMS: [Item; 16] = [
 
 /// A mine or a deposit stands behind the top of its own mountain (sector 0,
 /// `compactDepositAtEdge`): on some shapes of the solid no pixel of it is left
-/// in either renderer, so they stand on hexes that show them, in the front rows.
+/// in either renderer, so they stand on hexes that show them.
 const MOUNTAIN_ITEMS: [Item; 16] = [
+    built(Pustynia, &["droga", "fort"]),
     EMPTY,
-    EMPTY,
-    EMPTY,
-    built(Gory, &["kamieniolom"]),
-    EMPTY,
+    deposit(Pustynia, ZlozeGliny),
+    metal(Gory, "sol"),
+    metal(Pustynia, "sol"),
     metal(Gory, "zloto"),
-    EMPTY,
+    built(Gory, &["kamieniolom"]),
     built(Gory, &["lama"]),
     on_zloze(Gory, "miedz", &["kopalnia_miedzi"]),
     metal(Gory, "cyna"),
@@ -177,6 +197,29 @@ const MOUNTAIN_ITEMS: [Item; 16] = [
     on_zloze(Gory, "zelazo", &["kopalnia_zelaza"]),
     deposit(Gory, ZlozeGliny),
     on_zloze(Gory, "zloto", &["kopalnia_zlota"]),
+];
+
+/// `farma` and `bydlo` hide the clump and `glinianka` hides the hill with its
+/// clump, the other improvements keep both. Trees and hills can hide a whole
+/// marker in both renderers, as on [`MOUNTAIN_ITEMS`]: the deposits stand on
+/// hexes that show them.
+const FOREST_ITEMS: [Item; 16] = [
+    in_forest(Laka, "glina", &["glinianka"]),
+    under_forest(Rownina, "sol"),
+    in_forest(Wzgorza, "", &["lama"]),
+    in_forest(Laka, "", &["farma", "bydlo"]),
+    under_forest(Wzgorza, "cyna"),
+    in_forest(Wzgorza, "miedz", &["kopalnia_miedzi"]),
+    under_forest(Wzgorza, "zloto"),
+    metal(Laka, "owce"),
+    under_forest(Laka, "glina"),
+    in_forest(Wzgorza, "glina", &["glinianka"]),
+    under_forest(Wzgorza, "miedz"),
+    metal(Laka, "bydlo"),
+    in_forest(Rownina, "konie", &["stadnina"]),
+    in_forest(Laka, "sol", &["droga", "warzelnia_soli", "posterunek"]),
+    under_forest(Wzgorza, "glina"),
+    under_forest(Wzgorza, "sol"),
 ];
 
 /// Columns of the patch, its first row and the axial `q` of its first hex.
@@ -189,6 +232,7 @@ fn items(scene: &str) -> Option<&'static [Item]> {
         FLATTENED => Some(&FLATTENED_ITEMS),
         HILLS => Some(&HILL_ITEMS),
         MOUNTAINS => Some(&MOUNTAIN_ITEMS),
+        FOREST => Some(&FOREST_ITEMS),
         _ => None,
     }
 }
@@ -242,6 +286,25 @@ pub fn prepare(full: &mut fixture::FullMap, scene: &str) {
         d.zloze = (!item.zloze.is_empty()).then(|| item.zloze.to_owned());
         set_layers(d, item.layers.iter().map(|&l| l.to_owned()).collect());
     }
+    for k in 0..items.len() {
+        let i = index(full, hex_of(k));
+        full.hex_state[i].road_mask = road_mask(items, hex_of(k));
+    }
+}
+
+/// `computeRoadMask` (`map/road-network.ts:75`) on the roads of the scene; in the
+/// game the engine sends it in the DTO.
+#[allow(clippy::cast_possible_truncation)] // whole axial steps
+fn road_mask(items: &[Item], (q, r): Hex) -> u8 {
+    let road = |h: Hex| {
+        let on = |(k, i): (usize, &Item)| {
+            hex_of(k) == h && i.layers.iter().any(|l| l.starts_with("droga"))
+        };
+        items.iter().enumerate().any(on)
+    };
+    ROAD_DIRS.iter().enumerate().fold(0, |m, (i, (dq, dr))| {
+        m | u8::from(road((q + *dq as i32, r + *dr as i32))) << i
+    })
 }
 
 /// Key of the ROI of the marker of `item`.
@@ -331,11 +394,19 @@ pub fn scene(
         if item.marker {
             // A marker is a few loose lumps: one ROI each, as in `small_objects`.
             let label = at(&marker_key(item), hex_of(k));
-            let clumps = clump_boxes(&b, cam);
-            let large = clumps
-                .into_iter()
-                .filter(|c| (c[2] - c[0]).max(c[3] - c[1]) >= CLUMP_MIN);
-            boxes.extend(large.enumerate().map(|(n, c)| (format!("{label}#{n}"), c)));
+            let mut lumps = clump_boxes(&b, cam);
+            lumps.retain(|c| (c[2] - c[0]).max(c[3] - c[1]) >= CLUMP_MIN);
+            // Salt on relief is smaller (`DEPOSIT_TARGET_SPAN_ELEVATED`), every
+            // lump below the limit: one ROI around the marker.
+            if lumps.is_empty() {
+                lumps.push(batch_box(&b, cam));
+            }
+            boxes.extend(
+                lumps
+                    .into_iter()
+                    .enumerate()
+                    .map(|(n, c)| (format!("{label}#{n}"), c)),
+            );
         }
     }
 
