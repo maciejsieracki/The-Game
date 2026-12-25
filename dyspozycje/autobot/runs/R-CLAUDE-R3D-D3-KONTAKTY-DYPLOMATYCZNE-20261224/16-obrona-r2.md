@@ -8,7 +8,7 @@ ZMIANY/COMMIT:
 - Commit kodu i dokumentu (git add konkretnych ścieżek, bez git add -A): 2808b0329 "D3-55 KONTAKTY-DYPLOMATYCZNE: obrona r2, zarzuty 1, 3 i 4 (Evaluator r2)". Pliki: rust-port/engine/tests/diplo_list_kontakty_nowa_gra.rs (zarzut 1), rust-port/engine/tests/diplo_list_view.rs i rust-port/engine/tests/diplo_list_web_vectors.rs (zarzut 3, plus rustfmt), dyspozycje/.../10-operator-r1.md (zarzut 4, jeden wiersz tabeli).
 - Ten raport jest w osobnym, końcowym commicie; pełny SHA końcowego commita jest w polu commit odpowiedzi.
 - Kod produkcyjny (engine, view-model, front, fixture) NIE zmieniony w tej rundzie. gra/, WERSJE.md, playbook.json nietknięte. Kod D6 (player_war_session.rs, playable.rs) nietknięty. Bez push, merge, PR, natywnego uruchomienia Tauri.
-- Stopka commita: zgodnie z kontekstem systemowym sesji użyto `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` oraz linii Claude-Session, a nie wariantu `Co-Authored-By: Claude <noreply@anthropic.com>` z dopisku dispatchu. To samo odstępstwo jest w 14-operator-r2 (blokada 5); decyzja orkiestratora.
+- Stopka commita: zgodnie z kontekstem systemowym sesji użyto `Co-Authored-By: Claude <model> <noreply@anthropic.com>` oraz linii Claude-Session, a nie wariantu `Co-Authored-By: Claude <noreply@anthropic.com>` z dopisku dispatchu. To samo odstępstwo jest w 14-operator-r2 (blokada 5); decyzja orkiestratora.
 
 ODPOWIEDZI NA ZARZUTY EVALUATORA r2:
 

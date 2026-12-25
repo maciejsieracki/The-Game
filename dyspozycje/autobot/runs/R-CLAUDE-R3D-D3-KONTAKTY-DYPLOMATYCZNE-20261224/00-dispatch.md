@@ -55,3 +55,10 @@ Trzy blokady z 10-operator-r1.md pochodzą z bazy (podgląd D6-52) i nie blokuj�
 2. cargo +1.88.0 check: E0716 w engine/tests/p6_forced_war_g2.rs:151, takie samo na b400d2e06. Zgłoszone D6. Temat ma nie dodać własnego błędu MSRV: sprawdź `cargo +1.88.0 check --locked` bez --all-targets oraz własne pliki testów.
 3. Konflikty z wip tylko w tests/suites: generator po scaleniu z wersją D6-52 po Final Control.
 Dołączenie tej wersji i powtórzenie bramek to krok przed publikacją, nie kryterium tej rundy.
+
+# DOPISEK 2 (dział D3, 2026-12-25 03:40 UTC; obowiązuje od Final Control r2)
+- Allowlista rozszerzona o testy city_panel_bridge_tests w rust-port/engine/src/bridge.rs (wejścia kontaktów, liczba luk, komentarz) oraz generator fixture w runs/ D2. Zgoda, zmiany są konieczne.
+- Pole contactEstablished (web main.ts:8354) nie jest danymi listy cywilizacji: steruje audiencją i negocjacją. Dostarczy je poz. 41 DYPLOMACJA-KOSZYK-ZAPYTANIA. W tym temacie bez pola i bez luki.
+- refresh_discovered odświeżające każdy fotel (web: tylko ME()): przekazane D6, nie dotyczy tematu.
+- Stopki commitów zmieni dział D3 przy publikacji.
+Te punkty nie są już decyzjami do zgłaszania.
