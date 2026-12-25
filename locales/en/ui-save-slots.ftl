@@ -5,6 +5,7 @@ err-save-slots-invalid-slot = The save slot name is not valid.
 err-save-slots-not-found = There is no save in this slot.
 err-save-slots-corrupt = The save in this slot is damaged and cannot be read.
 err-save-slots-invalid-content = The save text is not a game save.
+err-save-slots-invalid-meta = The save label or time is not valid.
 err-save-slots-forbidden-window = Saves can only be handled from the main window.
 err-save-slots-permission-denied = The game has no permission to write to the saves folder.
 err-save-slots-io = The save could not be read or written.

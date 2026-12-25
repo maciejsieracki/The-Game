@@ -100,7 +100,7 @@ test('a rejected command becomes a LocalizedError with the player text of its co
 });
 
 test('every error code of the shell has a player text; unknown codes fall back', async () => {
-  const codes = ['invalid_slot', 'not_found', 'corrupt', 'invalid_content', 'forbidden_window', 'permission_denied', 'io'];
+  const codes = ['invalid_slot', 'not_found', 'corrupt', 'invalid_content', 'invalid_meta', 'forbidden_window', 'permission_denied', 'io'];
   for (const code of codes) {
     const transport = shell({ read_save: () => { throw failing(code, `${code} happened`); } });
     const error = await rejected(createTauriSaveSlotsService(transport).read('rzym-1'));
@@ -134,19 +134,51 @@ test('write and read move the save text unchanged in both directions', async () 
     },
     read_save: ({ slot }) => stored.get(slot),
   });
-  const slots = createTauriSaveSlotsService(transport);
-  const meta = await slots.write('rzym-2', text);
+  const slots = createTauriSaveSlotsService(transport, () => new Date('2026-12-24T10:00:00.000Z'));
+  const meta = await slots.write('rzym-2', text, 'Rzym');
   assert.equal(meta.slotId, 'rzym-2');
-  assert.deepEqual(transport.calls[0], ['write_save', { slot: 'rzym-2', content: text }]);
+  assert.deepEqual(transport.calls[0], [
+    'write_save',
+    { slot: 'rzym-2', content: text, label: 'Rzym', savedAt: '2026-12-24T10:00:00.000Z' },
+  ]);
   assert.equal(await slots.read('rzym-2'), text);
   assert.equal(await slots.read('rzym-2'), text, 'the same bytes on every read');
+});
+
+test('the save time is read from the injected clock at each write, never from the listing', async () => {
+  const times = ['2026-12-24T10:00:00.000Z', '2028-02-29T23:59:59.999Z'];
+  const sent = [];
+  const transport = shell({
+    write_save: ({ slot, savedAt }) => {
+      sent.push(savedAt);
+      return { ...LISTING.slots[0], slotId: slot, savedAt };
+    },
+    list_saves: () => structuredClone(LISTING),
+  });
+  const clock = () => new Date(times.shift());
+  const slots = createTauriSaveSlotsService(transport, clock);
+  await slots.list();
+  assert.deepEqual(sent, [], 'listing takes no time');
+  await slots.write('a', '{}', '');
+  await slots.write('b', '{}', '  padded  ');
+  assert.deepEqual(sent, ['2026-12-24T10:00:00.000Z', '2028-02-29T23:59:59.999Z']);
+  assert.equal(transport.calls[2][1].label, '  padded  ', 'the label is sent as given; the shell trims it');
+});
+
+test('write refuses a label or time the shell rejects, with the player text of invalid_meta', async () => {
+  const transport = shell({
+    write_save: () => { throw failing('invalid_meta', 'save label must be at most 120 characters'); },
+  });
+  const error = await rejected(createTauriSaveSlotsService(transport, () => new Date(0)).write('a', '{}', 'x'.repeat(121)));
+  assert.ok(error instanceof LocalizedError);
+  assert.equal(error.textKey, 'err-save-slots-invalid-meta');
 });
 
 test('read rejects a reply that is not text; write rejects a malformed meta header', async () => {
   const reader = createTauriSaveSlotsService(shell({ read_save: () => ({ notText: true }) }));
   assert.equal((await rejected(reader.read('a'))).textKey, 'err-save-slots-bad-response');
   const writer = createTauriSaveSlotsService(shell({ write_save: () => ({ slotId: 'a' }) }));
-  assert.equal((await rejected(writer.write('a', '{}'))).textKey, 'err-save-slots-bad-response');
+  assert.equal((await rejected(writer.write('a', '{}', ''))).textKey, 'err-save-slots-bad-response');
 });
 
 test('setLastPlayed sends the slot id; a missing save is refused by the shell', async () => {

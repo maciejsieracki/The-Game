@@ -45,6 +45,27 @@ fn code_of<T: std::fmt::Debug>(result: Result<T, SaveSlotError>) -> &'static str
     result.expect_err("expected an error").code
 }
 
+const FIXED_SAVED_AT: &str = "2026-12-24T10:00:00.000Z";
+
+/// Stores a save the way the shell does. The label and the time are taken from the save's own
+/// meta when it has them, otherwise the label is empty and the time is `FIXED_SAVED_AT`.
+fn store(dir: &Path, slot: &str, content: &str) -> Result<SaveSlotMetaDto, SaveSlotError> {
+    let own = serde_json::from_str::<Value>(content).ok();
+    let field = |key: &str, default: &str| {
+        own.as_ref()
+            .and_then(|value| value["meta"][key].as_str())
+            .unwrap_or(default)
+            .to_owned()
+    };
+    store_save(
+        dir,
+        slot,
+        content,
+        &field("label", ""),
+        &field("savedAt", FIXED_SAVED_AT),
+    )
+}
+
 #[test]
 fn slug_matches_the_web_vectors_from_the_pinned_source() {
     let file: Value = serde_json::from_str(include_str!("save_slots_slug_vectors.json")).unwrap();
@@ -89,7 +110,7 @@ fn allocated_slot_id_is_unique_and_never_overwrites() {
     // 36 * 36 in base 36 is "100"; the same label then moves to "101".
     let first = allocate_slot_id(&dir, "Grecja", 36 * 36).unwrap();
     assert_eq!(first, "grecja-100");
-    store_save(&dir, &first, &sample_save("Grecja", 1)).unwrap();
+    store(&dir, &first, &sample_save("Grecja", 1)).unwrap();
     let second = allocate_slot_id(&dir, "Grecja", 36 * 36).unwrap();
     assert_eq!(second, "grecja-101");
     fs::remove_dir_all(root).unwrap();
@@ -142,8 +163,8 @@ fn write_then_read_returns_the_same_bytes() {
     let root = temp_root();
     let dir = saves_of(&root);
     // Deliberately awkward text: Polish letters, escapes, spacing, no final newline.
-    let content = format!("{}\n\n  ", sample_save("Zażółć \"gęślą\"\tjaźń", 7)); // i18n-allow: test data, non-ASCII slot labels from the web vectors
-    store_save(&dir, "zazolc", &content).unwrap();
+    let content = format!("{}\n\n  ", sample_save("Zażółć \"gęślą\" jaźń", 7)); // i18n-allow: test data, non-ASCII slot labels from the web vectors
+    store(&dir, "zazolc", &content).unwrap();
     assert_eq!(load_save(&dir, "zazolc").unwrap(), content);
     assert_eq!(
         fs::read(dir.join("zazolc.save")).unwrap(),
@@ -156,7 +177,7 @@ fn write_then_read_returns_the_same_bytes() {
 fn store_returns_the_meta_header() {
     let root = temp_root();
     let dir = saves_of(&root);
-    let dto = store_save(&dir, "rzym", &sample_save("Rzym", 12)).unwrap();
+    let dto = store(&dir, "rzym", &sample_save("Rzym", 12)).unwrap();
     assert_eq!(dto.slot_id, "rzym");
     assert_eq!(dto.meta.label, "Rzym");
     assert_eq!(dto.meta.tura, 12);
@@ -179,10 +200,10 @@ fn invalid_content_is_refused_and_keeps_the_previous_save() {
     let root = temp_root();
     let dir = saves_of(&root);
     let good = sample_save("Legacy", 3);
-    store_save(&dir, "slot", &good).unwrap();
+    store(&dir, "slot", &good).unwrap();
     for bad in ["not json", "[1, 2]", "42", ""] {
         assert_eq!(
-            code_of(store_save(&dir, "slot", bad)),
+            code_of(store(&dir, "slot", bad)),
             "invalid_content",
             "{bad:?}"
         );
@@ -211,7 +232,7 @@ fn read_reports_missing_and_corrupt_slots_by_name() {
 fn delete_removes_save_and_meta_then_reports_not_found() {
     let root = temp_root();
     let dir = saves_of(&root);
-    store_save(&dir, "removed", &sample_save("Removed", 1)).unwrap();
+    store(&dir, "removed", &sample_save("Removed", 1)).unwrap();
     assert!(dir.join("removed.meta.json").is_file());
     remove_save(&dir, "removed").unwrap();
     assert!(!dir.join("removed.save").exists());
@@ -243,7 +264,7 @@ fn escape_attempts_touch_nothing_on_disk() {
         huge.as_str(),
     ] {
         assert_eq!(
-            code_of(store_save(&dir, bad, &valid)),
+            code_of(store(&dir, bad, &valid)),
             "invalid_slot",
             "store {bad:?}"
         );
@@ -282,9 +303,9 @@ fn escape_attempts_touch_nothing_on_disk() {
 fn list_is_sorted_skips_hidden_and_damaged_slots() {
     let root = temp_root();
     let dir = saves_of(&root);
-    store_save(&dir, "c", &sample_save("C", 3)).unwrap();
-    store_save(&dir, "a", &sample_save("A", 1)).unwrap();
-    store_save(&dir, "b", &sample_save("B", 2)).unwrap();
+    store(&dir, "c", &sample_save("C", 3)).unwrap();
+    store(&dir, "a", &sample_save("A", 1)).unwrap();
+    store(&dir, "b", &sample_save("B", 2)).unwrap();
     // Hidden (underscore), not a valid slot id, and a damaged save without meta.
     fs::write(dir.join("_hidden.save"), sample_save("H", 9)).unwrap();
     fs::write(dir.join("Upper.save"), sample_save("U", 9)).unwrap();
@@ -292,10 +313,11 @@ fn list_is_sorted_skips_hidden_and_damaged_slots() {
     // Legacy save without meta: listed from the full save.
     fs::write(dir.join("old.save"), sample_save("Legacy", 5)).unwrap();
     // Corrupt meta: listed from the full save.
-    store_save(&dir, "e", &sample_save("E", 4)).unwrap();
+    store(&dir, "e", &sample_save("E", 4)).unwrap();
     fs::write(dir.join("e.meta.json"), "{").unwrap();
-    // Valid meta over a damaged save: listed from the meta, as in the web.
-    store_save(&dir, "f", &sample_save("F", 6)).unwrap();
+    // Valid header over a save changed under it: the header hash no longer matches, so the
+    // damaged save itself is read, and it is skipped. (The web would list it from the header.)
+    store(&dir, "f", &sample_save("F", 6)).unwrap();
     fs::write(dir.join("f.save"), "{ broken").unwrap();
 
     let slots: Vec<String> = list_entries(&dir)
@@ -303,7 +325,7 @@ fn list_is_sorted_skips_hidden_and_damaged_slots() {
         .into_iter()
         .map(|entry| entry.slot_id)
         .collect();
-    assert_eq!(slots, ["a", "b", "c", "e", "f", "old"]);
+    assert_eq!(slots, ["a", "b", "c", "e", "old"]);
     let old = list_entries(&dir)
         .unwrap()
         .into_iter()
@@ -331,8 +353,8 @@ fn list_of_missing_directory_is_empty() {
 fn restoring_a_slot_replaces_its_meta() {
     let root = temp_root();
     let dir = saves_of(&root);
-    store_save(&dir, "slot", &sample_save("Pierwsza", 1)).unwrap();
-    store_save(&dir, "slot", &sample_save("Druga", 2)).unwrap();
+    store(&dir, "slot", &sample_save("Pierwsza", 1)).unwrap();
+    store(&dir, "slot", &sample_save("Druga", 2)).unwrap();
     let entry = list_entries(&dir).unwrap().remove(0);
     assert_eq!(entry.meta.label, "Druga");
     assert_eq!(entry.meta.tura, 2);
@@ -344,10 +366,7 @@ fn failed_write_leaves_no_temp_file_and_reports_io() {
     let root = temp_root();
     let dir = saves_of(&root);
     fs::create_dir_all(dir.join("blok.save")).unwrap(); // a directory where the save file goes
-    assert_eq!(
-        code_of(store_save(&dir, "blok", &sample_save("B", 1))),
-        "io"
-    );
+    assert_eq!(code_of(store(&dir, "blok", &sample_save("B", 1))), "io");
     assert!(!dir.join("blok.save.tmp").exists());
     fs::remove_dir_all(root).unwrap();
 }
@@ -357,12 +376,9 @@ fn failed_write_keeps_the_previous_save_byte_for_byte() {
     let root = temp_root();
     let dir = saves_of(&root);
     let previous = sample_save("Previous", 1);
-    store_save(&dir, "slot", &previous).unwrap();
+    store(&dir, "slot", &previous).unwrap();
     fs::create_dir_all(dir.join("slot.save.tmp")).unwrap(); // a directory where the temporary file goes
-    assert_eq!(
-        code_of(store_save(&dir, "slot", &sample_save("Nowa", 2))),
-        "io"
-    );
+    assert_eq!(code_of(store(&dir, "slot", &sample_save("Nowa", 2))), "io");
     assert_eq!(
         fs::read(dir.join("slot.save")).unwrap(),
         previous.as_bytes()
@@ -401,7 +417,7 @@ fn last_played_points_only_at_an_existing_save() {
     let dir = saves_of(&root);
     assert_eq!(read_last_played(&dir), None);
     assert_eq!(code_of(store_last_played(&dir, "missing")), "not_found");
-    store_save(&dir, "ostatni", &sample_save("O", 1)).unwrap();
+    store(&dir, "ostatni", &sample_save("O", 1)).unwrap();
     store_last_played(&dir, "ostatni").unwrap();
     assert_eq!(read_last_played(&dir).as_deref(), Some("ostatni"));
     assert!(list_entries(&dir)
@@ -417,7 +433,7 @@ fn last_played_points_only_at_an_existing_save() {
 fn listing_dto_uses_the_frontend_field_names() {
     let root = temp_root();
     let dir = saves_of(&root);
-    store_save(&dir, "rzym", &sample_save("Rzym", 2)).unwrap();
+    store(&dir, "rzym", &sample_save("Rzym", 2)).unwrap();
     store_last_played(&dir, "rzym").unwrap();
     let value = serde_json::to_value(slots_dto(&dir).unwrap()).unwrap();
     assert_eq!(value["lastPlayed"], "rzym");
@@ -503,7 +519,7 @@ fn engine_save_round_trips_through_the_slot_files() {
 
     let root = temp_root();
     let dir = saves_of(&root);
-    let stored = store_save(&dir, "rzym", &text).expect("store the engine save");
+    let stored = store(&dir, "rzym", &text).expect("store the engine save");
     assert_eq!(stored.meta.seed, 13732, "seed of the port session");
     assert_eq!(stored.meta.map_size, "Standardowy");
     assert_eq!(stored.meta.civ_id, "rzymianie");
@@ -699,7 +715,7 @@ fn permission_denied_on_disk_when_the_saves_directory_is_read_only() {
         fs::remove_dir_all(root).unwrap();
         return;
     }
-    let result = store_save(&dir, "rzym", &sample_save("denied", 1));
+    let result = store(&dir, "rzym", &sample_save("denied", 1));
     fs::set_permissions(&dir, fs::Permissions::from_mode(0o700)).unwrap();
     let error = result.expect_err("a read-only saves directory refuses the save");
     assert_eq!(error.code, "permission_denied");
@@ -711,4 +727,198 @@ fn errors_serialize_with_code_and_message() {
     let value = serde_json::to_value(SaveSlotError::not_found("x")).unwrap();
     assert_eq!(value["code"], "not_found");
     assert!(value["message"].as_str().unwrap().contains("\"x\""));
+}
+
+#[test]
+fn label_is_trimmed_and_kept_in_the_header() {
+    let root = temp_root();
+    let dir = saves_of(&root);
+    let label = "Rzym \u{141}\u{f3}d\u{17a}";
+    let padded = format!("  {label}\n\t");
+    let dto = store_save(
+        &dir,
+        "rzym",
+        &sample_save("own", 1),
+        &padded,
+        FIXED_SAVED_AT,
+    )
+    .unwrap();
+    assert_eq!(dto.meta.label, label, "trimmed like the web `label.trim()`");
+    assert_eq!(list_entries(&dir).unwrap()[0].meta.label, label);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn invalid_label_or_time_is_refused_and_keeps_the_saved_slot() {
+    let root = temp_root();
+    let dir = saves_of(&root);
+    let original = sample_save("Original", 2);
+    store_save(&dir, "keep", &original, "Original", FIXED_SAVED_AT).unwrap();
+    let long = "a".repeat(LABEL_MAX_CHARS + 1);
+    let refused_labels = [long.as_str(), "two\nlines", "tab\there"];
+    for label in refused_labels {
+        assert_eq!(
+            code_of(store_save(
+                &dir,
+                "keep",
+                &sample_save("New", 3),
+                label,
+                FIXED_SAVED_AT
+            )),
+            "invalid_meta",
+            "{label:?}"
+        );
+    }
+    let refused_times = [
+        "",
+        "2026-12-24",
+        "2026-12-24 10:00:00.000Z",
+        "2026-12-24T10:00:00Z",
+        "2026-12-24T10:00:00.000+01:00",
+        "2026-02-30T10:00:00.000Z",
+        "2026-02-29T10:00:00.000Z",
+        "2026-13-01T10:00:00.000Z",
+        "2026-12-24T24:00:00.000Z",
+        "2026-12-24T10:60:00.000Z",
+        "2026-12-24T10:00:60.000Z",
+    ];
+    for saved_at in refused_times {
+        assert_eq!(
+            code_of(store_save(
+                &dir,
+                "keep",
+                &sample_save("New", 3),
+                "New",
+                saved_at
+            )),
+            "invalid_meta",
+            "{saved_at:?}"
+        );
+    }
+    // Refused before anything is written: the old save and its header are untouched.
+    assert_eq!(load_save(&dir, "keep").unwrap(), original);
+    let entry = list_entries(&dir).unwrap().remove(0);
+    assert_eq!(
+        (entry.meta.label.as_str(), entry.meta.tura),
+        ("Original", 2)
+    );
+    assert!(!dir.join("keep.save.tmp").exists());
+
+    // The exact limit is accepted, and so are leap days and the last second of a year.
+    let exact = "a".repeat(LABEL_MAX_CHARS);
+    assert!(store_save(&dir, "exact", &original, &exact, FIXED_SAVED_AT).is_ok());
+    for saved_at in [
+        "2028-02-29T23:59:59.999Z",
+        "2000-02-29T00:00:00.000Z",
+        "2026-12-31T23:59:59.999Z",
+    ] {
+        assert!(
+            store_save(&dir, "time", &original, "T", saved_at).is_ok(),
+            "{saved_at}"
+        );
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn missing_or_damaged_header_leaves_label_and_time_empty() {
+    let root = temp_root();
+    let dir = saves_of(&root);
+    // A save with no label or time in its own meta, as the port writes it.
+    let bare =
+        serde_json::json!({"state": {"turn": 6, "units": [{"id": 1}], "cities": []}}).to_string();
+    let damaged_headers = [None, Some("{ broken"), Some("{\"label\":\"Rzym\"}")];
+    for header in damaged_headers {
+        store_save(&dir, "bare", &bare, "Rzym", FIXED_SAVED_AT).unwrap();
+        if let Some(text) = header {
+            fs::write(dir.join("bare.meta.json"), text).unwrap();
+        } else {
+            fs::remove_file(dir.join("bare.meta.json")).unwrap();
+        }
+        let entry = list_entries(&dir).unwrap().remove(0);
+        assert_eq!(
+            (entry.meta.label.as_str(), entry.meta.saved_at.as_str()),
+            ("", ""),
+            "{header:?}"
+        );
+        assert_eq!(
+            (entry.meta.tura, entry.meta.units_count),
+            (6, 1),
+            "{header:?}"
+        );
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_header_of_another_save_is_never_shown() {
+    let root = temp_root();
+    let dir = saves_of(&root);
+    let next = serde_json::json!({"state": {"turn": 9, "units": [], "cities": []}}).to_string();
+
+    // Failure after the save write and before the header write: the old header stays on disk.
+    store_save(
+        &dir,
+        "slot",
+        &sample_save("Alfa", 1),
+        "Alfa",
+        FIXED_SAVED_AT,
+    )
+    .unwrap();
+    write_atomic(&save_path(&dir, "slot").unwrap(), next.as_bytes(), "test").unwrap();
+    assert!(
+        dir.join("slot.meta.json").is_file(),
+        "the old header is still there"
+    );
+    let entry = list_entries(&dir).unwrap().remove(0);
+    assert_eq!(
+        entry.meta.label, "",
+        "the label of the other save is not shown"
+    );
+    assert_eq!((entry.meta.tura, entry.meta.saved_at.as_str()), (9, ""));
+
+    // Failure in the header write itself: a directory where the temporary header goes.
+    store_save(
+        &dir,
+        "slot",
+        &sample_save("Alfa", 1),
+        "Alfa",
+        FIXED_SAVED_AT,
+    )
+    .unwrap();
+    fs::create_dir_all(dir.join("slot.meta.json.tmp")).unwrap();
+    let stored = store_save(&dir, "slot", &next, "Beta", "2026-12-24T11:00:00.000Z");
+    assert!(stored.is_ok(), "the save itself is stored");
+    assert_eq!(load_save(&dir, "slot").unwrap(), next);
+    let entry = list_entries(&dir).unwrap().remove(0);
+    assert_eq!((entry.meta.label.as_str(), entry.meta.tura), ("", 9));
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn end_to_end_allocate_write_list_and_reopen() {
+    let root = temp_root();
+    let label = "Rzym \u{141}\u{f3}d\u{17a} 1";
+    let slot = allocate_slot_id(&saves_of(&root), label, 1_800_000_000_000).unwrap();
+    assert!(slot.starts_with("rzym-"), "{slot}");
+    let content = serde_json::json!({
+        "state": {"turn": 5, "units": [{"id": 1}], "cities": [{"id": 1}]}
+    })
+    .to_string();
+    let written = store_save(&saves_of(&root), &slot, &content, label, FIXED_SAVED_AT).unwrap();
+    assert_eq!(written.slot_id, slot);
+
+    // Listed right away, then again after the directory is opened afresh.
+    for round in ["first listing", "after reopening"] {
+        let dir = saves_of(&root);
+        let dto = slots_dto(&dir).unwrap();
+        assert_eq!(dto.slots.len(), 1, "{round}");
+        let entry = &dto.slots[0];
+        assert_eq!(entry.slot_id, slot, "{round}");
+        assert_eq!(entry.meta.label, label, "{round}");
+        assert_eq!(entry.meta.saved_at, FIXED_SAVED_AT, "{round}");
+        assert_eq!((entry.meta.tura, entry.meta.units_count), (5, 1), "{round}");
+        assert_eq!(load_save(&dir, &slot).unwrap(), content, "{round}");
+    }
+    fs::remove_dir_all(root).unwrap();
 }

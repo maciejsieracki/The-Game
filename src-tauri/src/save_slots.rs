@@ -8,7 +8,8 @@
 //!
 //! Layout inside `<app data dir>/saves/`:
 //! - `<slot>.save`      the save text, stored byte for byte as the engine produced it;
-//! - `<slot>.meta.json` the slot meta header (web `SaveSlotMeta`, `save.ts:194`);
+//! - `<slot>.meta.json` the slot meta header (web `SaveSlotMeta`, `save.ts:194`), with the
+//!   label and time given by the frontend and the hash of the save text it describes;
 //! - `_last-played`     id of the last played slot, plain text.
 //!
 //! A slot exists when its `.save` file exists. Names starting with `_` are not slots
@@ -33,13 +34,16 @@ pub const MAIN_WINDOW: &str = "main";
 const SLUG_MAX_LEN: usize = 40;
 /// Longest accepted slot id: slug, `-` and a base-36 timestamp.
 const SLOT_MAX_LEN: usize = 64;
+/// Longest accepted save label, in characters. The web has no limit; the shell refuses a
+/// longer label instead of cutting the player's text.
+const LABEL_MAX_CHARS: usize = 120;
 const SAVE_SUFFIX: &str = ".save";
 const META_SUFFIX: &str = ".meta.json";
 const LAST_PLAYED_FILE: &str = "_last-played";
 
 /// Error returned to the frontend by the save commands.
 ///
-/// `code`: `invalid_slot`, `not_found`, `corrupt`, `invalid_content`,
+/// `code`: `invalid_slot`, `not_found`, `corrupt`, `invalid_content`, `invalid_meta`,
 /// `forbidden_window`, `permission_denied` or `io`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct SaveSlotError {
@@ -104,6 +108,17 @@ pub struct SaveSlotMetaDto {
     pub meta: SaveSlotMeta,
 }
 
+/// On-disk slot header (`<slot>.meta.json`): the meta plus the hash of the save text it was
+/// written for. A header whose hash does not match the save on disk is stale and is not used,
+/// so a failure between the save write and the header write never shows another save's label.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct MetaFile {
+    #[serde(flatten)]
+    meta: SaveSlotMeta,
+    content_hash: String,
+}
+
 /// Web `FSA_SLOT_PREFIX` (`save.ts:163`): the slot id prefix of disk saves.
 pub const DISK_SLOT_PREFIX: &str = "fsa:";
 
@@ -139,6 +154,81 @@ fn is_js_space(c: char) -> bool {
 
 fn js_trim(text: &str) -> &str {
     text.trim_matches(is_js_space)
+}
+
+/// Label as the web stores it (`buildSaveSlotMeta`, `save.ts:250`): trimmed. Too long or
+/// containing control characters is refused, before anything is written.
+fn checked_label(label: &str) -> Result<String, SaveSlotError> {
+    let trimmed = js_trim(label);
+    if trimmed.chars().count() > LABEL_MAX_CHARS || trimmed.chars().any(char::is_control) {
+        return Err(SaveSlotError::new(
+            "invalid_meta",
+            format!(
+                "save label must be at most {LABEL_MAX_CHARS} characters without control characters"
+            ),
+        ));
+    }
+    Ok(trimmed.to_owned())
+}
+
+fn days_in_month(year: u32, month: u32) -> u32 {
+    match month {
+        2 if year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400)) => {
+            29
+        }
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    }
+}
+
+/// Accepts only the form the web writes with `new Date().toISOString()`:
+/// `YYYY-MM-DDTHH:MM:SS.mmmZ` (24 characters), with a real calendar date and time.
+fn checked_saved_at(saved_at: &str) -> Result<(), SaveSlotError> {
+    let bytes = saved_at.as_bytes();
+    let shape_ok = bytes.len() == 24
+        && bytes.iter().enumerate().all(|(index, &byte)| match index {
+            4 | 7 => byte == b'-',
+            10 => byte == b'T',
+            13 | 16 => byte == b':',
+            19 => byte == b'.',
+            23 => byte == b'Z',
+            _ => byte.is_ascii_digit(),
+        });
+    // The shape check makes every byte ASCII, so the slices below sit on character boundaries.
+    let number = |range: std::ops::Range<usize>| -> u32 {
+        saved_at
+            .get(range)
+            .and_then(|text| text.parse().ok())
+            .unwrap_or(0)
+    };
+    let (year, month, day) = (number(0..4), number(5..7), number(8..10));
+    let (hour, minute, second) = (number(11..13), number(14..16), number(17..19));
+    let valid = shape_ok
+        && (1..=12).contains(&month)
+        && (1..=days_in_month(year, month)).contains(&day)
+        && hour <= 23
+        && minute <= 59
+        && second <= 59;
+    if valid {
+        Ok(())
+    } else {
+        Err(SaveSlotError::new(
+            "invalid_meta",
+            "save time must be an ISO UTC time such as 2026-12-24T10:00:00.000Z",
+        ))
+    }
+}
+
+/// FNV-1a over the bytes, with the length, as text. It only tells a header written for other
+/// save text apart from this one; it is not a security check.
+fn content_hash(bytes: &[u8]) -> String {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for &byte in bytes {
+        hash ^= u64::from(byte);
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    format!("{hash:016x}-{}", bytes.len())
 }
 
 /// Accepts only a plain slot id: `[a-z0-9-]`, 1..=64 bytes, not a Windows reserved
@@ -342,14 +432,16 @@ fn write_atomic(path: &Path, bytes: &[u8], context: &str) -> Result<(), SaveSlot
     })
 }
 
-fn read_text(path: &Path, slot: &str) -> Result<String, SaveSlotError> {
+fn read_bytes(path: &Path, slot: &str) -> Result<Vec<u8>, SaveSlotError> {
     match fs::read(path) {
-        Ok(bytes) => {
-            String::from_utf8(bytes).map_err(|_| SaveSlotError::corrupt(slot, "not UTF-8"))
-        }
+        Ok(bytes) => Ok(bytes),
         Err(error) if error.kind() == ErrorKind::NotFound => Err(SaveSlotError::not_found(slot)),
         Err(error) => Err(SaveSlotError::io("cannot read save", error)),
     }
+}
+
+fn to_text(bytes: Vec<u8>, slot: &str) -> Result<String, SaveSlotError> {
+    String::from_utf8(bytes).map_err(|_| SaveSlotError::corrupt(slot, "not UTF-8"))
 }
 
 /// Parses a save text; anything that is not a JSON object is corrupt.
@@ -361,16 +453,33 @@ fn parse_save(text: &str, slot: &str) -> Result<Value, SaveSlotError> {
     }
 }
 
-fn write_meta(dir: &Path, slot: &str, meta: &SaveSlotMeta) -> Result<(), SaveSlotError> {
-    let json = serde_json::to_vec(meta)
+fn write_meta(
+    dir: &Path,
+    slot: &str,
+    meta: &SaveSlotMeta,
+    content_hash: String,
+) -> Result<(), SaveSlotError> {
+    let file = MetaFile {
+        meta: meta.clone(),
+        content_hash,
+    };
+    let json = serde_json::to_vec(&file)
         .map_err(|error| SaveSlotError::new("io", format!("cannot serialize meta: {error}")))?;
     write_atomic(&meta_path(dir, slot)?, &json, "cannot write save meta")
 }
 
-/// Stores a save: the text unchanged, then its meta header. A failed meta write is
-/// not an error for the save (web `saveToLocal`, `save.ts:810`): the stale meta is
-/// removed, so the list reads the new save instead.
-pub fn store_save(dir: &Path, slot: &str, content: &str) -> Result<SaveSlotMetaDto, SaveSlotError> {
+/// Stores a save: the text unchanged, then its meta header with the label and the time the
+/// caller gives (web `buildSaveSlotMeta`, `save.ts:250`; the engine does not carry either).
+/// The label and the time are checked before anything is written. A failed meta write is
+/// not an error for the save (web `saveToLocal`, `save.ts:810`): the stale meta is removed,
+/// and a header that is left over is ignored by the list because its hash does not match.
+pub fn store_save(
+    dir: &Path,
+    slot: &str,
+    content: &str,
+    label: &str,
+    saved_at: &str,
+) -> Result<SaveSlotMetaDto, SaveSlotError> {
     let path = save_path(dir, slot)?;
     let value = serde_json::from_str::<Value>(content)
         .ok()
@@ -378,9 +487,13 @@ pub fn store_save(dir: &Path, slot: &str, content: &str) -> Result<SaveSlotMetaD
         .ok_or_else(|| {
             SaveSlotError::new("invalid_content", "save content is not a JSON object")
         })?;
+    let label = checked_label(label)?;
+    checked_saved_at(saved_at)?;
     write_atomic(&path, content.as_bytes(), "cannot write save")?;
-    let meta = derive_meta(&value);
-    if let Err(error) = write_meta(dir, slot, &meta) {
+    let mut meta = derive_meta(&value);
+    meta.label = label;
+    meta.saved_at = saved_at.to_owned();
+    if let Err(error) = write_meta(dir, slot, &meta, content_hash(content.as_bytes())) {
         log::warn!("save meta for slot {slot} not written: {}", error.message);
         let _ = fs::remove_file(meta_path(dir, slot)?);
     }
@@ -393,7 +506,7 @@ pub fn store_save(dir: &Path, slot: &str, content: &str) -> Result<SaveSlotMetaD
 /// Returns the save text exactly as stored. Missing slot → `not_found`; a file that
 /// is not a JSON object → `corrupt`.
 pub fn load_save(dir: &Path, slot: &str) -> Result<String, SaveSlotError> {
-    let text = read_text(&save_path(dir, slot)?, slot)?;
+    let text = to_text(read_bytes(&save_path(dir, slot)?, slot)?, slot)?;
     parse_save(&text, slot)?;
     Ok(text)
 }
@@ -417,9 +530,9 @@ pub fn remove_save(dir: &Path, slot: &str) -> Result<(), SaveSlotError> {
     }
 }
 
-/// Reads the meta header; a missing or corrupt header is `None` (the caller then reads
-/// the full save).
-fn read_meta(dir: &Path, slot: &str) -> Option<SaveSlotMeta> {
+/// Reads the meta header of a slot whose save hashes to `content_hash`. A missing, corrupt or
+/// stale header (written for other save text) is `None`; the caller then reads the full save.
+fn read_meta(dir: &Path, slot: &str, content_hash: &str) -> Option<SaveSlotMeta> {
     let path = meta_path(dir, slot).ok()?;
     let text = match fs::read_to_string(&path) {
         Ok(text) => text,
@@ -429,8 +542,15 @@ fn read_meta(dir: &Path, slot: &str) -> Option<SaveSlotMeta> {
             return None;
         }
     };
-    match serde_json::from_str::<SaveSlotMeta>(&text) {
-        Ok(meta) => Some(meta),
+    match serde_json::from_str::<MetaFile>(&text) {
+        Ok(file) if file.content_hash == content_hash => Some(file.meta),
+        Ok(_) => {
+            log::warn!(
+                "save meta {} does not match its save; ignored",
+                path.display()
+            );
+            None
+        }
         Err(error) => {
             log::warn!("save meta {} is corrupt: {error}", path.display());
             None
@@ -438,15 +558,17 @@ fn read_meta(dir: &Path, slot: &str) -> Option<SaveSlotMeta> {
     }
 }
 
+/// One slot for the list. A valid header is used as it is; otherwise the full save gives the
+/// meta, with the label and the time taken from the save as the web does (`save.ts:250`).
 fn entry_for(dir: &Path, slot: &str) -> Result<SaveSlotMetaDto, SaveSlotError> {
-    if let Some(meta) = read_meta(dir, slot) {
+    let bytes = read_bytes(&save_path(dir, slot)?, slot)?;
+    if let Some(meta) = read_meta(dir, slot, &content_hash(&bytes)) {
         return Ok(SaveSlotMetaDto {
             slot_id: slot.to_owned(),
             meta,
         });
     }
-    let text = read_text(&save_path(dir, slot)?, slot)?;
-    let value = parse_save(&text, slot)?;
+    let value = parse_save(&to_text(bytes, slot)?, slot)?;
     Ok(SaveSlotMetaDto {
         slot_id: slot.to_owned(),
         meta: derive_meta(&value),
@@ -556,16 +678,19 @@ pub fn list_saves<R: Runtime>(
     slots_dto(&saves_dir(&app)?)
 }
 
-/// Stores the save text in a slot; returns the new meta header.
+/// Stores the save text in a slot with its label and time (ISO UTC, given by the frontend as
+/// the web does); returns the new meta header.
 #[tauri::command]
 pub fn write_save<R: Runtime>(
     app: AppHandle<R>,
     window: Webview<R>,
     slot: String,
     content: String,
+    label: String,
+    saved_at: String,
 ) -> Result<SaveSlotMetaDto, SaveSlotError> {
     ensure_main_window(window.label())?;
-    store_save(&saves_dir(&app)?, &slot, &content)
+    store_save(&saves_dir(&app)?, &slot, &content, &label, &saved_at)
 }
 
 /// Returns the save text of a slot, byte for byte as stored.

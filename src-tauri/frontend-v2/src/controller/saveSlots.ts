@@ -31,8 +31,12 @@ export interface SaveSlotsService {
 /** Full service of the Tauri shell: also writes, reads and remembers the last played slot. */
 export interface SaveSlotsStorage extends SaveSlotsService {
   readonly source: 'TAURI';
-  /** Stores the save text in a slot (`write_save`); returns the new meta header. */
-  write(slot: SlotId, content: string): Promise<SaveSlotMetaDto>;
+  /**
+   * Stores the save text in a slot with its label (`write_save`); the time of the save is the
+   * injected clock's `toISOString()`, as the web takes it from `new Date()` (`main.ts:37183`).
+   * Returns the new meta header.
+   */
+  write(slot: SlotId, content: string, label: string): Promise<SaveSlotMetaDto>;
   /** Returns the save text of a slot exactly as stored (`read_save`). */
   read(slot: SlotId): Promise<string>;
   /** Remembers the last played slot (`set_last_played`); the slot must hold a save. */
@@ -70,6 +74,7 @@ const ERROR_KEYS = new Map<string, string>([
   ['not_found', 'err-save-slots-not-found'],
   ['corrupt', 'err-save-slots-corrupt'],
   ['invalid_content', 'err-save-slots-invalid-content'],
+  ['invalid_meta', 'err-save-slots-invalid-meta'],
   ['forbidden_window', 'err-save-slots-forbidden-window'],
   ['permission_denied', 'err-save-slots-permission-denied'],
   ['io', 'err-save-slots-io'],
@@ -154,9 +159,13 @@ function decodeNewSlotId(value: unknown): SlotId {
 /**
  * Save slots through the Tauri commands of `save_slots.rs`. Every reply is checked before it
  * reaches the UI; a failed command rejects with a `LocalizedError` (player text by error code).
- * Save text goes to the shell and comes back unchanged.
+ * Save text goes to the shell and comes back unchanged. `now` supplies the save time (tests
+ * inject a fixed clock); `write` sends it as `savedAt`.
  */
-export function createTauriSaveSlotsService(transport: Pick<Transport, 'invoke'>): SaveSlotsStorage {
+export function createTauriSaveSlotsService(
+  transport: Pick<Transport, 'invoke'>,
+  now: () => Date = () => new Date(),
+): SaveSlotsStorage {
   const call = async (command: string, args: Readonly<Record<string, unknown>>): Promise<unknown> => {
     try {
       return await transport.invoke<unknown>(command, args);
@@ -175,8 +184,9 @@ export function createTauriSaveSlotsService(transport: Pick<Transport, 'invoke'>
     async allocateSlotId(label) {
       return decodeNewSlotId(await call(ALLOCATE_COMMAND, { label }));
     },
-    async write(slot, content) {
-      return decodeSlotMeta(await call(WRITE_COMMAND, { slot, content }), 'write');
+    async write(slot, content, label) {
+      const savedAt = now().toISOString();
+      return decodeSlotMeta(await call(WRITE_COMMAND, { slot, content, label, savedAt }), 'write');
     },
     async read(slot) {
       return asText(await call(READ_COMMAND, { slot }), 'read');
