@@ -162,6 +162,18 @@ test('threshold: one warning per test over the threshold, none for the others', 
   assert.ok(warnings[0].startsWith('::warning title=gpu3d test over threshold::gpu3d::x::slow took 31.0 s'));
 });
 
+test('threshold: an interrupted test over the threshold is warned with a lower bound ">="', () => {
+  const an = analizuj([
+    rec(0, 'running 2 tests'),
+    rec(1000, 'test gpu3d::x::fast ... ok'),
+    rec(2000, 'test gpu3d::x::cut ... '),
+    rec(40000, 'stderr: adapter line'),
+  ]);
+  const { warnings } = raport(an, { progS: 30 });
+  assert.equal(warnings.length, 1, warnings.join('\n'));
+  assert.ok(warnings[0].includes('gpu3d::x::cut took >= '), warnings[0]);
+});
+
 test('job time budget: warning only below 10 minutes left', () => {
   const an = analizuj([rec(0, 'running 1 tests'), rec(1000, 'test t ... ok')]);
   const budget = (w) => w.startsWith('::warning title=gpu3d job time budget::');

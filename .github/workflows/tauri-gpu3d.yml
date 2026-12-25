@@ -153,6 +153,13 @@ jobs:
         id: rust
         uses: dtolnay/rust-toolchain@1.100.1
 
+      # The timing stage (tools/gpu3d-czasy.mjs) runs on node, so node is pinned
+      # like in bridge-contract.yml and msrv.yml instead of relying on the runner image.
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Tests (feature gpu3d, serial, REQUIRE_GPU=1)
         env:
           REQUIRE_GPU: "1"

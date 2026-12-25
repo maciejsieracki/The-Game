@@ -232,7 +232,7 @@ export function raport(an, opts = {}) {
   for (const t of all) {
     if (t.durS > progS) {
       warnings.push(
-        `::warning title=gpu3d test over threshold::${t.name} took ${fmtS(t.durS)} s (threshold ${progS} s, status ${t.status})`,
+        `::warning title=gpu3d test over threshold::${t.name} took ${t.lowerBound ? '>= ' : ''}${fmtS(t.durS)} s (threshold ${progS} s, status ${t.status})`,
       );
     }
   }
