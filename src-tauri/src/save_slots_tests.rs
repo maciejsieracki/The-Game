@@ -356,7 +356,7 @@ fn failed_write_leaves_no_temp_file_and_reports_io() {
 fn failed_write_keeps_the_previous_save_byte_for_byte() {
     let root = temp_root();
     let dir = saves_of(&root);
-    let previous = sample_save("Poprzedni", 1);
+    let previous = sample_save("Previous", 1);
     store_save(&dir, "slot", &previous).unwrap();
     fs::create_dir_all(dir.join("slot.save.tmp")).unwrap(); // a directory where the temporary file goes
     assert_eq!(
@@ -634,6 +634,9 @@ fn refused_arm(source: &str) -> &str {
 /// Structural check of the 3D window guard (it runs only with the `gpu3d` feature, so the
 /// test reads its source): the page window's refusal must reject the call, never pass it on.
 /// `call_of` alone does not cover this; the arm itself is what keeps the page out.
+/// Limitation: the test matches source text. Moving the arm into a helper function would
+/// pass it while the behaviour changes; the only check of the real behaviour is the manual
+/// mutation (`next(invoke)` in the refused arm) recorded in the report.
 #[test]
 fn guard_rejects_the_panel_page_on_any_command_but_its_own() {
     let source = include_str!("gpu3d/panel_window.rs");
