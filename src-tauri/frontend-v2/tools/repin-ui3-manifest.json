@@ -948,8 +948,8 @@
       "path": "src/ui/newGameFlow.ts",
       "src": "gra/src/ui/newGameFlow.ts",
       "class": "PD",
-      "sha256": "246db77ea73f2549220330d5b63eb4fa0a28cade3348f5befbaf1739d728694b",
-      "bytes": 144087,
+      "sha256": "e5a5a1fa371f08075ceea0b44fe2a40947cdae5253d9259acae4f8e9b64f467d",
+      "bytes": 143605,
       "webSha256": "0ecaba855a19197d0b42ba60c0c1b5002ed0da35e8137c2e0a0aca910e67054c",
       "webBytes": 124356,
       "web86": "86d510c667268880414d693532ca012c9310589e",
@@ -957,7 +957,7 @@
       "portBase": "dde5e90348c6d85d5530888bac4f68c939689c6c",
       "portBaseSha256": "98441768e3fc000c6951078596288e157682b8931b2464665246667da28db74c",
       "note": "port DOM P5.7 r2/UI-2-F; UI-3-B: ustawienie auto_build_enabled + NewGameParams.autoBuildEnabled (wiersz z StaticCatalogDto.uiParams; dane Rust = P6, ZAŁOŻENIE U3B-Z4); R-CLAUDE-BUILD-PORZADKI-B-20261220: onlyPort = adaptacje portu po 9b4c95329 (CIV3-08 ścieżka Start Rust: async prepare/retry/Wróć, hot-seat niedostępny w kontrakcie Rust, dane katalogu z newGameQueries; CIV1-A/B: el() z typami przycisków, textContent/escHtml dla danych z Rust) — nie zmiana weba ; R-CLAUDE-KOLORHEX-B-20261220: walidacja kolorHex przez ./kolorHex (safeKolorHex) ; R-CLAUDE-I18N-TEKSTY-UI-A-20261222: onlyPort/onlyWeb = teksty kreatora przez t() i locales/*/newgame.ftl (PL dosłownie jak w webie; dane uiParams tłumaczone tylko przy wyświetlaniu, data.ftl) — nie zmiana weba R-CLAUDE-D5-I18N-MANIFEST-2-20261223: newGameFlow.ts ma znacznik nakładki (// i18n-overlay): sha256/bytes = postać odwrócona (pinnedBytes, t() → tekst PL z locales/pl); onlyPort przeliczony po odwróceniu (N1 r5 (obrona r1): 620 linii netto = 630 wpisów (467 onlyPort + 163 odziedziczone) minus 2×5 par +/− o tej samej treści; metoda: dla każdej treści wpisu pary = min(liczba „+”, liczba „−”), netto = wpisy − 2×pary; wartość 697 z manifestu bazowego nie była bramkowana i nie jest tu używana); onlyPortCount jawny. R-CLAUDE-D5-I18N-MANIFEST-2-20261223 r2 (K3): onlyPortKlasa — klasa dla każdej z 467 linii onlyPort (ta sama kolejność); onlyPortUzasadnienia — konkretny powód dla każdej użytej klasy; klasy RZ-* to kandydaci do rejestru (ustalenia FC 1 i 2). | R-CLAUDE-D5-I18N-TEKSTY-SILNIK r2: klasa I18N-DANE-CYWILIZACJI (tłumaczenie nazw/stylów/jednostek cywilizacji po stronie UI). | R-CLAUDE-D5-I18N-TEKSTY-SILNIK r3: klasa I18N-TEKSTY-SILNIKA (stałe teksty silnika przez dataText; onlyPortUzasadnienia). | R-CLAUDE-D5-REPIN-UI3B-37-20261224 r2 (K4): ponowny zapis prefs po przeliczeniu udziału lądu w zmianie typu świata (9 linii onlyPort: ADAPT-zapis-prefs-po-sync 5, KOMENT 2, STRUKT 2); sha256/bytes po pinnedBytes. | R-CLAUDE-R3D-D2-NOWA-GRA-BLAD-EKRAN-20261224: wznowienie kreatora po nieudanym starcie (52 linii onlyPort: STRUKT-nawiasy-puste 6, KOMENT-komentarze 4, ADAPT-wznowienie-po-bledzie 42). | R-CLAUDE-D4-LIMITY-KREATORA-20261224 (runda 2): limity kreatora (pozycja 28): klasa D4-LIMITY-KREATORA dla nowego kodu limitów; komentarze KOMENT-komentarze, puste linie STRUKT-nawiasy-puste; sha256/bytes po pinnedBytes.",
-      "onlyPortCount": 597,
+      "onlyPortCount": 588,
       "onlyPort": [
         [
           "+",
@@ -1102,10 +1102,6 @@
         [
           "+",
           "  }"
-        ],
-        [
-          "+",
-          "    }"
         ],
         [
           "+",
@@ -3233,30 +3229,6 @@
         ],
         [
           "+",
-          "    // The parameters were built from the snapshot of the input at draw time; if the settings moved since, redraw."
-        ],
-        [
-          "+",
-          "    if (installedQueryKey !== null && installedQueryKey !== JSON.stringify(currentQueryInput())) {"
-        ],
-        [
-          "+",
-          "      render();"
-        ],
-        [
-          "+",
-          "      return;"
-        ],
-        [
-          "+",
-          "/** Key of the query input the installed snapshot answers; `null` = no snapshot (no prepareQueries). */"
-        ],
-        [
-          "+",
-          "let installedQueryKey: string | null = null;"
-        ],
-        [
-          "+",
           "/** Rounds of \"prepare, sync menus and land share, prepare again if the input moved\" before giving up. */"
         ],
         [
@@ -3270,10 +3242,6 @@
         [
           "+",
           "    civTypesCount: Number.isFinite(civCount) ? civCount : undefined,"
-        ],
-        [
-          "+",
-          "    installedQueryKey = null;"
         ],
         [
           "+",
@@ -3332,10 +3300,6 @@
           "        provider = await prepare(requested);"
         ],
         [
-          "+",
-          "      installedQueryKey = JSON.stringify(requested);"
-        ],
-        [
           "−",
           "    cityStatesCount: clampMiastaPanstwaCount("
         ],
@@ -3366,7 +3330,6 @@
         "STRUKT-nawiasy-puste",
         "STRUKT-nawiasy-puste",
         "IMP-importy",
-        "STRUKT-nawiasy-puste",
         "STRUKT-nawiasy-puste",
         "STRUKT-nawiasy-puste",
         "STRUKT-nawiasy-puste",
@@ -3921,19 +3884,11 @@
         "D4-LIMITY-KREATORA",
         "D4-LIMITY-KREATORA",
         "D4-LIMITY-KREATORA",
-        "KOMENT-komentarze",
-        "D4-LIMITY-KREATORA",
-        "KOMENT-komentarze",
-        "D4-LIMITY-KREATORA",
-        "D4-LIMITY-KREATORA",
-        "D4-LIMITY-KREATORA",
-        "D4-LIMITY-KREATORA",
         "D4-LIMITY-KREATORA",
         "D4-LIMITY-KREATORA",
         "KOMENT-komentarze",
         "KOMENT-komentarze",
         "KOMENT-komentarze",
-        "D4-LIMITY-KREATORA",
         "D4-LIMITY-KREATORA",
         "D4-LIMITY-KREATORA",
         "D4-LIMITY-KREATORA",
@@ -3980,7 +3935,7 @@
         "D4-LIMITY-KREATORA": "R-CLAUDE-D4-LIMITY-KREATORA-20261224 (runda 2): limity kreatora nowej gry (pozycja 28, decyzja wlasciciela 2026-12-23/24, zapas 0,90). Port liczy zapytanie o limity przez silnik, obniza wybor ponad limit i ponawia zapytanie przy zmianie ustawien. Odstepstwo od webu zatwierdzone przez wlasciciela."
       },
       "odziedziczoneCount": 163,
-      "wylaczeniaRazem": 760,
+      "wylaczeniaRazem": 751,
       "odziedziczoneKlasy": {
         "KOMENT-komentarz-portu": 19,
         "STRUKT-nawiasy-puste": 10,

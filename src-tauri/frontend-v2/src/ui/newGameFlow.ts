@@ -2500,11 +2500,6 @@ function renderGenStep(host: HTMLElement): void {
   start.disabled = startSubmitted || !!cfg?.startBlockedReason;
   start.addEventListener('click', () => {
     if (startSubmitted || !cfg || cfg.startBlockedReason) return;
-    // The parameters were built from the snapshot of the input at draw time; if the settings moved since, redraw.
-    if (installedQueryKey !== null && installedQueryKey !== JSON.stringify(currentQueryInput())) {
-      render();
-      return;
-    }
     startSubmitted = true;
     start.disabled = true;
     void cfg.onStart(p);
@@ -2535,8 +2530,6 @@ function appendMenuBackButton(parent: HTMLElement, className = 'hdr-menu-back'):
 }
 
 let renderGeneration = 0;
-/** Key of the query input the installed snapshot answers; `null` = no snapshot (no prepareQueries). */
-let installedQueryKey: string | null = null;
 /** Rounds of "prepare, sync menus and land share, prepare again if the input moved" before giving up. */
 const MAX_QUERY_SNAPSHOT_ROUNDS = 4;
 
@@ -2579,7 +2572,6 @@ function render(): void {
   if (rootEl === null) return;
   const prepare = cfg?.prepareQueries;
   if (!prepare) {
-    installedQueryKey = null;
     renderReady();
     return;
   }
@@ -2608,7 +2600,6 @@ function render(): void {
         requested = synchronized;
         provider = await prepare(requested);
       }
-      installedQueryKey = JSON.stringify(requested);
       renderReady();
     } catch (error) {
       if (generation !== renderGeneration || rootEl === null) return;

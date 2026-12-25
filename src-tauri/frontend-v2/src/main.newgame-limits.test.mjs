@@ -155,7 +155,7 @@ test('a start that failed and returns to the wizard sends the same limited pair 
   assert.equal(second.cityStatesCount, 4);
 });
 
-test('a map-size change and a manual civilization choice are lowered to the limit before the start', async () => {
+test('a map-size change lowers the civilization choice to the limit; a manual choice below the limit is kept', async () => {
   const app = await bootMain({ realWizard: true });
   test.after(() => app.cleanup());
   // Standard map (no limit) with 20% land: the first answer has no cap; then the map becomes Malenki (two arrows left).
@@ -176,4 +176,24 @@ test('a map-size change and a manual civilization choice are lowered to the limi
   const sent = await startGame(app);
   assert.equal(sent.civTypesCount, 2);
   assert.equal(sent.cityStatesCount, 3);
+});
+
+test('a fast Dalej empties the step before the limits reload, so no stale control is left to send a pair over the limit', async () => {
+  const app = await bootMain({ realWizard: true });
+  test.after(() => app.cleanup());
+  // Maly, kontynenty, 20%: the limit is civ 6 / city-states 4 (the first test shows the same values from the preferences).
+  seedPrefs(app, { size: 'Mały', world: 'Kontynenty', landPercent: 20 }); // i18n-allow: game data label of the map-size menu
+  await openSettings(app);
+  // The settings step's own button starts the reload. render() empties the step synchronously, before the async
+  // prepare, so right after the click no settings row and no button of the previous step is in the DOM.
+  nextButton(app).click();
+  assert.ok(app.$('.v2-new-game-loading'), 'the reload is shown at once');
+  assert.equal(app.$$('.civ-newgame .srow').length, 0, 'no settings row of the old step remains');
+  assert.equal(nextButton(app), null, 'no Dalej of the old step remains');
+  await app.until('generation step after the reload', () => wizardButton(app, pl('ng-create-session')));
+  wizardButton(app, pl('ng-create-session')).click();
+  await app.until('create_session sent', () => sentParams(app).length > 0);
+  const [sent] = sentParams(app);
+  assert.equal(sent.civTypesCount, 6);
+  assert.equal(sent.cityStatesCount, 4);
 });

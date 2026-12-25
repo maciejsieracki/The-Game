@@ -19,7 +19,15 @@ const LIMITS_JSON: &str = include_str!("../data/new-game-limits.json");
 /// so that a mutation of the threshold in the engine is visible.
 const SHARE_THRESHOLD_DECISION: f64 = 0.90;
 const MEASURED_SIZES: [&str; 2] = ["Malenki", "Mały"]; // i18n-allow: game data labels of the map-size menu
-const OUTSIDE_SIZES: [&str; 3] = ["Standardowy", "Duży", "Ogromny"]; // i18n-allow: game data labels of the map-size menu
+const OUTSIDE_SIZES: [&str; 4] = ["Standardowy", "Duży", "Ogromny", "Super Huge"]; // i18n-allow: game data labels of the map-size menu
+const ALL_SIZES: [&str; 6] = [
+    "Malenki",
+    "Mały",
+    "Standardowy",
+    "Duży",
+    "Ogromny",
+    "Super Huge",
+]; // i18n-allow: game data labels of the map-size menu
 const MEASURED_WORLDS: [(WorldType, &str); 2] = [
     (WorldType::Continents, "kontynenty"), // i18n-allow: game data label (measurement key)
     (WorldType::Islands, "wyspy"),         // i18n-allow: game data label (measurement key)
@@ -204,10 +212,12 @@ fn d4_limits_outside_measurement_menu_unchanged() {
             assert_eq!(limits::city_states_max(size, world, 20, 8), None, "{size}");
         }
     }
-    for world in [WorldType::Pangea, WorldType::Earth] {
-        assert_eq!(limits::civ_types_max("Malenki", world, 20), None);
-        assert_eq!(limits::city_states_max("Malenki", world, 20, 8), None);
-        assert_eq!(limits::measured_scope("Malenki", world), None);
+    for size in ALL_SIZES {
+        for world in [WorldType::Pangea, WorldType::Earth] {
+            assert_eq!(limits::civ_types_max(size, world, 20), None, "{size}");
+            assert_eq!(limits::city_states_max(size, world, 20, 8), None, "{size}");
+            assert_eq!(limits::measured_scope(size, world), None, "{size}");
+        }
     }
     let standard =
         params::civ_types_menu_for_map_label_capped("Standardowy", Some("kamien"), None, None); // i18n-allow: game data epoch id (stone)
@@ -219,6 +229,12 @@ fn d4_limits_outside_measurement_menu_unchanged() {
     let ogromny =
         params::civ_types_menu_for_map_label_capped("Ogromny", Some("kamien"), None, None);
     assert_eq!(ogromny.opts, vec!["6", "7", "8"]);
+    // Super Huge: values of the base 0907b0eff menu (the uncapped triple repeats its default 8).
+    let super_huge =
+        params::civ_types_menu_for_map_label_capped("Super Huge", Some("kamien"), None, None);
+    assert_eq!(super_huge.opts, vec!["7", "8", "8"]);
+    let super_huge_cs = params::miasta_panstwa_menu_for_map_label_capped("Super Huge", None);
+    assert_eq!(super_huge_cs.opts, vec!["8", "9", "9"]);
     assert_eq!(
         params::civ_types_menu_for_map_label("Standardowy", Some("kamien"), None),
         standard,
