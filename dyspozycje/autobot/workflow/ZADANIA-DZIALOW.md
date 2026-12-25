@@ -430,7 +430,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 14. ASYNC-QUERY-DEFAULT — [HAIKU/high] udział lądu w biegu (Q41) — weryfikacja testem silnika.
 15. I18N-TEKSTY-SILNIK — [HAIKU/high] komunikaty/błędy silnika → klucze Fluent (Q76).
 16. ZASADY-WALKA-PARYTET — [HAIKU/high] formuły walki vs web (test tabelaryczny na pinie).  Kandydaci do sprawdzenia na pinie (z D3 BITWA-DTO): (1) zwrot atakującego w stanie walki zmienia się 160 ms później niż w webie, możliwy wpływ na łuk trafienia; (2) trafienie wieży w okrążoną jednostkę w trakcie jej aktywacji gubi 10 morale.
-17. ZASADY-PRODUKCJA-PARYTET — [HAIKU/high] produkcja/wzrost miast vs web (test tabelaryczny).  ▶ KOLEJNOŚĆ (orkiestrator 2026-12-24): bezpośrednio po 75, przed 47; najpierw nauka z miast w jednym wspólnym źródle dla gracza i AI (ai_turn_research.rs:414 zwraca dziś 0), bez niej badania z poz. 75 stoją w miejscu. Pola miasta z poz. 47, których wzór wymaga, a stan ich nie ma: wartość startowa webu i jawna lista w raporcie.
+17. ZASADY-PRODUKCJA-PARYTET — [HAIKU/high] produkcja/wzrost miast vs web (test tabelaryczny).  ▶ KOLEJNOŚĆ (orkiestrator 2026-12-25): 75 → 8 część A → 17 → 47; najpierw nauka z miast w jednym wspólnym źródle dla gracza i AI (ai_turn_research.rs:414 zwraca dziś 0), bez niej badania z poz. 75 stoją w miejscu. Pola miasta z poz. 47, których wzór wymaga, a stan ich nie ma: wartość startowa webu i jawna lista w raporcie.
 18. ZASADY-NAUKA-PARYTET — [HAIKU/high] koszty i drzewo technologii vs web.
 19. ZASADY-DYPLOMACJA-PARYTET — [HAIKU/high] dyplomacja AI vs web.
 20. SYMULACJA-100-TUR — [HAIKU/high] test symulacji 100 tur AI vs AI bez paniki, deterministyczny seed, statystyki.
