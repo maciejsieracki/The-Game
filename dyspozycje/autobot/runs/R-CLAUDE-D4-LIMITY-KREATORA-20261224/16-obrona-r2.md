@@ -1,0 +1,50 @@
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
+TEMAT: R-CLAUDE-D4-LIMITY-KREATORA-20261224
+RUNDA: 2/5 (obrona po ocenie Evaluatora 15-evaluator-r2.md, ocenionej na a2b9c64e1; wynik wraca do Evaluatora jako runda 3/5)
+GOAL: W kreatorze nowej gry na mapach Malenki i Mały (kontynenty i wyspy) nie da się wybrać ani uruchomić pary „cywilizacje × miasta-państwa”, która w pomiarze mieści się na mniej niż 90% map; na pozostałych rozmiarach i typach wybór jest taki jak w webie.
+
+ZMIANY/COMMIT:
+- 706c06cea: usunięty guard przy Start (newGameFlow.ts) wraz ze zmienną installedQueryKey; wpis newGameFlow.ts w repin-ui3-manifest.json przeliczony; literały M4/M8 i dopisek i18n-allow w verify-repin-ui3-copies.test.mjs; tytuł testu w main.newgame-limits.test.mjs; nowy test szybkiego Dalej; OUTSIDE_SIZES z Super Huge, pętla Pangea/Ziemia po sześciu rozmiarach i literały Super Huge w p6_d4_new_game_limits.rs.
+- 39028f91e: dopisek i18n-allow na liniach z literałami „Mały” i „Duży” w p6_d4_new_game_limits.rs (po rustfmt; wykryte przy ponownej kontroli KOD-EN).
+- Pliki mieszczą się w allowliście rundy 2 (z dopiskami kierownika): rust-port/engine/tests/p6_d4_new_game_limits.rs; src-tauri/frontend-v2/src/main.newgame-limits.test.mjs; src-tauri/frontend-v2/src/ui/newGameFlow.ts; src-tauri/frontend-v2/tools/repin-ui3-manifest.json; src-tauri/frontend-v2/tools/verify-repin-ui3-copies.test.mjs.
+- Bez zmian: gra/, ui-params.json, locales, expected-newgame-diffs.json, WERSJE.md, dane silnika. git diff --check: OK. Sonda testowa (tymczasowy test wypisujący menu) została usunięta przed commitem (przywrócenie pliku z HEAD).
+- Ten raport: commit dodający 16-obrona-r2.md (SHA w polu commit).
+
+ODPOWIEDZI NA ZARZUTY:
+1. PRZYJMUJĘ. Zarzut trafny: w tools/verify-repin-ui3-copies.test.mjs linie 162 i 226 zawierały polskie słowa w literałach. Dopisano na obu liniach „// i18n-allow: regex matches the verifier output, which is in Polish by design” (706c06cea). Dowód: komenda KOD-EN z dispatchu na HEAD 39028f91e: exit 0, „new-code-en: 0 hit(s)”, 27 ostrzeżeń nieblokujących; `node --test tools/verify-repin-ui3-copies.test.mjs`: 25 pass, 0 fail. Przy ponownej kontroli wykryto jeszcze 2 trafienia w rust-port/engine/tests/p6_d4_new_game_limits.rs:25 i :27 (po rustfmt rozbito tablicę); naprawiono w 39028f91e.
+2. PRZYJMUJĘ. Zarzut trafny: OUTSIDE_SIZES (p6_d4_new_game_limits.rs:22) ma cztery rozmiary: Standardowy, Duży, Ogromny, Super Huge. Nowa stała ALL_SIZES (linie 23–30) ma sześć rozmiarów; pętla Pangea/Ziemia w d4_limits_outside_measurement_menu_unchanged (linia 215) iteruje po ALL_SIZES i sprawdza civ_types_max, city_states_max oraz measured_scope == None. Literały Super Huge (linie 232–237): civ opts ["7","8","8"], miasta-państwa opts ["8","9","9"]. Źródło wartości: baza 0907b0eff. Funkcje menu bez limitu nie zmieniły się (`git diff 0907b0eff HEAD -- rust-port/engine/src/domain/mapgen/params.rs` zmienia tylko dwa komentarze), pliki rust-port/engine/data/derived/mapgen-nowa-gra.json i rust-port/engine/data/ui-params.json są bajt-identyczne z bazą (cmp), a wartości odczytano sondą na HEAD (sonda usunięta). Funkcje menu nie przyjmują typu świata, więc menu Pangea i Ziemia jest tym samym menu co dla kontynentów przy braku limitu. Wynik: `cargo test --locked --test suite_g04 d4_limits`: 8 passed, 0 failed (przebieg na finalnym stanie). Obserwacja poza zakresem: menu Super Huge ma zduplikowaną wartość „8” (trójka z wartością domyślną); to zachowanie bazy, nie zmieniane.
+3. PRZYJMUJĘ. Zarzut trafny w części dowodowej. Przyjęta ścieżka dispatchu rundy 2 (pkt 2: „wykazanie w raporcie, że ścieżka jest nieosiągalna, i wtedy usunięcie guardu”): guard usunięto. Dowód nieosiągalności na kodzie a2b9c64e1: (a) renderGenStep jest wywoływany tylko z renderReady (newGameFlow.ts:2698 w a2b9c64e1); renderReady jest wywoływany z render() w dwóch miejscach: bez prepareQueries (bez migawki, linia 2583) oraz zaraz po `installedQueryKey = JSON.stringify(requested)` (linie 2611–2612), bez żadnej mutacji między nimi; (b) krok 5 nie ma nawigacji ani kontrolek wejściowych poza przyciskiem Start (przycisk kroku ukończonego także wywołuje render()); (c) wyjście z kroków 2–4 (Dalej, Wstecz, Start gry, pasek kroków) wywołuje render(), więc każde wejście do kroku 5 idzie przez nową migawkę; wiersze map_size, world_type, city_states_count, civ_types_count i landFraction wywołują render() po zmianie. Gęstości i modal zaawansowany (ruchSwiataPace, cityLimitBase, battleAlwaysManual) nie wywołują render(), ale nie wchodzą w limity i są tylko na kroku 4, skąd każde wyjście idzie przez render(). Usunięto guard i zmienną installedQueryKey (706c06cea). Manifest: wpis newGameFlow.ts przeliczony skryptem (usunięte 9 martwych wyjątków onlyPort; onlyPortCount 597 → 588; wylaczeniaRazem 760 → 751; sha256 i bajty wg pinnedBytes z i18n-overlay.mjs). Dowód: `node tools/verify-repin-ui3-copies.mjs` exit 0, niezgodnych=0; `npm run check` exit 0. Szybkie Dalej: nowy test „a fast Dalej empties the step before the limits reload…” (main.newgame-limits.test.mjs:181–199) sprawdza synchronicznie po kliknięciu, że nie ma wierszy ani przycisku poprzedniego kroku (render() czyści DOM przed przeładowaniem). Mutacja: wyłączenie czyszczenia DOM w render() (newGameFlow.ts linia 2579 przed commitem) daje „not ok 6”; plik przywrócono kopią i potwierdzono cmp. main.newgame-limits.test.mjs: 6/6 pass. Ryzyko na przyszłość: jeśli krok 5 dostanie kontrolkę wejściową, trzeba przywrócić sprawdzenie migawki przed Start.
+4. PRZYJMUJĘ. Zarzut trafny: tytuł testu (main.newgame-limits.test.mjs:158) zmieniono na „a map-size change lowers the civilization choice to the limit; a manual choice below the limit is kept”, zgodnie z asercjami (zmiana rozmiaru obniża wybór do 3, ręczny wybór 2 zostaje). Asercje nie zmieniono. Wynik: test 5 pass.
+5. PRZYJMUJĘ. Korekty raportu 14-operator-r2.md uwzględnione w tym raporcie (sekcja „Korekty”):
+(a) KOD-EN: „0 trafień blokujących” w raporcie 14 było błędne (2 trafienia w liniach z 7b9b2e357). Po poprawce, komenda z dispatchu na HEAD 39028f91e: exit 0, 0 trafień blokujących.
+(b) „oczekiwane=139” było błędne. Zmierzono 133: `node tools/dom-harness/run-newgame-current.mjs` (domyślny pin): „oczekiwane=133 known_bug=6 nieoczekiwane=0 nieaktualne=0”, exit 0. Tyle samo mierzył Evaluator na bazie 0907b0eff.
+(c) Pin: harness domyślnie używa 86d510c66 (tools/dom-harness/run-newgame-current.mjs:23), dispatch wskazuje 07d2fbd72. Pomiar z NEWGAME_PIN=07d2fbd72 na HEAD: „oczekiwane=100 known_bug=6 nieoczekiwane=52 nieaktualne=33”, exit 1. Te same liczby Evaluator zmierzył na bazie 0907b0eff (pomiaru bazy nie powtarzałem), więc to dryf pinu, a nie efekt tematu. Konflikt pinów (dispatch 07d2fbd72 kontra domyślny harness 86d510c66) zgłaszam do Final Control i właściciela do rozstrzygnięcia. Wynik tematu nie zależy od wyboru: brak nowych różnic pod żadnym pinem.
+(d) Kryterium 6 rozdzielone. Harness rust-path (jsdom, `node tools/dom-harness/run-newgame-rust-path.mjs --pin-dir <edb8fb56>`): exit 0, 29 przypadków, 0 niespełnionych; scenariusze limitów to Malenki kontynenty 30% i 20% („limits: Malenki continents 20%…”). Wyspy 20% w tym harnessie nie występują. Pokrywa je jsdom test main.newgame-limits.test.mjs, test „a world-type change takes the land share of the new type into the limits” (Wyspy 20% → cywilizacje 3). Chromium (run-newgame-current) nie pokrywa limitów, bo port w nim nie ma limitów (kryterium 7). Żadne z dwóch potwierdzeń nie jest przebiegiem w Chromium dla limitów.
+
+TESTY (ostatni przebieg na stanie 39028f91e; zmiana w 39028f91e dotyczyła wyłącznie komentarza w pliku Rust):
+- src-tauri/frontend-v2 `npm run check`: exit 0 (repin-ui3 niezgodnych=0; repin-ui2 niezgodnych=0; repin-r4 niezgodnych=0).
+- `npm run typecheck`: exit 0.
+- `node --test "src/**/*.test.mjs"`: 509 testów, 508 pass, 1 skipped (wcześniej istniejący, „on demand”), 0 fail.
+- `node --test src/main.newgame-limits.test.mjs`: 6/6 pass (w tym nowy test szybkiego Dalej).
+- `node --test tools/verify-repin-ui3-copies.test.mjs`: 25/25 pass.
+- `node tools/i18n/check-new-code-en.mjs --mode error --base 0000000000000000000000000000000000000000 --fallback-base origin/main --base-candidate 'refs/remotes/origin/rust-port-wip/civ3-*' --push` (z katalogu repo): exit 0, 0 trafień blokujących, 27 ostrzeżeń.
+- rust-port/engine: `cargo fmt --check`: exit 0.
+- `cargo clippy --locked --test suite_g04 -- -D warnings` (RUSTUP_TOOLCHAIN=1.100.1, CARGO_BUILD_JOBS=2, CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR): exit 0.
+- `cargo test --locked --test suite_g04 d4_limits`: 8 passed, 0 failed, exit 0.
+- Harness Chromium, domyślny pin 86d510c66: exit 0, oczekiwane=133, known_bug=6, nieoczekiwane=0, nieaktualne=0.
+- Harness Chromium, NEWGAME_PIN=07d2fbd72: exit 1, oczekiwane=100, known_bug=6, nieoczekiwane=52, nieaktualne=33 (zgodnie z bazą 0907b0eff, pomiar Evaluatora).
+- Harness rust-path (jsdom): exit 0, 29 przypadków, 0 niespełnionych.
+- Nie powtarzano: pełnego suite_g04 (1149 s w rundzie 2), bridge_contract, p6_m02_new_game, suite_guard i tools/bramki-przed-push.mjs --pelne. Zmiany w Rust dotyczą wyłącznie pliku testu wchodzącego do suite_g04 i nie zmieniają kodu silnika; pełny przebieg bramki wykonuje kierownik po dołączeniu wip (dopisek kierownika rundy 2).
+- Katalog .target usunięty po bramkach (zgodnie z dispatchem).
+
+BLOKADY:
+- Brak blokad technicznych.
+- Konflikt pinów z pkt 5(c) do rozstrzygnięcia przez Final Control i właściciela (nie blokuje wyniku tematu: brak nowych różnic pod żadnym pinem).
+- Trailer Co-Authored-By: dispatch prosił o „Claude Opus 5.6”, a atrybucja sesji wymaga „Claude Haiku 5.5”. Użyto Haiku 5.5 we wszystkich commitach tej rundy, tak jak w rundzie 2 Operatora. Odchylenie od dispatchu do wiadomości FC.
+
+RUNDY: 2/5 (obrona). Po tej rundzie wymagana ocena Evaluatora w rundzie 3/5 na 39028f91e.
+
+NASTĘPNY KROK: Evaluator, runda 3/5, na commicie raportu (zakres: 706c06cea i 39028f91e oraz ten raport). Po zielonych bramkach Final Control, potem pełny przebieg bramki przez kierownika i integracja orkiestratora.
+
+DEPLOY/PUSH: NIE WYKONANO
