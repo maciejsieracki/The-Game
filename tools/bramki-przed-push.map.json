@@ -553,7 +553,7 @@
           "powod": "cargo check na toolchainie 1.88 (tylko CI): lokalnie zwykle nie ma tej wersji Rust (patrz tylkoCI i wyjatki)."
         }
       ],
-      "tylkoCI": "cargo check --locked na Rust 1.88 dla wszystkich crate'ow; wymaga osobnego toolchaina, robi CI.",
+      "tylkoCI": "cargo check --locked --all-targets na Rust 1.88 dla wszystkich crate'ow (biblioteka i wszystkie cele testow silnika); wymaga osobnego toolchaina, robi CI.",
       "wyjatki": {
         "powod": "Kod i dane kompilowane na Rust 1.88 tylko w CI; lokalnie brak bramki na tej wersji.",
         "sciezki": [
