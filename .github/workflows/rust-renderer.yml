@@ -173,6 +173,11 @@ jobs:
     name: Web vs Rust screenshot comparison (lavapipe + Chromium)
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # Trend baseline (R-CLAUDE-D5-WEB-COMPARE-TREND-20261225): this job alone reads the artifacts of an earlier run
+    # through the Actions API. The workflow level stays contents: read.
+    permissions:
+      contents: read
+      actions: read
     defaults:
       run:
         working-directory: rust-port/renderer
@@ -355,15 +360,45 @@ jobs:
         if: success() || failure()
         run: tools/web_compare/check-reference.sh "$WEB_COMPARE_WORK" "$CARGO_TARGET_DIR/web_compare/high/terrain"
 
+      # Trend baseline (R-CLAUDE-D5-WEB-COMPARE-TREND-20261225): the metrics.json-only artifact
+      # web-compare-baseline-<run_id> of the newest successful push run of this workflow on the wip branch
+      # (uploaded by the step "Baseline artifact for the next wip runs"). A failure here leaves a reason in
+      # reason.txt and never fails the job; the summary then says "No baseline" with that reason.
+      - name: Baseline of the last green run on wip (trend, never fails the job)
+        if: success() || failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dir="$RUNNER_TEMP/web-compare-baseline"
+          rm -rf "$dir"
+          mkdir -p "$dir"
+          reason() { printf '%s\n' "$1" > "$dir/reason.txt"; }
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow rust-renderer.yml \
+            --branch rust-port-wip/civ3-claude-20261220 --event push --status success --limit 1 \
+            --json databaseId --jq '.[0].databaseId // empty' 2>"$RUNNER_TEMP/baseline-list.err") || run_id=""
+          if [ -z "$run_id" ]; then
+            reason "no successful push run of the wip branch found (first run, or API error)"
+            exit 0
+          fi
+          if gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name "web-compare-baseline-$run_id" --dir "$dir" 2>"$RUNNER_TEMP/baseline-download.err"; then
+            echo "baseline: run $run_id"
+          else
+            rm -rf "${dir:?}"/*
+            reason "artifact web-compare-baseline-$run_id not downloaded (expired after 30 days, or API error)"
+          fi
+          exit 0
+
       # Step summary of both quality steps (R-CLAUDE-D5-WEB-COMPARE-PODSUMOWANIE-20261225):
       # one table per quality with every expected scene (masked MAE, BAD%, SSIM,
       # worst ROI); red and missing scenes first. Reads metrics.json only, runs after
       # a red comparison and never changes the job result: a missing file is a
       # "no data" row, and the script exits 0 (tools/web-compare-podsumowanie.mjs).
+      # The trend table "Worse than the last green run" compares with the baseline above
+      # (R-CLAUDE-D5-WEB-COMPARE-TREND-20261225); it adds a warning, never a red verdict.
       - name: Web compare summary (every scene of medium and high)
         if: success() || failure()
         working-directory: .
-        run: node tools/web-compare-podsumowanie.mjs
+        run: node tools/web-compare-podsumowanie.mjs --baseline "$RUNNER_TEMP/web-compare-baseline"
 
       - name: Upload screenshots, diff and metrics
         if: always()
@@ -378,6 +413,36 @@ jobs:
             ${{ runner.temp }}/web-compare*.log
           if-no-files-found: warn
           retention-days: 14
+
+      # Baseline of the trend (R-CLAUDE-D5-WEB-COMPARE-TREND-20261225): only from a green push run on the wip
+      # branch. Only the metrics.json files and a note of the run and commit, so the artifact stays small.
+      # continue-on-error: a failure of the trend baseline never turns the job red.
+      - name: Baseline artifact for the next wip runs (green push on wip only)
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220'
+        continue-on-error: true
+        run: |
+          out="$RUNNER_TEMP/web-compare-baseline-out"
+          rm -rf "$out"
+          mkdir -p "$out"
+          for quality in medium high; do
+            for metrics in "$GITHUB_WORKSPACE/rust-port/renderer/target/web_compare/$quality"/*/metrics.json; do
+              [ -f "$metrics" ] || continue
+              scene=$(basename "$(dirname "$metrics")")
+              mkdir -p "$out/$quality/$scene"
+              cp "$metrics" "$out/$quality/$scene/metrics.json"
+            done
+          done
+          printf '{"runId":"%s","headSha":"%s"}\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" > "$out/info.json"
+
+      - name: Upload baseline artifact (green push on wip only)
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-compare-baseline-${{ github.run_id }}
+          path: ${{ runner.temp }}/web-compare-baseline-out
+          if-no-files-found: error
+          retention-days: 30
 
   # Test steps after a lint step keep running after a red lint step (see the
   # linux job). This job checks that rule for every workflow; it is cheap and
