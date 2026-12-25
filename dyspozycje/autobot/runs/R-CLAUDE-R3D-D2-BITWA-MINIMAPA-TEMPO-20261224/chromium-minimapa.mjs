@@ -147,6 +147,19 @@ for (const [width, height, scale] of [[1280, 800, 1], [900, 600, 2], [400, 260, 
   await run('klik 5 px obok', async (m) => { await m.move(...at(0.5, 0.5)); await m.down(); await m.move(at(0.5, 0.5)[0] + 5, at(0.5, 0.5)[1]); await m.up(); });
   await run('przeciagniecie', async (m) => { await m.move(...at(0.5, 0.5)); await m.down(); await m.move(...at(0.62, 0.41), { steps: 5 }); await m.up(); });
   await run('przeciagniecie poza panel', async (m) => { await m.move(...at(0.5, 0.5)); await m.down(); await m.move(5, 5, { steps: 6 }); await m.up(); });
+  // Dwa przyciski naraz: numery przycisków w zdarzeniach mają być takie, jak w gestach fixture.
+  await port.evaluate(() => {
+    window.dom = [];
+    for (const type of ['pointerdown', 'pointermove', 'pointerup']) window.addEventListener(type, (e) => window.dom.push([type, e.button, e.buttons].join(' ')), true);
+  });
+  await run('przeciaganie, drugi przycisk w trakcie', async (m) => {
+    await m.move(...at(0.5, 0.5)); await m.down(); await m.move(...at(0.55, 0.55)); await m.down({ button: 'right' });
+    await m.move(...at(0.6, 0.52)); await m.up(); await m.move(...at(0.65, 0.4)); await m.up({ button: 'right' });
+  });
+  const dom = await port.evaluate(() => window.dom.splice(0));
+  const wanted = ['pointermove -1 0', 'pointerdown 0 1', 'pointermove -1 1', 'pointermove 2 3', 'pointermove -1 3', 'pointermove 0 2', 'pointermove -1 2', 'pointerup 2 0'];
+  if (JSON.stringify(dom) !== JSON.stringify(wanted)) { bad += 1; console.log('ROZNICA zdarzen', dom); }
+  await run('klik prawym', async (m) => { await m.move(...at(0.4, 0.3)); await m.down({ button: 'right' }); await m.up({ button: 'right' }); });
   await run('ruch po puszczeniu', async (m) => { await m.move(...at(0.2, 0.2)); });
   await run('klik w przycisk nie rusza kamery', async (m) => { await m.click(box.x + 70, box.y - 20); });
   console.log(`gesty ${width}x${height} DPI ${scale}: ${results.join('; ')}`);

@@ -32,8 +32,8 @@ use super::pacing::{FramePlan, LoopCmd, LoopState};
 use super::panel_window::{call_of, Call, FromPage, PanelInput, LABEL};
 use super::present::{WindowFrame, TEST_WINDOW_USAGES};
 use super::runtime::{
-    handle_cmd, test_battle, test_reload_world, test_render, test_scene, test_scene_mut,
-    test_siege, test_to_main, test_world, tick_frame, LastEvents, LoopStats, World,
+    handle_cmd, publish_guards, test_battle, test_reload_world, test_render, test_scene,
+    test_scene_mut, test_siege, test_to_main, test_world, tick_frame, LastEvents, LoopStats, World,
 };
 use super::scene::{initial_zoom_flags, SessionScene};
 use super::siege_end::{self, SiegeEndDesk};
@@ -2969,6 +2969,110 @@ fn the_city_panel_over_a_storm_does_not_change_the_minimap() {
     assert!(views.len() > 5, "the minimap has not moved: {views:?}");
     assert!(alone.0 == with_panel.0, "another minimap under the panel");
     assert!(alone.1 == with_panel.1, "another camera under the panel");
+}
+
+impl Window {
+    /// A `gpu3d_input` call of the 3D window with the key guards of this
+    /// moment (`Gpu3dHandle::take`): the key `main` gets, or `None`.
+    fn key_on_map(&mut self, sent: &Value) -> Option<Value> {
+        let mut guards = LoopStats::default();
+        publish_guards(&self.world, &self.rig, &mut guards);
+        let Some(key) = MapKey::from_payload(WINDOW_LABEL, sent) else {
+            self.input(sent.clone());
+            return None;
+        };
+        let mut told = None;
+        key.route(&guards, |_, key| {
+            told = Some(serde_json::to_value(key)?);
+            Ok::<_, serde_json::Error>(())
+        })
+        .expect("emit");
+        told
+    }
+}
+
+/// Escape and the city keys over a storm with the city panel open (D2-65,
+/// D2-66), during a drag of the minimap and in a pause: `main` closes the panel
+/// or changes its city, the minimap, the camera and the speed do not notice.
+#[test]
+fn escape_of_the_city_panel_over_a_storm_does_not_change_the_minimap() {
+    let play = |panel: bool| {
+        let mut w = Window::new(catapult());
+        let generation = w.generation;
+        w.ui(START);
+        w.frame(16.7);
+        let battle = w.board()["battle"].clone();
+        let escape =
+            json!({ "kind": "keyDown", "key": "Escape", "code": "Escape", "repeat": false });
+        let mut cameras = Vec::new();
+        for i in 0..60 {
+            let page = match i {
+                5 => Some(json!({ "do": "faster" })),
+                10 => Some(json!({ "do": "grab" })),
+                11..=30 => Some(json!({ "do": "drag", "dx": 0.1, "dy": f64::from(i) * -0.01 })),
+                45 => Some(json!({ "do": "pause" })),
+                _ => None,
+            };
+            if let Some(input) = page {
+                w.page(&battle, &input).expect("accepted");
+            }
+            let city = |id: u64| json!({ "borders": false, "cityPanel": id });
+            match i {
+                _ if !panel => {}
+                8 | 40 => {
+                    w.input_from(UI_WINDOW_LABEL, json!({ "kind": "saveFocus" }));
+                    w.main_state(generation, &city(CITY));
+                    assert!(w.rig.city_panel_open());
+                }
+                // The comma changes the city, the battle does not get it.
+                15 => {
+                    let comma = json!({ "kind": "codeDown", "key": ",", "code": "Comma" });
+                    let told = w.key_on_map(&comma).expect("for the panel");
+                    assert_eq!(told["key"], ",");
+                    w.main_state(generation, &city(OTHER_CITY));
+                    assert_eq!(w.on_map().1, [OTHER_CITY]);
+                }
+                // Escape in the drag, and once more in the pause.
+                20 | 50 => {
+                    let told = w.key_on_map(&escape).expect("for the panel");
+                    assert_eq!(told["key"], "Escape");
+                    // The answer of `main`: the panel is closed.
+                    w.main_state(generation, &json!({ "tradeRoutes": false }));
+                    w.input_from(UI_WINDOW_LABEL, json!({ "kind": "restoreFocus" }));
+                    assert!(!w.rig.city_panel_open());
+                }
+                // Without the panel it stays in the window; one that found the
+                // panel closed after all comes back from `main`.
+                25 | 55 => {
+                    assert_eq!(w.key_on_map(&escape), None);
+                    let back = json!({ "kind": "keyDown", "key": "Escape" });
+                    w.input_from(UI_WINDOW_LABEL, back);
+                }
+                _ => {}
+            }
+            w.frame(16.7);
+            cameras.push(w.active_camera());
+        }
+        assert_eq!(w.errors, Vec::<String>::new());
+        let selected = w
+            .engine
+            .lock()
+            .expect("lock")
+            .adapter()
+            .state()
+            .selected_unit_id;
+        assert_eq!(selected, Some(ANCHOR), "Escape reached the map");
+        let tempo = w.board()["tempo"].clone();
+        assert_eq!(
+            (&tempo["paused"], &tempo["speedIdx"]),
+            (&json!(true), &json!(1))
+        );
+        (w.boards, cameras)
+    };
+    let (alone, with_panel) = (play(false), play(true));
+    assert_ne!(alone.1[9], alone.1[30], "no drag");
+    assert!(alone.0 == with_panel.0, "another minimap after Escape");
+    assert!(alone.1 == with_panel.1, "another camera after Escape");
 }
 
 /// The page of the panels has inputs of its own now, but the interface state

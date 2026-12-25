@@ -150,7 +150,9 @@ test('clicks and drags send what the web would do', () => {
       rust.calls.length = 0;
       if (event.on === 'button') button(names[event.button]).click();
       else if (event.on.startsWith('pointer')) {
-        const dom = Object.assign(new W.MouseEvent(event.on, { clientX: event.x, clientY: event.y, bubbles: true, cancelable: true }), { pointerId: 1 });
+        const { x: clientX, y: clientY, button: pressed, buttons } = event;
+        const init = { clientX, clientY, button: pressed, buttons, bubbles: true, cancelable: true };
+        const dom = Object.assign(new W.MouseEvent(event.on, init), { pointerId: 1 });
         box.dispatchEvent(dom);
         assert.equal(dom.defaultPrevented, event.on === 'pointerdown', 'the press keeps the focus where it is');
       }
@@ -160,6 +162,7 @@ test('clicks and drags send what the web would do', () => {
     }
   }
   assert.ok(messages > 40, `${messages}`);
+  assert.ok(fixture.gestures.some(({ events }) => events.some((e) => e.on === 'pointermove' && e.buttons === 3)), 'two buttons');
   assert.deepEqual([...new Set(captured.map(String))], ['set,1', 'release,1'], 'the drag goes on outside the panel');
 });
 

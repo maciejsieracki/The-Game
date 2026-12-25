@@ -127,7 +127,7 @@ function gestures() {
     } else if (e.on === 'keydown' || e.on === 'keyup') s._setPanKey(`Key${e.key.toUpperCase()}`, e.on === 'keydown');
     else if (e.on === 'wheel') s._onWheel({ deltaY: e.deltaY, preventDefault() {} });
     else {
-      box.dispatchEvent(Object.assign(new W.MouseEvent(e.on, { clientX: e.x, clientY: e.y, bubbles: true }), { pointerId: 1 }));
+      box.dispatchEvent(Object.assign(new W.MouseEvent(e.on, { clientX: e.x, clientY: e.y, button: e.button, buttons: e.buttons, bubbles: true }), { pointerId: 1 }));
       if (e.on === 'pointerdown') { from = e; sent.push({ do: 'grab' }); }
       if (e.on === 'pointermove' && from) sent.push({ do: 'drag', dx: (e.x - from.x) / width, dy: (e.y - from.y) / height });
       if (e.on === 'pointerup' && from) {
@@ -141,6 +141,8 @@ function gestures() {
   };
   const at = (on, x, y) => ({ on, x, y });
   const click = (x, y) => [at('pointerdown', x, y), at('pointerup', x, y)];
+  /** With other buttons than the left one: the numbers a browser gives (`chromium-minimapa.mjs` of the run checks them). */
+  const mouse = (on, x, y, button, buttons) => ({ on, x, y, button, buttons });
   const press = (button) => [{ on: 'button', button }];
   const key = (k) => [{ on: 'key', key: k }];
   const steps = [
@@ -184,6 +186,18 @@ function gestures() {
     ['key V starts again', key('v')],
     ['slower stays at the first', press('slower')],
     ['key V, then slower twice', [...key('v'), ...press('slower'), ...press('slower')]],
+    // Two buttons: only the first press and the last release are more than a move.
+    ['a drag before the second button', [mouse('pointerdown', 340, 220, 0, 1), mouse('pointermove', 350, 230, -1, 1)]],
+    ['the right button pressed too', [mouse('pointermove', 350, 230, 2, 3)]],
+    ['the drag goes on with both', [mouse('pointermove', 362, 226, -1, 3)]],
+    ['the left button released first', [mouse('pointermove', 362, 226, 0, 2)]],
+    ['the drag goes on with the right one', [mouse('pointermove', 370, 215, -1, 2)]],
+    ['the last button ends it', [mouse('pointerup', 370, 215, 2, 0)]],
+    ['a move after it', [mouse('pointermove', 300, 200, -1, 0)]],
+    ['a click with the right button', [mouse('pointerdown', 330, 210, 2, 2), mouse('pointerup', 330, 210, 2, 0)]],
+    ['a drag with the middle button', [mouse('pointerdown', 340, 220, 1, 4), mouse('pointermove', 330, 226, -1, 4), mouse('pointerup', 330, 226, 1, 0)]],
+    ['two buttons, released where the first was pressed: a click there',
+      [mouse('pointerdown', 348, 223, 0, 1), mouse('pointermove', 348, 223, 2, 3), mouse('pointermove', 348, 223, 0, 2), mouse('pointerup', 348, 223, 2, 0)]],
   ];
   return steps.map(([name, events]) => {
     const played = events.map(play);
