@@ -46,9 +46,9 @@ canvasProto.getContext = function context() {
 const drawn = (canvas) => (pictures.get(canvas) ?? []).splice(0);
 
 /** `panel_window.rs` as the page sees it. */
-const rust = { calls: [], events: new Map() };
+const rust = { calls: [], events: new Map(), refuses: null };
 W.__TAURI__ = {
-  core: { invoke: async (command, args) => { rust.calls.push([command, args]); return null; } },
+  core: { invoke: async (command, args) => { rust.calls.push([command, args]); if (rust.refuses) throw rust.refuses; return null; } },
   event: { listen: async (name, handler) => { rust.events.set(name, handler); return () => {}; } },
 };
 await bundle([join(root, 'src/battlePanels/page.ts'), join(root, 'src/i18n/index.ts')], join(out, 'port'), { language: null });
@@ -207,6 +207,32 @@ test('a drag ends with its battle', () => {
   assert.deepEqual(rust.calls, []);
   button(0).click();
   assert.equal(rust.calls[0][1].input.battle, 2);
+});
+
+test('another game takes the panel away in the middle of a drag', async (t) => {
+  const errors = t.mock.method(console, 'error', () => {});
+  send(whole(storm.moments[0], 5));
+  const box = port().querySelector('canvas').parentElement;
+  const event = (on, x, y) => box.dispatchEvent(Object.assign(new W.MouseEvent(on, { clientX: x, clientY: y }), { pointerId: 1 }));
+  event('pointerdown', 300, 200);
+  // Rust hides the window and tells the page nothing; it refuses what still comes from the old battle.
+  rust.refuses = 'battle 5 is over';
+  rust.calls.length = 0;
+  event('pointermove', 320, 200);
+  await new Promise((r) => setTimeout(r));
+  rust.refuses = null;
+  assert.deepEqual(rust.calls.map(([, { input }]) => [input.battle, input.input.do]), [[5, 'drag']]);
+  assert.equal(errors.mock.callCount(), 1, 'the refusal is handled');
+  // The first storm of the new game, with the button still held.
+  send(whole(storm.moments[0], 6));
+  rust.calls.length = 0;
+  event('pointermove', 340, 200);
+  event('pointerup', 340, 200);
+  assert.deepEqual(rust.calls, []);
+  event('pointerdown', 300, 200);
+  event('pointermove', 310, 200);
+  assert.deepEqual(rust.calls.map(([, { input }]) => [input.battle, input.input.do]), [[6, 'grab'], [6, 'drag']]);
+  event('pointerup', 310, 200);
 });
 
 test('English texts', () => {

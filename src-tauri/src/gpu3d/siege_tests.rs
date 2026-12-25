@@ -29,7 +29,7 @@ use super::city_attack::CITY_ATTACK_EVENT;
 use super::city_pick::{answer, CityPickGate, FromMain, ToMain};
 use super::map_ui_tests::{new_game, send, state as map_ui};
 use super::pacing::{FramePlan, LoopCmd, LoopState};
-use super::panel_window::{FromPage, PanelInput};
+use super::panel_window::{call_of, Call, FromPage, PanelInput, LABEL};
 use super::present::{WindowFrame, TEST_WINDOW_USAGES};
 use super::runtime::{
     handle_cmd, test_battle, test_reload_world, test_render, test_scene, test_scene_mut,
@@ -2902,4 +2902,171 @@ fn inputs_of_the_page_end_with_the_fight() {
     w.frame(16.7);
     assert_eq!(w.boards.last(), Some(&None));
     assert_eq!(w.inbox.panels().take(), Vec::<PanelInput>::new());
+}
+
+// ---- The minimap of a battle and the interface state of the map (D2-52B with D2-56) ----
+
+/// The same storm twice, once with the city panel opened, changed, refreshed
+/// and closed over it while the player drags the minimap: the page gets the
+/// same states and the camera ends in the same place.
+#[test]
+fn the_city_panel_over_a_storm_does_not_change_the_minimap() {
+    let play = |panel: bool| {
+        let mut w = Window::new(catapult());
+        let generation = w.generation;
+        w.ui(START);
+        w.frame(16.7);
+        let battle = w.board()["battle"].clone();
+        let mut cameras = Vec::new();
+        for i in 0..60 {
+            let page = match i {
+                5 => Some(json!({ "do": "go", "col": 20, "row": 40 })),
+                10 => Some(json!({ "do": "grab" })),
+                11..=40 => Some(json!({ "do": "drag", "dx": 0.1, "dy": f64::from(i) * -0.01 })),
+                45 => Some(json!({ "do": "faster" })),
+                50 | 55 => Some(json!({ "do": "pause" })),
+                _ => None,
+            };
+            if let Some(input) = page {
+                w.page(&battle, &input).expect("accepted");
+            }
+            let open = |city: u64| json!({ "borders": false, "cityPanel": city });
+            match i {
+                _ if !panel => {}
+                8 => {
+                    w.input_from(UI_WINDOW_LABEL, json!({ "kind": "saveFocus" }));
+                    w.main_state(generation, &open(OTHER_CITY));
+                    assert!(w.rig.city_panel_open());
+                    assert_eq!(w.on_map().1, [OTHER_CITY]);
+                }
+                // The arrow changes the city; the battle does not get it.
+                20 => {
+                    for kind in ["codeDown", "codeUp"] {
+                        w.input(json!({ "kind": kind, "key": "ArrowLeft", "code": "ArrowLeft" }));
+                    }
+                    w.main_state(generation, &open(CITY));
+                    assert_eq!(w.on_map().1, [CITY]);
+                }
+                30 => w.cmd(LoopCmd::SessionChanged { generation }),
+                52 => {
+                    w.main_state(generation, &json!({ "tradeRoutes": false }));
+                    w.input_from(UI_WINDOW_LABEL, json!({ "kind": "restoreFocus" }));
+                    assert!(!w.rig.city_panel_open());
+                }
+                _ => {}
+            }
+            w.frame(16.7);
+            cameras.push(w.active_camera());
+        }
+        assert_eq!(w.errors, Vec::<String>::new());
+        (w.boards, cameras)
+    };
+    let (alone, with_panel) = (play(false), play(true));
+    let views = alone.0.iter().flatten().map(|b| b.viewport);
+    let mut views: Vec<_> = views.collect();
+    views.dedup();
+    assert!(views.len() > 5, "the minimap has not moved: {views:?}");
+    assert!(alone.0 == with_panel.0, "another minimap under the panel");
+    assert!(alone.1 == with_panel.1, "another camera under the panel");
+}
+
+/// The page of the panels has inputs of its own now, but the interface state
+/// of the map still comes only from `main`: neither its command nor
+/// `gpu3d_input` takes it from there, in any shape.
+#[test]
+fn the_page_of_the_panels_cannot_change_the_map() {
+    let mut w = Window::new(catapult());
+    w.ui(START);
+    w.frame(16.7);
+    let battle = w.board()["battle"].clone();
+    let mut state = map_ui(&json!({ "borders": false, "cityPanel": OTHER_CITY }));
+    state["sessionGeneration"] = json!(w.generation);
+    let before = w.on_map();
+
+    // `gpu3d_input`: stopped before the command and once more in it.
+    assert_eq!(call_of(LABEL, "gpu3d_input"), Call::Refused);
+    let error = parse_input(LABEL, state.clone()).expect_err("from the page");
+    assert!(error.contains("rejected"), "{error}");
+    // `battle_panels`: the state alone, as an input and next to a real one.
+    let (mut as_do, mut mixed) = (state.clone(), state.clone());
+    as_do["do"] = json!("mapUi");
+    mixed["do"] = json!("pause");
+    assert!(serde_json::from_value::<FromPage>(state.clone()).is_err());
+    for input in [state.clone(), as_do, mixed] {
+        assert!(w.page(&battle, &input).is_err(), "{input}");
+    }
+    assert_eq!(w.inbox.panels().take(), []);
+    w.frame(16.7);
+    assert_eq!(w.on_map(), before);
+    assert!(!w.rig.city_panel_open());
+    assert!(!w.active().clock.paused());
+
+    // The same state from `main` changes the map.
+    w.input_from(UI_WINDOW_LABEL, state);
+    assert_eq!(w.on_map().1, [OTHER_CITY]);
+    assert_ne!(w.on_map(), before);
+}
+
+/// A new game and a loaded one while the player drags the minimap: the rest of
+/// the drag moves neither the map nor the storm of the new game.
+#[test]
+fn another_game_during_a_drag_of_the_minimap_ends_the_drag() {
+    let grab = json!({ "do": "grab" });
+    let drag = |dx: f64| json!({ "do": "drag", "dx": dx, "dy": 0.2 });
+    let go = json!({ "do": "go", "col": 3, "row": 4 });
+    for load in [false, true] {
+        let mut w = Window::new(catapult());
+        let save = send(&w.engine, EngineCommand::SaveGame).save_game;
+        let old = w.generation;
+        w.ui(START);
+        w.frame(16.7);
+        let first = w.board()["battle"].clone();
+        let opened = w.active_camera();
+        w.page(&first, &grab).expect("accepted");
+        w.page(&first, &drag(0.1)).expect("accepted");
+        w.frame(16.7);
+        assert_ne!(w.active_camera(), opened, "load {load}: no drag");
+
+        let generation = if load {
+            let save = save.expect("save");
+            let loaded = send(&w.engine, EngineCommand::LoadGame { save });
+            loaded.session_generation.expect("generation")
+        } else {
+            let generation = new_game(&w.engine);
+            let game = CivEngineAdapter::from_game(catapult());
+            *w.engine.lock().expect("lock").adapter_mut() = game;
+            generation
+        };
+        assert!(generation > old, "load {load}");
+        // The window has not heard of the new game yet.
+        w.page(&first, &drag(0.3)).expect("on its way");
+        w.cmd(LoopCmd::SessionChanged { generation });
+        for input in [&drag(0.4), &go, &grab] {
+            assert!(w.page(&first, input).is_err(), "load {load}: {input}");
+        }
+        assert_eq!(w.frame(16.7), FramePlan::Reload { generation });
+        assert!(!w.open(), "load {load}");
+        assert_eq!(w.boards.last(), Some(&None), "load {load}");
+        assert_eq!(w.inbox.panels().take(), []);
+        let map = w.rig.focus_state().expect("camera");
+        w.frame(16.7);
+        let still = w.rig.focus_state().expect("camera");
+        assert_eq!(still, map, "load {load}: the drag moves the map");
+
+        // The storm of the new game, with the button still held.
+        w.ui(START);
+        w.frame(16.7);
+        let second = w.board()["battle"].clone();
+        assert_ne!(first, second, "load {load}");
+        assert_eq!(w.active_camera(), opened, "load {load}: another start");
+        assert!(w.page(&first, &drag(0.5)).is_err(), "load {load}");
+        w.page(&second, &drag(0.5)).expect("accepted");
+        w.frame(16.7);
+        assert_eq!(w.active_camera(), opened, "load {load}: the old press");
+        w.page(&second, &grab).expect("accepted");
+        w.page(&second, &drag(0.1)).expect("accepted");
+        w.frame(16.7);
+        assert_ne!(w.active_camera(), opened, "load {load}: a new press");
+        assert_eq!(w.errors, Vec::<String>::new(), "load {load}");
+    }
 }
