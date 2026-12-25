@@ -1033,8 +1033,7 @@ mod tests {
             serde_json::from_str(include_str!("testdata/map-ui.json")).expect("fixture");
         let mut gpu = headless("messages of main");
         let mut w = Window::new(Some(game()));
-        // One hex for every step, free for the farm; the badge of the city is
-        // drawn over all of it, so the picture looks at the hex alone.
+        // One hex for every step, free for the farm.
         w.mode(improvement("farma"));
         let hex = w.allowed();
         w.mode(off());
@@ -1078,7 +1077,7 @@ mod tests {
                 assert!(w.aims(hex));
                 w.frame();
                 w.drawn().assert_ghost(None);
-                let without = shoot(&mut w, &format!("main-{i}-bez"));
+                let without = shoot(&mut w, &format!("main-{i}-discs"));
                 if let (Some(without), Some(image)) = (&without, &image) {
                     let pixels = changed(without, image);
                     assert!(pixels > 300, "{what}: the ghost, {pixels} px");
