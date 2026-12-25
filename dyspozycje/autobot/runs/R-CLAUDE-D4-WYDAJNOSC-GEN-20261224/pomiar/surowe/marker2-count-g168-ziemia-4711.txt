@@ -1,0 +1,66 @@
+genopts_equal=1
+wall_s=18.079
+user_s=14.17
+sys_s=0.02
+rand_calls=501153
+map=EQUAL
+full=7133f6eacc52934b
+phase prep+terrain cpu=0.044 wall=0.054
+phase landSea cpu=0.820 wall=1.024
+phase relief cpu=1.335 wall=1.669
+phase coast cpu=0.088 wall=0.113
+phase riversMain cpu=0.540 wall=0.670
+phase riversFill cpu=10.189 wall=12.782
+phase forest cpu=0.070 wall=0.075
+phase deposits cpu=0.076 wall=0.109
+phase starts cpu=1.030 wall=1.577
+count aStarRiverToSea=9633
+count aStarRiverToTarget=17635
+count buildGridRouteCandidates=991
+count buildOceanReachableRiverHexKeys=1072
+count buildOpenOceanDistanceField=3
+count collectCoastInlandGrowCandidates=46825
+count collectInlandDrainGrowCandidates=89976
+count collectRiverHexKeys=1072
+count collectRiverPathHexKeys=3907
+count computeRiverProximityStats=46
+count d.enforce_rounds=5
+count d.fill_passes=53
+count d.fill_patch_hexes=9417
+count d.fill_patches=261
+count d.fill_patches_oversized=78
+count d.force_candidates=972
+count d.force_failed=22
+count d.medium_reject_start_not_on_main=1367
+count enforceMaxDryLowlandPatches=22
+count ensureRiverGridAndProximity=22
+count estimateLandCentroidFromSeed=4
+count fillDryLowlandPatches=27
+count finalizeCoastAndInlandWater=9
+count finalizeMediumPath=1593
+count generateMediumTributariesFromMainRivers=33
+count generateRivers=1
+count greedyRiverDrainToSea=7837
+count groupLandMassKeys=16
+count growRiverFromCoastInland=13599
+count growRiverInlandBeforeDrainage=9633
+count isPathTooCloseToRiverHexes=1302
+count oceanConnectedWaterKeys=81
+count rankNetworkJunctionCandidates=991
+count repairRiverPathAdjacency=39545
+count sanitizeRiverTurnWindow=10308
+count topUpRiverGridCoverage=1
+count traceMediumRiver=15856
+count traceRiver=9633
+count traceRiverForGridFill=3921
+count traceRiverFromCoast=13599
+count traceTributary=1524
+count tryDrainDryPatchFromRelief=261
+count tryForceCellRiverConnection=257
+count tryForceRiverThroughDryPatch=72
+count tryPlaceGridSource=991
+count trySubdivideDryPatch=4
+count x.aStarSea_expanded=238968
+count x.aStarTarget_expanded=469286
+count x.aStarTarget_found=1960
+count x.centroid_hexes=4626

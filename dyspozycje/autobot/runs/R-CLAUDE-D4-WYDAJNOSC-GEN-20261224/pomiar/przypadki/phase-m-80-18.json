@@ -1,0 +1,35 @@
+{
+ "name": "Malenki-kontynenty-80-18",
+ "typ": "kontynenty",
+ "seed": 18,
+ "width": 76,
+ "height": 52,
+ "genOpts": {
+  "worldDensity": {
+   "resources": "medium",
+   "rivers": "medium",
+   "desert": "medium",
+   "forest": "medium",
+   "relief": "medium"
+  },
+  "mapSizeMenuLabel": "Malenki",
+  "landFraction": 0.8,
+  "difficulty": "normal",
+  "civTypesCount": 3,
+  "cityStatesCount": 4,
+  "villageRewardsEnabled": true
+ },
+ "full": "a809554861a36d29",
+ "parts": {
+  "keys": "74602b36ea6cd75d",
+  "terrain": "38612534b9dc9f75",
+  "overlay": "17ae86aea61c9e1e",
+  "rivers": "ff9ffa852bd7093a",
+  "deposits": "fa1642fecc4ca11e",
+  "villages": "fde629c71e370dfd",
+  "riverPaths": "1c2db912f96b3a0f",
+  "starts": "4ac99e76e730a51e",
+  "randCalls": "5949818121712725"
+ },
+ "randCalls": 5971866
+}

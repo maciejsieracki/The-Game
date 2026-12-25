@@ -1,0 +1,35 @@
+{
+ "name": "Standardowy-pangea-default-1",
+ "typ": "pangea",
+ "seed": 1,
+ "width": 168,
+ "height": 120,
+ "genOpts": {
+  "worldDensity": {
+   "resources": "medium",
+   "rivers": "medium",
+   "desert": "medium",
+   "forest": "medium",
+   "relief": "medium"
+  },
+  "mapSizeMenuLabel": "Standardowy",
+  "landFraction": 0.6,
+  "difficulty": "normal",
+  "civTypesCount": 5,
+  "cityStatesCount": 6,
+  "villageRewardsEnabled": true
+ },
+ "full": "61390d533308d2ef",
+ "parts": {
+  "keys": "7409ecc7a16a5039",
+  "terrain": "38fbc191da256ed0",
+  "overlay": "42a751f92a791332",
+  "rivers": "4d4bf456f4de6e20",
+  "deposits": "600ead58d082b4ed",
+  "villages": "f6303cd2cfbeb011",
+  "riverPaths": "80452fc733567a64",
+  "starts": "633705e9493eebd0",
+  "randCalls": "0f08ddcae692fae0"
+ },
+ "randCalls": 997514
+}

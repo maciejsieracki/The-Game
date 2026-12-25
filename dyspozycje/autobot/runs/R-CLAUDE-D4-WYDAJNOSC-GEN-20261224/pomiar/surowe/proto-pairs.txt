@@ -1,0 +1,6 @@
+m-80-17 base user_s=13.95 proto user_s=11.39
+m-80-3 base user_s=40.45 proto user_s=46.82
+m-80-17 base user_s=17.36 proto user_s=10.47
+m-80-3 base user_s=47.75 proto user_s=32.21
+m-80-18 base user_s=93.63 proto user_s=47.40
+s-kont-1 base user_s=42.27 proto user_s=38.39

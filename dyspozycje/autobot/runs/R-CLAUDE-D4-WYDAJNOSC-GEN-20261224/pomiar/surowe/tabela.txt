@@ -1,0 +1,130 @@
+
+m-20-1: web user 12.83 wall 12.948 | port plain user 0.82 wall 1.434 phase user 0.87 | proto 0.80 | rand 47833 | hashes 7 equal=True a17b91db94000fc2 genopts=1 port map=EQUAL
+   prep+terrain   web     0.047 port    0.008
+   landSea        web     0.514 port    0.116
+   relief         web     0.491 port    0.175
+   coast          web     0.078 port    0.020
+   riversMain     web     3.246 port    0.072
+   riversFill     web     8.071 port    0.354
+   forest         web     0.011 port    0.008
+   deposits       web     0.060 port    0.012
+   starts         web     0.310 port    0.109
+   counters 47 differ: [('collectRiverPathHexKeys', '556', '494'), ('estimateLandCentroidFromSeed', '890', '1'), ('x.centroid_hexes', '1915280', '2152')]
+    [('d.fill_passes', '10'), ('d.fill_patch_hexes', '1203'), ('d.fill_patches', '73'), ('d.fill_patches_oversized', '10'), ('d.force_candidates', '32'), ('d.medium_reject_start_not_on_main', '289'), ('tryPlaceGridSource', '32'), ('x.aStarSea_expanded', '10245'), ('x.aStarTarget_expanded', '41378'), ('x.aStarTarget_found', '317'), ('x.centroid_hexes', '2152')]
+
+m-40-1: web user 31.53 wall 30.825 | port plain user 1.54 wall 2.621 phase user 1.56 | proto 1.34 | rand 97436 | hashes 7 equal=True ddccfdc702ad85ca genopts=1 port map=EQUAL
+   prep+terrain   web     0.047 port    0.008
+   landSea        web     0.552 port    0.104
+   relief         web     0.451 port    0.164
+   coast          web     0.071 port    0.020
+   riversMain     web    10.604 port    0.157
+   riversFill     web    19.370 port    0.976
+   forest         web     0.016 port    0.016
+   deposits       web     0.068 port    0.020
+   starts         web     0.353 port    0.108
+   counters 47 differ: [('collectRiverPathHexKeys', '1265', '1108'), ('estimateLandCentroidFromSeed', '1721', '1'), ('x.centroid_hexes', '4644979', '2699')]
+    [('d.fill_passes', '16'), ('d.fill_patch_hexes', '5490'), ('d.fill_patches', '168'), ('d.fill_patches_oversized', '20'), ('d.force_candidates', '33'), ('d.medium_reject_start_not_on_main', '768'), ('tryPlaceGridSource', '33'), ('x.aStarSea_expanded', '18585'), ('x.aStarTarget_expanded', '105770'), ('x.aStarTarget_found', '750'), ('x.centroid_hexes', '2699')]
+
+m-60-17: web user 84.13 wall 104.142 | port plain user 2.20 wall 3.755 phase user 1.85 | proto 1.81 | rand 120108 | hashes 7 equal=True 083bd7ae1a0e7a77 genopts=1 port map=EQUAL
+   prep+terrain   web     0.060 port    0.010
+   landSea        web     0.564 port    0.095
+   relief         web     0.593 port    0.132
+   coast          web     0.108 port    0.012
+   riversMain     web    45.595 port    0.377
+   riversFill     web    36.261 port    1.056
+   forest         web     0.043 port    0.020
+   deposits       web     0.174 port    0.024
+   starts         web     0.734 port    0.131
+   counters 47 differ: [('collectRiverPathHexKeys', '1217', '1080'), ('estimateLandCentroidFromSeed', '1590', '1'), ('x.centroid_hexes', '5495040', '3456')]
+    [('d.fill_passes', '45'), ('d.fill_patch_hexes', '3239'), ('d.fill_patches', '160'), ('d.fill_patches_oversized', '26'), ('d.force_candidates', '55'), ('d.medium_reject_start_not_on_main', '597'), ('tryPlaceGridSource', '55'), ('x.aStarSea_expanded', '15092'), ('x.aStarTarget_expanded', '40922'), ('x.aStarTarget_found', '649'), ('x.centroid_hexes', '3456')]
+
+m-70-20: web user 112.78 wall 117.413 | port plain user 2.95 wall 4.704 phase user 4.37 | proto 2.21 | rand 152569 | hashes 7 equal=True d35139a099faec4e genopts=1 port map=EQUAL
+   prep+terrain   web     0.069 port    0.016
+   landSea        web     0.569 port    0.227
+   relief         web     0.541 port    0.316
+   coast          web     0.094 port    0.028
+   riversMain     web    78.742 port    0.922
+   riversFill     web    32.181 port    2.517
+   forest         web     0.026 port    0.044
+   deposits       web     0.111 port    0.048
+   starts         web     0.450 port    0.263
+   counters 47 differ: [('collectRiverPathHexKeys', '1348', '1202'), ('estimateLandCentroidFromSeed', '2077', '1'), ('x.centroid_hexes', '7178112', '3456')]
+    [('d.fill_passes', '34'), ('d.fill_patch_hexes', '5188'), ('d.fill_patches', '159'), ('d.fill_patches_oversized', '38'), ('d.force_candidates', '79'), ('d.medium_reject_start_not_on_main', '641'), ('tryPlaceGridSource', '79'), ('x.aStarSea_expanded', '35212'), ('x.aStarTarget_expanded', '80528'), ('x.aStarTarget_found', '813'), ('x.centroid_hexes', '3456')]
+
+m-80-8: web user 92.89 wall 97.721 | port plain user 3.81 wall 4.486 phase user 3.62 | proto 4.44 | rand 169959 | hashes 7 equal=True 73f09c0806598598 genopts=1 port map=EQUAL
+   prep+terrain   web     0.053 port    0.007
+   landSea        web     0.448 port    0.080
+   relief         web     0.429 port    0.129
+   coast          web     0.073 port    0.008
+   riversMain     web    56.790 port    0.449
+   riversFill     web    34.602 port    2.595
+   forest         web     0.022 port    0.040
+   deposits       web     0.113 port    0.045
+   starts         web     0.363 port    0.263
+   counters 48 differ: [('collectRiverPathHexKeys', '1478', '1304'), ('estimateLandCentroidFromSeed', '2277', '1'), ('x.centroid_hexes', '7869312', '3456')]
+    [('d.enforce_rounds', '2'), ('d.fill_passes', '45'), ('d.fill_patch_hexes', '6820'), ('d.fill_patches', '193'), ('d.fill_patches_oversized', '41'), ('d.force_candidates', '73'), ('d.medium_reject_start_not_on_main', '713'), ('tryPlaceGridSource', '73'), ('x.aStarSea_expanded', '51567'), ('x.aStarTarget_expanded', '100927'), ('x.aStarTarget_found', '870'), ('x.centroid_hexes', '3456')]
+
+m-80-17: web user 243.95 wall 275.197 | port plain user 10.07 wall 14.557 phase user 10.20 | proto 7.84 | rand 634679 | hashes 7 equal=True 3eabcf89abe33bdb genopts=1 port map=EQUAL
+   prep+terrain   web     0.066 port    0.010
+   landSea        web     0.537 port    0.084
+   relief         web     0.853 port    0.136
+   coast          web     0.126 port    0.012
+   riversMain     web    45.468 port    0.483
+   riversFill     web   196.030 port    9.299
+   forest         web     0.036 port    0.023
+   deposits       web     0.163 port    0.028
+   starts         web     0.673 port    0.129
+   counters 48 differ: [('collectRiverPathHexKeys', '5347', '5200'), ('estimateLandCentroidFromSeed', '11297', '1'), ('x.centroid_hexes', '39042432', '3456')]
+    [('d.fill_passes', '32'), ('d.fill_patch_hexes', '6378'), ('d.fill_patches', '159'), ('d.fill_patches_oversized', '55'), ('d.force_candidates', '1260'), ('d.force_failed', '88'), ('d.medium_reject_start_not_on_main', '1463'), ('tryPlaceGridSource', '1656'), ('x.aStarSea_expanded', '287165'), ('x.aStarTarget_expanded', '1124076'), ('x.aStarTarget_found', '6505'), ('x.centroid_hexes', '3456')]
+
+m-80-3: web user 635.00 wall 776.818 | port plain user 41.02 wall 41.175 phase user 43.73 | proto 32.83 | rand 2598484 | hashes 7 equal=True ce9dc371eea822bd genopts=1 port map=EQUAL
+   prep+terrain   web     0.096 port    0.013
+   landSea        web     0.794 port    0.159
+   relief         web     0.725 port    0.217
+   coast          web     0.111 port    0.020
+   riversMain     web    13.623 port    0.487
+   riversFill     web   618.872 port   42.660
+   forest         web     0.029 port    0.024
+   deposits       web     0.132 port    0.024
+   starts         web     0.618 port    0.136
+   counters 50 differ: [('collectRiverPathHexKeys', '14076', '13833'), ('estimateLandCentroidFromSeed', '32621', '1'), ('x.centroid_hexes', '112738176', '3456')]
+    [('d.enforce_rounds', '16'), ('d.fill_passes', '52'), ('d.fill_patch_hexes', '15345'), ('d.fill_patches', '255'), ('d.fill_patches_oversized', '133'), ('d.force_candidates', '4521'), ('d.force_failed', '111'), ('d.medium_reject_start_not_on_main', '3959'), ('tryPlaceGridSource', '4608'), ('x.aStarSea_expanded', '2131027'), ('x.aStarTarget_expanded', '3723000'), ('x.aStarTarget_found', '16405'), ('x.centroid_hexes', '3456')]
+
+m-80-18: web user 1311.26 wall 1368.189 | port plain user 93.05 wall 102.991 phase user 63.83 | proto 35.49 | rand 5971866 | hashes 6 equal=True a809554861a36d29 genopts=1 port map=EQUAL
+   prep+terrain   web     0.055 port    0.007
+   landSea        web     0.450 port    0.085
+   relief         web     0.479 port    0.140
+   coast          web     0.073 port    0.008
+   riversMain     web     4.544 port    0.844
+   riversFill     web  1304.868 port   62.634
+   forest         web     0.036 port    0.020
+   deposits       web     0.111 port    0.024
+   starts         web     0.640 port    0.132
+   counters 50 differ: [('collectRiverPathHexKeys', '28398', '28039'), ('estimateLandCentroidFromSeed', '71626', '1'), ('x.centroid_hexes', '247539456', '3456')]
+    [('d.enforce_rounds', '13'), ('d.fill_passes', '51'), ('d.fill_patch_hexes', '30413'), ('d.fill_patches', '365'), ('d.fill_patches_oversized', '265'), ('d.force_candidates', '10420'), ('d.force_failed', '264'), ('d.medium_reject_start_not_on_main', '6197'), ('tryPlaceGridSource', '10568'), ('x.aStarSea_expanded', '4469666'), ('x.aStarTarget_expanded', '9722981'), ('x.aStarTarget_found', '23876'), ('x.centroid_hexes', '3456')]
+
+s-kont-1: web user 348.65 wall 388.570 | port plain user 48.62 wall 59.467 phase user 44.07 | proto 36.70 | rand 609419 | hashes 7 equal=True faff441f05861fef genopts=1 port map=EQUAL
+   prep+terrain   web     0.317 port    0.090
+   landSea        web     3.148 port    1.379
+   relief         web     2.907 port    2.036
+   coast          web     0.571 port    0.298
+   riversMain     web   128.748 port    1.847
+   riversFill     web   209.980 port   37.282
+   forest         web     0.167 port    0.092
+   deposits       web     0.415 port    0.125
+   starts         web     2.391 port    1.006
+   counters 50 differ: [('collectRiverPathHexKeys', '4837', '4372'), ('estimateLandCentroidFromSeed', '8522', '2529'), ('x.centroid_hexes', '42007926', '15036697')]
+    [('d.enforce_rounds', '3'), ('d.fill_passes', '66'), ('d.fill_patch_hexes', '13413'), ('d.fill_patches', '491'), ('d.fill_patches_oversized', '82'), ('d.force_candidates', '557'), ('d.force_failed', '5'), ('d.medium_reject_start_not_on_main', '2278'), ('tryPlaceGridSource', '558'), ('x.aStarSea_expanded', '334906'), ('x.aStarTarget_expanded', '599967'), ('x.aStarTarget_found', '3700'), ('x.centroid_hexes', '15036697')]
+
+s-pang-1: web user 48.63 wall 65.620 | port plain user 18.16 wall 18.319 phase user 17.41 | proto 12.36 | rand 997514 | hashes 7 equal=True 61390d533308d2ef genopts=1 port map=EQUAL
+   prep+terrain   web     0.315 port    0.217
+   landSea        web     3.502 port    1.849
+   relief         web     6.378 port    4.015
+   coast          web     1.543 port    1.126
+   riversMain     web    28.939 port    5.505
+   riversFill     web     5.436 port    3.162
+   forest         web     0.222 port    0.283
+   deposits       web     0.372 port    0.196
+   starts         web     1.920 port    1.058
+   counters 23 differ: []
+    [('x.aStarSea_expanded', '282264')]
