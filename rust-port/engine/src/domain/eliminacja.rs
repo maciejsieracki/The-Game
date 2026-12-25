@@ -23,7 +23,7 @@
 //!
 //! Wolanie z tur/walki: osobny temat (brak wpiecia tutaj).
 //!
-//! Trwaly zbior `eliminatedOwners` (R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224, poprawka r2): zapisywany w
+//! Trwaly zbior `eliminatedOwners` (D6-52, fix r2): saved in
 //! `war.opaque["eliminatedOwners"]` w ksztalcie webu (`Array.from(eliminatedOwners)`, `main.ts:37437`). Eliminacja
 //! dopisuje tam wlasciciela, usuwa go z trwalych kontaktow WSZYSTKICH ludzkich foteli (web `main.ts:35396-35398`,
 //! `diplomaticallyDiscoveredOwnersByHuman`) and clears the `negotiationTable` entries only at the next

@@ -1965,7 +1965,7 @@ impl PlayableGame {
             },
         )?;
         let mut game = Self::from_params_and_plan(params, plan)?;
-        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, A2): web nowa gra = refreshFog, potem migawka
+        // D6-52 (r2, A2): web new game = refreshFog, then snapshot
         // (`main.ts:11008-11009`). Tu: odkrycie bez formalnego kontaktu (patrz `init_diplomatic_discovery`).
         game.init_diplomatic_discovery()?;
         Ok(game)
@@ -2347,7 +2347,7 @@ impl PlayableGame {
                 path,
             });
         }
-        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: web `refreshFog` po ruchu (`updateDiplomaticDiscovery`).
+        // D6-52: web `refreshFog` after a move (`updateDiplomaticDiscovery`).
         self.refresh_diplomatic_discovery()?;
         Ok(())
     }
@@ -2447,7 +2447,7 @@ impl PlayableGame {
         let mut next = self.state.clone();
         match siege_battle_apply::finish(&mut next, battle) {
             Ok(payload) => {
-                // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, K4): capturing a city changes the vision and
+                // D6-52 (r2, K4): capturing a city changes the vision and
                 // the owner of the city; web `refreshMapAfterCityCapture` (`main.ts:36280`) -> `refreshFog` -> contacts.
                 if let Err(error) = refresh_discovered(&mut next, &self.fog, true) {
                     return Err(SiegeBattleError::Producer(error));
@@ -2974,7 +2974,7 @@ impl PlayableGame {
         self.commit_improvement_turn();
         self.enqueue_turn_phases(self.state.turn);
         self.state.status = format!("Tura {} rozpoczęta.", self.state.turn);
-        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: web `refreshFog` po koncu tury (`main.ts:13475-13479`).
+        // D6-52: web `refreshFog` at end of turn (`main.ts:13475-13479`).
         self.refresh_diplomatic_discovery()?;
         // R-CLAUDE-PM-DISPLAYNAME-A (obrona r2): faza AI zaklada miasta, a zdobycie zmienia wlasciciela;
         // web liczy `ownerDiploLabel` przy kazdym odczycie, wiec cache etykiet odswiezamy po przejsciu tury.
@@ -2982,13 +2982,13 @@ impl PlayableGame {
         Ok(())
     }
 
-    /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: odswiezenie trwalych kontaktow aktywnego fotela
+    /// D6-52: refresh of the persistent contacts of the active seat
     /// (web `refreshFog` -> `updateDiplomaticDiscovery`, `main.ts:22528`). Zwraca `true` przy nowym kontakcie.
     pub fn refresh_diplomatic_discovery(&mut self) -> Result<bool, PlayableError> {
         refresh_discovered(&mut self.state, &self.fog, true).map_err(PlayableError::WarTurn)
     }
 
-    /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, A2/A6): odswiezenie PRZED migawka startu i wczytania
+    /// D6-52 (r2, A2/A6): refresh BEFORE the start and load snapshot
     /// (web `refreshFog` przed `initDiplomaticContactSnapshot`, `main.ts:11008-11009` i `:46152-46153`). Odkrycie
     /// zapisuje sie do `diplomaticallyDiscoveredOwners`, ale NIE tworzy formalnego kontaktu (`tracking` jeszcze
     /// nie gotowe w webie, `checkNewDiplomaticContacts` wraca wczesnie).
@@ -2996,7 +2996,7 @@ impl PlayableGame {
         refresh_discovered(&mut self.state, &self.fog, false).map_err(PlayableError::WarTurn)
     }
 
-    /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: komenda `declare_war` (web `playerDeclareWarOnOwner`,
+    /// D6-52: command `declare_war` (web `playerDeclareWarOnOwner`,
     /// pin `07d2fbd72`, `main.ts:13152-13186`). Refusals (peace, no contact) come before any state change;
     /// bledy argumentow tez bez zmiany stanu (migawka cofana przy kazdym bledzie).
     pub fn declare_war(&mut self, declarer: u64, target: u64) -> Result<(), PlayerWarError> {
@@ -3021,7 +3021,7 @@ impl PlayableGame {
             }
             Some(player) if player.is_human => {
                 return Err(PlayerWarError::Rejected(format!(
-                    "wlasciciel {target} jest fotelem gracza; wypowiedzenie miedzy fotelami poza zakresem"
+                    "owner {target} is a player seat; declaration between seats is out of scope"
                 )))
             }
             Some(_) => {}
@@ -3585,7 +3585,7 @@ impl PlayableGame {
             .ok_or(PlayableSaveError::MissingPlayableSession)?;
         let mut state = body.state.clone();
         state.war = snapshot.war_turn_state().clone();
-        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, A6): migracja kontaktow jak web przy wczytaniu.
+        // D6-52 (r2, A6): contact migration as web on load.
         crate::domain::player_war_session::migrate_contacts_on_load(&mut state.war.opaque)
             .map_err(|error| PlayableSaveError::Load(format!("kontakty: {error}")))?;
         // R-CLAUDE-SESJA-AI-C-A-20261221: zapis sprzed zmiany ma 1 gracza + AI tylko w planie.
@@ -3651,7 +3651,7 @@ impl PlayableGame {
                 })
                 .collect(),
         };
-        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, A2/A6): web `refreshFog` po wczytaniu, potem migawka
+        // D6-52 (r2, A2/A6): web `refreshFog` after load, then snapshot
         // (`main.ts:46152-46153`): odkrycie bez formalnego kontaktu (`init_diplomatic_discovery`). Migracja kontaktow
         // (`main.ts:46820-46867`) is above. Web also changes the discovered set with this refresh (`updateDiplomaticDiscovery`,
         // `main.ts:22528`). Conflict with `p4_save_load_bridge::stan_wojny_jest_w_state_war_snapshotu_a_nie_w_ciele`: see the report.

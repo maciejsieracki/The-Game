@@ -534,7 +534,7 @@ fn json_po_niedokonczonym_marszu_i_marszu_na_wroga_ma_dokladny_zestaw_pol() {
         "result.state.marchAttackTargets",
         target.as_str(),
     ]);
-    // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: a move refreshes contacts (web `refreshFog` after a move, K4).
+    // D6-52: a move refreshes contacts (web `refreshFog` after a move, K4).
     // The enemy is in view, so the contact goes to the save and `state.war` stops being the default: it appears
     // in the response. This exact contact is pinned; the rest of the key set is as before the change.
     let mut response = serde_json::to_value(&moved.response).expect("json odpowiedzi");

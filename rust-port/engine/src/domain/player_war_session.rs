@@ -1,4 +1,4 @@
-//! R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: stan sesji dla komendy `declare_war` (web
+//! D6-52: session state for the command `declare_war` (web
 //! `playerDeclareWarOnOwner`, pin `07d2fbd72`, `gra/src/main.ts:13152-13186`).
 //!
 //! Zawiera trzy rzeczy, ktore sa wspolne dla kroku mostu i dla zapisu:
@@ -79,7 +79,7 @@ impl fmt::Display for PlayerWarError {
                 f.write_str("declare_war: traktat pokoju blokuje wypowiedzenie wojny (web isPeaceLockedBetween)")
             }
             Self::Refused(PlayerWarRefusal::NoContact) => {
-                f.write_str("declare_war: brak kontaktu dyplomatycznego z tym wlascicielem (web pre_contact)")
+                f.write_str("declare_war: no diplomatic contact with this owner (web pre_contact)")
             }
             Self::Refused(PlayerWarRefusal::AlreadyAtWar) => {
                 f.write_str("declare_war: para jest juz w wojnie (web withPlayerWarConsent, main.ts:13266-13270)")

@@ -1,4 +1,4 @@
-//! R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: the player's `declare_war` command on the production path
+//! D6-52: the player's `declare_war` command on the production path
 //! (`PlayableGame::new` + `found_first_city(None)`), with no hand-inserted contacts in the game state:
 //! the contact comes from the vision (`refresh_diplomatic_discovery`, web `updateDiplomaticDiscovery`).
 //!
@@ -48,7 +48,7 @@ fn founded_game() -> PlayableGame {
 }
 
 fn human_of(state: &PlayableState) -> PlayerId {
-    state.players.iter().find(|p| p.is_human).expect("gracz").id
+    state.players.iter().find(|p| p.is_human).expect("player").id
 }
 
 fn ai_of(state: &PlayableState) -> PlayerId {
@@ -69,7 +69,7 @@ fn with_visible_unit_of(mut state: PlayableState, ai: PlayerId) -> PlayableState
         .units
         .iter()
         .find(|u| u.owner_id == human)
-        .expect("jednostka gracza")
+        .expect("player unit")
         .position;
     let passable = |pos: PositionDto| {
         state
@@ -115,20 +115,20 @@ fn pair_meta_rows(state: &PlayableState) -> Vec<Value> {
 }
 
 #[test]
-fn bez_kontaktu_odmowa_bez_zmiany_stanu() {
+fn no_contact_refusal_without_state_change() {
     let mut game = founded_game();
     let before = game.state().clone();
     let human = human_of(game.state()).get();
     let ai = ai_of(game.state()).get();
     let err = game
         .declare_war(human, ai)
-        .expect_err("brak kontaktu musi odmowic");
+        .expect_err("no contact must refuse");
     assert_eq!(err, PlayerWarError::Refused(PlayerWarRefusal::NoContact));
-    assert_eq!(game.state(), &before, "odmowa nie zmienia stanu");
+    assert_eq!(game.state(), &before, "refusal does not change state");
 }
 
 #[test]
-fn traktat_pokoju_odmawia_bez_zmiany_stanu() {
+fn peace_treaty_refuses_without_state_change() {
     // Web `isPeaceLockedBetween` -> `isPeaceTreatyLocked` (`peaceUntilTurn` w `diplomacyPairMeta`).
     let mut state = with_visible_ai_unit(founded_game().state().clone());
     let human = human_of(&state).get() as i64;
@@ -151,13 +151,13 @@ fn traktat_pokoju_odmawia_bez_zmiany_stanu() {
         .declare_war(human as u64, ai as u64)
         .expect_err("traktat pokoju musi odmowic");
     assert_eq!(err, PlayerWarError::Refused(PlayerWarRefusal::PeaceLocked));
-    assert_eq!(game.state(), &before, "odmowa pokoju nie zmienia stanu");
+    assert_eq!(game.state(), &before, "peace refusal does not change state");
     let refusal = bridge::BridgeError::from(err);
     assert_eq!(refusal.refusal, Some(BridgeRefusal::PeaceLocked));
 }
 
 #[test]
-fn odmowa_braku_kontaktu_ma_kod_maszynowy_w_moscie() {
+fn no_contact_refusal_machine_code_in_bridge() {
     let err = bridge::BridgeError::from(PlayerWarError::Refused(PlayerWarRefusal::NoContact));
     assert_eq!(err.code, BridgeErrorCode::EngineRejected);
     assert_eq!(err.refusal, Some(BridgeRefusal::NoContact));
@@ -199,7 +199,7 @@ fn nieznany_wlasciciel_jest_odrzucony_jawnie() {
 }
 
 #[test]
-fn kontakt_z_widzenia_pozwala_wypowiedziec_wojne() {
+fn contact_from_vision_allows_declaration() {
     let founded = founded_game();
     let state = with_visible_ai_unit(founded.state().clone());
     let human = human_of(&state);
@@ -209,12 +209,12 @@ fn kontakt_z_widzenia_pozwala_wypowiedziec_wojne() {
     let discovered = game
         .refresh_diplomatic_discovery()
         .expect("odswiezenie kontaktow");
-    assert!(discovered, "AI wpada w widzenie gracza: nowy kontakt");
+    assert!(discovered, "AI enters the player's vision: new contact");
     assert!(
         read_discovered(&game.state().war.opaque, human.get() as i64)
             .expect("sejw")
             .contains(&(ai.get() as i64)),
-        "kontakt zapisany trwale dla fotela gracza"
+        "contact saved permanently for the player seat"
     );
 
     game.declare_war(human.get(), ai.get())
@@ -227,7 +227,7 @@ fn kontakt_z_widzenia_pozwala_wypowiedziec_wojne() {
             .brake_phase
             .at_war
             .contains(&pair_key(human.get() as i64, ai.get() as i64)),
-        "relacja wojny ustawiona po wypowiedzeniu"
+        "war relation set after the declaration"
     );
     let rows = pair_meta_rows(state);
     assert!(
@@ -244,7 +244,7 @@ fn kontakt_z_widzenia_pozwala_wypowiedziec_wojne() {
 }
 
 #[test]
-fn zapis_i_odczyt_kontaktow_w_ksztalcie_webu() {
+fn contacts_save_load_web_shape() {
     let mut opaque = Map::new();
     let a: BTreeSet<i64> = [2, 3].into_iter().collect();
     assert!(merge_discovered(&mut opaque, 1, &a).expect("dopisanie"));
@@ -298,7 +298,7 @@ fn game_with_contact_from_turn_setup(
 }
 
 #[test]
-fn most_declare_war_na_kontakcie_z_tury() {
+fn bridge_declare_war_on_turn_contact() {
     // K1: komenda mostu (CivEngineAdapter::execute) na produkcyjnej sciezce, kontakt z tury.
     let (game, human, ai) = game_with_contact_from_turn();
     let mut adapter = CivEngineAdapter::from_game(game);
@@ -315,12 +315,12 @@ fn most_declare_war_na_kontakcie_z_tury() {
             .brake_phase
             .at_war
             .contains(&pair_key(human.get() as i64, ai.get() as i64)),
-        "most ustawia relacje wojny"
+        "bridge sets the war relation"
     );
 }
 
 #[test]
-fn most_odmowa_bez_kontaktu_nie_zmienia_stanu_przez_adapter() {
+fn bridge_no_contact_refusal_keeps_state_via_adapter() {
     let founded = founded_game();
     let human = human_of(founded.state()).get();
     let ai = ai_of(founded.state()).get();
@@ -331,7 +331,7 @@ fn most_odmowa_bez_kontaktu_nie_zmienia_stanu_przez_adapter() {
             declarer: human,
             target: ai,
         })
-        .expect_err("brak kontaktu");
+        .expect_err("no contact");
     assert_eq!(err.refusal, Some(BridgeRefusal::NoContact));
     assert_eq!(
         adapter.state(),
@@ -360,9 +360,9 @@ fn second_declaration_while_at_war_is_rejected_without_state_change() {
     let after_turn = game.state().clone();
     let err = game
         .declare_war(human.get(), ai.get())
-        .expect_err("druga komenda w nastepnej turze");
+        .expect_err("second command in the next turn");
     assert_eq!(err, PlayerWarError::Refused(PlayerWarRefusal::AlreadyAtWar));
-    assert_eq!(game.state(), &after_turn, "nastepna tura: stan bez zmian");
+    assert_eq!(game.state(), &after_turn, "next turn: state unchanged");
     assert_eq!(
         game.state()
             .war
@@ -442,7 +442,7 @@ fn ally_of_victim_refusing_breaks_alliance_in_game() {
     assert_ne!(
         game.state().war.diplomacy.relation(ally, human).map(|r| r.status),
         Some(civ_engine::domain::diplomacy::RelationStatus::War),
-        "sojusznik odmawia, wiec nie wchodzi do wojny z graczem"
+        "the ally refuses, so it does not join the war with the player"
     );
     let cred = CredibilityRegistry::from_meta(&game.state().war.opaque).expect("rejestr wiarygodnosci");
     assert!(
@@ -467,7 +467,7 @@ fn ally_of_victim_refusing_breaks_alliance_in_game() {
 }
 
 #[test]
-fn krok_a_b_d_skutki_w_stanie_gry() {
+fn step_a_b_d_effects_in_game_state() {
     // (a) N2 za zlamanie paktu NAP (ZlamaniePaktuNap), (b) zerwanie umowy, (d) flaga agresora, licznik
     // "bez wojny" obu stron (P4, last_war_turn). Skutki czytane z zapisanego sejwu wojny.
     let (mut game, human, ai) = game_with_contact_from_turn_setup(|state, human, ai| {
@@ -484,7 +484,7 @@ fn krok_a_b_d_skutki_w_stanie_gry() {
         cred.events_of(human.get() as i64)
             .iter()
             .any(|e| e.typ == CredibilityEvent::ZlamaniePaktuNap),
-        "krok (a)/(b): kara N2 za zlamanie NAP w rejestrze wiarygodnosci gracza"
+        "step (a)/(b): N2 penalty for NAP breach in the player credibility register"
     );
     assert!(
         state
@@ -512,7 +512,7 @@ fn krok_a_b_d_skutki_w_stanie_gry() {
 }
 
 #[test]
-fn zapis_i_odczyt_w_trakcie_wojny_daje_te_same_kolejne_tury() {
+fn save_load_during_war_same_next_turns() {
     // K4 (round-trip sejwu z kontaktami przez save_json/load_json) + K6(b) (5 tur po wczytaniu).
     let (mut game, human, ai) = game_with_contact_from_turn();
     game.declare_war(human.get(), ai.get())
@@ -541,7 +541,7 @@ fn zapis_i_odczyt_w_trakcie_wojny_daje_te_same_kolejne_tury() {
 
 /// Web `pruneTributeNegotiationsBetween` (`main.ts:24481`): usuwa tylko trybuty miedzy para (obie strony).
 #[test]
-fn prune_trybutow_miedzy_para_jak_web() {
+fn tribute_prune_between_pair_as_web() {
     use civ_engine::domain::negotiation_prune::{prune_tribute_between, KEY_NEGOTIATION_TABLE};
     let mut opaque = Map::new();
     opaque.insert(
@@ -569,19 +569,19 @@ fn prune_trybutow_miedzy_para_jak_web() {
 }
 
 #[test]
-fn prune_trybutow_zly_ksztalt_tabeli_jest_bledem() {
+fn tribute_prune_bad_table_shape_is_error() {
     use civ_engine::domain::negotiation_prune::{prune_tribute_between, KEY_NEGOTIATION_TABLE};
     let mut opaque = Map::new();
     opaque.insert(KEY_NEGOTIATION_TABLE.to_owned(), json!("zle"));
     assert!(prune_tribute_between(&mut opaque, 1, 2).is_err());
-    let mut brak = Map::new();
-    assert_eq!(prune_tribute_between(&mut brak, 1, 2).expect("brak"), 0);
+    let mut none = Map::new();
+    assert_eq!(prune_tribute_between(&mut none, 1, 2).expect("none"), 0);
 }
 
 /// Web `pruneInvalidNegotiations` + `negotiationStillValid` (`diplomacy-proposals.ts:2669`): wygasniecie i
 /// war (peace actions) removes the entry; the order is kept.
 #[test]
-fn prune_niewaznych_negocjacji_jak_web() {
+fn invalid_negotiations_prune_as_web() {
     use civ_engine::domain::negotiation_prune::{
         prune_invalid, NegotiationWorld, KEY_NEGOTIATION_TABLE,
     };
@@ -657,7 +657,7 @@ fn hak_b_prim_przed_relacja_c() {
             Ok(())
         },
     )
-    .expect("bez bledu");
+    .expect("no error");
     assert!(matches!(
         outcome,
         civ_engine::domain::diplomacy_player_war::PlayerWarOutcome::Declared { .. }
@@ -697,7 +697,7 @@ fn pola_roznice(a: &PlayableState, b: &PlayableState) -> Vec<String> {
 /// (`siege_battle_apply.rs`, `withPlayerWarConsent` -> `siegeAllowedBetween`). Przed wojna ta sama komenda
 /// is rejected explicitly. An AI city placed next to the player's unit (scenario edit, like the AI unit).
 #[test]
-fn szturm_na_miasto_wlasciciela_po_wypowiedzeniu() {
+fn assault_on_owner_city_after_declaration() {
     use civ_engine::domain::diplomacy_siege_war_gate::hex_distance;
     // Wolne heksy o dystansie 1 od `center` (dystans jak w `siege_battle_apply`, `hex_distance` na (x, y)).
     fn wolne_obok(
@@ -729,9 +729,9 @@ fn szturm_na_miasto_wlasciciela_po_wypowiedzeniu() {
             .units
             .iter()
             .find(|u| u.owner_id == human)
-            .expect("jednostka gracza")
+            .expect("player unit")
             .position;
-        let spot = wolne_obok(state, settler, &[]).expect("wolny heks obok jednostki");
+        let spot = wolne_obok(state, settler, &[]).expect("free hex next to the unit");
         let zaczep = wolne_obok(state, spot, &[spot]).expect("wolny heks zaczepu");
         let next_unit = state.units.iter().map(|u| u.id.get()).max().unwrap_or(0) + 1;
         state.units.push(PlayableUnit {
@@ -747,7 +747,7 @@ fn szturm_na_miasto_wlasciciela_po_wypowiedzeniu() {
         city.id = civ_engine::CityId::new(990_001);
         city.owner_id = ai;
         city.position = spot;
-        city.name = "Miasto wroga".to_owned();
+        city.name = "Enemy city".to_owned();
         city.is_capital = false;
         state.cities.push(city);
         // City wall (`siege_battle_adapter::collect_siege_rosters`: `ma_mur` from `buildings_by_city`).
@@ -773,7 +773,7 @@ fn szturm_na_miasto_wlasciciela_po_wypowiedzeniu() {
         .cities
         .iter()
         .find(|c| c.id.get() == 990_001 && c.owner_id == ai)
-        .expect("miasto AI wstawione przez scenariusz")
+        .expect("AI city placed by the scenario")
         .id
         .get();
     let attacker_id = game
@@ -782,7 +782,7 @@ fn szturm_na_miasto_wlasciciela_po_wypowiedzeniu() {
         .iter()
         .filter(|u| u.owner_id == human)
         .max_by_key(|u| u.id.get())
-        .expect("zaczep gracza (dodany przez scenariusz, najwyzszy id)")
+        .expect("player target (added by the scenario, highest id)")
         .id
         .get();
     let before = game.start_siege_storm(city_id, attacker_id);
@@ -868,21 +868,21 @@ fn set_truce_until(state: &mut PlayableState, a: PlayerId, b: PlayerId, until: f
 }
 
 /// Usuwa klucz z kazdego obiektu JSON (symulacja sejwu sprzed pola).
-fn usun_klucz_z_sejwu(value: &mut Value, key: &str) {
+fn remove_key_from_save(value: &mut Value, key: &str) {
     match value {
         Value::Object(map) => {
             map.remove(key);
             for child in map.values_mut() {
-                usun_klucz_z_sejwu(child, key);
+                remove_key_from_save(child, key);
             }
         }
-        Value::Array(items) => items.iter_mut().for_each(|i| usun_klucz_z_sejwu(i, key)),
+        Value::Array(items) => items.iter_mut().for_each(|i| remove_key_from_save(i, key)),
         _ => {}
     }
 }
 
 #[test]
-fn eliminacja_usuwa_kontakt_i_odmawia_wojny() {
+fn elimination_removes_contact_and_refuses_war() {
     // Finding r1-1/K3/K4: web `eliminateOwner` (main.ts:35396-35398) kasuje wlasciciela z trwalych kontaktow
     // of all seats; `declare_war` after elimination = no contact (web pre_contact), no state change.
     let (game, human, ai, _other) = game_with_two_contacts_from_turn();
@@ -904,7 +904,7 @@ fn eliminacja_usuwa_kontakt_i_odmawia_wojny() {
         !read_discovered(&state.war.opaque, human.get() as i64)
             .expect("sejw")
             .contains(&(ai.get() as i64)),
-        "eliminacja usuwa wlasciciela z trwalych kontaktow gracza"
+        "elimination removes the owner from the player persistent contacts"
     );
     assert!(
         !read_established(&state.war.opaque, human.get() as i64)
@@ -923,13 +923,13 @@ fn eliminacja_usuwa_kontakt_i_odmawia_wojny() {
     let before = game.state().clone();
     let err = game
         .declare_war(human.get(), ai.get())
-        .expect_err("po eliminacji brak kontaktu");
+        .expect_err("no contact after elimination");
     assert_eq!(err, PlayerWarError::Refused(PlayerWarRefusal::NoContact));
     assert_eq!(game.state(), &before, "odmowa bez zmiany stanu");
 }
 
 #[test]
-fn trwaly_zbior_wyeliminowanych_przezywa_zapis() {
+fn eliminated_set_survives_save() {
     let (game, _human, ai, _other) = game_with_two_contacts_from_turn();
     let mut state = game.state().clone();
     eliminate_owner(&mut state, &mut Vec::new(), ai.get() as i64).expect("eliminacja");
@@ -944,7 +944,7 @@ fn trwaly_zbior_wyeliminowanych_przezywa_zapis() {
 }
 
 #[test]
-fn wyeliminowany_wpis_negocjacji_znika_przy_wypowiedzeniu() {
+fn eliminated_negotiation_entry_removed_on_declaration() {
     // Web pruneInvalidNegotiations (main.ts:20315) z negotiationStillValid (diplomacy-proposals.ts:2669):
     // wpis z wyeliminowana strona wygasa; wpis zywej pary zostaje. Prune idzie w declare_war (main.ts:13181).
     let (mut game, human, ai_elim, ai_zywy) = game_with_two_contacts_from_turn();
@@ -976,7 +976,7 @@ fn wyeliminowany_wpis_negocjacji_znika_przy_wypowiedzeniu() {
 }
 
 #[test]
-fn zalozenie_miasta_odswieza_kontakty_jak_web() {
+fn founding_city_refreshes_contacts_as_web() {
     // K4: web `tryFoundPlayerCityAt` (main.ts:16504-16508) -> refreshFog -> updateDiplomaticDiscovery.
     // After founding, the persistent contacts = owners seen from the player's field (without a turn call).
     let mut game = PlayableGame::new(StartGameParams {
@@ -988,9 +988,9 @@ fn zalozenie_miasta_odswieza_kontakty_jak_web() {
         read_discovered(&game.state().war.opaque, 0)
             .expect("sejw")
             .is_empty(),
-        "przed zalozeniem miasta sejw kontaktow jest pusty"
+        "before founding a city the contacts save is empty"
     );
-    game.found_first_city(None).expect("zalozenie miasta");
+    game.found_first_city(None).expect("founding a city");
     let human = human_of(game.state());
     let widziani = contacts_from_visibility(game.state(), game.fog_session(), human);
     assert!(
@@ -1000,28 +1000,28 @@ fn zalozenie_miasta_odswieza_kontakty_jak_web() {
     assert_eq!(
         read_discovered(&game.state().war.opaque, human.get() as i64).expect("sejw"),
         widziani,
-        "zalozenie miasta od razu odswieza kontakty z widzenia (web refreshFog)"
+        "founding a city refreshes contacts from vision at once (web refreshFog)"
     );
 }
 
 #[test]
-fn stary_sejw_bez_odkrytych_odtwarza_z_formalnych() {
+fn old_save_without_discovered_rebuilds_from_formal() {
     // K4/A6: a missing `diplomaticallyDiscoveredOwners` key is NOT an error. Web (main.ts:46859-46867) when the key is missing
     // tego klucza przepisuje formalne kontakty `diplomaticContactEstablished` do odkrytych. Stary sejw z obu
     // kluczami (bez odkrytych) odtwarza wiec odkrytych z formalnych; bez obu kluczy zbior jest pusty.
     let (game, human, ai) = game_with_contact_from_turn();
     let mut value: Value = serde_json::from_str(&game.save_json().expect("zapis")).expect("json");
-    usun_klucz_z_sejwu(&mut value, KEY_DISCOVERED_OWNERS);
+    remove_key_from_save(&mut value, KEY_DISCOVERED_OWNERS);
     let (loaded, _) = PlayableGame::load_json(&value.to_string()).expect("odczyt starego sejwu");
     assert!(
         read_discovered(&loaded.state().war.opaque, human.get() as i64)
             .expect("sejw")
             .contains(&(ai.get() as i64)),
-        "brak odkrytych w sejwie: odtworzone z formalnych (web main.ts:46859-46867)"
+        "no discovered key in save: rebuilt from formal contacts (web main.ts:46859-46867)"
     );
     let mut value2: Value = serde_json::from_str(&game.save_json().expect("zapis")).expect("json");
-    usun_klucz_z_sejwu(&mut value2, KEY_DISCOVERED_OWNERS);
-    usun_klucz_z_sejwu(&mut value2, KEY_CONTACT_ESTABLISHED);
+    remove_key_from_save(&mut value2, KEY_DISCOVERED_OWNERS);
+    remove_key_from_save(&mut value2, KEY_CONTACT_ESTABLISHED);
     let (bez_obu, _) =
         PlayableGame::load_json(&value2.to_string()).expect("odczyt sejwu bez kontaktow");
     // Web odswieza kontakty po wczytaniu (`refreshFog`, main.ts:46152-46153) PRZED migawka: widoczne AI staje sie
@@ -1041,7 +1041,7 @@ fn stary_sejw_bez_odkrytych_odtwarza_z_formalnych() {
 }
 
 #[test]
-fn wartosci_n2_jak_web_diplomacy_json() {
+fn n2_values_as_web_diplomacy_json() {
     // K2: wartosci N2 z web gra/data/diplomacy.json (pin 07d2fbd72): NAP -18, sojusz -25, okno odwetu 10.
     let n2 = n2_values();
     assert_eq!(n2.nap, -18.0, "wiarygodnoscN2ZlamaniePaktuNap");
@@ -1050,7 +1050,7 @@ fn wartosci_n2_jak_web_diplomacy_json() {
 }
 
 #[test]
-fn zlamanie_paktu_sojuszu_karze_wartoscia_n2_sojusz() {
+fn alliance_breach_penalized_with_n2_alliance() {
     // K2 (web chargeWarDeclarationCredibility, main.ts:12176-12225): sojusz pary -> ZlamaniePaktuSojusz z N2 sojuszu.
     let (mut game, human, ai) = game_with_contact_from_turn_setup(|state, human, ai| {
         state.war.diplomacy.add_deal(ActiveDeal::new(
@@ -1077,12 +1077,12 @@ fn zlamanie_paktu_sojuszu_karze_wartoscia_n2_sojusz() {
         !kary
             .iter()
             .any(|(t, _)| *t == CredibilityEvent::ZlamaniePaktuNap),
-        "bez NAP i bez rozejmu nie ma kary NAP: {kary:?}"
+        "without NAP and truce there is no NAP penalty: {kary:?}"
     );
 }
 
 #[test]
-fn zerwanie_rozejmu_karze_nap_i_zaznacza_przyczyne() {
+fn truce_breach_penalized_with_nap_marks_cause() {
     // K2: web isTruceWindowBreach (main.ts:12176+) -> kara ZlamaniePaktuNap z N2 NAP; zerwanie rozejmu jest
     // przyczyna wypowiedzenia (main.ts:13177, przyczynaWypowiedzenia zlamanieRozejmu -> bez_powodu, diplomacy.ts:1899).
     // Web NIE zapisuje nazwy przyczyny: `aggressorFlagUntilByOwner` to wylacznie `ownerId -> tura konca` (diplomacy.ts:1912),
@@ -1116,12 +1116,12 @@ fn zerwanie_rozejmu_karze_nap_i_zaznacza_przyczyne() {
     assert_eq!(
         koniec,
         Some(turn + aggressor_params().flaga_agresora.trwa_tur),
-        "zerwanie rozejmu bez casus belli = przyczyna bez_powodu = flaga agresora gracza do turn+trwaTur: {flagi}"
+        "truce breach without casus belli = cause bez_powodu = player aggressor flag up to turn+duration: {flagi}"
     );
 }
 
 #[test]
-fn casus_belli_daje_przyczyne_w_fladze_agresora() {
+fn casus_belli_sets_cause_in_aggressor_flag() {
     // K2 (web zarejestrujCasusBelli + przyczynaWypowiedzenia, main.ts:13177): aktywny casus belli pary daje
     // przyczyne casus_belli (diplomacy.ts:1899-1910). Przyczyna casus_belli NIE nadaje flagi agresora
     // (czyDajeFlageAgresora, diplomacy.ts:1882), a web nie zapisuje nazwy przyczyny w sejwie. Dowod: casus belli
@@ -1153,7 +1153,7 @@ fn casus_belli_daje_przyczyne_w_fladze_agresora() {
 }
 
 #[test]
-fn formalny_kontakt_powstaje_przy_odkryciu_w_turze() {
+fn formal_contact_created_on_discovery_in_turn() {
     // A1 (producent): web `checkNewDiplomaticContacts` -> `establishDiplomaticContact` (main.ts:22597-22609) dopisuje
     // formalny kontakt do `diplomaticContactEstablished` (zapis main.ts:37311) przy pierwszym odkryciu po migawce.
     // Port: the TRACKED refresh (end of turn) writes both sets. Producer mutation (no formal write)
@@ -1177,7 +1177,7 @@ fn formalny_kontakt_powstaje_przy_odkryciu_w_turze() {
         .as_array()
         .and_then(|rows| rows.iter().find(|r| r[0] == json!(0)))
         .and_then(|r| r[1].as_array().cloned())
-        .expect("wiersz fotela gracza (web 0)");
+        .expect("row of the player seat (web 0)");
     assert!(
         wiersz.contains(&json!(web_ai)),
         "zapis formalnego kontaktu zawiera AI w numeracji webowej: {zapis}"
@@ -1185,7 +1185,7 @@ fn formalny_kontakt_powstaje_przy_odkryciu_w_turze() {
 }
 
 #[test]
-fn odkrycie_przed_migawka_nie_daje_formalnego_kontaktu() {
+fn discovery_before_snapshot_gives_no_formal_contact() {
     // A2 (web main.ts:11008-11009 i 46152-46153): odswiezenie PRZED migawka (nowa gra, wczytanie) odkrywa kontakt,
     // ale NIE tworzy formalnego: `checkNewDiplomaticContacts` wraca wczesnie, dopoki `tracking` nie jest gotowe.
     // Founding a city is a TRACKED refresh (web too), so we remove the contacts it gives: the state matches
@@ -1220,7 +1220,7 @@ fn odkrycie_przed_migawka_nie_daje_formalnego_kontaktu() {
 }
 
 #[test]
-fn plaski_zapis_kontaktow_to_fotel_glowny_i_migracja_jak_web() {
+fn flat_contact_save_is_main_seat_and_migrates() {
     // A6 (web main.ts:46828-46843 flat shape = main seat web 0; main.ts:46859-46867 migration when the key is missing
     // odkrytych; auto-kontakt przy kazdym wczytaniu).
     // Plaski zapis zawiera id WEBOWE (AI 2,3 web = 3,4 rust), jak web `[ownerId, ...]` (main.ts:46828-46843).
@@ -1238,7 +1238,7 @@ fn plaski_zapis_kontaktow_to_fotel_glowny_i_migracja_jak_web() {
     assert_eq!(
         formalne_tylko.get(KEY_DISCOVERED_OWNERS),
         Some(&json!([[0, [1]]])),
-        "brak odkrytych = przepisane z formalnych"
+        "no discovered = rewritten from formal"
     );
 
     let mut odkryte_tylko = Map::new();
@@ -1252,7 +1252,7 @@ fn plaski_zapis_kontaktow_to_fotel_glowny_i_migracja_jak_web() {
 }
 
 /// Records an AI offence against the player in the retaliation window (web `ostatniePrzewinienieWobecNas`, pair entry).
-fn przewinienie_ai_wobec_gracza(
+fn ai_offence_toward_player(
     state: &mut PlayableState,
     human: PlayerId,
     ai: PlayerId,
@@ -1276,17 +1276,17 @@ fn przewinienie_ai_wobec_gracza(
 }
 
 #[test]
-fn odwet_pomija_kare_n2_i_nie_nadpisuje_przewinienia() {
+fn retaliation_skips_n2_penalty_keeps_offence() {
     // K2 (web chargeWarDeclarationCredibility: skipN2 = isCredibilityRetaliation, main.ts:12161-12167;
     // credibilityEventOpensOdwet, main.ts:12148-12153): the AI broke the NAP pact with the player in the retaliation window, so
     // the player's declaration does not charge N2 and does not overwrite `ostatniePrzewinienieWobecNas` (the offence record
-    // tylko gdy `!skipN2`, web main.ts:13200 i bliskie). Kontrola bez odwetu: `nap_bez_odwetu_karze_wartoscia_n2_nap`.
+    // tylko gdy `!skipN2`, web main.ts:13200 i bliskie). Kontrola bez odwetu: `nap_breach_without_retaliation_uses_n2_nap`.
     let (mut game, human, ai) = game_with_contact_from_turn_setup(|state, human, ai| {
         state
             .war
             .diplomacy
             .add_deal(ActiveDeal::new(TreatyKind::Nap, human, ai, 1, None));
-        przewinienie_ai_wobec_gracza(state, human, ai, "zlamanie_paktu_nap");
+        ai_offence_toward_player(state, human, ai, "zlamanie_paktu_nap");
     });
     game.declare_war(human.get(), ai.get())
         .expect("wypowiedzenie w oknie odwetu");
@@ -1296,7 +1296,7 @@ fn odwet_pomija_kare_n2_i_nie_nadpisuje_przewinienia() {
             .events_of(human.get() as i64)
             .iter()
             .any(|e| e.typ == CredibilityEvent::ZlamaniePaktuNap),
-        "odwet: brak kary NAP dla gracza (skipN2)"
+        "retaliation: no NAP penalty for the player (skipN2)"
     );
     let meta = pair_meta_rows(game.state());
     let row = meta
@@ -1311,8 +1311,8 @@ fn odwet_pomija_kare_n2_i_nie_nadpisuje_przewinienia() {
 }
 
 #[test]
-fn nap_bez_odwetu_karze_wartoscia_n2_nap() {
-    // Kontrola do `odwet_pomija_kare_n2_i_nie_nadpisuje_przewinienia`: ten sam pakt NAP bez przewinienia AI
+fn nap_breach_without_retaliation_uses_n2_nap() {
+    // Kontrola do `retaliation_skips_n2_penalty_keeps_offence`: ten sam pakt NAP bez przewinienia AI
     // daje kare ZlamaniePaktuNap z wartoscia N2 NAP (web skipN2 = false).
     let (mut game, human, ai) = game_with_contact_from_turn_setup(|state, human, ai| {
         state
@@ -1332,7 +1332,7 @@ fn nap_bez_odwetu_karze_wartoscia_n2_nap() {
 }
 
 #[test]
-fn wypowiedzenie_zrywa_umowy_pary_i_stawia_wojne() {
+fn declaration_breaks_pair_treaties_and_sets_war() {
     // K2 (b) (web breakTreatiesOnWar(ME, owner, breakerIsPlayer=true), main.ts:23688-23702): umowy pary
     // sa zrywane przy wypowiedzeniu, a relacja pary przechodzi w `wojna` (c). Kara `zlamana_obietnica` jest
     // a relation change (BrokenPromiseByPlayer), not a credibility-register entry; penalty assertions below.
@@ -1388,7 +1388,7 @@ fn wypowiedzenie_zrywa_umowy_pary_i_stawia_wojne() {
         .expect("relacja pary po wypowiedzeniu");
     assert_eq!(
         po.trust, oczekiwana.trust,
-        "kara zlamana_obietnica (BrokenPromiseByPlayer) z wiarygodnoscia gracza"
+        "zlamana_obietnica penalty (BrokenPromiseByPlayer) with the player credibility"
     );
     assert!(po.trust < przed.trust, "kara zmniejsza zaufanie pary");
     // Control without a treaty (same fixture, no pact): no penalty event, trust unchanged.
@@ -1426,7 +1426,7 @@ fn wypowiedzenie_zrywa_umowy_pary_i_stawia_wojne() {
         DiplomacyParams::default(),
         None,
     );
-    assert_eq!(po_k.trust, bez_kary.trust, "bez umowy nie ma kary zaufania");
+    assert_eq!(po_k.trust, bez_kary.trust, "without a treaty there is no trust penalty");
     assert!(
         po.trust < po_k.trust,
         "kara zlamanej obietnicy obniza zaufanie wzgledem kontroli"
@@ -1479,7 +1479,7 @@ fn wolny_heks_daleko_od(state: &PlayableState, seat: PlayerId, min: i32) -> Posi
                 && !state.units.iter().any(|u| u.position == *p)
                 && !state.cities.iter().any(|c| c.position == *p)
         })
-        .expect("wolny heks poza zasiegiem fotela")
+        .expect("free hex out of the seat range")
 }
 
 /// Walkable free neighbour of hex `pos` (test-only).
@@ -1502,7 +1502,7 @@ fn sasiad_wolny(state: &PlayableState, pos: PositionDto) -> PositionDto {
 }
 
 /// Adds a Warrior unit owned by `owner` at `pos` (test-only).
-fn dodaj_jednostke(state: &mut PlayableState, owner: PlayerId, pos: PositionDto) {
+fn add_unit(state: &mut PlayableState, owner: PlayerId, pos: PositionDto) {
     let next_id = state.units.iter().map(|u| u.id.get()).max().unwrap_or(0) + 1;
     state.units.push(PlayableUnit {
         id: UnitId::new(next_id),
@@ -1516,14 +1516,14 @@ fn dodaj_jednostke(state: &mut PlayableState, owner: PlayerId, pos: PositionDto)
 }
 
 #[test]
-fn pole_explored_nie_tworzy_kontaktu() {
+fn explored_field_creates_no_contact() {
     // A5 (web `computeDiplomaticContacts` counts VISIBLE hexes, `diplomacy-layers.ts:253-266`; D-START-3A: explored
     // kept false contacts). Port: `contacts_from_visibility` reads `current_visible`, not `explored`.
     let mut state = founded_game().state().clone();
     let human = human_of(&state);
     let ai = ai_of(&state);
     let daleko = wolny_heks_daleko_od(&state, human, 6);
-    dodaj_jednostke(&mut state, ai, daleko);
+    add_unit(&mut state, ai, daleko);
     let mut fog = PlayableFogSession::for_new_game(&state);
     let mut odkryte = std::collections::BTreeMap::new();
     odkryte.insert(
@@ -1540,7 +1540,7 @@ fn pole_explored_nie_tworzy_kontaktu() {
         !read_discovered(&state.war.opaque, human.get() as i64)
             .expect("sejw")
             .contains(&(ai.get() as i64)),
-        "pole explored nie dodaje kontaktu do odkrytych"
+        "explored field adds no contact to discovered"
     );
     assert!(
         !read_established(&state.war.opaque, human.get() as i64)
@@ -1551,7 +1551,7 @@ fn pole_explored_nie_tworzy_kontaktu() {
 }
 
 #[test]
-fn kontakt_trwa_po_utracie_widzenia() {
+fn contact_persists_after_losing_vision() {
     // A5 (web `diplomaticallyDiscoveredOwners` is a persistent set: `updateDiplomaticDiscovery` only adds, `main.ts:22528-22533`;
     // `diplomaticContactEstablished` also never disappears without elimination).
     let mut state = with_visible_ai_unit(founded_game().state().clone());
@@ -1584,7 +1584,7 @@ fn kontakt_trwa_po_utracie_widzenia() {
 }
 
 #[test]
-fn dwa_fotele_maja_osobne_kontakty_i_zapis_w_ksztalcie_webu() {
+fn two_seats_separate_contacts_web_shape_save() {
     // K4 (web: discovered set per human seat, `diplomaticallyDiscoveredOwnersByHuman`, main.ts:10024; save
     // `[[humanId,[ownerIds]]]`, main.ts:37305-37314). Seat B (a former AI) is a human seat here.
     let mut state = founded_game().state().clone();
@@ -1603,23 +1603,23 @@ fn dwa_fotele_maja_osobne_kontakty_i_zapis_w_ksztalcie_webu() {
         .expect("fotel B")
         .is_human = true;
     let daleko = wolny_heks_daleko_od(&state, human, 6);
-    dodaj_jednostke(&mut state, seat_b, daleko);
+    add_unit(&mut state, seat_b, daleko);
     let obok = sasiad_wolny(&state, daleko);
-    dodaj_jednostke(&mut state, rival, obok);
+    add_unit(&mut state, rival, obok);
     let fog = PlayableFogSession::for_new_game(&state);
     refresh_discovered(&mut state, &fog, true).expect("odswiezenie dwoch foteli");
     let rival_id = rival.get() as i64;
     assert!(
         !read_discovered(&state.war.opaque, human.get() as i64)
-            .expect("fotel gracza")
+            .expect("player seat")
             .contains(&rival_id),
-        "fotel gracza nie widzi rywala z dala"
+        "player seat does not see the rival from afar"
     );
     assert!(
         read_discovered(&state.war.opaque, seat_b.get() as i64)
             .expect("fotel B")
             .contains(&rival_id),
-        "fotel B widzi rywala obok swojej jednostki"
+        "seat B sees the rival next to its unit"
     );
     // Save in web numbering: player seat = 0, seat B = web id (rust - 1). Seat B's row contains the rival,
     // the player's row does not contain it.
@@ -1634,21 +1634,21 @@ fn dwa_fotele_maja_osobne_kontakty_i_zapis_w_ksztalcie_webu() {
     ));
     let web_rywal = json!(civ_engine::domain::turn_war_inputs::web_owner_id(rival_id));
     let mut znaleziono_b = false;
-    for wiersz in rows.as_array().expect("tablica wierszy") {
-        let ids = wiersz[1].as_array().expect("lista wlascicieli");
+    for wiersz in rows.as_array().expect("array of rows") {
+        let ids = wiersz[1].as_array().expect("list of owners");
         if wiersz[0] == json!(0) {
-            assert!(!ids.contains(&web_rywal), "fotel gracza bez rywala: {rows}");
+            assert!(!ids.contains(&web_rywal), "player seat without the rival: {rows}");
         }
         if wiersz[0] == web_b {
             znaleziono_b = true;
             assert!(ids.contains(&web_rywal), "fotel B widzi rywala: {rows}");
         }
     }
-    assert!(znaleziono_b, "wiersz fotela B zapisany: {rows}");
+    assert!(znaleziono_b, "row of seat B saved: {rows}");
 }
 
 #[test]
-fn cel_bedacy_fotelem_czlowieka_jest_odrzucony_bez_zmiany_stanu() {
+fn target_human_seat_rejected_without_state_change() {
     // K5 (playable.rs `declare_war`: the owner is a player seat -> explicit refusal). Web `playerDeclareWarOnOwner`
     // receives ownerId from the list of AI owners (calls at main.ts:13278, 20502, 25248), so this path does not occur in the game.
     let mut state = with_visible_ai_unit(founded_game().state().clone());
@@ -1666,11 +1666,11 @@ fn cel_bedacy_fotelem_czlowieka_jest_odrzucony_bez_zmiany_stanu() {
         .declare_war(human.get(), seat_b.get())
         .expect_err("cel bedacy fotelem czlowieka");
     assert!(matches!(err, PlayerWarError::Rejected(_)), "{err:?}");
-    assert_eq!(game.state(), &before, "odmowa nie zmienia stanu");
+    assert_eq!(game.state(), &before, "refusal does not change state");
 }
 
 #[test]
-fn traktat_pokoju_ma_kod_maszynowy_w_moscie_i_adapterze() {
+fn peace_treaty_machine_code_in_bridge_and_adapter() {
     // K3: the peace refusal has its own machine code `peace_locked` (additive). The bridge test covered only
     // `no_contact`; here: conversion, JSON and the same refusal through the production adapter, state unchanged.
     let err = bridge::BridgeError::from(PlayerWarError::Refused(PlayerWarRefusal::PeaceLocked));
@@ -1704,14 +1704,14 @@ fn traktat_pokoju_ma_kod_maszynowy_w_moscie_i_adapterze() {
         })
         .expect_err("most odrzuca pokoj");
     assert_eq!(err.refusal, Some(BridgeRefusal::PeaceLocked));
-    assert_eq!(adapter.state(), &before, "odmowa pokoju nie zmienia stanu");
+    assert_eq!(adapter.state(), &before, "peace refusal does not change state");
 }
 
 /// AI plan in the home-defence scene (`ai_turn_core/overlays.rs`: `has_contact` in `HomeWarInput`): the player unit
 /// stands on a neighbouring hex of an AI city (AI territory), AI at war with the player. `kontakt = false`: both contact sets
 /// without the AI; `kontakt = true`: discovered and formal contact. Returns (AI commands towards the player unit: attack or move
 /// onto its hex; all AI commands) in the first production turn (`advance_turn`, AI phase).
-fn plan_ai_wobec_jednostki_gracza_przy_miescie(kontakt: bool) -> (usize, usize) {
+fn ai_plan_toward_player_unit_near_city(kontakt: bool) -> (usize, usize) {
     let mut state = founded_game().state().clone();
     let human = human_of(&state);
     let ai = ai_of(&state);
@@ -1719,7 +1719,7 @@ fn plan_ai_wobec_jednostki_gracza_przy_miescie(kontakt: bool) -> (usize, usize) 
         .cities
         .iter()
         .find(|c| c.owner_id == ai)
-        .expect("miasto AI w scenariuszu")
+        .expect("AI city in the scenario")
         .position;
     state.war.diplomacy.set_relation(
         civ_engine::domain::diplomacy::CivilizationPair::new(human, ai),
@@ -1730,8 +1730,8 @@ fn plan_ai_wobec_jednostki_gracza_przy_miescie(kontakt: bool) -> (usize, usize) 
         ),
     );
     let obok = sasiad_wolny(&state, miasto_ai);
-    dodaj_jednostke(&mut state, human, obok);
-    let jednostka_gracza = state.units.last().expect("jednostka gracza").id.get();
+    add_unit(&mut state, human, obok);
+    let player_unit = state.units.last().expect("player unit").id.get();
     if kontakt {
         let owners = BTreeSet::from([ai.get() as i64]);
         merge_discovered(&mut state.war.opaque, human.get() as i64, &owners).expect("odkryty");
@@ -1746,11 +1746,11 @@ fn plan_ai_wobec_jednostki_gracza_przy_miescie(kontakt: bool) -> (usize, usize) 
         .flat_map(|owner| owner.planned.clone())
         .collect();
     let (q, r) = (obok.x() as i32, obok.y() as i32);
-    let wobec_gracza = planned
+    let toward_player = planned
         .iter()
         .filter(|command| match command {
             civ_engine::domain::ai_turn::AiCommand::Attack { target_unit_id, .. } => {
-                *target_unit_id == jednostka_gracza
+                *target_unit_id == player_unit
             }
             civ_engine::domain::ai_turn::AiCommand::Move { to_q, to_r, .. } => {
                 (*to_q, *to_r) == (q, r)
@@ -1758,19 +1758,19 @@ fn plan_ai_wobec_jednostki_gracza_przy_miescie(kontakt: bool) -> (usize, usize) 
             _ => false,
         })
         .count();
-    (wobec_gracza, planned.len())
+    (toward_player, planned.len())
 }
 
 #[test]
-fn pomiar_tury_ai_wobec_gracza_z_kontaktem_i_bez() {
+fn ai_turn_measure_toward_player_with_and_without_contact() {
     // A4 (web `aiHasContactWith` = `tradeContactBetween`, main.ts:41009 and :10049): a human target needs a contact.
     // Measurement K8 on the same scene with and without contact, on the `advance_turn` path (AI phase).
     // The test name is kept for the report; the assertion records the measured zero difference, see below.
-    let (bez, bez_wszystkie) = plan_ai_wobec_jednostki_gracza_przy_miescie(false);
-    let (z, z_wszystkie) = plan_ai_wobec_jednostki_gracza_przy_miescie(true);
+    let (bez, bez_wszystkie) = ai_plan_toward_player_unit_near_city(false);
+    let (z, z_wszystkie) = ai_plan_toward_player_unit_near_city(true);
     eprintln!(
-        "POMIAR A4 (tura 1, scena obrony domowej): bez kontaktu: komendy wobec gracza={bez}, komend AI={bez_wszystkie}; \
-         z kontaktem: komendy wobec gracza={z}, komend AI={z_wszystkie}"
+        "A4 MEASUREMENT (turn 1, home-defence scene): without contact: commands toward the player={bez}, AI commands={bez_wszystkie}; \
+         with contact: commands toward the player={z}, AI commands={z_wszystkie}"
     );
     // Measured (K8): in this scene contact does not change the plan towards the player's unit. The `has_contact`
     // gate works only in the home-defence and city-recapture overlays (overlays.rs:125, 182, 197, 223, 311; web

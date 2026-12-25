@@ -1,5 +1,5 @@
 //! R-RUSTPORT-P6-CRED-HAK-WYPOWIEDZENIE-IMPL-Q1: komenda `declare_war` w kontrakcie mostu (`bridge.rs`).
-//! Komenda jest addytywna (tag `kind = "declare_war"`). Od R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 oba
+//! The command is additive (tag `kind = "declare_war"`). Since D6-52 both
 //! adaptery wykonuja ja na sesji (mock jak produkcja); bez sesji mock odrzuca jawnie, bez cichego no-op.
 
 #[path = "../src/bridge.rs"]
@@ -30,7 +30,7 @@ fn declare_war_serializuje_sie_jak_pozostale_komendy() {
     assert_eq!(back, declare_cmd());
 }
 
-/// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: wiring enabled. The default session has no contact with
+/// D6-52: wiring enabled. The default session has no contact with
 /// owner 2 (web `pre_contact`), so the refusal is explicit and carries the machine code `no_contact`.
 /// (Earlier this test pinned the refusal without wiring; the change is intended, see the report.)
 #[test]
@@ -81,5 +81,5 @@ fn mock_adapter_z_sesja_zwraca_ten_sam_kod_odmowy_co_produkcja() {
     assert_eq!(mock_err.code, civ_err.code);
     assert_eq!(mock_err.refusal, Some(BridgeRefusal::NoContact));
     assert_eq!(mock_err.refusal, civ_err.refusal);
-    assert_eq!(mock.state(), &before, "brak zmiany stanu przy odmowie");
+    assert_eq!(mock.state(), &before, "no state change on refusal");
 }

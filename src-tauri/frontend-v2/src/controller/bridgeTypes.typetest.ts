@@ -662,10 +662,10 @@ export type _BridgeError = Expect<
     { code: BridgeErrorCode; message: string; siegeBattle?: SiegeBattleErrorDto; refusal?: BridgeRefusal }
   >
 >;
-/** R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: odmowa wojny z kodem maszynowym (bridge.rs `BridgeRefusal`). */
+/** D6-52: war refusal with a machine code (bridge.rs `BridgeRefusal`). */
 export const BRIDGE_ERROR_REFUSAL = {
   code: 'engine_rejected',
-  message: 'declare_war: brak kontaktu',
+  message: 'declare_war: no contact',
   refusal: 'no_contact',
 } satisfies BridgeError;
 // @ts-expect-error — kod odmowy spoza zbioru `peace_locked | no_contact`.

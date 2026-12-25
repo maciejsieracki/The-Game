@@ -151,7 +151,7 @@ export interface BridgeResponse<S = unknown> {
 /** `BridgeErrorCode` (bridge.rs:122-129). */
 export type BridgeErrorCode = 'invalid_request' | 'unsupported_version' | 'engine_rejected' | 'event_emission' | 'internal';
 
-/** R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: machine code of a `declare_war` refusal (web: peace / no contact). */
+/** D6-52: machine code of a `declare_war` refusal (web: peace / no contact). */
 export type BridgeRefusal = 'peace_locked' | 'no_contact';
 
 export interface BridgeError {

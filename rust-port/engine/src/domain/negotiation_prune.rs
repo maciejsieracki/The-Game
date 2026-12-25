@@ -1,4 +1,4 @@
-//! R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: sprzatanie tabeli negocjacji po wypowiedzeniu wojny.
+//! D6-52: cleanup of the negotiation table after a war declaration.
 //!
 //! Web (pin `07d2fbd72`):
 //! - `pruneTributeNegotiationsBetween(a, b)` (`gra/src/main.ts:24481`): usuwa oczekujace propozycje trybutu
@@ -11,7 +11,7 @@
 //!
 //! Fakt `eliminated` (web `proposerEliminated || responderEliminated`, `main.ts:20590-20591`) pochodzi z trwalego
 //! zbioru `war.opaque["eliminatedOwners"]` (`eliminacja.rs`), a NIE z obecnosci wlasciciela w `PlayableState`
-//! (wyeliminowany zostaje w `state.players`). Przynaleznosc do miast-panstw: przyblizona przez `start_plan`
+//! (wyeliminowany zostaje w `state.players`). City-state membership: approximated by `start_plan`
 //! (`simplified_diplomacy_owners` + `typ_city_copy_owners`); web `isOwnerClusterCityState` also checks
 //! `startCityState` of the cities, and the port does not carry this field in the session state (see `ai_turn_profile.rs`). Scope
 //! przyblizenia: `is_city_state` w `playable.rs` (`declare_war_steps`).

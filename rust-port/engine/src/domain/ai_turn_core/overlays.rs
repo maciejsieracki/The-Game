@@ -21,7 +21,7 @@ use crate::domain::{CityId, PlayerId};
 
 /// Web `tradeContactBetween(owner, target)` dla AI `owner` (`main.ts:10049`): kazdy cel AI jest znany; cel-czlowiek
 /// TYLKO gdy fotel ma formalny kontakt z `owner` (`diplomaticContactEstablishedSet(human).has(owner)`).
-/// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, A1): no entry = no contact, as in web (the old
+/// D6-52 (r2, A1): no entry = no contact, as in web (the old
 /// implicit contact on a missing key was removed). Read via `read_established` (web numbering in the save,
 /// `main.ts:37311`, read `:46828`). A malformed save shape = no contact.
 fn human_contact_allows(state: &PlayableState, owner: i64, target: PlayerId) -> bool {
@@ -461,10 +461,10 @@ mod tests {
     use crate::domain::player_war_session::merge_established;
     use std::collections::BTreeSet;
 
-    /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, A4/A1, konsument): handel AI z czlowiekiem wymaga
+    /// D6-52 (r2, A4/A1, consumer): AI trade with a human requires
     /// formal contact (web `tradeContactBetween`, `main.ts:10049`). No entry = no contact; the AI target is always
     /// znany. Producent zapisu (`merge_established`) wpisuje kontakt w numeracji webowej; zapis drugiego zbioru po
-    /// odkryciu pokrywa test `formalny_kontakt_powstaje_przy_odkryciu_w_turze` (p6_wojna_gracza.rs). Mutacji
+    /// discovery is covered by test `formal_contact_created_on_discovery_in_turn` (p6_wojna_gracza.rs). Mutation
     /// producer mutation: see the report (round 2, objection 3).
     #[test]
     fn handel_z_czlowiekiem_wymaga_formalnego_kontaktu() {
@@ -474,12 +474,12 @@ mod tests {
         })
         .expect("scenariusz startowy");
         let mut state = game.state().clone();
-        let human = state.players.iter().find(|p| p.is_human).expect("gracz").id;
+        let human = state.players.iter().find(|p| p.is_human).expect("player").id;
         let ai = state.players.iter().find(|p| !p.is_human).expect("AI").id;
         let ai_id = ai.get() as i64;
         assert!(
             !human_contact_allows(&state, ai_id, human),
-            "bez formalnego kontaktu handel z czlowiekiem niedostepny (brak wpisu = brak kontaktu)"
+            "no formal contact: trade with the human unavailable (no entry = no contact)"
         );
         assert!(
             human_contact_allows(&state, ai_id, ai),

@@ -298,7 +298,7 @@ fn playable_advance_turn_runs_the_diplomacy_phase_without_ai_owners() {
     );
 }
 
-/// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: sejw kontaktow w ksztalcie webu `[[humanId, [ownerId...]]]`
+/// D6-52: contacts save in web shape `[[humanId, [ownerId...]]]`
 /// (dawniej plaska tablica bez producenta; zob. `player_war_session::read_discovered`).
 #[test]
 fn from_playable_reads_contacts_from_the_raw_war_key() {
