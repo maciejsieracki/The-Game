@@ -49,3 +49,9 @@ Kolejna runda na tym samym ID i gałęzi. Bez pushu, scalania, PR, natywnego uru
 - REGUŁA KOD-EN (wip od 25752064e): komentarze i nazwy testów w kodzie wyłącznie po angielsku, bez polskich znaków w kodzie; dane gry w kodzie: `i18n-allow: <powód>` albo wpis w tools/i18n/kod-en-dopuszczenia.tsv. Dotyczy linii z commitów tematu. Sprawdzenie: krok i18n-kod-en w node tools/bramki-przed-push.mjs. Raporty w runs/ dalej po polsku.
 - Rust 1.100.1 do fmt i clippy (cargo +1.100.1 …), taki sam jak w CI.
 - BRAMKI FRONTU (wip od f054416f0, D5-70): node tools/bramki-przed-push.mjs przy zmianie src-tauri/frontend-v2 lub locales uruchamia typecheck, typecheck:harness, check, harness:i18n, mutacje i harness kreatora (ok. 2-3 min); testy node frontu tylko z --pelne. Najpierw npm ci w src-tauri/frontend-v2 i piny weba; NIE SPRAWDZONO oznacza brak tych warunków, nie wynik zielony.
+# DOPISEK DO DISPATCHU (dział D3, 2026-12-25 01:05 UTC; obowiązuje od Evaluatora r1)
+Trzy blokady z 10-operator-r1.md pochodzą z bazy (podgląd D6-52) i nie blokują tematu:
+1. KOD-EN: 99 trafień na liniach commitów D6. Liczą się tylko linie commitów tematu (po b400d2e06): 0 trafień wymagane.
+2. cargo +1.88.0 check: E0716 w engine/tests/p6_forced_war_g2.rs:151, takie samo na b400d2e06. Zgłoszone D6. Temat ma nie dodać własnego błędu MSRV: sprawdź `cargo +1.88.0 check --locked` bez --all-targets oraz własne pliki testów.
+3. Konflikty z wip tylko w tests/suites: generator po scaleniu z wersją D6-52 po Final Control.
+Dołączenie tej wersji i powtórzenie bramek to krok przed publikacją, nie kryterium tej rundy.
