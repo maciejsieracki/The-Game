@@ -26,9 +26,9 @@ TESTY (wszystkie na worktree po zmianie; wynik przed zmianą w nawiasie):
 - npm run typecheck, typecheck:harness, check (self-test, no-logic-imports, verify-pin-copies, verify-repin-ui2-copies, verify-repin-ui3-copies, verify-repin-r4-exclusions, verify-port-completeness), harness:i18n, harness:i18n:mutate: EXIT 0.
 - harness:newgame-rust-path (pin edb8fb56): exit=0, przypadków=24, niespełnionych=0.
 - run-repin-ui3c (web 9b019a7d8): EXIT 0, różnic=0, PIX_różnych=0. run-repin-ui3d (web 9b019a7d8): EXIT 0, różnic=0.
-- run-repin-ui2e (web 9b019a7d8): EXIT 0, różnic=0 (lista K4 tego harnessu ma własny filtr pl bez domK4; wpis ng-sum-easy tam zostaje, wynik 0 różnic, bez zmiany kodu ui2e).
+- run-repin-ui2e (web 9b019a7d8): EXIT 0, różnic=0 na kodzie rundy 3 (wpis ng-sum-easy był tam nadal zamieniany). Zmienione w obronie rundy 3 (pkt 2): ui2e stosuje ten sam filtr domK4 co k4-dom-expand.mjs; wynik po zmianie: patrz 20-obrona-r3.md.
 - run-repin-ui2c (web 86d510c66): EXIT 1, różnic=557 — pre-existing, identyczny wynik przed i po zmianie.
-- check-new-code-en (KOD-EN): EXIT 0, 0 trafień, 5 ostrzeżeń nie blokujących (istniejące linie k05b-jednostki.ts i test z poprzednich rund).
+- check-new-code-en (KOD-EN): ZMIENIONE w obronie rundy 3 (pkt 4 Evaluatora). Pomiar na commicie d40efb0378: EXIT 1, 4 błędy (k4-dom-expand.mjs:16; i18n-resztki-46.test.mjs:104, :105, :112). Ten zapis „EXIT 0, 0 trafień” był błędny. Po poprawce (20-obrona-r3.md, pkt 1) wynik: patrz sekcja TESTY w 20-obrona-r3.md.
 - git diff --check: czysty (cached i unstaged).
 - NIE URUCHOMIONO: bridge-contract-cjs (CI, ~15–20 min, zmiana nie dotyka kontraktu mostu), i18n-testy cargo w rust-port/i18n (w tej rundzie nie zmieniono locales/ ani kluczy, więc nie było powodu do przebiegu), pełny zestaw frontend-v2-testy-node (uruchomiono wszystkie testy, które czytają i18n-web-divergence.json lub k4-dom-expand.mjs), harnessy Playwright mapa-duza i newgame (tylko CI), gpu3d/Tauri/MSRV/Windows (tylko CI). Nie uruchamiano natywnej aplikacji Tauri. Cargo nie było potrzebne, CARGO_TARGET_DIR nie został utworzony.
 
