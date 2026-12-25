@@ -497,6 +497,7 @@ fn outcome_unit_from_seq_with_setup_takes_max_hp_by_id() {
         side: ViewSide::Atk,
         category: String::new(),
         model_name: String::new(),
+        commander_title: None,
         owner_color: 0,
         col: 0,
         row: 0,

@@ -35,6 +35,7 @@ import type {
   CityPanelBridgeDto as CityPanelBridgeDtoT,
   TurnEventsBridgeDto as TurnEventsBridgeDtoT,
   DiploListBridgeDto as DiploListBridgeDtoT,
+  PreBattleBridgeDto as PreBattleBridgeDtoT,
 } from './bridgeTypes';
 import type { NewGameCatalogDto } from './newGameCatalog';
 export type {
@@ -146,6 +147,8 @@ export interface BridgeResponse<S = unknown> {
   turnEvents?: TurnEventsBridgeDtoT;
   /** `GetDiploList` → `diplo_list: Option<DiploListDto>` (`skip_serializing_if`, więc opcjonalne). */
   diploList?: DiploListBridgeDtoT;
+  /** `GetPreBattle` → `pre_battle: Option<PreBattleDto>` (`skip_serializing_if`, więc opcjonalne). */
+  preBattle?: PreBattleBridgeDtoT;
 }
 
 /** `BridgeErrorCode` (bridge.rs:122-129). */

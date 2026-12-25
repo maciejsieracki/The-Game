@@ -11,6 +11,7 @@ import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { bundle } from '../../tools/dom-harness/build.mjs';
 import { CITY_WITH_UNITS, UI_PARAMS } from '../cityPanel.fixture.mjs';
+import { NOBODY_KNOWN } from '../diploList.fixture.mjs';
 
 const root = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const out = mkdtempSync(join(tmpdir(), 'city-pick-'));
@@ -92,6 +93,7 @@ async function engineCommand({ requestId, contractVersion, command }) {
   else if (command.kind === 'save_game') extra.saveGame = JSON.stringify({ turn: rust.turn });
   else if (command.kind === 'load_game') newSession(ROME);
   else if (command.kind === 'get_city_panel') extra.cityPanel = { ...CITY_WITH_UNITS.game.cityPanel, cityId: command.city_id };
+  else if (command.kind === 'get_diplo_list') extra.diploList = NOBODY_KNOWN;
   else assert.equal(command.kind, 'get_state');
   const response = { contractVersion, requestId, sessionGeneration: rust.generation, result: { kind: 'state', state: state() }, ...extra };
   await rust.hold[command.kind];

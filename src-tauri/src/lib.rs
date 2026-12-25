@@ -676,20 +676,33 @@ fn gpu3d_input<R: Runtime>(
     }
 }
 
+#[cfg(feature = "gpu3d")]
+use gpu3d::guarded_commands;
+
+/// Without the 3D window there is no window to keep out of the commands.
+#[cfg(not(feature = "gpu3d"))]
+fn guarded_commands<R: Runtime>(
+    handler: impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static,
+) -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static {
+    handler
+}
+
 fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     builder
         .manage(EngineStateHandle::default())
         .manage(MapCache::default())
-        .invoke_handler(with_engine_thread(tauri::generate_handler![
-            engine_command,
-            render_session,
-            settings::get_language_setting,
-            settings::set_language_setting,
-            get_map_view,
-            set_map_view,
-            focus_map3d,
-            gpu3d_input
-        ]))
+        .invoke_handler(guarded_commands(with_engine_thread(
+            tauri::generate_handler![
+                engine_command,
+                render_session,
+                settings::get_language_setting,
+                settings::set_language_setting,
+                get_map_view,
+                set_map_view,
+                focus_map3d,
+                gpu3d_input
+            ],
+        )))
 }
 
 /// Build and run the desktop shell.  The frontend must invoke `engine_command`.
@@ -869,7 +882,7 @@ mod tests {
             "compact render_session must be <= 500 kB, got {}",
             compact_json.len()
         );
-        assert!(compact_json.starts_with("{\"format\":3,"));
+        assert!(compact_json.starts_with("{\"format\":4,"));
 
         // The wire form decodes (through JSON text, as the frontend receives it) into DTOs
         // equal to the full ones, without any loss.

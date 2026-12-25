@@ -1,0 +1,6 @@
+1280x800: 11/11 stanow zgodnych (DOM, prostokaty, style, piksele, zgloszony uklad)
+1920x1080: 11/11 stanow zgodnych (DOM, prostokaty, style, piksele, zgloszony uklad)
+900x600: 11/11 stanow zgodnych (DOM, prostokaty, style, piksele, zgloszony uklad)
+640x480: 11/11 stanow zgodnych (DOM, prostokaty, style, piksele, zgloszony uklad)
+400x260: 11/11 stanow zgodnych (DOM, prostokaty, style, piksele, zgloszony uklad)
+bledy stron: 0; roznice: 0

@@ -1,0 +1,6562 @@
+{
+ "_pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+ "_zrodla": "gra/src/game/production.ts: forfeitedProgressForIndex, bankRemovedBuildingProgress, withdrawBankedBuildingProgress, enqueue, dropFrontItem, dequeue, promoteToFront, setPaused, buildingTypeQueued, isWallTierBlockedByStrongerWall",
+ "_uwagi": "koszt pozycji nie jest porownywany; postep i zbankowana Prace co do bitu (JSON f64 round-trip)",
+ "scenarios": [
+  {
+   "name": "scenariusz-1",
+   "setup": {
+    "techs": [
+     "Obróbka drewna",
+     "Wymiana",
+     "Murarstwo",
+     "Gospodarka wodna",
+     "Mistycyzm",
+     "Garncarstwo"
+    ],
+    "stock": [
+     [
+      "drewno",
+      1000
+     ],
+     [
+      "kamien",
+      1000
+     ],
+     [
+      "cegla",
+      1000
+     ]
+    ],
+    "pool": [
+     "palac",
+     "stolarnia",
+     "targowisko",
+     "palisada",
+     "kamienne_kregi",
+     "studnia",
+     "stela",
+     "mury_kamienne"
+    ]
+   },
+   "steps": [
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": false,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": false,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": false,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "studnia",
+     "expect": {
+      "kolejka": [
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palac",
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "palac",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "palac",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 40,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "palac",
+       "kamienne_kregi"
+      ],
+      "postep": 40,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "studnia",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "palac",
+       "kamienne_kregi"
+      ],
+      "postep": 40,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stela",
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "palac",
+       "kamienne_kregi",
+       "stela"
+      ],
+      "postep": 40,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palisada",
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "palac",
+       "kamienne_kregi",
+       "stela",
+       "palisada"
+      ],
+      "postep": 40,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 5,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "palac",
+       "kamienne_kregi",
+       "stela",
+       "palisada"
+      ],
+      "postep": 40,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "palac",
+       "kamienne_kregi",
+       "stela",
+       "palisada"
+      ],
+      "postep": 40,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "kamienne_kregi",
+       "stela",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "stela",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "targowisko",
+     "expect": {
+      "kolejka": [
+       "palac",
+       "stela",
+       "palisada",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "promote",
+     "index": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela",
+       "palisada",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "mury_kamienne",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela",
+       "palisada",
+       "palac",
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "palisada",
+       "palac",
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 999.25,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "palisada",
+       "palac",
+       "mury_kamienne"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "studnia",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "palisada",
+       "palac",
+       "mury_kamienne",
+       "studnia"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "palisada",
+       "palac",
+       "mury_kamienne",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 4,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "palisada",
+       "palac",
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 999.25,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "palisada",
+       "palac",
+       "mury_kamienne"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "palisada",
+       "palac",
+       "mury_kamienne",
+       "stolarnia"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 120,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "palisada",
+       "palac",
+       "mury_kamienne",
+       "stolarnia"
+      ],
+      "postep": 120,
+      "wstrzymana": false,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "palisada",
+       "palac",
+       "stolarnia"
+      ],
+      "postep": 120,
+      "wstrzymana": false,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "palisada",
+       "palac"
+      ],
+      "postep": 120,
+      "wstrzymana": false,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "palisada",
+       "palac"
+      ],
+      "postep": 120,
+      "wstrzymana": false,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "palisada",
+       "palac"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "palac"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "palac"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "mury_kamienne",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "palac",
+       "mury_kamienne"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "mury_kamienne"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "mury_kamienne"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {
+       "studnia": 40
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "scenariusz-2",
+   "setup": {
+    "techs": [
+     "Obróbka drewna",
+     "Wymiana",
+     "Murarstwo",
+     "Gospodarka wodna",
+     "Mistycyzm",
+     "Garncarstwo"
+    ],
+    "stock": [
+     [
+      "drewno",
+      1000
+     ],
+     [
+      "kamien",
+      1000
+     ],
+     [
+      "cegla",
+      1000
+     ]
+    ],
+    "pool": [
+     "palac",
+     "stolarnia",
+     "targowisko",
+     "palisada",
+     "kamienne_kregi",
+     "studnia",
+     "stela",
+     "mury_kamienne"
+    ]
+   },
+   "steps": [
+    {
+     "op": "enqueue",
+     "id": "stela",
+     "expect": {
+      "kolejka": [
+       "stela"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "stela",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palisada",
+     "expect": {
+      "kolejka": [
+       "stela",
+       "kamienne_kregi",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palac",
+     "expect": {
+      "kolejka": [
+       "stela",
+       "kamienne_kregi",
+       "palisada",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "targowisko",
+     "expect": {
+      "kolejka": [
+       "stela",
+       "kamienne_kregi",
+       "palisada",
+       "palac",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "kamienne_kregi",
+       "palisada",
+       "stela",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "studnia",
+     "expect": {
+      "kolejka": [
+       "palac",
+       "kamienne_kregi",
+       "palisada",
+       "stela",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "kamienne_kregi",
+       "palisada",
+       "stela",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "kamienne_kregi",
+       "palisada",
+       "stela",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "kamienne_kregi",
+       "palisada",
+       "stela",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 2,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "kamienne_kregi",
+       "palac",
+       "stela",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 17.5,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "kamienne_kregi",
+       "palac",
+       "stela",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 17.5,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 120,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "kamienne_kregi",
+       "palac",
+       "stela",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 120,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 17.5,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "kamienne_kregi",
+       "palac",
+       "stela",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 17.5,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "kamienne_kregi",
+       "palac",
+       "stela",
+       "targowisko",
+       "studnia",
+       "stolarnia"
+      ],
+      "postep": 17.5,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "kamienne_kregi",
+       "palac",
+       "stela",
+       "targowisko",
+       "studnia",
+       "stolarnia"
+      ],
+      "postep": 17.5,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 6,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "kamienne_kregi",
+       "palac",
+       "stela",
+       "targowisko",
+       "studnia",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 2,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "kamienne_kregi",
+       "stolarnia",
+       "stela",
+       "targowisko",
+       "studnia",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "stolarnia",
+       "stela",
+       "targowisko",
+       "studnia",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "stolarnia",
+       "stela",
+       "studnia",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "stela",
+       "studnia",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "palac",
+       "stela",
+       "studnia",
+       "palisada",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "stela",
+       "studnia",
+       "palisada",
+       "stolarnia"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "studnia",
+       "palisada",
+       "stolarnia"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "studnia",
+       "palisada"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "palac",
+       "studnia",
+       "palisada",
+       "stolarnia"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "studnia",
+       "palisada",
+       "stolarnia"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 4,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "studnia",
+       "palisada",
+       "stolarnia"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "palac",
+       "studnia",
+       "palisada",
+       "stolarnia",
+       "kamienne_kregi"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "studnia",
+       "palisada",
+       "stolarnia",
+       "kamienne_kregi"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 6,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "studnia",
+       "palisada",
+       "stolarnia",
+       "kamienne_kregi"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 4,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "studnia",
+       "palisada",
+       "stolarnia"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 4,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "studnia",
+       "palisada",
+       "stolarnia"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "studnia",
+       "palisada",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 2,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "studnia",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "palisada": 17.5
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "palisada": 17.5
+      }
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "palisada": 17.5
+      }
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "palisada": 17.5
+      }
+     }
+    },
+    {
+     "op": "promote",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "palisada": 17.5
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "targowisko",
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "studnia",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "palisada": 17.5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "scenariusz-3",
+   "setup": {
+    "techs": [
+     "Obróbka drewna",
+     "Wymiana",
+     "Murarstwo",
+     "Gospodarka wodna",
+     "Mistycyzm",
+     "Garncarstwo"
+    ],
+    "stock": [
+     [
+      "drewno",
+      1000
+     ],
+     [
+      "kamien",
+      1000
+     ],
+     [
+      "cegla",
+      1000
+     ]
+    ],
+    "pool": [
+     "palac",
+     "stolarnia",
+     "targowisko",
+     "palisada",
+     "kamienne_kregi",
+     "studnia",
+     "stela",
+     "mury_kamienne"
+    ]
+   },
+   "steps": [
+    {
+     "op": "enqueue",
+     "id": "palisada",
+     "expect": {
+      "kolejka": [
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "mury_kamienne",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 17.5,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne"
+      ],
+      "postep": 17.5,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "kamienne_kregi"
+      ],
+      "postep": 17.5,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "kamienne_kregi"
+      ],
+      "postep": 17.5,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "studnia",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "kamienne_kregi",
+       "studnia"
+      ],
+      "postep": 17.5,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "kamienne_kregi",
+       "studnia",
+       "stolarnia"
+      ],
+      "postep": 17.5,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 2,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 4,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "targowisko",
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stolarnia",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 999.25,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stolarnia",
+       "targowisko"
+      ],
+      "postep": 999.25,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 5,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stolarnia",
+       "targowisko"
+      ],
+      "postep": 999.25,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stolarnia",
+       "targowisko"
+      ],
+      "postep": 999.25,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stolarnia",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 5,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stolarnia",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 2,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "stolarnia",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {
+       "mury_kamienne": 17.5
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palisada",
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "stolarnia",
+       "targowisko",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {
+       "mury_kamienne": 17.5
+      }
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "stolarnia",
+       "targowisko",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "mury_kamienne": 17.5
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "mury_kamienne",
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "stolarnia",
+       "targowisko",
+       "palisada",
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stela",
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "stolarnia",
+       "targowisko",
+       "palisada",
+       "mury_kamienne",
+       "stela"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "studnia",
+       "stolarnia",
+       "targowisko",
+       "palisada",
+       "mury_kamienne",
+       "stela"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palac",
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "studnia",
+       "stolarnia",
+       "targowisko",
+       "palisada",
+       "mury_kamienne",
+       "stela",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 17.5,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "studnia",
+       "stolarnia",
+       "targowisko",
+       "palisada",
+       "mury_kamienne",
+       "stela",
+       "palac"
+      ],
+      "postep": 17.5,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 999.25,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "studnia",
+       "stolarnia",
+       "targowisko",
+       "palisada",
+       "mury_kamienne",
+       "stela",
+       "palac"
+      ],
+      "postep": 999.25,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 8,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "studnia",
+       "stolarnia",
+       "targowisko",
+       "palisada",
+       "mury_kamienne",
+       "stela",
+       "palac"
+      ],
+      "postep": 999.25,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 4,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "studnia",
+       "stolarnia",
+       "targowisko",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stela",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "studnia",
+       "stolarnia",
+       "targowisko",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stela",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 2,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "studnia",
+       "targowisko",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stela",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "studnia",
+       "targowisko",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stela",
+       "palac",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "targowisko",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stela",
+       "palac",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "studnia",
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "targowisko",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stela",
+       "palac",
+       "stolarnia",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 7,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "targowisko",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stela",
+       "palac",
+       "stolarnia",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stela",
+       "palac",
+       "stolarnia",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 120,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stela",
+       "palac",
+       "stolarnia",
+       "palisada"
+      ],
+      "postep": 120,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 4,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stela",
+       "stolarnia",
+       "palisada"
+      ],
+      "postep": 120,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 6,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "stela",
+       "stolarnia",
+       "palisada"
+      ],
+      "postep": 120,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    }
+   ]
+  },
+  {
+   "name": "scenariusz-4",
+   "setup": {
+    "techs": [
+     "Obróbka drewna",
+     "Wymiana",
+     "Murarstwo",
+     "Gospodarka wodna",
+     "Mistycyzm",
+     "Garncarstwo"
+    ],
+    "stock": [
+     [
+      "drewno",
+      1000
+     ],
+     [
+      "kamien",
+      1000
+     ],
+     [
+      "cegla",
+      1000
+     ]
+    ],
+    "pool": [
+     "palac",
+     "stolarnia",
+     "targowisko",
+     "palisada",
+     "kamienne_kregi",
+     "studnia",
+     "stela",
+     "mury_kamienne"
+    ]
+   },
+   "steps": [
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": false,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": false,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "targowisko",
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palisada",
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "targowisko",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 2,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 999.25,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stolarnia"
+      ],
+      "postep": 999.25,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palac",
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "palac"
+      ],
+      "postep": 999.25,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "palac",
+       "kamienne_kregi"
+      ],
+      "postep": 999.25,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "stolarnia",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "stolarnia",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": false,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": false,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palac",
+     "expect": {
+      "kolejka": [
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "studnia",
+     "expect": {
+      "kolejka": [
+       "palac",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "targowisko",
+     "expect": {
+      "kolejka": [
+       "palac",
+       "studnia",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "promote",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "palac",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palisada",
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "targowisko",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "targowisko",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "promote",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "studnia",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "studnia",
+       "palisada"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "mury_kamienne",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "studnia",
+       "palisada",
+       "mury_kamienne"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "studnia",
+       "palisada",
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 120,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "studnia",
+       "palisada",
+       "mury_kamienne"
+      ],
+      "postep": 120,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 2,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "studnia",
+       "mury_kamienne"
+      ],
+      "postep": 120,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "studnia",
+       "mury_kamienne",
+       "stolarnia"
+      ],
+      "postep": 120,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "studnia",
+       "mury_kamienne",
+       "stolarnia"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "studnia",
+       "mury_kamienne",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "studnia",
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 999.25
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "scenariusz-5",
+   "setup": {
+    "techs": [
+     "Obróbka drewna",
+     "Wymiana",
+     "Murarstwo",
+     "Gospodarka wodna",
+     "Mistycyzm",
+     "Garncarstwo"
+    ],
+    "stock": [
+     [
+      "drewno",
+      1000
+     ],
+     [
+      "kamien",
+      1000
+     ],
+     [
+      "cegla",
+      1000
+     ]
+    ],
+    "pool": [
+     "palac",
+     "stolarnia",
+     "targowisko",
+     "palisada",
+     "kamienne_kregi",
+     "studnia",
+     "stela",
+     "mury_kamienne"
+    ]
+   },
+   "steps": [
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": false,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palisada",
+     "expect": {
+      "kolejka": [
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "studnia",
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "studnia",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "studnia",
+       "kamienne_kregi"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3
+      }
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 999.25,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi"
+      ],
+      "postep": 999.25,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 2,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi"
+      ],
+      "postep": 999.25,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3
+      }
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 40,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi"
+      ],
+      "postep": 40,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "stolarnia"
+      ],
+      "postep": 40,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "targowisko",
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "stolarnia",
+       "targowisko"
+      ],
+      "postep": 40,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "stolarnia",
+       "targowisko"
+      ],
+      "postep": 40,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palisada",
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "stolarnia",
+       "targowisko",
+       "palisada"
+      ],
+      "postep": 40,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 2,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "kamienne_kregi",
+       "targowisko",
+       "palisada"
+      ],
+      "postep": 40,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "targowisko",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3,
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "targowisko",
+       "palisada"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3,
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 17.5,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "targowisko",
+       "palisada"
+      ],
+      "postep": 17.5,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3,
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "palisada"
+      ],
+      "postep": 17.5,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3,
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "palisada"
+      ],
+      "postep": 17.5,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3,
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi"
+      ],
+      "postep": 17.5,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3,
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3,
+       "studnia": 40,
+       "kamienne_kregi": 17.5
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": false,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3,
+       "studnia": 40,
+       "kamienne_kregi": 17.5
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palisada",
+     "expect": {
+      "kolejka": [
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3,
+       "studnia": 40,
+       "kamienne_kregi": 17.5
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3,
+       "studnia": 40,
+       "kamienne_kregi": 17.5
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi"
+      ],
+      "postep": 17.5,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3,
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palac",
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "palac"
+      ],
+      "postep": 17.5,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3,
+       "studnia": 40
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3,
+       "studnia": 40,
+       "kamienne_kregi": 17.5
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "mury_kamienne",
+     "expect": {
+      "kolejka": [
+       "palac",
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3,
+       "studnia": 40,
+       "kamienne_kregi": 17.5
+      }
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3,
+       "studnia": 40,
+       "kamienne_kregi": 17.5
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stela",
+     "expect": {
+      "kolejka": [
+       "palac",
+       "mury_kamienne",
+       "stela"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 3,
+       "studnia": 40,
+       "kamienne_kregi": 17.5
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "palac",
+       "mury_kamienne",
+       "stela",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "studnia": 40,
+       "kamienne_kregi": 17.5
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "targowisko",
+     "expect": {
+      "kolejka": [
+       "palac",
+       "mury_kamienne",
+       "stela",
+       "stolarnia",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "studnia": 40,
+       "kamienne_kregi": 17.5
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "studnia",
+     "expect": {
+      "kolejka": [
+       "palac",
+       "mury_kamienne",
+       "stela",
+       "stolarnia",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "kamienne_kregi": 17.5
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "palac",
+       "mury_kamienne",
+       "stela",
+       "stolarnia",
+       "targowisko",
+       "studnia",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    }
+   ]
+  },
+  {
+   "name": "scenariusz-6",
+   "setup": {
+    "techs": [
+     "Obróbka drewna",
+     "Wymiana",
+     "Murarstwo",
+     "Gospodarka wodna",
+     "Mistycyzm",
+     "Garncarstwo"
+    ],
+    "stock": [
+     [
+      "drewno",
+      1000
+     ],
+     [
+      "kamien",
+      1000
+     ],
+     [
+      "cegla",
+      1000
+     ]
+    ],
+    "pool": [
+     "palac",
+     "stolarnia",
+     "targowisko",
+     "palisada",
+     "kamienne_kregi",
+     "studnia",
+     "stela",
+     "mury_kamienne"
+    ]
+   },
+   "steps": [
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palisada",
+     "expect": {
+      "kolejka": [
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "mury_kamienne",
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "studnia",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palisada",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "targowisko",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "studnia",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stela",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "studnia",
+       "targowisko",
+       "stela"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "studnia",
+       "targowisko",
+       "stela"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 2,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "studnia",
+       "stela"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "targowisko",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "studnia",
+       "stela",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 4,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "studnia",
+       "stela",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "studnia",
+       "stela",
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palac",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "studnia",
+       "stela",
+       "mury_kamienne",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "studnia",
+       "stela",
+       "mury_kamienne",
+       "palac",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "studnia",
+       "stela",
+       "mury_kamienne",
+       "palac",
+       "kamienne_kregi",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela",
+       "mury_kamienne",
+       "palac",
+       "kamienne_kregi",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela",
+       "mury_kamienne",
+       "palac",
+       "kamienne_kregi",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela",
+       "mury_kamienne",
+       "palac",
+       "kamienne_kregi",
+       "stolarnia"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "studnia",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela",
+       "mury_kamienne",
+       "palac",
+       "kamienne_kregi",
+       "stolarnia",
+       "studnia"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 2,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela",
+       "palac",
+       "kamienne_kregi",
+       "stolarnia",
+       "studnia"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "targowisko",
+       "palac",
+       "kamienne_kregi",
+       "stolarnia",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "targowisko",
+       "palac",
+       "kamienne_kregi",
+       "stolarnia",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 6,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "targowisko",
+       "palac",
+       "kamienne_kregi",
+       "stolarnia",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 5,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "targowisko",
+       "palac",
+       "kamienne_kregi",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "palac",
+       "kamienne_kregi",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "targowisko": 3
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "mury_kamienne",
+     "expect": {
+      "kolejka": [
+       "stela",
+       "palac",
+       "kamienne_kregi",
+       "stolarnia",
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "targowisko": 3
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "kamienne_kregi",
+       "stolarnia",
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "targowisko": 3
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "targowisko",
+     "expect": {
+      "kolejka": [
+       "palac",
+       "kamienne_kregi",
+       "stolarnia",
+       "mury_kamienne",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "kamienne_kregi",
+       "stolarnia",
+       "mury_kamienne",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 40,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "kamienne_kregi",
+       "stolarnia",
+       "mury_kamienne",
+       "targowisko"
+      ],
+      "postep": 40,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stela",
+     "expect": {
+      "kolejka": [
+       "palac",
+       "kamienne_kregi",
+       "stolarnia",
+       "mury_kamienne",
+       "targowisko",
+       "stela"
+      ],
+      "postep": 40,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "kamienne_kregi",
+       "stolarnia",
+       "mury_kamienne",
+       "targowisko",
+       "stela"
+      ],
+      "postep": 40,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "kamienne_kregi",
+       "stolarnia",
+       "mury_kamienne",
+       "targowisko",
+       "stela"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "studnia",
+     "expect": {
+      "kolejka": [
+       "palac",
+       "kamienne_kregi",
+       "stolarnia",
+       "mury_kamienne",
+       "targowisko",
+       "stela",
+       "studnia"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 2,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "targowisko",
+       "stela",
+       "studnia"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    }
+   ]
+  },
+  {
+   "name": "scenariusz-7",
+   "setup": {
+    "techs": [
+     "Obróbka drewna",
+     "Wymiana",
+     "Murarstwo",
+     "Gospodarka wodna",
+     "Mistycyzm",
+     "Garncarstwo"
+    ],
+    "stock": [
+     [
+      "drewno",
+      1000
+     ],
+     [
+      "kamien",
+      1000
+     ],
+     [
+      "cegla",
+      1000
+     ]
+    ],
+    "pool": [
+     "palac",
+     "stolarnia",
+     "targowisko",
+     "palisada",
+     "kamienne_kregi",
+     "studnia",
+     "stela",
+     "mury_kamienne"
+    ]
+   },
+   "steps": [
+    {
+     "op": "enqueue",
+     "id": "palisada",
+     "expect": {
+      "kolejka": [
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 120,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "kamienne_kregi"
+      ],
+      "postep": 120,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "palisada"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "palisada"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {
+       "palisada": 120
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palac",
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "palac"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {
+       "palisada": 120
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stela",
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "palac",
+       "stela"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {
+       "palisada": 120
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "studnia",
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "palac",
+       "stela",
+       "studnia"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {
+       "palisada": 120
+      }
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "palac",
+       "stela",
+       "studnia"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {
+       "palisada": 120
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "stela",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "palisada": 120,
+       "kamienne_kregi": 3
+      }
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "stela",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "palisada": 120,
+       "kamienne_kregi": 3
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 2,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "stela"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "palisada": 120,
+       "kamienne_kregi": 3
+      }
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palac",
+       "stela"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "palisada": 120,
+       "kamienne_kregi": 3
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "palac",
+       "stela",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "palisada": 120,
+       "kamienne_kregi": 3
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "palisada": 120,
+       "kamienne_kregi": 3
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palisada",
+     "expect": {
+      "kolejka": [
+       "stela",
+       "stolarnia",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "kamienne_kregi": 3
+      }
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "stolarnia",
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "kamienne_kregi": 3
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "stela",
+       "stolarnia",
+       "palisada",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 4,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "stolarnia",
+       "palisada",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "mury_kamienne",
+     "expect": {
+      "kolejka": [
+       "stela",
+       "stolarnia",
+       "palisada",
+       "kamienne_kregi",
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "targowisko",
+     "expect": {
+      "kolejka": [
+       "stela",
+       "stolarnia",
+       "palisada",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 6,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "stolarnia",
+       "palisada",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 999.25,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "stolarnia",
+       "palisada",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "targowisko"
+      ],
+      "postep": 999.25,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "studnia",
+     "expect": {
+      "kolejka": [
+       "stela",
+       "stolarnia",
+       "palisada",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 999.25,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "palisada",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 999.25,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "palisada",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 999.25,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "palisada",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "stela",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 120,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "stela",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "stela",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {
+       "palisada": 3
+      }
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {
+       "palisada": 3
+      }
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 120,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 120,
+      "wstrzymana": true,
+      "banked": {
+       "palisada": 3
+      }
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "targowisko",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "palisada": 3
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "stela",
+       "kamienne_kregi",
+       "mury_kamienne",
+       "targowisko",
+       "studnia",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "palisada": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "scenariusz-8",
+   "setup": {
+    "techs": [
+     "Obróbka drewna",
+     "Wymiana",
+     "Murarstwo",
+     "Gospodarka wodna",
+     "Mistycyzm",
+     "Garncarstwo"
+    ],
+    "stock": [
+     [
+      "drewno",
+      1000
+     ],
+     [
+      "kamien",
+      1000
+     ],
+     [
+      "cegla",
+      1000
+     ]
+    ],
+    "pool": [
+     "palac",
+     "stolarnia",
+     "targowisko",
+     "palisada",
+     "kamienne_kregi",
+     "studnia",
+     "stela",
+     "mury_kamienne"
+    ]
+   },
+   "steps": [
+    {
+     "op": "enqueue",
+     "id": "palisada",
+     "expect": {
+      "kolejka": [
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "kamienne_kregi"
+      ],
+      "postep": 3,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 2,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "mury_kamienne",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stela",
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "stela"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 40,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "stela"
+      ],
+      "postep": 40,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "stela"
+      ],
+      "postep": 3,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 40,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "stela"
+      ],
+      "postep": 40,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palisada",
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "stela",
+       "palisada"
+      ],
+      "postep": 40,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "studnia",
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "stela",
+       "palisada",
+       "studnia"
+      ],
+      "postep": 40,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "stela",
+       "palisada",
+       "studnia"
+      ],
+      "postep": 40,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "palisada",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 40
+      }
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "palisada",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "stolarnia": 40
+      }
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "palisada",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "stolarnia": 40
+      }
+     }
+    },
+    {
+     "op": "promote",
+     "index": 2,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "palisada",
+       "stela"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "stolarnia": 40
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "palisada",
+       "stela",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "mury_kamienne",
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "palisada",
+       "stela",
+       "stolarnia",
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 4,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palisada",
+       "stela",
+       "stolarnia",
+       "studnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "targowisko",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palisada",
+       "stela",
+       "stolarnia",
+       "studnia",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "palisada",
+       "stela",
+       "mury_kamienne",
+       "studnia",
+       "targowisko"
+      ],
+      "postep": 40,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "palisada",
+       "stela",
+       "mury_kamienne",
+       "studnia",
+       "targowisko"
+      ],
+      "postep": 40,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "stolarnia",
+       "palisada",
+       "stela",
+       "mury_kamienne",
+       "studnia",
+       "targowisko",
+       "kamienne_kregi"
+      ],
+      "postep": 40,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 4,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "palisada",
+       "stela",
+       "mury_kamienne",
+       "stolarnia",
+       "targowisko",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palac",
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "palisada",
+       "stela",
+       "mury_kamienne",
+       "stolarnia",
+       "targowisko",
+       "kamienne_kregi",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 4,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "studnia",
+       "palisada",
+       "stela",
+       "mury_kamienne",
+       "targowisko",
+       "kamienne_kregi",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "stolarnia": 40
+      }
+     }
+    },
+    {
+     "op": "promote",
+     "index": 5,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "palisada",
+       "stela",
+       "mury_kamienne",
+       "targowisko",
+       "studnia",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "stolarnia": 40
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "stela",
+       "mury_kamienne",
+       "targowisko",
+       "studnia",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "stolarnia": 40
+      }
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 40,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "stela",
+       "mury_kamienne",
+       "targowisko",
+       "studnia",
+       "palac"
+      ],
+      "postep": 40,
+      "wstrzymana": false,
+      "banked": {
+       "stolarnia": 40
+      }
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "stela",
+       "mury_kamienne",
+       "targowisko",
+       "studnia",
+       "palac"
+      ],
+      "postep": 40,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 40
+      }
+     }
+    },
+    {
+     "op": "promote",
+     "index": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela",
+       "mury_kamienne",
+       "palisada",
+       "studnia",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 40
+      }
+     }
+    },
+    {
+     "op": "promote",
+     "index": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "stela",
+       "mury_kamienne",
+       "targowisko",
+       "studnia",
+       "palac"
+      ],
+      "postep": 40,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 40
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "stela",
+       "mury_kamienne",
+       "targowisko",
+       "studnia",
+       "palac",
+       "kamienne_kregi"
+      ],
+      "postep": 40,
+      "wstrzymana": true,
+      "banked": {
+       "stolarnia": 40
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "scenariusz-9",
+   "setup": {
+    "techs": [
+     "Obróbka drewna",
+     "Wymiana",
+     "Murarstwo",
+     "Gospodarka wodna",
+     "Mistycyzm",
+     "Garncarstwo"
+    ],
+    "stock": [
+     [
+      "drewno",
+      1000
+     ],
+     [
+      "kamien",
+      1000
+     ],
+     [
+      "cegla",
+      1000
+     ]
+    ],
+    "pool": [
+     "palac",
+     "stolarnia",
+     "targowisko",
+     "palisada",
+     "kamienne_kregi",
+     "studnia",
+     "stela",
+     "mury_kamienne"
+    ]
+   },
+   "steps": [
+    {
+     "op": "enqueue",
+     "id": "mury_kamienne",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 17.5,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne"
+      ],
+      "postep": 17.5,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne"
+      ],
+      "postep": 17.5,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 999.25,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "kamienne_kregi"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "kamienne_kregi"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "mury_kamienne": 999.25
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palisada",
+     "expect": {
+      "kolejka": [
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "mury_kamienne": 999.25
+      }
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {
+       "mury_kamienne": 999.25
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "mury_kamienne",
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "mury_kamienne"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "targowisko",
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "mury_kamienne",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palac",
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "mury_kamienne",
+       "targowisko",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "mury_kamienne",
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palisada",
+       "targowisko"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palisada",
+       "targowisko"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palac",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palisada",
+       "targowisko",
+       "palac"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 2,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "palisada",
+       "mury_kamienne",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "mury_kamienne",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "mury_kamienne",
+       "palac",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "mury_kamienne",
+       "palac",
+       "kamienne_kregi"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 40,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "mury_kamienne",
+       "palac",
+       "kamienne_kregi"
+      ],
+      "postep": 40,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "studnia",
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "mury_kamienne",
+       "palac",
+       "kamienne_kregi",
+       "studnia"
+      ],
+      "postep": 40,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": true,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "mury_kamienne",
+       "palac",
+       "kamienne_kregi",
+       "studnia"
+      ],
+      "postep": 40,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "palisada",
+       "mury_kamienne",
+       "palac",
+       "kamienne_kregi",
+       "studnia"
+      ],
+      "postep": 3,
+      "wstrzymana": true,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palac",
+       "kamienne_kregi",
+       "studnia"
+      ],
+      "postep": 999.25,
+      "wstrzymana": true,
+      "banked": {
+       "palisada": 3
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palac",
+       "kamienne_kregi",
+       "studnia",
+       "stolarnia"
+      ],
+      "postep": 999.25,
+      "wstrzymana": true,
+      "banked": {
+       "palisada": 3
+      }
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palac",
+       "kamienne_kregi",
+       "studnia",
+       "stolarnia"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {
+       "palisada": 3
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "targowisko",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palac",
+       "kamienne_kregi",
+       "studnia",
+       "stolarnia",
+       "targowisko"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {
+       "palisada": 3
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palac",
+       "kamienne_kregi",
+       "stolarnia",
+       "targowisko"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {
+       "palisada": 3
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 2,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palac",
+       "stolarnia",
+       "targowisko"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {
+       "palisada": 3
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stela",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palac",
+       "stolarnia",
+       "targowisko",
+       "stela"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {
+       "palisada": 3
+      }
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palac",
+       "stolarnia",
+       "targowisko",
+       "stela"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {
+       "palisada": 3
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "studnia",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palac",
+       "stolarnia",
+       "targowisko",
+       "stela",
+       "studnia"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {
+       "palisada": 3
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palac",
+       "stolarnia",
+       "targowisko",
+       "stela",
+       "studnia",
+       "kamienne_kregi"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {
+       "palisada": 3
+      }
+     }
+    },
+    {
+     "op": "remove",
+     "index": 6,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "mury_kamienne",
+       "palac",
+       "stolarnia",
+       "targowisko",
+       "stela",
+       "studnia"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {
+       "palisada": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "scenariusz-10",
+   "setup": {
+    "techs": [
+     "Obróbka drewna",
+     "Wymiana",
+     "Murarstwo",
+     "Gospodarka wodna",
+     "Mistycyzm",
+     "Garncarstwo"
+    ],
+    "stock": [
+     [
+      "drewno",
+      1000
+     ],
+     [
+      "kamien",
+      1000
+     ],
+     [
+      "cegla",
+      1000
+     ]
+    ],
+    "pool": [
+     "palac",
+     "stolarnia",
+     "targowisko",
+     "palisada",
+     "kamienne_kregi",
+     "studnia",
+     "stela",
+     "mury_kamienne"
+    ]
+   },
+   "steps": [
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": false,
+     "expect": {
+      "kolejka": [],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "targowisko",
+     "expect": {
+      "kolejka": [
+       "targowisko"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stela",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela"
+      ],
+      "postep": 0,
+      "wstrzymana": null,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "kamienne_kregi",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 3,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela",
+       "kamienne_kregi"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 120,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela",
+       "kamienne_kregi"
+      ],
+      "postep": 120,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "studnia",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "stela",
+       "kamienne_kregi",
+       "studnia"
+      ],
+      "postep": 120,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "kamienne_kregi",
+       "studnia"
+      ],
+      "postep": 120,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stela",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "kamienne_kregi",
+       "studnia",
+       "stela"
+      ],
+      "postep": 120,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palisada",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "kamienne_kregi",
+       "studnia",
+       "stela",
+       "palisada"
+      ],
+      "postep": 120,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "kamienne_kregi",
+       "studnia",
+       "stela",
+       "palisada",
+       "stolarnia"
+      ],
+      "postep": 120,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "mury_kamienne",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "kamienne_kregi",
+       "studnia",
+       "stela",
+       "palisada",
+       "stolarnia",
+       "mury_kamienne"
+      ],
+      "postep": 120,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 999.25,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "kamienne_kregi",
+       "studnia",
+       "stela",
+       "palisada",
+       "stolarnia",
+       "mury_kamienne"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palac",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "kamienne_kregi",
+       "studnia",
+       "stela",
+       "palisada",
+       "stolarnia",
+       "mury_kamienne",
+       "palac"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 5,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "kamienne_kregi",
+       "studnia",
+       "stela",
+       "palisada",
+       "mury_kamienne",
+       "palac"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "pause",
+     "paused": false,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "kamienne_kregi",
+       "studnia",
+       "stela",
+       "palisada",
+       "mury_kamienne",
+       "palac"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "stolarnia",
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "kamienne_kregi",
+       "studnia",
+       "stela",
+       "palisada",
+       "mury_kamienne",
+       "palac",
+       "stolarnia"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 17.5,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "kamienne_kregi",
+       "studnia",
+       "stela",
+       "palisada",
+       "mury_kamienne",
+       "palac",
+       "stolarnia"
+      ],
+      "postep": 17.5,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 8,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "kamienne_kregi",
+       "studnia",
+       "stela",
+       "palisada",
+       "mury_kamienne",
+       "palac",
+       "stolarnia"
+      ],
+      "postep": 17.5,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 999.25,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "targowisko",
+       "kamienne_kregi",
+       "studnia",
+       "stela",
+       "palisada",
+       "mury_kamienne",
+       "palac",
+       "stolarnia"
+      ],
+      "postep": 999.25,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "kamienne_kregi",
+       "studnia",
+       "targowisko",
+       "palisada",
+       "mury_kamienne",
+       "palac",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 3,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "kamienne_kregi",
+       "studnia",
+       "targowisko",
+       "palisada",
+       "mury_kamienne",
+       "palac",
+       "stolarnia"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 8,
+     "accepted": false,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "kamienne_kregi",
+       "studnia",
+       "targowisko",
+       "palisada",
+       "mury_kamienne",
+       "palac",
+       "stolarnia"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "remove",
+     "index": 6,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "kamienne_kregi",
+       "studnia",
+       "targowisko",
+       "palisada",
+       "mury_kamienne",
+       "stolarnia"
+      ],
+      "postep": 3,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "front_progress",
+     "value": 0,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "stela",
+       "kamienne_kregi",
+       "studnia",
+       "targowisko",
+       "palisada",
+       "mury_kamienne",
+       "stolarnia"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "palac",
+     "expect": {
+      "kolejka": [
+       "stela",
+       "kamienne_kregi",
+       "studnia",
+       "targowisko",
+       "palisada",
+       "mury_kamienne",
+       "stolarnia",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    },
+    {
+     "op": "promote",
+     "index": 1,
+     "accepted": true,
+     "expect": {
+      "kolejka": [
+       "kamienne_kregi",
+       "stela",
+       "studnia",
+       "targowisko",
+       "palisada",
+       "mury_kamienne",
+       "stolarnia",
+       "palac"
+      ],
+      "postep": 0,
+      "wstrzymana": false,
+      "banked": {}
+     }
+    }
+   ]
+  }
+ ]
+}

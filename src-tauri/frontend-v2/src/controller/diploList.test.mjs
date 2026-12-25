@@ -1,21 +1,43 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import test from 'node:test';
-import {
-  compareDiploListEntries,
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test, { after } from 'node:test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { JSDOM } from 'jsdom';
+import { bundle } from '../../tools/dom-harness/build.mjs';
+import { getDiploList } from './bridgeTypes.ts';
+
+// Teksty są w `locales/`, a porządek, etykiety poziomu i wiersze relacji w panelach `ui/`: moduły są pakowane jak w grze.
+const SRC = fileURLToPath(new URL('..', import.meta.url));
+const OUT = mkdtempSync(join(tmpdir(), 'diplo-list-'));
+after(() => rmSync(OUT, { recursive: true, force: true }));
+const { window } = new JSDOM('<!doctype html><body></body>', { url: 'http://localhost/' });
+for (const name of ['window', 'document', 'navigator', 'localStorage', 'Node', 'Element', 'HTMLElement', 'Event', 'CustomEvent']) {
+  Object.defineProperty(globalThis, name, { value: name === 'window' ? window : window[name], configurable: true, writable: true });
+}
+const CATALOG = ['controller/staticCatalog.ts', 'controller/mockCatalog.ts'];
+const MODULES = ['controller/diploList.ts', 'ui/diploListHud.ts', 'ui/diplomacyPanel.ts', 'i18n/index.ts'];
+await bundle([...CATALOG, ...MODULES].map(m => join(SRC, m)), OUT);
+const load = m => import(pathToFileURL(join(OUT, m.replace(/\.ts$/, '.js'))).href);
+// Portrety władców czytają katalog przy ładowaniu, więc katalog jest pierwszy.
+const [{ installStaticCatalog }, { MOCK_STATIC_CATALOG }] = await Promise.all(CATALOG.map(load));
+installStaticCatalog(MOCK_STATIC_CATALOG);
+const [DL, HUD, PANEL, I18N] = await Promise.all(MODULES.map(load));
+const {
   decodeDiploListResponse,
   DiploListDecodeError,
+  diploListEntries,
   DIPLO_TREATY_KINDS,
   formatDiploCivListLines,
-  formatRelationRow,
   GAP_KONTAKTY,
   KNOWN_DIPLO_LIST_GAPS,
   lineInputFromEntry,
-  tierLabel,
   treatyDisplayLabel,
   treatyLabelsOf,
-} from './diploList.ts';
-import { getDiploList } from './bridgeTypes.ts';
+} = DL;
+const { compareDiploListEntries } = HUD;
+const { tierLabel } = PANEL;
 
 /**
  * Odpowiedź mostu w kształcie `BridgeResponse.diploList` (camelCase), taka jak daje Rust dla dwóch cywilizacji
@@ -274,10 +296,58 @@ test('porządek listy jak w webie: wektor z compareDiploListEntries (ui/diploLis
 });
 
 test('wiersz relacji: pusta lista = brak, „Ty” dla fotela, najwyżej trzy nazwy i „+N”', () => {
-  const name = id => `P${id}`;
-  assert.equal(formatRelationRow('Wojny', [], name, 1), 'Wojny: brak');
-  assert.equal(formatRelationRow('Wojny', [1, 3], name, 1), 'Wojny: Ty, P3');
-  assert.equal(formatRelationRow('Sojusze', [4, 5, 6, 7, 8], name, 1), 'Sojusze: P4, P5, P6 +2');
+  const entry = (ownerId, over = {}) => ({ ...ENTRY_GRECY, ownerId, name: `P${ownerId}`, warPartnerIds: [], ...over });
+  /** Wiersze relacji pierwszego wpisu, narysowane przez panel. */
+  const relationRows = over => {
+    const list = { viewerOwnerId: 1, gaps: RUST_GAPS, entries: [entry(2, over), ...[3, 4, 5, 6, 7, 8].map(id => entry(id))] };
+    HUD.createDiploListHud({ getEntries: () => diploListEntries(list, e => e.name), onSelectEntry() {} }).show();
+    const rows = [...document.querySelector('.dl-item').querySelectorAll('.dl-rel-row')].map(r => r.textContent);
+    HUD.destroyDiploListHud();
+    return rows;
+  };
+  assert.equal(relationRows({ warPartnerIds: [] })[0], 'Wojny: brak');
+  assert.equal(relationRows({ warPartnerIds: [1, 3] })[0], 'Wojny: Ty, P3');
+  assert.equal(relationRows({ alliancePartnerIds: [4, 5, 6, 7, 8] })[1], 'Sojusze: P4, P5, P6 +2');
+  assert.equal(relationRows({ tradePartnerIds: [1] })[2], 'Handel: Ty');
+});
+
+test('po angielsku: linie, traktaty, poziomy i wiersze relacji mają teksty z locales/en', () => {
+  I18N.setLanguage('en');
+  try {
+    assert.deepEqual(
+      formatDiploCivListLines({
+        theirPopulation: 12, theirArmyCount: 4, theirRespektTowardPlayer: 38, ourRespektTowardThem: 61, zaufanie: 45,
+        relationTierLabel: tierLabel(2),
+      }),
+      { metaLine: '', detailLine: 'Citizens: 12 · Army: 4 · Their respect: 38', perspectiveLine: 'Our respect: 61 · Trust: 45 · Relations: Neutral' },
+    );
+    const labels = DIPLO_TREATY_KINDS.map(treatyDisplayLabel);
+    assert.equal(new Set(labels).size, labels.length);
+    for (const label of labels) assert.match(label, /^[A-Z][a-z-]+ ?[\x20-\x7e]*$/, label);
+    const [first] = diploListEntries(validList(), e => e.name);
+    assert.deepEqual(first.relationRows.map(r => [r.label, ...r.names]), [['Wars', 'You'], ['Alliances'], ['Trade']]);
+  } finally {
+    I18N.setLanguage('pl');
+  }
+});
+
+test('jedna kopia: funkcje paneli i ich teksty nie są powtórzone w controller/ ani ui/', () => {
+  const sources = readdirSync(SRC, { recursive: true })
+    .filter(f => /\.ts$/.test(f) && /^(controller|ui)\//.test(f))
+    .map(f => [f, readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/ .*/g, '')]);
+  /** Wzorzec TREŚCI → jedyny plik, który może ją mieć. */
+  const only = [
+    [/'Wojna',[^']*'Wrogi',[^']*'Neutralny',[^']*'Przyjazny',[^']*'Sojusz'/, ['ui/diplomacyPanel.ts']], // tierLabel
+    [/isCityState \? 1 : 0/, ['ui/diploListHud.ts']], // compareDiploListEntries
+    [/slice\(0, DIPLO_LIST_RELATION_SHOW_MAX\)|RELATION_SHOW_MAX = 3/, ['ui/diploListHud.ts']],
+    [/dlist-citizens/, ['controller/diploList.ts']], // formatDiploCivListLines
+    [/dlist-treaty-/, ['controller/diploList.ts']], // treatyDisplayLabel
+  ];
+  for (const [pattern, files] of only) {
+    assert.deepEqual(sources.filter(([, text]) => pattern.test(text)).map(([f]) => f), files, String(pattern));
+  }
+  const code = sources.find(([f]) => f === 'controller/diploList.ts')[1];
+  assert.doesNotMatch(code, /Obywatele|Armia|respekt:|Sojusz|Traktat|Pakt|'Ty'|brak`/, 'żadnego tekstu na stałe');
 });
 
 test('getDiploList buduje komendę bez parametrów (wire kind get_diplo_list)', () => {

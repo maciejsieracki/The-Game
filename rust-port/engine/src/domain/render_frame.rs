@@ -324,9 +324,9 @@ pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
         field: "cities[].badge kolejka produkcji",
         produced: "production = None: prodActive / prodPaused / resourceWarning = false, prodKind / prodId / \
                    prodItemName / prodCategoryLabel = null",
-        reason: "Rozbieznosc z webem: stan ma city_prod_by_city (kolejki AI i kolejka miasta przejeta przy \
-                 zdobyciu), a web pokazuje kolejke kazdego miasta (getProduction, main.ts:2984, :3451). Gracz nie \
-                 ma jeszcze komend kolejki (D6-29), wiec plakietka jest podlaczana w calosci w D3-31",
+        reason: "Rozbieznosc z webem: web pokazuje kolejke kazdego miasta (getProduction, main.ts:2984, :3451). \
+                 Stan niesie, podlaczenie: D3-31 (city_prod_by_city: kolejki AI, kolejka miasta przejetego przy \
+                 zdobyciu i kolejka gracza z komend D6-29a)",
         absent: &[],
     },
     RenderFrameGap {
@@ -376,23 +376,24 @@ pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
     },
     RenderFrameGap {
         field: "overlays.buildHighlight zrodla spoza stanu",
-        produced: "wonderBuildSites = [], hexClearingStates = {}, pendingImprovementsTurn = [], \
-                   tradeRouteKonUnlocked = false; nakladka tylko Brak / Las (nakladki zloz zawsze puste); teren \
-                   tylko z 4 rodzajow PlayableTerrain",
-        reason: "stan nie ma budow cudow w toku, wycinki lasu, cofalnych budow tej tury ani grantow tras \
-                 handlowych; web w takim stanie daje te same wejscia (main.ts:5199-5205, :16293-16325). Zloza \
-                 (hex.zloze) i rzeki pochodza z map.features. Rozbieznosc z webem: stan nie ma zloz zapisanych w \
+        produced: "wonderBuildSites = [], tradeRouteKonUnlocked = false; nakladka tylko Brak / Las (nakladki zloz \
+                   zawsze puste); teren tylko z 4 rodzajow PlayableTerrain",
+        reason: "stan nie ma budow cudow w toku ani grantow tras handlowych; web w takim stanie daje te same \
+                 wejscia (main.ts:5199-5205, :16293-16325). Wycinki w toku i cofalne budowy tej tury (D6-21) \
+                 przychodza z PlayableGame (session_render_frame, ImprovementTurnKeys); build_render_frame z samego \
+                 stanu daje puste. Zloza (hex.zloze) i rzeki pochodza z map.features. Rozbieznosc z webem: stan nie ma zloz zapisanych w \
                  nakladce (Nakladka.Zloze*, D4-21 i D3-29) ani pelnego terenu (plytkie morze = woda, gory = \
                  wzgorza, las zakrywa wzgorze; D4-7), wiec web na pelnym terenie wskazuje inne heksy, np. \
                  glinianka 118 zamiast 72, warzelnia soli 72 zamiast 10 (Standardowy, seed 42)",
-        absent: &[
-            "wonder_build",
-            "clearing",
-            "pending_improvement",
-            "trade_route",
-            "overlay",
-            "nakladka",
-        ],
+        absent: &["wonder_build", "trade_route", "overlay", "nakladka"],
+    },
+    RenderFrameGap {
+        field: "hexState[] wycinka w toku",
+        produced: "heks lasu bez znaku wycinki (HexDynDto nie ma takiego pola)",
+        reason: "Rozbieznosc z webem: web stawia na heksie model wyrebu na czas wycinki (spawnClearingMesh, \
+                 main.ts:16958-16973, :16982). Stan niesie, podlaczenie: D3-2 (PlayableGame::hex_clearing, D6-21; \
+                 dzis zasila tylko overlays.buildHighlight)",
+        absent: &[],
     },
     RenderFrameGap {
         field: "overlays.workerFields wybor pol miasta",
@@ -1442,7 +1443,14 @@ pub fn build_render_frame(
     seat: PlayerId,
     ui: &RenderUiParams,
 ) -> Result<RenderLayersDto, RenderFrameError> {
-    build_render_frame_with_deposit_facts(state, session, seat, ui, &owner_era_facts(state))
+    build_render_frame_with(
+        state,
+        session,
+        seat,
+        ui,
+        &owner_era_facts(state),
+        &ImprovementTurnKeys::default(),
+    )
 }
 
 /// [`build_render_frame`] z jawnymi faktami epok dla widocznosci zloz (TYLKO dla niej; reszta ramki czyta
@@ -1458,6 +1466,36 @@ pub fn build_render_frame_with_deposit_facts(
     seat: PlayerId,
     ui: &RenderUiParams,
     deposit_facts: &OwnerEraFacts,
+) -> Result<RenderLayersDto, RenderFrameError> {
+    build_render_frame_with(
+        state,
+        session,
+        seat,
+        ui,
+        deposit_facts,
+        &ImprovementTurnKeys::default(),
+    )
+}
+
+/// Wejscia K6 ulepszen (wycinki w toku, wpisy tury) z `PlayableGame`; bez nich ramka dostaje puste
+/// zbiory (jak `build_render_frame`). Pole DTO `render_session` nie jest dodawane.
+pub(crate) fn build_render_frame_with_keys(
+    state: &PlayableState,
+    session: &mut PlayableFogSession,
+    seat: PlayerId,
+    ui: &RenderUiParams,
+    turn_keys: &ImprovementTurnKeys,
+) -> Result<RenderLayersDto, RenderFrameError> {
+    build_render_frame_with(state, session, seat, ui, &owner_era_facts(state), turn_keys)
+}
+
+fn build_render_frame_with(
+    state: &PlayableState,
+    session: &mut PlayableFogSession,
+    seat: PlayerId,
+    ui: &RenderUiParams,
+    deposit_facts: &OwnerEraFacts,
+    turn_keys: &ImprovementTurnKeys,
 ) -> Result<RenderLayersDto, RenderFrameError> {
     if !state.players.iter().any(|p| p.id == seat) {
         return Err(RenderFrameError::UnknownSeat(seat.get()));
@@ -1523,7 +1561,7 @@ pub fn build_render_frame_with_deposit_facts(
     let sieges = siege_views(state, |a, b| are_enemy_owners(state, a, b))?;
     let wonders = wonder_views(state)?;
     let territory = territory_view(state, me, fog_on, visible, &fog.explored_for_render)?;
-    let overlays = overlays_view(state, session, &city_states, seat, me, ui)?;
+    let overlays = overlays_view(state, session, &city_states, seat, me, ui, turn_keys)?;
 
     Ok(RenderLayersDto {
         contract_version: vm::CONTRACT_VERSION,
@@ -1555,6 +1593,7 @@ fn overlays_view(
     seat: PlayerId,
     me: i64,
     ui: &RenderUiParams,
+    turn_keys: &ImprovementTurnKeys,
 ) -> Result<OverlaysViewDto, RenderFrameError> {
     let build_ui = ui.build_ui();
     let order = hex_order(state);
@@ -1579,7 +1618,7 @@ fn overlays_view(
         && !build_ui.found_city_mode
         && !build_ui.wonder_active
     {
-        Some(improvement_build_state(state)?)
+        Some(improvement_build_state(state, turn_keys)?)
     } else {
         None
     };
@@ -1594,8 +1633,9 @@ fn overlays_view(
             improvement_qualifying_hexes(bs, civ, key)
         })
     };
-    // Stan nie niesie `pendingImprovementsTurn` (`game/pending-improvements.ts:43`).
-    let undo: HashSet<String> = HashSet::new();
+    // `pendingImprovementsTurn.getUndoKeySet()` (`main.ts:16377`): wpisy tej tury wychodza z podswietlenia budowy
+    // (`filterBuildHighlightHexes`, `render/buildHighlight.ts:22-28`), heks zostaje klikalny do cofniecia.
+    let undo: HashSet<String> = turn_keys.pending_undo_keys.iter().cloned().collect();
     let sources = BuildHighlightSources {
         map_hexes: &order,
         is_in_start_reveal: &is_in_start_reveal,
@@ -2015,20 +2055,30 @@ fn worker_fields(
     Ok(worker_fields_view(&world, ui)?)
 }
 
+/// Klucze K6 ulepszen z `PlayableGame` (web `hexClearingStates` i `pendingImprovementsTurn`).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct ImprovementTurnKeys {
+    /// Klucze heksow z wycinka w toku (`hexKey` = `hex_key(q, r)`).
+    pub(crate) clearing_hex_keys: BTreeSet<String>,
+    /// Identyfikatory `hexKey:key` wpisow biezacej tury (web `getUndoKeySet`).
+    pub(crate) pending_undo_keys: Vec<String>,
+}
+
 /// Stan `createImprovementBuildApi({...}, { activeKey })` (`main.ts:16293-16325`,
 /// `map/improvement-build.ts:1415`) i `civArch`. Pin buduje stan WYLACZNIE dla fotela glownego (literal
 /// `0`: `playerCityNodes()` `:16214-16218`, `playerOwnerIdNum: 0`, `citySurowceSumForOwner(0)`,
 /// `ownUnitHexKeysForOwner(0)`; `player.civType`, `player.era`, `player.zbadane`) - Rust
-/// [`HUMAN_OWNER_ID`]. Wejscia spoza stanu = wartosci webu dla stanu bez nich: `hexClearingStates`
-/// puste, `pendingImprovementsTurn` puste, brak grantow tras (`tradeRouteKonUnlocked` = false)
-/// (RENDER_FRAME_STATE_DEFAULTS).
+/// [`HUMAN_OWNER_ID`]. Wejscia K6 (`hexClearingStates`, `pendingImprovementsTurn`) przychodza z
+/// [`ImprovementTurnKeys`] (`PlayableGame`); pozostale wejscia spoza stanu = wartosci webu dla stanu bez nich:
+/// brak grantow tras (`tradeRouteKonUnlocked` = false) (RENDER_FRAME_STATE_DEFAULTS).
 ///
 /// Zloza i rzeki mapy z `map.features`: `hex.zloze`, `hex.rzeka.obecna`, `map.riverPaths`. Web czyta tu
 /// SUROWE `hex.zloze` (`hexZloze`, `improvement-build.ts:985`), bez `zlozeMinEra` i epoki gracza, wiec
 /// `deposit_min_era` celowo nie jest uzywane. Zloza zapisane w webie w nakladce (`Nakladka.Zloze*`) nie
 /// istnieja w stanie ([`build_terrain`] zna tylko `Brak` i `Las`).
-fn improvement_build_state(
+pub(crate) fn improvement_build_state(
     state: &PlayableState,
+    turn_keys: &ImprovementTurnKeys,
 ) -> Result<(ImprovementBuildState, String), RenderFrameError> {
     let primary = PlayerId::new(HUMAN_OWNER_ID.unsigned_abs());
     let player = state.players.iter().find(|p| p.id == primary);
@@ -2116,8 +2166,8 @@ fn improvement_build_state(
             .cloned()
             .unwrap_or_default(),
     );
-    build_state.clearing_hex_keys = Some(BTreeSet::new());
-    build_state.pending_undo_keys = Some(Vec::new());
+    build_state.clearing_hex_keys = Some(turn_keys.clearing_hex_keys.clone());
+    build_state.pending_undo_keys = Some(turn_keys.pending_undo_keys.clone());
     build_state.trade_route_kon_unlocked = Some(false);
     build_state.horse_stock_available = Some(horse);
     build_state.own_unit_hex_keys = Some(own_unit_keys);
@@ -2159,7 +2209,8 @@ pub fn session_render_frame(
     seat: Option<u64>,
     ui: &RenderUiParams,
 ) -> Result<RenderLayersDto, RenderFrameError> {
+    let turn_keys = game.improvement_turn_keys();
     let (state, fog) = game.fog_session_parts();
     let seat = seat.map_or(fog.active_seat, PlayerId::new);
-    build_render_frame(state, fog, seat, ui)
+    build_render_frame_with_keys(state, fog, seat, ui, &turn_keys)
 }

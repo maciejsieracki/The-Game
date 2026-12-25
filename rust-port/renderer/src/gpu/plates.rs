@@ -15,7 +15,9 @@
 //!   black diffuse, the colour (and the map) through `emissive` /
 //!   `emissiveMap`, `transparent`, `depthTest: false`, `depthWrite: false`,
 //!   `toneMapped: false`, `DoubleSide` — i.e. the output is the emissive
-//!   colour × texel, alpha = texel alpha: an unlit draw;
+//!   colour × texel plus the specular light of a black dielectric (`F0` 0.04,
+//!   `roughness` 1), alpha = texel alpha: [`Shading::EmissiveMap`]. The sun
+//!   lifts the dark parts by about 13 levels (sRGB), the bright ones by a few;
 //! - HP colour bands (`hpBandFor`, `:456-460`): `frac ≤ 0.30` red
 //!   `0xd44b3c`, `≤ 0.60` amber `0xd9a133`, else green `0x50b070`
 //!   (`unitVitalsPalette.ts`); missing data = full bar (`barFraction`,
@@ -33,9 +35,8 @@
 //! painted by the CPU port ([`plate_texture`]); a node whose texture cannot
 //! be resolved (the owner medallion, which needs the portrait / sigil image
 //! assets) is left out rather than drawn as a white quad. The medallion, the
-//! upgrade badges and the stars are drawn by [`super::token_signs`]. The two
-//! former keep the specular light of their black `MeshStandardMaterial`
-//! ([`Shading::EmissiveMap`]); the plate itself is drawn unlit without it.
+//! upgrade badges and the stars are drawn by [`super::token_signs`], the two
+//! former with the same material as the plate.
 
 use std::collections::HashMap;
 
@@ -151,10 +152,8 @@ pub fn overlay_batches(
                 roughness: material.roughness.unwrap_or(1.0) as f32,
             };
             (shading, f32s(material.color), mesh.normals.clone())
-        } else if matches!(
-            material.emissive_map,
-            Some(TextureRef::OwnerEmblem(_) | TextureRef::UpgradeBadge(..))
-        ) {
+        } else if material.kind == MaterialKind::Standard {
+            // `makeFlatMaterial`: every part of the plate, the badge row.
             (Shading::EmissiveMap, f32s(emissive), mesh.normals.clone())
         } else {
             (Shading::Unlit, f32s(emissive), Vec::new())

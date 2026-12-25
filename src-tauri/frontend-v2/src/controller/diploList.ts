@@ -3,14 +3,20 @@
  *
  * Dane liczy Rust (`bridge.rs` `GetDiploList` → `BridgeResponse.diploList`, `view-model/src/diplo_list.rs`). Web lista:
  * `gra/src/main.ts:8365` (`buildPlayerDiploListEntries`) i `gra/src/ui/diploListHud.ts:500` (`diploListEntryFromRelation`)
- * @ pin `07d2fbd72`. Ten moduł DEKODUJE i sprawdza odpowiedź, a TEKSTY linii i etykiet formatuje sam (jak web):
- * `formatDiploCivListLines` (`gra/src/game/diplomacy-display.ts:701`), `treatyDisplayLabel` (`:358`), `tierLabel`
- * (`gra/src/ui/diplomacyPanel.ts:110-137`), porządek `compareDiploListEntries` (`gra/src/ui/diploListHud.ts:60`).
- * NIE podłącza HUD (to D2) i nie woła mostu.
+ * @ pin `07d2fbd72`. Ten moduł DEKODUJE i sprawdza odpowiedź oraz składa z niej wpisy panelu (`diploListEntries`).
+ * Tu są tylko funkcje, których nie ma w przeniesionych panelach: `formatDiploCivListLines`
+ * (`gra/src/game/diplomacy-display.ts:701`) i `treatyDisplayLabel` (`:358`). Etykieta poziomu (`tierLabel`) jest w
+ * `ui/diplomacyPanel.ts`; porządek listy, limit nazw i wiersze relacji w `ui/diploListHud.ts`. Wszystkie teksty dla
+ * gracza pochodzą z `t()`. Panel montuje `diploListMount.ts`.
  *
  * Pole, którego silnik nie zna, jest POMINIĘTE w odpowiedzi (np. `respektKierunkowy`), a jego luka jest w `gaps`:
  * linia z takim polem nie zawiera go wcale, nigdy nie pokazuje zera.
  */
+import { t } from '../i18n';
+import { diploListEntryFromRelation } from '../ui/diploListHud';
+import type { DiploListEntry } from '../ui/diploListHud';
+import { tierLabel } from '../ui/diplomacyPanel';
+import type { DiploCivListLinesDto } from '../viewmodel/types';
 import type { DiploListBridgeDto, DiploListEntryBridgeDto, DiploTreatyKindBridge } from './bridgeTypes.ts';
 
 /** Luka: kontakty dyplomatyczne (web `getDiplomaticContacts`, `main.ts:22523`). Port czyta tylko odkryte kontakty. Web trzyma zbiór per człowiek (`main.ts:10024`, `main.ts:10058`); port ma jeden zbiór dla każdego fotela (luka latentna, zob. `diplo_list_view.rs`). */
@@ -71,35 +77,25 @@ export const DIPLO_TREATY_KINDS: readonly DiploTreatyKindBridge[] = [
   'wspolna_walka_barbarzyncy',
 ];
 
-/** Najwyższy poziom relacji (web `relationTierDisplay`). */
+/** Najwyższy poziom relacji (web `relationTierDisplay`); granica kontraktu odpowiedzi. */
 export const DIPLO_LIST_MAX_TIER = 4;
-/** Ile nazw pokazać w wierszu relacji wprost; reszta jako „+N” (web `DIPLO_LIST_RELATION_SHOW_MAX`, `diploListHud.ts:51`). */
-export const DIPLO_LIST_RELATION_SHOW_MAX = 3;
 
-/** Etykiety traktatów: web `treatyDisplayLabel`, `gra/src/game/diplomacy-display.ts:358` (wartości z pinu). */
-const TREATY_LABEL: Readonly<Record<DiploTreatyKindBridge, string>> = {
-  pakt_nieagresji: 'Pakt nieagresji',
-  sojusz_defensywny: 'Sojusz obronny',
-  sojusz_pelny: 'Sojusz wojskowy',
-  umowa_wymiany: 'Umowa wymiany',
-  umowa_szlakow: 'Traktat handlowy',
-  wasalizacja: 'Wasalizacja',
-  prawo_wojskowe_przemarszu: 'Traktat przemarszu (wojskowy)',
-  otwarte_granice: 'Traktat przemarszu (cywilny)',
-  wspolna_walka_barbarzyncy: 'Wspólna walka z barbarzyńcami (3 tury)',
+/** Klucze etykiet traktatów; teksty PL jak web `treatyDisplayLabel`, `gra/src/game/diplomacy-display.ts:358`. */
+const TREATY_KEY: Readonly<Record<DiploTreatyKindBridge, string>> = {
+  pakt_nieagresji: 'dlist-treaty-nap',
+  sojusz_defensywny: 'dlist-treaty-defensive-alliance',
+  sojusz_pelny: 'dlist-treaty-full-alliance',
+  umowa_wymiany: 'dlist-treaty-exchange',
+  umowa_szlakow: 'dlist-treaty-trade-route',
+  wasalizacja: 'dlist-treaty-vassalization',
+  prawo_wojskowe_przemarszu: 'dlist-treaty-military-march',
+  otwarte_granice: 'dlist-treaty-open-borders',
+  wspolna_walka_barbarzyncy: 'dlist-treaty-barbarians',
 };
 
 /** Etykieta traktatu (web `treatyDisplayLabel`). */
 export function treatyDisplayLabel(kind: DiploTreatyKindBridge): string {
-  return TREATY_LABEL[kind];
-}
-
-/** Etykiety poziomu relacji 0–4 (web `TIER_LABEL`, `gra/src/ui/diplomacyPanel.ts:110-116`). */
-const TIER_LABEL: readonly string[] = ['Wojna', 'Wrogi', 'Neutralny', 'Przyjazny', 'Sojusz'];
-
-/** Etykieta poziomu (web `tierLabel`, `diplomacyPanel.ts:137`): wartość przycięta do 0–4 i zaokrąglona. */
-export function tierLabel(tier: number): string {
-  return TIER_LABEL[Math.max(0, Math.min(DIPLO_LIST_MAX_TIER, Math.round(tier)))] ?? 'Neutralny';
+  return t(TREATY_KEY[kind]);
 }
 
 /** Błąd dekodowania odpowiedzi `GetDiploList` (pole łamie regułę kontraktu). */
@@ -229,17 +225,6 @@ export function decodeDiploListResponse(response: unknown): DiploListBridgeDto {
   return { viewerOwnerId, entries, gaps: [...KNOWN_DIPLO_LIST_GAPS] };
 }
 
-/** Kolejność listy webowej (`compareDiploListEntries`, `diploListHud.ts:60`): cywilizacje przed miastami-państwami, potem nazwa (pl). */
-export function compareDiploListEntries(
-  a: Pick<DiploListEntryBridgeDto, 'name' | 'isCityState'>,
-  b: Pick<DiploListEntryBridgeDto, 'name' | 'isCityState'>,
-): number {
-  const aCityState = a.isCityState ? 1 : 0;
-  const bCityState = b.isCityState ? 1 : 0;
-  if (aCityState !== bCityState) return aCityState - bCityState;
-  return a.name.localeCompare(b.name, 'pl');
-}
-
 /** Wejście `formatDiploCivListLines` (web `DiploCivListEntryInput`, `diplomacy-display.ts:684`). Brak pola = brak danych. */
 export interface DiploCivListLinesInput {
   cultureLabel?: string;
@@ -256,35 +241,31 @@ export interface DiploCivListLinesInput {
  * Linie karty obcej cywilizacji (web `formatDiploCivListLines`, `gra/src/game/diplomacy-display.ts:701`). Tę samą
  * kolejność pól, separator „ · ” i zaokrąglenia ma web; pole `undefined` nie daje żadnego fragmentu.
  */
-export function formatDiploCivListLines(input: DiploCivListLinesInput): {
-  metaLine: string;
-  detailLine: string;
-  perspectiveLine: string;
-} {
+export function formatDiploCivListLines(input: DiploCivListLinesInput): DiploCivListLinesDto {
   const subtitleParts: string[] = [];
   if (input.cultureLabel) subtitleParts.push(input.cultureLabel);
   if (input.epochLabel) subtitleParts.push(input.epochLabel);
 
   const theirParts: string[] = [];
   if (input.theirPopulation !== undefined) {
-    theirParts.push(`Obywatele: ${Math.floor(input.theirPopulation)}`);
+    theirParts.push(t('dlist-citizens', { count: String(Math.floor(input.theirPopulation)) }));
   }
   if (input.theirArmyCount !== undefined) {
-    theirParts.push(`Armia: ${input.theirArmyCount}`);
+    theirParts.push(t('dlist-army', { count: String(input.theirArmyCount) }));
   }
   if (input.theirRespektTowardPlayer !== undefined) {
-    theirParts.push(`Ich respekt: ${Math.round(input.theirRespektTowardPlayer)}`);
+    theirParts.push(t('dlist-their-respect', { value: String(Math.round(input.theirRespektTowardPlayer)) }));
   }
 
   const ourParts: string[] = [];
   if (input.ourRespektTowardThem !== undefined) {
-    ourParts.push(`Nasz respekt: ${Math.round(input.ourRespektTowardThem)}`);
+    ourParts.push(t('dlist-our-respect', { value: String(Math.round(input.ourRespektTowardThem)) }));
   }
   if (input.zaufanie !== undefined) {
-    ourParts.push(`Zaufanie: ${Math.round(input.zaufanie)}`);
+    ourParts.push(t('dlist-trust', { value: String(Math.round(input.zaufanie)) }));
   }
   if (input.relationTierLabel) {
-    ourParts.push(`Relacja: ${input.relationTierLabel}`);
+    ourParts.push(t('dlist-relation', { tier: input.relationTierLabel }));
   }
 
   return {
@@ -292,23 +273,6 @@ export function formatDiploCivListLines(input: DiploCivListLinesInput): {
     detailLine: theirParts.join(' · '),
     perspectiveLine: ourParts.join(' · '),
   };
-}
-
-/**
- * Wiersz relacji karty (web `relationRows`, `diploListHud.ts:110-126`): „Wojny: Ty, Grecy +1”. Pusta lista = „brak”.
- * `nameOf` zamienia id na nazwę; `viewerOwnerId` daje „Ty” (web `isPlayer` → `'Ty'`).
- */
-export function formatRelationRow(
-  label: string,
-  ownerIds: readonly number[],
-  nameOf: (ownerId: number) => string,
-  viewerOwnerId: number,
-): string {
-  if (ownerIds.length === 0) return `${label}: brak`;
-  const names = ownerIds.map(id => (id === viewerOwnerId ? 'Ty' : nameOf(id)));
-  const shown = names.slice(0, DIPLO_LIST_RELATION_SHOW_MAX).join(', ');
-  const more = names.length > DIPLO_LIST_RELATION_SHOW_MAX ? ` +${names.length - DIPLO_LIST_RELATION_SHOW_MAX}` : '';
-  return `${label}: ${shown}${more}`;
 }
 
 /** Wejście linii karty z wpisu DTO: liczby z silnika, reszta pominięta (kultura, epoka, respekt, rekruci). */
@@ -324,4 +288,27 @@ export function lineInputFromEntry(entry: DiploListEntryBridgeDto): DiploCivList
 /** Etykiety traktatów wpisu (web `activeTreatyLabelsForPair`), w kolejności odpowiedzi. */
 export function treatyLabelsOf(entry: DiploListEntryBridgeDto): string[] {
   return (entry.treatyKinds ?? []).map(kind => treatyDisplayLabel(kind));
+}
+
+/**
+ * Wpisy panelu z odpowiedzi silnika (web `buildPlayerDiploListEntries`, `main.ts:8365`, z `diploPairPartnerNames`,
+ * `:8375`), w kolejności odpowiedzi; sortuje panel. `nameOf` = nazwa właściciela w języku gry. Partner jest zawsze
+ * graczem albo innym wpisem listy (silnik podaje tylko widocznych, z etykietą); id spoza listy nie ma nazwy do pokazania.
+ */
+export function diploListEntries(list: DiploListBridgeDto, nameOf: (entry: DiploListEntryBridgeDto) => string): DiploListEntry[] {
+  const names = new Map(list.entries.map(entry => [entry.ownerId, nameOf(entry)]));
+  names.set(list.viewerOwnerId, t('dpl-ty'));
+  const partners = (ids: readonly number[]): string[] => ids.flatMap(id => names.get(id) ?? []);
+  return list.entries.map(entry => diploListEntryFromRelation({
+    ownerId: entry.ownerId,
+    civ: names.get(entry.ownerId)!,
+    tier: entry.tier,
+    activeTreaties: treatyLabelsOf(entry),
+    isCityState: entry.isCityState,
+    kolorHex: entry.kolorHex,
+    lines: formatDiploCivListLines(lineInputFromEntry(entry)),
+    warPartnerNames: partners(entry.warPartnerIds),
+    alliancePartnerNames: partners(entry.alliancePartnerIds),
+    dealPartnerNames: partners(entry.tradePartnerIds),
+  })!);
 }

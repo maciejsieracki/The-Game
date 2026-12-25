@@ -12,6 +12,7 @@ import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { bundle } from '../tools/dom-harness/build.mjs';
 import { CITY_WITH_UNITS, EMPTY_CITY, KEYS, MARCHES, panelValues, UI_PARAMS } from './cityPanel.fixture.mjs';
+import { NOBODY_KNOWN } from './diploList.fixture.mjs';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const out = mkdtempSync(join(tmpdir(), 'main-city-panel-'));
@@ -91,6 +92,7 @@ function engineCommand({ requestId, contractVersion, command }) {
   else if (command.kind === 'clear_selection') rust.game.state.selectedUnitId = null;
   else if (command.kind === 'get_city_panel') extra.cityPanel = panelOf(command.city_id);
   else if (command.kind === 'start_siege_storm') assert.deepEqual(command, CITY_ATTACK.command);
+  else if (command.kind === 'get_diplo_list') extra.diploList = NOBODY_KNOWN;
   else assert.equal(command.kind, 'get_state');
   return {
     contractVersion, requestId, sessionGeneration: rust.generation,
@@ -388,6 +390,37 @@ test('other windows and other games close the panel; the camera is given back on
   $$('[data-battle-end-screen]').forEach((n) => n.remove());
 });
 
+test('a new game that did not start: no panel on the error screen and in the wizard, the second try has its own panel', async () => {
+  await startAndOpen();
+  const logged = errors.length;
+  rust.refuse = 'create_session';
+  const { inputs } = await effect(async () => {
+    void globalThis.__flowConfig.onStart({ civId: 'rzymianie' });
+    await until('error screen', () => $('#app > .civ-newgame-error'));
+  });
+  rust.refuse = null;
+  assert.match(errors.splice(logged).join(), /^frontend-v2: the new game did not start Error: refused create_session$/);
+  const nothing = (where) => {
+    assert.equal(frame(), null, where);
+    assert.equal(pageHidden(), false, `${where}: the page is visible`);
+    assert.deepEqual([$('.civ-minimap-hud'), $('.civ-map-toolbar')], [null, null], where);
+  };
+  nothing('error screen');
+  assert.deepEqual(inputs.filter((i) => i.kind === 'restoreFocus'), RESTORE);
+  // The 3D window still shows the old game.
+  const { calls } = await effect(() => clickCity(EMPTY_CITY));
+  assert.deepEqual(calls, [], 'a click there opens nothing');
+  nothing('error screen, after the click');
+
+  globalThis.__flowConfig = null;
+  $$('button').find((b) => b.textContent === 'Wróć do kreatora').click();
+  await until('wizard', () => globalThis.__flowConfig);
+  nothing('wizard');
+  await startAndOpen();
+  assert.equal($('.civ-v-w3-city-name').textContent, EMPTY_CITY.game.cityPanel.name);
+  assert.ok(pageHidden());
+});
+
 test('a panel opened between the storm button and the order closes when the battle starts', async () => {
   await startGame();
   emit('map3d://city-attack', { ...CITY_ATTACK.event, sessionGeneration: rust.generation });
@@ -411,8 +444,8 @@ test('a new state repaints the panel in place: same tab, same scroll, one read',
   $('.civ-w4-tab-body--scroll').scrollTop = 40;
   tabs()[5].focus();
   for (const [name, change, reads] of [
-    ['an order in the 3D window', stateChanged, ['get_state', 'render_session', 'get_city_panel']],
-    ['the end of the turn', () => press('n', 'KeyN'), ['get_state', 'advance_turn', 'render_session', 'get_city_panel']],
+    ['an order in the 3D window', stateChanged, ['get_state', 'render_session', 'get_city_panel', 'get_diplo_list']],
+    ['the end of the turn', () => press('n', 'KeyN'), ['get_state', 'advance_turn', 'render_session', 'get_diplo_list', 'get_city_panel']],
   ]) {
     rust.game.state.cities[0].population += 3;
     assert.deepEqual((await effect(change)).calls, reads, name);
@@ -458,7 +491,7 @@ test('a march under the panel: one read of the city when the figure arrives, wit
     const { calls } = await effect(() => {
       for (const event of events) emit('map3d://state-changed', { ...event, sessionGeneration: rust.generation });
     });
-    assert.deepEqual(calls, [...events.flatMap(() => ['get_state', 'render_session']), 'get_city_panel'], name);
+    assert.deepEqual(calls, [...events.flatMap(() => ['get_state', 'render_session']), 'get_city_panel', 'get_diplo_list'], name);
     assert.equal(frame(), node, name);
     assert.deepEqual(source('engine:frame.units'), [String(count(after))], `${name}: arrived`);
     tabs().find((tab) => { tab.click(); return source('engine:garrisonCount').length > 0; });
@@ -496,6 +529,118 @@ test('keys of the 3D window under the panel: the arrows change the city, Escape 
     assert.equal(frame() === null, what === 'close', name);
     if (frame()) assert.equal($('.civ-v-w3-city-name').textContent, what === 'city' ? 'Ostia' : rome.name, name);
   }
+});
+
+// R-CLAUDE-R3D-D2-BITWA-STRZALKI-PANEL-MIASTA-20261224. `panel_and_battle_share_the_keys_like_the_web`
+// (gpu3d/battle_camera.rs) plays the same file on the real window, with its battles: this window does not know of them.
+test('keys under the panel, with and without a battle: the web keys change the city once, whichever window has the focus', async () => {
+  const scenes = JSON.parse(readFileSync(join(root, '../src/gpu3d/testdata/battle-city-keys.json'), 'utf8'));
+  const page = { exports: {} };
+  vm.runInNewContext(readFileSync(join(root, 'public/map3d/input.js'), 'utf8'), { module: page });
+  const game = structuredClone(EMPTY_CITY.game);
+  const [rome] = game.state.cities;
+  // From left to right; three, so that a key taken twice shows another city than the one before.
+  const names = [rome.name, 'Ostia', 'Veii'];
+  for (const at of [1, 2]) {
+    const [id, x, y] = [6 + at, rome.position.x + 5 * at, rome.position.y];
+    game.state.cities.push({ ...rome, id, name: names[at], isCapital: false, position: { x, y } });
+    game.frame.cities.push({ ...game.frame.cities[0], id, hex: { q: x, r: y } });
+  }
+  let switched = 0;
+  for (const { name, focus, steps } of scenes) {
+    if (frame()) press('Escape');
+    await startGame(game);
+    let at = 0;
+    for (const [i, step] of steps.entries()) {
+      const what = `${name}, step ${i}: ${step.on} ${step.dom?.key}`;
+      const { inputs } = await effect(async () => {
+        if (step.on === 'open') {
+          clickCity(EMPTY_CITY);
+          await until('panel', frame);
+        } else if (step.on === 'close') press('Escape');
+        else if (step.dom && focus === 'main') {
+          W.document.body.dispatchEvent(new W.KeyboardEvent(step.on, { ...step.dom, bubbles: true, cancelable: true }));
+        } else if (step.dom) {
+          const { toWindowInput, toMainCopy } = page.exports;
+          const sent = [toWindowInput(step.on, step.dom, 1), toMainCopy(step.on, step.dom)].filter((p) => p);
+          assert.deepEqual(JSON.parse(JSON.stringify(sent)), step.sent, what);
+          if (step.event) emit('map3d://key', step.event);
+        }
+      });
+      const own = focus === 'main' || !step.dom ? step.sent ?? [] : [];
+      assert.deepEqual(inputs.filter((input) => input.kind !== 'cityPanelShown'), [...own, ...step.follows ?? []], what);
+      if (step.on === 'open') at = 0;
+      if (step.city) {
+        at = (at + step.city + names.length) % names.length;
+        switched += 1;
+      }
+      if (frame()) assert.equal($('.civ-v-w3-city-name').textContent, names[at], what);
+    }
+  }
+  assert.ok(switched > 50, String(switched));
+  if (frame()) press('Escape');
+  assert.deepEqual(errors, []);
+});
+
+// R-CLAUDE-R3D-D2-PANEL-MIASTA-ESC-DVORAK-20261225. What the keys of the same file do to the panel, the selection and the
+// turn. The key goes from the page of the 3D window (the real input.js) to `main` as Rust passes it on; `event` is
+// checked on the real window by `panel_keys_over_a_storm_like_the_web` (gpu3d/window_keys.rs).
+test('Escape and the keys with two jobs, with and without a battle: one thing happens, the one of the web', async () => {
+  const scenes = JSON.parse(readFileSync(join(root, '../src/gpu3d/testdata/battle-city-keys.json'), 'utf8'))
+    .filter(({ name, steps }) => steps.some((s) => s.dom?.key === 'Escape') || /two jobs/.test(name));
+  const page = { exports: {} };
+  vm.runInNewContext(readFileSync(join(root, 'public/map3d/input.js'), 'utf8'), { module: page });
+  const game = structuredClone(EMPTY_CITY.game);
+  const [rome] = game.state.cities;
+  for (const at of [1, 2]) {
+    const [id, x, y] = [6 + at, rome.position.x + 5 * at, rome.position.y];
+    game.state.cities.push({ ...rome, id, name: `City ${at}`, isCapital: false, position: { x, y } });
+    game.frame.cities.push({ ...game.frame.cities[0], id, hex: { q: x, r: y } });
+  }
+  const seen = { closes: 0, city: 0, turn: 0, drops: 0 };
+  for (const { name, focus, steps } of scenes) {
+    if (frame()) press('Escape');
+    emit('map3d://battle', false);
+    await startGame(game);
+    for (const [i, step] of steps.entries()) {
+      const what = `${name}, step ${i}: ${step.on} ${step.dom?.key} at ${step.dom?.code}`;
+      const open = frame() !== null;
+      if (step.on === 'keyup') continue; // `main` hears of no release in the 3D window; those of its own are above
+      const { calls, inputs } = await effect(async () => {
+        if (step.on === 'battle' || step.on === 'peace') emit('map3d://battle', step.on === 'battle');
+        else if (step.on === 'open') {
+          clickCity(EMPTY_CITY);
+          await until('panel', frame);
+        } else if (step.on === 'close') press('Escape');
+        else if (focus === 'main') {
+          W.document.body.dispatchEvent(new W.KeyboardEvent(step.on, { ...step.dom, bubbles: true, cancelable: true }));
+        } else {
+          const { toWindowInput, toMainCopy } = page.exports;
+          const sent = [toWindowInput(step.on, step.dom, 1), toMainCopy(step.on, step.dom)].filter((p) => p);
+          assert.deepEqual(JSON.parse(JSON.stringify(sent)), step.sent, what);
+          // One payload for the cameras and at most one for `main`.
+          assert.ok(sent.length <= 2 && sent.filter((p) => p.kind === 'keyDown' && 'code' in p).length <= 1, what);
+          if (step.event) emit('map3d://key', step.event);
+        }
+      });
+      if (!step.dom) continue;
+      const kinds = inputs.map((input) => input.kind);
+      const count = (list, one) => list.filter((x) => x === one).length;
+      assert.equal(count(calls, 'get_city_panel'), step.city ? 1 : 0, `${what}: the city`);
+      assert.equal(count(calls, 'advance_turn'), step.turn ? 1 : 0, `${what}: the turn`);
+      assert.equal(count(kinds, 'restoreFocus'), step.closes ? 1 : 0, `${what}: the panel`);
+      assert.equal(frame() !== null, open && !step.closes, what);
+      // `main` asks the map to drop the selection only for an Escape that no panel took.
+      const asks = step.follows?.some((input) => input.key === 'Escape') ? 1 : 0;
+      assert.equal(inputs.filter((input) => input.key === 'Escape').length, asks, `${what}: the selection`);
+      if (step.drops) assert.equal(asks, 1, what);
+      for (const key of Object.keys(seen)) if (step[key]) seen[key] += 1;
+    }
+  }
+  assert.ok(seen.closes >= 10 && seen.city >= 100 && seen.turn >= 4 && seen.drops >= 4, JSON.stringify(seen));
+  if (frame()) press('Escape');
+  emit('map3d://battle', false);
+  assert.deepEqual(errors, []);
 });
 
 test('an answer that comes late opens and changes nothing', async () => {

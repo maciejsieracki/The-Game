@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 28] = [
+const COMMAND_KINDS: [&str; 35] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -56,10 +56,17 @@ const COMMAND_KINDS: [&str; 28] = [
     "get_field_power",
     "get_tile_yield",
     "clear_selection",
+    "build_improvement",
+    "undo_improvement",
+    "enqueue_city_production",
+    "remove_city_production",
+    "promote_city_production",
+    "set_city_production_paused",
     "get_unit_card",
     "get_city_panel",
     "get_turn_events",
     "get_diplo_list",
+    "get_pre_battle",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -90,10 +97,17 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::GetFieldPower { .. } => 21,
         EngineCommand::GetTileYield { .. } => 22,
         EngineCommand::ClearSelection => 23,
-        EngineCommand::GetUnitCard { .. } => 24,
-        EngineCommand::GetCityPanel { .. } => 25,
-        EngineCommand::GetTurnEvents => 26,
-        EngineCommand::GetDiploList => 27,
+        EngineCommand::BuildImprovement { .. } => 24,
+        EngineCommand::UndoImprovement { .. } => 25,
+        EngineCommand::EnqueueCityProduction { .. } => 26,
+        EngineCommand::RemoveCityProduction { .. } => 27,
+        EngineCommand::PromoteCityProduction { .. } => 28,
+        EngineCommand::SetCityProductionPaused { .. } => 29,
+        EngineCommand::GetUnitCard { .. } => 30,
+        EngineCommand::GetCityPanel { .. } => 31,
+        EngineCommand::GetTurnEvents => 32,
+        EngineCommand::GetDiploList => 33,
+        EngineCommand::GetPreBattle { .. } => 34,
     }
 }
 
@@ -181,10 +195,41 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::GetFieldPower { unit_ids: vec![1] },
         EngineCommand::GetTileYield { q: 1, r: 1 },
         EngineCommand::ClearSelection,
+        EngineCommand::BuildImprovement {
+            key: "farma".to_owned(),
+            q: 2,
+            r: 3,
+        },
+        EngineCommand::UndoImprovement {
+            key: "farma".to_owned(),
+            q: 2,
+            r: 3,
+        },
+        EngineCommand::EnqueueCityProduction {
+            city_id: 1,
+            item_kind: civ_engine::domain::city_capture_apply::PlayableProductionKind::Budynek,
+            id: "koszary".to_owned(),
+        },
+        EngineCommand::RemoveCityProduction {
+            city_id: 1,
+            index: 0,
+        },
+        EngineCommand::PromoteCityProduction {
+            city_id: 1,
+            index: 1,
+        },
+        EngineCommand::SetCityProductionPaused {
+            city_id: 1,
+            paused: true,
+        },
         EngineCommand::GetUnitCard { unit_id: 1 },
         EngineCommand::GetCityPanel { city_id: 1 },
         EngineCommand::GetTurnEvents,
         EngineCommand::GetDiploList,
+        EngineCommand::GetPreBattle {
+            unit_id: 1,
+            target: bridge::PreBattleTarget::Unit { unit_id: 2 },
+        },
     ]
 }
 
@@ -2219,4 +2264,29 @@ fn get_city_panel_rejects_an_unknown_city_without_a_state_change() {
         state_from(&created.response.result),
         "state unchanged after a rejected query"
     );
+}
+
+/// R-CLAUDE-R3D-D3-PREBATTLE-DTO-20261224: wire shape of `get_pre_battle` for both targets; the answer field
+/// `preBattle` is absent for every other command.
+#[test]
+fn get_pre_battle_command_wire_shape() {
+    for (json, target) in [
+        (
+            r#"{"kind":"get_pre_battle","unit_id":7,"target":{"kind":"unit","unit_id":9}}"#,
+            bridge::PreBattleTarget::Unit { unit_id: 9 },
+        ),
+        (
+            r#"{"kind":"get_pre_battle","unit_id":7,"target":{"kind":"city","city_id":900}}"#,
+            bridge::PreBattleTarget::City { city_id: 900 },
+        ),
+    ] {
+        let command: EngineCommand = serde_json::from_str(json).expect("wire");
+        assert_eq!(command, EngineCommand::GetPreBattle { unit_id: 7, target });
+        assert_eq!(serde_json::to_string(&command).expect("json"), json);
+    }
+    let dispatch = EngineBridge::new(CivEngineAdapter::with_fixture_map())
+        .handle(BridgeRequest::new("pb-absent", EngineCommand::GetState))
+        .expect("state");
+    let response = serde_json::to_value(&dispatch.response).expect("json");
+    assert!(response.get("preBattle").is_none());
 }

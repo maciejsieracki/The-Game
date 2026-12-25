@@ -7,6 +7,8 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_m16_rules.rs"]
+mod p6_m16_rules;
 #[path = "../p6_m16_tables.rs"]
 mod p6_m16_tables;
 #[path = "../p6_m17_rebuild.rs"]
@@ -51,6 +53,10 @@ mod p6_power_producers;
 mod p6_power_rest;
 #[path = "../p6_power_sources.rs"]
 mod p6_power_sources;
+#[path = "../p6_produkcja_kolejka.rs"]
+mod p6_produkcja_kolejka;
+#[path = "../p6_produkcja_kolejka_vectors.rs"]
+mod p6_produkcja_kolejka_vectors;
 #[path = "../p6_r7k7b_zloze_sync.rs"]
 mod p6_r7k7b_zloze_sync;
 #[path = "../p6_r7k7c.rs"]
@@ -101,9 +107,3 @@ mod p6_repin_b_recompute_era;
 mod p6_repin_budynki_b_obrona_web;
 #[path = "../p6_repin_c_construction.rs"]
 mod p6_repin_c_construction;
-#[path = "../p6_repin_d2_full.rs"]
-mod p6_repin_d2_full;
-#[path = "../p6_repin_d2_head.rs"]
-mod p6_repin_d2_head;
-#[path = "../p6_repin_d2_imp.rs"]
-mod p6_repin_d2_imp;

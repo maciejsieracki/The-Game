@@ -7,6 +7,12 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_tower_target_wiring.rs"]
+mod p6_tower_target_wiring;
+#[path = "../p6_trade_pin.rs"]
+mod p6_trade_pin;
+#[path = "../p6_tura_ai_a.rs"]
+mod p6_tura_ai_a;
 #[path = "../p6_tura_ai_b.rs"]
 mod p6_tura_ai_b;
 #[path = "../p6_tura_ai_c.rs"]
@@ -21,6 +27,10 @@ mod p6_tura_ai_db2;
 mod p6_tura_ai_db3;
 #[path = "../p6_turn_econ_res_pipeline.rs"]
 mod p6_turn_econ_res_pipeline;
+#[path = "../p6_ulepszenia_budowa_r1.rs"]
+mod p6_ulepszenia_budowa_r1;
+#[path = "../p6_ulepszenia_budowa_r2.rs"]
+mod p6_ulepszenia_budowa_r2;
 #[path = "../p6_unit_power_maxnan.rs"]
 mod p6_unit_power_maxnan;
 #[path = "../p6_unit_replace_cost.rs"]
@@ -97,13 +107,3 @@ mod p6_wojna_hamulec;
 mod p6_zapis_era_zapisu;
 #[path = "../p6_zapis_erawar_counts.rs"]
 mod p6_zapis_erawar_counts;
-#[path = "../p6_zapis_loader_migrate.rs"]
-mod p6_zapis_loader_migrate;
-#[path = "../p6_zapis_migracje_generals_vectors.rs"]
-mod p6_zapis_migracje_generals_vectors;
-#[path = "../p6_zapis_migracje_planned_dedupe.rs"]
-mod p6_zapis_migracje_planned_dedupe;
-#[path = "../p6_zapis_migracje_stack_vectors.rs"]
-mod p6_zapis_migracje_stack_vectors;
-#[path = "../p6_zapis_replay_migrate.rs"]
-mod p6_zapis_replay_migrate;

@@ -101,7 +101,7 @@
       "dto": "StaticCatalogConstantsDto",
       "pole": "newGameDefaultStartEpochId",
       "klasa": "b",
-      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 (linia epoki). Tłumaczenie: newGameFlow.ts epochName → EPOCH_TEXT_KEYS → t('ng-epoch-kamien'); EN baseline „Stone Age — civilizations available: 15”. Test: i18n-dto-marker.test.mjs; mutacja M3 czerwieni."
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 (linia epoki). Tłumaczenie: newGameFlow.ts epochName → EPOCH_TEXT_KEYS → t('ng-epoch-kamien'); EN baseline „Stone Age — civilisations available: 15”. Test: i18n-dto-marker.test.mjs; mutacja M3 czerwieni."
     },
     {
       "dto": "HexYieldLineDto",

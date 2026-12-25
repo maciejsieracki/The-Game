@@ -23,8 +23,8 @@ test('the full DTO (no format or format 1) passes through unchanged', () => {
 });
 
 test('an unknown format is an error, not a silent pass-through', () => {
-  for (const format of [2, 4, '3', null]) {
-    assert.throws(() => decodeRenderSession({ ...clone(compact), format }), /unsupported format .*, expected 3/);
+  for (const format of [2, 3, 5, '4', null]) {
+    assert.throws(() => decodeRenderSession({ ...clone(compact), format }), /unsupported format .*, expected 4/);
   }
 });
 
@@ -35,6 +35,19 @@ test('river courses and territory are restored from hex indices, off-map hexes f
   assert.deepStrictEqual(map.rivers[1], { hexes: [{ q: 5, r: 3 }, { q: 6, r: 3 }, { q: -1, r: 0 }], kind: 'main' });
   assert.deepStrictEqual(map.hexes[23].rzekaKrawedzie, [0, 3, 5]);
   assert.deepStrictEqual(map.riverRenderPaths, [[{ q: 1, r: 1 }, { q: 2, r: 1 }], [{ q: 0, r: 4 }]]);
+});
+
+test('worked fields are restored from owner runs in the order of the full DTO', () => {
+  assert.deepStrictEqual(compact.frame.overlays.workerFields, [
+    { ownerId: 0, hexes: [8, 7] }, { ownerId: 3, hexes: [23, { q: 6, r: 0 }] }, { ownerId: -1, hexes: [0] }, { ownerId: 0, hexes: [13] },
+  ]);
+  assert.deepStrictEqual(decodeRenderSession(compact).frame.overlays.workerFields, [
+    { hex: { q: 2, r: 1 }, ownerId: 0 }, { hex: { q: 1, r: 1 }, ownerId: 0 }, { hex: { q: 5, r: 3 }, ownerId: 3 },
+    { hex: { q: 6, r: 0 }, ownerId: 3 }, { hex: { q: 0, r: 0 }, ownerId: -1 }, { hex: { q: 1, r: 2 }, ownerId: 0 },
+  ]);
+  const empty = clone(compact);
+  empty.frame.overlays.workerFields = [];
+  assert.deepStrictEqual(decodeRenderSession(empty).frame.overlays, { ...full.frame.overlays, workerFields: [] });
 });
 
 test('decoded map has coord derived from the index and sparse fields restored', () => {
@@ -93,6 +106,10 @@ test('malformed compact payloads are rejected like in the Rust decoder', () => {
   bad((p) => { p.frame.hexState = [{ i: 3, nakladka: 'las' }]; }, /hexState is malformed/);
   bad((p) => { p.frame.territory.byOwner[0].hexes[0] = 24; }, /territory index 24 out of range/);
   bad((p) => { delete p.frame.territory; }, /territory is malformed/);
+  bad((p) => { p.frame.overlays.workerFields[3].hexes[0] = 24; }, /workerFields index 24 out of range/);
+  bad((p) => { p.frame.overlays.workerFields = [{ hex: { q: 2, r: 1 }, ownerId: 0 }]; }, /workerFields hexes are not an array/);
+  bad((p) => { delete p.frame.overlays.workerFields[0].ownerId; }, /workerFields ownerId is not an integer/);
+  bad((p) => { delete p.frame.overlays; }, /workerFields is malformed/);
   bad((p) => { p.map.rivers[0].hexes[1] = 24; }, /rivers index 24 out of range/);
   bad((p) => { p.map.riverRenderPaths[0][0] = 24; }, /riverRenderPaths index 24 out of range/);
   bad((p) => { p.map.rivers[0].hexes[0] = -1; }, /non-negative integer/);

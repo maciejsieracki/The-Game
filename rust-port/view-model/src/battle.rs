@@ -91,6 +91,11 @@ pub struct BattleUnitSpawnDto {
     pub category: String,
     /// `String(bu.stats?.Jednostka ?? bu.nazwa)`.
     pub model_name: String,
+    /// Tytuł wodza armii: `bu.nazwa` jednostki z `isGeneral` = `armyLeaderTitle` (`main.ts:33167-33169`), „Wódz” albo
+    /// „Generał” przy Akademii wojskowej. Pominięty dla każdej innej jednostki (web: `bu.nazwa` = `typeId`). Stan gry
+    /// nie zna dziś generałów (luka `generalWSkladzie`), więc w grze pole jest zawsze pominięte.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub commander_title: Option<String>,
     /// `bu.ownerColor`, `0xRRGGBB`.
     pub owner_color: u32,
     /// Column `q`.

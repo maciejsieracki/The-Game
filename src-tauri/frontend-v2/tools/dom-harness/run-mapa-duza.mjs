@@ -7,7 +7,7 @@
  *   - liczba `<path data-terrain>` == liczba typów terenu obecnych w danych (jedna ścieżka na teren),
  *   - suma `data-tiles` == szerokość × wysokość, brak `<polygon>`,
  *   - brak błędów konsoli i wyjątków strony.
- * Dodatkowo (R-CLAUDE-RENDER-PAYLOAD-B-20261220): ta sama mapa jako pełne DTO `render_session` i jako kompaktowa odpowiedź w układzie `format: 3`
+ * Dodatkowo (R-CLAUDE-RENDER-PAYLOAD-B-20261220): ta sama mapa jako pełne DTO `render_session` i jako kompaktowa odpowiedź w układzie `format: 4`
  * (koder JS tylko w harnessie, wg schematu z src-tauri/src/render_payload.rs, `WIRE_FORMAT`) — ROZMIAR JSON obu odpowiedzi (kompakt ≤ 500 kB)
  * oraz czas i poprawność `decodeRenderSession` (głęboka równość z pełnym DTO) w tej samej przeglądarce.
  * Czas renderu (projekcja + budowa SVG + layout/malowanie) jest tylko ZAPISYWANY (próg informacyjny, nie bramka).
@@ -65,7 +65,7 @@ try {
   const dict = [...new Set(hexes.map((h) => h.terenBazowy))];
   const hexIndex = ({ q, r }) => r * WIDTH + q;
   const compactResponse = {
-    format: 3, sessionGeneration: 1,
+    format: 4, sessionGeneration: 1,
     map: { width: WIDTH, height: HEIGHT, seed: 1, terrain: { dict, runs: rle(hexes.map((h) => dict.indexOf(h.terenBazowy))) }, riverEdges: { dict: [], hexes: [] }, rivers: map.rivers.map((river) => ({ ...river, hexes: river.hexes.map(hexIndex) })), riverRenderPaths: map.riverRenderPaths.map((path) => path.map(hexIndex)) },
     frame: { ...frameRest, hexState: { dict: [], hexes: [] }, fog: rle(fogState) },
   };
@@ -151,8 +151,8 @@ try {
       [`suma data-tiles (${res.tileSum}) == ${WIDTH * HEIGHT}`, res.tileSum === WIDTH * HEIGHT],
       [`brak <polygon> (${res.polygons})`, res.polygons === 0],
       [`data-tile-count == ${WIDTH * HEIGHT}`, res.tileCountAttr === String(WIDTH * HEIGHT)],
-      [`odpowiedź kompaktowa format 3 (${compactBytes} B) <= 500 kB (pełna: ${fullBytes} B)`, compactBytes <= 500_000],
-      ['decodeRenderSession(format 3) == pełne DTO (głęboka równość)', res.decodeEqualsFull === true],
+      [`odpowiedź kompaktowa format 4 (${compactBytes} B) <= 500 kB (pełna: ${fullBytes} B)`, compactBytes <= 500_000],
+      ['decodeRenderSession(format 4) == pełne DTO (głęboka równość)', res.decodeEqualsFull === true],
       [`klik w środek ${res.clickSampleCount} kafli (brzegi + próbka) -> hexSelected = ten sam heks (niezgodności: ${res.clickMismatches})`, res.clickMismatches === 0 && res.clickSampleCount >= 500],
       ['klik poza mapą nie emituje hexSelected', res.outsideEvents === 0],
       [`jeden obrys zaznaczenia (${res.outlineCount}), liczba <path data-terrain> bez zmian (${res.pathsAfter})`, res.outlineCount === 1 && res.pathsAfter === expectedTerrains],

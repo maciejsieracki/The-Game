@@ -8,8 +8,9 @@
 use crate::ids::{CityId, HexCoord, PlayerId};
 use serde::{Deserialize, Serialize};
 
-/// Luka: kolejka produkcji gracza (web `getProduction`, `cityPanel.ts:347`). Stan silnika nie ma kolejki
-/// produkcji miasta gracza; kolejka powstaje w D6-29 (porządek miast w D6-34).
+/// Luka: kolejka produkcji gracza (web `getProduction`, `cityPanel.ts:347`). Stan niesie, podłączenie: D3-31.
+/// Kolejka miasta gracza jest w `PlayableState::city_prod_by_city`, zmieniają ją komendy `EnqueueCityProduction`,
+/// `RemoveCityProduction`, `PromoteCityProduction` i `SetCityProductionPaused` (D6-29a); panel jej jeszcze nie podaje.
 pub const GAP_KOLEJKA_PRODUKCJI: &str = "kolejkaProdukcji";
 /// Luka: bilans plonów miasta (Praca, Pieniądz, Nauka, Kultura, Żywność; web `computeView`, `cityPanel.ts:1283`,
 /// które woła `cityYieldPerTurn`, `economy.ts:832`). Funkcja `resolve_worked_tiles` (`domain/okolica/auto.rs:63`)
@@ -17,7 +18,7 @@ pub const GAP_KOLEJKA_PRODUKCJI: &str = "kolejkaProdukcji";
 /// dla plonu kafelka (`hex_tile_yield(..., owner_era)`, `turn_economy_loop.rs:405`; `PlayableState` nie ma epoki per
 /// właściciel, `turn_war_inputs.rs:100`, `KNOWN_GAPS`), węzłów terytorium (`territory_nodes_of(cities)`,
 /// `turn_economy_loop.rs:489`, budowane z modelu `City` tury) oraz ustawień okolicy miasta (tryb, fokus i ręczne
-/// przypisanie pól, `okolica_city_of`, `turn_economy_territory.rs:77`; `PlayableCity` ich nie ma, `playable.rs:443-458`).
+/// przypisanie pól, `okolica_city_of`, `turn_economy_territory.rs:77`; `PlayableCity` ich nie ma, `playable.rs:733-748`).
 /// Dalej: pracujące kafelki (web `cityWorkedTilesForEconomy`, `turn-economy.ts:633`), podział handlu i pracy miasta
 /// (`toEconomyCity`, `turn-economy.ts:1009`), mnożniki Porządku (`cfg.getOrderYieldMults`, `cityPanel.ts:1362`), premie
 /// tras i ręczna praca (`ctx.premiaHandluTrasHandlowych`, `ctx.additionalTax`), badania właściciela
@@ -41,19 +42,19 @@ pub const GAP_POPULACJA_W_TURZE: &str = "populacjaWTurze";
 /// Luka: skumulowana kultura miasta (web `kulturaSkumulowana`, pole budowane z `c.kultura` w `main.ts:2751`,
 /// pin `07d2fbd72`; tej nazwy nie ma w `cityPanel.ts`). Funkcja karty Kultury w panelu: `buildKulturaDetailCard`,
 /// `cityPanel.ts:4018` (pin `07d2fbd72`).
-/// `PlayableCity::culture` istnieje w stanie, ale nie rośnie między turami (`playable.rs:457`, brak fazy Economy).
+/// `PlayableCity::culture` istnieje w stanie, ale nie rośnie między turami (`playable.rs:747`, brak fazy Economy).
 /// Ta sama reguła co przy [`GAP_POPULACJA_W_TURZE`]: nazwa luki jest w `gaps`. Różnica leży w zakresie zlecenia,
 /// nie w stanie: populacja jest wymagana i jest źródłem zasięgu, kultura nie jest wymagana, więc nie jest podawana
 /// nawet z luką. Podanie jej z luką (jak populacji) wymagałoby nowego pola kontraktu, czyli innego tematu.
 pub const GAP_KULTURA: &str = "kultura";
 /// Luka: religia miasta (web `getReligionState`, `main.ts:8924`, pola panelu `cityPanel.ts:4145-4150`). Składy
-/// wyznań są w `stores.religion_by_city` (`playable.rs:1062`), który w produkcyjnym stanie jest pusty
+/// wyznań są w `stores.religion_by_city` (`playable.rs:1366`), który w produkcyjnym stanie jest pusty
 /// (`turn_war_inputs.rs:103`), a przyrost wiernych (web `przyrostWiernych` z `getReligionState`, `main.ts:8924`, `cityPanel.ts:1822`) nie jest
 /// w stanie. Bez tego nie ma zgodnego stanu religii miasta.
 pub const GAP_RELIGIA: &str = "religia";
 /// Luka: budynki miasta (lista [`CityPanelDto::built_building_ids`]). Lista czyta `stores.buildings_by_city`, który
-/// w produkcyjnym stanie jest pusty, bo silnik nie ma jeszcze budowy budynków (`turn_war_inputs.rs:103`, D3-2).
-/// Pusta lista znaczy wtedy "stan bez budowy", a nie "brak budynków w grze", więc luka jest jawna.
+/// w produkcyjnym stanie jest pusty (`turn_war_inputs.rs:103`): gracz ma kolejkę budowy (D6-29a), ale faza postępu,
+/// która kończy budynki, powstaje w D6-17. Pusta lista znaczy wtedy "stan bez budowy", a nie "brak budynków w grze", więc luka jest jawna.
 pub const GAP_BUDYNKI_BUDOWA: &str = "budynkiBudowa";
 
 /// Wszystkie znane nazwy luk (kolejność jak w tabeli raportu). [`validate_city_panel`] odrzuca inne.

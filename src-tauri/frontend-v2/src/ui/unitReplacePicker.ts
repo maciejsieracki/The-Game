@@ -201,7 +201,7 @@ export function showUnitReplacePicker(opts: UnitReplacePickerOptions): void {
       why.textContent = o.blockedReason;
       body.appendChild(why);
     } else if (!affordable) {
-      cost.title = `${t('urp-no-money')}${opts.skarb}/${o.surcharge})`;
+      cost.title = `${t('urp-no-money', { skarb: String(opts.skarb), surcharge: String(o.surcharge) })}`;
     }
     item.appendChild(cost);
 

@@ -1217,6 +1217,7 @@ fn rewound_setup(start: &SiegeBattlePayload, look: &BattleSetupDto) -> BattleSet
                 side,
                 category: l.category.clone(),
                 model_name: l.model_name.clone(),
+                commander_title: None,
                 owner_color: match side {
                     BattleSide::Atk => SIEGE_ATTACKER_COLOR,
                     BattleSide::Def => SIEGE_DEFENDER_COLOR,

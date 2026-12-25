@@ -34,7 +34,9 @@
 //! 2. `syncUnitsRender()` (`:46142`): `unitRenderer.setForceVisibleUnitId`,
 //!    `setCityHexKeys(cities)`, `unitRenderer.sync(src, display, …)`
 //!    (`:14550-14553`, `render/units.ts:6095-6263`) → [`super::sync_units`]
-//!    after `set_city_hex_keys`;
+//!    after `set_city_hex_keys` and the resolvers of
+//!    `wireUnitRendererRingStance` (`:10344-10386`: ring stance, owner colour,
+//!    owner emblem) from `owners[]` ([`UnitOwners`]);
 //! 3. `cityRenderer.sync(cities, _cityRenderOpts())` (`:46143`) with its revolt
 //!    calls (`render/cities.ts:541-599`) → [`CityInputs::sync_with_revolt`];
 //! 4. `refreshTradeRoutesOverlay()` (`:46150`, body `:15379-15397`) → the
@@ -101,10 +103,6 @@
 //! the river consumer only (debt RIVER-SCENE).
 //!
 //! Not carried by `RenderLayersDto` (so not invented here):
-//! - the unit renderer resolvers set once by `wireUnitRendererRingStance`
-//!   (`main.ts:10344-10384`: ring stance, owner colour, owner emblem) are not
-//!   set by [`MapScene`]; they stay the renderer defaults
-//!   (debt, see the T1 report);
 //! - `dimmedUnitIds` is per unit in the DTO (`UnitViewDto::dimmed`).
 //!
 //! Not synced by [`MapScene`] (pin calls of the sequences above whose
@@ -136,7 +134,7 @@ use super::overlays::{
     TerritoryBorderCache,
 };
 use super::terrain::{apply_terrain_fog, okolica_map, overlay_map, terrain_data, TerrainData};
-use super::units::{sync_units, HighlightPriority, UnitOverlayInputs};
+use super::units::{sync_units, HighlightPriority, UnitOverlayInputs, UnitOwners};
 use super::ViewAdapterError;
 use crate::cities::revolt::RevoltRenderer;
 use crate::decor::placement::sync::DecorSync;
@@ -341,6 +339,8 @@ pub struct FrameInputs {
     pub overlays: OverlayLayers,
     /// `units[]` of [`super::sync_units`].
     pub units: Vec<vm::UnitViewDto>,
+    /// `owners[]` as the resolvers of the unit renderer.
+    pub unit_owners: UnitOwners,
     /// `stacks` of [`super::sync_units`].
     pub stacks: vm::StackViewDto,
     /// `setCityHexKeys(new Set(cities.map(c => keyOf(c.q, c.r))))`
@@ -493,6 +493,7 @@ impl FrameInputs {
             wonders,
             overlays,
             units: layers.units.clone(),
+            unit_owners: UnitOwners::from_dto(&layers.owners, &layers.units)?,
             stacks: layers.stacks.clone(),
             city_hexes,
             decor_hidden,
@@ -584,6 +585,7 @@ impl MapScene {
         f.wonders.sync(&mut self.wonders);
         // 2. syncUnitsRender (`:46142`, `:14550-14553`).
         self.units.set_city_hex_keys(f.city_hexes.clone());
+        f.unit_owners.apply(&mut self.units);
         sync_units(&mut self.units, &f.units, &f.stacks, &f.ui)?;
         // 3. cityRenderer.sync + revolt (`:46143`, `render/cities.ts:541-599`).
         f.cities

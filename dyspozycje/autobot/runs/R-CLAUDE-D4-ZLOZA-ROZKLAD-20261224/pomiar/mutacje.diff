@@ -1,0 +1,17 @@
+--- a/rust-port/engine/src/domain/mapgen/coverage.rs
++++ b/rust-port/engine/src/domain/mapgen/coverage.rs
+-    let min_land = min_land_hexes_for_fair_play_cell(cell_size);
++    let min_land = min_land_hexes_for_fair_play_cell(cell_size)
++        + if crate::domain::mapgen::deposits::mt("coverage") { 4.0 } else { 0.0 };
+--- a/rust-port/engine/src/domain/mapgen/deposits.rs
++++ b/rust-port/engine/src/domain/mapgen/deposits.rs
+-    is_dry_land_terrain(h.terrain) && h.terrain == Terrain::Plains
++    is_dry_land_terrain(h.terrain) && (h.terrain == Terrain::Plains || (mt("terrain") && h.terrain == Terrain::Grassland))
+-        DepositId::Zloto => r.zloto.rarity,
++        DepositId::Zloto => if mt("rarity") { 0.031 } else { r.zloto.rarity },
+-        meta.set_min_era(key, 3.0);
++        meta.set_min_era(key, if mt("era") { 2.0 } else { 3.0 });
+-            if rng.next() < (rule.rarity * baseline_mult * resource_mult).min(1.0) {
++            if rng.next() < (rule.rarity * baseline_mult * resource_mult).min(1.0) && !(mt("mult") && resource_mult > 1.0 && rng.calls % 200 == 0) {
++
++pub(crate) fn mt(n: &str) -> bool { static M: OnceLock<String> = OnceLock::new(); M.get_or_init(|| std::env::var("MUT").unwrap_or_default()) == n }

@@ -2,10 +2,10 @@
  * controller/cameraFocusPanels.ts — the ported panels whose clicks move the 3D camera, mounted in the session view
  * (R-CLAUDE-R3D-D2-CAMERAFOCUS-MONTAZ-MAIN-20261223).
  *
- * Mounted: minimap, army list with its toolbar medallion, Space. Every value comes from Rust: `render_session`
- * (map, fog, owners, cities, units) and the session state (`get_state`, `select_unit`). The other triggers of
- * `cameraFocus.ts` wait for data of the engine; see `tabela-montaz.md` of the topic. Web lines: `gra/src/main.ts`
- * @07d2fbd72.
+ * Mounted: minimap, army list and diplomacy list (`diploListMount.ts`) with their toolbar medallions, Space. Every value
+ * comes from Rust: `render_session` (map, fog, owners, cities, units) and the session state (`get_state`, `select_unit`).
+ * The other triggers of `cameraFocus.ts` wait for data of the engine; see `tabela-montaz.md` of the topic. Web lines:
+ * `gra/src/main.ts` @07d2fbd72.
  */
 import type { RenderSessionSnapshot } from '../rendering/renderPayload.ts';
 import { getLanguage, t, tryT } from '../i18n';
@@ -19,8 +19,11 @@ import { createMinimapHud } from '../ui/minimapHud';
 import type { MinimapData, MinimapHudApi } from '../ui/minimapHud';
 import type { EngineCommand } from './bridgeTypes.ts';
 import { createCameraFocusTriggers } from './cameraFocus.ts';
+import type { CityListPanel } from './cityListMount.ts';
 import type { CameraFocus, HexRef, UnitCycleQueue } from './cameraFocus.ts';
+import type { DiploListPanel } from './diploListMount.ts';
 import { HUMAN_OWNER_ID } from './foundFirstCity.ts';
+import { showHintMessage } from './hintToast.ts';
 
 /**
  * Brightness of explored hexes on the minimap: a drawing constant of the web (`game/visibility.ts:31`), like the
@@ -207,6 +210,10 @@ export interface CameraFocusPanelsDeps {
   isCityPickOpen(): boolean;
   /** Before a unit is selected: web `selectPlayerUnit` closes the city panel (`:7245`). */
   closeCityPanel(): void;
+  /** Web `isCityPanelOpen`, read by `onOpenCities` (`main.ts:26649`). */
+  isCityPanelOpen(): boolean;
+  diploList: Pick<DiploListPanel, 'isOpen' | 'wars' | 'read' | 'open' | 'close'>;
+  cityList: Pick<CityListPanel, 'isOpen' | 'read' | 'open' | 'close'>;
 }
 
 export interface CameraFocusPanels {
@@ -237,6 +244,8 @@ export interface CameraFocusPanels {
   mapPressed(): void;
   /** Hides or shows the panels, also those of the next session views: web `setMapHudChromeSuppressed` (`ui/hud.ts`). */
   setHidden(hidden: boolean): void;
+  /** The diplomacy list was opened or closed, or has new values. */
+  redrawToolbar(): void;
   /** Texts again after a language change. */
   redraw(): void;
 }
@@ -296,21 +305,37 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
     }
   };
 
+  /** Web `dismissToolbarSidePanels` (`:7146`): the army, diplomacy and city lists. */
+  const hideLists = (): void => {
+    view?.armies.hide();
+    deps.diploList.close();
+    deps.cityList.close();
+  };
+
+  /**
+   * Web `selectPlayerUnit` with `keepListOpen = false` (`:7241`, `:7264`, `:7269`): the army list and the diplomacy UI
+   * close; the city list stays open (the web selection does not touch `cityListHud`).
+   */
+  const closeSelectionLists = (): void => {
+    view?.armies.hide();
+    deps.diploList.close();
+  };
+
   let hidden = false;
-  const applyHidden = ({ minimap, toolbar, armies }: Mounted): void => {
-    if (hidden) armies.hide();
+  const applyHidden = ({ minimap, toolbar }: Mounted): void => {
+    if (hidden) hideLists();
     minimap.el.style.display = hidden ? 'none' : 'flex';
     toolbar.el.style.display = hidden ? 'none' : 'flex';
   };
 
-  /** Medallions of panels without data stay hidden, the army one keeps its web place. */
+  /** Medallions of panels without data stay hidden, the others keep their web places. */
   const drawToolbar = ({ toolbar }: Mounted): void => {
     toolbar.update();
-    toolbar.el.querySelectorAll<HTMLElement>('.tb:not([data-act="army"])').forEach((b) => { b.style.visibility = 'hidden'; });
+    toolbar.el.querySelectorAll<HTMLElement>('.tb:not([data-act="army"], [data-act="diplo"], [data-act="cities"])').forEach((b) => { b.style.visibility = 'hidden'; });
   };
 
   /**
-   * The last click on the army medallion. A press on the map takes the focus from this window, so while this window has
+   * The last click on a medallion. A press on the map takes the focus from this window, so while this window has
    * kept it since that click (`left` = false), every press reported now is older than the click.
    */
   let asked = { left: true, dismissed: false };
@@ -326,6 +351,8 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
         current.armies.hide();
         return;
       }
+      deps.diploList.close(); // `closeAllMapToolbarModes`, `:8486`
+      deps.cityList.close(); // `closeAllMapToolbarModes`, `:8488`
       // Units may have moved in the 3D window since the view was built.
       const rendered = await deps.renderSession(current.rendered.sessionGeneration);
       if (current !== view || rendered.sessionGeneration !== current.rendered.sessionGeneration) return;
@@ -335,6 +362,55 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
       if (click.dismissed) return; // the map was pressed while the engine was answering
       current.armies.show();
       drawToolbar(current);
+    });
+  };
+
+  /** Web `toggleDiploListFromToolbar` (`:8506`). */
+  const toggleDiploList = (): void => {
+    const click = { left: false, dismissed: false };
+    asked = click;
+    void enqueue(async (current) => {
+      await stateAfter(current, { kind: 'clear_selection' });
+      if (current !== view) return;
+      if (deps.diploList.isOpen()) {
+        deps.diploList.close();
+        return;
+      }
+      current.armies.hide(); // `closeAllMapToolbarModes`, `:8486`
+      deps.cityList.close(); // `closeAllMapToolbarModes`, `:8488`
+      deps.closeCityPanel();
+      const ready = await deps.diploList.read().catch((error: unknown) => {
+        console.warn('diplomacy list:', error);
+        if (current === view) showHintMessage(t('dlist-read-failed'), 5000);
+        return false;
+      });
+      // Meanwhile the map was pressed or the city panel covered the view.
+      if (ready && current === view && !click.dismissed && !hidden) deps.diploList.open();
+    });
+  };
+
+  /**
+   * Web `onOpenCities` (`main.ts:26649`): the list opens, or closes again when it is open and no city panel is shown.
+   * The values are read first, as in `toggleDiploList`.
+   */
+  const toggleCityList = (): void => {
+    const click = { left: false, dismissed: false };
+    asked = click;
+    void enqueue(async (current) => {
+      await stateAfter(current, { kind: 'clear_selection' }); // `clearPlayerUnitSelection`, `:26650`
+      if (current !== view) return;
+      if (deps.cityList.isOpen() && !deps.isCityPanelOpen()) {
+        deps.cityList.close();
+        return;
+      }
+      current.armies.hide(); // `closeAllMapToolbarModes`, `:8486`
+      deps.diploList.close(); // `closeAllMapToolbarModes`, `:8486`
+      const ready = await deps.cityList.read().catch((error: unknown) => {
+        console.warn('city list:', error);
+        return false;
+      });
+      // Meanwhile the map was pressed or the view changed.
+      if (ready && current === view && !click.dismissed && !hidden) deps.cityList.open();
     });
   };
 
@@ -348,6 +424,7 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
     unitHex: (unitId) => unitHexes.get(unitId) ?? null,
     selectUnit: async (unitId) => {
       deps.closeCityPanel();
+      deps.diploList.close(); // `ensureDiplomacyUiClosed`, `:7241`
       await enqueue((current) => stateAfter(current, { kind: 'select_unit', unit_id: Number(unitId) }));
     },
     cycleUnit: (delta, unitQueue) => enqueue(async (current) => {
@@ -356,7 +433,7 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
       const next = nextArmy(state, delta, unitQueue);
       const selected = await stateAfter(current, next ? { kind: 'select_unit', unit_id: next.id } : { kind: 'clear_selection' });
       if (!selected || !next) return null;
-      current.armies.hide(); // `selectPlayerUnit` with `keepListOpen = false`, `:7269`
+      closeSelectionLists(); // `selectPlayerUnit` with `keepListOpen = false`, `:7241`, `:7269`
       return { q: next.position.x, r: next.position.y };
     }),
     canCycleWithSpace: () => view !== null && !deps.isTurnEnding() && !deps.isCityPickOpen()
@@ -393,7 +470,15 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
         onMinimapClick: triggers.onMinimapClick,
       });
       document.body.append(minimap.el);
-      const toolbar = createMapToolbarHud({ onOpenArmy: toggleArmyList, isArmyListActive: armies.isOpen });
+      const toolbar = createMapToolbarHud({
+        onOpenCities: toggleCityList,
+        isCityListActive: deps.cityList.isOpen,
+        onOpenArmy: toggleArmyList,
+        isArmyListActive: armies.isOpen,
+        onOpenDiplomacy: toggleDiploList,
+        isDiploListActive: deps.diploList.isOpen,
+        getWarBadge: deps.diploList.wars,
+      });
       view = { rendered, minimapData: data, minimap, toolbar, armies };
       drawToolbar(view);
       if (hidden) applyHidden(view);
@@ -418,7 +503,7 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
         if (!now || !allowed(now.state, now.sessionGeneration)) return;
         deps.closeCityPanel();
         await stateAfter(current, { kind: 'select_unit', unit_id: unitId });
-        if (current === view) current.armies.hide(); // `keepListOpen = false`, `:7269`
+        if (current === view) closeSelectionLists(); // `keepListOpen = false`, `:7241`, `:7269`
       });
     },
     async refresh(apply) {
@@ -432,7 +517,7 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
         apply(state, rendered);
       });
     },
-    hideLists() { view?.armies.hide(); },
+    hideLists,
     setHidden(next) {
       if (next === hidden) return;
       hidden = next;
@@ -441,8 +526,9 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
     mapPressed() {
       if (!asked.left && document.hasFocus()) return;
       asked.dismissed = true;
-      view?.armies.hide();
+      hideLists();
     },
+    redrawToolbar() { if (view) drawToolbar(view); },
     redraw() {
       if (!view) return;
       view.minimap.update();

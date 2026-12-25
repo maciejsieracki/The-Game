@@ -339,7 +339,50 @@
       "religionRange": null,
       "selection": null,
       "tradeRoutes": [],
-      "workerFields": []
+      "workerFields": [
+        {
+          "hex": {
+            "q": 2,
+            "r": 1
+          },
+          "ownerId": 0
+        },
+        {
+          "hex": {
+            "q": 1,
+            "r": 1
+          },
+          "ownerId": 0
+        },
+        {
+          "hex": {
+            "q": 5,
+            "r": 3
+          },
+          "ownerId": 3
+        },
+        {
+          "hex": {
+            "q": 6,
+            "r": 0
+          },
+          "ownerId": 3
+        },
+        {
+          "hex": {
+            "q": 0,
+            "r": 0
+          },
+          "ownerId": -1
+        },
+        {
+          "hex": {
+            "q": 1,
+            "r": 2
+          },
+          "ownerId": 0
+        }
+      ]
     },
     "owners": [],
     "reveal": {

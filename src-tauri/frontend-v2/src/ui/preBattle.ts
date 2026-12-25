@@ -383,7 +383,7 @@ export function oldestPendingAutoPreBattleAgeMs(): number {
  */
 export function clearDeferredAutoPreBattleQueue(): void {
   if (deferredAutoRequests.length > 0) {
-    console.warn('[PreBattle] Clearing deferred auto preBattle queue (' + deferredAutoRequests.length + /*q'*/` ${tx('pbe-zaleglych-zadan')}`);
+    console.warn('[PreBattle] Clearing deferred auto preBattle queue ' + tx('pbe-zaleglych-zadan', { n: String(deferredAutoRequests.length) }));
   }
   deferredAutoRequests.length = 0;
 }

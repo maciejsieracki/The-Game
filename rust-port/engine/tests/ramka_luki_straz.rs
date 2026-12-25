@@ -5,7 +5,10 @@
 //! 2. a field has a name that an entry declares as missing (`RenderFrameGap::absent`), also after step 1 was done
 //!    without checking: feed the frame from the field and drop the entry.
 //!
-//! The one entry whose data the state does carry (production queue, waits for D3-31) is checked by value.
+//! `PlayableGame` is read too: it holds the facts of the session the frame gets next to `PlayableState`.
+//!
+//! The entries whose data is already carried (production queue, waits for D3-31; forest clearing in progress, waits
+//! for D3-2) are checked by value.
 #![forbid(unsafe_code)]
 
 use std::collections::BTreeSet;
@@ -13,9 +16,9 @@ use std::collections::BTreeSet;
 use civ_engine::domain::city_capture_apply::{
     PlayableCityProduction, PlayableProductionItem, PlayableProductionKind,
 };
-use civ_engine::domain::playable::PlayableFogSession;
+use civ_engine::domain::playable::{PlayableFogSession, PlayableTerrain};
 use civ_engine::domain::render_frame::{
-    build_render_frame, RenderFrameGap, RenderUiParams, RENDER_FRAME_GAPS,
+    build_render_frame, session_render_frame, RenderFrameGap, RenderUiParams, RENDER_FRAME_GAPS,
     RENDER_FRAME_STATE_DEFAULTS,
 };
 use civ_engine::{PlayableGame, PlayerId, StartGameParams};
@@ -25,9 +28,15 @@ const CAPTURE: &str = include_str!("../src/domain/city_capture_apply.rs");
 const SURRENDER: &str = include_str!("../src/domain/siege_surrender.rs");
 const WAR: &str = include_str!("../src/domain/war_turn_state.rs");
 
-/// Every structure reachable from `PlayableState` whose fields describe the map, cities, units or owners, with
+/// `PlayableGame` and every structure reachable from `PlayableState` whose fields describe the map, cities, units or owners, with
 /// its exact field names (enums: variants).
 const STATE_FIELDS: &[(&str, &str, &str)] = &[
+    (
+        "PlayableGame",
+        PLAYABLE,
+        "state phase_queue fog siege_battle siege_battles_started last_siege_tick last_ai_phase \
+         last_player_move pending_improvements hex_clearing",
+    ),
     (
         "PlayableState",
         PLAYABLE,
@@ -36,7 +45,7 @@ const STATE_FIELDS: &[(&str, &str, &str)] = &[
          player_ever_owned_city koniec_gry planned_marches march_attack_targets \
          march_stop_notified march_stop_detail moved_by_player_this_turn oblegane \
          captured_from_owner_by_city founded_by_city post_capture_law_by_city \
-         civ_chronicle_by_owner city_prod_by_city capture_events siege_machines_ready \
+         civ_chronicle_by_owner city_prod_by_city postep_budynkow_usuniete_by_city capture_events siege_machines_ready \
          placed_world_wonders siege_city oblega_city_by_unit start_plan owner_labels",
     ),
     (
@@ -146,6 +155,11 @@ const OTHER_FACTS: &[(&str, &str)] = &[
     ("PlayableProductionItem", "is_general"),
     // Id of a unit the march follows; it does not mark that unit as a general.
     ("PlayablePlannedMarch", "general_target_id"),
+    // The battle of the session goes to the window in `siegeBattle` of the response, as the entry says; the other
+    // two are a battle counter and the report of the siege phase, not the hunger and gold of an owner.
+    ("PlayableGame", "siege_battle"),
+    ("PlayableGame", "siege_battles_started"),
+    ("PlayableGame", "last_siege_tick"),
 ];
 
 /// Names of the public fields of a struct, or of the variants of an enum, in source order.
@@ -226,14 +240,20 @@ fn no_state_field_carries_a_fact_the_lists_call_missing() {
     }
 }
 
-/// Every entry names what is missing, except the production queue, which the state has.
+/// Every entry names what is missing, except the two whose data is already carried.
 #[test]
 fn every_entry_is_guarded() {
     let unguarded: Vec<&str> = gaps()
         .filter(|g| g.absent.is_empty())
         .map(|g| g.field)
         .collect();
-    assert_eq!(unguarded, ["cities[].badge kolejka produkcji"]);
+    assert_eq!(
+        unguarded,
+        [
+            "cities[].badge kolejka produkcji",
+            "hexState[] wycinka w toku"
+        ]
+    );
 }
 
 /// The guard itself reports a field added to the state (names as D6 would give them).
@@ -299,4 +319,45 @@ fn production_queue_is_still_the_named_gap() {
     let badge = &frame.cities[0].badge;
     assert!(!badge.prod_active && badge.prod_id.is_none(), "{badge:?}");
     assert!(gaps().any(|g| g.field == "cities[].badge kolejka produkcji"));
+}
+
+/// The game carries a forest clearing in progress and the frame does not show it yet: outside the build mode it is
+/// the same frame. When D3-2 connects the mark, this test turns red together with the list entry.
+#[test]
+fn clearing_in_progress_is_still_the_named_gap() {
+    let mut start = PlayableGame::new(StartGameParams {
+        seed: 11,
+        ..StartGameParams::default()
+    })
+    .expect("session");
+    start.found_first_city(None).expect("first city");
+    let city = start.state().cities[0].position;
+    let near: Vec<_> = start
+        .state()
+        .map
+        .tiles
+        .iter()
+        .map(|t| t.position)
+        .filter(|p| *p != city && p.x().abs_diff(city.x()) <= 1 && p.y().abs_diff(city.y()) <= 1)
+        .collect();
+    let ui = RenderUiParams::default();
+    let cleared = near.into_iter().any(|at| {
+        let mut state = start.state().clone();
+        let tile = state.map.tiles.iter_mut().find(|t| t.position == at);
+        tile.expect("tile").terrain = PlayableTerrain::Forest;
+        let mut game = PlayableGame::from_state(state);
+        game.set_owner_praca_pool(1, 1_000_000.0).expect("pool");
+        let before = session_render_frame(&mut game, None, &ui).expect("frame");
+        if game
+            .build_improvement("wyrab", i32::from(at.x()), i32::from(at.y()))
+            .is_err()
+        {
+            return false;
+        }
+        let after = session_render_frame(&mut game, None, &ui).expect("frame");
+        assert_eq!(before, after);
+        true
+    });
+    assert!(cleared, "no hex next to the city takes a clearing");
+    assert!(gaps().any(|g| g.field == "hexState[] wycinka w toku"));
 }
