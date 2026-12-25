@@ -1494,8 +1494,10 @@ where
     /// alone reports nothing, and the response is the same as without a receiver.
     ///
     /// A successful `CreateSession` that reported nothing was answered from the faithful map cache
-    /// (`playable_map_gen.rs`), so the generator did not run. Such a call reports one `Done 100` instead, and
-    /// the receiver always ends with `Done`.
+    /// (`playable_map_gen.rs`), so the generator did not run. Such a call reports one `Done 100` instead.
+    /// A `CreateSession` that generated the map ends with the generator's own `Done 100` (`generate_inner`),
+    /// also when the call fails after generation has finished. A call that fails before generation sends no
+    /// `Done`, and other commands send `Done` only when they generate a map.
     ///
     /// The receiver only forwards the event. It must not call this bridge or the generator on the same thread:
     /// the report is made from inside the generator while the receiver is borrowed, so a re-entrant call panics.
