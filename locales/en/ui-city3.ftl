@@ -59,7 +59,7 @@ k08c-podzial-tylko-podglad-miasto-rywala = Preview only (rival city).
 k08c-praca-lokalny-przyrost-pracy-sciaga = Local Labour growth — cheat sheet
 k08c-praca-citypanelchipico-budynki-pctu = % { $cityPanelChipIco } buildings · { $pctU }% { $cityPanelChipIco2 } pool
 k08c-praca-citypanelchipico-pctu-citypane = % { $cityPanelChipIco } · { $pctU }% { $cityPanelChipIco2 } (no turn preview)
-k08c-praca-praca-to-surowiec-z = Labour 🔨 is a resource from surrounding tiles (👤 on hexes). The local slider splits the growth between
+k08c-praca-praca-to-surowiec-z = Labour 🔨 is a resource from surrounding hexes (👤 on hexes). The local slider splits the growth between
 k08c-praca-kolejke-budowy-rekrutacji-a = the construction/recruitment queue and the imperial pool. The overriding split of the pool between buildings and improvements is set separately.
 k08c-praca-co-widac-w-panelu = What the panel shows
 k08c-praca-suwak-jak-wyzywienie = Slider (like Food supply)
@@ -82,9 +82,9 @@ k08c-praca-100-zero-wplywu-do = 100% 🏛 = no contribution to the pool. 100% �
 k08c-praca-brak-pracy = No labour
 k08c-praca-gdy-0-suwak-nic = When 🔨 = 0, the slider does nothing — assign 👤 in the surroundings (right column).
 k08c-praca-algorytm-splitpraca-production = Labour split and production progress algorithm
-k08c-praca-praca-netto-suma-z = Net labour = sum from worked tiles + buildings − loss (corruption).
+k08c-praca-praca-netto-suma-z = Net labour = sum from worked hexes + buildings − loss (corruption).
 k08c-praca-dobudynkow-idzie-do-kolejki = The share for buildings goes into the production queue (buildings, units) every turn.
-k08c-praca-dopuli-trafia-do-zapasu = The share to the pool goes into the imperial Labour stock (it does not mean automatic spending on tile improvements).
+k08c-praca-dopuli-trafia-do-zapasu = The share to the pool goes into the imperial Labour stock (it does not mean automatic spending on hex improvements).
 k08c-praca-kolejka-pusta-cala-praca = Empty queue: all of the city's Labour (share for buildings + share to the pool) goes to the imperial pool.
 k08c-praca-kolejka-zajeta-postep-dobudynk = Busy queue: progress grows by the share for buildings; when progress ≥ cost → building ready; the remainder → share to the pool.
 k08c-praca-targowisko-odblokowuje-reczna = A Market unlocks manual conversion of a chosen part of the imperial Labour pool into tax; it is not a permanent city income.
@@ -95,7 +95,7 @@ k08c-praca-kroki-co-10-zmiana = Steps of 10%. Changing %Buildings automatically 
 k08c-praca-per-miasto-kazde-miasto = Per city — every city can have a different split.
 k08c-praca-brak-pracy-w-turze = No labour this turn — assign 👤 on the surroundings map. Rival city: preview only.
 k08c-praca-praca-co-to-znaczy = Labour — what it means
-k08c-praca-praca-to-surowiec-z-2 = Labour is a resource from surrounding tiles (👤). The large number is the imperial pool; the gold and blue annotations are this city's labour split.
+k08c-praca-praca-to-surowiec-z-2 = Labour is a resource from surrounding hexes (👤). The large number is the imperial pool; the gold and blue annotations are this city's labour split.
 k08c-praca-co-widzisz-na-pasku = What you see on the bar
 k08c-praca-duza-liczba = Large number
 k08c-praca-pula-pracy-imperium-zapas = imperial Labour pool (stock / sum of turns)
@@ -115,7 +115,7 @@ k08c-praca-kolejka-produkcji-po-lewej = The production queue on the left consume
 
 # src/ui/cityPanel/k08d-handel.ts
 k08d-handel-podzial-daninalblgen-szczegoly = { $daninaLblGen } split — details
-k08d-handel-z-pol-okolicy-to = from surrounding tiles is a separate 💰 stream. First we subtract the loss (corruption), then the sliders split the rest between treasury, science and { $toLowerCase }. The sliders sum to 100%, steps of 10%.
+k08d-handel-z-pol-okolicy-to = from surrounding hexes is a separate 💰 stream. First we subtract the loss (corruption), then the sliders split the rest between treasury, science and { $toLowerCase }. The sliders sum to 100%, steps of 10%.
 k08d-handel-korupcja = Corruption:
 k08d-handel-dzis-to-staly-procent = today it is a fixed percentage
 k08d-handel-brutto = of gross.
@@ -143,7 +143,7 @@ k08d-handel-zam-pula = ~+{ $zam } → pool
 k08d-handel-pula = pool
 k08d-handel-uwaga = Note
 k08d-handel-pieniadz-i-nauka-zawieraja = {"*"} Money and Science also include buildings (chips = only the share of net { $daninaLblGen })
-k08d-handel-handelbrutto-daninalblgen-pol = Gross trade = Σ { $daninaLblGen } of tiles
+k08d-handel-handelbrutto-daninalblgen-pol = Gross trade = Σ { $daninaLblGen } of hexes
 k08d-handel-premia-tras-handlowych-z = + trade route bonus (with a building)
 k08d-handel-targowisko-premia-procentowa-z = Market: a percentage bonus increases route income; this income goes to the treasury separately, outside the city tax.
 k08d-handel-stratakorupcji-handelbrutto-ha = Corruption loss = gross trade × { $HANDEL_KORUPCJA_ }% (today: fixed %)
@@ -155,7 +155,7 @@ k08d-handel-nauka-floor-handelnetto-nauka = Science = ⌊net trade × %Science�
 k08d-handel-skarb-z-handlu-floor = Treasury from trade = ⌊net trade × %Treasury⌋ ← already includes the Currency+Mint multiplier above
 k08d-handel-floor-handelnetto-handel-zamoz = = ⌊net trade × %{ $HANDEL_ZAMOZNOSC }⌋ → wealth pool ← also already includes the multiplier
 k08d-handel-algorytm-podzialu-daninalblgen = { $daninaLblGen } split algorithm (city yield per turn)
-k08d-handel-zbierz-daninalblacc-ze-wszystk = Collect { $daninaLblAcc } from all worked tiles + the city centre.
+k08d-handel-zbierz-daninalblacc-ze-wszystk = Collect { $daninaLblAcc } from all worked hexes + the city centre.
 k08d-handel-targowisko-zwieksza-dochod-ze = A Market increases route income; that revenue goes entirely to the treasury outside the city tax.
 k08d-handel-bez-targowiska-szlaki-nie = Without a Market — routes get no Market bonus.
 k08d-handel-trasy-handlowe-z-budynkiem = Trade routes with a building: +{ $premiaTrasHandlo } to gross trade ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum ->
@@ -314,7 +314,7 @@ k08d-wealth-dopoki-pula-prog-awansu = While the pool ≥ advance threshold and W
 k08d-wealth-cap-w-1-pula = limit: W+1, pool falls by the threshold, pool is multiplied by the retention after advance.
 k08d-wealth-mnoznik-skarbca-rosnie-z = The treasury multiplier grows with level W — applied to the city's money (not to science).
 k08d-wealth-skad-bierze-sie-wplyw = Where the pool inflow comes from
-k08d-wealth-brutto-z-pol-i = gross from tiles and buildings → local net tax (after corruption; ×Mint when active).
+k08d-wealth-brutto-z-pol-i = gross from hexes and buildings → local net tax (after corruption; ×Mint when active).
 k08d-wealth-dochod-tras-z-premia = Route income with the Market bonus goes to the treasury separately and does not enter the local tax or the wealth pool.
 k08d-wealth-podzial-daninalblgen-handel-za = { $daninaLblGen } split: %{ $HANDEL_ZAMOZNOSC } × net trade → inflow to the wealth pool.
 k08d-wealth-wiecej-na-skarb-mniej = More % to Treasury = less { $HANDEL_ZAMOZNOSC } = slower W, but more 💰 right away.
@@ -350,7 +350,7 @@ k08e-karty-a-bilans-produkcja-brutto-koszt = balance = gross production − rati
 k08e-karty-a-wzrost-ludnosc-wzrost-100 = growth = population × GROWTH% / 100
 k08e-karty-a-gdzie-zarzadzac = Where to manage
 k08e-karty-a-prawa-kolumna-wyzywienie-i = Right column → Food supply and growth: Food supply slider 0–6.
-k08e-karty-a-mapa-okolicy-przypisz-na = Surroundings map → assign 👤 to food tiles (🌾).
+k08e-karty-a-mapa-okolicy-przypisz-na = Surroundings map → assign 👤 to food hexes (🌾).
 k08e-karty-a-magazyn-centralny-panel-imperi = Central storage → empire panel (capital Granary).
 k08e-karty-a-rekruci-pobor-wojskowy = Recruits (military levy)
 k08e-karty-a-pula-rekrutow-tego-miasta = This city's recruit pool (a component of the empire total). Recruiting a unit uses recruits
@@ -371,7 +371,7 @@ k08e-karty-a-regen-max-parametr-balansu = Regen = % of max (balance parameter, s
 k08e-karty-a-oblezenie-blokuje-odnowe-do = A siege blocks replenishment until the siege is lifted.
 k08e-karty-a-ludnosc-co-to-znaczy = Population — what it means
 k08e-karty-a-liczba-przy-nazwie-miasta = The number next to the city name is only this city's residents — not the whole state's.
-k08e-karty-a-wplywa-na-koszt-racji = It affects ration cost, the limit of worked tiles (👤) and upkeep costs.
+k08e-karty-a-wplywa-na-koszt-racji = It affects ration cost, the limit of worked hexes (👤) and upkeep costs.
 k08e-karty-a-co-widzisz-na-pasku-2 = What you see on the bar
 k08e-karty-a-duza-liczba = Large number
 k08e-karty-a-obywatele-sloty-tego-miasta = citizens (slots) of this city
@@ -401,7 +401,7 @@ k08e-karty-a-zdrowie-wplyw-na-wzrost = Health (effect on growth)
 k08e-karty-a-zdrowie-lacznie = Total health
 k08e-karty-a-wzrost-ludnosc-wzrost-100-2 = growth = population × GROWTH% / 100 — a fraction
 k08e-karty-a-1-zostaje-w-buforze = 1 stays in the buffer
-k08e-karty-a-mapa-okolicy-max-obok = Surroundings map → max 👤 next to the centre = population (who works the tiles).
+k08e-karty-a-mapa-okolicy-max-obok = Surroundings map → max 👤 next to the centre = population (who works the hexes).
 
 # src/ui/cityPanel/k08e-karty-b.ts
 k08e-karty-b-nauka-co-to-znaczy = Science — what it means
@@ -414,9 +414,9 @@ k08e-karty-b-produkcja-nauki-imperium = empire science production
 k08e-karty-b-dopisek-x = Annotation +X
 k08e-karty-b-ten-grod = this city
 k08e-karty-b-skad-bierze-sie-nauka = Where science comes from
-k08e-karty-b-pola-i-budynki = Tiles and buildings
-k08e-karty-b-biblioteka-pola-z-nauka = Library + science tiles
-k08e-karty-b-glownie-pola-z-nauka = Mainly science tiles + buildings
+k08e-karty-b-pola-i-budynki = Hexes and buildings
+k08e-karty-b-biblioteka-pola-z-nauka = Library + science hexes
+k08e-karty-b-glownie-pola-z-nauka = Mainly science hexes + buildings
 k08e-karty-b-udzial-handlu = Trade share
 k08e-karty-b-handlu-netto-nauka = % of net trade → science
 k08e-karty-b-z-handlu-szac = from trade (est.)
@@ -424,9 +424,9 @@ k08e-karty-b-nauka-plony-budynki-handlu = science grows by: yields + buildings +
 k08e-karty-b-gdzie-zarzadzac = Where to manage
 k08e-karty-b-panel-badan-mapa-wydajesz = Research panel (map) — you spend the bank on a tech.
 k08e-karty-b-podzial-handlu-wiecej-na = Trade split → more % to Science = faster tech, less gold.
-k08e-karty-b-buduj-biblioteke-przypisuj-na = Build a Library, assign 👤 to science tiles.
+k08e-karty-b-buduj-biblioteke-przypisuj-na = Build a Library, assign 👤 to science hexes.
 k08e-karty-b-kultura-co-to-znaczy = Culture — what it means
-k08e-karty-b-kultura-poszerza-granice-miast = Culture widens city borders (more 👤 tiles) and affects happiness. The large number is the empire total; the annotation is this city.
+k08e-karty-b-kultura-poszerza-granice-miast = Culture widens city borders (more 👤 hexes) and affects happiness. The large number is the empire total; the annotation is this city.
 k08e-karty-b-duza-liczba = Large number
 k08e-karty-b-suma-kultury-imperium = empire culture total
 k08e-karty-b-stan-miasta-silnik = City state (engine)
@@ -473,7 +473,7 @@ k08e-karty-b-porpct-waga-sz-szpct = Order % ≈ happiness weight × Happiness % 
 k08e-karty-b-lancuch-przyczynowy = Causal chain
 k08e-karty-b-suwak-zamoznosc-tolowercase-wy = Wealth slider ({ $toLowerCase }) → higher wealth share → higher Happiness (low taxes).
 k08e-karty-b-budynki-teatr-laznia-swiatynia = Buildings (Theatre, Bath, Temple…) and culture/religion → a permanent plus to Happiness.
-k08e-karty-b-zamoznosc-w-poziom-bonus = Wealth W (level) → contentment bonus from the citizens' riches.
+k08e-karty-b-zamoznosc-w-poziom-bonus = Wealth W (level) → Happiness bonus from the citizens' riches.
 k08e-karty-b-garnizon-w-miescie-glownie = Garrison in the city → mainly Law (up to 100% at 5+ units), not Happiness.
 k08e-karty-b-dom-starszyzny-dwor-zarzadcy = Elders' House / Steward's Court / Praetorium (region) or Palace (capital), Tribunal, Court → a permanent plus to Law.
 k08e-karty-b-duze-miasto-bez-garnizonu = A large city without a garrison → Law penalty.
@@ -530,7 +530,7 @@ k08e-magazyn-1-obywatel-osobnaobywatela = (1 citizen = { $osobNaObywatela })
 k08e-magazyn-produkcja = Production
 k08e-magazyn-uprawa-i-hodowla-w = Farming and husbandry in this city (gross)
 k08e-magazyn-racje = Rations
-k08e-magazyn-koszt-wyzywienia-przy-poziomie = Food cost at level
+k08e-magazyn-koszt-wyzywienia-przy-poziomie = Ration cost at level
 k08e-magazyn-bilans = Balance
 k08e-magazyn-produkcja-racje-bilans-lokalny = Production − rations = local balance · already includes auto-correction to the Granary limit (Food supply { $bilansDisplayLev } instead of the set { $poziomRacji })
 k08e-magazyn-produkcja-racje-bilans-lokalny-2 = Production − rations = local balance
@@ -603,7 +603,7 @@ k08e-magazyn-w-magazynie = In storage
 k08e-magazyn-gdzie-zarzadzac = Where to manage
 k08e-magazyn-suwak-wyzywienie-0-6 = Food supply slider (0–6) — food cost and growth rate of this city.
 k08e-magazyn-magazyn-centralny-panel-imperi = Central storage — empire panel (capital Granary).
-k08e-magazyn-pola-w-okolicy-podnosza = 🌾 tiles in the surroundings — raise gross production.
+k08e-magazyn-pola-w-okolicy-podnosza = 🌾 hexes in the surroundings — raise gross production.
 
 # src/ui/cityPanel/k08e-topbar.ts
 k08e-topbar-stolica = Capital

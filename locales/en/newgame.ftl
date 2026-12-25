@@ -7,7 +7,7 @@ ng-intro-sub = 4X civilisation game • { $stage } v{ $version } • Stone, Bron
 ng-intro-start = Start setup →
 ng-menu-back = Main menu
 ng-step-intro = Intro
-ng-step-epoch = Epoch
+ng-step-epoch = Era
 ng-step-civ = Civilisation
 ng-step-settings = Settings
 ng-step-start = Start
@@ -15,7 +15,7 @@ ng-step-counter = Step { $step } of 5
 ng-back = Back
 ng-next = Next
 ng-start-game = Start game
-ng-head-epoch = Starting Epoch
+ng-head-epoch = Starting Era
 ng-head-civ = Choose a Civilisation
 ng-head-seat2 = Seat 2 — Second Player
 ng-head-settings = Game Settings
@@ -32,16 +32,16 @@ ng-epoch-braz = Bronze Age
 ng-epoch-braz-flavor = Metallurgy and the first armies. Chariots, walls, early diplomacy.
 ng-epoch-zelazo = Iron Age
 ng-epoch-zelazo-flavor = Tempered blades, mighty legions, trade routes. Start: all of Stone and Bronze already researched.
-ng-epoch-civ-count = { $count } civs
+ng-epoch-civ-count = { $count } civ(s)
 ng-epoch-no-civs = No civilisations
-ng-epoch-tech-kamien = No earlier epochs — you research Stone technologies from scratch.
+ng-epoch-tech-kamien = No earlier eras — you research Stone technologies from scratch.
 ng-epoch-tech-braz = You already have <strong>all Stone Age technologies</strong>. You research the Bronze Age from scratch.
 ng-epoch-tech-zelazo = You already have <strong>all Stone and Bronze technologies</strong>. You research the Iron Age from scratch.
-ng-epoch-navhint = Epoch selected — click "Next" to choose a civilisation available in this epoch.
+ng-epoch-navhint = Era selected — click "Next" to choose a civilisation available in this era.
 
 # Civilization step.
 ng-civ-available-count = { $epoch } — civilisations available: { $count }
-ng-civ-none = No civilisations available in this epoch (era entry rule and cascade).
+ng-civ-none = No civilisations available in this era (era entry rule and cascade).
 ng-civ-pick-hint = Choose a civilisation from the grid<br>to see its parameters and special unit.
 ng-civ-label = Civilisation
 ng-civ-params = Civilisation parameters
@@ -90,7 +90,7 @@ ng-matrix-visible = Shown: { $visible } / { $total }. The badge shows the direct
 # Hot-seat second seat.
 ng-seat2-hint = Seat 2 (hot-seat) — choose the second player's civilisation. The civilisation of seat 1 is unavailable.
 ng-seat1-civ-blocked = Civilisation of seat 1 — unavailable for seat 2.
-ng-seat2-no-other = No other civilisation available in this epoch for seat 2.
+ng-seat2-no-other = No other civilisation available in this era for seat 2.
 ng-seat2-pick = Choose the civilisation of seat 2 from the grid.
 ng-seat2-civ = Civilisation of seat 2
 ng-seat2-distance = Distance of the seat 2 starting hex
@@ -108,7 +108,7 @@ ng-land-share = Land share of the map
 ng-land-share-hint = The rest is sea. Default: Pangaea 60%, Continents 30%, Islands 50%. The Earth type is a continent template (~21%, no slider).
 ng-land-share-opt = { $land }% land / { $sea }% sea
 ng-victory = Victory conditions
-ng-victory-hint = Power = tech + rocket · Domination = >50% Power in the last epoch.
+ng-victory-hint = Power = tech + rocket · Domination = >50% Power in the last era.
 ng-victory-power = Power only
 ng-victory-domination = Domination only
 ng-victory-both = Power + domination
@@ -122,7 +122,7 @@ ng-level-none = None
 ng-barbarians = Barbarians
 ng-barbarians-hint = Density of barbarian factions on the map — independent of the main game difficulty. Easy = there are always some, never zero. None = fully disabled.
 ng-unsupported-deals = Require resolving offers before ending the turn
-ng-unsupported-epoch-war = Epoch war involving the player
+ng-unsupported-epoch-war = Era war involving the player
 ng-unsupported-auto-build = Build automation
 ng-unsupported-note = Unavailable in this version: { $label }. This setting will not be applied to this game. The saved value stays unchanged.
 
@@ -135,7 +135,7 @@ ng-movement-hint = Movement point multiplier for ALL units on the world map — 
 ng-movement-short = Short
 ng-movement-long = Long
 ng-city-limit = Founded city limit (base)
-ng-city-limit-hint = Base number of cities you can found yourself — the actual limit per epoch = base + (epoch−1)×5. Captured cities do not use the limit. Default = 10.
+ng-city-limit-hint = Base number of cities you can found yourself — the actual limit per era = base + (era−1)×5. Captured cities do not use the limit. Default = 10.
 ng-city-limit-opt = { $count } { $countNum ->
     [one] city
    *[other] cities
@@ -164,7 +164,7 @@ ng-relief-hint = Fair play: at least 2 mountains per iron cell + 2 hills per cop
 
 # Opponent civilizations.
 ng-ai-title = Opponent civilisations (optional)
-ng-ai-empty = No opponent civilisations available in this epoch.
+ng-ai-empty = No opponent civilisations available in this era.
 ng-ai-random = Nothing selected — the engine picks opponents at random (as before).
 ng-ai-count = { $selected } of { $cap } selected with the current "Number of civilisations" setting.
 ng-ai-cap = The "Number of civilisations" limit ({ $cap }) is reached — raise the slider or unselect another civilisation.
@@ -179,7 +179,7 @@ ng-settings-note = City-states = cities in your cluster (Sparta, Capua…). Numb
 ng-summary-title = New game summary
 ng-sum-civ = Civilisation
 ng-sum-not-selected = (not selected)
-ng-sum-epoch = Starting epoch
+ng-sum-epoch = Starting era
 ng-sum-difficulty = Difficulty
 ng-sum-map-size = Map size
 ng-sum-world = World type

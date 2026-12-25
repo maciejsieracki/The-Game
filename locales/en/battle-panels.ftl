@@ -1,7 +1,7 @@
 # Panels over the 3D battle: ui/siegeHud1E.ts, battlePanels/page.ts (R-CLAUDE-R3D-D2-BITWA-WARSTWA-A-20261224).
 # English of the texts in pl/battle-panels.ftl.
 bpan-wall = Wall integrity
-bpan-storm-points = Assault points
+bpan-storm-points = Storm points
 bpan-gate-breach = Gate breach
 bpan-gate-open = open
 bpan-gate-ready = ready
@@ -16,7 +16,7 @@ bpan-units =
         [one] { $count } unit
        *[other] { $count } units
     }
-bpan-breach-hint = An assault through the breach ignores the wall bonus.
+bpan-breach-hint = Storming through the breach ignores the wall bonus.
 bpan-catapults = Catapults
 bpan-rams = Rams
 bpan-infantry = Infantry

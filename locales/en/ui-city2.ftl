@@ -12,7 +12,7 @@ k05a-fundament-tylko-poza-stolica = Outside the capital only
 k05a-fundament-brakuje = Missing:
 k05a-fundament-zbadaj = Research:
 k05a-fundament-wymaga-budynku = requires building:
-k05a-fundament-koszt-badania = research cost
+k05a-fundament-koszt-badania = science cost
 k05a-fundament-niedostepny = Unavailable
 k05a-fundament-badania-ok-mozna-budowac = Research OK — can be built (list above)
 k05a-fundament-brak-wymogu-badan = No research requirement
@@ -98,14 +98,14 @@ k05b-karty-brak-wymogu-startowa = No requirement (starting)
 k05b-karty-odblokowuje-tech = Unlocks tech
 k05b-karty-epoka-tech = Tech era
 k05b-karty-poziom-drzewka = Tree level
-k05b-karty-koszt-badania = Research cost
+k05b-karty-koszt-badania = Science cost
 k05b-karty-lancuch-wymagan = Requirement chain
 k05b-karty-bezposredni-prereq = Direct prerequisite
 k05b-karty-wymaga-budynek = Requires building
 k05b-karty-surowiec-tech = Resource (tech)
 k05b-karty-odblokowuje-budynek = Unlocks building
 k05b-karty-odblokowuje-surowiec = Unlocks resource
-k05b-karty-odblokowuje-pole = Unlocks tile
+k05b-karty-odblokowuje-pole = Unlocks hex
 k05b-karty-uwagi-tech = Tech notes
 k05b-karty-pelna-karta = Full card
 k05b-karty-zobacz-pelna-karte-technologii = See the full technology card
@@ -160,7 +160,7 @@ k05b-podzial-korupcja = Corruption
 k05b-podzial-skarb-2 = Treasury
 k05b-podzial-suma-sum-korygowane = Total { $sum }% (adjusted)
 k05b-podzial-bilans-pieniedzy-miasta = City money balance
-k05b-podzial-pieniadz-brutto-pola-budynki = Gross money (tiles + buildings)
+k05b-podzial-pieniadz-brutto-pola-budynki = Gross money (hexes + buildings)
 k05b-podzial-mnoznik-zamoznosci-w = Wealth multiplier W
 k05b-podzial-handel-ze-szlakow = Trade route income
 k05b-podzial-wplyw-do-skarbca-imperium = Contribution to the imperial treasury
@@ -189,7 +189,7 @@ k05b-podzial-dopisek-x = Annotation +X
 k05b-podzial-netto-z-tego-grodu = net from this city to the treasury
 k05b-podzial-skad-bierze-sie-pieniadz = Where money comes from (this city)
 k05b-podzial-plony-budynki = Yields + buildings
-k05b-podzial-targowisko-mennica-podatki-z = Market, Mint, taxes from tiles — see surroundings.
+k05b-podzial-targowisko-mennica-podatki-z = Market, Mint, taxes from hexes — see surroundings.
 k05b-podzial-skarb-procentnauka-nauka-proce = % Treasury · { $procentNauka }% Science · { $procentLuksus }% Wealth
 k05b-podzial-netto-szac = net (est.)
 k05b-podzial-netto-split-suwakow = ~{ $netto } → slider split
@@ -216,8 +216,8 @@ k06a-fundament-porzadek = Order:
 
 # src/ui/cityPanel/k06b-garnizon.ts
 k06b-garnizon-garnizon-pusty-kliknij-aby = Garrison empty — click to see details
-k06b-garnizon-garnizon-count-jedn-w = Garrison — { $count } units in the city — click to see the list
-k06b-garnizon-garnizon-count-jedn-w-2 = Garrison — { $count } units in the city · click to see the list
+k06b-garnizon-garnizon-count-jedn-w = Garrison — units in the city: { $count } — click to see the list
+k06b-garnizon-garnizon-count-jedn-w-2 = Garrison — units in the city: { $count } · click to see the list
 k06b-garnizon-garnizon = Garrison
 k06b-garnizon-garnizon-szczegoly = Garrison — details
 k06b-garnizon-zamknij-szczegoly-garnizonu = Close garrison details
@@ -247,11 +247,11 @@ k06b-garnizon-podczas-oblezenia-jednostki-zu = During a siege units consume food
 k06b-garnizon-slaby-garnizon-latwiejsze-zdob = A weak garrison = the city is easier for the enemy to capture.
 k06b-garnizon-utrzymanie-wojska-kosztuje-sta = Army upkeep costs — station troops where you really need order or defence.
 k06b-garnizon-okolica-sciaga = Surroundings — cheat sheet
-k06b-garnizon-zasieg-i-pola = Range and tiles
+k06b-garnizon-zasieg-i-pola = Range and hexes
 k06b-garnizon-zasieg-roboczy = Working range
-k06b-garnizon-pol-w-zasiegu = Tiles in range
+k06b-garnizon-pol-w-zasiegu = Hexes in range
 k06b-garnizon-heksow = hexes
-k06b-garnizon-pol-obrabianych = Worked tiles
+k06b-garnizon-pol-obrabianych = Worked hexes
 k06b-garnizon-max-population-obok-miasta = (max { $population } next to the city)
 k06b-garnizon-centrum-miasta = City centre
 k06b-garnizon-plony-z-terenu-bez = Terrain yields without 👤 (like Civ V)
@@ -264,8 +264,8 @@ k06b-garnizon-borderr-pierscien-e-poza = +{ $borderR } { $borderRNum ->
 k06b-garnizon-brak-dodatkowego-pierscienia = No additional ring
 k06b-garnizon-pelny-zasieg = Full range
 k06b-garnizon-total-pol-roboczy-kultura = ~{ $total } { $totalNum ->
-    [one] tile
-   *[other] tiles
+    [one] hex
+   *[other] hexes
   } (working + culture)
 k06b-garnizon-mapa-swiata = World map
 k06b-garnizon-granice-i-pelny-zasieg = Borders and full range visible on the map
@@ -280,15 +280,15 @@ k06b-garnizon-reczny-na-mapie = Manual 👤 on the map
 k06b-garnizon-automatyczny = Automatic
 k06b-garnizon-score-w-zywnosc-w = score = w🌾×food + w🔨×labour + w💰×
 k06b-garnizon-zasieg-r-min-max = Range: r = min(max(5, population), 15)
-k06b-garnizon-auto-przydzial-pol-assignworke = Automatic tile assignment
+k06b-garnizon-auto-przydzial-pol-assignworke = Automatic hex assignment
 k06b-garnizon-zbierz-wszystkie-heksy-w = Collect all hexes within radius r of the centre (without the city centre).
-k06b-garnizon-dla-kazdego-pola-oblicz = For each tile compute yields (terrain + river + forest + improvement).
+k06b-garnizon-dla-kazdego-pola-oblicz = For each hex compute yields (terrain + river + forest + improvement).
 k06b-garnizon-profil-focus-wagi-score = Profile “{ $focus }”: score weights — e.g. Food 3/0.5/0.5, Balanced 1/1/1.
 k06b-garnizon-posortuj-malejaco-po-score = Sort by score descending; tie → closer to the centre → key “q,r”.
-k06b-garnizon-wez-top-n-pol = Take the top N tiles, where N = population ({ $population } 👤).
+k06b-garnizon-wez-top-n-pol = Take the top N hexes, where N = population ({ $population } 👤).
 k06b-garnizon-centrum-miasta-daje-plony = The city centre gives yields without a worker (like Civ V).
 k06b-garnizon-tryb-reczny = Manual mode
-k06b-garnizon-klik-ppm-przypisuje-pracownika = Click +👤 / right-click −👤 assigns a worker on a hex.
+k06b-garnizon-klik-ppm-przypisuje-pracownika = Click +👤 / right-click −👤 assigns a worker to a hex.
 k06b-garnizon-max-populacja-nadmiarowe-klikn = Max 👤 = population; extra clicks are ignored.
 k06b-garnizon-przywroc-auto-kopiuje-biezacy = “↩ Restore auto” copies the current auto assignment and returns to the profile.
 k06b-garnizon-sterowanie = Controls
@@ -297,12 +297,12 @@ k06b-garnizon-klik-heks-ppm = Click hex = +👤 · right-click = −
 k06b-garnizon-zoom = Zoom
 k06b-garnizon-kolko-myszy-na-mapie = Mouse wheel on the surroundings map
 k06b-garnizon-pelna-pula = Full pool
-k06b-garnizon-brak-efektu-gdy-brak = No effect when there is no free tile
+k06b-garnizon-brak-efektu-gdy-brak = No effect when there is no free hex
 k06b-garnizon-auto = Auto
 k06b-garnizon-przycisk-przywroc-auto-po = The “↩ Restore auto” button after manual changes
 k06b-garnizon-reczny = Manual
 k06b-garnizon-ulepszenia-w-zasiegu = Improvements in range
-k06b-garnizon-profile-ustawiaja-priorytet-po = Profiles set tile priority ({ $cityPanelChipIco } { $cityPanelChipIco2 } { $cityPanelChipIco3 }). Full statistics and algorithm above.
+k06b-garnizon-profile-ustawiaja-priorytet-po = Profiles set hex priority ({ $cityPanelChipIco } { $cityPanelChipIco2 } { $cityPanelChipIco3 }). Full statistics and algorithm above.
 
 # src/ui/cityPanel/k06b-jednostki.ts
 k06b-jednostki-ulepszenia-pula = Improvements (pool)
@@ -317,7 +317,7 @@ k06b-jednostki-zapas-calej-cywilizacji-pool = Stock of the whole civilisation: {
     [one] Labour
    *[other] Labour
   }.
-k06b-jednostki-zapas-pracy-na-ulepszenia = Labour stock for tile improvements: { $pool }{ $cityPanelChipIco } · farm, quarry, map projects
+k06b-jednostki-zapas-pracy-na-ulepszenia = Labour stock for hex improvements: { $pool }{ $cityPanelChipIco } · farm, quarry, map projects
 k06b-jednostki-kolejka-rekrutacji-rq-oplacone = Recruitment queue: { $rq } · paid with gold
 k06b-jednostki-jednostki-kupujesz-za-zloto = You buy units for gold from the treasury (Recruit tab)
 k06b-jednostki-skarbiec = Treasury
@@ -390,7 +390,7 @@ k07a-fundament-zarzadca-automatyczny = Automatic steward
 k07a-fundament-widok-artystyczny = Artistic view
 k07a-fundament-zamknij-esc = Close (Esc)
 k07a-fundament-wlasciciel = Owner:
-k07a-fundament-podglad-pola-obrabiane = Preview — worked tiles
+k07a-fundament-podglad-pola-obrabiane = Preview — worked hexes
 k07a-fundament-laka = Meadow
 k07a-fundament-rownina = Plain
 k07a-fundament-wzgorza = Hills
@@ -523,10 +523,10 @@ k07b-p1-usun = Remove
 k07b-p1-usun-z-kolejki-zwrot = Remove from queue (resources returned to the state pool)
 k07b-p1-klik-heks-przypisz-zabierz = Click hex = assign/remove a worker. The centre gives yields without a worker. Scroll = zoom.
 k07b-p1-pelny-zasieg-borderr-pol = Full range (~{ $borderR } { $borderRNum ->
-    [one] tile
-   *[other] tiles
+    [one] hex
+   *[other] hexes
   }) on the world map.
-k07b-p1-zarzadzanie-polami = Tile management
+k07b-p1-zarzadzanie-polami = Hex management
 k07b-p1-szczegoly = details
 k07b-p1-pokaz-szczegoly-okolicy = Show surroundings details
 k07b-p1-tryb-reczny = Manual mode
@@ -534,16 +534,16 @@ k07b-p1-reczny = Manual
 k07b-p1-auto = Auto
 k07b-p1-zasieg-roboczy = Working range
 k07b-p1-gdy-silnik-dostarczy = when the engine provides
-k07b-p1-pol-w-zasiegu = Tiles in range
+k07b-p1-pol-w-zasiegu = Hexes in range
 k07b-p1-heksow = hexes
-k07b-p1-pol-obrabianych = Worked tiles
+k07b-p1-pol-obrabianych = Worked hexes
 k07b-p1-max-population-obok-citypanelc = max { $population } adjacent + { $cityPanelChipIco } centre
 k07b-p1-granica-kultury = Culture border
 k07b-p1-pierscien-e = ring(s)
-k07b-p1-plony-z-terenu-bez = = terrain yields (without { $cityPanelChipIco }). Max { $cityPanelChipIco2 } adjacent = population. Click: assign/remove. Full pool + free tile = no effect. “↩ Restore auto”.
+k07b-p1-plony-z-terenu-bez = = terrain yields (without { $cityPanelChipIco }). Max { $cityPanelChipIco2 } adjacent = population. Click: assign/remove. Full pool + free hex = no effect. “↩ Restore auto”.
 k07b-p1-pelny-zasieg-total-pol = Full range (~{ $total } { $totalNum ->
-    [one] tile
-   *[other] tiles
+    [one] hex
+   *[other] hexes
   }) and culture borders visible on the world map.
 k07b-p1-pelna-okolica-widoczna-na = Full surroundings visible on the world map (rendered by MAP).
 k07b-p1-obywateli-osobrazem-epoka = citizens · ≈ { $osobRazem } · era
@@ -574,7 +574,7 @@ k07b-p2-produkcja = Production
 k07b-p2-podatki = Taxes
 k07b-p2-zrownowazone = Balanced
 k07b-p2-reczny = Manual
-k07b-p2-reczne-przypisywanie-pol-na = Manual tile assignment on the map
+k07b-p2-reczne-przypisywanie-pol-na = Manual hex assignment on the map
 k07b-p2-przywroc-auto = Restore auto
 k07b-p2-priorytet-idx = (priority { $idx })
 k07b-p2-wyjdz-z-listy-priorytet = Leave List → Priority:
