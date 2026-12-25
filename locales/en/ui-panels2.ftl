@@ -35,9 +35,9 @@ bmhd-zakres-0-max-ulepszenia = Range 0–{ $MAX_ULEPSZENIA_P }% (its own, indepe
 bmhd-to-nie-jest-ten = This is NOT that split — it is only the spending rate of the automation itself.
 bmhd-tryb-reczny-cala-pula = Manual mode — the whole pool stays for manual work. The slider takes effect once automation is on (profile above).
 bmhd-budzet-niewydany = Unspent budget:
-bmhd-zywnosc-powstaje-tylko-na = food is produced only on tiles with citizens ({ $waitingHexes } { $waitingHexesNum ->
-    [one] tile waiting
-   *[other] tiles waiting
+bmhd-zywnosc-powstaje-tylko-na = food is produced only on hexes with citizens ({ $waitingHexes } { $waitingHexesNum ->
+    [one] hex waiting
+   *[other] hexes waiting
   } for a citizen).
 bmhd-pracy = % of Labour
 bmhd-efekt-w-miescie = Effect in city:

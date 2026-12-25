@@ -118,8 +118,8 @@ data-setting-village_rewards_enabled-desc-wylaczone = No villages on the map
 data-setting-auto_build_enabled-label = Build automation
 data-setting-auto_build_enabled-opt-wlaczona = Enabled
 data-setting-auto_build_enabled-opt-wylaczona = Disabled
-data-setting-auto_build_enabled-desc-wlaczona = Auto-building in cities and auto tile improvements work for you (AI builds as before)
-data-setting-auto_build_enabled-desc-wylaczona = You build buildings and tile improvements manually; the "Auto" buttons are unavailable
+data-setting-auto_build_enabled-desc-wlaczona = Auto-building in cities and auto hex improvements work for you (AI builds as before)
+data-setting-auto_build_enabled-desc-wylaczona = You build buildings and hex improvements manually; the "Auto" buttons are unavailable
 
 data-setting-fog_reveal_key_f-label = Reveal the map with the F key (test mode)
 data-setting-fog_reveal_key_f-opt-wlaczone = Enabled

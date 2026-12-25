@@ -8,8 +8,8 @@ bhte-dystansowe = Ranged
 bhte-lucznicy = Archers
 
 # src/ui/scienceHubHud.ts
-shhd-pn-t = SP/t
-shhd-pn = SP
+shhd-pn-t = Science pts/t
+shhd-pn = Science pts
 shhd-zablokowany = locked
 
 # src/ui/unitRecruitCard.ts

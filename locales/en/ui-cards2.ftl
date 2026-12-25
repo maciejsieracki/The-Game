@@ -70,9 +70,9 @@ iar-odblokowuje-surowiec = Unlocks resource
 iar-produkcja-surowca = Resource production
 iar-ture = / turn
 iar-zasieg-terytorium = Territory range
-iar-pol = tiles
+iar-pol = hexes
 iar-zasieg-kontroli = Control range
-iar-zasieg-wplywu-na-pola = Influence range on tiles
+iar-zasieg-wplywu-na-pola = Influence range on hexes
 iar-surowce-i-terytorium = Resources and territory
 iar-odblokowuje = Unlocks
 iar-wycinka-lasu = Forest clearing
@@ -286,7 +286,7 @@ smpl-ruch-zablokowany-do-decyzji = Movement blocked until a decision · Enter = 
 # src/ui/sidePanelHud.ts
 sphd-produkcja-rzym = Production: Rome
 sphd-kolejka-pusta-wybierz-budynek = Queue empty — choose a building
-sphd-pole-mapy-klikniety-heks = Map tile — clicked hex
+sphd-pole-mapy-klikniety-heks = Clicked map hex
 sphd-jednostka = Unit
 sphd-poprzednia-jednostka = Previous unit
 sphd-nastepna-jednostka = Next unit

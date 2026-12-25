@@ -5,4 +5,4 @@ muh-close = Close
 
 # src/ui/naukaLabel.ts
 nk-word = Science
-nk-cost-suffix = {""} SP
+nk-cost-suffix = {""} Science pts

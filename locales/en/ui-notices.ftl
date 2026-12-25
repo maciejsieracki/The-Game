@@ -53,7 +53,7 @@ ufp-info = Information
 ufp-cancel = Cancel
 
 # src/ui/cityUnitPick.ts
-cup-prompt = A city and troops on the same tile
+cup-prompt = A city and troops on the same hex
 cup-population = Population {""}
 cup-movement = Movement {""}
 cup-kicker = Same hex

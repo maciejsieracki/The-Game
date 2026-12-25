@@ -343,7 +343,7 @@ session.ftl	session-civ-id-missing	brak identyfikatora cywilizacji w odpowiedzi 
 session.ftl	session-civ-name	Cywilizacja (odpowiedź silnika): { $value }	Civilisation (engine response): { $value }	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 session.ftl	session-civ-name-missing	brak nazwy cywilizacji w odpowiedzi silnika	no civilisation name in the engine response	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 session.ftl	session-turn	Tura: { $turn }	Turn: { $turn }	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-session.ftl	session-map-summary	Silnik zwrócił mapę { $width } × { $height } ({ $count } { $countNum ->	The engine returned a { $width } × { $height } map ({ $count } { $countNum ->	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+session.ftl	session-map-summary	Silnik zwrócił mapę { $width } × { $height } ({ $count } { $countNum ->	The engine returned a { $width } × { $height } map ({ $count } { $countNum ->	dobrze	brak zmiany (ocena: dobrze)	The engine returned a { $width } × { $height } map ({ $count } { $countNum ->	The engine returned a { $width } × { $height } map ({ $count } { $countNum ->	r4 (zarzut 1): ujednolicenie terminu mapy „hex”; ocena „dobrze” (zmiana w kolejnej linii wartości; tsv zapisuje pierwszą linię)
 session.ftl	session-map-count-missing	brak liczby	count missing	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 session.ftl	session-map-missing	Odpowiedź nie zawierała rozmiaru mapy.	The response contained no map size.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 session.ftl	session-unsupported-missing	Brak listy nieobsługiwanych funkcji w odpowiedzi silnika.	No list of unsupported features in the engine response.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -358,10 +358,10 @@ session.ftl	session-render-data	Dane mapy i pierwszej ramki podglądu	Map data a
 session.ftl	session-unsupported-title	Ustawienia, których silnik jeszcze nie obsługuje	Settings the engine does not support yet	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 session.ftl	found-city-own	Miasto gracza: { $name }{ $where }.	Player city: { $name }{ $where }.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 session.ftl	found-city-unnamed	bez nazwy	unnamed	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-session.ftl	found-city-none	Nie masz jeszcze miasta. Pole startowe: ({ $x }, { $y }){ $capital }.	You have no city yet. Starting tile: ({ $x }, { $y }){ $capital }.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+session.ftl	found-city-none	Nie masz jeszcze miasta. Pole startowe: ({ $x }, { $y }){ $capital }.	You have no city yet. Starting hex: ({ $x }, { $y }){ $capital }.	dobrze	brak zmiany (ocena: dobrze)	You have no city yet. Starting tile: ({ $x }, { $y }){ $capital }.	You have no city yet. Starting hex: ({ $x }, { $y }){ $capital }.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 session.ftl	found-city-capital	, stolica „{ $name }”	, capital "{ $name }"	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 session.ftl	found-city-target-hex	Cel: zaznaczony heks ({ $q }, { $r }).	Target: selected hex ({ $q }, { $r }).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-session.ftl	found-city-target-start	Cel: pole startowe ({ $x }, { $y }); kliknij mapę, aby wybrać inny heks.	Target: starting tile ({ $x }, { $y }); click the map to choose another hex.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+session.ftl	found-city-target-start	Cel: pole startowe ({ $x }, { $y }); kliknij mapę, aby wybrać inny heks.	Target: starting hex ({ $x }, { $y }); click the map to choose another hex.	dobrze	brak zmiany (ocena: dobrze)	Target: starting tile ({ $x }, { $y }); click the map to choose another hex.	Target: starting hex ({ $x }, { $y }); click the map to choose another hex.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 session.ftl	found-city-button	Załóż miasto	Found city	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 session.ftl	found-city-founding	Zakładanie miasta…	Founding the city…	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 session.ftl	found-city-failed	Nie udało się założyć miasta: { $message }	Could not found the city: { $message }	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -380,7 +380,7 @@ session.ftl	save-saved	Gra zapisana ({ $count } { $countNum ->	Game saved ({ $co
 session.ftl	save-failed	Nie udało się zapisać: { $message }	Could not save: { $message }	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 session.ftl	load-loading	Wczytywanie…	Loading…	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 session.ftl	load-failed	Nie udało się wczytać: { $message }	Could not load: { $message }	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-session.ftl	hex-title	Kafel q={ $q }, r={ $r }	Tile q={ $q }, r={ $r }	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+session.ftl	hex-title	Kafel q={ $q }, r={ $r }	Hex q={ $q }, r={ $r }	dobrze	brak zmiany (ocena: dobrze)	Tile q={ $q }, r={ $r }	Hex q={ $q }, r={ $r }	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 session.ftl	hex-off-map	Heks poza mapą.	Hex outside the map.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 session.ftl	hex-visibility	Widoczność	Visibility	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 session.ftl	hex-fog-unseen	Nieodkryty	Undiscovered	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -541,14 +541,14 @@ ui-cards.ftl	spr-wymaga-wczesniejszych-badan	Wymaga wcześniejszych badań	Requi
 ui-cards.ftl	spr-wymaga	Wymaga:	Requires:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	spr-epoka	EPOKA	ERA	zły termin	zmiana EN na „ERA”	AGE	ERA	EN „AGE” w etykiecie EPOKA, a spr-epoka-2 i ttvw-epoka już „Era” (sprzeczność w jednym ekranie); propozycja „ERA”
 ui-cards.ftl	spr-0-bramkowy	0 (Bramkowy)	0 (Gatekeeper)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-cards.ftl	spr-pn	PN	SP	skrót PL w EN	zmiana EN na „SP”	PN	SP	PN = Punkty Nauki; EN od ui-empire „SP” (edpl-pn)
+ui-cards.ftl	spr-pn	PN	Science pts	dobrze	brak zmiany (ocena: dobrze)	PN	Science pts	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-cards.ftl	spr-zbadana	Zbadana	Researched	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	spr-aktualny-cel	◉ Aktualny cel	◉ Current goal	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	spr-dostepna	Dostępna	Available	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	spr-zablokowana	Zablokowana	Locked	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	spr-epoka-2	Epoka:	Era:	zły termin	zmiana EN na „Era:”	Age:	Era:	Epoka: Era 20 wobec Age 12; Stone/Bronze/Iron Age zostają (nazwy epok)
 ui-cards.ftl	spr-kolumna	Kolumna:	Column:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-cards.ftl	spr-koszt-nauki-activeowner-pn	Koszt nauki: { $activeOwner } PN	Science cost: { $activeOwner } SP	zły termin	zmiana EN na „Science cost: { $activeOwner } SP”	Research cost: { $activeOwner } PN	Science cost: { $activeOwner } SP	termin: „Research cost” → „Science cost” (Nauka = Science, Badania = Research; słowniczek P5)
+ui-cards.ftl	spr-koszt-nauki-activeowner-pn	Koszt nauki: { $activeOwner } PN	Science cost: { $activeOwner } Science pts	dobrze	brak zmiany (ocena: dobrze)	Research cost: { $activeOwner } PN	Science cost: { $activeOwner } Science pts	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-cards.ftl	spr-warunek-badania	Warunek badania:	Research condition:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	spr-odblokowuje-budynki	Odblokowuje budynki:	Unlocks buildings:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	spr-odblokowuje-jednostki	Odblokowuje jednostki:	Unlocks units:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -588,7 +588,7 @@ ui-cards.ftl	ttvw-wymaga-budynku	wymaga budynku:	requires building:	dobrze	brak 
 ui-cards.ftl	ttvw-wymaga-ulepszenia	wymaga ulepszenia:	requires improvement:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-wymaga-wczesniejszych-badan-ep	wymaga wcześniejszych badań epoki	requires further research in this era	błąd sensu	zmiana EN na „requires further research in this era”	requires more research of the age	requires further research in this era	R1: zdanie poprawione; R2 ustalenie 4: „age” zamienione na „era”
 ui-cards.ftl	ttvw-dlugie	długie	long	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-cards.ftl	ttvw-pn	PN	SP	skrót PL w EN	zmiana EN na „SP”	PN	SP	skrót polski „PN” (Punkty Nauki) w EN; zmiana na „SP” zgodna ze słowniczkiem (PN → SP)
+ui-cards.ftl	ttvw-pn	PN	Science pts	dobrze	brak zmiany (ocena: dobrze)	PN	Science pts	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-cards.ftl	ttvw-poziom	Poziom	Level	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-kliknij-by-podejrzec-karte	kliknij, by podejrzeć kartę	click to view the card	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-epoka	Epoka	Era	zły termin	zmiana EN na „Era”	Age	Era	„Age” zamiast „Era” (Epoka = Era, słowniczek P5); zmiana na „Era”
@@ -602,13 +602,13 @@ ui-cards.ftl	ttvw-1-tury	1 tury	1 turn	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-pozycja-planpos-w-planie	Pozycja { $planPos } w planie badań	Position { $planPos } in the research plan	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-tempo-tempo	tempo { $tempo } ×	pace { $tempo } ×	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-tur-do-konca	tur do końca	turns to finish	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-cards.ftl	ttvw-przy-rate-pn-ture	przy { $rate } PN/turę	at { $rate } SP/turn	skrót PL w EN	zmiana EN na „at { $rate } SP/turn”	at { $rate } PN/turn	at { $rate } SP/turn	skrót polski „PN/turn” w EN; zmiana na „SP/turn”
+ui-cards.ftl	ttvw-przy-rate-pn-ture	przy { $rate } PN/turę	at { $rate } Science pts/turn	dobrze	brak zmiany (ocena: dobrze)	at { $rate } PN/turn	at { $rate } Science pts/turn	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-cards.ftl	ttvw-lt-1-tury-do	&lt;1 tury do końca	&lt;1 turn to finish	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-postep	Postęp	Progress	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-cards.ftl	ttvw-kosztcelu-pn	/ { $kosztCelu } PN	/ { $kosztCelu } SP	skrót PL w EN	zmiana EN na „/ { $kosztCelu } SP”	/ { $kosztCelu } PN	/ { $kosztCelu } SP	skrót polski „PN” w EN; zmiana na „SP”
+ui-cards.ftl	ttvw-kosztcelu-pn	/ { $kosztCelu } PN	/ { $kosztCelu } Science pts	dobrze	brak zmiany (ocena: dobrze)	/ { $kosztCelu } PN	/ { $kosztCelu } Science pts	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-cards.ftl	ttvw-koszt-nauki	Koszt nauki	Science cost	zły termin	zmiana EN na „Science cost”	Research cost	Science cost	termin: „Research cost” → „Science cost” (Nauka = Science, Badania = Research; słowniczek P5)
-ui-cards.ftl	ttvw-baza-koszt-pn	baza { $koszt } PN	base { $koszt } SP	skrót PL w EN	zmiana EN na „base { $koszt } SP”	base { $koszt } PN	base { $koszt } SP	skrót polski „PN” w EN; zmiana na „SP”
-ui-cards.ftl	ttvw-rate-tur-przy-rate2	≈ { $rate } { $rateNum ->	≈ { $rate } { $rateNum ->	skrót PL w EN	zmiana EN na „≈ { $rate } { $rateNum ->”	≈ { $rate } { $rateNum -> ⏎ [one] turn ⏎ *[other] turns ⏎ } at { $rate2 } PN/turn	≈ { $rate } { $rateNum -> ⏎ [one] turn ⏎ *[other] turns ⏎ } at { $rate2 } SP/turn	skrót polski „PN/turn” (ostatnia linia wyboru) w EN; zmiana na „SP/turn”; EN_po uzupełnione o pełną wartość wielolinijkową (w poprzedniej wersji obcięte do pierwszej linii)
+ui-cards.ftl	ttvw-baza-koszt-pn	baza { $koszt } PN	base { $koszt } Science pts	dobrze	brak zmiany (ocena: dobrze)	base { $koszt } PN	base { $koszt } Science pts	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
+ui-cards.ftl	ttvw-rate-tur-przy-rate2	≈ { $rate } { $rateNum ->	≈ { $rate } { $rateNum ->	dobrze	brak zmiany (ocena: dobrze)	≈ { $rate } { $rateNum -> ⏎ [one] turn ⏎ *[other] turns ⏎ } at { $rate2 } PN/turn	≈ { $rate } { $rateNum ->	r4 (zarzut 1): ujednolicenie terminu mapy „hex”; ocena „dobrze” (zmiana w kolejnej linii wartości; tsv zapisuje pierwszą linię)
 ui-cards.ftl	ttvw-brak-przychodu-nauki	(brak przychodu Nauki)	(no Science income)	zły termin	zmiana EN na „(no Science income)”	(no Research income)	(no Science income)	PL „przychodu Nauki”
 ui-cards.ftl	ttvw-czas	Czas	Time	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-wymaga	Wymaga	Requires	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -621,7 +621,7 @@ ui-cards.ftl	ttvw-odkryta	Odkryta	Discovered	dobrze	brak zmiany (ocena: dobrze)	
 ui-cards.ftl	ttvw-zablokowana	Zablokowana —	Locked —	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-zmiana-celu-badan	Zmiana celu badań	Change research goal	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-w-trakcie	W trakcie:	In progress:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-cards.ftl	ttvw-pula-pn-zostaje-w	Pula PN zostaje w banku — rozpocząć badanie:	The SP pool stays in the bank — start researching:	skrót PL w EN	zmiana EN na „The SP pool stays in the bank — start researching:”	The PN pool stays in the bank — start researching:	The SP pool stays in the bank — start researching:	skrót polski „PN” w EN; zmiana na „SP”
+ui-cards.ftl	ttvw-pula-pn-zostaje-w	Pula PN zostaje w banku — rozpocząć badanie:	The Science pts pool stays in the bank — start researching:	dobrze	brak zmiany (ocena: dobrze)	The PN pool stays in the bank — start researching:	The Science pts pool stays in the bank — start researching:	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-cards.ftl	ttvw-anuluj	Anuluj	Cancel	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-rozpocznij-badanie	Rozpocznij badanie	Start research	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-wroc-na-mape-esc	Wróć na mapę (Esc)	Back to map (Esc)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -705,9 +705,9 @@ ui-cards2.ftl	iar-odblokowuje-surowiec	Odblokowuje surowiec	Unlocks resource	dob
 ui-cards2.ftl	iar-produkcja-surowca	Produkcja surowca	Resource production	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	iar-ture	/ turę	/ turn	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	iar-zasieg-terytorium	Zasięg terytorium	Territory range	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-cards2.ftl	iar-pol	pól	tiles	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-cards2.ftl	iar-pol	pól	hexes	dobrze	brak zmiany (ocena: dobrze)	tiles	hexes	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-cards2.ftl	iar-zasieg-kontroli	Zasięg kontroli	Control range	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-cards2.ftl	iar-zasieg-wplywu-na-pola	Zasięg wpływu na pola	Influence range on tiles	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-cards2.ftl	iar-zasieg-wplywu-na-pola	Zasięg wpływu na pola	Influence range on hexes	dobrze	brak zmiany (ocena: dobrze)	Influence range on tiles	Influence range on hexes	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-cards2.ftl	iar-surowce-i-terytorium	Surowce i terytorium	Resources and territory	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	iar-odblokowuje	Odblokowuje	Unlocks	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	iar-wycinka-lasu	Wycinka lasu	Forest clearing	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -905,7 +905,7 @@ ui-cards2.ftl	smpl-koniec-oblezenia-esc	Koniec oblężenia · Esc	End of siege �
 ui-cards2.ftl	smpl-ruch-zablokowany-do-decyzji	Ruch zablokowany do decyzji · Enter = Oblegaj · 1/2/3 skróty	Movement blocked until a decision · Enter = Besiege · 1/2/3 shortcuts	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	sphd-produkcja-rzym	Produkcja: Rzym	Production: Rome	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	sphd-kolejka-pusta-wybierz-budynek	Kolejka pusta — wybierz budynek	Queue empty — choose a building	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-cards2.ftl	sphd-pole-mapy-klikniety-heks	Pole mapy — kliknięty heks	Map tile — clicked hex	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-cards2.ftl	sphd-pole-mapy-klikniety-heks	Pole mapy — kliknięty heks	Clicked map hex	dobrze	brak zmiany (ocena: dobrze)	Map tile — clicked hex	Clicked map hex	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-cards2.ftl	sphd-jednostka	Jednostka	Unit	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	sphd-poprzednia-jednostka	Poprzednia jednostka	Previous unit	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	sphd-nastepna-jednostka	Następna jednostka	Next unit	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1129,7 +1129,7 @@ ui-city.ftl	kcs-max-10-ludnosci-absolutnej	Max ≈ 10% ludności absolutnej mias
 ui-city.ftl	kcs-regen-max-parametr-balansu	Regen = % max (parametr balansu, patrz "Odnowa" wyżej) × modyfikator regeneracji z macierzy cywilizacji.	Regen = % of max (balance parameter, see "Replenishment" above) × the regeneration modifier from the civilisation matrix.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	kcs-oblezenie-blokuje-odnowe-do	Oblężenie blokuje odnowę do czasu zdjęcia oblężenia.	A siege blocks replenishment until the siege is lifted.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	kcs-podzial-daninalblgen-szczegoly	Podział { $daninaLblGen } — szczegóły	{ $daninaLblGen } split — details	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	kcs-z-pol-okolicy-to	z pól okolicy to osobny strumień 💰. Najpierw odejmujemy stratę (korupcję), potem suwaki dzielą resztę między skarbiec, naukę i { $toLowerCase }. Suma suwaków = 100%, kroki 10%.	from surrounding tiles is a separate 💰 stream. First we subtract the loss (corruption), then the sliders split the rest between treasury, science and { $toLowerCase }. The sliders sum to 100%, steps of 10%.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city.ftl	kcs-z-pol-okolicy-to	z pól okolicy to osobny strumień 💰. Najpierw odejmujemy stratę (korupcję), potem suwaki dzielą resztę między skarbiec, naukę i { $toLowerCase }. Suma suwaków = 100%, kroki 10%.	from surrounding hexes is a separate 💰 stream. First we subtract the loss (corruption), then the sliders split the rest between treasury, science and { $toLowerCase }. The sliders sum to 100%, steps of 10%.	dobrze	brak zmiany (ocena: dobrze)	from surrounding tiles is a separate 💰 stream. First we subtract the loss (corruption), then the sliders split the rest between treasury, science and { $toLowerCase }. The sliders sum to 100%, steps of 10%.	from surrounding hexes is a separate 💰 stream. First we subtract the loss (corruption), then the sliders split the rest between treasury, science and { $toLowerCase }. The sliders sum to 100%, steps of 10%.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city.ftl	kcs-korupcja	Korupcja:	Corruption:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	kcs-dzis-to-staly-procent	dziś to stały procent	today it is a fixed percentage	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	kcs-brutto	brutto.	of gross.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1154,7 +1154,7 @@ ui-city.ftl	kcs-zam-pula	~+{ $zam } → pula	~+{ $zam } → pool	dobrze	brak zmi
 ui-city.ftl	kcs-pula-2	pula	pool	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	kcs-uwaga	Uwaga	Note	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	kcs-pieniadz-i-nauka-zawieraja	{"*"} Pieniądz i Nauka zawierają też budynki (chipy = tylko udział z { $daninaLblGen } netto)	{"*"} Money and Science also include buildings (chips = only the share of net { $daninaLblGen })	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	kcs-handelbrutto-daninalblgen-pol	Handel brutto = Σ { $daninaLblGen } pól	Gross trade = Σ { $daninaLblGen } of tiles	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city.ftl	kcs-handelbrutto-daninalblgen-pol	Handel brutto = Σ { $daninaLblGen } pól	Gross trade = Σ { $daninaLblGen } of hexes	dobrze	brak zmiany (ocena: dobrze)	Gross trade = Σ { $daninaLblGen } of tiles	Gross trade = Σ { $daninaLblGen } of hexes	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city.ftl	kcs-premia-tras-handlowych-z	+ premia tras handlowych (z budynkiem)	+ trade route bonus (with a building)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	kcs-targowisko-premia-procentowa-z	Targowisko: premia procentowa zwiększa dochód ze szlaków; te wpływy trafiają do skarbca osobno, poza podatkiem miejskim.	Market: a percentage bonus increases route income; this income goes to the treasury separately, outside the city tax.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	kcs-stratakorupcji-handelbrutto-ha	Strata z korupcji = handel brutto × { $HANDEL_KORUPCJA_ }% (dziś: stały %)	Corruption loss = gross trade × { $HANDEL_KORUPCJA_ }% (today: fixed %)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1166,7 +1166,7 @@ ui-city.ftl	kcs-nauka-floor-handelnetto-nauka	Nauka = ⌊handel netto × %Nauka�
 ui-city.ftl	kcs-skarb-z-handlu-floor	Skarb z handlu = ⌊handel netto × %Skarb⌋ ← już zawiera mnożnik Waluty+Mennicy powyżej	Treasury from trade = ⌊net trade × %Treasury⌋ ← already includes the Currency+Mint multiplier above	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	kcs-floor-handelnetto-handel-zamoz	= ⌊handel netto × %{ $HANDEL_ZAMOZNOSC }⌋ → pula zamożności ← też już zawiera mnożnik	= ⌊net trade × %{ $HANDEL_ZAMOZNOSC }⌋ → wealth pool ← also already includes the multiplier	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	kcs-algorytm-podzialu-daninalblgen	Algorytm podziału { $daninaLblGen } (plony miasta na turę)	{ $daninaLblGen } split algorithm (city yield per turn)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	kcs-zbierz-daninalblacc-ze-wszystk	Zbierz { $daninaLblAcc } ze wszystkich obrabianych pól + centrum miasta.	Collect { $daninaLblAcc } from all worked tiles + the city centre.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city.ftl	kcs-zbierz-daninalblacc-ze-wszystk	Zbierz { $daninaLblAcc } ze wszystkich obrabianych pól + centrum miasta.	Collect { $daninaLblAcc } from all worked hexes + the city centre.	dobrze	brak zmiany (ocena: dobrze)	Collect { $daninaLblAcc } from all worked tiles + the city centre.	Collect { $daninaLblAcc } from all worked hexes + the city centre.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city.ftl	kcs-targowisko-zwieksza-dochod-ze	Targowisko zwiększa dochód ze szlaków; przychód ten trafia w całości do skarbca poza podatkiem miejskim.	A Market increases route income; that revenue goes entirely to the treasury outside the city tax.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	kcs-bez-targowiska-szlaki-nie	Bez Targowiska — szlaki nie otrzymują premii Targowiska.	Without a Market — routes get no Market bonus.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	kcs-trasy-handlowe-z-budynkiem	Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handlu brutto ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum ->	Trade routes with a building: +{ $premiaTrasHandlo } to gross trade ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum ->	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1213,10 +1213,10 @@ ui-city.ftl	k04c-kultura-kultura-poszerza-granice-teryt	Kultura poszerza granice
 ui-city.ftl	k04c-kultura-religia-to-soft-power	Religia to soft power: wpływa na szczęście, szerzy się na sąsiednie miasta i nadaje tożsamość cywilizacji.	Religion is soft power: it affects happiness, spreads to neighbouring cities and gives a civilisation its identity.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-kultura-kultura-po-co	Kultura — po co	Culture — what for	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-kultura-cel-kultury	Cel kultury	Purpose of culture	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	k04c-kultura-kultura-to-miekkie-rozszerzani	Kultura to „miękkie” rozszerzanie wpływów — bez wojska zyskujesz więcej pól do pracy (👤 na mapie okolicy).	Culture is a “soft” expansion of influence — without an army you gain more tiles to work (👤 on the surroundings map).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city.ftl	k04c-kultura-kultura-to-miekkie-rozszerzani	Kultura to „miękkie” rozszerzanie wpływów — bez wojska zyskujesz więcej pól do pracy (👤 na mapie okolicy).	Culture is a “soft” expansion of influence — without an army you gain more hexes to work (👤 on the surroundings map).	dobrze	brak zmiany (ocena: dobrze)	Culture is a “soft” expansion of influence — without an army you gain more tiles to work (👤 on the surroundings map).	Culture is a “soft” expansion of influence — without an army you gain more hexes to work (👤 on the surroundings map).	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city.ftl	k04c-kultura-im-wiecej-kultury-zgromadzisz	Im więcej kultury zgromadzisz, tym dalej sięgają granice miasta (+pierścienie wokół centrum).	The more culture you accumulate, the further the city borders reach (+rings around the centre).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-kultura-kultura-dominujaca-wlasna-vs	Kultura dominująca (własna vs obca) wpływa też na szczęście — podbój obcej kultury może obniżyć porządek.	Dominant culture (own vs foreign) also affects happiness — conquering a foreign culture may lower order.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	k04c-kultura-zrodla-budynki-teatr-muzeum	Źródła: budynki (Teatr, Muzeum…), cuda, specjalne bonusy cywilizacji, plony z pól.	Sources: buildings (Theatre, Museum…), wonders, special civilisation bonuses, tile yields.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city.ftl	k04c-kultura-zrodla-budynki-teatr-muzeum	Źródła: budynki (Teatr, Muzeum…), cuda, specjalne bonusy cywilizacji, plony z pól.	Sources: buildings (Theatre, Museum…), wonders, special civilisation bonuses, hex yields.	dobrze	brak zmiany (ocena: dobrze)	Sources: buildings (Theatre, Museum…), wonders, special civilisation bonuses, tile yields.	Sources: buildings (Theatre, Museum…), wonders, special civilisation bonuses, hex yields.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city.ftl	k04c-kultura-kultura-stan-miasta	Kultura — stan miasta	Culture — city state	sztywne, ale poprawne	propozycja z uwagi: „Culture — city status”	-	-	„Culture — city state” myli się z terminem miasto-państwo; propozycja „Culture — city status”
 ui-city.ftl	k04c-kultura-okreg-kulturowy-wlasciciela	Okręg kulturowy właściciela	Owner's cultural circle	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-kultura-sklad-kultury-w-miescie	Skład kultury w mieście	Culture composition in the city	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1399,7 +1399,7 @@ ui-city.ftl	k04c-wyzywienie-w-magazynie	W magazynie	In storage	dobrze	brak zmian
 ui-city.ftl	k04c-wyzywienie-gdzie-zarzadzac	Gdzie zarządzać	Where to manage	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-wyzywienie-suwak-wyzywienie-0-6	Suwak Wyżywienie (0–6) — koszt żywności i tempo wzrostu tego miasta.	Food supply slider (0–6) — food cost and growth rate of this city.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-wyzywienie-magazyn-centralny-panel-imperi	Magazyn centralny — panel imperium (Spichlerz stolicy).	Central storage — empire panel (capital Granary).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	k04c-wyzywienie-pola-w-okolicy-podnosza	Pola 🌾 w okolicy — podnoszą produkcję brutto.	🌾 tiles in the surroundings — raise gross production.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city.ftl	k04c-wyzywienie-pola-w-okolicy-podnosza	Pola 🌾 w okolicy — podnoszą produkcję brutto.	🌾 hexes in the surroundings — raise gross production.	dobrze	brak zmiany (ocena: dobrze)	🌾 tiles in the surroundings — raise gross production.	🌾 hexes in the surroundings — raise gross production.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city.ftl	k04c-zamoznosc-zamoznosc-sciaga	Zamożność — ściąga	Wealth — cheat sheet	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-zamoznosc-w-poziom-max-epoka	W{ $poziom } · MAX (epoka { $epoch }) · ×Skarb	W{ $poziom } · MAX (era { $epoch }) · ×Treasury	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-zamoznosc-w-poziom-pula-pula	W{ $poziom } · pula { $pula } / { $prog } · ×Skarb	W{ $poziom } · pool { $pula } / { $prog } · ×Treasury	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1462,14 +1462,14 @@ ui-city.ftl	k04c-zamoznosc-dopoki-pula-prog-awansu	Dopóki pula ≥ próg awansu
 ui-city.ftl	k04c-zamoznosc-cap-w-1-pula	limit: W+1, pula maleje o próg, pula mnoży się przez zachowanie po awansie.	limit: W+1, pool falls by the threshold, pool is multiplied by the retention after advance.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-zamoznosc-mnoznik-skarbca-rosnie-z	Mnożnik skarbca rośnie z poziomem W — stosowany do pieniędzy miasta (nie do nauki).	The treasury multiplier grows with level W — applied to the city's money (not to science).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-zamoznosc-skad-bierze-sie-wplyw	Skąd bierze się wpływ do puli	Where the pool inflow comes from	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	k04c-zamoznosc-brutto-z-pol-bonus	brutto z pól + bonus Targowiska → handel netto (po korupcji, opcjonalnie ×Waluta).	gross from tiles + Market bonus → net trade (after corruption, optionally ×Currency).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city.ftl	k04c-zamoznosc-brutto-z-pol-bonus	brutto z pól + bonus Targowiska → handel netto (po korupcji, opcjonalnie ×Waluta).	gross from hexes + Market bonus → net trade (after corruption, optionally ×Currency).	dobrze	brak zmiany (ocena: dobrze)	gross from tiles + Market bonus → net trade (after corruption, optionally ×Currency).	gross from hexes + Market bonus → net trade (after corruption, optionally ×Currency).	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city.ftl	k04c-zamoznosc-podzial-daninalblgen-handel-za	Podział { $daninaLblGen }: %{ $HANDEL_ZAMOZNOSC } × handel netto → wpływ do puli zamożności.	{ $daninaLblGen } split: %{ $HANDEL_ZAMOZNOSC } × net trade → inflow to the wealth pool.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-zamoznosc-wiecej-na-skarb-mniej	Więcej % na Skarb = mniej { $HANDEL_ZAMOZNOSC } = wolniejszy W, ale więcej 💰 od razu.	More % to Treasury = less { $HANDEL_ZAMOZNOSC } = slower W, but more 💰 right away.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-zamoznosc-wiecej-na-handel-zamoznosc	Więcej % na { $HANDEL_ZAMOZNOSC } = szybszy W, ale mniej gotówki — ×Skarb rośnie z opóźnieniem.	More % to { $HANDEL_ZAMOZNOSC } = faster W, but less cash — ×Treasury grows with a delay.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-zamoznosc-trade-off-wiecej-na	Trade-off: więcej % na { $HANDEL_ZAMOZNOSC } = wolniejszy skarbiec dziś, ale wyższe W jutro mnoży podatki.	Trade-off: more % to { $HANDEL_ZAMOZNOSC } = a slower treasury today, but a higher W tomorrow multiplies taxes.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-zamoznosc-wiecej-na-skarb-gotowka	Więcej % na Skarb = gotówka teraz, zamożność stoi w miejscu lub spada.	More % to Treasury = cash now, wealth stays put or falls.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-gospodarka-praca-co-to-znaczy	Praca — co to znaczy	Labour — what it means	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	k04d-gospodarka-praca-to-surowiec-z	Praca to surowiec z pól okolicy (👤). Duża liczba to pula imperium; złoty i niebieski dopisek to podział pracy tylko tego miasta.	Labour is a resource from surrounding tiles (👤). The large number is the imperial pool; the gold and blue annotations are this city's labour split.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city.ftl	k04d-gospodarka-praca-to-surowiec-z	Praca to surowiec z pól okolicy (👤). Duża liczba to pula imperium; złoty i niebieski dopisek to podział pracy tylko tego miasta.	Labour is a resource from surrounding hexes (👤). The large number is the imperial pool; the gold and blue annotations are this city's labour split.	dobrze	brak zmiany (ocena: dobrze)	Labour is a resource from surrounding tiles (👤). The large number is the imperial pool; the gold and blue annotations are this city's labour split.	Labour is a resource from surrounding hexes (👤). The large number is the imperial pool; the gold and blue annotations are this city's labour split.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city.ftl	k04d-gospodarka-co-widzisz-na-pasku	Co widzisz na pasku	What you see on the bar	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-gospodarka-duza-liczba	Duża liczba	Large number	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-gospodarka-pula-pracy-imperium-zapas	pula Pracy imperium (zapas / suma tur)	imperial Labour pool (stock / sum of turns)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1511,7 +1511,7 @@ ui-city.ftl	k04d-gospodarka-dopisek-x	Dopisek +X	Annotation +X	dobrze	brak zmian
 ui-city.ftl	k04d-gospodarka-netto-z-tego-grodu	netto z tego grodu do skarbca	net from this city to the treasury	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-gospodarka-skad-bierze-sie-pieniadz	Skąd bierze się pieniądz (to miasto)	Where money comes from (this city)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-gospodarka-plony-budynki	Plony + budynki	Yields + buildings	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	k04d-gospodarka-targowisko-mennica-podatki-z	Targowisko, Mennica, podatki z pól — patrz okolica.	Market, Mint, taxes from tiles — see surroundings.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city.ftl	k04d-gospodarka-targowisko-mennica-podatki-z	Targowisko, Mennica, podatki z pól — patrz okolica.	Market, Mint, taxes from hexes — see surroundings.	dobrze	brak zmiany (ocena: dobrze)	Market, Mint, taxes from tiles — see surroundings.	Market, Mint, taxes from hexes — see surroundings.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city.ftl	k04d-gospodarka-podzial	Podział	Split	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-gospodarka-skarb-procentnauka-nauka-proce	% Skarb · { $procentNauka }% Nauka · { $procentLuksus }% Zamożność	% Treasury · { $procentNauka }% Science · { $procentLuksus }% Wealth	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-gospodarka-netto-szac	netto (szac.)	net (est.)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1532,18 +1532,18 @@ ui-city.ftl	k04d-gospodarka-bank-nauki-zebrane-punkty	bank nauki (zebrane punkty
 ui-city.ftl	k04d-gospodarka-produkcja-nauki-imperium	produkcja nauki imperium	empire science production	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-gospodarka-ten-grod	ten gród	this city	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-gospodarka-skad-bierze-sie-nauka	Skąd bierze się nauka	Where science comes from	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	k04d-gospodarka-pola-i-budynki	Pola i budynki	Tiles and buildings	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	k04d-gospodarka-biblioteka-pola-z-nauka	Biblioteka + pola z nauką	Library + science tiles	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	k04d-gospodarka-glownie-pola-z-nauka	Głównie pola z nauką + budynki	Mainly science tiles + buildings	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city.ftl	k04d-gospodarka-pola-i-budynki	Pola i budynki	Hexes and buildings	dobrze	brak zmiany (ocena: dobrze)	Tiles and buildings	Hexes and buildings	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
+ui-city.ftl	k04d-gospodarka-biblioteka-pola-z-nauka	Biblioteka + pola z nauką	Library + science hexes	dobrze	brak zmiany (ocena: dobrze)	Library + science tiles	Library + science hexes	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
+ui-city.ftl	k04d-gospodarka-glownie-pola-z-nauka	Głównie pola z nauką + budynki	Mainly science hexes + buildings	dobrze	brak zmiany (ocena: dobrze)	Mainly science tiles + buildings	Mainly science hexes + buildings	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city.ftl	k04d-gospodarka-udzial-handlu	Udział handlu	Trade share	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-gospodarka-handlu-netto-nauka	% handlu netto → nauka	% of net trade → science	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-gospodarka-z-handlu-szac	z handlu (szac.)	from trade (est.)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-gospodarka-nauka-plony-budynki-handlu	nauka rośnie o: plony + budynki + % handlu	science grows by: yields + buildings + % of trade	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-gospodarka-panel-badan-mapa-wydajesz	Panel badań (mapa) — wydajesz bank na tech.	Research panel (map) — you spend the bank on a tech.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-gospodarka-podzial-handlu-wiecej-na	Podział handlu → więcej % na Naukę = szybsze tech, mniej złota.	Trade split → more % to Science = faster tech, less gold.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	k04d-gospodarka-buduj-biblioteke-przypisuj-na	Buduj Bibliotekę, przypisuj 👤 na pola z nauką.	Build a Library, assign 👤 to science tiles.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city.ftl	k04d-gospodarka-buduj-biblioteke-przypisuj-na	Buduj Bibliotekę, przypisuj 👤 na pola z nauką.	Build a Library, assign 👤 to science hexes.	dobrze	brak zmiany (ocena: dobrze)	Build a Library, assign 👤 to science tiles.	Build a Library, assign 👤 to science hexes.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city.ftl	k04d-kultura-kultura-co-to-znaczy	Kultura — co to znaczy	Culture — what it means	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	k04d-kultura-kultura-poszerza-granice-miast	Kultura poszerza granice miasta (więcej pól 👤) i wpływa na szczęście. Duża liczba to suma imperium; dopisek to ten gród.	Culture widens city borders (more 👤 tiles) and affects happiness. The large number is the empire total; the annotation is this city.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city.ftl	k04d-kultura-kultura-poszerza-granice-miast	Kultura poszerza granice miasta (więcej pól 👤) i wpływa na szczęście. Duża liczba to suma imperium; dopisek to ten gród.	Culture widens city borders (more 👤 hexes) and affects happiness. The large number is the empire total; the annotation is this city.	dobrze	brak zmiany (ocena: dobrze)	Culture widens city borders (more 👤 tiles) and affects happiness. The large number is the empire total; the annotation is this city.	Culture widens city borders (more 👤 hexes) and affects happiness. The large number is the empire total; the annotation is this city.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city.ftl	k04d-kultura-co-widzisz-na-pasku	Co widzisz na pasku	What you see on the bar	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-kultura-duza-liczba	Duża liczba	Large number	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-kultura-suma-kultury-imperium	suma kultury imperium	empire culture total	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1605,11 +1605,11 @@ ui-city.ftl	k04d-zycie-bilans-produkcja-brutto-koszt	bilans = produkcja brutto �
 ui-city.ftl	k04d-zycie-wzrost-ludnosc-wzrost-100	wzrost = ludność × WZROST% / 100	growth = population × GROWTH% / 100	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-zycie-gdzie-zarzadzac	Gdzie zarządzać	Where to manage	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-zycie-prawa-kolumna-wyzywienie-i	Prawa kolumna → Wyżywienie i wzrost: suwak Wyżywienie 0–6.	Right column → Food supply and growth: Food supply slider 0–6.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	k04d-zycie-mapa-okolicy-przypisz-na	Mapa okolicy → przypisz 👤 na pola żywnościowe (🌾).	Surroundings map → assign 👤 to food tiles (🌾).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city.ftl	k04d-zycie-mapa-okolicy-przypisz-na	Mapa okolicy → przypisz 👤 na pola żywnościowe (🌾).	Surroundings map → assign 👤 to food hexes (🌾).	dobrze	brak zmiany (ocena: dobrze)	Surroundings map → assign 👤 to food tiles (🌾).	Surroundings map → assign 👤 to food hexes (🌾).	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city.ftl	k04d-zycie-magazyn-centralny-panel-imperi	Magazyn centralny → panel imperium (Spichlerz stolicy).	Central storage → empire panel (capital Granary).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-zycie-ludnosc-co-to-znaczy	Ludność — co to znaczy	Population — what it means	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-zycie-liczba-przy-nazwie-miasta	Liczba przy nazwie miasta to wyłącznie mieszkańcy tego grodu — nie całego państwa.	The number next to the city name is only this city's residents — not the whole state's.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	k04d-zycie-wplywa-na-koszt-racji	Wpływa na koszt racji, limit pól do pracy (👤) i koszty utrzymania.	It affects ration cost, the limit of worked tiles (👤) and upkeep costs.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city.ftl	k04d-zycie-wplywa-na-koszt-racji	Wpływa na koszt racji, limit pól do pracy (👤) i koszty utrzymania.	It affects ration cost, the limit of worked hexes (👤) and upkeep costs.	dobrze	brak zmiany (ocena: dobrze)	It affects ration cost, the limit of worked tiles (👤) and upkeep costs.	It affects ration cost, the limit of worked hexes (👤) and upkeep costs.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city.ftl	k04d-zycie-co-widzisz-na-pasku-2	Co widzisz na pasku	What you see on the bar	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-zycie-duza-liczba	Duża liczba	Large number	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-zycie-obywatele-sloty-tego-miasta	obywatele (sloty) tego miasta	citizens (slots) of this city	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1633,7 +1633,7 @@ ui-city.ftl	k04d-zycie-zdrowie-wplyw-na-wzrost	Zdrowie (wpływ na wzrost)	Health
 ui-city.ftl	k04d-zycie-zdrowie-lacznie	Zdrowie łącznie	Total health	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-zycie-wzrost-ludnosc-wzrost-100-2	wzrost = ludność × WZROST% / 100 — ułamek	growth = population × GROWTH% / 100 — a fraction	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04d-zycie-1-zostaje-w-buforze	1 zostaje w buforze	1 stays in the buffer	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	k04d-zycie-mapa-okolicy-max-obok	Mapa okolicy → max 👤 obok centrum = populacja (kto pracuje pola).	Surroundings map → max 👤 next to the centre = population (who works the tiles).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city.ftl	k04d-zycie-mapa-okolicy-max-obok	Mapa okolicy → max 👤 obok centrum = populacja (kto pracuje pola).	Surroundings map → max 👤 next to the centre = population (who works the hexes).	dobrze	brak zmiany (ocena: dobrze)	Surroundings map → max 👤 next to the centre = population (who works the tiles).	Surroundings map → max 👤 next to the centre = population (who works the hexes).	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city.ftl	k04c-porzadek-bunt-skrajny	<10% — alert krytyczny, 2 tury grace → potem rebelia AI (odbicie wojskiem).	<10% — critical alert, 2 turns grace → then AI rebellion (retake with the army).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k05a-fundament-male-miasto	małe miasto	small city	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k05a-fundament-srednie-miasto	średnie miasto	medium city	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1733,7 +1733,7 @@ ui-city2.ftl	k05b-karty-wymaga-budynek	Wymaga budynek	Requires building	dobrze	b
 ui-city2.ftl	k05b-karty-surowiec-tech	Surowiec (tech)	Resource (tech)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k05b-karty-odblokowuje-budynek	Odblokowuje budynek	Unlocks building	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k05b-karty-odblokowuje-surowiec	Odblokowuje surowiec	Unlocks resource	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k05b-karty-odblokowuje-pole	Odblokowuje pole	Unlocks tile	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k05b-karty-odblokowuje-pole	Odblokowuje pole	Unlocks hex	dobrze	brak zmiany (ocena: dobrze)	Unlocks tile	Unlocks hex	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city2.ftl	k05b-karty-uwagi-tech	Uwagi tech	Tech notes	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k05b-karty-pelna-karta	Pełna karta	Full card	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k05b-karty-zobacz-pelna-karte-technologii	Zobacz pełną kartę technologii	See the full technology card	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1783,7 +1783,7 @@ ui-city2.ftl	k05b-podzial-korupcja	Korupcja	Corruption	dobrze	brak zmiany (ocena
 ui-city2.ftl	k05b-podzial-skarb-2	Skarb	Treasury	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k05b-podzial-suma-sum-korygowane	Suma { $sum }% (korygowane)	Total { $sum }% (adjusted)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k05b-podzial-bilans-pieniedzy-miasta	Bilans pieniędzy miasta	City money balance	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k05b-podzial-pieniadz-brutto-pola-budynki	Pieniądz brutto (pola + budynki)	Gross money (tiles + buildings)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k05b-podzial-pieniadz-brutto-pola-budynki	Pieniądz brutto (pola + budynki)	Gross money (hexes + buildings)	dobrze	brak zmiany (ocena: dobrze)	Gross money (tiles + buildings)	Gross money (hexes + buildings)	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city2.ftl	k05b-podzial-mnoznik-zamoznosci-w	Mnożnik zamożności W	Wealth multiplier W	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k05b-podzial-handel-ze-szlakow	Handel ze szlaków	Trade route income	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k05b-podzial-wplyw-do-skarbca-imperium	Wpływ do skarbca imperium	Contribution to the imperial treasury	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1812,7 +1812,7 @@ ui-city2.ftl	k05b-podzial-dopisek-x	Dopisek +X	Annotation +X	dobrze	brak zmiany 
 ui-city2.ftl	k05b-podzial-netto-z-tego-grodu	netto z tego grodu do skarbca	net from this city to the treasury	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k05b-podzial-skad-bierze-sie-pieniadz	Skąd bierze się pieniądz (to miasto)	Where money comes from (this city)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k05b-podzial-plony-budynki	Plony + budynki	Yields + buildings	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k05b-podzial-targowisko-mennica-podatki-z	Targowisko, Mennica, podatki z pól — patrz okolica.	Market, Mint, taxes from tiles — see surroundings.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k05b-podzial-targowisko-mennica-podatki-z	Targowisko, Mennica, podatki z pól — patrz okolica.	Market, Mint, taxes from hexes — see surroundings.	dobrze	brak zmiany (ocena: dobrze)	Market, Mint, taxes from tiles — see surroundings.	Market, Mint, taxes from hexes — see surroundings.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city2.ftl	k05b-podzial-skarb-procentnauka-nauka-proce	% Skarb · { $procentNauka }% Nauka · { $procentLuksus }% Zamożność	% Treasury · { $procentNauka }% Science · { $procentLuksus }% Wealth	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k05b-podzial-netto-szac	netto (szac.)	net (est.)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k05b-podzial-netto-split-suwakow	~{ $netto } → split suwaków	~{ $netto } → slider split	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1861,11 +1861,11 @@ ui-city2.ftl	k06b-garnizon-podczas-oblezenia-jednostki-zu	Podczas oblężenia je
 ui-city2.ftl	k06b-garnizon-slaby-garnizon-latwiejsze-zdob	Słaby garnizon = łatwiejsze zdobycie miasta przez wroga.	A weak garrison = the city is easier for the enemy to capture.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-utrzymanie-wojska-kosztuje-sta	Utrzymanie wojska kosztuje — stacjonuj tam, gdzie naprawdę potrzebujesz porządku lub obrony.	Army upkeep costs — station troops where you really need order or defence.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-okolica-sciaga	Okolica — ściąga	Surroundings — cheat sheet	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k06b-garnizon-zasieg-i-pola	Zasięg i pola	Range and tiles	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k06b-garnizon-zasieg-i-pola	Zasięg i pola	Range and hexes	dobrze	brak zmiany (ocena: dobrze)	Range and tiles	Range and hexes	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city2.ftl	k06b-garnizon-zasieg-roboczy	Zasięg roboczy	Working range	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k06b-garnizon-pol-w-zasiegu	Pól w zasięgu	Tiles in range	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k06b-garnizon-pol-w-zasiegu	Pól w zasięgu	Hexes in range	dobrze	brak zmiany (ocena: dobrze)	Tiles in range	Hexes in range	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city2.ftl	k06b-garnizon-heksow	heksów	hexes	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k06b-garnizon-pol-obrabianych	Pól obrabianych	Worked tiles	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k06b-garnizon-pol-obrabianych	Pól obrabianych	Worked hexes	dobrze	brak zmiany (ocena: dobrze)	Worked tiles	Worked hexes	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city2.ftl	k06b-garnizon-max-population-obok-miasta	(max { $population } obok miasta)	(max { $population } next to the city)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-centrum-miasta	Centrum miasta	City centre	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-plony-z-terenu-bez	Plony z terenu bez 👤 (jak Civ V)	Terrain yields without 👤 (like Civ V)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1874,7 +1874,7 @@ ui-city2.ftl	k06b-garnizon-granica-kultury	Granica kultury	Culture border	dobrze
 ui-city2.ftl	k06b-garnizon-borderr-pierscien-e-poza	+{ $borderR } { $borderRNum ->	+{ $borderR } { $borderRNum ->	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-brak-dodatkowego-pierscienia	Brak dodatkowego pierścienia	No additional ring	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-pelny-zasieg	Pełny zasięg	Full range	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k06b-garnizon-total-pol-roboczy-kultura	~{ $total } { $totalNum ->	~{ $total } { $totalNum ->	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k06b-garnizon-total-pol-roboczy-kultura	~{ $total } { $totalNum ->	~{ $total } { $totalNum ->	dobrze	brak zmiany (ocena: dobrze)	~{ $total } { $totalNum ->	~{ $total } { $totalNum ->	r4 (zarzut 1): ujednolicenie terminu mapy „hex”; ocena „dobrze” (zmiana w kolejnej linii wartości; tsv zapisuje pierwszą linię)
 ui-city2.ftl	k06b-garnizon-mapa-swiata	Mapa świata	World map	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-granice-i-pelny-zasieg	Granice i pełny zasięg widoczne na mapie	Borders and full range visible on the map	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-profile-i-tryb	Profile i tryb	Profiles and mode	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1888,12 +1888,12 @@ ui-city2.ftl	k06b-garnizon-reczny-na-mapie	Ręczny 👤 na mapie	Manual 👤 on 
 ui-city2.ftl	k06b-garnizon-automatyczny	Automatyczny	Automatic	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-score-w-zywnosc-w	score = w🌾×żywność + w🔨×praca + w💰×	score = w🌾×food + w🔨×labour + w💰×	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-zasieg-r-min-max	Zasięg: r = min(max(5, populacja), 15)	Range: r = min(max(5, population), 15)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k06b-garnizon-auto-przydzial-pol-assignworke	Automatyczny przydział pól	Automatic tile assignment	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k06b-garnizon-auto-przydzial-pol-assignworke	Automatyczny przydział pól	Automatic hex assignment	dobrze	brak zmiany (ocena: dobrze)	Automatic tile assignment	Automatic hex assignment	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city2.ftl	k06b-garnizon-zbierz-wszystkie-heksy-w	Zbierz wszystkie heksy w promieniu r od centrum (bez centrum miasta).	Collect all hexes within radius r of the centre (without the city centre).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k06b-garnizon-dla-kazdego-pola-oblicz	Dla każdego pola oblicz plony (teren + rzeka + las + ulepszenie).	For each tile compute yields (terrain + river + forest + improvement).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k06b-garnizon-dla-kazdego-pola-oblicz	Dla każdego pola oblicz plony (teren + rzeka + las + ulepszenie).	For each hex compute yields (terrain + river + forest + improvement).	dobrze	brak zmiany (ocena: dobrze)	For each tile compute yields (terrain + river + forest + improvement).	For each hex compute yields (terrain + river + forest + improvement).	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city2.ftl	k06b-garnizon-profil-focus-wagi-score	Profil „{ $focus }”: wagi score — np. Żywność 3/0.5/0.5, Zrówn. 1/1/1.	Profile “{ $focus }”: score weights — e.g. Food 3/0.5/0.5, Balanced 1/1/1.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-posortuj-malejaco-po-score	Posortuj malejąco po score; remis → bliżej centrum → klucz „q,r”.	Sort by score descending; tie → closer to the centre → key “q,r”.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k06b-garnizon-wez-top-n-pol	Weź top N pól, gdzie N = populacja ({ $population } 👤).	Take the top N tiles, where N = population ({ $population } 👤).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k06b-garnizon-wez-top-n-pol	Weź top N pól, gdzie N = populacja ({ $population } 👤).	Take the top N hexes, where N = population ({ $population } 👤).	dobrze	brak zmiany (ocena: dobrze)	Take the top N tiles, where N = population ({ $population } 👤).	Take the top N hexes, where N = population ({ $population } 👤).	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city2.ftl	k06b-garnizon-centrum-miasta-daje-plony	Centrum miasta daje plony bez pracownika (jak Civ V).	The city centre gives yields without a worker (like Civ V).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-tryb-reczny	Tryb ręczny	Manual mode	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-klik-ppm-przypisuje-pracownika	Klik +👤 / PPM −👤 przypisuje pracownika na heksie.	Click +👤 / right-click −👤 assigns a worker to a hex.	błąd sensu	zmiana EN na „Click +👤 / right-click −👤 assigns a worker to a hex.”	Click +👤 / right-click −👤 assigns a worker on a hex.	Click +👤 / right-click −👤 assigns a worker to a hex.	„assigns a worker on a hex” — przyimek „on” sugeruje stanie na heksie; PL „przypisuje pracownika na heksie” = przypisanie do heksu; zmiana na „to a hex”
@@ -1905,12 +1905,12 @@ ui-city2.ftl	k06b-garnizon-klik-heks-ppm	Klik heks = +👤 · PPM = −	Click he
 ui-city2.ftl	k06b-garnizon-zoom	Zoom	Zoom	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-kolko-myszy-na-mapie	Kółko myszy na mapie okolicy	Mouse wheel on the surroundings map	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-pelna-pula	Pełna pula	Full pool	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k06b-garnizon-brak-efektu-gdy-brak	Brak efektu gdy brak wolnego pola	No effect when there is no free tile	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k06b-garnizon-brak-efektu-gdy-brak	Brak efektu gdy brak wolnego pola	No effect when there is no free hex	dobrze	brak zmiany (ocena: dobrze)	No effect when there is no free tile	No effect when there is no free hex	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city2.ftl	k06b-garnizon-auto	Auto	Auto	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-przycisk-przywroc-auto-po	Przycisk „↩ Przywróć auto” po ręcznych zmianach	The “↩ Restore auto” button after manual changes	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-reczny	Ręczny	Manual	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-ulepszenia-w-zasiegu	Ulepszenia w zasięgu	Improvements in range	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k06b-garnizon-profile-ustawiaja-priorytet-po	Profile ustawiają priorytet pól ({ $cityPanelChipIco } { $cityPanelChipIco2 } { $cityPanelChipIco3 }). Pełne statystyki i algorytm powyżej.	Profiles set tile priority ({ $cityPanelChipIco } { $cityPanelChipIco2 } { $cityPanelChipIco3 }). Full statistics and algorithm above.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k06b-garnizon-profile-ustawiaja-priorytet-po	Profile ustawiają priorytet pól ({ $cityPanelChipIco } { $cityPanelChipIco2 } { $cityPanelChipIco3 }). Pełne statystyki i algorytm powyżej.	Profiles set hex priority ({ $cityPanelChipIco } { $cityPanelChipIco2 } { $cityPanelChipIco3 }). Full statistics and algorithm above.	dobrze	brak zmiany (ocena: dobrze)	Profiles set tile priority ({ $cityPanelChipIco } { $cityPanelChipIco2 } { $cityPanelChipIco3 }). Full statistics and algorithm above.	Profiles set hex priority ({ $cityPanelChipIco } { $cityPanelChipIco2 } { $cityPanelChipIco3 }). Full statistics and algorithm above.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city2.ftl	k06b-jednostki-ulepszenia-pula	Ulepszenia (pula)	Improvements (pool)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-jednostki-miasto	Miasto	City	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-jednostki-budynki	Budynki	Buildings	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1920,7 +1920,7 @@ ui-city2.ftl	k06b-jednostki-brak-pracy	brak pracy	no labour	dobrze	brak zmiany (
 ui-city2.ftl	k06b-jednostki-kolejka-budowy	Kolejka budowy	Construction queue	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-jednostki-kolejka-budowy-pusta-wybierz	Kolejka budowy pusta — wybierz Buduj w lewym railu	Construction queue empty — choose Build in the left rail	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-jednostki-zapas-calej-cywilizacji-pool	Zapas całej cywilizacji: { $pool } { $poolNum ->	Stock of the whole civilisation: { $pool } { $poolNum ->	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k06b-jednostki-zapas-pracy-na-ulepszenia	Zapas Pracy na ulepszenia pól: { $pool }{ $cityPanelChipIco } · farma, kamieniołom, projekty mapy	Labour stock for tile improvements: { $pool }{ $cityPanelChipIco } · farm, quarry, map projects	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k06b-jednostki-zapas-pracy-na-ulepszenia	Zapas Pracy na ulepszenia pól: { $pool }{ $cityPanelChipIco } · farma, kamieniołom, projekty mapy	Labour stock for hex improvements: { $pool }{ $cityPanelChipIco } · farm, quarry, map projects	dobrze	brak zmiany (ocena: dobrze)	Labour stock for tile improvements: { $pool }{ $cityPanelChipIco } · farm, quarry, map projects	Labour stock for hex improvements: { $pool }{ $cityPanelChipIco } · farm, quarry, map projects	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city2.ftl	k06b-jednostki-kolejka-rekrutacji-rq-oplacone	Kolejka rekrutacji: { $rq } · opłacone złotem	Recruitment queue: { $rq } · paid with gold	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-jednostki-jednostki-kupujesz-za-zloto	Jednostki kupujesz za złoto ze skarbca (zakładka Rekrut.)	You buy units for gold from the treasury (Recruit tab)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-jednostki-skarbiec	Skarbiec	Treasury	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1983,7 +1983,7 @@ ui-city2.ftl	k07a-fundament-zarzadca-automatyczny	Zarządca automatyczny	Automat
 ui-city2.ftl	k07a-fundament-widok-artystyczny	Widok artystyczny	Artistic view	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07a-fundament-zamknij-esc	Zamknij (Esc)	Close (Esc)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07a-fundament-wlasciciel	Właściciel:	Owner:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k07a-fundament-podglad-pola-obrabiane	Podgląd — pola obrabiane	Preview — worked tiles	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k07a-fundament-podglad-pola-obrabiane	Podgląd — pola obrabiane	Preview — worked hexes	dobrze	brak zmiany (ocena: dobrze)	Preview — worked tiles	Preview — worked hexes	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city2.ftl	k07a-fundament-laka	Łąka	Meadow	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07a-fundament-rownina	Równina	Plain	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07a-fundament-wzgorza	Wzgórza	Hills	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2021,7 +2021,7 @@ ui-city2.ftl	k07a-fundament-cywilizacja-small-netto-po	cywilizacja: { $small } (
 ui-city2.ftl	k07a-fundament-nauka	Nauka	Science	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07a-fundament-nauka-tego-miasta-big	Nauka TEGO miasta { $big } / turę · cała cywilizacja	Science of THIS city { $big } / turn · whole civilisation	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07a-fundament-ture-nauka-nagromadzona-cywili	/ turę · nauka nagromadzona cywilizacji	/ turn · civilisation's accumulated science	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k07a-fundament-pkt-nauki-ture	pkt Nauki/turę	SP/turn	zły termin	zmiana EN na „SP/turn”	Science pts/turn	SP/turn	EN „Science pts/turn” → „SP/turn”; naprawione w tej rundzie
+ui-city2.ftl	k07a-fundament-pkt-nauki-ture	pkt Nauki/turę	Science pts/turn	dobrze	brak zmiany (ocena: dobrze)	Science pts/turn	Science pts/turn	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-city2.ftl	k07a-fundament-to-miasto-big-cywilizacja	to miasto: { $big } · cywilizacja:	this city: { $big } · civilisation:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07a-fundament-brak-dzis-drenazy-nauki	(brak dziś drenaży Nauki)	(no Science drains today)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07a-fundament-kultura	Kultura	Culture	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2110,8 +2110,8 @@ ui-city2.ftl	k07b-p1-wstrzymaj-produkcje-postep-zac	Wstrzymaj produkcję (postę
 ui-city2.ftl	k07b-p1-usun	Usuń	Remove	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07b-p1-usun-z-kolejki-zwrot	Usuń z kolejki (zwrot surowców do puli państwa)	Remove from queue (resources returned to the state pool)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07b-p1-klik-heks-przypisz-zabierz	Klik heks = przypisz/zabierz pracownika. Centrum daje plony bez pracownika. Scroll = zoom.	Click hex = assign/remove a worker. The centre gives yields without a worker. Scroll = zoom.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k07b-p1-pelny-zasieg-borderr-pol	Pełny zasięg (~{ $borderR } { $borderRNum ->	Full range (~{ $borderR } { $borderRNum ->	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k07b-p1-zarzadzanie-polami	Zarządzanie polami	Tile management	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k07b-p1-pelny-zasieg-borderr-pol	Pełny zasięg (~{ $borderR } { $borderRNum ->	Full range (~{ $borderR } { $borderRNum ->	dobrze	brak zmiany (ocena: dobrze)	Full range (~{ $borderR } { $borderRNum ->	Full range (~{ $borderR } { $borderRNum ->	r4 (zarzut 1): ujednolicenie terminu mapy „hex”; ocena „dobrze” (zmiana w kolejnej linii wartości; tsv zapisuje pierwszą linię)
+ui-city2.ftl	k07b-p1-zarzadzanie-polami	Zarządzanie polami	Hex management	dobrze	brak zmiany (ocena: dobrze)	Tile management	Hex management	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city2.ftl	k07b-p1-szczegoly	szczegóły	details	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07b-p1-pokaz-szczegoly-okolicy	Pokaż szczegóły okolicy	Show surroundings details	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07b-p1-tryb-reczny	Tryb ręczny	Manual mode	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2119,14 +2119,14 @@ ui-city2.ftl	k07b-p1-reczny	Ręczny	Manual	dobrze	brak zmiany (ocena: dobrze)	-	
 ui-city2.ftl	k07b-p1-auto	Auto	Auto	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07b-p1-zasieg-roboczy	Zasięg roboczy	Working range	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07b-p1-gdy-silnik-dostarczy	gdy silnik dostarczy	when the engine provides	sztywne, ale poprawne	propozycja z uwagi: „when the data becomes available”	-	-	„when the engine provides” — wewnętrzny żargon (silnik); propozycja „when the data becomes available”
-ui-city2.ftl	k07b-p1-pol-w-zasiegu	Pól w zasięgu	Tiles in range	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k07b-p1-pol-w-zasiegu	Pól w zasięgu	Hexes in range	dobrze	brak zmiany (ocena: dobrze)	Tiles in range	Hexes in range	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city2.ftl	k07b-p1-heksow	heksów	hexes	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k07b-p1-pol-obrabianych	Pól obrabianych	Worked tiles	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k07b-p1-pol-obrabianych	Pól obrabianych	Worked hexes	dobrze	brak zmiany (ocena: dobrze)	Worked tiles	Worked hexes	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city2.ftl	k07b-p1-max-population-obok-citypanelc	max { $population } obok + { $cityPanelChipIco } centrum	max { $population } adjacent + { $cityPanelChipIco } centre	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07b-p1-granica-kultury	Granica kultury	Culture border	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07b-p1-pierscien-e	pierścień(e)	ring(s)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k07b-p1-plony-z-terenu-bez	= plony z terenu (bez { $cityPanelChipIco }). Max { $cityPanelChipIco2 } obok = ludność. Klik: przypisz/zabierz. Pełna pula + wolne pole = brak efektu. „↩ Przywróć auto”.	= terrain yields (without { $cityPanelChipIco }). Max { $cityPanelChipIco2 } adjacent = population. Click: assign/remove. Full pool + free tile = no effect. “↩ Restore auto”.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k07b-p1-pelny-zasieg-total-pol	Pełny zasięg (~{ $total } { $totalNum ->	Full range (~{ $total } { $totalNum ->	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k07b-p1-plony-z-terenu-bez	= plony z terenu (bez { $cityPanelChipIco }). Max { $cityPanelChipIco2 } obok = ludność. Klik: przypisz/zabierz. Pełna pula + wolne pole = brak efektu. „↩ Przywróć auto”.	= terrain yields (without { $cityPanelChipIco }). Max { $cityPanelChipIco2 } adjacent = population. Click: assign/remove. Full pool + free hex = no effect. “↩ Restore auto”.	dobrze	brak zmiany (ocena: dobrze)	= terrain yields (without { $cityPanelChipIco }). Max { $cityPanelChipIco2 } adjacent = population. Click: assign/remove. Full pool + free tile = no effect. “↩ Restore auto”.	= terrain yields (without { $cityPanelChipIco }). Max { $cityPanelChipIco2 } adjacent = population. Click: assign/remove. Full pool + free hex = no effect. “↩ Restore auto”.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
+ui-city2.ftl	k07b-p1-pelny-zasieg-total-pol	Pełny zasięg (~{ $total } { $totalNum ->	Full range (~{ $total } { $totalNum ->	dobrze	brak zmiany (ocena: dobrze)	Full range (~{ $total } { $totalNum ->	Full range (~{ $total } { $totalNum ->	r4 (zarzut 1): ujednolicenie terminu mapy „hex”; ocena „dobrze” (zmiana w kolejnej linii wartości; tsv zapisuje pierwszą linię)
 ui-city2.ftl	k07b-p1-pelna-okolica-widoczna-na	Pełna okolica widoczna na mapie świata (render po stronie MAPY).	Full surroundings visible on the world map (rendered by MAP).	sztywne, ale poprawne	propozycja z uwagi: „(shown on the world map)”	-	-	„(rendered by MAP)” — nazwa modułu z kodu w tekście dla gracza; propozycja „(shown on the world map)”
 ui-city2.ftl	k07b-p1-obywateli-osobrazem-epoka	obywateli · ≈ { $osobRazem } · epoka	citizens · ≈ { $osobRazem } · era	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07b-p1-brak-danych-ekonomii	Brak danych ekonomii	No economy data	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2154,7 +2154,7 @@ ui-city2.ftl	k07b-p2-produkcja	Produkcja	Production	dobrze	brak zmiany (ocena: d
 ui-city2.ftl	k07b-p2-podatki	Podatki	Taxes	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07b-p2-zrownowazone	Zrównoważone	Balanced	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07b-p2-reczny	Ręczny	Manual	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k07b-p2-reczne-przypisywanie-pol-na	Ręczne przypisywanie pól na mapie	Manual tile assignment on the map	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city2.ftl	k07b-p2-reczne-przypisywanie-pol-na	Ręczne przypisywanie pól na mapie	Manual hex assignment on the map	dobrze	brak zmiany (ocena: dobrze)	Manual tile assignment on the map	Manual hex assignment on the map	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city2.ftl	k07b-p2-przywroc-auto	Przywróć auto	Restore auto	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07b-p2-priorytet-idx	(priorytet { $idx })	(priority { $idx })	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k07b-p2-wyjdz-z-listy-priorytet	Wyjdź z Listy → Priorytet:	Leave List → Priority:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2245,7 +2245,7 @@ ui-city3.ftl	k08c-podzial-tylko-podglad-miasto-rywala	Tylko podgląd (miasto ryw
 ui-city3.ftl	k08c-praca-lokalny-przyrost-pracy-sciaga	Lokalny przyrost Pracy — ściąga	Local Labour growth — cheat sheet	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08c-praca-citypanelchipico-budynki-pctu	% { $cityPanelChipIco } budynki · { $pctU }% { $cityPanelChipIco2 } pula	% { $cityPanelChipIco } buildings · { $pctU }% { $cityPanelChipIco2 } pool	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08c-praca-citypanelchipico-pctu-citypane	% { $cityPanelChipIco } · { $pctU }% { $cityPanelChipIco2 } (brak podglądu tury)	% { $cityPanelChipIco } · { $pctU }% { $cityPanelChipIco2 } (no turn preview)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08c-praca-praca-to-surowiec-z	Praca 🔨 to surowiec z pól okolicy (👤 na heksach). Lokalny suwak dzieli przyrost między	Labour 🔨 is a resource from surrounding tiles (👤 on hexes). The local slider splits the growth between	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city3.ftl	k08c-praca-praca-to-surowiec-z	Praca 🔨 to surowiec z pól okolicy (👤 na heksach). Lokalny suwak dzieli przyrost między	Labour 🔨 is a resource from surrounding hexes (👤 on hexes). The local slider splits the growth between	dobrze	brak zmiany (ocena: dobrze)	Labour 🔨 is a resource from surrounding tiles (👤 on hexes). The local slider splits the growth between	Labour 🔨 is a resource from surrounding hexes (👤 on hexes). The local slider splits the growth between	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city3.ftl	k08c-praca-kolejke-budowy-rekrutacji-a	kolejkę budowy/rekrutacji a pulę imperium. Nadrzędny podział puli na budynki i ulepszenia jest ustawiany osobno.	the construction/recruitment queue and the imperial pool. The overriding split of the pool between buildings and improvements is set separately.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08c-praca-co-widac-w-panelu	Co widać w panelu	What the panel shows	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08c-praca-suwak-jak-wyzywienie	Suwak (jak Wyżywienie)	Slider (like Food supply)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2268,9 +2268,9 @@ ui-city3.ftl	k08c-praca-100-zero-wplywu-do	100% 🏛 = zero wpływu do puli. 100
 ui-city3.ftl	k08c-praca-brak-pracy	Brak pracy	No labour	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08c-praca-gdy-0-suwak-nic	Gdy 🔨 = 0, suwak nic nie da — przypisz 👤 w okolicy (prawa kolumna).	When 🔨 = 0, the slider does nothing — assign 👤 in the surroundings (right column).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08c-praca-algorytm-splitpraca-production	Algorytm podziału Pracy i postępu produkcji	Labour split and production progress algorithm	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08c-praca-praca-netto-suma-z	Praca netto = suma z obrabianych pól + budynki − strata (korupcja).	Net labour = sum from worked tiles + buildings − loss (corruption).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city3.ftl	k08c-praca-praca-netto-suma-z	Praca netto = suma z obrabianych pól + budynki − strata (korupcja).	Net labour = sum from worked hexes + buildings − loss (corruption).	dobrze	brak zmiany (ocena: dobrze)	Net labour = sum from worked tiles + buildings − loss (corruption).	Net labour = sum from worked hexes + buildings − loss (corruption).	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city3.ftl	k08c-praca-dobudynkow-idzie-do-kolejki	Część na budynki idzie do kolejki produkcji (budynki, jednostki) co turę.	The share for buildings goes into the production queue (buildings, units) every turn.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08c-praca-dopuli-trafia-do-zapasu	Część do puli trafia do zapasu Pracy imperium (nie oznacza automatycznie wydatku na ulepszenia pól).	The share to the pool goes into the imperial Labour stock (it does not mean automatic spending on tile improvements).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city3.ftl	k08c-praca-dopuli-trafia-do-zapasu	Część do puli trafia do zapasu Pracy imperium (nie oznacza automatycznie wydatku na ulepszenia pól).	The share to the pool goes into the imperial Labour stock (it does not mean automatic spending on hex improvements).	dobrze	brak zmiany (ocena: dobrze)	The share to the pool goes into the imperial Labour stock (it does not mean automatic spending on tile improvements).	The share to the pool goes into the imperial Labour stock (it does not mean automatic spending on hex improvements).	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city3.ftl	k08c-praca-kolejka-pusta-cala-praca	Kolejka pusta: cała Praca miasta (część na budynki + część do puli) idzie do puli imperium.	Empty queue: all of the city's Labour (share for buildings + share to the pool) goes to the imperial pool.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08c-praca-kolejka-zajeta-postep-dobudynk	Kolejka zajęta: postęp rośnie o część na budynki; gdy postęp ≥ koszt → budynek gotowy; reszta → część do puli.	Busy queue: progress grows by the share for buildings; when progress ≥ cost → building ready; the remainder → share to the pool.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08c-praca-targowisko-odblokowuje-reczna	Targowisko odblokowuje ręczną konwersję wybranej części puli Pracy imperium na podatek; to nie jest stały dochód miasta.	A Market unlocks manual conversion of a chosen part of the imperial Labour pool into tax; it is not a permanent city income.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2281,7 +2281,7 @@ ui-city3.ftl	k08c-praca-kroki-co-10-zmiana	Kroki co 10%. Zmiana %Budynki automat
 ui-city3.ftl	k08c-praca-per-miasto-kazde-miasto	Per miasto — każde miasto może mieć inny podział.	Per city — every city can have a different split.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08c-praca-brak-pracy-w-turze	Brak pracy w turze — przypisz 👤 na mapie okolicy. Miasto rywala: tylko podgląd.	No labour this turn — assign 👤 on the surroundings map. Rival city: preview only.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08c-praca-praca-co-to-znaczy	Praca — co to znaczy	Labour — what it means	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08c-praca-praca-to-surowiec-z-2	Praca to surowiec z pól okolicy (👤). Duża liczba to pula imperium; złoty i niebieski dopisek to podział pracy tylko tego miasta.	Labour is a resource from surrounding tiles (👤). The large number is the imperial pool; the gold and blue annotations are this city's labour split.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city3.ftl	k08c-praca-praca-to-surowiec-z-2	Praca to surowiec z pól okolicy (👤). Duża liczba to pula imperium; złoty i niebieski dopisek to podział pracy tylko tego miasta.	Labour is a resource from surrounding hexes (👤). The large number is the imperial pool; the gold and blue annotations are this city's labour split.	dobrze	brak zmiany (ocena: dobrze)	Labour is a resource from surrounding tiles (👤). The large number is the imperial pool; the gold and blue annotations are this city's labour split.	Labour is a resource from surrounding hexes (👤). The large number is the imperial pool; the gold and blue annotations are this city's labour split.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city3.ftl	k08c-praca-co-widzisz-na-pasku	Co widzisz na pasku	What you see on the bar	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08c-praca-duza-liczba	Duża liczba	Large number	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08c-praca-pula-pracy-imperium-zapas	pula Pracy imperium (zapas / suma tur)	imperial Labour pool (stock / sum of turns)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2299,7 +2299,7 @@ ui-city3.ftl	k08c-praca-lewa-kolumna-podzial-pracy	Lewa kolumna → „Podział 
 ui-city3.ftl	k08c-praca-mapa-okolicy-przypisz-na	Mapa okolicy → przypisz 👤 na heksy z 🔨 (pola, lasy, kamieniołomy).	Surroundings map → assign 👤 to 🔨 hexes (fields, forests, quarries).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08c-praca-kolejka-produkcji-po-lewej	Kolejka produkcji po lewej zużywa strumień „budynki”.	The production queue on the left consumes the “buildings” stream.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08d-handel-podzial-daninalblgen-szczegoly	Podział { $daninaLblGen } — szczegóły	{ $daninaLblGen } split — details	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08d-handel-z-pol-okolicy-to	z pól okolicy to osobny strumień 💰. Najpierw odejmujemy stratę (korupcję), potem suwaki dzielą resztę między skarbiec, naukę i { $toLowerCase }. Suma suwaków = 100%, kroki 10%.	from surrounding tiles is a separate 💰 stream. First we subtract the loss (corruption), then the sliders split the rest between treasury, science and { $toLowerCase }. The sliders sum to 100%, steps of 10%.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city3.ftl	k08d-handel-z-pol-okolicy-to	z pól okolicy to osobny strumień 💰. Najpierw odejmujemy stratę (korupcję), potem suwaki dzielą resztę między skarbiec, naukę i { $toLowerCase }. Suma suwaków = 100%, kroki 10%.	from surrounding hexes is a separate 💰 stream. First we subtract the loss (corruption), then the sliders split the rest between treasury, science and { $toLowerCase }. The sliders sum to 100%, steps of 10%.	dobrze	brak zmiany (ocena: dobrze)	from surrounding tiles is a separate 💰 stream. First we subtract the loss (corruption), then the sliders split the rest between treasury, science and { $toLowerCase }. The sliders sum to 100%, steps of 10%.	from surrounding hexes is a separate 💰 stream. First we subtract the loss (corruption), then the sliders split the rest between treasury, science and { $toLowerCase }. The sliders sum to 100%, steps of 10%.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city3.ftl	k08d-handel-korupcja	Korupcja:	Corruption:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08d-handel-dzis-to-staly-procent	dziś to stały procent	today it is a fixed percentage	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08d-handel-brutto	brutto.	of gross.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2324,7 +2324,7 @@ ui-city3.ftl	k08d-handel-zam-pula	~+{ $zam } → pula	~+{ $zam } → pool	dobrze
 ui-city3.ftl	k08d-handel-pula	pula	pool	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08d-handel-uwaga	Uwaga	Note	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08d-handel-pieniadz-i-nauka-zawieraja	{"*"} Pieniądz i Nauka zawierają też budynki (chipy = tylko udział z { $daninaLblGen } netto)	{"*"} Money and Science also include buildings (chips = only the share of net { $daninaLblGen })	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08d-handel-handelbrutto-daninalblgen-pol	Handel brutto = Σ { $daninaLblGen } pól	Gross trade = Σ { $daninaLblGen } of tiles	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city3.ftl	k08d-handel-handelbrutto-daninalblgen-pol	Handel brutto = Σ { $daninaLblGen } pól	Gross trade = Σ { $daninaLblGen } of hexes	dobrze	brak zmiany (ocena: dobrze)	Gross trade = Σ { $daninaLblGen } of tiles	Gross trade = Σ { $daninaLblGen } of hexes	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city3.ftl	k08d-handel-premia-tras-handlowych-z	+ premia tras handlowych (z budynkiem)	+ trade route bonus (with a building)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08d-handel-targowisko-premia-procentowa-z	Targowisko: premia procentowa zwiększa dochód ze szlaków; te wpływy trafiają do skarbca osobno, poza podatkiem miejskim.	Market: a percentage bonus increases route income; this income goes to the treasury separately, outside the city tax.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08d-handel-stratakorupcji-handelbrutto-ha	Strata z korupcji = handel brutto × { $HANDEL_KORUPCJA_ }% (dziś: stały %)	Corruption loss = gross trade × { $HANDEL_KORUPCJA_ }% (today: fixed %)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2336,7 +2336,7 @@ ui-city3.ftl	k08d-handel-nauka-floor-handelnetto-nauka	Nauka = ⌊handel netto �
 ui-city3.ftl	k08d-handel-skarb-z-handlu-floor	Skarb z handlu = ⌊handel netto × %Skarb⌋ ← już zawiera mnożnik Waluty+Mennicy powyżej	Treasury from trade = ⌊net trade × %Treasury⌋ ← already includes the Currency+Mint multiplier above	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08d-handel-floor-handelnetto-handel-zamoz	= ⌊handel netto × %{ $HANDEL_ZAMOZNOSC }⌋ → pula zamożności ← też już zawiera mnożnik	= ⌊net trade × %{ $HANDEL_ZAMOZNOSC }⌋ → wealth pool ← also already includes the multiplier	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08d-handel-algorytm-podzialu-daninalblgen	Algorytm podziału { $daninaLblGen } (plony miasta na turę)	{ $daninaLblGen } split algorithm (city yield per turn)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08d-handel-zbierz-daninalblacc-ze-wszystk	Zbierz { $daninaLblAcc } ze wszystkich obrabianych pól + centrum miasta.	Collect { $daninaLblAcc } from all worked tiles + the city centre.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city3.ftl	k08d-handel-zbierz-daninalblacc-ze-wszystk	Zbierz { $daninaLblAcc } ze wszystkich obrabianych pól + centrum miasta.	Collect { $daninaLblAcc } from all worked hexes + the city centre.	dobrze	brak zmiany (ocena: dobrze)	Collect { $daninaLblAcc } from all worked tiles + the city centre.	Collect { $daninaLblAcc } from all worked hexes + the city centre.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city3.ftl	k08d-handel-targowisko-zwieksza-dochod-ze	Targowisko zwiększa dochód ze szlaków; przychód ten trafia w całości do skarbca poza podatkiem miejskim.	A Market increases route income; that revenue goes entirely to the treasury outside the city tax.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08d-handel-bez-targowiska-szlaki-nie	Bez Targowiska — szlaki nie otrzymują premii Targowiska.	Without a Market — routes get no Market bonus.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08d-handel-trasy-handlowe-z-budynkiem	Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handlu brutto ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum ->	Trade routes with a building: +{ $premiaTrasHandlo } to gross trade ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum ->	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2484,7 +2484,7 @@ ui-city3.ftl	k08d-wealth-dopoki-pula-prog-awansu	Dopóki pula ≥ próg awansu i
 ui-city3.ftl	k08d-wealth-cap-w-1-pula	limit: W+1, pula maleje o próg, pula mnoży się przez zachowanie po awansie.	limit: W+1, pool falls by the threshold, pool is multiplied by the retention after advance.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08d-wealth-mnoznik-skarbca-rosnie-z	Mnożnik skarbca rośnie z poziomem W — stosowany do pieniędzy miasta (nie do nauki).	The treasury multiplier grows with level W — applied to the city's money (not to science).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08d-wealth-skad-bierze-sie-wplyw	Skąd bierze się wpływ do puli	Where the pool inflow comes from	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08d-wealth-brutto-z-pol-i	brutto z pól i budynków → lokalny podatek netto (po korupcji; ×Mennica, gdy aktywna).	gross from tiles and buildings → local net tax (after corruption; ×Mint when active).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city3.ftl	k08d-wealth-brutto-z-pol-i	brutto z pól i budynków → lokalny podatek netto (po korupcji; ×Mennica, gdy aktywna).	gross from hexes and buildings → local net tax (after corruption; ×Mint when active).	dobrze	brak zmiany (ocena: dobrze)	gross from tiles and buildings → local net tax (after corruption; ×Mint when active).	gross from hexes and buildings → local net tax (after corruption; ×Mint when active).	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city3.ftl	k08d-wealth-dochod-tras-z-premia	Dochód tras z premią Targowiska trafia osobno do skarbca i nie wchodzi do lokalnego podatku ani puli zamożności.	Route income with the Market bonus goes to the treasury separately and does not enter the local tax or the wealth pool.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08d-wealth-podzial-daninalblgen-handel-za	Podział { $daninaLblGen }: %{ $HANDEL_ZAMOZNOSC } × handel netto → wpływ do puli zamożności.	{ $daninaLblGen } split: %{ $HANDEL_ZAMOZNOSC } × net trade → inflow to the wealth pool.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08d-wealth-wiecej-na-skarb-mniej	Więcej % na Skarb = mniej { $HANDEL_ZAMOZNOSC } = wolniejszy W, ale więcej 💰 od razu.	More % to Treasury = less { $HANDEL_ZAMOZNOSC } = slower W, but more 💰 right away.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2518,7 +2518,7 @@ ui-city3.ftl	k08e-karty-a-bilans-produkcja-brutto-koszt	bilans = produkcja brutt
 ui-city3.ftl	k08e-karty-a-wzrost-ludnosc-wzrost-100	wzrost = ludność × WZROST% / 100	growth = population × GROWTH% / 100	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-a-gdzie-zarzadzac	Gdzie zarządzać	Where to manage	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-a-prawa-kolumna-wyzywienie-i	Prawa kolumna → Wyżywienie i wzrost: suwak Wyżywienie 0–6.	Right column → Food supply and growth: Food supply slider 0–6.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08e-karty-a-mapa-okolicy-przypisz-na	Mapa okolicy → przypisz 👤 na pola żywnościowe (🌾).	Surroundings map → assign 👤 to food tiles (🌾).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city3.ftl	k08e-karty-a-mapa-okolicy-przypisz-na	Mapa okolicy → przypisz 👤 na pola żywnościowe (🌾).	Surroundings map → assign 👤 to food hexes (🌾).	dobrze	brak zmiany (ocena: dobrze)	Surroundings map → assign 👤 to food tiles (🌾).	Surroundings map → assign 👤 to food hexes (🌾).	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city3.ftl	k08e-karty-a-magazyn-centralny-panel-imperi	Magazyn centralny → panel imperium (Spichlerz stolicy).	Central storage → empire panel (capital Granary).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-a-rekruci-pobor-wojskowy	Rekruci (pobór wojskowy)	Recruits (military levy)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-a-pula-rekrutow-tego-miasta	Pula rekrutów tego miasta (składnik sumy imperium). Werb jednostki zużywa rekrutów	This city's recruit pool (a component of the empire total). Recruiting a unit uses recruits	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2539,7 +2539,7 @@ ui-city3.ftl	k08e-karty-a-regen-max-parametr-balansu	Regen = % max (parametr bal
 ui-city3.ftl	k08e-karty-a-oblezenie-blokuje-odnowe-do	Oblężenie blokuje odnowę do czasu zdjęcia oblężenia.	A siege blocks replenishment until the siege is lifted.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-a-ludnosc-co-to-znaczy	Ludność — co to znaczy	Population — what it means	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-a-liczba-przy-nazwie-miasta	Liczba przy nazwie miasta to wyłącznie mieszkańcy tego grodu — nie całego państwa.	The number next to the city name is only this city's residents — not the whole state's.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08e-karty-a-wplywa-na-koszt-racji	Wpływa na koszt racji, limit pól do pracy (👤) i koszty utrzymania.	It affects ration cost, the limit of worked tiles (👤) and upkeep costs.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city3.ftl	k08e-karty-a-wplywa-na-koszt-racji	Wpływa na koszt racji, limit pól do pracy (👤) i koszty utrzymania.	It affects ration cost, the limit of worked hexes (👤) and upkeep costs.	dobrze	brak zmiany (ocena: dobrze)	It affects ration cost, the limit of worked tiles (👤) and upkeep costs.	It affects ration cost, the limit of worked hexes (👤) and upkeep costs.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city3.ftl	k08e-karty-a-co-widzisz-na-pasku-2	Co widzisz na pasku	What you see on the bar	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-a-duza-liczba	Duża liczba	Large number	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-a-obywatele-sloty-tego-miasta	obywatele (sloty) tego miasta	citizens (slots) of this city	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2563,7 +2563,7 @@ ui-city3.ftl	k08e-karty-a-zdrowie-wplyw-na-wzrost	Zdrowie (wpływ na wzrost)	Hea
 ui-city3.ftl	k08e-karty-a-zdrowie-lacznie	Zdrowie łącznie	Total health	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-a-wzrost-ludnosc-wzrost-100-2	wzrost = ludność × WZROST% / 100 — ułamek	growth = population × GROWTH% / 100 — a fraction	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-a-1-zostaje-w-buforze	1 zostaje w buforze	1 stays in the buffer	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08e-karty-a-mapa-okolicy-max-obok	Mapa okolicy → max 👤 obok centrum = populacja (kto pracuje pola).	Surroundings map → max 👤 next to the centre = population (who works the tiles).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city3.ftl	k08e-karty-a-mapa-okolicy-max-obok	Mapa okolicy → max 👤 obok centrum = populacja (kto pracuje pola).	Surroundings map → max 👤 next to the centre = population (who works the hexes).	dobrze	brak zmiany (ocena: dobrze)	Surroundings map → max 👤 next to the centre = population (who works the tiles).	Surroundings map → max 👤 next to the centre = population (who works the hexes).	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city3.ftl	k08e-karty-b-nauka-co-to-znaczy	Nauka — co to znaczy	Science — what it means	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-b-bank-nauki-to-zebrane	Bank nauki to zebrane punkty na odblokowanie technologii. Dopisek +X to wkład tego miasta co turę.	The science bank is the points collected to unlock technologies. The +X annotation is this city's contribution each turn.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-b-duza-liczba-to-suma	Duża liczba to suma nauki imperium. Dopisek +X to wkład tego grodu.	The large number is the empire's total science. The +X annotation is this city's contribution.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2574,9 +2574,9 @@ ui-city3.ftl	k08e-karty-b-produkcja-nauki-imperium	produkcja nauki imperium	empi
 ui-city3.ftl	k08e-karty-b-dopisek-x	Dopisek +X	Annotation +X	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-b-ten-grod	ten gród	this city	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-b-skad-bierze-sie-nauka	Skąd bierze się nauka	Where science comes from	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08e-karty-b-pola-i-budynki	Pola i budynki	Tiles and buildings	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08e-karty-b-biblioteka-pola-z-nauka	Biblioteka + pola z nauką	Library + science tiles	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08e-karty-b-glownie-pola-z-nauka	Głównie pola z nauką + budynki	Mainly science tiles + buildings	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city3.ftl	k08e-karty-b-pola-i-budynki	Pola i budynki	Hexes and buildings	dobrze	brak zmiany (ocena: dobrze)	Tiles and buildings	Hexes and buildings	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
+ui-city3.ftl	k08e-karty-b-biblioteka-pola-z-nauka	Biblioteka + pola z nauką	Library + science hexes	dobrze	brak zmiany (ocena: dobrze)	Library + science tiles	Library + science hexes	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
+ui-city3.ftl	k08e-karty-b-glownie-pola-z-nauka	Głównie pola z nauką + budynki	Mainly science hexes + buildings	dobrze	brak zmiany (ocena: dobrze)	Mainly science tiles + buildings	Mainly science hexes + buildings	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city3.ftl	k08e-karty-b-udzial-handlu	Udział handlu	Trade share	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-b-handlu-netto-nauka	% handlu netto → nauka	% of net trade → science	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-b-z-handlu-szac	z handlu (szac.)	from trade (est.)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2584,9 +2584,9 @@ ui-city3.ftl	k08e-karty-b-nauka-plony-budynki-handlu	nauka rośnie o: plony + bu
 ui-city3.ftl	k08e-karty-b-gdzie-zarzadzac	Gdzie zarządzać	Where to manage	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-b-panel-badan-mapa-wydajesz	Panel badań (mapa) — wydajesz bank na tech.	Research panel (map) — you spend the bank on a tech.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-b-podzial-handlu-wiecej-na	Podział handlu → więcej % na Naukę = szybsze tech, mniej złota.	Trade split → more % to Science = faster tech, less gold.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08e-karty-b-buduj-biblioteke-przypisuj-na	Buduj Bibliotekę, przypisuj 👤 na pola z nauką.	Build a Library, assign 👤 to science tiles.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city3.ftl	k08e-karty-b-buduj-biblioteke-przypisuj-na	Buduj Bibliotekę, przypisuj 👤 na pola z nauką.	Build a Library, assign 👤 to science hexes.	dobrze	brak zmiany (ocena: dobrze)	Build a Library, assign 👤 to science tiles.	Build a Library, assign 👤 to science hexes.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city3.ftl	k08e-karty-b-kultura-co-to-znaczy	Kultura — co to znaczy	Culture — what it means	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08e-karty-b-kultura-poszerza-granice-miast	Kultura poszerza granice miasta (więcej pól 👤) i wpływa na szczęście. Duża liczba to suma imperium; dopisek to ten gród.	Culture widens city borders (more 👤 tiles) and affects happiness. The large number is the empire total; the annotation is this city.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city3.ftl	k08e-karty-b-kultura-poszerza-granice-miast	Kultura poszerza granice miasta (więcej pól 👤) i wpływa na szczęście. Duża liczba to suma imperium; dopisek to ten gród.	Culture widens city borders (more 👤 hexes) and affects happiness. The large number is the empire total; the annotation is this city.	dobrze	brak zmiany (ocena: dobrze)	Culture widens city borders (more 👤 tiles) and affects happiness. The large number is the empire total; the annotation is this city.	Culture widens city borders (more 👤 hexes) and affects happiness. The large number is the empire total; the annotation is this city.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city3.ftl	k08e-karty-b-duza-liczba	Duża liczba	Large number	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-b-suma-kultury-imperium	suma kultury imperium	empire culture total	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-b-stan-miasta-silnik	Stan miasta (silnik)	City state (engine)	sztywne, ale poprawne	propozycja z uwagi: „City status”	-	-	„City state (engine)” — miasto-państwo i żargon („engine”); propozycja „City status”
@@ -2755,7 +2755,7 @@ ui-city3.ftl	k08e-magazyn-w-magazynie	W magazynie	In storage	dobrze	brak zmiany 
 ui-city3.ftl	k08e-magazyn-gdzie-zarzadzac	Gdzie zarządzać	Where to manage	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-magazyn-suwak-wyzywienie-0-6	Suwak Wyżywienie (0–6) — koszt żywności i tempo wzrostu tego miasta.	Food supply slider (0–6) — food cost and growth rate of this city.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-magazyn-magazyn-centralny-panel-imperi	Magazyn centralny — panel imperium (Spichlerz stolicy).	Central storage — empire panel (capital Granary).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08e-magazyn-pola-w-okolicy-podnosza	Pola 🌾 w okolicy — podnoszą produkcję brutto.	🌾 tiles in the surroundings — raise gross production.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city3.ftl	k08e-magazyn-pola-w-okolicy-podnosza	Pola 🌾 w okolicy — podnoszą produkcję brutto.	🌾 hexes in the surroundings — raise gross production.	dobrze	brak zmiany (ocena: dobrze)	🌾 tiles in the surroundings — raise gross production.	🌾 hexes in the surroundings — raise gross production.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-city3.ftl	k08e-topbar-stolica	Stolica	Capital	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-topbar-obecna-stolica-name-jest	Obecna stolica ({ $name }) jest oblegana — nie można przenieść	The current capital ({ $name }) is besieged — cannot move it	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-topbar-ustaw-jako-stolice	Ustaw jako stolicę	Set as capital	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2908,7 +2908,7 @@ ui-diplomacy.ftl	dusn-pokaz-stolice-na-mapie	Pokaż stolicę na mapie	Show the c
 ui-diplomacy.ftl	dtbt-pieniadze	Pieniądze (¤)	Money (¤)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dtbt-praca	Praca	Labour	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dtbt-zywnosc-spichlerz	Żywność (spichlerz)	Food (granary)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-diplomacy.ftl	dtbt-dostep-do-zloza-1	Dostęp do złoża (1 pole)	Access to a deposit (1 tile)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-diplomacy.ftl	dtbt-dostep-do-zloza-1	Dostęp do złoża (1 pole)	Access to a deposit (1 hex)	dobrze	brak zmiany (ocena: dobrze)	Access to a deposit (1 tile)	Access to a deposit (1 hex)	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-diplomacy.ftl	dtbt-technologia	Technologia	Technology	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dtbt-jednostka	Jednostka	Unit	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dtbt-dostep-do-surowca	Dostęp do surowca	Access to a resource	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -3076,7 +3076,7 @@ ui-diplomacy.ftl	dtbt-opcjonalnie-doloz-wymiane-pw	Opcjonalnie — dołóż wymi
 ui-diplomacy.ftl	dtbt-dolozona-wymiana-pw	Dołóżona wymiana PW	Added PW exchange	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dtbt-wymiana-co-ture-bezterminowo	Wymiana co turę bezterminowo	Open-ended exchange every turn	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dae-respekt-jak-duza-jest	Respekt = jak duża jest wasza Moc w porównaniu z tą nacją. 50 = równi. Wyżej = jesteś silniejszy.	Respect = how big your Power is compared with this nation. 50 = equal. Higher = you are stronger.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-diplomacy.ftl	dae-na-stole-przyjmij-w	na stole — Przyjmij w PN	on the table — Accept in SP	skrót PL w EN	zmiana EN na „on the table — Accept in SP”	on the table — Accept in PN	on the table — Accept in SP	skrót polski „PN” w EN; zmiana na „SP”
+ui-diplomacy.ftl	dae-na-stole-przyjmij-w	na stole — Przyjmij w PN	on the table — Accept in Science pts	dobrze	brak zmiany (ocena: dobrze)	on the table — Accept in PN	on the table — Accept in Science pts	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-diplomacy.ftl	dae-juz-zawarta	już zawarta	already concluded	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dae-niedostepne	Niedostępne	Unavailable	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dae-kontroferta	Kontroferta	Counteroffer	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -3348,18 +3348,18 @@ ui-empire.ftl	edpl-brutto	Brutto	Gross	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-netto	netto	net	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-ture	/ turę	/ turn	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-nauka-imperium	NAUKA IMPERIUM	IMPERIAL SCIENCE	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-empire.ftl	edpl-pn-ture	PN / turę	SP / turn	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-empire.ftl	edpl-pn	PN	SP	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-empire.ftl	edpl-pn-ture	PN / turę	Science pts / turn	dobrze	brak zmiany (ocena: dobrze)	SP / turn	Science pts / turn	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
+ui-empire.ftl	edpl-pn	PN	Science pts	dobrze	brak zmiany (ocena: dobrze)	SP	Science pts	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-empire.ftl	edpl-nauka-nie-ma-dzis	(Nauka nie ma dziś kosztów — brutto = netto)	(Science has no costs today — gross = net)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-bank-badan	Bank badań	Research bank	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-empire.ftl	edpl-pn-2	PN	SP	skrót PL w EN	zmiana EN na „SP”	PN	SP	skrót polski „PN” w EN; zmiana na „SP”
+ui-empire.ftl	edpl-pn-2	PN	Science pts	dobrze	brak zmiany (ocena: dobrze)	PN	Science pts	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-empire.ftl	edpl-brak-miast-produkcja-nauki	Brak miast — produkcja Nauki pojawi się po założeniu osiedli.	No cities — Science production will appear once you found settlements.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-empire.ftl	edpl-pn-finansowana	PN · finansowana	SP · funded	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-empire.ftl	edpl-pn-finansowana	PN · finansowana	Science pts · funded	dobrze	brak zmiany (ocena: dobrze)	SP · funded	Science pts · funded	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-empire.ftl	edpl-podatku	podatku	of tax	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-tur	tur	turns	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-1-tury	1 tury	1 turn	dobrze	brak zmiany (ocena: dobrze)	-	-	EN „1 turn” poprawne; PL „1 tury” gramatycznie błędne — defekt PL poza zakresem P3, zgłoszony
 ui-empire.ftl	edpl-badane-teraz	BADANE TERAZ	RESEARCHING NOW	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-empire.ftl	edpl-pn-eta	PN · ETA	SP · ETA	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-empire.ftl	edpl-pn-eta	PN · ETA	Science pts · ETA	dobrze	brak zmiany (ocena: dobrze)	SP · ETA	Science pts · ETA	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-empire.ftl	edpl-koszt-celu-nieznany-dane	Koszt celu nieznany (dane techu niedopasowane) · bank	Target cost unknown (tech data mismatched) · bank	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-brak-wybranego-celu	Brak wybranego celu	No target selected	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-zrodlo-finansowania	ŹRÓDŁO FINANSOWANIA	FUNDING SOURCE	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -3405,7 +3405,7 @@ ui-empire.ftl	edpl-pkt-ture	pkt/turę	pts/turn	dobrze	brak zmiany (ocena: dobrze
 ui-empire.ftl	edpl-skarbiec	skarbiec	treasury	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-ture-2	/turę	/turn	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-nauka-3	nauka	science	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-empire.ftl	edpl-pn-ture-2	PN/turę	SP/turn	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-empire.ftl	edpl-pn-ture-2	PN/turę	Science pts/turn	dobrze	brak zmiany (ocena: dobrze)	SP/turn	Science pts/turn	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-empire.ftl	edpl-produkowanych-surowcow-imperiu	produkowanych surowców (imperium)	resources produced (empire)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-wplywy-do-skarbca	Wpływy do skarbca	Treasury income	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-podatek-2	PODATEK	TAX	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -3419,7 +3419,7 @@ ui-empire.ftl	edpl-pelny-bilans-imperium-zakladka	Pełny bilans imperium: zakła
 ui-empire.ftl	edpl-produkcja-nauki	Produkcja nauki	Science production	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-suma-zakresu	Suma zakresu:	Scope total:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-bank-nauki-imperium	bank nauki imperium:	imperial science bank:	zły termin	zmiana EN na „imperial science bank:”	imperial research bank:	imperial science bank:	PL „bank nauki imperium”
-ui-empire.ftl	edpl-pn-pasek-udzial-miasta	PN. Pasek = udział miasta względem	SP. Bar = the city's share relative to	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-empire.ftl	edpl-pn-pasek-udzial-miasta	PN. Pasek = udział miasta względem	Science pts. Bar = the city's share relative to	dobrze	brak zmiany (ocena: dobrze)	SP. Bar = the city's share relative to	Science pts. Bar = the city's share relative to	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-empire.ftl	edpl-najsilniejszego-w-zakresie	najsilniejszego w zakresie.	the strongest one in scope.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-produkowane-surowce	Produkowane surowce	Produced resources	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-brak-surowcow-z-dodatnia	Brak surowców z dodatnią produkcją własną.	No resources with positive own production.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -3810,8 +3810,8 @@ ui-hud.ftl	hd-auto-ulepszenia-ai-gracz	Auto-ulepszenia AI (gracz): { $autoUlepsz
 ui-hud.ftl	hd-cuda-na-mapie-cudanamapie	Cuda na mapie: { $cudaNaMapie } pkt Pracy	Wonders on the map: { $cudaNaMapie } Labour pts	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-hud.ftl	hd-razem-netto-netto-pkt-2	Razem netto: { $netto } pkt Pracy. Kliknij po szczegóły.	Net total: { $netto } Labour pts. Click for details.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-hud.ftl	hd-nauka-badania-technologiczne	Nauka — badania technologiczne	Science — technology research	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-hud.ftl	hd-duza-liczba-stock-pkt	Duża liczba: { $stock } pkt Nauki (skumulowane do bieżącej technologii)	Large number: { $stock } SP (accumulated towards the current technology)	zły termin	zmiana EN na „Large number: { $stock } SP (accumulated towards the current technology)”	Large number: { $stock } Science pts (accumulated towards the current technology)	Large number: { $stock } SP (accumulated towards the current technology)	EN „Science pts” → „SP” (termin PN = SP, jak w edpl-pn); naprawione w tej rundzie
-ui-hud.ftl	hd-brutto-rate-netto-rate2	BRUTTO { $rate } → NETTO { $rate2 } pkt Nauki/turę (brak dziś drenaży Nauki)	GROSS { $rate } → NET { $rate2 } SP/turn (no Science drains today)	zły termin	zmiana EN na „GROSS { $rate } → NET { $rate2 } SP/turn (no Science drains today)”	GROSS { $rate } → NET { $rate2 } Science pts/turn (no Science drains today)	GROSS { $rate } → NET { $rate2 } SP/turn (no Science drains today)	EN „Science pts/turn” → „SP/turn”; naprawione w tej rundzie
+ui-hud.ftl	hd-duza-liczba-stock-pkt	Duża liczba: { $stock } pkt Nauki (skumulowane do bieżącej technologii)	Large number: { $stock } Science pts (accumulated towards the current technology)	dobrze	brak zmiany (ocena: dobrze)	Large number: { $stock } Science pts (accumulated towards the current technology)	Large number: { $stock } Science pts (accumulated towards the current technology)	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
+ui-hud.ftl	hd-brutto-rate-netto-rate2	BRUTTO { $rate } → NETTO { $rate2 } pkt Nauki/turę (brak dziś drenaży Nauki)	GROSS { $rate } → NET { $rate2 } Science pts/turn (no Science drains today)	dobrze	brak zmiany (ocena: dobrze)	GROSS { $rate } → NET { $rate2 } Science pts/turn (no Science drains today)	GROSS { $rate } → NET { $rate2 } Science pts/turn (no Science drains today)	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-hud.ftl	hd-kliknij-po-szczegoly	Kliknij po szczegóły.	Click for details.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-hud.ftl	hd-spichlerz-magazyn-centralny-zy	Spichlerz — magazyn centralny żywności	Granary — central food storage	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-hud.ftl	hd-w-magazynie	W magazynie:	In storage:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -3956,8 +3956,8 @@ ui-misc3.ftl	bhte-konnica	Konnica	Cavalry	dobrze	brak zmiany (ocena: dobrze)	-	-
 ui-misc3.ftl	bhte-piechota	Piechota	Infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-misc3.ftl	bhte-dystansowe	Dystansowe	Ranged	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-misc3.ftl	bhte-lucznicy	Łucznicy	Archers	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-misc3.ftl	shhd-pn-t	PN/t	SP/t	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-misc3.ftl	shhd-pn	PN	SP	skrót PL w EN	zmiana EN na „SP”	PN	SP	shhd-pn-t już „SP/t”
+ui-misc3.ftl	shhd-pn-t	PN/t	Science pts/t	dobrze	brak zmiany (ocena: dobrze)	SP/t	Science pts/t	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
+ui-misc3.ftl	shhd-pn	PN	Science pts	dobrze	brak zmiany (ocena: dobrze)	PN	Science pts	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-misc3.ftl	shhd-zablokowany	zablokowany	locked	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-misc3.ftl	urcd-mln	mln	mln	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-misc3.ftl	urcd-tys	tys.	k	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -4083,7 +4083,7 @@ ui-notices.ftl	ufp-unavailable	Niedostępne	Unavailable	dobrze	brak zmiany (ocen
 ui-notices.ftl	ufp-diplomacy	Dyplomacja	Diplomacy	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-notices.ftl	ufp-info	Informacja	Information	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-notices.ftl	ufp-cancel	Anuluj	Cancel	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-notices.ftl	cup-prompt	Miasto i wojsko na tym samym polu	A city and troops on the same tile	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-notices.ftl	cup-prompt	Miasto i wojsko na tym samym polu	A city and troops on the same hex	dobrze	brak zmiany (ocena: dobrze)	A city and troops on the same tile	A city and troops on the same hex	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-notices.ftl	cup-population	Ludność {""}	Population {""}	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-notices.ftl	cup-movement	Ruch {""}	Movement {""}	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-notices.ftl	cup-kicker	Ten sam heks	Same hex	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -4113,9 +4113,9 @@ ui-notices.ftl	wn-understood	Rozumiem	Understood	dobrze	brak zmiany (ocena: dobr
 ui-notices.ftl	wn-mine	Cud ukończony	Wonder completed	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-notices.ftl	wn-rival	Cud rywala	Rival wonder	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels.ftl	ast-your-army	twoją armię	your army	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-panels.ftl	ast-army-here	Na tym polu stoi już armia	An army is already on this tile	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-panels.ftl	ast-army-here	Na tym polu stoi już armia	An army is already on this hex	dobrze	brak zmiany (ocena: dobrze)	An army is already on this tile	An army is already on this hex	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-panels.ftl	ast-what-to-do	{"."} Co zrobić z {""}	{"."} What should happen to {""}	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-panels.ftl	ast-title	Zajęty heks	Tile occupied	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-panels.ftl	ast-title	Zajęty heks	Hex occupied	dobrze	brak zmiany (ocena: dobrze)	Tile occupied	Hex occupied	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-panels.ftl	ast-keep	Nie łącz	Do not merge	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels.ftl	ast-merge	Połącz armie	Merge armies	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels.ftl	ttr-turn	Przejście · tura { $n }	Transition · turn { $n }	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -4150,7 +4150,7 @@ ui-panels.ftl	dpb-rejected	Odrzucono	Rejected	dobrze	brak zmiany (ocena: dobrze)
 ui-panels.ftl	imp-removed	Zniknie: {""}	Will be removed: {""}	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels.ftl	imp-title	Zastąpić ulepszenie?	Replace the improvement?	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels.ftl	imp-build-before	Postawić {""}	Build {""}	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-panels.ftl	imp-build-after	{""} na tym polu?	{""} on this tile?	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-panels.ftl	imp-build-after	{""} na tym polu?	{""} on this hex?	dobrze	brak zmiany (ocena: dobrze)	{""} on this tile?	{""} on this hex?	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-panels.ftl	imp-cancel	Anuluj	Cancel	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels.ftl	imp-replace	Zastąp	Replace	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels.ftl	asl-title	Rozdziel armię	Split army	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -4171,11 +4171,11 @@ ui-panels.ftl	amg-title	Połączenie armii	Army merge	dobrze	brak zmiany (ocena:
 ui-panels.ftl	amg-hex	Heks {""}	Hex {""}	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels.ftl	amg-separate	Zostaw osobno	Keep separate	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels.ftl	amg-merge	Połącz armie	Merge armies	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-panels.ftl	amg-on-tile-count	Na polu: {""}	On the tile: {""}	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-panels.ftl	amg-on-tile-count	Na polu: {""}	On the hex: {""}	dobrze	brak zmiany (ocena: dobrze)	On the tile: {""}	On the hex: {""}	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-panels.ftl	amg-joining-count	{""} · Dołącza: {""}	{""} · Joining: {""}	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels.ftl	amg-total	{""} · Razem: {""}	{""} · Total: {""}	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-panels.ftl	amg-on-tile-head	Na polu ({ $n })	On the tile ({ $n })	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-panels.ftl	amg-on-tile-aria	Jednostki na polu: {""}	Units on the tile: {""}	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-panels.ftl	amg-on-tile-head	Na polu ({ $n })	On the hex ({ $n })	dobrze	brak zmiany (ocena: dobrze)	On the tile ({ $n })	On the hex ({ $n })	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
+ui-panels.ftl	amg-on-tile-aria	Jednostki na polu: {""}	Units on the hex: {""}	dobrze	brak zmiany (ocena: dobrze)	Units on the tile: {""}	Units on the hex: {""}	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-panels.ftl	amg-joins	dołącza	joins	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels.ftl	amg-arriving-head	Przybywa ({ $n })	Arriving ({ $n })	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels.ftl	amg-arriving-aria	Jednostki dołączające: {""}	Units joining: {""}	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -4323,7 +4323,7 @@ ui-panels.ftl	gpm-units-volume	Głośność odgłosów jednostek	Unit sound volu
 ui-panels.ftl	gpm-units	Odgłosy jednostek	Unit sounds	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels.ftl	gpm-autobuild-toggle	Automatyzacja budowy WŁ/WYŁ	Build automation ON/OFF	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels.ftl	gpm-autobuild	Automatyzacja budowy	Build automation	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-panels.ftl	gpm-autobuild-hint	Auto-budowa budynków i auto-ulepszenia terenu gracza. Domyślnie wyłączona.	Automatic buildings and automatic tile improvements for the player. Off by default.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-panels.ftl	gpm-autobuild-hint	Auto-budowa budynków i auto-ulepszenia terenu gracza. Domyślnie wyłączona.	Automatic buildings and automatic hex improvements for the player. Off by default.	dobrze	brak zmiany (ocena: dobrze)	Automatic buildings and automatic tile improvements for the player. Off by default.	Automatic buildings and automatic hex improvements for the player. Off by default.	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-panels.ftl	gpm-autosave-aria	Autozapis co ile tur	Autosave every how many turns	sztywne, ale poprawne	propozycja z uwagi: „Autosave interval (turns)”	-	-	„Autosave every how many turns” niezręczne; propozycja „Autosave interval (turns)”
 ui-panels.ftl	gpm-autosave	Autozapis co N tur	Autosave every N turns	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels.ftl	gpm-autosave-hint	Rotacja: 10 ostatnich autozapisów wstecz (autosave-1…10).	Rotation: the last 10 autosaves are kept (autosave-1…10).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -4388,7 +4388,7 @@ ui-panels2.ftl	bmhd-zakres-0-max-ulepszenia	Zakres 0–{ $MAX_ULEPSZENIA_P }% (w
 ui-panels2.ftl	bmhd-to-nie-jest-ten	To NIE jest ten podział — to tempo wydawania samego automatu.	This is NOT that split — it is only the spending rate of the automation itself.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	bmhd-tryb-reczny-cala-pula	Tryb ręczny — cała pula zostaje na pracę ręczną. Suwak zadziała po włączeniu automatyzacji (profil powyżej).	Manual mode — the whole pool stays for manual work. The slider takes effect once automation is on (profile above).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	bmhd-budzet-niewydany	Budżet niewydany:	Unspent budget:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-panels2.ftl	bmhd-zywnosc-powstaje-tylko-na	żywność powstaje tylko na polach z obywatelami ({ $waitingHexes } { $waitingHexesNum ->	food is produced only on tiles with citizens ({ $waitingHexes } { $waitingHexesNum ->	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-panels2.ftl	bmhd-zywnosc-powstaje-tylko-na	żywność powstaje tylko na polach z obywatelami ({ $waitingHexes } { $waitingHexesNum ->	food is produced only on hexes with citizens ({ $waitingHexes } { $waitingHexesNum ->	dobrze	brak zmiany (ocena: dobrze)	food is produced only on tiles with citizens ({ $waitingHexes } { $waitingHexesNum ->	food is produced only on hexes with citizens ({ $waitingHexes } { $waitingHexesNum ->	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 ui-panels2.ftl	bmhd-pracy	% Pracy	% of Labour	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	bmhd-efekt-w-miescie	Efekt w mieście:	Effect in city:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	bmhd-wlasne	(własne)	(own)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -4655,7 +4655,7 @@ ui-panels3.ftl	clhd-garnizony	Garnizony	Garrisons	dobrze	brak zmiany (ocena: dob
 ui-panels3.ftl	clhd-jedn	jedn.	units	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-shared.ftl	muh-close	Zamknij	Close	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-shared.ftl	nk-word	Nauka	Science	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-shared.ftl	nk-cost-suffix	{""} pkt nauki	{""} SP	zły termin	zmiana EN na „{""} SP”	"{""""} science pts"	{""} SP	EN „science pts” → „SP”; PL „pkt nauki” (= PN) bez zmian
+ui-shared.ftl	nk-cost-suffix	{""} pkt nauki	{""} Science pts	dobrze	brak zmiany (ocena: dobrze)	"{""""} science pts"	{""} Science pts	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-values.ftl	val-chief	Wódz	Chief	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-values.ftl	val-general	Generał	General	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-values.ftl	val-war	Wojna	War	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -4794,8 +4794,8 @@ data.ftl	data-setting-village_rewards_enabled-desc-wylaczone	Brak wiosek na mapi
 data.ftl	data-setting-auto_build_enabled-label	Automatyzacja budowy	Build automation	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=auto_build_enabled label
 data.ftl	data-setting-auto_build_enabled-opt-wlaczona	Włączona	Enabled	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=auto_build_enabled opts[0]
 data.ftl	data-setting-auto_build_enabled-opt-wylaczona	Wyłączona	Disabled	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=auto_build_enabled opts[1]
-data.ftl	data-setting-auto_build_enabled-desc-wlaczona	Auto-budowa budynków w miastach i auto-ulepszenia terenu działają dla Ciebie (AI buduje jak dotąd)	Auto-building in cities and auto tile improvements work for you (AI builds as before)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=auto_build_enabled descs[0]
-data.ftl	data-setting-auto_build_enabled-desc-wylaczona	Budynki i ulepszenia terenu budujesz ręcznie; przyciski „Auto” są niedostępne	You build buildings and tile improvements manually; the "Auto" buttons are unavailable	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=auto_build_enabled descs[1]
+data.ftl	data-setting-auto_build_enabled-desc-wlaczona	Auto-budowa budynków w miastach i auto-ulepszenia terenu działają dla Ciebie (AI buduje jak dotąd)	Auto-building in cities and auto hex improvements work for you (AI builds as before)	dobrze	brak zmiany (ocena: dobrze)	Auto-building in cities and auto tile improvements work for you (AI builds as before)	Auto-building in cities and auto hex improvements work for you (AI builds as before)	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
+data.ftl	data-setting-auto_build_enabled-desc-wylaczona	Budynki i ulepszenia terenu budujesz ręcznie; przyciski „Auto” są niedostępne	You build buildings and hex improvements manually; the "Auto" buttons are unavailable	dobrze	brak zmiany (ocena: dobrze)	You build buildings and tile improvements manually; the "Auto" buttons are unavailable	You build buildings and hex improvements manually; the "Auto" buttons are unavailable	r4 (zarzut 1): termin mapy „tile” zastąpiony przez „hex” (słowniczek §2, PL „heks”); ocena „dobrze”
 data.ftl	data-setting-fog_reveal_key_f-label	Odkrywanie mapy klawiszem F (tryb testowy)	Reveal the map with the F key (test mode)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=fog_reveal_key_f label
 data.ftl	data-setting-fog_reveal_key_f-opt-wlaczone	Włączone	Enabled	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=fog_reveal_key_f opts[0]
 data.ftl	data-setting-fog_reveal_key_f-opt-wylaczone	Wyłączone	Disabled	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=fog_reveal_key_f opts[1]
