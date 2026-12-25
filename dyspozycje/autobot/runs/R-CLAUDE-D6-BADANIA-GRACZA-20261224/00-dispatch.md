@@ -70,3 +70,14 @@ Pełny cargo test engine (--no-fail-fast) RAZ po zmianie w etapie Operatora, CAR
 - PINY WEBA (od wip 36fc9e5e6): nowy pin weba użyty w teście lub narzędziu frontu wymaga wiersza w .github/scripts/web-pins.tsv oraz wpisu w tools/bramki-przed-push.map.json i FRONTEND_CI_PINS (frontend-v2); inaczej CI jest czerwone.
 - CI (od wip 3a3faac48): nowy krok `cargo test` po fmt/Clippy w tym samym jobie musi mieć taki sam warunek `if:` jak pozostałe (strażnik tools/rust-testy-po-lint.mjs).
 - TESTY KLIENTA (od wip efeaf1f8a): zmiana w rust-port/engine uruchamia w CI testy client (ok. 12 min) i view-model. Przed końcem etapu Operatora uruchom raz `cargo +1.100.1 test --locked` w rust-port/client; bramki-przed-push robią to tylko z --pelne.
+
+## DOPISEK, RUNDA 2 (to samo ID)
+Runda 1 zostawiła rdzeń i niedokończone kryteria. BLOCK nie miał blokady zewnętrznej: niedokończona praca to zadanie tej rundy, nie powód do zatrzymania.
+1. K3: generator .mjs uruchamiający kod pinu (playerState.ts, research.ts i zależności; esbuild: /tmp/claude-0/s/681008379446/scratchpad/esb/node_modules/esbuild/lib/main.js, bez kopiowania do repo) i wektory w tests/p6_badania_gracza_vectors/, zakres jak w K3. Oczekiwania pisane ręcznie zostają tylko tam, gdzie web nie ma czystej funkcji (z linią webu).
+2. K2: komenda odczytu get_human_research w moście, na końcu listy: pula, cel, koszt, postęp, tury do końca, plan, technologie ze stanem (zbadana, dostępna, w planie, niedostępna). Bez tekstów po polsku; tylko odczyt, bez zmiany stanu.
+3. K5: po turze gracz zleca komendą budynek ORAZ ulepszenie, których przed badaniem komenda odmawiała z powodu technologii.
+4. K6: zapis, odczyt i dalsza tura dają ten sam stan co bez zapisu, z wyjątkiem jawnego celu (web go nie zapisuje).
+5. K7 i K8: testy cofnięcia badań przy niekompletnej kolejce faz oraz odmowy komend badań w trakcie bitwy oblężniczej.
+6. Kolejność względem badań AI (luka 6 z raportu): przyjęta, bo pule i zbiory są rozłączne. Dodaj jeden test, że zamiana kolejności nie zmienia wyniku tury, albo wskaż miejsce, w którym zmienia.
+7. Pomiar PRZED: wystarczy lista testów, które na bazie nie istnieją lub są czerwone; pełny przebieg bazy nie jest wymagany.
+8. Dołącz świeży wip (git fetch i git merge FETCH_HEAD w tym worktree; tests/suites tylko generatorem), potem jeden pełny test silnika, clippy, fmt, testy klienta i node tools/bramki-przed-push.mjs --base <SHA dołączonego wip>. Rust 1.97.0 nie jest wymagany; obowiązują 1.100.1 i check na 1.88.0.
