@@ -42,3 +42,11 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Zanim zgłosisz pytanie lub DECISION_REQUIRED, sprawdź web (pin 07d2fbd72: git show/git grep gra/src, gra/data). Jeśli web rozstrzyga, zrób jak w webie i zapisz w raporcie plik:linia; pytanie „czy jak w webie” jest zakazane, także w uwagach „decyzja człowieka”. DECISION_REQUIRED tylko, gdy web nie rozstrzyga albo sprawa jest spoza gry (limit rund, uprawnienia, środowisko, zmiana progu). Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK DZIAŁU, RUNDA 2 (2026-12-25): czerwone CI po Final Control r1
+Przebieg 51734268321 (74c46bb18), job 159930149394: krok „Job clock start” pada w 0 s: „An error occurred trying to start process '/usr/bin/bash' with working directory '…/src-tauri'. No such file or directory”. Krok jest przed checkoutem, a job ma `defaults.run.working-directory: src-tauri`, którego wtedy jeszcze nie ma. Testy w ogóle nie ruszyły.
+- P1: krok zegara działa przed checkoutem (jawny istniejący katalog, np. `working-directory: ${{ github.workspace }}`) albo zegar startuje inaczej, z opisem pominiętego czasu.
+- P2: krok podsumowania (`always()`) działa także, gdy checkout, Node lub instalacja padły: brak katalogu, skryptu lub pliku czasów daje jedno zdanie, a nie drugi mylący błąd. continue-on-error zostaje.
+- P3: przejrzyj wszystkie workflow pod kątem kroków `run` przed checkoutem przy domyślnym working-directory, który powstaje dopiero po checkoucie, i dodaj prostą kontrolę tej klasy w istniejącym strażniku tools/ z testem (actionlint tego nie wykrywa). Mutacja: przywrócenie obecnego błędu czerwieni.
+- P4: uruchom lokalnie treść kroków zegara i podsumowania w katalogu bez src-tauri i z nim; wynik w raporcie.
+Allowlista rozszerzona o plik strażnika w tools/ i jego test. Reszta wyniku rundy 1 bez zmian.
