@@ -69,3 +69,10 @@ Dodatkowo: usuń z src-tauri/src/gpu3d/camera.rs nieużywane po tym temacie Marc
 Sprawdź i pokryj testem zachowania łączone: przejście do następnej armii nie następuje przy otwartym panelu miasta (stan mapUi) i przy włączonym trybie budowy, jeśli web tak robi (ustal z pinu: isWorldMapUnitMode, main.ts:6733-6753).
 Kryterium: kryteria rundy 1 i testy obu stron zielone na scalonym drzewie, żaden test nie usunięty ani nie osłabiony, git merge-tree z wip bez konfliktu, komplet bramek (RUSTUP_TOOLCHAIN=1.100.1), KOD-EN kod 0.
 Stopka commita dokładnie jak w poleceniu roli, bez nazwy modelu. Istniejących commitów nie przepisuj.
+
+## DOPISEK, RUNDA 3/5 (2026-12-25): samo scalenie z wip po wejściu D2-52B+41
+Final Control rundy 2: PASS. Na wip weszło najpierw D2-52B+41 (minimapa bitwy), z ustaloną z orkiestratorem kolejnością.
+Zadanie: scal (git merge --no-ff, bez przebazowania) lokalny origin/rust-port-wip/civ3-claude-20261220. Znane konflikty tylko w src-tauri/src/gpu3d/runtime.rs: importy (canvas_of zostaje, MarchPoint nie wraca) oraz sąsiadujące funkcje send_arrived (ten temat) i panels_event (D2-52B: weź jej aktualną postać z wip).
+Sprawdź kolejność zdarzeń w pętli: stan gry, dojście jednostki, panele bitwy; bitwa otwarta w trakcie marszu nadal nie wysyła dojścia, a minimapa bitwy dostaje stan jak przed scaleniem. Brakujący test dopisz.
+Znane czerwone na wip, niezależne od tematu: bridge_contract (6 komend save_slots z D3-42, poprawia D3). Nie naprawiaj; potwierdź, że to jedyna przyczyna.
+Kryterium: kryteria rund 1 i 2 i testy wszystkich stron zielone na scalonym drzewie, żaden test nie usunięty ani nie osłabiony, git merge-tree z wip bez konfliktu, komplet bramek (RUSTUP_TOOLCHAIN=1.100.1), KOD-EN kod 0. Istniejących commitów nie przepisuj. Stopka jak w poleceniu roli, bez nazwy modelu.
