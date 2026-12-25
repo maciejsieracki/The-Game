@@ -125,7 +125,11 @@ export function classifyRun({ code, output }) {
     return adapters.length > 0 ? { status: 'ZIELONA', powod: '' } : notChecked('brak linii adaptera w logu run.sh');
   }
   if (THRESHOLDS.test(output)) {
-    return red('sceny poza progami compare.mjs');
+    // Only a measured failure says "poza progami". The summary line of run.sh also names a scene
+    // that was never measured (a failed render), and the reason must not call that a threshold miss.
+    return MEASURED_FAIL.test(output)
+      ? red('sceny poza progami compare.mjs')
+      : red('run.sh: sceny bez pomiaru (blad renderu) albo z bledna referencja; szczegoly w logu');
   }
   return red(`run.sh zakonczyl sie kodem ${code}`);
 }

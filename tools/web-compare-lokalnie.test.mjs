@@ -120,6 +120,16 @@ test('run: a scene over the thresholds is red, with the reason', () => {
   assert.match(verdict.powod, /progami/);
 });
 
+test('run: the run.sh summary line alone (a scene that never rendered) is red, but not called a threshold miss', () => {
+  const verdict = classifyRun({
+    code: 1,
+    output: 'scene cities: web render failed\nscenes over the thresholds or with a wrong reference: cities',
+  });
+  assert.equal(verdict.status, 'CZERWONA');
+  assert.doesNotMatch(verdict.powod, /progami/);
+  assert.match(verdict.powod, /bez pomiaru/);
+});
+
 test('run: a skipped GPU test (no adapter) is not checked, never red and never green', () => {
   const verdict = classifyRun({ code: 1, output: SKIPPED_OUTPUT });
   assert.equal(verdict.status, 'NIE SPRAWDZONO');
@@ -303,10 +313,13 @@ test('usage: an unknown option is a usage error, and --plan runs nothing', () =>
   });
 });
 
-test('gate map: the web-compare-lokalnie gate names how to get cargo and npm when they are missing', () => {
+test('gate map: the web-compare-lokalnie gate names how to get cargo and npm, per tool, and has no gate-level hint', () => {
   const gate = JSON.parse(readFileSync(GATE_MAP, 'utf8')).bramki['web-compare-lokalnie'];
   assert.ok(gate, 'gate web-compare-lokalnie missing from the map');
   assert.deepEqual(gate.narzedzia, ['cargo', 'npm']);
-  assert.match(gate.podpowiedz ?? '', /brak cargo: .*rustup/);
-  assert.match(gate.podpowiedz ?? '', /brak npm: .*npm/);
+  assert.match(gate.podpowiedziNarzedzi.cargo, /rustup/);
+  assert.match(gate.podpowiedziNarzedzi.npm, /apt-get install -y npm/);
+  // The script prints its own hints (browser, lavapipe, libEGL, pin). A gate-level hint would repeat
+  // them, and it would be printed even when cargo and npm are present (see the runner test in bramki-przed-push.test.mjs).
+  assert.equal(gate.podpowiedz, undefined);
 });

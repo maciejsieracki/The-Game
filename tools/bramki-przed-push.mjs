@@ -442,18 +442,26 @@ export function missingGitObjects(root, shas) {
 }
 
 // ctx: { root, baseSha, cargoTarget(): string }. Returns the gate result.
-// A gate with missing inputs is NOT CHECKED with a hint on what to run (gate.podpowiedz), never green.
+// A gate with missing inputs is NOT CHECKED with a hint on what to run, never green. The hint has two
+// sources: gate.podpowiedz (the inputs of the gate, e.g. node_modules) and gate.podpowiedziNarzedzi
+// (one entry per tool, shown only for a tool that is really missing). A gate whose tools are present
+// gets no tool hint at all.
 export function runGate(gate, ctx) {
   const missingPins = missingGitObjects(ctx.root, gate.wymagaObiektowGit ?? []);
+  const narzedzia = missingTools(gate.narzedzia ?? []);
   const missing = [
-    ...missingTools(gate.narzedzia ?? []).map((t) => `brak narzedzia ${t}`),
+    ...narzedzia.map((t) => `brak narzedzia ${t}`),
     ...(gate.wymagaSciezek ?? []).filter((p) => !existsSync(path.join(ctx.root, p))).map((p) => `brak ${p}`),
     ...(missingPins.length > 0
       ? [`brak obiektow commitow: ${missingPins.map((sha) => sha.slice(0, 9)).join(', ')} (git fetch --no-tags --depth=1 origin <pelny sha>)`]
       : []),
   ];
   if (missing.length > 0) {
-    const hint = gate.podpowiedz ? `; co uruchomic: ${gate.podpowiedz}` : '';
+    const hints = [
+      ...(gate.podpowiedz ? [gate.podpowiedz] : []),
+      ...narzedzia.filter((t) => gate.podpowiedziNarzedzi?.[t]).map((t) => `${t}: ${gate.podpowiedziNarzedzi[t]}`),
+    ];
+    const hint = hints.length > 0 ? `; co uruchomic: ${hints.join('; ')}` : '';
     return { status: 'NIE SPRAWDZONO', powod: `${missing.join(', ')}${hint}`, real: 0, user: 0, sys: 0 };
   }
   const cwd = path.join(ctx.root, gate.katalog ?? '.');
@@ -499,7 +507,8 @@ export function runGate(gate, ctx) {
     // and the hint, never red.
     if (gate.kodNieSprawdzono !== undefined && run.code === gate.kodNieSprawdzono) {
       const reason = lastLineMatching(run.output, /^(error: |nie sprawdzono: )/) ?? lastNonEmptyLine(run.output);
-      const hint = gate.podpowiedz ? `; co uruchomic: ${gate.podpowiedz}` : '';
+      // A program that already names what to run (its own "co uruchomic:") is not given a second one.
+      const hint = gate.podpowiedz && !reason.includes('co uruchomic:') ? `; co uruchomic: ${gate.podpowiedz}` : '';
       return { status: 'NIE SPRAWDZONO', powod: `${reason}${hint}`, ...total };
     }
     if (run.code !== 0) {
