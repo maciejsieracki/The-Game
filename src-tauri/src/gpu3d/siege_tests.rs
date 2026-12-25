@@ -2931,6 +2931,8 @@ fn the_city_panel_over_a_storm_does_not_change_the_minimap() {
                 w.page(&battle, &input).expect("accepted");
             }
             let open = |city: u64| json!({ "borders": false, "cityPanel": city });
+            let arrow =
+                |kind: &str| json!({ "kind": kind, "key": "ArrowLeft", "code": "ArrowLeft" });
             match i {
                 _ if !panel => {}
                 8 => {
@@ -2940,10 +2942,9 @@ fn the_city_panel_over_a_storm_does_not_change_the_minimap() {
                     assert_eq!(w.on_map().1, [OTHER_CITY]);
                 }
                 // The arrow changes the city; the battle does not get it.
-                20 => {
-                    for kind in ["codeDown", "codeUp"] {
-                        w.input(json!({ "kind": kind, "key": "ArrowLeft", "code": "ArrowLeft" }));
-                    }
+                20 => w.input(arrow("codeDown")),
+                22 => {
+                    w.input(arrow("codeUp"));
                     w.main_state(generation, &open(CITY));
                     assert_eq!(w.on_map().1, [CITY]);
                 }
