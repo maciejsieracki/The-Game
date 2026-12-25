@@ -7,6 +7,8 @@
 //! otherwise. Errors never take the game down: a failing init or reload is
 //! logged and the loop stays alive (or ends) without touching the engine.
 
+use std::collections::VecDeque;
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, TryRecvError};
 use std::sync::{Arc, Mutex};
@@ -30,6 +32,7 @@ use super::move_anim::{capture, detect, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::plate_pick::{hover_badge, map_target};
 use super::present::{read_back, PresentOutcome, Presenter, WindowFrame};
+use super::recovery::{self, Attempts, Clock, DeviceWatch, Gpu, Recovered};
 use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
 use super::siege_end::SiegeEndDesk;
 use super::siege_lead::{BattleKey, SiegeInbox, SiegeLead};
@@ -104,6 +107,9 @@ pub struct Autopilot {
     pub out_dir: PathBuf,
 }
 
+/// Makes a new instance and surface of the window (on the main thread).
+pub type Renew = Box<dyn Fn() -> Result<(wgpu::Instance, wgpu::Surface<'static>), String> + Send>;
+
 /// Everything the render thread needs.
 pub struct ThreadArgs {
     pub instance: wgpu::Instance,
@@ -119,6 +125,10 @@ pub struct ThreadArgs {
     pub to_main: Box<dyn Fn(MainEvent) -> bool + Send>,
     /// Tells `main` that a battle has covered or left the map.
     pub battle_to_main: Box<dyn Fn(bool) + Send>,
+    /// A new surface after the graphics card was lost.
+    pub renew: Renew,
+    /// Called once when the 3D view cannot go on, with the reason.
+    pub on_failed: Box<dyn FnOnce(String) + Send>,
     /// Called once when the autopilot finished (the app exits from here).
     pub on_done: Option<Box<dyn FnOnce() + Send>>,
 }
@@ -128,13 +138,34 @@ pub struct ThreadArgs {
 /// # Errors
 ///
 /// When the OS refuses the thread.
-pub fn spawn(args: ThreadArgs) -> std::io::Result<JoinHandle<()>> {
+pub fn spawn(mut args: ThreadArgs) -> std::io::Result<JoinHandle<()>> {
+    let on_failed = std::mem::replace(&mut args.on_failed, Box::new(drop));
+    let stats = Arc::clone(&args.stats);
     std::thread::Builder::new()
         .name("civ-gpu3d".into())
-        .spawn(move || thread_main(args))
+        .spawn(move || run_guarded(&stats, on_failed, || thread_main(args)))
 }
 
-fn log_line(msg: &str) {
+/// Runs the loop; an error or a panic of it ends the 3D view, never the game.
+fn run_guarded(
+    stats: &Arc<Mutex<LoopStats>>,
+    on_failed: impl FnOnce(String),
+    run: impl FnOnce() -> Result<(), String>,
+) {
+    let ended = catch_unwind(AssertUnwindSafe(run))
+        .unwrap_or_else(|panic| Err(recovery::panic_text(panic.as_ref())));
+    with_stats(stats, |s| {
+        s.finished = true;
+        if let Err(e) = &ended {
+            s.last_error = Some(e.clone());
+        }
+    });
+    if let Err(why) = ended {
+        on_failed(why);
+    }
+}
+
+pub(super) fn log_line(msg: &str) {
     log::info!("gpu3d: {msg}");
     eprintln!("gpu3d: {msg}");
 }
@@ -178,12 +209,23 @@ fn init_gpu(
     // (`medium`, `mapRenderStyle.ts:150`); every scene load / quality refresh
     // then applies `preset.antialias` ([`sync_antialias`]).
     // `CIV_GPU3D_MSAA` overrides it for checks.
-    let samples = ctx.set_antialias(msaa_wanted(false, msaa_env_override()));
-    log_line(&format!(
-        "msaa samples={samples} (adapter max {})",
-        ctx.msaa_max
-    ));
+    ctx.set_antialias(msaa_wanted(false, msaa_env_override()));
     Ok((ctx, adapter))
+}
+
+/// The device of `surface` and its swap chain.
+fn open_gpu(
+    instance: &wgpu::Instance,
+    surface: wgpu::Surface<'static>,
+    size: (u32, u32),
+) -> Result<Gpu<Presenter>, String> {
+    let (ctx, adapter) = init_gpu(instance, &surface)?;
+    let watch = DeviceWatch::new(&ctx.device);
+    let out = Presenter::new(&ctx, &adapter, surface, size.0, size.1)?;
+    match watch.lost(&ctx.device) {
+        Some(e) => Err(format!("surface setup: {e}")),
+        None => Ok(Gpu { out, ctx, watch }),
+    }
 }
 
 /// Diagnostic override `CIV_GPU3D_MSAA`: `1`/`true`/`on` forces MSAA on,
@@ -375,6 +417,33 @@ impl WorldDrawList {
 }
 
 impl World {
+    /// Forgets everything that belongs to a lost device; the next
+    /// [`Self::render`] uploads it to the new one from the CPU side.
+    pub(super) fn drop_gpu(&mut self) {
+        self.gpu_cache = GpuFrameCache::new();
+        self.texture = None;
+        self.image = None;
+    }
+
+    /// [`sync_antialias`] of a new device.
+    pub(super) fn sync_antialias(&self, ctx: &mut GpuContext) {
+        sync_antialias(ctx, self.scene.as_ref());
+    }
+
+    /// The loop has failed: the end screen and the panels go away, a siege
+    /// battle ends in the engine and `main` hears of it.
+    fn end_failed_battle(&mut self, engine: &SharedEngine) {
+        let Some(siege) = self.siege.as_mut() else {
+            return;
+        };
+        // No session is newer: whatever battle is shown is over.
+        siege.session_changed(u64::MAX, &mut self.battle);
+        let screen = siege.take_events().into_iter().map(MainEvent::SiegeEnd);
+        self.to_main.extend(screen);
+        let changed = recovery::end_siege(engine).map(MainEvent::state_changed);
+        self.to_main.extend(changed);
+    }
+
     /// Loads (or refreshes) the scene for `generation`. A bad battle setup
     /// does not fail the reload (the world map stays usable): it is returned
     /// as `Ok(Some(error))` for the caller to log.
@@ -1236,15 +1305,23 @@ fn panels_event(siege: &mut SiegeLead) -> Option<MainEvent> {
 
 /// The world while the loop runs. When it is dropped (the loop has ended or a
 /// panic unwinds its thread), the events that still wait go to `main`: nobody
-/// else would send them.
+/// else would send them. After a failure nobody runs its battle either.
 pub(super) struct LastEvents<'a> {
     world: &'a mut World,
+    /// The engine with the battle the loop runs.
+    pub(super) engine: Option<SharedEngine>,
+    pub(super) failed: bool,
     to_main: &'a dyn Fn(MainEvent) -> bool,
 }
 
 impl<'a> LastEvents<'a> {
     pub(super) fn new(world: &'a mut World, to_main: &'a dyn Fn(MainEvent) -> bool) -> Self {
-        Self { world, to_main }
+        Self {
+            world,
+            engine: None,
+            failed: false,
+            to_main,
+        }
     }
 }
 
@@ -1266,6 +1343,11 @@ impl Drop for LastEvents<'_> {
     fn drop(&mut self) {
         let world = &mut *self.world;
         world.arrival.end(&mut world.to_main);
+        if self.failed || std::thread::panicking() {
+            if let Some(engine) = &self.engine {
+                world.end_failed_battle(engine);
+            }
+        }
         if let Some(siege) = world.siege.as_mut() {
             siege.close_panels();
             world.to_main.extend(panels_event(siege));
@@ -1313,8 +1395,17 @@ pub(super) fn tick_frame(
         .release(glide, loading, now, &mut world.to_main);
 }
 
+/// Puts the open GPU into the stats.
+fn note_gpu(stats: &Arc<Mutex<LoopStats>>, gpu: &Gpu<Presenter>) {
+    with_stats(stats, |s| {
+        s.adapter = gpu.ctx.describe();
+        s.surface = gpu.out.describe();
+        s.surface_size = gpu.out.size();
+    });
+}
+
 #[allow(clippy::too_many_lines)]
-fn thread_main(args: ThreadArgs) {
+fn thread_main(args: ThreadArgs) -> Result<(), String> {
     let ThreadArgs {
         instance,
         surface,
@@ -1326,38 +1417,10 @@ fn thread_main(args: ThreadArgs) {
         autopilot,
         to_main,
         battle_to_main,
+        renew,
+        on_failed: _,
         on_done,
     } = args;
-    let (mut ctx, adapter) = match init_gpu(&instance, &surface) {
-        Ok(v) => v,
-        Err(e) => {
-            log_line(&format!("GPU init failed, 3D window stays blank: {e}"));
-            with_stats(&stats, |s| {
-                s.last_error = Some(e);
-                s.finished = true;
-            });
-            return;
-        }
-    };
-    log_line(&format!("adapter: {}", ctx.describe()));
-    let mut presenter = match Presenter::new(&ctx, &adapter, surface, size.0, size.1) {
-        Ok(p) => p,
-        Err(e) => {
-            log_line(&format!("surface setup failed: {e}"));
-            with_stats(&stats, |s| {
-                s.last_error = Some(e);
-                s.finished = true;
-            });
-            return;
-        }
-    };
-    log_line(&format!("surface: {}", presenter.describe()));
-    with_stats(&stats, |s| {
-        s.adapter = ctx.describe();
-        s.surface = presenter.describe();
-        s.surface_size = presenter.size();
-    });
-
     let mut state = LoopState::new(size.0, size.1);
     let mut world = World {
         scene: None,
@@ -1396,15 +1459,61 @@ fn thread_main(args: ThreadArgs) {
             .unwrap_or_default(),
     };
     let mut world = LastEvents::new(&mut world, &to_main);
+    world.engine = Some(Arc::clone(&engine));
     let mut battle_signal = BattleSignal::new(battle_to_main);
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
-    let started = Instant::now();
-    let mut last_tick = Instant::now();
+    let mut clock = Clock::new(Instant::now());
     let mut shown = true;
+    let mut attempts = Attempts::default();
+    let mut backlog = VecDeque::new();
+    let (mut gpu, mut failure) = match open_gpu(&instance, surface, size) {
+        Ok(gpu) => {
+            log_line(&format!("adapter: {}", gpu.ctx.describe()));
+            log_line(&format!("msaa: adapter max {}", gpu.ctx.msaa_max));
+            log_line(&format!("surface: {}", gpu.out.describe()));
+            note_gpu(&stats, &gpu);
+            (Some(gpu), None)
+        }
+        Err(why) => (None, Some(why)),
+    };
+    drop(instance);
     'frames: loop {
+        if let Some(why) = failure.take() {
+            // The window has one swap chain at a time: the old one goes first.
+            drop(gpu.take());
+            let recovered = recovery::recover(
+                &why,
+                (&mut world, &mut state, &mut clock),
+                &mut attempts,
+                (&rx, &mut backlog),
+                |size| {
+                    let (instance, surface) = renew()?;
+                    open_gpu(&instance, surface, size)
+                },
+            );
+            match recovered {
+                Recovered::Ready(new) => {
+                    note_gpu(&stats, &new);
+                    gpu = Some(*new);
+                }
+                Recovered::Closed => break 'frames,
+                Recovered::GaveUp(why) => {
+                    world.failed = true;
+                    return Err(why);
+                }
+            }
+        }
+        let Some(Gpu {
+            out: presenter,
+            ctx,
+            watch,
+        }) = gpu.as_mut()
+        else {
+            return Err("no GPU".to_owned());
+        };
         loop {
-            match rx.try_recv() {
+            match backlog.pop_front().map_or_else(|| rx.try_recv(), Ok) {
                 Ok(cmd) => {
                     handle_cmd(&mut state, &mut world, &mut rig, &engine, cmd, |e| {
                         log_line(&e);
@@ -1425,8 +1534,8 @@ fn thread_main(args: ThreadArgs) {
             &mut world,
             &mut rig,
             (
-                now.duration_since(last_tick).as_secs_f64(),
-                now.duration_since(started).as_secs_f64(),
+                now.duration_since(clock.last_tick).as_secs_f64(),
+                now.duration_since(clock.started).as_secs_f64(),
             ),
             shown,
             &mut |e| {
@@ -1435,7 +1544,7 @@ fn thread_main(args: ThreadArgs) {
             },
         );
         send_to_main(&mut world, &to_main);
-        last_tick = now;
+        clock.last_tick = now;
         let plan = pulse_plan(state.plan(), &world);
         match plan {
             FramePlan::Exit => break 'frames,
@@ -1445,10 +1554,10 @@ fn thread_main(args: ThreadArgs) {
                 &mut rig,
                 &engine,
                 generation,
-                now.duration_since(started).as_secs_f64(),
+                now.duration_since(clock.started).as_secs_f64(),
             ) {
                 Ok(battle_error) => with_stats(&stats, |s| {
-                    if let Some(samples) = sync_antialias(&mut ctx, world.scene.as_ref()) {
+                    if let Some(samples) = sync_antialias(ctx, world.scene.as_ref()) {
                         log_line(&format!("msaa samples={samples} (quality preset)"));
                     }
                     if let Some(e) = battle_error {
@@ -1473,7 +1582,7 @@ fn thread_main(args: ThreadArgs) {
         if matches!(plan, FramePlan::Reload { .. } | FramePlan::Redraw) {
             let window = state.size();
             if presenter.size() != window {
-                presenter.resize(&ctx, window.0, window.1);
+                presenter.resize(ctx, window.0, window.1);
             }
             let target = render_target_size(
                 window,
@@ -1481,7 +1590,7 @@ fn thread_main(args: ThreadArgs) {
                 frame_pixel_ratio(world.scene.as_ref(), rig.scale()),
             );
             let t0 = Instant::now();
-            match world.render(&ctx, target, presenter.frame_mut(), &rig) {
+            match world.render(ctx, target, presenter.frame_mut(), &rig) {
                 Ok(()) => {
                     state.frame_ready();
                     with_stats(&stats, |s| {
@@ -1491,6 +1600,8 @@ fn thread_main(args: ThreadArgs) {
                         s.render_size = target;
                     });
                 }
+                // A lost device is reported once, below.
+                Err(_) if watch.lost(&ctx.device).is_some() => {}
                 Err(e) => {
                     log_line(&format!("render failed: {e}"));
                     with_stats(&stats, |s| s.last_error = Some(e));
@@ -1499,7 +1610,7 @@ fn thread_main(args: ThreadArgs) {
             }
         }
         if plan != FramePlan::Idle {
-            let outcome = presenter.present(&ctx);
+            let outcome = presenter.present(ctx);
             shown = matches!(outcome, PresentOutcome::Presented);
             match outcome {
                 PresentOutcome::Presented => {
@@ -1511,16 +1622,22 @@ fn thread_main(args: ThreadArgs) {
                 PresentOutcome::Skipped(why) => {
                     with_stats(&stats, |s| {
                         s.frames_skipped += 1;
-                        if s.frames_skipped <= 5 {
+                        if s.frames_skipped <= 5 && watch.lost(&ctx.device).is_none() {
                             log_line(&format!("present skipped: {why}"));
                         }
                     });
                 }
             }
         }
+        failure = watch
+            .lost(&ctx.device)
+            .or_else(|| presenter.lost().map(str::to_owned));
+        if failure.is_some() {
+            continue;
+        }
         if let Some(pilot) = &autopilot {
             if autopilot_frames >= pilot.frames {
-                finish_autopilot(pilot, world.last_image(&ctx), &stats, started);
+                finish_autopilot(pilot, world.last_image(ctx), &stats, clock.started);
                 break 'frames;
             }
         }
@@ -1530,15 +1647,14 @@ fn thread_main(args: ThreadArgs) {
         }
     }
     drop(world);
-    with_stats(&stats, |s| s.finished = true);
     log_line("render loop ended, GPU resources released");
-    drop(presenter);
-    drop(ctx);
+    drop(gpu);
     if autopilot.is_some() {
         if let Some(done) = on_done {
             done();
         }
     }
+    Ok(())
 }
 
 /// Writes the last offscreen frame and the stats of an autopilot run.
@@ -1600,6 +1716,25 @@ mod tests {
         assert_eq!(parse_msaa_override("0"), Some(false));
         assert_eq!(parse_msaa_override(""), None);
         assert_eq!(parse_msaa_override("auto"), None);
+    }
+
+    /// R-CLAUDE-R3D-D2-AWARIA-GPU-20261225: an error and a panic of the loop
+    /// are told once with the reason; a normal end is not a failure.
+    #[test]
+    fn a_failed_loop_is_reported_once() {
+        let run = |body: fn() -> Result<(), String>| {
+            let stats = Arc::new(Mutex::new(LoopStats::default()));
+            let mut told = Vec::new();
+            run_guarded(&stats, |why| told.push(why), body);
+            let stats = stats.lock().expect("stats").clone();
+            assert!(stats.finished);
+            assert_eq!(stats.last_error.as_ref(), told.first());
+            told
+        };
+        assert_eq!(run(|| Ok(())), [""; 0]);
+        assert_eq!(run(|| Err("no adapter".into())), ["no adapter"]);
+        let told = run(|| panic!("boom {}", 1));
+        assert_eq!(told, ["render thread panicked: boom 1"]);
     }
 
     #[test]

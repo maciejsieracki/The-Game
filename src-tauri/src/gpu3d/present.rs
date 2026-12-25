@@ -385,11 +385,26 @@ impl WindowFrame {
     }
 }
 
+/// Lost frames in a row after which the surface itself is given up.
+const MAX_LOST_IN_ROW: u32 = 3;
+
+/// Lost surface frames in a row: configuring the same surface again did not
+/// help, a new surface and device are needed.
+#[derive(Debug, Clone, Copy, Default)]
+struct LostFrames(u32);
+
+impl LostFrames {
+    const fn dead(self) -> bool {
+        self.0 >= MAX_LOST_IN_ROW
+    }
+}
+
 /// A configured window surface plus the frame it shows.
 pub struct Presenter {
     surface: wgpu::Surface<'static>,
     config: wgpu::SurfaceConfiguration,
     frame: WindowFrame,
+    lost: LostFrames,
 }
 
 impl Presenter {
@@ -424,6 +439,7 @@ impl Presenter {
             surface,
             config,
             frame,
+            lost: LostFrames::default(),
         })
     }
 
@@ -462,6 +478,16 @@ impl Presenter {
         &mut self.frame
     }
 
+    /// Why this surface cannot show anything any more; `None` = it can.
+    #[must_use]
+    pub const fn lost(&self) -> Option<&'static str> {
+        if self.lost.dead() {
+            Some("surface lost")
+        } else {
+            None
+        }
+    }
+
     /// Draws the frame into the next swap-chain texture and presents it.
     pub fn present(&mut self, ctx: &GpuContext) -> PresentOutcome {
         if self.frame.texture().is_none() {
@@ -470,14 +496,20 @@ impl Presenter {
         let target = match self.surface.get_current_texture() {
             wgpu::CurrentSurfaceTexture::Success(t)
             | wgpu::CurrentSurfaceTexture::Suboptimal(t) => t,
-            wgpu::CurrentSurfaceTexture::Outdated | wgpu::CurrentSurfaceTexture::Lost => {
+            wgpu::CurrentSurfaceTexture::Lost => {
+                self.lost.0 += 1;
                 self.surface.configure(&ctx.device, &self.config);
-                return PresentOutcome::Skipped("surface outdated or lost (reconfigured)");
+                return PresentOutcome::Skipped("surface lost (reconfigured)");
+            }
+            wgpu::CurrentSurfaceTexture::Outdated => {
+                self.surface.configure(&ctx.device, &self.config);
+                return PresentOutcome::Skipped("surface outdated (reconfigured)");
             }
             wgpu::CurrentSurfaceTexture::Timeout => return PresentOutcome::Skipped("timeout"),
             wgpu::CurrentSurfaceTexture::Occluded => return PresentOutcome::Skipped("occluded"),
             _ => return PresentOutcome::Skipped("other get_current_texture status"),
         };
+        self.lost = LostFrames::default();
         self.frame.draw(ctx, &target.texture);
         ctx.queue.present(target);
         PresentOutcome::Presented
@@ -545,6 +577,12 @@ mod tests {
             height,
             data,
         }
+    }
+
+    #[test]
+    fn a_surface_lost_again_and_again_is_dead() {
+        let dead: Vec<bool> = (0..5).map(|n| LostFrames(n).dead()).collect();
+        assert_eq!(dead, [false, false, false, true, true]);
     }
 
     #[test]
