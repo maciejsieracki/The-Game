@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createI18n } from '../../src/i18n/core.ts';
 import { localeSources } from '../../src/i18n/testTranslator.mjs';
+import { k4DomText } from './k4-dom-expand.mjs';
 
 const sources = localeSources();
 const translatorFor = (lang) => {
@@ -97,6 +98,18 @@ test('T3: cityAttackChoice.ts composes the garrison with one key holding the num
 test('T4: PL difficulty label and tree-refresh error use Polish diacritics', () => {
   assert.equal(pl('ng-sum-easy'), 'Łatwy'); // i18n-allow: PL locale value under test (web ui-params.json:88, owner decision R2)
   assert.equal(pl('spr-nie-udalo-sie-odswiezyc'), 'Nie udało się odświeżyć drzewka. Zamknij i otwórz ponownie.'); // i18n-allow: PL locale value under test (owner decision R2, diacritics)
+});
+
+// T4 in the harness DOM (R-CLAUDE-D5-I18N-RESZTKI-PO-46-20261225, runda 3): the replacement of ng-sum-easy is not applied to the DOM,
+// so the difficulty selector keeps "Łatwy" as the web does (run-repin-ui3b: 16 false differences before this change).
+test('T4 (harness DOM): the difficulty selector label "Łatwy" is not replaced by K4; the entry is marked domK4 false with the reason', () => {
+  const selector = '<div class="sctl"><button class="arr">‹</button><div class="sv">Łatwy</div><button class="arr">›</button></div>'; // i18n-allow: PL selector label under test (web ui-params.json:88)
+  assert.equal(k4DomText(selector), selector);
+  const entry = JSON.parse(source('tools/i18n-web-divergence.json')).entries.find((e) => e.key === 'ng-sum-easy');
+  assert.equal(entry.domK4, false);
+  assert.match(entry.reason, /domK4 false/);
+  assert.match(entry.reason, /newGameFlow\.ts:2250/);
+  assert.match(entry.reason, /selektora trudności/);
 });
 
 // T5: seven EN texts, each judged on the composed result (R3).
