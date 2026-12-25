@@ -52,3 +52,8 @@ Sprawdzanie drugiej strony scalenia jest TYLKO lokalne i włącza je osobna flag
 - Test B7 mapy (te same flagi co CI) dopuszcza tę jedną różnicę jawnie, z powodem w `rozbieznosci`.
 - Naprawa F1 z testem regresji i powtórzone L5 na aktualnym wip z co najmniej 3 gałęziami -fc są obowiązkowe. Porównanie „bez flagi = baza” pokaż na co najmniej 3 prawdziwych scaleniach z historii wip.
 Praca idzie dalej jako runda 3 z 5, to samo ID; nie zgłaszaj tej sprawy ponownie jako DECISION_REQUIRED.
+
+## DOPISEK DZIAŁU PO FINAL CONTROL R4 (2026-12-25): wyjątek N1 przyjęty (decyzja techniczna działu)
+Zwykły commit na gałęzi o nazwie wip (rust-port-wip/civ3-*): linie już wypchnięte na tę gałąź nie są lokalnie liczone drugi raz. Powód: sprawdził je push tej gałęzi, a CI przy kolejnym pushu też liczy tylko nowe commity. Gałęzi działów (claude-d…) to nie dotyczy.
+Sprawdzone przez dział na repo tymczasowym: nowa gałąź civ3-* z polskim komentarzem w wywołaniu CI (baza zerowa, ref gałęzi równy HEAD) daje kod 1 na bazie 0e5c01ce7 i na c981cff76.
+Zarzut 4: tabela L5 z 24-obrona-r4.md zgadza się z pomiarem Final Control (29, 11, 2, 0 trafień). FC uznał wszystkie punkty techniczne za spełnione; otwarta była tylko ta decyzja, więc rundy 5 nie ma.
