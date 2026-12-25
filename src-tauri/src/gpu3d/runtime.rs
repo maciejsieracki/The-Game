@@ -68,7 +68,8 @@ pub struct LoopStats {
     /// Surface size in physical pixels.
     pub surface_size: (u32, u32),
     /// Size of the offscreen frame (drawing buffer): CSS size x pixel ratio
-    /// (`renderer.setPixelRatio` + `setSize`), R-CLAUDE-R3D-RESIZE-OKNA.
+    /// of the map or the battle (`renderer.setPixelRatio` + `setSize`),
+    /// R-CLAUDE-R3D-RESIZE-OKNA.
     pub render_size: (u32, u32),
     /// Last error (reload / render), if any.
     pub last_error: Option<String>,
@@ -218,12 +219,13 @@ fn sync_antialias(ctx: &mut GpuContext, scene: Option<&SessionScene>) -> Option<
     (after != before).then_some(after)
 }
 
-/// Pixel ratio of a frame (`renderer.setPixelRatio(Math.min(devicePixelRatio,
+/// Pixel ratio of a frame of the map (`renderer.setPixelRatio(Math.min(devicePixelRatio,
 /// preset.pixelRatioMax))`, `scene.ts:1630`, and after a zoom LOD change
 /// `effectivePixelRatio(preset.pixelRatioMax, zoomFlags.pixelRatioMul)`,
 /// `scene.ts:3243` @ `07d2fbd72`): see [`SessionScene::pixel_ratio`];
 /// before a scene exists the device ratio itself (the drawing buffer
-/// equals the physical window).
+/// equals the physical window). A battle has its own:
+/// [`BattleOverlay::pixel_ratio`].
 fn frame_pixel_ratio(scene: Option<&SessionScene>, device_pixel_ratio: f64) -> f64 {
     match scene {
         Some(scene) => scene.pixel_ratio(device_pixel_ratio),
@@ -514,6 +516,38 @@ impl World {
             self.move_units = None;
         }
         Ok(())
+    }
+
+    /// Drawing-buffer size of the next frame in a window of `window` physical
+    /// pixels. The map takes the zoom of its camera now, as in the web, where
+    /// `setZoomLod` runs before the frame is drawn (`main.ts:44285-44289`):
+    /// the camera may have moved under a battle.
+    fn frame_size(&mut self, window: (u32, u32), rig: &CameraRig) -> (u32, u32) {
+        let scale = rig.scale();
+        let ratio = self.battle.pixel_ratio(scale).unwrap_or_else(|| {
+            if let (Some(scene), Some(focus), Some(controller)) =
+                (self.scene.as_mut(), rig.focus_state(), rig.controller())
+            {
+                let (near, far) = controller.dist_limits();
+                scene.set_zoom_flags(&zoom_flags_at(focus.dist, near, far));
+            }
+            frame_pixel_ratio(self.scene.as_ref(), scale)
+        });
+        render_target_size(window, scale, ratio)
+    }
+
+    /// One redraw of the window: [`Self::render`] at [`Self::frame_size`],
+    /// which it returns.
+    fn draw_window(
+        &mut self,
+        ctx: &GpuContext,
+        window: (u32, u32),
+        out: &mut WindowFrame,
+        rig: &CameraRig,
+    ) -> Result<(u32, u32), String> {
+        let size = self.frame_size(window, rig);
+        self.render(ctx, size, out, rig)?;
+        Ok(size)
     }
 
     /// Renders the next frame and hands it to `out`. The rendered texture
@@ -986,18 +1020,21 @@ pub(crate) fn test_open_battle(world: &mut World, battle: &civ_view_model::Battl
     assert_eq!(world.battle.sync(Some(battle)), Ok(true));
 }
 
-/// Routes one command: window inputs (and resizes) go to the camera rig,
-/// everything goes to the loop state; a camera move marks a redraw. With a
-/// battle or the choice "city or unit?" over the map (`covered`, web
-/// `main.ts:6742`, `:6748`) presses and the wheel are dropped, a drag begun
-/// before goes on until its release and keys are only
-/// remembered ([`world_input_allowed`]); the battle also stops
-/// [`tick_camera`], under the choice the keys pan (`main.ts:44285`).
+/// Routes one command to the camera of the map and the loop state: window
+/// inputs and resizes go to the camera rig, every command to the loop state; a
+/// camera move or a new DPI marks a redraw. With a battle or the choice "city
+/// or unit?" over the map (`covered`, web `main.ts:6742`, `:6748`) the rig gets
+/// no press and no wheel, a drag begun before goes on until its release and a
+/// key only marks itself held ([`world_input_allowed`]): a battle stops
+/// [`tick_camera`] too, under the choice the held keys pan (`main.ts:44285`).
+/// What a battle or a click does with the input is not decided here but in
+/// [`map_input`], which [`handle_cmd`] calls next.
 pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, covered: bool) {
     let scale_before = rig.scale();
     let moved = match &cmd {
-        // A new DPI changes the drawing buffer (pixel ratio) even when the
-        // camera stays: redraw (web `setPixelRatio` + `setSize`).
+        // A new DPI changes the drawing buffer even when the camera stays:
+        // redraw. The map gets a new pixel ratio, a battle only a new CSS size
+        // ([`World::frame_size`]).
         LoopCmd::Input(input @ WindowInput::ScaleFactor { .. }) => {
             rig.apply(input);
             rig.scale() != scale_before
@@ -1156,8 +1193,8 @@ pub(super) fn test_close_scene(world: &mut World) {
     world.scene = None;
 }
 
-/// The drawing part of one redraw of `thread_main` (drawing-buffer size, then
-/// [`World::render`]) for a window without a surface; returns the size.
+/// The drawing part of one redraw of `thread_main` ([`World::draw_window`])
+/// for a window without a surface; returns the size.
 #[cfg(test)]
 pub(super) fn test_render_window(
     world: &mut World,
@@ -1165,10 +1202,7 @@ pub(super) fn test_render_window(
     (window, out): ((u32, u32), &mut WindowFrame),
     rig: &CameraRig,
 ) -> Result<(u32, u32), String> {
-    let ratio = frame_pixel_ratio(world.scene.as_ref(), rig.scale());
-    let size = render_target_size(window, rig.scale(), ratio);
-    world.render(ctx, size, out, rig)?;
-    Ok(size)
+    world.draw_window(ctx, window, out, rig)
 }
 
 /// One frame of continuous camera pan (held keys) lasting `dt` seconds;
@@ -1295,6 +1329,8 @@ pub(super) fn tick_frame(
     }
     if world.battle.is_open() {
         world.cancel_city_pick();
+        // A battle that opens in a minimised window is drawn only later.
+        world.battle.pixel_ratio(rig.scale());
     }
     tick_battle_camera(state, &mut world.battle, rig, shown);
     if let Some(scene) = world.scene.as_mut() {
@@ -1469,14 +1505,9 @@ fn thread_main(args: ThreadArgs) {
             if presenter.size() != window {
                 presenter.resize(&ctx, window.0, window.1);
             }
-            let target = render_target_size(
-                window,
-                rig.scale(),
-                frame_pixel_ratio(world.scene.as_ref(), rig.scale()),
-            );
             let t0 = Instant::now();
-            match world.render(&ctx, target, presenter.frame_mut(), &rig) {
-                Ok(()) => {
+            match world.draw_window(&ctx, window, presenter.frame_mut(), &rig) {
+                Ok(target) => {
                     state.frame_ready();
                     with_stats(&stats, |s| {
                         s.renders += 1;

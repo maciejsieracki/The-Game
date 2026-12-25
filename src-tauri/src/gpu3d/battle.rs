@@ -89,6 +89,8 @@ pub struct ActiveBattle {
     pub engine_now: Option<f64>,
     /// `barsVisible` (`battleScene.ts:2584`).
     pub bars_visible: bool,
+    /// [`BattleOverlay::pixel_ratio`], once it is known.
+    pixel_ratio: Option<f64>,
 }
 
 impl ActiveBattle {
@@ -177,6 +179,7 @@ impl BattleOverlay {
             camera_control,
             engine_now,
             bars_visible: true,
+            pixel_ratio: None,
         });
         Ok(())
     }
@@ -348,6 +351,18 @@ impl BattleOverlay {
             a.clock.set_speed_idx(idx, clamp);
             a.playback.set_frame_ms(a.clock.frame_ms());
         }
+    }
+
+    /// Pixel ratio of the shown battle (`None` = no battle): that of the
+    /// screen, `device_pixel_ratio`, without the limit and the zoom of the map.
+    /// The first call of a battle fixes it, like the constructor of the web
+    /// (`this.renderer.setPixelRatio(window.devicePixelRatio)`,
+    /// `battleScene.ts:3414`): a later resize calls only `setSize`
+    /// (`_syncRendererSize`, `:9296-9307`), so a window on another screen
+    /// keeps the ratio until the next battle.
+    pub fn pixel_ratio(&mut self, device_pixel_ratio: f64) -> Option<f64> {
+        let a = self.active.as_mut()?;
+        Some(*a.pixel_ratio.get_or_insert(device_pixel_ratio))
     }
 
     /// `isBattleSceneOpen()`.

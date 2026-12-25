@@ -30,8 +30,8 @@ use super::map_ui_tests::{new_game, send, state as map_ui};
 use super::pacing::{FramePlan, LoopCmd, LoopState};
 use super::present::{WindowFrame, TEST_WINDOW_USAGES};
 use super::runtime::{
-    handle_cmd, test_battle, test_reload_world, test_render, test_scene, test_scene_mut,
-    test_siege, test_to_main, test_world, tick_frame, LastEvents, LoopStats, World,
+    handle_cmd, test_battle, test_reload_world, test_render, test_render_window, test_scene,
+    test_scene_mut, test_siege, test_to_main, test_world, tick_frame, LastEvents, LoopStats, World,
 };
 use super::scene::{initial_zoom_flags, SessionScene};
 use super::siege_end::{self, SiegeEndDesk};
@@ -491,6 +491,15 @@ impl Screen {
         }
     }
 
+    /// One redraw of `thread_main`: the size of the texture that goes to the
+    /// screen.
+    fn drawn_size(&mut self, w: &mut Window) -> (u32, u32) {
+        let out = (w.state.size(), &mut self.out);
+        test_render_window(&mut w.world, &self.ctx, out, &w.rig).expect("render");
+        let texture = self.out.texture().expect("a frame");
+        (texture.width(), texture.height())
+    }
+
     fn picture(&mut self, w: &mut Window, name: &str) -> RgbaImage {
         let size = w.state.size();
         let image = test_render(&mut w.world, &self.ctx, size, &mut self.out, &w.rig);
@@ -612,6 +621,72 @@ fn storm_with_a_catapult_runs_from_the_start_to_the_map() {
         k,
         BattleActionKindDto::Boulder { .. }
     )));
+}
+
+/// `renderer.setPixelRatio(window.devicePixelRatio)` in the constructor of the
+/// battle (`battleScene.ts:3414` @ `07d2fbd72`) and only `setSize` after it
+/// (`_syncRendererSize`, `:9296-9307`): the map under the battle does not
+/// matter, a new scale of the screen waits for the next battle.
+#[test]
+fn a_storm_over_a_distant_map_is_drawn_at_the_scale_of_the_screen() {
+    let Some(mut screen) = Screen::new() else {
+        return;
+    };
+    let mut w = Window::new(ram_and_towers());
+    w.main = MainWindow::Shows;
+    let page = |w: &mut Window, (width, height): (u32, u32), scale: f64| {
+        w.cmd(LoopCmd::Input(WindowInput::ScaleFactor { scale }));
+        w.cmd(LoopCmd::Resize { width, height });
+    };
+    page(&mut w, (480, 300), 1.5);
+    let far = w.rig.controller().expect("camera").dist_limits().1;
+    let at = json!({ "kind": "focusHex", "q": 5, "r": 5, "dist": far });
+    w.input_from(UI_WINDOW_LABEL, at);
+    let mut seen = Vec::new();
+    let mut check = |w: &mut Window, what: &'static str, want: (u32, u32)| {
+        seen.push((what, screen.drawn_size(w), want));
+    };
+    w.frame(16.0);
+    // 320 x 200 CSS px times `Math.max(0.75, 2 * 0.35)` (`zoomLod.ts:117-120`).
+    check(&mut w, "map before", (240, 150));
+    w.ui(START);
+    w.frame(16.0);
+    assert!(w.open());
+    check(&mut w, "first frame of the battle", (480, 300));
+    for _ in 0..30 {
+        w.frame(16.7);
+    }
+    check(&mut w, "battle", (480, 300));
+    page(&mut w, (450, 360), 1.5);
+    assert_eq!(w.frame(16.7), FramePlan::Redraw);
+    check(&mut w, "battle, other size", (450, 360));
+    // 225 x 180 CSS px, still times 1.5.
+    page(&mut w, (450, 360), 2.0);
+    assert_eq!(w.frame(16.7), FramePlan::Redraw);
+    check(&mut w, "battle, other scale", (337, 270));
+    page(&mut w, (480, 300), 1.5);
+    w.ui(EngineCommand::SkipSiegeBattle);
+    for _ in 0..40 {
+        w.frame(100.0);
+    }
+    assert!(w.open() && w.last_frame().finished);
+    check(&mut w, "end screen", (480, 300));
+    w.close_screen();
+    w.play_out();
+    check(&mut w, "map after", (240, 150));
+    // The next battle takes the scale the screen has when it opens.
+    page(&mut w, (480, 300), 2.0);
+    let next = super::battle::tests::setup(civ_view_model::BattleSide::Atk);
+    test_battle(&mut w.world).sync(Some(&next)).expect("battle");
+    w.frame(16.7);
+    // It opened at scale 2, though nothing was drawn yet.
+    page(&mut w, (160, 100), 1.0);
+    check(&mut w, "next battle", (320, 200));
+    for (what, got, want) in &seen {
+        eprintln!("| {what} | {got:?} | {want:?} |");
+    }
+    assert_eq!(w.errors, Vec::<String>::new());
+    assert!(seen.iter().all(|(_, got, want)| got == want), "{seen:?}");
 }
 
 /// `SkipSiegeBattle` of the UI in the middle, also while paused.

@@ -418,8 +418,11 @@ fn focus_map3d<R: Runtime>(app: AppHandle<R>) -> Result<MapViewStatus, settings:
     Ok(status)
 }
 
-/// Pointer/wheel/key input of the 3D window. Tauri sets `webview` to the
-/// real sender, so only the `map3d` window steers the camera.
+/// Input of the 3D window. Tauri sets `webview` to the real sender: `map3d`
+/// sends its pointer, wheel and keys; `main` sends camera focus requests, the
+/// keys of the cameras and of a battle, Escape, the interface state of the map
+/// and the answers about its own dialogs; the rest is refused
+/// (`gpu3d::accept_input`).
 #[tauri::command]
 fn gpu3d_input<R: Runtime>(
     app: AppHandle<R>,

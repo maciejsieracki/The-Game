@@ -332,7 +332,9 @@ const SCALES: [Step; 5] = [
 ];
 
 /// Sizes, DPI scales and zooms together, for the battle: one battle frame
-/// uploads about 10 800 meshes again and takes a second here.
+/// uploads about 10 800 meshes again and takes a second here. A battle opened
+/// at scale 1 gets the drawing buffer of the window at scale 1 and a smaller
+/// one at the others.
 const MIXED: [Step; 5] = [
     step(320, 180, 1.0, 0.1),
     step(200, 200, 1.5, 0.3),
@@ -481,28 +483,36 @@ impl Window {
 
     /// The loop work of one window state: camera events, swap chain, the
     /// frame, then two presents (the second one repeats an unchanged frame).
-    fn show(&mut self, step: Step) {
+    fn show(&mut self, step: Step) -> (u32, u32) {
         let (width, height) = step.window;
         self.rig
             .apply(&WindowInput::ScaleFactor { scale: step.scale });
         self.rig.apply(&WindowInput::Resize { width, height });
-        let (near, far) = self.rig.controller().expect("camera").dist_limits();
-        self.rig.apply(&WindowInput::FocusHex {
-            q: self.city.0,
-            r: self.city.1,
-            dist: Some(near + (far - near) * step.zoom),
-        });
+        let (near, far) = self.zoom_to(step.zoom);
         self.screen.resize(&self.gpu.ctx, step.window);
         if self.in_battle {
-            // The zoom level stays as it was when the battle opened, so the
-            // battle is opened again at the zoom of this step.
+            // Opened on a screen of scale 1, then moved to one of this step,
+            // over a map at the zoom of this step.
             test_battle(&mut self.world).sync(None).expect("close");
             let zoom = zoom_flags_at(near + (far - near) * step.zoom, near, far);
             test_scene_mut(&mut self.world).set_zoom_flags(&zoom);
             test_open_battle(&mut self.world, &battle());
+            test_battle(&mut self.world).pixel_ratio(1.0);
         }
         let target = self.frame();
         self.targets.insert(target);
+        target
+    }
+
+    /// Moves the map camera; returns the limits of its distance.
+    fn zoom_to(&mut self, zoom: f64) -> (f64, f64) {
+        let (near, far) = self.rig.controller().expect("camera").dist_limits();
+        self.rig.apply(&WindowInput::FocusHex {
+            q: self.city.0,
+            r: self.city.1,
+            dist: Some(near + (far - near) * zoom),
+        });
+        (near, far)
     }
 
     fn frame(&mut self) -> (u32, u32) {
@@ -510,6 +520,8 @@ impl Window {
         let out = (self.screen.size(), &mut self.screen.frame);
         let target = test_render_window(&mut self.world, ctx, out, &self.rig)
             .unwrap_or_else(|e| panic!("render: {e}"));
+        let texture = self.screen.frame.texture().expect("a frame");
+        assert_eq!((texture.width(), texture.height()), target);
         self.screen.present(ctx);
         self.screen.present(ctx);
         target
@@ -634,7 +646,7 @@ fn battle_changes(path: PresentPath, map: bool) {
 }
 
 /// Both frame paths: the copy needs a drawing buffer of the window size, the
-/// smaller ones of [`MIXED`] are blitted.
+/// smaller ones at the other scales of [`MIXED`] are blitted.
 ///
 /// Nearly all of its time is the 20 battle frames, 1.3 s each on llvmpipe.
 #[test]
@@ -649,6 +661,102 @@ fn battle_window_changes_free_gpu_resources() {
 fn battle_over_a_drawn_map_changes_free_gpu_resources() {
     for path in PATHS {
         battle_changes(path, true);
+    }
+}
+
+/// Drawing-buffer size of `step` in the web at `pixel_ratio`.
+fn web_size(step: Step, pixel_ratio: f64) -> (u32, u32) {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let side = |px: u32| (f64::from(px) / step.scale * pixel_ratio) as u32;
+    (side(step.window.0), side(step.window.1))
+}
+
+/// Battle: `devicePixelRatio` (`battleScene.ts:3414` @ `07d2fbd72`). Map:
+/// `effectivePixelRatio(2, 1)` near and `(2, 0.35)` far (`zoomLod.ts:117-120`,
+/// preset `medium`), also in the first frame after a battle under which the
+/// camera of the map went elsewhere (`focusAt`).
+#[test]
+fn a_battle_has_the_pixel_ratio_of_the_screen_and_the_map_its_own() {
+    let test = "battle pixel ratio";
+    let quality = QualityTier::Medium;
+    let Some(mut win) = Window::new(test, PresentPath::GpuCopy, quality, Map::Smallest) else {
+        return;
+    };
+    let mut wrong = Vec::new();
+    for scale in [1.0, 1.5, 2.0] {
+        for (zoom, ratio, other, other_ratio) in [(0.0, scale, 1.0, 0.75), (1.0, 0.75, 0.0, scale)]
+        {
+            let state = step(240, 144, scale, zoom);
+            let before = win.show(state);
+            test_open_battle(&mut win.world, &battle());
+            let in_battle = win.frame();
+            win.zoom_to(other);
+            test_battle(&mut win.world).sync(None).expect("close");
+            let after = win.frame();
+            let got = [before, in_battle, after];
+            let want = [ratio, scale, other_ratio].map(|r| web_size(state, r));
+            report(&format!("| {scale} | {zoom} | {got:?} | {want:?} |"));
+            if got != want {
+                wrong.push((scale, zoom, got, want));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:?}");
+}
+
+/// A battle after a battle: map, battle, map, battle.
+#[test]
+fn turns_of_map_and_battle_free_gpu_resources() {
+    let (path, quality) = (PresentPath::GpuBlit, QualityTier::High);
+    let Some(mut win) = Window::new("turns leak", path, quality, Map::Smallest) else {
+        return;
+    };
+    let mut seen: Vec<[Live; 2]> = Vec::new();
+    for turn in 0..6 {
+        win.show(step(300, 180, 1.5, 0.95));
+        let map = win.gpu.live();
+        test_open_battle(&mut win.world, &battle());
+        win.frame();
+        let in_battle = win.gpu.live();
+        test_battle(&mut win.world).sync(None).expect("close");
+        report(&format!("turn {turn}: {map:?} {in_battle:?}"));
+        if turn >= 2 {
+            for (now, base) in [(&map, &seen[1][0]), (&in_battle, &seen[1][1])] {
+                let diff = now.differences(base, win.gpu.is_cpu());
+                assert!(diff.is_empty(), "turn {turn}: {diff:?}");
+            }
+        }
+        seen.push([map, in_battle]);
+    }
+}
+
+/// Cost of a battle frame over a distant map: the drawing buffer the map has
+/// there and the one of the battle, in turns (`--ignored --nocapture`).
+#[test]
+#[ignore = "measurement"]
+fn perf_battle_frame_over_a_distant_map() {
+    let ctx = GpuContext::new_headless().expect("adapter");
+    report(&ctx.describe());
+    let mut overlay = super::battle::BattleOverlay::new();
+    overlay.sync(Some(&battle())).expect("battle");
+    for scale in [1.0, 1.5, 2.0] {
+        let state = step(1920, 1080, scale, 1.0);
+        let sizes = [0.75, scale].map(|ratio| web_size(state, ratio));
+        let mut ms = [Vec::new(), Vec::new()];
+        for _ in 0..15 {
+            for (ms, (w, h)) in ms.iter_mut().zip(sizes) {
+                let t0 = std::time::Instant::now();
+                let texture = overlay.render_texture(&ctx, w, h).expect("a battle");
+                let _ = ctx.device.poll(wgpu::PollType::wait_indefinitely());
+                ms.push(t0.elapsed().as_secs_f64() * 1e3);
+                drop(texture.expect("render"));
+            }
+        }
+        let median = ms.map(|mut ms| {
+            ms.sort_by(f64::total_cmp);
+            ms[ms.len() / 2]
+        });
+        report(&format!("| {scale} | {sizes:?} | {median:.1?} ms |"));
     }
 }
 
