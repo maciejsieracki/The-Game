@@ -71,3 +71,9 @@ Część silnika z 03e040ccc zostaje; zmieniaj ją tylko, gdy wymaga tego fronte
 3. Mutacja frontendowa (brak obniżenia wartości z preferencji) oraz mutacja klucza pamięci podręcznej czerwienią testy; cofnięte przez kopię pliku.
 4. KOD-EN (blokuje CI): komentarze, nazwy funkcji testów i identyfikatory po angielsku; dane gry z dopiskiem `i18n-allow: <powód>`. Przetłumacz polskie nazwy z rundy 1 (testy d4_limity_*, PROG_ZAPAS, pola pomiar/tabela w JSON i podobne). Kontrola z katalogu worktree, ma dać 0 trafień: node tools/i18n/check-new-code-en.mjs --mode error --base 0000000000000000000000000000000000000000 --fallback-base origin/main --base-candidate 'refs/remotes/origin/rust-port-wip/civ3-*' --push
 5. Bramki na RUSTUP_TOOLCHAIN=1.100.1 (nie zmieniaj rustup default): testy silnika z dispatchu, bridge_contract, fmt, clippy; frontend: npm ci, npm run check, typecheck, wszystkie *.test.mjs, harness kreatora; na końcu node tools/bramki-przed-push.mjs --pelne --cel-cargo <prywatny target>. Kod 2 (niesprawdzone) opisz z powodem.
+
+## DOPISEK KIEROWNIKA DZIAŁU 2026-12-25 (po BLOCK Operatora w rundzie 2)
+- Allowlista rozszerzona o src-tauri/frontend-v2/tools/verify-repin-ui3-copies.test.mjs, wyłącznie liczby w oczekiwanych komunikatach M4 i M8 (commit 7b9b2e357). Wynikają z liczby wpisów onlyPort po dodaniu kodu limitów; siła asercji bez zmian.
+- Pełny przebieg bramki --pelne wykona kierownik po dołączeniu aktualnego wip, przed -fc. Ocena w tej rundzie nie wymaga go: wystarczą bramki z dispatchu i z punktu 5 rundy 2 bez --pelne. Przerwany przebieg Operatora nie jest dowodem.
+- Kryterium 6 wolno spełnić harnessem run-newgame-rust-path (dispatch: „albo”). Kryterium 7: harness bez limitów po stronie portu nie pokazuje różnic, więc brak nowych wpisów jest poprawny; ocenić, czy raport mówi to wprost.
+- Obieg: ta sama runda 2, dalej Evaluator.
