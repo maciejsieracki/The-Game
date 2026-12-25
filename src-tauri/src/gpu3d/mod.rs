@@ -35,6 +35,7 @@ pub mod arrival;
 pub mod battle;
 pub mod battle_camera;
 pub mod battle_panels;
+pub mod build_ghost;
 pub mod camera;
 pub mod city_attack;
 pub mod city_panel;

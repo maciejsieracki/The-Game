@@ -402,6 +402,7 @@ impl World {
         if let Some(ui) = self.map_ui.as_ref().filter(|ui| ui.is_for(scene)) {
             scene.set_map_ui(ui)?;
         }
+        scene.set_pulse_time(now);
         scene.set_gliding(false);
         let record = scene.last_player_move()?;
         self.seen_move_seq = record.as_ref().map(|m| m.seq);
@@ -546,6 +547,7 @@ impl World {
                 extra.extend(scene.city_alert_batches(&camera, size.0, size.1)?);
                 // R-CLAUDE-R3D-ZAZNACZENIE-B: turn numbers over the route preview (per frame).
                 extra.extend(scene.route_label_batches(&camera, size.0, size.1)?);
+                extra.extend(scene.build_mode_batches());
                 let effects = scene.frame_effects()?;
                 let clear = self.draw.clear;
                 let cache = &mut self.gpu_cache;
@@ -601,6 +603,17 @@ impl World {
             return Ok(false);
         };
         let (cx, cy) = rig.css_point(x, y);
+        if scene.build_view().mode().places() {
+            // `handleBuildModeHover`, then `hoverKey = null` (`:32273-32278`).
+            let hex = scene.pick_hex(&camera, &rig.client_rect(), cx, cy)?;
+            let ghost = scene.build_hover(hex)?;
+            let hex = scene.hover_after_cancel(None);
+            let route = set_hover(scene, &mut self.objects, &mut self.draw, &self.zoom, hex)?;
+            if route {
+                self.move_units = None;
+            }
+            return Ok(ghost || route);
+        }
         let hex = if scene.selected_unit().is_some() && self.move_anim.is_none() {
             map_target(scene, &camera, &rig.client_rect(), cx, cy)?
         } else {
@@ -949,6 +962,12 @@ pub(crate) fn test_render(
     world.last_image(ctx).expect("image")
 }
 
+/// The cached draw list of a test world.
+#[cfg(test)]
+pub(super) fn test_draw_list(world: &World) -> &[MeshBatch] {
+    &world.draw.batches
+}
+
 /// The scene of a test world.
 #[cfg(test)]
 pub(crate) fn test_scene(world: &World) -> &SessionScene {
@@ -1037,6 +1056,17 @@ pub(crate) fn tick_move(
         Ok(true) => state.camera_changed(),
         Ok(false) => {}
         Err(e) => report(e),
+    }
+}
+
+/// The plan of a window frame with the siege marker pulse: a frame in which
+/// nothing changed is drawn too while a city is besieged and no battle covers
+/// the map.
+pub(super) fn pulse_plan(plan: FramePlan, world: &World) -> FramePlan {
+    let besieged = world.scene.as_ref().is_some_and(SessionScene::besieged);
+    match plan {
+        FramePlan::Present if besieged && !world.battle.is_open() => FramePlan::Redraw,
+        plan => plan,
     }
 }
 
@@ -1265,6 +1295,9 @@ pub(super) fn tick_frame(
         let panels = panels.map(|panels| MainEvent::BattlePanels(panels.map(Box::new)));
         world.to_main.extend(panels);
     }
+    if let Some(scene) = world.scene.as_mut() {
+        scene.set_pulse_time(now);
+    }
     tick_move(state, world, now, report);
     // A battle stops the glide; a window without an area loads nothing.
     let glide = world.move_anim.as_ref().filter(|_| !world.battle.is_open());
@@ -1395,7 +1428,7 @@ fn thread_main(args: ThreadArgs) {
         );
         send_to_main(&mut world, &to_main);
         last_tick = now;
-        let plan = state.plan();
+        let plan = pulse_plan(state.plan(), &world);
         match plan {
             FramePlan::Exit => break 'frames,
             FramePlan::Idle | FramePlan::Present => {}

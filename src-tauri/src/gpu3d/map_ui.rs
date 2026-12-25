@@ -56,6 +56,12 @@ pub enum BuildMode {
     },
 }
 
+impl Default for BuildMode {
+    fn default() -> Self {
+        Self::Off {}
+    }
+}
+
 /// In the web an empty key means that nothing is chosen.
 fn key<'de, D: Deserializer<'de>>(from: D) -> Result<String, D::Error> {
     let key = String::deserialize(from)?;

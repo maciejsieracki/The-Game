@@ -83,6 +83,15 @@
         ["node", "tools/rust-lint-coverage.mjs"]
       ]
     },
+    "rust-testy-po-lint": {
+      "opis": "Kroki testow Rust po fmt/clippy: warunek success() || failure() i outcome instalacji Rust, zeby czerwony lint nie ukrywal wynikow testow (rust-renderer.yml, rust-engine.yml; straznik tools/rust-testy-po-lint.mjs)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [
+        ["node", "--test", "tools/rust-testy-po-lint.test.mjs"],
+        ["node", "tools/rust-testy-po-lint.mjs"]
+      ]
+    },
     "bridge-contract-engine": {
       "opis": "Test kontraktu mostu: rust-port/engine/tests/bridge_contract.rs (include_str! na src-tauri/src/lib.rs)",
       "szybka": true,
@@ -153,6 +162,20 @@
       "opis": "Wszystkie testy silnika, w tym parity_suite (rust-engine.yml; dlugie)",
       "szybka": false,
       "katalog": "rust-port/engine",
+      "cargo": true,
+      "polecenia": [["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]]
+    },
+    "view-model-testy": {
+      "opis": "Testy view-modelu: cargo test --locked --all-targets --no-fail-fast (rust-lint.yml, job view-model-tests; pomiar 10,7 s real na zimnym targecie, 160 testow)",
+      "szybka": true,
+      "katalog": "rust-port/view-model",
+      "cargo": true,
+      "polecenia": [["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]]
+    },
+    "client-testy": {
+      "opis": "Testy klienta (w tym bridge.rs przez #[path] w szesciu binarkach): cargo test --locked --all-targets --no-fail-fast (rust-lint.yml, job client-tests; dlugie: pomiar 11 min 20 s real, 293 testy)",
+      "szybka": false,
+      "katalog": "rust-port/client",
       "cargo": true,
       "polecenia": [["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]]
     },
@@ -283,6 +306,11 @@
       "bramki": ["rust-lint-coverage"]
     },
     {
+      "opis": "kroki testow po czerwonym lincie (rust-renderer.yml, rust-engine.yml, straznik tools/rust-testy-po-lint*.mjs)",
+      "wzorce": ["tools/rust-testy-po-lint*.mjs", ".github/workflows/**"],
+      "bramki": ["rust-testy-po-lint"]
+    },
+    {
       "opis": "kontrakt mostu: src-tauri/src/lib.rs jest czytany przez bridge_contract.rs (include_str!)",
       "wzorce": ["src-tauri/src/lib.rs"],
       "bramki": ["bridge-contract-engine"]
@@ -371,10 +399,10 @@
       "bramki": ["bridge-contract-engine", "engine-clippy", "engine-testy"]
     },
     "rust-port/view-model": {
-      "bramki": ["view-model-clippy"]
+      "bramki": ["view-model-clippy", "view-model-testy"]
     },
     "rust-port/client": {
-      "bramki": ["client-clippy"]
+      "bramki": ["client-clippy", "client-testy"]
     },
     "rust-port/i18n": {
       "bramki": ["i18n-clippy", "i18n-testy"]
@@ -432,7 +460,7 @@
       "tylkoCI": "Harness mapa-duza i harness:newgame wymagaja Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH, instalacja w CI); lokalnie nie ma gwarancji srodowiska. Harness Start Rust kreatora (harness:newgame-rust-path) jest lokalna bramka frontend-v2-newgame-rust-path."
     },
     "rust-engine.yml": {
-      "lokalne": ["engine-clippy", "engine-testy", "i18n-clippy", "i18n-testy"],
+      "lokalne": ["engine-clippy", "engine-testy", "i18n-clippy", "i18n-testy", "rust-testy-po-lint"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --test parity_suite",
@@ -457,15 +485,15 @@
       ],
       "tylkoCI": "Job Windows (parity natywna) wymaga runnera Windows.",
       "wyjatki": {
-        "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; joby silnika i i18n uruchamia CI. Lista pinow weba i skrypt web-pins.sh: rust-engine tylko pobiera pin przez skrypt; testy skryptu i straznik pinow uruchamia job frontend-v2 (ten sam zestaw sciezek), lokalnie bramka web-pins-testy.",
-        "sciezki": [".github/workflows/rust-engine.yml", ".github/scripts/web-pins.sh", ".github/scripts/web-pins.tsv"]
+        "powod": "Lista pinow weba i skrypt web-pins.sh: rust-engine tylko pobiera pin przez skrypt; testy skryptu i straznik pinow uruchamia job frontend-v2 (ten sam zestaw sciezek), lokalnie bramka web-pins-testy.",
+        "sciezki": [".github/scripts/web-pins.sh", ".github/scripts/web-pins.tsv"]
       }
     },
     "rust-lint.yml": {
-      "lokalne": ["view-model-clippy", "client-clippy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage", "apt-install-test"]
+      "lokalne": ["view-model-clippy", "view-model-testy", "client-clippy", "client-testy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage", "apt-install-test"]
     },
     "rust-renderer.yml": {
-      "lokalne": ["renderer-clippy", "renderer-testy", "apt-install-test"],
+      "lokalne": ["renderer-clippy", "renderer-testy", "apt-install-test", "rust-testy-po-lint"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --all-targets --features gpu",

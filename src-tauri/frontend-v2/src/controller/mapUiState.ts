@@ -24,7 +24,7 @@ interface MapUiState {
   workers: boolean;
   /** `cityPanelViewCityId`. */
   cityPanel: number | null;
-  /** There is no build panel yet, so always off. */
+  /** There is no build panel yet, so main never calls `setBuildMode` and it stays off. */
   buildMode: MapBuildMode;
 }
 
@@ -36,8 +36,13 @@ export interface MapUi {
   toggleBorders(): void;
   /** Web `toggleTradeRoutesOverlayOnMap` (`:15411`). */
   toggleTradeRoutes(): void;
-  /** Web `applyCityPanelWorldView` (`:6589`): the city of the open panel, `null` = closed. */
+  /**
+   * Web `applyCityPanelWorldView` (`:6589`): the city of the open panel, `null` = closed. Opening it ends the build mode
+   * (`dismissMapOverlayModes`, `:7156`, `:7208`).
+   */
   showCity(cityId: number | null): void;
+  /** For the build panel: every change of the four web variables behind `MapBuildMode`. */
+  setBuildMode(buildMode: MapBuildMode): void;
   /** Web `resetMapOverlayToggleDefaults` (`:15451`). Nothing is sent: a new session starts with these values there too. */
   newSession(sessionGeneration: number): void;
 }
@@ -56,7 +61,11 @@ export function createMapUi(transport: Pick<Transport, 'invoke'>): MapUi {
     get tradeRoutes() { return state.tradeRoutes; },
     toggleBorders: () => change({ borders: !state.borders }),
     toggleTradeRoutes: () => change({ tradeRoutes: !state.tradeRoutes }),
-    showCity(cityId) { if (cityId !== state.cityPanel) change({ cityPanel: cityId }); },
+    showCity(cityId) {
+      if (cityId === state.cityPanel) return;
+      change({ cityPanel: cityId, buildMode: cityId === null ? state.buildMode : START.buildMode });
+    },
+    setBuildMode: (buildMode) => change({ buildMode }),
     newSession(sessionGeneration) { state = { sessionGeneration, ...START }; },
   };
 }

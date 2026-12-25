@@ -8,6 +8,7 @@ name: Rust renderer (scaffold, CPU + GPU feature build)
       - "rust-port/engine/**"
       - "rust-port/view-model/**"
       - ".github/workflows/rust-renderer.yml"
+      - "tools/rust-testy-po-lint*.mjs"
       - ".github/scripts/apt-install.sh"
       - ".github/scripts/playwright-deps.sh"
   push:
@@ -17,6 +18,7 @@ name: Rust renderer (scaffold, CPU + GPU feature build)
       - "rust-port/engine/**"
       - "rust-port/view-model/**"
       - ".github/workflows/rust-renderer.yml"
+      - "tools/rust-testy-po-lint*.mjs"
       - ".github/scripts/apt-install.sh"
       - ".github/scripts/playwright-deps.sh"
   workflow_dispatch:
@@ -57,6 +59,15 @@ jobs:
     # 468 s = sum of the 117 test binaries' "finished in" times under heavier
     # load (Evaluator R3, log k3-cargo.log).  468 s gives ~22.3 min for this
     # job, inside the 30 min limit.
+    # Measured 2026-12-24 (gh api, job start to end, wall-clock step times;
+    # CPU user time is not in the API) on six green runs: 51677271171,
+    # 51675582025, 51670077299, 51664311903, 51659917698 and 51657566815.
+    # Whole job 784-1065 s; CPU test step 223-320 s; GPU test step 456-636 s.
+    # Predicted, not measured: a red format or clippy step does not skip the
+    # clippy and test steps (same condition), so that path should take about
+    # as long as a green run; no CI run of it exists yet.
+    # The 30 min limit leaves about 12 min above the slowest measured run
+    # (1065 s).
     timeout-minutes: 30
     defaults:
       run:
@@ -70,6 +81,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Rust 1.100.1 with quality tools
+        id: rust
         uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
@@ -77,20 +89,34 @@ jobs:
       - name: Format check
         run: cargo fmt --all -- --check
 
+      # Both clippy steps run after a red format or clippy step too (same
+      # condition as the test steps below); the job still ends red.
       - name: Clippy (CPU only)
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets -- -D warnings
 
       - name: Clippy (feature gpu)
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets --features gpu -- -D warnings
 
+      # The test steps below run after a red format or clippy step, so a lint
+      # failure does not hide the test results; the job still ends red (no
+      # continue-on-error). They need the Rust install to have passed
+      # (steps.rust / steps.lavapipe outcome), so a failed checkout or toolchain
+      # install does not add a second, misleading error. Checked by
+      # tools/rust-testy-po-lint.mjs.
       - name: Tests (CPU only)
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo test --locked --all-targets
 
       - name: Install Mesa lavapipe (Vulkan CPU adapter for the gpu tests)
+        id: lavapipe
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: |
           bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends mesa-vulkan-drivers libvulkan1
 
       - name: Tests (feature gpu, on lavapipe, serial; SKIPPED without adapter fails)
+        if: (success() || failure()) && steps.lavapipe.outcome == 'success'
         run: |
           set -eo pipefail
           cargo test --locked --all-targets --features gpu --no-fail-fast -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/gpu-tests.log"
@@ -309,3 +335,25 @@ jobs:
             ${{ runner.temp }}/web-compare*.log
           if-no-files-found: warn
           retention-days: 14
+
+  # Test steps after a lint step keep running after a red lint step (see the
+  # linux job). This job checks that rule for every workflow; it is cheap and
+  # does not build anything.
+  guard:
+    name: Guard - test steps after a lint step still run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Guard tests
+        run: node --test tools/rust-testy-po-lint.test.mjs
+
+      - name: Guard on repository
+        run: node tools/rust-testy-po-lint.mjs

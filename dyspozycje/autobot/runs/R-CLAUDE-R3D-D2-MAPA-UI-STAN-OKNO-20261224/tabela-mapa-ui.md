@@ -35,8 +35,17 @@ Web: `gra/src/main.ts` @07d2fbd72, chyba że podano inny plik. „Komunikat” =
 | Zdarzenie | Web | Po |
 |---|---|---|
 | Otwarcie panelu miasta | `:6589-6598`, `:15565-15574` | `cityPanel` = miasto; granice widoczne niezależnie od przełącznika |
+| Otwarcie panelu w trybie budowy | `dismissMapOverlayModes`, `:7156`, `:7208`: `exitBuildMode()` | runda 4: `showCity` w `mapUiState.ts` wysyła w jednym komunikacie miasto i `buildMode: off`; duch, krążki i warstwa kopalni znikają na stałe |
+| Znacznik i puls oblężenia pod panelem | `refreshSiegeMarkers` (`:17493`) i `pulse` (`:44270`) nie pytają o panel | bez zmian: widoczny i pulsuje |
 | Następne / poprzednie miasto | `onSwitchCity`, `:9141-9147` | nowy numer w `cityPanel` |
 | Zamknięcie każdą drogą | `:6599-6606`, `:15576-15580` | jedno miejsce, `end()` w `cityPanelMount.ts`; przełączniki sprzed otwarcia |
 | Nowa gra, wczytanie | `resetMapOverlayToggleDefaults`, `:15451-15457`, `:9792`, `:45167` | main i okno zaczynają od wartości początkowych, bez komunikatu |
 | Ekran błędu nowej gry | nie ma go w web | zamknięcie panelu dla sesji, którą okno 3D nadal pokazuje |
 | Koniec tury przy otwartym panelu | `cityRenderer.sync` na końcu, `:43507` | inne miasta pozostają ukryte |
+
+## Tryb budowy (runda 4, razem z D1-52)
+
+| Pole | Web | Po | Stan |
+|---|---|---|---|
+| `buildMode` | `buildModeOpen` `:15328`, `foundCityMode`, `activeImprovementKey`, `activeWonderId` | jedno wejście `mapUi` → `SessionScene::set_map_ui` → `set_build_mode` → `BuildView` (duch, krążki, warstwa kopalni). Osobny komunikat `buildMode` nie istnieje | ZROBIONE w oknie i w `mapUiState.ts` (`setBuildMode`); w main BRAK ŹRÓDŁA: nie ma jeszcze panelu budowy, więc main wysyła „off” |
+| klucz cudu | `:5210-5214`: pola nie zależą od wybranego cudu | klucz jest w stanie, rysowanie go nie czyta | ZROBIONE |
