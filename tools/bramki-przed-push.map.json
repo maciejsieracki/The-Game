@@ -130,6 +130,12 @@
       "cargo": true,
       "polecenia": [["cargo", "test", "--locked", "--test", "bridge_contract"]]
     },
+    "bridge-contract-listy-komend": {
+      "opis": "Szybka lista komend mostu: EXPECTED_TAURI_HANDLERS w tests/bridge_contract.cjs vs generate_handler! w src-tauri/src/lib.rs i asercja handlers w rust-port/engine/tests/bridge_contract.rs; konczy sie przed cargo, probe powloki NIE uruchomiony (wypisuje to jawnie); pelny przebieg to bridge-contract-cjs",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "tests/bridge_contract.cjs", "--handlers-only"]]
+    },
     "frontend-v2-szybkie": {
       "opis": "Lokalnie to, co frontend-v2.yml robi bez przegladarki, w kolejnosci z dispatchu (typecheck pierwszy, ok. 3 s; CI ma inna kolejnosc: check, harness:i18n, typecheck:harness, mutacje, typecheck; wynik i zestaw polecen ten sam): typecheck, typecheck:harness, check, harness:i18n i mutacje harness:i18n (dowod czerwieni). Pomiar 3 x: ok. 113 s real w sumie polecen (mutacje ok. 90 s); w biegu bramki 99-102 s. Wymaga node_modules i obiektow pinow weba",
       "szybka": true,
@@ -355,6 +361,11 @@
       "opis": "kontrakt mostu: src-tauri/src/lib.rs jest czytany przez bridge_contract.rs (include_str!)",
       "wzorce": ["src-tauri/src/lib.rs"],
       "bramki": ["bridge-contract-engine"]
+    },
+    {
+      "opis": "lista komend mostu: szybka zgodnosc EXPECTED_TAURI_HANDLERS z generate_handler! i z bridge_contract.rs (rozjazd listy czerwieni przed pushem, bez kompilacji probe)",
+      "wzorce": ["src-tauri/src/lib.rs", "tests/bridge_contract.cjs", "rust-port/engine/tests/bridge_contract.rs"],
+      "bramki": ["bridge-contract-listy-komend"]
     },
     {
       "opis": "frontend v2 (bridge-contract.yml, frontend-v2.yml)",
