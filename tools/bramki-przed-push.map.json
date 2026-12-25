@@ -135,6 +135,7 @@
       "katalog": ".",
       "cargo": true,
       "narzedzia": ["cargo", "npm"],
+      "podpowiedz": "brak cargo: zainstaluj Rust przez rustup (https://rustup.rs); brak npm: sudo apt-get install -y npm",
       "wymagaObiektowGit": ["07d2fbd72f758705f8e1d59cc4968027ffbafe75"],
       "kodNieSprawdzono": 3,
       "polecenia": [["node", "tools/web-compare-lokalnie.mjs"]]

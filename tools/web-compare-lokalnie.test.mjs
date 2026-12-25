@@ -5,15 +5,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  BUILD_WEB_HINT,
+  BUILD_WEB_SH,
   DEFAULT_QUALITIES,
   DEFAULT_SCENES,
   chromiumNote,
   classifyPrep,
   classifyRun,
   hasVulkanLavapipe,
+  isNetworkFailure,
   isReferenceAdapter,
   PIN_DEFAULT,
   SCENES_HINT,
@@ -27,6 +32,17 @@ import {
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(HERE, 'web-compare-lokalnie.mjs');
 const RUN_SH = path.join(HERE, '..', 'rust-port', 'renderer', 'tools', 'web_compare', 'run.sh');
+const GATE_MAP = path.join(HERE, 'bramki-przed-push.map.json');
+
+// A temporary directory for the test; the script must never write into the repo from a test.
+function tempDir(fn) {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'wc-lokalnie-test-'));
+  try {
+    return fn(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
 
 const ADAPTER_REF = 'WEB COMPARE: adapter name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8"';
 const ADAPTER_GL = 'WEB COMPARE: adapter name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Gl device_type=Cpu driver="" driver_info="4.5 (Core Profile) Mesa 25.2.8"';
@@ -138,6 +154,38 @@ test('prep: a network failure of npm is not checked; another failure of the buil
   assert.equal(classifyPrep({ code: 0, output: '/x/bundle.js' }).status, 'ZIELONA');
 });
 
+test('prep: an esbuild error about a file name with "network" in it is red, not not-checked', () => {
+  // Real shape of the esbuild output of the pin (R1 reproduction): the module name holds "network".
+  const esbuild = [
+    '\u2718 [ERROR] Could not resolve "./map/road-network"',
+    '',
+    '    src/__web_compare_entry.ts:3:30:',
+    "      3 \u2502 import { roads } from './map/road-network';",
+    '',
+    '1 error',
+  ].join('\n');
+  assert.equal(isNetworkFailure(esbuild), false);
+  assert.equal(classifyPrep({ code: 1, output: esbuild }).status, 'CZERWONA');
+  // The same failure with a real npm network line stays not checked.
+  assert.equal(classifyPrep({ code: 1, output: `${esbuild}\nnpm ERR! code EAI_AGAIN` }).status, 'NIE SPRAWDZONO');
+});
+
+test('prep: network tokens count only on npm or Node network lines; a bare word "network" never does', () => {
+  assert.equal(isNetworkFailure('npm ERR! network request failed, reason: getaddrinfo EAI_AGAIN registry.npmjs.org'), true);
+  assert.equal(isNetworkFailure('Error: getaddrinfo ENOTFOUND cdn.example.org'), true);
+  assert.equal(isNetworkFailure('npm ERR! code ECONNRESET'), true);
+  assert.equal(isNetworkFailure('network is down, see docs'), false);
+  assert.equal(isNetworkFailure('src/map/road-network.ts: ERROR: Could not resolve'), false);
+  assert.equal(isNetworkFailure(''), false);
+});
+
+test('prep: the hint names build-web.sh by its real path, relative to the repo root', () => {
+  const match = BUILD_WEB_HINT.match(/^bash (\S+)\/build-web\.sh /);
+  assert.ok(match, `hint without a bash command: ${BUILD_WEB_HINT}`);
+  assert.equal(path.join(HERE, '..', match[1], 'build-web.sh'), BUILD_WEB_SH);
+  assert.ok(existsSync(BUILD_WEB_SH), `${BUILD_WEB_SH} does not exist`);
+});
+
 test('lavapipe: the ICD is found in the default directories or by VK_ICD_FILENAMES; a missing one is not', () => {
   const listDir = (dir) => (dir === '/usr/share/vulkan/icd.d' ? ['intel_icd.json', 'lvp_icd.json'] : []);
   assert.equal(hasVulkanLavapipe({}, () => true, listDir), true);
@@ -216,20 +264,49 @@ test('scenes: the defaults are scenes that run.sh knows, and an unknown scene is
   for (const scene of DEFAULT_SCENES) {
     assert.ok(list.includes(scene), `${scene} missing in run.sh --list-scenes`);
   }
-  const run = spawnSync(process.execPath, [SCRIPT], {
-    encoding: 'utf8',
-    env: { ...process.env, WEB_COMPARE_SCENES: 'nie-ma-takiej', WEB_COMPARE_WORK: path.join(HERE, '..') },
+  tempDir((dir) => {
+    const work = path.join(dir, 'work');
+    const run = spawnSync(process.execPath, [SCRIPT], {
+      encoding: 'utf8',
+      env: { ...process.env, WEB_COMPARE_SCENES: 'nie-ma-takiej', WEB_COMPARE_WORK: work },
+    });
+    assert.equal(run.status, 3);
+    assert.match(run.stdout, /^nie sprawdzono: nieznana scena nie-ma-takiej/m);
+    assert.equal(existsSync(work), false, 'an unknown scene must not create the work directory');
   });
-  assert.equal(run.status, 3);
-  assert.match(run.stdout, /^nie sprawdzono: nieznana scena nie-ma-takiej/m);
 });
 
 test('usage: an unknown option is a usage error, and --plan runs nothing', () => {
   const bad = spawnSync(process.execPath, [SCRIPT, '--cos'], { encoding: 'utf8' });
   assert.equal(bad.status, 2);
-  const plan = spawnSync(process.execPath, [SCRIPT, '--plan'], {
-    encoding: 'utf8',
-    env: { ...process.env, WEB_COMPARE_WORK: path.join(HERE, '..', '.nie-uruchamiaj-tego') },
+  tempDir((dir) => {
+    // Every input of the check is present (the pin is HEAD, the browser is node itself, the ICD is a
+    // file named lvp_icd*), so preflight passes and --plan is the only thing that decides the output.
+    const icd = path.join(dir, 'lvp_icd.test.json');
+    writeFileSync(icd, '{}');
+    const work = path.join(dir, 'work');
+    const plan = spawnSync(process.execPath, [SCRIPT, '--plan'], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        PIN: 'HEAD',
+        CHROMIUM_PATH: process.execPath,
+        VK_ICD_FILENAMES: icd,
+        WEB_COMPARE_JAKOSCI: 'medium',
+        WEB_COMPARE_WORK: work,
+      },
+    });
+    assert.equal(plan.status, 0, plan.stdout + plan.stderr);
+    assert.match(plan.stdout, /^\(--plan: nic nie uruchomiono\)$/m);
+    assert.doesNotMatch(plan.stdout, /przygotowanie bundla web|nie sprawdzono:/);
+    assert.equal(existsSync(work), false, '--plan must not create the work directory');
   });
-  assert.match(plan.stdout, /--plan: nic nie uruchomiono|nie sprawdzono:/);
+});
+
+test('gate map: the web-compare-lokalnie gate names how to get cargo and npm when they are missing', () => {
+  const gate = JSON.parse(readFileSync(GATE_MAP, 'utf8')).bramki['web-compare-lokalnie'];
+  assert.ok(gate, 'gate web-compare-lokalnie missing from the map');
+  assert.deepEqual(gate.narzedzia, ['cargo', 'npm']);
+  assert.match(gate.podpowiedz ?? '', /brak cargo: .*rustup/);
+  assert.match(gate.podpowiedz ?? '', /brak npm: .*npm/);
 });

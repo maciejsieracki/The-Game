@@ -34,9 +34,13 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const WEB_COMPARE_DIR = path.join(HERE, '..', 'rust-port', 'renderer', 'tools', 'web_compare');
+const REPO_ROOT = path.join(HERE, '..');
+const WEB_COMPARE_REL = 'rust-port/renderer/tools/web_compare';
+const WEB_COMPARE_DIR = path.join(REPO_ROOT, ...WEB_COMPARE_REL.split('/'));
 export const RUN_SH = path.join(WEB_COMPARE_DIR, 'run.sh');
 export const BUILD_WEB_SH = path.join(WEB_COMPARE_DIR, 'build-web.sh');
+// The command shown when the bundle preparation fails: the path is relative to the repo root.
+export const BUILD_WEB_HINT = `bash ${WEB_COMPARE_REL}/build-web.sh <katalog roboczy> (sprawdz siec i npm)`;
 export const DEFAULT_SCENES = ['terrain', 'cities'];
 export const DEFAULT_QUALITIES = ['medium', 'high'];
 export const KNOWN_QUALITIES = ['medium', 'high'];
@@ -45,7 +49,6 @@ export const NOT_CHECKED_EXIT = 3;
 export const PIN_DEFAULT = '07d2fbd72f758705f8e1d59cc4968027ffbafe75';
 // How to choose the scenes and qualities; printed with the plan, the verdict and the not-checked hints.
 export const SCENES_HINT = 'WEB_COMPARE_SCENES="<sceny>" (domyslnie "terrain cities"; "all" = wszystkie sceny run.sh) i WEB_COMPARE_JAKOSCI="<medium high>" (domyslnie "medium high")';
-const REPO_ROOT = path.join(HERE, '..');
 const EGL_CANDIDATES = [
   '/usr/lib/x86_64-linux-gnu/libEGL.so.1',
   '/usr/lib64/libEGL.so.1',
@@ -65,7 +68,11 @@ const THRESHOLDS = /scenes over the thresholds|RESULT frame=FAIL|roi=FAIL/;
 // ("scenes over the thresholds or with a wrong reference"): that line also names a scene whose
 // browser did not start, so it is no evidence of a measured difference.
 const MEASURED_FAIL = /RESULT frame=FAIL|roi=FAIL/;
-const NETWORK = /ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ETIMEDOUT|E403|403 Forbidden|network/;
+// Network failures of npm or Node. A bare word such as "network" is NOT a token: esbuild prints file
+// names like "./map/road-network" in ordinary compile errors, and those must stay red.
+const NETWORK_TOKEN = /\b(ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|E403)\b|403 Forbidden/;
+// A token counts only on a line that is npm's own output or a Node network error (getaddrinfo, registry).
+const NETWORK_CONTEXT = /\bnpm\b|getaddrinfo|fetch failed|registry\./;
 const KEEP_LINE = /^(=== scene|RESULT |FULL |all scenes|scenes over|SKIPPED|WEB COMPARE: adapter|web reference quality)/;
 
 export function parseList(text, fallback) {
@@ -123,13 +130,17 @@ export function classifyRun({ code, output }) {
   return red(`run.sh zakonczyl sie kodem ${code}`);
 }
 
+export function isNetworkFailure(output) {
+  return (output ?? '').split(/\r?\n/).some((line) => NETWORK_TOKEN.test(line) && NETWORK_CONTEXT.test(line));
+}
+
 // The preparation of the web bundle (build-web.sh). A network failure is not checked; any other
 // failure of the build is red, because the bundle is part of the check.
 export function classifyPrep({ code, output }) {
   if (code === 0) {
     return { status: 'ZIELONA', powod: '' };
   }
-  if (NETWORK.test(output)) {
+  if (isNetworkFailure(output)) {
     return notChecked('brak sieci przy przygotowaniu bundla web (npm w katalogu roboczym)');
   }
   return red(`przygotowanie bundla web (build-web.sh) nie przeszlo, kod ${code}`);
@@ -312,7 +323,7 @@ export function main(argv, env = process.env) {
   out.push(`przygotowanie bundla web: ${((Date.now() - prepStart) / 1000).toFixed(1)} s`);
   if (prepVerdict.status !== 'ZIELONA') {
     out.push(`log przygotowania: ${path.join(logDir, `${stamp}-prep.log`)}`);
-    return finish([prepVerdict], out, ['bash tools/web_compare/build-web.sh <katalog roboczy> (sprawdz siec i npm)']);
+    return finish([prepVerdict], out, [BUILD_WEB_HINT]);
   }
   const versionText = spawnSync(chromium, ['--version'], { encoding: 'utf8' }).stdout ?? '';
   const browsersJson = path.join(work, 'gra', 'node_modules', 'playwright-core', 'browsers.json');
