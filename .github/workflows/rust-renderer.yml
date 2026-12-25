@@ -13,6 +13,9 @@ name: Rust renderer (scaffold, CPU + GPU feature build)
       - "tools/web-compare-podsumowanie*.mjs"
       - ".github/scripts/apt-install.sh"
       - ".github/scripts/playwright-deps.sh"
+      - ".github/scripts/web-pins.sh"
+      - ".github/scripts/web-pins.tsv"
+      - "tools/web-compare-pin*.mjs"
   push:
     paths:
       - "rust-port/renderer/**"
@@ -25,6 +28,9 @@ name: Rust renderer (scaffold, CPU + GPU feature build)
       - "tools/web-compare-podsumowanie*.mjs"
       - ".github/scripts/apt-install.sh"
       - ".github/scripts/playwright-deps.sh"
+      - ".github/scripts/web-pins.sh"
+      - ".github/scripts/web-pins.tsv"
+      - "tools/web-compare-pin*.mjs"
   workflow_dispatch:
 
 permissions:
@@ -185,10 +191,18 @@ jobs:
           echo "WEB_COMPARE_WORK=$RUNNER_TEMP/web-compare" >> "$GITHUB_ENV"
           echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/pw-browsers" >> "$GITHUB_ENV"
 
-      - name: "Checkout (full history, build-web.sh archives pin 07d2fbd72)"
+      # Shallow checkout (default depth 1). build-web.sh archives the web pin 07d2fbd72,
+      # which is not an ancestor of the checked-out ref, so the pin object is fetched by
+      # name with --depth=1 by web-pins.sh (the pins of this job in web-pins.tsv), the
+      # same way rust-engine does it. Measured 2026-12-25 (gh api, read only, 6 runs each):
+      # full-history checkout 76-130 s, shallow checkout 14-44 s; the pin fetch is not measured yet.
+      - name: Checkout (shallow; the web pin object is fetched below)
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+
+      - name: Fetch web pin object (build-web.sh archives it)
+        shell: bash
+        working-directory: .
+        run: bash .github/scripts/web-pins.sh fetch web-compare
 
       - name: Install Rust 1.100.1
         uses: dtolnay/rust-toolchain@1.100.1
@@ -204,6 +218,12 @@ jobs:
       - name: Install Mesa lavapipe (Vulkan adapter for wgpu) and EGL (llvmpipe for Chromium)
         run: |
           bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends mesa-vulkan-drivers libvulkan1 libegl1
+
+      # Guard of the pin (tools/web-compare-pin.test.mjs): the PIN default of build-web.sh must be the
+      # commit listed for web-compare in web-pins.tsv, which the fetch step above has just fetched.
+      - name: Web pin of build-web.sh is the listed pin
+        working-directory: .
+        run: node --test tools/web-compare-pin.test.mjs
 
       - name: Build the web bundle of the pin (outside the repo)
         run: tools/web_compare/build-web.sh "$WEB_COMPARE_WORK"
