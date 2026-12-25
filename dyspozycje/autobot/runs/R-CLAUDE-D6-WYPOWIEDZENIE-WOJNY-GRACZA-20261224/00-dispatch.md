@@ -128,3 +128,5 @@ E2. Para już w wojnie (FC r2, punkt 1): web nie dopuszcza powtórnego wypowiedz
 E3. Skutek obowiązków sojuszników w grze (FC r2, punkt 3) jest wymagany: ofiara z pełnym sojuszem i trzecie państwo AI, przez komendę declare_war; oczekiwanie z kodu webu (applyAllianceObligationsOnWar, main.ts:23867). Punkt B poprzednich rozstrzygnięć dotyczył tylko kolejności kroków.
 E4. Nazwy testów i identyfikatory w nowych liniach po angielsku (FC r2, punkt 4). Nazwy plików i identyfikator tematu zostają.
 E5. Barbarzyńca (FC r2, punkt 5): wystarczy opis w raporcie, bo stan portu nie ma jeszcze barbarzyńców; robi to poz. 9.
+E6. Zmiany sygnatur w istniejących testach (p6_eliminacja, p6_zdobycie_miasta_b, p6_tura_ai_db3, p6_cred_hak_kolejnosc) są przyjęte: wynikają z nowego typu zwracanego, bez zmiany asercji. Wystarczy lista w raporcie.
+E7. Test klienta z E1, lista refreshFog według zdarzeń, test zagnieżdżonego zapisu przez advance_turn i dołączenie sojusznika w grze domyka Obrona tej samej rundy 3.
