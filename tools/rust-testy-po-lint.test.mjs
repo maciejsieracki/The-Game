@@ -281,3 +281,57 @@ test('main: exit 1 on a violation, 0 when clean, 2 without workflows or jobs', (
   const empty = mkdtempSync(path.join(os.tmpdir(), 'rust-testy-po-lint-none-'));
   assert.equal(quiet(() => main(['--root', empty])).code, 2);
 });
+
+// Third rule (topic R-CLAUDE-D5-CI-GPU3D-NAJWOLNIEJSZE-20261225): a run step before the
+// checkout needs its own working-directory when the job default is a path the checkout creates.
+const GPU3D = path.join(REPO, '.github', 'workflows', 'tauri-gpu3d.yml');
+const CHECKOUT_STEP = ['      - name: Checkout', '        uses: actions/checkout@v4'];
+const CLOCK_STEP = ['      - name: Job clock start', '        run: echo "T=$(date +%s)" >> "$GITHUB_ENV"'];
+
+function jobInDirectory(directory, ...steps) {
+  return [
+    '  gpu:',
+    '    runs-on: ubuntu-latest',
+    '    defaults:',
+    '      run:',
+    `        working-directory: ${directory}`,
+    '    steps:',
+    ...steps.flat(),
+  ].join('\n');
+}
+
+test('working-directory: a run step before the checkout without its own directory is a violation', () => {
+  const v = violationsOf(workflow(jobInDirectory('src-tauri', CLOCK_STEP, CHECKOUT_STEP, install)));
+  assert.equal(v.length, 1);
+  assert.equal(v[0].job, 'gpu');
+  assert.equal(v[0].step, 'Job clock start');
+  assert.match(v[0].problem, /before the checkout that creates job working-directory 'src-tauri'/);
+});
+
+test('working-directory: a run step before the checkout with its own directory passes', () => {
+  const clock = [CLOCK_STEP[0], '        working-directory: ${{ github.workspace }}', CLOCK_STEP[1]];
+  assert.deepEqual(violationsOf(workflow(jobInDirectory('src-tauri', clock, CHECKOUT_STEP))), []);
+});
+
+test('working-directory: a directory that exists before the checkout needs no step directory', () => {
+  for (const dir of ['.', '${{ github.workspace }}', '${{ runner.temp }}']) {
+    assert.deepEqual(violationsOf(workflow(jobInDirectory(dir, CLOCK_STEP, CHECKOUT_STEP))), [], dir);
+  }
+});
+
+test('working-directory: run steps after the checkout are outside this rule (always() included)', () => {
+  const summary = ['      - name: Summary', '        if: always()', '        run: node tools/x.mjs'];
+  assert.deepEqual(violationsOf(workflow(jobInDirectory('src-tauri', CHECKOUT_STEP, summary))), []);
+});
+
+test('working-directory: a job without defaults.run is not checked by this rule', () => {
+  assert.deepEqual(violationsOf(workflow(job('linux', CLOCK_STEP, CHECKOUT_STEP))), []);
+});
+
+test('mutation: removing the working-directory of the job clock step turns the guard red', () => {
+  const text = removeStepKey(readFileSync(GPU3D, 'utf8'), 'Job clock start', 'working-directory');
+  const v = violationsOf(text);
+  assert.equal(v.length, 1);
+  assert.equal(v[0].step, 'Job clock start');
+  assert.match(v[0].problem, /before the checkout/);
+});

@@ -139,7 +139,10 @@ jobs:
       CARGO_PROFILE_TEST_OPT_LEVEL: 1
     steps:
       # First step: the job start, read by the time budget of the summary step.
+      # It runs before the checkout, so the job default working-directory (src-tauri,
+      # created by the checkout) does not exist yet. The step uses the workspace instead.
       - name: Job clock start
+        working-directory: ${{ github.workspace }}
         run: echo "GPU3D_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: Checkout
@@ -209,7 +212,27 @@ jobs:
       # line, so the times measured before the stop are still there. It never fails the
       # job (continue-on-error), and it does not change the result of the tests. The
       # limit 30 must equal timeout-minutes above.
+      # It also runs when the checkout, Node or the install failed, so it has its own
+      # working-directory (the workspace always exists) and does not depend on src-tauri.
+      # When the script, node or the times file is missing, it prints one sentence and
+      # exits 0 instead of a second, misleading error.
       - name: Timing summary (10 slowest tests, time budget)
         if: always()
         continue-on-error: true
-        run: node "$GITHUB_WORKSPACE/tools/gpu3d-czasy.mjs" podsumuj --czasy "$RUNNER_TEMP/gpu3d-czasy.tsv" --start-s "$GPU3D_JOB_START" --limit-min 30 --prog-s 30 --md "$GITHUB_STEP_SUMMARY"
+        working-directory: ${{ github.workspace }}
+        run: |
+          SCRIPT="$GITHUB_WORKSPACE/tools/gpu3d-czasy.mjs"
+          TIMES="$RUNNER_TEMP/gpu3d-czasy.tsv"
+          if [ ! -f "$SCRIPT" ]; then
+            echo "Timing summary skipped: tools/gpu3d-czasy.mjs is missing (the checkout did not finish)." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if ! command -v node >/dev/null 2>&1; then
+            echo "Timing summary skipped: node is not installed (Setup Node did not finish)." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ ! -s "$TIMES" ]; then
+            echo "Timing summary skipped: no test times were recorded (the test step did not start the tests)." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node "$SCRIPT" podsumuj --czasy "$TIMES" --start-s "$GPU3D_JOB_START" --limit-min 30 --prog-s 30 --md "$GITHUB_STEP_SUMMARY"

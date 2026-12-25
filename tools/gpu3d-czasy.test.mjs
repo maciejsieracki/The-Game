@@ -251,7 +251,9 @@ test('workflow: the test step pipes through the stream mode with pipefail; the g
   const yml = fs.readFileSync(WORKFLOW, 'utf8');
   assert.ok(yml.includes('set -eo pipefail'));
   assert.ok(yml.includes('tools/gpu3d-czasy.mjs" zmierz --czasy'), 'stream step');
-  assert.ok(yml.includes('tools/gpu3d-czasy.mjs" podsumuj --czasy'), 'summary step');
+  assert.ok(yml.includes('node "$SCRIPT" podsumuj --czasy "$TIMES"'), 'summary step');
+  assert.ok(yml.includes('SCRIPT="$GITHUB_WORKSPACE/tools/gpu3d-czasy.mjs"'), 'summary script path');
+  assert.equal(yml.split('working-directory: ${{ github.workspace }}').length - 1, 2, 'clock and summary steps');
   assert.ok(yml.includes("grep -qE 'SKIPPED.*no GPU adapter'"), 'SKIPPED guard kept');
   assert.ok(yml.includes('gpu3d-tests.log'), 'log path kept');
   assert.ok(yml.includes('timeout-minutes: 30'), 'limit used by the time budget');
