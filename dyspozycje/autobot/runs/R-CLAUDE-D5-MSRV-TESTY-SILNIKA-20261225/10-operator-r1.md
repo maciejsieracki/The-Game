@@ -3,7 +3,7 @@ DOMAIN: INFRA
 TEMAT: R-CLAUDE-D5-MSRV-TESTY-SILNIKA-20261225
 GOAL: Wszystkie testy silnika kompiluja sie na wspolnym MSRV 1.88 i pilnuje tego CI.
 ZMIANY/COMMIT: a81639ea2eb8376b1cc9775c3450b4b8b8b53613 (gałąź claude-wip/d5-msrv-testy, worktree /tmp/claude-0/s/978716030049/scratchpad/wt-msrv-testy; baza 0af8922ab2c5ad58c7b0aea86437a0cb5537ecbe).
-  Allowlista (3 pliki, 26+/18-): 
+  Allowlista (3 pliki, 26+/18-):
   - rust-port/engine/tests/p6_forced_war_g2.rs: domkniecie is_player_pair_gate_open zwiazane w zmiennej pf_gate_open (zamiast tymczasowego `&|oid| ...`, E0716 na 1.88, l.151). Bez zmiany asercji i liczby testow.
   - .github/workflows/msrv.yml: job engine: `cargo check --locked --all-targets` (krok "Check bridge contract target" usuniety, nowy krok go obejmuje); job src-tauri: default `cargo check --locked --all-targets`, gpu3d `cargo check --locked --all-targets --features gpu3d`; matryca libs: `cargo check --locked --all-targets`. Komentarze zaktualizowane (D3 wyłączenie usunięte). Nazwa joba engine ZOSTAWIONA bez zmian (patrz BLOKADY/NOTY).
   - tools/bramki-przed-push.map.json: opis tylkoCI dla msrv.yml wskazuje --all-targets (wzorzec rozbieznosci "cargo check --locked" bez zmian, nadal dopasowany).
@@ -47,7 +47,7 @@ M6 bramki:
   - `cargo +1.100.1 fmt --check` (engine): EXIT 0
   - `cargo +1.100.1 clippy --locked --all-targets -- -D warnings` (engine): EXIT 0, real 50,7 s
   - KOD-EN `node tools/i18n/check-new-code-en.mjs --mode error --base 0af8922ab2c5ad58c7b0aea86437a0cb5537ecbe --own-branch claude-wip/d5-msrv-testy`: 0 trafien, EXIT 0. Pierwsze uruchomienie: 1 trafienie (polski komentarz w p6_forced_war_g2.rs:150), poprawione na angielski i commit poprawiony (amend).
-  - `git diff --check 0af8922ab HEAD`: OK
+  - `git diff --check 0af8922ab2c5ad58c7b0aea86437a0cb5537ecbe HEAD`: w R1 zapisano błędnie „OK”; rzeczywisty wynik dla HEAD R1 to EXIT 2 (spacja na końcu 10-operator-r1.md:6). Po poprawce R2 (usunięta spacja) wynik zweryfikowany w 14-operator-r2.md.
   Nie uruchamiano clippy na client/view-model/i18n/src-tauri na 1.100.1: ich kod zrodlowy nie zmienil sie (zmiana dotyczy tylko testow engine i workflow).
   Natywna aplikacja Tauri nie byla uruchamiana. Web (gra/) nie byl budowany ani modyfikowany.
 
