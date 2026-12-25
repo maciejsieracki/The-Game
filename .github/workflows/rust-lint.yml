@@ -75,6 +75,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Rust 1.100.1 with quality tools
+        id: rust
         uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
@@ -83,6 +84,7 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Clippy
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets -- -D warnings
 
   client:
@@ -102,6 +104,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Rust 1.100.1 with quality tools
+        id: rust
         uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
@@ -110,6 +113,7 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Clippy
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets -- -D warnings
 
   # Builds the inputs of three web_compare scenes through civ-engine (D1-5); a
@@ -131,6 +135,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Rust 1.100.1 with quality tools
+        id: rust
         uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
@@ -139,6 +144,7 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Clippy
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets -- -D warnings
 
   src-tauri:
@@ -180,6 +186,7 @@ jobs:
           npm run build
 
       - name: Install Rust 1.100.1 with quality tools
+        id: rust
         uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
@@ -188,9 +195,11 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Clippy (cechy domyslne)
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets -- -D warnings
 
       # Feature gpu3d jest wylaczona domyslnie (Cargo.toml [features]); bez tego
       # kroku modul src/gpu3d/** nie bylby lintowany wcale.
       - name: Clippy (feature gpu3d)
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets --features gpu3d -- -D warnings
