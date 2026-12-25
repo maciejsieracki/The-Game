@@ -1,0 +1,27 @@
+2026-12-24T21:05:23.6010829Z [1m[92m   Compiling[0m zune-jpeg v0.5.15
+2026-12-24T21:05:24.0922390Z [1m[92m   Compiling[0m keyboard-types v0.7.0
+2026-12-24T21:05:24.5827382Z [1m[92m   Compiling[0m icu_locid v1.5.0
+2026-12-24T21:05:24.9052634Z [1m[92m   Compiling[0m tracing v0.1.44
+2026-12-24T21:05:25.2446307Z [1m[92m   Compiling[0m intl-memoizer v0.5.3
+2026-12-24T21:05:25.3523049Z [1m[92m   Compiling[0m resvg v0.48.1
+2026-12-24T21:05:25.7655166Z [1m[92m   Compiling[0m tao v0.35.3
+2026-12-24T21:05:28.0649554Z [1m[92m   Compiling[0m fluent-langneg v0.13.1
+2026-12-24T21:05:28.1668981Z [1m[92m   Compiling[0m intl_pluralrules v7.0.2
+2026-12-24T21:05:28.4499164Z [1m[92m   Compiling[0m fluent-syntax v0.12.0
+2026-12-24T21:05:28.6136529Z [1m[92m   Compiling[0m serialize-to-javascript-impl v0.1.2
+2026-12-24T21:05:28.6700238Z [1m[92m   Compiling[0m self_cell v1.3.0
+2026-12-24T21:05:28.7147322Z [1m[92m   Compiling[0m pollster v0.4.0
+2026-12-24T21:05:28.7713411Z [1m[92m   Compiling[0m serialize-to-javascript v0.1.2
+2026-12-24T21:05:28.7804865Z [1m[92m   Compiling[0m civ-renderer v0.1.0 (/home/runner/work/The-Game/The-Game/rust-port/renderer)
+2026-12-24T21:05:28.8337774Z [1m[92m   Compiling[0m fluent-bundle v0.16.0
+2026-12-24T21:05:29.9193894Z [1m[92m   Compiling[0m civ-engine v0.1.0 (/home/runner/work/The-Game/The-Game/rust-port/engine)
+2026-12-24T21:05:42.6901417Z [1m[92m   Compiling[0m fluent-langneg v0.14.2
+2026-12-24T21:05:42.8139938Z [1m[92m   Compiling[0m muda v0.19.3
+2026-12-24T21:05:44.0459512Z [1m[92m   Compiling[0m tauri-macros v2.6.3
+2026-12-24T21:05:44.8659133Z [1m[92m   Compiling[0m civ-desktop v0.1.0 (/home/runner/work/The-Game/The-Game/src-tauri)
+2026-12-24T21:05:45.1616910Z [1m[92m   Compiling[0m tokio v1.53.1
+2026-12-24T21:05:48.2906338Z [1m[92m   Compiling[0m serde_repr v0.1.21
+2026-12-24T21:05:48.4819062Z [1m[92m   Compiling[0m mime v0.3.17
+2026-12-24T21:05:54.3245186Z [1m[92m   Compiling[0m civ-i18n v0.1.0 (/home/runner/work/The-Game/The-Game/rust-port/i18n)
+2026-12-24T21:06:13.1679529Z [1m[92m   Compiling[0m civ-client v0.1.0 (/home/runner/work/The-Game/The-Game/rust-port/client)
+2026-12-24T21:09:28.4331998Z [1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 6m 13s
