@@ -123,6 +123,23 @@
       "katalog": ".",
       "polecenia": [["node", "--test", "tools/web-compare-podsumowanie.test.mjs"]]
     },
+    "web-compare-lokalnie-testy": {
+      "opis": "Testy lokalnego web_compare (tools/web-compare-lokalnie.test.mjs): klasyfikacja przebiegu (zielona, czerwona, nie sprawdzono przy braku adaptera GPU, przegladarki albo klatki referencyjnej), preflight, wersja Chromium wzgledem pinu, bledy uzycia",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/web-compare-lokalnie.test.mjs"]]
+    },
+    "web-compare-lokalnie": {
+      "opis": "Lokalny web_compare wybranych scen (domyslnie terrain i cities, medium i high; tools/web-compare-lokalnie.mjs wola run.sh tak jak CI). Zmiana zestawu: WEB_COMPARE_SCENES=\"terrain cities\" (\"all\" = wszystkie sceny run.sh) i WEB_COMPARE_JAKOSCI=\"medium high\" (wskazowka tez w wyjsciu i w --plan). Brak Chromium, Mesa lavapipe, libEGL (high), adaptera GPU albo pinu daje NIE SPRAWDZONO z poleceniem, nigdy zielone. Chromium lokalny moze byc inny niz pin CI: wynik orientacyjny, nie zastepuje CI. Dlugi (kompilacja renderera z cecha gpu, ok. 45 s zimno): tylko z --pelne",
+      "szybka": false,
+      "katalog": ".",
+      "cargo": true,
+      "narzedzia": ["cargo", "npm"],
+      "podpowiedziNarzedzi": {"cargo": "zainstaluj Rust przez rustup (https://rustup.rs)", "npm": "sudo apt-get install -y npm"},
+      "wymagaObiektowGit": ["07d2fbd72f758705f8e1d59cc4968027ffbafe75"],
+      "kodNieSprawdzono": 3,
+      "polecenia": [["node", "tools/web-compare-lokalnie.mjs"]]
+    },
     "bridge-contract-engine": {
       "opis": "Test kontraktu mostu: rust-port/engine/tests/bridge_contract.rs (include_str! na src-tauri/src/lib.rs)",
       "szybka": true,
@@ -352,6 +369,11 @@
       "bramki": ["web-compare-podsumowanie-testy", "web-compare-podsumowanie-skrypt"]
     },
     {
+      "opis": "web_compare lokalnie: skrypt tools/web-compare-lokalnie.mjs i jego testy, pliki katalogu web_compare (bez podkatalogow), test gpu_web_compare.rs i krok web_compare w rust-renderer.yml",
+      "wzorce": ["tools/web-compare-lokalnie*.mjs", "rust-port/renderer/tools/web_compare/*", "rust-port/renderer/tests/gpu_web_compare.rs", ".github/workflows/rust-renderer.yml"],
+      "bramki": ["web-compare-lokalnie-testy", "web-compare-lokalnie"]
+    },
+    {
       "opis": "kontrakt mostu: src-tauri/src/lib.rs jest czytany przez bridge_contract.rs (include_str!)",
       "wzorce": ["src-tauri/src/lib.rs"],
       "bramki": ["bridge-contract-engine"]
@@ -550,7 +572,7 @@
           "powod": "The Step Summary step of CI passes the trend baseline directory (artifact of the last green wip run; without one the summary says 'No baseline' with the reason). The local gate web-compare-podsumowanie-skrypt runs the script without a baseline; the trend is covered by the samples of web-compare-podsumowanie-testy."
         }
       ],
-      "tylkoCI": "Krok web_compare (tools/web_compare/build-web.sh, check-reference.sh) wymaga zbudowanej strony web."
+      "tylkoCI": "Pelny zestaw web_compare (wszystkie sceny, high wg listy, check-reference.sh; tools/web_compare/build-web.sh) robi CI. Lokalnie tylko wybrane sceny: bramka web-compare-lokalnie (--pelne, tools/web-compare-lokalnie.mjs)."
     },
     "tauri-gpu3d.yml": {
       "lokalne": [],

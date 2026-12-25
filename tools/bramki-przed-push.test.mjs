@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -277,6 +277,16 @@ test('runner: exit 127 from a program that exists is not checked, with a reason 
   assert.equal(inner.status, 'NIE SPRAWDZONO', JSON.stringify(inner));
   assert.ok(inner.powod.includes('kod 127'), inner.powod);
   assert.ok(!inner.powod.includes('brak polecenia'), inner.powod);
+});
+
+test('runner: a note line of a green gate is passed on as the note of its result (B5: local browser differs from CI)', () => {
+  const ctx = { root: REPO_ROOT, baseSha: 'abc123', cargoTarget: () => '/unused' };
+  const note = runGate({ polecenia: [[process.execPath, '-e', "console.log('UWAGA-BRAMKI: inna przegladarka niz w CI')"]] }, ctx);
+  assert.equal(note.status, 'ZIELONA');
+  assert.equal(note.powod, 'uwaga: inna przegladarka niz w CI');
+  const plain = runGate({ polecenia: [[process.execPath, '-e', "console.log('zwykly wynik')"]] }, ctx);
+  assert.equal(plain.status, 'ZIELONA');
+  assert.equal(plain.powod, undefined);
 });
 
 test('runner: exit status decides red and green; base placeholder is replaced', () => {
@@ -1060,6 +1070,51 @@ test('runner: a declared not-checked exit code is NOT CHECKED with the reason an
     assert.equal(runGate(gate(2), ctx).status, 'CZERWONA');
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('runner: a web-compare-lokalnie gate with cargo and npm present gets no tool hint; the script hint is printed once', () => {
+  const bin = mkdtempSync(path.join(tmpdir(), 'bramki-wc-bin-'));
+  const onlyCargo = mkdtempSync(path.join(tmpdir(), 'bramki-wc-cargo-'));
+  const root = mkdtempSync(path.join(tmpdir(), 'bramki-wc-root-'));
+  const oldPath = process.env.PATH;
+  try {
+    // Fake cargo and npm on PATH: the tool check depends on PATH only, not on the machine running the test.
+    for (const name of ['cargo', 'npm']) {
+      writeFileSync(path.join(bin, name), '#!/bin/sh\nexit 0\n');
+      chmodSync(path.join(bin, name), 0o755);
+    }
+    writeFileSync(path.join(onlyCargo, 'cargo'), '#!/bin/sh\nexit 0\n');
+    chmodSync(path.join(onlyCargo, 'cargo'), 0o755);
+    const ctx = { root, baseSha: '0'.repeat(40), cargoTarget: () => root };
+    const entry = map.bramki['web-compare-lokalnie'];
+    // The line the script prints when a browser is missing: it already names what to run.
+    const scriptLine = 'nie sprawdzono: przegladarka /nonexistent/chrome; co uruchomic: CHROMIUM_PATH=<sciezka Chromium>';
+    const program = [process.execPath, '-e', `console.error(${JSON.stringify(scriptLine)}); process.exit(3)`];
+
+    process.env.PATH = `${bin}${path.delimiter}${oldPath}`;
+    // Exit 3 with the tools present: the reason is the script's line, and no tool hint is added to it.
+    const checkNotDone = runGate({ ...entry, wymagaObiektowGit: [], polecenia: [program] }, ctx);
+    assert.equal(checkNotDone.status, 'NIE SPRAWDZONO');
+    assert.equal(checkNotDone.powod, scriptLine);
+    // A missing pin with the tools present: the reason names the fetch command once, and no tool hint.
+    const pinMissing = runGate({ ...entry, wymagaObiektowGit: ['0'.repeat(40)], polecenia: [program] }, ctx);
+    assert.equal(pinMissing.status, 'NIE SPRAWDZONO');
+    assert.equal(pinMissing.powod.split('git fetch').length - 1, 1, pinMissing.powod);
+    assert.doesNotMatch(pinMissing.powod, /rustup|apt-get install -y npm/);
+
+    // npm really missing: only npm's hint is given, not cargo's.
+    process.env.PATH = onlyCargo;
+    const npmMissing = runGate({ ...entry, wymagaObiektowGit: [], polecenia: [program] }, ctx);
+    assert.equal(npmMissing.status, 'NIE SPRAWDZONO');
+    assert.match(npmMissing.powod, /narzedzia npm/);
+    assert.match(npmMissing.powod, /co uruchomic: npm: sudo apt-get install -y npm$/);
+    assert.doesNotMatch(npmMissing.powod, /rustup/);
+  } finally {
+    process.env.PATH = oldPath;
+    for (const dir of [bin, onlyCargo, root]) {
+      rmSync(dir, { recursive: true, force: true });
+    }
   }
 });
 
