@@ -81,6 +81,14 @@
         ["node", "tools/cargo-lock-wersje.mjs"]
       ]
     },
+    "tauri-windows-check-straznik": {
+      "opis": "Kroki cargo check na Windows: --all-targets dla cech domyslnych i gpu3d, wejscie include_str! w paths (tauri-windows-check.yml, straznik)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [
+        ["node", "--test", "tools/tauri-windows-check.test.mjs"]
+      ]
+    },
     "rust-lint-coverage": {
       "opis": "Pokrycie fmt i clippy dla sledzonych Cargo.toml (rust-lint.yml, straznik)",
       "szybka": true,
@@ -349,6 +357,11 @@
       "bramki": ["cargo-lock-wersje"]
     },
     {
+      "opis": "straznik krokow cargo check na Windows (tauri-windows-check.yml)",
+      "wzorce": [".github/workflows/tauri-windows-check.yml", "tools/tauri-windows-check*.mjs"],
+      "bramki": ["tauri-windows-check-straznik"]
+    },
+    {
       "opis": "straznik pokrycia fmt/clippy (rust-lint.yml)",
       "wzorce": ["**/Cargo.toml", "tools/rust-lint-coverage*.mjs", ".github/workflows/**"],
       "bramki": ["rust-lint-coverage"]
@@ -605,7 +618,7 @@
       }
     },
     "tauri-windows-check.yml": {
-      "lokalne": ["cargo-lock-wersje"],
+      "lokalne": ["cargo-lock-wersje", "tauri-windows-check-straznik"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo check --locked",
@@ -616,11 +629,11 @@
       "wyjatki": {
         "powod": "Kod i dane kompilowane tylko przez cargo check na Windows (CI); lokalnie brak bramki, sprawdza to CI.",
         "sciezki": [
-          ".github/workflows/tauri-windows-check.yml",
           "src-tauri/src/**",
           "src-tauri/build.rs",
           "src-tauri/tauri.conf.json",
           "src-tauri/capabilities/**",
+          "src-tauri/frontend-v2/public/map3d/input.js",
           "rust-port/client/src/**",
           "rust-port/engine/src/**",
           "rust-port/engine/data/**",
