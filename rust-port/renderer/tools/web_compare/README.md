@@ -178,7 +178,7 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.67 / 0.07 / 0.9871 | 0.67 / 0.07 / 0.9871 | unit_figure 2.93 / 2.21 / 0.9395 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9890 | 0.30 / 0.16 / 0.9890 | owce@10,10#0 0.68 / 0.00 / 0.9781 | PASS |
 
-All 61 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 65 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
