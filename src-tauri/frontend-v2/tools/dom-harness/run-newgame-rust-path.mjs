@@ -307,6 +307,8 @@ try {
   //    `rust-port/engine/data/new-game-limits.json` (generated from the measurement CSV); the expected values come from that table.
   const LIMITS = JSON.parse(readFileSync(join(V2_ROOT, '../../rust-port/engine/data/new-game-limits.json'), 'utf8'));
   const limitsSize = 'Malenki'; // i18n-allow: game data label of the map-size menu
+  // World-type menu labels mapped to the measurement keys of new-game-limits.json (the two measured types).
+  const WORLD_KEY = { Kontynenty: 'kontynenty', Wyspy: 'wyspy' }; // i18n-allow: game data labels (world type, measurement keys)
   const limitsRef = LIMITS.reference_menu_stone[limitsSize];
   const sortedOf = (vals) => [...vals].sort((a, b) => a - b);
   const keptOf = (vals, cap) => vals.filter((v, i) => i === 0 || cap === null || v <= cap);
@@ -314,7 +316,7 @@ try {
   const underCapOf = (v, opts, cap) => (cap !== null && v > cap ? highestOf(opts, cap) : v);
   const limitsRule = (input) => {
     const land = Math.floor(Math.min(80, Math.max(20, input.landFractionPercent)) / 10) * 10;
-    const row = LIMITS.table.find((r) => r.size === limitsSize && r.world_type === 'kontynenty' && r.land === land); // i18n-allow: game data label (measurement key)
+    const row = LIMITS.table.find((r) => r.size === limitsSize && r.world_type === WORLD_KEY[input.worldTypeLabel] && r.land === land);
     const civT = sortedOf(limitsRef.civ);
     const csT = sortedOf(limitsRef.city_states);
     const civMax = row.civ_max;
@@ -332,7 +334,7 @@ try {
     return { civKept, civDefault, csKept, csDefault, limits };
   };
   const limitedProvider = (input) => {
-    if (input.mapSizeLabel !== limitsSize || input.worldTypeLabel !== 'Kontynenty') return provider; // i18n-allow: game data label (world type)
+    if (input.mapSizeLabel !== limitsSize || !(input.worldTypeLabel in WORLD_KEY)) return provider;
     const r = limitsRule(input);
     const menu = (vals, def) => ({ opts: vals.map(String), descs: vals.map(() => ''), domyslny: vals.indexOf(def) });
     return {
@@ -371,6 +373,42 @@ try {
   check('limits: Malenki continents 20%: 5 civilizations lowered to 3 (table)', valueOfRow(labelOf('civ_types_count')) === '3', valueOfRow(labelOf('civ_types_count')));
   check('limits: Malenki continents 20%, 3 civilizations: city-states at 3 (table)', valueOfRow(labelOf('city_states_count')) === '3', valueOfRow(labelOf('city_states_count')));
   report.limitsScenario = { map: valueOfRow(labelOf('map_size')), world: valueOfRow(labelOf('world_type')), civ: valueOfRow(labelOf('civ_types_count')), cityStates: valueOfRow(labelOf('city_states_count')), land: valueOfRow(landLabel), landBefore, limitedQueries: queryLog.filter((n) => n === 'newGameLimits').length };
+  // Malenki, wyspy (islands), 20%: the civilization cap is 4 (table civ_max), so 5 is not in the menu; the city-states
+  // menu follows the cap of the chosen count (table city_states_max). The menus are read by walking each arrow to its
+  // end, so the length and the values are those the wizard offers.
+  reset();
+  localStorage.setItem('civ-new-game-prefs-v1', JSON.stringify({ v: 1, settingLabels: { map_size: limitsSize, world_type: 'Wyspy' }, settings: {}, advanced: { landFractionPercent: 20, landFractionCustom: true } })); // i18n-allow: game data labels (map size, world type)
+  S.showNewGameFlow({ data: pinData, prepareQueries: async (input) => limitedProvider(input), previewAvailable: false, onStart: () => {}, onCancel: () => {} });
+  await sleep(50);
+  await click('.cta-hero'); await click('.nb.next'); await click('.nb.next');
+  // The arrows may wrap around, so each direction stops at the first value already seen (the menu's end or the start again).
+  const walkMenu = async (label) => {
+    const seen = new Set([valueOfRow(label)]);
+    for (const dir of ['left', 'right']) {
+      for (let i = 0; i < 8; i += 1) {
+        await arrow(label, dir);
+        const v = valueOfRow(label);
+        if (seen.has(v)) break;
+        seen.add(v);
+      }
+    }
+    return [...seen].sort((a, b) => Number(a) - Number(b));
+  };
+  const islandRow = LIMITS.table.find((r) => r.size === limitsSize && r.world_type === 'wyspy' && r.land === 20); // i18n-allow: game data labels (measurement key)
+  const civIslandLabel = labelOf('civ_types_count');
+  const cityIslandLabel = labelOf('city_states_count');
+  const civDefaultIsland = valueOfRow(civIslandLabel);
+  const civMenuIsland = await walkMenu(civIslandLabel);
+  for (let i = 0; i < 8 && valueOfRow(civIslandLabel) !== '3'; i += 1) await arrow(civIslandLabel, 'right'); // the city-states menu is read at 3 civilizations
+  const civNowIsland = Number(valueOfRow(civIslandLabel));
+  const civExpectedIsland = keptOf(sortedOf(limitsRef.civ), islandRow.civ_max).map(String);
+  const cityExpectedIsland = keptOf(sortedOf(limitsRef.city_states), islandRow.city_states_max[String(civNowIsland)] ?? null).map(String);
+  const cityMenuIsland = await walkMenu(cityIslandLabel);
+  report.limitsIslands = { civDefault: civDefaultIsland, civMenu: civMenuIsland, civExpected: civExpectedIsland, cityMenu: cityMenuIsland, cityExpected: cityExpectedIsland, civNow: civNowIsland, land: valueOfRow(landLabel) };
+  check('limits: Malenki islands 20%: default civilization is 3 (table)', civDefaultIsland === '3', civDefaultIsland, 'dane');
+  check('limits: Malenki islands 20%: civilization menu is 2, 3 (table civ_max 4; 5 removed)', JSON.stringify(civMenuIsland) === JSON.stringify(civExpectedIsland), civMenuIsland, 'dane');
+  check('limits: Malenki islands 20%: city-states menu follows the cap of the chosen count (table)', JSON.stringify(cityMenuIsland) === JSON.stringify(cityExpectedIsland), cityMenuIsland, 'dane');
+  check('limits: Malenki islands 20%: land share is 20%', (valueOfRow(landLabel) ?? '').includes('20'), valueOfRow(landLabel));
   reset();
   report.jsdomErrors = jsdomErrors;
   if (report.failures.length) exitCode = 1;

@@ -1,3 +1,5 @@
+KOREKTA RUNDY 3 (Operator, 2026-12-25): w tym raporcie liczby z pkt 5b i 5c są poprawione do zmierzonych (139 dla domyślnego pinu, 106 dla pinu 07d2fbd72); pozostała treść rundy 2 bez zmian. Szczegóły w 18-operator-r3.md.
+
 STATUS: PASS-WITH-NOTES
 DOMAIN: GAME
 TEMAT: R-CLAUDE-D4-LIMITY-KREATORA-20261224
@@ -18,8 +20,8 @@ ODPOWIEDZI NA ZARZUTY:
 4. PRZYJMUJĘ. Zarzut trafny: tytuł testu (main.newgame-limits.test.mjs:158) zmieniono na „a map-size change lowers the civilization choice to the limit; a manual choice below the limit is kept”, zgodnie z asercjami (zmiana rozmiaru obniża wybór do 3, ręczny wybór 2 zostaje). Asercje nie zmieniono. Wynik: test 5 pass.
 5. PRZYJMUJĘ. Korekty raportu 14-operator-r2.md uwzględnione w tym raporcie (sekcja „Korekty”):
 (a) KOD-EN: „0 trafień blokujących” w raporcie 14 było błędne (2 trafienia w liniach z 7b9b2e357). Po poprawce, komenda z dispatchu na HEAD 39028f91e: exit 0, 0 trafień blokujących.
-(b) „oczekiwane=139” było błędne. Zmierzono 133: `node tools/dom-harness/run-newgame-current.mjs` (domyślny pin): „oczekiwane=133 known_bug=6 nieoczekiwane=0 nieaktualne=0”, exit 0. Tyle samo mierzył Evaluator na bazie 0907b0eff.
-(c) Pin: harness domyślnie używa 86d510c66 (tools/dom-harness/run-newgame-current.mjs:23), dispatch wskazuje 07d2fbd72. Pomiar z NEWGAME_PIN=07d2fbd72 na HEAD: „oczekiwane=100 known_bug=6 nieoczekiwane=52 nieaktualne=33”, exit 1. Te same liczby Evaluator zmierzył na bazie 0907b0eff (pomiaru bazy nie powtarzałem), więc to dryf pinu, a nie efekt tematu. Konflikt pinów (dispatch 07d2fbd72 kontra domyślny harness 86d510c66) zgłaszam do Final Control i właściciela do rozstrzygnięcia. Wynik tematu nie zależy od wyboru: brak nowych różnic pod żadnym pinem.
+(b) ODDALONE (korekta rundy 3): liczba 139 była poprawna, a korekta do 133 była błędna. Pomiar FC r2 i Operatora r3 na HEAD: `node tools/dom-harness/run-newgame-current.mjs` (domyślny pin 86d510c66): „oczekiwane=139 known_bug=6 nieoczekiwane=0 nieaktualne=0”, exit 0. Plik expected-newgame-diffs.json ma 145 wpisów (139 + 6 known_bug).
+(c) Pin: harness domyślnie używa 86d510c66 (tools/dom-harness/run-newgame-current.mjs:23), dispatch wskazuje 07d2fbd72. Pomiar z NEWGAME_PIN=07d2fbd72 na HEAD: „oczekiwane=106 known_bug=6 nieoczekiwane=52 nieaktualne=33”, exit 1 (korekta z „100” w rundzie 2). Ta sama liczba (106/6/52/33, exit 1) na bazie 037c0e9ee zmierzona przez Final Control r2 (wynik identyczny z HEAD), więc różnica pinów jest zastana w bazie, a nie efektem tematu. Konflikt pinów (dispatch 07d2fbd72 kontra domyślny harness 86d510c66) zgłaszam do Final Control i właściciela do rozstrzygnięcia. Wynik tematu nie zależy od wyboru: brak nowych różnic pod żadnym pinem.
 (d) Kryterium 6 rozdzielone. Harness rust-path (jsdom, `node tools/dom-harness/run-newgame-rust-path.mjs --pin-dir <edb8fb56>`): exit 0, 29 przypadków, 0 niespełnionych; scenariusze limitów to Malenki kontynenty 30% i 20% („limits: Malenki continents 20%…”). Wyspy 20% w tym harnessie nie występują. Pokrywa je jsdom test main.newgame-limits.test.mjs, test „a world-type change takes the land share of the new type into the limits” (Wyspy 20% → cywilizacje 3). Chromium (run-newgame-current) nie pokrywa limitów, bo port w nim nie ma limitów (kryterium 7). Żadne z dwóch potwierdzeń nie jest przebiegiem w Chromium dla limitów.
 
 TESTY (ostatni przebieg na stanie 39028f91e; zmiana w 39028f91e dotyczyła wyłącznie komentarza w pliku Rust):
@@ -32,8 +34,8 @@ TESTY (ostatni przebieg na stanie 39028f91e; zmiana w 39028f91e dotyczyła wył�
 - rust-port/engine: `cargo fmt --check`: exit 0.
 - `cargo clippy --locked --test suite_g04 -- -D warnings` (RUSTUP_TOOLCHAIN=1.100.1, CARGO_BUILD_JOBS=2, CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR): exit 0.
 - `cargo test --locked --test suite_g04 d4_limits`: 8 passed, 0 failed, exit 0.
-- Harness Chromium, domyślny pin 86d510c66: exit 0, oczekiwane=133, known_bug=6, nieoczekiwane=0, nieaktualne=0.
-- Harness Chromium, NEWGAME_PIN=07d2fbd72: exit 1, oczekiwane=100, known_bug=6, nieoczekiwane=52, nieaktualne=33 (zgodnie z bazą 0907b0eff, pomiar Evaluatora).
+- Harness Chromium, domyślny pin 86d510c66: exit 0, oczekiwane=139, known_bug=6, nieoczekiwane=0, nieaktualne=0 (korekta rundy 3).
+- Harness Chromium, NEWGAME_PIN=07d2fbd72: exit 1, oczekiwane=106, known_bug=6, nieoczekiwane=52, nieaktualne=33 (korekta rundy 3; baza 037c0e9ee: ten sam wynik, pomiar FC r2).
 - Harness rust-path (jsdom): exit 0, 29 przypadków, 0 niespełnionych.
 - Nie powtarzano: pełnego suite_g04 (1149 s w rundzie 2), bridge_contract, p6_m02_new_game, suite_guard i tools/bramki-przed-push.mjs --pelne. Zmiany w Rust dotyczą wyłącznie pliku testu wchodzącego do suite_g04 i nie zmieniają kodu silnika; pełny przebieg bramki wykonuje kierownik po dołączeniu wip (dopisek kierownika rundy 2).
 - Katalog .target usunięty po bramkach (zgodnie z dispatchem).

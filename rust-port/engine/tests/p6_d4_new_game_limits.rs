@@ -240,7 +240,25 @@ fn d4_limits_outside_measurement_menu_unchanged() {
         standard,
         "without a limit the menu is as in web"
     );
+    // Pangea and Earth have no limit, so their menu is the no-limit menu of the size (the menu functions take no
+    // world type). Literal values per size; the stone epoch is the measured one.
+    for (size, civ_opts, cs_opts) in NO_LIMIT_MENUS {
+        let civ = params::civ_types_menu_for_map_label_capped(size, Some("kamien"), None, None); // i18n-allow: game data epoch id (stone)
+        assert_eq!(civ.opts, civ_opts.to_vec(), "civ menu of {size}");
+        let cs = params::miasta_panstwa_menu_for_map_label_capped(size, None);
+        assert_eq!(cs.opts, cs_opts.to_vec(), "city-states menu of {size}");
+    }
 }
+
+/// No-limit menus per map size at the stone epoch: civilization types and city-states, as offered without a cap.
+const NO_LIMIT_MENUS: [(&str, &[&str], &[&str]); 6] = [
+    ("Malenki", &["2", "3", "5"], &["3", "4", "5"]), // i18n-allow: game data label of the map-size menu
+    ("Mały", &["3", "4", "6"], &["4", "5", "6"]), // i18n-allow: game data label of the map-size menu
+    ("Standardowy", &["4", "5", "7"], &["5", "6", "7"]),
+    ("Duży", &["5", "6", "8"], &["6", "7", "8"]), // i18n-allow: game data label of the map-size menu
+    ("Ogromny", &["6", "7", "8"], &["7", "8", "9"]),
+    ("Super Huge", &["7", "8", "8"], &["8", "9", "9"]),
+];
 
 #[test]
 fn d4_limits_value_over_cap_lowers_to_highest_allowed() {

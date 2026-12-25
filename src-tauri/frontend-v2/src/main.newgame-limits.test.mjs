@@ -197,3 +197,32 @@ test('a fast Dalej empties the step before the limits reload, so no stale contro
   assert.equal(sent.civTypesCount, 6);
   assert.equal(sent.cityStatesCount, 4);
 });
+
+test('a rise in the civilization choice lowers the city-states choice to the cap of the new count', async () => {
+  const app = await bootMain({ realWizard: true });
+  test.after(() => app.cleanup());
+  // Malenki, kontynenty, 20%: 2 civilizations have no city-states cap (menu 3, 4, 5); 3 civilizations cap them at 3.
+  seedPrefs(app, { size: 'Malenki', world: 'Kontynenty', landPercent: 20 }); // i18n-allow: game data labels (map size, world type)
+  await openSettings(app);
+  const civLabel = settingLabel('civ_types_count');
+  const cityLabel = settingLabel('city_states_count');
+  assert.equal(tableCap('Malenki', 'kontynenty', 20, 2), null); // i18n-allow: game data labels (measurement keys)
+  assert.equal(tableCap('Malenki', 'kontynenty', 20, 3), 3); // i18n-allow: game data labels (measurement keys)
+  for (let i = 0; i < 4 && valueOf(app, civLabel) !== '2'; i += 1) {
+    arrowOf(app, civLabel, 'left').click();
+    await settled(app);
+  }
+  assert.equal(valueOf(app, civLabel), '2', 'two civilizations are chosen');
+  for (let i = 0; i < 4 && valueOf(app, cityLabel) !== '4'; i += 1) {
+    arrowOf(app, cityLabel, 'right').click();
+    await settled(app);
+  }
+  assert.equal(valueOf(app, cityLabel), '4', 'with two civilizations 4 city-states are allowed');
+  arrowOf(app, civLabel, 'right').click();
+  await settled(app);
+  assert.equal(valueOf(app, civLabel), '3');
+  assert.equal(valueOf(app, cityLabel), '3', 'the rise to three civilizations lowers the city-states choice to the cap of 3');
+  const sent = await startGame(app);
+  assert.equal(sent.civTypesCount, 3);
+  assert.equal(sent.cityStatesCount, 3);
+});
