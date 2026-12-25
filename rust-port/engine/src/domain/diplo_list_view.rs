@@ -89,6 +89,10 @@ pub fn diplo_list_dto(state: &PlayableState, viewer: PlayerId) -> Result<DiploLi
 /// Contacts discovered by the seat `viewer` (`diplomaticallyDiscoveredOwners`, read per seat), without the seat
 /// itself and without duplicates, ascending. Ids from the save are already in port numbering (`read_discovered`
 /// converts web to Rust).
+///
+/// Known gap: the load migration (`migrate_contacts_on_load`, `player_war_session.rs`) does not drop barbarian or
+/// eliminated ids from the discovered set as web does (`main.ts:46849-46851`), and it does not treat an empty array
+/// as absent (`main.ts:46845`). Such ids stay here and are listed only when [`is_active`] holds (see [`GAP_ELIMINACJA`]).
 fn contacts_of(state: &PlayableState, viewer: PlayerId) -> Result<Vec<PlayerId>, String> {
     let seen = read_discovered(&state.war.opaque, viewer.get() as i64)?;
     seen.into_iter()
@@ -101,8 +105,9 @@ fn contacts_of(state: &PlayableState, viewer: PlayerId) -> Result<Vec<PlayerId>,
         .collect()
 }
 
-/// Web `isActiveDiploOwner` bez `isMe`, barbarzyńców i zbioru `eliminatedOwners` (zob. [`GAP_ELIMINACJA`]).
-/// Web: zarejestrowany właściciel AI (`aiOwnerCivMap`) jest aktywny; inny musi mieć miasto albo jednostkę.
+/// Web `isActiveDiploOwner` without `isMe`. Barbarians are not filtered: `PlayableState` does not carry them
+/// (see [`GAP_BARBARZYNCY`]). The web `eliminatedOwners` set is not read (see [`GAP_ELIMINACJA`]).
+/// Web: a registered AI owner (`aiOwnerCivMap`) is active; any other owner needs a city or a unit.
 fn is_active(state: &PlayableState, owner: PlayerId) -> bool {
     let registered = state
         .start_plan
