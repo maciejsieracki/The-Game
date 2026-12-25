@@ -1,0 +1,4073 @@
+{
+ "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+ "node": "v22.24.0",
+ "source": "gra/src/game/playerState.ts, research.ts, difficulty-cost.ts, tech-tempo.ts (uruchomione bez zmian); gra/src/main.ts:8660-8679 reorderPlayerResearchQueue (wycinek wykonany w node)",
+ "techTableDiffs": {
+  "idField": 32,
+  "odblokowujeBudynek": 5,
+  "uwagi": 1,
+  "research": 0
+ },
+ "techTableNote": "pola badan (RESEARCH_FIELDS) i znacznik pieniadza zgodne z danymi silnika Rust; roznice opisowe w techTableDiffs",
+ "queueMax": 4,
+ "cases": [
+  {
+   "name": "plan-pelny-odmowy-zmiana-kolejnosci",
+   "epoch": "kamien",
+   "speed": "standardowa",
+   "difficulty": "normal",
+   "initial": {
+    "researched": [],
+    "speed": "standardowa",
+    "difficulty": "normal"
+   },
+   "ops": [
+    {
+     "op": "set",
+     "id": "NoSuchTech",
+     "ok": false,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": null,
+      "queue": [],
+      "researched": [],
+      "plan": [],
+      "view": {
+       "targetId": null,
+       "kosztCelu": 0,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "set",
+     "id": "Łucznictwo",
+     "ok": false,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": null,
+      "queue": [],
+      "researched": [],
+      "plan": [],
+      "view": {
+       "targetId": null,
+       "kosztCelu": 0,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "set",
+     "id": "Obróbka drewna",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Obróbka drewna",
+     "ok": false,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Rolnictwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Łowiectwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo",
+       "Łowiectwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Łowiectwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Oswojenie zwierząt",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo",
+       "Łowiectwo",
+       "Oswojenie zwierząt"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Łowiectwo",
+       "Oswojenie zwierząt"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Murarstwo",
+     "ok": false,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo",
+       "Łowiectwo",
+       "Oswojenie zwierząt"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Łowiectwo",
+       "Oswojenie zwierząt"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "dequeue",
+     "id": "NoSuchTech",
+     "ok": false,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo",
+       "Łowiectwo",
+       "Oswojenie zwierząt"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Łowiectwo",
+       "Oswojenie zwierząt"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "reorder",
+     "from": 0,
+     "to": 0,
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo",
+       "Łowiectwo",
+       "Oswojenie zwierząt"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Łowiectwo",
+       "Oswojenie zwierząt"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "reorder",
+     "from": 2,
+     "to": 0,
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Łowiectwo",
+      "queue": [
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Oswojenie zwierząt"
+      ],
+      "researched": [],
+      "plan": [
+       "Łowiectwo",
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Oswojenie zwierząt"
+      ],
+      "view": {
+       "targetId": "Łowiectwo",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "reorder",
+     "from": 9,
+     "to": 0,
+     "ok": false,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Łowiectwo",
+      "queue": [
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Oswojenie zwierząt"
+      ],
+      "researched": [],
+      "plan": [
+       "Łowiectwo",
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Oswojenie zwierząt"
+      ],
+      "view": {
+       "targetId": "Łowiectwo",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "reorder",
+     "from": 0,
+     "to": 4,
+     "ok": false,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Łowiectwo",
+      "queue": [
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Oswojenie zwierząt"
+      ],
+      "researched": [],
+      "plan": [
+       "Łowiectwo",
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Oswojenie zwierząt"
+      ],
+      "view": {
+       "targetId": "Łowiectwo",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": "Łowiectwo",
+      "target": "Łowiectwo",
+      "queue": [
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Oswojenie zwierząt"
+      ],
+      "researched": [],
+      "plan": [
+       "Łowiectwo",
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Oswojenie zwierząt"
+      ],
+      "view": {
+       "targetId": "Łowiectwo",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "dequeue",
+     "id": "Rolnictwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": "Łowiectwo",
+      "target": "Łowiectwo",
+      "queue": [
+       "Obróbka drewna",
+       "Oswojenie zwierząt"
+      ],
+      "researched": [],
+      "plan": [
+       "Łowiectwo",
+       "Obróbka drewna",
+       "Oswojenie zwierząt"
+      ],
+      "view": {
+       "targetId": "Łowiectwo",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "dequeue",
+     "id": "Łowiectwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": "Łowiectwo",
+      "target": "Obróbka drewna",
+      "queue": [
+       "Oswojenie zwierząt"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Oswojenie zwierząt"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "zbadana-odmowa-i-tura-z-dokladnym-kosztem",
+   "epoch": "kamien",
+   "speed": "standardowa",
+   "difficulty": "normal",
+   "initial": {
+    "researched": [],
+    "speed": "standardowa",
+    "difficulty": "normal"
+   },
+   "ops": [
+    {
+     "op": "set",
+     "id": "Obróbka drewna",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "20.5",
+     "ok": true,
+     "state": {
+      "pool": "20.5",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "1",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [
+      "Obróbka drewna"
+     ],
+     "ok": true,
+     "state": {
+      "pool": "0.5",
+      "current": "Rolnictwo",
+      "target": null,
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.025",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "set",
+     "id": "Obróbka drewna",
+     "ok": false,
+     "state": {
+      "pool": "0.5",
+      "current": "Rolnictwo",
+      "target": null,
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.025",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Obróbka drewna",
+     "ok": false,
+     "state": {
+      "pool": "0.5",
+      "current": "Rolnictwo",
+      "target": null,
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.025",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "0.5",
+      "current": "Rolnictwo",
+      "target": null,
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.025",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "zakonczenie-pomija-niespelniony-warunek-w-kolejce",
+   "epoch": "kamien",
+   "speed": "standardowa",
+   "difficulty": "normal",
+   "initial": {
+    "researched": [],
+    "speed": "standardowa",
+    "difficulty": "normal"
+   },
+   "ops": [
+    {
+     "op": "set",
+     "id": "Obróbka drewna",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Łucznictwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Łucznictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Łucznictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Rolnictwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Łucznictwo",
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Łucznictwo",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "20",
+     "ok": true,
+     "state": {
+      "pool": "20",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Łucznictwo",
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Łucznictwo",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "1",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [
+      "Obróbka drewna"
+     ],
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "kilka-technologii-w-jednym-kroku",
+   "epoch": "kamien",
+   "speed": "standardowa",
+   "difficulty": "normal",
+   "initial": {
+    "researched": [],
+    "speed": "standardowa",
+    "difficulty": "normal"
+   },
+   "ops": [
+    {
+     "op": "set",
+     "id": "Obróbka drewna",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Rolnictwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "40.5",
+     "ok": true,
+     "state": {
+      "pool": "40.5",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "1",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [
+      "Obróbka drewna",
+      "Rolnictwo"
+     ],
+     "ok": true,
+     "state": {
+      "pool": "0.5",
+      "current": "Łowiectwo",
+      "target": null,
+      "queue": [],
+      "researched": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "plan": [],
+      "view": {
+       "targetId": "Łowiectwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.025",
+       "turnsLeft": null,
+       "available": [
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "brak-celu-pierwsza-dostepna",
+   "epoch": "kamien",
+   "speed": "standardowa",
+   "difficulty": "normal",
+   "initial": {
+    "researched": [],
+    "speed": "standardowa",
+    "difficulty": "normal"
+   },
+   "ops": [
+    {
+     "op": "pool",
+     "value": "20.5",
+     "ok": true,
+     "state": {
+      "pool": "20.5",
+      "current": null,
+      "target": null,
+      "queue": [],
+      "researched": [],
+      "plan": [],
+      "view": {
+       "targetId": null,
+       "kosztCelu": 0,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [
+      "Obróbka drewna"
+     ],
+     "ok": true,
+     "state": {
+      "pool": "0.5",
+      "current": "Rolnictwo",
+      "target": null,
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.025",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "zmiana-kolejnosci-wielu-pozycji",
+   "epoch": "kamien",
+   "speed": "standardowa",
+   "difficulty": "normal",
+   "initial": {
+    "researched": [],
+    "speed": "standardowa",
+    "difficulty": "normal"
+   },
+   "ops": [
+    {
+     "op": "set",
+     "id": "Obróbka drewna",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Rolnictwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Łowiectwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo",
+       "Łowiectwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Łowiectwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Oswojenie zwierząt",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo",
+       "Łowiectwo",
+       "Oswojenie zwierząt"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Łowiectwo",
+       "Oswojenie zwierząt"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "reorder",
+     "from": 3,
+     "to": 1,
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Oswojenie zwierząt",
+       "Rolnictwo",
+       "Łowiectwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Oswojenie zwierząt",
+       "Rolnictwo",
+       "Łowiectwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "reorder",
+     "from": 1,
+     "to": 0,
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Oswojenie zwierząt",
+      "queue": [
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Łowiectwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Oswojenie zwierząt",
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Łowiectwo"
+      ],
+      "view": {
+       "targetId": "Oswojenie zwierząt",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "reorder",
+     "from": 0,
+     "to": 3,
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo",
+       "Łowiectwo",
+       "Oswojenie zwierząt"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo",
+       "Łowiectwo",
+       "Oswojenie zwierząt"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "bramka-budynku-cel-niedostepny-w-turze",
+   "epoch": "zelazo",
+   "speed": "standardowa",
+   "difficulty": "normal",
+   "initial": {
+    "researched": [
+     "Astronomia",
+     "Brązownictwo",
+     "Budownictwo",
+     "Garncarstwo",
+     "Gospodarka wodna",
+     "Handel",
+     "Hutnictwo żelaza",
+     "Jeździectwo",
+     "Kodeks",
+     "Koło",
+     "Matematyka",
+     "Mistycyzm",
+     "Murarstwo",
+     "Obróbka drewna",
+     "Oswojenie zwierząt",
+     "Pismo",
+     "Religia",
+     "Rolnictwo",
+     "Waluta",
+     "Wojskowość",
+     "Wymiana",
+     "Łowiectwo",
+     "Łucznictwo",
+     "Żegluga"
+    ],
+    "speed": "standardowa",
+    "difficulty": "normal"
+   },
+   "ops": [
+    {
+     "op": "set",
+     "id": "Oblężnictwo",
+     "ok": false,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": null,
+      "queue": [],
+      "researched": [
+       "Astronomia",
+       "Brązownictwo",
+       "Budownictwo",
+       "Garncarstwo",
+       "Gospodarka wodna",
+       "Handel",
+       "Hutnictwo żelaza",
+       "Jeździectwo",
+       "Kodeks",
+       "Koło",
+       "Matematyka",
+       "Mistycyzm",
+       "Murarstwo",
+       "Obróbka drewna",
+       "Oswojenie zwierząt",
+       "Pismo",
+       "Religia",
+       "Rolnictwo",
+       "Waluta",
+       "Wojskowość",
+       "Wymiana",
+       "Łowiectwo",
+       "Łucznictwo",
+       "Żegluga"
+      ],
+      "plan": [],
+      "view": {
+       "targetId": null,
+       "kosztCelu": 0,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Inżynieria"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Oblężnictwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Oblężnictwo",
+      "queue": [],
+      "researched": [
+       "Astronomia",
+       "Brązownictwo",
+       "Budownictwo",
+       "Garncarstwo",
+       "Gospodarka wodna",
+       "Handel",
+       "Hutnictwo żelaza",
+       "Jeździectwo",
+       "Kodeks",
+       "Koło",
+       "Matematyka",
+       "Mistycyzm",
+       "Murarstwo",
+       "Obróbka drewna",
+       "Oswojenie zwierząt",
+       "Pismo",
+       "Religia",
+       "Rolnictwo",
+       "Waluta",
+       "Wojskowość",
+       "Wymiana",
+       "Łowiectwo",
+       "Łucznictwo",
+       "Żegluga"
+      ],
+      "plan": [
+       "Oblężnictwo"
+      ],
+      "view": {
+       "targetId": "Oblężnictwo",
+       "kosztCelu": 4480,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Inżynieria"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "4160.5",
+     "ok": true,
+     "state": {
+      "pool": "4160.5",
+      "current": null,
+      "target": "Oblężnictwo",
+      "queue": [],
+      "researched": [
+       "Astronomia",
+       "Brązownictwo",
+       "Budownictwo",
+       "Garncarstwo",
+       "Gospodarka wodna",
+       "Handel",
+       "Hutnictwo żelaza",
+       "Jeździectwo",
+       "Kodeks",
+       "Koło",
+       "Matematyka",
+       "Mistycyzm",
+       "Murarstwo",
+       "Obróbka drewna",
+       "Oswojenie zwierząt",
+       "Pismo",
+       "Religia",
+       "Rolnictwo",
+       "Waluta",
+       "Wojskowość",
+       "Wymiana",
+       "Łowiectwo",
+       "Łucznictwo",
+       "Żegluga"
+      ],
+      "plan": [
+       "Oblężnictwo"
+      ],
+      "view": {
+       "targetId": "Oblężnictwo",
+       "kosztCelu": 4480,
+       "postepFraction": "0.9286830357142857",
+       "turnsLeft": null,
+       "available": [
+        "Inżynieria"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [
+      "Inżynieria"
+     ],
+     "ok": true,
+     "state": {
+      "pool": "0.5",
+      "current": null,
+      "target": null,
+      "queue": [],
+      "researched": [
+       "Astronomia",
+       "Brązownictwo",
+       "Budownictwo",
+       "Garncarstwo",
+       "Gospodarka wodna",
+       "Handel",
+       "Hutnictwo żelaza",
+       "Inżynieria",
+       "Jeździectwo",
+       "Kodeks",
+       "Koło",
+       "Matematyka",
+       "Mistycyzm",
+       "Murarstwo",
+       "Obróbka drewna",
+       "Oswojenie zwierząt",
+       "Pismo",
+       "Religia",
+       "Rolnictwo",
+       "Waluta",
+       "Wojskowość",
+       "Wymiana",
+       "Łowiectwo",
+       "Łucznictwo",
+       "Żegluga"
+      ],
+      "plan": [],
+      "view": {
+       "targetId": null,
+       "kosztCelu": 0,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "start-braz-zbadana-na-starcie",
+   "epoch": "braz",
+   "speed": "standardowa",
+   "difficulty": "normal",
+   "initial": {
+    "researched": [
+     "Brązownictwo",
+     "Garncarstwo",
+     "Gospodarka wodna",
+     "Koło",
+     "Mistycyzm",
+     "Murarstwo",
+     "Obróbka drewna",
+     "Oswojenie zwierząt",
+     "Rolnictwo",
+     "Wymiana",
+     "Łowiectwo",
+     "Łucznictwo"
+    ],
+    "speed": "standardowa",
+    "difficulty": "normal"
+   },
+   "ops": [
+    {
+     "op": "set",
+     "id": "Brązownictwo",
+     "ok": false,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": null,
+      "queue": [],
+      "researched": [
+       "Brązownictwo",
+       "Garncarstwo",
+       "Gospodarka wodna",
+       "Koło",
+       "Mistycyzm",
+       "Murarstwo",
+       "Obróbka drewna",
+       "Oswojenie zwierząt",
+       "Rolnictwo",
+       "Wymiana",
+       "Łowiectwo",
+       "Łucznictwo"
+      ],
+      "plan": [],
+      "view": {
+       "targetId": null,
+       "kosztCelu": 0,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Jeździectwo",
+        "Wojskowość"
+       ]
+      }
+     }
+    },
+    {
+     "op": "set",
+     "id": "Jeździectwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Jeździectwo",
+      "queue": [],
+      "researched": [
+       "Brązownictwo",
+       "Garncarstwo",
+       "Gospodarka wodna",
+       "Koło",
+       "Mistycyzm",
+       "Murarstwo",
+       "Obróbka drewna",
+       "Oswojenie zwierząt",
+       "Rolnictwo",
+       "Wymiana",
+       "Łowiectwo",
+       "Łucznictwo"
+      ],
+      "plan": [
+       "Jeździectwo"
+      ],
+      "view": {
+       "targetId": "Jeździectwo",
+       "kosztCelu": 1792,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Jeździectwo",
+        "Wojskowość"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "1792",
+     "ok": true,
+     "state": {
+      "pool": "1792",
+      "current": null,
+      "target": "Jeździectwo",
+      "queue": [],
+      "researched": [
+       "Brązownictwo",
+       "Garncarstwo",
+       "Gospodarka wodna",
+       "Koło",
+       "Mistycyzm",
+       "Murarstwo",
+       "Obróbka drewna",
+       "Oswojenie zwierząt",
+       "Rolnictwo",
+       "Wymiana",
+       "Łowiectwo",
+       "Łucznictwo"
+      ],
+      "plan": [
+       "Jeździectwo"
+      ],
+      "view": {
+       "targetId": "Jeździectwo",
+       "kosztCelu": 1792,
+       "postepFraction": "1",
+       "turnsLeft": null,
+       "available": [
+        "Jeździectwo",
+        "Wojskowość"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [
+      "Jeździectwo"
+     ],
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": "Wojskowość",
+      "target": null,
+      "queue": [],
+      "researched": [
+       "Brązownictwo",
+       "Garncarstwo",
+       "Gospodarka wodna",
+       "Jeździectwo",
+       "Koło",
+       "Mistycyzm",
+       "Murarstwo",
+       "Obróbka drewna",
+       "Oswojenie zwierząt",
+       "Rolnictwo",
+       "Wymiana",
+       "Łowiectwo",
+       "Łucznictwo"
+      ],
+      "plan": [],
+      "view": {
+       "targetId": "Wojskowość",
+       "kosztCelu": 1664,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Wojskowość"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "start-zelazo-zbadana-na-starcie",
+   "epoch": "zelazo",
+   "speed": "standardowa",
+   "difficulty": "normal",
+   "initial": {
+    "researched": [
+     "Astronomia",
+     "Brązownictwo",
+     "Budownictwo",
+     "Garncarstwo",
+     "Gospodarka wodna",
+     "Handel",
+     "Hutnictwo żelaza",
+     "Jeździectwo",
+     "Kodeks",
+     "Koło",
+     "Matematyka",
+     "Mistycyzm",
+     "Murarstwo",
+     "Obróbka drewna",
+     "Oswojenie zwierząt",
+     "Pismo",
+     "Religia",
+     "Rolnictwo",
+     "Waluta",
+     "Wojskowość",
+     "Wymiana",
+     "Łowiectwo",
+     "Łucznictwo",
+     "Żegluga"
+    ],
+    "speed": "standardowa",
+    "difficulty": "normal"
+   },
+   "ops": [
+    {
+     "op": "set",
+     "id": "Brązownictwo",
+     "ok": false,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": null,
+      "queue": [],
+      "researched": [
+       "Astronomia",
+       "Brązownictwo",
+       "Budownictwo",
+       "Garncarstwo",
+       "Gospodarka wodna",
+       "Handel",
+       "Hutnictwo żelaza",
+       "Jeździectwo",
+       "Kodeks",
+       "Koło",
+       "Matematyka",
+       "Mistycyzm",
+       "Murarstwo",
+       "Obróbka drewna",
+       "Oswojenie zwierząt",
+       "Pismo",
+       "Religia",
+       "Rolnictwo",
+       "Waluta",
+       "Wojskowość",
+       "Wymiana",
+       "Łowiectwo",
+       "Łucznictwo",
+       "Żegluga"
+      ],
+      "plan": [],
+      "view": {
+       "targetId": null,
+       "kosztCelu": 0,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Inżynieria"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Inżynieria",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Inżynieria",
+      "queue": [],
+      "researched": [
+       "Astronomia",
+       "Brązownictwo",
+       "Budownictwo",
+       "Garncarstwo",
+       "Gospodarka wodna",
+       "Handel",
+       "Hutnictwo żelaza",
+       "Jeździectwo",
+       "Kodeks",
+       "Koło",
+       "Matematyka",
+       "Mistycyzm",
+       "Murarstwo",
+       "Obróbka drewna",
+       "Oswojenie zwierząt",
+       "Pismo",
+       "Religia",
+       "Rolnictwo",
+       "Waluta",
+       "Wojskowość",
+       "Wymiana",
+       "Łowiectwo",
+       "Łucznictwo",
+       "Żegluga"
+      ],
+      "plan": [
+       "Inżynieria"
+      ],
+      "view": {
+       "targetId": "Inżynieria",
+       "kosztCelu": 4160,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Inżynieria"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": "Inżynieria",
+      "target": "Inżynieria",
+      "queue": [],
+      "researched": [
+       "Astronomia",
+       "Brązownictwo",
+       "Budownictwo",
+       "Garncarstwo",
+       "Gospodarka wodna",
+       "Handel",
+       "Hutnictwo żelaza",
+       "Jeździectwo",
+       "Kodeks",
+       "Koło",
+       "Matematyka",
+       "Mistycyzm",
+       "Murarstwo",
+       "Obróbka drewna",
+       "Oswojenie zwierząt",
+       "Pismo",
+       "Religia",
+       "Rolnictwo",
+       "Waluta",
+       "Wojskowość",
+       "Wymiana",
+       "Łowiectwo",
+       "Łucznictwo",
+       "Żegluga"
+      ],
+      "plan": [
+       "Inżynieria"
+      ],
+      "view": {
+       "targetId": "Inżynieria",
+       "kosztCelu": 4160,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Inżynieria"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "tempo-szybka-trudnosc-easy",
+   "epoch": "kamien",
+   "speed": "szybka",
+   "difficulty": "easy",
+   "initial": {
+    "researched": [],
+    "speed": "szybka",
+    "difficulty": "easy"
+   },
+   "ops": [
+    {
+     "op": "set",
+     "id": "Obróbka drewna",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 10,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Rolnictwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 10,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "10",
+     "ok": true,
+     "state": {
+      "pool": "10",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 10,
+       "postepFraction": "1",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [
+      "Obróbka drewna"
+     ],
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 10,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "9",
+     "ok": true,
+     "state": {
+      "pool": "9",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 10,
+       "postepFraction": "0.9",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "9",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 10,
+       "postepFraction": "0.9",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "1",
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 10,
+       "postepFraction": "0.1",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 10,
+       "postepFraction": "0.1",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "tempo-szybka-trudnosc-normal",
+   "epoch": "kamien",
+   "speed": "szybka",
+   "difficulty": "normal",
+   "initial": {
+    "researched": [],
+    "speed": "szybka",
+    "difficulty": "normal"
+   },
+   "ops": [
+    {
+     "op": "set",
+     "id": "Obróbka drewna",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 10,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Rolnictwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 10,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "10",
+     "ok": true,
+     "state": {
+      "pool": "10",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 10,
+       "postepFraction": "1",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [
+      "Obróbka drewna"
+     ],
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 10,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "9",
+     "ok": true,
+     "state": {
+      "pool": "9",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 10,
+       "postepFraction": "0.9",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "9",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 10,
+       "postepFraction": "0.9",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "1",
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 10,
+       "postepFraction": "0.1",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 10,
+       "postepFraction": "0.1",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "tempo-szybka-trudnosc-hard",
+   "epoch": "kamien",
+   "speed": "szybka",
+   "difficulty": "hard",
+   "initial": {
+    "researched": [],
+    "speed": "szybka",
+    "difficulty": "hard"
+   },
+   "ops": [
+    {
+     "op": "set",
+     "id": "Obróbka drewna",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Rolnictwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "20",
+     "ok": true,
+     "state": {
+      "pool": "20",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "1",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [
+      "Obróbka drewna"
+     ],
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "19",
+     "ok": true,
+     "state": {
+      "pool": "19",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.95",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "19",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.95",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "1",
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.05",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.05",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "tempo-standardowa-trudnosc-easy",
+   "epoch": "kamien",
+   "speed": "standardowa",
+   "difficulty": "easy",
+   "initial": {
+    "researched": [],
+    "speed": "standardowa",
+    "difficulty": "easy"
+   },
+   "ops": [
+    {
+     "op": "set",
+     "id": "Obróbka drewna",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Rolnictwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "20",
+     "ok": true,
+     "state": {
+      "pool": "20",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "1",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [
+      "Obróbka drewna"
+     ],
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "19",
+     "ok": true,
+     "state": {
+      "pool": "19",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.95",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "19",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.95",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "1",
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.05",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.05",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "tempo-standardowa-trudnosc-normal",
+   "epoch": "kamien",
+   "speed": "standardowa",
+   "difficulty": "normal",
+   "initial": {
+    "researched": [],
+    "speed": "standardowa",
+    "difficulty": "normal"
+   },
+   "ops": [
+    {
+     "op": "set",
+     "id": "Obróbka drewna",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Rolnictwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "20",
+     "ok": true,
+     "state": {
+      "pool": "20",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 20,
+       "postepFraction": "1",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [
+      "Obróbka drewna"
+     ],
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "19",
+     "ok": true,
+     "state": {
+      "pool": "19",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.95",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "19",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.95",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "1",
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.05",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 20,
+       "postepFraction": "0.05",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "tempo-standardowa-trudnosc-hard",
+   "epoch": "kamien",
+   "speed": "standardowa",
+   "difficulty": "hard",
+   "initial": {
+    "researched": [],
+    "speed": "standardowa",
+    "difficulty": "hard"
+   },
+   "ops": [
+    {
+     "op": "set",
+     "id": "Obróbka drewna",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 40,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Rolnictwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 40,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "40",
+     "ok": true,
+     "state": {
+      "pool": "40",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 40,
+       "postepFraction": "1",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [
+      "Obróbka drewna"
+     ],
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 40,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "39",
+     "ok": true,
+     "state": {
+      "pool": "39",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 40,
+       "postepFraction": "0.975",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "39",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 40,
+       "postepFraction": "0.975",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "1",
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 40,
+       "postepFraction": "0.025",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 40,
+       "postepFraction": "0.025",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "tempo-dluga-trudnosc-easy",
+   "epoch": "kamien",
+   "speed": "dluga",
+   "difficulty": "easy",
+   "initial": {
+    "researched": [],
+    "speed": "dluga",
+    "difficulty": "easy"
+   },
+   "ops": [
+    {
+     "op": "set",
+     "id": "Obróbka drewna",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 40,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Rolnictwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 40,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "40",
+     "ok": true,
+     "state": {
+      "pool": "40",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 40,
+       "postepFraction": "1",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [
+      "Obróbka drewna"
+     ],
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 40,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "39",
+     "ok": true,
+     "state": {
+      "pool": "39",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 40,
+       "postepFraction": "0.975",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "39",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 40,
+       "postepFraction": "0.975",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "1",
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 40,
+       "postepFraction": "0.025",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 40,
+       "postepFraction": "0.025",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "tempo-dluga-trudnosc-normal",
+   "epoch": "kamien",
+   "speed": "dluga",
+   "difficulty": "normal",
+   "initial": {
+    "researched": [],
+    "speed": "dluga",
+    "difficulty": "normal"
+   },
+   "ops": [
+    {
+     "op": "set",
+     "id": "Obróbka drewna",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 40,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Rolnictwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 40,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "40",
+     "ok": true,
+     "state": {
+      "pool": "40",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 40,
+       "postepFraction": "1",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [
+      "Obróbka drewna"
+     ],
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 40,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "39",
+     "ok": true,
+     "state": {
+      "pool": "39",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 40,
+       "postepFraction": "0.975",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "39",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 40,
+       "postepFraction": "0.975",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "1",
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 40,
+       "postepFraction": "0.025",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 40,
+       "postepFraction": "0.025",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "tempo-dluga-trudnosc-hard",
+   "epoch": "kamien",
+   "speed": "dluga",
+   "difficulty": "hard",
+   "initial": {
+    "researched": [],
+    "speed": "dluga",
+    "difficulty": "hard"
+   },
+   "ops": [
+    {
+     "op": "set",
+     "id": "Obróbka drewna",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 80,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "enqueue",
+     "id": "Rolnictwo",
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 80,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "80",
+     "ok": true,
+     "state": {
+      "pool": "80",
+      "current": null,
+      "target": "Obróbka drewna",
+      "queue": [
+       "Rolnictwo"
+      ],
+      "researched": [],
+      "plan": [
+       "Obróbka drewna",
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Obróbka drewna",
+       "kosztCelu": 80,
+       "postepFraction": "1",
+       "turnsLeft": null,
+       "available": [
+        "Obróbka drewna",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [
+      "Obróbka drewna"
+     ],
+     "ok": true,
+     "state": {
+      "pool": "0",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 80,
+       "postepFraction": "0",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "79",
+     "ok": true,
+     "state": {
+      "pool": "79",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 80,
+       "postepFraction": "0.9875",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "79",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 80,
+       "postepFraction": "0.9875",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "pool",
+     "value": "1",
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 80,
+       "postepFraction": "0.0125",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    },
+    {
+     "op": "turn",
+     "completed": [],
+     "ok": true,
+     "state": {
+      "pool": "1",
+      "current": "Rolnictwo",
+      "target": "Rolnictwo",
+      "queue": [],
+      "researched": [
+       "Obróbka drewna"
+      ],
+      "plan": [
+       "Rolnictwo"
+      ],
+      "view": {
+       "targetId": "Rolnictwo",
+       "kosztCelu": 80,
+       "postepFraction": "0.0125",
+       "turnsLeft": null,
+       "available": [
+        "Rolnictwo",
+        "Łowiectwo",
+        "Oswojenie zwierząt"
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

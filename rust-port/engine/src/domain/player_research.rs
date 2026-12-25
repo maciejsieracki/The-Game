@@ -391,6 +391,93 @@ pub fn view(state: &PlayableState) -> Result<HumanResearchView, PlayableError> {
     })
 }
 
+/// State of one technology in the research answer (read-only, criterion K2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum HumanResearchTechState {
+    /// Already researched (member of the researched set).
+    Researched,
+    /// Target or queue item of the plan (and not researched).
+    InPlan,
+    /// May be started now (prerequisites, epoch gates and building gates met).
+    Available,
+    /// Not researched, not in the plan and not available now.
+    Locked,
+}
+
+/// One technology of the research answer.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HumanResearchTechDto {
+    pub id: String,
+    pub state: HumanResearchTechState,
+}
+
+/// Read-only research answer of the human seat (`get_human_research`): web `getResearchState`,
+/// `getResearchPlanSnapshot` and the list of techs with their state. Pool and progress are finite (see `Eq`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HumanResearchDto {
+    /// Unspent science (web `pula`).
+    pub pool: f64,
+    /// Explicit target, or the current tech when there is none (web `targetId`).
+    pub target_id: Option<String>,
+    /// Cost of the target in science, 0 without a target (web `kosztCelu`).
+    pub target_cost: u32,
+    /// Progress toward the target in `[0, 1]` (web `postepFraction`).
+    pub progress: f64,
+    /// Turns to finish at the income of the turn; `None` without a target or without income (web `turnsLeft`).
+    pub turns_left: Option<f64>,
+    /// Target followed by the queue (web `getResearchPlanSnapshot`).
+    pub plan: Vec<String>,
+    /// Maximum plan length (web `RESEARCH_QUEUE_MAX`).
+    pub queue_max: usize,
+    /// Every tech of the data table once, in data order, with its state.
+    pub techs: Vec<HumanResearchTechDto>,
+}
+
+// The pool and the progress are finite: the engine never stores NaN or infinite science (the same rule as
+// `PlayableReplaceEconomy`), so the float fields compare as total.
+impl Eq for HumanResearchDto {}
+
+/// Builds the read-only answer of `get_human_research` from the state (no state change).
+pub fn dto(state: &PlayableState) -> Result<HumanResearchDto, PlayableError> {
+    let data = research_data()?;
+    let view = view(state)?;
+    let researched = researched_of(state);
+    let mut seen: BTreeSet<&str> = BTreeSet::new();
+    let mut techs = Vec::new();
+    for tech in &data.techs {
+        let id = tech.technologia.trim();
+        if id.is_empty() || !seen.insert(id) {
+            continue;
+        }
+        let tech_state = if researched.contains(id) {
+            HumanResearchTechState::Researched
+        } else if view.plan.iter().any(|planned| planned == id) {
+            HumanResearchTechState::InPlan
+        } else if view.available.iter().any(|available| available == id) {
+            HumanResearchTechState::Available
+        } else {
+            HumanResearchTechState::Locked
+        };
+        techs.push(HumanResearchTechDto {
+            id: id.to_owned(),
+            state: tech_state,
+        });
+    }
+    Ok(HumanResearchDto {
+        pool: view.pool,
+        target_id: view.target_id,
+        target_cost: view.target_cost,
+        progress: view.progress,
+        turns_left: view.turns_left,
+        plan: view.plan,
+        queue_max: view.queue_max,
+        techs,
+    })
+}
+
 /// Techs researched at the start of a new game (web `grantTechEpokWczesniejszych`, `research.ts:596`).
 /// Exact label match on `Epoka`, as in the web: `braz` grants `Kamień`, `zelazo` grants `Kamień` and `Brąz`.
 pub fn starting_researched_techs(epoch_id: &str) -> Result<BTreeSet<String>, PlayableError> {
