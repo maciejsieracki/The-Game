@@ -444,8 +444,9 @@ fn derive_meta_reads_the_port_session_parameters_and_seed() {
     assert_eq!(meta.world_type, "kontynenty");
 }
 
-/// Standard session with the start parameters of the bridge tests in `lib.rs` (seed 13732).
-fn standard_session(engine: &mut EngineBridge<CivEngineAdapter>) {
+/// Standard session with the start parameters of the bridge tests in `lib.rs`; `seed` picks the map
+/// (13732 in the bridge tests). Another seed gives another map and another session state.
+fn standard_session(engine: &mut EngineBridge<CivEngineAdapter>, seed: u64) {
     let request: BridgeRequest = serde_json::from_value(serde_json::json!({
         "contractVersion": 1,
         "requestId": "slots-standard",
@@ -453,7 +454,7 @@ fn standard_session(engine: &mut EngineBridge<CivEngineAdapter>) {
             "civId": "rzymianie", "civName": "Rzymianie", "epoch": "Epoka Kamienia",
             "epochId": "kamien", "difficulty": "Normalny", "mapSize": "Standardowy",
             "speed": "Standardowa", "worldType": "Kontynenty", "typSwiata": "kontynenty",
-            "seed": 13732, "mapQuality": "medium", "renderQuality": "medium",
+            "seed": seed, "mapQuality": "medium", "renderQuality": "medium",
             "mapDetailQuality": "medium", "civTypesCount": 7, "cityStatesCount": 6,
             "landFractionPercent": 30
         }}
@@ -469,14 +470,17 @@ fn response_json(dispatch: &BridgeDispatch) -> Value {
 #[test]
 fn engine_save_round_trips_through_the_slot_files() {
     let mut engine = EngineBridge::new(CivEngineAdapter::default());
-    standard_session(&mut engine);
+    standard_session(&mut engine, 13732);
     let saved = engine
         .handle(BridgeRequest::new("slots-save", EngineCommand::SaveGame))
         .expect("SaveGame");
-    let text = response_json(&saved)["saveGame"]
+    let saved_json = response_json(&saved);
+    let text = saved_json["saveGame"]
         .as_str()
         .expect("save text in the SaveGame response")
         .to_owned();
+    let saved_state = saved_json["result"]["state"].clone();
+    assert!(saved_state.is_object(), "state of the saved session");
 
     let root = temp_root();
     let dir = saves_of(&root);
@@ -488,6 +492,22 @@ fn engine_save_round_trips_through_the_slot_files() {
     let read_back = load_save(&dir, "rzym").expect("read the slot back");
     assert_eq!(read_back, text, "the slot returns the save byte for byte");
 
+    // Replace the saved session with another one (another seed, so another map), so that a
+    // LoadGame which keeps the current game cannot pass as a restore.
+    standard_session(&mut engine, 13733);
+    let other = engine
+        .handle(BridgeRequest::new("slots-other", EngineCommand::SaveGame))
+        .expect("SaveGame of the other session");
+    let other_json = response_json(&other);
+    assert_ne!(
+        other_json["saveGame"], saved_json["saveGame"],
+        "the other session is not the saved one"
+    );
+    assert_ne!(
+        other_json["result"]["state"], saved_state,
+        "the other session has another state before LoadGame"
+    );
+
     let loaded = engine
         .handle(BridgeRequest::new(
             "slots-load",
@@ -495,11 +515,14 @@ fn engine_save_round_trips_through_the_slot_files() {
         ))
         .expect("LoadGame of the slot text");
     let loaded_json = response_json(&loaded);
-    assert!(
-        loaded_json["result"]["state"].is_object(),
-        "state after load"
+    assert_eq!(
+        loaded_json["result"]["state"], saved_state,
+        "LoadGame restores the saved state"
     );
-    assert!(loaded_json["sessionGeneration"].as_u64().unwrap_or(0) > 0);
+    assert_ne!(
+        loaded_json["sessionGeneration"], other_json["sessionGeneration"],
+        "LoadGame starts a new session generation"
+    );
 
     let resaved = engine
         .handle(BridgeRequest::new("slots-resave", EngineCommand::SaveGame))
@@ -507,7 +530,7 @@ fn engine_save_round_trips_through_the_slot_files() {
     assert_eq!(
         response_json(&resaved)["saveGame"].as_str(),
         Some(text.as_str()),
-        "loading the slot restores the same state"
+        "saving after the load gives back the slot text"
     );
     fs::remove_dir_all(root).unwrap();
 }
@@ -576,8 +599,8 @@ fn only_the_main_window_may_use_the_commands() {
     }
 }
 
-/// Mapping only: on disk, a permission failure cannot be reproduced when the tests run as root,
-/// because root ignores the mode bits of the saves directory.
+/// Mapping only: a `PermissionDenied` error becomes `permission_denied`, any other becomes `io`.
+/// The effect on disk is checked by the next test.
 #[test]
 fn permission_errors_are_named_permission_denied() {
     let denied = SaveSlotError::io(
@@ -587,6 +610,32 @@ fn permission_errors_are_named_permission_denied() {
     assert_eq!(denied.code, "permission_denied");
     let other = SaveSlotError::io("cannot write save", std::io::Error::from(ErrorKind::Other));
     assert_eq!(other.code, "io");
+}
+
+/// On disk: a read-only saves directory refuses the save and the caller gets `permission_denied`.
+/// Where the directory stays writable (root ignores the mode bits) the check is skipped with a
+/// message; it then needs a non-root run to count as checked.
+#[cfg(unix)]
+#[test]
+fn permission_denied_on_disk_when_the_saves_directory_is_read_only() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = temp_root();
+    let dir = saves_of(&root);
+    fs::create_dir_all(&dir).unwrap();
+    fs::set_permissions(&dir, fs::Permissions::from_mode(0o500)).unwrap();
+    let probe = dir.join("probe");
+    if fs::write(&probe, b"x").is_ok() {
+        let _ = fs::remove_file(&probe);
+        eprintln!("SKIPPED on-disk permission check: the saves directory stays writable (root?)");
+        fs::set_permissions(&dir, fs::Permissions::from_mode(0o700)).unwrap();
+        fs::remove_dir_all(root).unwrap();
+        return;
+    }
+    let result = store_save(&dir, "rzym", &sample_save("denied", 1));
+    fs::set_permissions(&dir, fs::Permissions::from_mode(0o700)).unwrap();
+    let error = result.expect_err("a read-only saves directory refuses the save");
+    assert_eq!(error.code, "permission_denied");
+    fs::remove_dir_all(root).unwrap();
 }
 
 #[test]
