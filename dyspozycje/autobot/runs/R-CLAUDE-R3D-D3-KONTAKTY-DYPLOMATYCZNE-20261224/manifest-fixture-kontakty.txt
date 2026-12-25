@@ -1,0 +1,51 @@
+MANIFEST: regeneration of src-tauri/frontend-v2/src/diploList.fixture.mjs (topic R-CLAUDE-R3D-D3-KONTAKTY-DYPLOMATYCZNE-20261224, round 3)
+
+Chain: generator (gen-lista-dyplomacji.rs) -> steps JSON -> opakuj-fixture-kontakty.py -> diploList.fixture.mjs
+
+1. Generator source (inside the D2 run directory, not in this topic):
+   path:    dyspozycje/autobot/runs/R-CLAUDE-R3D-D2-LISTA-DYPLOMACJI-MONTAZ-20261224/gen-lista-dyplomacji.rs
+   SHA-256: 0b1da8e586bae321c3e4173466bbdd1cbe77de474b56b013a8c1f9e4806974fc
+   The file contains the placeholder <worktree> on line 5 (the #[path] of bridge.rs). It is substituted with the worktree absolute path before building.
+
+2. Generator crate (outside the repository), Cargo.toml:
+
+   [package]
+   name = "gen-kontakty"
+   version = "0.0.0"
+   edition = "2021"
+
+   [dependencies]
+   civ-engine = { path = "<worktree>/rust-port/engine" }
+   civ-view-model = { path = "<worktree>/rust-port/view-model" }
+   serde = { version = "1.0", features = ["derive"] }
+   serde_json = "1.0"
+   tracing = "0.1"
+
+   [workspace]
+
+   Cargo.lock: copied from the generator working directory of round 2 (not stored in the repository).
+   SHA-256 of that Cargo.lock: 25f902951fcc4fdd9f0c17d5b067ad8d975f0b442adeb25f7fc9564cc745140e
+   Target name: package and binary "gen-kontakty" (single binary, src/main.rs).
+
+3. Commands (W = worktree absolute path, G = generator crate directory, outside the repository):
+
+   G=<scratch>/gen-kontakty-r3
+   mkdir -p $G/src
+   cp <manifest-Cargo.toml> $G/Cargo.toml
+   cp <Cargo.lock> $G/Cargo.lock
+   sed "s|<worktree>|$W|" $W/dyspozycje/autobot/runs/R-CLAUDE-R3D-D2-LISTA-DYPLOMACJI-MONTAZ-20261224/gen-lista-dyplomacji.rs > $G/src/main.rs
+   cd $G && CARGO_TARGET_DIR=$W/.target CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 cargo run --locked --bin gen-kontakty --quiet > steps.json
+   python3 -I $W/dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-KONTAKTY-DYPLOMATYCZNE-20261224/opakuj-fixture-kontakty.py steps.json fixture.mjs
+   cmp fixture.mjs $W/src-tauri/frontend-v2/src/diploList.fixture.mjs
+
+   Afterwards the private target directory $W/.target is removed (it is not part of the topic).
+
+4. Verified outputs (round 3, 2026-12-25):
+   steps.json SHA-256:       017abc21276d27d7bbf2ce042ea70d2cbe488cf86b354a30664529eddc057fce
+     (identical to the round 2 output; the round 3 change touches only error text and does not change any answer)
+   fixture.mjs SHA-256:      591006b1e06ecdb7ac9749372fe784a4006ec917dcc120e85067944a218c6d35
+     (identical to src-tauri/frontend-v2/src/diploList.fixture.mjs, cmp: identical)
+   opakuj-fixture-kontakty.py SHA-256 (after the round 3 comment change): e237c31a7566aa6fc0a982338abb3597a5ddbcbf22b6c7bc4a4bdbd67ae3177f
+     (the change is in the usage comment only; the output bytes are the same)
+
+5. Scope of the check: the wrapper step reproduces the fixture byte for byte from steps.json (verified). The step from the generator to steps.json is reproduced with the crate and lock above (verified: steps.json hash equal to round 2).

@@ -3,7 +3,8 @@
 # into src-tauri/frontend-v2/src/diploList.fixture.mjs.
 #
 # Usage (run with -I, the input is generated output but the rule for untrusted data applies):
-#   cargo run ... gen-lista-dyplomacji > steps.json
+#   the full chain (generator crate, Cargo.toml, Cargo.lock, cargo command, SHA-256 values) is in
+#   manifest-fixture-kontakty.txt next to this script; it produces steps.json from the generator.
 #   python3 -I opakuj-fixture-kontakty.py steps.json <worktree>/src-tauri/frontend-v2/src/diploList.fixture.mjs
 #
 # Every step line gets the i18n-allow marker: its names (civilizations, cities) are game data of the engine answer.

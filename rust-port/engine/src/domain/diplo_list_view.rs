@@ -100,7 +100,7 @@ fn contacts_of(state: &PlayableState, viewer: PlayerId) -> Result<Vec<PlayerId>,
         .map(|id| {
             u64::try_from(id)
                 .map(PlayerId::new)
-                .map_err(|_| format!("diplomaticallyDiscoveredOwners: id {id} poza zakresem"))
+                .map_err(|_| format!("diplomaticallyDiscoveredOwners: id {id} out of range"))
         })
         .collect()
 }

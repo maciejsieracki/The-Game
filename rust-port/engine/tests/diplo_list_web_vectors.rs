@@ -996,7 +996,7 @@ fn partner_lists_match_the_web_on_every_vector() {
                 None,
             ));
         }
-        let dto = diplo_list_dto(&state, PlayerId::new(VIEWER)).expect("lista");
+        let dto = diplo_list_dto(&state, PlayerId::new(VIEWER)).expect("diplo list");
         let entry = dto
             .entries
             .iter()
