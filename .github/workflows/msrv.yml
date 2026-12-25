@@ -38,7 +38,7 @@ concurrency:
   group: msrv-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# The common port MSRV is 1.88 (tools/msrv-spojnosc.mjs, COMMON_MSRV). Every job
+# The common port MSRV is 1.88 (tools/msrv-spojnosc.mjs, COMMON_MSRV). Every Rust job
 # below installs exactly that toolchain and runs `cargo check --locked --all-targets`
 # (library and every test target), so a newer std API or a dependency that needs
 # a newer rustc fails here instead of only on the CI Rust version (CI_RUST_VERSION).

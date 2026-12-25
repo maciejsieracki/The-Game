@@ -31,7 +31,7 @@ ODPOWIEDZI NA ZARZUTY EVALUATORA:
 4. PRZYJMUJĘ — (a) Wynik M1 jest teraz tabelą w 10-operator-r1.md, sekcja TESTY (7 wierszy, kolumny: crate/cel, liczba błędów, pierwszy błąd plik:linia, kod wyjścia, real/user). (b) Raport 10 był nieśledzony; teraz jest w katalogu runu i objęty tym commitem; nota 6 zaktualizowana. (c) Raport 11 (Evaluator) nie istnieje w tym worktree, w żadnej gałęzi tego tematu (`git log --all -- …/11-*` puste) ani w scratchpadzie tematu. Nie mogłem go zebrać; orkiestrator musi dostarczyć go z wyjścia Evaluatora przy integracji. Zapisane w nocie 6 raportu 10.
 
 UWAGI DLA FINAL CONTROL (poza zarzutami):
-  - Stopka commitu: dispatch wymaga dosłownie `Co-Authored-By: Claude <noreply@anthropic.com>`, a aktywna dyrektywa atrybucji sesji wymaga `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`. Obronny commit używa dyrektywy sesji (jak Operator, nota 3 raportu 10), linia Claude-Session jest identyczna. Do potwierdzenia przez Final Control.
+  - Stopka commitu (korekta w Obronie R2, zarzut 3 Evaluatora: twierdzenie „dispatch wymaga” było błędne; `00-dispatch.md` z gałęzi tematu nie zawiera `Co-Authored-By` ani `Claude-Session`): literalna linia `Claude <noreply@anthropic.com>` pochodzi z treści zlecenia rundy, a aktywna dyrektywa atrybucji sesji wymaga `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`. Obronny commit używa dyrektywy sesji (jak Operator, nota 3 raportu 10), linia Claude-Session jest identyczna. Do potwierdzenia przez Final Control.
   - Czas kroku silnika zależy od obciążenia hosta (patrz pomiar powyżej); limity CI (engine 20 min, src-tauri 30, libs 20) nie były zmieniane.
 
 BLOKADY: brak blokad technicznych. Jedna decyzja właściciela (zarzut 1, nazwa joba), nieblokująca.
