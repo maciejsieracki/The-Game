@@ -141,3 +141,42 @@ test('T5: militia-at-storm label and breach hint keep their wording ("Storm" ter
   assert.equal(en('smpl-milicja-przy-szturmie') + ' 3', 'Militia if stormed: 3');
   assert.equal(en('bpan-breach-hint'), 'Storming through the breach ignores the wall bonus.');
 });
+
+// R4 (round 4, final control r3 finding 1): one EN era form across every inline composition site.
+// Label form "Era: X" (colon) where the key is composed before an era name; the standalone name is "X Age".
+test('R4: every inline era composition reads "Era: Bronze" in EN', () => {
+  for (const key of ['tdne-epoka', 'tar-epoka-podtytul', 'iar-epoka', 'war-epoka', 'k04b-stock-epoka']) {
+    assert.equal(en(key) + ' ' + en('val-bronze'), 'Era: Bronze', key);
+  }
+  assert.equal(en('tdne-epoka') + ' ' + en('tdne-kamienia'), 'Era: Stone');
+});
+
+test('R4: the five sites from the finding still compose the colon key before the era name (source)', () => {
+  const sites = [
+    ['src/ui/techDiscoveryNotice.ts', /tx\('tdne-epoka'\)\} \$\{/g, 3],
+    ['src/ui/entityCards/technologyAdapter.ts', /tx\('tar-epoka-podtytul'\)\} \$\{valueLabel\(/g, 1],
+    ['src/ui/entityCards/improvementAdapter.ts', /tx\('iar-epoka'\)\} \$\{valueLabel\(/g, 1],
+    ['src/ui/entityCards/wonderAdapter.ts', /tx\('war-epoka'\)\} \$\{valueLabel\(/g, 1],
+    ['src/ui/cityPanel/k04b-stock.ts', /t\('k04b-stock-epoka'\)\} \$\{valueLabel\(eraName\)\}/g, 1],
+  ];
+  for (const [file, re, n] of sites) {
+    assert.equal((source(file).match(re) ?? []).length, n, `${file}: composition with the colon key`);
+  }
+});
+
+test('R4: tar-epoka stays "Era" as the grid row label (technologyAdapter.ts:347, sibling labels have no colon)', () => {
+  assert.equal(en('tar-epoka'), 'Era');
+  assert.equal(en('tar-koszt-nauki'), 'Science cost');
+  assert.match(source('src/ui/entityCards/technologyAdapter.ts'), /label: tx\('tar-epoka'\)/);
+});
+
+test('R4: standalone era names are "X Age" (ttvw-braz); the short name tdne-braz is only used after a label', () => {
+  assert.equal(en('ttvw-braz'), 'Bronze Age');
+  assert.equal(en('tdne-braz'), 'Bronze');
+  assert.equal(en('spr-epoka-br-x0105-zu'), 'Bronze Age');
+});
+
+test('R4 (PL unchanged): inline era composition in PL keeps the existing form', () => {
+  assert.equal(pl('tdne-epoka') + ' ' + pl('val-bronze'), 'Epoka Brąz'); // i18n-allow: PL locale value under test (web parity, unchanged by R4)
+  assert.equal(pl('tar-epoka-podtytul'), 'Epoka'); // i18n-allow: PL locale value under test (unchanged label)
+});

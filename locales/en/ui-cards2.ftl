@@ -80,7 +80,7 @@ iar-tak-usuwa-nakladke-las = Yes — removes the Forest overlay
 iar-wymaga-obozowania = Requires encampment
 iar-tak = Yes
 iar-dodatkowe-informacje = Additional information
-iar-epoka = Era
+iar-epoka = Era:
 
 # src/ui/entityCards/renderer.ts
 rr-render-3d-niedostepny-w = 3D render unavailable in this environment
@@ -115,6 +115,7 @@ tar-wymagania = Requirements
 tar-spelnione = met
 tar-koszt-nauki = Science cost
 tar-epoka = Era
+tar-epoka-podtytul = Era:
 tar-poziom = Level
 tar-surowiec-wymog-badania = Resource (research requirement)
 tar-charakterystyka = Characteristics
@@ -193,7 +194,7 @@ war-miasto = City —
 war-teren = Terrain
 war-specjalny = Special
 war-bonusy = Bonuses
-war-epoka = Era
+war-epoka = Era:
 
 # src/ui/unitInfographic.ts
 uic-konnica = Cavalry
