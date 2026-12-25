@@ -61,6 +61,19 @@ test('source: a missing, multi-line or empty SCENES constant is a harness error'
   assert.throws(() => parseSourceScenes(`${SOURCE_TEXT}${SOURCE_TEXT}`), /found 2/);
 });
 
+test('source: a token outside the class [a-z_-] of run.sh is a harness error naming it, never skipped', () => {
+  // run.sh drops such a token silently, so the guard must not accept it (R-CLAUDE-D5-WEB-COMPARE-LISTA-HIGH-20261225, ustalenia 1 and 2)
+  assert.throws(() => parseSourceScenes('const SCENES: &[&str] = &["", "rivers", "Mutant"];\n'), /token "Mutant"/);
+  assert.throws(() => parseSourceScenes('const SCENES: &[&str] = &["", "mutant2", "fog"];\n'), /token "mutant2"/);
+  assert.throws(() => parseSourceScenes('const SCENES: &[&str] = &["", "fog", "a b"];\n'), /token "a b"/);
+  assert.throws(() => parseSourceScenes('const SCENES: &[&str] = &["", "fog", bare];\n'), /token bare/);
+  assert.throws(() => parseSourceScenes('const SCENES: &[&str] = &["", , "fog"];\n'), /token \(empty\)/);
+});
+
+test('source: a trailing comma is legal Rust and does not add a scene', () => {
+  assert.deepEqual(parseSourceScenes('const SCENES: &[&str] = &["", "rivers",];\n'), ['terrain', 'rivers']);
+});
+
 test('high step: only the WEB_COMPARE_SCENES line of the high step is read, not the one of the medium step', () => {
   assert.deepEqual(parseHighList(WORKFLOW_TEXT), ['terrain', 'rivers', 'fog']);
 });
@@ -151,6 +164,17 @@ test('cli: a scene added to SCENES without an entry fails the run (exit 1, the s
     const result = runGuard(['--source', paths.source]);
     assert.equal(result.status, 1, `${result.stdout}\n${result.stderr}`);
     assert.match(result.stderr, /scene mutant_scene has no high entry/);
+  });
+});
+
+test('cli: a SCENES token outside the class [a-z_-] fails the run with exit 2, the token named (never green)', () => {
+  const source = readFileSync(REAL.source, 'utf8');
+  const mutated = source.replace('const SCENES: &[&str] = &["", ', 'const SCENES: &[&str] = &["", "Mutant", ');
+  assert.notEqual(mutated, source, 'SCENES opening must be found');
+  withFiles({ source: mutated }, (paths) => {
+    const result = runGuard(['--source', paths.source]);
+    assert.equal(result.status, 2, `${result.stdout}\n${result.stderr}`);
+    assert.match(result.stderr, /token "Mutant"/);
   });
 });
 

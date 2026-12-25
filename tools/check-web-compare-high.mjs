@@ -9,7 +9,8 @@
 // Usage: node tools/check-web-compare-high.mjs [--workflow <file>] [--source <file>] [--exceptions <file>]
 // Exit 0: every scene is covered. Exit 1: a scene is neither listed nor excepted, a listed or excepted
 // scene is unknown, a scene is listed twice, a scene is listed and excepted, or an exception has no reason.
-// Exit 2: harness error (missing or unreadable file, no high step, no SCENES constant, empty list).
+// Exit 2: harness error (missing or unreadable file, no high step, no SCENES constant, a SCENES token
+// outside the class [a-z_-] of run.sh, empty list).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,14 +22,25 @@ const DEFAULT_EXCEPTIONS = path.join(ROOT, 'rust-port', 'renderer', 'tools', 'we
 const HIGH_STEP = /^\s*- name: Web compare at quality high\b/;
 const NEXT_STEP = /^\s*- name:/;
 const SCENES_LINE = /^const SCENES: &\[&str\] = &\[(.*)\];\s*$/;
-const SCENE_TOKEN = /"([a-z0-9_-]*)"/g;
+// Same character class as run.sh list_scenes (`"[a-z_-]+"` / `"[a-z_-]*"`): a name outside it is not
+// listed by run.sh, so it must fail here, never be skipped.
+const SCENE_NAME = /^[a-z_-]*$/;
+const SCENE_ELEMENT = /^"([^"]*)"$/;
 const LIST_LINE = /^\s*WEB_COMPARE_SCENES:\s*(.*?)\s*$/;
 
 /** Scene names of the one-line SCENES constant; the empty name is the terrain scene, as in run.sh. */
 export function parseSourceScenes(text) {
   const lines = text.split(/\r?\n/).filter((line) => SCENES_LINE.test(line));
   if (lines.length !== 1) throw new Error(`expected one one-line SCENES constant, found ${lines.length}`);
-  const scenes = [...lines[0].match(SCENES_LINE)[1].matchAll(SCENE_TOKEN)].map((m) => (m[1] === '' ? 'terrain' : m[1]));
+  const elements = lines[0].match(SCENES_LINE)[1].split(',').map((element) => element.trim());
+  if (elements[elements.length - 1] === '') elements.pop(); // trailing comma, legal in Rust
+  const scenes = elements.map((element) => {
+    const match = SCENE_ELEMENT.exec(element);
+    if (!match || !SCENE_NAME.test(match[1])) {
+      throw new Error(`SCENES token ${element || '(empty)'} is not a scene name of the class [a-z_-] (as run.sh reads it)`);
+    }
+    return match[1] === '' ? 'terrain' : match[1];
+  });
   if (scenes.length === 0) throw new Error('the SCENES constant lists no scene');
   return scenes;
 }
