@@ -256,6 +256,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 74. ZDOBYCIE-MIASTA-RAPORT-DTO — [OPUS/low] raport zdobycia miasta (przejęte, łup, strata, upadek państwa) z heksem do ustawienia kamery; web main.ts:12760, ui/cityCaptureNotice.ts:59 (pin 07d2fbd72). ⏸ W KOLEJCE; najpierw tabela, co zapisuje city_capture_apply.rs
 75. KONIEC-GRY-DTO — [HAIKU/high] zwycięstwo lub porażka z danymi ekranu końca (rodzaj, tura, udział Mocy, epoka, cywilizacja) w odpowiedzi po turze; web main.ts:34027, 43488-43494, ui/victoryScreen.ts:79 (pin 07d2fbd72). ⏸ W KOLEJCE; silnik ma victory.rs, sprawdzić, czy sesja go woła
 76. ULEPSZENIA-LISTA-DTO — [OPUS/low] lista ulepszeń dla trybu budowy na mapie: koszt, dostępność i powód blokady; web main.ts:16333, 26726 (listTypes; pin 07d2fbd72). ⏸ W KOLEJCE po D6-43
+77. BITWA-MUR-CEGLA — [HAIKU/high] BattleFortDto (rust-port/view-model/src/battle.rs:68) dostaje rodzaj muru, wypełniany w rust-port/engine/src/domain/siege_battle_apply.rs:1480: budynek „mury” = mur ceglany (0x8b3a2a) jak web battle/battleScene.ts:2742, 4090 (pin 07d2fbd72). Rysowanie po stronie D1 po wejściu pola. Zlecenie orkiestratora 2026-12-25. ⏸ W KOLEJCE po wspólnej rundzie poz. 36 i poz. 55
 
 ## D4 MAPGEN (rust-port/engine/src/mapgen/**, start sesji z generatorem; decyzja właściciela 2026-12-23)
 
