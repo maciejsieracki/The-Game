@@ -64,7 +64,9 @@ const BOARDS: [Board; 4] = [
         deploy: false,
         script: &[(-1800.0, None, 60)],
     },
-    // The phase before the storm: wall, gate, towers, city and deploy zone.
+    // The phase before the storm: wall, gate, towers, city and deploy zone. `A`
+    // moves the board to the right, so the camera sees the front of the wall:
+    // with the wall in the middle a tower hides the portcullis.
     Board {
         name: "battle_siege",
         css: (1280, 800),
@@ -72,7 +74,11 @@ const BOARDS: [Board; 4] = [
         world: ("rownina", false, false),
         siege: Some(("rzym", "mury_kamienne")),
         deploy: true,
-        script: &[(-1300.0, None, 60), (0.0, Some("KeyD"), 12)],
+        script: &[
+            (-1300.0, None, 60),
+            (0.0, Some("KeyA"), 8),
+            (0.0, Some("KeyW"), 4),
+        ],
     },
     // The board of `battle_field` close up: grass, pebbles, bushes.
     Board {

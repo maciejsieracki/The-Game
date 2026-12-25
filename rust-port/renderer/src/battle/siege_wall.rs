@@ -64,7 +64,7 @@ pub struct SiegeWallOpts {
     /// `kind` (`origin/main` `siegeWall.ts:30`; default `'mur'`, `:1195`).
     pub kind: Option<WallKind>,
     /// `brickRed` (`siegeWall.ts:32`, web pin `07d2fbd72`; default `false`):
-    /// the brick wall of a city with `mury` (`battleScene.ts:2766`).
+    /// the brick wall of a city with `mury` (`battleScene.ts:2742`).
     pub brick_red: bool,
 }
 

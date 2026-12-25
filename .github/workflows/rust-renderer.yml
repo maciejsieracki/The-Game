@@ -277,7 +277,7 @@ jobs:
       # 0.9628; the fallback colours and a wrong relation fail by the ring ROIs.
       # battle_field, battle_desert, battle_siege and battle_field_near
       # (R-CLAUDE-R3D-D1-SCENA-BITWA-TEREN-20261224): the empty battle board
-      # against the real BattleScene of the pin, 0.17-0.28 / 0.9824-0.9913,
+      # against the real BattleScene of the pin, 0.17-0.32 / 0.9824-0.9913,
       # worst ROI SSIM 0.9535 frame. The battle is antialiased at every map
       # quality, so its reference has MSAA 4x in the medium step too. A missing
       # element, the other palette, no shadow and no fog fail (README, "Battle
