@@ -4,8 +4,9 @@
 // steps is disabled by `if:` or `continue-on-error:` (on the step or on its job, also when the
 // job-level key is written after `steps:`, quoted, or with its value on a following line), that
 // only steps of the windows-latest job count
-// (a green copy on another runner does not hide a disabled Windows step), and that the file
-// read by include_str! in the test code is a trigger path of both events.
+// (a green copy on another runner does not hide a disabled Windows step; a job header with a
+// trailing comment still ends the previous job, and an unrecognized header is reported), and that
+// the file read by include_str! in the test code is a trigger path of both events.
 // Run: node --test tools/tauri-windows-check.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -43,11 +44,22 @@ function keyValue(block, key, prefix = '[ \\t]+') {
   return keyValues(block, key, prefix)[0] ?? null;
 }
 
-// Returns the jobs of the workflow as text blocks (each starts with its `  <name>:` line).
+// Returns the jobs of the workflow as text blocks (each starts with its header line). Every line
+// at indent 2 that is not a comment starts a job, so a header with a trailing comment or a quoted
+// name also ends the previous job; a header in another form is reported by findProblems.
 function jobBlocks(text) {
   const start = text.search(/^jobs:[ \t]*$/m);
   if (start < 0) return [];
-  return text.slice(start).split(/\n(?=  [A-Za-z0-9_-]+:[ \t]*\n)/).slice(1);
+  return text.slice(start).split(/\n(?=  [^ #\n])/).slice(1);
+}
+
+// Job header: plain or quoted name, colon, optional trailing comment.
+const JOB_HEADER = /^  (?:"([A-Za-z0-9_-]+)"|'([A-Za-z0-9_-]+)'|([A-Za-z0-9_-]+))[ \t]*:(?:[ \t]+#.*)?[ \t]*$/;
+
+// Name of the job whose block starts with the given header line, or null when it is not recognized.
+function jobName(job) {
+  const m = JOB_HEADER.exec(job.split('\n', 1)[0]);
+  return m === null ? null : (m[1] ?? m[2] ?? m[3]);
 }
 
 // Returns the steps as { job, runsOn, dir, run, if, continueOnError, jobIf, jobContinueOnError }
@@ -57,7 +69,7 @@ function jobBlocks(text) {
 export function stepRuns(text) {
   const out = [];
   for (const job of jobBlocks(text)) {
-    const jobName = /^  ([A-Za-z0-9_-]+):/.exec(job)[1];
+    const name = jobName(job);
     const runsOn = keyValue(job, 'runs-on', ' {4}');
     const jobIf = keyValues(job, 'if', ' {4}');
     const jobContinueOnError = keyValues(job, 'continue-on-error', ' {4}');
@@ -78,7 +90,7 @@ export function stepRuns(text) {
       const run = keyValue(own, 'run');
       if (run === null) continue;
       out.push({
-        job: jobName,
+        job: name,
         runsOn,
         dir: keyValue(own, 'working-directory') ?? '.',
         run,
@@ -127,6 +139,10 @@ function stepBlockers(step) {
 // Returns the list of problems; an empty list means the guard is green.
 export function findProblems(text) {
   const problems = [];
+  // Fail closed: a job header in a form this guard does not read cannot be checked, so it is a problem.
+  for (const job of jobBlocks(text)) {
+    if (jobName(job) === null) problems.push(`unrecognized job header: ${job.split('\n', 1)[0]}`);
+  }
   const steps = stepRuns(text);
   for (const run of REQUIRED_RUNS) {
     // Only steps of the Windows job count: a copy of the command on another runner proves nothing.
@@ -335,4 +351,30 @@ test('mutation: quoted "continue-on-error": true on the check job is reported (r
 test('mutation: "if:" with its value false on a following line of the check job placed after its steps is reported (red)', () => {
   const mutated = insertJobKeyAfterSteps('if:\nfalse');
   assert.ok(findProblems(mutated).some((p) => p.includes('job-level if: value on a following line')), findProblems(mutated).join(' | '));
+});
+
+// A job header may carry a trailing comment (`name:  # ...`) or a quoted name. Such a header is
+// still a job boundary, so a disabled Windows step cannot be attributed to the next job.
+function withHeader(text, from, to) {
+  assert.ok(text.includes(`\n${from}\n`), `job header not found: ${from}`);
+  return text.replace(`\n${from}\n`, `\n${to}\n`);
+}
+
+test('mutation: job header with a trailing comment does not hide a disabled Windows step (red)', () => {
+  const run = 'cargo check --locked --all-targets --features gpu3d';
+  const commented = withHeader(realText, '  shared-deps-guard:', '  shared-deps-guard:  # komentarz');
+  const mutated = appendLinuxDuplicateStep(insertBeforeRun(run, 'if: false', commented), run);
+  assert.ok(findProblems(mutated).some((p) => p.includes(`step "${run}" is disabled`) && p.includes('if: false')), findProblems(mutated).join(' | '));
+});
+
+test('mutation: quoted job header with a trailing comment does not hide a disabled Windows step (red)', () => {
+  const run = 'cargo check --locked --all-targets';
+  const quoted = withHeader(realText, '  shared-deps-guard:', '  "shared-deps-guard":  # komentarz');
+  const mutated = appendLinuxDuplicateStep(insertBeforeRun(run, "'continue-on-error': true", quoted), run);
+  assert.ok(findProblems(mutated).some((p) => p.includes(`step "${run}" is disabled`) && p.includes('continue-on-error: true')), findProblems(mutated).join(' | '));
+});
+
+test('mutation: unrecognized job header is reported (fail closed, red)', () => {
+  const mutated = withHeader(realText, '  shared-deps-guard:', '  shared-deps-guard:x');
+  assert.ok(findProblems(mutated).some((p) => p.includes('unrecognized job header')), findProblems(mutated).join(' | '));
 });
