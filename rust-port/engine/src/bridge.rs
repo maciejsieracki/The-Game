@@ -684,7 +684,7 @@ impl NewGameQueriesDto {
         start_epoch_id: Option<String>,
         limits_input: Option<&NewGameLimitsInput>,
     ) -> Result<Self, BridgeError> {
-        use civ_engine::domain::mapgen::{new_game_limits, params};
+        use civ_engine::domain::{mapgen::params, new_game_limits};
 
         // D4 wizard limits: the engine computes the rule (new_game_limits); without input the menus are as before.
         let world = limits_input

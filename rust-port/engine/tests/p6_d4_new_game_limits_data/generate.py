@@ -4,7 +4,7 @@
 Source: `tests/p6_d4_civ_capacity_data/agregat-pomiar.csv` (only `gen = 2`, the Malenki and Maly
 sizes, continents/islands, land share 20..80). The script does NOT compute its own data: it copies
 the measured cells and computes the limit table with the owner's rule (2026-12-23/24). The same
-rule lives in the engine (`src/domain/mapgen/new_game_limits.rs`); the test
+rule lives in the engine (`src/domain/new_game_limits.rs`); the test
 `p6_d4_new_game_limits` compares the engine result with the `table` field and with the CSV in the
 `measurement` field.
 

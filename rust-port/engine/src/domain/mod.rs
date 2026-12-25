@@ -93,6 +93,7 @@ pub mod map_generator;
 pub mod map_snapshot;
 pub mod map_view;
 pub mod mapgen;
+pub mod new_game_limits;
 pub mod okolica;
 pub mod order_effects_culture;
 pub mod order_effects_lane;

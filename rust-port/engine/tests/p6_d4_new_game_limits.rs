@@ -4,13 +4,13 @@
 //! table computed by the engine matches the generator's table, the 0.90 margin holds for every
 //! offered pair (Malenki and Maly, continents and islands, land share 20..80), menus outside the
 //! measurement are unchanged, and values above the limit are lowered. Rule:
-//! `src/domain/mapgen/new_game_limits.rs`.
+//! `src/domain/new_game_limits.rs`.
 
 use std::collections::BTreeMap;
 
 use civ_engine::domain::map_generator::WorldType;
-use civ_engine::domain::mapgen::new_game_limits as limits;
 use civ_engine::domain::mapgen::params;
+use civ_engine::domain::new_game_limits as limits;
 
 const CSV: &str = include_str!("p6_d4_civ_capacity_data/agregat-pomiar.csv");
 const LIMITS_JSON: &str = include_str!("../data/new-game-limits.json");
