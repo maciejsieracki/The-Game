@@ -2447,8 +2447,8 @@ impl PlayableGame {
         let mut next = self.state.clone();
         match siege_battle_apply::finish(&mut next, battle) {
             Ok(payload) => {
-                // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, K4): zdobycie miasta zmienia widzenie i
-                // wlasciciela miasta; web `refreshMapAfterCityCapture` (`main.ts:36280`) -> `refreshFog` -> kontakty.
+                // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, K4): capturing a city changes the vision and
+                // the owner of the city; web `refreshMapAfterCityCapture` (`main.ts:36280`) -> `refreshFog` -> contacts.
                 if let Err(error) = refresh_discovered(&mut next, &self.fog, true) {
                     return Err(SiegeBattleError::Producer(error));
                 }
@@ -2997,7 +2997,7 @@ impl PlayableGame {
     }
 
     /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: komenda `declare_war` (web `playerDeclareWarOnOwner`,
-    /// pin `07d2fbd72`, `main.ts:13152-13186`). Odmowy (pokoj, brak kontaktu) przed jakakolwiek zmiana stanu;
+    /// pin `07d2fbd72`, `main.ts:13152-13186`). Refusals (peace, no contact) come before any state change;
     /// bledy argumentow tez bez zmiany stanu (migawka cofana przy kazdym bledzie).
     pub fn declare_war(&mut self, declarer: u64, target: u64) -> Result<(), PlayerWarError> {
         let me = self.fog.active_seat;
@@ -3026,19 +3026,19 @@ impl PlayableGame {
             }
             Some(_) => {}
         }
-        // Migawka przed odswiezeniem kontaktow: odmowa nie zostawia zadnej zmiany stanu (takze kontaktow).
+        // Bez odswiezenia kontaktow przed sprawdzeniem odmowy (r2, obrona zarzut 7): web `playerDeclareWarOnOwner`
+        // (main.ts:13152-13165) sprawdza `getDiplomaticContacts()`, czyli zbior zapisany przez ostatnie `refreshFog`.
+        // Kontakty z biezacego widzenia dopisuja sie w chwilach z listy (ruch, zalozenie i zdobycie miasta, koniec
+        // tury, wczytanie, start), a nie przy samym wypowiedzeniu. Migawka cofa stan przy kazdej odmowie.
         let snapshot = self.state.clone();
-        let result = match self.refresh_diplomatic_discovery() {
-            Ok(_) => self.declare_war_steps(me, target_id),
-            Err(error) => Err(PlayerWarError::Rejected(error.to_string())),
-        };
+        let result = self.declare_war_steps(me, target_id);
         if result.is_err() {
             self.state = snapshot;
         }
         result
     }
 
-    /// Kroki webu `playerDeclareWarOnOwner` po walidacji argumentow. Kolejnosc jak w pinie:
+    /// Web steps of `playerDeclareWarOnOwner` after argument validation. Order as in the pin:
     /// odmowa pokoju, odmowa kontaktu, (a) kara i odwet, (b) zerwanie umow, (b') obowiazki sojusznikow,
     /// (c) relacja wojny, (d) przyczyna i flaga agresora, pruneTribute, karta wydarzenia, pruneInvalid.
     /// Kroki (a)-(d) wykonuje wylacznie [`declare_war_by_player`] (`diplomacy_player_war.rs`); tu tylko
@@ -3055,7 +3055,7 @@ impl PlayableGame {
         let facts = Self::alliance_facts(&self.state, &inputs, &config, turn)
             .map_err(|error| to_rejected(error.to_string()))?;
 
-        // Odmowy: web sprawdza najpierw pokoj (main.ts:13153), potem kontakt (main.ts:13158-13165).
+        // Refusals: web checks peace first (main.ts:13153), then contact (main.ts:13158-13165).
         let (me_i, target_i) = (me.get() as i64, target.get() as i64);
         if facts.peace_locked.contains(&pair_key(me_i, target_i)) {
             return Err(PlayerWarError::Refused(PlayerWarRefusal::PeaceLocked));
@@ -3173,7 +3173,7 @@ impl PlayableGame {
                     .collect()
             })
             .unwrap_or_default();
-        // Web `getDiploRelation(...).status === 'wojna'`; brak wpisu = neutralna (nie wojna).
+        // Web `getDiploRelation(...).status === 'wojna'`; no entry = neutral (not war).
         let is_at_war = |a: i64, b: i64| {
             diplomacy
                 .relation(PlayerId::new(a as u64), PlayerId::new(b as u64))
@@ -3643,8 +3643,8 @@ impl PlayableGame {
         };
         // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, A2/A6): web `refreshFog` po wczytaniu, potem migawka
         // (`main.ts:46152-46153`): odkrycie bez formalnego kontaktu (`init_diplomatic_discovery`). Migracja kontaktow
-        // (`main.ts:46820-46867`) jest wyzej. Web tez zmienia zbior odkrytych tym odswiezeniem (`updateDiplomaticDiscovery`,
-        // `main.ts:22528`). Konflikt z `p4_save_load_bridge::stan_wojny_jest_w_state_war_snapshotu_a_nie_w_ciele`: zob. raport r2.
+        // (`main.ts:46820-46867`) is above. Web also changes the discovered set with this refresh (`updateDiplomaticDiscovery`,
+        // `main.ts:22528`). Conflict with `p4_save_load_bridge::stan_wojny_jest_w_state_war_snapshotu_a_nie_w_ciele`: see the report.
         game.init_diplomatic_discovery()
             .map_err(|error| PlayableSaveError::Load(format!("kontakty po wczytaniu: {error}")))?;
         Ok((

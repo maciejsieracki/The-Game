@@ -151,7 +151,7 @@ export interface BridgeResponse<S = unknown> {
 /** `BridgeErrorCode` (bridge.rs:122-129). */
 export type BridgeErrorCode = 'invalid_request' | 'unsupported_version' | 'engine_rejected' | 'event_emission' | 'internal';
 
-/** R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: kod maszynowy odmowy `declare_war` (web: pokój / brak kontaktu). */
+/** R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: machine code of a `declare_war` refusal (web: peace / no contact). */
 export type BridgeRefusal = 'peace_locked' | 'no_contact';
 
 export interface BridgeError {
@@ -159,7 +159,7 @@ export interface BridgeError {
   message: string;
   /** D-1I6-ERR: typowany błąd komendy bitwy (tylko `code = engine_rejected`); klucz pomijany poza nim. */
   siegeBattle?: SiegeBattleErrorDto;
-  /** Odmowa `declare_war` z kodem maszynowym (tylko `code = engine_rejected`); klucz pomijany poza nią. */
+  /** A `declare_war` refusal with a machine code (only `code = engine_rejected`); the key is omitted otherwise. */
   refusal?: BridgeRefusal;
 }
 

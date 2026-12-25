@@ -306,12 +306,12 @@ pub enum PlayerWarOutcome {
     },
 }
 
-/// Wypowiedzenie wojny przez gracza w kolejnosci webu: (a) -> (b) -> (b') -> (c) -> (d).
+/// Player war declaration in web order: (a) -> (b) -> (b') -> (c) -> (d).
 /// `peace_locked` = wynik `isPeaceLockedBetween` po stronie wolajacego (guard z hintem w webie).
 /// `after_treaties` = krok (b') `applyAllianceObligationsOnWar` (`main.ts:13170`): wolany PO zerwaniu umow (b),
 /// PRZED zmiana relacji (c). Dostaje stan krokow (`state`) i rejestr wiarygodnosci po kroku (a)-(b), zeby
 /// wolajacy mogl zapisac zwrotnie zmiany i wykonac obowiazki sojusznikow na swoim stanie wojny; po nim `state`
-/// musi odpowiadac stanowi wojny wolajacego (relacje w `state.diplomacy` zmienia dopiero (c)).
+/// must match the caller's war state (the relation in `state.diplomacy` changes only in (c)).
 #[allow(clippy::too_many_arguments)]
 pub fn declare_war_by_player<E>(
     state: &mut TruceDiplomacy,

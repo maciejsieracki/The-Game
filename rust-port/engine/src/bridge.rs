@@ -920,8 +920,8 @@ pub struct BridgeError {
         skip_serializing_if = "Option::is_none"
     )]
     pub siege_battle: Option<SiegeBattleErrorDto>,
-    /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: kod maszynowy odmowy `declare_war` (web: pokoj albo brak
-    /// kontaktu), obok tekstu `message`. Absent dla kazdego innego bledu, wiec ich JSON sie nie zmienia.
+    /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: machine code of a `declare_war` refusal (web: peace or no contact),
+    /// next to the `message` text. Absent for every other error, so their JSON does not change.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub refusal: Option<BridgeRefusal>,
 }
@@ -932,7 +932,7 @@ pub struct BridgeError {
 pub enum BridgeRefusal {
     /// Web `isPeaceLockedBetween` (traktat pokoju / karencja / wojna epoki).
     PeaceLocked,
-    /// Web `pre_contact`: brak kontaktu dyplomatycznego z wlascicielem.
+    /// Web `pre_contact`: no diplomatic contact with the owner.
     NoContact,
 }
 
@@ -2218,10 +2218,9 @@ impl EnginePort for CivEngineAdapter {
     }
 
     fn render_layers(&mut self, seat: Option<u64>) -> Result<RenderLayersPayload, BridgeError> {
-        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: zapytanie o warstwy = web `refreshFog` (kontakty).
-        self.game
-            .refresh_diplomatic_discovery()
-            .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, obrona zarzut 7): zapytanie o warstwy NIE odswieza
+        // kontaktow. Web rysowanie nie woła `refreshFog`; kontakty powstaja tylko w chwilach z listy (ruch, zalozenie
+        // i zdobycie miasta, koniec tury, wczytanie, start). Zob. `16-obrona-r2.md`, zarzut 7.
         civ_engine::domain::dto_bridge::session_render_layers(&mut self.game, seat)
             .map_err(|error| BridgeError::engine_rejected(error.to_string()))
     }
@@ -2238,10 +2237,8 @@ impl EnginePort for CivEngineAdapter {
         ui: Option<RenderUiParams>,
     ) -> Result<RenderFramePayload, BridgeError> {
         let ui = ui.unwrap_or_default();
-        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: klatka = web `refreshFog` (kontakty).
-        self.game
-            .refresh_diplomatic_discovery()
-            .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, obrona zarzut 7): klatka NIE odswieza kontaktow
+        // (jak web: rysowanie nie woła `refreshFog`). Zob. komentarz w `render_layers`.
         civ_engine::domain::render_frame::session_render_frame(&mut self.game, seat, &ui)
             .map(RenderFramePayload)
             .map_err(|error| BridgeError::engine_rejected(error.to_string()))
@@ -2432,10 +2429,14 @@ impl EnginePort for MockEngineAdapter {
                     "get_new_game_catalog: mock adapter does not provide the Rust catalog",
                 ));
             }
-            EngineCommand::DeclareWar { .. } => {
-                return Err(BridgeError::engine_rejected(
-                    "declare_war: wiring stanu dyplomacji poza zakresem tematu CRED-HAK-WYPOWIEDZENIE-IMPL-Q1",
-                ));
+            // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, obrona zarzut 6): mock podpiety jak produkcja
+            // (`CivEngineAdapter`), ta sama odmowa z kodem maszynowym. Bez sesji odmowa jawna.
+            EngineCommand::DeclareWar { declarer, target } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before declaring war")
+                })?;
+                game.declare_war(declarer, target)?;
+                self.state = game.state().clone();
             }
             EngineCommand::GetRenderLayers { seat } => {
                 return self.render_layers(seat).map(|_| self.state.clone());

@@ -308,7 +308,7 @@ fn from_playable_reads_contacts_from_the_raw_war_key() {
     })
     .expect("scenario");
     let mut war = WarTurnState::default();
-    // Sejw w numeracji WEBOWEJ (gracz = 0, AI = id web = rust - 1), zob. `player_war_session` (r2, A3).
+    // Save in WEB numbering (player = 0, AI = web id = rust - 1), see `player_war_session` (r2, A3).
     war.opaque.insert(
         "diplomaticallyDiscoveredOwners".to_owned(),
         serde_json::json!([[

@@ -7,13 +7,13 @@
 //!   `negotiationStillValid` (`gra/src/game/diplomacy-proposals.ts:2669`) zwraca `valid: false`.
 //!
 //! Tabela zyje w `war.opaque["negotiationTable"]` (klucz web, `war_turn_state.rs`) jako surowa tablica
-//! obiektow w ksztalcie webu (`PendingNegotiation`, camelCase). Brak klucza = pusta tabela; zly ksztalt = blad.
+//! objects in the web shape (`PendingNegotiation`, camelCase). No key = empty table; bad shape = error.
 //!
 //! Fakt `eliminated` (web `proposerEliminated || responderEliminated`, `main.ts:20590-20591`) pochodzi z trwalego
 //! zbioru `war.opaque["eliminatedOwners"]` (`eliminacja.rs`), a NIE z obecnosci wlasciciela w `PlayableState`
 //! (wyeliminowany zostaje w `state.players`). Przynaleznosc do miast-panstw: przyblizona przez `start_plan`
-//! (`simplified_diplomacy_owners` + `typ_city_copy_owners`); web `isOwnerClusterCityState` dodatkowo sprawdza
-//! `startCityState` miast, a port nie niesie tego pola w stanie sesji (zob. `ai_turn_profile.rs`). Zakres
+//! (`simplified_diplomacy_owners` + `typ_city_copy_owners`); web `isOwnerClusterCityState` also checks
+//! `startCityState` of the cities, and the port does not carry this field in the session state (see `ai_turn_profile.rs`). Scope
 //! przyblizenia: `is_city_state` w `playable.rs` (`declare_war_steps`).
 
 use serde_json::{Map, Value};
@@ -39,14 +39,14 @@ const NEGOTIATION_PEACE_REQUIRED: [&str; 11] = [
     "trybut_zadanie",
 ];
 
-/// Powod usuniecia wpisu przez [`prune_invalid`] (web `negotiationStillValid`, komunikat bez zmian).
+/// Reason for removing an entry via [`prune_invalid`] (web `negotiationStillValid`, message unchanged).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PrunedNegotiation {
     pub index: usize,
     pub reason: &'static str,
 }
 
-/// Swiat, z ktorego liczona jest wazność wpisu (web `NegotiationWorldCtx`).
+/// World from which the entry's validity is computed (web `NegotiationWorldCtx`).
 pub struct NegotiationWorld<'a> {
     pub turn: f64,
     /// Web `eliminatedOwners.has(...)` dla proposera/respondera (`proposerEliminated`, `responderEliminated`).
@@ -83,7 +83,7 @@ fn store(opaque: &mut Map<String, Value>, rows: Vec<Value>) {
     opaque.insert(KEY_NEGOTIATION_TABLE.to_owned(), Value::Array(rows));
 }
 
-/// Web `pruneTributeNegotiationsBetween(a, b)`. Zwraca liczbe usunietych wpisow.
+/// Web `pruneTributeNegotiationsBetween(a, b)`. Returns the number of removed entries.
 pub fn prune_tribute_between(
     opaque: &mut Map<String, Value>,
     a: i64,
@@ -112,7 +112,7 @@ pub fn prune_tribute_between(
     Ok(removed)
 }
 
-/// Web `negotiationStillValid` (`diplomacy-proposals.ts:2669`). Kolejnosc regul jak w webie: najpierw eliminacja.
+/// Web `negotiationStillValid` (`diplomacy-proposals.ts:2669`). Rule order as in web: elimination first.
 fn still_valid_reason(
     entry: &Value,
     world: &NegotiationWorld<'_>,

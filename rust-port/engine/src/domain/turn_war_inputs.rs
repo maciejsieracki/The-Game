@@ -125,7 +125,7 @@ pub enum WarInputsError {
     /// `params.difficulty` spoza `Łatwy`/`Normalny`/`Trudny` (nie zgadujemy, nie podstawiamy Normalnego).
     UnknownDifficulty(String),
     /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: zly ksztalt sejwu kontaktow `diplomaticallyDiscoveredOwners`
-    /// (web: brak klucza = pusty zbior, zly ksztalt = blad, bez cichego zera; `player_war_session::read_discovered`).
+    /// (web: no key = empty set, bad shape = error, no silent zero; `player_war_session::read_discovered`).
     BadContacts(String),
 }
 

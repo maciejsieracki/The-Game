@@ -3,20 +3,20 @@
 //!
 //! Zawiera trzy rzeczy, ktore sa wspolne dla kroku mostu i dla zapisu:
 //! - odmowy (`PlayerWarRefusal`) z kodem maszynowym, ktory most przenosi do `BridgeError::refusal`,
-//! - trwale kontakty gracza, DWA zbiory per fotel (web, pin `07d2fbd72`). Pierwszy to
+//! - persistent player contacts, TWO sets per seat (web, pin `07d2fbd72`). The first is
 //!   `diplomaticallyDiscoveredOwners`: odkryci w polu widzenia (`diplomaticallyDiscoveredOwnersByHuman`,
 //!   `main.ts:10024`, zapis `:37307`, `updateDiplomaticDiscovery` `:22528`). Drugi to
 //!   `diplomaticContactEstablished`: formalny kontakt (`diplomaticContactEstablishedByHuman`, `main.ts:10018`,
 //!   zapis `:37311`, `establishDiplomaticContact` `:22557`). To on decyduje o handlu i stole (`tradeContactBetween`,
-//!   `main.ts:10049`); brak wpisu = brak kontaktu. Sejw w ksztalcie webu `[[humanWebId, [ownerWebId, ...]], ...]`;
-//!   odczyt dla fotela czlowieka (brak klucza = pusty zbior, jak web `?? []`). Numeracja: w pamieci port liczy id
-//!   Rust (gracz = 1); przeliczenie na web (gracz = 0) odbywa sie WYLACZNIE w tym module, przez `web_owner_id` /
+//!   `main.ts:10049`); no entry = no contact. Save in the web shape `[[humanWebId, [ownerWebId, ...]], ...]`;
+//!   read for the human seat (no key = empty set, as web `?? []`). Numbering: in memory the port counts ids
+//!   Rust (player = 1); conversion to web (player = 0) happens ONLY in this module, via `web_owner_id` /
 //!   `rust_owner_id`.
 //! - liczenie kontaktow z widzenia (web `computeDiplomaticContacts`, `gra/src/game/diplomacy-layers.ts:253`):
-//!   wlasciciele miast i jednostek na widocznych heksach, z pominieciem fotela `HUMAN_PLAYER_ID` (web
-//!   `playerOwnerId = 0`) i barbarzyncow (w `PlayableState` ich nie ma, wiec filtr jest pusty; zob. raport).
+//!   owners of cities and units on visible hexes, skipping the seat `HUMAN_PLAYER_ID` (web
+//!   `playerOwnerId = 0`) and barbarians (`PlayableState` has none, so the filter is empty; see the report).
 //!   Liczy sie BIEZACE pole widzenia; wpis jest trwaly (web `Set.add`).
-//! - wyeliminowani: web `updateDiplomaticDiscovery` (`main.ts:22531`) nie dodaje wyeliminowanych, a `eliminateOwner`
+//! - eliminated owners: web `updateDiplomaticDiscovery` (`main.ts:22531`) does not add eliminated owners, and `eliminateOwner`
 //!   (`main.ts:35396-35398`) usuwa ich z OBU trwalych zbiorow wszystkich foteli. Port: [`forget_discovered_owner`]
 //!   (wolane z `eliminacja::eliminate_owner`). Wlasciciel zostaje w `state.players` (jak w webie).
 //!
@@ -25,7 +25,7 @@
 //! migawka `initDiplomaticContactSnapshot` (nowa gra `main.ts:11008-11009`, wczytanie `:46152-46153`): odkrycie bez
 //! formalnego kontaktu.
 //!
-//! Kolejnosc krokow samego wypowiedzenia jest w `PlayableGame::declare_war` (`playable.rs`), a skladowe
+//! The order of the declaration steps is in `PlayableGame::declare_war` (`playable.rs`), and the components
 //! kroki (a)-(d) w `diplomacy_player_war.rs`.
 
 use std::collections::BTreeSet;
@@ -47,7 +47,7 @@ pub const KEY_DISCOVERED_OWNERS: &str = "diplomaticallyDiscoveredOwners";
 /// Klucz `war.opaque` z formalnym kontaktem (web `diplomaticContactEstablished`, zapis `main.ts:37311`).
 pub const KEY_CONTACT_ESTABLISHED: &str = "diplomaticContactEstablished";
 
-/// Wiersze sejwu kontaktow w numeracji WEBOWEJ: `(humanWebId, [ownerWebId, ...])`.
+/// Save rows of contacts in WEB numbering: `(humanWebId, [ownerWebId, ...])`.
 type WebRows = Vec<(i64, Vec<i64>)>;
 
 /// Odmowa wypowiedzenia wojny z przyczyna, ktora ma wlasny kod maszynowy w odpowiedzi mostu.
@@ -57,7 +57,7 @@ pub enum PlayerWarRefusal {
     /// Web `isPeaceLockedBetween(ME, owner)` (`main.ts:13153-13156`): "Traktat pokoju - nie mozesz wypowiedziec wojny".
     PeaceLocked,
     /// Web `playerDiplomacyActionAllowed(diplomacyLayerForOwner(...), 'war')` = `pre_contact` (`main.ts:13158-13165`):
-    /// wlasciciel nie jest w `diplomaticallyDiscoveredOwners` gracza.
+    /// the owner is not in the player's `diplomaticallyDiscoveredOwners`.
     NoContact,
 }
 
@@ -84,8 +84,8 @@ impl fmt::Display for PlayerWarError {
 
 impl std::error::Error for PlayerWarError {}
 
-/// Odczyt wierszy klucza `key` w numeracji webowej. Ksztalt web `[[humanId,[ownerIds]]]`; starszy plaski
-/// `[ownerId, ...]` = wlasciciel glowny (web 0, `HUMAN_OWNER_PRIMARY`, `main.ts:46828-46843`). Brak klucza = brak wierszy.
+/// Reads the rows of key `key` in web numbering. Web shape `[[humanId,[ownerIds]]]`; the older flat
+/// `[ownerId, ...]` = main owner (web 0, `HUMAN_OWNER_PRIMARY`, `main.ts:46828-46843`). No key = no rows.
 /// Zly ksztalt = blad (bez cichego pominiecia).
 fn read_web_rows(opaque: &Map<String, Value>, key: &str) -> Result<WebRows, String> {
     let rows = match opaque.get(key) {
@@ -120,7 +120,7 @@ fn read_web_rows(opaque: &Map<String, Value>, key: &str) -> Result<WebRows, Stri
         .collect()
 }
 
-/// Zapis wierszy w numeracji webowej, w podanej kolejnosci (ksztalt web `[[humanId,[ownerIds]]]`).
+/// Writes rows in web numbering, in the given order (web shape `[[humanId,[ownerIds]]]`).
 fn write_web_rows(opaque: &mut Map<String, Value>, key: &str, rows: &WebRows) {
     let value: Vec<Value> = rows
         .iter()
@@ -134,7 +134,7 @@ fn write_web_rows(opaque: &mut Map<String, Value>, key: &str, rows: &WebRows) {
     opaque.insert(key.to_owned(), Value::Array(value));
 }
 
-/// Kontakty fotela `human` (id Rust) z klucza `key`, w id Rust. Brak klucza = pusty zbior.
+/// Contacts of seat `human` (Rust id) from key `key`, in Rust ids. No key = empty set.
 fn read_fotel(opaque: &Map<String, Value>, key: &str, human: i64) -> Result<BTreeSet<i64>, String> {
     let web_human = web_owner_id(human);
     Ok(read_web_rows(opaque, key)?
@@ -146,7 +146,7 @@ fn read_fotel(opaque: &Map<String, Value>, key: &str, human: i64) -> Result<BTre
 }
 
 /// Trwale dopisanie kontaktow do wpisu fotela `human` (id Rust) w kluczu `key` (suma zbiorow; web `Set.add`).
-/// Pozostale wpisy zachowane w kolejnosci. Zwraca `true`, gdy zmienila sie zawartosc sejwu.
+/// Other entries are kept in order. Returns `true` when the save content changed.
 fn merge_fotel(
     opaque: &mut Map<String, Value>,
     key: &str,
@@ -180,12 +180,12 @@ fn merge_fotel(
     Ok(true)
 }
 
-/// Kontakty fotela `human` z sejwu (odkryci). Brak klucza = pusty zbior. Zly ksztalt = blad (bez cichego zera).
+/// Contacts of seat `human` from the save (discovered). No key = empty set. Bad shape = error (no silent zero).
 pub fn read_discovered(opaque: &Map<String, Value>, human: i64) -> Result<BTreeSet<i64>, String> {
     read_fotel(opaque, KEY_DISCOVERED_OWNERS, human)
 }
 
-/// Formalne kontakty fotela `human` z sejwu (web `diplomaticContactEstablishedSet`). Brak klucza = pusty zbior.
+/// Formal contacts of seat `human` from the save (web `diplomaticContactEstablishedSet`). No key = empty set.
 pub fn read_established(opaque: &Map<String, Value>, human: i64) -> Result<BTreeSet<i64>, String> {
     read_fotel(opaque, KEY_CONTACT_ESTABLISHED, human)
 }
@@ -210,7 +210,7 @@ pub fn merge_established(
 
 /// Usuwa wlasciciela `owner` (id Rust) z trwalych kontaktow KAZDEGO fotela, w obu zbiorach (web
 /// `diplomaticallyDiscoveredOwnersByHuman` i `diplomaticContactEstablishedByHuman` `.delete(ownerId)` po wartosciach
-/// Map, `main.ts:35396-35397`). Wpisy fotelow zostaja (jak web: Set pusty). Zwraca liczbe usunietych wpisow.
+/// Map, `main.ts:35396-35397`). Seat entries stay (as web: the Set is empty). Returns the number of removed entries.
 /// Zly ksztalt sejwu = blad PRZED jakakolwiek zmiana.
 pub fn forget_discovered_owner(
     opaque: &mut Map<String, Value>,
@@ -244,7 +244,7 @@ pub fn forget_discovered_owner(
     Ok(removed)
 }
 
-/// Odczyt sejwu po wczytaniu (web `main.ts:46820-46867`): brak `diplomaticallyDiscoveredOwners` = formalne kontakty
+/// Reads the save after loading (web `main.ts:46820-46867`): no `diplomaticallyDiscoveredOwners` = formal contacts
 /// przepisane do odkrytych; potem auto-kontakt: kazdy odkryty staje sie formalnym (zawsze, jak web). Wolane przy
 /// wczytaniu, przed odswiezeniem nie sledzonym ([`PlayableGame::init_diplomatic_discovery`]).
 pub fn migrate_contacts_on_load(opaque: &mut Map<String, Value>) -> Result<(), String> {
@@ -267,8 +267,8 @@ pub fn migrate_contacts_on_load(opaque: &mut Map<String, Value>) -> Result<(), S
 }
 
 /// Web `computeDiplomaticContacts(visible, cities, units)` dla fotela `seat` (`playerOwnerId = seat`,
-/// `gra/src/game/diplomacy-layers.ts:253-266`): wlasciciele miast i jednostek stojacych na widocznych heksach
-/// tego fotela. Widocznosc = web `currentVisible()` (`fog_view::current_visible`) z zasiegiem `seat`.
+/// `gra/src/game/diplomacy-layers.ts:253-266`): owners of cities and units standing on visible hexes
+/// of this seat. Visibility = web `currentVisible()` (`fog_view::current_visible`) with the range of `seat`.
 /// Wlasciciel `seat` jest pomijany; barbarzyncow `PlayableState` nie niesie. Wyeliminowani sa odfiltrowywani
 /// w [`refresh_discovered`] (web `if (!eliminatedOwners.has(oid))`, `main.ts:22531`).
 pub fn contacts_from_visibility(
@@ -296,7 +296,7 @@ pub fn contacts_from_visibility(
 /// `main.ts:22528-22533`, wolane z `refreshFog`; per fotel jak `diplomaticallyDiscoveredOwnersByHuman`,
 /// `main.ts:10024`). `tracked = true`: nowo odkryci dostaja formalny kontakt (`checkNewDiplomaticContacts`,
 /// `main.ts:22597-22609`); `tracked = false`: tylko odkrycie (odswiezenie przed migawka startu/wczytania).
-/// Zwraca `true`, gdy zmienila sie zawartosc sejwu.
+/// Returns `true` when the save content changed.
 pub fn refresh_discovered(
     state: &mut PlayableState,
     fog: &PlayableFogSession,

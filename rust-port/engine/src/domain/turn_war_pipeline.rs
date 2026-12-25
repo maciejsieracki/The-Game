@@ -190,7 +190,7 @@ impl WarTurnInputs {
     /// produkowane (zob. naglowek modulu); pusta faza (bez AI z miastami) nie wymaga ich.
     ///
     /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: zly ksztalt sejwu kontaktow to blad
-    /// ([`WarInputsError::BadContacts`]), nie pusta lista (web `?? []` obejmuje tylko brak klucza).
+    /// ([`WarInputsError::BadContacts`]), not an empty list (web `?? []` covers only a missing key).
     pub fn from_playable(
         state: &PlayableState,
         war: &WarTurnState,
@@ -235,7 +235,7 @@ impl WarTurnInputs {
             });
         }
         // Kontakty fotela ME: sejw webu `diplomaticallyDiscoveredOwners` = `[[humanId, [ownerId...]]]`
-        // (R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224; brak klucza = pusta, jak web `?? []`).
+        // (R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224; no key = empty, as web `?? []`).
         let contacts = crate::domain::player_war_session::read_discovered(&war.opaque, me_id)
             .map_err(crate::domain::turn_war_inputs::WarInputsError::BadContacts)?
             .into_iter()

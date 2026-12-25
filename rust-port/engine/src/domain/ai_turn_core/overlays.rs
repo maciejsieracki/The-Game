@@ -21,9 +21,9 @@ use crate::domain::{CityId, PlayerId};
 
 /// Web `tradeContactBetween(owner, target)` dla AI `owner` (`main.ts:10049`): kazdy cel AI jest znany; cel-czlowiek
 /// TYLKO gdy fotel ma formalny kontakt z `owner` (`diplomaticContactEstablishedSet(human).has(owner)`).
-/// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, A1): brak wpisu = brak kontaktu, jak web (dawne zakladanie
-/// kontaktu przy braku klucza usuniete). Odczyt przez `read_established` (numeracja webowa w sejwie, `main.ts:37311`,
-/// odczyt `:46828`). Zly ksztalt sejwu = brak kontaktu.
+/// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, A1): no entry = no contact, as in web (the old
+/// implicit contact on a missing key was removed). Read via `read_established` (web numbering in the save,
+/// `main.ts:37311`, read `:46828`). A malformed save shape = no contact.
 fn human_contact_allows(state: &PlayableState, owner: i64, target: PlayerId) -> bool {
     if !state.players.iter().any(|p| p.id == target && p.is_human) {
         return true;
@@ -462,10 +462,10 @@ mod tests {
     use std::collections::BTreeSet;
 
     /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, A4/A1, konsument): handel AI z czlowiekiem wymaga
-    /// formalnego kontaktu (web `tradeContactBetween`, `main.ts:10049`). Brak wpisu = brak kontaktu; cel AI zawsze
+    /// formal contact (web `tradeContactBetween`, `main.ts:10049`). No entry = no contact; the AI target is always
     /// znany. Producent zapisu (`merge_established`) wpisuje kontakt w numeracji webowej; zapis drugiego zbioru po
     /// odkryciu pokrywa test `formalny_kontakt_powstaje_przy_odkryciu_w_turze` (p6_wojna_gracza.rs). Mutacji
-    /// producenta nie uruchomiono (brak dowodu czerwieni przez mutacje, zob. raport).
+    /// producer mutation: see the report (round 2, objection 3).
     #[test]
     fn handel_z_czlowiekiem_wymaga_formalnego_kontaktu() {
         let game = PlayableGame::new_with_founded_start_city(StartGameParams {

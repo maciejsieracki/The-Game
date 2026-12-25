@@ -26,7 +26,7 @@
 //! Trwaly zbior `eliminatedOwners` (R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224, poprawka r2): zapisywany w
 //! `war.opaque["eliminatedOwners"]` w ksztalcie webu (`Array.from(eliminatedOwners)`, `main.ts:37437`). Eliminacja
 //! dopisuje tam wlasciciela, usuwa go z trwalych kontaktow WSZYSTKICH ludzkich foteli (web `main.ts:35396-35398`,
-//! `diplomaticallyDiscoveredOwnersByHuman`) i sprzata wpisy `negotiationTable` dopiero przy nastepnym
+//! `diplomaticallyDiscoveredOwnersByHuman`) and clears the `negotiationTable` entries only at the next
 //! `pruneInvalidNegotiations` (jak web; zob. `negotiation_prune.rs`, fakt `eliminated` z tego zbioru).
 //! Wejscie `wyeliminowani` (argument) zachowuje dotychczasowa semantyke: wolajacy trzyma dodatkowy zbior.
 
@@ -40,7 +40,7 @@ use super::player_war_session::forget_discovered_owner;
 /// Klucz `war.opaque` z trwalym zbiorem wyeliminowanych (web `eliminatedOwners`).
 pub const KEY_ELIMINATED_OWNERS: &str = "eliminatedOwners";
 
-/// Odczyt trwalego zbioru wyeliminowanych. Brak klucza = pusty zbior (stary sejw); zly ksztalt = blad.
+/// Reads the persistent set of eliminated owners. No key = empty set (old save); bad shape = error.
 pub fn read_eliminated(opaque: &Map<String, Value>) -> Result<Vec<i64>, String> {
     match opaque.get(KEY_ELIMINATED_OWNERS) {
         None => Ok(Vec::new()),
@@ -55,7 +55,7 @@ pub fn read_eliminated(opaque: &Map<String, Value>) -> Result<Vec<i64>, String> 
     }
 }
 
-/// Zapis trwalego zbioru (kolejnosc wstawiania, jak `Array.from` w webie).
+/// Writes the persistent set (insertion order, as `Array.from` in web).
 fn store_eliminated(opaque: &mut Map<String, Value>, ids: &[i64]) {
     opaque.insert(
         KEY_ELIMINATED_OWNERS.to_owned(),
