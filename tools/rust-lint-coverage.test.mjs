@@ -285,3 +285,103 @@ test('CLI na prawdziwym repo: kazdy sledzony crate pokryty albo jawny wyjatek', 
   });
   assert.equal(res.status, 0, res.stdout + res.stderr);
 });
+
+// ---- test rule: steps that compile only, or cannot fail the workflow, do not cover ----
+
+function testWorkflow(jobExtra, stepHead, runLine) {
+  return `name: test-variants
+"on": push
+jobs:
+  tests:
+    runs-on: ubuntu-latest${jobExtra}
+    defaults:
+      run:
+        working-directory: rust-port/foo
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests
+${stepHead}        run: ${runLine}
+`;
+}
+
+test('test rule: cargo test --no-run only compiles and does not cover the crate', () => {
+  const r = tested([testWorkflow('', '', 'cargo test --locked --all-targets --no-run')]);
+  assert.deepEqual(r.covered, []);
+  assert.deepEqual(r.uncovered, ['rust-port/foo/Cargo.toml']);
+});
+
+test('test rule: continue-on-error: true on the step does not cover the crate', () => {
+  const r = tested([testWorkflow('', '        continue-on-error: true\n', 'cargo test --locked --all-targets')]);
+  assert.deepEqual(r.uncovered, ['rust-port/foo/Cargo.toml']);
+});
+
+test('test rule: continue-on-error written on the step dash line does not cover the crate', () => {
+  const wf = testWorkflow('', '', 'cargo test --locked --all-targets').replace(
+    '      - name: Tests\n',
+    '      - continue-on-error: true\n        name: Tests\n',
+  );
+  assert.deepEqual(tested([wf]).uncovered, ['rust-port/foo/Cargo.toml']);
+});
+
+test('test rule: continue-on-error: false on the step still covers the crate', () => {
+  const r = tested([testWorkflow('', '        continue-on-error: false\n', 'cargo test --locked --all-targets')]);
+  assert.deepEqual(r.covered, ['rust-port/foo/Cargo.toml']);
+});
+
+test('test rule: if: false on the step does not cover the crate', () => {
+  const r = tested([testWorkflow('', '        if: false\n', 'cargo test --locked --all-targets')]);
+  assert.deepEqual(r.uncovered, ['rust-port/foo/Cargo.toml']);
+});
+
+test('test rule: if: ${{ false }} on the step does not cover the crate', () => {
+  const r = tested([testWorkflow('', '        if: ${{ false }}\n', 'cargo test --locked --all-targets')]);
+  assert.deepEqual(r.uncovered, ['rust-port/foo/Cargo.toml']);
+});
+
+test('test rule: continue-on-error: true on the job does not cover the crate', () => {
+  const r = tested([testWorkflow('\n    continue-on-error: true', '', 'cargo test --locked --all-targets')]);
+  assert.deepEqual(r.uncovered, ['rust-port/foo/Cargo.toml']);
+});
+
+test('test rule: if: false on the job does not cover the crate', () => {
+  const r = tested([testWorkflow('\n    if: false', '', 'cargo test --locked --all-targets')]);
+  assert.deepEqual(r.uncovered, ['rust-port/foo/Cargo.toml']);
+});
+
+test('test rule: a --no-run step does not hide a real cargo test step in the same crate', () => {
+  const wf = `name: mixed
+"on": push
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust-port/foo
+    steps:
+      - name: Compile
+        run: cargo test --locked --all-targets --no-run
+      - name: Run
+        run: cargo test --locked --all-targets --no-fail-fast
+`;
+  assert.deepEqual(tested([wf]).covered, ['rust-port/foo/Cargo.toml']);
+});
+
+test('test rule: path-qualified and parameterised test attributes count as tests', () => {
+  const manifests = ['rust-port/a/Cargo.toml', 'rust-port/b/Cargo.toml', 'rust-port/c/Cargo.toml'];
+  const files = {
+    'rust-port/a/src/lib.rs': '#[tokio::test(flavor = "multi_thread")]\nasync fn a() {}',
+    'rust-port/b/tests/t.rs': '#[rstest]\nfn b(#[values(1)] x: u8) {}',
+    'rust-port/c/src/lib.rs': '#[test_case(1)]\nfn c(x: u8) {}',
+  };
+  const crates = testCrates(manifests, Object.keys(files), (f) => files[f]);
+  assert.deepEqual(crates.map((c) => c.hasTests), [true, true, true]);
+});
+
+test('test rule: cfg(test) and similarly named attributes are not test functions', () => {
+  const manifests = ['rust-port/d/Cargo.toml'];
+  const files = {
+    'rust-port/d/src/lib.rs': '#[cfg(test)]\nmod tests {}\n#[testing_helper]\nfn h() {}\n#[rstest_helper]\nfn g() {}',
+  };
+  const crates = testCrates(manifests, Object.keys(files), (f) => files[f]);
+  assert.deepEqual(crates, [{ manifest: 'rust-port/d/Cargo.toml', hasTests: false }]);
+});

@@ -121,6 +121,9 @@ jobs:
   # Every test target of civ-view-model. A separate job, so it runs in parallel
   # with the fmt and clippy job; --no-fail-fast runs all binaries and reports
   # every failure. Local measurement (cold target): 160 tests, about 11 s wall.
+  # Measured after clippy in the same target: the test build recompiles serde and
+  # the other dependencies (clippy artifacts are not reused), so one job would
+  # build them twice.
   view-model-tests:
     name: civ-view-model tests (cargo test --all-targets)
     runs-on: ubuntu-latest

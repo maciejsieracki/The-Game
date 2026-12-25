@@ -48,9 +48,15 @@ const CARGO_FMT = /\bcargo\s+(?:\+\S+\s+)?fmt\b/;
 const CARGO_CLIPPY_DENY =
   /\bcargo\s+(?:\+\S+\s+)?clippy\b.*(?:-D\s+warnings|-Dwarnings)/;
 const CARGO_TEST = /\bcargo\s+(?:\+\S+\s+)?test\b/;
-// Test functions in a crate's sources (plain and async-runtime attributes).
-const TEST_ATTR = /#\[(?:tokio::)?test\]/;
+// `cargo test --no-run` only compiles the test binaries; no test runs.
+const CARGO_TEST_NO_RUN = /--no-run\b/;
+// Test functions in a crate's sources: #[test], path attributes such as
+// #[tokio::test(flavor = "...")] or #[async_std::test], #[rstest], #[test_case(...)].
+const TEST_ATTR = /#\[(?:[A-Za-z_][A-Za-z0-9_]*::)?test\b|#\[(?:rstest|test_case)\b/;
 const YAML_COMMENT = /^\s*#/;
+// Keys that let a job or step fail without failing the workflow, or never run.
+const JOB_KEY_LINE = /^ {4}(continue-on-error|if):\s*(.*)$/;
+const STEP_KEY_LINE = /^(?: {8}|      - )(continue-on-error|if):\s*(.*)$/;
 
 function stripQuotes(value) {
   return value.replace(/^["']|["']$/g, '');
@@ -93,10 +99,25 @@ export function parseJobs(text) {
   return jobs;
 }
 
+// True when a continue-on-error / if key makes the job or step unable to fail the
+// workflow: continue-on-error with any value other than false, or if: false.
+export function isNonBlockingKey(key, rawValue) {
+  const value = rawValue
+    .replace(/\s+#.*$/, '')
+    .trim()
+    .replace(/^\$\{\{\s*|\s*\}\}$/g, '')
+    .trim();
+  const v = stripQuotes(value).toLowerCase();
+  if (key === 'continue-on-error') return v !== 'false';
+  return v === 'false';
+}
+
 // Katalogi, w ktorych zadanie uruchamia fmt i clippy -D warnings.
 // Returns { fmt: Set, clippy: Set, test: Set }. fmt and clippy are intersected per job in
 // checkCoverage; test (any cargo test option) is checked separately in checkTestCoverage.
 // YAML comment lines (starting with #) are not commands.
+// test counts only blocking jobs and steps that actually run tests (not --no-run, not
+// continue-on-error, not if: false). fmt and clippy are deliberately unchanged here.
 export function analyzeJob(job) {
   const lines = job.lines;
   const stepsAt = lines.findIndex((l) => STEPS_KEY.test(l));
@@ -106,6 +127,10 @@ export function analyzeJob(job) {
     const m = WORKING_DIR.exec(l);
     if (m) defaultDir = normalizeDir(m[1]);
   }
+  const jobBlocking = !header.some((l) => {
+    const m = JOB_KEY_LINE.exec(l);
+    return m !== null && isNonBlockingKey(m[1], m[2]);
+  });
   const steps = [];
   if (stepsAt >= 0) {
     let current = null;
@@ -125,13 +150,19 @@ export function analyzeJob(job) {
       if (m) stepDir = normalizeDir(m[1]);
     }
     const base = stepDir ?? defaultDir;
+    const stepBlocking = !step.some((l) => {
+      const m = STEP_KEY_LINE.exec(l);
+      return m !== null && isNonBlockingKey(m[1], m[2]);
+    });
     for (const l of step) {
       if (!/\bcargo\b/.test(l) || YAML_COMMENT.test(l)) continue;
       const mp = MANIFEST_PATH.exec(l);
       const dir = mp ? normalizeDir(path.posix.dirname(stripQuotes(mp[1]))) : base;
       if (CARGO_FMT.test(l)) out.fmt.add(dir);
       if (CARGO_CLIPPY_DENY.test(l)) out.clippy.add(dir);
-      if (CARGO_TEST.test(l)) out.test.add(dir);
+      if (CARGO_TEST.test(l) && !CARGO_TEST_NO_RUN.test(l) && jobBlocking && stepBlocking) {
+        out.test.add(dir);
+      }
     }
   }
   return out;
@@ -282,7 +313,7 @@ function formatTestResult(r) {
   for (const m of r.covered) lines.push(`TESTS OK     ${m}`);
   for (const e of r.excepted) lines.push(`TESTS EXC    ${e.manifest} - ${e.reason}`);
   for (const m of r.uncovered) {
-    lines.push(`TESTS MISS   ${m} - no step runs cargo test in this crate directory`);
+    lines.push(`TESTS MISS   ${m} - no blocking step runs cargo test in this crate directory`);
   }
   for (const m of r.stale) lines.push(`TESTS STALE  ${m} - exception not needed (no tests or covered)`);
   lines.push(
