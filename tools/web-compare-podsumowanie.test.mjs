@@ -153,8 +153,8 @@ test('whole directory missing: every expected scene no data, one warning for the
     writeResults(target, { high: { terrain: metrics(), rivers: metrics(), fog: metrics() } });
     const { markdown, warnings, verdict } = summarize({ target, source, workflow });
     assert.equal(verdict, 'INCOMPLETE (not green)');
-    assert.equal(rowsOf(markdown, 'medium (reference: SwiftShader)').length, 3);
-    assert.ok(rowsOf(markdown, 'medium (reference: SwiftShader)').every((row) => row.includes('no data')));
+    assert.equal(rowsOf(markdown, 'medium (reference: not in metrics.json)').length, 3);
+    assert.ok(rowsOf(markdown, 'medium (reference: not in metrics.json)').every((row) => row.includes('no data')));
     assert.ok(warnings.some((w) => /no results directory for medium/.test(w)), warnings.join('\n'));
   });
 });
@@ -212,14 +212,49 @@ test('expected list unavailable: not green, warning; tables show the result dire
   });
 });
 
-test('a result directory outside the expected list is listed, not counted', () => {
+test('a PASS result directory outside the expected list is listed, not counted; verdict stays GREEN', () => {
   withTree(({ target, source, workflow }) => {
     const scenes = { terrain: metrics(), rivers: metrics(), fog: metrics(), ghost: metrics() };
     writeResults(target, { medium: scenes, high: { terrain: metrics(), rivers: metrics(), fog: metrics() } });
     const { markdown, verdict } = summarize({ target, source, workflow });
     assert.equal(verdict, 'GREEN');
-    assert.match(markdown, /Results not in the expected list \(not counted\): ghost/);
-    assert.match(markdown, /medium: 3 scenes/);
+    assert.match(markdown, /Results not in the expected list \(not counted unless FAIL\): ghost/);
+    assert.match(markdown, /medium: 3 scenes, 0 red, 0 no data/);
+  });
+});
+
+test('a FAIL result directory outside the expected list counts as red: verdict RED, named, worst', () => {
+  withTree(({ target, source, workflow }) => {
+    const ghost = metrics({
+      pass: false,
+      roiPass: false,
+      masked: { mae: 0.9, badPct: 0.7, ssim: 0.5 },
+      roi: [{ label: 'g@1,1', masked: { ssim: 0.5 }, pass: false }],
+    });
+    writeResults(target, {
+      medium: { terrain: metrics(), rivers: metrics(), fog: metrics(), ghost },
+      high: { terrain: metrics(), rivers: metrics(), fog: metrics() },
+    });
+    const { markdown, verdict } = summarize({ target, source, workflow });
+    assert.equal(verdict, 'RED');
+    assert.doesNotMatch(markdown, /verdict: \*\*GREEN\*\*/);
+    assert.match(markdown, /medium: 3 scenes, 1 red, 0 no data/);
+    assert.match(markdown, /worst: medium\/ghost \(SSIM 0\.5000\)/);
+    assert.match(markdown, /Results not in the expected list \(not counted unless FAIL\): ghost \(\*\*FAIL\*\*, counted as red\)/);
+  });
+});
+
+test('table headings take the reference name from metrics.json, not from the script', () => {
+  withTree(({ target, source, workflow }) => {
+    const llvmpipe = metrics({ reference: { expected: 'llvmpipe', samples: 4, pass: true } });
+    writeResults(target, {
+      medium: { terrain: metrics(), rivers: metrics(), fog: metrics() },
+      high: { terrain: llvmpipe, rivers: llvmpipe, fog: llvmpipe },
+    });
+    const { markdown } = summarize({ target, source, workflow });
+    assert.equal(rowsOf(markdown, 'medium (reference: SwiftShader)').length, 3);
+    assert.equal(rowsOf(markdown, 'high (reference: llvmpipe)').length, 3);
+    assert.match(markdown, /^Expected lists: medium = SCENES/m);
   });
 });
 
@@ -262,7 +297,7 @@ test('100 scenes per quality, all red with ROI rows, stay under the 1 MiB step s
     assert.ok(Buffer.byteLength(markdown) < 1048576, `summary ${Buffer.byteLength(markdown)} bytes`);
     assert.ok(Buffer.byteLength(markdown) < 1000000);
     assert.equal(rowsOf(markdown, 'medium (reference: SwiftShader)').length, 100);
-    assert.equal(rowsOf(markdown, 'high (reference: llvmpipe, MSAA 4x; scenes of the explicit high step)').length, 100);
+    assert.equal(rowsOf(markdown, 'high (reference: SwiftShader)').length, 100);
     assert.doesNotMatch(markdown, /summary table too large/);
   });
 });
@@ -273,8 +308,8 @@ test('real repository: expected lists come from SCENES and the high step; an emp
     const scenes = parseSourceScenes(readFileSync(REAL.source, 'utf8'));
     const high = parseHighList(readFileSync(REAL.workflow, 'utf8'));
     assert.equal(verdict, 'INCOMPLETE (not green)');
-    assert.equal(rowsOf(markdown, 'medium (reference: SwiftShader)').length, new Set(scenes).size);
-    assert.equal(rowsOf(markdown, 'high (reference: llvmpipe, MSAA 4x; scenes of the explicit high step)').length, new Set(high).size);
+    assert.equal(rowsOf(markdown, 'medium (reference: not in metrics.json)').length, new Set(scenes).size);
+    assert.equal(rowsOf(markdown, 'high (reference: not in metrics.json)').length, new Set(high).size);
   });
 });
 

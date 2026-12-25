@@ -63,12 +63,12 @@ Wzrost real w całym zestawie wynika głównie z obciążenia przez równoległe
   ```
 - Niezależne sprawdzenie w Pythonie na surowym JSON: 4 wiersze PASS z próbki zgadzają się w MAE, BAD%, SSIM i najgorszym ROI (np. medium city_okolica: 0,29 / 0,32 / 0,9899, okolica@8,10 0,9740; high worker_fields: 0,58 / 0,06 / 0,9874, worker@10,8 0,9918).
 
-## Przykładowy wynik (S6, próbka: 7 z 114 oczekiwanych scen ma dane)
+## Przykładowy wynik (S6, próbka: 14 z 114 oczekiwanych scen ma dane: 7 medium + 7 high)
 
-Podsumowanie:
+Podsumowanie (korekta R1, ustalenie 3: poprzednio podano 7 z 114 i 53 no data dla medium; prawidłowo 7 medium z danymi, więc 50 no data):
 
 ```
-**Summary:** medium: 57 scenes, 0 red, 53 no data | high: 57 scenes, 0 red, 50 no data | worst: high/wonders (SSIM 0.9828) | verdict: **INCOMPLETE (not green)**
+**Summary:** medium: 57 scenes, 0 red, 50 no data | high: 57 scenes, 0 red, 50 no data | worst: high/wonders (SSIM 0.9828) | verdict: **INCOMPLETE (not green)**
 Thresholds (metrics.json, masked): MAE <= 8, BAD% <= 12, SSIM >= 0.9
 ```
 
@@ -94,7 +94,7 @@ Pierwsze 15 wierszy tabeli medium (brakujące na górze, zgodnie z kryterium; po
 | `animals` | **no data** (no metrics.json) | - | - | - | - | - |
 ```
 
-Wiersze z prawdziwymi danymi (PASS, wartości maskowane):
+Wybrane wiersze z prawdziwymi danymi (6 z 14; PASS, wartości maskowane; pełna lista 14 scen z danymi: 12-obrona-r1.md, sekcja ustalenie 3):
 
 ```
 | `city_okolica` | PASS | 0.29 | 0.32 | 0.9899 | okolica@8,10 | 0.9740 |   (medium)

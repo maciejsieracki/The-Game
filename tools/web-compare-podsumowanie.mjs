@@ -7,8 +7,8 @@
 // not repeated here: they are read from the `thresholds` field that compare.mjs writes into metrics.json.
 // Reads files only: no GPU, browser or cargo.
 // Never fails the job: a missing or broken file is a "no data" row plus a ::warning:: line, and the verdict
-// is never GREEN while a scene is missing or an expected list is unknown. Exit 0 in every run, except a
-// usage error (exit 2).
+// is never GREEN while a scene is missing or an expected list is unknown. A FAIL in a result directory
+// outside the expected list counts as red. Exit 0 in every run, except a usage error (exit 2).
 //
 // Usage: node tools/web-compare-podsumowanie.mjs [--target <dir>] [--source <file>] [--workflow <file>]
 // Env: CARGO_TARGET_DIR (default <repo>/rust-port/renderer/target, as in run.sh), GITHUB_STEP_SUMMARY.
@@ -22,9 +22,10 @@ const DEFAULT_SOURCE = path.join(ROOT, 'rust-port', 'renderer', 'tests', 'gpu_we
 const DEFAULT_WORKFLOW = path.join(ROOT, '.github', 'workflows', 'rust-renderer.yml');
 // GitHub limits a step summary to 1 MiB; keep a margin below it.
 const SUMMARY_BYTE_CAP = 1000000;
+// The reference name in each table heading is read from metrics.json (`reference.expected`), not written here.
 const QUALITIES = [
-  { name: 'medium', title: 'medium (reference: SwiftShader)', expectedFrom: 'source' },
-  { name: 'high', title: 'high (reference: llvmpipe, MSAA 4x; scenes of the explicit high step)', expectedFrom: 'workflow' },
+  { name: 'medium', label: 'medium', expectedFrom: 'source' },
+  { name: 'high', label: 'high', expectedFrom: 'workflow' },
 ];
 
 const NUMBER_OR_NULL = (value) => value === null || (typeof value === 'number' && Number.isFinite(value));
@@ -86,6 +87,7 @@ export function readScene(file) {
     ssim: masked.ssim,
     worst: worstRoi(roi),
     thresholds: json.thresholds && typeof json.thresholds === 'object' ? json.thresholds : null,
+    reference: typeof json.reference?.expected === 'string' ? json.reference.expected : null,
   };
 }
 
@@ -138,12 +140,26 @@ function collectQuality(resultsDir, quality, expected, warnings) {
     if (!hasDir) return { scene, state: 'no data', reason: 'no results directory' };
     return { scene, ...readScene(path.join(dir, scene, 'metrics.json')) };
   });
-  const extras = expected === null ? [] : subdirs.filter((name) => !expected.includes(name));
+  // Directories outside the expected list are read too: a FAIL there counts as red, the rest is listed only.
+  const extras = expected === null
+    ? []
+    : subdirs.filter((name) => !expected.includes(name)).map((scene) => ({
+      scene,
+      ...readScene(path.join(dir, scene, 'metrics.json')),
+    }));
   const missing = rows.filter((row) => row.state === 'no data');
   if (missing.length > 0) {
     warnings.push(`${quality.name}: ${missing.length} scene(s) without data: ${missing.map((row) => row.scene).join(', ')}`);
   }
-  return { ...quality, expectedKnown: expected !== null, rows, extras };
+  const references = [...new Set(rows.map((row) => row.reference).filter((name) => typeof name === 'string'))].sort();
+  const reference = references.length > 0 ? references.join(' / ') : 'not in metrics.json';
+  return {
+    ...quality,
+    title: `${quality.label} (reference: ${reference})`,
+    expectedKnown: expected !== null,
+    rows,
+    extras,
+  };
 }
 
 /** Builds the Markdown summary and the warnings; no output, no exit. */
@@ -157,8 +173,10 @@ export function summarize({ target, source, workflow }) {
   const sections = QUALITIES.map((quality) => (
     collectQuality(resultsDir, quality, expectedBy[quality.expectedFrom], warnings)
   ));
-  const allRows = sections.flatMap((section) => section.rows.map((row) => ({ ...row, quality: section.name })));
-  const red = (section) => section.rows.filter((row) => row.state === 'FAIL').length;
+  // Red = FAIL among the expected scenes and among the result directories outside the list.
+  const counted = (section) => [...section.rows, ...section.extras.filter((row) => row.state === 'FAIL')];
+  const allRows = sections.flatMap((section) => counted(section).map((row) => ({ ...row, quality: section.name })));
+  const red = (section) => counted(section).filter((row) => row.state === 'FAIL').length;
   const noData = (section) => section.rows.filter((row) => row.state === 'no data').length;
   const worstOverall = allRows
     .filter((row) => row.state !== 'no data')
@@ -178,18 +196,20 @@ export function summarize({ target, source, workflow }) {
       ? `Thresholds (metrics.json, masked): ${thresholds[0]}`
       : (thresholds.length === 0 ? 'Thresholds: not in metrics.json' : 'Thresholds differ between scenes: see metrics.json'),
     'Values are masked (cloud mask applied). Worst ROI = lowest masked SSIM of the scene ROIs. Order: no data first, then FAIL (worst first), then PASS.',
+    'Expected lists: medium = SCENES of rust-port/renderer/tests/gpu_web_compare.rs, high = the explicit list of the high step in the workflow.',
     '',
   );
   for (const section of sections) {
     lines.push(`### ${section.title}`, '');
     if (section.rows.length === 0) {
       lines.push('No expected scenes.', '');
-      continue;
+    } else {
+      lines.push('| Scene | Status | MAE | BAD% | SSIM | Worst ROI | ROI SSIM |', '|---|---|---|---|---|---|---|');
+      lines.push(...sortRows(section.rows).map(rowMarkdown), '');
     }
-    lines.push('| Scene | Status | MAE | BAD% | SSIM | Worst ROI | ROI SSIM |', '|---|---|---|---|---|---|---|');
-    lines.push(...sortRows(section.rows).map(rowMarkdown), '');
     if (section.extras.length > 0) {
-      lines.push(`Results not in the expected list (not counted): ${section.extras.map(cell).join(', ')}`, '');
+      const listed = section.extras.map((row) => (row.state === 'FAIL' ? `${cell(row.scene)} (**FAIL**, counted as red)` : cell(row.scene)));
+      lines.push(`Results not in the expected list (not counted unless FAIL): ${listed.join(', ')}`, '');
     }
   }
   let markdown = `${lines.join('\n')}\n`;
