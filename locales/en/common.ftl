@@ -13,7 +13,7 @@ map-view-3d-unavailable = This build has no 3D map window
 # Tile panel yields (R-CLAUDE-TILE-YIELD-B-20261222); English draft.
 tile-yield-head = City yields — breakdown (with 👤)
 tile-yield-food = Food
-tile-yield-labor = Labor
+tile-yield-labor = Labour
 tile-yield-tax = Tax
 tile-yield-part-terrain = base terrain
 tile-yield-part-forest = forest
@@ -23,7 +23,7 @@ tile-yield-per-worker = with 👤
 tile-yield-none-label = Yields
 tile-yield-none = 0 — useless
 tile-yield-total = Total (city):
-tile-yield-foot = Food · Labor · Tax → city economy (with 👤). Resources from improvements (Sawmill, Quarry…) are in the production line of the improvement; wood/stone/clay from terrain need 👤 or the city centre.
+tile-yield-foot = Food · Labour · Tax → city economy (with 👤). Resources from improvements (Sawmill, Quarry…) are in the production line of the improvement; wood/stone/clay from terrain need 👤 or the city centre.
 tile-yield-error = Could not load the yields: { $message }
 tile-terrain-resources-head = Resources from terrain (with 👤)
 tile-resource-worked = +{ $amount } { $resource }/turn · with 👤
