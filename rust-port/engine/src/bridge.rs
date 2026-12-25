@@ -92,13 +92,6 @@ pub enum EngineCommand {
     /// `main.ts:31051-31056` @ `07d2fbd72`). `force=false` keeps a march-then-attack plan; no plan is
     /// `Ok` without changes; an unknown or foreign unit is rejected (`UnitNotFound` / `UnitNotOwned`).
     CancelPlannedMarch { unit_id: u64, force: bool },
-    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: resolves the pending field battle automatically (web `onAuto` ->
-    /// `doMapAutoResolve`, `main.ts:33558`). The result (winner, losses, deaths) is in the `fieldBattle` field of the response.
-    /// Without an open battle: `engine_rejected`.
-    ResolveFieldBattle,
-    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: closing the pre-battle window without a resolution (web `onCancel`,
-    /// `hidePreBattle()`, `main.ts:33630`); the state is unchanged apart from the battle session.
-    CancelFieldBattle,
     /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: web `addItem` (`ui/cityPanel.ts:6454`) dla miasta gracza
     /// `city_id`: dodaje do kolejki budowy pozycje `id` rodzaju `item_kind` (`budynek`; `jednostka` jest odrzucana).
     /// Klient podaje tylko rodzaj i id; dozwolone pozycje i koszt liczy silnik (`available_production`).
@@ -290,6 +283,13 @@ pub enum EngineCommand {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         civ_availability_batch: Option<Vec<CivAvailabilityQueryInput>>,
     },
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: resolves the pending field battle automatically (web `onAuto` ->
+    /// `doMapAutoResolve`, `main.ts:33558`). The result (winner, losses, deaths) is in the `fieldBattle` field of the response.
+    /// Without an open battle: `engine_rejected`.
+    ResolveFieldBattle,
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: closing the pre-battle window without a resolution (web `onCancel`,
+    /// `hidePreBattle()`, `main.ts:33630`); the state is unchanged apart from the battle session.
+    CancelFieldBattle,
 }
 
 impl EngineCommand {
@@ -2108,17 +2108,6 @@ impl EnginePort for CivEngineAdapter {
                 .game
                 .cancel_planned_march(unit_id, force)
                 .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
-            EngineCommand::ResolveFieldBattle => {
-                let outcome = self
-                    .game
-                    .resolve_field_battle_auto()
-                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
-                self.last_field_battle = Some(outcome);
-            }
-            EngineCommand::CancelFieldBattle => self
-                .game
-                .cancel_field_battle()
-                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
             EngineCommand::EnqueueCityProduction {
                 city_id,
                 item_kind,
@@ -2204,6 +2193,17 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::SaveGame => {
                 return self.save_game().map(|(state, _)| state);
             }
+            EngineCommand::ResolveFieldBattle => {
+                let outcome = self
+                    .game
+                    .resolve_field_battle_auto()
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.last_field_battle = Some(outcome);
+            }
+            EngineCommand::CancelFieldBattle => self
+                .game
+                .cancel_field_battle()
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
             EngineCommand::LoadGame { save } => return self.load_game(&save),
         }
 
@@ -2383,11 +2383,6 @@ impl EnginePort for MockEngineAdapter {
                     .map_err(playable_rejected)?;
                 self.state = game.state().clone();
             }
-            EngineCommand::ResolveFieldBattle | EngineCommand::CancelFieldBattle => {
-                return Err(BridgeError::engine_rejected(
-                    "field battle: mock adapter has no game session",
-                ));
-            }
             EngineCommand::CancelPlannedMarch { unit_id, force } => {
                 let game = self.game.as_mut().ok_or_else(|| {
                     BridgeError::engine_rejected("create session before cancelling a march")
@@ -2516,6 +2511,11 @@ impl EnginePort for MockEngineAdapter {
             }
             EngineCommand::SaveGame => {
                 return self.save_game_on_mock().map(|(state, _)| state);
+            }
+            EngineCommand::ResolveFieldBattle | EngineCommand::CancelFieldBattle => {
+                return Err(BridgeError::engine_rejected(
+                    "field battle: mock adapter has no game session",
+                ));
             }
             EngineCommand::LoadGame { save } => {
                 let game = load_game_text(&save)?;

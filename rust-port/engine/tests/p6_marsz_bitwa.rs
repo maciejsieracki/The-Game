@@ -318,6 +318,10 @@ fn k5_during_battle_move_and_end_turn_are_rejected() {
         Err(PlayableError::FieldBattleInProgress { .. })
     ));
     assert!(matches!(
+        game.select_unit(MOVER),
+        Err(PlayableError::FieldBattleInProgress { .. })
+    ));
+    assert!(matches!(
         game.advance_turn(),
         Err(PlayableError::FieldBattleInProgress { .. })
     ));

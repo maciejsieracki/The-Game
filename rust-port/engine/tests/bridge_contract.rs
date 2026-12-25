@@ -150,8 +150,6 @@ fn every_command() -> Vec<EngineCommand> {
             unit_id: 1,
             force: false,
         },
-        EngineCommand::ResolveFieldBattle,
-        EngineCommand::CancelFieldBattle,
         EngineCommand::AdvanceTurn,
         EngineCommand::GetState,
         EngineCommand::DeclareWar {
@@ -230,6 +228,8 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::GetCityPanel { city_id: 1 },
         EngineCommand::GetTurnEvents,
         EngineCommand::GetDiploList,
+        EngineCommand::ResolveFieldBattle,
+        EngineCommand::CancelFieldBattle,
     ]
 }
 
@@ -2494,4 +2494,93 @@ fn start_siege_storm_in_field_battle_window_is_refused() {
     ))
     .expect("json stanu");
     assert_eq!(state["fieldBattle"]["defenderUnitId"], json!(950));
+}
+
+/// K1 through the bridge (R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224, round 3 finding 7): the march with attack goes only
+/// through the `MoveUnit` command. The first segment ends at distance 2 from the target, which was visible at the order
+/// thanks to the human spotter on x=5 (sight 2 reaches x=3). No window is opened and the attack plan stays (web
+/// `tryLaunchMarchAttack`, `main.ts:31134-31135`, checks `hexDistance <= 1` after the segment).
+#[test]
+fn move_unit_segment_ending_two_hexes_from_target_opens_no_window_through_the_bridge() {
+    use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
+    use civ_engine::domain::playable::MovementPoints;
+    use civ_engine::domain::PlayerId;
+    use civ_engine::{
+        PlayableGame, PlayableMap, PlayablePlayer, PlayableTerrain, PlayableTile, PlayableUnit,
+        PlayableUnitKind, PositionDto, UnitId,
+    };
+    let mut state = PlayableGame::new(StartGameParams::default())
+        .expect("start scenario")
+        .state()
+        .clone();
+    let tile = |x: u16| PlayableTile {
+        position: PositionDto::new(x, 0),
+        terrain: PlayableTerrain::Plains,
+        passable: PlayableTerrain::Plains.is_passable(),
+    };
+    let unit = |id: u64, owner: u64, x: u16| PlayableUnit {
+        id: UnitId::new(id),
+        owner_id: PlayerId::new(owner),
+        kind: PlayableUnitKind::Warrior,
+        position: PositionDto::new(x, 0),
+        movement: MovementPoints::new(1.0),
+        movement_max: MovementPoints::new(1.0),
+        selected: false,
+    };
+    state.map = PlayableMap {
+        width: 6,
+        height: 1,
+        tiles: (0..6).map(tile).collect(),
+        improvements: Vec::new(),
+        features: Default::default(),
+    };
+    state.cities.clear();
+    state.units = vec![unit(900, 1, 0), unit(950, 2, 3), unit(902, 1, 5)];
+    state.players.push(PlayablePlayer {
+        id: PlayerId::new(2),
+        name: "AI".to_owned(),
+        civilization: "player-2".to_owned(),
+        is_human: false,
+    });
+    state.planned_marches.clear();
+    state.economy = Default::default();
+    state.war.diplomacy.set_relation(
+        CivilizationPair::new(PlayerId::new(1), PlayerId::new(2)),
+        Relation::new(0.0, 0.0, RelationStatus::War),
+    );
+    let mut game = PlayableGame::from_state(state);
+    game.select_unit(900).expect("selection");
+    let mut bridge = EngineBridge::new(CivEngineAdapter::from_game(game));
+
+    let moved = bridge
+        .handle(BridgeRequest::new(
+            "march-two-hexes",
+            EngineCommand::MoveUnit {
+                unit_id: 900,
+                destination: PositionDto::new(3, 0),
+                attack_unit_id: Some(950),
+            },
+        ))
+        .expect("move_unit with attack: target visible at the order");
+    let after = state_from(&moved.response.result);
+    assert!(
+        after.field_battle.is_none(),
+        "distance 2 after the segment: no window"
+    );
+    assert_eq!(
+        after
+            .units
+            .iter()
+            .find(|unit| unit.id.get() == 900)
+            .map(|unit| unit.position),
+        Some(PositionDto::new(1, 0)),
+        "the segment ran to the end of the movement"
+    );
+    assert_eq!(after.planned_marches.len(), 1, "the march plan stays");
+    assert_eq!(
+        after.march_attack_targets.get(&UnitId::new(900)),
+        Some(&UnitId::new(950)),
+        "the attack target stays in the plan"
+    );
+    assert_eq!(moved.response.field_battle, None, "no battle result");
 }

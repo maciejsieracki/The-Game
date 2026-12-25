@@ -94,8 +94,6 @@ const RUST_COMMAND_KINDS = [
   'select_unit',
   'move_unit',
   'cancel_planned_march',
-  'resolve_field_battle',
-  'cancel_field_battle',
   'found_first_city',
   'advance_turn',
   'get_state',
@@ -117,6 +115,8 @@ const RUST_COMMAND_KINDS = [
   'get_city_panel',
   'get_turn_events',
   'get_diplo_list',
+  'resolve_field_battle',
+  'cancel_field_battle',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
 export type _TwentyEightKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 28>>;

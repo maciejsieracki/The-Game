@@ -32,10 +32,21 @@
 //!    text is not ported. The odds (`preBattleSzanseAtkPct`) are kept in the battle session as
 //!    [`PlayableFieldBattle::pre_battle_szanse_atk_pct`]; the bonus of the hex is [`PlayableFieldBattle::struct_bonus_pct`].
 //! 5. `seaRaider` (anchor contract of cooperation, `diplomacy-barbarian-cooperation.ts:30`): no field in `PlayableUnit`.
-//! 6. Loot (`BattleLoot`), diplomacy credit (`chargeCombatCredibilityPenalties`), power points after a defeat, the
-//!    chronicle (`WPISY-KRONIKI`), `defLossesThisTurn`, veteran promotion (`registerVeteranProgressAfterBattle`, D6-56):
-//!    not ported (outside this position or separate D6 positions).
-//! 7. The manual battle (`onBattlefield`, scene) and the post-battle report: outside the scope (part B).
+//! 6. Effects of `applyMapBattleOutcome` (`main.ts:34431`) that the port state has no place for. Every item gives the
+//!    web code at the pin `07d2fbd72`; none of them is ported here (outside this position or separate D6 positions):
+//!    - loot `BattleLoot`: `computeBattleLoot` and the gold credit at `main.ts:34617-34628`; loot note
+//!      `formatBattleLootNote` at `main.ts:33755`; register D6-55;
+//!    - diplomacy credit `chargeCombatCredibilityPenalties`: definition `main.ts:12251`, call `main.ts:34458`;
+//!    - power points after a defeat: `battlePowerPointsFromDefeatedEnemy` at `main.ts:34487-34490`
+//!      (`game/power-objective.ts:103`);
+//!    - chronicle `WPISY-KRONIKI`: `noteBattleOutcome` at `main.ts:34563` (body `ui/eliminationSpectacle.ts:102`);
+//!      register D6-50;
+//!    - `defLossesThisTurn`: `game/post-battle-map.ts:316` and `game/post-battle-map.ts:453`;
+//!    - veteran promotion `registerVeteranProgressAfterBattle`: `game/post-battle-map.ts:411`, called at `:441`;
+//!      register D6-56.
+//! 7. The manual battle and the post-battle report: outside the scope (part B). The web hand-off `onBattlefield`
+//!    (`main.ts:33559`) hides the pre-battle window and opens `BattleScene`. The port has no manual battle state; the
+//!    session [`PlayableFieldBattle`] holds only the window data and the automatic resolution.
 //! 8. The `upset` draw and the seed: deterministic splitmix from (turn, anchor, defender, resolution counter). The
 //!    counter [`PlayableState::field_battles_resolved`] is in the state and in the save (DEC-5).
 //! 9. Cooperation with barbarians (`collectBarbarianAwareBattleRoster`, `main.ts:33248-33262`): the branch is
@@ -51,7 +62,10 @@
 //!     is not ported: the port state has no fortified flag (`playable.rs:746-756`). The same gap is listed for the AI
 //!     attack in the header of `ai_turn_attack.rs`.
 //! 13. Marches that reach the target only in a later turn (D6-23): `advance_turn` does not process `planned_marches`,
-//!     so such an order does not open a battle. Outside the scope of this position.
+//!     so such an order does not open a battle. Web: the planned marches run at the player's end turn in
+//!     `runPlannedMarchesAtPlayerEndTurn` (`main.ts:31684`, called at `main.ts:43718`) through
+//!     `executePlannedMarchesEndTurn` (`main.ts:31562`); the attack launch of a segment is `tryLaunchMarchAttack`
+//!     (`main.ts:31663`) inside `applyMarchSegmentInstant` (`main.ts:31573`). Outside the scope of this position.
 //! 14. Commands while the window is open (the window is modal in web, `ui/preBattle.ts:268` `pushOverlay`): refused
 //!     with [`PlayableError::FieldBattleInProgress`] without a state change: `move_unit_with_attack`, `select_unit`,
 //!     `cancel_planned_march`, `advance_turn`, `add_player`, `found_first_city`, `StartSiegeStorm`
