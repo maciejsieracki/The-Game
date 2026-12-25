@@ -1,6 +1,6 @@
 {
  "wersja": 1,
- "opis": "Lista testow #[ignore] gpu3d (src-tauri) i renderera. Straznik tools/ignorowane-testy.mjs porownuje ja z zrodlem; runner uruchamia kazdy test osobno. Pola: plik i funkcja (klucz), pelnaNazwa (--exact), cel (lib albo test:<plik>), feature, profil (dev/release wg komentarza testu), powod (jak w #[ignore]), dzial (wlasciciel wg tools/ZADANIA-DZIALOW), gpu (czy wymaga adaptera wgpu), zapisuje, limitSekund.",
+ "opis": "Lista testow #[ignore] gpu3d (src-tauri) i renderera. Straznik tools/ignorowane-testy.mjs porownuje ja z zrodlem; runner uruchamia kazdy test osobno. Pola: plik i funkcja (klucz), pelnaNazwa (--exact), cel (lib albo test:<plik>), feature, profil (dev/release wg komentarza testu), powod (jak w #[ignore]), dzial (wlasciciel wg dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md), gpu (czy wymaga adaptera wgpu), zapisuje, limitSekund.",
  "testy": [
   {
    "id": "T01",
