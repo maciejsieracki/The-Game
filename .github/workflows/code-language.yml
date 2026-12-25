@@ -49,8 +49,8 @@ jobs:
       # Base: the PR base commit, or the previous tip on push. On a new branch the
       # previous tip is all zeros. Then the script picks the base among the default
       # branch (the fallback) and the work-branch candidates: the one with the fewest
-      # commits from its merge-base to head. OWN_BRANCH is never a candidate: on a
-      # push it is the branch being pushed. The lines counted are the lines of the
+      # commits from its merge-base to head. A candidate at head is skipped (on a
+      # push the branch being pushed is at head). The lines counted are the lines of the
       # range that the branch's own commits added; lines brought in by a merge, or
       # already on a candidate branch, were linted there and are not counted for the
       # author of the merge (see the header of tools/i18n/check-new-code-en.mjs).

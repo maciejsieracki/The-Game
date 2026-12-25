@@ -47,8 +47,11 @@
 // state to diff against. The script then needs --fallback-base and chooses the
 // base among the fallback and the --base-candidate refs (glob patterns for
 // git for-each-ref): the candidate with the fewest commits from its merge-base
-// to head wins, a tie goes to the fallback. --own-branch is never a candidate,
-// and a candidate at head itself is skipped.
+// to head wins, a tie goes to the fallback. A candidate at head itself is skipped.
+// A candidate named like --own-branch is a candidate too when its tip is not head:
+// locally that ref is the previous tip of the branch being pushed (the gate runs with
+// the current branch as own branch), and a merge made on that branch starts from it.
+// --own-branch still keeps that ref out of the excluded candidate tips (see below).
 //
 // Severity of a Polish-looking added line (own lines only):
 //   - block (a hit, exit 1 in error mode): a word with diacritics anywhere, except
@@ -601,14 +604,10 @@ function listCandidateRefs(repo, patterns) {
 // the closest branch that head was cut from. Ties keep the earlier option; the
 // fallback is first. Without a usable option the fallback is chosen, and the
 // merge-base check later reports any unrelated history.
-function chooseZeroBase({ repo, headSha, fallbackBase, candidatePatterns, ownBranch }) {
+function chooseZeroBase({ repo, headSha, fallbackBase, candidatePatterns }) {
   const fallbackSha = resolveCommit(repo, fallbackBase, '--fallback-base');
-  const ownName = ownBranch ? branchName(ownBranch) : null;
   const options = [{ kind: 'fallback base', label: fallbackBase, sha: fallbackSha }];
   for (const ref of listCandidateRefs(repo, candidatePatterns)) {
-    if (ownName !== null && branchName(ref) === ownName) {
-      continue;
-    }
     const resolved = git(repo, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
     if (resolved.status !== 0) {
       continue;
@@ -1011,7 +1010,7 @@ function lintOneRange({
   let baseSha;
   if (zeroBase) {
     const choice = chooseZeroBase({
-      repo, headSha, fallbackBase, candidatePatterns: baseCandidates, ownBranch,
+      repo, headSha, fallbackBase, candidatePatterns: baseCandidates,
     });
     notes.push(...choice.notes);
     baseSha = choice.sha;

@@ -993,11 +993,14 @@ test('R6-2 zero base: on a tie in commit count the fallback is chosen', () => {
   assert.equal(json.hits.length, 1);
 });
 
-test('R6-2 zero base: the branch being pushed is never a candidate, even when it is the closest', () => {
+test('R6-2 zero base: a candidate named like the own branch is a candidate when its tip is not head', () => {
+  // Replaces the earlier rule "the own branch is never a candidate": that rule sent a merge made
+  // on the wip branch to the default branch and counted the whole wip history (see the regression
+  // test "zero base on the wip branch itself" below). The own-branch flag no longer changes the base.
   const repo = makeRepo();
   commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
   git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-other']);
-  const other = commit(repo, { 'tools/other.mjs': CLEAN_JS }, 'other tip');
+  commit(repo, { 'tools/other.mjs': CLEAN_JS }, 'other tip');
   git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-own']);
   const own = commit(repo, { 'tools/own.mjs': CLEAN_JS }, 'own tip, the branch being pushed');
   git(repo, ['checkout', '-q', '-b', 'feature']);
@@ -1009,26 +1012,59 @@ test('R6-2 zero base: the branch being pushed is never a candidate, even when it
 
   const withOwn = lintJson(repo, [...args, '--own-branch', 'rust-port-wip/civ3-own']);
   assert.equal(withOwn.exitCode, 0);
-  assert.equal(withOwn.mergeBase, other);
+  assert.equal(withOwn.mergeBase, own);
   assert.deepEqual(withOwn.hits.map((hit) => hit.file), ['tools/feature.mjs']);
+});
+
+test('zero base on the wip branch itself: its remote-tracking tip is the base, so lines already pushed are not counted', () => {
+  // The local gate runs with --base 000..., --push and the current branch as own branch. The
+  // remote-tracking ref of that branch is its previous tip. With that ref skipped as a candidate the
+  // base fell back to the default branch, and every old line of the branch was counted again.
+  // Expected: one hit, from the merged branch (feature). The old Polish line on wip is not counted.
+  const wipName = 'rust-port-wip/civ3-own';
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'root');
+  git(repo, ['update-ref', 'refs/remotes/origin/main', root]);
+  git(repo, ['checkout', '-q', '-b', wipName]);
+  commit(repo, { 'tools/old.mjs': CLEAN_JS + PL_COMMENT }, 'wip: Polish comment, already pushed');
+  const tip = commit(repo, { 'tools/w.mjs': CLEAN_JS }, 'wip work, already pushed');
+  git(repo, ['update-ref', 'refs/remotes/origin/rust-port-wip/civ3-own', tip]);
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/b.mjs': CLEAN_JS + PL_COMMENT }, 'feature: Polish comment');
+  git(repo, ['checkout', '-q', wipName]);
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature into wip', 'feature']);
+
+  const flags = [
+    '--base', ZERO_SHA, '--fallback-base', 'main',
+    '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*', '--push', '--check-merged-side',
+  ];
+  const json = lintJson(repo, flags);
+  assert.equal(json.mergeBase, tip, 'the remote-tracking tip of the own branch is the zero base');
+  assert.equal(json.unchecked.length, 0, JSON.stringify(json.unchecked));
+  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/b.mjs'], JSON.stringify(json.hits));
+  const run = lint(repo, [...flags, '--mode', 'error']);
+  assert.equal(run.code, 1, run.stdout + run.stderr);
+  assert.doesNotMatch(run.stdout, /tools\/old\.mjs/);
 });
 
 // B7: a local run without --own-branch takes the current branch as the own branch, as CI does.
 test('B7 local run: the current branch is the own branch when no --own-branch is given', () => {
+  // The remote-tracking tip of the checked-out branch is its previous tip: it is the zero base for
+  // the local run (as for the explicit --own-branch run), so only the new commit is counted.
   const repo = makeRepo();
   commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
   git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-other']);
-  const other = commit(repo, { 'tools/other.mjs': CLEAN_JS }, 'other tip');
+  commit(repo, { 'tools/other.mjs': CLEAN_JS }, 'other tip');
   git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-own']);
-  commit(repo, { 'tools/own.mjs': CLEAN_JS }, 'old own tip, the branch being pushed');
+  const oldTip = commit(repo, { 'tools/own.mjs': CLEAN_JS }, 'old own tip, the branch being pushed');
   git(repo, ['update-ref', 'refs/remotes/origin/rust-port-wip/civ3-own', 'HEAD']);
   commit(repo, { 'tools/own2.mjs': CLEAN_JS }, 'new own commit, checked out');
   const args = ['--base', ZERO_SHA, '--fallback-base', 'main',
     '--base-candidate', 'refs/heads/rust-port-wip/civ3-*', '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*'];
   const local = lintJson(repo, args);
-  assert.equal(local.mergeBase, other, 'the old remote tip of the checked-out branch is not a candidate');
+  assert.equal(local.mergeBase, oldTip, 'the remote-tracking tip of the checked-out branch is the zero base');
   const explicit = lintJson(repo, [...args, '--own-branch', 'rust-port-wip/civ3-own']);
-  assert.equal(explicit.mergeBase, other);
+  assert.equal(explicit.mergeBase, oldTip);
 });
 
 // R6-3: any other failure ends as one readable line with exit 2, never a stack trace.
