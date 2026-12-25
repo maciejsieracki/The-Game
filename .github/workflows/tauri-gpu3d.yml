@@ -107,8 +107,9 @@ jobs:
       CARGO_INCREMENTAL: 0
       CARGO_BUILD_JOBS: 2
       # No debuginfo for dev and test profiles (as in rust-engine.yml). The
-      # test profile opt-level 1 applies to dependencies and workspace crates
-      # (tauri, wgpu, tokio, ...); civ-engine keeps opt-level 2 from
+      # test profile opt-level 1 applies to normal dependencies and workspace
+      # crates (tauri, wgpu, tokio, ...); build scripts and build-dependencies
+      # stay at opt-level 0; civ-engine keeps opt-level 2 from
       # [profile.dev.package.civ-engine] in Cargo.toml. Locally this cuts the
       # serial test step by about 60% (see Timing above). Set by environment
       # only, Cargo.toml is unchanged.
