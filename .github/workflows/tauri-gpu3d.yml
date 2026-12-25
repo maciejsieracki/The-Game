@@ -73,6 +73,8 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
       - "rust-port/i18n/**"
       - ".github/workflows/tauri-gpu3d.yml"
       - ".github/scripts/apt-install.sh"
+      - "tools/ignorowane-testy*.mjs"
+      - "tools/ignorowane-testy-lista.json"
   push:
     paths:
       - "src-tauri/**"
@@ -83,7 +85,14 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
       - "rust-port/i18n/**"
       - ".github/workflows/tauri-gpu3d.yml"
       - ".github/scripts/apt-install.sh"
+      - "tools/ignorowane-testy*.mjs"
+      - "tools/ignorowane-testy-lista.json"
   workflow_dispatch:
+    inputs:
+      testy_ignorowane:
+        description: "Run every #[ignore] test of gpu3d and the renderer, one by one (job ignorowane)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -119,6 +128,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # Guard for the #[ignore] tests of gpu3d and the renderer: every ignore has
+      # a reason and an entry in tools/ignorowane-testy-lista.json, and every entry
+      # still exists in the source. It needs no build, so it runs first.
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Guard list of #[ignore] tests
+        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --straznik
 
       - name: Install Tauri system libraries and Mesa lavapipe
         run: |
@@ -167,3 +187,50 @@ jobs:
           fi
           grep -E 'e2e: name=' "$LOG"
           grep -E '^test result: ' "$LOG"
+
+  # Manual run only (workflow_dispatch with testy_ignorowane=true). Every
+  # #[ignore] test of the gpu3d feature and of the renderer runs alone, with a
+  # time limit, and all of them run even after a red one. A test is green only
+  # with its own "running 1 test" and "ok. 1 passed" lines and without SKIPPED.
+  # The measurements go to the Step Summary without thresholds. The job does
+  # not run on push or pull_request, so it blocks no push.
+  ignorowane:
+    name: Ignored gpu3d and renderer tests, one by one (manual)
+    if: github.event_name == 'workflow_dispatch' && inputs.testy_ignorowane
+    runs-on: ubuntu-latest
+    # 240 min: 14 tests with a 900 s limit each, plus the builds of the test
+    # binaries. The Step Summary is written only when the step ends.
+    timeout-minutes: 240
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_BUILD_JOBS: 2
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_PROFILE_TEST_OPT_LEVEL: 1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Guard list of #[ignore] tests
+        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --straznik
+
+      - name: Install Tauri system libraries and Mesa lavapipe
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" build-essential file libssl-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libwebkit2gtk-4.1-0 libwebkit2gtk-4.1-dev mesa-vulkan-drivers libvulkan1
+
+      - name: Install Rust 1.100.1
+        id: rust
+        uses: dtolnay/rust-toolchain@1.100.1
+
+      # REQUIRE_GPU=1 is set by the runner for every test. Exit 1 when a test is
+      # red (it is named in the log and in the Step Summary); the summary is
+      # written even then.
+      - name: Run every listed #[ignore] test alone (Step Summary)
+        if: steps.rust.outcome == 'success'
+        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --uruchom

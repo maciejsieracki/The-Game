@@ -90,6 +90,15 @@
         ["node", "tools/rust-lint-coverage.mjs"]
       ]
     },
+    "ignorowane-testy": {
+      "opis": "Straznik listy testow #[ignore] gpu3d i renderera: powod w atrybucie, kazdy #[ignore] na liscie i kazdy wpis z kodu (tools/ignorowane-testy.mjs; tauri-gpu3d.yml)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [
+        ["node", "--test", "tools/ignorowane-testy.test.mjs"],
+        ["node", "tools/ignorowane-testy.mjs", "--straznik"]
+      ]
+    },
     "rust-testy-po-lint": {
       "opis": "Kroki testow Rust po fmt/clippy: warunek success() || failure() i outcome instalacji Rust, zeby czerwony lint nie ukrywal wynikow testow (rust-renderer.yml, rust-engine.yml; straznik tools/rust-testy-po-lint.mjs)",
       "szybka": true,
@@ -342,6 +351,11 @@
       "bramki": ["rust-testy-po-lint"]
     },
     {
+      "opis": "straznik listy #[ignore] gpu3d i renderera (tauri-gpu3d.yml; tools/ignorowane-testy*.mjs i lista; kazdy #[ignore] w zrodle)",
+      "wzorce": ["tools/ignorowane-testy*.mjs", "tools/ignorowane-testy-lista.json", ".github/workflows/tauri-gpu3d.yml", "src-tauri/**", "rust-port/engine/**", "rust-port/renderer/**", "rust-port/view-model/**", "rust-port/client/**", "rust-port/i18n/**", ".github/scripts/apt-install.sh"],
+      "bramki": ["ignorowane-testy"]
+    },
+    {
       "opis": "lista kroku high web_compare (rust-renderer.yml; plik wyjatkow obok run.sh; straznik tools/check-web-compare-high*.mjs)",
       "wzorce": ["rust-port/renderer/tests/gpu_web_compare.rs", "rust-port/renderer/tools/web_compare/run.sh", "rust-port/renderer/tools/web_compare/high-exceptions.txt", ".github/workflows/rust-renderer.yml", "tools/check-web-compare-high*.mjs"],
       "bramki": ["web-compare-high-straznik", "web-compare-high-testy"]
@@ -553,7 +567,13 @@
       "tylkoCI": "Krok web_compare (tools/web_compare/build-web.sh, check-reference.sh) wymaga zbudowanej strony web."
     },
     "tauri-gpu3d.yml": {
-      "lokalne": [],
+      "lokalne": ["ignorowane-testy"],
+      "rozbieznosci": [
+        {
+          "wzorzec": "cargo test --locked --features gpu3d",
+          "powod": "Testy gpu3d szeregowo z REQUIRE_GPU=1 wymagaja adaptera wgpu (Mesa lavapipe w CI). Lokalnie brak gwarancji adaptera, a SKIPPED przeszedlby jako zielone. Robi to CI (job gpu3d)."
+        }
+      ],
       "tylkoCI": "Testy gpu3d i e2e Tauri wymagaja GPU i uruchomienia powloki; robi to CI."
     },
     "tauri-windows.yml": {
