@@ -172,6 +172,10 @@
 //!   (`WEB_COMPARE_DROP_LABEL`, `WEB_COMPARE_KEEP_DECOR`);
 //! - `unit_plates`: stat plates close up (`WEB_COMPARE_UNLIT_PLATES=1`).
 //!
+//! Scenes of R-CLAUDE-R3D-D1-SCENY-ZLOZA-ULEPSZENIA-20261224 (all with ROI, code
+//! and negative tests in [`catalog`]): `map_flat`, `map_flattened`, `map_hills`
+//! and `map_mountains`, the deposit and improvement models no other scene judges.
+//!
 //! `scene.json` `terrainTriangles`: the triangles `buildScene` must have in every
 //! scene ([`terrain_triangles`]).
 //!
@@ -201,6 +205,8 @@
 //! `SKIPPED` line on stderr; any other GPU error fails.
 #![cfg(feature = "gpu")]
 
+#[path = "gpu_web_compare/catalog.rs"]
+mod catalog;
 #[path = "fixtures/session_map/mod.rs"]
 mod fixture;
 #[path = "web_compare_marks/mod.rs"]
@@ -434,15 +440,15 @@ fn build_terraces(d: &mut vm::HexDynDto) {
     d.improvement_key = Some(TARASY.to_owned());
 }
 
-/// `syncImprovementDecorForHex` of the hexes with terraces (`main.ts:16883`):
-/// `hideDecorAtHex`, in the scenes that draw the map objects.
-fn hide_under_terraces(terrain: &mut civ_renderer::terrain::TerrainScene, full: &fixture::FullMap) {
-    let hexes = full.view.hexes.iter().zip(&full.hex_state);
-    let hidden = hexes
-        .filter(|(_, d)| d.ulepszenia.iter().flatten().any(|k| k == TARASY))
-        .map(|(h, _)| HexCoord::new(h.coord.q, h.coord.r))
-        .collect();
-    terrain.set_decor_hidden(&hidden);
+/// `syncImprovementDecorForHex` (`main.ts:16877-16946`): `hideDecorAtHex` on
+/// every hex whose improvements hide the decor, in the scenes that draw the map
+/// objects.
+fn hide_under_improvements(
+    terrain: &mut civ_renderer::terrain::TerrainScene,
+    full: &fixture::FullMap,
+) {
+    let compact = fixture::compact(full).compact;
+    terrain.set_decor_hidden(&models::relief_state(full, &compact, false).decor_hidden);
 }
 
 /// `batches` without the terraces of the hills outside `focus`: no object of
@@ -1433,7 +1439,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors", "map_flat", "map_flattened", "map_hills", "map_mountains"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -1515,6 +1521,25 @@ fn preserves_hill_relief(layers: &[String]) -> bool {
                 "bydlo" | "owce" | "lama" | "kamieniolom" | "tartak" | "oboz_lowiecki" | "kopalnia"
             ) || k.starts_with("kopalnia_")
         })
+}
+
+/// `improvementHidesDepositOnHex(key, hex)` (`game/terrain-improvements.ts:405-436`):
+/// the producer side of `ExternalInputs::deposit_overlay_suppressed` (gap G2).
+/// Tin has no case in the web: its marker stays next to the tin mine.
+fn hides_deposit(key: &str, d: &vm::HexDynDto) -> bool {
+    let zloze = d.zloze.as_deref().unwrap_or_default();
+    match key {
+        "glinianka" => d.nakladka == vm::Nakladka::ZlozeGliny || zloze == "glina",
+        "kopalnia_miedzi" => d.nakladka == vm::Nakladka::ZlozeRudy || zloze == "miedz",
+        "kopalnia_zelaza" => zloze == "zelazo",
+        "kopalnia_zlota" => zloze == "zloto",
+        "warzelnia_soli" => zloze == "sol",
+        "stadnina" => d.nakladka == vm::Nakladka::ZlozeKonia || zloze == "konie",
+        "bydlo" => d.nakladka == vm::Nakladka::ZlozeBydla,
+        "owce" => d.nakladka == vm::Nakladka::ZlozeOwiec,
+        "lama" => d.nakladka == vm::Nakladka::ZlozeLamy,
+        _ => false,
+    }
 }
 
 /// World wonders of the `wonders` / `wonders_b` / `wonders_c` scenes
@@ -1785,6 +1810,16 @@ fn map_object_scene_batches(
     compact: &civ_renderer::session_map::CompactSessionMap,
     fog: &FogSets,
 ) -> Vec<MeshBatch> {
+    map_object_batches_at_era(full, compact, fog, DEPOSIT_ERA)
+}
+
+/// [`map_object_scene_batches`] with `overlayDepositEra` = `era`.
+fn map_object_batches_at_era(
+    full: &fixture::FullMap,
+    compact: &civ_renderer::session_map::CompactSessionMap,
+    fog: &FogSets,
+    era: u32,
+) -> Vec<MeshBatch> {
     let mut objects = SessionObjects::new(compact).expect("objects");
     let frame = SessionObjectsFrame {
         hex_state: full.hex_state.clone(),
@@ -1800,11 +1835,12 @@ fn map_object_scene_batches(
     let w = i32::try_from(full.view.width).unwrap();
     let mut zloze_hidden = std::collections::HashSet::new();
     let mut preserves = std::collections::HashSet::new();
+    let mut suppressed = std::collections::HashSet::new();
     for (i, d) in full.hex_state.iter().enumerate() {
         let i = i32::try_from(i).unwrap();
         let key = (i % w, i / w);
         if let Some(z) = d.zloze.as_deref() {
-            if !z.is_empty() && !zloze_visible(z, DEPOSIT_ERA) {
+            if !z.is_empty() && !zloze_visible(z, era) {
                 zloze_hidden.insert(key);
             }
         }
@@ -1822,12 +1858,15 @@ fn map_object_scene_batches(
         if preserves_hill_relief(&layers) {
             preserves.insert(key);
         }
+        if layers.iter().any(|k| hides_deposit(k, d)) {
+            suppressed.insert(key);
+        }
     }
     let ext = civ_renderer::improvements::sync::ExternalInputs {
         show_resource_deposit_overlay: true,
         lama_deposit_visible: true,
         zloze_hidden,
-        deposit_overlay_suppressed: std::collections::HashSet::new(),
+        deposit_overlay_suppressed: suppressed,
         preserves_hill_relief: preserves,
     };
     objects.sync(&frame, &ext, fog).expect("sync");
@@ -3397,6 +3436,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         object_hexes(&full, &scene)
     } else if let Some(hexes) = models::focus(&scene) {
         hexes
+    } else if let Some(hexes) = catalog::focus(&scene) {
+        hexes
     } else if scene == "hills" {
         hill_hexes(&full, map_object_count(&scene))
     } else if scene == SMALL_OBJECTS_SCENE {
@@ -3454,6 +3495,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         place_fog_objects(&mut full);
     }
     models::prepare(&mut full, &scene);
+    catalog::prepare(&mut full, &scene);
     let compact = fixture::compact(&full);
     // Negative test of `coast`: the first coast hex flooded (Rust only).
     let terrain_compact = if scene == "coast" && drop_object {
@@ -3523,6 +3565,10 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             c.cam_dist *= models::zoom(&scene);
             j["dist"] = serde_json::json!(c.cam_dist);
         }
+        if catalog::draws(&scene) {
+            c.cam_dist *= catalog::ZOOM;
+            j["dist"] = serde_json::json!(c.cam_dist);
+        }
         if scene == SMALL_OBJECTS_SCENE {
             c.cam_dist *= SMALL_ZOOM;
             j["dist"] = serde_json::json!(c.cam_dist);
@@ -3532,8 +3578,12 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     let ground_triangles = terrain_triangles(&full, detail);
     if scene == models::TERRACES {
         models::terraces_ground(&mut terrain, &full, detail);
-    } else if map_objects || scene == "fog_objects" || models::draws_map_objects(&scene) {
-        hide_under_terraces(&mut terrain.scene, &full);
+    } else if map_objects
+        || scene == "fog_objects"
+        || models::draws_map_objects(&scene)
+        || catalog::draws(&scene)
+    {
+        hide_under_improvements(&mut terrain.scene, &full);
     }
     let relief = (scene == models::RELIEF)
         .then(|| models::hide_relief(&mut terrain.scene, &full, &compact.compact, &cam));
@@ -3981,6 +4031,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         (None, s) if models::draws_map_objects(s) => {
             Some(models::map_scene(&full, &scene, &cam, &mut batches))
         }
+        (None, s) if catalog::draws(s) => Some(catalog::scene(&full, s, &cam)),
         _ => None,
     };
     if let Some((objs, mut json)) = models_scene {

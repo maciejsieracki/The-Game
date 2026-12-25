@@ -120,7 +120,7 @@ Medium (Rust lavapipe vs Chromium SwiftShader):
 | metals | 0.10 / 0.12 / 0.9937 | 0.10 / 0.12 / 0.9937 | metal@12,5 0.11 / 0.13 / 0.9871 | PASS |
 | animals | 0.12 / 0.16 / 0.9913 | 0.12 / 0.16 / 0.9913 | animal@10,8 0.17 / 0.00 / 0.9992 | PASS |
 | camps | 0.09 / 0.10 / 0.9934 | 0.09 / 0.10 / 0.9934 | camp@12,5 0.15 / 0.14 / 0.9949 | PASS |
-| hills | 0.16 / 0.12 / 0.9929 | 0.16 / 0.12 / 0.9929 | hill@15,8 0.52 / 0.45 / 0.9720 | PASS |
+| hills | 0.16 / 0.12 / 0.9930 | 0.16 / 0.12 / 0.9930 | hill@15,8 0.52 / 0.45 / 0.9720 | PASS |
 | wonders | 0.11 / 0.15 / 0.9913 | 0.11 / 0.15 / 0.9913 | wonder@10,10 0.26 / 0.51 / 0.9841 | PASS |
 | wonders_b | 0.12 / 0.16 / 0.9913 | 0.12 / 0.16 / 0.9913 | wonder@10,10 0.37 / 0.72 / 0.9759 | PASS |
 | wonders_c | 0.12 / 0.15 / 0.9910 | 0.12 / 0.15 / 0.9910 | wonder@12,10 0.41 / 0.08 / 0.9775 | PASS |
@@ -159,7 +159,7 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | metals | 0.58 / 0.02 / 0.9879 | 0.58 / 0.02 / 0.9879 | metal@12,5 0.70 / 0.00 / 0.9796 | PASS |
 | animals | 0.57 / 0.02 / 0.9883 | 0.57 / 0.02 / 0.9883 | animal@10,8 0.66 / 0.00 / 0.9523 | PASS |
 | camps | 0.57 / 0.02 / 0.9882 | 0.57 / 0.02 / 0.9882 | camp@12,5 1.35 / 0.05 / 0.9772 | PASS |
-| hills | 0.69 / 0.02 / 0.9880 | 0.69 / 0.02 / 0.9880 | hill@17,8 1.70 / 0.20 / 0.9697 | PASS |
+| hills | 0.67 / 0.02 / 0.9883 | 0.67 / 0.02 / 0.9883 | hill@17,8 1.70 / 0.20 / 0.9697 | PASS |
 | wonders | 0.45 / 0.02 / 0.9898 | 0.45 / 0.02 / 0.9898 | wonder@15,7 1.26 / 0.00 / 0.9845 | PASS |
 | wonders_b | 0.46 / 0.02 / 0.9898 | 0.46 / 0.02 / 0.9898 | wonder@15,7 1.12 / 0.05 / 0.9814 | PASS |
 | wonders_c | 0.46 / 0.02 / 0.9897 | 0.46 / 0.02 / 0.9897 | wonder@15,7 2.50 / 0.00 / 0.9576 | PASS |
@@ -178,13 +178,14 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.67 / 0.07 / 0.9871 | 0.67 / 0.07 / 0.9871 | unit_figure 2.93 / 2.21 / 0.9395 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9890 | 0.30 / 0.16 / 0.9890 | owce@10,10#0 0.68 / 0.00 / 0.9781 | PASS |
 
-All 57 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 61 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
 `worker_fields`, `token_signs`, `general_ring*`, `move_range`, `relief_objects`, `galley`,
 `herd_oasis`, `roads`, `trade_routes`,
-`siege`, `build_highlight`, `terraces`, `unit_plates`, `owner_colors`.
+`siege`, `build_highlight`, `terraces`, `unit_plates`, `owner_colors`,
+`map_flat`, `map_flattened`, `map_hills`, `map_mountains`.
 
 The `shadow:*` ROIs of the city and unit scenes are not in this table, see
 "Shadow ROIs".
@@ -224,8 +225,8 @@ Margin = 0.90 − SSIM of the failing ROI:
 Not every single object is caught by these scenes either (each map object left
 out alone, experiment 2026-12-23; clay, copper, sheep and ore are caught by
 `small_objects` since R-CLAUDE-R3D-D1-CLAY-ROI-20261223, see "Small objects
-scene"; the sheep and the farm of `hills` are still not caught in either
-quality). In high these pass: `resources` ore (SSIM 0.9386) and clay (0.9195),
+scene"; the sheep and the farm on a hill since "Deposits and improvements": the
+farm of `hills` in `hills` itself, the sheep in `map_hills`). In high these passed: `resources` ore (SSIM 0.9386) and clay (0.9195),
 `metals` copper (0.9006), `animals` sheep (0.9881, the same
 value as with the sheep), `hills` sheep (0.9656) and farm (0.9400). The same
 six pass against SwiftShader in high (0.9214, 0.9206, 0.9014, 0.9848, 0.9615,
@@ -351,7 +352,7 @@ with the pin tables (`gra/data/map-gen-params.json:116-121`,
 | `metals` | `HexExt.zloze` zloto / miedz / cyna / zelazo on 4 flat hexes, `scene.json` `depositEra: 2` (`map.json` `zloze`) | one per shown deposit; hidden iron (min era 3): hex prism box `hidden_metal@q,r` | gold left out (copper alone is caught in medium, ROI SSIM 0.8611, not in high, 0.9006; `small_objects` catches it in both) |
 | `animals` | `hex.nakladka` zloze_bydla / zloze_owiec / zloze_lamy on 3 flat hexes (`bydlo` / `owce` meshes, suppressed overlays, llama overlay) | one per hex | cattle left out |
 | `camps` | `scene.json` `camps` (2 flat hexes) → `buildObozBarbarzyncow()` as `syncCampMeshes` (`main.ts:3401-3427`) | one per camp | first camp left out |
-| `hills` | `hex.ulepszenia` kopalnia_miedzi / kamieniolom / owce / farma on 4 `Wzgorza` hexes without terraces (relief kept for the first three) | one per hex | copper mine left out |
+| `hills` | `hex.ulepszenia` kopalnia_miedzi / kamieniolom / owce / farma on 4 `Wzgorza` hexes without terraces (relief kept for the first three, the solid under the farm hidden) | one per hex | copper mine left out |
 
 Camps: the renderer has no DTO path for barbarian camps
 (`improvements::sync` module docs, NIE_ZMIERZONO), so the test builds the
@@ -427,7 +428,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 57 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 61 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -1868,3 +1869,134 @@ The frame MAE fell in every one but `herd_oasis` (0.4385 → 0.4392 in high: ter
 the top edge, rows 0-3, on both sides) and `labels_max` (0.0095 in medium, equal to 4 decimals; the
 plates are 3 px wide). ROIs whose SSIM fell lost at most 0.0017 (plate:104 of `labels_max` in
 high, its MAE rose by 0.02 in medium and 0.01 in high); the MAE of the others fell.
+
+## Deposits and improvements (R-CLAUDE-R3D-D1-SCENY-ZLOZA-ULEPSZENIA-20261224)
+
+Four scenes (`tests/gpu_web_compare/catalog.rs`) with every deposit and improvement
+the map can show that no other scene judges, 62 objects, one ROI per improvement
+layer and one per lump (8 px or more) of a deposit marker:
+
+- `map_flat`: flat land and forest, two hexes with several layers;
+- `map_flattened`: improvements that hide the hill or mountain solid
+  (`syncImprovementDecorForHex`, `main.ts:16877-16946`), and water;
+- `map_hills`, `map_mountains`: improvements that keep the relief
+  (`preservesHillRelief`) and deposits behind it.
+
+`depositEra` is 3, so iron is shown. The terrain of the patch is set by the scene, with bare
+meadow around it. On a mountain a mine or a deposit stands behind the top of its own hex; on
+some shapes of the solid no pixel of it is left, in the web too, so the scene puts them on hexes
+that show them.
+
+Which scene judges which key (pin `07d2fbd72`):
+
+| key | ground | scene |
+|---|---|---|
+| `zloze_konia`, `zloze_gliny` | flat | `resources`, `small_objects`, `map_flat`; clay on relief: `map_hills`, `map_mountains` |
+| `zloze_rudy` | flat (old saves) | `small_objects`, `map_flat` |
+| `zloze_owiec`, `zloze_bydla` (drawn as the layers `owce`, `bydlo`) | flat (old saves) | `small_objects`; `herd_oasis` |
+| `zloze_lamy` | hill, mountain | `map_hills`, `map_mountains` |
+| `zloze` miedz, zelazo, zloto, cyna | hill, mountain | `map_hills`; `map_mountains` without copper (generated on hills only) |
+| `zloze` sol, konie | flat, horse under a forest | `map_flat` |
+| `farma`, `irygacja`, both, `bydlo`, `pastwisko` | flat | `map_flat` |
+| `farma` | hill (old saves) | `hills`, `map_flattened` |
+| `owce`; `lama`, `kamieniolom`, four mines | hill; hill, mountain | `map_hills`, `map_mountains` |
+| `stadnina`, `glinianka`, `warzelnia_soli`, `fort`, `posterunek`, `droga` | flat, hill, mountain, shallow water (salt works) | `map_flat`, `map_flattened` |
+| `droga` network, `droga_brukowana` | flat | `roads` |
+| `tartak` with `oboz_lowiecki`, `wyrab` | forest | `map_flat`; the first two on a hill: `map_hills` |
+| `lodzie_rybackie` | shallow, deep water | `map_flattened` |
+| `tarasy` | hill | `terraces` |
+
+Never on the map: coal (`map/deposit-era.ts:21`), `pole_irygowane` (only
+`buildImprovementStack` makes it, `render/improvements.ts:559`, which `main.ts` imports and never
+calls), the old key `kopalnia` (no model; a loaded save is migrated,
+`game/terrain-improvements.ts:40-50`). The owner colour is always `0xffd54a`
+(`main.ts:3173`), so there is no variant per owner.
+
+`WEB_COMPARE_DROP_LABEL=<label>` leaves one object out of the Rust frame. All 62 fail in both
+qualities. Columns: MAE / BAD% / SSIM of the ROI with the lowest SSIM; margin = 0.90 - SSIM
+of the failing ROI. The narrowest is `wyrab`, a few planks between trees.
+
+| scene | object | medium | high | missing, medium | missing, high | margin medium / high |
+|---|---|---|---|---|---|---|
+| map_flat | stadnina@15,5 | 0.50 / 1.04 / 0.9777 | 1.58 / 0.46 / 0.9436 | 4.48 / 10.65 / 0.6200 | 4.80 / 7.52 / 0.6884 | 0.2800 / 0.2116 |
+| map_flat | glinianka@16,5 | 0.31 / 0.40 / 0.9858 | 1.40 / 0.27 / 0.9389 | 10.33 / 18.82 / 0.5941 | 10.41 / 18.01 / 0.6391 | 0.3059 / 0.2609 |
+| map_flat | warzelnia_soli@17,5 | 0.14 / 0.00 / 0.9941 | 1.34 / 0.44 / 0.9742 | 8.34 / 11.79 / 0.4313 | 8.95 / 10.23 / 0.4583 | 0.4687 / 0.4417 |
+| map_flat | irygacja@15,6 | 0.22 / 0.46 / 0.9929 | 2.00 / 0.08 / 0.9695 | 10.24 / 17.28 / 0.4812 | 11.18 / 15.90 / 0.4890 | 0.4188 / 0.4110 |
+| map_flat | farma@16,6 | 0.76 / 1.48 / 0.9613 | 2.43 / 0.16 / 0.9627 | 8.00 / 13.28 / 0.7681 | 8.43 / 11.56 / 0.8259 | 0.1319 / 0.0741 |
+| map_flat | pastwisko@17,6 | 0.79 / 0.45 / 0.9805 | 2.02 / 0.27 / 0.9411 | 10.74 / 16.04 / 0.4508 | 11.15 / 15.59 / 0.5279 | 0.4492 / 0.3721 |
+| map_flat | fort@14,7 | 0.17 / 0.17 / 0.9944 | 2.16 / 0.45 / 0.9483 | 17.67 / 25.28 / 0.5213 | 19.01 / 25.57 / 0.5225 | 0.3787 / 0.3775 |
+| map_flat | posterunek@15,7 | 0.39 / 0.76 / 0.9460 | 1.35 / 0.00 / 0.9402 | 6.93 / 13.26 / 0.5420 | 7.65 / 12.50 / 0.6188 | 0.3580 / 0.2812 |
+| map_flat | wyrab@13,8 | 0.14 / 0.10 / 0.9801 | 0.68 / 0.00 / 0.9830 | 1.93 / 4.00 / 0.8776 | 2.64 / 3.85 / 0.8806 | 0.0224 / 0.0194 |
+| map_flat | droga@15,8 | 0.08 / 0.14 / 0.9934 | 0.71 / 0.00 / 0.9827 | 29.23 / 32.41 / 0.2466 | 30.36 / 33.19 / 0.2746 | 0.6534 / 0.6254 |
+| map_flat | tartak@16,8 | 0.16 / 0.00 / 0.9921 | 0.96 / 0.07 / 0.9821 | 6.25 / 11.40 / 0.6501 | 6.42 / 10.89 / 0.6254 | 0.2499 / 0.2746 |
+| map_flat | irygacja@16,6 | 0.65 / 1.23 / 0.9357 | 2.37 / 0.15 / 0.9475 | 6.04 / 11.60 / 0.7012 | 6.22 / 8.29 / 0.7817 | 0.1988 / 0.1183 |
+| map_flat | farma@15,8 | 0.21 / 0.31 / 0.9873 | 1.46 / 0.10 / 0.9785 | 12.53 / 18.83 / 0.6189 | 13.23 / 19.08 / 0.6275 | 0.2811 / 0.2725 |
+| map_flat | oboz_lowiecki@16,8 | 1.12 / 2.04 / 0.9209 | 1.21 / 0.07 / 0.9671 | 6.64 / 11.51 / 0.6191 | 6.27 / 9.28 / 0.7301 | 0.2809 / 0.1699 |
+| map_flat | bydlo@15,8 | 0.05 / 0.11 / 0.9995 | 0.75 / 0.11 / 0.9853 | 5.85 / 5.96 / 0.5794 | 6.39 / 6.16 / 0.5804 | 0.3206 / 0.3196 |
+| map_flat | fort@15,8 | 0.32 / 0.21 / 0.9741 | 1.54 / 0.17 / 0.9612 | 17.27 / 27.13 / 0.5802 | 18.95 / 27.21 / 0.5958 | 0.3198 / 0.3042 |
+| map_flat | zloze_gliny@18,5 | 0.27 / 0.00 / 0.9723 | 0.83 / 0.14 / 0.9712 | 4.80 / 8.33 / 0.6468 | 5.11 / 8.33 / 0.6869 | 0.2532 / 0.2131 |
+| map_flat | zloze_rudy@14,6 | 0.74 / 1.77 / 0.9285 | 1.41 / 0.00 / 0.9150 | 4.83 / 9.60 / 0.3476 | 4.13 / 5.56 / 0.4678 | 0.5524 / 0.4322 |
+| map_flat | zloze_sol@16,7 | 1.13 / 1.32 / 0.9392 | 1.62 / 0.22 / 0.9634 | 12.03 / 9.11 / 0.2813 | 10.59 / 9.09 / 0.2989 | 0.6187 / 0.6011 |
+| map_flat | zloze_konia@17,7 | 0.81 / 1.27 / 0.9641 | 1.26 / 0.06 / 0.9699 | 8.59 / 15.59 / 0.5053 | 9.36 / 14.71 / 0.5389 | 0.3947 / 0.3611 |
+| map_flat | zloze_konie@14,8 | 0.13 / 0.13 / 0.9941 | 0.94 / 0.22 / 0.9619 | 4.20 / 10.38 / 0.7259 | 4.97 / 9.99 / 0.7251 | 0.1741 / 0.1749 |
+| map_flattened | fort@15,5 | 0.17 / 0.25 / 0.9962 | 1.40 / 0.00 / 0.9768 | 7.95 / 9.40 / 0.6173 | 8.44 / 7.52 / 0.6197 | 0.2827 / 0.2803 |
+| map_flattened | glinianka@16,5 | 0.09 / 0.13 / 0.9958 | 1.63 / 0.00 / 0.9446 | 9.40 / 15.36 / 0.7741 | 9.96 / 14.97 / 0.8204 | 0.1259 / 0.0796 |
+| map_flattened | droga@17,5 | 0.16 / 0.26 / 0.9841 | 0.75 / 0.00 / 0.9745 | 10.93 / 18.08 / 0.3354 | 11.71 / 19.49 / 0.3573 | 0.5646 / 0.5427 |
+| map_flattened | warzelnia_soli@18,5 | 0.19 / 0.21 / 0.9943 | 1.44 / 0.21 / 0.9749 | 6.79 / 10.83 / 0.4789 | 7.45 / 9.79 / 0.4836 | 0.4211 / 0.4164 |
+| map_flattened | glinianka@14,6 | 0.17 / 0.23 / 0.9899 | 1.40 / 0.23 / 0.9587 | 10.19 / 21.49 / 0.5210 | 10.46 / 20.93 / 0.5480 | 0.3790 / 0.3520 |
+| map_flattened | fort@15,6 | 0.15 / 0.28 / 0.9942 | 1.71 / 0.07 / 0.9759 | 13.05 / 22.09 / 0.5199 | 14.17 / 21.81 / 0.4919 | 0.3801 / 0.4081 |
+| map_flattened | warzelnia_soli@17,6 | 0.24 / 0.18 / 0.9953 | 1.53 / 0.28 / 0.9832 | 8.37 / 10.92 / 0.4907 | 9.08 / 10.67 / 0.5182 | 0.4093 / 0.3818 |
+| map_flattened | farma@14,7 | 0.10 / 0.13 / 0.9963 | 1.70 / 0.13 / 0.9713 | 10.75 / 17.23 / 0.4925 | 11.08 / 17.61 / 0.4913 | 0.4075 / 0.4087 |
+| map_flattened | droga@15,7 | 0.20 / 0.17 / 0.9805 | 0.61 / 0.00 / 0.9825 | 23.20 / 27.42 / 0.3833 | 24.17 / 27.51 / 0.3772 | 0.5167 / 0.5228 |
+| map_flattened | warzelnia_soli@17,7 | 0.45 / 0.42 / 0.9790 | 2.50 / 0.84 / 0.9676 | 10.28 / 13.14 / 0.5607 | 11.77 / 14.27 / 0.6118 | 0.3393 / 0.2882 |
+| map_flattened | posterunek@13,8 | 0.12 / 0.07 / 0.9949 | 1.03 / 0.07 / 0.9664 | 9.68 / 15.68 / 0.5771 | 10.31 / 14.58 / 0.6252 | 0.3229 / 0.2748 |
+| map_flattened | lodzie_rybackie@14,8 | 0.29 / 0.24 / 0.9904 | 2.17 / 0.30 / 0.9752 | 9.18 / 9.88 / 0.6932 | 10.06 / 11.10 / 0.6742 | 0.2068 / 0.2258 |
+| map_flattened | lodzie_rybackie@15,8 | 0.76 / 1.80 / 0.9879 | 0.97 / 0.19 / 0.9695 | 2.73 / 4.36 / 0.6876 | 4.01 / 2.63 / 0.7273 | 0.2124 / 0.1727 |
+| map_flattened | posterunek@16,8 | 0.29 / 0.34 / 0.9823 | 0.81 / 0.17 / 0.9731 | 7.00 / 10.87 / 0.5620 | 7.36 / 10.78 / 0.5861 | 0.3380 / 0.3139 |
+| map_hills | kamieniolom@15,5 | 0.22 / 0.11 / 0.9978 | 1.75 / 0.11 / 0.9701 | 11.67 / 18.91 / 0.4864 | 12.20 / 18.13 / 0.4918 | 0.4136 / 0.4082 |
+| map_hills | kopalnia_zelaza@16,5 | 0.12 / 0.14 / 0.9980 | 1.79 / 0.14 / 0.9799 | 9.36 / 12.68 / 0.6250 | 9.99 / 12.25 / 0.6247 | 0.2750 / 0.2753 |
+| map_hills | kopalnia_miedzi@17,5 | 0.26 / 0.14 / 0.9958 | 1.34 / 0.14 / 0.9839 | 8.93 / 12.48 / 0.6815 | 9.05 / 11.39 / 0.6765 | 0.2185 / 0.2235 |
+| map_hills | kopalnia_cyny@18,5 | 0.49 / 0.62 / 0.9884 | 3.37 / 0.00 / 0.9553 | 7.37 / 12.35 / 0.6690 | 8.86 / 12.22 / 0.7002 | 0.2310 / 0.1998 |
+| map_hills | kopalnia_zlota@15,6 | 0.12 / 0.00 / 0.9957 | 3.05 / 0.12 / 0.9552 | 9.64 / 13.71 / 0.5345 | 11.11 / 14.86 / 0.5300 | 0.3655 / 0.3700 |
+| map_hills | tartak@14,8 | 0.18 / 0.32 / 0.9868 | 0.94 / 0.00 / 0.9793 | 5.22 / 11.89 / 0.7051 | 5.98 / 12.21 / 0.6988 | 0.1949 / 0.2012 |
+| map_hills | owce@15,8 | 0.06 / 0.16 / 0.9918 | 0.87 / 0.32 / 0.9581 | 3.46 / 4.98 / 0.5651 | 4.01 / 4.33 / 0.6035 | 0.3349 / 0.2965 |
+| map_hills | lama@16,8 | 0.06 / 0.00 / 0.9991 | 1.56 / 0.56 / 0.9655 | 5.89 / 6.39 / 0.4867 | 5.28 / 5.83 / 0.5261 | 0.4133 / 0.3739 |
+| map_hills | oboz_lowiecki@14,8 | 0.11 / 0.19 / 0.9963 | 1.38 / 0.00 / 0.9729 | 3.35 / 6.02 / 0.8265 | 4.40 / 5.70 / 0.8083 | 0.0735 / 0.0917 |
+| map_hills | zloze_cyna@18,5 | 0.23 / 0.35 / 0.9952 | 2.53 / 0.00 / 0.9589 | 3.36 / 6.35 / 0.7225 | 4.97 / 5.06 / 0.7588 | 0.1775 / 0.1412 |
+| map_hills | zloze_zloto@14,6 | 0.18 / 0.20 / 0.9934 | 1.03 / 0.12 / 0.9867 | 3.82 / 4.93 / 0.7499 | 4.05 / 5.13 / 0.7379 | 0.1501 / 0.1621 |
+| map_hills | zloze_cyna@17,6 | 0.06 / 0.04 / 0.9986 | 1.11 / 0.00 / 0.9741 | 3.39 / 5.40 / 0.7181 | 3.93 / 4.85 / 0.7335 | 0.1819 / 0.1665 |
+| map_hills | zloze_zelazo@15,7 | 0.13 / 0.22 / 0.9811 | 1.73 / 0.00 / 0.9149 | 5.42 / 10.61 / 0.5378 | 5.76 / 9.52 / 0.6487 | 0.3622 / 0.2513 |
+| map_hills | zloze_lamy@16,7 | 0.41 / 0.31 / 0.9715 | 1.65 / 0.00 / 0.9663 | 7.73 / 9.72 / 0.4703 | 7.51 / 10.03 / 0.5433 | 0.4297 / 0.3567 |
+| map_hills | zloze_miedz@13,8 | 0.18 / 0.00 / 0.9875 | 1.09 / 0.00 / 0.9759 | 4.84 / 9.52 / 0.4618 | 4.61 / 9.52 / 0.5314 | 0.4382 / 0.3686 |
+| map_mountains | kamieniolom@18,5 | 0.17 / 0.10 / 0.9955 | 1.03 / 0.00 / 0.9853 | 9.02 / 11.60 / 0.5067 | 9.79 / 11.18 / 0.5195 | 0.3933 / 0.3805 |
+| map_mountains | lama@17,6 | 0.38 / 0.58 / 0.9948 | 3.15 / 0.29 / 0.9676 | 2.07 / 2.92 / 0.8552 | 4.68 / 3.80 / 0.8535 | 0.0448 / 0.0465 |
+| map_mountains | kopalnia_miedzi@14,7 | 0.21 / 0.31 / 0.9964 | 1.46 / 0.00 / 0.9853 | 9.12 / 11.77 / 0.7102 | 9.78 / 11.35 / 0.7079 | 0.1898 / 0.1921 |
+| map_mountains | kopalnia_cyny@17,7 | 0.40 / 0.46 / 0.9850 | 2.39 / 0.09 / 0.9663 | 8.88 / 13.79 / 0.7542 | 9.89 / 12.68 / 0.7540 | 0.1458 / 0.1460 |
+| map_mountains | kopalnia_zelaza@14,8 | 0.39 / 0.51 / 0.9642 | 1.19 / 0.00 / 0.9774 | 9.76 / 13.64 / 0.4962 | 10.69 / 11.70 / 0.5636 | 0.4038 / 0.3364 |
+| map_mountains | kopalnia_zlota@16,8 | 0.19 / 0.23 / 0.9968 | 1.86 / 0.00 / 0.9649 | 9.95 / 15.91 / 0.5647 | 10.53 / 14.75 / 0.5696 | 0.3353 / 0.3304 |
+| map_mountains | zloze_zloto@15,6 | 0.33 / 0.22 / 0.9783 | 0.88 / 0.00 / 0.9627 | 4.33 / 5.95 / 0.7020 | 4.88 / 5.78 / 0.7153 | 0.1980 / 0.1847 |
+| map_mountains | zloze_cyna@15,7 | 0.12 / 0.09 / 0.9953 | 1.11 / 0.00 / 0.9850 | 2.25 / 3.74 / 0.8567 | 2.84 / 3.36 / 0.8528 | 0.0433 / 0.0472 |
+| map_mountains | zloze_zelazo@16,7 | 0.34 / 0.38 / 0.9879 | 0.93 / 0.00 / 0.9620 | 3.58 / 7.66 / 0.6846 | 4.75 / 7.42 / 0.7443 | 0.2154 / 0.1557 |
+| map_mountains | zloze_cyna@17,7 | 0.41 / 0.38 / 0.9829 | 2.46 / 0.13 / 0.9648 | 3.89 / 10.28 / 0.5361 | 4.80 / 8.10 / 0.5793 | 0.3639 / 0.3207 |
+| map_mountains | zloze_lamy@13,8 | 0.04 / 0.00 / 0.9980 | 1.31 / 0.13 / 0.9543 | 7.42 / 10.98 / 0.3779 | 8.79 / 11.24 / 0.3838 | 0.5221 / 0.5162 |
+| map_mountains | zloze_gliny@15,8 | 0.27 / 0.00 / 0.9921 | 1.62 / 0.00 / 0.9744 | 5.33 / 9.09 / 0.6786 | 6.90 / 8.26 / 0.7127 | 0.2214 / 0.1873 |
+
+`WEB_COMPARE_SWAP_LABEL=<label>=<key>` draws another key: 68 of 72 swaps fail in both
+qualities (the four mines, four metals, `owce` / `lama` / `bydlo`, the llama and horse deposits
+as sheep or cattle, `fort` / `posterunek`). The four that pass are the copper mine drawn as the iron
+mine and back, on a hill and on a mountain: the web builds both with
+`buildKopalnia` (`render/robloxImprovements.ts:400`, `:418`), so there is nothing to see. The data
+test `mine_keys_keep_their_layer_and_only_copper_and_iron_share_a_model` checks the layer of each
+mine key.
+
+**The farm and the sheep of `hills`.** The page did not call `hideDecorAtHex` for improvements,
+only for terraces, and the Rust side of the test followed it, so the farm stood inside the solid of its
+hill (54 px of it left in medium; without it SSIM 0.9366 / 0.9400). The game hides that solid, and so
+does the port (`view/decor_hide.rs`). Now `entry.ts` runs the whole `syncImprovementDecorForHex`
+and the test takes the hidden set of the port; without the farm the ROI has 0.6765 / 0.6623. The
+sheep of that scene stand under a cloud (6 px differ in medium, 15 in high); `map_hills`
+owce@15,8 catches them.
+
+Not drawn by the port at all: the `wyrab` marker of a clearing in progress
+(`spawnClearingMesh`, `main.ts:16958-16973`). The frame DTO has no field for it. The model itself is
+judged here as an improvement layer, which builds the same group.
