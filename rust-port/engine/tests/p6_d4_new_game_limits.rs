@@ -22,12 +22,12 @@ const MEASURED_SIZES: [&str; 2] = ["Malenki", "Mały"]; // i18n-allow: game data
 const OUTSIDE_SIZES: [&str; 4] = ["Standardowy", "Duży", "Ogromny", "Super Huge"]; // i18n-allow: game data labels of the map-size menu
 const ALL_SIZES: [&str; 6] = [
     "Malenki",
-    "Mały",
+    "Mały", // i18n-allow: game data label of the map-size menu
     "Standardowy",
-    "Duży",
+    "Duży", // i18n-allow: game data label of the map-size menu
     "Ogromny",
     "Super Huge",
-]; // i18n-allow: game data labels of the map-size menu
+];
 const MEASURED_WORLDS: [(WorldType, &str); 2] = [
     (WorldType::Continents, "kontynenty"), // i18n-allow: game data label (measurement key)
     (WorldType::Islands, "wyspy"),         // i18n-allow: game data label (measurement key)
