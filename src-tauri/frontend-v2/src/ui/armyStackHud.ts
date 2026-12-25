@@ -358,7 +358,7 @@ export function createArmyStackHud(config: ArmyStackHudConfig): ArmyStackHudApi 
       + /*q'*/`<div class="mu-stat"><div class="l">${t('ahd-range')}</div><div class="v">` + st.rng + '</div></div>'
       + '</div></div>';
     html += /*q'*/`<div class="ash-hp-lbl"><span>${t('ahd-hp')}</span><span>` + Math.round(st.hp) + ' / ' + hpMax
-      + (hpMax !== st.combat.hpMaxBase ? /*q'*/` <span class="uc-stat-base">${t('ahd-base')}` + st.combat.hpMaxBase + ')</span>' : '')
+      + (hpMax !== st.combat.hpMaxBase ? /*q'*/` <span class="uc-stat-base">${t('ahd-base', { n: String(st.combat.hpMaxBase) })}</span>` : '')
       + '</span></div>';
     html += '<div class="ash-hp-bar"><i style="width:' + hpPct + '%"></i></div>';
     if (statusHtml) {

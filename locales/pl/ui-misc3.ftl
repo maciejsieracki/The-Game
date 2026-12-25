@@ -87,7 +87,6 @@ cupk-hp = HP
 mmu-the-game = THE GAME
 
 # src/ui/diplomacyNegotiationModal.ts
-dnml-szt = szt.)
 dnml-partner = Partner:
 dnml-koszyk = (koszyk).
 dnml-ponownie = ponownie.

@@ -41,9 +41,9 @@ data-setting-game_speed-label = Game speed
 data-setting-game_speed-opt-standardowa = Standard
 data-setting-game_speed-opt-szybka = Fast
 data-setting-game_speed-opt-dluga = Long
-data-setting-game_speed-desc-standardowa = 2× research cost (slower science progress)
+data-setting-game_speed-desc-standardowa = 2× science cost (slower science progress)
 data-setting-game_speed-desc-szybka = Costs from the panel — fast pace
-data-setting-game_speed-desc-dluga = 4× research cost (longest game)
+data-setting-game_speed-desc-dluga = 4× science cost (longest game)
 
 data-setting-city_states_count-label = City-states
 
@@ -53,13 +53,13 @@ data-setting-deals_end_turn_gate-opt-wylaczona = Disabled
 data-setting-deals_end_turn_gate-desc-wlaczona = While an AI trade offer is pending you cannot end the turn (accept, change or reject it)
 data-setting-deals_end_turn_gate-desc-wylaczona = AI trade offers do not block the end of turn
 
-data-setting-player_epoch_war-label = Epoch war involving the player
+data-setting-player_epoch_war-label = Era war involving the player
 data-setting-player_epoch_war-opt-wlaczona = Enabled
 data-setting-player_epoch_war-opt-wylaczona = Disabled
-data-setting-player_epoch_war-desc-wlaczona = The player takes part in the epoch war (nearest civilization, even undiscovered)
-data-setting-player_epoch_war-desc-wylaczona = The player is not a target of the epoch war (wars between AI only)
+data-setting-player_epoch_war-desc-wlaczona = The player takes part in the era war (nearest civilisation, even undiscovered)
+data-setting-player_epoch_war-desc-wylaczona = The player is not a target of the era war (wars between AI only)
 
-data-setting-civ_types_count-label = Number of civilizations
+data-setting-civ_types_count-label = Number of civilisations
 
 data-setting-resources_density-label = Resources on the map
 data-setting-resources_density-opt-malo = Few
@@ -118,8 +118,8 @@ data-setting-village_rewards_enabled-desc-wylaczone = No villages on the map
 data-setting-auto_build_enabled-label = Build automation
 data-setting-auto_build_enabled-opt-wlaczona = Enabled
 data-setting-auto_build_enabled-opt-wylaczona = Disabled
-data-setting-auto_build_enabled-desc-wlaczona = Auto-building in cities and auto tile improvements work for you (AI builds as before)
-data-setting-auto_build_enabled-desc-wylaczona = You build buildings and tile improvements manually; the "Auto" buttons are unavailable
+data-setting-auto_build_enabled-desc-wlaczona = Auto-building in cities and auto hex improvements work for you (AI builds as before)
+data-setting-auto_build_enabled-desc-wylaczona = You build buildings and hex improvements manually; the "Auto" buttons are unavailable
 
 data-setting-fog_reveal_key_f-label = Reveal the map with the F key (test mode)
 data-setting-fog_reveal_key_f-opt-wlaczone = Enabled

@@ -3,20 +3,20 @@
 # Header, steps, navigation.
 ng-title = New Game Wizard
 ng-heading-new-game = NEW GAME
-ng-intro-sub = 4X civilization game • { $stage } v{ $version } • Stone, Bronze &amp; Iron
+ng-intro-sub = 4X civilisation game • { $stage } v{ $version } • Stone, Bronze &amp; Iron
 ng-intro-start = Start setup →
 ng-menu-back = Main menu
 ng-step-intro = Intro
-ng-step-epoch = Epoch
-ng-step-civ = Civilization
+ng-step-epoch = Era
+ng-step-civ = Civilisation
 ng-step-settings = Settings
 ng-step-start = Start
 ng-step-counter = Step { $step } of 5
 ng-back = Back
 ng-next = Next
 ng-start-game = Start game
-ng-head-epoch = Starting Epoch
-ng-head-civ = Choose a Civilization
+ng-head-epoch = Starting Era
+ng-head-civ = Choose a Civilisation
 ng-head-seat2 = Seat 2 — Second Player
 ng-head-settings = Game Settings
 ng-info-aria = Information: { $text }
@@ -32,25 +32,25 @@ ng-epoch-braz = Bronze Age
 ng-epoch-braz-flavor = Metallurgy and the first armies. Chariots, walls, early diplomacy.
 ng-epoch-zelazo = Iron Age
 ng-epoch-zelazo-flavor = Tempered blades, mighty legions, trade routes. Start: all of Stone and Bronze already researched.
-ng-epoch-civ-count = { $count } civs
-ng-epoch-no-civs = No civilizations
-ng-epoch-tech-kamien = No earlier epochs — you research Stone technologies from scratch.
+ng-epoch-civ-count = { $count } civ(s)
+ng-epoch-no-civs = No civilisations
+ng-epoch-tech-kamien = No earlier eras — you research Stone technologies from scratch.
 ng-epoch-tech-braz = You already have <strong>all Stone Age technologies</strong>. You research the Bronze Age from scratch.
 ng-epoch-tech-zelazo = You already have <strong>all Stone and Bronze technologies</strong>. You research the Iron Age from scratch.
-ng-epoch-navhint = Epoch selected — click "Next" to choose a civilization available in this epoch.
+ng-epoch-navhint = Era selected — click "Next" to choose a civilisation available in this era.
 
 # Civilization step.
-ng-civ-available-count = { $epoch } — civilizations available: { $count }
-ng-civ-none = No civilizations available in this epoch (era entry rule and cascade).
-ng-civ-pick-hint = Choose a civilization from the grid<br>to see its parameters and special unit.
-ng-civ-label = Civilization
-ng-civ-params = Civilization parameters
+ng-civ-available-count = { $epoch } — civilisations available: { $count }
+ng-civ-none = No civilisations available in this era (era entry rule and cascade).
+ng-civ-pick-hint = Choose a civilisation from the grid<br>to see its parameters and special unit.
+ng-civ-label = Civilisation
+ng-civ-params = Civilisation parameters
 ng-civ-style = Style: { $value }
 ng-civ-religion = Religion: { $value }
 ng-civ-type = Type: { $value }
 ng-civ-special-unit = Special unit
-ng-civ-show-params = Show civilization parameters
-ng-civ-hide-params = Hide civilization parameters
+ng-civ-show-params = Show civilisation parameters
+ng-civ-hide-params = Hide civilisation parameters
 ng-cluster-title = Start in a cluster of type
 ng-cluster-capital = Capital: { $name }
 ng-cluster-rivals = Rivals ({ $count }): { $names }
@@ -67,15 +67,15 @@ ng-matrix-baseline = Normal median: { $value }
 ng-matrix-intensity = Strength: { $value } / 10
 ng-matrix-status-aria = Consumer status: { $status }
 ng-matrix-explanation = { $reason } The panel shows the Normal identity only.
-ng-matrix-profile-aria = Normal civilization parameters: { $name }
-ng-matrix-title = Civilization parameters — Normal
+ng-matrix-profile-aria = Normal civilisation parameters: { $name }
+ng-matrix-title = Civilisation parameters — Normal
 ng-matrix-note = { $count } { $countNum ->
     [one] indicator
    *[other] indicators
-  } · median of all 15 civilizations · active by default: { $active }
+  } · median of all 15 civilisations · active by default: { $active }
 ng-matrix-search = Search by parameter, domain or status…
-ng-matrix-search-aria = Search the civilization parameters
-ng-matrix-filter-aria = Filter the civilization parameters
+ng-matrix-search-aria = Search the civilisation parameters
+ng-matrix-filter-aria = Filter the civilisation parameters
 ng-matrix-filter-all = All
 ng-matrix-filter-active = Active
 ng-matrix-filter-display = UI only
@@ -88,11 +88,11 @@ ng-matrix-legend = The badge shows the direction relative to the Normal median. 
 ng-matrix-visible = Shown: { $visible } / { $total }. The badge shows the direction relative to the Normal median; the status separates the description from an active effect.
 
 # Hot-seat second seat.
-ng-seat2-hint = Seat 2 (hot-seat) — choose the second player's civilization. The civilization of seat 1 is unavailable.
-ng-seat1-civ-blocked = Civilization of seat 1 — unavailable for seat 2.
-ng-seat2-no-other = No other civilization available in this epoch for seat 2.
-ng-seat2-pick = Choose the civilization of seat 2 from the grid.
-ng-seat2-civ = Civilization of seat 2
+ng-seat2-hint = Seat 2 (hot-seat) — choose the second player's civilisation. The civilisation of seat 1 is unavailable.
+ng-seat1-civ-blocked = Civilisation of seat 1 — unavailable for seat 2.
+ng-seat2-no-other = No other civilisation available in this era for seat 2.
+ng-seat2-pick = Choose the civilisation of seat 2 from the grid.
+ng-seat2-civ = Civilisation of seat 2
 ng-seat2-distance = Distance of the seat 2 starting hex
 ng-distance-blisko = Close
 ng-distance-daleko = Far
@@ -108,12 +108,12 @@ ng-land-share = Land share of the map
 ng-land-share-hint = The rest is sea. Default: Pangaea 60%, Continents 30%, Islands 50%. The Earth type is a continent template (~21%, no slider).
 ng-land-share-opt = { $land }% land / { $sea }% sea
 ng-victory = Victory conditions
-ng-victory-hint = Power = tech + rocket · Domination = >50% Power in the last epoch.
+ng-victory-hint = Power = tech + rocket · Domination = >50% Power in the last era.
 ng-victory-power = Power only
 ng-victory-domination = Domination only
 ng-victory-both = Power + domination
 ng-cs-difficulty = City-state difficulty
-ng-cs-difficulty-hint = Starting trust, sister alliance threshold and defensive reinforcements of city-states — independent of the main game difficulty. Default: Normal. Disabled = city-states are not generated at all, the map has civilizations only.
+ng-cs-difficulty-hint = Starting trust, sister alliance threshold and defensive reinforcements of city-states — independent of the main game difficulty. Default: Normal. Disabled = city-states are not generated at all, the map has civilisations only.
 ng-level-easy = Easy
 ng-level-normal = Normal
 ng-level-hard = Hard
@@ -122,7 +122,7 @@ ng-level-none = None
 ng-barbarians = Barbarians
 ng-barbarians-hint = Density of barbarian factions on the map — independent of the main game difficulty. Easy = there are always some, never zero. None = fully disabled.
 ng-unsupported-deals = Require resolving offers before ending the turn
-ng-unsupported-epoch-war = Epoch war involving the player
+ng-unsupported-epoch-war = Era war involving the player
 ng-unsupported-auto-build = Build automation
 ng-unsupported-note = Unavailable in this version: { $label }. This setting will not be applied to this game. The saved value stays unchanged.
 
@@ -135,7 +135,7 @@ ng-movement-hint = Movement point multiplier for ALL units on the world map — 
 ng-movement-short = Short
 ng-movement-long = Long
 ng-city-limit = Founded city limit (base)
-ng-city-limit-hint = Base number of cities you can found yourself — the actual limit per epoch = base + (epoch−1)×5. Captured cities do not use the limit. Default = 10.
+ng-city-limit-hint = Base number of cities you can found yourself — the actual limit per era = base + (era−1)×5. Captured cities do not use the limit. Default = 10.
 ng-city-limit-opt = { $count } { $countNum ->
     [one] city
    *[other] cities
@@ -150,7 +150,7 @@ ng-growth-hint = Multiplier of the 🍞 threshold for +1 citizen — base = High
 ng-growth-high = High
 ng-growth-slow = Slow
 ng-building-cost = Building costs
-ng-building-cost-hint = Multiplier of Labor for construction — base costs from the panel = Low (×1).
+ng-building-cost-hint = Multiplier of Labour for construction — base costs from the panel = Low (×1).
 ng-unit-cost = Unit costs
 ng-unit-cost-hint = Multiplier of recruitment gold — base costs from the panel = Low (×1).
 ng-cost-low = Low
@@ -163,29 +163,29 @@ ng-forest-hint = Fair play: at least 1 forest per grid cell (Low 15 · Normal 10
 ng-relief-hint = Fair play: at least 2 mountains per iron cell + 2 hills per copper cell (Low 35/21 · Normal 25/15 · High 20/12). A higher tier = a denser grid plus a relief bonus.
 
 # Opponent civilizations.
-ng-ai-title = Opponent civilizations (optional)
-ng-ai-empty = No opponent civilizations available in this epoch.
+ng-ai-title = Opponent civilisations (optional)
+ng-ai-empty = No opponent civilisations available in this era.
 ng-ai-random = Nothing selected — the engine picks opponents at random (as before).
-ng-ai-count = { $selected } of { $cap } selected with the current "Number of civilizations" setting.
-ng-ai-cap = The "Number of civilizations" limit ({ $cap }) is reached — raise the slider or unselect another civilization.
+ng-ai-count = { $selected } of { $cap } selected with the current "Number of civilisations" setting.
+ng-ai-cap = The "Number of civilisations" limit ({ $cap }) is reached — raise the slider or unselect another civilisation.
 
 # Settings step footer.
 ng-preview-title = Your start (preview)
 ng-hotseat-unavailable = Hot-seat is not available in this version of the game
 ng-hotseat-add = Add a second player (hot-seat)
-ng-settings-note = City-states = cities in your cluster (Sparta, Capua…). Number of civilizations = how many factions / foreign clusters on the map. World density — under Advanced.
+ng-settings-note = City-states = cities in your cluster (Sparta, Capua…). Number of civilisations = how many factions / foreign clusters on the map. World density — under Advanced.
 
 # Summary step.
 ng-summary-title = New game summary
-ng-sum-civ = Civilization
+ng-sum-civ = Civilisation
 ng-sum-not-selected = (not selected)
-ng-sum-epoch = Starting epoch
+ng-sum-epoch = Starting era
 ng-sum-difficulty = Difficulty
 ng-sum-map-size = Map size
 ng-sum-world = World type
 ng-sum-city-states = City-states
 ng-sum-city-states-value = { $count } in the cluster
-ng-sum-civ-count = Number of civilizations
+ng-sum-civ-count = Number of civilisations
 ng-sum-civ-count-value = { $count } on the map
 ng-sum-speed = Speed
 ng-sum-resources = Resources

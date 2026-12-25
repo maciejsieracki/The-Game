@@ -24,8 +24,7 @@ edpl-teraz-od-zawarcia-umowy = teraz — od zawarcia Umowy Handlowej, bez żadne
 edpl-doliczy-sie-dodatkowo-5 = doliczy się dodatkowo 5% dochodu dystansowego TEJ trasy do Podatku tego miasta.
 edpl-5-brak-targowisko = 5% — brak: Targowisko
 edpl-premia-5-za-budynek = Premia 5% za budynek handlowy po obu stronach trasy: 5% dochodu dystansowego TEJ trasy,
-edpl-doliczone-addytywnie-do-podatk = doliczone addytywnie do Podatku tego miasta (nie wprost do skarbca — przechodzi jeszcze
-edpl-przez-korupcje-i-podzial = przez korupcję i podział suwakami Nauka/Skarb/Zamożność).
+edpl-doliczone-addytywnie-do-podatk = doliczone addytywnie do Podatku tego miasta (nie wprost do skarbca — przechodzi jeszcze przez korupcję i podział suwakami Nauka/Skarb/Zamożność).
 edpl-5-budynek = 5% budynek
 edpl-bez-budynku-handlowego-targowi = bez budynku handlowego (Targowisko/Port) — dochód dystansowy
 edpl-naliczasz-z-nich-normalnie = naliczasz z nich normalnie, ale premia 5% czeka na budynek.
@@ -53,9 +52,19 @@ edpl-koszty = − koszty
 edpl-skarbiec-sie-wyczerpuje = Skarbiec się wyczerpuje
 edpl-koszty-przewyzszaja-wplywy = koszty przewyższają wpływy.
 edpl-przy-zerze-utrzymanie-budynkow = Przy zerze utrzymanie budynków przestaje być pokrywane.
-edpl-handel-handel = +{ $handel } handel
+edpl-handel-handel = +{ $handel } { $handelNum ->
+    [one] handel
+    [few] handlu
+    [many] handlu
+   *[other] handlu
+    }
 edpl-bez-handlu = bez handlu
-edpl-budynki = budynki
+edpl-budynki-licznik = { $count } { $countNum ->
+    [one] budynek
+    [few] budynki
+    [many] budynków
+   *[other] budynków
+    }
 edpl-wplywy-ture = WPŁYWY / TURĘ
 edpl-koszty-ture = KOSZTY / TURĘ
 edpl-skarbiec-imperium-bilans-ture-2 = SKARBIEC IMPERIUM — BILANS / TURĘ
@@ -165,8 +174,7 @@ edpl-tur = tur
 edpl-1-tury = 1 tury
 edpl-badane-teraz = BADANE TERAZ
 edpl-pn-eta = PN · ETA
-edpl-koszt-celu-nieznany-dane = Koszt celu nieznany (dane techu
-edpl-niedopasowane-bank = niedopasowane) · bank
+edpl-koszt-celu-nieznany-dane = Koszt celu nieznany (dane techu niedopasowane) · bank
 edpl-brak-wybranego-celu = Brak wybranego celu
 edpl-zrodlo-finansowania = ŹRÓDŁO FINANSOWANIA
 edpl-podatku-2 = % podatku
@@ -195,9 +203,7 @@ edpl-praca-suma-do-puli = PRACA = suma do puli imperium i do budynków w mieści
 edpl-pieniadz-wplyw-netto-do = PIENIĄDZ = wpływ netto do skarbca po suwakach
 edpl-zywnosc-bilans-lokalny-miasta = ŻYWNOŚĆ = bilans lokalny miasta (produkcja − racje)
 edpl-wzrost-szacowany-wzrostu-ludno = WZROST = szacowany % wzrostu ludności (szczegóły w panelu miasta)
-edpl-surowce-zapotrzebowanie-surowc = SUROWCE = zapotrzebowanie surowcowe budynków wybudowanych W TYM mieście / turę (pełne,
-edpl-bez-klamrowania-do-zapasu = bez klamrowania do zapasu magazynu — patrz „Zobacz szczegóły zużycia"
-edpl-nizej-obywatele = niżej) — obywatele
+edpl-surowce-zapotrzebowanie-surowc = SUROWCE = zapotrzebowanie surowcowe budynków wybudowanych W TYM mieście / turę (pełne, bez klamrowania do zapasu magazynu — patrz „Zobacz szczegóły zużycia" niżej) — obywatele
 edpl-magazyn-centralny-i-wojsko = (magazyn centralny) i wojsko (porusza się po mapie) są civ-wide, bez podziału na miasta;
 edpl-to-popyt-przypisany-do = to POPYT przypisany do miasta — faktyczny drenaż magazynu idzie z puli CAŁEGO imperium
 edpl-surowiec-moze-zejsc-z = (surowiec może zejść z zapasu innego miasta); pełne rozbicie budynki/obywatele/wojsko per
@@ -234,8 +240,7 @@ edpl-brak-surowcow-z-dodatnia = Brak surowców z dodatnią produkcją własną.
 edpl-w-mag = w mag.
 edpl-cala-cywilizacja-nchecked-z = CAŁA CYWILIZACJA · { $nChecked } z
 edpl-szt-ture = szt./turę
-edpl-produkcja-wlasna-ture-teren = Produkcja WŁASNA / turę (teren + konwertery, bez umów
-edpl-dyplomatycznych-liczba-calego = dyplomatycznych) — liczba całego imperium: silnik nie rozbija produkcji surowców na
+edpl-produkcja-wlasna-ture-teren = Produkcja WŁASNA / turę (teren + konwertery, bez umów dyplomatycznych) — liczba całego imperium: silnik nie rozbija produkcji surowców na
 edpl-miasta-wiec-ta-sekcja = miasta, więc ta sekcja nie zmienia się z przełącznikiem zakresu. Odznaczenie gasi pozycję
 edpl-i-wyjmuje-ja-z = i wyjmuje ją z sumy. Stany magazynu i zużycie: zakładka Surowce.
 edpl-brak-wybudowanych-budynkow-w = Brak wybudowanych budynków w zakresie.
@@ -248,13 +253,11 @@ edpl-buduje-teraz = BUDUJE TERAZ
 edpl-w-kolejce = W KOLEJCE
 edpl-pusta = pusta
 edpl-wstrzymana = wstrzymana
-edpl-pasek-ukonczenie-pozycji-na = Pasek = UKOŃCZENIE pozycji na froncie (zgromadzony postęp ÷ jej
-edpl-koszt-0-100 = koszt, 0-100%) —
+edpl-pasek-ukonczenie-pozycji-na = Pasek = UKOŃCZENIE pozycji na froncie (zgromadzony postęp ÷ jej koszt, 0-100%) —
 edpl-nie = nie
 edpl-udzial-wzgledem-innych-miast = udział względem innych miast, inaczej niż pasek w sekcji
 edpl-produkcja-nauki-wygaszony-pase = „Produkcja nauki". Wygaszony pasek = kolejka wstrzymana, postęp nie rośnie.
-edpl-procent-dotyczy-wylacznie-pozy = Procent dotyczy WYŁĄCZNIE pozycji na froncie kolejki (postęp Pracy
-edpl-zgromadzony-na-tym-budynku = zgromadzony na tym budynku/jednostce). „W kolejce"
+edpl-procent-dotyczy-wylacznie-pozy = Procent dotyczy WYŁĄCZNIE pozycji na froncie kolejki (postęp Pracy zgromadzony na tym budynku/jednostce). „W kolejce"
 edpl-liczba-pozycji-za-frontem = = liczba pozycji ZA frontem — ich
 edpl-ewentualny-wczesniejszy-postep = ewentualny wcześniejszy postęp ten widok nie pokazuje.
 edpl-brak-aktywnej-produkcji-w = Brak aktywnej produkcji w zakresie.
@@ -305,8 +308,7 @@ edpl-zdrowie = Zdrowie
 edpl-budynki-zdrowia = BUDYNKI ZDROWIA
 edpl-cywilizacja = CYWILIZACJA
 edpl-studnia-akwedukt-laznia-public = Studnia · Akwedukt · Łaźnia publiczna. Podnoszą Zadowolenie
-edpl-patrz-budynki = (patrz „Budynki"
-edpl-w-rozbiciu-zrodel-nizej = w rozbiciu źródeł niżej) i cap populacji miasta.
+edpl-patrz-budynki = (patrz „Budynki" w rozbiciu źródeł niżej) i cap populacji miasta.
 edpl-szczescie-zadowolenie = Szczęście · zadowolenie
 edpl-suma-netto-wszystkie-miasta = Suma netto (wszystkie miasta)
 edpl-poziom-zadowolenia-pojawi-sie = Poziom zadowolenia pojawi się po pierwszej turze.
@@ -318,8 +320,7 @@ edpl-na-ture-silnik-pomija = na turę (silnik pomija źródła o wartości 0) �
 edpl-prawo-i-administracja = Prawo i administracja
 edpl-prawo = PRAWO
 edpl-budynki-3 = BUDYNKI
-edpl-prawo-udzial-prawa-w = PRAWO = udział Prawa w Porządku tego miasta (garnizon, Pałac,
-edpl-dom-starszyzny-dwor-zarzadcy = Dom Starszyzny/Dwór Zarządcy/Pretorium/Trybunał/Sąd — ta sama liczba co panel miasta).
+edpl-prawo-udzial-prawa-w = PRAWO = udział Prawa w Porządku tego miasta (garnizon, Pałac, Dom Starszyzny/Dwór Zarządcy/Pretorium/Trybunał/Sąd — ta sama liczba co panel miasta).
 edpl-budynki-liczba-budynkow-tej = BUDYNKI = liczba budynków tej grupy.
 edpl-wartosci-prawa-pojawia-sie = Wartości Prawa pojawią się po pierwszej turze.
 edpl-racje = RACJE
@@ -340,8 +341,7 @@ edpl-z-citizenrescount-surowcow-wym = z { $citizenResCount } { $citizenResCountN
     [many] surowców wymaganych
    *[other] surowca wymaganego
   } w tej epoce osobno, nie ich sumy. Wiersz
-edpl-cywilizacja-to-zuzycie-calego = CYWILIZACJA to zużycie całego imperium (silnik liczy je od sumy obywateli, nie miasto po
-edpl-miescie-rozbicie-per-surowiec = mieście). Rozbicie per surowiec: zakładka Surowce → karta → „Zobacz szczegóły zużycia".
+edpl-cywilizacja-to-zuzycie-calego = CYWILIZACJA to zużycie całego imperium (silnik liczy je od sumy obywateli, nie miasto po mieście). Rozbicie per surowiec: zakładka Surowce → karta → „Zobacz szczegóły zużycia".
 edpl-pula-rekrutow-imperium = Pula rekrutów imperium:
 edpl-mozna-werbowac = można werbować:
 edpl-jedn = jedn.
@@ -419,14 +419,12 @@ edpl-wojsko-zapotrzebowanie = Wojsko (zapotrzebowanie)
 edpl-suma-rozbicia-tej-tury = Suma rozbicia tej tury
 edpl-budynki-i-wojsko-pokazuja = Budynki i Wojsko pokazują
 edpl-zapotrzebowanie = zapotrzebowanie
-edpl-pelne-bez-klamrowania-do = (pełne, bez klamrowania do
-edpl-zapasu-przy-niedoborze-magazyn = zapasu) — przy niedoborze magazynu suma może przewyższać to, co realnie zeszło z magazynu. Obywatele pokazują
+edpl-pelne-bez-klamrowania-do = (pełne, bez klamrowania do zapasu) — przy niedoborze magazynu suma może przewyższać to, co realnie zeszło z magazynu. Obywatele pokazują
 edpl-drenaz-realny = drenaż realny
 edpl-klamrowany-do-dostepnego-zapas = (klamrowany do dostępnego zapasu).
 edpl-produkcja-2 = Produkcja:
 edpl-ture-liczona-osobno-od = / turę — liczona OSOBNO od
-edpl-rozbicia-powyzej-rateperturn-t = rozbicia powyżej („{ $ratePerTurn }/turę” widoczne na karcie to produkcja ± dyplomacja,
-edpl-bez-zuzycia = BEZ zużycia).
+edpl-rozbicia-powyzej-rateperturn-t = rozbicia powyżej („{ $ratePerTurn }/turę” widoczne na karcie to produkcja ± dyplomacja, BEZ zużycia).
 edpl-surowiec-jeszcze-nie-wdrozony = surowiec jeszcze nie wdrożony do gry
 edpl-spada = SPADA
 edpl-pelny = PEŁNY

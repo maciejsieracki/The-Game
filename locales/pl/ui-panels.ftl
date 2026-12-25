@@ -29,7 +29,7 @@ pow-your-position = Twoja pozycja: {""}
 pow-of = {"."} z {""}
 pow-civs = {""} cywilizacji (uwzględnia nieodkryte)
 pow-respect = Respekt wobec {""}
-pow-your-power = % (Twoja moc {""}
+pow-your-power = % (Twoja moc { $mine } vs { $theirs })
 pow-col-civ = Cyw.
 pow-col-power = Moc
 pow-col-cities = Miast
@@ -79,10 +79,10 @@ amg-merge = Połącz armie
 amg-on-tile-count = Na polu: {""}
 amg-joining-count = {""} · Dołącza: {""}
 amg-total = {""} · Razem: {""}
-amg-on-tile-head = Na polu (
+amg-on-tile-head = Na polu ({ $n })
 amg-on-tile-aria = Jednostki na polu: {""}
 amg-joins = dołącza
-amg-arriving-head = Przybywa (
+amg-arriving-head = Przybywa ({ $n })
 amg-arriving-aria = Jednostki dołączające: {""}
 amg-more = ▼ jeszcze {""}
 amg-scroll-more = Przewiń w dół: jeszcze {""}
@@ -110,7 +110,7 @@ sld-save-hint-2 = osobny
 sld-save-hint-3 = {""} zapis — inne gry się nie nadpisują. {""}
 sld-save-hint-4 = Ta sama nazwa co istniejący sejw = nadpisanie wyłącznie tego slotu (potwierdzenie).
 sld-name-label = Nazwa zapisu
-sld-existing = Istniejące sejwy (
+sld-existing = Istniejące sejwy ({ $count }): { $names }
 sld-cancel = Anuluj
 sld-save = Zapisz
 sld-overwrite-1 = Nadpisać istniejący zapis «{ $label }»?
@@ -132,7 +132,7 @@ urp-cancel = Anuluj
 urp-empty = Brak dostępnych zamienników tego typu.
 urp-stats = Atak { $atk } · Obrona { $def } · HP { $hp }
 urp-free = bez dopłaty
-urp-no-money = Za mało Pieniądza (
+urp-no-money = Za mało Pieniądza ({ $skarb }/{ $surcharge })
 
 # src/ui/victoryScreen.ts
 vsc-title-domination = ZWYCIĘSTWO — dominacja (tura { $turn })
@@ -199,7 +199,7 @@ urc-count-aria = Liczba rekrutowanych jednostek
 urc-more-aria = Zwiększ liczbę rekrutowanych jednostek
 urc-more = Zwiększ liczbę jednostek
 urc-needs-engine = Wymaga obsługi przez silnik (w przygotowaniu)
-urc-no-gold = Za mało złota (
+urc-no-gold = Za mało złota ({ $skarb }/{ $koszt })
 urc-buy-many = Rekrutuj { $q } { $qNum ->
     [one] jednostkę
     [few] jednostki
@@ -228,7 +228,7 @@ ahd-armor = Pancerz
 ahd-move = Ruch
 ahd-range = Zasięg
 ahd-hp = Punkty życia
-ahd-base = (baza {""}
+ahd-base = (baza { $n })
 
 # src/ui/unitPanelHud.ts
 uph-close = Zamknij panel

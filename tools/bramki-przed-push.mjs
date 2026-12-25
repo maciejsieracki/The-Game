@@ -399,6 +399,17 @@ function tail(text, lines) {
   return text.split(/\r?\n/).slice(-lines).join('\n');
 }
 
+// The last line of the output that matches the pattern, trimmed; null when none does.
+export function lastLineMatching(text, pattern) {
+  const matching = text.split(/\r?\n/).filter((line) => pattern.test(line));
+  return matching.length > 0 ? matching[matching.length - 1].trim() : null;
+}
+
+export function lastNonEmptyLine(text) {
+  const lines = text.split(/\r?\n/).filter((line) => line.trim() !== '');
+  return lines.length > 0 ? lines[lines.length - 1].trim() : 'brak wyjscia';
+}
+
 // Private Cargo target directory for one run. With --cel-cargo the given directory is used and kept;
 // otherwise a temporary directory is created on first use and removed by cleanup().
 export function cargoTargetProvider(celCargo, makeTemp = () => mkdtempSync(path.join(os.tmpdir(), 'bramki-cargo-'))) {
@@ -422,14 +433,26 @@ export function cargoTargetProvider(celCargo, makeTemp = () => mkdtempSync(path.
   };
 }
 
+// Commits the gate needs (e.g. the web pins of frontend-v2.yml) that are absent from the local object
+// database. Only checked, never fetched: the reason and the fetch command are reported instead.
+export function missingGitObjects(root, shas) {
+  return shas.filter((sha) => spawnSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd: root, stdio: 'ignore' }).status !== 0);
+}
+
 // ctx: { root, baseSha, cargoTarget(): string }. Returns the gate result.
+// A gate with missing inputs is NOT CHECKED with a hint on what to run (gate.podpowiedz), never green.
 export function runGate(gate, ctx) {
+  const missingPins = missingGitObjects(ctx.root, gate.wymagaObiektowGit ?? []);
   const missing = [
     ...missingTools(gate.narzedzia ?? []).map((t) => `brak narzedzia ${t}`),
     ...(gate.wymagaSciezek ?? []).filter((p) => !existsSync(path.join(ctx.root, p))).map((p) => `brak ${p}`),
+    ...(missingPins.length > 0
+      ? [`brak obiektow commitow: ${missingPins.map((sha) => sha.slice(0, 9)).join(', ')} (git fetch --no-tags --depth=1 origin <pelny sha>)`]
+      : []),
   ];
   if (missing.length > 0) {
-    return { status: 'NIE SPRAWDZONO', powod: missing.join(', '), real: 0, user: 0, sys: 0 };
+    const hint = gate.podpowiedz ? `; co uruchomic: ${gate.podpowiedz}` : '';
+    return { status: 'NIE SPRAWDZONO', powod: `${missing.join(', ')}${hint}`, real: 0, user: 0, sys: 0 };
   }
   const cwd = path.join(ctx.root, gate.katalog ?? '.');
   const env = gate.cargo
@@ -460,6 +483,14 @@ export function runGate(gate, ctx) {
         ? `brak polecenia ${argv[0]} (kod 127)`
         : `kod 127 od programu uruchomionego przez ${argv[0]} (program istnieje; sprawdz wynik recznie)`;
       return { status: 'NIE SPRAWDZONO', powod, ...total };
+    }
+    // A gate may declare the exit code that means "the check did not finish" (kodNieSprawdzono):
+    // a failure of the clone or of git, not a defect in the code. It is NOT CHECKED with the reason
+    // and the hint, never red.
+    if (gate.kodNieSprawdzono !== undefined && run.code === gate.kodNieSprawdzono) {
+      const reason = lastLineMatching(run.output, /^(error: |nie sprawdzono: )/) ?? lastNonEmptyLine(run.output);
+      const hint = gate.podpowiedz ? `; co uruchomic: ${gate.podpowiedz}` : '';
+      return { status: 'NIE SPRAWDZONO', powod: `${reason}${hint}`, ...total };
     }
     if (run.code !== 0) {
       return {
