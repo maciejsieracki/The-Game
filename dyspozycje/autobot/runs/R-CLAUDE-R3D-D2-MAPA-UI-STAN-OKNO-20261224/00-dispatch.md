@@ -75,3 +75,17 @@ Allowlista: jak w rundzie 1 oraz pliki wchodzące samym scaleniem i testy tych p
 Final Control rundy 2: PASS. W międzyczasie wip dostał blokującą kontrolę języka kodu (code-language.yml). Gałąź ma 3 trafienia, wszystkie w src-tauri/frontend-v2/src/main.cityPanel.test.mjs (oczekiwane polskie teksty UI: „Wróć do kreatora” oraz dwa razy podpowiedzi przycisków minimapy).
 Zadanie: dopuść te linie zgodnie z regułą, `i18n-allow: <powód po angielsku>` w tej samej linii albo wpis w tools/i18n/kod-en-dopuszczenia.tsv (najpierw scal wip z lokalnego origin/rust-port-wip/civ3-claude-20261220, --no-ff). Nie zmieniaj oczekiwanych tekstów ani asercji.
 Kryterium: node tools/i18n/check-new-code-en.mjs --base <tip wip> --head HEAD daje kod 0; testy frontu i kroki frontend-v2.yml zielone na scalonym drzewie; node tools/bramki-przed-push.mjs kod 0 albo 2 wyłącznie z powodu actionlint. Rust: jeśli scalenie nie daje konfliktu, wystarczy gpu3d --lib raz (Final Control), z RUSTUP_TOOLCHAIN=1.100.1.
+
+## DOPISEK, RUNDA 4/5 (2026-12-25): dopasowanie do D1-52 (jedno źródło trybu budowy)
+Final Control rundy 3: PASS. Dział D1 wypchnął D1-52: origin/rust-port-wip/claude-d1-okno-oblezenie-budowa-fc @ 5fbd6b9e039ceca1a2518dce8b48ca452c5ed629 (jest w repozytorium lokalnym; wejdzie na wip przed tym tematem). Oba tematy niosą własny tryb budowy.
+Zadanie: scal (git merge --no-ff, bez przebazowania) ten commit i lokalny origin/rust-port-wip/civ3-claude-20261220. Konflikty w src-tauri/src/gpu3d/runtime.rs i scene.rs. Uzgodnione z D1:
+1. Jedyne wejście: `mapUi` z main (map_ui.rs). Komunikat `buildMode` (build_ghost::FromMain, BuildDesk, gałąź w accept_input w mod.rs, World::sync_build_mode) znika.
+2. Jeden typ: BuildMode z map_ui.rs (Off, Open, City, Improvement { key }, Wonder { key }). Klucza cudu rysowanie nie czyta: pola pod cud nie zależą od wybranego cudu (web main.ts:5210-5214).
+3. SessionScene::set_build_mode, build_mode_batches(), BuildView i duchy z D1 zostają. set_map_ui woła set_build_mode; ono trzyma stan i zgłasza przerysowanie. Pole build_mode dodane w tym temacie do scene.rs znika, odczyt idzie ze stanu BuildView.
+4. Zachowane własności obu stron: stan wysłany przed sceną swojej sesji czeka na nią, stan starej sesji jest odrzucany, przebudowa sceny (zmiana jakości) i odświeżenie gry nie gubią trybu, nowa sesja zaczyna od Off, ten sam stan nic nie kosztuje.
+5. Panel miasta i lista rysowania: shown_batches_with_units musi obejmować także warstwy D1-52 (duchy, podświetlenie pól, puls oblężenia); przy otwartym panelu miasta te warstwy zachowują się jak w web (sprawdź pin, m.in. main.ts:7156).
+6. Testy trybu z build_ghost.rs przepiąć z komunikatu `buildMode` na `mapUi`, bez utraty przypadków. Nowy test całej drogi: mapUi → tryb → duch w obrazie, od wspólnego fixture z main.
+Kryterium: kryteria poprzednich rund i testy D1-52 zielone na scalonym drzewie, żaden test nie usunięty ani nie osłabiony (przepięte wymienić z nazwy), próbne scalenie z wip bez konfliktu, KOD-EN kod 0, komplet bramek z RUSTUP_TOOLCHAIN=1.100.1.
+Allowlista: jak dotąd oraz src-tauri/src/gpu3d/build_ghost.rs, mod.rs, runtime.rs, scene.rs w zakresie punktów 1-6 i pliki wchodzące samym scaleniem.
+To przedostatnia runda (limit 5): przed oddaniem uruchom pełne gpu3d --lib i clippy na ostatecznym commicie.
+Stopka commita dokładnie jak w poleceniu roli, bez nazwy modelu.
