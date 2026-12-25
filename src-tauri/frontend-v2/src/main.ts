@@ -165,6 +165,7 @@ async function boot(): Promise<void> {
   } as unknown as StaticCatalogDto);
   // After the catalog: a module of the panel reads it when it is evaluated (`ui/leaderPortraits.ts`).
   const { createDiploListPanel } = await import('./controller/diploListMount.ts');
+  const { createCityListPanel } = await import('./controller/cityListMount.ts');
   const shell = node('section');
   shell.style.cssText = 'display:flex;flex-direction:column;gap:12px;padding:24px;min-width:320px;';
   // Ekran startowy jest `inert`, gdy otwarty jest kreator (nakładka zasłania przełącznik; Tab wraca pod spód).
@@ -310,6 +311,17 @@ async function boot(): Promise<void> {
     camera: cameraFocus,
     changed: () => focusPanels.redrawToolbar(),
   });
+  // The list of the player's cities (web `createCityListHud`, `main.ts:26530`); its medallion is in `cameraFocusPanels.ts`.
+  const cityList = createCityListPanel({
+    send: (command) => controller.send(command),
+    sessionGeneration: () => activeGeneration,
+    renderSession,
+    openCity: (cityId) => {
+      focusPanels.hideLists();
+      cityPanelHost.open(cityId);
+    },
+    changed: () => focusPanels.redrawToolbar(),
+  });
   const focusPanels = createCameraFocusPanels({
     camera: cameraFocus,
     mapUi,
@@ -319,7 +331,9 @@ async function boot(): Promise<void> {
     isTurnEnding: () => endTurn.busy,
     isCityPickOpen: () => cityPick.active || siegeEnd.active || cityPanelHost.active,
     closeCityPanel: () => cityPanelHost.close(false),
+    isCityPanelOpen: () => cityPanelHost.active,
     diploList,
+    cityList,
   });
 
   let flow: typeof import('./ui/newGameFlow') | null = null;
@@ -411,6 +425,7 @@ async function boot(): Promise<void> {
       if (panelsDue) {
         cityPanelHost.refresh();
         diploList.refresh();
+        cityList.refresh();
       }
       panelsDue = false;
     },
@@ -458,6 +473,7 @@ async function boot(): Promise<void> {
       keepViewState(document.querySelector<HTMLElement>('.civ-army-list-hud'), () => focusPanels.redraw());
       cityPanelHost.redraw();
       diploList.redraw();
+      cityList.redraw();
     };
     result.append(settingsPanel.element);
     append('p', () => t('session-id', { id: String(state.sessionId) }));
@@ -516,6 +532,7 @@ async function boot(): Promise<void> {
         cityAttack.close(); // `prepareSessionForLoad`, `:9790`
         cityPanelHost.close(false); // `:9704`
         diploList.drop();
+        cityList.drop();
         siegeEnd.drop();
         presentSession(outcome.state, outcome.rendered, 'session-notice-loaded');
       },
@@ -635,6 +652,7 @@ async function boot(): Promise<void> {
     mapState.presented();
     cityPanelHost.refresh();
     diploList.refresh();
+    cityList.refresh();
   };
 
   /** Closes the wizard. A failing `hideNewGameFlow` leaves the overlay visible, so it is hidden directly. */
@@ -659,6 +677,7 @@ async function boot(): Promise<void> {
     cityAttack.close();
     cityPanelHost.close(false);
     diploList.drop();
+    cityList.drop();
     siegeEnd.drop();
     focusPanels.unmount();
     const screen = createNewGameErrorScreen(document, {
@@ -733,6 +752,7 @@ async function boot(): Promise<void> {
             cityAttack.close();
             cityPanelHost.close(false);
             diploList.drop();
+            cityList.drop();
             siegeEnd.drop();
             closeWizard();
             presentSession(state, rendered);

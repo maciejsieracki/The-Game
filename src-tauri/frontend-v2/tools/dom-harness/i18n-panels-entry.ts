@@ -248,7 +248,7 @@ export const scenes: Scene[] = [
     id: 'city-list',
     group: 'lista miast (HUD)',
     module: 'ui/cityListHud.ts (createCityListHud)',
-    appWiring: [],
+    appWiring: ['lang-subscribe', 'lang-session-view', 'city-list-redraw'],
     mount() {
       const api = createCityListHud({ getCities: () => CITIES, onSelectCity: noop });
       api.show();

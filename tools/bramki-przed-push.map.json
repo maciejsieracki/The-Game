@@ -165,6 +165,20 @@
       "cargo": true,
       "polecenia": [["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]]
     },
+    "view-model-testy": {
+      "opis": "Testy view-modelu: cargo test --locked --all-targets --no-fail-fast (rust-lint.yml, job view-model-tests; pomiar 10,7 s real na zimnym targecie, 160 testow)",
+      "szybka": true,
+      "katalog": "rust-port/view-model",
+      "cargo": true,
+      "polecenia": [["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]]
+    },
+    "client-testy": {
+      "opis": "Testy klienta (w tym bridge.rs przez #[path] w szesciu binarkach): cargo test --locked --all-targets --no-fail-fast (rust-lint.yml, job client-tests; dlugie: pomiar 11 min 20 s real, 293 testy)",
+      "szybka": false,
+      "katalog": "rust-port/client",
+      "cargo": true,
+      "polecenia": [["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]]
+    },
     "view-model-clippy": {
       "opis": "fmt i clippy -D warnings view-model (rust-lint.yml)",
       "szybka": false,
@@ -385,10 +399,10 @@
       "bramki": ["bridge-contract-engine", "engine-clippy", "engine-testy"]
     },
     "rust-port/view-model": {
-      "bramki": ["view-model-clippy"]
+      "bramki": ["view-model-clippy", "view-model-testy"]
     },
     "rust-port/client": {
-      "bramki": ["client-clippy"]
+      "bramki": ["client-clippy", "client-testy"]
     },
     "rust-port/i18n": {
       "bramki": ["i18n-clippy", "i18n-testy"]
@@ -476,7 +490,7 @@
       }
     },
     "rust-lint.yml": {
-      "lokalne": ["view-model-clippy", "client-clippy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage", "apt-install-test"]
+      "lokalne": ["view-model-clippy", "view-model-testy", "client-clippy", "client-testy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage", "apt-install-test"]
     },
     "rust-renderer.yml": {
       "lokalne": ["renderer-clippy", "renderer-testy", "apt-install-test", "rust-testy-po-lint"],
