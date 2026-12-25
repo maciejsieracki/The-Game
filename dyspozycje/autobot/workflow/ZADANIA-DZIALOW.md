@@ -173,6 +173,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 87. NOWA-JEDNOSTKA-KAMERA — [OPUS/low] po wyprodukowaniu jednostki okno 3D zaznacza ją i przenosi do niej kamerę bez zmiany zoomu jak web (pin 07d2fbd72, gra/src/main.ts:14985-15000). ⏸ W KOLEJCE
 88. DZWIEK-WODY-KAMERA — [OPUS/low] odgłosy rzeki i morza zależą od tego, ile wody widzi kamera okna 3D (próbka co 0,5 s), jak web (pin 07d2fbd72, gra/src/main.ts:44310-44319 computeWaterView, setAmbienceWaterView); razem z odtwarzaczem dźwięku z poz. 81 (w miejsce poz. 80). ⏸ W KOLEJCE
 89. WINDOWS-KLIK-PRZEZ-PANELE — [OPUS/low] po poz. 52 węzeł B: na Windows klik w panele „mur” i „siły” trafia do bitwy jak web (pin 07d2fbd72, gra/src/battle/siegeHud1E.ts:109, :167 pointer-events: none), a panele pozostają widoczne (SetWindowRgn wycina też obraz, więc obszar widoczny i obszar kliku muszą być osobne); kryterium: test jednostkowy, że panele z pointer-events: none nie wchodzą do obszaru kliku; potwierdzenie na Windows w próbie właściciela (Q25), nie blokuje (z D2-52B). ⏸ W KOLEJCE
+90. TEST-BLAD-NOWEJ-GRY-PAMIEC — [HAIKU/high] niski priorytet, po poz. 65+66: src-tauri/frontend-v2/src/main.newgame-error.test.mjs przechodzi przy domyślnym limicie sterty Node 2 GB (dziś przerywa się po 18 z 21 testów); zwalnianie pamięci między przypadkami, pomiar szczytu przed i po, bez usuwania przypadków (z D2-35+56 r3). ⏸ W KOLEJCE
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
