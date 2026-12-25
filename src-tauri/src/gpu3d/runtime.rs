@@ -1309,8 +1309,8 @@ fn panels_event(siege: &mut SiegeLead) -> Option<MainEvent> {
 pub(super) struct LastEvents<'a> {
     world: &'a mut World,
     /// The engine with the battle the loop runs.
-    pub(super) engine: Option<SharedEngine>,
-    pub(super) failed: bool,
+    engine: Option<SharedEngine>,
+    failed: bool,
     to_main: &'a dyn Fn(MainEvent) -> bool,
 }
 
@@ -1322,6 +1322,23 @@ impl<'a> LastEvents<'a> {
             failed: false,
             to_main,
         }
+    }
+
+    /// The world of the loop that also runs the siege battles of `engine`.
+    pub(super) fn of_loop(
+        world: &'a mut World,
+        engine: &SharedEngine,
+        to_main: &'a dyn Fn(MainEvent) -> bool,
+    ) -> Self {
+        let mut last = Self::new(world, to_main);
+        last.engine = Some(Arc::clone(engine));
+        last
+    }
+
+    /// The 3D view cannot go on (`why`): its open battle ends in the engine.
+    pub(super) fn give_up(mut self, why: String) -> Result<(), String> {
+        self.failed = true;
+        Err(why)
     }
 }
 
@@ -1458,8 +1475,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
             .map(|s| s.build_mode.clone())
             .unwrap_or_default(),
     };
-    let mut world = LastEvents::new(&mut world, &to_main);
-    world.engine = Some(Arc::clone(&engine));
+    let mut world = LastEvents::of_loop(&mut world, &engine, &to_main);
     let mut battle_signal = BattleSignal::new(battle_to_main);
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
@@ -1498,10 +1514,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
                     gpu = Some(*new);
                 }
                 Recovered::Closed => break 'frames,
-                Recovered::GaveUp(why) => {
-                    world.failed = true;
-                    return Err(why);
-                }
+                Recovered::GaveUp(why) => return world.give_up(why),
             }
         }
         let Some(Gpu {
@@ -1619,19 +1632,19 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
                         autopilot_frames += 1;
                     }
                 }
-                PresentOutcome::Skipped(why) => {
+                PresentOutcome::Skipped(_) | PresentOutcome::Lost => {
                     with_stats(&stats, |s| {
                         s.frames_skipped += 1;
-                        if s.frames_skipped <= 5 && watch.lost(&ctx.device).is_none() {
-                            log_line(&format!("present skipped: {why}"));
+                        if let Some(line) = outcome.skip_line(s.frames_skipped) {
+                            if watch.lost(&ctx.device).is_none() {
+                                log_line(&line);
+                            }
                         }
                     });
                 }
             }
         }
-        failure = watch
-            .lost(&ctx.device)
-            .or_else(|| presenter.lost().map(str::to_owned));
+        failure = watch.failure(&ctx.device, presenter.lost());
         if failure.is_some() {
             continue;
         }

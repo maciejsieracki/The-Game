@@ -102,6 +102,13 @@ impl DeviceWatch {
         let _ = device.poll(wgpu::PollType::Poll);
         self.slot().clone()
     }
+
+    /// The check after each frame: why the loop needs a new GPU, because of
+    /// `device` or of its `surface` (`Presenter::lost`).
+    #[must_use]
+    pub fn failure(&self, device: &wgpu::Device, surface: Option<&str>) -> Option<String> {
+        self.lost(device).or_else(|| surface.map(str::to_owned))
+    }
 }
 
 /// wgpu writes an error as a tree of lines; the log gets one line.
@@ -434,7 +441,7 @@ mod tests {
         fn picture(&mut self) -> RgbaImage {
             self.draw();
             let gpu = self.gpu.as_ref().expect("GPU");
-            assert_eq!(gpu.watch.lost(&gpu.ctx.device), None);
+            assert_eq!(gpu.watch.failure(&gpu.ctx.device, None), None);
             test_displayed(&gpu.ctx, &gpu.out.window)
         }
 
@@ -445,8 +452,11 @@ mod tests {
             gpu.ctx.device.destroy();
             self.draw();
             let gpu = self.gpu.as_ref().expect("GPU");
-            let why = gpu.watch.lost(&gpu.ctx.device).expect("loss noticed");
+            let why = gpu.watch.failure(&gpu.ctx.device, None);
+            let why = why.expect("loss noticed");
             assert_eq!(why, "device lost (Destroyed)");
+            let both = gpu.watch.failure(&gpu.ctx.device, Some("surface lost"));
+            assert_eq!(both.as_ref(), Some(&why), "the device is the cause");
             why
         }
 
@@ -578,6 +588,8 @@ mod tests {
             return;
         };
         assert_eq!(gpu.watch.lost(&gpu.ctx.device), None);
+        let surface = gpu.watch.failure(&gpu.ctx.device, Some("surface lost"));
+        assert_eq!(surface.as_deref(), Some("surface lost"));
         let side = gpu.ctx.device.limits().max_texture_dimension_2d + 1;
         drop(test_window(&gpu.ctx, FORMAT, (side, 1)));
         let why = gpu.watch.lost(&gpu.ctx.device).expect("noticed");
@@ -692,10 +704,8 @@ mod tests {
             sent.lock().expect("sent").push(event);
             true
         };
-        let mut last = LastEvents::new(&mut w.world, &to_main);
-        last.engine = Some(Arc::clone(&w.engine));
-        last.failed = true;
-        drop(last);
+        let last = LastEvents::of_loop(&mut w.world, &w.engine, &to_main);
+        assert_eq!(last.give_up("no card".into()), Err("no card".to_owned()));
         assert!(!test_battle(&mut w.world).is_open());
         assert_eq!(end_siege(&w.engine), None, "the engine keeps the battle");
         assert!(w.game() == before, "an aborted battle changes nothing");
@@ -705,5 +715,34 @@ mod tests {
         assert!(sent.contains(&MainEvent::BattlePanels(None)));
         let open = |e: &MainEvent| matches!(e, MainEvent::SiegeEnd(ToMain::Open { .. }));
         assert!(!sent.iter().any(open));
+    }
+
+    /// `thread_main` needs a surface, so no test runs it: that it uses the
+    /// parts tested above is read from its source.
+    #[test]
+    fn the_render_loop_uses_the_recovery() {
+        let source = include_str!("runtime.rs").replace("\r\n", "\n");
+        let body = |head: &str| {
+            let from = source.split(head).nth(1).expect("function");
+            let body = from.split("\n}\n").next().expect("body");
+            body.split_whitespace().collect::<Vec<_>>().join(" ")
+        };
+        let run = body("\nfn thread_main(");
+        for part in [
+            "let mut world = LastEvents::of_loop(&mut world, &engine, &to_main);",
+            "'frames: loop { if let Some(why) = failure.take() {",
+            "let recovered = recovery::recover( &why,",
+            "Recovered::GaveUp(why) => return world.give_up(why),",
+            "failure = watch.failure(&ctx.device, presenter.lost()); \
+             if failure.is_some() { continue; }",
+            "if let Some(line) = outcome.skip_line(s.frames_skipped)",
+        ] {
+            assert_eq!(run.matches(part).count(), 1, "{part}");
+        }
+        // Set only by opening the first GPU and by the check of the frame.
+        assert_eq!(run.matches("failure = ").count(), 1);
+        assert_eq!(run.matches("failure) = match open_gpu(").count(), 1);
+        let spawn = body("\npub fn spawn(");
+        assert!(spawn.contains("run_guarded(&stats, on_failed, || thread_main(args))"));
     }
 }

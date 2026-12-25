@@ -193,6 +193,19 @@ struct PendingStart {
 }
 
 impl Gpu3dHandle {
+    /// The render thread gave up: [`is_available`] says no from now on.
+    fn fail(&self, reason: &str) {
+        if let Ok(mut slot) = self.surface.lock() {
+            slot.phase.fail(reason.to_owned());
+        }
+    }
+
+    fn is_available(&self) -> bool {
+        self.surface
+            .lock()
+            .is_ok_and(|slot| slot.phase.is_available())
+    }
+
     /// Sends a command to the render thread (ignored when it already ended).
     pub fn send(&self, cmd: LoopCmd) {
         if let Ok(tx) = self.tx.lock() {
@@ -328,9 +341,7 @@ fn thread_failed<R: Runtime>(app: &AppHandle<R>, reason: String) {
     let main = app.clone();
     let posted = app.run_on_main_thread(move || {
         if let Some(handle) = main.try_state::<Gpu3dHandle>() {
-            if let Ok(mut slot) = handle.surface.lock() {
-                slot.phase.fail(reason.clone());
-            }
+            handle.fail(&reason);
         }
         if let Some(window) = main.get_webview_window(WINDOW_LABEL) {
             switch_to_2d(&window, Some(&reason));
@@ -646,12 +657,9 @@ pub fn parse_input(sender: &str, input: serde_json::Value) -> Result<WindowInput
 /// Whether the separate 3D window works (loop running, window alive).
 #[must_use]
 pub fn is_available<R: Runtime>(app: &AppHandle<R>) -> bool {
-    let phase_ok = app.try_state::<Gpu3dHandle>().is_some_and(|h| {
-        h.surface
-            .lock()
-            .map(|slot| slot.phase.is_available())
-            .unwrap_or(false)
-    });
+    let phase_ok = app
+        .try_state::<Gpu3dHandle>()
+        .is_some_and(|h| h.is_available());
     phase_ok && app.get_webview_window(WINDOW_LABEL).is_some()
 }
 
@@ -1056,6 +1064,43 @@ mod tests {
         let closed = "api.prevent_close();\n            switch_to_2d(window, None);";
         assert!(code.contains(closed));
         assert!(!code.contains("write_map_view(&"));
+    }
+
+    /// `main` must not offer a 3D view without a render thread.
+    #[test]
+    fn a_failed_render_thread_ends_the_3d_view_of_the_session() {
+        let handle = Gpu3dHandle {
+            tx: Mutex::new(mpsc::channel().0),
+            join: Mutex::new(None),
+            stats: Arc::default(),
+            surface: Mutex::new(SurfaceSlot {
+                phase: SurfacePhase::Ready,
+                start: None,
+            }),
+        };
+        assert!(handle.is_available());
+        handle.fail("device lost");
+        assert!(!handle.is_available());
+        // The way from the thread to the handle needs a running app.
+        let source = include_str!("mod.rs").replace("\r\n", "\n");
+        let body = |head: &str| {
+            let from = source.split(head).nth(1).expect("function");
+            let body = from.split("\n}\n").next().expect("body");
+            body.split_whitespace().collect::<Vec<_>>().join(" ")
+        };
+        let failed = body("\nfn thread_failed<");
+        let told =
+            "if let Some(handle) = main.try_state::<Gpu3dHandle>() { handle.fail(&reason); }";
+        assert!(failed.contains(told), "{failed}");
+        let asked = body("\npub fn is_available<");
+        assert!(asked.contains(".is_some_and(|h| h.is_available())"));
+        let start = body("\nfn create_and_spawn<");
+        for part in [
+            "renew: Box::new(move || renew_surface(&renew_app, label)),",
+            "on_failed: Box::new(move |reason| thread_failed(&failed_app, reason)),",
+        ] {
+            assert!(start.contains(part), "{part}");
+        }
     }
 
     /// World step of one web frame at `dist`: `keyPanSpeed * (dist / 30)`
