@@ -1,0 +1,5 @@
+# DOPISEK DO DISPATCHU r2 (dział D3, 2026-12-25 07:10 UTC)
+Operator rundy 2 został zatrzymany o 06:38 UTC przez dział D3 (pilna poprawka CI innego tematu), a nie z powodu wady. Runda trwa dalej, numer bez zmian.
+Stan zastany: d69ac3047 (scalenie z 3985e1714) i 89c225256 (komentarze i nazwy testów po angielsku, pomiar z trybem budowy), drzewo czyste. W scratchpadzie: odsw-bench-przed i odsw-bench-po, odpowiedzi odsw-out-przed i odsw-out-po, logi odsw-pom2-*.log i odsw-late-*.log, skrypty odsw-kolejka.sh, odsw-mut3.py, odsw-gates2.sh. Bramki i mutacje zostały przerwane sygnałem 15: ich logi nie są wynikiem i trzeba je powtórzyć. Katalogi cargo usunięto.
+Dodatkowo: na koniec, po porównaniu bajtów i pomiarach, dołącz a345804ac (ta sama wspólna gałąź z wip 38e8e9e92; lib.rs zyskał save_slots i zmiany D2 w gpu3d), tests/suites generatorem, i dopiero na tym drzewie uruchom komplet bramek oraz test odswiezanie_*.
+Nie zostawiaj pomiarów ani skryptów w tle po zakończeniu pracy. Stany „późne” PRZED trwają ok. 50 s na ramkę; jedna para wystarczy.
