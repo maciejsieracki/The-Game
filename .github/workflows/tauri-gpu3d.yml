@@ -46,6 +46,21 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
 # overhead 78 s. The same method puts the base at 318 tests at about 27.9 min.
 # Timeout 30 min stays (slack about 14 min predicted) until the first CI run
 # on this code is read with gh api; a lower limit is a threshold decision.
+#
+# Variants considered for the goal (at least 10 min of slack):
+#   (a) split the tests into 2 processes or 2 jobs. NOT measured, NOT used.
+#       The chosen config already predicts about 15.6 min, so the split is not
+#       needed for the goal. PREDICTED only, if it were ever needed: 2 jobs,
+#       each with its own cold build (about 399 s) and half the tests (about
+#       230 s), would take about 11.8 min wall clock, at about twice the
+#       compile CPU time. 2 test processes inside one job were not run on
+#       lavapipe: rust-renderer.yml records SIGSEGV for parallel tests in one
+#       process, and separate processes are unverified. (a) is the next
+#       candidate only if the first CI run on this code leaves less than 10
+#       min of slack.
+#   (b) no debuginfo: part of the chosen config above; its effect alone was
+#       not measured.
+#   (d) other cheap options: none defined, so this item is empty.
 
 "on":
   pull_request:
