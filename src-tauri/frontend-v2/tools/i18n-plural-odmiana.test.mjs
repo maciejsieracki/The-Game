@@ -418,7 +418,7 @@ const PORT_ONLY_K3 = {
   },
 };
 
-test('K3: zapis liczby bez zmian dla 56 kluczy: 1000, 12345 i 1.5 — napis liczby przed (web) i po (port) jest identyczny', () => {
+test('K3: zapis liczby bez zmian dla 57 kluczy: 1000, 12345 i 1.5 — napis liczby przed (web) i po (port) jest identyczny', () => {
   for (const row of ROWS) {
     // "przed": the web text of the key (webValue) where the key has a plural entry; otherwise the hand-typed text.
     const web = DIVERGENCE.entries.find((e) => e.key === row.key && e.kind === 'plural');

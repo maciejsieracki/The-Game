@@ -4,5 +4,5 @@
   "en:k08e-karty-b-tur-y-na-reakcje": "Odmiana w nawiasie „turn(s)” (liczba mnoga w angielskim tekście), nie wywołanie funkcji.",
   "en:opl-tur-y-na-reakcje": "Odmiana w nawiasie „turn(s)” (liczba mnoga w angielskim tekście), nie wywołanie funkcji.",
   "en:k07b-p1-pierscien-e": "Odmiana w nawiasie „ring(s)” (liczba mnoga w angielskim tekście), nie wywołanie funkcji.",
-  "en:cac-garrison-units": "Odmiana w nawiasie „unit(s)” (liczba mnoga w angielskim tekście, jak „civ(s)” w ng-epoch-civ-count), nie wywołanie funkcji; wzorzec „call” łapie nawias."
+  "en:cac-garrison-units": "Odmiana w nawiasie „unit(s)” (liczba mnoga w angielskim tekście), nie wywołanie funkcji; wzorzec „call” łapie nawias. Uzasadnienie „(s)” zamiast selektora: klucz nie dostaje liczby jako argumentu (`{\"\"}` to pusty literał), liczba jest sklejana poza kluczem w src-tauri/frontend-v2/src/ui/cityAttackChoice.ts:183 (`t('cac-garrison-count') + String(city.garnizon) + t('cac-garrison-units')`), więc selektor plural nie miałby zmiennej do wyboru formy."
 }

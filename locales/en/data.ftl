@@ -41,9 +41,9 @@ data-setting-game_speed-label = Game speed
 data-setting-game_speed-opt-standardowa = Standard
 data-setting-game_speed-opt-szybka = Fast
 data-setting-game_speed-opt-dluga = Long
-data-setting-game_speed-desc-standardowa = 2× research cost (slower science progress)
+data-setting-game_speed-desc-standardowa = 2× science cost (slower science progress)
 data-setting-game_speed-desc-szybka = Costs from the panel — fast pace
-data-setting-game_speed-desc-dluga = 4× research cost (longest game)
+data-setting-game_speed-desc-dluga = 4× science cost (longest game)
 
 data-setting-city_states_count-label = City-states
 

@@ -530,7 +530,7 @@ k08e-magazyn-1-obywatel-osobnaobywatela = (1 citizen = { $osobNaObywatela })
 k08e-magazyn-produkcja = Production
 k08e-magazyn-uprawa-i-hodowla-w = Farming and husbandry in this city (gross)
 k08e-magazyn-racje = Rations
-k08e-magazyn-koszt-wyzywienia-przy-poziomie = Food cost at level
+k08e-magazyn-koszt-wyzywienia-przy-poziomie = Ration cost at level
 k08e-magazyn-bilans = Balance
 k08e-magazyn-produkcja-racje-bilans-lokalny = Production − rations = local balance · already includes auto-correction to the Granary limit (Food supply { $bilansDisplayLev } instead of the set { $poziomRacji })
 k08e-magazyn-produkcja-racje-bilans-lokalny-2 = Production − rations = local balance
