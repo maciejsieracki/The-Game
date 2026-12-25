@@ -345,3 +345,221 @@ test('markdown: a pipe in a ROI label is escaped so the table keeps its columns'
     assert.match(markdown, /\| a\\\|b \| 0\.9700 \|/);
   });
 });
+
+// Trend against the last green run (R-CLAUDE-D5-WEB-COMPARE-TREND-20261225). The baseline is the small artifact of
+// that run: info.json plus <quality>/<scene>/metrics.json.
+const BASE_INFO = { runId: '51670077299', headSha: 'b0c0a948b74bd970bf192908c0310c2db1d75456' };
+const GREEN = () => ({ terrain: metrics(), rivers: metrics(), fog: metrics() });
+const trendWarnings = (warnings) => warnings.filter((w) => w.startsWith('trend'));
+
+/** Baseline layout: info.json, then <quality>/<scene>/metrics.json; a string value is raw file text. */
+function writeBaseline(dir, results, info = BASE_INFO) {
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(path.join(dir, 'info.json'), JSON.stringify(info));
+  for (const [quality, scenes] of Object.entries(results)) {
+    for (const [scene, value] of Object.entries(scenes)) {
+      const sceneDir = path.join(dir, quality, scene);
+      mkdirSync(sceneDir, { recursive: true });
+      writeFileSync(path.join(sceneDir, 'metrics.json'), typeof value === 'string' ? value : JSON.stringify(value));
+    }
+  }
+}
+
+test('trend: no change against the last green run: nothing listed, no trend warning, verdict GREEN', () => {
+  withTree(({ dir, target, source, workflow }) => {
+    writeResults(target, { medium: GREEN(), high: GREEN() });
+    writeBaseline(path.join(dir, 'baseline'), { medium: GREEN(), high: GREEN() });
+    const { markdown, warnings, verdict } = summarize({ target, source, workflow, baseline: path.join(dir, 'baseline') });
+    assert.equal(verdict, 'GREEN');
+    assert.match(markdown, /^Baseline: run 51670077299, commit b0c0a948b74b \(last green run of the wip branch\)\./m);
+    assert.match(markdown, /None of the 6 compared scenes is worse beyond the thresholds\./);
+    assert.deepEqual(trendWarnings(warnings), []);
+  });
+});
+
+test('trend: a scene whose SSIM dropped by 0.02 is listed with was, now and difference; one trend warning; verdict unchanged', () => {
+  withTree(({ dir, target, source, workflow }) => {
+    writeResults(target, { medium: { ...GREEN(), terrain: metrics({ masked: { mae: 0.9, badPct: 0.7, ssim: 0.94 } }) }, high: GREEN() });
+    writeBaseline(path.join(dir, 'baseline'), { medium: GREEN(), high: GREEN() });
+    const { markdown, warnings, verdict } = summarize({ target, source, workflow, baseline: path.join(dir, 'baseline') });
+    assert.equal(verdict, 'GREEN');
+    assert.match(markdown, /^\| `medium\/terrain` \| scene \| SSIM \| 0\.9600 \| 0\.9400 \| -0\.0200 \|$/m);
+    const trend = trendWarnings(warnings);
+    assert.equal(trend.length, 1, warnings.join('\n'));
+    assert.match(trend[0], /^trend: 1 value\(s\) in 1 scene\(s\) worse than the last green run \(run 51670077299, commit b0c0a948b74b\)/);
+  });
+});
+
+test('trend: one ROI worse while its scene is unchanged: the ROI is listed, the scene is not', () => {
+  withTree(({ dir, target, source, workflow }) => {
+    const rivers = metrics({
+      roi: [
+        { label: 'city@12,13', masked: { mae: 1, badPct: 1, ssim: 0.9812 }, pass: true },
+        { label: 'unit@15,7', masked: { mae: 2, badPct: 2, ssim: 0.95 }, pass: true },
+      ],
+    });
+    writeResults(target, { medium: { ...GREEN(), rivers }, high: GREEN() });
+    writeBaseline(path.join(dir, 'baseline'), { medium: GREEN(), high: GREEN() });
+    const { markdown, warnings, verdict } = summarize({ target, source, workflow, baseline: path.join(dir, 'baseline') });
+    assert.equal(verdict, 'GREEN');
+    assert.match(markdown, /^\| `medium\/rivers` \| ROI unit@15,7 \| SSIM \| 0\.9674 \| 0\.9500 \| -0\.0174 \|$/m);
+    assert.doesNotMatch(markdown, /^\| `medium\/rivers` \| scene \|/m);
+    assert.equal(trendWarnings(warnings).length, 1);
+  });
+});
+
+test('trend: a MAE rise of 0.10 is listed in the MAE column; SSIM unchanged', () => {
+  withTree(({ dir, target, source, workflow }) => {
+    writeResults(target, { medium: { ...GREEN(), fog: metrics({ masked: { mae: 1.0, badPct: 0.7, ssim: 0.96 } }) }, high: GREEN() });
+    writeBaseline(path.join(dir, 'baseline'), { medium: GREEN(), high: GREEN() });
+    const { markdown } = summarize({ target, source, workflow, baseline: path.join(dir, 'baseline') });
+    assert.match(markdown, /^\| `medium\/fog` \| scene \| MAE \| 0\.90 \| 1\.00 \| \+0\.10 \|$/m);
+    assert.doesNotMatch(markdown, /^\| `medium\/fog` \| scene \| SSIM/m);
+  });
+});
+
+test('trend: improvements and changes below the thresholds are not listed; no trend warning', () => {
+  withTree(({ dir, target, source, workflow }) => {
+    const small = { terrain: metrics({ masked: { mae: 0.91, badPct: 0.7, ssim: 0.9595 } }), rivers: metrics({ masked: { mae: 0.5, badPct: 0.4, ssim: 0.99 } }), fog: metrics() };
+    writeResults(target, { medium: small, high: GREEN() });
+    writeBaseline(path.join(dir, 'baseline'), { medium: GREEN(), high: GREEN() });
+    const { markdown, warnings } = summarize({ target, source, workflow, baseline: path.join(dir, 'baseline') });
+    assert.match(markdown, /None of the 6 compared scenes is worse beyond the thresholds\./);
+    assert.doesNotMatch(markdown, /^\| `medium\/(terrain|rivers)` \| (scene|ROI)/m);
+    assert.deepEqual(trendWarnings(warnings), []);
+  });
+});
+
+test('trend: a scene without a baseline is named apart and not compared', () => {
+  withTree(({ dir, target, source, workflow }) => {
+    writeResults(target, { medium: GREEN(), high: GREEN() });
+    writeBaseline(path.join(dir, 'baseline'), {
+      medium: { terrain: metrics(), rivers: metrics() },
+      high: { terrain: metrics(), rivers: metrics() },
+    });
+    const { markdown, warnings } = summarize({ target, source, workflow, baseline: path.join(dir, 'baseline') });
+    assert.match(markdown, /New scenes without a baseline \(not compared\): medium\/fog, high\/fog/);
+    assert.match(markdown, /None of the 4 compared scenes is worse beyond the thresholds\./);
+    assert.deepEqual(trendWarnings(warnings), []);
+  });
+});
+
+test('trend: no baseline is one sentence with the reason, never "none worse" and never a trend warning', () => {
+  withTree(({ dir, target, source, workflow }) => {
+    writeResults(target, { medium: GREEN(), high: GREEN() });
+    const broken = path.join(dir, 'broken');
+    mkdirSync(broken, { recursive: true });
+    writeFileSync(path.join(broken, 'info.json'), '{"runId": ');
+    const expired = path.join(dir, 'expired');
+    mkdirSync(expired, { recursive: true });
+    writeFileSync(path.join(expired, 'reason.txt'), 'download failed: HTTP 404\n');
+    const cases = [
+      [undefined, 'no baseline directory given'],
+      [path.join(dir, 'absent'), 'baseline artifact not found'],
+      [expired, 'download failed: HTTP 404'],
+      [broken, 'baseline info.json is not readable JSON'],
+    ];
+    for (const [baseline, reason] of cases) {
+      const { markdown, warnings } = summarize({ target, source, workflow, baseline });
+      assert.ok(markdown.includes(`No baseline: ${reason}. Nothing is compared with the last green run.`), `${reason}\n${markdown}`);
+      assert.doesNotMatch(markdown, /None of the|no regressions/);
+      assert.deepEqual(trendWarnings(warnings), []);
+    }
+  });
+});
+
+test('trend: an unreadable baseline scene is named and not compared; its current row is still shown', () => {
+  withTree(({ dir, target, source, workflow }) => {
+    writeResults(target, { medium: { ...GREEN(), terrain: metrics({ masked: { mae: 0.9, badPct: 0.7, ssim: 0.94 } }) }, high: GREEN() });
+    writeBaseline(path.join(dir, 'baseline'), { medium: { terrain: '{"masked": ', rivers: metrics(), fog: metrics() }, high: GREEN() });
+    const { markdown, warnings } = summarize({ target, source, workflow, baseline: path.join(dir, 'baseline') });
+    assert.match(markdown, /Baseline unreadable \(not compared\): medium\/terrain \(metrics\.json is not readable JSON\)/);
+    assert.match(markdown, /None of the 5 compared scenes is worse beyond the thresholds\./);
+    assert.doesNotMatch(markdown, /^\| `medium\/terrain` \| (scene|ROI)/m);
+    assert.ok(warnings.includes('trend: baseline unreadable for 1 scene(s): not compared'), warnings.join('\n'));
+  });
+});
+
+test('CLI: --baseline with a worse scene exits 0 (the job result is unchanged) and prints one trend warning', () => {
+  withTree(({ dir, target, source, workflow }) => {
+    writeResults(target, { medium: { ...GREEN(), terrain: metrics({ masked: { mae: 0.9, badPct: 0.7, ssim: 0.94 } }) }, high: GREEN() });
+    writeBaseline(path.join(dir, 'baseline'), { medium: GREEN(), high: GREEN() });
+    const summaryFile = path.join(dir, 'step-summary.md');
+    writeFileSync(summaryFile, '');
+    const run = spawnSync(process.execPath, [SCRIPT, '--target', target, '--source', source, '--workflow', workflow, '--baseline', path.join(dir, 'baseline')], {
+      encoding: 'utf8',
+      env: { ...process.env, GITHUB_STEP_SUMMARY: summaryFile },
+    });
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(run.stdout.split('\n').filter((line) => line.startsWith('::warning::web-compare summary: trend: ')).length, 1);
+    assert.match(readFileSync(summaryFile, 'utf8'), /### Worse than the last green run/);
+    const usage = spawnSync(process.execPath, [SCRIPT, '--baseline'], { encoding: 'utf8' });
+    assert.equal(usage.status, 2);
+  });
+});
+
+test('trend: a baseline without any scene of this run says nothing was compared, never "none worse"', () => {
+  withTree(({ dir, target, source, workflow }) => {
+    writeResults(target, { medium: GREEN(), high: GREEN() });
+    writeBaseline(path.join(dir, 'baseline'), { medium: { other: metrics() } });
+    const { markdown, warnings } = summarize({ target, source, workflow, baseline: path.join(dir, 'baseline') });
+    assert.match(markdown, /Nothing was compared: no scene of this run has a counterpart in the baseline\./);
+    assert.doesNotMatch(markdown, /None of the/);
+    assert.deepEqual(trendWarnings(warnings), []);
+  });
+});
+
+test('trend: a value that is null now while the baseline has a number is listed as n/a, never "none worse"', () => {
+  withTree(({ dir, target, source, workflow }) => {
+    const terrain = metrics({ masked: { mae: 0.9, badPct: 0.7, ssim: null } });
+    const fog = metrics({ masked: { mae: null, badPct: 0.7, ssim: 0.96 } });
+    const rivers = metrics({
+      roi: [
+        { label: 'city@12,13', masked: { mae: 1, badPct: 1, ssim: null }, pass: true },
+        { label: 'unit@15,7', masked: { mae: 2, badPct: 2, ssim: 0.9674 }, pass: true },
+      ],
+    });
+    writeResults(target, { medium: { ...GREEN(), terrain, fog, rivers }, high: GREEN() });
+    writeBaseline(path.join(dir, 'baseline'), { medium: GREEN(), high: GREEN() });
+    const { markdown, warnings, verdict } = summarize({ target, source, workflow, baseline: path.join(dir, 'baseline') });
+    assert.equal(verdict, 'GREEN');
+    assert.match(markdown, /^\| `medium\/terrain` \| scene \| SSIM \| 0\.9600 \| n\/a \| n\/a \|$/m);
+    assert.match(markdown, /^\| `medium\/fog` \| scene \| MAE \| 0\.90 \| n\/a \| n\/a \|$/m);
+    assert.match(markdown, /^\| `medium\/rivers` \| ROI city@12,13 \| SSIM \| 0\.9812 \| n\/a \| n\/a \|$/m);
+    assert.doesNotMatch(markdown, /None of the/);
+    assert.equal(trendWarnings(warnings).length, 1, warnings.join('\n'));
+  });
+});
+
+test('trend: a value the baseline did not have (null there) is not listed, even when it is a number now', () => {
+  withTree(({ dir, target, source, workflow }) => {
+    writeResults(target, { medium: GREEN(), high: GREEN() });
+    writeBaseline(path.join(dir, 'baseline'), {
+      medium: { terrain: metrics({ masked: { mae: null, badPct: 0.7, ssim: null } }), rivers: GREEN().rivers, fog: GREEN().fog },
+      high: GREEN(),
+    });
+    const { markdown, warnings } = summarize({ target, source, workflow, baseline: path.join(dir, 'baseline') });
+    assert.match(markdown, /None of the 6 compared scenes is worse beyond the thresholds\./);
+    assert.doesNotMatch(markdown, /^\| `medium\/terrain` \| (scene|ROI)/m);
+    assert.deepEqual(trendWarnings(warnings), []);
+  });
+});
+
+test('trend: a ROI without a counterpart in the baseline (its label moved) is named apart and not compared', () => {
+  withTree(({ dir, target, source, workflow }) => {
+    const rivers = metrics({
+      roi: [
+        { label: 'city@13,13', masked: { mae: 1, badPct: 1, ssim: 0.9812 }, pass: true },
+        { label: 'unit@15,7', masked: { mae: 2, badPct: 2, ssim: 0.9674 }, pass: true },
+      ],
+    });
+    writeResults(target, { medium: { ...GREEN(), rivers }, high: GREEN() });
+    writeBaseline(path.join(dir, 'baseline'), { medium: GREEN(), high: GREEN() });
+    const { markdown, warnings, verdict } = summarize({ target, source, workflow, baseline: path.join(dir, 'baseline') });
+    assert.equal(verdict, 'GREEN');
+    assert.match(markdown, /^New ROI without a baseline \(not compared\): medium\/rivers city@13,13$/m);
+    assert.match(markdown, /None of the 6 compared scenes is worse beyond the thresholds\./);
+    assert.doesNotMatch(markdown, /^\| `medium\/rivers` \| ROI city@13,13/m);
+    assert.deepEqual(trendWarnings(warnings), []);
+  });
+});
