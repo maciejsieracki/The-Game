@@ -56,10 +56,10 @@ data-setting-deals_end_turn_gate-desc-wylaczona = AI trade offers do not block t
 data-setting-player_epoch_war-label = Epoch war involving the player
 data-setting-player_epoch_war-opt-wlaczona = Enabled
 data-setting-player_epoch_war-opt-wylaczona = Disabled
-data-setting-player_epoch_war-desc-wlaczona = The player takes part in the epoch war (nearest civilization, even undiscovered)
+data-setting-player_epoch_war-desc-wlaczona = The player takes part in the epoch war (nearest civilisation, even undiscovered)
 data-setting-player_epoch_war-desc-wylaczona = The player is not a target of the epoch war (wars between AI only)
 
-data-setting-civ_types_count-label = Number of civilizations
+data-setting-civ_types_count-label = Number of civilisations
 
 data-setting-resources_density-label = Resources on the map
 data-setting-resources_density-opt-malo = Few

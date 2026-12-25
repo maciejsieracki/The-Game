@@ -28,8 +28,8 @@ bmhd-epoka = age
 bmhd-podglad-karty-cudu = Wonder card preview
 bmhd-podglad-karty = Card preview:
 bmhd-automatyzacja-ulepszen-terenu = Terrain improvement automation
-bmhd-z-puli-imperium-na = From the empire pool for automatic labor:
-bmhd-ile-ze-skumulowanej-puli = How much of the empire's accumulated Labor pool the terrain improvement automation may spend in one turn;
+bmhd-z-puli-imperium-na = From the empire pool for automatic labour:
+bmhd-ile-ze-skumulowanej-puli = How much of the empire's accumulated Labour pool the terrain improvement automation may spend in one turn;
 bmhd-reszta-puli-zostaje-na = the rest of the pool stays for manual work (improvements placed 🔨, wonders on the map, founding cities).
 bmhd-zakres-0-max-ulepszenia = Range 0–{ $MAX_ULEPSZENIA_P }% (its own, independent range for this field — it does NOT follow the { $MAX_PROCENT_PULI }% cap of the Labour split between buildings and the empire pool, which is set in the empire panel and in the city panel).
 bmhd-to-nie-jest-ten = This is NOT that split — it is only the spending rate of the automation itself.
@@ -39,22 +39,22 @@ bmhd-zywnosc-powstaje-tylko-na = food is produced only on tiles with citizens ({
     [one] tile waiting
    *[other] tiles waiting
   } for a citizen).
-bmhd-pracy = % of Labor
+bmhd-pracy = % of Labour
 bmhd-efekt-w-miescie = Effect in city:
 bmhd-wlasne = (own)
 bmhd-panstwo = (empire)
 bmhd-wlasne-ustawienia-tego-miasta = Own settings of this city
 bmhd-ustawienia-miasta-lokalny-spli = City settings — local split
-bmhd-lokalny-suwak-dotyczy-tylko = The local slider applies only to the selected city and does not change the global split of the empire's Labor pool.
+bmhd-lokalny-suwak-dotyczy-tylko = The local slider applies only to the selected city and does not change the global split of the empire's Labour pool.
 bmhd-z-puli-imperium-na-2 = From the empire pool for this city's automation:
-bmhd-lokalny-limit-tego-miasta = This city's local limit on how much of the empire's accumulated Labor pool the terrain improvement
+bmhd-lokalny-limit-tego-miasta = This city's local limit on how much of the empire's accumulated Labour pool the terrain improvement
 bmhd-imperium-reszta-zostaje-na = automation may spend; the rest stays for manual work. Range 0–{ $MAX_ULEPSZENIA_P }%
 bmhd-p-praca-ulepszenia-reczny = (its own, independent range for this field, also in “Individual” mode). This is NOT the Labour split between buildings and the empire pool.
 bmhd-reczny-w-tym-miescie = Manual in this city — the slider takes effect once an automation profile is chosen above.
 bmhd-ulepszenia-terenu = Terrain improvements
 bmhd-technologia = Technology: “{ $techLabel }”
 bmhd-zablokowane = Locked
-bmhd-za-malo-pracy-potrzeba = Not enough Labor: need { $kosztPraca } L, you have { $pracaPool } L
+bmhd-za-malo-pracy-potrzeba = Not enough Labour: need { $kosztPraca } L, you have { $pracaPool } L
 bmhd-podglad-karty-ulepszenia = Improvement card preview
 
 # src/ui/techDiscoveryNotice.ts
@@ -109,7 +109,7 @@ tdne-klikniecie-otwiera-karte-podgl-2 = Clicking opens the preview card. Choosin
 # src/ui/preBattle.ts
 pbe-szarza = Charge +
 pbe-zasieg-2-atk = Range 2 · Atk
-pbe-obrona = Defense
+pbe-obrona = Defence
 pbe-atak = Attack
 pbe-atakujacy = Attacker
 pbe-obronca = Defender
@@ -167,7 +167,7 @@ dnml-dar-pw-otwiera-sie = A PW gift opens in the basket — close this window an
 dnml-brak-technologii-do-sprzedazy = No technology to sell (the ENGINE provides the list).
 dnml-technologia = Technology
 dnml-cena = Price ¤
-dnml-brak-znanych-wrogow-tej = No known enemies of this civilization.
+dnml-brak-znanych-wrogow-tej = No known enemies of this civilisation.
 dnml-cel-wojny = War goal
 dnml-lapowka = Bribe ¤
 dnml-tryb = Mode
@@ -200,7 +200,7 @@ dddy-lacznie-turns-label-przez = { $turns } { $label } in total over { $turns2 }
 dddy-dostep = access:
 dddy-nieaktualne = (outdated)
 dddy-dostep-do-zloza = access to deposit:
-dddy-pracy = Labor
+dddy-pracy = Labour
 dddy-zywnosci = Food
 dddy-oferujemy = We offer
 dddy-oferuja = They offer

@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +27,8 @@ import {
   parseWorkflowPaths,
   planCiOnly,
   planGates,
+  lastLineMatching,
+  lastNonEmptyLine,
   loadWorkflowPaths,
   runGate,
   sampleFromGlob,
@@ -807,11 +809,13 @@ test('B1: the newgame-rust-path gate is a local gate of frontend-v2.yml and is s
   }
 });
 
-test('B4: the web pins of both frontend gates are the pins fetched by frontend-v2.yml', () => {
-  const yml = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'frontend-v2.yml'), 'utf8');
-  const loop = yml.match(/for pin in ([\s\S]*?); do/);
-  assert.ok(loop, 'frontend-v2.yml has the pin loop');
-  const pins = [...loop[1].matchAll(/[0-9a-f]{40}/g)].map((m) => m[0]);
+test('B4: the web pins of both frontend gates are the pins listed for frontend-v2', () => {
+  const pins = readFileSync(path.join(REPO_ROOT, '.github', 'scripts', 'web-pins.tsv'), 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => line !== '' && !line.startsWith('#'))
+    .map((line) => line.split('\t'))
+    .filter(([, , jobs]) => jobs.split(',').includes('frontend-v2'))
+    .map(([, sha]) => sha);
   assert.deepEqual(pins, FRONTEND_CI_PINS);
   assert.deepEqual(map.bramki['frontend-v2-szybkie'].wymagaObiektowGit, pins);
   assert.deepEqual(map.bramki['frontend-v2-testy-node'].wymagaObiektowGit, pins);
@@ -861,15 +865,20 @@ test('B5: a mixed change runs each command once: no command repeats across the s
 
 // B7: the local i18n gate passes the same mode, zero base, fallback and work-branch candidates as the
 // CI lint step for a new branch. The difference that remains is listed in the map (see rozbieznosci).
+// Flags without a value: the next token is not their value.
+const BOOLEAN_FLAGS = new Set(['--push', '--check-merged-side']);
 function flagsOf(tokens) {
   const flags = new Map();
   for (let i = 0; i < tokens.length; i += 1) {
     if (!tokens[i].startsWith('--')) {
       continue;
     }
-    const value = tokens[i + 1] ?? '';
+    const boolean = BOOLEAN_FLAGS.has(tokens[i]);
+    const value = boolean ? '' : (tokens[i + 1] ?? '');
     flags.set(tokens[i], [...(flags.get(tokens[i]) ?? []), value]);
-    i += 1;
+    if (!boolean) {
+      i += 1;
+    }
   }
   return flags;
 }
@@ -905,6 +914,58 @@ test('B7: the local i18n gate has the same mode, fallback and work-branch candid
   // remains (all own commits are counted locally) is listed with its reason.
   assert.deepEqual(localFlags.get('--base'), ['0'.repeat(40)]);
   assert.ok((map.workflowy['code-language.yml'].rozbieznosci ?? []).some((d) => d.powod.includes('zerow')));
+  // The one flag the local gate adds: the other side of a merge head is checked against wip.
+  // CI does not pass it (its other side was linted on its own branch); the difference is listed.
+  assert.equal(localFlags.has('--check-merged-side'), true);
+  assert.equal(ciFlags.has('--check-merged-side'), false);
+  assert.ok((map.workflowy['code-language.yml'].rozbieznosci ?? []).some((d) => d.powod.includes('--check-merged-side')));
+});
+
+test('B7 merge head: the local gate checks the other side of a merge, the CI step (no flag) does not', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'bramki-b7-merge-'));
+  try {
+    const git = (args) => {
+      const run = spawnSync('git', ['-C', root, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+        '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' });
+      assert.equal(run.status, 0, run.stderr);
+      return run.stdout.trim();
+    };
+    const commit = (file, text, message) => {
+      mkdirSync(path.join(root, path.dirname(file)), { recursive: true });
+      writeFileSync(path.join(root, file), text);
+      git(['add', '-A']);
+      git(['commit', '-q', '-m', message]);
+      return git(['rev-parse', 'HEAD']);
+    };
+    const CLEAN = 'export const tura = 1;\n';
+    const POLISH = '// Obs\u0142uga\n';
+    const wipName = 'rust-port-wip/civ3-claude-20261220';
+    git(['init', '-q', '-b', 'main']);
+    const root0 = commit('tools/a.mjs', CLEAN, 'M0 root');
+    git(['update-ref', 'refs/remotes/origin/main', root0]);
+    git(['checkout', '-q', '-b', wipName]);
+    const wipTip = commit('tools/w.mjs', CLEAN, 'W1 wip work');
+    git(['update-ref', `refs/remotes/origin/${wipName}`, wipTip]);
+    git(['checkout', '-q', '-b', 'feature', root0]);
+    commit('tools/b.mjs', CLEAN + POLISH, 'F1 feature: Polish comment');
+    git(['checkout', '-q', wipName]);
+    git(['merge', '--no-ff', '-q', '-m', 'merge feature into wip', 'feature']);
+
+    const script = path.join(HERE, 'i18n', 'check-new-code-en.mjs');
+    const zero = '0'.repeat(40);
+    const candidate = 'refs/remotes/origin/rust-port-wip/civ3-*';
+    const local = spawnSync(process.execPath, [script, ...map.bramki['i18n-kod-en'].polecenia[0].slice(2)],
+      { cwd: root, encoding: 'utf8' });
+    const ci = spawnSync(process.execPath, [script, '--mode', 'error', '--base', zero,
+      '--fallback-base', 'origin/main', '--base-candidate', candidate, '--own-branch', wipName, '--push'],
+    { cwd: root, encoding: 'utf8' });
+    assert.equal(local.status, 1, local.stdout + local.stderr);
+    assert.match(local.stdout, /tools\/b\.mjs:\d+: /);
+    assert.equal(ci.status, 0, ci.stdout + ci.stderr);
+    assert.doesNotMatch(ci.stdout, /tools\/b\.mjs/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 // B7 behaviour: on a temporary repository the local command of the map and the CI step (new-branch
@@ -973,5 +1034,70 @@ test('B7 behaviour: local map command and CI step give the same exit code for a 
     assert.equal(dev3Ci.status, 1, dev3Ci.stdout + dev3Ci.stderr);
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('runner: the reason of a not-checked gate is the last error or not-checked line of its output', () => {
+  assert.equal(lastLineMatching('note: x\nerror: first\nerror: last\n', /^error: /), 'error: last');
+  assert.equal(lastLineMatching('note: x\n', /^error: /), null);
+  assert.equal(lastNonEmptyLine('a\n\nb\n\n'), 'b');
+  assert.equal(lastNonEmptyLine(''), 'brak wyjscia');
+});
+
+test('runner: a declared not-checked exit code is NOT CHECKED with the reason and the hint, never red', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'bramki-nie-sprawdzono-'));
+  try {
+    const ctx = { root, baseSha: '0'.repeat(40), cargoTarget: () => root };
+    const program = (code) => [process.execPath, '-e',
+      `console.error("error: awaria kontroli, to nie wina kodu: test"); process.exit(${code})`];
+    const gate = (code) => ({
+      katalog: '.', kodNieSprawdzono: 3, podpowiedz: 'git fetch --no-tags origin main', polecenia: [program(code)],
+    });
+    const notChecked = runGate(gate(3), ctx);
+    assert.equal(notChecked.status, 'NIE SPRAWDZONO');
+    assert.equal(notChecked.powod, 'error: awaria kontroli, to nie wina kodu: test; co uruchomic: git fetch --no-tags origin main');
+    assert.equal(runGate(gate(1), ctx).status, 'CZERWONA');
+    assert.equal(runGate(gate(2), ctx).status, 'CZERWONA');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('L1 map: i18n-kod-en declares exit 3 as not checked; the fetch command has one source, the checker message', () => {
+  const gate = map.bramki['i18n-kod-en'];
+  assert.equal(gate.kodNieSprawdzono, 3);
+  assert.equal(gate.podpowiedz, undefined, 'a second copy of the fetch command would repeat it in the reason');
+});
+
+test('L1 real: the i18n gate in a clone without origin/main is NOT CHECKED with the fetch command, never red', () => {
+  const src = mkdtempSync(path.join(tmpdir(), 'bramki-l1-src-'));
+  const dst = mkdtempSync(path.join(tmpdir(), 'bramki-l1-clone-'));
+  try {
+    const git = (cwd, args) => {
+      const run = spawnSync('git', ['-C', cwd, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+        '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' });
+      assert.equal(run.status, 0, run.stderr);
+    };
+    // The clone holds one branch only, so refs/remotes/origin/main does not exist in it.
+    git(src, ['init', '-q', '-b', 'feature']);
+    writeFileSync(path.join(src, 'a.txt'), 'x\n');
+    git(src, ['add', '-A']);
+    git(src, ['commit', '-q', '-m', 'root']);
+    const clone = path.join(dst, 'clone');
+    const cloned = spawnSync('git', ['clone', '-q', '--depth', '1', '--single-branch', '-b', 'feature',
+      `file://${src}`, clone], { encoding: 'utf8' });
+    assert.equal(cloned.status, 0, cloned.stderr);
+    mkdirSync(path.join(clone, 'tools', 'i18n'), { recursive: true });
+    copyFileSync(path.join(HERE, 'i18n', 'check-new-code-en.mjs'), path.join(clone, 'tools', 'i18n', 'check-new-code-en.mjs'));
+
+    const result = runGate(map.bramki['i18n-kod-en'], { root: clone, baseSha: '0'.repeat(40), cargoTarget: () => clone });
+    assert.equal(result.status, 'NIE SPRAWDZONO', JSON.stringify(result));
+    assert.match(result.powod, /nie jest commitem w tym klonie/);
+    assert.match(result.powod, /gotowe polecenie: git fetch --no-tags origin main:refs\/remotes\/origin\/main/);
+    // The fetch command appears once in the reason, not once per source.
+    assert.equal(result.powod.split('git fetch --no-tags origin main:').length - 1, 1, result.powod);
+  } finally {
+    rmSync(src, { recursive: true, force: true });
+    rmSync(dst, { recursive: true, force: true });
   }
 });

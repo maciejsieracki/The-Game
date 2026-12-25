@@ -90,7 +90,7 @@ hd-niedobor-czerwony = Shortage (red):
 hd-brutto-surowcebrutto-netto-sur = GROSS { $surowceBrutto } → NET { $surowceNetto } pcs/turn (sum of resources)
 hd-najgorszy-bilans-label-netto = Worst balance: { $label } { $netto }/turn
 hd-brutto-brutto-netto = : gross { $brutto }, net
-hd-handel-wymiana-z-obcymi = Trade — exchange with foreign civilizations
+hd-handel-wymiana-z-obcymi = Trade — exchange with foreign civilisations
 hd-brutto-income-pkt-pieniadza = GROSS: { $income } Money pts/turn (income from { $routesNum ->
     [one] { $routes } active trade route
    *[other] { $routes } active trade routes
@@ -98,7 +98,7 @@ hd-brutto-income-pkt-pieniadza = GROSS: { $income } Money pts/turn (income from 
 hd-moc-imperium-sila-absolutna = Imperial Power — the absolute strength of the state
 hd-przyrost-pierwsza-liczba-brutt = Growth: first number = GROSS (income before costs), second = NET (after all payments = stock change per turn)
 hd-skarbiec = Treasury
-hd-praca = Labor
+hd-praca = Labour
 hd-spichlerz = Granary
 hd-handel = Trade
 hd-nauka = Science
@@ -119,8 +119,8 @@ hd-manpower-rekrfull-mozesz-zwerb = Manpower: { $rekrFull } · You can recruit {
 hd-moc-imperium-sila-absolutna-2 = Imperial Power — the absolute strength of the state · Large number: Power points (total empire strength) · Click for details.
 hd-civpedia-poradnik-i-encykloped = Civpedia — guide and encyclopedia
 hd-pelny-ekran = Full screen
-hd-rekrutacja-cala-cywilizacja = Recruitment — whole civilization
-hd-rekrutacja-wojsk-dla-calej = Army recruitment for the whole civilization — the order is spread across cities
+hd-rekrutacja-cala-cywilizacja = Recruitment — whole civilisation
+hd-rekrutacja-wojsk-dla-calej = Army recruitment for the whole civilisation — the order is spread across cities
 hd-rekrutacja = Recruitment
 hd-menu-glowne = Main menu
 hd-menu = Menu

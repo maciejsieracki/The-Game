@@ -178,10 +178,11 @@ test('several mouse buttons at once send the fixture payloads', () => {
 
 // The Rust test `gpu3d::siege_tests::battle_keys_do_what_the_fixture_says` replays the payloads.
 test('battle keys V, H and P send the fixture payloads, the keys without a port send what they did', () => {
-  for (const { dom, sent } of BATTLE_KEYS) {
+  for (const { dom, sent, copy } of BATTLE_KEYS) {
     const { win, calls } = load();
     win.fire('keydown', dom);
-    assert.deepEqual(plain(calls.map((c) => c.args.input)), [sent], JSON.stringify(dom));
+    // `copy`: V at the place of the period (Dvorak) goes out a second time, for the city panel in `main`.
+    assert.deepEqual(plain(calls.map((c) => c.args.input)), copy ? [sent, copy] : [sent], JSON.stringify(dom));
   }
 });
 
