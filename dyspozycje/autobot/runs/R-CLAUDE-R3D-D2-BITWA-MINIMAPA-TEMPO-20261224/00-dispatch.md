@@ -68,3 +68,10 @@ Sprawdź i pokryj testem zachowania łączone: otwarcie panelu miasta nad bitwą
 Kryterium: kryteria rundy 1 i testy obu stron zielone na scalonym drzewie, żaden test nie usunięty ani nie osłabiony, próbne scalenie z wip bez konfliktu, komplet bramek (RUSTUP_TOOLCHAIN=1.100.1), check-new-code-en.mjs z bazą wip kod 0.
 Allowlista: jak w rundzie 1 oraz pliki wchodzące samym scaleniem i testy tych połączeń w src-tauri/src/gpu3d/** i src-tauri/frontend-v2/src/**/*.test.mjs.
 Stopka commita dokładnie jak w poleceniu roli, bez nazwy modelu. Próby okien pod Xvfb nie trzeba powtarzać, jeśli scalenie nie zmienia panel_window.rs.
+
+## DOPISEK, RUNDA 3/5 (2026-12-25): samo scalenie z D2-35+56 r4 i wip
+Final Control rundy 2: kod i testy bez zarzutów, ale gałąź kolidowała z wip po wejściu D1-52. Historia gałęzi została uporządkowana (stopki bez nazwy modelu, drzewo identyczne), dzięki czemu starsza wersja D2-35+56 jest teraz przodkiem obu stron.
+Zadanie: scal (git merge --no-ff, bez przebazowania) b1d2b1c387b852a2dd39185616b6c16fe0925cd9 (D2-35+56 po Final Control rundy 4, wchodzi na wip jako pierwszy), a potem lokalny origin/rust-port-wip/civ3-claude-20261220. Próbne scalenie pokazuje konflikt tylko w src-tauri/src/gpu3d/runtime.rs: części map_ui, build_ghost i set_build_mode bierz z D2-35+56, zachowaj zmiany minimapy (odczyt paneli po ruchu kamery, canvas_of, take_panels, wejście panelu). Trybu budowy nie rozwiązuj drugi raz.
+Na wip są też D2-63+64 (przyciski myszy, sygnał map3d://battle) i D2-65+66 (Escape i klawisze panelu miasta w bitwie): sprawdź, że przeciąganie minimapy z drugim przyciskiem zachowuje się jak w web (zdarzenia pointer) i że Escape z otwartym panelem miasta nad bitwą nie zmienia minimapy ani tempa. Brakujący test dopisz.
+Kryterium: kryteria rund 1 i 2 i testy wszystkich stron zielone na scalonym drzewie, żaden test nie usunięty ani nie osłabiony, git merge-tree z wip bez konfliktu, komplet bramek (RUSTUP_TOOLCHAIN=1.100.1), KOD-EN kod 0.
+Stopka commita dokładnie jak w poleceniu roli, bez nazwy modelu. Commitów już istniejących nie przepisuj.
