@@ -6758,6 +6758,35 @@
             "tekst_i18n": "TEKST I18N (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2): zdanie z nawiasem i zmiennymi przeniesione do jednego klucza locales/*.ftl z argumentami (t()) zamiast składania łańcucha literałów; po odwróceniu nakładki treść PL jest znak w znak ta sama co w pinie (N2). Zmiana dotyczy składania tekstu, nie logiki."
           }
         }
+      },
+      {
+        "path": "src/ui/empireOverlayHud.ts",
+        "src": "gra/src/ui/empireOverlayHud.ts",
+        "webRev": "9b019a7d8",
+        "webSha256": "c5fd7d46ad939251b35280ae03e13393a2e25e1f9dcc1e982b8159db7fbb95f7",
+        "webBytes": 6333,
+        "sha256": "2595ad0ed230328ee45dbac00dd85bf1371abd9b3ff87f0f95fbcb2666e41c84",
+        "bytes": 6338,
+        "onlyPortCount": 2,
+        "onlyPort": [
+          [
+            "+",
+            "    body += '<tr><td>' + esc(c.name) + '</td><td>' + c.kultura + '</td><td>' + `${c.borderRadius} hex` + '</td></tr>';"
+          ],
+          [
+            "−",
+            "    body += '<tr><td>' + esc(c.name) + '</td><td>' + c.kultura + '</td><td>' + c.borderRadius + ' hex</td></tr>';"
+          ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką: jedna linia różni się od weba, bo liczba zasięgu miasta idzie przez klucz hex-liczba z odmianą (PL heks/heksy/heksów, EN hex/hexes). Nakładka odwraca t() tylko do szablonu backtick, a web składa „N hex” konkatenacją, więc różnica jest jawna w onlyPort. Plik przeniesiony z pin-manifest.json (wariant A, decyzja właściciela z dopisku rundy 2).",
+          "klasy": {
+            "odmiana_liczby_klucz": 2
+          },
+          "uzasadnienia": {
+            "odmiana_liczby_klucz": "LICZBA ZASIĘGU W KLUCZU Z ODMIANA (R-CLAUDE-D5-I18N-RESZTKI-PO-46-20261225, T2): web gra/src/ui/empireOverlayHud.ts:98 (9b019a7d8) składa „N hex” konkatenacją; port wywołuje t('hex-liczba', { count, countNum }), więc PL daje „1 heks”, „2 heksy”, „5 heksów”, a EN „1 hex”, „2 hexes”. Liczba i reszta linii bez zmian; nakładka zapisuje wywołanie jako szablon, stąd dwie linie w onlyPort."
+          }
+        }
       }
     ]
   },

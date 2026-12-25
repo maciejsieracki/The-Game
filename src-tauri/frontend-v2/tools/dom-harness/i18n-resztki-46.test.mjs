@@ -61,6 +61,20 @@ test('T2: k05b-jednostki.ts does not concatenate "hex" outside the key', () => {
   assert.match(text, /t\('hex-liczba'/, 'the hex-liczba key is called');
 });
 
+test('T2: empireOverlayHud.ts city range column goes through hex-liczba, no " hex" outside the key', () => {
+  const text = source('src/ui/empireOverlayHud.ts');
+  assert.doesNotMatch(text, /borderRadius \+ ' hex/, 'old concatenation "borderRadius + \' hex\'" is back');
+  assert.match(text, /t\('hex-liczba', \{ count: String\(c\.borderRadius\), countNum: c\.borderRadius \}\)/, 'the hex-liczba key with the number is called');
+});
+
+test('T2: city range row composes as "1 hex" / "2 hexes" (EN) and "1 heks" / "2 heksy" (PL)', () => {
+  const row = (tr, n) => tr('hex-liczba', { count: String(n), countNum: n });
+  assert.equal(row(en, 1), '1 hex');
+  assert.equal(row(en, 2), '2 hexes');
+  assert.equal(row(pl, 1), '1 heks'); // i18n-allow: PL locale value under test (T2 inflection, empireOverlayHud.ts:98)
+  assert.equal(row(pl, 2), '2 heksy'); // i18n-allow: PL locale value under test (T2 inflection, empireOverlayHud.ts:98)
+});
+
 // T3: garrison count in one key with a number selector (no "unit(s)" and no number concatenated outside the key).
 test('T3: garrison in EN: 1 unit, 2 units, 5 units (no "unit(s)")', () => {
   const g = (n) => en('cac-garrison-units-count', { count: String(n), countNum: n });
@@ -98,8 +112,9 @@ test('T5: era technologies line has exactly one colon ("Technologies of the era,
   assert.equal((composed.match(/:/g) ?? []).length, 1, 'exactly one colon');
 });
 
-test('T5: dae-na-stole-przyjmij-w matches the web wording ("Przyjmij w PN", diplomacy-audience-actions.ts:101)', () => {
-  assert.equal(en('dae-na-stole-przyjmij-w'), 'on the table — Accept in PN');
+test('T5: dae-na-stole-przyjmij-w (EN) uses the PW term that the game explains (dabe-exchange-tooltip); PL stays as on the web', () => {
+  assert.equal(en('dae-na-stole-przyjmij-w'), 'on the table — Accept at the PW panel');
+  assert.match(en('dabe-exchange-tooltip'), /Exchange points \(PW\)/, 'the game explains PW');
   assert.equal(pl('dae-na-stole-przyjmij-w'), 'na stole — Przyjmij w PN'); // i18n-allow: PL locale value under test (web parity, diplomacy-audience-actions.ts:101)
 });
 
