@@ -12,6 +12,7 @@ use std::sync::{Arc, Mutex};
 
 use civ_client::{RenderSource, SessionRenderFrame, SessionRenderMap};
 use civ_engine::domain::render_frame::{RenderFramePayload, RenderMapPayload, RenderUiParams};
+use civ_renderer::core::map_style::QualityTier;
 use civ_renderer::gpu::{wgpu, GpuContext, GpuError, MeshBatch, RgbaImage};
 use civ_renderer::pick::hex::HexCoord;
 use civ_view_model as vm;
@@ -511,10 +512,8 @@ fn a_change_asks_no_engine_and_keeps_the_rest() {
     // A new terrain quality builds the scene again.
     let quality = *w.scene().quality();
     let detail = match quality.map_detail_quality {
-        civ_renderer::core::map_style::QualityTier::Low => {
-            civ_renderer::core::map_style::QualityTier::High
-        }
-        _ => civ_renderer::core::map_style::QualityTier::Low,
+        QualityTier::Low => QualityTier::High,
+        _ => QualityTier::Low,
     };
     let rebuilt = test_scene_mut(&mut w.world).set_quality(quality.render_quality, detail);
     assert_eq!(rebuilt, Ok(true));
@@ -565,12 +564,13 @@ fn a_change_during_a_march_keeps_the_glide() {
     assert_eq!(positions(true), plain);
 }
 
-/// What D1 reads for the ghosts of the build mode.
+/// The build mode of the ghosts (`build_ghost.rs`) follows `main`; a refresh of
+/// the game and a new terrain quality keep it and the switches.
 #[test]
 fn the_window_keeps_the_build_mode() {
     let mut w = Window::new();
     let generation = w.scene().generation();
-    assert_eq!(*w.scene().build_mode(), BuildMode::Off {});
+    assert_eq!(*w.scene().build_view().mode(), BuildMode::Off {});
     let key = |key: &str| key.to_owned();
     for (sent, want) in [
         (json!({ "kind": "open" }), BuildMode::Open {}),
@@ -586,17 +586,33 @@ fn the_window_keeps_the_build_mode() {
             },
         ),
     ] {
-        w.main_sends(&state(&json!({ "buildMode": sent })), generation);
-        assert_eq!(w.frame(), FramePlan::Present, "nothing draws it yet");
-        assert_eq!(*w.scene().build_mode(), want);
+        let sent = state(&json!({ "buildMode": sent, "borders": false }));
+        w.main_sends(&sent, generation);
+        assert_eq!(w.frame(), FramePlan::Redraw, "{want:?}");
+        w.main_sends(&sent, generation);
+        assert_eq!(w.frame(), FramePlan::Present, "{want:?} again");
+        assert_eq!(*w.scene().build_view().mode(), want);
         w.handle.send(LoopCmd::SessionChanged { generation });
         w.frame();
-        assert_eq!(*w.scene().build_mode(), want, "the next state");
+        assert_eq!(*w.scene().build_view().mode(), want, "the next state");
+        let quality = *w.scene().quality();
+        let detail = match quality.map_detail_quality {
+            QualityTier::Low => QualityTier::High,
+            _ => QualityTier::Low,
+        };
+        let rebuilt = test_scene_mut(&mut w.world).set_quality(quality.render_quality, detail);
+        assert_eq!(rebuilt, Ok(true));
+        assert_eq!(*w.scene().build_view().mode(), want, "a new quality");
+        assert_eq!(w.drawn().0, LAYERS[1..], "a new quality");
     }
     let next = new_game(&w.engine);
     w.handle.send(LoopCmd::SessionChanged { generation: next });
     w.frame();
-    assert_eq!(*w.scene().build_mode(), BuildMode::Off {}, "a new game");
+    assert_eq!(
+        *w.scene().build_view().mode(),
+        BuildMode::Off {},
+        "a new game"
+    );
 }
 
 /// CPU time of one change on the default 168x120 map, without the picture:
