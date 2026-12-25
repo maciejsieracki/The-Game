@@ -43,9 +43,13 @@ concurrency:
 # (library and every test target), so a newer std API or a dependency that needs
 # a newer rustc fails here instead of only on the CI Rust version (CI_RUST_VERSION).
 # The renderer MSRV job (gpu tests) lives in rust-renderer.yml.
-# Timeouts: local builds on Rust 1.88.0 (shared 4 cores) took about 3-4 min for
-# src-tauri (default and gpu3d, cold toolchain cache) and about 1 min for the
-# libraries; the limits leave a wide margin for slower CI runners.
+# Timeouts (D5, local Rust 1.88.0, shared 4 cores, dependency cache partly warm;
+# not measured on the CI runner): the engine step `cargo check --locked
+# --all-targets` took about 55 s real (re-measured; the former library +
+# bridge_contract step about 25 s); the libraries 2-42 s each; src-tauri default
+# (all targets) about 1 min 50 s and gpu3d about 30 s. Cold-cache times were not
+# measured in D5. The limits (engine 20, src-tauri 30, libs 20 min) leave a wide
+# margin for slower CI runners.
 jobs:
   declaration-guard:
     name: Declaration guard (rust-version and toolchain pins)
