@@ -14,8 +14,10 @@
 // compared with the last green run on the wip branch, read from the small artifact of that run (the layout of
 // <dir>: info.json, then <medium|high>/<scene>/metrics.json, written by rust-renderer.yml). A scene or ROI that got
 // worse by TREND_MAE_WORSE (MAE rise) or TREND_SSIM_WORSE (SSIM drop) gets a row in the table "Worse than the last
-// green run" and one ::warning::. Improvements and small changes are not listed. The trend never changes the verdict
-// or the job result. Without a usable baseline the summary says "No baseline" with the reason, never "no regressions".
+// green run" and one ::warning::. A value that is no longer a number (null in metrics.json) while the baseline has one
+// is listed as "n/a". Improvements and small changes are not listed. Scenes and ROI without a counterpart in the
+// baseline are named apart and not compared. The trend never changes the verdict or the job result. Without a usable
+// baseline the summary says "No baseline" with the reason, never "no regressions".
 //
 // Usage: node tools/web-compare-podsumowanie.mjs [--target <dir>] [--source <file>] [--workflow <file>] [--baseline <dir>]
 // Env: CARGO_TARGET_DIR (default <repo>/rust-port/renderer/target, as in run.sh), GITHUB_STEP_SUMMARY.
@@ -34,11 +36,12 @@ const QUALITIES = [
   { name: 'medium', label: 'medium', expectedFrom: 'source' },
   { name: 'high', label: 'high', expectedFrom: 'workflow' },
 ];
-// Trend thresholds (adopted, not a gate). Measured on the wip logs (R-CLAUDE-D5-WEB-COMPARE-TREND-20261225):
-// the logs print MAE to 0.01 and SSIM to 0.0001. Two runs of the same renderer and engine trees agree on all 113
-// masked and 1479 ROI values; six runs with other code agree on all 111 masked values, and their ROI MAE differs
-// by at most 0.01 and ROI SSIM by at most 0.0001. The thresholds sit above that resolution, so a warning means a
-// change in the output; they are not a measured noise bound (runner image changes are not covered by the logs).
+// Trend thresholds: adopted, not measured. Log data of the wip runs (R-CLAUDE-D5-WEB-COMPARE-TREND-20261225, run
+// directory, file 12-obrona-r1-wc-szum.txt): the logs print MAE to 0.01 and SSIM to 0.0001. Two runs with the same
+// renderer, engine and view-model trees agree on all 114 masked and 1566 ROI values. Six runs of wip agree on all
+// 112 common masked values; their 1496 common ROI values differ by at most 0.01 (MAE) and 0.0001 (SSIM). The
+// thresholds sit above that resolution, so a warning means a change in the output. They are not a measured noise
+// bound: the six runs use one driver (Mesa 26.2.4, llvmpipe) and runner image changes are not covered by the logs.
 const TREND_MAE_WORSE = 0.05;
 const TREND_SSIM_WORSE = 0.001;
 const EPS = 1e-9;
@@ -198,20 +201,22 @@ function loadBaseline(dir) {
   return { ok: true, dir, runId: String(json?.runId ?? 'unknown'), headSha: String(json?.headSha ?? 'unknown') };
 }
 
-// `was` and `now` are { mae, ssim } with null for a missing value; a worse value is listed, a better one is not.
+// `was` and `now` are { mae, ssim } with null for a missing value. A worse value is listed; a value that is missing
+// now while the baseline has a number is the worst case and listed as n/a (null ranks worst, as in rankOf). A better
+// value, or a value the baseline did not have, is not listed.
 function worseMetrics(was, now) {
   const out = [];
-  if (typeof was.mae === 'number' && typeof now.mae === 'number' && now.mae - was.mae >= TREND_MAE_WORSE - EPS) {
+  if (typeof was.mae === 'number' && (now.mae === null || now.mae - was.mae >= TREND_MAE_WORSE - EPS)) {
     out.push({ metric: 'MAE', was: was.mae, now: now.mae, digits: 2 });
   }
-  if (typeof was.ssim === 'number' && typeof now.ssim === 'number' && was.ssim - now.ssim >= TREND_SSIM_WORSE - EPS) {
+  if (typeof was.ssim === 'number' && (now.ssim === null || was.ssim - now.ssim >= TREND_SSIM_WORSE - EPS)) {
     out.push({ metric: 'SSIM', was: was.ssim, now: now.ssim, digits: 4 });
   }
   return out;
 }
 
 function compareWithBaseline(sections, baseline) {
-  const trend = { rows: [], compared: 0, newScenes: [], unreadable: [] };
+  const trend = { rows: [], compared: 0, newScenes: [], newRois: [], unreadable: [] };
   for (const section of sections) {
     for (const row of section.rows) {
       if (row.state === 'no data') continue;
@@ -234,7 +239,11 @@ function compareWithBaseline(sections, baseline) {
       for (const roi of base.rois) if (!baseRois.has(roi.label)) baseRois.set(roi.label, roi);
       for (const roi of row.rois) {
         const before = baseRois.get(roi.label);
-        if (!before) continue;
+        if (!before) {
+          // ROI labels carry their position (city@12,13): a moved or new ROI has no counterpart and is named, not skipped.
+          trend.newRois.push(`${name} ${roi.label}`);
+          continue;
+        }
         for (const change of worseMetrics(before, roi)) {
           trend.rows.push({ quality: section.name, scene: row.scene, item: `ROI ${roi.label}`, ...change });
         }
@@ -254,7 +263,8 @@ function trendMarkdown(trend, baseline) {
   }
   lines.push(
     `Baseline: run ${cell(baseline.runId)}, commit ${cell(baseline.headSha.slice(0, 12))} (last green run of the wip branch). `
-    + `Listed: MAE rise >= ${TREND_MAE_WORSE} or SSIM drop >= ${TREND_SSIM_WORSE}. Smaller changes and improvements are not listed.`,
+    + `Listed: MAE rise >= ${TREND_MAE_WORSE} or SSIM drop >= ${TREND_SSIM_WORSE}, and a value that is n/a now. `
+    + 'Smaller changes and improvements are not listed.',
     '',
   );
   if (trend.compared === 0) {
@@ -264,15 +274,19 @@ function trendMarkdown(trend, baseline) {
   } else {
     lines.push('| Scene | Item | Metric | Was | Now | Diff |', '|---|---|---|---|---|---|');
     for (const row of trend.rows) {
+      const diff = row.now === null ? 'n/a' : signed(row.now - row.was, row.digits);
       lines.push(
         `| \`${cell(`${row.quality}/${row.scene}`)}\` | ${cell(row.item)} | ${row.metric} | ${fmt(row.was, row.digits)} `
-        + `| ${fmt(row.now, row.digits)} | ${signed(row.now - row.was, row.digits)} |`,
+        + `| ${fmt(row.now, row.digits)} | ${diff} |`,
       );
     }
     lines.push('');
   }
   if (trend.newScenes.length > 0) {
     lines.push(`New scenes without a baseline (not compared): ${trend.newScenes.map(cell).join(', ')}`, '');
+  }
+  if (trend.newRois.length > 0) {
+    lines.push(`New ROI without a baseline (not compared): ${trend.newRois.map(cell).join(', ')}`, '');
   }
   if (trend.unreadable.length > 0) {
     lines.push(`Baseline unreadable (not compared): ${trend.unreadable.map(cell).join(', ')}`, '');
@@ -292,7 +306,9 @@ export function summarize({ target, source, workflow, baseline: baselineDir = nu
     collectQuality(resultsDir, quality, expectedBy[quality.expectedFrom], warnings)
   ));
   const baseline = loadBaseline(baselineDir);
-  const trend = baseline.ok ? compareWithBaseline(sections, baseline) : { rows: [], compared: 0, newScenes: [], unreadable: [] };
+  const trend = baseline.ok
+    ? compareWithBaseline(sections, baseline)
+    : { rows: [], compared: 0, newScenes: [], newRois: [], unreadable: [] };
   if (trend.rows.length > 0) {
     const scenes = new Set(trend.rows.map((row) => `${row.quality}/${row.scene}`)).size;
     warnings.push(

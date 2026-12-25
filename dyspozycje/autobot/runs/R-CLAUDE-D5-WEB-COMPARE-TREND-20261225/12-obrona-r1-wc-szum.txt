@@ -1,0 +1,56 @@
+# 12-obrona-r1-wc-szum: szum wartosci web_compare miedzy przebiegami wip (dane z logow joba)
+# Zrodlo: gh api .../actions/jobs/<id>/logs dla przebiegow ponizej (logi w katalogu roboczym obrony, poza repo).
+# Ekstrakcja: 12-obrona-r1-wc-extract.py <logi wc-<run>.log ...>  ->  JSON;  statystyki: 12-obrona-r1-wc-stats.py <JSON>
+# Klucze: scena = quality/scena#nr wystapienia; ROI = quality/scena/etykieta#nr wystapienia (nr 2 = ta sama etykieta drukowana drugi raz w logu, klucze clouds_medium i fog_edge).
+
+## Przebiegi (run, head SHA, wniosek)
+51568070388 7bc9e0240506b6b6b728bf12d42578ceb67aeebb success
+51575480121 2138cebabbcceb7fa2c4debc02d813e6e64f8988 success
+51582413534 f0cbb6f40ec5d4cb15788437990c8cec026e0d3d success
+51598345661 1a5be6da145a021b879eab07c0cd5faad79099f5 success
+51657566815 7ba1ad18533f108db3351f872eebca5d8d631e31 success
+51670077299 b0c0a948b74bd970bf192908c0310c2db1d75456 success (baza w tescie)
+51682977901 7497dc421e7fefcfc4b110aae1e1bf26fff14688 success
+51686292978 1169b6c31d8d380ef58e665fefb8c7287722c317 success
+51696516916 3a3faac48dc6b519b6620d6a723d9462c0553d19 success (drzewa rust-port/renderer, engine, view-model identyczne z 51686292978: 9275a921 / 9ab7b980 / aea691d4)
+51719566092 8cc05aa95d360c2eb31edcdbde25b4bacd0e9ae0 success
+
+## Wynik (python3 -I 12-obrona-r1-wc-stats.py)
+unique keys per run (scenes / ROI) and duplicate markers (dup_scenes / dup_rois):
+  51568070388: 94 / 1261  dup 1 / 87
+  51575480121: 96 / 1289  dup 1 / 87
+  51582413534: 96 / 1289  dup 1 / 87
+  51598345661: 104 / 1392  dup 1 / 87
+  51657566815: 112 / 1496  dup 1 / 87
+  51670077299: 112 / 1496  dup 1 / 87
+  51682977901: 112 / 1496  dup 1 / 87
+  51686292978: 114 / 1566  dup 1 / 87
+  51696516916: 114 / 1566  dup 1 / 87
+  51719566092: 114 / 1566  dup 1 / 87
+pair, same renderer and engine trees: 51686292978 51696516916
+  scenes MAE : keys_in_all=114 differing=0 max_diff=0.00
+  scenes SSIM: keys_in_all=114 differing=0 max_diff=0.0000
+  ROI MAE    : keys_in_all=1566 differing=0 max_diff=0.00
+  ROI SSIM   : keys_in_all=1566 differing=0 max_diff=0.0000
+six runs of wip: 51657566815 51670077299 51682977901 51686292978 51696516916 51719566092
+  scenes MAE : keys_in_all=112 differing=0 max_diff=0.00
+  scenes SSIM: keys_in_all=112 differing=0 max_diff=0.0000
+  ROI MAE    : keys_in_all=1496 differing=2 max_diff=0.01
+  ROI SSIM   : keys_in_all=1496 differing=1 max_diff=0.0001
+all 10 runs present in the extract (NIE jest to szum: przebiegi roznego kodu, tylko gorna granica roznic)
+  scenes MAE : keys_in_all=94 differing=44 max_diff=0.38
+  scenes SSIM: keys_in_all=94 differing=49 max_diff=0.0106
+  ROI MAE    : keys_in_all=1261 differing=167 max_diff=2.41
+  ROI SSIM   : keys_in_all=1261 differing=139 max_diff=0.0056
+pairwise ROI MAE / SSIM differences within the six runs (keys in both):
+  51657566815 vs 51670077299: keys=1496 MAE=0.01 SSIM=0.0001
+  51657566815 vs 51682977901: keys=1496 MAE=0.01 SSIM=0.0001
+  51657566815 vs 51686292978: keys=1496 MAE=0.01 SSIM=0.0001
+  51657566815 vs 51696516916: keys=1496 MAE=0.01 SSIM=0.0001
+  51670077299 vs 51719566092: keys=1496 MAE=0.01 SSIM=0.0001
+  51682977901 vs 51719566092: keys=1496 MAE=0.01 SSIM=0.0001
+  51686292978 vs 51719566092: keys=1566 MAE=0.01 SSIM=0.0001
+  51696516916 vs 51719566092: keys=1566 MAE=0.01 SSIM=0.0001
+
+## Liczby dla 51686292978: 114 linii '=== scene' i 1566 linii ROI (grep); 114 kluczy scen i 1566 kluczy ROI z numerem wystapienia.
+## Poprzednia liczba 113 scen / 1479 ROI to liczba kluczy bez numeru wystapienia (drugie wystapienie nadpisywalo pierwsze); 87 powtorzonych kluczy ROI ma inne wartosci niz pierwsze wystapienie.

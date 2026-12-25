@@ -373,18 +373,34 @@ jobs:
           rm -rf "$dir"
           mkdir -p "$dir"
           reason() { printf '%s\n' "$1" > "$dir/reason.txt"; }
-          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow rust-renderer.yml \
+          if ! run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow rust-renderer.yml \
             --branch rust-port-wip/civ3-claude-20261220 --event push --status success --limit 1 \
-            --json databaseId --jq '.[0].databaseId // empty' 2>"$RUNNER_TEMP/baseline-list.err") || run_id=""
-          if [ -z "$run_id" ]; then
-            reason "no successful push run of the wip branch found (first run, or API error)"
+            --json databaseId --jq '.[0].databaseId // empty' 2>"$RUNNER_TEMP/baseline-list.err"); then
+            reason "API error listing the successful push runs of the wip branch"
             exit 0
           fi
-          if gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name "web-compare-baseline-$run_id" --dir "$dir" 2>"$RUNNER_TEMP/baseline-download.err"; then
+          if [ -z "$run_id" ]; then
+            reason "no successful push run of the wip branch found (first run after the change)"
+            exit 0
+          fi
+          artifact="web-compare-baseline-$run_id"
+          # The artifact list of that run tells a missing artifact (its upload failed, or the run predates the
+          # change) from an expired one and from an API error.
+          if ! state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts?name=$artifact" \
+            --jq 'if (.artifacts | length) == 0 then "missing" elif .artifacts[0].expired then "expired" else "present" end' \
+            2>"$RUNNER_TEMP/baseline-api.err"); then
+            reason "API error reading the artifacts of run $run_id"
+            exit 0
+          fi
+          case "$state" in
+            missing) reason "run $run_id has no artifact $artifact (its upload failed, or the run predates the baseline)"; exit 0 ;;
+            expired) reason "artifact $artifact expired (retention 30 days)"; exit 0 ;;
+          esac
+          if gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name "$artifact" --dir "$dir" 2>"$RUNNER_TEMP/baseline-download.err"; then
             echo "baseline: run $run_id"
           else
             rm -rf "${dir:?}"/*
-            reason "artifact web-compare-baseline-$run_id not downloaded (expired after 30 days, or API error)"
+            reason "artifact $artifact present but not downloaded (API error or network; see the step log)"
           fi
           exit 0
 
@@ -418,24 +434,35 @@ jobs:
       # branch. Only the metrics.json files and a note of the run and commit, so the artifact stays small.
       # continue-on-error: a failure of the trend baseline never turns the job red.
       - name: Baseline artifact for the next wip runs (green push on wip only)
+        id: baseline-out
         if: success() && github.event_name == 'push' && github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220'
         continue-on-error: true
         run: |
           out="$RUNNER_TEMP/web-compare-baseline-out"
           rm -rf "$out"
           mkdir -p "$out"
+          count=0
           for quality in medium high; do
             for metrics in "$GITHUB_WORKSPACE/rust-port/renderer/target/web_compare/$quality"/*/metrics.json; do
               [ -f "$metrics" ] || continue
               scene=$(basename "$(dirname "$metrics")")
               mkdir -p "$out/$quality/$scene"
               cp "$metrics" "$out/$quality/$scene/metrics.json"
+              count=$((count + 1))
             done
           done
+          # Without any metrics.json the artifact would hold only info.json: every scene would then read as
+          # "New scenes without a baseline" instead of "No baseline". No upload in that case.
+          if [ "$count" -eq 0 ]; then
+            echo "::warning::no metrics.json of this run: no trend baseline artifact is uploaded"
+            echo "scenes=0" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           printf '{"runId":"%s","headSha":"%s"}\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" > "$out/info.json"
+          echo "scenes=$count" >> "$GITHUB_OUTPUT"
 
       - name: Upload baseline artifact (green push on wip only)
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220'
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220' && steps.baseline-out.outputs.scenes > 0
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
