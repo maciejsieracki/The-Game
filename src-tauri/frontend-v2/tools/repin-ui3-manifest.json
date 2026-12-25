@@ -5193,9 +5193,9 @@
         "webRev": "9b019a7d8",
         "webSha256": "5a69c709aabeedc9da99e12a778af914e253579af49a239636b771c62892a7b4",
         "webBytes": 10843,
-        "sha256": "81defc8ef4410bb95d8afa76d9f19fdc5d85211485282b1b69d2582a5e9229fb",
-        "bytes": 10971,
-        "onlyPortCount": 6,
+        "sha256": "fbf4c1208cf717af1d908c8ab0a998c534c871bd646d444f452342ca3c52a5f2",
+        "bytes": 10958,
+        "onlyPortCount": 8,
         "onlyPort": [
           [
             "+",
@@ -5220,6 +5220,14 @@
           [
             "−",
             "      <div class=\"civ-cac-attacker\">${modalIcon('tb-army', 20)}Atakujesz jednostką <b>${esc(unit.typeId)}</b></div>"
+          ],
+          [
+            "+",
+            "    ? tagHtml('tb-army', `Garnizon: ${city.garnizon} oddz.`)"
+          ],
+          [
+            "−",
+            "    ? tagHtml('tb-army', 'Garnizon: ' + String(city.garnizon) + ' oddz.')"
           ]
         ],
         "reason": {
@@ -5227,12 +5235,14 @@
           "klasy": {
             "importy_dto_uslugi": 2,
             "importy_i18n_nazwy": 2,
-            "nazwa_typu_jednostki": 2
+            "nazwa_typu_jednostki": 2,
+            "odmiana_liczby_klucz": 2
           },
           "uzasadnienia": {
             "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
             "importy_i18n_nazwy": "IMPORTY NAZWY TYPU (D5 lista-armii, A2): tryT (i18n) i unitTypeDisplay (ui/engineTextKeys.ts) potrzebne do pokazania nazwy typu jednostki w języku UI. Web nie ma tej nakładki i nie importuje tych modułów; nie zastępują modułu game/* z web.",
-            "nazwa_typu_jednostki": "NAZWA TYPU JEDNOSTKI (D5 lista-armii, A2): atakujący pokazywany przez unitTypeDisplay(tryT, typeId) zamiast surowego typeId; klucz data-unit-<slug> w locales/en/data.ftl, PL i nieznany typ bez zmian (K4). Linia nie jest t(), więc odwrócenie nakładki jej nie obejmuje; typeId w danych kontekstu zostaje bez zmian."
+            "nazwa_typu_jednostki": "NAZWA TYPU JEDNOSTKI (D5 lista-armii, A2): atakujący pokazywany przez unitTypeDisplay(tryT, typeId) zamiast surowego typeId; klucz data-unit-<slug> w locales/en/data.ftl, PL i nieznany typ bez zmian (K4). Linia nie jest t(), więc odwrócenie nakładki jej nie obejmuje; typeId w danych kontekstu zostaje bez zmian.",
+            "odmiana_liczby_klucz": "LICZBA GARNIZONU W KLUCZU Z ODMIANA (R-CLAUDE-D5-I18N-RESZTKI-PO-46-20261225, T3): web składa „Garnizon: ” + N + „ oddz.” konkatenacją; port wywołuje t(cac-garrison-units-count) z liczbą w kluczu (selektor { $countNum } dla EN „unit”/„units”), więc nakładka rozwija wywołanie do postaci szablonu. Treść tekstu PL bez zmian."
           }
         }
       },
