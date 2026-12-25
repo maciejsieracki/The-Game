@@ -1,0 +1,35 @@
+{
+ "name": "Standardowy-kontynenty-default-1",
+ "typ": "kontynenty",
+ "seed": 1,
+ "width": 168,
+ "height": 120,
+ "genOpts": {
+  "worldDensity": {
+   "resources": "medium",
+   "rivers": "medium",
+   "desert": "medium",
+   "forest": "medium",
+   "relief": "medium"
+  },
+  "mapSizeMenuLabel": "Standardowy",
+  "landFraction": 0.3,
+  "difficulty": "normal",
+  "civTypesCount": 5,
+  "cityStatesCount": 6,
+  "villageRewardsEnabled": true
+ },
+ "full": "faff441f05861fef",
+ "parts": {
+  "keys": "7409ecc7a16a5039",
+  "terrain": "57138213a905e311",
+  "overlay": "ba4a81fa4224d06c",
+  "rivers": "48cbfb1dd23b2db4",
+  "deposits": "87207ec15b2ff397",
+  "villages": "d0d4f6791bf1c3ab",
+  "riverPaths": "3af375b5298fd1ff",
+  "starts": "39b63a90afb47600",
+  "randCalls": "3492da7eeaae66ba"
+ },
+ "randCalls": 609419
+}

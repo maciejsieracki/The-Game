@@ -1,0 +1,7 @@
+genopts_equal=1
+wall_s=14.557
+user_s=10.07
+sys_s=0.00
+rand_calls=634679
+map=EQUAL
+full=3eabcf89abe33bdb

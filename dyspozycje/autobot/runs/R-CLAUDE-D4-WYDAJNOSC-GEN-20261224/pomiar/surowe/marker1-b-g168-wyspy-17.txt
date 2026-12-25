@@ -1,0 +1,16 @@
+genopts_equal=1
+wall_s=117.336
+user_s=114.61
+sys_s=0.06
+rand_calls=659935
+map=terrain (port 923997bb0527c96c, web 22bcc11cc3539b3f)|overlay (port 2598bfef45f97dad, web 2bbf5aea2f7b5ab5)|deposits (port 004b3e6daddfeb21, web 6630f11f829d2484)|villages (port 20d82b25587b9ed1, web 08419f5619c09d63)|randCalls (port 66bb16c6b09de800, web 9b19ecc6ce647ed0)|full
+full=280a5dbd3e8864ed
+phase prep+terrain cpu=0.090 wall=0.092
+phase landSea cpu=1.133 wall=1.364
+phase relief cpu=1.787 wall=2.014
+phase coast cpu=0.173 wall=0.215
+phase riversMain cpu=3.512 wall=3.631
+phase riversFill cpu=106.691 wall=108.729
+phase forest cpu=0.140 wall=0.138
+phase deposits cpu=0.144 wall=0.145
+phase starts cpu=1.003 wall=1.002

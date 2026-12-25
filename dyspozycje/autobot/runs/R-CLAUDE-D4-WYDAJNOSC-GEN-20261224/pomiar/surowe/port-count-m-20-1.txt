@@ -1,0 +1,63 @@
+genopts_equal=1
+wall_s=2.090
+user_s=1.23
+sys_s=0.00
+rand_calls=47833
+map=EQUAL
+full=a17b91db94000fc2
+phase prep+terrain cpu=0.027 wall=0.043
+phase landSea cpu=0.383 wall=0.641
+phase relief cpu=0.252 wall=0.421
+phase coast cpu=0.024 wall=0.037
+phase riversMain cpu=0.070 wall=0.115
+phase riversFill cpu=0.371 wall=0.641
+phase forest cpu=0.012 wall=0.018
+phase deposits cpu=0.012 wall=0.026
+phase starts cpu=0.084 wall=0.148
+count aStarRiverToSea=890
+count aStarRiverToTarget=871
+count buildGridRouteCandidates=32
+count buildOceanReachableRiverHexKeys=62
+count buildOpenOceanDistanceField=3
+count collectCoastInlandGrowCandidates=9052
+count collectInlandDrainGrowCandidates=7643
+count collectRiverHexKeys=62
+count collectRiverPathHexKeys=494
+count computeRiverProximityStats=12
+count d.fill_passes=10
+count d.fill_patch_hexes=1203
+count d.fill_patches=73
+count d.fill_patches_oversized=10
+count d.force_candidates=32
+count d.medium_reject_start_not_on_main=289
+count enforceMaxDryLowlandPatches=6
+count ensureRiverGridAndProximity=6
+count estimateLandCentroidFromSeed=1
+count fillDryLowlandPatches=6
+count finalizeCoastAndInlandWater=10
+count finalizeMediumPath=338
+count generateMediumTributariesFromMainRivers=9
+count generateRivers=1
+count greedyRiverDrainToSea=477
+count groupLandMassKeys=12
+count growRiverFromCoastInland=3965
+count growRiverInlandBeforeDrainage=890
+count isPathTooCloseToRiverHexes=310
+count oceanConnectedWaterKeys=71
+count rankNetworkJunctionCandidates=32
+count repairRiverPathAdjacency=2294
+count sanitizeRiverTurnWindow=934
+count topUpRiverGridCoverage=1
+count traceMediumRiver=512
+count traceRiver=890
+count traceRiverForGridFill=451
+count traceRiverFromCoast=3965
+count traceTributary=297
+count tryDrainDryPatchFromRelief=73
+count tryForceCellRiverConnection=62
+count tryForceRiverThroughDryPatch=5
+count tryPlaceGridSource=32
+count x.aStarSea_expanded=10245
+count x.aStarTarget_expanded=41378
+count x.aStarTarget_found=317
+count x.centroid_hexes=2152

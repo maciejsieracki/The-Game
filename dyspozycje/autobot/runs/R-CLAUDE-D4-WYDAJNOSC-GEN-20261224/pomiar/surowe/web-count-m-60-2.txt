@@ -1,0 +1,9 @@
+milestone aStarTarget_expanded=5000000 cpu_s=135.4 wall_s=247.1 aStarSea_expanded=199944 force_candidates=344 force_failed=4
+milestone aStarTarget_expanded=10000000 cpu_s=225.1 wall_s=424.0 aStarSea_expanded=303314 force_candidates=476 force_failed=17
+milestone aStarTarget_expanded=15000000 cpu_s=310.2 wall_s=593.7 aStarSea_expanded=426320 force_candidates=633 force_failed=27
+milestone aStarTarget_expanded=20000000 cpu_s=396.7 wall_s=765.1 aStarSea_expanded=624492 force_candidates=1005 force_failed=35
+milestone aStarTarget_expanded=25000000 cpu_s=496.0 wall_s=903.2 aStarSea_expanded=824416 force_candidates=1390 force_failed=45
+milestone aStarTarget_expanded=30000000 cpu_s=607.7 wall_s=1038.5 aStarSea_expanded=1022319 force_candidates=1863 force_failed=56
+milestone aStarTarget_expanded=35000000 cpu_s=733.5 wall_s=1291.3 aStarSea_expanded=1212499 force_candidates=2470 force_failed=71
+milestone aStarTarget_expanded=40000000 cpu_s=903.0 wall_s=1617.1 aStarSea_expanded=1450253 force_candidates=3467 force_failed=119
+NIE_ZMIERZONO rc=137
