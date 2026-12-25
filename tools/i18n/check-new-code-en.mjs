@@ -109,8 +109,9 @@
 //                 --check-merged-side, a merge head whose wip side cannot be
 //                 determined. Each prints one line
 //                 on stderr, never a stack. The caller must show it as NOT
-//                 CHECKED, never as red or green. Hits win: with hits the exit
-//                 code is 1.
+//                 CHECKED, never as red or green. In error mode hits win: with
+//                 hits the exit code is 1. In warn mode a hit does not block
+//                 (exit 0), but a not-checked side still gives 3.
 //
 // Dependency-free: Node.js 18+ and git only.
 
@@ -674,17 +675,15 @@ function candidateExclusions({ repo, headSha, candidatePatterns }) {
   return candidateTips(repo, headSha, candidatePatterns);
 }
 
-// The own commits of base..head: first-parent path of head, merges left out.
+// The own commits of base..head: first-parent path of head, merges left out. With merges, the
+// merges on that path are listed instead (their shas), so the caller can tell whether head is one.
 function ownCommits(repo, headSha, baseSha, excluded, { merges = false } = {}) {
   const listed = git(repo, [
-    'rev-list', '--first-parent', ...(merges ? ['--merges', '--count'] : ['--no-merges']),
+    'rev-list', '--first-parent', ...(merges ? ['--merges'] : ['--no-merges']),
     headSha, '--not', baseSha, ...excluded,
   ]);
   if (listed.status !== 0) {
     throw new LintError(`nie mo\u017Cna wylistowa\u0107 commit\u00F3w ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)}: ${listed.stderr}`);
-  }
-  if (merges) {
-    return Number(listed.stdout.trim());
   }
   return listed.stdout.split('\n').filter(Boolean);
 }
@@ -1070,7 +1069,11 @@ function lintOneRange({
   // merge left unlinted here. Without it the head is one more merge not linted, as on base.
   const headIsMerge = checkMergedSide && ownTip === null && headParents.length > 1 ? 1 : 0;
   const commits = ownCommits(repo, ownFrom, baseSha, excludedAll).filter((sha) => !skipOwn.has(sha));
-  const mergesSkipped = ownCommits(repo, ownFrom, baseSha, excludedAll, { merges: true }) - headIsMerge;
+  const mergesListed = ownCommits(repo, ownFrom, baseSha, excludedAll, { merges: true });
+  // The head merge is left out of the count only when it is listed: a head that an excluded tip
+  // already contains is not in the list, and subtracting it anyway gave -1 (scenario M3).
+  const headCountedByMergePass = headIsMerge === 1 && mergesListed.includes(headSha);
+  const mergesSkipped = mergesListed.length - (headCountedByMergePass ? 1 : 0);
   if (mergesSkipped > 0) {
     notes.push(
       `${mergesSkipped} merge commit(s) on the first-parent path are not linted: ` +
@@ -1416,13 +1419,13 @@ export function runCli(argv, env = process.env) {
       opts.ownBranch = currentBranchOf(opts.repo);
     }
     const result = lintRange(opts);
+    // A not-checked side is never green, in either mode. In error mode a hit wins (1); in warn mode
+    // a hit is only a warning, so it does not replace the not-checked code (3).
     let exitCode = 0;
-    if (opts.mode === 'error') {
-      if (result.hits.length > 0) {
-        exitCode = 1;
-      } else if (result.unchecked.length > 0) {
-        exitCode = 3;
-      }
+    if (opts.mode === 'error' && result.hits.length > 0) {
+      exitCode = 1;
+    } else if (result.unchecked.length > 0) {
+      exitCode = 3;
     }
     if (opts.json) {
       return { exitCode, stdout: `${JSON.stringify({ mode: opts.mode, exitCode, ...result }, null, 2)}\n`, stderr: '' };

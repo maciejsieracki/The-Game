@@ -1089,6 +1089,70 @@ test('zero base is the default branch: lines already on the own pushed tip are n
   assert.deepEqual(control.hits.map((hit) => hit.file), ['tools/n2.mjs'], JSON.stringify(control.hits));
 });
 
+test('N1 zero base on a plain commit: the own pushed tip is the base, so its Polish line is not counted again', () => {
+  // Scenario N1 of round 4. A new plain commit (HEAD is not a merge) on a branch whose name matches
+  // the candidate pattern. Its remote-tracking tip is the previous push, which holds a Polish line.
+  // The base 0e5c01ce7 skipped the own-named candidate, fell back to the default branch and counted
+  // that pushed line again (exit 1). Now the own tip is the closest base and its commits are
+  // excluded. This is a deliberate difference from base 0e5c01ce7 on a plain commit (exception to
+  // criterion L4, recorded in the map entry for code-language.yml). Control: a new line is a hit.
+  const wipName = 'rust-port-wip/civ3-own';
+  const repo = makeRepo();
+  commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'root');
+  git(repo, ['checkout', '-q', '-b', wipName]);
+  const pushed = commit(repo, { 'tools/w.mjs': CLEAN_JS + PL_COMMENT }, 'wip: Polish comment, already pushed');
+  git(repo, ['update-ref', 'refs/remotes/origin/rust-port-wip/civ3-own', pushed]);
+  commit(repo, { 'tools/n.mjs': CLEAN_JS }, 'plain new commit, not pushed');
+
+  const flags = [
+    '--base', ZERO_SHA, '--fallback-base', 'main',
+    '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*', '--push',
+  ];
+  const json = lintJson(repo, flags);
+  assert.equal(json.mergeBase, pushed, 'the own pushed tip is the zero base');
+  assert.deepEqual(json.hits, [], JSON.stringify(json.hits));
+  assert.equal(json.code, 0);
+  assert.equal(json.ownCommits, 1, 'only the new commit is counted');
+
+  commit(repo, { 'tools/n2.mjs': CLEAN_JS + PL_COMMENT }, 'plain commit with a Polish comment');
+  const control = lintJson(repo, flags);
+  assert.deepEqual(control.hits.map((hit) => hit.file), ['tools/n2.mjs'], JSON.stringify(control.hits));
+  assert.equal(control.code, 0, 'warn mode: the hit is a warning, the exit code stays 0');
+});
+
+test('M3 merge head already inside a candidate tip: no merge is left unlinted (0, not -1), and not-checked is never green', () => {
+  // HEAD is a merge that the pushed tip of the wip branch already contains. The range from that tip
+  // is empty, so the merge is not in the list of merges on the path. It was subtracted anyway and
+  // the summary said "merges not linted -1" (scenario M3 of round 4).
+  const wipName = 'rust-port-wip/civ3-own';
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'root');
+  git(repo, ['checkout', '-q', '-b', wipName]);
+  commit(repo, { 'tools/w1.mjs': CLEAN_JS }, 'wip 1');
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/f.mjs': CLEAN_JS + PL_COMMENT }, 'feature: Polish comment');
+  git(repo, ['checkout', '-q', wipName]);
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature into wip', 'feature']);
+  const merge = git(repo, ['rev-parse', 'HEAD']);
+  commit(repo, { 'tools/t.mjs': CLEAN_JS }, 'wip tip, already pushed');
+  git(repo, ['update-ref', 'refs/remotes/origin/rust-port-wip/civ3-own', 'HEAD']);
+  git(repo, ['checkout', '-q', '--detach', merge]);
+
+  const flags = [
+    '--base', ZERO_SHA, '--fallback-base', 'main',
+    '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*', '--push', '--check-merged-side',
+  ];
+  const json = lintJson(repo, flags);
+  assert.equal(json.mergesSkipped, 0, JSON.stringify(json.notes));
+  assert.deepEqual(json.notes.filter((note) => /merge commit\(s\) on the first-parent path/.test(note)), []);
+  assert.ok(json.unchecked.length > 0, 'the wip side of this head cannot be told apart: not checked');
+  assert.equal(json.code, 3, 'warn mode: a side that is not checked gives exit 3, never 0');
+  assert.equal(lint(repo, [...flags, '--mode', 'error']).code, 3);
+  const run = lint(repo, [...flags, '--mode', 'warn']);
+  assert.equal(run.code, 3);
+  assert.match(run.stdout, /merges not linted 0;/);
+});
+
 // B7: a local run without --own-branch takes the current branch as the own branch, as CI does.
 test('B7 local run: the current branch is the own branch when no --own-branch is given', () => {
   // The remote-tracking tip of the checked-out branch is its previous tip: it is the zero base for
