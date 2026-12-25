@@ -44,3 +44,8 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Zanim zgłosisz pytanie lub DECISION_REQUIRED, sprawdź web (pin 07d2fbd72: git show/git grep gra/src, gra/data). Jeśli web rozstrzyga, zrób jak w webie i zapisz w raporcie plik:linia; pytanie „czy jak w webie” jest zakazane, także w uwagach „decyzja człowieka”. DECISION_REQUIRED tylko, gdy web nie rozstrzyga albo sprawa jest spoza gry (limit rund, uprawnienia, środowisko, zmiana progu). Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK DZIAŁU, RUNDA 2 (2026-12-25): decyzje techniczne
+1. T2 w empireOverlayHud.ts:98: wariant A, w tym temacie. Plik przechodzi z pin-manifest do ledgera repin-ui3, tak jak wcześniej inne pliki z odstępstwem (wzór: poz. 40 i 62), z opisaną różnicą. Odmiana „hex” była już rozstrzygnięta przez właściciela (poz. 25, 23.12), więc nie jest to pytanie do niego. Pliki tools/pin-manifest.json i ledger są w allowliście.
+2. dae-na-stole-przyjmij-w (EN): web rozstrzyga tylko tekst PL. Skrót „PN” nie jest w EN nigdzie wyjaśniony, a gracz zna z podpowiedzi „Exchange points (PW)” (dabe-exchange-tooltip) i z sąsiedniego klucza dae-ta-umowa-juz-lezy „use Accept at the PW panel”. EN ma używać terminu, który gra wyjaśnia. Operator podaje wariant, Evaluator ocenia go niezależnie na złożonym ekranie audiencji; tekst działu nie ma pierwszeństwa.
+Reszta wyniku rundy 1 zostaje do oceny Evaluatora bez zmian.
