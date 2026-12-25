@@ -27,7 +27,7 @@
 //!   their canvas labels (revolt / siege glyphs, city map badge, yield
 //!   labels) drawn through the same mesh pipeline;
 //! - [`plates`] (R-CLAUDE-R3D-ETYKIETY-B): unit stat plates (movement / HP
-//!   bars) as tilted unlit meshes like the web;
+//!   bars) as tilted meshes, lit like in the web;
 //! - [`token_signs`] (R-CLAUDE-R3D-D1-ZETON-ZNACZKI-20261223): veteran and
 //!   commander stars, Barracks / Forge badges, owner medallion and the 7-hex
 //!   band of a general;

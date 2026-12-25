@@ -7,6 +7,8 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_m17_rebuild.rs"]
+mod p6_m17_rebuild;
 #[path = "../p6_m17_serialize.rs"]
 mod p6_m17_serialize;
 #[path = "../p6_m17_validate.rs"]
@@ -105,5 +107,3 @@ mod p6_repin_c_construction;
 mod p6_repin_d2_full;
 #[path = "../p6_repin_d2_head.rs"]
 mod p6_repin_d2_head;
-#[path = "../p6_repin_d2_imp.rs"]
-mod p6_repin_d2_imp;

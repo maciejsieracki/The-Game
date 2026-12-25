@@ -52,6 +52,15 @@
 #      medallions and band in the Rust frame, so their ROI must fail; every
 #      transparent object keeps its place, so the draw order is still checked
 #      in full, see below).
+#      In the battle_* scenes WEB_COMPARE_DROP_LABEL is a kind of element
+#      (`crown`, `trunk`, `hill`, `shrub`, `water`, `rock`, `grass`, `pebble`,
+#      `bush`, `tile`, `ground`, `margin`, `frame`, `wall`, `gate`, `tower`,
+#      `house`, `gable`, `flat-roof`, `zone-light`, `zone-tiles`, `zone-enemy`,
+#      `zone-enemy-grey`, `zone-line`) and
+#      WEB_COMPARE_BATTLE=palette|no-shadow|no-fog|first-fog|no-fill|no-tone|
+#      background|aliased gives the Rust frame that wrong setting; with
+#      WEB_COMPARE_BATTLE_DATA=1 the comparison of settings and objects in the
+#      page stays on and has to fail (README, "Battle board").
 #      WEB_COMPARE_SHADOW=off|shift:<dx>,<dz>|units (negative tests of the
 #      `shadow:*` ROIs of the city / unit scenes, high only: the Rust frame
 #      without shadows, with the city shadows moved by world units, or with
@@ -99,7 +108,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 CRATE=$(cd "$HERE/../.." && pwd)
 # Object scenes whose scene.json must carry `roi` (a missing `roi` there is a
 # FAIL, never a frame-only PASS).
-ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors map_flat map_flattened map_hills map_mountains map_forest"
+ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest"
 # Every scene: the one-line `const SCENES` of tests/gpu_web_compare.rs
 # (asserted by `web_compare_scene_exports_rust_frame_and_map`), "" = terrain.
 list_scenes() {
@@ -153,9 +162,12 @@ for SCENE in $SCENES; do
   # Window size of the web page: `frame` of scene.json (labels_max: 4K),
   # else the default of render-web.mjs.
   read -r -a FRAME <<<"$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).frame?.join(" ") ?? ""' "$DEST/scene.json")"
+  # The battle scenes have their own bundle (battle_entry.ts).
+  PAGE="$BUNDLE"
+  case "$SCENE" in battle_*) PAGE="$WORK/battle.js" ;; esac
   # A label scene fails here when a distance, LOD level or label box differs
   # (`checkLabels` of entry.ts); the other scenes still run.
-  if ! WEB_COMPARE_SCENE_NAME="$SCENE" WEB_COMPARE_SCENE_JSON="$DEST/scene.json" node "$HERE/render-web.mjs" "$BUNDLE" "$DEST/map.json" "$DEST/web.png" "${FRAME[@]}"; then
+  if ! WEB_COMPARE_SCENE_NAME="$SCENE" WEB_COMPARE_SCENE_JSON="$DEST/scene.json" node "$HERE/render-web.mjs" "$PAGE" "$DEST/map.json" "$DEST/web.png" "${FRAME[@]}"; then
     echo "scene $SCENE: web render failed" >&2
     FAILED+=("$SCENE")
     continue

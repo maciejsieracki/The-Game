@@ -1,4 +1,4 @@
-name: "Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)"
+name: "Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)"
 
 "on":
   pull_request:
@@ -34,10 +34,16 @@ concurrency:
   group: rust-lint-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Fmt i clippy -D warnings dla crate'ow bez takiej kontroli w innych workflow.
-# Engine i i18n sa w rust-engine.yml, renderer w rust-renderer.yml - tam ich nie
-# dublujemy. Straznik (job coverage-guard) czerwieni kazdy sledzony Cargo.toml
-# bez fmt + clippy -D warnings w jednym zadaniu i bez jawnego wyjatku z powodem.
+# Fmt, clippy -D warnings and tests (cargo test --locked --all-targets) for crates
+# not covered by other workflows. Engine and i18n are in rust-engine.yml, renderer
+# in rust-renderer.yml - they are not duplicated here. The guard job (coverage-guard)
+# runs tools/rust-lint-coverage.mjs with two rules:
+#   1. every tracked Cargo.toml needs fmt + clippy -D warnings in one job, or an
+#      explicit exception with a reason (EXCEPTIONS);
+#   2. every tracked crate with #[test] functions needs a `cargo ... test` step in
+#      its own directory, in any job, or an explicit exception with a reason
+#      (TEST_EXCEPTIONS).
+# A missing step turns the guard red.
 jobs:
   coverage-guard:
     name: Straznik pokrycia fmt/clippy (node --test)
@@ -75,6 +81,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Rust 1.100.1 with quality tools
+        id: rust
         uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
@@ -83,6 +90,7 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Clippy
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets -- -D warnings
 
   client:
@@ -102,6 +110,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Rust 1.100.1 with quality tools
+        id: rust
         uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
@@ -110,7 +119,62 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Clippy
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets -- -D warnings
+
+  # Every test target of civ-view-model. A separate job, so it runs in parallel
+  # with the fmt and clippy job; --no-fail-fast runs all binaries and reports
+  # every failure. Local measurement (cold target): 160 tests, about 11 s wall.
+  # Measured after clippy in the same target: the test build recompiles serde and
+  # the other dependencies (clippy artifacts are not reused), so one job would
+  # build them twice.
+  view-model-tests:
+    name: civ-view-model tests (cargo test --all-targets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: rust-port/view-model
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust 1.100.1
+        uses: dtolnay/rust-toolchain@1.100.1
+
+      - name: Tests (all targets)
+        run: cargo test --locked --all-targets --no-fail-fast
+
+  # Every test target of civ-client, including the engine bridge included through
+  # #[path] by six of its test binaries. Local measurement (cold target, shared
+  # 4-core host): 293 tests passed in 8 test binaries, 11 min 20 s wall, 14 min 12 s
+  # user. The limit leaves room for a cold build on a slower runner.
+  client-tests:
+    name: civ-client tests (cargo test --all-targets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: rust-port/client
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust 1.100.1
+        uses: dtolnay/rust-toolchain@1.100.1
+
+      - name: Tests (all targets)
+        run: cargo test --locked --all-targets --no-fail-fast
 
   # Builds the inputs of three web_compare scenes through civ-engine (D1-5); a
   # separate workspace, so the renderer and engine jobs do not lint it.
@@ -131,6 +195,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Rust 1.100.1 with quality tools
+        id: rust
         uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
@@ -139,6 +204,7 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Clippy
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets -- -D warnings
 
   src-tauri:
@@ -180,6 +246,7 @@ jobs:
           npm run build
 
       - name: Install Rust 1.100.1 with quality tools
+        id: rust
         uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
@@ -188,9 +255,11 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Clippy (cechy domyslne)
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets -- -D warnings
 
       # Feature gpu3d jest wylaczona domyslnie (Cargo.toml [features]); bez tego
       # kroku modul src/gpu3d/** nie bylby lintowany wcale.
       - name: Clippy (feature gpu3d)
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets --features gpu3d -- -D warnings
