@@ -26,7 +26,6 @@ use civ_renderer::pick::hex::ClientRect;
 use serde::Deserialize;
 
 use super::map_ui::MapUi;
-use super::scene::SessionScene;
 use super::siege_lead::BattleKey;
 
 /// Former app event of the input (KAMERA-C); now only the name used in
