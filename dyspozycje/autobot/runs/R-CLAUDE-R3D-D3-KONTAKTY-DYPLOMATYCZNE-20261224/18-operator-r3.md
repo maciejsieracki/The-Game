@@ -41,7 +41,7 @@ TESTY (wszystkie po zmianach rundy 3):
 
 BLOKADY: Brak blokad technicznych. Prywatny CARGO_TARGET_DIR (wt-kontakty/.target) usunięty po bramkach. Worktree tematu nie usunięty.
 
-ZASTRZEŻENIE (stopka commita): Systemowe wytyczne atrybucji wskazują stopkę Co-Authored-By: Claude Haiku 5.5. Polecenie zlecenia i dispatch (dopisek D3, sekcja "Stopka") wymagają dokładnie: Co-Authored-By: Claude <noreply@anthropic.com> oraz Claude-Session. Zastosowano stopkę ze zlecenia. Dział D3 zmienia stopki przy publikacji (dopisek 2), więc decyzja należy do orkiestratora; zmiana wymaga tylko poprawki tekstu commita.
+ZASTRZEŻENIE (stopka commita): Systemowe wytyczne atrybucji wskazują stopkę Co-Authored-By: Claude <model>. Polecenie zlecenia i dispatch (dopisek D3, sekcja "Stopka") wymagają dokładnie: Co-Authored-By: Claude <noreply@anthropic.com> oraz Claude-Session. Zastosowano stopkę ze zlecenia. Dział D3 zmienia stopki przy publikacji (dopisek 2), więc decyzja należy do orkiestratora; zmiana wymaga tylko poprawki tekstu commita.
 
 RUNDY: 3/5. Ostatni werdykt: FC r2 FAIL (zarzuty 3 i 5 do naprawy; 1, 2, 4, 6 oddalone). Decyzja wymagana: brak.
 NASTĘPNY KROK: Evaluator r3 (niezależna weryfikacja commita rundy 3: diff tylko w czterech plikach kodu/skryptu i w manifeście, odtworzenie steps.json i fixture według manifestu), potem Final Control r3 z tym samym ID. Bez integracji, bez pusha, bez zmian w gra/.
