@@ -1488,6 +1488,19 @@ where
         &mut self.adapter
     }
 
+    /// [`EngineBridge::handle`] with the map generation progress of this call (D4 POSTEP-GENERACJI): every
+    /// report the generator makes while the request runs (CreateSession and the other map generations) goes to
+    /// `progress` on the calling thread. The receiver is removed when the call returns or unwinds; `handle`
+    /// alone reports nothing, and the response is the same as without a receiver.
+    pub fn handle_with_progress(
+        &mut self,
+        request: BridgeRequest,
+        progress: civ_engine::domain::mapgen::progress::MapGenProgressSink,
+    ) -> Result<BridgeDispatch, BridgeError> {
+        let _scope = civ_engine::domain::mapgen::progress::install_progress_sink(progress);
+        self.handle(request)
+    }
+
     pub fn handle(&mut self, request: BridgeRequest) -> Result<BridgeDispatch, BridgeError> {
         request.validate()?;
         let request_id = request.request_id;

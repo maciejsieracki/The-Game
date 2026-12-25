@@ -22,6 +22,7 @@ use super::enforce_max_dry_lowland_patches;
 use super::generate::{push_medium, push_tributary};
 use crate::domain::mapgen::params::{resolve_river_map_params, DensityTier, RiverMapParams};
 use crate::domain::mapgen::prims::hex_key;
+use crate::domain::mapgen::progress::report_rivers_fill_local;
 use crate::domain::mapgen::relief::group_land_mass_keys;
 use crate::domain::mapgen::rivers_a::fields::build_river_field_cache;
 use crate::domain::mapgen::rivers_a::grow::RiverHexSpatialIndex;
@@ -95,6 +96,7 @@ pub fn top_up_river_grid_coverage(
     let river_perf = build_river_perf_ctx(&masses, params.area_scale);
     let top_up_passes = effective_top_up_passes(params.top_up_passes, &river_perf);
     if top_up_passes == 0 {
+        report_rivers_fill_local(100.0);
         return 0;
     }
 
@@ -182,6 +184,9 @@ pub fn top_up_river_grid_coverage(
 
     let grid_trace_min = params.grid_trace_min_len.max(0) as usize;
     let mut placed = 0usize;
+    // Web `totalSteps = max(1, topUpPasses * masses.length)`; one step per (pass, mass) (gen-helpers.ts:12072).
+    let total_steps = std::cmp::max(1, top_up_passes * masses.len() as i64);
+    let mut step = 0i64;
     for pass in 0..top_up_passes {
         let mut pass_placed = 0usize;
         let is_last_pass = pass == top_up_passes - 1;
@@ -280,11 +285,14 @@ pub fn top_up_river_grid_coverage(
                 st.river_sep_index = ctx.river_sep_index.take();
                 st.used_medium_spawn_keys = ctx.used_medium_spawn_keys.take().unwrap_or_default();
             }
+            step += 1;
+            report_rivers_fill_local(f64::min(100.0, step as f64 / total_steps as f64 * 100.0));
         }
         placed += pass_placed;
         if pass_placed == 0 {
             break;
         }
     }
+    report_rivers_fill_local(100.0);
     placed
 }

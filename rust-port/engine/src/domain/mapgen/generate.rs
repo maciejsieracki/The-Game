@@ -22,8 +22,9 @@
 //! (`generate_keeping_deleted_deposits`), and the web double state (`WebMulberry32`) for
 //! marker 2 (`generate`).
 //!
-//! Progress reporting (`reportMapGenPhase`), timers and `snapPangeaBagelAudit` are diagnostics
-//! without effect on `hexes` (the audit is a no-op unless started) and are omitted.
+//! Progress reporting (`reportMapGenPhase`, D4 POSTEP-GENERACJI) goes to the receiver of
+//! [`crate::domain::mapgen::progress`] at the web call points and never changes `hexes` or `rand`. Timers and
+//! `snapPangeaBagelAudit` are diagnostics without effect on `hexes` and are omitted.
 
 use std::collections::HashMap;
 
@@ -61,6 +62,9 @@ use crate::domain::mapgen::params::{
     resolve_world_gen_numbers, DensityTier, RiverGenPhase, WorldGenOptions,
 };
 use crate::domain::mapgen::prims::{build_perm_table, climate_band_at, fbm, hex_key};
+use crate::domain::mapgen::progress::{
+    report_generation_done, report_generation_start, report_map_gen_phase, MapGenPhaseKey as Phase,
+};
 use crate::domain::mapgen::relief::{
     apply_relief_by_noise_rank, cap_relief_cluster_size_safety_net, ensure_relief_grid_coverage,
     forest_coverage_cell_size, forest_overlay_cap_frac, forest_share_of_dry_land,
@@ -376,7 +380,9 @@ fn prepare_and_classify(
     let mut terrain_scratch = HashMap::new();
     let (wf, hf) = (f64::from(width), f64::from(height));
 
-    // generator.ts:216-282 (pass 1)
+    // generator.ts:213 (prep 100), :216-282 (pass 1)
+    report_map_gen_phase(1, Phase::Prep, 100.0);
+    let terrain_row_step = std::cmp::max(1, i64::from(height) / 24);
     for r in 0..i64::from(height) {
         for q in 0..i64::from(width) {
             let key = hex_key(q, r);
@@ -458,7 +464,15 @@ fn prepare_and_classify(
             hex.overlay = res.nakladka;
             hexes.insert(key, hex);
         }
+        if r % terrain_row_step == 0 || r == i64::from(height) - 1 {
+            report_map_gen_phase(
+                2,
+                Phase::Terrain,
+                (r + 1) as f64 / f64::from(height) * 100.0,
+            );
+        }
     }
+    report_map_gen_phase(2, Phase::Terrain, 100.0);
 
     // generator.ts:288-292, :343-345
     let coast_max_inland_pool = match typ {
@@ -514,6 +528,7 @@ fn pass_land_sea(st: &mut MapGenState) {
     let (w, h) = (i64::from(st.width), i64::from(st.height));
     let typ = st.typ;
     let pool = st.coast_max_inland_pool;
+    report_map_gen_phase(3, Phase::LandSea, 5.0);
     // generator.ts:293-306 (1a)
     match typ {
         WorldType::Continents => {
@@ -582,6 +597,7 @@ fn pass_land_sea(st: &mut MapGenState) {
         purge_inland_water_for_multi_land_typ(&mut st.hexes, w, h);
     }
     finalize_coast_and_inland_water(&mut st.hexes, w, h, 3, pool);
+    report_map_gen_phase(3, Phase::LandSea, 55.0);
 
     // generator.ts:342-359 (1e)
     let th = st.terrain_th;
@@ -613,6 +629,7 @@ fn pass_land_sea(st: &mut MapGenState) {
     }
     finalize_coast_and_inland_water(&mut st.hexes, w, h, 2, pool);
     purge_relief_valley_water(&mut st.hexes, w, h);
+    report_map_gen_phase(3, Phase::LandSea, 100.0);
 }
 
 /// generator.ts:363-425: passes 3, 3c, 3d, 3e-pre, 3g, 3g-bis, climate, 3h-pre.
@@ -620,6 +637,7 @@ fn pass_relief_and_sanity(st: &mut MapGenState) {
     let (w, h) = (i64::from(st.width), i64::from(st.height));
     let typ = st.typ;
     let pool = st.coast_max_inland_pool;
+    report_map_gen_phase(4, Phase::Relief, 10.0);
     // generator.ts:366-369 (3)
     if typ == WorldType::Pangea {
         trim_deep_ocean_bays(&mut st.hexes, w, h);
@@ -687,6 +705,7 @@ fn pass_relief_and_sanity(st: &mut MapGenState) {
         hf,
         &mut rand,
     );
+    report_map_gen_phase(4, Phase::Relief, 75.0);
     // generator.ts:421-425 (climate, 3h-pre)
     let is_earth = typ == WorldType::Earth;
     apply_climate_bands_to_hexes(
@@ -698,6 +717,7 @@ fn pass_relief_and_sanity(st: &mut MapGenState) {
     enforce_latitudinal_ocean_buffer(&mut st.hexes, st.width, st.height, is_earth);
     purge_inland_water_for_multi_land_typ(&mut st.hexes, w, h);
     purge_desert_enclave_water(&mut st.hexes, w, st.height);
+    report_map_gen_phase(4, Phase::Relief, 100.0);
 }
 
 /// generator.ts:428-477: pass 3h-coast (+ 3h-post for Earth, Pangea bridges).
@@ -705,6 +725,7 @@ fn pass_coast(st: &mut MapGenState) {
     let (w, h) = (i64::from(st.width), i64::from(st.height));
     let typ = st.typ;
     let pool = st.coast_max_inland_pool;
+    report_map_gen_phase(5, Phase::Coast, 20.0);
     // generator.ts:431
     thicken_coast_and_smooth_inlets(&mut st.hexes, w, h, 2);
     // generator.ts:438-445 (3h-post, Earth)
@@ -764,6 +785,7 @@ fn pass_coast(st: &mut MapGenState) {
         fill_pangea_annular_sea_corridors(&mut st.hexes, w, h, None);
         ensure_single(&mut st.hexes, w, h);
     }
+    report_map_gen_phase(5, Phase::Coast, 100.0);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -921,6 +943,7 @@ fn generate_inner(
     switch: RiverGenSwitch,
     variant: GenVariant,
 ) -> GeneratedWorld {
+    report_generation_start();
     let mut st = generate_until_coast_variant(width, height, seed, typ, gen_opts, variant);
     let mut b = PartB {
         deposits: DepositMeta::new(),
@@ -930,6 +953,7 @@ fn generate_inner(
     };
     pass_rivers(&mut st, &mut b, gen_opts, switch);
     pass_relief_forest_deposits(&mut st, &mut b, gen_opts);
+    report_map_gen_phase(10, Phase::Starts, 10.0);
     let start_positions = compute_start_positions(
         &st.hexes,
         f64::from(st.effective_seed),
@@ -940,7 +964,10 @@ fn generate_inner(
         },
     );
     let villages = pass_villages(&st, &start_positions, gen_opts);
+    report_map_gen_phase(10, Phase::Starts, 70.0);
     pass_final_gates(&mut st, &mut b);
+    report_map_gen_phase(10, Phase::Starts, 100.0);
+    report_generation_done();
     GeneratedWorld {
         width,
         height,
@@ -994,6 +1021,7 @@ fn pass_rivers(
         .map_or(DensityTier::Medium, |wd| wd.rivers);
     let river_params = resolve_river_map_params(rivers_tier, w, h);
     clear_river_marks(&mut st.hexes);
+    report_map_gen_phase(6, Phase::RiversMain, 0.0);
     // generator.ts:499-511 (`margin: wgn.riverTrace.margin` is not read by generateRivers)
     if on {
         let rng = &mut st.rng;
@@ -1014,6 +1042,8 @@ fn pass_rivers(
         b.river_paths = res.paths;
         b.river_kinds = res.kinds;
     }
+    report_map_gen_phase(6, Phase::RiversMain, 100.0);
+    report_map_gen_phase(7, Phase::RiversFill, 0.0);
     // generator.ts:515-559
     if on && !main_only {
         strip_river_marks_from_open_sea(&mut st.hexes);
@@ -1047,7 +1077,9 @@ fn pass_rivers(
         strip_river_marks_from_open_sea(&mut st.hexes);
         let r = prune_orphan_river_paths(&mut st.hexes, &b.river_paths, &b.river_kinds, w, h);
         b.set_rivers(r);
+        report_map_gen_phase(7, Phase::RiversFill, 100.0);
     }
+    report_map_gen_phase(7, Phase::RiversFill, 85.0);
     // generator.ts:565
     flatten_false_coastal_river_notches(&mut st.hexes, w, h);
     // generator.ts:568-579
@@ -1115,6 +1147,8 @@ fn pass_relief_forest_deposits(
     gen_opts: Option<&WorldGenOptions>,
 ) {
     relief_cap_and_floor(st);
+    report_map_gen_phase(7, Phase::RiversFill, 100.0);
+    report_map_gen_phase(8, Phase::Forest, 10.0);
     // generator.ts:635-636
     let zone_f = st.zone_of_f64();
     let th = st.terrain_th;
@@ -1130,6 +1164,8 @@ fn pass_relief_forest_deposits(
         &ForestHooks,
     );
     forest_coverage(st);
+    report_map_gen_phase(8, Phase::Forest, 100.0);
+    report_map_gen_phase(9, Phase::Deposits, 15.0);
     // generator.ts:651-653
     let wgn = resolve_world_gen_numbers(gen_opts);
     place_deposits(
@@ -1141,6 +1177,7 @@ fn pass_relief_forest_deposits(
         wgn.resource_baseline,
     );
     deposit_coverage_and_strip(st, b);
+    report_map_gen_phase(9, Phase::Deposits, 100.0);
 }
 
 /// generator.ts:667-684: neutral villages (own LCG stream, `seed ^ 0x5eed`).

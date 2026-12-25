@@ -13,6 +13,7 @@ pub mod landsea;
 pub mod masks;
 pub mod params;
 pub mod prims;
+pub mod progress;
 pub mod relief;
 pub mod rivers_a;
 pub mod rivers_b;

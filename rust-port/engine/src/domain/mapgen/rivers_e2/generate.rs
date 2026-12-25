@@ -30,6 +30,7 @@ use crate::domain::mapgen::params::{
     resolve_river_map_params, river_map_area_scale, DensityTier, RiverGenPhase, RiverMapParams,
 };
 use crate::domain::mapgen::prims::{hex_distance_axial, hex_key};
+use crate::domain::mapgen::progress::report_rivers_main_local;
 use crate::domain::mapgen::relief::group_land_mass_keys;
 use crate::domain::mapgen::rivers_a::fields::{build_river_field_cache, RiverFieldCache};
 use crate::domain::mapgen::rivers_a::grow::{
@@ -69,9 +70,10 @@ use crate::domain::mapgen::rivers_e1::interior::{
     ensure_pangea_interior_main_rivers, try_subdivide_dry_patch,
 };
 use crate::domain::mapgen::rivers_e1::perf::{
-    build_river_perf_ctx, effective_feeder_passes, pangea_bootstrap_max_consecutive_fails,
-    pangea_bootstrap_mouth_min_sep, pangea_coast_river_growth_cap, river_proximity_max_rounds,
-    river_round_profile, RiverPerfCtx, RiverRoundProfile,
+    build_river_perf_ctx, effective_feeder_passes, mass_river_coverage_passes,
+    pangea_bootstrap_max_consecutive_fails, pangea_bootstrap_mouth_min_sep,
+    pangea_coast_river_growth_cap, river_proximity_max_rounds, river_round_profile, RiverPerfCtx,
+    RiverRoundProfile,
 };
 use crate::domain::mapgen::rivers_e1::place::{
     collect_coast_mouth_candidates, expand_river_source_candidates, set_mass_river_targets,
@@ -1679,17 +1681,47 @@ pub fn generate_rivers(
     let sea_dist = s.fields.sea_dist.clone();
 
     // STAGE 1 - main rivers (gridCtx keeps the targets of the last mass: web mutates the shared gridCtx).
+    // Web `stage1Attempts` / `stage1Budget` / `nMasses` (gen-helpers.ts:11813-11831): progress of stage 1.
+    let aggressive = perf.pangea_single_mass || perf.large_map_perf;
+    let n_masses = masses.len().max(1);
+    let stage1_budget = if aggressive {
+        (masses.first().map_or(100, Vec::len) / 400).clamp(24, 120)
+    } else {
+        n_masses
+    };
+    let mut stage1_attempts = 0usize;
     let mut grid_targets: Option<MassRiverTargets> = None;
-    for mass in &masses {
+    for (mi, mass) in masses.iter().enumerate() {
         let targets = set_mass_river_targets(hexes, mass);
+        let mut on_attempt = || {
+            stage1_attempts += 1;
+            if aggressive {
+                report_rivers_main_local(stage1_attempts as f64 / stage1_budget as f64 * 28.0);
+            }
+        };
         s.with_ctx(hexes, rand, Some(&targets), |ctx, pushers| {
             generate_phase1_main_rivers(
-                ctx, pushers, mass, &sea_dist, max_len, &params, &perf, None,
+                ctx,
+                pushers,
+                mass,
+                &sea_dist,
+                max_len,
+                &params,
+                &perf,
+                Some(&mut on_attempt),
             )
         });
         grid_targets = Some(targets);
+        if !aggressive {
+            report_rivers_main_local((mi + 1) as f64 / n_masses as f64 * 28.0);
+        }
+    }
+    if aggressive {
+        report_rivers_main_local(28.0);
     }
     if phase == RiverGenPhase::Main {
+        // Web `if (mainOnly) report(100)`.
+        report_rivers_main_local(100.0);
         return GenerateRiversResult {
             paths: s.river_paths,
             kinds: s.river_kinds,
@@ -1697,8 +1729,16 @@ pub fn generate_rivers(
     }
 
     // STAGE 2 - medium tributaries from main rivers.
+    let stage2_total = masses
+        .iter()
+        .map(|m| mass_river_coverage_passes(m.len(), river_round_profile(m.len(), &perf)))
+        .sum::<i64>()
+        .max(1);
+    let mut stage2_steps = 0i64;
     for mass in &masses {
         s.medium_for_mass(hexes, rand, mass);
+        stage2_steps += 1;
+        report_rivers_main_local(28.0 + stage2_steps as f64 / stage2_total as f64 * 42.0);
     }
     {
         let (paths, kinds) = prune_invalid_medium_river_paths(
@@ -1713,6 +1753,8 @@ pub fn generate_rivers(
         s.river_kinds = kinds;
     }
     if phase != RiverGenPhase::All {
+        // Web `if (!isRiverGenFull()) report(100)`.
+        report_rivers_main_local(100.0);
         return GenerateRiversResult {
             paths: s.river_paths,
             kinds: s.river_kinds,
@@ -1724,7 +1766,7 @@ pub fn generate_rivers(
     if feeder_passes > 0 {
         let feeder_min_len = params.feeder_min_len.max(0) as usize;
         let feeder_sep = s.feeder_min_source_sep;
-        for mass in &masses {
+        for (mi, mass) in masses.iter().enumerate() {
             s.with_ctx(hexes, rand, grid_targets.as_ref(), |ctx, pushers| {
                 generate_phase3_short_rivers(
                     ctx,
@@ -1737,7 +1779,10 @@ pub fn generate_rivers(
                     feeder_passes,
                 )
             });
+            report_rivers_main_local(70.0 + (mi + 1) as f64 / n_masses as f64 * 18.0);
         }
+    } else {
+        report_rivers_main_local(88.0);
     }
 
     // Decorative tributaries - skipped on Pangea and large maps.
@@ -1768,17 +1813,24 @@ pub fn generate_rivers(
                 params.relief_search_min,
                 params.relief_search_max,
             );
+            if i % 3 == 0 {
+                report_rivers_main_local(88.0 + i as f64 / std::cmp::max(1, count) as f64 * 8.0);
+            }
         }
+    } else {
+        report_rivers_main_local(96.0);
     }
 
     // Light dry patch closing - also Pangea / large maps.
-    for mass in &masses {
+    for (mi, mass) in masses.iter().enumerate() {
         let profile = river_round_profile(mass.len(), &perf);
         s.with_ctx(hexes, rand, grid_targets.as_ref(), |ctx, pushers| {
             enforce_max_dry_lowland_patches(mass, ctx, pushers, profile);
         });
+        report_rivers_main_local(96.0 + (mi + 1) as f64 / n_masses as f64 * 4.0);
     }
 
+    report_rivers_main_local(100.0);
     sync_river_edge_bonus_hexes_default(hexes);
     GenerateRiversResult {
         paths: s.river_paths,
