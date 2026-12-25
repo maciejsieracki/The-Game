@@ -23,9 +23,14 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
 # rust-port/i18n są path-deps src-tauri (Cargo.toml), więc też wyzwalają.
 #
 # Timing. CI runs of this job before the change (gh api, job start to end):
-# 51666097318 = 26.5 min, 51664312003 = 26.7 min, both on fd892f9 with 296
-# tests (287 passed, 9 ignored). Test step 1512 s = cold build 373 s + tests
-# 1139 s; checkout 39 s, apt 25 s, Rust install 8 s.
+# 51666097318 = 26.5 min on fd892f9, 51664312003 = 26.7 min on 772bb221.
+# Both runs use the same workflow file (same blob at both commits) and the
+# same 296 tests (287 passed, 9 ignored). Test step of 51666097318: 1512 s =
+# cold build 373 s + tests 1139 s; checkout 39 s, apt 25 s, Rust install 8 s.
+# CI runner: ubuntu-latest. Its core count was NOT read (the API does not give
+# it and the job log does not print it). CI user time was NOT read (the API
+# has no CPU time and the log has no `time` output); the user times below are
+# local, on a shared 4-core machine.
 # Local runs, 4 shared cores, cargo -j 2, Rust 1.100.1, cold build, serial
 # tests, real / user, all on the same 318-test list (308 passed, 10 ignored)
 # at 0654c619c:
