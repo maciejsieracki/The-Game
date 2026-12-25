@@ -167,8 +167,10 @@ jobs:
         env:
           REQUIRE_GPU: "1"
         run: |
-          # The timing stage copies every line unchanged and never fails (its exit
-          # code is 0), so the cargo exit code decides the step, as before.
+          # The timing stage copies every line unchanged and exits 0 on its own
+          # measurement errors. A closed output pipe (EPIPE, the reader died; checked
+          # locally) makes it exit 1; then pipefail fails this step, so it never turns
+          # a red result green. Otherwise the cargo exit code decides the step, as before.
           set -eo pipefail
           cargo test --locked --features gpu3d -- --test-threads=1 2>&1 \
             | node "$GITHUB_WORKSPACE/tools/gpu3d-czasy.mjs" zmierz --czasy "$RUNNER_TEMP/gpu3d-czasy.tsv" \
@@ -228,7 +230,7 @@ jobs:
             exit 0
           fi
           if ! command -v node >/dev/null 2>&1; then
-            echo "Timing summary skipped: node is not installed (Setup Node did not finish)." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "Timing summary skipped: node is not on PATH." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           if [ ! -s "$TIMES" ]; then

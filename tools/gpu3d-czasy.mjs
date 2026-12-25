@@ -6,8 +6,10 @@
 //       Copies stdin to stdout line by line, unchanged, and appends one stamped
 //       record per line to <plik> ("<epoch ms><TAB><line>"). It never fails
 //       because of measurement: on an error it stops stamping, writes a note to
-//       stderr and keeps copying. Its exit code is always 0, so the exit code of
-//       cargo (pipefail in the workflow) is the one that counts.
+//       stderr and keeps copying. Its exit code is 0 unless the reader closes its
+//       stdout early (EPIPE: node prints a stack trace and exits 1). Then pipefail
+//       fails the step; otherwise the exit code of cargo (pipefail in the workflow)
+//       is the one that counts.
 //   node tools/gpu3d-czasy.mjs podsumuj --czasy <plik> [--start-s <epoch s>]
 //       [--limit-min 30] [--prog-s 30] [--md <plik>]
 //       Reads the stamped file, prints ::warning:: lines and a Markdown report
