@@ -128,6 +128,8 @@ pub struct MapUnitRenderer {
     ring_stance_for_owner: OwnerFn<RingStance>,
     owner_color_fn: OwnerFn<u32>,
     owner_emblem_resolver: Option<OwnerFn<Option<OwnerEmblemContext>>>,
+    /// Token models built since [`Self::new`].
+    token_builds: u64,
 }
 
 impl std::fmt::Debug for MapUnitRenderer {
@@ -160,6 +162,7 @@ impl MapUnitRenderer {
             ring_stance_for_owner: Box::new(default_ring_stance),
             owner_color_fn: Box::new(default_owner_color),
             owner_emblem_resolver: None,
+            token_builds: 0,
         }
     }
 
@@ -231,6 +234,13 @@ impl MapUnitRenderer {
     #[must_use]
     pub fn token_count(&self) -> usize {
         self.order.len()
+    }
+
+    /// How many token models [`Self::sync`] built since [`Self::new`]
+    /// (diagnostics: a frame without a change builds none).
+    #[must_use]
+    pub const fn token_builds(&self) -> u64 {
+        self.token_builds
     }
 
     /// Token of `id`.
@@ -346,6 +356,7 @@ impl MapUnitRenderer {
                         owner_color: color,
                         ring_color: color,
                     })?;
+                    self.token_builds += 1;
                     t.set_position(x, y_base, z);
                     apply_city_token_style(&mut t, on_city);
                     self.tokens.insert(id.clone(), t);

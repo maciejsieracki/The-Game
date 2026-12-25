@@ -35,6 +35,7 @@ pub mod arrival;
 pub mod battle;
 pub mod battle_camera;
 pub mod battle_panels;
+pub mod build_ghost;
 pub mod camera;
 pub mod city_attack;
 pub mod city_panel;
@@ -309,6 +310,12 @@ fn create_and_spawn<R: Runtime>(
         }
     };
     let app = window.app_handle().clone();
+    let battle_app = app.clone();
+    let battle_to_main = Box::new(move |open: bool| {
+        if let Err(e) = battle_app.emit_to(UI_WINDOW_LABEL, window_keys::BATTLE_EVENT, open) {
+            log::warn!("gpu3d: battle signal for {UI_WINDOW_LABEL}: {e}");
+        }
+    });
     let to_main = Box::new(move |event: state_event::MainEvent| {
         if let state_event::MainEvent::BattlePanels(siege) = event {
             let panels = siege.map(|siege| battle_panels::for_page(&siege));
@@ -338,6 +345,7 @@ fn create_and_spawn<R: Runtime>(
         stats: Arc::clone(stats),
         autopilot,
         to_main,
+        battle_to_main,
         on_done,
     })
     .map_err(|e| (None, format!("render thread: {e}")))
@@ -473,8 +481,9 @@ fn raise<R: Runtime>(app: &AppHandle<R>, label: &str) {
 /// Input of the command `gpu3d_input`: accepted from the webview labelled
 /// [`WINDOW_LABEL`], focus requests and camera and battle keys also from [`UI_WINDOW_LABEL`]
 /// (`sender` is the label Tauri gives the command), which also answers the
-/// choice "city or unit?" ([`city_pick::FromMain`]) and tells about the end
-/// screen of a battle ([`siege_end::FromMain`]) here.
+/// choice "city or unit?" ([`city_pick::FromMain`]), tells about the end
+/// screen of a battle ([`siege_end::FromMain`]) and about its build panel
+/// ([`build_ghost::FromMain`]) here.
 ///
 /// # Errors
 ///
@@ -496,6 +505,12 @@ pub fn accept_input<R: Runtime>(
         let desk = handle.map(|h| h.stats().siege_end);
         if let Some(label) = desk.and_then(|desk| siege_end::answer(&desk, from_main)) {
             raise(app, label);
+        }
+        return Ok(());
+    }
+    if let Some(from_main) = build_ghost::FromMain::from_payload(sender, &input) {
+        if let Some(handle) = handle {
+            handle.stats().build_mode.put(from_main);
         }
         return Ok(());
     }

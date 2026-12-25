@@ -1,0 +1,14 @@
+1280x800 elements web 44 port 44
+ only web: []
+ only port: []
+ rows web: [ 'Rzymstolica3 mieszk.Garnizon: 2', 'Ostia1 mieszk.' ]
+ rows port: [ 'Rzymstolica3 mieszk.Garnizon: 2', 'Ostia1 mieszk.' ]
+ closed by a second press web: true port: true
+1920x1080 elements web 44 port 44
+ only web: []
+ only port: []
+ rows web: [ 'Rzymstolica3 mieszk.Garnizon: 2', 'Ostia1 mieszk.' ]
+ rows port: [ 'Rzymstolica3 mieszk.Garnizon: 2', 'Ostia1 mieszk.' ]
+ closed by a second press web: true port: true
+same boxes and texts per size: [ { w: 1280, h: 800, same: true }, { w: 1920, h: 1080, same: true } ]
+page errors: []

@@ -11,3 +11,6 @@
 # The list is read at the head revision of the check. Lines starting with # are comments.
 # Use it for data that is Polish by design (game names, expected UI strings in tests),
 # not for code or comments: those are translated to English.
+src-tauri/frontend-v2/src/main.cityList.test.mjs	[['cities', 'Miasto — lista i produkcja'], ['diplo', 'Dyplomacja'], ['army', 'Wojsko']]);	expected UI text of the medallion title (Polish UI value of the game)
+src-tauri/frontend-v2/src/main.cityList.test.mjs	assert.equal(list().querySelector('.sl-title').textContent, 'Miasta');	expected UI title of the list (Polish UI value of the game)
+src-tauri/frontend-v2/src/main.diploList.test.mjs	[['cities', 'Miasto — lista i produkcja'], ['diplo', 'Dyplomacja'], ['army', 'Wojsko']]);	expected UI text of the medallion title (Polish UI value of the game)
