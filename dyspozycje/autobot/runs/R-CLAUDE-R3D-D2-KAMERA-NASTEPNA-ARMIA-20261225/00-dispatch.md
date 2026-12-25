@@ -61,3 +61,11 @@ Zasada z wip (D5-72): zmiana w rust-port/client wymaga node tools/bramki-przed-p
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-nastepna-armia-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/5 (2026-12-25): scalenie z D2-35+56 i wip
+Final Control rundy 1: kod bez zarzutów. Gałąź koliduje z D2-35+56 (rust-port-wip/claude-d2-mapa-ui-fc @ 9eef965b3d7a5e668ca6e802d7dc7f093694b25b, po Final Control, wchodzi na wip pierwszy) w wierszach importów main.ts i runtime.rs.
+Zadanie: scal (git merge --no-ff, bez przebazowania) 9eef965b3d, a potem lokalny origin/rust-port-wip/civ3-claude-20261220 (jest na nim też D2-65+66). Zachowaj obie strony.
+Dodatkowo: usuń z src-tauri/src/gpu3d/camera.rs nieużywane po tym temacie MarchPoint i focus_march_start (plik dopisany do allowlisty tylko w tym zakresie); siege_lead.rs zostaw.
+Sprawdź i pokryj testem zachowania łączone: przejście do następnej armii nie następuje przy otwartym panelu miasta (stan mapUi) i przy włączonym trybie budowy, jeśli web tak robi (ustal z pinu: isWorldMapUnitMode, main.ts:6733-6753).
+Kryterium: kryteria rundy 1 i testy obu stron zielone na scalonym drzewie, żaden test nie usunięty ani nie osłabiony, git merge-tree z wip bez konfliktu, komplet bramek (RUSTUP_TOOLCHAIN=1.100.1), KOD-EN kod 0.
+Stopka commita dokładnie jak w poleceniu roli, bez nazwy modelu. Istniejących commitów nie przepisuj.
