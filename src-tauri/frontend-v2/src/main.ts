@@ -35,7 +35,7 @@ import { createCityPanelHost } from './controller/cityPanelHost.ts';
 import { createCityPick } from './controller/cityPick.ts';
 import { listenMapPress } from './controller/mapPress.ts';
 import { createSiegeEnd } from './controller/siegeEnd.ts';
-import { createMapStateRefresh } from './controller/mapStateEvents.ts';
+import { createMapStateRefresh, listenUnitArrived } from './controller/mapStateEvents.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
 import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t, tryT } from './i18n';
@@ -294,7 +294,11 @@ async function boot(): Promise<void> {
     isLoading: () => saveLoad.busy,
     send: (command) => controller.send<SessionState>(command),
     renderSession,
-    present: (state, rendered) => presentSession(state, rendered),
+    present: (state, rendered) => {
+      const before = shownFrame;
+      presentSession(state, rendered);
+      focusPanels.showNewUnit(before);
+    },
   });
 
   // Minimap, army list and Space move the 3D camera (R-CLAUDE-R3D-D2-CAMERAFOCUS-MONTAZ-MAIN-20261223).
@@ -407,10 +411,18 @@ async function boot(): Promise<void> {
   let refreshSession: (state: SessionState, rendered: RenderSessionSnapshot) => void = () => {};
   /** The shown state is newer than the open city panel and the diplomacy list. */
   let panelsDue = false;
+  const isBusy = () => foundFirstCity.busy || saveLoad.busy || endTurn.busy;
+  // A march of the 3D window that used up the moves leads to the next army.
+  listenUnitArrived({
+    transport: tauriTransport,
+    sessionGeneration: () => activeGeneration,
+    isBusy: () => isBusy() || !is3dGame(),
+    arrived: (march) => focusPanels.marchFinished(march),
+  });
   const mapState = createMapStateRefresh({
     transport: tauriTransport,
     sessionGeneration: () => activeGeneration,
-    isBusy: () => foundFirstCity.busy || saveLoad.busy || endTurn.busy,
+    isBusy,
     refresh: () => focusPanels.refresh((state, rendered) => refreshSession(state, rendered)),
     // A march and the selection dropped by the panel arrive as two events: the panels are read once, after the last one.
     settled: () => {

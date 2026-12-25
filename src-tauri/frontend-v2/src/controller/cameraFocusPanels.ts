@@ -20,7 +20,7 @@ import type { MinimapData, MinimapHudApi } from '../ui/minimapHud';
 import type { EngineCommand } from './bridgeTypes.ts';
 import { createCameraFocusTriggers } from './cameraFocus.ts';
 import type { CityListPanel } from './cityListMount.ts';
-import type { CameraFocus, HexRef, UnitCycleQueue } from './cameraFocus.ts';
+import type { CameraFocus, FinishedMarch, HexRef, UnitCycleQueue } from './cameraFocus.ts';
 import type { DiploListPanel } from './diploListMount.ts';
 import { HUMAN_OWNER_ID } from './foundFirstCity.ts';
 import { showHintMessage } from './hintToast.ts';
@@ -165,6 +165,36 @@ export interface FocusSessionState {
   cities: Array<{ id: number; ownerId: number; position: { x: number; y: number } }>;
   oblegane?: number[];
   oblegaCityByUnit?: Record<string, number>;
+  /** Marches that go on in the next turns; left out by Rust when there is none. */
+  plannedMarches?: Array<{ unitId: number }>;
+}
+
+type StateUnit = FocusSessionState['units'][number];
+const hexKeyOf = ({ position }: { position: { x: number; y: number } }): string => `${position.x},${position.y}`;
+/** Web `stackCanMove` (`:14701`). */
+const stackCanMove = (stack: readonly StateUnit[]): boolean => Math.min(...stack.map((u) => u.movement)) > 0;
+
+/**
+ * Whether the selected army has just used up its moves with `march` (`:44200-44202`). A march with an attack at its end
+ * stays planned in the engine, so it leads to no other army, like the battle window of the web.
+ */
+export function marchUsedUpMoves(state: FocusSessionState, { unitId, turn }: FinishedMarch): boolean {
+  const unit = state.units.find((u) => u.id === unitId && u.ownerId === HUMAN_OWNER_ID);
+  if (!unit || state.selectedUnitId !== unitId || state.turn !== turn) return false;
+  if (state.plannedMarches?.some((plan) => plan.unitId === unitId)) return false;
+  return !stackCanMove(state.units.filter((u) => u.ownerId === HUMAN_OWNER_ID && hexKeyOf(u) === hexKeyOf(unit)));
+}
+
+/**
+ * The new unit to show after an end of turn: the last of `ids` in the order of the engine (`:15014-15020`), `null` when
+ * it stands with other own units: the web asks there about joining them and selects nothing (`:14983-14994`). Its other
+ * case, a unit on its way to a general, needs `followGeneral`, which the state does not have.
+ */
+export function newUnitToShow(state: FocusSessionState, ids: ReadonlySet<number>): StateUnit | null {
+  const own = state.units.filter((u) => u.ownerId === HUMAN_OWNER_ID);
+  const unit = own.filter((u) => ids.has(u.id)).pop();
+  if (!unit || own.some((u) => u.id !== unit.id && hexKeyOf(u) === hexKeyOf(unit))) return null;
+  return unit;
 }
 
 /**
@@ -174,22 +204,20 @@ export interface FocusSessionState {
 export function nextArmy(
   state: FocusSessionState, delta: -1 | 1, queue: UnitCycleQueue,
 ): FocusSessionState['units'][number] | null {
-  const hexKey = ({ position }: { position: { x: number; y: number } }): string => `${position.x},${position.y}`;
   const besieged = state.cities.filter((c) => state.oblegane?.includes(c.id));
-  const ownBesieged = new Set(besieged.filter((c) => c.ownerId === HUMAN_OWNER_ID).map(hexKey));
-  const inSiege = (unit: FocusSessionState['units'][number]): boolean => ownBesieged.has(hexKey(unit))
+  const ownBesieged = new Set(besieged.filter((c) => c.ownerId === HUMAN_OWNER_ID).map(hexKeyOf));
+  const inSiege = (unit: StateUnit): boolean => ownBesieged.has(hexKeyOf(unit))
     || besieged.some((c) => c.id === state.oblegaCityByUnit?.[String(unit.id)]);
 
-  const leads = stacksOf(state.units.filter((u) => u.ownerId === HUMAN_OWNER_ID), hexKey).flatMap((stack) => {
-    const canMove = Math.min(...stack.map((u) => u.movement)) > 0;
-    const lead = queue === 'all' || canMove ? stack[0] : queue === 'active' ? stack.find(inSiege) : undefined;
+  const leads = stacksOf(state.units.filter((u) => u.ownerId === HUMAN_OWNER_ID), hexKeyOf).flatMap((stack) => {
+    const lead = queue === 'all' || stackCanMove(stack) ? stack[0] : queue === 'active' ? stack.find(inSiege) : undefined;
     return lead ? [lead] : [];
   }).sort((a, b) => (a.position.x + a.position.y) - (b.position.x + b.position.y)
     || a.position.x - b.position.x || a.position.y - b.position.y);
   if (leads.length === 0) return null;
 
   const selected = state.units.find((u) => u.id === state.selectedUnitId);
-  const at = selected ? leads.findIndex((u) => hexKey(u) === hexKey(selected)) : -1;
+  const at = selected ? leads.findIndex((u) => hexKeyOf(u) === hexKeyOf(selected)) : -1;
   const from = at < 0 && delta < 0 ? 0 : at;
   return leads[(from + delta + leads.length) % leads.length]!;
 }
@@ -234,6 +262,13 @@ export interface CameraFocusPanels {
    * older answer.
    */
   refresh(apply: (state: FocusSessionState, rendered: RenderSessionSnapshot) => void): Promise<void>;
+  /** A march of the 3D window is over: web end of the animation, `:44197-44204`. */
+  marchFinished(march: FinishedMarch): void;
+  /**
+   * After an end of turn: selects a new unit of the player and moves the camera to it (`flushDeferredPlayerUnitReveals`,
+   * `:15009`). `before` = the view of the turn that has ended.
+   */
+  showNewUnit(before: RenderSessionSnapshot | null): void;
   /** Web `dismissToolbarSidePanels` (`:7146`). */
   hideLists(): void;
   /**
@@ -427,9 +462,11 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
       deps.diploList.close(); // `ensureDiplomacyUiClosed`, `:7241`
       await enqueue((current) => stateAfter(current, { kind: 'select_unit', unit_id: Number(unitId) }));
     },
-    cycleUnit: (delta, unitQueue) => enqueue(async (current) => {
+    cycleUnit: (delta, unitQueue, march) => enqueue(async (current) => {
       const state = await stateAfter(current, { kind: 'get_state' });
       if (!state) return null;
+      // `isWorldMapUnitMode` (`:6733`) and no end of turn: a march under a panel leads to no other army, also later.
+      if (march && (deps.isTurnEnding() || deps.isCityPickOpen() || !marchUsedUpMoves(state, march))) return null;
       const next = nextArmy(state, delta, unitQueue);
       const selected = await stateAfter(current, next ? { kind: 'select_unit', unit_id: next.id } : { kind: 'clear_selection' });
       if (!selected || !next) return null;
@@ -504,6 +541,23 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
         deps.closeCityPanel();
         await stateAfter(current, { kind: 'select_unit', unit_id: unitId });
         if (current === view) closeSelectionLists(); // `keepListOpen = false`, `:7241`, `:7269`
+      });
+    },
+    marchFinished: triggers.onUnitDone,
+    showNewUnit(before) {
+      if (!view || !before) return;
+      const known = new Set(frameOf(before).units.map((u) => u.id));
+      const { viewer, units } = frameOf(view.rendered);
+      const ids = new Set(units.filter((u) => u.ownerId === viewer.ownerId && !known.has(u.id)).map((u) => u.id));
+      if (ids.size === 0) return;
+      void enqueue(async (current) => {
+        const state = await stateAfter(current, { kind: 'get_state' });
+        const unit = state && newUnitToShow(state, ids);
+        if (!unit) return;
+        deps.closeCityPanel(); // `selectPlayerUnit`, `:7245`
+        if (!await stateAfter(current, { kind: 'select_unit', unit_id: unit.id })) return;
+        closeSelectionLists();
+        triggers.onUnitSpawned(String(unit.id)); // `:15000-15002`
       });
     },
     async refresh(apply) {

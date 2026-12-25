@@ -21,6 +21,11 @@
 //! R-CLAUDE-R3D-D2-ARMIA-LISTA-ZAMKNIECIE-20261224): it closes the side lists
 //! of `main` (`controller/mapPress.ts`) and reads nothing, because it changes
 //! no state. The order of the release, if any, follows as its own event.
+//!
+//! The end of a march has a second event ([`ARRIVED_EVENT`],
+//! R-CLAUDE-R3D-D2-KAMERA-NASTEPNA-ARMIA-20261225), right after the state event
+//! of its order: a state event alone does not tell a march from a refresh.
+//! With it `main` goes on to the next army (`main.ts:44197-44204`).
 
 use serde::Serialize;
 
@@ -36,6 +41,21 @@ pub const STATE_EVENT: &str = "map3d://state-changed";
 
 /// Event for the `main` window; payload [`MapPressed`].
 pub const PRESS_EVENT: &str = "map3d://map-press";
+
+/// Event for the `main` window; payload [`UnitArrived`].
+pub const ARRIVED_EVENT: &str = "map3d://unit-arrived";
+
+/// The march of a unit is over. `main` reads from the engine whether the unit
+/// is still selected, has moves left or a march for the next turns.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnitArrived {
+    pub session_generation: u64,
+    /// The turn of the order.
+    pub turn: u32,
+    /// The unit that was selected for the order (`anim.id`).
+    pub unit_id: u64,
+}
 
 /// The game whose map was pressed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -61,6 +81,7 @@ pub enum MainEvent {
     CityAttack(Box<CityAttack>),
     CityPanel(CityPanelClick),
     State(StateChanged),
+    Arrived(UnitArrived),
     Press(MapPressed),
     SiegeEnd(siege_end::ToMain),
     /// `None` = no panels.
@@ -88,6 +109,7 @@ impl MainEvent {
             Self::CityAttack(_) => CITY_ATTACK_EVENT,
             Self::CityPanel(_) => CITY_PANEL_EVENT,
             Self::State(_) => STATE_EVENT,
+            Self::Arrived(_) => ARRIVED_EVENT,
             Self::Press(_) => PRESS_EVENT,
             Self::SiegeEnd(_) => SIEGE_END_EVENT,
             Self::BattlePanels(_) => panel_window::STATE_EVENT,

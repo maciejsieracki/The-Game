@@ -131,6 +131,22 @@ pub fn detect(
     })
 }
 
+/// The unit that leads the march of `record` and the turn of the order;
+/// `before` = the frame before it. `None` when the march ends on other own
+/// units: the web asks there about joining them (`promptMergeIfCoLocated`,
+/// `main.ts:14755-14777`) and under that window no army follows
+/// (`isWorldMapUnitMode`, `:6744`).
+#[must_use]
+pub fn marching_unit(before: &RenderLayersDto, record: &PlayerMoveRecord) -> Option<(u64, u32)> {
+    let last = pos_hex(*record.path.last()?);
+    let units = &before.units;
+    let unit = units.iter().find(|u| u.id.get() == record.unit_id)?;
+    let joins = units
+        .iter()
+        .any(|o| o.owner_id == unit.owner_id && hex(o.hex) == last);
+    (!joins).then_some((record.unit_id, before.turn))
+}
+
 /// A glide in flight with its frame clock (`prevTime`, seconds).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ActiveMove {

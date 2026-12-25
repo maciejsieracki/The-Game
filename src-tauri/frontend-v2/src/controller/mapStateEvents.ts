@@ -7,10 +7,19 @@
  * The event says only which session has changed; the values are read from the engine. Orders of this window give no
  * such event, their callers refresh the view themselves.
  */
+import type { FinishedMarch } from './cameraFocus.ts';
 import type { Transport } from './transport.ts';
 
 /** `STATE_EVENT` in `state_event.rs`. */
 export const EVENT_MAP_STATE = 'map3d://state-changed';
+
+/** `ARRIVED_EVENT` in `state_event.rs`. */
+export const EVENT_UNIT_ARRIVED = 'map3d://unit-arrived';
+
+/** `UnitArrived` in `state_event.rs`. */
+interface UnitArrived extends FinishedMarch {
+  sessionGeneration: number;
+}
 
 /** `StateChanged` in `state_event.rs`. */
 interface MapStateChanged {
@@ -67,4 +76,20 @@ export function createMapStateRefresh(deps: MapStateRefreshDeps): MapStateRefres
       void request();
     },
   };
+}
+
+export interface UnitArrivedDeps extends Pick<MapStateRefreshDeps, 'transport' | 'sessionGeneration' | 'isBusy'> {
+  /** The figure of a march ordered in the 3D window stands on its last hex. */
+  arrived(march: FinishedMarch): void;
+}
+
+/**
+ * Call once per window. The end of a march (web `renderLoop`, `gra/src/main.ts:44084-44204` @07d2fbd72) comes right
+ * after the state event of its order. It is never kept for later: in the web a march that ends under a running end of
+ * turn, a load or in another game leads to no other army either.
+ */
+export function listenUnitArrived(deps: UnitArrivedDeps): void {
+  deps.transport.listen<UnitArrived>(EVENT_UNIT_ARRIVED, ({ sessionGeneration, unitId, turn }) => {
+    if (sessionGeneration === deps.sessionGeneration() && !deps.isBusy()) deps.arrived({ unitId, turn });
+  }).catch(() => {});
 }
