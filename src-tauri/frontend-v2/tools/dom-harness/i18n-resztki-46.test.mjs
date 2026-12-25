@@ -101,15 +101,21 @@ test('T4: PL difficulty label and tree-refresh error use Polish diacritics', () 
 });
 
 // T4 in the harness DOM (R-CLAUDE-D5-I18N-RESZTKI-PO-46-20261225, runda 3): the replacement of ng-sum-easy is not applied to the DOM,
-// so the difficulty selector keeps "Łatwy" as the web does (run-repin-ui3b: 16 false differences before this change).
-test('T4 (harness DOM): the difficulty selector label "Łatwy" is not replaced by K4; the entry is marked domK4 false with the reason', () => {
+// so the difficulty selector keeps the easy-level label as the web does (run-repin-ui3b: 16 false differences before this change).
+test('T4 (harness DOM): the difficulty selector label is not replaced by K4; the entry is marked domK4 false with the reason', () => {
   const selector = '<div class="sctl"><button class="arr">‹</button><div class="sv">Łatwy</div><button class="arr">›</button></div>'; // i18n-allow: PL selector label under test (web ui-params.json:88)
   assert.equal(k4DomText(selector), selector);
   const entry = JSON.parse(source('tools/i18n-web-divergence.json')).entries.find((e) => e.key === 'ng-sum-easy');
   assert.equal(entry.domK4, false);
   assert.match(entry.reason, /domK4 false/);
   assert.match(entry.reason, /newGameFlow\.ts:2250/);
-  assert.match(entry.reason, /selektora trudności/);
+  assert.match(entry.reason, /selektora trudności/); // i18n-allow: regex matches the Polish selector name in the entry reason text
+});
+
+// run-repin-ui2e.mjs is a DOM harness too: it must skip domK4 false entries the same way as k4-dom-expand.mjs.
+test('T4 (harness DOM): run-repin-ui2e.mjs applies the same domK4 filter as k4-dom-expand.mjs', () => {
+  assert.match(source('tools/dom-harness/k4-dom-expand.mjs'), /e\.domK4 !== false/);
+  assert.match(source('tools/dom-harness/run-repin-ui2e.mjs'), /e\.lang === 'pl' && e\.domK4 !== false/);
 });
 
 // T5: seven EN texts, each judged on the composed result (R3).

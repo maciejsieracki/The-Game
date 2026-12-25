@@ -124,12 +124,12 @@ export function ftlValue(key, lang, root = LOCALES) {
 
 const varsOf = (text) => [...text.matchAll(/\{ \$(\w+) \}/g)].map((m) => m[1]).sort().join(',');
 
-/** K4: each declared divergence is pinned on both sides (locale value and web value) and is still in the locale. */
 /** Folds Polish diacritics to base letters, for comparing the "diacritics" kind of divergence entries. */
 function foldPl(text) {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/Ł/g, 'L').replace(/ł/g, 'l'); // i18n-allow: fold table for the Polish letters L-stroke and l-stroke
 }
 
+/** K4: each declared divergence is pinned on both sides (locale value and web value) and is still in the locale. */
 export function divergenceViolations(root = LOCALES, div = DIVERGENCE) {
   const out = [];
   for (const d of div.entries) {
