@@ -1,16 +1,16 @@
 //! Build mode of the map window (R-CLAUDE-R3D-D1-OKNO-OBLEZENIE-BUDOWA-20261224;
 //! web `main.ts` @ `07d2fbd72`).
 //!
-//! `main` owns the build panel, so it tells the window which mode is on:
-//! command `gpu3d_input` with [`FromMain`] -> [`BuildDesk`] -> the render loop
-//! ([`super::runtime::tick_frame`]). The hex under the cursor is known here.
-//! Until `main` sends a mode the window draws nothing of this module.
+//! `main` owns the build panel, so it tells the window which mode is on: the
+//! field `buildMode` of [`super::map_ui::MapUi`] ->
+//! [`super::scene::SessionScene::set_map_ui`]. The hex under the cursor is
+//! known here. Without a mode the window draws nothing of this module.
 //!
 //! | mode | hexes shown | ghost under the cursor |
 //! |---|---|---|
-//! | [`BuildMode::Closed`], [`BuildMode::Open`] | none | none |
-//! | [`BuildMode::FoundCity`] | discs 0.35 | city: allowed 0.52 green, not allowed 0.32 red, none outside the start reveal |
-//! | [`BuildMode::Wonder`] | discs 0.35 | none (only the HTML chip) |
+//! | [`BuildMode::Off`], [`BuildMode::Open`] | none | none |
+//! | [`BuildMode::City`] | discs 0.35 | city: allowed 0.52 green, not allowed 0.32 red, none outside the start reveal |
+//! | [`BuildMode::Wonder`], any key (`:5210-5214`) | discs 0.35 | none (only the HTML chip) |
 //! | [`BuildMode::Improvement`] | discs 0.42 | 0.52 green on a shown hex, else none |
 //! | same, a deposit mine | light blue layer INSTEAD of the discs | as above |
 //!
@@ -23,10 +23,14 @@
 //!   a new choice in the panel leaves the old ghost until the next cursor move,
 //!   and so does the cursor leaving the canvas (`mouseleave`, `:15918-15922`,
 //!   hides only the chip); leaving the map or the mode removes it.
+//! - The city panel hides none of it by itself: opening it ends the build mode
+//!   (`dismissMapOverlayModes`, `:7156`, `:7208`), so `main` sends both at once.
 
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 
-use civ_client::{in_build_mode, BuildMode as ClientBuildMode, ClientError, RenderClient};
+use civ_client::{
+    in_build_mode, BuildMode as ClientBuildMode, ClientError, RenderClient, RenderSource,
+};
 use civ_engine::domain::auto_improvements::relief_preserving::preserves_hill_relief;
 use civ_engine::domain::start_reveal::StartRevealContext;
 use civ_engine::domain::turn_war_epoch::{empire_epoch_for_owner, game_start_era, owner_era_facts};
@@ -40,123 +44,44 @@ use civ_renderer::improvements::sync::{
 use civ_renderer::models::misc::OverlayGroup;
 use civ_renderer::pick::hex::HexCoord;
 use civ_view_model::RenderLayersDto;
-use serde::Deserialize;
 
-use super::UI_WINDOW_LABEL;
-use crate::bridge::{BridgeError, CivEngineAdapter, EngineBridge};
-use crate::EngineBridgeRenderSource;
+use super::map_ui::BuildMode;
+use crate::bridge::{CivEngineAdapter, EngineBridge};
 
 /// Label prefix of the deposit mine layer.
 pub const MINE_LABEL: &str = "mine-eligible";
-
-/// What the build panel of `main` has on (`buildModeOpen`, `foundCityMode`,
-/// `activeWonderId`, `activeImprovementKey`).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub enum BuildMode {
-    /// No panel (`exitBuildMode`, `:16526-16541`).
-    #[default]
-    Closed,
-    /// The panel without a choice.
-    Open,
-    /// `foundCityMode`.
-    FoundCity,
-    /// `activeWonderId`.
-    Wonder,
-    /// `activeImprovementKey`.
-    Improvement(String),
-}
 
 impl BuildMode {
     /// `buildModeOpen && (foundCityMode || activeImprovementKey ||
     /// activeWonderId)` (`:32273`): the cursor places something.
     #[must_use]
     pub const fn places(&self) -> bool {
-        !matches!(self, Self::Closed | Self::Open)
+        !matches!(self, Self::Off {} | Self::Open {})
     }
 
     /// Gives the mode to the client, which asks the engine for a new frame.
-    pub(super) fn apply(
+    pub(super) fn apply<S: RenderSource>(
         &self,
-        client: &mut RenderClient<EngineBridgeRenderSource>,
-    ) -> Result<(), ClientError<BridgeError>> {
+        client: &mut RenderClient<S>,
+    ) -> Result<(), ClientError<S::Error>> {
         let panel = ClientBuildMode {
             build_mode_open: true,
-            found_city_mode: *self == Self::FoundCity,
-            wonder_active: *self == Self::Wonder,
+            found_city_mode: matches!(self, Self::City {}),
+            wonder_active: matches!(self, Self::Wonder { .. }),
         };
         match self {
-            Self::Closed if in_build_mode(&client.ui().frame_ui) => client.exit_build_mode(),
-            Self::Closed => Ok(()),
-            Self::Improvement(key) => {
+            Self::Off {} if in_build_mode(&client.ui().frame_ui) => client.exit_build_mode(),
+            Self::Off {} => Ok(()),
+            Self::Improvement { key } => {
                 if !client.ui().frame_ui.build_mode_open {
                     client.set_build_mode(panel)?;
                 }
                 client.set_active_improvement_key(Some(key.clone()))
             }
-            Self::Open | Self::FoundCity | Self::Wonder => {
+            Self::Open {} | Self::City {} | Self::Wonder { .. } => {
                 client.set_build_mode(panel)?;
                 client.set_active_improvement_key(None)
             }
-        }
-    }
-}
-
-/// What `main` sends with the command `gpu3d_input`, e.g.
-/// `{ "kind": "buildMode", "sessionGeneration": 3, "mode": "foundCity" }` or
-/// `"mode": { "improvement": "droga" }`.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-#[serde(tag = "kind", deny_unknown_fields)]
-pub enum FromMain {
-    /// The build panel changed.
-    #[serde(rename = "buildMode", rename_all = "camelCase")]
-    BuildMode {
-        /// The game the panel belongs to.
-        session_generation: u64,
-        mode: BuildMode,
-    },
-}
-
-impl FromMain {
-    /// The message in one `gpu3d_input` call; only `main` sends it.
-    #[must_use]
-    pub fn from_payload(sender: &str, input: &serde_json::Value) -> Option<Self> {
-        if sender != UI_WINDOW_LABEL {
-            return None;
-        }
-        Self::deserialize(input).ok()
-    }
-}
-
-/// The last mode sent by `main` that the window has not taken yet, shared by
-/// the render thread and the command `gpu3d_input` through `LoopStats`, whose
-/// clones share it too.
-#[derive(Debug, Clone, Default)]
-pub struct BuildDesk(Arc<Mutex<Option<(u64, BuildMode)>>>);
-
-impl BuildDesk {
-    /// Keeps the message for the next window frame.
-    pub fn put(&self, message: FromMain) {
-        let FromMain::BuildMode {
-            session_generation,
-            mode,
-        } = message;
-        if let Ok(mut slot) = self.0.lock() {
-            *slot = Some((session_generation, mode));
-        }
-    }
-
-    /// The mode for the shown game `generation`. One for a game not loaded yet
-    /// waits, one for a replaced game is dropped.
-    pub(super) fn take(&self, generation: u64) -> Option<BuildMode> {
-        let mut slot = self.0.lock().ok()?;
-        match &*slot {
-            Some((of, _)) if *of > generation => None,
-            Some((of, _)) if *of < generation => {
-                *slot = None;
-                None
-            }
-            _ => slot.take().map(|(_, mode)| mode),
         }
     }
 }
@@ -201,7 +126,7 @@ impl BuildView {
     /// The mode after [`BuildMode::apply`]; closing removes the ghost at once
     /// (`clearBuildModeVisuals`, `:16399-16403`).
     pub(super) fn set_mode(&mut self, mode: BuildMode) {
-        if mode == BuildMode::Closed {
+        if mode == (BuildMode::Off {}) {
             self.ghost = None;
         }
         self.seen = None;
@@ -233,7 +158,7 @@ impl BuildView {
         let had = self.ghost.is_some();
         let input = hex.and_then(|h| objects.hex((h.q, h.r)).map(|input| (h, input)));
         let ghost = match (&self.mode, input) {
-            (BuildMode::FoundCity, Some((h, input))) => {
+            (BuildMode::City {}, Some((h, input))) => {
                 let engine = engine.lock().map_err(|_| "engine lock poisoned")?;
                 match city_of(engine.adapter(), h)? {
                     None => None,
@@ -251,7 +176,7 @@ impl BuildView {
                     }
                 }
             }
-            (BuildMode::Improvement(key), Some((h, input))) => {
+            (BuildMode::Improvement { key }, Some((h, input))) => {
                 // `newKey === lastGhostKey` (`:15820`). An improvement ordered
                 // here this turn is not in the list any more, but can be taken
                 // back: the web keeps its ghost until the cursor leaves.
@@ -336,6 +261,8 @@ fn city_of(
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
     use civ_engine::domain::improvement_build::get_improvement_meta;
     use civ_engine::domain::road_network::compute_road_mask;
     use civ_engine::{PlayableGame, StartGameParams};
@@ -348,15 +275,15 @@ mod tests {
     use serde_json::{json, Value};
 
     use super::super::camera::{CameraRig, WindowInput};
+    use super::super::map_ui_tests::state;
     use super::super::pacing::{FramePlan, LoopCmd, LoopState};
     use super::super::present::{WindowFrame, TEST_WINDOW_USAGES};
     use super::super::runtime::{
-        handle_cmd, pulse_plan, test_build_desk, test_draw_is_fresh, test_draw_list,
-        test_open_battle, test_reload_world, test_render, test_scene, test_scene_mut, test_world,
-        tick_frame, World,
+        handle_cmd, pulse_plan, test_draw_is_fresh, test_draw_list, test_open_battle,
+        test_reload_world, test_render, test_scene, test_scene_mut, test_world, tick_frame, World,
     };
     use super::super::scene::SessionScene;
-    use super::super::WINDOW_LABEL;
+    use super::super::{parse_input, UI_WINDOW_LABEL, WINDOW_LABEL};
     use super::*;
     use crate::bridge::{BridgeRequest, EngineCommand};
 
@@ -420,7 +347,6 @@ mod tests {
         world: World,
         rig: CameraRig,
         state: LoopState,
-        desk: BuildDesk,
         now: f64,
     }
 
@@ -438,9 +364,7 @@ mod tests {
             let (w, h) = scene.map_size();
             let mut rig = CameraRig::new(SIZE.0, SIZE.1);
             rig.set_map(w, h, generation);
-            let mut world = test_world(scene);
-            let desk = BuildDesk::default();
-            test_build_desk(&mut world, &desk);
+            let world = test_world(scene);
             let mut state = LoopState::new(SIZE.0, SIZE.1);
             state.frame_ready();
             let mut w = Self {
@@ -449,7 +373,6 @@ mod tests {
                 world,
                 rig,
                 state,
-                desk,
                 now: 1.0,
             };
             w.frame();
@@ -484,12 +407,16 @@ mod tests {
             self.frame();
         }
 
-        fn put(&self, generation: u64, mode: Value) {
-            let sent =
-                json!({ "kind": "buildMode", "sessionGeneration": generation, "mode": mode });
-            assert_eq!(FromMain::from_payload(WINDOW_LABEL, &sent), None);
-            let message = FromMain::from_payload(UI_WINDOW_LABEL, &sent);
-            self.desk.put(message.expect("a build mode"));
+        fn put(&mut self, generation: u64, mode: Value) {
+            self.main_sends(generation, state(&json!({ "buildMode": mode })));
+        }
+
+        /// The message `sent` of `main` about the game `generation`.
+        fn main_sends(&mut self, generation: u64, mut sent: Value) {
+            sent["sessionGeneration"] = json!(generation);
+            assert!(parse_input(WINDOW_LABEL, sent.clone()).is_err());
+            let input = parse_input(UI_WINDOW_LABEL, sent).expect("a map state");
+            self.cmd(LoopCmd::Input(input));
         }
 
         /// A command of the UI, then the frame that shows its result.
@@ -661,7 +588,16 @@ mod tests {
     }
 
     fn improvement(key: &str) -> Value {
-        json!({ "improvement": key })
+        json!({ "kind": "improvement", "key": key })
+    }
+
+    /// `main` leaves the build mode (`exitBuildMode`).
+    fn off() -> Value {
+        json!({ "kind": "off" })
+    }
+
+    fn found_city() -> Value {
+        json!({ "kind": "city" })
     }
 
     /// The table of the module docs before the first city: city × (allowed,
@@ -670,7 +606,7 @@ mod tests {
     fn city_mode_shows_discs_and_a_city_ghost() {
         let mut w = Window::new(None);
         assert!(w.drawn().is_empty(), "no mode, no marks");
-        w.mode(json!("foundCity"));
+        w.mode(found_city());
         let kind = w.dto().overlays.build_highlight.kind;
         assert_eq!(kind, BuildHighlightKind::FoundCity);
         let shown = w.shown();
@@ -706,7 +642,7 @@ mod tests {
         let (x, y) = (ok.0.try_into().expect("q"), ok.1.try_into().expect("r"));
         let position = Some(civ_engine::domain::types::PositionDto::new(x, y));
         w.send(EngineCommand::FoundFirstCity { position });
-        w.mode(json!("closed"));
+        w.mode(off());
         assert!(w.drawn().is_empty());
     }
 
@@ -715,7 +651,7 @@ mod tests {
     #[test]
     fn improvement_mode_shows_its_hexes_and_a_ghost_only_on_them() {
         let mut w = Window::new(Some(game()));
-        w.mode(json!("open"));
+        w.mode(json!({ "kind": "open" }));
         let city = (w.dto().cities[0].hex.q, w.dto().cities[0].hex.r);
         w.on(city);
         assert!(w.drawn().is_empty(), "a panel without a choice");
@@ -736,12 +672,12 @@ mod tests {
 
         // In a game with cities nothing is outside the start reveal: the hex of
         // the city itself takes no second one.
-        w.mode(json!("foundCity"));
+        w.mode(found_city());
         assert!(!w.shown().contains(&city));
         w.on(city);
         w.drawn().assert_ghost(Some(("city-no", city, false)));
 
-        w.mode(json!("wonder"));
+        w.mode(json!({ "kind": "wonder", "key": "piramidy" }));
         let kind = w.dto().overlays.build_highlight.kind;
         assert_eq!(kind, BuildHighlightKind::Wonder);
         let shown = w.shown();
@@ -902,7 +838,7 @@ mod tests {
 
         let ok = w.allowed();
         w.on(ok);
-        w.mode(json!("closed"));
+        w.mode(off());
         assert!(w.drawn().is_empty(), "exitBuildMode");
         w.on(ok);
         assert!(w.drawn().is_empty(), "no ghost without a mode");
@@ -918,26 +854,42 @@ mod tests {
         assert!(!w.drawn().is_empty());
         w.frame();
         let params = StartGameParams::default();
+        let next = params.clone();
+        let request = BridgeRequest::new("next", EngineCommand::CreateSession { params: next });
+        let answer = w.engine.lock().expect("lock").handle(request);
+        let generation = answer.expect("new").response.session_generation;
+        let generation = generation.expect("generation");
+        w.cmd(LoopCmd::SessionChanged { generation });
+        assert_eq!(w.frame(), FramePlan::Reload { generation });
+        assert_eq!(w.scene().build_view().mode(), &BuildMode::default());
+        assert!(w.drawn().is_empty(), "a new game has no mode");
+
+        // Sent before the window has the new game: it waits for it.
+        let old = std::mem::replace(&mut w.generation, generation);
+        w.mode(improvement("farma"));
         let request = BridgeRequest::new("next", EngineCommand::CreateSession { params });
         let answer = w.engine.lock().expect("lock").handle(request);
         let generation = answer.expect("new").response.session_generation;
         let generation = generation.expect("generation");
-        // Sent before the window has the new game: it waits for it.
-        w.put(generation, json!("foundCity"));
+        assert_eq!(w.frame(), FramePlan::Present);
+        w.put(generation, found_city());
         assert_eq!(w.frame(), FramePlan::Present);
         assert_eq!(w.scene().build_view().mode(), &improvement_mode("farma"));
         w.cmd(LoopCmd::SessionChanged { generation });
         assert_eq!(w.frame(), FramePlan::Reload { generation });
-        assert!(w.drawn().is_empty(), "a new game has no mode");
-        w.frame();
-        assert_eq!(w.scene().build_view().mode(), &BuildMode::FoundCity);
+        assert_eq!(w.scene().build_view().mode(), &BuildMode::City {});
         assert!(!w.drawn().discs.is_empty());
-        w.mode(json!("closed")); // the old generation
-        assert_eq!(w.scene().build_view().mode(), &BuildMode::FoundCity);
+        for old in [old, w.generation] {
+            w.put(old, off());
+            assert_eq!(w.frame(), FramePlan::Present, "a replaced game");
+            assert_eq!(w.scene().build_view().mode(), &BuildMode::City {});
+        }
     }
 
     fn improvement_mode(key: &str) -> BuildMode {
-        BuildMode::Improvement(key.to_owned())
+        BuildMode::Improvement {
+            key: key.to_owned(),
+        }
     }
 
     /// A new `mapDetailQuality` rebuilds the scene: the mode and ghost stay.
@@ -963,23 +915,26 @@ mod tests {
 
     #[test]
     fn messages_of_main() {
-        let parse = |v: Value| FromMain::from_payload(UI_WINDOW_LABEL, &v);
-        let of = |mode| {
-            Some(FromMain::BuildMode {
-                session_generation: 3,
-                mode,
-            })
+        let parse = |mode: Value| {
+            let sent = state(&json!({ "buildMode": mode }));
+            match parse_input(UI_WINDOW_LABEL, sent) {
+                Ok(WindowInput::MapUi(ui)) => Some(ui.build_mode),
+                _ => None,
+            }
         };
-        let sent =
-            |mode: Value| json!({ "kind": "buildMode", "sessionGeneration": 3, "mode": mode });
-        assert_eq!(parse(sent(json!("closed"))), of(BuildMode::Closed));
-        assert_eq!(parse(sent(json!("open"))), of(BuildMode::Open));
-        assert_eq!(parse(sent(json!("foundCity"))), of(BuildMode::FoundCity));
-        assert_eq!(parse(sent(json!("wonder"))), of(BuildMode::Wonder));
-        let road = sent(improvement("droga"));
-        assert_eq!(parse(road), of(improvement_mode("droga")));
-        assert_eq!(parse(sent(json!("other"))), None);
-        assert_eq!(parse(json!({ "kind": "cityPickShown", "id": 1 })), None);
+        let key = "piramidy".to_owned();
+        assert_eq!(parse(off()), Some(BuildMode::Off {}));
+        assert_eq!(parse(json!({ "kind": "open" })), Some(BuildMode::Open {}));
+        assert_eq!(parse(found_city()), Some(BuildMode::City {}));
+        let wonder = json!({ "kind": "wonder", "key": key });
+        assert_eq!(parse(wonder), Some(BuildMode::Wonder { key }));
+        assert_eq!(parse(improvement("droga")), Some(improvement_mode("droga")));
+        assert_eq!(parse(json!({ "kind": "other" })), None);
+        // The message of its own that this one replaced is unknown.
+        let old = json!({ "kind": "buildMode", "sessionGeneration": 3, "mode": "open" });
+        assert!(parse_input(UI_WINDOW_LABEL, old).is_err());
+        let other = json!({ "kind": "cityPickShown", "id": 1 });
+        assert!(parse_input(UI_WINDOW_LABEL, other).is_err());
     }
 
     fn headless(what: &str) -> Option<(GpuContext, WindowFrame)> {
@@ -1020,7 +975,7 @@ mod tests {
         let mut w = Window::new(Some(game_with_copper()));
         w.mode(improvement("kopalnia_miedzi"));
         let mine = w.allowed();
-        w.mode(json!("closed"));
+        w.mode(off());
         w.on(mine);
         let before = picture(&mut w, &mut gpu, "tryb-brak");
         w.mode(improvement("kopalnia_miedzi"));
@@ -1030,7 +985,7 @@ mod tests {
         let ghost = picture(&mut w, &mut gpu, "kopalnia-duch");
         // On a hill the mine stands on the far slope: little of it shows.
         assert!(changed(&layer, &ghost) > 50, "the ghost is drawn");
-        w.mode(json!("closed"));
+        w.mode(off());
         let after = picture(&mut w, &mut gpu, "tryb-koniec");
         assert_eq!(changed(&before, &after), 0, "as before the mode");
 
@@ -1053,13 +1008,94 @@ mod tests {
         assert_eq!(changed(&with_mode, &without), 0, "no marks in a battle");
     }
 
+    /// `build` of `testdata/map-ui.json`; `mapUiState.test.mjs` checks that the
+    /// code of `main` sends `sent` for `do`.
+    #[derive(serde::Deserialize)]
+    struct Fixture {
+        build: Vec<Step>,
+    }
+
+    #[derive(serde::Deserialize)]
+    struct Step {
+        r#do: Value,
+        sent: Value,
+        /// Start of the ghost's label; `null` = no ghost.
+        ghost: Option<String>,
+        /// Opacity of the discs; `null` = none.
+        discs: Option<f32>,
+    }
+
+    /// The whole way: the message of `main`, the mode, the ghost under the
+    /// cursor, the picture. Opening the city panel ends the mode for good.
+    #[test]
+    fn the_messages_of_main_reach_the_picture() {
+        let fixture: Fixture =
+            serde_json::from_str(include_str!("testdata/map-ui.json")).expect("fixture");
+        let mut gpu = headless("messages of main");
+        let mut w = Window::new(Some(game()));
+        // One hex for every step, free for the farm.
+        w.mode(improvement("farma"));
+        let hex = w.allowed();
+        w.mode(off());
+        w.on(hex);
+        let mut shoot = |w: &mut Window, name: &str| {
+            let gpu = gpu.as_mut()?;
+            Some(picture(w, gpu, name))
+        };
+        let mut plain = shoot(&mut w, "main-start");
+        for (i, step) in fixture.build.iter().enumerate() {
+            let what = format!("step {i}, {}", step.r#do);
+            w.main_sends(w.generation, step.sent.clone());
+            assert_eq!(w.frame(), FramePlan::Redraw, "{what}");
+            // The cursor moves on the hex: a choice shows its ghost then.
+            w.on(hex);
+            w.frame();
+            let drawn = w.drawn();
+            assert!(drawn.mine.is_empty(), "{what}");
+            match step.discs {
+                Some(opacity) => drawn.assert_discs(&w.shown(), opacity),
+                None => assert!(drawn.discs.is_empty(), "{what}"),
+            }
+            let labels: Vec<_> = drawn.ghost.iter().map(|b| b.label.as_str()).collect();
+            assert_eq!(
+                labels.is_empty(),
+                step.ghost.is_none(),
+                "{what}: {labels:?}"
+            );
+            let kind = format!("{GHOST_LABEL}{}", step.ghost.as_deref().unwrap_or(""));
+            assert!(labels.iter().all(|l| l.starts_with(&kind)), "{labels:?}");
+            let image = shoot(&mut w, &format!("main-{i}"));
+            if let (Some(plain), Some(image)) = (&plain, &image) {
+                let marks = step.discs.is_some();
+                let panel = !step.sent["cityPanel"].is_null();
+                let pixels = changed(plain, image);
+                assert_eq!(pixels > 0, marks || panel, "{what}: {pixels} px");
+            }
+            if step.ghost.is_some() {
+                // The ghost alone: the same discs, the cursor off the map.
+                w.off();
+                assert!(w.aims(hex));
+                w.frame();
+                w.drawn().assert_ghost(None);
+                let without = shoot(&mut w, &format!("main-{i}-discs"));
+                if let (Some(without), Some(image)) = (&without, &image) {
+                    let pixels = changed(without, image);
+                    assert!(pixels > 300, "{what}: the ghost, {pixels} px");
+                }
+            }
+            if step.r#do == json!("close") {
+                plain = image;
+            }
+        }
+    }
+
     #[test]
     fn window_picture_shows_the_city_ghosts() {
         let Some(mut gpu) = headless("city ghost picture") else {
             return;
         };
         let mut w = Window::new(None);
-        w.mode(json!("foundCity"));
+        w.mode(found_city());
         let ok = w.allowed();
         w.on(ok);
         let green = picture(&mut w, &mut gpu, "miasto-wolno");
@@ -1067,11 +1103,11 @@ mod tests {
         w.on(ok);
         let (x, y) = (320.0, 200.0);
         assert_eq!(w.pick(x, y), Some(HexCoord::new(ok.0, ok.1)));
-        w.mode(json!("closed"));
+        w.mode(off());
         let none = picture(&mut w, &mut gpu, "miasto-brak");
         assert!(changed(&green, &none) > 300);
         let mut w = Window::new(Some(game()));
-        w.mode(json!("foundCity"));
+        w.mode(found_city());
         let bad = w.forbidden();
         w.on(bad);
         let _ = picture(&mut w, &mut gpu, "miasto-nie-wolno");
@@ -1140,6 +1176,30 @@ mod tests {
         }
         assert!((seen[0].0 - seen[1].0).abs() > 0.05, "two looks: {seen:?}");
         assert_eq!(w.scene().siege_rebuilds(), 1, "the marker data are kept");
+    }
+
+    /// The city panel hides no siege marker and stops no pulse: nothing in
+    /// `refreshSiegeMarkers` (`main.ts:17493`) or its pulse (`:44270`) asks
+    /// about the panel.
+    #[test]
+    fn siege_marker_pulses_under_the_city_panel() {
+        let mut w = besieged();
+        let city = w.dto().cities[0].hex;
+        w.aims((city.q, city.r));
+        w.frame();
+        let look = |w: &mut Window| {
+            w.now = 1.984;
+            assert_eq!(w.frame(), FramePlan::Redraw);
+            siege_marks(w)
+        };
+        let before = look(&mut w);
+        assert!(!before.is_empty());
+        for panel in [w.dto().cities[0].id.get(), 999] {
+            w.main_sends(w.generation, state(&json!({ "cityPanel": panel })));
+            assert_eq!(look(&mut w), before, "panel of {panel}");
+            assert_eq!(w.frame(), FramePlan::Redraw, "it still moves");
+            assert_ne!(siege_marks(&w), before);
+        }
     }
 
     /// Without a besieged city the window draws no more frames than before,

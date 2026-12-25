@@ -13,6 +13,7 @@ pub mod bridge;
 #[cfg(feature = "gpu3d")]
 pub mod gpu3d;
 pub mod render_payload;
+mod save_slots;
 pub mod settings;
 
 use std::sync::{mpsc, Arc, Mutex, PoisonError};
@@ -700,7 +701,13 @@ fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
                 get_map_view,
                 set_map_view,
                 focus_map3d,
-                gpu3d_input
+                gpu3d_input,
+                save_slots::list_saves,
+                save_slots::write_save,
+                save_slots::read_save,
+                save_slots::delete_save,
+                save_slots::allocate_save_slot,
+                save_slots::set_last_played
             ],
         )))
 }
