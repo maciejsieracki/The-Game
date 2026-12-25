@@ -132,6 +132,7 @@ fn run_pairing(input: &Value) -> Value {
     let pf_candidates: Option<Vec<ForcedWarPairingSubject>>;
     let pf_owner: i64;
     let pf_storage;
+    let pf_gate_open;
     let player_first: Option<PlayerFirstOpts<'_>> = if pf_input.is_null() {
         None
     } else {
@@ -146,9 +147,13 @@ fn run_pairing(input: &Value) -> Value {
             .map(|c| c.iter().map(subject).collect());
         pf_owner = int(&pf_input["playerOwnerId"]);
         pf_storage = (gate_set.clone(), pf_candidates);
+        // The closure is bound to a variable: an inline `&|oid| ...` temporary is
+        // dropped at the end of this statement, before `is_player_pair_gate_open`
+        // is used (E0716 on Rust 1.88).
+        pf_gate_open = |oid: i64| pf_storage.0.contains(&oid);
         Some(PlayerFirstOpts {
             player_owner_id: pf_owner,
-            is_player_pair_gate_open: &|oid| pf_storage.0.contains(&oid),
+            is_player_pair_gate_open: &pf_gate_open,
             candidates: pf_storage.1.as_deref(),
         })
     };
