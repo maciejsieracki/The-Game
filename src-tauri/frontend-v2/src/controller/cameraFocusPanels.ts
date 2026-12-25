@@ -2,7 +2,7 @@
  * controller/cameraFocusPanels.ts — the ported panels whose clicks move the 3D camera, mounted in the session view
  * (R-CLAUDE-R3D-D2-CAMERAFOCUS-MONTAZ-MAIN-20261223).
  *
- * Mounted: minimap, army list and diplomacy list (`diploListMount.ts`) with their toolbar medallions, Space. Every value
+ * Mounted: minimap with the buttons of the borders and the trade routes, army list and diplomacy list (`diploListMount.ts`) with their toolbar medallions, Space. Every value
  * comes from Rust: `render_session` (map, fog, owners, cities, units) and the session state (`get_state`, `select_unit`).
  * The other triggers of `cameraFocus.ts` wait for data of the engine; see `tabela-montaz.md` of the topic. Web lines:
  * `gra/src/main.ts` @07d2fbd72.
@@ -24,6 +24,7 @@ import type { CameraFocus, FinishedMarch, HexRef, UnitCycleQueue } from './camer
 import type { DiploListPanel } from './diploListMount.ts';
 import { HUMAN_OWNER_ID } from './foundFirstCity.ts';
 import { showHintMessage } from './hintToast.ts';
+import type { MapUi } from './mapUiState.ts';
 
 /**
  * Brightness of explored hexes on the minimap: a drawing constant of the web (`game/visibility.ts:31`), like the
@@ -229,6 +230,9 @@ export type FocusCommand = EngineCommand | { kind: 'clear_selection' };
 
 export interface CameraFocusPanelsDeps {
   camera: CameraFocus;
+  mapUi: Pick<MapUi, 'borders' | 'tradeRoutes' | 'toggleBorders' | 'toggleTradeRoutes'>;
+  /** The 3D window works: only it draws the borders and the trade routes. */
+  has3d(): boolean;
   send(command: FocusCommand): Promise<{ result: { state?: unknown }; sessionGeneration?: number }>;
   /** `render_session` of the given session, decoded. */
   renderSession(sessionGeneration: number): Promise<RenderSessionSnapshot>;
@@ -279,7 +283,7 @@ export interface CameraFocusPanels {
   mapPressed(): void;
   /** Hides or shows the panels, also those of the next session views: web `setMapHudChromeSuppressed` (`ui/hud.ts`). */
   setHidden(hidden: boolean): void;
-  /** The diplomacy list was opened or closed, or has new values. */
+  /** The diplomacy list was opened or closed, or has new values, or the 3D window started or stopped to work. */
   redrawToolbar(): void;
   /** Texts again after a language change. */
   redraw(): void;
@@ -364,7 +368,8 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
   };
 
   /** Medallions of panels without data stay hidden, the others keep their web places. */
-  const drawToolbar = ({ toolbar }: Mounted): void => {
+  const drawToolbar = ({ toolbar, minimap }: Mounted): void => {
+    minimap.el.querySelector<HTMLElement>('.civ-minimap-tools')!.style.display = deps.has3d() ? '' : 'none';
     toolbar.update();
     toolbar.el.querySelectorAll<HTMLElement>('.tb:not([data-act="army"], [data-act="diplo"], [data-act="cities"])').forEach((b) => { b.style.visibility = 'hidden'; });
   };
@@ -505,6 +510,17 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
       const minimap = createMinimapHud({
         getMinimapData: () => view?.minimapData ?? data,
         onMinimapClick: triggers.onMinimapClick,
+        // The class `on` changes when the minimap is drawn again. In the web that is so after the trade routes, not after
+        // the borders (`:15411-15416`, `:15618-15624`; `minimapDirty`, `ui/hud.ts:1950-1968`).
+        layers: {
+          onToggleTerritory: deps.mapUi.toggleBorders,
+          isTerritoryActive: () => deps.mapUi.borders,
+          onToggleTradeRoutes: () => {
+            deps.mapUi.toggleTradeRoutes();
+            view?.minimap.update();
+          },
+          isTradeRoutesActive: () => deps.mapUi.tradeRoutes,
+        },
       });
       document.body.append(minimap.el);
       const toolbar = createMapToolbarHud({
@@ -586,6 +602,9 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
     redraw() {
       if (!view) return;
       view.minimap.update();
+      // `ui/minimapHud.ts` writes the titles once, in the order of its buttons.
+      const titles = [t('mhd-zasieg-panstwa-klik'), t('mhd-pokaz-trasy-handlowe-klik')];
+      view.minimap.el.querySelectorAll<HTMLElement>('.mini-tool-btn').forEach((b, i) => { b.title = titles[i]!; });
       view.armies.update();
       drawToolbar(view);
     },
