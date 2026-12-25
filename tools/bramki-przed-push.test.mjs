@@ -279,6 +279,16 @@ test('runner: exit 127 from a program that exists is not checked, with a reason 
   assert.ok(!inner.powod.includes('brak polecenia'), inner.powod);
 });
 
+test('runner: a note line of a green gate is passed on as the note of its result (B5: local browser differs from CI)', () => {
+  const ctx = { root: REPO_ROOT, baseSha: 'abc123', cargoTarget: () => '/unused' };
+  const note = runGate({ polecenia: [[process.execPath, '-e', "console.log('UWAGA-BRAMKI: inna przegladarka niz w CI')"]] }, ctx);
+  assert.equal(note.status, 'ZIELONA');
+  assert.equal(note.powod, 'uwaga: inna przegladarka niz w CI');
+  const plain = runGate({ polecenia: [[process.execPath, '-e', "console.log('zwykly wynik')"]] }, ctx);
+  assert.equal(plain.status, 'ZIELONA');
+  assert.equal(plain.powod, undefined);
+});
+
 test('runner: exit status decides red and green; base placeholder is replaced', () => {
   const ctx = { root: REPO_ROOT, baseSha: 'abc123', cargoTarget: () => '/unused' };
   const green = runGate({ polecenia: [[process.execPath, '-e', 'process.exit(0)']] }, ctx);

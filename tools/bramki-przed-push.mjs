@@ -27,6 +27,8 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const DEFAULT_BASE_REF = 'origin/rust-port-wip/civ3-claude-20261220';
+// Prefix of a line a gate prints to say what its green result does not cover (see runGate).
+export const GATE_NOTE = 'UWAGA-BRAMKI: ';
 export const MAP_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), 'bramki-przed-push.map.json');
 const OUTPUT_TAIL_LINES = 40;
 const MAX_LISTED_FILES = 30;
@@ -465,9 +467,17 @@ export function runGate(gate, ctx) {
       }
     : process.env;
   const total = { real: 0, user: 0, sys: 0 };
+  const notes = [];
   for (const polecenie of gate.polecenia) {
     const argv = polecenie.map((arg) => arg.replaceAll('{BAZA}', ctx.baseSha));
     const run = runTimed(argv, { cwd, env });
+    // A green gate can say what its green does not cover (e.g. a local browser that differs from CI):
+    // such lines are passed on as the note of the result, so the summary shows them.
+    for (const line of run.output.split(/\r?\n/)) {
+      if (line.startsWith(GATE_NOTE)) {
+        notes.push(line.slice(GATE_NOTE.length).trim());
+      }
+    }
     total.real += run.real;
     total.user += run.user;
     total.sys += run.sys;
@@ -502,7 +512,7 @@ export function runGate(gate, ctx) {
       };
     }
   }
-  return { status: 'ZIELONA', ...total };
+  return { status: 'ZIELONA', ...total, ...(notes.length > 0 ? { powod: `uwaga: ${notes.join('; ')}` } : {}) };
 }
 
 function describeCpu() {
