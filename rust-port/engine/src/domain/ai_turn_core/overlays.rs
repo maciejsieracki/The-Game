@@ -464,7 +464,7 @@ mod tests {
     /// D6-52 (r2, A4/A1, consumer): AI trade with a human requires
     /// formal contact (web `tradeContactBetween`, `main.ts:10049`). No entry = no contact; the AI target is always
     /// znany. Producent zapisu (`merge_established`) wpisuje kontakt w numeracji webowej; zapis drugiego zbioru po
-    /// discovery is covered by test `formal_contact_created_on_discovery_in_turn` (p6_wojna_gracza.rs). Mutation
+    /// discovery is covered by test `formal_contact_created_on_discovery_in_turn` (p6 war-declaration tests). Mutation
     /// producer mutation: see the report (round 2, objection 3).
     #[test]
     fn handel_z_czlowiekiem_wymaga_formalnego_kontaktu() {
@@ -474,7 +474,12 @@ mod tests {
         })
         .expect("scenariusz startowy");
         let mut state = game.state().clone();
-        let human = state.players.iter().find(|p| p.is_human).expect("player").id;
+        let human = state
+            .players
+            .iter()
+            .find(|p| p.is_human)
+            .expect("player")
+            .id;
         let ai = state.players.iter().find(|p| !p.is_human).expect("AI").id;
         let ai_id = ai.get() as i64;
         assert!(

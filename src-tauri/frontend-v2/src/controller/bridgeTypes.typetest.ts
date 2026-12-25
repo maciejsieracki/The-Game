@@ -668,7 +668,12 @@ export const BRIDGE_ERROR_REFUSAL = {
   message: 'declare_war: no contact',
   refusal: 'no_contact',
 } satisfies BridgeError;
-// @ts-expect-error — kod odmowy spoza zbioru `peace_locked | no_contact`.
+export const BRIDGE_ERROR_ALREADY_AT_WAR = {
+  code: 'engine_rejected',
+  message: 'declare_war: already at war',
+  refusal: 'already_at_war',
+} satisfies BridgeError;
+// @ts-expect-error — refusal code outside `peace_locked | no_contact | already_at_war`.
 export const BAD_REFUSAL = { code: 'engine_rejected', message: 'x', refusal: 'war' } satisfies BridgeError;
 
 /** Z2: literał (nie identyfikator) — `satisfies` sprawdza nadmiarowe klucze zawężonej koperty. */

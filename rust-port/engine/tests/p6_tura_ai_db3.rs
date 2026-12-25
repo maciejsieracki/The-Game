@@ -200,7 +200,7 @@ fn state_of(sc: &Value, step: &Value) -> PlayableState {
         // Vector without `contacts`: the old harness assumption (contact with every AI) is written explicitly in web
         // numbering, flat list = main seat (web 0; `main.ts:46828-46843`, written at `main.ts:37311`). Production
         // (`human_contact_allows`) does not assume a contact (D6-52, A1).
-        // Parity-keeping injection, not a measurement of the change (see p6_wojna_gracza.rs, K8).
+        // Parity-keeping injection, not a measurement of the change (see the p6 war-declaration tests, K8).
         let web_ids: Vec<i64> = owners
             .iter()
             .filter(|&&o| o != 1)

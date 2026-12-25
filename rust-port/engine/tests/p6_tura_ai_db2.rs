@@ -118,7 +118,7 @@ fn state_of(sc: &Value, step: &Value) -> PlayableState {
     // explicitly in web numbering. A flat list is the main seat (web 0), read as in `main.ts:46828-46843`; the
     // web writes the set at `main.ts:37311`. Production does not assume a contact any more
     // (D6-52, A1). Vectors of this class carry no `contacts` field.
-    // This injection keeps the old AI outcomes; it is NOT a measurement of the change (see p6_wojna_gracza.rs, K8).
+    // This injection keeps the old AI outcomes; it is NOT a measurement of the change (see the p6 war-declaration tests, K8).
     let web_ids: Vec<i64> = owners
         .iter()
         .filter(|&&o| o != 1)
