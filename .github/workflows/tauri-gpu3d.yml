@@ -22,14 +22,16 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
 # czytają jego pliki (camera.rs, render_payload.rs). rust-port/client i
 # rust-port/i18n są path-deps src-tauri (Cargo.toml), więc też wyzwalają.
 #
-# Czas (pomiar lokalny, 4 rdzenie, inne tematy w tle, -j 2; brak cache cargo,
-# więc każdy przebieg to cold build):
-# cold build `cargo test --locked --features gpu3d --no-run`: 12 min 52 s
-# (real, pomiar operatora) i 14 min 43 s (real, pomiar ewaluatora pod
-# większym obciążeniem); testy `cargo test --features gpu3d --
-# --test-threads=1`: 4 min 35 s (przed zmianą) i 5 min 16 s - 5 min 48 s
-# (po zmianie; 121 passed, 1 ignored); apt ok. 1-2 min.
-# Najgorszy pomiar razem: ok. 23 min. Timeout 30 min daje zapas ok. 7 min.
+# Timing. CI runs of this job before the change (gh api, job start to end):
+# 51666097318 = 26.5 min, 51664312003 = 26.7 min. The test step was 1512 s =
+# cold build 373 s + tests 1139 s; checkout 39 s, apt 25 s, Rust install 8 s.
+# Local measurement, 4 shared cores, cargo -j 2, Rust 1.100.1, cold build,
+# serial tests (real / user): opt-level 0 with debuginfo off: build 294 s /
+# 519 s, tests 995 s / 1001 s; test profile opt-level 1 with debuginfo off
+# (this config): build 403 s / 720 s, tests 448 s / 500 s, 308 passed,
+# 10 ignored, three runs (356-448 s). Predicted CI job: about 18 min
+# (17.5-18.5 min, PREDICTED, not measured on the runner; read the real time
+# with gh api after the next run). Timeout 30 min stays: slack about 11-12 min.
 
 "on":
   pull_request:
@@ -73,6 +75,12 @@ jobs:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
       CARGO_BUILD_JOBS: 2
+      # No debuginfo for dev and test profiles (as in rust-engine.yml); the
+      # test profile is built with opt-level 1, which halves the serial test
+      # step on lavapipe. Set by environment only, Cargo.toml is unchanged.
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_PROFILE_TEST_OPT_LEVEL: 1
     steps:
       - name: Checkout
         uses: actions/checkout@v4
