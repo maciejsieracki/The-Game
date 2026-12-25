@@ -919,6 +919,10 @@ pub struct PlayableReplaceEconomy {
     /// wlasciciela AI. Brak wpisu = 0 (web `?? 0`). Zasila ja faza AI (`ai_turn_research`).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub ai_science_pool_by_owner: BTreeMap<u64, f64>,
+    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: research state of each human seat (pool, current tech, target, queue);
+    /// the researched set stays in `stores.researched_techs_by_owner`. Empty entries are not stored.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub human_research_by_owner: BTreeMap<u64, super::player_research::HumanResearchState>,
     /// R-CLAUDE-TURA-AI-D-A-20261221: Manpower miast (web `City.manpower`), klucz: id miasta. Brak wpisu =
     /// web `manpower === undefined` = pelny limit (`city_manpower_current`). Zmienia sie tylko przy zakupie
     /// jednostki (`ai_turn_purchase`).
@@ -1641,6 +1645,8 @@ impl PlayableState {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PlayableError {
     InvalidStartParams(String),
+    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: refusal of a research command or a research data failure.
+    HumanResearch(super::player_research::HumanResearchError),
     UnitNotFound(u64),
     UnitNotOwned(u64),
     UnitNotSelected(u64),
@@ -1724,6 +1730,7 @@ impl fmt::Display for PlayableError {
             Self::InvalidStartParams(message) => {
                 write!(formatter, "invalid start params: {message}")
             }
+            Self::HumanResearch(error) => write!(formatter, "research: {error}"),
             Self::UnitNotFound(id) => write!(formatter, "unit {id} does not exist"),
             Self::UnitNotOwned(id) => {
                 write!(formatter, "unit {id} is not owned by the human player")
@@ -2084,6 +2091,15 @@ impl PlayableGame {
         // P6-ZWYCIESTWO-WIRING: flaga startowa = miasto gracza zalozone przy starcie (pin main.ts:16508 /
         // nowa gra main.ts:45645-45646 dodaja fotel do zbioru miast). Nie jest sztywnym `true`.
         let gracz_kiedys_mial_miasto = cities.iter().any(|city| city.owner_id == HUMAN_PLAYER_ID);
+        // R-CLAUDE-D6-BADANIA-GRACZA-20261224: technologies of the earlier epochs at the start (web `newGame`, main.ts:44933).
+        let starting_researched =
+            super::player_research::starting_researched_techs(&params.epoch_id)?;
+        let mut starting_stores = PlayableStores::default();
+        if !starting_researched.is_empty() {
+            starting_stores
+                .researched_techs_by_owner
+                .insert(HUMAN_OWNER_ID.unsigned_abs(), starting_researched);
+        }
         let status = if plan.web_start {
             format!(
                 "Sesja {} · {} · mapa {}. Załóż pierwsze miasto.",
@@ -2109,7 +2125,7 @@ impl PlayableGame {
             last_advanced_phases: Vec::new(),
             status,
             war,
-            stores: PlayableStores::default(),
+            stores: starting_stores,
             economy: PlayableReplaceEconomy::default(),
             forts: Vec::new(),
             gracz_kiedys_mial_miasto,
@@ -2617,6 +2633,48 @@ impl PlayableGame {
 
     /// P6-WIRE-WAR-R7K7-C: ustawia pule Pracy wlasciciela (takze gracza ludzkiego; `ownerPracaPool`).
     /// Wartosci NaN i nieskonczone sa odrzucane.
+    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: command `set_research_target` (web `selectPlayerResearchSlug`, main.ts:8578).
+    /// Refused (state unchanged) when the tech is unknown, researched, or not available (prerequisites, gates).
+    pub fn set_research_target(&mut self, tech_id: &str) -> Result<(), PlayableError> {
+        self.ensure_no_siege_battle()?;
+        super::player_research::set_target(&mut self.state, tech_id)
+    }
+
+    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: command `enqueue_research_target` (web `enqueueOrSetPlayerResearchSlug`).
+    pub fn enqueue_research_target(&mut self, tech_id: &str) -> Result<(), PlayableError> {
+        self.ensure_no_siege_battle()?;
+        super::player_research::enqueue(&mut self.state, tech_id)
+    }
+
+    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: command `dequeue_research_target` (web `dequeuePlayerResearchSlug`).
+    pub fn dequeue_research_target(&mut self, tech_id: &str) -> Result<(), PlayableError> {
+        self.ensure_no_siege_battle()?;
+        super::player_research::dequeue(&mut self.state, tech_id)
+    }
+
+    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: command `reorder_research_plan` (web `reorderPlayerResearchQueue`).
+    pub fn reorder_research_plan(
+        &mut self,
+        from_index: u64,
+        to_index: u64,
+    ) -> Result<(), PlayableError> {
+        self.ensure_no_siege_battle()?;
+        super::player_research::reorder(&mut self.state, from_index, to_index)
+    }
+
+    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: read-only research view of the human seat.
+    pub fn human_research_view(
+        &self,
+    ) -> Result<super::player_research::HumanResearchView, PlayableError> {
+        super::player_research::view(&self.state)
+    }
+
+    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: scenario setter for tests; puts the pool value directly (not produced
+    /// by a turn). Tests that use it must say so.
+    pub fn set_human_research_pool_for_scenario(&mut self, value: f64) {
+        super::player_research::set_pool_for_scenario(&mut self.state, value);
+    }
+
     pub fn set_owner_praca_pool(&mut self, owner: u64, value: f64) -> Result<(), PlayableError> {
         if !value.is_finite() {
             return Err(PlayableError::NonFiniteEconomy);
@@ -2829,6 +2887,9 @@ impl PlayableGame {
         let units_before = self.state.units.clone();
         let cities_before = self.state.cities.clone();
         let city_prod_before = self.state.city_prod_by_city.clone();
+        // R-CLAUDE-D6-BADANIA-GRACZA-20261224 (K7): the human research step writes the researched set; an incomplete
+        // turn (or a failed step) restores it. The research pool and plan live in `economy`, restored by `economy_before`.
+        let researched_before = self.state.stores.researched_techs_by_owner.clone();
         let mut phases = Vec::with_capacity(PHASE_COUNT);
         while let Some(entry) = self.phase_queue.peek_next() {
             if entry.turn() != current_turn {
@@ -2897,6 +2958,17 @@ impl PlayableGame {
             // adapter stanu -> planista -> wykonawca (budowa, ruch, zalozenie miasta, koniec tury).
             // Zakres i odstepstwa od weba: naglowek `ai_turn_exec.rs` (czesc B: atak, marsz, zakup, badania).
             if entry.phase() == TurnPhase::Ai {
+                // R-CLAUDE-D6-BADANIA-GRACZA-20261224: human research step of the end of the turn (web `researchStep`
+                // on the human seat, main.ts ~:39013). Placed at the start of the AI phase, before the AI research
+                // selection: the human and AI research data are disjoint (separate owners, pools and sets), so the
+                // order does not change the outcome.
+                if let Err(error) = crate::domain::player_research::run_turn_step(&mut self.state) {
+                    self.phase_queue = queue_before;
+                    self.state.war = war_before;
+                    self.state.economy = economy_before;
+                    self.state.stores.researched_techs_by_owner = researched_before;
+                    return Err(error);
+                }
                 self.last_ai_phase =
                     crate::domain::ai_turn_exec::run_ai_phase_session(&mut self.state);
                 // Web `finalizeCityFounding` (`main.ts:16172`): miasto zalozone w fazie AI konczy wycinke na heksie.
@@ -2914,6 +2986,7 @@ impl PlayableGame {
             self.state.gracz_kiedys_mial_miasto = flag_before;
             self.state.player_ever_owned_city = ever_owned_before;
             self.state.economy = economy_before;
+            self.state.stores.researched_techs_by_owner = researched_before;
             self.state.units = units_before;
             self.state.cities = cities_before;
             self.state.city_prod_by_city = city_prod_before;

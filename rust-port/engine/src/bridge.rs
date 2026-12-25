@@ -109,6 +109,18 @@ pub enum EngineCommand {
     /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: web `setPaused` (`ui/cityPanel.ts:9005`): wstrzymuje (`true`)
     /// albo wznawia (`false`) produkcje miasta gracza; kolejka i postep bez zmian.
     SetCityProductionPaused { city_id: u64, paused: bool },
+    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: web `selectPlayerResearchSlug` (`gra/src/main.ts:8578`): sets the explicit
+    /// research target of the human seat. A refusal (unknown, researched, unavailable) leaves the state unchanged.
+    /// The client passes only the id.
+    SetResearchTarget { tech_id: String },
+    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: web `enqueueOrSetPlayerResearchSlug` (`main.ts:8630`): adds a tech to the
+    /// research plan (on an empty plan the tech becomes the target).
+    EnqueueResearchTarget { tech_id: String },
+    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: web `dequeuePlayerResearchSlug` (`main.ts:8642`): removes an item from the plan.
+    DequeueResearchTarget { tech_id: String },
+    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: web `reorderPlayerResearchQueue` (`main.ts:8660`): moves a plan item
+    /// from index `from_index` to index `to_index` (0 = target); the plan is rebuilt in the new order.
+    ReorderResearchPlan { from_index: u64, to_index: u64 },
     /// R-CLAUDE-SESJA-AI-B-20261220: found the human player's FIRST city (web `tryFoundPlayerCityAt`,
     /// `main.ts:16445-16530` @ `07d2fbd72`): the capital goes to `position` (absent = `start_plan.playerStartHex`),
     /// the start units (scout + difficulty warriors) and the cities of city-states and AI civilisations from
@@ -2057,6 +2069,25 @@ impl EnginePort for CivEngineAdapter {
                 .game
                 .set_city_production_paused(city_id, paused)
                 .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::SetResearchTarget { tech_id } => self
+                .game
+                .set_research_target(&tech_id)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::EnqueueResearchTarget { tech_id } => self
+                .game
+                .enqueue_research_target(&tech_id)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::DequeueResearchTarget { tech_id } => self
+                .game
+                .dequeue_research_target(&tech_id)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::ReorderResearchPlan {
+                from_index,
+                to_index,
+            } => self
+                .game
+                .reorder_research_plan(from_index, to_index)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
             EngineCommand::FoundFirstCity { position } => self
                 .game
                 .found_first_city(position)
@@ -2342,6 +2373,41 @@ impl EnginePort for MockEngineAdapter {
                     BridgeError::engine_rejected("create session before editing production")
                 })?;
                 game.set_city_production_paused(city_id, paused)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::SetResearchTarget { tech_id } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before choosing research")
+                })?;
+                game.set_research_target(&tech_id)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::EnqueueResearchTarget { tech_id } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before editing research")
+                })?;
+                game.enqueue_research_target(&tech_id)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::DequeueResearchTarget { tech_id } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before editing research")
+                })?;
+                game.dequeue_research_target(&tech_id)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::ReorderResearchPlan {
+                from_index,
+                to_index,
+            } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before editing research")
+                })?;
+                game.reorder_research_plan(from_index, to_index)
                     .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
                 self.state = game.state().clone();
             }

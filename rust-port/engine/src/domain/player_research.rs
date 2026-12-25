@@ -1,0 +1,424 @@
+//! R-CLAUDE-D6-BADANIA-GRACZA-20261224 (D6 item 75): research of the human player driven by engine commands.
+//! Web pin: `07d2fbd72`. The human seat keeps a science pool, the tech being researched (`badana`), an explicit
+//! target and a FIFO queue behind it. The set of researched techs stays ONE set, in
+//! `stores.researched_techs_by_owner` (shared with production and AI, no second copy).
+//!
+//! Web action -> function -> side effects (K1):
+//!
+//! | action (command)            | web `gra/src/main.ts` (pin)                          | web `gra/src/game/playerState.ts` (pin)                  | side effects                                                                                                  |
+//! |-----------------------------|------------------------------------------------------|----------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
+//! | set target                  | `selectPlayerResearchSlug` :8578                     | `setPlayerResearchTarget` :471 (prereqs, epoch gates, `researchGatesMet`) | writes `playerResearchTargetId` only; queue and `badana` unchanged; refusal leaves state unchanged           |
+//! | add to plan                 | `enqueueOrSetPlayerResearchSlug` :8630               | `enqueueResearchTarget` :558 (loose check, duplicates, `RESEARCH_QUEUE_MAX`) | empty plan: new item becomes the target, otherwise appended to the queue                                |
+//! | remove from plan           | `dequeuePlayerResearchSlug` :8642                    | `dequeueResearchTarget` :588                             | removing the target promotes the queue head to the target; removing a queue item keeps the FIFO order          |
+//! | reorder plan                | `reorderPlayerResearchQueue` :8660 (clear and rebuild)| `clearResearchQueue` :604 + `enqueueResearchTarget`      | plan = target + queue; rebuilt in the new order, so the first item becomes the target                          |
+//! | start of a new game         | `newGame` :44932-44940 (`grantTechEpokWczesniejszych`)| (research.ts:596: `braz` grants `Kamień`, `zelazo` grants `Kamień` and `Brąz`, exact label match) | researched set filled once; `playerResearchTargetId`, queue and `badana` start empty                        |
+//! | end of turn (human step)    | `triggerPlayerEndTurn` ~:39013 (`researchStep(player, ...)`) | `researchStep` :362                                | pool += city income (0 until D6-17); tech completed: cost subtracted, tech added to the set, next target from the queue |
+//! | save                        | `main.ts` :37214-37228 (`gracze[]`, no `playerResearchTargetId`) | n/a                                          | `pool`, `badana`, `queue` and researched set are saved; the explicit target is not (web behaviour)            |
+//! | load                        | `main.ts` :46412-46421                               | n/a                                                      | target is `None` after load; `badana` and queue come back                                                     |
+//!
+//! Scope and gaps of this module (see the run report for the full list): the era and money multiplier changes
+//! made by `researchStep` are not stored (D6-36 `AWANS-EPOKI`); the human income from cities is 0 (D6-17); the
+//! read-only state is exposed as a domain view, not yet as a bridge query.
+
+use std::collections::BTreeSet;
+use std::fmt;
+use std::sync::OnceLock;
+
+use serde::{Deserialize, Serialize};
+
+use crate::data::buildings_tech::{parse_tech, Technologia};
+use crate::domain::ai_turn_research::{city_economy_science, empire_gate_for_owner};
+use crate::domain::playable::{replace_difficulty_of, PlayableError, PlayableState};
+use crate::domain::player::{
+    clear_research_queue, dequeue_research_target, get_research_plan_snapshot,
+    research_plan_length, PlayerRules, PlayerState, ResearchCompletion,
+};
+use crate::domain::turn_war_inputs::HUMAN_OWNER_ID;
+use crate::domain::{Difficulty, PlayerId};
+
+/// Per-seat research state that is not a researched set (the set lives in `stores.researched_techs_by_owner`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct HumanResearchState {
+    /// Unspent science pool (web `PlayerState.nauka`).
+    #[serde(skip_serializing_if = "is_zero_pool")]
+    pub pool: f64,
+    /// Tech being researched (web `PlayerState.badana`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub current: Option<String>,
+    /// Explicit target (web `PlayerState.playerResearchTargetId`). The web never saves it, so it is not saved here
+    /// either: after a load the target is empty and `current` carries on, as in the web.
+    #[serde(skip)]
+    pub target: Option<String>,
+    /// FIFO queue behind the target (web `PlayerState.researchQueue`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub queue: Vec<String>,
+}
+
+fn is_zero_pool(value: &f64) -> bool {
+    *value == 0.0
+}
+
+/// Refusals of the research commands. A refused command leaves the state unchanged.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum HumanResearchError {
+    /// The id is not in the tech data.
+    UnknownTech(String),
+    /// The tech is already researched.
+    AlreadyResearched(String),
+    /// Prerequisites, epoch gates or building/improvement gates are not met.
+    NotAvailable(String),
+    /// The tech is already the target or in the queue.
+    AlreadyInPlan(String),
+    /// The plan already holds `max` techs (target included).
+    PlanFull { max: usize },
+    /// The tech is not in the plan.
+    NotInPlan(String),
+    /// A plan index is outside the plan.
+    IndexOutOfRange { index: u64, len: usize },
+    /// The tech data or the player-state tables could not be loaded.
+    DataUnavailable(String),
+    /// A research cost is missing from the cost table.
+    Cost(String),
+}
+
+impl fmt::Display for HumanResearchError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::UnknownTech(id) => write!(formatter, "unknown technology {id}"),
+            Self::AlreadyResearched(id) => {
+                write!(formatter, "technology {id} is already researched")
+            }
+            Self::NotAvailable(id) => {
+                write!(formatter, "technology {id} is not available for research")
+            }
+            Self::AlreadyInPlan(id) => {
+                write!(formatter, "technology {id} is already in the research plan")
+            }
+            Self::PlanFull { max } => write!(formatter, "research plan is full (max {max})"),
+            Self::NotInPlan(id) => write!(formatter, "technology {id} is not in the research plan"),
+            Self::IndexOutOfRange { index, len } => {
+                write!(
+                    formatter,
+                    "plan index {index} is outside the plan of {len} items"
+                )
+            }
+            Self::DataUnavailable(message) => {
+                write!(formatter, "research data unavailable: {message}")
+            }
+            Self::Cost(message) => write!(formatter, "research cost unavailable: {message}"),
+        }
+    }
+}
+
+/// Read-only view of the human research (web `getResearchState` + plan snapshot + available techs).
+#[derive(Debug, Clone, PartialEq)]
+pub struct HumanResearchView {
+    /// Unspent science (web `pula`).
+    pub pool: f64,
+    /// Explicit target, or `current` when there is none (web `targetId`).
+    pub target_id: Option<String>,
+    /// Cost of the target in science, 0 when there is no target (web `kosztCelu`).
+    pub target_cost: u32,
+    /// Progress toward the target in `[0, 1]` (web `postepFraction`).
+    pub progress: f64,
+    /// Turns to finish at the per-turn income; `None` without a target or without income (web `turnsLeft`).
+    pub turns_left: Option<f64>,
+    /// Target followed by the queue (web `getResearchPlanSnapshot`).
+    pub plan: Vec<String>,
+    /// Maximum plan length (web `RESEARCH_QUEUE_MAX`).
+    pub queue_max: usize,
+    /// Techs that may be started now, in data order.
+    pub available: Vec<String>,
+}
+
+struct ResearchData {
+    rules: PlayerRules,
+    techs: Vec<Technologia>,
+}
+
+fn research_data() -> Result<&'static ResearchData, PlayableError> {
+    static DATA: OnceLock<Result<ResearchData, String>> = OnceLock::new();
+    DATA.get_or_init(|| {
+        let rules = PlayerRules::load().map_err(|error| error.to_string())?;
+        let file = parse_tech().map_err(|error| error.to_string())?;
+        Ok(ResearchData {
+            rules,
+            techs: file.technologie,
+        })
+    })
+    .as_ref()
+    .map_err(|message| {
+        PlayableError::HumanResearch(HumanResearchError::DataUnavailable(message.clone()))
+    })
+}
+
+fn human_owner() -> u64 {
+    HUMAN_OWNER_ID.unsigned_abs()
+}
+
+fn human_owner_id() -> PlayerId {
+    PlayerId::new(human_owner())
+}
+
+fn plan_of(state: &PlayableState) -> HumanResearchState {
+    state
+        .economy
+        .human_research_by_owner
+        .get(&human_owner())
+        .cloned()
+        .unwrap_or_default()
+}
+
+fn researched_of(state: &PlayableState) -> BTreeSet<String> {
+    state
+        .stores
+        .researched_techs_by_owner
+        .get(&human_owner())
+        .cloned()
+        .unwrap_or_default()
+}
+
+/// Builds the web `PlayerState` of the human seat from the stored parts (pace fields come from the speed).
+fn to_player_state(data: &ResearchData, state: &PlayableState) -> PlayerState {
+    let plan = plan_of(state);
+    let mut player = data
+        .rules
+        .create_player_state_for_speed(&state.params.speed);
+    player.nauka = plan.pool;
+    player.zbadane = researched_of(state);
+    player.badana = plan.current;
+    player.player_research_target_id = plan.target;
+    player.research_queue = plan.queue;
+    player
+}
+
+/// Writes the parts back. Empty entries are removed, so a seat without research leaves no key in the save.
+fn store_player_state(state: &mut PlayableState, player: PlayerState) {
+    let owner = human_owner();
+    let plan = HumanResearchState {
+        pool: player.nauka,
+        current: player.badana,
+        target: player.player_research_target_id,
+        queue: player.research_queue,
+    };
+    if plan == HumanResearchState::default() {
+        state.economy.human_research_by_owner.remove(&owner);
+    } else {
+        state.economy.human_research_by_owner.insert(owner, plan);
+    }
+    let researched_present = state.stores.researched_techs_by_owner.contains_key(&owner);
+    if !player.zbadane.is_empty() || researched_present {
+        state
+            .stores
+            .researched_techs_by_owner
+            .insert(owner, player.zbadane);
+    }
+}
+
+fn known_tech(data: &ResearchData, id: &str) -> bool {
+    data.techs.iter().any(|tech| tech.technologia.trim() == id)
+}
+
+/// Reason for a refused target, read from the state after the rules refused it.
+fn target_refusal(data: &ResearchData, player: &PlayerState, id: &str) -> HumanResearchError {
+    if !known_tech(data, id) {
+        HumanResearchError::UnknownTech(id.to_owned())
+    } else if player.zbadane.contains(id) {
+        HumanResearchError::AlreadyResearched(id.to_owned())
+    } else {
+        HumanResearchError::NotAvailable(id.to_owned())
+    }
+}
+
+fn enqueue_refusal(
+    data: &ResearchData,
+    player: &PlayerState,
+    id: &str,
+) -> Option<HumanResearchError> {
+    if !known_tech(data, id) {
+        Some(HumanResearchError::UnknownTech(id.to_owned()))
+    } else if player.zbadane.contains(id) {
+        Some(HumanResearchError::AlreadyResearched(id.to_owned()))
+    } else if player.player_research_target_id.as_deref() == Some(id)
+        || player.research_queue.iter().any(|queued| queued == id)
+    {
+        Some(HumanResearchError::AlreadyInPlan(id.to_owned()))
+    } else if research_plan_length(player) >= data.rules.research_queue_max() {
+        Some(HumanResearchError::PlanFull {
+            max: data.rules.research_queue_max(),
+        })
+    } else {
+        None
+    }
+}
+
+/// Command: set the explicit target (web `setPlayerResearchTarget`, gates from the human empire).
+pub fn set_target(state: &mut PlayableState, tech_id: &str) -> Result<(), PlayableError> {
+    let data = research_data()?;
+    let gate = empire_gate_for_owner(state, human_owner_id());
+    let mut player = to_player_state(data, state);
+    if !data
+        .rules
+        .set_player_research_target(&mut player, tech_id, &data.techs, Some(&gate))
+    {
+        return Err(PlayableError::HumanResearch(target_refusal(
+            data, &player, tech_id,
+        )));
+    }
+    store_player_state(state, player);
+    Ok(())
+}
+
+/// Command: add a tech to the plan (web `enqueueResearchTarget`, loose check on purpose).
+pub fn enqueue(state: &mut PlayableState, tech_id: &str) -> Result<(), PlayableError> {
+    let data = research_data()?;
+    let mut player = to_player_state(data, state);
+    if let Some(refusal) = enqueue_refusal(data, &player, tech_id) {
+        return Err(PlayableError::HumanResearch(refusal));
+    }
+    if !data
+        .rules
+        .enqueue_research_target(&mut player, tech_id, &data.techs)
+    {
+        return Err(PlayableError::HumanResearch(
+            HumanResearchError::NotAvailable(tech_id.to_owned()),
+        ));
+    }
+    store_player_state(state, player);
+    Ok(())
+}
+
+/// Command: remove a tech from the plan, target or queue (web `dequeueResearchTarget`).
+pub fn dequeue(state: &mut PlayableState, tech_id: &str) -> Result<(), PlayableError> {
+    let data = research_data()?;
+    let mut player = to_player_state(data, state);
+    if !dequeue_research_target(&mut player, tech_id) {
+        return Err(PlayableError::HumanResearch(HumanResearchError::NotInPlan(
+            tech_id.to_owned(),
+        )));
+    }
+    store_player_state(state, player);
+    Ok(())
+}
+
+/// Command: move the plan item at `from` to position `to` (web `reorderPlayerResearchQueue`: clear and rebuild).
+/// Equal indices are a no-op, as in the web.
+pub fn reorder(state: &mut PlayableState, from: u64, to: u64) -> Result<(), PlayableError> {
+    let data = research_data()?;
+    let mut player = to_player_state(data, state);
+    let mut plan = get_research_plan_snapshot(&player);
+    let len = plan.len();
+    let index_of = |index: u64| -> Result<usize, PlayableError> {
+        usize::try_from(index)
+            .ok()
+            .filter(|position| *position < len)
+            .ok_or(PlayableError::HumanResearch(
+                HumanResearchError::IndexOutOfRange { index, len },
+            ))
+    };
+    let from_index = index_of(from)?;
+    let to_index = index_of(to)?;
+    if from_index == to_index {
+        return Ok(());
+    }
+    let moved = plan.remove(from_index);
+    plan.insert(to_index, moved);
+    player.player_research_target_id = None;
+    clear_research_queue(&mut player);
+    for id in &plan {
+        if !data
+            .rules
+            .enqueue_research_target(&mut player, id, &data.techs)
+        {
+            return Err(PlayableError::HumanResearch(
+                HumanResearchError::NotAvailable(id.clone()),
+            ));
+        }
+    }
+    store_player_state(state, player);
+    Ok(())
+}
+
+/// End-of-turn research of the human seat (web `researchStep` on `player`, `main.ts` ~:39013).
+/// Income is the shared city source (`city_economy_science`, 0 until D6-17); no difficulty bonus, as in the web.
+/// Atomic: on `Err` the state is unchanged. Returns the completions of this turn.
+pub fn run_turn_step(state: &mut PlayableState) -> Result<Vec<ResearchCompletion>, PlayableError> {
+    let data = research_data()?;
+    let difficulty = replace_difficulty_of(&state.params.difficulty)?;
+    let gate = empire_gate_for_owner(state, human_owner_id());
+    let income = city_economy_science(state, human_owner_id());
+    let mut player = to_player_state(data, state);
+    player.nauka += income;
+    let result = data
+        .rules
+        .research_step(&mut player, &data.techs, Some(&gate), difficulty)
+        .map_err(|error| {
+            PlayableError::HumanResearch(HumanResearchError::Cost(format!("{error:?}")))
+        })?;
+    store_player_state(state, player);
+    Ok(result.completed)
+}
+
+/// Read-only view of the human research (web `getResearchState`, `getResearchPlanSnapshot`, available techs).
+pub fn view(state: &PlayableState) -> Result<HumanResearchView, PlayableError> {
+    let data = research_data()?;
+    let difficulty: Difficulty = replace_difficulty_of(&state.params.difficulty)?;
+    let gate = empire_gate_for_owner(state, human_owner_id());
+    let player = to_player_state(data, state);
+    let income = city_economy_science(state, human_owner_id());
+    let info = data
+        .rules
+        .get_research_state(&player, &data.techs, income, difficulty)
+        .map_err(|error| {
+            PlayableError::HumanResearch(HumanResearchError::Cost(format!("{error:?}")))
+        })?;
+    let available = data
+        .rules
+        .available_techs(&data.techs, &player.zbadane, Some(&gate))
+        .into_iter()
+        .map(|tech| tech.technologia.clone())
+        .collect();
+    Ok(HumanResearchView {
+        pool: info.pula,
+        target_id: info.target_id,
+        target_cost: info.koszt_celu,
+        progress: info.postep_fraction,
+        turns_left: info.turns_left,
+        plan: get_research_plan_snapshot(&player),
+        queue_max: data.rules.research_queue_max(),
+        available,
+    })
+}
+
+/// Techs researched at the start of a new game (web `grantTechEpokWczesniejszych`, `research.ts:596`).
+/// Exact label match on `Epoka`, as in the web: `braz` grants `Kamień`, `zelazo` grants `Kamień` and `Brąz`.
+pub fn starting_researched_techs(epoch_id: &str) -> Result<BTreeSet<String>, PlayableError> {
+    let labels: &[&str] = match epoch_id {
+        "braz" => &["Kamień"], // i18n-allow: web tech epoch labels (research.ts:596), game data
+        "zelazo" => &["Kamień", "Brąz"], // i18n-allow: web tech epoch labels (research.ts:596), game data
+        _ => &[],
+    };
+    if labels.is_empty() {
+        return Ok(BTreeSet::new());
+    }
+    let data = research_data()?;
+    Ok(data
+        .techs
+        .iter()
+        .filter(|tech| !tech.technologia.is_empty() && labels.contains(&tech.epoka.as_str()))
+        .map(|tech| tech.technologia.clone())
+        .collect())
+}
+
+/// Scenario setter for tests: puts `value` into the human pool directly (not produced by a turn).
+pub(crate) fn set_pool_for_scenario(state: &mut PlayableState, value: f64) {
+    let owner = human_owner();
+    let mut plan = plan_of(state);
+    plan.pool = value;
+    if plan == HumanResearchState::default() {
+        state.economy.human_research_by_owner.remove(&owner);
+    } else {
+        state.economy.human_research_by_owner.insert(owner, plan);
+    }
+}

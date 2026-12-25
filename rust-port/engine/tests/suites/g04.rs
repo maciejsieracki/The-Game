@@ -37,6 +37,8 @@ mod p6_adv_q6_wire;
 mod p6_ai_peace_city_offer;
 #[path = "../p6_aipeace_balans.rs"]
 mod p6_aipeace_balans;
+#[path = "../p6_badania_gracza.rs"]
+mod p6_badania_gracza;
 #[path = "../p6_battle_setup.rs"]
 mod p6_battle_setup;
 #[path = "../p6_battle_setup_units.rs"]
@@ -105,5 +107,3 @@ mod p6_dyplomacja_multiwar3_d;
 mod p6_dyplomacja_multiwar3_e;
 #[path = "../p6_dyplomacja_multiwar3_f.rs"]
 mod p6_dyplomacja_multiwar3_f;
-#[path = "../p6_dyplomacja_multiwar3_g.rs"]
-mod p6_dyplomacja_multiwar3_g;
