@@ -1217,8 +1217,8 @@ fn miasta_panstwa_triple(menu_label: &str) -> TripleRow {
         .expect("mapgen-nowa-gra.json: miasta_panstwa.menu_wg_rozmiaru")
 }
 
-/// Najwyzsza wartosc menu `opts` (rosnaco) dozwolona przez limit gorny `cap`; najmniejsza opcja
-/// zawsze zostaje (menu nigdy nie jest puste). Bez limitu (`cap = None`) = ostatnia opcja.
+/// Highest value of the menu `opts` (ascending) allowed by the upper limit `cap`; the smallest option
+/// always stays (the menu is never empty). No limit (`cap = None`) = the last option.
 pub fn highest_allowed(opts: &[i64], cap: Option<i64>) -> i64 {
     let first = *opts
         .first()
@@ -1234,8 +1234,8 @@ pub fn highest_allowed(opts: &[i64], cap: Option<i64>) -> i64 {
     }
 }
 
-/// Wartosc biezaca (lub domyslna) po limicie: ponad `cap` schodzi do `highest_allowed`
-/// (D4 limity kreatora, pkt 8 decyzji: bez zmiany wartosci w granicach limitu).
+/// Current (or default) value after the limit: above `cap` it drops to `highest_allowed`
+/// (D4 wizard limits, owner decision point 8: values within the limit are not changed).
 pub fn value_under_cap(value: i64, opts: &[i64], cap: Option<i64>) -> i64 {
     match cap {
         Some(limit) if value > limit => highest_allowed(opts, cap),
@@ -1243,8 +1243,8 @@ pub fn value_under_cap(value: i64, opts: &[i64], cap: Option<i64>) -> i64 {
     }
 }
 
-/// Menu z trojki z opcjonalnym limitem gornym: zostaja opcje `<= cap` oraz zawsze pierwsza
-/// (najmniejsza). Domyslna ponad limit schodzi do najwyzszej dozwolonej opcji.
+/// Menu from the triple with an optional upper limit: the options `<= cap` stay, and the first
+/// (smallest) always stays. A default above the limit drops to the highest allowed option.
 fn menu_bundle_from_triple_capped(
     triple: TripleRow,
     default_hint: &str,
@@ -1256,7 +1256,13 @@ fn menu_bundle_from_triple_capped(
     let kept: Vec<i64> = all
         .iter()
         .enumerate()
-        .filter(|(index, value)| *index == 0 || cap.is_none_or(|limit| **value <= limit))
+        .filter(|(index, value)| {
+            *index == 0
+                || match cap {
+                    None => true,
+                    Some(limit) => **value <= limit,
+                }
+        })
         .map(|(_, value)| *value)
         .collect();
     let default = value_under_cap(triple.default, &kept, cap);
@@ -1343,7 +1349,7 @@ pub fn civ_types_menu_for_map_label(
     civ_types_menu_for_map_label_capped(menu_label, epoch_id, civ_roster, None)
 }
 
-/// Menu typow cywilizacji z limitem gornym `cap` (D4 limity kreatora); `None` = jak web.
+/// Civilization-type menu with the upper limit `cap` (D4 wizard limits); `None` = as in web.
 pub fn civ_types_menu_for_map_label_capped(
     menu_label: &str,
     epoch_id: Option<&str>,

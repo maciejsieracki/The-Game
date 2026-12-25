@@ -639,6 +639,8 @@ pub struct NewGameQueriesDto {
 pub struct NewGameLimitsInput {
     pub world_type_menu_label: String,
     pub land_fraction_percent: i64,
+    /// Chosen civilization count. Without it `city_states_max` is `None` (no city-state limit);
+    /// the front always sends it, so this path is not reached by the current wizard.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub civ_types_count: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -653,13 +655,13 @@ pub struct NewGameLimitsDto {
     pub measured: bool,
     /// Land share after rule 5 (in percent, measured value 20..80).
     pub land_fraction_percent: i64,
-    /// Najwieksza dozwolona liczba cywilizacji (`None` = bez limitu).
+    /// Largest allowed civilization count (`None` = no limit).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub civ_types_max: Option<i64>,
     /// Largest allowed city-state count for the chosen civ count (`None` = no limit).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub city_states_max: Option<i64>,
-    /// Liczba cywilizacji po obnizeniu do limitu (tylko gdy podano `civ_types_count`).
+    /// Civilization count lowered to the limit (only when `civ_types_count` was given).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub civ_types_effective: Option<i64>,
     /// City-state count lowered to the limit (only when `city_states_count` was given).
@@ -820,7 +822,7 @@ impl NewGameQueriesDto {
     }
 }
 
-/// Wartosci liczbowe opcji menu (opcje menu sa tekstem w DTO); niepoprawna opcja nie wystepuje.
+/// Numeric values of the menu options (the options are text in the DTO); an invalid option is left out.
 fn parse_menu_values(opts: &[String]) -> Vec<i64> {
     opts.iter().filter_map(|o| o.parse::<i64>().ok()).collect()
 }

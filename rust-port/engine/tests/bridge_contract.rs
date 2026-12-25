@@ -2335,7 +2335,7 @@ fn new_game_limits_request_is_additive_and_lowers_measured_menus() {
     );
     assert_eq!(queries["defaultMiastaPanstwaFromMapLabel"], json!(3));
 
-    // Standardowy: poza pomiarem, bez limitu, menu jak dzis.
+    // Standardowy: outside the measurement, no limit, menu as today.
     let standard = query(
         "Standardowy",
         Some(NewGameLimitsInput {
