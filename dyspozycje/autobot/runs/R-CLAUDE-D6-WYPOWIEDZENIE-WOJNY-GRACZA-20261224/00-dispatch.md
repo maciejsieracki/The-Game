@@ -121,3 +121,10 @@ A. A4 / K8: w porcie nie ma na ścieżce tury handlu AI z graczem (propozycje i 
 B. K2, kolejność obowiązków sojuszników (b') przed zmianą relacji (c): kod ma kolejność webu, przypina ją test hak_b_prim_przed_relacja_c. Obowiązki nie czytają relacji pary wypowiadający–cel, więc kolejności nie widać w wyniku gry. Test gry nie jest wymagany.
 C. Pole `war` w odpowiedzi ruchu, gdy powstał kontakt, jest zmianą addytywną i wynika z webu (main.ts:31657, 13475, 22528). Przyjęte.
 D. Punkty 1-7, 10 i 11 dopisku RUNDA 3, które wykonała już Obrona rundy 2, oceniać na stanie kodu; nie wymagają osobnej rundy.
+
+## ROZSTRZYGNIĘCIA DO RUNDY 3 PO FINAL CONTROL R2 (dział; bez decyzji człowieka)
+E1. Allowlista rozszerzona o rust-port/client/tests/siege_battle_client.rs, tylko test odczyt_w_trakcie_bitwy (FC r2, punkt 2): po wczytaniu oczekiwany stan z dopisanymi widocznymi kontaktami, jak web (main.ts:46152-46153, 22528-22533) i jak w p4_save_load_bridge.rs. Porównanie reszty stanu bez osłabienia. Testy rust-port/client uruchom w całości przed końcem rundy.
+E2. Para już w wojnie (FC r2, punkt 1): web nie dopuszcza powtórnego wypowiedzenia (main.ts:13266-13270), więc komenda odmawia własnym kodem maszynowym i nie zmienia niczego, w tej samej i w następnej turze.
+E3. Skutek obowiązków sojuszników w grze (FC r2, punkt 3) jest wymagany: ofiara z pełnym sojuszem i trzecie państwo AI, przez komendę declare_war; oczekiwanie z kodu webu (applyAllianceObligationsOnWar, main.ts:23867). Punkt B poprzednich rozstrzygnięć dotyczył tylko kolejności kroków.
+E4. Nazwy testów i identyfikatory w nowych liniach po angielsku (FC r2, punkt 4). Nazwy plików i identyfikator tematu zostają.
+E5. Barbarzyńca (FC r2, punkt 5): wystarczy opis w raporcie, bo stan portu nie ma jeszcze barbarzyńców; robi to poz. 9.
