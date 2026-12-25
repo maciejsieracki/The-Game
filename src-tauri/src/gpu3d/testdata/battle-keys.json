@@ -3,7 +3,7 @@
   {"dom": {"key": "V", "code": "KeyV", "shiftKey": true}, "sent": {"kind": "battleKey", "key": "V", "code": "KeyV"}, "effect": "speed", "note": "Shift"},
   {"dom": {"key": "v", "code": "KeyV", "repeat": true}, "sent": {"kind": "battleKey", "key": "v", "code": "KeyV"}, "effect": "speed", "note": "a repeat counts too"},
   {"dom": {"key": "м", "code": "KeyV"}, "sent": {"kind": "battleKey", "key": "м", "code": "KeyV"}, "effect": "speed", "note": "Cyrillic layout"},
-  {"dom": {"key": "v", "code": "Period"}, "sent": {"kind": "battleKey", "key": "v", "code": "Period"}, "effect": "speed", "note": "Dvorak"},
+  {"dom": {"key": "v", "code": "Period"}, "sent": {"kind": "battleKey", "key": "v", "code": "Period"}, "copy": {"kind": "keyDown", "key": "v", "code": "Period", "repeat": false, "panelOnly": true}, "effect": "speed", "note": "Dvorak"},
   {"dom": {"key": "h", "code": "KeyH"}, "sent": {"kind": "battleKey", "key": "h", "code": "KeyH"}, "effect": "bars"},
   {"dom": {"key": "H", "code": "KeyH", "shiftKey": true}, "sent": {"kind": "battleKey", "key": "H", "code": "KeyH"}, "effect": "bars", "note": "Shift"},
   {"dom": {"key": "p", "code": "KeyP"}, "sent": {"kind": "battleKey", "key": "p", "code": "KeyP"}, "effect": "pause"},
