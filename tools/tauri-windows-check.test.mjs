@@ -123,14 +123,19 @@ export function triggerPaths(text) {
 // An empty value means the value sits on a following line. It is not read, so it counts as a blocker.
 const shownValue = (value) => (value === '' ? 'value on a following line' : value);
 
+// A YAML comment (whitespace, `#`, rest of the line) is not part of the value: `false # x` is `false`.
+const yamlValue = (value) => value.replace(/[ \t]+#.*$/, '').trim();
+
 function stepBlockers(step) {
   const out = [];
-  for (const value of step.if) out.push(`if: ${shownValue(value)}`);
-  for (const value of step.continueOnError) {
+  for (const raw of step.if) out.push(`if: ${shownValue(yamlValue(raw))}`);
+  for (const raw of step.continueOnError) {
+    const value = yamlValue(raw);
     if (value !== 'false') out.push(`continue-on-error: ${shownValue(value)}`);
   }
-  for (const value of step.jobIf) out.push(`job-level if: ${shownValue(value)}`);
-  for (const value of step.jobContinueOnError) {
+  for (const raw of step.jobIf) out.push(`job-level if: ${shownValue(yamlValue(raw))}`);
+  for (const raw of step.jobContinueOnError) {
+    const value = yamlValue(raw);
     if (value !== 'false') out.push(`job-level continue-on-error: ${shownValue(value)}`);
   }
   return out;
@@ -278,6 +283,23 @@ test('mutation: "continue-on-error: true" on the check job is reported (red)', (
 test('continue-on-error: false on a required step stays green', () => {
   const mutated = insertBeforeRun('cargo check --locked --all-targets --features gpu3d', 'continue-on-error: false');
   assert.deepEqual(findProblems(mutated), []);
+});
+
+// A YAML comment after a value is not part of the value: `continue-on-error: false # x` is still false.
+test('continue-on-error: false # komentarz on a required step stays green', () => {
+  const mutated = insertBeforeRun('cargo check --locked --all-targets --features gpu3d', 'continue-on-error: false # komentarz');
+  assert.deepEqual(findProblems(mutated), []);
+});
+
+test('continue-on-error: false # komentarz on the check job stays green', () => {
+  const mutated = insertJobKey('continue-on-error: false # komentarz');
+  assert.deepEqual(findProblems(mutated), []);
+});
+
+test('mutation: "if: false # komentarz" on a required step is still reported (red)', () => {
+  const run = 'cargo check --locked --all-targets --features gpu3d';
+  const mutated = insertBeforeRun(run, 'if: false # komentarz');
+  assert.ok(findProblems(mutated).some((p) => p.includes(`step "${run}" is disabled`) && p.includes('if: false')), findProblems(mutated).join(' | '));
 });
 
 test('mutation: "if: false" on the check job placed after its steps is reported (red)', () => {
