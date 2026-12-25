@@ -38,3 +38,18 @@ Evaluator wskazuje konkretny defekt (plik:linia) i poprawkę; kolejna runda na t
 R-PROC-AUTOBOT.md §9; progi bez zmian; bez gra/ (web tylko z pinu), engine, view-model i client; bez push, merge, PR, deployu i natywnego uruchamiania aplikacji. Zmiana progu lub decyzja produktowa = DECISION_REQUIRED.
 ## ŚRODOWISKO
 Równolegle działają inne tematy na tych samych 4 rdzeniach: pliki robocze i WORK_DIR trzymaj we własnym podkatalogu /tmp/claude-0/s/218333677448/scratchpad/tmp-bteren, nie zmieniaj cudzych katalogów ani procesów. Ustaw CARGO_PROFILE_DEV_DEBUG=0 i CARGO_PROFILE_TEST_DEBUG=0; duże katalogi (target, node_modules, klatki) usuń po użyciu.
+
+# RUNDA 2/5: poprawka testu strażnika listy scen (dopisek orkiestracji D1, 2026-12-25)
+## WYZWALACZ
+Runda 1: Final Control PASS-WITH-NOTES. Po dołączeniu wip bramka web-compare-high-testy jest czerwona: test tools/check-web-compare-high.test.mjs (D5-76) zakładał, że owner_colors kończy listę scen high, a ten temat dopisał sceny za nią. Orkiestrator zgodził się na zmianę tego pliku osobnym commitem, pod warunkiem Evaluatora i Final Control.
+## ZMIANA
+Commit po scaleniu: tools/check-web-compare-high.test.mjs, tylko test „a scene removed from the high step fails the run”. Strażnik check-web-compare-high.mjs bez zmian. Wykonana ręcznie przez orkiestrację D1, dlatego wymaga niezależnej oceny.
+## ZAKRES RUNDY 2 (Evaluator i Final Control)
+Oceniana jest WYŁĄCZNIE ta poprawka i stan po scaleniu z wip; obrazu scen nie mierz od nowa (renderer i testy scen nie zmieniły się od rundy 1 poza scaleniem).
+R2-1. Test usuwa owner_colors z listy high niezależnie od miejsca w wierszu (początek dopisków, środek, koniec) i nie trafia w komentarz; asercja „dokładnie jeden wiersz” działa: zero albo dwa wiersze = czerwony test.
+R2-2. Test nadal wykrywa zepsutego strażnika: gdy strażnik nie zgłasza brakującej sceny, test jest czerwony (mutacja, cofnięta przez kopię pliku).
+R2-3. node --test tools/*.test.mjs tools/**/*.test.mjs: 0 niezdanych; node tools/check-web-compare-high.mjs: rc 0.
+R2-4. git diff względem wip poza dyspozycje/ zawiera tylko pliki z allowlisty rundy 1 oraz tools/check-web-compare-high.test.mjs.
+R2-5. cargo +1.100.1 fmt --check i clippy -D warnings --features gpu w rust-port/renderer rc 0; node tools/bramki-przed-push.mjs rc 0 (node_modules frontend-v2 są zainstalowane).
+## ALLOWLISTA RUNDY 2
+Jak w rundzie 1 oraz tools/check-web-compare-high.test.mjs.
