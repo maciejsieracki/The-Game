@@ -19,7 +19,7 @@ urcd-tys = k
 # src/ui/empireOverlayHud.ts
 eohd-zamknij = Close
 eohd-imperium = Empire:
-eohd-kultury = culture
+eohd-kultury = Culture pts
 eohd-miast = cities
 eohd-progi-zasiegu = Range thresholds:
 eohd-do-progu = To threshold

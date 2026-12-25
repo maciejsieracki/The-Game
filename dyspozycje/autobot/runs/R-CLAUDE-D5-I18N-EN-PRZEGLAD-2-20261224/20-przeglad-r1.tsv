@@ -1317,7 +1317,7 @@ ui-city.ftl	k04c-porzadek-porpct-waga-sz-szpct	Porządek % ≈ waga szczęścia 
 ui-city.ftl	k04c-porzadek-lancuch-przyczynowy	Łańcuch przyczynowy	Causal chain	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-porzadek-suwak-zamoznosc-tolowercase-wy	Suwak Zamożność ({ $toLowerCase }) → wyższy udział zamożności → wyższe Szczęście (niskie podatki).	Wealth slider ({ $toLowerCase }) → higher wealth share → higher Happiness (low taxes).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-porzadek-budynki-teatr-laznia-swiatynia	Budynki (Teatr, Łaźnia, Świątynia…) i kultura/religia → stały plus do Szczęścia.	Buildings (Theatre, Bath, Temple…) and culture/religion → a permanent plus to Happiness.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city.ftl	k04c-porzadek-zamoznosc-w-poziom-bonus	Zamożność W (poziom) → bonus zadowolenia z bogactwa obywateli.	Wealth W (level) → contentment bonus from the citizens' riches.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city.ftl	k04c-porzadek-zamoznosc-w-poziom-bonus	Zamożność W (poziom) → bonus zadowolenia z bogactwa obywateli.	Wealth W (level) → Happiness bonus from the citizens' riches.	zły termin	zmiana „contentment bonus” na „Happiness bonus”	Wealth W (level) → contentment bonus from the citizens' riches.	Wealth W (level) → Happiness bonus from the citizens' riches.	r5 (zarzut 4): „contentment” odrzucony w słowniczku (Happiness); usunięty wariant
 ui-city.ftl	k04c-porzadek-garnizon-w-miescie-glownie	Garnizon w mieście → głównie Prawo (do 100% przy 5+ jednostkach), nie Szczęście.	Garrison in the city → mainly Law (up to 100% at 5+ units), not Happiness.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-porzadek-dom-starszyzny-dwor-zarzadcy	Dom Starszyzny / Dwór Zarządcy / Pretorium (region) lub Pałac (stolica), Trybunał, Sąd → trwały plus do Prawa.	Elders' House / Steward's Court / Praetorium (region) or Palace (capital), Tribunal, Court → a permanent plus to Law.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city.ftl	k04c-porzadek-duze-miasto-bez-garnizonu	Duże miasto bez garnizonu → kara Prawa.	A large city without a garrison → Law penalty.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -2630,7 +2630,7 @@ ui-city3.ftl	k08e-karty-b-porpct-waga-sz-szpct	Porządek % ≈ waga szczęścia 
 ui-city3.ftl	k08e-karty-b-lancuch-przyczynowy	Łańcuch przyczynowy	Causal chain	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-b-suwak-zamoznosc-tolowercase-wy	Suwak Zamożność ({ $toLowerCase }) → wyższy udział zamożności → wyższe Szczęście (niskie podatki).	Wealth slider ({ $toLowerCase }) → higher wealth share → higher Happiness (low taxes).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-b-budynki-teatr-laznia-swiatynia	Budynki (Teatr, Łaźnia, Świątynia…) i kultura/religia → stały plus do Szczęścia.	Buildings (Theatre, Bath, Temple…) and culture/religion → a permanent plus to Happiness.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city3.ftl	k08e-karty-b-zamoznosc-w-poziom-bonus	Zamożność W (poziom) → bonus zadowolenia z bogactwa obywateli.	Wealth W (level) → contentment bonus from the citizens' riches.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-city3.ftl	k08e-karty-b-zamoznosc-w-poziom-bonus	Zamożność W (poziom) → bonus zadowolenia z bogactwa obywateli.	Wealth W (level) → Happiness bonus from the citizens' riches.	zły termin	zmiana „contentment bonus” na „Happiness bonus”	Wealth W (level) → contentment bonus from the citizens' riches.	Wealth W (level) → Happiness bonus from the citizens' riches.	r5 (zarzut 4): „contentment” odrzucony w słowniczku (Happiness); usunięty wariant
 ui-city3.ftl	k08e-karty-b-garnizon-w-miescie-glownie	Garnizon w mieście → głównie Prawo (do 100% przy 5+ jednostkach), nie Szczęście.	Garrison in the city → mainly Law (up to 100% at 5+ units), not Happiness.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-b-dom-starszyzny-dwor-zarzadcy	Dom Starszyzny / Dwór Zarządcy / Pretorium (region) lub Pałac (stolica), Trybunał, Sąd → trwały plus do Prawa.	Elders' House / Steward's Court / Praetorium (region) or Palace (capital), Tribunal, Court → a permanent plus to Law.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city3.ftl	k08e-karty-b-duze-miasto-bez-garnizonu	Duże miasto bez garnizonu → kara Prawa.	A large city without a garrison → Law penalty.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -3005,7 +3005,7 @@ ui-diplomacy.ftl	dtbt-jednorazowo-2	Jednorazowo	One-off	dobrze	brak zmiany (ocen
 ui-diplomacy.ftl	dtbt-co-ture	Co turę	Every turn	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dtbt-czas-umowy	Czas umowy	Deal duration	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dtbt-brak-technologii-silnik	brak technologii (SILNIK) —	no technologies (ENGINE) —	sztywne, ale poprawne	brak zmiany (ocena: sztywne, ale poprawne)	-	-	słowo „ENGINE”/„SILNIK” (nazwa z kodu) w tekście dla gracza; propozycja: usunąć wstawkę
-ui-diplomacy.ftl	dtbt-brak-miast-do-oddania	brak miast do oddania (stolica i ostatnie miasto są wyłączone) —	no cities to give away (the capital and the last city are excluded) —	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-diplomacy.ftl	dtbt-brak-miast-do-oddania	brak miast do oddania (stolica i ostatnie miasto są wyłączone) —	no cities to hand over (the capital and the last city are excluded) —	błąd sensu	zmiana EN na „hand over”	no cities to give away (the capital and the last city are excluded) —	no cities to hand over (the capital and the last city are excluded) —	r5 (zarzut 2, ta sama fraza, znalezisko własne Obrony): „give away” → „hand over” (miasto przekazywane w traktacie)
 ui-diplomacy.ftl	dtbt-zapisz-zmiany	Zapisz zmiany	Save changes	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dtbt-dodaj-propozycje	+ Dodaj propozycję	+ Add proposal	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dtbt-anuluj-edycje	Anuluj edycję	Cancel editing	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -3013,11 +3013,11 @@ ui-diplomacy.ftl	dtbt-edytujesz-pozycje	Edytujesz pozycję	You are editing an it
 ui-diplomacy.ftl	dtbt-co-dodajesz	Co dodajesz	What you are adding	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dtbt-ilosc	Ilość	Amount	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dtbt-ilosc-zywnosci	Ilość żywności	Amount of food	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-diplomacy.ftl	dtbt-miasto-do-oddania	Miasto do oddania	City to give away	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-diplomacy.ftl	dtbt-miasto-do-oddania	Miasto do oddania	City to hand over	błąd sensu	zmiana EN na „City to hand over”	City to give away	City to hand over	r5 (zarzut 2): „give away” czytane jako bezpłatne oddanie; w koszyku wymiany miasto jest przekazywane w traktacie (diplomacyTradeBasket.ts:1731)
 ui-diplomacy.ftl	dtbt-wycena-pw	(wycena PW)	(PW valuation)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dtbt-ilosc-sztuki	Ilość (sztuki)	Amount (units)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-diplomacy.ftl	dtbt-wszystkie-miasta-do-oddania	wszystkie miasta do oddania są już w propozycji —	all cities available to give away are already in the proposal —	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-diplomacy.ftl	dtbt-miasto-do-oddania-wycena	Miasto do oddania (wycena PW; tylko w pokoju)	City to give away (PW valuation; only in peace)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-diplomacy.ftl	dtbt-wszystkie-miasta-do-oddania	wszystkie miasta do oddania są już w propozycji —	all cities available to hand over are already in the proposal —	błąd sensu	zmiana EN na „hand over”	all cities available to give away are already in the proposal —	all cities available to hand over are already in the proposal —	r5 (zarzut 2, ta sama fraza w tym samym pojęciu): „give away” → „hand over”
+ui-diplomacy.ftl	dtbt-miasto-do-oddania-wycena	Miasto do oddania (wycena PW; tylko w pokoju)	City to hand over (PW valuation; only in peace)	błąd sensu	zmiana EN na „City to hand over”	City to give away (PW valuation; only in peace)	City to hand over (PW valuation; only in peace)	r5 (zarzut 2): jak dtbt-miasto-do-oddania (diplomacyTradeBasket.ts:1779)
 ui-diplomacy.ftl	dtbt-zmniejsz	Zmniejsz	Decrease	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dtbt-zwieksz	Zwiększ	Increase	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dtbt-edytuj-pozycje	Edytuj pozycję	Edit item	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -3495,7 +3495,7 @@ ui-empire.ftl	edpl-budynki-zdrowia	BUDYNKI ZDROWIA	HEALTH BUILDINGS	dobrze	brak 
 ui-empire.ftl	edpl-cywilizacja	CYWILIZACJA	CIVILISATION	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-studnia-akwedukt-laznia-public	Studnia · Akwedukt · Łaźnia publiczna. Podnoszą Zadowolenie	Well · Aqueduct · Public bath. They raise Happiness	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-patrz-budynki	(patrz „Budynki" w rozbiciu źródeł niżej) i cap populacji miasta.	(see “Buildings” in the source breakdown below) and the city's population cap.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-empire.ftl	edpl-szczescie-zadowolenie	Szczęście · zadowolenie	Happiness · contentment	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-empire.ftl	edpl-szczescie-zadowolenie	Szczęście · zadowolenie	Happiness	zły termin	zmiana EN na „Happiness”	Happiness · contentment	Happiness	r5 (zarzut 4, znalezisko własne Operatora-Obrony): „contentment” jako drugi człon nagłówka; słowniczek: Szczęście / Zadowolenie = Happiness (jednolicie)
 ui-empire.ftl	edpl-suma-netto-wszystkie-miasta	Suma netto (wszystkie miasta)	Net total (all cities)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-poziom-zadowolenia-pojawi-sie	Poziom zadowolenia pojawi się po pierwszej turze.	The happiness level will appear after the first turn.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-rozbicie-na-zrodla-pojawi	Rozbicie na źródła pojawi się po pierwszej turze.	The source breakdown will appear after the first turn.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -3963,7 +3963,7 @@ ui-misc3.ftl	urcd-mln	mln	mln	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-misc3.ftl	urcd-tys	tys.	k	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-misc3.ftl	eohd-zamknij	Zamknij	Close	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-misc3.ftl	eohd-imperium	Imperium:	Empire:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-misc3.ftl	eohd-kultury	kultury	culture	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+ui-misc3.ftl	eohd-kultury	kultury	Culture pts	błąd odmiany	zmiana EN na „Culture pts”	culture	Culture pts	r5 (zarzut 1): rzeczownik po liczbie bez formy jednostki („12 culture”); „Culture pts” parzyście z hd-duza-liczba-stock-pkt-2 (ui-hud.ftl:73)
 ui-misc3.ftl	eohd-miast	miast	cities	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-misc3.ftl	eohd-progi-zasiegu	Progi zasięgu:	Range thresholds:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-misc3.ftl	eohd-do-progu	Do progu	To threshold	sztywne, ale poprawne	propozycja z uwagi: „To next threshold”	-	-	„To threshold” → propozycja „To next threshold”
