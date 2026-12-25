@@ -10,7 +10,7 @@
 //! sprite quads are rebuilt (billboards depend on the camera, as in the web).
 
 use crate::gpu::draw::MeshBatch;
-use crate::gpu::objects::{scene_batches, tag_node_shadow};
+use crate::gpu::objects::{group_order, scene_batches, tag_node_shadow};
 use crate::gpu::sprites::export_sprite_batches;
 use crate::models::misc::siege::SiegeMarkerRenderer;
 use crate::pick::camera::PickCamera;
@@ -22,6 +22,8 @@ struct Entry {
     label: String,
     statics: Vec<MeshBatch>,
     export: GpuExport,
+    /// [`MeshBatch::group_order`] of every sprite of `export`.
+    sprite_groups: Vec<i32>,
 }
 
 /// Siege marker batches rebuilt only when the markers change.
@@ -72,9 +74,14 @@ impl SiegeBatchCache {
                     for b in &mut statics {
                         tag_node_shadow(b, &marker.model);
                     }
+                    let export = marker.model.export_gpu(None);
+                    let sprites = export.sprites.iter();
                     Entry {
                         statics,
-                        export: marker.model.export_gpu(None),
+                        sprite_groups: sprites
+                            .map(|s| group_order(&marker.model, s.node))
+                            .collect(),
+                        export,
                         label,
                     }
                 })
@@ -85,9 +92,11 @@ impl SiegeBatchCache {
         let mut out = Vec::new();
         for e in &self.entries {
             out.extend(e.statics.iter().cloned());
-            out.extend(export_sprite_batches(
-                &e.export, &e.label, camera, width, height,
-            )?);
+            let sprites = export_sprite_batches(&e.export, &e.label, camera, width, height)?;
+            out.extend(
+                (sprites.into_iter().zip(&e.sprite_groups))
+                    .map(|(b, &group_order)| MeshBatch { group_order, ..b }),
+            );
         }
         Ok(out)
     }

@@ -180,6 +180,7 @@ pub fn river_batches(ribbons: &RiverRibbons, fog: &RiverFog<'_>) -> Vec<MeshBatc
             colors: vec![rm.material.linear_color().to_f32()],
             material,
             render_order: entry.render_order,
+            group_order: 0,
             sort_center: geometry_bounds_center(&g.positions),
             sort_point: None,
         });

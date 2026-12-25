@@ -12,10 +12,13 @@
 //!   (`collectTerritoryHexKeysByOwner`) and `civColorForOwner`;
 //! - `battle`: `{teren, worldTerrain, builtBuildingIds}` (web `BattleOpts`, no
 //!   units) → the terrain grid and the fort of the battle setup
-//!   (`battleScene.ts:2776-2817`, `:4158-4176`).
+//!   (`battleScene.ts:2776-2817`, `:4158-4176`);
+//! - `move`: a stack march with cities, embarking and fog ([`session_move`]).
 //!
 //! The web side computes the same from the same request with its own modules
 //! (`tools/web_compare/entry.ts`); no result crosses from one to the other.
+
+mod session_move;
 
 use std::collections::BTreeMap;
 
@@ -293,6 +296,7 @@ fn main() {
         Some("march") => march(&req),
         Some("territory") => territory(&req),
         Some("battle") => battle(&req),
+        Some("move") => session_move::session_move(&req),
         other => panic!("unknown request kind {other:?}"),
     };
     println!("{out}");
