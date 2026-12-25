@@ -605,6 +605,9 @@ mod tests {
         pan: (f64, f64),
         #[serde(default)]
         zoom: i32,
+        /// What V, H and P do; the speed is in `window_keys.rs`.
+        #[serde(default)]
+        acts: Vec<String>,
     }
 
     impl Window {
@@ -683,8 +686,16 @@ mod tests {
                             camera.map_or(1.0, |c| c.dist_target)
                         };
                         dist = target(&mut w);
+                        let look = |w: &mut Window| {
+                            let a = test_battle(&mut w.world).active()?;
+                            Some((a.bars_visible, a.clock.paused()))
+                        };
+                        let before = look(&mut w);
                         let to_main = w.command(&scene.focus, &step.sent);
                         assert_eq!(to_main, Vec::from_iter(step.event.clone()), "{what}");
+                        let acts = |name: &str| step.acts.iter().any(|act| act == name);
+                        let after = before.map(|(b, p)| (b != acts("bars"), p != acts("pause")));
+                        assert_eq!(look(&mut w), after, "{what}");
                         dist = target(&mut w) / dist;
                         w.command(UI_WINDOW_LABEL, &step.follows);
                         let open = w.rig.city_panel_open() && test_battle(&mut w.world).is_open();

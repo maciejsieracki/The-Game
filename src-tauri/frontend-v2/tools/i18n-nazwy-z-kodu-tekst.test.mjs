@@ -39,9 +39,9 @@ const CASES = [
     pl: 'Odebrano mapę 168 × 120 i pierwszą ramkę tury 1 (sesja 3).',
     en: 'Received the 168 × 120 map and the first frame of turn 1 (session 3).' },
   { key: 'session-map-summary', args: { width: '168', height: '120', count: '1', countNum: 1 },
-    pl: 'Silnik zwrócił mapę 168 × 120 (1 kafel).', en: 'The engine returned a 168 × 120 map (1 tile).' },
+    pl: 'Silnik zwrócił mapę 168 × 120 (1 kafel).', en: 'The engine returned a 168 × 120 map (1 hex).' }, // i18n-allow: fixture pl field must stay Polish; only the en part is new
   { key: 'kcs-handelbrutto-daninalblgen-pol', args: { daninaLblGen: 'podatku' },
-    pl: 'Handel brutto = Σ podatku pól', en: 'Gross trade = Σ podatku of tiles' },
+    pl: 'Handel brutto = Σ podatku pól', en: 'Gross trade = Σ podatku of hexes' }, // i18n-allow: fixture pl field must stay Polish; only the en part is new
   { key: 'kcs-nauka-floor-handelnetto-nauka',
     pl: 'Nauka = ⌊handel netto × %Nauka⌋ + budynki ← już zawiera mnożnik Waluty+Mennicy powyżej',
     en: 'Science = ⌊net trade × %Science⌋ + buildings ← already includes the Currency+Mint multiplier above' },
@@ -111,5 +111,5 @@ test('K5: full hand-typed texts (15+ keys from different families, pl and en) th
 
 test('K5: the tile count and the word forms agree with the number (1 tile, 5 tiles) — the form-selection threshold', () => {
   assert.equal(render('pl', 'session-map-summary', { width: '3', height: '2', count: '5', countNum: 5 }), 'Silnik zwrócił mapę 3 × 2 (5 kafli).');
-  assert.equal(render('en', 'session-map-summary', { width: '3', height: '2', count: '5', countNum: 5 }), 'The engine returned a 3 × 2 map (5 tiles).');
+  assert.equal(render('en', 'session-map-summary', { width: '3', height: '2', count: '5', countNum: 5 }), 'The engine returned a 3 × 2 map (5 hexes).');
 });
