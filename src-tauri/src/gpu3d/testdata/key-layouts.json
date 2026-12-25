@@ -78,7 +78,7 @@
     {"event":"keyup","dom":{"key":"з","code":"KeyP"},"sent":[{"kind":"codeUp","key":"з","code":"KeyP"}],"main":[],"battle":[0,0],"map":[0,0]}
   ]},
   {"name": "Dvorak", "steps": [
-    {"event":"keydown","dom":{"key":",","code":"KeyW"},"sent":[{"kind":"codeDown","key":",","code":"KeyW"}],"main":[{"kind":"codeDown","key":",","code":"KeyW"}],"battle":[0,-1],"map":[0,0]},
+    {"event":"keydown","dom":{"key":",","code":"KeyW"},"sent":[{"kind":"codeDown","key":",","code":"KeyW"},{"kind":"keyDown","key":",","code":"KeyW","repeat":false,"panelOnly":true}],"main":[{"kind":"codeDown","key":",","code":"KeyW"}],"battle":[0,-1],"map":[0,0]},
     {"event":"keyup","dom":{"key":",","code":"KeyW"},"sent":[{"kind":"codeUp","key":",","code":"KeyW"}],"main":[{"kind":"codeUp","key":",","code":"KeyW"}],"battle":[0,0],"map":[0,0]},
     {"event":"keydown","dom":{"key":"a","code":"KeyA"},"sent":[{"kind":"codeDown","key":"a","code":"KeyA"}],"main":[{"kind":"codeDown","key":"a","code":"KeyA"}],"battle":[-1,0],"map":[-1,0]},
     {"event":"keyup","dom":{"key":"a","code":"KeyA"},"sent":[{"kind":"codeUp","key":"a","code":"KeyA"}],"main":[{"kind":"codeUp","key":"a","code":"KeyA"}],"battle":[0,0],"map":[0,0]},
@@ -86,7 +86,7 @@
     {"event":"keyup","dom":{"key":"o","code":"KeyS"},"sent":[{"kind":"codeUp","key":"o","code":"KeyS"}],"main":[{"kind":"codeUp","key":"o","code":"KeyS"}],"battle":[0,0],"map":[0,0]},
     {"event":"keydown","dom":{"key":"e","code":"KeyD"},"sent":[{"kind":"codeDown","key":"e","code":"KeyD"}],"main":[{"kind":"codeDown","key":"e","code":"KeyD"}],"battle":[1,0],"map":[0,0]},
     {"event":"keyup","dom":{"key":"e","code":"KeyD"},"sent":[{"kind":"codeUp","key":"e","code":"KeyD"}],"main":[{"kind":"codeUp","key":"e","code":"KeyD"}],"battle":[0,0],"map":[0,0]},
-    {"event":"keydown","dom":{"key":"w","code":"Comma"},"sent":[{"kind":"codeDown","key":"w","code":"Comma"}],"main":[{"kind":"codeDown","key":"w","code":"Comma"}],"battle":[0,0],"map":[0,-1]},
+    {"event":"keydown","dom":{"key":"w","code":"Comma"},"sent":[{"kind":"codeDown","key":"w","code":"Comma"},{"kind":"keyDown","key":"w","code":"Comma","repeat":false,"panelOnly":true}],"main":[{"kind":"codeDown","key":"w","code":"Comma"}],"battle":[0,0],"map":[0,-1]},
     {"event":"keyup","dom":{"key":"w","code":"Comma"},"sent":[{"kind":"codeUp","key":"w","code":"Comma"}],"main":[{"kind":"codeUp","key":"w","code":"Comma"}],"battle":[0,0],"map":[0,0]},
     {"event":"keydown","dom":{"key":"s","code":"Semicolon"},"sent":[{"kind":"codeDown","key":"s","code":"Semicolon"}],"main":[{"kind":"codeDown","key":"s","code":"Semicolon"}],"battle":[0,0],"map":[0,1]},
     {"event":"keyup","dom":{"key":"s","code":"Semicolon"},"sent":[{"kind":"codeUp","key":"s","code":"Semicolon"}],"main":[{"kind":"codeUp","key":"s","code":"Semicolon"}],"battle":[0,0],"map":[0,0]},
@@ -130,7 +130,7 @@
     {"event":"keyup","dom":{"key":"d","code":"KeyD"},"sent":[{"kind":"codeUp","key":"d","code":"KeyD"}],"main":[{"kind":"codeUp","key":"d","code":"KeyD"}],"battle":[0,0],"map":[0,0]}
   ]},
   {"name": "layout switched while a letter of the map is held", "steps": [
-    {"event":"keydown","dom":{"key":"w","code":"Comma"},"sent":[{"kind":"codeDown","key":"w","code":"Comma"}],"main":[{"kind":"codeDown","key":"w","code":"Comma"}],"battle":[0,0],"map":[0,-1]},
+    {"event":"keydown","dom":{"key":"w","code":"Comma"},"sent":[{"kind":"codeDown","key":"w","code":"Comma"},{"kind":"keyDown","key":"w","code":"Comma","repeat":false,"panelOnly":true}],"main":[{"kind":"codeDown","key":"w","code":"Comma"}],"battle":[0,0],"map":[0,-1]},
     {"event":"keyup","dom":{"key":"б","code":"Comma"},"sent":[{"kind":"codeUp","key":"б","code":"Comma"}],"main":[{"kind":"codeUp","key":"w","code":"Comma"}],"battle":[0,0],"map":[0,0],"webMap":[0,-1]},
     {"event":"keyup","dom":{"key":"w","code":"Comma"},"sent":[{"kind":"codeUp","key":"w","code":"Comma"}],"main":[{"kind":"codeUp","key":"w","code":"Comma"}],"battle":[0,0],"map":[0,0],"note":"the web map needs a second release"}
   ]},

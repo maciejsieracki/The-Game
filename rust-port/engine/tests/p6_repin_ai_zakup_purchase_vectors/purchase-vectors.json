@@ -470,8 +470,8 @@
   {
    "unit": "Konnica",
    "stockCost": {
-    "braz": 50,
-    "kon": 50
+    "braz": 100,
+    "kon": 100
    },
    "pools": [
     {
@@ -479,15 +479,15 @@
      "pool": {},
      "canAfford": false,
      "missing": {
-      "braz": 50,
-      "kon": 50
+      "braz": 100,
+      "kon": 100
      }
     },
     {
      "label": "exact",
      "pool": {
-      "braz": 50,
-      "kon": 50
+      "braz": 100,
+      "kon": 100
      },
      "canAfford": true,
      "missing": {}
@@ -495,8 +495,8 @@
     {
      "label": "plus5",
      "pool": {
-      "braz": 55,
-      "kon": 55
+      "braz": 105,
+      "kon": 105
      },
      "canAfford": true,
      "missing": {}
@@ -508,15 +508,15 @@
      },
      "canAfford": false,
      "missing": {
-      "braz": 50,
-      "kon": 50
+      "braz": 100,
+      "kon": 100
      }
     },
     {
      "label": "minus1:braz",
      "pool": {
-      "braz": 49,
-      "kon": 50
+      "braz": 99,
+      "kon": 100
      },
      "canAfford": false,
      "missing": {
@@ -526,8 +526,8 @@
     {
      "label": "minus1:kon",
      "pool": {
-      "braz": 50,
-      "kon": 49
+      "braz": 100,
+      "kon": 99
      },
      "canAfford": false,
      "missing": {
@@ -538,22 +538,22 @@
      "label": "zero:braz",
      "pool": {
       "braz": 0,
-      "kon": 50
+      "kon": 100
      },
      "canAfford": false,
      "missing": {
-      "braz": 50
+      "braz": 100
      }
     },
     {
      "label": "zero:kon",
      "pool": {
-      "braz": 50,
+      "braz": 100,
       "kon": 0
      },
      "canAfford": false,
      "missing": {
-      "kon": 50
+      "kon": 100
      }
     }
    ]
@@ -871,8 +871,8 @@
   {
    "unit": "Jeździec chiński",
    "stockCost": {
-    "braz": 50,
-    "kon": 50
+    "braz": 100,
+    "kon": 100
    },
    "pools": [
     {
@@ -880,15 +880,15 @@
      "pool": {},
      "canAfford": false,
      "missing": {
-      "braz": 50,
-      "kon": 50
+      "braz": 100,
+      "kon": 100
      }
     },
     {
      "label": "exact",
      "pool": {
-      "braz": 50,
-      "kon": 50
+      "braz": 100,
+      "kon": 100
      },
      "canAfford": true,
      "missing": {}
@@ -896,8 +896,8 @@
     {
      "label": "plus5",
      "pool": {
-      "braz": 55,
-      "kon": 55
+      "braz": 105,
+      "kon": 105
      },
      "canAfford": true,
      "missing": {}
@@ -909,15 +909,15 @@
      },
      "canAfford": false,
      "missing": {
-      "braz": 50,
-      "kon": 50
+      "braz": 100,
+      "kon": 100
      }
     },
     {
      "label": "minus1:braz",
      "pool": {
-      "braz": 49,
-      "kon": 50
+      "braz": 99,
+      "kon": 100
      },
      "canAfford": false,
      "missing": {
@@ -927,8 +927,8 @@
     {
      "label": "minus1:kon",
      "pool": {
-      "braz": 50,
-      "kon": 49
+      "braz": 100,
+      "kon": 99
      },
      "canAfford": false,
      "missing": {
@@ -939,22 +939,22 @@
      "label": "zero:braz",
      "pool": {
       "braz": 0,
-      "kon": 50
+      "kon": 100
      },
      "canAfford": false,
      "missing": {
-      "braz": 50
+      "braz": 100
      }
     },
     {
      "label": "zero:kon",
      "pool": {
-      "braz": 50,
+      "braz": 100,
       "kon": 0
      },
      "canAfford": false,
      "missing": {
-      "kon": 50
+      "kon": 100
      }
     }
    ]
