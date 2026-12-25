@@ -1,0 +1,41 @@
+# 00-dispatch — R-CLAUDE-D5-TESTY-IGNOROWANE-3D-20261225
+
+TEMAT: R-CLAUDE-D5-TESTY-IGNOROWANE-3D-20261225 (niezmienne przez wszystkie rundy)
+RUNDA: 1/5
+DATA: 2026-12-25
+DOMAIN: INFRA
+ŚCIEŻKA: A (Workflow; zgoda właściciela wpisana w sesji D5)
+MODEL + EFFORT: Operator, Evaluator, Obrona, Final Control — haiku/high (rejestr, sekcja D5)
+BAZA: 38e8e9e92670a0f6cf8d06c431334b120f4475d9
+IZOLACJA: worktree /tmp/claude-0/s/978716030049/scratchpad/wt-ignorowane-3d, gałąź claude-wip/d5-ignorowane-3d
+
+## WYZWALACZ
+Rejestr D5 poz. 84. Testy z `#[ignore]` w src-tauri/src/gpu3d i w rust-port/renderer/tests to głównie pomiary kosztu. Żaden workflow ich nie uruchamia, więc mogły przestać działać i nikt o tym nie wie.
+
+## GOAL
+Ręcznie uruchamiany przebieg CI wykonuje wszystkie testy `#[ignore]` gpu3d i renderera, a strona przebiegu mówi, które działają, które nie i jakie wypisały pomiary.
+
+## KRYTERIA
+- G1: spis wszystkich `#[ignore]` w src-tauri i rust-port/renderer na bazie (rejestr podaje 9 i 3; policz sam): plik:linia, nazwa testu, powód, czy potrzebuje GPU, profil (release/dev), pliki lub zmienne środowiska, czy coś zapisuje.
+- G2: każdy uruchomiony lokalnie na lavapipe (jeden po drugim, z limitem czasu na test): wynik, czas real i user, pomiar, a dla niedziałających dokładny błąd i przyczyna. Test, którego nie dało się uruchomić lub dokończyć, to „nie sprawdzono” z powodem, nie „działa”.
+- G3: job tylko na żądanie (workflow_dispatch), nie blokuje żadnego push. UWAGA: plików workflow nie ma na gałęzi main, a GitHub zna workflow dopiero po jego pierwszym przebiegu. Nowy plik z samym workflow_dispatch nie dałby się uruchomić. Rozwiąż to: wejście (input) w istniejącym workflow, który już ma workflow_dispatch, albo nowy plik z wyzwalaczem push wyłącznie na własną ścieżkę. Uzasadnij wybór i podaj gotowe polecenie `gh api … dispatches`.
+- G4: brak adaptera GPU, pominięcie albo zero uruchomionych testów czerwieni ten job. Job nazywa każdy niedziałający test, a jeden padnięty nie zatrzymuje pozostałych. Pomiary trafiają do Step Summary bez progów (progi to decyzja poza tym tematem).
+- G5: nowy `#[ignore]` bez dopisania na listę wykrywa szybki strażnik (Node, tools/) wpięty w istniejący job i w bramki lokalne. Powód w `#[ignore = "…"]` wymagany.
+- G6: niedziałających testów nie naprawiaj ani nie usuwaj: podaj listę z przyczyną i działem właściciela (D1/D2/D3 według rejestru).
+- G7: mutacje: nowy #[ignore] spoza listy; test z listy usunięty z kodu; pusty filtr (0 testów): każda czerwieni.
+- G8: actionlint, `node --test tools/*.test.mjs tools/i18n/*.test.mjs`, strażniki workflow (rust-testy-po-lint, rust-lint-coverage, cargo-locked-check), mapa bramek z testem K2, KOD-EN z `--base 38e8e9e92670a0f6cf8d06c431334b120f4475d9`, `git diff --check` zielone.
+
+## ALLOWLISTA
+.github/workflows/tauri-gpu3d.yml i rust-renderer.yml (tylko wejście i job na żądanie) albo jeden nowy plik workflow; tools/ (strażnik, lista, testy, mapa bramek); katalog runu. Bez zmian w kodzie Rust, Cargo.toml, Cargo.lock. tauri-gpu3d.yml zmienia też niescalona poz. 74 (rust-port-wip/claude-d5-gpu3d-wolne-fc@a0912113f): sprawdź `git merge-tree` z nią i podaj wynik. Nowe komentarze po angielsku.
+
+## PLAN TESTÓW
+G2, G7, G8. Cargo z CARGO_BUILD_JOBS=2, debuginfo wyłączone. Sprawdź `df -h /` przed budową release; przy mniej niż 8 GB przerwij i zgłoś.
+
+## REGUŁA PRZECIW SAMOOSZUKIWANIU
+`cargo test -- --ignored` z błędnym filtrem kończy się kodem 0 i „0 passed”. Zielone liczy się tylko wtedy, gdy nazwa testu i jego „ok” są w logu.
+
+## PROCEDURA NAPRAWCZA PRZY FAIL
+Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LIMIT-5-EXCEEDED.
+
+## GRANICE
+R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Zanim zgłosisz pytanie lub DECISION_REQUIRED, sprawdź web (pin 07d2fbd72: git show/git grep gra/src, gra/data). Jeśli web rozstrzyga, zrób jak w webie i zapisz w raporcie plik:linia; pytanie „czy jak w webie” jest zakazane, także w uwagach „decyzja człowieka”. DECISION_REQUIRED tylko, gdy web nie rozstrzyga albo sprawa jest spoza gry (limit rund, uprawnienia, środowisko, zmiana progu). Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
