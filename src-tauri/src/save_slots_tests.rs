@@ -576,6 +576,19 @@ fn only_the_main_window_may_use_the_commands() {
     }
 }
 
+/// Mapping only: on disk, a permission failure cannot be reproduced when the tests run as root,
+/// because root ignores the mode bits of the saves directory.
+#[test]
+fn permission_errors_are_named_permission_denied() {
+    let denied = SaveSlotError::io(
+        "cannot write save",
+        std::io::Error::from(ErrorKind::PermissionDenied),
+    );
+    assert_eq!(denied.code, "permission_denied");
+    let other = SaveSlotError::io("cannot write save", std::io::Error::from(ErrorKind::Other));
+    assert_eq!(other.code, "io");
+}
+
 #[test]
 fn errors_serialize_with_code_and_message() {
     let value = serde_json::to_value(SaveSlotError::not_found("x")).unwrap();
