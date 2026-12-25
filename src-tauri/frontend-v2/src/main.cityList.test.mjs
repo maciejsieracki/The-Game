@@ -351,3 +351,42 @@ test('Space selects the next army and the open city list stays open (web selectP
   assert.ok(list(), 'the city list stays open');
   assert.equal(medallion().classList.contains('on'), true);
 });
+
+test('a press on the 3D map closes the open city list (the map window takes the focus from this one)', async () => {
+  await start();
+  await open();
+  W.dispatchEvent(new W.Event('blur')); // a press on the map window moves the focus out of this window first
+  emit('map3d://map-press', session());
+  await until('the list closed', () => !list());
+  await wait(20);
+  assert.equal(list(), null);
+});
+
+test('a unit picked in the city choice: a list opened over the end of the turn stays open when the unit is selected', async () => {
+  await start();
+  Object.assign(rust, { calls: [], inputs: [] });
+  const pick = CITIES[0];
+  emit('map3d://city-pick', {
+    kind: 'open',
+    pick: {
+      id: 1, sessionGeneration: rust.generation, cityId: pick.id, cityName: pick.name, cityPopulation: pick.population,
+      unitIds: [1, 2], unitId: 1, unitLabel: 'Warrior', unitRuchLeft: 2, unitRuchMax: 2,
+    },
+  });
+  await until('the city choice', () => $('.civ-cup-act.unit'));
+  let release = () => {};
+  rust.hold.advance_turn = [new Promise((done) => { release = done; })];
+  try {
+    press('n', 'KeyN', W.document.body); // N is not blocked by the choice (web advanceSeat)
+    await until('the turn is ending', () => rust.calls.includes('advance_turn'));
+    $('.civ-cup-act.unit').click(); // the choice closes; the selection waits for the end of the turn
+    medallion().click(); // nothing covers the toolbar any more
+    await until('the city list', list);
+    release();
+    await until('the unit is selected', () => rust.calls.includes('select_unit'));
+    await wait(60);
+    assert.ok(list(), 'the city list stays open (web selectPlayerUnit does not close it)');
+  } finally {
+    release();
+  }
+});
