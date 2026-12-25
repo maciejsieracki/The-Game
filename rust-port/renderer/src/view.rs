@@ -58,8 +58,8 @@ pub use terrain::{
     tile_yield, TerrainData,
 };
 pub use units::{
-    path_route_input, selection_input, sync_units, unit_highlight, HighlightSource, UnitHighlight,
-    UnitOverlayInputs,
+    path_route_input, selection_input, sync_units, unit_highlight, unit_ring_stance,
+    HighlightSource, UnitHighlight, UnitOverlayInputs, UnitOwners,
 };
 
 /// A DTO value the renderer input cannot represent. The adapter reports it

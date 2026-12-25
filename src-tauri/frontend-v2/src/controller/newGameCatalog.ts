@@ -173,7 +173,7 @@ function menuBundleFromUnknown(value: unknown, label: string): NewGameMenuBundle
 }
 
 function civMatrixCellFromUnknown(value: unknown, index: number): CivMatrixCellDto {
-  const label = `civilization matrix cell ${index}`;
+  const label = `civilisation matrix cell ${index}`;
   if (!isRecord(value)) throw new Error(`get_new_game_catalog: invalid ${label}`);
   for (const key of ['paramLabel', 'formatted', 'baselineFormatted', 'intensityLabel', 'parameterId', 'domain',
     'consumerStatus', 'statusLabelPl', 'statusReasonPl', 'explanationPl'] as const) {
@@ -211,19 +211,19 @@ function civMatrixCellFromUnknown(value: unknown, index: number): CivMatrixCellD
 
 function civMatrixProfileFromUnknown(value: unknown, expectedCivKey: string): CivMatrixProfileDto {
   if (!isRecord(value) || value.civilizationId !== expectedCivKey) {
-    throw new Error('get_new_game_catalog: missing or stale civilization matrix profile');
+    throw new Error('get_new_game_catalog: missing or stale civilisation matrix profile');
   }
   if (typeof value.civilizationName !== 'string') {
-    throw new Error('get_new_game_catalog: invalid civilization matrix profile civilizationName');
+    throw new Error('get_new_game_catalog: invalid civilisation matrix profile civilizationName');
   }
   for (const key of ['parameterCount', 'activeCount', 'inactiveCount'] as const) {
     if (!nonNegativeSafeInteger(value[key])) {
-      throw new Error(`get_new_game_catalog: invalid civilization matrix profile ${key}`);
+      throw new Error(`get_new_game_catalog: invalid civilisation matrix profile ${key}`);
     }
   }
-  if (!Array.isArray(value.cells)) throw new Error('get_new_game_catalog: invalid civilization matrix profile cells');
+  if (!Array.isArray(value.cells)) throw new Error('get_new_game_catalog: invalid civilisation matrix profile cells');
   if (value.blockedReasonPl !== undefined && typeof value.blockedReasonPl !== 'string') {
-    throw new Error('get_new_game_catalog: invalid civilization matrix profile blockedReasonPl');
+    throw new Error('get_new_game_catalog: invalid civilisation matrix profile blockedReasonPl');
   }
   const profile: CivMatrixProfileDto = {
     civilizationId: value.civilizationId,
@@ -307,7 +307,7 @@ function catalogFromResponse(
   }
 
   const catalog = response.newGameCatalog;
-  if (!isRecord(catalog)) throw new Error('get_new_game_catalog: missing catalog');
+  if (!isRecord(catalog)) throw new Error('get_new_game_catalog: missing catalogue');
   for (const key of ['civs', 'cityNamesPools', 'eStartParams', 'uiParams'] as const) {
     if (!isRecord(catalog[key])) throw new Error(`get_new_game_catalog: invalid ${key}`);
   }
@@ -407,7 +407,7 @@ function catalogFromResponse(
 
   const matrixProfile = catalog.civMatrixProfile;
   if (extraQueries.civMatrixCivKey === undefined) {
-    if (matrixProfile !== undefined) throw new Error('get_new_game_catalog: unexpected civilization matrix profile');
+    if (matrixProfile !== undefined) throw new Error('get_new_game_catalog: unexpected civilisation matrix profile');
   }
   const validatedMatrixProfile = extraQueries.civMatrixCivKey === undefined
     ? undefined
@@ -417,19 +417,19 @@ function catalogFromResponse(
     && extraQueries.civSelectedEpochId !== undefined;
   const availableAtEpoch = catalog.civAvailableAtEpoch;
   if (!hasAvailabilityInput) {
-    if (availableAtEpoch !== undefined) throw new Error('get_new_game_catalog: unexpected civilization availability result');
+    if (availableAtEpoch !== undefined) throw new Error('get_new_game_catalog: unexpected civilisation availability result');
   } else if (typeof availableAtEpoch !== 'boolean') {
-    throw new Error('get_new_game_catalog: invalid civilization availability result');
+    throw new Error('get_new_game_catalog: invalid civilisation availability result');
   }
 
   const requestedBatch = extraQueries.civAvailabilityBatch;
   const batchResult = catalog.civAvailabilityBatch;
   if (requestedBatch === undefined) {
-    if (batchResult !== undefined) throw new Error('get_new_game_catalog: unexpected civilization availability batch result');
+    if (batchResult !== undefined) throw new Error('get_new_game_catalog: unexpected civilisation availability batch result');
   } else if (!Array.isArray(batchResult)
     || batchResult.length !== requestedBatch.length
     || !batchResult.every((value) => typeof value === 'boolean')) {
-    throw new Error('get_new_game_catalog: invalid civilization availability batch result');
+    throw new Error('get_new_game_catalog: invalid civilisation availability batch result');
   }
 
   const dto: NewGameCatalogDto = {
@@ -543,13 +543,13 @@ export function createNewGameCatalogReader(
     throw new Error('get_new_game_catalog: invalid city-state count input');
   }
   if (extraQueries.civMatrixCivKey !== undefined && typeof extraQueries.civMatrixCivKey !== 'string') {
-    throw new Error('get_new_game_catalog: invalid civilization matrix key');
+    throw new Error('get_new_game_catalog: invalid civilisation matrix key');
   }
   if (extraQueries.civAvailabilityBatch !== undefined
     && !extraQueries.civAvailabilityBatch.every((query) => isRecord(query)
       && Array.isArray(query.startEpochs) && query.startEpochs.every((epoch) => typeof epoch === 'string')
       && typeof query.selectedEpochId === 'string')) {
-    throw new Error('get_new_game_catalog: invalid civilization availability batch input');
+    throw new Error('get_new_game_catalog: invalid civilisation availability batch input');
   }
   let state: NewGameCatalogLoadState = { status: 'idle' };
   let sharedRead: Promise<NewGameCatalogDto> | null = null;
