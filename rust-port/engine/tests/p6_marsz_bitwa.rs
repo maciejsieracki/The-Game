@@ -29,6 +29,8 @@ const TARGET: u64 = 950;
 const DIFFICULTY_LEVELS: [&str; 3] = ["Łatwy", "Normalny", "Trudny"]; // i18n-allow: game data difficulty level names
 const MATE: u64 = 901;
 const TARGET_MATE: u64 = 951;
+/// Human unit that only gives vision (movement 0), used to make a target visible at the order from afar.
+const SPOTTER: u64 = 902;
 
 /// Generated web vectors (see `p6_marsz_bitwa_gen.mjs`).
 const K3_VECTORS: &str = include_str!("p6_marsz_bitwa_vectors/k3.json");
@@ -200,6 +202,40 @@ fn k1_target_farther_than_1_does_not_open_battle() {
     assert_eq!(
         game.state().march_attack_targets.get(&UnitId::new(MOVER)),
         Some(&UnitId::new(TARGET))
+    );
+}
+
+/// K1 (round 2 defence, point 1): the executed segment ENDS at distance 2 from the visible target.
+/// The mover on x=0 has movement 1, so the segment runs to x=1 (distance 2 from the target on x=3).
+/// The target is visible at the order only thanks to the human spotter on x=5 (sight 2 reaches x=3); the
+/// mover on x=0 does not see it. Web `tryLaunchMarchAttack` (`main.ts:31132-31143`) checks `hexDistance <= 1`
+/// at the arrival: no battle, the plan with the attack target stays, the unit is moved to x=1.
+#[test]
+fn k1_segment_ends_two_hexes_from_visible_target_keeps_plan_without_battle() {
+    let mut state = at_war(corridor(6, 1.0, 3));
+    state.units.push(unit(SPOTTER, HUMAN, 5, 0.0));
+    let mut game = game(state);
+    game.move_unit_with_attack(MOVER, pos(3), Some(TARGET))
+        .expect("target visible from the spotter at the order");
+    assert!(
+        game.field_battle().is_none(),
+        "distance 2 after the segment: no battle"
+    );
+    assert_eq!(
+        unit_pos(&game, MOVER),
+        Some(pos(1)),
+        "the segment was executed to the end of the movement"
+    );
+    assert_eq!(unit_movement(&game, MOVER), Some(0.0));
+    assert_eq!(
+        game.state().planned_marches.len(),
+        1,
+        "the march plan stays"
+    );
+    assert_eq!(
+        game.state().march_attack_targets.get(&UnitId::new(MOVER)),
+        Some(&UnitId::new(TARGET)),
+        "the attack target stays in the plan"
     );
 }
 
