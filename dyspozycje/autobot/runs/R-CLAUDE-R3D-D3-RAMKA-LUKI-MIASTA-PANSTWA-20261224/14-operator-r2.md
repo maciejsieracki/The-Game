@@ -125,7 +125,7 @@ Nieuruchomione:
 
 ## Do wiadomości
 
-- Stopka commitów ma `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`, a nie wersję bez modelu z dispatchu. Reguła atrybucji tej sesji ma pierwszeństwo przed tekstem zlecenia, bo ustąpić może tylko instrukcji użytkownika, a takiej w repo nie znalazłem. Commity są lokalne, więc orkiestrator może zmienić stopkę przed publikacją.
+- Stopka commitów ma `Co-Authored-By: Claude <model> <noreply@anthropic.com>`, a nie wersję bez modelu z dispatchu. Reguła atrybucji tej sesji ma pierwszeństwo przed tekstem zlecenia, bo ustąpić może tylko instrukcji użytkownika, a takiej w repo nie znalazłem. Commity są lokalne, więc orkiestrator może zmienić stopkę przed publikacją.
 - `engine/src/domain/city_panel.rs` (komentarz modułu) nadal wymienia przy kolejce D6-29; plik jest poza allowlistą.
 - wip poszedł dalej: scalenie próbne z 037c0e9ee przechodzi bez konfliktu.
 
