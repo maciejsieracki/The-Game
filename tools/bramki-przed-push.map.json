@@ -105,6 +105,18 @@
       "katalog": ".",
       "polecenia": [["node", "--test", "tools/check-web-compare-high.test.mjs"]]
     },
+    "web-compare-podsumowanie-skrypt": {
+      "opis": "Podsumowanie web_compare na biezacym drzewie (tools/web-compare-podsumowanie.mjs, jak krok Step Summary w rust-renderer.yml): czyta tylko pliki; bez wynikow brak danych i ostrzezenia, kod wyjscia 0",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "tools/web-compare-podsumowanie.mjs"]]
+    },
+    "web-compare-podsumowanie-testy": {
+      "opis": "Testy podsumowania web_compare dla kroku Step Summary (tools/web-compare-podsumowanie.test.mjs): kompletny zielony zestaw, scena czerwona, brak sceny i katalogu, uszkodzony JSON, scena bez ROI, limit 1 MiB",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/web-compare-podsumowanie.test.mjs"]]
+    },
     "bridge-contract-engine": {
       "opis": "Test kontraktu mostu: rust-port/engine/tests/bridge_contract.rs (include_str! na src-tauri/src/lib.rs)",
       "szybka": true,
@@ -329,6 +341,11 @@
       "bramki": ["web-compare-high-straznik", "web-compare-high-testy"]
     },
     {
+      "opis": "podsumowanie web_compare (krok Step Summary w rust-renderer.yml; skrypt tools/web-compare-podsumowanie.mjs czyta SCENES i liste kroku high)",
+      "wzorce": ["rust-port/renderer/tests/gpu_web_compare.rs", ".github/workflows/rust-renderer.yml", "tools/web-compare-podsumowanie*.mjs", "tools/check-web-compare-high*.mjs"],
+      "bramki": ["web-compare-podsumowanie-testy", "web-compare-podsumowanie-skrypt"]
+    },
+    {
       "opis": "kontrakt mostu: src-tauri/src/lib.rs jest czytany przez bridge_contract.rs (include_str!)",
       "wzorce": ["src-tauri/src/lib.rs"],
       "bramki": ["bridge-contract-engine"]
@@ -511,7 +528,7 @@
       "lokalne": ["view-model-clippy", "view-model-testy", "client-clippy", "client-testy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage", "apt-install-test"]
     },
     "rust-renderer.yml": {
-      "lokalne": ["renderer-clippy", "renderer-testy", "apt-install-test", "rust-testy-po-lint", "web-compare-high-straznik"],
+      "lokalne": ["renderer-clippy", "renderer-testy", "apt-install-test", "rust-testy-po-lint", "web-compare-high-straznik", "web-compare-podsumowanie-testy", "web-compare-podsumowanie-skrypt"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --all-targets --features gpu",
