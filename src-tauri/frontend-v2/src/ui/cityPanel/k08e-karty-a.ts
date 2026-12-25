@@ -125,7 +125,7 @@ export function buildTopBarRekruciDetailCard(
 
   appendDetailAlgo(card, t('k08e-karty-a-skad-bierze-sie-pula'), [
     t('k08e-karty-a-max-10-ludnosci-absolutnej'),
-    /*q'*/`${t('k08e-karty-a-regen-max-parametr-balansu')} ${t('k08e-karty-a-wyzej-modyfikator-regeneracji')}`,
+    /*q'*/`${t('k08e-karty-a-regen-max-parametr-balansu')}`,
     t('k08e-karty-a-oblezenie-blokuje-odnowe-do'),
   ]);
   return card;

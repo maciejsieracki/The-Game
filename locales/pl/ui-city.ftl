@@ -158,8 +158,7 @@ kcs-obywatele = Obywatele
 kcs-epoka = epoka
 kcs-skad-bierze-sie-pula = Skąd bierze się pula
 kcs-max-10-ludnosci-absolutnej = Max ≈ 10% ludności absolutnej miasta (tabela epok).
-kcs-regen-max-parametr-balansu = Regen = % max (parametr balansu, patrz "Odnowa"
-kcs-wyzej-modyfikator-regeneracji = wyżej) × modyfikator regeneracji z macierzy cywilizacji.
+kcs-regen-max-parametr-balansu = Regen = % max (parametr balansu, patrz "Odnowa" wyżej) × modyfikator regeneracji z macierzy cywilizacji.
 kcs-oblezenie-blokuje-odnowe-do = Oblężenie blokuje odnowę do czasu zdjęcia oblężenia.
 kcs-podzial-daninalblgen-szczegoly = Podział { $daninaLblGen } — szczegóły
 kcs-z-pol-okolicy-to = z pól okolicy to osobny strumień 💰. Najpierw odejmujemy stratę (korupcję), potem suwaki dzielą resztę między skarbiec, naukę i { $toLowerCase }. Suma suwaków = 100%, kroki 10%.
@@ -214,8 +213,7 @@ kcs-trasy-handlowe-z-budynkiem = Trasy handlowe z budynkiem: +{ $premiaTrasHandl
    *[other] aktywnej
   } — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).
 kcs-bez-aktywnych-tras-handlowych = Bez aktywnych tras handlowych z budynkiem — brak premii do handlu brutto.
-kcs-odejmij-korupcje-dzis-staly = Odejmij korupcję (dziś: stały { $HANDEL_KORUPCJA_ }% brutto
-kcs-docelowo-dystans-miasta-cap = docelowo: dystans, miasta, limit) → handel netto.
+kcs-odejmij-korupcje-dzis-staly = Odejmij korupcję (dziś: stały { $HANDEL_KORUPCJA_ }% brutto; docelowo: dystans, miasta, limit) → handel netto.
 kcs-jesli-bramka-mennica-waluta = Jeśli bramka Mennica + Waluta + dostęp do Złota jest aktywna, po korupcji mnożnik { $mennicaMnoznikTx } zwiększa lokalny podatek miejski przed podziałem suwakami; szlaki handlowe są rozliczane osobno i nie podlegają temu mnożnikowi.
 kcs-podziel-handelnetto-suwakami-s = Podziel handel netto suwakami: Skarb / Nauka / { $HANDEL_ZAMOZNOSC } (suma 100%).
 kcs-mennica-waluta-mnoza-lokalny = Mennica + Waluta mnożą lokalny podatek { $daninaLbl } { $mennicaMnoznikTx } przed podziałem suwakami; wpływy ze szlaków pozostają osobne.
@@ -414,8 +412,7 @@ k04c-porzadek-obecnie-procentluksus-im-wyzej = (obecnie { $procentLuksus }% — 
 k04c-porzadek-dlugoterminowo-teatr-laznia-wy = Długoterminowo: Teatr, Łaźnia, wyższe W.
 k04c-porzadek-podnies-prawo = Podnieś Prawo:
 k04c-porzadek-stacjonuj-wojsko-w-miescie = stacjonuj wojsko w mieście (obecnie { $gCount } jedn. w garnizonie)
-k04c-porzadek-lub-rozwijaj-administracje-lok = lub rozwijaj administrację lokalną (Dom Starszyzny → Dwór Zarządcy → Pretorium;
-k04c-porzadek-palac-w-stolicy-trybunal = Pałac w stolicy), Trybunał albo Sąd.
+k04c-porzadek-lub-rozwijaj-administracje-lok = lub rozwijaj administrację lokalną (Dom Starszyzny → Dwór Zarządcy → Pretorium; Pałac w stolicy), Trybunał albo Sąd.
 k04c-porzadek-kompromis-wiecej-zamoznosci-mn = Kompromis: więcej zamożności = mniej 💰 i nauki teraz, ale spokojniejsze miasto.
 k04c-porzadek-wojsko-w-miescie-wyzsze = Wojsko w mieście = wyższe Prawo, ale koszt utrzymania armii.
 k04c-porzadek-co-robi-silnik-co = Co robi silnik co turę

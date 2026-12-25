@@ -372,7 +372,7 @@ export function buildUnitRecruitCard(opts: UnitRecruitCardOpts): HTMLDivElement 
     );
     if (!canPurchase && blockedReasons.length > 0) btn.title = blockedReasons.join('; ');
     else if (!canPurchase) btn.title = tx('urc-needs-engine');
-    else if (!canBuy && skarb !== undefined) btn.title = `${tx('urc-no-gold')}${skarb}/${item.koszt})`;
+    else if (!canBuy && skarb !== undefined) btn.title = `${tx('urc-no-gold', { skarb: String(skarb), koszt: String(item.koszt) })}`;
     else if (quantity > 1) btn.title = `${tx('urc-buy-many', { q: String(quantity), qNum: quantity, cost: String(quantity * item.koszt) })}`;
     else btn.title = `${tx('urc-buy', { cost: String(item.koszt) })}`;
   };

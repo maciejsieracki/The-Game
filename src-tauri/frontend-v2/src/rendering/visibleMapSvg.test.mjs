@@ -64,15 +64,15 @@ test('tile count scales without adding DOM nodes (large map: 168 × 120 = 20 160
   const dom = new JSDOM('<!doctype html><body></body>');
   const projection = projectVisibleMap({ width, height, seed: 1, hexes, rivers: [], riverRenderPaths: [] });
   const svg = renderVisibleMapSvg(dom.window.document, projection, { width, height, sessionGeneration: 3 });
-  assert.equal(svg.getAttribute('aria-label'), 'Mapa 168 × 120, generacja sesji 3');
+  assert.equal(svg.hasAttribute('aria-label'), false);
   assert.equal(svg.getAttribute('data-tile-count'), String(width * height));
   assert.equal(svg.querySelectorAll('*').length, terrains.length);
   assert.equal([...svg.querySelectorAll('path')].reduce((sum, path) => sum + (path.getAttribute('d').match(/M/g) ?? []).length, 0), width * height);
 });
 
-test('aria-label states the map size and the sessionGeneration of the render', () => {
-  assert.equal(render(41).svg.getAttribute('aria-label'), 'Mapa 3 × 2, generacja sesji 41');
-  assert.equal(render(42).svg.getAttribute('aria-label'), 'Mapa 3 × 2, generacja sesji 42');
+test('renderer adds no Polish aria-label: main.ts sets the translated session-map-aria label', () => {
+  assert.equal(render(41).svg.hasAttribute('aria-label'), false);
+  assert.equal(render(42).svg.hasAttribute('aria-label'), false);
   assert.equal(render().svg.getAttribute('role'), 'img');
 });
 
@@ -90,6 +90,7 @@ test('main.ts delegates drawing to renderVisibleMapSvg and keeps no inline SVG c
   const { readFileSync } = await import('node:fs');
   const source = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
   assert.match(source, /renderVisibleMapSvg\(document, projection,/);
+  assert.match(source, /t\('session-map-aria'/);
   assert.doesNotMatch(source, /createElementNS\(/);
   assert.doesNotMatch(source, /innerHTML/);
 });

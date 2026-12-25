@@ -93,9 +93,9 @@ function improvementBlocks(doc: Document, options: TileYieldSectionOptions): HTM
     ...data.production.map((p) => p.improvementKey),
   ])];
   if (keys.length === 0) {
-    return [block(doc, 'hex-no-improvement', `${t('tile-improvement-none-label')}: ${t('tile-improvement-none')}`)];
+    return [block(doc, 'hex-no-improvement', t('tile-improvement-none-label', { none: t('tile-improvement-none') }))];
   }
-  const out: HTMLElement[] = [head(doc, 'hex-built-head', `${t('tile-improvements-built')}:`)];
+  const out: HTMLElement[] = [head(doc, 'hex-built-head', t('tile-improvements-built'))];
   for (const key of keys) {
     const bonus = data.parts.find((p) => p.kind === 'improvement' && p.key === key)?.delta ?? { food: 0, labor: 0, tax: 0 };
     const rows = data.production.filter((p) => p.improvementKey === key);

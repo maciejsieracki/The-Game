@@ -22,6 +22,7 @@ use serde::Serialize;
 use super::arrival::Arrival;
 use super::battle::{world_input_allowed, BattleOverlay};
 use super::battle_camera::tick_battle_camera;
+use super::build_ghost::BuildDesk;
 use super::camera::{CameraRig, MarchPoint, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
 use super::map_click::{run_click, ClickEffect, ClickTracker, MapMouse};
@@ -33,6 +34,7 @@ use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene
 use super::siege_end::SiegeEndDesk;
 use super::siege_lead::{BattleKey, SiegeInbox, SiegeLead};
 use super::state_event::MainEvent;
+use super::window_keys::BattleSignal;
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
 use civ_renderer::core::zoom_lod::ZoomLodFlags;
 use civ_renderer::pick::hex::HexCoord;
@@ -88,6 +90,9 @@ pub struct LoopStats {
     /// The end screen of a battle in `main`; shared like `city_pick`.
     #[serde(skip)]
     pub siege_end: SiegeEndDesk,
+    /// The build mode of `main`; shared like `city_pick`.
+    #[serde(skip)]
+    pub build_mode: BuildDesk,
 }
 
 /// Self-driving run for one native pass (no human at the keyboard).
@@ -112,6 +117,8 @@ pub struct ThreadArgs {
     pub autopilot: Option<Autopilot>,
     /// Sends an event of the map to `main`; `false` = not sent.
     pub to_main: Box<dyn Fn(MainEvent) -> bool + Send>,
+    /// Tells `main` that a battle has covered or left the map.
+    pub battle_to_main: Box<dyn Fn(bool) + Send>,
     /// Called once when the autopilot finished (the app exits from here).
     pub on_done: Option<Box<dyn FnOnce() + Send>>,
 }
@@ -312,6 +319,8 @@ pub(crate) struct World {
     to_main: Vec<MainEvent>,
     /// Events of a march, which wait for its end.
     arrival: Arrival,
+    /// The build mode `main` asked for.
+    build: BuildDesk,
 }
 
 /// [`SessionScene::world_batches`] kept between frames, with the slot of the
@@ -393,6 +402,7 @@ impl World {
             _ => self.scene = Some(SessionScene::load(Arc::clone(engine), generation)?),
         }
         let scene = self.scene.as_mut().ok_or("scene vanished")?;
+        scene.set_pulse_time(now);
         scene.set_gliding(false);
         let record = scene.last_player_move()?;
         self.seen_move_seq = record.as_ref().map(|m| m.seq);
@@ -515,6 +525,7 @@ impl World {
                 extra.extend(scene.city_alert_batches(&camera, size.0, size.1)?);
                 // R-CLAUDE-R3D-ZAZNACZENIE-B: turn numbers over the route preview (per frame).
                 extra.extend(scene.route_label_batches(&camera, size.0, size.1)?);
+                extra.extend(scene.build_mode_batches());
                 let effects = scene.frame_effects()?;
                 let clear = self.draw.clear;
                 let cache = &mut self.gpu_cache;
@@ -570,6 +581,17 @@ impl World {
             return Ok(false);
         };
         let (cx, cy) = rig.css_point(x, y);
+        if scene.build_view().mode().places() {
+            // `handleBuildModeHover`, then `hoverKey = null` (`:32273-32278`).
+            let hex = scene.pick_hex(&camera, &rig.client_rect(), cx, cy)?;
+            let ghost = scene.build_hover(hex)?;
+            let hex = scene.hover_after_cancel(None);
+            let route = set_hover(scene, &mut self.objects, &mut self.draw, &self.zoom, hex)?;
+            if route {
+                self.move_units = None;
+            }
+            return Ok(ghost || route);
+        }
         let hex = if scene.selected_unit().is_some() && self.move_anim.is_none() {
             map_target(scene, &camera, &rig.client_rect(), cx, cy)?
         } else {
@@ -581,6 +603,24 @@ impl World {
             self.move_units = None;
         }
         Ok(changed)
+    }
+
+    /// Shows the build mode `main` asked for since the last frame; `true` when
+    /// it changed. The discs of its hexes are a part of the objects.
+    fn sync_build_mode(&mut self) -> Result<bool, String> {
+        let Some(scene) = self.scene.as_mut() else {
+            return Ok(false);
+        };
+        let Some(mode) = self.build.take(scene.generation()) else {
+            return Ok(false);
+        };
+        if !scene.set_build_mode(mode)? {
+            return Ok(false);
+        }
+        self.objects = scene.object_batches(&self.zoom)?;
+        self.draw = WorldDrawList::build(scene, &self.objects)?;
+        self.move_units = None;
+        Ok(true)
     }
 
     /// A left click on the map (canvas `mouseup`, [`run_click`]), ignored
@@ -845,6 +885,7 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         city_pick_seq: 0,
         to_main: Vec::new(),
         arrival: Arrival::default(),
+        build: BuildDesk::default(),
     }
 }
 
@@ -907,6 +948,18 @@ pub(crate) fn test_render(
     world.last_image(ctx).expect("image")
 }
 
+/// Lets a test world take the build mode from `desk`, like `thread_main`.
+#[cfg(test)]
+pub(super) fn test_build_desk(world: &mut World, desk: &BuildDesk) {
+    world.build = desk.clone();
+}
+
+/// The cached draw list of a test world.
+#[cfg(test)]
+pub(super) fn test_draw_list(world: &World) -> &[MeshBatch] {
+    &world.draw.batches
+}
+
 /// The scene of a test world.
 #[cfg(test)]
 pub(crate) fn test_scene(world: &World) -> &SessionScene {
@@ -941,7 +994,9 @@ pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, cover
             rig.apply(input);
             rig.scale() != scale_before
         }
-        LoopCmd::Input(input) if !world_input_allowed(input, covered) => false,
+        LoopCmd::Input(input) if !world_input_allowed(input, covered) && !input.ends_map_drag() => {
+            false
+        }
         LoopCmd::Input(input) => rig.apply(input),
         LoopCmd::Resize { width, height } => rig.apply(&WindowInput::Resize {
             width: *width,
@@ -993,6 +1048,30 @@ pub(crate) fn tick_move(
         Ok(true) => state.camera_changed(),
         Ok(false) => {}
         Err(e) => report(e),
+    }
+}
+
+/// One window frame of the map marks at `now` (seconds of the loop clock): the
+/// build mode of `main` and the time of the siege marker pulse.
+fn tick_marks(state: &mut LoopState, world: &mut World, now: f64, report: impl FnOnce(String)) {
+    match world.sync_build_mode() {
+        Ok(true) => state.camera_changed(),
+        Ok(false) => {}
+        Err(e) => report(e),
+    }
+    if let Some(scene) = world.scene.as_mut() {
+        scene.set_pulse_time(now);
+    }
+}
+
+/// The plan of a window frame with the siege marker pulse: a frame in which
+/// nothing changed is drawn too while a city is besieged and no battle covers
+/// the map.
+pub(super) fn pulse_plan(plan: FramePlan, world: &World) -> FramePlan {
+    let besieged = world.scene.as_ref().is_some_and(SessionScene::besieged);
+    match plan {
+        FramePlan::Present if besieged && !world.battle.is_open() => FramePlan::Redraw,
+        plan => plan,
     }
 }
 
@@ -1223,6 +1302,7 @@ pub(super) fn tick_frame(
         world.cancel_city_pick();
     }
     tick_battle_camera(state, &mut world.battle, rig, shown);
+    tick_marks(state, world, now, &mut *report);
     tick_move(state, world, now, report);
     // A battle stops the glide; a window without an area loads nothing.
     let glide = world.move_anim.as_ref().filter(|_| !world.battle.is_open());
@@ -1245,6 +1325,7 @@ fn thread_main(args: ThreadArgs) {
         stats,
         autopilot,
         to_main,
+        battle_to_main,
         on_done,
     } = args;
     let (mut ctx, adapter) = match init_gpu(&instance, &surface) {
@@ -1309,8 +1390,13 @@ fn thread_main(args: ThreadArgs) {
         city_pick_seq: 0,
         to_main: Vec::new(),
         arrival: Arrival::default(),
+        build: stats
+            .lock()
+            .map(|s| s.build_mode.clone())
+            .unwrap_or_default(),
     };
     let mut world = LastEvents::new(&mut world, &to_main);
+    let mut battle_signal = BattleSignal::new(battle_to_main);
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
     let started = Instant::now();
@@ -1350,7 +1436,7 @@ fn thread_main(args: ThreadArgs) {
         );
         send_to_main(&mut world, &to_main);
         last_tick = now;
-        let plan = state.plan();
+        let plan = pulse_plan(state.plan(), &world);
         match plan {
             FramePlan::Exit => break 'frames,
             FramePlan::Idle | FramePlan::Present => {}
@@ -1383,6 +1469,7 @@ fn thread_main(args: ThreadArgs) {
             FramePlan::Redraw => {}
         }
         with_stats(&stats, |s| publish_guards(&world, &rig, s));
+        battle_signal.tell(world.battle.is_open());
         if matches!(plan, FramePlan::Reload { .. } | FramePlan::Redraw) {
             let window = state.size();
             if presenter.size() != window {
