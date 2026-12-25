@@ -49,16 +49,20 @@ jobs:
       # Base: the PR base commit, or the previous tip on push. On a new branch the
       # previous tip is all zeros. Then the script picks the base among the default
       # branch (the fallback) and the work-branch candidates: the one with the fewest
-      # commits from its merge-base to head. OWN_BRANCH is never a candidate: on a
-      # push it is the branch being pushed. The lines counted are the lines of the
+      # commits from its merge-base to head. A candidate at head is skipped (on a
+      # push the branch being pushed is at head). The lines counted are the lines of the
       # range that the branch's own commits added; lines brought in by a merge, or
       # already on a candidate branch, were linted there and are not counted for the
       # author of the merge (see the header of tools/i18n/check-new-code-en.mjs).
-      # Blocking mode: a hit fails the job (exit 1). A git or script error also fails
-      # it (exit 2), by design: a missing base object is not a clean result. A push
-      # after a force-push is one case: the previous tip (github.event.before) may no
-      # longer be in the history, the job then fails with "awaria kontroli, to nie
-      # wina kodu" and must not be read as a finding in the code.
+      # Blocking mode: a hit fails the job (exit 1). Exit 2 (a bug of the script or a
+      # configuration error) and exit 3 (the check did not finish: a missing base object,
+      # shallow history, a git error) both fail it too: neither is a clean result. Exit 3
+      # is a failure of the check, not a finding in the code, and its message says so
+      # ("awaria kontroli, to nie wina kodu"). A push after a force-push is one case: the
+      # previous tip (github.event.before) may no longer be in the history.
+      # The step runs without --check-merged-side. The local gate passes that flag, which
+      # also checks the other side of a merge head against wip; the other side's lines
+      # were linted when their own branch was pushed, so this step does not repeat it.
       - name: Lint added lines (blocking mode)
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}

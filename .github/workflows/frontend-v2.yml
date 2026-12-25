@@ -1,26 +1,70 @@
 name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
 
 "on":
+# paths: every repository file outside src-tauri/frontend-v2 that a node step of this job reads while it runs (measured by the
+# read probe, src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs; checked by
+# src-tauri/frontend-v2/tools/check-frontend-ci-paths.mjs in the last step).
+# Known limits: the probe sees only the sync node:fs functions it patches. It does not see non-node processes (esbuild, tsc, git,
+# Chromium), async fs, or fs functions it does not patch (copyFileSync, realpathSync, opendirSync, readlinkSync). The Playwright
+# browser steps are not measured. Reads of that kind are not checked by the guard: keep paths in sync with them by review.
+# Keep pull_request and push identical. Directory entries are used where a step reads the whole directory.
+# gra/**: gra/data/ui-params.json is read from disk in the node steps (src/cityPanel.fixture.mjs, used by the tests cityPick,
+# main.cityPanel and main.mapState). gra/src does not appear in the probe log of the measured node steps; the browser steps
+# (Playwright) are not probed. Web sources are read via git show <pin> or git archive, which the probe does not count.
+# src-tauri/src/gpu3d/**: tools/dom-harness/mutate-i18n-panels.mjs copies the whole directory (cpSync).
+# .github/workflows/**: tools/check-dom-harness-ci.test.mjs and tools/check-frontend-ci-paths.test.mjs read the workflow files.
+# .github/scripts/apt-install.sh and playwright-deps.sh: bash scripts of the Playwright step (not node, so the probe does not
+# see them; listed by hand, as in rust-renderer.yml).
   pull_request:
     paths:
       - "src-tauri/frontend-v2/**"
-      - "src-tauri/src/gpu3d/testdata/ui-focus.json"
-      - "src-tauri/src/gpu3d/testdata/main-keys.json"
-      - "src-tauri/src/gpu3d/testdata/map3d-input.json"
+      - "gra/**"
+      - "src-tauri/src/gpu3d/**"
       - "locales/**"
-      - "rust-port/engine/data/ui-params.json"
-      - "rust-port/engine/data/terrain-improvements.json"
-      - ".github/workflows/frontend-v2.yml"
+      - "rust-port/engine/data/**"
+      - "rust-port/view-model/src/diplo_list.rs"
+      - "rust-port/view-model/src/turn_events.rs"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1/r3-logi/wybrane.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06A-Q1/r2-logi/wybrane.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json"
+      - ".github/workflows/**"
+      - ".github/scripts/apt-install.sh"
+      - ".github/scripts/playwright-deps.sh"
+      - ".github/scripts/web-pins.sh"
+      - ".github/scripts/web-pins.tsv"
+      - ".github/scripts/web-pins.test.sh"
+      - "tools/check-web-pins-ci.mjs"
+      - "tools/check-web-pins-ci.probe.mjs"
+      - "tools/check-web-pins-ci.test.mjs"
   push:
     paths:
       - "src-tauri/frontend-v2/**"
-      - "src-tauri/src/gpu3d/testdata/ui-focus.json"
-      - "src-tauri/src/gpu3d/testdata/main-keys.json"
-      - "src-tauri/src/gpu3d/testdata/map3d-input.json"
+      - "gra/**"
+      - "src-tauri/src/gpu3d/**"
       - "locales/**"
-      - "rust-port/engine/data/ui-params.json"
-      - "rust-port/engine/data/terrain-improvements.json"
-      - ".github/workflows/frontend-v2.yml"
+      - "rust-port/engine/data/**"
+      - "rust-port/view-model/src/diplo_list.rs"
+      - "rust-port/view-model/src/turn_events.rs"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1/r3-logi/wybrane.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06A-Q1/r2-logi/wybrane.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json"
+      - ".github/workflows/**"
+      - ".github/scripts/apt-install.sh"
+      - ".github/scripts/playwright-deps.sh"
+      - ".github/scripts/web-pins.sh"
+      - ".github/scripts/web-pins.tsv"
+      - ".github/scripts/web-pins.test.sh"
+      - "tools/check-web-pins-ci.mjs"
+      - "tools/check-web-pins-ci.probe.mjs"
+      - "tools/check-web-pins-ci.test.mjs"
   workflow_dispatch:
 
 permissions:
@@ -57,28 +101,36 @@ jobs:
       - name: Instalacja zaleznosci frontendu
         run: npm ci
 
-      # Obiekty pinow weba (checkout plytki, depth 1). Testy i `npm run check` czytaja zrodla weba przez `git show <pin>:...`:
-      # 86d510c (newgame, web86 repin-ui2/ui3), 9b019a7d (pin repin-ui3), dde5e903 (portBase repin-ui3, bramka DELTA
-      # portDomUI3B wymaga obiektu pinu dde5e903 (depth 1 wystarcza); bez niego check pada), edb8fb56 (pin-manifest), 07d2fbd7 (repin-r4-exclusions i verify-port-completeness). Pin musi byc zgodny z NEWGAME_PIN
-      # domyslnym w tools/dom-harness/run-newgame-current.mjs (86d510c).
+      # Read probe of the node steps below (R-CLAUDE-D5-CI-FRONTEND-SCIEZKI): every node process appends the repository
+      # files it reads outside src-tauri/frontend-v2 to one log; the last step of the job compares that log with paths.
+      # GitHub refuses NODE_OPTIONS in GITHUB_ENV, so each node step sets it with `env: NODE_OPTIONS: ${{ env.READ_PROBE }}`.
+      # The hosted runner has no NODE_OPTIONS of its own that this could replace.
+      # Read log of the node steps: CI_PATHS_PROBE_LOG (repository files read). The web pin probe (WEB_PINS_PROBE, git calls of
+      # the node steps, tools/check-web-pins-ci.probe.mjs) logs to CI_WEB_PINS_PROBE_LOG; the step before the last one checks it.
+      - name: Start the read log of the node steps
+        run: |
+          : > "$RUNNER_TEMP/frontend-v2-reads.log"
+          : > "$RUNNER_TEMP/frontend-v2-web-pins.log"
+          {
+            echo "CI_PATHS_PROBE_LOG=$RUNNER_TEMP/frontend-v2-reads.log"
+            echo "CI_WEB_PINS_PROBE_LOG=$RUNNER_TEMP/frontend-v2-web-pins.log"
+            echo "READ_PROBE=--import=$GITHUB_WORKSPACE/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs"
+            echo "WEB_PINS_PROBE=--import=$GITHUB_WORKSPACE/tools/check-web-pins-ci.probe.mjs"
+          } >> "$GITHUB_ENV"
+
+      # Web pins of this job (R-CLAUDE-D5-CI-PINY-LISTA): .github/scripts/web-pins.tsv is the only list of pins. The script
+      # fetches the pins of the job with --depth=1 and checks that each one is present (and its control path, if listed).
       - name: Fetch web pin objects (testy i check)
         working-directory: .
         shell: bash
-        run: |
-          for pin in 86d510c667268880414d693532ca012c9310589e \
-                     9b019a7d89090c7491a4c2ad75278a7a60d42a90 \
-                     dde5e90348c6d85d5530888bac4f68c939689c6c \
-                     edb8fb56115e9dec0a58614dfb23ca6173d60c9a \
-                     07d2fbd72f758705f8e1d59cc4968027ffbafe75; do
-            git fetch --no-tags --depth=1 origin "$pin"
-            git cat-file -e "$pin^{commit}"
-          done
-          git cat-file -e 86d510c667268880414d693532ca012c9310589e:gra/src/ui/newGameFlow.ts
+        run: bash .github/scripts/web-pins.sh fetch frontend-v2
 
       # Wszystkie testy frontend-v2 (*.test.mjs w src/ i tools/) przez wyszukanie plikow, nie reczna liste.
       # Pusty wynik wyszukiwania = blad. Nowy plik testu wchodzi do CI sam. Bez przegladarki (jsdom), wiec przed Playwright.
       - name: Testy frontend-v2 (node --test, wszystkie *.test.mjs)
         shell: bash
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
         run: |
           # shell: bash = bash --noprofile --norc -eo pipefail {0}: blad find (brak src/ lub tools/) przerywa krok; pusty wynik tez.
           files_list=$(find src tools -name '*.test.mjs' | sort)
@@ -90,21 +142,40 @@ jobs:
           echo "Testy: ${#files[@]} plikow"
           node --test "${files[@]}"
 
+      # Tests of the web pin list and its guard (R-CLAUDE-D5-CI-PINY-LISTA): the fetch script on a shallow clone of a local origin
+      # (no network), then the guard and its probe on fixtures. The test processes do not inherit the CI logs (cleanEnv).
+      - name: Testy listy pinow weba i straznika (web-pins)
+        working-directory: .
+        shell: bash
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+        run: |
+          bash .github/scripts/web-pins.test.sh
+          node --test tools/check-web-pins-ci.test.mjs
+
       # Bramki statyczne: import-guard, kopie pinow, manifesty repin i wyjatki r4 (wymagaja pinow z kroku wyzej).
       - name: Bramki statyczne (npm run check)
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
         run: npm run check
 
       # Harness i18n (jsdom, bez przegladarki): przelaczanie PL <-> EN na prawdziwych panelach, klucze pl/en,
       # wiring main.ts. Bez continue-on-error: regresja jezyka czerwieni PR.
       - name: Harness i18n (PL <-> EN, jsdom)
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
         run: npm run harness:i18n
 
       - name: Typecheck harnessu i18n (tools/dom-harness)
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
         run: npm run typecheck:harness
 
       # Dowod, ze bramka i18n gryzie: 7 mutacji (uszkodzony klucz, brak wpiecia, tekst na sztywno) musi byc czerwonych.
       # Polecenie konczy sie kodem 0 tylko wtedy, gdy kazda mutacja zostala wykryta (1 = harness przepuscil mutacje).
       - name: Mutacje harnessu i18n (dowod czerwieni)
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
         run: npm run harness:i18n:mutate
 
       # Harness Start Rust path of the new-game wizard (jsdom, no browser). It was not wired into any job, so drift in its
@@ -112,11 +183,14 @@ jobs:
       # git archive to a temp dir. A missing pin or locale directory is a harness error (exit 2), never a skip or a pass.
       - name: Harness Start Rust kreatora nowej gry (jsdom)
         shell: bash
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
         run: |
           pin_dir="$RUNNER_TEMP/pin-newgame-rust-path"
           rm -rf "$pin_dir"
           mkdir -p "$pin_dir"
-          git -C "$GITHUB_WORKSPACE" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data | tar -x -C "$pin_dir"
+          pin_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha pin-manifest)"
+          git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
           npm run harness:newgame-rust-path -- --pin-dir "$pin_dir"
 
       - name: Instalacja Playwright (przypieta wersja, poza repo)
@@ -128,14 +202,25 @@ jobs:
           cd pw-tool
           npm init -y >/dev/null
           npm install --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}"
-          npx playwright install --with-deps chromium
+          # System packages through the same scripts as rust-renderer.yml: playwright-deps.sh asks Playwright which
+          # packages are missing and installs them with apt-install.sh (mirror fallback, time limit). `install --with-deps`
+          # would run apt-get on the default mirror with neither. Browsers are installed without --with-deps.
+          # The dry run only simulates `apt-get install` and does not refresh the package lists, which `install --with-deps`
+          # used to do. This refresh has a time limit. If it fails, the job goes on: stale lists still give the right answer
+          # (apt-install.sh refreshes them again), and empty lists make playwright-deps.sh fail with a clear message.
+          sudo timeout --kill-after=10 120 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update || echo "::warning::apt-get update did not finish in 120 s, the package lists may be stale"
+          bash "$GITHUB_WORKSPACE/.github/scripts/playwright-deps.sh" "$PWD/node_modules/playwright/cli.js"
+          node "$PWD/node_modules/playwright/cli.js" install chromium
 
       - name: Typecheck
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
         run: npm run typecheck
 
       - name: Harness mapy 168x120 (Chromium)
         run: npm run harness:mapa-duza
         env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
 
@@ -147,11 +232,12 @@ jobs:
       - name: Harness nowej gry (newgame, Chromium)
         run: npm run harness:newgame
         env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
 
       # Dowod rozbieznosci zrzutu (PIX, K4 R-CLAUDE-D5-HARNESS-NEWGAME-STABILNOSC): tylko przy porazce harnessu
-      # (ten krok jest ostatni, wiec failure() = porazka kroku harnessu). Web/port/diff PNG + JSON; retencja 7 dni.
+      # (failure() = porazka kroku poprzedzajacego go; ostatni krok wezla node to harness nowej gry). Web/port/diff PNG + JSON; retencja 7 dni.
       - name: Dowod rozbieznosci zrzutu nowej gry (tylko przy porazce)
         if: failure()
         uses: actions/upload-artifact@v4
@@ -160,3 +246,21 @@ jobs:
           path: src-tauri/frontend-v2/newgame-diag/
           retention-days: 7
           if-no-files-found: ignore
+
+      # Web pins named by the node steps above (R-CLAUDE-D5-CI-PINY-LISTA): a git call that names a pin which the list does
+      # not give to this job fails here, and so does a probe that logged no node process (exit 2). Runs after a failed step too.
+      - name: Check the web pins named by the node steps
+        if: always()
+        working-directory: .
+        env:
+          CI_WEB_PINS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-web-pins.log
+        run: node tools/check-web-pins-ci.mjs --job frontend-v2 --log "$CI_WEB_PINS_PROBE_LOG"
+
+      # Last step: the repository reads of the node steps above against paths (R-CLAUDE-D5-CI-FRONTEND-SCIEZKI). It runs after
+      # a failed step too, so a read is reported even when the step that makes it fails. The message names the file, the script
+      # that read it and the line to add to paths.
+      - name: Check the reads of the node steps against paths
+        if: always()
+        env:
+          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
+        run: node tools/check-frontend-ci-paths.mjs --dynamic "$CI_PATHS_PROBE_LOG"
