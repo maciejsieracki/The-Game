@@ -399,6 +399,17 @@ function tail(text, lines) {
   return text.split(/\r?\n/).slice(-lines).join('\n');
 }
 
+// The last line of the output that matches the pattern, trimmed; null when none does.
+export function lastLineMatching(text, pattern) {
+  const matching = text.split(/\r?\n/).filter((line) => pattern.test(line));
+  return matching.length > 0 ? matching[matching.length - 1].trim() : null;
+}
+
+export function lastNonEmptyLine(text) {
+  const lines = text.split(/\r?\n/).filter((line) => line.trim() !== '');
+  return lines.length > 0 ? lines[lines.length - 1].trim() : 'brak wyjscia';
+}
+
 // Private Cargo target directory for one run. With --cel-cargo the given directory is used and kept;
 // otherwise a temporary directory is created on first use and removed by cleanup().
 export function cargoTargetProvider(celCargo, makeTemp = () => mkdtempSync(path.join(os.tmpdir(), 'bramki-cargo-'))) {
@@ -472,6 +483,14 @@ export function runGate(gate, ctx) {
         ? `brak polecenia ${argv[0]} (kod 127)`
         : `kod 127 od programu uruchomionego przez ${argv[0]} (program istnieje; sprawdz wynik recznie)`;
       return { status: 'NIE SPRAWDZONO', powod, ...total };
+    }
+    // A gate may declare the exit code that means "the check did not finish" (kodNieSprawdzono):
+    // a failure of the clone or of git, not a defect in the code. It is NOT CHECKED with the reason
+    // and the hint, never red.
+    if (gate.kodNieSprawdzono !== undefined && run.code === gate.kodNieSprawdzono) {
+      const reason = lastLineMatching(run.output, /^(error: |nie sprawdzono: )/) ?? lastNonEmptyLine(run.output);
+      const hint = gate.podpowiedz ? `; co uruchomic: ${gate.podpowiedz}` : '';
+      return { status: 'NIE SPRAWDZONO', powod: `${reason}${hint}`, ...total };
     }
     if (run.code !== 0) {
       return {

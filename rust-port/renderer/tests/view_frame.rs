@@ -19,13 +19,15 @@ use std::collections::HashSet;
 
 use civ_renderer::cities::RevoltRenderer;
 use civ_renderer::map_units::{
-    GeneralRingEntry, HighlightLayer, MapToken, MapUnitRenderer, PathRoute, SelectionMarker,
+    GeneralRingEntry, HighlightLayer, MapToken, MapUnitRenderer, PathRoute, RingStance,
+    SelectionMarker,
 };
 use civ_renderer::models::cities::renderer::SceneObject;
 use civ_renderer::models::misc::siege::SiegeMarkerRenderer;
 use civ_renderer::models::wonders::RenderedWonder;
 use civ_renderer::pick::hex::HexCoord;
 use civ_renderer::terrain::{build_terrain, MapDetailQuality, TerrainScene};
+use civ_renderer::units::overlay::emblem::OwnerEmblemContext;
 use civ_renderer::view::units::HighlightPriority;
 use civ_renderer::view::{
     self, CityInputs, FogSets, FrameError, FrameInputs, HighlightSource, MapScene, MapStatic,
@@ -432,6 +434,20 @@ fn manual_web_sequence_for(l: &vm::RenderLayersDto, ui: &MapUiState, siege_open:
         .sync(&mut wonders);
     // syncUnitsRender (`:46142`, `:14550-14553`).
     units.set_city_hex_keys(l.cities.iter().map(|c| view::pick_hex(c.hex)).collect());
+    // wireUnitRendererRingStance (`:10344-10386`), read from the fixture owners.
+    units.set_ring_stance_resolver(|o| match o {
+        1 => RingStance::Own,
+        2 => RingStance::Hostile,
+        _ => unreachable!("fixture owners"),
+    });
+    units.set_owner_color_fn(|o| [0, 0x0000_33cc, 0x00cc_3300][usize::try_from(o).unwrap()]);
+    units.set_owner_emblem_resolver(Some(Box::new(|_| {
+        Some(OwnerEmblemContext {
+            civ_id: Some("x".to_owned()),
+            era: 1.0,
+            ..OwnerEmblemContext::default()
+        })
+    })));
     view::sync_units(&mut units, &l.units, &l.stacks, &ui).unwrap();
     // cityRenderer.sync (`:46143`).
     CityInputs::from_dto(&l.owners, &l.cities)

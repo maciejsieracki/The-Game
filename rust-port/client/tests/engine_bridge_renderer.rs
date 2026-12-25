@@ -29,6 +29,7 @@ use civ_client::{
     RenderUiParams, VIEWER_SEAT,
 };
 use civ_engine::{PlayerId, PositionDto};
+use civ_renderer::improvements::sync::ExternalInputs;
 use civ_renderer::map_units::{default_owner_color, default_ring_stance, RingStance};
 use civ_renderer::models::cities::renderer::SceneObject;
 use civ_renderer::terrain::{roblox_lite, LARGE_MAP_LITE_HEX_THRESHOLD};
@@ -714,24 +715,23 @@ fn source_errors_are_typed_and_keep_the_cache() {
 
 /// Z1 (mutant E1): the scene is built ONCE per session (pin `main.ts:2173`,
 /// `:44769`; `MapScene::new` doc). State the caller sets through
-/// `scene_mut()` (the resolvers of DŁUG-T1-RESOLVERS, e.g.
-/// `wireUnitRendererRingStance` -> `setRingStanceResolver`, `setOwnerColorFn`)
-/// survives every later frame and every recomposition from the cache; a
-/// rebuilt scene would fall back to `default_ring_stance` /
-/// `default_owner_color`.
+/// `scene_mut()` (`MapScene::set_map_object_rules`) survives every later frame
+/// and every recomposition from the cache; a rebuilt scene would have none.
+/// The ring stance and colour of the units come from `owners[]` of the frame,
+/// not from the caller (R-CLAUDE-R3D-D1-JEDNOSTKI-KOLOR-20261224).
 #[test]
 fn scene_is_built_once_per_session_and_keeps_caller_state() {
-    const COLOR: u32 = 0x0012_3456;
+    // `kolorHex` of `rzymianie`, the civ of the human seat (`civColorFn`).
+    const COLOR: u32 = 0x008b_1a1a;
     let warrior = WARRIOR.to_string();
     let human = i64::try_from(HUMAN).expect("id");
-    let stance = |c: &Client| {
-        let t = c
-            .scene()
-            .expect("scene")
-            .units()
-            .token(&warrior)
-            .expect("warrior token");
-        (t.ring_stance, t.overlays.plate_vitals.owner_color)
+    let state = |c: &Client| {
+        let scene = c.scene().expect("scene");
+        let t = scene.units().token(&warrior).expect("warrior token");
+        (
+            (t.ring_stance, t.overlays.plate_vitals.owner_color),
+            scene.map_object_rules().is_some(),
+        )
     };
     let mut client = RenderClient::new(BridgeSource::new(), MapDetailQuality::High);
     assert!(client.source_mut().command(EngineCommand::CreateSession {
@@ -739,22 +739,27 @@ fn scene_is_built_once_per_session_and_keeps_caller_state() {
     }));
     client.on_session_created().expect("map");
     client.on_state_changed().expect("first frame");
-    // Defaults of a fresh scene (`default_ring_stance`, `default_owner_color`).
-    let defaults = (default_ring_stance(human), Some(default_owner_color(human)));
-    assert_eq!(stance(&client), defaults);
-    assert_ne!(defaults.0, RingStance::Neutral);
-    assert_ne!(defaults.1, Some(COLOR));
-    let units = client.scene_mut().expect("scene").units_mut();
-    units.set_ring_stance_resolver(|_| RingStance::Neutral);
-    units.set_owner_color_fn(|_| COLOR);
-    let kept = (RingStance::Neutral, Some(COLOR));
+    // Not the values of a renderer without owners.
+    assert_ne!(default_ring_stance(human), RingStance::Own);
+    assert_ne!(default_owner_color(human), COLOR);
+    let own = ((RingStance::Own, Some(COLOR)), false);
+    assert_eq!(state(&client), own);
+    let scene = client.scene_mut().expect("scene");
+    scene.set_map_object_rules(ExternalInputs {
+        show_resource_deposit_overlay: true,
+        lama_deposit_visible: false,
+        zloze_hidden: Default::default(),
+        deposit_overlay_suppressed: Default::default(),
+        preserves_hill_relief: Default::default(),
+    });
+    let kept = (own.0, true);
 
     // GetRenderFrame after StateChanged: the same scene takes the frame.
     command(&mut client, EngineCommand::SelectUnit { unit_id: WARRIOR });
-    assert_eq!(stance(&client), kept, "state changed");
+    assert_eq!(state(&client), kept, "state changed");
     // RenderUiParams change (engine asked).
     client.set_frame_ui(selected(WARRIOR)).expect("select ui");
-    assert_eq!(stance(&client), kept, "frame ui");
+    assert_eq!(state(&client), kept, "frame ui");
     assert_eq!(
         client
             .scene()
@@ -771,21 +776,21 @@ fn scene_is_built_once_per_session_and_keeps_caller_state() {
             ..MapUiState::WEB_INITIAL
         })
         .expect("map ui");
-    assert_eq!(stance(&client), kept, "map ui");
+    assert_eq!(state(&client), kept, "map ui");
     client.set_siege_map_panel_open(true).expect("siege panel");
-    assert_eq!(stance(&client), kept, "siege panel");
+    assert_eq!(state(&client), kept, "siege panel");
     // AdvanceTurn.
     command(&mut client, EngineCommand::AdvanceTurn);
-    assert_eq!(stance(&client), kept, "next turn");
+    assert_eq!(state(&client), kept, "next turn");
     assert_renderer_mirrors_dto(&client, "next turn");
 
-    // A new session drops the scene: the next one starts from the defaults.
+    // A new session drops the scene.
     assert!(client.source_mut().command(EngineCommand::CreateSession {
         params: StartGameParams::default(),
     }));
     client.on_session_created().expect("map again");
     client.on_state_changed().expect("frame of the new session");
-    assert_eq!(stance(&client), defaults, "new session, new scene");
+    assert_eq!(state(&client), own, "new session, new scene");
 }
 
 /// What [`FaultySource`] does with the next `GetRenderFrame`.

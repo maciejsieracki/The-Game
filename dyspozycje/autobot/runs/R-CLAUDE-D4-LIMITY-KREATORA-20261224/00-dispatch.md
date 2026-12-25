@@ -77,3 +77,13 @@ Część silnika z 03e040ccc zostaje; zmieniaj ją tylko, gdy wymaga tego fronte
 - Pełny przebieg bramki --pelne wykona kierownik po dołączeniu aktualnego wip, przed -fc. Ocena w tej rundzie nie wymaga go: wystarczą bramki z dispatchu i z punktu 5 rundy 2 bez --pelne. Przerwany przebieg Operatora nie jest dowodem.
 - Kryterium 6 wolno spełnić harnessem run-newgame-rust-path (dispatch: „albo”). Kryterium 7: harness bez limitów po stronie portu nie pokazuje różnic, więc brak nowych wpisów jest poprawny; ocenić, czy raport mówi to wprost.
 - Obieg: ta sama runda 2, dalej Evaluator.
+
+## RUNDA 4 (2026-12-25, kierownik działu, po BLOCK Obrony rundy 3)
+Dołączono wip db5ed1e49; zakres sprawdzaj wobec niego. Funkcja jest oceniona; ta runda usuwa jedną blokadę. Decyzje:
+- Blokada 1 (p6_m00_skeleton): wariant (c). Katalog src/domain/mapgen/ jest zarezerwowany dla modułów webu z planu P6-25, a limity są zatwierdzonym odstępstwem od webu. Przenieś new_game_limits.rs do rust-port/engine/src/domain/new_game_limits.rs, wpis pub mod w src/domain/mod.rs, usuń wpis z mapgen/mod.rs, popraw importy i odwołania (bridge.rs, params.rs, testy, generate.py, opis w JSON). Bez zmian p6_m00_skeleton.rs i plików planu P6-25; bez zmiany zachowania.
+- Uwaga 2 (podwójne zabezpieczenie w buildParams): przyjęte jako obrona w głąb, bez osobnego testu.
+- Uwaga 3 (różne piny harnessów): istniejący stan narzędzi D5, poza tematem.
+- Uwaga 6 (reguła powtórzona w atrapie testowej): przyjęta; silnik jest związany z tabelą własnym testem.
+- Trailer commitów z modelem wykonującym pracę jest poprawny.
+Allowlista rozszerzona o: rust-port/engine/src/domain/new_game_limits.rs i rust-port/engine/src/domain/mod.rs (jeden wpis).
+Bramki: PEŁNE suite_g04 i suite_g06 (nie filtry), suite z p6_m00_skeleton, bridge_contract, suite_guard, generate.py --check (oba), fmt, clippy --all-targets, KOD-EN 0 trafień; frontend tylko, jeśli zmienisz jego pliki, inaczej npm run check i main.newgame-limits.test.mjs po scaleniu wip. Bez --pelne (robi kierownik). Nie zostawiaj procesów w tle ani własnych worktree.

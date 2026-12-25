@@ -82,6 +82,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Rust 1.88.0 (common port MSRV)
+        id: rust
         uses: dtolnay/rust-toolchain@1.88.0
 
       - name: Check library
@@ -94,6 +95,7 @@ jobs:
       # with E0716 in tests/p6_forced_war_g2.rs:151. The gate covers the library
       # code and bridge_contract only; that test file is not MSRV-checked.
       - name: Check bridge contract target
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo check --locked --test bridge_contract
 
   src-tauri:
@@ -134,6 +136,7 @@ jobs:
           npm run build
 
       - name: Install Rust 1.88.0 (common port MSRV)
+        id: rust
         uses: dtolnay/rust-toolchain@1.88.0
 
       # ordered-float is pinned to 5.4.0 in src-tauri/Cargo.lock (decision D4).
@@ -143,7 +146,11 @@ jobs:
       - name: Check default features
         run: cargo check --locked
 
+      # Runs after a red "Check default features" too, so the gpu3d result is
+      # not hidden (same rule as "Check bridge contract target" in the engine
+      # job). A failed Rust install skips it, so it adds no second error.
       - name: Check feature gpu3d
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo check --locked --features gpu3d
 
   libs:

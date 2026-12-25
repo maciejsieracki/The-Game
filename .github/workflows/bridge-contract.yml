@@ -91,9 +91,15 @@ jobs:
           cargo fetch --locked --manifest-path src-tauri/Cargo.toml
 
       - name: Bridge contract (node tests/bridge_contract.cjs)
+        id: bridge
         run: node tests/bridge_contract.cjs
 
+      # Checks what the bridge test left behind, so it runs after a red test too.
+      # It runs only when the bridge test itself ran (outcome success or failure):
+      # after a failed checkout, Node or Rust install it would add a second,
+      # misleading error, and a half-written checkout could show untracked files.
       - name: Test leaves the repository unchanged
+        if: (success() || failure()) && steps.bridge.outcome != 'skipped'
         run: |
           if [ -n "$(git status --porcelain)" ]; then
             git status --short

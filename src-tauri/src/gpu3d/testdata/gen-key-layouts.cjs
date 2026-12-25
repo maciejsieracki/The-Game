@@ -25,7 +25,7 @@ function mainPage() {
   const page = { module: { exports: {} }, Element: class {}, window: { addEventListener: (type, fn) => { listeners[type] = fn; } } };
   vm.runInNewContext(cameraKeys, page);
   let sent = [];
-  page.module.exports.attachCameraKeys({ invoke: async (_, { input }) => { sent.push(input); } }, () => true);
+  page.module.exports.attachCameraKeys({ invoke: async (_, { input }) => { sent.push(input); }, listen: async () => () => {} }, () => true);
   return (event, dom) => {
     sent = [];
     listeners[event]({ target: null, ...dom });
