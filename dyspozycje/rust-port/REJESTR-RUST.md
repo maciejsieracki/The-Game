@@ -4231,3 +4231,19 @@ Konsekwencje dla kolejki:
    - Odstępstwo od webu (pin 07d2fbd72) zatwierdził właściciel. Realizuje D4: pozycje MACIERZ-CYWILIZACJI (pomiar) i START-GRACZ-PIERWSZY.
 3. **Karta obcej jednostki w mgle (D3-25, decyzja właściciela 2026-12-23):** karta obcej jednostki (GetUnitCard) pokazuje się tylko wtedy, gdy jednostka jest widoczna dla aktywnego fotela według reguły mgły silnika; przy wyłączonej mgle zawsze. Jednostka ukryta i nieznane id dostają tę samą odmowę. To odstępstwo od webu (pin 07d2fbd72, main.ts:32671, 32713, 13308-13322): web nie sprawdza widoczności i w ten sposób zdradza mgłę wojny. Temat: R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223, rust-port/engine/src/bridge.rs unit_card_for_unit.
 4. **Teksty z nazwami z kodu (D5-41 → D5-44, decyzja właściciela 2026-12-23):** 103 teksty widoczne dla gracza z nazwami z kodu dostają zwykłe słowa zamiast tych nazw (wariant B). To odstępstwo od webu tam, gdzie web ma te same teksty.
+
+## Decyzje techniczne orkiestratora 2026-12-24/25 (zaległe, dopisane 2026-12-25 03:00 UTC)
+
+- **D3 łączona runda:** limit payloadu render_session 500 000 B zostaje; pola robotników pakowane jak terytorium. Warunek -fc: pełne `cargo test --lib --features gpu3d` zielone na świeżym wip; zmiana oczekiwań testów tylko z odnośnikiem plik:linia do pinu 07d2fbd72, bez osłabiania asercji.
+- **Wstrzymanie scaleń:** do -fc łączonej rundy D3 nie scalam zmian w `render_frame.rs`, `bridge.rs`, `render_payload.rs`. Kolejność po niej: D3-34 r2 → D3-38 → D3-42 → D3-55 razem z D6-52.
+- **D3-55 + D6-52:** `diplomaticallyDiscoveredOwners` w kształcie webu `[[seat,[owners]]]` (numeracja web, człowiek = 0; id portu = web + 1); wspólny `read_discovered`; scalenie łączne.
+- **D3-38 r4:** rozstrzygnięcia rundy przyjęte (wynikają z dispatchu r2). D3-42 SLOTY-ZAPISU-KOMENDY: start zatwierdzony (D2 potwierdził brak kolizji w `lib.rs`).
+- **D6 kolejność:** 75 → 17 → 47. Nowe pozycje: 96 RUCH-INDEKS-ULEPSZEN, 97 RUCH-RZEKI-WIOSKI-WLASCICIEL (web `units/setup.ts:614,639-645`; port `playable_movement.rs:73-76`), 98 KONTAKT-DYPLOMACJA-OBCE, 99 AUDIENCJA-AI. KONTAKT-PO-ATAKU odrzucony: `main.ts:27499,27552` to funkcje testowe scenariusza, nie reguła gry.
+- **D1-52 przed D2-35+56** (wspólne wejście trybu mapUi); dopasowanie robi D2 w 35+56 r4. Do -fc 35+56 nie scalam innych zmian w `scene.rs`, `runtime.rs`, `map_ui.rs`. Potem D2-52B+41 (r3 = samo scalenie).
+- **D2-52b**, **D5-51 wariant A**: przyjęte wcześniej, zapis zaległy.
+- **D5-71 (DECISION_REQUIRED FC r4):** na gałęzi civ3-* linie już wypchnięte nie są liczone lokalnie drugi raz w kroku i18n-kod-en — liczy je CI; nowa gałąź z polskim komentarzem nadal czerwieni CI.
+- **D5-53:** nowy pin webu czytany przez test frontu/narzędzie wymaga wiersza w `.github/scripts/web-pins.tsv` (+ mapa bramek i `FRONTEND_CI_PINS` dla frontend-v2).
+- **D5-60 MSRV:** naprawa E0716 w `engine/tests/p6_forced_war_g2.rs:151` (zgoda na zmianę pliku testu D3) i kompilacja wszystkich testów na 1.88 w `msrv.yml`.
+- **D2 test pamięci:** `main.newgame-error.test.mjs` ma przechodzić przy domyślnej stercie Node 2 GB (CI dziś zielone, niski priorytet).
+- **Kandydat D2 WINDOWS-KLIK-PRZEZ-PANELE:** test regionu okna bez Windows (`siegeHud1E.ts:109,167`); potwierdzenie na Windows → Q25.
+- **Limit rund:** temat w r5 bez PASS → DECISION_REQUIRED do właściciela, bez r6.
