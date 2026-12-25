@@ -3026,10 +3026,10 @@ impl PlayableGame {
             }
             Some(_) => {}
         }
-        // Bez odswiezenia kontaktow przed sprawdzeniem odmowy (r2, obrona zarzut 7): web `playerDeclareWarOnOwner`
-        // (main.ts:13152-13165) sprawdza `getDiplomaticContacts()`, czyli zbior zapisany przez ostatnie `refreshFog`.
-        // Kontakty z biezacego widzenia dopisuja sie w chwilach z listy (ruch, zalozenie i zdobycie miasta, koniec
-        // tury, wczytanie, start), a nie przy samym wypowiedzeniu. Migawka cofa stan przy kazdej odmowie.
+        // No contact refresh before the refusal check (r2, defence objection 7): web `playerDeclareWarOnOwner`
+        // (main.ts:13152-13165) checks `getDiplomaticContacts()`, i.e. the set saved by the last `refreshFog`.
+        // Contacts from the current vision are added at the moments listed (move, founding and capture of a city, end of
+        // turn, load, start), not at the declaration itself. The snapshot restores the state on every refusal.
         let snapshot = self.state.clone();
         let result = self.declare_war_steps(me, target_id);
         if result.is_err() {

@@ -721,10 +721,10 @@ fn stan_wojny_jest_w_state_war_snapshotu_a_nie_w_ciele() {
     );
     assert!(snap["playable"]["state"].get("war").is_none());
     let (mut loaded, _) = load_in_new_session(&text);
-    // Web: wczytanie woła `refreshFog()` (main.ts:46152-46153), które dopisuje widocznych wlascicieli do
-    // `diplomaticallyDiscoveredOwners` (`updateDiplomaticDiscovery`, main.ts:22528-22533). Fixture `siege_state`
-    // nie przeszedl odswiezenia przed zapisem, wiec przed zapisem klucza nie ma, a po wczytaniu dochodzi
-    // dokladnie jeden wpis: fotel gracza (web 0) z AI 100. Reszta stanu wojny musi byc rowna co do pola.
+    // Web: loading calls `refreshFog()` (main.ts:46152-46153), which adds the visible owners to
+    // `diplomaticallyDiscoveredOwners` (`updateDiplomaticDiscovery`, main.ts:22528-22533). The `siege_state` fixture
+    // did not go through a refresh before saving, so the key is absent before the save and after loading
+    // exactly one entry is added: the player seat (web 0) with AI 100. The rest of the war state must be equal field by field.
     assert!(!war.opaque.contains_key("diplomaticallyDiscoveredOwners"));
     let mut expected = war.clone();
     expected.opaque.insert(

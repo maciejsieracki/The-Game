@@ -1259,10 +1259,10 @@ fn wypowiedzenie_zrywa_umowy_pary_i_stawia_wojne() {
         .expect("relacja pary przed wypowiedzeniem");
     game.declare_war(human.get(), ai.get())
         .expect("wypowiedzenie z paktem");
-    // Kara zlamana_obietnica (web breakTreatiesOnWar z breakerIsPlayer=true, main.ts:23694-23700, tempo
-    // wiarygodnosci main.ts:12313-12319). Wiarygodnosc gracza, ktora liczy krok (b), to rejestr PO kroku (a)
-    // (`charge_war_declaration_credibility`, playable: diplomacy_player_war.rs:330-332), a kroki (b)-(d) nie
-    // dopisuja zdarzen wiarygodnosci, wiec odczyt z rejestru po wypowiedzeniu daje te sama wartosc.
+    // Penalty zlamana_obietnica (web breakTreatiesOnWar with breakerIsPlayer=true, main.ts:23694-23700, tempo
+    // credibility, main.ts:12313-12319). The player credibility used by step (b) is the register AFTER step (a)
+    // (`charge_war_declaration_credibility`, diplomacy_player_war.rs:330-332); steps (b)-(d) do not
+    // add credibility events, so reading the register after the declaration gives the same value.
     let turn = f64::from(game.state().turn);
     let wiarygodnosc = CredibilityRegistry::from_meta(&game.state().war.opaque)
         .expect("rejestr")
@@ -1290,7 +1290,7 @@ fn wypowiedzenie_zrywa_umowy_pary_i_stawia_wojne() {
         "kara zlamana_obietnica (BrokenPromiseByPlayer) z wiarygodnoscia gracza"
     );
     assert!(po.trust < przed.trust, "kara zmniejsza zaufanie pary");
-    // Kontrola bez umowy (ta sama fixture, bez paktu): brak zdarzenia kary, zaufanie bez zmian.
+    // Control without a treaty (same fixture, no pact): no penalty event, trust unchanged.
     let (mut kontrola, human_k, ai_k) = game_with_contact_from_turn_setup(|state, human, ai| {
         state.war.diplomacy.set_relation(
             civ_engine::domain::diplomacy::CivilizationPair::new(human, ai),
@@ -1520,8 +1520,8 @@ fn dwa_fotele_maja_osobne_kontakty_i_zapis_w_ksztalcie_webu() {
             .contains(&rival_id),
         "fotel B widzi rywala obok swojej jednostki"
     );
-    // Zapis w numeracji webowej: fotel gracza = 0, fotel B = web id (rust - 1). Wiersz fotela B zawiera rywala,
-    // wiersz gracza go nie zawiera.
+    // Save in web numbering: player seat = 0, seat B = web id (rust - 1). Seat B's row contains the rival,
+    // the player's row does not contain it.
     let rows = state
         .war
         .opaque
@@ -1606,10 +1606,10 @@ fn traktat_pokoju_ma_kod_maszynowy_w_moscie_i_adapterze() {
     assert_eq!(adapter.state(), &before, "odmowa pokoju nie zmienia stanu");
 }
 
-/// Plan AI w scenie obrony domowej (`ai_turn_core/overlays.rs`: `has_contact` w `HomeWarInput`): jednostka gracza
-/// stoi na sasiednim heksie miasta AI (terytorium AI), wojna AI z graczem. `kontakt = false`: oba zbiory kontaktow
-/// bez AI; `kontakt = true`: odkryty i formalny kontakt. Zwraca (komendy AI wobec jednostki gracza: atak albo ruch
-/// na jej heks; wszystkie komendy AI) w pierwszej turze produkcyjnej (`advance_turn`, faza AI).
+/// AI plan in the home-defence scene (`ai_turn_core/overlays.rs`: `has_contact` in `HomeWarInput`): the player unit
+/// stands on a neighbouring hex of an AI city (AI territory), AI at war with the player. `kontakt = false`: both contact sets
+/// without the AI; `kontakt = true`: discovered and formal contact. Returns (AI commands towards the player unit: attack or move
+/// onto its hex; all AI commands) in the first production turn (`advance_turn`, AI phase).
 fn plan_ai_wobec_jednostki_gracza_przy_miescie(kontakt: bool) -> (usize, usize) {
     let mut state = founded_game().state().clone();
     let human = human_of(&state);

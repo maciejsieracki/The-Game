@@ -2218,9 +2218,9 @@ impl EnginePort for CivEngineAdapter {
     }
 
     fn render_layers(&mut self, seat: Option<u64>) -> Result<RenderLayersPayload, BridgeError> {
-        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, obrona zarzut 7): zapytanie o warstwy NIE odswieza
-        // kontaktow. Web rysowanie nie woła `refreshFog`; kontakty powstaja tylko w chwilach z listy (ruch, zalozenie
-        // i zdobycie miasta, koniec tury, wczytanie, start). Zob. `16-obrona-r2.md`, zarzut 7.
+        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, defence objection 7): the layers query does NOT refresh
+        // contacts. Web drawing does not call `refreshFog`; contacts arise only at the moments listed below.
+        // (move, founding and capture of a city, end of turn, load, start). See the report (round 2, objection 7).
         civ_engine::domain::dto_bridge::session_render_layers(&mut self.game, seat)
             .map_err(|error| BridgeError::engine_rejected(error.to_string()))
     }
@@ -2237,8 +2237,8 @@ impl EnginePort for CivEngineAdapter {
         ui: Option<RenderUiParams>,
     ) -> Result<RenderFramePayload, BridgeError> {
         let ui = ui.unwrap_or_default();
-        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, obrona zarzut 7): klatka NIE odswieza kontaktow
-        // (jak web: rysowanie nie woła `refreshFog`). Zob. komentarz w `render_layers`.
+        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, defence objection 7): the frame does NOT refresh contacts
+        // (as web: drawing does not call `refreshFog`). See the comment in `render_layers`.
         civ_engine::domain::render_frame::session_render_frame(&mut self.game, seat, &ui)
             .map(RenderFramePayload)
             .map_err(|error| BridgeError::engine_rejected(error.to_string()))

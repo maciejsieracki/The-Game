@@ -46,7 +46,7 @@ fn civ_engine_adapter_odrzuca_declare_war_bez_kontaktu_z_kodem() {
 
 #[test]
 fn mock_adapter_bez_sesji_odrzuca_declare_war_i_rejestruje_wywolanie() {
-    // Mock nie ma sesji gry (`game: None`), wiec nie ma czego wypowiedziec: odmowa jawna, stan bez zmian.
+    // The mock has no game session (`game: None`), so there is nothing to declare on: explicit refusal, state unchanged.
     let mut adapter = MockEngineAdapter::default();
     let before = adapter.state().clone();
     let err = adapter
@@ -64,7 +64,7 @@ fn mock_adapter_bez_sesji_odrzuca_declare_war_i_rejestruje_wywolanie() {
 #[test]
 fn mock_adapter_z_sesja_zwraca_ten_sam_kod_odmowy_co_produkcja() {
     // Zarzut obrony r2 (6): mock podpiety jak `CivEngineAdapter`. Ta sama odmowa `no_contact` z kodem maszynowym
-    // (web `pre_contact`, main.ts:13158-13165) i brak zmiany stanu.
+    // (web `pre_contact`, main.ts:13158-13165) and state unchanged.
     let create = EngineCommand::CreateSession {
         params: StartGameParams::default(),
     };
