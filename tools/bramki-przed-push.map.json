@@ -93,6 +93,18 @@
         ["node", "tools/rust-testy-po-lint.mjs"]
       ]
     },
+    "web-compare-high-straznik": {
+      "opis": "Pokrycie kroku high web_compare (rust-renderer.yml): kazda scena SCENES z tests/gpu_web_compare.rs jest na jawnej liscie kroku high albo w high-exceptions.txt z powodem; straznik tools/check-web-compare-high.mjs czyta tylko pliki (bez GPU, przegladarki i cargo)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "tools/check-web-compare-high.mjs"]]
+    },
+    "web-compare-high-testy": {
+      "opis": "Testy straznika listy kroku high web_compare (tools/check-web-compare-high.test.mjs)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/check-web-compare-high.test.mjs"]]
+    },
     "bridge-contract-engine": {
       "opis": "Test kontraktu mostu: rust-port/engine/tests/bridge_contract.rs (include_str! na src-tauri/src/lib.rs)",
       "szybka": true,
@@ -312,6 +324,11 @@
       "bramki": ["rust-testy-po-lint"]
     },
     {
+      "opis": "lista kroku high web_compare (rust-renderer.yml; plik wyjatkow obok run.sh; straznik tools/check-web-compare-high*.mjs)",
+      "wzorce": ["rust-port/renderer/tests/gpu_web_compare.rs", "rust-port/renderer/tools/web_compare/run.sh", "rust-port/renderer/tools/web_compare/high-exceptions.txt", ".github/workflows/rust-renderer.yml", "tools/check-web-compare-high*.mjs"],
+      "bramki": ["web-compare-high-straznik", "web-compare-high-testy"]
+    },
+    {
       "opis": "kontrakt mostu: src-tauri/src/lib.rs jest czytany przez bridge_contract.rs (include_str!)",
       "wzorce": ["src-tauri/src/lib.rs"],
       "bramki": ["bridge-contract-engine"]
@@ -494,7 +511,7 @@
       "lokalne": ["view-model-clippy", "view-model-testy", "client-clippy", "client-testy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage", "apt-install-test"]
     },
     "rust-renderer.yml": {
-      "lokalne": ["renderer-clippy", "renderer-testy", "apt-install-test", "rust-testy-po-lint"],
+      "lokalne": ["renderer-clippy", "renderer-testy", "apt-install-test", "rust-testy-po-lint", "web-compare-high-straznik"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --all-targets --features gpu",
