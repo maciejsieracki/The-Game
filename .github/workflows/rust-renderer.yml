@@ -10,6 +10,7 @@ name: Rust renderer (scaffold, CPU + GPU feature build)
       - ".github/workflows/rust-renderer.yml"
       - "tools/rust-testy-po-lint*.mjs"
       - "tools/check-web-compare-high*.mjs"
+      - "tools/web-compare-podsumowanie*.mjs"
       - ".github/scripts/apt-install.sh"
       - ".github/scripts/playwright-deps.sh"
   push:
@@ -21,6 +22,7 @@ name: Rust renderer (scaffold, CPU + GPU feature build)
       - ".github/workflows/rust-renderer.yml"
       - "tools/rust-testy-po-lint*.mjs"
       - "tools/check-web-compare-high*.mjs"
+      - "tools/web-compare-podsumowanie*.mjs"
       - ".github/scripts/apt-install.sh"
       - ".github/scripts/playwright-deps.sh"
   workflow_dispatch:
@@ -332,6 +334,16 @@ jobs:
       - name: Missing llvmpipe driver is an error (negative test of the high reference)
         if: success() || failure()
         run: tools/web_compare/check-reference.sh "$WEB_COMPARE_WORK" "$CARGO_TARGET_DIR/web_compare/high/terrain"
+
+      # Step summary of both quality steps (R-CLAUDE-D5-WEB-COMPARE-PODSUMOWANIE-20261225):
+      # one table per quality with every expected scene (masked MAE, BAD%, SSIM,
+      # worst ROI); red and missing scenes first. Reads metrics.json only, runs after
+      # a red comparison and never changes the job result: a missing file is a
+      # "no data" row, and the script exits 0 (tools/web-compare-podsumowanie.mjs).
+      - name: Web compare summary (every scene of medium and high)
+        if: success() || failure()
+        working-directory: .
+        run: node tools/web-compare-podsumowanie.mjs
 
       - name: Upload screenshots, diff and metrics
         if: always()

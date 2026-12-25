@@ -1,0 +1,173 @@
+### cargo fmt --check
+rc=0
+### cargo test --locked --test suite_guard
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229
+   Compiling zmij v1.0.23
+   Compiling syn v2.0.119
+   Compiling serde_derive v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling once_cell v1.21.4
+   Compiling tracing-core v0.1.36
+   Compiling tracing-attributes v0.1.31
+   Compiling pin-project-lite v0.2.17
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling civ-view-model v0.1.0 (/tmp/claude-0/s/130721666475/scratchpad/wt-wydajnosc-gen/rust-port/view-model)
+   Compiling tracing v0.1.44
+   Compiling civ-engine v0.1.0 (/tmp/claude-0/s/130721666475/scratchpad/wt-wydajnosc-gen/rust-port/engine)
+    Finished `test` profile [optimized] target(s) in 10m 08s
+     Running tests/suite_guard.rs (/tmp/claude-0/s/130721666475/scratchpad/wt-wydajnosc-gen/.target/debug/build/civ-engine/fa0177dbc716488b/out/suite_guard-fa0177dbc716488b)
+
+running 7 tests
+test guard_accepts_consistent_layout ... ok
+test guard_rejects_stale_group_member ... ok
+test guard_rejects_double_registration ... ok
+test guard_rejects_group_without_cargo_target ... ok
+test guard_rejects_stale_standalone_registration ... ok
+test guard_rejects_unregistered_new_file ... ok
+test real_tree_is_fully_registered ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+rc=0
+### cargo test --locked --test suite_g04 p6_d4_golden_maps
+   Compiling civ-engine v0.1.0 (/tmp/claude-0/s/130721666475/scratchpad/wt-wydajnosc-gen/rust-port/engine)
+    Finished `test` profile [optimized] target(s) in 1m 03s
+     Running tests/suites/g04.rs (/tmp/claude-0/s/130721666475/scratchpad/wt-wydajnosc-gen/.target/debug/build/civ-engine/5e11771f64e663ee/out/suite_g04-5e11771f64e663ee)
+
+running 16 tests
+test p6_d4_golden_maps::p6_d4_76x52_seed_314159 ... ok
+test p6_d4_golden_maps::p6_d4_76x52_seed_4711 ... ok
+test p6_d4_golden_maps::p6_d4_vectors_cover_5_seeds_and_every_world_type_per_size ... ok
+test p6_d4_golden_maps::p6_d4_76x52_seed_17 ... ok
+test p6_d4_golden_maps::p6_d4_76x52_seed_765432 ... ok
+test p6_d4_golden_maps::p6_d4_76x52_seed_86420 ... ok
+test p6_d4_golden_maps_108x74::p6_d4_108x74_seed_17 ... ok
+test p6_d4_golden_maps_108x74::p6_d4_108x74_seed_314159 ... ok
+test p6_d4_golden_maps_108x74::p6_d4_108x74_seed_765432 ... ok
+test p6_d4_golden_maps_108x74::p6_d4_108x74_seed_86420 ... ok
+test p6_d4_golden_maps_108x74::p6_d4_108x74_seed_4711 has been running for over 60 seconds
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_17 has been running for over 60 seconds
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_314159 has been running for over 60 seconds
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_4711 has been running for over 60 seconds
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_314159 ... ok
+test p6_d4_golden_maps_108x74::p6_d4_108x74_seed_4711 ... ok
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_4711 ... ok
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_765432 has been running for over 60 seconds
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_86420 has been running for over 60 seconds
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_86420 ... ok
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_17 ... ok
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_765432 ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 323 filtered out; finished in 555.87s
+
+rc=0
+### cargo test --locked --test suite_g04 p6_d4_genopts_session
+    Finished `test` profile [optimized] target(s) in 0.02s
+     Running tests/suites/g04.rs (/tmp/claude-0/s/130721666475/scratchpad/wt-wydajnosc-gen/.target/debug/build/civ-engine/5e11771f64e663ee/out/suite_g04-5e11771f64e663ee)
+
+running 11 tests
+test p6_d4_genopts_session::civ_and_city_state_counts_map_matches_web ... ok
+test p6_d4_genopts_session::default_settings_map_matches_web_continents_pangea ... ok
+test p6_d4_genopts_session::default_settings_map_matches_web_islands_earth ... ok
+test p6_d4_genopts_session::difficulty_and_village_switch_map_matches_web ... ok
+test p6_d4_genopts_session::save_round_trip_keeps_marker_and_map ... ok
+test p6_d4_genopts_session::session_gen_options_equal_web_do_start_game ... ok
+test p6_d4_genopts_session::untouched_dto_land_percent_follows_world_type ... ok
+test p6_d4_genopts_session::land_fraction_map_matches_web ... ok
+test p6_d4_genopts_session::old_markers_regenerate_the_maps_from_before_the_change ... ok
+test p6_d4_genopts_session::marker_1_save_affected_by_deposit_deletion_keeps_its_map ... ok
+test p6_d4_genopts_session::world_density_map_matches_web ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 328 filtered out; finished in 99.59s
+
+rc=0
+### cargo test --locked --test p6_d4_biome_stats
+   Compiling civ-engine v0.1.0 (/tmp/claude-0/s/130721666475/scratchpad/wt-wydajnosc-gen/rust-port/engine)
+    Finished `test` profile [optimized] target(s) in 1.66s
+     Running tests/p6_d4_biome_stats.rs (/tmp/claude-0/s/130721666475/scratchpad/wt-wydajnosc-gen/.target/debug/build/civ-engine/0b42158a9e417bb2/out/p6_d4_biome_stats-0b42158a9e417bb2)
+
+running 17 tests
+test malenki_kontynenty_23057 ... ok
+test malenki_pangea_23057 ... ok
+test malenki_kontynenty_577721 ... ok
+test malenki_kontynenty_246803 ... ok
+test malenki_pangea_577721 ... ok
+test malenki_pangea_246803 ... ok
+test malenki_wyspy_246803 ... ok
+test malenki_ziemia_23057 ... ok
+test malenki_wyspy_23057 ... ok
+test malenki_ziemia_246803 ... ok
+test malenki_ziemia_577721 ... ok
+test malenki_wyspy_577721 ... ok
+test maly_pangea_91807 ... ok
+test vectors_cover_every_world_type_with_the_wizard_defaults ... ok
+test maly_ziemia_91807 ... ok
+test maly_kontynenty_91807 ... ok
+test maly_wyspy_91807 ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 94.35s
+
+rc=0
+### cargo test --locked --test p6_d4_relief_seeds
+   Compiling civ-engine v0.1.0 (/tmp/claude-0/s/130721666475/scratchpad/wt-wydajnosc-gen/rust-port/engine)
+    Finished `test` profile [optimized] target(s) in 1.27s
+     Running tests/p6_d4_relief_seeds.rs (/tmp/claude-0/s/130721666475/scratchpad/wt-wydajnosc-gen/.target/debug/build/civ-engine/18527bd12415e721/out/p6_d4_relief_seeds-18527bd12415e721)
+
+running 24 tests
+test p6_d4_relief_seed_42_malenki_wyspy_30_land ... ok
+test p6_d4_relief_seed_4242_maly_ziemia_30_land ... ok
+test p6_d4_relief_seed_555001_malenki_wyspy_40_land_relief_high ... ok
+test p6_d4_relief_seeds_vectors_are_pinned_and_cover_the_reported_seeds ... ok
+test p6_d4_relief_seed_1234_standardowy_kontynenty_30_land has been running for over 60 seconds
+test p6_d4_relief_seed_1_standardowy_wyspy_20_land has been running for over 60 seconds
+test p6_d4_relief_seed_808_maly_wyspy_30_land has been running for over 60 seconds
+test p6_d4_relief_sweep_malenki_kontynenty_1548_l80_medium has been running for over 60 seconds
+test p6_d4_relief_seed_808_maly_wyspy_30_land ... ok
+test p6_d4_relief_seed_1_standardowy_wyspy_20_land ... ok
+test p6_d4_relief_sweep_malenki_pangea_2233_l80_low ... ok
+test p6_d4_relief_sweep_malenki_kontynenty_2096_l60_high has been running for over 60 seconds
+test p6_d4_relief_sweep_malenki_wyspy_1274_l40_high ... ok
+test p6_d4_relief_sweep_malenki_wyspy_1822_l30_low ... ok
+test p6_d4_relief_sweep_malenki_ziemia_3055_l20_low ... ok
+test p6_d4_relief_seed_1234_standardowy_kontynenty_30_land ... ok
+test p6_d4_relief_sweep_maly_kontynenty_9220_l20_high ... ok
+test p6_d4_relief_sweep_maly_pangea_8587_l40_high ... ok
+test p6_d4_relief_sweep_maly_kontynenty_6688_l60_high has been running for over 60 seconds
+test p6_d4_relief_sweep_maly_kontynenty_6688_l60_high ... ok
+test p6_d4_relief_sweep_maly_wyspy_5422_l40_high has been running for over 60 seconds
+test p6_d4_relief_sweep_maly_wyspy_5422_l40_high ... ok
+test p6_d4_relief_sweep_maly_wyspy_7110_l20_medium ... ok
+test p6_d4_relief_sweep_maly_wyspy_7954_l80_high ... ok
+test p6_d4_relief_sweep_maly_ziemia_7321_l30_high ... ok
+test rand_exact_stream_1548_matches_the_marker_1_stream_around_call_4917759 ... ok
+test rand_streams_of_seed_1548_agree_before_call_4917759_and_split_at_it ... ok
+test rand_web_stream_1548_matches_the_web_around_call_4917759 ... ok
+test p6_d4_relief_sweep_maly_wyspy_8798_l60_low ... ok
+test p6_d4_relief_sweep_malenki_kontynenty_2096_l60_high ... ok
+test p6_d4_relief_sweep_malenki_kontynenty_1548_l80_medium ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 401.68s
+
+rc=0
+### cargo clippy --locked --all-targets -- -D warnings
+    Checking serde_core v1.0.229
+    Checking once_cell v1.21.4
+    Checking tracing-core v0.1.36
+    Checking zmij v1.0.23
+    Checking memchr v2.8.3
+    Checking pin-project-lite v0.2.17
+    Checking itoa v1.0.19
+    Checking tracing v0.1.44
+    Checking serde v1.0.229
+    Checking serde_json v1.0.154
+    Checking civ-view-model v0.1.0 (/tmp/claude-0/s/130721666475/scratchpad/wt-wydajnosc-gen/rust-port/view-model)
+    Checking civ-engine v0.1.0 (/tmp/claude-0/s/130721666475/scratchpad/wt-wydajnosc-gen/rust-port/engine)
+    Finished `dev` profile [optimized] target(s) in 3m 00s
+rc=0
+GATES_DONE

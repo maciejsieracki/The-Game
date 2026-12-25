@@ -53,3 +53,12 @@ R-PROC-AUTOBOT.md §9. Bez zmian gra/, bez merge do wip, PR, push, parity-v2, de
 
 ## OBIEG
 Operator → Evaluator → Obrona (gdy są zarzuty) → Final Control → push -fc przez kierownika działu → integracja orkiestratora.
+
+## RUNDA 2 (2026-12-25, kierownik działu)
+Rundę 1 przerwał kierownik po raporcie Operatora, przed Evaluatorem: dispatch wskazał złe miejsce na nowy plik. Dołączono wip db5ed1e49; zakres sprawdzaj wobec niego. Praca rundy 1 zostaje, zmieniasz tylko:
+1. Katalog src/domain/mapgen/ jest zarezerwowany dla modułów z planu P6-25 i pilnuje tego test p6_m00_skeleton (mapgen_mod_declares_exactly_doc_modules). Przenieś mapgen/progress.rs do rust-port/engine/src/domain/map_gen_progress.rs, wpis pub mod w src/domain/mod.rs, usuń wpis z mapgen/mod.rs, popraw importy. Bez zmian p6_m00_skeleton.rs i plików planu.
+2. Trafienie w pamięć podręczną map (playable_map_gen.rs FAITHFUL_MAP_CACHE; tego pliku nie zmieniasz): udane CreateSession z odbiorcą, w którym generator nic nie zgłosił, ma dać z mostu (handle_with_progress) jedno zgłoszenie done 100. Test: drugie CreateSession z tymi samymi ustawieniami.
+3. Test dwóch wątków ma używać dwóch mostów (kryterium 4), nie samego generatora.
+4. Opis przy handle_with_progress: odbiorca nie może wywołać mostu ani generatora; ma tylko przekazać zdarzenie dalej.
+Allowlista rozszerzona o: rust-port/engine/src/domain/map_gen_progress.rs i rust-port/engine/src/domain/mod.rs (jeden wpis).
+Bramki z dispatchu oraz PEŁNE suite z p6_m00_skeleton i suite z nowym testem (nie filtry). Trailer commitów z modelem wykonującym pracę jest poprawny.
