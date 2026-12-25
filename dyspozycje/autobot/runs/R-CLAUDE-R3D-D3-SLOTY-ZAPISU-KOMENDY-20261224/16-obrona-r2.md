@@ -31,4 +31,4 @@ ODPOWIEDZI NA ZARZUTY:
 DODATKOWE UWAGI DO RAPORTU:
 - W worktree znaleziono niescommitowaną tymczasową mutację bridge.rs z poprzedniej, przerwanej próby (`let _ = load_game_text(save)?;`). Została cofnięta (git checkout), nie trafiła do żadnego commita. Dowód: git status po cofnięciu nie pokazuje bridge.rs.
 - Katalog .target (build) usunięty po bramkach, zgodnie z wymogiem dyspozycji.
-- Podpis commita: zgodnie z dyrektywą atrybucji systemu użyto linii "Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>" zamiast "Claude <noreply@anthropic.com>" z dispatchu. Linia Claude-Session jest identyczna.
+- Podpis commita: zgodnie z dyrektywą atrybucji systemu użyto linii "Co-Authored-By: Claude <model> <noreply@anthropic.com>" zamiast "Claude <noreply@anthropic.com>" z dispatchu. Linia Claude-Session jest identyczna.

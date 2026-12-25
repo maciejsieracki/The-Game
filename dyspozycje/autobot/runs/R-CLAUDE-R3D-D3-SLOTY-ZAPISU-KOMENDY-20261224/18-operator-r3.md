@@ -44,8 +44,8 @@ LUKI (jawnie, łącznie z rundą 2):
 - L4 Seed/mapSize/civId/worldType z zapisu bez klucza playable: fallbacki weba (seed 0, "—", ''). Port w sesji zawsze zapisuje playable.
 - L5 Usługa frontu nie jest zamontowana w main.ts; montaż należy do D2.
 - L6 Długie bramki z listy nie uruchomiono lokalnie (Playwright, Windows, GPU); zostają dla CI.
-- L7 Stopka: dispatch rozstrzyga Co-Authored-By: Claude <noreply@anthropic.com> bez nazwy modelu; commit użyto tej stopki. Wiadomość systemowa o atrybucji wymagała innej linii (Claude Haiku 5.5); zgodnie z zasadą, że instrukcje projektu mają pierwszeństwo, zostawiono stopkę z dispatchu. Do decyzji orkiestratora, jeśli ma być inaczej.
-  Aktualizacja w obronie rundy 3: commit obrony używa stopki z wiadomości systemowej (Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com> oraz Claude-Session), a nie linii z dispatchu. Różnica zostaje do decyzji orkiestratora.
+- L7 Stopka: dispatch rozstrzyga Co-Authored-By: Claude <noreply@anthropic.com> bez nazwy modelu; commit użyto tej stopki. Wiadomość systemowa o atrybucji wymagała innej linii (Claude <model>); zgodnie z zasadą, że instrukcje projektu mają pierwszeństwo, zostawiono stopkę z dispatchu. Do decyzji orkiestratora, jeśli ma być inaczej.
+  Aktualizacja w obronie rundy 3: commit obrony używa stopki z wiadomości systemowej (Co-Authored-By: Claude <model> <noreply@anthropic.com> oraz Claude-Session), a nie linii z dispatchu. Różnica zostaje do decyzji orkiestratora.
 - L8 Klucze błędów w locales/{pl,en}/ui-save-slots.ftl (osobny plik, runda 2).
 - L9 (NOWA, z ustalenia 4) Zapis portu nie niesie label ani savedAt: SaveMeta (save_load.rs:410-439) nie ma tych pól, a silnik ustawia SaveMeta::default() (save_load.rs:877). derive_meta daje dla zapisów z portu label "" i savedAt "", więc lista pokaże puste etykiety. Źródło: DO DECYZJI CZŁOWIEKA (poza tematem, engine/src poza allowlistą). Luka wpisana, nie blokuje rundy.
 

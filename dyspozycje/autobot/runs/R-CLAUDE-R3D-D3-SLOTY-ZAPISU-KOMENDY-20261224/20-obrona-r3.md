@@ -33,7 +33,7 @@ Brak blokad technicznych.
 Decyzje dla właściciela:
 - D1: wariant (b) kryterium 9 (test guarded z runtime Tauri). Wymaga zależności testowej i zmiany allowlisty. Bez tego kryterium 9 zostaje w wariancie zastępczym (L2).
 - D2: źródło label i savedAt dla zapisów portu (luka L9, zarzut 3). Wymaga decyzji, czy pola ma nieść silnik (rust-port/engine/src/domain/save_load.rs, poza allowlistą D3), czy shell (zmiana kontraktu write_save). Bez tej decyzji lista zapisów portu pokazuje puste etykiety.
-- D3 (informacja, nie blokada): stopka commitu. Commit obrony używa linii z wiadomości systemowej (Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>), a nie linii z dispatchu (Co-Authored-By: Claude <noreply@anthropic.com>). Opisane w L7 raportu 18. Do decyzji orkiestratora.
+- D3 (informacja, nie blokada): stopka commitu. Commit obrony używa linii z wiadomości systemowej (Co-Authored-By: Claude <model> <noreply@anthropic.com>), a nie linii z dispatchu (Co-Authored-By: Claude <noreply@anthropic.com>). Opisane w L7 raportu 18. Do decyzji orkiestratora.
 
 LUKI (jawnie; zestaw z 18-operator-r3.md, bez zmian poza L7 i L9):
 - L1 Autosave z dysku (FSA) nie przeniesiony: autosaves zawsze []. Pin: gra/src/game/fsa-autosave.ts:432.
