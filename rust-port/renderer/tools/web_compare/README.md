@@ -427,7 +427,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 61 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 65 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -1345,7 +1345,7 @@ Rust `draw_order`; the page compares it with the sorted render lists of three.js
 fails the scene. So does a web object without a Rust counterpart (`webOnly`: no
 object with the same renderOrder and sort point within 1e-3): its pairs would drop
 out of the comparison, and the ROIs do not see a drawn object whose sort point is
-wrong. `webOnly` is 0 in all 61 scenes, in medium and in high. Negative tests that
+wrong. `webOnly` is 0 in all 65 scenes, in medium and in high. Negative tests that
 change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
 `_DROP_LABEL`, `_LABEL_SCALE`, `_WRONG_CLOUDS`) set `webOnlyAllowed` in
 `scene.json`, so they fail by their ROIs. `WEB_COMPARE_DROP_INDEX` does not need
@@ -1871,7 +1871,7 @@ high, its MAE rose by 0.02 in medium and 0.01 in high); the MAE of the others fe
 
 ## Battle board (R-CLAUDE-R3D-D1-SCENA-BITWA-TEREN-20261224)
 
-The empty tactical battle (no units). `battle_entry.ts` runs the real
+The empty tactical battle (units: next section). `battle_entry.ts` runs the real
 `BattleScene` of the pin: `new BattleScene(opts)` with two empty armies, with its HTML
 interface in the page. No code of the class is copied or replaced; the page only stands in
 for the browser:
@@ -1985,3 +1985,77 @@ keeps it on in a negative test):
 `brickRed` (city with `mury`: the stone wall in 0x8b3a2a, `siegeWall.ts:1218-1224`) is in
 `SiegeWallOpts`; `battle_siege` compares its colours with the web `buildSiegeWall`. The
 window does not get it yet: `BattleFortDto` has no field for it.
+
+## Battle units (R-CLAUDE-R3D-D1-SCENA-BITWA-JEDNOSTKI-20261225)
+
+The board above with two armies. `battle.rs` names only the type, owner colour, HP, morale
+and ammunition of each unit (`armies`); everything else each side finds by itself:
+
+- web: `new BattleScene(opts)` places and builds the units (`_placeUnits`,
+  `battleScene.ts:5276`, `_placeSiegeDefenders`, `:4442`); morale and ammunition are set on
+  the unit and drawn by `_updateMoraleBar` / `_updateAmmoBar`; a unit with `place` is put
+  there by `_moveDeployUnit`; a step is `_doMove`, a blow `_doMeleeAttack`;
+- Rust: `civ-engine` places the units and gives their turns (`engine_inputs`),
+  `build_battle_scene_with_units_fort` draws them, `BattlePlayback` plays the steps and
+  blows and `billboard_all` turns the bars, all as in the window
+  (`src-tauri/src/gpu3d/battle.rs`: `show`, `play`, `drawn`).
+
+**One moment.** The orders start at whole frames of 16 ms and both sides stop at `now` of
+the scene: the page feeds the class loop frame by frame through its own clock, Rust calls
+`play_until` for the same frames. No random number touches the picture: the battle does not
+start by itself, and the hit roll (`Math.random`, `:8960`) falls 150 ms into a blow, after
+`now`. The other calls are sound.
+
+| scene | shows |
+|---|---|
+| `battle_units` | 12 units of 12 types, both sides, bars from full to 5 %, a shooter without ammunition, a commander (the web draws no mark on it) |
+| `battle_units_siege` | the wall of `battle_siege`: defenders on the walk and behind it, ram, archer and swordsman in front |
+| `battle_units_move` | hills, 592 ms: steps 32-160 ms old, onto a hill, from hill to hill and on the flat, one unit turned to the side |
+| `battle_units_attack` | 864 ms, the player defends: blows 48, 112 and 144 ms old, going out and coming back |
+
+Before the picture the page compares every unit: cell, position, turn, scale, matrices of
+the model and the bars, width, place, visibility and colour of the three bars, and the side
+colour, at most 1e-6 (measured: 7e-18); and, as on the empty board, every drawn object, now
+also with the hash of its vertices, metalness, roughness, emissive colour, side and flags.
+11 041 - 12 614 objects are equal.
+
+MAE / BAD% / SSIM:
+
+| scene | medium, frame | worst unit ROI | high, frame | worst unit ROI |
+|---|---|---|---|---|
+| `battle_units` | 0.34 / 0.11 / 0.9924 | bars@16 4.63 / 9.97 / 0.9477 | 0.21 / 0.10 / 0.9936 | bars@16 4.58 / 9.76 / 0.9480 |
+| `battle_units_siege` | 0.28 / 0.06 / 0.9942 | bars@13 4.37 / 8.47 / 0.9584 | 0.13 / 0.05 / 0.9960 | bars@13 4.22 / 8.12 / 0.9599 |
+| `battle_units_move` | 0.26 / 0.06 / 0.9941 | bars@22 3.68 / 5.28 / 0.9240 | 0.14 / 0.06 / 0.9957 | bars@23 4.12 / 9.46 / 0.9331 |
+| `battle_units_attack` | 0.27 / 0.04 / 0.9935 | bars@22 3.77 / 4.69 / 0.9327 | 0.12 / 0.04 / 0.9957 | bars@21 3.00 / 5.86 / 0.9668 |
+
+ROIs: `unit@<id>` (model), `bars@<id>` (frame and three bars) and `flag@<id>` of every unit
+whose part is whole in the frame. A bar is about 2.5 px high, so the differences there are
+its slanted edges; they are the narrowest margin (BAD% 9.97 of 12).
+
+Negative tests (Rust frame only), ROIs that fail and the lowest SSIM among them, medium /
+high the same number of ROIs:
+
+| test | `battle_units` | `_siege` | `_move` | `_attack` |
+|---|---|---|---|---|
+| `WEB_COMPARE_DROP_LABEL=unit@<id>` | 21: 0.62, 16: 0.40 | 11: 0.44, 25: 0.53 | | |
+| `=hp@22`, `=flag@25`, `=frame@11` | 0.84, 0.63, 0.82 | | | |
+| `WEB_COMPARE_BATTLE=wrong-side` | 25 (flag MAE 30-39) | 11 | 14 | 14 |
+| `=wrong-facing` | 26, 0.21 | 12, 0.28 | 16, 0.38 | 15, 0.45 |
+| `=flat-bars` (not turned to the camera) | 32 | 14 | 17 | 15 |
+| `=other-moment` (48 ms earlier) | | | 16, 0.13 | 12, below 0 |
+| `=wrong-hp` (0.4 of the bar) | 11, 0.83 | 4, 0.86 | | |
+| `=wrong-morale` (0.4 of the bar) | 11, 0.80 | | | |
+| `=wrong-ammo` (the rest for the fill) | 6, 0.83 | | | |
+| `=wrong-owner` | 1, 0.89 | | | |
+
+What the picture does not catch well, the data comparison does (`WEB_COMPARE_BATTLE_DATA=1`:
+all of them fail there):
+
+- the owner colour of the models: it is a small part of a figure and only one ROI fails, by
+  a hair (0.8882 of 0.90); `objects` fails;
+- a small error of a bar: 0.4 of the ammunition bar fails by a hair too, less passes;
+  `units` compares the width to 1e-6.
+
+Not here: death, damage, projectiles, engines, orders and selection have their own topics.
+The web takes a dead unit away at once (`_startFade` -> `_removeUnitFromScene`, `:9910`);
+nothing fills `fadingUnits`, so `_tickFades` never dims anything.
