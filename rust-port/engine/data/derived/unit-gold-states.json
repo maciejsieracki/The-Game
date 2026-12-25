@@ -1,9 +1,9 @@
 {
   "meta": {
     "status": "BOOTSTRAP: wartości startowe rozwinięte z reguł weba. Źródłem prawdy do ręcznego balansu jest TA tabela (edytuj liczby, nie mnożniki). Tabela NIE jest porównywana ze wzorem przy buildzie.",
-    "zrodlo": "gra/data/units.json, miasto-params.json, civ-matrix.json",
+    "zrodlo": "gra/data/units.json @ 07d2fbd72 (= rust-port/engine/data/units.json bajt-w-bajt, REPIN-DATA-JEDNOSTKI D6 R1); generator uruchomiony na danych pinu 07d2fbd72",
     "regula_weba": "production.ts:255-289 unitCostFromDef; production.ts:535-551 unitMoneyCost; production.ts:565-577 civRecruitmentDiscount; unit-cost-tempo.ts:19-39; difficulty-cost.ts:64-82",
-    "pin_web": "edb8fb56",
+    "pin_web": "07d2fbd72",
     "wygenerowano": "R-RUSTPORT-P3-19-FLATTEN-MULTIPLIERS-Q1 runda 4, generator: gen-round4.mjs",
     "uwaga": "Oś (b): pace x tryb x zniżka rekrutacji (walka_koszt_rekrutacji_proc)."
   },
@@ -1337,375 +1337,375 @@
     },
     {
       "jednostka": "Rydwan (woły)",
-      "epoka": "Brąz",
-      "koszt_przed_tempem": 30,
+      "epoka": "Kamień",
+      "koszt_przed_tempem": 15,
       "wartosci": [
         {
           "pace": "niski",
           "tryb": "normalny",
           "znizka_rekrutacji": 0,
-          "pieniadz": 30
+          "pieniadz": 15
         },
         {
           "pace": "niski",
           "tryb": "normalny",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 27
+          "pieniadz": 13
         },
         {
           "pace": "niski",
           "tryb": "latwy_gracz",
           "znizka_rekrutacji": 0,
-          "pieniadz": 30
+          "pieniadz": 15
         },
         {
           "pace": "niski",
           "tryb": "latwy_gracz",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 27
+          "pieniadz": 13
         },
         {
           "pace": "niski",
           "tryb": "latwy_ai",
-          "znizka_rekrutacji": 0,
-          "pieniadz": 60
-        },
-        {
-          "pace": "niski",
-          "tryb": "latwy_ai",
-          "znizka_rekrutacji": 0.1,
-          "pieniadz": 54
-        },
-        {
-          "pace": "niski",
-          "tryb": "trudny_gracz",
-          "znizka_rekrutacji": 0,
-          "pieniadz": 60
-        },
-        {
-          "pace": "niski",
-          "tryb": "trudny_gracz",
-          "znizka_rekrutacji": 0.1,
-          "pieniadz": 54
-        },
-        {
-          "pace": "niski",
-          "tryb": "trudny_ai",
           "znizka_rekrutacji": 0,
           "pieniadz": 30
         },
         {
           "pace": "niski",
+          "tryb": "latwy_ai",
+          "znizka_rekrutacji": 0.1,
+          "pieniadz": 26
+        },
+        {
+          "pace": "niski",
+          "tryb": "trudny_gracz",
+          "znizka_rekrutacji": 0,
+          "pieniadz": 30
+        },
+        {
+          "pace": "niski",
+          "tryb": "trudny_gracz",
+          "znizka_rekrutacji": 0.1,
+          "pieniadz": 26
+        },
+        {
+          "pace": "niski",
+          "tryb": "trudny_ai",
+          "znizka_rekrutacji": 0,
+          "pieniadz": 15
+        },
+        {
+          "pace": "niski",
           "tryb": "trudny_ai",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 27
+          "pieniadz": 13
         },
         {
           "pace": "normalny",
           "tryb": "normalny",
+          "znizka_rekrutacji": 0,
+          "pieniadz": 30
+        },
+        {
+          "pace": "normalny",
+          "tryb": "normalny",
+          "znizka_rekrutacji": 0.1,
+          "pieniadz": 26
+        },
+        {
+          "pace": "normalny",
+          "tryb": "latwy_gracz",
+          "znizka_rekrutacji": 0,
+          "pieniadz": 30
+        },
+        {
+          "pace": "normalny",
+          "tryb": "latwy_gracz",
+          "znizka_rekrutacji": 0.1,
+          "pieniadz": 26
+        },
+        {
+          "pace": "normalny",
+          "tryb": "latwy_ai",
           "znizka_rekrutacji": 0,
           "pieniadz": 60
         },
         {
           "pace": "normalny",
-          "tryb": "normalny",
+          "tryb": "latwy_ai",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 54
+          "pieniadz": 52
         },
         {
           "pace": "normalny",
-          "tryb": "latwy_gracz",
+          "tryb": "trudny_gracz",
           "znizka_rekrutacji": 0,
           "pieniadz": 60
         },
         {
           "pace": "normalny",
+          "tryb": "trudny_gracz",
+          "znizka_rekrutacji": 0.1,
+          "pieniadz": 52
+        },
+        {
+          "pace": "normalny",
+          "tryb": "trudny_ai",
+          "znizka_rekrutacji": 0,
+          "pieniadz": 30
+        },
+        {
+          "pace": "normalny",
+          "tryb": "trudny_ai",
+          "znizka_rekrutacji": 0.1,
+          "pieniadz": 26
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "normalny",
+          "znizka_rekrutacji": 0,
+          "pieniadz": 60
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "normalny",
+          "znizka_rekrutacji": 0.1,
+          "pieniadz": 52
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "latwy_gracz",
+          "znizka_rekrutacji": 0,
+          "pieniadz": 60
+        },
+        {
+          "pace": "wysoki",
           "tryb": "latwy_gracz",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 54
+          "pieniadz": 52
         },
         {
-          "pace": "normalny",
+          "pace": "wysoki",
           "tryb": "latwy_ai",
           "znizka_rekrutacji": 0,
           "pieniadz": 120
         },
         {
-          "pace": "normalny",
+          "pace": "wysoki",
           "tryb": "latwy_ai",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 108
+          "pieniadz": 104
         },
         {
-          "pace": "normalny",
+          "pace": "wysoki",
           "tryb": "trudny_gracz",
           "znizka_rekrutacji": 0,
           "pieniadz": 120
         },
         {
-          "pace": "normalny",
+          "pace": "wysoki",
           "tryb": "trudny_gracz",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 108
+          "pieniadz": 104
         },
         {
-          "pace": "normalny",
+          "pace": "wysoki",
           "tryb": "trudny_ai",
           "znizka_rekrutacji": 0,
           "pieniadz": 60
         },
         {
-          "pace": "normalny",
-          "tryb": "trudny_ai",
-          "znizka_rekrutacji": 0.1,
-          "pieniadz": 54
-        },
-        {
-          "pace": "wysoki",
-          "tryb": "normalny",
-          "znizka_rekrutacji": 0,
-          "pieniadz": 120
-        },
-        {
-          "pace": "wysoki",
-          "tryb": "normalny",
-          "znizka_rekrutacji": 0.1,
-          "pieniadz": 108
-        },
-        {
-          "pace": "wysoki",
-          "tryb": "latwy_gracz",
-          "znizka_rekrutacji": 0,
-          "pieniadz": 120
-        },
-        {
-          "pace": "wysoki",
-          "tryb": "latwy_gracz",
-          "znizka_rekrutacji": 0.1,
-          "pieniadz": 108
-        },
-        {
-          "pace": "wysoki",
-          "tryb": "latwy_ai",
-          "znizka_rekrutacji": 0,
-          "pieniadz": 240
-        },
-        {
-          "pace": "wysoki",
-          "tryb": "latwy_ai",
-          "znizka_rekrutacji": 0.1,
-          "pieniadz": 216
-        },
-        {
-          "pace": "wysoki",
-          "tryb": "trudny_gracz",
-          "znizka_rekrutacji": 0,
-          "pieniadz": 240
-        },
-        {
-          "pace": "wysoki",
-          "tryb": "trudny_gracz",
-          "znizka_rekrutacji": 0.1,
-          "pieniadz": 216
-        },
-        {
-          "pace": "wysoki",
-          "tryb": "trudny_ai",
-          "znizka_rekrutacji": 0,
-          "pieniadz": 120
-        },
-        {
           "pace": "wysoki",
           "tryb": "trudny_ai",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 108
+          "pieniadz": 52
         }
       ]
     },
     {
       "jednostka": "Konnica",
-      "epoka": "Brąz",
-      "koszt_przed_tempem": 22,
+      "epoka": "Żelazo",
+      "koszt_przed_tempem": 44,
       "wartosci": [
         {
           "pace": "niski",
           "tryb": "normalny",
           "znizka_rekrutacji": 0,
-          "pieniadz": 22
+          "pieniadz": 44
         },
         {
           "pace": "niski",
           "tryb": "normalny",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 19
+          "pieniadz": 39
         },
         {
           "pace": "niski",
           "tryb": "latwy_gracz",
           "znizka_rekrutacji": 0,
-          "pieniadz": 22
+          "pieniadz": 44
         },
         {
           "pace": "niski",
           "tryb": "latwy_gracz",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 19
+          "pieniadz": 39
         },
         {
           "pace": "niski",
           "tryb": "latwy_ai",
           "znizka_rekrutacji": 0,
-          "pieniadz": 44
+          "pieniadz": 88
         },
         {
           "pace": "niski",
           "tryb": "latwy_ai",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 38
+          "pieniadz": 78
         },
         {
           "pace": "niski",
           "tryb": "trudny_gracz",
           "znizka_rekrutacji": 0,
-          "pieniadz": 44
+          "pieniadz": 88
         },
         {
           "pace": "niski",
           "tryb": "trudny_gracz",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 38
+          "pieniadz": 78
         },
         {
           "pace": "niski",
           "tryb": "trudny_ai",
           "znizka_rekrutacji": 0,
-          "pieniadz": 22
+          "pieniadz": 44
         },
         {
           "pace": "niski",
           "tryb": "trudny_ai",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 19
+          "pieniadz": 39
         },
         {
           "pace": "normalny",
           "tryb": "normalny",
           "znizka_rekrutacji": 0,
-          "pieniadz": 44
+          "pieniadz": 88
         },
         {
           "pace": "normalny",
           "tryb": "normalny",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 38
+          "pieniadz": 78
         },
         {
           "pace": "normalny",
           "tryb": "latwy_gracz",
           "znizka_rekrutacji": 0,
-          "pieniadz": 44
+          "pieniadz": 88
         },
         {
           "pace": "normalny",
           "tryb": "latwy_gracz",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 38
+          "pieniadz": 78
         },
         {
           "pace": "normalny",
-          "tryb": "latwy_ai",
-          "znizka_rekrutacji": 0,
-          "pieniadz": 88
-        },
-        {
-          "pace": "normalny",
-          "tryb": "latwy_ai",
-          "znizka_rekrutacji": 0.1,
-          "pieniadz": 76
-        },
-        {
-          "pace": "normalny",
-          "tryb": "trudny_gracz",
-          "znizka_rekrutacji": 0,
-          "pieniadz": 88
-        },
-        {
-          "pace": "normalny",
-          "tryb": "trudny_gracz",
-          "znizka_rekrutacji": 0.1,
-          "pieniadz": 76
-        },
-        {
-          "pace": "normalny",
-          "tryb": "trudny_ai",
-          "znizka_rekrutacji": 0,
-          "pieniadz": 44
-        },
-        {
-          "pace": "normalny",
-          "tryb": "trudny_ai",
-          "znizka_rekrutacji": 0.1,
-          "pieniadz": 38
-        },
-        {
-          "pace": "wysoki",
-          "tryb": "normalny",
-          "znizka_rekrutacji": 0,
-          "pieniadz": 88
-        },
-        {
-          "pace": "wysoki",
-          "tryb": "normalny",
-          "znizka_rekrutacji": 0.1,
-          "pieniadz": 76
-        },
-        {
-          "pace": "wysoki",
-          "tryb": "latwy_gracz",
-          "znizka_rekrutacji": 0,
-          "pieniadz": 88
-        },
-        {
-          "pace": "wysoki",
-          "tryb": "latwy_gracz",
-          "znizka_rekrutacji": 0.1,
-          "pieniadz": 76
-        },
-        {
-          "pace": "wysoki",
           "tryb": "latwy_ai",
           "znizka_rekrutacji": 0,
           "pieniadz": 176
         },
         {
-          "pace": "wysoki",
+          "pace": "normalny",
           "tryb": "latwy_ai",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 152
+          "pieniadz": 156
         },
         {
-          "pace": "wysoki",
+          "pace": "normalny",
           "tryb": "trudny_gracz",
           "znizka_rekrutacji": 0,
           "pieniadz": 176
         },
         {
-          "pace": "wysoki",
+          "pace": "normalny",
           "tryb": "trudny_gracz",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 152
+          "pieniadz": 156
         },
         {
-          "pace": "wysoki",
+          "pace": "normalny",
           "tryb": "trudny_ai",
           "znizka_rekrutacji": 0,
           "pieniadz": 88
         },
         {
+          "pace": "normalny",
+          "tryb": "trudny_ai",
+          "znizka_rekrutacji": 0.1,
+          "pieniadz": 78
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "normalny",
+          "znizka_rekrutacji": 0,
+          "pieniadz": 176
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "normalny",
+          "znizka_rekrutacji": 0.1,
+          "pieniadz": 156
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "latwy_gracz",
+          "znizka_rekrutacji": 0,
+          "pieniadz": 176
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "latwy_gracz",
+          "znizka_rekrutacji": 0.1,
+          "pieniadz": 156
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "latwy_ai",
+          "znizka_rekrutacji": 0,
+          "pieniadz": 352
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "latwy_ai",
+          "znizka_rekrutacji": 0.1,
+          "pieniadz": 312
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "trudny_gracz",
+          "znizka_rekrutacji": 0,
+          "pieniadz": 352
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "trudny_gracz",
+          "znizka_rekrutacji": 0.1,
+          "pieniadz": 312
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "trudny_ai",
+          "znizka_rekrutacji": 0,
+          "pieniadz": 176
+        },
+        {
           "pace": "wysoki",
           "tryb": "trudny_ai",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 76
+          "pieniadz": 156
         }
       ]
     },
@@ -2646,188 +2646,188 @@
     },
     {
       "jednostka": "Jeździec chiński",
-      "epoka": "Brąz",
-      "koszt_przed_tempem": 28,
+      "epoka": "Żelazo",
+      "koszt_przed_tempem": 56,
       "wartosci": [
         {
           "pace": "niski",
           "tryb": "normalny",
           "znizka_rekrutacji": 0,
-          "pieniadz": 28
+          "pieniadz": 56
         },
         {
           "pace": "niski",
           "tryb": "normalny",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 25
+          "pieniadz": 50
         },
         {
           "pace": "niski",
           "tryb": "latwy_gracz",
           "znizka_rekrutacji": 0,
-          "pieniadz": 28
+          "pieniadz": 56
         },
         {
           "pace": "niski",
           "tryb": "latwy_gracz",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 25
+          "pieniadz": 50
         },
         {
           "pace": "niski",
           "tryb": "latwy_ai",
           "znizka_rekrutacji": 0,
-          "pieniadz": 56
+          "pieniadz": 112
         },
         {
           "pace": "niski",
           "tryb": "latwy_ai",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 50
+          "pieniadz": 100
         },
         {
           "pace": "niski",
           "tryb": "trudny_gracz",
           "znizka_rekrutacji": 0,
-          "pieniadz": 56
+          "pieniadz": 112
         },
         {
           "pace": "niski",
           "tryb": "trudny_gracz",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 50
+          "pieniadz": 100
         },
         {
           "pace": "niski",
           "tryb": "trudny_ai",
           "znizka_rekrutacji": 0,
-          "pieniadz": 28
+          "pieniadz": 56
         },
         {
           "pace": "niski",
           "tryb": "trudny_ai",
           "znizka_rekrutacji": 0.1,
-          "pieniadz": 25
-        },
-        {
-          "pace": "normalny",
-          "tryb": "normalny",
-          "znizka_rekrutacji": 0,
-          "pieniadz": 56
-        },
-        {
-          "pace": "normalny",
-          "tryb": "normalny",
-          "znizka_rekrutacji": 0.1,
           "pieniadz": 50
         },
         {
           "pace": "normalny",
-          "tryb": "latwy_gracz",
-          "znizka_rekrutacji": 0,
-          "pieniadz": 56
-        },
-        {
-          "pace": "normalny",
-          "tryb": "latwy_gracz",
-          "znizka_rekrutacji": 0.1,
-          "pieniadz": 50
-        },
-        {
-          "pace": "normalny",
-          "tryb": "latwy_ai",
-          "znizka_rekrutacji": 0,
-          "pieniadz": 112
-        },
-        {
-          "pace": "normalny",
-          "tryb": "latwy_ai",
-          "znizka_rekrutacji": 0.1,
-          "pieniadz": 100
-        },
-        {
-          "pace": "normalny",
-          "tryb": "trudny_gracz",
-          "znizka_rekrutacji": 0,
-          "pieniadz": 112
-        },
-        {
-          "pace": "normalny",
-          "tryb": "trudny_gracz",
-          "znizka_rekrutacji": 0.1,
-          "pieniadz": 100
-        },
-        {
-          "pace": "normalny",
-          "tryb": "trudny_ai",
-          "znizka_rekrutacji": 0,
-          "pieniadz": 56
-        },
-        {
-          "pace": "normalny",
-          "tryb": "trudny_ai",
-          "znizka_rekrutacji": 0.1,
-          "pieniadz": 50
-        },
-        {
-          "pace": "wysoki",
           "tryb": "normalny",
           "znizka_rekrutacji": 0,
           "pieniadz": 112
         },
         {
-          "pace": "wysoki",
+          "pace": "normalny",
           "tryb": "normalny",
           "znizka_rekrutacji": 0.1,
           "pieniadz": 100
         },
         {
-          "pace": "wysoki",
+          "pace": "normalny",
           "tryb": "latwy_gracz",
           "znizka_rekrutacji": 0,
           "pieniadz": 112
         },
         {
-          "pace": "wysoki",
+          "pace": "normalny",
           "tryb": "latwy_gracz",
           "znizka_rekrutacji": 0.1,
           "pieniadz": 100
         },
         {
-          "pace": "wysoki",
+          "pace": "normalny",
           "tryb": "latwy_ai",
           "znizka_rekrutacji": 0,
           "pieniadz": 224
         },
         {
-          "pace": "wysoki",
+          "pace": "normalny",
           "tryb": "latwy_ai",
           "znizka_rekrutacji": 0.1,
           "pieniadz": 200
         },
         {
-          "pace": "wysoki",
+          "pace": "normalny",
           "tryb": "trudny_gracz",
           "znizka_rekrutacji": 0,
           "pieniadz": 224
         },
         {
-          "pace": "wysoki",
+          "pace": "normalny",
           "tryb": "trudny_gracz",
           "znizka_rekrutacji": 0.1,
           "pieniadz": 200
         },
         {
-          "pace": "wysoki",
+          "pace": "normalny",
           "tryb": "trudny_ai",
           "znizka_rekrutacji": 0,
           "pieniadz": 112
         },
         {
-          "pace": "wysoki",
+          "pace": "normalny",
           "tryb": "trudny_ai",
           "znizka_rekrutacji": 0.1,
           "pieniadz": 100
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "normalny",
+          "znizka_rekrutacji": 0,
+          "pieniadz": 224
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "normalny",
+          "znizka_rekrutacji": 0.1,
+          "pieniadz": 200
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "latwy_gracz",
+          "znizka_rekrutacji": 0,
+          "pieniadz": 224
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "latwy_gracz",
+          "znizka_rekrutacji": 0.1,
+          "pieniadz": 200
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "latwy_ai",
+          "znizka_rekrutacji": 0,
+          "pieniadz": 448
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "latwy_ai",
+          "znizka_rekrutacji": 0.1,
+          "pieniadz": 400
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "trudny_gracz",
+          "znizka_rekrutacji": 0,
+          "pieniadz": 448
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "trudny_gracz",
+          "znizka_rekrutacji": 0.1,
+          "pieniadz": 400
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "trudny_ai",
+          "znizka_rekrutacji": 0,
+          "pieniadz": 224
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "trudny_ai",
+          "znizka_rekrutacji": 0.1,
+          "pieniadz": 200
         }
       ]
     },
