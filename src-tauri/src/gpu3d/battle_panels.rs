@@ -13,16 +13,30 @@
 //! The panels are there from the start of the fight (`:7884`; a storm in this
 //! window has no deployment) to its end, where the end screen covers them
 //! (`_setBattleChromeForEndScreen`, `:10631`, `:10672`).
+//!
+//! The panel "Tempo + minimap" (R-CLAUDE-R3D-D2-BITWA-MINIMAPA-TEMPO-20261224;
+//! web `_buildMinimapOverlay`, `:11756`) lives as long, also without a wall.
+//! The web draws the minimap in every frame after the camera has moved (`:9287`)
+//! from the field as it stands ([`BattlePanels::look`]); the page hears only of
+//! changes. What the player does there comes through [`PanelInbox`] and goes to
+//! the pause, the speed and the camera of the keys and the mouse
+//! ([`super::siege_lead`]).
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use civ_client::{SiegeBattlePayload, SiegeBattlePhaseDto};
 use civ_engine::domain::battle_setup::WALL_TILE_HP;
+use civ_renderer::battle::clock::SPEED_STEPS;
+use civ_renderer::battle::field::{TerrainGrid, BF_COLS, BF_ROWS};
+use civ_renderer::battle::view::{BattleView, Canvas};
 use civ_view_model::battle::{BattleActionKindDto, BattleSide};
 use civ_view_model::UnitId;
 use serde::Serialize;
 use serde_json::{json, Value};
 
+use super::battle::ActiveBattle;
+use super::panel_window::PanelInput;
 use super::siege_end::setup_unit;
 
 /// Web `breachLabel` (`:7846-7848`); the text is in `battle-panels.ftl`.
@@ -142,21 +156,134 @@ impl Siege {
     }
 }
 
+/// The row "Tempo" (`_syncTempoPanelHighlight`, `:11883`).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Tempo {
+    pub paused: bool,
+    pub speed_idx: usize,
+    /// `SPEED_STEPS.length - 1`.
+    pub speed_max: usize,
+    pub speed_mul: f64,
+}
+
+/// The tiles of the minimap, one digit (`BTerrain`) each, row by row.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Field {
+    pub cols: i32,
+    pub rows: i32,
+    pub terrain: Arc<str>,
+}
+
+/// A unit of the minimap: column, row, on the side of the player.
+pub type MapUnit = (i32, i32, bool);
+
+/// `BattleMinimapViewport`: tiles in the picture.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Viewport {
+    pub col_min: i64,
+    pub row_min: i64,
+    pub col_max: i64,
+    pub row_max: i64,
+}
+
+/// Everything the page draws.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Panels {
+    /// `None` = no wall, no side panels (`siegeWallCol < 0`).
+    pub siege: Option<SiegeHud>,
+    /// [`ActiveBattle::id`], given back with each input.
+    pub battle: u64,
+    pub tempo: Tempo,
+    pub field: Field,
+    pub units: Vec<MapUnit>,
+    pub viewport: Viewport,
+}
+
 /// The panels as the page gets them ([`super::panel_window::State::panels`]).
 #[must_use]
-pub fn for_page(siege: &SiegeHud) -> Value {
-    json!({ "siege": siege })
+pub fn for_page(panels: &Panels) -> Value {
+    json!(panels)
+}
+
+/// Inputs of the panels on the way to the render thread. Only the battle whose
+/// panels are shown takes them.
+#[derive(Debug, Clone, Default)]
+pub struct PanelInbox(Arc<Mutex<Waiting>>);
+
+#[derive(Debug, Default)]
+struct Waiting {
+    /// The battle with panels.
+    battle: Option<u64>,
+    inputs: Vec<PanelInput>,
+}
+
+impl PanelInbox {
+    fn lock(&self) -> MutexGuard<'_, Waiting> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Takes one input of the battle `battle`.
+    ///
+    /// # Errors
+    ///
+    /// The battle is over, or the field has no such tile.
+    pub fn accept(&self, battle: u64, input: PanelInput) -> Result<(), String> {
+        let mut waiting = self.lock();
+        if waiting.battle != Some(battle) {
+            return Err(format!("battle {battle} is over"));
+        }
+        if let PanelInput::Go { col, row } = input {
+            let inside = |at: u32, n: i32| i64::from(at) < i64::from(n);
+            if !inside(col, BF_COLS) || !inside(row, BF_ROWS) {
+                return Err(format!("no tile ({col}, {row})"));
+            }
+        }
+        waiting.inputs.push(input);
+        Ok(())
+    }
+
+    /// The panels of `battle` are shown; `None` = none are.
+    fn open(&self, battle: Option<u64>) {
+        let mut waiting = self.lock();
+        if waiting.battle != battle {
+            *waiting = Waiting {
+                battle,
+                inputs: Vec::new(),
+            };
+        }
+    }
+
+    /// The inputs since the last call.
+    pub fn take(&self) -> Vec<PanelInput> {
+        std::mem::take(&mut self.lock().inputs)
+    }
 }
 
 /// The panels of the battle the window runs.
 #[derive(Debug, Default)]
 pub struct BattlePanels {
+    /// The fight goes on.
+    fight: bool,
     siege: Option<Siege>,
-    now: Option<SiegeHud>,
-    told: Option<SiegeHud>,
+    hud: Option<SiegeHud>,
+    /// The tiles last read and the text made of them.
+    field: Option<(Vec<u8>, Field)>,
+    now: Option<Panels>,
+    told: Option<Panels>,
+    inbox: PanelInbox,
 }
 
 impl BattlePanels {
+    #[must_use]
+    pub fn new(inbox: PanelInbox) -> Self {
+        Self {
+            inbox,
+            ..Self::default()
+        }
+    }
+
     /// Reads one answer of the engine; `city_name` is asked at the start.
     pub fn note(
         &mut self,
@@ -165,6 +292,7 @@ impl BattlePanels {
     ) {
         if let Some(setup) = &battle.setup {
             self.close();
+            self.fight = true;
             let tiles = battle.frame.iter().flat_map(|f| &f.wall.tile_hp);
             let tiles: BTreeMap<_, _> = tiles.map(|t| (t.row, t.hp)).collect();
             let side = |side: BattleSide| setup.units.iter().filter(move |u| u.side == side);
@@ -186,18 +314,17 @@ impl BattlePanels {
                 wall_hit: false,
                 round_no: 0,
             };
-            // No wall, no panels (`siegeWallCol < 0`).
+            // No wall, no side panels (`siegeWallCol < 0`).
             if setup.siege {
-                self.now = Some(siege.count(false));
+                self.hud = Some(siege.count(false));
                 self.siege = Some(siege);
             }
         }
-        let Some(siege) = &mut self.siege else {
-            return;
-        };
-        for action in &battle.actions {
-            if siege.act(&action.action) {
-                self.now = Some(siege.count(true));
+        if let Some(siege) = &mut self.siege {
+            for action in &battle.actions {
+                if siege.act(&action.action) {
+                    self.hud = Some(siege.count(true));
+                }
             }
         }
         if battle.phase != SiegeBattlePhaseDto::Running {
@@ -207,16 +334,80 @@ impl BattlePanels {
 
     /// No battle, or its end screen.
     pub fn close(&mut self) {
+        self.fight = false;
         self.siege = None;
+        self.hud = None;
         self.now = None;
+        self.inbox.open(None);
+    }
+
+    /// The battle as this frame shows it on `canvas`, after its camera has
+    /// moved (`_drawMinimap`, `:9287`).
+    pub fn look(&mut self, battle: Option<&ActiveBattle>, canvas: &Canvas) {
+        let Some(battle) = battle.filter(|_| self.fight) else {
+            return;
+        };
+        self.inbox.open(Some(battle.id));
+        let scene = &battle.scene;
+        // `_collectMinimapData` (`:11917`); a dead unit is `removed` here.
+        let units = scene.atk.iter().chain(&scene.def).filter(|u| !u.removed);
+        let units = units.map(|u| (u.col, u.row, u.spawn.side == scene.player_side));
+        // A tile changes only when a wall or the gate falls.
+        let grid = &scene.field.grid;
+        let same = |(tiles, _): &&(Vec<u8>, Field)| *tiles == grid.tiles;
+        let field = match self.field.as_ref().filter(same) {
+            Some((_, field)) => field.clone(),
+            None => {
+                let new = field(grid);
+                self.field = Some((grid.tiles.clone(), new.clone()));
+                new
+            }
+        };
+        self.now = Some(Panels {
+            siege: self.hud.clone(),
+            battle: battle.id,
+            tempo: Tempo {
+                paused: battle.clock.paused(),
+                speed_idx: battle.clock.speed_idx(),
+                speed_max: SPEED_STEPS.len() - 1,
+                speed_mul: battle.clock.speed_mul(),
+            },
+            field,
+            units: units.collect(),
+            viewport: viewport(battle, canvas),
+        });
     }
 
     /// The panels to show, once after each change; `Some(None)` = none.
-    pub fn take_change(&mut self) -> Option<Option<SiegeHud>> {
+    pub fn take_change(&mut self) -> Option<Option<Panels>> {
         if self.now == self.told {
             return None;
         }
         self.told.clone_from(&self.now);
         Some(self.now.clone())
+    }
+}
+
+/// The tiles for the page. `BTerrain` has the values 0-7.
+fn field(grid: &TerrainGrid) -> Field {
+    let digits = grid.tiles.iter().map(|t| char::from(b'0' + t.min(&9)));
+    Field {
+        cols: grid.cols,
+        rows: grid.rows,
+        terrain: digits.collect::<String>().into(),
+    }
+}
+
+fn viewport(battle: &ActiveBattle, canvas: &Canvas) -> Viewport {
+    let camera = BattleView::new(battle.scene.field.camera, (0.0, 0.0));
+    let v = camera.minimap_viewport(canvas);
+    // Whole numbers of tiles.
+    #[allow(clippy::cast_possible_truncation)]
+    let whole = |v: f64| v as i64;
+    Viewport {
+        col_min: whole(v.col_min),
+        row_min: whole(v.row_min),
+        col_max: whole(v.col_max),
+        row_max: whole(v.row_max),
     }
 }

@@ -320,8 +320,8 @@ fn create_and_spawn<R: Runtime>(
         }
     });
     let to_main = Box::new(move |event: state_event::MainEvent| {
-        if let state_event::MainEvent::BattlePanels(siege) = event {
-            let panels = siege.map(|siege| battle_panels::for_page(&siege));
+        if let state_event::MainEvent::BattlePanels(panels) = event {
+            let panels = panels.map(|panels| battle_panels::for_page(&panels));
             panel_window::update(&app, panels, stored_language(&app));
             return true;
         }
@@ -746,8 +746,11 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
     // Pointer, wheel and keys: Tauri has no such window events (they belong
     // to the webview), so they arrive through the command `gpu3d_input`
     // ([`accept_input`], sender-checked).
+    let panels = siege.panels().clone();
     app.manage(siege);
-    app.manage(panel_window::PanelWindow::default());
+    app.manage(panel_window::PanelWindow::new(move |battle, input| {
+        panels.accept(battle, input)
+    }));
     app.manage(Gpu3dHandle {
         tx: Mutex::new(tx.clone()),
         join: Mutex::new(join),
