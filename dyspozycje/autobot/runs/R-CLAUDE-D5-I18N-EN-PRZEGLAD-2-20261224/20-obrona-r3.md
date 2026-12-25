@@ -68,7 +68,8 @@ DEPLOY/PUSH: NIE WYKONANO
 
 **4. DO DECYZJI CZŁOWIEKA — „SP” (zamiast „PN”) bez rozwinięcia: zarzut trafny jako fakt, decyzja o rozwinięciu nie wynika z artefaktu.**
 - Fakt potwierdzony: `git grep -i -E "science points|punkty nauki" -- locales` = 0 trafień (w bazie też 0). `git grep -w SP -- locales/en` = 22 linie; `git grep -w PN 772bb221 -- locales/en` = 11 linii, w worktree 0.
-- Nie zmieniono, bo: źródło PL też nie rozwija skrótu (PN bez definicji w locales/pl), a web (07d2fbd72) używa skrótu bez rozwinięcia (gra/src/game/diplomacy-audience-actions.ts:101 `'na stole — Przyjmij w PN'`). „SP” jest więc 1:1 odpowiednikiem PN, a rozwinięcie („Science points (SP)”) dodałoby treść, której nie ma ani w PL, ani w webie, i rozjechałoby parytet. Pytanie, czy rozwinąć skrót w pierwszym wystąpieniu w każdym panelu (ile kluczy, który tooltip), jest decyzją produktową/językową właściciela.
+- Web (07d2fbd72) zapisuje to pojęcie w pełni jako „Punkty nauki”: etykieta panelu w gra/src/main.ts:1829 (`label: 'Punkty nauki'`) i tekst budynku w gra/data/buildings.json:801 („punkty Nauki”). Skrót „PN” występuje w web tylko w pojedynczych miejscach, np. gra/src/game/diplomacy-audience-actions.ts:101 („na stole — Przyjmij w PN”). Port nie ma w PL pełnej nazwy (0 trafień „punkty nauki” w locales), więc EN przejmuje skrót z PL.
+- Nie zmieniono: rozwinięcie w EN (np. „Science points (SP)” w pierwszym wystąpieniu w panelu) zmienia długość i sposób prezentacji etykiet, a nie sens; wybór, czy i gdzie rozwijać skrót, jest decyzją prezentacyjną właściciela. Pełna nazwa w PL jest poza allowlistą P3.
 - Stan do decyzji: tsv — wiersze PN → SP zostają jako „skrót PL w EN” (10) i w spr-koszt-nauki-activeowner-pn jako „zły termin” (Science cost: … SP).
 
 **5. PRZYJMUJĘ (wariant: jawne uzasadnienie zamiast selektora) — `ng-epoch-civ-count` i `cac-garrison-units`.**
@@ -77,7 +78,7 @@ DEPLOY/PUSH: NIE WYKONANO
 - Tsv: wiersz ng-epoch-civ-count (ocena „sztywne, ale poprawne”, z uwagą o K2), wiersz cac-garrison-units (ocena „sztywne, ale poprawne”, uwaga z odwołaniem do manifestu). Skutek: „błąd odmiany” 4 → 2.
 
 **6. PRZYJMUJĘ (odnotowanie, bez zmiany kodu) — `edpl-handel-handel` ma dwie identyczne gałęzie „from trade”.**
-- locales/en/ui-empire.ftl:55–58: `+{ $handel } { $handelNum -> [one] from trade *[other] from trade }`. To parytet, nie odmiana: PL (locales/pl/ui-empire.ftl:55–58) ma cztery kategorie, a test K2/parzystości (i18n-parity.test.mjs:266) wymaga, by EN miał selektor z tymi samymi zmiennymi i kategoriami. Bez selektora test jest czerwony (wynik z r2).
+- locales/en/ui-empire.ftl:55–58: `+{ $handel } { $handelNum -> [one] from trade *[other] from trade }`. To parytet, nie odmiana: PL (locales/pl/ui-empire.ftl:55–58) ma cztery kategorie (one, few, many, other), a EN dwie (one, other) o identycznym tekście. Test K2/parzystości (src-tauri/frontend-v2/tools/i18n-parity.test.mjs:266) wymaga, by selektor był obecny w obu językach, a nie by liczba wariantów była taka sama. Bez selektora test jest czerwony (wynik z r2).
 - Odnotowane w uwadze wiersza edpl-handel-handel w 20-przeglad-r1.tsv (kolumna uwaga, od r2) i tutaj. Selektor zostaje.
 
 **7. PRZYJMUJĘ — nazwa testu poprawiona na 57.**
@@ -108,29 +109,20 @@ Pełna tabela r2 (16-obrona-r2 §3) z korektami tej rundy. „Odrzucone” = war
 | Relacja | Relations | — | |
 | Cud | Wonder | — | „Wonder of the era” |
 | Tura | turn | — | skrót „/t” w 6 wierszach sztywnych (lista 30, grupa C) |
-| Heks | hex | — | |
-| Kafel | tile | — | |
+| Heks | hex | — | UWAGA: jedno pojęcie mapy ma w EN dwie nazwy (wierszy z „tile”: 134, z „hex”: 83; np. k08c-praca-praca-to-surowiec-z: „from surrounding tiles (👤 on hexes)”; hex-title = „Tile q=…”). Nie ujednolicone w r4 (zmiana kilkudziesięciu linii poza zakresem zarzutów), patrz §6. |
+| Kafel | tile | — | UWAGA: PL „kafel” (2 trafienia, hex-title) to samo pojęcie co Heks; rozdzielone w tabeli tylko dlatego, że EN ma dwie nazwy. |
 | Mur | wall | — | |
 | Oblężenie | siege | — | OBLEGAJ → BESIEGE w tekście akcji |
 | Szturm | Storm | „Assault” 4 (od bazy) | |
 | Pieniądz | Money | — | |
 | Miasto-państwo | city-state | „City state” jako nazwa stanu miasta: 6 wierszy sztywnych (lista 30, grupa A) | odrzucone jako nazwa stanu miasta („City status”) |
-| Cywilizacja | civilisation | — | |
 | Wiara | faith | — | |
 | Religia | Religion | — | |
 | Kultura | Culture | — | |
 | Szczęście / Zadowolenie | Happiness | „contentment” 0 zmian | przymiotnik w zdaniach |
-| Armia | Army | — | |
 | Garnizon | Garrison | — | cac-garrison-units: „unit(s)” (zarzut 5) |
-| Spichlerz | Granary | — | |
 | Tartak | Sawmill | „Lumber mill” 2 (od bazy) | |
-| Kamieniołom | Quarry | — | |
-| Targowisko | Market | — | |
-| Mennica | Mint | — | |
 | Waluta | Currency | — | |
-| Świątynia | Temple | — | |
-| Akwedukt | Aqueduct | — | |
-| Koszary | Barracks | — | |
 | Handel | Trade | — | „from trade” (edpl-handel-handel, parytet, zarzut 6) |
 | Traktat | Treaty | — | |
 | Sojusz | Alliance | — | |
@@ -139,7 +131,6 @@ Pełna tabela r2 (16-obrona-r2 §3) z korektami tej rundy. „Odrzucone” = war
 | Wiarygodność | Credibility | — | |
 | Zaufanie | Trust | — | |
 | Respekt | Respect | — | |
-| Dyplomacja | Diplomacy | — | |
 | Audiencja | Audience | — | |
 | Rekruci | Recruits | — | |
 | Pula | pool | — | |
@@ -148,13 +139,15 @@ Pełna tabela r2 (16-obrona-r2 §3) z korektami tej rundy. „Odrzucone” = war
 | Racje | Rations | — | |
 | Koszt wyżywienia / koszt racji | Ration cost (+ „Ration cost at level”) | „Food cost” 0 zmian (odrzucone: 5 linii „food cost” dla koszt żywności); „Food cost at level” 1 (r3, zmienione na „Ration cost at level”) | zarzut 2; PL „koszt racji” w treści |
 
+Jednoznaczne rzeczowniki bez odrzuconych wariantów (10 pozycji, usunięte z tabeli w r4; każdy ma jedną nazwę EN, bez zmian w tej rundzie): Cywilizacja → civilisation; Armia → Army; Dyplomacja → Diplomacy; Spichlerz → Granary; Kamieniołom → Quarry; Targowisko → Market; Mennica → Mint; Świątynia → Temple; Akwedukt → Aqueduct; Koszary → Barracks.
+
 ## 3. Stan kryteriów P1–P7 po rundzie 3
 
 - P1: tsv 5060 wierszy = 4698 kluczy locales/pl + 362 kluczy locales/en/data.ftl; 0 brakujących, 0 zduplikowanych; 9 pól w każdym wierszu.
 - P2: poprawione błędy sensu/terminu (r1–r3) plus ustalenia 1–2 tej rundy. Lista 30 „sztywnych” (18-operator-r3 §3) bez zmian; w tej rundzie doszły 2 wiersze „sztywne” (civ(s), unit(s)) poza listą 30 (zarzut 5).
 - P3: bez zmian w tej rundzie (edpl-handel-handel selektor, edpl-budynki-licznik, aria-label mapy przez t('session-map-aria')); locales/pl poza P3 nie ruszano (zarzut 8).
 - P4: zmienne, znaczniki i liczba form bez zmian; zmienione wartości EN (ustalenia 1–2) nie dodają i nie usuwają zmiennych (`{ $activeOwner }`, `{ $bilansDisplayLev }` itp. zachowane).
-- P5: słowniczek §2 (44 pozycje + wpis „Koszt wyżywienia”).
+- P5: słowniczek §2 = 42 wiersze tabeli (pojęcia z wyborem EN, ujednoliceniem albo z listy wyzwalacza) + linia 10 jednoznacznych rzeczowników pod tabelą = 52 pozycje łącznie. Poprzednia deklaracja „44 pozycje + wpis” była fałszywa (tabela miała 52 wiersze; korekta FC r3, ustalenie 1). Granica ok. 40 pojęć przekroczona o 2: Heks i Kafel to jedno pojęcie mapy, rozdzielone w tabeli, bo EN używa obu nazw (do ujednolicenia, patrz §2 uwagi i §6).
 - P6: test:i18n zielony; node --test 734/735 (1 skipped, 0 fail); harness:i18n, harness:i18n:mutate, harness:newgame RC 0; repin ui2c/ui3b/ui3c/ui3d RC 0; cargo test rust-port/i18n 6/6; check RC 0; oczekiwane teksty w testach zaktualizowane tylko tam, gdzie wymagała tego zmiana (K3: nazwa testu).
 - P7: CI po pushu NIE WYKONANO (nie push).
 
@@ -196,6 +189,7 @@ Zmiana netto: −6 „dobrze” (k05a, k05b, 2× game-speed, k08e-magazyn-koszt-
 
 ## 6. Inne uwagi
 
+- Nowe ustalenie Operatora r4 (poza zarzutami FC r3, nie naprawiono w tej rundzie): pojęcie mapy „heks/kafel” ma w EN dwie nazwy. locales/en: „tile” w 134 wierszach, „hex” w 83 (np. k08c-praca-praca-to-surowiec-z: „from surrounding tiles (👤 on hexes)”), a hex-title = „Tile q=…”. To narusza cel („to samo pojęcie nazywa się wszędzie tak samo”). Ujednolicenie zmienia kilkadziesiąt do ok. 200 linii i testy/harnessy, więc wymaga decyzji Evaluatora r4 / Final Control r4 (jedna nazwa, np. „tile” albo „hex”), a nie cichej poprawki.
 - Stan worktree przed commitem: nieśledzone pliki 13-final-control-r1.md, 15-evaluator-r2.md, 17-final-control-r2.md, 19-evaluator-r3.md nie są częścią commita (pozostałości poprzednich ról).
 - node_modules w src-tauri/frontend-v2 był już obecny i nie został zmieniony; .target (CARGO_TARGET_DIR) usunięty po bramce cargo.
 - Web czytany tylko przez git show / git grep przy pinach 07d2fbd72 (sens) i 9b019a7d8 (repin); gra/ nietknięte; nic nie pushowano, PR nie tworzono, nie mergowano; natywnej aplikacji Tauri nie uruchamiano.
