@@ -1047,6 +1047,48 @@ test('zero base on the wip branch itself: its remote-tracking tip is the base, s
   assert.doesNotMatch(run.stdout, /tools\/old\.mjs/);
 });
 
+test('zero base is the default branch: lines already on the own pushed tip are not counted again', () => {
+  // Regression (Final Control, round 3): the own branch's remote-tracking tip was left out of the
+  // excluded candidate tips, so its pushed commits were counted whenever the zero base was not that
+  // tip. Here the default branch already holds feature X, so it is the closest base and the range
+  // starts before the pushed commit P1 with the Polish comment. P1 is reachable from the pushed tip
+  // P2, so it must not be counted. The control at the end shows the range is still linted.
+  const wipName = 'rust-port-wip/civ3-own';
+  const repo = makeRepo();
+  commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'root');
+  git(repo, ['checkout', '-q', '-b', wipName]);
+  commit(repo, { 'tools/legacy.mjs': CLEAN_JS + PL_COMMENT }, 'own P1: Polish comment, already pushed');
+  const pushed = commit(repo, { 'tools/p2.mjs': CLEAN_JS }, 'own P2, already pushed');
+  git(repo, ['update-ref', 'refs/remotes/origin/rust-port-wip/civ3-own', pushed]);
+  git(repo, ['checkout', '-q', '-b', 'feature', 'main']);
+  for (let i = 1; i <= 5; i += 1) {
+    commit(repo, { [`tools/x${i}.mjs`]: CLEAN_JS }, `feature X${i}`);
+  }
+  git(repo, ['checkout', '-q', 'main']);
+  git(repo, ['merge', '--ff-only', '-q', 'feature']);
+  const mainTip = git(repo, ['rev-parse', 'main']);
+  git(repo, ['checkout', '-q', wipName]);
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature into own', 'feature']);
+  commit(repo, { 'tools/n.mjs': CLEAN_JS }, 'own new commit, not pushed');
+
+  const flags = [
+    '--base', ZERO_SHA, '--fallback-base', 'main',
+    '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*', '--push', '--own-branch', wipName,
+  ];
+  const json = lintJson(repo, flags);
+  assert.equal(json.mergeBase, mainTip, 'the default branch is the zero base in this layout');
+  assert.deepEqual(json.hits.map((hit) => hit.file), [], JSON.stringify(json.hits));
+  assert.equal(json.exitCode, 0);
+  const run = lint(repo, [...flags, '--mode', 'error']);
+  assert.equal(run.code, 0, run.stdout + run.stderr);
+  assert.doesNotMatch(run.stdout, /tools\/legacy\.mjs/);
+
+  // Control: a new Polish line on the own branch is still a hit, so the range is linted.
+  commit(repo, { 'tools/n2.mjs': CLEAN_JS + PL_COMMENT }, 'own new commit with a Polish comment');
+  const control = lintJson(repo, flags);
+  assert.deepEqual(control.hits.map((hit) => hit.file), ['tools/n2.mjs'], JSON.stringify(control.hits));
+});
+
 // B7: a local run without --own-branch takes the current branch as the own branch, as CI does.
 test('B7 local run: the current branch is the own branch when no --own-branch is given', () => {
   // The remote-tracking tip of the checked-out branch is its previous tip: it is the zero base for

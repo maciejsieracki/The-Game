@@ -9,8 +9,8 @@
 // below) is the content the range adds. Each added line is then attributed with
 // git blame to the commit that introduced it at head, and it counts only when
 // that commit is an own commit: a non-merge commit on the first-parent path of
-// head that is reachable from neither base, nor a --base-candidate branch (other
-// than --own-branch), nor the fallback base. A line brought in by a merge or by a
+// head that is reachable from neither base, nor a --base-candidate branch tip, nor
+// the fallback base. A line brought in by a merge or by a
 // candidate branch belongs to the branch it was written on, and was linted when
 // that branch was pushed, so it is not counted for the merging author. Known gap:
 // lines a person writes by hand while resolving a merge conflict belong to a
@@ -40,8 +40,8 @@
 //        [--repo <dir>] [--json] [--check-merged-side]
 //
 // Environment equivalents: LANG_LINT_BASE, LANG_LINT_HEAD, LANG_LINT_MODE,
-// LANG_LINT_FALLBACK_BASE, LANG_LINT_OWN_BRANCH. Command-line values win. With no
-// own-branch value the current branch is the own branch (none when HEAD is detached).
+// LANG_LINT_FALLBACK_BASE, LANG_LINT_OWN_BRANCH. Command-line values win. The own
+// branch is accepted for the CI call; it does not change which commits are counted.
 //
 // Base all zeros (a new branch or a first push) means there is no previous
 // state to diff against. The script then needs --fallback-base and chooses the
@@ -51,7 +51,8 @@
 // A candidate named like --own-branch is a candidate too when its tip is not head:
 // locally that ref is the previous tip of the branch being pushed (the gate runs with
 // the current branch as own branch), and a merge made on that branch starts from it.
-// --own-branch still keeps that ref out of the excluded candidate tips (see below).
+// Its tip is excluded from the counted commits like any other candidate tip, so the
+// commits it already has are not counted again (see candidateExclusions).
 //
 // Severity of a Polish-looking added line (own lines only):
 //   - block (a hit, exit 1 in error mode): a word with diacritics anywhere, except
@@ -645,17 +646,14 @@ function chooseZeroBase({ repo, headSha, fallbackBase, candidatePatterns }) {
   return { sha: best.sha, notes };
 }
 
-// Shas of the tips of the candidate branches, sorted. A candidate named ownName is left out
-// when ownName is given; a candidate at head itself is always skipped.
-function candidateTips(repo, headSha, candidatePatterns, ownName = null) {
+// Shas of the tips of the candidate branches, sorted. A candidate at head itself is skipped;
+// every other candidate counts, the own branch included.
+function candidateTips(repo, headSha, candidatePatterns) {
   if (candidatePatterns.length === 0) {
     return [];
   }
   const shas = new Set();
   for (const ref of listCandidateRefs(repo, candidatePatterns)) {
-    if (ownName !== null && branchName(ref) === ownName) {
-      continue;
-    }
     const resolved = git(repo, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
     if (resolved.status !== 0) {
       continue;
@@ -669,11 +667,11 @@ function candidateTips(repo, headSha, candidatePatterns, ownName = null) {
 }
 
 // Shas of the candidate branches whose commits are not counted (already linted
-// on that branch). The branch being pushed is never excluded, and neither is a
-// candidate at head itself.
-function candidateExclusions({ repo, headSha, candidatePatterns, ownBranch }) {
-  const ownName = ownBranch ? branchName(ownBranch) : null;
-  return candidateTips(repo, headSha, candidatePatterns, ownName);
+// on that branch). The branch being pushed is excluded like any other candidate:
+// its remote-tracking tip holds the commits it already pushed, which were linted
+// at that push. A candidate at head itself is never excluded.
+function candidateExclusions({ repo, headSha, candidatePatterns }) {
+  return candidateTips(repo, headSha, candidatePatterns);
 }
 
 // The own commits of base..head: first-parent path of head, merges left out.
@@ -987,7 +985,7 @@ export function judgeAddedLine(file, text) {
 // commits in skipOwn. Returns the result, the own commits, the scanned files, the reference
 // tips and the parents of head. lintRange adds the merge side on top of it.
 function lintOneRange({
-  repo = process.cwd(), base, head = 'HEAD', fallbackBase, baseCandidates = [], ownBranch, push = false,
+  repo = process.cwd(), base, head = 'HEAD', fallbackBase, baseCandidates = [], push = false,
   ownTip = null, skipOwn = new Set(), checkMergedSide = false,
 } = {}) {
   if (!base) {
@@ -1040,7 +1038,7 @@ function lintOneRange({
   const diffFrom = push && !zeroBase ? baseSha : mergeBase;
 
   const excluded = candidateExclusions({
-    repo, headSha, candidatePatterns: baseCandidates, ownBranch,
+    repo, headSha, candidatePatterns: baseCandidates,
   });
   if (excluded.length > 0) {
     notes.push(
@@ -1401,8 +1399,9 @@ export function describeFailure(err) {
 }
 
 // The branch checked out in the repository, or undefined when HEAD is detached.
-// CI passes the pushed branch as --own-branch; a local run that gives none uses
-// the current branch, so the same commits are own commits in both places.
+// CI passes the pushed branch as --own-branch. The name no longer changes which commits
+// are counted (its remote-tracking tip is an excluded candidate like any other), so a
+// local run gives the same count with or without it.
 export function currentBranchOf(repo) {
   const res = git(repo, ['symbolic-ref', '--short', '-q', 'HEAD']);
   return res.status === 0 ? res.stdout.trim() || undefined : undefined;
