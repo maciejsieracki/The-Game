@@ -1,6 +1,7 @@
 //! R-CLAUDE-R3D-D3-DYPLOMACJA-LISTA-DTO-20261224: kształt i walidacja odpowiedzi `GetDiploList` (`DiploListDto`).
 //! Zachowanie listy (kto trafia, jakie wartości) jest w `engine/tests/diplo_list_*.rs`; tu tylko kontrakt JSON.
 
+use civ_view_model::diplo_list::{GAP_FLAGA_MIASTA_STARTOWA, GAP_KOLEJNOSC_PARTNEROW};
 use civ_view_model::{validate_diplo_list, DiploListDto, DiploListEntryDto, KNOWN_DIPLO_LIST_GAPS};
 
 fn entry(owner_id: u64, name: &str, tier: u8) -> DiploListEntryDto {
@@ -43,8 +44,8 @@ fn known_gaps_are_eleven_unique_names_in_order() {
         "contacts are read from the save, so the gap is gone (D3-55)"
     );
     assert_eq!(KNOWN_DIPLO_LIST_GAPS[0], "respektKierunkowy");
-    assert_eq!(KNOWN_DIPLO_LIST_GAPS[9], "kolejnoscPartnerow");
-    assert_eq!(KNOWN_DIPLO_LIST_GAPS[10], "flagaMiastaPanstwaStartowa");
+    assert_eq!(KNOWN_DIPLO_LIST_GAPS[9], GAP_KOLEJNOSC_PARTNEROW);
+    assert_eq!(KNOWN_DIPLO_LIST_GAPS[10], GAP_FLAGA_MIASTA_STARTOWA);
 }
 
 #[test]
