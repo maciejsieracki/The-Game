@@ -1,7 +1,7 @@
 # UI texts moved by tools/i18n-codemod.mjs (R-CLAUDE-I18N-TEKSTY-UI-B-20261222); web text verbatim.
 
 # src/ui/cityCaptureNotice.ts
-ccn-show-all-resources = Pokaż wszystkie surowce (
+ccn-show-all-resources = Pokaż wszystkie surowce ({ $n })
 ccn-balance-title = Bilans zdobycia
 ccn-elimination = ELIMINACJA!
 ccn-city-captured = Miasto zdobyte

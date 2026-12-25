@@ -17,6 +17,7 @@ const CLICKS = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/map-cli
 const BATTLE_KEYS = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/battle-keys.json'), 'utf8'));
 const BATTLE_MOUSE = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/battle-mouse.json'), 'utf8'));
 const MAP_DRAG = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/map-drag.json'), 'utf8'));
+const MOUSE_BUTTONS = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/mouse-buttons.json'), 'utf8'));
 const KEY_LAYOUTS = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/key-layouts.json'), 'utf8'));
 const FIXTURE = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/map3d-input.json'), 'utf8'));
 
@@ -156,6 +157,23 @@ test('a drag of the map with battles over it sends the fixture payloads', () => 
       assert.deepEqual(plain(calls.splice(0)[0].args.input), sent, `${name} @${dpr} ${i}: ${event}`);
     });
   }
+});
+
+// `dom` was recorded in Chromium. The Rust tests `gpu3d::battle_camera::tests::several_buttons_work_like_in_the_web` and
+// `gpu3d::map_click::tests::several_buttons_click_like_in_the_web` replay the payloads.
+test('several mouse buttons at once send the fixture payloads', () => {
+  let chords = 0;
+  for (const { name, steps } of MOUSE_BUTTONS) {
+    const { doc, calls } = load({ dpr: 1 });
+    steps.forEach(({ do: what, dom, sent }, i) => {
+      for (const [type, button, buttons, clientX, clientY] of dom) doc.fire(type, { button, buttons, clientX, clientY });
+      assert.deepEqual(plain(calls.splice(0).map((c) => c.args.input)), sent, `${name} ${i}: ${what}`);
+      // One press or release of the player is one payload besides the moves.
+      if (/^[+-]/.test(what)) assert.equal(sent.filter((s) => s.kind !== 'mouseMove').length, 1, `${name} ${i}: ${what}`);
+      chords += sent.filter((s) => s.kind.startsWith('button')).length;
+    });
+  }
+  assert.ok(chords > 300, String(chords));
 });
 
 // The Rust test `gpu3d::siege_tests::battle_keys_do_what_the_fixture_says` replays the payloads.

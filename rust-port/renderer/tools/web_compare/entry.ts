@@ -40,6 +40,7 @@ import { applyFogDimToObject3D, fogBrightnessForHex } from './render/fogDim';
 import { collectTerritoryHexKeysByOwner } from './map/range-hexes';
 import type { TerritoryNode } from './map/territory';
 import { civColorForOwner, relationBorderColor } from './game/civ-visual';
+import { isBarbarian } from './game/barbarians';
 import civsJson from '../data/civs.json';
 import { applyFogToPathPlan, executeMarchStep, planPathTurns } from './game/planned-march';
 import {
@@ -74,15 +75,28 @@ import civDefaultSvg from './ui/icons/brand/civilizations/civ-default.svg';
 import portraitGrecyKamien from './assets/portrety/portrait-grecy-kamien.jpg';
 import portraitGrecyBraz from './assets/portrety/portrait-grecy-braz.jpg';
 import portraitGrecyZelazo from './assets/portrety/portrait-grecy-zelazo.jpg';
+// Civs of `owner_colors` (R-CLAUDE-R3D-D1-JEDNOSTKI-KOLOR), all of era 1; the
+// city-state shows its sigil.
+import portraitRzymianieKamien from './assets/portrety/portrait-rzymianie-kamien.jpg';
+import portraitEgiptKamien from './assets/portrety/portrait-egipt-kamien.jpg';
+import portraitSumerKamien from './assets/portrety/portrait-sumer-kamien.jpg';
+import portraitZulusiKamien from './assets/portrety/portrait-zulusi-kamien.jpg';
+import civCeltowieSvg from './ui/icons/brand/civilizations/civ-celtowie.svg';
 
-// civIconSvg subset of the scene: the civs of `scene.json` (all 'grecy')
+// civIconSvg subset of the scenes: the civs of `scene.json` ('grecy', and the
+// city-state 'celtowie' of `owner_colors`)
 // and the civ-default fallback.
 const CIV_SVG_BY_REL: Record<string, string> = {
   'civilizations/civ-grecy.svg': civGrecySvg,
   'civilizations/civ-default.svg': civDefaultSvg,
+  'civilizations/civ-celtowie.svg': civCeltowieSvg,
 };
 const PORTRAITS: Record<string, Partial<Record<string, string>>> = {
   grecy: { kamien: portraitGrecyKamien, braz: portraitGrecyBraz, zelazo: portraitGrecyZelazo },
+  rzymianie: { kamien: portraitRzymianieKamien },
+  egipt: { kamien: portraitEgiptKamien },
+  sumer: { kamien: portraitSumerKamien },
+  zulusi: { kamien: portraitZulusiKamien },
 };
 // Token signs (R-CLAUDE-R3D-D1-ZETON-ZNACZKI): main.ts:10356-10372. The files
 // `brandIconSvg(id, 40)` resolves to (brandAssets.ts:73-84).
@@ -658,7 +672,7 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
 // signs drawn by Rust and the parts hidden by `SmallPartLod`; any difference
 // fails the scene.
 // ---------------------------------------------------------------------------
-function wireSigns(units: UnitRenderer, signs: any): void {
+function wireTokenAssets(): void {
   setUnitOwnerEmblemAssets({
     leaderPortraitUrl: (civId, era) => leaderPortraitUrl(civId, era),
     civSigilSvg: (civId) => civIconSvg(civId, 40),
@@ -668,7 +682,38 @@ function wireSigns(units: UnitRenderer, signs: any): void {
     barracksSvg: () => normalizeSvg(bldKoszarySvg, 40),
     forgeSvg: () => normalizeSvg(bldKuzniaSvg, 40),
   });
+}
+function wireSigns(units: UnitRenderer, signs: any): void {
+  wireTokenAssets();
   units.setOwnerEmblemResolver((o: number) => signs.emblems[String(o)]);
+}
+// `owner_colors` (R-CLAUDE-R3D-D1-JEDNOSTKI-KOLOR): wireUnitRendererRingStance
+// (main.ts:10336-10386) over the owners of `scene.json` `unitOwners` (civ,
+// relation, city-state flag); era 1, `isMe` = `me`, barbarians = owner -1 with
+// the 'grecy' fallback of `civTypeForOwner` and the forced 'wojna' of
+// `getDiploRelation`.
+function wireOwners(units: UnitRenderer, u: any): void {
+  wireTokenAssets();
+  const ownerOf = (o: number) => u.owners.find((x: any) => x.ownerId === o);
+  const isMe = (o: number) => o === u.me;
+  const civTypeForOwner = (o: number): string => ownerOf(o).civ;
+  const civColorFn = (o: number) => civColorForOwner(civsJson as any, o, civTypeForOwner);
+  units.setRingStanceResolver((o: number) => {
+    if (isMe(o)) return 'own';
+    if (isBarbarian(o)) return 'hostile';
+    if (ownerOf(o).relation === 'wojna') return 'hostile';
+    return 'neutral';
+  });
+  units.setOwnerColorFn(civColorFn);
+  units.setOwnerEmblemResolver((o: number) => ({
+    civId: isBarbarian(o) ? null : civTypeForOwner(o),
+    era: 1,
+    isCityState: ownerOf(o).cityState,
+    isBarbarian: isBarbarian(o),
+    ringHex: isBarbarian(o) || ownerOf(o).cityState
+      ? null
+      : '#' + civColorFn(o).toString(16).padStart(6, '0'),
+  }));
 }
 function checkSigns(units: any, res: any, signs: any, canvas: HTMLCanvasElement): object {
   // main.ts:44291-44293 (frame loop).
@@ -877,6 +922,7 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
     units.setCityHexKeys(new Set<string>());
     const st = sc.stack;
     if (sc.signs) wireSigns(units, sc.signs);
+    if (sc.unitOwners) wireOwners(units, sc.unitOwners);
     units.sync(sc.units, st && {
       visibleIds: new Set<string>(st.visibleIds),
       badgeByRepId: new Map<string, number>(st.badgeByRepId),
@@ -885,8 +931,8 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
       ...(st.vitalsByRepId ? { vitalsByRepId: new Map(st.vitalsByRepId) } : {}),
     } as any);
     if (st) tagUnitSprites(units);
-    if (sc.signs) {
-      signInfo = checkSigns(units, res, sc.signs, canvas);
+    if (sc.signs || sc.unitOwners) {
+      if (sc.signs) signInfo = checkSigns(units, res, sc.signs, canvas);
       // Portraits and SVG icons repaint the canvases on `Image.onload`.
       await new Promise((r) => setTimeout(r, 1500));
     }

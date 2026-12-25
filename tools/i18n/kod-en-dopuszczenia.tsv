@@ -17,3 +17,6 @@ rust-port/engine/src/domain/negotiation_prune.rs	return Ok(Some("Trybut niedost�
 rust-port/engine/src/domain/negotiation_prune.rs	return Ok(Some("Wybuchła wojna — warunki straciły aktualność"));	tekst gry po polsku (dane gry, zgodny z webem); nie jest kodem ani komentarzem
 rust-port/engine/tests/p6_wojna_gracza.rs	(0, "Propozycja wygasła — brak odpowiedzi w terminie"),	tekst gry po polsku (dane gry, zgodny z webem); nie jest kodem ani komentarzem
 rust-port/engine/tests/p6_wojna_gracza.rs	(1, "Wybuchła wojna — warunki straciły aktualność"),	tekst gry po polsku (dane gry, zgodny z webem); nie jest kodem ani komentarzem
+src-tauri/frontend-v2/src/main.cityList.test.mjs	[['cities', 'Miasto — lista i produkcja'], ['diplo', 'Dyplomacja'], ['army', 'Wojsko']]);	expected UI text of the medallion title (Polish UI value of the game)
+src-tauri/frontend-v2/src/main.cityList.test.mjs	assert.equal(list().querySelector('.sl-title').textContent, 'Miasta');	expected UI title of the list (Polish UI value of the game)
+src-tauri/frontend-v2/src/main.diploList.test.mjs	[['cities', 'Miasto — lista i produkcja'], ['diplo', 'Dyplomacja'], ['army', 'Wojsko']]);	expected UI text of the medallion title (Polish UI value of the game)

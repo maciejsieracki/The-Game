@@ -604,9 +604,7 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
             tx('bmhd-z-puli-imperium-na'),
             `${tx('bmhd-ile-ze-skumulowanej-puli')} `
               + `${tx('bmhd-reszta-puli-zostaje-na')} `
-              + `${tx('bmhd-zakres-0-max-ulepszenia', { MAX_ULEPSZENIA_P: String(MAX_ULEPSZENIA_PRACA_AUTO_PERCENT) })} `
-              + `${tx('bmhd-niezalezny-zakres-tego-pola', { MAX_PROCENT_PULI: String(MAX_PROCENT_PULI_IMPERIUM) })} `
-              + `${tx('bmhd-miedzy-budynki-a-pule')} `
+              + `${tx('bmhd-zakres-0-max-ulepszenia', { MAX_ULEPSZENIA_P: String(MAX_ULEPSZENIA_PRACA_AUTO_PERCENT), MAX_PROCENT_PULI: String(MAX_PROCENT_PULI_IMPERIUM) })} `
               + `${tx('bmhd-to-nie-jest-ten')}`,
             MAX_ULEPSZENIA_PRACA_AUTO_PERCENT,
             {
@@ -669,8 +667,7 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
               tx('bmhd-z-puli-imperium-na-2'),
               `${tx('bmhd-lokalny-limit-tego-miasta')} `
                 + `${tx('bmhd-imperium-reszta-zostaje-na', { MAX_ULEPSZENIA_P: String(MAX_ULEPSZENIA_PRACA_AUTO_PERCENT) })} `
-                + `${tx('bmhd-p-praca-ulepszenia-reczny')} `
-                + `${tx('bmhd-indywidualne-to-nie-jest')}`,
+                + `${tx('bmhd-p-praca-ulepszenia-reczny')}`,
               MAX_ULEPSZENIA_PRACA_AUTO_PERCENT,
               {
                 disabled: !trybAutoC,

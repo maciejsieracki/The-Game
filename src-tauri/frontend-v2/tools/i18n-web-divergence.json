@@ -5,15 +5,15 @@
     {
       "key": "bmhd-zakres-0-max-ulepszenia",
       "lang": "pl",
-      "webValue": "Zakres 0–{ $MAX_ULEPSZENIA_P }% (P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny,",
-      "value": "Zakres 0–{ $MAX_ULEPSZENIA_P }% (własny,",
+      "webValue": "Zakres 0–{ $MAX_ULEPSZENIA_P }% (P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny, niezależny zakres tego pola — NIE respektuje capu { $MAX_PROCENT_PULI }% podziału Pracy między budynki a pulę imperium, który ustawia się w panelu imperium i w panelu miasta).",
+      "value": "Zakres 0–{ $MAX_ULEPSZENIA_P }% (własny, niezależny zakres tego pola — NIE respektuje capu { $MAX_PROCENT_PULI }% podziału Pracy między budynki a pulę imperium, który ustawia się w panelu imperium i w panelu miasta).",
       "reason": "Usunięto wewnętrzny numer zgłoszenia P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1 z tekstu widocznego dla gracza; reszta zdania bez zmian."
     },
     {
       "key": "bmhd-p-praca-ulepszenia-reczny",
       "lang": "pl",
-      "webValue": "(P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny, niezależny zakres tego pola, także w trybie",
-      "value": "(własny, niezależny zakres tego pola, także w trybie",
+      "webValue": "(P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny, niezależny zakres tego pola, także w trybie „Indywidualne\"). To NIE jest podział Pracy między budynki a pulę imperium.",
+      "value": "(własny, niezależny zakres tego pola, także w trybie „Indywidualne\"). To NIE jest podział Pracy między budynki a pulę imperium.",
       "reason": "Usunięto wewnętrzny numer zgłoszenia P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1 z tekstu widocznego dla gracza; reszta zdania bez zmian."
     },
     {
@@ -1184,14 +1184,6 @@
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
-      "key": "k08d-handel-docelowo-dystans-miasta-cap",
-      "lang": "pl",
-      "kind": "nazwa-z-kodu",
-      "webValue": "docelowo: dystans, miasta, cap) → handelNetto.",
-      "value": "docelowo: dystans, miasta, limit) → handel netto.",
-      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
-    },
-    {
       "key": "k04d-gospodarka-skarbiec-pieniadznetto-miast-w",
       "lang": "pl",
       "kind": "nazwa-z-kodu",
@@ -1280,14 +1272,6 @@
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
-      "key": "ucss-ulamek-maxhp",
-      "lang": "pl",
-      "kind": "nazwa-z-kodu",
-      "webValue": ", ułamek maxHP)",
-      "value": ", ułamek maks. HP)",
-      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
-    },
-    {
       "key": "k04c-kultura-religia-laczy-sie-z",
       "lang": "pl",
       "kind": "nazwa-z-kodu",
@@ -1349,14 +1333,6 @@
       "kind": "nazwa-z-kodu",
       "webValue": "PorPct spada → kary na pracę, pieniądz, naukę, wzrost; przy skrajnym spadku bunt.",
       "value": "Porządek % spada → kary na pracę, pieniądz, naukę, wzrost; przy skrajnym spadku bunt.",
-      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
-    },
-    {
-      "key": "kcs-docelowo-dystans-miasta-cap",
-      "lang": "pl",
-      "kind": "nazwa-z-kodu",
-      "webValue": "docelowo: dystans, miasta, cap) → handelNetto.",
-      "value": "docelowo: dystans, miasta, limit) → handel netto.",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
@@ -1518,6 +1494,30 @@
       "webValue": "Podział pracy niedostępny (brak hooka silnika).",
       "value": "Podział pracy niedostępny (silnik jeszcze tego nie obsługuje).",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224; runda 3, ustalenie Evaluatora 2: słowo „hook”, src/ui/cityPanel/k09a-tabs.ts:101). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "k08d-handel-odejmij-korupcje-dzis-staly",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Odejmij korupcję (dziś: stały { $HANDEL_KORUPCJA_ }% brutto; docelowo: dystans, miasta, cap) → handelNetto.",
+      "value": "Odejmij korupcję (dziś: stały { $HANDEL_KORUPCJA_ }% brutto; docelowo: dystans, miasta, limit) → handel netto.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "kcs-odejmij-korupcje-dzis-staly",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "Odejmij korupcję (dziś: stały { $HANDEL_KORUPCJA_ }% brutto; docelowo: dystans, miasta, cap) → handelNetto.",
+      "value": "Odejmij korupcję (dziś: stały { $HANDEL_KORUPCJA_ }% brutto; docelowo: dystans, miasta, limit) → handel netto.",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
+    },
+    {
+      "key": "ucss-parametr",
+      "lang": "pl",
+      "kind": "nazwa-z-kodu",
+      "webValue": "(parametr { $param }, ułamek maxHP)",
+      "value": "(parametr { $param }, ułamek maks. HP)",
+      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian. Klucz scalony z ucss-ulamek-maxhp (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224)."
     }
   ]
 }

@@ -163,8 +163,7 @@ k08d-handel-trasy-handlowe-z-budynkiem = Trade routes with a building: +{ $premi
    *[other] active
   } — details of routes and partners in the Trade panel, resource bar token).
 k08d-handel-bez-aktywnych-tras-handlowych = No active trade routes with a building — no bonus to gross trade.
-k08d-handel-odejmij-korupcje-dzis-staly = Subtract corruption (today: a fixed { $HANDEL_KORUPCJA_ }% of gross
-k08d-handel-docelowo-dystans-miasta-cap = eventually: distance, cities, limit) → net trade.
+k08d-handel-odejmij-korupcje-dzis-staly = Subtract corruption (today: a fixed { $HANDEL_KORUPCJA_ }% of gross; eventually: distance, cities, limit) → net trade.
 k08d-handel-jesli-bramka-mennica-waluta = If the Mint + Currency + access to Gold gate is active, after corruption the multiplier { $mennicaMnoznikTx } increases the local city tax before the slider split; trade routes are settled separately and are not subject to this multiplier.
 k08d-handel-podziel-handelnetto-suwakami-s = Split net trade with the sliders: Treasury / Science / { $HANDEL_ZAMOZNOSC } (total 100%).
 k08d-handel-mennica-waluta-mnoza-lokalny = Mint + Currency multiply the local { $daninaLbl } tax { $mennicaMnoznikTx } before the slider split; route income remains separate.
@@ -186,7 +185,7 @@ k08d-handel-podzial-daninalblgen-jest-per = The { $daninaLblGen } split is per c
 
 # src/ui/cityPanel/k08d-religia.ts
 k08d-religia-religia-co-to-znaczy = Religion — what it means
-k08d-religia-religia-panstwowa-to-tozsamosc = The state religion is the civilization's identity. The large number is the followers in the empire; the annotation is how much this city spreads the faith each turn.
+k08d-religia-religia-panstwowa-to-tozsamosc = The state religion is the civilisation's identity. The large number is the followers in the empire; the annotation is how much this city spreads the faith each turn.
 k08d-religia-co-widzisz-na-pasku = What you see on the bar
 k08d-religia-duza-liczba = Large number
 k08d-religia-wierni-relname-w-panstwie = followers of “{ $relName }” in the state
@@ -355,7 +354,7 @@ k08e-karty-a-mapa-okolicy-przypisz-na = Surroundings map → assign 👤 to food
 k08e-karty-a-magazyn-centralny-panel-imperi = Central storage → empire panel (capital Granary).
 k08e-karty-a-rekruci-pobor-wojskowy = Recruits (military levy)
 k08e-karty-a-pula-rekrutow-tego-miasta = This city's recruit pool (a component of the empire total). Recruiting a unit uses recruits
-k08e-karty-a-z-puli-calej-cywilizacji = from the pool of the whole civilization — the city's population does not drop.
+k08e-karty-a-z-puli-calej-cywilizacji = from the pool of the whole civilisation — the city's population does not drop.
 k08e-karty-a-zwiadowca-0-kosztu-manpower = Scout — 0 Manpower cost. The pool grows each turn (regen), unless the city is besieged.
 k08e-karty-a-stan-puli = Pool state
 k08e-karty-a-biezaca-pula = Current pool
@@ -368,8 +367,7 @@ k08e-karty-a-obywatele = Citizens
 k08e-karty-a-epoka = era
 k08e-karty-a-skad-bierze-sie-pula = Where the pool comes from
 k08e-karty-a-max-10-ludnosci-absolutnej = Max ≈ 10% of the city's absolute population (era table).
-k08e-karty-a-regen-max-parametr-balansu = Regen = % of max (balance parameter, see "Replenishment"
-k08e-karty-a-wyzej-modyfikator-regeneracji = above) × the regeneration modifier from the civilization matrix.
+k08e-karty-a-regen-max-parametr-balansu = Regen = % of max (balance parameter, see "Replenishment" above) × the regeneration modifier from the civilisation matrix.
 k08e-karty-a-oblezenie-blokuje-odnowe-do = A siege blocks replenishment until the siege is lifted.
 k08e-karty-a-ludnosc-co-to-znaczy = Population — what it means
 k08e-karty-a-liczba-przy-nazwie-miasta = The number next to the city name is only this city's residents — not the whole state's.
@@ -501,8 +499,7 @@ k08e-karty-b-obecnie-procentluksus-im-wyzej = (currently { $procentLuksus }% —
 k08e-karty-b-dlugoterminowo-teatr-laznia-wy = Long term: Theatre, Bath, higher W.
 k08e-karty-b-podnies-prawo = Raise Law:
 k08e-karty-b-stacjonuj-wojsko-w-miescie = station troops in the city (currently { $gCount } units in the garrison)
-k08e-karty-b-lub-rozwijaj-administracje-lok = or develop local administration (Elders' House → Steward's Court → Praetorium;
-k08e-karty-b-palac-w-stolicy-trybunal = Palace in the capital), Tribunal or Court.
+k08e-karty-b-lub-rozwijaj-administracje-lok = or develop local administration (Elders' House → Steward's Court → Praetorium; Palace in the capital), Tribunal or Court.
 k08e-karty-b-kompromis-wiecej-zamoznosci-mn = Compromise: more wealth = less 💰 and science now, but a calmer city.
 k08e-karty-b-wojsko-w-miescie-wyzsze = Army in the city = higher Law, but the cost of army upkeep.
 k08e-karty-b-co-robi-silnik-co = What the engine does each turn
@@ -568,7 +565,7 @@ k08e-magazyn-male-miasto = Small city
 k08e-magazyn-spichlerz = Granary
 k08e-magazyn-zdrowie = Health
 k08e-magazyn-szczescie = Happiness
-k08e-magazyn-cywilizacja = Civilization
+k08e-magazyn-cywilizacja = Civilisation
 k08e-magazyn-zaopatrzenie-obywateli = Citizen supply
 k08e-magazyn-wyzywienie-i-wzrost-szczegoly = Food supply and growth — details
 k08e-magazyn-lokalnie-produkcja-zywnosci-mi = Locally: food production minus ration cost = the city balance. A surplus goes to the central storage, a shortage is covered from it.

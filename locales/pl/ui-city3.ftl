@@ -167,8 +167,7 @@ k08d-handel-trasy-handlowe-z-budynkiem = Trasy handlowe z budynkiem: +{ $premiaT
    *[other] aktywnej
   } — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).
 k08d-handel-bez-aktywnych-tras-handlowych = Bez aktywnych tras handlowych z budynkiem — brak premii do handlu brutto.
-k08d-handel-odejmij-korupcje-dzis-staly = Odejmij korupcję (dziś: stały { $HANDEL_KORUPCJA_ }% brutto
-k08d-handel-docelowo-dystans-miasta-cap = docelowo: dystans, miasta, limit) → handel netto.
+k08d-handel-odejmij-korupcje-dzis-staly = Odejmij korupcję (dziś: stały { $HANDEL_KORUPCJA_ }% brutto; docelowo: dystans, miasta, limit) → handel netto.
 k08d-handel-jesli-bramka-mennica-waluta = Jeśli bramka Mennica + Waluta + dostęp do Złota jest aktywna, po korupcji mnożnik { $mennicaMnoznikTx } zwiększa lokalny podatek miejski przed podziałem suwakami; szlaki handlowe są rozliczane osobno i nie podlegają temu mnożnikowi.
 k08d-handel-podziel-handelnetto-suwakami-s = Podziel handel netto suwakami: Skarb / Nauka / { $HANDEL_ZAMOZNOSC } (suma 100%).
 k08d-handel-mennica-waluta-mnoza-lokalny = Mennica + Waluta mnożą lokalny podatek { $daninaLbl } { $mennicaMnoznikTx } przed podziałem suwakami; wpływy ze szlaków pozostają osobne.
@@ -372,8 +371,7 @@ k08e-karty-a-obywatele = Obywatele
 k08e-karty-a-epoka = epoka
 k08e-karty-a-skad-bierze-sie-pula = Skąd bierze się pula
 k08e-karty-a-max-10-ludnosci-absolutnej = Max ≈ 10% ludności absolutnej miasta (tabela epok).
-k08e-karty-a-regen-max-parametr-balansu = Regen = % max (parametr balansu, patrz "Odnowa"
-k08e-karty-a-wyzej-modyfikator-regeneracji = wyżej) × modyfikator regeneracji z macierzy cywilizacji.
+k08e-karty-a-regen-max-parametr-balansu = Regen = % max (parametr balansu, patrz "Odnowa" wyżej) × modyfikator regeneracji z macierzy cywilizacji.
 k08e-karty-a-oblezenie-blokuje-odnowe-do = Oblężenie blokuje odnowę do czasu zdjęcia oblężenia.
 k08e-karty-a-ludnosc-co-to-znaczy = Ludność — co to znaczy
 k08e-karty-a-liczba-przy-nazwie-miasta = Liczba przy nazwie miasta to wyłącznie mieszkańcy tego grodu — nie całego państwa.
@@ -511,8 +509,7 @@ k08e-karty-b-obecnie-procentluksus-im-wyzej = (obecnie { $procentLuksus }% — i
 k08e-karty-b-dlugoterminowo-teatr-laznia-wy = Długoterminowo: Teatr, Łaźnia, wyższe W.
 k08e-karty-b-podnies-prawo = Podnieś Prawo:
 k08e-karty-b-stacjonuj-wojsko-w-miescie = stacjonuj wojsko w mieście (obecnie { $gCount } jedn. w garnizonie)
-k08e-karty-b-lub-rozwijaj-administracje-lok = lub rozwijaj administrację lokalną (Dom Starszyzny → Dwór Zarządcy → Pretorium;
-k08e-karty-b-palac-w-stolicy-trybunal = Pałac w stolicy), Trybunał albo Sąd.
+k08e-karty-b-lub-rozwijaj-administracje-lok = lub rozwijaj administrację lokalną (Dom Starszyzny → Dwór Zarządcy → Pretorium; Pałac w stolicy), Trybunał albo Sąd.
 k08e-karty-b-kompromis-wiecej-zamoznosci-mn = Kompromis: więcej zamożności = mniej 💰 i nauki teraz, ale spokojniejsze miasto.
 k08e-karty-b-wojsko-w-miescie-wyzsze = Wojsko w mieście = wyższe Prawo, ale koszt utrzymania armii.
 k08e-karty-b-co-robi-silnik-co = Co robi silnik co turę
