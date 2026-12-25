@@ -6,6 +6,7 @@ name: Rust engine (Linux + Windows parity)
       - "rust-port/engine/**"
       - "rust-port/i18n/**"
       - ".github/workflows/rust-engine.yml"
+      - "tools/rust-testy-po-lint*.mjs"
       - ".github/scripts/web-pins.sh"
       - ".github/scripts/web-pins.tsv"
   push:
@@ -13,6 +14,7 @@ name: Rust engine (Linux + Windows parity)
       - "rust-port/engine/**"
       - "rust-port/i18n/**"
       - ".github/workflows/rust-engine.yml"
+      - "tools/rust-testy-po-lint*.mjs"
       - ".github/scripts/web-pins.sh"
       - ".github/scripts/web-pins.tsv"
   workflow_dispatch:
@@ -65,6 +67,7 @@ jobs:
         run: bash .github/scripts/web-pins.sh fetch rust-engine
 
       - name: Install Rust 1.100.1 with quality tools
+        id: rust
         uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
@@ -72,19 +75,29 @@ jobs:
       - name: Format check
         run: cargo fmt --all -- --check
 
+      # The test steps below run after a red format or clippy step, so a lint
+      # failure does not hide the test results (the job still ends red). They
+      # need the Rust install to have passed (steps.rust.outcome), so a failed
+      # checkout or toolchain install does not add a second, misleading error.
+      # Checked by tools/rust-testy-po-lint.mjs (same rule in the windows and
+      # civ-i18n jobs).
+      #
       # Seconds instead of a compile error (E0432) after half an hour: a new test
       # file which is not registered, or needs its own crate root, fails here.
       - name: Test groups are up to date
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: |
           python3 -m unittest discover -s tests/suites -p 'test_*.py'
           python3 tests/suites/generate.py --check
 
       - name: Public parity and golden vectors
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo test --locked --test parity_suite
 
       # --no-fail-fast: one failing test binary must not hide the results of
       # the remaining binaries; the step (and the job) still ends red.
       - name: All engine targets
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo test --locked --all-targets --no-fail-fast
 
       - name: Clippy
@@ -99,7 +112,7 @@ jobs:
       # target is therefore executed in the optimized release test profile so
       # every deterministic microbenchmark emits its checksum and timing.
       - name: Deterministic module benchmark smoke
-        if: success() || failure()
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo test --locked --release --bench engine_modules -- --nocapture
 
   # Samodzielny crate civ-i18n (bez workspace; engine od niego NIE zalezy).
@@ -120,6 +133,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Rust 1.100.1 with quality tools
+        id: rust
         uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
@@ -127,7 +141,9 @@ jobs:
       - name: Format check (i18n)
         run: cargo fmt -- --check
 
+      # Runs after a red format step; needs the Rust install (see the linux job).
       - name: Tests (i18n)
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo test --locked --no-fail-fast
 
       - name: Clippy (i18n)
@@ -167,6 +183,7 @@ jobs:
         run: bash .github/scripts/web-pins.sh fetch rust-engine
 
       - name: Install Rust 1.100.1 with quality tools
+        id: rust
         uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
@@ -187,12 +204,16 @@ jobs:
         shell: bash
         run: bash ../../.github/scripts/fmt-check-batches.sh
 
+      # Test steps after a red format or clippy step: same rule as in the linux
+      # job (success() || failure() plus steps.rust.outcome), see the comment there.
       - name: Public parity and golden vectors
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo test --locked --test parity_suite
 
       # --no-fail-fast: one failing test binary must not hide the results of
       # the remaining binaries; the step (and the job) still ends red.
       - name: All engine targets
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo test --locked --all-targets --no-fail-fast
 
       - name: Clippy
@@ -204,5 +225,26 @@ jobs:
         run: cargo bench --locked --bench engine_modules --no-run
 
       - name: Deterministic module benchmark smoke
-        if: success() || failure()
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo test --locked --release --bench engine_modules -- --nocapture
+
+  # Guard: the test steps above keep their condition after a red lint step.
+  # Runs tools/rust-testy-po-lint.mjs over every workflow (cheap, no build).
+  guard:
+    name: Guard - test steps after a lint step still run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Guard tests
+        run: node --test tools/rust-testy-po-lint.test.mjs
+
+      - name: Guard on repository
+        run: node tools/rust-testy-po-lint.mjs
