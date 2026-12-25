@@ -9,6 +9,7 @@ name: Rust renderer (scaffold, CPU + GPU feature build)
       - "rust-port/view-model/**"
       - ".github/workflows/rust-renderer.yml"
       - "tools/rust-testy-po-lint*.mjs"
+      - "tools/check-web-compare-high*.mjs"
       - ".github/scripts/apt-install.sh"
       - ".github/scripts/playwright-deps.sh"
   push:
@@ -19,6 +20,7 @@ name: Rust renderer (scaffold, CPU + GPU feature build)
       - "rust-port/view-model/**"
       - ".github/workflows/rust-renderer.yml"
       - "tools/rust-testy-po-lint*.mjs"
+      - "tools/check-web-compare-high*.mjs"
       - ".github/scripts/apt-install.sh"
       - ".github/scripts/playwright-deps.sh"
   workflow_dispatch:
@@ -233,6 +235,15 @@ jobs:
             echo "::error::gpu_web_compare skipped: no wgpu adapter (lavapipe missing)"
             exit 1
           fi
+
+      # Coverage of the high step below (R-CLAUDE-D5-WEB-COMPARE-LISTA-HIGH-20261225):
+      # every scene of SCENES in tests/gpu_web_compare.rs is in its explicit list
+      # or in tools/web_compare/high-exceptions.txt with a reason. Reads files
+      # only (no GPU, browser or cargo); runs even after a failed medium step.
+      - name: Web compare high list covers every scene
+        if: success() || failure()
+        working-directory: .
+        run: node tools/check-web-compare-high.mjs
 
       # Quality `high` (R-CLAUDE-R3D-ANTYALIASING / AA-PRESETY): web
       # `renderQuality: 'high'` (antialias, shadows) vs Rust QualityTier::High
