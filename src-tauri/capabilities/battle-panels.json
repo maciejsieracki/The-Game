@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "battle-panels-capability",
+  "description": "Battle panels over the 3D map (gpu3d): the page hears its state and nothing more; commands of the app are held back in Rust (gpu3d/panel_window.rs, call_of)",
+  "windows": ["battle-panels"],
+  "permissions": ["core:event:allow-listen"]
+}

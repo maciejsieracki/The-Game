@@ -82,6 +82,7 @@ jobs:
           bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" build-essential file libssl-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libwebkit2gtk-4.1-0 libwebkit2gtk-4.1-dev mesa-vulkan-drivers libvulkan1
 
       - name: Install Rust 1.100.1
+        id: rust
         uses: dtolnay/rust-toolchain@1.100.1
 
       - name: Tests (feature gpu3d, serial, REQUIRE_GPU=1)
@@ -91,7 +92,11 @@ jobs:
           set -eo pipefail
           cargo test --locked --features gpu3d -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/gpu3d-tests.log"
 
+      # Reads the test log, so it also runs after a red test step (it names the
+      # failure). It needs the Rust install to have passed, so a failed checkout
+      # or toolchain install does not add a second, misleading error.
       - name: Guard (adapter named, e2e ran, nothing skipped)
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: |
           LOG="$RUNNER_TEMP/gpu3d-tests.log"
           if grep -qE 'SKIPPED.*no GPU adapter' "$LOG"; then

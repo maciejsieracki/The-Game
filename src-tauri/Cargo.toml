@@ -16,7 +16,7 @@ tauri-build = { version = "=2.6.3", features = [] }
 # the HTML window. Without it the game is byte-for-byte the same as before.
 [features]
 default = []
-gpu3d = ["dep:civ-renderer", "dep:pollster"]
+gpu3d = ["dep:civ-renderer", "dep:pollster", "dep:gtk", "dep:windows"]
 
 [dependencies]
 civ-client = { package = "civ-client", path = "../rust-port/client" }
@@ -31,6 +31,14 @@ tauri = { version = "=2.11.5", features = [] }
 # executor for wgpu's async adapter/device requests (same as the renderer).
 civ-renderer = { path = "../rust-port/renderer", features = ["gpu"], optional = true }
 pollster = { version = "0.4", optional = true }
+
+# gpu3d only: the shape of the window with the battle panels
+# (src/gpu3d/panel_window.rs). The versions tauri and tao already bring.
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = { version = "0.18", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Gdi"], optional = true }
 
 # R-CLAUDE-SESJA-MAPA-A-20261222: create_session runs the faithful map generator
 # (civ-engine mapgen::generate); unoptimised it takes minutes per new game in

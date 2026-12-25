@@ -79,8 +79,8 @@ kbn-na-minus = Minus
 kus-dostep-aktywny-ulepszenie-bram = access active (improvement / gate met)
 kus-zloze-w-zasiegu-potencjal = deposit in range (potential — build an improvement)
 kus-indywidualne = Individual
-kus-wl-to-miasto-ma = ON: this city has its own setting — it ignores global changes from the civilization panel (world map).
-kus-wyl-to-miasto-dziedziczy = OFF: this city inherits the empire's global setting (civilization panel on the world map, e.g. "Greeks").
+kus-wl-to-miasto-ma = ON: this city has its own setting — it ignores global changes from the civilisation panel (world map).
+kus-wyl-to-miasto-dziedziczy = OFF: this city inherits the empire's global setting (civilisation panel on the world map, e.g. "Greeks").
 kus-brak-surowcow-wymaganych-przez = No resources required by citizens in this era.
 kus-bilans-plonow = Yield balance
 kus-brak-danych-gry = No game data
@@ -113,7 +113,7 @@ kcs-zdrowie-dodaje-do-wzrost = Health adds to GROWTH%: ⌊Health ÷ 10⌋ × 1 p
 kcs-wyzsze-zdrowie-szybszy-wzrost = Higher health = faster population growth; negative = slower.
 kcs-czesc-skladnikow-pochodzi-z = Some components come from buildings, surrounding terrain and the state of war/disease.
 kcs-surowce-szczegoly = Resources — details
-kcs-surowce-w-zasiegu-tego = Resources within range of THIS city — a local map preview (not a condition for building in another city). A building's resource cost = the storage of the whole civilization.
+kcs-surowce-w-zasiegu-tego = Resources within range of THIS city — a local map preview (not a condition for building in another city). A building's resource cost = the storage of the whole civilisation.
 kcs-potencjal-szare-zloze-widoczne = Potential (grey) = a deposit visible within this city's range — not usable yet. Storage resources (Wood, Clay, Ore…) require stock in the state storage; the construction cost also comes from there.
 kcs-lista = List
 kcs-dostep-aktywny = Access active
@@ -145,7 +145,7 @@ kcs-w-poziom-max = W{ $poziom } — MAX
 kcs-kolejny-w-nextw-za = Next W{ $nextW } in about { $etaW } { $etaW2 }.
 kcs-rekruci-pobor-wojskowy = Recruits (military levy)
 kcs-pula-rekrutow-tego-miasta = This city's recruit pool (a component of the empire total). Recruiting a unit uses recruits
-kcs-z-puli-calej-cywilizacji = from the pool of the whole civilization — the city's population does not drop.
+kcs-z-puli-calej-cywilizacji = from the pool of the whole civilisation — the city's population does not drop.
 kcs-zwiadowca-0-kosztu-manpower = Scout — 0 Manpower cost. The pool grows each turn (regen), unless the city is besieged.
 kcs-stan-puli = Pool state
 kcs-biezaca-pula = Current pool
@@ -158,8 +158,7 @@ kcs-obywatele = Citizens
 kcs-epoka = era
 kcs-skad-bierze-sie-pula = Where the pool comes from
 kcs-max-10-ludnosci-absolutnej = Max ≈ 10% of the city's absolute population (era table).
-kcs-regen-max-parametr-balansu = Regen = % of max (balance parameter, see "Replenishment"
-kcs-wyzej-modyfikator-regeneracji = above) × the regeneration modifier from the civilization matrix.
+kcs-regen-max-parametr-balansu = Regen = % of max (balance parameter, see "Replenishment" above) × the regeneration modifier from the civilisation matrix.
 kcs-oblezenie-blokuje-odnowe-do = A siege blocks replenishment until the siege is lifted.
 kcs-podzial-daninalblgen-szczegoly = { $daninaLblGen } split — details
 kcs-z-pol-okolicy-to = from surrounding tiles is a separate 💰 stream. First we subtract the loss (corruption), then the sliders split the rest between treasury, science and { $toLowerCase }. The sliders sum to 100%, steps of 10%.
@@ -210,8 +209,7 @@ kcs-trasy-handlowe-z-budynkiem = Trade routes with a building: +{ $premiaTrasHan
    *[other] active
   } — details of routes and partners in the Trade panel, resource bar token).
 kcs-bez-aktywnych-tras-handlowych = No active trade routes with a building — no bonus to gross trade.
-kcs-odejmij-korupcje-dzis-staly = Subtract corruption (today: a fixed { $HANDEL_KORUPCJA_ }% of gross
-kcs-docelowo-dystans-miasta-cap = eventually: distance, cities, limit) → net trade.
+kcs-odejmij-korupcje-dzis-staly = Subtract corruption (today: a fixed { $HANDEL_KORUPCJA_ }% of gross; eventually: distance, cities, limit) → net trade.
 kcs-jesli-bramka-mennica-waluta = If the Mint + Currency + access to Gold gate is active, after corruption the multiplier { $mennicaMnoznikTx } increases the local city tax before the slider split; trade routes are settled separately and are not subject to this multiplier.
 kcs-podziel-handelnetto-suwakami-s = Split net trade with the sliders: Treasury / Science / { $HANDEL_ZAMOZNOSC } (total 100%).
 kcs-mennica-waluta-mnoza-lokalny = Mint + Currency multiply the local { $daninaLbl } tax { $mennicaMnoznikTx } before the slider split; route income remains separate.
@@ -266,13 +264,13 @@ k04b-surowce-podglad-czeka-hak-getresourcea = PREVIEW — waiting for engine sup
 # src/ui/cityPanel/k04c-kultura.ts
 k04c-kultura-kultura-i-religia-szczegoly = Culture and Religion — details
 k04c-kultura-kultura-poszerza-granice-teryt = Culture widens the city's territory borders and unlocks policies (in future versions).
-k04c-kultura-religia-to-soft-power = Religion is soft power: it affects happiness, spreads to neighbouring cities and gives a civilization its identity.
+k04c-kultura-religia-to-soft-power = Religion is soft power: it affects happiness, spreads to neighbouring cities and gives a civilisation its identity.
 k04c-kultura-kultura-po-co = Culture — what for
 k04c-kultura-cel-kultury = Purpose of culture
 k04c-kultura-kultura-to-miekkie-rozszerzani = Culture is a “soft” expansion of influence — without an army you gain more tiles to work (👤 on the surroundings map).
 k04c-kultura-im-wiecej-kultury-zgromadzisz = The more culture you accumulate, the further the city borders reach (+rings around the centre).
 k04c-kultura-kultura-dominujaca-wlasna-vs = Dominant culture (own vs foreign) also affects happiness — conquering a foreign culture may lower order.
-k04c-kultura-zrodla-budynki-teatr-muzeum = Sources: buildings (Theatre, Museum…), wonders, special civilization bonuses, tile yields.
+k04c-kultura-zrodla-budynki-teatr-muzeum = Sources: buildings (Theatre, Museum…), wonders, special civilisation bonuses, tile yields.
 k04c-kultura-kultura-stan-miasta = Culture — city state
 k04c-kultura-okreg-kulturowy-wlasciciela = Owner's cultural circle
 k04c-kultura-sklad-kultury-w-miescie = Culture composition in the city
@@ -300,7 +298,7 @@ k04c-kultura-daje-powod-by-db = It gives a reason to care about the empire's uni
 k04c-kultura-konwersji = conversion
 k04c-kultura-nie-tylko-o-zdobyciu = , not only as capturing a hex.
 k04c-kultura-sens-mechaniki-religii = What the religion mechanic means
-k04c-kultura-kazda-cywilizacja-ma-religie = Every civilization has a state religion (e.g. Polytheism, Animism) — it is identity, not a player's choice every turn.
+k04c-kultura-kazda-cywilizacja-ma-religie = Every civilisation has a state religion (e.g. Polytheism, Animism) — it is identity, not a player's choice every turn.
 k04c-kultura-miasta-maja-sklad-wyznawcow = Cities have a composition of followers; when one faith
 k04c-kultura-50-ludnosci-religia-dominujaca = 50% of the population → dominant religion.
 k04c-kultura-szczescie-z-religii-jest = Happiness from religion is
@@ -404,8 +402,7 @@ k04c-porzadek-obecnie-procentluksus-im-wyzej = (currently { $procentLuksus }% �
 k04c-porzadek-dlugoterminowo-teatr-laznia-wy = Long term: Theatre, Bath, higher W.
 k04c-porzadek-podnies-prawo = Raise Law:
 k04c-porzadek-stacjonuj-wojsko-w-miescie = station troops in the city (currently { $gCount } units in the garrison)
-k04c-porzadek-lub-rozwijaj-administracje-lok = or develop local administration (Elders' House → Steward's Court → Praetorium;
-k04c-porzadek-palac-w-stolicy-trybunal = Palace in the capital), Tribunal or Court.
+k04c-porzadek-lub-rozwijaj-administracje-lok = or develop local administration (Elders' House → Steward's Court → Praetorium; Palace in the capital), Tribunal or Court.
 k04c-porzadek-kompromis-wiecej-zamoznosci-mn = Compromise: more wealth = less 💰 and science now, but a calmer city.
 k04c-porzadek-wojsko-w-miescie-wyzsze = Army in the city = higher Law, but the cost of army upkeep.
 k04c-porzadek-co-robi-silnik-co = What the engine does each turn
@@ -440,7 +437,7 @@ k04c-wyzywienie-male-miasto = Small city
 k04c-wyzywienie-spichlerz = Granary
 k04c-wyzywienie-zdrowie = Health
 k04c-wyzywienie-szczescie = Happiness
-k04c-wyzywienie-cywilizacja = Civilization
+k04c-wyzywienie-cywilizacja = Civilisation
 k04c-wyzywienie-zaopatrzenie-obywateli = Citizen supply
 k04c-wyzywienie-lacznie = Total
 k04c-wyzywienie-glod = (starvation)
@@ -640,7 +637,7 @@ k04d-kultura-prawa-kolumna-kultura-i = Right column → “Culture and Religion�
 k04d-kultura-mapa-okolicy-fioletowe-piersci = Surroundings map — purple rings = culture range.
 k04d-kultura-budynki-kulturalne-w-lewej = Cultural buildings in the left production column.
 k04d-kultura-religia-co-to-znaczy = Religion — what it means
-k04d-kultura-religia-panstwowa-to-tozsamosc = The state religion is the civilization's identity. The large number is the followers in the empire; the annotation is how much this city spreads the faith each turn.
+k04d-kultura-religia-panstwowa-to-tozsamosc = The state religion is the civilisation's identity. The large number is the followers in the empire; the annotation is how much this city spreads the faith each turn.
 k04d-kultura-wierni-relname-w-panstwie = followers of “{ $relName }” in the state
 k04d-kultura-udzial-wiary = Faith share
 k04d-kultura-ludnosci = % of population

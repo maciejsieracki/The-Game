@@ -184,7 +184,7 @@ test('minimap: click focuses the clicked hex', async () => {
 
 test('army list: rows from the frame; click selects the unit in Rust, then focuses it', async () => {
   await startGame();
-  assert.deepEqual($$('.civ-map-toolbar .tb').filter((b) => b.style.visibility !== 'hidden').map((b) => b.dataset.act), ['diplo', 'army']);
+  assert.deepEqual($$('.civ-map-toolbar .tb').filter((b) => b.style.visibility !== 'hidden').map((b) => b.dataset.act), ['cities', 'diplo', 'army']);
   assert.deepEqual(await focusOf(openArmies), []);
   assert.deepEqual(rows().map((r) => r.querySelector('.sl-name').textContent), ['Wojownik', 'Wojownik ×2', 'Zwiadowca']);
   assert.match(row('×2').textContent, /\(2, 2\).*20\/20.*1\/2.*armia/);
@@ -300,7 +300,7 @@ test('language change redraws the panels in place', async () => {
   choose('en');
   assert.equal(armyButton().title, 'Army');
   assert.match(row('×2').textContent, /army/);
-  assert.equal($$('.civ-map-toolbar .tb').filter((b) => b.style.visibility !== 'hidden').length, 2);
+  assert.equal($$('.civ-map-toolbar .tb').filter((b) => b.style.visibility !== 'hidden').length, 3);
   assert.deepEqual(await focusOf(() => row('Scout').click()), [hex(3, 0)]);
   choose('pl');
   assert.equal(armyButton().title, 'Wojsko');

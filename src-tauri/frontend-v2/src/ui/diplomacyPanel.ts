@@ -231,7 +231,7 @@ export function agresorBadgeHtml(pozostaleTury: number | undefined): string {
   return '<span class="cd-agresor" role="note" aria-label="' + esc(/*q'*/`${tx('dpl-agresor-pozostalo-tur')} ` + n) + '" title="' + esc(title)
     + '" style="display:inline-block;margin-left:.4em;'
     + 'padding:0 .45em;border-radius:3px;background:#7a1f1f;color:#fff;font-size:.72em;'
-    + /*q'*/`font-weight:700;letter-spacing:.04em;vertical-align:middle;">${tx('dpl-agresor')}` + n + ')</span>';
+    + /*q'*/`font-weight:700;letter-spacing:.04em;vertical-align:middle;">${tx('dpl-agresor', { n: String(n) })}</span>`;
 }
 
 function renderRow(rel: DiploRelation, isPlaceholder: boolean): string {
