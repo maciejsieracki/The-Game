@@ -39,9 +39,9 @@ const CASES = [
     pl: 'Odebrano mapę 168 × 120 i pierwszą ramkę tury 1 (sesja 3).',
     en: 'Received the 168 × 120 map and the first frame of turn 1 (session 3).' },
   { key: 'session-map-summary', args: { width: '168', height: '120', count: '1', countNum: 1 },
-    pl: 'Silnik zwrócił mapę 168 × 120 (1 kafel).', en: 'The engine returned a 168 × 120 map (1 hex).' },
+    pl: 'Silnik zwrócił mapę 168 × 120 (1 kafel).', en: 'The engine returned a 168 × 120 map (1 hex).' }, // i18n-allow: fixture pl field must stay Polish; only the en part is new
   { key: 'kcs-handelbrutto-daninalblgen-pol', args: { daninaLblGen: 'podatku' },
-    pl: 'Handel brutto = Σ podatku pól', en: 'Gross trade = Σ podatku of hexes' },
+    pl: 'Handel brutto = Σ podatku pól', en: 'Gross trade = Σ podatku of hexes' }, // i18n-allow: fixture pl field must stay Polish; only the en part is new
   { key: 'kcs-nauka-floor-handelnetto-nauka',
     pl: 'Nauka = ⌊handel netto × %Nauka⌋ + budynki ← już zawiera mnożnik Waluty+Mennicy powyżej',
     en: 'Science = ⌊net trade × %Science⌋ + buildings ← already includes the Currency+Mint multiplier above' },
