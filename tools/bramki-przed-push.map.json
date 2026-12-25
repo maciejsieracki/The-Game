@@ -166,6 +166,16 @@
       "katalog": "src-tauri/frontend-v2",
       "polecenia": [["node", "--test", "tools/check-frontend-ci-paths.test.mjs"]]
     },
+    "testdata-gen-testy": {
+      "opis": "Generatory danych testow gpu3d (testdata-gen.test.mjs): rejestr plikow katalogu i bajt w bajt wyjscie kazdego gen-*.cjs bez zewnetrznych zaleznosci; generatory z three i Chromium tylko z CIV_TESTDATA_EXTERNAL=1 (krok CI po instalacji Playwright, tam three@0.169.0)",
+      "szybka": true,
+      "katalog": "src-tauri/frontend-v2",
+      "narzedzia": ["node"],
+      "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
+      "wymagaObiektowGit": ["07d2fbd72f758705f8e1d59cc4968027ffbafe75"],
+      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujacy pin: git fetch --no-tags --depth=1 origin 07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+      "polecenia": [["node", "--test", "tools/testdata-gen.test.mjs"]]
+    },
     "bridge-contract-cjs": {
       "opis": "Kontrakt mostu w JS: tests/bridge_contract.cjs (kompiluje probe powloki Tauri, ok. 20 min)",
       "szybka": false,
@@ -408,6 +418,11 @@
       "bramki": ["frontend-ci-sciezki-testy"]
     },
     {
+      "opis": "generatory danych testow gpu3d i ich wejscia (testdata-gen.test.mjs; frontend-v2.yml, krok generatorow)",
+      "wzorce": ["src-tauri/src/gpu3d/testdata/**", "src-tauri/frontend-v2/tools/testdata-gen*", "src-tauri/frontend-v2/public/map3d/**", "src-tauri/frontend-v2/src/controller/cameraKeys.ts"],
+      "bramki": ["testdata-gen-testy"]
+    },
+    {
       "opis": "rust-engine.yml: zmiana i18n uruchamia job silnika (testy i clippy) obok joba civ-i18n",
       "wzorce": ["rust-port/i18n/**"],
       "bramki": ["engine-clippy", "engine-testy"]
@@ -480,7 +495,7 @@
       ]
     },
     "frontend-v2.yml": {
-      "lokalne": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node", "frontend-ci-sciezki-testy", "apt-install-test", "web-pins-testy"],
+      "lokalne": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node", "frontend-ci-sciezki-testy", "testdata-gen-testy", "apt-install-test", "web-pins-testy"],
       "rozbieznosci": [
         {"wzorzec": "node tools/check-web-pins-ci.mjs --job frontend-v2", "powod": "Straznik pinow weba: czyta log probe'a git z krokow node (CI_WEB_PINS_PROBE_LOG, tools/check-web-pins-ci.probe.mjs); log powstaje tylko w CI, lokalnie tej kontroli nie ma. Lista i straznik sa sprawdzane lokalnie przez bramke web-pins-testy."},
         {
