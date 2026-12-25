@@ -291,6 +291,18 @@ mod march_tests {
             ));
         }
 
+        /// The interface state of the map, as `mapUiState.ts` sends it.
+        fn map_ui(&mut self, session: u64, city_panel: &Value, build_mode: &Value) {
+            self.input(
+                UI_WINDOW_LABEL,
+                json!({
+                    "kind": "mapUi", "sessionGeneration": session,
+                    "borders": true, "tradeRoutes": true, "workers": true,
+                    "cityPanel": city_panel, "buildMode": build_mode,
+                }),
+            );
+        }
+
         /// A command of `main` (`engine_command`, then `notify_state_changed`).
         fn main(&mut self, cmd: EngineCommand) {
             let answer = send(&self.engine, cmd);
@@ -389,6 +401,13 @@ mod march_tests {
         Load,
         /// A battle covers the map.
         Battle,
+        /// `main` turns the build mode on. The web does not ask for it in
+        /// `isWorldMapUnitMode` (`main.ts:6733-6750`), so the march leads to
+        /// the next army and the mode stays on.
+        BuildMode,
+        /// `main` opens the city panel, which drops the selection
+        /// (`openCityPanelForPlayer`, `main.ts:7211`).
+        CityPanel,
     }
 
     /// `testdata/next-army.json`. The node test `main.nextArmy.test.mjs`
@@ -476,6 +495,21 @@ mod march_tests {
                         save: save_with(&march.armies),
                     }),
                     Some(Cut::Battle) => test_open_battle(&mut w.world, &battle()),
+                    Some(Cut::BuildMode) => {
+                        let droga = json!({ "kind": "improvement", "key": "droga" });
+                        w.map_ui(session, &Value::Null, &droga);
+                    }
+                    // The order of `cityPanelMount.ts`.
+                    Some(Cut::CityPanel) => {
+                        for input in [
+                            json!({ "kind": "keyDown", "key": "Escape" }),
+                            json!({ "kind": "saveFocus" }),
+                            json!({ "kind": "focusHex", "q": 126, "r": 63, "dist": 14 }),
+                        ] {
+                            w.input(UI_WINDOW_LABEL, input);
+                        }
+                        w.map_ui(session, &json!(1), &json!({ "kind": "off" }));
+                    }
                 }
             }
             let mut events = march.events;
@@ -488,6 +522,8 @@ mod march_tests {
                 assert!(test_move_anim(&w.world).is_none(), "{name}: on the way");
             }
             assert_eq!(w.read(served), march.to, "{name}");
+            let building = test_scene(&w.world).build_view().mode().places();
+            assert_eq!(building, march.cut == Some(Cut::BuildMode), "{name}");
             quiet.extend([w.frame(), w.frame(), w.frame()].concat());
             assert_eq!(quiet, [], "{name}: before and later");
 
@@ -545,5 +581,17 @@ mod march_tests {
             w.frame();
             assert!(w.looks_at((110, 40)));
         }
+        let escape = json!({ "kind": "keyDown", "key": "Escape" });
+        w.input(UI_WINDOW_LABEL, escape);
+        w.frame();
+        assert_eq!(test_scene(&w.world).selected_unit(), None);
+        assert!(w.looks_at((110, 40)));
+
+        // Another session comes before the window has loaded the march.
+        let mut w = ordered((130, 60));
+        let save = save_with(&armies);
+        w.main(EngineCommand::LoadGame { save });
+        w.frame();
+        assert!(!w.looks_at((128, 60)));
     }
 }

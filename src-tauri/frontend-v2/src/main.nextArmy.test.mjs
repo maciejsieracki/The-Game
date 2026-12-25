@@ -22,6 +22,14 @@ writeFileSync(stub, [
   'export function hideNewGameFlow(): void {}',
   '',
 ].join('\n'));
+// The real interface state of the map. There is no build panel yet, so the test turns the build mode on in its place.
+const mapUiModule = join(root, 'src/controller/mapUiState');
+const mapUiStub = join(out, 'mapUiStateStub.ts');
+writeFileSync(mapUiStub, [
+  `import { createMapUi as create } from ${JSON.stringify(`${mapUiModule}.ts`)};`,
+  'export const createMapUi: typeof create = (transport) => ((globalThis as any).__mapUi = create(transport));',
+  '',
+].join('\n'));
 
 const W = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { url: 'http://localhost/' }).window;
 for (const key of ['window', 'document', 'navigator', 'localStorage', 'Node', 'Element', 'Event', 'CustomEvent', 'MouseEvent',
@@ -52,7 +60,7 @@ const catalog = {
   },
 };
 /** Fake Rust: `own` = the state of the engine as in the fixture. `did` = its orders and the inputs of the 3D window. */
-const rust = { generation: 0, own: LAST_MOVE.from, born: [], did: [], hold: {}, view: '3d', listeners: new Map() };
+const rust = { generation: 0, own: LAST_MOVE.from, born: [], did: [], mapUi: null, hold: {}, view: '3d', listeners: new Map() };
 const state = () => ({
   ...structuredClone(rust.own),
   sessionId: `s-${rust.generation}`,
@@ -113,6 +121,8 @@ W.__TAURI__ = {
       if (command === 'get_map_view') return { available: true, stored: rust.view, view: rust.view };
       if (command === 'gpu3d_input') {
         const { kind, q, r, ...rest } = args.input;
+        if (kind === 'mapUi') rust.mapUi = rest;
+        if (kind === 'keyDown' && rest.key === 'Escape') rust.own.selectedUnitId = null;
         rust.did.push(kind === 'focusHex' ? { focus: [q, r], ...rest } : kind);
         return null;
       }
@@ -139,7 +149,7 @@ const tell = (events, sessionGeneration = rust.generation) => {
 // Two entries keep the output name `main.js`.
 await bundle([join(root, 'src/main.ts'), join(root, 'src/i18n/index.ts')], out, {
   language: null,
-  alias: [{ from: join(root, 'src/ui/newGameFlow'), to: stub }],
+  alias: [{ from: join(root, 'src/ui/newGameFlow'), to: stub }, { from: mapUiModule, to: mapUiStub }],
 });
 
 const $ = (selector) => W.document.querySelector(selector);
@@ -195,12 +205,26 @@ test('every march of the fixture: the next army, no selection, or nothing', asyn
       await until('saved', () => !$('[data-action="load-game"]').disabled);
       await rebuilt(() => $('[data-action="load-game"]').click());
     }
+    if (cut === 'buildMode') globalThis.__mapUi.setBuildMode({ kind: 'improvement', key: 'droga' });
+    if (cut === 'cityPanel') {
+      await doneBy(() => emit('map3d://city-panel', { kind: 'open', sessionGeneration: rust.generation, cityId: 1 }));
+      assert.ok($('.civ-ux-frame'), name);
+      assert.equal(rust.mapUi.cityPanel, 1, name);
+      assert.equal(rust.own.selectedUnitId, null, 'openCityPanelForPlayer, :7211');
+    }
     // On the way the engine has the new state, main has heard of nothing.
     assert.deepEqual(await doneBy(() => { setOwn(to); }), [], `${name}: on the way`);
     assert.deepEqual(await doneBy(() => tell(events, session)), wanted(then), name);
     if (then !== 'nothing') assert.equal(rust.own.selectedUnitId, then === 'clear' ? null : then.next[0], name);
     // Once for a march: refreshes and a late second notice lead nowhere.
     assert.deepEqual(await doneBy(() => tell([...events.filter(([event]) => event === STATE_EVENT), ...events], session)), [], `${name}: later`);
+    // `selectPlayerUnit` does not leave the build mode (`:7233-7271`).
+    if (cut === 'buildMode') assert.deepEqual(rust.mapUi.buildMode, { kind: 'improvement', key: 'droga' }, name);
+    if (cut === 'cityPanel') {
+      const after = await doneBy(() => $('#civ-v-map-close').click());
+      assert.equal(rust.mapUi.cityPanel, null, name);
+      assert.deepEqual(after.filter((did) => /^(select|clear)/.test(did)), [], `${name}: closed`);
+    }
   }
 });
 
@@ -232,6 +256,8 @@ test('no other army under a window over the map, also not after it closes', asyn
     await startWith(LAST_MOVE.from);
     await doneBy(show);
     assert.ok(shown(), name);
+    assert.equal(rust.mapUi?.cityPanel ?? null, name === 'the city panel' ? 1 : null, name);
+    // The unit is still selected, so only the window over the map stops the way to the next army.
     setOwn(LAST_MOVE.to);
     assert.deepEqual(await doneBy(() => tell(LAST_MOVE.events)), [], name);
     const after = await doneBy(close);

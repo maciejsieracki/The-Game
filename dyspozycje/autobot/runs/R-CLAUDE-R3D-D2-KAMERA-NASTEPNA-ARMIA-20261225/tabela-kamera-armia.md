@@ -28,6 +28,9 @@ Test Rust: `arrival.rs` `march_tests` na `testdata/next-army.json`. Test frontu:
 | Cywil | bez różnicy, warunek nie patrzy na typ (44200-44202) | nic | bez różnicy | ZROBIONE; silnik gracza ma dziś tylko zwiadowcę i wojownika |
 | Bitwa nad mapą w drodze | nic (6742) | nic | nic: dojście niezgłaszane | ZROBIONE |
 | Otwarty panel miasta, okno „miasto czy jednostka”, panel końca bitwy | nic, także po zamknięciu (6734-6748) | nic | nic, także po zamknięciu | ZROBIONE |
+| Panel miasta otwarty w drodze (runda 2) | otwarcie odznacza jednostkę (7211), a panel blokuje cykl (6734) | nic | nic, także po zamknięciu; okno 3D zgłasza dojście, `main` go nie używa | ZROBIONE |
+| Tryb budowy włączony w drodze, jednostka zaznaczona (runda 2) | następna armia jak zwykle: `isWorldMapUnitMode` nie pyta o `buildModeOpen` (6733-6750), a `selectPlayerUnit` nie wyłącza trybu (7233-7271) | zaznaczenie zostaje, kamera stoi | jak web, tryb budowy zostaje | ZROBIONE |
+| Otwarcie panelu budowy w drodze (runda 2) | przycisk odznacza jednostkę (26703), więc bez cyklu (44200) | nie ma panelu | nie ma panelu; po odznaczeniu wynik jak wiersz „Escape w drodze” | BRAK ŹRÓDŁA: panel budowy w `main` (D2-9); musi odznaczyć jednostkę |
 | Otwarta lista armii | lista się zamyka z zaznaczeniem (7269) | nic | jak web | ZROBIONE |
 | Koniec tury w drodze | figurka od razu u celu, bez cyklu (43616-43670), odznaczenie (43720) | nic | nic (tura w zdarzeniu, trwający koniec tury) | ZROBIONE |
 | Odświeżenie bez marszu, wczytanie, nowa gra | nic | nic | nic | ZROBIONE |
