@@ -11,7 +11,8 @@ use std::collections::BTreeSet;
 use civ_engine::domain::diplo_list_view::diplo_list_dto;
 use civ_engine::domain::playable::{PlayableGame, PlayablePlayer, PlayableState};
 use civ_engine::domain::player_war_session::{
-    merge_discovered, merge_established, read_discovered, read_established, KEY_DISCOVERED_OWNERS,
+    contacts_from_visibility, merge_discovered, merge_established, read_discovered,
+    read_established, KEY_DISCOVERED_OWNERS,
 };
 use civ_engine::domain::types::PositionDto;
 use civ_engine::domain::{PlayerId, UnitId};
@@ -71,6 +72,19 @@ fn offset(p: PositionDto, dx: i32, dy: i32) -> Option<PositionDto> {
     Some(PositionDto::new(x, y))
 }
 
+/// Owners in sight of `seat` now (web `computeDiplomaticContacts` over `currentVisible()`).
+fn in_sight(game: &PlayableGame, seat: PlayerId) -> BTreeSet<i64> {
+    contacts_from_visibility(game.state(), game.fog_session(), seat)
+}
+
+/// Re-issues the march order for `unit` towards `to` unless the unit already stands there.
+fn order_march(game: &mut PlayableGame, unit: UnitId, to: PositionDto) {
+    if unit_position(game.state(), unit) != Some(to) {
+        game.select_unit(unit.get()).expect("select the unit");
+        game.move_unit(unit.get(), to).expect("march order");
+    }
+}
+
 fn new_game_with_capital() -> PlayableGame {
     let mut game = PlayableGame::new(StartGameParams {
         seed: SEED,
@@ -126,6 +140,11 @@ fn contact_appears_after_the_unit_sees_the_neighbour_and_survives_losing_sight()
         .find(|&p| game.move_unit(unit.id.get(), p).is_ok())
         .expect("a move towards the neighbour");
     assert_ne!(destination, neighbour.position);
+    // Sight before the march: the capital and the unit still at the capital do not see the neighbour.
+    assert!(
+        !in_sight(&game, human).contains(&(target.get() as i64)),
+        "before the march the neighbour is out of sight"
+    );
 
     // Each turn the player re-issues the march order (one segment per turn, as web `planMarchTo`), then ends the turn.
     let mut turns = 0;
@@ -134,11 +153,16 @@ fn contact_appears_after_the_unit_sees_the_neighbour_and_survives_losing_sight()
             turns < MAX_TURNS,
             "the neighbour did not appear in the list within {MAX_TURNS} turns"
         );
-        game.select_unit(unit.id.get()).expect("select the unit");
-        let _ = game.move_unit(unit.id.get(), destination);
+        order_march(&mut game, unit.id, destination);
         game.advance_turn().expect("end turn");
         turns += 1;
     }
+    // Discovery by sight: the neighbour is in sight now, and it was not before the march (cities do not move,
+    // so the change comes from the unit's walk).
+    assert!(
+        in_sight(&game, human).contains(&(target.get() as i64)),
+        "at the discovery the neighbour is in sight"
+    );
     let discovered = read_discovered(&game.state().war.opaque, human.get() as i64).expect("save");
     assert!(
         discovered.contains(&(target.get() as i64)),
@@ -162,11 +186,14 @@ fn contact_appears_after_the_unit_sees_the_neighbour_and_survives_losing_sight()
     let mut back = 0;
     while unit_position(game.state(), unit.id) != Some(capital) {
         assert!(back < MAX_TURNS, "the unit did not return to the capital");
-        game.select_unit(unit.id.get()).expect("select the unit");
-        let _ = game.move_unit(unit.id.get(), capital);
+        order_march(&mut game, unit.id, capital);
         game.advance_turn().expect("end turn");
         back += 1;
     }
+    assert!(
+        !in_sight(&game, human).contains(&(target.get() as i64)),
+        "back at the capital the neighbour is out of sight"
+    );
     for _ in 0..3 {
         game.advance_turn().expect("end turn");
         assert!(

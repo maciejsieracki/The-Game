@@ -977,7 +977,8 @@ fn partner_lists_match_the_web_on_every_vector() {
         let mut state = base_state();
         // Discovered contacts of the player seat, written by the save producer (web numbering `[[0,[ids]]]`, per seat).
         let contacts: BTreeSet<i64> = case.visible.iter().map(|w| port_id(*w) as i64).collect();
-        merge_discovered(&mut state.war.opaque, VIEWER as i64, &contacts).expect("zapis odkrytych");
+        merge_discovered(&mut state.war.opaque, VIEWER as i64, &contacts)
+            .expect("write discovered contacts");
         state.turn = 1;
         for &(a, b, status) in case.relations {
             let pair = CivilizationPair::new(PlayerId::new(port_id(a)), PlayerId::new(port_id(b)));

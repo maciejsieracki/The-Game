@@ -33,7 +33,8 @@ fn set_contacts(state: &mut PlayableState, ids: &[u64]) {
 /// Discovered contacts of seat `seat`, written by the save producer (`merge_discovered`, web numbering `[[humanWebId,[ids]]]`).
 fn set_contacts_for(state: &mut PlayableState, seat: u64, ids: &[u64]) {
     let owners: BTreeSet<i64> = ids.iter().map(|&id| id as i64).collect();
-    merge_discovered(&mut state.war.opaque, seat as i64, &owners).expect("zapis odkrytych");
+    merge_discovered(&mut state.war.opaque, seat as i64, &owners)
+        .expect("write discovered contacts");
 }
 
 fn set_relation(
