@@ -452,7 +452,6 @@ fn guarded_commands<R: Runtime>(
 fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     builder
         .manage(EngineStateHandle::default())
-        // R-CLAUDE-R3D-D3-SLOTY-ZAPISU-KOMENDY-20261224: save slot commands form the last block of the list.
         .invoke_handler(guarded_commands(tauri::generate_handler![
             engine_command,
             render_session,

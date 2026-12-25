@@ -353,6 +353,25 @@ fn failed_write_leaves_no_temp_file_and_reports_io() {
 }
 
 #[test]
+fn failed_write_keeps_the_previous_save_byte_for_byte() {
+    let root = temp_root();
+    let dir = saves_of(&root);
+    let previous = sample_save("Poprzedni", 1);
+    store_save(&dir, "slot", &previous).unwrap();
+    fs::create_dir_all(dir.join("slot.save.tmp")).unwrap(); // a directory where the temporary file goes
+    assert_eq!(
+        code_of(store_save(&dir, "slot", &sample_save("Nowa", 2))),
+        "io"
+    );
+    assert_eq!(
+        fs::read(dir.join("slot.save")).unwrap(),
+        previous.as_bytes()
+    );
+    assert_eq!(load_save(&dir, "slot").unwrap(), previous);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn derive_meta_uses_web_fallbacks() {
     let bare = serde_json::json!({"state": {"turn": 4, "units": [], "cities": []}});
     let meta = derive_meta(&bare);
@@ -584,6 +603,52 @@ fn battle_panels_refuses_save_commands_and_map3d_is_refused_by_the_command() {
     assert_eq!(
         code_of(ensure_main_window("battle-panels")),
         "forbidden_window"
+    );
+}
+
+/// The arm of `Call::Refused` in `guarded` (panel_window.rs), up to the end of the arm.
+fn refused_arm(source: &str) -> &str {
+    let start = source
+        .find("Call::Refused =>")
+        .expect("guarded has a Call::Refused arm");
+    let body = source[start + "Call::Refused =>".len()..].trim_start();
+    if !body.starts_with('{') {
+        return body.split(',').next().unwrap_or(body);
+    }
+    let mut depth = 0usize;
+    for (index, character) in body.char_indices() {
+        match character {
+            '{' => depth += 1,
+            '}' => {
+                depth -= 1;
+                if depth == 0 {
+                    return &body[..=index];
+                }
+            }
+            _ => {}
+        }
+    }
+    panic!("the Call::Refused arm is not closed");
+}
+
+/// Structural check of the 3D window guard (it runs only with the `gpu3d` feature, so the
+/// test reads its source): the page window's refusal must reject the call, never pass it on.
+/// `call_of` alone does not cover this; the arm itself is what keeps the page out.
+#[test]
+fn guard_rejects_the_panel_page_on_any_command_but_its_own() {
+    let source = include_str!("gpu3d/panel_window.rs");
+    assert!(
+        source.contains("match call_of(message.webview_ref().label(), message.command())"),
+        "guarded must dispatch on call_of"
+    );
+    let arm = refused_arm(source);
+    assert!(
+        arm.contains("invoke.resolver.reject("),
+        "the refused arm must reject the call: {arm}"
+    );
+    assert!(
+        !arm.contains("next("),
+        "the refused arm must not pass the call on: {arm}"
     );
 }
 
