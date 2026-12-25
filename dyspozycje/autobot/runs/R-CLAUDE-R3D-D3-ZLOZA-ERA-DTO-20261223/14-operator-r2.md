@@ -83,7 +83,7 @@ Sprawdzona na kopii frontendu poza repo: hexInfoPanel.test.mjs 13/13, tsc czysty
 @@ -51,6 +51,14 @@
    assert.equal(text(panel, 'hex-units'), 'wojownik (Rzym (id 1)) HP 8/10');
  });
- 
+
 +test('panel kafla: złoże ukryte przed epoką gracza ma podpowiedź z silnika, a pod pełną mgłą nic', () => {
 +  const r = rendered();
 +  const hint = 'Ruda żelaza — ukryte (widoczne od epoki Żelazo)';

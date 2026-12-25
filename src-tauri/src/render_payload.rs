@@ -1,5 +1,5 @@
-//! Compact `render_session` payload, wire `format: 3` (R-CLAUDE-RENDER-PAYLOAD-A-20261220,
-//! R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223). Requested with the command argument
+//! Compact `render_session` payload, wire `format: 4` (R-CLAUDE-RENDER-PAYLOAD-A-20261220,
+//! R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223, R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224). Requested with the command argument
 //! `format: 2` ([`COMPACT_FORMAT`]); the response names its own layout in `format` ([`WIRE_FORMAT`]).
 //!
 //! Transport-only DTO of the Tauri shell. The engine contract (`engine_command`,
@@ -20,18 +20,23 @@
 //!   the dictionary: its 64 values would multiply the entries of a map full of roads;
 //! * `skip` = number of hexes left out since the previous listed one (since the start for the first),
 //!   so the listed hexes are ascending and unique by construction;
+//! * `frame.overlays.workerFields`: one `{ownerId, hexes}` per run of neighbouring fields of one owner,
+//!   `hexes` = hex indices as above. The engine lists the fields city by city, so an owner with several
+//!   cities may have several entries; joining them would lose the order of the web `Map`;
 //! * `frame.fog`: flat run-length `[state, length, ...]`;
-//! * remaining frame layers (`viewer`, `turn`, `owners`, `cities`, ...) unchanged.
+//! * the other overlays and the remaining frame layers (`viewer`, `turn`, `owners`, `cities`, ...) unchanged.
 //!
 //! Decoding (`decode_*`) restores the full DTOs bit-for-bit; it is the Rust reference for
 //! the frontend decoder (part B).
 
 use civ_view_model::map::FogRevealDto;
+use civ_view_model::overlays::PathRouteDto;
 use civ_view_model::{
-    BattleViewDto, CityViewDto, FogState, FogViewDto, HexCoord, HexDynDto, HexStaticDto,
-    MapViewDto, Nakladka, OverlaysViewDto, OwnerHexesDto, OwnerRef, OwnerViewDto, PlacedWonderDto,
-    RenderLayersDto, RiverKind, RiverPathDto, SiegeViewDto, StackViewDto, Terrain,
-    TerritoryViewDto, Ulepszenie, UnitViewDto, ViewerDto,
+    BattleViewDto, BuildHighlightDto, CityViewDto, FogState, FogViewDto, HexCoord, HexDynDto,
+    HexStaticDto, MapViewDto, Nakladka, OkolicaViewDto, OverlaysViewDto, OwnerHexesDto, OwnerRef,
+    OwnerViewDto, PlacedWonderDto, RenderLayersDto, RiverKind, RiverPathDto, SelectionDto,
+    SiegeViewDto, StackViewDto, Terrain, TerritoryViewDto, TradeRouteDto, Ulepszenie, UnitViewDto,
+    ViewerDto, WorkerFieldDto,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -42,8 +47,9 @@ pub const COMPACT_FORMAT: u32 = 2;
 
 /// Value of the `format` FIELD of the compact response: the layout described in the module docs.
 /// Layout 2 had `{q, r}` in rivers and territory, `[hexIndex, [edges]]` in `riverEdges` and a list of
-/// `{i, ...fields}` in `hexState`; it is not decoded.
-pub const WIRE_FORMAT: u32 = 3;
+/// `{i, ...fields}` in `hexState`, layout 3 had `{hex, ownerId}` in `overlays.workerFields`; they are not
+/// decoded.
+pub const WIRE_FORMAT: u32 = 4;
 
 /// Error of decoding a compact payload (never produced for a payload made by the encoder).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -85,7 +91,7 @@ pub struct CompactTerrain {
     pub runs: Vec<u32>,
 }
 
-/// One hex of a river course or of a territory.
+/// One hex of a river course, of a territory or of the worked fields.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum HexRef {
@@ -179,13 +185,13 @@ pub struct HexPattern {
     pub covering_improvement: bool,
 }
 
-/// One entry of [`CompactTerritory`].
+/// One entry of [`CompactTerritory`] or one run of [`CompactOverlays::worker_fields`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CompactOwnerHexes {
-    /// `OwnerHexesDto.ownerId`.
+    /// The owner.
     pub owner_id: OwnerRef,
-    /// `OwnerHexesDto.hexes`.
+    /// The hexes, in the order of the full DTO.
     pub hexes: Vec<HexRef>,
 }
 
@@ -197,12 +203,36 @@ pub struct CompactTerritory {
     pub by_owner: Vec<CompactOwnerHexes>,
 }
 
+/// Compact form of [`OverlaysViewDto`]: only `workerFields` differs.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CompactOverlays {
+    /// `OverlaysViewDto.cultureRange`.
+    pub culture_range: Option<Vec<HexCoord>>,
+    /// `OverlaysViewDto.religionRange`.
+    pub religion_range: Option<Vec<HexCoord>>,
+    /// `OverlaysViewDto.tradeRoutes`.
+    pub trade_routes: Vec<TradeRouteDto>,
+    /// `OverlaysViewDto.okolica`.
+    pub okolica: Option<OkolicaViewDto>,
+    /// `OverlaysViewDto.workerFields` as runs of one owner.
+    pub worker_fields: Vec<CompactOwnerHexes>,
+    /// `OverlaysViewDto.reachable`.
+    pub reachable: Vec<HexCoord>,
+    /// `OverlaysViewDto.buildHighlight`.
+    pub build_highlight: BuildHighlightDto,
+    /// `OverlaysViewDto.selection`.
+    pub selection: Option<SelectionDto>,
+    /// `OverlaysViewDto.pathRoute`.
+    pub path_route: Option<PathRouteDto>,
+}
+
 fn is_false(value: &bool) -> bool {
     !*value
 }
 
-/// Compact form of [`RenderLayersDto`]: `hexState` and `territory` compact, `fog`
-/// run-length encoded.
+/// Compact form of [`RenderLayersDto`]: `hexState`, `territory` and `overlays.workerFields` compact,
+/// `fog` run-length encoded.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CompactFrame {
@@ -231,7 +261,7 @@ pub struct CompactFrame {
     /// Territory.
     pub territory: CompactTerritory,
     /// Overlays.
-    pub overlays: OverlaysViewDto,
+    pub overlays: CompactOverlays,
     /// Battle.
     pub battle: Option<BattleViewDto>,
     /// Fog reveal options, omitted when `None` (as in [`RenderLayersDto`]).
@@ -291,6 +321,56 @@ fn decode_hex_refs(
             HexRef::OffMap(coord) => Ok(coord),
         })
         .collect()
+}
+
+fn encode_overlays(overlays: &OverlaysViewDto, width: u32, height: u32) -> CompactOverlays {
+    CompactOverlays {
+        culture_range: overlays.culture_range.clone(),
+        religion_range: overlays.religion_range.clone(),
+        trade_routes: overlays.trade_routes.clone(),
+        okolica: overlays.okolica.clone(),
+        worker_fields: overlays
+            .worker_fields
+            .chunk_by(|a, b| a.owner_id == b.owner_id)
+            .map(|run| CompactOwnerHexes {
+                owner_id: run[0].owner_id,
+                hexes: encode_hex_refs(
+                    &run.iter().map(|field| field.hex).collect::<Vec<_>>(),
+                    width,
+                    height,
+                ),
+            })
+            .collect(),
+        reachable: overlays.reachable.clone(),
+        build_highlight: overlays.build_highlight.clone(),
+        selection: overlays.selection,
+        path_route: overlays.path_route.clone(),
+    }
+}
+
+fn decode_overlays(
+    overlays: &CompactOverlays,
+    map_hexes: &[HexStaticDto],
+) -> Result<OverlaysViewDto, DecodeError> {
+    let mut worker_fields = Vec::new();
+    for run in &overlays.worker_fields {
+        let hexes = decode_hex_refs(&run.hexes, map_hexes, "workerFields")?;
+        worker_fields.extend(hexes.into_iter().map(|hex| WorkerFieldDto {
+            hex,
+            owner_id: run.owner_id,
+        }));
+    }
+    Ok(OverlaysViewDto {
+        culture_range: overlays.culture_range.clone(),
+        religion_range: overlays.religion_range.clone(),
+        trade_routes: overlays.trade_routes.clone(),
+        okolica: overlays.okolica.clone(),
+        worker_fields,
+        reachable: overlays.reachable.clone(),
+        build_highlight: overlays.build_highlight.clone(),
+        selection: overlays.selection,
+        path_route: overlays.path_route.clone(),
+    })
 }
 
 /// Position of `value` in `dict`, which gets it when missing.
@@ -543,7 +623,7 @@ pub fn encode_frame(frame: &RenderLayersDto, width: u32, height: u32) -> Compact
                 })
                 .collect(),
         },
-        overlays: frame.overlays.clone(),
+        overlays: encode_overlays(&frame.overlays, width, height),
         battle: frame.battle.clone(),
         reveal: frame.reveal.clone(),
     }
@@ -631,7 +711,7 @@ pub fn decode_frame(
         sieges: frame.sieges.clone(),
         wonders: frame.wonders.clone(),
         territory: TerritoryViewDto { by_owner },
-        overlays: frame.overlays.clone(),
+        overlays: decode_overlays(&frame.overlays, map_hexes)?,
         battle: frame.battle.clone(),
         reveal: frame.reveal.clone(),
     })
@@ -783,7 +863,16 @@ mod tests {
             ] },
             "overlays": {
                 "cultureRange": null, "religionRange": null, "tradeRoutes": [],
-                "okolica": null, "workerFields": [], "reachable": [],
+                "okolica": null,
+                "workerFields": [
+                    { "hex": { "q": 2, "r": 1 }, "ownerId": 0 },
+                    { "hex": { "q": 1, "r": 1 }, "ownerId": 0 },
+                    { "hex": { "q": 5, "r": 3 }, "ownerId": 3 },
+                    { "hex": { "q": 6, "r": 0 }, "ownerId": 3 },
+                    { "hex": { "q": 0, "r": 0 }, "ownerId": -1 },
+                    { "hex": { "q": 1, "r": 2 }, "ownerId": 0 },
+                ],
+                "reachable": [],
                 "buildHighlight": { "kind": "foundCity", "hexes": [] },
                 "selection": null, "pathRoute": null
             },
@@ -816,6 +905,30 @@ mod tests {
         );
     }
 
+    /// The fields come back in the order of the frame, also when an owner returns after another one.
+    #[test]
+    fn worker_fields_are_owner_runs_and_keep_their_order() {
+        let (map, mut frame) = small_session();
+        assert_eq!(frame.overlays.worker_fields.len(), 6);
+        let packed = encode_session(1, &map, &frame);
+        assert_eq!(
+            serde_json::to_value(&packed.frame.overlays.worker_fields).expect("json"),
+            json!([
+                { "ownerId": 0, "hexes": [8, 7] },
+                { "ownerId": 3, "hexes": [23, { "q": 6, "r": 0 }] },
+                { "ownerId": -1, "hexes": [0] },
+                { "ownerId": 0, "hexes": [13] },
+            ])
+        );
+        let (_, back) = decode_session(&packed).expect("decode");
+        assert_eq!(back.overlays.worker_fields, frame.overlays.worker_fields);
+
+        frame.overlays.worker_fields.clear();
+        let packed = encode_session(1, &map, &frame);
+        assert!(packed.frame.overlays.worker_fields.is_empty());
+        assert_eq!(decode_session(&packed).expect("decode").1, frame);
+    }
+
     #[test]
     fn unknown_format_and_bad_indices_are_named_errors() {
         let (map, frame) = small_session();
@@ -824,8 +937,8 @@ mod tests {
             mutate(&mut session);
             assert_eq!(decode_session(&session), err(message));
         };
-        bad(&|s| s.format = 2, "unsupported format 2, expected 3");
-        bad(&|s| s.format = 4, "unsupported format 4, expected 3");
+        bad(&|s| s.format = 3, "unsupported format 3, expected 4");
+        bad(&|s| s.format = 5, "unsupported format 5, expected 4");
         bad(
             &|s| s.map.rivers[0].hexes[1] = HexRef::Index(24),
             "rivers index 24 out of range",
@@ -837,6 +950,10 @@ mod tests {
         bad(
             &|s| s.frame.territory.by_owner[0].hexes[0] = HexRef::Index(24),
             "territory index 24 out of range",
+        );
+        bad(
+            &|s| s.frame.overlays.worker_fields[3].hexes[0] = HexRef::Index(24),
+            "workerFields index 24 out of range",
         );
         bad(
             &|s| s.map.river_edges.hexes[4] = 5,
@@ -866,9 +983,14 @@ mod tests {
             &|s| s.frame.hex_state.hexes.truncate(4),
             "hexState.hexes length is not a multiple of 3",
         );
-        // The former layout 2 does not even parse as layout 3.
-        let mut old = serde_json::to_value(encode_session(1, &map, &frame)).expect("json");
+        // The former layouts 2 and 3 do not even parse as layout 4.
+        let good = serde_json::to_value(encode_session(1, &map, &frame)).expect("json");
+        let mut old = good.clone();
         old["frame"]["hexState"] = json!([{ "i": 3, "nakladka": "las" }]);
+        assert!(serde_json::from_value::<CompactRenderSession>(old).is_err());
+        let mut old = good;
+        old["frame"]["overlays"]["workerFields"] =
+            json!([{ "hex": { "q": 2, "r": 1 }, "ownerId": 0 }]);
         assert!(serde_json::from_value::<CompactRenderSession>(old).is_err());
     }
 

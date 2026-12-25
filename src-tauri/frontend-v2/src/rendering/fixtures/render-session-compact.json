@@ -1,5 +1,5 @@
 {
-  "format": 3,
+  "format": 4,
   "frame": {
     "battle": null,
     "cities": [],
@@ -80,7 +80,37 @@
       "religionRange": null,
       "selection": null,
       "tradeRoutes": [],
-      "workerFields": []
+      "workerFields": [
+        {
+          "hexes": [
+            8,
+            7
+          ],
+          "ownerId": 0
+        },
+        {
+          "hexes": [
+            23,
+            {
+              "q": 6,
+              "r": 0
+            }
+          ],
+          "ownerId": 3
+        },
+        {
+          "hexes": [
+            0
+          ],
+          "ownerId": -1
+        },
+        {
+          "hexes": [
+            13
+          ],
+          "ownerId": 0
+        }
+      ]
     },
     "owners": [],
     "reveal": {

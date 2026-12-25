@@ -1,6 +1,6 @@
 /**
- * Dekoder kompaktowej odpowiedzi `render_session` (R-CLAUDE-RENDER-PAYLOAD-B-20261220, układ 3:
- * R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223). Front prosi o nią argumentem `format: 2` ("kompaktowa"),
+ * Dekoder kompaktowej odpowiedzi `render_session` (R-CLAUDE-RENDER-PAYLOAD-B-20261220, układ 4:
+ * R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223, R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224). Front prosi o nią argumentem `format: 2` ("kompaktowa"),
  * a odpowiedź sama podaje numer układu w polu `format` (`WIRE_FORMAT`).
  *
  * Lustro `decode_session` z `src-tauri/src/render_payload.rs` (Rust jest wzorcem; schemat w nagłówku tamtego pliku).
@@ -12,7 +12,7 @@
 import type { MapCoord, RenderMapDto } from './visibleMap.ts';
 
 /** Wartość pola `format` odpowiedzi kompaktowej (lustro `WIRE_FORMAT` w Rust). */
-export const WIRE_FORMAT = 3;
+export const WIRE_FORMAT = 4;
 
 /** Ramka warstw dynamicznych (pełna postać; pola poza używanymi przez front przechodzą bez zmian). */
 export type RenderFrameDto = {
@@ -85,7 +85,7 @@ export function isCompactRenderSession(raw: unknown): boolean {
   return isObj(raw) && raw.format === WIRE_FORMAT;
 }
 
-/** Lista heksów (rzeka, terytorium): indeks -> `{q, r}`; heks spoza mapy (bez indeksu) jest przesłany jako `{q, r}`. */
+/** Lista heksów (rzeka, terytorium, pola robotników): indeks -> `{q, r}`; heks spoza mapy (bez indeksu) jest przesłany jako `{q, r}`. */
 function decodeHexRefs(raw: unknown, width: number, cells: number, what: string): MapCoord[] {
   if (!Array.isArray(raw)) fail(`${what} hexes are not an array`);
   return (raw as unknown[]).map((hex) => {
@@ -166,7 +166,7 @@ export function decodeCompactMap(raw: unknown): RenderMapDto {
 export function decodeCompactFrame(raw: unknown, width: number, height: number): RenderFrameDto {
   if (!isObj(raw)) fail('frame is not an object');
   const cells = width * height;
-  const { hexState: column, fog, territory, ...rest } = raw;
+  const { hexState: column, fog, territory, overlays, ...rest } = raw;
   const hexState: unknown[] = new Array(cells);
   for (let i = 0; i < cells; i += 1) hexState[i] = defaultHex();
   eachDictHex(column, 3, cells, 'hexState', (index, pattern, roadMask) => {
@@ -183,11 +183,19 @@ export function decodeCompactFrame(raw: unknown, width: number, height: number):
     if (!isObj(owner)) fail('territory entry is not an object');
     return { ...owner, hexes: decodeHexRefs(owner.hexes, width, cells, 'territory') };
   });
+  if (!isObj(overlays) || !Array.isArray(overlays.workerFields)) fail('overlays.workerFields is malformed');
+  // Jeden wpis = kolejne pola jednego właściciela; właściciel może wystąpić kilka razy, kolejność pól zostaje.
+  const workerFields = (overlays.workerFields as unknown[]).flatMap((run) => {
+    if (!isObj(run)) fail('workerFields entry is not an object');
+    const { ownerId } = run;
+    if (!Number.isSafeInteger(ownerId)) fail('workerFields ownerId is not an integer');
+    return decodeHexRefs(run.hexes, width, cells, 'workerFields').map((hex) => ({ hex, ownerId }));
+  });
   const state = expandRuns(uintArray(fog, 'frame.fog'), cells, 'fog runs', (code) => {
     if (code > 2) fail(`unknown fog code ${code}`);
     return code;
   }) as number[];
-  return { ...rest, hexState, fog: { state }, territory: { ...territory, byOwner } } as unknown as RenderFrameDto;
+  return { ...rest, hexState, fog: { state }, territory: { ...territory, byOwner }, overlays: { ...overlays, workerFields } } as unknown as RenderFrameDto;
 }
 
 /**

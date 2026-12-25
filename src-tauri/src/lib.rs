@@ -633,7 +633,7 @@ mod tests {
             "compact render_session must be <= 500 kB, got {}",
             compact_json.len()
         );
-        assert!(compact_json.starts_with("{\"format\":3,"));
+        assert!(compact_json.starts_with("{\"format\":4,"));
 
         // The wire form decodes (through JSON text, as the frontend receives it) into DTOs
         // equal to the full ones, without any loss.
