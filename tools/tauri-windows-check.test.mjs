@@ -1,7 +1,8 @@
 // Guard for the Windows cargo check job (.github/workflows/tauri-windows-check.yml).
 // Checks that the job compiles the src-tauri test code on Windows (--all-targets) for the
-// default feature set and for gpu3d, that the plain steps stay, and that the file read by
-// include_str! in the test code is a trigger path of both events.
+// default feature set and for gpu3d, that the plain steps stay, that none of the required
+// steps is disabled by `if:` or `continue-on-error:` (on the step or on its job), and that
+// the file read by include_str! in the test code is a trigger path of both events.
 // Run: node --test tools/tauri-windows-check.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,14 +22,46 @@ export const REQUIRED_RUNS = [
   'cargo check --locked --all-targets --features gpu3d',
 ];
 
-// Returns the steps as { dir, run } for every single-line `run:`.
+// Value of `key:` (or `- key:`) at the given indent prefix (regex source), or null.
+function keyValue(block, key, prefix = '[ \\t]+') {
+  const m = new RegExp(`^${prefix}(?:- )?${key}:[ \\t]*(.+?)[ \\t]*$`, 'm').exec(block);
+  return m ? m[1] : null;
+}
+
+// Returns the jobs of the workflow as text blocks (each starts with its `  <name>:` line).
+function jobBlocks(text) {
+  const start = text.search(/^jobs:[ \t]*$/m);
+  if (start < 0) return [];
+  return text.slice(start).split(/\n(?=  [A-Za-z0-9_-]+:[ \t]*\n)/).slice(1);
+}
+
+// Returns the steps as { dir, run, if, continueOnError, jobIf, jobContinueOnError } for every
+// step with a single-line `run:`. The job-level keys are read from the job header (the part
+// before `steps:`); the step-level keys are read from the step block only.
 export function stepRuns(text) {
   const out = [];
-  for (const block of text.split(/\n(?=\s+- name:)/)) {
-    const run = /^\s+run:\s*(.+?)\s*$/m.exec(block);
-    if (!run) continue;
-    const dir = /^\s+working-directory:\s*(\S+)\s*$/m.exec(block);
-    out.push({ dir: dir ? dir[1] : '.', run: run[1] });
+  for (const job of jobBlocks(text)) {
+    const stepsAt = job.search(/^    steps:[ \t]*$/m);
+    const header = stepsAt >= 0 ? job.slice(0, stepsAt) : job;
+    const jobIf = keyValue(header, 'if', ' {4}');
+    const jobContinueOnError = keyValue(header, 'continue-on-error', ' {4}');
+    const stepsText = stepsAt >= 0 ? job.slice(stepsAt) : '';
+    for (const block of stepsText.split(/\n(?=[ \t]+- name:)/)) {
+      // Step keys are indented 6 or more; the first non-blank line indented 5 or less ends the step.
+      const lines = block.split('\n');
+      const end = lines.findIndex((line, i) => i > 0 && /^ {0,5}\S/.test(line));
+      const own = (end >= 0 ? lines.slice(0, end) : lines).join('\n');
+      const run = keyValue(own, 'run');
+      if (run === null) continue;
+      out.push({
+        dir: keyValue(own, 'working-directory') ?? '.',
+        run,
+        if: keyValue(own, 'if'),
+        continueOnError: keyValue(own, 'continue-on-error'),
+        jobIf,
+        jobContinueOnError,
+      });
+    }
   }
   return out;
 }
@@ -47,13 +80,33 @@ export function triggerPaths(text) {
   return sections;
 }
 
+// Reasons why a step cannot count as a plain gate; an empty list means it can.
+// `continue-on-error: false` is allowed; any other value (true or an expression) is not.
+function stepBlockers(step) {
+  const out = [];
+  if (step.if !== null) out.push(`if: ${step.if}`);
+  if (step.continueOnError !== null && step.continueOnError !== 'false') {
+    out.push(`continue-on-error: ${step.continueOnError}`);
+  }
+  if (step.jobIf !== null) out.push(`job-level if: ${step.jobIf}`);
+  if (step.jobContinueOnError !== null && step.jobContinueOnError !== 'false') {
+    out.push(`job-level continue-on-error: ${step.jobContinueOnError}`);
+  }
+  return out;
+}
+
 // Returns the list of problems; an empty list means the guard is green.
 export function findProblems(text) {
   const problems = [];
   const steps = stepRuns(text);
   for (const run of REQUIRED_RUNS) {
-    if (!steps.some((s) => s.run === run && s.dir === 'src-tauri')) {
+    const matches = steps.filter((s) => s.run === run && s.dir === 'src-tauri');
+    if (matches.length === 0) {
       problems.push(`missing step "${run}" in directory src-tauri`);
+    } else if (!matches.some((s) => stepBlockers(s).length === 0)) {
+      for (const s of matches) {
+        problems.push(`step "${run}" is disabled: ${stepBlockers(s).join(', ')}`);
+      }
     }
   }
   const paths = triggerPaths(text);
@@ -66,6 +119,25 @@ export function findProblems(text) {
 }
 
 const realText = readFileSync(path.join(REPO_ROOT, WORKFLOW), 'utf8');
+
+// Inserts one line right before the `run:` line of the given command (same indent as `run:`).
+function insertBeforeRun(runCommand, extraLine) {
+  const lines = realText.split('\n');
+  const idx = lines.findIndex((line) => line.trim() === `run: ${runCommand}`);
+  assert.ok(idx >= 0, `run line not found: ${runCommand}`);
+  const indent = /^\s*/.exec(lines[idx])[0];
+  lines.splice(idx, 0, `${indent}${extraLine}`);
+  return lines.join('\n');
+}
+
+// Inserts one line at job-key indent (4 spaces) into the check job, before its `runs-on:` line.
+function insertJobKey(extraLine) {
+  const lines = realText.split('\n');
+  const idx = lines.findIndex((line) => line === '    runs-on: windows-latest');
+  assert.ok(idx >= 0, 'runs-on line of the check job not found');
+  lines.splice(idx, 0, `    ${extraLine}`);
+  return lines.join('\n');
+}
 
 test('workflow: default and gpu3d steps compile test code (--all-targets) next to the plain steps', () => {
   assert.deepEqual(findProblems(realText), []);
@@ -99,4 +171,31 @@ test('mutation: dropping the input.js trigger path from the push list is reporte
     .filter((line) => !(line.trim() === `- "${TEST_INPUT_JS}"` && line.startsWith('      - ')))
     .join('\n');
   assert.ok(findProblems(mutated).some((p) => p.includes('is not in paths')), findProblems(mutated).join(' | '));
+});
+
+for (const run of REQUIRED_RUNS) {
+  test(`mutation: "if: false" on the step "${run}" is reported (red)`, () => {
+    const mutated = insertBeforeRun(run, 'if: false');
+    assert.ok(findProblems(mutated).some((p) => p.includes(`"${run}"`) && p.includes('if: false')), findProblems(mutated).join(' | '));
+  });
+
+  test(`mutation: "continue-on-error: true" on the step "${run}" is reported (red)`, () => {
+    const mutated = insertBeforeRun(run, 'continue-on-error: true');
+    assert.ok(findProblems(mutated).some((p) => p.includes(`"${run}"`) && p.includes('continue-on-error: true')), findProblems(mutated).join(' | '));
+  });
+}
+
+test('mutation: "if: false" on the check job is reported (red)', () => {
+  const mutated = insertJobKey('if: false');
+  assert.ok(findProblems(mutated).some((p) => p.includes('job-level if: false')), findProblems(mutated).join(' | '));
+});
+
+test('mutation: "continue-on-error: true" on the check job is reported (red)', () => {
+  const mutated = insertJobKey('continue-on-error: true');
+  assert.ok(findProblems(mutated).some((p) => p.includes('job-level continue-on-error: true')), findProblems(mutated).join(' | '));
+});
+
+test('continue-on-error: false on a required step stays green', () => {
+  const mutated = insertBeforeRun('cargo check --locked --all-targets --features gpu3d', 'continue-on-error: false');
+  assert.deepEqual(findProblems(mutated), []);
 });
