@@ -106,7 +106,7 @@ function rustKnownGaps(relPath, knownConst) {
 test('lista luk jest zgodna z KNOWN_DIPLO_LIST_GAPS w rust-port/view-model/src/diplo_list.rs (ta sama nazwa i kolejność)', () => {
   const rust = rustKnownGaps('../../../../rust-port/view-model/src/diplo_list.rs', 'KNOWN_DIPLO_LIST_GAPS');
   assert.deepEqual([...KNOWN_DIPLO_LIST_GAPS], rust);
-  assert.equal(KNOWN_DIPLO_LIST_GAPS.length, 12);
+  assert.equal(KNOWN_DIPLO_LIST_GAPS.length, 11);
 });
 
 test('lista rodzajów traktatów jest zgodna z DIPLO_LIST_TREATY_KINDS w rust-port/view-model/src/diplo_list.rs (ta sama nazwa i kolejność)', () => {
