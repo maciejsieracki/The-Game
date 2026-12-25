@@ -2,7 +2,8 @@
 // Checks that the job compiles the src-tauri test code on Windows (--all-targets) for the
 // default feature set and for gpu3d, that the plain steps stay, that none of the required
 // steps is disabled by `if:` or `continue-on-error:` (on the step or on its job, also when the
-// job-level key is written after `steps:`), that only steps of the windows-latest job count
+// job-level key is written after `steps:`, quoted, or with its value on a following line), that
+// only steps of the windows-latest job count
 // (a green copy on another runner does not hide a disabled Windows step), and that the file
 // read by include_str! in the test code is a trigger path of both events.
 // Run: node --test tools/tauri-windows-check.test.mjs
@@ -24,9 +25,17 @@ export const REQUIRED_RUNS = [
   'cargo check --locked --all-targets --features gpu3d',
 ];
 
+// Key pattern (regex source). YAML accepts a quoted key ("if", 'if') and spaces before the colon,
+// so both are read.
+function keyPattern(key) {
+  return `["']?${key}["']?[ \\t]*:`;
+}
+
 // All values of `key:` (or `- key:`) at the given indent prefix (regex source), in text order.
+// A key with nothing after the colon gives '' (its value is on a following line); the caller
+// counts that as a blocker.
 function keyValues(block, key, prefix = '[ \\t]+') {
-  return [...block.matchAll(new RegExp(`^${prefix}(?:- )?${key}:[ \\t]*(.+?)[ \\t]*$`, 'gm'))].map((m) => m[1]);
+  return [...block.matchAll(new RegExp(`^${prefix}(?:- )?${keyPattern(key)}[ \\t]*(.*?)[ \\t]*$`, 'gm'))].map((m) => m[1]);
 }
 
 // First value of `key:` at the given indent prefix (regex source), or null.
@@ -99,15 +108,18 @@ export function triggerPaths(text) {
 
 // Reasons why a step cannot count as a plain gate; an empty list means it can.
 // `continue-on-error: false` is allowed; any other value (true or an expression) is not.
+// An empty value means the value sits on a following line. It is not read, so it counts as a blocker.
+const shownValue = (value) => (value === '' ? 'value on a following line' : value);
+
 function stepBlockers(step) {
   const out = [];
-  for (const value of step.if) out.push(`if: ${value}`);
+  for (const value of step.if) out.push(`if: ${shownValue(value)}`);
   for (const value of step.continueOnError) {
-    if (value !== 'false') out.push(`continue-on-error: ${value}`);
+    if (value !== 'false') out.push(`continue-on-error: ${shownValue(value)}`);
   }
-  for (const value of step.jobIf) out.push(`job-level if: ${value}`);
+  for (const value of step.jobIf) out.push(`job-level if: ${shownValue(value)}`);
   for (const value of step.jobContinueOnError) {
-    if (value !== 'false') out.push(`job-level continue-on-error: ${value}`);
+    if (value !== 'false') out.push(`job-level continue-on-error: ${shownValue(value)}`);
   }
   return out;
 }
@@ -138,32 +150,39 @@ export function findProblems(text) {
 
 const realText = readFileSync(path.join(REPO_ROOT, WORKFLOW), 'utf8');
 
-// Inserts one line right before the `run:` line of the given command (same indent as `run:`).
+// Indents an inserted key at `indent`. A second line of `extraLine` (after '\n') is a value written
+// on a following line, indented two spaces deeper than its key.
+function indentLines(indent, extraLine) {
+  const [first, ...rest] = extraLine.split('\n');
+  return [`${indent}${first}`, ...rest.map((line) => `${indent}  ${line}`)];
+}
+
+// Inserts the key line(s) right before the `run:` line of the given command (same indent as `run:`).
 function insertBeforeRun(runCommand, extraLine, text = realText) {
   const lines = text.split('\n');
   const idx = lines.findIndex((line) => line.trim() === `run: ${runCommand}`);
   assert.ok(idx >= 0, `run line not found: ${runCommand}`);
   const indent = /^\s*/.exec(lines[idx])[0];
-  lines.splice(idx, 0, `${indent}${extraLine}`);
+  lines.splice(idx, 0, ...indentLines(indent, extraLine));
   return lines.join('\n');
 }
 
-// Inserts one line at job-key indent (4 spaces) into the check job, before its `runs-on:` line.
+// Inserts the key line(s) at job-key indent (4 spaces) into the check job, before its `runs-on:` line.
 function insertJobKey(extraLine) {
   const lines = realText.split('\n');
   const idx = lines.findIndex((line) => line === '    runs-on: windows-latest');
   assert.ok(idx >= 0, 'runs-on line of the check job not found');
-  lines.splice(idx, 0, `    ${extraLine}`);
+  lines.splice(idx, 0, ...indentLines('    ', extraLine));
   return lines.join('\n');
 }
 
-// Inserts one line at job-key indent (4 spaces) after the last step of the check job,
+// Inserts the key line(s) at job-key indent (4 spaces) after the last step of the check job,
 // i.e. right before the next job (shared-deps-guard).
 function insertJobKeyAfterSteps(extraLine, text = realText) {
   const lines = text.split('\n');
   const idx = lines.findIndex((line) => line === '  shared-deps-guard:');
   assert.ok(idx >= 0, 'shared-deps-guard job not found');
-  lines.splice(idx, 0, `    ${extraLine}`);
+  lines.splice(idx, 0, ...indentLines('    ', extraLine));
   return lines.join('\n');
 }
 
@@ -272,4 +291,48 @@ test('mutation: Windows step removed while a green duplicate stays on linux is r
   const run = 'cargo check --locked --all-targets --features gpu3d';
   const mutated = appendLinuxDuplicateStep(realText.split('\n').filter((line) => line.trim() !== `run: ${run}`).join('\n'), run);
   assert.ok(findProblems(mutated).some((p) => p.includes(`missing step "${run}" in directory src-tauri`)), findProblems(mutated).join(' | '));
+});
+
+// YAML reads a quoted key, a space before the colon and a value on a following line the same way
+// as the plain forms, so the guard reads them as well.
+for (const run of REQUIRED_RUNS) {
+  test(`mutation: quoted "if": false on the step "${run}" is reported (red)`, () => {
+    const mutated = insertBeforeRun(run, '"if": false');
+    assert.ok(findProblems(mutated).some((p) => p.includes(`"${run}"`) && p.includes('if: false')), findProblems(mutated).join(' | '));
+  });
+
+  test(`mutation: quoted 'continue-on-error': true on the step "${run}" is reported (red)`, () => {
+    const mutated = insertBeforeRun(run, "'continue-on-error': true");
+    assert.ok(findProblems(mutated).some((p) => p.includes(`"${run}"`) && p.includes('continue-on-error: true')), findProblems(mutated).join(' | '));
+  });
+
+  test(`mutation: "if : false" with a space before the colon on the step "${run}" is reported (red)`, () => {
+    const mutated = insertBeforeRun(run, 'if : false');
+    assert.ok(findProblems(mutated).some((p) => p.includes(`"${run}"`) && p.includes('if: false')), findProblems(mutated).join(' | '));
+  });
+
+  test(`mutation: "if:" with its value false on a following line of the step "${run}" is reported (red)`, () => {
+    const mutated = insertBeforeRun(run, 'if:\nfalse');
+    assert.ok(findProblems(mutated).some((p) => p.includes(`"${run}"`) && p.includes('if: value on a following line')), findProblems(mutated).join(' | '));
+  });
+
+  test(`quoted "continue-on-error": false on the step "${run}" stays green`, () => {
+    const mutated = insertBeforeRun(run, '"continue-on-error": false');
+    assert.deepEqual(findProblems(mutated), []);
+  });
+}
+
+test('mutation: quoted "if": false on the check job is reported (red)', () => {
+  const mutated = insertJobKey('"if": false');
+  assert.ok(findProblems(mutated).some((p) => p.includes('job-level if: false')), findProblems(mutated).join(' | '));
+});
+
+test('mutation: quoted "continue-on-error": true on the check job is reported (red)', () => {
+  const mutated = insertJobKey('"continue-on-error": true');
+  assert.ok(findProblems(mutated).some((p) => p.includes('job-level continue-on-error: true')), findProblems(mutated).join(' | '));
+});
+
+test('mutation: "if:" with its value false on a following line of the check job placed after its steps is reported (red)', () => {
+  const mutated = insertJobKeyAfterSteps('if:\nfalse');
+  assert.ok(findProblems(mutated).some((p) => p.includes('job-level if: value on a following line')), findProblems(mutated).join(' | '));
 });
