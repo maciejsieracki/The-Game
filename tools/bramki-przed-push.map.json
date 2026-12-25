@@ -130,7 +130,7 @@
       "polecenia": [["node", "--test", "tools/web-compare-lokalnie.test.mjs"]]
     },
     "web-compare-lokalnie": {
-      "opis": "Lokalny web_compare wybranych scen (domyslnie terrain i cities, medium i high; tools/web-compare-lokalnie.mjs wola run.sh tak jak CI). Brak Chromium, Mesa lavapipe, libEGL (high), adaptera GPU albo pinu daje NIE SPRAWDZONO z poleceniem, nigdy zielone. Chromium lokalny moze byc inny niz pin CI: wynik orientacyjny, nie zastepuje CI. Dlugi (kompilacja renderera z cecha gpu, ok. 45 s zimno): tylko z --pelne",
+      "opis": "Lokalny web_compare wybranych scen (domyslnie terrain i cities, medium i high; tools/web-compare-lokalnie.mjs wola run.sh tak jak CI). Zmiana zestawu: WEB_COMPARE_SCENES=\"terrain cities\" (\"all\" = wszystkie sceny run.sh) i WEB_COMPARE_JAKOSCI=\"medium high\" (wskazowka tez w wyjsciu i w --plan). Brak Chromium, Mesa lavapipe, libEGL (high), adaptera GPU albo pinu daje NIE SPRAWDZONO z poleceniem, nigdy zielone. Chromium lokalny moze byc inny niz pin CI: wynik orientacyjny, nie zastepuje CI. Dlugi (kompilacja renderera z cecha gpu, ok. 45 s zimno): tylko z --pelne",
       "szybka": false,
       "katalog": ".",
       "cargo": true,

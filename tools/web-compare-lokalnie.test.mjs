@@ -15,10 +15,13 @@ import {
   classifyRun,
   hasVulkanLavapipe,
   isReferenceAdapter,
+  PIN_DEFAULT,
+  SCENES_HINT,
   overallVerdict,
   parseAdapters,
   parseList,
   preflight,
+  verdictLine,
 } from './web-compare-lokalnie.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -145,13 +148,53 @@ test('lavapipe: the ICD is found in the default directories or by VK_ICD_FILENAM
 
 test('preflight: a missing browser, lavapipe or EGL (high only) is listed with the command that fixes it', () => {
   const none = () => false;
-  const all = preflight({ qualities: ['medium', 'high'], env: {}, exists: none, listDir: () => [] });
+  const hasCommit = () => true;
+  const all = preflight({ qualities: ['medium', 'high'], env: {}, exists: none, listDir: () => [], hasCommit });
   assert.deepEqual(all.map((m) => m.powod.split(' ')[1]), ['przegladarki', 'Mesa', 'libEGL']);
   for (const item of all) {
     assert.ok(item.podpowiedz.length > 0);
   }
-  const mediumOnly = preflight({ qualities: ['medium'], env: {}, exists: (f) => f === '/usr/bin/google-chrome', listDir: () => ['lvp_icd.json'] });
+  const mediumOnly = preflight({ qualities: ['medium'], env: {}, exists: (f) => f === '/usr/bin/google-chrome', listDir: () => ['lvp_icd.json'], hasCommit });
   assert.deepEqual(mediumOnly, []);
+});
+
+test('preflight: a pin whose commit is absent from the repo is not checked, with the fetch that brings it', () => {
+  const ok = { qualities: ['medium'], env: {}, exists: () => true, listDir: () => ['lvp_icd.json'] };
+  const missing = preflight({ ...ok, hasCommit: () => false });
+  assert.equal(missing.length, 1);
+  assert.match(missing[0].powod, /brak obiektu commitu pinu weba 07d2fbd72/);
+  assert.equal(missing[0].podpowiedz, `git fetch --no-tags --depth=1 origin ${PIN_DEFAULT}`);
+  // The pin is asked for by the same name build-web.sh reads (PIN), so a bad PIN is named as it is.
+  const asked = [];
+  preflight({ ...ok, env: { PIN: '0000000000000000000000000000000000000000' }, hasCommit: (sha) => (asked.push(sha), true) });
+  assert.deepEqual(asked, ['0000000000000000000000000000000000000000']);
+});
+
+test('run: a browser that does not start in one scene, with a measured failure in another, is red (the measured difference stands)', () => {
+  const verdict = classifyRun({ code: 1, output: `${BROWSER_MISSING}\n${RED_CITIES}` });
+  assert.equal(verdict.status, 'CZERWONA');
+  assert.match(verdict.powod, /progami/);
+});
+
+test('run: a reference frame of another rasteriser stays not checked, and names a measured failure in the same run', () => {
+  const verdict = classifyRun({ code: 1, output: `${REFERENCE_FAIL_HIGH}\n${RED_CITIES}` });
+  assert.equal(verdict.status, 'NIE SPRAWDZONO');
+  assert.match(verdict.powod, /RESULT FAIL/);
+});
+
+test('verdict line: a red verdict names the reason of every red run, and points to no missing text', () => {
+  const line = verdictLine([{ quality: 'medium', status: 'ZIELONA', powod: '' }, { quality: 'high', status: 'CZERWONA', powod: 'sceny poza progami compare.mjs' }], []);
+  assert.match(line, /^WYNIK: CZERWONA .*powody: jakosc high: sceny poza progami compare\.mjs$/);
+  assert.doesNotMatch(line, /blad testu wyzej/);
+  const prep = verdictLine([{ status: 'CZERWONA', powod: 'przygotowanie bundla web (build-web.sh) nie przeszlo, kod 2' }], []);
+  assert.match(prep, /powody: przygotowanie bundla web/);
+});
+
+test('verdict line: a not checked verdict carries the hints, including how to choose the scenes', () => {
+  const line = verdictLine([{ status: 'NIE SPRAWDZONO', powod: 'brak Mesa lavapipe' }], ['sudo apt-get install -y mesa-vulkan-drivers', SCENES_HINT]);
+  assert.match(line, /^nie sprawdzono: brak Mesa lavapipe; co uruchomic: sudo apt-get install -y mesa-vulkan-drivers \| WEB_COMPARE_SCENES=/);
+  assert.match(SCENES_HINT, /WEB_COMPARE_SCENES/);
+  assert.match(SCENES_HINT, /WEB_COMPARE_JAKOSCI/);
 });
 
 test('chromium: the same version as the pin is named as such; another one is named as a difference from CI', () => {

@@ -22,6 +22,7 @@
 //                        (the web bundle and node_modules of the pin live there and are reused)
 //   CHROMIUM_PATH        browser executable, default /usr/bin/google-chrome
 //   CARGO_TARGET_DIR     cargo target, default <work>/target (the pre-push gate gives a temporary one)
+//   PIN                  web pin read by build-web.sh, default 07d2fbd72 (its commit must be in the repo)
 // Usage: node tools/web-compare-lokalnie.mjs [--plan]
 // Exit codes: 0 green; 1 red; 3 not checked (also for a bad scene or quality name); 2 usage error.
 // Tests: node --test tools/web-compare-lokalnie.test.mjs
@@ -40,6 +41,11 @@ export const DEFAULT_SCENES = ['terrain', 'cities'];
 export const DEFAULT_QUALITIES = ['medium', 'high'];
 export const KNOWN_QUALITIES = ['medium', 'high'];
 export const NOT_CHECKED_EXIT = 3;
+// The web pin of build-web.sh (full commit id; the short form 07d2fbd72 names the same commit).
+export const PIN_DEFAULT = '07d2fbd72f758705f8e1d59cc4968027ffbafe75';
+// How to choose the scenes and qualities; printed with the plan, the verdict and the not-checked hints.
+export const SCENES_HINT = 'WEB_COMPARE_SCENES="<sceny>" (domyslnie "terrain cities"; "all" = wszystkie sceny run.sh) i WEB_COMPARE_JAKOSCI="<medium high>" (domyslnie "medium high")';
+const REPO_ROOT = path.join(HERE, '..');
 const EGL_CANDIDATES = [
   '/usr/lib/x86_64-linux-gnu/libEGL.so.1',
   '/usr/lib64/libEGL.so.1',
@@ -55,6 +61,10 @@ const BROWSER_LAUNCH = /browserType\.launch|Failed to launch|Executable doesn't 
 const COMPILE = /could not compile|error\[E\d+\]/;
 const NOT_REFERENCE_FRAME = /REFERENCE ANGLE .*\u2192 FAIL|no WebGL read-back|WebGL renderer is|WebGL samples =|web frame rendered at quality/;
 const THRESHOLDS = /scenes over the thresholds|RESULT frame=FAIL|roi=FAIL/;
+// A measured failure: compare.mjs ran and a threshold broke. Not the summary line of run.sh
+// ("scenes over the thresholds or with a wrong reference"): that line also names a scene whose
+// browser did not start, so it is no evidence of a measured difference.
+const MEASURED_FAIL = /RESULT frame=FAIL|roi=FAIL/;
 const NETWORK = /ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ETIMEDOUT|E403|403 Forbidden|network/;
 const KEEP_LINE = /^(=== scene|RESULT |FULL |all scenes|scenes over|SKIPPED|WEB COMPARE: adapter|web reference quality)/;
 
@@ -90,11 +100,19 @@ export function classifyRun({ code, output }) {
   if (SKIPPED.test(output)) {
     return notChecked('test GPU pominiety (brak adaptera wgpu)');
   }
+  // A browser that does not start is per scene: a measured failure of another scene in the same run
+  // is still red. A reference frame from another rasteriser is per run (the web quality is the same
+  // for every scene), so there the measured failure is not decisive: the run stays not checked.
   if (BROWSER_LAUNCH.test(output)) {
-    return notChecked('przegladarka Chromium nie uruchomila sie');
+    return MEASURED_FAIL.test(output)
+      ? red('sceny poza progami compare.mjs (w tym przebiegu inna scena nie uruchomila przegladarki)')
+      : notChecked('przegladarka Chromium nie uruchomila sie');
   }
   if (NOT_REFERENCE_FRAME.test(output)) {
-    return notChecked('przegladarka nie narysowala klatki referencyjnej (rasteryzator inny niz z pinu)');
+    const measured = MEASURED_FAIL.test(output)
+      ? '; inna scena ma RESULT FAIL, ale klatka referencyjna dotyczy calego przebiegu i wynik nie jest porownywalny'
+      : '';
+    return notChecked(`przegladarka nie narysowala klatki referencyjnej (rasteryzator inny niz z pinu)${measured}`);
   }
   if (code === 0) {
     return adapters.length > 0 ? { status: 'ZIELONA', powod: '' } : notChecked('brak linii adaptera w logu run.sh');
@@ -125,8 +143,16 @@ export function hasVulkanLavapipe(env, exists, listDir) {
 }
 
 // Missing inputs of the check, each with a reason and the command that fixes it. Empty = all present.
-export function preflight({ qualities, env, exists, listDir }) {
+// hasCommit(sha) tells whether the pin's commit is in the repo: build-web.sh archives it with git.
+export function preflight({ qualities, env, exists, listDir, hasCommit }) {
   const missing = [];
+  const pin = env.PIN || PIN_DEFAULT;
+  if (!hasCommit(pin)) {
+    missing.push({
+      powod: `brak obiektu commitu pinu weba ${pin.slice(0, 9)} (build-web.sh archiwizuje go z repo)`,
+      podpowiedz: `git fetch --no-tags --depth=1 origin ${pin}`,
+    });
+  }
   const chromium = env.CHROMIUM_PATH ?? DEFAULT_CHROMIUM;
   if (!exists(chromium)) {
     missing.push({
@@ -203,19 +229,34 @@ function listScenes(env) {
   return result.status === 0 ? result.stdout.trim().split(/\s+/) : [];
 }
 
-function finish(runs, out, hints) {
+// The verdict line, last in the output. A red verdict names the reason of every red run (or of the
+// failed preparation of the bundle), so the reader does not have to search the output for it.
+export function verdictLine(runs, hints) {
   const verdict = overallVerdict(runs);
   if (verdict.status === 'ZIELONA') {
-    out.push('WYNIK: ZIELONA lokalnie - wybrane sceny w progach compare.mjs na referencyjnym adapterze llvmpipe (Vulkan).');
-  } else if (verdict.status === 'CZERWONA') {
-    out.push('WYNIK: CZERWONA - nie pushowac, popraw i uruchom ponownie (sceny z RESULT FAIL albo blad testu wyzej).');
-  } else {
-    const reasons = runs.filter((r) => r.status === 'NIE SPRAWDZONO').map((r) => r.powod);
-    const hintText = hints.length > 0 ? `; co uruchomic: ${hints.join(' | ')}` : '';
-    out.push(`nie sprawdzono: ${[...new Set(reasons)].join('; ')}${hintText}`);
+    return 'WYNIK: ZIELONA lokalnie - wybrane sceny w progach compare.mjs na referencyjnym adapterze llvmpipe (Vulkan).';
   }
+  if (verdict.status === 'CZERWONA') {
+    const reasons = runs
+      .filter((r) => r.status === 'CZERWONA')
+      .map((r) => (r.quality ? `jakosc ${r.quality}: ${r.powod}` : r.powod));
+    return `WYNIK: CZERWONA - nie pushowac, popraw i uruchom ponownie; powody: ${reasons.join('; ')}`;
+  }
+  const reasons = runs.filter((r) => r.status === 'NIE SPRAWDZONO').map((r) => r.powod);
+  const hintText = hints.length > 0 ? `; co uruchomic: ${hints.join(' | ')}` : '';
+  return `nie sprawdzono: ${[...new Set(reasons)].join('; ')}${hintText}`;
+}
+
+function finish(runs, out, hints) {
+  const verdict = overallVerdict(runs);
+  out.push(verdictLine(runs, hints));
   process.stdout.write(`${out.join('\n')}\n`);
   return verdict.exitCode;
+}
+
+// The check is run in this repo only through git objects: the pin commit must be present.
+function commitExists(sha) {
+  return spawnSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd: REPO_ROOT, stdio: 'ignore' }).status === 0;
 }
 
 export function main(argv, env = process.env) {
@@ -239,12 +280,13 @@ export function main(argv, env = process.env) {
   const unknownScenes = scenes.filter((s) => s !== 'all' && !known.includes(s));
   if (unknownScenes.length > 0 || known.length === 0) {
     const detail = known.length === 0 ? 'nie udalo sie odczytac listy scen run.sh' : `nieznana scena ${unknownScenes.join(', ')}`;
-    return finish([notChecked(detail)], out, []);
+    return finish([notChecked(detail)], out, [SCENES_HINT]);
   }
   const selected = scenes.includes('all') ? known : scenes;
 
-  const missing = preflight({ qualities, env, exists: existsSync, listDir: safeList });
+  const missing = preflight({ qualities, env, exists: existsSync, listDir: safeList, hasCommit: commitExists });
   out.push(`web_compare lokalnie: sceny ${selected.join(' ')}; jakosci ${qualities.join(' ')}; katalog roboczy ${work}`);
+  out.push(`zestaw zmieniasz tak: ${SCENES_HINT}`);
   if (missing.length > 0) {
     return finish(
       missing.map((m) => notChecked(m.powod)),
@@ -269,6 +311,7 @@ export function main(argv, env = process.env) {
   writeFileSync(path.join(logDir, `${stamp}-prep.log`), prep.stdout ?? '');
   out.push(`przygotowanie bundla web: ${((Date.now() - prepStart) / 1000).toFixed(1)} s`);
   if (prepVerdict.status !== 'ZIELONA') {
+    out.push(`log przygotowania: ${path.join(logDir, `${stamp}-prep.log`)}`);
     return finish([prepVerdict], out, ['bash tools/web_compare/build-web.sh <katalog roboczy> (sprawdz siec i npm)']);
   }
   const versionText = spawnSync(chromium, ['--version'], { encoding: 'utf8' }).stdout ?? '';
@@ -301,7 +344,7 @@ export function main(argv, env = process.env) {
       out.push(`    ${line}`);
     }
   }
-  return finish(runs, out, ['node tools/web-compare-lokalnie.mjs (szczegoly w logu przebiegu)']);
+  return finish(runs, out, ['node tools/web-compare-lokalnie.mjs (szczegoly w logu przebiegu)', SCENES_HINT]);
 }
 
 const isMain = process.argv[1] !== undefined && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
