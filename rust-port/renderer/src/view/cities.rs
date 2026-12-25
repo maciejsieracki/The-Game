@@ -75,7 +75,7 @@ pub enum CityAdapterError {
         /// The city id (decimal).
         id: String,
     },
-    /// A city or a wonder whose owner has no `owners[]` entry: its era, civ
+    /// A city, a wonder or a unit whose owner has no `owners[]` entry: its era, civ
     /// and colour would have to be invented.
     MissingOwner {
         /// Legacy owner number.

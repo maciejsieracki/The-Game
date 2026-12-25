@@ -809,11 +809,13 @@ test('B1: the newgame-rust-path gate is a local gate of frontend-v2.yml and is s
   }
 });
 
-test('B4: the web pins of both frontend gates are the pins fetched by frontend-v2.yml', () => {
-  const yml = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'frontend-v2.yml'), 'utf8');
-  const loop = yml.match(/for pin in ([\s\S]*?); do/);
-  assert.ok(loop, 'frontend-v2.yml has the pin loop');
-  const pins = [...loop[1].matchAll(/[0-9a-f]{40}/g)].map((m) => m[0]);
+test('B4: the web pins of both frontend gates are the pins listed for frontend-v2', () => {
+  const pins = readFileSync(path.join(REPO_ROOT, '.github', 'scripts', 'web-pins.tsv'), 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => line !== '' && !line.startsWith('#'))
+    .map((line) => line.split('\t'))
+    .filter(([, , jobs]) => jobs.split(',').includes('frontend-v2'))
+    .map(([, sha]) => sha);
   assert.deepEqual(pins, FRONTEND_CI_PINS);
   assert.deepEqual(map.bramki['frontend-v2-szybkie'].wymagaObiektowGit, pins);
   assert.deepEqual(map.bramki['frontend-v2-testy-node'].wymagaObiektowGit, pins);
