@@ -55,6 +55,7 @@ use civ_renderer::improvements::sync::build::ulepszenie_web;
 use civ_renderer::improvements::sync::{
     merged_improvement_layers, ExternalInputs, MapObjectsInput,
 };
+use civ_renderer::models::misc::siege::{SiegeMarkerRenderer, SiegeMarkerSyncOptions};
 use civ_renderer::pick::accel::{ray_to_hex_indexed, TerrainPickIndex};
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::{ClientRect, HexCoord};
@@ -63,6 +64,7 @@ use civ_renderer::rivers::{RiverRibbons, DEFAULT_RIVER_RENDER_STAGE};
 use civ_renderer::session_map::rivers::river_ribbons_of_view;
 use civ_renderer::view::{FogSets, MapUiState};
 
+use super::build_ghost::{BuildMode, BuildView};
 use crate::bridge::{CivEngineAdapter, EngineBridge};
 use crate::EngineBridgeRenderSource;
 
@@ -130,6 +132,11 @@ pub struct SessionScene {
     wonder_cache: Mutex<WonderBatchCache>,
     /// Trade routes, ranges, city surroundings and worker fields.
     overlay_cache: Mutex<MapOverlayCache>,
+    /// `now` of the last window frame (seconds), the time of the siege marker
+    /// pulse; `None` = no frame yet.
+    pulse_sec: Option<f64>,
+    /// Build mode of `main`: ghost and mine layer.
+    build: BuildView,
 }
 
 /// Selection, its hex and its planned march (destination, attack target).
@@ -394,6 +401,8 @@ impl SessionScene {
             decor_cache: Mutex::new(DecorBatchCache::default()),
             wonder_cache: Mutex::new(WonderBatchCache::default()),
             overlay_cache: Mutex::default(),
+            pulse_sec: None,
+            build: BuildView::default(),
         };
         scene.sync_map_object_rules()?;
         scene.sync_selection()?;
@@ -688,12 +697,91 @@ impl SessionScene {
             .siege_cache
             .lock()
             .map_err(|_| "siege cache lock poisoned".to_owned())?;
-        out.extend(
-            sieges
-                .batches(scene.sieges(), camera, width, height)
-                .map_err(paint)?,
-        );
+        let mut markers = sieges
+            .batches(scene.sieges(), camera, width, height)
+            .map_err(paint)?;
+        if let Some(sec) = self.pulse_sec {
+            pulse_siege_batches(&mut markers, scene.sieges(), sec);
+        }
+        out.extend(markers);
         Ok(out)
+    }
+
+    /// The time of `siegeMarkerRenderer.pulse(now)` (`main.ts:44270-44273`), once
+    /// per window frame, `now` in seconds.
+    pub fn set_pulse_time(&mut self, now: f64) {
+        self.pulse_sec = Some(now);
+    }
+
+    /// `cities.some(c => c.oblegane)` (`main.ts:44270`): the marks move.
+    #[must_use]
+    pub fn besieged(&self) -> bool {
+        self.scene().is_ok_and(|s| !s.sieges().markers.is_empty())
+    }
+
+    /// Switches the build mode (`main` changed its build panel); `false` = it
+    /// is the mode in use. The engine frame then carries the hexes of the mode.
+    ///
+    /// # Errors
+    ///
+    /// When the engine refuses the frame.
+    pub fn set_build_mode(&mut self, mode: BuildMode) -> Result<bool, String> {
+        if *self.build.mode() == mode {
+            return Ok(false);
+        }
+        mode.apply(&mut self.client)
+            .map_err(|e| format!("build mode {mode:?}: {e}"))?;
+        self.build.set_mode(mode);
+        Ok(true)
+    }
+
+    /// The siege markers of the last frame.
+    #[cfg(test)]
+    pub(super) fn siege_markers(&self) -> Option<&SiegeMarkerRenderer> {
+        self.client.scene().map(MapScene::sieges)
+    }
+
+    /// Frames applied to the scene (each one is an answer of the engine or a
+    /// new composition of the last answer).
+    #[cfg(test)]
+    pub(super) fn applied_frames(&self) -> u64 {
+        self.client.scene().map_or(0, MapScene::applied_frames)
+    }
+
+    /// Input of the map objects of the last frame.
+    #[cfg(test)]
+    pub(super) fn map_objects_input(&self) -> Option<&MapObjectsInput> {
+        self.client.scene().and_then(MapScene::map_objects_input)
+    }
+
+    /// The build mode in use, its ghost and layer counters.
+    #[must_use]
+    pub const fn build_view(&self) -> &BuildView {
+        &self.build
+    }
+
+    /// The cursor on `hex` in build mode ([`BuildView::hover`]); `true` when
+    /// the ghost changed.
+    ///
+    /// # Errors
+    ///
+    /// When the engine lock is poisoned or its era data are bad.
+    pub fn build_hover(&mut self, hex: Option<HexCoord>) -> Result<bool, String> {
+        let (Some(scene), Some(frame)) = (self.client.scene(), self.client.last_frame()) else {
+            return Ok(false);
+        };
+        let Some(objects) = scene.map_objects_input() else {
+            return Ok(false);
+        };
+        let frame = (frame, scene.applied_frames());
+        self.build.hover(hex, frame, objects, &self.engine)
+    }
+
+    /// The mine layer and the ghost of the build mode (nothing without one).
+    pub fn build_mode_batches(&mut self) -> Vec<MeshBatch> {
+        let layers = self.client.scene().and_then(MapScene::overlays);
+        self.build
+            .batches(layers.and_then(|l| l.mine_eligible.as_ref()))
     }
 
     /// The turn labels over the route preview of the selected unit
@@ -972,6 +1060,14 @@ impl SessionScene {
             std::mem::swap(&mut rebuilt.chips, &mut self.chips);
             std::mem::swap(&mut rebuilt.badge_textures, &mut self.badge_textures);
             rebuilt.hover_badge = self.hover_badge;
+            rebuilt.pulse_sec = self.pulse_sec;
+            if *self.build.mode() != BuildMode::Closed {
+                rebuilt
+                    .client
+                    .set_ui(self.client.ui().clone())
+                    .map_err(|e| format!("build mode after a rebuild: {e}"))?;
+                std::mem::swap(&mut rebuilt.build, &mut self.build);
+            }
             rebuilt.sync_badges(false)?;
             *self = rebuilt;
             return Ok(true);
@@ -1251,6 +1347,46 @@ impl SessionScene {
             &self.frame_effects()?,
         )
         .map_err(|e| format!("render_world_texture {width}x{height}: {e}"))
+    }
+}
+
+/// `siegeMarkerRenderer.pulse(sec)` on the draw data of `sieges`: the scale of
+/// the ring and the opacity of the sprite. The cached marker data stay as
+/// built. The two values come from the renderer's `pulse` on a bare marker.
+fn pulse_siege_batches(batches: &mut [MeshBatch], sieges: &SiegeMarkerRenderer, sec: f64) {
+    if sieges.markers.is_empty() {
+        return;
+    }
+    let mut bare = SiegeMarkerRenderer::new();
+    bare.sync(
+        &[String::new()],
+        &[(String::new(), (0.0, 0.0))],
+        &|_, _| 0.0,
+        &SiegeMarkerSyncOptions::default(),
+    );
+    bare.pulse(sec);
+    let Some((_, marker)) = bare.markers.first() else {
+        return;
+    };
+    let nodes = &marker.model.nodes;
+    let scale = nodes[marker.ring].scale.x;
+    let opacity = nodes[marker.sprite]
+        .sprite_material()
+        .map_or(1.0, |m| marker.model.materials[m].opacity);
+    for (id, m) in &sieges.markers {
+        let ring = format!("siege:{id}#{}~", m.ring);
+        let sprite = format!("siege:{id}/sprite#{}", m.sprite);
+        for b in batches.iter_mut() {
+            #[allow(clippy::cast_possible_truncation)] // GPU values
+            if b.label.starts_with(&ring) {
+                // `ring.scale.set(pulse, pulse, 1)`: the last local transform.
+                for v in b.matrices.iter_mut().flat_map(|m| &mut m[..8]) {
+                    *v = (f64::from(*v) * scale) as f32;
+                }
+            } else if b.label == sprite {
+                b.material.opacity = opacity as f32;
+            }
+        }
     }
 }
 
