@@ -1,0 +1,39 @@
+genopts_equal=1
+wall_s=11.440
+user_s=11.42
+sys_s=0.00
+rand_calls=997514
+map=EQUAL
+full=61390d533308d2ef
+phase prep+terrain cpu=0.132 wall=0.135
+phase landSea cpu=1.024 wall=1.023
+phase relief cpu=2.655 wall=2.656
+phase coast cpu=0.660 wall=0.658
+phase riversMain cpu=3.600 wall=3.605
+phase riversFill cpu=2.042 wall=2.042
+phase forest cpu=0.172 wall=0.174
+phase deposits cpu=0.167 wall=0.166
+phase starts cpu=0.969 wall=0.974
+count aStarRiverToSea=503
+count buildOceanReachableRiverHexKeys=179
+count buildOpenOceanDistanceField=3
+count collectCoastInlandGrowCandidates=4509
+count collectInlandDrainGrowCandidates=9198
+count collectRiverHexKeys=179
+count collectRiverPathHexKeys=482
+count finalizeCoastAndInlandWater=11
+count finalizeMediumPath=310
+count generateMediumTributariesFromMainRivers=2
+count generateRivers=1
+count greedyRiverDrainToSea=27
+count groupLandMassKeys=14
+count growRiverFromCoastInland=1275
+count growRiverInlandBeforeDrainage=502
+count isPathTooCloseToRiverHexes=468
+count oceanConnectedWaterKeys=72
+count repairRiverPathAdjacency=2986
+count sanitizeRiverTurnWindow=502
+count topUpRiverGridCoverage=1
+count traceRiver=502
+count traceRiverFromCoast=1275
+count x.aStarSea_expanded=282264

@@ -1,0 +1,66 @@
+genopts_equal=1
+wall_s=38.726
+user_s=38.23
+sys_s=0.01
+rand_calls=2598484
+map=EQUAL
+full=ce9dc371eea822bd
+phase prep+terrain cpu=0.010 wall=0.014
+phase landSea cpu=0.084 wall=0.095
+phase relief cpu=0.136 wall=0.132
+phase coast cpu=0.008 wall=0.009
+phase riversMain cpu=0.454 wall=0.472
+phase riversFill cpu=37.375 wall=37.825
+phase forest cpu=0.024 wall=0.022
+phase deposits cpu=0.024 wall=0.027
+phase starts cpu=0.128 wall=0.128
+count aStarRiverToSea=32621
+count aStarRiverToTarget=75722
+count buildGridRouteCandidates=4608
+count buildOceanReachableRiverHexKeys=4727
+count buildOpenOceanDistanceField=3
+count collectCoastInlandGrowCandidates=50297
+count collectInlandDrainGrowCandidates=295878
+count collectRiverHexKeys=4727
+count collectRiverPathHexKeys=13833
+count computeRiverProximityStats=38
+count d.enforce_rounds=16
+count d.fill_passes=52
+count d.fill_patch_hexes=15345
+count d.fill_patches=255
+count d.fill_patches_oversized=133
+count d.force_candidates=4521
+count d.force_failed=111
+count d.medium_reject_start_not_on_main=3959
+count enforceMaxDryLowlandPatches=18
+count ensureRiverGridAndProximity=18
+count estimateLandCentroidFromSeed=1
+count fillDryLowlandPatches=31
+count finalizeCoastAndInlandWater=10
+count finalizeMediumPath=4170
+count generateMediumTributariesFromMainRivers=24
+count generateRivers=1
+count greedyRiverDrainToSea=30746
+count groupLandMassKeys=12
+count growRiverFromCoastInland=13583
+count growRiverInlandBeforeDrainage=32621
+count isPathTooCloseToRiverHexes=621
+count oceanConnectedWaterKeys=74
+count rankNetworkJunctionCandidates=4608
+count repairRiverPathAdjacency=215484
+count sanitizeRiverTurnWindow=43398
+count topUpRiverGridCoverage=1
+count traceMediumRiver=73728
+count traceRiver=32621
+count traceRiverForGridFill=11192
+count traceRiverFromCoast=13583
+count traceTributary=1621
+count tryDrainDryPatchFromRelief=255
+count tryForceCellRiverConnection=375
+count tryForceRiverThroughDryPatch=147
+count tryPlaceGridSource=4608
+count trySubdivideDryPatch=20
+count x.aStarSea_expanded=2131027
+count x.aStarTarget_expanded=3723000
+count x.aStarTarget_found=16405
+count x.centroid_hexes=3456

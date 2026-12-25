@@ -37,13 +37,28 @@
   }
 
   /**
+   * Comma and period go to the previous or the next city while the city panel is open, also by `code` (web
+   * ui/cityUxFrame.ts:134-146). The arrows do too, but their copy is for every state of `main`.
+   */
+  function isPanelKey(e) {
+    return e.key === ',' || e.key === '.' || e.code === 'Comma' || e.code === 'Period';
+  }
+
+  /**
    * An arrow does two things in the web: it pans the map (render/camera.ts:222) and goes from tile to tile of the
    * "city or unit?" window (ui/cityUnitPick.ts:251). The second one is this copy for `main`; null = no copy.
    * So does a game key which on this keyboard layout is a key of the 3D window too (Halmak: N at `KeyD`).
+   * A key of the city panel which is a key of the 3D window too (Dvorak: comma at `KeyW`, W at `Comma`, V at `Period`)
+   * has a copy marked `panelOnly`: Rust passes it on only while the panel is open. The other keys of the panel have
+   * no other job here, so their one payload is enough.
    */
   function toMainCopy(type, e) {
     if (type !== 'keydown') return null;
-    return /^Arrow(Left|Right|Up|Down)$/.test(e.key) || (isGameKey(e) && isWindowKey(e)) ? gameKey(e) : null;
+    if (/^Arrow(Left|Right|Up|Down)$/.test(e.key) || (isGameKey(e) && isWindowKey(e))) return gameKey(e);
+    if (!isPanelKey(e) || !isWindowKey(e)) return null;
+    var copy = gameKey(e);
+    copy.panelOnly = true;
+    return copy;
   }
 
   /** Pan keys: the map reads `key` (web camera.ts:278-281), a battle `code` (battleScene.ts:10814-10825). */

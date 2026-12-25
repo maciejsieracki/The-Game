@@ -1,0 +1,6 @@
+# Scenes of the web compare that are not run at quality high in CI (R-CLAUDE-D5-WEB-COMPARE-LISTA-HIGH-20261225).
+# Read only by tools/check-web-compare-high.mjs. A scene is either in the explicit WEB_COMPARE_SCENES list of the
+# step "Web compare at quality high" in .github/workflows/rust-renderer.yml, or here, never both; every scene of
+# the SCENES constant of tests/gpu_web_compare.rs must be in one of them.
+# Format: one scene per line, `<scene> <reason>`; the reason is required. `terrain` is the name of the empty scene.
+# Empty: all scenes of `run.sh --list-scenes` run at quality high.

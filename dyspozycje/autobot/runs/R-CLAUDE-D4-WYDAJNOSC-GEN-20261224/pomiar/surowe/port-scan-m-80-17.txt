@@ -1,0 +1,68 @@
+genopts_equal=1
+wall_s=15.432
+user_s=15.28
+sys_s=0.00
+rand_calls=634679
+map=EQUAL
+full=3eabcf89abe33bdb
+phase prep+terrain cpu=0.017 wall=0.018
+phase landSea cpu=0.172 wall=0.200
+phase relief cpu=0.276 wall=0.277
+phase coast cpu=0.019 wall=0.021
+phase riversMain cpu=0.917 wall=0.924
+phase riversFill cpu=13.536 wall=13.639
+phase forest cpu=0.040 wall=0.039
+phase deposits cpu=0.046 wall=0.052
+phase starts cpu=0.260 wall=0.260
+count aStarRiverToSea=11297
+count aStarRiverToTarget=27560
+count buildGridRouteCandidates=1656
+count buildOceanReachableRiverHexKeys=1716
+count buildOpenOceanDistanceField=3
+count collectCoastInlandGrowCandidates=55192
+count collectInlandDrainGrowCandidates=95458
+count collectRiverHexKeys=1716
+count collectRiverPathHexKeys=5200
+count computeRiverProximityStats=100
+count d.fill_passes=32
+count d.fill_patch_hexes=6378
+count d.fill_patches=159
+count d.fill_patches_oversized=55
+count d.force_candidates=1260
+count d.force_failed=88
+count d.medium_reject_start_not_on_main=1463
+count enforceMaxDryLowlandPatches=18
+count ensureRiverGridAndProximity=18
+count estimateLandCentroidFromSeed=1
+count fillDryLowlandPatches=18
+count finalizeCoastAndInlandWater=10
+count finalizeMediumPath=1607
+count generateMediumTributariesFromMainRivers=24
+count generateRivers=1
+count greedyRiverDrainToSea=10706
+count groupLandMassKeys=12
+count growRiverFromCoastInland=17323
+count growRiverInlandBeforeDrainage=11297
+count isPathTooCloseToRiverHexes=452
+count oceanConnectedWaterKeys=76
+count rankNetworkJunctionCandidates=1656
+count repairRiverPathAdjacency=50963
+count sanitizeRiverTurnWindow=12049
+count topUpRiverGridCoverage=1
+count traceMediumRiver=26496
+count traceRiver=11297
+count traceRiverForGridFill=3986
+count traceRiverFromCoast=17323
+count traceTributary=850
+count tryDrainDryPatchFromRelief=159
+count tryForceCellRiverConnection=214
+count tryForceRiverThroughDryPatch=115
+count tryPlaceGridSource=1656
+count x.aStarSea_expanded=287165
+count x.aStarTarget_expanded=1124076
+count x.aStarTarget_found=6505
+count x.centroid_hexes=3456
+count y.contains_calls=1156048
+count y.contains_elems=6536066
+count y.pick_min_elems=7463495
+count y.remove_shift_elems=5255037
