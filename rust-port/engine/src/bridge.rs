@@ -1492,13 +1492,32 @@ where
     /// report the generator makes while the request runs (CreateSession and the other map generations) goes to
     /// `progress` on the calling thread. The receiver is removed when the call returns or unwinds; `handle`
     /// alone reports nothing, and the response is the same as without a receiver.
+    ///
+    /// A successful `CreateSession` that reported nothing was answered from the faithful map cache
+    /// (`playable_map_gen.rs`), so the generator did not run. Such a call reports one `Done 100` instead, and
+    /// the receiver always ends with `Done`.
+    ///
+    /// The receiver only forwards the event. It must not call this bridge or the generator on the same thread:
+    /// the report is made from inside the generator while the receiver is borrowed, so a re-entrant call panics.
     pub fn handle_with_progress(
         &mut self,
         request: BridgeRequest,
-        progress: civ_engine::domain::mapgen::progress::MapGenProgressSink,
+        progress: civ_engine::domain::map_gen_progress::MapGenProgressSink,
     ) -> Result<BridgeDispatch, BridgeError> {
-        let _scope = civ_engine::domain::mapgen::progress::install_progress_sink(progress);
-        self.handle(request)
+        let creates_session = matches!(request.command, EngineCommand::CreateSession { .. });
+        let reports = std::rc::Rc::new(std::cell::Cell::new(0_u64));
+        let counter = std::rc::Rc::clone(&reports);
+        let mut progress = progress;
+        let _scope =
+            civ_engine::domain::map_gen_progress::install_progress_sink(Box::new(move |event| {
+                counter.set(counter.get() + 1);
+                progress(event);
+            }));
+        let result = self.handle(request);
+        if creates_session && result.is_ok() && reports.get() == 0 {
+            civ_engine::domain::map_gen_progress::report_generation_done();
+        }
+        result
     }
 
     pub fn handle(&mut self, request: BridgeRequest) -> Result<BridgeDispatch, BridgeError> {

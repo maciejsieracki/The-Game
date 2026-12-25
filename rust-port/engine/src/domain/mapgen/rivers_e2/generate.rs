@@ -25,12 +25,12 @@ use super::{
     parse_key, try_force_cell_river_connection, try_force_river_through_dry_patch, unique_keys,
     with_shared_pushers, Cell, MAX_DRY_LOWLAND_PATCH_HEXES,
 };
+use crate::domain::map_gen_progress::report_rivers_main_local;
 use crate::domain::mapgen::cluster_mass::js_array_sort_by;
 use crate::domain::mapgen::params::{
     resolve_river_map_params, river_map_area_scale, DensityTier, RiverGenPhase, RiverMapParams,
 };
 use crate::domain::mapgen::prims::{hex_distance_axial, hex_key};
-use crate::domain::mapgen::progress::report_rivers_main_local;
 use crate::domain::mapgen::relief::group_land_mass_keys;
 use crate::domain::mapgen::rivers_a::fields::{build_river_field_cache, RiverFieldCache};
 use crate::domain::mapgen::rivers_a::grow::{

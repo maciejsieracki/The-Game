@@ -23,12 +23,15 @@
 //! marker 2 (`generate`).
 //!
 //! Progress reporting (`reportMapGenPhase`, D4 POSTEP-GENERACJI) goes to the receiver of
-//! [`crate::domain::mapgen::progress`] at the web call points and never changes `hexes` or `rand`. Timers and
+//! [`crate::domain::map_gen_progress`] at the web call points and never changes `hexes` or `rand`. Timers and
 //! `snapPangeaBagelAudit` are diagnostics without effect on `hexes` and are omitted.
 
 use std::collections::HashMap;
 
 use crate::data::derived::{mapgen_landmass, mapgen_landsea_fill};
+use crate::domain::map_gen_progress::{
+    report_generation_done, report_generation_start, report_map_gen_phase, MapGenPhaseKey as Phase,
+};
 use crate::domain::map_generator::{
     GeneratedMap, HexCoord, HexTile, Mulberry32, Terrain, WorldType,
 };
@@ -62,9 +65,6 @@ use crate::domain::mapgen::params::{
     resolve_world_gen_numbers, DensityTier, RiverGenPhase, WorldGenOptions,
 };
 use crate::domain::mapgen::prims::{build_perm_table, climate_band_at, fbm, hex_key};
-use crate::domain::mapgen::progress::{
-    report_generation_done, report_generation_start, report_map_gen_phase, MapGenPhaseKey as Phase,
-};
 use crate::domain::mapgen::relief::{
     apply_relief_by_noise_rank, cap_relief_cluster_size_safety_net, ensure_relief_grid_coverage,
     forest_coverage_cell_size, forest_overlay_cap_frac, forest_share_of_dry_land,

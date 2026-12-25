@@ -20,6 +20,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand, StartGameParams};
+use civ_engine::domain::map_gen_progress::{install_progress_sink, MapGenPhaseKey, MapGenProgress};
 use civ_engine::domain::map_generator::WorldType;
 use civ_engine::domain::mapgen::generate::{
     generate, generate_with_switch, GeneratedWorld, RiverGenSwitch,
@@ -27,7 +28,6 @@ use civ_engine::domain::mapgen::generate::{
 use civ_engine::domain::mapgen::params::{
     DensityTier, Difficulty, RiverGenPhase, WorldGenOptions, WorldGenerationPreset,
 };
-use civ_engine::domain::mapgen::progress::{install_progress_sink, MapGenPhaseKey, MapGenProgress};
 use serde_json::Value;
 
 const PIN: &str = "07d2fbd72f758705f8e1d59cc4968027ffbafe75";
@@ -454,18 +454,86 @@ fn p6_d4_progress_receiver_is_removed_after_a_panic() {
     );
 }
 
-/// Two threads with their own receivers each get exactly their own web sequence.
+/// The second CreateSession with the same parameters is answered from the faithful map cache, so the generator
+/// does not run: its receiver gets exactly one report, `done 100`, and the answer equals the first answer.
+#[test]
+fn p6_d4_progress_bridge_cached_create_session_reports_done_only() {
+    let params = malenki_params(90_212);
+    let mut first_bridge = EngineBridge::new(CivEngineAdapter::default());
+    let first_collected = Arc::new(Mutex::new(Vec::new()));
+    let first_sink = Arc::clone(&first_collected);
+    let first = first_bridge
+        .handle_with_progress(
+            create_request(&params),
+            Box::new(move |event| first_sink.lock().expect("reports lock").push(event)),
+        )
+        .expect("first create_session");
+    let first_events = first_collected.lock().expect("reports lock").clone();
+    check_structure(&first_events, "bridge CreateSession (generated)");
+
+    let mut second_bridge = EngineBridge::new(CivEngineAdapter::default());
+    let second_collected = Arc::new(Mutex::new(Vec::new()));
+    let second_sink = Arc::clone(&second_collected);
+    let second = second_bridge
+        .handle_with_progress(
+            create_request(&params),
+            Box::new(move |event| second_sink.lock().expect("reports lock").push(event)),
+        )
+        .expect("second create_session");
+    let second_events = second_collected.lock().expect("reports lock").clone();
+    assert_eq!(
+        second_events,
+        vec![MapGenProgress {
+            phase_key: MapGenPhaseKey::Done,
+            pct: 100,
+            phase_num: 10,
+            phase_total: 10,
+        }],
+        "cached CreateSession: done 100 only"
+    );
+    assert_eq!(
+        answer_json(&first.response),
+        answer_json(&second.response),
+        "cached answer equals the generated one"
+    );
+}
+
+/// One CreateSession through its own bridge with its own receiver; returns the reports it received.
+fn bridge_reports(params: &StartGameParams) -> Vec<MapGenProgress> {
+    let collected = Arc::new(Mutex::new(Vec::new()));
+    let sink_events = Arc::clone(&collected);
+    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    bridge
+        .handle_with_progress(
+            create_request(params),
+            Box::new(move |event| sink_events.lock().expect("reports lock").push(event)),
+        )
+        .expect("create_session in thread");
+    let events = collected.lock().expect("reports lock").clone();
+    events
+}
+
+/// Two threads, each with its own bridge and receiver, generate at the same time: each receiver gets exactly
+/// one generation (one `prep 0`, one `done 100`), so no report reaches the other thread.
 #[test]
 fn p6_d4_progress_threads_keep_their_own_reports() {
-    let all = cases(VECTORS_76X52);
-    let (a, b) = (&all[0], &all[1]);
     let (events_a, events_b) = std::thread::scope(|scope| {
-        let ha = scope.spawn(|| run_with_sink(a, (76, 52)).1);
-        let hb = scope.spawn(|| run_with_sink(b, (76, 52)).1);
+        let ha = scope.spawn(|| bridge_reports(&malenki_params(90_213)));
+        let hb = scope.spawn(|| bridge_reports(&malenki_params(90_214)));
         (ha.join().expect("thread a"), hb.join().expect("thread b"))
     });
-    assert_eq!(events_a, expected_events(a), "thread a: own sequence");
-    assert_eq!(events_b, expected_events(b), "thread b: own sequence");
+    for (tag, events) in [("thread a", &events_a), ("thread b", &events_b)] {
+        check_structure(events, tag);
+        let prep_starts = events
+            .iter()
+            .filter(|e| e.phase_key == MapGenPhaseKey::Prep && e.pct == 0)
+            .count();
+        let dones = events
+            .iter()
+            .filter(|e| e.phase_key == MapGenPhaseKey::Done)
+            .count();
+        assert_eq!((prep_starts, dones), (1, 1), "{tag}: one generation");
+    }
 }
 
 /// `reportMapGenPhase` (mapGenProgress.ts:33-47) through the public sink: values evaluated from the pinned code
@@ -503,7 +571,7 @@ fn p6_d4_progress_rounding_matches_the_web_report_map_gen_phase() {
         sink_events.lock().expect("reports lock").push(event);
     }));
     for (phase, key, local, _) in table {
-        civ_engine::domain::mapgen::progress::report_map_gen_phase(phase, key, local);
+        civ_engine::domain::map_gen_progress::report_map_gen_phase(phase, key, local);
     }
     drop(scope);
     let got: Vec<u32> = collected

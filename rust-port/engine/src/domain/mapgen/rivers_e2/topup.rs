@@ -20,9 +20,9 @@ use std::collections::HashSet;
 
 use super::enforce_max_dry_lowland_patches;
 use super::generate::{push_medium, push_tributary};
+use crate::domain::map_gen_progress::report_rivers_fill_local;
 use crate::domain::mapgen::params::{resolve_river_map_params, DensityTier, RiverMapParams};
 use crate::domain::mapgen::prims::hex_key;
-use crate::domain::mapgen::progress::report_rivers_fill_local;
 use crate::domain::mapgen::relief::group_land_mass_keys;
 use crate::domain::mapgen::rivers_a::fields::build_river_field_cache;
 use crate::domain::mapgen::rivers_a::grow::RiverHexSpatialIndex;
