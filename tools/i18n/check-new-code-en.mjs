@@ -581,6 +581,14 @@ function branchName(ref) {
     .replace(/^origin\//, '');
 }
 
+// True when a candidate ref is the branch being checked (CI: the pushed branch; locally: the
+// current branch). Only such a candidate is skipped when its tip is head: after a push its
+// remote-tracking ref already points at head, and the pushed commits must still be linted.
+// Any other candidate at head is a branch that already holds head, so head adds no own lines.
+function isOwnCandidate(ref, ownBranch) {
+  return typeof ownBranch === 'string' && ownBranch !== '' && branchName(ref) === branchName(ownBranch);
+}
+
 // Full names of the refs matching any of the glob patterns, sorted.
 function listCandidateRefs(repo, patterns) {
   const refs = new Set();
@@ -606,7 +614,7 @@ function listCandidateRefs(repo, patterns) {
 // the closest branch that head was cut from. Ties keep the earlier option; the
 // fallback is first. Without a usable option the fallback is chosen, and the
 // merge-base check later reports any unrelated history.
-function chooseZeroBase({ repo, headSha, fallbackBase, candidatePatterns }) {
+function chooseZeroBase({ repo, headSha, fallbackBase, candidatePatterns, ownBranch }) {
   const fallbackSha = resolveCommit(repo, fallbackBase, '--fallback-base');
   const options = [{ kind: 'fallback base', label: fallbackBase, sha: fallbackSha }];
   for (const ref of listCandidateRefs(repo, candidatePatterns)) {
@@ -615,7 +623,9 @@ function chooseZeroBase({ repo, headSha, fallbackBase, candidatePatterns }) {
       continue;
     }
     const sha = resolved.stdout.trim();
-    if (sha === headSha || sha === fallbackSha) {
+    // A candidate at head is the branch being pushed (its own remote-tracking ref) and is skipped;
+    // another candidate at head holds head, so it is the closest base (zero commits to head).
+    if (sha === fallbackSha || (sha === headSha && isOwnCandidate(ref, ownBranch))) {
       continue;
     }
     options.push({ kind: 'candidate base', label: ref, sha });
@@ -638,6 +648,12 @@ function chooseZeroBase({ repo, headSha, fallbackBase, candidatePatterns }) {
   const best = measured.reduce((acc, option) => (acc === null || option.count < acc.count ? option : acc), null)
     ?? { ...options[0], count: null };
   const notes = [`base is all zeros; linting against ${best.kind} ${best.label}`];
+  if (best.count === 0) {
+    notes.push(
+      `HEAD ${headSha.slice(0, 12)} has no commits beyond ${best.label} (${best.sha.slice(0, 12)}): ` +
+        'no own lines to check against that SHA; they were linted on that branch',
+    );
+  }
   if (measured.length > 1) {
     notes.push(
       'base options, commits from merge-base to head: ' +
@@ -647,9 +663,9 @@ function chooseZeroBase({ repo, headSha, fallbackBase, candidatePatterns }) {
   return { sha: best.sha, notes };
 }
 
-// Shas of the tips of the candidate branches, sorted. A candidate at head itself is skipped;
-// every other candidate counts, the own branch included.
-function candidateTips(repo, headSha, candidatePatterns) {
+// Shas of the tips of the candidate branches, sorted. The candidate named like the own branch is
+// skipped when its tip is head (see isOwnCandidate); every other candidate counts, also one at head.
+function candidateTips(repo, headSha, candidatePatterns, ownBranch) {
   if (candidatePatterns.length === 0) {
     return [];
   }
@@ -660,7 +676,7 @@ function candidateTips(repo, headSha, candidatePatterns) {
       continue;
     }
     const sha = resolved.stdout.trim();
-    if (sha !== headSha) {
+    if (sha !== headSha || !isOwnCandidate(ref, ownBranch)) {
       shas.add(sha);
     }
   }
@@ -670,9 +686,10 @@ function candidateTips(repo, headSha, candidatePatterns) {
 // Shas of the candidate branches whose commits are not counted (already linted
 // on that branch). The branch being pushed is excluded like any other candidate:
 // its remote-tracking tip holds the commits it already pushed, which were linted
-// at that push. A candidate at head itself is never excluded.
-function candidateExclusions({ repo, headSha, candidatePatterns }) {
-  return candidateTips(repo, headSha, candidatePatterns);
+// at that push. The own branch at head itself is never excluded (its pushed commits
+// are checked now); another candidate at head is excluded, so head counts no lines.
+function candidateExclusions({ repo, headSha, candidatePatterns, ownBranch }) {
+  return candidateTips(repo, headSha, candidatePatterns, ownBranch);
 }
 
 // The own commits of base..head: first-parent path of head, merges left out. With merges, the
@@ -985,7 +1002,7 @@ export function judgeAddedLine(file, text) {
 // tips and the parents of head. lintRange adds the merge side on top of it.
 function lintOneRange({
   repo = process.cwd(), base, head = 'HEAD', fallbackBase, baseCandidates = [], push = false,
-  ownTip = null, skipOwn = new Set(), checkMergedSide = false,
+  ownTip = null, skipOwn = new Set(), checkMergedSide = false, ownBranch = undefined,
 } = {}) {
   if (!base) {
     throw new UsageError('--base jest wymagany (albo LANG_LINT_BASE); podaj rewizj\u0119 bazy, np. --base <sha>');
@@ -1007,7 +1024,7 @@ function lintOneRange({
   let baseSha;
   if (zeroBase) {
     const choice = chooseZeroBase({
-      repo, headSha, fallbackBase, candidatePatterns: baseCandidates,
+      repo, headSha, fallbackBase, candidatePatterns: baseCandidates, ownBranch,
     });
     notes.push(...choice.notes);
     baseSha = choice.sha;
@@ -1024,7 +1041,9 @@ function lintOneRange({
         'albo historie s\u0105 niezwi\u0105zane',
     );
   }
-  if (mergeBase === headSha && baseSha !== headSha) {
+  // A zero base that is a descendant of head (head is an old branch tip, see chooseZeroBase) is no
+  // rewind: its note above already says that head has no own lines.
+  if (mergeBase === headSha && baseSha !== headSha && !zeroBase) {
     notes.push(
       `base ${baseSha.slice(0, 12)} is ahead of head ${headSha.slice(0, 12)}; ` +
         'empty range, no lines are linted (history was rewound, or base and head are swapped)',
@@ -1037,7 +1056,7 @@ function lintOneRange({
   const diffFrom = push && !zeroBase ? baseSha : mergeBase;
 
   const excluded = candidateExclusions({
-    repo, headSha, candidatePatterns: baseCandidates,
+    repo, headSha, candidatePatterns: baseCandidates, ownBranch,
   });
   if (excluded.length > 0) {
     notes.push(
@@ -1062,14 +1081,25 @@ function lintOneRange({
   // The wip side of a merge head is looked for among all candidate tips, the own branch
   // included: a merge made on the wip branch starts from its own remote-tracking tip.
   const wipTips = checkMergedSide && ownTip === null && headParents.length > 1
-    ? candidateTips(repo, headSha, baseCandidates)
+    ? candidateTips(repo, headSha, baseCandidates, ownBranch)
     : excluded;
+  // A merge head without any wip ref: its wip side cannot be placed, so pickWipSide reports it as
+  // NOT CHECKED (exit 3) with the fetch command. Its own range is not linted in the meantime, so the
+  // default branch never becomes the base of the whole history.
+  const noWipRef = checkMergedSide && ownTip === null && headParents.length > 1 && wipTips.length === 0;
   const pickRefs = [...wipTips, ...fallbackExcluded];
   // With the merge pass (--check-merged-side) a merge head is counted by that pass, not as a
   // merge left unlinted here. Without it the head is one more merge not linted, as on base.
   const headIsMerge = checkMergedSide && ownTip === null && headParents.length > 1 ? 1 : 0;
-  const commits = ownCommits(repo, ownFrom, baseSha, excludedAll).filter((sha) => !skipOwn.has(sha));
-  const mergesListed = ownCommits(repo, ownFrom, baseSha, excludedAll, { merges: true });
+  const commits = noWipRef ? [] : ownCommits(repo, ownFrom, baseSha, excludedAll).filter((sha) => !skipOwn.has(sha));
+  const mergesListed = noWipRef ? [] : ownCommits(repo, ownFrom, baseSha, excludedAll, { merges: true });
+  // Head adds nothing to the base (for example, head is the tip of a candidate branch): say so with
+  // the SHA, so an empty count is not read as "checked and clean". Notes above already cover the rest.
+  if (commits.length === 0 && baseSha !== headSha && !notes.some((note) => note.startsWith('HEAD ') || note.includes('is ahead of head'))) {
+    notes.push(
+      `no own commits in ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)}: no own lines to check against base ${baseSha.slice(0, 12)}`,
+    );
+  }
   // The head merge is left out of the count only when it is listed: a head that an excluded tip
   // already contains is not in the list, and subtracting it anyway gave -1 (scenario M3).
   const headCountedByMergePass = headIsMerge === 1 && mergesListed.includes(headSha);

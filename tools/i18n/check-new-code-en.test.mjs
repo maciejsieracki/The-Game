@@ -1621,3 +1621,62 @@ test('fallback base missing from the clone: NOT CHECKED (exit 3) with the fetch 
   assert.equal(run.code, 3, run.stdout + run.stderr);
   assert.match(run.stderr, /gotowe polecenie: git fetch --no-tags origin main:refs\/remotes\/origin\/main/);
 });
+
+// H3 (wip tip, R1 of the wip gate): a branch at the wip tip that has no commits of its own. The wip
+// tip is a candidate at head, so it is the zero base and nothing is counted; the note says so.
+const WIP_GATE_FLAGS = [
+  '--base', ZERO_SHA, '--fallback-base', 'origin/main',
+  '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*', '--push', '--check-merged-side',
+];
+
+test('H3 fresh branch at the wip tip: no own lines, the note names the wip SHA, wip lines are not counted', () => {
+  const { repo } = wipRepo();
+  const wipTip = commit(repo, { 'tools/old.mjs': CLEAN_JS + PL_COMMENT }, 'wip: Polish comment, already on wip');
+  git(repo, ['update-ref', WIP_REF, wipTip]);
+  git(repo, ['checkout', '-q', '-b', 'fresh', wipTip]);
+
+  const json = lintJson(repo, WIP_GATE_FLAGS);
+  assert.equal(json.exitCode, 0, JSON.stringify(json.hits));
+  assert.equal(json.base, wipTip, 'the wip tip is the zero base');
+  assert.equal(json.ownCommits, 0);
+  assert.equal(json.hits.length, 0, JSON.stringify(json.hits));
+  assert.ok(
+    json.notes.some((note) => note.includes(`HEAD ${wipTip.slice(0, 12)} has no commits beyond`) && note.includes('no own lines')),
+    JSON.stringify(json.notes),
+  );
+
+  // Control: a Polish line in a commit of the fresh branch itself is still a hit.
+  commit(repo, { 'tools/n.mjs': CLEAN_JS + PL_COMMENT }, 'fresh: Polish comment');
+  const control = lintJson(repo, WIP_GATE_FLAGS);
+  assert.deepEqual(control.hits.map((hit) => hit.file), ['tools/n.mjs'], JSON.stringify(control.hits));
+});
+
+test('H3 push of the wip branch itself: its own tip at head is still linted from the default branch', () => {
+  // CI sets --own-branch to the pushed branch. Its remote-tracking ref already points at head, so
+  // the pushed commits must be counted (a new wip branch has no previous tip).
+  const { repo, root } = wipRepo();
+  const wipTip = commit(repo, { 'tools/old.mjs': CLEAN_JS + PL_COMMENT }, 'wip: Polish comment, pushed now');
+  git(repo, ['update-ref', WIP_REF, wipTip]);
+
+  const json = lintJson(repo, [...WIP_GATE_FLAGS, '--own-branch', 'rust-port-wip/civ3-claude-20261220']);
+  assert.equal(json.base, root, 'the default branch is the base for the pushed wip branch');
+  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/old.mjs'], JSON.stringify(json.hits));
+});
+
+test('H4 merge head without any wip ref: NOT CHECKED (exit 3) and the default branch history is not linted', () => {
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'root');
+  git(repo, ['update-ref', 'refs/remotes/origin/main', root]);
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/b.mjs': CLEAN_JS }, 'feature');
+  git(repo, ['checkout', '-q', '-b', 'own', root]);
+  commit(repo, { 'tools/c.mjs': CLEAN_JS + PL_COMMENT }, 'own: Polish comment');
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature', 'feature']);
+
+  const flags = [...WIP_GATE_FLAGS, '--mode', 'error'];
+  const run = lint(repo, flags);
+  assert.equal(run.code, 3, run.stdout + run.stderr);
+  assert.doesNotMatch(run.stdout, /::error/);
+  assert.match(run.stdout, /^nie sprawdzono: nie ustalono strony wip scalenia/m);
+  assert.match(run.stdout, /git fetch --no-tags origin/);
+});
