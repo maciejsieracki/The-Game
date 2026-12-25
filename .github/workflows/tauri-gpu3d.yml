@@ -61,6 +61,25 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
 #   (b) no debuginfo: part of the chosen config above; its effect alone was
 #       not measured.
 #   (d) other cheap options: none defined, so this item is empty.
+#
+# Per-test timing (R-CLAUDE-D5-CI-GPU3D-NAJWOLNIEJSZE-20261225). The test step
+# pipes cargo through tools/gpu3d-czasy.mjs, which copies every line unchanged
+# and stamps it (tests and log are the same as before). The summary step lists
+# the 10 slowest tests, the sum of test times, the build time and the time left
+# before the limit, and warns once per test over the threshold and once when less
+# than 10 min are left. Test durations are gaps between test end lines (libtest
+# runs tests one after another; see the header of the script).
+# Threshold 30 s per test, in the configuration above. MEASURED: per-test times
+# of six green runs of this workflow before the configuration above (old: debug
+# info on, opt-level 0): 51666097318, 51664312003, 51724287594, 51723273315,
+# 51722158449, 51719664750 (medians per test, gh api job logs). PREDICTED: new
+# time = old time x 0.376 (opt-level factor 374 s / 995 s, local, shared 4 cores;
+# range 0.34-0.45). Slowest test: window_frames_reach_the_screen_without_leaving_
+# the_gpu, 157 s old, about 59 s predicted; the next ones are about 25 s predicted,
+# under the threshold. So the first run should warn about one or two tests; the
+# real values of the first run on this code replace the prediction.
+# Time budget: the summary step reads GPU3D_JOB_START (first step below) and
+# compares it with the 30-min limit; keep the two equal.
 
 "on":
   pull_request:
@@ -73,6 +92,7 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
       - "rust-port/i18n/**"
       - ".github/workflows/tauri-gpu3d.yml"
       - ".github/scripts/apt-install.sh"
+      - "tools/gpu3d-czasy.mjs"
   push:
     paths:
       - "src-tauri/**"
@@ -83,6 +103,7 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
       - "rust-port/i18n/**"
       - ".github/workflows/tauri-gpu3d.yml"
       - ".github/scripts/apt-install.sh"
+      - "tools/gpu3d-czasy.mjs"
   workflow_dispatch:
 
 permissions:
@@ -117,6 +138,10 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
       CARGO_PROFILE_TEST_OPT_LEVEL: 1
     steps:
+      # First step: the job start, read by the time budget of the summary step.
+      - name: Job clock start
+        run: echo "GPU3D_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -132,8 +157,12 @@ jobs:
         env:
           REQUIRE_GPU: "1"
         run: |
+          # The timing stage copies every line unchanged and never fails (its exit
+          # code is 0), so the cargo exit code decides the step, as before.
           set -eo pipefail
-          cargo test --locked --features gpu3d -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/gpu3d-tests.log"
+          cargo test --locked --features gpu3d -- --test-threads=1 2>&1 \
+            | node "$GITHUB_WORKSPACE/tools/gpu3d-czasy.mjs" zmierz --czasy "$RUNNER_TEMP/gpu3d-czasy.tsv" \
+            | tee "$RUNNER_TEMP/gpu3d-tests.log"
 
       # Reads the test log, so it also runs after a red test step (it names the
       # failure). It needs the Rust install to have passed, so a failed checkout
@@ -167,3 +196,13 @@ jobs:
           fi
           grep -E 'e2e: name=' "$LOG"
           grep -E '^test result: ' "$LOG"
+
+      # Timing report (R-CLAUDE-D5-CI-GPU3D-NAJWOLNIEJSZE-20261225). Runs after every
+      # outcome, also after a timeout or a cancel: the stamped file is appended line by
+      # line, so the times measured before the stop are still there. It never fails the
+      # job (continue-on-error), and it does not change the result of the tests. The
+      # limit 30 must equal timeout-minutes above.
+      - name: Timing summary (10 slowest tests, time budget)
+        if: always()
+        continue-on-error: true
+        run: node "$GITHUB_WORKSPACE/tools/gpu3d-czasy.mjs" podsumuj --czasy "$RUNNER_TEMP/gpu3d-czasy.tsv" --start-s "$GPU3D_JOB_START" --limit-min 30 --prog-s 30 --md "$GITHUB_STEP_SUMMARY"
