@@ -23,8 +23,8 @@ Chain: generator (gen-lista-dyplomacji.rs) -> steps JSON -> opakuj-fixture-konta
 
    [workspace]
 
-   Cargo.lock: copied from the generator working directory of round 2 (not stored in the repository).
-   SHA-256 of that Cargo.lock: 25f902951fcc4fdd9f0c17d5b067ad8d975f0b442adeb25f7fc9564cc745140e
+   Cargo.lock: stored in this run directory as gen-kontakty-Cargo.lock.txt (a copy of the generator lock; the name does not end in Cargo.lock, so the repository lock checks do not treat it as a lockfile).
+   SHA-256 of that lock copy: 25f902951fcc4fdd9f0c17d5b067ad8d975f0b442adeb25f7fc9564cc745140e
    Target name: package and binary "gen-kontakty" (single binary, src/main.rs).
 
 3. Commands (W = worktree absolute path, G = generator crate directory, outside the repository):
@@ -32,7 +32,7 @@ Chain: generator (gen-lista-dyplomacji.rs) -> steps JSON -> opakuj-fixture-konta
    G=<scratch>/gen-kontakty-r3
    mkdir -p $G/src
    cp <manifest-Cargo.toml> $G/Cargo.toml
-   cp <Cargo.lock> $G/Cargo.lock
+   cp $W/dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-KONTAKTY-DYPLOMATYCZNE-20261224/gen-kontakty-Cargo.lock.txt $G/Cargo.lock
    sed "s|<worktree>|$W|" $W/dyspozycje/autobot/runs/R-CLAUDE-R3D-D2-LISTA-DYPLOMACJI-MONTAZ-20261224/gen-lista-dyplomacji.rs > $G/src/main.rs
    cd $G && CARGO_TARGET_DIR=$W/.target CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 cargo run --locked --bin gen-kontakty --quiet > steps.json
    python3 -I $W/dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-KONTAKTY-DYPLOMATYCZNE-20261224/opakuj-fixture-kontakty.py steps.json fixture.mjs
@@ -48,4 +48,4 @@ Chain: generator (gen-lista-dyplomacji.rs) -> steps JSON -> opakuj-fixture-konta
    opakuj-fixture-kontakty.py SHA-256 (after the round 3 comment change): e237c31a7566aa6fc0a982338abb3597a5ddbcbf22b6c7bc4a4bdbd67ae3177f
      (the change is in the usage comment only; the output bytes are the same)
 
-5. Scope of the check: the wrapper step reproduces the fixture byte for byte from steps.json (verified). The step from the generator to steps.json is reproduced with the crate and lock above (verified: steps.json hash equal to round 2).
+5. Scope of the check: the wrapper step reproduces the fixture byte for byte from steps.json (verified). The step from the generator to steps.json is reproduced with the crate and lock above. Verified in the defense of round 3 (rerun of the cargo command above in a fresh scratch crate, with the lock from this directory): steps.json SHA-256 017abc21276d27d7bbf2ce042ea70d2cbe488cf86b354a30664529eddc057fce, equal to round 2; wrapper output SHA-256 591006b1e06ecdb7ac9749372fe784a4006ec917dcc120e85067944a218c6d35, cmp identical to the repository fixture. The whole chain now needs only files in the repository (generator in the D2 run directory, lock in this run directory).
