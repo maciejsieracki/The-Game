@@ -12,9 +12,11 @@ mod bridge;
 
 use bridge::{BridgeErrorCode, BridgeRefusal, CivEngineAdapter, EngineCommand, EnginePort};
 use civ_engine::domain::ai_diplomacy_turn::pair_key;
+use civ_engine::domain::ai_turn_profile::objective_power_by_owner;
 use civ_engine::domain::credibility::{CredibilityEvent, CredibilityParams, CredibilityRegistry};
 use civ_engine::domain::diplomacy::{
-    apply_diplomatic_event_with_params, ActiveDeal, DiplomacyParams, DiplomaticEvent, TreatyKind,
+    apply_diplomatic_event_with_params, ActiveDeal, CivilizationPair, DiplomacyParams,
+    DiplomaticEvent, TreatyKind,
 };
 use civ_engine::domain::diplomacy_aggressor::{aggressor_params, AggressorEngineState};
 use civ_engine::domain::diplomacy_player_war::n2_values;
@@ -26,6 +28,8 @@ use civ_engine::domain::player_war_session::{
     read_discovered, read_established, refresh_discovered, PlayerWarError, PlayerWarRefusal,
     KEY_CONTACT_ESTABLISHED, KEY_DISCOVERED_OWNERS,
 };
+use civ_engine::domain::turn_war_inputs::web_owner_id;
+use civ_engine::domain::turn_war_pipeline::WarTurnInputs;
 use civ_engine::domain::types::Difficulty;
 use civ_engine::{
     PlayableGame, PlayableState, PlayableUnit, PlayableUnitKind, PlayerId, PositionDto,
@@ -110,6 +114,40 @@ fn with_visible_unit_of(mut state: PlayableState, ai: PlayerId) -> PlayableState
         selected: false,
     });
     state
+}
+
+/// Objective power of one owner (web `objectivePowerForOwner`, the input of the military ratio).
+fn objective_power(state: &PlayableState, owner: PlayerId) -> f64 {
+    objective_power_by_owner(state)
+        .expect("objective power")
+        .get(&(owner.get() as i64))
+        .copied()
+        .unwrap_or(0.0)
+}
+
+/// Adds one AI warrior on the first free passable hex (no city, no unit). Only the objective power matters here.
+fn add_ai_warrior(state: &mut PlayableState, owner: PlayerId) {
+    let spot = state
+        .map
+        .tiles
+        .iter()
+        .find(|t| {
+            t.passable
+                && !state.units.iter().any(|u| u.position == t.position)
+                && !state.cities.iter().any(|c| c.position == t.position)
+        })
+        .map(|t| t.position)
+        .expect("free hex");
+    let next_id = state.units.iter().map(|u| u.id.get()).max().unwrap_or(0) + 1;
+    state.units.push(PlayableUnit {
+        id: UnitId::new(next_id),
+        owner_id: owner,
+        kind: PlayableUnitKind::Warrior,
+        position: spot,
+        movement: MovementPoints::from(1_u8),
+        movement_max: MovementPoints::from(1_u8),
+        selected: false,
+    });
 }
 
 fn pair_meta_rows(state: &PlayableState) -> Vec<Value> {
@@ -302,6 +340,67 @@ fn game_with_contact_from_turn_setup(
     (game, human, ai)
 }
 
+/// True when the web-shape save `[[humanId,[ownerIds...]]]` under `key` lists `owner` for the player seat (web 0).
+fn nested_save_lists_owner(opaque: &Map<String, Value>, key: &str, owner: i64) -> bool {
+    opaque
+        .get(key)
+        .and_then(Value::as_array)
+        .and_then(|rows| rows.iter().find(|row| row[0] == json!(0)))
+        .and_then(|row| row[1].as_array())
+        .is_some_and(|owners| owners.contains(&json!(owner)))
+}
+
+#[test]
+fn nested_contact_save_survives_turn_and_war_phase_reads_it() {
+    // Round 3 item 11: contacts are saved in the web shape `[[humanId,[ownerIds]]]` (main.ts:37305-37314) and must
+    // survive `advance_turn`. The war phase of a turn takes its contacts from that nested save
+    // (`WarTurnInputs::from_playable`, turn_war_pipeline.rs), so the contact saved in turn 1 must reach the war
+    // phase of turn 2 and the declaration after it.
+    let (mut game, human, ai) = game_with_contact_from_turn();
+    let (web_ai, ai_i64, human_i64) = (
+        web_owner_id(ai.get() as i64),
+        ai.get() as i64,
+        human.get() as i64,
+    );
+    assert!(
+        nested_save_lists_owner(&game.state().war.opaque, KEY_DISCOVERED_OWNERS, web_ai),
+        "discovered contacts are saved nested after turn 1"
+    );
+    assert!(
+        nested_save_lists_owner(&game.state().war.opaque, KEY_CONTACT_ESTABLISHED, web_ai),
+        "formal contacts are saved nested after turn 1"
+    );
+
+    let before_turn2 = game.state().clone();
+    game.advance_turn().expect("turn 2");
+    let opaque = &game.state().war.opaque;
+    assert!(
+        read_discovered(opaque, human_i64)
+            .expect("sejw odkrytych")
+            .contains(&ai_i64),
+        "discovered contact survives the turn"
+    );
+    assert!(
+        read_established(opaque, human_i64)
+            .expect("sejw formalnych")
+            .contains(&ai_i64),
+        "formal contact survives the turn"
+    );
+    assert!(
+        nested_save_lists_owner(opaque, KEY_DISCOVERED_OWNERS, web_ai),
+        "the save stays in the nested web shape after the turn"
+    );
+    let war_phase_inputs =
+        WarTurnInputs::from_playable(&before_turn2, &before_turn2.war).expect("war phase inputs");
+    assert!(
+        war_phase_inputs.contacts.contains(&ai_i64),
+        "the war phase of turn 2 reads the contact from the nested save"
+    );
+
+    game.declare_war(human.get(), ai.get())
+        .expect("declaration after the turn, contact from the nested save");
+}
+
 #[test]
 fn bridge_declare_war_on_turn_contact() {
     // K1: komenda mostu (CivEngineAdapter::execute) na produkcyjnej sciezce, kontakt z tury.
@@ -406,8 +505,11 @@ fn barbarian_target_is_rejected_at_the_wire_and_by_the_engine() {
 fn ally_of_victim_refusing_breaks_alliance_in_game() {
     // K2 (b') in the game, through `PlayableGame::declare_war` (web `applyAllianceObligationsOnWar`, main.ts:23867,
     // then `finalizeAllianceObligationRefusals`, main.ts:23821-23857). The victim has a full alliance with a third AI.
-    // In this scenario the ally does not honour the obligation to join the war against the declarer: the port
-    // then (1) keeps the ally out of the war (relation with the declarer is not war, no join card), (2) appends
+    // In this scenario the ally does not join. The start is before turn 40, so the R1 gate (web
+    // `interCivWarBlockedForAi`, main.ts:23739) skips the ally; the web still counts it as a refusal, because
+    // `finalizeAllianceObligationRefusals` covers every obligated ally that did not join. The honour branch
+    // (`aiHonorsAllianceWarObligation` returning false) is NOT exercised by this test. The port then
+    // (1) keeps the ally out of the war (relation with the declarer is not war, no join card), (2) appends
     // the N4 credibility event `odmowa_obowiazku_sojuszu` for the ally, (3) writes `ostatniePrzewinienieWobecNas`
     // for the ally-victim pair, and (4) removes the broken alliance (`treatiesBrokenByRefusal`).
     let founded = founded_game();
@@ -419,10 +521,7 @@ fn ally_of_victim_refusing_breaks_alliance_in_game() {
         .filter(|p| !p.is_human)
         .map(|p| p.id)
         .collect();
-    assert!(
-        ais.len() >= 2,
-        "scenariusz startowy ma co najmniej dwoch AI"
-    );
+    assert!(ais.len() >= 2, "start scenario has at least two AI owners");
     let (victim, ally) = (ais[0], ais[1]);
     let mut state =
         with_visible_unit_of(with_visible_unit_of(founded.state().clone(), victim), ally);
@@ -435,12 +534,12 @@ fn ally_of_victim_refusing_breaks_alliance_in_game() {
     ));
     let mut game = PlayableGame::from_state(state);
     game.advance_turn()
-        .expect("koniec tury z kontaktem z ofiara");
+        .expect("end of turn with the contact to the victim");
     assert!(
         read_discovered(&game.state().war.opaque, human.get() as i64)
             .expect("sejw")
             .contains(&(victim.get() as i64)),
-        "kontakt z ofiara powstaje w prawdziwej turze"
+        "the victim contact is created in a real turn"
     );
     assert_eq!(
         game.state().war.diplomacy.deals.len(),
@@ -449,7 +548,7 @@ fn ally_of_victim_refusing_breaks_alliance_in_game() {
     );
 
     game.declare_war(human.get(), victim.get())
-        .expect("wypowiedzenie wojny ofierze");
+        .expect("declaration of war on the victim");
 
     assert_eq!(
         game.state()
@@ -470,7 +569,7 @@ fn ally_of_victim_refusing_breaks_alliance_in_game() {
         "the ally refuses, so it does not join the war with the player"
     );
     let cred =
-        CredibilityRegistry::from_meta(&game.state().war.opaque).expect("rejestr wiarygodnosci");
+        CredibilityRegistry::from_meta(&game.state().war.opaque).expect("credibility registry");
     assert!(
         cred.events_of(ally.get() as i64)
             .iter()
@@ -489,6 +588,132 @@ fn ally_of_victim_refusing_breaks_alliance_in_game() {
     assert!(
         game.state().war.diplomacy.deals.is_empty(),
         "sojusz zerwany przez odmowe (treatiesBrokenByRefusal)"
+    );
+}
+
+#[test]
+fn ally_of_victim_joins_war_with_player_in_game() {
+    // K2 (b') in the game, the other branch: web `joinAllyToWar` (main.ts:23797) through `PlayableGame::declare_war`.
+    // The victim's ally honours the obligation (web `aiHonorsAllianceWarObligation`: military ratio >= 0.55, no
+    // active war, trust towards the player >= 20). Expected: (1) the ally joins the war with the declarer, so the
+    // relation ally-player is war; (2) the card `war-{turn}-{ally}-{player}` (web `recordWarDeclarationEvent(ally,
+    // player)`, main.ts:23817) names the ally as the declarer; (3) the ally gets the P5 credibility event
+    // `PomocSojusznikowiRealna` (P5) and no N4 refusal; (4) the second side, the victim, is at war with the player;
+    // (5) the victim-ally alliance survives, because nobody refused.
+    let founded = founded_game();
+    let human = human_of(founded.state());
+    let ais: Vec<PlayerId> = founded
+        .state()
+        .players
+        .iter()
+        .filter(|p| !p.is_human)
+        .map(|p| p.id)
+        .collect();
+    assert!(ais.len() >= 2, "start scenario has at least two AI owners");
+    let (victim, ally) = (ais[0], ais[1]);
+    let mut state =
+        with_visible_unit_of(with_visible_unit_of(founded.state().clone(), victim), ally);
+    state.war.diplomacy.add_deal(ActiveDeal::new(
+        TreatyKind::FullAlliance,
+        victim,
+        ally,
+        1,
+        None,
+    ));
+    // Web `interCivWarBlockedForAi` (main.ts:23739) gates every AI join until turn 40 (R1, `isInterCivWarOpenAtTurn`):
+    // the join is only reachable from turn 40, so the scenario starts there.
+    state.turn = 40;
+    // Honour inputs (web `buildAllianceWarObligationCtx`, main.ts:23775+): `requestingAlly` is the victim here
+    // (`must == attacker`, so the requesting party is the victim), and the trust towards it must reach 20.
+    state.war.diplomacy.ensure_relation(ally, victim).trust = 60.0;
+    // Military ratio = power(ally) / power(must), and `must` is the declarer (the player). Raise the ally's
+    // objective power to at least the player's, which clears both honour thresholds (0.55 and peaceful 0.75).
+    let human_power = objective_power(&state, human);
+    let mut added = 0;
+    while objective_power(&state, ally) < human_power {
+        assert!(added < 30, "ally power cannot reach the player's power");
+        add_ai_warrior(&mut state, ally);
+        added += 1;
+    }
+    let mut game = PlayableGame::from_state(state);
+    game.advance_turn()
+        .expect("end of turn with the contact to the victim");
+    assert!(
+        read_discovered(&game.state().war.opaque, human.get() as i64)
+            .expect("sejw")
+            .contains(&(victim.get() as i64)),
+        "the victim contact is created in a real turn"
+    );
+    assert!(
+        objective_power(game.state(), ally) >= 0.75 * objective_power(game.state(), human),
+        "honour input: military ratio of the ally reaches the peaceful threshold (0.75)"
+    );
+
+    game.declare_war(human.get(), victim.get())
+        .expect("declaration of war on the victim");
+
+    let st = game.state();
+    let (web_ally, web_human) = (
+        web_owner_id(ally.get() as i64),
+        web_owner_id(human.get() as i64),
+    );
+    assert_eq!(
+        st.war.diplomacy.relation(human, ally).map(|r| r.status),
+        Some(civ_engine::domain::diplomacy::RelationStatus::War),
+        "(1) the ally joins the war with the player (relation in both directions)"
+    );
+    assert_eq!(
+        st.war.diplomacy.relation(ally, human).map(|r| r.status),
+        Some(civ_engine::domain::diplomacy::RelationStatus::War),
+    );
+    let card_id = format!("war-{}-{}-{}", st.turn, web_ally, web_human);
+    let card = st
+        .capture_events
+        .war_event_log
+        .iter()
+        .find(|e| e.id == card_id)
+        .unwrap_or_else(|| panic!("(2) join card {card_id} missing"));
+    assert_eq!(card.title, format!("owner{web_ally} wypowiedziało wojnę")); // i18n-allow: web card text (game data, main.ts:10753)
+    assert_eq!(
+        st.capture_events
+            .war_event_log
+            .iter()
+            .filter(|e| e.id == card_id)
+            .count(),
+        1,
+        "card recorded once"
+    );
+    let cred = CredibilityRegistry::from_meta(&st.war.opaque).expect("credibility registry");
+    assert!(
+        cred.events_of(ally.get() as i64)
+            .iter()
+            .any(|e| e.typ == CredibilityEvent::PomocSojusznikowiRealna),
+        "(3) P5 help-ally credibility event recorded for the joining ally"
+    );
+    assert!(
+        !cred
+            .events_of(ally.get() as i64)
+            .iter()
+            .any(|e| e.typ == CredibilityEvent::OdmowaObowiazkuSojuszu),
+        "(3) no N4 refusal for the ally that joined"
+    );
+    assert_eq!(
+        st.war.diplomacy.relation(human, victim).map(|r| r.status),
+        Some(civ_engine::domain::diplomacy::RelationStatus::War),
+        "(4) the second side, the victim, is at war with the player"
+    );
+    assert!(
+        st.war.diplomacy.deals.iter().any(|d| {
+            d.kind == TreatyKind::FullAlliance && d.parties == CivilizationPair::new(victim, ally)
+        }),
+        "(5) the victim-ally alliance survives (nobody refused)"
+    );
+    assert!(
+        !pair_meta_rows(st)
+            .iter()
+            .any(|row| row[0] == Value::String(pair_row_key(ally, victim))
+                && row[1].get("ostatniePrzewinienieWobecNas").is_some()),
+        "no offence meta for the ally-victim pair"
     );
 }
 
@@ -859,10 +1084,7 @@ fn game_with_two_contacts_from_turn() -> (PlayableGame, PlayerId, PlayerId, Play
         .filter(|p| !p.is_human)
         .map(|p| p.id)
         .collect();
-    assert!(
-        ais.len() >= 2,
-        "scenariusz startowy ma co najmniej dwoch AI"
-    );
+    assert!(ais.len() >= 2, "start scenario has at least two AI owners");
     let state = with_visible_unit_of(
         with_visible_unit_of(founded.state().clone(), ais[0]),
         ais[1],
