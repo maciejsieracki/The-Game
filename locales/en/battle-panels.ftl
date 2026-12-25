@@ -16,7 +16,7 @@ bpan-units =
         [one] { $count } unit
        *[other] { $count } units
     }
-bpan-breach-hint = A storm through the breach ignores the wall bonus.
+bpan-breach-hint = Storming through the breach ignores the wall bonus.
 bpan-catapults = Catapults
 bpan-rams = Rams
 bpan-infantry = Infantry

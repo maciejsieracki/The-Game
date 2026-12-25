@@ -38,7 +38,7 @@ battle-panels.ftl	bpan-forces	Siły oblężnicze	Siege forces	dobrze	brak zmiany
 battle-panels.ftl	bpan-wall-defence	Obrona muru	Wall defence	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 battle-panels.ftl	bpan-defenders	Obrońcy na murach	Defenders on the walls	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 battle-panels.ftl	bpan-units	{ $count -> [one] { $count } oddział [few] { $count } oddziały [many] { $count } oddziałów *[other] { $count } oddziałów }	{ $count -> [one] { $count } unit *[other] { $count } units }	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-battle-panels.ftl	bpan-breach-hint	Szturm przez wyłom omija bonus muru.	A storm through the breach ignores the wall bonus.	błąd terminu	zmiana EN na „A storm through the breach ignores the wall bonus.”	An assault through the breach ignores the wall bonus.	A storm through the breach ignores the wall bonus.	spójność z city-attack.ftl
+battle-panels.ftl	bpan-breach-hint	Szturm przez wyłom omija bonus muru.	Storming through the breach ignores the wall bonus.	zły termin	po FC r5 (dział): „A storm through the breach ignores the wall bonus.” → „Storming through the breach ignores the wall bonus.”	An assault through the breach ignores the wall bonus.	A storm through the breach ignores the wall bonus.	spójność z city-attack.ftl
 battle-panels.ftl	bpan-catapults	Katapulty	Catapults	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 battle-panels.ftl	bpan-rams	Tarany	Rams	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 battle-panels.ftl	bpan-infantry	Piechota	Infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -887,7 +887,7 @@ ui-cards2.ftl	smpl-zapasy	Zapasy:	Supplies:	dobrze	brak zmiany (ocena: dobrze)	-
 ui-cards2.ftl	smpl-zuzycie-ture	Zużycie/turę:	Consumption/turn:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	smpl-oblegajacych	Oblegających:	Besiegers:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	smpl-atrycja	Atrycja:	Attrition:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-cards2.ftl	smpl-milicja-przy-szturmie	Milicja przy szturmie:	Militia during storm:	zły termin	zmiana EN na „Militia during storm:”	Militia during assault:	Militia during storm:	„Assault” zamiast „Storm” (szturm = Storm, słowniczek P5); zmiana na „Storm”
+ui-cards2.ftl	smpl-milicja-przy-szturmie	Milicja przy szturmie:	Militia if stormed:	zły termin	po FC r5 (dział): „Militia during storm:” → „Militia if stormed:”	Militia during assault:	Militia during storm:	„Assault” zamiast „Storm” (szturm = Storm, słowniczek P5); zmiana na „Storm”
 ui-cards2.ftl	smpl-milicja-odnawia-sie-za	Milicja odnawia się: za	Militia replenishes: in	sztywne, ale poprawne	propozycja z uwagi: „Militia replenishes in”	-	-	„Militia replenishes: in” z wartością po dwukropku niezręczne; propozycja „Militia replenishes in”
 ui-cards2.ftl	smpl-ture	turę	turn	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	smpl-kapitulacja-za-1-ture	Kapitulacja za 1 turę — magazyn wyczerpany!	Surrender in 1 turn — storage exhausted!	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -3076,7 +3076,7 @@ ui-diplomacy.ftl	dtbt-opcjonalnie-doloz-wymiane-pw	Opcjonalnie — dołóż wymi
 ui-diplomacy.ftl	dtbt-dolozona-wymiana-pw	Dołóżona wymiana PW	Added PW exchange	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dtbt-wymiana-co-ture-bezterminowo	Wymiana co turę bezterminowo	Open-ended exchange every turn	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dae-respekt-jak-duza-jest	Respekt = jak duża jest wasza Moc w porównaniu z tą nacją. 50 = równi. Wyżej = jesteś silniejszy.	Respect = how big your Power is compared with this nation. 50 = equal. Higher = you are stronger.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-diplomacy.ftl	dae-na-stole-przyjmij-w	na stole — Przyjmij w PN	on the table — Accept in Science pts	dobrze	brak zmiany (ocena: dobrze)	on the table — Accept in PN	on the table — Accept in Science pts	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
+ui-diplomacy.ftl	dae-na-stole-przyjmij-w	na stole — Przyjmij w PN	on the table — use Accept at the PW panel	zły termin	po FC r5 (dział): „on the table — Accept in Science pts” → „on the table — use Accept at the PW panel”	on the table — Accept in PN	on the table — Accept in Science pts	r4 (zarzut 2): skrót „SP”/„PN” zastąpiony czytelnym „Science pts” (jak „Culture pts” w tym samym panelu); ocena „dobrze”
 ui-diplomacy.ftl	dae-juz-zawarta	już zawarta	already concluded	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dae-niedostepne	Niedostępne	Unavailable	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dae-kontroferta	Kontroferta	Counteroffer	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -4439,12 +4439,12 @@ ui-panels2.ftl	tdne-wymagania	Wymagania	Requirements	dobrze	brak zmiany (ocena: 
 ui-panels2.ftl	tdne-spelnione	spełnione	met	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	tdne-ta-technologia-nie-odblokowuje	Ta technologia nie odblokowuje bezpośrednio nowych elementów.	This technology does not unlock any new elements directly.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	tdne-podglad-technologii	Podgląd technologii	Technology preview	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-panels2.ftl	tdne-awans-do-epoki	Awans do epoki	Advance to the next era	zły termin	zmiana EN na „Advance to the next era”	Advance to the age	Advance to the next era	„Advance to the age”; propozycja „Advance to the next era”
+ui-panels2.ftl	tdne-awans-do-epoki	Awans do epoki	Advance to era:	zły termin	po FC r5 (dział): „Advance to the next era” → „Advance to era:”	Advance to the age	Advance to the next era	„Advance to the age”; propozycja „Advance to the next era”
 ui-panels2.ftl	tdne-ukonczono-badania	Ukończono badania	Research completed	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	tdne-informacja	Informacja	Information	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	tdne-ukonczona	Ukończona	Completed	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	tdne-poziom	Poziom	Level	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-panels2.ftl	tdne-kamien-milowy-awans-do	Kamień milowy — awans do epoki	Milestone — advance to the next era	zły termin	zmiana EN na „Milestone — advance to the next era”	Milestone — advance to the age	Milestone — advance to the next era	„Milestone — advance to the age”; propozycja „Milestone — advance to the next era”
+ui-panels2.ftl	tdne-kamien-milowy-awans-do	Kamień milowy — awans do epoki	Milestone — advance to era:	zły termin	po FC r5 (dział): „Milestone — advance to the next era” → „Milestone — advance to era:”	Milestone — advance to the age	Milestone — advance to the next era	„Milestone — advance to the age”; propozycja „Milestone — advance to the next era”
 ui-panels2.ftl	tdne-klikniecie-otwiera-karte-podgl	Kliknięcie otwiera kartę podglądu — wybór badania jest osobną akcją.	Clicking opens the preview card — choosing research is a separate action.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	tdne-rozpocznij-badanie	Rozpocznij badanie	Start research	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	tdne-otworz-drzewo	Otwórz drzewo	Open tree	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -4554,8 +4554,8 @@ ui-panels2.ftl	shhd-1-tury	1 tury	1 turn	dobrze	brak zmiany (ocena: dobrze)	-	-	
 ui-panels2.ftl	shhd-pula	Pula	Pool	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	shhd-eta	ETA	ETA	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	shhd-kliknij-aby-otworzyc-karte	Kliknij, aby otworzyć kartę technologii	Click to open the technology card	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-panels2.ftl	shhd-awans-do-epoki	Awans do epoki	Advance to the next era	zły termin	zmiana EN na „Advance to the next era”	Advance to the age	Advance to the next era	„Advance to the age”; propozycja „Advance to the next era”
-ui-panels2.ftl	shhd-technologie-epoki	Technologie epoki	Technologies of this era	zły termin	zmiana EN na „Technologies of this era”	Technologies of the age	Technologies of this era	„Technologies of the age”; propozycja „Technologies of this era”
+ui-panels2.ftl	shhd-awans-do-epoki	Awans do epoki	Advance to era:	zły termin	po FC r5 (dział): „Advance to the next era” → „Advance to era:”	Advance to the age	Advance to the next era	„Advance to the age”; propozycja „Advance to the next era”
+ui-panels2.ftl	shhd-technologie-epoki	Technologie epoki	Technologies of the era:	zły termin	po FC r5 (dział): „Technologies of this era” → „Technologies of the era:”	Technologies of the age	Technologies of this era	„Technologies of the age”; propozycja „Technologies of this era”
 ui-panels2.ftl	shhd-wszystkie-odkryte	: wszystkie odkryte	: all discovered	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	shhd-brakuje	: brakuje	: missing	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	shhd-brak-wymogu-cudu-w	Brak wymogu cudu w tej epoce	No wonder required in this era	zły termin	zmiana EN na „No wonder required in this era”	No wonder required in this age	No wonder required in this era	„No wonder required in this age”; propozycja „…in this era”

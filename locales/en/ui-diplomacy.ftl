@@ -317,7 +317,7 @@ dtbt-wymiana-co-ture-bezterminowo = Open-ended exchange every turn
 
 # src/ui/diplomacyAudience.ts
 dae-respekt-jak-duza-jest = Respect = how big your Power is compared with this nation. 50 = equal. Higher = you are stronger.
-dae-na-stole-przyjmij-w = on the table — Accept in Science pts
+dae-na-stole-przyjmij-w = on the table — use Accept at the PW panel
 dae-juz-zawarta = already concluded
 dae-niedostepne = Unavailable
 dae-kontroferta = Counteroffer
