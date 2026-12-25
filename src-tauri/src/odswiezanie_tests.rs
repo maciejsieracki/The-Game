@@ -176,7 +176,7 @@ fn the_commands_are_wired_to_the_engine_thread_and_events_go_first() {
         .collect::<Vec<_>>()
         .join(" ");
     assert!(source.contains(
-        ".invoke_handler(guarded_commands(with_engine_thread(tauri::generate_handler![ engine_command, render_session,"
+        ".invoke_handler(guarded_commands(with_engine_thread( tauri::generate_handler![ engine_command, render_session,"
     ));
     let body = source
         .split("fn engine_command<R: Runtime>(")

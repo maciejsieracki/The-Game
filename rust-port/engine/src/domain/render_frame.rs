@@ -511,7 +511,7 @@ fn improvements_by_position(state: &PlayableState) -> ByHex<'_, PlayableHexImpro
     ByHex::new(state, &state.map.improvements, |entry| entry.position)
 }
 
-/// Wpis `map.hexes` jednego kafla ([`snapshot_map_of`]).
+/// The `map.hexes` entry of one tile ([`snapshot_map_of`]).
 fn snapshot_hex_of(
     tile: &PlayableTile,
     layers: Option<&PlayableHexImprovement>,
@@ -1128,9 +1128,11 @@ fn vitals_dto(v: &StackVitals) -> Result<StackVitalsDto, RenderFrameError> {
 /// `territoryBorderVisible` domyslnie `true`, `:15338`): `collectTerritoryHexKeysByOwner(map,
 /// buildAllTerritoryNodes(), filtr)` z filtrem `isMe(owner) || !fogOn || vis.has(key) ||
 /// explored.has(key)`. Kolejnosc `Map`/`Set` = kolejnosc pierwszego wystapienia przy przejsciu
-/// `Object.keys(map.hexes)` ([`hex_order`]). Wynik jest rowny
-/// [`collect_territory_hex_keys_by_owner`](crate::domain::territory::collect_territory_hex_keys_by_owner) na
-/// calej mapie (`tests/odswiezanie_ramka.rs`), a koszt zalezy od zasiegu wezlow, nie od rozmiaru mapy.
+/// `Object.keys(map.hexes)` ([`hex_order`]).
+///
+/// The result equals
+/// [`collect_territory_hex_keys_by_owner`](crate::domain::territory::collect_territory_hex_keys_by_owner) over
+/// the whole map (`tests/odswiezanie_ramka.rs`); the cost depends on the reach of the nodes, not on the map size.
 fn territory_view(
     state: &PlayableState,
     me: i64,
@@ -1139,15 +1141,15 @@ fn territory_view(
     explored: &BTreeSet<Klucz>,
 ) -> Result<TerritoryViewDto, RenderFrameError> {
     let nodes = engine_territory_nodes(state)?;
-    // `territoryOwnerAt` pomija wezel, ktorego promien nie siega heksa, wiec kazdy heks w zasiegu dostaje tylko
-    // swoje wezly (kolejnosc wezlow bez zmian), a heksy poza zasiegiem nie sa sprawdzane wcale.
+    // `territoryOwnerAt` skips a node whose radius does not reach the hex, so every hex in reach gets only its
+    // own nodes (in the same order) and the hexes out of reach are not visited at all.
     let mut reach: Vec<(Klucz, usize)> = Vec::new();
     for (at, node) in nodes.iter().enumerate() {
         let radius = city_territory_radius(&node.node);
         if radius < 0.0 {
             continue;
         }
-        // Odleglosc osiowa jest calkowita, promien to najwyzej kilkanascie heksow.
+        // The axial distance is a whole number and the radius is at most a dozen or so hexes.
         #[allow(clippy::cast_possible_truncation)]
         let radius = radius as i32;
         let (q, r) = (node.node.q, node.node.r);
@@ -1318,9 +1320,9 @@ fn grid_hex_state(
     Ok(hexes)
 }
 
-/// Mapa modelu ruchu BEZ warstw ulepszen, dla regul, ktore czytaja tylko obecnosc heksa i jego teren
-/// (widocznosc, `visibility.ts:64`, `:219`). [`ruch_mapa_from_state`](crate::domain::playable_movement) szuka
-/// ulepszen kazdego kafla liniowo, wiec na zabudowanej mapie kosztuje (kafle x ulepszenia).
+/// Map of the movement model WITHOUT the improvement layers, for the rules that read only whether a hex exists
+/// and its terrain (sight, `visibility.ts:64`, `:219`). [`ruch_mapa_from_state`](crate::domain::playable_movement)
+/// searches the improvements of every tile linearly, so on a built-up map it costs (tiles x improvements).
 fn sight_map_of(state: &PlayableState) -> RuchMapa {
     let mut hexes: Vec<(Klucz, RuchHex)> = state
         .map
@@ -1339,10 +1341,10 @@ fn sight_map_of(state: &PlayableState) -> RuchMapa {
     }
 }
 
-/// `ruch_mapa_from_state` (ta sama mapa, z warstwami ulepszen) w czasie liniowym.
+/// `ruch_mapa_from_state` (the same map, with the improvement layers) in linear time.
 fn movement_map_of(state: &PlayableState) -> RuchMapa {
     let mut map = sight_map_of(state);
-    // Od konca, bo przy powtorzonym heksie obowiazuje pierwszy wpis.
+    // From the end: the first entry of a repeated hex wins.
     for layers in state.map.improvements.iter().rev() {
         if let Some(hex) = map.hexes.get_mut(&klucz_of(layers.position)) {
             hex.ulepszenie.clone_from(&layers.ulepszenie);
@@ -1352,9 +1354,9 @@ fn movement_map_of(state: &PlayableState) -> RuchMapa {
     map
 }
 
-/// [`build_fog_layers`] dla tego samego stanu: ta sama mgla, eksploracja i `reveal`, ale jedna mapa zamiast
-/// dwoch, bez warstw ulepszen, a stan heksow wpisany po indeksie. Warstwy terytorium z
-/// [`build_view_layers`](crate::domain::dto_bridge::build_view_layers) ramka nie bierze: ma wlasne
+/// [`build_fog_layers`] of the same state: the same fog, exploration and `reveal`, with one map instead of two,
+/// without the improvement layers and with the hexes written by index. The frame does not take the territory
+/// layers of [`build_view_layers`](crate::domain::dto_bridge::build_view_layers): it has its own
 /// ([`territory_view`]).
 fn fog_layers_of(
     state: &PlayableState,
@@ -1404,7 +1406,7 @@ fn fog_layers_of(
     let river_reveal_keys = start_hex
         .filter(|_| fog_active && is_awaiting_first_city(state, me, ever_owned_city))
         .map(|(q, r)| {
-            // `startRevealKeysForRiverFog` w kolejnosci kontraktu (`r`-major).
+            // `startRevealKeysForRiverFog` in the contract order (`r`-major).
             let keys = compute_visible_at(q, r, &map, inputs.start_reveal_radius);
             let mut keys: Vec<Klucz> = keys.into_iter().collect();
             keys.sort_by_key(|&(q, r)| (r, q));
@@ -2174,9 +2176,9 @@ pub(crate) fn improvement_build_state(
     Ok((build_state, civ_arch))
 }
 
-/// Wejscie [`collect_road_keys`] ograniczone do heksow z droga (bez kopii kluczy reszty mapy): zwraca i tak
-/// tylko heksy z droga. [`BuildMap::hexes`] ma juz klucze unikalne w tej samej kolejnosci, wiec pominiecie
-/// reszty nie zmienia wyniku.
+/// Input of [`collect_road_keys`] limited to the hexes with a road, without copying the other keys of the map:
+/// the function returns only those hexes, and the keys of [`BuildMap::hexes`] are already unique and in the same
+/// order, so leaving out the rest does not change the result.
 fn road_entries(map: &BuildMap) -> Vec<(String, HexLike)> {
     map.hexes()
         .iter()

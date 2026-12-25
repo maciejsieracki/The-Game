@@ -96,7 +96,9 @@ fn js_array_index(key: &str) -> Option<u32> {
 /// `Object.entries(map.hexes)`. `entries` = pary `(klucz, heks)` w kolejnosci WSTAWIANIA do
 /// obiektu; powtorzony klucz nadpisuje wartosc na pierwotnej pozycji (semantyka wlasciwosci JS).
 /// Kolejnosc wyniku (zbior JS `Set`): najpierw klucze-indeksy tablicy rosnaco, potem reszta wg
-/// wstawiania. Koszt: liniowy + sortowanie kluczy-indeksow.
+/// wstawiania.
+///
+/// Cost: linear, plus sorting the array-index keys.
 pub fn collect_road_keys(entries: &[(String, HexLike)]) -> Vec<String> {
     let mut slots: Vec<(&str, &HexLike)> = Vec::with_capacity(entries.len());
     let mut slot_of: HashMap<&str, usize> = HashMap::with_capacity(entries.len());

@@ -1,11 +1,13 @@
-//! R-CLAUDE-R3D-D3-ODSWIEZANIE-SUPER-HUGE-20261224: `collect_road_keys` w czasie liniowym daje wynik starej wersji.
+//! R-CLAUDE-R3D-D3-ODSWIEZANIE-SUPER-HUGE-20261224: the linear `collect_road_keys` gives the result of
+//! the old version.
 
 use std::time::Instant;
 
 use civ_engine::domain::improvements::HexLike;
 use civ_engine::domain::roads::{collect_road_keys, hex_has_road};
 
-/// Wersja sprzed zmiany (`roads.rs` @ e94f98f97): liniowe szukanie powtorzen klucza. `js_array_index` przepisane.
+/// The version before the change (`roads.rs` @ e94f98f97): a linear search for a repeated key, with a copy of
+/// `js_array_index`.
 fn collect_road_keys_before(entries: &[(String, HexLike)]) -> Vec<String> {
     let js_array_index = |key: &str| -> Option<u32> {
         let value: u32 = key.parse().ok()?;
@@ -36,7 +38,7 @@ fn collect_road_keys_before(entries: &[(String, HexLike)]) -> Vec<String> {
         .collect()
 }
 
-/// xorshift: powtarzalne dane bez zaleznosci.
+/// xorshift: repeatable data without a dependency.
 struct Rng(u64);
 
 impl Rng {
@@ -58,7 +60,7 @@ fn hex(road: bool) -> HexLike {
 }
 
 #[test]
-fn wynik_i_kolejnosc_jak_przed_zmiana_na_losowych_danych() {
+fn result_and_order_match_the_old_version_on_random_data() {
     let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
     let edge = [
         "0",
@@ -87,18 +89,18 @@ fn wynik_i_kolejnosc_jak_przed_zmiana_na_losowych_danych() {
             .collect();
         let got = collect_road_keys(&entries);
         assert_eq!(got, collect_road_keys_before(&entries), "{entries:?}");
-        // Dane naprawde zawieraja przypadki, o ktore chodzi.
+        // The data really contain the cases in question.
         let first = |key: &str| {
             entries
                 .iter()
                 .position(|(k, _)| k == key)
-                .expect("klucz wejscia")
+                .expect("input key")
         };
         let last = |key: &str| {
             entries
                 .iter()
                 .rposition(|(k, _)| k == key)
-                .expect("klucz wejscia")
+                .expect("input key")
         };
         repeated += usize::from(got.iter().any(|key| first(key) != last(key)));
         reordered += usize::from(got.windows(2).any(|pair| first(&pair[0]) > first(&pair[1])));
@@ -111,10 +113,10 @@ fn wynik_i_kolejnosc_jak_przed_zmiana_na_losowych_danych() {
     assert!(repeated > 50 && reordered > 50 && lost_road > 50);
 }
 
-/// Miernikiem jest stara wersja na tych samych danych, mierzona na zmiane z nowa, wiec obciazenie maszyny
-/// dotyka obu. Na 20 000 drog jest wolniejsza ponad stukrotnie; z powrotem kwadratowa nowa wersja daje ok. 1.
+/// The yardstick is the old version on the same data, timed in turns with the new one, so the load of the machine
+/// affects both. With 20 000 roads it is over a hundred times slower; a quadratic new version would give about 1.
 #[test]
-fn koszt_nie_jest_kwadratowy() {
+fn cost_is_not_quadratic() {
     let entries: Vec<(String, HexLike)> = (0..20_000)
         .map(|i| (format!("{},{}", i % 672, i / 672), hex(true)))
         .collect();
@@ -129,6 +131,10 @@ fn koszt_nie_jest_kwadratowy() {
         before = before.min(time(collect_road_keys_before));
     }
     let gain = before / now;
-    eprintln!("20 000 drog: {:.2} ms -> {:.2} ms", before * 1e3, now * 1e3);
-    assert!(gain > 8.0, "stara wersja tylko {gain:.1}x wolniejsza");
+    eprintln!(
+        "20 000 roads: {:.2} ms -> {:.2} ms",
+        before * 1e3,
+        now * 1e3
+    );
+    assert!(gain > 8.0, "the old version is only {gain:.1}x slower");
 }

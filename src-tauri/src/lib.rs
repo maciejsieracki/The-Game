@@ -405,9 +405,9 @@ struct EncodedMap {
     map: render_payload::CompactMap,
 }
 
-/// Encoded map of the last compact answer. The map does not change during a session, so a refresh composes
-/// only the frame. The entry is used only for the same generation AND an equal [`MapSource`]: a command that
-/// one day changes the terrain cannot leave an old map here.
+/// Encoded map of the last compact answer. Few orders change the map (a farm in a forest, the end of a forest
+/// clearing), so most refreshes compose only the frame. The entry is used only for the same generation AND an
+/// equal [`MapSource`]: after a change of the terrain the map is composed again.
 #[derive(Default)]
 struct MapCache(Mutex<Option<EncodedMap>>);
 
