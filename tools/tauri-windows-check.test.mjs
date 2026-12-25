@@ -1,8 +1,10 @@
 // Guard for the Windows cargo check job (.github/workflows/tauri-windows-check.yml).
 // Checks that the job compiles the src-tauri test code on Windows (--all-targets) for the
 // default feature set and for gpu3d, that the plain steps stay, that none of the required
-// steps is disabled by `if:` or `continue-on-error:` (on the step or on its job), and that
-// the file read by include_str! in the test code is a trigger path of both events.
+// steps is disabled by `if:` or `continue-on-error:` (on the step or on its job, also when the
+// job-level key is written after `steps:`), that only steps of the windows-latest job count
+// (a green copy on another runner does not hide a disabled Windows step), and that the file
+// read by include_str! in the test code is a trigger path of both events.
 // Run: node --test tools/tauri-windows-check.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,10 +24,14 @@ export const REQUIRED_RUNS = [
   'cargo check --locked --all-targets --features gpu3d',
 ];
 
-// Value of `key:` (or `- key:`) at the given indent prefix (regex source), or null.
+// All values of `key:` (or `- key:`) at the given indent prefix (regex source), in text order.
+function keyValues(block, key, prefix = '[ \\t]+') {
+  return [...block.matchAll(new RegExp(`^${prefix}(?:- )?${key}:[ \\t]*(.+?)[ \\t]*$`, 'gm'))].map((m) => m[1]);
+}
+
+// First value of `key:` at the given indent prefix (regex source), or null.
 function keyValue(block, key, prefix = '[ \\t]+') {
-  const m = new RegExp(`^${prefix}(?:- )?${key}:[ \\t]*(.+?)[ \\t]*$`, 'm').exec(block);
-  return m ? m[1] : null;
+  return keyValues(block, key, prefix)[0] ?? null;
 }
 
 // Returns the jobs of the workflow as text blocks (each starts with its `  <name>:` line).
@@ -35,29 +41,40 @@ function jobBlocks(text) {
   return text.slice(start).split(/\n(?=  [A-Za-z0-9_-]+:[ \t]*\n)/).slice(1);
 }
 
-// Returns the steps as { dir, run, if, continueOnError, jobIf, jobContinueOnError } for every
-// step with a single-line `run:`. The job-level keys are read from the job header (the part
-// before `steps:`); the step-level keys are read from the step block only.
+// Returns the steps as { job, runsOn, dir, run, if, continueOnError, jobIf, jobContinueOnError }
+// for every step with a single-line `run:`. Job-level keys (indent 4) are read from the whole job
+// block, so a key written after `steps:` counts too. Step-level keys are read from the step's own
+// block only. Every occurrence of a key is kept, so a second `if:` cannot hide the first one.
 export function stepRuns(text) {
   const out = [];
   for (const job of jobBlocks(text)) {
+    const jobName = /^  ([A-Za-z0-9_-]+):/.exec(job)[1];
+    const runsOn = keyValue(job, 'runs-on', ' {4}');
+    const jobIf = keyValues(job, 'if', ' {4}');
+    const jobContinueOnError = keyValues(job, 'continue-on-error', ' {4}');
     const stepsAt = job.search(/^    steps:[ \t]*$/m);
-    const header = stepsAt >= 0 ? job.slice(0, stepsAt) : job;
-    const jobIf = keyValue(header, 'if', ' {4}');
-    const jobContinueOnError = keyValue(header, 'continue-on-error', ' {4}');
-    const stepsText = stepsAt >= 0 ? job.slice(stepsAt) : '';
-    for (const block of stepsText.split(/\n(?=[ \t]+- name:)/)) {
-      // Step keys are indented 6 or more; the first non-blank line indented 5 or less ends the step.
+    if (stepsAt < 0) continue;
+    const stepsText = job.slice(stepsAt);
+    // Items of the steps list share one indent (6 in this workflow); split before each item,
+    // so a step whose first key is `- if:` or `- run:` is still a separate step.
+    const item = /^( +)- /m.exec(stepsText);
+    if (item === null) continue;
+    const splitRe = new RegExp(`\\n(?=${item[1]}- )`);
+    // A step ends at the first non-blank line indented less than its items (job key or comment).
+    const endRe = new RegExp(`^ {0,${item[1].length - 1}}\\S`);
+    for (const block of stepsText.split(splitRe)) {
       const lines = block.split('\n');
-      const end = lines.findIndex((line, i) => i > 0 && /^ {0,5}\S/.test(line));
+      const end = lines.findIndex((line, i) => i > 0 && endRe.test(line));
       const own = (end >= 0 ? lines.slice(0, end) : lines).join('\n');
       const run = keyValue(own, 'run');
       if (run === null) continue;
       out.push({
+        job: jobName,
+        runsOn,
         dir: keyValue(own, 'working-directory') ?? '.',
         run,
-        if: keyValue(own, 'if'),
-        continueOnError: keyValue(own, 'continue-on-error'),
+        if: keyValues(own, 'if'),
+        continueOnError: keyValues(own, 'continue-on-error'),
         jobIf,
         jobContinueOnError,
       });
@@ -84,13 +101,13 @@ export function triggerPaths(text) {
 // `continue-on-error: false` is allowed; any other value (true or an expression) is not.
 function stepBlockers(step) {
   const out = [];
-  if (step.if !== null) out.push(`if: ${step.if}`);
-  if (step.continueOnError !== null && step.continueOnError !== 'false') {
-    out.push(`continue-on-error: ${step.continueOnError}`);
+  for (const value of step.if) out.push(`if: ${value}`);
+  for (const value of step.continueOnError) {
+    if (value !== 'false') out.push(`continue-on-error: ${value}`);
   }
-  if (step.jobIf !== null) out.push(`job-level if: ${step.jobIf}`);
-  if (step.jobContinueOnError !== null && step.jobContinueOnError !== 'false') {
-    out.push(`job-level continue-on-error: ${step.jobContinueOnError}`);
+  for (const value of step.jobIf) out.push(`job-level if: ${value}`);
+  for (const value of step.jobContinueOnError) {
+    if (value !== 'false') out.push(`job-level continue-on-error: ${value}`);
   }
   return out;
 }
@@ -100,9 +117,10 @@ export function findProblems(text) {
   const problems = [];
   const steps = stepRuns(text);
   for (const run of REQUIRED_RUNS) {
-    const matches = steps.filter((s) => s.run === run && s.dir === 'src-tauri');
+    // Only steps of the Windows job count: a copy of the command on another runner proves nothing.
+    const matches = steps.filter((s) => s.run === run && s.dir === 'src-tauri' && s.runsOn === 'windows-latest');
     if (matches.length === 0) {
-      problems.push(`missing step "${run}" in directory src-tauri`);
+      problems.push(`missing step "${run}" in directory src-tauri on windows-latest`);
     } else if (!matches.some((s) => stepBlockers(s).length === 0)) {
       for (const s of matches) {
         problems.push(`step "${run}" is disabled: ${stepBlockers(s).join(', ')}`);
@@ -121,8 +139,8 @@ export function findProblems(text) {
 const realText = readFileSync(path.join(REPO_ROOT, WORKFLOW), 'utf8');
 
 // Inserts one line right before the `run:` line of the given command (same indent as `run:`).
-function insertBeforeRun(runCommand, extraLine) {
-  const lines = realText.split('\n');
+function insertBeforeRun(runCommand, extraLine, text = realText) {
+  const lines = text.split('\n');
   const idx = lines.findIndex((line) => line.trim() === `run: ${runCommand}`);
   assert.ok(idx >= 0, `run line not found: ${runCommand}`);
   const indent = /^\s*/.exec(lines[idx])[0];
@@ -137,6 +155,33 @@ function insertJobKey(extraLine) {
   assert.ok(idx >= 0, 'runs-on line of the check job not found');
   lines.splice(idx, 0, `    ${extraLine}`);
   return lines.join('\n');
+}
+
+// Inserts one line at job-key indent (4 spaces) after the last step of the check job,
+// i.e. right before the next job (shared-deps-guard).
+function insertJobKeyAfterSteps(extraLine, text = realText) {
+  const lines = text.split('\n');
+  const idx = lines.findIndex((line) => line === '  shared-deps-guard:');
+  assert.ok(idx >= 0, 'shared-deps-guard job not found');
+  lines.splice(idx, 0, `    ${extraLine}`);
+  return lines.join('\n');
+}
+
+// Makes `if: <value>` the first key of the step item (`- if: ...`) that runs the given command.
+function insertAsFirstStepKey(runCommand, extraLine, text = realText) {
+  const lines = text.split('\n');
+  const runIdx = lines.findIndex((line) => line.trim() === `run: ${runCommand}`);
+  assert.ok(runIdx >= 0, `run line not found: ${runCommand}`);
+  let itemIdx = runIdx;
+  while (!/^ {6}- /.test(lines[itemIdx])) itemIdx -= 1;
+  lines.splice(itemIdx, 1, `      - ${extraLine}`, lines[itemIdx].replace(/^ {6}- /, '        '));
+  return lines.join('\n');
+}
+
+// Appends a step running the given command to the last job of the workflow (shared-deps-guard,
+// ubuntu-latest), i.e. a green duplicate of a Windows step that lives on another runner.
+function appendLinuxDuplicateStep(text, runCommand) {
+  return `${text.replace(/\n*$/, '\n')}      - name: duplicate on linux\n        working-directory: src-tauri\n        run: ${runCommand}\n`;
 }
 
 test('workflow: default and gpu3d steps compile test code (--all-targets) next to the plain steps', () => {
@@ -198,4 +243,33 @@ test('mutation: "continue-on-error: true" on the check job is reported (red)', (
 test('continue-on-error: false on a required step stays green', () => {
   const mutated = insertBeforeRun('cargo check --locked --all-targets --features gpu3d', 'continue-on-error: false');
   assert.deepEqual(findProblems(mutated), []);
+});
+
+test('mutation: "if: false" on the check job placed after its steps is reported (red)', () => {
+  const mutated = insertJobKeyAfterSteps('if: false');
+  assert.ok(findProblems(mutated).some((p) => p.includes('job-level if: false')), findProblems(mutated).join(' | '));
+});
+
+test('mutation: "continue-on-error: true" on the check job placed after its steps is reported (red)', () => {
+  const mutated = insertJobKeyAfterSteps('continue-on-error: true');
+  assert.ok(findProblems(mutated).some((p) => p.includes('job-level continue-on-error: true')), findProblems(mutated).join(' | '));
+});
+
+for (const run of REQUIRED_RUNS) {
+  test(`mutation: "if: false" as the first key of the step "${run}" is reported as disabled (red)`, () => {
+    const mutated = insertAsFirstStepKey(run, 'if: false');
+    assert.ok(findProblems(mutated).some((p) => p.includes(`step "${run}" is disabled`) && p.includes('if: false')), findProblems(mutated).join(' | '));
+  });
+}
+
+test('mutation: disabled Windows gpu3d step is not hidden by a green duplicate on linux (red)', () => {
+  const run = 'cargo check --locked --all-targets --features gpu3d';
+  const mutated = appendLinuxDuplicateStep(insertBeforeRun(run, 'if: false', realText), run);
+  assert.ok(findProblems(mutated).some((p) => p.includes(`step "${run}" is disabled`) && p.includes('if: false')), findProblems(mutated).join(' | '));
+});
+
+test('mutation: Windows step removed while a green duplicate stays on linux is reported as missing (red)', () => {
+  const run = 'cargo check --locked --all-targets --features gpu3d';
+  const mutated = appendLinuxDuplicateStep(realText.split('\n').filter((line) => line.trim() !== `run: ${run}`).join('\n'), run);
+  assert.ok(findProblems(mutated).some((p) => p.includes(`missing step "${run}" in directory src-tauri`)), findProblems(mutated).join(' | '));
 });
