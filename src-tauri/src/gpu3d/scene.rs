@@ -792,7 +792,7 @@ impl SessionScene {
     }
 
     /// The mine layer and the ghost of the build mode (nothing without one).
-    pub fn build_mode_batches(&mut self) -> Vec<MeshBatch> {
+    pub fn build_mode_batches(&mut self) -> Vec<SharedBatch> {
         let layers = self.client.scene().and_then(MapScene::overlays);
         self.build
             .batches(layers.and_then(|l| l.mine_eligible.as_ref()))
@@ -1371,8 +1371,10 @@ impl SessionScene {
 
 /// `siegeMarkerRenderer.pulse(sec)` on the draw data of `sieges`: the scale of
 /// the ring and the opacity of the sprite. The cached marker data stay as
-/// built. The two values come from the renderer's `pulse` on a bare marker.
-fn pulse_siege_batches(batches: &mut [MeshBatch], sieges: &SiegeMarkerRenderer, sec: f64) {
+/// built, so the ring and the sprite are new batches in every frame; the disc
+/// and the camps stay the batches of the cache. The two values come from the
+/// renderer's `pulse` on a bare marker.
+fn pulse_siege_batches(batches: &mut [SharedBatch], sieges: &SiegeMarkerRenderer, sec: f64) {
     if sieges.markers.is_empty() {
         return;
     }
@@ -1399,11 +1401,12 @@ fn pulse_siege_batches(batches: &mut [MeshBatch], sieges: &SiegeMarkerRenderer, 
             #[allow(clippy::cast_possible_truncation)] // GPU values
             if b.label.starts_with(&ring) {
                 // `ring.scale.set(pulse, pulse, 1)`: the last local transform.
-                for v in b.matrices.iter_mut().flat_map(|m| &mut m[..8]) {
+                let ring = Arc::make_mut(b);
+                for v in ring.matrices.iter_mut().flat_map(|m| &mut m[..8]) {
                     *v = (f64::from(*v) * scale) as f32;
                 }
             } else if b.label == sprite {
-                b.material.opacity = opacity as f32;
+                Arc::make_mut(b).material.opacity = opacity as f32;
             }
         }
     }
@@ -5241,12 +5244,16 @@ mod tests {
 
     /// Colours of the ring batches of unit `id` in the draw list of the window:
     /// owner ring, then the war ring.
-    fn ring_colors(batches: &[MeshBatch], id: u64) -> Vec<[f32; 3]> {
+    fn ring_colors(batches: &[SharedBatch], id: u64) -> Vec<[f32; 3]> {
         unit_part(batches, id, true).map(|b| b.colors[0]).collect()
     }
 
     /// Batches of the token of unit `id`: its rings or its model.
-    fn unit_part(batches: &[MeshBatch], id: u64, rings: bool) -> impl Iterator<Item = &MeshBatch> {
+    fn unit_part(
+        batches: &[SharedBatch],
+        id: u64,
+        rings: bool,
+    ) -> impl Iterator<Item = &SharedBatch> {
         let label = format!("unit:{id}#");
         (batches.iter()).filter(move |b| {
             let ring = b.material.shading == civ_renderer::gpu::Shading::Unlit;
@@ -5254,7 +5261,7 @@ mod tests {
         })
     }
 
-    fn window_list(scene: &SessionScene) -> Vec<MeshBatch> {
+    fn window_list(scene: &SessionScene) -> Vec<SharedBatch> {
         let zoom = super::initial_zoom_flags();
         scene.object_batches(&zoom).expect("objects")
     }
@@ -5333,6 +5340,11 @@ mod tests {
         let war = window_list(&scene);
         let red = [batch_color(color), batch_color(WAR_RED)];
         assert_eq!(ring_colors(&war, id), red);
+        let own = format!("unit:{id}#");
+        for b in &war {
+            let kept = peace.iter().any(|a| Arc::ptr_eq(a, b));
+            assert_ne!(kept, b.label.starts_with(&own), "{}", b.label);
+        }
 
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => Some(ctx),
@@ -5370,6 +5382,110 @@ mod tests {
         scene.refresh().expect("refresh");
         assert_eq!(builds(&scene), first + 2);
         assert_eq!(ring_colors(&window_list(&scene), id), [batch_color(color)]);
+    }
+
+    /// R2-4 of R-CLAUDE-R3D-D1-OKNO-LISTA-PARTII-20261224: relation, colour,
+    /// medallion and dimming of units change between two frames. The list of
+    /// the window equals the plain exports (no old look from the cache) and
+    /// only the batches of the touched units are new. A colour alone reaches
+    /// the plate, not the token, as in the web (`units.ts:6120-6151`).
+    #[test]
+    fn window_owner_changes_make_only_the_batches_of_their_units() {
+        use civ_view_model::RelationToViewer;
+        fn dim(dto: &mut civ_view_model::RenderLayersDto, id: u64, on: bool) {
+            let u = dto.units.iter_mut().find(|u| u.id.get() == id);
+            u.expect("unit").dimmed = on;
+        }
+        type Edit = fn(&mut civ_view_model::RenderLayersDto, usize, u64);
+        const NEW: u32 = 0x12_34_56;
+        let (_engine, scene, ids) = session_with_owners();
+        let mut w = OverlayWindow {
+            map: scene.client.map().expect("map").clone(),
+            dto: scene.last_frame().expect("frame").clone(),
+            scene,
+            cache: Default::default(),
+            city: (0, 0),
+        };
+        w.show(false);
+        let zoom = super::initial_zoom_flags();
+        let mut before = window_list(&w.scene);
+        w.show(false);
+        let same = window_list(&w.scene);
+        assert_eq!(before.len(), same.len());
+        assert!(before.iter().zip(&same).all(|(a, b)| Arc::ptr_eq(a, b)));
+        // The plates come from the cache lit, as the plain export makes them.
+        let lit = (before.iter()).filter(|b| b.label.starts_with("plate:"));
+        let lit = lit.filter(|b| b.material.shading == civ_renderer::gpu::Shading::EmissiveMap);
+        assert!(lit.clone().count() > 6 && lit.clone().all(|b| !b.normals.is_empty()));
+        let events: [(&str, usize, Edit); 5] = [
+            ("relation", 3, |dto, o, _| {
+                dto.owners[o].relation_to_viewer = RelationToViewer::Wojna;
+            }),
+            ("colour", 1, |dto, o, _| dto.owners[o].color = NEW),
+            ("medallion", 1, |dto, o, _| {
+                dto.owners[o].civ_icon_id = "zulusi".to_owned();
+                dto.owners[o].ring_hex = Some("#123456".to_owned());
+            }),
+            ("dimmed", 5, |dto, _, id| dim(dto, id, true)),
+            ("not dimmed", 5, |dto, _, id| dim(dto, id, false)),
+        ];
+        for (event, row, edit) in events {
+            let (owner, old_color, ..) = UNIT_OWNERS[row];
+            let legacy = i64::try_from(owner).expect("owner");
+            let owners = &w.dto.owners;
+            let at = owners
+                .iter()
+                .position(|o| o.owner_id.legacy_i64() == legacy);
+            edit(&mut w.dto, at.expect("owner"), ids[row]);
+            w.show(false);
+            let list = window_list(&w.scene);
+            let (exported, _) = w.scene.exported_batches(&zoom);
+            assert!(list == exported, "{event}: list == exports");
+
+            let units = w.dto.units.iter();
+            let own: Vec<String> = units
+                .filter(|u| u.owner_id.legacy_i64() == legacy)
+                .flat_map(|u| [format!("unit:{}#", u.id), format!("plate:{}/", u.id)])
+                .collect();
+            let made: Vec<_> = (list.iter())
+                .filter(|b| !before.iter().any(|a| Arc::ptr_eq(a, b)))
+                .collect();
+            assert!(!made.is_empty(), "{event} shows");
+            for b in &made {
+                let touched = own.iter().any(|l| b.label.starts_with(l));
+                assert!(touched, "{event}: {} made again", b.label);
+            }
+            let id = ids[row];
+            let plate = format!("plate:{id}/");
+            let plates = |c: u32| {
+                let mut own = list.iter().filter(|b| b.label.starts_with(&plate));
+                own.any(|b| b.colors.contains(&batch_color(c)))
+            };
+            let opacity = |l: &[SharedBatch]| -> Vec<f32> {
+                unit_part(l, id, false)
+                    .map(|b| b.material.opacity)
+                    .collect()
+            };
+            match event {
+                "relation" => {
+                    let red = [batch_color(old_color), batch_color(WAR_RED)];
+                    assert_eq!(ring_colors(&list, id), red);
+                    assert!(made.iter().all(|b| b.label.starts_with("unit:")));
+                }
+                "colour" => {
+                    assert!(plates(NEW) && !plates(old_color), "plate colour");
+                    assert_eq!(ring_colors(&list, id), [batch_color(old_color)]);
+                }
+                "medallion" => {
+                    let units = w.scene.units().expect("units");
+                    let token = units.token(&id.to_string()).expect("token");
+                    let e = token.overlays.plate_owner.as_ref().expect("emblem");
+                    assert_eq!(e.civ_id.as_deref(), Some("zulusi"));
+                }
+                _ => assert_ne!(opacity(&list), opacity(&before), "{event}"),
+            }
+            before = list;
+        }
     }
 
     /// Cost of a frame on the 168x120 session map with 640 visible units of

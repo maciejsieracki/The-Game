@@ -32,7 +32,7 @@ use civ_engine::domain::start_reveal::StartRevealContext;
 use civ_engine::domain::turn_war_epoch::{empire_epoch_for_owner, game_start_era, owner_era_facts};
 use civ_engine::domain::turn_war_inputs::HUMAN_OWNER_ID;
 use civ_renderer::core::bronze::ikona_id_to_bronze_civ;
-use civ_renderer::gpu::{ghost_batches, overlay_group_batches, MeshBatch};
+use civ_renderer::gpu::{ghost_batches, overlay_group_batches, share, SharedBatch};
 use civ_renderer::improvements::ghost::{city_ghost, improvement_ghost};
 use civ_renderer::improvements::sync::{
     merged_improvement_layers, ExternalInputs, MapObjectsInput,
@@ -169,7 +169,7 @@ struct Ghost {
     key: Option<String>,
     /// Turn it was built in.
     turn: u32,
-    batches: Vec<MeshBatch>,
+    batches: Vec<SharedBatch>,
 }
 
 /// The build mode of one [`super::scene::SessionScene`].
@@ -181,7 +181,7 @@ pub struct BuildView {
     ghost: Option<Ghost>,
     ghost_builds: u64,
     mine: Option<OverlayGroup>,
-    mine_batches: Vec<MeshBatch>,
+    mine_batches: Vec<SharedBatch>,
     mine_builds: u64,
 }
 
@@ -287,17 +287,17 @@ impl BuildView {
             hex,
             key,
             turn: frame.turn,
-            batches,
+            batches: share(batches),
         });
         Ok(had || self.ghost.is_some())
     }
 
     /// The mine layer `mine` of the last frame, converted when it changed, and
-    /// the ghost.
-    pub(super) fn batches(&mut self, mine: Option<&OverlayGroup>) -> Vec<MeshBatch> {
+    /// the ghost: the same batches in every frame until one of them changes.
+    pub(super) fn batches(&mut self, mine: Option<&OverlayGroup>) -> Vec<SharedBatch> {
         if self.mine.as_ref() != mine {
             self.mine_batches =
-                mine.map_or_else(Vec::new, |g| overlay_group_batches(g, MINE_LABEL));
+                mine.map_or_else(Vec::new, |g| share(overlay_group_batches(g, MINE_LABEL)));
             self.mine_builds += u64::from(mine.is_some());
             self.mine = mine.cloned();
         }
@@ -340,7 +340,8 @@ mod tests {
     use civ_engine::domain::road_network::compute_road_mask;
     use civ_engine::{PlayableGame, StartGameParams};
     use civ_renderer::gpu::{
-        wgpu, GpuContext, GpuError, RgbaImage, SiegeBatchCache, GHOST_LABEL, HIGHLIGHT_LABEL,
+        wgpu, GpuContext, GpuError, MeshBatch, RgbaImage, SiegeBatchCache, GHOST_LABEL,
+        HIGHLIGHT_LABEL,
     };
     use civ_renderer::pick::terrain::Terrain;
     use civ_renderer::terrain::color::Color;
@@ -605,9 +606,9 @@ mod tests {
     }
 
     struct Drawn {
-        discs: Vec<MeshBatch>,
-        mine: Vec<MeshBatch>,
-        ghost: Vec<MeshBatch>,
+        discs: Vec<SharedBatch>,
+        mine: Vec<SharedBatch>,
+        ghost: Vec<SharedBatch>,
     }
 
     impl Drawn {
@@ -619,7 +620,7 @@ mod tests {
         fn assert_discs(&self, hexes: &[Hex], opacity: f32) {
             assert!(!hexes.is_empty(), "hexes of the mode");
             assert!(self.mine.is_empty(), "discs without the mine layer");
-            let at = |b: &MeshBatch| (b.matrices[0][12], b.matrices[0][14]);
+            let at = |b: &SharedBatch| (b.matrices[0][12], b.matrices[0][14]);
             let mut got: Vec<_> = self.discs.iter().map(at).collect();
             let mut want: Vec<_> = hexes.iter().map(|h| centre(*h)).collect();
             got.sort_by(|a, b| a.partial_cmp(b).expect("finite"));
@@ -650,6 +651,14 @@ mod tests {
                 assert!(b.material.transparent && !b.material.depth_write);
                 assert_eq!(b.material.emissive, Color::from_hex(tint).to_f32());
             }
+        }
+    }
+
+    /// The batches of `b` ARE those of `a`, not copies of them.
+    fn assert_same(a: &[SharedBatch], b: &[SharedBatch]) {
+        assert_eq!(a.len(), b.len());
+        for (a, b) in a.iter().zip(b) {
+            assert!(Arc::ptr_eq(a, b), "{} copied", b.label);
         }
     }
 
@@ -780,10 +789,24 @@ mod tests {
             assert_eq!(near(h), shown.contains(&h), "{h:?}");
         }
         drawn.assert_ghost(Some(("kopalnia_miedzi", ok, true)));
+        // The next frames draw the very same batches.
+        w.frame();
+        let next = w.drawn();
+        assert_same(&drawn.mine, &next.mine);
+        assert_same(&drawn.ghost, &next.ghost);
         let bad = w.forbidden();
         w.on(bad);
+        let mine = drawn.mine;
         let drawn = w.drawn();
         drawn.assert_ghost(None);
+        assert_same(&mine, &drawn.mine);
+        // Another hex or choice makes a new ghost; the layer waits for a choice.
+        w.on(ok);
+        let again = w.drawn();
+        assert_same(&mine, &again.mine);
+        again.assert_ghost(Some(("kopalnia_miedzi", ok, true)));
+        let old = |b: &SharedBatch| next.ghost.iter().any(|a| Arc::ptr_eq(a, b));
+        assert!(!again.ghost.iter().any(old), "a new ghost");
         assert!(
             !drawn.mine.is_empty(),
             "the layer does not follow the cursor"
@@ -844,8 +867,8 @@ mod tests {
             let g = improvement_ghost(&hex, "droga", w.input().seed, &rules);
             ghost_batches(&g, &format!("droga@{},{}", at.0, at.1))
         };
-        assert_eq!(drawn.ghost, ghost_of(mask(at)));
-        assert_ne!(drawn.ghost, ghost_of(0), "the arms are drawn");
+        assert_eq!(drawn.ghost, share(ghost_of(mask(at))));
+        assert_ne!(drawn.ghost, share(ghost_of(0)), "the arms are drawn");
     }
 
     /// Criterion 3: when the marks go away, and how often they are built.
@@ -1084,7 +1107,7 @@ mod tests {
         Window::new(Some(PlayableGame::from_state(state)))
     }
 
-    fn siege_marks(w: &Window) -> Vec<MeshBatch> {
+    fn siege_marks(w: &Window) -> Vec<SharedBatch> {
         let camera = w.rig.pick_camera().expect("camera");
         let alerts = w.scene().city_alert_batches(&camera, SIZE.0, SIZE.1);
         let mut alerts = alerts.expect("alerts");
@@ -1135,7 +1158,8 @@ mod tests {
                 let far = |(a, b): (&f32, &f32)| (a - b).abs() > 1e-6;
                 assert!(!a.matrices[0].iter().zip(&b.matrices[0]).any(far));
                 let matrices = b.matrices.clone();
-                assert_eq!(MeshBatch { matrices, ..a }, b);
+                let a = MeshBatch::clone(&a);
+                assert_eq!(MeshBatch { matrices, ..a }, *b);
             }
         }
         assert!((seen[0].0 - seen[1].0).abs() > 0.05, "two looks: {seen:?}");

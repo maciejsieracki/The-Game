@@ -960,7 +960,7 @@ pub(super) fn test_build_desk(world: &mut World, desk: &BuildDesk) {
 
 /// The cached draw list of a test world.
 #[cfg(test)]
-pub(super) fn test_draw_list(world: &World) -> &[MeshBatch] {
+pub(super) fn test_draw_list(world: &World) -> &[SharedBatch] {
     &world.draw.batches
 }
 
@@ -2717,6 +2717,37 @@ mod tests {
             let kept = w.extra.iter().any(|b| Arc::ptr_eq(b, m));
             assert!(kept, "{} made again", m.label);
         }
+        // The siege pulse of a frame makes the ring and the sprite again and
+        // nothing else; the disc and the camps stay the batches they were.
+        let pulsed = |w: &mut ListWindow, sec: f64| {
+            let before = w.extra.clone();
+            w.frames.scene.set_pulse_time(sec);
+            w.frame(1.0);
+            assert_eq!(w.extra.len(), before.len());
+            let kept = |b: &&SharedBatch| before.iter().any(|a| Arc::ptr_eq(a, b));
+            let made: Vec<_> = w.extra.iter().filter(|b| !kept(b)).cloned().collect();
+            made
+        };
+        pulsed(&mut w, 1.4);
+        let made = pulsed(&mut w, 1.5);
+        let [mut rings, mut glyphs] = [0, 0];
+        for b in &made {
+            assert!(b.label.starts_with("siege:"), "{} made again", b.label);
+            match b.render_order {
+                82 => rings += 1,
+                90 => glyphs += 1,
+                _ => panic!("{} does not pulse", b.label),
+            }
+        }
+        assert_eq!((rings, glyphs), (2, 2), "both sieges pulse");
+        let still = |b: &&SharedBatch| b.label.starts_with("siege:") && b.texture.is_none();
+        let still = w.extra.iter().filter(still).count() - rings;
+        assert!(still > 2, "discs and camps: {still}");
+        // Without a siege the clock changes nothing.
+        w.frames.dto.sieges.clear();
+        w.frames.show();
+        w.frame(1.0);
+        assert!(pulsed(&mut w, 1.6).is_empty(), "no siege, no new batch");
         // `with_frame` lends the list itself, not a copy of it.
         let total = w.draw.batches.len();
         let extra = w.extra.clone();
