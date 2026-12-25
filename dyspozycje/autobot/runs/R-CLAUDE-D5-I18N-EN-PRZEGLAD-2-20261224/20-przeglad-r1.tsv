@@ -325,7 +325,7 @@ session.ftl	start-opening-wizard	Otwieranie kreatora nowej gry…	Opening the ne
 session.ftl	start-wizard-closed	Kreator zamknięty. Brak nowej sesji.	Wizard closed. No new session.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 session.ftl	start-sending	Tworzenie nowej gry…	Creating the new game…	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 session.ftl	start-wizard-open-failed	Nie udało się otworzyć kreatora: { $message }	Could not open the wizard: { $message }	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-session.ftl	start-notice	Liczba rywali jest nieedytowalna: silnik używa wartości domyślnej 6, a ta opcja jeszcze nie działa. Liczba miast-państw pozostaje osobnym parametrem. Ustawienia „Wymagaj rozpatrzenia ofert przed końcem tury”, „Wojna epoki z udziałem gracza” i „Automatyzacja budowy” są w tym kreatorze nieaktywne i nie zostaną zastosowane do gry. Podgląd i hot-seat nie są dostępne.	The number of rivals cannot be edited: the engine uses the default value 6 and this field does not work yet. The number of city-states stays a separate parameter. The settings "Require resolving offers before ending the turn", "Era war involving the player" and "Build automation" are disabled in this wizard and will not be applied to the game. Preview and hot-seat are not available.	sztywne, ale poprawne	zmiana EN na „The number of rivals cannot be edited: the engine uses the default value 6 and this field does not work yet. The number of city-states stays a separate parameter. The settings "Require resolving offers before ending the turn", "Era war involving the player" and "Build automation" are disabled in this wizard and will not be applied to the game. Preview and hot-seat are not available.”	The number of rivals cannot be edited: the engine uses the default value 6 and this field does not work yet. The number of city-states stays a separate parameter. The settings "Require resolving offers before ending the turn", "Epoch war involving the player" and "Build automation" are disabled in this wizard and will not be applied to the game. Preview and hot-seat are not available.	The number of rivals cannot be edited: the engine uses the default value 6 and this field does not work yet. The number of city-states stays a separate parameter. The settings "Require resolving offers before ending the turn", "Era war involving the player" and "Build automation" are disabled in this wizard and will not be applied to the game. Preview and hot-seat are not available.	termin: „epoch” → „era” (Epoka = Era; słowniczek P5 odrzuca „epoch”); długie zdanie ciągłe; EN poprawne, bez zmian
+session.ftl	start-notice	Liczba rywali jest nieedytowalna: silnik używa wartości domyślnej 6, a ta opcja jeszcze nie działa. Liczba miast-państw pozostaje osobnym parametrem. Ustawienia „Wymagaj rozpatrzenia ofert przed końcem tury”, „Wojna epoki z udziałem gracza” i „Automatyzacja budowy” są w tym kreatorze nieaktywne i nie zostaną zastosowane do gry. Podgląd i hot-seat nie są dostępne.	The number of rivals cannot be edited: the engine uses the default value 6 and this field does not work yet. The number of city-states stays a separate parameter. The settings "Require resolving offers before ending the turn", "Era war involving the player" and "Build automation" are disabled in this wizard and will not be applied to the game. Preview and hot-seat are not available.	zły termin	zmiana EN na „The number of rivals cannot be edited: the engine uses the default value 6 and this field does not work yet. The number of city-states stays a separate parameter. The settings "Require resolving offers before ending the turn", "Era war involving the player" and "Build automation" are disabled in this wizard and will not be applied to the game. Preview and hot-seat are not available.”	The number of rivals cannot be edited: the engine uses the default value 6 and this field does not work yet. The number of city-states stays a separate parameter. The settings "Require resolving offers before ending the turn", "Epoch war involving the player" and "Build automation" are disabled in this wizard and will not be applied to the game. Preview and hot-seat are not available.	The number of rivals cannot be edited: the engine uses the default value 6 and this field does not work yet. The number of city-states stays a separate parameter. The settings "Require resolving offers before ending the turn", "Era war involving the player" and "Build automation" are disabled in this wizard and will not be applied to the game. Preview and hot-seat are not available.	„Epoch war” → „Era war” (epoch → era, słowniczek P5); wiersz wcześniej błędnie „sztywne, ale poprawne”, ponieważ EN_przed zawierało „epoch”; EN_po poprawne
 session.ftl	error-missing-epochs	Katalog silnika nie zawiera epok startu cywilizacji: { $civId }	The engine catalogue has no start eras for civilisation: { $civId }	zły termin	zmiana EN na „The engine catalogue has no start eras for civilisation: { $civId }”	The engine catalogue has no start epochs for civilisation: { $civId }	The engine catalogue has no start eras for civilisation: { $civId }	termin: „epoch” → „era” (Epoka = Era; słowniczek P5 odrzuca „epoch”)
 session.ftl	error-missing-civ	Brak wpisu cywilizacji w katalogu silnika: { $civKey }	No civilisation entry in the engine catalogue: { $civKey }	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 session.ftl	error-no-session-id	Silnik zwrócił odpowiedź bez identyfikatora sesji; wynik zmiany jest niejednoznaczny. Nie ponawiamy tworzenia gry.	The engine returned a response without a session ID; the outcome of the change is ambiguous. Creating the game is not repeated.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -588,10 +588,10 @@ ui-cards.ftl	ttvw-wymaga-budynku	wymaga budynku:	requires building:	dobrze	brak 
 ui-cards.ftl	ttvw-wymaga-ulepszenia	wymaga ulepszenia:	requires improvement:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-wymaga-wczesniejszych-badan-ep	wymaga wcześniejszych badań epoki	requires further research in this era	błąd sensu	zmiana EN na „requires further research in this era”	requires more research of the age	requires further research in this era	R1: zdanie poprawione; R2 ustalenie 4: „age” zamienione na „era”
 ui-cards.ftl	ttvw-dlugie	długie	long	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-cards.ftl	ttvw-pn	PN	SP	dobrze	zmiana EN na „SP”	PN	SP	-
+ui-cards.ftl	ttvw-pn	PN	SP	skrót PL w EN	zmiana EN na „SP”	PN	SP	skrót polski „PN” (Punkty Nauki) w EN; zmiana na „SP” zgodna ze słowniczkiem (PN → SP)
 ui-cards.ftl	ttvw-poziom	Poziom	Level	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-kliknij-by-podejrzec-karte	kliknij, by podejrzeć kartę	click to view the card	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-cards.ftl	ttvw-epoka	Epoka	Era	dobrze	zmiana EN na „Era”	Age	Era	-
+ui-cards.ftl	ttvw-epoka	Epoka	Era	zły termin	zmiana EN na „Era”	Age	Era	„Age” zamiast „Era” (Epoka = Era, słowniczek P5); zmiana na „Era”
 ui-cards.ftl	ttvw-kamienia	Kamienia	Stone	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-brazu	Brązu	Bronze	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-zelaza	Żelaza	Iron	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -602,13 +602,13 @@ ui-cards.ftl	ttvw-1-tury	1 tury	1 turn	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-pozycja-planpos-w-planie	Pozycja { $planPos } w planie badań	Position { $planPos } in the research plan	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-tempo-tempo	tempo { $tempo } ×	pace { $tempo } ×	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-tur-do-konca	tur do końca	turns to finish	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-cards.ftl	ttvw-przy-rate-pn-ture	przy { $rate } PN/turę	at { $rate } SP/turn	dobrze	zmiana EN na „at { $rate } SP/turn”	at { $rate } PN/turn	at { $rate } SP/turn	-
+ui-cards.ftl	ttvw-przy-rate-pn-ture	przy { $rate } PN/turę	at { $rate } SP/turn	skrót PL w EN	zmiana EN na „at { $rate } SP/turn”	at { $rate } PN/turn	at { $rate } SP/turn	skrót polski „PN/turn” w EN; zmiana na „SP/turn”
 ui-cards.ftl	ttvw-lt-1-tury-do	&lt;1 tury do końca	&lt;1 turn to finish	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-postep	Postęp	Progress	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-cards.ftl	ttvw-kosztcelu-pn	/ { $kosztCelu } PN	/ { $kosztCelu } SP	dobrze	zmiana EN na „/ { $kosztCelu } SP”	/ { $kosztCelu } PN	/ { $kosztCelu } SP	-
+ui-cards.ftl	ttvw-kosztcelu-pn	/ { $kosztCelu } PN	/ { $kosztCelu } SP	skrót PL w EN	zmiana EN na „/ { $kosztCelu } SP”	/ { $kosztCelu } PN	/ { $kosztCelu } SP	skrót polski „PN” w EN; zmiana na „SP”
 ui-cards.ftl	ttvw-koszt-nauki	Koszt nauki	Science cost	zły termin	zmiana EN na „Science cost”	Research cost	Science cost	termin: „Research cost” → „Science cost” (Nauka = Science, Badania = Research; słowniczek P5)
-ui-cards.ftl	ttvw-baza-koszt-pn	baza { $koszt } PN	base { $koszt } SP	dobrze	zmiana EN na „base { $koszt } SP”	base { $koszt } PN	base { $koszt } SP	-
-ui-cards.ftl	ttvw-rate-tur-przy-rate2	≈ { $rate } { $rateNum ->	≈ { $rate } { $rateNum ->	dobrze	zmiana EN na „≈ { $rate } { $rateNum ->”	≈ { $rate } { $rateNum -> ⏎ [one] turn ⏎ *[other] turns ⏎ } at { $rate2 } PN/turn	≈ { $rate } { $rateNum ->	-
+ui-cards.ftl	ttvw-baza-koszt-pn	baza { $koszt } PN	base { $koszt } SP	skrót PL w EN	zmiana EN na „base { $koszt } SP”	base { $koszt } PN	base { $koszt } SP	skrót polski „PN” w EN; zmiana na „SP”
+ui-cards.ftl	ttvw-rate-tur-przy-rate2	≈ { $rate } { $rateNum ->	≈ { $rate } { $rateNum ->	skrót PL w EN	zmiana EN na „≈ { $rate } { $rateNum ->”	≈ { $rate } { $rateNum -> ⏎ [one] turn ⏎ *[other] turns ⏎ } at { $rate2 } PN/turn	≈ { $rate } { $rateNum -> ⏎ [one] turn ⏎ *[other] turns ⏎ } at { $rate2 } SP/turn	skrót polski „PN/turn” (ostatnia linia wyboru) w EN; zmiana na „SP/turn”; EN_po uzupełnione o pełną wartość wielolinijkową (w poprzedniej wersji obcięte do pierwszej linii)
 ui-cards.ftl	ttvw-brak-przychodu-nauki	(brak przychodu Nauki)	(no Science income)	zły termin	zmiana EN na „(no Science income)”	(no Research income)	(no Science income)	PL „przychodu Nauki”
 ui-cards.ftl	ttvw-czas	Czas	Time	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-wymaga	Wymaga	Requires	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -621,7 +621,7 @@ ui-cards.ftl	ttvw-odkryta	Odkryta	Discovered	dobrze	brak zmiany (ocena: dobrze)	
 ui-cards.ftl	ttvw-zablokowana	Zablokowana —	Locked —	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-zmiana-celu-badan	Zmiana celu badań	Change research goal	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-w-trakcie	W trakcie:	In progress:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-cards.ftl	ttvw-pula-pn-zostaje-w	Pula PN zostaje w banku — rozpocząć badanie:	The SP pool stays in the bank — start researching:	dobrze	zmiana EN na „The SP pool stays in the bank — start researching:”	The PN pool stays in the bank — start researching:	The SP pool stays in the bank — start researching:	-
+ui-cards.ftl	ttvw-pula-pn-zostaje-w	Pula PN zostaje w banku — rozpocząć badanie:	The SP pool stays in the bank — start researching:	skrót PL w EN	zmiana EN na „The SP pool stays in the bank — start researching:”	The PN pool stays in the bank — start researching:	The SP pool stays in the bank — start researching:	skrót polski „PN” w EN; zmiana na „SP”
 ui-cards.ftl	ttvw-anuluj	Anuluj	Cancel	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-rozpocznij-badanie	Rozpocznij badanie	Start research	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards.ftl	ttvw-wroc-na-mape-esc	Wróć na mapę (Esc)	Back to map (Esc)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -887,7 +887,7 @@ ui-cards2.ftl	smpl-zapasy	Zapasy:	Supplies:	dobrze	brak zmiany (ocena: dobrze)	-
 ui-cards2.ftl	smpl-zuzycie-ture	Zużycie/turę:	Consumption/turn:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	smpl-oblegajacych	Oblegających:	Besiegers:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	smpl-atrycja	Atrycja:	Attrition:	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-cards2.ftl	smpl-milicja-przy-szturmie	Milicja przy szturmie:	Militia during storm:	dobrze	zmiana EN na „Militia during storm:”	Militia during assault:	Militia during storm:	-
+ui-cards2.ftl	smpl-milicja-przy-szturmie	Milicja przy szturmie:	Militia during storm:	zły termin	zmiana EN na „Militia during storm:”	Militia during assault:	Militia during storm:	„Assault” zamiast „Storm” (szturm = Storm, słowniczek P5); zmiana na „Storm”
 ui-cards2.ftl	smpl-milicja-odnawia-sie-za	Milicja odnawia się: za	Militia replenishes: in	sztywne, ale poprawne	propozycja z uwagi: „Militia replenishes in”	-	-	„Militia replenishes: in” z wartością po dwukropku niezręczne; propozycja „Militia replenishes in”
 ui-cards2.ftl	smpl-ture	turę	turn	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	smpl-kapitulacja-za-1-ture	Kapitulacja za 1 turę — magazyn wyczerpany!	Surrender in 1 turn — storage exhausted!	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -898,7 +898,7 @@ ui-cards2.ftl	smpl-postep	postęp	progress	dobrze	brak zmiany (ocena: dobrze)	-	
 ui-cards2.ftl	smpl-potwierdz-dzialanie	Potwierdź działanie	Confirm action	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	smpl-oblegaj	Oblegaj	Besiege	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	smpl-zostaw-wojsko-postep-co	Zostaw wojsko · postęp co turę N	Leave troops · progress every N turns	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-cards2.ftl	smpl-szturm	Szturm	Storm	dobrze	zmiana EN na „Storm”	Assault	Storm	-
+ui-cards2.ftl	smpl-szturm	Szturm	Storm	zły termin	zmiana EN na „Storm”	Assault	Storm	„Assault” zamiast „Storm” (szturm = Storm, słowniczek P5); zmiana na „Storm”
 ui-cards2.ftl	smpl-prebattle-bitwa-z-murem	ekran przed bitwą · bitwa z murem	pre-battle screen · battle with wall	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	smpl-odwrot	Odwrót	Retreat	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-cards2.ftl	smpl-koniec-oblezenia-esc	Koniec oblężenia · Esc	End of siege · Esc	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -1896,7 +1896,7 @@ ui-city2.ftl	k06b-garnizon-posortuj-malejaco-po-score	Posortuj malejąco po scor
 ui-city2.ftl	k06b-garnizon-wez-top-n-pol	Weź top N pól, gdzie N = populacja ({ $population } 👤).	Take the top N tiles, where N = population ({ $population } 👤).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-centrum-miasta-daje-plony	Centrum miasta daje plony bez pracownika (jak Civ V).	The city centre gives yields without a worker (like Civ V).	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-tryb-reczny	Tryb ręczny	Manual mode	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-city2.ftl	k06b-garnizon-klik-ppm-przypisuje-pracownika	Klik +👤 / PPM −👤 przypisuje pracownika na heksie.	Click +👤 / right-click −👤 assigns a worker to a hex.	dobrze	zmiana EN na „Click +👤 / right-click −👤 assigns a worker to a hex.”	Click +👤 / right-click −👤 assigns a worker on a hex.	Click +👤 / right-click −👤 assigns a worker to a hex.	-
+ui-city2.ftl	k06b-garnizon-klik-ppm-przypisuje-pracownika	Klik +👤 / PPM −👤 przypisuje pracownika na heksie.	Click +👤 / right-click −👤 assigns a worker to a hex.	błąd sensu	zmiana EN na „Click +👤 / right-click −👤 assigns a worker to a hex.”	Click +👤 / right-click −👤 assigns a worker on a hex.	Click +👤 / right-click −👤 assigns a worker to a hex.	„assigns a worker on a hex” — przyimek „on” sugeruje stanie na heksie; PL „przypisuje pracownika na heksie” = przypisanie do heksu; zmiana na „to a hex”
 ui-city2.ftl	k06b-garnizon-max-populacja-nadmiarowe-klikn	Max 👤 = populacja; nadmiarowe kliknięcia ignorowane.	Max 👤 = population; extra clicks are ignored.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-przywroc-auto-kopiuje-biezacy	„↩ Przywróć auto” kopiuje bieżący auto-przydział i wraca do profilu.	“↩ Restore auto” copies the current auto assignment and returns to the profile.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-city2.ftl	k06b-garnizon-sterowanie	Sterowanie	Controls	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -3076,7 +3076,7 @@ ui-diplomacy.ftl	dtbt-opcjonalnie-doloz-wymiane-pw	Opcjonalnie — dołóż wymi
 ui-diplomacy.ftl	dtbt-dolozona-wymiana-pw	Dołóżona wymiana PW	Added PW exchange	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dtbt-wymiana-co-ture-bezterminowo	Wymiana co turę bezterminowo	Open-ended exchange every turn	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dae-respekt-jak-duza-jest	Respekt = jak duża jest wasza Moc w porównaniu z tą nacją. 50 = równi. Wyżej = jesteś silniejszy.	Respect = how big your Power is compared with this nation. 50 = equal. Higher = you are stronger.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-diplomacy.ftl	dae-na-stole-przyjmij-w	na stole — Przyjmij w PN	on the table — Accept in SP	dobrze	zmiana EN na „on the table — Accept in SP”	on the table — Accept in PN	on the table — Accept in SP	-
+ui-diplomacy.ftl	dae-na-stole-przyjmij-w	na stole — Przyjmij w PN	on the table — Accept in SP	skrót PL w EN	zmiana EN na „on the table — Accept in SP”	on the table — Accept in PN	on the table — Accept in SP	skrót polski „PN” w EN; zmiana na „SP”
 ui-diplomacy.ftl	dae-juz-zawarta	już zawarta	already concluded	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dae-niedostepne	Niedostępne	Unavailable	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-diplomacy.ftl	dae-kontroferta	Kontroferta	Counteroffer	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -3352,7 +3352,7 @@ ui-empire.ftl	edpl-pn-ture	PN / turę	SP / turn	dobrze	brak zmiany (ocena: dobrz
 ui-empire.ftl	edpl-pn	PN	SP	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-nauka-nie-ma-dzis	(Nauka nie ma dziś kosztów — brutto = netto)	(Science has no costs today — gross = net)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-bank-badan	Bank badań	Research bank	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-empire.ftl	edpl-pn-2	PN	SP	dobrze	zmiana EN na „SP”	PN	SP	-
+ui-empire.ftl	edpl-pn-2	PN	SP	skrót PL w EN	zmiana EN na „SP”	PN	SP	skrót polski „PN” w EN; zmiana na „SP”
 ui-empire.ftl	edpl-brak-miast-produkcja-nauki	Brak miast — produkcja Nauki pojawi się po założeniu osiedli.	No cities — Science production will appear once you found settlements.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-pn-finansowana	PN · finansowana	SP · funded	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-empire.ftl	edpl-podatku	podatku	of tax	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -3889,7 +3889,7 @@ ui-hud.ftl	hd-zloto	Złoto	Gold	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-hud.ftl	hd-praca-2	Praca	Labour	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-hud.ftl	hd-badania	Badania	Research	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-hud.ftl	hd-osiedla	Osiedla	Settlements	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-hud.ftl	hd-epoka	Epoka:	Era:	dobrze	zmiana EN na „Era:”	Age:	Era:	-
+ui-hud.ftl	hd-epoka	Epoka:	Era:	zły termin	zmiana EN na „Era:”	Age:	Era:	„Age:” zamiast „Era:” (Epoka = Era); zmiana na „Era:”
 ui-hud.ftl	hd-tura	Tura	Turn	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-hud.ftl	hd-dyplomacja	Dyplomacja	Diplomacy	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-hud.ftl	hd-zakoncz-ture	Zakończ turę	End turn	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -4419,7 +4419,7 @@ ui-panels2.ftl	tdne-wybierz-dalszy-kierunek-badan	Wybierz dalszy kierunek badań
 ui-panels2.ftl	tdne-nie-oznacza	Nie oznacza	Does not mean	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	tdne-odkrycie-nie-buduje-automatycz	Odkrycie nie buduje automatycznie budynków ani ulepszeń i nie dodaje zapasu surowców.	A discovery does not build any buildings or improvements automatically and does not add resource stock.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	tdne-co-mozesz-teraz-zrobic	Co możesz teraz zrobić	What you can do now	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-ui-panels2.ftl	tdne-epoka	Epoka	Era	dobrze	zmiana EN na „Era”	Age	Era	-
+ui-panels2.ftl	tdne-epoka	Epoka	Era	zły termin	zmiana EN na „Era”	Age	Era	„Age” zamiast „Era” (Epoka = Era); zmiana na „Era”
 ui-panels2.ftl	tdne-kamienia	Kamienia	Stone	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	tdne-budynki	Budynki	Buildings	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-panels2.ftl	tdne-pokaz-pozostale	Pokaż pozostałe	Show the remaining	dobrze	brak zmiany (ocena: dobrze)	-	-	-
@@ -4697,365 +4697,365 @@ ui-values.ftl	val-city-many	miast	cities	dobrze	brak zmiany (ocena: dobrze)	-	-	
 ui-values.ftl	val-resource-one	surowiec	resource	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-values.ftl	val-resource-few	surowce	resources	dobrze	brak zmiany (ocena: dobrze)	-	-	-
 ui-values.ftl	val-resource-many	surowców	resources	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-menu-stage-alfa	(brak: data.ftl nie ma pliku PL)	alpha	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-power-label-moc	(brak: data.ftl nie ma pliku PL)	Power	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-difficulty-label	(brak: data.ftl nie ma pliku PL)	Difficulty level	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-difficulty-opt-latwy	(brak: data.ftl nie ma pliku PL)	Easy	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-difficulty-opt-normalny	(brak: data.ftl nie ma pliku PL)	Normal	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-difficulty-opt-trudny	(brak: data.ftl nie ma pliku PL)	Hard	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_size-label	(brak: data.ftl nie ma pliku PL)	Map size	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_size-opt-malenki	(brak: data.ftl nie ma pliku PL)	Tiny	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_size-opt-maly	(brak: data.ftl nie ma pliku PL)	Small	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_size-opt-standardowy	(brak: data.ftl nie ma pliku PL)	Standard	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_size-opt-duzy	(brak: data.ftl nie ma pliku PL)	Large	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_size-opt-ogromny	(brak: data.ftl nie ma pliku PL)	Huge	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_size-opt-super_huge	(brak: data.ftl nie ma pliku PL)	Super Huge	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_size-desc-malenki	(brak: data.ftl nie ma pliku PL)	~1000 hexes (38×26)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_size-desc-maly	(brak: data.ftl nie ma pliku PL)	~2000 hexes (54×37)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_size-desc-standardowy	(brak: data.ftl nie ma pliku PL)	~5000 hexes (84×60)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_size-desc-duzy	(brak: data.ftl nie ma pliku PL)	~10000 hexes (120×84)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_size-desc-ogromny	(brak: data.ftl nie ma pliku PL)	~20000 hexes (168×119)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_size-desc-super_huge	(brak: data.ftl nie ma pliku PL)	~80000 hexes (336×238)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-world_type-label	(brak: data.ftl nie ma pliku PL)	World type	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-world_type-opt-kontynenty	(brak: data.ftl nie ma pliku PL)	Continents	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-world_type-opt-pangea	(brak: data.ftl nie ma pliku PL)	Pangaea	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-world_type-opt-wyspy	(brak: data.ftl nie ma pliku PL)	Islands	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-world_type-opt-ziemia	(brak: data.ftl nie ma pliku PL)	Earth	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-world_type-desc-kontynenty	(brak: data.ftl nie ma pliku PL)	Several separate continents	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-world_type-desc-pangea	(brak: data.ftl nie ma pliku PL)	One large landmass	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-world_type-desc-wyspy	(brak: data.ftl nie ma pliku PL)	An archipelago of islands	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-world_type-desc-ziemia	(brak: data.ftl nie ma pliku PL)	Earth layout preset	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-game_speed-label	(brak: data.ftl nie ma pliku PL)	Game speed	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-game_speed-opt-standardowa	(brak: data.ftl nie ma pliku PL)	Standard	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-game_speed-opt-szybka	(brak: data.ftl nie ma pliku PL)	Fast	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-game_speed-opt-dluga	(brak: data.ftl nie ma pliku PL)	Long	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-game_speed-desc-standardowa	(brak: data.ftl nie ma pliku PL)	2× research cost (slower science progress)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-game_speed-desc-szybka	(brak: data.ftl nie ma pliku PL)	Costs from the panel — fast pace	sztywne, ale poprawne	propozycja z uwagi: „Costs as listed in the panel — fast pace”	-	-	„Costs from the panel — fast pace” — niezgrabne; propozycja „Costs as listed in the panel — fast pace”
-data.ftl	data-setting-game_speed-desc-dluga	(brak: data.ftl nie ma pliku PL)	4× research cost (longest game)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-city_states_count-label	(brak: data.ftl nie ma pliku PL)	City-states	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-deals_end_turn_gate-label	(brak: data.ftl nie ma pliku PL)	Require resolving trade offers before ending the turn	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-deals_end_turn_gate-opt-wlaczona	(brak: data.ftl nie ma pliku PL)	Enabled	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-deals_end_turn_gate-opt-wylaczona	(brak: data.ftl nie ma pliku PL)	Disabled	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-deals_end_turn_gate-desc-wlaczona	(brak: data.ftl nie ma pliku PL)	While an AI trade offer is pending you cannot end the turn (accept, change or reject it)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-deals_end_turn_gate-desc-wylaczona	(brak: data.ftl nie ma pliku PL)	AI trade offers do not block the end of turn	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-player_epoch_war-label	(brak: data.ftl nie ma pliku PL)	Era war involving the player	zły termin	zmiana EN na „Era war involving the player”	Epoch war involving the player	Era war involving the player	termin: „epoch” → „era” (Epoka = Era; słowniczek P5 odrzuca „epoch”)
-data.ftl	data-setting-player_epoch_war-opt-wlaczona	(brak: data.ftl nie ma pliku PL)	Enabled	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-player_epoch_war-opt-wylaczona	(brak: data.ftl nie ma pliku PL)	Disabled	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-player_epoch_war-desc-wlaczona	(brak: data.ftl nie ma pliku PL)	The player takes part in the era war (nearest civilisation, even undiscovered)	zły termin	zmiana EN na „The player takes part in the era war (nearest civilisation, even undiscovered)”	The player takes part in the epoch war (nearest civilisation, even undiscovered)	The player takes part in the era war (nearest civilisation, even undiscovered)	termin: „epoch” → „era” (Epoka = Era; słowniczek P5 odrzuca „epoch”)
-data.ftl	data-setting-player_epoch_war-desc-wylaczona	(brak: data.ftl nie ma pliku PL)	The player is not a target of the era war (wars between AI only)	zły termin	zmiana EN na „The player is not a target of the era war (wars between AI only)”	The player is not a target of the epoch war (wars between AI only)	The player is not a target of the era war (wars between AI only)	termin: „epoch” → „era” (Epoka = Era; słowniczek P5 odrzuca „epoch”)
-data.ftl	data-setting-civ_types_count-label	(brak: data.ftl nie ma pliku PL)	Number of civilisations	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-resources_density-label	(brak: data.ftl nie ma pliku PL)	Resources on the map	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-resources_density-opt-malo	(brak: data.ftl nie ma pliku PL)	Few	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-resources_density-opt-normalnie	(brak: data.ftl nie ma pliku PL)	Normal	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-resources_density-opt-duzo	(brak: data.ftl nie ma pliku PL)	Many	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-resources_density-desc-malo	(brak: data.ftl nie ma pliku PL)	Rarer ore, cattle, clay…	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-resources_density-desc-normalnie	(brak: data.ftl nie ma pliku PL)	Default deposit density	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-resources_density-desc-duzo	(brak: data.ftl nie ma pliku PL)	A richer resource map	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-rivers_density-label	(brak: data.ftl nie ma pliku PL)	Rivers	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-rivers_density-opt-malo	(brak: data.ftl nie ma pliku PL)	Few	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-rivers_density-opt-normalnie	(brak: data.ftl nie ma pliku PL)	Normal	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-rivers_density-opt-duzo	(brak: data.ftl nie ma pliku PL)	Many	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-rivers_density-desc-malo	(brak: data.ftl nie ma pliku PL)	Shorter river networks	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-rivers_density-desc-normalnie	(brak: data.ftl nie ma pliku PL)	Standard number of rivers	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-rivers_density-desc-duzo	(brak: data.ftl nie ma pliku PL)	More rivers on land	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-desert_density-label	(brak: data.ftl nie ma pliku PL)	Deserts	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-desert_density-opt-malo	(brak: data.ftl nie ma pliku PL)	Few	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-desert_density-opt-normalnie	(brak: data.ftl nie ma pliku PL)	Normal	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-desert_density-opt-duzo	(brak: data.ftl nie ma pliku PL)	Many	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-desert_density-desc-malo	(brak: data.ftl nie ma pliku PL)	Fewer dry belts	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-desert_density-desc-normalnie	(brak: data.ftl nie ma pliku PL)	Typical desert share	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-desert_density-desc-duzo	(brak: data.ftl nie ma pliku PL)	More desert hexes	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_quality-label	(brak: data.ftl nie ma pliku PL)	Map graphics quality	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_quality-opt-niska	(brak: data.ftl nie ma pliku PL)	Low	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_quality-opt-srednia	(brak: data.ftl nie ma pliku PL)	Medium	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_quality-opt-wysoka	(brak: data.ftl nie ma pliku PL)	High	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_quality-desc-niska	(brak: data.ftl nie ma pliku PL)	Less 3D detail — a faster map	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_quality-desc-srednia	(brak: data.ftl nie ma pliku PL)	Default quality	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-map_quality-desc-wysoka	(brak: data.ftl nie ma pliku PL)	Full trees and decorations	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-forest_density-label	(brak: data.ftl nie ma pliku PL)	Forest	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-forest_density-opt-malo	(brak: data.ftl nie ma pliku PL)	Few	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-forest_density-opt-normalnie	(brak: data.ftl nie ma pliku PL)	Normal	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-forest_density-opt-duzo	(brak: data.ftl nie ma pliku PL)	Many	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-forest_density-desc-malo	(brak: data.ftl nie ma pliku PL)	Fewer forest hexes (sawmill, logging)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-forest_density-desc-normalnie	(brak: data.ftl nie ma pliku PL)	Standard forest on the map	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-forest_density-desc-duzo	(brak: data.ftl nie ma pliku PL)	More forest on the map	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-relief_density-label	(brak: data.ftl nie ma pliku PL)	Mountains and hills	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-relief_density-opt-malo	(brak: data.ftl nie ma pliku PL)	Few	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-relief_density-opt-normalnie	(brak: data.ftl nie ma pliku PL)	Normal	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-relief_density-opt-duzo	(brak: data.ftl nie ma pliku PL)	Many	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-relief_density-desc-malo	(brak: data.ftl nie ma pliku PL)	Flat lands — fewer river sources	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-relief_density-desc-normalnie	(brak: data.ftl nie ma pliku PL)	Typical share of mountain belts	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-relief_density-desc-duzo	(brak: data.ftl nie ma pliku PL)	More mountains and hills — more rivers	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-village_rewards_enabled-label	(brak: data.ftl nie ma pliku PL)	Reward huts	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-village_rewards_enabled-opt-wlaczone	(brak: data.ftl nie ma pliku PL)	Enabled	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-village_rewards_enabled-opt-wylaczone	(brak: data.ftl nie ma pliku PL)	Disabled	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-village_rewards_enabled-desc-wlaczone	(brak: data.ftl nie ma pliku PL)	Villages on the map give rewards (gold, units, technology)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-village_rewards_enabled-desc-wylaczone	(brak: data.ftl nie ma pliku PL)	No villages on the map	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-auto_build_enabled-label	(brak: data.ftl nie ma pliku PL)	Build automation	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-auto_build_enabled-opt-wlaczona	(brak: data.ftl nie ma pliku PL)	Enabled	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-auto_build_enabled-opt-wylaczona	(brak: data.ftl nie ma pliku PL)	Disabled	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-auto_build_enabled-desc-wlaczona	(brak: data.ftl nie ma pliku PL)	Auto-building in cities and auto tile improvements work for you (AI builds as before)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-auto_build_enabled-desc-wylaczona	(brak: data.ftl nie ma pliku PL)	You build buildings and tile improvements manually; the "Auto" buttons are unavailable	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-fog_reveal_key_f-label	(brak: data.ftl nie ma pliku PL)	Reveal the map with the F key (test mode)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-fog_reveal_key_f-opt-wlaczone	(brak: data.ftl nie ma pliku PL)	Enabled	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-fog_reveal_key_f-opt-wylaczone	(brak: data.ftl nie ma pliku PL)	Disabled	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-fog_reveal_key_f-desc-wlaczone	(brak: data.ftl nie ma pliku PL)	The F key reveals the whole map (disables fog of war) — testing only	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-setting-fog_reveal_key_f-desc-wylaczone	(brak: data.ftl nie ma pliku PL)	The F key does nothing; fog of war works normally	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-name-grecy	(brak: data.ftl nie ma pliku PL)	Greeks	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-name-rzymianie	(brak: data.ftl nie ma pliku PL)	Romans	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-name-chinczycy	(brak: data.ftl nie ma pliku PL)	Chinese	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-name-inkowie	(brak: data.ftl nie ma pliku PL)	Incas	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-name-zulusi	(brak: data.ftl nie ma pliku PL)	Zulu	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-name-egipt	(brak: data.ftl nie ma pliku PL)	Egypt	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-name-sumerowie	(brak: data.ftl nie ma pliku PL)	Sumerians	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-name-celtowie	(brak: data.ftl nie ma pliku PL)	Celts	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-name-germanie	(brak: data.ftl nie ma pliku PL)	Germanic tribes	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-name-harappa	(brak: data.ftl nie ma pliku PL)	Harappa	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-name-hetyci	(brak: data.ftl nie ma pliku PL)	Hittites	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-name-slowianie	(brak: data.ftl nie ma pliku PL)	Slavs	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-name-babilonia	(brak: data.ftl nie ma pliku PL)	Babylonia	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-name-asyria	(brak: data.ftl nie ma pliku PL)	Assyria	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-name-fenicjanie	(brak: data.ftl nie ma pliku PL)	Phoenicians	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-style-defensywna_piechota	(brak: data.ftl nie ma pliku PL)	defensive infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-style-ofensywna_piechota_inzynieria	(brak: data.ftl nie ma pliku PL)	offensive infantry + engineering	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-style-dystans_kawaleria	(brak: data.ftl nie ma pliku PL)	ranged + cavalry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-style-nauka_kultura_elitarna_piechota	(brak: data.ftl nie ma pliku PL)	science/culture + elite infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-style-szybka_agresywna_piechota	(brak: data.ftl nie ma pliku PL)	fast, aggressive infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-style-rydwany_lucznicy_dystansowi	(brak: data.ftl nie ma pliku PL)	chariots + ranged archers	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-style-ciezka_piechota_lucznicy_mocne_rydwany	(brak: data.ftl nie ma pliku PL)	heavy infantry + archers + strong chariots	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-style-agresywna_piechota_z_bronia_sieczna_brawurowa_szarza	(brak: data.ftl nie ma pliku PL)	aggressive infantry with slashing weapons; reckless charge	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-style-piechota_lesna_zasadzki_i_furia_bojowa	(brak: data.ftl nie ma pliku PL)	forest infantry; ambushes and battle fury	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-style-miasta_plan_handel_wewnetrzny_obrona_murow_niska_agresja_ekspansji	(brak: data.ftl nie ma pliku PL)	planned cities; domestic trade; wall defence; low expansionist aggression	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-style-charyotycy_fortyfikacje_gorskie_traktaty_obrona	(brak: data.ftl nie ma pliku PL)	charioteers; mountain fortifications; treaties; defence	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-style-osady_lesne_liczna_piechota_ekspansja_wschodnia	(brak: data.ftl nie ma pliku PL)	forest settlements; numerous infantry; eastward expansion	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-style-prawo_astronomia_kaplani_nauka_i_dyplomacja	(brak: data.ftl nie ma pliku PL)	law, astronomy, priests; science and diplomacy	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-style-imperium_obleznicze_lucznicy_podboj	(brak: data.ftl nie ma pliku PL)	siege empire; archers; conquest	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-style-handel_morski_kolonie_barter	(brak: data.ftl nie ma pliku PL)	sea trade; colonies; barter	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-unit-falanga_hoplita	(brak: data.ftl nie ma pliku PL)	Phalanx (Hoplite)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-unit-legion_legionista	(brak: data.ftl nie ma pliku PL)	Legion (Legionary)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-unit-jezdziec_chinski	(brak: data.ftl nie ma pliku PL)	Chinese horseman	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-unit-chaska_maczuga_gwiazdzista_krolewska_gwardia_elita	(brak: data.ftl nie ma pliku PL)	Chaska (star club) + Royal Guard (elite)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-unit-impi	(brak: data.ftl nie ma pliku PL)	Impi	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-unit-medzaj_gwardia_faraona	(brak: data.ftl nie ma pliku PL)	Medjay (Pharaoh's Guard)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-unit-gwardia_krolewska_sumeru	(brak: data.ftl nie ma pliku PL)	Royal Guard of Sumer	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-unit-soldurii	(brak: data.ftl nie ma pliku PL)	Soldurii	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-unit-wojownik_germanski_framea	(brak: data.ftl nie ma pliku PL)	Germanic warrior (framea)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-unit-straznik_bram_harappy	(brak: data.ftl nie ma pliku PL)	Gatekeeper of Harappa	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-unit-rydwan_kapadokijski	(brak: data.ftl nie ma pliku PL)	Cappadocian chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-unit-druzynnik	(brak: data.ftl nie ma pliku PL)	Druzhinnik	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-unit-gwardia_ishtar	(brak: data.ftl nie ma pliku PL)	Guard of Ishtar	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-unit-lucznik_asyryjski	(brak: data.ftl nie ma pliku PL)	Assyrian archer	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-unit-tyrski_miecznik	(brak: data.ftl nie ma pliku PL)	Tyrian swordsman	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-ai_agresywnosc	(brak: data.ftl nie ma pliku PL)	AI profile · aggression	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-ai_ekspansywnosc	(brak: data.ftl nie ma pliku PL)	AI profile · expansion	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-ai_priorytet_ekonomia	(brak: data.ftl nie ma pliku PL)	AI profile · priority · economy	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-ai_priorytet_militarny	(brak: data.ftl nie ma pliku PL)	AI profile · priority · military	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-ai_priorytet_nauka	(brak: data.ftl nie ma pliku PL)	AI profile · priority · science	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-ai_profil_obronna	(brak: data.ftl nie ma pliku PL)	AI profile · profile · defensive	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-ai_sklonnosc_podboju	(brak: data.ftl nie ma pliku PL)	AI profile · inclination · conquest	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-ai_tolerancja_ryzyka	(brak: data.ftl nie ma pliku PL)	AI profile · risk tolerance	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-dip_agresja_archetyp	(brak: data.ftl nie ma pliku PL)	Diplomacy · aggression · archetype	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-dip_handlowosc_archetyp	(brak: data.ftl nie ma pliku PL)	Diplomacy · trading · archetype	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-dip_lojalnosc	(brak: data.ftl nie ma pliku PL)	Diplomacy · loyalty	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-dip_nastawienie_bazowe	(brak: data.ftl nie ma pliku PL)	Diplomacy · base attitude	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-dip_otwartosc_handel	(brak: data.ftl nie ma pliku PL)	Diplomacy · openness · trade	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-dip_pamietliwosc	(brak: data.ftl nie ma pliku PL)	Diplomacy · grudge-keeping	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-dip_prog_wojny	(brak: data.ftl nie ma pliku PL)	Diplomacy · war threshold	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-dip_sklonnosc_sojusze	(brak: data.ftl nie ma pliku PL)	Diplomacy · inclination · alliances	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-eko_handel_brutto_proc	(brak: data.ftl nie ma pliku PL)	Economy · trade · gross · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-eko_korupcja_proc	(brak: data.ftl nie ma pliku PL)	Economy · corruption · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-eko_kultura_proc	(brak: data.ftl nie ma pliku PL)	Economy · culture · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-eko_luksus_proc	(brak: data.ftl nie ma pliku PL)	Economy · luxury · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-eko_nauka_proc	(brak: data.ftl nie ma pliku PL)	Economy · science · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-eko_pieniadz_port_proc	(brak: data.ftl nie ma pliku PL)	Economy · money · port · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-eko_pieniadz_proc	(brak: data.ftl nie ma pliku PL)	Economy · money · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-eko_praca_proc	(brak: data.ftl nie ma pliku PL)	Economy · labour · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-eko_zadowolenie_proc	(brak: data.ftl nie ma pliku PL)	Economy · happiness · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-eko_zywnosc_proc	(brak: data.ftl nie ma pliku PL)	Economy · food · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-kultura_naplyw_proc	(brak: data.ftl nie ma pliku PL)	Culture · inflow · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-lud_limit_populacji	(brak: data.ftl nie ma pliku PL)	Population · limit · population	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-lud_spadek_proc	(brak: data.ftl nie ma pliku PL)	Population · decline · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-lud_wzrost_proc	(brak: data.ftl nie ma pliku PL)	Population · growth · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-lud_zadowolenie_bazowe	(brak: data.ftl nie ma pliku PL)	Population · happiness · base	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-lud_zdrowie_proc	(brak: data.ftl nie ma pliku PL)	Population · health · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-meta_mnoznik_waluta	(brak: data.ftl nie ma pliku PL)	Meta · multiplier · currency	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-mp_koszt_jednostki_proc	(brak: data.ftl nie ma pliku PL)	Manpower · unit cost · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-mp_max_proc	(brak: data.ftl nie ma pliku PL)	Manpower · maximum · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-mp_regen_proc	(brak: data.ftl nie ma pliku PL)	Manpower · regeneration · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-obl_machines_proc	(brak: data.ftl nie ma pliku PL)	Siege · machines · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-obl_mur_proc	(brak: data.ftl nie ma pliku PL)	Siege · wall · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-obl_obrona_miasta_proc	(brak: data.ftl nie ma pliku PL)	Siege · city defence · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-porzadek_kultura_proc	(brak: data.ftl nie ma pliku PL)	Order · culture · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-porzadek_nauka_proc	(brak: data.ftl nie ma pliku PL)	Order · science · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-porzadek_pieniadz_proc	(brak: data.ftl nie ma pliku PL)	Order · money · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-porzadek_produkcja_proc	(brak: data.ftl nie ma pliku PL)	Order · production · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-porzadek_wzrost_proc	(brak: data.ftl nie ma pliku PL)	Order · growth · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-prod_koszt_budynku_proc	(brak: data.ftl nie ma pliku PL)	Production · building cost · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-prod_koszt_jednostki_proc	(brak: data.ftl nie ma pliku PL)	Production · unit cost · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-prod_rush_koszt_proc	(brak: data.ftl nie ma pliku PL)	Production · rush · cost · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-prod_szybkosc_budynku_proc	(brak: data.ftl nie ma pliku PL)	Production · building speed · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-prod_szybkosc_jednostki_proc	(brak: data.ftl nie ma pliku PL)	Production · unit speed · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-religia_spread_proc	(brak: data.ftl nie ma pliku PL)	Religion · spread · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_atak_kawaleria	(brak: data.ftl nie ma pliku PL)	Combat · attack · cavalry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_atak_lukownicy	(brak: data.ftl nie ma pliku PL)	Combat · attack · archers	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_atak_morska	(brak: data.ftl nie ma pliku PL)	Combat · attack · naval	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_atak_obleczenie	(brak: data.ftl nie ma pliku PL)	Combat · attack · siege	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_atak_piechota	(brak: data.ftl nie ma pliku PL)	Combat · attack · infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_atak_piechota_runda_szarzy	(brak: data.ftl nie ma pliku PL)	Combat · attack · infantry · charge round	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_atak_piechota_teren_las	(brak: data.ftl nie ma pliku PL)	Combat · attack · infantry · terrain · forest	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_atak_piechota_teren_plytkie_morze	(brak: data.ftl nie ma pliku PL)	Combat · attack · infantry · terrain · shallow sea	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_atak_piechota_terytorium_wlasne	(brak: data.ftl nie ma pliku PL)	Combat · attack · infantry · own territory	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_atak_piechota_w_murze	(brak: data.ftl nie ma pliku PL)	Combat · attack · infantry · behind walls	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_atak_rydwany	(brak: data.ftl nie ma pliku PL)	Combat · attack · chariots	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_atak_wszystkie	(brak: data.ftl nie ma pliku PL)	Combat · attack · all	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_dystans_lukownicy	(brak: data.ftl nie ma pliku PL)	Combat · range · archers	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_dystans_rydwany	(brak: data.ftl nie ma pliku PL)	Combat · range · chariots	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_hp_kawaleria	(brak: data.ftl nie ma pliku PL)	Combat · hit points · cavalry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_hp_piechota	(brak: data.ftl nie ma pliku PL)	Combat · hit points · infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_hp_rydwany	(brak: data.ftl nie ma pliku PL)	Combat · hit points · chariots	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_koszt_rekrutacji_proc	(brak: data.ftl nie ma pliku PL)	Combat · recruitment cost · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_oblezenie_proc	(brak: data.ftl nie ma pliku PL)	Combat · siege · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_obrona_kawaleria	(brak: data.ftl nie ma pliku PL)	Combat · defence · cavalry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_obrona_lukownicy	(brak: data.ftl nie ma pliku PL)	Combat · defence · archers	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_obrona_morska	(brak: data.ftl nie ma pliku PL)	Combat · defence · naval	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_obrona_obleczenie	(brak: data.ftl nie ma pliku PL)	Combat · defence · siege	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_obrona_piechota	(brak: data.ftl nie ma pliku PL)	Combat · defence · infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_obrona_piechota_runda_szarzy	(brak: data.ftl nie ma pliku PL)	Combat · defence · infantry · charge round	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_obrona_piechota_teren_las	(brak: data.ftl nie ma pliku PL)	Combat · defence · infantry · terrain · forest	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_obrona_piechota_teren_plytkie_morze	(brak: data.ftl nie ma pliku PL)	Combat · defence · infantry · terrain · shallow sea	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_obrona_piechota_terytorium_wlasne	(brak: data.ftl nie ma pliku PL)	Combat · defence · infantry · own territory	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_obrona_piechota_w_murze	(brak: data.ftl nie ma pliku PL)	Combat · defence · infantry · behind walls	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_obrona_rydwany	(brak: data.ftl nie ma pliku PL)	Combat · defence · chariots	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_pancerz_kawaleria	(brak: data.ftl nie ma pliku PL)	Combat · armour · cavalry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_pancerz_lukownicy	(brak: data.ftl nie ma pliku PL)	Combat · armour · archers	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_pancerz_piechota	(brak: data.ftl nie ma pliku PL)	Combat · armour · infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_pancerz_rydwany	(brak: data.ftl nie ma pliku PL)	Combat · armour · chariots	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_ruch_bitwa_proc	(brak: data.ftl nie ma pliku PL)	Combat · movement · battle · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_ruch_piechota_teren_plytkie_morze	(brak: data.ftl nie ma pliku PL)	Combat · movement · infantry · terrain · shallow sea	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_ruch_rydwany	(brak: data.ftl nie ma pliku PL)	Combat · movement · chariots	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_uderzenie_kawaleria	(brak: data.ftl nie ma pliku PL)	Combat · strike · cavalry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_uderzenie_piechota	(brak: data.ftl nie ma pliku PL)	Combat · strike · infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_uderzenie_rydwany	(brak: data.ftl nie ma pliku PL)	Combat · strike · chariots	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-walka_zasieg_proc	(brak: data.ftl nie ma pliku PL)	Combat · range · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-wealth_cap_proc	(brak: data.ftl nie ma pliku PL)	Wealth · cap · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-param-wealth_mnoznik_proc	(brak: data.ftl nie ma pliku PL)	Wealth · multiplier · %	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-status-aktywne	(brak: data.ftl nie ma pliku PL)	ACTIVE	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-status-tylko_informacja	(brak: data.ftl nie ma pliku PL)	INFORMATION ONLY	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-status-do_weryfikacji	(brak: data.ftl nie ma pliku PL)	TO BE VERIFIED	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-status-nieaktywne_brak_konsumenta	(brak: data.ftl nie ma pliku PL)	INACTIVE — NO CONSUMER	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-status-zamkniete_nieaktywne	(brak: data.ftl nie ma pliku PL)	CLOSED — INACTIVE	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-status-propozycja	(brak: data.ftl nie ma pliku PL)	PROPOSAL	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-status-zablokowane	(brak: data.ftl nie ma pliku PL)	BLOCKED	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-status-wymaga_decyzji_wlasciciela	(brak: data.ftl nie ma pliku PL)	OWNER DECISION REQUIRED	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-reason-wartosc_ma_potwierdzone_uzycie_w_profilu_ai_relacji_badge_pozostaje_neutralny_a_opis_profilu_jest_osobny	(brak: data.ftl nie ma pliku PL)	The value is confirmed for use in the AI/relations profile; the badge stays neutral and the profile description is separate.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-reason-wartosc_ma_potwierdzony_konsument_produkcyjny_badge_opisuje_kierunek_wzgledem_mediany_nie_dodatkowy_efekt	(brak: data.ftl nie ma pliku PL)	The value has a confirmed production consumer; the badge shows its direction relative to the median, not an extra effect.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-reason-wartosc_sluzy_tylko_do_opisu_relacji_profilu_w_ui_nie_jest_premia_gameplayowa	(brak: data.ftl nie ma pliku PL)	The value only describes relations/profile in the UI; it is not a gameplay bonus.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-reason-pole_zachowane_jako_proweniencja_bez_aktywnego_wplywu	(brak: data.ftl nie ma pliku PL)	Field kept as provenance only, with no active effect.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-reason-wartosc_specyfikacja_jest_propozycja_nie_wplywa_na_runtime	(brak: data.ftl nie ma pliku PL)	The value/specification is a proposal; it does not affect the runtime.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-reason-znaleziono_slad_referencyjny_ale_brak_dowodu_efektu_w_runtime	(brak: data.ftl nie ma pliku PL)	A reference trace was found, but there is no proof of a runtime effect.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-reason-unwired-wyjatek-dip-nastawienie	(brak: data.ftl nie ma pliku PL)	No confirmed live consumer for the base-attitude field; the cluster initialiser does not use this field, and the owner contract for the actor and condition is still undecided.	DO DECYZJI CZŁOWIEKA	brak zmiany (ocena: DO DECYZJI CZŁOWIEKA)	-	-	„owner contract … still undecided” — notatka procesowa; jak wyżej
-data.ftl	data-matrix-reason-wylaczone_dla_egiptu_zgodnie_z_decyzja_wlasciciela_1b_pole_ogolnego_ruchu_w_bitwie_jest_zastapione_przez_specyficzne_pole_ruchu_rydwanow_konsument_id_pozostaje_aktywny_dla_innych_nacji_wartosc_komorki_egiptu_nie_jest_stosowana	(brak: data.ftl nie ma pliku PL)	Disabled for Egypt by owner decision 1B: the general battle movement field is replaced by the specific chariot movement field. The consumer ID stays active for other nations; Egypt's cell value is not applied.	DO DECYZJI CZŁOWIEKA	brak zmiany (ocena: DO DECYZJI CZŁOWIEKA)	-	-	„owner decision 1B”, „consumer ID” — notatka techniczna; jak wyżej
-data.ftl	data-matrix-reason-decision-wyjatek-dip-nastawienie	(brak: data.ftl nie ma pliku PL)	Round 2: no live consumer confirmed again. The base-attitude helper is called only from a bare initial relation, and the initial relation has no runtime call in the main game file or the cluster start (the live cluster start uses its own pair relation, which does not read this field). The owner decision (actor, condition, precedence) is required before any wiring; see packets A/B/C.	DO DECYZJI CZŁOWIEKA	brak zmiany (ocena: DO DECYZJI CZŁOWIEKA)	-	-	tekst to notatka procesowa („Round 2”, „packets A/B/C”, „owner decision”); czy pokazywać ją graczowi, nie wynika z tekstu
-data.ftl	data-matrix-reason-decision-wyjatek-dip-agresja	(brak: data.ftl nie ma pliku PL)	Round 2: no runtime call for the archetype aggression field is confirmed again outside the matrix classifier and data; the existing aggression consumer reads only the AI aggressiveness field. The owner decision (actor, condition, relation to the AI aggressiveness field) is required before any wiring; see packets A/B/C.	DO DECYZJI CZŁOWIEKA	brak zmiany (ocena: DO DECYZJI CZŁOWIEKA)	-	-	notatka procesowa („Round 2”, „packets A/B/C”); jak wyżej
-data.ftl	data-matrix-reason-pole_zablokowane_do_decyzji_nie_ma_efektywnego_wplywu	(brak: data.ftl nie ma pliku PL)	The field is blocked pending a decision; it has no effective impact.	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-matrix-reason-pole_wymaga_decyzji_wlasciciela_przed_wiringiem_brak_jednoznacznego_kontraktu_aktora_warunku_formuly_i_precedencji	(brak: data.ftl nie ma pliku PL)	The field requires an owner decision before wiring; there is no unambiguous contract for the actor, condition, formula and precedence.	DO DECYZJI CZŁOWIEKA	brak zmiany (ocena: DO DECYZJI CZŁOWIEKA)	-	-	„before wiring” — żargon wdrożeniowy; jak wyżej
-data.ftl	data-menu-desc-gestsza_mapa	(brak: data.ftl nie ma pliku PL)	Denser map	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-menu-desc-mniej_frakcji_na_mapie	(brak: data.ftl nie ma pliku PL)	Fewer factions on the map	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-menu-desc-mniej_miast_w_klastrze	(brak: data.ftl nie ma pliku PL)	Fewer cities in the cluster	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-menu-desc-mniej_starc	(brak: data.ftl nie ma pliku PL)	Fewer clashes	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-menu-desc-wiecej_frakcji_na_mapie	(brak: data.ftl nie ma pliku PL)	More factions on the map	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-menu-desc-wiecej_miast_w_klastrze	(brak: data.ftl nie ma pliku PL)	More cities in the cluster	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-menu-desc-zalecane_dla_tej_mapy	(brak: data.ftl nie ma pliku PL)	Recommended for this map	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-menu-desc-zalecane_dla_tej_mapy_np_sparta_kapua_min_3_hex	(brak: data.ftl nie ma pliku PL)	Recommended for this map (e.g. Sparta, Capua) — min 3 hexes	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-menu-desc-zalecane_dla_tej_mapy_obce_klastry_5_hex_od_stolicy	(brak: data.ftl nie ma pliku PL)	Recommended for this map (foreign clusters ≥5 hexes from the capital)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-religion-konfucjanizm_taoizm	(brak: data.ftl nie ma pliku PL)	Confucianism / Taoism	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-religion-kult_slonca_inti	(brak: data.ftl nie ma pliku PL)	Cult of the Sun (Inti)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-religion-kult_przodkow_animizm	(brak: data.ftl nie ma pliku PL)	Ancestor worship / animism	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-religion-kultura_indusko_dolinna	(brak: data.ftl nie ma pliku PL)	Indus Valley culture	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-religion-poganstwo_slowianskie	(brak: data.ftl nie ma pliku PL)	Slavic paganism	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-religion-politeizm_hetycki	(brak: data.ftl nie ma pliku PL)	Hittite polytheism	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-religion-politeizm_olimpijski	(brak: data.ftl nie ma pliku PL)	Olympian polytheism	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-religion-religia_asyryjska_aszur	(brak: data.ftl nie ma pliku PL)	Assyrian religion (Ashur)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-religion-religia_babilonska_marduk	(brak: data.ftl nie ma pliku PL)	Babylonian religion (Marduk)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-religion-religia_celtycka_druidyzm	(brak: data.ftl nie ma pliku PL)	Celtic religion (druidism)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-religion-religia_egipska_faraon_bog	(brak: data.ftl nie ma pliku PL)	Egyptian religion — pharaoh-god	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-religion-religia_fenicka_ba_al	(brak: data.ftl nie ma pliku PL)	Phoenician religion (Ba'al)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-religion-religia_germanska_wotan_odyn	(brak: data.ftl nie ma pliku PL)	Germanic religion (Wotan / Odin)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-religion-religia_rzymska_kult_panstwa	(brak: data.ftl nie ma pliku PL)	Roman religion / state cult	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-civ-religion-religia_sumeryjska_mezopotamska_enlil_anu	(brak: data.ftl nie ma pliku PL)	Sumerian (Mesopotamian) religion — Enlil/Anu	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-city-state	(brak: data.ftl nie ma pliku PL)	city-state	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-wojownik	(brak: data.ftl nie ma pliku PL)	Warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-procarz	(brak: data.ftl nie ma pliku PL)	Slinger	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-oszczepnik	(brak: data.ftl nie ma pliku PL)	Javelineer	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-lucznik	(brak: data.ftl nie ma pliku PL)	Archer	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-zwiadowca	(brak: data.ftl nie ma pliku PL)	Scout	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-wlocznik	(brak: data.ftl nie ma pliku PL)	Spearman	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-wojownik_z_mieczem_i_tarcza	(brak: data.ftl nie ma pliku PL)	Warrior with sword and shield	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-rydwan_woly	(brak: data.ftl nie ma pliku PL)	Ox chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-konnica	(brak: data.ftl nie ma pliku PL)	Cavalry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-galera	(brak: data.ftl nie ma pliku PL)	Galley	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-falanga	(brak: data.ftl nie ma pliku PL)	Phalanx	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-hieros_lochos_swiety_zastep	(brak: data.ftl nie ma pliku PL)	Sacred Band	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-hastati	(brak: data.ftl nie ma pliku PL)	Hastati	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-triari	(brak: data.ftl nie ma pliku PL)	Triarii	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-jezdziec_chinski	(brak: data.ftl nie ma pliku PL)	Chinese horseman	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-hu_ben_wei_gwardia_tygrysa	(brak: data.ftl nie ma pliku PL)	Tiger Guard	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-impi	(brak: data.ftl nie ma pliku PL)	Impi	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-oszczepnik_zulu_izijula	(brak: data.ftl nie ma pliku PL)	Zulu izijula thrower	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-uthulwana_biale_tarcze	(brak: data.ftl nie ma pliku PL)	Uthulwana (White Shields)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-wojownik_z_maczuga_chaska	(brak: data.ftl nie ma pliku PL)	Mace warrior (Chaska)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-wojownik_z_toporem	(brak: data.ftl nie ma pliku PL)	Axe warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-procarz_huaracoc	(brak: data.ftl nie ma pliku PL)	Huaraca slinger	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-oszczepnik_estolica	(brak: data.ftl nie ma pliku PL)	Atlatl thrower	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-krolewska_gwardia	(brak: data.ftl nie ma pliku PL)	Royal Guard	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-rydwan_konny	(brak: data.ftl nie ma pliku PL)	Horse chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-lucznik_egipski	(brak: data.ftl nie ma pliku PL)	Egyptian archer	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-rydwan_egipski	(brak: data.ftl nie ma pliku PL)	Egyptian chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-wojownik_z_khopesh	(brak: data.ftl nie ma pliku PL)	Khopesh warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-medzaj_gwardia_faraona	(brak: data.ftl nie ma pliku PL)	Medjay (Pharaoh's Guard)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-lucznik_nubijski	(brak: data.ftl nie ma pliku PL)	Nubian archer	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-lucznik_sumeryjski	(brak: data.ftl nie ma pliku PL)	Sumerian archer	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-rydwan_sumeryjski	(brak: data.ftl nie ma pliku PL)	Sumerian chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-wlocznik_sumeryjski	(brak: data.ftl nie ma pliku PL)	Sumerian spearman	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-gwardia_krolewska_sumeru	(brak: data.ftl nie ma pliku PL)	Royal Guard of Sumer	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-wojownik_mykenski	(brak: data.ftl nie ma pliku PL)	Mycenaean warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-rydwan_mykenski	(brak: data.ftl nie ma pliku PL)	Mycenaean chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-wojownik_sherden	(brak: data.ftl nie ma pliku PL)	Sherden warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-halabardnik_shang	(brak: data.ftl nie ma pliku PL)	Shang halberdier	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-rydwan_shang	(brak: data.ftl nie ma pliku PL)	Shang chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-lucznik_akadyjski	(brak: data.ftl nie ma pliku PL)	Akkadian archer	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-gaesatae	(brak: data.ftl nie ma pliku PL)	Gaesatae	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-soldurii	(brak: data.ftl nie ma pliku PL)	Soldurii	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-rydwan_celtycki	(brak: data.ftl nie ma pliku PL)	Celtic chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-wojownik_germanski	(brak: data.ftl nie ma pliku PL)	Germanic warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-berserker_germanski	(brak: data.ftl nie ma pliku PL)	Germanic berserker	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-taran	(brak: data.ftl nie ma pliku PL)	Ram	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-taran_okuty	(brak: data.ftl nie ma pliku PL)	Iron-shod ram	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-katapulta	(brak: data.ftl nie ma pliku PL)	Catapult	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-wieza_obleznicza	(brak: data.ftl nie ma pliku PL)	Siege tower	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-wojownik_tyrrenski	(brak: data.ftl nie ma pliku PL)	Tyrrhenian warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-wojownik_szekelesz	(brak: data.ftl nie ma pliku PL)	Shekelesh warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-konnica_lancowa_asyryjska	(brak: data.ftl nie ma pliku PL)	Assyrian lance cavalry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-konnica_lucznicza_asyryjska	(brak: data.ftl nie ma pliku PL)	Assyrian horse archer	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-lucznik_asyryjski	(brak: data.ftl nie ma pliku PL)	Assyrian archer	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-druzynnik	(brak: data.ftl nie ma pliku PL)	Druzhinnik	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-jezdziec_z_oszczepami	(brak: data.ftl nie ma pliku PL)	Javelin horseman	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-straznik_bram_harappy	(brak: data.ftl nie ma pliku PL)	Gatekeeper of Harappa	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-piechota_induska	(brak: data.ftl nie ma pliku PL)	Indus infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-garnizon_harappy	(brak: data.ftl nie ma pliku PL)	Harappan garrison	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-rydwan_kapadokijski	(brak: data.ftl nie ma pliku PL)	Cappadocian chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-piechota_hetycka	(brak: data.ftl nie ma pliku PL)	Hittite infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-gwardia_hetycka	(brak: data.ftl nie ma pliku PL)	Hittite guard	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-gwardia_ishtar	(brak: data.ftl nie ma pliku PL)	Guard of Ishtar	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-wojownik_babilonski	(brak: data.ftl nie ma pliku PL)	Babylonian warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-piechota_neobabilonska	(brak: data.ftl nie ma pliku PL)	Neo-Babylonian infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-tyrski_miecznik	(brak: data.ftl nie ma pliku PL)	Tyrian swordsman	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-wojownik_fenicki	(brak: data.ftl nie ma pliku PL)	Phoenician warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-gwardia_tyrenska	(brak: data.ftl nie ma pliku PL)	Tyrian guard	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-thorakites	(brak: data.ftl nie ma pliku PL)	Thorakites	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-evocati	(brak: data.ftl nie ma pliku PL)	Evocati	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-ibutho_z_iklwa	(brak: data.ftl nie ma pliku PL)	Ibutho with iklwa	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-gwardzista_z_champi	(brak: data.ftl nie ma pliku PL)	Champi guard	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-wojownik_z_zelaznym_khopesh	(brak: data.ftl nie ma pliku PL)	Iron khopesh warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-mur_tarcz_sargonid	(brak: data.ftl nie ma pliku PL)	Shield wall (Sargonid)	dobrze	brak zmiany (ocena: dobrze)	-	-	-
-data.ftl	data-unit-miecznik_galijski	(brak: data.ftl nie ma pliku PL)	Gallic swordsman	dobrze	brak zmiany (ocena: dobrze)	-	-	-
+data.ftl	data-menu-stage-alfa	alfa	alpha	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json etap
+data.ftl	data-power-label-moc	Moc	Power	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/ui/power-labels.ts MOC_LABEL_PL
+data.ftl	data-setting-difficulty-label	Poziom trudności	Difficulty level	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=difficulty label
+data.ftl	data-setting-difficulty-opt-latwy	Łatwy	Easy	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=difficulty opts[0]
+data.ftl	data-setting-difficulty-opt-normalny	Normalny	Normal	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=difficulty opts[1]
+data.ftl	data-setting-difficulty-opt-trudny	Trudny	Hard	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=difficulty opts[2]
+data.ftl	data-setting-map_size-label	Rozmiar mapy	Map size	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_size label
+data.ftl	data-setting-map_size-opt-malenki	Malenki	Tiny	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_size opts[0]
+data.ftl	data-setting-map_size-opt-maly	Mały	Small	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_size opts[1]
+data.ftl	data-setting-map_size-opt-standardowy	Standardowy	Standard	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_size opts[2]
+data.ftl	data-setting-map_size-opt-duzy	Duży	Large	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_size opts[3]
+data.ftl	data-setting-map_size-opt-ogromny	Ogromny	Huge	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_size opts[4]
+data.ftl	data-setting-map_size-opt-super_huge	Super Huge	Super Huge	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_size opts[5]
+data.ftl	data-setting-map_size-desc-malenki	~1000 hex (38×26)	~1000 hexes (38×26)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_size descs[0]
+data.ftl	data-setting-map_size-desc-maly	~2000 hex (54×37)	~2000 hexes (54×37)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_size descs[1]
+data.ftl	data-setting-map_size-desc-standardowy	~5000 hex (84×60)	~5000 hexes (84×60)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_size descs[2]
+data.ftl	data-setting-map_size-desc-duzy	~10000 hex (120×84)	~10000 hexes (120×84)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_size descs[3]
+data.ftl	data-setting-map_size-desc-ogromny	~20000 hex (168×119)	~20000 hexes (168×119)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_size descs[4]
+data.ftl	data-setting-map_size-desc-super_huge	~80000 hex (336×238)	~80000 hexes (336×238)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_size descs[5]
+data.ftl	data-setting-world_type-label	Typ świata	World type	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=world_type label
+data.ftl	data-setting-world_type-opt-kontynenty	Kontynenty	Continents	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=world_type opts[0]
+data.ftl	data-setting-world_type-opt-pangea	Pangea	Pangaea	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=world_type opts[1]
+data.ftl	data-setting-world_type-opt-wyspy	Wyspy	Islands	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=world_type opts[2]
+data.ftl	data-setting-world_type-opt-ziemia	Ziemia	Earth	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=world_type opts[3]
+data.ftl	data-setting-world_type-desc-kontynenty	Kilka oddzielnych kontynentów	Several separate continents	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=world_type descs[0]
+data.ftl	data-setting-world_type-desc-pangea	Jeden wielki ląd	One large landmass	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=world_type descs[1]
+data.ftl	data-setting-world_type-desc-wyspy	Archipelag wysp	An archipelago of islands	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=world_type descs[2]
+data.ftl	data-setting-world_type-desc-ziemia	Preset układu Ziemi	Earth layout preset	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=world_type descs[3]
+data.ftl	data-setting-game_speed-label	Prędkość gry	Game speed	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=game_speed label
+data.ftl	data-setting-game_speed-opt-standardowa	Standardowa	Standard	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=game_speed opts[0]
+data.ftl	data-setting-game_speed-opt-szybka	Szybka	Fast	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=game_speed opts[1]
+data.ftl	data-setting-game_speed-opt-dluga	Długa	Long	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=game_speed opts[2]
+data.ftl	data-setting-game_speed-desc-standardowa	2× koszt badań (wolniejszy postęp nauki)	2× research cost (slower science progress)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=game_speed descs[0]
+data.ftl	data-setting-game_speed-desc-szybka	Koszty z panelu — tempo szybkie	Costs from the panel — fast pace	sztywne, ale poprawne	propozycja z uwagi: „Costs as listed in the panel — fast pace”	-	-	„Costs from the panel — fast pace” — niezgrabne; propozycja „Costs as listed in the panel — fast pace” | PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=game_speed descs[1]
+data.ftl	data-setting-game_speed-desc-dluga	4× koszt badań (najdłuższa gra)	4× research cost (longest game)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=game_speed descs[2]
+data.ftl	data-setting-city_states_count-label	Miasta-państwa	City-states	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=city_states_count label
+data.ftl	data-setting-deals_end_turn_gate-label	Wymagaj rozpatrzenia ofert handlowych przed końcem tury	Require resolving trade offers before ending the turn	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=deals_end_turn_gate label
+data.ftl	data-setting-deals_end_turn_gate-opt-wlaczona	Włączona	Enabled	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=deals_end_turn_gate opts[0]
+data.ftl	data-setting-deals_end_turn_gate-opt-wylaczona	Wyłączona	Disabled	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=deals_end_turn_gate opts[1]
+data.ftl	data-setting-deals_end_turn_gate-desc-wlaczona	Dopóki wisi oferta handlowa od AI, nie zakończysz tury (przyjmij, zmodyfikuj lub odrzuć)	While an AI trade offer is pending you cannot end the turn (accept, change or reject it)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=deals_end_turn_gate descs[0]
+data.ftl	data-setting-deals_end_turn_gate-desc-wylaczona	Oferty handlowe AI nie blokują końca tury	AI trade offers do not block the end of turn	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=deals_end_turn_gate descs[1]
+data.ftl	data-setting-player_epoch_war-label	Wojna epoki	Era war involving the player	zły termin	zmiana EN na „Era war involving the player”	Epoch war involving the player	Era war involving the player	termin: „epoch” → „era” (Epoka = Era; słowniczek P5 odrzuca „epoch”) | PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=player_epoch_war label
+data.ftl	data-setting-player_epoch_war-opt-wlaczona	Włączona	Enabled	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=player_epoch_war opts[0]
+data.ftl	data-setting-player_epoch_war-opt-wylaczona	Wyłączona	Disabled	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=player_epoch_war opts[1]
+data.ftl	data-setting-player_epoch_war-desc-wlaczona	Gracz bierze udział w wojnie epoki (najbliższa cywilizacja, także nieodkryta)	The player takes part in the era war (nearest civilisation, even undiscovered)	zły termin	zmiana EN na „The player takes part in the era war (nearest civilisation, even undiscovered)”	The player takes part in the epoch war (nearest civilisation, even undiscovered)	The player takes part in the era war (nearest civilisation, even undiscovered)	termin: „epoch” → „era” (Epoka = Era; słowniczek P5 odrzuca „epoch”) | PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=player_epoch_war descs[0]
+data.ftl	data-setting-player_epoch_war-desc-wylaczona	Gracz nie jest celem wojny epoki (wojny tylko między AI)	The player is not a target of the era war (wars between AI only)	zły termin	zmiana EN na „The player is not a target of the era war (wars between AI only)”	The player is not a target of the epoch war (wars between AI only)	The player is not a target of the era war (wars between AI only)	termin: „epoch” → „era” (Epoka = Era; słowniczek P5 odrzuca „epoch”) | PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=player_epoch_war descs[1]
+data.ftl	data-setting-civ_types_count-label	Liczba cywilizacji	Number of civilisations	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=civ_types_count label
+data.ftl	data-setting-resources_density-label	Surowce na mapie	Resources on the map	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=resources_density label
+data.ftl	data-setting-resources_density-opt-malo	Mało	Few	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=resources_density opts[0]
+data.ftl	data-setting-resources_density-opt-normalnie	Normalnie	Normal	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=resources_density opts[1]
+data.ftl	data-setting-resources_density-opt-duzo	Dużo	Many	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=resources_density opts[2]
+data.ftl	data-setting-resources_density-desc-malo	Rzadziej ruda, bydło, glina…	Rarer ore, cattle, clay…	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=resources_density descs[0]
+data.ftl	data-setting-resources_density-desc-normalnie	Domyślna gęstość złóż	Default deposit density	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=resources_density descs[1]
+data.ftl	data-setting-resources_density-desc-duzo	Bogatsza mapa surowców	A richer resource map	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=resources_density descs[2]
+data.ftl	data-setting-rivers_density-label	Rzeki	Rivers	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=rivers_density label
+data.ftl	data-setting-rivers_density-opt-malo	Mało	Few	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=rivers_density opts[0]
+data.ftl	data-setting-rivers_density-opt-normalnie	Normalnie	Normal	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=rivers_density opts[1]
+data.ftl	data-setting-rivers_density-opt-duzo	Dużo	Many	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=rivers_density opts[2]
+data.ftl	data-setting-rivers_density-desc-malo	Krótsze sieci rzeczne	Shorter river networks	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=rivers_density descs[0]
+data.ftl	data-setting-rivers_density-desc-normalnie	Standardowa liczba rzek	Standard number of rivers	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=rivers_density descs[1]
+data.ftl	data-setting-rivers_density-desc-duzo	Więcej rzek na lądzie	More rivers on land	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=rivers_density descs[2]
+data.ftl	data-setting-desert_density-label	Pustynie	Deserts	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=desert_density label
+data.ftl	data-setting-desert_density-opt-malo	Mało	Few	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=desert_density opts[0]
+data.ftl	data-setting-desert_density-opt-normalnie	Normalnie	Normal	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=desert_density opts[1]
+data.ftl	data-setting-desert_density-opt-duzo	Dużo	Many	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=desert_density opts[2]
+data.ftl	data-setting-desert_density-desc-malo	Mniej suchych pasm	Fewer dry belts	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=desert_density descs[0]
+data.ftl	data-setting-desert_density-desc-normalnie	Typowy udział pustyni	Typical desert share	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=desert_density descs[1]
+data.ftl	data-setting-desert_density-desc-duzo	Więcej pustynnych hexów	More desert hexes	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=desert_density descs[2]
+data.ftl	data-setting-map_quality-label	Jakość grafiki mapy	Map graphics quality	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_quality label
+data.ftl	data-setting-map_quality-opt-niska	Niska	Low	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_quality opts[0]
+data.ftl	data-setting-map_quality-opt-srednia	Średnia	Medium	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_quality opts[1]
+data.ftl	data-setting-map_quality-opt-wysoka	Wysoka	High	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_quality opts[2]
+data.ftl	data-setting-map_quality-desc-niska	Mniej detali 3D — szybsza mapa	Less 3D detail — a faster map	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_quality descs[0]
+data.ftl	data-setting-map_quality-desc-srednia	Domyślna jakość	Default quality	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_quality descs[1]
+data.ftl	data-setting-map_quality-desc-wysoka	Pełne drzewa i dekoracje	Full trees and decorations	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=map_quality descs[2]
+data.ftl	data-setting-forest_density-label	Las	Forest	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=forest_density label
+data.ftl	data-setting-forest_density-opt-malo	Mało	Few	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=forest_density opts[0]
+data.ftl	data-setting-forest_density-opt-normalnie	Normalnie	Normal	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=forest_density opts[1]
+data.ftl	data-setting-forest_density-opt-duzo	Dużo	Many	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=forest_density opts[2]
+data.ftl	data-setting-forest_density-desc-malo	Mniej hexów z lasem (tartak, wycinka)	Fewer forest hexes (sawmill, logging)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=forest_density descs[0]
+data.ftl	data-setting-forest_density-desc-normalnie	Standardowy las na mapie	Standard forest on the map	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=forest_density descs[1]
+data.ftl	data-setting-forest_density-desc-duzo	Więcej lasu na mapie	More forest on the map	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=forest_density descs[2]
+data.ftl	data-setting-relief_density-label	Góry i wzgórza	Mountains and hills	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=relief_density label
+data.ftl	data-setting-relief_density-opt-malo	Mało	Few	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=relief_density opts[0]
+data.ftl	data-setting-relief_density-opt-normalnie	Normalnie	Normal	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=relief_density opts[1]
+data.ftl	data-setting-relief_density-opt-duzo	Dużo	Many	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=relief_density opts[2]
+data.ftl	data-setting-relief_density-desc-malo	Płaskie lądy — mniej źródeł rzek	Flat lands — fewer river sources	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=relief_density descs[0]
+data.ftl	data-setting-relief_density-desc-normalnie	Typowy udział pasów górskich	Typical share of mountain belts	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=relief_density descs[1]
+data.ftl	data-setting-relief_density-desc-duzo	Więcej gór i wzgórz — więcej rzek	More mountains and hills — more rivers	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=relief_density descs[2]
+data.ftl	data-setting-village_rewards_enabled-label	Chatki z nagrodami	Reward huts	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=village_rewards_enabled label
+data.ftl	data-setting-village_rewards_enabled-opt-wlaczone	Włączone	Enabled	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=village_rewards_enabled opts[0]
+data.ftl	data-setting-village_rewards_enabled-opt-wylaczone	Wyłączone	Disabled	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=village_rewards_enabled opts[1]
+data.ftl	data-setting-village_rewards_enabled-desc-wlaczone	Wioski na mapie dają nagrody (złoto, jednostki, technologia)	Villages on the map give rewards (gold, units, technology)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=village_rewards_enabled descs[0]
+data.ftl	data-setting-village_rewards_enabled-desc-wylaczone	Brak wiosek na mapie	No villages on the map	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=village_rewards_enabled descs[1]
+data.ftl	data-setting-auto_build_enabled-label	Automatyzacja budowy	Build automation	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=auto_build_enabled label
+data.ftl	data-setting-auto_build_enabled-opt-wlaczona	Włączona	Enabled	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=auto_build_enabled opts[0]
+data.ftl	data-setting-auto_build_enabled-opt-wylaczona	Wyłączona	Disabled	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=auto_build_enabled opts[1]
+data.ftl	data-setting-auto_build_enabled-desc-wlaczona	Auto-budowa budynków w miastach i auto-ulepszenia terenu działają dla Ciebie (AI buduje jak dotąd)	Auto-building in cities and auto tile improvements work for you (AI builds as before)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=auto_build_enabled descs[0]
+data.ftl	data-setting-auto_build_enabled-desc-wylaczona	Budynki i ulepszenia terenu budujesz ręcznie; przyciski „Auto” są niedostępne	You build buildings and tile improvements manually; the "Auto" buttons are unavailable	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=auto_build_enabled descs[1]
+data.ftl	data-setting-fog_reveal_key_f-label	Odkrywanie mapy klawiszem F (tryb testowy)	Reveal the map with the F key (test mode)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=fog_reveal_key_f label
+data.ftl	data-setting-fog_reveal_key_f-opt-wlaczone	Włączone	Enabled	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=fog_reveal_key_f opts[0]
+data.ftl	data-setting-fog_reveal_key_f-opt-wylaczone	Wyłączone	Disabled	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=fog_reveal_key_f opts[1]
+data.ftl	data-setting-fog_reveal_key_f-desc-wlaczone	Klawisz F odkrywa całą mapę (wyłącza mgłę wojny) — tylko do testów	The F key reveals the whole map (disables fog of war) — testing only	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=fog_reveal_key_f descs[0]
+data.ftl	data-setting-fog_reveal_key_f-desc-wylaczone	Klawisz F nic nie robi; mgła wojny działa normalnie	The F key does nothing; fog of war works normally	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/ui-params.json nowa_gra/ustawienia key=fog_reveal_key_f descs[1]
+data.ftl	data-civ-name-grecy	Grecy	Greeks	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Cywilizacja
+data.ftl	data-civ-name-rzymianie	Rzymianie	Romans	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Cywilizacja
+data.ftl	data-civ-name-chinczycy	Chińczycy	Chinese	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Cywilizacja
+data.ftl	data-civ-name-inkowie	Inkowie	Incas	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Cywilizacja
+data.ftl	data-civ-name-zulusi	Zulusi	Zulu	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Cywilizacja
+data.ftl	data-civ-name-egipt	Egipt	Egypt	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Cywilizacja
+data.ftl	data-civ-name-sumerowie	Sumerowie	Sumerians	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Cywilizacja
+data.ftl	data-civ-name-celtowie	Celtowie	Celts	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Cywilizacja
+data.ftl	data-civ-name-germanie	Germanie	Germanic tribes	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Cywilizacja
+data.ftl	data-civ-name-harappa	Harappa	Harappa	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Cywilizacja
+data.ftl	data-civ-name-hetyci	Hetyci	Hittites	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Cywilizacja
+data.ftl	data-civ-name-slowianie	Słowianie	Slavs	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Cywilizacja
+data.ftl	data-civ-name-babilonia	Babilonia	Babylonia	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Cywilizacja
+data.ftl	data-civ-name-asyria	Asyria	Assyria	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Cywilizacja
+data.ftl	data-civ-name-fenicjanie	Fenicjanie	Phoenicians	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Cywilizacja
+data.ftl	data-civ-style-defensywna_piechota	defensywna piechota	defensive infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Styl / charakter
+data.ftl	data-civ-style-ofensywna_piechota_inzynieria	ofensywna piechota + inżynieria	offensive infantry + engineering	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Styl / charakter
+data.ftl	data-civ-style-dystans_kawaleria	dystans + kawaleria	ranged + cavalry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Styl / charakter
+data.ftl	data-civ-style-nauka_kultura_elitarna_piechota	nauka/kultura + elitarna piechota	science/culture + elite infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Styl / charakter
+data.ftl	data-civ-style-szybka_agresywna_piechota	szybka, agresywna piechota	fast, aggressive infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Styl / charakter
+data.ftl	data-civ-style-rydwany_lucznicy_dystansowi	rydwany + łucznicy dystansowi	chariots + ranged archers	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Styl / charakter
+data.ftl	data-civ-style-ciezka_piechota_lucznicy_mocne_rydwany	ciężka piechota + łucznicy + mocne rydwany	heavy infantry + archers + strong chariots	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Styl / charakter
+data.ftl	data-civ-style-agresywna_piechota_z_bronia_sieczna_brawurowa_szarza	agresywna piechota z bronią sieczną; brawurowa szarża	aggressive infantry with slashing weapons; reckless charge	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Styl / charakter
+data.ftl	data-civ-style-piechota_lesna_zasadzki_i_furia_bojowa	piechota leśna; zasadzki i furia bojowa	forest infantry; ambushes and battle fury	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Styl / charakter
+data.ftl	data-civ-style-miasta_plan_handel_wewnetrzny_obrona_murow_niska_agresja_ekspansji	Miasta-plan; handel wewnętrzny; obrona murów; niska agresja ekspansji	planned cities; domestic trade; wall defence; low expansionist aggression	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Styl / charakter
+data.ftl	data-civ-style-charyotycy_fortyfikacje_gorskie_traktaty_obrona	Charyotycy; fortyfikacje górskie; traktaty; obrona	charioteers; mountain fortifications; treaties; defence	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Styl / charakter
+data.ftl	data-civ-style-osady_lesne_liczna_piechota_ekspansja_wschodnia	Osady leśne; liczna piechota; ekspansja wschodnia	forest settlements; numerous infantry; eastward expansion	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Styl / charakter
+data.ftl	data-civ-style-prawo_astronomia_kaplani_nauka_i_dyplomacja	Prawo, astronomia, kapłani; nauka i dyplomacja	law, astronomy, priests; science and diplomacy	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Styl / charakter
+data.ftl	data-civ-style-imperium_obleznicze_lucznicy_podboj	Imperium oblężnicze; łucznicy; podbój	siege empire; archers; conquest	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Styl / charakter
+data.ftl	data-civ-style-handel_morski_kolonie_barter	Handel morski; kolonie; barter	sea trade; colonies; barter	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Styl / charakter
+data.ftl	data-civ-unit-falanga_hoplita	Falanga (Hoplita)	Phalanx (Hoplite)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Jednostka specjalna
+data.ftl	data-civ-unit-legion_legionista	Legion (Legionista)	Legion (Legionary)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Jednostka specjalna
+data.ftl	data-civ-unit-jezdziec_chinski	Jeździec chiński	Chinese horseman	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Jednostka specjalna
+data.ftl	data-civ-unit-chaska_maczuga_gwiazdzista_krolewska_gwardia_elita	Chaska (maczuga gwiaździsta) + Królewska Gwardia (elita)	Chaska (star club) + Royal Guard (elite)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Jednostka specjalna
+data.ftl	data-civ-unit-impi	Impi	Impi	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Jednostka specjalna
+data.ftl	data-civ-unit-medzaj_gwardia_faraona	Medżaj (Gwardia Faraona)	Medjay (Pharaoh's Guard)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Jednostka specjalna
+data.ftl	data-civ-unit-gwardia_krolewska_sumeru	Gwardia Królewska Sumeru	Royal Guard of Sumer	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Jednostka specjalna
+data.ftl	data-civ-unit-soldurii	Soldurii	Soldurii	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Jednostka specjalna
+data.ftl	data-civ-unit-wojownik_germanski_framea	Wojownik germański (framea)	Germanic warrior (framea)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Jednostka specjalna
+data.ftl	data-civ-unit-straznik_bram_harappy	Strażnik bram Harappy	Gatekeeper of Harappa	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Jednostka specjalna
+data.ftl	data-civ-unit-rydwan_kapadokijski	Rydwan Kapadokijski	Cappadocian chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Jednostka specjalna
+data.ftl	data-civ-unit-druzynnik	Drużynnik	Druzhinnik	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Jednostka specjalna
+data.ftl	data-civ-unit-gwardia_ishtar	Gwardia Ishtar	Guard of Ishtar	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Jednostka specjalna
+data.ftl	data-civ-unit-lucznik_asyryjski	Łucznik asyryjski	Assyrian archer	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Jednostka specjalna
+data.ftl	data-civ-unit-tyrski_miecznik	Tyrski miecznik	Tyrian swordsman	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Jednostka specjalna
+data.ftl	data-matrix-param-ai_agresywnosc	Profil AI · agresywność	AI profile · aggression	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-ai_ekspansywnosc	Profil AI · ekspansywność	AI profile · expansion	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-ai_priorytet_ekonomia	Profil AI · priorytet · ekonomia	AI profile · priority · economy	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-ai_priorytet_militarny	Profil AI · priorytet · militarny	AI profile · priority · military	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-ai_priorytet_nauka	Profil AI · priorytet · nauka	AI profile · priority · science	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-ai_profil_obronna	Profil AI · profil · obronny	AI profile · profile · defensive	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-ai_sklonnosc_podboju	Profil AI · skłonność · podboju	AI profile · inclination · conquest	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-ai_tolerancja_ryzyka	Profil AI · tolerancja · ryzyka	AI profile · risk tolerance	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-dip_agresja_archetyp	Dyplomacja · agresja · archetypu	Diplomacy · aggression · archetype	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-dip_handlowosc_archetyp	Dyplomacja · handlowość · archetypu	Diplomacy · trading · archetype	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-dip_lojalnosc	Dyplomacja · lojalność	Diplomacy · loyalty	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-dip_nastawienie_bazowe	Dyplomacja · nastawienie bazowe · bazowe	Diplomacy · base attitude	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-dip_otwartosc_handel	Dyplomacja · otwartość · handlu	Diplomacy · openness · trade	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-dip_pamietliwosc	Dyplomacja · pamiętliwość	Diplomacy · grudge-keeping	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-dip_prog_wojny	Dyplomacja · prog · wojny	Diplomacy · war threshold	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-dip_sklonnosc_sojusze	Dyplomacja · skłonność · sojusze	Diplomacy · inclination · alliances	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-eko_handel_brutto_proc	Ekonomia · handlu · brutto · %	Economy · trade · gross · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-eko_korupcja_proc	Ekonomia · korupcji · %	Economy · corruption · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-eko_kultura_proc	Ekonomia · Kultura · %	Economy · culture · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-eko_luksus_proc	Ekonomia · luksusu · %	Economy · luxury · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-eko_nauka_proc	Ekonomia · nauka · %	Economy · science · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-eko_pieniadz_port_proc	Ekonomia · pieniędzy · portu · %	Economy · money · port · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-eko_pieniadz_proc	Ekonomia · pieniędzy · %	Economy · money · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-eko_praca_proc	Ekonomia · pracy · %	Economy · labour · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-eko_zadowolenie_proc	Ekonomia · zadowolenia · %	Economy · happiness · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-eko_zywnosc_proc	Ekonomia · żywności · %	Economy · food · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-kultura_naplyw_proc	Kultura · napływu · %	Culture · inflow · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-lud_limit_populacji	Ludność · limitu · populacji	Population · limit · population	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-lud_spadek_proc	Ludność · spadku · %	Population · decline · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-lud_wzrost_proc	Ludność · wzrostu · %	Population · growth · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-lud_zadowolenie_bazowe	Ludność · zadowolenia · bazowe	Population · happiness · base	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-lud_zdrowie_proc	Ludność · zdrowia · %	Population · health · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-meta_mnoznik_waluta	Meta · mnożnik · waluty	Meta · multiplier · currency	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-mp_koszt_jednostki_proc	Manpower · koszt · jednostki · %	Manpower · unit cost · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-mp_max_proc	Manpower · maksimum · %	Manpower · maximum · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-mp_regen_proc	Manpower · regeneracji · %	Manpower · regeneration · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-obl_machines_proc	Oblężenie · machin · %	Siege · machines · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-obl_mur_proc	Oblężenie · muru · %	Siege · wall · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-obl_obrona_miasta_proc	Oblężenie · obrona · miasta · %	Siege · city defence · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-porzadek_kultura_proc	Porządek · Kultura · %	Order · culture · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-porzadek_nauka_proc	Porządek · nauka · %	Order · science · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-porzadek_pieniadz_proc	Porządek · pieniędzy · %	Order · money · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-porzadek_produkcja_proc	Porządek · produkcja · %	Order · production · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-porzadek_wzrost_proc	Porządek · wzrostu · %	Order · growth · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-prod_koszt_budynku_proc	Produkcja · koszt · budynku · %	Production · building cost · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-prod_koszt_jednostki_proc	Produkcja · koszt · jednostki · %	Production · unit cost · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-prod_rush_koszt_proc	Produkcja · przyspieszenia · koszt · %	Production · rush · cost · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-prod_szybkosc_budynku_proc	Produkcja · szybkość · budynku · %	Production · building speed · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-prod_szybkosc_jednostki_proc	Produkcja · szybkość · jednostki · %	Production · unit speed · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-religia_spread_proc	Religia · rozprzestrzeniania · %	Religion · spread · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_atak_kawaleria	Walka · atak · kawalerii	Combat · attack · cavalry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_atak_lukownicy	Walka · atak · łuczników	Combat · attack · archers	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_atak_morska	Walka · atak · morski	Combat · attack · naval	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_atak_obleczenie	Walka · atak · obleczenie	Combat · attack · siege	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_atak_piechota	Walka · atak · piechoty	Combat · attack · infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_atak_piechota_runda_szarzy	Walka · atak · piechoty · rundzie szarży · szarzy	Combat · attack · infantry · charge round	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_atak_piechota_teren_las	Walka · atak · piechoty · teren · lasu	Combat · attack · infantry · terrain · forest	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_atak_piechota_teren_plytkie_morze	Walka · atak · piechoty · teren · płytkim morzu · morze	Combat · attack · infantry · terrain · shallow sea	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_atak_piechota_terytorium_wlasne	Walka · atak · piechoty · własnym terytorium · wlasne	Combat · attack · infantry · own territory	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_atak_piechota_w_murze	Walka · atak · piechoty · w · murze	Combat · attack · infantry · behind walls	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_atak_rydwany	Walka · atak · rydwanów	Combat · attack · chariots	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_atak_wszystkie	Walka · atak · wszystkich	Combat · attack · all	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_dystans_lukownicy	Walka · dystans · łuczników	Combat · range · archers	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_dystans_rydwany	Walka · dystans · rydwanów	Combat · range · chariots	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_hp_kawaleria	Walka · punkty zdrowia · kawalerii	Combat · hit points · cavalry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_hp_piechota	Walka · punkty zdrowia · piechoty	Combat · hit points · infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_hp_rydwany	Walka · punkty zdrowia · rydwanów	Combat · hit points · chariots	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_koszt_rekrutacji_proc	Walka · koszt · rekrutacji · %	Combat · recruitment cost · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_oblezenie_proc	Walka · oblężenia · %	Combat · siege · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_obrona_kawaleria	Walka · obrona · kawalerii	Combat · defence · cavalry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_obrona_lukownicy	Walka · obrona · łuczników	Combat · defence · archers	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_obrona_morska	Walka · obrona · morski	Combat · defence · naval	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_obrona_obleczenie	Walka · obrona · obleczenie	Combat · defence · siege	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_obrona_piechota	Walka · obrona · piechoty	Combat · defence · infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_obrona_piechota_runda_szarzy	Walka · obrona · piechoty · rundzie szarży · szarzy	Combat · defence · infantry · charge round	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_obrona_piechota_teren_las	Walka · obrona · piechoty · teren · lasu	Combat · defence · infantry · terrain · forest	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_obrona_piechota_teren_plytkie_morze	Walka · obrona · piechoty · teren · płytkim morzu · morze	Combat · defence · infantry · terrain · shallow sea	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_obrona_piechota_terytorium_wlasne	Walka · obrona · piechoty · własnym terytorium · wlasne	Combat · defence · infantry · own territory	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_obrona_piechota_w_murze	Walka · obrona · piechoty · w · murze	Combat · defence · infantry · behind walls	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_obrona_rydwany	Walka · obrona · rydwanów	Combat · defence · chariots	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_pancerz_kawaleria	Walka · pancerz · kawalerii	Combat · armour · cavalry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_pancerz_lukownicy	Walka · pancerz · łuczników	Combat · armour · archers	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_pancerz_piechota	Walka · pancerz · piechoty	Combat · armour · infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_pancerz_rydwany	Walka · pancerz · rydwanów	Combat · armour · chariots	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_ruch_bitwa_proc	Walka · ruch · bitwa · %	Combat · movement · battle · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_ruch_piechota_teren_plytkie_morze	Walka · ruch · piechoty · teren · płytkim morzu · morze	Combat · movement · infantry · terrain · shallow sea	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_ruch_rydwany	Walka · ruch · rydwanów	Combat · movement · chariots	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_uderzenie_kawaleria	Walka · uderzenie · kawalerii	Combat · strike · cavalry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_uderzenie_piechota	Walka · uderzenie · piechoty	Combat · strike · infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_uderzenie_rydwany	Walka · uderzenie · rydwanów	Combat · strike · chariots	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-walka_zasieg_proc	Walka · zasięg · %	Combat · range · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-wealth_cap_proc	Bogactwo · cap · %	Wealth · cap · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-param-wealth_mnoznik_proc	Bogactwo · mnożnik · %	Wealth · multiplier · %	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts civMatrixParameterLabelPl
+data.ftl	data-matrix-status-aktywne	AKTYWNE	ACTIVE	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts statusLabel
+data.ftl	data-matrix-status-tylko_informacja	TYLKO INFORMACJA	INFORMATION ONLY	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts statusLabel
+data.ftl	data-matrix-status-do_weryfikacji	DO WERYFIKACJI	TO BE VERIFIED	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts statusLabel
+data.ftl	data-matrix-status-nieaktywne_brak_konsumenta	NIEAKTYWNE — BRAK KONSUMENTA	INACTIVE — NO CONSUMER	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts statusLabel
+data.ftl	data-matrix-status-zamkniete_nieaktywne	ZAMKNIĘTE — NIEAKTYWNE	CLOSED — INACTIVE	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts statusLabel
+data.ftl	data-matrix-status-propozycja	PROPOZYCJA	PROPOSAL	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts statusLabel
+data.ftl	data-matrix-status-zablokowane	ZABLOKOWANE	BLOCKED	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts statusLabel
+data.ftl	data-matrix-status-wymaga_decyzji_wlasciciela	WYMAGA DECYZJI WŁAŚCICIELA	OWNER DECISION REQUIRED	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts statusLabel
+data.ftl	data-matrix-reason-wartosc_ma_potwierdzone_uzycie_w_profilu_ai_relacji_badge_pozostaje_neutralny_a_opis_profilu_jest_osobny	Wartość ma potwierdzone użycie w profilu AI/relacji; badge pozostaje neutralny, a opis profilu jest osobny.	The value is confirmed for use in the AI/relations profile; the badge stays neutral and the profile description is separate.	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts statusReason
+data.ftl	data-matrix-reason-wartosc_ma_potwierdzony_konsument_produkcyjny_badge_opisuje_kierunek_wzgledem_mediany_nie_dodatkowy_efekt	Wartość ma potwierdzony konsument produkcyjny; badge opisuje kierunek względem mediany, nie dodatkowy efekt.	The value has a confirmed production consumer; the badge shows its direction relative to the median, not an extra effect.	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts statusReason
+data.ftl	data-matrix-reason-wartosc_sluzy_tylko_do_opisu_relacji_profilu_w_ui_nie_jest_premia_gameplayowa	Wartość służy tylko do opisu relacji/profilu w UI; nie jest premią gameplayową.	The value only describes relations/profile in the UI; it is not a gameplay bonus.	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts statusReason
+data.ftl	data-matrix-reason-pole_zachowane_jako_proweniencja_bez_aktywnego_wplywu	Pole zachowane jako proweniencja, bez aktywnego wpływu.	Field kept as provenance only, with no active effect.	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts statusReason
+data.ftl	data-matrix-reason-wartosc_specyfikacja_jest_propozycja_nie_wplywa_na_runtime	Wartość/specyfikacja jest propozycją; nie wpływa na runtime.	The value/specification is a proposal; it does not affect the runtime.	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts statusReason
+data.ftl	data-matrix-reason-znaleziono_slad_referencyjny_ale_brak_dowodu_efektu_w_runtime	Znaleziono ślad referencyjny, ale brak dowodu efektu w runtime.	A reference trace was found, but there is no proof of a runtime effect.	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts statusReason
+data.ftl	data-matrix-reason-unwired-wyjatek-dip-nastawienie	Brak potwierdzonego live konsumenta dla dip_nastawienie_bazowe; inicjalizator klastra nie używa tego pola, a kontrakt właściciela dla aktora i warunku pozostaje nierozstrzygnięty.	No confirmed live consumer for the base-attitude field; the cluster initialiser does not use this field, and the owner contract for the actor and condition is still undecided.	DO DECYZJI CZŁOWIEKA	brak zmiany (ocena: DO DECYZJI CZŁOWIEKA)	-	-	DO DECYZJI CZŁOWIEKA (nit F3): zgodne z webem — civ-matrix-semantic.ts:403 (pin 07d2fbd72), tekst PL identyczny z webem; pytanie produktowe: czy pokazywać graczowi notatkę procesową („owner contract … still undecided”)?
+data.ftl	data-matrix-reason-wylaczone_dla_egiptu_zgodnie_z_decyzja_wlasciciela_1b_pole_ogolnego_ruchu_w_bitwie_jest_zastapione_przez_specyficzne_pole_ruchu_rydwanow_konsument_id_pozostaje_aktywny_dla_innych_nacji_wartosc_komorki_egiptu_nie_jest_stosowana	Wyłączone dla Egiptu zgodnie z decyzją właściciela 1B: pole ogólnego ruchu w bitwie jest zastąpione przez specyficzne pole ruchu rydwanów. Konsument ID pozostaje aktywny dla innych nacji; wartość komórki Egiptu nie jest stosowana.	Disabled for Egypt by owner decision 1B: the general battle movement field is replaced by the specific chariot movement field. The consumer ID stays active for other nations; Egypt's cell value is not applied.	DO DECYZJI CZŁOWIEKA	brak zmiany (ocena: DO DECYZJI CZŁOWIEKA)	-	-	DO DECYZJI CZŁOWIEKA (nit F3): zgodne z webem — civ-matrix-semantic.ts:410 (pin 07d2fbd72), tekst PL identyczny z webem; pytanie produktowe: czy pokazywać graczowi notatkę procesową („owner decision 1B”, „consumer ID”)?
+data.ftl	data-matrix-reason-decision-wyjatek-dip-nastawienie	Runda 2: potwierdzono ponownie brak żywego konsumenta — pomocnik nastawienieBazoweZaufanieDelta jest wołany wyłącznie z czystego initialRelation, a initialRelation nie ma żadnego wywołania runtime w main.ts/cluster-start.ts (żywy start klastra używa startRelationForPair, który tego pola nie czyta). Decyzja właściciela (aktor, warunek, precedencja) wymagana przed jakimkolwiek wiringiem — patrz pakiet A/B/C.	Round 2: no live consumer confirmed again. The base-attitude helper is called only from a bare initial relation, and the initial relation has no runtime call in the main game file or the cluster start (the live cluster start uses its own pair relation, which does not read this field). The owner decision (actor, condition, precedence) is required before any wiring; see packets A/B/C.	DO DECYZJI CZŁOWIEKA	brak zmiany (ocena: DO DECYZJI CZŁOWIEKA)	-	-	DO DECYZJI CZŁOWIEKA (nit F3): zgodne z webem — civ-matrix-semantic.ts:418 (pin 07d2fbd72), tekst PL identyczny z webem; pytanie produktowe: czy pokazywać graczowi notatkę procesową („Round 2”, „packets A/B/C”)?
+data.ftl	data-matrix-reason-decision-wyjatek-dip-agresja	Runda 2: potwierdzono ponownie brak jakiegokolwiek wywołania runtime dla dip_agresja_archetyp w gra/src poza samym klasyfikatorem/danymi macierzy; istniejący konsument agresji (resolveArchetypeAggression) czyta wyłącznie ai_agresywnosc. Decyzja właściciela (aktor, warunek, relacja wobec ai_agresywnosc) wymagana przed jakimkolwiek wiringiem — patrz pakiet A/B/C.	Round 2: no runtime call for the archetype aggression field is confirmed again outside the matrix classifier and data; the existing aggression consumer reads only the AI aggressiveness field. The owner decision (actor, condition, relation to the AI aggressiveness field) is required before any wiring; see packets A/B/C.	DO DECYZJI CZŁOWIEKA	brak zmiany (ocena: DO DECYZJI CZŁOWIEKA)	-	-	DO DECYZJI CZŁOWIEKA (nit F3): zgodne z webem — civ-matrix-semantic.ts:421 (pin 07d2fbd72), tekst PL identyczny z webem; pytanie produktowe: czy pokazywać graczowi notatkę procesową („Round 2”, „packets A/B/C”)?
+data.ftl	data-matrix-reason-pole_zablokowane_do_decyzji_nie_ma_efektywnego_wplywu	Pole zablokowane do decyzji; nie ma efektywnego wpływu.	The field is blocked pending a decision; it has no effective impact.	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/game/civ-matrix-semantic.ts statusReason
+data.ftl	data-matrix-reason-pole_wymaga_decyzji_wlasciciela_przed_wiringiem_brak_jednoznacznego_kontraktu_aktora_warunku_formuly_i_precedencji	Pole wymaga decyzji właściciela przed wiringiem; brak jednoznacznego kontraktu aktora, warunku, formuły i precedencji.	The field requires an owner decision before wiring; there is no unambiguous contract for the actor, condition, formula and precedence.	DO DECYZJI CZŁOWIEKA	brak zmiany (ocena: DO DECYZJI CZŁOWIEKA)	-	-	DO DECYZJI CZŁOWIEKA (nit F3): zgodne z webem — civ-matrix-semantic.ts:423 (pin 07d2fbd72), tekst PL identyczny z webem; pytanie produktowe: czy pokazywać graczowi tę notatkę („before wiring”)?
+data.ftl	data-menu-desc-gestsza_mapa	Gęstsza mapa	Denser map	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/map/newGameMapDefaults.ts (opis opcji rywali/klastra)
+data.ftl	data-menu-desc-mniej_frakcji_na_mapie	Mniej frakcji na mapie	Fewer factions on the map	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/map/newGameMapDefaults.ts (opis opcji rywali/klastra)
+data.ftl	data-menu-desc-mniej_miast_w_klastrze	Mniej miast w klastrze	Fewer cities in the cluster	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/map/newGameMapDefaults.ts (opis opcji rywali/klastra)
+data.ftl	data-menu-desc-mniej_starc	Mniej starć	Fewer clashes	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/map/newGameMapDefaults.ts (opis opcji rywali/klastra)
+data.ftl	data-menu-desc-wiecej_frakcji_na_mapie	Więcej frakcji na mapie	More factions on the map	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/map/newGameMapDefaults.ts (opis opcji rywali/klastra)
+data.ftl	data-menu-desc-wiecej_miast_w_klastrze	Więcej miast w klastrze	More cities in the cluster	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/map/newGameMapDefaults.ts (opis opcji rywali/klastra)
+data.ftl	data-menu-desc-zalecane_dla_tej_mapy	Zalecane dla tej mapy	Recommended for this map	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/map/newGameMapDefaults.ts (opis opcji rywali/klastra)
+data.ftl	data-menu-desc-zalecane_dla_tej_mapy_np_sparta_kapua_min_3_hex	Zalecane dla tej mapy (np. Sparta, Kapua) — min 3 hex	Recommended for this map (e.g. Sparta, Capua) — min 3 hexes	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/map/newGameMapDefaults.ts (opis opcji rywali/klastra)
+data.ftl	data-menu-desc-zalecane_dla_tej_mapy_obce_klastry_5_hex_od_stolicy	Zalecane dla tej mapy (obce klastry ≥5 hex od stolicy)	Recommended for this map (foreign clusters ≥5 hexes from the capital)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/src/map/newGameMapDefaults.ts (opis opcji rywali/klastra)
+data.ftl	data-civ-religion-konfucjanizm_taoizm	Konfucjanizm / Taoizm	Confucianism / Taoism	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Religia
+data.ftl	data-civ-religion-kult_slonca_inti	Kult Słońca Inti	Cult of the Sun (Inti)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Religia
+data.ftl	data-civ-religion-kult_przodkow_animizm	Kult przodków / animizm	Ancestor worship / animism	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Religia
+data.ftl	data-civ-religion-kultura_indusko_dolinna	Kultura indusko-dolinna	Indus Valley culture	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Religia
+data.ftl	data-civ-religion-poganstwo_slowianskie	Pogaństwo słowiańskie	Slavic paganism	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Religia
+data.ftl	data-civ-religion-politeizm_hetycki	Politeizm hetycki	Hittite polytheism	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Religia
+data.ftl	data-civ-religion-politeizm_olimpijski	Politeizm olimpijski	Olympian polytheism	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Religia
+data.ftl	data-civ-religion-religia_asyryjska_aszur	Religia asyryjska (Aszur)	Assyrian religion (Ashur)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Religia
+data.ftl	data-civ-religion-religia_babilonska_marduk	Religia babilońska (Marduk)	Babylonian religion (Marduk)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Religia
+data.ftl	data-civ-religion-religia_celtycka_druidyzm	Religia celtycka (druidyzm)	Celtic religion (druidism)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Religia
+data.ftl	data-civ-religion-religia_egipska_faraon_bog	Religia egipska — faraon-bóg	Egyptian religion — pharaoh-god	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Religia
+data.ftl	data-civ-religion-religia_fenicka_ba_al	Religia fenicka (Ba'al)	Phoenician religion (Ba'al)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Religia
+data.ftl	data-civ-religion-religia_germanska_wotan_odyn	Religia germańska (Wotan / Odyn)	Germanic religion (Wotan / Odin)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Religia
+data.ftl	data-civ-religion-religia_rzymska_kult_panstwa	Religia rzymska / kult państwa	Roman religion / state cult	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Religia
+data.ftl	data-civ-religion-religia_sumeryjska_mezopotamska_enlil_anu	Religia sumeryjska (mezopotamska) — Enlil/Anu	Sumerian (Mesopotamian) religion — Enlil/Anu	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/civs.json cywilizacje[].Religia
+data.ftl	data-city-state	miasto-państwo	city-state	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/diplomacy.json (miasto-państwo)
+data.ftl	data-unit-wojownik	Wojownik	Warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-procarz	Procarz	Slinger	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-oszczepnik	Oszczepnik	Javelineer	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-lucznik	Łucznik	Archer	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-zwiadowca	Zwiadowca	Scout	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-wlocznik	Włócznik	Spearman	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-wojownik_z_mieczem_i_tarcza	Wojownik z mieczem i tarczą	Warrior with sword and shield	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-rydwan_woly	Rydwan (woły)	Ox chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-konnica	Konnica	Cavalry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-galera	Galera	Galley	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-falanga	Falanga	Phalanx	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-hieros_lochos_swiety_zastep	Hieros Lochos (Święty Zastęp)	Sacred Band	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-hastati	Hastati	Hastati	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-triari	Triari	Triarii	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-jezdziec_chinski	Jeździec chiński	Chinese horseman	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-hu_ben_wei_gwardia_tygrysa	Hu Ben Wei (Gwardia Tygrysa)	Tiger Guard	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-impi	Impi	Impi	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-oszczepnik_zulu_izijula	Oszczepnik Zulu (Izijula)	Zulu izijula thrower	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-uthulwana_biale_tarcze	uThulwana (Białe Tarcze)	Uthulwana (White Shields)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-wojownik_z_maczuga_chaska	Wojownik z maczugą (Chaska)	Mace warrior (Chaska)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-wojownik_z_toporem	Wojownik z toporem	Axe warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-procarz_huaracoc	Procarz (Huaracoc)	Huaraca slinger	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-oszczepnik_estolica	Oszczepnik (Estólica)	Atlatl thrower	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-krolewska_gwardia	Królewska Gwardia	Royal Guard	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-rydwan_konny	Rydwan konny	Horse chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-lucznik_egipski	Łucznik egipski	Egyptian archer	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-rydwan_egipski	Rydwan egipski	Egyptian chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-wojownik_z_khopesh	Wojownik z khopesh	Khopesh warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-medzaj_gwardia_faraona	Medżaj (Gwardia Faraona)	Medjay (Pharaoh's Guard)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-lucznik_nubijski	Łucznik nubijski	Nubian archer	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-lucznik_sumeryjski	Łucznik sumeryjski	Sumerian archer	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-rydwan_sumeryjski	Rydwan sumeryjski	Sumerian chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-wlocznik_sumeryjski	Włócznik sumeryjski	Sumerian spearman	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-gwardia_krolewska_sumeru	Gwardia Królewska Sumeru	Royal Guard of Sumer	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-wojownik_mykenski	Wojownik mykeński	Mycenaean warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-rydwan_mykenski	Rydwan mykeński	Mycenaean chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-wojownik_sherden	Wojownik Sherden	Sherden warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-halabardnik_shang	Halabardnik Shang	Shang halberdier	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-rydwan_shang	Rydwan Shang	Shang chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-lucznik_akadyjski	Łucznik akadyjski	Akkadian archer	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-gaesatae	Gaesatae	Gaesatae	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-soldurii	Soldurii	Soldurii	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-rydwan_celtycki	Rydwan celtycki	Celtic chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-wojownik_germanski	Wojownik germański	Germanic warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-berserker_germanski	Berserker germański	Germanic berserker	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-taran	Taran	Ram	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-taran_okuty	Taran okuty	Iron-shod ram	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-katapulta	Katapulta	Catapult	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-wieza_obleznicza	Wieża oblężnicza	Siege tower	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-wojownik_tyrrenski	Wojownik tyrreński	Tyrrhenian warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-wojownik_szekelesz	Wojownik szekelesz	Shekelesh warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-konnica_lancowa_asyryjska	Konnica lancowa asyryjska	Assyrian lance cavalry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-konnica_lucznicza_asyryjska	Konnica łucznicza asyryjska	Assyrian horse archer	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-lucznik_asyryjski	Łucznik asyryjski	Assyrian archer	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-druzynnik	Drużynnik	Druzhinnik	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-jezdziec_z_oszczepami	Jeździec z oszczepami	Javelin horseman	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-straznik_bram_harappy	Strażnik bram Harappy	Gatekeeper of Harappa	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-piechota_induska	Piechota induska	Indus infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-garnizon_harappy	Garnizon Harappy	Harappan garrison	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-rydwan_kapadokijski	Rydwan Kapadokijski	Cappadocian chariot	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-piechota_hetycka	Piechota hetycka	Hittite infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-gwardia_hetycka	Gwardia hetycka	Hittite guard	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-gwardia_ishtar	Gwardia Ishtar	Guard of Ishtar	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-wojownik_babilonski	Wojownik babiloński	Babylonian warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-piechota_neobabilonska	Piechota neobabilońska	Neo-Babylonian infantry	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-tyrski_miecznik	Tyrski miecznik	Tyrian swordsman	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-wojownik_fenicki	Wojownik fenicki	Phoenician warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-gwardia_tyrenska	Gwardia Tyreńska	Tyrian guard	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-thorakites	Thorakites	Thorakites	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-evocati	Evocati	Evocati	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-ibutho_z_iklwa	iButho z iklwa	Ibutho with iklwa	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-gwardzista_z_champi	Gwardzista z champi	Champi guard	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-wojownik_z_zelaznym_khopesh	Wojownik z żelaznym khopesh	Iron khopesh warrior	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-mur_tarcz_sargonid	Mur tarcz (Sargonid)	Shield wall (Sargonid)	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
+data.ftl	data-unit-miecznik_galijski	Miecznik galijski	Gallic swordsman	dobrze	brak zmiany (ocena: dobrze)	-	-	PL z katalogu: gra/data/units.json Jednostka
