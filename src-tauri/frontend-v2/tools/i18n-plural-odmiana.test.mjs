@@ -94,7 +94,7 @@ const ROWS = [
   { key: 'ttvw-rate-tur-przy-rate2', args: (n) => ({ rate: d(n), rateNum: n, rate2: '3' }),
     pl: ['≈ 0 tur przy 3 PN/turę', '≈ 1 tura przy 3 PN/turę', '≈ 2 tury przy 3 PN/turę', '≈ 5 tur przy 3 PN/turę', '≈ 12 tur przy 3 PN/turę',
       '≈ 21 tur przy 3 PN/turę', '≈ 22 tury przy 3 PN/turę', '≈ 25 tur przy 3 PN/turę', '≈ 1.5 tury przy 3 PN/turę'],
-    en: ['≈ 1 turn at 3 PN/turn', '≈ 2 turns at 3 PN/turn'] },
+    en: ['≈ 1 turn at 3 Science pts/turn', '≈ 2 turns at 3 Science pts/turn'] },
   { key: 'k06b-garnizon-odfortyfikuj-wszystkie-hiddenc', args: (n) => ({ hiddenCount: d(n), hiddenCountNum: n }),
     pl: ['Odfortyfikuj wszystkie 0 jednostek — zostają na heksie miasta', 'Odfortyfikuj wszystkie 1 jednostkę — zostają na heksie miasta',
       'Odfortyfikuj wszystkie 2 jednostki — zostają na heksie miasta', 'Odfortyfikuj wszystkie 5 jednostek — zostają na heksie miasta',
@@ -166,25 +166,25 @@ const ROWS = [
     pl: ['Pełny zasięg (~0 pól) na mapie świata.', 'Pełny zasięg (~1 pole) na mapie świata.', 'Pełny zasięg (~2 pola) na mapie świata.',
       'Pełny zasięg (~5 pól) na mapie świata.', 'Pełny zasięg (~12 pól) na mapie świata.', 'Pełny zasięg (~21 pól) na mapie świata.',
       'Pełny zasięg (~22 pola) na mapie świata.', 'Pełny zasięg (~25 pól) na mapie świata.', 'Pełny zasięg (~1.5 pola) na mapie świata.'],
-    en: ['Full range (~1 tile) on the world map.', 'Full range (~2 tiles) on the world map.'] },
+    en: ['Full range (~1 hex) on the world map.', 'Full range (~2 hexes) on the world map.'] },
   { key: 'k07b-p1-pelny-zasieg-total-pol', args: (n) => ({ total: d(n), totalNum: n }),
     pl: ['Pełny zasięg (~0 pól) i granice kultury widoczne na mapie świata.', 'Pełny zasięg (~1 pole) i granice kultury widoczne na mapie świata.',
       'Pełny zasięg (~2 pola) i granice kultury widoczne na mapie świata.', 'Pełny zasięg (~5 pól) i granice kultury widoczne na mapie świata.',
       'Pełny zasięg (~12 pól) i granice kultury widoczne na mapie świata.', 'Pełny zasięg (~21 pól) i granice kultury widoczne na mapie świata.',
       'Pełny zasięg (~22 pola) i granice kultury widoczne na mapie świata.', 'Pełny zasięg (~25 pól) i granice kultury widoczne na mapie świata.',
       'Pełny zasięg (~1.5 pola) i granice kultury widoczne na mapie świata.'],
-    en: ['Full range (~1 tile) and culture borders visible on the world map.', 'Full range (~2 tiles) and culture borders visible on the world map.'] },
+    en: ['Full range (~1 hex) and culture borders visible on the world map.', 'Full range (~2 hexes) and culture borders visible on the world map.'] },
   { key: 'k06b-garnizon-total-pol-roboczy-kultura', args: (n) => ({ total: d(n), totalNum: n }),
     pl: ['~0 pól (roboczy + kultura)', '~1 pole (roboczy + kultura)', '~2 pola (roboczy + kultura)', '~5 pól (roboczy + kultura)', '~12 pól (roboczy + kultura)',
       '~21 pól (roboczy + kultura)', '~22 pola (roboczy + kultura)', '~25 pól (roboczy + kultura)', '~1.5 pola (roboczy + kultura)'],
-    en: ['~1 tile (working + culture)', '~2 tiles (working + culture)'] },
+    en: ['~1 hex (working + culture)', '~2 hexes (working + culture)'] },
   { key: 'bmhd-zywnosc-powstaje-tylko-na', args: (n) => ({ waitingHexes: d(n), waitingHexesNum: n }),
     pl: ['żywność powstaje tylko na polach z obywatelami (0 pól czeka na obywatela).', 'żywność powstaje tylko na polach z obywatelami (1 pole czeka na obywatela).',
       'żywność powstaje tylko na polach z obywatelami (2 pola czekają na obywatela).', 'żywność powstaje tylko na polach z obywatelami (5 pól czeka na obywatela).',
       'żywność powstaje tylko na polach z obywatelami (12 pól czeka na obywatela).', 'żywność powstaje tylko na polach z obywatelami (21 pól czeka na obywatela).',
       'żywność powstaje tylko na polach z obywatelami (22 pola czekają na obywatela).', 'żywność powstaje tylko na polach z obywatelami (25 pól czeka na obywatela).',
       'żywność powstaje tylko na polach z obywatelami (1.5 pola czeka na obywatela).'],
-    en: ['food is produced only on tiles with citizens (1 tile waiting for a citizen).', 'food is produced only on tiles with citizens (2 tiles waiting for a citizen).'] },
+    en: ['food is produced only on hexes with citizens (1 hex waiting for a citizen).', 'food is produced only on hexes with citizens (2 hexes waiting for a citizen).'] },
   { key: 'k07b-p2-wgraj-nazwa-budynki-pozycji', args: (n) => ({ nazwa: 'Forum', budynki: d(n), budynkiNum: n }),
     pl: ['Wgraj „Forum” (0 pozycji)', 'Wgraj „Forum” (1 pozycja)', 'Wgraj „Forum” (2 pozycje)', 'Wgraj „Forum” (5 pozycji)', 'Wgraj „Forum” (12 pozycji)',
       'Wgraj „Forum” (21 pozycji)', 'Wgraj „Forum” (22 pozycje)', 'Wgraj „Forum” (25 pozycji)', 'Wgraj „Forum” (1.5 pozycji)'],
@@ -222,7 +222,7 @@ const ROWS = [
     pl: ['Silnik zwrócił mapę 10 × 20 (0 kafli).', 'Silnik zwrócił mapę 10 × 20 (1 kafel).', 'Silnik zwrócił mapę 10 × 20 (2 kafle).', 'Silnik zwrócił mapę 10 × 20 (5 kafli).',
       'Silnik zwrócił mapę 10 × 20 (12 kafli).', 'Silnik zwrócił mapę 10 × 20 (21 kafli).', 'Silnik zwrócił mapę 10 × 20 (22 kafle).', 'Silnik zwrócił mapę 10 × 20 (25 kafli).',
       'Silnik zwrócił mapę 10 × 20 (1.5 kafli).'],
-    en: ['The engine returned a 10 × 20 map (1 tile).', 'The engine returned a 10 × 20 map (2 tiles).'] },
+    en: ['The engine returned a 10 × 20 map (1 hex).', 'The engine returned a 10 × 20 map (2 hexes).'] },
   { key: 'save-saved', args: (n) => ({ count: d(n), countNum: n }),
     pl: ['Gra zapisana (0 znaków).', 'Gra zapisana (1 znak).', 'Gra zapisana (2 znaki).', 'Gra zapisana (5 znaków).', 'Gra zapisana (12 znaków).',
       'Gra zapisana (21 znaków).', 'Gra zapisana (22 znaki).', 'Gra zapisana (25 znaków).', 'Gra zapisana (1.5 znaka).'],
@@ -362,11 +362,17 @@ const ROWS = [
       '+22 Handlu (2 z budynkiem) — już w brutto powyżej',
       '+25 Handlu (2 z budynkiem) — już w brutto powyżej'],
     en: ['+1 Trade (2 with a building) — already in gross above', '+2 Trade (2 with a building) — already in gross above'] },
+  { key: 'edpl-budynki-licznik', args: (n) => ({ count: d(n), countNum: n }),
+    pl: ['0 budynków', '1 budynek', '2 budynki', '5 budynków', '12 budynków', '21 budynków', '22 budynki', '25 budynków', '1.5 budynków'], // i18n-allow: expected Polish output of the building counter (the plural forms are the subject of this test)
+    en: ['1 building', '2 buildings'] },
+  { key: 'edpl-handel-handel', args: (n) => ({ handel: d(n), handelNum: n }),
+    pl: ['+0 handlu', '+1 handel', '+2 handlu', '+5 handlu', '+12 handlu', '+21 handlu', '+22 handlu', '+25 handlu', '+1.5 handlu'],
+    en: ['+1 from trade', '+2 from trade'] },
 ];
 
-test('K1: 55 klucze (53 pozycje listy + 2 klucze premii, zarzut 1 obrony r5), pl: 0, 1, 2, 5, 12, 21, 22, 25 i ułamek 1.5 (tam, gdzie wywołanie go dopuszcza) daje oczekiwany pełny tekst (prawdziwy @fluent/bundle, locales/pl)', () => {
-  assert.equal(ROWS.length, 55, 'lista ma 53 pozycje (55 minus dwa klucze gainslots przywrócone do bazy, W2) i 2 klucze premii (poza listą)');
-  assert.equal(new Set(ROWS.map((r) => r.key)).size, 55, 'klucze są różne');
+test('K1: 57 keys (53 list items + 2 bonus keys + building counter + trade label, EN-PRZEGLAD-2), pl: 0, 1, 2, 5, 12, 21, 22, 25 and fraction 1.5 (where the call allows it) render the expected full text (real @fluent/bundle, locales/pl)', () => {
+  assert.equal(ROWS.length, 57, 'list has 53 items (55 minus two gainslot keys restored to base, W2), 2 bonus keys (outside the list), the building counter and the trade label (EN-PRZEGLAD-2)');
+  assert.equal(new Set(ROWS.map((r) => r.key)).size, 57, 'keys are distinct');
   for (const row of ROWS) {
     const samples = row.fraction === false ? PL_SAMPLES.slice(0, -1) : PL_SAMPLES;
     assert.equal(row.pl.length, samples.length, `${row.key}: liczba wierszy pl`);
@@ -376,7 +382,7 @@ test('K1: 55 klucze (53 pozycje listy + 2 klucze premii, zarzut 1 obrony r5), pl
   }
 });
 
-test('K4: 55 klucze, en: 1 i 2 daje oczekiwany pełny tekst (prawdziwy @fluent/bundle, locales/en)', () => {
+test('K4: 57 keys, en: 1 and 2 render the expected full text (real @fluent/bundle, locales/en)', () => {
   for (const row of ROWS) {
     assert.equal(row.en.length, 2, `${row.key}: dwa wiersze en`);
     [1, 2].forEach((n, i) => {
@@ -412,7 +418,7 @@ const PORT_ONLY_K3 = {
   },
 };
 
-test('K3: zapis liczby bez zmian dla 55 kluczy: 1000, 12345 i 1.5 — napis liczby przed (web) i po (port) jest identyczny', () => {
+test('K3: zapis liczby bez zmian dla 57 kluczy: 1000, 12345 i 1.5 — napis liczby przed (web) i po (port) jest identyczny', () => {
   for (const row of ROWS) {
     // "przed": the web text of the key (webValue) where the key has a plural entry; otherwise the hand-typed text.
     const web = DIVERGENCE.entries.find((e) => e.key === row.key && e.kind === 'plural');

@@ -599,6 +599,67 @@ test('keys under the panel, with and without a battle: the web keys change the c
   assert.deepEqual(errors, []);
 });
 
+// R-CLAUDE-R3D-D2-PANEL-MIASTA-ESC-DVORAK-20261225. What the keys of the same file do to the panel, the selection and the
+// turn. The key goes from the page of the 3D window (the real input.js) to `main` as Rust passes it on; `event` is
+// checked on the real window by `panel_keys_over_a_storm_like_the_web` (gpu3d/window_keys.rs).
+test('Escape and the keys with two jobs, with and without a battle: one thing happens, the one of the web', async () => {
+  const scenes = JSON.parse(readFileSync(join(root, '../src/gpu3d/testdata/battle-city-keys.json'), 'utf8'))
+    .filter(({ name, steps }) => steps.some((s) => s.dom?.key === 'Escape') || /two jobs/.test(name));
+  const page = { exports: {} };
+  vm.runInNewContext(readFileSync(join(root, 'public/map3d/input.js'), 'utf8'), { module: page });
+  const game = structuredClone(EMPTY_CITY.game);
+  const [rome] = game.state.cities;
+  for (const at of [1, 2]) {
+    const [id, x, y] = [6 + at, rome.position.x + 5 * at, rome.position.y];
+    game.state.cities.push({ ...rome, id, name: `City ${at}`, isCapital: false, position: { x, y } });
+    game.frame.cities.push({ ...game.frame.cities[0], id, hex: { q: x, r: y } });
+  }
+  const seen = { closes: 0, city: 0, turn: 0, drops: 0 };
+  for (const { name, focus, steps } of scenes) {
+    if (frame()) press('Escape');
+    emit('map3d://battle', false);
+    await startGame(game);
+    for (const [i, step] of steps.entries()) {
+      const what = `${name}, step ${i}: ${step.on} ${step.dom?.key} at ${step.dom?.code}`;
+      const open = frame() !== null;
+      if (step.on === 'keyup') continue; // `main` hears of no release in the 3D window; those of its own are above
+      const { calls, inputs } = await effect(async () => {
+        if (step.on === 'battle' || step.on === 'peace') emit('map3d://battle', step.on === 'battle');
+        else if (step.on === 'open') {
+          clickCity(EMPTY_CITY);
+          await until('panel', frame);
+        } else if (step.on === 'close') press('Escape');
+        else if (focus === 'main') {
+          W.document.body.dispatchEvent(new W.KeyboardEvent(step.on, { ...step.dom, bubbles: true, cancelable: true }));
+        } else {
+          const { toWindowInput, toMainCopy } = page.exports;
+          const sent = [toWindowInput(step.on, step.dom, 1), toMainCopy(step.on, step.dom)].filter((p) => p);
+          assert.deepEqual(JSON.parse(JSON.stringify(sent)), step.sent, what);
+          // One payload for the cameras and at most one for `main`.
+          assert.ok(sent.length <= 2 && sent.filter((p) => p.kind === 'keyDown' && 'code' in p).length <= 1, what);
+          if (step.event) emit('map3d://key', step.event);
+        }
+      });
+      if (!step.dom) continue;
+      const kinds = inputs.map((input) => input.kind);
+      const count = (list, one) => list.filter((x) => x === one).length;
+      assert.equal(count(calls, 'get_city_panel'), step.city ? 1 : 0, `${what}: the city`);
+      assert.equal(count(calls, 'advance_turn'), step.turn ? 1 : 0, `${what}: the turn`);
+      assert.equal(count(kinds, 'restoreFocus'), step.closes ? 1 : 0, `${what}: the panel`);
+      assert.equal(frame() !== null, open && !step.closes, what);
+      // `main` asks the map to drop the selection only for an Escape that no panel took.
+      const asks = step.follows?.some((input) => input.key === 'Escape') ? 1 : 0;
+      assert.equal(inputs.filter((input) => input.key === 'Escape').length, asks, `${what}: the selection`);
+      if (step.drops) assert.equal(asks, 1, what);
+      for (const key of Object.keys(seen)) if (step[key]) seen[key] += 1;
+    }
+  }
+  assert.ok(seen.closes >= 10 && seen.city >= 100 && seen.turn >= 4 && seen.drops >= 4, JSON.stringify(seen));
+  if (frame()) press('Escape');
+  emit('map3d://battle', false);
+  assert.deepEqual(errors, []);
+});
+
 test('an answer that comes late opens and changes nothing', async () => {
   // Closed, or replaced by a load, before the city was read.
   for (const [name, change] of [
