@@ -409,6 +409,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 95. STRAZNIK-POKRYCIA-LUKI — [HAIKU/high] strażnik fmt/Clippy/testów nie może uznać za pokrycie kroku, który nie potrafi zaczerwienić CI. Powód: reguła fmt i Clippy pomija continue-on-error (tools/rust-lint-coverage.mjs:120), a reguła testów pomija „|| true” (nota N1 w 17-final-control-r2.md poz. 72).
 96. STAN-CI-ODSWIEZENIE — [HAIKU/high] odświeżyć STAN-CI.md: czasy, czerwone przebiegi, koszt. Powód: odczyt jest z 24.12, 05:43 (STAN-CI.md:17), a od tego czasu zmieniły się m.in. gpu3d (17 zamiast 26,5 min), testy klienta w CI i web_compare. Po scaleniu poz. 73, 78 i 79.
 97. BRAMKA-KOD-EN-NA-WIP — [HAIKU/high] kontrola języka kodu uruchomiona na samym tipie wip ma skończyć się szybko i bez fałszywych trafień. Powód: 2026-12-25 na d31781cc9 bramka i18n-kod-en nie skończyła się w 100 s, a w poz. 71 taki przebieg dawał 17 986 trafień (14-operator-r2.md), bo liczy całą historię od origin/main; trafia w to każdy, kto uruchomi bramki po scaleniu na wip.
+98. CI-PATHS-DYNAMIC-LOKALNIE — [HAIKU/high] krok `check-frontend-ci-paths.mjs --dynamic` (z sondą odczytów) w tools/bramki-przed-push.mjs. Powód: przy D3-42 testy strażnika były zielone mimo braku src-tauri/src/lib.rs w paths frontend-v2.yml, a błąd wykrył dopiero krok dynamiczny w CI (51739765903). Kryterium: brak ścieżki daje czerwoną bramkę lokalnie. Zlecił orkiestrator 2026-12-25; do kolejki, po poz. 81 (ten sam plik).
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
