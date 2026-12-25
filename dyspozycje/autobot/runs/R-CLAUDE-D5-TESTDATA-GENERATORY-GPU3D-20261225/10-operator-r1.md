@@ -114,5 +114,6 @@ BLOKADY / UWAGI:
 6. Nie zmieniano `package.json` ani `package-lock.json`. Three trafia do `pw-tool` (poza repo), tak jak Playwright.
 7. Pliki testowe i zapasowe w katalogu scratch, nie w repo. `.target` (cargo) usunięty.
 
+RUNDY: 1/5; ostatni werdykt: PASS-WITH-NOTES (Evaluator R1, 11-evaluator-r1.md); decyzja właściciela: nie wymagana. Linia dopisana przy poprawce Obrony R1 (zarzut Evaluatora 4).
 NASTĘPNY KROK: Evaluator R1 (przegląd kodu i testów w worktree `claude-wip/d5-testdata-gen`, commit 883ded8fb i commit raportu). Następnie Final Control. Bez deployu i pusha.
 DEPLOY/PUSH: NIE WYKONANO

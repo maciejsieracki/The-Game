@@ -148,15 +148,17 @@ test('registry: a generator that fetches a web pin names a row of web-pins.tsv f
 
 // ---- the outputs: each generator, byte for byte ----
 
+/** Why a generator's byte test is not run here, or false when it runs. A skip is reported by node, never a pass. */
+function skipReason(entry) {
+  if (entry.mode === 'excluded') return `not run here, its input comes from a cargo test: ${entry.reason}`;
+  if ((entry.mode === 'three' || entry.mode === 'browser') && !EXTERNAL) {
+    return 'needs CIV_TESTDATA_EXTERNAL=1 and the CI step after the Playwright install (three, Chromium)';
+  }
+  return false;
+}
+
 for (const entry of registry.generators) {
-  const skip = entry.mode === 'three' || entry.mode === 'browser'
-    ? (EXTERNAL ? false : 'needs CIV_TESTDATA_EXTERNAL=1 and the CI step after the Playwright install (three, Chromium)')
-    : false;
-  test(`${entry.gen} -> ${entry.out}: the output is the committed file, byte for byte`, { skip, timeout: 240000 }, () => {
-    if (entry.mode === 'excluded') {
-      assert.ok(existsSync(path.join(DIR, entry.out)), `${entry.out} must exist`);
-      return; // Input from cargo: checked by the registry tests above and by the Rust test named in entry.writer.
-    }
+  test(`${entry.gen} -> ${entry.out}: the output is the committed file, byte for byte`, { skip: skipReason(entry), timeout: 240000 }, () => {
     const tmp = mkdtempSync(path.join(os.tmpdir(), 'testdata-gen-'));
     try {
       const want = readFileSync(path.join(DIR, entry.out));
