@@ -80,6 +80,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 71. SCENA-BITWA-ZNAKI — [OPUS/low] pierścień zaznaczenia oddziału i ramka z numerem grupy wyglądają jak w webie z bliska i z daleka; po poz. 42; web gra/src/battle/battleScene.ts:18876, 19950. Parytet z webem, pin 07d2fbd72.  ⏸ w kolejce (2026-12-24)
 72. SCENA-BITWA-OBRAZENIA — [OPUS/low] znikanie poległego oddziału oraz napisy obrażeń w ustalonych chwilach wyglądają jak w webie; po poz. 42; web gra/src/battle/battleScene.ts:9344, 9366, 9940. Parytet z webem, pin 07d2fbd72.  ⏸ w kolejce (2026-12-24)
 73. SCENA-BITWA-MURY-STYLE — [OPUS/low] mur w stylu każdej cywilizacji (9 odmian i palisada) ma obraz porównany z webem i ROI wykrywające zamianę stylu; po poz. 41; web gra/src/battle/siegeWall.ts:1190-1215. Parytet z webem, pin 07d2fbd72.  ⏸ w kolejce (2026-12-24)
+74. BITWA-MUR-CEGLA — [OPUS/low] miasto z budynkiem „mury” ma w bitwie mur z czerwonej cegły (0x8b3a2a) jak web: przekazać nowe pole DTO przez battle_fort (rust-port/renderer/src/view/battle.rs:174) i FortDto do place_siege_wall_fort; builder już to umie (D1-41). Web battleScene.ts:2742, 4090, siegeWall.ts:1218-1224, pin 07d2fbd72.  ⛔ BLOK czeka na pole w BattleFortDto od D3 (2026-12-25)
 
 ## D2 OKNO (src-tauri/src/gpu3d/**, frontend-v2 tylko wywołania 3D)
 
