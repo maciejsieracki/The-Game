@@ -1809,6 +1809,9 @@ import {
 } from './game/diplomacy-ai-forced-peace';
 import { WAR_WEARINESS_PARAMS, runWarWearinessTick, militaryWearinessWiring, warWearinessLevel, lostCitiesForWeariness, wearinessPeaceCashPn, peacePowerSidesForPair, peaceAiAiPaymentPn, aiTreatyParityDuePn, treatyParityBasePnFromData, pruneWarWearinessPairs, type WarWearinessStore, type WarWearinessPairState, type WearinessTickOutcome } from './game/war-weariness';
 import { warWearinessPairView, peakForCurrentWar, warWearinessSideView, type WarWearinessPairView, type WarWearinessReference } from './game/war-weariness-view';
+import { warWearinessTurnsToLevel } from './game/war-weariness-view';
+import { warHelpValuePn, warHelpBlockReason, trustAfterWarHelp } from './game/diplomacy-war-help';
+import { executeNewSharedWar } from './game/diplomacy-new-shared-war';
 import {
   isPeaceTreatyLocked,
   startPeaceTreatyLock,
@@ -14930,6 +14933,144 @@ async function boot(): Promise<void> {
       return out;
     }
 
+    /** New shared war: both allies are at peace with target; apply every ordinary declaration gate first. */
+    function newSharedWarTargetsFor(a: number): { id: number; label: string }[] {
+      if (!isWarRulesMultiwarEnabled() || allianceFormalKindBetween(activeDeals, a, ME()) === null) return [];
+      const out: Array<{ id: number; label: string }> = [];
+      for (const x of allPowerOwnerIds()) {
+        if (x === a || x === ME() || isBarbarian(x) || eliminatedOwners.has(x)) continue;
+        if (getDiploRelation(a, x).status === 'wojna' || getDiploRelation(ME(), x).status === 'wojna') continue;
+        if (isPeaceLockedBetween(a, x) || isPeaceLockedBetween(ME(), x)) continue;
+        if (interCivWarBlockedForAi(a, x) || !playerMayDeclareWarOn(x)) continue;
+        if (!warLimitAllowsDeclaration(a, x, 'naturalna') || !warLimitAllowsDeclaration(ME(), x, 'naturalna')) continue;
+        out.push({ id: x, label: ownerDiploLabel(x) });
+      }
+      return out;
+    }
+
+    function newSharedWarLegalForBoth(a: number, x: number): boolean {
+      return isWarRulesMultiwarEnabled()
+        && allianceFormalKindBetween(activeDeals, a, ME()) !== null
+        && !isBarbarian(x) && !eliminatedOwners.has(x)
+        && getDiploRelation(a, x).status !== 'wojna'
+        && getDiploRelation(ME(), x).status !== 'wojna'
+        && !isPeaceLockedBetween(a, x) && !isPeaceLockedBetween(ME(), x)
+        && !interCivWarBlockedForAi(a, x) && playerMayDeclareWarOn(x)
+        && warLimitAllowsDeclaration(a, x, 'naturalna')
+        && warLimitAllowsDeclaration(ME(), x, 'naturalna');
+    }
+
+    function handlePlayerNewSharedWarRequest(a: number, x: number): void {
+      if (!newSharedWarLegalForBoth(a, x)) {
+        showHintMessage('Nowa wspólna wojna nie jest legalna dla obu stron — stan lub bramki uległy zmianie', 5000);
+        return;
+      }
+      negotiationSeq += 1;
+      const proposal = createNegotiation({
+        actionId: 'wspolna_wojna_nowa', proposerOwnerId: ME(), responderOwnerId: a,
+        payload: { sharedWarNewTargetOwnerId: x },
+      }, turn, 'player', negotiationSeq);
+      negotiationTable.push(proposal);
+      const idx = negotiationTable.findIndex(n => n.id === proposal.id);
+      if (idx >= 0) resolveNegotiationEntryAt(idx); // AI acceptance/rejection happens through the ordinary evaluator.
+    }
+
+    /** R46: minimum benefit uses the live weariness level of the selected beneficiary↔enemy war. */
+    function warHelpMinimumBenefitPn(beneficiary: number, enemy: number): number {
+      const state = diploWarWearinessPairView(beneficiary, enemy, 'ai');
+      const remaining = warWearinessTurnsToLevel(state.level, WAR_WEARINESS_PARAMS.zmeczenie.progWymuszonyPokoj);
+      return warHelpValuePn(remaining);
+    }
+
+    /** Live contract for the proposal evaluator and acceptance-time revalidation. */
+    function warHelpEvalFor(proposerId: number, responderId: number, payload: ProposalPayload) {
+      const target = payload.warHelpTargetOwnerId;
+      const payer = payload.warHelpPayerOwnerId;
+      if (typeof target !== 'number' || typeof payer !== 'number') return undefined;
+      const helper = payer === proposerId ? responderId : proposerId;
+      const beneficiary = payer;
+      const hasAlliance = allianceFormalKindBetween(activeDeals, helper, beneficiary) !== null;
+      const declarationAllowed = helper === ME()
+        ? playerMayDeclareWarOn(target) && warLimitAllowsDeclaration(helper, target, 'naturalna')
+        : !interCivWarBlockedForAi(helper, target) && warLimitAllowsDeclaration(helper, target, 'naturalna');
+      const reason = warHelpBlockReason({
+        hasAlliance,
+        warIsActive: getDiploRelation(beneficiary, target).status === 'wojna',
+        targetOwnerId: target,
+        helperOwnerId: helper,
+        beneficiaryOwnerId: beneficiary,
+        helperAlreadyAtWarWithTarget: getDiploRelation(helper, target).status === 'wojna',
+        warDeclarationAllowed: declarationAllowed,
+        peaceLocked: isPeaceLockedBetween(helper, target),
+      });
+      return {
+        targetOwnerId: target,
+        helperOwnerId: helper,
+        beneficiaryOwnerId: beneficiary,
+        payerOwnerId: payer,
+        warActive: getDiploRelation(beneficiary, target).status === 'wojna',
+        allied: hasAlliance,
+        helperAlreadyAtWarWithTarget: getDiploRelation(helper, target).status === 'wojna',
+        warDeclarationAllowed: declarationAllowed,
+        peaceLocked: isPeaceLockedBetween(helper, target),
+        minimumBenefitPn: warHelpMinimumBenefitPn(beneficiary, target),
+        blockReason: reason,
+      };
+    }
+
+    /** Audience list: exact active wars of the ally or player, filtered through normal join legality. */
+    function warHelpTargetsFor(ownerId: number, direction: 'help-ally' | 'ask-help') {
+      if (!isWarRulesMultiwarEnabled()) return [];
+      if (allianceFormalKindBetween(activeDeals, ME(), ownerId) === null) return [];
+      const beneficiary = direction === 'help-ally' ? ownerId : ME();
+      const helper = direction === 'help-ally' ? ME() : ownerId;
+      const out: Array<{ id: number; label: string; minimumBenefitPn: number }> = [];
+      for (const enemy of allPowerOwnerIds()) {
+        if (enemy === beneficiary || enemy === helper || isBarbarian(enemy) || eliminatedOwners.has(enemy)) continue;
+        if (getDiploRelation(beneficiary, enemy).status !== 'wojna') continue;
+        if (getDiploRelation(helper, enemy).status === 'wojna' || isPeaceLockedBetween(helper, enemy)) continue;
+        if (helper === ME()) {
+          if (!playerMayDeclareWarOn(enemy) || !warLimitAllowsDeclaration(helper, enemy, 'naturalna')) continue;
+        } else if (interCivWarBlockedForAi(helper, enemy) || !warLimitAllowsDeclaration(helper, enemy, 'naturalna')) continue;
+        out.push({ id: enemy, label: ownerDiploLabel(enemy), minimumBenefitPn: warHelpMinimumBenefitPn(beneficiary, enemy) });
+      }
+      return out;
+    }
+
+    /** Create an ordinary negotiable table row. Payer is always the war beneficiary. */
+    function handlePlayerWarHelpProposal(ownerId: number, target: number, direction: 'help-ally' | 'ask-help', basket: NegotiationPayload): void {
+      if (!isWarRulesMultiwarEnabled()) return;
+      const payer = direction === 'ask-help' ? ME() : ownerId;
+      const helper = direction === 'ask-help' ? ownerId : ME();
+      const ctx = warHelpEvalFor(ME(), ownerId, {
+        warHelpTargetOwnerId: target,
+        warHelpPayerOwnerId: payer,
+      } as ProposalPayload);
+      if (!ctx || ctx.blockReason || !ctx.allied || !ctx.warActive || ctx.helperOwnerId !== helper) {
+        showHintMessage('Pomoc nie jest dostępna — wojna lub warunki sojuszu uległy zmianie', 4500);
+        return;
+      }
+      const { uiPayload } = buildProposalFromPayload(ownerId, basket);
+      const payerItems = payer === ME() ? uiPayload.giveItems : uiPayload.receiveItems;
+      if (!payerItems?.length) {
+        showHintMessage('Wybierz rzeczywistą korzyść z koszyka — sama liczba PW nie stanowi płatności', 5000);
+        return;
+      }
+      const clampedBasket = clampNegotiationPayloadToRealResources(ME(), ownerId, uiPayload);
+      if (!clampedBasket) {
+        showHintMessage('Brak wystarczających zasobów na tę korzyść', 4500);
+        return;
+      }
+      negotiationSeq += 1;
+      negotiationTable.push(createNegotiation({
+        actionId: 'pomoc_wojnie', proposerOwnerId: ME(), responderOwnerId: ownerId,
+        payload: { ...clampedBasket, warHelpTargetOwnerId: target, warHelpPayerOwnerId: payer },
+      }, turn, 'player', negotiationSeq));
+      showHintMessage('Propozycja pomocy w wojnie dodana do stołu negocjacji', 3500);
+      updateDiplomacyAudience();
+      updateDiplomacyPanel();
+    }
+
     /** ALLY1C (KROK 2, gracz→AI): gracz proponuje A wspólną wojnę przeciw X. Decyzja A wg modułu (Q117=A):
      * akceptacja prawie zawsze, odmowa z powodem przy twardych przeszkodach. Akceptacja = ta sama ścieżka
      * co KROK 1 (applySharedWarAcceptedByPlayer): wypowiedzenie X bez kary, +Zaufanie raz na epizod. */
@@ -22764,7 +22905,7 @@ async function boot(): Promise<void> {
         return;
       }
       const sibling = siblingOverride ?? livePackageSiblingFor(entry);
-      const ctx = buildProposalEvalContext(entry.proposerOwnerId, entry.responderOwnerId, sibling);
+      const ctx = buildProposalEvalContext(entry.proposerOwnerId, entry.responderOwnerId, sibling, entry.payload);
       let outcome = resolveNegotiationAsResponder(entry, ctx, turn);
       // R-WEB-TEST-HOOK-AI-TRUCE-REFUSAL-Q1: hak testowy (civTest) — jednorazowe wymuszenie decyzji AI na rozejm gracza.
       // Gdy hak nieustawiony (produkcja, gra zwykła) warunek jest fałszywy i ścieżka bez zmian.
@@ -22779,11 +22920,14 @@ async function boot(): Promise<void> {
           : { kind: 'rejected', reason: 'test: AI odmawia' };
       }
       if (outcome.kind === 'countered') {
-        const clampedPayload = clampNegotiationPayloadToRealResources(
+        const clampedPayloadRaw = clampNegotiationPayloadToRealResources(
           outcome.entry.proposerOwnerId,
           outcome.entry.responderOwnerId,
           outcome.entry.payload,
         );
+        const clampedPayload = clampedPayloadRaw && entry.actionId === 'pomoc_wojnie'
+          ? { ...clampedPayloadRaw, warHelpTargetOwnerId: entry.payload.warHelpTargetOwnerId, warHelpPayerOwnerId: entry.payload.warHelpPayerOwnerId }
+          : clampedPayloadRaw;
         if (!clampedPayload) {
           negotiationTable.splice(ni, 1);
           showHintMessage(ownerDiploLabel(awaitingId) + ' odrzuca propozycję — brak zasobów na kontrofertę', 4000);
@@ -23119,7 +23263,10 @@ async function boot(): Promise<void> {
         return;
       }
       const { uiPayload } = buildProposalFromPayload(aiOwnerId, payload);
-      negotiationTable[idx] = applyCounterOffer(entry, uiPayload, ME(), turn);
+      const counterPayload = entry.actionId === 'pomoc_wojnie'
+        ? { ...uiPayload, warHelpTargetOwnerId: entry.payload.warHelpTargetOwnerId, warHelpPayerOwnerId: entry.payload.warHelpPayerOwnerId }
+        : uiPayload;
+      negotiationTable[idx] = applyCounterOffer(entry, counterPayload, ME(), turn);
       refreshD1bHud();
       updateDiplomacyAudience();
       if (isDiplomacyPanelOpen()) updateDiplomacyPanel();
@@ -23157,7 +23304,10 @@ async function boot(): Promise<void> {
       // (clampNegotiationPayloadToRealResources, resolveNegotiationEntryAt) — nie pozwól
       // wyedytować oferty na wartości przekraczające realne zasoby gracza (proposerOwnerId
       // tu zawsze 0=gracz, bo payload own jest już „co MY dajemy/dostajemy" bezpośrednio).
-      const clamped = clampNegotiationPayloadToRealResources(0, aiOwnerId, uiPayload);
+      const uiPayloadWithHelp = entry.actionId === 'pomoc_wojnie'
+        ? { ...uiPayload, warHelpTargetOwnerId: entry.payload.warHelpTargetOwnerId, warHelpPayerOwnerId: entry.payload.warHelpPayerOwnerId }
+        : uiPayload;
+      const clamped = clampNegotiationPayloadToRealResources(0, aiOwnerId, uiPayloadWithHelp);
       if (!clamped) {
         showHintMessage('Brak wystarczających zasobów na tę ofertę', 3500);
         return;
@@ -23201,6 +23351,8 @@ async function boot(): Promise<void> {
       rozejm: '10',
       handel: '14', umowa_handlowa: '5', umowa_szlakow: '5', tech: '6', namow_wojne: '7',
       trybut_zadanie: '8', trybut_oferta: '8', ultimatum: '9', wasal: '12', wchloniecie: '15',
+      pomoc_wojnie: '14',
+      wspolna_wojna_nowa: '14',
     };
 
     /**
@@ -23250,6 +23402,10 @@ async function boot(): Promise<void> {
           const wrog = typeof p.targetOwnerId === 'number' ? ownerDiploLabel(p.targetOwnerId) : 'wspólnym wrogiem';
           return 'Wspólna wojna przeciw ' + wrog + ' (sojusznik dołącza do walki)';
         }
+        case 'pomoc_wojnie': {
+          const wrog = typeof p.warHelpTargetOwnerId === 'number' ? ownerDiploLabel(p.warHelpTargetOwnerId) : 'wybranym wrogiem';
+          return `Pomoc w trwającej wojnie przeciw ${wrog} · korzyść ${p.warHelpPayerOwnerId === entry.proposerOwnerId ? (p.givePn ?? 0) : (p.receivePn ?? 0)} PW`;
+        }
         default: return basketDetail || entry.actionId;
       }
     }
@@ -23281,7 +23437,7 @@ async function boot(): Promise<void> {
       // na to, KTO TERAZ autoryzuje warunki, nie na statyczny entry.proposerOwnerId (patrz
       // komentarz `authorOwnerId` przy ProposalEvalContext — to jest DOKŁADNIE ta różnica).
       const ctx = {
-        ...buildProposalEvalContext(entry.proposerOwnerId, entry.responderOwnerId, sibling),
+        ...buildProposalEvalContext(entry.proposerOwnerId, entry.responderOwnerId, sibling, entry.payload),
         authorOwnerId: entry.authorOwnerId,
       };
       const relTotal = treatyEvalRelationTotal(ctx.relation);
@@ -23355,7 +23511,7 @@ async function boot(): Promise<void> {
         });
         return validity.valid;
       }).map(entry => {
-        const evalCtx = buildProposalEvalContext(entry.proposerOwnerId, entry.responderOwnerId);
+        const evalCtx = buildProposalEvalContext(entry.proposerOwnerId, entry.responderOwnerId, undefined, entry.payload);
         const relTotal = treatyEvalRelationTotal(evalCtx.relation);
         const direction: 'own' | 'incoming' = isMe(entry.awaitingOwnerId) ? 'incoming' : 'own';
         const incoming = direction === 'incoming';
@@ -23370,10 +23526,18 @@ async function boot(): Promise<void> {
           const wx = (entry.payload as { targetOwnerId?: number }).targetOwnerId;
           actionLabel = 'Wspólna wojna przeciw ' + (typeof wx === 'number' ? ownerDiploLabel(wx) : 'wspólnemu wrogowi');
         }
+        if (entry.actionId === 'pomoc_wojnie') {
+          const wx = entry.payload.warHelpTargetOwnerId;
+          actionLabel = 'Pomoc w wojnie przeciw ' + (typeof wx === 'number' ? ownerDiploLabel(wx) : 'wskazanemu wrogowi');
+        }
+        if (entry.actionId === 'wspolna_wojna_nowa') {
+          const wx = entry.payload.sharedWarNewTargetOwnerId;
+          actionLabel = 'Nowa wspólna wojna przeciw ' + (typeof wx === 'number' ? ownerDiploLabel(wx) : 'wybranemu celowi');
+        }
         const responderPreview = previewNegotiationEntry(entry);
         const legacyAccess = proposalHasResourceAccess(entry.payload);
         const p = entry.payload;
-        const incomingNetPw = incoming
+        const incomingNetPw = incoming && entry.actionId !== 'pomoc_wojnie'
           ? computeIncomingPlayerAcceptNetPw(entry.actionId, p, relTotal, {
             difficulty: _menuDifficulty,
             proposerOwnerId: entry.proposerOwnerId,
@@ -23382,6 +23546,7 @@ async function boot(): Promise<void> {
           : null;
         // Incoming wymiana PN: net ≥ 0 (R-PW-ACCEPT-OVERPAY-Q1=A); inne incoming — gracz decyduje.
         const canAccept = direction === 'incoming' && !legacyAccess
+          && (entry.actionId !== 'pomoc_wojnie' || responderPreview.accepted)
           && (incomingNetPw == null || incomingNetPw.netPw >= 0);
         const awaitingAiResponse = direction === 'own' && !isMe(entry.awaitingOwnerId);
         const dealDetails = negotiationSummary(entry);
@@ -27843,7 +28008,12 @@ async function boot(): Promise<void> {
       return resolvePlayerAcceptsAiPending(pending, turn, difficulty, {
         ...opts,
         hasTradeTech: ownerHasTradeTech,
-        carrierCtx: buildProposalEvalContext(pending.fromOwnerId, pending.toOwnerId),
+        carrierCtx: buildProposalEvalContext(
+          pending.fromOwnerId,
+          pending.toOwnerId,
+          undefined,
+          pending.actionId === 'pomoc_wojnie' ? pending.payload as ProposalPayload : undefined,
+        ),
       });
     }
 
@@ -27859,6 +28029,7 @@ async function boot(): Promise<void> {
       proposerId: number,
       responderId: number,
       sibling?: { givePn: number; receivePn: number },
+      warHelpPayload?: ProposalPayload,
     ): ProposalEvalContext {
       const relRaw = getDiploRelation(proposerId, responderId);
       const potProposer = objectivePowerByOwner.get(proposerId)?.power ?? 0;
@@ -27924,6 +28095,14 @@ async function boot(): Promise<void> {
         responderPlayer: { ownerId: responderId, typCywilizacji: responderTyp } as unknown as Player,
         proposerIsCityState: isOwnerClusterCityState(proposerId, ownerCityStateOpts()),
         responderIsCityState: isOwnerClusterCityState(responderId, ownerCityStateOpts()),
+        warHelp: warHelpPayload ? warHelpEvalFor(proposerId, responderId, warHelpPayload) : undefined,
+        newSharedWar: typeof warHelpPayload?.sharedWarNewTargetOwnerId === 'number'
+          ? {
+            targetOwnerId: warHelpPayload.sharedWarNewTargetOwnerId,
+            legalForBoth: newSharedWarLegalForBoth(responderId, warHelpPayload.sharedWarNewTargetOwnerId),
+            aiReady: !peacefulArchetypeForOwner(responderId),
+          }
+          : undefined,
         responderPopulation: cities
           .filter(c => c.ownerId === responderId)
           .reduce((sum, c) => sum + (c.population ?? 0), 0),
@@ -28186,6 +28365,62 @@ async function boot(): Promise<void> {
       }
       if (cywAction === 'wspolna_wojna') {
         applySharedWarAcceptedByPlayer(proposerId, responderId, payload.targetOwnerId);
+        return;
+      }
+      if (cywAction === 'wspolna_wojna_nowa') {
+        const x = payload.sharedWarNewTargetOwnerId;
+        if (typeof x !== 'number') {
+          showHintMessage('Wspólna wojna nie została wykonana — stan lub bramka uległy zmianie', 5000);
+          return;
+        }
+        const execution = executeNewSharedWar({
+          preflightBoth: () => newSharedWarLegalForBoth(responderId, x),
+          declareAi: () => ownerDeclareWarOn(responderId, x),
+          aiAtWar: () => getDiploRelation(responderId, x).status === 'wojna',
+          playerAtWar: () => getDiploRelation(ME(), x).status === 'wojna',
+          declarePlayer: () => playerDeclareWarOnOwner(x),
+        });
+        if (execution === 'blocked-before-start') {
+          showHintMessage('Wspólna wojna nie została wykonana — bramka odrzuciła ją przed deklaracjami', 5000);
+          return;
+        }
+        if (execution === 'ai-declaration-failed') {
+          showHintMessage('AI zaakceptowało, ale zwykła bramka nie dopuściła deklaracji', 5000);
+          return;
+        }
+        if (execution === 'player-declaration-failed') {
+          showHintMessage('AI wypowiedziało wojnę, lecz gracz nie mógł dołączyć', 5000);
+          return;
+        }
+        showHintMessage('⚔ Wspólna nowa wojna przeciw ' + ownerDiploLabel(x), 5000);
+        updateDiplomacyAudience(); updateDiplomacyPanel(); updateHud();
+        return;
+      }
+      if (cywAction === 'pomoc_wojnie') {
+        const live = warHelpEvalFor(proposerId, responderId, payload);
+        if (!live || live.blockReason || !live.allied || !live.warActive || live.helperAlreadyAtWarWithTarget || !live.warDeclarationAllowed || live.peaceLocked) {
+          showHintMessage('Pomoc nie została wykonana — wojna lub warunki dołączenia uległy zmianie', 5000);
+          return;
+        }
+        const payerItems = live.payerOwnerId === proposerId ? payload.giveItems : payload.receiveItems;
+        if (!basketItemsAffordable(live.payerOwnerId, payerItems, buildDiploTreasury())) {
+          showHintMessage('Pomoc nie została wykonana — brak zasobów na uzgodnioną korzyść', 5000);
+          return;
+        }
+        const joined = live.helperOwnerId === ME()
+          ? playerDeclareWarOnOwner(live.targetOwnerId)
+          : (ownerDeclareWarOn(live.helperOwnerId, live.targetOwnerId), getDiploRelation(live.helperOwnerId, live.targetOwnerId).status === 'wojna');
+        if (!joined || getDiploRelation(live.helperOwnerId, live.targetOwnerId).status !== 'wojna') {
+          showHintMessage('Pomoc nie została wykonana — zwykła bramka wojny zablokowała dołączenie', 5000);
+          return;
+        }
+        executePnDealTransfer(proposerId, responderId, payload);
+        const rel = getDiploRelation(live.beneficiaryOwnerId, live.helperOwnerId);
+        setDiploRelation(live.beneficiaryOwnerId, live.helperOwnerId, { ...rel, zaufanie: trustAfterWarHelp() });
+        showHintMessage('Sojusznik dołączył do trwającej wojny przeciw ' + ownerDiploLabel(live.targetOwnerId), 5000);
+        updateDiplomacyAudience();
+        updateDiplomacyPanel();
+        updateHud();
         return;
       }
       if (cywAction === 'wchloniecie') {
@@ -28696,6 +28931,8 @@ async function boot(): Promise<void> {
         resourceTradeMode: payload.resourceTradeMode,
         exchangeDurationTurns: payload.exchangeDurationTurns,
         warThreat: payload.warThreat,
+        warHelpTargetOwnerId: (payload as NegotiationPayload & { warHelpTargetOwnerId?: number }).warHelpTargetOwnerId,
+        warHelpPayerOwnerId: (payload as NegotiationPayload & { warHelpPayerOwnerId?: number }).warHelpPayerOwnerId,
       };
       const proposal = {
         actionId: cywAction as import('./game/diplomacy-proposals').ProposalActionId,
@@ -28720,8 +28957,8 @@ async function boot(): Promise<void> {
       ownerId: number,
       payload: NegotiationPayload,
     ): { accepted: boolean; reason?: string } {
-      const { proposal } = buildProposalFromPayload(ownerId, payload);
-      const ctx = buildProposalEvalContext(0, ownerId);
+      const { proposal, uiPayload } = buildProposalFromPayload(ownerId, payload);
+      const ctx = buildProposalEvalContext(0, ownerId, undefined, uiPayload);
       const result = evaluateProposal(proposal, ctx);
       return { accepted: result.accepted, reason: result.reason };
     }
@@ -29148,6 +29385,9 @@ async function boot(): Promise<void> {
             contactEstablished: diplomaticContactEstablishedSet().has(ownerId),
             actions: audienceActionsList,
             sharedWarTargets: sharedWarRequestTargetsFor(ownerId),
+            sharedWarNewTargets: newSharedWarTargetsFor(ownerId),
+            warHelpAllyTargets: warHelpTargetsFor(ownerId, 'help-ally'),
+            warHelpPlayerTargets: warHelpTargetsFor(ownerId, 'ask-help'),
             pendingNegotiations: buildPendingNegotiationRows(ownerId, audienceActionsList),
             otherRelations: buildAudienceOtherRelations(ownerId),
             // R-WEB-UI-DIPLO-WEARINESS-DESPAIR-DISPLAY-Q1: wojna gracz↔rozmówca — zmęczenie/desperacja obu stron.
@@ -29311,6 +29551,9 @@ async function boot(): Promise<void> {
         previewBreakTreatyPenalties: (dealId: string) => buildBreakTreatyPenaltyPreview(dealId),
         onAcceptNegotiation: (negotiationId: string) => handleNegotiationAccept(negotiationId),
         onSharedWarRequest: (oid: number, x: number) => handlePlayerSharedWarRequest(oid, x),
+        onNewSharedWarRequest: (oid: number, x: number) => handlePlayerNewSharedWarRequest(oid, x),
+        onWarHelpProposal: (oid: number, x: number, direction: 'help-ally' | 'ask-help', payload: NegotiationPayload) =>
+          handlePlayerWarHelpProposal(oid, x, direction, payload),
         onRejectNegotiation: (negotiationId: string) => handleNegotiationReject(negotiationId),
         onAcceptNegotiationPackage: () => handleNegotiationAcceptPackage(ownerId),
         onRejectNegotiationPackage: () => handleNegotiationRejectPackage(ownerId),
@@ -49460,7 +49703,6 @@ async function boot(): Promise<void> {
             } catch (eSharedWarOffer) {
               console.error('[Dyplomacja] Blad oferty wspolnej wojny dla gracza:', eSharedWarOffer);
             }
-
             // CUDA-AI (Maciej C-CUDA-AI=A, 2026-07-23): AI pełnych cywilizacji rozważa
             // budowę cudu -- miasta-państwa/kopie (opts.defensiveCopy) WYKLUCZONE (nigdy
             // nie zakładają miast/rozbudowy poza obroną, patrz decideDefensiveCopyTurn).

@@ -95,6 +95,10 @@ export interface DiplomacyAudienceState {
   relacjaTotal?: number;
   /** ALLY1C (KROK 2): wrogowie X, z którymi ten rozmówca walczy, a gracz jeszcze nie (lista „wspólna wojna”). */
   sharedWarTargets?: ReadonlyArray<{ id: number; label: string }>;
+  sharedWarNewTargets?: ReadonlyArray<{ id: number; label: string }>;
+  /** R46: wars led by the ally (player offers to join) and by player (player asks ally to join). */
+  warHelpAllyTargets?: ReadonlyArray<{ id: number; label: string; minimumBenefitPn: number }>;
+  warHelpPlayerTargets?: ReadonlyArray<{ id: number; label: string; minimumBenefitPn: number }>;
   /** REL-WIARYG-DRIFT-Q1 — efektywna Δ Zaufania co turę (W + umowy). */
   zaufanieDeltaPerTurn?: number;
   /** REL-WIARYG-DRIFT-Q1 — Δ Relacji co turę (= Δ Zaufania; Respekt nie dryfuje). */
@@ -418,6 +422,9 @@ export interface DiplomacyAudienceConfig {
    * (evaluateSharedWarAcceptance), przy akceptacji wypowiada wojnę X i pokazuje komunikat.
    */
   onSharedWarRequest?: (ownerId: number, x: number) => void;
+  onNewSharedWarRequest?: (ownerId: number, x: number) => void;
+  /** R46: direction is 'help-ally' (AI beneficiary pays) or 'ask-help' (player beneficiary pays). */
+  onWarHelpProposal?: (ownerId: number, targetOwnerId: number, direction: 'help-ally' | 'ask-help', payload: NegotiationPayload) => void;
 }
 
 let cfg: DiplomacyAudienceConfig | null = null;
@@ -2450,6 +2457,28 @@ function sharedWarRequestHtml(st: DiplomacyAudienceState): string {
   );
 }
 
+function newSharedWarRequestHtml(st: DiplomacyAudienceState): string {
+  const targets = st.sharedWarNewTargets ?? [];
+  if (!targets.length || !cfg?.onNewSharedWarRequest) return '';
+  const btns = targets.map(t => '<button type="button" class="dip-muted-btn da-new-sharedwar-btn" data-nsw-x="' + t.id + '">'
+    + 'Wypowiedzcie razem nową wojnę przeciw ' + esc(t.label) + '</button>').join('');
+  return '<div class="da-sharedwar" style="padding:6px 8px"><div class="da-sharedwar-h">Nowa wspólna wojna — obie strony są obecnie w pokoju z celem.</div><div class="da-btnrow">' + btns + '</div></div>';
+}
+
+function warHelpHtml(st: DiplomacyAudienceState): string {
+  if (!cfg?.onWarHelpProposal) return '';
+  const sections: string[] = [];
+  const allyTargets = st.warHelpAllyTargets ?? [];
+  if (allyTargets.length) sections.push('<div class="da-sharedwar-h">Pomoc w trwającej wojnie sojusznika — korzyść dla niego</div>'
+    + allyTargets.map(t => '<button type="button" class="dip-muted-btn da-warhelp-btn" data-wh-x="' + t.id + '" data-wh-dir="help-ally">'
+      + 'Zaoferuj pomoc przeciw ' + esc(t.label) + ' · min. ' + t.minimumBenefitPn + ' PW</button>').join(''));
+  const playerTargets = st.warHelpPlayerTargets ?? [];
+  if (playerTargets.length) sections.push('<div class="da-sharedwar-h">Poproś sojusznika o pomoc w Twojej wojnie — Ty płacisz</div>'
+    + playerTargets.map(t => '<button type="button" class="dip-muted-btn da-warhelp-btn" data-wh-x="' + t.id + '" data-wh-dir="ask-help">'
+      + 'Poproś o pomoc przeciw ' + esc(t.label) + ' · min. ' + t.minimumBenefitPn + ' PW</button>').join(''));
+  return sections.length ? '<div class="da-sharedwar" style="padding:6px 8px">' + sections.join('') + '</div>' : '';
+}
+
 function render(): void {
   if (rootEl === null || cfg === null) return;
   const st = cfg.getState();
@@ -2492,6 +2521,8 @@ function render(): void {
             negotiationActionBarHtml(st) +
           '</div>' +
           sharedWarRequestHtml(st) +
+          newSharedWarRequestHtml(st) +
+          warHelpHtml(st) +
           relBreakdownHtml(st) +
         '</div>' +
         otherCardHtml(st) +
@@ -2621,6 +2652,33 @@ function render(): void {
       const x = Number(btn.getAttribute('data-sw-x'));
       if (!Number.isFinite(x)) return;
       cfg.onSharedWarRequest(cfg.ownerId, x);
+    });
+  });
+
+  rootEl.querySelectorAll<HTMLButtonElement>('button[data-nsw-x]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled || cfg === null || !cfg.onNewSharedWarRequest) return;
+      const x = Number(btn.getAttribute('data-nsw-x'));
+      if (Number.isInteger(x)) cfg.onNewSharedWarRequest(cfg.ownerId, x);
+    });
+  });
+
+  rootEl.querySelectorAll<HTMLButtonElement>('button[data-wh-x]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled || cfg === null || !cfg.onWarHelpProposal) return;
+      const target = Number(btn.dataset.whX);
+      const direction = btn.dataset.whDir;
+      if (!Number.isInteger(target) || (direction !== 'help-ally' && direction !== 'ask-help')) return;
+      const negCtx = cfg.getNegotiationContext?.('14');
+      if (!negCtx) return;
+      const action: AudienceAction = { id: '14', label: 'Pomoc w wojnie', enabled: true };
+      showTradeBasketModal(
+        'trade', action, mergeBasketCtx(negCtx),
+        (payload) => cfg!.onWarHelpProposal?.(cfg!.ownerId, target, direction, payload),
+        () => { /* anulowano */ },
+        undefined,
+        { dialogTitle: direction === 'ask-help' ? 'Poproś o pomoc w wojnie' : 'Zaoferuj pomoc w wojnie', submitLabel: 'Dodaj do negocjacji' },
+      );
     });
   });
 
