@@ -2101,7 +2101,7 @@ function advancedSettingRows(): AdvSettingRow[] {
       hint: 'Skaluje maksymalne PŻ obu stron. Nie zmienia ataku, obrony, obrażeń ani procentowego tempa leczenia; liczba leczonych HP/turę rośnie proporcjonalnie do maksymalnego PŻ.',
       opts: ['Krótka (×1 PŻ)', 'Normalna (×2 PŻ)', 'Długa (×4 PŻ)'],
       getIdx: () => advOpts.battleLengthPace === 'dluga' ? 2 : advOpts.battleLengthPace === 'krotka' ? 0 : 1,
-      setIdx: (i) => { advOpts.battleLengthPace = i === 0 ? 'krotka' : i === 2 ? 'dluga' : 'normalna'; },
+      setIdx: (i: number) => { advOpts.battleLengthPace = i === 0 ? 'krotka' : i === 2 ? 'dluga' : 'normalna'; },
     },
     {
       key: 'ruchSwiataPace',
@@ -2113,7 +2113,7 @@ function advancedSettingRows(): AdvSettingRow[] {
         if (advOpts.ruchSwiataPace === 'dlugi') return 2;
         return 0;
       },
-      setIdx: (i) => {
+      setIdx: (i: number) => {
         advOpts.ruchSwiataPace = i === 1 ? 'normalny' : i === 2 ? 'dlugi' : 'krotki';
       },
     },
@@ -2127,7 +2127,7 @@ function advancedSettingRows(): AdvSettingRow[] {
         const i = limits.indexOf(advOpts.cityLimitBase);
         return i >= 0 ? i : 0;
       },
-      setIdx: (i) => {
+      setIdx: (i: number) => {
         const limits = [10, 15, 20];
         advOpts.cityLimitBase = limits[i] ?? 10;
       },
@@ -2138,7 +2138,7 @@ function advancedSettingRows(): AdvSettingRow[] {
       hint: 'Bitwa automatyczna — wynik bez wchodzenia na pole bitwy. Bitwa ręczna i automatyczna — przed każdą bitwą wybierasz, czy wejść na pole bitwy, czy rozstrzygnąć ją automatycznie.',
       opts: ['Bitwa automatyczna', 'Bitwa ręczna i automatyczna'],
       getIdx: () => (advOpts.battleAlwaysManual ? 1 : 0),
-      setIdx: (i) => { advOpts.battleAlwaysManual = i === 1; },
+      setIdx: (i: number) => { advOpts.battleAlwaysManual = i === 1; },
     },
     {
       key: 'hitMode',
@@ -2146,7 +2146,7 @@ function advancedSettingRows(): AdvSettingRow[] {
       hint: 'Pewne — każde uderzenie w bitwie trafia; obrona działa tylko przez pancerz. W bitwie automatycznej brak losowego przechyłu wyniku — rozstrzygnięcie jest przewidywalne. Losowe — rzut na każde uderzenie (dawne zachowanie). Domyślnie: Pewne.',
       opts: ['Pewne', 'Losowe'],
       getIdx: () => (advOpts.hitMode === 'losowe' ? 1 : 0),
-      setIdx: (i) => { advOpts.hitMode = i === 1 ? 'losowe' : 'pewne'; },
+      setIdx: (i: number) => { advOpts.hitMode = i === 1 ? 'losowe' : 'pewne'; },
     },
     {
       key: 'wzrostSurowcowZEpoka',
@@ -2154,7 +2154,7 @@ function advancedSettingRows(): AdvSettingRow[] {
       hint: 'Wzrost surowców z epoką: włączone — ulepszenia dają więcej w Brązie i Żelazie (+1 Żyw/Pra/Han/Pień, produkcja surowca ×1,5 na epokę); wyłączone — wartości z Kamienia w każdej epoce. Domyślnie: Wyłączone.',
       opts: ['Wyłączone', 'Włączone'],
       getIdx: () => (advOpts.wzrostSurowcowZEpoka === true ? 1 : 0),
-      setIdx: (i) => { advOpts.wzrostSurowcowZEpoka = i === 1; },
+      setIdx: (i: number) => { advOpts.wzrostSurowcowZEpoka = i === 1; },
     },
     {
       key: 'diplomacyWarLevel',
@@ -2162,7 +2162,7 @@ function advancedSettingRows(): AdvSettingRow[] {
       hint: 'Jak surowo dyplomacja karze za zdrady, wojny i granice oraz jak wolno rośnie zaufanie — dotyczy gracza i AI. Łatwa (domyślnie) = dotychczasowe wartości. Normalna = kary ×2 (zwłaszcza sąsiedztwo i wojna), bonusy za dodatnie czynności ÷2. Trudna = kary ×3 (za wszystko, co się da), bonusy ÷3 (w tym za sojusze). Progi, startowe zaufanie, czasy i ceny PN bez zmian.',
       opts: ['Łatwa', 'Normalna', 'Trudna'],
       getIdx: () => (advOpts.diplomacyWarLevel === 'trudna' ? 2 : advOpts.diplomacyWarLevel === 'normalna' ? 1 : 0),
-      setIdx: (i) => { advOpts.diplomacyWarLevel = i === 2 ? 'trudna' : i === 1 ? 'normalna' : 'latwa'; },
+      setIdx: (i: number) => { advOpts.diplomacyWarLevel = i === 2 ? 'trudna' : i === 1 ? 'normalna' : 'latwa'; },
     },
     {
       key: 'allianceDifficulty',
@@ -2170,7 +2170,7 @@ function advancedSettingRows(): AdvSettingRow[] {
       hint: 'Niezależna od trudności gry opcja zachowania AI wobec gracza. Łatwy: AI w pierwszej kolejności rozważa sojusz z graczem. Normalny: dotychczasowe relacje i kolejność. Trudny: AI priorytetowo organizuje sojusze przeciw graczowi. Legalność, wymagania epoki i limity pozostają bez zmian.',
       opts: ['Łatwy', 'Normalny', 'Trudny'],
       getIdx: () => (advOpts.allianceDifficulty === 'trudny' ? 2 : advOpts.allianceDifficulty === 'latwy' ? 0 : 1),
-      setIdx: (i) => { advOpts.allianceDifficulty = i === 0 ? 'latwy' : i === 2 ? 'trudny' : 'normalny'; },
+      setIdx: (i: number) => { advOpts.allianceDifficulty = i === 0 ? 'latwy' : i === 2 ? 'trudny' : 'normalny'; },
     },
     {
       key: 'kulturaReligiaLevel',
@@ -2178,7 +2178,7 @@ function advancedSettingRows(): AdvSettingRow[] {
       hint: 'Ile kultura i religia wpływają na Szczęście i Prawo Twoich miast (każda linia osobno; epoka 1 → epoka 3). Mały wpływ (łatwy, domyślnie): od −10 do +10 → od −23 do +23. Neutralny (normalny): od −15 do +5 → od −28 do +18. Duży wpływ (trudny): od −20 do 0 → od −33 do +13. Minus i plus rosną o tę samą wartość w każdej epoce. Ustawienie dla komputera jest osobne.',
       opts: ['Mały wpływ (łatwy)', 'Neutralny (normalny)', 'Duży wpływ (trudny)'],
       getIdx: () => (advOpts.kulturaReligiaLevel === 'trudny' ? 2 : advOpts.kulturaReligiaLevel === 'normalny' ? 1 : 0),
-      setIdx: (i) => { advOpts.kulturaReligiaLevel = i === 2 ? 'trudny' : i === 1 ? 'normalny' : 'latwy'; },
+      setIdx: (i: number) => { advOpts.kulturaReligiaLevel = i === 2 ? 'trudny' : i === 1 ? 'normalny' : 'latwy'; },
     },
     {
       key: 'kulturaReligiaLevelAI',
@@ -2186,7 +2186,7 @@ function advancedSettingRows(): AdvSettingRow[] {
       hint: 'Ten sam wybór co dla gracza, ale dla miast komputera (AI). Wybiera wielkość minusów (w epoce 1: od −10/−15/−20; w epoce 3: od −23/−28/−33). Komputer zawsze dostaje plus za własną kulturę i religię: +10 w epoce 1, +16 w epoce 2, +23 w epoce 3, na każdym poziomie. Pozwala ustawić np. trudny poziom dla gracza i łatwy dla komputera.',
       opts: ['Mały wpływ (łatwy)', 'Neutralny (normalny)', 'Duży wpływ (trudny)'],
       getIdx: () => (advOpts.kulturaReligiaLevelAI === 'trudny' ? 2 : advOpts.kulturaReligiaLevelAI === 'normalny' ? 1 : 0),
-      setIdx: (i) => { advOpts.kulturaReligiaLevelAI = i === 2 ? 'trudny' : i === 1 ? 'normalny' : 'latwy'; },
+      setIdx: (i: number) => { advOpts.kulturaReligiaLevelAI = i === 2 ? 'trudny' : i === 1 ? 'normalny' : 'latwy'; },
     },
     advRowFromSett(
       'deals_end_turn_gate',
@@ -2202,7 +2202,7 @@ function advancedSettingRows(): AdvSettingRow[] {
         if (advOpts.wzrostLudnosciPace === 'wolny') return 2;
         return 0;
       },
-      setIdx: (i) => {
+      setIdx: (i: number) => {
         advOpts.wzrostLudnosciPace = i === 1 ? 'normalny' : i === 2 ? 'wolny' : 'wysoki';
       },
     },
@@ -2216,7 +2216,7 @@ function advancedSettingRows(): AdvSettingRow[] {
         if (advOpts.buildingCostPace === 'wysoki') return 2;
         return 0;
       },
-      setIdx: (i) => {
+      setIdx: (i: number) => {
         advOpts.buildingCostPace = i === 1 ? 'normalny' : i === 2 ? 'wysoki' : 'niski';
       },
     },
@@ -2230,7 +2230,7 @@ function advancedSettingRows(): AdvSettingRow[] {
         if (advOpts.kosztJednostekPace === 'wysoki') return 2;
         return 0;
       },
-      setIdx: (i) => {
+      setIdx: (i: number) => {
         advOpts.kosztJednostekPace = i === 1 ? 'normalny' : i === 2 ? 'wysoki' : 'niski';
       },
     },

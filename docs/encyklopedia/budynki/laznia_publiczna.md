@@ -22,15 +22,14 @@
 ## Wiki‑M
 
 ### Co robi
-Łaźnia publiczna wzmacnia miasto w kategorii **Zdrowie**. Poziom 1: **+1 żywności** (+1 na poziom), **+1 kultury** (+0 na poziom), **+3 pkt szczęścia** (+1 na poziom). Maksymalnie **10** poziomów — każdy kosztuje więcej pracy (+**12** od poprzedniego), ale daje większy przyrost.
+Łaźnia publiczna wzmacnia miasto w kategorii **Zdrowie**. Dodaje **+4** do limitu ludności po ukończeniu Studni i Akweduktu w tym mieście. Poziom 1: **+1 żywności** (+1 na poziom), **+1 kultury** (+0 na poziom), **+3 pkt szczęścia** (+1 na poziom). Maksymalnie **10** poziomów — każdy kosztuje więcej pracy (+**12** od poprzedniego), ale daje większy przyrost.
 ### Koszty
 - **Budowa poz. 1:** 50 pracy
 - **Każdy kolejny poziom:** +12 pracy
 - **Utrzymanie:** 2 ¤/turę (+1 ¤/poziom)
 - **Surowiec do budowy:** 10× cegła (poz. 1)
 - Technologia **Medycyna**.
-Warunek: wymaga Studnia.
-- **Uwaga:** Termy rzymskie — zadowolenie, kultura, zdrowie; wymaga Studni i tech Medycyna.
+Wymaga ukończonej Studni i Akweduktu w tym samym mieście; technologia Medycyna i pozostałe warunki bez zmian. Dodaje **+4** do limitu ludności po ukończeniu całego łańcucha wodnego.
 ### Strategia gracza
 Priorytet we **wczesnej grze**, jeśli bufor wzrostu stoi w miejscu. Łącz ze Spichlerzem w imperium, żeby żywność nie przepadała po awansie ludności.
 ### Typowe błędy

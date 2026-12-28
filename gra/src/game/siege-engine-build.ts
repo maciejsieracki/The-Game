@@ -14,7 +14,8 @@ export type SiegeEngineBuildBlock =
   | 'turn_limit_reached'
   | 'technology_locked'
   | 'insufficient_money'
-  | 'insufficient_resources';
+  | 'insufficient_resources'
+  | 'insufficient_manpower';
 
 export interface SiegeEngineTurnState {
   turn: number;
@@ -31,6 +32,8 @@ export interface SiegeEngineBuildContext {
   unlockedTechs: ReadonlySet<string>;
   treasury: number;
   stock: Readonly<Record<string, number>>;
+  /** If supplied by the owner-wide ledger, blocks the option when MP is not spendable. */
+  manpowerAffordable?: boolean;
 }
 
 export interface SiegeEngineBuildOption {
@@ -80,7 +83,7 @@ export function siegeEngineBuildOption(
   else if (context.treasury < costMoney) reason = 'insufficient_money';
   else if (Object.entries(costStock).some(([key, amount]) => (context.stock[key] ?? 0) < amount)) {
     reason = 'insufficient_resources';
-  }
+  } else if (context.manpowerAffordable === false) reason = 'insufficient_manpower';
   return {
     unit,
     costMoney,
@@ -121,6 +124,7 @@ export function siegeEngineBuildReasonPl(reason?: SiegeEngineBuildBlock): string
     case 'technology_locked': return 'Brak wymaganej technologii.';
     case 'insufficient_money': return 'Za mało pieniędzy.';
     case 'insufficient_resources': return 'Brak surowca w magazynie państwa.';
+    case 'insufficient_manpower': return 'Za mało rekrutów (Manpower) w imperium.';
     default: return undefined;
   }
 }

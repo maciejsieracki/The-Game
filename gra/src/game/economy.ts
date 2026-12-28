@@ -319,7 +319,9 @@ export interface EconomyCity {
   czyStolica:      boolean;
   maSpichlerz:     boolean;
   maSpichlerzII?:  boolean;
+  maStudnia?:      boolean;
   maAkwedukt:      boolean;
+  maLaznia?:       boolean;
   magazynZywnosci: number;
   specjalisci:     Array<'uczony' | 'poborca' | 'artysta'>;
   kolejkaProdukcji: Array<{ kosztPracy: number; zebranaPraca: number }>;
@@ -1089,18 +1091,14 @@ export function cityYieldPerTurn(
 // ---------------------------------------------------------------------------
 
 /**
- * Aktualny twardy cap ludności miasta — drabinka 4 stopni (R-SPICHLERZ-CAP-LUDNOSCI-ETAP,
- * Maciej 2026-08-09, ECHO A; rozszerzona przez R-WEB-POPCAP-SPICHLERZ2-12-AKWEDUKT-20-Q1,
- * decyzja właściciela 2026-11-04): bez żadnego budynku → akweduktProgLudnosci (normal=5);
- * ze Spichlerzem I, bez Akweduktu → spichlerzProgLudnosci (normal=8); ze Spichlerzem II,
- * bez Akweduktu → spichlerzIIProgLudnosci (normal=12); z Akweduktem (niezależnie od
- * Spichlerza) → akweduktMaxLudnosci (normal=20).
- * `maSpichlerz` = sam fakt POSIADANIA budynku w DOWOLNYM tierze (I lub II) — cap to stały
- * parametr strukturalny, nie zależy od odprowadzenia Ceramiki/Soli w danej turze (to inny
- * mechanizm, patrz `SpichlerzCityBonusState` w `building-resource-gate.ts`).
- * `maSpichlerzII` = posiadanie `spichlerz_ii` w builtIds (ulepszenie usuwa `spichlerz`);
- * Spichlerz II sam implikuje `maSpichlerz`. Domyślnie false (stare wywołania = tier I).
- * Górny clamp = akweduktMaxLudnosci + 2 (największa dodatnia delta macierzy cywilizacji).
+ * Standard population cap is additive: base 5; Granary I +3; Well +4;
+ * Granary II replaces Granary I and contributes +7 total; Aqueduct +4;
+ * Public Bath +4. The water buildings count only as the completed same-city
+ * chain Well → Aqueduct → Bath. Civilization deltas remain additive and can
+ * raise the standard all-buildings cap of 24 to 26.
+ *
+ * Legacy parameter arguments stay in the signature for existing call sites and
+ * test fixtures; building structure, not difficulty or resource upkeep, sets cap.
  */
 export function cityPopulationCap(
   maAkwedukt: boolean,
@@ -1109,28 +1107,65 @@ export function cityPopulationCap(
     & Partial<Pick<EconParams, 'spichlerzIIProgLudnosci'>>,
   matrixDelta: number = 0,
   maSpichlerzII: boolean = false,
+  maStudnia: boolean = false,
+  maLaznia: boolean = false,
 ): number {
-  const granaryIICap = params.spichlerzIIProgLudnosci ?? params.spichlerzProgLudnosci;
-  const buildingCap = maAkwedukt
-    ? params.akweduktMaxLudnosci
-    : maSpichlerzII
-      ? granaryIICap
-      : maSpichlerz
-        ? params.spichlerzProgLudnosci
-        : params.akweduktProgLudnosci;
+  void params;
   const safeDelta = matrixDelta === -1 || matrixDelta === 0 || matrixDelta === 1 || matrixDelta === 2
     ? matrixDelta
     : 0;
-  // Odporny clamp: gdy `akweduktMaxLudnosci` brak/nieskończony (niekompletny fixture) -> bez górnego sufitu
-  // (Math.min z NaN zwracałoby NaN i blokowało wzrost).
-  const ceiling = Number.isFinite(params.akweduktMaxLudnosci) ? params.akweduktMaxLudnosci + 2 : Infinity;
-  return Math.min(ceiling, buildingCap + safeDelta);
+  const hasAqueductChain = maStudnia && maAkwedukt;
+  const hasBathChain = hasAqueductChain && maLaznia;
+  const granaryBonus = maSpichlerzII ? 7 : maSpichlerz ? 3 : 0;
+  return 5 + granaryBonus + (maStudnia ? 4 : 0)
+    + (hasAqueductChain ? 4 : 0) + (hasBathChain ? 4 : 0) + safeDelta;
 }
 
 /** Resolve the owner civilization's approved additive population-cap delta. */
 export function resolvePopulationCapMatrixDelta(civKey: string | null | undefined): number {
   const value = civKey ? civMatrixParam(civKey, 'lud_limit_populacji') : 0;
   return value === -1 || value === 0 || value === 1 || value === 2 ? value : 0;
+}
+
+export interface CityPopulationCapDisplayInput {
+  maAkwedukt: boolean;
+  maSpichlerz: boolean;
+  maSpichlerzII?: boolean;
+  maStudnia?: boolean;
+  maLaznia?: boolean;
+  civKey?: string | null;
+}
+
+export interface CityPopulationCapDisplay {
+  /** Current-city cap with the Aqueduct removed, preserving the Well and Granary. */
+  popCapBezAkweduktu: number;
+  /** Granary detail-row cap (same structural state as without Aqueduct). */
+  popCapSpichlerz: number;
+  /** Counterfactual cap with the complete existing water chain. */
+  popCapZAkweduktem: number;
+  /** Effective current cap. */
+  popCapAktualny: number;
+}
+
+/** Shared cap values for the city detail panel, resolved with the same civ delta as growth. */
+export function cityPopulationCapDisplay(
+  city: CityPopulationCapDisplayInput,
+  params: Pick<EconParams, 'akweduktProgLudnosci' | 'spichlerzProgLudnosci' | 'akweduktMaxLudnosci'>
+    & Partial<Pick<EconParams, 'spichlerzIIProgLudnosci'>>,
+): CityPopulationCapDisplay {
+  const matrixDelta = resolvePopulationCapMatrixDelta(city.civKey);
+  const bezAkweduktu = cityPopulationCap(
+    false, city.maSpichlerz, params, matrixDelta, !!city.maSpichlerzII, !!city.maStudnia, false,
+  );
+  const zAkweduktem = cityPopulationCap(
+    true, city.maSpichlerz, params, matrixDelta, !!city.maSpichlerzII, !!city.maStudnia, !!city.maLaznia,
+  );
+  return {
+    popCapBezAkweduktu: bezAkweduktu,
+    popCapSpichlerz: bezAkweduktu,
+    popCapZAkweduktem: zAkweduktem,
+    popCapAktualny: city.maAkwedukt ? zAkweduktem : bezAkweduktu,
+  };
 }
 
 /**
@@ -1166,6 +1201,8 @@ export function populationGrowth(
     params,
     resolvePopulationCapMatrixDelta(city.civKey),
     !!maSpichlerzII,
+    !!city.maStudnia,
+    !!city.maLaznia,
   );
 
   let nowaLudnosc  = ludnosc;

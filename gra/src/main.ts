@@ -1142,11 +1142,12 @@ import {
 import { advanceProduction, rushProduction, rushCost, populationCostOf, UNIT_POPULATION_COST,
   recruitFollowGeneralForOrder, resolveRecruitFollowGeneral, type RecruitOrigin,
   enqueueRecruitment, reservedUnitTypeNamesOfOwner, generalSyncTargets, superUnitLimitViolation, SUPER_UNIT_LIMIT_BLOCK_PL, advanceRecruitment, advanceRecruitmentGated, unitProductionItem,
-  enqueue, buildingProductionItem, effectivePracaRouting, splitPraca, cityPracaInteger, pracaImperialPoolGain, previewPracaPoolBrutto, availableProduction, availableReplacementsFor,
+  enqueue, dequeue, promoteToFront, buildingProductionItem, effectivePracaRouting, splitPraca, cityPracaInteger, pracaImperialPoolGain, previewPracaPoolBrutto, availableProduction, availableReplacementsFor,
   civProductionCostBonusyForCivKey,
   buildableProduction, purchasableUnits,
+  cityBuildingPrereqsMet,
   buildingLevelForEpoch, buildingEffectAtLevel, frontItem, etaTurns, unitNacjaForCivKey, applyCompletedBuildingIds, collapseFortificationChain, collapseFortificationQueuesInCities,
-  buildingUnlockFlagFor, buildingTypeQueued, insertAtFront, filterQueue, sanitizeBuildQueue,
+  buildingUnlockFlagFor, buildingTypeQueued, isBuildingSupersededByUpgrade, insertAtFront, filterQueue, sanitizeBuildQueue,
   unitRecruitmentCapacityPerTurn,
   type CityProduction, type AvailabilityContext, unitStockShortfallLabel, epochNumber,
   newestAvailableSameTypeUnit } from './game/production';
@@ -1221,6 +1222,7 @@ import {
   cityManpowerMax, unitManpowerCost, unitManpowerCostForType,
   canAffordUnitManpowerEmpire, empireManpowerCurrent, deductManpowerFromEmpire,
   refundManpowerToEmpire, syncLiveUnitHp, type ManpowerHealUnit,
+  empireManpowerLedger, empireManpowerSpendable, clampEmpireManpowerAvailable,
 } from './game/manpower';
 import { computeObjectivePower, battlePowerPointsFromDefeatedEnemy, type ObjectivePowerResult } from './game/power-objective';
 import { filterOwnersForPowerRanking, computeAbsolutePowerRank } from './game/power-ranking';
@@ -4850,8 +4852,26 @@ async function boot(): Promise<void> {
         }
         return { prod: prodAfterAdvance };
       }
+      const preserveCompletedStackDeferred = (): CityProduction => {
+        const deferredQueue = [...prodAfterAdvance.kolejka];
+        const deferredFront = deferredQueue[0];
+        if (deferredQueue.length > 0 && deferredFront !== undefined && Number.isFinite(prodAfterAdvance.postep) && prodAfterAdvance.postep > 0) {
+          deferredQueue[0] = { ...deferredFront, postep: prodAfterAdvance.postep };
+        }
+        return {
+          ...prodAfterAdvance,
+          kolejka: [{ ...completed, completedStackDeferred: true }, ...deferredQueue],
+          postep: completed.koszt,
+          rekrutacja: prodAfterAdvance.rekrutacja ? [...prodAfterAdvance.rekrutacja] : undefined,
+        };
+      };
       if (completed.kind === 'budynek') {
         const blt = cityBuilt.get(cityId) ?? [];
+        const prereqMet = cityBuildingPrereqsMet(completed.id, blt, data.buildings);
+        if (!prereqMet) {
+          console.log(`[Produkcja] Tura ${turn} ${city.name}: ${completed.id} czeka na ukończenie wymaganych budynków`);
+          return { prod: insertAtFront(prodAfterAdvance, completed, completed.koszt) };
+        }
         cityBuilt.set(cityId, applyCompletedBuildingIds(blt, completed.id, data.buildings));
         // Decyzja 55B ("odblokowuje ozywic"): flaga City czytana z danych
         // (buildings.json pole `odblokowuje`), nie z hardkodu id. Patrz
@@ -4883,7 +4903,9 @@ async function boot(): Promise<void> {
       if (isCityUnderSiege(cities, city)) {
         console.log(`[Produkcja] Tura ${turn} ${city.name}: miasto oblężone — odłożono ${completed.id}`);
         return {
-          prod: insertAtFront(prodAfterAdvance, completed, completed.koszt),
+          prod: completed.completedStackDeferred === true
+            ? preserveCompletedStackDeferred()
+            : insertAtFront(prodAfterAdvance, completed, completed.koszt),
           requeueManpower: true,
         };
       }
@@ -4895,23 +4917,13 @@ async function boot(): Promise<void> {
         // Preserve this already-completed legacy Work item until the city has a free stack slot.
         // `insertAtFront` intentionally rejects new unit entries, so restore only this completion
         // here; bank the next Work item's progress and leave paid recruitment untouched.
-        const deferredQueue = [...prodAfterAdvance.kolejka];
-        if (deferredQueue.length > 0 && Number.isFinite(prodAfterAdvance.postep) && prodAfterAdvance.postep > 0) {
-          deferredQueue[0] = { ...deferredQueue[0], postep: prodAfterAdvance.postep };
-        }
-        return {
-          prod: {
-            ...prodAfterAdvance,
-            kolejka: [{ ...completed, completedStackDeferred: true }, ...deferredQueue],
-            postep: completed.koszt,
-            rekrutacja: prodAfterAdvance.rekrutacja ? [...prodAfterAdvance.rekrutacja] : undefined,
-          },
-        };
+        return { prod: preserveCompletedStackDeferred() };
       }
       const ep = empireEpochForOwner(city.ownerId);
       const mpMults = civManpowerMultsForOwner(city.ownerId);
       const d = tryDeductUnitSpawnCostsEmpire(
         cities, cityId, city.ownerId, ep, populationCostOf(completed), mpMults.maxMult, completed.id, mpMults.costMult,
+        manpowerLedgerForOwner(city.ownerId),
       );
       if (!d.ok) {
         console.log(`[Produkcja] Tura ${turn} ${city.name}: brak Manpower — odlozono ${completed.id}`);
@@ -4927,7 +4939,9 @@ async function boot(): Promise<void> {
         // belongs to the NEW front (`prodAfterAdvance.kolejka[0]`), not to `completed`;
         // `insertAtFront` banks it there before putting `completed` back on top.
         return {
-          prod: insertAtFront(prodAfterAdvance, completed, completed.koszt),
+          prod: completed.completedStackDeferred === true
+            ? preserveCompletedStackDeferred()
+            : insertAtFront(prodAfterAdvance, completed, completed.koszt),
           requeueManpower: true,
         };
       }
@@ -5054,6 +5068,49 @@ async function boot(): Promise<void> {
       return reservedUnitTypeNamesOfOwner(ownerId, units, cities, c => cityProd.get(c));
     }
 
+    /** Canonical MP reservation view shared by paid recruitment queues and the live roster. */
+    function manpowerLedgerForOwner(ownerId: number) {
+      const ep = empireEpochForOwner(ownerId);
+      const mults = civManpowerMultsForOwner(ownerId);
+      const paidOrders = cities.filter(c => c.ownerId === ownerId).flatMap(c =>
+        (cityProd.get(c.id)?.rekrutacja ?? []).map(item => ({
+          ownerId, typeId: item.id, manpowerCostPaid: item.manpowerCostPaid,
+        })));
+      return empireManpowerLedger(cities, units, paidOrders, ownerId, ep, mults.maxMult, mults.costMult);
+    }
+
+    /** Free grants may create a new reservation only when final living + paid queue still fit. */
+    function freeUnitManpowerCapacityAvailable(ownerId: number, typeId: string): boolean {
+      const ep = empireEpochForOwner(ownerId);
+      const mults = civManpowerMultsForOwner(ownerId);
+      const ledger = manpowerLedgerForOwner(ownerId);
+      const cost = unitManpowerCostForType(typeId, ep, mults.maxMult, mults.costMult);
+      return cost <= ledger.availableRoom;
+    }
+
+    /** Preserve free grants, then trim only free MP after the whole spawn batch settles. */
+    function reconcileFreeSpawnManpower(ownerId: number): void {
+      const ep = empireEpochForOwner(ownerId);
+      const mults = civManpowerMultsForOwner(ownerId);
+      const ledger = manpowerLedgerForOwner(ownerId);
+      clampEmpireManpowerAvailable(
+        cities, ownerId, ep, ledger.occupiedLiving + ledger.reservedOrders, mults.maxMult,
+      );
+    }
+
+    /** Refund only free capacity created by releasing the unit; surface any lost over-cap refund. */
+    function refundReleasedUnitManpower(ownerId: number, amount: number): number {
+      const ep = empireEpochForOwner(ownerId);
+      const mults = civManpowerMultsForOwner(ownerId);
+      const ledger = manpowerLedgerForOwner(ownerId);
+      const credited = Math.min(Math.max(0, amount), Math.max(0, ledger.availableRoom - ledger.available));
+      if (credited > 0) refundManpowerToEmpire(cities, ownerId, ep, credited, mults.maxMult);
+      if (credited < amount) {
+        console.warn(`[Manpower] ${ownerId}: zwrot po rozwiązaniu ograniczony przez limit; należne=${amount}, zwrócono=${credited}, nadwyżka jednostek=${ledger.occupiedOverLimit}`);
+      }
+      return credited;
+    }
+
     /** Opłacenie rekrutacji za złoto — pobiera Manpower od razu (kolejka rekrutacji).
      *  R-AI-KUP-JEDN (Maciej 2026-07-24, parytet AI): ownerId-agnostyczna — gracz
      *  (ownerId=0, domyślny) i AI (ownerId>0, wywołanie z runAiPhase) dzielą DOKŁADNIE
@@ -5139,7 +5196,12 @@ async function boot(): Promise<void> {
       }
       const ep = empireEpochForOwner(ownerId);
       const mpMults = civManpowerMultsForOwner(ownerId);
-      if (!canAffordUnitManpowerEmpire(cities, ownerId, city, ep, UNIT_POPULATION_COST, mpMults.maxMult, itemId, mpMults.costMult)) {
+      const mpLedger = manpowerLedgerForOwner(ownerId);
+      if (mpLedger.overLimit > 0 && unitManpowerCostForType(itemId, ep, mpMults.maxMult, mpMults.costMult) > 0) {
+        if (ownerId === ME()) showHintMessage('Za mało rekrutów (Manpower) w imperium', 2800);
+        return false;
+      }
+      if (!canAffordUnitManpowerEmpire(cities, ownerId, city, ep, UNIT_POPULATION_COST, mpMults.maxMult, itemId, mpMults.costMult, mpLedger)) {
         if (ownerId === ME()) {
           showHintMessage('Za mało rekrutów (Manpower) w imperium', 2800);
         }
@@ -5190,7 +5252,7 @@ async function boot(): Promise<void> {
       const kosztManpower = unitManpowerCostForType(itemId, ep, mpMults.maxMult, mpMults.costMult);
       if (requestedQuantity === 1) {
         const d = tryDeductUnitSpawnCostsEmpire(
-          cities, cityId, ownerId, ep, UNIT_POPULATION_COST, mpMults.maxMult, itemId, mpMults.costMult,
+          cities, cityId, ownerId, ep, UNIT_POPULATION_COST, mpMults.maxMult, itemId, mpMults.costMult, mpLedger,
         );
         if (!d.ok) {
           if (ownerId === ME()) {
@@ -5201,7 +5263,8 @@ async function boot(): Promise<void> {
         city.manpower = d.manpower;
       } else {
         const totalManpowerCost = kosztManpower * requestedQuantity;
-        if (totalManpowerCost > 0 && empireManpowerCurrent(cities, ownerId, ep, mpMults.maxMult) < totalManpowerCost) {
+        if (totalManpowerCost > 0 && (mpLedger.overLimit > 0
+          || Math.min(empireManpowerCurrent(cities, ownerId, ep, mpMults.maxMult), mpLedger.availableRoom) < totalManpowerCost)) {
           if (ownerId === ME()) {
             showHintMessage('Za mało rekrutów (Manpower) w imperium', 2800);
           }
@@ -5232,6 +5295,7 @@ async function boot(): Promise<void> {
         nextProd = enqueueRecruitment(nextProd, {
           ...item,
           koszt,
+          manpowerCostPaid: kosztManpower,
           ...(opts.isGeneral === true ? { isGeneral: true, nazwa: armyLeaderTitle(empireBuiltIdsForOwner(city.ownerId)) } : {}),
           ...followIntent,
         });
@@ -5331,10 +5395,12 @@ async function boot(): Promise<void> {
 
       const ep = empireEpochForOwner(ownerId);
       const mpMults = civManpowerMultsForOwner(ownerId);
+      const mpLedger = manpowerLedgerForOwner(ownerId);
       const manpowerCost = unitManpowerCostForType(itemId, ep, mpMults.maxMult, mpMults.costMult);
       const totalManpower = manpowerCost * count;
       if (!Number.isFinite(totalManpower) || totalManpower < 0 || !Number.isSafeInteger(totalManpower)) return false;
-      if (empireManpowerCurrent(cities, ownerId, ep, mpMults.maxMult) < totalManpower) {
+      if (totalManpower > 0 && (mpLedger.overLimit > 0
+        || Math.min(empireManpowerCurrent(cities, ownerId, ep, mpMults.maxMult), mpLedger.availableRoom) < totalManpower)) {
         if (ownerId === ME()) showHintMessage(`Za mało rekrutów (Manpower) na ${count} jedn.`, 2800);
         return false;
       }
@@ -5352,7 +5418,7 @@ async function boot(): Promise<void> {
         ? { followGeneral: recruitFollowGeneralForOrder('army', recruitFollowGeneralDefault) }
         : {};
       for (let i = 0; i < count; i++) {
-        prod = enqueueRecruitment(prod, { ...item, ...batchFollowIntent });
+        prod = enqueueRecruitment(prod, { ...item, manpowerCostPaid: manpowerCost, ...batchFollowIntent });
       }
       cityProd.set(cityId, prod);
       markCityStateDirty();
@@ -5470,11 +5536,12 @@ async function boot(): Promise<void> {
       const { inputs, koszt } = empireRecruitCityInputs(unitId);
       const ep = empireEpochForOwner(ownerId);
       const mpMults = civManpowerMultsForOwner(ownerId);
+      const mpLedger = manpowerLedgerForOwner(ownerId);
       const unitDef = data.units.find(u => u.Jednostka === unitId);
       const afford = maxAffordableEmpireRecruits({
         gold: ownerTreasury(ownerId),
         unitGold: koszt,
-        manpower: empireManpowerCurrent(cities, ownerId, ep, mpMults.maxMult),
+        manpower: empireManpowerSpendable(mpLedger),
         unitManpower: unitManpowerCostForType(unitId, ep, mpMults.maxMult, mpMults.costMult),
         stockPool: ownerResourceStockAll(cities, ownerId),
         unitStock: unitStockCost(unitDef),
@@ -5504,12 +5571,15 @@ async function boot(): Promise<void> {
         getRows: empireRecruitRows,
         getBudget: () => {
           const ownerId = ME();
-          const ep = empireEpochForOwner(ownerId);
-          const mpMults = civManpowerMultsForOwner(ownerId);
+          const ledger = manpowerLedgerForOwner(ownerId);
           return {
             gold: ownerTreasury(ownerId),
-            manpower: empireManpowerCurrent(cities, ownerId, ep, mpMults.maxMult),
+            manpower: empireManpowerSpendable(ledger),
             stockPool: ownerResourceStockAll(cities, ownerId),
+            manpowerOverLimit: ledger.overLimit > 0,
+            manpowerOverLimitReason: ledger.overLimit > 0
+              ? 'Nadmiar jednostek ponad limit Manpower — rekrutacja wstrzymana do odzyskania miejsca.'
+              : undefined,
           };
         },
         onOrder: orderEmpireRecruitment,
@@ -5528,13 +5598,21 @@ async function boot(): Promise<void> {
     }
 
     /** Anulowanie opłaconej rekrutacji — zwrot złota i Manpower do puli imperium. */
-    function cancelRecruitmentPurchase(cityId: string, itemId: string, koszt: number, ownerId = 0): void {
+    function cancelRecruitmentPurchase(
+      cityId: string, itemId: string, koszt: number, ownerId = 0, deferUiRefresh = false,
+      manpowerCostPaid?: number,
+    ): void {
+      // Defense in depth for non-UI callers: malformed legacy entries have no
+      // trustworthy historical gold amount, so reject before any balance/stock mutation.
+      if (typeof koszt !== 'number' || !Number.isSafeInteger(koszt) || koszt < 0) return;
       const city = cities.find(ct => ct.id === cityId);
       if (!city || city.ownerId !== ownerId) return;
       const ep = empireEpochForOwner(ownerId);
       const mpMults = civManpowerMultsForOwner(ownerId);
-      const mpRefund = unitManpowerCostForType(itemId, ep, mpMults.maxMult, mpMults.costMult);
-      refundManpowerToEmpire(cities, ownerId, ep, mpRefund, mpMults.maxMult);
+      const mpRefund = Number.isSafeInteger(manpowerCostPaid) && (manpowerCostPaid ?? -1) >= 0
+        ? manpowerCostPaid!
+        : unitManpowerCostForType(itemId, ep, mpMults.maxMult, mpMults.costMult);
+      refundReleasedUnitManpower(ownerId, mpRefund);
       setOwnerTreasury(ownerId, ownerTreasury(ownerId) + koszt);
       // JEDNOSTKI-SUROWIEC-01: zwrot surowca do puli PAŃSTWA (civ-wide) — symetrycznie
       // z poborem w purchaseRecruitmentUnit. BEZ capPerType: to zwrot, nie nowa produkcja
@@ -5550,7 +5628,9 @@ async function boot(): Promise<void> {
         { kind: 'zwrot', label: 'Zwrot z rekrutacji' });
       markCityStateDirty();
       if (ownerId === ME()) {
-        updateHud();
+        if (!deferUiRefresh) updateHud();
+        // Keep the explicit active-city resolution: rerender() can take the
+        // uxSectionRefresh fast path, which does not resolve a transferred city.
         refreshCityPanelIfOpen();
       }
       console.log(`[Rekrutacja] ${city.name}: anulowano — zwrot ${koszt} ¤ + MP`);
@@ -7894,8 +7974,7 @@ async function boot(): Promise<void> {
       if (u.ownerId !== ownerId || nnsUnitIsDefender(u, ownerId)) return false;
       const ep = empireEpochForOwner(ownerId);
       const mpMults = civManpowerMultsForOwner(ownerId);
-      refundManpowerToEmpire(cities, ownerId, ep,
-        unitManpowerCostForType(u.typeId, ep, mpMults.maxMult, mpMults.costMult), mpMults.maxMult);
+      const mpRefund = unitManpowerCostForType(u.typeId, ep, mpMults.maxMult, mpMults.costMult);
       const ledgerAiDisbandBefore = snapshotOwnersStock([ownerId], o => ownerResourceStockAll(cities, o));
       disbandStockRefundCredit(cities, ownerId, u,
         ownerResourceCap(cities, cityBuilt, ownerId, data, _menuDifficulty, ep));
@@ -7905,6 +7984,7 @@ async function boot(): Promise<void> {
       const cityForGarnizon = cityAtUnit(u);
       noteUnitLoss(unitId, 'rozwiazanie-ai');
       units.splice(idx, 1);
+      refundReleasedUnitManpower(ownerId, mpRefund);
       if (wasGarnizon && cityForGarnizon) syncGarnizonForCity(cityForGarnizon);
       clearPlannedMarch(unitId, true);
       syncUnitsRender();
@@ -8182,7 +8262,6 @@ async function boot(): Promise<void> {
       const ep = empireEpochForOwner(ME());
       const mpMults = civManpowerMultsForOwner(ME());
       const mpRefund = unitManpowerCostForType(u.typeId, ep, mpMults.maxMult, mpMults.costMult);
-      refundManpowerToEmpire(cities, ME(), ep, mpRefund, mpMults.maxMult);
 
       // R-WEB-DISBAND-REFUND-RESOURCES-Q1: 100% surowców zużytych przy werbunku wraca do PUli
       // PAŃSTWA (ten sam mechanizm co zwrot anulowanej rekrutacji, z capem magazynu jak
@@ -8201,6 +8280,7 @@ async function boot(): Promise<void> {
 
       noteUnitLoss(unitId, 'rozwiazanie-gracz');
       units.splice(idx, 1);
+      refundReleasedUnitManpower(ME(), mpRefund);
 
       if (siegeCityId) {
         const stillMarked = units.some(x => x.oblegaCityId === siegeCityId);
@@ -12321,6 +12401,10 @@ async function boot(): Promise<void> {
 
     /** P-AI-MOC-BONUS=A: dodatkowe jednostki startowe major AI (stolica klastra). */
     function spawnDifficultyBonusUnit(ownerId: number, typeId: string, q: number, r: number): void {
+      if (!freeUnitManpowerCapacityAvailable(ownerId, typeId)) {
+        console.log(`[Manpower] start: brak miejsca w rezerwie owner ${ownerId} -- pominięto jednostkę ${typeId}`);
+        return;
+      }
       // R-WEB-ARMY-STACK-LIMIT-Q1: start nie przepelnia stosu na heksie (limit bitwy).
       if (!hexHasRoomFor(units, ownerId, q, r, armyStackLimit())) {
         console.log(`[StackLimit] start: pelny stos (${q},${r}) -- pominieto jednostke ${typeId} (owner ${ownerId})`);
@@ -12349,6 +12433,7 @@ async function boot(): Promise<void> {
       for (let i = 0; i < count; i++) {
         spawnDifficultyBonusUnit(ownerId, AI_DIFFICULTY_BONUS_UNIT_TYPE, q, r);
       }
+      reconcileFreeSpawnManpower(ownerId);
     }
 
     /** Startowa armia gracza; hot-seat wywołuje tę samą ścieżkę dla aktywnego fotela. */
@@ -12358,6 +12443,7 @@ async function boot(): Promise<void> {
       for (let i = 0; i < count; i++) {
         spawnDifficultyBonusUnit(ownerId, AI_DIFFICULTY_BONUS_UNIT_TYPE, q, r);
       }
+      reconcileFreeSpawnManpower(ownerId);
     }
 
     /**
@@ -12401,10 +12487,6 @@ async function boot(): Promise<void> {
         futureOccupiedPositions,
       );
 
-      for (const u of plan.units) {
-        spawnDifficultyBonusUnit(ownerId, u.typeId, u.q, u.r);
-      }
-
       for (const extra of plan.cities) {
         // R-MIASTA-KOLONIA-NAZWA-POOL-Q1: bonusowe miasto jest zwykłym
         // foundowaniem AI — pobierz pierwszą wolną nazwę z puli cywilizacji
@@ -12427,12 +12509,20 @@ async function boot(): Promise<void> {
         }
       }
 
+      // Establish every planned bonus city before testing MP reservation capacity for units.
+      // A city can raise the final cap, so the planned army is checked against the settled cap.
+      for (const u of plan.units) {
+        spawnDifficultyBonusUnit(ownerId, u.typeId, u.q, u.r);
+      }
+
       if (plan.extraCitiesBlocked) {
         console.log(
           '[DifficultyBonus] BLOK startoweMiasta owner=' + ownerId +
           ' — spawn jednostek zamiast miast (brak legalnego heksu)',
         );
       }
+      // Bonus cities can increase the owner's cap; reconcile only after all unit/city grants settle.
+      reconcileFreeSpawnManpower(ownerId);
     }
 
     /** Po stolicy gracza i rywalach tego samego typu — obce cywilizacje z planu klastra. */
@@ -20789,12 +20879,20 @@ async function boot(): Promise<void> {
         stock,
       };
       return data.units.filter(isSiegeEngineDef).map(unit => {
+        const mpMults = civManpowerMultsForOwner(ownerId);
+        const mpLedger = manpowerLedgerForOwner(ownerId);
+        const manpowerAffordable = canAffordUnitManpowerEmpire(
+          cities, ownerId, city, empireEpochForOwner(ownerId), UNIT_POPULATION_COST,
+          mpMults.maxMult, unit.Jednostka, mpMults.costMult, mpLedger,
+        );
         const item = unitProductionItem(
           unit.Jednostka, data, civBonusyForOwnerId(ownerId),
           player.kosztJednostekPace ?? 'niski', ownerId,
           effectiveGameDifficultyForOwner(ownerId),
         );
-        return siegeEngineBuildOption(unit, context, item?.koszt ?? Number.POSITIVE_INFINITY);
+        return siegeEngineBuildOption(
+          unit, { ...context, manpowerAffordable }, item?.koszt ?? Number.POSITIVE_INFINITY,
+        );
       });
     }
 
@@ -20811,6 +20909,19 @@ async function boot(): Promise<void> {
       }
       const anchor = army.find(unit => unit.ownerId === besiegerOwnerId);
       if (!anchor) return false;
+      // Recheck the canonical owner ledger immediately before charging other costs.
+      // A siege city belongs to the defender, so deduct directly from the besieger's empire pool.
+      const ep = empireEpochForOwner(besiegerOwnerId);
+      const mpMults = civManpowerMultsForOwner(besiegerOwnerId);
+      const mpLedger = manpowerLedgerForOwner(besiegerOwnerId);
+      if (!canAffordUnitManpowerEmpire(
+        cities, besiegerOwnerId, city, ep, UNIT_POPULATION_COST,
+        mpMults.maxMult, unitId, mpMults.costMult, mpLedger,
+      )) return false;
+      const mpCost = unitManpowerCostForType(unitId, ep, mpMults.maxMult, mpMults.costMult);
+      if (mpCost > 0 && !deductManpowerFromEmpire(
+        cities, besiegerOwnerId, ep, mpCost, mpMults.maxMult,
+      )) return false;
       const stockCost = option.costStock;
       setOwnerTreasury(besiegerOwnerId, ownerTreasury(besiegerOwnerId) - option.costMoney);
       if (Object.keys(stockCost).length) deductBuildingStockCostAcrossCities(cities, besiegerOwnerId, stockCost, pendingLedgerSink(besiegerOwnerId, 'budowa', 'Machina oblężnicza'));
@@ -22135,7 +22246,7 @@ async function boot(): Promise<void> {
       const massRecruitment: EmpireDetailSnap['massRecruitment'] = {
         ownerId: ME(),
         treasury: ownerTreasury(ME()),
-        manpower: pobor.rekruci,
+        manpower: empireManpowerSpendable(manpowerLedgerForOwner(ME())),
         stock: ownerResourceStockAll(cities, ME()),
         queuedCount: cityPobor.reduce((sum, row) => sum + row.massRecruitment.queueCount, 0),
         completedCount: unitsOnMap,
@@ -24699,6 +24810,8 @@ async function boot(): Promise<void> {
           econParamsForPopCapHud,
           resolvePopulationCapMatrixDelta(ownerCivMap.get(ownerId) ?? null),
           builtIds.includes('spichlerz_ii'),
+          builtIds.includes('studnia'),
+          builtIds.includes('laznia_publiczna'),
         ));
       }
       // Granica racji uwzględnia koszt żywności armii w obu trybach. Ten sam
@@ -25224,6 +25337,8 @@ async function boot(): Promise<void> {
               builtIds.includes('akwedukt'), cityHasSpichlerzBuilding(builtIds), econParamsProj,
               resolvePopulationCapMatrixDelta(ownerCivMap.get(ME()) ?? null),
               builtIds.includes('spichlerz_ii'),
+              builtIds.includes('studnia'),
+              builtIds.includes('laznia_publiczna'),
             ));
           }
           const nnsEfParams = buildEmpireFoodParams(data.econParams, _menuDifficulty);
@@ -37493,6 +37608,22 @@ async function boot(): Promise<void> {
     initDiplomaticContactSnapshot();
 
     // --- Konfiguracja panelu miasta ---
+    const getManpowerSnapshot = (cityId: string) => {
+      const c = cities.find(x => x.id === cityId);
+      if (!c) return null;
+      const ep = empireEpochForOwner(c.ownerId);
+      const mpMults = civManpowerMultsForOwner(c.ownerId);
+      const citySnapshot = cityManpowerSnapshot(c, ep, mpMults.regenMult, mpMults.maxMult, mpMults.costMult);
+      const ledger = manpowerLedgerForOwner(c.ownerId);
+      return {
+        ...citySnapshot,
+        empireAvailable: ledger.available,
+        empireOccupiedLiving: ledger.occupiedLiving,
+        empireReservedOrders: ledger.reservedOrders,
+        empireMaximum: ledger.maximum,
+        empireOverLimit: ledger.overLimit,
+      };
+    };
     configureCityPanel({
       data,
       isMe: (ownerId: number) => isMe(ownerId),
@@ -37526,22 +37657,15 @@ async function boot(): Promise<void> {
         premiaHandluTrasHandlowych: tradeRouteBuildingBonusByCity.get(cityId) ?? 0,
       }),
       getEpoch: (ownerId: number) => empireEpochForOwner(ownerId),
-      getManpowerSnapshot: (cityId: string) => {
-        const c = cities.find(x => x.id === cityId);
-        if (!c) return null;
-        const ep = empireEpochForOwner(c.ownerId);
-        const mpMults = civManpowerMultsForOwner(c.ownerId);
-        return cityManpowerSnapshot(c, ep, mpMults.regenMult, mpMults.maxMult, mpMults.costMult);
-      },
+      getManpowerSnapshot,
       getManpowerMultipliers: (ownerId: number) => {
         const mpMults = civManpowerMultsForOwner(ownerId);
         return { maxMult: mpMults.maxMult, costMult: mpMults.costMult };
       },
       getEmpireRekruciTotal: (ownerId: number) => {
-        const ep = empireEpochForOwner(ownerId);
-        const mpMults = civManpowerMultsForOwner(ownerId);
-        return empirePoborTotals(cities, ownerId, ep, mpMults.maxMult).rekruci;
+        return empireManpowerSpendable(manpowerLedgerForOwner(ownerId));
       },
+      isEmpireManpowerOverLimit: (ownerId: number) => manpowerLedgerForOwner(ownerId).overLimit > 0,
       getOwnerColor: civColorFn,
       // R-HOTSEAT-USTAWIENIA-KOPIOWANE-Q1: dawniej `(_ownerId) => Array.from(player.zbadane)`
       // -- parametr `ownerId` był ignorowany (`_` prefix), więc panel miasta fotela 2 zawsze
@@ -37692,10 +37816,12 @@ async function boot(): Promise<void> {
         notifyGeneralPurchaseStackWarning(cityId, accepted);
         return accepted;
       },
-      onCancelRecruitment: (cityId: string, itemId: string, koszt: number) => {
+      onCancelRecruitment: (
+        cityId: string, itemId: string, koszt: number, deferUiRefresh = false, manpowerCostPaid?: number,
+      ) => {
         const city = cities.find(c => c.id === cityId);
         if (!city) return;
-        cancelRecruitmentPurchase(cityId, itemId, koszt, city.ownerId);
+        cancelRecruitmentPurchase(cityId, itemId, koszt, city.ownerId, deferUiRefresh, manpowerCostPaid);
       },
       getCivBonusy: (ownerId: number) => civBonusyForOwnerId(ownerId),
       getCivKey: (ownerId: number) => civKeyForOwnerId(ownerId),
@@ -38689,7 +38815,11 @@ async function boot(): Promise<void> {
             stackLimit: armyStackLimit(), // R-WEB-ARMY-STACK-LIMIT-Q1
           })
         : undefined;
-      const excludeUnit = shouldExcludeUnitReward({
+      const rewardUnitHasManpowerRoom = rewardUnitTypeId !== null
+        && freeUnitManpowerCapacityAvailable(ownerId, rewardUnitTypeId);
+      const excludeUnit = (
+        rewardUnitTypeId !== null && rewardUnitDest !== undefined && !rewardUnitHasManpowerRoom
+      ) || shouldExcludeUnitReward({
         hasSpawnHex: rewardUnitDest !== undefined,
         spawnHexOwnerId: rewardUnitDest ? territoryOwnerAtLive(rewardUnitDest.q, rewardUnitDest.r) : null,
         playerOwnerId: ownerId,
@@ -38760,7 +38890,7 @@ async function boot(): Promise<void> {
         // NIE woła findVillageRewardSpawnHex drugi raz.
         const typeId = rewardUnitTypeId;
         const dest = rewardUnitDest;
-        if (!typeId || !dest) {
+        if (!typeId || !dest || !freeUnitManpowerCapacityAvailable(ownerId, typeId)) {
           grantGold('brak miejsca/jednostki, w zamian');
         } else {
           const def = lookupUnitDef(typeId);
@@ -38781,6 +38911,7 @@ async function boot(): Promise<void> {
             ruch,
             ruchLeft: 0,
           });
+          reconcileFreeSpawnManpower(ownerId);
           summary = 'Chatka: dołączyła jednostka — ' + typeId;
           icon = '⚔️'; // ⚔️
           evKind = 'unit';
@@ -43537,6 +43668,8 @@ async function boot(): Promise<void> {
         captorLabel: civLabelForOwner(atkOwner),
         eliminatedCivLabel: captureOutcome?.eliminatedCivLabel ?? null,
       });
+      reconcileFreeSpawnManpower(oldOwner);
+      reconcileFreeSpawnManpower(atkOwner);
       return {
         lead,
         eliminatedCivLabel: captureOutcome?.eliminatedCivLabel ?? null,
@@ -43772,7 +43905,7 @@ async function boot(): Promise<void> {
         o => (o === REBEL_FACTION_OWNER_ID ? { kind: 'przejecie_miasta', label: 'Bunt miasta (przejęte)' } : { kind: 'przejecie_miasta', label: 'Bunt miasta (utrata)' }));
     }
 
-    function transferCityByTreaty(cityId: string, fromOwnerId: number, toOwnerId: number): boolean {
+    function transferCityByTreaty(cityId: string, fromOwnerId: number, toOwnerId: number, deferOwnerReconcile = false): boolean {
       const city = cities.find(c => c.id === cityId);
       if (!city) {
         console.warn(`[Dyplomacja] cesja miasta: nieznane miasto ${cityId}`);
@@ -43814,6 +43947,10 @@ async function boot(): Promise<void> {
       applyLiveSafeRationForCity(city.id);
       if (clearCityStateFlagOnCapture(city)) markCityStateDirty();
       _maxSafeRationCache.clear();
+      if (!deferOwnerReconcile) {
+        reconcileFreeSpawnManpower(fromOwnerId);
+        reconcileFreeSpawnManpower(toOwnerId);
+      }
       refreshFog();
       updateHud();
       console.log(`[Dyplomacja] R-WEB-PEACE-CITY-CESSION-Q1: miasto ${cityId} ${fromOwnerId}→${toOwnerId} (jednostki przesunięte: ${plan.unitMoves.length})`);
@@ -46015,6 +46152,11 @@ async function boot(): Promise<void> {
             ownerCivMap.set(HUMAN_OWNER_PRIMARY, (player.civType as string) || 'grecy');
           }
           for (const [oid, civ] of aiOwnerCivMap) ownerCivMap.set(oid, civ);
+          const manpowerOccupiedByOwner = new Map<number, number>();
+          for (const oid of ownerCivMap.keys()) {
+            const ledger = manpowerLedgerForOwner(oid);
+            manpowerOccupiedByOwner.set(oid, ledger.occupiedLiving + ledger.reservedOrders);
+          }
           const populationMatrixByOwnerId = new Map<number, ReturnType<typeof resolvePopulationMatrixForCiv>>();
           for (const [oid, civ] of ownerCivMap) {
             populationMatrixByOwnerId.set(oid, resolvePopulationMatrixForCiv(civ));
@@ -46148,7 +46290,11 @@ async function boot(): Promise<void> {
             // cityStateDifficulty (osobny suwak), AI wg trudności menu, gracz wg menu.
             (oid: number) => effectiveGameDifficultyForOwner(oid),
             stateAdmByOwner,
-            { kosztJednostekPace: kosztJednostekPaceUtrzymania(), humanOwnerIds: humanSeats.humanOwnerIds },
+            {
+              kosztJednostekPace: kosztJednostekPaceUtrzymania(),
+              humanOwnerIds: humanSeats.humanOwnerIds,
+              manpowerOccupiedByOwner,
+            },
           );
           // R-WEB-UI-RESOURCE-SOURCE-LEDGER-SKAD-ZAPASY-Q1 (partia 2b): pobory poza tickiem (budowa, rekrutacja)
           // z okna pending wchodzą do rekordu tej tury; okno czyszczone.
@@ -46220,6 +46366,8 @@ async function boot(): Promise<void> {
                 maAkwedukt, maSpichlerzBuilding, econParamsForPopCap,
                 resolvePopulationCapMatrixDelta(civKey),
                 builtIds.includes('spichlerz_ii'),
+                builtIds.includes('studnia'),
+                builtIds.includes('laznia_publiczna'),
               ));
             }
             const ownerIdsForAutoRation = new Set<number>();
@@ -47638,10 +47786,30 @@ async function boot(): Promise<void> {
               ), recStackFree);
               // R-WEB-SIEGE-BLOCKADE-NO-RECRUIT-REINFORCE-Q1: kolejka rekrutacji stoi, gdy miasto oblężone
               // (nic nie schodzi z kolejki, opłacone zostaje do końca oblężenia).
-              const recResult = (isCityUnderSiege(cities, city) || recStackFree <= 0)
+              // Preserve paid queue order after a city loss. Allocate completion slots in
+              // deterministic city/queue order from room for living units (maximum - current
+              // living), not total reserved orders: completion exchanges reservation for a live
+              // unit. Zero-cost orders still fit at zero room; leave the first paid-cost item
+              // that does not fit and its suffix queued with progress intact.
+              // Building production above remains independent; completion never debits MP again.
+              const recMpLedger = manpowerLedgerForOwner(city.ownerId);
+              let recCompletionRoom = Math.max(0, recMpLedger.maximum - recMpLedger.occupiedLiving);
+              let recCompletionLimit = 0;
+              // Reserved orders can exceed the limit while there is room for a zero-cost FIFO
+              // prefix; paid-cost entries stop at the first one that cannot fit.
+              for (const queuedRec of (prodFinal.rekrutacja ?? [])) {
+                if (recCompletionLimit >= recMaxPerTurn) break;
+                const queuedRecCost = unitManpowerCostForType(
+                  queuedRec.id, empireEpochForOwner(city.ownerId), recMpMults.maxMult, recMpMults.costMult,
+                );
+                if (!Number.isSafeInteger(queuedRecCost) || queuedRecCost < 0 || queuedRecCost > recCompletionRoom) break;
+                recCompletionRoom -= queuedRecCost;
+                recCompletionLimit++;
+              }
+              const recResult = (isCityUnderSiege(cities, city) || recStackFree <= 0 || recCompletionLimit <= 0)
                 ? { prod: prodFinal, completed: [] as ProductionItem[], population: city.population, manpower: city.manpower }
                 : advanceRecruitmentGated(
-                  prodFinal, city, empireEpochForOwner(city.ownerId), recMaxPerTurn, true,
+                  prodFinal, city, empireEpochForOwner(city.ownerId), recCompletionLimit, true,
                   recMpMults.maxMult, recMpMults.costMult,
                 );
               prodFinal = recResult.prod;
@@ -47787,6 +47955,19 @@ async function boot(): Promise<void> {
                 // wzrostu (patrz NOTA A wyżej i pętla poniżej).
                 onCityPopulationChanged: cityId => grownCityIdsForLiveRation.add(cityId),
               });
+              // Reconcile only the free pool after final post-growth populations are known.
+              // Existing units and paid orders remain present if obligations exceed the new cap.
+              for (const ownerId of ownerCivMap.keys()) {
+                const ledger = manpowerLedgerForOwner(ownerId);
+                const mults = civManpowerMultsForOwner(ownerId);
+                clampEmpireManpowerAvailable(
+                  cities,
+                  ownerId,
+                  empireEpochForOwner(ownerId),
+                  ledger.occupiedLiving + ledger.reservedOrders,
+                  mults.maxMult,
+                );
+              }
               // NOTA A: zbiorcze przeliczenie PO zakończeniu applyPostCentralPopulationGrowth
               // -- applyLiveSafeRationForCity no-opuje sama dla miast AI (city.ownerId !== 0),
               // więc wołanie tu jest bezpieczne dla wszystkich właścicieli zebranych w Set.
@@ -51048,6 +51229,7 @@ async function boot(): Promise<void> {
                         cities, ownerId, city, empireEpochForOwner(ownerId),
                         UNIT_POPULATION_COST, civManpowerMultsForOwner(ownerId).maxMult, candId,
                         civManpowerMultsForOwner(ownerId).costMult,
+                        manpowerLedgerForOwner(ownerId),
                       ),
                       ...(isGarrisonPriority ? {} : aiPurchaseReserveInputs(ownerId, candId)),
                     });
@@ -52882,6 +53064,7 @@ async function boot(): Promise<void> {
         const mpMults = civManpowerMultsForOwner(ownerId);
         return empirePoborTotals(cities, ownerId, ep, mpMults.maxMult).rekruci;
       },
+      isEmpireManpowerOverLimit: (ownerId: number) => manpowerLedgerForOwner(ownerId).overLimit > 0,
       getOwnerColor: civColorFn,
         // R-HOTSEAT-USTAWIENIA-KOPIOWANE-Q1: patrz komentarz przy tym samym call-site w
         // pierwszej configureCityPanel({...}) wyżej -- identyczna naprawa.

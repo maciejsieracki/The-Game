@@ -28,7 +28,7 @@ const MUZYKA_STUB = path.join(__dirname, '.stubs', 'recruit-strip-muzyka-stub.ts
 const ENTRY = path.join(__dirname, '.recruit-card-manpower-entry.ts');
 const OUTFILE = path.join(__dirname, '.recruit-card-manpower-bundle.js');
 const MUTANT_OUTFILE = path.join(__dirname, '.recruit-card-manpower-mutant-bundle.js');
-const FALLBACK_CHROME = '/opt/pw-browsers/chromium';
+const FALLBACK_CHROME = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || require('./_chrome-path.cjs').resolveChromePath() || '/usr/bin/chromium';
 const MUTATE = process.argv.includes('--mutate');
 
 let esbuild;
@@ -127,7 +127,7 @@ async function buildBundle(outfile) {
     target: 'es2020',
     outfile,
     absWorkingDir: GRA,
-    loader: { '.ts': 'ts', '.json': 'json' },
+    loader: { '.ts': 'ts', '.json': 'json', '.webp': 'dataurl' },
     plugins,
     logLevel: 'silent',
   });
@@ -157,10 +157,11 @@ async function main() {
 
     const unitsJson = JSON.parse(fs.readFileSync(path.join(GRA, 'data', 'units.json'), 'utf8'));
     const wojownik = unitsJson.find(u => u && u.Jednostka === 'Wojownik');
-    if (!wojownik) throw new Error('units.json: brak Wojownika');
+    const scout = unitsJson.find(u => u && u.Jednostka === 'Zwiadowca');
+    if (!wojownik || !scout) throw new Error('units.json: brak Wojownika lub Zwiadowcy');
     const expectedWoodCost = wojownik['Surowiec (ilość)'];
 
-    const run = (available, stock, multipliers) => page.evaluate(({ udef, available, stock, multipliers }) => {
+    const run = (available, stock, multipliers, overLimit = false, udef = wojownik) => page.evaluate(({ udef, available, stock, multipliers, overLimit }) => {
       const A = window.__api;
       const root = document.getElementById('root');
       root.innerHTML = '';
@@ -176,6 +177,7 @@ async function main() {
         getCivBonusy: () => [],
         getManpowerMultipliers: multipliers ? () => multipliers : undefined,
         getEmpireRekruciTotal: () => available,
+        isEmpireManpowerOverLimit: () => overLimit,
         getTreasury: () => 100,
         onPurchaseUnit: () => { purchases++; },
       });
@@ -210,7 +212,7 @@ async function main() {
         beforeClick,
         purchases,
       };
-    }, { udef: wojownik, available, stock, multipliers });
+    }, { udef, available, stock, multipliers, overLimit });
 
     const requiredProbe = await run(0, { drewno: 50 });
     const required = requiredProbe.required;
@@ -298,6 +300,16 @@ async function main() {
         && matrixShortfall.purchases === 0, matrixShortfall);
     check('B16: istniejąca rekrutacja nadal wywołuje callback',
       full.purchases === full.beforeClick + 1, full);
+    console.log('\n-- OVER-LIMIT: ZERO-MP SCOUT VERSUS PAID UNIT --');
+    const overLimitScout = await run(0, {}, undefined, true, scout);
+    check('over-limit: zero-MP Scout remains enabled and invokes purchase callback',
+      overLimitScout.buttonDisabled === false && overLimitScout.purchases === 1,
+      overLimitScout);
+    const overLimitWarrior = await run(0, { drewno: 50 }, undefined, true, wojownik);
+    check('over-limit: positive-MP unit remains disabled and cannot invoke callback',
+      overLimitWarrior.buttonDisabled === true && overLimitWarrior.purchases === 0
+        && /ponad limit Manpower/.test(overLimitWarrior.buttonTitle || ''),
+      overLimitWarrior);
 
     await page.screenshot({ path: path.join(shotDir, MUTATE ? 'recruit-card-manpower-mutated.png' : 'recruit-card-manpower-full.png'), fullPage: true });
     check('B17: brak błędów pageerror/console.error', pageErrors.length === 0, pageErrors);

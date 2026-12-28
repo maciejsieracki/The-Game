@@ -344,6 +344,23 @@ const zeroBoundary = mp.civManpowerMatrixMults(undefined, {
 ok(zeroBoundary.regenMult === 0 && zeroBoundary.maxMult === 0 && zeroBoundary.costMult === 0, 'matrix -100% is a real zero boundary');
 ok(mp.cityManpowerMax(10, 1, zeroBoundary.maxMult) === 0, 'zero max boundary has no placeholder floor');
 
+// #47: teoretyczne maksimum werbu zależy od maksimum miasta, nie od aktualnie
+// pustej lub częściowo zajętej puli. Mnożniki testowe są jawne.
+const fullPoolCases = [
+  { label: 'ep4', epoka: 4, population: 10, available: 4200, maxMult: 1.2, costMult: 0.9, expected: 13 },
+  { label: 'ep7', epoka: 7, population: 8, available: 1700, maxMult: 0.75, costMult: 1.25, expected: 4 },
+  { label: 'ep7 po zmianie właściciela', epoka: 7, population: 10, available: 4200, maxMult: 0.75, costMult: 1.25, expected: 6 },
+];
+for (const c of fullPoolCases) {
+  const empty = mp.cityManpowerSnapshot({ population: c.population, manpower: 0 }, c.epoka, 1, c.maxMult, c.costMult);
+  const partial = mp.cityManpowerSnapshot({ population: c.population, manpower: c.available }, c.epoka, 1, c.maxMult, c.costMult);
+  const full = mp.cityManpowerSnapshot({ population: c.population, manpower: undefined }, c.epoka, 1, c.maxMult, c.costMult);
+  ok(empty.manpowerBiezacy === 0 && empty.werbMaxPrzyPelnejPuli === c.expected, `${c.label}: pusta pula zachowuje maksimum ${c.expected}`);
+  ok(partial.manpowerBiezacy === c.available && partial.werbMaxPrzyPelnejPuli === c.expected, `${c.label}: częściowa pula ${c.available} nie zmienia maksimum ${c.expected}`);
+  ok(full.manpowerBiezacy === full.manpowerMax && full.werbMaxPrzyPelnejPuli === c.expected, `${c.label}: pełna pula daje maksimum ${c.expected}`);
+  ok(!mp.canAffordUnitManpower({ population: c.population, manpower: 0 }, c.epoka, c.maxMult, 'Wojownik', c.costMult), `${c.label}: dostępność nadal odmawia przy braku MP`);
+}
+
 // Live queued recruitment must receive the owner matrix max/cost multipliers.
 const queuedUnit = { kind: 'jednostka', id: 'Wojownik', nazwa: 'Wojownik', koszt: 1 };
 const queuedProd = { kolejka: [], postep: 0, rekrutacja: [queuedUnit] };
@@ -383,6 +400,31 @@ ok(
   ),
   'AI afford gate accepts independent matrix max/cost fixture',
 );
+
+// Owner-wide over-limit blocks positive MP spends but cannot suppress a free Scout.
+const overLimitFixtureCities = [{ id: 'over', ownerId: 7, population: 10, manpower: 0 }];
+const overLimitFixture = {
+  maximum: 1000, available: 0, occupiedLiving: 1200, reservedOrders: 0,
+  availableRoom: 0, availableOverLimit: 0, occupiedOverLimit: 200, overLimit: 200,
+};
+ok(
+  mp.canAffordUnitManpowerEmpire(overLimitFixtureCities, 7, overLimitFixtureCities[0], 1, 0, 1, 'Zwiadowca', 1, overLimitFixture),
+  'over-limit empire affordability still accepts zero-MP Scout',
+);
+ok(
+  !mp.canAffordUnitManpowerEmpire(overLimitFixtureCities, 7, overLimitFixtureCities[0], 1, 0, 1, 'Wojownik', 1, overLimitFixture),
+  'over-limit empire affordability still blocks positive-MP unit',
+);
+const overLimitScout = mp.tryDeductUnitSpawnCostsEmpire(
+  overLimitFixtureCities, 'over', 7, 1, 0, 1, 'Zwiadowca', 1, overLimitFixture,
+);
+ok(overLimitScout.ok && overLimitScout.kosztManpower === 0 && overLimitFixtureCities[0].manpower === 0,
+  'over-limit Scout deduction succeeds without changing manpower');
+const overLimitWarrior = mp.tryDeductUnitSpawnCostsEmpire(
+  overLimitFixtureCities, 'over', 7, 1, 0, 1, 'Wojownik', 1, overLimitFixture,
+);
+ok(!overLimitWarrior.ok && overLimitFixtureCities[0].manpower === 0,
+  'over-limit paid-cost unit deduction remains blocked without changing manpower');
 
 
 

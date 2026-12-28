@@ -495,11 +495,11 @@
     "wymagania": "Koszt budowy obejmuje Drewno z magazynu państwa. Ceramika nie jest wymagana do budowy I poziomu; zapewnia premie po zbudowaniu, ale nie warunkuje limitu ludności.",
     "uwagi": "B-SPIC: bramka Ceramika (garncarnia imperium); tier I cap 100. LANCUCH W GORE (decyzja Maciej 2026-07-25): maksPoziom=1 -- wartosc stala per tier, rosnie WYLACZNIE przez awans na Spichlerz Królewski. Pole 'przyrost' zostaje w danych jako notatka na przyszlosc, obecnie martwe. R-BUD-SPICHLERZ-ZNIKA (Maciej 2026-07-26): pole 'wymagania' bylo puste, wiec gdy bramka Ceramika nie byla spelniona, budynek znikal z panelu bez zadnego komunikatu (eraBuildingCatalog nie sprawdzal tej bramki w ogole -- naprawione w production.ts, patrz komentarz R-BUD-SPICHLERZ-ZNIKA tamze). Tekst tu teraz zasila formatBuildingCatalogLockHint w cityPanel.ts.",
     "historia": "Spichlerz to budowla magazynowa służąca do przechowywania zboża i innych plonów, znana od czasów najwcześniejszych cywilizacji rolniczych Mezopotamii i Egiptu, gdzie nadwyżki żywności trzeba było zabezpieczyć przed gryzoniami, wilgocią i złodziejami. Egipskie spichlerze państwowe, opisywane już w biblijnej historii Józefa, pozwalały władcom gromadzić zapasy zboża na wypadek nieurodzaju i klęsk głodu, co czyniło kontrolę nad zapasami żywności realnym narzędziem władzy politycznej. Budowane zwykle na podwyższeniu, z drewnianą lub kamienną konstrukcją unoszącą podłogę nad ziemią, chroniły ziarno przed wilgocią i szkodnikami znacznie skuteczniej niż przechowywanie w domostwach. W średniowiecznej Europie spichlerze — szczególnie te budowane przez zakony i miasta hanzeatyckie w Gdańsku czy Toruniu — stały się symbolem zamożności i bezpieczeństwa żywnościowego całych regionów. Zdolność do gromadzenia i dystrybucji zapasów żywności była jednym z fundamentów, na których w ogóle mogły powstać duże, osiadłe społeczeństwa.",
-    "opis": "Spichlerz gromadzi zapasy żywności. Podnosi limit ludności już po zbudowaniu. Szczęście z budynku i wyższy limit nie zależą od Ceramiki; surowiec zapewnia dodatkową Żywność i tańsze racje.",
+    "opis": "Spichlerz gromadzi zapasy żywności i dodaje 3 mieszkańców do limitu ludności miasta. Szczęście z budynku i limit nie zależą od Ceramiki; surowiec zapewnia dodatkową Żywność i tańsze racje.",
     "top3": [
       { "tytul": "Stałe Szczęście i warunkowa Żywność", "tekst": "Spichlerz daje +5 Szczęścia także bez Ceramiki; Ceramika zapewnia +2 Żywności i tańsze racje." },
       { "tytul": "Ceramika potrzebna po budowie", "tekst": "Do budowy nie potrzebujesz Ceramiki; zużyjesz ją dopiero na premie w kolejnych turach." },
-      { "tytul": "Podnosi limit populacji", "tekst": "Podnosi limit ludności nawet bez Ceramiki na utrzymanie; można go później rozbudować do Spichlerza Królewskiego." }
+      { "tytul": "Podnosi limit populacji", "tekst": "Podnosi limit populacji: Dodaje +3 do limitu ludności; Spichlerz Królewski zastępuje ten bonus i daje +7 łącznie." }
     ],
     "techUnlock": "Garncarstwo",
     "koszt_surowce": {
@@ -543,11 +543,11 @@
     "wymagania": "Rozbudowa Spichlerza I od epoki brązu. Wymaga Pisma oraz zapasów Ceramiki i Soli w magazynie państwa.",
     "uwagi": "B-SPIC: bramki Ceramika + Sól; cap armii 150; techUnlock=Pismo (ewidencja zapasów zboża; decyzja właściciela 2026-11-05, R-WEB-GRANARY2-PISMO-ROYAL-RENAME-Q1, wcześniej Garncarstwo); R-WEB-GRANARY2-TECH-DATA-FIX-Q1, 2026-11-05: wcześniej 'Warzelnia soli' było ulepszeniem terenu, nie technologią — budynek był niebudowalny; bufor 70% po wzroście. LANCUCH W GORE: maksPoziom=1 -- wartosc stala per tier, rosnie WYLACZNIE przez awans. Pole 'przyrost' zostaje w danych jako notatka na przyszlosc, obecnie martwe. R-BUD-SPICHLERZ-ZNIKA (Maciej 2026-07-26): 'wymagania' uzupełnione o bramkę Soli, tak samo jak Spichlerz I -- patrz production.ts eraBuildingCatalog.",
     "historia": "Rozbudowany spichlerz to naturalny etap rozwoju magazynowania żywności, jaki obserwujemy w miastach, które dorobiły się nadwyżek na tyle dużych, że pojedynczy budynek przestawał wystarczać. Wraz z upowszechnieniem soli jako konserwantu — pozyskiwanej z warzelni nadmorskich lub kopalń takich jak te w Wieliczce — możliwe stało się przechowywanie nie tylko zboża, ale i solonego mięsa oraz ryb przez wiele miesięcy, co znacząco wydłużało okres bezpieczeństwa żywnościowego. Wielkie kompleksy spichrzowe, jak te zachowane do dziś w Gdańsku czy w hanzeatyckiej Lubece, potrafiły magazynować zapasy dla całych miast i regionów, stając się jednocześnie ważnym elementem miejskiej zabudowy i architektury. Sól, ceniona w starożytności niemal jak metal szlachetny, bywała też środkiem płatniczym — od niej pochodzi zresztą łacińskie słowo „salarium”, czyli żołd. Rozwinięte spichlerze solno-zbożowe świadczyły o dojrzałości gospodarczej miasta i jego zdolności do przetrwania długich okresów niepewności.",
-    "opis": "Spichlerz Królewski podnosi limit ludności po rozbudowie i utrzymuje go niezależnie od zapasów. Szczęście z budynku jest stałe; pełna premia Żywności i pełna obniżka racji wymagają Ceramiki i Soli.",
+    "opis": "Spichlerz Królewski zastępuje Spichlerz I i podnosi limit ludności o 7 łącznie. Szczęście z budynku jest stałe; pełna premia Żywności i pełna obniżka racji wymagają Ceramiki i Soli.",
     "top3": [
       { "tytul": "Stałe Szczęście i pełna premia Żywności", "tekst": "Szczęście (+5) nie zależy od zapasów; Ceramika i Sól zapewniają +3 Żywności i pełną obniżkę racji, a sama Ceramika daje +2 Żywności i obniżkę racji jak w Spichlerzu I." },
       { "tytul": "Wymaga ceramiki i soli", "tekst": "Po Piśmie rozbuduj Spichlerz I, gdy państwo ma zapasy Ceramiki i Soli. Po rozbudowie nadal zapewniaj oba surowce." },
-      { "tytul": "Wyższy limit ludności", "tekst": "Po rozbudowie podnosi domyślny limit ludności miasta bez Akweduktu z 8 do 12, także w turze bez surowców na premie." }
+      { "tytul": "Wyższy limit ludności", "tekst": "Wyższy limit ludności: Zastępuje Spichlerz I; łączny bonus limitu wynosi +7." }
     ],
     "techUnlock": "Pismo",
     "koszt_surowce": {
@@ -847,10 +847,10 @@
     "wymagania": "",
     "uwagi": "Studnia miejska — dostęp do czystej wody (+Zdrowie proxy). Osobno: Łaźnia publiczna (termy rzymskie, epoka Żelaza). SPEC-KOSZTY-SUROWCOWE-BUDYNKOW 2026-07-25: epoka Kamienia = wylacznie drewno.",
     "historia": "Studnia to jedna z najstarszych form infrastruktury wodnej, pozwalająca osadom sięgać po wodę gruntową tam, gdzie brakowało rzeki czy jeziora na powierzchni. Już w epoce neolitu ludzie kopali głębokie szyby wzmacniane drewnem lub kamieniem, a najstarsze zachowane studnie, jak te odkryte w Cypr czy Izraelu, liczą sobie ponad osiem tysięcy lat. Dostęp do stałego źródła czystej wody decydował o tym, gdzie w ogóle mogła powstać trwała osada, a studnie publiczne stawały się naturalnym miejscem spotkań mieszkańców, wymiany plotek i lokalnych wieści. W starożytnym Rzymie i miastach islamskiego świata budowano studnie ozdobne z kamiennym cembrowaniem i mechanizmami wyciągowymi, traktując je jako element prestiżu miejskiego obok fontann. Utrzymanie studni w czystości było sprawą życia i śmierci — zanieczyszczona woda gruntowa bywała przyczyną epidemii dziesiątkujących całe miasta, co czyniło troskę o studnie jednym z pierwszych obowiązków władz lokalnych.",
-    "opis": "Studnia zapewnia mieszkańcom dostęp do czystej wody, poprawiając zadowolenie w mieście.",
+    "opis": "Studnia zapewnia mieszkańcom dostęp do czystej wody, poprawia zadowolenie i dodaje 4 do limitu ludności miasta.",
     "top3": [
       { "tytul": "Wzrost zadowolenia", "tekst": "Dodaje 1 punkt zadowolenia, rosnący o kolejny punkt z każdym poziomem rozbudowy." },
-      { "tytul": "Otwiera drogę do Akweduktu", "tekst": "Wybudowana Studnia jest warunkiem koniecznym do postawienia w tym mieście Akweduktu." },
+      { "tytul": "Otwiera drogę do Akweduktu", "tekst": "Otwiera drogę do Akweduktu: Wybudowana Studnia jest warunkiem koniecznym do postawienia w tym mieście Akweduktu." },
       { "tytul": "Otwiera Gospodarkę wodną", "tekst": "Budowla staje się dostępna po zbadaniu technologii Gospodarka wodna." }
     ],
     "techUnlock": "Gospodarka wodna",
@@ -892,13 +892,13 @@
     "przyrostKosztu": 12,
     "utrzymanie": 2,
     "przyrostUtrzymania": 1,
-    "wymagania": "Wybudowana Studnia w tym mieście",
-    "uwagi": "T-TECH-6: zdrowie++ i cap ludności (turn-economy). DECYZJA 54b (Maciej 2026-07-25): Akwedukt wymaga Studni w tym samym mieście -- prerekwyzyt w CITY_BUILDING_PREREQ (building-resource-gate.ts), sprawdzany w production.ts.",
+    "wymagania": "Ukończona Studnia w tym samym mieście.",
+    "uwagi": "Akwedukt wymaga ukończonej Studni w tym samym mieście. Dodaje 4 do limitu ludności miasta; Łaźnia publiczna może powstać dopiero po Akwedukcie.",
     "historia": "Akwedukt to system kanałów i mostów wodnych przenoszących wodę na duże odległości dzięki wykorzystaniu naturalnego spadku terenu, doprowadzony do perfekcji przez inżynierów starożytnego Rzymu. Rzymskie akwedukty, jak Pont du Gard we Francji czy Aqua Claudia zaopatrująca stolicę imperium, potrafiły dostarczać wodę z gór odległych o dziesiątki kilometrów, zasilając publiczne fontanny, łaźnie i prywatne domy najzamożniejszych obywateli. Budowa takich konstrukcji wymagała niezwykle precyzyjnych pomiarów niwelacyjnych, ponieważ spadek musiał być na tyle łagodny, by woda płynęła stabilnie, a jednocześnie wystarczający, by nie stanęła w miejscu. Wiele akweduktów prowadzono częściowo pod ziemią dla ochrony przed skażeniem i sabotażem, ujawniając swoją monumentalną architekturę jedynie tam, gdzie trzeba było pokonać doliny na wysokich arkadach. Dostęp do obfitej, czystej wody dzięki akweduktom umożliwił rozwój wielkich metropolii starożytności, których populacja znacznie przewyższała możliwości utrzymywane wyłącznie przez lokalne studnie.",
-    "opis": "Akwedukt doprowadza wodę do miasta, podnosząc zadowolenie mieszkańców i pozwalając miastu utrzymać większą populację.",
+    "opis": "Akwedukt doprowadza wodę do miasta, podnosi zadowolenie i dodaje 4 do limitu ludności. Wymaga ukończonej Studni w tym samym mieście.",
     "top3": [
       { "tytul": "Wzrost zadowolenia", "tekst": "Dodaje 2 punkty zadowolenia, rosnące o kolejny punkt z każdym poziomem rozbudowy." },
-      { "tytul": "Wymaga Studni", "tekst": "Można go wybudować wyłącznie w mieście, w którym stoi już Studnia." },
+      { "tytul": "Wymaga Studni", "tekst": "Wymaga Studni: Można go wybudować wyłącznie w mieście, w którym ukończono Studnię." },
       { "tytul": "Otwiera Budownictwo", "tekst": "Budowla staje się dostępna po zbadaniu technologii Budownictwo." }
     ],
     "techUnlock": "Budownictwo",
@@ -2145,8 +2145,8 @@
     "przyrostKosztu": 12,
     "utrzymanie": 2,
     "przyrostUtrzymania": 1,
-    "wymagania": "Wybudowana Studnia w tym mieście",
-    "uwagi": "KULT-BUD-01: +3 kultura baza, +1% konwersji; termy — zadowolenie, zdrowie; wymaga Studni i tech Medycyna.",
+    "wymagania": "Ukończone Studnia i Akwedukt w tym samym mieście.",
+    "uwagi": "Łaźnia publiczna wymaga ukończonej Studni ORAZ Akweduktu w tym samym mieście. Dodaje 4 do limitu ludności. Wymóg działa także dla starych zapisów; sama kolejka nie spełnia prerekwizytu.",
     "techUnlock": "Medycyna",
     "utrzymanie_surowce": { "ceramika": 2 },
     "koszt_surowce": {
@@ -2155,11 +2155,11 @@
       "cegla": 60
     },
     "historia": "Rzymskie termy publiczne były znacznie więcej niż miejscem higieny osobistej — stanowiły centra życia towarzyskiego, gdzie obywatele niezależnie od majątku spędzali długie godziny, przechodząc kolejno przez zimne, letnie i gorące baseny, korzystając z sal do ćwiczeń, bibliotek oraz ogrodów. Termy Karakalli w Rzymie, mogące jednocześnie pomieścić kilka tysięcy kąpiących się, wykorzystywały zaawansowany system hipokaustów — podłóg podgrzewanych gorącym powietrzem krążącym w podziemnych kanałach, technologię wymagającą stałej obsługi dbającej o piece. Wstęp do term był zazwyczaj bardzo tani lub darmowy, finansowany przez możnych patronów lub samo państwo, co czyniło je jedną z niewielu przestrzeni, gdzie senator i rzemieślnik dzielili tę samą przestrzeń publiczną. Podobną tradycję kąpieli publicznych rozwinęły osmańskie hammamy, łączące rzymskie dziedzictwo term z rytuałami czystości islamu, wciąż aktywnie działające w wielu miastach Bliskiego Wschodu. Upadek zachodniego Cesarstwa Rzymskiego i zerwanie sieci akweduktów doprowadziły do stopniowego zaniku wielkich term publicznych w średniowiecznej Europie na kolejne stulecia.",
-    "opis": "Łaźnia publiczna to budynek zdrowia poprawiający higienę i zadowolenie mieszkańców, wznoszony po wybudowaniu Studni.",
+    "opis": "Łaźnia publiczna poprawia higienę i zadowolenie oraz dodaje 4 do limitu ludności. Wymaga ukończonej Studni i Akweduktu w tym samym mieście.",
     "top3": [
       { "tytul": "Zadowolenie i kultura", "tekst": "Zwiększa zadowolenie mieszkańców oraz kulturę miasta." },
       { "tytul": "Niewielki dodatek żywności", "tekst": "Dodaje też niewielką ilość żywności dzięki lepszej higienie mieszkańców." },
-      { "tytul": "Wymaga Studni", "tekst": "Można ją wybudować dopiero po wybudowaniu Studni w tym mieście; odblokowana przez Medycynę." }
+      { "tytul": "Wymaga Studni", "tekst": "Wymaga pełnego łańcucha: Najpierw ukończ Studnię, potem Akwedukt; obydwa muszą stać w tym mieście. Technologia Medycyna pozostaje wymagana." }
     ]
   },
   {

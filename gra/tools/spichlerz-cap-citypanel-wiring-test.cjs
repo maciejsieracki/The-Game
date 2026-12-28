@@ -82,24 +82,23 @@ ok(/import\s*\{[^}]*\bcityHasSpichlerzBuilding\b[^}]*\}\s*from\s*['"][^'"]*build
 // boolean w cityPopulationCap(...) — kompilator TS tego nie łapie (oba to boolean).
 // ---------------------------------------------------------------------------
 
-// Wymóg 4: `const popCapAktualny = ...;` MUSI wołać cityPopulationCap(maAkwedukt,
-// maSpichlerz, params) w DOKŁADNIE tej kolejności argumentów.
-const popCapAktualnyMatch = fnBody.match(/const popCapAktualny = ([^\n]+);/);
-ok(!!popCapAktualnyMatch, 'znaleziono wiersz `const popCapAktualny = ...;` w computeView(...)');
-const popCapAktualnyExpr = popCapAktualnyMatch ? popCapAktualnyMatch[1] : '';
-// R-WEB-POPCAP-SPICHLERZ2-12-AKWEDUKT-20-Q1: dodane 4. i 5. argument (delta=0, maSpichlerzII) — kolejność dwóch pierwszych bez zmian.
-ok(/^cityPopulationCap\(maAkwedukt, maSpichlerz, params(, 0, maSpichlerzII)?\)$/.test(popCapAktualnyExpr),
-  `popCapAktualny wyliczane przez cityPopulationCap(maAkwedukt, maSpichlerz, params[, 0, maSpichlerzII]) — znaleziono: "${popCapAktualnyExpr}"`);
-
-// Wymóg 5: `const popCapBezAkweduktu = ...;` MUSI wołać cityPopulationCap(false,
-// maSpichlerz, params) — NIE stary martwy kod (params.akweduktProgLudnosci ani żaden
-// sztywny literal), bo to gubi Spichlerz II (regres runda 1/2: "Bez Akweduktu max 5"
-// mimo realnego capu 8).
-const popCapBezAkweduktuMatch = fnBody.match(/const popCapBezAkweduktu = ([^\n]+);/);
-ok(!!popCapBezAkweduktuMatch, 'znaleziono wiersz `const popCapBezAkweduktu = ...;` w computeView(...)');
-const popCapBezAkweduktuExpr = popCapBezAkweduktuMatch ? popCapBezAkweduktuMatch[1] : '';
-ok(/^cityPopulationCap\(false, maSpichlerz, params(, 0, maSpichlerzII)?\)$/.test(popCapBezAkweduktuExpr),
-  `popCapBezAkweduktu wyliczane przez cityPopulationCap(false, maSpichlerz, params[, 0, maSpichlerzII]) — znaleziono: "${popCapBezAkweduktuExpr}"`);
+// Wymóg 4/5: bieżący helper przyjmuje kompletny zestaw budynków i civKey, a wynik
+// zawiera wszystkie cztery wyświetlane warianty. Chronimy wejście i mapowanie wyjścia
+// w computeView, żeby Spichlerz II, studnia/łaźnia i bonus cywilizacji nie zniknęły.
+const displayCallMatch = fnBody.match(/const popCapDisplay = cityPopulationCapDisplay\(\{([\s\S]*?)\}, params\);/);
+ok(!!displayCallMatch, 'znaleziono wywołanie cityPopulationCapDisplay(...) w computeView(...)');
+const displayInput = displayCallMatch ? displayCallMatch[1] : '';
+for (const flag of ['maAkwedukt', 'maSpichlerz', 'maSpichlerzII', 'maStudnia', 'maLaznia', 'civKey: rawCivKeyForGrowth']) {
+  ok(displayInput.includes(flag),
+    `cityPopulationCapDisplay przekazuje ${flag}`);
+}
+const displayMapMatch = fnBody.match(/const \{([^}]+)\} = popCapDisplay;/);
+ok(!!displayMapMatch, 'wynik popCapDisplay zostaje mapowany do widoku miasta');
+const displayMap = displayMapMatch ? displayMapMatch[1] : '';
+for (const field of ['popCapBezAkweduktu', 'popCapSpichlerz', 'popCapZAkweduktem', 'popCapAktualny']) {
+  ok(displayMap.includes(field), `popCapDisplay mapuje ${field}`);
+  ok(fnBody.slice(fnBody.indexOf('return {')).includes(field), `computeView zwraca ${field}`);
+}
 
 // ---------------------------------------------------------------------------
 // Kontrola przytomności: helper w building-resource-gate.ts faktycznie sprawdza OBA id

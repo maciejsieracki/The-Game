@@ -386,8 +386,8 @@ export function growthPercentWithOrderMultiplier(
  *
  * `maSpichlerz` = R-SPICHLERZ-CAP-LUDNOSCI-ETAP (2026-08-09): sam fakt posiadania Spichlerza
  * (I lub II), niezależnie od Akweduktu — środkowy stopień drabinki capu (cap=8 zamiast 5);
- * `maSpichlerzII` (R-WEB-POPCAP-SPICHLERZ2-12-AKWEDUKT-20-Q1) podnosi go do spichlerzIIProgLudnosci (12);
- * Akwedukt = akweduktMaxLudnosci (20) niezależnie od Spichlerza.
+ * Standard limit is additive: 5 base, +3 Granary I, +7 Granary II replacement, +4 Well,
+ * +4 Aqueduct in a Well chain, and +4 Public Bath in a Well→Aqueduct chain.
  */
 export function applyFractionalGrowthV85(
   city: Pick<City, 'population' | 'wzrostUlamkowy'>,
@@ -399,6 +399,8 @@ export function applyFractionalGrowthV85(
   maSpichlerz: boolean = false,
   populationCapDelta: number = 0,
   maSpichlerzII: boolean = false,
+  maStudnia: boolean = false,
+  maLaznia: boolean = false,
 ): FractionalGrowthResult {
   let pop = city.population;
   let frac = city.wzrostUlamkowy ?? 0;
@@ -406,7 +408,9 @@ export function applyFractionalGrowthV85(
   let ubytek = false;
 
   if (fed && growthPct !== 0 && pop > 0) {
-    const popCap = cityPopulationCap(maAkwedukt, maSpichlerz, econParams, populationCapDelta, maSpichlerzII);
+    const popCap = cityPopulationCap(
+      maAkwedukt, maSpichlerz, econParams, populationCapDelta, maSpichlerzII, maStudnia, maLaznia,
+    );
     if (growthPct > 0 && pop < popCap) {
       frac += pop * growthPct / 100;
       while (frac >= 1 && pop < popCap) {
@@ -681,6 +685,8 @@ export function applyPostCentralPopulationGrowth(opts: PostCentralGrowthOpts): v
         maSpichlerzBuilding,
         populationMatrix.populationCapDelta,
         builtIds.includes('spichlerz_ii'),
+        builtIds.includes('studnia'),
+        builtIds.includes('laznia_publiczna'),
       );
       city.population = growth.nowaLudnosc;
       city.wzrostUlamkowy = growth.wzrostUlamkowy;

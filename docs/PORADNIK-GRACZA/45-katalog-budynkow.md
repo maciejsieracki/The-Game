@@ -56,6 +56,12 @@ Brak materiału w magazynie blokuje wejście do kolejki — karta budynku pokazu
 
 ---
 
+## Limit ludności miasta
+
+Każde miasto zaczyna z limitem **5**. Ukończone budynki dodają limit w tym samym mieście: Spichlerz I **+3**, Studnia **+4**, Spichlerz Królewski zastępuje I i daje **+7 łącznie**, Akwedukt **+4** po Studni, a Łaźnia publiczna **+4** po Studni i Akwedukcie. Obie ścieżki są niezależne, więc pełny komplet daje standardowo **24** (przed korektą cywilizacji). Sam wpis w kolejce nie odblokowuje następnego budynku. Po wczytaniu starego zapisu zachowuje się ludność i postęp budowy; dalszy wzrost staje na nowym limicie bez usuwania mieszkańców.
+
+Przykład kolejności: **5 → 8 → 12 → 16 → 20 → 24** (Spichlerz I, Studnia, Spichlerz Królewski, Akwedukt, Łaźnia).
+
 ### Stolarnia
 
 **Stolarnia** (Produkcja) odblokowuje się w epoce **Kamień** po technologii **Obróbka drewna**. Pierwsze wzniesienie kosztuje **20** pracy; każdy kolejny poziom +**10**. Utrzymanie: **1** ¤ na turę (rosnie o **0** per poziom).
@@ -132,7 +138,7 @@ Utrzymanie **2** ¤/t × **10** tur = **20** ¤ — uwzględnij w bilansie skarb
 
 ### Spichlerz
 
-**Spichlerz** (Zywnosc) odblokowuje się w epoce **Kamień** po technologii **Garncarstwo**. Pierwsze wzniesienie kosztuje **20** pracy; każdy kolejny poziom +**8**. Utrzymanie: **1** ¤ na turę (rosnie o **0** per poziom). Zużycie ceramiki ze skarbca państwa: **10** na turę (Spichlerz Królewski: **20**); brak ceramiki → brak bonusu ludności.
+**Spichlerz** (Zywnosc) odblokowuje się w epoce **Kamień** po technologii **Garncarstwo**. Pierwsze wzniesienie kosztuje **20** pracy; każdy kolejny poziom +**8**. Utrzymanie: **1** ¤ na turę (rosnie o **0** per poziom). Zużycie ceramiki ze skarbca państwa: **10** na turę (Spichlerz Królewski: **20**); ceramika wpływa na dodatkową żywność i koszt racji, nie na strukturalny limit ludności.
 
 Na poziomie 1 daje: **+2 żywność**. Każdy kolejny poziom dodaje: **+1 żywność**.
 **Wymagania:** brak.
@@ -179,9 +185,7 @@ Utrzymanie **1** ¤/t × **10** tur = **10** ¤ — uwzględnij w bilansie skarb
 
 **Studnia** (Zdrowie) odblokowuje się w epoce **Kamień** po technologii **Gospodarka wodna**. Pierwsze wzniesienie kosztuje **15** pracy; każdy kolejny poziom +**5**. Utrzymanie: **1** ¤ na turę (rosnie o **0** per poziom).
 
-Na poziomie 1 daje: **+1 szczęście**. Każdy kolejny poziom dodaje: **+1 szczęście**.
-**Wymagania:** brak.
-**Uwaga:** Studnia miejska — dostęp do czystej wody (+Zdrowie proxy). Osobno: Łaźnia publiczna (termy rzymskie, epoka Żelaza).
+Na poziomie 1 daje: **+1 szczęście**. Każdy kolejny poziom dodaje: **+1 szczęście**. Studnia dodaje też **+4** do limitu ludności i otwiera drogę do Akweduktu w tym samym mieście. Łaźnia wymaga ukończonej Studni i Akweduktu.
 
 
 ### Przykład liczbowy
@@ -388,8 +392,7 @@ Utrzymanie **3** ¤/t × **10** tur = **30** ¤ — uwzględnij w bilansie skarb
 **Łaźnia publiczna** (Zdrowie) odblokowuje się w epoce **Żelazo** po technologii **Medycyna**. Pierwsze wzniesienie kosztuje **50** pracy; każdy kolejny poziom +**12**. Utrzymanie: **2** ¤ na turę (rosnie o **1** per poziom).
 
 Na poziomie 1 daje: **+1 żywność, +1 kultura, +3 szczęście**. Każdy kolejny poziom dodaje: **+1 żywność, +1 szczęście**.
-**Wymagania:** wymaga Studnia.
-**Uwaga:** Termy rzymskie — zadowolenie, kultura, zdrowie; wymaga Studni i tech Medycyna.
+**Wymagania:** ukończone Studnia i Akwedukt w tym samym mieście; technologia Medycyna pozostaje wymagana. Łaźnia dodaje **+4** do limitu ludności po ukończeniu całego łańcucha wodnego.
 
 
 ### Przykład liczbowy

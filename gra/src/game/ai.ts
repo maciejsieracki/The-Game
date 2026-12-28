@@ -19,6 +19,7 @@ import type { Hex }     from '../types/hex';
 import { Nakladka }     from '../types/hex';
 import type { GameData, BuildingDef } from '../data/loader';
 import aiParamsRaw from '../../data/ai-params.json';
+import { cityPopulationCap, resolvePopulationCapMatrixDelta } from './economy';
 import type { RuntimeUnit } from '../units/setup';
 import { isWarAllInCapitalEnabled, planWarAllInCapital, type WarAllInContext } from './warAllInCapital';
 import {
@@ -120,7 +121,7 @@ import {
 import { workedHexCoordsForCity } from './turn-economy';
 import { buildingStockCost, unitStockCost } from './building-stock-cost';
 import { CITY_BUILDING_PREREQ, cityBuildingPrereqMet } from './building-resource-gate';
-import { isBuildingSupersededByUpgrade, newestAvailableSameTypeUnit } from './production';
+import { cityBuildingPrereqsMet, newestAvailableSameTypeUnit } from './production';
 import {
   armyClassOfUnit, countArmyClasses, loadArmyCompositionTarget, planCompositionRecruitChain,
   type CompositionUnitDef,
@@ -1742,9 +1743,7 @@ function collectAvailableBuildingCandidates(
     // co availableProduction dla gracza), nie osobną listę id w ai.ts. Działa
     // NIEZALEŻNIE od opts.isProductionAllowed (main.ts i tak sprawdza to samo --
     // tu tylko zapewnia poprawność, gdy callback nieobecny, np. w testach).
-    if (!cityBuildingPrereqMet(CITY_BUILDING_PREREQ[b.id], built, data.buildings, isBuildingSupersededByUpgrade)) {
-      continue;
-    }
+    if (!cityBuildingPrereqsMet(b.id, built, data.buildings)) continue;
     if (opts.isProductionAllowed && opts.isProductionAllowed(cityId, b.id) === false) continue;
     out.push({ id: b.id, score: buildingGroupCandidateScore(b, scoreCtx) });
   }
@@ -1867,16 +1866,13 @@ const AI_MAJOR_GRANARY_PRIORITY_BONUS_WEAK = 8;
  * i dowód w tabeli symulacji 400 tur w raporcie).
  */
 const AI_MAJOR_GRANARY_PRIORITY_BONUS_STRONG = 110;
-/** Sufit populacji BEZ Spichlerza/Akweduktu, wg trudności -- `economy.ts` `cityPopulationCap`, `econ-params.json` `akwedukt_prog_ludnosci` (easy=6/normal=5/hard=4). Wzorzec identyczny z `CS_EARLY_GARRISON_TARGET`. */
-const AI_POP_CAP_NO_GRANARY_BY_DIFFICULTY: Record<DifficultyLevel, number> = {
-  easy: 6,
-  normal: 5,
-  hard: 4,
+/** AI reads the same additive cap helper as player growth, including the owner's Matrix delta. */
+const AI_POP_CAP_COMPAT_PARAMS = {
+  akweduktProgLudnosci: 5,
+  spichlerzProgLudnosci: 8,
+  spichlerzIIProgLudnosci: 12,
+  akweduktMaxLudnosci: 20,
 };
-/** Sufit populacji ZE Spichlerzem/Spichlerzem II, BEZ Akweduktu -- `economy.ts` `cityPopulationCap`, `econ-params.json` `spichlerz_prog_ludnosci` -- PŁASKIE 8 na wszystkich trudnościach (nie skaluje się, w przeciwieństwie do `akwedukt_prog_ludnosci`). */
-const AI_POP_CAP_WITH_GRANARY_I = 8;
-/** Sufit populacji ze Spichlerzem II, BEZ Akweduktu -- `economy.ts` `cityPopulationCap`, `econ-params.json` `spichlerz_ii_prog_ludnosci` -- PŁASKIE 12 (R-WEB-POPCAP-SPICHLERZ2-12-AKWEDUKT-20-Q1, 2026-11-04). */
-const AI_POP_CAP_WITH_GRANARY_II = 12;
 
 /**
  * Czy i jak mocno miasto POTRZEBUJE Spichlerza/Spichlerza II TERAZ (zadania 1-2
@@ -1889,15 +1885,18 @@ function granaryPriorityBonus(
   city: AICity,
   built: readonly string[],
   menuDifficulty: DifficultyLevel | undefined,
+  civType?: string,
 ): number {
-  if (built.includes('akwedukt')) return 0;
-  const hasGranaryII = built.includes('spichlerz_ii');
-  const hasGranaryI = built.includes('spichlerz');
-  const capNow = hasGranaryII
-    ? AI_POP_CAP_WITH_GRANARY_II
-    : hasGranaryI
-      ? AI_POP_CAP_WITH_GRANARY_I
-      : AI_POP_CAP_NO_GRANARY_BY_DIFFICULTY[menuDifficulty ?? 'normal'];
+  void menuDifficulty;
+  const capNow = cityPopulationCap(
+    built.includes('akwedukt'),
+    built.includes('spichlerz') || built.includes('spichlerz_ii'),
+    AI_POP_CAP_COMPAT_PARAMS,
+    resolvePopulationCapMatrixDelta(civType),
+    built.includes('spichlerz_ii'),
+    built.includes('studnia'),
+    built.includes('laznia_publiczna'),
+  );
   return city.population >= capNow
     ? AI_MAJOR_GRANARY_PRIORITY_BONUS_STRONG
     : AI_MAJOR_GRANARY_PRIORITY_BONUS_WEAK;
@@ -2361,7 +2360,7 @@ export function chooseCityProduction(
   // a kryterium 5 tej rundy (miasta-państwa nietknięte) zabrania dowolnej zmiany
   // tamtej gałęzi.
   if (!opts.defensiveCopy) {
-    const granaryBonus = granaryPriorityBonus(city, built, opts.menuDifficulty);
+    const granaryBonus = granaryPriorityBonus(city, built, opts.menuDifficulty, opts.civType);
     const spichlerzIdx = buildingCandidates.findIndex(c => c.id === 'spichlerz');
     if (spichlerzIdx >= 0) buildingCandidates[spichlerzIdx]!.score += granaryBonus;
     const spichlerzIiIdx = buildingCandidates.findIndex(c => c.id === 'spichlerz_ii');

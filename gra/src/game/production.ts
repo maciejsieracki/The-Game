@@ -66,6 +66,8 @@ import { civMatrixParam, loadCivMatrix } from './civ-matrix';
 import { unitManpowerCostForType, tryDeductUnitSpawnCosts, cityManpowerCurrent } from './manpower';
 import {
   CITY_BUILDING_PREREQ,
+  CITY_BUILDING_PREREQ_ALL,
+  cityBuildingPrereqsAllMet,
   cityBuildingPrereqMet,
   WATER_ACCESS_BUILDING_IDS,
   buildingResourceGateMet,
@@ -133,6 +135,8 @@ export type ProductionItem = {
   id: string;
   nazwa: string;
   koszt: number;
+  /** MP actually deducted when this paid recruitment item was enqueued. Missing on legacy saves. */
+  manpowerCostPaid?: number;
   postep?: number;
   /** Already-completed legacy Work unit deferred only because its city stack was full. */
   completedStackDeferred?: boolean;
@@ -892,6 +896,17 @@ export function isBuildingSupersededByUpgrade(
   return skipChainHigherIds(buildingId, buildings).some(id => builtIds.includes(id));
 }
 
+/** Jedna reguła ukończonych prerekwizytów dla gracza, AI, katalogu i starych kolejek. */
+export function cityBuildingPrereqsMet(
+  buildingId: string,
+  builtIds: readonly string[],
+  buildings: readonly UpgradeChainNode[],
+): boolean {
+  return cityBuildingPrereqMet(
+    CITY_BUILDING_PREREQ[buildingId], builtIds, buildings, isBuildingSupersededByUpgrade,
+  ) && cityBuildingPrereqsAllMet(CITY_BUILDING_PREREQ_ALL[buildingId], builtIds);
+}
+
 /**
  * Fortyfikacje: w mieście i w kolejce najwyżej JEDEN etap łańcucha (Palisada -> Mury kamienne ->
  * Mury ceglane, relacja `upgradeFrom` + `upgradeSkip`). Blokada w obie strony:
@@ -1182,9 +1197,7 @@ export function availableProduction(
     // dozwolonych id-ów (CITY_BUILDING_PREREQ może być tablicą), plus dawny fallback
     // "upgrade prerekwizytu" (`isBuildingSupersededByUpgrade`) dla par, które nadal są
     // w łańcuchu — inaczej upgrade/rozdzielenie odbierałoby miastu już zdobyte prawo budowy.
-    if (!cityBuildingPrereqMet(CITY_BUILDING_PREREQ[b.id], builtList, data.buildings, isBuildingSupersededByUpgrade)) {
-      continue;
-    }
+    if (!cityBuildingPrereqsMet(b.id, builtList, data.buildings)) continue;
     // TEMAT 8 Q2: Port/Port wielki wymagają wybrzeża LUB rzeki w zasięgu TEGO miasta.
     if (WATER_ACCESS_BUILDING_IDS.has(b.id) && !ctx.cityHasCoastOrRiver) {
       continue;
@@ -2735,9 +2748,7 @@ export function eraBuildingCatalog(
     // zadnego komunikatu (ani na liscie "Dostepne", ani w "Jeszcze zablokowane", bo ta druga
     // sekcja pokazuje tylko status==='locked'). Ta sama luka istniala juz wczesniej dla
     // warsztat_oblezniczy/laznia_publiczna -- naprawiona tu raz dla wszystkich wpisow mapy.
-    const prereqOk = cityBuildingPrereqMet(
-      CITY_BUILDING_PREREQ[b.id], builtList, data.buildings, isBuildingSupersededByUpgrade,
-    );
+    const prereqOk = cityBuildingPrereqsMet(b.id, builtList, data.buildings);
     // Koszt surowcowy = magazyn państwa (koszt_surowce) + bramka etykiety (DEPOSIT_LINKED = stock).
     const stockCost = buildingStockCost(b);
     const resourceOk = canAffordBuildingStock(ctx.empireResourceStock, stockCost)

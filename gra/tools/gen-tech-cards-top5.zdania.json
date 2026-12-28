@@ -20,7 +20,7 @@
   },
   "Garncarstwo": {
     "top5": [
-      { "z": "Top1_GLOWNA", "tytul": "Spichlerz: domyślny limit ludności miasta 5 → 8", "powodTytulu": "Zachowanie tytułu z już wydanego JSON Garncarstwa.", "zdanie": "Sam Spichlerz podnosi domyślny limit ludności z 5 do 8 w mieście bez Akweduktu, także bez Ceramiki na utrzymanie." },
+      { "z": "Top1_GLOWNA", "tytul": "Spichlerz: domyślny limit ludności miasta 5 → 8", "powodTytulu": "Zachowanie tytułu z już wydanego JSON Garncarstwa.", "zdanie": "Spichlerz I dodaje +3 do bazowego limitu 5; Spichlerz Królewski zastępuje go premią +7 łącznie. Ceramika nie wpływa na strukturalny limit ludności." },
       { "z": "Top2", "zdanie": "Ulepszenie na złożu gliny; glina idzie na ceramikę i cegłę." },
       { "z": "Top3", "zdanie": "Przerabia Glinę i Drewno na Ceramikę; Spichlerz I zużywa jej 10 na turę, a Królewski 20, by zapewnić premie, a nie podtrzymywać limit ludności." },
       { "z": "Top4", "zdanie": "Cegielnia jest dostępna od epoki Brązu; cegła jest potrzebna m.in. do zbadania Pisma." },
@@ -93,7 +93,7 @@
       { "z": "Top1_GLOWNA", "zdanie": "Ulepszenie pola leżącego przy rzece — miasto rośnie szybciej." },
       { "z": "Top2", "zdanie": "Miasto dostaje czystą wodę: zdrowie rośnie, a kara za brak wody znika." },
       { "z": "Top3", "zdanie": "Bez co najmniej jednej Studni w państwie nie zbadasz Medycyny (Łaźnia publiczna)." },
-      { "z": "Top4", "zdanie": "Akwedukt (limit ludności 20) i Łaźnia publiczna stawiasz w mieście ze Studnią." },
+      { "z": "Top4", "zdanie": "Studnia dodaje +4; Akwedukt dodaje kolejne +4 po Studni, a Łaźnia +4 po ukończeniu Studni i Akweduktu w tym samym mieście." },
       { "z": "Top5", "zdanie": "Zadowolenie rośnie z każdym poziomem Studni." }
     ]
   },

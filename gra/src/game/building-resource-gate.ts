@@ -125,6 +125,19 @@ export const CITY_BUILDING_PREREQ: Readonly<Record<string, string | readonly str
   akwedukt: 'studnia',
 };
 
+/** All-of same-city completed-building prerequisites, separate from OR alternatives above. */
+export const CITY_BUILDING_PREREQ_ALL: Readonly<Record<string, readonly string[]>> = {
+  // Public Bath requires the complete Well → Aqueduct chain, including legacy city states.
+  laznia_publiczna: ['studnia', 'akwedukt'],
+};
+
+export function cityBuildingPrereqsAllMet(
+  prereqs: readonly string[] | undefined,
+  builtList: readonly string[],
+): boolean {
+  return !prereqs || prereqs.every(id => builtList.includes(id));
+}
+
 /**
  * Czy `builtList` (budynki TEGO miasta) spełnia prerekwizyt `prereq` — dowolny z jego id-ów
  * jest wystarczający (semantyka OR), z akceptacją dawnego mechanizmu "upgrade prerekwizytu"

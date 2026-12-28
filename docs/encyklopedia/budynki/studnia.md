@@ -22,13 +22,13 @@
 ## Wiki‑M
 
 ### Co robi
-Studnia wzmacnia miasto w kategorii **Zdrowie**. Poziom 1: **+1 pkt szczęścia** (+1 na poziom). Maksymalnie **10** poziomów — każdy kosztuje więcej pracy (+**5** od poprzedniego), ale daje większy przyrost.
+Studnia wzmacnia miasto w kategorii **Zdrowie** i dodaje **+4** do limitu ludności miasta. Poziom 1: **+1 pkt szczęścia** (+1 na poziom). Maksymalnie **10** poziomów — każdy kosztuje więcej pracy (+**5** od poprzedniego), ale daje większy przyrost.
 ### Koszty
 - **Budowa poz. 1:** 15 pracy
 - **Każdy kolejny poziom:** +5 pracy
 - **Utrzymanie:** 1 ¤/turę
 - Technologia **Gospodarka wodna**.
-- **Uwaga:** Studnia miejska — dostęp do czystej wody (+Zdrowie proxy). Osobno: Łaźnia publiczna (termy rzymskie, epoka Żelaza).
+- Dodaje **+4** do limitu ludności miasta. Otwiera drogę do Akweduktu w tym samym mieście; Łaźnia wymaga ukończonej Studni i Akweduktu.
 ### Strategia gracza
 Buduj **przed** przekroczeniem progu zagęszczenia (pop > 4) lub po podboju obcego miasta — szczęście podnosi też **porządek**.
 ### Typowe błędy

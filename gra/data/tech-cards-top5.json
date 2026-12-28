@@ -263,7 +263,7 @@
       {
         "tytul": "Spichlerz: domyślny limit ludności miasta 5 → 8",
         "liczba": "5 → 8",
-        "zdanie": "Sam Spichlerz podnosi domyślny limit ludności z 5 do 8 w mieście bez Akweduktu, także bez Ceramiki na utrzymanie.",
+        "zdanie": "Spichlerz I dodaje +3 do bazowego limitu 5; Spichlerz Królewski zastępuje go premią +7 łącznie. Ceramika nie wpływa na strukturalny limit ludności.",
         "dowod": "gra/data/econ-params.json:24; gra/data/econ-params.json:31; gra/src/game/economy.ts:1053; gra/data/buildings.json:458"
       },
       {
@@ -418,8 +418,8 @@
         "dowod": "gra/data/tech.json:421; gra/src/game/research.ts:180"
       },
       {
-        "tytul": "Studnia jest warunkiem Akweduktu (limit 20) i Łaźni",
-        "zdanie": "Akwedukt (limit ludności 20) i Łaźnia publiczna stawiasz w mieście ze Studnią.",
+        "tytul": "Studnia otwiera łańcuch wodny limitu ludności",
+        "zdanie": "Studnia dodaje +4; Akwedukt dodaje kolejne +4 po Studni, a Łaźnia +4 po ukończeniu Studni i Akweduktu w tym samym mieście.",
         "dowod": "gra/data/buildings.json:853; gra/data/buildings.json:2034; gra/data/econ-params.json:45"
       },
       {
@@ -604,9 +604,9 @@
         "dowod": "gra/data/econ-params.json:320; gra/src/game/economy.ts:979-982"
       },
       {
-        "tytul": "Spichlerz Królewski: limit ludności 8 → 12",
-        "liczba": "8 → 12",
-        "zdanie": "Rozbudowa Spichlerza pozwala miastu urosnąć do 12 mieszkańców.",
+        "tytul": "Spichlerz Królewski: +7 łącznie do limitu",
+        "liczba": "+7",
+        "zdanie": "Spichlerz Królewski zastępuje Spichlerz I; jego premia limitu wynosi +7 łącznie.",
         "dowod": "gra/data/econ-params.json:38; gra/src/game/economy.ts:1053; gra/data/buildings.json:505"
       },
       {
@@ -633,7 +633,7 @@
       },
       {
         "czynnosc": "Rozbuduj Spichlerz do Spichlerza Królewskiego",
-        "korzysc": "podnieść limit ludności miasta z 8 do 12"
+        "korzysc": "dodać +7 łącznie do bazowego limitu ludności miasta"
       },
       {
         "czynnosc": "Wybierz kolejne badanie",
@@ -883,9 +883,9 @@
   "Budownictwo": {
     "top5": [
       {
-        "tytul": "Akwedukt: limit ludności miasta do 20",
-        "liczba": "do 20",
-        "zdanie": "Miasto ze Studnią i Akweduktem może urosnąć aż do 20 mieszkańców.",
+        "tytul": "Akwedukt: +4 do limitu po Studni",
+        "liczba": "+4",
+        "zdanie": "Ukończony Akwedukt dodaje +4 do limitu; Łaźnia wymaga Studni i Akweduktu w tym samym mieście.",
         "dowod": "gra/data/econ-params.json:45; gra/src/game/economy.ts:1053; gra/data/buildings.json:853"
       },
       {
@@ -1236,9 +1236,9 @@
   "Medycyna": {
     "top5": [
       {
-        "tytul": "Łaźnia publiczna: +5 zdrowia miasta",
+        "tytul": "Łaźnia publiczna: +4 do limitu po łańcuchu wodnym",
         "liczba": "+5",
-        "zdanie": "Stawiasz ją w mieście ze Studnią — mieszkańcy są zdrowsi.",
+        "zdanie": "Wymaga ukończonych Studni i Akweduktu w tym samym mieście; dodaje +4 do limitu ludności. Medycyna pozostaje wymagana.",
         "dowod": "gra/data/society-params.json:31; gra/src/game/turn-economy.ts:486"
       },
       {
@@ -1250,7 +1250,7 @@
     ],
     "cmz": [
       {
-        "czynnosc": "Zbuduj Łaźnię publiczną (obok Studni)",
+        "czynnosc": "Zbuduj Łaźnię po ukończeniu Studni i Akweduktu",
         "korzysc": "podnieść zdrowie miasta o 5"
       }
     ],

@@ -80,7 +80,7 @@ import {
   type TerritoryResourceKey,
 } from './terrain-improvements';
 import { applyCivMatrixParam, civMatrixParam } from './civ-matrix';
-import { cityManpowerMax, refreshManpowerAfterPopChange, tickManpowerRegen, civManpowerMults, civManpowerMatrixMults, loadManpowerRegenParams, tickManpowerUnitReplenishment, type ManpowerHealUnit } from './manpower';
+import { cityManpowerMax, refreshManpowerAfterPopChange, tickManpowerRegen, civManpowerMults, civManpowerMatrixMults, loadManpowerRegenParams, tickManpowerUnitReplenishment, clampEmpireManpowerAvailable, type ManpowerHealUnit } from './manpower';
 import {
   loadStorageParams,
   foodStorageCapacity,
@@ -1079,7 +1079,7 @@ export function toEconomyCity(
   params: EconParams,
   isCapital: boolean,
   zdrowie: number = 0,
-  buildings: { maSpichlerz?: boolean; maSpichlerzII?: boolean; maAkwedukt?: boolean } = {},
+  buildings: { maSpichlerz?: boolean; maSpichlerzII?: boolean; maStudnia?: boolean; maAkwedukt?: boolean; maLaznia?: boolean } = {},
   ownerDefaultPodzial?: CityPodzialHandlu,
   ownerDefaultPodzialPracy?: CityPodzialPracy,
   ownerCivKey?: string | null,
@@ -1100,7 +1100,9 @@ export function toEconomyCity(
     czyStolica:      isCapital,
   maSpichlerz:     buildings.maSpichlerz ?? false,
   maSpichlerzII:   buildings.maSpichlerzII ?? false,
+  maStudnia:       buildings.maStudnia ?? false,
   maAkwedukt:      buildings.maAkwedukt ?? false,
+  maLaznia:        buildings.maLaznia ?? false,
     magazynZywnosci: readCityFoodBufferFromCity(city),
     specjalisci:     [],
     kolejkaProdukcji: [],
@@ -2313,7 +2315,11 @@ export function previewCityEconomy(
     const ownerCivKey = ownerCivByOwnerId.get(city.ownerId);
     const econCity = toEconomyCity(
       city, params, isCapital, zdrowie,
-      { maSpichlerz, maSpichlerzII, maAkwedukt },
+      {
+        maSpichlerz, maSpichlerzII, maAkwedukt,
+        maStudnia: builtIds.includes('studnia'),
+        maLaznia: builtIds.includes('laznia_publiczna'),
+      },
       ownerDefaultPodzial,
       ownerDefaultPodzialPracy,
       ownerCivKey,
@@ -2699,6 +2705,8 @@ export function advanceCityEconomy(
     kosztJednostekPace?: KosztJednostekPace;
     /** Human-controlled owners (hotseat included) for the difficulty-only growth bonus. */
     humanOwnerIds?: readonly number[];
+    /** Live + already-paid queue reservations from the canonical roster. */
+    manpowerOccupiedByOwner?: ReadonlyMap<number, number>;
   },
 ): EconomyTickResult {
   // R-WEB-CITYSTATE-NEUTRAL-GROWTH-PREVIEW-Q1: wynik perCity.wzrostProcent = ścieżka rzeczywistego wzrostu
@@ -2964,6 +2972,27 @@ export function advanceCityEconomy(
   );
   if (options?.productionForecastOnly === true) return result;
 
+  // Shared owner-wide free room is allocated once across cities, preventing each
+  // city from independently regenerating into a roster/queue reservation.
+  const manpowerRegenRoomByOwner = new Map<number, number>();
+  for (const ownerId of new Set(cities.map(c => c.ownerId))) {
+    const ownerCities = cities.filter(c => c.ownerId === ownerId);
+    const era = resolveOwnerEra ? resolveOwnerEra(ownerId) : legacyEraForOwner(ownerId, playerEra);
+    const civKey = ownerCivByOwnerId.get(ownerId);
+    const ownerBonusy = civKey ? civBonusyForCivKey(civKey, data.civs) : [];
+    const mults = civManpowerMatrixMults(civKey, undefined, civManpowerMults(ownerBonusy));
+    const maximum = ownerCities.reduce((sum, city) => sum + cityManpowerMax(city.population, era, mults.maxMult), 0);
+    const occupied = options?.manpowerOccupiedByOwner?.get(ownerId) ?? 0;
+    clampEmpireManpowerAvailable(cities, ownerId, era, occupied, mults.maxMult);
+    const available = ownerCities.reduce((sum, city) => {
+      const max = cityManpowerMax(city.population, era, mults.maxMult);
+      const value = city.manpower;
+      return sum + (value === undefined || !Number.isFinite(value)
+        ? max : Math.max(0, Math.min(max, Math.floor(value))));
+    }, 0);
+    manpowerRegenRoomByOwner.set(ownerId, Math.max(0, maximum - available - occupied));
+  }
+
   const garncarniaSurplusZadowolenieByOwner = computeGarncarniaSurplusZadowolenieByOwner(
     cities, builtByCity, true, spichlerzDrainParams,
   );
@@ -3006,7 +3035,11 @@ export function advanceCityEconomy(
     const ownerCivKey = ownerCivByOwnerId.get(city.ownerId);
     const econCity = toEconomyCity(
       city, params, isCapital, zdrowie,
-      { maSpichlerz, maSpichlerzII, maAkwedukt },
+      {
+        maSpichlerz, maSpichlerzII, maAkwedukt,
+        maStudnia: builtIds.includes('studnia'),
+        maLaznia: builtIds.includes('laznia_publiczna'),
+      },
       ownerDefaultPodzial,
       ownerDefaultPodzialPracy,
       ownerCivKey,
@@ -3237,13 +3270,18 @@ export function advanceCityEconomy(
     if (city.manpower === undefined) {
       city.manpower = cityManpowerMax(city.population, ownerEpoka, mpMults.maxMult);
     }
+    const availableBeforeRegen = city.manpower;
     city.manpower = tickManpowerRegen(
       city,
       ownerEpoka,
       loadManpowerRegenParams(),
       mpMults.regenMult,
       mpMults.maxMult,
+      manpowerRegenRoomByOwner.get(city.ownerId) ?? Number.POSITIVE_INFINITY,
     );
+    manpowerRegenRoomByOwner.set(city.ownerId, Math.max(0,
+      (manpowerRegenRoomByOwner.get(city.ownerId) ?? 0)
+        - Math.max(0, city.manpower - (availableBeforeRegen ?? 0))));
 
     magazynPoTurze = city.wzrostUlamkowy ?? 0;
 
@@ -3401,6 +3439,17 @@ export function advanceCityEconomy(
   }
 
   if (manpowerHeal) {
+    const manpowerHealCapByOwner = new Map<number, number>();
+    for (const ownerId of new Set(manpowerHeal.units.map(u => u.ownerId))) {
+      const era = resolveOwnerEra?.(ownerId) ?? (ownerId === 0 ? playerEra : 1);
+      const civKey = ownerCivByOwnerId.get(ownerId);
+      const ownerBonusy = civKey ? civBonusyForCivKey(civKey, data.civs) : [];
+      const mults = civManpowerMatrixMults(civKey, undefined, civManpowerMults(ownerBonusy));
+      const maximum = cities.filter(c => c.ownerId === ownerId)
+        .reduce((sum, city) => sum + cityManpowerMax(city.population, era, mults.maxMult), 0);
+      const occupied = options?.manpowerOccupiedByOwner?.get(ownerId) ?? 0;
+      manpowerHealCapByOwner.set(ownerId, Math.max(0, maximum - occupied));
+    }
     tickManpowerUnitReplenishment(
       cities,
       manpowerHeal.units,
@@ -3422,6 +3471,7 @@ export function advanceCityEconomy(
           mp_koszt_jednostki_proc: civMatrixParam(key, 'mp_koszt_jednostki_proc'),
         };
       },
+      manpowerHealCapByOwner,
     );
   }
 

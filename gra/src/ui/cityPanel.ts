@@ -119,6 +119,7 @@ import {
 import { RIVER_ONLY_BUILDING_IDS, effectivePracaRouting } from '../game/production';
 import {
   CITY_BUILDING_PREREQ,
+  CITY_BUILDING_PREREQ_ALL,
   cityBuildingPrereqMet,
   WATER_ACCESS_BUILDING_IDS,
   buildingRequiredActiveLabels,
@@ -280,7 +281,7 @@ import {
 } from './orderPanel';
 import {
   cityYieldPerTurn,
-  cityPopulationCap,
+  cityPopulationCapDisplay,
   sumBuildingHappinessFromBuiltIds,
   cityBuildingEntriesFromBuiltIds,
   civEconomyYieldMultipliers,
@@ -451,6 +452,8 @@ export interface CityPanelConfig {
   getManpowerSnapshot?: (cityId: string) => CityManpowerSnapshot | null;
   /** Suma rekrutów (Manpower) imperium — werb jednostki zużywa tę pulę. */
   getEmpireRekruciTotal?: (ownerId: number) => number;
+  /** Blokuje rekrutacje z dodatnim kosztem Manpower przy owner-wide over-limit. */
+  isEmpireManpowerOverLimit?: (ownerId: number) => boolean;
   getEmpireFoodTick?: (ownerId: number) => EmpireFoodTick | null;
   /** PYTANIE-85 — gracz wybiera rację 1|2|3 w panelu miasta. */
   onCityRationChange?: (cityId: string, poziomRacji: PoziomRacji) => void;
@@ -612,7 +615,9 @@ export interface CityPanelConfig {
   } | null;
   onPurchaseGeneral?: (cityId: string, itemId: string, koszt: number, origin?: RecruitOrigin) => boolean | void;
   /** B11-A: anulowanie opłaconej pozycji w kolejce rekrutacji — pełny zwrot kosztu. */
-  onCancelRecruitment?: (cityId: string, itemId: string, koszt: number) => void;
+  onCancelRecruitment?: (
+    cityId: string, itemId: string, koszt: number, deferUiRefresh?: boolean, manpowerCostPaid?: number,
+  ) => void;
   /** Kup budynek za Pieniadz (koszt 1:1 z kosztem Pracy — natychmiastowa budowa). */
   onPurchaseBuilding?: (cityId: string, item: ProductionItem, kosztGold: number) => void;
   /** Bonusy cywilizacji per owner (civs.json) — koszty budynkow/jednostek. */
@@ -682,6 +687,11 @@ export interface CityPanelConfig {
 }
 
 let cfg: CityPanelConfig = {};
+interface EmpireManpowerRenderState {
+  available?: number;
+  overLimit: boolean;
+}
+let empireManpowerRenderReadScope: Map<number, EmpireManpowerRenderState> | null = null;
 
 /** Effective Work rate for a building queue, resolved from this city's owner. */
 function buildingWorkPerTurnForCity(city: City, baseWorkPerTurn: number): number {
@@ -800,10 +810,10 @@ function getProd(cityId: string): CityProduction {
   if (cfg.getProduction) { const p = cfg.getProduction(cityId); if (p) return p; }
   return localProd.get(cityId) ?? { kolejka: [], postep: 0 };
 }
-function setProd(cityId: string, prod: CityProduction): void {
+function setProd(cityId: string, prod: CityProduction, notify = true): void {
   if (cfg.setProduction) cfg.setProduction(cityId, prod);
   else localProd.set(cityId, prod);
-  cfg.onChange?.(cityId);
+  if (notify) cfg.onChange?.(cityId);
 }
 
 /** Move a queued item (index>=1) up/down.  Index 0 (in progress) never moves. */
@@ -894,7 +904,10 @@ function reorderQueueItem(prod: CityProduction, fromIndex: number, toIndex: numb
   };
 }
 
-function bindRecruitQueueDragReorder(sc: HTMLElement, city: City, onMutated?: () => void): void {
+function bindRecruitQueueDragReorder(
+  sc: HTMLElement, city: City, onMutated: (() => void) | undefined, ownerId: number,
+  queueSnapshot: readonly { item: ProductionItem; id: string; nazwa: string; koszt: number; manpowerCostPaid?: number }[],
+): void {
   let dragFromIndex: number | null = null;
 
   const clearDropMarks = (): void => {
@@ -929,6 +942,7 @@ function bindRecruitQueueDragReorder(sc: HTMLElement, city: City, onMutated?: ()
 
   sc.addEventListener('dragover', (e) => {
     if (dragFromIndex === null) return;
+    if (!isRecruitmentQueueSnapshotCurrent(city, ownerId, queueSnapshot, sc)) { dragFromIndex = null; clearDropMarks(); return; }
     e.preventDefault();
     const row = (e.target as HTMLElement).closest<HTMLElement>('.qitem[data-recruit-idx]');
     clearDropMarks();
@@ -939,6 +953,7 @@ function bindRecruitQueueDragReorder(sc: HTMLElement, city: City, onMutated?: ()
   sc.addEventListener('drop', (e) => {
     e.preventDefault();
     if (dragFromIndex === null) return;
+    if (!isRecruitmentQueueSnapshotCurrent(city, ownerId, queueSnapshot, sc)) { dragFromIndex = null; clearDropMarks(); return; }
     const row = (e.target as HTMLElement).closest<HTMLElement>('.qitem[data-recruit-idx]');
     if (!row) {
       clearDropMarks();
@@ -1337,7 +1352,9 @@ function computeView(city: City, map: GameMap, data: GameData): CityView | null 
     // ulepszenie do Spichlerz II usuwa 'spichlerz' z built (upgradeFrom w buildings.json),
     // więc samo `built.includes('spichlerz')` gubi cap 8 po ulepszeniu.
     const maSpichlerz = cityHasSpichlerzBuilding(built);
+    const maStudnia = built.includes('studnia');
     const maAkwedukt = built.includes('akwedukt');
+    const maLaznia = built.includes('laznia_publiczna');
     const maSpichlerzII = built.includes('spichlerz_ii');
     // P-HEKS-SPOR-SASIAD runda 2 nota A: excludeHexKeys tak samo jak silnik tury /
     // overlay 👤 (getWorkedTiles) -- bez tego panel liczyl A=4/B=2 zamiast A=3/B=2.
@@ -1494,11 +1511,11 @@ function computeView(city: City, map: GameMap, data: GameData): CityView | null 
     // B3 (R-SPICHLERZ-CAP-LUDNOSCI-ETAP runda 2): "bez Akweduktu" musi liczyć AKTUALNY
     // cap uwzględniający Spichlerz tego miasta (5 albo 8) — NIE sztywny param 5, bo dla
     // miasta z Akweduktem I Spichlerzem to dawało fałszywe "bez niego max 5" (realnie 8).
-    const popCapBezAkweduktu = cityPopulationCap(false, maSpichlerz, params, 0, maSpichlerzII);
-    // Spichlerz I = 8, Spichlerz II = 12 (R-WEB-POPCAP-SPICHLERZ2-12-AKWEDUKT-20-Q1) -- liczba z parametrów.
-    const popCapSpichlerz = maSpichlerzII ? params.spichlerzIIProgLudnosci : params.spichlerzProgLudnosci;
-    const popCapZAkweduktem = params.akweduktMaxLudnosci;
-    const popCapAktualny = cityPopulationCap(maAkwedukt, maSpichlerz, params, 0, maSpichlerzII);
+    const popCapDisplay = cityPopulationCapDisplay({
+      maAkwedukt, maSpichlerz, maSpichlerzII, maStudnia, maLaznia,
+      civKey: rawCivKeyForGrowth,
+    }, params);
+    const { popCapBezAkweduktu, popCapSpichlerz, popCapZAkweduktem, popCapAktualny } = popCapDisplay;
     const atPopCap = city.population >= popCapAktualny;
     return {
       praca: y.praca, pieniadz: y.pieniadz, nauka: y.nauka, kultura: y.kultura,
@@ -5989,6 +6006,16 @@ function buildTopBarRekruciDetailCard(
   const g = appendDetailGrid(card);
   gridDetailRow(g, 'Bieżąca pula', formatManpowerCompact(mp.manpowerBiezacy));
   gridDetailRow(g, 'Maksimum', formatManpowerCompact(mp.manpowerMax));
+  if (mp.empireAvailable !== undefined && mp.empireOccupiedLiving !== undefined
+    && mp.empireReservedOrders !== undefined && mp.empireMaximum !== undefined) {
+    gridDetailRow(g, 'Dostępne imperium', formatManpowerCompact(mp.empireAvailable));
+    gridDetailRow(g, 'Zajęte przez jednostki', formatManpowerCompact(mp.empireOccupiedLiving));
+    gridDetailRow(g, 'Zarezerwowane w kolejce', formatManpowerCompact(mp.empireReservedOrders));
+    gridDetailRow(g, 'Maksimum imperium', formatManpowerCompact(mp.empireMaximum));
+    if ((mp.empireOverLimit ?? 0) > 0) {
+      gridDetailRow(g, 'Ponad limitem', formatManpowerCompact(mp.empireOverLimit ?? 0));
+    }
+  }
   gridDetailRow(g, 'Odnowa', `+${formatManpowerCompact(mp.regenPerTurn)}`);
   gridDetailRow(g, 'Koszt 1 jednostki', formatManpowerCompact(mp.kosztJednostki));
   gridDetailRow(g, 'Werb przy pełnej puli', String(mp.werbMaxPrzyPelnejPuli));
@@ -8465,11 +8492,37 @@ function recruitManpowerCost(city: City, typeId: string): number {
   return unitManpowerCostForType(typeId, ep, maxMult, multipliers?.costMult ?? maxMult);
 }
 
+/** Pula i jawna flaga owner-wide odczytane razem dla jednego montowania kart. */
+function empireManpowerRenderState(city: City): EmpireManpowerRenderState {
+  const cached = empireManpowerRenderReadScope?.get(city.ownerId);
+  if (cached !== undefined) return cached;
+  const empireTotal = cfg.getEmpireRekruciTotal?.(city.ownerId);
+  const state = {
+    available: empireTotal ?? cfg.getManpowerSnapshot?.(city.id)?.manpowerBiezacy,
+    overLimit: cfg.isEmpireManpowerOverLimit?.(city.ownerId) === true,
+  };
+  empireManpowerRenderReadScope?.set(city.ownerId, state);
+  return state;
+}
+
 /** Bieżąca pula rekrutów używana przez bramkę zakupu (fallback: pula miasta). */
 function empireRekruciTotal(city: City): number | undefined {
-  const empireTotal = cfg.getEmpireRekruciTotal?.(city.ownerId);
-  if (empireTotal != null) return empireTotal;
-  return cfg.getManpowerSnapshot?.(city.id)?.manpowerBiezacy;
+  return empireManpowerRenderState(city).available;
+}
+
+function empireManpowerOverLimit(city: City): boolean {
+  return empireManpowerRenderState(city).overLimit;
+}
+
+/** Share one owner ledger read across a synchronous multi-city card mount only. */
+export function withEmpireManpowerRenderReadScope<T>(render: () => T): T {
+  const previous = empireManpowerRenderReadScope;
+  empireManpowerRenderReadScope = new Map<number, EmpireManpowerRenderState>();
+  try {
+    return render();
+  } finally {
+    empireManpowerRenderReadScope = previous;
+  }
 }
 
 /** Czy imperium ma wystarczającą pulę rekrutów na werb (fallback: pula miasta). */
@@ -8479,6 +8532,7 @@ function empireRekruciAffordable(
   available = empireRekruciTotal(city),
 ): boolean {
   if (mpCost <= 0) return true;
+  if (empireManpowerOverLimit(city)) return false;
   return available == null || available >= mpCost;
 }
 
@@ -8493,6 +8547,7 @@ function maxAffordableRecruitQuantity(
   mpCost: number,
   skarb: number | undefined,
   stockCost: Readonly<Record<string, number>>,
+  manpowerAvailable = empireRekruciTotal(city),
 ): number | undefined {
   let max = Number.POSITIVE_INFINITY;
   let constrained = false;
@@ -8503,7 +8558,7 @@ function maxAffordableRecruitQuantity(
   };
 
   applyLimit(skarb, item.koszt);
-  applyLimit(empireRekruciTotal(city), mpCost);
+  applyLimit(manpowerAvailable, mpCost);
   const pool = ownerSurowcePoolFor(city);
   for (const [key, cost] of Object.entries(stockCost)) {
     applyLimit(pool[key] ?? 0, cost);
@@ -8671,12 +8726,13 @@ export function appendUnitRecruitCompactRow(
   item: ProductionItem,
   data: GameData,
   skarb: number | undefined,
-  opts?: { unitLabel?: string; disabledReason?: string; onRecruit?: (quantity: number) => boolean | void; armyBatch?: boolean },
+  opts?: { unitLabel?: string; disabledReason?: string; onRecruit?: (quantity: number) => boolean | void; armyBatch?: boolean; manpowerAvailable?: number },
 ): void {
   const udef = findUnitDef(data, item.id);
   if (!udef) return;
   const mpCost = recruitManpowerCost(city, item.id);
-  const mpAvailable = empireRekruciTotal(city);
+  const mpAvailable = opts?.manpowerAvailable ?? empireRekruciTotal(city);
+  const overLimit = empireManpowerOverLimit(city);
   const canMp = empireRekruciAffordable(city, mpCost, mpAvailable);
   const mpMissing = mpAvailable == null ? undefined : Math.max(0, mpCost - mpAvailable);
   // JEDNOSTKI-SUROWIEC-01 + R-REKRUTACJA-SUROWIEC-BEZ-UPKEEP-Q1: bramka na puli
@@ -8686,19 +8742,24 @@ export function appendUnitRecruitCompactRow(
   const recruitOk = Object.keys(stockMissing).length === 0;
   // R-WEB-SIEGE-BLOCKADE-NO-RECRUIT-REINFORCE-Q1: oblężone miasto -- przycisk nieaktywny z powodem (PL).
   const siegeBlocked = isCityUnderSiege([city], city);
-  const effectiveDisabledReason = siegeBlocked ? CITY_SIEGE_RECRUIT_BLOCK_PL : opts?.disabledReason;
+  const effectiveDisabledReason = siegeBlocked
+    ? CITY_SIEGE_RECRUIT_BLOCK_PL
+    : opts?.disabledReason ?? (overLimit && mpCost > 0 ? 'Nadmiar jednostek ponad limit Manpower — rekrutacja wstrzymana do odzyskania miejsca.' : undefined);
   const row = buildUnitRecruitCard({
     udef,
     unitLabel: opts?.unitLabel,
     item,
     data,
     skarb,
-    canPurchase: !siegeBlocked && (opts?.onRecruit ? !opts.disabledReason : !!cfg.onPurchaseUnit) && canMp && recruitOk,
+    canPurchase: !siegeBlocked && (opts?.onRecruit ? !effectiveDisabledReason : !!cfg.onPurchaseUnit)
+      && !(overLimit && mpCost > 0) && canMp && recruitOk,
     treasuryIconHtml: cityPanelChipIconWrap('res-treasury', 14),
     mpCost,
     mpCostLabel: formatManpowerCompact(mpCost),
     // R-WEB-SUPER-UNIT-LIMIT-ONE-NOT-ENFORCED-Q1: Super-jednostka = max 1 sztuka w jednym zamówieniu.
-    maxQuantity: udef['Super-jednostka'] === 'TAK' ? 1 : maxAffordableRecruitQuantity(city, item, mpCost, skarb, stockCost),
+    maxQuantity: opts?.armyBatch
+      ? (udef['Super-jednostka'] === 'TAK' ? 1 : 999)
+      : (udef['Super-jednostka'] === 'TAK' ? 1 : maxAffordableRecruitQuantity(city, item, mpCost, skarb, stockCost, mpAvailable)),
     manpowerAvailable: mpAvailable,
     manpowerRequired: mpCost,
     stockChipsHtml: unitStockCostChipsHtml(udef, city),
@@ -8860,19 +8921,55 @@ function recruitUnit(city: City, item: ProductionItem, quantity = 1, refresh = t
  * updateHud → odświeżenie panelu armii) i rerender() (panel miasta).
  * `onMutated` pozwala widokowi spoza panelu miasta odświeżyć się, gdy host nadal jest w DOM.
  */
-function cancelRecruitmentQueueItem(city: City, index: number, onMutated?: () => void): void {
-  const it = (getProd(city.id).rekrutacja ?? [])[index];
+function cancelRecruitmentQueueItem(
+  city: City, index: number, ownerId: number,
+  queueSnapshot: readonly { item: ProductionItem; id: string; nazwa: string; koszt: number; manpowerCostPaid?: number }[],
+  host: HTMLElement, onMutated?: () => void,
+): void {
+  if (!isRecruitmentQueueSnapshotCurrent(city, ownerId, queueSnapshot, host)) return;
+  const it = queueSnapshot[index]?.item;
   if (!it) return;
-  cfg.onCancelRecruitment?.(city.id, it.id, it.koszt);
-  setProd(city.id, dequeueRecruitment(getProd(city.id), index));
+  // A paid queue entry must carry its historical gold cost. Never infer a
+  // refund from today's unit price: reject malformed legacy data before the
+  // dequeue releases its Manpower reservation. Zero is a valid stored cost.
+  if (typeof it.koszt !== 'number' || !Number.isSafeInteger(it.koszt) || it.koszt < 0) return;
+  // Remove the order from the reservation ledger before refunding it, but defer
+  // onChange/HUD until the refund has restored all three paid resources.
+  setProd(city.id, dequeueRecruitment(getProd(city.id), index), false);
+  // Release the paid-order reservation before refunding MP in the host callback.
+  cfg.onCancelRecruitment?.(city.id, it.id, it.koszt, true, it.manpowerCostPaid);
+  cfg.onChange?.(city.id);
   rerender();
   onMutated?.();
 }
 
-function moveRecruitmentQueueItemBy(city: City, index: number, dir: -1 | 1, onMutated?: () => void): void {
+function moveRecruitmentQueueItemBy(
+  city: City, index: number, dir: -1 | 1, ownerId: number,
+  queueSnapshot: readonly { item: ProductionItem; id: string; nazwa: string; koszt: number; manpowerCostPaid?: number }[],
+  host: HTMLElement, onMutated?: () => void,
+): void {
+  if (!isRecruitmentQueueSnapshotCurrent(city, ownerId, queueSnapshot, host)) return;
   setProd(city.id, moveRecruitQueueItem(getProd(city.id), index, dir));
   rerender();
   onMutated?.();
+}
+
+function isRecruitmentQueueSnapshotCurrent(
+  city: City, ownerId: number,
+  queueSnapshot: readonly { item: ProductionItem; id: string; nazwa: string; koszt: number; manpowerCostPaid?: number }[],
+  host: HTMLElement,
+): boolean {
+  if (!host.isConnected || city.ownerId !== ownerId || !isMeCity(ownerId)) return false;
+  const liveCity = cfg.getCities?.().find(candidate => candidate.id === city.id);
+  if (liveCity && liveCity !== city) return false;
+  if (cfg.getCities && !liveCity) return false;
+  const liveQueue = getProd(city.id).rekrutacja ?? [];
+  return liveQueue.length === queueSnapshot.length
+    && liveQueue.every((item, index) => {
+      const expected = queueSnapshot[index];
+      return !!expected && item === expected.item && item.id === expected.id && item.nazwa === expected.nazwa
+        && item.koszt === expected.koszt && item.manpowerCostPaid === expected.manpowerCostPaid;
+    });
 }
 
 function appendRecruitmentQueue(
@@ -8884,6 +8981,12 @@ function appendRecruitmentQueue(
   const prod = getProd(city.id);
   const rq = prod.rekrutacja ?? [];
   if (rq.length === 0) return;
+  // Keep exact item references: production state getters copy queue arrays shallowly,
+  // so order identity survives legitimate reads while replacements remain detectable.
+  const queueSnapshot = rq.map(item => ({
+    item, id: item.id, nazwa: item.nazwa, koszt: item.koszt, manpowerCostPaid: item.manpowerCostPaid,
+  }));
+  const queueOwnerId = city.ownerId;
   const data = gameData();
   const wrap = el('div');
   wrap.style.cssText = opts?.w4
@@ -8944,24 +9047,24 @@ function appendRecruitmentQueue(
         up.style.cssText = 'padding:0 0.35em;';
         (up as HTMLButtonElement).disabled = i <= 0;
         up.setAttribute('aria-label', `Przesuń „${it.nazwa}” wyżej w kolejce rekrutacji`);
-        up.addEventListener('click', () => moveRecruitmentQueueItemBy(city, i, -1, opts?.onMutated));
+        up.addEventListener('click', () => moveRecruitmentQueueItemBy(city, i, -1, queueOwnerId, queueSnapshot, sc, opts?.onMutated));
         const down = el('button', 'btn btn-sm', '↓');
         down.style.cssText = 'padding:0 0.35em;';
         (down as HTMLButtonElement).disabled = i >= rq.length - 1;
         down.setAttribute('aria-label', `Przesuń „${it.nazwa}” niżej w kolejce rekrutacji`);
-        down.addEventListener('click', () => moveRecruitmentQueueItemBy(city, i, 1, opts?.onMutated));
+        down.addEventListener('click', () => moveRecruitmentQueueItemBy(city, i, 1, queueOwnerId, queueSnapshot, sc, opts?.onMutated));
         const x = el('button', 'btn btn-sm', '✕');
         x.style.cssText = 'padding:0 0.35em;';
         x.title = 'Usuń z kolejki (zwrot opłaty do skarbca)';
         x.setAttribute('aria-label', `Usuń „${it.nazwa}” z kolejki rekrutacji (zwrot opłaty)`);
-        x.addEventListener('click', () => cancelRecruitmentQueueItem(city, i, opts?.onMutated));
+        x.addEventListener('click', () => cancelRecruitmentQueueItem(city, i, queueOwnerId, queueSnapshot, sc, opts?.onMutated));
         qi.appendChild(up);
         qi.appendChild(down);
         qi.appendChild(x);
       }
       sc.appendChild(qi);
     }
-    if (player) bindRecruitQueueDragReorder(sc, city, opts?.onMutated);
+    if (player) bindRecruitQueueDragReorder(sc, city, opts?.onMutated, queueOwnerId, queueSnapshot);
     wrap.appendChild(sc);
   }
   mount.appendChild(wrap);
@@ -9247,6 +9350,7 @@ function formatBuildingCatalogLockHint(
   data: GameData,
   unlockedTechs: readonly string[],
   brakZasobow: readonly string[] = [],
+  builtBuildingIds: readonly string[] = [],
 ): string {
   if (entry.status === 'built') return 'Już wybudowany w tym mieście';
   if (entry.status === 'queued') return '⏳ W kolejce produkcji';
@@ -9274,6 +9378,12 @@ function formatBuildingCatalogLockHint(
     if (tdef?.['Koszt nauki'] != null) {
       parts.push(`koszt badania ${tdef['Koszt nauki']}${naukaCostSuffix()}`);
     }
+  }
+  const missingBuildings = (CITY_BUILDING_PREREQ_ALL[entry.id] ?? [])
+    .filter(id => !builtBuildingIds.includes(id))
+    .map(id => data.buildings.find(b => b.id === id)?.nazwa ?? id);
+  if (missingBuildings.length > 0) {
+    parts.push(`Najpierw ukończ: ${missingBuildings.join(' i ')}`);
   }
   if (entry.wymagania && !isEmptyDataVal(entry.wymagania)) {
     parts.push(entry.wymagania);
@@ -9692,7 +9802,7 @@ export function renderBuildList(
         : [];
       const lockHint = fullEraPreview && def
         ? formatBuildingPreviewHint(def, data, techs)
-        : formatBuildingCatalogLockHint(entry, data, techs, brakZasobow);
+        : formatBuildingCatalogLockHint(entry, data, techs, brakZasobow, prodCtx.builtBuildingIds);
       appendCatalogBuildingRow(scroll, entry, def, data, city, prodCtx, techs, lockHint, {
         forceLocked: fullEraPreview || entry.status === 'locked',
         compactBuildingNames: opts?.compactBuildingNames,
@@ -9727,6 +9837,16 @@ function buildRecruitTabDetailCard(city: City, unitCount: number, skarb: number 
   gridDetailRow(g, 'Skarb imperium', skarb != null ? `${skarb} 💰` : '—');
   if (mpSnap) {
     gridDetailRow(g, 'Rekruci (pula miasta)', `${formatManpowerCompact(mpSnap.manpowerBiezacy)} / ${formatManpowerCompact(mpSnap.manpowerMax)}`);
+    if (mpSnap.empireAvailable !== undefined && mpSnap.empireOccupiedLiving !== undefined
+      && mpSnap.empireReservedOrders !== undefined && mpSnap.empireMaximum !== undefined) {
+      gridDetailRow(g, 'Dostępne MP imperium', formatManpowerCompact(mpSnap.empireAvailable));
+      gridDetailRow(g, 'Zajęte przez jednostki', formatManpowerCompact(mpSnap.empireOccupiedLiving));
+      gridDetailRow(g, 'Rezerwacje kolejek', formatManpowerCompact(mpSnap.empireReservedOrders));
+      gridDetailRow(g, 'Maksimum MP imperium', formatManpowerCompact(mpSnap.empireMaximum));
+      if ((mpSnap.empireOverLimit ?? 0) > 0) {
+        gridDetailRow(g, 'MP ponad limitem', formatManpowerCompact(mpSnap.empireOverLimit ?? 0));
+      }
+    }
     gridDetailRow(g, 'Odnowa rekrutów (miasto / turę)', `+${formatManpowerCompact(mpSnap.regenPerTurn)}`);
     gridDetailRow(g, 'Koszt Manpower (typowy)', `${formatManpowerCompact(mpSnap.kosztJednostki)} · epoka ${mpSnap.epoka}`);
   } else {
@@ -9774,6 +9894,9 @@ function renderPurchasableUnits(
   appendRecruitMilitaryResourceStrip(mount, city, data, units);
   const skarb = cfg.getTreasury?.(city.ownerId);
   const rqLen = getProd(city.id).rekrutacja?.length ?? 0;
+  // One owner ledger read covers the entire synchronous card list. Click handlers
+  // still query the live ledger again before accepting a purchase.
+  const manpowerAvailable = empireRekruciTotal(city);
 
   if (w4) {
     appendTabIndicators(mount, [
@@ -9805,7 +9928,7 @@ function renderPurchasableUnits(
 
   // R-WEB-REKRUTACJA-PANEL-UX-IMPL-Q1: pula rekrutów PAŃSTWA raz, jedną linią nad listą
   // (wcześniej powtarzana w każdej karcie); wiersz pokazuje już tylko „potrzebne” i „brak N”.
-  const poolAvailable = empireRekruciTotal(city);
+  const poolAvailable = manpowerAvailable;
   if (poolAvailable != null && Number.isFinite(poolAvailable)) {
     const pool = el('div', 'unit-recruit-pool');
     const poolValue = Math.max(0, Math.floor(poolAvailable));

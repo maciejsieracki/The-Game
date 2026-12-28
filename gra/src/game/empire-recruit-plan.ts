@@ -120,6 +120,9 @@ export interface RecruitBasketBudget {
   gold: number;
   manpower: number;
   stockPool?: Readonly<Record<string, number>>;
+  /** Twarda owner-wide blokada werbu nawet dla legalnie zerowego kosztu typu. */
+  manpowerOverLimit?: boolean;
+  manpowerOverLimitReason?: string;
 }
 
 export interface RecruitBasketSummary {

@@ -87,11 +87,13 @@ async function main() {
     await page.evaluate(() => {
       const st = {
         gold: 1000,
+        overLimit: false,
         cities: [
           { id: 'c1', q: [] }, { id: 'c2', q: [] }, { id: 'c3', q: [] },
         ],
         types: [
           { id: 'Wojownik', label: 'Wojownik', koszt: 10, only: null },
+          { id: 'Zwiadowca', label: 'Zwiadowca', koszt: 10, only: null },
           { id: 'Taran', label: 'Taran', koszt: 40, only: null },
           { id: 'Wieża oblężnicza', label: 'Wieża oblężnicza', koszt: 60, only: ['c2'] },
           { id: 'Procarz', label: 'Procarz', koszt: 12, only: null },
@@ -109,9 +111,12 @@ async function main() {
       window.__cfg = {
         getRows: () => st.types.map(t => {
           const inp = inputs(t.id);
-          return { id: t.id, label: t.label, koszt: t.koszt, capableCities: inp.filter(i => i.canRecruit).length,
+          return { id: t.id, label: t.label, koszt: t.koszt, manpowerCost: t.id === 'Zwiadowca' ? 0 : 1000,
+            capableCities: inp.filter(i => i.canRecruit).length,
             totalCities: 3, queued: inp.reduce((s, i) => s + i.queuedOfType, 0) };
         }),
+        getBudget: () => ({ gold: st.gold, manpower: st.overLimit ? 0 : 100000, manpowerOverLimit: st.overLimit,
+          manpowerOverLimitReason: st.overLimit ? 'Nadmiar jednostek ponad limit Manpower — rekrutacja wstrzymana.' : undefined }),
         onOrder: (id, qty) => {
           const t = st.types.find(x => x.id === id);
           const afford = window.__api.maxAffordableEmpireRecruits({ gold: st.gold, unitGold: t.koszt, manpower: 1e6, unitManpower: 0 });
@@ -134,7 +139,7 @@ async function main() {
     const qty = async id => Number(await row(id).locator('[data-erp="qty"]').inputValue());
     const setQty = async (id, n) => { await row(id).locator('[data-erp="qty"]').fill(String(n)); await row(id).locator('[data-erp="qty"]').dispatchEvent('change'); };
 
-    check('panel zbiorczy widoczny z 5 typami', await page.locator('#civ-empire-recruit-panel [data-unit]').count() === 5);
+    check('panel zbiorczy widoczny z 6 typami', await page.locator('#civ-empire-recruit-panel [data-unit]').count() === 6);
     // zarzut 3: „stan zamówienia” widoczny w całości także przy długiej nazwie/koszcie (bez ucinania wielokropkiem)
     const vis = await page.evaluate(() => {
       const panel = document.getElementById('civ-empire-recruit-panel').getBoundingClientRect();
@@ -143,7 +148,7 @@ async function main() {
         return { clipped: el.scrollWidth > el.clientWidth + 1, inside: r.right <= panel.right + 0.5 && r.left >= panel.left - 0.5 && r.width > 0 };
       });
     });
-    check('meta i „w kolejkach” nie są ucinane (scrollWidth<=clientWidth) i mieszczą się w panelu', vis.length === 10 && vis.every(v => !v.clipped && v.inside), vis);
+    check('meta i „w kolejkach” nie są ucinane (scrollWidth<=clientWidth) i mieszczą się w panelu', vis.length === 12 && vis.every(v => !v.clipped && v.inside), vis);
     check('„w kolejkach” w osobnej linii widoczne dla długiego typu', await row('Dluga').locator('.erp-queued').isVisible());
     await setQty('Wojownik', 5);
     for (let i = 0; i < 4; i++) await row('Taran').locator('[data-erp="inc"]').click();
@@ -193,6 +198,26 @@ async function main() {
     await setQty('Wojownik', 7);
     await page.evaluate(() => { window.__api.refreshEmpireRecruitPanel(); window.__st.cities[1].q.push('Taran'); window.__api.refreshEmpireRecruitPanel(); });
     check('otwarty panel: liczniki zachowane po odświeżeniach (7)', await qty('Wojownik') === 7);
+    await setQty('Wojownik', 1);
+    await page.evaluate(() => { document.activeElement?.blur(); window.__st.overLimit = true; window.__api.refreshEmpireRecruitPanel(); });
+    check('over-limit: paid unit controls disabled and show reason',
+      await row('Wojownik').locator('[data-erp="inc"]').isDisabled()
+        && /ponad limit Manpower/.test(await row('Wojownik').locator('.erp-meta').innerText())
+        && /ponad limit Manpower/.test((await row('Wojownik').locator('[data-erp="go"]').getAttribute('title')) || ''),
+      { incDisabled: await row('Wojownik').locator('[data-erp="inc"]').isDisabled(),
+        meta: await row('Wojownik').locator('.erp-meta').innerText(), title: await row('Wojownik').locator('[data-erp="go"]').getAttribute('title') });
+    check('over-limit: zero-MP Scout stays editable',
+      !(await row('Zwiadowca').locator('[data-erp="inc"]').isDisabled())
+        && !(await row('Zwiadowca').locator('[data-erp="qty"]').isDisabled()));
+    await row('Zwiadowca').locator('[data-erp="inc"]').click();
+    check('over-limit: Scout enables own submit and submit-all',
+      !(await row('Zwiadowca').locator('[data-erp="go"]').isDisabled())
+        && !(await page.locator('#civ-empire-recruit-panel [data-erp="go-all"]').isDisabled()));
+    await page.locator('#civ-empire-recruit-panel [data-erp="go-all"]').click();
+    check('over-limit mixed basket: batch submits Scout and retains paid unit draft',
+      (await page.evaluate(() => window.__st.cities.reduce((s, c) => s + c.q.filter(x => x === 'Zwiadowca').length, 0))) === 1
+        && await qty('Wojownik') === 1
+        && (await page.evaluate(() => window.__st.cities.reduce((s, c) => s + c.q.filter(x => x === 'Wojownik').length, 0))) === 7);
     await page.evaluate(() => { window.__api.resetEmpireRecruitDrafts(); }); // zamknięcie panelu armii zeruje
     check('zamknięcie panelu armii zeruje liczniki', await page.evaluate(() => window.__api.getEmpireRecruitDraft('Wojownik') === 0));
 

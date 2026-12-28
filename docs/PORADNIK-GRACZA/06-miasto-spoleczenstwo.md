@@ -75,7 +75,7 @@ Czytaj **rozpiskę plusów i minusów** w panelu — naprawiaj największy minus
 W sekcji mieszkańców widzisz:
 
 - **Aktualną liczbę** ludzi w mieście.
-- **Limit wzrostu** — bez **Akweduktu** normalnie maksymalnie **6** mieszkańców; Akwedukt podnosi ten próg (szczegóły budynku — Część VII).
+- **Limit wzrostu** — miasto zaczyna od **5**. Ukończone budynki dodają limit: Spichlerz I **+3**, Studnia **+4**, Spichlerz Królewski **+7 łącznie** zamiast Spichlerza I, Akwedukt **+4** po Studni i Łaźnia publiczna **+4** po ukończeniu Studni oraz Akweduktu. Standardowe maksimum wynosi **24** przed korektą cywilizacji (szczegóły w Części VII).
 - **Wpływ trudności** — na wyższej trudności próg zapełnienia bufora rośnie szybciej z każdym mieszkańcem; na łatwej — wolniej.
 
 Im więcej ludzi, tym trudniej utrzymać zdrowie i szczęście (kara za **zagęszczenie** — §35.3). Planuj Akwedukt i budynki zdrowotne zanim miasto „pęknie” demograficznie.
@@ -87,7 +87,7 @@ Wzrost nie jest automatyczny co turę. Miasto zbiera **bufor wzrostu** — żywn
 - **Pasek postępu** w panelu pokazuje, ile zebrano i jaki jest **próg** następnego awansu.
 - **Próg** rośnie z populacją: im więcej masz ludzi, tym więcej żywności potrzeba na kolejnego (wzór w apendyksie C.1 poradnika).
 - **Skąd wpływa żywność:** z pól okolicy **oraz** z części suwaka **Rozwój miast** (§38.3) — to on decyduje, jaki udział netto żywności miasta idzie w bufor, a jaki na wojsko państwa.
-- Gdy **bufor ≥ próg** i nie ma blokady (brak Akweduktu przy limicie, obleżenie itd.) → **+1 mieszkaniec**.
+- Gdy **bufor ≥ próg** i miasto jest poniżej limitu z ukończonych budynków (oraz nie jest oblegane) → **+1 mieszkaniec**.
 
 **Wskazówka:** Patrz na zakładkę **Plony** — jeśli miasto produkuje mało żywności, bufor stoi w miejscu mimo „wolnego” suwaka.
 

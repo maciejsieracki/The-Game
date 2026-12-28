@@ -47,6 +47,12 @@ export interface CityManpowerSnapshot {
   regenPerTurn: number;
   /** Ile jednostek można werbować przy pełnej puli (floor). */
   werbMaxPrzyPelnejPuli: number;
+  /** Owner-wide ledger values (provided by the product caller when available). */
+  empireAvailable?: number;
+  empireOccupiedLiving?: number;
+  empireReservedOrders?: number;
+  empireMaximum?: number;
+  empireOverLimit?: number;
 }
 
 const ROWS: readonly EpokaManpowerRow[] = (epokaTable as { epoki: EpokaManpowerRow[] }).epoki;
@@ -113,6 +119,124 @@ export interface ManpowerHealUnit {
   q?: number;
   r?: number;
   inGarnizon?: boolean;
+}
+
+/** A queue entry whose MP was deducted when the order was paid. */
+export interface ManpowerPaidOrder {
+  ownerId: number;
+  typeId: string;
+  /** Historical MP deducted at purchase. Missing legacy entries keep current-cost behavior. */
+  manpowerCostPaid?: number;
+}
+
+export interface EmpireManpowerLedger {
+  maximum: number;
+  /** Raw persisted free MP before applying the B cap. */
+  available: number;
+  occupiedLiving: number;
+  reservedOrders: number;
+  /** Maximum room for available MP after honoring every live/order reservation. */
+  availableRoom: number;
+  /** Free MP that can be clamped without deleting or repricing any unit/order. */
+  availableOverLimit: number;
+  /** Obligations alone exceed the current population/era maximum. */
+  occupiedOverLimit: number;
+  /** Explicitly surfaced legacy/transition overage; never clamped out of the report. */
+  overLimit: number;
+}
+
+/** Free MP that can actually be spent after live and paid-order reservations. */
+export function empireManpowerSpendable(ledger: EmpireManpowerLedger): number {
+  if (ledger.overLimit > 0) return 0;
+  return Math.min(ledger.available, ledger.availableRoom);
+}
+
+/**
+ * One source of truth for the B invariant. Costs are evaluated at the current
+ * owner era/matrix, and paid queue entries are reservations just like live units.
+ * This is intentionally a read-only projection: callers must persist only the
+ * available amount they actually spend or regenerate.
+ */
+export function empireManpowerLedger(
+  cities: ReadonlyArray<Pick<City, 'ownerId' | 'population' | 'manpower'>>,
+  liveUnits: ReadonlyArray<Pick<ManpowerHealUnit, 'ownerId' | 'typeId' | 'hp'>>,
+  paidOrders: ReadonlyArray<ManpowerPaidOrder>,
+  ownerId: number,
+  epoka: number,
+  maxMult = 1,
+  costMult = maxMult,
+): EmpireManpowerLedger {
+  const maximum = cities.reduce((sum, city) => city.ownerId === ownerId
+    ? sum + cityManpowerMax(city.population, epoka, maxMult) : sum, 0);
+  const available = empireManpowerCurrent(cities, ownerId, epoka, maxMult);
+  // Keep saved/legacy units without an HP value as living. Only an explicit
+  // finite zero-or-lower HP confirms death and releases its ledger reservation.
+  const occupiedLiving = liveUnits.reduce((sum, unit) => unit.ownerId === ownerId
+    && (unit.hp == null || !Number.isFinite(unit.hp) || unit.hp > 0)
+    ? sum + unitManpowerCostForType(unit.typeId, epoka, maxMult, costMult) : sum, 0);
+  const reservedOrders = paidOrders.reduce((sum, order) => {
+    if (order.ownerId !== ownerId) return sum;
+    const currentCost = unitManpowerCostForType(order.typeId, epoka, maxMult, costMult);
+    const recordedCost = Number.isSafeInteger(order.manpowerCostPaid) && (order.manpowerCostPaid ?? -1) >= 0
+      ? order.manpowerCostPaid!
+      : currentCost;
+    // Keep at least the current live-unit requirement reserved until completion.
+    // For legacy entries with no recorded purchase amount, preserve the old current-cost behavior.
+    return sum + Math.max(currentCost, recordedCost);
+  }, 0);
+  const occupiedTotal = occupiedLiving + reservedOrders;
+  const occupiedOverLimit = Math.max(0, occupiedTotal - maximum);
+  const availableRoom = Math.max(0, maximum - occupiedTotal);
+  const availableOverLimit = Math.max(0, available - availableRoom);
+  const overLimit = occupiedOverLimit + availableOverLimit;
+  return {
+    maximum,
+    available,
+    occupiedLiving,
+    reservedOrders,
+    availableRoom,
+    availableOverLimit,
+    occupiedOverLimit,
+    overLimit,
+  };
+}
+
+export interface ManpowerAvailableClamp {
+  before: number;
+  after: number;
+  removedFreeExcess: number;
+  availableRoom: number;
+  occupiedOverLimit: number;
+}
+
+/** Clamp only excess free MP; keeps all living units and paid orders intact. */
+export function clampEmpireManpowerAvailable(
+  cities: Array<Pick<City, 'id' | 'ownerId' | 'population' | 'manpower'>>,
+  ownerId: number,
+  epoka: number,
+  occupied: number,
+  maxMult = 1,
+): ManpowerAvailableClamp {
+  const ownerCities = cities.filter(city => city.ownerId === ownerId);
+  const maximum = ownerCities.reduce((sum, city) => sum + cityManpowerMax(city.population, epoka, maxMult), 0);
+  const before = ownerCities.reduce((sum, city) => sum + cityManpowerCurrent(city, epoka, maxMult), 0);
+  const occupiedOverLimit = Math.max(0, occupied - maximum);
+  const availableRoom = Math.max(0, maximum - occupied);
+  let excess = Math.max(0, before - availableRoom);
+  const removedFreeExcess = excess;
+  const ordered = [...ownerCities].sort((a, b) => {
+    const diff = cityManpowerCurrent(b, epoka, maxMult) - cityManpowerCurrent(a, epoka, maxMult);
+    return diff !== 0 ? diff : a.id.localeCompare(b.id);
+  });
+  for (const city of ordered) {
+    if (excess <= 0) break;
+    const current = cityManpowerCurrent(city, epoka, maxMult);
+    const take = Math.min(current, excess);
+    city.manpower = current - take;
+    excess -= take;
+  }
+  const after = ownerCities.reduce((sum, city) => sum + cityManpowerCurrent(city, epoka, maxMult), 0);
+  return { before, after, removedFreeExcess, availableRoom, occupiedOverLimit };
 }
 
 /** Synchronizuje wynik leczenia z żywym obiektem RuntimeUnit przed zapisem gry. */
@@ -288,6 +412,7 @@ export function tickManpowerUnitReplenishment(
   rawMiastoParams?: typeof miastoParams,
   onUnitHpChanged?: (unitId: string, hp: number, hpMax: number) => void,
   resolveOwnerMatrix?: (ownerId: number) => ManpowerMatrixOverrides | undefined,
+  availableCapByOwner?: ReadonlyMap<number, number>,
 ): ManpowerReplenishResult {
   const params = loadManpowerReplenishParams(difficulty, rawMiastoParams);
   if (params.healPctMaxPerTurn <= 0 || units.length === 0) {
@@ -312,6 +437,9 @@ export function tickManpowerUnitReplenishment(
     const maxMult = matrixMults.maxMult;
     const costMult = matrixMults.costMult;
     let empireMp = empireManpowerCurrent(cities, ownerId, epoka, maxMult);
+    if (availableCapByOwner?.has(ownerId)) {
+      empireMp = Math.min(empireMp, Math.max(0, availableCapByOwner.get(ownerId) ?? 0));
+    }
 
     const candidates: ReplenishmentCandidate[] = [];
     for (const u of ownerUnits) {
@@ -490,6 +618,7 @@ export function tickManpowerRegen(
   params: ManpowerRegenParams = DEFAULT_REGEN,
   regenMult = 1,
   maxMult = 1,
+  sharedAvailableRoom = Number.POSITIVE_INFINITY,
 ): number {
   const max = cityManpowerMax(city.population, epoka, maxMult);
   const cur = cityManpowerCurrent(city, epoka, maxMult);
@@ -497,7 +626,7 @@ export function tickManpowerRegen(
   if (params.blockWhenBesieged && city.oblegane) return cur;
   const gain = manpowerRegenGain(city.population, epoka, params, regenMult, maxMult);
   if (gain <= 0) return cur;
-  return Math.min(max, cur + gain);
+  return Math.min(max, cur + gain, cur + Math.max(0, sharedAvailableRoom));
 }
 
 /** Epoka imperium → wiersz tabeli (clamp 1..10). */
@@ -634,7 +763,7 @@ export function cityManpowerSnapshot(
     kosztJednostki,
     regenPerTurn: manpowerRegenGain(ludki, epoka, regenParams, regenMult, maxMult),
     werbMaxPrzyPelnejPuli: kosztJednostki > 0
-      ? Math.floor(manpowerBiezacy / kosztJednostki)
+      ? Math.floor(manpowerMax / kosztJednostki)
       : 0,
   };
 }
@@ -735,10 +864,16 @@ export function canAffordUnitManpowerEmpire(
   maxMult = 1,
   typeId?: string,
   costMult = maxMult,
+  ledger?: EmpireManpowerLedger,
 ): boolean {
   const kosztManpower = unitManpowerCostForType(typeId, epoka, maxMult, costMult);
   if (kosztManpower <= 0) return true;
-  return empireManpowerCurrent(cities, ownerId, epoka, maxMult) >= kosztManpower;
+  if (ledger && ledger.overLimit > 0) return false;
+  const spendable = Math.min(
+    empireManpowerCurrent(cities, ownerId, epoka, maxMult),
+    ledger?.availableRoom ?? Number.POSITIVE_INFINITY,
+  );
+  return spendable >= kosztManpower;
 }
 
 /** Odejmuje koszt rekrutów z puli imperium. Mutuje `cities`. */
@@ -751,6 +886,7 @@ export function tryDeductUnitSpawnCostsEmpire(
   maxMult = 1,
   typeId?: string,
   costMult = maxMult,
+  ledger?: EmpireManpowerLedger,
 ): UnitSpawnDeduction {
   const recruitingCity = cities.find(c => c.id === recruitingCityId && c.ownerId === ownerId);
   const kosztManpower = unitManpowerCostForType(typeId, epoka, maxMult, costMult);
@@ -767,7 +903,12 @@ export function tryDeductUnitSpawnCostsEmpire(
       reason: 'brak_manpower',
     };
   }
-  if (kosztManpower > 0 && !deductManpowerFromEmpire(cities, ownerId, epoka, kosztManpower, maxMult)) {
+  const spendable = Math.min(
+    empireManpowerCurrent(cities, ownerId, epoka, maxMult),
+    ledger?.availableRoom ?? Number.POSITIVE_INFINITY,
+  );
+  if (kosztManpower > 0 && ((ledger?.overLimit ?? 0) > 0 || spendable < kosztManpower
+    || !deductManpowerFromEmpire(cities, ownerId, epoka, kosztManpower, maxMult))) {
     return {
       ok: false,
       population: recruitingPop,

@@ -64,7 +64,7 @@ Przyrost pracy bierze się z pól (tartak, kamieniołom, kopalnia…) i z budynk
 
 ### 14.6. Ludność
 
-**Ludność** na pasku to **suma mieszkańców wszystkich miast** imperium, z przyrostem **+X na turę** (awansy po zapełnieniu bufora wzrostu). To nie limit jednego miasta — limit 6 (bez Akweduktu) widzisz w panelu konkretnego miasta (Część VI §33).
+**Ludność** na pasku to **suma mieszkańców wszystkich miast** imperium, z przyrostem **+X na turę** (awansy po zapełnieniu bufora wzrostu). Limit jednego miasta widzisz w jego panelu: zaczyna się od 5 i rośnie po ukończeniu budynków aż do standardowego maksimum 24 (Część VI §33).
 
 Więcej ludzi = więcej podatków i rekrutów, ale też wyższe koszty żywności i kary za zagęszczenie (§35.3 Części VI).
 

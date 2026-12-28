@@ -158,19 +158,28 @@ function syncAffordability(root: HTMLElement): void {
     const budgetLine = budget && basket
       ? `Koszyk: ${basket.goldNeeded} ¤ / ${Math.floor(budget.gold)} ¤ · ${basket.manpowerNeeded} rekrutów / ${Math.floor(budget.manpower)} dostępnych${stockLine ? ` · ${stockLine}` : ''}`
       : '';
-    const shortfall = basket && !basket.affordable ? basketShortfallText(basket) : '';
+    const shortfall = budget?.manpowerOverLimit && (basket?.manpowerNeeded ?? 0) > 0
+      ? (budget.manpowerOverLimitReason ?? 'Nadmiar jednostek ponad limit Manpower — rekrutacja wstrzymana.')
+      : basket && !basket.affordable ? basketShortfallText(basket) : '';
     summaryEl.innerHTML = `<span>Już w kolejkach: <b>${queuedTotal}</b> · Wybrane w koszyku: <b>${selected}</b></span>`
       + (budgetLine ? `<br>${esc(budgetLine)}` : '')
       + `<span class="erp-shortfall" data-erp-basket-shortfall>${esc(shortfall)}</span>`;
   }
   const allWrap = root.querySelector<HTMLElement>('.erp-all');
   const allButton = root.querySelector<HTMLButtonElement>('[data-erp="go-all"]');
-  const basketShort = basket !== null && basket.quantity > 0 && !basket.affordable;
+  const overLimit = budget?.manpowerOverLimit === true;
+  const overLimitReason = budget?.manpowerOverLimitReason ?? 'Nadmiar jednostek ponad limit Manpower — rekrutacja wstrzymana.';
+  const basketHasPaidMp = (basket?.manpowerNeeded ?? 0) > 0;
+  const allowedDraftTotal = rows.reduce((sum, row) => sum + (row.capableCities > 0
+    && (!overLimit || (row.manpowerCost ?? 0) <= 0) ? getEmpireRecruitDraft(row.id) : 0), 0);
+  const basketShort = (overLimit && basketHasPaidMp) || (basket !== null && basket.quantity > 0 && !basket.affordable);
   allWrap?.classList.toggle('has-shortfall', basketShort);
   if (allButton) {
+    allButton.disabled = (overLimit && allowedDraftTotal === 0) || basket?.quantity === 0 || recruitingBlockedByGeneral();
+    allButton.title = overLimit && allowedDraftTotal === 0 && basketHasPaidMp ? overLimitReason : '';
     allButton.classList.toggle('is-shortfall', basketShort);
     allButton.setAttribute('aria-label', basketShort
-      ? `Rekrutuj wszystkie; ${basket ? basketShortfallText(basket) : ''}`
+      ? `Rekrutuj wszystkie; ${budget?.manpowerOverLimit ? (budget.manpowerOverLimitReason ?? 'Rekrutacja wstrzymana przez limit Manpower') : (basket ? basketShortfallText(basket) : '')}`
       : 'Rekrutuj wszystkie');
   }
   root.querySelectorAll<HTMLElement>('[data-unit]').forEach(rowEl => {
@@ -180,8 +189,21 @@ function syncAffordability(root: HTMLElement): void {
     const shortEl = rowEl.querySelector<HTMLElement>('[data-erp-row-shortfall]');
     const selectedEl = rowEl.querySelector<HTMLElement>('[data-erp-selected]');
     const go = rowEl.querySelector<HTMLButtonElement>('[data-erp="go"]');
+    const meta = rowEl.querySelector<HTMLElement>('[data-erp-meta]');
+    const dec = rowEl.querySelector<HTMLButtonElement>('[data-erp="dec"]');
+    const inc = rowEl.querySelector<HTMLButtonElement>('[data-erp="inc"]');
+    const input = rowEl.querySelector<HTMLInputElement>('[data-erp="qty"]');
+    const rowBlocked = overLimit && (row?.manpowerCost ?? 0) > 0;
+    if (meta) meta.innerHTML = rowBlocked ? esc(overLimitReason) : (meta.getAttribute('data-erp-default') ?? '');
+    if (dec) dec.disabled = rowBlocked || !row || row.capableCities <= 0 || qty <= 0;
+    if (inc) inc.disabled = rowBlocked || !row || row.capableCities <= 0 || qty >= MAX_QTY;
+    if (input) input.disabled = rowBlocked || !row || row.capableCities <= 0;
+    if (go) {
+      go.disabled = rowBlocked || !row || row.capableCities <= 0 || qty <= 0 || recruitingBlockedByGeneral();
+      go.title = rowBlocked ? overLimitReason : '';
+    }
     if (selectedEl) selectedEl.textContent = String(qty);
-    if (!row || row.capableCities <= 0 || !budget || qty <= 0) {
+    if (!row || row.capableCities <= 0 || !budget || qty <= 0 || rowBlocked) {
       if (shortEl) shortEl.textContent = '';
       go?.classList.remove('is-shortfall');
       if (go) go.setAttribute('aria-label', `Rekrutuj ${row?.label ?? id}`);
@@ -237,7 +259,7 @@ function render(root: HTMLElement, force = true): void {
     const queuedLine = `<span class="erp-queued">w kolejkach: <b data-erp-queued>${r.queued}</b></span>`;
     return `<div class="erp-row${blocked ? ' is-blocked' : ''}" data-unit="${esc(r.id)}">`
       + `<div class="erp-info"><span class="erp-name" title="${esc(r.label)}">${esc(r.label)}</span>`
-      + `<span class="erp-meta">${meta}</span>${queuedLine}<span class="erp-selected">wybrane w koszyku: <b data-erp-selected>${q}</b></span>`
+      + `<span class="erp-meta" data-erp-meta data-erp-default="${esc(meta)}">${meta}</span>${queuedLine}<span class="erp-selected">wybrane w koszyku: <b data-erp-selected>${q}</b></span>`
       + `<span class="erp-shortfall" data-erp-row-shortfall></span></div>`
       + `<div class="erp-qty"><button type="button" data-erp="dec" aria-label="Zmniejsz liczbę ${esc(r.label)}"${!orderable || q <= 0 ? ' disabled' : ''}>−</button>`
       + `<input type="number" min="0" max="${MAX_QTY}" step="1" value="${q}" data-erp="qty" aria-label="Liczba ${esc(r.label)}"${!orderable ? ' disabled' : ''}>`
@@ -254,7 +276,10 @@ function render(root: HTMLElement, force = true): void {
     + `<div class="erp-summary" data-erp-summary></div>`
     + `<div class="erp-list">${list || '<div class="erp-meta" style="padding:10px 4px">Brak dostępnych jednostek wojskowych.</div>'}</div>`
     + `<div class="erp-msg" data-erp-msg role="status">${esc(lastMessage)}</div>`;
-  if (!force && html === lastHtmlByHost.get(root)) return; // updateHud woła często — bez zbędnej przebudowy DOM
+  if (!force && html === lastHtmlByHost.get(root)) {
+    syncAffordability(root); // budget can change while row HTML and draft quantities stay the same
+    return;
+  }
   lastHtmlByHost.set(root, html);
   root.innerHTML = html; // przewijanie zostaje w panelu armii (jedno zewnętrzne przewijanie)
   syncAffordability(root);
@@ -289,6 +314,11 @@ function onClick(ev: Event): void {
   const id = rowEl?.getAttribute('data-unit');
   if (!id) return;
   const currentRow = panelCfg.getRows().find(row => row.id === id);
+  if (panelCfg.getBudget?.().manpowerOverLimit && (currentRow?.manpowerCost ?? 0) > 0) {
+    syncControls(root, false);
+    syncAffordability(root);
+    return;
+  }
   if (!currentRow || currentRow.capableCities <= 0) {
     drafts.set(id, 0);
     syncControls(root, false);
@@ -316,12 +346,18 @@ function orderAll(root: HTMLElement): void {
   if (!panelCfg) return;
   const todo = panelCfg.getRows()
     .filter(r => r.capableCities > 0)
+    .filter(r => !panelCfg?.getBudget?.().manpowerOverLimit || (r.manpowerCost ?? 0) <= 0)
     .map(r => ({ id: r.id, label: r.label, q: getEmpireRecruitDraft(r.id) }))
     .filter(x => x.q > 0);
   if (todo.length === 0) return;
   let okTypes = 0;
   const failed: string[] = [];
   for (const t of todo) {
+    const currentRow = panelCfg.getRows().find(row => row.id === t.id);
+    if (panelCfg.getBudget?.().manpowerOverLimit && (currentRow?.manpowerCost ?? 0) > 0) {
+      failed.push('Nadmiar jednostek ponad limit Manpower — rekrutacja wstrzymana.');
+      break;
+    }
     const res = panelCfg.onOrder(t.id, t.q);
     const accepted = res.accepted ?? (res.changed ? t.q : 0);
     if (accepted >= t.q) { drafts.set(t.id, 0); okTypes++; }
@@ -348,7 +384,11 @@ function syncControls(root: HTMLElement, keepInput: boolean): void {
   for (const row of rows) if (row.capableCities <= 0) drafts.set(row.id, 0);
   const total = rows.reduce((sum, r) => sum + (r.capableCities > 0 ? getEmpireRecruitDraft(r.id) : 0), 0);
   const blockedGen = recruitingBlockedByGeneral();
-  root.querySelectorAll<HTMLButtonElement>('[data-erp="go-all"]').forEach(b => { b.disabled = total <= 0 || blockedGen; });
+  const budget = panelCfg.getBudget?.();
+  const overLimit = budget?.manpowerOverLimit === true;
+  const allowedDraftTotal = rows.reduce((sum, row) => sum + (row.capableCities > 0
+    && (!overLimit || (row.manpowerCost ?? 0) <= 0) ? getEmpireRecruitDraft(row.id) : 0), 0);
+  root.querySelectorAll<HTMLButtonElement>('[data-erp="go-all"]').forEach(b => { b.disabled = (overLimit && allowedDraftTotal === 0) || total <= 0 || blockedGen; });
   root.querySelectorAll<HTMLElement>('[data-unit]').forEach(rowEl => {
     const id = rowEl.getAttribute('data-unit') ?? '';
     const q = getEmpireRecruitDraft(id);
@@ -357,10 +397,12 @@ function syncControls(root: HTMLElement, keepInput: boolean): void {
     const inc = rowEl.querySelector<HTMLButtonElement>('[data-erp="inc"]');
     const go = rowEl.querySelector<HTMLButtonElement>('[data-erp="go"]');
     const input = rowEl.querySelector<HTMLInputElement>('[data-erp="qty"]');
-    if (dec) dec.disabled = blocked || q <= 0;
-    if (inc) inc.disabled = blocked || q >= MAX_QTY;
-    if (go) go.disabled = blocked || q <= 0 || blockedGen;
-    if (input) input.disabled = blocked;
+    const row = rows.find(candidate => candidate.id === id);
+    const rowBlocked = overLimit && (row?.manpowerCost ?? 0) > 0;
+    if (dec) dec.disabled = rowBlocked || blocked || q <= 0;
+    if (inc) inc.disabled = rowBlocked || blocked || q >= MAX_QTY;
+    if (go) go.disabled = rowBlocked || blocked || q <= 0 || blockedGen;
+    if (input) input.disabled = rowBlocked || blocked;
     if (input && !keepInput) input.value = String(q);
   });
 }
@@ -372,6 +414,9 @@ function onInput(ev: Event): void {
   const root = ev.currentTarget as HTMLElement | null;
   if (!id || !root) return;
   const currentRow = panelCfg?.getRows().find(row => row.id === id);
+  if (panelCfg?.getBudget?.().manpowerOverLimit && (currentRow?.manpowerCost ?? 0) > 0) {
+    syncControls(root, false); syncAffordability(root); return;
+  }
   if (!currentRow || currentRow.capableCities <= 0) {
     drafts.set(id, 0);
     syncControls(root, false);
@@ -390,6 +435,9 @@ function onChange(ev: Event): void {
   const root = ev.currentTarget as HTMLElement | null;
   if (!id || !root) return;
   const currentRow = panelCfg?.getRows().find(row => row.id === id);
+  if (panelCfg?.getBudget?.().manpowerOverLimit && (currentRow?.manpowerCost ?? 0) > 0) {
+    syncControls(root, false); syncAffordability(root); return;
+  }
   if (!currentRow || currentRow.capableCities <= 0) {
     drafts.set(id, 0);
     syncControls(root, false);

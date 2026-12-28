@@ -14,7 +14,8 @@
  *   D. Pieniądz NIE wraca: moduł zwrotu nie dotyka skarbca; w main.ts blok
  *      disbandPlayerUnit nie wywołuje setOwnerTreasury.
  *   E. Hint: w disbandPlayerUnit dopisany „zwrot surowców” z nazwami etykiet (bez id).
- *   F. Regresja: refundManpowerToEmpire nadal wywoływany w disbandPlayerUnit.
+ *   F. Regresja: disbandPlayerUnit usuwa jednostkę przed wspólnym refundReleasedUnitManpower;
+ *      helper stosuje limit i przekazuje wyłącznie credited do refundManpowerToEmpire.
  *   G. Parytet: cancelRecruitmentPurchase (zwrot anulowanej rekrutacji) bez zmian.
  *
  * Wzorowany na tools/unit-stock-cost-test.cjs (ten sam sposób bundlowania esbuild).
@@ -164,10 +165,18 @@ console.log('\n-- D. Brak zwrotu pieniędzy --');
     assert(!/setOwnerTreasury\(/.test(disbandSrc), 'disbandPlayerUnit nie zmienia skarbca (brak zwrotu złota)');
     assert(/disbandStockRefundCredit\(cities, (?:0|ME\(\)), u, stockRefundCap\)/.test(disbandSrc),
       'disbandPlayerUnit zwraca surowce z śladu jednostki przez disbandStockRefundCredit (cap)');
-    assert(/refundManpowerToEmpire\(cities, (?:0|ME\(\)), ep, mpRefund/.test(disbandSrc), 'F. regresja: zwrot Manpower zachowany');
+    const removedIndex = disbandSrc.indexOf('units.splice(idx, 1);');
+    const refundIndex = disbandSrc.indexOf('refundReleasedUnitManpower(ME(), mpRefund);');
+    assert(removedIndex >= 0 && refundIndex > removedIndex,
+      'F. jednostka jest usuwana przed zwrotem Manpower przez wspólny helper');
     assert(/zwrot surowców/.test(disbandSrc), 'E. hint zawiera „zwrot surowców”');
     assert(/formatDisbandStockRefundHint\(stockRefundCredited\)/.test(disbandSrc), 'E. hint składany przez formatDisbandStockRefundHint');
   }
+  const releaseSrc = fnBody(MAIN_SRC, 'function refundReleasedUnitManpower(ownerId: number, amount: number): number {');
+  assert(releaseSrc && /Math\.min\(Math\.max\(0, amount\), Math\.max\(0, ledger\.availableRoom - ledger\.available\)\)/.test(releaseSrc),
+    'F. zwrot helpera ograniczony do zwolnionego miejsca w limicie');
+  assert(releaseSrc && /if \(credited > 0\) refundManpowerToEmpire\(cities, ownerId, ep, credited, mults\.maxMult\)/.test(releaseSrc),
+    'F. helper przekazuje wyłącznie credited do refundManpowerToEmpire');
   assert(/stockPaid: recStockPaid/.test(MAIN_SRC) && /const recStockPaid = unitStockCost\(def\)/.test(MAIN_SRC),
     'ślad stockPaid zapisywany przy ukończeniu rekrutacji (ta sama unitStockCost)');
   const cancelSrc = fnBody(MAIN_SRC, 'function cancelRecruitmentPurchase(');
