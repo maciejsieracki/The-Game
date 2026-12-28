@@ -1177,6 +1177,7 @@ import {
   unitPancerzBonusProc, unitParametryBonusProc,
 } from './game/unit-building-bonuses';
 import { effectiveMaxHp, unitCardCombatDisplay } from './game/unit-card-stats';
+import { battleLengthMultiplier } from './game/battle-length';
 import {
   cityWallDefenseBonusPercent,
   cityGatedTerrainMultiplier,
@@ -8337,7 +8338,7 @@ async function boot(): Promise<void> {
           setTreasury: value => setOwnerTreasury(ownerId, value),
           oldMaxHp: (unit, def) => effectiveRuntimeUnitMaxHp(unit, def),
           newMaxHp: (target, unit) => effectiveMaxHp(
-            unitHealth(target), unitParametryBonusFrac(unit), veteranCombatBonusFrac(unit),
+            unitHealth(target), unitParametryBonusFrac(unit), veteranCombatBonusFrac(unit), activeBattleHpMultiplier(),
           ),
           category: target => categoryOf(
             typeof target.Jednostka === 'string' ? target.Jednostka : '',
@@ -8530,6 +8531,7 @@ async function boot(): Promise<void> {
           nextHpMaxBase,
           unitParametryBonusFrac(general),
           veteranCombatBonusFrac(general),
+          activeBattleHpMultiplier(),
         );
         const oldHp = general.hp ?? oldHpMax;
         general.typeId = best.id;
@@ -8898,7 +8900,7 @@ async function boot(): Promise<void> {
               ?? (affordableCount === 0 ? (unitReplaceStockMissingLabel(unit, ownerPool) ?? undefined) : undefined),
             atk: unitAtak(udef),
             def: unitObrona(udef),
-            hpMax: effectiveMaxHp(unitHealth(udef), unitParametryBonusFrac(sample), veteranCombatBonusFrac(sample)),
+            hpMax: effectiveMaxHp(unitHealth(udef), unitParametryBonusFrac(sample), veteranCombatBonusFrac(sample), activeBattleHpMultiplier()),
           };
         }),
         onPick: (newTypeId) => {
@@ -8965,6 +8967,7 @@ async function boot(): Promise<void> {
               unitHealth(udef),
               unitParametryBonusFrac(u),
               veteranCombatBonusFrac(u),
+              activeBattleHpMultiplier(),
             ),
           };
         }),
@@ -9014,7 +9017,7 @@ async function boot(): Promise<void> {
         },
         oldMaxHp: u => effectiveRuntimeUnitMaxHp(u, lookupUnitDef(u.typeId)),
         newMaxHp: (u, newTypeId) => effectiveMaxHp(
-          unitHealth(lookupUnitDef(newTypeId)), unitParametryBonusFrac(u), veteranCombatBonusFrac(u),
+          unitHealth(lookupUnitDef(newTypeId)), unitParametryBonusFrac(u), veteranCombatBonusFrac(u), activeBattleHpMultiplier(),
         ),
         category: newTypeId => {
           const newDef = lookupUnitDef(newTypeId);
@@ -19668,7 +19671,7 @@ async function boot(): Promise<void> {
     function siegeSurrenderBadgeFor(city: City): { text: string; title: string } {
       const food = getCityFood(city);
       // R-WEB-SIEGE-STARVATION-SURRENDER-Q1: prognoza = tury do zera zapasów + tury głodu garnizonu do HP < 50%.
-      const getMaxHp = (typeId: string): number => unitHealth(data.units.find(u => u.Jednostka === typeId) ?? {});
+      const getMaxHp = (typeId: string): number => unitHealth(data.units.find(u => u.Jednostka === typeId) ?? {}) * activeBattleHpMultiplier();
       const garrison = siegeDefenderUnits(units, city, isCivilianUnit)
         .map(u => ({ hp: u.hp, hpMax: u.hpMax ?? getMaxHp(u.typeId) }));
       const turns = turnsUntilSiegeSurrender(city, {
@@ -39056,6 +39059,10 @@ async function boot(): Promise<void> {
       return normFieldVal(def['health'], 30);
     }
 
+    function activeBattleHpMultiplier(): number {
+      return battleLengthMultiplier(_menuAdvanced?.battleLengthPace);
+    }
+
     /**
      * Effective max HP shared by cards, map/runtime state, Manpower and combat
      * bridges. `hpMax` is only a persisted cache; the resolver is authoritative.
@@ -39065,6 +39072,7 @@ async function boot(): Promise<void> {
         unitHealth(def),
         unitParametryBonusFrac(u),
         veteranCombatBonusFrac(u),
+        activeBattleHpMultiplier(),
       );
     }
 
@@ -39097,7 +39105,7 @@ async function boot(): Promise<void> {
       return unitCardCombatDisplay({
         atak: unitAtak(def),
         obrona: unitObrona(def),
-        hpMax: unitHealth(def),
+        hpMax: unitHealth(def) * activeBattleHpMultiplier(),
         pancerz: normFieldVal(def['armor'] ?? def['Pancerz'], 0),
         // BUG-TOOLTIP-MOC-NIEPELNA: pozostałe 4 składowe fieldPower() (unit-power.ts),
         // te same nazwy pól co unitDefFor()/combatUnitFromDef() (TW v3 EN, units.json).
@@ -40560,7 +40568,14 @@ async function boot(): Promise<void> {
         if (survivors === undefined && opts?.lossDefPct != null && opts.lossDefPct > 0) {
           const rows = defRoster
             .filter(m => !loggedDef || loggedDef.has(String(m.id)))
-            .map(m => ({ id: String(m.id), typeId: m.typeId, def: unitDefFor(m), hp: m.hp }))
+            // Militia are virtual roster members, but their loss threshold must
+            // use the same campaign max HP as the auto-battle resolver.
+            .map(m => ({
+              id: String(m.id),
+              typeId: m.typeId,
+              def: { ...unitDefFor(m), health: effectiveRuntimeUnitMaxHp(m) },
+              hp: m.hp,
+            }))
             .filter(r => isFieldBattleUnit(r.typeId, r.def));
           for (const row of applyLossPctToRoster(rows, opts.lossDefPct, def => unitHealth(def))) {
             if (row.dead) autoDeadIds.add(row.id);
@@ -42934,6 +42949,7 @@ async function boot(): Promise<void> {
       getCompletedBuildingIds: completedBuildingIdsForCity,
       unitDefFor,
       unitHealth,
+      maxHpForRuntime: effectiveRuntimeUnitMaxHp,
       unitAtak,
       civLabelForOwner,
       civBonusyForOwnerId,
@@ -43466,7 +43482,7 @@ async function boot(): Promise<void> {
       const role: string = def['Rola (linia)'] ?? '';
       const isSuper: boolean = def['Super-jednostka'] === 'TAK';
       const kat = categoryOf(name, role, isSuper, def['Typ']);
-      const hp = unitHealth(def);
+      const hp = unitHealth(def) * activeBattleHpMultiplier();
       return {
         id: 'synth_' + idx + '_' + name,
         nazwa: name,
@@ -45187,6 +45203,7 @@ async function boot(): Promise<void> {
                   unitHealth(def),
                   unitParametryBonusFrac(liveUnit),
                   veteranCombatBonusFrac(liveUnit),
+                  activeBattleHpMultiplier(),
                 );
               },
               onUnitHpChanged: (unitId: string, hp: number, hpMax: number) =>
@@ -45421,7 +45438,7 @@ async function boot(): Promise<void> {
                 units,
                 tick.ownerId,
                 buildEmpireFoodParams(data.econParams, effectiveGameDifficultyForOwner(tick.ownerId)).glodWojskaHpFrac,
-                (typeId) => unitHealth(data.units.find(u => u.Jednostka === typeId) ?? {}),
+                (typeId) => unitHealth(data.units.find(u => u.Jednostka === typeId) ?? {}) * activeBattleHpMultiplier(),
               );
               if (tick.ownerId === 0) {
                 playerDamagedCount += starv.damagedCount;
@@ -45649,7 +45666,7 @@ async function boot(): Promise<void> {
               const militaryGarrison = () => realGarnizonUnits.filter(u => !isCivilianUnit(u) && units.includes(u));
               const starvParams = {
                 food: tick.obleganyGlod ? 0 : (tick.magazynPoTurze ?? getCityFood(oblCity)),
-                getMaxHp: (typeId: string) => unitHealth(data.units.find(u => u.Jednostka === typeId) ?? {}),
+                getMaxHp: (typeId: string) => unitHealth(data.units.find(u => u.Jednostka === typeId) ?? {}) * activeBattleHpMultiplier(),
               };
               const st0 = siegeStarvationState(oblCity, militaryGarrison(), starvParams);
               let surrenderNow = st0.surrender;
@@ -45976,7 +45993,7 @@ async function boot(): Promise<void> {
                 units,
                 tick.ownerId,
                 gdParams.zlotoDeficytHpFrac,
-                (typeId) => unitHealth(data.units.find(u => u.Jednostka === typeId) ?? {}),
+                (typeId) => unitHealth(data.units.find(u => u.Jednostka === typeId) ?? {}) * activeBattleHpMultiplier(),
               );
               if (tick.ownerId === 0) {
                 gdPlayerDamagedCount += gdStarv.damagedCount;

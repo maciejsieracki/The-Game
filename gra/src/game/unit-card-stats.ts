@@ -86,9 +86,10 @@ export function effectiveMaxHp(
   baseHp: number,
   parametryBonusFrac = 0,
   veteranBonusFrac = 0,
+  gameHpMultiplier = 1,
 ): number {
   return roundCardStat(applyMultiplier(
-    baseHp,
+    baseHp * (Number.isFinite(gameHpMultiplier) && gameHpMultiplier > 0 ? gameHpMultiplier : 1),
     parametryBonusFrac + veteranBonusFrac,
   ));
 }

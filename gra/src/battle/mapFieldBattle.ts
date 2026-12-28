@@ -62,6 +62,8 @@ export interface MapFieldBattleLaunchDeps {
   getStructBonus: (q: number, r: number) => number;
   unitDefFor: (u: RuntimeUnit) => UnitPowerInput & Record<string, unknown>;
   unitHealth: (def: UnitPowerInput) => number;
+  /** Canonical runtime maximum including game HP pace and unit bonuses. */
+  maxHpForRuntime?: (u: RuntimeUnit) => number;
   unitAtak: (def: UnitPowerInput) => number;
   civLabelForOwner: (ownerId: number) => string;
   civBonusyForOwnerId: (ownerId: number) => readonly CivBonusEntry[];
@@ -164,15 +166,17 @@ function preBattleUnitFromRuntime(
   u: RuntimeUnit,
   unitDefFor: MapFieldBattleLaunchDeps['unitDefFor'],
   unitHealth: MapFieldBattleLaunchDeps['unitHealth'],
+  maxHpForRuntime: MapFieldBattleLaunchDeps['maxHpForRuntime'],
   unitAtak: MapFieldBattleLaunchDeps['unitAtak'],
 ): PreBattleInfo['atakujacy']['units'][0] {
   const def = unitDefFor(u);
-  const hp = unitHealth(def);
+  const maxHp = maxHpForRuntime?.(u) ?? u.hpMax ?? unitHealth(def);
+  const hp = u.hp == null ? maxHp : Math.max(0, Math.min(maxHp, u.hp));
   return {
     nazwa: u.typeId,
     kategoria: u.category,
     hp,
-    maxHp: hp,
+    maxHp,
     atak: unitAtak(def),
     moc: armyFieldPower(def),
   };
@@ -184,6 +188,7 @@ function preBattleSideFromRoster(
   civLabel: string,
   unitDefFor: MapFieldBattleLaunchDeps['unitDefFor'],
   unitHealth: MapFieldBattleLaunchDeps['unitHealth'],
+  maxHpForRuntime: MapFieldBattleLaunchDeps['maxHpForRuntime'],
   unitAtak: MapFieldBattleLaunchDeps['unitAtak'],
   civIdForOwner?: MapFieldBattleLaunchDeps['civIdForOwner'],
   eraForOwnerId?: MapFieldBattleLaunchDeps['eraForOwnerId'],
@@ -200,7 +205,7 @@ function preBattleSideFromRoster(
     // TEMAT 11 (2026-07-24): isBarbarian(ownerId) jest czysta funkcja (game/barbarians.ts) --
     // nie wymaga osobnego callbacku deps jak isCityStateForOwner (kontekst klastra/miast).
     isBarbarian: ownerId !== undefined ? isBarbarian(ownerId) : undefined,
-    units: roster.map(u => preBattleUnitFromRuntime(u, unitDefFor, unitHealth, unitAtak)),
+    units: roster.map(u => preBattleUnitFromRuntime(u, unitDefFor, unitHealth, maxHpForRuntime, unitAtak)),
   };
 }
 
@@ -317,6 +322,7 @@ export function planOpenCityFieldBattle(
     | 'unitDefFor'
     | 'fortifyScaledDefFor'
     | 'unitHealth'
+    | 'maxHpForRuntime'
     | 'unitAtak'
     | 'civLabelForOwner'
     | 'terrainCombatData'
@@ -372,6 +378,7 @@ export function planOpenCityFieldBattle(
         deps.civLabelForOwner(anchor.ownerId),
         deps.unitDefFor,
         deps.unitHealth,
+        deps.maxHpForRuntime,
         deps.unitAtak,
         deps.civIdForOwner,
         deps.eraForOwnerId,
@@ -386,6 +393,7 @@ export function planOpenCityFieldBattle(
         deps.civLabelForOwner(defLead.ownerId),
         deps.unitDefFor,
         deps.unitHealth,
+        deps.maxHpForRuntime,
         deps.unitAtak,
         deps.civIdForOwner,
         deps.eraForOwnerId,

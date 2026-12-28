@@ -103,6 +103,16 @@ function barbRow(page) {
   }).first();
 }
 
+function battleLengthRow(page) {
+  return page.locator('.civ-newgame .adv-modal .adv-row', {
+    has: page.locator('.adv-lbl', { hasText: /Długość bitwy/ }),
+  }).first();
+}
+
+async function readBattleLengthValue(page) {
+  return (await battleLengthRow(page).locator('.sv').innerText()).trim();
+}
+
 async function readBarbValue(page) {
   return (await barbRow(page).locator('.sv').innerText()).trim();
 }
@@ -138,6 +148,12 @@ async function runApplyScenario(browser, origin, cfg) {
 
     const before = await readBarbValue(page);
     check(`domyślna wartość „Koszty budynków” = „Normalny” (zmierzone: ${before})`, before === 'Normalny', before);
+    const hpBefore = await readBattleLengthValue(page);
+    check(`domyślna długość bitwy = „Normalna (×2 PŻ)” (zmierzone: ${hpBefore})`, hpBefore === 'Normalna (×2 PŻ)', hpBefore);
+    await battleLengthRow(page).locator('button.arr').nth(1).click();
+    await wait(120);
+    const hpLong = await readBattleLengthValue(page);
+    check(`długa bitwa wybiera „Długa (×4 PŻ)” (zmierzone: ${hpLong})`, hpLong === 'Długa (×4 PŻ)', hpLong);
     await barbRow(page).locator('button.arr').nth(1).click();
     await wait(120);
     const changed = await readBarbValue(page);
@@ -182,12 +198,19 @@ async function runApplyScenario(browser, origin, cfg) {
     const savedAfterApply = await readPrefsBarb(page);
     check(`prefs zapisane: advanced.buildingCostPace === 'wysoki' (zmierzone: ${savedAfterApply})`,
       savedAfterApply === 'wysoki', savedAfterApply);
+    const savedBattleLength = await page.evaluate((k) => {
+      try { return JSON.parse(localStorage.getItem(k) || '{}').advanced?.battleLengthPace ?? null; }
+      catch (_e) { return null; }
+    }, PREFS_KEY);
+    check(`prefs zapisują battleLengthPace='dluga' (zmierzone: ${savedBattleLength})`, savedBattleLength === 'dluga', savedBattleLength);
 
     await page.locator('.civ-newgame .btn-adv').click();
     await page.waitForSelector('.civ-newgame .adv-overlay.open');
     await wait(200);
     const reopened = await readBarbValue(page);
     check(`po ponownym otwarciu okna wartość „Wysoki” (zmierzone: ${reopened})`, reopened === 'Wysoki', reopened);
+    const hpReopened = await readBattleLengthValue(page);
+    check(`po ponownym otwarciu wraca Długa ×4 PŻ (zmierzone: ${hpReopened})`, hpReopened === 'Długa (×4 PŻ)', hpReopened);
     await btn.click();
     await wait(150);
 
@@ -197,6 +220,8 @@ async function runApplyScenario(browser, origin, cfg) {
     const startBarb = params?.advanced?.buildingCostPace;
     check(`parametry startu: advanced.buildingCostPace === 'wysoki' (zmierzone: ${startBarb})`,
       startBarb === 'wysoki', startBarb);
+    check(`parametry startu: battleLengthPace='dluga' (zmierzone: ${params?.advanced?.battleLengthPace})`,
+      params?.advanced?.battleLengthPace === 'dluga', params?.advanced?.battleLengthPace);
     check('brak błędów JS na stronie', jsErrors.length === 0, jsErrors.slice(0, 3));
   } finally {
     await ctx.close();
