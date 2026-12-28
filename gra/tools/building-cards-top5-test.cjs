@@ -212,7 +212,7 @@ async function main() {
   ].join('\n'), 'utf8');
   await esbuild.build({
     entryPoints: [ENTRY], bundle: true, platform: 'browser', format: 'iife', target: 'es2020',
-    outfile: OUTFILE, absWorkingDir: GRA, loader: { '.ts': 'ts' }, plugins: [stubPlugin], logLevel: 'silent',
+    outfile: OUTFILE, absWorkingDir: GRA, loader: { '.ts': 'ts', '.webp': 'dataurl' }, plugins: [stubPlugin], logLevel: 'silent',
   });
 
   const browser = await launchBrowser();

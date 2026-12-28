@@ -38,9 +38,41 @@
       "podzial": { "Top2": ["Miasto trzeba oblegać — wróg nie wejdzie z marszu", "Mury włączają tryb oblężenia (także gdy w mieście nie ma wojska)."] },
       "powodPodzialu": "tytuł zawiera własny myślnik — podział na pierwszym separatorze uciąłby tytuł."
     },
+    "Spichlerz": {
+      "zmiany": [
+        { "z": "Top1_GLOWNA", "tytul": "Domyślny limit ludności miasta 5 → 8", "zdanie": "Sam Spichlerz I zwiększa domyślny limit ludności w mieście bez Akweduktu; Ceramika zasila premie turowe, nie ten limit.", "powod": "Odtworzenie zatwierdzonego wpisu z building-cards-top5.json w F997 (commit 8e5b4ea4c2d4a6f5596ff50b225133a41152dc4b); wyłącznie źródło generatora, bez zmiany wyjścia karty." },
+        { "z": "Top3", "zdanie": "Jeśli Spichlerz otrzyma ceramikę, mieszkańcy zjadają o jedną czwartą mniej żywności ze spichlerza państwa (racje ×0,75).", "powod": "Odtworzenie zatwierdzonego wpisu z building-cards-top5.json w F997 (commit 8e5b4ea4c2d4a6f5596ff50b225133a41152dc4b); wyłącznie źródło generatora, bez zmiany wyjścia karty." },
+        { "z": "Top4", "tytul": "+2 Żywności po opłaceniu Ceramiki; stałe +5 Szczęścia", "zdanie": "Spichlerz daje +5 Szczęścia niezależnie od zapasów; po opłaceniu Ceramiki daje też +2 Żywności.", "powod": "Odtworzenie zatwierdzonego wpisu z building-cards-top5.json w F997 (commit 8e5b4ea4c2d4a6f5596ff50b225133a41152dc4b); wyłącznie źródło generatora, bez zmiany wyjścia karty." },
+        { "z": "Top5", "tytul": "Rozbudowa do Spichlerza Królewskiego: domyślny limit 12", "zdanie": "Od Brązu rozbudujesz Spichlerz po Piśmie, jeśli masz zapasy Ceramiki i Soli; po rozbudowie limit ludności nie zależy od ich zużycia w danej turze.", "powod": "Odtworzenie zatwierdzonego wpisu z building-cards-top5.json w F997 (commit 8e5b4ea4c2d4a6f5596ff50b225133a41152dc4b); wyłącznie źródło generatora, bez zmiany wyjścia karty." }
+      ],
+      "cmz": [
+        { "czynnosc": "Zbuduj Spichlerz", "korzysc": "podnieść domyślny limit ludności miasta bez Akweduktu z 5 do 8" },
+        { "czynnosc": "Rozbuduj go do Spichlerza Królewskiego po Piśmie, mając zapasy Ceramiki i Soli", "korzysc": "podnieść domyślny limit ludności miasta bez Akweduktu z 8 do 12" }
+      ],
+      "powodCmz": "Odtworzenie dwóch zatwierdzonych działań z building-cards-top5.json w F997; wyłącznie źródło generatora, bez zmiany wyjścia karty."
+    },
     "Spichlerz Królewski": {
-      "opisKarty": "Spichlerz Królewski to rozbudowana wersja magazynu żywności, pozwalająca miastu utrzymać jeszcze większą populację.",
-      "powodOpisu": "decyzja (4): „i armię” w opisie buildings.json odwołuje się do limitu zapasów armii (econ-params.json:171 spichlerz_pojemnosc_zapasow_panstwa — brak konsumenta, §8). buildings.json poza allowlistą dla tego budynku — nadpisanie tylko na karcie."
+      "zmiany": [
+        { "z": "Top1_GLOWNA", "tytul": "Domyślny limit ludności miasta 8 → 12", "zdanie": "Spichlerz Królewski podnosi domyślny limit miasta bez Akweduktu do 12 mieszkańców niezależnie od zapasów; pełne premie turowe zużywają 20 Ceramiki i 25 Soli.", "powod": "Odtworzenie zatwierdzonego wpisu z building-cards-top5.json w F997 (commit 8e5b4ea4c2d4a6f5596ff50b225133a41152dc4b); wyłącznie źródło generatora, bez zmiany wyjścia karty." },
+        { "z": "Top2", "zdanie": "Po opłaceniu Ceramiki i Soli mieszkańcy zjadają o połowę mniej żywności ze spichlerza państwa (racje ×0,5).", "powod": "Odtworzenie zatwierdzonego wpisu z building-cards-top5.json w F997 (commit 8e5b4ea4c2d4a6f5596ff50b225133a41152dc4); wyłącznie źródło generatora, bez zmiany wyjścia karty." },
+        { "z": "Top4", "tytul": "+3 Żywności przy pełnym utrzymaniu; stałe +5 Szczęścia", "zdanie": "Spichlerz Królewski daje +5 Szczęścia niezależnie od zapasów; daje też +3 Żywności po opłaceniu Ceramiki i Soli albo +2 przy samej Ceramice.", "powod": "Odtworzenie zatwierdzonego wpisu z building-cards-top5.json w F997 (commit 8e5b4ea4c2d4a6f5596ff50b225133a41152dc4); wyłącznie źródło generatora, bez zmiany wyjścia karty." },
+        { "z": "Top5", "zdanie": "Po opłaceniu Ceramiki i Soli daje pełną premię do zdrowia i przyspiesza wzrost ludności.", "powod": "Odtworzenie zatwierdzonego wpisu z building-cards-top5.json w F997 (commit 8e5b4ea4c2d4a6f5596ff50b225133a41152dc4); wyłącznie źródło generatora, bez zmiany wyjścia karty." }
+      ],
+      "cmz": [
+        { "czynnosc": "Rozbuduj Spichlerz do Spichlerza Królewskiego", "korzysc": "podnieść domyślny limit ludności miasta bez Akweduktu z 8 do 12" }
+      ],
+      "powodCmz": "Odtworzenie zatwierdzonego działania z building-cards-top5.json w F997; wyłącznie źródło generatora, bez zmiany wyjścia karty."
+    },
+    "Garncarnia": {
+      "zmiany": [
+        { "z": "Top1_GLOWNA", "zdanie": "Zamienia glinę i drewno w ceramikę: 30 sztuk na turę w epoce 1, potem +20 na każdą epokę; Ceramika zapewnia premie Spichlerzy po budowie (I zużywa 10 na turę, Królewski 20), ale nie podtrzymuje limitu ludności.", "powod": "Odtworzenie zatwierdzonego wpisu z building-cards-top5.json w F997 (commit 8e5b4ea4c2d4a6f5596ff50b225133a41152dc4); wyłącznie źródło generatora, bez zmiany wyjścia karty." },
+        { "z": "Top2", "tytul": "Zasila premie Spichlerzy po budowie", "zdanie": "Ceramika z Garncarni trafia do magazynu państwa i pozwala włączyć premie Spichlerzy, ale nie jest potrzebna do budowy Spichlerza I ani do podniesienia limitu ludności.", "powod": "Odtworzenie zatwierdzonego wpisu z building-cards-top5.json w F997 (commit 8e5b4ea4c2d4a6f5596ff50b225133a41152dc4); wyłącznie źródło generatora, bez zmiany wyjścia karty." }
+      ],
+      "cmz": [
+        { "czynnosc": "Zbuduj Garncarnię", "korzysc": "wytwarzać ceramikę dla Spichlerzy" },
+        { "czynnosc": "Zapewnij Spichlerzom Ceramikę", "korzysc": "uzyskać premie turowe, np. obniżyć koszt racji" }
+      ],
+      "powodCmz": "Odtworzenie dwóch zatwierdzonych działań z building-cards-top5.json w F997; wyłącznie źródło generatora, bez zmiany wyjścia karty."
     },
     "Akademia": {
       "zmiany": [
