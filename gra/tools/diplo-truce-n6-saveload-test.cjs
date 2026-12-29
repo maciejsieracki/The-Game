@@ -13,6 +13,8 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
 const esbuild = require(path.resolve(__dirname, '..', 'node_modules', 'esbuild'));
+const ts = require(path.resolve(__dirname, '..', 'node_modules', 'typescript'));
+const vm = require('node:vm');
 
 const GRA = path.resolve(__dirname, '..');
 const SAVE_SRC = path.resolve(GRA, 'src', 'game', 'save.ts');
@@ -79,11 +81,38 @@ async function main() {
     assert.match(main, /diplomacyPairMeta\.clear\(\);\s*\n\s*const savedPairMeta = saved\.meta\?\.diplomacyPairMeta[\s\S]*?diplomacyPairMeta\.set\(key, meta\)/);
   });
 
-  check('reset nowej gry: applyClusterStartPlan czyści diplomacyPairMeta (main.ts ~9714)', () => {
-    const start = main.indexOf('function applyClusterStartPlan(');
-    assert.ok(start >= 0, 'applyClusterStartPlan istnieje');
-    const seg = main.slice(start, start + 20000);
-    assert.match(seg, /diplomacyPairMeta\.clear\(\)/, 'reset nowej gry czyści pary (w tym truceUntilTurn)');
+  function extractFunction(source, name) {
+    const start = source.indexOf(`function ${name}(`);
+    assert.ok(start >= 0, `${name} istnieje`);
+    const open = source.indexOf('{', start);
+    assert.ok(open >= 0, `${name} ma ciało`);
+    let depth = 0;
+    for (let i = open; i < source.length; i++) {
+      if (source[i] === '{') depth++;
+      else if (source[i] === '}' && --depth === 0) return source.slice(start, i + 1);
+    }
+    throw new Error(`${name}: niedomknięte ciało`);
+  }
+  function runReset(resetSource, scopeSource) {
+    const sandbox = { pairMeta: new Map([['0|1', { truceUntilTurn: 99 }]]) };
+    const jsReset = ts.transpileModule(resetSource, { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText;
+    const jsScope = ts.transpileModule(scopeSource, { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText;
+    const harness = `let allianceConflictGameScope = 'old'; let allianceConflictGameScopeSeq = 0;\n${jsScope}\n${jsReset}\nresetAllianceConflictWarStateForNewGame();\n({ size: diplomacyPairMeta.size, scope: allianceConflictGameScope, seq: allianceConflictGameScopeSeq });`;
+    sandbox.diplomacyPairMeta = sandbox.pairMeta;
+    return vm.runInNewContext(harness, sandbox);
+  }
+  const resetSource = extractFunction(main, 'resetAllianceConflictWarStateForNewGame');
+  const scopeSource = extractFunction(main, 'resetAllianceConflictGameScope');
+  check('reset nowej gry: runtime helper czyści diplomacyPairMeta wraz z rozejmem', () => {
+    const result = runReset(resetSource, scopeSource);
+    assert.equal(result.size, 0, 'wpis truceUntilTurn usunięty');
+    assert.notEqual(result.scope, 'old', 'nowa gra otrzymuje nowy scope');
+    assert.equal(result.seq, 1);
+  });
+  check('mutacja resetu: pominięcie clear zostaje wykryte', () => {
+    const mutant = resetSource.replace('diplomacyPairMeta.clear();', '/* mutation: clear omitted */');
+    assert.notEqual(mutant, resetSource, 'mutacja trafiła w reset');
+    assert.equal(runReset(mutant, scopeSource).size, 1, 'mutant pozostawia stary rozejm');
   });
 
   console.log(`\n${pass} pass / ${fail} fail`);

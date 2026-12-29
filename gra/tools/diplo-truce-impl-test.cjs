@@ -52,6 +52,7 @@ const ENTRY_SRC = [
   '  truceEndTickPair, truceEndToWarCore, clearTruceEndOfferCore, truceEndAcceptCore, truceEndSettleCore,',
   '} from \'./game/diplomacy-peace-lock\';',
   'export { TRUCE_DEFAULT_TURNS, TRUCE_DURATION_OPTIONS } from \'./game/diplomacy-peace-lock\';',
+  'export { planDeclarationCredibility } from \'./game/war-declaration-credibility-plan\';',
   'export { truceEndPriceRule } from \'./game/diplomacy-truce-end-price\';',
   'export { applyDiplomaticEvent } from \'./game/diplomacy\';',
   'export { decideAIDiplomacy, aiPeaceProposalKind } from \'./game/ai\';',
@@ -324,8 +325,32 @@ function makeWorld() {
   // Z8 (runda 5): wypowiedzenie w oknie oferty pokoju po rozejmie = złamanie, kara jak za pakt (N2 NAP).
   const cwcStart = mainSrc.indexOf('function chargeWarDeclarationCredibility(');
   const cwcBody = cwcStart >= 0 ? mainSrc.slice(cwcStart, cwcStart + 3000) : '';
-  check('Z8: złamanie okna rozejmu/oferty daje zdarzenie zlamanie_paktu_nap (N2) gdy !skipN2',
-    /if \(truceBreach\) \{\s*appendWiarygodnoscEvent\(declarerId, 'zlamanie_paktu_nap', _diplomacyParams\(\)\.wiarygodnoscN2ZlamaniePaktuNap\);/.test(cwcBody));
+  const z8Plan = lib.planDeclarationCredibility({
+    retaliation: false, skipN2AllianceDefense: false, bezKary: false,
+    hasAlliance: false, hasNap: false, truceBreach: true,
+  });
+  check('Z8: runtime plan — złamanie okna rozejmu daje zdarzenie NAP gdy !skipN2',
+    z8Plan.truceBreachEvent === true && z8Plan.n2Event === null, z8Plan);
+  const z8SkipPlans = [
+    lib.planDeclarationCredibility({ retaliation: true, skipN2AllianceDefense: false, bezKary: false, hasAlliance: false, hasNap: false, truceBreach: true }),
+    lib.planDeclarationCredibility({ retaliation: false, skipN2AllianceDefense: true, bezKary: false, hasAlliance: false, hasNap: false, truceBreach: true }),
+  ];
+  check('Z8: runtime plan — odwet / obowiązek obronny pomija karę rozejmową',
+    z8SkipPlans.every(plan => plan.truceBreachEvent === false), z8SkipPlans);
+  const z8Mutant = mutantPlugin(
+    path.resolve(GRA, 'src', 'game', 'war-declaration-credibility-plan.ts'),
+    'truceBreachEvent = inp.truceBreach;', 'truceBreachEvent = false;',
+  );
+  const z8MutantLib = await buildBundle(path.resolve(__dirname, '.dip-truce-z8-mutant.cjs'), [z8Mutant.plugin]);
+  const z8MutantPlan = z8MutantLib.planDeclarationCredibility({
+    retaliation: false, skipN2AllianceDefense: false, bezKary: false,
+    hasAlliance: false, hasNap: false, truceBreach: true,
+  });
+  check('Z8 mutant: usunięcie flagi truceBreach zmienia wynik wykrywany przez regresję',
+    z8Mutant.info.applied === 1 && z8MutantPlan.truceBreachEvent === false, z8MutantPlan);
+  try { fs.unlinkSync(path.resolve(__dirname, '.dip-truce-z8-mutant.cjs')); } catch (_) { /* ignore */ }
+  check('Z8: main przekazuje runtime okno rozejmu do planu kar',
+    /truceBreach,\s*\n\s*\}\);/.test(cwcBody) && /if \(plan\.truceBreachEvent\)[\s\S]*?appendWiarygodnoscEvent\(declarerId, 'zlamanie_paktu_nap'/.test(cwcBody));
   check('Z8: oferta po rozejmie jest kasowana przy wypowiedzeniu (clearTruceEndOffer przed zapisem wojny)',
     /clearTruceEndOffer\(declarerId, targetId\);/.test(cwcBody));
   check('Z8 (predykat runtime): oferta po wygaśnięciu = okno złamania, brak oferty po zgodzie',
