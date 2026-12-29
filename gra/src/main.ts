@@ -111,7 +111,7 @@ import type { TypSwiata } from './map/gen-helpers';
 import { isAiAiTreatyTickEnabled, setAiAiTreatyTickEnabledForTest, planAiAiNapTreatyTickFull, applyAiAiNapBreachRelacja, aiAiNapBreachRelacjaDelta, type AiAiWarStatus } from './game/ai-ai-treaty-tick';
 import { isAiAiAllianceTickEnabled, setAiAiAllianceTickEnabledForTest, planAiAiAllianceTickFull, aiAiMaxSojuszyNaCywilizacje, type AiAiAllianceProbaDetal } from './game/ai-ai-alliance-tick';
 import { liczbaSojuszyCywilizacji, type AiAiAllianceLimitInput } from './game/ai-ai-alliance-limit';
-import { allianceLimitAllows, canCreateAllianceAtTurn, canDeclareWarAtR46, hasOpeningEraWarStarted, openingEraTagForSavedStartEpoch } from './game/r46-war-order.mjs';
+import { canCreateAllianceAtTurn, canDeclareWarAtR46, hasOpeningEraWarStarted, openingEraTagForSavedStartEpoch, allianceEraLimitAllows, maxAlliancesForEra } from './game/r46-war-order.mjs';
 import { decideAiAiAllianceProposal } from './game/ai-ai-alliance-proposal';
 import { setAiAiDopłataMnoznikForTest } from './game/ai-ai-treaty-evaluate';
 import { isWarByAllianceStrengthEnabled, setWarByAllianceStrengthForTest, type BlokSojusznik } from './game/diplomacy-alliance-strength';
@@ -1576,6 +1576,7 @@ import { isEligibleForArmyConcentration, pickNearestAvailableLeader, pickNearest
 // R-WEB-WAR-RULES-MULTIWAR-Q1: bramki wojen (R1 tura 40, R2 limit Kamienia; R3 max 1 wojna epoki na epokę globalnie) + W1/W2.
 import {
   WAR_RULES_PARAMS,
+  concurrentWarLimitForEra,
   canCivJoinEraForcedWar,
   evaluateEraForcedWarGate,
   evaluateInterCivWarGate,
@@ -13144,6 +13145,7 @@ async function boot(): Promise<void> {
         targetIsPlayer: isHuman(victim),
         targetEra: empireEpochForOwner(victim),
         targetWarCount: countActiveWarsForOwnerExcludingBarbarians(victim),
+        skipConcurrentWarLimit: true,
       }) !== 'ok';
     }
 
@@ -15090,8 +15092,12 @@ async function boot(): Promise<void> {
     }
 
     /** Wypowiedzenie wojny gracza — ten sam efekt co audiencja dyplomatyczna (akcja 11). */
-    function playerDeclareWarOnOwner(ownerId: number): boolean {
+    function playerDeclareWarOnOwner(ownerId: number, skipConcurrentWarLimit = false): boolean {
       const civName = ownerDiploLabel(ownerId);
+      if (voluntaryWarCapacityBlocked(ME(), ownerId, skipConcurrentWarLimit)) {
+        showHintMessage('Nie możesz rozpocząć kolejnej wojny w tej epoce: ' + civName, 4000);
+        return false;
+      }
       if (isPeaceLockedBetween(ME(), ownerId)) {
         showHintMessage('Traktat pokoju — nie możesz wypowiedzieć wojny: ' + civName, 4000);
         return false;
@@ -15127,6 +15133,36 @@ async function boot(): Promise<void> {
       wireUnitRendererRingStance();
       maybeShowSharedEnemyHint(ME(), ownerId);
       return true;
+    }
+
+    // F1034 runtime regression hook. It exposes the actual player declaration and incoming shared-war
+    // acceptance functions only in explicit civTest sessions; setup calls merely seed pair relations.
+    if (new URLSearchParams(window.location.search).has('civTest')) {
+      (window as any).__warCapacityTestDebug = {
+        playerOwnerId: (): number => ME(),
+        setTurnForTest: (value: number): void => { turn = Math.max(40, Math.floor(value)); },
+        warLimitForTest: (ownerId: number): number => concurrentWarLimitForEra(empireEpochForOwner(ownerId), WAR_RULES_PARAMS),
+        setPlayerEraForTest: (epoch: number): void => { player.era = Math.max(1, Math.floor(epoch)); },
+        owners: (): Array<{ id: number; human: boolean; cityState: boolean; barbarian: boolean }> => allPowerOwnerIds().map(id => ({
+          id, human: isHuman(id), cityState: isCityStateOwner(id), barbarian: isBarbarian(id),
+        })),
+        contact: (ownerId: number): void => {
+          diplomaticContactEstablishedSet(ME()).add(ownerId);
+          diplomaticallyDiscoveredOwnersSet(ME()).add(ownerId);
+        },
+        clearPeaceLocks: (a: number, b: number): void => {
+          forcedEraPeaceUntilNextEraByPairKey.delete(diploPairKey(a, b));
+          setDiploPairMeta(a, b, { ...getDiploPairMeta(a, b), peaceUntilTurn: undefined, truceUntilTurn: undefined, truceEndOffer: undefined });
+        },
+        setWar: (a: number, b: number): void => setDiploRelation(
+          a, b, { ...getDiploRelation(a, b), status: 'wojna' }, { warDirection: { attackerId: a, victimId: b } },
+        ),
+        status: (a: number, b: number): string => getDiploRelation(a, b).status,
+        declarePlayer: (targetId: number): boolean => playerDeclareWarOnOwner(targetId),
+        declareAi: (ownerId: number, targetId: number): void => ownerDeclareWarOn(ownerId, targetId),
+        sharedWarReasonForTest: (allyId: number, targetId: number): string => evaluateSharedWarAcceptance(sharedWarCtxFor(allyId, ME(), targetId)),
+        acceptSharedWar: (allyId: number, targetId: number): void => applySharedWarAcceptedByPlayer(allyId, ME(), targetId),
+      };
     }
 
     /** R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A (r2): wspólna wojna AI↔AI — wpięcie modułu
@@ -15267,7 +15303,7 @@ async function boot(): Promise<void> {
       if (typeof x !== 'number' || !Number.isFinite(x)) return false;
       if (getDiploRelation(n.proposerOwnerId, x).status !== 'wojna') return false;
       if (getDiploRelation(ME(), x).status === 'wojna') return false;
-      if (!playerMayDeclareWarOn(x)) return false;
+      if (!playerMayDeclareWarOn(x) || voluntaryWarCapacityBlocked(ME(), x)) return false;
       return evaluateSharedWarAcceptance(sharedWarCtxFor(n.proposerOwnerId, ME(), x)) === 'ok';
     }
 
@@ -15324,7 +15360,7 @@ async function boot(): Promise<void> {
         if (x === a || x === ME() || isBarbarian(x) || eliminatedOwners.has(x)) continue;
         if (getDiploRelation(a, x).status === 'wojna' || getDiploRelation(ME(), x).status === 'wojna') continue;
         if (isPeaceLockedBetween(a, x) || isPeaceLockedBetween(ME(), x)) continue;
-        if (interCivWarBlockedForAi(a, x) || !playerMayDeclareWarOn(x)) continue;
+        if (interCivWarBlockedForAi(a, x) || voluntaryWarCapacityBlocked(ME(), x) || !playerMayDeclareWarOn(x)) continue;
         if (!warLimitAllowsDeclaration(a, x, 'naturalna') || !warLimitAllowsDeclaration(ME(), x, 'naturalna')) continue;
         out.push({ id: x, label: ownerDiploLabel(x) });
       }
@@ -15338,7 +15374,7 @@ async function boot(): Promise<void> {
         && getDiploRelation(a, x).status !== 'wojna'
         && getDiploRelation(ME(), x).status !== 'wojna'
         && !isPeaceLockedBetween(a, x) && !isPeaceLockedBetween(ME(), x)
-        && !interCivWarBlockedForAi(a, x) && playerMayDeclareWarOn(x)
+        && !interCivWarBlockedForAi(a, x) && !voluntaryWarCapacityBlocked(ME(), x) && playerMayDeclareWarOn(x)
         && warLimitAllowsDeclaration(a, x, 'naturalna')
         && warLimitAllowsDeclaration(ME(), x, 'naturalna');
     }
@@ -15375,7 +15411,7 @@ async function boot(): Promise<void> {
       const hasAlliance = allianceFormalKindBetween(activeDeals, helper, beneficiary) !== null;
       const declarationAllowed = helper === ME()
         ? playerMayDeclareWarOn(target) && warLimitAllowsDeclaration(helper, target, 'naturalna')
-        : !interCivWarBlockedForAi(helper, target) && warLimitAllowsDeclaration(helper, target, 'naturalna');
+        : !interCivWarBlockedForAi(helper, target, true) && warLimitAllowsDeclaration(helper, target, 'naturalna');
       const reason = warHelpBlockReason({
         hasAlliance,
         warIsActive: getDiploRelation(beneficiary, target).status === 'wojna',
@@ -15414,7 +15450,7 @@ async function boot(): Promise<void> {
         if (getDiploRelation(helper, enemy).status === 'wojna' || isPeaceLockedBetween(helper, enemy)) continue;
         if (helper === ME()) {
           if (!playerMayDeclareWarOn(enemy) || !warLimitAllowsDeclaration(helper, enemy, 'naturalna')) continue;
-        } else if (interCivWarBlockedForAi(helper, enemy) || !warLimitAllowsDeclaration(helper, enemy, 'naturalna')) continue;
+        } else if (interCivWarBlockedForAi(helper, enemy, true) || !warLimitAllowsDeclaration(helper, enemy, 'naturalna')) continue;
         out.push({ id: enemy, label: ownerDiploLabel(enemy), minimumBenefitPn: warHelpMinimumBenefitPn(beneficiary, enemy) });
       }
       return out;
@@ -15467,7 +15503,7 @@ async function boot(): Promise<void> {
         showHintMessage(sharedWarRefusalText(reason, ownerDiploLabel(a), ownerDiploLabel(x)), 5000);
         return;
       }
-      if (!playerMayDeclareWarOn(x)) {
+      if (!playerMayDeclareWarOn(x) || voluntaryWarCapacityBlocked(ME(), x)) {
         showHintMessage('Nie możesz teraz wypowiedzieć wojny ' + ownerDiploLabel(x), 4000);
         return;
       }
@@ -15498,7 +15534,7 @@ async function boot(): Promise<void> {
         showHintMessage('Wspólna wojna nie doszła do skutku', 4000);
         return;
       }
-      if (getDiploRelation(player, x).status === 'wojna' || !playerMayDeclareWarOn(x)) {
+      if (getDiploRelation(player, x).status === 'wojna' || !playerMayDeclareWarOn(x) || voluntaryWarCapacityBlocked(player, x)) {
         showHintMessage('Nie możesz teraz dołączyć do wojny przeciw ' + ownerDiploLabel(x), 4000);
         return;
       }
@@ -15541,15 +15577,20 @@ async function boot(): Promise<void> {
      * pokoju w `diplomacyPairMeta` zostałaby martwym, mylącym reliktem, wciąż zgłaszanym
      * przez `isPeaceLockedBetween` jako "trwający traktat") — używane wyłącznie przez
      * `triggerRebelProtectionWarConsequence` (patrz niżej). */
-    function ownerDeclareWarOn(attackerId: number, defenderId: number, force = false, cause?: WarCause): void {
+    function ownerDeclareWarOn(
+      attackerId: number, defenderId: number, force = false, cause?: WarCause, skipConcurrentWarLimit = false,
+    ): void {
       if (attackerId === defenderId) return;
+      // F1034: direct natural declarations (including rejected AI war threats) use the era capacity.
+      // Explicit forced protection and defensive joins retain their own paths; preserve this route's old R1 bypass.
+      if (!isMe(attackerId) && !force && voluntaryWarCapacityBlocked(attackerId, defenderId, skipConcurrentWarLimit, true)) return;
       // R-WEB-DIPLO-WAR-LIMIT-1-ERA-1-NATURAL-Q1: AI jako deklarujący podlega limitowi wojen naturalnych.
       // R-WEB-WAR-LIMIT-REBEL-PROTECTION-RESPECT-LIMIT-Q1 (Q50=B): limit obowiązuje TAKŻE przy force=true
       // (wojna wymuszona z ochrony rebeliantów) — bez tego zdobywca AI przekraczał limit o 1 wojnę.
       // Przejęcie miasta nie zależy od tej bramki (wołający ignoruje wynik), więc przejęcie zostaje.
       // Bramka stoi PRZED czyszczeniem peaceUntilTurn: gdy limit blokuje wojnę, nie ma wojny i karencja
       // pokoju tej pary zostaje nietknięta (skutek uboczny z przeglądu Evaluatora).
-      if (!isMe(attackerId) && !warLimitAllowsDeclaration(attackerId, defenderId, 'naturalna')) return;
+      if (!isMe(attackerId) && !warLimitAllowsDeclaration(attackerId, defenderId, 'naturalna', undefined, force)) return;
       if (force) {
         setDiploPairMeta(attackerId, defenderId, { ...getDiploPairMeta(attackerId, defenderId), peaceUntilTurn: undefined });
       } else if (isPeaceLockedBetween(attackerId, defenderId)) {
@@ -27718,24 +27759,21 @@ async function boot(): Promise<void> {
       };
     }
 
-    /** R46: Stone-start games wait for the first Stone war; R46's extra one-ally cap applies only to Stone parties. */
+    /** Universal current-era alliance cap; Stone-start campaigns also retain R46 opening timing. */
     function aiAiAllianceLimitPozwala(a: number, b: number): boolean {
       const owners = Array.from(aiOwnerCivMap.keys()).filter(oid => isMajorAiCivForForcedPeace(oid)).sort((x, y) => x - y);
-      // Starting outside Stone has no alliance cap (Bronze/Iron were explicitly exempted by R3).
-      if (r46OpeningEraTag() === null) {
-        return true;
-      }
-      if (!canCreateAllianceAtTurn(turn, r46OpeningEraWarStarted(), WAR_RULES_PARAMS.delayInterCivWarsUntilTurn, r46OpeningEraTag())) return false;
+      // Preserve R46's Stone-start timing gate, then apply current-era caps to both parties
+      // (including the player) for every campaign start era.
+      if (r46OpeningEraTag() !== null
+        && !canCreateAllianceAtTurn(turn, r46OpeningEraWarStarted(), WAR_RULES_PARAMS.delayInterCivWarsUntilTurn, r46OpeningEraTag())) return false;
       const allMajor = new Set<number>([ME(), ...owners]);
       const counts = liczbaSojuszyCywilizacji({ ...aiAiAllianceLimitInput(owners), aiCivs: allMajor, liczoneStrony: allMajor });
-      const stoneCivs = new Set<number>(Array.from(allMajor).filter(oid => empireEpochForOwner(oid) === 1));
-      return allianceLimitAllows(counts, a, b, stoneCivs);
+      return allianceEraLimitAllows(counts, a, b, empireEpochForOwner);
     }
 
-    /** Every accepted alliance deal, including player offers, uses the same R46 gate in Stone-start campaigns. */
+    /** Every accepted alliance deal is revalidated against both parties' current-era capacities. */
     function aiAiAllianceLimitBlokujeDeal(deal: ActiveDeal): boolean {
       if (!isAllianceDealKind(deal.rodzaj)) return false;
-      if (r46OpeningEraTag() === null) return false;
       const [a, b] = deal.strony;
       if (a === undefined || b === undefined) return true;
       return !aiAiAllianceLimitPozwala(a, b);
@@ -27860,9 +27898,8 @@ async function boot(): Promise<void> {
         koalicja: koalicjaKontekst,
         preferowanyCel: (p, t) => zeroPreferowany.get(p) === t,
         alliancesCount,
-        maxSojuszy: aiAiMaxSojuszyNaCywilizacje(),
-        maxSojuszyDlaOwner: oid => r46OpeningEraTag() !== null && empireEpochForOwner(oid) === 1
-          ? 1 : Number.MAX_SAFE_INTEGER,
+        maxSojuszy: Number.MAX_SAFE_INTEGER,
+        maxSojuszyDlaOwner: oid => maxAlliancesForEra(empireEpochForOwner(oid)),
         pairPrefilter: (p, t) => {
           if (getDiploRelation(p, t).status === 'wojna') return false;
           if (hasTreaty(activeDeals, p, t, RodzajTraktatu.Rozejm)) return false;
@@ -28021,12 +28058,12 @@ async function boot(): Promise<void> {
     // zmieniane — nadal używane w `buildAllianceWarObligationCtx` (main.ts wyżej),
     // gdzie wojna z barbarzyńcami MA pozostać powodem odmowy sojusznika.
     function countActiveWarsForOwnerExcludingBarbarians(ownerId: number): number {
-      return countActiveWarsExcluding(
-        ownerId,
-        allPowerOwnerIds(),
-        (a, b) => getDiploRelation(a, b).status === 'wojna',
-        isBarbarian,
-      );
+      let count = 0;
+      for (const otherId of allPowerOwnerIds()) {
+        if (otherId === ownerId || isBarbarian(otherId)) continue;
+        if (isWarForLimit(getDiploRelation(ownerId, otherId).status, getDiploPairMeta(ownerId, otherId))) count++;
+      }
+      return count;
     }
 
     /**
@@ -28061,8 +28098,11 @@ async function boot(): Promise<void> {
      * `attackerId` a `victimId`. Wywołujący wyłącza gracza jako deklarującego. Flaga OFF -> true.
      * Odmowa = log konsolowy (bez UI), wojna nie wybucha, próba ponowi się w kolejnej turze.
      */
-    function warLimitPermits(attackerId: number, victimId: number, typ: TypWojny, pending?: PendingPrincipalWar): boolean {
+    function warLimitPermits(attackerId: number, victimId: number, typ: TypWojny, pending?: PendingPrincipalWar, preserveNaturalTypeCap = false): boolean {
       if (!isWarLimitEnabled()) return true;
+      // Ordinary natural declarations use F1034's total per-era cap, which permits 2/3/4 wars.
+      // Explicit forced protection/retaliation paths can retain their existing natural-type rule.
+      if (typ === 'naturalna' && !preserveNaturalTypeCap) return true;
       return warLimitAllows(
         typ,
         warTypesForOwner(attackerId, victimId, pending),
@@ -28070,21 +28110,19 @@ async function boot(): Promise<void> {
       );
     }
 
-    function warLimitAllowsDeclaration(attackerId: number, victimId: number, typ: TypWojny, pending?: PendingPrincipalWar): boolean {
-      const ok = warLimitPermits(attackerId, victimId, typ, pending);
+    function warLimitAllowsDeclaration(attackerId: number, victimId: number, typ: TypWojny, pending?: PendingPrincipalWar, preserveNaturalTypeCap = false): boolean {
+      const ok = warLimitPermits(attackerId, victimId, typ, pending, preserveNaturalTypeCap);
       if (!ok) console.debug(`[war-limit] tura ${turn}: odmowa wojny ${typ} ${attackerId}->${victimId} (limit wojen)`);
       return ok;
     }
 
     /**
-     * R-WEB-WAR-RULES-MULTIWAR-Q1: bramka R1 (przed turą 40) i R2 (Kamień: najwyżej 1 wojna na
-     * cywilizację) dla wojen wypowiadanych/dołączanych przez AI poza główną pętlą wypowiedzi
+     * R-WEB-WAR-RULES-MULTIWAR-Q1: bramka R1 (przed turą 40) i R2 (dobrowolny limit według bieżącej epoki napastnika) dla wojen wypowiadanych/dołączanych przez AI poza główną pętlą wypowiedzi
      * (klaster państw-miast -> gracz, sojusznik dołączający do wojny). Gracz jako napastnik
      * nieograniczony (jego wybór). Flaga OFF -> zawsze false (zachowanie bazowe).
      */
-    function interCivWarBlockedForAi(attackerId: number, targetId: number): boolean {
+    function voluntaryWarCapacityBlocked(attackerId: number, targetId: number, skipConcurrentWarLimit = false, skipR1 = isHuman(attackerId)): boolean {
       if (!isWarRulesMultiwarEnabled()) return false;
-      if (isHuman(attackerId)) return false;
       return evaluateInterCivWarGate({
         turn,
         attackerEra: empireEpochForOwner(attackerId),
@@ -28092,7 +28130,14 @@ async function boot(): Promise<void> {
         targetIsPlayer: isHuman(targetId),
         targetEra: empireEpochForOwner(targetId),
         targetWarCount: countActiveWarsForOwnerExcludingBarbarians(targetId),
+        skipConcurrentWarLimit,
+        skipR1,
       }) !== 'ok';
+    }
+
+    /** AI-only adapter retained for call sites where the human is choosing to initiate. */
+    function interCivWarBlockedForAi(attackerId: number, targetId: number, skipConcurrentWarLimit = false): boolean {
+      return isHuman(attackerId) ? false : voluntaryWarCapacityBlocked(attackerId, targetId, skipConcurrentWarLimit, false);
     }
 
     function peacefulArchetypeForOwner(ownerId: number): boolean {
@@ -28307,7 +28352,7 @@ async function boot(): Promise<void> {
       const joinedWarOwnerIds: number[] = runAllianceWarJoinLoop<AllianceObligation>(standardObligations, [attackerId, victimId], {
         isPlayer: ownerId => isHuman(ownerId),
         isAtWar: (a, b) => getDiploRelation(a, b).status === 'wojna',
-        blockedByWarRules: (allyId, targetId) => !isHuman(allyId) && interCivWarBlockedForAi(allyId, targetId),
+        blockedByWarRules: (allyId, targetId) => !isHuman(allyId) && interCivWarBlockedForAi(allyId, targetId, true),
         warLimitRefuses: (allyId, targetId) => !isHuman(allyId) && !warLimitAllowsDeclaration(allyId, targetId, typWojny, pendingPrincipal),
         // Humans always receive a durable decision; AI honor heuristics never pre-refuse a human seat.
         honors: (allyId, targetId, ob) => isHuman(allyId) || aiHonorsAllianceWarObligation(allyId, targetId, attackerId, victimId, {
@@ -29249,8 +29294,8 @@ async function boot(): Promise<void> {
           return;
         }
         const joined = live.helperOwnerId === ME()
-          ? playerDeclareWarOnOwner(live.targetOwnerId)
-          : (ownerDeclareWarOn(live.helperOwnerId, live.targetOwnerId), getDiploRelation(live.helperOwnerId, live.targetOwnerId).status === 'wojna');
+          ? playerDeclareWarOnOwner(live.targetOwnerId, true)
+          : (ownerDeclareWarOn(live.helperOwnerId, live.targetOwnerId, false, undefined, true), getDiploRelation(live.helperOwnerId, live.targetOwnerId).status === 'wojna');
         if (!joined || getDiploRelation(live.helperOwnerId, live.targetOwnerId).status !== 'wojna') {
           showHintMessage('Pomoc nie została wykonana — zwykła bramka wojny zablokowała dołączenie', 5000);
           return;

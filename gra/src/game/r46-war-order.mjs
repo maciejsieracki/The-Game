@@ -29,3 +29,17 @@ export function hasOpeningEraWarStarted(openingEraTag, declaredByTag, activeByTa
   if (openingEraTag === null || openingEraTag === undefined) return true;
   return (declaredByTag.get(openingEraTag) ?? 0) > 0 || activeByTag[openingEraTag] === true;
 }
+
+/** F1034: universal alliance capacity by each party's current era (Stone/Bronze/Iron/later). */
+export const MAX_ALLIANCES_BY_ERA = Object.freeze({ stone: 1, bronze: 2, iron: 3, later: 3 });
+export function maxAlliancesForEra(epoch, caps = MAX_ALLIANCES_BY_ERA) {
+  if (epoch <= 1) return caps.stone;
+  if (epoch === 2) return caps.bronze;
+  if (epoch === 3) return caps.iron;
+  return caps.later;
+}
+export function allianceEraLimitAllows(counts, a, b, epochForOwner, caps = MAX_ALLIANCES_BY_ERA) {
+  if (!Number.isInteger(a) || !Number.isInteger(b) || a === b) return false;
+  return (counts.get(a) ?? 0) < maxAlliancesForEra(epochForOwner(a), caps)
+    && (counts.get(b) ?? 0) < maxAlliancesForEra(epochForOwner(b), caps);
+}

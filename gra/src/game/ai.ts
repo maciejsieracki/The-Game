@@ -32,6 +32,7 @@ import { estimateUnitCombatStrength } from './siegeAi';
 import { isHomeWarDefenseEnabled, planHomeWar } from './ai-war-home-defense';
 import {
   cityGarrisonEligibleCount, cityNeedsGarrison, garrisonPoolUnitIds, garrisonUnitIdSet, getCityGarrisonUnitIds,
+  isGarrisonEligibleUnit,
   rankGarrisonUnitIds,
 } from './ai-city-garrison';
 import {
@@ -3705,10 +3706,120 @@ export function decideAITurn(
     const afterArmy = applyArmySeeksEnemyArmy(afterHome, playerId, units, cities, map, data, opts);
     // R-WEB-AI-SIEGE-RELIEF-ATTACK-BESIEGERS-Q1: odsiecz obleganego miasta -- PRZED ofensywa i koncentracja,
     // czyli jako ostatnie slowo nad ruchami tury (planer: ai-siege-relief.ts; prog: ai-params.json).
-    return applySiegeRelief(afterArmy, playerId, units, cities, map, data, opts);
+    const afterRelief = applySiegeRelief(afterArmy, playerId, units, cities, map, data, opts);
+    const withGarrisonHolds = preserveLastCityDefenders(afterRelief, playerId, units, cities, data, opts);
+    return reassignIdleUnitsToUnguardedCities(withGarrisonHolds, playerId, units, cities, map, data, opts);
   } finally {
     activeMarchGuard = prevGuard;
   }
+}
+
+/** Last safety net for every post-core movement overlay: never let the selected final city defender leave. */
+function preserveLastCityDefenders(
+  commands: AICommand[],
+  playerId: number,
+  units: RuntimeUnit[],
+  cities: AICity[],
+  data: GameData,
+  opts: AITurnOpts,
+): AICommand[] {
+  const protectedIds = cityGarrisonPoolIds(
+    cities.filter(c => c.ownerId === playerId), units, playerId, data, opts,
+  );
+  if (protectedIds.size === 0) return commands;
+  for (let i = commands.length - 1; i >= 0; i--) {
+    const c = commands[i]!;
+    if (c.type === 'move' && protectedIds.has(c.unitId)) commands.splice(i, 1);
+  }
+  return commands;
+}
+
+/**
+ * R-WEB-AI-CITY-GARRISON-MIN-ONE-IMPL-Q1: use an otherwise idle spare field unit to
+ * refill an unguarded city before relying on its paid recruitment order. The normal
+ * movement planner supplies legal paths (including any active border guard) and the
+ * movement-point budget. Units already holding a move or attack order are left alone.
+ * A unit currently protecting a city is never a candidate, so the last defender stays.
+ */
+function reassignIdleUnitsToUnguardedCities(
+  commands: AICommand[],
+  playerId: number,
+  units: RuntimeUnit[],
+  cities: AICity[],
+  map: GameMap,
+  data: GameData,
+  opts: AITurnOpts,
+): AICommand[] {
+  const myCities = cities.filter(c => c.ownerId === playerId);
+  if (myCities.length === 0) return commands;
+  // An active, guarded all-in campaign keeps uncommanded field units in its army
+  // pool: they may be waiting for a coordinated route. The existing city defender
+  // is already held above, and paid garrison production is still issued normally.
+  if ((opts.warAllIn?.targets?.length ?? 0) > 0) return commands;
+  const protectedIds = cityGarrisonPoolIds(myCities, units, playerId, data, opts);
+  const assigned = new Set<string>();
+  const peacefulRefill = opts.atWarWithCiv !== true
+    && opts.warAllIn === undefined
+    && opts.aiGeneralWarCampaign === undefined
+    && opts.forcedWar === undefined
+    && !units.some(u => u.ownerId !== playerId && aiCanEngageOwner(opts, u.ownerId));
+  const canReplaceIdleMove = (c: AICommand): c is AICmdMove => peacefulRefill
+    && c.type === 'move' && c.targetCityId === undefined;
+  const hasOrder = (unitId: string): boolean => commands.some(c =>
+    (c.type === 'attack' && c.unitId === unitId)
+    || (c.type === 'move' && c.unitId === unitId && !canReplaceIdleMove(c)));
+  const candidates = units.filter(u => u.ownerId === playerId
+    && isGarrisonEligibleUnit(u)
+    && !protectedIds.has(u.id)
+    // Leave units already inside unauthorized territory to the march planner's
+    // explicit exit handling instead of redirecting them to a home garrison.
+    && !(activeMarchGuard !== null && activeMarchGuard.isBlockedHex(u.q, u.r))
+    && !hasOrder(u.id));
+  const movable = candidates.filter(u => Number.isFinite(u.ruchLeft) && u.ruchLeft > 0);
+  let routeChecks = 0;
+  const maxRouteChecks = 64;
+  for (const city of myCities) {
+    const target = aiCityGarrisonTarget(city.id, opts);
+    let deficit = target - cityGarrisonEligibleCount(city, units, playerId);
+    if (deficit <= 0) continue;
+    const ordered = movable.filter(u => !assigned.has(u.id))
+      .sort((a, b) => hexDistance(a.q, a.r, city.q, city.r) - hexDistance(b.q, b.r, city.q, city.r)
+        || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    for (const unit of ordered) {
+      if (deficit <= 0) break;
+      if (routeChecks >= maxRouteChecks) return commands;
+      routeChecks++;
+      const step = firstStep(unit, map, city.q, city.r, units, true);
+      if (step === null) continue;
+      // firstStep preserves the legacy first-hex fallback when a terrain step exceeds
+      // the budget. Reject that fallback here so this reassignment never overspends MP.
+      const stepPath = marchPathFor(unit, map, step.q, step.r, units, occupiedExcluding(units, unit.id), true);
+      if (stepPath.length === 0 || pathCostOf(stepPath, map) > unit.ruchLeft) continue;
+      if (peacefulRefill) {
+        for (let i = commands.length - 1; i >= 0; i--) {
+          const c = commands[i]!;
+          if (canReplaceIdleMove(c) && c.unitId === unit.id) commands.splice(i, 1);
+        }
+      }
+      const moveCommand: AICmdMove = {
+        type: 'move', unitId: unit.id, toQ: step.q, toR: step.r,
+        ...(step.q === city.q && step.r === city.r ? { allowFriendlyStack: true } : {}),
+      };
+      const endTurnIndex = commands.findIndex(c => c.type === 'endTurn');
+      commands.splice(endTurnIndex < 0 ? commands.length : endTurnIndex, 0, moveCommand);
+      assigned.add(unit.id);
+      deficit--;
+      // If the reassignment reaches the city this turn, its paid garrison order is no
+      // longer needed. On a longer route retain recruitment until the unit arrives.
+      if (step.q === city.q && step.r === city.r) {
+        for (let i = commands.length - 1; i >= 0; i--) {
+          const c = commands[i]!;
+          if (c.type === 'build' && c.cityId === city.id && c.garrison === true) commands.splice(i, 1);
+        }
+      }
+    }
+  }
+  return commands;
 }
 
 /**
@@ -3738,6 +3849,9 @@ function applySiegeRelief(
     u => opts.visibleHexes === undefined || opts.visibleHexes.has(keyOf(u.q, u.r)));
   if (visibleEnemy.length === 0) return commands;
   const minAdvantage = getAiParam(data, 'siege_relief_min_advantage', SIEGE_RELIEF_DEFAULT_MIN_ADVANTAGE);
+  const garrisonIds = cityGarrisonPoolIds(
+    cities.filter(c => c.ownerId === playerId), units, playerId, data, opts,
+  );
   const locked = new Set<string>();
   for (const c of commands) if (c.type === 'attack') locked.add(c.unitId);
   const byId = new Map(units.map(u => [u.id, u] as const));
@@ -3746,7 +3860,7 @@ function applySiegeRelief(
   });
   const plan = planSiegeRelief({
     ownerId: playerId,
-    myUnits: units.filter(u => u.ownerId === playerId && isField(u)).map(toRelief),
+    myUnits: units.filter(u => u.ownerId === playerId && isField(u) && !garrisonIds.has(u.id)).map(toRelief),
     enemyUnits: visibleEnemy.map(toRelief),
     myCities: myCities.map(c => ({ id: c.id, ownerId: c.ownerId, q: c.q, r: c.r, oblegane: c.oblegane })),
     canEngageOwner: o => aiCanEngageOwner(opts, o),

@@ -817,10 +817,10 @@ console.log('\n--- T4c: idle fallback does NOT override attack behavior ---');
 }
 
 // ============================================================================
-// TEST 14: T4 - IDLE FALLBACK nie działa gdy jednostka już przy mieście (dist <= 1)
+// TEST 14: T4 - idle spare adjacent to an unguarded AI city refills its garrison
 // ============================================================================
-console.log('\n--- T4d: idle fallback does NOT force move when unit already at/adjacent to own city ---');
-// R-WEB-ARMY-CONSOLIDATION-Q1 (wydanie nr 6, DEFAULT=true): T4d testuje bazowy fallback idle -> flaga OFF.
+console.log('\n--- T4d: adjacent idle spare enters an unguarded city to refill its garrison ---');
+// R-WEB-AI-CITY-GARRISON-MIN-ONE-IMPL-Q1: an adjacent spare may enter a city with no defender.
 // Zbiorka w stolicy (flaga ON) ma wlasny kontrakt w army-consolidation-test.cjs.
 setArmyConsolidationOverride(false);
 {
@@ -839,8 +839,8 @@ setArmyConsolidationOverride(false);
 
   const moveCmds = result.filter(c => c.type === 'move' && c.unitId === 'my2');
   assert(
-    moveCmds.length === 0,
-    `T4d: unit adjacent to own city (dist=1) does NOT get fallback move; got: ${result.map(c=>c.type).join(', ')}`
+    moveCmds.length === 1 && moveCmds[0].toQ === ownCityD.q && moveCmds[0].toR === ownCityD.r,
+    `T4d: adjacent spare enters unguarded city; got: ${JSON.stringify(moveCmds)}`
   );
   eq(result[result.length - 1].type, 'endTurn', 'T4d: endTurn still last');
 }

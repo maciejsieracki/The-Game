@@ -45,17 +45,21 @@ try {
   eq(gate({ turn: 40 }), 'ok', 'R1c tura 40 dopuszcza wojnę');
   eq(gate({ turn: 0 }), 'delay_r1', 'R1d tura 0 blokuje wojnę');
 
-  // ---------------------------------------------------------------- R2
-  console.log('--- R2: Kamień -- najwyżej 1 równoczesna wojna na cywilizację ---');
-  eq(gate({ attackerEra: 1, attackerWarCount: 0 }), 'ok', 'R2a Kamień, 0 wojen -> dozwolona');
-  eq(gate({ attackerEra: 1, attackerWarCount: 1 }), 'stone_limit_attacker_r2', 'R2b Kamień, już 1 wojna -> blokada napastnika');
-  eq(gate({ attackerEra: 1, attackerWarCount: 1, targetIsPlayer: true }), 'stone_limit_attacker_r2', 'R2c Kamień, już 1 wojna -> blokada także wobec gracza');
-  eq(gate({ attackerEra: 2, attackerWarCount: 3 }), 'ok', 'R2d Brąz, 3 wojny -> dozwolona (brak limitu)');
-  eq(gate({ attackerEra: 1, attackerWarCount: 0, targetEra: 1, targetWarCount: 1 }), 'stone_limit_target_r2', 'R2e cel AI w Kamieniu z 1 wojną nie może zostać zmuszony');
-  eq(gate({ attackerEra: 1, attackerWarCount: 0, targetIsPlayer: true, targetEra: 1, targetWarCount: 5 }), 'ok', 'R2f gracz jako cel: jego liczba wojen nie blokuje');
-  eq(gate({ attackerEra: 2, attackerWarCount: 0, targetEra: 1, targetWarCount: 1 }), 'stone_limit_target_r2', 'R2g cel w Kamieniu blokuje też, gdy napastnik z Brązu');
-  eq(gate({ attackerEra: 2, attackerWarCount: 0, targetEra: 2, targetWarCount: 2 }), 'ok', 'R2h cel z Brązu z 2 wojnami -> dozwolona');
-  eq(M.WAR_RULES_PARAMS.maxConcurrentWarsFromBronze, null, 'R2i parametr Brązu = null (bez limitu)');
+  // ---------------------------------------------------------------- F1034 voluntary capacity
+  console.log('--- F1034: voluntary war capacity by initiator era ---');
+  const eraCaps = [[1, 1], [2, 2], [3, 3], [4, 4]];
+  for (const [era, cap] of eraCaps) {
+    eq(M.concurrentWarLimitForEra(era), cap, `cap era ${era} = ${cap}`);
+    eq(gate({ attackerEra: era, attackerWarCount: cap - 1 }), 'ok', `era ${era}: below capacity allowed`);
+    eq(gate({ attackerEra: era, attackerWarCount: cap }), 'era_limit_attacker', `era ${era}: capacity blocks voluntary declaration`);
+  }
+  eq(gate({ attackerEra: 1, attackerWarCount: 1, targetIsPlayer: true }), 'era_limit_attacker', 'Stone initiator capacity applies against player target');
+  eq(gate({ attackerEra: 1, attackerWarCount: 0, targetEra: 1, targetWarCount: 99 }), 'ok', 'target capacity never blocks incoming war');
+  eq(gate({ attackerEra: 1, attackerWarCount: 1, eraTag: 'stone' }), 'ok', 'forced era war uses its dedicated gate');
+  eq(gate({ attackerEra: 1, attackerWarCount: 1, skipConcurrentWarLimit: true }), 'ok', 'necessary defensive join bypasses voluntary capacity');
+  eq(gate({ turn: 39, attackerEra: 2, attackerWarCount: 0 }), 'delay_r1', 'ordinary war still obeys R1 before turn 40');
+  eq(gate({ turn: 39, attackerEra: 2, attackerWarCount: 0, eraTag: 'bronze' }), 'ok', 'Bronze forced war keeps historical R1 bypass');
+  eq(JSON.stringify(M.WAR_RULES_PARAMS.maxConcurrentWarsByEra), JSON.stringify({ stone: 1, bronze: 2, iron: 3, later: 4 }), 'F1034 capacities loaded from params');
 
   // ---------------------------------------------------------------- R3
   console.log('--- R3: jedna wojna epoki na epokę w skali świata ---');
@@ -75,8 +79,8 @@ try {
   eq(M.WAR_RULES_PARAMS.maxEraForcedWarsPerEra, null, 'R3j parametr JSON maxEraForcedWarsPerEra = null (R-WEB-ERA-WAR-COUNTER-Q1, globalny limit zniesiony)');
   eq(M.WAR_RULES_PARAMS.maxEraForcedWarsPerCivPerEra, 1, 'R-WEB-ERA-WAR-COUNTER-Q1 parametr maxEraForcedWarsPerCivPerEra = 1');
   eq(JSON.stringify(M.WAR_RULES_PARAMS.enabledForcedWarEras), '["stone","bronze","iron"]', 'R-WEB-ERA-ENABLE Q1 enabledForcedWarEras = [stone,bronze,iron]');
-  eq(M.evaluateInterCivWarGate({ turn: 50, attackerEra: 1, attackerWarCount: 1, targetIsPlayer: true, targetEra: 1, targetWarCount: 0 }), 'stone_limit_attacker_r2', 'R2 nadal blokuje AI w Kamieniu z 1 wojną (także wobec gracza)');
-  eq(M.evaluateInterCivWarGate({ turn: 50, attackerEra: 2, attackerWarCount: 5, targetIsPlayer: false, targetEra: 2, targetWarCount: 5 }), 'ok', 'R2 od Brązu bez limitu');
+  eq(M.evaluateInterCivWarGate({ turn: 50, attackerEra: 1, attackerWarCount: 1, targetIsPlayer: true, targetEra: 1, targetWarCount: 0 }), 'era_limit_attacker', 'F1034 nadal blokuje AI w Kamieniu z 1 wojną (także wobec gracza)');
+  eq(M.evaluateInterCivWarGate({ turn: 50, attackerEra: 2, attackerWarCount: 1, targetIsPlayer: false, targetEra: 2, targetWarCount: 5 }), 'ok', 'F1034 era capacity applies to Bronze initiator at 2' );
 
   // ---------------------------------------------------------------- W1 (wybór)
   console.log('--- W1: wybór najbliższej wrogiej armii w promieniu ---');

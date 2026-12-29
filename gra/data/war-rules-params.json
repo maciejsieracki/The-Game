@@ -2,13 +2,31 @@
   "_opis": "R-WEB-WAR-RULES-MULTIWAR-Q1 r3 (regula TYMCZASOWA, flaga WAR_RULES_MULTIWAR_ENABLED w src/game/war-rules-multiwar.ts). Progi wojen w JSON, nie w kodzie. R-WEB-ERA-WAR-COUNTER-Q1: globalny limit wojen epoki (maxEraForcedWarsPerEra) zniesiony (null); zamiast niego licznik per (cywilizacja, epoka) -- maxEraForcedWarsPerCivPerEra=1 (także gracz; napastnik i cel liczeni). enabledForcedWarEras: Kamień, Brąz, Żelazo (R-WEB-ERA-ENABLE-Q1 r1; wcześniej tylko Kamień, kod zostaje).",
   "delayInterCivWarsUntilTurn": 40,
   "_opisEraDelay": "R46: Stone-start campaigns begin their opening forced war at T40. Bronze and Iron forced era wars (R-WEB-ERA-WAR-START-AT-ERA-ENTRY-Q1, decyzja wlasciciela 2026-11-25) start at the owner's entry turn (threshold 0); a running war of another era still defers them until its peace. Ordinary declarations keep their existing rules.",
-  "eraForcedWarStartTurnsFromEra": { "stone": 40, "bronze": 0, "iron": 0 },
-  "eraForcedWarIgnoreR1": ["bronze", "iron"],
+  "eraForcedWarStartTurnsFromEra": {
+    "stone": 40,
+    "bronze": 0,
+    "iron": 0
+  },
+  "eraForcedWarIgnoreR1": [
+    "bronze",
+    "iron"
+  ],
   "maxConcurrentWarsStone": 1,
   "maxConcurrentWarsFromBronze": null,
   "maxEraForcedWarsPerEra": null,
   "maxEraForcedWarsPerCivPerEra": 1,
-  "enabledForcedWarEras": ["stone", "bronze", "iron"],
+  "enabledForcedWarEras": [
+    "stone",
+    "bronze",
+    "iron"
+  ],
   "engageRadiusHexes": 10,
-  "splitArmyByWarCount": true
+  "splitArmyByWarCount": true,
+  "_opisSimultaneousLimits": "F1034: simultaneous ordinary wars and alliances by each participant current era, equally for player and AI. Forced era conflicts remain on their dedicated counter.",
+  "maxConcurrentWarsByEra": {
+    "stone": 1,
+    "bronze": 2,
+    "iron": 3,
+    "later": 4
+  }
 }

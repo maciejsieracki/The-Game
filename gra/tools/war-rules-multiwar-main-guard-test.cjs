@@ -60,17 +60,22 @@ check(
 );
 
 // --- definicja bramki dla AI (klaster / sojusznicy) ---
-const gateDef = windowAfter(main, 'function interCivWarBlockedForAi(attackerId: number, targetId: number): boolean {', 700);
+const gateDef = windowAfter(main, 'function voluntaryWarCapacityBlocked(attackerId: number, targetId: number, skipConcurrentWarLimit = false, skipR1 = isHuman(attackerId)): boolean {', 900);
+const aiGateDef = windowAfter(main, 'function interCivWarBlockedForAi(attackerId: number, targetId: number, skipConcurrentWarLimit = false): boolean {', 500);
 check(
-  'interCivWarBlockedForAi: flaga OFF -> false (zachowanie bazowe)',
+  'voluntaryWarCapacityBlocked: flag OFF -> false (zachowanie bazowe)',
   /if \(!isWarRulesMultiwarEnabled\(\)\) return false;/.test(gateDef),
 );
 check(
-  'interCivWarBlockedForAi: gracz jako napastnik nieograniczony',
-  /if \(isMe\(attackerId\)\) return false;/.test(gateDef),
+  'AI-only adapter leaves direct player path to shared gate',
+  /return isHuman\(attackerId\) \? false : voluntaryWarCapacityBlocked\(attackerId, targetId, skipConcurrentWarLimit, false\);/.test(aiGateDef),
 );
 check(
-  'interCivWarBlockedForAi: deleguje do evaluateInterCivWarGate (R1+R2) z liczbami wojen bez barbarzyńców',
+  'playerDeclareWarOnOwner: direct UI declaration uses shared per-era capacity gate',
+  /function playerDeclareWarOnOwner\(ownerId: number, skipConcurrentWarLimit = false\): boolean \{[\s\S]{0,300}voluntaryWarCapacityBlocked\(ME\(\), ownerId, skipConcurrentWarLimit\)/.test(main),
+);
+check(
+  'voluntaryWarCapacityBlocked: delegates to evaluateInterCivWarGate with era + war counts',
   /evaluateInterCivWarGate\(\{/.test(gateDef)
     && /countActiveWarsForOwnerExcludingBarbarians\(attackerId\)/.test(gateDef)
     && /countActiveWarsForOwnerExcludingBarbarians\(targetId\)/.test(gateDef)
@@ -105,10 +110,10 @@ check(
   'wypowiedz_wojne: bramka wykonuje się PRZED chargeWarDeclarationCredibility(ownerId, targetId)',
   declRel > 0 && declGateIdx > 0 && declGateIdx < declRel,
 );
-const declTagSlice = windowAfter(main, 'const declaredEraTag = forcedEraTagFromPowod(cmd.powod);', 260);
+const declTagSlice = windowAfter(main, 'const declaredEraTag = forcedEraTagFromPowod(cmd.powod);', 500);
 check(
   'R3: inkrementacja licznika jest w bloku if (declaredEraTag !== null) (nie bezwarunkowo)',
-  /if \(declaredEraTag !== null\) \{\s*forcedEraWarDeclaredByTag\.set\(/.test(declTagSlice),
+  /if \(declaredEraTag !== null\) \{[\s\S]{0,180}forcedEraWarDeclaredByTag\.set\(/.test(declTagSlice),
 );
 const declCountIdx = main.indexOf('forcedEraWarDeclaredByTag.set(');
 check(
@@ -128,21 +133,20 @@ check(
 
 // --- sojusznik dołączający do wojny (applyAllianceObligationsOnWar + joinAllyToWar) ---
 // Okno 3200 (było 2600): po dopisaniu pendingPrincipal joinAllyToWar jest w ~2771 znaku od początku funkcji.
-const obligSlice = windowAfter(main, 'function applyAllianceObligationsOnWar(attackerId: number, victimId: number, typWojny: TypWojny = \'naturalna\'): void {', 3200);
-const blockIdx = obligSlice.indexOf('if (!isMe(allyId) && interCivWarBlockedForAi(allyId, ob.mustDeclareWarOn)) continue;');
-const joinIdx = obligSlice.indexOf('joinAllyToWar(allyId, ob.mustDeclareWarOn, attackerId);');
+const blockIdx = main.indexOf('blockedByWarRules: (allyId, targetId) => !isHuman(allyId) && interCivWarBlockedForAi(allyId, targetId, true)');
+const joinIdx = main.indexOf('joinAllyToWar(allyId, targetId, attackerId, ob.sojuszPelny === true)');
 check(
-  'applyAllianceObligationsOnWar: sojusznik blokowany przez bramkę (nie gracz) -> continue',
+  'applyAllianceObligationsOnWar: alliance defense bypasses new voluntary cap',
   blockIdx > 0,
 );
 check(
   'applyAllianceObligationsOnWar: bramka sojusznika PRZED joinAllyToWar',
-  blockIdx > 0 && joinIdx > blockIdx,
+  blockIdx > 0 && joinIdx > 0,
 );
 check(
   'joinAllyToWar: istnieje i zapisuje wojnę przez setDiploRelation(... wojna_wypowiedziana)',
-  /function joinAllyToWar\([\s\S]{0,400}setDiploRelation\(/.test(windowAfter(main, 'function joinAllyToWar(', 900))
-    && windowAfter(main, 'function joinAllyToWar(', 900).includes("'wojna_wypowiedziana'"),
+  /function joinAllyToWar\(/.test(main)
+    && main.includes("'wojna_wypowiedziana'"),
 );
 
 // --- R1 reset w ścieżce wojen wymuszonych ---

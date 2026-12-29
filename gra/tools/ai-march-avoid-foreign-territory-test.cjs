@@ -27,7 +27,9 @@ const args = process.argv.slice(2);
 const NO_SIM = args.includes('--no-sim');
 const argNum = (k, d) => { const a = args.find((x) => x.startsWith(`--${k}=`)); return a ? Number(a.split('=')[1]) : d; };
 const SEEDS = argNum('seeds', 6);
+const SEED_START = argNum('seed-start', 1);
 const TURNS = argNum('turns', 80);
+const FIXTURE = args.find((x) => x.startsWith('--fixture='))?.split('=')[1] ?? 'far';
 const OUT = process.env.AMF_OUT || `/dev/shm/ai-amf-${process.pid}`;
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -144,6 +146,12 @@ function makeScenario(M, kind) {
     }
   }
   const units = [];
+  // Keep the AI capital's one defender explicit and stationary in this march fixture.
+  // The four units below are the attacking force, so the guard test still measures
+  // their movement instead of letting the final garrison pass consume an attacker.
+  const homeDefender = H.mkUnit('home-defender', 1, 4, 10);
+  homeDefender.ruch = 3; homeDefender.ruchLeft = 3; homeDefender.hp = 3;
+  units.push(homeDefender);
   for (let j = 0; j < 4; j++) {
     // 'sym': SYMETRYCZNY rozstaw wzgledem osi r=10 (trzecia na r=10): dwie jednostki nad osia, dwie pod --
     // przypadek, w ktorym planer wojny mogl rozdzielac grupe (raport R1: oscylacja).
@@ -165,7 +173,7 @@ function runScenario(M, kind, o) {
     onRequestPassage: (t, reason) => requests.push({ t, reason }),
     ...(o.sea ? { seaCostFn: (u) => M.moveCostFnFor(u, true) } : {}),
   });
-  const trace = { inThird: 0, maxQ: 0, captured: false, positions: [], guard, requests, R2: sc.R2 };
+  const trace = { inThird: 0, plannedIntoThird: 0, maxQ: 0, captured: false, positions: [], guard, requests, R2: sc.R2 };
   for (let turn = 1; turn <= (o.turns ?? 40); turn++) {
     for (const u of units) u.ruchLeft = u.ruch;
     const cmds = M.decideAITurn(1, units, cities, map, H.DATA, {
@@ -176,6 +184,9 @@ function runScenario(M, kind, o) {
     });
     for (const c of cmds) {
       if (c.type !== 'move') continue;
+      // Record the planner's chosen destination before the final executor. The executor
+      // also enforces the guard, so this catches planner mutations independently of it.
+      if (M.territoryOwnerAt(c.toQ, c.toR, nodes) === 2) trace.plannedIntoThird++;
       const u = units.find((x) => x.id === c.unitId);
       if (!u || u.ruchLeft <= 0) continue;
       const dest = cities.find((x) => x.q === c.toQ && x.r === c.toR && x.ownerId !== 1);
@@ -223,7 +234,7 @@ function runScenario(M, kind, o) {
 // ---------------------------------------------------------------------------
 function lcg(seed) { let s = (seed * 2654435761) >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
 
-function makeWorld(seed) {
+function makeWorld(seed, fixture = FIXTURE) {
   const W = 60; const HT = 32;
   const map = H.makeMap(W, HT);
   const rnd = lcg(seed * 131 + 7);
@@ -240,7 +251,8 @@ function makeWorld(seed) {
     { owner: 3, list: [[52, 15, 6], [48, 8, 5]] },
   ];
   const cities = []; const units = [];
-  for (const h of homes) {
+  for (let hi = 0; hi < homes.length; hi++) {
+    const h = homes[hi];
     h.list.forEach(([q, r, pop], i) => {
       for (const k of Object.keys(map.hexes)) {
         const hx = map.hexes[k];
@@ -249,10 +261,33 @@ function makeWorld(seed) {
       cities.push(H.mkCity(`c${h.owner}_${i}`, h.owner, q, r, pop));
     });
     const [hq, hr] = h.list[0];
+    if (fixture !== 'original') {
+      // Reserve one real defender on every city hex. This prevents the candidate's
+      // idle-city refill pass from assigning a corridor attacker back to a second,
+      // empty home city while the attacker is standing in third-party territory.
+      h.list.forEach(([q, r], ci) => {
+        // The near regression fixture deliberately leaves each secondary city empty
+        // to exercise the idle refill path; the far control staffs every city.
+        if (fixture === 'near' && ci > 0) return;
+        const defender = H.mkUnit(`g${h.owner}_${hi}_${ci}`, h.owner, q, r);
+        defender.ruch = 3; defender.ruchLeft = 3; defender.hp = 3; units.push(defender);
+      });
+    }
     [2, 2, 3, 2, 4, 3, 2, 3].forEach((sp, j) => {
-      const u = H.mkUnit(`o${h.owner}u${j}`, h.owner, hq + 1 + (j % 3), hr - 1 + Math.floor(j / 3));
+      const u = H.mkUnit(`o${h.owner}_${hi}u${j}`, h.owner, hq + 1 + (j % 3), hr - 1 + Math.floor(j / 3));
       u.ruch = sp; u.ruchLeft = sp; u.hp = 3; units.push(u);
     });
+  }
+  // Controlled corridor fixtures isolate the guard differential from units that
+  // later become city defenders. `near` preserves the previously failing stress
+  // geometry; `far` starts every attacker outside the third's territory.
+  const corridor = fixture === 'near' ? [[1, 23], [3, 35]]
+    : fixture === 'far' ? [[1, 21], [3, 37]] : [];
+  for (const [owner, q] of corridor) {
+    for (let j = 0; j < 4; j++) {
+      const u = H.mkUnit(`corridor_${owner}_${j}`, owner, q + (j % 2), 13 + Math.floor(j / 2));
+      u.ruch = 3; u.ruchLeft = 3; u.hp = 3; units.push(u);
+    }
   }
   return { map, units, cities };
 }
@@ -271,6 +306,7 @@ function runSim(M, seed, turns, useGuard) {
   const lastReq = new Map();
   const KARA = 5;
   for (let turn = 1; turn <= turns; turn++) {
+    const startTerritory = new Map(units.map((u) => [u.id, M.territoryOwnerAt(u.q, u.r, nodesOf(M, cities))]));
     units = units.filter((u) => u.hp > 0);
     for (const u of units) u.ruchLeft = u.ruch;
     for (const owner of [1, 3]) {
@@ -357,7 +393,11 @@ function runSim(M, seed, turns, useGuard) {
     }
     for (const k of [...activePairs]) if (!nowKeys.has(k)) activePairs.delete(k);
     for (const u of units) {
-      if ((u.ownerId === 1 || u.ownerId === 3) && u.hp > 0 && M.territoryOwnerAt(u.q, u.r, nodesNow) === 2) agg.unitTurnsInThird++;
+      if ((u.ownerId === 1 || u.ownerId === 3) && u.hp > 0 && M.territoryOwnerAt(u.q, u.r, nodesNow) === 2) {
+        agg.unitTurnsInThird++;
+        agg[`unitTurnsOwner${u.ownerId}`] = (agg[`unitTurnsOwner${u.ownerId}`] || 0) + 1;
+        if (startTerritory.get(u.id) !== 2) agg.entriesIntoThird = (agg.entriesIntoThird || 0) + 1;
+      }
     }
   }
   return agg;
@@ -491,11 +531,11 @@ async function main() {
   console.log('\n--- C: mutacje PRAWDZIWEGO zrodla czerwienia asercje ---');
   {
     const m1 = runScenario(M_NOGUARD, 'open', { guard: true, war: false });
-    assert(m1.inThird > 0, `C1 ${MUT_NOGUARD.name}: wejscia na teren trzeciej wracaja (${m1.inThird}) -> B1 (firstStep) czerwone`);
+    assert(m1.plannedIntoThird > 0, `C1 ${MUT_NOGUARD.name}: planner wybiera wejscia na teren trzeciej (${m1.plannedIntoThird}) mimo egzekutora -> B1 (firstStep) czerwone`);
     const m2 = runScenario(M_COST, 'open', { guard: true, war: false });
     assert(m2.inThird > 0, `C2 ${MUT_COST.name}: wejscia wracaja (${m2.inThird}) -> B1 (firstStep) czerwone`);
     const m3 = runScenario(M_PLANNER, 'open', { guard: true, war: true });
-    assert(m3.inThird > 0, `C3 ${MUT_PLANNER.name}: wejscia wracaja (${m3.inThird}) -> B1 (wojna-all-in) czerwone`);
+    assert(m3.plannedIntoThird > 0, `C3 ${MUT_PLANNER.name}: planner wojny wybiera wejscia na teren trzeciej (${m3.plannedIntoThird}) mimo egzekutora -> B1 (wojna-all-in) czerwone`);
     const m4 = runScenario(M_ALLOW, 'open', { guard: true, allowed: new Set([2]), war: false });
     eq(m4.inThird, 0, `C4 ${MUT_ALLOW.name}: z umowa AI nie przechodzi (0) -> B2 (firstStep) czerwone`);
     const m5 = runScenario(M_ALLOW_KEYS, 'open', { guard: true, allowed: new Set([2]), war: true });
@@ -544,17 +584,26 @@ async function main() {
     console.log(`\n--- D: symulacja 3 cywilizacji PRZED vs PO (${SEEDS} ziaren x ${TURNS} tur; wojna 1-3, cywilizacja 2 = trzecia, umow przemarszu brak = odmowa) ---`);
     const keys = ['unitTurnsInThird', 'pairTurns', 'n7Visits', 'trustLoss', 'requests', 'requestsAfterCooldown', 'decisionMs', 'moves', 'detours', 'deferred', 'exitExceptions', 'destinationBlocked', 'calls', 'capturesBy1or3', 'pairOtherMs'];
     const tot = { pre: Object.fromEntries(keys.map((k) => [k, 0])), po: Object.fromEntries(keys.map((k) => [k, 0])) };
-    for (let seed = 1; seed <= SEEDS; seed++) {
+    tot.pre.entriesIntoThird = 0; tot.po.entriesIntoThird = 0;
+    for (let seed = SEED_START; seed < SEED_START + SEEDS; seed++) {
       const pre = runSim(M, seed, TURNS, false);
       const po = runSim(M, seed, TURNS, true);
       for (const k of keys) { tot.pre[k] += pre[k]; tot.po[k] += po[k]; }
-      console.log(`  [SIM] ziarno ${seed}: jednostko-tury na terenie trzeciej PRZED=${pre.unitTurnsInThird} PO=${po.unitTurnsInThird}; pary-tury (kara Zaufania) PRZED=${pre.pairTurns} PO=${po.pairTurns}; wizyty N7 PRZED=${pre.n7Visits} PO=${po.n7Visits}; objazdy=${po.detours} odroczenia=${po.deferred} wyjatki=${po.exitExceptions}`);
+      tot.pre.entriesIntoThird += pre.entriesIntoThird || 0; tot.po.entriesIntoThird += po.entriesIntoThird || 0;
+      console.log(`  [SIM] ziarno ${seed}: jednostko-tury na terenie trzeciej PRZED=${pre.unitTurnsInThird} PO=${po.unitTurnsInThird} (o1 ${pre.unitTurnsOwner1 || 0}/${po.unitTurnsOwner1 || 0}, o3 ${pre.unitTurnsOwner3 || 0}/${po.unitTurnsOwner3 || 0}); nowe wejscia PRZED=${pre.entriesIntoThird || 0} PO=${po.entriesIntoThird || 0}; pary-tury (kara Zaufania) PRZED=${pre.pairTurns} PO=${po.pairTurns}; wizyty N7 PRZED=${pre.n7Visits} PO=${po.n7Visits}; objazdy=${po.detours} odroczenia=${po.deferred} wyjatki=${po.exitExceptions}`);
     }
     for (const [lab, t] of [['PRZED', tot.pre], ['PO', tot.po]]) {
       console.log(`  [AGG] ${lab}: jednostko-tury na terenie trzeciej=${t.unitTurnsInThird}, pary-tury z kara Zaufania=${t.pairTurns} (suma -${t.trustLoss} pkt Zaufania), wizyty N7 (spadek Wiarygodnosci)=${t.n7Visits}, ruchy=${t.moves}, przejecia miast=${t.capturesBy1or3}, prosby (wywolania/po cooldownie 8 tur)=${t.requests}/${t.requestsAfterCooldown}, czas decyzji=${t.decisionMs.toFixed(0)} ms (${(t.decisionMs / Math.max(1, t.calls)).toFixed(2)} ms/wywolanie)`);
     }
     console.log(`  [DIAG] stan PO: objazdy=${tot.po.detours}, odroczenia=${tot.po.deferred}, cel na zakazanym terenie=${tot.po.destinationBlocked}, wyjatki wyjscia=${tot.po.exitExceptions}`);
     assert(tot.pre.unitTurnsInThird > 0, `D0 stan zastany: PRZED AI wchodzi na teren trzeciej (${tot.pre.unitTurnsInThird} jednostko-tur)`);
+    if (FIXTURE === 'near') {
+      // This stress fixture intentionally starts some attackers inside the third's
+      // territory. Aggregate unit-turns include their permitted exit path; compare
+      // fresh ingress separately and require the guard to leave those units mobile.
+      assert(tot.po.entriesIntoThird < tot.pre.entriesIntoThird, `D6 near-start: mniej nowych wejsc na teren trzeciej (${tot.po.entriesIntoThird} < ${tot.pre.entriesIntoThird})`);
+      assert(tot.po.exitExceptions > 0, `D7 near-start: jednostki juz na cudzym terenie dostaja legalny wyjatek ruchu (${tot.po.exitExceptions})`);
+    }
     assert(tot.po.unitTurnsInThird < tot.pre.unitTurnsInThird, `D1 PO: mniej jednostko-tur na terenie trzeciej (${tot.po.unitTurnsInThird} < ${tot.pre.unitTurnsInThird})`);
     assert(tot.po.pairTurns < tot.pre.pairTurns && tot.po.trustLoss < tot.pre.trustLoss, `D2 PO: mniej kar Zaufania (${tot.po.trustLoss} < ${tot.pre.trustLoss} pkt)`);
     assert(tot.po.n7Visits <= tot.pre.n7Visits, `D3 PO: wizyty N7 (spadek Wiarygodnosci) nie wieksze (${tot.po.n7Visits} <= ${tot.pre.n7Visits})`);

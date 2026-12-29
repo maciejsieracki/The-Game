@@ -21,6 +21,9 @@ export interface WarRulesParams {
   eraForcedWarStartTurnsFromEra: { stone: number; bronze: number; iron: number };
   /** R-WEB-ERA-DELAY-Q1: epoki wojen wymuszonych, dla których bramka R1 (tura 40) NIE obowiązuje. */
   eraForcedWarIgnoreR1: ForcedEraTag[];
+  /** F1034: voluntary simultaneous wars allowed to an initiator at each current era. */
+  maxConcurrentWarsByEra: { stone: number; bronze: number; iron: number; later: number };
+  /** Legacy aliases retained for old callers and save/test compatibility. */
   maxConcurrentWarsStone: number | null;
   maxConcurrentWarsFromBronze: number | null;
   /** R3 (r3, właściciel 2026-10-25): najwyżej N wojen epoki na epokę w skali świata (`null` = bez limitu). R-WEB-ERA-WAR-COUNTER-Q1: `null` (limit globalny zniesiony). */
@@ -37,6 +40,7 @@ export const WAR_RULES_PARAMS: WarRulesParams = {
   delayInterCivWarsUntilTurn: warRulesParamsRaw.delayInterCivWarsUntilTurn,
   eraForcedWarStartTurnsFromEra: warRulesParamsRaw.eraForcedWarStartTurnsFromEra,
   eraForcedWarIgnoreR1: warRulesParamsRaw.eraForcedWarIgnoreR1 as ForcedEraTag[],
+  maxConcurrentWarsByEra: warRulesParamsRaw.maxConcurrentWarsByEra,
   maxConcurrentWarsStone: warRulesParamsRaw.maxConcurrentWarsStone,
   maxConcurrentWarsFromBronze: warRulesParamsRaw.maxConcurrentWarsFromBronze,
   maxEraForcedWarsPerEra: warRulesParamsRaw.maxEraForcedWarsPerEra,
@@ -121,9 +125,11 @@ export function isWarMarchOpenForPair(
 export function concurrentWarLimitForEra(
   era: number,
   params: WarRulesParams = WAR_RULES_PARAMS,
-): number | null {
-  if (era === WAR_ERA_STONE) return params.maxConcurrentWarsStone;
-  return params.maxConcurrentWarsFromBronze;
+): number {
+  if (era <= 1) return params.maxConcurrentWarsByEra.stone;
+  if (era === 2) return params.maxConcurrentWarsByEra.bronze;
+  if (era === 3) return params.maxConcurrentWarsByEra.iron;
+  return params.maxConcurrentWarsByEra.later;
 }
 
 export interface InterCivWarGateInput {
@@ -140,25 +146,27 @@ export interface InterCivWarGateInput {
   targetWarCount: number;
   /** R-WEB-ERA-DELAY-Q1: tag wojny epoki (`null`/brak = zwykłe wypowiedzenie, R1 obowiązuje). */
   eraTag?: ForcedEraTag | null;
+  /** Automatic crisis/necessary defense keeps its prior path and is not a voluntary capacity use. */
+  skipConcurrentWarLimit?: boolean;
+  /** Preserve player entry points that historically bypassed the AI R1 start delay. */
+  skipR1?: boolean;
 }
 
-export type WarGateReason = 'ok' | 'delay_r1' | 'stone_limit_attacker_r2' | 'stone_limit_target_r2';
+export type WarGateReason = 'ok' | 'delay_r1' | 'stone_limit_attacker_r2' | 'stone_limit_target_r2' | 'era_limit_attacker';
 
 /**
- * Bramka wypowiedzenia wojny między cywilizacjami (R1 + R2). Zwraca powód blokady
- * albo 'ok'. Napastnik AI w Kamieniu z już trwającą wojną nie wypowiada kolejnej, w tym
- * graczowi; cel AI w Kamieniu z już trwającą wojną nie może zostać zmuszony do kolejnej.
+ * Bramka zwykłej, dobrowolnej wojny: R1 plus limit per aktualna epoka napastnika.
+ * Cel i wymuszone konflikty nie są zablokowane przez ten limit; ich obrona/pairing ma osobne reguły.
  */
 export function evaluateInterCivWarGate(
   inp: InterCivWarGateInput,
   params: WarRulesParams = WAR_RULES_PARAMS,
 ): WarGateReason {
-  if (!isInterCivWarOpenAtTurn(inp.turn, params) && !isEraForcedWarIgnoringR1(inp.eraTag, params)) return 'delay_r1';
-  const attackerLimit = concurrentWarLimitForEra(inp.attackerEra, params);
-  if (attackerLimit !== null && inp.attackerWarCount >= attackerLimit) return 'stone_limit_attacker_r2';
-  if (!inp.targetIsPlayer) {
-    const targetLimit = concurrentWarLimitForEra(inp.targetEra, params);
-    if (targetLimit !== null && inp.targetWarCount >= targetLimit) return 'stone_limit_target_r2';
+  if (inp.skipR1 !== true && !isInterCivWarOpenAtTurn(inp.turn, params) && !isEraForcedWarIgnoringR1(inp.eraTag, params)) return 'delay_r1';
+  // Forced epoch conflicts retain their dedicated per-civilization/per-era gate.
+  if (inp.eraTag == null && inp.skipConcurrentWarLimit !== true) {
+    const attackerLimit = concurrentWarLimitForEra(inp.attackerEra, params);
+    if (inp.attackerWarCount >= attackerLimit) return 'era_limit_attacker';
   }
   return 'ok';
 }

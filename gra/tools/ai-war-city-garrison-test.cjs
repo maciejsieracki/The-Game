@@ -44,6 +44,9 @@ export { hexDistance } from ${JSON.stringify(path.resolve(__dirname, '..', 'src'
           if (text.split(PINNED_LINE).length !== 2) throw new Error('mutacja: nie znaleziono dokladnie jednej linii planned');
           text = text.replace(PINNED_LINE, 'let planned = eligible.filter(u => !keep.has(u.id));');
           // (mutant: garnizony nie sa wyjmowane z planned -- wracaja do marszu)
+          const hold = "if (c.type === 'move' && protectedIds.has(c.unitId)) commands.splice(i, 1);";
+          if (text.split(hold).length !== 2) throw new Error('mutacja: nie znaleziono bariery ostatniego garnizonu');
+          text = text.replace(hold, 'void c;');
         }
         if (mutateRecruit) {
           if (text.split(REC_LINE).length !== 2) throw new Error('mutacja: nie znaleziono linii out.add garnizonu');

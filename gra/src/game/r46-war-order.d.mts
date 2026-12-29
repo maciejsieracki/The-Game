@@ -13,3 +13,9 @@ export function hasOpeningEraWarStarted(
   declaredByTag: ReadonlyMap<string, number>,
   activeByTag?: Partial<Record<Exclude<OpeningEraTag, null>, boolean>>,
 ): boolean;
+
+export function maxAlliancesForEra(epoch: number, caps?: { stone: number; bronze: number; iron: number; later: number }): number;
+export function allianceEraLimitAllows(
+  counts: ReadonlyMap<number, number>, a: number, b: number, epochForOwner: (ownerId: number) => number,
+  caps?: { stone: number; bronze: number; iron: number; later: number },
+): boolean;

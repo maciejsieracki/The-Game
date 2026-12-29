@@ -98,10 +98,9 @@ if (coreMod) {
 }
 
 // (b) źródło main.ts: bramka dołączenia sojusznika musi dostać wojnę główną.
-const allyGateWithPending = 'if (!isMe(allyId) && !warLimitAllowsDeclaration(allyId, ob.mustDeclareWarOn, typWojny, pendingPrincipal)) continue;';
-const allyGateOld = 'if (!isMe(allyId) && !warLimitAllowsDeclaration(allyId, ob.mustDeclareWarOn, typWojny)) continue;';
+const allyGateWithPending = 'warLimitRefuses: (allyId, targetId) => !isHuman(allyId) && !warLimitAllowsDeclaration(allyId, targetId, typWojny, pendingPrincipal)';
 ok('bramka sojusznika dostaje pendingPrincipal', count(mainSrc, allyGateWithPending) === 1);
-ok('stara bramka bez pendingPrincipal nieobecna', count(mainSrc, allyGateOld) === 0);
+ok('pendingPrincipal jest argumentem limitu sojusznika', count(mainSrc, 'warLimitAllowsDeclaration(allyId, targetId, typWojny, pendingPrincipal)') === 1);
 ok('pendingPrincipal zbudowany w applyAllianceObligationsOnWar',
   count(mainSrc, 'const pendingPrincipal: PendingPrincipalWar = { a: attackerId, b: victimId, typ: typWojny };') === 1);
 
@@ -115,6 +114,25 @@ ok('helper pendingPrincipalCounts importowany z diplomacy-war-limit',
 ok('helper pendingPrincipalCounts zdefiniowany w module czystym',
   count(fs.readFileSync(path.resolve(ROOT, 'src', 'game', 'diplomacy-war-limit.ts'), 'utf8'),
     'export function pendingPrincipalCounts(') === 1);
+
+// F1034 integration guarantees: voluntary initiators are capacity-gated, while forced defense skips it;
+// current war counting includes truce metadata even while relation status is peace.
+ok('war counter uses isWarForLimit with pair metadata',
+  /isWarForLimit\(getDiploRelation\(ownerId, otherId\)\.status, getDiploPairMeta\(ownerId, otherId\)\)/.test(mainSrc));
+ok('alliance obligation callback enforces pendingPrincipal war limit',
+  /warLimitRefuses: \(allyId, targetId\) => !isHuman\(allyId\) && !warLimitAllowsDeclaration\(allyId, targetId, typWojny, pendingPrincipal\)/.test(mainSrc));
+ok('alliance obligation callback passes defensive capacity bypass',
+  /blockedByWarRules: \(allyId, targetId\) => !isHuman\(allyId\) && interCivWarBlockedForAi\(allyId, targetId, true\),/.test(mainSrc));
+ok('war help path explicitly passes defensive capacity bypass',
+  /ownerDeclareWarOn\(live\.helperOwnerId, live\.targetOwnerId, false, undefined, true\)/.test(mainSrc));
+ok('ordinary AI declarations are capacity-gated before declaration',
+  /function ownerDeclareWarOn\([\s\S]{0,400}?if \(!isMe\(attackerId\) && !force && voluntaryWarCapacityBlocked\(attackerId, defenderId, skipConcurrentWarLimit, true\)\) return;/.test(mainSrc));
+ok('rejected AI war threats use same owner declaration capacity gate',
+  /declareAi: \(ownerId: number, targetId: number\): void => ownerDeclareWarOn\(ownerId, targetId\)/.test(mainSrc));
+ok('forced protection bypasses voluntary gate with force=true',
+  /ownerDeclareWarOn\(newOwner, rebelPrevOwnerId, true, 'wymuszona_inna'\)/.test(mainSrc));
+ok('capacity helper forwards skip flag and computes gate result',
+  /function voluntaryWarCapacityBlocked\([\s\S]{0,700}?skipConcurrentWarLimit,\n\s+skipR1,\n\s+\}\) !== 'ok';/.test(mainSrc));
 
 console.log(`war-limit-ai-natural-test: PASS ${pass} / FAIL ${fail}`);
 process.exit(fail === 0 ? 0 : 1);

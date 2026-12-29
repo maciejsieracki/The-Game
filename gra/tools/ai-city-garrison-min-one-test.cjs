@@ -32,6 +32,7 @@ const CONC_LINE = '...cityGarrisonUnitIds,\n  ]);';
 
 const ENTRY_BODY = `
 export { decideAITurn, emptyCityGarrisonRecruitIds } from ${JSON.stringify(path.join(SRC, 'game', 'ai.ts'))};
+export { createAiMarchGuard } from ${JSON.stringify(path.join(SRC, 'game', 'ai-march-guard.ts'))};
 export {
   getCityGarrisonUnitIds, garrisonUnitIdSet, cityNeedsGarrison, isGarrisonEligibleUnit,
   isGarrisonPriorityPurchase, garrisonGoldReserve, GARRISON_RESERVE_MAX_CITIES,
@@ -59,6 +60,12 @@ async function buildBundle(name, mutate) {
             if (text.split(find).length !== count + 1) throw new Error(`mutacja: oczekiwano ${count}x "${find}" w ai.ts`);
             text = text.split(find).join(repl);
           }
+        }
+        if (mutate !== false) {
+          const hold = "if (c.type === 'move' && protectedIds.has(c.unitId)) commands.splice(i, 1);";
+          const holdCount = text.split(hold).length - 1;
+          if (holdCount > 1) throw new Error('mutacja: bariera ostatniego garnizonu ma duplikaty');
+          if (holdCount === 1) text = text.replace(hold, 'void c;');
         }
         return { contents: text, loader: 'ts' };
       });
@@ -179,6 +186,88 @@ async function main() {
     ok(rec.has('A'), 'R1: puste miasto A w pokoju dostaje garnizon');
     ok(!rec.has('B'), 'R1b: miasto B z jednostka bojowa nie dostaje garnizonu');
     ok(rec.has('C'), 'R2: miasto C z samym cywilem dostaje garnizon');
+  }
+
+  // ---- B2: spare-unit refill is an actual legal move, not just recruitment intent ----
+  {
+    const cityA = { id: 'A', ownerId: 1, q: 5, r: 5, name: 'A', population: 5 };
+    const cityB = { id: 'B', ownerId: 1, q: 15, r: 5, name: 'B', population: 5 };
+    const guard = unit('a-guard', 5, 5);
+    const spare = unit('b-spare', 13, 5);
+    const opts = { civType: 'grecy', currentTurn: 40, canEngageOwner: () => true, atWarWithCiv: false };
+    const cmds = GOOD.decideAITurn(1, [guard, spare], [cityA, cityB], bigMap(30, 20), testData, opts);
+    const refill = cmds.find(c => c.type === 'move' && c.unitId === 'b-spare');
+    ok(refill !== undefined && refill.toQ === cityB.q && refill.toR === cityB.r,
+      'R3: spare eligible unit reaches an unguarded city using a legal in-budget route');
+    ok(!cmds.some(c => c.type === 'move' && c.unitId === 'a-guard'),
+      'R3b: source city last defender stays while a spare unit refills another city');
+    ok(!cmds.some(c => c.type === 'build' && c.cityId === cityB.id && c.garrison === true),
+      'R3c: paid recruitment order is removed when reassignment guards the city this turn');
+
+    const enemy = { id: 'enemy-city', ownerId: 2, q: 25, r: 5, name: 'E', population: 5 };
+    const warOpts = {
+      ...opts,
+      atWarWithCiv: true,
+      canEngageOwner: () => true,
+      warAllIn: { targets: [{ ownerId: 2, cityId: enemy.id, q: enemy.q, r: enemy.r }], enemyArmies: [],
+        engageRadius: 6, enemyStrength: [{ ownerId: 2, strength: 0 }] },
+    };
+    const enemyUnit = unit('enemy-field', 12, 5, { ownerId: 2 });
+    const warCmds = GOOD.decideAITurn(1, [guard, spare, enemyUnit], [cityA, cityB, enemy], bigMap(30, 20), testData, warOpts);
+    ok(!warCmds.some(c => c.type === 'move' && c.unitId === 'b-spare' && c.toQ === cityB.q && c.toR === cityB.r),
+      'R3d: reassignment does not steal a war movement order to guard an empty city');
+    ok(warCmds.some(c => c.type === 'attack' && c.unitId === 'b-spare'),
+      'R3g: adjacent war attack remains assigned to the spare unit');
+
+    const ordinaryGuard = GOOD.createAiMarchGuard({
+      ownerId: 1,
+      nodes: [cityA, cityB].map(c => ({ q: c.q, r: c.r, pop: c.population, level: 1, ownerId: 1 })),
+      isPassageAllowed: t => t === 1,
+    });
+    const ordinaryWar = GOOD.decideAITurn(1, [guard, spare], [cityA, cityB], bigMap(30, 20), testData, {
+      ...opts, atWarWithCiv: true, marchGuard: ordinaryGuard,
+    });
+    ok(ordinaryWar.some(c => c.type === 'move' && c.unitId === 'b-spare' && c.toQ === cityB.q && c.toR === cityB.r),
+      'R3g2: ordinary guarded war without an active all-in campaign can still refill an empty city');
+
+    const stalled = unit('c-stalled', 5, 5, { ruchLeft: 0 });
+    const stalledCmds = GOOD.decideAITurn(1, [guard, stalled], [cityA, cityB], bigMap(30, 20), testData, opts);
+    ok(!stalledCmds.some(c => c.type === 'move' && c.unitId === 'c-stalled'),
+      'R3e: zero movement points never produce a reassignment move');
+    ok(stalledCmds.some(c => c.type === 'build' && c.cityId === cityB.id && c.garrison === true),
+      'R3f: when no unit can legally arrive, normal paid recruitment remains the fallback');
+
+    // R3h: many unreachable city/unit pairs stay bounded; recruitment remains available.
+    const sealedMap = bigMap(60, 60);
+    for (let r = 0; r < 60; r++) sealedMap.hexes[`30,${r}`].terenBazowy = 'gory';
+    const isolatedCities = Array.from({ length: 20 }, (_, i) => ({
+      id: `isolated-${i}`, ownerId: 1, q: 5, r: i + 2, name: `I${i}`, population: 4,
+    }));
+    const isolatedUnits = Array.from({ length: 20 }, (_, i) => unit(`spare-${i}`, 55, i + 2));
+    const started = Date.now();
+    const isolatedCmds = GOOD.decideAITurn(1, isolatedUnits, isolatedCities, sealedMap, testData, opts);
+    const elapsedMs = Date.now() - started;
+    ok(elapsedMs < 1500, `R3h: bounded route work for unreachable cities (${elapsedMs} ms)`);
+    ok(isolatedCmds.some(c => c.type === 'build' && c.garrison === true),
+      'R3i: unreachable reassignment paths fall back to paid garrison recruitment');
+  }
+
+  // ---- B3: siege relief must keep the last city defender at home ----
+  {
+    const sourceCity = { id: 'source', ownerId: 1, q: 28, r: 31, name: 'Source', population: 6 };
+    const city = { id: 'sieged', ownerId: 1, q: 30, r: 30, name: 'Sieged', population: 6, oblegane: true };
+    const guard = unit('siege-guard', sourceCity.q, sourceCity.r);
+    const field = [unit('relief-1', 30, 32), unit('relief-2', 31, 31)];
+    const attackers = [unit('siege-attacker-1', 30, 31, { ownerId: 2 }), unit('siege-attacker-2', 31, 30, { ownerId: 2 })];
+    const sceneUnits = [guard, ...field, ...attackers];
+    const sceneCities = [sourceCity, city];
+    const commands = GOOD.decideAITurn(1, sceneUnits, sceneCities, bigMap(60, 60), testData, {
+      civType: 'grecy', currentTurn: 40, canEngageOwner: () => true, atWarWithCiv: true,
+    });
+    ok(!commands.some(c => c.type === 'move' && c.unitId === guard.id),
+      'R4: siege relief never reassigns the city’s last defender');
+    ok(commands.some(c => c.type === 'attack' && field.some(u => u.id === c.unitId)),
+      'R4b: field units remain available for the siege relief order');
   }
 
   // ---- C: wykluczenie z armii ----

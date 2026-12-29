@@ -4,27 +4,22 @@ Audyt opisuje reguły z kodu i plików danych. Nie zmienia mechaniki. „AI” o
 
 ## Wojny
 
-Działają równolegle dwa niezależne limity:
+Wojny dobrowolnie inicjowane są limitowane według bieżącej epoki napastnika, jednakowo dla gracza i AI: Kamień 1, Brąz 2, Żelazo 3, późniejsze epoki 4. Limit liczy aktywne wojny cywilizacyjne oraz rozejmy; wojna z barbarzyńcami jest pomijana. Celem nie blokuje się przyjęcia ataku na podstawie własnego limitu. Bramy R1/R46 zachowują dotychczasowe progi.
 
-- **Zwykła deklaracja (R1/R2):** wojny międzycywilizacyjne otwierają się od tury 40. AI będące w Kamieniu może mieć najwyżej jedną aktywną wojnę, a AI będące celem w Kamieniu również nie może zostać wciągnięte do kolejnej. W Brązie i późniejszych epokach limit łącznej liczby wojen ma wartość `null` i nie ogranicza.
-- **Typ wojny:** gdy flaga jest aktywna, każda strona może mieć najwyżej jedną wojnę typu `epoki` i jedną `naturalna`. Sloty są niezależne. Brak lub nieznany typ w starym zapisie oznacza `naturalna`. Wojna w rozejmie nadal zajmuje slot. Barbarzyńcy są pomijani; państwa-miasta są liczone. `wspolna` omija sloty typów.
-
-R1 pomija wymuszone wojny Brązu i Żelaza, ale nie Kamienia. Wymuszone wojny są włączone dla wszystkich trzech epok. Wojna Kamienia startuje od tury 40; wymuszone wojny Brązu i Żelaza mogą ruszyć od wejścia danego właściciela w epokę (próg 0), o ile nie trwa już inna wojna epoki tej pary. Zwykłe wojny nadal czekają do tury 40.
-
-Dodatkowy licznik wymuszonych wojen epoki jest **per cywilizacja i epoka**: AI lub gracz zużywa jeden udział jako napastnik albo cel; limit wynosi 1. Limit globalny na świat jest wyłączony (`null`). Awans odświeża klucz epoki. Dla wojny starszej epoki licznik przypisuje się do wcześniejszej z epoki wojny i bieżącej epoki właściciela.
+Wymuszone wojny epoki zachowują osobny limit udziału per cywilizacja i epoka (napastnik albo cel) oraz istniejące reguły wejścia w epokę; nie zużywają pojemności dobrowolnych wojen. Automatyczna wojna z kryzysu zachowuje swoją ścieżkę. Wspólne wojny zachowują osobny typ i limit. Stary zapis bez typu wojny nadal oznacza `naturalna`; rozejm nadal zajmuje slot do pokoju.
 
 ## Sojusze
 
-Ogólny limit wynosi 2 aktywne sojusze dla każdej cywilizacji AI, licząc partnerów będących główną AI albo graczem. Limit nie ogranicza samego gracza i nie obejmuje państw-miast. Jest stosowany przy wyborze sojuszy przez AI, także gdy partnerem jest gracz. Nie jest jednak egzekwowany we wszystkich ścieżkach zawierania sojuszu: zaakceptowana oferta złożona przez gracza może przekroczyć ogólny limit AI.
+Każda cywilizacja, w tym gracz i AI, może mieć tyle aktywnych sojuszy według swojej bieżącej epoki: Kamień 1, Brąz 2, Żelazo 3, późniejsze epoki 3. Przy tworzeniu sprawdza się obie strony. Państwa-miasta nie są liczone. Limit używa aktualnych epok w chwili zawarcia, więc zmiana epoki zmienia dostępną pojemność. Ponowna walidacja zaakceptowanej oferty używa tego samego limitu.
 
-Dla rozgrywki jawnie rozpoczętej w Kamieniu działa dodatkowa reguła R46: tworzenie sojuszy jest zamknięte przed turą 40 oraz do rozpoczęcia pierwszej wojny otwierającej epokę. Później każda strona, która **obecnie** jest w Kamieniu, może mieć najwyżej jeden sojusz. Reguła obejmuje również gracza i może odrzucić przyjętą ofertę. Strony w Brązie lub Żelazie nie mają tego dodatkowego sufitu. Kampanie rozpoczęte w Brązie/Żelazie oraz zapisy bez jawnej epoki startowej omijają reguły R46; przy wyborze sojuszy przez AI pozostaje ogólny limit AI. Ograniczenia R46 przyjętych ofert nie należy utożsamiać z powszechnym egzekwowaniem ogólnego limitu.
+Dla kampanii jawnie rozpoczętej w Kamieniu zachowano R46: tworzenie sojuszy pozostaje zamknięte przed turą 40 oraz do rozpoczęcia pierwszej wojny otwierającej epokę. Późniejsze warunki po prostu używają powyższych limitów epoki. Kampanie rozpoczęte w Brązie/Żelazie oraz zapisy bez jawnej epoki startowej zachowują dotychczasowe pominięcie bramki otwarcia R46.
 
 ## Wyjątki ścieżek
 
-- Gracz jako deklarujący omija bramki R1/R2 i limit typu deklaracji. Gdy AI atakuje gracza, limit R2 celu gracza jest pominięty, ale test limitu typu nadal sprawdza jego istniejące wojny.
+- Dobrowolne deklaracje gracza i AI przechodzą wspólny limit epoki napastnika. Limit typu nadal chroni wymuszone wojny epoki; wezwania sojusznicze i automatyczna obrona zachowują swoje osobne ścieżki.
 - Zobowiązanie sojusznika stosuje limity wojen dla AI; gracz dostaje wybór. Po przyjęciu wezwania gracz dołącza do wojny źródłowej z odziedziczonym typem, bez ponownego testu slotu typu. Wtórna deklaracja gracza w wyborze konfliktu również jest ścieżką bez ogólnej bramki limitu typu.
 - AI może wejść najwyżej do jednej wojny wspólnej (`wspolna`), gdy limit wojen jest włączony. Ta wojna nie zużywa slotu typu `epoki` ani `naturalna`.
 
 ## Źródła i weryfikacja
 
-Parametry: `gra/data/war-rules-params.json`, `gra/data/diplomacy-war-limit-params.json`, `gra/data/ai-ai-treaty-params.json`. Implementacje: `gra/src/game/war-rules-multiwar.ts`, `gra/src/game/diplomacy-war-limit.ts`, `gra/src/game/ai-ai-alliance-limit.ts`, `gra/src/game/r46-war-order.mjs`. Główne integracje i wyjątki są w `gra/src/main.ts` (deklaracje wojen, R46, wezwania sojusznicze i wojny wspólne). Test `gra/tools/c22-limits32-test.cjs` wywołuje funkcje polityk z rzeczywistych modułów i sprawdza kluczowe połączenia w `main.ts`.
+Parametry wojenne: `gra/data/war-rules-params.json`. Implementacje: `gra/src/game/war-rules-multiwar.ts`, `gra/src/game/diplomacy-war-limit.ts`, `gra/src/game/ai-ai-alliance-limit.ts`, `gra/src/game/r46-war-order.mjs`. Główne integracje i wyjątki są w `gra/src/main.ts` (deklaracje wojen, R46, wezwania sojusznicze i wojny wspólne). Test `gra/tools/c22-limits32-test.cjs` wywołuje funkcje polityk z rzeczywistych modułów i sprawdza kluczowe połączenia w `main.ts`.
