@@ -148,8 +148,15 @@ export function territoryNodeAt(
   let centreFortNode: TerritoryNode | null = null;
 
   for (const node of nodes) {
+    // Every territory radius is capped at CITY_RANGE_CAP (forts and outposts
+    // are smaller), so reject distant axial bounding-box misses before the
+    // population/capture radius calculation and cube-distance math.
+    const dq = q - node.q;
+    const dr = r - node.r;
+    if (Math.abs(dq) > CITY_RANGE_CAP || Math.abs(dr) > CITY_RANGE_CAP
+      || Math.abs(dq + dr) > CITY_RANGE_CAP) continue;
     const radius = cityTerritoryRadius(node);
-    const dist = axialDistance(q, r, node.q, node.r);
+    const dist = (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2;
     if (dist > radius) continue;
     if (node.isFort || node.isOutpost) {
       // R-WEB-TERRITORY-CITY-FOUNDING-NO-FORT-TAKEOVER-Q1 (zarzut 1): heks SAMEGO fortu/posterunku
