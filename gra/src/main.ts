@@ -5442,14 +5442,18 @@ async function boot(): Promise<void> {
      * wykonanie = ta sama purchaseRecruitmentUnit co ręczne „Rekrutuj” (koszty/bramki/moment poboru bez zmian),
      * wołana raz na miasto z liczbą sztuk. Zamówienia to zwykłe wpisy kolejek (bez nowego pola save).
      */
-    function empireRecruitCityInputs(unitId: string): { inputs: RecruitCityInput[]; koszt: number } {
+    function empireRecruitCityInputs(
+      unitId: string,
+      purchasableByCity?: ReadonlyMap<City, ReturnType<typeof recruitPanelPurchasableUnits>>,
+    ): { inputs: RecruitCityInput[]; koszt: number } {
       const ownerId = ME();
       let koszt = 0;
       const inputs: RecruitCityInput[] = [];
       for (const c of cities) {
         if (c.ownerId !== ownerId) continue;
         const queue = cityProd.get(c.id)?.rekrutacja ?? [];
-        const item = recruitPanelPurchasableUnits(c, data).find(it => it.id === unitId && it.kind === 'jednostka');
+        const items = purchasableByCity?.get(c) ?? recruitPanelPurchasableUnits(c, data);
+        const item = items.find(it => it.id === unitId && it.kind === 'jednostka');
         const siege = isCityUnderSiege(cities, c);
         if (item && koszt === 0) koszt = item.koszt;
         inputs.push({
@@ -5471,8 +5475,12 @@ async function boot(): Promise<void> {
       const mpMults = civManpowerMultsForOwner(ownerId);
       const order: string[] = [];
       const labels = new Map<string, string>();
+      // Cache catalogues only within this synchronous snapshot; direct callers keep fresh reads.
+      const purchasableByCity = new Map<City, ReturnType<typeof recruitPanelPurchasableUnits>>();
       for (const c of mine) {
-        for (const it of recruitPanelPurchasableUnits(c, data)) {
+        const items = recruitPanelPurchasableUnits(c, data);
+        purchasableByCity.set(c, items);
+        for (const it of items) {
           if (it.kind !== 'jednostka' || it.isGeneral === true || labels.has(it.id)) continue;
           // Panel dotyczy wojsk: cywile (Typ='Civilian' w units.json, np. Zwiadowca; Osadnik/Robotnik) pomijamy.
           const def = data.units.find(u => u.Jednostka === it.id);
@@ -5494,7 +5502,7 @@ async function boot(): Promise<void> {
         }
       }
       return order.map(id => {
-        const { inputs, koszt } = empireRecruitCityInputs(id);
+        const { inputs, koszt } = empireRecruitCityInputs(id, purchasableByCity);
         const capable = inputs.filter(i => i.canRecruit).length;
         return {
           id,
