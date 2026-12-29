@@ -53365,6 +53365,8 @@ async function boot(): Promise<void> {
         const { map: loadedMap, usedSnapshot } = await loadMapForSave(saved, () => generujSwiatAsync(seed, rozmiar, _menuTypSwiata, {
           worldDensity: _menuWorldDensity,
           worldDetail: _menuWorldDetail,
+          // Legacy save without a valid map snapshot must regenerate the original salt count.
+          saltDepositMultiplier: 1,
           mapSizeMenuLabel: _menuMapSize,
           landFraction: (params.landFractionPercent ?? defaultLandFractionPercentForTyp(_menuTypSwiata)) / 100,
           difficulty: _menuDifficulty,

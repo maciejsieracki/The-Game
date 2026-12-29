@@ -14714,6 +14714,44 @@ export function placeDeposits(
   return counts;
 }
 
+/**
+ * Uzupełnia sól do wielokrotności istniejącej liczby złóż, po zakończeniu innych przebiegów.
+ * Nie rusza starych złóż ani PRNG placeDeposits: wybiera wyłącznie wolne, legalne pola
+ * przybrzeżne, z osobnym strumieniem losowym. Zwraca audytowalny bilans dla testów.
+ */
+export function ensureSaltDepositMultiplier(
+  hexes: Record<string, Hex>,
+  seed: number,
+  multiplier = 3,
+): { base: number; target: number; added: number; available: number; shortage: number } {
+  const base = Object.values(hexes).reduce((n, hex) => n + ((hex as HexWithZloze | undefined)?.zloze === 'sol' ? 1 : 0), 0);
+  const finiteMultiplier = Number.isFinite(multiplier) ? Math.max(1, multiplier) : 1;
+  const target = Math.round(base * finiteMultiplier);
+  if (base === 0 || finiteMultiplier === 1) {
+    return { base, target, added: 0, available: 0, shortage: 0 };
+  }
+  const rule = depositRuleById('sol');
+  const keys = Object.keys(hexes).sort((a, b) => {
+    const [aq, ar] = a.split(',').map(Number);
+    const [bq, br] = b.split(',').map(Number);
+    return aq !== bq ? aq! - bq! : ar! - br!;
+  });
+  const required = Math.max(0, target - base);
+  const candidates = keys.filter((key) => {
+    const hex = hexes[key] as HexWithZloze | undefined;
+    if (!hex || !hexCanAcceptDeposit(hex, rule)) return false;
+    const [q, r] = key.split(',').map(Number) as [number, number];
+    if (rule.requiresCoastalLand && !isCoastalLandHex(hexes, q, r)) return false;
+    return true;
+  });
+  const rand = mulberry32((seed ^ 0x6d2b79f5) >>> 0);
+  const ranked = candidates.map((key) => ({ key, score: rand() }))
+    .sort((a, b) => b.score - a.score || a.key.localeCompare(b.key));
+  const added = Math.min(required, ranked.length);
+  for (let i = 0; i < added; i++) applyDepositToHex(hexes[ranked[i]!.key] as HexWithZloze, rule);
+  return { base, target, added, available: candidates.length, shortage: required - added };
+}
+
 /** Pakiet surowców wymagany w każdej komórce siatki fair play (Maciej 2026-07-04). Konie wyłączone — mają być rzadkie.
  *  Cyna dopisana 2026-08-13 (spec Maciej): mimo 5× rzadszego złoża niż miedzi, KAŻDA cywilizacja
  *  ma mieć gwarantowany dostęp do co najmniej jednego złoża — jak żelazo/miedź/glina, NIE jak złoto

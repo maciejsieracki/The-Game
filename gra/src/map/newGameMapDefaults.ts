@@ -455,6 +455,8 @@ export interface WorldGenOptions {
   civTypesCount?: number;
   /** Liczba miast-państw w klastrze (kreator). */
   cityStatesCount?: number;
+  /** Skala gęstości soli; domyślna trójka dla nowych map, 1 dla regeneracji starych zapisów. */
+  saltDepositMultiplier?: number;
   /** P-CHATKI-NAGRODY-TOGGLE-USTAWIENIA-Q1: czy rozmieszczać chatki z nagrodami na mapie.
    * / EN: whether to place village treasure huts on the map. */
   villageRewardsEnabled?: boolean;

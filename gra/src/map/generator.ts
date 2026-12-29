@@ -77,6 +77,7 @@ import {
   topUpRiverGridCoverage,
   clearRiverMarks,
   placeDeposits,
+  ensureSaltDepositMultiplier,
   ensureDepositGridCoverage,
   ensureForestGridCoverage,
   stripDepositsFromWater,
@@ -790,6 +791,8 @@ export function generateMap(
       riverKeys,
     );
   }
+  // Lakes are the last terrain mutation; add extra salt only after they are finalized.
+  ensureSaltDepositMultiplier(hexes, effectiveSeed, genOpts?.saltDepositMultiplier ?? 3);
   const mapGenTimings = genTimer.finish();
   console.info(
     `[civ] mapGen ms | prep=${mapGenTimings.prep} terrain=${mapGenTimings.terrain}`
