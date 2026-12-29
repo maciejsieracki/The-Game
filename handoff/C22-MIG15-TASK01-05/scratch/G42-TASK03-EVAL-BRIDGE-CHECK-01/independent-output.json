@@ -1,0 +1,215 @@
+﻿{
+  "taskKey": "C22/MIG15/TASK03/G42/EVAL/BRIDGE-CHECK/01",
+  "checks": [
+    {
+      "name": "EVAL 8886 red is reproducible and bridge green resolves the same exact labels",
+      "pass": true,
+      "evidence": {
+        "labels": [
+          "wygasa w tej turze",
+          "wygasa za 1 turę",
+          "runda 2/5 · wygasa za 3 tur"
+        ],
+        "historicalRed": [
+          null,
+          null,
+          null
+        ],
+        "adaptedGreen": [
+          8,
+          8,
+          10
+        ]
+      }
+    },
+    {
+      "name": "all three emitted labels and round prefix survive bridge unchanged",
+      "pass": true,
+      "evidence": [
+        {
+          "label": "wygasa w tej turze",
+          "expiresAtTurn": 8
+        },
+        {
+          "label": "wygasa za 1 turę",
+          "expiresAtTurn": 8
+        },
+        {
+          "label": "runda 2/5 · wygasa za 3 tur",
+          "expiresAtTurn": 10
+        }
+      ]
+    },
+    {
+      "name": "same deadline is computed on T-1 countdown and T due-now label",
+      "pass": true,
+      "evidence": {
+        "tMinus1": {
+          "id": "offer-7",
+          "deadlineText": "wygasa za 1 turę",
+          "expiresAtTurn": 8,
+          "remainingTurns": 1
+        },
+        "t": {
+          "id": "offer-7",
+          "deadlineText": "wygasa w tej turze",
+          "expiresAtTurn": 8,
+          "remainingTurns": 0
+        }
+      }
+    },
+    {
+      "name": "removal after deadline turn classifies expiration and preserves public text",
+      "pass": true,
+      "evidence": {
+        "status": "EXPIRATION",
+        "cause": "offer disappeared after its last valid public expiry turn",
+        "targetOfferId": "offer-7",
+        "before": {
+          "turnText": "Tura 8",
+          "offers": [
+            {
+              "id": "offer-7",
+              "deadlineText": "wygasa w tej turze",
+              "expiresAtTurn": 8
+            }
+          ],
+          "visibleDeadlineText": "wygasa w tej turze",
+          "counterpartyText": "Pokój"
+        },
+        "after": {
+          "turnText": "Tura 9",
+          "offers": [],
+          "visibleDeadlineText": "",
+          "counterpartyText": "Pokój"
+        },
+        "note": "Public observation only; no backend or product claim."
+      }
+    },
+    {
+      "name": "removal at T, before expiry T+1 boundary, blocks",
+      "pass": true,
+      "evidence": {
+        "status": "BLOCK",
+        "reason": "ambiguous cause: offer disappeared before or after its source-defined expiry boundary",
+        "detail": {
+          "expiresAtTurn": 8,
+          "beforeTurn": 7,
+          "afterTurn": 8
+        }
+      }
+    },
+    {
+      "name": "skipped turn boundary blocks rather than guessing cause",
+      "pass": true,
+      "evidence": {
+        "status": "BLOCK",
+        "reason": "ambiguous cause: expected exactly one turn boundary",
+        "detail": {
+          "before": 8,
+          "after": 10
+        }
+      }
+    },
+    {
+      "name": "existing numeric expiry disagreement blocks",
+      "pass": true,
+      "evidence": {
+        "status": "BLOCK",
+        "reason": "existing numeric expiry conflicts with parsed public label",
+        "detail": {
+          "id": "offer-7",
+          "existing": 9,
+          "parsed": 8
+        }
+      }
+    },
+    {
+      "name": "source turn field disagreement with public turn marker blocks",
+      "pass": true,
+      "evidence": {
+        "status": "BLOCK",
+        "reason": "public turn field conflicts with exact public turn text",
+        "detail": {
+          "fieldTurn": 8,
+          "textTurn": 7
+        }
+      }
+    },
+    {
+      "name": "contradictory turn markers in public snapshot text block",
+      "pass": true,
+      "evidence": {
+        "status": "BLOCK",
+        "reason": "public turn is missing or contradictory",
+        "detail": {
+          "observedTurns": [
+            7,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "name": "host page reader drops a conflicting second public turn marker before the bridge can check it",
+      "pass": true,
+      "evidence": {
+        "fullBodyTurnText": "Tura 7 · Tura 8",
+        "pageReaderTurn": 7,
+        "emittedSnapshotTurnText": "Tura 7",
+        "bridgeStatus": "READY",
+        "hostClassifierStatus": "EXPIRATION",
+        "finding": "second contradictory marker is discarded by parseTurnText; host classifier then accepts the transition as expiration"
+      }
+    },
+    {
+      "name": "wrong singular/plural unit blocks",
+      "pass": true,
+      "evidence": {
+        "status": "BLOCK",
+        "reason": "public expiry parser rejected source state",
+        "detail": {
+          "status": "BLOCK",
+          "reason": "incoming offer deadline is unreadable",
+          "detail": {
+            "id": "offer-7",
+            "cause": {
+              "status": "BLOCK",
+              "reason": "public countdown unit conflicts with its count",
+              "detail": {
+                "label": "wygasa za 1 tur"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "duplicate public IDs block",
+      "pass": true,
+      "evidence": {
+        "status": "BLOCK",
+        "reason": "public expiry parser rejected source state",
+        "detail": {
+          "status": "BLOCK",
+          "reason": "duplicate public incoming offer id",
+          "detail": {
+            "id": "offer-7"
+          }
+        }
+      }
+    },
+    {
+      "name": "simultaneous confirmed rejection and war return stays BLOCK",
+      "pass": true,
+      "evidence": {
+        "status": "BLOCK",
+        "reason": "ambiguous cause: confirmed rejection and war-return signals conflict",
+        "detail": null
+      }
+    }
+  ],
+  "verdict": "OFFLINE_BRIDGE_BLOCK_CONTRADICTORY_TURN",
+  "blocker": "The pinned host page reader captures only the first Tura marker. A second conflicting public marker is lost before bridgeState can run its uniqueness check; live observations with contradictory visible turn markers are not fail-closed.",
+  "hostOrProductQualified": false
+}

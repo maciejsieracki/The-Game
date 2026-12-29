@@ -1,0 +1,38 @@
+﻿{
+    "key":  "C22/MIG15/TASK04/G43/EVAL/MAP-DIAG-CHECK/01",
+    "verdict":  "PASS_OFFLINE_RENDER_DIAGNOSTIC_SCOPE; UPSTREAM_EVAL_BLOCK_PRESERVED",
+    "artifacts":  [
+                      {
+                          "path":  "independent-eval.cjs",
+                          "bytes":  3423,
+                          "sha256":  "36691028c896dfb4a8e3653631932fa5e23260d4b062586161e5fe75d0008187"
+                      },
+                      {
+                          "path":  "offline-eval.json",
+                          "bytes":  7516,
+                          "sha256":  "edcf1f5f2a2be5e32f49e7a48cc4becb5cfae32899c348c67c6247aa114e0c06"
+                      },
+                      {
+                          "path":  "RESULT.md",
+                          "bytes":  2078,
+                          "sha256":  "709ebfa63be8d45e4ff30857d1de4e73fa3958f93a4d4644b1e398433d870be7"
+                      }
+                  ],
+    "inputs":  [
+                   {
+                       "path":  "scratch/G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01/MANIFEST.sha256",
+                       "sha256":  "88e64f5a1b92d72462bf3aa0075e2b9c6c245ca70ae4bb576bdb8e00957ee0b4",
+                       "bytes":  1663
+                   },
+                   {
+                       "path":  "scratch/G43-TASK04-EVAL-JOURNAL-CHECK-01/RESULT.md",
+                       "sha256":  "7f01a064d769485769231f88991fcb316298a28961685e8e807e388e9844b5f5",
+                       "bytes":  3354
+                   },
+                   {
+                       "path":  "scratch/G43-TASK04-EVAL-POINT-GATE-CHECK-01/RESULT.md",
+                       "sha256":  "4441b9c3568be7f75c03b5cb9a7c3cbd0ae61e2eda54be668806db523f70d3d0",
+                       "bytes":  5044
+                   }
+               ]
+}

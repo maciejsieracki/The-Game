@@ -1,0 +1,13 @@
+3a020d9f1dbbe22da7812b4b0ccf5c820d658c362db236e1f97023aec1eae897  refusal-receipt.patch  3045 bytes
+1f0dbc4b6c06bbf88153b65f2ba11edad6b1e599b3b400a6ff5d18a10f8316d6  regression-tests.cjs  3065 bytes
+86daf492f55049696e7e56e313ca063cad38bb2c134cadac8005a19ab916195a  README.md  1841 bytes
+6717a49f0e996a6fb6476ad5aeb7b84641706aa50e24d105a0a9ec66b9c1889e  RESULT.md  1801 bytes
+
+Frozen source input:
+7537571640b3d34a6bfb60663b6d67b38d6721dce36257b9762d1b8efc913fa7  frozen-copy/gra/src/main.ts  3118332 bytes
+
+Isolated proposed after-copy:
+3c8933f2f16532c6dfca9aac7e0924db214cf41d33d510cdb1d718e966a9e310  after-copy/gra/src/main.ts  3120069 bytes
+
+Base source tree: cfbe3ae0d762634ad423cfb641ab46e4d3675f81.
+TASK01/9325 overlap artifact: public-offer-identity.patch touches gra/src/main.ts and gra/src/ui/diplomacyPendingHud.ts; this patch touches gra/src/main.ts only.

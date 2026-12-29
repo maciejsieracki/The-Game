@@ -1,0 +1,14 @@
+﻿✔ all supplied OP, prior EVAL, and defense source pins match exact bytes (2.6066ms)
+✔ stable rereads without a delivery signal cannot become delivery confirmation (0.5056ms)
+✔ unit-to-commander substitution to a non-commander card is blocked (0.2153ms)
+✔ delivery receipt that does not match the visible active-unit reread is blocked (0.1172ms)
+✔ ambiguous delivery receipt state is blocked (0.103ms)
+✔ card count without exact ordered membership is blocked (0.0867ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 289.964

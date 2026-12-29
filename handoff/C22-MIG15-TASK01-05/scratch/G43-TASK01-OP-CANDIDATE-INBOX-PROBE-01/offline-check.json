@@ -1,0 +1,73 @@
+﻿{
+    "key":  "C22/MIG15/TASK01/G43/OP/CANDIDATE-INBOX-PROBE/01",
+    "verdict":  "BLOCK_NO_AUTHORIZED_EXISTING_PAGE_OR_REAL_INBOX_OFFER",
+    "result":  "BLOCK_NO_AUTHORIZED_EXISTING_PAGE_OR_REAL_INBOX_OFFER",
+    "sourceTree":  "cfbe3ae0d762634ad423cfb641ab46e4d3675f81",
+    "nativeCompletionSeq":  9984,
+    "candidateSource":  {
+                            "mainBytes":  3121715,
+                            "mainSha256":  "9c9a4a0e97ee150cee0d35af3444fe4241477551a82c18034e6ab173a6bea422"
+                        },
+    "builtIndex":  {
+                       "bytes":  21658620,
+                       "sha256":  "d3708357fc5dedfeab76eecb0edc215a2af129c3b27ea321eeaf10dde01329a8",
+                       "compiledMarkersPresent":  true,
+                       "literalLiveOfferIds":  0
+                   },
+    "buildReceipt":  {
+                         "workspaceFilePresent":  true,
+                         "bytes":  837,
+                         "sha256":  "c10ccdf448f9887318f58205c2134e21e01ca81fc036c5455c50f7ac96c1f5dc",
+                         "reportedStatus":  "BUILD_PASS_ONLY",
+                         "reportedRuntimeQualified":  false,
+                         "reportedCommand":  "npm.cmd run build",
+                         "commandOriginAuthenticated":  false
+                     },
+    "reader":  {
+                   "bytes":  12007,
+                   "sha256":  "dd9bab39ab2cb41634ebaa5c7ab5db74f3545f0e87736d5f59c332a152dbbad0",
+                   "mode":  "read-only visible DOM"
+               },
+    "evalInput":  {
+                      "offlineEvalSha256":  "6687e5129b1c21f45c2f5448705a0a9c229f7a41f48cce2d1d2c6d9b9010d67e",
+                      "independentCjsSha256":  "0951b4e285e1d6610e6e1acf00b9b6dbbcf4a18fd66e54073c84ed050033a169",
+                      "manifestSha256":  "40bd518490fb66bcf124acccd5e9d033d9308f50b1ee52b775f03c92ea022888"
+                  },
+    "existingPageAvailable":  false,
+    "negativeCases":  [
+                          {
+                              "name":  "no authorized existingPage handoff",
+                              "code":  "EXISTING_PAGE_UNAVAILABLE"
+                          },
+                          {
+                              "name":  "no visible inbox offer",
+                              "code":  "AUTHENTIC_SELECTED_INBOX_ID_MISSING"
+                          },
+                          {
+                              "name":  "two similar rows without selected ID",
+                              "code":  "SIMILAR_OFFERS_HAVE_NO_AUTHENTIC_SELECTED_ID"
+                          },
+                          {
+                              "name":  "page URL substitution",
+                              "code":  "PAGE_SUBSTITUTION"
+                          },
+                          {
+                              "name":  "modal lacks shared selected ID",
+                              "code":  "BUILD_UNMODIFIED_OR_MODAL_SHARED_ID_MISSING"
+                          },
+                          {
+                              "name":  "active player substitution",
+                              "code":  "ACTIVE_PLAYER_OR_PAGE_SUBSTITUTION"
+                          },
+                          {
+                              "name":  "offer turn expired",
+                              "code":  "OFFER_EXPIRED"
+                          },
+                          {
+                              "name":  "requested action unavailable",
+                              "code":  "CORRECT_DECISION_BUTTON_MISSING_AMBIGUOUS_OR_DISABLED"
+                          }
+                      ],
+    "liveBehaviorClaimed":  false,
+    "prohibitedActionsRun":  false
+}

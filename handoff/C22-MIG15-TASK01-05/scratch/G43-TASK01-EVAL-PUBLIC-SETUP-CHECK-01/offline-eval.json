@@ -1,0 +1,206 @@
+{
+  "key": "C22/MIG15/TASK01/G43/EVAL/PUBLIC-SETUP-CHECK/01",
+  "verdict": "PASS_STATIC_SOURCE_TRACE / BLOCK_RUNTIME_PAGE_NOT_SUPPLIED",
+  "canonicalEvents": {
+    "result": {
+      "seq": 13919,
+      "detail": "PASS_STATIC_SOURCE_TRACE / BLOCK_RUNTIME_PAGE_NOT_SUPPLIED; source only, no browser/decision/submit. Verified public action path is ordinary negotiation, not truce-end receipt producer."
+    },
+    "final": {
+      "seq": 13920,
+      "detail": "Author final received; exact artifact pins independently recomputed from bytes. P8 HOLD workflow STOP."
+    },
+    "nativeComplete": {
+      "seq": 13921,
+      "detail": "Fresh list_agents confirms original child 01a2c133-3d24-7011-a8b8-0a43b946f562 completed; turn 01a2c1d5-a3f9-73a2-bb28-b83b790f78ac, gpt-6-luna medium."
+    }
+  },
+  "nativeBinding": {
+    "child": "01a2c133-3d24-7011-a8b8-0a43b946f562",
+    "turn": "01a2c1d5-a3f9-73a2-bb28-b83b790f78ac"
+  },
+  "verifiedLedgerArtifacts": [
+    {
+      "seq": 13897,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\negative-tests.cjs",
+      "bytes": 2456,
+      "sha256": "1bcc6390267e4cf1831a65b3d60ce9f3214ea1eb690a3aeba6df67479f6e11c1"
+    },
+    {
+      "seq": 13898,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\public-offer-setup-reader.cjs",
+      "bytes": 6021,
+      "sha256": "70d04e4a1b4ae5cbf1303080bfd5a5012cb722771bb7e22d44d5631f649f8a54"
+    },
+    {
+      "seq": 13899,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\README.md",
+      "bytes": 1305,
+      "sha256": "425dd07a62cbcf7b295a502ba6facbe0731d0e36386dd3834bdd805537e90ba4"
+    },
+    {
+      "seq": 13900,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\RESULT.md",
+      "bytes": 3770,
+      "sha256": "f2ecb6432e0479979a25d6cf15592e51cf3bae1e32802e7265126b7dd7e6758b"
+    },
+    {
+      "seq": 13901,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\source-contract.cjs",
+      "bytes": 4961,
+      "sha256": "2719a5581f11603148f536ebf95624216ab5509d6847e22e19fb843b2c7fa26f"
+    },
+    {
+      "seq": 13902,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\inputs/build-receipt.json",
+      "bytes": 837,
+      "sha256": "c10ccdf448f9887318f58205c2134e21e01ca81fc036c5455c50f7ac96c1f5dc"
+    },
+    {
+      "seq": 13903,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\inputs/built-index.html",
+      "bytes": 21658620,
+      "sha256": "d3708357fc5dedfeab76eecb0edc215a2af129c3b27ea321eeaf10dde01329a8"
+    },
+    {
+      "seq": 13904,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\inputs/candidate-diplomacy-locks.ts",
+      "bytes": 18704,
+      "sha256": "1f0748b649c01d70b29efd4102d793ce275a34a405df4de08e88b238b20ba784"
+    },
+    {
+      "seq": 13905,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\inputs/candidate-diplomacy-peace-lock.ts",
+      "bytes": 18510,
+      "sha256": "d200e2dee64f41cf9aa99086b08c299cc9d2fb4b0513eea31e68e744813ab04d"
+    },
+    {
+      "seq": 13906,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\inputs/candidate-diplomacy-proposals.ts",
+      "bytes": 204442,
+      "sha256": "7db26280e321344b1c1ece1618100ed442f484dd004be2a06bf0c35036d20865"
+    },
+    {
+      "seq": 13907,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\inputs/candidate-diplomacy-truce-end-price.ts",
+      "bytes": 8041,
+      "sha256": "f8072831fdf6f7560a681166c60c3508ebc7fd0ff626d656f8c14a464963a22e"
+    },
+    {
+      "seq": 13908,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\inputs/candidate-diplomacy.json",
+      "bytes": 36386,
+      "sha256": "f5d6fc25f4958547d121b6e3d692ed3ce9d352f00c6044d42bdbd70c5453596a"
+    },
+    {
+      "seq": 13909,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\inputs/candidate-diplomacyAudience.ts",
+      "bytes": 150057,
+      "sha256": "b9a8a2240849df2ff2ad91d89477285e396d2cf2bd428d554f07028049776068"
+    },
+    {
+      "seq": 13910,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\inputs/candidate-diplomacyPendingHud.ts",
+      "bytes": 4868,
+      "sha256": "a074e9ed07a91bd788e648d2ca45dfba77fc54d998d071d9ec47e60469c61c18"
+    },
+    {
+      "seq": 13911,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\inputs/candidate-diplomacyTradeBasket.ts",
+      "bytes": 163497,
+      "sha256": "05664c342e5af7ba79ea977d3ba04648b7a146b0941ef15a1d03ab001943318c"
+    },
+    {
+      "seq": 13912,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\inputs/candidate-main.ts",
+      "bytes": 3121715,
+      "sha256": "9c9a4a0e97ee150cee0d35af3444fe4241477551a82c18034e6ab173a6bea422"
+    },
+    {
+      "seq": 13913,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\inputs/frozen-diplomacyPendingHud.ts",
+      "bytes": 3264,
+      "sha256": "56aa1f85274ac2b6b4cde5a3da5a83014bf51db76bdf6dc7886d41e61cef2c81"
+    },
+    {
+      "seq": 13914,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\inputs/hotseat-entry-readme.md",
+      "bytes": 2004,
+      "sha256": "90f5b0d661ac1b7cbe789525aba79c12392be9aae5c8f39b24d5830bef5bba4d"
+    },
+    {
+      "seq": 13915,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\inputs/patch-9403.patch",
+      "bytes": 8660,
+      "sha256": "3f58cb0717a1dc50152ba25c170adb0f2eb6b7d39d80c70cec28407baf89cf3c"
+    },
+    {
+      "seq": 13916,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\inputs/patch-9674.patch",
+      "bytes": 3427,
+      "sha256": "5809d1a2e6e3f8e4ab8285375399df7fed958ffa059a43c793a24b0df09c1a32"
+    },
+    {
+      "seq": 13917,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\artifact-pins.json",
+      "bytes": 3577,
+      "sha256": "c08e51b1428be947b9d578bde27a04b9891788bc33c039056b21d9d16c2e482f"
+    },
+    {
+      "seq": 13918,
+      "path": "scratch/G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\SHA256SUMS.txt",
+      "bytes": 2132,
+      "sha256": "ef698ec4f59634c06b6e6bec5793c4a7ba3a2f66a8257e72d0c4d2932e0c6600"
+    }
+  ],
+  "sourceLinks": {
+    "audienceAction8UsesBasket": true,
+    "action8OfferModeMapsToTrybutOferta": true,
+    "ordinarySubmitBuildsAndPushesNegotiation": true,
+    "ordinarySubmitDoesNotCallTruceEndProducer": true,
+    "ordinaryNegotiationGetsSeparateTableId": true,
+    "truceEndProducerCreatesAuthenticInboxPrefix": true,
+    "truceEndTickCallsOfferPort": true,
+    "mainWiresOfferPortToAuthenticProducer": true,
+    "readerCallsOneDomSnapshot": true,
+    "readerNoMutationMethods": true,
+    "readerRequiresCallerPageUrlAndOwner": true
+  },
+  "syntaxChecks": [
+    "public-offer-setup-reader.cjs",
+    "negative-tests.cjs",
+    "source-contract.cjs"
+  ],
+  "tests": [
+    {
+      "script": "negative-tests.cjs",
+      "exitCode": 0,
+      "stdout": "PASS: page and owner substitution, counterpart ambiguity, disabled action, no basket, demand mode, synthetic ID, read-only call count",
+      "stderr": ""
+    },
+    {
+      "script": "source-contract.cjs",
+      "exitCode": 0,
+      "stdout": "{\n  \"verdict\": \"PASS_STATIC_SOURCE_TRACE\",\n  \"checks\": {\n    \"audienceContactGate\": true,\n    \"audienceAction8RoutesThroughBasket\": true,\n    \"action8HasOfferMode\": true,\n    \"action8MapsToTrybutOferta\": true,\n    \"action8PeaceRequiresFullWarWindow\": true,\n    \"action8PeacetimeUsesRespectGate\": true,\n    \"truceEndIdCreatedByProducer\": true,\n    \"truceEndIdCreatedAfterDistinctProducerPath\": true,\n    \"pendingInboxFiltersActiveSeat\": true,\n    \"inboxProjectsRealIdAndRecipient\": true,\n    \"truceEndIdProducedByTruceEndPeaceLock\": true,\n    \"publicSendCreatesNegotiationTableEntry\": true,\n    \"publicSendUsesSeparateNegotiationId\": true,\n    \"candidateHas9403IdentityGuard\": true,\n    \"candidateHas9674ActiveOwnerGuard\": true,\n    \"frozenModalDoesNotExposeIdentity\": true,\n    \"candidateModalExposesIdentity\": true,\n    \"receiptDoesNotQualifyRuntime\": true\n  },\n  \"pinChecks\": {\n    \"candidateMainExact\": true,\n    \"builtIndexExact\": true,\n    \"patch9403Exact\": true,\n    \"patch9674Exact\": true\n  },\n  \"builtIndexContainsIdentityMarkers\": {\n    \"inboxId\": true,\n    \"activeOwnerId\": true,\n    \"offerTurn\": true\n  },\n  \"pins\": {\n    \"candidateMain\": {\n      \"bytes\": 3121715,\n      \"sha256\": \"9c9a4a0e97ee150cee0d35af3444fe4241477551a82c18034e6ab173a6bea422\"\n    },\n    \"builtIndex\": {\n      \"bytes\": 21658620,\n      \"sha256\": \"d3708357fc5dedfeab76eecb0edc215a2af129c3b27ea321eeaf10dde01329a8\"\n    },\n    \"buildReceipt\": {\n      \"bytes\": 837,\n      \"sha256\": \"c10ccdf448f9887318f58205c2134e21e01ca81fc036c5455c50f7ac96c1f5dc\"\n    }\n  },\n  \"limitation\": \"The index is the provided build artifact, but its receipt says BUILD_PASS_ONLY/runtimeQualified=false. No current public page or runtime behavior was observed.\"\n}",
+      "stderr": ""
+    }
+  ],
+  "exactMissingUiPath": {
+    "firstRuntimeInput": "caller-supplied existingPage already at public diplomacy audience, caller-known activeOwnerId, and exact expected URL",
+    "toOpenPreSendBasket": "a human/operator must select action 8; this read-only reader does not open it",
+    "preSendState": "select tributeMode=offer and provide amount in the basket; no send is performed",
+    "authenticPatchedModalId": "a separate truce-end expiry path must reach truceEndTickPair, which emits an AI offer to the human and calls enqueueTruceEndOffer; ordinary action 8 creates a normal negotiation-table ID instead"
+  },
+  "buildReceipt": {
+    "status": "BUILD_PASS_ONLY",
+    "runtimeQualified": false
+  },
+  "limits": [
+    "no existingPage was supplied",
+    "no browser/Chrome/host/game action",
+    "no send or state creation",
+    "no runtime qualification",
+    "workflow STOP",
+    "P8 HOLD"
+  ]
+}

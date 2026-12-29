@@ -1,0 +1,53 @@
+﻿{
+  "taskKey": "C22/MIG15/TASK03/G42/OP/PUBLIC-EXPIRY-INPUT/01",
+  "baseline": "cfbe3ae0 tree cfbe3ae0d762634ad423cfb641ab46e4d3675f81",
+  "verdict": "OFFLINE_PASS",
+  "checks": [
+    {
+      "name": "one turn before expiry resolves to the same turn-8 deadline",
+      "pass": true,
+      "actual": 8
+    },
+    {
+      "name": "on expiry turn public current-turn label resolves to turn 8",
+      "pass": true,
+      "actual": 8
+    },
+    {
+      "name": "after expiry the frozen source contract has no row",
+      "pass": true,
+      "actual": 0
+    },
+    {
+      "name": "plural countdown resolves without an invented absolute label",
+      "pass": true,
+      "actual": 23
+    },
+    {
+      "name": "contradictory unit blocks",
+      "pass": true,
+      "actual": "BLOCK"
+    },
+    {
+      "name": "two expiry statements block",
+      "pass": true,
+      "actual": "BLOCK"
+    },
+    {
+      "name": "unknown wording blocks",
+      "pass": true,
+      "actual": "BLOCK"
+    },
+    {
+      "name": "conflicting public turn markers block",
+      "pass": true,
+      "actual": "BLOCK"
+    },
+    {
+      "name": "duplicate public offer identity blocks",
+      "pass": true,
+      "actual": "BLOCK"
+    }
+  ],
+  "browserUsed": false
+}

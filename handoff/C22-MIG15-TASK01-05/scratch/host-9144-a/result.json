@@ -1,0 +1,175 @@
+{
+  "taskKey": "C22/MIG15/TASK02/G43/OP/TWO-HUMAN-BOOT-HOST/01",
+  "mode": "isolated-public-ui-host-transport",
+  "status": "BLOCK",
+  "chromeLaunched": true,
+  "sendClicked": false,
+  "mapClicked": false,
+  "endTurnClicked": false,
+  "steps": [
+    "main-menu-start",
+    "wizard-configure"
+  ],
+  "actions": [
+    {
+      "stage": "main-menu-start",
+      "selector": "button[text~=\"▶ ROZPOCZNIJ GRĘ\"]",
+      "label": "▶ ROZPOCZNIJ GRĘ"
+    },
+    {
+      "stage": "wizard-configure",
+      "selector": ".civ-newgame .cta-hero"
+    },
+    {
+      "stage": "wizard-intro-next",
+      "selector": ".civ-newgame .nb.next"
+    },
+    {
+      "stage": "wizard-epoch-next",
+      "selector": ".civ-newgame .nb.next"
+    }
+  ],
+  "screenshots": [
+    {
+      "label": "start-screen",
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK02-OP-TWO-HUMAN-BOOT-HOST-01\\start-screen-2026-12-29T10-07-18-459Z.png",
+      "bytes": 1291198,
+      "sha256": "6d8b4f4c470b7ec312155e39cfb7262318bae9b85eb117560670eb3332a05266"
+    },
+    {
+      "label": "block",
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK02-OP-TWO-HUMAN-BOOT-HOST-01\\block-2026-12-29T10-07-37-040Z.png",
+      "bytes": 888959,
+      "sha256": "0db8d77337037e224ec359744cdc711d0bfe9dfa61b69015c3021a0a891bd003"
+    }
+  ],
+  "buildPins": [
+    {
+      "name": "index.html",
+      "bytes": 21656369,
+      "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26"
+    },
+    {
+      "name": "audio-pack-1.js",
+      "bytes": 39803262,
+      "sha256": "98304f5a4289967484b478cef405302961eee11f6b97e46b7229e136d508991d"
+    },
+    {
+      "name": "audio-pack-2.js",
+      "bytes": 39999512,
+      "sha256": "9eeddb614f7a4ff47d49c43a9369d1eab551730ad31d530557c6deef959447e0"
+    },
+    {
+      "name": "audio-pack-3.js",
+      "bytes": 11556324,
+      "sha256": "68880c1ddf486519eaad1f06583fd401191bcdee7d3d7b35c4991059ae194adb"
+    }
+  ],
+  "disposableCopyId": "C22-host-9144-a",
+  "transport": "invoke through the authorized host transport 8892; this process creates its own loopback server and browser",
+  "serverPins": [
+    {
+      "name": "index.html",
+      "bytes": 21656369,
+      "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26"
+    },
+    {
+      "name": "audio-pack-1.js",
+      "bytes": 39803262,
+      "sha256": "98304f5a4289967484b478cef405302961eee11f6b97e46b7229e136d508991d"
+    },
+    {
+      "name": "audio-pack-2.js",
+      "bytes": 39999512,
+      "sha256": "9eeddb614f7a4ff47d49c43a9369d1eab551730ad31d530557c6deef959447e0"
+    },
+    {
+      "name": "audio-pack-3.js",
+      "bytes": 11556324,
+      "sha256": "68880c1ddf486519eaad1f06583fd401191bcdee7d3d7b35c4991059ae194adb"
+    }
+  ],
+  "localOrigin": "http://127.0.0.1:63522",
+  "initialUrl": "http://127.0.0.1:63522/index.html",
+  "startTest": {
+    "label": "▶ ROZPOCZNIJ GRĘ",
+    "visible": true,
+    "enabled": true
+  },
+  "currentUrl": "http://127.0.0.1:63522/index.html",
+  "visibleLabels": [
+    "Skarbiec\n0\n0\n/\n0",
+    "Praca\n0\n0\n/\n0",
+    "Spichlerz\n0\n0\n/\n0",
+    "Handel\n0\n/\n0",
+    "Nauka\n0\n0\n/\n0",
+    "Surowce\n0\n/\n0",
+    "0\n0",
+    "0\n0",
+    "0\n0",
+    "0\n0",
+    "0\n0",
+    "CIVPEDIA",
+    "MENU",
+    "Pokaż robotników w terenie",
+    "Pokaż złoża i surowce na mapie",
+    "−",
+    "+",
+    "⛶",
+    "Dyplomacja\n0",
+    "Ważne\n0",
+    "Inne\n0",
+    "WYKONAJ",
+    "ZAKOŃCZ TURĘ",
+    "Zamknij",
+    "← MENU GŁÓWNE",
+    "Ustawienia Rozgrywki",
+    "PRZYWRÓĆ DOMYŚLNE",
+    "‹",
+    "›",
+    "‹",
+    "›",
+    "‹",
+    "›",
+    "‹",
+    "›",
+    "‹",
+    "›",
+    "‹",
+    "›",
+    "‹",
+    "›",
+    "‹",
+    "›",
+    "‹",
+    "›",
+    "‹",
+    "›",
+    "‹",
+    "›",
+    "‹",
+    "›",
+    "GRECY",
+    "CHIŃCZYCY",
+    "INKOWIE",
+    "ZULUSI",
+    "EGIPT",
+    "SUMEROWIE",
+    "HARAPPA",
+    "☐ Dodaj drugiego gracza (hot-seat)",
+    "⚙  ZAAWANSOWANE OPCJE",
+    "← WSTECZ",
+    "ROZPOCZNIJ GRĘ"
+  ],
+  "consoleErrors": [],
+  "reason": "FIRST_UNAVAILABLE:{\"stage\":\"select-seat-1-greeks\",\"selector\":\".civ-newgame civilization card Grecy\",\"count\":0,\"visible\":false,\"enabled\":false,\"reason\":\"bounded wait expired\"}",
+  "firstUnavailableControl": {
+    "stage": "select-seat-1-greeks",
+    "selector": ".civ-newgame civilization card Grecy",
+    "count": 0,
+    "visible": false,
+    "enabled": false,
+    "reason": "bounded wait expired"
+  },
+  "endedUtc": "2026-12-29T10:07:37.418Z"
+}

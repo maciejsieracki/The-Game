@@ -1,0 +1,200 @@
+{
+  "key": "C22/MIG15/TASK01/G43/EVAL/TRUCE-END-GATE-CHECK/01",
+  "verdict": "BLOCK_SYNTHETIC_OR_SUBSTITUTED_ID_ACCEPTED; STATIC_SOURCE_TRACE_ONLY",
+  "canonicalEvents": {
+    "result": {
+      "seq": 14058,
+      "detail": "PASS_STATIC_SOURCE_TRACE / BLOCK_NO_PUBLIC_PAGE_OR_TRUCE_STATE. Read-only adapter validates caller-provided page/URL/owner/visible public state; no action 8, no clicks/fills/submits, no synthetic ID. Conditional route: public war with known AI, action10, propose public 5/10/15-turn truce, public AI acceptance, follow visible expiry turn, then require authentic real inbox ID. No page/truce state provided; no runtime qualification; build receipt runtimeQualified=false."
+    },
+    "nativeComplete": {
+      "seq": 14060,
+      "detail": "Fresh list_agents reports child completed; host-native binds child 01a2c133-3d24-7011-a8b8-0a43b946f562 turn 01a2c1f6-f472-71b1-99ea-168bdeaab29c, gpt-6-luna medium."
+    }
+  },
+  "opArtifactEvents": [
+    {
+      "seq": 14038,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\negative-tests.cjs",
+      "bytes": 2762,
+      "sha256": "1ed24fa34f78dee1b39ded183eae5ed756612c63a4737c5292ac10f0e38e8c71"
+    },
+    {
+      "seq": 14039,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\README.md",
+      "bytes": 1699,
+      "sha256": "0f65f6c97c9386a60b166c65b6b02a0c99dead41cefa6ccf993d622c0c337c5f"
+    },
+    {
+      "seq": 14040,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\RESULT.md",
+      "bytes": 3243,
+      "sha256": "0c8d2fdf743dffef7b1a83d8cf8b6780d45e23e3d3c91976dc0c4e442336b63a"
+    },
+    {
+      "seq": 14041,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\source-contract.cjs",
+      "bytes": 4797,
+      "sha256": "e72649786d46b63f8ed1e46aeca077eb7030ae450f56c706ffbe7c440728deeb"
+    },
+    {
+      "seq": 14042,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\truce-end-dry-run.cjs",
+      "bytes": 9549,
+      "sha256": "6db728e2f2e61cf0152a5824513241054a401f63fea43da99df1617989024e11"
+    },
+    {
+      "seq": 14043,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\inputs\\build-receipt.json",
+      "bytes": 837,
+      "sha256": "c10ccdf448f9887318f58205c2134e21e01ca81fc036c5455c50f7ac96c1f5dc"
+    },
+    {
+      "seq": 14044,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\inputs\\built-index.html",
+      "bytes": 21658620,
+      "sha256": "d3708357fc5dedfeab76eecb0edc215a2af129c3b27ea321eeaf10dde01329a8"
+    },
+    {
+      "seq": 14045,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\inputs\\candidate-diplomacy-locks.ts",
+      "bytes": 18704,
+      "sha256": "1f0748b649c01d70b29efd4102d793ce275a34a405df4de08e88b238b20ba784"
+    },
+    {
+      "seq": 14046,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\inputs\\candidate-diplomacy-peace-lock.ts",
+      "bytes": 18510,
+      "sha256": "d200e2dee64f41cf9aa99086b08c299cc9d2fb4b0513eea31e68e744813ab04d"
+    },
+    {
+      "seq": 14047,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\inputs\\candidate-diplomacy-truce-end-price.ts",
+      "bytes": 8041,
+      "sha256": "f8072831fdf6f7560a681166c60c3508ebc7fd0ff626d656f8c14a464963a22e"
+    },
+    {
+      "seq": 14048,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\inputs\\candidate-diplomacyAudience.ts",
+      "bytes": 150057,
+      "sha256": "b9a8a2240849df2ff2ad91d89477285e396d2cf2bd428d554f07028049776068"
+    },
+    {
+      "seq": 14049,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\inputs\\candidate-diplomacyPanel.ts",
+      "bytes": 24172,
+      "sha256": "7fa858955c60a66b2d9ea827d36c455eaa5bc92d00d3ec996be98d30e480db49"
+    },
+    {
+      "seq": 14050,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\inputs\\candidate-diplomacyPendingHud.ts",
+      "bytes": 4868,
+      "sha256": "a074e9ed07a91bd788e648d2ca45dfba77fc54d998d071d9ec47e60469c61c18"
+    },
+    {
+      "seq": 14051,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\inputs\\candidate-diplomacyTradeBasket.ts",
+      "bytes": 163497,
+      "sha256": "05664c342e5af7ba79ea977d3ba04648b7a146b0941ef15a1d03ab001943318c"
+    },
+    {
+      "seq": 14052,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\inputs\\candidate-main.ts",
+      "bytes": 3121715,
+      "sha256": "9c9a4a0e97ee150cee0d35af3444fe4241477551a82c18034e6ab173a6bea422"
+    },
+    {
+      "seq": 14053,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\inputs\\patch-9403.patch",
+      "bytes": 8660,
+      "sha256": "3f58cb0717a1dc50152ba25c170adb0f2eb6b7d39d80c70cec28407baf89cf3c"
+    },
+    {
+      "seq": 14054,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\inputs\\patch-9674.patch",
+      "bytes": 3427,
+      "sha256": "5809d1a2e6e3f8e4ab8285375399df7fed958ffa059a43c793a24b0df09c1a32"
+    },
+    {
+      "seq": 14055,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\inputs\\source-context-eval-result.md",
+      "bytes": 2585,
+      "sha256": "ecc5ee5267311fae54181bd3748343da202b90e691fae19b44993b55d87b0e77"
+    },
+    {
+      "seq": 14056,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\SHA256SUMS.txt",
+      "bytes": 1902,
+      "sha256": "83692a1b1d058c1c1932f2b33c7dd645e8c4a1ed66babce8cfaab736bc819da4"
+    },
+    {
+      "seq": 14057,
+      "path": "scratch\\G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01\\artifact-pins.json",
+      "bytes": 3203,
+      "sha256": "60f1acae86cd80debdb1a95ffdd14ff8a016349075017917999f9ad66f068c35"
+    }
+  ],
+  "scenarios": {
+    "wrongPage": "PAGE_SUBSTITUTION",
+    "wrongActiveOwner": "ACTIVE_HOTSEAT_OWNER_MISMATCH",
+    "invalidAiProof": "PUBLIC_AI_COUNTERPART_PROOF_REQUIRED",
+    "publicWarGate": "PUBLIC_WAR_ENTRY_SEQUENCE_AVAILABLE",
+    "peaceNotWarGate": "PUBLIC_WAR_WITH_SELECTED_AI_REQUIRED",
+    "duplicatePublicRows": "COUNTERPART_ROW_AMBIGUOUS",
+    "action10Available": "PUBLIC_TRUCE_SETUP_SEQUENCE_AVAILABLE",
+    "action10Disabled": "TRUCE_ACTION_NOT_PUBLICLY_AVAILABLE",
+    "preExpiryOneTurn": 1,
+    "exactExpiryNoInbox": "TRUCE_DUE_BUT_AUTHENTIC_INBOX_ROW_NOT_VISIBLE",
+    "afterExpiryNoInbox": "TRUCE_DUE_BUT_AUTHENTIC_INBOX_ROW_NOT_VISIBLE",
+    "wrongOpenControlId": "TRUCE_DUE_BUT_AUTHENTIC_INBOX_ROW_NOT_VISIBLE",
+    "duplicateMatchingOffers": "TRUCE_END_INBOX_ID_AMBIGUOUS"
+  },
+  "sourceFindings": {
+    "publicWarMarkup": true,
+    "publicAction10Selector": true,
+    "acceptedTruceStoresUntilAndInitiator": true,
+    "expiryDueAtInclusiveBoundary": true,
+    "expiredTickUsesRealOfferPort": true,
+    "authPrefixCreatedByRealProducer": true,
+    "audienceCardsExposeOnlyIdAndOpenId": true,
+    "classifierDoesNotBindIdOwnerOrTurn": true
+  },
+  "syntheticIdProbe": {
+    "id": "diplo-truce-end-777-999-888",
+    "expectedCounterpartOwnerId": 9,
+    "currentTurn": 45,
+    "truceUntilTurn": 45,
+    "result": "AUTHENTIC_PUBLIC_TRUCE_END_INBOX_VISIBLE",
+    "substitutedId": "AUTHENTIC_PUBLIC_TRUCE_END_INBOX_VISIBLE",
+    "missingChecks": [
+      "id prefix not matched to expected AI owner",
+      "embedded offer turn not matched to truceUntilTurn/current turn",
+      "public audience counterpart owner ID is not observed/bound"
+    ]
+  },
+  "suppliedTests": [
+    {
+      "script": "negative-tests.cjs",
+      "exitCode": 0,
+      "stdout": "PASS: first-missing gates, target war gate, owner/page substitution, expiry wait, due-without-public-ID, and zero mutations",
+      "stderr": ""
+    },
+    {
+      "script": "source-contract.cjs",
+      "exitCode": 0,
+      "stdout": "{\n  \"key\": \"C22/MIG15/TASK01/G43/OP/TRUCE-END-HOST-SCENARIO/01\",\n  \"verdict\": \"PASS_STATIC_SOURCE_TRACE\",\n  \"checks\": {\n    \"publicOpponentRowsCarryOwnerId\": true,\n    \"publicOpponentRowsCarryAudienceButtonId\": true,\n    \"warIsPublicRowClass\": true,\n    \"publicTruceUntilLabelUsesRealTurn\": true,\n    \"publicTurnExposedOnAudienceBox\": true,\n    \"basketHasPublicTruceSelectorAndDurations\": true,\n    \"acceptedTruceStoresTurnAndInitiator\": true,\n    \"expiryIsExclusiveAndTicked\": true,\n    \"expiryTickRequiresStatusPeace\": true,\n    \"recipientIsOtherSideOfInitiator\": true,\n    \"aiOfferTargetsHumanSide\": true,\n    \"missingInitiatorDoesNotMakeOffer\": true,\n    \"invalidOrZeroQuoteDoesNotMakeOffer\": true,\n    \"symbolicPriceRequiresValidFiniteInputs\": true,\n    \"idCreatedByRealInboxProducer\": true,\n    \"inboxReaderFiltersActiveRecipient\": true,\n    \"modalCapturesPublicIdentity\": true,\n    \"adapterDoesNotCallPageMutations\": true,\n    \"buildReceiptDoesNotQualifyRuntime\": true\n  },\n  \"pinChecks\": {\n    \"candidateMain\": true,\n    \"buildIndex\": true,\n    \"patch9403\": true,\n    \"patch9674\": true,\n    \"evalContext\": true\n  },\n  \"buildReceipt\": {\n    \"status\": \"BUILD_PASS_ONLY\",\n    \"runtimeQualified\": false\n  }\n}",
+      "stderr": ""
+    }
+  ],
+  "buildReceipt": {
+    "status": "BUILD_PASS_ONLY",
+    "runtimeQualified": false
+  },
+  "limits": [
+    "no caller page or runtime state supplied",
+    "no browser/Chrome/host/game action",
+    "synthetic classifier input is not a real DOM observation",
+    "no runtime qualification",
+    "workflow STOP",
+    "P8 HOLD"
+  ]
+}

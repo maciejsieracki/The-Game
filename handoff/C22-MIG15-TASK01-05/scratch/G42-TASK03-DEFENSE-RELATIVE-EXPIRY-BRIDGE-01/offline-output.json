@@ -1,0 +1,11 @@
+﻿{
+  "taskKey": "C22/MIG15/TASK03/G42/DEFENSE/RELATIVE-EXPIRY-BRIDGE/01",
+  "baseline": "cfbe3ae0 / scratch/host-task14-cfbe3ae0-02",
+  "verdict": "OFFLINE_PASS",
+  "checks": [
+    "source-defined deadline-turn expiry classified EXPIRATION after the due turn",
+    "removal before expiry boundary blocked",
+    "simultaneous confirmed rejection and war return blocked"
+  ],
+  "browserUsed": false
+}

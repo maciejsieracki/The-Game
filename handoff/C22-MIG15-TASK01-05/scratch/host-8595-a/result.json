@@ -1,0 +1,608 @@
+{
+  "taskKey": "C22/MIG15/TASK04/G41/OP/FIRST-CITY-HOST-INTEGRATION/01",
+  "result": "BLOCK",
+  "phase": "loopback-ui14-first-city",
+  "createdUtc": "2026-12-29T08:13:18.807Z",
+  "disposableCopyId": "C22-host-8595-a",
+  "server": {
+    "host": "127.0.0.1",
+    "port": 57030
+  },
+  "targetId": "ABED2522E372867CF4D726E20BAABA44",
+  "capture": {
+    "ok": true,
+    "status": "PASS",
+    "files": [
+      {
+        "name": "index.html",
+        "bytes": 21656369,
+        "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26",
+        "status": 200,
+        "url": "http://127.0.0.1:57030/index.html",
+        "requestId": "BC8F2EC140ABDF2E431166EB457ED7E0"
+      },
+      {
+        "name": "audio-pack-1.js",
+        "bytes": 39803262,
+        "sha256": "98304f5a4289967484b478cef405302961eee11f6b97e46b7229e136d508991d",
+        "status": 200,
+        "url": "http://127.0.0.1:57030/audio-pack-1.js",
+        "requestId": "15444.2"
+      },
+      {
+        "name": "audio-pack-2.js",
+        "bytes": 39999512,
+        "sha256": "9eeddb614f7a4ff47d49c43a9369d1eab551730ad31d530557c6deef959447e0",
+        "status": 200,
+        "url": "http://127.0.0.1:57030/audio-pack-2.js",
+        "requestId": "15444.3"
+      },
+      {
+        "name": "audio-pack-3.js",
+        "bytes": 11556324,
+        "sha256": "68880c1ddf486519eaad1f06583fd401191bcdee7d3d7b35c4991059ae194adb",
+        "status": 200,
+        "url": "http://127.0.0.1:57030/audio-pack-3.js",
+        "requestId": "15444.4"
+      }
+    ],
+    "targetId": "ABED2522E372867CF4D726E20BAABA44",
+    "networkBuffer": {
+      "maxTotalBufferSize": 134217728,
+      "maxResourceBufferSize": 67108864
+    },
+    "navigationCount": 1,
+    "refetched": false
+  },
+  "ui14": {
+    "reachedFirstTurn": true,
+    "turnBoundary": "initial-game-to-first-turn-city-placement",
+    "milestones": [
+      {
+        "name": "first-turn-city-placement-prompt",
+        "url": "http://127.0.0.1:57030/index.html"
+      }
+    ]
+  },
+  "founding": {
+    "verdict": "BLOCK_DIAGNOSTIC",
+    "clicked": false,
+    "reason": "human must inspect screenshot and select exactly one legal point",
+    "diagnostic": {
+      "imagePath": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\host-8595-a\\first-city-map-diagnostic.png",
+      "metaPath": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\host-8595-a\\first-city-map-diagnostic.json",
+      "record": {
+        "taskKey": "C22/MIG15/TASK04/G41/OP/FIRST-CITY-HOST-INTEGRATION/01",
+        "result": "DIAGNOSTIC_ONLY",
+        "reason": "No host-reviewed unique legal map point was provided; no click was attempted.",
+        "visibleCount": {
+          "ok": false,
+          "reason": "no explicit visible city-count clue",
+          "candidates": [],
+          "bodyText": "Skarbiec\n0\n0\n/\n0\nPraca\n0\n0\n/\n0\nSpichlerz\n0\n0\n/\n0\nHandel\n0\n/\n0\nNauka\n0\n0\n/\n0\nSurowce\n0\n/\n0\nEpoka kamienia\n0 (0)\n0\nMOC\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\nCIVPEDIA\nMENU\n−\n100%\n+\n⛶\nWYDARZENIA\nDyplomacja\n0\nWażne\n0\nInne\n0\nBrak wydarzeń w tej turze.\nWYKONAJ\nZAKOŃCZ TURĘ\nTURA 1 · 4000 P.N.E.\n🏛️ ZAŁÓŻ MIASTO — kliknij podświetlony hex (ESC = wyjście)\n✕ Wyjdź\nMIASTO\n🏛️\nZałóż miasto\nFREE (pierwsze miasto)"
+        },
+        "publicUiClues": [
+          {
+            "tag": "CANVAS",
+            "text": "",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 720
+            }
+          },
+          {
+            "tag": "SPAN",
+            "text": "Skarbiec\n0\n0\n/\n0",
+            "rect": {
+              "x": 29,
+              "y": 17,
+              "width": 73.65625,
+              "height": 54
+            }
+          },
+          {
+            "tag": "SPAN",
+            "text": "Praca\n0\n0\n/\n0",
+            "rect": {
+              "x": 108.65625,
+              "y": 17,
+              "width": 73.671875,
+              "height": 54
+            }
+          },
+          {
+            "tag": "SPAN",
+            "text": "Spichlerz\n0\n0\n/\n0",
+            "rect": {
+              "x": 188.328125,
+              "y": 17,
+              "width": 73.65625,
+              "height": 54
+            }
+          },
+          {
+            "tag": "SPAN",
+            "text": "Handel\n0\n/\n0",
+            "rect": {
+              "x": 267.984375,
+              "y": 17,
+              "width": 73.671875,
+              "height": 54
+            }
+          },
+          {
+            "tag": "SPAN",
+            "text": "Nauka\n0\n0\n/\n0",
+            "rect": {
+              "x": 347.65625,
+              "y": 17,
+              "width": 73.671875,
+              "height": 54
+            }
+          },
+          {
+            "tag": "SPAN",
+            "text": "Surowce\n0\n/\n0",
+            "rect": {
+              "x": 427.328125,
+              "y": 17,
+              "width": 73.65625,
+              "height": 54
+            }
+          },
+          {
+            "tag": "DIV",
+            "text": "Epoka kamienia\n0 (0)\n0\nMOC",
+            "rect": {
+              "x": 520,
+              "y": 10,
+              "width": 240,
+              "height": 107.59375
+            }
+          },
+          {
+            "tag": "DIV",
+            "text": "Epoka kamienia",
+            "rect": {
+              "x": 545,
+              "y": 22,
+              "width": 190,
+              "height": 17.59375
+            }
+          },
+          {
+            "tag": "SPAN",
+            "text": "0 (0)",
+            "rect": {
+              "x": 539,
+              "y": 55.09375,
+              "width": 50.25,
+              "height": 44
+            }
+          },
+          {
+            "tag": "SPAN",
+            "text": "Perykles · Grecy",
+            "rect": {
+              "x": 618,
+              "y": 55.09375,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "tag": "SPAN",
+            "text": "Moc imperium — siła absolutna państwa",
+            "rect": {
+              "x": 715,
+              "y": 47.59375,
+              "width": 20,
+              "height": 20
+            }
+          },
+          {
+            "tag": "SPAN",
+            "text": "0\n0",
+            "rect": {
+              "x": 972.25,
+              "y": 30,
+              "width": 55.75,
+              "height": 28
+            }
+          },
+          {
+            "tag": "SPAN",
+            "text": "0\n0",
+            "rect": {
+              "x": 1029,
+              "y": 30,
+              "width": 55.75,
+              "height": 28
+            }
+          },
+          {
+            "tag": "SPAN",
+            "text": "0\n0",
+            "rect": {
+              "x": 1085.75,
+              "y": 30,
+              "width": 55.75,
+              "height": 28
+            }
+          },
+          {
+            "tag": "SPAN",
+            "text": "0\n0",
+            "rect": {
+              "x": 1142.5,
+              "y": 30,
+              "width": 55.75,
+              "height": 28
+            }
+          },
+          {
+            "tag": "SPAN",
+            "text": "0\n0",
+            "rect": {
+              "x": 1199.25,
+              "y": 30,
+              "width": 55.75,
+              "height": 28
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "CIVPEDIA",
+            "rect": {
+              "x": 1021.953125,
+              "y": 80,
+              "width": 125.40625,
+              "height": 42
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "MENU",
+            "rect": {
+              "x": 1159.359375,
+              "y": 80,
+              "width": 100.640625,
+              "height": 42
+            }
+          },
+          {
+            "tag": "DIV",
+            "text": "−\n100%\n+\n⛶",
+            "rect": {
+              "x": 20,
+              "y": 474,
+              "width": 264.265625,
+              "height": 44
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Pokaż robotników w terenie",
+            "rect": {
+              "x": 20,
+              "y": 475,
+              "width": 42,
+              "height": 42
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Pokaż złoża i surowce na mapie",
+            "rect": {
+              "x": 70,
+              "y": 475,
+              "width": 42,
+              "height": 42
+            }
+          },
+          {
+            "tag": "DIV",
+            "text": "−\n100%\n+",
+            "rect": {
+              "x": 120,
+              "y": 474,
+              "width": 110,
+              "height": 44
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "−",
+            "rect": {
+              "x": 121,
+              "y": 475,
+              "width": 34,
+              "height": 42
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "+",
+            "rect": {
+              "x": 195,
+              "y": 475,
+              "width": 34,
+              "height": 42
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "⛶",
+            "rect": {
+              "x": 238,
+              "y": 475,
+              "width": 46.265625,
+              "height": 42
+            }
+          },
+          {
+            "tag": "CANVAS",
+            "text": "",
+            "rect": {
+              "x": 23,
+              "y": 533,
+              "width": 274,
+              "height": 164
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Zasięg państwa (klik)",
+            "rect": {
+              "x": 310,
+              "y": 610,
+              "width": 40,
+              "height": 40
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Pokaż trasy handlowe (klik)",
+            "rect": {
+              "x": 310,
+              "y": 660,
+              "width": 40,
+              "height": 40
+            }
+          },
+          {
+            "tag": "DIV",
+            "text": "Dyplomacja\n0\nWażne\n0\nInne\n0",
+            "rect": {
+              "x": 960,
+              "y": 156,
+              "width": 290,
+              "height": 20
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Dyplomacja\n0",
+            "rect": {
+              "x": 960,
+              "y": 156,
+              "width": 113.0625,
+              "height": 20
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Ważne\n0",
+            "rect": {
+              "x": 1077.0625,
+              "y": 156,
+              "width": 89.6875,
+              "height": 20
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Inne\n0",
+            "rect": {
+              "x": 1170.75,
+              "y": 156,
+              "width": 79.25,
+              "height": 20
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "WYKONAJ",
+            "rect": {
+              "x": 1060,
+              "y": 552,
+              "width": 200,
+              "height": 52
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "ZAKOŃCZ TURĘ",
+            "rect": {
+              "x": 1060,
+              "y": 614,
+              "width": 200,
+              "height": 60
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Miasto — lista i produkcja",
+            "rect": {
+              "x": 22,
+              "y": 104,
+              "width": 52,
+              "height": 52
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Brak wybranej technologii",
+            "rect": {
+              "x": 22,
+              "y": 168,
+              "width": 52,
+              "height": 52
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Dyplomacja",
+            "rect": {
+              "x": 22,
+              "y": 232,
+              "width": 52,
+              "height": 52
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Wojsko",
+            "rect": {
+              "x": 22,
+              "y": 296,
+              "width": 52,
+              "height": 52
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Budowa ulepszeń",
+            "rect": {
+              "x": 22,
+              "y": 360,
+              "width": 52,
+              "height": 52
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Dyplomacja między fotelami",
+            "rect": {
+              "x": 22,
+              "y": 424,
+              "width": 52,
+              "height": 52
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "✕ Wyjdź",
+            "rect": {
+              "x": 778.5078125,
+              "y": 57,
+              "width": 63.890625,
+              "height": 25
+            }
+          },
+          {
+            "tag": "DIV",
+            "text": "🏛️\nZałóż miasto\nFREE (pierwsze miasto)",
+            "rect": {
+              "x": 999,
+              "y": 118,
+              "width": 252,
+              "height": 34
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Zamknij",
+            "rect": {
+              "x": 1638,
+              "y": 16,
+              "width": 30,
+              "height": 30
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Czasy ostatniej mapy",
+            "rect": {
+              "x": 12,
+              "y": 679.703125,
+              "width": 127.734375,
+              "height": 28.296875
+            }
+          }
+        ],
+        "screenshot": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\host-8595-a\\first-city-map-diagnostic.png",
+        "screenshotSha256": "634e7f97eb2e937fc1e63e0f2c2b9c77084f87d093fdf4cd48db24d35c7dc99a",
+        "createdUtc": "2026-12-29T08:13:18.802Z",
+        "privateStateRead": false
+      }
+    }
+  },
+  "pins": {
+    "g37": {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G37-TASK01-OP-LOOPBACK-HOST-ENTRY-01\\loopback-host-entry.cjs",
+      "bytes": 7648,
+      "sha256": "d535b372e87cec87f4fdc887c0933549fa312d28abf2fc4e70f9ea5bcf845e1f"
+    },
+    "action": {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G40-TASK04-OP-FOUNDING-CLICK-DRIVER-01\\founding-click-driver.cjs",
+      "bytes": 8864,
+      "sha256": "d5c67946f36f6696fca51ad850f2946b9b85570e740843935c994c6dd67d0f86"
+    },
+    "hostRecord": {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\host-8329-a.json",
+      "bytes": 2672,
+      "sha256": "7d7aaf0e6309e8b2c647937c4f0debe7bbc5a906532b2d5e0a0ad22af322de25"
+    },
+    "founding": {
+      "producer": {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G39-TASK04-OP-CITY-FOUNDING-PATH-01\\city-founding-path.cjs",
+        "sha256": "2ab2ddd8efe3cb507bc645685ef36f75e3efdec9b9b509e0908e29d7b1f79a23",
+        "bytes": 2740
+      },
+      "build": {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\host-task14-cfbe3ae0-02\\index.html",
+        "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26",
+        "bytes": 21656369
+      },
+      "hostEntry": {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\host-8329-a.json",
+        "sha256": "7d7aaf0e6309e8b2c647937c4f0debe7bbc5a906532b2d5e0a0ad22af322de25",
+        "bytes": 2672
+      }
+    },
+    "g37Dependencies": {
+      "g32": {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G32-TASK01-OP-CDP-BUFFER-01\\launcher.cjs",
+        "bytes": 12641,
+        "sha256": "387b472d37aaf01b436527f241a4f645a14ec9f1aa39081ccc32b3ee605840c1"
+      },
+      "ui14": {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G33-TASK01-OP-TURN-CONTINUITY-01\\ui14-driver.cjs",
+        "bytes": 1988,
+        "sha256": "9c45f9576c27c2026abebe632b1c4668895c65732110c2b456dece246682ccbf"
+      }
+    },
+    "g32Ui": {
+      "g32": {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G32-TASK01-OP-CDP-BUFFER-01\\launcher.cjs",
+        "bytes": 12641,
+        "sha256": "387b472d37aaf01b436527f241a4f645a14ec9f1aa39081ccc32b3ee605840c1"
+      },
+      "ui14": {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G33-TASK01-OP-TURN-CONTINUITY-01\\ui14-driver.cjs",
+        "bytes": 1988,
+        "sha256": "9c45f9576c27c2026abebe632b1c4668895c65732110c2b456dece246682ccbf"
+      }
+    }
+  },
+  "chromeLaunched": true,
+  "chromeHeadless": true,
+  "audioMuted": true,
+  "workflow": "STOP",
+  "p8": "HOLD",
+  "live": false,
+  "runtimePassClaim": false
+}

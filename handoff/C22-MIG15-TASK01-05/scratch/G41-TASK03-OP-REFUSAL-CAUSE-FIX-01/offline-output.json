@@ -1,0 +1,18 @@
+﻿{
+  "taskKey": "C22/MIG15/TASK03/G41/OP/REFUSAL-CAUSE-FIX/01",
+  "baseline": "cfbe3ae0 / scratch/host-task14-cfbe3ae0-02",
+  "verdict": "OFFLINE_PASS",
+  "checks": [
+    "confirmed rejection classified REFUSAL",
+    "wrong turn blocked",
+    "wrong recipient blocked",
+    "multi-offer collective rejection blocked",
+    "unattributed war change blocked",
+    "unattributed turn boundary blocked",
+    "still-pending offer blocked",
+    "exact-boundary expiry classified EXPIRATION",
+    "non-boundary expiry blocked",
+    "ambiguous war transition blocked"
+  ],
+  "browserUsed": false
+}

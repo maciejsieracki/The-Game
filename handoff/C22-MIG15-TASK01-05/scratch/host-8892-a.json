@@ -1,0 +1,86 @@
+{
+  "taskKey": "C22/MIG15/TASK02/G42/DEFENSE/PLAYWRIGHT-ENDPOINT/01",
+  "launcher": "isolated-local-chrome",
+  "server": {
+    "host": "127.0.0.1",
+    "port": 52005
+  },
+  "buildPins": [
+    {
+      "name": "index.html",
+      "bytes": 21656369,
+      "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26"
+    },
+    {
+      "name": "audio-pack-1.js",
+      "bytes": 39803262,
+      "sha256": "98304f5a4289967484b478cef405302961eee11f6b97e46b7229e136d508991d"
+    },
+    {
+      "name": "audio-pack-2.js",
+      "bytes": 39999512,
+      "sha256": "9eeddb614f7a4ff47d49c43a9369d1eab551730ad31d530557c6deef959447e0"
+    },
+    {
+      "name": "audio-pack-3.js",
+      "bytes": 11556324,
+      "sha256": "68880c1ddf486519eaad1f06583fd401191bcdee7d3d7b35c4991059ae194adb"
+    }
+  ],
+  "chromeLaunched": true,
+  "ownedBrowserPassed": true,
+  "status": "BLOCK",
+  "firstUnavailableControl": {
+    "stage": "main-menu-start",
+    "selector": "button:has-text(\"ROZPOCZNIJ GRĘ\")",
+    "count": 0,
+    "visible": false,
+    "enabled": false,
+    "reason": "expected exactly one match"
+  },
+  "sendClicked": false,
+  "report": {
+    "taskKey": "C22/MIG15/TASK02/G42/DEFENSE/PLAYWRIGHT-ENDPOINT/01",
+    "mode": "authorized-host-public-ui",
+    "status": "BLOCK",
+    "chromeLaunched": false,
+    "sendClicked": false,
+    "firstUnavailableControl": {
+      "stage": "main-menu-start",
+      "selector": "button:has-text(\"ROZPOCZNIJ GRĘ\")",
+      "count": 0,
+      "visible": false,
+      "enabled": false,
+      "reason": "expected exactly one match"
+    },
+    "buildPins": [
+      {
+        "name": "index.html",
+        "bytes": 21656369,
+        "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26"
+      },
+      {
+        "name": "audio-pack-1.js",
+        "bytes": 39803262,
+        "sha256": "98304f5a4289967484b478cef405302961eee11f6b97e46b7229e136d508991d"
+      },
+      {
+        "name": "audio-pack-2.js",
+        "bytes": 39999512,
+        "sha256": "9eeddb614f7a4ff47d49c43a9369d1eab551730ad31d530557c6deef959447e0"
+      },
+      {
+        "name": "audio-pack-3.js",
+        "bytes": 11556324,
+        "sha256": "68880c1ddf486519eaad1f06583fd401191bcdee7d3d7b35c4991059ae194adb"
+      }
+    ],
+    "steps": [],
+    "disposableCopyId": "C22-host-8892-a",
+    "secondPlayerName": "Romans",
+    "goldAmount": 10,
+    "browserProvided": true,
+    "reason": "FIRST_UNAVAILABLE:{\"stage\":\"main-menu-start\",\"selector\":\"button:has-text(\\\"ROZPOCZNIJ GRĘ\\\")\",\"count\":0,\"visible\":false,\"enabled\":false,\"reason\":\"expected exactly one match\"}",
+    "endedUtc": "2026-12-29T09:05:25.407Z"
+  }
+}

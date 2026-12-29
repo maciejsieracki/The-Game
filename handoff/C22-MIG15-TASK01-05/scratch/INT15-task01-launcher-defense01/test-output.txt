@@ -1,0 +1,19 @@
+﻿✔ new v12 four-file build and sidecar pins verify from the isolated copy (2298.0829ms)
+✔ same-size wrong SHA is refused (1743.8882ms)
+✔ actual command-line validator refuses visible Chrome (0.2589ms)
+✔ actual command-line validator refuses unmuted Chrome (0.0726ms)
+✔ actual command-line validator refuses unsafe GPU or sandbox flags (0.1203ms)
+✔ launch policy is headless, muted, sandboxed and leaves GPU sandbox enabled (0.0989ms)
+✔ GPU proof refuses missing sandbox or software renderer (0.2488ms)
+✔ foreign profile, interactive terminal, and missing supervised slot all fail closed (0.1134ms)
+✔ loopback allowlist accepts only GET on the exact local port (0.0735ms)
+✔ one-time profile allocator creates distinct scratch paths (4.5921ms)
+✔ actual Chrome command-line/GPU gate is positioned before navigation (0.2887ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4197.6963

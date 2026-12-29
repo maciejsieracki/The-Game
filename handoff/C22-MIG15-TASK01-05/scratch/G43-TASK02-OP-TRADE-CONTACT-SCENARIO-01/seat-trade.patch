@@ -1,0 +1,416 @@
+diff --git a/gra/src/game/hotseatTradeGate.ts b/gra/src/game/hotseatTradeGate.ts
+new file mode 100644
+index 0000000..4706596
+--- /dev/null
++++ b/gra/src/game/hotseatTradeGate.ts
+@@ -0,0 +1,58 @@
++﻿export type HotseatTradeGate = 'ok' | 'stale-sender' | 'bad-seat-pair' | 'not-contacted' | 'wrong-recipient' | 'invalid-payload' | 'city-not-owned' | 'city-action-forbidden' | 'insufficient-gold';
++
++export interface HotseatBasketLike {
++  resourceTradeMode?: string;
++  turns?: number;
++  giveItems?: readonly { typ?: string; id?: string; ilosc?: number }[];
++  receiveItems?: readonly { typ?: string; id?: string; ilosc?: number }[];
++}
++
++/** Gate a public hotseat audience launch using explicit active, sender and recipient IDs. */
++export function hotseatTradeOpenGate(
++  activeOwnerId: number,
++  capturedSenderOwnerId: number,
++  recipientOwnerId: number,
++  humanOwnerIds: readonly number[],
++  contactedOwnerIds: readonly number[],
++): HotseatTradeGate {
++  if (activeOwnerId !== capturedSenderOwnerId) return 'stale-sender';
++  if (capturedSenderOwnerId === recipientOwnerId
++    || !humanOwnerIds.includes(capturedSenderOwnerId)
++    || !humanOwnerIds.includes(recipientOwnerId)) return 'bad-seat-pair';
++  if (!contactedOwnerIds.includes(recipientOwnerId)) return 'not-contacted';
++  return 'ok';
++}
++
++/** Revalidate a submitted hotseat basket at acceptance against current seat, city owners and treasury. */
++export function hotseatTradeAcceptGate(args: {
++  activeOwnerId: number;
++  proposerOwnerId: number;
++  responderOwnerId: number;
++  authorOwnerId: number;
++  awaitingOwnerId: number;
++  humanOwnerIds: readonly number[];
++  actionId: string;
++  payload: HotseatBasketLike;
++  ownerOfCity: (cityId: string) => number | undefined;
++  treasuryOf: (ownerId: number) => number;
++}): HotseatTradeGate {
++  const {activeOwnerId, proposerOwnerId, responderOwnerId, authorOwnerId, awaitingOwnerId, humanOwnerIds, actionId, payload} = args;
++  if (activeOwnerId !== awaitingOwnerId) return 'wrong-recipient';
++  if (proposerOwnerId === responderOwnerId
++    || !humanOwnerIds.includes(proposerOwnerId)
++    || !humanOwnerIds.includes(responderOwnerId)
++    || (authorOwnerId !== proposerOwnerId && authorOwnerId !== responderOwnerId)) return 'bad-seat-pair';
++  const giveOwnerId = authorOwnerId;
++  if (!payload || (!Array.isArray(payload.giveItems) && !Array.isArray(payload.receiveItems))) return 'invalid-payload';
++  const cities = [...(payload.giveItems ?? []), ...(payload.receiveItems ?? [])].filter(it => it.typ === 'miasto');
++  if (cities.length && actionId !== 'pokoj' && actionId !== 'wasal') return 'city-action-forbidden';
++  if ((payload.receiveItems ?? []).some(it => it.typ === 'miasto')) return 'city-action-forbidden';
++  for (const item of payload.giveItems ?? []) {
++    if (item.typ === 'miasto' && (!item.id || args.ownerOfCity(item.id) !== giveOwnerId)) return 'city-not-owned';
++  }
++  const gold = (payload.giveItems ?? []).filter(it => it.typ === 'zloto')
++    .reduce((sum, item) => sum + Math.max(0, Number(item.ilosc) || 0), 0);
++  const multiplier = payload.resourceTradeMode === 'per_turn' ? Math.max(1, Number(payload.turns) || 1) : 1;
++  if (gold * multiplier > Math.max(0, Number(args.treasuryOf(giveOwnerId)) || 0)) return 'insufficient-gold';
++  return 'ok';
++}
+diff --git a/gra/src/main.ts b/gra/src/main.ts
+index f12b03f..1bbebbe 100644
+--- a/gra/src/main.ts
++++ b/gra/src/main.ts
+@@ -1707,6 +1707,7 @@ import { civLeaderMedallionHtmlById } from './ui/diploUiSkin';
+ import { showDiplomacyProposalBanner } from './ui/diplomacyProposalBanner';
+ import { proposalActionIdFromPayload, actionNeedsNegotiation } from './ui/diplomacyNegotiationModal';
+ import { actionUsesTradeBasket, getTradeBasketMode } from './ui/diplomacyTradeBasket';
++import { hotseatTradeAcceptGate, hotseatTradeOpenGate } from './game/hotseatTradeGate';
+ import {
+   evaluateProposal, applyAcceptedProposal, aiCommandToPendingProposal, handelFairnessGate,
+   AI_PROPOSER_FAIRNESS_REL_TOTAL,
+@@ -15533,7 +15534,7 @@ async function boot(): Promise<void> {
+         showHintMessage('Pomoc nie jest dostępna — wojna lub warunki sojuszu uległy zmianie', 4500);
+         return;
+       }
+-      const { uiPayload } = buildProposalFromPayload(ownerId, basket);
++      const { uiPayload } = buildProposalFromPayload(ownerId, basket, ME());
+       const payerItems = payer === ME() ? uiPayload.giveItems : uiPayload.receiveItems;
+       if (!payerItems?.length) {
+         showHintMessage('Wybierz rzeczywistą korzyść z koszyka — sama liczba PW nie stanowi płatności', 5000);
+@@ -23662,10 +23663,45 @@ async function boot(): Promise<void> {
+     function handleNegotiationAccept(
+       negotiationId: string,
+       siblingOverride?: { givePn: number; receivePn: number },
++      expectedActorOwnerId: number = ME(),
+     ): void {
++      if (ME() !== expectedActorOwnerId) return;
+       const idx = negotiationTable.findIndex(n => n.id === negotiationId);
+       if (idx < 0) return;
+       const entry = negotiationTable[idx]!;
++      // A stale responder control from the previous hotseat must not be interpreted as an AI response.
++      if (isHuman(entry.awaitingOwnerId) && !isMe(entry.awaitingOwnerId)) return;
++      const hasHotseatBasket = entry.actionId === 'handel'
++        || !!entry.payload.giveItems?.length || !!entry.payload.receiveItems?.length;
++      if (hasHotseatBasket && isHuman(entry.proposerOwnerId) && isHuman(entry.responderOwnerId)) {
++        const seatGate = hotseatTradeAcceptGate({
++          activeOwnerId: ME(),
++          proposerOwnerId: entry.proposerOwnerId,
++          responderOwnerId: entry.responderOwnerId,
++          authorOwnerId: entry.authorOwnerId,
++          awaitingOwnerId: entry.awaitingOwnerId,
++          humanOwnerIds: humanSeats.humanOwnerIds,
++          actionId: entry.actionId,
++          payload: entry.payload,
++          ownerOfCity: (cityId) => cities.find(c => c.id === cityId)?.ownerId,
++          treasuryOf: (ownerId) => ownerTreasury(ownerId),
++        });
++        if (seatGate !== 'ok') {
++          showHintMessage('Oferta między fotelami nieaktualna — ' + seatGate, 4000);
++          return;
++        }
++        const otherOwnerId = entry.authorOwnerId === entry.proposerOwnerId
++          ? entry.responderOwnerId : entry.proposerOwnerId;
++        const affordableNow = clampNegotiationPayloadToRealResources(
++          entry.authorOwnerId, otherOwnerId, entry.payload,
++        );
++        if (!affordableNow
++          || JSON.stringify(affordableNow.giveItems ?? []) !== JSON.stringify(entry.payload.giveItems ?? [])
++          || JSON.stringify(affordableNow.receiveItems ?? []) !== JSON.stringify(entry.payload.receiveItems ?? [])) {
++          showHintMessage('Zasoby oferty zmieniły się — popraw warunki przed akceptacją', 4000);
++          return;
++        }
++      }
+       const validity = negotiationStillValid(entry, {
+         turn,
+         isAtWar: getDiploRelation(entry.proposerOwnerId, entry.responderOwnerId).status === 'wojna',
+@@ -23710,7 +23746,8 @@ async function boot(): Promise<void> {
+     }
+ 
+     /** Gracz Odrzuca wpis stołu — incoming: odmowa AI; own: wycofanie własnej propozycji. */
+-    function handleNegotiationReject(negotiationId: string): void {
++    function handleNegotiationReject(negotiationId: string, expectedActorOwnerId: number = ME()): void {
++      if (ME() !== expectedActorOwnerId) return;
+       const idx = negotiationTable.findIndex(n => n.id === negotiationId);
+       if (idx < 0) return;
+       const entry = negotiationTable[idx]!;
+@@ -23753,7 +23790,8 @@ async function boot(): Promise<void> {
+     }
+ 
+     /** R-DYPLO-STOL-USUN-Q1=A — usuń pojedynczą pozycję ze stołu bez odrzucania całego pakietu. */
+-    function handleNegotiationRemove(negotiationId: string): void {
++    function handleNegotiationRemove(negotiationId: string, expectedActorOwnerId: number = ME()): void {
++      if (ME() !== expectedActorOwnerId) return;
+       const idx = negotiationTable.findIndex(n => n.id === negotiationId);
+       if (idx < 0) return;
+       const entry = negotiationTable[idx]!;
+@@ -23850,7 +23888,12 @@ async function boot(): Promise<void> {
+      * negocjacji. C-DYP-Q1=B: odpowiedź AI na tę kontrofertę liczymy TU OD RAZU
+      * (resolveNegotiationEntryAt), nie czekamy końca tury — patrz komentarz wyżej.
+      */
+-    function handleNegotiationCounter(negotiationId: string, payload: NegotiationPayload): void {
++    function handleNegotiationCounter(
++      negotiationId: string,
++      payload: NegotiationPayload,
++      expectedActorOwnerId: number = ME(),
++    ): void {
++      if (ME() !== expectedActorOwnerId) return;
+       const idx = negotiationTable.findIndex(n => n.id === negotiationId);
+       if (idx < 0) return;
+       const entry = negotiationTable[idx]!;
+@@ -23863,11 +23906,16 @@ async function boot(): Promise<void> {
+         showHintMessage(`Pokój i rozejm będą dostępne po ${PEACE_PROPOSAL_MIN_WAR_TURNS} pełnych turach wojny`, 4000);
+         return;
+       }
+-      const { uiPayload } = buildProposalFromPayload(aiOwnerId, payload);
++      const { uiPayload } = buildProposalFromPayload(aiOwnerId, payload, ME());
+       const counterPayload = entry.actionId === 'pomoc_wojnie'
+         ? { ...uiPayload, warHelpTargetOwnerId: entry.payload.warHelpTargetOwnerId, warHelpPayerOwnerId: entry.payload.warHelpPayerOwnerId }
+         : uiPayload;
+-      negotiationTable[idx] = applyCounterOffer(entry, counterPayload, ME(), turn);
++      const clampedCounter = clampNegotiationPayloadToRealResources(ME(), aiOwnerId, counterPayload);
++      if (!clampedCounter) {
++        showHintMessage('Brak wystarczających zasobów na tę kontrofertę', 3500);
++        return;
++      }
++      negotiationTable[idx] = applyCounterOffer(entry, clampedCounter, ME(), turn);
+       refreshD1bHud();
+       updateDiplomacyAudience();
+       if (isDiplomacyPanelOpen()) updateDiplomacyPanel();
+@@ -23888,19 +23936,24 @@ async function boot(): Promise<void> {
+      * always bumps the round and flips the responding side. The own-proposal prefill has no
+      * give/receive swap, so saving is direct too.
+      */
+-    function handleNegotiationEditOwn(negotiationId: string, payload: NegotiationPayload): void {
++    function handleNegotiationEditOwn(
++      negotiationId: string,
++      payload: NegotiationPayload,
++      expectedActorOwnerId: number = ME(),
++    ): void {
++      if (ME() !== expectedActorOwnerId) return;
+       const idx = negotiationTable.findIndex(n => n.id === negotiationId);
+       if (idx < 0) return;
+       const entry = negotiationTable[idx]!;
+       // awaitingOwnerId===0 = to NIE nasza wychodząca propozycja (czekamy MY na
+       // odpowiedź) — nic do edycji tą ścieżką (kontrofertę patrz handleNegotiationCounter).
+-      if (entry.awaitingOwnerId === 0 || !canPlayerCounterNegotiation(entry)) return;
+-      const aiOwnerId = entry.proposerOwnerId === 0 ? entry.responderOwnerId : entry.proposerOwnerId;
+-      if (peaceProposalIsTooEarly(ME(), aiOwnerId, entry.actionId)) {
++      if (!isMe(entry.proposerOwnerId) || isMe(entry.awaitingOwnerId) || !canPlayerCounterNegotiation(entry)) return;
++      const partnerOwnerId = entry.responderOwnerId;
++      if (peaceProposalIsTooEarly(ME(), partnerOwnerId, entry.actionId)) {
+         showHintMessage(`Pokój i rozejm będą dostępne po ${PEACE_PROPOSAL_MIN_WAR_TURNS} pełnych turach wojny`, 4000);
+         return;
+       }
+-      const { uiPayload } = buildProposalFromPayload(aiOwnerId, payload);
++      const { uiPayload } = buildProposalFromPayload(partnerOwnerId, payload, ME());
+       // Ta sama bramka realnych zasobów co przy tworzeniu/kontrowaniu propozycji
+       // (clampNegotiationPayloadToRealResources, resolveNegotiationEntryAt) — nie pozwól
+       // wyedytować oferty na wartości przekraczające realne zasoby gracza (proposerOwnerId
+@@ -23908,7 +23961,7 @@ async function boot(): Promise<void> {
+       const uiPayloadWithHelp = entry.actionId === 'pomoc_wojnie'
+         ? { ...uiPayload, warHelpTargetOwnerId: entry.payload.warHelpTargetOwnerId, warHelpPayerOwnerId: entry.payload.warHelpPayerOwnerId }
+         : uiPayload;
+-      const clamped = clampNegotiationPayloadToRealResources(0, aiOwnerId, uiPayloadWithHelp);
++      const clamped = clampNegotiationPayloadToRealResources(ME(), partnerOwnerId, uiPayloadWithHelp);
+       if (!clamped) {
+         showHintMessage('Brak wystarczających zasobów na tę ofertę', 3500);
+         return;
+@@ -24149,7 +24202,7 @@ async function boot(): Promise<void> {
+         const canAccept = direction === 'incoming' && !legacyAccess
+           && (entry.actionId !== 'pomoc_wojnie' || responderPreview.accepted)
+           && (incomingNetPw == null || incomingNetPw.netPw >= 0);
+-        const awaitingAiResponse = direction === 'own' && !isMe(entry.awaitingOwnerId);
++        const awaitingAiResponse = direction === 'own' && isAiOwner(humanSeats, entry.awaitingOwnerId);
+         const dealDetails = negotiationSummary(entry);
+         // R-PROPOZYCJA-BRAK-EDYCJI runda 2 (Maciej, wariant A, doprecyzowanie 2026-08-10):
+         // własna, jeszcze nierozstrzygnięta propozycja (direction='own') kwalifikuje się do
+@@ -24814,6 +24867,7 @@ async function boot(): Promise<void> {
+       cmd: AIDiplomacyCommand,
+       reason: string,
+     ): string {
++      if (!isMe(fromOwnerId) || fromOwnerId === toOwnerId || !isHuman(fromOwnerId) || !isHuman(toOwnerId)) return '';
+       const odrzut = humanPeaceRejectReason(fromOwnerId, toOwnerId, cmd);
+       if (odrzut) {
+         showHintMessage(DIPLOMACY_MSG_PREFIX + ' ' + odrzut, 4000);
+@@ -24854,6 +24908,8 @@ async function boot(): Promise<void> {
+       const idx = interHumanDiplomacyInbox.findIndex(p => p.id === id);
+       if (idx < 0) return false;
+       const p = interHumanDiplomacyInbox[idx]!;
++      // Stale DOM callbacks from the prior hotseat must not consume or answer an offer.
++      if (!isMe(p.toOwnerId)) return false;
+       interHumanDiplomacyInbox.splice(idx, 1);
+       if (action === 'reject') return true;
+       if (action === 'counter') {
+@@ -24985,11 +25041,23 @@ async function boot(): Promise<void> {
+           refreshD1bHud();
+         },
+         onPropose: (kind, fields) => {
++          if (ME() !== meId || nextHumanSeat(humanSeats) !== otherOwnerId) return;
+           const cmd = interHumanCmdFromFields(kind, otherOwnerId, fields);
+           proposeToHuman(meId, otherOwnerId, cmd, fields.powod || '(bez powodu)');
+           openInterHumanDiplomacyHud();
+           refreshD1bHud();
+         },
++        onOpenTrade: () => {
++          const gate = hotseatTradeOpenGate(
++            ME(), meId, otherOwnerId, humanSeats.humanOwnerIds, Array.from(getDiplomaticContacts()),
++          );
++          if (gate !== 'ok' || nextHumanSeat(humanSeats) !== otherOwnerId) {
++            showHintMessage('Negocjacje handlowe niedostępne — ' + (gate === 'ok' ? 'stale seat' : gate), 4000);
++            return;
++          }
++          hideInterHumanDiplomacyHud();
++          openDiplomacyAudience(otherOwnerId);
++        },
+         onClose: () => refreshD1bHud(),
+       });
+     }
+@@ -29003,13 +29071,11 @@ async function boot(): Promise<void> {
+       );
+       const potSum = potProposer + potResponder;
+       const respektWzgledny = potSum > 0 ? potProposer / potSum : 0.5;
+-      const aiCivId = aiOwnerCivMap.get(responderId) ?? aiOwnerCivMap.get(proposerId) ?? 'grecy';
+-      const proposerTyp = proposerId === 0
+-        ? ((player.civType ?? 'rzymianie') as TypCywilizacji)
+-        : ((aiOwnerCivMap.get(proposerId) ?? 'grecy') as TypCywilizacji);
+-      const responderTyp = responderId === 0
+-        ? ((player.civType ?? 'rzymianie') as TypCywilizacji)
+-        : ((aiCivId) as TypCywilizacji);
++      const ownerCivType = (ownerId: number): TypCywilizacji => isHuman(ownerId)
++        ? (civTypeForOwner(ownerId) as TypCywilizacji)
++        : ((aiOwnerCivMap.get(ownerId) ?? 'grecy') as TypCywilizacji);
++      const proposerTyp = ownerCivType(proposerId);
++      const responderTyp = ownerCivType(responderId);
+       return {
+         relation: rel,
+         stanWojny: rel.status === 'wojna',
+@@ -29856,6 +29922,7 @@ async function boot(): Promise<void> {
+     function buildProposalFromPayload(
+       ownerId: number,
+       payload: NegotiationPayload,
++      proposerOwnerId: number,
+     ): {
+       cywAction: string;
+       uiPayload: ProposalPayload;
+@@ -29916,7 +29983,7 @@ async function boot(): Promise<void> {
+       };
+       const proposal = {
+         actionId: cywAction as import('./game/diplomacy-proposals').ProposalActionId,
+-        proposerOwnerId: 0,
++        proposerOwnerId,
+         responderOwnerId: ownerId,
+         payload: uiPayload,
+       };
+@@ -29937,8 +30004,8 @@ async function boot(): Promise<void> {
+       ownerId: number,
+       payload: NegotiationPayload,
+     ): { accepted: boolean; reason?: string } {
+-      const { proposal, uiPayload } = buildProposalFromPayload(ownerId, payload);
+-      const ctx = buildProposalEvalContext(0, ownerId, undefined, uiPayload);
++      const { proposal, uiPayload } = buildProposalFromPayload(ownerId, payload, ME());
++      const ctx = buildProposalEvalContext(ME(), ownerId, undefined, uiPayload);
+       const result = evaluateProposal(proposal, ctx);
+       return { accepted: result.accepted, reason: result.reason };
+     }
+@@ -29960,7 +30027,7 @@ async function boot(): Promise<void> {
+     }
+ 
+     function handleNegotiatedProposal(ownerId: number, payload: NegotiationPayload): void {
+-      const { proposal } = buildProposalFromPayload(ownerId, payload);
++      const { proposal } = buildProposalFromPayload(ownerId, payload, ME());
+       if (peaceProposalIsTooEarly(ME(), ownerId, proposal.actionId)) {
+         showHintMessage(`Pokój i rozejm będą dostępne po ${PEACE_PROPOSAL_MIN_WAR_TURNS} pełnych turach wojny`, 4000);
+         updateDiplomacyAudience();
+@@ -30258,6 +30325,7 @@ async function boot(): Promise<void> {
+     }
+ 
+     function openDiplomacyAudience(ownerId: number, returnToWelcome?: () => void): void {
++      const openedByOwnerId = ME();
+       // N2 (R-DYPLOMACJA-LISTA-I-PODGLAD-PRZED-WIZYTA, Evaluator): pop-up podsumowania
+       // pary NIE chowa się sam, gdy audiencja jest otwierana z innej ścieżki niż jego
+       // własny przycisk (5 miejsc wywołania `openDiplomacyAudience` w kodzie) — jeden
+@@ -30388,7 +30456,7 @@ async function boot(): Promise<void> {
+               ? (() => { const s = warWearinessSideView(diploWarWearinessPairView(ME(), ownerId, 'ai'), String(ME())); return { player: s.own, other: s.rival }; })()
+               : undefined,
+             relationBreakdown: getRelationBreakdown(ME(), ownerId),
+-            playerSkarbiec: Math.floor(player.skarbiec),
++            playerSkarbiec: Math.floor(ownerTreasury(ME())),
+             playerZlotoPerTura: Math.floor(_lastPieniadzRate),
+             sojuszPotencjal: sojuszPotencjalForPair(zaufanieNorm, respektNorm, dip),
+             playerGoodsCats: tradeGoodsCategoriesForOwner(ME()),
+@@ -30518,9 +30586,9 @@ async function boot(): Promise<void> {
+             giveQuantityResourceOptions: quantityTradableGoodOptions(ME()),
+             receiveQuantityResourceOptions: quantityTradableGoodOptions(ownerId),
+             // R-WEB-DIPLO-TRADE-PRICE-ERA-MULT-Q1 (FC r1 pkt 1): epoka umowy = wyższa z epok stron.
+-            tradeEra: diplomacyDealTradeEra(player.era, empireEpochForOwner(ownerId)),
++            tradeEra: diplomacyDealTradeEra(empireEpochForOwner(ME()), empireEpochForOwner(ownerId)),
+             // Zaległość #1 (SZYBKA UMOWA) — górny limit złota-dopełniacza w propozycji.
+-            playerSkarbiec: Math.floor(player.skarbiec),
++            playerSkarbiec: Math.floor(ownerTreasury(ME())),
+             tempoGry: player.tempoGry ?? 'standardowa',
+             difficulty: _menuDifficulty,
+             // P-DYPLO-BILANS-GATE-NIESPOJNY-N-E1-REPRODUKCJA: live podgląd
+@@ -30543,21 +30611,21 @@ async function boot(): Promise<void> {
+         },
+         onBreakTreaty: (dealId: string) => breakTreatyVoluntarily(dealId),
+         previewBreakTreatyPenalties: (dealId: string) => buildBreakTreatyPenaltyPreview(dealId),
+-        onAcceptNegotiation: (negotiationId: string) => handleNegotiationAccept(negotiationId),
++        onAcceptNegotiation: (negotiationId: string) => handleNegotiationAccept(negotiationId, undefined, openedByOwnerId),
+         onSharedWarRequest: (oid: number, x: number) => handlePlayerSharedWarRequest(oid, x),
+         onNewSharedWarRequest: (oid: number, x: number) => handlePlayerNewSharedWarRequest(oid, x),
+         onWarHelpProposal: (oid: number, x: number, direction: 'help-ally' | 'ask-help', payload: NegotiationPayload) =>
+           handlePlayerWarHelpProposal(oid, x, direction, payload),
+-        onRejectNegotiation: (negotiationId: string) => handleNegotiationReject(negotiationId),
+-        onAcceptNegotiationPackage: () => handleNegotiationAcceptPackage(ownerId),
+-        onRejectNegotiationPackage: () => handleNegotiationRejectPackage(ownerId),
+-        onRemoveNegotiation: (negotiationId: string) => handleNegotiationRemove(negotiationId),
++        onRejectNegotiation: (negotiationId: string) => handleNegotiationReject(negotiationId, openedByOwnerId),
++        onAcceptNegotiationPackage: () => { if (ME() === openedByOwnerId) handleNegotiationAcceptPackage(ownerId); },
++        onRejectNegotiationPackage: () => { if (ME() === openedByOwnerId) handleNegotiationRejectPackage(ownerId); },
++        onRemoveNegotiation: (negotiationId: string) => handleNegotiationRemove(negotiationId, openedByOwnerId),
+         onCounterNegotiation: (negotiationId: string, payload: NegotiationPayload) =>
+-          handleNegotiationCounter(negotiationId, payload),
++          handleNegotiationCounter(negotiationId, payload, openedByOwnerId),
+         onEditOwnNegotiation: (negotiationId: string, payload: NegotiationPayload) =>
+-          handleNegotiationEditOwn(negotiationId, payload),
++          handleNegotiationEditOwn(negotiationId, payload, openedByOwnerId),
+         onRequestAiNegotiationResponse: (negotiationId: string) =>
+-          handleRequestAiNegotiationResponse(negotiationId),
++          { if (ME() === openedByOwnerId) handleRequestAiNegotiationResponse(negotiationId); },
+       });
+     }
+ 
+diff --git a/gra/src/ui/interHumanDiplomacyHud.ts b/gra/src/ui/interHumanDiplomacyHud.ts
+index 13a0cbd..822da9f 100644
+--- a/gra/src/ui/interHumanDiplomacyHud.ts
++++ b/gra/src/ui/interHumanDiplomacyHud.ts
+@@ -65,6 +65,8 @@ export interface InterHumanDiplomacyHudConfig {
+   onCounter: (id: string, kind: InterHumanProposalKind, fields: InterHumanProposalFields) => void;
+   onPropose: (kind: InterHumanProposalKind, fields: InterHumanProposalFields) => void;
+   onClose?: () => void;
++  /** Opens the existing contacted-partner negotiation UI; caller rechecks the active seat. */
++  onOpenTrade?: () => void;
+ }
+ 
+ const STYLE_ID = 'civ-inter-human-diplo-css-1a';
+@@ -216,10 +218,13 @@ function render(cfg: InterHumanDiplomacyHudConfig): void {
+     + '</label>'
+     + `<p class="civ-ihd-peace-note ihd-new-peace-note"${peaceNote === null ? ' hidden' : ''}>${esc(peaceNote ?? '')}</p>`
+     + `<div class="ihd-new-fields">${fieldsHtml(defaultKind, { powod: '' })}</div>`
+-    + `<button type="button" class="dip-gold-btn ihd-new-submit"${peaceNote !== null ? ' disabled' : ''}>Wyślij propozycję</button>`;
++    + `<button type="button" class="dip-gold-btn ihd-new-submit"${peaceNote !== null ? ' disabled' : ''}>Wyślij propozycję</button>`
++    + (cfg.onOpenTrade ? '<button type="button" class="dip-muted-btn ihd-open-trade">Otwórz negocjacje handlowe</button>' : '');
+   root.innerHTML = '';
+   root.appendChild(box);
+ 
++  box.querySelector('.ihd-open-trade')?.addEventListener('click', () => cfg.onOpenTrade?.());
++
+   box.querySelector('.dip-close-btn')?.addEventListener('click', () => {
+     hideInterHumanDiplomacyHud();
+     cfg.onClose?.();

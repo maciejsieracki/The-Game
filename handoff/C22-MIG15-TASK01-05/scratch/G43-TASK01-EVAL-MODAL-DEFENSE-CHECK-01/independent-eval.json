@@ -1,0 +1,84 @@
+﻿{
+  "verdict": "BLOCK_REAL_MODAL_UNQUALIFIED; PAGE_SUBSTITUTION_NOT_COVERED",
+  "buildPin": {
+    "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\host-task14-cfbe3ae0-02\\index.html",
+    "bytes": 21656369,
+    "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26"
+  },
+  "inputPins": [
+    {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-DEFENSE-MODAL-SUBSTITUTIONS-01\\modal-substitution-guard.cjs",
+      "bytes": 3241,
+      "sha256": "21f3ef4ff76c31366b1528358f1db616114d41b3c44d0a964055102931eaa9dc"
+    },
+    {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-DEFENSE-MODAL-SUBSTITUTIONS-01\\negative-tests.cjs",
+      "bytes": 5929,
+      "sha256": "4feff002065a14346f17f9da8d58abce96696916195bebf4af92716dd2928a7b"
+    },
+    {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-DEFENSE-MODAL-SUBSTITUTIONS-01\\offline-check.json",
+      "bytes": 3303,
+      "sha256": "b9d5fe4355afa81eb3cc803a6833b7cc495adb28dd262b5027c0090befd3cbd6"
+    },
+    {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-DEFENSE-MODAL-SUBSTITUTIONS-01\\README.md",
+      "bytes": 2146,
+      "sha256": "ba289670c5d6d3d740b5b52ea58f3540a8157e0970def488dc23fc2e4ec8afa0"
+    },
+    {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-DEFENSE-MODAL-SUBSTITUTIONS-01\\RESULT.md",
+      "bytes": 1426,
+      "sha256": "476d27a00a593bd50ff8c6b69141f941da4be768e99aaa788a129747c76646ca"
+    },
+    {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-DEFENSE-MODAL-SUBSTITUTIONS-01\\SHA256SUMS.txt",
+      "bytes": 447,
+      "sha256": "ebeaff7fb8fa2bc3b4e8fada2dbdb7de991757b6dd0d7ecf8cca99ac047c9ed6"
+    }
+  ],
+  "frozenTemplate": {
+    "rowCarriesInboxId": true,
+    "modalCarriesInboxId": false,
+    "modalCarriesVisibleAmountField": false,
+    "modalCarriesTurnField": false
+  },
+  "cases": [
+    {
+      "name": "selected ID absent; no invented/shared ID supplied",
+      "verdict": "BLOCK",
+      "reason": "selected inbox ID missing"
+    },
+    {
+      "name": "paired party substitution",
+      "verdict": "BLOCK",
+      "reason": "party substitution conflicts with the independently captured party anchor"
+    },
+    {
+      "name": "missing independent party anchor",
+      "verdict": "BLOCK",
+      "reason": "independent visible party anchor is missing"
+    },
+    {
+      "name": "scalar turn with missing anchors",
+      "verdict": "BLOCK",
+      "reason": "independent selected-entry and modal turn anchors are missing"
+    },
+    {
+      "name": "scalar turn differs from independent anchors",
+      "verdict": "BLOCK",
+      "reason": "scalar turn substitution conflicts with independent turn anchors"
+    },
+    {
+      "name": "actual frozen modal lacks shared ID, amount, and turn fields",
+      "verdict": "BLOCK",
+      "reason": "real decision modal exposes no public shared inbox ID"
+    }
+  ],
+  "coverage": {
+    "pageSubstitution": "NOT_TESTED: defense API has no page identity anchor; no synthetic shared ID supplied",
+    "idSubstitution": "FAIL_CLOSED_ONLY: selected ID absence blocks; positive shared-ID substitution not replayed per no-synthetic-ID constraint",
+    "partySubstitution": "BLOCKED against independent party anchor",
+    "scalarTurnSubstitution": "BLOCKED against independent entry/modal turn anchors"
+  }
+}

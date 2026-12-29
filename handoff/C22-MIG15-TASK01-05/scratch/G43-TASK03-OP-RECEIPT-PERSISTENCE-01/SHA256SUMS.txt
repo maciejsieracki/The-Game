@@ -1,0 +1,10 @@
+769ee78473a208a38eea09fe5a18e950b2754dc2c00a4dbb19f7c6d1d37e6900  refusal-receipt-standalone.patch (3459 bytes; corrected Task03 patch 9537)
+10786c6869ab73fcf9042afcfe92c10ee4c9177381d008005acc087f0105ed94  persistence-regression.cjs (10164 bytes)
+5ea64001dbd3b4276eeafa226ae24711ff4e02dab81a8d49bf947d66db9d1176  persistence-harness.mts (18563 bytes; generated)
+1cfe0d409b2cb3042e27668adf96d9fad1f6714aecbfb9cf5094f2aebaf4f961  persistence-output.txt (2951 bytes)
+34d9faf9a28d3b1a5f88a6a213b24ac55b0ce346bb4ee68160814055cd8edf60  roundtrip-save.json (872 bytes; isolated scratch file)
+
+Patched source pins:
+bfe79cbb55c7bb3d0ca7f2708be0b5c743c6f38fe842fc4038b8fe120dcb7998  gra/src/main.ts (3120181 bytes)
+5c8e4768d049546e5e45bbeffc2c795bfee84c51461cb02439b0a7ce06e21c2c  gra/src/game/save.ts (57213 bytes)
+1bdb06d8fe2028fedc23c0ab0f70a9c807d020b3605d24fa8baaa14923a52b5c  gra/src/game/diplomacy-pn-engine.ts (23638 bytes)

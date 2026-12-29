@@ -1,0 +1,16 @@
+{
+  "taskKey": "C22/MIG15/TASK05/G42/OP/PRODUCTION-DESTINATION-UI/01",
+  "verdict": "OFFLINE_PASS",
+  "checks": [
+    "frozen source/output pins and candidate identity",
+    "one target unit added to bound selected general",
+    "second general unchanged",
+    "reread counts preserved",
+    "selection-only negative rejected"
+  ],
+  "sourcePins": {
+    "head": "0168941e3d084207402bd8fc4c21457764b3f703",
+    "indexTree": "cfbe3ae0d762634ad423cfb641ab46e4d3675f81"
+  },
+  "browserUsed": false
+}

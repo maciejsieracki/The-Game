@@ -1,0 +1,6 @@
+﻿node --check scratch/G30-TASK04-OP-UI-SETUP/runner.cjs: PASS
+node scratch/G30-TASK04-OP-UI-SETUP/runner.cjs --contract-check: PASS
+Result: OFFLINE_CONTRACT_OK; no Chrome launch or navigation.
+Negative guard oracle: 12 actual / 42 expected => EXPECTED_BLOCK; hidden panel => EXPECTED_BLOCK.
+Synthetic resource cap: 12 requested => exactly 11 affordable.
+Product runtime: NOT RUN (host CDP endpoint and lock declaration unavailable).

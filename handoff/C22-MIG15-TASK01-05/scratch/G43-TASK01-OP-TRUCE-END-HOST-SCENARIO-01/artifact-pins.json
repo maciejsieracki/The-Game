@@ -1,0 +1,92 @@
+﻿[
+    {
+        "path":  "negative-tests.cjs",
+        "bytes":  2762,
+        "sha256":  "1ed24fa34f78dee1b39ded183eae5ed756612c63a4737c5292ac10f0e38e8c71"
+    },
+    {
+        "path":  "README.md",
+        "bytes":  1699,
+        "sha256":  "0f65f6c97c9386a60b166c65b6b02a0c99dead41cefa6ccf993d622c0c337c5f"
+    },
+    {
+        "path":  "RESULT.md",
+        "bytes":  3243,
+        "sha256":  "0c8d2fdf743dffef7b1a83d8cf8b6780d45e23e3d3c91976dc0c4e442336b63a"
+    },
+    {
+        "path":  "source-contract.cjs",
+        "bytes":  4797,
+        "sha256":  "e72649786d46b63f8ed1e46aeca077eb7030ae450f56c706ffbe7c440728deeb"
+    },
+    {
+        "path":  "truce-end-dry-run.cjs",
+        "bytes":  9549,
+        "sha256":  "6db728e2f2e61cf0152a5824513241054a401f63fea43da99df1617989024e11"
+    },
+    {
+        "path":  "inputs/build-receipt.json",
+        "bytes":  837,
+        "sha256":  "c10ccdf448f9887318f58205c2134e21e01ca81fc036c5455c50f7ac96c1f5dc"
+    },
+    {
+        "path":  "inputs/built-index.html",
+        "bytes":  21658620,
+        "sha256":  "d3708357fc5dedfeab76eecb0edc215a2af129c3b27ea321eeaf10dde01329a8"
+    },
+    {
+        "path":  "inputs/candidate-diplomacy-locks.ts",
+        "bytes":  18704,
+        "sha256":  "1f0748b649c01d70b29efd4102d793ce275a34a405df4de08e88b238b20ba784"
+    },
+    {
+        "path":  "inputs/candidate-diplomacy-peace-lock.ts",
+        "bytes":  18510,
+        "sha256":  "d200e2dee64f41cf9aa99086b08c299cc9d2fb4b0513eea31e68e744813ab04d"
+    },
+    {
+        "path":  "inputs/candidate-diplomacy-truce-end-price.ts",
+        "bytes":  8041,
+        "sha256":  "f8072831fdf6f7560a681166c60c3508ebc7fd0ff626d656f8c14a464963a22e"
+    },
+    {
+        "path":  "inputs/candidate-diplomacyAudience.ts",
+        "bytes":  150057,
+        "sha256":  "b9a8a2240849df2ff2ad91d89477285e396d2cf2bd428d554f07028049776068"
+    },
+    {
+        "path":  "inputs/candidate-diplomacyPanel.ts",
+        "bytes":  24172,
+        "sha256":  "7fa858955c60a66b2d9ea827d36c455eaa5bc92d00d3ec996be98d30e480db49"
+    },
+    {
+        "path":  "inputs/candidate-diplomacyPendingHud.ts",
+        "bytes":  4868,
+        "sha256":  "a074e9ed07a91bd788e648d2ca45dfba77fc54d998d071d9ec47e60469c61c18"
+    },
+    {
+        "path":  "inputs/candidate-diplomacyTradeBasket.ts",
+        "bytes":  163497,
+        "sha256":  "05664c342e5af7ba79ea977d3ba04648b7a146b0941ef15a1d03ab001943318c"
+    },
+    {
+        "path":  "inputs/candidate-main.ts",
+        "bytes":  3121715,
+        "sha256":  "9c9a4a0e97ee150cee0d35af3444fe4241477551a82c18034e6ab173a6bea422"
+    },
+    {
+        "path":  "inputs/patch-9403.patch",
+        "bytes":  8660,
+        "sha256":  "3f58cb0717a1dc50152ba25c170adb0f2eb6b7d39d80c70cec28407baf89cf3c"
+    },
+    {
+        "path":  "inputs/patch-9674.patch",
+        "bytes":  3427,
+        "sha256":  "5809d1a2e6e3f8e4ab8285375399df7fed958ffa059a43c793a24b0df09c1a32"
+    },
+    {
+        "path":  "inputs/source-context-eval-result.md",
+        "bytes":  2585,
+        "sha256":  "ecc5ee5267311fae54181bd3748343da202b90e691fae19b44993b55d87b0e77"
+    }
+]

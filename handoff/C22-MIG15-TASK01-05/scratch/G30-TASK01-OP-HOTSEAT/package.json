@@ -1,0 +1,9 @@
+{
+  "name": "c22-g30-task01-hotseat-offer-identity",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Host-only offer identity and stale-button probe for C22 MIG15 TASK01",
+  "dependencies": {
+    "playwright-core": "1.56.1"
+  }
+}

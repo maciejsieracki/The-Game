@@ -1,0 +1,141 @@
+{
+  "key": "C22/MIG15/TASK01/G43/EVAL/OFFER-CANDIDATE-CHECK/01",
+  "verdict": "CANDIDATE_HASH_MATCH_BUILD_NOT_RUN",
+  "opInputManifest": {
+    "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\SHA256SUMS.txt",
+    "artifacts": [
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\README.md",
+        "bytes": 1926,
+        "sha256": "73185fba1c2c376be2e9896609fd205c05620bccdb1a0081c7696c455e165bdc"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\RESULT.md",
+        "bytes": 1313,
+        "sha256": "4ab961791de77a781fbc6e698ca728ac85e3ed6f33b7fbe72160056a75070218"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\offline-check.json",
+        "bytes": 2605,
+        "sha256": "0f06a24486aaa595df94f93bc06d111ac89bee5628a21ac5f1733e11717f7627"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\patches\\9403-public-offer-identity.patch",
+        "bytes": 8660,
+        "sha256": "3f58cb0717a1dc50152ba25c170adb0f2eb6b7d39d80c70cec28407baf89cf3c"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\patches\\9674-active-offer-context.patch",
+        "bytes": 3427,
+        "sha256": "5809d1a2e6e3f8e4ab8285375399df7fed958ffa059a43c793a24b0df09c1a32"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\cfbe3ae0-docs.zip",
+        "bytes": 4111378,
+        "sha256": "8423c1fc51818a0a7ce5979a6bceb358aaab646ebd3ee2252cdfdc0b6acd71dd"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\gra\\package.json",
+        "bytes": 695,
+        "sha256": "8f273e51298f6dea2f949e68ca7fed309397fe657f917aab69cfead5d763b9c4"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\gra\\package-lock.json",
+        "bytes": 73041,
+        "sha256": "d3d517c5ba26aed50ea886e811312061d036bcdc39561db1eaa218a05f82c676"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\gra\\vite.config.ts",
+        "bytes": 13096,
+        "sha256": "f37fe7f3cbb83d59f34fdfb7f176f7b6b5060a0a09ad9cc4d3099dece24ef030"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\gra\\tools\\bundle-wiki-for-game.cjs",
+        "bytes": 6135,
+        "sha256": "6e286b82f4165a4c71d521e3461868f1627e1c27f433c2ef7f20501d4c71f6f7"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\gra\\src\\main.ts",
+        "bytes": 3121715,
+        "sha256": "9c9a4a0e97ee150cee0d35af3444fe4241477551a82c18034e6ab173a6bea422"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\gra\\src\\ui\\diplomacyAudience.ts",
+        "bytes": 150057,
+        "sha256": "b9a8a2240849df2ff2ad91d89477285e396d2cf2bd428d554f07028049776068"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\gra\\src\\ui\\diplomacyPendingHud.ts",
+        "bytes": 4868,
+        "sha256": "a074e9ed07a91bd788e648d2ca45dfba77fc54d998d071d9ec47e60469c61c18"
+      }
+    ]
+  },
+  "sourceTree": {
+    "tree": "cfbe3ae0d762634ad423cfb641ab46e4d3675f81",
+    "baseBlobMatches": [
+      "gra/src/main.ts",
+      "gra/src/ui/diplomacyAudience.ts",
+      "gra/src/ui/diplomacyPendingHud.ts"
+    ],
+    "patchFiles": [
+      "gra/src/main.ts",
+      "gra/src/ui/diplomacyAudience.ts",
+      "gra/src/ui/diplomacyPendingHud.ts"
+    ],
+    "trackedChanges": [
+      "gra/src/main.ts",
+      "gra/src/ui/diplomacyAudience.ts",
+      "gra/src/ui/diplomacyPendingHud.ts"
+    ],
+    "fullGraFiles": 3703,
+    "unpatchedFilesCompared": 3700,
+    "unpatchedFilesMatch": true,
+    "sequentialReconstruction": "9403 then 9674 exact byte match"
+  },
+  "finalMain": {
+    "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\gra\\src\\main.ts",
+    "bytes": 3121715,
+    "sha256": "9c9a4a0e97ee150cee0d35af3444fe4241477551a82c18034e6ab173a6bea422"
+  },
+  "package": {
+    "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\gra\\package.json",
+    "bytes": 695,
+    "sha256": "8f273e51298f6dea2f949e68ca7fed309397fe657f917aab69cfead5d763b9c4"
+  },
+  "lockfile": {
+    "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\gra\\package-lock.json",
+    "bytes": 73041,
+    "sha256": "d3d517c5ba26aed50ea886e811312061d036bcdc39561db1eaa218a05f82c676"
+  },
+  "viteConfig": {
+    "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\gra\\vite.config.ts",
+    "bytes": 13096,
+    "sha256": "f37fe7f3cbb83d59f34fdfb7f176f7b6b5060a0a09ad9cc4d3099dece24ef030"
+  },
+  "lockfileCheck": {
+    "version": 3,
+    "resolvedPackages": 143,
+    "allIntegrityDigestsValid": true,
+    "lockedVersions": {
+      "vite": "5.4.21",
+      "typescript": "5.9.3",
+      "esbuild": "0.28.2",
+      "vitePluginSinglefile": "2.3.3",
+      "three": "0.169.0",
+      "playwright": "1.61.0"
+    },
+    "rootDepsMatchPackageJson": true
+  },
+  "build": {
+    "status": "NOT_RUN",
+    "installRun": false,
+    "buildRun": false,
+    "nodeModulesPresent": false,
+    "distPresent": false
+  },
+  "limitations": [
+    "No npm install, build, typecheck, host, browser, or product action was run.",
+    "CANDIDATE_HASH_MATCH_BUILD_NOT_RUN remains unchanged; source and lock checks do not qualify an emitted build."
+  ]
+}

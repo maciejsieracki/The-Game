@@ -1,0 +1,22 @@
+{
+  "taskKey": "C22/MIG15/TASK02/G43/OP/HOTSEAT-PAGE-SESSION/01",
+  "frozenSource": {
+    "repositoryTree": "cfbe3ae0d762634ad423cfb641ab46e4d3675f81",
+    "graSrcSubtree": "fa48f4cad9ee345819df5bf6f790a10f09df7502",
+    "newGameFlowBlob": "a525d3571bae5a39ead76a4204015fa9111f1459",
+    "eStartParamsBlob": "2186f87f102275eb2b72c2f95d6c413018fec6a7",
+    "mainTsSha256": "b7c6aef55c8afa97aa6499326e5851c4ba074ecd517baa8bf3353150222ada78"
+  },
+  "qualifiedOriginalTask02BuildPins": [
+    { "name": "index.html", "bytes": 21656369, "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26" },
+    { "name": "audio-pack-1.js", "bytes": 39803262, "sha256": "98304f5a4289967484b478cef405302961eee11f6b97e46b7229e136d508991d" },
+    { "name": "audio-pack-2.js", "bytes": 39999512, "sha256": "9eeddb614f7a4ff47d49c43a9369d1eab551730ad31d530557c6deef959447e0" },
+    { "name": "audio-pack-3.js", "bytes": 11556324, "sha256": "68880c1ddf486519eaad1f06583fd401191bcdee7d3d7b35c4991059ae194adb" }
+  ],
+  "qualification": {
+    "originalOperatorInput": "seq9144-9149",
+    "independentEval": "PASS_OFFLINE_PACKAGE_ONLY / UI UNQUALIFIED; seq9185 and seq9217-9222",
+    "heldDefense9234Used": false,
+    "hostOrBrowserRun": false
+  }
+}

@@ -1,0 +1,40 @@
+﻿{
+  "key": "C22/MIG15/TASK04/G30/OP/PARTIAL-PURCHASE-COUNTER/01",
+  "purpose": "Host-only UI probe specification for the public accepted-count counter and no-double-charge behavior after partial purchase.",
+  "cases": [
+    {
+      "cityCount": 12,
+      "requested": 12,
+      "firstAccepted": 11,
+      "retryAccepted": 1,
+      "expectedCounterAfterPartial": 11,
+      "expectedCounterAfterRetry": 12
+    },
+    {
+      "cityCount": 42,
+      "requested": 42,
+      "firstAccepted": 41,
+      "retryAccepted": 1,
+      "expectedCounterAfterPartial": 41,
+      "expectedCounterAfterRetry": 42
+    }
+  ],
+  "requiredLiveObservations": [
+    "Rendered public accepted-count counter immediately after partial purchase and after retry.",
+    "Exact visible gold balance immediately before and after each submit.",
+    "Actual per-city queue item IDs before partial submit, after partial submit, and after retry.",
+    "The retained draft quantity after partial submit and its cleared value after retry."
+  ],
+  "assertions": [
+    "The partial submit accepts exactly cityCount-1 distinct items; counter equals that accepted count and one item remains in the draft.",
+    "The retry appends only the one remaining item; the first accepted item IDs remain unchanged and no city receives a duplicate order.",
+    "firstDebit = balanceBeforePartial - balanceAfterPartial; retryDebit = balanceBeforeRetry - balanceAfterRetry.",
+    "retryDebit equals one unit's quoted gold cost, not cityCount units; firstDebit + retryDebit equals cityCount times the live per-unit quote.",
+    "Rendered counter changes from cityCount-1 to cityCount; final queue cardinality and distinct item count both equal cityCount."
+  ],
+  "controls": {
+    "fixture": "Exact frozen CFBE build and approved host runner, only after host lock and explicit host CDP endpoint are supplied.",
+    "navigation": "No navigation replay or browser connection is part of this artifact; runtime is blocked in this assignment.",
+    "scope": "No product/build changes and no edits to the existing TASK04 runner or its reports."
+  }
+}

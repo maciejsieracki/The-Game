@@ -1,0 +1,84 @@
+﻿{
+  "verdict": "BLOCK_NO_SHARED_MODAL_ID_OR_TURN_ANCHORS",
+  "buildPin": {
+    "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\host-task14-cfbe3ae0-02\\index.html",
+    "bytes": 21656369,
+    "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26"
+  },
+  "inputPins": [
+    {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\host-task14-cfbe3ae0-02\\index.html",
+      "bytes": 21656369,
+      "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26"
+    },
+    {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-MODAL-IDENTITY-READER-01\\modal-identity-reader.cjs",
+      "bytes": 8971,
+      "sha256": "7879a3ba2c3820bae12dc56367e36d5d552290d4307d122bf7c736db56cb0692"
+    },
+    {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-MODAL-IDENTITY-READER-01\\negative-tests.cjs",
+      "bytes": 3318,
+      "sha256": "08dc0ed5c4b5b9b28c6c9927c6f93c581e76243ed105299909a3d362147cc30b"
+    },
+    {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-EVAL-MODAL-BIND-CHECK-01\\independent-eval.cjs",
+      "bytes": 3397,
+      "sha256": "c2ffe3dd73fcdf4f903937b75f5985331da9ee1eaadbf58c199b317f7c347e2e"
+    },
+    {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-EVAL-MODAL-BIND-CHECK-01\\offline-eval.json",
+      "bytes": 5088,
+      "sha256": "57854f36461cdc294db529150056376047f47d291b9927ef6ca6bf80f7b1e2dd"
+    }
+  ],
+  "priorEval": {
+    "partyActual": "PASS_READ_ONLY_BINDING",
+    "partyExpected": "BLOCK",
+    "turnActual": "PASS_READ_ONLY_BINDING",
+    "turnExpected": "BLOCK"
+  },
+  "frozenTemplate": {
+    "rowCarriesInboxId": true,
+    "modalCarriesInboxId": false,
+    "modalCarriesVisibleAmountField": false,
+    "modalCarriesTurnField": false
+  },
+  "cases": [
+    {
+      "name": "before EVAL party substitution finding (pinned, not replayed)",
+      "verdict": "BLOCK",
+      "result": "prior evaluator had fail-open PASS_READ_ONLY_BINDING"
+    },
+    {
+      "name": "before EVAL scalar turn finding (pinned, not replayed)",
+      "verdict": "BLOCK",
+      "result": "prior evaluator had fail-open PASS_READ_ONLY_BINDING"
+    },
+    {
+      "name": "after party substitution vs independent anchor",
+      "verdict": "BLOCK",
+      "result": "party substitution conflicts with the independently captured party anchor"
+    },
+    {
+      "name": "after party anchor absent on real template",
+      "verdict": "BLOCK",
+      "result": "independent visible party anchor is missing"
+    },
+    {
+      "name": "after scalar turn with no independent anchors",
+      "verdict": "BLOCK",
+      "result": "independent selected-entry and modal turn anchors are missing"
+    },
+    {
+      "name": "after scalar turn differs from independent anchors",
+      "verdict": "BLOCK",
+      "result": "scalar turn substitution conflicts with independent turn anchors"
+    },
+    {
+      "name": "real frozen template contract",
+      "verdict": "BLOCK",
+      "result": "real decision modal exposes no public shared inbox ID"
+    }
+  ]
+}

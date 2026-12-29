@@ -1,0 +1,90 @@
+{
+  "ok": true,
+  "serializerWriteRead": "actual serializeGame -> scratch file -> actual deserializeGame",
+  "receiptEvents": [
+    "truce-war-73-1_9",
+    "truce-offer-receipt-expiry-persist-expiry-73",
+    "truce-offer-receipt-refusal-persist-refusal-73"
+  ],
+  "actualSnapshotBuilder": {
+    "includesWarEventLog": false,
+    "pin": {
+      "file": "exact buildSaveGameSnapshot declaration",
+      "bytes": 28052,
+      "sha256": "387e8d535e50fed361b5299014e30b24220090d20ffdf1b6a2e50945bcfbe96d"
+    }
+  },
+  "actualWarReturnBranchPin": {
+    "file": "exact war-return event branch",
+    "bytes": 544,
+    "sha256": "353afa59891af8782949099b23516a8015edb6b401b6526f9aebca9a9cee44f8"
+  },
+  "loadResult": {
+    "warEventLog": null,
+    "pairMetaCount": 2
+  },
+  "postLoadPersistence": "FAIL: actual save builder omits warEventLog and actual reader drops an injected top-level warEventLog",
+  "postLoadDedup": "PASS only within new in-memory log: after a post-load re-record, the actual writer suppresses a second call; the pre-save event ID itself was lost",
+  "negativeLostData": "PASS: removing warEventLog from stored bytes still loads and has no receipt log",
+  "sourcePins": [
+    {
+      "file": "gra/src/game/save.ts",
+      "bytes": 57213,
+      "sha256": "5c8e4768d049546e5e45bbeffc2c795bfee84c51461cb02439b0a7ce06e21c2c"
+    },
+    {
+      "file": "gra/src/main.ts",
+      "bytes": 3120181,
+      "sha256": "bfe79cbb55c7bb3d0ca7f2708be0b5c743c6f38fe842fc4038b8fe120dcb7998"
+    },
+    {
+      "file": "gra/src/game/diplomacy-pn-engine.ts",
+      "bytes": 23638,
+      "sha256": "1bdb06d8fe2028fedc23c0ab0f70a9c807d020b3605d24fa8baaa14923a52b5c"
+    }
+  ],
+  "declarationPins": [
+    {
+      "index": 0,
+      "file": "exact extracted declaration",
+      "bytes": 164,
+      "sha256": "6cc7e109ce78a7154d4a59df367d44da76f6a45530a1d7feb6cfa145dedb5f65"
+    },
+    {
+      "index": 1,
+      "file": "exact extracted declaration",
+      "bytes": 260,
+      "sha256": "81c219181ad3b3cf91b0cd40570199e05548fb20266d0d3ad5dc9a0f55f077d5"
+    },
+    {
+      "index": 2,
+      "file": "exact extracted declaration",
+      "bytes": 3387,
+      "sha256": "33f39cbe1e2f08e86a87e50d0c21650628ae3066f42ca2cf9f78af3c7e9693a7"
+    },
+    {
+      "index": 3,
+      "file": "exact extracted declaration",
+      "bytes": 159,
+      "sha256": "bafa946204c1d4749c2a8dc7d2e55a1990d75ec47dbb2639ffbae57e8af5e6aa"
+    },
+    {
+      "index": 4,
+      "file": "exact extracted declaration",
+      "bytes": 6457,
+      "sha256": "65e89e20d9ae070a0f51d6eccef2047f2916394ef352998a32c6098b29178225"
+    },
+    {
+      "index": 5,
+      "file": "exact extracted declaration",
+      "bytes": 895,
+      "sha256": "69cfeb5e59a57b817ec2036849a4151a98b25ebdc9bc8038a40f39c65e4ab13b"
+    },
+    {
+      "index": 6,
+      "file": "exact extracted declaration",
+      "bytes": 99,
+      "sha256": "8b56c2d09d4b1f12d6538acbd3e223831f554be5fb2154d9382fc396f7079440"
+    }
+  ]
+}

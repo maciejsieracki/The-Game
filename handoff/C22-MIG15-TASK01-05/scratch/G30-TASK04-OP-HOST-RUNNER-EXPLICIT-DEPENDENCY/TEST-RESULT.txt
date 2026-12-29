@@ -1,0 +1,5 @@
+﻿node --check scratch/G30-TASK04-OP-HOST-RUNNER-EXPLICIT-DEPENDENCY/runner.cjs: PASS
+node scratch/G30-TASK04-OP-HOST-RUNNER-EXPLICIT-DEPENDENCY/runner.cjs --contract-check: PASS
+Actual host package: v1.56.1; package.json SHA256 matches 428ba2490bb4eec3a9bf62838207d35318ecfb6677801ae770445bfa52007c27; explicit root and index.js resolved.
+Negative version 1.56.2, changed package SHA, wrong dependency path, and nonmatching pinned file URL: BLOCK; attachAttempts=0.
+Runtime: BLOCK / NOT RUN; no Chrome/WSL/Codex/CDP.

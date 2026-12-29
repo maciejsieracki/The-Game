@@ -1,0 +1,34 @@
+{
+  "tree": "cfbe3ae0d762634ad423cfb641ab46e4d3675f81",
+  "repository": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\The-Game",
+  "source": {
+    "gra/src/main.ts": {
+      "gitBlob": "f12b03f9613eb4487666a18c196b63fa9589b14c",
+      "bytes": 3118332,
+      "sha256": "7537571640b3d34a6bfb60663b6d67b38d6721dce36257b9762d1b8efc913fa7"
+    },
+    "gra/src/ui/mapLoadingOverlay.ts": {
+      "gitBlob": "e83f93f579ff34419ccd1f4aad67cd8096503c44",
+      "bytes": 8678,
+      "sha256": "6e9ff0da19cacda6fa5adb969bbf733a88802bd18778a4b7471dbc6039795cd9"
+    },
+    "gra/src/ui/newGameFlow.ts": {
+      "gitBlob": "a525d3571bae5a39ead76a4204015fa9111f1459",
+      "bytes": 147287,
+      "sha256": "4d5de240495ba1af78eab940cafb0f8bd05847533b4822fe0216ef21a2cca473"
+    },
+    "gra/data/e-start-params.json": {
+      "gitBlob": "2186f87f102275eb2b72c2f95d6c413018fec6a7",
+      "bytes": 4250,
+      "sha256": "28ac51fcfaa37a23eab8cc11c2496a9ef17519301331e5aabe38b8e2c3fc3979"
+    },
+    "prior-local-main-copy": {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK05-OP-QUEUE-RECEIPT-PATCH-01\\frozen-copy\\gra\\src\\main.ts",
+      "bytes": 3119936,
+      "sha256": "ca97ce7835d56739c3443b7f6302ef557159b1f59b1eda3eab35be871bfea901",
+      "matchesTreeBlob": false
+    }
+  },
+  "claimedPriorInputMainTsSha256": "b7c6aef55c8afa97aa6499326e5851c4ba074ecd517baa8bf3353150222ada78",
+  "claimedPriorInputMatchesTreeBlob": false
+}

@@ -1,0 +1,7 @@
+﻿node --check scratch/G30-TASK04-OP-HOST-FIRST-CITY-PURCHASE-PANEL/runner.cjs: PASS
+node scratch/G30-TASK04-OP-HOST-FIRST-CITY-PURCHASE-PANEL/runner.cjs --contract-check: PASS
+Synthetic negative other city: BLOCK_OTHER_CITY.
+Synthetic negative obscured control: BLOCK_OBSCURED_CONTROL.
+Public panel metadata: 12 total accepted; 42 total rejected in wrong-count case.
+Frozen build pins and host dependency package pin verified offline; attachAttempts=0; purchaseClicked=false.
+Runtime: BLOCK / NOT RUN; no Chrome/WSL/Codex/host session and no authenticated city name/count capture.

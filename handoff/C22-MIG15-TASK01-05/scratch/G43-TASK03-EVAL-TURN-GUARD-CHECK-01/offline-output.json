@@ -1,0 +1,81 @@
+﻿{
+  "taskKey": "C22/MIG15/TASK03/G43/EVAL/TURN-GUARD-CHECK/01",
+  "verdict": "OFFLINE_PASS",
+  "hostOrProductQualified": false,
+  "results": [
+    {
+      "name": "Pinned OP bytes and real frozen template match their recorded facts",
+      "status": "PASS",
+      "evidence": {
+        "readerBytes": 4316,
+        "templateChecks": 5
+      }
+    },
+    {
+      "name": "One visible turn survives page.evaluate serialization and emits canonical snapshot",
+      "status": "PASS",
+      "evidence": {
+        "counterpartyText": "Civ A · Pokój",
+        "offers": [
+          {
+            "id": "offer-7",
+            "label": "Propozycja",
+            "detail": "Traktat",
+            "deadlineText": "wygasa za 1 turę",
+            "expiresAtTurn": 8
+          }
+        ],
+        "turnText": "Tura 7",
+        "observedTurnMarkers": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "Contradictory visible turns block before any reduced snapshot is emitted",
+      "status": "PASS",
+      "evidence": {
+        "contradictoryCases": 2,
+        "snapshotEmitted": false
+      }
+    },
+    {
+      "name": "Missing turn and unavailable audience/card block",
+      "status": "PASS",
+      "evidence": {
+        "missingTurn": "BLOCK",
+        "invisibleAudience": "BLOCK",
+        "invisibleCard": "BLOCK"
+      }
+    },
+    {
+      "name": "Repeated same-number markers are accepted while malformed/unbound visible offer rows block",
+      "status": "PASS",
+      "evidence": {
+        "numericEquivalentMarkers": [
+          7,
+          7
+        ],
+        "invalidRows": 3
+      }
+    },
+    {
+      "name": "Expiry labels map countdown and due-now to T=8; before-boundary disappearance blocks",
+      "status": "PASS",
+      "evidence": {
+        "tMinus1Expiry": 8,
+        "dueTurnExpiry": 8,
+        "removalAfterDueTurn": "EXPIRATION",
+        "earlyOrSkippedBoundary": "BLOCK"
+      }
+    },
+    {
+      "name": "Public war restoration is preserved; conflicting refusal evidence blocks",
+      "status": "PASS",
+      "evidence": {
+        "warReturn": "WAR_RETURN",
+        "simultaneousRefusalAndWarSignals": "BLOCK"
+      }
+    }
+  ]
+}

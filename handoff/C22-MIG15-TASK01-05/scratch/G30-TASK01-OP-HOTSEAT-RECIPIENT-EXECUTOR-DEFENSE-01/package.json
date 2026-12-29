@@ -1,0 +1,9 @@
+{
+  "name": "c22-g30-task01-hotseat-recipient-executor-defense",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Host-only public UI hotseat recipient switch adapter",
+  "dependencies": {
+    "playwright-core": "1.56.1"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "taskKey": "C22/MIG15/TASK02/G43/DEFENSE/WORLD-READY/01",
+  "source": "scratch/host-9376-a/result.json and screen.png",
+  "evidenceSeqs": "9434-9435",
+  "result": { "name": "result.json", "bytes": 2520, "sha256": "2887e6fe490f06888cbf3d5983d69bb97c93656f8c7bff6b9faa3e886c216c19" },
+  "screen": { "name": "screen.png", "bytes": 101614, "sha256": "add187b6fb9af752a4e8076d7dba1982af3b8955ed768ded16088279201a3d69" },
+  "observed": {
+    "overlayTitle": "Tworzenie świata",
+    "phase": "3/10 · Ląd i ocean",
+    "elapsed": "Upłynęło: 0:00",
+    "hostResult": "BLOCK",
+    "reason": "MAP_COVERED_OR_AMBIGUOUS",
+    "turnText": ""
+  }
+}

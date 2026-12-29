@@ -1,0 +1,12 @@
+{
+  "taskKey": "C22/MIG15/TASK04/G42/OP/SAME-PAGE-CITY-HOST/01",
+  "result": "BLOCK",
+  "status": "BLOCK",
+  "reason": "ENOENT: no such file or directory, mkdir 'C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G42-TASK04-OP-SAME-PAGE-CITY-HOST-01\\host-output\\C22-T04-20261229T092856503Z-f6dc6c8c924b1e87'",
+  "clickCount": 0,
+  "chromeLaunched": true,
+  "workflow": "STOP",
+  "p8": "HOLD",
+  "live": false,
+  "runtimeQualified": false
+}

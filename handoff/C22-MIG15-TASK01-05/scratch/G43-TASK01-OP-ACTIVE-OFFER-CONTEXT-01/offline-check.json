@@ -1,0 +1,28 @@
+﻿{
+    "key":  "C22/MIG15/TASK01/G43/OP/ACTIVE-OFFER-CONTEXT/01",
+    "verdict":  "RED_GREEN_SOURCE_BACKED_READER_TESTS_PASS",
+    "result":  "PATCH_READY_OFFLINE",
+    "patch9403":  {
+                      "bytes":  8660,
+                      "sha256":  "3f58cb0717a1dc50152ba25c170adb0f2eb6b7d39d80c70cec28407baf89cf3c"
+                  },
+    "reader9499":  {
+                       "bytes":  12007,
+                       "sha256":  "dd9bab39ab2cb41634ebaa5c7ab5db74f3545f0e87736d5f59c332a152dbbad0"
+                   },
+    "patchCheckAfter9403":  "PASS",
+    "red":  "DIPLOMACY_VIEW_ACTIVE_OWNER_ID_MISSING",
+    "green":  "READ_ONLY_BINDING_OBSERVED",
+    "cases":  [
+                  "two similar offers with exact selected ID",
+                  "missing selected ID",
+                  "page URL substitution",
+                  "active player substitution",
+                  "turn expiry"
+              ],
+    "sourceContracts":  "pass",
+    "limits":  [
+                   "offline fixture DOM; no game/browser runtime",
+                   "no live player page result"
+               ]
+}

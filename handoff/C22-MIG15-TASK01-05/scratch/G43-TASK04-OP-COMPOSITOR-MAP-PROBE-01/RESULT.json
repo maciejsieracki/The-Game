@@ -1,0 +1,40 @@
+﻿{
+  "taskKey": "C22/MIG15/TASK04/G43/OP/COMPOSITOR-MAP-PROBE/01",
+  "result": "OP_MODULE_AND_OFFLINE_REGRESSIONS_READY",
+  "mode": "offline-host-module-preparation",
+  "workflow": "STOP",
+  "p8": "HOLD",
+  "live": false,
+  "runtimeQualified": false,
+  "mapStateEstablished": false,
+  "pointAuthorized": false,
+  "pointCommitAllowed": false,
+  "clickCount": 0,
+  "approvalPath": false,
+  "upstreamEvidence": {
+    "path": "scratch/G43-TASK04-OP-COMPOSITOR-MAP-PROBE-01/fixtures/host-9375-a-result.json",
+    "sha256": "d9ac206824593bbddc6fba73ae36a5f67463ff5027470767d6a9853ff0dd77ee",
+    "bytes": 4032,
+    "result": "BLOCK_RENDER_NOT_READY",
+    "status": "CANVAS_READBACK_BLANK_TIMEOUT",
+    "sampleCount": 43,
+    "overlayActive": false,
+    "overlayLastPhase": null,
+    "turnText": "TURA 1 · 4000 P.N.E.",
+    "turnStableSamples": 44
+  },
+  "probeBehavior": {
+    "sameExistingPageOnly": true,
+    "canvasReadback": "HTMLCanvasElement.toDataURL",
+    "compositorCaptures": 2,
+    "crop": "disjoint map-area clips outside detected HUD/overlay bounds and hit-tested against visible canvas",
+    "stateOrInputActions": 0,
+    "timeoutOrChangedGeometry": "BLOCK",
+    "statusMeaning": "pixel evidence only; not a map-state or point authorization"
+  },
+  "offlineRegression": {
+    "command": "node scratch/G43-TASK04-OP-COMPOSITOR-MAP-PROBE-01/compositor-map-probe.test.cjs",
+    "cases": ["empty background", "HUD-only pixels excluded by clipped map crops", "compositor nonempty while canvas readback blank"],
+    "allNonAuthorizing": true
+  }
+}

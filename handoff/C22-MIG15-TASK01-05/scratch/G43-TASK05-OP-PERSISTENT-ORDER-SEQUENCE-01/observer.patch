@@ -1,0 +1,40 @@
+﻿diff --git a/gra/src/main.ts b/gra/src/main.ts
+index ab340f0..b2743b2 100644
+--- a/gra/src/main.ts
++++ b/gra/src/main.ts
+@@ -32608,12 +32608,12 @@ async function boot(): Promise<void> {
+       cityPos: (cityId: string) => { const c = cities.find(x => x.id === cityId); return c ? { q: c.q, r: c.r } : null; },
+       /** Jednostki gracza z rallyGeneralId + ich zaplanowany marsz (cel: generał). Tylko test. */
+       rallyUnits: () => units.filter(u => u.ownerId === ME() && u.rallyGeneralId).map(u => ({
+-        id: u.id, rally: u.rallyGeneralId, q: u.q, r: u.r, march: plannedMarches.get(u.id) ?? null,
++        id: u.id, typeId: u.typeId, queueReceiptId: u.queueReceiptId, rally: u.rallyGeneralId, q: u.q, r: u.r, march: plannedMarches.get(u.id) ?? null,
+       })),
+       quickSave: async (slot: string): Promise<boolean> => (await persistSaveToSlot(slot, 'auto-recruit-general-live-test')).ok,
+       loadSlot: async (slot: string): Promise<void> => { await loadGameFromSlot(slot, false); },
+       killGeneral: (id: string) => { const i = units.findIndex(u => u.id === id); if (i >= 0) units.splice(i, 1); },
+-      queueIntents: (cityId: string, rallyOnly = true) => (cityProd.get(cityId)?.rekrutacja ?? []).map(q => ({ id: q.id, followGeneral: q.followGeneral, rallyGeneralId: q.rallyGeneralId })).filter(q => !rallyOnly || q.rallyGeneralId),
++      queueIntents: (cityId: string, rallyOnly = true) => (cityProd.get(cityId)?.rekrutacja ?? []).map(q => ({ id: q.id, followGeneral: q.followGeneral, rallyGeneralId: q.rallyGeneralId, queueReceiptId: q.queueReceiptId })).filter(q => !rallyOnly || q.rallyGeneralId),
+     };
+     if (isCivTestEnabled(window.location.search)) (window as any).__frozenTestDebug = {
+       spawn: (q: number, r: number, n: number, flags: { garnizon?: boolean; field?: boolean; ruchLeft?: number; group?: string; oblegaCityId?: string }): string[] => {
+@@ -48168,6 +48168,7 @@ async function boot(): Promise<void> {
+                   id: newUnitId,
+                   ownerId: city.ownerId,
+                   typeId: rec.id,
++                  queueReceiptId: rec.queueReceiptId,
+                   isGeneral: rec.isGeneral === true && generalMaySpawnForOwner(city.ownerId),
+                   // R-WEB-RECRUIT-FOLLOW-GENERAL-BY-ORIGIN-Q1: intencja zapisana przy zamówieniu; stary zapis -> przełącznik.
+                   ...(city.ownerId === 0 ? { followGeneral: resolveRecruitFollowGeneral(rec, recruitFollowGeneralDefault) } : {}),
+diff --git a/gra/src/units/setup.ts b/gra/src/units/setup.ts
+index b82e28a..fe1c8b1 100644
+--- a/gra/src/units/setup.ts
++++ b/gra/src/units/setup.ts
+@@ -94,6 +94,8 @@ export interface RuntimeUnit {
+   followGeneral?: boolean;
+   /** R-WEB-ARMY-AUTO-RECRUIT-GENERAL-Q1: generał wybrany w panelu Rekrutacja — cel marszu tej jednostki. */
+   rallyGeneralId?: string;
++  /** Receipt identity copied from the exact recruitment queue entry that produced this unit. */
++  queueReceiptId?: string;
+   /** DYSPOZYCJA Macieja 2026-07-26 ("fortyfikacja w polu"): jednostka ufortyfikowana
+    *  POZA hexem własnego miasta (akcja „Ufortyfikuj" gdy cityAtUnit(u) nie zwraca
+    *  własnego miasta -- w tym KAŻDA jednostka oblegająca, bo oblegający stoją przy

@@ -1,0 +1,12 @@
+﻿✔ exact copied helper and four build inputs pass their byte pins (77.607ms)
+✔ foreign profile is refused before the browser factory can run (2.0574ms)
+✔ an existing profile path is refused without deleting its contents (3.9095ms)
+✔ a supplied profile path outside the attempt is refused (1.385ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 264.301

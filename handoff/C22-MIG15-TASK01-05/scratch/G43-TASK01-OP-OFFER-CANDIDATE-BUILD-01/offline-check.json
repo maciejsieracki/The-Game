@@ -1,0 +1,53 @@
+﻿{
+    "key":  "C22/MIG15/TASK01/G43/OP/OFFER-CANDIDATE-BUILD/01",
+    "sourceTree":  "cfbe3ae0d762634ad423cfb641ab46e4d3675f81",
+    "result":  "CANDIDATE_HASH_MATCH_BUILD_NOT_RUN",
+    "finalMain":  {
+                      "bytes":  3121715,
+                      "sha256":  "9c9a4a0e97ee150cee0d35af3444fe4241477551a82c18034e6ab173a6bea422",
+                      "expected":  "9c9a4a0e97ee150cee0d35af3444fe4241477551a82c18034e6ab173a6bea422",
+                      "matches":  true
+                  },
+    "patches":  {
+                    "9403":  {
+                                 "bytes":  8660,
+                                 "sha256":  "3f58cb0717a1dc50152ba25c170adb0f2eb6b7d39d80c70cec28407baf89cf3c",
+                                 "applyCheck":  "PASS"
+                             },
+                    "9674":  {
+                                 "bytes":  3427,
+                                 "sha256":  "5809d1a2e6e3f8e4ab8285375399df7fed958ffa059a43c793a24b0df09c1a32",
+                                 "applyCheck":  "PASS_AFTER_9403"
+                             }
+                },
+    "build":  {
+                  "status":  "NOT_RUN_MISSING_LOCAL_DEPENDENCIES",
+                  "node":  "v26.15.1",
+                  "npm":  "12.2.2",
+                  "lockfileVersion":  3,
+                  "lockedVersions":  {
+                                         "vite":  "5.4.21",
+                                         "typescript":  "5.9.3",
+                                         "esbuild":  "0.28.2",
+                                         "vitePluginSinglefile":  "2.3.3",
+                                         "three":  "0.169.0",
+                                         "playwright":  "1.61.0"
+                                     },
+                  "nodeModulesPresent":  false,
+                  "command":  "npm.cmd run build",
+                  "hostPath":  "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-CANDIDATE-BUILD-01\\gra"
+              },
+    "buildScripts":  {
+                         "prebuild":  "node tools/bundle-wiki-for-game.cjs",
+                         "build":  "vite build",
+                         "typecheck":  "tsc --noEmit",
+                         "output":  "gra/dist"
+                     },
+    "checks":  [
+                   "9403 apply --check",
+                   "9674 apply --check after 9403",
+                   "git diff --check",
+                   "main.ts exact hash"
+               ],
+    "noBuildClaim":  true
+}

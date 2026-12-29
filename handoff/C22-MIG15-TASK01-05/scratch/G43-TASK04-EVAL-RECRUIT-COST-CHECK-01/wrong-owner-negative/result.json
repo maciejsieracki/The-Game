@@ -1,0 +1,10 @@
+{
+  "scenario": "wrong-owner",
+  "inputOwner": 7,
+  "cityOwner": 0,
+  "accepted": false,
+  "balance": 100,
+  "setterCalls": 0,
+  "laterChecks": 0,
+  "stateMutations": 0
+}

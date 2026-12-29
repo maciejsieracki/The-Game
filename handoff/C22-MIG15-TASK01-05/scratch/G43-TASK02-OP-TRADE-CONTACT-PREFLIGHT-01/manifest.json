@@ -1,0 +1,62 @@
+﻿{
+    "key":  "C22/MIG15/TASK02/G43/OP/TRADE-CONTACT-PREFLIGHT/01",
+    "verdict":  "BLOCK — public UI cannot reliably distinguish all three requested states",
+    "scope":  "offline candidate/source review only; no adapter or page interaction",
+    "pins":  [
+                 {
+                     "path":  "scratch/host-13871-b/gra/dist/index.html",
+                     "bytes":  21659280,
+                     "sha256":  "914ae4662b9858a8b31fe9da1c567d4bec8c64f586fcf749926603cf627ea89a"
+                 },
+                 {
+                     "path":  "scratch/host-13871-b/gra/src/main.ts",
+                     "bytes":  3178790,
+                     "sha256":  "7eaa164ac1e433ea94ac39f2b3b63c3967471565940dc821a77f18c538b748ed"
+                 },
+                 {
+                     "path":  "scratch/host-13871-b/gra/src/ui/interHumanDiplomacyHud.ts",
+                     "bytes":  15180,
+                     "sha256":  "d18c55f566ae35903a9a6fae9bd35c6e6626a843f130852969b751728251a9b6"
+                 },
+                 {
+                     "path":  "scratch/host-13871-b/gra/src/ui/diplomacyAudience.ts",
+                     "bytes":  149638,
+                     "sha256":  "6f1e63f1dc49a1884466e3a732d6d95077dd64bbe35c8fd687d113a07bd67d55"
+                 },
+                 {
+                     "path":  "scratch/host-13871-b/gra/src/game/hotseatTradeGate.ts",
+                     "bytes":  3118,
+                     "sha256":  "8ed55bf4556946e6d05aec887631670d1eabce57a53d2c03f9759a988f21682a"
+                 },
+                 {
+                     "path":  "scratch/host-13871-ui-b/result.json",
+                     "bytes":  4322,
+                     "sha256":  "9b8991d05884e59322b31edd44a892f5e601b46ed77493c50d5f726344f19af3"
+                 },
+                 {
+                     "path":  "scratch/G43-TASK02-OP-TRADE-CONTACT-SCENARIO-01/artifact-manifest.json",
+                     "bytes":  3422,
+                     "sha256":  "201dc62245b42bbd57f4fa6931dba617a43c9ff4c3cd8bbc770f05796a523dff"
+                 },
+                 {
+                     "path":  "scratch/G43-TASK02-OP-TRADE-CONTACT-SCENARIO-01/RESULT.md",
+                     "bytes":  2181,
+                     "sha256":  "85baae193b56ee4b9b5febe035d133ac948268da83ad8039713787141949d318"
+                 },
+                 {
+                     "path":  "scratch/G43-TASK02-EVAL-TRADE-CONTACT-CHECK-01/manifest.json",
+                     "bytes":  3232,
+                     "sha256":  "7013d7bb597d45af6a108998c98e1541d1b3bcb4e0b95823de478d39ac757b87"
+                 },
+                 {
+                     "path":  "scratch/G43-TASK02-EVAL-TRADE-CONTACT-CHECK-01/RESULT.md",
+                     "bytes":  3127,
+                     "sha256":  "7f2cdd2ed9fdeff9b420732b337e246559063bf09b87130fc207efbfd81a68f2"
+                 },
+                 {
+                     "path":  "scratch/G43-TASK02-OP-TRADE-CONTACT-PREFLIGHT-01/RESULT.md",
+                     "bytes":  2899,
+                     "sha256":  "a3d3432fbd0837065496db49aca13e70d93dc507307f69f870a892a83f2a0764"
+                 }
+             ]
+}

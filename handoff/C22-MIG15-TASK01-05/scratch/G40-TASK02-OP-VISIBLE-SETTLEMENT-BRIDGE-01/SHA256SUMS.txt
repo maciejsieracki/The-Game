@@ -1,0 +1,9 @@
+Deliverables and copied dependency (SHA-256, bytes, filename):
+22fd0dd0244e0e02a33dd24240643cf00a19c678e973ac29bc6326ae619efa9f  1489  HOST-INSTRUCTIONS.md
+a35592545861468f92c7ec54bdd543e333bf85dda6a10ae62ed57243858dcd96  5554  offline-test.cjs
+c0eca0135e0f1eb1a58c56eb5a50d7870b95e2bb39f73c9f87f48c031f3ac655  2299  RESULT.md
+384c92812041fe72283c66133766a07627881d7c9a24f61edbf874ea6639f6e7  9693  transaction-delta.cjs
+32cd933e302063de4ef591eeb20b411ea4a2b6333195dc20fed747cabaa13e8e  6041  visible-settlement-bridge.cjs
+
+Frozen input template:
+6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26  21656369  ../host-task14-cfbe3ae0-02/index.html

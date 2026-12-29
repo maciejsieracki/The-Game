@@ -1,0 +1,72 @@
+﻿{
+  "verdict": "CONTROLLED-DOM ACTION-BOUND PASS; PUBLIC-TEMPLATE COMPATIBILITY FAIL",
+  "cases": [
+    {
+      "name": "valid accept",
+      "status": "CLICKED",
+      "acceptClicks": 1,
+      "declineClicks": 0
+    },
+    {
+      "name": "valid decline",
+      "status": "CLICKED",
+      "acceptClicks": 0,
+      "declineClicks": 1
+    },
+    {
+      "name": "accept selector substituted with decline",
+      "status": "BLOCK",
+      "acceptClicks": 0,
+      "declineClicks": 0
+    },
+    {
+      "name": "decline selector substituted with accept",
+      "status": "BLOCK",
+      "acceptClicks": 0,
+      "declineClicks": 0
+    },
+    {
+      "name": "accept button outside matched row",
+      "status": "BLOCK",
+      "acceptClicks": 0,
+      "declineClicks": 0
+    },
+    {
+      "name": "decline button outside matched row",
+      "status": "BLOCK",
+      "acceptClicks": 0,
+      "declineClicks": 0
+    },
+    {
+      "name": "duplicate accept controls in matched row",
+      "status": "BLOCK",
+      "acceptClicks": 0,
+      "declineClicks": 0
+    },
+    {
+      "name": "duplicate decline controls in matched row",
+      "status": "BLOCK",
+      "acceptClicks": 0,
+      "declineClicks": 0
+    },
+    {
+      "name": "duplicate matching diplomacy rows",
+      "status": "BLOCK",
+      "acceptClicks": 0,
+      "declineClicks": 0
+    }
+  ],
+  "publicTemplateChecks": {
+    "inboxEventSelector": true,
+    "inboxEventMarkupOrHandler": true,
+    "diplomacyRowIdentity": true,
+    "activePlayerNameClass": true,
+    "actionAcceptClass": false,
+    "actionDeclineClass": false,
+    "publicAcceptButtonClass": true,
+    "publicDeclineButtonClass": true,
+    "publicButtonsAreInPackageActionbar": true,
+    "wrapperActionSelectorsPresentInBuild": false
+  },
+  "limit": "Fresh structured-clone callback cases use a controlled DOM. Static public-build templates expose package action buttons with classes acc/rej and data-negot-act, while the wrapper selects approve/decline inside one matched diplomacy row. This does not establish a usable live page action."
+}

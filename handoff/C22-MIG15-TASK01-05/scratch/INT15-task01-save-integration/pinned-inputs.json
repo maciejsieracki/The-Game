@@ -1,0 +1,21 @@
+﻿{
+  "scope": "C22/MIG15/TASK01-03/INT15/OP/SLOT-KEY-INVENTORY/01",
+  "source": {
+    "idbStorage": { "path": "scratch/candidate-mig15/gra/src/game/idb-storage.ts", "bytes": 9178, "sha256": "1BBDBE410B8D8649B336C9C1875C6DEC0D4C8EA564122E27F6C862F1D9B92E3D" },
+    "save": { "path": "scratch/candidate-mig15/gra/src/game/save.ts", "bytes": 57213, "sha256": "5C8E4768D049546E5E45BBEFFC2C795BFEE84C51461CB02439B0A7CE06E21C2C" }
+  },
+  "build": {
+    "name": "host build 03 v12",
+    "root": "scratch/host-int15-wiki-03",
+    "files": [
+      { "path": "index.html", "bytes": 21656445, "sha256": "ffcee3463a304f9797de72c38057c1cd6fcfa28d4b65d1760e449b6237f1df00" },
+      { "path": "audio-pack-1.js", "bytes": 39803262, "sha256": "98304f5a4289967484b478cef405302961eee11f6b97e46b7229e136d508991d" },
+      { "path": "audio-pack-2.js", "bytes": 39999512, "sha256": "9eeddb614f7a4ff47d49c43a9369d1eab551730ad31d530557c6deef959447e0" },
+      { "path": "audio-pack-3.js", "bytes": 11556324, "sha256": "68880c1ddf486519eaad1f06583fd401191bcdee7d3d7b35c4991059ae194adb" }
+    ]
+  },
+  "database": { "name": "thegame-saves", "store": "kv", "mode": "readonly" },
+  "legacyPrefix": "thegame.save.",
+  "internalSuffixRule": "exclude suffixes beginning with _"
+}
+

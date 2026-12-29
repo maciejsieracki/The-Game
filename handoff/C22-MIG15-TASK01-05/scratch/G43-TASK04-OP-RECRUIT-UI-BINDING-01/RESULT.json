@@ -1,0 +1,85 @@
+﻿{
+    "taskKey":  "C22/MIG15/TASK04/G43/OP/RECRUIT-UI-BINDING/01",
+    "result":  "SOURCE_BINDING_VERIFIED_OFFLINE_ADAPTER_READY",
+    "workflow":  "STOP",
+    "p8":  "HOLD",
+    "live":  false,
+    "runtimeQualified":  false,
+    "uiQualification":  "NOT_TESTED",
+    "hostOrBrowserRun":  false,
+    "productPatchNeeded":  false,
+    "productFilesChanged":  false,
+    "followUpDefense":  "C22/MIG15/TASK04/G43/DEFENSE/SNAPSHOT-INTEGRITY/01",
+    "snapshotIntegrity":  "ADVERSARIAL_OFFLINE_CASES_PASS",
+    "blocksAreNonAuthorizing":  true,
+    "clicks":  0,
+    "purchases":  0,
+    "approval":  false,
+    "userSaveMutations":  0,
+    "sourceIdentity":  {
+                           "commit":  "0168941e3d084207402bd8fc4c21457764b3f703",
+                           "sourceTree":  "1e3761f488526aa36779376c6918e768eb5bc3cb",
+                           "frozenIndex":  {
+                                               "path":  "scratch/host-task14-cfbe3ae0-02/index.html",
+                                               "bytes":  21656369,
+                                               "sha256":  "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26"
+                                           },
+                           "main":  {
+                                        "path":  "scratch/G43-TASK04-OP-RECRUIT-UI-BINDING-01/main.pinned.ts",
+                                        "bytes":  3088749,
+                                        "sha256":  "46c900a54981cc3e07e23c248e32025474d0b75a4561bc742bfc5b97b7edfe7e",
+                                        "gitBlob":  "ccdd8a34a461ae14804a1750eff933bb06b64bc3"
+                                    },
+                           "panel":  {
+                                         "path":  "scratch/G43-TASK04-OP-RECRUIT-UI-BINDING-01/empireRecruitPanel.pinned.ts",
+                                         "bytes":  24158,
+                                         "sha256":  "ceb7b3d7e45241a0403929377fddede060a376a7babdac9a69c0f69dd2a313f2",
+                                         "gitBlob":  "56bc3253f69cc2d2c62e5029a939b2900697bcd4"
+                                     },
+                           "planner":  {
+                                           "path":  "scratch/G43-TASK04-OP-RECRUIT-UI-BINDING-01/empire-recruit-plan.pinned.ts",
+                                           "bytes":  11044,
+                                           "sha256":  "96ea62fc9ae9fea75eba9ca5f05d724383d45279e722c32bf50b9155697e66d3",
+                                           "gitBlob":  "e2770d1d36ca391ac9959124d47884b280e2af04"
+                                       }
+                       },
+    "verifiedBinding":  [
+                            "public go-all control -\u003e orderAll -\u003e panelCfg.onOrder",
+                            "partial accepted count -\u003e draft remaining quantity for retry",
+                            "main panel config -\u003e orderEmpireRecruitment",
+                            "orderEmpireRecruitment -\u003e executeEmpireRecruitment -\u003e purchaseRecruitmentUnit",
+                            "read-only cityInputs hook is available for per-city retry observation"
+                        ],
+    "adapter":  {
+                    "mode":  "existingPage read-only",
+                    "callsPurchase":  false,
+                    "callsOrderHook":  false,
+                    "callsMouse":  false,
+                    "reports":  [
+                                    "selected quantity",
+                                    "capable/total city count",
+                                    "unit gold/manpower and basket balances",
+                                    "purchase button availability",
+                                    "partial result message",
+                                    "retained draft",
+                                    "remaining retry city IDs if read-only hook is available"
+                                ],
+                    "missingRetryHook":  "remaining city IDs = null; no inference"
+                },
+    "offlineCases":  [
+                         "12 cities partial 3+9 and remaining-city observation",
+                         "42 cities partial 3+39 and remaining-city observation",
+                         "missing controls blocked",
+                         "public/debug mismatch blocked",
+                         "selected quantity disagreement blocked",
+                         "queued snapshot disagreement blocked",
+                         "foreign retry-city owner blocked",
+                         "gold basket arithmetic contradiction blocked",
+                         "manpower basket arithmetic contradiction blocked",
+                         "selected basket total disagreement blocked",
+                         "UI-only fallback with unknown retry cities",
+                         "same-page read-only adapter",
+                         "URL substitution blocked",
+                         "same-URL main-frame navigation blocked"
+                     ]
+}

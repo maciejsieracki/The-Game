@@ -1,0 +1,11 @@
+{
+  "taskKey": "C22/MIG15/TASK02/G43/OP/TWO-HUMAN-BOOT-HOST/01",
+  "artifacts": [
+    { "name": "README.md", "bytes": 4102, "sha256": "b1d0fb681377a87627cd2f00261d99b63fb313acf0b7d31d88f03799d0c2b84f" },
+    { "name": "RESULT.md", "bytes": 1959, "sha256": "177940fe78f239914fba1f6ce2ebde645358ef10e87e221526c3dfe406697e0b" },
+    { "name": "entry.cjs", "bytes": 19587, "sha256": "b710f5f0e87263a814f347b48ea3fb9ba46dde2108d167cda246d9714f79ae2d" },
+    { "name": "launcher.cjs", "bytes": 711, "sha256": "c4a346d6d204854a2be80b77b4777e396db72b609a5958669c34deb4ebec1afb" },
+    { "name": "flow.test.cjs", "bytes": 4608, "sha256": "acd900b9e01a70efa8fb48359271b6d2832c68393ba75a2db568582f885c9b9d" }
+  ],
+  "selfPin": "not-listed; SHA-256 is reported in the keyed RESULT message"
+}

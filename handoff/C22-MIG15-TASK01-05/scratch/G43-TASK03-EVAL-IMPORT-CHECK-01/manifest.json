@@ -1,0 +1,29 @@
+﻿{
+  "taskKey": "C22/MIG15/TASK03/G43/EVAL/IMPORT-CHECK/01",
+  "verdict": "PASS",
+  "scope": "Independent offline source EVAL; no product application, build, browser, host, or runtime.",
+  "frozenTree": "cfbe3ae0d762634ad423cfb641ab46e4d3675f81",
+  "inputs": [
+    {"path":"scratch/G43-TASK03-DEFENSE-STANDALONE-IMPORT-01/defense-regression.cjs","bytes":6736,"sha256":"278acb859fb9aa4002991baa7eee4d1929a8fc5b313b2e0fbf14201ce2be77cf"},
+    {"path":"scratch/G43-TASK03-DEFENSE-STANDALONE-IMPORT-01/README.md","bytes":1605,"sha256":"a4e7c659f04dbe016f0fcdbf7ee45ffe92f038dcbc397b30e37140362e487250"},
+    {"path":"scratch/G43-TASK03-DEFENSE-STANDALONE-IMPORT-01/refusal-receipt-standalone.patch","bytes":3459,"sha256":"769ee78473a208a38eea09fe5a18e950b2754dc2c00a4dbb19f7c6d1d37e6900"},
+    {"path":"scratch/G43-TASK03-DEFENSE-STANDALONE-IMPORT-01/RESULT.md","bytes":1881,"sha256":"fff599a65fc5d5f2501601989d260e0be3e233fa245c0b34195cf04962345939"},
+    {"path":"scratch/G43-TASK03-DEFENSE-STANDALONE-IMPORT-01/SHA256SUMS.txt","bytes":1654,"sha256":"af9695ce0f9ab9c610ee2a4a7fcfe50b38bb7462821da7d07155654a1d0fc2c3"},
+    {"path":"scratch/G43-TASK03-DEFENSE-STANDALONE-IMPORT-01/frozen-copy/gra/src/main.ts","bytes":3118332,"sha256":"7537571640b3d34a6bfb60663b6d67b38d6721dce36257b9762d1b8efc913fa7"},
+    {"path":"scratch/G43-TASK03-DEFENSE-STANDALONE-IMPORT-01/frozen-copy/gra/src/game/diplomacy-peace-lock.ts","bytes":18510,"sha256":"d200e2dee64f41cf9aa99086b08c299cc9d2fb4b0513eea31e68e744813ab04d"},
+    {"path":"scratch/G43-TASK03-DEFENSE-STANDALONE-IMPORT-01/after-copy/gra/src/main.ts","bytes":3120181,"sha256":"bfe79cbb55c7bb3d0ca7f2708be0b5c743c6f38fe842fc4038b8fe120dcb7998"},
+    {"path":"scratch/G43-TASK03-OP-REFUSAL-RECEIPT-PATCH-01/refusal-receipt.patch","bytes":3045,"sha256":"3a020d9f1dbbe22da7812b4b0ccf5c820d658c362db236e1f97023aec1eae897"},
+    {"path":"scratch/G43-TASK01-OP-PUBLIC-OFFER-IDENTITY-PATCH-01/public-offer-identity.patch","bytes":8660,"sha256":"3f58cb0717a1dc50152ba25c170adb0f2eb6b7d39d80c70cec28407baf89cf3c"},
+    {"path":"scratch/G43-TASK01-OP-PUBLIC-OFFER-IDENTITY-PATCH-01/regression-tests.cjs","bytes":6911,"sha256":"142c1f94d3b19935310eec4c055eefd599570b253fe28650abb1f168add25123"},
+    {"path":"scratch/G43-TASK01-OP-PUBLIC-OFFER-IDENTITY-PATCH-01/SHA256SUMS.txt","bytes":1253,"sha256":"96574f5d882493deaf6f6853a782b6e5b514a61241e9683459797faa28a68196"},
+    {"path":"scratch/G43-TASK01-OP-PUBLIC-OFFER-IDENTITY-PATCH-01/frozen-copy/gra/src/main.ts","bytes":3118332,"sha256":"7537571640b3d34a6bfb60663b6d67b38d6721dce36257b9762d1b8efc913fa7"},
+    {"path":"scratch/G43-TASK01-OP-PUBLIC-OFFER-IDENTITY-PATCH-01/frozen-copy/gra/src/ui/diplomacyPendingHud.ts","bytes":3264,"sha256":"56aa1f85274ac2b6b4cde5a3da5a83014bf51db76bdf6dc7886d41e61cef2c81"}
+  ],
+  "combined": {"orders":["TASK01_THEN_TASK03","TASK03_THEN_TASK01"],"result":"PASS","bytes":3180109,"sha256":"0bb4ae34f9c752ed8fd720059d3575ece36d7a097a7eb8c183ac32d6b9dae113"},
+  "artifacts": [
+    {"path":"scratch/G43-TASK03-EVAL-IMPORT-CHECK-01/independent.test.cjs","bytes":11242,"sha256":"d68d0e378285cae68fa08c4f72c91599e5d6ccc6810afb29faab63de87a89e5b"},
+    {"path":"scratch/G43-TASK03-EVAL-IMPORT-CHECK-01/RESULT.md","bytes":2543,"sha256":"00aebd6cf648e8152f7fd8b6455fc552d6e498863db1472323dab30d40bf4056"}
+  ],
+  "manifestSelfPin": "not listed to avoid recursive self-hash"
+}
+

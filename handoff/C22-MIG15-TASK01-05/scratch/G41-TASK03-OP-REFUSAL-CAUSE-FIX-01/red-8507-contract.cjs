@@ -1,0 +1,13 @@
+﻿'use strict';
+const assert = require('node:assert/strict');
+const old = require('../G39-TASK03-OP-REFUSAL-DEADLINE-ORACLE-01/refusal-deadline-oracle.cjs');
+const expected = { offerId:'offer-7', counterpartyLabel:'Civ A', turn:7 };
+const state = (turn, deadlineText, offers, warText='Wojna') => ({status:'READY',counterparty:'Civ A',turn,warText,offers:[...offers],publicSnapshot:{turnText:`Tura ${turn}`,offers}});
+const offer = deadlineText => ({id:'offer-7',deadlineText});
+const prematureExpiry = old.compareExpiry(state(7,'wygasa za 2 tury',[offer('wygasa za 2 tury')]),state(8,'wygasa za 2 tury',[]),expected);
+assert.equal(prematureExpiry.status,'BLOCK','T8 removal with two turns remaining must not be classified as expiry');
+const unprovenRefusal = old.compareRefusal(state(7,'wygasa za 2 tury',[offer('wygasa za 2 tury')]),state(7,'wygasa za 2 tury',[]),expected);
+assert.equal(unprovenRefusal.status,'BLOCK','pure same-turn disappearance has no confirmed rejection provenance');
+const warReturn = old.compareExpiry(state(7,'wygasa za 1 turę',[offer('wygasa za 1 turę')],'Pokój'),state(8,'wygasa za 1 turę',[],'Wojna powróciła'),expected);
+assert.equal(warReturn.status,'WAR_RETURN','explicit peace-to-war return needs a distinct cause result');
+console.log('RED_BASELINE_CONTRACT_FAILED_AS_EXPECTED');

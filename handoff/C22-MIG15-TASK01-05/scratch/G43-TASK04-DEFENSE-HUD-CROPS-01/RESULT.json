@@ -1,0 +1,33 @@
+﻿{
+  "taskKey": "C22/MIG15/TASK04/G43/DEFENSE/HUD-CROPS/01",
+  "result": "OFFLINE_RED_GREEN_DEFENSE_READY",
+  "workflow": "STOP",
+  "p8": "HOLD",
+  "live": false,
+  "runtimeQualified": false,
+  "mapStateEstablished": false,
+  "pointAuthorized": false,
+  "pointCommitAllowed": false,
+  "clickCount": 0,
+  "approvalPath": false,
+  "sourceHostResult": {
+    "path": "scratch/G43-TASK04-DEFENSE-HUD-CROPS-01/host-9623-a-result.json",
+    "bytes": 22995,
+    "sha256": "a11fa1a34d4134e21cfe69cb1e9394d14bddf366d2bc0f4dd6394cab41e1251e",
+    "status": "BLOCK_NO_TWO_SAFE_MAP_CROPS"
+  },
+  "cssEvidence": {
+    "path": "The-Game/Gra-FINALNA.html",
+    "bytes": 10062321,
+    "sha256": "e30866e36e4f4ac1c06bc40ce0d3cd4beb0c1d788799433417f07282a5ea9ce0",
+    "lines": "5254-5257",
+    "evidence": "full-screen .civ-hud root declares pointer-events:none and no own paint declarations; runtime computed-style gate additionally proves transparency and absent pseudo-element paint before skipping root exclusion"
+  },
+  "redGreen": {
+    "red": "fixture exclusions reproduce zero safe crops",
+    "green": "after skipping only style-proven transparent/inert .civ-hud root, two disjoint crops are selected at 154,115,204,115 and 154,288,204,115",
+    "negativeCases": ["painted background", "pointer capture", "painted pseudo-element", "direct painted text"],
+    "descendantsAndOverlaysRemainExcluded": true
+  },
+  "earlyBlockGuarantees": {"pointCommitAllowed": false, "workflow": "STOP", "p8": "HOLD", "clickCount": 0, "screenshots": 0}
+}

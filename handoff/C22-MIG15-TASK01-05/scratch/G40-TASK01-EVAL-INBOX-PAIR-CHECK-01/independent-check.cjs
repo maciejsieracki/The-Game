@@ -1,0 +1,12 @@
+'use strict';
+const assert = require('node:assert/strict');
+const pair = require('./inbox-diplomacy-pair.cjs');
+const expected = {offerId:'diplo-pend-4-accepted-peace-12-0',turn:12,playerLabel:'Ateny',inboxDetail:'inbox',diplomacyDetail:'diplomacy'};
+const visible = text => ({innerText:text,isConnected:true,disabled:false,getClientRects:()=>[1],getAttribute:n=>n==='data-id'||n==='data-negot-id'?expected.offerId:null,querySelectorAll:s=>s==='.approve'?[button]:[]});
+let clicks=0; const button={isConnected:true,disabled:false,getClientRects:()=>[1],click:()=>clicks++};
+const player={...visible('Ateny')}; const row=visible('diplomacy');
+const aud={...visible('audience'),querySelectorAll:s=>s==='.da-card.you .da-civname'?[player]:s==='.da-negot[data-negot-id]'?[row]:[]};
+global.document={querySelector:s=>s==='.civ-diplo-aud'?aud:null,querySelectorAll:s=>s==='.sp-event[data-id]'?[visible('inbox')]:[]};
+let seenArgs;
+const page={evaluate(fn,arg){seenArgs={argc:arguments.length,arg};return fn(arg);}};
+(async()=>{const result=await pair.clickFresh(page,expected,'.approve');assert.equal(seenArgs.argc,3);assert.equal(seenArgs.arg,expected);assert.equal(result.status,'BLOCK');assert.match(result.reason,/target button missing/);assert.equal(clicks,0);const source=pair.clickFreshOfferButton.toString();assert.ok(!/require\s*\(|process\.|__dirname|module\./.test(source));console.log(JSON.stringify({case:'clickFresh evaluate argument forwarding', forwardedSelector:false, callbackArgCount:1, result, clicks, verdict:'FAIL: buttonSelector is supplied as a third evaluate() argument; Playwright callback receives only the expected object'}));})().catch(e=>{console.error(e);process.exitCode=1});

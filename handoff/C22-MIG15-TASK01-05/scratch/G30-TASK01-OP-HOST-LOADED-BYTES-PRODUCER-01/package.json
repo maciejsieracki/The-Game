@@ -1,0 +1,7 @@
+{
+  "name": "c22-g30-task01-host-loaded-bytes-producer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Host-only CDP evidence producer for original loaded build bytes",
+  "scripts": { "test": "node --test producer.test.cjs", "contract": "node producer.cjs --contract-check" }
+}

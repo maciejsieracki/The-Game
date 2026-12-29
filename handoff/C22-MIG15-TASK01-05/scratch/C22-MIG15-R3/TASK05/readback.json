@@ -1,0 +1,104 @@
+{
+  "key": "C22/MIG15/TASK05/OP/MIG15-R3",
+  "generatedUtc": "2026-12-27T23:31:45.099Z",
+  "candidateHead": "0168941e3d084207402bd8fc4c21457764b3f703",
+  "staticReadback": [
+    {
+      "id": "candidate-head",
+      "status": "PASS",
+      "evidence": {
+        "expected": "0168941e3d084207402bd8fc4c21457764b3f703",
+        "observed": "0168941e3d084207402bd8fc4c21457764b3f703"
+      }
+    },
+    {
+      "id": "queue-intent-production-path",
+      "status": "PASS",
+      "evidence": {
+        "file": "gra/src/game/production.ts",
+        "functions": [
+          "recruitFollowGeneralForOrder",
+          "resolveRecruitFollowGeneral",
+          "enqueueRecruitment",
+          "advanceRecruitmentGated"
+        ]
+      }
+    },
+    {
+      "id": "queue-intent-save-load-test",
+      "status": "PASS",
+      "evidence": {
+        "file": "gra/tools/recruit-follow-general-origin-test.cjs",
+        "assertions": [
+          "mixed intent survives spawn",
+          "serialize/deserialize keeps explicit intent",
+          "legacy missing field stays missing"
+        ]
+      }
+    },
+    {
+      "id": "leader-selection-production-save-load-test",
+      "status": "PASS",
+      "evidence": {
+        "file": "gra/tools/army-auto-recruit-general-test.cjs",
+        "assertions": [
+          "selected leader roundtrip",
+          "queued target roundtrip",
+          "spawn destination matches chosen leader"
+        ]
+      }
+    },
+    {
+      "id": "live-production-and-real-save-load-hooks",
+      "status": "PASS",
+      "evidence": {
+        "file": "gra/tools/army-auto-recruit-general-live-test.cjs",
+        "observed": "live harness has order, turn, production, save, and load steps"
+      }
+    },
+    {
+      "id": "live-queue-intent-readback-gap",
+      "status": "PASS",
+      "evidence": {
+        "file": "gra/tools/army-auto-recruit-general-live-test.cjs",
+        "observed": "existing live test does not assert queued follow intent after real save/load; do not infer that proof"
+      }
+    }
+  ],
+  "candidateNodeModulesPresent": false,
+  "runtimeExecution": "BLOCK",
+  "files": {
+    "production": {
+      "path": "gra/src/game/production.ts",
+      "bytes": 133466,
+      "sha256": "7d3dbd6313b92c36f842fdc75c8bf2f4e39dca422d8c50ceb101aa1abe76611d"
+    },
+    "save": {
+      "path": "gra/src/game/save.ts",
+      "bytes": 57213,
+      "sha256": "5c8e4768d049546e5e45bbeffc2c795bfee84c51461cb02439b0a7ce06e21c2c"
+    },
+    "main": {
+      "path": "gra/src/main.ts",
+      "bytes": 3118332,
+      "sha256": "7537571640b3d34a6bfb60663b6d67b38d6721dce36257b9762d1b8efc913fa7"
+    },
+    "originTest": {
+      "path": "gra/tools/recruit-follow-general-origin-test.cjs",
+      "bytes": 6717,
+      "sha256": "8d63be97e729be6a3a91de6f0582f9dbb80e99157c9b45f5d8d62bad11db7454"
+    },
+    "generalTest": {
+      "path": "gra/tools/army-auto-recruit-general-test.cjs",
+      "bytes": 7479,
+      "sha256": "754c1ad6a4acc2bdfd20bcdae403a101dc31f62b4c449aa3240a300db3ce9fd8"
+    },
+    "liveTest": {
+      "path": "gra/tools/army-auto-recruit-general-live-test.cjs",
+      "bytes": 8132,
+      "sha256": "2a04a41cd72a7e40942808f0387901b006e2fe48c9f88ae376b6825b19f7692c"
+    }
+  },
+  "verdict": "BLOCK",
+  "limitation": "Source/test contract readback only. No dependency install, app build, browser launch, production runtime, IndexedDB readback, or queue-after-load runtime assertion was performed."
+}

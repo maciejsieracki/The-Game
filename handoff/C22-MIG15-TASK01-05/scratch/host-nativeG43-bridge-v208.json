@@ -1,0 +1,40 @@
+{
+  "root": "01a2c267-df94-77b2-a342-698603939558",
+  "children": [
+    {
+      "child": "01a2c26b-6a10-7ee3-92c0-202088804154",
+      "name": "/root/g43_t01_offer_two_entry_fixture_design",
+      "turns": {
+        "01a2c26b-6a78-7573-b9b8-4e9507a97f20": [
+          "gpt-6-luna",
+          "medium"
+        ]
+      },
+      "spawn": "item_29"
+    },
+    {
+      "child": "01a2c26b-f420-76e2-bcf5-249f3a6e0530",
+      "name": "/root/g43_t02_acceptance_ledger_assertions",
+      "turns": {
+        "01a2c26b-f492-7dd3-ba45-2a66e5099481": [
+          "gpt-6-luna",
+          "medium"
+        ]
+      },
+      "spawn": "item_35"
+    },
+    {
+      "child": "01a2c26d-6598-70d3-8433-091a61f4681f",
+      "name": "/root/g43_t04_recruit_save_intake_validator",
+      "turns": {
+        "01a2c26d-65f2-7c80-bef9-232d13aeae9e": [
+          "gpt-6-luna",
+          "medium"
+        ]
+      },
+      "spawn": "item_44"
+    }
+  ],
+  "source": "native metadata only; no key or ACK inference",
+  "utc": "2026-12-29T15:31:23.735301+00:00"
+}

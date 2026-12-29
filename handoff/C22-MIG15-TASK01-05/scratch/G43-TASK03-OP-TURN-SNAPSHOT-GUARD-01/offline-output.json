@@ -1,0 +1,113 @@
+﻿{
+  "taskKey": "C22/MIG15/TASK03/G43/OP/TURN-SNAPSHOT-GUARD/01",
+  "baseline": "cfbe3ae0d762634ad423cfb641ab46e4d3675f81 / The-Game gra/src",
+  "tests": [
+    {
+      "name": "real frozen template has incoming row identity and visible expiry metadata",
+      "status": "PASS",
+      "evidence": {
+        "frozenTemplate": "gra/src/ui/diplomacyAudience.ts@cfbe3ae0",
+        "verified": [
+          "expiry label output",
+          ".da-meta",
+          "incoming row",
+          "data-negot-id"
+        ]
+      }
+    },
+    {
+      "name": "the actual full-state read function survives page.evaluate serialization",
+      "status": "PASS",
+      "evidence": {
+        "counterpartyText": "Civ A · Pokój",
+        "offers": [
+          {
+            "id": "offer-7",
+            "label": "Propozycja",
+            "detail": "Traktat",
+            "deadlineText": "wygasa za 1 turę",
+            "expiresAtTurn": 8
+          }
+        ],
+        "turnText": "Tura 7",
+        "observedTurnMarkers": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "conflicting visible Tura 7 and Tura 8 markers block before snapshot reduction",
+      "status": "PASS",
+      "evidence": {
+        "status": "BLOCK",
+        "reason": "visible public turn is missing or ambiguous",
+        "detail": {
+          "turnMarkers": [
+            7,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "name": "repeated identical visible marker remains one unambiguous turn",
+      "status": "PASS",
+      "evidence": {
+        "counterpartyText": "Civ A · Pokój",
+        "offers": [
+          {
+            "id": "offer-7",
+            "label": "Propozycja",
+            "detail": "Traktat",
+            "deadlineText": "wygasa za 1 turę",
+            "expiresAtTurn": 8
+          }
+        ],
+        "turnText": "Tura 7",
+        "observedTurnMarkers": [
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "name": "missing visible turn marker blocks",
+      "status": "PASS",
+      "evidence": {
+        "status": "BLOCK",
+        "reason": "visible public turn is missing or ambiguous",
+        "detail": {
+          "turnMarkers": []
+        }
+      }
+    },
+    {
+      "name": "real countdown and due-now labels agree at expiry boundary T=8",
+      "status": "PASS",
+      "evidence": {
+        "tMinus1": 8,
+        "dueTurn": 8,
+        "dueToAfter": "EXPIRATION",
+        "earlyRemoval": "BLOCK"
+      }
+    },
+    {
+      "name": "war-return regression: explicit public return is classified, simultaneous confirmed rejection blocks",
+      "status": "PASS",
+      "evidence": {
+        "publicWarReturn": "WAR_RETURN",
+        "rejectAndWarConflict": "BLOCK"
+      }
+    },
+    {
+      "name": "nonunique audience and malformed expiry labels block",
+      "status": "PASS",
+      "evidence": {
+        "wrongUnit": "BLOCK",
+        "multipleCounterpartyCards": "BLOCK"
+      }
+    }
+  ],
+  "verdict": "OFFLINE_PASS",
+  "hostOrProductQualified": false
+}

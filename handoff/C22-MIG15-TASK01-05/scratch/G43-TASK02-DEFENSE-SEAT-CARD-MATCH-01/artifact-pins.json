@@ -1,0 +1,11 @@
+{
+  "taskKey": "C22/MIG15/TASK02/G43/DEFENSE/SEAT-CARD-MATCH/01",
+  "artifacts": [
+    { "name": "README.md", "bytes": 3878, "sha256": "ac01d01cf868c4de60fa33969369c001733ecf0e6c5da7909ada0627d8da0e25" },
+    { "name": "RESULT.md", "bytes": 3129, "sha256": "7c886bd12937e5ed3b3aa6c270da6bbbadd7e897c4acab95316b53cd52142133" },
+    { "name": "entry.cjs", "bytes": 22977, "sha256": "2b23452c20551fac12a6658f21d5014c2f6c7436c83338a0a00e078b41185593" },
+    { "name": "launcher.cjs", "bytes": 711, "sha256": "c4a346d6d204854a2be80b77b4777e396db72b609a5958669c34deb4ebec1afb" },
+    { "name": "defense.test.cjs", "bytes": 8081, "sha256": "268cf973b4dab7a94e6a233c00e9cc4de8aba82cdaedba9779a1b1fe01315f46" }
+  ],
+  "selfPin": "not listed; SHA-256 is included in the keyed RESULT message"
+}

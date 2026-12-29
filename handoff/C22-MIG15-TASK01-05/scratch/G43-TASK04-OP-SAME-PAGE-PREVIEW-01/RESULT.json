@@ -1,0 +1,42 @@
+﻿{
+  "taskKey": "C22/MIG15/TASK04/G43/OP/SAME-PAGE-PREVIEW/01",
+  "result": "OFFLINE_WRAPPER_PREPARED",
+  "workflow": "STOP",
+  "p8": "HOLD",
+  "live": false,
+  "runtimeQualified": false,
+  "clickCount": 0,
+  "approvalPath": false,
+  "pointAuthorized": false,
+  "pointCommitAllowed": false,
+  "mapStateEstablished": false,
+  "actualPreviewCapturedHere": false,
+  "upstreamDiagnostic": {
+    "path": "scratch/G43-TASK04-OP-SAME-PAGE-PREVIEW-01/host-9691-a-result.json",
+    "bytes": 27709,
+    "sha256": "31ce83811de4d2a4d166aeb8e62ebb16c014ec4bd1f1193f8d2141ab72744e5b",
+    "status": "COMPOSITOR_NONEMPTY_CANVAS_READBACK_BLANK",
+    "turnText": ["TURA 1 · 4000 P.N.E."],
+    "turnChanged": false,
+    "priorCanvasReadbackBlank": true,
+    "priorMapStateEstablished": false
+  },
+  "wrapperRequirements": {
+    "existingPlaywrightPageIdentityCheckedAtEachBoundary": true,
+    "sameExactPageUrl": true,
+    "freshOneShotAttemptClaim": "exclusive create and fsync",
+    "fullPageCompositorSamples": 2,
+    "samplesMustMatchByteForByte": true,
+    "stateSamples": 3,
+    "noDetectedOverlayAtEveryStateSample": true,
+    "turnMustEqualPriorAndRemainUnchanged": true,
+    "canvasReadbackUsed": false,
+    "blankWebglReadbackMeansMapEmpty": false,
+    "coordinatesOrInputOrApproval": false
+  },
+  "offlineRegression": {
+    "command": "node scratch/G43-TASK04-OP-SAME-PAGE-PREVIEW-01/same-page-preview.test.cjs",
+    "cases": ["two agreeing full-page screenshots and stable turn", "screenshot substitution blocked", "turn substitution blocked", "existing page object substitution blocked", "overlay blocked", "attempt ID reuse blocked"],
+    "allNonAuthorizing": true
+  }
+}

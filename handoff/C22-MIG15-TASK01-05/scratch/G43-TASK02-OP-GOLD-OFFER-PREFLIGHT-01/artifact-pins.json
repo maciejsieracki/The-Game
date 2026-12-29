@@ -1,0 +1,30 @@
+{
+  "key": "C22/MIG15/TASK02/G43/OP/GOLD-OFFER-PREFLIGHT/01",
+  "pins": [
+    {
+      "path": "preflight.cjs",
+      "bytes": 4477,
+      "sha256": "f582d7757c2b58f7cd7791ad90d0e0d05a90960f5bfe966b01d71d86cfdc1461"
+    },
+    {
+      "path": "test.cjs",
+      "bytes": 3028,
+      "sha256": "b2428db3ae4c965924d3c1502357a0ddc705b0c36ab09f2480714bd55578c79b"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3304,
+      "sha256": "09154341a6a6f3913d11081b421a0e6184372e74085076f7a4465138b585684b"
+    },
+    {
+      "path": "frozen-diplomacyTradeBasket.ts",
+      "bytes": 163497,
+      "sha256": "05664c342e5af7ba79ea977d3ba04648b7a146b0941ef15a1d03ab001943318c"
+    },
+    {
+      "path": "input-9726-result.json",
+      "bytes": 3533,
+      "sha256": "bdaf47356530603f92f5c0bbe346e0e5a21b89e75a72bb10b3d440b3a3b30cb5"
+    }
+  ]
+}

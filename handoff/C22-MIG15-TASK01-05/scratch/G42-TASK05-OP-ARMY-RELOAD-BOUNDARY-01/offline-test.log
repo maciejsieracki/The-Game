@@ -1,0 +1,20 @@
+{
+  "taskKey": "C22/MIG15/TASK05/G42/OP/ARMY-RELOAD-BOUNDARY/01",
+  "verdict": "OFFLINE_PASS",
+  "checks": [
+    "valid exact-label public save/load protocol",
+    "overwrite confirmation blocked",
+    "foreign save label blocked",
+    "ordinary DOM reread blocked",
+    "foreign loaded label blocked",
+    "missing load toast blocked",
+    "stale IndexedDB listing blocked"
+  ],
+  "sourcePins": {
+    "head": "0168941e3d084207402bd8fc4c21457764b3f703",
+    "indexTree": "cfbe3ae0d762634ad423cfb641ab46e4d3675f81",
+    "checkedFiles": 7
+  },
+  "browserUsed": false,
+  "productRuntimeUsed": false
+}

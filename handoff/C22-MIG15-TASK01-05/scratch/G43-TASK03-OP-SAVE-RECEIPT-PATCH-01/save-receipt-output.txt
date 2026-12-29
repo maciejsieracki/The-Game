@@ -1,0 +1,59 @@
+persistence-red.mts
+{"red":true,"baseline":"9941 pre-patch serializer","baselinePin":{"file":"baseline HEAD:src/game/save.ts","bytes":57213,"sha256":"5c8e4768d049546e5e45bbeffc2c795bfee84c51461cb02439b0a7ce06e21c2c"}}
+persistence-green.mts
+{
+  "ok": true,
+  "green": [
+    "refusal/expiry/war-return write-read",
+    "repeat save/load no duplicates",
+    "legacy omission no fabricated history",
+    "malformed and unauthorized records rejected",
+    "max eight records",
+    "party-only visibility",
+    "durable dismissal"
+  ],
+  "wiringPins": [
+    {
+      "file": "exact buildSaveGameSnapshot declaration",
+      "bytes": 28160,
+      "sha256": "e6cb9b9845332f204e7f83f38d5ff4df1d997c6186565cdf4bebf25456f2428e"
+    },
+    {
+      "file": "exact restoreGameFromSave declaration",
+      "bytes": 90030,
+      "sha256": "383dd4775045baf83b465f55492d3560262a8ace8ef7ab32417e86d24b365e6b"
+    },
+    {
+      "file": "exact collectTurnEventsUncached declaration",
+      "bytes": 5070,
+      "sha256": "c3b186310a1c0e5274355b5568afb842a22c7323313d18d091e58a0a24ea04b5"
+    },
+    {
+      "file": "exact handleSidePanelEventDismiss declaration",
+      "bytes": 3849,
+      "sha256": "ffcc115270c939c30e8947bdbbea81c70ea248008bcb1d4fb681b9bdeb44699c"
+    }
+  ],
+  "redBaselinePin": {
+    "file": "baseline HEAD:src/game/save.ts",
+    "bytes": 57213,
+    "sha256": "5c8e4768d049546e5e45bbeffc2c795bfee84c51461cb02439b0a7ce06e21c2c"
+  },
+  "saveSourcePin": {
+    "file": "gra/src/game/save.ts",
+    "bytes": 59956,
+    "sha256": "0339cdcef3942035bfcb16e0bd05ea9aba5ca01f00726416e12c3e38979669ac"
+  },
+  "mainSourcePins": [
+    {
+      "file": "gra/src/main.ts",
+      "bytes": 3124483,
+      "sha256": "8aabd08ecc91c6aec200ea18e9e299c5fe89865fd2acc14d674d21686c3f91bf"
+    },
+    {
+      "file": "gra/src/game/diplomacy-pn-engine.ts",
+      "bytes": 23638,
+      "sha256": "1bdb06d8fe2028fedc23c0ab0f70a9c807d020b3605d24fa8baaa14923a52b5c"
+    }
+  ]
+}

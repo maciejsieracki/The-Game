@@ -1,0 +1,7 @@
+﻿{
+  "name": "c22-g30-task04-ui-setup-defense-01",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Build-pinned, public-DOM-only, no-navigation host preparation",
+  "dependencies": { "playwright-core": "1.56.1" }
+}

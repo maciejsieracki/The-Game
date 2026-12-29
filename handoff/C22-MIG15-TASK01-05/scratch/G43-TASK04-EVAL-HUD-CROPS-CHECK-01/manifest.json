@@ -1,0 +1,38 @@
+﻿{
+    "key":  "C22/MIG15/TASK04/G43/EVAL/HUD-CROPS-CHECK/01",
+    "verdict":  "PASS_OFFLINE_DEFENSE_CHECK_ONLY",
+    "artifacts":  [
+                      {
+                          "path":  "independent-eval.cjs",
+                          "bytes":  9196,
+                          "sha256":  "b1a62378a1a35cad918f1db091bb41e63da23df93eeb2eb9f238c65850e4267a"
+                      },
+                      {
+                          "path":  "offline-eval.json",
+                          "bytes":  3975,
+                          "sha256":  "1954c185d171bd26bef4946929d1d9c077e404fe5685a58c6e463dd0994854c0"
+                      },
+                      {
+                          "path":  "RESULT.md",
+                          "bytes":  2073,
+                          "sha256":  "d1328385e477e7bf8430d9223ac8d43c54b5486b8d27b013624781c234f15cda"
+                      }
+                  ],
+    "inputs":  [
+                   {
+                       "path":  "scratch\\G43-TASK04-DEFENSE-HUD-CROPS-01\\MANIFEST.md",
+                       "bytes":  1194,
+                       "sha256":  "8de0ebb2f9d2a99e0e6b189c8d9517f6d98a6aaf08c5eff2800c97791490a5e3"
+                   },
+                   {
+                       "path":  "The-Game/Gra-FINALNA.html",
+                       "bytes":  10062321,
+                       "sha256":  "e30866e36e4f4ac1c06bc40ce0d3cd4beb0c1d788799433417f07282a5ea9ce0"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01/render-readiness.cjs",
+                       "bytes":  21247,
+                       "sha256":  "22fcdaae2f34f36c2d1b5aafd840621dbd31f3cde8cd96bf389c4311d0e7929f"
+                   }
+               ]
+}

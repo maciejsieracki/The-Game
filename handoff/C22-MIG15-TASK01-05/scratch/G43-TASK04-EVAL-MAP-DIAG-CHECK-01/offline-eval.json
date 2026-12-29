@@ -1,0 +1,125 @@
+{
+  "key": "C22/MIG15/TASK04/G43/EVAL/MAP-DIAG-CHECK/01",
+  "verdict": "PASS_OFFLINE_RENDER_DIAGNOSTIC_SCOPE; UPSTREAM_EVAL_BLOCK_PRESERVED",
+  "opManifest": {
+    "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\MANIFEST.sha256",
+    "bytes": 1663,
+    "sha256": "88e64f5a1b92d72462bf3aa0075e2b9c6c245ca70ae4bb576bdb8e00957ee0b4",
+    "artifacts": [
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\attempt-once-defense.test.cjs",
+        "bytes": 7097,
+        "sha256": "630ef1523653f3e24159a8f2357faf8bf10ae79c5681dd9e8af3c9db3fbccf5f"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\click-outcome-journal.test.cjs",
+        "bytes": 3447,
+        "sha256": "a29dc3e6c605e09e20dd8eea68fd2a7a36ce23ed510f76cc11dbd89966b0b2da"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\HOST-INSTRUCTIONS.md",
+        "bytes": 2322,
+        "sha256": "faee9574c386b3da0e09baf340b3686010a4da37dbf109666b2cb32f3009d7a3"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\README.md",
+        "bytes": 5070,
+        "sha256": "ca12361e4d08f06bdb2769d2186e4ebe7214e1afcafcd943964fc7323e2f52a4"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\render-readiness.cjs",
+        "bytes": 21247,
+        "sha256": "22fcdaae2f34f36c2d1b5aafd840621dbd31f3cde8cd96bf389c4311d0e7929f"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\render-readiness.test.cjs",
+        "bytes": 12778,
+        "sha256": "bad4c76193e658b19542865095e446178bdb20918fa3edb58db303f99b914dbe"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\RESULT.md",
+        "bytes": 2335,
+        "sha256": "602560ae4e32e21a34cba8b0c216499a36a160f29ff6ece8ed3f3ec4a6f03cc6"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\same-page-city-host.cjs",
+        "bytes": 27730,
+        "sha256": "73858dfc3e5e57de843bd1bf05f13fce65e0172f3f86ce23ca1fe25dcecc6f2c"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\same-page-city-host.test.cjs",
+        "bytes": 6092,
+        "sha256": "dfab89601a28f239b6f2fbbecde40ab53970ae5b43ed9d89ad0c7b9a6dccc920"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\UPSTREAM-ATTEMPT-DEFENSE-EVAL-MANIFEST.sha256",
+        "bytes": 1111,
+        "sha256": "c58e504d4ca9afea3c8f53b4640ee751e0cf58f9465f815093e7a5adacfa9919"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\UPSTREAM-ATTEMPT-DEFENSE-EVAL.md",
+        "bytes": 3322,
+        "sha256": "631968837121e812672048b8506a20ea086f8953f85c6d837e6f32d3b9dc0895"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\UPSTREAM-JOURNAL-BLOCK.md",
+        "bytes": 3354,
+        "sha256": "7f01a064d769485769231f88991fcb316298a28961685e8e807e388e9844b5f5"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\fixtures\\host-9376-a-result.json",
+        "bytes": 2520,
+        "sha256": "2887e6fe490f06888cbf3d5983d69bb97c93656f8c7bff6b9faa3e886c216c19"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\fixtures\\host-9376-a-screen.png",
+        "bytes": 101614,
+        "sha256": "add187b6fb9af752a4e8076d7dba1982af3b8955ed768ded16088279201a3d69"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\fixtures\\host-same42-b-map-review.png",
+        "bytes": 302972,
+        "sha256": "1e9ee5b3611c0f6e4e70f936315b6fc1fe04b275253548d108f9e74d408cb0d6"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\fixtures\\host-same42-b.json",
+        "bytes": 6521,
+        "sha256": "0fae40c60880993eb35b1fd6b83b7188b7376f564f0b90066ed34cc3900b3646"
+      }
+    ]
+  },
+  "upstreamBlocks": [
+    {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-EVAL-JOURNAL-CHECK-01\\RESULT.md",
+      "bytes": 3354,
+      "sha256": "7f01a064d769485769231f88991fcb316298a28961685e8e807e388e9844b5f5"
+    },
+    {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-EVAL-POINT-GATE-CHECK-01\\RESULT.md",
+      "bytes": 5044,
+      "sha256": "4441b9c3568be7f75c03b5cb9a7c3cbd0ae61e2eda54be668806db523f70d3d0"
+    }
+  ],
+  "upstreamJournalBlockByteIdentical": true,
+  "checks": [
+    {
+      "command": "node render-readiness.test.cjs",
+      "exitCode": 0,
+      "stdout": "PASS_G43_RENDER_DIAGNOSTIC_OFFLINE: blank canvas, stable nonempty canvas, separate HUD evidence, console errors, detached WebGL probe, no page navigation/click/approval\nofflineTempRoot=C:\\Users\\MACIEJ~1\\AppData\\Local\\Temp\\g43-render-diagnostic-vJYtzx",
+      "stderr": ""
+    },
+    {
+      "command": "node same-page-city-host.test.cjs",
+      "exitCode": 0,
+      "stdout": "PNG saved: map-review.png\nattemptId=strict-attempt\nmapSha256=75553132d4774a9f4ce4cebf8638c81b096c3fa1f8ca0e4bef4065735187589f\nReview the PNG, then type the selected canvas point as x,y. The program does not choose coordinates.\nTo approve, manually type: APPROVE <attemptId> <mapSha256> <x>,<y>. No approval has been generated.\nPNG saved: map-review.png\nattemptId=negative-attempt\nmapSha256=75553132d4774a9f4ce4cebf8638c81b096c3fa1f8ca0e4bef4065735187589f\nReview the PNG, then type the selected canvas point as x,y. The program does not choose coordinates.\nTo approve, manually type: APPROVE <attemptId> <mapSha256> <x>,<y>. No approval has been generated.\nPNG saved: map-review.png\nattemptId=negative-attempt\nmapSha256=75553132d4774a9f4ce4cebf8638c81b096c3fa1f8ca0e4bef4065735187589f\nReview the PNG, then type the selected canvas point as x,y. The program does not choose coordinates.\nTo approve, manually type: APPROVE <attemptId> <mapSha256> <x>,<y>. No approval has been generated.\nPNG saved: map-review.png\nattemptId=negative-attempt\nmapSha256=75553132d4774a9f4ce4cebf8638c81b096c3fa1f8ca0e4bef4065735187589f\nReview the PNG, then type the selected canvas point as x,y. The program does not choose coordinates.\nPASS_OFFLINE_STRICT_DOUBLE: exact same page, event-8813 pre/post reads, PNG-before-human-input, one approved click maximum, diagnostic stability and zero-click negatives",
+      "stderr": ""
+    }
+  ],
+  "boundaries": [
+    "offline only",
+    "fake CDP only",
+    "no Chrome/host/product",
+    "mapStateEstablished remains false",
+    "P8 HOLD"
+  ]
+}

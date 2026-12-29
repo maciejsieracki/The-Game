@@ -1,0 +1,86 @@
+{
+  "key": "C22/MIG15/TASK02/G43/EVAL/TRADE-CONTACT-CHECK/01",
+  "result": "offline candidate bytes/source mechanism PASS; host basket UI unqualified",
+  "artifacts": [
+    {
+      "path": "scratch/host-13871-b/gra/dist/index.html",
+      "bytes": 21659280,
+      "sha256": "914ae4662b9858a8b31fe9da1c567d4bec8c64f586fcf749926603cf627ea89a"
+    },
+    {
+      "path": "scratch/host-13871-b/gra/src/main.ts",
+      "bytes": 3178790,
+      "sha256": "7eaa164ac1e433ea94ac39f2b3b63c3967471565940dc821a77f18c538b748ed"
+    },
+    {
+      "path": "scratch/host-13871-b/gra/src/ui/interHumanDiplomacyHud.ts",
+      "bytes": 15180,
+      "sha256": "d18c55f566ae35903a9a6fae9bd35c6e6626a843f130852969b751728251a9b6"
+    },
+    {
+      "path": "scratch/host-13871-b/gra/src/ui/diplomacyAudience.ts",
+      "bytes": 149638,
+      "sha256": "6f1e63f1dc49a1884466e3a732d6d95077dd64bbe35c8fd687d113a07bd67d55"
+    },
+    {
+      "path": "scratch/host-13871-b/gra/src/ui/diplomacyTradeBasket.ts",
+      "bytes": 163497,
+      "sha256": "05664c342e5af7ba79ea977d3ba04648b7a146b0941ef15a1d03ab001943318c"
+    },
+    {
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/seat-trade.patch",
+      "bytes": 24134,
+      "sha256": "f9ad0b5a82ed6a78985cf7473490f8d5e59fa5fe06228c2d75f1c47b9a30a070"
+    },
+    {
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/main.ts",
+      "bytes": 3122014,
+      "sha256": "99a323d54a7dd5a948c804e866df86835632bb7fff442eb64234607153a67fb9"
+    },
+    {
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/interHumanDiplomacyHud.ts",
+      "bytes": 14888,
+      "sha256": "1e7984ac5ec2d8c207eb6cfb81c8a1854f5083b2474908f60a9f3df016b13c0c"
+    },
+    {
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/diplomacyAudience.ts",
+      "bytes": 149638,
+      "sha256": "6f1e63f1dc49a1884466e3a732d6d95077dd64bbe35c8fd687d113a07bd67d55"
+    },
+    {
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/diplomacyTradeBasket.ts",
+      "bytes": 163497,
+      "sha256": "05664c342e5af7ba79ea977d3ba04648b7a146b0941ef15a1d03ab001943318c"
+    },
+    {
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/RESULT.md",
+      "bytes": 2043,
+      "sha256": "573e5342097df63ca2c4b3102a293ad43efe3da3a03b3878f4c7da94d6b433da"
+    },
+    {
+      "path": "scratch/host-13871-ui-b/result.json",
+      "bytes": 4322,
+      "sha256": "9b8991d05884e59322b31edd44a892f5e601b46ed77493c50d5f726344f19af3"
+    },
+    {
+      "path": "scratch/host-13871-b/gra/tools/capture-trade-basket-preview.cjs",
+      "bytes": 11485,
+      "sha256": "bb42425be5398e377c5500d32c63f564cf742922e7b0352a7ddf9ef75bb6efb7"
+    },
+    {
+      "path": "scratch/G43-TASK02-EVAL-TRADE-CONTACT-CHECK-01/inspect-candidate.cjs",
+      "bytes": 5508,
+      "sha256": "44578dbb74c231c5fd40c4ccccba92e4e7e98ac3d5ab5e8f0ddb1da43e8ba50e"
+    },
+    {
+      "path": "scratch/G43-TASK02-EVAL-TRADE-CONTACT-CHECK-01/inspection.json",
+      "bytes": 1461,
+      "sha256": "7e88fdd0734560daf7b7c95ded37c9290f9a0f507b7efd7d1a2d5d40d5c017a9"
+    },
+    {
+      "path": "scratch/G43-TASK02-EVAL-TRADE-CONTACT-CHECK-01/RESULT.md",
+      "bytes": 3127,
+      "sha256": "7f2cdd2ed9fdeff9b420732b337e246559063bf09b87130fc207efbfd81a68f2"
+    }
+  ]
+}

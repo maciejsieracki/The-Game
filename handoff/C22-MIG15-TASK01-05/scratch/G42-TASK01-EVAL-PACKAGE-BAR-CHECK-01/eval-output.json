@@ -1,0 +1,66 @@
+{
+  "evalCase": 8749,
+  "build": "cfbe3ae0",
+  "template": {
+    "verified": true,
+    "selectors": {
+      "accept": ".acc[data-negot-act=\"accept-package\"]",
+      "reject": ".rej[data-negot-act=\"reject-package\"]",
+      "bar": ".da-negot-actionbar.da-negot-actionbar--package"
+    }
+  },
+  "serialization": "each Page.evaluate callback executed in fresh node:vm context with structuredClone(arg)",
+  "cases": [
+    {
+      "case": "fresh accept control",
+      "status": "CLICKED",
+      "clicksAdded": 1
+    },
+    {
+      "case": "fresh decline control",
+      "status": "CLICKED",
+      "clicksAdded": 1
+    },
+    {
+      "case": "active player substituted",
+      "status": "BLOCK",
+      "clicksAdded": 0,
+      "reason": "stale action: active player changed or ambiguous"
+    },
+    {
+      "case": "inbox offer substituted",
+      "status": "BLOCK",
+      "clicksAdded": 0,
+      "reason": "stale action: offer pair is no longer unique"
+    },
+    {
+      "case": "diplomacy offer substituted",
+      "status": "BLOCK",
+      "clicksAdded": 0,
+      "reason": "stale action: offer pair is no longer unique"
+    },
+    {
+      "case": "action selector substituted accept-to-reject",
+      "status": "BLOCK",
+      "clicksAdded": 0,
+      "reason": "substituted package action selector"
+    },
+    {
+      "case": "action selector substituted reject-to-accept",
+      "status": "BLOCK",
+      "clicksAdded": 0,
+      "reason": "substituted package action selector"
+    },
+    {
+      "case": "multiple visible incoming offers",
+      "status": "BLOCK",
+      "clicksAdded": 0,
+      "reason": "package actionbar cannot be uniquely bound to this offer"
+    }
+  ],
+  "finalClickLedger": [
+    "accept",
+    "decline"
+  ],
+  "overall": "The exact pinned wrapper blocks all four substitution/multi-offer classes with zero clicks; live template/runtime behavior remains untested."
+}

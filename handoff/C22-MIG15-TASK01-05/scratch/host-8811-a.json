@@ -1,0 +1,158 @@
+{
+  "taskKey": "C22/MIG15/TASK04/G42/OP/LOOPBACK-API-INTEGRATION/01",
+  "result": "OBSERVED",
+  "phase": "loopback-ui14-city-list",
+  "createdUtc": "2026-12-29T08:53:49.502Z",
+  "disposableCopyId": "C22-host-8811-a",
+  "server": {
+    "host": "127.0.0.1",
+    "port": 59599
+  },
+  "targetId": "C8BE4ABAEF3B534334CFBABC53056A3B",
+  "capture": {
+    "ok": true,
+    "status": "PASS",
+    "files": [
+      {
+        "name": "index.html",
+        "bytes": 21656369,
+        "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26",
+        "status": 200,
+        "url": "http://127.0.0.1:59599/index.html",
+        "requestId": "89FDEB4A2519638A0D48840BC74B1C74"
+      },
+      {
+        "name": "audio-pack-1.js",
+        "bytes": 39803262,
+        "sha256": "98304f5a4289967484b478cef405302961eee11f6b97e46b7229e136d508991d",
+        "status": 200,
+        "url": "http://127.0.0.1:59599/audio-pack-1.js",
+        "requestId": "27432.2"
+      },
+      {
+        "name": "audio-pack-2.js",
+        "bytes": 39999512,
+        "sha256": "9eeddb614f7a4ff47d49c43a9369d1eab551730ad31d530557c6deef959447e0",
+        "status": 200,
+        "url": "http://127.0.0.1:59599/audio-pack-2.js",
+        "requestId": "27432.3"
+      },
+      {
+        "name": "audio-pack-3.js",
+        "bytes": 11556324,
+        "sha256": "68880c1ddf486519eaad1f06583fd401191bcdee7d3d7b35c4991059ae194adb",
+        "status": 200,
+        "url": "http://127.0.0.1:59599/audio-pack-3.js",
+        "requestId": "27432.4"
+      }
+    ],
+    "targetId": "C8BE4ABAEF3B534334CFBABC53056A3B",
+    "networkBuffer": {
+      "maxTotalBufferSize": 134217728,
+      "maxResourceBufferSize": 67108864
+    },
+    "navigationCount": 1,
+    "refetched": false
+  },
+  "firstTurn": {
+    "reachedFirstTurn": true,
+    "turnBoundary": "initial-game-to-first-turn-city-placement",
+    "milestones": [
+      {
+        "name": "first-turn-city-placement-prompt",
+        "url": "http://127.0.0.1:59599/index.html"
+      }
+    ]
+  },
+  "cityList": {
+    "taskKey": "C22/MIG15/TASK04/G41/OP/CITY-COUNT-UI/01",
+    "verdict": "READ_RETURNED",
+    "reading": {
+      "ok": true,
+      "state": "empty",
+      "count": 0,
+      "clue": "Brak miast w imperium — załóż pierwsze miasto na mapie."
+    },
+    "phase": "read",
+    "reason": null,
+    "turnBefore": 1,
+    "turnAfter": 1,
+    "returnedToMap": true,
+    "turnUnchanged": true,
+    "mapClicked": false
+  },
+  "buildPins": [
+    {
+      "name": "index.html",
+      "bytes": 21656369,
+      "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26"
+    },
+    {
+      "name": "audio-pack-1.js",
+      "bytes": 39803262,
+      "sha256": "98304f5a4289967484b478cef405302961eee11f6b97e46b7229e136d508991d"
+    },
+    {
+      "name": "audio-pack-2.js",
+      "bytes": 39999512,
+      "sha256": "9eeddb614f7a4ff47d49c43a9369d1eab551730ad31d530557c6deef959447e0"
+    },
+    {
+      "name": "audio-pack-3.js",
+      "bytes": 11556324,
+      "sha256": "68880c1ddf486519eaad1f06583fd401191bcdee7d3d7b35c4991059ae194adb"
+    }
+  ],
+  "apiPins": {
+    "g32": {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G42-TASK04-OP-LOOPBACK-API-INTEGRATION-01\\cdp-buffer.cjs",
+      "bytes": 12641,
+      "sha256": "387b472d37aaf01b436527f241a4f645a14ec9f1aa39081ccc32b3ee605840c1",
+      "exports": [
+        "NETWORK_BUFFER",
+        "PINS",
+        "captureBeforeNavigation",
+        "checkBlankTarget",
+        "createPinnedServer",
+        "nameFor",
+        "preflight",
+        "runHost",
+        "validateRecords",
+        "verifyInputs"
+      ]
+    },
+    "ui14": {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G42-TASK04-OP-LOOPBACK-API-INTEGRATION-01\\ui14-driver.cjs",
+      "bytes": 1988,
+      "sha256": "9c45f9576c27c2026abebe632b1c4668895c65732110c2b456dece246682ccbf",
+      "exports": [
+        "runUi14FirstTurn"
+      ]
+    },
+    "cityStep": {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G42-TASK04-OP-LOOPBACK-API-INTEGRATION-01\\city-list-step.cjs",
+      "bytes": 4815,
+      "sha256": "9b5766b15926741c11a4a53ca649e7c4bd430bc9bdd375e7a6c339d83ed6f3a4",
+      "exports": [
+        "CLOSE_BUTTON",
+        "EMPTY_COPY",
+        "OPEN_BUTTON",
+        "PANEL",
+        "ROWS",
+        "TASK_KEY",
+        "classifyList",
+        "inspectPanel",
+        "openReadReturnCityList",
+        "runCityListStep",
+        "turnFromText"
+      ]
+    }
+  },
+  "chromeLaunched": true,
+  "chromeHeadless": true,
+  "audioMuted": true,
+  "workflow": "STOP",
+  "p8": "HOLD",
+  "live": false,
+  "runtimeQualified": false
+}

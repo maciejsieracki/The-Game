@@ -1,0 +1,18 @@
+{
+  "root": "01a2c229-4669-7133-8ff7-86012adc7258",
+  "children": [
+    {
+      "child": "01a2c22b-0b15-7e30-936c-1256331e44bc",
+      "name": "/root/g43_t04_recruit_disabled_row_eval",
+      "turns": {
+        "01a2c22b-0b7c-7cf0-ab1e-2f83044fdcdc": [
+          "gpt-6-luna",
+          "medium"
+        ]
+      },
+      "spawn": "item_24"
+    }
+  ],
+  "source": "native metadata only; no key or ACK inference",
+  "utc": "2026-12-29T14:18:52.570256+00:00"
+}

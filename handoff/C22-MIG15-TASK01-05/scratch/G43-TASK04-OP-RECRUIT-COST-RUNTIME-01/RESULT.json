@@ -1,0 +1,33 @@
+﻿{
+  "taskKey": "C22/MIG15/TASK04/G43/OP/RECRUIT-COST-RUNTIME/01",
+  "result": "PASS_OFFLINE_FUNCTION_BODY_REGRESSION_ONLY",
+  "workflow": "STOP",
+  "p8": "HOLD",
+  "live": false,
+  "runtimeQualified": false,
+  "uiQualification": "NOT_TESTED",
+  "hostOrBrowserRun": false,
+  "clicks": 0,
+  "approval": false,
+  "productFilesChanged": false,
+  "userSaveMutations": 0,
+  "sourceIdentity": {
+    "sourceCommit": "0168941e3d084207402bd8fc4c21457764b3f703",
+    "indexTree": "cfbe3ae0d762634ad423cfb641ab46e4d3675f81",
+    "frozenIndex": {"path":"scratch/host-task14-cfbe3ae0-02/index.html","bytes":21656369,"sha256":"6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26"},
+    "mainSource": {"path":"scratch/G43-TASK04-OP-RECRUIT-COST-RUNTIME-01/main.pinned.ts","bytes":3088749,"sha256":"46c900a54981cc3e07e23c248e32025474d0b75a4561bc742bfc5b97b7edfe7e","gitBlob":"ccdd8a34a461ae14804a1750eff933bb06b64bc3"},
+    "plannerSource": {"path":"scratch/G43-TASK04-OP-RECRUIT-COST-RUNTIME-01/empire-recruit-plan.pinned.ts","bytes":11044,"sha256":"96ea62fc9ae9fea75eba9ca5f05d724383d45279e722c32bf50b9155697e66d3","gitBlob":"e2770d1d36ca391ac9959124d47884b280e2af04"}
+  },
+  "sourceBodiesExecuted": ["purchaseRecruitmentUnit","empireRecruitCityInputs","empireRecruitCityKoszt","orderEmpireRecruitment","planEmpireRecruitment","executeEmpireRecruitment","maxAffordableEmpireRecruits"],
+  "adapter": "original function bodies retained; enumerated TypeScript signatures/local annotations erased for Node VM execution; dependencies are isolated in-memory stubs",
+  "scenarios": [
+    {"cityCount":12,"baseUnitGoldCost":10,"unitManpowerCost":2,"initialGold":100000,"initialManpower":12000,
+      "initialOrder":{"requested":3,"accepted":3,"goldAfter":99970,"manpowerAfter":11994,"queued":3},
+      "repeatOrder":{"requested":9,"accepted":9,"goldAfter":99880,"manpowerAfter":11976,"queued":12},
+      "queues":{"onePerCity":true,"total":12,"unit":"Warrior","queuedCost":10}},
+    {"cityCount":42,"baseUnitGoldCost":10,"unitManpowerCost":2,"initialGold":100000,"initialManpower":42000,
+      "initialOrder":{"requested":3,"accepted":3,"goldAfter":99970,"manpowerAfter":41994,"queued":3},
+      "repeatOrder":{"requested":39,"accepted":39,"goldAfter":99580,"manpowerAfter":41916,"queued":42},
+      "queues":{"onePerCity":true,"total":42,"unit":"Warrior","queuedCost":10}}
+  ]
+}

@@ -1,0 +1,26 @@
+769ee78473a208a38eea09fe5a18e950b2754dc2c00a4dbb19f7c6d1d37e6900  refusal-receipt-standalone.patch  3459 bytes
+278acb859fb9aa4002991baa7eee4d1929a8fc5b313b2e0fbf14201ce2be77cf  defense-regression.cjs  6736 bytes
+a4e7c659f04dbe016f0fcdbf7ee45ffe92f038dcbc397b30e37140362e487250  README.md  1605 bytes
+fff599a65fc5d5f2501601989d260e0be3e233fa245c0b34195cf04962345939  RESULT.md  1881 bytes
+
+Frozen cfbe source inputs:
+7537571640b3d34a6bfb60663b6d67b38d6721dce36257b9762d1b8efc913fa7  frozen-copy/gra/src/main.ts  3118332 bytes
+d200e2dee64f41cf9aa99086b08c299cc9d2fb4b0513eea31e68e744813ab04d  frozen-copy/gra/src/game/diplomacy-peace-lock.ts  18510 bytes
+
+Task01 composition input (seq 9403 pin):
+3f58cb0717a1dc50152ba25c170adb0f2eb6b7d39d80c70cec28407baf89cf3c  ../G43-TASK01-OP-PUBLIC-OFFER-IDENTITY-PATCH-01/public-offer-identity.patch  8660 bytes
+
+EVAL input:
+96d8d7a6c3af18d4af4f62f4bb86331094373ab2f6ea5205a3ec99fd452a7a54  ../G43-TASK03-EVAL-REFUSAL-PATCH-CHECK-01/RESULT.md  3438 bytes
+3d7081497557e589052df799944c8cf3eb0b339a525ed30ff6386b73fceec5f5  ../G43-TASK03-EVAL-REFUSAL-PATCH-CHECK-01/independent.test.cjs  9503 bytes
+
+Proposed standalone after-copy:
+bfe79cbb55c7bb3d0ca7f2708be0b5c743c6f38fe842fc4038b8fe120dcb7998  after-copy/gra/src/main.ts  3120181 bytes
+
+Task01 then Task03 combined main.ts:
+0bb4ae34f9c752ed8fd720059d3575ece36d7a097a7eb8c183ac32d6b9dae113  apply-task01-then-task03/gra/src/main.ts  3180109 bytes
+
+Task03 then Task01 combined main.ts:
+0bb4ae34f9c752ed8fd720059d3575ece36d7a097a7eb8c183ac32d6b9dae113  apply-task03-then-task01/gra/src/main.ts  3180109 bytes
+
+Frozen Git tree: cfbe3ae0d762634ad423cfb641ab46e4d3675f81.

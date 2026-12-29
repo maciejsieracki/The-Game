@@ -1,0 +1,18 @@
+8b9028e03b2e7e775a53d6bf530724f45237ab55834ad70249d13b7e8d16a24f  save-receipt-persistence.patch (12648 bytes; paths relative to gra/)
+3d8934bd2ea53165b239e4410dfeb6c17af46df1435279039cfb4976f963431e  save-receipt-regression.cjs (14976 bytes)
+f4363ee6a500a97a427d0374bb69edffbc95fe1a4ea1bf6fad9f687986169a1e  persistence-green.mts (26022 bytes; generated)
+5d56ab41b98f20a8d7f3ee5d2a5310ea791e90f1ecad06e5e19ce8a113d96903  persistence-red.mts (12335 bytes; generated from baseline source)
+ec15d00dde2ab69ba93f2f725c0583fa024ab956f3ad0c0ea48add294a52df97  save-receipt-output.txt (1946 bytes)
+560a90d378d1b1961e9d9ac6ef7a068d0742b14621a796365db8c7523e5d8288  roundtrip-save.json (853 bytes; isolated scratch serialization)
+769ee78473a208a38eea09fe5a18e950b2754dc2c00a4dbb19f7c6d1d37e6900  refusal-receipt-standalone.patch (3459 bytes; corrected Task03 patch 9537 input)
+
+Patched source pins:
+8aabd08ecc91c6aec200ea18e9e299c5fe89865fd2acc14d674d21686c3f91bf  gra/src/main.ts (3124483 bytes)
+0339cdcef3942035bfcb16e0bd05ea9aba5ca01f00726416e12c3e38979669ac  gra/src/game/save.ts (59956 bytes)
+076a390c22cf621b51d84a7657251901ec698aa887f352663bb8c76730a0a54c  gra/src/ui/sidePanelHud.ts (69835 bytes)
+
+Baseline save source pin (also used by persistence reservation 9941):
+5c8e4768d049546e5e45bbeffc2c795bfee84c51461cb02439b0a7ce06e21c2c  HEAD:src/game/save.ts (57213 bytes)
+
+Other exact source pin:
+1bdb06d8fe2028fedc23c0ab0f70a9c807d020b3605d24fa8baaa14923a52b5c  gra/src/game/diplomacy-pn-engine.ts (23638 bytes)

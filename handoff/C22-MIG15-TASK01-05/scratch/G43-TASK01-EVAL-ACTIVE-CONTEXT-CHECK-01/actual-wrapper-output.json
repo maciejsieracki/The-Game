@@ -1,0 +1,13 @@
+﻿{
+  "verdict": "RED_GREEN_SOURCE_BACKED_READER_TESTS_PASS",
+  "red": "DIPLOMACY_VIEW_ACTIVE_OWNER_ID_MISSING",
+  "green": "READ_ONLY_BINDING_OBSERVED",
+  "cases": [
+    "two similar offers with exact selected ID",
+    "missing selected ID",
+    "page URL substitution",
+    "active player substitution",
+    "turn expiry"
+  ],
+  "sourceContracts": "pass"
+}

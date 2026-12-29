@@ -1,0 +1,5 @@
+﻿node --check oracle.cjs: PASS
+node oracle.cjs:
+ORACLE_ONLY PASS N=12 counter=11->12 retryDebit=37 total=444
+ORACLE_ONLY PASS N=42 counter=41->42 retryDebit=37 total=1554
+PRODUCT_RUNTIME NOT_RUN

@@ -1,0 +1,96 @@
+{
+  "taskKey": "C22/MIG15/TASK01/G42/OP/RENDERED-BAR-HOST/01",
+  "mode": "approved-host-cdp-local-fixture",
+  "productClaim": false,
+  "status": "HOST_FIXTURE_OK",
+  "startedUtc": "2026-12-29T09:00:58.479Z",
+  "checks": [
+    {
+      "id": "button-accept",
+      "result": "FIXTURE_OK",
+      "resultValue": {
+        "status": "CLICKED",
+        "id": "diplo-pend-7-package-8-1",
+        "player": "Player Seven",
+        "turn": 8,
+        "action": "accept"
+      },
+      "safeEvents": [
+        "accept-package"
+      ]
+    },
+    {
+      "id": "button-decline",
+      "result": "FIXTURE_OK",
+      "resultValue": {
+        "status": "CLICKED",
+        "id": "diplo-pend-7-package-8-1",
+        "player": "Player Seven",
+        "turn": 8,
+        "action": "decline"
+      },
+      "safeEvents": [
+        "reject-package"
+      ]
+    },
+    {
+      "id": "substitute-player",
+      "result": "BLOCKED",
+      "reason": "stale action: active player changed or ambiguous",
+      "safeEvents": []
+    },
+    {
+      "id": "substitute-offer",
+      "result": "BLOCKED",
+      "reason": "stale action: offer pair is no longer unique",
+      "safeEvents": []
+    },
+    {
+      "id": "substitute-action-selector",
+      "result": "BLOCKED",
+      "reason": "substituted package action selector",
+      "safeEvents": []
+    },
+    {
+      "id": "substitute-two-offers",
+      "result": "BLOCKED",
+      "reason": "package actionbar cannot be uniquely bound to this offer",
+      "safeEvents": []
+    }
+  ],
+  "pins": {
+    "pins": {
+      "frozenIndex": {
+        "path": "scratch/host-task14-cfbe3ae0-02/index.html",
+        "bytes": 21656369,
+        "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26"
+      },
+      "seq8749ActionBound": {
+        "path": "scratch/G42-TASK01-OP-RENDERED-BAR-HOST-01/package-action-bound-click.cjs",
+        "bytes": 6962,
+        "sha256": "9a842464142c958035554cddc7ec4c30acc7848f801a878c07f5ba09aca4547b"
+      },
+      "copiedBaselineDependency": {
+        "path": "scratch/G42-TASK01-OP-RENDERED-BAR-HOST-01/baseline-source.cjs",
+        "bytes": 8118,
+        "sha256": "39be266affbe275350f1a42d5c1933c194a68241dd3a0309794cf36aa50df844"
+      }
+    },
+    "templateMarkers": [
+      "function _Tt(n)",
+      "da-negot-actionbar da-negot-actionbar--package",
+      "data-negot-act=\"accept-package\"",
+      "data-negot-act=\"reject-package\"",
+      "function qTt(n)",
+      "da-negot incoming da-negot-linked da-negot-linked-they",
+      "data-negot-id=\""
+    ],
+    "playwrightCore": {
+      "version": "1.56.1",
+      "packageJsonSha256": "428ba2490bb4eec3a9bf62838207d35318ecfb6677801ae770445bfa52007c27"
+    }
+  },
+  "safePage": "new blank tab populated only by local static fixture; no game URL or API",
+  "summary": "Rendered fixture checks succeeded; no product behavior was exercised or qualified.",
+  "endedUtc": "2026-12-29T09:00:59.311Z"
+}

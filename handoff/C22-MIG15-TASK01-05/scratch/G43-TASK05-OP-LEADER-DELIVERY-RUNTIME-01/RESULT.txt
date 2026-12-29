@@ -1,0 +1,22 @@
+﻿C22/MIG15/TASK05/G43/OP/LEADER-DELIVERY-RUNTIME/01 — BLOCK
+
+BLOCK: actual production delivery and real serializer roundtrip cannot be executed in this allowed offline environment. No positive or negative delivery verdict is inferred from source inspection.
+
+Requested scenarios not executed:
+- two leaders and stack/queue ordering swap;
+- absent target leader negative case;
+- actual SaveGame serializer roundtrip and production delivery comparison.
+
+Exact frozen source copied into this isolated scratch tree from cfbe3ae0d762634ad423cfb641ab46e4d3675f81:
+- `frozen/gra/src/main.ts`: 3118332 B; SHA-256 `7537571640b3d34a6bfb60663b6d67b38d6721dce36257b9762d1b8efc913fa7`.
+- `frozen/gra/src/game/production.ts`: 133466 B; SHA-256 `7d3dbd6313b92c36f842fdc75c8bf2f4e39dca422d8c50ceb101aa1abe76611d`.
+- `frozen/gra/src/game/save.ts`: 57213 B; SHA-256 `5c8e4768d049546e5e45bbeffc2c795bfee84c51461cb02439b0a7ce06e21c2c`.
+- `frozen/gra/src/game/game-rng.ts`: 2232 B; SHA-256 `c57065d8ec59e274df49dd691b148e56115da298bc54646927d2c707c1e79ace`.
+
+Evidence and blockers:
+- Static trace only: `purchaseRecruitmentUnit` persists the selected target via `recruitRallyStamp(opts.rallyGeneralId)` at `main.ts:5345-5347`; production spawn copies `rec.rallyGeneralId` to the new unit at `main.ts:48171` for owner 0. This is not a delivery test.
+- The real test API is installed inside `boot()` at `main.ts:32552`; `quickSave`/`loadSlot` call real storage and load routines at `main.ts:32609-32610`. Running `boot()` requires the game page/DOM, and browser/Chrome are prohibited for this turn.
+- Node 26 native TypeScript import of frozen `production.ts` fails `ERR_MODULE_NOT_FOUND` on the extensionless `./building-cost-tempo` specifier. No project `node_modules` are present and no dependencies were installed.
+- Node's TypeScript strip-only mode fails on `save.ts:130` (`constructor(public readonly wersja: number)`), so the real serializer cannot be imported/executed with available tooling. No `tsc` command is available.
+
+No patch was made because the required actual runtime cases could not be established and the task prohibits substituting a synthetic delivery model. No browser, host, user save, product file, or runtime state was touched. No P8 qualification.

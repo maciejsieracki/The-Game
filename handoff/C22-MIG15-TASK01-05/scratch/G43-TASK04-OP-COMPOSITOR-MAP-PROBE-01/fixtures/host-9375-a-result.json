@@ -1,0 +1,159 @@
+{
+  "taskKey": "C22/MIG15/TASK04/G43/OP/MAP-RENDER-DIAGNOSTIC/01",
+  "result": "BLOCK_RENDER_NOT_READY",
+  "mode": "diagnostic-only",
+  "attemptId": "C22-T04-RENDER-20261229T111125656Z-89a1fd7ce088d418",
+  "disposableCopyId": "host-9375-a",
+  "createdUtc": "2026-12-29T11:11:37.800Z",
+  "workflow": "STOP",
+  "p8": "HOLD",
+  "live": false,
+  "runtimeQualified": false,
+  "status": "CANVAS_READBACK_BLANK_TIMEOUT",
+  "ready": false,
+  "canvasStable": false,
+  "pageUrl": "http://127.0.0.1:64450/index.html",
+  "timeoutMs": 12000,
+  "intervalMs": 250,
+  "stableFramesRequired": 2,
+  "sampleCount": 43,
+  "canvas": {
+    "index": 0,
+    "visible": true,
+    "width": 1280,
+    "height": 720,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 720
+    },
+    "cssWidth": 1280,
+    "cssHeight": 720,
+    "id": null,
+    "className": "",
+    "zIndex": "auto"
+  },
+  "canvasCandidates": [
+    {
+      "index": 0,
+      "visible": true,
+      "width": 1280,
+      "height": 720,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "cssWidth": 1280,
+      "cssHeight": 720,
+      "id": null,
+      "className": "",
+      "zIndex": "auto"
+    },
+    {
+      "index": 1,
+      "visible": true,
+      "width": 280,
+      "height": 170,
+      "rect": {
+        "x": 23,
+        "y": 533,
+        "width": 274,
+        "height": 164
+      },
+      "cssWidth": 274,
+      "cssHeight": 164,
+      "id": null,
+      "className": "",
+      "zIndex": "auto"
+    }
+  ],
+  "canvasPixels": {
+    "width": 1280,
+    "height": 720,
+    "sampledPixels": 102480,
+    "distinctColors": 1,
+    "minLuminance": 0,
+    "maxLuminance": 0,
+    "luminanceRange": 0,
+    "nonEmpty": false,
+    "blankSurface": true
+  },
+  "canvasCaptureMethod": "HTMLCanvasElement.toDataURL",
+  "canvasReadbackCaveat": "WebGL with preserveDrawingBuffer=false may yield a blank readback even if the compositor displayed a frame",
+  "canvasSha256": "6f947eda1da7e3242b2a4f55a0f1b50f09624492917c16da5e31ef8e1111ecbd",
+  "canvasPng": {
+    "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\host-output\\C22-T04-RENDER-20261229T111125656Z-89a1fd7ce088d418\\render-canvas.png",
+    "bytes": 20831,
+    "sha256": "6f947eda1da7e3242b2a4f55a0f1b50f09624492917c16da5e31ef8e1111ecbd"
+  },
+  "fullPagePng": {
+    "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\host-output\\C22-T04-RENDER-20261229T111125656Z-89a1fd7ce088d418\\render-full-page.png",
+    "bytes": 278370,
+    "sha256": "109e714f62781b3b47a5867afd8a0dea69797863d16feb268bc3da7cb2f395f5"
+  },
+  "hud": {
+    "visibleControlCount": 36,
+    "visibleTextCount": 26,
+    "text": [
+      "Skarbiec\n0\n0\n/\n0",
+      "Praca\n0\n0\n/\n0",
+      "Spichlerz\n0\n0\n/\n0",
+      "Handel\n0\n/\n0",
+      "Nauka\n0\n0\n/\n0",
+      "Surowce\n0\n/\n0",
+      "0\n0",
+      "0\n0",
+      "0\n0",
+      "0\n0",
+      "0\n0",
+      "CIVPEDIA",
+      "MENU",
+      "Pokaż robotników w terenie",
+      "Pokaż złoża i surowce na mapie",
+      "−",
+      "+",
+      "⛶",
+      "Dyplomacja\n0",
+      "Ważne\n0",
+      "Inne\n0",
+      "WYKONAJ",
+      "ZAKOŃCZ TURĘ",
+      "✕ Wyjdź",
+      "Zamknij",
+      "Czasy ostatniej mapy"
+    ]
+  },
+  "overlay": {
+    "active": false,
+    "lastPhase": null,
+    "lines": []
+  },
+  "overlayStableSamples": 44,
+  "turnObservation": {
+    "lines": [
+      "TURA 1 · 4000 P.N.E."
+    ],
+    "stableSamples": 44,
+    "status": "STABLE"
+  },
+  "webgl": {
+    "status": "AVAILABLE",
+    "webgl2": true,
+    "webgl1": false,
+    "probeCanvasDetached": true,
+    "gameCanvasContextTouched": false
+  },
+  "consoleErrors": [],
+  "pageNavigated": false,
+  "clickCount": 0,
+  "approvalPath": false,
+  "error": null,
+  "targetId": "47984F32443F6CFBF6D813C69960835D",
+  "attachedReadOnly": true,
+  "browserClosed": false,
+  "turnChanged": "NOT_OBSERVED",
+  "mapStateEstablished": false
+}

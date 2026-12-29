@@ -1,0 +1,68 @@
+﻿{
+    "key":  "C22/MIG15/TASK02/G43/OP/TRADE-CONTACT-SCENARIO/01",
+    "status":  "BLOCK_CANDIDATE_UNAVAILABLE",
+    "candidate":  "914ae4662b9858a8b31fe9da1c567d4bec8c64f586fcf749926603cf627ea89a",
+    "baseTree":  "cfbe3ae0d762634ad423cfb641ab46e4d3675f81",
+    "artifacts":  [
+                      {
+                          "path":  "contact-scenario-plan.md",
+                          "bytes":  4173,
+                          "sha256":  "6cd0b38ff7bc437c8556b5041ba1844965c8b438a13d610d50654b5349e506c8"
+                      },
+                      {
+                          "path":  "check.cjs",
+                          "bytes":  2008,
+                          "sha256":  "4991264533dc0007700317ba7705ce0efb03d8d22016ece5c10b306f71067747"
+                      },
+                      {
+                          "path":  "host-result.json",
+                          "bytes":  4322,
+                          "sha256":  "9b8991d05884e59322b31edd44a892f5e601b46ed77493c50d5f726344f19af3"
+                      },
+                      {
+                          "path":  "op-artifact-pins.json",
+                          "bytes":  3398,
+                          "sha256":  "91b70e4f5e8a2b06d1e3743aae52ba1b9fee419a855b950dd37e4fa8da6163c3"
+                      },
+                      {
+                          "path":  "op-result.md",
+                          "bytes":  2043,
+                          "sha256":  "573e5342097df63ca2c4b3102a293ad43efe3da3a03b3878f4c7da94d6b433da"
+                      },
+                      {
+                          "path":  "seat-trade.patch",
+                          "bytes":  24134,
+                          "sha256":  "f9ad0b5a82ed6a78985cf7473490f8d5e59fa5fe06228c2d75f1c47b9a30a070"
+                      },
+                      {
+                          "path":  "frozen-source-main.ts",
+                          "bytes":  3118332,
+                          "sha256":  "7537571640b3d34a6bfb60663b6d67b38d6721dce36257b9762d1b8efc913fa7"
+                      },
+                      {
+                          "path":  "frozen-diplomacyAudience.ts",
+                          "bytes":  149638,
+                          "sha256":  "6f1e63f1dc49a1884466e3a732d6d95077dd64bbe35c8fd687d113a07bd67d55"
+                      },
+                      {
+                          "path":  "op-main.ts",
+                          "bytes":  3122014,
+                          "sha256":  "99a323d54a7dd5a948c804e866df86835632bb7fff442eb64234607153a67fb9"
+                      },
+                      {
+                          "path":  "op-interHumanDiplomacyHud.ts",
+                          "bytes":  14888,
+                          "sha256":  "1e7984ac5ec2d8c207eb6cfb81c8a1854f5083b2474908f60a9f3df016b13c0c"
+                      },
+                      {
+                          "path":  "op-hotseatTradeGate.ts",
+                          "bytes":  3061,
+                          "sha256":  "473820bbd3b641328ae84bab884e3310b817626678e384abb8521e851d3809b9"
+                      },
+                      {
+                          "path":  "native-events-13878-80.json",
+                          "bytes":  857,
+                          "sha256":  "e9260fecfb5630d271e76a4afe58ec9ef561751c2b2f82b77f9424d486ce2c34"
+                      }
+                  ]
+}

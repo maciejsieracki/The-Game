@@ -1,0 +1,64 @@
+{
+  "taskKey": "C22/MIG15/TASK02/G32/OP/FIXTURE-HOST/01",
+  "mode": "offline-contract-only",
+  "status": "PASS_OFFLINE",
+  "startedUtc": "2026-12-28T21:27:12.466Z",
+  "endedUtc": "2026-12-28T21:27:12.468Z",
+  "hostExecution": "NOT_RUN_HOST_ONLY",
+  "browserLaunched": false,
+  "productPageTouched": false,
+  "productStateChanged": false,
+  "commands": {
+    "offline": [
+      "node --check scratch/G32-TASK02-OP-FIXTURE-HOST-01/launcher.cjs",
+      "node scratch/G32-TASK02-OP-FIXTURE-HOST-01/launcher.cjs --contract-check"
+    ],
+    "hostOnly": "wsl.exe -d Ubuntu --exec flock -n /workspace/scratch/c22-heavy.lock powershell.exe -NoProfile -NonInteractive -Command \"$env:C22_HOST_FLOCK_HELD='1'; $env:C22_HOST_FLOCK_ATTESTATION='wsl-flock:/workspace/scratch/c22-heavy.lock'; node .\\scratch\\G32-TASK02-OP-FIXTURE-HOST-01\\launcher.cjs --host-run\""
+  },
+  "launcherDesign": {
+    "browser": "child spawned by this launcher",
+    "loopback": "127.0.0.1 only",
+    "remoteDebuggingPort": "0 (Chrome allocates a free port; read DevToolsActivePort)",
+    "forbiddenFixedPort": 9222,
+    "headless": true,
+    "muteAudio": true,
+    "freshProfile": true
+  },
+  "offlineChecks": [
+    {
+      "case": "owned-dynamic-loopback-headless-mute-accepted",
+      "status": "PASS"
+    },
+    {
+      "case": "foreign-profile",
+      "status": "PASS_REFUSED"
+    },
+    {
+      "case": "foreign-executable",
+      "status": "PASS_REFUSED"
+    },
+    {
+      "case": "non-loopback",
+      "status": "PASS_REFUSED"
+    },
+    {
+      "case": "duplicate-debugging-port-flag",
+      "status": "PASS_REFUSED"
+    },
+    {
+      "case": "fixed-port-9222",
+      "status": "PASS_REFUSED"
+    },
+    {
+      "case": "dynamic-port-file-parse-and-9222-rejection",
+      "status": "PASS"
+    },
+    {
+      "case": "offline-shutdown-closes-owned-browser-without-force-kill",
+      "status": "PASS"
+    }
+  ],
+  "limitations": [
+    "Offline checks use mocked lifecycle and command-line inputs; they do not prove host Chrome startup, CDP attachment, or flock ownership."
+  ]
+}

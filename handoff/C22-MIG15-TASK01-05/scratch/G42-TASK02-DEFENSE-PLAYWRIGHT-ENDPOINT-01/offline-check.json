@@ -1,0 +1,61 @@
+﻿{
+  "result": "PASS_OFFLINE",
+  "taskKey": "C22/MIG15/TASK02/G42/DEFENSE/PLAYWRIGHT-ENDPOINT/01",
+  "chromeLaunched": false,
+  "sendClicked": false,
+  "testedExports": [
+    "entry.hostRun",
+    "entry.verifyBuild",
+    "entry.firstUnavailable",
+    "launcher.createPinnedServer",
+    "launcher.listenLoopback",
+    "launcher.validateHostEnv",
+    "launcher.runHost"
+  ],
+  "hostRequirement": "launcher checks pw.chromium.launch on the authorized host before launching",
+  "strictDouble": "Owned Browser shape with no endpoint method",
+  "firstMissingControl": {
+    "stage": "main-menu-start",
+    "selector": "button:has-text(\"ROZPOCZNIJ GRĘ\")",
+    "count": 0,
+    "visible": false,
+    "enabled": false,
+    "reason": "expected exactly one match"
+  },
+  "negativeCases": [
+    "missing flock",
+    "missing disposable copy id",
+    "preassigned CDP endpoint",
+    "invalid owned Browser",
+    "absent control",
+    "duplicate control",
+    "invisible control",
+    "disabled control"
+  ],
+  "staticChecks": [
+    "pinned HTTP server export",
+    "fixed loopback bind"
+  ],
+  "buildPins": [
+    {
+      "name": "index.html",
+      "bytes": 21656369,
+      "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26"
+    },
+    {
+      "name": "audio-pack-1.js",
+      "bytes": 39803262,
+      "sha256": "98304f5a4289967484b478cef405302961eee11f6b97e46b7229e136d508991d"
+    },
+    {
+      "name": "audio-pack-2.js",
+      "bytes": 39999512,
+      "sha256": "9eeddb614f7a4ff47d49c43a9369d1eab551730ad31d530557c6deef959447e0"
+    },
+    {
+      "name": "audio-pack-3.js",
+      "bytes": 11556324,
+      "sha256": "68880c1ddf486519eaad1f06583fd401191bcdee7d3d7b35c4991059ae194adb"
+    }
+  ]
+}

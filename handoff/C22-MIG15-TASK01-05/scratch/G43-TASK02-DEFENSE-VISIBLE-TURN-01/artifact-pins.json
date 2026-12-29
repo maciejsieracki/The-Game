@@ -1,0 +1,18 @@
+{
+  "taskKey": "C22/MIG15/TASK02/G43/DEFENSE/VISIBLE-TURN/01",
+  "artifacts": [
+    { "name": "existing-page.cjs", "bytes": 21545, "sha256": "95d042aec66e149a2d3d4d53f2ca6a420d7787d0a41b1890085c57635ee43567" },
+    { "name": "existing-page.test.cjs", "bytes": 14653, "sha256": "3c83d88a3acd1813220c20da0bad7d5f0d8fb962abcbd008af2c08303738ff6c" },
+    { "name": "host-dom-evidence-pins.json", "bytes": 477, "sha256": "f07763fef5cdded39c34473dfa9efafdaee32576b286e5e931e599516d3c2928" },
+    { "name": "input-pins.json", "bytes": 1180, "sha256": "b07f6cd7b6b64b372776deb9f814b98c3ee4c78304c93b5cd805e425b21f8135" },
+    { "name": "README.md", "bytes": 2594, "sha256": "f94821e2982c9671b0cd778ad8d117ede17fc72838ec9bb1f6b5cc0db30e9a35" },
+    { "name": "RESULT.md", "bytes": 2606, "sha256": "29b0b1093bbdb0e9ca85f5e551b1ae2c83824402e523f35bc5896005a35e5715" },
+    { "name": "source-verification.json", "bytes": 1323, "sha256": "9be600632db53ac90fc8a1a51bb71dd070cb17cb061d424dd8d577d96bc6e5ef" },
+    { "name": "verify-and-copy-source.cjs", "bytes": 1688, "sha256": "f51ea2788849248cc9e3ceb9a43d59606a2df9e0ec20053d3c5f12b699ca4a5b" },
+    { "name": "frozen-copy/gra/src/main.ts", "bytes": 3118332, "sha256": "7537571640b3d34a6bfb60663b6d67b38d6721dce36257b9762d1b8efc913fa7" },
+    { "name": "frozen-copy/gra/src/ui/bottomBarHud.ts", "bytes": 22039, "sha256": "70d85b9061a8d2f39a7d03a04d164ac111b79ffad7c28d5bfcd9329ac996ea28" },
+    { "name": "frozen-copy/gra/src/ui/hud.ts", "bytes": 120452, "sha256": "d541de0edf60b6ba06ec700928ea00dccb729a94246dcc56829c5a7a862feb77" },
+    { "name": "frozen-copy/gra/src/ui/mapLoadingOverlay.ts", "bytes": 8678, "sha256": "6e9ff0da19cacda6fa5adb969bbf733a88802bd18778a4b7471dbc6039795cd9" }
+  ],
+  "selfPin": "artifact-pins.json SHA-256 is carried in the separately keyed RESULT message"
+}

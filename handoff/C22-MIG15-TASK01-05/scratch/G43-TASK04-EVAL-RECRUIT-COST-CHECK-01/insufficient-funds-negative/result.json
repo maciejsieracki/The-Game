@@ -1,0 +1,11 @@
+{
+  "scenario": "insufficient-funds",
+  "owner": 0,
+  "treasury": 5,
+  "exactGoldCost": 10,
+  "accepted": false,
+  "balance": 5,
+  "setterCalls": 0,
+  "laterChecks": 0,
+  "stateMutations": 0
+}

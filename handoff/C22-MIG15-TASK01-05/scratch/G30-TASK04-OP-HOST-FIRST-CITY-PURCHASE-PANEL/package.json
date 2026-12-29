@@ -1,0 +1,7 @@
+﻿{
+  "name": "c22-g30-host-first-city-purchase-panel-adapter",
+  "private": true,
+  "version": "1.0.0",
+  "description": "No-purchase host adapter from a verified city view to the public army recruitment panel",
+  "dependencies": { "playwright-core": "1.56.1" }
+}

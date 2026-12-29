@@ -1,0 +1,29 @@
+{
+  "status": "BUILD_PASS_ONLY",
+  "source": "cfbe3ae0 + 9403 + 9674",
+  "docs": [
+    "docs/PORADNIK-GRACZA",
+    "docs/encyklopedia"
+  ],
+  "command": "npm.cmd run build",
+  "process": "proc_98290c041f99",
+  "files": {
+    "audio-pack-1.js": {
+      "bytes": 39803262,
+      "sha256": "98304f5a4289967484b478cef405302961eee11f6b97e46b7229e136d508991d"
+    },
+    "audio-pack-2.js": {
+      "bytes": 39999512,
+      "sha256": "9eeddb614f7a4ff47d49c43a9369d1eab551730ad31d530557c6deef959447e0"
+    },
+    "audio-pack-3.js": {
+      "bytes": 11556324,
+      "sha256": "68880c1ddf486519eaad1f06583fd401191bcdee7d3d7b35c4991059ae194adb"
+    },
+    "index.html": {
+      "bytes": 21658620,
+      "sha256": "d3708357fc5dedfeab76eecb0edc215a2af129c3b27ea321eeaf10dde01329a8"
+    }
+  },
+  "runtimeQualified": false
+}

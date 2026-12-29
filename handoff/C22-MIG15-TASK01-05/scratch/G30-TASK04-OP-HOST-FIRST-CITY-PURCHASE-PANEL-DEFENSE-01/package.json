@@ -1,0 +1,7 @@
+﻿{
+  "name": "c22-g30-host-first-city-purchase-panel-defense-01",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Defense copy with build verification, actual DOM occlusion probe, and no remote CDP close",
+  "dependencies": { "playwright-core": "1.56.1" }
+}

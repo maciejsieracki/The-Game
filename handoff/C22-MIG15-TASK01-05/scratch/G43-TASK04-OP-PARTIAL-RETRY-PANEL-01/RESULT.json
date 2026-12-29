@@ -1,0 +1,37 @@
+{
+  "taskKey": "C22/MIG15/TASK04/G43/OP/PARTIAL-RETRY-PANEL/01",
+  "result": "OFFLINE_REAL_HANDLER_PARTIAL_RETRY_EVIDENCE_PASS",
+  "workflow": "STOP",
+  "p8": "HOLD",
+  "browser": false,
+  "hostRun": false,
+  "productFilesChanged": false,
+  "clicks": 0,
+  "handler": "actual orderAll() body extracted from pinned panel source",
+  "planner": "actual planEmpireRecruitment, maxAffordableEmpireRecruits, and executeEmpireRecruitment bodies extracted from pinned planner source",
+  "purchaseBoundary": "deterministic offline simulator for purchaseRecruitmentUnit callback",
+  "cases": [
+    {
+      "cities": 12,
+      "initialAffordable": 3,
+      "acceptedFirst": 3,
+      "retryDraft": 9,
+      "retryBasketGold": 90,
+      "retryBasketManpower": 18,
+      "retryAccepted": 9,
+      "retryCities": ["c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12"],
+      "initialThreeRepurchased": false
+    },
+    {
+      "cities": 42,
+      "initialAffordable": 3,
+      "acceptedFirst": 3,
+      "retryDraft": 39,
+      "retryBasketGold": 390,
+      "retryBasketManpower": 78,
+      "retryAccepted": 39,
+      "retryCities": ["c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c18", "c19", "c20", "c21", "c22", "c23", "c24", "c25", "c26", "c27", "c28", "c29", "c30", "c31", "c32", "c33", "c34", "c35", "c36", "c37", "c38", "c39", "c40", "c41", "c42"],
+      "initialThreeRepurchased": false
+    }
+  ]
+}

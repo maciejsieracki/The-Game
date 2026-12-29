@@ -1,0 +1,207 @@
+﻿{
+  "taskKey": "C22/MIG15/TASK01/G42/OP/PUBLIC-INBOX-PAIR/01",
+  "status": "OFFLINE_CONTRACT_OK",
+  "pins": {
+    "frozenIndex": {
+      "path": "scratch/host-task14-cfbe3ae0-02/index.html",
+      "bytes": 21656369,
+      "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26"
+    },
+    "markers": [
+      "function $Tt(n)",
+      "data-inbox-id=\"",
+      "data-inbox-open=\"",
+      "n.pendingInboxOffers??[]",
+      "function qTt(n)",
+      "data-negot-id=\"",
+      "function _Tt(n)",
+      "da-negot-actionbar da-negot-actionbar--package",
+      "data-negot-act=\"accept-package\"",
+      "data-negot-act=\"reject-package\""
+    ],
+    "staticSourceFacts": {
+      "inboxRendererUsesPendingInboxOffers": true,
+      "inboxIdAndOpenControlUseInboxEntryId": true,
+      "negotiationRendererUsesNegotiationEntryId": true,
+      "packageBarUsesPendingNegotiations": true,
+      "packageBarReferencesPendingInboxOffers": false,
+      "packageBarHasOfferSpecificIdAttribute": false
+    },
+    "playwrightCoreVersion": "1.56.1",
+    "productRuntimeClaim": false
+  },
+  "tests": [
+    {
+      "name": "distinct-inbox-and-negotiation-ids",
+      "expected": "BLOCK",
+      "actual": "BLOCK",
+      "pass": true,
+      "result": {
+        "verdict": "BLOCK",
+        "reasons": [
+          "no unique exact inbox/negotiation ID pair",
+          "no explicit public active-player linkage for matching pair",
+          "package actionbar has no explicit offer ID; scope is aggregate"
+        ],
+        "pairs": [
+          {
+            "inboxId": "inbox-71",
+            "negotiationId": "neg-71",
+            "idEqual": false,
+            "contentEqual": false,
+            "activePlayerLinked": false
+          }
+        ],
+        "actionBarScope": [
+          {
+            "className": "da-negot-actionbar da-negot-actionbar--package",
+            "offerIds": [],
+            "actions": [
+              "accept-package",
+              "reject-package"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "equal-ids-still-no-active-player-key",
+      "expected": "BLOCK",
+      "actual": "BLOCK",
+      "pass": true,
+      "result": {
+        "verdict": "BLOCK",
+        "reasons": [
+          "no explicit public active-player linkage for matching pair",
+          "package actionbar has no explicit offer ID; scope is aggregate"
+        ],
+        "pairs": [
+          {
+            "inboxId": "shared-71",
+            "negotiationId": "shared-71",
+            "idEqual": true,
+            "contentEqual": false,
+            "activePlayerLinked": false
+          }
+        ],
+        "actionBarScope": [
+          {
+            "className": "da-negot-actionbar da-negot-actionbar--package",
+            "offerIds": [],
+            "actions": [
+              "accept-package",
+              "reject-package"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "duplicate-inbox-id",
+      "expected": "BLOCK",
+      "actual": "BLOCK",
+      "pass": true,
+      "result": {
+        "verdict": "BLOCK",
+        "reasons": [
+          "inbox IDs absent or duplicated",
+          "no unique exact inbox/negotiation ID pair",
+          "no explicit public active-player linkage for matching pair",
+          "package actionbar has no explicit offer ID; scope is aggregate"
+        ],
+        "pairs": [
+          {
+            "inboxId": "same",
+            "negotiationId": "neg-x",
+            "idEqual": false,
+            "contentEqual": false,
+            "activePlayerLinked": false
+          },
+          {
+            "inboxId": "same",
+            "negotiationId": "neg-x",
+            "idEqual": false,
+            "contentEqual": false,
+            "activePlayerLinked": false
+          }
+        ],
+        "actionBarScope": [
+          {
+            "className": "da-negot-actionbar da-negot-actionbar--package",
+            "offerIds": [],
+            "actions": [
+              "accept-package",
+              "reject-package"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "ambiguous-active-player",
+      "expected": "BLOCK",
+      "actual": "BLOCK",
+      "pass": true,
+      "result": {
+        "verdict": "BLOCK",
+        "reasons": [
+          "active-player public label absent or ambiguous",
+          "no explicit public active-player linkage for matching pair",
+          "package actionbar has no explicit offer ID; scope is aggregate"
+        ],
+        "pairs": [
+          {
+            "inboxId": "shared",
+            "negotiationId": "shared",
+            "idEqual": true,
+            "contentEqual": false,
+            "activePlayerLinked": false
+          }
+        ],
+        "actionBarScope": [
+          {
+            "className": "da-negot-actionbar da-negot-actionbar--package",
+            "offerIds": [],
+            "actions": [
+              "accept-package",
+              "reject-package"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "faithful-template-observation-stays-blocked",
+      "expected": "BLOCK",
+      "actual": "BLOCK",
+      "pass": true,
+      "result": {
+        "verdict": "BLOCK",
+        "reasons": [
+          "no explicit public active-player linkage for matching pair",
+          "package actionbar has no explicit offer ID; scope is aggregate"
+        ],
+        "pairs": [
+          {
+            "inboxId": "same",
+            "negotiationId": "same",
+            "idEqual": true,
+            "contentEqual": false,
+            "activePlayerLinked": false
+          }
+        ],
+        "actionBarScope": [
+          {
+            "className": "da-negot-actionbar da-negot-actionbar--package",
+            "offerIds": [],
+            "actions": [
+              "accept-package",
+              "reject-package"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "productClaim": false
+}

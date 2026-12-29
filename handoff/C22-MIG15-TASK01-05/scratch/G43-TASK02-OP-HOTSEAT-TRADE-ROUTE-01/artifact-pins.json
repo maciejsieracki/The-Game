@@ -1,0 +1,30 @@
+{
+  "key": "C22/MIG15/TASK02/G43/OP/HOTSEAT-TRADE-ROUTE/01",
+  "pins": [
+    {
+      "path": "RESULT.md",
+      "bytes": 5045,
+      "sha256": "81cbb10655e69575cdd8259a4b1f8e3f5b12e682bfdd479bb3d8d4f5b1cc7e86"
+    },
+    {
+      "path": "frozen-main.ts",
+      "bytes": 3118332,
+      "sha256": "7537571640b3d34a6bfb60663b6d67b38d6721dce36257b9762d1b8efc913fa7"
+    },
+    {
+      "path": "frozen-interHumanDiplomacyHud.ts",
+      "bytes": 14541,
+      "sha256": "f48b6d382c00118ee3d7fc3180ab765627e4b49d297af50878f9b15f1f28d32d"
+    },
+    {
+      "path": "frozen-diplomacyAudience.ts",
+      "bytes": 149638,
+      "sha256": "6f1e63f1dc49a1884466e3a732d6d95077dd64bbe35c8fd687d113a07bd67d55"
+    },
+    {
+      "path": "frozen-diplomacyTradeBasket.ts",
+      "bytes": 163497,
+      "sha256": "05664c342e5af7ba79ea977d3ba04648b7a146b0941ef15a1d03ab001943318c"
+    }
+  ]
+}

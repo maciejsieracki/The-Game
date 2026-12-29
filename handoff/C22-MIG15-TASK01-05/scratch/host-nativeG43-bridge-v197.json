@@ -1,0 +1,18 @@
+{
+  "root": "01a2c217-c188-7b01-a199-8e665046ed37",
+  "children": [
+    {
+      "child": "01a2c21a-887e-70d3-a402-add608b243cd",
+      "name": "/root/trade_contact_preflight_op",
+      "turns": {
+        "01a2c21a-88e1-7e10-bca1-902698e15442": [
+          "gpt-6-luna",
+          "medium"
+        ]
+      },
+      "spawn": "item_30"
+    }
+  ],
+  "source": "native metadata only; no key or ACK inference",
+  "utc": "2026-12-29T14:00:51.736010+00:00"
+}

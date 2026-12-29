@@ -1,0 +1,11 @@
+{
+  "taskKey": "C22/MIG15/TASK02/G43/OP/HOTSEAT-PAGE-SESSION/01",
+  "artifacts": [
+    { "name": "adapter.cjs", "bytes": 12098, "sha256": "f102dd5dfd8937aa402eb01b2e28367f65b648c101bd0c93c0703100a4f8b33d" },
+    { "name": "adapter.test.cjs", "bytes": 4298, "sha256": "1aa2aa18d280a6a274e2c9e330f5fdad61f3a20e81a2de399ea722dd34d29b53" },
+    { "name": "input-pins.json", "bytes": 1242, "sha256": "a7abb0fb04d8a6e7267c579b97f30e2c125067b26b345e175aae061d64dbe7d2" },
+    { "name": "README.md", "bytes": 3513, "sha256": "d6d65b5346e8d1749f5b2ea4fe84c310da73c09f86638f1a3048d480a4da4a6a" },
+    { "name": "RESULT.md", "bytes": 2494, "sha256": "80d9b8a6220be5dbb40c864ae7e4de3251a8dc5087c4a6120387362936203b87" }
+  ],
+  "selfPin": "artifact-pins.json SHA-256 is carried in the separately keyed RESULT message"
+}

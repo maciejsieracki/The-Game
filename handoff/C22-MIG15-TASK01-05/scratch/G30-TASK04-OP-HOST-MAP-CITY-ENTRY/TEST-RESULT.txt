@@ -1,0 +1,6 @@
+﻿node --check scratch/G30-TASK04-OP-HOST-MAP-CITY-ENTRY/runner.cjs: PASS
+node scratch/G30-TASK04-OP-HOST-MAP-CITY-ENTRY/runner.cjs --contract-check: PASS
+Synthetic marker cases: positive READY_TO_OPEN; overlay BLOCK_OVERLAY; duplicate name BLOCK_AMBIGUOUS_CITY_MARKER; foreign owner BLOCK_FOREIGN_CITY; absent public marker BLOCK_NO_PUBLIC_CITY_MARKER.
+Wrong build URL: BLOCK. Build/dependency pins checked offline. attachAttempts=0; purchaseClicked=false; cityFounded=false.
+Static source scan: city labels render as THREE.Sprite/CanvasTexture; no public DOM city marker identified.
+Runtime: BLOCK / NOT RUN; no Chrome/WSL/product/host session and no 7755 replay.

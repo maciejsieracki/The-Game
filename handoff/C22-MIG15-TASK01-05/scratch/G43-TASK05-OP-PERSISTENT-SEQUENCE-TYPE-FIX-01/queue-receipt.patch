@@ -1,0 +1,57 @@
+diff --git a/gra/src/game/production.ts b/gra/src/game/production.ts
+index a21648e..0451302 100644
+--- a/gra/src/game/production.ts
++++ b/gra/src/game/production.ts
+@@ -142,6 +142,8 @@ export type ProductionItem = {
+   completedStackDeferred?: boolean;
+   /** Purchased unit is a General, while retaining the selected combat unit's type/stats. */
+   isGeneral?: boolean;
++  /** Stable identity for this paid queue entry, used to correlate its later production receipt. */
++  queueReceiptId?: string;
+   /**
+    * R-WEB-RECRUIT-FOLLOW-GENERAL-BY-ORIGIN-Q1: intencja „Idź do wodza” zapisana przy zamówieniu
+    * (tylko zamówienia gracza, ownerId 0), trwa do zrodzenia jednostki. Brak pola = stary zapis
+diff --git a/gra/src/main.ts b/gra/src/main.ts
+index f12b03f..ab340f0 100644
+--- a/gra/src/main.ts
++++ b/gra/src/main.ts
+@@ -5354,6 +5354,10 @@ async function boot(): Promise<void> {
+           manpowerCostPaid: kosztManpower,
+           ...(opts.isGeneral === true ? { isGeneral: true, nazwa: armyLeaderTitle(empireBuiltIdsForOwner(city.ownerId)) } : {}),
+           ...followIntent,
++          ...(city.ownerId === ME() && opts.rallyGeneralId ? {
++            queueReceiptId: 'rr_' + gameIdSuffix(_gameSeed, turn,
++              `recruit-order:${cityId}:${itemId}:${opts.rallyGeneralId}`, (nextProd.rekrutacja?.length ?? 0) + 1),
++          } : {}),
+         });
+       }
+       cityProd.set(cityId, nextProd);
+@@ -48204,6 +48208,28 @@ async function boot(): Promise<void> {
+                     afterPlayerUnitSpawned(newUnitId);
+                   }
+                 }
++                // Owner-only post-production readback: correlate the exact completed queue
++                // object, the unit actually inserted above, and the still-living target.
++                // Do not announce a selection or a stale/fallback commander as delivery.
++                if (city.ownerId === ME() && rec.queueReceiptId && rec.rallyGeneralId) {
++                  const receiptUnit = units.find(u => u.id === newUnitId);
++                  const receiptCommander = units.find(u => u.id === rec.rallyGeneralId
++                    && u.ownerId === city.ownerId
++                    && u.isGeneral === true
++                    && u.dead !== true && u.removed !== true && u.routed !== true
++                    && (u.hp == null || u.hp > 0));
++                  if (receiptUnit
++                    && receiptUnit.ownerId === city.ownerId
++                    && receiptUnit.typeId === rec.id
++                    && receiptUnit.rallyGeneralId === rec.rallyGeneralId
++                    && receiptCommander) {
++                    showHintMessage(
++                      `Rekrutacja potwierdzona: wpis ${rec.queueReceiptId}; jednostka ${receiptUnit.id}; cel ${receiptCommander.id}.`,
++                      5000,
++                      { cityId: city.id, ownerId: city.ownerId },
++                    );
++                  }
++                }
+                 console.log(`[Rekrutacja] Tura ${turn} ${city.name}: ${rec.id} gotowa @ (${city.q},${city.r})`);
+               }
+             }

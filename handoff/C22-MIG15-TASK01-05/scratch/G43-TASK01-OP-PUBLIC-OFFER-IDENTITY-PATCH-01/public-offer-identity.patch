@@ -1,0 +1,165 @@
+diff --git a/gra/src/main.ts b/gra/src/main.ts
+index f12b03f..e3de79c 100644
+--- a/gra/src/main.ts
++++ b/gra/src/main.ts
+@@ -953,7 +953,7 @@ import {
+   disposeTradeRoutesOverlayGroup,
+   type TradeRouteOverlayInput,
+ } from './render/tradeRoutesOverlay';
+-import { hideDiplomacyPendingModal, showDiplomacyPendingModal } from './ui/diplomacyPendingHud';
++import { hideDiplomacyPendingModal, showDiplomacyPendingModal, type DiplomacyPendingOfferIdentity } from './ui/diplomacyPendingHud';
+ import {
+   hideInterHumanDiplomacyHud,
+   isInterHumanDiplomacyHudOpen,
+@@ -1854,6 +1854,7 @@ import {
+   truceEndAcceptCore,
+   truceEndPriceFor,
+   truceEndWindowOpen,
++  truceEndOfferExpired,
+   type TruceEndPorts,
+ } from './game/diplomacy-peace-lock';
+ import { executeTruceEndSettlement, pickTruceEndSettlementPlan, truceEndDuePn, truceEndOfferReason, type TruceEndPayCurrency } from './game/diplomacy-truce-end-price';
+@@ -24565,7 +24566,13 @@ async function boot(): Promise<void> {
+     // dispatchu, po pełnym Read: pętla operuje WYŁĄCZNIE na pendingDiplomacyInbox, oferty
+     // DO aktywnego fotela — targetId:'0' string niżej to pole ProposalPayload/AIDiplomacyCommand,
+     // NIE ten sam hardkod ownerId, zostaje bez zmian). Behawioralny no-op (dziś ME() === 0).
+-    function resolvePendingDiplomacy(id: string, accept: boolean, expectedTruceTermsRevision?: number, modalToken?: number): void {
++    function resolvePendingDiplomacy(
++      id: string,
++      accept: boolean,
++      expectedTruceTermsRevision?: number,
++      modalToken?: number,
++      expectedOfferIdentity?: DiplomacyPendingOfferIdentity,
++    ): void {
+       const idx = pendingDiplomacyInbox.findIndex(p => p.id === id);
+       if (idx < 0) {
+         if (isDiplomacyAudienceOpen()) updateDiplomacyAudience();
+@@ -24576,6 +24583,29 @@ async function boot(): Promise<void> {
+         if (isDiplomacyAudienceOpen()) updateDiplomacyAudience();
+         return;
+       }
++      if (expectedOfferIdentity) {
++        const liveOffer = truceEndOfferMetaForInbox(p);
++        if (expectedOfferIdentity.inboxId !== id
++            || expectedOfferIdentity.inboxId !== p.id
++            || expectedOfferIdentity.fromOwnerId !== p.ownerId
++            || expectedOfferIdentity.activeOwnerId !== ME()
++            || expectedOfferIdentity.toOwnerId !== ME()
++            || pendingDiplomacyRecipientOwnerId(p) !== expectedOfferIdentity.toOwnerId
++            || liveOffer == null
++            || liveOffer.inboxId !== expectedOfferIdentity.inboxId
++            || liveOffer.fromOwnerId !== expectedOfferIdentity.fromOwnerId
++            || liveOffer.toOwnerId !== expectedOfferIdentity.toOwnerId
++            || liveOffer.termsPayerId !== expectedOfferIdentity.payerOwnerId
++            || liveOffer.termsAmount !== expectedOfferIdentity.amount
++            || liveOffer.termsCurrency !== expectedOfferIdentity.currency
++            || liveOffer.turn !== expectedOfferIdentity.offerTurn
++            || truceEndOfferExpired(liveOffer.turn, turn)
++            || liveOffer.termsRevision !== expectedOfferIdentity.termsRevision) {
++          if (isDiplomacyAudienceOpen()) updateDiplomacyAudience();
++          refreshD1bHud();
++          return;
++        }
++      }
+       if (modalToken == null || pendingDiplomacyModalTokens.get(id) !== modalToken) return;
+       pendingDiplomacyModalTokens.delete(id);
+       const truceOffer = p.cmdType === 'zaproponuj_pokoj'
+@@ -24735,6 +24765,34 @@ async function boot(): Promise<void> {
+       }
+       const truceOffer = id.startsWith('diplo-truce-end-') ? truceEndOfferMetaForInbox(p) : undefined;
+       const truceTermsRevision = truceOffer?.termsRevision;
++      const recipientOwnerId = pendingDiplomacyRecipientOwnerId(p);
++      let selectedOfferIdentity: DiplomacyPendingOfferIdentity | undefined;
++      if (id.startsWith('diplo-truce-end-')) {
++        if (truceOffer == null || recipientOwnerId == null || recipientOwnerId !== ME()
++            || truceOffer.fromOwnerId !== p.ownerId || truceOffer.toOwnerId !== recipientOwnerId
++            || typeof truceOffer.turn !== 'number' || !Number.isSafeInteger(truceOffer.turn)
++            || truceEndOfferExpired(truceOffer.turn, turn)
++            || typeof truceOffer.termsPayerId !== 'number' || !Number.isSafeInteger(truceOffer.termsPayerId)
++            || (truceOffer.termsPayerId !== p.ownerId && truceOffer.termsPayerId !== recipientOwnerId)
++            || typeof truceOffer.termsAmount !== 'number' || !Number.isSafeInteger(truceOffer.termsAmount) || truceOffer.termsAmount < 0
++            || typeof truceOffer.termsRevision !== 'number' || !Number.isSafeInteger(truceOffer.termsRevision)
++            || (truceOffer.termsCurrency !== 'surowce' && truceOffer.termsCurrency !== 'miasto')) {
++          if (isDiplomacyAudienceOpen()) updateDiplomacyAudience();
++          refreshD1bHud();
++          return;
++        }
++        selectedOfferIdentity = {
++          inboxId: p.id,
++          fromOwnerId: p.ownerId,
++          toOwnerId: recipientOwnerId,
++          activeOwnerId: ME(),
++          payerOwnerId: truceOffer.termsPayerId,
++          amount: truceOffer.termsAmount,
++          currency: truceOffer.termsCurrency,
++          offerTurn: truceOffer.turn,
++          termsRevision: truceOffer.termsRevision,
++        };
++      }
+       // The diplomacy modal is single-instance: opening any new valid row invalidates every
+       // detached callback from the previous row, not just another callback for the same ID.
+       pendingDiplomacyModalTokens.clear();
+@@ -24765,9 +24823,10 @@ async function boot(): Promise<void> {
+           civName: p.civName,
+           title: p.civName + ': ' + diploPendingTitle(p.cmdType),
+           detail: p.reason || diploPendingTitle(p.cmdType),
++          identity: selectedOfferIdentity,
+         },
+-        () => resolvePendingDiplomacy(p.id, true, truceTermsRevision, modalToken),
+-        () => resolvePendingDiplomacy(p.id, false, truceTermsRevision, modalToken),
++        () => resolvePendingDiplomacy(p.id, true, truceTermsRevision, modalToken, selectedOfferIdentity),
++        () => resolvePendingDiplomacy(p.id, false, truceTermsRevision, modalToken, selectedOfferIdentity),
+         {
+           hasNext: hasNextOpenDiploProposal(p.ownerId, id),
+           onNext: () => openNextOpenDiploProposal(p.ownerId),
+diff --git a/gra/src/ui/diplomacyPendingHud.ts b/gra/src/ui/diplomacyPendingHud.ts
+index 6fa566e..c4cc260 100644
+--- a/gra/src/ui/diplomacyPendingHud.ts
++++ b/gra/src/ui/diplomacyPendingHud.ts
+@@ -9,6 +9,20 @@ export interface DiplomacyPendingItem {
+   civName: string;
+   title: string;
+   detail: string;
++  /** Public identity for a selected paid truce-end offer; absent on other inbox kinds. */
++  identity?: DiplomacyPendingOfferIdentity;
++}
++
++export interface DiplomacyPendingOfferIdentity {
++  inboxId: string;
++  fromOwnerId: number;
++  toOwnerId: number;
++  activeOwnerId: number;
++  payerOwnerId: number;
++  amount: number;
++  currency: 'surowce' | 'miasto';
++  offerTurn: number;
++  termsRevision: number;
+ }
+ 
+ const STYLE_ID = 'civ-diplo-pending-css-1e';
+@@ -52,6 +66,25 @@ export function showDiplomacyPendingModal(
+   ensureStyles();
+   root = document.createElement('div');
+   root.className = 'civ-dip-pend';
++  if (item.identity) {
++    const identity = item.identity;
++    if (identity.inboxId !== item.id
++        || identity.fromOwnerId === identity.toOwnerId
++        || identity.toOwnerId !== identity.activeOwnerId
++        || (identity.payerOwnerId !== identity.fromOwnerId && identity.payerOwnerId !== identity.toOwnerId)
++        || identity.amount < 0 || identity.offerTurn < 0 || identity.termsRevision < 0
++        || ![identity.fromOwnerId, identity.toOwnerId, identity.activeOwnerId, identity.payerOwnerId, identity.amount, identity.offerTurn, identity.termsRevision].every(Number.isSafeInteger)
++        || (identity.currency !== 'surowce' && identity.currency !== 'miasto')) return;
++    root.dataset.inboxId = identity.inboxId;
++    root.dataset.fromOwnerId = String(identity.fromOwnerId);
++    root.dataset.toOwnerId = String(identity.toOwnerId);
++    root.dataset.activeOwnerId = String(identity.activeOwnerId);
++    root.dataset.payerOwnerId = String(identity.payerOwnerId);
++    root.dataset.offerAmount = String(identity.amount);
++    root.dataset.offerCurrency = identity.currency;
++    root.dataset.offerTurn = String(identity.offerTurn);
++    root.dataset.termsRevision = String(identity.termsRevision);
++  }
+   const box = document.createElement('div');
+   box.className = 'civ-dip-box';
+   const dipIc = dipBrandIconHtml('tb-diplomacy', 24, 'dip-ic') ?? '';

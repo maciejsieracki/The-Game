@@ -1,0 +1,82 @@
+﻿{
+  "taskKey": "C22/MIG15/TASK01/G42/OP/INBOX-OPEN-TRACE/01",
+  "status": "OFFLINE_TRACE_OK",
+  "runtime": "NOT_RUN",
+  "result": {
+    "indexPin": {
+      "path": "scratch/host-task14-cfbe3ae0-02/index.html",
+      "bytes": 21656369,
+      "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26"
+    },
+    "pairResult": {
+      "path": "scratch/G42-TASK01-OP-PUBLIC-INBOX-PAIR-01/RESULT.md",
+      "bytes": 2982,
+      "sha256": "abe56174bfe455515eda7edb28b32a0451d25bf4997274d8a2acbd15b183d924"
+    },
+    "facts": {
+      "buttonReadsItsRenderedId": true,
+      "buttonPassesIdToCallback": true,
+      "audienceCallbackRoutesToMv": true,
+      "mvLooksUpSameIdInInboxQueue": true,
+      "mvValidatesOfferVisibility": true,
+      "mvChecksTruceMetadataId": true,
+      "mvOpensDecisionDialog": true,
+      "mvProvidesSeparateDecisionCallbacks": true,
+      "inboxViewPinsOwnerAndActiveRecipient": true,
+      "inboxViewRequiresTruceOfferAndMatchingMetadata": true,
+      "inboxViewEmitsInboxItemId": true,
+      "pendingNegotiationsHaveSeparateSource": true,
+      "negotiationDirectionUsesAwaitingOwner": true,
+      "mvStoresIdAndOnlyRegistersResolutionCallbacks": true,
+      "inboxIdCreatedAsTruceInboxId": true,
+      "truceMetadataStoresEnqueuedInboxId": true
+    },
+    "excerpts": {
+      "renderer": "function $Tt(n){return'<div class=\"da-negot incoming da-negot-inbox\" data-inbox-id=\"'+Oa(n.id)+'\"><div class=\"da-nm\"><span class=\"dir\">Oczekuje</span>'+Oa(n.civName)+'</div><div class=\"da-deal-detail\">'+Oa(n.detail)+'</div><div class=\"da-card-actions\"><button type=\"button\" class=\"da-open-inbox-offer\" data-inbox-open=\"'+Oa(n.id)+'\">Otw\\u00f3rz</button></div></div>'}",
+      "clickBinding": "Wr.querySelectorAll(\"[data-inbox-open]\").forEach(m=>{m.addEventListener(\"click\",()=>{var A;if(sa===null)return;const z=m.getAttribute(\"data-inbox-open\");z&&((A=sa.onOpenPendingInbox)==null||A.call(sa,z))})}),",
+      "inboxFilter": "pendingInboxOffers:yo.filter(wn=>wn.ownerId===d&&wn.id.startsWith(\"diplo-truce-end-\")&&vO(wn)).flatMap(wn=>{const gn=_Y(wn);return(gn==null?void 0:gn.inboxId)===wn.id&&gn.fromOwnerId===wn.ownerId&&gn.toOwnerId===oe()?[{id:wn.id,civName:wn.civName,detail:wn.reason||WO(wn.cmdType)}]:[]})",
+      "negotiationBuilder": [
+        "gQt=function(d,y){const f=mn(oe(),d).status===\"wojna\";return XDn(d).filter(x=>l9(x,{turn:me,isAtWar:f,isAtPeace:jIe(oe(),d),proposerEliminated:Dt.has(x.proposerOwnerId),responderEliminated:Dt.has(x.responderOwnerId)}).valid).map(x=>{var En,Xe,wn,gn,Kn,ta,In,Pa,qa;const S=Yy(x.proposerOwnerId,x.responderOwnerId,void 0,x.payload),W=Md(S.relation),O=ln(x.awaitingOwnerId)?\"incoming\":\"own\",H=O===\"incoming\",V=oeo[x.actionId]??\"5\";let q=((En=y.find(Za=>Za.id===V))==null?vo",
+        "tributeMode:x.actionId===\"trybut_oferta\"?\"offer\":\"demand\",tributeTurns:V===\"8\"?re.turns??0:void 0}),{id:x.id,direction:O,actionLabel:q,summary:Be,dealDetails:Be,dealPayload:re,round:x.round,maxRounds:jme,expiresInTurns:Math.max(0,x.expiresTurn-me),canCounter:_e,uiA"
+      ],
+      "openHandler": "MV=function(d){const y=yo.find(S=>S.id===d);if(!y||!vO(y)){zs()&&_0();return}if(d.startsWith(\"diplo-truce-end-\")){const S=_Y(y);if(S==null||S.inboxId!==d){const W=yo.findIndex(O=>O.id===d);W>=0&&yo.splice(W,1),Pn(),zs()&&_0();return}}const D=d.startsWith(\"diplo-truce-end-\")?_Y(y):void 0,f=D==null?void 0:D.termsRevision;mX.clear();const x=++V$t;if(mX.set(d,x),!(y.allianceWar&&!ln(y.allianceWar.recipientOwnerId??oe()))){if(t6=d,y.allianceConflict){qDn(d);return}if(y.allianceWar){const S=y.allianceWar;hTt({allyName:y.civName,targetName:Qn(S.targetId),previewRefuse:RVt(vi().wiarygodnoscN4OdmowaObowiazkuSojuszu),onFulfill:()=>Vle(d,!0),onRefuse:()=>Vle(d,!1)});return}t8t({id:y.id,civName:y.civName,title:y.civName+\": \"+WO(y.cmdType),detail:y.reason||WO(y.cmdType)},()=>JDn(y.id,!0,f,x),()=>JDn(y.id,!1,f,x),{hasNext:LDn(y.ownerId,d),onNext:()=>ODn(y.ownerId)})}}",
+      "pairLookup": "_Y=function(d){var y;if(d.id.startsWith(\"diplo-truce-end-\"))for(const D of Na.humanOwnerIds){const f=(y=g0.get(Jt(D,d.ownerId)))==null?void 0:y.truceEndOffer;if((f==null?void 0:f.inboxId)===d.id)return f}}",
+      "idCreation": "mqt=function(d,y,D){var O;const f=\"diplo-truce-end-\"+d+\"-\"+me+\"-\"+yo.length,x=new Set(yo.map(H=>H.id));for(const H of g0.values()){const V=(O=H.truceEndOffer)==null?void 0:O.inboxId;V&&x.add(V)}let S=f,W=1;for(;x.has(S);)S=f+\"-\"+W++;yo.push({id:S,ownerId:d,civName:Qn(d),cmdType:\"zaproponuj_pokoj\",reason:y,recipientOwnerId:D});for(const H of yo)H.id!==S&&H.ownerId===d&&H.cmdType===\"zaproponuj_pokoj\"&&H.id.startsWith(\"diplo-pend-\")&&cE(H)===D&&(H.supersededByTruceEndOfferId=S);return Ie(UP+\" \"+Qn(d)+\" \\u2014 \"+WO(\"zaproponuj_pokoj\"),4500),Pn(),S}",
+      "trucePairWrite": "function iNe(n,e,a,t){const o=n.getMeta(e,a);if(o.truceEndOffer!=null){sUn(o.truceEndOffer.turn,t)&&C4(n,e,a);return}if(o.truceUntilTurn==null||eUn(o.truceUntilTurn,t)!==\"revert_to_war\")return;const i=o.truceInitiatorId,r=rUn(i,e,a);if(n.setMeta(e,a,{...o,truceUntilTurn:void 0,truceEndTurn:t}),n.getStatus(e,a)===\"pokoj\"){if(i==null||r==null){C4(n,e,a);return}if(n.isHuman(r)||n.isHuman(i)){const s=n.isHuman(r)?i:r,c=s===r?i:r,w=L_(n,e,a),u=w!=null&&n.quotePn?B_(n.quotePn(w.payerId,w.payeeId)):null;if(w!=null&&u!=null&&!(u>0)){C4(n,e,a);return}const p=w!=null&&u!=null?aNe(w,n.isHuman(w.payerId),u):\"Rozejm wygas\\u0142 \\u2014 propozycja pokoju sta\\u0142ego z cen\\u0105 (odmowa = wojna)\",M=n.enqueueOffer(s,p,c);n.setMeta(e,a,{...n.getMeta(e,a),truceEndOffer:{turn:t,fromOwnerId:s,toOwnerId:c,inboxId:M,termsPayerId:w==null?void 0:w.payerId,termsCurrency:w==null?void 0:w.currency,termsAmount:u==null?void 0:Math.round(u),termsRevision:1}});return}oNe(n,e,a)?n.finalizePeace(i,r):C4(n,e,a)}}",
+      "audienceBinding": "onOpenPendingInbox:f=>MV(f)"
+    },
+    "substitutionCases": [
+      {
+        "name": "frozen-source-positive",
+        "expected": true,
+        "actual": true,
+        "pass": true
+      },
+      {
+        "name": "broken-click-callback",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "broken-active-recipient-filter",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "broken-metadata-id-join",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "decision-resolver-in-open-path",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      }
+    ]
+  },
+  "productClaim": false
+}

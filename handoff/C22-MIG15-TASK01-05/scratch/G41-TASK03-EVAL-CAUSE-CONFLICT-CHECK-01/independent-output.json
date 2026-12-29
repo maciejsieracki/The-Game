@@ -1,0 +1,100 @@
+﻿{
+  "result": "INDEPENDENT_CHECKS_PASS_WITH_UI_COMPATIBILITY_BLOCK",
+  "browserUsed": false,
+  "cases": [
+    {
+      "id": "ordinary-confirmed-refusal",
+      "actual": "REFUSAL",
+      "expected": "REFUSAL",
+      "passed": true,
+      "reason": "confirmed public reject click with unchanged turn and war display"
+    },
+    {
+      "id": "unconfirmed-same-turn-removal",
+      "actual": "BLOCK",
+      "expected": "BLOCK",
+      "passed": true,
+      "reason": "ambiguous cause: same-turn disappearance lacks confirmed public rejection action"
+    },
+    {
+      "id": "refusal-on-due-turn",
+      "actual": "BLOCK",
+      "expected": "BLOCK",
+      "passed": true,
+      "reason": "ambiguous cause: rejection overlaps an already-due or overdue deadline"
+    },
+    {
+      "id": "exact-next-turn-expiration",
+      "actual": "EXPIRATION",
+      "expected": "EXPIRATION",
+      "passed": true,
+      "reason": "offer disappeared on its exact public expiry turn"
+    },
+    {
+      "id": "early-removal",
+      "actual": "BLOCK",
+      "expected": "BLOCK",
+      "passed": true,
+      "reason": "ambiguous cause: disappearance is not on the exact public expiry turn"
+    },
+    {
+      "id": "skipped-expiry-boundary",
+      "actual": "BLOCK",
+      "expected": "BLOCK",
+      "passed": true,
+      "reason": "ambiguous cause: expected exactly one turn boundary"
+    },
+    {
+      "id": "contradictory-deadline-text-number",
+      "actual": "BLOCK",
+      "expected": "BLOCK",
+      "passed": true,
+      "reason": "ambiguous cause: visible deadline text conflicts with parsed expiry turn"
+    },
+    {
+      "id": "conflicting-rejection-and-war-return",
+      "actual": "BLOCK",
+      "expected": "BLOCK",
+      "passed": true,
+      "reason": "ambiguous cause: confirmed rejection and war-return signals conflict"
+    },
+    {
+      "id": "ordinary-war-return",
+      "actual": "WAR_RETURN",
+      "expected": "WAR_RETURN",
+      "passed": true,
+      "reason": "public war-return marker"
+    },
+    {
+      "id": "actual-visible-label:wygasa w tej turze",
+      "actual": "BLOCK",
+      "expected": "BLOCK",
+      "passed": true,
+      "reason": "ambiguous cause: exact public expiry turn unavailable"
+    },
+    {
+      "id": "actual-visible-label:wygasa za 1 turę",
+      "actual": "BLOCK",
+      "expected": "BLOCK",
+      "passed": true,
+      "reason": "ambiguous cause: exact public expiry turn unavailable"
+    },
+    {
+      "id": "actual-visible-label:wygasa za 2 tur",
+      "actual": "BLOCK",
+      "expected": "BLOCK",
+      "passed": true,
+      "reason": "ambiguous cause: exact public expiry turn unavailable"
+    }
+  ],
+  "visibleUi": {
+    "renderer": "function dre(n)",
+    "labels": [
+      "wygasa w tej turze",
+      "wygasa za 1 turę",
+      "wygasa za 2 tur"
+    ],
+    "exactAbsoluteParserMatch": false,
+    "sourceContainsAbsolutePhrase": false
+  }
+}

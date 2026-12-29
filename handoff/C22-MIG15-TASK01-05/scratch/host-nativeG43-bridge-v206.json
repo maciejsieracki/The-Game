@@ -1,0 +1,18 @@
+{
+  "root": "01a2c236-642d-7850-8250-959202033814",
+  "children": [
+    {
+      "child": "01a2c239-0be7-7a93-80bb-55be730e22c0",
+      "name": "/root/g43_t04_manpower_fixture_diagnostic_op",
+      "turns": {
+        "01a2c239-0c5e-7fb0-b741-68dabbd2257c": [
+          "gpt-6-luna",
+          "medium"
+        ]
+      },
+      "spawn": "item_29"
+    }
+  ],
+  "source": "native metadata only; no key or ACK inference",
+  "utc": "2026-12-29T14:35:26.310761+00:00"
+}

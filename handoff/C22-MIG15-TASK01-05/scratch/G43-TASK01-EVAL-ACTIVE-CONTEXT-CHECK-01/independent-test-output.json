@@ -1,0 +1,23 @@
+﻿{
+  "result": "PASS_INDEPENDENT_PRODUCER_READER_FIXTURE_CHECKS",
+  "readerCases": {
+    "selectedId": "diplo-truce-end-2-9-1",
+    "boundActiveOwnerId": 0,
+    "currentTurn": 9,
+    "negativeCaseCount": 19
+  },
+  "patchOrder": "9403_then_active_context_apply_check_pass",
+  "resultingMain": {
+    "bytes": 3178488,
+    "sha256": "dd829c360aad1c1ead018a647df08678ac955ef3cd968ca13ceadfbad5536076"
+  },
+  "activeAudienceSha256": "aed2eade1fbfa0183ac92553d23024d66cb811370c5393dfa0499c807d78c6da",
+  "modalHudSha256": "a9bf71fd5f7af0ecc964086f8cff7ec7d6e11e4c2ad2f5d24cc94496951dd097",
+  "limitations": [
+    "offline fixture DOM; no producer runtime/live UI qualification",
+    "producer fields and invalidation are statically checked against pinned source"
+  ],
+  "productApplied": false,
+  "browserUsed": false,
+  "hostUsed": false
+}

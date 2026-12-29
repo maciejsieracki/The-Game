@@ -1,0 +1,8 @@
+2eb404d3619876b145ed00b8e7f25bd76047fac72f91a0026eb208d2698ee610  war-transition-proof.cjs  4097 bytes
+474c19c2bce630587de7911983d1467e0d5ac1383a0091204c1116949ad46e1a  test-war-transition-proof.cjs  3569 bytes
+91e302256bf503c09ab78bb51de5d3241956355d0e36de07164d715d17468924  README.md  1625 bytes
+7989967c5587020973d152ce5cf9435f3352cece786d22407bcb3a031d74e251  RESULT.md  1374 bytes
+
+Pinned read-only input (outside this directory):
+ec4c05bb082dbef2817df5c88acb58149aebea6c2103c9fcf3c8299dc85eaba0  ../G43-TASK03-OP-TURN-SNAPSHOT-GUARD-01/turn-snapshot-guard.cjs  4316 bytes
+2de77210160bce550660b6a05d9198126c843b3043400910c39af034e5c8e14e  ../G43-TASK03-OP-TURN-SNAPSHOT-GUARD-01/frozen-diplomacyAudience.ts  152463 bytes

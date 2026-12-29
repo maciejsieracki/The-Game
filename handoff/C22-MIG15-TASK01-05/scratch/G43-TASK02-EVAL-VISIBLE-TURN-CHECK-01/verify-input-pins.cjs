@@ -1,0 +1,9 @@
+﻿'use strict';
+const fs=require('node:fs');const path=require('node:path');const cp=require('node:child_process');const crypto=require('node:crypto');
+const root=path.resolve(__dirname,'../..');const pkg=path.join(root,'scratch/G43-TASK02-DEFENSE-VISIBLE-TURN-01');const artifactPins=JSON.parse(fs.readFileSync(path.join(pkg,'artifact-pins.json'),'utf8'));const sourcePins=JSON.parse(fs.readFileSync(path.join(pkg,'input-pins.json'),'utf8'));const hostPins=JSON.parse(fs.readFileSync(path.join(pkg,'host-dom-evidence-pins.json'),'utf8'));const digest=b=>crypto.createHash('sha256').update(b).digest('hex');const checked=[];
+function check(rel,bytes,sha256){const full=path.resolve(root,rel);const data=fs.readFileSync(full);if(data.length!==bytes||digest(data)!==sha256)throw Error(`PIN_MISMATCH ${rel} ${data.length} ${digest(data)}`);checked.push({path:rel,bytes:data.length,sha256:digest(data)});}
+for(const a of artifactPins.artifacts)check(path.posix.join('scratch/G43-TASK02-DEFENSE-VISIBLE-TURN-01',a.name),a.bytes,a.sha256);
+for(const s of sourcePins.sources){const rel=path.posix.join('scratch/G43-TASK02-DEFENSE-VISIBLE-TURN-01/frozen-copy',s.path);check(rel,s.bytes,s.sha256);const gitPath=`${sourcePins.sourceTree}:${s.path}`;const blob=cp.execFileSync('git',['-C',path.join(root,'The-Game'),'cat-file','blob',gitPath],{maxBuffer:128*1024*1024});if(blob.length!==s.bytes||digest(blob)!==s.sha256)throw Error(`GIT_BLOB_MISMATCH ${gitPath}`);const oid=cp.execFileSync('git',['-C',path.join(root,'The-Game'),'rev-parse',gitPath],{encoding:'utf8'}).trim();if(oid!==s.blob)throw Error(`GIT_OID_MISMATCH ${gitPath} ${oid}`);}
+check(hostPins.path,hostPins.bytes,hostPins.sha256);
+process.stdout.write(JSON.stringify({result:'PASS_ALL_DEFENSE_HOST_AND_FROZEN_BLOB_PINS',checkedFilePins:checked.length,gitBlobsChecked:sourcePins.sources.length,hostEvidence:hostPins.path,hostSha256:hostPins.sha256},null,2)+'\n');
+

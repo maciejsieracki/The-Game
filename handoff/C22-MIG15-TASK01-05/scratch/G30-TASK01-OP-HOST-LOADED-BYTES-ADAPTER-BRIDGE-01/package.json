@@ -1,0 +1,7 @@
+{
+  "name": "c22-g30-task01-host-loaded-bytes-adapter-bridge-01",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Offline-tested single-host-session bridge from live byte capture to adapter 7884",
+  "dependencies": { "playwright-core": "1.56.1" }
+}

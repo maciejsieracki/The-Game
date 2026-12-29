@@ -1,0 +1,243 @@
+{
+  "database": {
+    "path": "scratch/C22-MIGRATION-20261227.sqlite",
+    "bytes": 7094272,
+    "sha256": "8c487a3f854558e0300fd129e243f6de11b3a853572571fec8c3b91f5fbebc20"
+  },
+  "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+  "eventRange": [
+    13862,
+    13880
+  ],
+  "rows": [
+    {
+      "seq": 13862,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "ARTIFACT",
+      "detail": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/README.md",
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01\\README.md",
+      "bytes": 1775,
+      "sha256": "2f1dee65bd8064f7b3412360384ff2e6d8bf197c698c8f8973509ce930e5cb3a",
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13863,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "ARTIFACT",
+      "detail": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/RESULT.md",
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01\\RESULT.md",
+      "bytes": 2043,
+      "sha256": "573e5342097df63ca2c4b3102a293ad43efe3da3a03b3878f4c7da94d6b433da",
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13864,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "ARTIFACT",
+      "detail": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/artifact-pins.json",
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01\\artifact-pins.json",
+      "bytes": 3398,
+      "sha256": "91b70e4f5e8a2b06d1e3743aae52ba1b9fee419a855b950dd37e4fa8da6163c3",
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13865,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "ARTIFACT",
+      "detail": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/diplomacy-proposals.ts",
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01\\diplomacy-proposals.ts",
+      "bytes": 204442,
+      "sha256": "7db26280e321344b1c1ece1618100ed442f484dd004be2a06bf0c35036d20865",
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13866,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "ARTIFACT",
+      "detail": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/diplomacyAudience.ts",
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01\\diplomacyAudience.ts",
+      "bytes": 149638,
+      "sha256": "6f1e63f1dc49a1884466e3a732d6d95077dd64bbe35c8fd687d113a07bd67d55",
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13867,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "ARTIFACT",
+      "detail": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/diplomacyTradeBasket.ts",
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01\\diplomacyTradeBasket.ts",
+      "bytes": 163497,
+      "sha256": "05664c342e5af7ba79ea977d3ba04648b7a146b0941ef15a1d03ab001943318c",
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13868,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "ARTIFACT",
+      "detail": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/hotseatTradeGate.test.cjs",
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01\\hotseatTradeGate.test.cjs",
+      "bytes": 3549,
+      "sha256": "d6d5c6eafd17b743012ba200bc4cc498f3621d3fe39e31dc8ca35923a95fda40",
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13869,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "ARTIFACT",
+      "detail": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/interHumanDiplomacyHud.ts",
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01\\interHumanDiplomacyHud.ts",
+      "bytes": 14888,
+      "sha256": "1e7984ac5ec2d8c207eb6cfb81c8a1854f5083b2474908f60a9f3df016b13c0c",
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13870,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "ARTIFACT",
+      "detail": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/main.ts",
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01\\main.ts",
+      "bytes": 3122014,
+      "sha256": "99a323d54a7dd5a948c804e866df86835632bb7fff442eb64234607153a67fb9",
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13871,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "ARTIFACT",
+      "detail": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/seat-trade.patch",
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01\\seat-trade.patch",
+      "bytes": 24134,
+      "sha256": "f9ad0b5a82ed6a78985cf7473490f8d5e59fa5fe06228c2d75f1c47b9a30a070",
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13872,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "ARTIFACT",
+      "detail": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/source-diplomacy-proposals.ts",
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01\\source-diplomacy-proposals.ts",
+      "bytes": 204442,
+      "sha256": "7db26280e321344b1c1ece1618100ed442f484dd004be2a06bf0c35036d20865",
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13873,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "ARTIFACT",
+      "detail": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/source-diplomacyAudience.ts",
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01\\source-diplomacyAudience.ts",
+      "bytes": 149638,
+      "sha256": "6f1e63f1dc49a1884466e3a732d6d95077dd64bbe35c8fd687d113a07bd67d55",
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13874,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "ARTIFACT",
+      "detail": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/source-diplomacyTradeBasket.ts",
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01\\source-diplomacyTradeBasket.ts",
+      "bytes": 163497,
+      "sha256": "05664c342e5af7ba79ea977d3ba04648b7a146b0941ef15a1d03ab001943318c",
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13875,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "ARTIFACT",
+      "detail": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/source-interHumanDiplomacyHud.ts",
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01\\source-interHumanDiplomacyHud.ts",
+      "bytes": 14541,
+      "sha256": "f48b6d382c00118ee3d7fc3180ab765627e4b49d297af50878f9b15f1f28d32d",
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13876,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "ARTIFACT",
+      "detail": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/source-main.ts",
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01\\source-main.ts",
+      "bytes": 3118332,
+      "sha256": "7537571640b3d34a6bfb60663b6d67b38d6721dce36257b9762d1b8efc913fa7",
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13877,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "ARTIFACT",
+      "detail": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01/game/hotseatTradeGate.ts",
+      "path": "scratch/G43-TASK02-OP-SEAT-TRADE-PATCH-01\\game\\hotseatTradeGate.ts",
+      "bytes": 3061,
+      "sha256": "473820bbd3b641328ae84bab884e3310b817626678e384abb8521e851d3809b9",
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13878,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "RESULT",
+      "detail": "PASS_OFFLINE_PATCH_AND_WRAPPER; UI UNQUALIFIED; no full app build or live qualification.",
+      "path": null,
+      "bytes": null,
+      "sha256": null,
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13879,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "FINAL_ANSWER",
+      "detail": "Author final received; output artifact bytes pinned. P8 HOLD workflow STOP.",
+      "path": null,
+      "bytes": null,
+      "sha256": null,
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    },
+    {
+      "seq": 13880,
+      "key": "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+      "kind": "NATIVE_COMPLETE_CONFIRMED",
+      "detail": "Fresh list_agents confirms completed child turn 01a2c1ca-691a-7d53-a40a-34e68adf2b35; gpt-6-luna medium.",
+      "path": null,
+      "bytes": null,
+      "sha256": null,
+      "utc": "2026-12-29T12:55:18.536141+00:00",
+      "received": "2026-12-29T12:55:18.536141+00:00",
+      "thread": "01a2c130-6ed3-76f2-8723-0f4f61211944"
+    }
+  ],
+  "nativeCompletionTurnId": "01a2c1ca-691a-7d53-a40a-34e68adf2b35"
+}

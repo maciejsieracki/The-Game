@@ -1,0 +1,23 @@
+﻿C22/MIG15/TASK05/G43/OP/PERSISTENT-ORDER-SEQUENCE/01 — RESULT
+
+Status: OFFLINE PASS for the standalone patch and RED/GREEN regression suite. No product files, browser/host, runtime, or user saves were touched.
+
+Implementation:
+- Persistent `cityRecruitOrderLastSequenceByCity` is part of `SaveGame`; the existing generic serializer preserves it and deserialization passes it through. Load restores valid values, legacy saves with no field start at sequence 0, and new-game resets clear the counter map. Malformed present counters are marked invalid so eligible recruitment is refused before costs or queue state changes.
+- The purchase path calls a pure batch preparer before any payment mutations. It commits the next sequence only after appending the accepted queue entries. Queue shortening or production does not reset this persisted per-city counter.
+- New receipt IDs include the city key and monotonic order sequence as well as a suffix returned by the existing `gameIdSuffix`; `rr2_` separates new IDs from 9461's previous `rr_` namespace.
+
+Evidence:
+- RED demonstrates the actual previous queue-length formula repeats a receipt after shortening, executing the exact `hashStr`, `mixSeed`, and `gameIdSuffix` function bodies extracted from frozen `game-rng.ts`.
+- GREEN executes the same frozen `gameIdSuffix` through the new helper and confirms same-city, same-unit, same-commander, same-turn repurchase produces a distinct receipt after queue shortening.
+- Six tests pass: old-save initialization, save-shaped JSON roundtrip, refusal without sequence mutation, source-path mutation ordering, and save/load wiring.
+- Exact patch 9461 check/application passed on a fresh isolated frozen cfbe copy. Observer patch 9908 was included. The persistent patch then passed default `git apply --check` with no whitespace flags on that copy.
+- No full game runtime or real save/load function execution was performed. Node's built-in TypeScript stripper cannot load the current `save.ts` because it uses unsupported parameter-property syntax; tests therefore check the actual serializer/deserializer wiring in source plus counter roundtrip behavior. No dependencies were installed.
+
+Pins:
+- `persistent-order-sequence.patch`: 8399 bytes; SHA-256 `a82854e44ed2a6959607dbcafa849adba42a5c69925b8ec183cbe261a1becc8c`.
+- Included `queue-receipt.patch`: 3091 bytes; SHA-256 `f443312f44920708aba90f22f2aa8914f96f152c488bba775338d4b144cff545`.
+- Included `observer.patch`: 3277 bytes; SHA-256 `ba7d1c52fa7a1efdc2610c974e7288b958334d9aa223e22873f2de8d1aea60f3`.
+- `persistent-order-sequence.test.mjs`: 5731 bytes; SHA-256 `1d2e3148f39393365f91a50e15901b34b63a78da3c3623e9d213517ee1d09254`.
+
+Patch remains diagnostic. No P8 qualification or runtime claim.

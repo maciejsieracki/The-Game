@@ -1,0 +1,72 @@
+﻿{
+  "verdict": "BLOCK_REAL_PAGE_BINDING_UNAVAILABLE_ON_UNMODIFIED_BUILD",
+  "contract": {
+    "viewRendersInboxRowId": true,
+    "viewRendersInboxOpenId": true,
+    "viewExposesActiveOwnerId": false,
+    "viewExposesCurrentTurnKey": false,
+    "viewExposesPartyPriceTurnTuple": false,
+    "frozenModalExposesInboxId": false,
+    "frozenModalHasAcceptButton": true,
+    "frozenModalHasRejectButton": true,
+    "proposedModalExposesInboxId": true,
+    "proposedModalExposesActiveOwnerId": true,
+    "proposedModalExposesAmountAndTurn": true
+  },
+  "buildPin": {
+    "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\host-task14-cfbe3ae0-02\\index.html",
+    "bytes": 21656369,
+    "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26"
+  },
+  "patchPin": {
+    "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK01-OP-OFFER-PAGE-BINDING-01\\inputs\\public-offer-identity.patch",
+    "bytes": 8660,
+    "sha256": "3f58cb0717a1dc50152ba25c170adb0f2eb6b7d39d80c70cec28407baf89cf3c"
+  },
+  "inputs": [
+    {
+      "path": "scratch\\G43-TASK01-OP-OFFER-PAGE-BINDING-01\\inputs\\public-offer-identity.patch",
+      "bytes": 8660,
+      "sha256": "3f58cb0717a1dc50152ba25c170adb0f2eb6b7d39d80c70cec28407baf89cf3c"
+    },
+    {
+      "path": "scratch\\G43-TASK01-OP-OFFER-PAGE-BINDING-01\\inputs\\frozen-ui\\diplomacyAudience.ts",
+      "bytes": 149638,
+      "sha256": "6f1e63f1dc49a1884466e3a732d6d95077dd64bbe35c8fd687d113a07bd67d55"
+    },
+    {
+      "path": "scratch\\G43-TASK01-OP-OFFER-PAGE-BINDING-01\\inputs\\frozen-ui\\diplomacyPendingHud.ts",
+      "bytes": 3264,
+      "sha256": "56aa1f85274ac2b6b4cde5a3da5a83014bf51db76bdf6dc7886d41e61cef2c81"
+    },
+    {
+      "path": "scratch\\G43-TASK01-OP-OFFER-PAGE-BINDING-01\\inputs\\proposed-ui\\diplomacyPendingHud.ts",
+      "bytes": 4868,
+      "sha256": "a074e9ed07a91bd788e648d2ca45dfba77fc54d998d071d9ec47e60469c61c18"
+    },
+    {
+      "path": "scratch\\G43-TASK01-EVAL-OFFER-PATCH-CHECK-01\\independent-offer-eval.cjs",
+      "bytes": 7757,
+      "sha256": "cf350a9b50792e3003cc399c6d9dc9465d5fe3341b830c474690a8bd3fac4cc9"
+    },
+    {
+      "path": "scratch\\G43-TASK01-EVAL-OFFER-PATCH-CHECK-01\\RESULT.md",
+      "bytes": 3549,
+      "sha256": "83c4b42e8d6cf911f6e5f1ce6bc69d6600a870d545b209119caf44db1bc42733"
+    }
+  ],
+  "cases": [
+    {
+      "name": "caller page substitution",
+      "result": "PAGE_SUBSTITUTION"
+    },
+    {
+      "name": "two similar visible offers without an authentic selected ID",
+      "result": "SIMILAR_OFFERS_HAVE_NO_AUTHENTIC_SELECTED_ID"
+    },
+    {
+      "name": "actual frozen UI shape; buttons visible but offer identity absent",
+      "result": "AUTHENTIC_SELECTED_INBOX_ID_MISSING"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "taskKey": "C22/MIG15/TASK02/G43/DEFENSE/VISIBLE-TURN/01",
+  "path": "scratch/host-9702-dom/result.json",
+  "bytes": 211,
+  "sha256": "f3d5496d3b1081434f28aaf879c7fe1801fc4adfbc12f66cb17db19056b94c7e",
+  "observedTurn": {
+    "tagName": "DIV",
+    "className": "et-turn-lbl",
+    "parentClassName": "civ-bottom-bar",
+    "text": "TURA 1 · 4000 P.N.E.",
+    "visible": true
+  },
+  "selector": ".civ-bottom-bar > .et-turn-lbl",
+  "reportReason": "WORLD_READINESS_TIMEOUT"
+}

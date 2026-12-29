@@ -1,0 +1,7 @@
+﻿{
+  "name": "c22-g30-host-map-city-entry",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Fail-closed host map-to-city-view adapter using only a public city marker",
+  "dependencies": { "playwright-core": "1.56.1" }
+}

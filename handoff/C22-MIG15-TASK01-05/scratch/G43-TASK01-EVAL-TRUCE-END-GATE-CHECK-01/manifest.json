@@ -1,0 +1,27 @@
+﻿{
+    "verdict":  "BLOCK_SYNTHETIC_OR_SUBSTITUTED_ID_ACCEPTED; STATIC_SOURCE_TRACE_ONLY",
+    "key":  "C22/MIG15/TASK01/G43/EVAL/TRUCE-END-GATE-CHECK/01",
+    "nativeTurn":  "01a2c1f6-f472-71b1-99ea-168bdeaab29c",
+    "consumedOPManifest":  {
+                               "path":  "scratch/G43-TASK01-OP-TRUCE-END-HOST-SCENARIO-01/artifact-pins.json",
+                               "sha256":  "60f1acae86cd80debdb1a95ffdd14ff8a016349075017917999f9ad66f068c35a",
+                               "bytes":  3203
+                           },
+    "artifacts":  [
+                      {
+                          "path":  "independent-eval.cjs",
+                          "sha256":  "64453ca368169becacde3bd48139bd8f6f1b50c3ca140bf1ed19c07b203f3935",
+                          "bytes":  9199
+                      },
+                      {
+                          "path":  "offline-eval.json",
+                          "sha256":  "6bcad51290eeca7be823142458ac253249dbfd9fd8aa3dd916a8fb4433080e39",
+                          "bytes":  9331
+                      },
+                      {
+                          "path":  "RESULT.md",
+                          "sha256":  "92d6a949e6031d5e7ea9c4c2171bd88797b7118e2b397fba9fe42f9380bb7f7f",
+                          "bytes":  2441
+                      }
+                  ]
+}

@@ -1,0 +1,55 @@
+﻿{
+  "verdict": "OFFLINE_NEGATIVE_TESTS_OK",
+  "buildPin": {
+    "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\host-task14-cfbe3ae0-02\\index.html",
+    "bytes": 21656369,
+    "sha256": "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26"
+  },
+  "frozenTemplate": {
+    "rowCarriesInboxId": true,
+    "modalCarriesInboxId": false
+  },
+  "cases": [
+    {
+      "name": "real-template no modal identity",
+      "verdict": "BLOCK",
+      "reason": "decision window exposes no stable inbox ID; frozen template does not link the modal to the selected inbox item"
+    },
+    {
+      "name": "player substitution",
+      "verdict": "BLOCK",
+      "reason": "visible modal player does not match selected inbox row"
+    },
+    {
+      "name": "amount substitution",
+      "verdict": "BLOCK",
+      "reason": "visible item or amount text differs between selected row and modal"
+    },
+    {
+      "name": "different player in modal",
+      "verdict": "BLOCK",
+      "reason": "visible modal player does not match selected inbox row"
+    },
+    {
+      "name": "ambiguous visible page",
+      "verdict": "BLOCK",
+      "reason": "visible page is missing or ambiguous"
+    },
+    {
+      "name": "ambiguous row duplicate",
+      "verdict": "BLOCK",
+      "reason": "selected inbox row is missing, duplicated, or mismatched"
+    },
+    {
+      "name": "wrong stable ID",
+      "verdict": "BLOCK",
+      "reason": "decision window ID does not match selected inbox entry"
+    },
+    {
+      "name": "ambiguous turn",
+      "verdict": "BLOCK",
+      "reason": "visible turn is missing or ambiguous"
+    }
+  ],
+  "positiveControl": "PASS_READ_ONLY_BINDING"
+}

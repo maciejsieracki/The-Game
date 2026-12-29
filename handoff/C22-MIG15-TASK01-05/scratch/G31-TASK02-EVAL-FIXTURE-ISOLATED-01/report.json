@@ -1,0 +1,52 @@
+{
+  "taskKey": "C22/MIG15/TASK02/G31/OP/FIXTURE-ISOLATED/01",
+  "mode": "offline-single-report-await-host",
+  "status": "BLOCK_HOST_REQUIRED",
+  "startedUtc": "2026-12-28T21:06:21.665Z",
+  "endedUtc": "2026-12-28T21:06:21.819Z",
+  "browserLaunched": false,
+  "productPageTouched": false,
+  "productStateChanged": false,
+  "argvImport": "PASS_NO_SIDE_EFFECTS",
+  "offlineContract": "OFFLINE_CONTRACT_OK",
+  "fixtureEvidence": [
+    {
+      "path": "scratch\\G30-host-fixture02-a.cjs",
+      "bytes": 1416,
+      "sha256": "1ee0aedb986e11a3348a7902f906545f70f9b60f3fc38492900874a09d13a88c"
+    },
+    {
+      "path": "scratch\\G30-host-fixture02-a.cjs.json",
+      "bytes": 3350,
+      "sha256": "f2e4a8f6b2f2a1bc72e404a9f5e5d2cf5ee86fd1a4deba23e976113525770282",
+      "status": null,
+      "error": "Error: spawnSync C:\\Users\\Maciej Sieracki\\AppData\\Local\\hermes\\tools\\node-26.15.1-win32-x64\\node.exe ETIMEDOUT"
+    },
+    {
+      "path": "scratch\\G30-host-fixture02-b.cjs",
+      "bytes": 1772,
+      "sha256": "1da076be5bf42421598fff0b4464f1140a6c72fa2b8d1c30cc2503b3a46aaa3f"
+    },
+    {
+      "path": "scratch\\G30-host-fixture02-b.cjs.json",
+      "bytes": 2818,
+      "sha256": "1c280ba5d8565d30738af55e87556af36e51c1274aa18105eb8b8b52cd2547cd",
+      "status": null,
+      "error": "Error: spawnSync C:\\Users\\Maciej Sieracki\\AppData\\Local\\hermes\\tools\\node-26.15.1-win32-x64\\node.exe ETIMEDOUT"
+    },
+    {
+      "path": "scratch\\G30-host-fixture02-c.cjs",
+      "bytes": 2035,
+      "sha256": "254d6a1defa9cfb34de97b33758ee41bf0a991b35fa3461b73ede2d362a2c1cb"
+    },
+    {
+      "path": "scratch\\G30-host-fixture02-c.cjs.json",
+      "bytes": 2697,
+      "sha256": "1438cb09f1c1e6b3e4426646a71bc8245bb7c85180b7615434acb1cb047e8efe",
+      "status": 0,
+      "error": ""
+    }
+  ],
+  "hostReport": "host-report.json",
+  "closure": "pending approved host Chrome result"
+}

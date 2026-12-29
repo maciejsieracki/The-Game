@@ -1,0 +1,73 @@
+{
+  "root": "01a2c0b8-6177-7801-a30f-9fbbf79dd4e1",
+  "children": [
+    {
+      "child": "01a2c0b9-87e9-7e62-ac60-d5f8512e83e1",
+      "name": "/root/g40_task05_op_queue_intent",
+      "turns": {
+        "01a2c0b9-884d-7bb1-bb98-627db256fe70": [
+          "gpt-6-luna",
+          "medium"
+        ]
+      },
+      "spawn": "item_18"
+    },
+    {
+      "child": "01a2c0ba-5763-7dd3-b0be-e6da1ad6dace",
+      "name": "/root/g40_task01_eval_inbox_pair",
+      "turns": {
+        "01a2c0ba-57c0-7652-bcc6-4cca2db80b2c": [
+          "gpt-6-luna",
+          "medium"
+        ]
+      },
+      "spawn": "item_32"
+    },
+    {
+      "child": "01a2c0bb-4077-7dd1-9dbb-f8365692ee4e",
+      "name": "/root/g40_task02_op_visible_settlement",
+      "turns": {
+        "01a2c0bb-40fa-7170-b096-45db9c327d70": [
+          "gpt-6-luna",
+          "medium"
+        ]
+      },
+      "spawn": "item_46"
+    },
+    {
+      "child": "01a2c0bc-06fa-7f83-a9ba-dbfa1dcdbefc",
+      "name": "/root/g40_task03_eval_refusal_deadline",
+      "turns": {
+        "01a2c0bc-0750-7060-8409-b3a7be93b4ea": [
+          "gpt-6-luna",
+          "medium"
+        ]
+      },
+      "spawn": "item_57"
+    },
+    {
+      "child": "01a2c0bc-b7f9-7aa3-ad41-7ef5c64d5aa1",
+      "name": "/root/g40_task04_op_founding_click",
+      "turns": {
+        "01a2c0bc-b85f-72a3-97c5-d8cc6fb1b614": [
+          "gpt-6-luna",
+          "medium"
+        ]
+      },
+      "spawn": "item_66"
+    },
+    {
+      "child": "01a2c0bf-10a1-7010-a8d8-b01f19231aa3",
+      "name": "/root/g40_task01_op_serialized_click",
+      "turns": {
+        "01a2c0bf-111c-7b22-907e-0d8c96c646a8": [
+          "gpt-6-luna",
+          "medium"
+        ]
+      },
+      "spawn": "item_92"
+    }
+  ],
+  "source": "native metadata only; no key or ACK inference",
+  "utc": "2026-12-29T07:41:20.284856+00:00"
+}

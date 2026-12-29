@@ -1,0 +1,46 @@
+﻿{
+  "result": "CAUSE_CLASSIFICATION_TESTS_PASS",
+  "browserUsed": false,
+  "cases": [
+    {
+      "id": "confirmed-public-rejection",
+      "status": "REFUSAL",
+      "cause": "confirmed public reject click with unchanged turn and war display"
+    },
+    {
+      "id": "same-turn-disappearance-without-provenance",
+      "status": "BLOCK",
+      "cause": "ambiguous cause: same-turn disappearance lacks confirmed public rejection action"
+    },
+    {
+      "id": "expiry-exact-boundary",
+      "status": "EXPIRATION",
+      "cause": "offer disappeared on its exact public expiry turn"
+    },
+    {
+      "id": "expiry-before-deadline",
+      "status": "BLOCK",
+      "cause": "ambiguous cause: disappearance is not on the exact public expiry turn"
+    },
+    {
+      "id": "already-past-deadline-ambiguous",
+      "status": "BLOCK",
+      "cause": "ambiguous cause: disappearance is not on the exact public expiry turn"
+    },
+    {
+      "id": "explicit-war-return",
+      "status": "WAR_RETURN",
+      "cause": "public war-return marker"
+    },
+    {
+      "id": "unattributed-war-change",
+      "status": "BLOCK",
+      "cause": "ambiguous cause: war display changed without a distinct public war-return marker"
+    },
+    {
+      "id": "expiry-and-war-change-collide",
+      "status": "BLOCK",
+      "cause": "ambiguous cause: war display changed without a distinct public war-return marker"
+    }
+  ]
+}

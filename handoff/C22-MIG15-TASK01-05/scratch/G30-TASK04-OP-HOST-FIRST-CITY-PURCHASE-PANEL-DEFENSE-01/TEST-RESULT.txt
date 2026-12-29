@@ -1,0 +1,6 @@
+﻿node --check scratch/G30-TASK04-OP-HOST-FIRST-CITY-PURCHASE-PANEL-DEFENSE-01/runner.cjs: PASS
+node scratch/G30-TASK04-OP-HOST-FIRST-CITY-PURCHASE-PANEL-DEFENSE-01/runner.cjs --contract-check: PASS
+Actual build pins verified in contract: index.html and all three audio packs.
+Wrong index SHA: BLOCK before click. Wrong active URL: BLOCK. CDP remote close call: absent.
+Host DOM occlusion probe: implemented pre-click for both controls, not run; injects and removes actual DOM overlay, checks elementFromPoint plus 3x3 hit grid.
+No Chrome/WSL/Codex/replay; no product state or purchase action. Runtime BLOCK / NOT RUN.

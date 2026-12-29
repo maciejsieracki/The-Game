@@ -1,0 +1,14 @@
+{
+  "taskKey": "C22/MIG15/TASK02/G43/DEFENSE/WORLD-READY/01",
+  "artifacts": [
+    { "name": "host-evidence-pins.json", "bytes": 644, "sha256": "a0906e5a04cb542ec66578bc2f8970e763c4fa80c086f8041ca9d89b2611f320" },
+    { "name": "input-pins.json", "bytes": 1768, "sha256": "2233b4d87cafc044b74f82c8bf7d952989fa78ea988a840940b69f2a6c6f4cc6" },
+    { "name": "README.md", "bytes": 3308, "sha256": "eb8f3bf700d6902a4cdcddb3ddcca0ca2ba5ea26f8fe5a119f5ae2f5784c6337" },
+    { "name": "RESULT.md", "bytes": 2794, "sha256": "5f23aef6175cdadcc1ef588c8960ddd863f893267377ccde1a753d7fbeb83a91" },
+    { "name": "source-verification.json", "bytes": 1469, "sha256": "59efd9ec8082848d318f9592c5274e04334ee827b8f2ee02baabe8bf28d57a10" },
+    { "name": "verify-frozen-inputs.cjs", "bytes": 1593, "sha256": "412a45069922d9aad06443bd66b2b667d92aae57511ecaa59aa233a5bedd5e8d" },
+    { "name": "world-ready.cjs", "bytes": 8632, "sha256": "f58e14f939526ef6ec41d5776d0b525455b51b3e205f6c71ad1498065dc0a9c7" },
+    { "name": "world-ready.test.cjs", "bytes": 5774, "sha256": "a9a94f0e8ca71682c0b99480ef30987608ba6b5485dea1b2cdf44524fd7067ca" }
+  ],
+  "selfPin": "artifact-pins.json SHA-256 is carried in the separately keyed RESULT message"
+}

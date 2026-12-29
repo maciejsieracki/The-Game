@@ -1,0 +1,280 @@
+diff --git a/src/game/save.ts b/src/game/save.ts
+index 301b7bd..d30bb43 100644
+--- a/src/game/save.ts
++++ b/src/game/save.ts
+@@ -335,6 +335,65 @@ export interface GraczSaveV3 {
+   ruchSwiataPace: RuchSwiataPace;
+ }
+ 
++/** Durable, public diplomacy transition cards only; transient HUD/UI fields are excluded. */
++export interface PersistedDiplomacyTransitionEvent {
++  id: string;
++  icon: string;
++  title: string;
++  subtitle: string;
++  kind: 'enemy' | 'diplo';
++  turnCreated: number;
++  audienceOwnerIds: number[];
++}
++
++export const MAX_PERSISTED_DIPLOMACY_TRANSITION_EVENTS = 8;
++
++function sanitizePersistedDiplomacyTransitionEvents(
++  input: unknown,
++  humanOwnerIds: unknown,
++): PersistedDiplomacyTransitionEvent[] | undefined {
++  if (!Array.isArray(input)) return undefined;
++  const humans = new Set(
++    Array.isArray(humanOwnerIds)
++      ? humanOwnerIds.filter((id): id is number => Number.isSafeInteger(id) && id >= 0)
++      : [],
++  );
++  const seen = new Set<string>();
++  const output: PersistedDiplomacyTransitionEvent[] = [];
++  for (const raw of input) {
++    if (output.length >= MAX_PERSISTED_DIPLOMACY_TRANSITION_EVENTS) break;
++    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
++    const item = raw as Record<string, unknown>;
++    const id = item.id;
++    const validId = typeof id === 'string'
++      && id.length <= 160
++      && (/^truce-offer-receipt-(?:refusal|expiry)-[A-Za-z0-9._:-]{1,128}$/.test(id)
++        || /^truce-war-[0-9]+-[0-9]+_[0-9]+$/.test(id));
++    if (!validId || seen.has(id as string)) continue;
++    if (typeof item.icon !== 'string' || item.icon.length > 12
++        || typeof item.title !== 'string' || item.title.length > 240
++        || typeof item.subtitle !== 'string' || item.subtitle.length > 480
++        || (item.kind !== 'enemy' && item.kind !== 'diplo')
++        || !Number.isSafeInteger(item.turnCreated) || (item.turnCreated as number) < 0) continue;
++    if (!Array.isArray(item.audienceOwnerIds)) continue;
++    const audience = [...new Set(item.audienceOwnerIds.filter(
++      (id): id is number => Number.isSafeInteger(id) && id >= 0 && humans.has(id),
++    ))].slice(0, 2);
++    if (audience.length === 0) continue;
++    seen.add(id as string);
++    output.push({
++      id: id as string,
++      icon: item.icon,
++      title: item.title,
++      subtitle: item.subtitle,
++      kind: item.kind,
++      turnCreated: item.turnCreated as number,
++      audienceOwnerIds: audience,
++    });
++  }
++  return output;
++}
++
+ export interface SaveGame {
+   /** Save format version; must match SAVE_VERSION to load. */
+   wersja: number;
+@@ -362,6 +421,9 @@ export interface SaveGame {
+    */
+   resourceLedgerHistory?: LedgerHistorySave;
+ 
++  /** Bounded durable diplomacy transition cards. Missing in legacy saves means no history. */
++  diplomacyTransitionEvents?: PersistedDiplomacyTransitionEvent[];
++
+   /** All units on the map (the live `units: RuntimeUnit[]`). */
+   units: RuntimeUnit[];
+ 
+@@ -572,7 +634,14 @@ function getStorage(): Storage | null {
+  * Pure: no side effects, no I/O.
+  */
+ export function serializeGame(s: SaveGame): string {
+-  const stamped: SaveGame = { ...s, wersja: SAVE_VERSION };
++  const stamped: SaveGame = {
++    ...s,
++    wersja: SAVE_VERSION,
++    diplomacyTransitionEvents: sanitizePersistedDiplomacyTransitionEvents(
++      s.diplomacyTransitionEvents,
++      s.humanOwnerIds,
++    ),
++  };
+   return JSON.stringify(stamped, setAwareReplacer);
+ }
+ 
+@@ -803,6 +872,10 @@ export function deserializeGame(json: string): SaveGame {
+     // bez tej linii dziennik „Skąd zapasy” (resourceLedgerHistory) ginie przy KAŻDYM wczytaniu z magazynu
+     // (loadFromLocal -> deserializeGame), choć jest w zapisie. Stary zapis bez pola = undefined = pusty dziennik.
+     resourceLedgerHistory: Array.isArray(obj2.resourceLedgerHistory) ? obj2.resourceLedgerHistory : undefined,
++    diplomacyTransitionEvents: sanitizePersistedDiplomacyTransitionEvents(
++      obj2.diplomacyTransitionEvents,
++      Array.isArray(obj2.humanOwnerIds) ? obj2.humanOwnerIds : [0],
++    ),
+     meta: obj.meta,
+     mapQuality: obj2.mapQuality,
+     renderQuality: obj2.renderQuality,
+diff --git a/src/main.ts b/src/main.ts
+index bba745d..9f4c1ca 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1416,8 +1416,10 @@ import {
+   setLastPlayedSlotId, checkSaveIntegrity, AUTOSAVE_SLOT_ID,
+   FSA_SLOT_PREFIX,
+   SAVE_VERSION,
++  MAX_PERSISTED_DIPLOMACY_TRANSITION_EVENTS,
+   IncompatibleSaveFormatError,
+   type SaveGame,
++  type PersistedDiplomacyTransitionEvent,
+   type SaveToLocalResult,
+   type GraczSaveV3,
+ } from './game/save';
+@@ -13840,6 +13842,7 @@ async function boot(): Promise<void> {
+               warEventLog.unshift({
+                 id: evId, icon: '⚔', title: 'Rozejm wygasł, wojna wraca: ' + ownerDiploLabel(other),
+                 subtitle: 'Bez pokoju stałego po końcu rozejmu (odmowa lub brak zgody)', kind: 'enemy', turnCreated: turn,
++                audienceOwnerIds: [a, b].filter(ownerId => isHuman(ownerId)),
+               });
+               trimWarEventLog();
+             }
+@@ -14031,7 +14034,8 @@ async function boot(): Promise<void> {
+       toOwnerId: number,
+       cause: 'refusal' | 'expiry',
+     ): void {
+-      if (!inboxId || !Number.isSafeInteger(fromOwnerId) || !Number.isSafeInteger(toOwnerId) || fromOwnerId === toOwnerId) return;
++      if (!inboxId || !Number.isSafeInteger(fromOwnerId) || !Number.isSafeInteger(toOwnerId)
++          || fromOwnerId === toOwnerId || (!isHuman(fromOwnerId) && !isHuman(toOwnerId))) return;
+       const eventId = `truce-offer-receipt-${cause}-${inboxId}`;
+       if (warEventLog.some(event => event.id === eventId)) return;
+       const relation = getDiploRelation(fromOwnerId, toOwnerId);
+@@ -14042,11 +14046,90 @@ async function boot(): Promise<void> {
+         subtitle: `${cause === 'refusal' ? 'Odmowa' : 'Wygasniecie'} w turze ${turn}; stan relacji: ${relation.status}`,
+         kind: 'diplo',
+         turnCreated: turn,
++        audienceOwnerIds: [fromOwnerId, toOwnerId].filter(ownerId => isHuman(ownerId)),
+       });
+       trimWarEventLog();
+       refreshD1bHud();
+     }
+ 
++    function isPersistedDiplomacyTransitionEventId(id: string): boolean {
++      return id.startsWith('truce-offer-receipt-refusal-')
++        || id.startsWith('truce-offer-receipt-expiry-')
++        || id.startsWith('truce-war-');
++    }
++
++    function diplomacyTransitionEventsForSave(
++      events: readonly SidePanelEvent[],
++      humanOwnerIds: readonly number[],
++    ): PersistedDiplomacyTransitionEvent[] {
++      const humanSet = new Set(humanOwnerIds);
++      return events
++        .filter(event => isPersistedDiplomacyTransitionEventId(event.id)
++          && Array.isArray(event.audienceOwnerIds)
++          && event.audienceOwnerIds.some(ownerId => humanSet.has(ownerId)))
++        .slice(0, MAX_PERSISTED_DIPLOMACY_TRANSITION_EVENTS)
++        .map(event => ({
++          id: event.id,
++          icon: event.icon,
++          title: event.title,
++          subtitle: event.subtitle ?? '',
++          kind: event.kind === 'enemy' ? 'enemy' as const : 'diplo' as const,
++          turnCreated: Number.isSafeInteger(event.turnCreated) && (event.turnCreated as number) >= 0
++            ? event.turnCreated as number : turn,
++          audienceOwnerIds: [...new Set((event.audienceOwnerIds ?? []).filter(ownerId => humanSet.has(ownerId)))].slice(0, 2),
++        }));
++    }
++
++    function restoreDiplomacyTransitionEvents(
++      events: SidePanelEvent[],
++      savedEvents: unknown,
++      humanOwnerIds: readonly number[],
++    ): void {
++      for (let i = events.length - 1; i >= 0; i--) {
++        if (isPersistedDiplomacyTransitionEventId(events[i]!.id)) events.splice(i, 1);
++      }
++      if (!Array.isArray(savedEvents)) return;
++      const humanSet = new Set(humanOwnerIds);
++      const seen = new Set<string>();
++      const restored: SidePanelEvent[] = [];
++      for (const raw of savedEvents) {
++        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
++        const event = raw as Partial<PersistedDiplomacyTransitionEvent>;
++        if (typeof event.id !== 'string' || !isPersistedDiplomacyTransitionEventId(event.id)
++            || seen.has(event.id) || typeof event.icon !== 'string' || typeof event.title !== 'string'
++            || typeof event.subtitle !== 'string' || (event.kind !== 'enemy' && event.kind !== 'diplo')
++            || !Number.isSafeInteger(event.turnCreated) || !Array.isArray(event.audienceOwnerIds)) continue;
++        const audienceOwnerIds = [...new Set(event.audienceOwnerIds.filter(
++          (ownerId): ownerId is number => Number.isSafeInteger(ownerId) && humanSet.has(ownerId),
++        ))].slice(0, 2);
++        if (!audienceOwnerIds.length) continue;
++        seen.add(event.id);
++        restored.push({
++          id: event.id,
++          icon: event.icon,
++          title: event.title,
++          subtitle: event.subtitle,
++          kind: event.kind,
++          turnCreated: event.turnCreated as number,
++          audienceOwnerIds,
++        });
++        if (restored.length >= MAX_PERSISTED_DIPLOMACY_TRANSITION_EVENTS) break;
++      }
++      events.unshift(...restored);
++      while (events.length > MAX_PERSISTED_DIPLOMACY_TRANSITION_EVENTS) events.pop();
++    }
++
++    function dismissPersistedDiplomacyTransitionEvent(events: SidePanelEvent[], id: string): boolean {
++      if (!isPersistedDiplomacyTransitionEventId(id)) return false;
++      const idx = events.findIndex(event => event.id === id);
++      if (idx >= 0) events.splice(idx, 1);
++      return true;
++    }
++
++    function eventsVisibleToOwner(events: readonly SidePanelEvent[], ownerId: number): SidePanelEvent[] {
++      return events.filter(event => !event.audienceOwnerIds || event.audienceOwnerIds.includes(ownerId));
++    }
++
+     /** R-WEB-DIPLO-TRUCE-IMPL-Q1 (B): usuwa ofertę pokoju po rozejmie (meta + własny wpis w skrzynce). */
+     function clearTruceEndOffer(a: number, b: number): void {
+       clearTruceEndOfferCore(truceEndPorts(), a, b);
+@@ -21844,7 +21927,7 @@ async function boot(): Promise<void> {
+           turnCreated: turn,
+         });
+       }
+-      return events.filter(e => !dismissedSidePanelEventIds.has(e.id));
++      return eventsVisibleToOwner(events.filter(e => !dismissedSidePanelEventIds.has(e.id)), ME());
+     }
+ 
+     /**
+@@ -31556,6 +31639,10 @@ async function boot(): Promise<void> {
+      * no-op — lepiej ukryć niż zostawić widoczny martwy wpis).
+      */
+     function handleSidePanelEventDismiss(id: string): void {
++      if (dismissPersistedDiplomacyTransitionEvent(warEventLog, id)) {
++        refreshD1bHud();
++        return;
++      }
+       if (id.startsWith('war-')) {
+         const idx = warEventLog.findIndex(e => e.id === id);
+         if (idx >= 0) {
+@@ -45104,6 +45191,7 @@ async function boot(): Promise<void> {
+         gracze: graczeSave,
+         humanOwnerIds: humanSeats.humanOwnerIds.slice(),
+         activeHumanOwnerId: humanSeats.activeHumanOwnerId,
++        diplomacyTransitionEvents: diplomacyTransitionEventsForSave(warEventLog, humanSeats.humanOwnerIds),
+         // R-WEB-HOTSEAT-LOAD-MIDROUND-SEATS-FINISHED-RESET-FIX-Q1: fotele, które już skończyły turę
+         // w bieżącej rundzie (zapis w połowie rundy). Pole dopisywane TYLKO gdy zbiór niepusty;
+         // stary zapis / granica rundy = brak pola = pusty zbiór przy wczytaniu.
+@@ -55411,6 +55499,7 @@ async function boot(): Promise<void> {
+         humanOwnerIds: saved.humanOwnerIds.slice(),
+         activeHumanOwnerId: saved.activeHumanOwnerId,
+       };
++      restoreDiplomacyTransitionEvents(warEventLog, saved.diplomacyTransitionEvents, humanSeats.humanOwnerIds);
+       // R-WEB-HOTSEAT-LOAD-MIDROUND-SEATS-FINISHED-RESET-FIX-Q1: odtworzenie kolejki foteli
+       // z połowy rundy. Wykonywane PO `prepareSessionForLoad()` (które czyści zbiór przez
+       // `resetEndTurnBlockers`) i PRZED wznowieniem kolejki. Walidacja: tylko id z
+diff --git a/src/ui/sidePanelHud.ts b/src/ui/sidePanelHud.ts
+index 0264fde..515d00e 100644
+--- a/src/ui/sidePanelHud.ts
++++ b/src/ui/sidePanelHud.ts
+@@ -87,6 +87,8 @@ export interface SidePanelEvent {
+   hex?: { q: number; r: number };
+   cityId?: string;
+   ownerId?: number;
++  /** Player seats allowed to see a durable diplomacy transition card. */
++  audienceOwnerIds?: readonly number[];
+   /** R-WEB-EVENTS-ONE-TURN-LIFETIME-Q1: tura gracza, w ktorej wpis powstal (`game/event-lifetime.ts`).
+    * Wpis informacyjny wygasa na granicy tury; brak pola = przeterminowany. */
+   turnCreated?: number;

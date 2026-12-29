@@ -1,0 +1,13 @@
+{
+  "taskKey": "C22/MIG15/TASK02/G43/OP/WIZARD-TO-DIPLOMACY/01",
+  "artifacts": [
+    { "name": "existing-page.cjs", "bytes": 19624, "sha256": "4c95181416090615b828c6b0cb5e00fc8a693b89b228c54c414f8174e8d81008" },
+    { "name": "existing-page.test.cjs", "bytes": 11250, "sha256": "74b065a940b4b7c98749ad7e0b9bc98ee1cb02cf8ffc6095c9963aa872df57b6" },
+    { "name": "input-pins.json", "bytes": 1399, "sha256": "00267b6ceac792dfa9b6ded45664b3f7d6a2183747579e32dcc2d0995e45519e" },
+    { "name": "README.md", "bytes": 3070, "sha256": "e5686093cde8d05dc15f9766fe599b116ca757d1663810187deea0dc57a8e6cf" },
+    { "name": "RESULT.md", "bytes": 2468, "sha256": "01e378eb47482aa563219bed5e72ed70b3ceef335ee4c83c5661fa89084852ac" },
+    { "name": "source-verification.json", "bytes": 1417, "sha256": "6e68eee63bce26d5a99fdad3adefd41b4790b0e7e1000de3a1990cf14f9f32e4" },
+    { "name": "verify-frozen-source.cjs", "bytes": 1693, "sha256": "aa54234124b834ccb7b0ed65dbbab22a1c595484d397d4f8a03fe5adf0677eb9" }
+  ],
+  "selfPin": "artifact-pins.json SHA-256 is carried in the separately keyed RESULT message"
+}

@@ -1,0 +1,4 @@
+﻿node --check scratch/G30-TASK04-OP-HOST-RUNNER-DEPENDENCY-PREFLIGHT/preflight.cjs: PASS
+node scratch/G30-TASK04-OP-HOST-RUNNER-DEPENDENCY-PREFLIGHT/preflight.cjs --contract-check: PASS
+Host inspect: package version/pin PASS; actual resolved host path recorded; runner expected path absent/mismatch; BLOCK_BEFORE_ATTACH; attachAttempts=0.
+Negative changed version 1.56.2: BLOCK. Negative nonmatching file URL: BLOCK. No CDP connection.

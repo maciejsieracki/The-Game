@@ -1,0 +1,127 @@
+﻿{
+    "taskKey":  "C22/MIG15/TASK01/G43/EVAL/ACTIVE-CONTEXT-CHECK/01",
+    "verdict":  "PASS_OFFLINE_FIXTURE_AND_SOURCE_CONTRACTS; NO LIVE QUALIFICATION",
+    "scope":  "Offline source and fixture evaluation only; no product edits or runtime.",
+    "frozenTree":  "cfbe3ae0d762634ad423cfb641ab46e4d3675f81",
+    "inputs":  [
+                   {
+                       "path":  "scratch/G43-TASK01-OP-ACTIVE-OFFER-CONTEXT-01/active-offer-context.patch",
+                       "bytes":  3427,
+                       "sha256":  "5809d1a2e6e3f8e4ab8285375399df7fed958ffa059a43c793a24b0df09c1a32"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-ACTIVE-OFFER-CONTEXT-01/cfbe3ae0-gra.zip",
+                       "bytes":  101650785,
+                       "sha256":  "49d4ad600469bd38945f93b155e490c21f349889fca25d244dcc9bbbcf36b723"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-ACTIVE-OFFER-CONTEXT-01/cfbe3ae0-source.zip",
+                       "bytes":  862163131,
+                       "sha256":  "2ec0f574b1f953615cd765c643db03f4339d4b89d43b855610d76e9c96d77cc6"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-ACTIVE-OFFER-CONTEXT-01/offline-check.json",
+                       "bytes":  1135,
+                       "sha256":  "c09c7e2d53c6031cc9dc58d6674f1701d5844011ae06ea2d31d5aeec865d3a62"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-ACTIVE-OFFER-CONTEXT-01/producer-reader-tests.cjs",
+                       "bytes":  7938,
+                       "sha256":  "3a665ad36beb7bc394477c1bcdc9260ab5f21f441152ac2036a5baacc2fe1b50"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-ACTIVE-OFFER-CONTEXT-01/README.md",
+                       "bytes":  2152,
+                       "sha256":  "fb380ebf2dcd0364f676e865c9a2b022f9fc59ec94312781eb06214678f99d75"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-ACTIVE-OFFER-CONTEXT-01/RESULT.md",
+                       "bytes":  1423,
+                       "sha256":  "4f21c1771b796f8bf0d82e9c1d19e0b8a82b1388694bf382ddf8a3af2a3b563e"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-ACTIVE-OFFER-CONTEXT-01/SHA256SUMS.txt",
+                       "bytes":  1548,
+                       "sha256":  "5dbc65b9e469c81921e2ae906c5b3185be7e86a7bed9c4f16e03b006f35ee96b"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-ACTIVE-OFFER-CONTEXT-01/inputs/public-offer-identity.patch",
+                       "bytes":  8660,
+                       "sha256":  "3f58cb0717a1dc50152ba25c170adb0f2eb6b7d39d80c70cec28407baf89cf3c"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-ACTIVE-OFFER-CONTEXT-01/inputs/offer-page-reader.cjs",
+                       "bytes":  12007,
+                       "sha256":  "dd9bab39ab2cb41634ebaa5c7ab5db74f3545f0e87736d5f59c332a152dbbad0"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-OFFER-PAGE-BINDING-01/offer-page-reader.cjs",
+                       "bytes":  12007,
+                       "sha256":  "dd9bab39ab2cb41634ebaa5c7ab5db74f3545f0e87736d5f59c332a152dbbad0"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-PUBLIC-OFFER-IDENTITY-PATCH-01/public-offer-identity.patch",
+                       "bytes":  8660,
+                       "sha256":  "3f58cb0717a1dc50152ba25c170adb0f2eb6b7d39d80c70cec28407baf89cf3c"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-ACTIVE-OFFER-CONTEXT-01/frozen-gra/gra/src/main.ts",
+                       "bytes":  3118332,
+                       "sha256":  "7537571640b3d34a6bfb60663b6d67b38d6721dce36257b9762d1b8efc913fa7"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-ACTIVE-OFFER-CONTEXT-01/frozen-gra/gra/src/ui/diplomacyAudience.ts",
+                       "bytes":  149638,
+                       "sha256":  "6f1e63f1dc49a1884466e3a732d6d95077dd64bbe35c8fd687d113a07bd67d55"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-ACTIVE-OFFER-CONTEXT-01/frozen-gra/gra/src/ui/diplomacyPendingHud.ts",
+                       "bytes":  3264,
+                       "sha256":  "56aa1f85274ac2b6b4cde5a3da5a83014bf51db76bdf6dc7886d41e61cef2c81"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-ACTIVE-OFFER-CONTEXT-01/integration-9403-check/gra/src/main.ts",
+                       "bytes":  3178488,
+                       "sha256":  "dd829c360aad1c1ead018a647df08678ac955ef3cd968ca13ceadfbad5536076"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-ACTIVE-OFFER-CONTEXT-01/integration-9403-check/gra/src/ui/diplomacyAudience.ts",
+                       "bytes":  152887,
+                       "sha256":  "aed2eade1fbfa0183ac92553d23024d66cb811370c5393dfa0499c807d78c6da"
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-ACTIVE-OFFER-CONTEXT-01/integration-9403-check/gra/src/ui/diplomacyPendingHud.ts",
+                       "bytes":  4988,
+                       "sha256":  "a9bf71fd5f7af0ecc964086f8cff7ec7d6e11e4c2ad2f5d24cc94496951dd097"
+                   }
+               ],
+    "artifacts":  [
+                      {
+                          "path":  "scratch/G43-TASK01-EVAL-ACTIVE-CONTEXT-CHECK-01/actual-wrapper-output.json",
+                          "bytes":  373,
+                          "sha256":  "5a8f8a6c498f0f4bab69abaa2eb4e0e2ab23d0e7d19fb8c21b3342d4f79af638"
+                      },
+                      {
+                          "path":  "scratch/G43-TASK01-EVAL-ACTIVE-CONTEXT-CHECK-01/independent.test.cjs",
+                          "bytes":  14787,
+                          "sha256":  "11ee8cd06d0ef0565c2145a259148cbf253ee1bf49556dca84bc39a0f07c6b35"
+                      },
+                      {
+                          "path":  "scratch/G43-TASK01-EVAL-ACTIVE-CONTEXT-CHECK-01/independent-test-output.json",
+                          "bytes":  860,
+                          "sha256":  "6de1b32bb15e7582f754f4bfab644ccdff821a6125ef3deb5c4dffeae1bee201"
+                      },
+                      {
+                          "path":  "scratch/G43-TASK01-EVAL-ACTIVE-CONTEXT-CHECK-01/RESULT.md",
+                          "bytes":  2841,
+                          "sha256":  "a5e7eac961ee8ebb9314d5a481d1553efbef20231fa64877d283ffbc2321ba55"
+                      }
+                  ],
+    "combinedAfter9403":  {
+                              "mainBytes":  3178488,
+                              "mainSha256":  "dd829c360aad1c1ead018a647df08678ac955ef3cd968ca13ceadfbad5536076",
+                              "audienceSha256":  "aed2eade1fbfa0183ac92553d23024d66cb811370c5393dfa0499c807d78c6da",
+                              "modalHudSha256":  "a9bf71fd5f7af0ecc964086f8cff7ec7d6e11e4c2ad2f5d24cc94496951dd097"
+                          },
+    "manifestSelfPin":  "not listed to avoid recursive self-hash"
+}

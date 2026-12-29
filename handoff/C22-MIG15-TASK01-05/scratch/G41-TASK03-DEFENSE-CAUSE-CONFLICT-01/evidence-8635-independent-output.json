@@ -1,0 +1,85 @@
+﻿{
+  "result": "EVAL_FINDINGS_REPRODUCED",
+  "browserUsed": false,
+  "cases": [
+    {
+      "id": "confirmed-refusal-before-future-deadline",
+      "actual": "REFUSAL",
+      "expected": "REFUSAL",
+      "passed": true,
+      "reason": "confirmed public reject click with unchanged turn and war display"
+    },
+    {
+      "id": "same-turn-unattributed-disappearance",
+      "actual": "BLOCK",
+      "expected": "BLOCK",
+      "passed": true,
+      "reason": "ambiguous cause: same-turn disappearance lacks confirmed public rejection action"
+    },
+    {
+      "id": "refusal-on-due-turn-blocked",
+      "actual": "BLOCK",
+      "expected": "BLOCK",
+      "passed": true,
+      "reason": "ambiguous cause: rejection overlaps an already-due or overdue deadline"
+    },
+    {
+      "id": "exact-one-turn-expiration",
+      "actual": "EXPIRATION",
+      "expected": "EXPIRATION",
+      "passed": true,
+      "reason": "offer disappeared on its exact public expiry turn"
+    },
+    {
+      "id": "disappearance-before-expiry",
+      "actual": "BLOCK",
+      "expected": "BLOCK",
+      "passed": true,
+      "reason": "ambiguous cause: disappearance is not on the exact public expiry turn"
+    },
+    {
+      "id": "disappearance-after-skipped-boundary",
+      "actual": "BLOCK",
+      "expected": "BLOCK",
+      "passed": true,
+      "reason": "ambiguous cause: expected exactly one turn boundary"
+    },
+    {
+      "id": "relative-deadline-ambiguous",
+      "actual": "BLOCK",
+      "expected": "BLOCK",
+      "passed": true,
+      "reason": "ambiguous cause: exact public expiry turn unavailable"
+    },
+    {
+      "id": "conflicting-text-vs-parsed-deadline",
+      "actual": "EXPIRATION",
+      "expected": "BLOCK",
+      "passed": false,
+      "reason": "offer disappeared on its exact public expiry turn"
+    },
+    {
+      "id": "war-return-and-rejection-signals-conflict",
+      "actual": "WAR_RETURN",
+      "expected": "BLOCK",
+      "passed": false,
+      "reason": "public war-return marker"
+    }
+  ],
+  "findings": [
+    {
+      "id": "conflicting-text-vs-parsed-deadline",
+      "actual": "EXPIRATION",
+      "expected": "BLOCK",
+      "passed": false,
+      "reason": "offer disappeared on its exact public expiry turn"
+    },
+    {
+      "id": "war-return-and-rejection-signals-conflict",
+      "actual": "WAR_RETURN",
+      "expected": "BLOCK",
+      "passed": false,
+      "reason": "public war-return marker"
+    }
+  ]
+}

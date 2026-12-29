@@ -1,0 +1,16 @@
+﻿✔ pinned OP and EVAL bytes match cited seq9153–9155 and seq9210–9213 (1.9016ms)
+✔ BEFORE regression: stable four-read view alone still looks accepted by original OP (2.6395ms)
+✔ AFTER regression: stable view without delivery evidence is BLOCK (1.8067ms)
+✔ AFTER regression: count-only membership is BLOCK (1.1514ms)
+✔ AFTER regression: missing delivered-selection receipt is BLOCK (1.001ms)
+✔ AFTER regression: ambiguous unit-to-commander candidate is BLOCK (0.9572ms)
+✔ AFTER regression: missing binding for one member is BLOCK (1.0162ms)
+✔ synthetic complete contract is validated without making a product PASS claim (0.9783ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 257.2652

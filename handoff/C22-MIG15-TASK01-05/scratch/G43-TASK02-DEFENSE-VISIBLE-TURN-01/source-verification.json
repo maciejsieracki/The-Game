@@ -1,0 +1,34 @@
+{
+  "taskKey": "C22/MIG15/TASK02/G43/DEFENSE/VISIBLE-TURN/01",
+  "tree": "cfbe3ae0d762634ad423cfb641ab46e4d3675f81",
+  "sources": {
+    "gra/src/main.ts": {
+      "blob": "f12b03f9613eb4487666a18c196b63fa9589b14c",
+      "bytes": 3118332,
+      "sha256": "7537571640b3d34a6bfb60663b6d67b38d6721dce36257b9762d1b8efc913fa7",
+      "copyPath": "frozen-copy/gra/src/main.ts"
+    },
+    "gra/src/ui/hud.ts": {
+      "blob": "8c0028bcf5956c3895a17d98437d4e02534484fb",
+      "bytes": 120452,
+      "sha256": "d541de0edf60b6ba06ec700928ea00dccb729a94246dcc56829c5a7a862feb77",
+      "copyPath": "frozen-copy/gra/src/ui/hud.ts"
+    },
+    "gra/src/ui/bottomBarHud.ts": {
+      "blob": "12063836b4d0ef2e4a5b3d3b2824a857db40c28b",
+      "bytes": 22039,
+      "sha256": "70d85b9061a8d2f39a7d03a04d164ac111b79ffad7c28d5bfcd9329ac996ea28",
+      "copyPath": "frozen-copy/gra/src/ui/bottomBarHud.ts"
+    },
+    "gra/src/ui/mapLoadingOverlay.ts": {
+      "blob": "e83f93f579ff34419ccd1f4aad67cd8096503c44",
+      "bytes": 8678,
+      "sha256": "6e9ff0da19cacda6fa5adb969bbf733a88802bd18778a4b7471dbc6039795cd9",
+      "copyPath": "frozen-copy/gra/src/ui/mapLoadingOverlay.ts"
+    }
+  },
+  "provenanceCaveat": {
+    "priorClaimedMainTsSha256": "b7c6aef55c8afa97aa6499326e5851c4ba074ecd517baa8bf3353150222ada78",
+    "matches": false
+  }
+}

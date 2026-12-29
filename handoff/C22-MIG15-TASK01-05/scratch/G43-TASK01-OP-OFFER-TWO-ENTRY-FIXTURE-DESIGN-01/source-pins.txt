@@ -1,0 +1,12 @@
+﻿G43 input pins:
+HOST-INBOX-G43.md SHA256 BD201A2B1EA77F218D4EBFD87B15E5CC42E21373668717F92D4B92664C8DAED1
+scratch/host-nativeG43-bridge-v208.json SHA256 06131C5DB47A38E9D8D3768B2358347B6F67EB297816110238F51AE6845650C6
+
+Pinned source tree:
+The-Game local tree cfbe3ae0d762634ad423cfb641ab46e4d3675f81 (git cat-file type=tree)
+gra/src/game/diplomacy-proposals.ts 8f249e3a65088ef6854f07b88eacdf62e12ecbda
+gra/src/main.ts f12b03f9613eb4487666a18c196b63fa9589b14c
+gra/src/ui/diplomacyAudience.ts 2540f504c5a5aad8932304eab1b8a08dd3610014
+gra/src/ui/diplomacyNegotiationModal.ts 17fc98cbcbcea9b2b1c45a8d072b35f09cf08827
+gra/tools/diplo-peace-offer-dedup-one-active-test.cjs ec24c0567e0cceca02e296e2e216dca5154c5a89
+gra/tools/diplo-truce-live-test.cjs ced1d3faf227d5c0ed6777ed96427cbff2601396

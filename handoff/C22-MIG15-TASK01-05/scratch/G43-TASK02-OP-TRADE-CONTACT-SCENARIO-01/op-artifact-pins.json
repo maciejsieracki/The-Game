@@ -1,0 +1,67 @@
+﻿{
+    "key":  "C22/MIG15/TASK02/G43/OP/SEAT-TRADE-PATCH/01",
+    "baseCommit":  "cfbe3ae0d762634ad423cfb641ab46e4d3675f81",
+    "sourceMainSha256":  "7537571640b3d34a6bfb60663b6d67b38d6721dce36257b9762d1b8efc913fa7",
+    "artifacts":  [
+                      {
+                          "path":  "seat-trade.patch",
+                          "bytes":  24134,
+                          "sha256":  "f9ad0b5a82ed6a78985cf7473490f8d5e59fa5fe06228c2d75f1c47b9a30a070"
+                      },
+                      {
+                          "path":  "main.ts",
+                          "bytes":  3122014,
+                          "sha256":  "99a323d54a7dd5a948c804e866df86835632bb7fff442eb64234607153a67fb9"
+                      },
+                      {
+                          "path":  "interHumanDiplomacyHud.ts",
+                          "bytes":  14888,
+                          "sha256":  "1e7984ac5ec2d8c207eb6cfb81c8a1854f5083b2474908f60a9f3df016b13c0c"
+                      },
+                      {
+                          "path":  "game/hotseatTradeGate.ts",
+                          "bytes":  3061,
+                          "sha256":  "473820bbd3b641328ae84bab884e3310b817626678e384abb8521e851d3809b9"
+                      },
+                      {
+                          "path":  "hotseatTradeGate.test.cjs",
+                          "bytes":  3549,
+                          "sha256":  "d6d5c6eafd17b743012ba200bc4cc498f3621d3fe39e31dc8ca35923a95fda40"
+                      },
+                      {
+                          "path":  "README.md",
+                          "bytes":  1775,
+                          "sha256":  "2f1dee65bd8064f7b3412360384ff2e6d8bf197c698c8f8973509ce930e5cb3a"
+                      },
+                      {
+                          "path":  "RESULT.md",
+                          "bytes":  2043,
+                          "sha256":  "573e5342097df63ca2c4b3102a293ad43efe3da3a03b3878f4c7da94d6b433da"
+                      },
+                      {
+                          "path":  "source-main.ts",
+                          "bytes":  3118332,
+                          "sha256":  "7537571640b3d34a6bfb60663b6d67b38d6721dce36257b9762d1b8efc913fa7"
+                      },
+                      {
+                          "path":  "source-interHumanDiplomacyHud.ts",
+                          "bytes":  14541,
+                          "sha256":  "f48b6d382c00118ee3d7fc3180ab765627e4b49d297af50878f9b15f1f28d32d"
+                      },
+                      {
+                          "path":  "source-diplomacyAudience.ts",
+                          "bytes":  149638,
+                          "sha256":  "6f1e63f1dc49a1884466e3a732d6d95077dd64bbe35c8fd687d113a07bd67d55"
+                      },
+                      {
+                          "path":  "source-diplomacyTradeBasket.ts",
+                          "bytes":  163497,
+                          "sha256":  "05664c342e5af7ba79ea977d3ba04648b7a146b0941ef15a1d03ab001943318c"
+                      },
+                      {
+                          "path":  "source-diplomacy-proposals.ts",
+                          "bytes":  204442,
+                          "sha256":  "7db26280e321344b1c1ece1618100ed442f484dd004be2a06bf0c35036d20865"
+                      }
+                  ]
+}

@@ -1,0 +1,28 @@
+﻿{
+    "key":  "C22/MIG15/TASK01/G43/EVAL/PUBLIC-SETUP-CHECK/01",
+    "verdict":  "PASS_STATIC_SOURCE_TRACE / BLOCK_RUNTIME_PAGE_NOT_SUPPLIED",
+    "artifacts":  [
+                      {
+                          "path":  "independent-eval.cjs",
+                          "bytes":  8120,
+                          "sha256":  "f4e38d325c7dba24483a3c3b955d70edb37e97f7a392e317374ba0fa9b3a282a"
+                      },
+                      {
+                          "path":  "offline-eval.json",
+                          "bytes":  9768,
+                          "sha256":  "0f6188628a785520f03902364335ac978b065270bad5561045292fbf6dd4343a"
+                      },
+                      {
+                          "path":  "RESULT.md",
+                          "bytes":  2585,
+                          "sha256":  "ecc5ee5267311fae54181bd3748343da202b90e691fae19b44993b55d87b0e77"
+                      }
+                  ],
+    "inputs":  [
+                   {
+                       "path":  "scratch\\G43-TASK01-OP-PUBLIC-OFFER-SETUP-01\\artifact-pins.json",
+                       "bytes":  3577,
+                       "sha256":  "c08e51b1428be947b9d578bde27a04b9891788bc33c039056b21d9d16c2e482f"
+                   }
+               ]
+}

@@ -1,0 +1,7 @@
+# Durable transition receipt patch
+
+This is a scratch-only unified diff against the exact cfbe copy with corrected Task03 patch 9537 applied. The isolated `gra` repository's baseline commit contains only the three patch target files; the diff touches `src/game/save.ts`, `src/main.ts`, and `src/ui/sidePanelHud.ts`.
+
+The saved channel is a bounded `diplomacyTransitionEvents` list, separate from transient side-panel UI. It carries only whitelisted receipt/war-return card fields and audience owner IDs. The writer emits receipts only when a human owner is a party; active-seat filtering prevents other seats from seeing a card. Old saves with no field stay empty. Deserialization validates IDs, content lengths, event kind, turn, human audience, duplicates, and the eight-record cap. Restore replaces these records by ID. Dismissal removes a card from the source event log, so the next save omits it.
+
+`save-receipt-regression.cjs` uses Node v26 native TypeScript stripping. RED reads the unmodified save.ts from the isolated git baseline, whose hash matches the 9941 persistence input, and confirms the field is lost. GREEN executes extracted unchanged functions from patched `save.ts` and `main.ts`, including `serializeGame`, `deserializeGame`, the receipt writer, snapshot selector, restore helper, visibility helper, dismissal helper, and exact war-return branch. It exercises physical scratch-file serialization plus repeat in-memory save/load round trips. There was no IndexedDB/browser test, Chrome/host use, user-save access, product change, or build change.

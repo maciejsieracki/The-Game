@@ -1,0 +1,9 @@
+{
+  "name": "c22-g30-public-cession-offer-setup",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Host-only public UI setup of a pending hotseat city cession offer",
+  "dependencies": {
+    "playwright-core": "1.56.1"
+  }
+}

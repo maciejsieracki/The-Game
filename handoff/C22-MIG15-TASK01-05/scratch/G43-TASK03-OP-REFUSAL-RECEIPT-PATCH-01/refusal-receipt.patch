@@ -1,0 +1,63 @@
+--- a/gra/src/main.ts
++++ b/gra/src/main.ts
+@@ -14003,14 +14003,47 @@
+       const ports = truceEndPorts();
+       for (let i = 0; i < ids.length; i++) {
+         for (let j = i + 1; j < ids.length; j++) {
+-          truceEndTickPair(ports, ids[i]!, ids[j]!, turn);
++          tickTrucePairAndRecordOfferExpiry(ports, ids[i]!, ids[j]!);
+         }
+       }
+       const aiIds = ids.filter(id => id !== HUMAN_OWNER_PRIMARY);
+       for (const humanId of humanSeats.humanOwnerIds) {
+         if (humanId === HUMAN_OWNER_PRIMARY) continue;
+-        for (const aiId of aiIds) truceEndTickPair(ports, humanId, aiId, turn);
+-      }
++        for (const aiId of aiIds) tickTrucePairAndRecordOfferExpiry(ports, humanId, aiId);
++      }
++    }
++
++    function tickTrucePairAndRecordOfferExpiry(ports: TruceEndPorts, a: number, b: number): void {
++      const pairKey = diploPairKey(a, b);
++      const priorOffer = diplomacyPairMeta.get(pairKey)?.truceEndOffer;
++      truceEndTickPair(ports, a, b, turn);
++      if (!priorOffer?.inboxId || !Number.isSafeInteger(priorOffer.turn)
++          || !truceEndOfferExpired(priorOffer.turn, turn)) return;
++      const liveOffer = diplomacyPairMeta.get(pairKey)?.truceEndOffer;
++      if (liveOffer?.inboxId === priorOffer.inboxId) return;
++      recordTruceOfferReceipt(priorOffer.inboxId, priorOffer.fromOwnerId, priorOffer.toOwnerId, 'expiry');
++    }
++
++    function recordTruceOfferReceipt(
++      inboxId: string,
++      fromOwnerId: number,
++      toOwnerId: number,
++      cause: 'refusal' | 'expiry',
++    ): void {
++      if (!inboxId || !Number.isSafeInteger(fromOwnerId) || !Number.isSafeInteger(toOwnerId) || fromOwnerId === toOwnerId) return;
++      const eventId = `truce-offer-receipt-${cause}-${inboxId}`;
++      if (warEventLog.some(event => event.id === eventId)) return;
++      const relation = getDiploRelation(fromOwnerId, toOwnerId);
++      warEventLog.unshift({
++        id: eventId,
++        icon: '\u2694',
++        title: `Oferta ${inboxId}: ${ownerDiploLabel(fromOwnerId)} -> ${ownerDiploLabel(toOwnerId)}`,
++        subtitle: `${cause === 'refusal' ? 'Odmowa' : 'Wygasniecie'} w turze ${turn}; stan relacji: ${relation.status}`,
++        kind: 'diplo',
++        turnCreated: turn,
++      });
++      trimWarEventLog();
++      refreshD1bHud();
+     }
+ 
+     /** R-WEB-DIPLO-TRUCE-IMPL-Q1 (B): usuwa ofertę pokoju po rozejmie (meta + własny wpis w skrzynce). */
+@@ -24696,6 +24729,9 @@
+         // R-WEB-DIPLO-TRUCE-IMPL-Q1 (B): odmowa pokoju po wygaśnięciu rozejmu = wojna (bez kary).
+         if (p.cmdType === 'zaproponuj_pokoj' && isTruceEndInbox) {
+           truceEndToWar(ME(), p.ownerId);
++          if (truceOffer?.inboxId === p.id) {
++            recordTruceOfferReceipt(truceOffer.inboxId, truceOffer.fromOwnerId, truceOffer.toOwnerId, 'refusal');
++          }
+         }
+         if (p.cmdType === 'zadaj_trybut' || p.cmdType === 'oferuj_trybut_za_pokoj') {
+           setDiploRelation(ME(), p.ownerId, applyDiploEventTracked(ME(), p.ownerId, curRel, 'trybut_odmowa'));

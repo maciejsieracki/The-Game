@@ -1,0 +1,1 @@
+{"ok":true,"activeSeatSequence":[1,2],"seat1ReceiptIds":["truce-war-73-1_2","truce-offer-receipt-refusal-offer-refusal-73"],"seat2ReceiptIds":["truce-war-73-1_2","truce-offer-receipt-expiry-offer-expiry-73"],"nonpartyCount":0}

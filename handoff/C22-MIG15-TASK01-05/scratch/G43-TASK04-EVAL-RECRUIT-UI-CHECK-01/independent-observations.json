@@ -1,0 +1,70 @@
+{
+  "binding": "SOURCE_BINDING_VERIFIED",
+  "partial12": {
+    "selected": 9,
+    "accepted": 3,
+    "requested": 12,
+    "remainingCities": 9,
+    "basketGold": 90,
+    "goldAvailable": 100000,
+    "basketManpower": 18,
+    "manpowerAvailable": 100000
+  },
+  "partial42": {
+    "selected": 39,
+    "accepted": 3,
+    "requested": 42,
+    "remainingCities": 39,
+    "basketGold": 390,
+    "goldAvailable": 100000,
+    "basketManpower": 78,
+    "manpowerAvailable": 100000
+  },
+  "shortfallForecast": {
+    "basketGold": 90,
+    "goldAvailable": 50,
+    "basketManpower": 18,
+    "manpowerAvailable": 10,
+    "canQueueAny": true,
+    "allButtonEnabled": true
+  },
+  "stalePanel": {
+    "returnedComplete": "READ_ONLY_SNAPSHOT_COMPLETE",
+    "quantity": 9,
+    "displayedSelected": 8,
+    "publicQueued": 4,
+    "debugQueued": 3
+  },
+  "wrongOwner": {
+    "returnedComplete": "READ_ONLY_SNAPSHOT_COMPLETE",
+    "playerCityCount": 11,
+    "cityInputCount": 12,
+    "retryContainsForeign": true
+  },
+  "conflicts": {
+    "rowCostMismatch": "BLOCK_PUBLIC_DEBUG_MISMATCH",
+    "basketConflictStatus": "READ_ONLY_SNAPSHOT_COMPLETE",
+    "conflictingBasketGoldReturned": 999,
+    "missingBasketStatus": "READ_ONLY_SNAPSHOT_COMPLETE",
+    "missingBasketParsed": false
+  },
+  "wrongOwnerSourceHook": {
+    "returnedCityCount": 12,
+    "returnedForeignOwnerCity": false
+  },
+  "missing": {
+    "controls": "BLOCK_CONTROLS_MISSING",
+    "retryCitiesWithoutHook": null
+  },
+  "actions": {
+    "readOnly": true,
+    "clickCount": 0,
+    "approvalPath": false,
+    "pointAuthorized": false,
+    "pointCommitAllowed": false
+  },
+  "uiQualification": "NOT_TESTED",
+  "workflow": "STOP",
+  "p8": "HOLD",
+  "live": false
+}

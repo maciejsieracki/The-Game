@@ -1,0 +1,36 @@
+﻿{
+  "result": "PASS_CANDIDATE_BYTES_AND_SOURCE_CONTACT_BASKET_REVIEW",
+  "candidate": {
+    "bytes": 21659280,
+    "sha256": "914ae4662b9858a8b31fe9da1c567d4bec8c64f586fcf749926603cf627ea89a"
+  },
+  "sourceCopies": {
+    "mainLfSha256": "99a323d54a7dd5a948c804e866df86835632bb7fff442eb64234607153a67fb9",
+    "hudLfSha256": "1e7984ac5ec2d8c207eb6cfb81c8a1854f5083b2474908f60a9f3df016b13c0c",
+    "audienceAndBasket": "exact raw OP copies"
+  },
+  "builtMechanism": {
+    "twoHumanDistinctActiveAndContactGate": "function nVt(n,e,a,t,o){return n!==e?\"stale-sender\":e===a||!t.includes(e)||!t.includes(a)?\"bad-seat-pair\":o.includes(a)?\"ok\":\"not-contacted\"}",
+    "callbackIncludesNextSeatCheck": true,
+    "discoveredContactSetCheckedOnAudienceRender": true,
+    "establishedContactSetIsSeparate": true,
+    "basketActionId": "14",
+    "innerBasketSelector": ".civ-diplo-basket",
+    "overlaySelector": ".civ-diplo-basket-overlay",
+    "submitSelector": ".cdb-submit",
+    "cancelSelector": ".cdb-cancel"
+  },
+  "priorHostEvidence": {
+    "resultJson": "TWO_HUMAN_DIPLOMACY_OPEN_BEFORE_OFFER",
+    "clickedTradeButton": true,
+    "basketsObserved": 0,
+    "offerClicked": false,
+    "lastActionStage": "open-interhuman-diplomacy-toolbar",
+    "reasonNotContacted": false,
+    "basketQualified": false
+  },
+  "previewScriptIsStaticHtml": true,
+  "liveUiQualified": false,
+  "browserUsed": false,
+  "offerSent": false
+}

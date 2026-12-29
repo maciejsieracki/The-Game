@@ -1,0 +1,39 @@
+﻿{
+  "key": "C22/MIG15/TASK04/G32/OP/CITY-LIVE/01",
+  "status": "BLOCK_WITH_OFFLINE_LOGIC_PASS",
+  "startedUtc": "2026-12-28T21:20:44Z",
+  "resultUtc": "2026-12-28T21:23:08Z",
+  "scope": "Observer/guard implementation against an isolated byte-identical copy of G30-host-ui-14.cjs; no browser, game runtime, real click, or product edits.",
+  "observer": {
+    "intendedEndpoint": "http://127.0.0.1:8072/inventory",
+    "connectionStatus": "BLOCKED",
+    "evidence": "The first HTTP POST from test-offline.cjs failed with connect EACCES 127.0.0.1:8072 in the sandbox. The endpoint was not verified end-to-end."
+  },
+  "inventory": {
+    "method": "DOM_INVENTORY_EXPRESSION enumerates every [data-sp-open] before recording visibility/actionability and binds each marker to a public ancestor label containing Produkcja:.",
+    "liveDomInventory": "NOT_RUN: Chrome/live runtime prohibited and local TCP connect blocked; no real click occurred.",
+    "offlineFixtureCases": [
+      { "case": "single expected city", "result": "ALLOW" },
+      { "case": "duplicate marker", "result": "BLOCK" },
+      { "case": "wrong city", "result": "BLOCK" },
+      { "case": "missing marker", "result": "BLOCK" },
+      { "case": "hidden marker", "result": "BLOCK" }
+    ]
+  },
+  "verification": {
+    "command": "node --check scratch/G32-TASK04-OP-CITY-LIVE-01/observer-8072.cjs; node --check scratch/G32-TASK04-OP-CITY-LIVE-01/test-offline.cjs; node scratch/G32-TASK04-OP-CITY-LIVE-01/test-offline.cjs",
+    "outcome": "PASS_OFFLINE_LOGIC_ONLY; 5 fixture cases passed; Chrome started=false; realClicks=0",
+    "failedConnectionCommand": "First node scratch/G32-TASK04-OP-CITY-LIVE-01/test-offline.cjs attempted POST to 127.0.0.1:8072 and exited with connect EACCES."
+  },
+  "artifacts": [
+    { "path": "G30-host-ui-14.source.cjs", "bytes": 5886, "sha256": "847b133ad5a04f119d87fb431c46043c4900c6276af51eef4836af9c0165aa09", "role": "isolated byte-identical source copy" },
+    { "path": "observer-8072.cjs", "bytes": 4054, "sha256": "03fba8ac6ebf1191e923caa9bdfaa99e2024fa42491ef9e5dcb9c5319a4273ff", "role": "observer endpoint and duplicate/wrong-city guard" },
+    { "path": "test-offline.cjs", "bytes": 2040, "sha256": "62a71d70a8857d5922eb7e653bdee4cd23063c2d074152c236ccada92372cb06", "role": "offline logic tests" }
+  ],
+  "limitations": [
+    "8072 transport did not complete because loopback connect returned EACCES.",
+    "No live DOM marker inventory or real click was performed, by task constraints.",
+    "Offline synthetic fixtures verify guard decisions only; they do not prove the host UI emits unique city markers."
+  ]
+}
+

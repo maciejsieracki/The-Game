@@ -1,0 +1,203 @@
+﻿{
+  "taskKey": "C22/MIG15/TASK03/G42/DEFENSE/RELATIVE-EXPIRY-BRIDGE/01",
+  "checks": [
+    {
+      "name": "pinned original classifier reproduces EVAL red for all three real relative labels",
+      "pass": true,
+      "evidence": {
+        "labels": [
+          "wygasa w tej turze",
+          "wygasa za 1 turę",
+          "runda 2/5 · wygasa za 3 tur"
+        ],
+        "parsed": [
+          null,
+          null,
+          null
+        ],
+        "pinnedOriginal": true
+      }
+    },
+    {
+      "name": "due-now public label preserves exact text and maps to current turn",
+      "pass": true,
+      "evidence": {
+        "id": "offer-7",
+        "deadlineText": "wygasa w tej turze",
+        "remainingTurns": 0,
+        "expiresAtTurn": 8
+      }
+    },
+    {
+      "name": "singular public countdown maps one turn forward and preserves exact source label",
+      "pass": true,
+      "evidence": {
+        "id": "offer-7",
+        "deadlineText": "wygasa za 1 turę",
+        "remainingTurns": 1,
+        "expiresAtTurn": 8
+      }
+    },
+    {
+      "name": "plural round-prefixed label maps N turns forward without text rewriting",
+      "pass": true,
+      "evidence": {
+        "id": "offer-7",
+        "deadlineText": "runda 2/5 · wygasa za 3 tur",
+        "remainingTurns": 3,
+        "expiresAtTurn": 10
+      }
+    },
+    {
+      "name": "same deadline resolves from T-1 countdown and T due-now label",
+      "pass": true,
+      "evidence": {
+        "tMinus1": {
+          "id": "offer-7",
+          "deadlineText": "wygasa za 1 turę",
+          "remainingTurns": 1,
+          "expiresAtTurn": 8
+        },
+        "t": {
+          "id": "offer-7",
+          "deadlineText": "wygasa w tej turze",
+          "remainingTurns": 0,
+          "expiresAtTurn": 8
+        }
+      }
+    },
+    {
+      "name": "offer remains valid on deadline turn and expires after it",
+      "pass": true,
+      "evidence": {
+        "status": "EXPIRATION",
+        "cause": "offer disappeared after its last valid public expiry turn",
+        "targetOfferId": "offer-7",
+        "before": {
+          "turnText": "Tura 8",
+          "visibleDeadlineText": "wygasa w tej turze",
+          "counterpartyText": "Pokój"
+        },
+        "after": {
+          "turnText": "Tura 9",
+          "visibleDeadlineText": "wygasa w tej turze",
+          "counterpartyText": "Pokój"
+        },
+        "note": "Public observation only; no backend or product claim."
+      }
+    },
+    {
+      "name": "removal one turn before the source-defined expiry boundary blocks",
+      "pass": true,
+      "evidence": {
+        "status": "BLOCK",
+        "reason": "ambiguous cause: offer disappeared before or after its source-defined expiry boundary",
+        "detail": {
+          "expiresAtTurn": 8,
+          "beforeTurn": 7,
+          "afterTurn": 8
+        }
+      }
+    },
+    {
+      "name": "skipping the boundary blocks",
+      "pass": true,
+      "evidence": {
+        "status": "BLOCK",
+        "reason": "ambiguous cause: expected exactly one turn boundary",
+        "detail": {
+          "before": 8,
+          "after": 10
+        }
+      }
+    },
+    {
+      "name": "relative visible label and numeric expiry contradiction blocks",
+      "pass": true,
+      "evidence": {
+        "status": "BLOCK",
+        "reason": "existing numeric expiry conflicts with parsed public label",
+        "detail": {
+          "id": "offer-7",
+          "existing": 9,
+          "parsed": 8
+        }
+      }
+    },
+    {
+      "name": "wrong Polish unit blocks without normalizing or guessing",
+      "pass": true,
+      "evidence": {
+        "status": "BLOCK",
+        "reason": "public expiry parser rejected source state",
+        "detail": {
+          "status": "BLOCK",
+          "reason": "incoming offer deadline is unreadable",
+          "detail": {
+            "id": "offer-7",
+            "cause": {
+              "status": "BLOCK",
+              "reason": "public countdown unit conflicts with its count",
+              "detail": {
+                "label": "wygasa za 1 tur"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "future deadline permits confirmed same-turn refusal",
+      "pass": true,
+      "evidence": {
+        "status": "REFUSAL",
+        "cause": "confirmed public reject click with unchanged turn and war display",
+        "targetOfferId": "offer-7",
+        "before": {
+          "turnText": "Tura 7",
+          "visibleDeadlineText": "wygasa za 1 turę",
+          "counterpartyText": "Pokój"
+        },
+        "after": {
+          "turnText": "Tura 7",
+          "visibleDeadlineText": "wygasa za 1 turę",
+          "counterpartyText": "Pokój"
+        },
+        "note": "Public observation only; no backend or product claim."
+      }
+    },
+    {
+      "name": "simultaneous confirmed rejection and war return remains BLOCK",
+      "pass": true,
+      "evidence": {
+        "status": "BLOCK",
+        "reason": "ambiguous cause: confirmed rejection and war-return signals conflict",
+        "detail": null
+      }
+    },
+    {
+      "name": "historical EVAL synthetic absolute/text conflict remains blocked",
+      "pass": true,
+      "evidence": {
+        "status": "BLOCK",
+        "reason": "public expiry parser rejected source state",
+        "detail": {
+          "status": "BLOCK",
+          "reason": "incoming offer deadline is unreadable",
+          "detail": {
+            "id": "offer-7",
+            "cause": {
+              "status": "BLOCK",
+              "reason": "unsupported or contradictory public deadline label",
+              "detail": {
+                "label": "wygasa z końcem T9"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "verdict": "BRIDGE_OFFLINE_PASS",
+  "browserUsed": false
+}

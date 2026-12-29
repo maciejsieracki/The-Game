@@ -1,0 +1,17 @@
+{
+  "taskKey": "C22/MIG15/TASK02/G43/OP/WIZARD-TO-DIPLOMACY/01",
+  "frozenTree": "cfbe3ae0d762634ad423cfb641ab46e4d3675f81",
+  "sources": [
+    { "path": "gra/src/main.ts", "blob": "f12b03f9613eb4487666a18c196b63fa9589b14c", "bytes": 3118332, "sha256": "7537571640b3d34a6bfb60663b6d67b38d6721dce36257b9762d1b8efc913fa7" },
+    { "path": "gra/src/ui/newGameFlow.ts", "blob": "a525d3571bae5a39ead76a4204015fa9111f1459", "bytes": 147287, "sha256": "4d5de240495ba1af78eab940cafb0f8bd05847533b4822fe0216ef21a2cca473" },
+    { "path": "gra/src/ui/mapLoadingOverlay.ts", "blob": "e83f93f579ff34419ccd1f4aad67cd8096503c44", "bytes": 8678, "sha256": "6e9ff0da19cacda6fa5adb969bbf733a88802bd18778a4b7471dbc6039795cd9" },
+    { "path": "gra/src/ui/interHumanDiplomacyHud.ts", "blob": "13a0cbd6b51411bb4fa1088f22ad08aba8812554", "bytes": 14541, "sha256": "f48b6d382c00118ee3d7fc3180ab765627e4b49d297af50878f9b15f1f28d32d" },
+    { "path": "gra/data/e-start-params.json", "blob": "2186f87f102275eb2b72c2f95d6c413018fec6a7", "bytes": 4250, "sha256": "28ac51fcfaa37a23eab8cc11c2496a9ef17519301331e5aabe38b8e2c3fc3979" }
+  ],
+  "priorInputPinCaveat": {
+    "claimedMainTsSha256": "b7c6aef55c8afa97aa6499326e5851c4ba074ecd517baa8bf3353150222ada78",
+    "actualRawCfbeMainTsSha256": "7537571640b3d34a6bfb60663b6d67b38d6721dce36257b9762d1b8efc913fa7",
+    "matches": false,
+    "lineEndingNormalization": "none"
+  }
+}

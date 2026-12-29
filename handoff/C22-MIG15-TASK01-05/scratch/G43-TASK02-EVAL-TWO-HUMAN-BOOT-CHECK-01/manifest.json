@@ -1,0 +1,20 @@
+﻿{
+  "taskKey": "C22/MIG15/TASK02/G43/EVAL/TWO-HUMAN-BOOT-CHECK/01",
+  "verdict": "PASS_OFFLINE_PACKAGE_ONLY; UI/PRODUCT UNQUALIFIED",
+  "scope": "Independent offline evaluation of OP bytes seq9144-9149; no host, browser, Chrome, or product execution.",
+  "inputs": [
+    {"path":"scratch/G43-TASK02-OP-TWO-HUMAN-BOOT-HOST-01/entry.cjs","bytes":19587,"sha256":"b710f5f0e87263a814f347b48ea3fb9ba46dde2108d167cda246d9714f79ae2d"},
+    {"path":"scratch/G43-TASK02-OP-TWO-HUMAN-BOOT-HOST-01/launcher.cjs","bytes":711,"sha256":"c4a346d6d204854a2be80b77b4777e396db72b609a5958669c34deb4ebec1afb"},
+    {"path":"scratch/G43-TASK02-OP-TWO-HUMAN-BOOT-HOST-01/flow.test.cjs","bytes":4608,"sha256":"acd900b9e01a70efa8fb48359271b6d2832c68393ba75a2db568582f885c9b9d"},
+    {"path":"scratch/G43-TASK02-OP-TWO-HUMAN-BOOT-HOST-01/README.md","bytes":4102,"sha256":"b1d0fb681377a87627cd2f00261d99b63fb313acf0b7d31d88f03799d0c2b84f"},
+    {"path":"scratch/G43-TASK02-OP-TWO-HUMAN-BOOT-HOST-01/RESULT.md","bytes":1959,"sha256":"177940fe78f239914fba1f6ce2ebde645358ef10e87e221526c3dfe406697e0b"},
+    {"path":"scratch/G43-TASK02-OP-TWO-HUMAN-BOOT-HOST-01/artifact-pins.json","bytes":780,"sha256":"9a4d30cf5d118aaeb0e259c904bd9729305041f95b23df78c90b07b23d6d780d"}
+  ],
+  "artifacts": [
+    {"path":"scratch/G43-TASK02-EVAL-TWO-HUMAN-BOOT-CHECK-01/independent.test.cjs","bytes":5452,"sha256":"93dc092b93985cea71259339f9a3c66a1ca52d706e8a93be910db19d86c2e18e"},
+    {"path":"scratch/G43-TASK02-EVAL-TWO-HUMAN-BOOT-CHECK-01/RESULT.md","bytes":3247,"sha256":"243cf0efd974a989a2fd8fce8abd00515b7b900d3580b7a928aef7f76c804d78"}
+  ],
+  "manifestSelfPin": "not listed; avoid recursive self-hash"
+}
+
+

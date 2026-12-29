@@ -1,0 +1,109 @@
+{
+  "key": "C22/MIG15/TASK04/G43/EVAL/HUD-CROPS-CHECK/01",
+  "verdict": "PASS_OFFLINE_DEFENSE_CHECK_ONLY",
+  "pins": {
+    "defenseArtifacts": [
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-DEFENSE-HUD-CROPS-01\\compositor-map-probe.base.cjs",
+        "bytes": 12467,
+        "sha256": "637f0eb46af8762cccc3777ed1609a4e1e0518badbc8371eabeb33145b4f62ca"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-DEFENSE-HUD-CROPS-01\\compositor-map-probe.cjs",
+        "bytes": 16544,
+        "sha256": "d4ab9561086333080caa7fbc9965391ba6b5c7463e5f1da197a3984be859c3ba"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-DEFENSE-HUD-CROPS-01\\compositor-map-probe.test.cjs",
+        "bytes": 3858,
+        "sha256": "1348b204937e774d7cc347a1af18af68d5177371831b4848e6369ca1e224ebde"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-DEFENSE-HUD-CROPS-01\\host-9623-a-result.json",
+        "bytes": 22995,
+        "sha256": "a11fa1a34d4134e21cfe69cb1e9394d14bddf366d2bc0f4dd6394cab41e1251e"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-DEFENSE-HUD-CROPS-01\\README.md",
+        "bytes": 2069,
+        "sha256": "fb46c33f3a9aac9328e0f453f872e5c383c78dadbc6465e7ca69dddc5da8bfdb"
+      },
+      {
+        "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-DEFENSE-HUD-CROPS-01\\RESULT.json",
+        "bytes": 1530,
+        "sha256": "48e566c84254b90a6677cbf30d9cdec1f7ae32f7cc583a2a81b024f5949b64af"
+      }
+    ],
+    "css": {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\The-Game\\Gra-FINALNA.html",
+      "bytes": 10062321,
+      "sha256": "e30866e36e4f4ac1c06bc40ce0d3cd4beb0c1d788799433417f07282a5ea9ce0"
+    },
+    "sharedPngAnalyzer": {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-OP-MAP-RENDER-DIAGNOSTIC-01\\render-readiness.cjs",
+      "bytes": 21247,
+      "sha256": "22fcdaae2f34f36c2d1b5aafd840621dbd31f3cde8cd96bf389c4311d0e7929f"
+    },
+    "fixture": {
+      "path": "C:\\Users\\Maciej Sieracki\\C22-Recovery\\migration-C22\\scratch\\G43-TASK04-DEFENSE-HUD-CROPS-01\\host-9623-a-result.json",
+      "bytes": 22995,
+      "sha256": "a11fa1a34d4134e21cfe69cb1e9394d14bddf366d2bc0f4dd6394cab41e1251e"
+    }
+  },
+  "exactHostFailure": "BLOCK_NO_TWO_SAFE_MAP_CROPS",
+  "redCropCount": 0,
+  "transparentRootProved": true,
+  "paintedDescendantExcluded": true,
+  "overlayExcluded": true,
+  "disjointCropRects": [
+    {
+      "x": 154,
+      "y": 115,
+      "width": 204,
+      "height": 115
+    },
+    {
+      "x": 154,
+      "y": 288,
+      "width": 204,
+      "height": 115
+    }
+  ],
+  "negativeCases": [
+    "painted background",
+    "pointer capture",
+    "painted pseudo-element",
+    "direct painted text"
+  ],
+  "opWrapperTest": "{\"ok\":true,\"red\":\"recorded failure reproduced\",\"green\":{\"safeDisjointCropCount\":2},\"negativeCases\":[\"painted root\",\"pointer capture\",\"pseudo-element\",\"direct text\"],\"earlyBlockFields\":\"pointCommitAllowed=false, workflow=STOP, p8=HOLD\",\"capturesOnBlock\":0}",
+  "wrapper": {
+    "greenStatus": "COMPOSITOR_AND_CANVAS_NONEMPTY",
+    "safeCrops": [
+      {
+        "x": 154,
+        "y": 115,
+        "width": 204,
+        "height": 115
+      },
+      {
+        "x": 154,
+        "y": 288,
+        "width": 204,
+        "height": 115
+      }
+    ],
+    "screenshotCalls": 2,
+    "inputCalls": 0,
+    "evalCalls": 3,
+    "allAuthorizationFieldsFalse": true,
+    "redEarlyBlock": "BLOCK_NO_TWO_SAFE_MAP_CROPS",
+    "redScreenshots": 0
+  },
+  "limits": [
+    "offline fake page only",
+    "no host/browser/Chrome/product",
+    "no map state or point authorization",
+    "workflow STOP",
+    "P8 HOLD"
+  ]
+}

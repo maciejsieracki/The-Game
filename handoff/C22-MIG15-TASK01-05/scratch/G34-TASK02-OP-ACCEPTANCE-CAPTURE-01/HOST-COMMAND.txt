@@ -1,0 +1,5 @@
+PREPARED HOST COMMAND (DO NOT EXECUTE FROM THIS OFFLINE TASK)
+
+wsl.exe -d Ubuntu --exec flock -n /workspace/scratch/c22-heavy.lock powershell.exe -NoProfile -NonInteractive -Command "$env:C22_HOST_FLOCK_HELD='1'; $env:C22_HOST_FLOCK_ATTESTATION='wsl-flock:/workspace/scratch/c22-heavy.lock'; $env:C22_RESULT_FILE='scratch/G34-TASK02-OP-ACCEPTANCE-CAPTURE-01/host-result.json'; node .\scratch\G34-TASK02-OP-ACCEPTANCE-CAPTURE-01\host-adapter.cjs --headless=new --mute-audio --remote-debugging-address=127.0.0.1 --remote-debugging-port=0 --result $env:C22_RESULT_FILE"
+
+This is not yet runnable: `host-adapter.cjs`, exact public-UI URL, and selectors for the real gold/cession/trade/read views must be supplied by the host. The command records the required lock, headless/mute, loopback-only dynamic port, and separate result path. It was not executed.

@@ -1,0 +1,80 @@
+{
+  "taskKey": "C22/MIG15/TASK02/G31/OP/FIXTURE-ISOLATED/DEFENSE-01",
+  "mode": "offline-defense-await-host",
+  "status": "BLOCK_HOST_REQUIRED",
+  "startedUtc": "2026-12-28T21:13:22.773Z",
+  "endedUtc": "2026-12-28T21:13:22.774Z",
+  "browserLaunched": false,
+  "productPageTouched": false,
+  "productStateChanged": false,
+  "nestedRequireArgvNegative": "PASS_NESTED_IMPORT_ARGV_ISOLATED",
+  "offlineContract": "OFFLINE_CONTRACT_OK",
+  "offlinePins": [
+    {
+      "path": "G30-TASK02-OP-PROBE-DEFENSE-05/probe.cjs",
+      "bytes": 33249,
+      "sha256": "1f8adfb4e16d0f98272fb1bb18ed46ac6239e2d1b393cf088e3acb3a06004df6"
+    },
+    {
+      "path": "G30-TASK02-OP-SELECTOR-CONFIG/selectors.json",
+      "bytes": 1340,
+      "sha256": "6bfd255d4cfcb89747cad5c4a6f5c6bea95bf954adee8385c074b4fab441a432"
+    },
+    {
+      "path": "G30-TASK02-OP-SELECTOR-CONFIG/selector-config.test.cjs",
+      "bytes": 3110,
+      "sha256": "6241f1669af31d14da5ceef7e8592198b1587ffcf0d76a0017916b7b6a48c52c"
+    },
+    {
+      "path": "G30-TASK02-OP-PROBE-DEFENSE-01/probe.cjs",
+      "bytes": 6317,
+      "sha256": "665244bbe6cd61a888899f4435bef5cf456f75c86213d3e0a719b2edfadc8ad0"
+    },
+    {
+      "path": "G30-host-pw1561/node_modules/playwright-core/package.json",
+      "bytes": 1454,
+      "sha256": "428ba2490bb4eec3a9bf62838207d35318ecfb6677801ae770445bfa52007c27",
+      "version": "1.56.1"
+    }
+  ],
+  "fixtureEvidence": [
+    {
+      "path": "scratch/G30-host-fixture02-a.cjs",
+      "bytes": 1416,
+      "sha256": "1ee0aedb986e11a3348a7902f906545f70f9b60f3fc38492900874a09d13a88c"
+    },
+    {
+      "path": "scratch/G30-host-fixture02-a.cjs.json",
+      "bytes": 3350,
+      "sha256": "f2e4a8f6b2f2a1bc72e404a9f5e5d2cf5ee86fd1a4deba23e976113525770282",
+      "status": null,
+      "error": "Error: spawnSync C:\\Users\\Maciej Sieracki\\AppData\\Local\\hermes\\tools\\node-26.15.1-win32-x64\\node.exe ETIMEDOUT"
+    },
+    {
+      "path": "scratch/G30-host-fixture02-b.cjs",
+      "bytes": 1772,
+      "sha256": "1da076be5bf42421598fff0b4464f1140a6c72fa2b8d1c30cc2503b3a46aaa3f"
+    },
+    {
+      "path": "scratch/G30-host-fixture02-b.cjs.json",
+      "bytes": 2818,
+      "sha256": "1c280ba5d8565d30738af55e87556af36e51c1274aa18105eb8b8b52cd2547cd",
+      "status": null,
+      "error": "Error: spawnSync C:\\Users\\Maciej Sieracki\\AppData\\Local\\hermes\\tools\\node-26.15.1-win32-x64\\node.exe ETIMEDOUT"
+    },
+    {
+      "path": "scratch/G30-host-fixture02-c.cjs",
+      "bytes": 2035,
+      "sha256": "254d6a1defa9cfb34de97b33758ee41bf0a991b35fa3461b73ede2d362a2c1cb"
+    },
+    {
+      "path": "scratch/G30-host-fixture02-c.cjs.json",
+      "bytes": 2697,
+      "sha256": "1438cb09f1c1e6b3e4426646a71bc8245bb7c85180b7615434acb1cb047e8efe",
+      "status": 0,
+      "error": ""
+    }
+  ],
+  "hostReport": "host-report.json",
+  "closure": "pending host run under flock with isolated Chrome identity attestation"
+}

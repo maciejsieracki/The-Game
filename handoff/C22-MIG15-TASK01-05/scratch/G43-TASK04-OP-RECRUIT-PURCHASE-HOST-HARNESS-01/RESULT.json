@@ -1,0 +1,47 @@
+{
+  "taskKey": "C22/MIG15/TASK04/G43/OP/RECRUIT-PURCHASE-HOST-HARNESS/01",
+  "result": "EXACT_PINNED_HOST_ADAPTER_PREPARED_OFFLINE",
+  "runtimeExecuted": false,
+  "actualPurchaseClaim": false,
+  "browserLaunched": false,
+  "hostLaunched": false,
+  "mapClicks": 0,
+  "userSaveCalls": 0,
+  "productFilesChanged": false,
+  "workflow": "STOP",
+  "p8": "HOLD",
+  "hostAdapter": "host-adapter.cjs exports runRecruitPurchaseRetry(existingPage, cityCount); it attaches to an already-open pinned civTest page and dispatches through the visible public go-all control only",
+  "superUnitHandling": "Pinned units.pinned.json excludes unit definitions with Super-jednostka=TAK so the one-per-order engine cap cannot masquerade as a budget-limited partial acceptance",
+  "scenariosPrepared": [
+    {
+      "cities": 12,
+      "firstBudget": "3 units of current selected row gold and manpower costs",
+      "expectedFirstAccepted": 3,
+      "expectedRetryQuantity": 9,
+      "expectedRetryBudget": "9 units of refreshed costs",
+      "expectedFinalQueued": 12,
+      "expectedFirstCitiesRepurchased": false
+    },
+    {
+      "cities": 42,
+      "firstBudget": "3 units of current selected row gold and manpower costs",
+      "expectedFirstAccepted": 3,
+      "expectedRetryQuantity": 39,
+      "expectedRetryBudget": "39 units of refreshed costs",
+      "expectedFinalQueued": 42,
+      "expectedFirstCitiesRepurchased": false
+    }
+  ],
+  "refusalDiagnostics": [
+    "unsupported or non-isolated city fixture",
+    "missing civTest bootstrap hook",
+    "no all-city positive-cost public row",
+    "missing general or public controls",
+    "starting basket/budget mismatch",
+    "first partial purchase queue, retained draft, and spend mismatch",
+    "refreshed retry row/cost/queue/budget mismatch",
+    "retry refusal, repeat purchase in first cities, or final spend mismatch",
+    "main-frame navigation, page errors, or uncertain post-dispatch outcome"
+  ],
+  "executionCheck": "node --check host-adapter.cjs passed; host/browser runtime intentionally not launched"
+}

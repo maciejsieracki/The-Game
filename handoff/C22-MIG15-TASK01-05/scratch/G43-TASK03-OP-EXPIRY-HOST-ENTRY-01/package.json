@@ -1,0 +1,7 @@
+﻿{
+  "name": "mig15-task03-expiry-host-entry",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Read-only existing-host adapter for guarded public turn and offer observation",
+  "dependencies": { "playwright-core": "1.56.1" }
+}

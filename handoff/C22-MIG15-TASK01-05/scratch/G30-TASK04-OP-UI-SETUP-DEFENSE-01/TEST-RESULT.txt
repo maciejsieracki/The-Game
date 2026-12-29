@@ -1,0 +1,6 @@
+﻿node --check scratch/G30-TASK04-OP-UI-SETUP-DEFENSE-01/runner.cjs: PASS
+node scratch/G30-TASK04-OP-UI-SETUP-DEFENSE-01/runner.cjs --contract-check: PASS
+Pinned file count: 4; private test hook: absent; page navigation: absent.
+Missing panel: EXPECTED_BLOCK; hidden panel: EXPECTED_BLOCK; absent panel does not satisfy hidden-panel case.
+Synthetic resource caps: 11/12 and 41/42.
+Product runtime: BLOCK / NOT RUN; no Chrome/WSL/product/host session.

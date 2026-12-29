@@ -1,0 +1,55 @@
+﻿{
+  "result": "EVAL_FINDINGS_REPRODUCED",
+  "browserUsed": false,
+  "cases": [
+    {
+      "id": "valid-synthetic-refusal",
+      "actual": "OBSERVED",
+      "expected": "OBSERVED",
+      "detail": "Host observation only; this does not establish backend state or product PASS.",
+      "note": "visible row removal at same turn is accepted"
+    },
+    {
+      "id": "valid-one-turn-expiry-shape",
+      "actual": "OBSERVED",
+      "expected": "OBSERVED",
+      "detail": "Host observation only; this does not establish backend state or product PASS.",
+      "note": "one public turn advance plus row removal is accepted"
+    },
+    {
+      "id": "false-pass-before-deadline",
+      "actual": "OBSERVED",
+      "expected": "OBSERVED",
+      "detail": "Host observation only; this does not establish backend state or product PASS.",
+      "note": "oracle accepts removal at T8 although captured text says two turns remain; no expiry boundary was established"
+    },
+    {
+      "id": "deadline-on-boundary-unclassified",
+      "actual": "OBSERVED",
+      "expected": "OBSERVED",
+      "detail": "Host observation only; this does not establish backend state or product PASS.",
+      "note": "oracle returns the same generic observation without proving T8 is the deadline"
+    },
+    {
+      "id": "deadline-already-past-unclassified",
+      "actual": "OBSERVED",
+      "expected": "OBSERVED",
+      "detail": "Host observation only; this does not establish backend state or product PASS.",
+      "note": "oracle returns the same generic observation without identifying overdue state or distinguishing a prior missed expiry"
+    },
+    {
+      "id": "false-pass-on-deadline-refusal-shape",
+      "actual": "OBSERVED",
+      "expected": "OBSERVED",
+      "detail": "Host observation only; this does not establish backend state or product PASS.",
+      "note": "same-turn removal is called refusal with no observable action/effect provenance in compareRefusal input"
+    },
+    {
+      "id": "war-return-not-classified",
+      "actual": "BLOCK",
+      "expected": "BLOCK",
+      "detail": "war display changed across expiry boundary",
+      "note": "war display change is rejected generically; no distinct war-return outcome exists"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+﻿C22/MIG15/TASK05/G43/OP/PERSISTENT-SEQUENCE-TYPE-FIX/01 — RESULT
+
+Status: OFFLINE PASS for the versioned combined patch and regression suite.
+
+Base/application:
+- Frozen source: cfbe3ae0, `gra/src` (selected SaveGame base `gra/src/game/save.ts`: 57213 B, SHA-256 `5c8e4768d049546e5e45bbeffc2c795bfee84c51461cb02439b0a7ce06e21c2c`).
+- Predecessors applied first in an isolated copy: exact 9461 (3091 B, SHA `f443312f44920708aba90f22f2aa8914f96f152c488bba775338d4b144cff545`) and observer 9908 (3277 B, SHA `ba7d1c52fa7a1efdc2610c974e7288b958334d9aa223e22873f2de8d1aea60f3`). The existing persistent-sequence patch is retained unchanged (8399 B, SHA `a82854e44ed2a6959607dbcafa849adba42a5c69925b8ec183cbe261a1becc8c`).
+- The new combined version adds the optional `cityRecruitOrderLastSequenceByCity?: Record<string, number>` to the actual `SaveGame` interface, so snapshot construction and deserializer pass-through are typed.
+- New combined patch passed default `git apply --check` without whitespace flags against fresh frozen cfbe + 9461 + observer; it was then applied in the disposable verification copy.
+
+Checks:
+- Eight offline tests passed. RED confirms the predecessor SaveGame interface lacks the counter; GREEN confirms the fixed interface declares it and the snapshot/deserializer paths reference it. Existing RED/GREEN sequence, refusal, legacy, save-shaped roundtrip, and purchase ordering checks also pass.
+- `node --check` passed.
+- No relevant TypeScript compiler or project `node_modules` were available, so no typecheck was run and nothing was installed.
+- No product files, browser/host, runtime, or user saves were touched.
+
+Pins:
+- `persistent-sequence-type-fix.patch`: 8770 B, SHA-256 `d247a6fa42057feb10083515f768fadaa1aa8ce2414d973d5c7da3f4945cb38c`.
+- `persistent-order-sequence.test.mjs`: 6962 B, SHA-256 `50b7092412516b561bbb2a72384f3a81a8510ce100a37ecf6b40e56ecbfdf6a0`.
+- `SaveGame-before-fix.ts`: 58530 B, SHA-256 `b322f778c9f0ad4dfec52cd64a0369b21386fc19cf9894b1a506f55b1eb590b3`.
+
+No P8 qualification or runtime claim.

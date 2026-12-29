@@ -1,0 +1,75 @@
+diff --git a/gra/src/main.ts b/gra/src/main.ts
+index e3de79c..ca79f36 100644
+--- a/gra/src/main.ts
++++ b/gra/src/main.ts
+@@ -16423,6 +16423,8 @@ async function boot(): Promise<void> {
+       // testowy istniejący od dawna, pokrywał 3/17) na wszystkich 17 paneli (recon §1c).
+       if (isPreBattleOpen()) hidePreBattle();
+       if (isDiplomacyAudienceOpen()) hideDiplomacyAudience();
++      pendingDiplomacyModalTokens.clear();
++      hideDiplomacyPendingModal();
+       if (isDiploListHudOpen()) hideDiploListHud();
+       hideCityPanel();
+       hideEmpireDetailPanel();
+@@ -30384,6 +30386,7 @@ async function boot(): Promise<void> {
+             formalStatus,
+             formalStatusDetail,
+             truceUntilTurn: pairMeta.truceUntilTurn ?? null,
++            activeOwnerId: ME(),
+             currentTurn: turn,
+             playerTitle: 'Władca · ' + epochLabelForOwner(ME()),
+             playerCivName,
+@@ -46442,6 +46445,9 @@ async function boot(): Promise<void> {
+           resetRetreatCountOfUnit(u);
+         }
+         turn++;
++        pendingDiplomacyModalTokens.clear();
++        hideDiplomacyPendingModal();
++        if (isDiplomacyAudienceOpen()) updateDiplomacyAudience();
+         // R-WEB-AI-FREE-UNIT-UPKEEP-40-TURNS-Q1: tick tej funkcji kończy turę N = turn-1.
+         aiUpkeepTickTurnOverride = turn - 1;
+         // PENDING-FORCED-PEACE-Q1: oczekujący pokój wymuszony wraca na wierzch na początku tury gracza.
+diff --git a/gra/src/ui/diplomacyAudience.ts b/gra/src/ui/diplomacyAudience.ts
+index 2540f50..f103cbe 100644
+--- a/gra/src/ui/diplomacyAudience.ts
++++ b/gra/src/ui/diplomacyAudience.ts
+@@ -88,6 +88,8 @@ export interface PendingInboxOfferView {
+ }
+ 
+ export interface DiplomacyAudienceState {
++  /** Stable owner ID for the active human seat that owns this audience view. */
++  activeOwnerId?: number;
+   playerTitle: string;
+   playerCivName: string;
+   otherTitle: string;
+@@ -1544,8 +1546,11 @@ export function playerCardHtml(st: DiplomacyAudienceState): string {
+   const potencjal = st.sojuszPotencjal;
+   const skarbiec = st.playerSkarbiec ?? 0;
+   const dochod = st.playerZlotoPerTura;
++  const activeOwnerAttr = Number.isSafeInteger(st.activeOwnerId)
++    ? ' data-owner-id="' + String(st.activeOwnerId) + '"'
++    : '';
+   return (
+-    '<div class="da-card you">' +
++    '<div class="da-card you"' + activeOwnerAttr + '>' +
+       '<div class="da-portrait">' +
+         civLeaderMedallionHtmlById(st.playerIkonaId ?? 'rzymianie', st.playerKolorHex, st.playerEra) +
+         civNameHtml(st.playerCivName, st.playerIkonaId, st.playerIkonaId) +
+@@ -2514,13 +2519,16 @@ function render(): void {
+       dipBrandIconHtml('tb-cities', 12) + 'Znane frakcje</button>'
+     : '';
+   const hasNext = cfg.hasNextOpenProposal?.() === true;
++  const currentTurnAttr = Number.isSafeInteger(st.currentTurn)
++    ? ' data-current-turn="' + String(st.currentTurn) + '"'
++    : '';
+   const nextBtn = cfg.onNextOpenProposal
+     ? '<button type="button" class="dip-gold-btn civ-diplo-aud-next"' + (hasNext ? '' : ' disabled')
+       + ' title="Następna otwarta propozycja w kolejce">Następne</button>'
+     : '';
+ 
+   rootEl.innerHTML =
+-    '<div class="civ-diplo-aud-box">' +
++    '<div class="civ-diplo-aud-box"' + currentTurnAttr + '>' +
+       actionBarHtml(st, 'top') +
+       '<div class="civ-diplo-aud-head">' +
+         '<h2>' + headIc + 'Audiencja dyplomatyczna</h2>' +

@@ -1,0 +1,38 @@
+﻿{
+    "key":  "C22/MIG15/TASK01/G43/EVAL/MODAL-BIND-CHECK/01",
+    "verdict":  "BLOCK",
+    "artifacts":  [
+                      {
+                          "path":  "independent-eval.cjs",
+                          "bytes":  3397,
+                          "sha256":  "c2ffe3dd73fcdf4f903937b75f5985331da9ee1eaadbf58c199b317f7c347e2e"
+                      },
+                      {
+                          "path":  "offline-eval.json",
+                          "bytes":  5088,
+                          "sha256":  "57854f36461cdc294db529150056376047f47d291b9927ef6ca6bf80f7b1e2dd"
+                      },
+                      {
+                          "path":  "RESULT.md",
+                          "bytes":  1973,
+                          "sha256":  "1e25416b7ae364ecc1e0f20d293b968ab0c2fbefd647bc72f57e249c85c0cf91"
+                      }
+                  ],
+    "inputs":  [
+                   {
+                       "path":  "scratch/host-task14-cfbe3ae0-02/index.html",
+                       "sha256":  "6d5853d1ca02c34ce524687d13d26909b6aaf8500458e10e8d58fc0186e76c26",
+                       "bytes":  21656369
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-MODAL-IDENTITY-READER-01/modal-identity-reader.cjs",
+                       "sha256":  "7879a3ba2c3820bae12dc56367e36d5d552290d4307d122bf7c736db56cb0692",
+                       "bytes":  8971
+                   },
+                   {
+                       "path":  "scratch/G43-TASK01-OP-MODAL-IDENTITY-READER-01/negative-tests.cjs",
+                       "sha256":  "08dc0ed5c4b5b9b28c6c9927c6f93c581e76243ed105299909a3d362147cc30b",
+                       "bytes":  3318
+                   }
+               ]
+}
