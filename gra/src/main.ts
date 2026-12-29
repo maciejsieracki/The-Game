@@ -5124,7 +5124,7 @@ async function boot(): Promise<void> {
       koszt: number,
       ownerId = 0,
       quantity = 1,
-      opts: { isGeneral?: boolean; generalGateChecked?: boolean; origin?: RecruitOrigin; rallyGeneralId?: string } = {},
+      opts: { isGeneral?: boolean; generalGateChecked?: boolean; origin?: RecruitOrigin; rallyGeneralId?: string; deferUiRefresh?: boolean } = {},
     ): boolean {
       const requestedQuantity = Math.floor(quantity);
       if (!Number.isSafeInteger(requestedQuantity) || requestedQuantity < 1) return false;
@@ -5303,7 +5303,7 @@ async function boot(): Promise<void> {
         });
       }
       cityProd.set(cityId, nextProd);
-      if (ownerId === ME()) {
+      if (ownerId === ME() && opts.deferUiRefresh !== true) {
         updateHud();
         refreshCityPanelIfOpen();
       }
@@ -5548,16 +5548,47 @@ async function boot(): Promise<void> {
         stockPool: ownerResourceStockAll(cities, ownerId),
         unitStock: unitStockCost(unitDef),
       });
-      const out = executeEmpireRecruitment({
-        typLabel: label,
-        ilosc: quantity,
-        maxTotal: unitDef?.['Super-jednostka'] === 'TAK' ? 1 : undefined,
-        maxTotalReason: SUPER_UNIT_LIMIT_BLOCK_PL,
-        miasta: inputs,
-        afford,
-        purchase: (cityId, count) => purchaseRecruitmentUnit(cityId, unitId, empireRecruitCityKoszt(cityId, unitId, koszt), ownerId, count, { origin: 'army', rallyGeneralId: rallyId }),
-      });
-      refreshEmpireRecruitPanel();
+      let batchPurchased = false;
+      let out: ReturnType<typeof executeEmpireRecruitment>;
+      let hasPrimaryError = false;
+      try {
+        out = executeEmpireRecruitment({
+          typLabel: label,
+          ilosc: quantity,
+          maxTotal: unitDef?.['Super-jednostka'] === 'TAK' ? 1 : undefined,
+          maxTotalReason: SUPER_UNIT_LIMIT_BLOCK_PL,
+          miasta: inputs,
+          afford,
+          purchase: (cityId, count) => {
+            const purchased = purchaseRecruitmentUnit(
+              cityId, unitId, empireRecruitCityKoszt(cityId, unitId, koszt), ownerId, count,
+              { origin: 'army', rallyGeneralId: rallyId, deferUiRefresh: true },
+            );
+            if (purchased) batchPurchased = true;
+            return purchased;
+          },
+        });
+      } catch (error) {
+        hasPrimaryError = true;
+        throw error;
+      } finally {
+        // Purchases mutate synchronously; refresh once after the batch, including a partial batch that throws.
+        if (batchPurchased) {
+          if (hasPrimaryError) {
+            try {
+              updateHud();
+              refreshCityPanelIfOpen();
+            } catch (refreshError) {
+              // Preserve the batch failure; report the secondary UI failure without masking it.
+              try { console.error('Recruitment batch UI refresh also failed:', refreshError); } catch { /* logging must not replace the primary error */ }
+            }
+          } else {
+            updateHud();
+            refreshCityPanelIfOpen();
+          }
+        }
+      }
+      if (!batchPurchased) refreshEmpireRecruitPanel();
       return { message: out.message, changed: out.changed, accepted: out.accepted };
     }
 
