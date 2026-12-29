@@ -1115,6 +1115,7 @@ let hotSeatEnabled = false;
 let humanDistanceMode: HumanDistanceMode = 'losowo';
 /** Czy krok 4 pokazuje ekran fotela 2 (podekran, NIE osobna pozycja `curStep`/`STEP_LABELS`). */
 let showSeat2Screen = false;
+let seat2StartError: string | null = null;
 let selEpoch = 'kamien';
 /**
  * R-KONFIGURATOR-WYBOR-CYWILIZACJI-PRZECIWNIKA: typy AI wybrane w kreatorze (krok
@@ -1817,6 +1818,9 @@ const DISTANCE_MODE_LABELS: Record<HumanDistanceMode, string> = {
  */
 function renderSeat2Step(host: HTMLElement): void {
   ensureSelCiv2ForEpoch();
+  if (seat2StartError) {
+    host.appendChild(el('div', 'sett-note seat2-start-error', seat2StartError));
+  }
   const available = civsForEpoch(selEpoch);
   host.appendChild(el(
     'div',
@@ -2871,6 +2875,7 @@ export function showNewGameFlow(config: NewGameFlowConfig): void {
   hotSeatEnabled = false;
   humanDistanceMode = 'losowo';
   showSeat2Screen = false;
+  seat2StartError = null;
   selEpoch = DEFAULT_START_EPOCH_ID;
   selAiCivIds = [];
   ensureSelCivForEpoch();
@@ -2888,6 +2893,15 @@ export function showNewGameFlow(config: NewGameFlowConfig): void {
     document.body.appendChild(rootEl);
   }
   rootEl.style.display = 'flex';
+  render();
+}
+
+/** Return a refused hot-seat start to the second-seat picker without closing the existing campaign. */
+export function returnToSeat2AfterStartRefusal(message: string): void {
+  if (!rootEl || !hotSeatEnabled) return;
+  curStep = 4;
+  showSeat2Screen = true;
+  seat2StartError = message;
   render();
 }
 

@@ -102,9 +102,9 @@ function check(name, condition, detail) {
 
 async function launchBrowser() {
   try {
-    return await chromium.launch({ headless: true });
+    return await chromium.launch({ headless: true, chromiumSandbox: true, args: [] });
   } catch (first) {
-    return chromium.launch({ headless: true, executablePath: FALLBACK_CHROME, args: ['--no-sandbox'] });
+    return chromium.launch({ headless: true, executablePath: FALLBACK_CHROME, chromiumSandbox: true, args: [] });
   }
 }
 

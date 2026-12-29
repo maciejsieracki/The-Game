@@ -74,7 +74,12 @@ async function main() {
     entryPoints: [ENTRY], bundle: true, platform: 'browser', format: 'iife', target: 'es2020',
     outfile: OUTFILE, absWorkingDir: GRA, loader: { '.ts': 'ts', '.json': 'json' }, plugins, logLevel: 'silent',
   });
-  const browser = await chromium.launch({ headless: true, executablePath: CHROME, args: ['--no-sandbox', '--headless=new'] });
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true, chromiumSandbox: true, args: [] });
+  } catch (first) {
+    browser = await chromium.launch({ headless: true, executablePath: CHROME, chromiumSandbox: true, args: [] });
+  }
   const page = await browser.newPage({ viewport: { width: 900, height: 560 } });
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
