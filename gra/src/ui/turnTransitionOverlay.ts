@@ -125,8 +125,27 @@ export function endTurnTransition(): void {
 /** Oddaj klatkę UI — bez tego pasek nie maluje się w trakcie sync end-turn. */
 export function yieldTurnTransitionUi(): Promise<void> {
   return new Promise(resolve => {
-    requestAnimationFrame(() => {
-      window.setTimeout(resolve, 0);
+    let settled = false;
+    let frameId: number | null = null;
+    let frameTimeoutId: number | null = null;
+    let fallbackTimeoutId: number | null = null;
+
+    const finish = (): void => {
+      if (settled) return;
+      settled = true;
+      if (frameId !== null) cancelAnimationFrame(frameId);
+      if (frameTimeoutId !== null) window.clearTimeout(frameTimeoutId);
+      if (fallbackTimeoutId !== null) window.clearTimeout(fallbackTimeoutId);
+      resolve();
+    };
+
+    frameId = requestAnimationFrame(() => {
+      frameId = null;
+      if (settled) return;
+      frameTimeoutId = window.setTimeout(finish, 0);
     });
+    // rAF can be withheld in background/throttled contexts. Keep the normal paint
+    // path above, but don't leave the end-turn pipeline waiting forever for a frame.
+    fallbackTimeoutId = window.setTimeout(finish, 250);
   });
 }
