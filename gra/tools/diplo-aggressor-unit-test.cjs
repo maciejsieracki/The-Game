@@ -19,7 +19,7 @@ const BUNDLE_ENGINE = path.resolve(__dirname, '.dip-aggressor-engine-bundle.cjs'
 const PARAMS = JSON.parse(fs.readFileSync(path.resolve(ROOT, 'data', 'diplomacy-aggressor-params.json'), 'utf8'));
 
 fs.writeFileSync(ENTRY, `export * from './game/diplomacy';\n`);
-fs.writeFileSync(ENTRY_ENGINE, `export { aiDiplomacyStance, relationScore } from './game/diplomacy';\nexport { TypCywilizacji } from './types/player';\n`);
+fs.writeFileSync(ENTRY_ENGINE, `export { aiDiplomacyStance, relationScore, getEffectiveDiplomacyParams } from './game/diplomacy';\nexport { TypCywilizacji } from './types/player';\n`);
 // (moduł flagi agresora mieszka w gra/src/game/diplomacy.ts — sekcja na końcu pliku)
 try {
   esbuild.buildSync({ entryPoints: [ENTRY], bundle: true, format: 'cjs', platform: 'node', outfile: BUNDLE, logLevel: 'silent' });
@@ -182,8 +182,8 @@ const rowsEq = rows.filter(x => x.r === 50);
 const tOff = Math.min(...rowsEq.filter(x => x.off > 0).map(x => x.s));
 const tOn = Math.min(...rowsEq.filter(x => x.on > 0).map(x => x.s));
 eq('prog sojuszu bez flagi (Respekt 50: Zaufanie 90 + 50 = 140 >= 130)', tOff, 140);
-// Bez flagi wiąże Zaufanie 90 (90+50=140); z flagą wiąże Relacja 130 + delta z JSON.
-eq('prog sojuszu z flaga = progSojuszRelacja + delta z JSON', tOn, 130 + D);
+// Prógi sojuszu są stałe 130/90 także przy fladze; flaga nadal zmienia willingness.
+eq('prog sojuszu z flaga pozostaje stałym rdzeniem 130/90', tOn, 140);
 // N-1 / N / N+1 wokół progu (tylko wartości osiągalne przez relationScore).
 const atScore = (sc, key) => rowsEq.filter(x => x.s === sc).map(x => x[key]);
 eq('N-1 bez flagi: brak sojuszu', atScore(tOff - 1, 'off').every(v => v === 0), true);
@@ -192,6 +192,13 @@ eq('N-1 z flaga (poniżej nowego progu): brak sojuszu', atScore(tOn - 1, 'on').e
 eq('N z flaga (nowy próg): sojusz możliwy', atScore(tOn, 'on').some(v => v > 0), true);
 eq('N+1 z flaga: sojusz możliwy', atScore(tOn + 1, 'on').some(v => v > 0), true);
 // Mnożnik willingnessAlly: wynik z flagą = wynik bez flagi * W (tolerancja zaokrąglenia do 4 miejsc).
+for (const difficulty of ['easy', 'normal', 'hard']) {
+  const p = E.getEffectiveDiplomacyParams(difficulty);
+  const at129 = E.aiDiplomacyStance(P, O, { zaufanie: 90, respekt: 39, status: 'pokoj' }, { ...ctxOn, militaryRatio: 1 }, p);
+  const at130 = E.aiDiplomacyStance(P, O, { zaufanie: 90, respekt: 40, status: 'pokoj' }, { ...ctxOn, militaryRatio: 1 }, p);
+  eq(`${difficulty}: AI aggressor flag still requires alliance relation 130`, at129.willingnessAlly > 0, false);
+  eq(`${difficulty}: AI aggressor flag does not raise alliance relation above 130`, at130.willingnessAlly > 0, true);
+}
 const pairs = rows.filter(x => x.off > 0 && x.on > 0);
 const maxDev = Math.max(...pairs.map(x => Math.abs(x.on - Math.min(1, x.off * W))));
 eq('mnoznik willingnessAlly ~ W (blad <= 0.0002)', maxDev <= 0.0002, true);

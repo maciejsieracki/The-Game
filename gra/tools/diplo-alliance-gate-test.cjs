@@ -22,7 +22,7 @@ const SRC = path.resolve(__dirname, '..', 'src');
 const ENTRY = path.resolve(__dirname, '.dip-alliance-gate-entry.ts');
 const OUT = path.resolve(__dirname, '.dip-alliance-gate-bundle.cjs');
 fs.writeFileSync(ENTRY, `
-export { DIPLOMACY_PARAMS, relationTier, relationTierDisplay, relationScore } from ${JSON.stringify(SRC + '/game/diplomacy')};
+export { DIPLOMACY_PARAMS, getEffectiveDiplomacyParams, relationTier, relationTierDisplay, relationScore } from ${JSON.stringify(SRC + '/game/diplomacy')};
 export { resolveDiplomacyActionLock } from ${JSON.stringify(SRC + '/game/diplomacy-locks')};
 export { PROG_SOJUSZ } from ${JSON.stringify(SRC + '/game/ai')};
 `);
@@ -71,6 +71,19 @@ const l89 = B.resolveDiplomacyActionLock(lockCtx(89, 50));
 ok(l89.locked === true && /Zaufania 90 \(masz 89\)/.test(l89.note), 'Zaufanie 89 < 90 -> zablokowany: ' + l89.note);
 const l90 = B.resolveDiplomacyActionLock(lockCtx(90, 40));
 ok(l90.locked === false, 'Relacja 130 + Zaufanie 90 -> sojusz odblokowany');
+for (const difficulty of ['easy', 'normal', 'hard']) {
+  const p = B.getEffectiveDiplomacyParams(difficulty);
+  const lockAt = (z, r) => B.resolveDiplomacyActionLock({
+    ...lockCtx(z, r), progSojuszRelacja: p.progSojuszRelacja, progSojuszZaufanie: p.progSojuszZaufanie,
+  });
+  ok(p.progSojuszRelacja === 130 && p.progSojuszZaufanie === 90,
+    `${difficulty}: effective core thresholds remain 130/90`);
+  ok(lockAt(90, 39).locked === true, `${difficulty}: 129/90 UI declaration stays blocked`);
+  ok(lockAt(89, 41).locked === true, `${difficulty}: 130/89 UI declaration stays blocked`);
+  ok(lockAt(90, 40).locked === false, `${difficulty}: 130/90 UI declaration is enabled`);
+  const nap = B.resolveDiplomacyActionLock({ ...lockCtx(110, 0), actionId: '2', hasNap: false, progNapRelacja: p.progNapRelacja, progNapZaufanie: p.progNapZaufanie });
+  ok(nap.locked === (difficulty === 'hard'), `${difficulty}: non-alliance NAP threshold retains its existing scaling`);
+}
 
 // B) tier do wyświetlenia
 const hi = { zaufanie: 100, respekt: 52, status: 'pokoj' };

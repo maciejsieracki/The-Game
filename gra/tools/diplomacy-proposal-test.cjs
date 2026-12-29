@@ -253,7 +253,7 @@ r = evaluateProposal(prop('sojusz_pelny'), ctx({
   proposerRespekt: 75,
   responderRespekt: 25,
 }));
-ok(r.accepted, 'sojusz gracz 3× silniejszy zauf 85 rel 151');
+ok(!r.accepted, 'sojusz gracz 3× silniejszy zauf 85 rel 151: military threshold bonus cannot lower fixed 90 core');
 
 r = evaluateProposal(prop('sojusz_pelny'), ctx({
   relation: rel(90, 39),
@@ -278,7 +278,7 @@ r = evaluateProposal(prop('sojusz_pelny'), ctx({
   proposerRespekt: 67,
   responderRespekt: 33,
 }));
-ok(r.accepted, 'sojusz gracz 2× silniejszy zauf 85 rel 151');
+ok(!r.accepted, 'sojusz gracz 2× silniejszy zauf 85 rel 151: military threshold bonus cannot lower fixed 90 core');
 
 r = evaluateProposal(prop('sojusz_pelny'), ctx({
   relation: rel(85, 44),
@@ -591,6 +591,36 @@ const pending = aiCommandToPendingProposal(
   2, 0, 10,
 );
 ok(pending?.actionId === 'sojusz_pelny' && pending.fromOwnerId === 2, 'AI pending sojusz');
+
+// 15a 4B formal flow: player→AI and AI→player acceptance/refusal use the existing gate and treaty only.
+{
+  const playerOffer = evaluateProposal(prop('sojusz_pelny', 0, 1), ctx({ relation: rel(96, 56), militaryRatio: 1 }));
+  const playerAccepted = applyAcceptedProposal([], playerOffer);
+  ok(playerOffer.accepted && hasTreaty(playerAccepted, 0, 1, 'sojusz_pelny'),
+    'gracz→AI pełny sojusz: spełnione istniejące warunki tworzą aktywny formalny traktat');
+  const playerRejected = evaluateProposal(prop('sojusz_pelny', 0, 1), ctx({ relation: rel(95, 34), militaryRatio: 1 }));
+  const afterPlayerRefusal = applyAcceptedProposal(playerAccepted, playerRejected);
+  ok(!playerRejected.accepted && afterPlayerRefusal === playerAccepted && hasTreaty(afterPlayerRefusal, 0, 1, 'sojusz_pelny'),
+    'gracz→AI odmowa bramki nie dodaje ani nie zmienia traktatu');
+
+  const aiFullPending = aiCommandToPendingProposal(
+    { type: 'zaproponuj_sojusz', allianceKind: 'pelny', targetId: 'player-seat-0', powod: 'test 4B' }, 1, 0, 20,
+  );
+  const aiFullAccepted = resolvePlayerAcceptsAiPending(aiFullPending, 20);
+  const aiDeals = applyAcceptedProposal([], aiFullAccepted);
+  ok(aiFullPending?.actionId === 'sojusz_pelny' && aiFullAccepted.accepted && hasTreaty(aiDeals, 0, 1, 'sojusz_pelny'),
+    'AI→gracz akceptacja: pending ofertę kieruje do człowieka i aktywuje formalny traktat');
+  const aiDefensivePending = aiCommandToPendingProposal(
+    { type: 'zaproponuj_sojusz', allianceKind: 'defensywny', targetId: 'player-seat-0', powod: 'test 4B' }, 1, 0, 21,
+  );
+  const aiDefensiveAccepted = resolvePlayerAcceptsAiPending(aiDefensivePending, 21);
+  const defensiveDeals = applyAcceptedProposal([], aiDefensiveAccepted);
+  ok(aiDefensivePending?.actionId === 'sojusz_defensywny' && aiDefensiveAccepted.accepted
+      && hasTreaty(defensiveDeals, 0, 1, 'sojusz_defensywny'),
+    'AI→gracz akceptacja utrzymuje odrębny typ sojuszu defensywnego');
+  const aiRefused = applyAcceptedProposal([], { accepted: false, reason: 'gracz odmówił' });
+  ok(aiRefused.length === 0 && !hasTreaty(aiRefused, 0, 1), 'AI→gracz odmowa nie tworzy formalnego traktatu');
+}
 
 // 16 AI handel — kwota ze skarbca (cap max 20)
 ok(capAiGoldOffer(5, AI_TRADE_GOLD_MAX) === 5, 'capAiGoldOffer 5¤ → 5');
@@ -1259,6 +1289,22 @@ ok(
   }
 }
 
+// D1: fixed alliance core 130/90 on every game difficulty, at exact boundaries,
+// for both player→AI and AI→player. Existing military advantage does not lower core gates.
+for (const difficulty of ['easy', 'normal', 'hard']) {
+  for (const [a, b, label] of [[0, 1, 'gracz→AI'], [1, 0, 'AI→gracz']]) {
+    const offer = (z, r) => evaluateProposal(
+      prop('sojusz_pelny', a, b),
+      ctx({ difficulty, proposerOwnerId: a, responderOwnerId: b, militaryRatio: 3, proposerRespekt: 100, responderRespekt: 0, relation: rel(z, r) }),
+    );
+    const belowRelation = offer(90, 39);
+    const belowTrust = offer(89, 41);
+    const exact = offer(90, 40);
+    ok(!belowRelation.accepted, `${difficulty} ${label}: 129/90 fails alliance core despite military modifier`);
+    ok(!belowTrust.accepted, `${difficulty} ${label}: 130/89 fails alliance core despite military modifier`);
+    ok(exact.accepted && exact.deal?.rodzaj === 'sojusz_pelny', `${difficulty} ${label}: exact 130/90 is accepted`);
+  }
+}
 console.log(`\n${pass}/${pass + fail} PASS`);
 process.exit(fail ? 1 : 0);
 }

@@ -14,6 +14,7 @@ import {
   diplomacyProposerStrengthEase,
   diplomacyAllianceStrengthAdjust,
   diplomacyAllianceMinZaufanie,
+  diplomacyAllianceMinRelacja,
   diplomacyTreatyMinRelacja,
   allianceCoreMet,
   getEffectiveDiplomacyParams,
@@ -1760,20 +1761,13 @@ function evaluateProposalImpl(
         ctx.responderRespekt,
         p,
       );
-      // C-DYP-STOL-Q1=B: słodzik obniża progi tak samo jak przewaga militarna/Respekt
-      // (diplomacyProposerStrengthEase) — komponuje się z istniejącą ulgą, nie ją zastępuje.
-      // diplomacyTreatyMinRelacja i tak nie zejdzie poniżej progUmowaMinRelacja (twarda podłoga).
-      const sojuszEase = sweetenerEasePoints(payload, pnOpts);
-      // R-WEB-DIPLO-ALLIANCE-THRESHOLD-130-TRUST-90-Q1: rdzeń 130 Relacji + 90 Zaufania
-      // (po słodziku/agresorze) wyłącza bramki siły (hegemon, kara siły, słaby proponent); gotowość AI zostaje (runda 2).
-      const relThresholdCore = p.progSojuszRelacja - sojuszEase + deltaRelacjiSojusz(proponentAgresor);
-      const coreMet = allianceCoreMet(relation.zaufanie, score, relThresholdCore, p, sojuszEase, wspolnaWojna, enemyRelief);
-      const minZ = coreMet
-        ? Math.max(0, p.progSojuszZaufanie - sojuszEase)
-        : Math.max(0, diplomacyAllianceMinZaufanie(adj, milRatio, p) - sojuszEase);
-      const minScore = coreMet
-        ? diplomacyTreatyMinRelacja(relThresholdCore, p)
-        : diplomacyTreatyMinRelacja(relThresholdCore - adj.ease.scoreThresholdDelta + adj.penaltyScore, p);
+      // D1: rdzeń 130 Relacji + 90 Zaufania pozostaje stały mimo przewagi Mocy/Respektu,
+      // agresora, słodzika, wspólnej wojny lub ulgi wspólnego wroga. Po spełnieniu
+      // rdzenia pomijamy bramki siły (hegemon, kara siły, słaby proponent); gotowość AI zostaje.
+      const relThresholdCore = p.progSojuszRelacja;
+      const coreMet = allianceCoreMet(relation.zaufanie, score, relThresholdCore, p, 0, wspolnaWojna, enemyRelief);
+      const minZ = coreMet ? p.progSojuszZaufanie : diplomacyAllianceMinZaufanie(adj, milRatio, p);
+      const minScore = coreMet ? p.progSojuszRelacja : diplomacyAllianceMinRelacja(relThresholdCore, p);
       // Runda 2 (A): gotowość AI ZOSTAJE przy rdzeniu 130/90 — pomijamy tylko karę siły (penaltyAlly).
       const minAlly = Math.max(
         0,
@@ -1796,7 +1790,7 @@ function evaluateProposalImpl(
         !coreMet &&
         milRatio < p.progSojuszSlabyProponentMilRatio &&
         ctx.proposerRespekt <= ctx.responderRespekt &&
-        score < p.progUmowaMinRelacja
+        score < p.progSojuszRelacja
       ) {
         return { accepted: false, pwBalance: -1, reason: 'Za słaby proponent bez pełnej relacji — sojusz nierealny' };
       }

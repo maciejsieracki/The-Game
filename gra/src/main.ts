@@ -1079,6 +1079,7 @@ import { getWzrostSurowcowZEpoka, isEraRebalanceEnabled, normalizeWzrostSurowcow
 // R-WEB-DIPLO-WAR-LEVEL-SETTING-IMPL-Q1: poziom „Dyplomacja i wojna” (ustawienie nowej gry / zapis).
 import { setDiplomacyWarLevel } from './game/diplomacy-war-level';
 import { getAllianceDifficulty, setAllianceDifficulty } from './game/alliance-difficulty';
+import { hardSharedWarOfferAllowed } from './game/hard-diplomacy-policy';
 // R-WEB-CULT-REL-IMPL-Q1 (CULTIMPL): ustawienie „Kultura i religia” (nowa gra / zapis).
 import { getCulturaReligiaLevel, getCulturaReligiaLevelAi, setCulturaReligiaLevel } from './game/culture-religion-level';
 import { aiCityGarrisonNeedFromOrder, aiGarrisonNeedApplies } from './game/ai-city-order-need';
@@ -12196,6 +12197,10 @@ async function boot(): Promise<void> {
       importSharedWarEpisodes([]);
       resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn(); resetSharedWarMemory();
       resetCoalition();
+      liderKoalicjiStan = initLiderKoalicjiStan();
+      liderKoalicjiUpdatedAtTurn = null;
+      commonAllianceThreatState = initLiderKoalicjiStan();
+      commonAllianceThreatUpdatedAtTurn = null;
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -14169,7 +14174,11 @@ async function boot(): Promise<void> {
       if (!pair) return;
       const { winnerOwner, loserOwner } = pair;
       const cur = getDiploRelation(winnerOwner, loserOwner);
-      setDiploRelation(winnerOwner, loserOwner, applyDiploEventTracked(winnerOwner, loserOwner, cur, 'wygrana_bitwa'));
+      setDiploRelation(
+        winnerOwner,
+        loserOwner,
+        applyDiploEventTracked(winnerOwner, loserOwner, cur, 'wygrana_bitwa', _diplomacyParams()),
+      );
     }
 
     function resetTrustPnGainedForPlayerTurn(): void {
@@ -15312,7 +15321,45 @@ async function boot(): Promise<void> {
       if (getDiploRelation(n.proposerOwnerId, x).status !== 'wojna') return false;
       if (getDiploRelation(ME(), x).status === 'wojna') return false;
       if (!playerMayDeclareWarOn(x) || voluntaryWarCapacityBlocked(ME(), x)) return false;
+      if (getAllianceDifficulty() === 'trudny' && updateLeaderTrackerForTurn() !== x) return false;
       return evaluateSharedWarAcceptance(sharedWarCtxFor(n.proposerOwnerId, ME(), x)) === 'ok';
+    }
+
+    function coalitionLeaderPowers(): Map<number, number> {
+      refreshObjectivePowerCache();
+      const owners = Array.from(aiOwnerCivMap.keys())
+        .filter(oid => isMajorAiCivForForcedPeace(oid)
+          && !activeDeals.some(d => normalizeTreatyKind(d.rodzaj) === RodzajTraktatu.Wasalizacja && d.strony.includes(oid)))
+        .sort((x, y) => x - y);
+      return new Map<number, number>([ME(), ...owners]
+        .map(oid => [oid, objectivePowerForOwner(oid)] as [number, number]));
+    }
+
+    /** Update shared leader confirmation at most once per turn for shared-war and AI–AI paths. */
+    /** Update leader confirmation from current power at most once per turn for shared-war and AI–AI paths. */
+    function updateLeaderTrackerForTurn(): number | null {
+      if (liderKoalicjiUpdatedAtTurn === turn) return liderKoalicjiStan.lider;
+      liderKoalicjiStan = aktualizujLidera(liderKoalicjiStan, coalitionLeaderPowers(), loadAiAiCoalitionParams());
+      liderKoalicjiUpdatedAtTurn = turn;
+      return liderKoalicjiStan.lider;
+    }
+
+    /** Independent Hard-only five-turn confirmation; does not advance 3B/AI-AI tracker timing. */
+    function hasConfirmedCommonAllianceThreat(proposerOwnerId: number): boolean {
+      if (getAllianceDifficulty() !== 'trudny') return false;
+      if (commonAllianceThreatUpdatedAtTurn !== turn) {
+        if (commonAllianceThreatUpdatedAtTurn !== null && commonAllianceThreatUpdatedAtTurn !== turn - 1) {
+          commonAllianceThreatState = initLiderKoalicjiStan();
+        }
+        commonAllianceThreatState = aktualizujLidera(
+          commonAllianceThreatState,
+          coalitionLeaderPowers(),
+          loadAiAiCoalitionParams(),
+        );
+        commonAllianceThreatUpdatedAtTurn = turn;
+      }
+      const leader = commonAllianceThreatState.lider;
+      return leader !== null && leader !== proposerOwnerId && leader !== ME() && !eliminatedOwners.has(leader);
     }
 
     /** ALLY1C (KROK 1): kanał AI→gracz. Komputer A w wojnie z X (gracz nie walczy z X i może ją wypowiedzieć)
@@ -15326,15 +15373,19 @@ async function boot(): Promise<void> {
         if (n && n.actionId === 'wspolna_wojna' && !sharedWarOfferStillActual(n)) negotiationTable.splice(i, 1);
       }
       const owners = allAiOwnerIdsOnMap().filter(o => !isBarbarian(o) && !isHuman(o) && !isCityStateOwner(o) && !eliminatedOwners.has(o));
+      const confirmedLeaderNow = getAllianceDifficulty() === 'trudny'
+        ? updateLeaderTrackerForTurn()
+        : null;
       for (const a of owners) {
         if (getDiploRelation(a, ME()).status === 'wojna') continue;
         if (negotiationTable.some(n => n.actionId === 'wspolna_wojna' && n.proposerOwnerId === a)) continue;
         for (const x of owners) {
           if (x === a || getDiploRelation(a, x).status !== 'wojna') continue;
+          if (!hardSharedWarOfferAllowed(getAllianceDifficulty(), confirmedLeaderNow === x)) continue;
           const ctx = sharedWarCtxFor(a, ME(), x);
           if (evaluateSharedWarOfferToPlayer(ctx, getSharedWarOfferLastTurn(a)) !== 'ok') continue;
           if (evaluateSharedWarAcceptance(ctx) !== 'ok') continue;
-          if (!playerMayDeclareWarOn(x)) continue;
+          if (!playerMayDeclareWarOn(x) || (getAllianceDifficulty() === 'trudny' && voluntaryWarCapacityBlocked(ME(), x))) continue;
           negotiationSeq += 1;
           negotiationTable.push(createNegotiation(
             { actionId: 'wspolna_wojna', proposerOwnerId: a, responderOwnerId: ME(), payload: { targetOwnerId: x } },
@@ -19917,7 +19968,7 @@ async function boot(): Promise<void> {
     function executeFirstBlockingEvent(): void {
       const ev = collectTurnEvents().find(isActionableEvent);
       if (!ev) return;
-      if (ev.id.startsWith('diplo-pend-')) {
+      if (isOpenPendingDiplomacyId(ev.id)) {
         openDiplomacyPendingById(ev.id);
         return;
       }
@@ -21880,7 +21931,7 @@ async function boot(): Promise<void> {
 
     function openDiploProposalQueueItem(item: { id: string; ownerId: number }): void {
       diplomacyAudienceSourceEventId = item.id;
-      if (item.id.startsWith('diplo-pend-')) {
+      if (isOpenPendingDiplomacyId(item.id)) {
         openDiplomacyPendingById(item.id);
         return;
       }
@@ -24713,6 +24764,12 @@ async function boot(): Promise<void> {
         (!p.allianceWar || isMe(p.allianceWar.recipientOwnerId ?? ME()))
         && (!p.allianceConflict || isMe(p.allianceConflict.recipientOwnerId)),
       );
+    }
+
+    /** True only for a currently visible, non-dismissed inbox decision (including alliance calls). */
+    function isOpenPendingDiplomacyId(id: string): boolean {
+      return pendingDiplomacyInbox.some(p => p.id === id)
+        && collectOpenDiploProposalQueue().some(item => item.id === id);
     }
 
     /**
@@ -27630,6 +27687,9 @@ async function boot(): Promise<void> {
 
     /** R-WEB-AI-AI-COALITION-ANTI-LEADER-Q1: stan wykrywania lidera (seria tur); aktualizowany tylko przy włączonej fladze. */
     let liderKoalicjiStan: LiderKoalicjiStan = initLiderKoalicjiStan();
+    let liderKoalicjiUpdatedAtTurn: number | null = null;
+    let commonAllianceThreatState: LiderKoalicjiStan = initLiderKoalicjiStan();
+    let commonAllianceThreatUpdatedAtTurn: number | null = null;
 
     /**
      * R-WEB-AI-AI-ALLIANCES-E3-WIRING-FLAGGED-Q1: krok sojuszy AI↔AI, raz na turę, PO kroku NAP (tickAiAiTreatyRequests).
@@ -27875,10 +27935,8 @@ async function boot(): Promise<void> {
       // Flaga false -> koalicja null, planer zachowuje się jak przed B4.
       let koalicjaKontekst: ReturnType<typeof budujKontekstKoalicji> = null;
       if (isAiAiCoalitionEnabled()) {
-        const moceLidera = new Map<number, number>([0, ...owners].map(oid => [oid, objectivePowerForOwner(oid)] as [number, number]));
-        liderKoalicjiStan = aktualizujLidera(liderKoalicjiStan, moceLidera, loadAiAiCoalitionParams());
-        if (liderKoalicjiStan.lider !== null) {
-          const lider = liderKoalicjiStan.lider;
+        const lider = updateLeaderTrackerForTurn();
+        if (lider !== null) {
           koalicjaKontekst = budujKontekstKoalicji(
             liderKoalicjiStan,
             new Set<number>(alliancesOf(lider)),
@@ -32140,7 +32198,7 @@ async function boot(): Promise<void> {
           // R-MIASTA-ZDOBYCIE-RAPORT-TROFEA-Q1: karta zdobycia/utraty miasta -- kolejnosc
           // LUSTRZANA wobec `getEventLink` wyzej (prefiksy rozlaczne).
           if (openCityCaptureEventLink(id)) return;
-          if (id.startsWith('diplo-pend-')) {
+          if (isOpenPendingDiplomacyId(id)) {
             openDiplomacyPendingById(id);
             return;
           }
@@ -49849,6 +49907,7 @@ async function boot(): Promise<void> {
                   partnerTypCywilizacji: civKeyForOwnerId(ME()),
                   // R-WEB-WAR-AGGRESSOR-FLAG-Q1: gracz jako partner — flaga agresora (u innych AI).
                   celAgresorAktywny: czyAgresorAktywny(ME(), turn),
+                  confirmedCommonThreat: hasConfirmedCommonAllianceThreat(ownerId),
                   wspolnaWojnaAktywna: isSharedWarActiveBetween(ownerId, ME()),
                   enemyRelief: sharedEnemyReliefForPair(ownerId, ME(), turn),
                   // R-WEB-DIPLO-WAR-LIMIT-1-ERA-1-NATURAL-Q1: P4 (ai.ts) nie proponuje wojny naturalnej ponad limit.
@@ -50251,6 +50310,7 @@ async function boot(): Promise<void> {
                 const dipCmdsRaw = decideAIDiplomacy(
                   diploInp, undefined, diffParamsDip.agresjaMnoznik, diffParamsDip.dyplomacjaAktywnosc,
                   effectiveGameDifficultyForOwner(ownerId),
+                  getAllianceDifficulty(),
                 );
                 // P-WOJNA-WYMUSZONA-TRZY-NAPRAWY-Q1 (b): `wypowiedz_wojne` AI↔AI (target
                 // różny od gracza) NIE przechodzi przez `dipLayer` — ta warstwa mierzy
@@ -55155,6 +55215,11 @@ async function boot(): Promise<void> {
 
     /** Wspólna ścieżka wczytywania zapisu — Ctrl+L i doLoadGame (Grupa F: migracja podziału). */
     function restoreGameFromSave(saved: SaveGame): void {
+      // The confirmed leader tracker is intentionally not persisted; do not carry it across loads.
+      liderKoalicjiStan = initLiderKoalicjiStan();
+      liderKoalicjiUpdatedAtTurn = null;
+      commonAllianceThreatState = initLiderKoalicjiStan();
+      commonAllianceThreatUpdatedAtTurn = null;
       _lastNewGameParams = saved.meta?.newGameParams && typeof saved.meta.newGameParams === 'object'
         ? saved.meta.newGameParams as NewGameParams
         : null;

@@ -14,6 +14,7 @@
 import { formatTurCountAcc } from '../ui/formatPl';
 import { scalePenaltyForWarLevel } from './diplomacy-war-level';
 import { getAllianceDifficulty, prioritizeAllianceProposalCommands } from './alliance-difficulty';
+import { hardAllianceOfferAllowed, type AllianceMode } from './hard-diplomacy-policy';
 import type { GameMap } from '../types/map';
 import type { Hex }     from '../types/hex';
 import { Nakladka }     from '../types/hex';
@@ -6714,6 +6715,7 @@ import {
   diplomacyAllianceStrengthAdjust,
   diplomacyAllianceMinZaufanie,
   diplomacyTreatyMinRelacja,
+  diplomacyAllianceMinRelacja,
   getEffectiveDiplomacyParams,
   relationScore,
 } from './diplomacy';
@@ -6846,6 +6848,8 @@ export interface RelacjaWejscie {
   celAgresorAktywny?: boolean;
   /** ALLY1A (Q118=A): z partnerem trwa wspólna wojna — wymóg Relacji na sojusz zniesiony, Zaufanie zostaje. */
   wspolnaWojnaAktywna?: boolean;
+  /** Confirmed common threat: a distinct third major currently leads the proposer and human by 1.5x for five turns. */
+  confirmedCommonThreat?: boolean;
   /** ALLY1D: ulga wspólnego wroga dla trwającej wspólnej wojny pary (0 = brak). */
   enemyRelief?: SharedEnemyRelief;
   /** Bieżąca relacja (zaufanie + respekt + status). */
@@ -7448,6 +7452,7 @@ export function decideAIDiplomacy(
    */
   dyplomacjaAktywnosc: number = 1,
   difficulty: GameDifficulty = 'normal',
+  allianceMode: AllianceMode = 'normalny',
 ): AIDiplomacyCommand[] {
   if (!inp?.relacje?.length) return [];
 
@@ -8015,17 +8020,16 @@ export function decideAIDiplomacy(
     const sojuszCoreMet = allianceCoreMet(
       rel.relation.zaufanie,
       score,
-      dipP.progSojuszRelacja + deltaRelacjiSojusz(rel.celAgresorAktywny === true, undefined),
+      dipP.progSojuszRelacja,
       dipP,
       0,
       rel.wspolnaWojnaAktywna === true,
       rel.enemyRelief ?? NO_SHARED_ENEMY_RELIEF,
     );
     const minSojuszAlly = p.progSojusz - sojuszAdj.ease.allyThresholdDelta + (sojuszCoreMet ? 0 : sojuszAdj.penaltyAlly) - bias.allyThresholdEase;
-    // R-WEB-WAR-AGGRESSOR-FLAG-Q1: partner z aktywną flagą agresora — wyższy próg Relacji na sojusz.
-    const minSojuszScore = diplomacyTreatyMinRelacja(
-      dipP.progSojuszRelacja - sojuszAdj.ease.scoreThresholdDelta + sojuszAdj.penaltyScore
-        + deltaRelacjiSojusz(rel.celAgresorAktywny === true, undefined),
+    // D1: formalny sojusz używa stałego rdzenia Relacji 130 i Zaufania 90; agresor zmienia willingness.
+    const minSojuszScore = diplomacyAllianceMinRelacja(
+      dipP.progSojuszRelacja,
       dipP,
     );
     // D-MP-DYPL Q1 (część 2): dyplomacjaAktywnosc skaluje willingnessAlly (T4=B analogicznie
@@ -8041,6 +8045,12 @@ export function decideAIDiplomacy(
         rel.relation.zaufanie >= diplomacyAllianceMinZaufanie(sojuszAdj, aiMilRatio, dipP)
       )) &&
       effWillingnessAlly >= minSojuszAlly
+      && hardAllianceOfferAllowed(
+        allianceMode,
+        rel.isHumanPartner === true,
+        sojuszCoreMet && rel.relation.zaufanie >= 100,
+        rel.wspolnaWojnaAktywna === true || rel.confirmedCommonThreat === true,
+      )
       // R-WEB-DIPLO-TREATIES-POWER-PARITY-IMPL-Q1 (r3): AI słabsze wg POWER płaci D = S − W (X sojuszu), a sojusz nie
       // przenosi miast ani zatwierdzonej płatności surowcami → AI nie składa oferty (gotowość 130/90 bez zmian).
       && aiTreatyParityDuePn(sojuszAllianceKind === 'pelny' ? 'sojusz_pelny' : 'sojusz_defensywny', rel.mocAI, rel.mocPartner) <= 0

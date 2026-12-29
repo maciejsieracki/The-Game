@@ -96,8 +96,8 @@ async function main() {
   ok(helperIdx > 0, 'helper applyMilitaryWinRespectEvent zdefiniowany w main.ts');
   const helperBody = helperIdx > 0 ? mainSrc.slice(helperIdx, helperIdx + 1200) : '';
   ok(helperBody.includes('militaryWinRespectPair(winner'), 'helper: decyzja przez militaryWinRespectPair (testowana w sekcji E)');
-  ok(helperBody.includes("applyDiploEventTracked(winnerOwner, loserOwner, cur, 'wygrana_bitwa')"),
-    "helper: applyDiploEventTracked(winnerOwner, loserOwner, cur, 'wygrana_bitwa')");
+  ok(helperBody.includes("applyDiploEventTracked(winnerOwner, loserOwner, cur, 'wygrana_bitwa', _diplomacyParams())"),
+    "helper: wygrana_bitwa uses the existing effective/scaled diplomacy params exactly once");
   ok(helperBody.includes("if (!pair) return;"), 'helper: brak pary → brak zdarzenia');
 
   // ---- E. zachowanie decyzji „kto dostaje zdarzenie” (czysta funkcja z diplomacy.ts) ----

@@ -34,8 +34,7 @@ import { isBarbarian } from './barbarians';
 import { applyWiarygodnoscTempoDoDelty, zaufanieDryfOdWiarygodnosci } from './diplomacy-credibility';
 import { capZaufanieZaHandel, isHarderDiplomacyEnabled } from './diplomacy-harder';
 import { warWearinessLevel, WAR_WEARINESS_PARAMS } from './war-weariness';
-import { allianceCoreMetDuringSharedWar } from './diplomacy-shared-war-proposal';
-import { NO_SHARED_ENEMY_RELIEF, reliefThresholds, type SharedEnemyRelief } from './diplomacy-shared-enemy-relief';
+import { NO_SHARED_ENEMY_RELIEF, type SharedEnemyRelief } from './diplomacy-shared-enemy-relief';
 // R-WEB-DIPLO-WAR-LEVEL-SETTING-IMPL-Q1: poziom „Dyplomacja i wojna” (kary ×k, bonusy ÷k).
 import {
   getDiplomacyWarLevel,
@@ -512,7 +511,6 @@ export const DIPLOMACY_DIFFICULTY_DELTA: Record<GameDifficulty, number> = {
 /** Progi Relacji (0–200) — bramki traktatów/umów. Handel (progHandelRelacja) celowo poza listą — stały próg z JSON, bez ±trudność. */
 const DIPLO_RELATION_THRESHOLD_KEYS: readonly (keyof DiplomacyParams)[] = [
   'progMinimalnyRelacja',
-  'progSojuszRelacja',
   'progUmowaMinRelacja',
   'progNapBezterminowyRelacja',
   'progNapRelacja',
@@ -523,7 +521,6 @@ const DIPLO_RELATION_THRESHOLD_KEYS: readonly (keyof DiplomacyParams)[] = [
 
 /** Progi Zaufania (0–100) — bramki akcji dyplomatycznych. */
 const DIPLO_ZAUFANIE_THRESHOLD_KEYS: readonly (keyof DiplomacyParams)[] = [
-  'progSojuszZaufanie',
   'progWymianaTechZaufanie',
   'progNamowWojneZaufanie',
   'progGraniceZaufanie',
@@ -649,6 +646,14 @@ export function diplomacyTreatyMinRelacja(
   return Math.max(params.progUmowaMinRelacja, adjustedThreshold);
 }
 
+/** Fixed alliance relation core; other treaties continue to use diplomacyTreatyMinRelacja. */
+export function diplomacyAllianceMinRelacja(
+  _adjustedThreshold: number,
+  params: DiplomacyParams = getEffectiveDiplomacyParams(),
+): number {
+  return params.progSojuszRelacja;
+}
+
 /** Obniżka progów sojuszu gdy proponent ma przewagę Mocy / Respektu (Maciej v1.2). */
 export interface DiplomacyStrengthEase {
   allyThresholdDelta: number;
@@ -680,49 +685,33 @@ export function diplomacyProposerStrengthEase(
   };
 }
 
-/** Minimalne Zaufanie na sojusz po premii/karze siły (progresywne podłogi 2×/3×). */
+/** Fixed alliance trust core. Power modifiers still affect willingness and non-core policy gates. */
 export function diplomacyAllianceMinZaufanie(
-  adj: DiplomacyAllianceStrengthAdjust,
-  proposerMilRatio: number,
+  _adj: DiplomacyAllianceStrengthAdjust,
+  _proposerMilRatio: number,
   params: DiplomacyParams = getEffectiveDiplomacyParams(),
 ): number {
-  let minZ = Math.max(
-    0,
-    params.progSojuszZaufanie - adj.ease.zaufanieThresholdDelta + adj.penaltyZ,
-  );
-  if (proposerMilRatio >= params.progSojuszPremiaGracz3xMilRatio) {
-    minZ = Math.max(params.progSojuszPremiaGracz3xMinZaufanie, minZ);
-  } else if (proposerMilRatio >= params.progSojuszPremiaGracz2xMilRatio) {
-    minZ = Math.max(params.progSojuszPremiaGracz2xMinZaufanie, minZ);
-  }
-  return minZ;
+  return params.progSojuszZaufanie;
 }
 
 /**
  * R-WEB-DIPLO-ALLIANCE-THRESHOLD-130-TRUST-90-Q1 (Maciej 2026-11-09): "rdzeń" sojuszu =
- * Relacja >= progSojuszRelacja (130, po ulgach słodzika/delcie agresora, nie poniżej
- * progUmowaMinRelacja) ORAZ Zaufanie >= progSojuszZaufanie (90, po ulgach słodzika). Gdy rdzeń
+ * Relacja >= progSojuszRelacja (130) ORAZ Zaufanie >= progSojuszZaufanie (90), również w
+ * trakcie wspólnej wojny. Zachowane argumenty relThreshold/ease/shared-war/relief są używane
+ * przez starszych wywołujących, lecz nie mogą zmienić stałych progów formalnego sojuszu. Gdy rdzeń
  * spełniony, bramki SIŁY (hegemon, kara siły respondenta, słaby proponent) nie
  * blokują sojuszu. GOTOWOŚĆ AI (willingnessAlly) zostaje (runda 2, decyzja A). Wiarygodność, wojna i duplikat traktatu nadal obowiązują.
  */
 export function allianceCoreMet(
   zaufanie: number,
   score: number,
-  relThreshold: number,
+  _relThreshold: number,
   params: DiplomacyParams = getEffectiveDiplomacyParams(),
-  zaufanieEase = 0,
-  sharedWarActive = false,
-  enemyRelief: SharedEnemyRelief = NO_SHARED_ENEMY_RELIEF,
+  _zaufanieEase = 0,
+  _sharedWarActive = false,
+  _enemyRelief: SharedEnemyRelief = NO_SHARED_ENEMY_RELIEF,
 ): boolean {
-  const minZ0 = Math.max(0, params.progSojuszZaufanie - zaufanieEase);
-  const minScore0 = diplomacyTreatyMinRelacja(relThreshold, params);
-  // ALLY1D: ulga wspólnego wroga dla trwającej wspólnej wojny (progi nie spadają poniżej minimów > 0).
-  const relieved = reliefThresholds(minZ0, minScore0, enemyRelief);
-  const minZ = relieved.zaufanie;
-  const minScore = relieved.relacja;
-  // R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A (Q118=A): na czas wspólnej wojny pary wymóg Relacji
-  // jest zniesiony, wymóg Zaufania (minZ) zostaje.
-  return allianceCoreMetDuringSharedWar(zaufanie, minZ, sharedWarActive, score, minScore);
+  return zaufanie >= params.progSojuszZaufanie && score >= params.progSojuszRelacja;
 }
 
 /** v1.3 — premia proponenta + kara respondenta + strefa hegmona (Maciej 2026-06-30). */
@@ -1441,13 +1430,11 @@ export function aiDiplomacyStance(
     aiRespektShare,
     p,
   );
-  // R-WEB-WAR-AGGRESSOR-FLAG-Q1: wobec agresora (flaga aktywna) próg sojuszu wyżej o deltę z JSON.
-  const agresorDeltaSojusz = deltaRelacjiSojusz(context.celAgresorAktywny === true);
   // Runda 2 (B): rdzeń 130/90 pomija hegemona i karę siły (gotowość zostaje) — jak evaluateProposal.
-  const coreMet = allianceCoreMet(zaufanie, score, p.progSojuszRelacja + agresorDeltaSojusz, p, 0, context.wspolnaWojnaAktywna === true, context.enemyRelief ?? NO_SHARED_ENEMY_RELIEF);
+  const coreMet = allianceCoreMet(zaufanie, score, p.progSojuszRelacja, p);
   let minAllyZ = diplomacyAllianceMinZaufanie(adj, otherMilOverAi, p);
-  let minAllyScore = diplomacyTreatyMinRelacja(
-    p.progSojuszRelacja - adj.ease.scoreThresholdDelta + adj.penaltyScore + agresorDeltaSojusz,
+  let minAllyScore = diplomacyAllianceMinRelacja(
+    p.progSojuszRelacja,
     p,
   );
 

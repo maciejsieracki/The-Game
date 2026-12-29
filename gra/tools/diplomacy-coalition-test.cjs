@@ -111,6 +111,24 @@ if (M) {
     eq(d.powod, 'suma_sil', 'powod');
   });
 
+  check('1B: przedwojenna AI–AI koalicja przeciw człowiekowi powstaje bez formalnej wojny', () => {
+    const plan = M.planCoalitionTick({
+      turn: 10, state: null, difficulty: 'hard', era: 'stone', playerSila: 1000,
+      candidates: [OBCY({ id: 1, sila: 405 }), OBCY({ id: 2, sila: 405 })],
+    });
+    eq(plan.event, 'utworzona', 'coalition event');
+    eq(plan.state.uczestnicy.length, 2, 'two AI participants');
+    eq(plan.wypowiedz.length, 0, 'no preemptive declaration before warning/R1');
+  });
+  check('1B: bez istotnego zagrożenia (suma sił nie przekracza istniejącego progu) koalicja nie powstaje', () => {
+    const plan = M.planCoalitionTick({
+      turn: 10, state: null, difficulty: 'hard', era: 'stone', playerSila: 1000,
+      candidates: [OBCY({ id: 1, sila: 300 }), OBCY({ id: 2, sila: 300 })],
+    });
+    eq(plan.event, 'brak', 'no coalition');
+    eq(plan.state, null, 'no stored coalition');
+  });
+
   check('(d) poziom Łatwy -> bez zmian (brak koalicji)', () => {
     const d = M.decideCoalition({
       difficulty: 'easy', era: 'stone', playerSila: SILNY_GRACZ,
@@ -284,6 +302,8 @@ if (M) {
     if (!/resetCoalition\(\);/.test(main)) throw new Error('brak resetu');
     if (!/diploCoalition:/.test(save)) throw new Error('save.ts bez pola');
     if (!/difficulty: _menuDifficulty/.test(main)) throw new Error('brak poziomu trudności');
+    if (!/const aiIds = diploAiOwnersEligible\(\)\.filter\(o => isMajorAiCivForForcedPeace\(o\)\)/.test(main)) throw new Error('tick nie bierze uczestników AI przeciw ownerowi ME()');
+    if (!/const me = ME\(\)/.test(main)) throw new Error('tick nie kieruje koalicji przeciw człowiekowi');
   });
   check('wiring: tickDiploCoalition podaje Zaufanie gry (rel.zaufanie) bez zaszytego progu ani zerowego Zaufania', () => {
     const main = fs.readFileSync(path.resolve(ROOT, 'src', 'main.ts'), 'utf8');

@@ -69,7 +69,7 @@ const atWar = (o, x) => wars.has(o + ':' + x) || wars.has(x + ':' + o);
 
 // (A)
 check('A1 bez flagi: Relacja 0 / Zaufanie 95 -> brak rdzenia', R.allianceCoreMet(95, 0, P.progSojuszRelacja, P, 0, false) === false);
-check('A2 z flaga: Relacja 0 / Zaufanie 95 -> rdzen spelniony', R.allianceCoreMet(95, 0, P.progSojuszRelacja, P, 0, true) === true);
+check('A2 wspolna wojna nie znosi 130 Relacji w formalnym sojuszu', R.allianceCoreMet(95, 0, P.progSojuszRelacja, P, 0, true) === false);
 check('A3 z flaga: Zaufanie 89 nadal za nisko', R.allianceCoreMet(89, 200, P.progSojuszRelacja, P, 0, true) === false);
 check('A4 bez flagi: Relacja i Zaufanie spelnione -> OK (brak regresji)', R.allianceCoreMet(90, P.progSojuszRelacja, P.progSojuszRelacja, P) === true);
 
@@ -106,7 +106,7 @@ const tctx = (o) => Object.assign({
 }, o || {});
 check('C1 AI<->AI: Relacja 40, Zaufanie 95, bez wspolnej wojny -> odmowa', R.evaluateTreatyOffer(tctx()).accept === false);
 const c2 = R.evaluateTreatyOffer(tctx({ wspolnaWojnaAktywna: true }));
-check('C2 AI<->AI: ta sama para z wspolna wojna -> akceptacja', c2.accept === true, c2);
+check('C2 AI<->AI formalny sojusz: wspolna wojna nie omija 130 Relacji', c2.accept === false, c2);
 check('C3 AI<->AI: wspolna wojna, ale Zaufanie 60 -> nadal odmowa', R.evaluateTreatyOffer(tctx({ wspolnaWojnaAktywna: true, zaufanie: 60 })).accept === false);
 
 // (D)
@@ -123,8 +123,10 @@ try {
   pr1 = R.evaluateProposal(prop(1, 2), propCtx());
   pr2 = R.evaluateProposal(prop(1, 4), propCtx());
 } catch (e) { pr1 = { err: String(e) }; pr2 = pr1; }
-check('D1 propozycja sojuszu pary z wspolna wojna (Relacja 115 < 130, Zaufanie 95) -> przyjeta', pr1 && pr1.accepted === true, pr1);
+check('D1 formalny sojusz w wspolnej wojnie (Relacja 115 < 130, Zaufanie 95) -> odmowa', pr1 && pr1.accepted === false && /Relacj/.test(String(pr1.reason)), pr1);
 check('D2 ta sama relacja z cywilizacja bez wspolnej wojny -> odmowa (Relacja)', pr2 && pr2.accepted === false && /Relacj/.test(String(pr2.reason)), pr2);
+const prExact = R.evaluateProposal(prop(1, 2), { ...propCtx(), relation: { status: 'pokoj', zaufanie: 90, respekt: 40 } });
+check('D2b formalny sojusz w wspolnej wojnie: dokładne 130/90 nadal akceptowane', prExact.accepted === true, prExact);
 R.impEp([]);
 const pr3 = R.evaluateProposal(prop(1, 2), propCtx());
 check('D3 po wyczyszczeniu epizodow (koniec wspolnej wojny) zwykle progi wracaja', pr3.accepted === false, pr3);
@@ -161,23 +163,14 @@ async function mutRed(label, file, from, to, probe) {
   } catch (e) { red = true; }
   check('MUT ' + label + ' wykryty', red);
 }
-await mutRed('M1 diplomacy.ts: allianceCoreMet ignoruje flage', 'diplomacy.ts',
-  'return allianceCoreMetDuringSharedWar(zaufanie, minZ, sharedWarActive, score, minScore);',
-  'return zaufanie >= minZ && score >= minScore;',
-  (Mm) => Mm.allianceCoreMet(95, 0, P.progSojuszRelacja, P, 0, true) === true);
-await mutRed('M2 diplomacy.ts: wspolna wojna znosi tez wymog Zaufania', 'diplomacy.ts',
-  'return allianceCoreMetDuringSharedWar(zaufanie, minZ, sharedWarActive, score, minScore);',
-  'return sharedWarActive || (zaufanie >= minZ && score >= minScore);',
-  (Mm) => Mm.allianceCoreMet(10, 0, P.progSojuszRelacja, P, 0, true) === false);
-await mutRed('M3 ai-ai-treaty-evaluate.ts: ocena AI<->AI nie przekazuje flagi', 'ai-ai-treaty-evaluate.ts',
-  'params, 0, ctx.wspolnaWojnaAktywna === true,', 'params, 0, false,',
-  (Mm) => Mm.evaluateTreatyOffer(tctx({ wspolnaWojnaAktywna: true })).accept === true);
-await mutRed('M4 diplomacy-proposals.ts: propozycja nie przekazuje flagi do rdzenia', 'diplomacy-proposals.ts',
-  'p, sojuszEase, wspolnaWojna, enemyRelief);', 'p, sojuszEase, false, enemyRelief);',
-  (Mm) => Mm.evaluateProposal(prop(1, 2), propCtx()).accepted === true);
-await mutRed('M5 diplomacy-proposals.ts: bramka Relacji niezniesiona w propozycji', 'diplomacy-proposals.ts',
-  'if (score < minScore && !(wspolnaWojna && coreMet)) {', 'if (score < minScore) {',
-  (Mm) => Mm.evaluateProposal(prop(1, 2), propCtx()).accepted === true);
+await mutRed('M1 diplomacy.ts: formalny sojusz omija Relacje', 'diplomacy.ts',
+  'return zaufanie >= params.progSojuszZaufanie && score >= params.progSojuszRelacja;',
+  'return zaufanie >= params.progSojuszZaufanie;',
+  (Mm) => Mm.allianceCoreMet(95, 0, P.progSojuszRelacja, P, 0, true) === false);
+await mutRed('M2 diplomacy.ts: formalny sojusz omija Zaufanie', 'diplomacy.ts',
+  'return zaufanie >= params.progSojuszZaufanie && score >= params.progSojuszRelacja;',
+  'return score >= params.progSojuszRelacja;',
+  (Mm) => Mm.allianceCoreMet(10, 130, P.progSojuszRelacja, P, 0, true) === false);
 await mutRed('M6 shared-war-proposal.ts: epizod nigdy nie jest aktywny', 'diplomacy-shared-war-proposal.ts',
   'if (atWar(a, x) && atWar(b, x)) return true;', 'if (false) return true;',
   (Mm) => Mm.isSharedWarActiveBetween(1, 2) === true);
