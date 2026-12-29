@@ -81,6 +81,8 @@ export { hexDistance } from ${JSON.stringify(AI_SRC + '/units/setup')};
 export { cityTerritoryRadius } from ${JSON.stringify(AI_SRC + '/map/territory')};
 export { MIN_CITY_DISTANCE } from ${JSON.stringify(AI_SRC + '/game/cities')};
 export { AI_FOUNDING_SOURCE_MIN_POP } from ${JSON.stringify(AI_SRC + '/game/city-founding')};
+export { navalUnitWaterGateOk } from ${JSON.stringify(AI_SRC + '/game/barbarians')};
+export { isLakeHex } from ${JSON.stringify(AI_SRC + '/map/freshwater')};
 `;
 
 fs.writeFileSync(ENTRY_FILE, ENTRY_TS, 'utf8');
@@ -108,6 +110,8 @@ const {
   cityTerritoryRadius,
   MIN_CITY_DISTANCE,
   AI_FOUNDING_SOURCE_MIN_POP,
+  navalUnitWaterGateOk,
+  isLakeHex,
 } = require(BUNDLE_FILE);
 
 function makeMap(w, h) {
@@ -295,6 +299,52 @@ console.log('\n--- T5: hex promien+1 (tuz poza terytorium) odrzucony mimo najwyz
     assert(!(cmd.q === edgeOutQ && cmd.r === edgeOutR), 'T5c: hex promien+1 (bogaty w bonusy) NIE zostal wybrany');
   }
   eq(edgeInR - 15, radius, 'T5d (sanity): edgeIn faktycznie na granicy promienia');
+}
+
+// ----------------------------------------------------------------------------
+// T6 — AI founds on legal lake shore; the lake tile is not a city site and
+// does not grant naval access.
+// ----------------------------------------------------------------------------
+console.log('\n--- T6: AI founds beside an inland lake, never on lake water ---');
+{
+  const map = makeMap(30, 30);
+  const srcPop = AI_FOUNDING_SOURCE_MIN_POP;
+  const city = makeCity('lake-source', 1, 15, 15, srcPop);
+  const shore = { q: 15, r: 19 };
+  const lake = { q: 16, r: 19 };
+    // One enclosed lake tile beside the target, plus a larger, disconnected
+  // edge-water component so freshwater classification has a positive ocean.
+  for (const hex of Object.values(map.hexes)) hex.terenBazowy = 'gory';
+  map.hexes['15,15'].terenBazowy = 'laka';
+  map.hexes[`${shore.q},${shore.r}`].terenBazowy = 'laka';
+  map.hexes[`${lake.q},${lake.r}`].terenBazowy = 'plytkie_morze';
+  for (let r = 1; r <= 5; r++) map.hexes[`0,${r}`].terenBazowy = 'plytkie_morze';
+  // Give both the shore and water the strongest heuristic bait. The planner
+  // must still return the only legal land site beside this lake. Keep the
+  // city's own river absent so a Naval gate result isolates lake access.
+  map.hexes[`${shore.q},${shore.r}`].nakladka = 'zloze_gliny';
+  map.hexes[`${lake.q},${lake.r}`].rzeka.obecna = true;
+  map.hexes[`${lake.q},${lake.r}`].nakladka = 'zloze_gliny';
+  const data = makeGameData({
+    ekspansja_min_dystans_miast: { wartosc: MIN_CITY_DISTANCE, sekcja: 'test', opis: '' },
+    ekspansja_min_score_hex: { wartosc: 1, sekcja: 'test', opis: '' },
+    ekspansja_heurystyka_rzeka_pkt: { wartosc: 100, sekcja: 'test', opis: '' },
+    ekspansja_heurystyka_surowiec_pkt: { wartosc: 100, sekcja: 'test', opis: '' },
+  });
+  assert(isLakeHex(map, lake.q, lake.r) === true, 'T6-pre: fixture water tile is classified as an inland lake');
+  const cmd = planCityFounding(1, [city], map, data, {
+    ...baseOpts,
+    resourceDeficitKeys: ['glina'],
+  }, MIN_CITY_DISTANCE);
+
+  assert(cmd !== null && cmd.type === 'foundCityAt', 'T6a: planner emits a real foundCityAt command');
+  if (cmd) {
+    eq(cmd.q, shore.q, 'T6b: planner chooses the legal lakeshore land hex (q)');
+    eq(cmd.r, shore.r, 'T6c: planner chooses the legal lakeshore land hex (r)');
+    assert(!(cmd.q === lake.q && cmd.r === lake.r), 'T6d: planner never chooses the lake water tile');
+  }
+  assert(navalUnitWaterGateOk(map, shore, 'Naval') === false,
+    'T6e: adjacent inland lake does not give the founded city naval access');
 }
 
 // ----------------------------------------------------------------------------

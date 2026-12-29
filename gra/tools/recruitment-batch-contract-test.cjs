@@ -41,10 +41,18 @@ const fnCode = esbuild.transformSync(`${purchaseSource}\n${cancelSource}`, {
   target: 'es2020',
 }).code;
 
+// Invoke the production naval helper from barbarians.ts itself, bundled with its pure dependencies.
+const navalBundle = esbuild.buildSync({
+  stdin: { contents: "export { navalUnitWaterGateOk } from './src/game/barbarians.ts';", resolveDir: path.resolve(__dirname, '..') },
+  bundle: true, platform: 'node', format: 'cjs', write: false,
+}).outputFiles[0].text;
+const { navalUnitWaterGateOk } = new Function('require', 'module', `${navalBundle}\nreturn module.exports;`)(require, { exports: {} });
+
 const ENV_NAMES = [
   'ownerTreasury',
   'cities',
-  'cityHasCoastOrRiverAccess',
+  'map',
+  'navalUnitWaterGateOk',
   'showHintMessage',
   'empireEpochForOwner',
   'civManpowerMultsForOwner',
@@ -74,6 +82,7 @@ const ENV_NAMES = [
   'updateHud',
   'refreshCityPanelIfOpen',
   'refundManpowerToEmpire',
+  'refundReleasedUnitManpower',
   'creditOwnerResourceStock',
   'isCityUnderSiege',
   'CITY_SIEGE_RECRUIT_BLOCK_PL',
@@ -88,6 +97,7 @@ const ENV_NAMES = [
   // R-WEB-TEST-DEBT-Q13 r4: purchaseRecruitmentUnit czyta trudność właściciela (main.ts effectiveGameDifficultyForOwner);
   // fixture: gracz (owner 0) = _menuDifficulty 'normal', zgodnie z argumentem 'normal' powyżej.
   'effectiveGameDifficultyForOwner',
+  'manpowerLedgerForOwner',
   // R-WEB-TEST-DEBT-Q13 r4: purchaseRecruitmentUnit przekazuje sink ledgera zasobów (main.ts pendingLedgerSink);
   // ledger nie jest przedmiotem tego testu (asercje: złoto/Manpower/surowiec/kolejka) -> sink no-op.
   'pendingLedgerSink',
@@ -142,7 +152,7 @@ function check(name, condition, detail) {
   }
 }
 
-function makeHarness({ gold = 100, manpower = 100, homeStock = 1, depotStock = 10, water = true, type = 'Land' } = {}) {
+function makeHarness({ gold = 100, manpower = 100, homeStock = 1, depotStock = 10, water = 'sea', type = 'Land' } = {}) {
   let treasury = gold;
   const hints = [];
   let dirty = 0;
@@ -159,8 +169,18 @@ function makeHarness({ gold = 100, manpower = 100, homeStock = 1, depotStock = 1
   const cities = [home, depot];
   const cityProd = new Map();
   const unit = { Jednostka: 'Wojownik', Typ: type, 'Rola (linia)': 'Wrecz' };
-  const data = { units: [unit] };
-  const item = { kind: 'jednostka', id: 'Wojownik', nazwa: 'Wojownik', koszt: 10 };
+  const data = { units: [{ ...unit, Jednostka: type === 'Naval' ? 'Galera' : 'Wojownik' }] };
+  const item = { kind: 'jednostka', id: type === 'Naval' ? 'Galera' : 'Wojownik', nazwa: type === 'Naval' ? 'Galera' : 'Wojownik', koszt: 10 };
+  const map = { hexes: {}, riverPaths: [] };
+  if (water === 'sea' || water === 'lake') {
+    map.hexes['1,0'] = { coords: { q: 1, r: 0 }, terenBazowy: 'morze' };
+    if (water === 'lake') {
+      for (const [q, r] of [[2,0],[0,0],[1,1],[1,-1],[2,-1],[0,1]]) map.hexes[`${q},${r}`] = { coords: { q, r }, terenBazowy: 'laka' };
+      // Seed a separate edge-connected ocean component so production lake topology classifies the enclosed water as a lake.
+      map.hexes['5,0'] = { coords: { q: 5, r: 0 }, terenBazowy: 'morze' };
+    }
+  }
+  if (water === 'river') map.riverPaths = [[{ q: 1, r: 0 }]];
 
   const ownerTreasury = () => treasury;
   const setOwnerTreasury = (_ownerId, value) => { treasury = Math.max(0, value); };
@@ -237,7 +257,8 @@ function makeHarness({ gold = 100, manpower = 100, homeStock = 1, depotStock = 1
   const functions = makeFunctions(
     ownerTreasury,
     cities,
-    () => water,
+    map,
+    navalUnitWaterGateOk,
     showHintMessage,
     () => 1,
     () => ({ maxMult: 1 }),
@@ -266,6 +287,7 @@ function makeHarness({ gold = 100, manpower = 100, homeStock = 1, depotStock = 1
     updateHud,
     refreshCityPanelIfOpen,
     refundManpowerToEmpire,
+    (_ownerId, amount) => { const city = cities.find(c => c.ownerId === 0); if (city) city.manpower += amount; return amount; },
     creditOwnerResourceStock,
     // R-WEB-SIEGE-BLOCKADE-NO-RECRUIT-REINFORCE-Q1: nowa bramka oblezenia w purchaseRecruitmentUnit.
     (cs, c) => c.oblegane === true,
@@ -277,6 +299,7 @@ function makeHarness({ gold = 100, manpower = 100, homeStock = 1, depotStock = 1
     () => new Set(),
     SUPER_UNIT_LIMIT_BLOCK_PL,
     () => 'normal',
+    () => ({ overLimit: 0, availableRoom: 1000 }),
     () => undefined,
     recruitFollowGeneralForOrder,
     true,
@@ -364,10 +387,25 @@ for (const [label, options] of [
 
 console.log('\n-- water gate --');
 {
-  const h = makeHarness({ type: 'Naval', water: false });
+  const h = makeHarness({ type: 'Naval', water: 'inland' });
   const before = h.snapshot();
-  const accepted = h.purchase('home', 'Wojownik', 10, 0, 3);
+  const accepted = h.purchase('home', 'Galera', 10, 0, 3);
   check('brak wody odrzuca partię przed pobraniem kosztów', accepted === false && sameState(before, h.snapshot()), h.snapshot());
+}
+
+console.log('\n-- Galera positive water cases --');
+for (const [label, water] of [['sea', 'sea'], ['river', 'river']]) {
+  const h = makeHarness({ type: 'Naval', water });
+  const accepted = h.purchase('home', 'Galera', 10, 0, 2);
+  const after = h.snapshot();
+  check(`Galera accepted on ${label}`, accepted === true && after.queue.length === 2, after);
+  check(`Galera ${label} batch charges two costs`, after.gold === 80 && after.manpower === 80 && after.stock === 7, after);
+}
+{
+  const h = makeHarness({ type: 'Naval', water: 'lake' });
+  const before = h.snapshot();
+  const accepted = h.purchase('home', 'Galera', 10, 0, 2);
+  check('lake alone rejects Galera batch without mutation', accepted === false && sameState(before, h.snapshot()), h.snapshot());
 }
 
 console.log('\n-- q=1 regression --');
