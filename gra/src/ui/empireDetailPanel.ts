@@ -4208,8 +4208,12 @@ function wireMocViewButtons(): void {
 }
 
 function render(): void {
+  renderWithSnapshot();
+}
+
+function renderWithSnapshot(sharedSnap?: EmpireDetailSnap): void {
   if (root === null || bodyEl === null || getSnap === null) return;
-  const snap = getSnap();
+  const snap = sharedSnap ?? getSnap();
   const g = snap.global;
   const e = snap.economy;
   const k = snap.kultura;
@@ -4681,9 +4685,9 @@ function ensureDom(): void {
   }
 }
 
-function renderHeader(): void {
+function renderHeader(sharedSnap?: EmpireDetailSnap): void {
   if (root === null || getSnap === null) return;
-  const g = getSnap().global;
+  const g = (sharedSnap ?? getSnap()).global;
   const em = root.querySelector('[data-civ-em]');
   const nm = root.querySelector('[data-civ-name]') as HTMLElement | null;
   const sub = root.querySelector('[data-civ-sub]');
@@ -4752,8 +4756,9 @@ export function showEmpireDetailPanel(section?: string): void {
   pendingScrollSection = newSection;
   activeSection = newSection;   // C-PANEL=B: zapamiętaj wybrany blok (pełny panel gdy brak)
   open = true;
-  renderHeader();
-  render();
+  const snap = getSnap?.();
+  renderHeader(snap);
+  renderWithSnapshot(snap);
   root!.classList.add('open');
   backdrop!.classList.add('open');
   // R-ESC-PELNY-EKRAN-Q1=A / P-MENU-ESCAPE-NIEPELNOEKRANOWE (Maciej 2026-08-14): panel imperium
@@ -4788,8 +4793,9 @@ export function toggleEmpireDetailPanel(section?: string): void {
 
 export function refreshEmpireDetailPanel(): void {
   if (open) {
-    renderHeader();
-    render();
+    const snap = getSnap?.();
+    renderHeader(snap);
+    renderWithSnapshot(snap);
   }
 }
 

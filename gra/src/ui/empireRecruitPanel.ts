@@ -175,7 +175,7 @@ function syncAffordability(root: HTMLElement): void {
   const basketShort = (overLimit && basketHasPaidMp) || (basket !== null && basket.quantity > 0 && !basket.affordable);
   allWrap?.classList.toggle('has-shortfall', basketShort);
   if (allButton) {
-    allButton.disabled = (overLimit && allowedDraftTotal === 0) || basket?.quantity === 0 || recruitingBlockedByGeneral();
+    allButton.disabled = allowedDraftTotal === 0 || basket?.quantity === 0 || recruitingBlockedByGeneral();
     allButton.title = overLimit && allowedDraftTotal === 0 && basketHasPaidMp ? overLimitReason : '';
     allButton.classList.toggle('is-shortfall', basketShort);
     allButton.setAttribute('aria-label', basketShort
@@ -388,7 +388,7 @@ function syncControls(root: HTMLElement, keepInput: boolean): void {
   const overLimit = budget?.manpowerOverLimit === true;
   const allowedDraftTotal = rows.reduce((sum, row) => sum + (row.capableCities > 0
     && (!overLimit || (row.manpowerCost ?? 0) <= 0) ? getEmpireRecruitDraft(row.id) : 0), 0);
-  root.querySelectorAll<HTMLButtonElement>('[data-erp="go-all"]').forEach(b => { b.disabled = (overLimit && allowedDraftTotal === 0) || total <= 0 || blockedGen; });
+  root.querySelectorAll<HTMLButtonElement>('[data-erp="go-all"]').forEach(b => { b.disabled = allowedDraftTotal === 0 || total <= 0 || blockedGen; });
   root.querySelectorAll<HTMLElement>('[data-unit]').forEach(rowEl => {
     const id = rowEl.getAttribute('data-unit') ?? '';
     const q = getEmpireRecruitDraft(id);
