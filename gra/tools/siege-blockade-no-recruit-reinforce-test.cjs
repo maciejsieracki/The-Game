@@ -1,8 +1,8 @@
 'use strict';
 /**
  * siege-blockade-no-recruit-reinforce-test.cjs -- R-WEB-SIEGE-BLOCKADE-NO-RECRUIT-REINFORCE-Q1.
- * Reguła: w obleganym mieście (City.oblegane) brak rekrutacji, brak posiłków (wejście obcych jednostek
- * zablokowane), wyjście wolno, atak wroga właściciela (oblegający / przełamanie) wolny.
+ * Reguła: w obleganym mieście (City.oblegane) brak rekrutacji, a zwykły ruch żadnej strony nie może
+ * wejść na, wyjść z ani przejść przez jego heks. Szturm jest osobną ścieżką bitwy.
  *  A. JEDNOSTKOWA (realne src/game/city-siege-state.ts + src/units/setup.ts, esbuild): RED (blokada
  *     nie ustawiona = zachowanie sprzed tematu) / GREEN (blokada ustawiona jak w main.ts).
  *  B. MUTACJE kopii modułów -- każda musi wywrócić A.
@@ -84,10 +84,10 @@ function scenario(M, label, { blockerOn }) {
   t('A3b sasiad miasta (min-move) nie ma miasta w zasiegu', !M.computeReachable(adj, map, occ, unitCost).has('2,0'));
   // 4. sojusznik / nie-wróg
   t('A4 sojuszniczy oddzial (nie wrog) tez zablokowany', M.computePath(ally, map, 2, 0, occ, unitCost).length === 0);
-  // 5. wróg (oblegający) może atakować / wejść
-  t('A5 wrog wlasciciela (oblegajacy) wchodzi do miasta (zdobycie/przelamanie)', M.computePath(foe, map, 2, 0, occ, unitCost).length > 0);
-  // 6. wyjście z miasta
-  t('A6 jednostka W miescie moze wyjsc', M.computePath(inside, map, 0, 0, occ, unitCost).length > 0 && M.computeReachable(inside, map, occ, unitCost).has('1,0'));
+  // 5. wrog (oblegajacy) nie moze wejsc zwyklym ruchem; szturm jest osobna bitwa
+  t('A5 oblegajacy nie wchodzi zwyklym ruchem do obleganego miasta', M.computePath(foe, map, 2, 0, occ, unitCost).length === 0);
+  // 6. jednostka na heksie miasta nie moze wyjsc zwyklym ruchem
+  t('A6 jednostka na heksie obleganego miasta nie moze wyjsc zwyklym ruchem', M.computePath(inside, map, 0, 0, occ, unitCost).length === 0 && M.computeReachable(inside, map, occ, unitCost).size === 0);
   // 7. atak na oblegających: heks oblegającego (3,0) osiągalny dla jednostki spoza miasta (trasa objazdem)
   t('A7 heks oblegajacego (3,0) pozostaje osiagalny (przelamanie z zewnatrz)', M.computePath(own, map, 3, 0, occ, unitCost).length > 0);
   // 8. po przełamaniu oblężenia -- odblokowane
@@ -123,12 +123,12 @@ report(stateChecks(GREEN, 'GREEN'));
 
 console.log('B. mutacje');
 const MUT = [
-  ['M1 computePath bez bramki wejscia', [['setup', '      // Oblężone miasto: wejście zablokowane -- także gdy to cel (trasa odrzucona).\n      if (siegeBlocksEntry(unit, nq, nr)) continue;\n', '']]],
-  ['M2 computeReachable (petla) bez bramki', [['setup', '      // Oblężone miasto: wejście zablokowane (też jako hex pośredni).\n      if (siegeBlocksEntry(unit, nq, nr)) continue;\n', '']]],
+  ['M1 computePath bez bramki wejscia', [['setup', '      // Oblężone miasto: zwykły krok dotykający heksu (wejście/wyjście/tranzyt) jest zablokowany.\n      if (siegeBlocksEntry(unit, nq, nr)) continue;\n', '']]],
+  ['M2 computeReachable (petla) bez bramki', [['setup', '      // Oblężone miasto: zwykły krok dotykający heksu (wejście/wyjście/tranzyt) jest zablokowany.\n      if (siegeBlocksEntry(unit, nq, nr)) continue;\n', '']]],
   ['M3 min-move bez bramki', [['setup', ' && !siegeBlocksEntry(unit, nq, nr)) {', ') {']]],
-  ['M4 blokada tez dla wroga wlasciciela', [['state', 'if (unit.ownerId !== city.ownerId && areEnemyOwners(unit.ownerId, city.ownerId)) return false;', '']]],
+  ['M4 blokada tez dla wroga wlasciciela', [['state', 'void areEnemyOwners;\n  return besiegedCityAtHex(cities, q, r) !== null\n    || besiegedCityAtHex(cities, unit.q, unit.r) !== null;', 'const city = besiegedCityAtHex(cities, q, r);\n  return city !== null && !(unit.ownerId !== city.ownerId && areEnemyOwners(unit.ownerId, city.ownerId));']]],
   ['M5 predykat ignoruje flage oblegane (id)', [['state', 'return cities.find(c => c.id === target)?.oblegane === true;', 'return cities.find(c => c.id === target) !== undefined;']]],
-  ['M6 blokada zdjeta tylko dla wlasciciela (sojusznik wchodzi)', [['state', '  return true;\n}\n', '  return unit.ownerId === city.ownerId;\n}\n']]],
+  ['M6 zostawiono blokadę tylko celu (wyjście jest możliwe)', [['state', 'void areEnemyOwners;\n  return besiegedCityAtHex(cities, q, r) !== null\n    || besiegedCityAtHex(cities, unit.q, unit.r) !== null;', 'void areEnemyOwners;\n  return besiegedCityAtHex(cities, q, r) !== null;']]],
   ['M7 blokada rozlana na sasiednie heksy (atak na oblegajacych/wyjscie zablokowane)', [['state', 'return cities.find(c => c.q === q && c.r === r && c.oblegane === true) ?? null;', 'return cities.find(c => Math.abs(c.q - q) <= 1 && Math.abs(c.r - r) <= 1 && c.oblegane === true) ?? null;']]],
 ];
 for (const [name, edits] of MUT) {
@@ -152,7 +152,7 @@ ok(/isCityUnderSiege\(cities, city\)/.test(prus.slice(0, 900)), 'C2 purchaseRecr
 const apc = body('applyProductionCompleted', '    function applyProductionCompleted(');
 ok(/isCityUnderSiege\(cities, city\)[\s\S]{0,300}insertAtFront/.test(apc), 'C3 ukonczona jednostka z kolejki Pracy wraca na front w obleganym miescie');
 // R-WEB-ARMY-STACK-LIMIT-Q1 (main.ts:38106): warunek rozszerzony o `|| recStackFree <= 0` -- oblezenie nadal zatrzymuje kolejke jako pierwszy czlon.
-ok(/recResult = \(isCityUnderSiege\(cities, city\) \|\| recStackFree <= 0\)\s*\? \{ prod: prodFinal, completed: \[\]/.test(main), 'C4 kolejka rekrutacji (oplacona) stoi w obleganym miescie');
+ok(/recResult = \(isCityUnderSiege\(cities, city\) \|\| recStackFree <= 0 \|\| recCompletionLimit <= 0\)\s*\? \{ prod: prodFinal, completed: \[\]/.test(main), 'C4 kolejka rekrutacji (oplacona) stoi w obleganym miescie');
 // R3 ENDTURN-AI-PHASE-Q1 (main.ts:12388): blokada szuka tylko wsrod obleganych miast (siegeScopeMemo filter oblegane===true, ta sama kolejnosc => ten sam wynik).
 ok(/setSiegeEntryBlocker\(\(unit, q, r\) => \{\s*const besieged = siegeScopeMemo\(\(\) => cities\.filter\(c => c\.oblegane === true\)\);\s*return isSiegeEntryBlocked\(besieged \?\? cities, unit, q, r, areEnemyOwners\);/.test(main), 'C5 blokada wejscia zarejestrowana (gracz/AI/barbarzyncy przez computePath/computeReachable)');
 ok(/siegeBlocked = isCityUnderSiege\(\[city\], city\)/.test(panel) && /CITY_SIEGE_RECRUIT_BLOCK_PL/.test(panel) && /canPurchase: !siegeBlocked/.test(panel), 'C6 panel miasta/Armia: przycisk nieaktywny z powodem PL');
@@ -203,9 +203,9 @@ console.log('E. r2: odwrot, AI/barbarzyncy, hot-seat, zapis/odczyt, spawn');
   const occ = new Set();
   ok(GREEN.computePath(U('aiOwn', 1, -1, 0), map, 2, 0, occ, unitCost).length === 0, 'E6 AI: wlasna armia AI nie wchodzi do wlasnego obleganego miasta (brak posilkow)');
   ok(GREEN.computePath(U('aiAlly', 3, -1, 0), map, 2, 0, occ, unitCost).length === 0, 'E7 hot-seat: gracz/AI trzeci (nie-wrog wlasciciela) tez zablokowany -- niezaleznie od aktywnego fotela');
-  ok(GREEN.computePath(U('plAtk', 0, 1, 0), map, 2, 0, occ, unitCost).length > 0, 'E8 gracz oblegajacy (wrog wlasciciela) moze szturmowac miasto AI');
+  ok(GREEN.computePath(U('plAtk', 0, 1, 0), map, 2, 0, occ, unitCost).length === 0, 'E8 oblegajacy nie moze wejsc do miasta AI zwyklym ruchem');
   ok(GREEN.computePath(U('barOwn', 9, 4, 1), map, 5, 0, occ, unitCost).length === 0, 'E9 barbarzynska armia nie wchodzi do wlasnego obleganego obozu/miasta');
-  ok(GREEN.computePath(U('barToAi', 9, 1, 0), map, 2, 0, occ, unitCost).length > 0, 'E10 barbarzynca (wrog) moze atakowac cudze miasto');
+  ok(GREEN.computePath(U('barToAi', 9, 1, 0), map, 2, 0, occ, unitCost).length === 0, 'E10 barbarzynca nie moze wejsc zwyklym ruchem do cudzego obleganego miasta');
   // zapis/odczyt: City[] serializowane wholesale (save.ts) -> predykat po round-trip JSON identyczny
   const reloaded = JSON.parse(JSON.stringify(cities));
   ok(GREEN.isCityUnderSiege(reloaded, 'cAi') === true && GREEN.isSiegeEntryBlocked(reloaded, U('x', 1, -1, 0), 2, 0, areEnemy2) === true, 'E11 zapis/odczyt: flaga oblegane przezywa round-trip JSON, blokada dziala na przeladowanych miastach');
@@ -226,7 +226,12 @@ async function live() {
   try { execSync(`node ./node_modules/vite/bin/vite.js build --outDir ${outDir} --emptyOutDir`, { cwd: GRA, stdio: 'pipe', timeout: 500000 }); }
   catch (e) { ok(false, 'D0 build bundla', String(e.message).slice(0, 200)); return; }
   const { chromium } = require(path.join(GRA, 'node_modules', 'playwright'));
-  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox', '--headless=new', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const browser = await chromium.launch({
+    ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+    chromiumSandbox: true,
+    args: [],
+    headless: true,
+  });
   try {
     const page = await browser.newPage();
     const errs = [];
@@ -260,10 +265,10 @@ async function live() {
       const reach = await page.evaluate(([id, hx]) => window.__siegeBlockTestDebug.reachableHas(id, hx.q, hx.r), [uid, hx]);
       ok(len === 0, 'D5 trasa do OBLEGANEGO miasta odrzucona (computePath)', 'len=' + len);
       ok(reach === false, 'D6 miasto obleganie poza zasiegiem/merge-targets gracza (reachableWithMergeTargets)');
-      // wrog wlasciciela (P1, barbarzyncy/AI) wchodzi
+      // wroga jednostka także nie może wejść zwykłym ruchem
       const foeId = await page.evaluate(([nb]) => window.__siegeBlockTestDebug.spawnFor(1, nb.q, nb.r), [nb]);
       const foeLen = await page.evaluate(([id, hx]) => window.__siegeBlockTestDebug.pathLen(id, hx.q, hx.r), [foeId, hx]);
-      ok(foeLen >= 0, 'D7 hak wroga dziala (NIE_ZMIERZONO relacji wojny -- zalezy od dyplomacji partii)', 'len=' + foeLen);
+      ok(foeLen === 0, 'D7 oblegający nie może wejść zwykłym ruchem', 'len=' + foeLen);
       await page.evaluate((c) => window.__frozenTestDebug.setCityBesieged(c, false), city);
       const len2 = await page.evaluate(([id, hx]) => window.__siegeBlockTestDebug.pathLen(id, hx.q, hx.r), [uid, hx]);
       ok(len2 === 1, 'D8 po przelamaniu oblezenia wejscie znow dozwolone', 'len=' + len2);

@@ -930,6 +930,21 @@ export function resolveSeparateReturnHex(
   return { q: fromQ, r: fromR };
 }
 
+/**
+ * Revalidate a delayed “keep separate” callback against live siege state. Every moved unit
+ * and the return origin must remain outside besieged city hexes; otherwise the whole return
+ * is rejected before position, movement, or stack identity changes.
+ */
+export function canResolveSeparateReturn(
+  movingUnits: ReadonlyArray<RuntimeUnit>,
+  fromQ: number,
+  fromR: number,
+  isBlocked: (q: number, r: number) => boolean,
+): boolean {
+  return !isBlocked(fromQ, fromR)
+    && movingUnits.every(unit => !isBlocked(unit.q, unit.r));
+}
+
 /** Split/merge przyciski paska akcji jednostki (testowalne, main.ts). */
 export function stackHudMergeSplitActions(
   stackLength: number,

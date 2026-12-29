@@ -5,6 +5,8 @@
 
 Oblężenie to **osobny tryb** od bitwy polowej. Gdy stoisz obok wrogiego miasta **z murem**, możesz **Oblężać** zamiast szturmować od razu. Panel oblężenia na mapie strategicznej pokazuje stan muru, garnizonu i zapasów. Ten rozdział opisuje start, głodzenie, milicję, machiny i odwrót.
 
+Podczas aktywnego oblężenia zwykły rozkaz ruchu nie może wejść na heks miasta, wyjść z niego ani przejść przez niego — dotyczy to gracza i AI, także oblegających. Nie można też rozdzielić stosu na tym heksie ani użyć starego marszu, by ominąć blokadę. Szturm uruchamia się osobno z panelu oblężenia jako bitwę. Po zakończeniu oblężenia zwykły ruch znów działa.
+
 ---
 
 ## 66. Start oblężenia

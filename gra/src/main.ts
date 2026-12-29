@@ -257,7 +257,7 @@ const peaceTraceState: { on: boolean; rows: Array<Record<string, unknown>> } = {
 import { gameStreamRng, gameIdSuffix } from './game/game-rng';
 import { computeStartPlacements, computeReachable, computePath, setSiegeEntryBlocker, siegeScopeMemo, listUnitTypes, pathCost, configureTerrainMovement, hexDistance, hexNeighborCoords, categoryOf, terrainMoveCost, isCivilianUnit, buildMoveOccupancy, trimSegmentEndOffPassThrough, type MoveOccupancy } from './units/setup';
 import { enterCityAfterSurrender } from './game/siege-enter-city';
-import { isCityUnderSiege, isSiegeEntryBlocked, besiegedCityAtHex, CITY_SIEGE_RECRUIT_BLOCK_PL } from './game/city-siege-state';
+import { isCityUnderSiege, isSiegeEntryBlocked, besiegedCityAtHex, movementPathTouchesSiege, CITY_SIEGE_RECRUIT_BLOCK_PL } from './game/city-siege-state';
 import type { RuntimeUnit } from './units/setup';
 import { UnitRenderer, type UnitRingStance } from './render/units';
 // Import keyOf from picker only (avoids duplicate identifier with setup.ts keyOf)
@@ -694,6 +694,7 @@ import {
   splitTargetPassable,
   computeSeparateReturn,
   resolveSeparateReturnHex,
+  canResolveSeparateReturn,
   pickStackRepresentative,
   stackRuchLeft,
   planningStackRuchLeft,
@@ -12664,9 +12665,19 @@ async function boot(): Promise<void> {
         let nextMeta = meta as DiploPairMeta & { wojnaStartTura?: number };
         if (newsOpts?.warDirection) {
           const direction = newsOpts.warDirection;
-          nextMeta = recordNewWarEpisode(
-            meta, allianceConflictGameScope, turn, direction.attackerId, direction.victimId,
-          ) as DiploPairMeta & { wojnaStartTura?: number };
+          // Rebel relations are valid war states, but the rebel sentinel is not a diplomacy owner
+          // and cannot enter the alliance-conflict direction ledger.
+          const rebelParticipant = direction.attackerId === REBEL_FACTION_OWNER_ID
+            || direction.victimId === REBEL_FACTION_OWNER_ID;
+          const otherOwnerId = direction.attackerId === REBEL_FACTION_OWNER_ID
+            ? direction.victimId : direction.attackerId;
+          const validRebelPair = rebelParticipant
+            && Number.isSafeInteger(otherOwnerId) && otherOwnerId >= 0;
+          if (!validRebelPair) {
+            nextMeta = recordNewWarEpisode(
+              meta, allianceConflictGameScope, turn, direction.attackerId, direction.victimId,
+            ) as DiploPairMeta & { wojnaStartTura?: number };
+          }
         } else if (meta.allianceConflictWarDirection?.state === 'truce-suspended') {
           nextMeta = resumeWarEpisode(meta) as DiploPairMeta & { wojnaStartTura?: number };
         }
@@ -15024,9 +15035,9 @@ async function boot(): Promise<void> {
       return getDiploRelation(a, b).status === 'wojna';
     }
 
-    // R-WEB-SIEGE-BLOCKADE-NO-RECRUIT-REINFORCE-Q1: jednostki spoza oblężonego miasta (własne /
-    // sojusznicze / neutralne) nie mogą wejść na jego heks -- ani celem, ani heksem pośrednim trasy.
-    // Wróg właściciela (oblegający / szturm) wchodzi. Jeden punkt dla gracza, AI i barbarzyńców.
+    // R-WEB-SIEGE-BLOCKADE-NO-RECRUIT-REINFORCE-Q1: żaden zwykły rozkaz ruchu nie może dotknąć
+    // heksu oblężonego miasta -- wejściem, wyjściem ani tranzytem. Dotyczy też oblegających;
+    // szturm i kapitulacja są osobną ścieżką bitwy. Jeden punkt dla gracza, AI i barbarzyńców.
     // R3 ENDTURN-AI-PHASE-Q1: w zakresie computePath/computeReachable (stan miast stały) szukamy tylko wśród
     // obleganych miast (filter zachowuje kolejność => pierwszy trafiony identyczny jak w pełnej liście).
     setSiegeEntryBlocker((unit, q, r) => {
@@ -17335,7 +17346,15 @@ async function boot(): Promise<void> {
           const movedUnits = movedUnitIds
             .map(id => units.find(x => x.id === id))
             .filter((mu): mu is RuntimeUnit => mu != null);
-          const dest = resolveSeparateReturnHex(units, fromQ, fromR, rep.ownerId, isHexPassableForUnit);
+          const siegeBlocksReturn = !canResolveSeparateReturn(
+            movedUnits,
+            fromQ,
+            fromR,
+            (q, r) => besiegedCityAtHex(cities, q, r) !== null,
+          );
+          const dest = siegeBlocksReturn ? null : resolveSeparateReturnHex(
+            units, fromQ, fromR, rep.ownerId, isHexPassableForUnit,
+          );
           if (dest) {
             const restored = computeSeparateReturn(movedUnits, deductedRuch);
             // BB2 (P-ARMIA-ROZPAD-PRZY-ZOSTAW-OSOBNO, ECHO B, Maciej 2026-08-10):
@@ -17378,10 +17397,10 @@ async function boot(): Promise<void> {
             // albo stał się nieprzejezdny) — NIE przenosimy jednostek wcale, zamiast
             // teleportować gracza na wroga bez walki (bezpieczniejszy brak fallbacku,
             // nota N1 rundy 2).
-            showHintMessage(
-              'Zostaw osobno: heks startowy (' + fromQ + ',' + fromR + ') jest zajęty lub nieprzejezdny — jednostki zostają na miejscu',
-              3600,
-            );
+            showHintMessage(siegeBlocksReturn
+              ? 'Zostaw osobno: oblężenie blokuje powrót — jednostki zostają na miejscu'
+              : 'Zostaw osobno: heks startowy (' + fromQ + ',' + fromR + ') jest zajęty lub nieprzejezdny — jednostki zostają na miejscu',
+            3600);
           }
           refreshD1bHud();
           flushDeferredMergePrompts();
@@ -17463,6 +17482,10 @@ async function boot(): Promise<void> {
       if (selectedId === null) return;
       const active = units.find(x => x.id === selectedId);
       if (!active || !isMe(active.ownerId)) return;
+      if (besiegedCityAtHex(cities, active.q, active.r) !== null) {
+        showHintMessage('Nie można rozdzielić armii na heksie oblężonego miasta.', 3500);
+        return;
+      }
       // BB2: rozdzielamy WYŁĄCZNIE własny stos aktywnej jednostki (stackGroupIdOf),
       // nie każdego, kto akurat dzieli ten sam heks — dwie niezależne armie na
       // wspólnym origin (po wcześniejszym „Zostaw osobno") nie mają się mieszać
@@ -17528,6 +17551,16 @@ async function boot(): Promise<void> {
         })),
         neighbors: splitNeighbors,
         onSplit: (ids, destQ, destR) => {
+          // A stale split panel must not let a stack enter or leave a siege hex.
+          // Check current unit positions and destination before any split/ambush mutation.
+          const splitSourceUnits = ids
+            .map(id => units.find(x => x.id === id))
+            .filter((su): su is RuntimeUnit => su != null);
+          if (besiegedCityAtHex(cities, destQ, destR) !== null
+            || splitSourceUnits.some(su => besiegedCityAtHex(cities, su.q, su.r) !== null)) {
+            showHintMessage('Nie można rozdzielić armii na heksie oblężonego miasta.', 3500);
+            return;
+          }
           // Obce miasto (także puste) nigdy nie jest celem rozdzielenia — obrona
           // przed wywołaniem z panelu z nieaktualnym celem.
           if (!canUnitOccupyCityHex(active.ownerId, destQ, destR, cities)) {
@@ -52047,57 +52080,82 @@ async function boot(): Promise<void> {
         // Snap any in-flight animation to its destination.
         let endTurnAnimHutCollected = false;
         if (isAnimating && anim !== null) {
-          const u = units.find(x => x.id === anim!.id);
-          if (u) {
-            const stack = anim.movingStackIds
-              .map(sid => units.find(x => x.id === sid))
-              .filter((su): su is RuntimeUnit => su != null);
-            for (const su of stack) {
-              su.q = anim.destQ;
-              su.r = anim.destR;
+          const snappedAnim = anim;
+          if (movementPathTouchesSiege(
+            cities,
+            snappedAnim.fromQ,
+            snappedAnim.fromR,
+            snappedAnim.pathHexes,
+            snappedAnim.destQ,
+            snappedAnim.destR,
+          )) {
+            // Siege state may have changed after path acceptance. Reject the pending
+            // ordinary move before position or movement points are committed.
+            if (plannedMarches.has(snappedAnim.id)) {
+              noteMarchStop(snappedAnim.id, 'no_path', 'oblężenie blokuje trasę');
             }
-            // P-MGLA-ODKRYCIE-TELEPORT-KONIEC-TURY-Q1: koniec tury podczas trwajacej animacji
-            // marszu teleportuje jednostke na anim.destQ/destR (koniec sciezki) -- bez tego
-            // wywolania mgla pomijala heksy POSRODKU anim.pathHexes, dokladnie ten sam wzorzec
-            // co juz naprawione main.ts:32200-32205 (koniec animacji) i main.ts:22295 (ruch
-            // instant). Musi wystapic PRZED checkVillageRewardsAlongPath/
-            // checkBarbCampDestructionAlongPath ponizej -- mgla odkrywa sciezke, zanim nagrody/
-            // zniszczenia wzdluz tej samej sciezki sa liczone.
-            if (anim.pathHexes.length > 0) {
-              if (humanOwnerId === HUMAN_OWNER_PRIMARY) {
-                for (const su of stack) {
-                  addExplored(explored, computeVisibleAlongPath(anim.pathHexes, map, unitSight(su)));
-                }
-              } else {
-              revealPathForOwner(humanOwnerId, stack, anim.pathHexes);
+            pendingMarchHint = null;
+            anim = null;
+            isAnimating = false;
+            forceVisibleUnitId = null;
+            stopMarch();
+            unitRenderer.clearPathRoute();
+            syncUnitsRender();
+            refreshFog();
+            showHintMessage('Ruch odrzucony: oblężenie zablokowało trasę.', 3500);
+          } else {
+            const u = units.find(x => x.id === anim!.id);
+            if (u) {
+              const stack = anim.movingStackIds
+                .map(sid => units.find(x => x.id === sid))
+                .filter((su): su is RuntimeUnit => su != null);
+              for (const su of stack) {
+                su.q = anim.destQ;
+                su.r = anim.destR;
               }
+              // P-MGLA-ODKRYCIE-TELEPORT-KONIEC-TURY-Q1: koniec tury podczas trwajacej animacji
+              // marszu teleportuje jednostke na anim.destQ/destR (koniec sciezki) -- bez tego
+              // wywolania mgla pomijala heksy POSRODKU anim.pathHexes, dokladnie ten sam wzorzec
+              // co juz naprawione main.ts:32200-32205 (koniec animacji) i main.ts:22295 (ruch
+              // instant). Musi wystapic PRZED checkVillageRewardsAlongPath/
+              // checkBarbCampDestructionAlongPath ponizej -- mgla odkrywa sciezke, zanim nagrody/
+              // zniszczenia wzdluz tej samej sciezki sa liczone.
+              if (anim.pathHexes.length > 0) {
+                if (humanOwnerId === HUMAN_OWNER_PRIMARY) {
+                  for (const su of stack) {
+                    addExplored(explored, computeVisibleAlongPath(anim.pathHexes, map, unitSight(su)));
+                  }
+                } else {
+                revealPathForOwner(humanOwnerId, stack, anim.pathHexes);
+                }
+              }
+              deductStackRuchLeft(stack, anim.cost);
+              // TEMAT #15: woda -> zaokrętowanie, ląd -> zejście na ląd.
+              applyEmbarkStateAfterMove(stack, map);
+              if (u.ownerId === humanOwnerId && anim.pathHexes.length > 0) {
+                endTurnAnimHutCollected = checkVillageRewardsAlongPath(anim.pathHexes);
+              }
+              if (anim.pathHexes.length > 0) {
+                // P-BARBARZYNCY-USUWANIE-SEMANTYKA-Q1: `anim` jest zawsze
+                // jednostką gracza (jedyne miejsce ustawiające `anim` to
+                // startAnimatedMove, playerStackAt) -- nigdy barbarzyńcą.
+                // / EN: `anim` always tracks a player unit (the sole assignment
+                // site is startAnimatedMove/playerStackAt) -- never a barbarian.
+                checkBarbCampDestructionAlongPath(anim.pathHexes);
+                const bonusChanged = applyCityVisitBonusesAlongPath(
+                  stack,
+                  anim.pathHexes,
+                  u.ownerId === humanOwnerId,
+                );
+                if (bonusChanged) syncUnitsRender();
+              }
+              tryAutoCaptureEmptyCityAt(anim.destQ, anim.destR, stack);
+              sweepFortCaptures(); // R3 Q-A=A: koniec ruchu na heksie fortu (animacja ucieta)
             }
-            deductStackRuchLeft(stack, anim.cost);
-            // TEMAT #15: woda -> zaokrętowanie, ląd -> zejście na ląd.
-            applyEmbarkStateAfterMove(stack, map);
-            if (u.ownerId === humanOwnerId && anim.pathHexes.length > 0) {
-              endTurnAnimHutCollected = checkVillageRewardsAlongPath(anim.pathHexes);
+            anim = null;
+            isAnimating = false;
+            stopMarch(); // SFX marsz: animacja ucięta (koniec tury) — ucisz pętlę
             }
-            if (anim.pathHexes.length > 0) {
-              // P-BARBARZYNCY-USUWANIE-SEMANTYKA-Q1: `anim` jest zawsze
-              // jednostką gracza (jedyne miejsce ustawiające `anim` to
-              // startAnimatedMove, playerStackAt) -- nigdy barbarzyńcą.
-              // / EN: `anim` always tracks a player unit (the sole assignment
-              // site is startAnimatedMove/playerStackAt) -- never a barbarian.
-              checkBarbCampDestructionAlongPath(anim.pathHexes);
-              const bonusChanged = applyCityVisitBonusesAlongPath(
-                stack,
-                anim.pathHexes,
-                u.ownerId === humanOwnerId,
-              );
-              if (bonusChanged) syncUnitsRender();
-            }
-            tryAutoCaptureEmptyCityAt(anim.destQ, anim.destR, stack);
-            sweepFortCaptures(); // R3 Q-A=A: koniec ruchu na heksie fortu (animacja ucieta)
-          }
-          anim = null;
-          isAnimating = false;
-          stopMarch(); // SFX marsz: animacja ucięta (koniec tury) — ucisz pętlę
         }
         // Zwiadowcy gracza: auto-zwiedzanie nieużytego ruchu (mgła + kontakt z obcymi).
         {
@@ -52595,6 +52653,26 @@ async function boot(): Promise<void> {
           const stack = movedStackIds
             .map(sid => units.find(x => x.id === sid))
             .filter((su): su is RuntimeUnit => su != null);
+          if (movementPathTouchesSiege(cities, fromQ, fromR, pathHexes, destQ, destR)) {
+            // The city may have become besieged while the visual movement was in flight.
+            // Keep the stack and its movement pool at the recorded origin.
+            if (plannedMarches.has(finishedId)) {
+              noteMarchStop(finishedId, 'no_path', 'oblężenie blokuje trasę');
+            }
+            pendingMarchHint = null;
+            anim = null;
+            isAnimating = false;
+            stopMarch();
+            forceVisibleUnitId = null;
+            unitRenderer.clearPathRoute();
+            if (u) unitRenderer.setSelectionHex(u.q, u.r, u.ownerId);
+            syncUnitsRender();
+            refreshFog();
+            updateHud();
+            refreshD1bHud();
+            showHintMessage('Ruch odrzucony: oblężenie zablokowało trasę.', 3500);
+            return;
+          }
           let deductedRuchAnim = 0;
           if (u) {
             for (const su of stack) {

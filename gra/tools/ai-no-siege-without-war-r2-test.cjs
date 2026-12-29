@@ -12,6 +12,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const esbuild = require(path.resolve(__dirname, '..', 'node_modules', 'esbuild'));
+const ts = require(path.resolve(__dirname, '..', 'node_modules', 'typescript'));
 
 const root = path.resolve(__dirname, '..');
 const work = fs.mkdtempSync(path.join(fs.existsSync('/dev/shm') ? '/dev/shm' : os.tmpdir(), 'nsww-r2-'));
@@ -45,6 +46,56 @@ function makeMap(size = 14) {
     }
   }
   return { szerokoscQ: size, wysokoscR: size, hexes, seed: 42, riverPaths: [] };
+}
+
+function findFunctionDeclaration(source, name) {
+  const sf = ts.createSourceFile('main.ts', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  let found;
+  function walk(node) {
+    if (ts.isFunctionDeclaration(node) && node.name?.text === name) found = node;
+    ts.forEachChild(node, walk);
+  }
+  walk(sf);
+  assert.ok(found, `AST function ${name} exists`);
+  return { sf, node: found };
+}
+
+function assertWarEndSiegeHook(source) {
+  const { sf, node } = findFunctionDeclaration(source, 'setDiploRelation');
+  let guardedCall = false;
+  for (const statement of node.body.statements) {
+    if (!ts.isIfStatement(statement)) continue;
+    const condition = statement.expression.getText(sf).replace(/\s+/g, ' ').trim();
+    if (condition !== "prevStatus === 'wojna' && rel.status !== 'wojna'") continue;
+    const thenStatements = ts.isBlock(statement.thenStatement)
+      ? statement.thenStatement.statements
+      : [statement.thenStatement];
+    guardedCall = thenStatements.some(item => ts.isExpressionStatement(item)
+      && ts.isCallExpression(item.expression)
+      && ts.isIdentifier(item.expression.expression)
+      && item.expression.expression.text === 'validateActiveSieges'
+      && item.expression.arguments.length === 0);
+    break;
+  }
+  assert.ok(guardedCall, 'guarded validateActiveSieges call is missing from setDiploRelation');
+  return { sf, node };
+}
+
+function sourceWithoutWarEndSiegeCall(source) {
+  const { sf, node } = findFunctionDeclaration(source, 'setDiploRelation');
+  const functionText = node.getText(sf);
+  let callText;
+  function walk(n) {
+    if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'validateActiveSieges') {
+      callText = n.getText(sf);
+    }
+    ts.forEachChild(n, walk);
+  }
+  walk(node);
+  assert.ok(callText, 'call expression extracted from exact AST function');
+  const mutantFunction = functionText.replace(callText, 'void 0');
+  assert.notStrictEqual(mutantFunction, functionText, 'negative control removed the production call');
+  return source.replace(functionText, mutantFunction);
 }
 const data = {
   units: [{ Jednostka: 'Wojownik', Health: 30, Ruch: 2, 'Widok pola': 2 }],
@@ -170,12 +221,14 @@ t('STRAŻNIK: wykonanie rozkazu AI attack/move-do-miasta sprawdza areEnemyOwners
     'move do miasta: ponowne sprawdzenie wojny');
 });
 
-t('KONTRAKT R2: setDiploRelation zdejmuje oblężenia przy przejściu wojna -> nie-wojna', () => {
-  const i = mainSrc.indexOf('function setDiploRelation(');
-  assert.ok(i > 0);
-  const body = mainSrc.slice(i, i + 4500);
-  assert.ok(/prevStatus === 'wojna' && rel\.status !== 'wojna'/.test(body), 'warunek końca wojny');
-  assert.ok(/validateActiveSieges\(\)/.test(body), 'wołanie validateActiveSieges');
+t('KONTRAKT R2: AST finds guarded end-of-war siege validation in exact setDiploRelation function', () => {
+  assertWarEndSiegeHook(mainSrc);
+});
+
+t('KONTRAKT R2: NEGATIVE CONTROL — removing guarded call fails the contract', () => {
+  const mutantSource = sourceWithoutWarEndSiegeCall(mainSrc);
+  assert.throws(() => assertWarEndSiegeHook(mutantSource), /guarded validateActiveSieges call is missing/,
+    'negative control without the guarded call fails this contract');
 });
 
 fs.rmSync(work, { recursive: true, force: true });

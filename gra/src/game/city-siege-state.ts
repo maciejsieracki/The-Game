@@ -2,7 +2,8 @@
  * R-WEB-SIEGE-BLOCKADE-NO-RECRUIT-REINFORCE-Q1 -- JEDEN wspólny predykat „miasto pod oblężeniem".
  *
  * Reguła właściciela (2026-11-04): w obleganym mieście nie wolno rekrutować, nie ma posiłków,
- * a jednostki spoza miasta nie mogą do niego wejść. Dotyczy gracza, AI i barbarzyńców jednakowo.
+ * a zwykły ruch nie może dotykać jego heksu (wejście, wyjście ani przejście). Dotyczy gracza,
+ * AI, barbarzyńców i oblegających; szturm korzysta z osobnej ścieżki bitwy.
  *
  * Źródło prawdy o oblężeniu: flaga `City.oblegane` (ustawiana przez startMapSiege / endMapSiege).
  * Czysty moduł -- bez DOM/THREE/stanu globalnego (poza rejestrem blokady wejścia w units/setup).
@@ -58,12 +59,25 @@ export function besiegedCityHexKeys(cities: ReadonlyArray<SiegeStateCity>): Set<
   return out;
 }
 
+/** Whether an already accepted ordinary move path touches a live siege hex. */
+export function movementPathTouchesSiege(
+  cities: ReadonlyArray<SiegeStateCity>,
+  fromQ: number,
+  fromR: number,
+  path: ReadonlyArray<{ q: number; r: number }>,
+  destQ: number,
+  destR: number,
+): boolean {
+  return besiegedCityAtHex(cities, fromQ, fromR) !== null
+    || besiegedCityAtHex(cities, destQ, destR) !== null
+    || path.some(hex => besiegedCityAtHex(cities, hex.q, hex.r) !== null);
+}
+
 /**
- * Czy `unit` NIE MOŻE wejść na heks (q,r) z powodu oblężenia.
- * Blokada: heks obleganego miasta, jednostka stoi gdzie indziej (już-wewnątrz wolno wyjść i wrócić
- * w obrębie własnego heksu), a jednostka NIE jest wrogiem właściciela miasta (własna/sojusznicza/
- * neutralna). Wróg właściciela (oblegający / szturmujący) wchodzi -- to atak, nie posiłki.
- * `areEnemyOwners` -- ta sama relacja wojny co w startMapSiege.
+ * Czy zwykły krok unit -> (q,r) styka się z heksem obleganego miasta. Jednostka nie może
+ * wejść na ten heks, wyjść z niego ani przejść przez niego, niezależnie od relacji właścicieli.
+ * Szturm i kapitulacja są rozstrzygane osobno przez system bitwy. `areEnemyOwners` pozostaje
+ * w sygnaturze dla zgodności z istniejącymi wywołaniami.
  */
 export function isSiegeEntryBlocked(
   cities: ReadonlyArray<SiegeStateCity>,
@@ -72,9 +86,7 @@ export function isSiegeEntryBlocked(
   r: number,
   areEnemyOwners: (a: number, b: number) => boolean,
 ): boolean {
-  if (unit.q === q && unit.r === r) return false;
-  const city = besiegedCityAtHex(cities, q, r);
-  if (!city) return false;
-  if (unit.ownerId !== city.ownerId && areEnemyOwners(unit.ownerId, city.ownerId)) return false;
-  return true;
+  void areEnemyOwners;
+  return besiegedCityAtHex(cities, q, r) !== null
+    || besiegedCityAtHex(cities, unit.q, unit.r) !== null;
 }

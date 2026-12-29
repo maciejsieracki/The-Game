@@ -716,7 +716,7 @@ export function setSiegeEntryBlocker(fn: ((unit: RuntimeUnit, q: number, r: numb
  * są stałe, to funkcje czyste) wynik blokady dla (właściciel, q, r) jest liczony raz - dawniej każda ekspansja Dijkstry
  * przeszukiwała liniowo WSZYSTKIE miasta (EOT 137 miast: ~1 mln wywołań `besiegedCityAtHex`).
  */
-let siegeScopeCache: Map<number, boolean> | null = null;
+let siegeScopeCache: Map<number, Map<number, boolean>> | null = null;
 /** Pamięć podręczna JEDNEGO zakresu (np. lista obleganych miast) — czyszczona razem z siegeScopeCache. */
 let siegeScopeAux: unknown = undefined;
 
@@ -740,12 +740,19 @@ export function siegeScopeMemo<T>(build: () => T): T | null {
 function siegeBlocksEntry(unit: RuntimeUnit, q: number, r: number): boolean {
   if (siegeEntryBlocker === null) return false;
   const cache = siegeScopeCache;
-  if (cache === null || !(unit.ownerId >= 0 && unit.ownerId < 256 && q > -8000 && q < 8000 && r > -8000 && r < 8000)) {
+  if (cache === null || !(unit.ownerId >= 0 && unit.ownerId < 256
+    && unit.q > -8000 && unit.q < 8000 && unit.r > -8000 && unit.r < 8000
+    && q > -8000 && q < 8000 && r > -8000 && r < 8000)) {
     return siegeEntryBlocker(unit, q, r);
   }
-  const key = ((q + 8192) * 16384 + (r + 8192)) * 256 + unit.ownerId;
-  let v = cache.get(key);
-  if (v === undefined) { v = siegeEntryBlocker(unit, q, r); cache.set(key, v); }
+  // The blocker depends on both ends of the step and the owner. Nested path calls
+  // can share one scope, so a destination-only key aliases units with different origins.
+  const originKey = ((unit.q + 8192) * 16384 + (unit.r + 8192)) * 256 + unit.ownerId;
+  const targetKey = (q + 8192) * 16384 + (r + 8192);
+  let targets = cache.get(originKey);
+  if (targets === undefined) { targets = new Map<number, boolean>(); cache.set(originKey, targets); }
+  let v = targets.get(targetKey);
+  if (v === undefined) { v = siegeEntryBlocker(unit, q, r); targets.set(targetKey, v); }
   return v;
 }
 
@@ -965,7 +972,7 @@ function computeReachableImpl(
       // Occupied hexes block entry.
       if (occupied.has(nKey)) continue;
 
-      // Oblężone miasto: wejście zablokowane (też jako hex pośredni).
+      // Oblężone miasto: zwykły krok dotykający heksu (wejście/wyjście/tranzyt) jest zablokowany.
       if (siegeBlocksEntry(unit, nq, nr)) continue;
 
       const newCost = cost + movCost;
@@ -1161,7 +1168,7 @@ function computePathImpl(
       const hex = map.hexes[nKey]!;
       const movCost = costFn(hex);
 
-      // Oblężone miasto: wejście zablokowane -- także gdy to cel (trasa odrzucona).
+      // Oblężone miasto: zwykły krok dotykający heksu (wejście/wyjście/tranzyt) jest zablokowany.
       if (siegeBlocksEntry(unit, nq, nr)) continue;
 
       if (nKey === destKey) {
