@@ -129,7 +129,7 @@ function __factory(deps: any) {
     clearDeferredAutoPreBattleQueue, flushDeferredAutoPreBattle, isDiplomacyAudienceOpen, isArmyMergePanelOpen, isTechDiscoveryNoticeOpen,
     isAwaitingFirstPlayerCity, isTurnTransitionActive, endTurnTransition, showHintMessage,
     switchActiveHuman, beginOnboardingFoundCity, endActiveHumanTurn, humanSeats, window, console,
-    isBattleSceneOpen, isPostBattleSummaryOpen, isMe, isSensibleTradeActionId, negotiationStillValid,
+    isBattleSceneOpen, isPostBattleSummaryOpen, isHotSeatHandoffOpen, isMe, isSensibleTradeActionId, negotiationStillValid,
     buildNegotiationWorldCtx, getDiploRelation } = deps;
   let seatsFinishedThisRound: Set<number> = new Set<number>();
   ${stateDecl}
@@ -254,7 +254,7 @@ function advanceFakeClock(ms) {
 function makeEnv(PB, mainSrc) {
   const { factory } = buildFactory(mainSrc);
   const env = {
-    audience: false, armyMerge: false, techNotice: false, transition: false, battleScene: false, postSummary: false,
+    audience: false, armyMerge: false, techNotice: false, transition: false, battleScene: false, postSummary: false, handoff: false,
     hints: [], warns: [], endTurnCalls: [],
   };
   const capConsole = {
@@ -276,6 +276,7 @@ function makeEnv(PB, mainSrc) {
     isTechDiscoveryNoticeOpen: () => env.techNotice,
     isBattleSceneOpen: () => env.battleScene,
     isPostBattleSummaryOpen: () => env.postSummary,
+    isHotSeatHandoffOpen: () => env.handoff,
     isMe: (id) => id === 0,
     isSensibleTradeActionId: (a) => ['handel', 'umowa_handlowa', 'umowa_szlakow'].includes(a),
     negotiationStillValid: () => ({ valid: true }),
@@ -641,6 +642,19 @@ async function main() {
   ok(a.c1.ended === 0 && a.c2.ended === 0, '[A1] na fcd86933 klik 1 i klik 2 NIE kończą tury (endTurn=0)');
   ok(a.c1.hint === HINT_BLOCK && a.c2.hint === HINT_BLOCK, '[A2] na fcd86933 podpowiedź: „Zakończ ekran bitwy, potem zakończ turę.”');
   ok(a.endAfter10 === 0 && a.screenAfter10 === false, '[A3] na fcd86933 po 10 kliknięciach nadal endTurn=0 i brak ekranu (deadlock trwały)');
+
+  // ---- HOTSEAT handoff veil: the real advanceSeat guard blocks while held, then releases.
+  console.log('\n[HOTSEAT] zasłona przekazania blokuje tylko do zwolnienia');
+  resetPre(PB);
+  const handoffEnv = makeEnv(PB, MAIN_FIXED);
+  handoffEnv.handoff = true;
+  const handoffHeld = click(handoffEnv, 'advanceSeat');
+  ok(handoffHeld.ended === 0 && /Kliknij aby kontynuować/.test(handoffHeld.hint || ''),
+    '[HOTSEAT1] przy otwartej zasłonie koniec tury zablokowany z podpowiedzią');
+  handoffEnv.handoff = false;
+  const handoffReleased = click(handoffEnv, 'advanceSeat');
+  ok(handoffReleased.ended === 1 && handoffEnv.endTurnCalls.length === 1,
+    '[HOTSEAT2] po zwolnieniu zasłony koniec tury działa');
 
   // ---- B: poprawka
   console.log('\n[B] poprawka: klik 1 otwiera bitwę, klik 2 kończy turę');

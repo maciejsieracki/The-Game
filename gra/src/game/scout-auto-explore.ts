@@ -103,18 +103,23 @@ function pickKnownVillageTarget(
   occupied: ReadonlySet<string>,
   sight: number,
 ): { q: number; r: number } | null {
+  // Most turns have no known unclaimed huts. Avoid a full reachable search
+  // until one exists; the explored set is the same ordered source the original
+  // target loop consumes.
+  const knownTargets: { q: number; r: number }[] = [];
+  for (const key of explored) {
+    const hex = map.hexes[key];
+    if (hex?.wioska?.istnieje && hex.wlasciciel === null) knownTargets.push(hex.coords);
+  }
+  if (knownTargets.length === 0) return null;
+
   const visible = computeVisibleAt(unit.q, unit.r, map, sight);
   const reachable = computeReachable(unit, map, cloneMoveOccupancy(occupied as Set<string>));
 
   let bestPathLen = Infinity;
   let best: { q: number; r: number } | null = null;
 
-  for (const key of explored) {
-    const hex = map.hexes[key];
-    if (!hex?.wioska?.istnieje) continue;
-    if (hex.wlasciciel !== null) continue;
-
-    const { q, r } = hex.coords;
+  for (const { q, r } of knownTargets) {
     const hutKey = keyOf(q, r);
     if (!visible.has(hutKey) && !reachable.has(hutKey)) continue;
 
@@ -139,26 +144,36 @@ function pickBestExploreStep(
   sight: number,
   rng: () => number,
 ): { q: number; r: number } | null {
-  const reachable = computeReachable(unit, map, cloneMoveOccupancy(occupied as Set<string>));
-  reachable.delete(keyOf(unit.q, unit.r));
-  if (reachable.size === 0) return null;
+  // This score only considers destinations one step from the current hex.
+  // computeReachable is a whole-budget Dijkstra scan, then the old loop threw
+  // away every non-neighbor. The min-move rule means every legal direct
+  // neighbor is reachable whenever ruchLeft >= 1, regardless of entry cost.
+  // Iterate the canonical neighbor list (same insertion order as Dijkstra's
+  // initial expansion) and retain computePath as the authoritative siege/path
+  // check. This preserves candidate order and all RNG draws while avoiding a
+  // full-map reachable search on every scout step.
+  const moveOccupancy = cloneMoveOccupancy(occupied as Set<string>);
 
   const positive: { q: number; r: number; gain: number }[] = [];
   const zero: { q: number; r: number }[] = [];
 
-  for (const key of reachable) {
-    const parts = key.split(',');
-    if (parts.length !== 2) continue;
-    const q = Number(parts[0]);
-    const r = Number(parts[1]);
-    if (!Number.isFinite(q) || !Number.isFinite(r)) continue;
-
-    // computeReachable already supplies legal destinations. computePath can
-    // return exactly one hex only when that destination is an immediate
-    // neighbor; skip the costly full path search for all other candidates.
-    const dq = q - unit.q;
-    const dr = r - unit.r;
-    if (Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr)) !== 1) continue;
+  // Dijkstra inserts within-budget direct neighbors during its initial
+  // expansion; min-move-only neighbors are appended after its full search.
+  // Preserve that two-group insertion order, which also fixes RNG draw order.
+  const direct: { q: number; r: number; cost: number }[] = [];
+  for (const [dq, dr] of HEX_NEIGHBORS) {
+    const q = unit.q + dq;
+    const r = unit.r + dr;
+    const key = keyOf(q, r);
+    if (!(key in map.hexes)) continue;
+    const hex = map.hexes[key]!;
+    const cost = terrainMoveCost(hex);
+    if (cost === Infinity || occupied.has(key) || isPassThroughHex(moveOccupancy, q, r)) continue;
+    direct.push({ q, r, cost });
+  }
+  const orderedDirect = direct.filter((c) => c.cost <= unit.ruchLeft);
+  if (unit.ruchLeft >= 1) orderedDirect.push(...direct.filter((c) => c.cost > unit.ruchLeft));
+  for (const { q, r } of orderedDirect) {
     const path = computePath(unit, map, q, r, cloneMoveOccupancy(occupied as Set<string>));
     if (path.length !== 1) continue;
 

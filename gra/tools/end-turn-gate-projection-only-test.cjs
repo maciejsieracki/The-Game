@@ -142,8 +142,20 @@ for (const t of [1, 20]) {
   const mainSrc = fs.readFileSync(path.resolve(GRA_ROOT, 'src', 'main.ts'), 'utf8');
   ok(/prognozaPoPodatku: \(pkt: number\): number =>/.test(mainSrc) && /_nnsTaxStepDeltas\.push\(/.test(mainSrc),
     '(11a) main.ts: nnsGateForPlayer przekazuje prognozaPoPodatku (kroki 10% z projekcji previewCityEconomy) do decideEndTurnGate');
-  ok(/autoRaiseRationsForGrowth\(\{[\s\S]*?requireProductionSurplus: true,[\s\S]*?onlyAutoManaged: true,/.test(mainSrc),
-    '(11b) main.ts: projekcja odtwarza autoRaiseRationsForGrowth (parytet z tickiem, gracz)');
+  const projectionStockpileContract = (src) => {
+    const projection = /const allowStockpile = autoRationsStockpileOwners\.has\(ME\(\)\);[\s\S]*?autoBalanceRationsToSolvency\(\{[\s\S]*?requireFlowBalance: !allowStockpile,[\s\S]*?\}\);[\s\S]*?autoRaiseRationsForGrowth\(\{[\s\S]*?requireProductionSurplus: !allowStockpile,[\s\S]*?onlyAutoManaged: true,/.test(src);
+    const tick = /requireFlowBalance: isHuman\(ownerId\) && !autoRationsStockpileOwners\.has\(ownerId\),[\s\S]*?autoRaiseRationsForGrowth\(\{[\s\S]*?requireProductionSurplus: isHuman\(ownerId\) && !autoRationsStockpileOwners\.has\(ownerId\),/.test(src);
+    return projection && tick;
+  };
+  const stockpileCases = [false, true].map(allowStockpile => ({
+    projection: !allowStockpile,
+    tick: !allowStockpile,
+  }));
+  ok(projectionStockpileContract(mainSrc) && stockpileCases.every(c => c.projection === c.tick),
+    '(11b) projekcja i tick: requireProductionSurplus jest true bez magazynu, false z magazynem');
+  const mutatedStockpileMain = mainSrc.replace('requireProductionSurplus: !allowStockpile,', 'requireProductionSurplus: true,');
+  ok(mutatedStockpileMain !== mainSrc && !projectionStockpileContract(mutatedStockpileMain),
+    '(11b-mut) zmiana reguły magazynu w projekcji jest wykrywana');
   ok(/maxSafePoziomRacjiForCity\(\{\s*cityId: c\.id, ownerId: ME\(\), cities: playerCities,[\s\S]*?c\.poziomRacji = maxSafeProj; clampedProj = true;/.test(mainSrc),
     '(11c) main.ts: projekcja odtwarza clamp Q3 (maxSafePoziomRacjiForCity dla wszystkich miast gracza)');
   ok(/for \(const sv of savedAutoRacje\) \{ sv\.c\.poziomRacji = sv\.poziom; sv\.c\.procentRozwoj = sv\.procent; \}/.test(mainSrc),
