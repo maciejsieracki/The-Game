@@ -1,6 +1,6 @@
 'use strict';
 
-// F1025 #9: isolated regression against the current F1024 checkout.
+// F1038 #9: isolated regression against the checked-out source.
 // Uses only a synthetic four-unit fixture. It does not open a campaign save,
 // start the game, or claim to reproduce the historical private-save result.
 const assert = require('node:assert/strict');
@@ -10,9 +10,9 @@ const vm = require('node:vm');
 const ts = require('typescript');
 const cp = require('node:child_process');
 
-const REPO = path.resolve(__dirname, '../..');
+const REPO = process.env.HP_TEST_REPO || path.resolve(__dirname, '../..');
 const HISTORICAL = '0572dd5f35c7035dfd001544c323767c46f65689';
-const CURRENT = 'b0d913a563311c844318e72518103894f2538898';
+const CURRENT = git('rev-parse', 'HEAD');
 function git(...args) {
   return cp.execFileSync('git', ['-C', REPO, ...args], {
     encoding: 'utf8', maxBuffer: 128 * 1024 * 1024,
@@ -51,7 +51,7 @@ if (missingRefs.length) {
     'syncRuntimeUnitHpState', 'syncAllRuntimeUnitHpState', 'newGameParamsForLoad'];
   const hpFunctionHashes = hpFunctions.map(name => ({ name,
     historicalF1015: declHash(HISTORICAL, 'gra/src/main.ts', name),
-    currentF1024: declHash(CURRENT, 'gra/src/main.ts', name),
+    currentCheckout: declHash(CURRENT, 'gra/src/main.ts', name),
   }));
   const historicalCards = JSON.parse(source(HISTORICAL, 'gra/data/units.json'));
   const currentCards = JSON.parse(source(CURRENT, 'gra/data/units.json'));
@@ -62,8 +62,8 @@ if (missingRefs.length) {
   assert.deepEqual([...oldHp.keys()].sort(), [...newHp.keys()].sort(), 'same 75 card names');
   const hpDifferences = [...oldHp].filter(([name, hp]) => newHp.get(name) !== hp)
     .map(([name, oldValue]) => ({ name, historical: oldValue, current: newHp.get(name) }));
-  sourceComparison = { status: 'PASS_READ_ONLY_F1015_TO_F1024', functionHashes: hpFunctionHashes,
-    allSixFunctionBodiesIdentical: hpFunctionHashes.every(x => x.historicalF1015 === x.currentF1024),
+  sourceComparison = { status: 'PASS_READ_ONLY_F1015_TO_CURRENT_CHECKOUT', functionHashes: hpFunctionHashes,
+    allSixFunctionBodiesIdentical: hpFunctionHashes.every(x => x.historicalF1015 === x.currentCheckout),
     historicalCardCount: historicalCards.length, currentCardCount: currentCards.length,
     cardHpDifferences: hpDifferences };
 }
@@ -75,7 +75,7 @@ const pace = liveSource('gra/src/game/battle-length.ts');
 const save = liveSource('gra/src/game/save.ts');
 const liveCards = JSON.parse(liveSource('gra/data/units.json'));
 const sandbox = vm.createContext({ Math, Number, JSON, Object, Array, Map, Set,
-  SAVE_VERSION: 3, units: [], _gameSeed: 1, HUMAN_OWNER_PRIMARY: 0,
+  SAVE_VERSION: 3, units: [], _gameSeed: 1, HUMAN_OWNER_PRIMARY: 0, DEFAULT_WORLD_DENSITY: {},
   normFieldVal: (v, d) => Number.isFinite(Number(v)) ? Number(v) : d,
   unitDefFor: u => liveCards.find(c => c.Jednostka === u.typeId) || {},
   unitParametryBonusFrac: () => 0, veteranCombatBonusFrac: () => 0,
@@ -111,11 +111,12 @@ const synthetic = {
     { id: 'synthetic-1', typeId: 'Wojownik', hp: 3 },
     { id: 'synthetic-2', typeId: 'Wojownik', hp: 5 },
     { id: 'synthetic-3', typeId: 'Wojownik', hp: 7 },
-    { id: 'synthetic-4', typeId: 'Wojownik', hp: 9 },
+    { id: 'synthetic-4', typeId: 'Wojownik', hp: 0 },
   ],
 };
 const paces = [
-  { name: 'legacy-missing', field: undefined, multiplier: 1 },
+  { name: 'legacy-missing-pace', field: undefined, multiplier: 1 },
+  { name: 'legacy-missing-params', field: undefined, multiplier: 1 },
   { name: 'explicit-x1', field: 'krotka', multiplier: 1 },
   { name: 'explicit-x2', field: 'normalna', multiplier: 2 },
   { name: 'explicit-x4', field: 'dluga', multiplier: 4 },
@@ -123,12 +124,15 @@ const paces = [
 const tests = [];
 for (const p of paces) {
   const input = JSON.parse(JSON.stringify(synthetic));
+  if (p.name === 'legacy-missing-pace') delete input.meta.newGameParams.advanced.battleLengthPace;
+  if (p.name === 'legacy-missing-params') delete input.meta.newGameParams;
   if (p.field !== undefined) input.meta.newGameParams.advanced.battleLengthPace = p.field;
   const params = sandbox.newGameParamsForLoad(input);
   assert.equal(sandbox.battleLengthMultiplier(params.advanced?.battleLengthPace), p.multiplier);
   sandbox._menuAdvanced = params.advanced || {};
   sandbox.units = input.units.map(u => ({ ...u }));
   sandbox.syncAllRuntimeUnitHpState();
+  const originalUnits = input.units.map(u => ({ id: u.id, hp: u.hp }));
   const before = sandbox.units.map(u => ({ id: u.id, hp: u.hp, hpMax: u.hpMax }));
   const restored = sandbox.deserializeGame(sandbox.serializeGame({ ...input, units: sandbox.units }));
   sandbox._menuAdvanced = sandbox.newGameParamsForLoad(restored).advanced || {};
@@ -136,15 +140,18 @@ for (const p of paces) {
   sandbox.syncAllRuntimeUnitHpState();
   assert.equal(sandbox.units.length, 4);
   for (let i = 0; i < 4; i++) {
+    assert.equal(sandbox.units[i].hp, originalUnits[i].hp, `${p.name}: exact original HP survives serialize/deserialize`);
     assert.equal(sandbox.units[i].hp, before[i].hp, `${p.name}: current HP survives serialize/deserialize`);
     assert.equal(sandbox.units[i].hpMax, before[i].hpMax, `${p.name}: max HP is recomputed consistently`);
     assert.ok(sandbox.units[i].hp < sandbox.units[i].hpMax, `${p.name}: synthetic unit remains wounded`);
+    assert.ok(sandbox.units[i].hp >= 0, `${p.name}: HP remains nonnegative`);
   }
   tests.push({ pace: p.name, multiplier: p.multiplier, syntheticWoundedUnits: 4, status: 'PASS' });
 }
 const result = {
-  status: 'PASS_ISOLATED_SYNTHETIC_FIXTURE_ONLY',
-  commits: { historicalF1015: HISTORICAL, currentF1024: CURRENT },
+  status: missingRefs.length ? 'BLOCKED_REQUIRED_HISTORICAL_COMPARISON' : 'PASS_ISOLATED_SYNTHETIC_FIXTURE_ONLY',
+  syntheticFixtureStatus: 'PASS',
+  commits: { historicalF1015: HISTORICAL, currentCheckout: CURRENT },
   liveSourceCheckout: git('rev-parse', 'HEAD'),
   historicalEvidence: {
     reportStatus: 'PASS_ISOLATED_F1015_LEGACY_AND_EXPLICIT_PACE_COPIES',
@@ -159,5 +166,7 @@ const result = {
 if (!missingRefs.length) {
   assert.equal(result.sourceComparison.allSixFunctionBodiesIdentical, true);
   assert.deepEqual(result.sourceComparison.cardHpDifferences, []);
+} else if (process.env.HP_ALLOW_SYNTHETIC_ONLY !== '1') {
+  process.exitCode = 1;
 }
 console.log(JSON.stringify(result, null, 2));

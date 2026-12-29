@@ -5044,16 +5044,16 @@
     "Opis": "Super-jednostka — rzymscy weterani powołani ponownie do służby, przewyższający pozostałe jednostki wytrzymałością i morale. W bitwie najpierw rzuca wszystkie oszczepy (pila), potem walczy wręcz. Zasięg wręcz: 1; rzut: siła 6, 2 pociski; po wyczerpaniu pocisków walczy wręcz.",
     "Top3": [
       {
-        "tytul": "Najwyższe Health w partii",
-        "tekst": "55 punktów Health — najwyższa wartość spośród wszystkich 11 jednostek tej partii, bez remisu."
+        "tytul": "Rzymscy weterani",
+        "tekst": "Evocati mają 55 punktów zdrowia i 120 punktów morale bazowego."
       },
       {
-        "tytul": "Klasa Super (jedna z dziewięciu)",
-        "tekst": "Klasa Super; własne pole W zamian za jest puste, ale to ona jest celem specjalnej ścieżki zamiany — Wojownik tyrreński (partia wcześniejsza) ma pole Zastąp specjalnie ustawione właśnie na Evocati."
+        "tytul": "Wyjątkowa ścieżka rozwoju",
+        "tekst": "Wojownika tyrreńskiego można zastąpić oddziałem Evocati klasy Super."
       },
       {
-        "tytul": "Najwyższe Uderzenie",
-        "tekst": "Uderzenie 8 — najwyższa wartość w partii, bez remisu (drugie miejsce: 7, sześć jednostek)."
+        "tytul": "Od oszczepów do walki wręcz",
+        "tekst": "Po wyczerpaniu oszczepów Evocati walczą wręcz. Ich Uderzenie wynosi 8."
       }
     ]
   },
