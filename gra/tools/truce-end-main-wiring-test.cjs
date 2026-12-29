@@ -38,7 +38,7 @@ const MAIN_TXT = fs.readFileSync(MAIN, 'utf8');
 let CUR_FULL = MAIN_TXT; // main.ts po mutacjach „full” bieżącego przebiegu (używa kotwic źródłowych)
 
 const MAIN_FNS = [
-  'truceEndPorts', 'enqueueTruceEndOffer', 'truceEndWindowFor', 'settleTruceEndPrice',
+  'truceEndPorts', 'enqueueTruceEndOffer', 'truceEndWindowFor', 'truceEndSettlementInput', 'settleTruceEndPrice',
   'tickTruceExpiries', 'clearTruceEndOffer', 'truceEndToWar', 'allWiarygodnoscOwnerIds',
 ];
 
@@ -543,8 +543,8 @@ const MAIN_MUTS = [
   { id: 'm18', what: 'wpis „wojna wraca”: stałe id (brak dedupu per para)', old: 'const evId = `truce-war-${turn}-${diploPairKey(a, b)}`;', neu: 'const evId = `truce-war-${turn}`;' },
   { id: 'm19', what: 'wpis „wojna wraca” także dla pary AI↔AI', old: 'if (a === ME() || b === ME()) {', neu: 'if (true) {' },
   { id: 'm20', what: 'wpis „pokój” także dla pary AI↔AI', old: 'if (proposerId === ME() || responderId === ME()) {', neu: 'if (true) {' },
-  { id: 'm21', what: 'bilans: wyjątek gracza tylko dla odbiorcy (płatnik pominięty)', old: 'balanceOk: plan => isHuman(payerId) || isHuman(payeeId)', neu: 'balanceOk: plan => false || isHuman(payeeId)' },
-  { id: 'm22', what: 'bilans: wyjątek gracza tylko dla płatnika (odbiorca pominięty)', old: 'balanceOk: plan => isHuman(payerId) || isHuman(payeeId)', neu: 'balanceOk: plan => isHuman(payerId) || false' },
+  { id: 'm21', what: 'bilans: wyjątek gracza tylko dla odbiorcy (płatnik pominięty)', old: 'balanceOk: (plan: ReturnType<typeof peacePlanWithTail>) => isHuman(payerId) || isHuman(payeeId)', neu: 'balanceOk: (plan: ReturnType<typeof peacePlanWithTail>) => false || isHuman(payeeId)' },
+  { id: 'm22', what: 'bilans: wyjątek gracza tylko dla płatnika (odbiorca pominięty)', old: 'balanceOk: (plan: ReturnType<typeof peacePlanWithTail>) => isHuman(payerId) || isHuman(payeeId)', neu: 'balanceOk: (plan: ReturnType<typeof peacePlanWithTail>) => isHuman(payerId) || false' },
   { id: 'm23', what: 'port truceEndToWar: ciało wycięte', old: 'truceEndToWarCore(truceEndPorts(), a, b);', neu: 'void 0;' },
   { id: 'm24', what: 'port clearTruceEndOffer: ciało wycięte', old: 'clearTruceEndOfferCore(truceEndPorts(), a, b);', neu: 'void 0;' },
   { id: 'm25', what: 'tick: ciało wycięte (brak obsługi par)', old: 'truceEndTickPair(ports, ids[i]!, ids[j]!, turn);', neu: 'void 0;' },

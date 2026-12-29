@@ -131,7 +131,21 @@ export interface DiploPairMeta {
    * R-WEB-DIPLO-TRUCE-IMPL-Q1 (B): oferta pokoju stałego po wygaśnięciu rozejmu, czekająca
    * na odpowiedź adresata. Zgoda → pokój; odmowa lub timeout (kolejna tura) → wojna.
    */
-  truceEndOffer?: { turn: number; fromOwnerId: number; toOwnerId: number; inboxId?: string };
+  truceEndOffer?: {
+    turn: number;
+    fromOwnerId: number;
+    toOwnerId: number;
+    inboxId?: string;
+    /** Typed visible price terms; absent on legacy saves, which must be shown again before payment. */
+    termsPayerId?: number;
+    termsCurrency?: 'surowce' | 'miasto';
+    termsAmount?: number;
+    termsRevision?: number;
+    /** City IDs shown in the modal for a city payment; absent on legacy offers. */
+    termsCityIds?: string[];
+    /** False means the current terms were shown but no complete plan was available to accept. */
+    termsAvailable?: boolean;
+  };
   /**
    * R-WEB-DIPLO-TRUCE-END-PEACE-PRICE-2-Q1 (r2): tura końca rozejmu tej pary (rozejm wygasł → oferta
    * albo powrót do wojny). Okno „po rozejmie” = ta tura + JEDNA kolejna (truceEndWindowOpen). Gracz

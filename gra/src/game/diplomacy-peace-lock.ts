@@ -381,7 +381,14 @@ export function truceEndTickPair(ports: TruceEndPorts, a: number, b: number, tur
     const inboxId = ports.enqueueOffer(ai, reason);
     ports.setMeta(a, b, {
       ...ports.getMeta(a, b),
-      truceEndOffer: { turn, fromOwnerId: ai, toOwnerId: human, inboxId },
+      truceEndOffer: {
+        turn, fromOwnerId: ai, toOwnerId: human, inboxId,
+        termsPayerId: rule?.payerId,
+        termsCurrency: rule?.currency,
+        termsAmount: quote == null ? undefined : Math.round(quote),
+        termsRevision: 1,
+        termsAvailable: true,
+      },
     });
     return;
   }

@@ -1859,7 +1859,7 @@ import {
   truceEndWindowOpen,
   type TruceEndPorts,
 } from './game/diplomacy-peace-lock';
-import { executeTruceEndSettlement, truceEndDuePn, type TruceEndPayCurrency } from './game/diplomacy-truce-end-price';
+import { executeTruceEndSettlement, pickTruceEndSettlementPlan, truceEndDuePn, truceEndOfferReason, type TruceEndPayCurrency } from './game/diplomacy-truce-end-price';
 import {
   computeIncomingPlayerAcceptNetPw,
   computePlayerAcceptanceSides,
@@ -10866,6 +10866,8 @@ async function boot(): Promise<void> {
 
     /** Pełny reset UI / flag przed wczytaniem innej gry (nie czyści mapy — to robi rebuild). */
     function prepareSessionForLoad(): void {
+      pendingDiplomacyModalTokens.clear();
+      hideDiplomacyPendingModal();
       resetNeighborTenureSession(); // R-WEB-DIPLO-HARDER A1: licznik sąsiedztwa nie przechodzi między grami/wczytaniami
       resetZeroTrustSession(); // R-WEB-DIPLO-ZERO-TRUST: licznik zerowego zaufania nie przechodzi między grami; przy wczytaniu odtwarzany z meta.zeroTrustCounters (restoreGameFromSave)
       resetStuckInteractiveState();
@@ -16822,6 +16824,9 @@ async function boot(): Promise<void> {
       zaplataPerTura?: number;
       resTurns?: number;
     }> = [];
+    // Runtime-only tokens bind visible modal callbacks to one concrete opening, even when a loaded save reuses an ID.
+    const pendingDiplomacyModalTokens = new Map<string, number>();
+    let pendingDiplomacyModalTokenSeq = 0;
     const allianceWarCallHistory: Array<{ id: string; warId: string; allyId: number; targetId: number; outcome: 'joined' | 'refused' | 'expired' }> = [];
     const allianceConflictChoiceInProgress = new Set<string>();
     const allianceConflictChooserOpen = new Set<string>();
@@ -24429,10 +24434,12 @@ async function boot(): Promise<void> {
     // dispatchu, po pełnym Read: pętla operuje WYŁĄCZNIE na pendingDiplomacyInbox, oferty
     // DO aktywnego fotela — targetId:'0' string niżej to pole ProposalPayload/AIDiplomacyCommand,
     // NIE ten sam hardkod ownerId, zostaje bez zmian). Behawioralny no-op (dziś ME() === 0).
-    function resolvePendingDiplomacy(id: string, accept: boolean): void {
+    function resolvePendingDiplomacy(id: string, accept: boolean, expectedTruceTermsRevision?: number, modalToken?: number): void {
       const idx = pendingDiplomacyInbox.findIndex(p => p.id === id);
       if (idx < 0) return;
       const p = pendingDiplomacyInbox[idx]!;
+      if (modalToken == null || pendingDiplomacyModalTokens.get(id) !== modalToken) return;
+      pendingDiplomacyModalTokens.delete(id);
       // A paid truce-end response is bound to the exact inbox row recorded on its pair.
       // Keep metadata-matched IDs valid even if an older producer used a different prefix.
       const isTruceEndInboxId = id.startsWith('diplo-truce-end-');
@@ -24454,6 +24461,71 @@ async function boot(): Promise<void> {
         refreshD1bHud();
         if (isDiplomacyPanelOpen()) updateDiplomacyPanel();
         return;
+      }
+      if (isBoundTruceEndInbox && truceOffer != null) {
+        // A visible callback can answer only the terms revision it rendered.
+        if (expectedTruceTermsRevision !== truceOffer.termsRevision) return;
+        if (accept) {
+          const currentRule = truceEndPriceFor(truceEndPorts(), ME(), p.ownerId);
+          const currentQuote = currentRule == null
+            ? null
+            : truceEndDuePn(aiAiPeacePriceFor(currentRule.payeeId, currentRule.payerId, 'pokoj').requiredPn);
+          const currentPick = currentRule == null
+            ? null
+            : previewTruceEndSettlement(currentRule.payerId, currentRule.payeeId, currentRule.currency);
+          const visibleCurrency = currentPick?.currency ?? currentRule?.currency ?? truceOffer.termsCurrency ?? 'surowce';
+          const visibleAmount = currentQuote == null ? (truceOffer.termsAmount ?? 0) : Math.round(currentQuote);
+          const visiblePayerId = currentRule?.payerId ?? truceOffer.termsPayerId;
+          const cityIds = currentPick?.cityIds ?? [];
+          const cityTermsMatch = visibleCurrency !== 'miasto'
+            ? cityIds.length === 0
+            : Array.isArray(truceOffer.termsCityIds)
+              && truceOffer.termsCityIds.length === cityIds.length
+              && truceOffer.termsCityIds.every((cityId, i) => cityId === cityIds[i]);
+          const termsMatch = visiblePayerId === truceOffer.termsPayerId
+            && truceOffer.termsCurrency === visibleCurrency
+            && truceOffer.termsAmount === visibleAmount
+            && truceOffer.termsAvailable === (currentPick != null)
+            && Number.isSafeInteger(truceOffer.termsRevision)
+            && cityTermsMatch;
+          if (!termsMatch) {
+            const nextRevision = (Number.isSafeInteger(truceOffer.termsRevision) ? truceOffer.termsRevision! : 0) + 1;
+            const cityNames = cityIds
+              .map(cityId => cities.find(city => city.id === cityId)?.name)
+              .filter((name): name is string => !!name);
+            const baseReason = visiblePayerId == null
+              ? 'Rozejm wygasł — bieżące warunki ceny pokoju są niedostępne.'
+              : truceEndOfferReason({ payerId: visiblePayerId, payeeId: currentRule?.payeeId ?? p.ownerId, currency: visibleCurrency, band: currentRule?.band ?? 'within' }, isHuman(visiblePayerId), visibleAmount);
+            const reason = currentPick == null
+              ? `${baseReason} — Brak pełnego planu płatności. Przyjęcie teraz nie przeniesie zasobów ani nie zawrze pokoju.`
+              : visibleCurrency === 'miasto' && cityNames.length > 0
+                ? `${baseReason} — Miasto: ${cityNames.join(', ')}`
+                : baseReason;
+            setDiploPairMeta(ME(), p.ownerId, {
+              ...getDiploPairMeta(ME(), p.ownerId),
+              truceEndOffer: {
+                ...truceOffer,
+                termsPayerId: visiblePayerId,
+                termsCurrency: visibleCurrency,
+                termsAmount: visibleAmount,
+                termsRevision: nextRevision,
+                termsCityIds: [...cityIds],
+                termsAvailable: currentPick != null,
+              },
+            });
+            p.reason = reason;
+            refreshD1bHud();
+            if (isDiplomacyPanelOpen()) updateDiplomacyPanel();
+            openDiplomacyPendingById(id);
+            return;
+          }
+          // A confirmed but currently unpayable offer remains pending. Only explicit refusal or the
+          // normal expiry path can return to war; an acceptance click alone never does so.
+          if (currentPick == null) {
+            openDiplomacyPendingById(id);
+            return;
+          }
+        }
       }
       if (p.allianceConflict) {
         openAllianceConflictChooserForPending(id);
@@ -24560,6 +24632,14 @@ async function boot(): Promise<void> {
         });
         return;
       }
+      const truceOffer = p.cmdType === 'zaproponuj_pokoj'
+        ? getDiploPairMeta(ME(), p.ownerId).truceEndOffer
+        : null;
+      const truceTermsRevision = truceOffer?.termsRevision;
+      // The modal is single-instance: opening any new row invalidates detached callbacks from the prior one.
+      pendingDiplomacyModalTokens.clear();
+      const modalToken = ++pendingDiplomacyModalTokenSeq;
+      pendingDiplomacyModalTokens.set(id, modalToken);
       showDiplomacyPendingModal(
         {
           id: p.id,
@@ -24567,8 +24647,8 @@ async function boot(): Promise<void> {
           title: p.civName + ': ' + diploPendingTitle(p.cmdType),
           detail: p.reason || diploPendingTitle(p.cmdType),
         },
-        () => resolvePendingDiplomacy(p.id, true),
-        () => resolvePendingDiplomacy(p.id, false),
+        () => resolvePendingDiplomacy(p.id, true, truceTermsRevision, modalToken),
+        () => resolvePendingDiplomacy(p.id, false, truceTermsRevision, modalToken),
         {
           hasNext: hasNextOpenDiploProposal(p.ownerId, id),
           onNext: () => openNextOpenDiploProposal(p.ownerId),
@@ -43243,16 +43323,12 @@ async function boot(): Promise<void> {
      * surowce = ogon (złoto → brąz → żelazo → rudy) bez miast; miasto = wyłącznie miasta płatnika (bez ogona).
      * Przelew tylko gdy plan pokrywa cenę w całości; inaczej false (bez przelewu) i pokoju nie ma.
      */
-    function settleTruceEndPrice(payerId: number, payeeId: number, currency: TruceEndPayCurrency): boolean {
+    function truceEndSettlementInput(payerId: number, payeeId: number, currency: TruceEndPayCurrency) {
       // R-WEB-DIPLO-TRUCE-END-PRICE-3-Q1 (10B): cena 0 → symboliczna opłata (truceEndDuePn), nie wojna.
       const price0 = aiAiPeacePriceFor(payeeId, payerId, 'pokoj');
       const price = { ...price0, requiredPn: truceEndDuePn(price0.requiredPn) };
       const cityAssets = aiPeacePaymentAssets(payerId, payeeId, new Set<string>()).filter(a => a.kind === 'miasto');
-      // Wybór planu (cena > 0, plan pełny, bilans PW, wariant zastępczy surowcami przy braku cedowalnego miasta)
-      // — czysta funkcja pickTruceEndSettlementPlan (testowana w truce-end-peace-price-test.cjs).
-      // R-WEB-DIPLO-TRUCE-END-PEACE-PRICE-2-Q1 (pkt 2): wybór + przelew przez executeTruceEndSettlement
-      // (przelew wołany dokładnie raz, tylko gdy plan ma pozycje; test: truce-end-settle-exec-test.cjs).
-      const pick = executeTruceEndSettlement({
+      const input = {
         requiredPn: price.requiredPn,
         currency,
         planCity: () => peacePlanWithTail({
@@ -43265,9 +43341,27 @@ async function boot(): Promise<void> {
         }),
         // Reguła właściciela 2026-11-09 (pokojAiAi.minBilansPW): pokój AI↔AI nie wchodzi przy ujemnym bilansie
         // PW którejkolwiek strony po zapłacie. Wyjątek gracza (pokój zawsze do przyjęcia) — tylko gdy para jest AI↔AI.
-        balanceOk: plan => isHuman(payerId) || isHuman(payeeId)
+        balanceOk: (plan: ReturnType<typeof peacePlanWithTail>) => isHuman(payerId) || isHuman(payeeId)
           || isAiAiPeaceBalanceAllowed(price.balanceFor(plan.coveredPn), price.loserBalanceFor?.(plan.coveredPn)),
-      }, payerId, payeeId, (plan, payer, payee) => {
+      };
+      return { price, input };
+    }
+
+    function previewTruceEndSettlement(payerId: number, payeeId: number, currency: TruceEndPayCurrency) {
+      const { price, input } = truceEndSettlementInput(payerId, payeeId, currency);
+      const pick = pickTruceEndSettlementPlan(input);
+      if (pick == null) return null;
+      const cityIds = pick.currency === 'miasto'
+        ? pick.plan.items.filter(item => item.kind === 'miasto').map(item => String(item.id))
+        : [];
+      return { currency: pick.currency, amount: Math.round(price.requiredPn), cityIds };
+    }
+
+    function settleTruceEndPrice(payerId: number, payeeId: number, currency: TruceEndPayCurrency): boolean {
+      // Wybór planu (cena > 0, plan pełny, bilans PW, wariant zastępczy surowcami przy braku cedowalnego miasta)
+      // — ta sama czysta funkcja co w previewTruceEndSettlement; transfer pozostaje pojedynczy i fail-closed.
+      const { input } = truceEndSettlementInput(payerId, payeeId, currency);
+      const pick = executeTruceEndSettlement(input, payerId, payeeId, (plan, payer, payee) => {
         const basket: BasketItem[] = plan.items.map(i => ({
           typ: i.kind,
           id: i.id,

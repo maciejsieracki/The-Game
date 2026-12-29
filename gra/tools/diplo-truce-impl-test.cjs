@@ -369,7 +369,7 @@ function makeWorld() {
   check('B-r5/PRICE: truceEndPriceFor liczy siłę (getArmyM) przez regułę ceny, nie Zaufanie',
     /truceEndPriceRule\(\{[\s\S]*?armyA: ports\.getArmyM\(a\)/.test(lockSrc) && !/getZaufanie/.test(lockSrc));
   check('B: DiploPairMeta ma pola truceInitiatorId / truceEndOffer.inboxId',
-    /truceInitiatorId\?: number/.test(engineSrc) && /truceEndOffer\?:[^\n]*inboxId\?: string/.test(engineSrc));
+    /truceInitiatorId\?: number/.test(engineSrc) && /truceEndOffer\?: \{[\s\S]*?inboxId\?: string/.test(engineSrc));
 
   // (E) AI wybiera tryb w decideAIDiplomacy — wejście: ułamek t/T, willingnessPeace ze stance, Zaufanie, słabość rw
   const eStart = aiSrc.indexOf('const peaceKindAi = aiTruceOrPeaceMode({');

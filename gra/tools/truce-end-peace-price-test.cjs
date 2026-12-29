@@ -342,9 +342,9 @@ function expiringPair(w, a, b, initiator) {
     /function aiAiPeacePriceFor\(/.test(main) && /price: \(winner, loser, kind\) => aiAiPeacePriceFor\(winner, loser, kind\)/.test(main)
     && /const price0 = aiAiPeacePriceFor\(payeeId, payerId, 'pokoj'\);/.test(main) && /requiredPn: truceEndDuePn\(price0\.requiredPn\)/.test(main));
   check('wiring: płatność po rozejmie AI↔AI sprawdza nieujemny bilans PW (pokojAiAi.minBilansPW), gracz wyłączony',
-    /balanceOk: plan => isHuman\(payerId\) \|\| isHuman\(payeeId\)\s*\|\|\s*isAiAiPeaceBalanceAllowed\(price\.balanceFor\(plan\.coveredPn\), price\.loserBalanceFor\?\.\(plan\.coveredPn\)\)/.test(main));
+    /balanceOk: \(plan: ReturnType<typeof peacePlanWithTail>\) => isHuman\(payerId\) \|\| isHuman\(payeeId\)\s*\|\|\s*isAiAiPeaceBalanceAllowed\(price\.balanceFor\(plan\.coveredPn\), price\.loserBalanceFor\?\.\(plan\.coveredPn\)\)/.test(main));
   check('wiring: settleTruceEndPrice wybiera i płaci przez executeTruceEndSettlement (cena >0, pełny plan, fallback)',
-    /executeTruceEndSettlement\(\{/.test(main) && /return pick != null;/.test(main) && !/pickTruceEndSettlementPlan\(\{/.test(main));
+    /function truceEndSettlementInput\([\s\S]*?balanceOk: \(plan:[\s\S]*?isAiAiPeaceBalanceAllowed\(price\.balanceFor\(plan\.coveredPn\), price\.loserBalanceFor\?\.\(plan\.coveredPn\)\)/.test(main) && /function settleTruceEndPrice\([\s\S]*?const \{ input \} = truceEndSettlementInput\(payerId, payeeId, currency\);[\s\S]*?executeTruceEndSettlement\(input,/.test(main));
   check('wiring: cena 0 w truceEndTickPair = symboliczna opłata (truceEndDuePn), brak ceny = wojna',
     /truceEndDuePn\(ports\.quotePn\(rule\.payerId, rule\.payeeId\)\)/.test(lock)
     && /if \(rule != null && quote != null && !\(quote > 0\)\)\s*\{\s*truceEndToWarCore\(ports, a, b\);\s*return;/.test(lock));
