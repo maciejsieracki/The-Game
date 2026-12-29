@@ -233,6 +233,14 @@ export function peaceFinalizeTrustEvent(truceTurns: number | null | undefined): 
 // ścieżki wygaśnięcia, timeoutu, zgody i odmowy wykonują TEN SAM kod.
 // ---------------------------------------------------------------------------
 
+/** Remove only pending legacy truce-end peace rows. Legacy offer reason text is the durable discriminator. */
+export function removeLegacyTruceEndOfferRows<T extends { ownerId: number; cmdType: string; reason: string }>(rows: T[], ownerId: number): void {
+  for (let k = rows.length - 1; k >= 0; k--) {
+    const row = rows[k]!;
+    if (row.ownerId === ownerId && row.cmdType === 'zaproponuj_pokoj' && /Rozejm wygasł/.test(row.reason)) rows.splice(k, 1);
+  }
+}
+
 export interface TruceEndPorts {
   getMeta(a: number, b: number): DiploPairMeta;
   setMeta(a: number, b: number, meta: DiploPairMeta): void;
@@ -245,6 +253,8 @@ export interface TruceEndPorts {
   /** Wpis oferty w skrzynce gracza (bez deduplikacji); zwraca id wpisu. */
   enqueueOffer(ownerId: number, reason: string): string;
   removeOffer(inboxId: string): void;
+  /** Removes the uniquely marked legacy truce-end peace row when old saves lack inboxId. */
+  removeLegacyOffer?(ownerId: number): void;
   /** Zgoda = pokój stały (finalizePeaceTreatyBetween bez truceTurns). */
   finalizePeace(proposerId: number, responderId: number): void;
   /**
@@ -262,6 +272,7 @@ export function clearTruceEndOfferCore(ports: TruceEndPorts, a: number, b: numbe
   const offer = meta.truceEndOffer;
   if (offer == null) return;
   if (offer.inboxId) ports.removeOffer(offer.inboxId);
+  else ports.removeLegacyOffer?.(offer.fromOwnerId);
   ports.setMeta(a, b, { ...ports.getMeta(a, b), truceEndOffer: undefined });
 }
 

@@ -1853,6 +1853,7 @@ import {
   truceEndTickPair,
   truceEndToWarCore,
   clearTruceEndOfferCore,
+  removeLegacyTruceEndOfferRows,
   truceEndAcceptCore,
   truceEndPriceFor,
   truceEndWindowOpen,
@@ -13810,6 +13811,10 @@ async function boot(): Promise<void> {
           const k = pendingDiplomacyInbox.findIndex(p => p.id === inboxId);
           if (k >= 0) pendingDiplomacyInbox.splice(k, 1);
         },
+        removeLegacyOffer: ownerId => {
+          // Old saves lack inboxId; preserve unrelated peace rows from the same owner.
+          removeLegacyTruceEndOfferRows(pendingDiplomacyInbox, ownerId);
+        },
         settlePeacePrice: (payerId, payeeId, currency) => settleTruceEndPrice(payerId, payeeId, currency),
         quotePn: (payerId, payeeId) => aiAiPeacePriceFor(payeeId, payerId, 'pokoj').requiredPn,
         finalizePeace: (proposerId, responderId) => {
@@ -24428,6 +24433,28 @@ async function boot(): Promise<void> {
       const idx = pendingDiplomacyInbox.findIndex(p => p.id === id);
       if (idx < 0) return;
       const p = pendingDiplomacyInbox[idx]!;
+      // A paid truce-end response is bound to the exact inbox row recorded on its pair.
+      // Keep metadata-matched IDs valid even if an older producer used a different prefix.
+      const isTruceEndInboxId = id.startsWith('diplo-truce-end-');
+      const truceOffer = p.cmdType === 'zaproponuj_pokoj'
+        ? getDiploPairMeta(ME(), p.ownerId).truceEndOffer
+        : null;
+      const isBoundTruceEndInbox = truceOffer?.inboxId === id;
+      if (isTruceEndInboxId && !isBoundTruceEndInbox) {
+        // Orphaned truce rows (including legacy saves with no inboxId) must not become free peace.
+        pendingDiplomacyInbox.splice(idx, 1);
+        refreshD1bHud();
+        if (isDiplomacyPanelOpen()) updateDiplomacyPanel();
+        return;
+      }
+      if (truceOffer != null && !isBoundTruceEndInbox) {
+        // Ambiguous ordinary peace rows cannot consume or refuse the active paid truce offer.
+        // Remove the row so it cannot become free peace after the truce metadata expires.
+        pendingDiplomacyInbox.splice(idx, 1);
+        refreshD1bHud();
+        if (isDiplomacyPanelOpen()) updateDiplomacyPanel();
+        return;
+      }
       if (p.allianceConflict) {
         openAllianceConflictChooserForPending(id);
         return;
