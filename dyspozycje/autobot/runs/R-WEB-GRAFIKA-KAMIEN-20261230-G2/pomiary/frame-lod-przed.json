@@ -1,0 +1,23 @@
+[
+ {
+  "tokens": 40,
+  "medianMs": 45.8,
+  "p90Ms": 60.2,
+  "calls": 630,
+  "triangles": 45140
+ },
+ {
+  "tokens": 40,
+  "medianMs": 40.1,
+  "p90Ms": 51.8,
+  "calls": 630,
+  "triangles": 45140
+ },
+ {
+  "tokens": 40,
+  "medianMs": 38.9,
+  "p90Ms": 56.3,
+  "calls": 630,
+  "triangles": 45140
+ }
+]

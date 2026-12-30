@@ -1,0 +1,141 @@
+{
+ "confirm": {
+  "Łucznik egipski": {
+   "cat": "lucznik",
+   "viaGame": {
+    "meshes": 354,
+    "tris": 28964,
+    "verts": 24043
+   },
+   "direct": {
+    "meshes": 354,
+    "tris": 28964,
+    "verts": 24043
+   },
+   "sameBbox": true
+  },
+  "Łucznik sumeryjski": {
+   "cat": "lucznik",
+   "viaGame": {
+    "meshes": 303,
+    "tris": 24604,
+    "verts": 19632
+   },
+   "direct": {
+    "meshes": 303,
+    "tris": 24604,
+    "verts": 19632
+   },
+   "sameBbox": true
+  },
+  "Rydwan (woły)": {
+   "cat": "rydwan",
+   "viaGame": {
+    "meshes": 435,
+    "tris": 29946,
+    "verts": 24668
+   },
+   "direct": {
+    "meshes": 435,
+    "tris": 29946,
+    "verts": 24668
+   },
+   "sameBbox": true
+  }
+ },
+ "units": {
+  "Łucznik egipski": {
+   "cat": "lucznik",
+   "raw": {
+    "meshes": 354,
+    "tris": 28964,
+    "verts": 24043
+   },
+   "merged": {
+    "meshes": 3,
+    "tris": 28964,
+    "verts": 24043
+   },
+   "bbox": {
+    "min": [
+     -0.15,
+     0,
+     -0.157
+    ],
+    "max": [
+     0.292,
+     0.731,
+     0.227
+    ]
+   },
+   "buildMs": 6.41,
+   "frame": {
+    "ms": 161.1,
+    "calls": 120,
+    "tris": 1158560
+   }
+  },
+  "Łucznik sumeryjski": {
+   "cat": "lucznik",
+   "raw": {
+    "meshes": 303,
+    "tris": 24604,
+    "verts": 19632
+   },
+   "merged": {
+    "meshes": 3,
+    "tris": 24604,
+    "verts": 19632
+   },
+   "bbox": {
+    "min": [
+     -0.15,
+     0,
+     -0.16
+    ],
+    "max": [
+     0.308,
+     0.62,
+     0.221
+    ]
+   },
+   "buildMs": 3.73,
+   "frame": {
+    "ms": 152.5,
+    "calls": 120,
+    "tris": 984160
+   }
+  },
+  "Rydwan (woły)": {
+   "cat": "rydwan",
+   "raw": {
+    "meshes": 435,
+    "tris": 29946,
+    "verts": 24668
+   },
+   "merged": {
+    "meshes": 4,
+    "tris": 29946,
+    "verts": 24668
+   },
+   "bbox": {
+    "min": [
+     -0.217,
+     0,
+     -0.413
+    ],
+    "max": [
+     0.217,
+     0.746,
+     0.484
+    ]
+   },
+   "buildMs": 6.44,
+   "frame": {
+    "ms": 213.6,
+    "calls": 160,
+    "tris": 1197840
+   }
+  }
+ }
+}

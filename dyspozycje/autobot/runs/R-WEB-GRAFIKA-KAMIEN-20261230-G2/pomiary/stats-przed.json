@@ -1,0 +1,98 @@
+{
+ "chaska": {
+  "rawMeshes": 100,
+  "rawTris": 1308,
+  "directTris": 1308,
+  "mergedMeshes": 19,
+  "mergedTris": 1308,
+  "mats": 19,
+  "bbox": {
+   "x": [
+    -0.198,
+    0.164
+   ],
+   "y": [
+    0.001,
+    0.852
+   ],
+   "z": [
+    -0.113,
+    0.189
+   ]
+  },
+  "maxR": 0.247,
+  "tokenMs": 2.05
+ },
+ "estolica": {
+  "rawMeshes": 85,
+  "rawTris": 1112,
+  "directTris": 1112,
+  "mergedMeshes": 18,
+  "mergedTris": 1112,
+  "mats": 18,
+  "bbox": {
+   "x": [
+    -0.15,
+    0.149
+   ],
+   "y": [
+    0.001,
+    0.917
+   ],
+   "z": [
+    -0.125,
+    0.407
+   ]
+  },
+  "maxR": 0.425,
+  "tokenMs": 1.21
+ },
+ "zulu": {
+  "rawMeshes": 86,
+  "rawTris": 1342,
+  "directTris": 1342,
+  "mergedMeshes": 17,
+  "mergedTris": 1342,
+  "mats": 16,
+  "bbox": {
+   "x": [
+    -0.211,
+    0.3
+   ],
+   "y": [
+    0,
+    0.738
+   ],
+   "z": [
+    -0.141,
+    0.283
+   ]
+  },
+  "maxR": 0.313,
+  "tokenMs": 1.14
+ },
+ "taran": {
+  "rawMeshes": 85,
+  "rawTris": 1244,
+  "directTris": 1244,
+  "mergedMeshes": 14,
+  "mergedTris": 1244,
+  "mats": 14,
+  "bbox": {
+   "x": [
+    -0.175,
+    0.175
+   ],
+   "y": [
+    0,
+    0.61
+   ],
+   "z": [
+    -0.223,
+    0.339
+   ]
+  },
+  "maxR": 0.34,
+  "tokenMs": 0.83
+ }
+}

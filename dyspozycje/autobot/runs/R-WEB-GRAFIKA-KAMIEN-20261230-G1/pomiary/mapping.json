@@ -1,0 +1,26 @@
+[
+ {
+  "name": "Wojownik",
+  "cat": "miecznik",
+  "epoka": "Kamień",
+  "model": "kamien-wojownik"
+ },
+ {
+  "name": "Oszczepnik",
+  "cat": "oszczepnik",
+  "epoka": "Kamień",
+  "model": "kamien-oszczepnik"
+ },
+ {
+  "name": "Łucznik",
+  "cat": "lucznik",
+  "epoka": "Kamień",
+  "model": "kamien-lucznik"
+ },
+ {
+  "name": "Zwiadowca",
+  "cat": "zwiadowca",
+  "epoka": "Kamień",
+  "model": "kamien-zwiadowca"
+ }
+]

@@ -1,0 +1,141 @@
+{
+ "confirm": {
+  "Łucznik egipski": {
+   "cat": "lucznik",
+   "viaGame": {
+    "meshes": 86,
+    "tris": 1032,
+    "verts": 2064
+   },
+   "direct": {
+    "meshes": 86,
+    "tris": 1032,
+    "verts": 2064
+   },
+   "sameBbox": true
+  },
+  "Łucznik sumeryjski": {
+   "cat": "lucznik",
+   "viaGame": {
+    "meshes": 95,
+    "tris": 1136,
+    "verts": 2275
+   },
+   "direct": {
+    "meshes": 95,
+    "tris": 1136,
+    "verts": 2275
+   },
+   "sameBbox": true
+  },
+  "Rydwan (woły)": {
+   "cat": "rydwan",
+   "viaGame": {
+    "meshes": 108,
+    "tris": 1496,
+    "verts": 2746
+   },
+   "direct": {
+    "meshes": 108,
+    "tris": 1496,
+    "verts": 2746
+   },
+   "sameBbox": true
+  }
+ },
+ "units": {
+  "Łucznik egipski": {
+   "cat": "lucznik",
+   "raw": {
+    "meshes": 86,
+    "tris": 1032,
+    "verts": 2064
+   },
+   "merged": {
+    "meshes": 20,
+    "tris": 1032,
+    "verts": 2064
+   },
+   "bbox": {
+    "min": [
+     -0.158,
+     0,
+     -0.133
+    ],
+    "max": [
+     0.158,
+     0.744,
+     0.275
+    ]
+   },
+   "buildMs": 2.14,
+   "frame": {
+    "ms": 21.3,
+    "calls": 800,
+    "tris": 41280
+   }
+  },
+  "Łucznik sumeryjski": {
+   "cat": "lucznik",
+   "raw": {
+    "meshes": 95,
+    "tris": 1136,
+    "verts": 2275
+   },
+   "merged": {
+    "meshes": 18,
+    "tris": 1136,
+    "verts": 2275
+   },
+   "bbox": {
+    "min": [
+     -0.15,
+     0,
+     -0.133
+    ],
+    "max": [
+     0.155,
+     0.69,
+     0.275
+    ]
+   },
+   "buildMs": 1.74,
+   "frame": {
+    "ms": 26.5,
+    "calls": 720,
+    "tris": 45440
+   }
+  },
+  "Rydwan (woły)": {
+   "cat": "rydwan",
+   "raw": {
+    "meshes": 108,
+    "tris": 1496,
+    "verts": 2746
+   },
+   "merged": {
+    "meshes": 18,
+    "tris": 1496,
+    "verts": 2746
+   },
+   "bbox": {
+    "min": [
+     -0.189,
+     0,
+     -0.264
+    ],
+    "max": [
+     0.189,
+     0.782,
+     0.465
+    ]
+   },
+   "buildMs": 2.19,
+   "frame": {
+    "ms": 30.1,
+    "calls": 720,
+    "tris": 59840
+   }
+  }
+ }
+}

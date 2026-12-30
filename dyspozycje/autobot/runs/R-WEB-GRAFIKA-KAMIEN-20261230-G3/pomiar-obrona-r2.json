@@ -1,0 +1,380 @@
+{
+ "base": {
+  "info": {
+   "Łucznik egipski": {
+    "raw": {
+     "meshes": 86,
+     "tris": 1032,
+     "verts": 2064
+    },
+    "bbox": {
+     "min": [
+      -0.158,
+      0,
+      -0.133
+     ],
+     "max": [
+      0.158,
+      0.744,
+      0.275
+     ]
+    },
+    "lodTables": 0,
+    "lodParts": 0,
+    "sharedGeo": 86,
+    "perTokenGeos": 0,
+    "mats": 20,
+    "geoKB": 71
+   },
+   "Łucznik sumeryjski": {
+    "raw": {
+     "meshes": 95,
+     "tris": 1136,
+     "verts": 2275
+    },
+    "bbox": {
+     "min": [
+      -0.15,
+      0,
+      -0.133
+     ],
+     "max": [
+      0.155,
+      0.69,
+      0.275
+     ]
+    },
+    "lodTables": 0,
+    "lodParts": 0,
+    "sharedGeo": 95,
+    "perTokenGeos": 0,
+    "mats": 18,
+    "geoKB": 78
+   },
+   "Rydwan (woły)": {
+    "raw": {
+     "meshes": 108,
+     "tris": 1496,
+     "verts": 2746
+    },
+    "bbox": {
+     "min": [
+      -0.189,
+      0,
+      -0.264
+     ],
+     "max": [
+      0.189,
+      0.782,
+      0.465
+     ]
+    },
+    "lodTables": 0,
+    "lodParts": 0,
+    "sharedGeo": 108,
+    "perTokenGeos": 0,
+    "mats": 18,
+    "geoKB": 95
+   }
+  },
+  "units": {
+   "Łucznik egipski": {
+    "battle": {
+     "ms": 41.8,
+     "calls": 3440,
+     "tris": 41280,
+     "buildAllMs": 24,
+     "gpuGeos": 47
+    },
+    "map": {
+     "ms": 20.6,
+     "calls": 800,
+     "tris": 41280
+    },
+    "tokenBuildMs": 1.32
+   },
+   "Łucznik sumeryjski": {
+    "battle": {
+     "ms": 50.8,
+     "calls": 3800,
+     "tris": 45440,
+     "buildAllMs": 19,
+     "gpuGeos": 72
+    },
+    "map": {
+     "ms": 23.1,
+     "calls": 720,
+     "tris": 45440
+    },
+    "tokenBuildMs": 1.93
+   },
+   "Rydwan (woły)": {
+    "battle": {
+     "ms": 73.8,
+     "calls": 4320,
+     "tris": 59840,
+     "buildAllMs": 25,
+     "gpuGeos": 122
+    },
+    "map": {
+     "ms": 33.9,
+     "calls": 720,
+     "tris": 59840
+    },
+    "tokenBuildMs": 2.05
+   }
+  }
+ },
+ "r1": {
+  "info": {
+   "Łucznik egipski": {
+    "raw": {
+     "meshes": 354,
+     "tris": 28964,
+     "verts": 24043
+    },
+    "bbox": {
+     "min": [
+      -0.15,
+      0,
+      -0.157
+     ],
+     "max": [
+      0.292,
+      0.731,
+      0.227
+     ]
+    },
+    "lodTables": 0,
+    "lodParts": 0,
+    "sharedGeo": 354,
+    "perTokenGeos": 0,
+    "mats": 3,
+    "geoKB": 978
+   },
+   "Łucznik sumeryjski": {
+    "raw": {
+     "meshes": 303,
+     "tris": 24604,
+     "verts": 19632
+    },
+    "bbox": {
+     "min": [
+      -0.15,
+      0,
+      -0.16
+     ],
+     "max": [
+      0.308,
+      0.62,
+      0.221
+     ]
+    },
+    "lodTables": 0,
+    "lodParts": 0,
+    "sharedGeo": 303,
+    "perTokenGeos": 0,
+    "mats": 3,
+    "geoKB": 789
+   },
+   "Rydwan (woły)": {
+    "raw": {
+     "meshes": 435,
+     "tris": 29946,
+     "verts": 24668
+    },
+    "bbox": {
+     "min": [
+      -0.217,
+      0,
+      -0.413
+     ],
+     "max": [
+      0.217,
+      0.746,
+      0.484
+     ]
+    },
+    "lodTables": 0,
+    "lodParts": 0,
+    "sharedGeo": 435,
+    "perTokenGeos": 0,
+    "mats": 4,
+    "geoKB": 1017
+   }
+  },
+  "units": {
+   "Łucznik egipski": {
+    "battle": {
+     "ms": 283.3,
+     "calls": 14160,
+     "tris": 1158560,
+     "buildAllMs": 129,
+     "gpuGeos": 171
+    },
+    "map": {
+     "ms": 157,
+     "calls": 120,
+     "tris": 1158560
+    },
+    "tokenBuildMs": 6.57
+   },
+   "Łucznik sumeryjski": {
+    "battle": {
+     "ms": 243.9,
+     "calls": 12120,
+     "tris": 984160,
+     "buildAllMs": 61,
+     "gpuGeos": 256
+    },
+    "map": {
+     "ms": 136.6,
+     "calls": 120,
+     "tris": 984160
+    },
+    "tokenBuildMs": 4.61
+   },
+   "Rydwan (woły)": {
+    "battle": {
+     "ms": 293.1,
+     "calls": 17400,
+     "tris": 1197840,
+     "buildAllMs": 88,
+     "gpuGeos": 433
+    },
+    "map": {
+     "ms": 189.1,
+     "calls": 160,
+     "tris": 1197840
+    },
+    "tokenBuildMs": 4.82
+   }
+  }
+ },
+ "r2": {
+  "info": {
+   "Łucznik egipski": {
+    "raw": {
+     "meshes": 3,
+     "tris": 28964,
+     "verts": 24043
+    },
+    "bbox": {
+     "min": [
+      -0.15,
+      0,
+      -0.157
+     ],
+     "max": [
+      0.292,
+      0.731,
+      0.227
+     ]
+    },
+    "lodTables": 3,
+    "lodParts": 354,
+    "sharedGeo": 3,
+    "perTokenGeos": 0,
+    "mats": 3,
+    "geoKB": 978
+   },
+   "Łucznik sumeryjski": {
+    "raw": {
+     "meshes": 3,
+     "tris": 24604,
+     "verts": 19632
+    },
+    "bbox": {
+     "min": [
+      -0.15,
+      0,
+      -0.16
+     ],
+     "max": [
+      0.308,
+      0.62,
+      0.221
+     ]
+    },
+    "lodTables": 3,
+    "lodParts": 303,
+    "sharedGeo": 3,
+    "perTokenGeos": 0,
+    "mats": 3,
+    "geoKB": 789
+   },
+   "Rydwan (woły)": {
+    "raw": {
+     "meshes": 4,
+     "tris": 30042,
+     "verts": 24776
+    },
+    "bbox": {
+     "min": [
+      -0.217,
+      0,
+      -0.413
+     ],
+     "max": [
+      0.217,
+      0.686,
+      0.484
+     ]
+    },
+    "lodTables": 4,
+    "lodParts": 437,
+    "sharedGeo": 4,
+    "perTokenGeos": 0,
+    "mats": 4,
+    "geoKB": 1021
+   }
+  },
+  "units": {
+   "Łucznik egipski": {
+    "battle": {
+     "ms": 173.1,
+     "calls": 120,
+     "tris": 1158560,
+     "buildAllMs": 227,
+     "gpuGeos": 3
+    },
+    "map": {
+     "ms": 195.6,
+     "calls": 120,
+     "tris": 1158560
+    },
+    "tokenBuildMs": 4.89
+   },
+   "Łucznik sumeryjski": {
+    "battle": {
+     "ms": 149.3,
+     "calls": 120,
+     "tris": 984160,
+     "buildAllMs": 110,
+     "gpuGeos": 6
+    },
+    "map": {
+     "ms": 160.9,
+     "calls": 120,
+     "tris": 984160
+    },
+    "tokenBuildMs": 4.45
+   },
+   "Rydwan (woły)": {
+    "battle": {
+     "ms": 194.3,
+     "calls": 160,
+     "tris": 1201680,
+     "buildAllMs": 147,
+     "gpuGeos": 10
+    },
+    "map": {
+     "ms": 198.7,
+     "calls": 160,
+     "tris": 1201680
+    },
+    "tokenBuildMs": 3.85
+   }
+  }
+ }
+}
