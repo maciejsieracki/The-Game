@@ -10,10 +10,11 @@ import { V, TEAM, TEAM_DK, rbox, ell, cyl, prism, shell, superR, type Col, type 
 import {
   B, arm, head, fist, torso, sash, belt, ring, leaf, rig, metalAt, type BrazRig, type Skin,
 } from './braz-roblox-avatar';
-import { INK, INK_LT, shieldFrame, ovalPts, rimPts, spear, stride, skirt, skirtBand, onSkirt } from './braz-g7-wspolne';
+import { INK, INK_LT, shieldFrame, ovalPts, rimPts, spear, stride, skirt, skirtBand, onSkirt, shoulderCap, hairMass, beardMass } from './braz-g7-wspolne';
 
 const ISKIN: Skin = { base: 0xb4763f, dk: 0x945a2c };
 const COTTON = 0xf1e9d4, COTTON_DK = 0xcdbf9c, MADDER = 0x8e2f1f;
+const INK_HI = 0x4d3224;
 const CARNELIAN = 0xd2451c, TURQ = 0x2f9d92, REED = 0xc9a45c, REED_DK = 0x8f6d32, BRICK = 0xb4502c, BRICK_LT = 0xcf6c3e, MORTAR = 0xe3cfa6;
 
 /** Trójlistek (motyw z chusty „Króla-Kapłana”) w punkcie p, licem ku +z układu g. */
@@ -122,19 +123,29 @@ export function sculptIndus(): BrazRig {
 
   // głowa: włosy w węźle, broda bez wąsów, przepaska z krążkiem
   const g = head(s, { yaw: 0.07, mouth: 'firm' }, ISKIN);
-  s.add(g, rbox(0.588, 0.17, 0.54, 0.082, { k: 2 }), INK, { y: 0.215, z: -0.012 });
-  s.add(g, rbox(0.58, 0.4, 0.32, 0.15, { k: 2 }), INK, { y: 0.03, z: -0.112 });
+  // niska zaokrąglona czupryna: powłoka 0,02 j.m. nad bryłą głowy (nie klocek na czubku), zaczesana do węzła
+  s.add(g, rbox(0.612, 0.572, 0.562, 0.186, {
+    k: 3, mm: [4, 10, 4],
+    def: (v) => {
+      // linia włosów: z przodu nad przepaską, po bokach niżej; wszystko pod nią chowa się w głowie
+      const d = Math.atan2(Math.abs(v.x), v.z);
+      const cut = 0.212 - 0.11 * Math.min(1, Math.max(0, (d - 0.75) / 0.7));
+      if (v.y < cut) { v.y = cut - 0.012; v.x *= 0.88; v.z *= 0.88; }
+      else if (v.y > 0.2) v.y += 0.012 * Math.max(0, 1 - (v.x / 0.25) ** 2);
+    },
+  }), INK, {});
+  hairMass(s, g, INK, INK_LT);
   s.add(g, ell(0.135, 0.125, 0.11, 14, 10), INK, { y: 0.02, z: -0.335 });
   s.tube(g, rimPts(ovalPts(0.1, 0.092, 2, 16, 0.02), -0.405), INK_LT, { w: 0.022, closed: true, seg: 20, rad: 5 });
+  // pasma zaczesane od linii włosów przez czubek do węzła (jaśniejsze, żeby czytały się jak włosy, nie futro)
   for (let i = -3; i <= 3; i++) {
-    s.tube(g, [V(i * 0.07, 0.275, 0.24), V(i * 0.08, 0.3, 0.02), V(i * 0.066, 0.24, -0.245)], Math.abs(i) % 2 ? INK_LT : INK,
-      { w: 0.024, t: 0.012, seg: 8, rad: 4, c: V(0, 0.1, 0) });
+    const hy = 0.3 - 0.0042 * i * i;
+    s.tube(g, [V(i * 0.058, 0.232 - 0.003 * i * i, 0.228 - 0.004 * i * i), V(i * 0.07, hy - 0.016, 0.14), V(i * 0.072, hy, -0.03), V(i * 0.06, hy - 0.04, -0.2), V(i * 0.026, 0.1, -0.325)],
+      Math.abs(i) % 2 ? INK_HI : INK_LT, { w: 0.014, t: 0.009, seg: 14, rad: 4, c: V(0, 0.08, 0) });
   }
+  // broda bez wąsów: szeroki policzek od baczka po podbródek
+  beardMass(s, g, INK, INK_LT);
   s.add(g, rbox(0.3, 0.12, 0.11, 0.05, { k: 2 }), INK, { y: -0.245, z: 0.18 });
-  for (const q of [-1, 1]) {
-    s.tube(g, [V(q * 0.278, 0.03, 0.09), V(q * 0.283, -0.13, 0.13), V(q * 0.23, -0.225, 0.18), V(q * 0.12, -0.262, 0.215)], INK,
-      { w: 0.046, t: 0.033, seg: 9, rad: 6, c: V(0, -0.05, 0) });
-  }
   for (let i = 0; i < 6; i++) s.add(g, ell(0.026, 0.045, 0.02, 7, 5), i % 2 ? INK_LT : INK, { x: -0.11 + i * 0.044, y: -0.29 + 0.012 * Math.abs(i - 2.5), z: 0.222 });
   s.add(g, shell(() => [0.312, 0.296], 0.128, 0.175, { t: 0.03, N: 32, n: 3.4 }), TEAM);
   s.add(g, ell(0.058, 0.058, 0.024, 16, 7), MORTAR, { y: 0.158, z: 0.3 });
@@ -144,7 +155,7 @@ export function sculptIndus(): BrazRig {
   for (const q of [-1, 1]) {
     s.tube(g, [V(q * 0.04, 0.15, -0.3), V(q * 0.11, 0.0, -0.375), V(q * 0.12, -0.16, -0.36), V(q * 0.17, -0.3, -0.37)], q > 0 ? TEAM : TEAM_DK,
       { w: 0.036, t: 0.01, seg: 9, rad: 4, nrm: V(q * 0.15, 0.1, -1), taper: (u) => 0.65 + 0.45 * u });
-    m.add(gm, ell(0.022, 0.034, 0.022, 8, 6), B.bronzeLt, { x: q * 0.305, y: -0.085, z: 0.03 });
+    m.add(gm, ell(0.022, 0.034, 0.022, 8, 6), B.bronzeLt, { x: q * 0.342, y: -0.085, z: 0.03 });
   }
   return r;
 }
@@ -201,6 +212,7 @@ export function sculptStraznik(): BrazRig {
   const ER = SR.clone().addScaledVector(V(-0.66, -0.75, 0.0).normalize(), 0.28);
   const HR = ER.clone().addScaledVector(V(-0.02, 0.26, 0.96).normalize(), 0.3);
   arm(s, SR, ER, HR, V(0.8, 0.1, 0.6), ISKIN, { sleeve: COTTON, trim: MADDER, bracer: B.leather });
+  shoulderCap(s, SR, ER, V(0.8, 0.1, 0.6), COTTON);
   const sp = s.frame(s.root, HR, HR.clone().add(V(0, 1, 0)), HR.clone().sub(ER));
   fist(s, sp, 1, ISKIN);
   spear(r, sp, { below: HR.y - 0.11, above: 2.06 - HR.y });
@@ -212,6 +224,7 @@ export function sculptStraznik(): BrazRig {
   const EL = SL.clone().addScaledVector(V(0.4, -0.9, 0.16).normalize(), 0.27);
   const HL = EL.clone().addScaledVector(V(-0.02, 0.1, 0.99).normalize(), 0.27);
   arm(s, SL, EL, HL, V(-0.6, 0.2, 0.6), ISKIN, { sleeve: COTTON, trim: MADDER, bracer: B.leather });
+  shoulderCap(s, SL, EL, V(-0.6, 0.2, 0.6), COTTON);
   const nS = V(0.34, 0.02, 0.94).normalize();
   const fl = s.frame(s.root, HL, HL.clone().add(V(-0.94, 0.05, 0.34)), nS);
   fist(s, fl, -1, ISKIN);
@@ -237,7 +250,12 @@ export function sculptStraznik(): BrazRig {
     }
   }
   // rama i pas gracza
-  s.tube(sh, rimPts(outline, 0.022), B.woodDk, { w: 0.034, t: 0.034, closed: true, seg: 56, rad: 6, nrm: V(0, 0, 1) });
+  // prosty odcinek na każdej krawędzi płyty (krzywa przez same narożniki odstawała od obrysu) + zaślepki narożników
+  const rim = rimPts(outline, 0.022);
+  rim.forEach((p, i) => {
+    s.tube(sh, [p, rim[(i + 1) % rim.length]!], B.woodDk, { w: 0.034, t: 0.034, seg: 1, rad: 6, nrm: V(0, 0, 1) });
+    s.add(sh, ell(0.034, 0.034, 0.034, 8, 6), B.woodDk, { x: p.x, y: p.y, z: p.z });
+  });
   s.add(sh, rbox(2 * W + 0.04, 0.15, 0.03, 0.012), TEAM, { y: 0.02, z: 0.055 });
   for (const y of [-0.063, 0.103]) s.add(sh, rbox(2 * W + 0.05, 0.025, 0.028, 0.01), B.woodDk, { y, z: 0.062 });
   m.add(mg, ell(0.085, 0.085, 0.07, 14, 6, Math.PI / 2), B.bronze, { y: 0.02, z: 0.068, rx: Math.PI / 2 });
@@ -250,11 +268,13 @@ export function sculptStraznik(): BrazRig {
 
   // głowa: pełna krótka broda, zawój z pasem gracza i klejnotem
   const g = head(s, { yaw: 0.05, mouth: 'firm', beard: 'short', angry: true }, ISKIN);
-  s.add(g, rbox(0.578, 0.36, 0.3, 0.14, { k: 2 }), INK, { y: 0.02, z: -0.12 });
-  for (let i = 0; i < 9; i++) {
-    const a = Math.PI + ((i - 4) / 4) * 1.6, rd = superR(0.29, 0.266, 3.6, a);
-    s.add(g, ell(0.07, 0.085, 0.055, 9, 6), i % 3 === 1 ? INK_LT : INK, { x: Math.sin(a) * rd, y: -0.13, z: Math.cos(a) * rd });
+  // ciągła masa włosów do karku i szeroka broda (przykrywa cienki pasek żuchwy z head(beard: 'short'))
+  hairMass(s, g, B.hair, INK_LT);
+  for (let i = 0; i < 11; i++) {
+    const a = Math.PI + ((i - 5) / 5) * 1.35, rd = superR(0.292, 0.268, 3.6, a);
+    s.add(g, ell(0.064, 0.072, 0.054, 9, 6), i % 3 === 1 ? INK_LT : B.hair, { x: Math.sin(a) * rd, y: -0.155, z: Math.cos(a) * rd });
   }
+  beardMass(s, g, B.hair, INK_LT);
   s.add(g, shell((v) => [0.325 + 0.012 * Math.sin(v * Math.PI), 0.31 + 0.012 * Math.sin(v * Math.PI)], 0.145, 0.245, { t: 0.05, N: 36, R: 2, n: 3 }), COTTON);
   s.add(g, shell(() => [0.34, 0.325], 0.18, 0.212, { t: 0.02, N: 36, R: 1, n: 3 }), TEAM);
   s.add(g, ell(0.305, 0.215, 0.29, 24, 9, Math.PI / 2), COTTON, { y: 0.23, grain: 0.03 });
@@ -269,6 +289,6 @@ export function sculptStraznik(): BrazRig {
   const gm = metalAt(r, g);
   m.add(gm, rbox(0.11, 0.11, 0.03, 0.014), B.bronzeLt, { y: 0.2, z: 0.338, rz: Math.PI / 4 });
   s.add(g, ell(0.038, 0.05, 0.026, 12, 8), CARNELIAN, { y: 0.2, z: 0.36 });
-  for (const q of [-1, 1]) m.add(gm, ell(0.022, 0.034, 0.022, 8, 6), B.bronzeLt, { x: q * 0.305, y: -0.075, z: 0.04 });
+  for (const q of [-1, 1]) m.add(gm, ell(0.022, 0.034, 0.022, 8, 6), B.bronzeLt, { x: q * 0.342, y: -0.075, z: 0.04 });
   return r;
 }

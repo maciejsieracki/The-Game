@@ -5,15 +5,15 @@
   "tokens": 198,
   "calls": 1506,
   "tris": 60306,
-  "medianMs": 51.1
+  "medianMs": 182.7
  },
  {
   "ver": "po",
   "dist": 9,
   "tokens": 198,
   "calls": 416,
-  "tris": 1466790,
-  "medianMs": 313.8
+  "tris": 1576568,
+  "medianMs": 447.5
  },
  {
   "ver": "przed",
@@ -21,14 +21,14 @@
   "tokens": 198,
   "calls": 2211,
   "tris": 87186,
-  "medianMs": 43.3
+  "medianMs": 57.1
  },
  {
   "ver": "po",
   "dist": 20,
   "tokens": 198,
   "calls": 594,
-  "tris": 2077119,
-  "medianMs": 295.1
+  "tris": 2232549,
+  "medianMs": 425.1
  }
 ]

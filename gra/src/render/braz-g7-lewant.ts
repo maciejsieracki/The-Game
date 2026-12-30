@@ -10,7 +10,7 @@ import { V, TEAM, TEAM_DK, rbox, ell, cyl, cone, prism, shell, superR } from './
 import {
   B, arm, head, fist, torso, sash, belt, leaf, rig, metalAt, type BrazRig, type Skin,
 } from './braz-roblox-avatar';
-import { INK, INK_LT, shieldFrame, ovalPts, rimPts, spear, boot, stride, skirt, skirtBand, zigzag } from './braz-g7-wspolne';
+import { INK, INK_LT, shieldFrame, ovalPts, rimPts, spear, boot, stride, skirt, skirtBand, zigzag, shoulderCap, hairMass, beardMass } from './braz-g7-wspolne';
 
 // ── Piechota hetycka ────────────────────────────────────────────────────────
 
@@ -76,6 +76,7 @@ export function sculptHetyta(): BrazRig {
   const ER = SR.clone().addScaledVector(V(-0.66, -0.75, 0.02).normalize(), 0.28);
   const HR = ER.clone().addScaledVector(V(-0.04, 0.22, 0.97).normalize(), 0.31);
   arm(s, SR, ER, HR, V(0.8, 0.1, 0.6), HSKIN, { sleeve: WOOL, trim: RUST, bracer: B.leatherDk });
+  shoulderCap(s, SR, ER, V(0.8, 0.1, 0.6), WOOL);
   const sd = V(-0.05, 1, 0.06).normalize();
   const sp = s.frame(s.root, HR, HR.clone().add(sd), HR.clone().sub(ER));
   fist(s, sp, 1, HSKIN);
@@ -86,6 +87,7 @@ export function sculptHetyta(): BrazRig {
   const EL = SL.clone().addScaledVector(V(0.45, -0.86, 0.15).normalize(), 0.27);
   const HL = EL.clone().addScaledVector(V(0.2, 0.06, 0.95).normalize(), 0.28);
   arm(s, SL, EL, HL, V(-0.6, 0.2, 0.6), HSKIN, { sleeve: WOOL, trim: RUST, bracer: B.leatherDk });
+  shoulderCap(s, SL, EL, V(-0.6, 0.2, 0.6), WOOL);
   const nS = V(0.5, 0.06, 0.86).normalize();
   const fl = s.frame(s.root, HL, HL.clone().add(V(-0.86, 0.05, 0.5)), nS);
   fist(s, fl, -1, HSKIN);
@@ -203,6 +205,7 @@ export function sculptFenicjanin(): BrazRig {
   const ER = SR.clone().addScaledVector(V(-0.6, -0.76, 0.12).normalize(), 0.28);
   const HR = ER.clone().addScaledVector(V(-0.22, 0.28, 0.93).normalize(), 0.3);
   arm(s, SR, ER, HR, V(0.8, 0.1, 0.6), PSKIN, { sleeve: PURPLE, trim: FELT, bracer: B.leather });
+  shoulderCap(s, SR, ER, V(0.8, 0.1, 0.6), PURPLE);
   const sd = V(-0.36, 0.76, 0.52).normalize();
   const sw = s.frame(s.root, HR, HR.clone().add(sd), V(0.55, -0.2, 0.83));
   fist(s, sw, 1, PSKIN);
@@ -223,6 +226,7 @@ export function sculptFenicjanin(): BrazRig {
   const EL = SL.clone().addScaledVector(V(0.45, -0.86, 0.2).normalize(), 0.27);
   const HL = EL.clone().addScaledVector(V(0.14, 0.2, 0.96).normalize(), 0.29);
   arm(s, SL, EL, HL, V(-0.6, 0.2, 0.6), PSKIN, { sleeve: PURPLE, trim: FELT, bracer: B.leather });
+  shoulderCap(s, SL, EL, V(-0.6, 0.2, 0.6), PURPLE);
   const nS = V(0.46, 0.1, 0.88).normalize();
   const fl = s.frame(s.root, HL, HL.clone().add(V(-0.89, 0.05, 0.45)), nS);
   fist(s, fl, -1, PSKIN);
@@ -249,12 +253,13 @@ export function sculptFenicjanin(): BrazRig {
 
   // głowa: czarne loki, długa spiczasta broda, wysoka stożkowa czapka, kolczyk
   const g = head(s, { yaw: 0.06, mouth: 'calm' }, PSKIN);
-  s.add(g, rbox(0.575, 0.36, 0.3, 0.14, { k: 2 }), INK, { y: 0.03, z: -0.12 });
+  hairMass(s, g, INK, INK_LT);
   for (let i = 0; i < 11; i++) {
-    const a = Math.PI + ((i - 5) / 5) * 1.72, rd = superR(0.29, 0.266, 3.6, a);
-    s.add(g, ell(0.068, 0.068, 0.062, 8, 6), i % 3 === 1 ? INK_LT : INK, { x: Math.sin(a) * rd, y: -0.15 - 0.025 * (i % 2), z: Math.cos(a) * rd });
-    if (i > 0 && i < 10) s.add(g, ell(0.062, 0.062, 0.056, 8, 5), INK, { x: Math.sin(a) * (rd - 0.01), y: -0.065, z: Math.cos(a) * (rd - 0.01) });
+    const a = Math.PI + ((i - 5) / 5) * 1.5, rd = superR(0.295, 0.27, 3.6, a);
+    s.add(g, ell(0.066, 0.066, 0.058, 8, 6), i % 3 === 1 ? INK_LT : INK, { x: Math.sin(a) * rd, y: -0.15 - 0.025 * (i % 2), z: Math.cos(a) * rd });
+    if (i > 0 && i < 10) s.add(g, ell(0.062, 0.062, 0.05, 8, 5), i % 3 === 2 ? INK_LT : INK, { x: Math.sin(a) * rd, y: -0.065, z: Math.cos(a) * rd });
   }
+  beardMass(s, g, INK, INK_LT);
   // broda: podstawa na żuchwie i trzy rzędy loków zwężone ku dołowi
   s.add(g, rbox(0.36, 0.13, 0.12, 0.055, { k: 2 }), INK, { y: -0.232, z: 0.19 });
   s.add(g, rbox(0.24, 0.17, 0.1, 0.048, { k: 2 }), INK, { y: -0.33, z: 0.205 });
@@ -267,14 +272,12 @@ export function sculptFenicjanin(): BrazRig {
     }
   });
   for (const q of [-1, 1]) {
-    s.tube(g, [V(q * 0.27, 0.04, 0.1), V(q * 0.28, -0.11, 0.14), V(q * 0.235, -0.215, 0.185), V(q * 0.13, -0.25, 0.22)], INK,
-      { w: 0.044, t: 0.032, seg: 9, rad: 6, c: V(0, -0.05, 0) });
     s.tube(g, [V(q * 0.006, -0.1, 0.272), V(q * 0.068, -0.103, 0.288), V(q * 0.13, -0.14, 0.272), V(q * 0.155, -0.2, 0.256)], INK,
       { w: 0.024, t: 0.02, seg: 7, rad: 5, nrm: V(0, 0, 1), taper: leaf });
   }
   const gm = metalAt(r, g);
   for (const q of [-1, 1]) {
-    m.tube(gm, [V(q * 0.298, -0.045, 0.03), V(q * 0.31, -0.09, 0.075), V(q * 0.312, -0.135, 0.035), V(q * 0.3, -0.09, -0.005)], B.bronzeLt, { w: 0.012, closed: true, seg: 12, rad: 5 });
+    m.tube(gm, [V(q * 0.338, -0.045, 0.03), V(q * 0.352, -0.09, 0.075), V(q * 0.354, -0.135, 0.035), V(q * 0.34, -0.09, -0.005)], B.bronzeLt, { w: 0.012, closed: true, seg: 12, rad: 5 });
   }
   // czapka: rondo z pasem gracza, wysoki filcowy stożek z zaokrąglonym czubkiem i brązowym guzem
   s.add(g, shell((v) => [0.322 - 0.01 * v, 0.306 - 0.01 * v], 0.135, 0.215, { t: 0.04, N: 36, n: 3 }), TEAM);

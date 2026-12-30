@@ -6,8 +6,8 @@
  * klocki, których tamte nie mają: broń drzewcowa, układ tarczy, buty, tunika i pas z meandrem.
  */
 import * as THREE from 'three';
-import { V, rbox, ell, cyl, cone, prism, shell, type Col, type Sculpt } from './kamien-roblox-g1';
-import { B, leg, metalAt, type BrazRig, type LegOpts, type Skin } from './braz-roblox-avatar';
+import { V, rbox, ell, cyl, cone, prism, shell, superR, type Col, type Sculpt } from './kamien-roblox-g1';
+import { B, leg, leaf, metalAt, type BrazRig, type LegOpts, type Skin } from './braz-roblox-avatar';
 
 /** Czarne włosy i kosmyki (hetyta, fenicjanin, Indus, Chiny). */
 export const INK = 0x1b120c;
@@ -44,6 +44,90 @@ export interface SpearOpts {
   pennant?: Col;
   pennantDk?: Col;
   butt?: boolean;
+}
+
+/**
+ * Nakrycie barku: dosłania koniec bryły ramienia (y = -0,085 w `arm`), który wystaje spod czapy rękawa
+ * (y = -0,07) jako łata skóry. Wołać po `arm` z tymi samymi S, E, hint.
+ */
+export function shoulderCap(s: Sculpt, S: THREE.Vector3, E: THREE.Vector3, hint: THREE.Vector3, col: Col): void {
+  const u = s.frame(s.root, S, E, hint);
+  s.add(u, rbox(0.237, 0.19, 0.247, 0.095, { k: 2 }), col, { y: -0.008 });
+}
+
+// ── włosy i broda jako ciągła masa na bryle głowy (układ grupy z `head`) ─────
+
+/** Półosie przekroju głowy (0,57 × 0,52, zaokrąglenie 0,165 — jak w `head`) na wysokości y. */
+function headHalf(y: number): [number, number] {
+  const dy = Math.max(0, Math.abs(y) - 0.1);
+  const inset = 0.165 - Math.sqrt(Math.max(0, 0.165 * 0.165 - dy * dy));
+  return [0.285 - inset, 0.26 - inset];
+}
+
+const step = (a: number, b: number, x: number): number => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/** Powłoka przylegająca do głowy od `bot(d)` do `top(d)`; d = kąt od przodu 0..π; `show(d, y)` 0 = schowana w głowie. */
+function headShell(
+  bot: (d: number) => number, top: (d: number) => number, off: number, show: (d: number, y: number) => number,
+): THREE.BufferGeometry {
+  const front = (th: number): number => Math.acos(Math.cos(th));
+  const y0 = (th: number): number => bot(front(th)) - 0.01 * Math.abs(Math.sin(th * 9));
+  const y1 = (th: number): number => top(front(th));
+  return shell((v, th) => {
+    const y = y0(th) + (y1(th) - y0(th)) * v;
+    const [a, b] = headHalf(Math.min(0.2, Math.max(-0.21, y)));
+    const k = show(front(th), y);
+    return [a, b, k * (off + 0.004 * Math.sin(th * 17) * Math.sin(y * 40)) - (1 - k) * 0.07];
+  }, y0, y1, { t: 0.03, N: 56, R: 6, n: 3.6 });
+}
+
+/** Punkt nad powierzchnią głowy: bok q (±1), kąt d od przodu, wysokość y. */
+function onHead(q: number, d: number, y: number, off: number): THREE.Vector3 {
+  const [a, b] = headHalf(y);
+  const rd = superR(a, b, 3.6, d) + off;
+  return V(q * Math.sin(d) * rd, y, Math.cos(d) * rd);
+}
+
+/** Drobny lok (spłaszczona kulka) w połowie zatopiony w masie włosów. */
+function curl(s: Sculpt, g: THREE.Object3D, q: number, d: number, y: number, off: number, col: Col, r = 0.034): void {
+  const p = onHead(q, d, Math.max(-0.21, y), off);
+  s.add(g, ell(r, r * 0.95, r * 0.8, 8, 6), col, { x: p.x, y, z: p.z, ry: q * d });
+}
+
+/**
+ * Włosy z tyłu i po bokach z baczkami: od skroni przez ucho do karku, bez prześwitu skóry, z pasmami zaczesania.
+ * Linia włosów jest łukiem (na skroni wysunięta do przodu). Górę przykrywa czupryna albo czapka.
+ */
+export function hairMass(s: Sculpt, g: THREE.Object3D, col: Col, alt: Col): void {
+  const bot = (d: number): number => -0.06 - 0.13 * step(1.42, 1.68, d);
+  const edge = (y: number): number => 0.92 + 0.32 * (1 - step(0.0, 0.17, y));
+  s.add(g, headShell(bot, () => 0.2, 0.034, (d, y) => step(edge(y), edge(y) + 0.18, d)), col, { grain: 0.05 });
+  const strands: [number, number][][] = [
+    [[1.12, 0.13], [1.55, 0.095], [2.15, 0.08], [2.9, 0.1]],
+    [[1.35, 0.07], [1.75, 0.025], [2.3, 0.0], [3.0, 0.02]],
+    [[1.6, 0.0], [1.95, -0.055], [2.45, -0.08], [3.05, -0.07]],
+  ];
+  for (const q of [-1, 1]) {
+    for (const p of strands) {
+      s.tube(g, p.map(([d, y]) => onHead(q, d, y, 0.033)), alt, { w: 0.012, t: 0.008, seg: 12, rad: 4, taper: leaf });
+    }
+    for (const d of [1.85, 2.2, 2.55, 2.9]) curl(s, g, q, d, -0.165, 0.026, col, 0.036);
+  }
+}
+
+/** Pełna broda od baczka po podbródek: szeroki policzek z lokami zamiast cienkiego paska wzdłuż żuchwy. */
+export function beardMass(s: Sculpt, g: THREE.Object3D, col: Col, alt: Col): void {
+  const bot = (d: number): number => -0.29 + 0.09 * step(1.0, 1.6, d);
+  const top = (d: number): number => -0.188 + 0.075 * step(0.35, 0.95, d) + 0.163 * step(0.95, 1.4, d);
+  s.add(g, headShell(bot, top, 0.043, (d) => 1 - step(1.72, 1.86, d)), col, { grain: 0.05 });
+  const curls: [number, number][] = [
+    [1.55, 0.015], [1.46, -0.04], [1.6, -0.085], [1.3, -0.075], [1.43, -0.135], [1.16, -0.125], [1.22, -0.195],
+    [0.95, -0.165], [1.0, -0.235], [0.72, -0.2], [0.75, -0.26], [0.46, -0.215], [0.48, -0.268], [0.18, -0.222], [0.2, -0.272],
+  ];
+  for (const q of [-1, 1]) curls.forEach(([d, y], i) => curl(s, g, q, d, y, 0.04, i % 3 === 1 ? alt : col));
 }
 
 /** Włócznia w układzie `g` (początek = dłoń, +y = oś drzewca, +z = lico grotu). */
