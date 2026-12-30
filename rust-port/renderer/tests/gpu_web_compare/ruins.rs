@@ -299,7 +299,12 @@ pub fn scene(
         inputs(&owner_dtos, &standing).sync(&mut renderer);
         cache.batches(&renderer);
         inputs(&owner_dtos, after).sync(&mut renderer);
-        let batches = cache.batches(&renderer).to_vec();
+        // The window list holds shared batches; the negatives edit copies.
+        let batches: Vec<MeshBatch> = cache
+            .batches(&renderer)
+            .iter()
+            .map(|b| MeshBatch::clone(b))
+            .collect();
         (renderer, batches, cache.rebuilds())
     };
     let (renderer, correct, rebuilds) = play(&ruins);
