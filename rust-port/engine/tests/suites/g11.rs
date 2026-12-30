@@ -7,6 +7,8 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_stan_ulepszenia_border.rs"]
+mod p6_stan_ulepszenia_border;
 #[path = "../p6_stan_ulepszenia_territory.rs"]
 mod p6_stan_ulepszenia_territory;
 #[path = "../p6_state_src.rs"]
@@ -105,5 +107,3 @@ mod p6_wire_war_siege_aiai;
 mod p6_wire_war_siege_aiai_peace;
 #[path = "../p6_wire_war_siege_aiai_seq.rs"]
 mod p6_wire_war_siege_aiai_seq;
-#[path = "../p6_wire_war_state_owner.rs"]
-mod p6_wire_war_state_owner;

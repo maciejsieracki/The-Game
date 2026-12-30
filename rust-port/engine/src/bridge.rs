@@ -941,6 +941,44 @@ pub struct BridgeError {
         skip_serializing_if = "Option::is_none"
     )]
     pub siege_battle: Option<SiegeBattleErrorDto>,
+    /// D6-52: machine code of a `declare_war` refusal (web: peace or no contact),
+    /// next to the `message` text. Absent for every other error, so their JSON does not change.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub refusal: Option<BridgeRefusal>,
+}
+
+/// Kod maszynowy odmowy wypowiedzenia wojny (`declare_war`), addytywny w `BridgeError::refusal`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BridgeRefusal {
+    /// Web `isPeaceLockedBetween` (traktat pokoju / karencja / wojna epoki).
+    PeaceLocked,
+    /// Web `pre_contact`: no diplomatic contact with the owner.
+    NoContact,
+    /// The pair is already at war; the command changes no state.
+    AlreadyAtWar,
+}
+
+impl From<civ_engine::domain::player_war_session::PlayerWarError> for BridgeError {
+    fn from(error: civ_engine::domain::player_war_session::PlayerWarError) -> Self {
+        use civ_engine::domain::player_war_session::{PlayerWarError, PlayerWarRefusal};
+        let refusal = match &error {
+            PlayerWarError::Refused(PlayerWarRefusal::PeaceLocked) => {
+                Some(BridgeRefusal::PeaceLocked)
+            }
+            PlayerWarError::Refused(PlayerWarRefusal::NoContact) => Some(BridgeRefusal::NoContact),
+            PlayerWarError::Refused(PlayerWarRefusal::AlreadyAtWar) => {
+                Some(BridgeRefusal::AlreadyAtWar)
+            }
+            PlayerWarError::Rejected(_) => None,
+        };
+        Self {
+            code: BridgeErrorCode::EngineRejected,
+            message: error.to_string(),
+            siege_battle: None,
+            refusal,
+        }
+    }
 }
 
 impl BridgeError {
@@ -949,6 +987,7 @@ impl BridgeError {
             code: BridgeErrorCode::InvalidRequest,
             message: message.into(),
             siege_battle: None,
+            refusal: None,
         }
     }
 
@@ -959,6 +998,7 @@ impl BridgeError {
                 "unsupported bridge contract version {actual}; expected {CONTRACT_VERSION}"
             ),
             siege_battle: None,
+            refusal: None,
         }
     }
 
@@ -967,6 +1007,7 @@ impl BridgeError {
             code: BridgeErrorCode::EngineRejected,
             message: message.into(),
             siege_battle: None,
+            refusal: None,
         }
     }
 
@@ -975,6 +1016,7 @@ impl BridgeError {
             code: BridgeErrorCode::EventEmission,
             message: message.into(),
             siege_battle: None,
+            refusal: None,
         }
     }
 
@@ -984,6 +1026,7 @@ impl BridgeError {
             code: BridgeErrorCode::EngineRejected,
             message: error.to_string(),
             siege_battle: Some(SiegeBattleErrorDto::from(error)),
+            refusal: None,
         }
     }
 
@@ -992,6 +1035,7 @@ impl BridgeError {
             code: BridgeErrorCode::Internal,
             message: message.into(),
             siege_battle: None,
+            refusal: None,
         }
     }
 }
@@ -1270,11 +1314,13 @@ fn turn_events_for_state(state: &EngineState) -> Result<TurnEventsDto, BridgeErr
 /// R-CLAUDE-R3D-D3-DYPLOMACJA-LISTA-DTO-20261224: answer of [`EngineCommand::GetDiploList`] for the ACTIVE seat
 /// (web `buildPlayerDiploListEntries`, `main.ts:8365`). The list is built by the engine
 /// (`civ_engine::domain::diplo_list_view::diplo_list_dto`); the answer is checked by `validate_diplo_list` before it leaves.
+/// A malformed contacts entry in the save (`diplomaticallyDiscoveredOwners`) is a named internal error, not an empty list.
 fn diplo_list_for_state(
     state: &EngineState,
     viewer: civ_engine::domain::PlayerId,
 ) -> Result<DiploListDto, BridgeError> {
-    let dto = civ_engine::domain::diplo_list_view::diplo_list_dto(state, viewer);
+    let dto = civ_engine::domain::diplo_list_view::diplo_list_dto(state, viewer)
+        .map_err(|e| BridgeError::internal(format!("get_diplo_list: {e}")))?;
     civ_view_model::validate_diplo_list(&dto)
         .map_err(|e| BridgeError::internal(format!("get_diplo_list: {e:?}")))?;
     Ok(dto)
@@ -2244,10 +2290,8 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::GetRenderFrame { seat, ui } => {
                 self.render_frame(seat, ui)?;
             }
-            EngineCommand::DeclareWar { .. } => {
-                return Err(BridgeError::engine_rejected(
-                    "declare_war: wiring stanu dyplomacji poza zakresem tematu CRED-HAK-WYPOWIEDZENIE-IMPL-Q1",
-                ));
+            EngineCommand::DeclareWar { declarer, target } => {
+                self.game.declare_war(declarer, target)?;
             }
             EngineCommand::StartSiegeStorm { .. }
             | EngineCommand::StepSiegeBattle { .. }
@@ -2332,6 +2376,9 @@ impl EnginePort for CivEngineAdapter {
     }
 
     fn render_layers(&mut self, seat: Option<u64>) -> Result<RenderLayersPayload, BridgeError> {
+        // D6-52 (r2, defence objection 7): the layers query does NOT refresh
+        // contacts. Web drawing does not call `refreshFog`; contacts arise only at the moments listed below.
+        // (move, founding and capture of a city, end of turn, load, start). See the report (round 2, objection 7).
         civ_engine::domain::dto_bridge::session_render_layers(&mut self.game, seat)
             .map_err(|error| BridgeError::engine_rejected(error.to_string()))
     }
@@ -2348,6 +2395,8 @@ impl EnginePort for CivEngineAdapter {
         ui: Option<RenderUiParams>,
     ) -> Result<RenderFramePayload, BridgeError> {
         let ui = ui.unwrap_or_default();
+        // D6-52 (r2, defence objection 7): the frame does NOT refresh contacts
+        // (as web: drawing does not call `refreshFog`). See the comment in `render_layers`.
         civ_engine::domain::render_frame::session_render_frame(&mut self.game, seat, &ui)
             .map(RenderFramePayload)
             .map_err(|error| BridgeError::engine_rejected(error.to_string()))
@@ -2573,10 +2622,14 @@ impl EnginePort for MockEngineAdapter {
                     "get_new_game_catalog: mock adapter does not provide the Rust catalog",
                 ));
             }
-            EngineCommand::DeclareWar { .. } => {
-                return Err(BridgeError::engine_rejected(
-                    "declare_war: wiring stanu dyplomacji poza zakresem tematu CRED-HAK-WYPOWIEDZENIE-IMPL-Q1",
-                ));
+            // D6-52 (r2, defence objection 6): mock wired as in production
+            // (`CivEngineAdapter`), ta sama odmowa z kodem maszynowym. Bez sesji odmowa jawna.
+            EngineCommand::DeclareWar { declarer, target } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before declaring war")
+                })?;
+                game.declare_war(declarer, target)?;
+                self.state = game.state().clone();
             }
             EngineCommand::GetRenderLayers { seat } => {
                 return self.render_layers(seat).map(|_| self.state.clone());
@@ -3716,15 +3769,18 @@ mod city_panel_bridge_tests {
     }
 
     /// R-CLAUDE-R3D-D3-DYPLOMACJA-LISTA-DTO-20261224: `GetDiploList` is read-only: no event, the state is unchanged,
-    /// the answer carries the diplomacy list and all twelve gaps (`turnEvents` stays absent).
+    /// the answer carries the diplomacy list and all eleven gaps (`turnEvents` stays absent).
     #[test]
     fn handle_answers_the_diplo_list_read_only() {
         let adapter = CivEngineAdapter::with_fixture_map();
         let mut state = adapter.state().clone();
-        state.war.opaque.insert(
-            "diplomaticallyDiscoveredOwners".to_owned(),
-            serde_json::json!([2]),
-        );
+        // Discovered owner 2 (port) = web 1; the player seat = web 0: stored in web shape `[[0,[1]]]`.
+        civ_engine::domain::player_war_session::merge_discovered(
+            &mut state.war.opaque,
+            1,
+            &std::collections::BTreeSet::from([2_i64]),
+        )
+        .expect("seat 1 contacts");
         let mut bridge =
             EngineBridge::new(CivEngineAdapter::from_game(PlayableGame::from_state(state)));
         let before = bridge.adapter().state().clone();
@@ -3739,7 +3795,7 @@ mod city_panel_bridge_tests {
         );
         assert_eq!(
             list.gaps.len(),
-            12,
+            11,
             "every source the state does not carry is named"
         );
         assert!(dispatch.events.is_empty(), "read-only: no StateChanged");
@@ -3757,10 +3813,15 @@ mod city_panel_bridge_tests {
             .expect("start")
             .state()
             .clone();
-        state.war.opaque.insert(
-            "diplomaticallyDiscoveredOwners".to_owned(),
-            serde_json::json!([2, 3]),
-        );
+        // Discovered contacts per seat (web-shaped save): seats 1 and 2 both see owners 2 and 3, as the former shared set did.
+        for seat in [1_i64, 2] {
+            civ_engine::domain::player_war_session::merge_discovered(
+                &mut state.war.opaque,
+                seat,
+                &std::collections::BTreeSet::from([2_i64, 3]),
+            )
+            .expect("seat contacts");
+        }
         for (a, b) in [(1, 3), (2, 3)] {
             state.war.diplomacy.set_relation(
                 civ_engine::domain::diplomacy::CivilizationPair::new(
