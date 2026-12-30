@@ -166,7 +166,7 @@ jobs:
     # longer runs the gpu tests on 1.88, so it needs no lavapipe. The limit stays
     # at 25 min (not lowered here, no CI run of the new job exists yet). The
     # previous 25 min limit left about 7.8 min of margin above the estimated
-    # test run time (about 17.2 min) of the old job.
+    # total run time (about 17.2 min) of the old job.
     timeout-minutes: 25
     defaults:
       run:

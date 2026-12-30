@@ -319,6 +319,11 @@ test('rust-renderer.yml: msrv job compiles the test targets on 1.88, no run, no 
     1,
     'msrv job must compile the test targets once (cargo test --locked --all-targets --features gpu --no-run)',
   );
+  const cargoTestLines = job.split(/\r?\n/).filter((l) => /\bcargo test\b/.test(l));
+  assert.ok(
+    cargoTestLines.every((l) => /--no-run$/.test(l)),
+    'msrv job must not run cargo test without --no-run (every cargo test line must end with --no-run)',
+  );
   assert.doesNotMatch(job, /--no-fail-fast|--test-threads|mesa-vulkan-drivers/);
   assert.match(job, /^\s+name: MSRV 1\.88\b/m, 'job name must keep the MSRV marker (msrv-spojnosc pins it)');
 });
