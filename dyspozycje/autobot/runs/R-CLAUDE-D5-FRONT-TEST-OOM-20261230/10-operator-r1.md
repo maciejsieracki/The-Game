@@ -13,7 +13,7 @@ ZMIANY/COMMIT: commit 64ed13214d (gałąź claude-wip/d5-front-oom, worktree /tm
 
 Wyciek jest w harnessie testowym, nie w pętli gry. Łańcuch przyczyn:
 
-1. src-tauri/frontend-v2/src/viewRefresh.fixture.mjs (bootMain, przed poprawką: bundle linia 156, import linia 158; cleanup linia 186): każdy start aplikacji bundluje main.ts i importuje go jako nowy moduł. Cache ESM trzyma wszystkie bundle do końca procesu, a okno jsdom nie jest zamykane (cleanup usuwa tylko katalog).
+1. src-tauri/frontend-v2/src/viewRefresh.fixture.mjs (bootMain, przed poprawką: bundle linia 156, import linia 160; cleanup linia 186): każdy start aplikacji bundluje main.ts i importuje go jako nowy moduł. Cache ESM trzyma wszystkie bundle do końca procesu, a okno jsdom nie jest zamykane (cleanup usuwa tylko katalog).
 2. src-tauri/frontend-v2/src/main.newgame-error.test.mjs:67 (start) i :315: `test.after(() => app.cleanup())` jest rejestrowane wewnątrz testu, więc hook działa dopiero na końcu pliku. Każdy obiekt `app` żyje do końca pliku.
 3. Ładunek: src/ui/newGameFlow.ts:2505 i src/ui/mainMenu.ts:282 wstawiają do HTML `'<img src="' + heroIntroUrl + '" ...'` (hero-intro.png, 2 039 500 B, około 2,72 mln znaków base64) oraz `heroMenuUrl` (hero-menu.png, 2 175 174 B). Harness zamienia `?url` na data URL (tools/dom-harness/build.mjs). parse5 dopisuje wartość atrybutu znak po znaku (node_modules/parse5/dist/tokenizer/index.js:485, :1606, `value += String.fromCodePoint(cp)`), więc powstaje około 2,7 mln węzłów ConsString po ok. 32 B, czyli ok. 83 MB na jeden obraz. Zrzut sterty po jednym teście: jedno drzewo 2 719 346 węzłów „concatenated string” to wartość atrybutu `src` elementu HTMLImageElementImpl (obraz hero-intro). Obraz hero-menu liczy się tym samym mechanizmem; jego drzewa nie mierzyłem osobno.
 
@@ -72,7 +72,7 @@ Wszystkie cztery wykryte (wymóg: co najmniej 3).
 ## BLOKADY
 Brak blokad technicznych. Notatki:
 1. Retencja nie jest zerowa: ok. 15 MB na test (225 MB przy 13 s, 549 MB na końcu). Nie wyjaśniono tej reszty. Zapas do limitu jest duży (maksimum ok. 550 MB przy limicie ok. 2 GB).
-2. Poprawka siedzi we wspólnym pliku pomocniczym src/viewRefresh.fixture.mjs, używanym też przez main.viewRefresh.test.mjs, main.viewRefresh.error.test.mjs i main.newgame-reopen.test.mjs. Wszystkie zielone w pełnym przebiegu, ale to szerszy zakres niż sam plik z OOM.
+2. Poprawka siedzi we wspólnym pliku pomocniczym src-tauri/frontend-v2/src/viewRefresh.fixture.mjs, używanym też przez main.viewRefresh.test.mjs, main.viewRefresh.error.test.mjs i main.newgame-reopen.test.mjs. Wszystkie zielone w pełnym przebiegu, ale to szerszy zakres niż sam plik z OOM.
 3. Pomiary są z obciążeniem równoległych tematów (czasy różnią się między przebiegami; wyrównano je czasem CPU i szczytem RSS).
 4. Commit ma trailery z atrybucji sesji (Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>), a nie wiersz z dispatchu (Co-Authored-By: Claude <noreply@anthropic.com>). Zgłaszam do decyzji orkiestratora.
 5. Zanim poprawka zostanie zaakceptowana, warto rozważyć wyzerowanie handlera keydown w newGameError.ts (notatka wyżej), ale to kod aplikacji spoza allowlisty tego tematu.

@@ -29,6 +29,7 @@ const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 // DOM stays reachable. The start screen and the wizard carry a hero image as a data URL (about 2.7 MB of base64); parse5 builds
 // an attribute value one code point at a time, so each such image held in a kept window costs about 80 MB of heap. The
 // earlier windows are not used again after the next boot (`window`/`document` are replaced), so only their image sources go.
+// A test that reads the `src` of an image in an earlier window after the next boot gets an empty value; no current test does.
 const earlierWindows = [];
 function releaseEarlierImages() {
   for (const earlier of earlierWindows.splice(0)) {
