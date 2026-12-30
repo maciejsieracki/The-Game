@@ -15,7 +15,7 @@ Wynik zapisany przy tym odczycie: `dyspozycje/autobot/runs/R-CLAUDE-D5-RAPORT-CI
 ## Jak czytać liczby
 
 - Odczyt tabel (a), (c) i (d): 2026-12-30T18:11:22.076Z (UTC), repo `maciejsieracki/The-Game`, gałąź `rust-port-wip/civ3-claude-20261220`, polecenie `node tools/ci-raport.mjs rust-port-wip/civ3-claude-20261220 --runs 337`. Wynik zapisany w `runs/R-CLAUDE-D5-STAN-CI-ODSWIEZENIE-20261230/` (tylko raport tematu; wynik narzędzia nie jest dołączony do repo).
-- Odczyt kosztu w JSON (suma minut po przebiegach, tabela w punkcie (d)): 2026-12-30T18:18:00Z, to samo polecenie z `--json`. Próba tego odczytu jest o kilka minut późniejsza (5 przebiegów w toku). Zbiór tego odczytu NIE jest zbiorem z 18:11:22Z; patrz (d), punkt 2.
+- Odczyt kosztu (d) i liczba anulowanych od 2026-12-24T05:43:08Z: 2026-12-30T18:53:58Z, jeden zapisany zbiór (lista 817 przebiegów gałęzi + joby zbioru 280 przebiegów); patrz (d).
 - Próba (odczyt tabel): 337 przebiegów (`--runs 337` = 337 najnowszych w chwili 2026-12-30T18:11:22Z), od 2026-12-24T15:07:11Z do 2026-12-30T18:11:08Z. Zakończone: 336. W toku, pominięte: 1. Rozbieżność 337 vs 342: `gh api` z filtrem `created` 2026-12-24T15:07:11Z..2026-12-30T18:11:08Z zwraca `total_count` 342. Powód (arytmetyka po pełnej liście gałęzi, odczyt kontrolny 2026-12-30): 335 przebiegów ściśle po 15:07:11Z plus 7 przebiegów o tej samej sekundzie 15:07:11Z (4 anulowane, 3 zielone). Narzędzie bierze 337 najnowszych, więc do próby weszło 2 z tych 7 (kolejność ex aequo nie jest ustalona), a 5 zostało poza cięciem. Żaden przebieg nie powstał w przedziale 18:11:08Z–18:11:22Z, więc cięcie nie zmienia się w czasie odczytu.
 - Wyniki zakończonych przebiegów: zielone 266, czerwone 10, anulowane 60, inne 0.
 - Poprzedni odczyt (2026-12-24T05:43:08Z) miał inne okno: 337 przebiegów od 2026-12-20T09:40:49Z, zielone 170, czerwone 112, anulowane 54. Okna NIE przylegają: między nimi jest luka (created ściśle między 2026-12-24T06:12:13Z a 2026-12-24T15:07:11Z; 116 przebiegów: 93 zielone, 21 anulowane, 2 czerwone; odczyt `gh api`, pełna lista gałęzi). Opis luki i jej czerwonych przebiegów jest w punkcie (c). Różnice liczb wynikają z przesunięcia okna i z tej luki, nie tylko ze zmiany stanu CI.
@@ -166,7 +166,7 @@ Uwaga do N2: w logu jobu z 2026-12-30 (163142986149) widać też linie `not ok` 
 
 Kody N4 i „nie ustalono” są poza N1–N3 niżej. Luka nie ma zmierzonego kosztu (patrz (d)).
 
-Anulowane (Y2): wg odczytu `gh api` (lista przebiegów gałęzi, 2026-12-30T18:48Z) od odczytu 2026-12-24T05:43:08Z jest 84 przebiegi `cancelled` (21 w luce 06:12:13Z–15:07:11Z, 63 w oknie próby 15:07:11Z–18:11:08Z). Wiersz z przyczyną ma tylko 51614562233 (tabela poniżej, N3). Pozostałe 83 mają przyczynę zbiorczo „nie ustalono”: nie sprawdzono logów poszczególnych przebiegów i wierszy per ID nie dopisano. Y2 dla anulowanych NIE SPEŁNIONE (83 przebiegi bez wiersza per ID; zbiorcze „nie ustalono” bez wiersza per ID nie zamyka kryterium). Czy zbiorcze „nie ustalono” wystarcza zamiast wierszy per ID, to DO DECYZJI WŁAŚCICIELA; operator nie zawęża kryterium samodzielnie.
+Anulowane (Y2, pozycja zbiorcza wg decyzji działu 2026-12-30, runda 4): od odczytu 2026-12-24T05:43:08Z do 2026-12-30T18:18:00Z jest 84 przebiegi `cancelled` (liczba z listy gałęzi, odczyt 2026-12-30T18:53:58Z, licznik po polu `conclusion` i `created_at`; 21 w luce 06:12:13Z–15:07:11Z, 63 w oknie próby). Przyczyna: nie ustalono (logi tych przebiegów nie były czytane; hipoteza nie jest podawana jako fakt). Wiersz z przyczyną per ID ma tylko 51614562233 (N3, tabela poniżej).
 
 ### Historia: poprzedni odczyt (2026-12-24T05:43:08Z), czerwone przebiegi z tamtego okna
 
@@ -310,36 +310,39 @@ Ustalone czym naprawiono (sprawdzone w historii git):
 | 51459139336 | 43 | 2026-12-23 23:01 | Rust lint | Straznik pokrycia fmt/clippy (node --test) / Testy strażnika | C9 | Straznik pokrycia fmt/clippy: tak, kolejny zielony run 50 (4ef5487d8, 2026-12-24) |
 | 51510160030 | 36 | 2026-12-24 04:34 | Bridge contract | bridge contract (handler list, engine test, Tauri shell probe) / Bridge contract (node tests/bridge_contract.cjs) | C9 | bridge contract: nie, brak późniejszego zielonego w próbie |
 
-## (d) Koszt minut (szacunek i suma; odczyt 2026-12-30)
+## (d) Koszt minut (odczyt 2026-12-30T18:53:58Z, jeden zbiór)
 
-Dwie metody z dwóch różnych odczytów i zbiorów; nie należy ich mieszać:
+Wszystkie liczby tej sekcji pochodzą z jednego zapisanego odczytu `gh api` (tylko GET) i są policzone skryptem z tego pliku; nie poprawiano ich ręcznie. Plik odczytu leży poza repo (scratchpad operatora r4).
 
-1. **Szacunek per push** (tekst narzędzia, odczyt 2026-12-30T18:11:22Z): suma po workflow mediany kosztu pełnego przebiegu, tylko przebiegi z `event = push` i z danymi o jobach. **Linux 167.4 min, Windows 59.2 min, macOS 0.0 min, inne 0.0 min.** To szacunek kosztu jednego pusha, nie pomiar i nie minuty rozliczeniowe GitHub (czas ścienny jobów z `started_at`/`completed_at`).
-2. **Suma przebiegów** (JSON, odczyt 2026-12-30T18:18:00Z; zbiór: 337 najnowszych przebiegów z created ≤ 18:18:00Z, od 2026-12-24T15:26:30Z; zawiera 10 przebiegów z partii 18:11:50Z spoza tabeli (a), nie zawiera przebiegów 2026-12-24T15:07:11Z–15:26:30Z): suma czasów przebiegów z zakończonym wynikiem success lub failure, bez anulowanych. Tabela per workflow poniżej pochodzi z odczytu JSON, który podaje 276 przebiegów (= 337 − 61 anulowanych); jej wiersze sumują się do 276 (19+25+21+39+4+28+28+12+10+15+17+22+24+12), a NIE do 280. Y3 dla sum NIE SPEŁNIONE: tabela i sumy nie są policzone na zbiorze 280. Przeliczenie tego zbioru po fakcie (lista przebiegów gałęzi, odczyt 2026-12-30T18:48Z; sortowanie po created malejąco, remis na granicy po numerze runu malejąco): 269 success + 11 failure + 57 cancelled, czyli 280 przebiegów do sumy (success + failure), a nie 276. Wcześniejsze „270 + 11 + 56” było błędne i nie odpowiada żadnej regule remisu. Remis: granica 2026-12-24T15:26:30Z ma 9 przebiegów o tej samej sekundzie (6 success, 3 cancelled: 51614562181, 51614562191, 51614562196, 51614562254, 51614562233, 51614562213, 51614562259, 51614562208, 51614562263); do zbioru JSON wchodzi tylko jeden z nich, a reguły remisu narzędzia nie ustalono. Zbioru nie da się więc odtworzyć jednoznacznie, a sumy minut z tego odczytu (poniżej, Linux 10037 / Windows 3552.5) są NIEODTWARZALNE co do remisu: rozpiętość różnicy zależy od wybranego przebiegu (jeden przebieg). Wartości per workflow i per OS poniżej NIE zostały przeliczone na ten zbiór: traktować jako orientacyjne, do powtórzenia. Reguła: anulowane są pomijane w sumie kosztu, bo ich czas nie jest pełnym czasem wykonania). Ta sama reguła dotyczy metody 1. **Linux 10037 min, Windows 3552.5 min.** Pole `cost.perOs` i `cost.byWorkflow` w wyniku JSON.
-
-Porównanie z poprzednim odczytem (2026-12-24T06:33:18Z, `runs/R-CLAUDE-D5-RAPORT-CI-ZBIORCZY-20261224/ci-raport-koszt-push-odczyt-2.json`, metoda 2, 337 przebiegów, okno 2026-12-20T15:29:28Z–2026-12-24T06:12:13Z): Linux 5669 min, Windows 3207 min. Okna NIE przylegają: poprzednie okno kosztu kończy się 2026-12-24T06:12:13Z, a próba zaczyna się 2026-12-24T15:07:11Z; między nimi jest luka 116 przebiegów (patrz (c)), której koszt NIE ZMIERZONO. Dlatego poniższa różnica NIE jest przyrostem w tym okresie, tylko różnicą dwóch okien rozdzielonych luką: Linux +4368 min (+77%), Windows +345.5 min (+11%). Przyrost w samym okresie luki pozostaje nie zmierzony. Metoda 1 (mediana per push) nie ma zapisanej wartości z poprzedniego odczytu, więc nie da się jej porównać.
-
-Metoda 2, per workflow (zbiór 276 przebiegów, NIE 280; wartości w minutach; NIE SPEŁNIA Y3 — do przeliczenia na zbiorze 280):
+- Lista: 817 przebiegów gałęzi `rust-port-wip/civ3-claude-20261220` (paginacja, `total_count` 817).
+- Zbiór: przebiegi z `created_at` ≤ 2026-12-30T18:18:00Z, sortowane po `created_at` malejąco, remis po `run_number` malejąco, pierwsze 337. Zakres: od 2026-12-24T15:26:30Z (granica: run 391, id 51614562233; na tej sekundzie w liście jest 9 przebiegów i wchodzi tylko run 391) do 2026-12-30T18:11:50Z. Wynik zbioru: 337 = 269 success + 11 failure + 57 cancelled.
+- Koszt: suma `completed_at − started_at` jobów o wyniku success, failure lub timed_out, dla 280 przebiegów success + failure ze zbioru (wszystkie mają joby). Systemy wg etykiet runnera (`linux`, `windows`, `macos`, `inne`). Anulowane pominięte. Filtr zdarzenia (push/PR/ręczny) nie jest stosowany.
+- Liczba przebiegów w tabeli = 280 (suma kolumny).
 
 | Workflow | Przebiegi | Linux (min) | Windows (min) |
 | --- | ---: | ---: | ---: |
-| actionlint (składnia workflow) | 19 | 47 | 0 |
-| Bridge contract (engine test, Tauri shell probe, frontend contract) | 25 | 719 | 0 |
-| Cargo --locked guard (workflows + lockfiles) | 21 | 58 | 0 |
-| Code language (new lines in English, blocking) | 39 | 126 | 0 |
-| Code language (new lines in English, warn mode) | 4 | 129.5 | 0 |
-| Frontend v2 (typecheck + harness mapy 168x120 w Chromium) | 28 | 529.5 | 0 |
-| MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n) | 28 | 602.5 | 0 |
-| Rust engine (Linux + Windows parity) | 12 | 2389.5 | 3293.5 |
-| Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia) | 10 | 441.5 | 0 |
-| Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia) | 15 | 1144 | 0 |
-| Rust renderer (scaffold, CPU + GPU feature build) | 17 | 2562 | 0 |
-| Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1) | 22 | 1177.5 | 0 |
-| Tauri Windows cargo check (--locked, default and gpu3d) | 24 | 42 | 259 |
-| Tools tests (node --test, every tools/**/*.test.mjs) | 12 | 69 | 0 |
+| actionlint (składnia workflow) | 19 | 14.3 | 0 |
+| Bridge contract (engine test, Tauri shell probe, frontend contract) | 26 | 279.5 | 0 |
+| Cargo --locked guard (workflows + lockfiles) | 20 | 19.2 | 0 |
+| Code language (new lines in English, blocking) | 39 | 83.1 | 0 |
+| Code language (new lines in English, warn mode) | 4 | 9.8 | 0 |
+| Frontend v2 (typecheck + harness mapy 168x120 w Chromium) | 29 | 250.3 | 0 |
+| MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n) | 28 | 278.6 | 0 |
+| Rust engine (Linux + Windows parity) | 12 | 512 | 660.2 |
+| Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia) | 10 | 71.8 | 0 |
+| Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia) | 16 | 315.2 | 0 |
+| Rust renderer (scaffold, CPU + GPU feature build) | 18 | 789.2 | 0 |
+| Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1) | 23 | 460.8 | 0 |
+| Tauri Windows cargo check (--locked, default and gpu3d) | 24 | 15.5 | 101.7 |
+| Tools tests (node --test, every tools/**/*.test.mjs) | 12 | 14.3 | 0 |
+| **Suma** | **280** | **3113.6** | **761.9** |
 
-- Tauri Windows x64 (`tauri-windows.yml`): poza sumą jak poprzednio. Jedyny przebieg (nr 3, `workflow_dispatch`, 23:44 mediana) nie jest kosztem pusha na tej gałęzi.
-- Kierunek błędu bez zmian: przebiegi, które padły wcześnie, zaniżają medianę (mediana z zakończonych przebiegów bez anulowanych).
+Y3 (koszt na zbiorze): SPEŁNIONE dla tego odczytu: tabela i sumy są policzone na zbiorze 280 przebiegów success + failure. Poprzednie wartości (tabela na 276 przebiegów oraz sumy 10037 / 3552.5 min) są zastąpione tą tabelą; nie były odtwarzalne.
+
+Szacunek per push (osobny odczyt narzędzia `tools/ci-raport.mjs`, 2026-12-30T18:11:22Z, mediana per workflow, tylko `event = push`): Linux 167.4 min, Windows 59.2 min. To szacunek, nie pomiar i nie minuty rozliczeniowe GitHub.
+
+Porównanie: poprzedni odczyt kosztu (2026-12-24T06:33:18Z, okno 2026-12-20T15:29:28Z–2026-12-24T06:12:13Z, 337 przebiegów): Linux 5669 min, Windows 3207 min. To inne okno (między nimi luka 116 przebiegów, której koszt nie zmierzono), więc nie jest to przyrost w tym okresie i różnicy nie podaje się jako wniosku.
+
 
 ## (e) Co zajmuje najwięcej czasu i co można skrócić (propozycje, bez wdrażania)
 
