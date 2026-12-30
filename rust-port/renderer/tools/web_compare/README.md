@@ -2040,9 +2040,9 @@ high the same number of ROIs:
 | `WEB_COMPARE_DROP_LABEL=unit@<id>` | 21: 0.62, 16: 0.40 | 11: 0.44, 25: 0.53 | | |
 | `=hp@22`, `=flag@25`, `=frame@11` | 0.84, 0.63, 0.82 | | | |
 | `WEB_COMPARE_BATTLE=wrong-side` | 25 (flag MAE 30-39) | 11 | 14 | 14 |
-| `=wrong-facing` | 26, 0.21 | 12, 0.28 | 16, 0.38 | 15, 0.45 |
+| `=wrong-facing` | 26, 0.21 | 12, 0.28 | 16, 0.38 | 15, 0.30 |
 | `=flat-bars` (not turned to the camera) | 32 | 14 | 17 | 15 |
-| `=other-moment` (48 ms earlier) | | | 16, 0.13 | 12, below 0 |
+| `=other-moment` (48 ms earlier) | | | 16, -0.10 | 12, below 0 |
 | `=wrong-hp` (0.4 of the bar) | 11, 0.83 | 4, 0.86 | | |
 | `=wrong-morale` (0.4 of the bar) | 11, 0.80 | | | |
 | `=wrong-ammo` (the rest for the fill) | 6, 0.83 | | | |
