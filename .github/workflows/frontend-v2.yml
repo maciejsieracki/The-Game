@@ -263,15 +263,20 @@ jobs:
 
       # Harnesy partii REPIN (R-CLAUDE-D5-HARNESS-REPIN-CI-20261230): ui2c, ui3b, ui3c, ui3d (Chromium). Web = pin
       # repin-ui3-9b019a7d8 (web-pins.tsv), exported with git archive. Exit 0 = no difference outside the baseline
-      # (ui3b: expected-repin-ui3b-diffs.json). ui2c is gated in full, PNG included (run 52827421726: 0 differences on CI).
-      # ui3b, ui3c, ui3d run with --pix-report-only: the web/port PNG pairs are printed and reported with the reason
-      # below, but they do not fail the step. Run 52827421726 (ui3b) had the DOM/VEC part matching the baseline (26 of 26
-      # matched) and failed only on PNG pairs that are byte-identical on the dev box and differ on this runner (Playwright
-      # Chromium on Ubuntu fonts vs google-chrome), with no code change. DOM, VEC, ERR and COVER stay gated. ui2c is red on
-      # its old pin 86d510c66 (557 differences, measured; the cause is NOT established, see the header of run-repin-ui2c.mjs);
-      # on 9b019a7d8 it gives 0 differences (measured, EXIT 0). Fail-fast: the first red harness ends the step.
+      # (ui3b: expected-repin-ui3b-diffs.json). ui2c, ui3c and ui3d are gated in full, PNG included. ui3c and ui3d have not
+      # run on CI yet; locally (r2 measurement, Playwright Chromium) both pass with PNG gated (ui3c: 12 PNG, 0 differences;
+      # ui3d: 18 PNG, 0 differences), so their PNG gate stays on until CI shows a difference.
+      # ui3b runs with --pix-report-only. Measured on run 52827421726: the DOM/VEC part matched the baseline (26 of 26
+      # matched); 10 PNG pairs differed on the runner (PIX_differing=10, unexpected=10). Locally the same harness gives
+      # 9 PNG differences, all in the baseline. The cause is NOT established. Hypothesis: PNG bytes depend on the browser
+      # build and the system fonts. Measured: the same pin scenes give different web PNG bytes on the runner (Chrome for
+      # Testing 153.0.8010.12) and locally (HeadlessChrome 159.0.0.0, Playwright cache chromium-1243). The PNG pairs of all
+      # four harnesses are uploaded as artifact repin-pix-<run>, so the next CI run gives the evidence for the cause.
+      # DOM, VEC, ERR and COVER stay gated in ui3b. Fail-fast: the first red harness ends the step.
+      # ui2c is red on its old pin 86d510c66 (557 differences, measured; the cause is NOT established, see the header of
+      # run-repin-ui2c.mjs); on 9b019a7d8 it gives 0 differences (measured, EXIT 0).
       # Measured on the 4-core dev box, job with other topics running: ~5.2 min real, ~48 s CPU in all four.
-      # Repin harnesses on pin repin-ui3-9b019a7d8. The 12-minute step timeout (and the 25-minute job timeout) is set from
+      # Repin harnesses on pin repin-ui3-9b019a7d. The 12-minute step timeout (and the 25-minute job timeout) is set from
       # measurements on a 4-core development machine under load (summed wall time about 5.2 min); it is NOT verified on the
       # ubuntu-latest runner (2 vCPU). Correct the value from the wall time in the first CI run log.
       - name: Harnesy repin (ui2c, ui3b, ui3c, ui3d; Chromium)
@@ -287,14 +292,24 @@ jobs:
           rm -rf "$pin_dir"
           mkdir -p "$pin_dir"
           git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
-          pix_reason="PNG bytes depend on the browser build and the system fonts: CI runs Playwright Chromium on Ubuntu, the dev box google-chrome; web/port pairs identical on the dev box differed on CI with no code change (run 52827421726, ui3b)"
+          pix_reason="hypothesis, not established: PNG bytes depend on the browser build and the fonts; the same pin scenes differ between the runner (Chrome for Testing 153.0.8010.12) and local (HeadlessChrome 159.0.0.0); run 52827421726 ui3b: 10 PNG pairs differed on the runner"
           for h in run-repin-ui2c run-repin-ui3b run-repin-ui3c run-repin-ui3d; do
             pix_args=()
-            case "$h" in
-              run-repin-ui3b|run-repin-ui3c|run-repin-ui3d) pix_args=(--pix-report-only "$pix_reason") ;;
-            esac
-            node "tools/dom-harness/$h.mjs" --web-dir "$pin_dir" --playwright "$PLAYWRIGHT_DIR" "${pix_args[@]}"
+            # Only ui3b reports PNG differences without failing; ui2c, ui3c and ui3d keep the PNG gate (see the comment above).
+            if [ "$h" = "run-repin-ui3b" ]; then pix_args=(--pix-report-only "$pix_reason"); fi
+            node "tools/dom-harness/$h.mjs" --web-dir "$pin_dir" --playwright "$PLAYWRIGHT_DIR" --png-dir "$RUNNER_TEMP/repin-pix/$h" "${pix_args[@]}"
           done
+
+      # PNG evidence of the repin step (R-CLAUDE-D5-HARNESS-REPIN-CI-20261230): web and port PNG written by --png-dir, uploaded
+      # on every run (pass or fail) so the cause of the PNG difference on the runner can be read from the artifact. Retention 7 days.
+      - name: Upload the PNG evidence of the repin harnesses
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: repin-pix-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/repin-pix/
+          retention-days: 7
+          if-no-files-found: ignore
 
       # Web pins named by the node steps above (R-CLAUDE-D5-CI-PINY-LISTA): a git call that names a pin which the list does
       # not give to this job fails here, and so does a probe that logged no node process (exit 2). Runs after a failed step too.

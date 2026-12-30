@@ -5,10 +5,10 @@
  * `--pix-report-only <powód>`: PIX differences are printed and reported with the given reason, but they do not fail
  * the run. DOM, vector (VEC), error (ERR) and coverage (COVER) checks stay gated.
  *
- * Why the switch exists: PNG bytes depend on the browser build and on the system fonts. On the CI runner the browser is
- * Playwright's Chromium on Ubuntu, on the dev box it is google-chrome; a web/port pair that is byte-identical on the dev
- * box differed on CI (run 52827421726, ui3b) with no code change, so the byte comparison is not portable. The reason is
- * mandatory: a report-only run without a written reason is a usage error.
+ * Why the switch exists (hypothesis, cause not established): on CI run 52827421726 (ui3b) 10 PNG pairs differed on the
+ * runner while DOM and VEC matched. Measured: the same pin scenes give different web PNG bytes on the runner (Chrome for
+ * Testing 153.0.8010.12) and locally (HeadlessChrome 159.0.0.0). The suspected cause is the browser build and the system
+ * fonts; this is not verified. The reason is mandatory: a report-only run without a written reason is a usage error.
  * Pure functions: no I/O.
  */
 
