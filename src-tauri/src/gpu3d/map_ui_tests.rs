@@ -13,7 +13,7 @@ use std::sync::{Arc, Mutex};
 use civ_client::{RenderSource, SessionRenderFrame, SessionRenderMap};
 use civ_engine::domain::render_frame::{RenderFramePayload, RenderMapPayload, RenderUiParams};
 use civ_renderer::core::map_style::QualityTier;
-use civ_renderer::gpu::{wgpu, GpuContext, GpuError, MeshBatch, RgbaImage};
+use civ_renderer::gpu::{wgpu, GpuContext, GpuError, RgbaImage, SharedBatch, HIGHLIGHT_LABEL};
 use civ_renderer::pick::hex::HexCoord;
 use civ_view_model as vm;
 use serde_json::{json, Value};
@@ -24,8 +24,9 @@ use super::pacing::{FramePlan, LoopCmd, LoopState};
 use super::panel_window::{call_of, Call, LABEL as PANELS_LABEL};
 use super::present::{WindowFrame, TEST_WINDOW_USAGES};
 use super::runtime::{
-    handle_cmd, test_close_scene, test_draw_is_fresh, test_move_anim, test_reload_world,
-    test_render, test_scene, test_scene_mut, test_world, tick_frame, LoopStats, World,
+    handle_cmd, test_close_scene, test_draw_is_fresh, test_draw_list, test_move_anim,
+    test_reload_world, test_render, test_scene, test_scene_mut, test_world, tick_frame, LoopStats,
+    World,
 };
 use super::scene::{initial_zoom_flags, SessionScene};
 use super::surface::SurfacePhase;
@@ -217,7 +218,7 @@ impl Window {
     }
 
     /// Everything a frame draws over the terrain.
-    fn list(&mut self) -> Vec<MeshBatch> {
+    fn list(&mut self) -> Vec<SharedBatch> {
         let camera = self.rig.pick_camera().expect("camera");
         let scene = test_scene_mut(&mut self.world);
         let mut list = scene
@@ -234,7 +235,7 @@ impl Window {
     fn drawn(&mut self) -> (Vec<&'static str>, BTreeSet<u64>, BTreeSet<u64>) {
         let list = self.list();
         let ids = |kind: &str| -> BTreeSet<u64> {
-            let of = |b: &MeshBatch| {
+            let of = |b: &SharedBatch| {
                 let rest = b.label.strip_prefix(kind)?;
                 let id = rest.split(|c: char| !c.is_ascii_digit()).next()?;
                 Some(id.parse().expect("city id"))
@@ -365,6 +366,127 @@ fn the_state_of_main_changes_the_picture() {
     }
 }
 
+/// The city a label belongs to, when the city panel can hide it.
+fn city_of_label(label: &str) -> Option<u64> {
+    let kinds = ["city:", "outline:", "revolt:", "badge:"];
+    let rest = kinds.iter().find_map(|k| label.strip_prefix(k))?;
+    rest.split(|c: char| !c.is_ascii_digit())
+        .next()?
+        .parse()
+        .ok()
+}
+
+impl Window {
+    /// The list the window draws: terrain, objects, sky, labels and alerts.
+    fn whole_list(&mut self) -> Vec<SharedBatch> {
+        let camera = self.rig.pick_camera().expect("camera");
+        let mut list = test_draw_list(&self.world).to_vec();
+        let scene = test_scene_mut(&mut self.world);
+        let (w, h) = SIZE;
+        list.extend(scene.label_batches(&camera, w, h).expect("labels"));
+        list.extend(scene.city_alert_batches(&camera, w, h).expect("alerts"));
+        list
+    }
+
+    /// [`Self::whole_list`] of the plain exports with only the city `panel`.
+    fn exported(&self, panel: Option<u64>) -> Vec<SharedBatch> {
+        let camera = self.rig.pick_camera().expect("camera");
+        let scene = self.scene();
+        let (_, mut list) = scene.exported_batches(&initial_zoom_flags());
+        list.extend(scene.exported_labels(&camera, SIZE.0, SIZE.1));
+        let hidden = |id: u64| panel.is_some_and(|p| p != id);
+        list.retain(|b| !city_of_label(&b.label).is_some_and(hidden));
+        list
+    }
+}
+
+fn same_batches(a: &[SharedBatch], b: &[SharedBatch]) -> bool {
+    a.len() == b.len() && a.iter().zip(b).all(|(a, b)| Arc::ptr_eq(a, b))
+}
+
+/// The labels of `list` whose batches are not in `before`.
+fn made(list: &[SharedBatch], before: &[SharedBatch]) -> Vec<String> {
+    let new = |b: &&SharedBatch| !before.iter().any(|a| Arc::ptr_eq(a, b));
+    list.iter().filter(new).map(|b| b.label.clone()).collect()
+}
+
+/// The city panel and the build mode copy no batch: they only leave some out
+/// or add their own, and the end of either gives back the very same batches
+/// (R-CLAUDE-R3D-D1-OKNO-LISTA-PARTII-20261224). The list equals the plain
+/// exports with the same cities left out.
+#[test]
+fn the_panel_and_the_build_mode_copy_no_batch() {
+    let mut w = Window::new();
+    let generation = w.scene().generation();
+    // The first frame after a load; the start state changes nothing.
+    w.frame();
+    let start = w.whole_list();
+    assert!(start == w.exported(None), "list == exports");
+    for kind in ["city:", "outline:", "revolt:", "badge:", "worker:"] {
+        let cities = start.iter().filter(|b| b.label.starts_with(kind));
+        assert!(cities.count() > 1, "{kind}");
+    }
+    let mut show = |change: Value| {
+        w.main_sends(&state(&change), generation);
+        assert_eq!(w.frame(), FramePlan::Redraw, "{change}");
+        let list = w.whole_list();
+        let panel = change["cityPanel"].as_u64();
+        assert!(list == w.exported(panel), "{change}: list == exports");
+        list
+    };
+    for city in [ROME, 2] {
+        let list = show(json!({ "cityPanel": city }));
+        let cities = list.iter().filter_map(|b| city_of_label(&b.label));
+        assert_eq!(cities.collect::<BTreeSet<_>>(), BTreeSet::from([city]));
+        assert!(!list.iter().any(|b| b.label.starts_with("badge:")));
+        assert!(list.len() < start.len());
+        let new = made(&list, &start);
+        assert!(new.is_empty(), "panel {city}: {new:?}");
+    }
+    let list = show(json!({}));
+    assert!(
+        same_batches(&list, &start),
+        "closed: {:?}",
+        made(&list, &start)
+    );
+
+    for mode in [
+        json!({ "kind": "city" }),
+        json!({ "kind": "improvement", "key": "farma" }),
+        json!({ "kind": "wonder", "key": "piramidy" }),
+        json!({ "kind": "open" }),
+    ] {
+        let list = show(json!({ "buildMode": mode }));
+        let new = made(&list, &start);
+        let own = new.iter().all(|l| l.starts_with(HIGHLIGHT_LABEL));
+        assert!(own, "{mode}: {new:?}");
+        assert_eq!(new.is_empty(), mode["kind"] == "open", "{mode}: {new:?}");
+        assert!(
+            made(&start, &list).is_empty(),
+            "{mode}: all of the map stays"
+        );
+    }
+    let list = show(json!({}));
+    assert!(
+        same_batches(&list, &start),
+        "off: {:?}",
+        made(&list, &start)
+    );
+
+    // Badges that change while the panel hides them do not come back old.
+    let panel = state(&json!({ "cityPanel": ROME }));
+    w.main_sends(&panel, generation);
+    w.frame();
+    test_scene_mut(&mut w.world).test_badge = Some(|badge| badge.population += 1.0);
+    w.main_sends(&state(&json!({})), generation);
+    w.frame();
+    let list = w.whole_list();
+    assert!(list == w.exported(None), "changed badges: list == exports");
+    let badges = list.iter().filter(|b| b.label.starts_with("badge:"));
+    let badges: Vec<_> = badges.map(|b| b.label.clone()).collect();
+    assert_eq!(made(&list, &start), badges, "only the badges are new");
+}
+
 /// Only `main`, only whole states with known fields and values.
 #[test]
 fn other_windows_and_other_shapes_are_refused() {
@@ -471,7 +593,7 @@ fn a_change_asks_no_engine_and_keeps_the_rest() {
     assert_eq!(hovered(&w), [ostia.to_string()]);
     let kept = |w: &mut Window| {
         let list: Vec<_> = w.list();
-        let mine = |b: &&MeshBatch| {
+        let mine = |b: &&SharedBatch| {
             let kinds = ["unit:", "selection", "highlight", "route"];
             kinds.iter().any(|k| b.label.starts_with(k))
         };

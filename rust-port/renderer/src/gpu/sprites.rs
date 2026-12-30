@@ -63,6 +63,8 @@
 //! not pickable on the web ([`super::pick`]). Out of scope: fog opacity of
 //! worker icons.
 
+use std::collections::HashMap;
+
 use super::draw::{BatchMaterial, BatchTexture, BatchTopology, FaceSide, MeshBatch, Shading};
 use crate::cities::overlay::{CanvasTexture, SpriteNode, TextureFilter};
 use crate::jsmath::{js_cos, js_sin};
@@ -165,11 +167,23 @@ impl SpriteDraw {
     ///
     /// # Errors
     /// [`RasterError`] when the glyph canvas cannot be created.
-    #[allow(clippy::cast_possible_truncation)]
     pub fn from_export(label: impl Into<String>, s: &GpuSprite) -> Result<Self, RasterError> {
+        Self::from_export_with(label, s, &mut GlyphTextures::default())
+    }
+
+    /// [`Self::from_export`] with the painted glyphs kept in `glyphs`.
+    ///
+    /// # Errors
+    /// As [`Self::from_export`].
+    #[allow(clippy::cast_possible_truncation)]
+    pub fn from_export_with(
+        label: impl Into<String>,
+        s: &GpuSprite,
+        glyphs: &mut GlyphTextures,
+    ) -> Result<Self, RasterError> {
         let m = &s.material;
         let texture = match m.map {
-            Some(Texture::Glyph(g)) => Some(glyph_texture(&g)?),
+            Some(Texture::Glyph(g)) => Some(glyphs.get(&g)?),
             None => None,
         };
         Ok(Self {
@@ -352,11 +366,44 @@ pub fn glyph_texture(g: &GlyphTexture) -> Result<BatchTexture, RasterError> {
     Ok(BatchTexture {
         width: g.size,
         height: g.size,
-        rgba: ctx.to_rgba8_straight(),
+        rgba: ctx.to_rgba8_straight().into(),
         srgb: false,
         flip_y: true,
         mipmaps: true,
     })
+}
+
+/// Painted glyph canvases ([`glyph_texture`]) kept between frames (the web
+/// keeps the canvas of a sprite with the sprite).
+#[derive(Clone, Debug, Default)]
+pub struct GlyphTextures(Vec<(GlyphTexture, BatchTexture)>);
+
+impl GlyphTextures {
+    fn get(&mut self, g: &GlyphTexture) -> Result<BatchTexture, RasterError> {
+        if let Some((_, t)) = self.0.iter().find(|(k, _)| k == g) {
+            return Ok(t.clone());
+        }
+        let t = glyph_texture(g)?;
+        self.0.push((*g, t.clone()));
+        Ok(t)
+    }
+}
+
+/// The sprites of a scene export, labelled `"{prefix}/sprite#<node>"`.
+///
+/// # Errors
+/// See [`SpriteDraw::from_export`].
+pub fn export_sprites(
+    export: &GpuExport,
+    prefix: &str,
+    glyphs: &mut GlyphTextures,
+) -> Result<Vec<SpriteDraw>, RasterError> {
+    let label = |s: &GpuSprite| format!("{prefix}/sprite#{}", s.node);
+    export
+        .sprites
+        .iter()
+        .map(|s| SpriteDraw::from_export_with(label(s), s, glyphs))
+        .collect()
 }
 
 /// Every sprite of a scene export as a camera-facing batch.
@@ -370,14 +417,9 @@ pub fn export_sprite_batches(
     width: u32,
     height: u32,
 ) -> Result<Vec<MeshBatch>, RasterError> {
-    export
-        .sprites
-        .iter()
-        .map(|s| {
-            SpriteDraw::from_export(format!("{prefix}/sprite#{}", s.node), s)
-                .map(|d| d.batch(camera, width, height))
-        })
-        .collect()
+    let sprites = export_sprites(export, prefix, &mut GlyphTextures::default())?;
+    let batches = sprites.iter().map(|s| s.batch(camera, width, height));
+    Ok(batches.collect())
 }
 
 /// Screen-space height in pixels of a sprite of world height `world_h`
@@ -422,7 +464,7 @@ pub fn city_badge_sprites(
     cities: &crate::models::cities::renderer::CityRenderer,
     assets: Option<&dyn crate::cities::overlay::stat_chip::CityMapBadgeAssets>,
     device_pixel_ratio: Option<f64>,
-    textures: &mut std::collections::HashMap<String, CanvasTexture>,
+    textures: &mut HashMap<String, CanvasTexture>,
 ) -> Result<Vec<SpriteDraw>, RasterError> {
     let mut out = Vec::new();
     for chip in chips.chips() {
@@ -493,7 +535,7 @@ pub fn path_turn_label_texture(text: &str) -> Result<BatchTexture, RasterError> 
     Ok(BatchTexture {
         width: W,
         height: H,
-        rgba: ctx.to_rgba8_straight(),
+        rgba: ctx.to_rgba8_straight().into(),
         srgb: false,
         flip_y: true,
         mipmaps: true,
@@ -510,6 +552,24 @@ pub fn path_turn_label_texture(text: &str) -> Result<BatchTexture, RasterError> 
 pub fn route_label_sprites(
     route: &crate::map_units::PathRoute,
 ) -> Result<Vec<SpriteDraw>, RasterError> {
+    route_label_sprites_with(route, &mut HashMap::new())
+}
+
+/// [`route_label_sprites`] with the painted canvases kept in `textures`, one
+/// per text; those of texts the route does not show are dropped.
+///
+/// # Errors
+/// See [`path_turn_label_texture`].
+pub fn route_label_sprites_with<S: std::hash::BuildHasher>(
+    route: &crate::map_units::PathRoute,
+    textures: &mut HashMap<String, BatchTexture, S>,
+) -> Result<Vec<SpriteDraw>, RasterError> {
+    textures.retain(|text, _| route.labels.iter().any(|l| l.text == *text));
+    for l in &route.labels {
+        if !textures.contains_key(&l.text) {
+            textures.insert(l.text.clone(), path_turn_label_texture(&l.text)?);
+        }
+    }
     route
         .labels
         .iter()
@@ -528,7 +588,7 @@ pub fn route_label_sprites(
             let mut s = SpriteDraw::new(
                 format!("{ROUTE_TURN_LABEL}#{i}:{}", l.text),
                 world,
-                Some(path_turn_label_texture(&l.text)?),
+                textures.get(&l.text).cloned(),
             );
             s.depth_test = false;
             s.render_order = l.render_order;

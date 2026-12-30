@@ -48,7 +48,7 @@ fn plain_canvas_texture(ctx: &Canvas2dLite) -> BatchTexture {
     BatchTexture {
         width: ctx.width(),
         height: ctx.height(),
-        rgba: ctx.to_rgba8_straight(),
+        rgba: ctx.to_rgba8_straight().into(),
         srgb: false,
         flip_y: true,
         mipmaps: true,

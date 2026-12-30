@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "about": "Registry of the gpu3d test data (src-tauri/src/gpu3d/testdata). Read by testdata-gen.test.mjs. Every gen-*.cjs of the directory must be listed in generators (or the test is red); every *.json of the directory must be the output of a listed generator or a manual entry with a reason. reads = where the generator takes its data from; webPin = a row of .github/scripts/web-pins.tsv (name) that the generator fetches with git show, or whose SHA its code carries because it copies web code from that commit (the copied constants are not compared with the pin byte by byte). The registry test fails when the row's SHA is no longer in the generator, so a repin sends the copies back for a check.",
+  "dir": "src-tauri/src/gpu3d/testdata",
+  "generators": [
+    {
+      "gen": "gen-battle-bars.cjs",
+      "out": "battle-bars.json",
+      "mode": "three",
+      "webPin": "repin-r4-07d2fbd7",
+      "reads": [
+        "git show 07d2fbd72 gra/src/battle/battleScene.ts (pin, copied to a temp file)",
+        "three@0.169.0 (argument, outside the repository; CIV_THREE_DIR in CI)",
+        "typescript (argument, frontend-v2 node_modules)"
+      ],
+      "command": "git show 07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/battle/battleScene.ts > TMP/battleScene.ts; cd src-tauri && node src/gpu3d/testdata/gen-battle-bars.cjs TMP/battleScene.ts <dir of three@0.169.0> frontend-v2/node_modules/typescript > src/gpu3d/testdata/battle-bars.json"
+    },
+    {
+      "gen": "gen-battle-city-keys.cjs",
+      "out": "battle-city-keys.json",
+      "mode": "node",
+      "webPin": "repin-r4-07d2fbd7",
+      "reads": [
+        "git show 07d2fbd72 gra/src: battle/battleScene.ts, ui/cityUxFrame.ts, main.ts, ui/escapeOverlayStack.ts, render/camera.ts",
+        "frontend-v2/public/map3d/input.js (live file)",
+        "frontend-v2/src/controller/cameraKeys.ts (live file, bundled by esbuild)",
+        "city-panel.json (committed JSON of this directory, see reads_json)",
+        "esbuild, jsdom (frontend-v2 node_modules)"
+      ],
+      "reads_json": ["city-panel.json"],
+      "command": "cd src-tauri && node src/gpu3d/testdata/gen-battle-city-keys.cjs > src/gpu3d/testdata/battle-city-keys.json"
+    },
+    {
+      "gen": "gen-battle-layer.mjs",
+      "out": "battle-layer.json",
+      "mode": "excluded",
+      "webPin": "repin-r4-07d2fbd7",
+      "reason": "Input is a file written by the Rust test the_unit_under_the_cursor_is_the_one_of_the_web (CIV_BATTLE_LAYER_WRITE=<file>, cargo test --features gpu3d). It cannot run in node without cargo. With that file the generator gives the committed JSON byte for byte. That Rust test compares the cursors, the units found, the port values of the cards and the port side of the sweep with the committed JSON on every run; it does not compare the labels, the view and the clock of the moments. The web side of the JSON is compared with the real page of the panels by page.layer.test.mjs.",
+      "writer": "CIV_BATTLE_LAYER_WRITE in src-tauri/src/gpu3d/siege_tests.rs",
+      "reads": [
+        "argument: storms JSON written by cargo test (CIV_BATTLE_LAYER_WRITE)",
+        "argument: directory holding node_modules with three@0.169.0 and esbuild@0.24.0 (outside the repository)",
+        "git archive 07d2fbd72 gra/src gra/data (pin, unpacked in a temp directory)",
+        "rust-port/renderer/tests/fixtures/battle3d: dom_stub.ts, three_shim.ts (live files)"
+      ],
+      "command": "cd src-tauri && npm install --prefix DIR three@0.169.0 esbuild@0.24.0; CIV_BATTLE_LAYER_WRITE=STORMS.json cargo test --features gpu3d --lib the_unit_under_the_cursor; node src/gpu3d/testdata/gen-battle-layer.mjs STORMS.json DIR > src/gpu3d/testdata/battle-layer.json"
+    },
+    {
+      "gen": "gen-battle-minimap.cjs",
+      "out": "battle-minimap.json",
+      "mode": "excluded",
+      "webPin": "repin-r4-07d2fbd7",
+      "reason": "The storms part comes from a file written by the Rust test the_minimap_shows_what_the_web_draws (CIV_BATTLE_MINIMAP_WRITE=<file>, cargo test --features gpu3d). Without that file node cannot make it; the Rust test compares the engine's storms with the committed JSON on every run. The keys window, map and gestures need no cargo input: the web panel is cut from the pin and played in jsdom, so the test named in partial compares them in node.",
+      "writer": "CIV_BATTLE_MINIMAP_WRITE in src-tauri/src/gpu3d/siege_tests.rs",
+      "partial": { "input": "{\"storms\":[]}", "keys": ["window", "map", "gestures"] },
+      "reads": [
+        "argument: storms JSON written by cargo test (CIV_BATTLE_MINIMAP_WRITE); only the keys of partial are checked without it",
+        "git show 07d2fbd72 gra/src/battle: battleScene.ts, battleHudTheme.ts, battleMinimap.ts (pin, cut out of the files)",
+        "esbuild, jsdom (frontend-v2 node_modules)"
+      ],
+      "command": "CIV_BATTLE_MINIMAP_WRITE=STORMS.json cargo test --features gpu3d --lib the_minimap_shows_what_the_web_draws; cd src-tauri && node src/gpu3d/testdata/gen-battle-minimap.cjs STORMS.json > src/gpu3d/testdata/battle-minimap.json"
+    },
+    {
+      "gen": "gen-battle-mouse.cjs",
+      "out": "battle-mouse.json",
+      "mode": "node",
+      "webPin": "repin-r4-07d2fbd7",
+      "reads": [
+        "frontend-v2/public/map3d/input.js (live file)",
+        "Web class copied into the script; the pin lines it copies are cited in comments (not read at run time)"
+      ],
+      "command": "cd src-tauri && node src/gpu3d/testdata/gen-battle-mouse.cjs > src/gpu3d/testdata/battle-mouse.json"
+    },
+    {
+      "gen": "gen-battle-panels.cjs",
+      "out": "battle-panels.json",
+      "mode": "excluded",
+      "webPin": "repin-r4-07d2fbd7",
+      "reason": "Input is a file written by the Rust test the_panels_show_what_the_web_counts (CIV_BATTLE_PANELS_WRITE=<file>, cargo test --features gpu3d). It cannot run in node without cargo. The Rust test compares the committed JSON with the states of the engine on every run, so drift is caught there, not here.",
+      "writer": "CIV_BATTLE_PANELS_WRITE in src-tauri/src/gpu3d/siege_tests.rs",
+      "reads": [
+        "argument: storms JSON written by cargo test (CIV_BATTLE_PANELS_WRITE)",
+        "git show 07d2fbd72 gra/src/battle/battleScene.ts (pin, cut out of the file)",
+        "esbuild (frontend-v2 node_modules)"
+      ],
+      "command": "CIV_BATTLE_PANELS_WRITE=STORMS.json cargo test --features gpu3d --lib the_panels_show_what_the_web_counts; cd src-tauri && node src/gpu3d/testdata/gen-battle-panels.cjs STORMS.json > src/gpu3d/testdata/battle-panels.json"
+    },
+    {
+      "gen": "gen-key-layouts.cjs",
+      "out": "key-layouts.json",
+      "mode": "node",
+      "webPin": "repin-r4-07d2fbd7",
+      "reads": [
+        "frontend-v2/public/map3d/input.js (live file)",
+        "frontend-v2/src/controller/cameraKeys.ts (live file, bundled by esbuild)",
+        "web key handling: constants copied into the script, cited by line in comments"
+      ],
+      "command": "cd src-tauri && node src/gpu3d/testdata/gen-key-layouts.cjs > src/gpu3d/testdata/key-layouts.json"
+    },
+    {
+      "gen": "gen-map-drag.cjs",
+      "out": "map-drag.json",
+      "mode": "node",
+      "webPin": "repin-r4-07d2fbd7",
+      "reads": [
+        "git show 07d2fbd72 gra/src/render/camera.ts (pin)",
+        "frontend-v2/public/map3d/input.js (live file)",
+        "esbuild, three stub inside the script"
+      ],
+      "command": "cd src-tauri && node src/gpu3d/testdata/gen-map-drag.cjs > src/gpu3d/testdata/map-drag.json"
+    },
+    {
+      "gen": "gen-map3d-input.cjs",
+      "out": "map3d-input.json",
+      "mode": "node",
+      "reads": [
+        "frontend-v2/public/map3d/input.js (live file)",
+        "devicePixelRatio 1.5 (a parameter of the input, not a web value; the web reads window.devicePixelRatio at battleScene.ts:3414 @07d2fbd72)"
+      ],
+      "command": "cd src-tauri && node src/gpu3d/testdata/gen-map3d-input.cjs > src/gpu3d/testdata/map3d-input.json"
+    },
+    {
+      "gen": "gen-mouse-buttons.cjs",
+      "out": "mouse-buttons.json",
+      "mode": "browser",
+      "webPin": "repin-r4-07d2fbd7",
+      "reads": [
+        "git show 07d2fbd72: gra/src/battle/battleScene.ts, gra/src/main.ts, gra/src/render/camera.ts (pin)",
+        "frontend-v2/public/map3d/input.js (live file)",
+        "Chromium through Playwright (PLAYWRIGHT_DIR in CI, outside the repository)"
+      ],
+      "command": "cd src-tauri && NODE_PATH=<dir holding playwright> node src/gpu3d/testdata/gen-mouse-buttons.cjs > src/gpu3d/testdata/mouse-buttons.json"
+    }
+  ],
+  "manual": [
+    { "file": "arrival.json", "reason": "No generator and no writer in the repository (grep of D1). Played by map_click.rs and main.mapState.test.mjs." },
+    { "file": "battle-keys.json", "reason": "No generator and no writer in the repository (grep of D1). Played by siege_tests.rs and map3dInput.test.mjs." },
+    { "file": "city-attack.json", "reason": "No generator and no writer in the repository (grep of D1). Played by siege_tests.rs and the cityAttack tests." },
+    { "file": "city-panel.json", "reason": "No generator and no writer in the repository (grep of D1). Read by gen-battle-city-keys.cjs and cityPanel.fixture.mjs." },
+    { "file": "city-panel-keys.json", "reason": "No generator and no writer in the repository (grep of D1). Played by map_click.rs; read by cityPanel.fixture.mjs." },
+    { "file": "city-panel-march.json", "reason": "No generator and no writer in the repository (grep of D1). Played by map_click.rs; read by cityPanel.fixture.mjs." },
+    { "file": "city-pick.json", "reason": "No generator and no writer in the repository (grep of D1). Played by map_click.rs; read by the mapState and controller tests." },
+    { "file": "main-keys.json", "reason": "No generator and no writer in the repository (grep of D1). Played by battle_camera.rs and mod.rs; read by main.cameraKeys.test.mjs." },
+    { "file": "map-click.json", "reason": "No generator and no writer in the repository (grep of D1). Played by map_click.rs; read by the cityPick and map3dInput tests." },
+    { "file": "map-keys.json", "reason": "No generator and no writer in the repository (grep of D1). Played by window_keys.rs; read by the mapWindowKeys and siegeEnd tests." },
+    { "file": "map-press.json", "reason": "No generator and no writer in the repository (grep of D1). Played by map_click.rs; read by main.mapState.test.mjs." },
+    { "file": "map-ui.json", "reason": "No generator and no writer in the repository (grep of D1). Played by map_ui_tests.rs and build_ghost.rs; read by the cityPanel and mapUiState tests." },
+    { "file": "next-army.json", "reason": "No generator and no writer in the repository. Played on the real engine and window by gpu3d/arrival.rs; read by main.nextArmy.test.mjs." },
+    { "file": "siege-end.json", "reason": "Written by siege_tests.rs with CIV_SIEGE_END_WRITE=1 (not a generator of this directory); read by the siegeEnd and cityPanel tests." },
+    { "file": "state-event.json", "reason": "No generator and no writer in the repository (grep of D1; CIV_STATE_EVENT_DUMP writes other files). Played by map_click.rs; read by main.mapState.test.mjs." },
+    { "file": "ui-focus.json", "reason": "No generator and no writer in the repository (grep of D1). Played by mod.rs; read by the cameraFocus test." }
+  ]
+}

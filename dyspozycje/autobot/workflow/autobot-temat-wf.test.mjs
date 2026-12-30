@@ -250,13 +250,13 @@ test('K5: FC FAIL → runda 2 zaczyna od Operatora z ustaleniami FC, potem Evalu
   assert.equal(result.result, 'READY_FOR_INTEGRATION')
 })
 
-test('K5: limit 5 rund → LIMIT-5-EXCEEDED, bez szóstej rundy', async () => {
-  const plan = { fc: Array.from({ length: 5 }, () => verdict('FAIL', true, 'Wada')) }
+test('K5: limit 10 rund → LIMIT-10-EXCEEDED, bez jedenastej rundy', async () => {
+  const plan = { fc: Array.from({ length: 10 }, () => verdict('FAIL', true, 'Wada')) }
   const { result, calls } = await run(BASE, plan)
-  assert.equal(result.result, 'LIMIT-5-EXCEEDED')
-  assert.equal(calls.filter((c) => c.role === 'fc').length, 5)
-  assert.equal(calls.filter((c) => c.role === 'op').length, 5)
-  assert.ok(!calls.some((c) => c.round === 6), 'szósta runda')
+  assert.equal(result.result, 'LIMIT-10-EXCEEDED')
+  assert.equal(calls.filter((c) => c.role === 'fc').length, 10)
+  assert.equal(calls.filter((c) => c.role === 'op').length, 10)
+  assert.ok(!calls.some((c) => c.round === 11), 'jedenasta runda')
 })
 
 test('K5: start=evaluator pomija Operatora i wymaga opCommit', async () => {
@@ -373,7 +373,7 @@ test('R2-3: start=operator z startRound=2 i operatorBrief: runda 2, ustalenia w 
   const { result, calls } = await run({ ...BASE, startRound: 2, operatorBrief: 'Brak testu regresji' })
   assert.deepEqual(seq(calls), ['op2', 'ev2', 'fc2'])
   assert.ok(calls[0].prompt.includes('Brak testu regresji'), 'op r2 dostaje ustalenia z operatorBrief')
-  assert.ok(calls[0].prompt.includes('Runda 2/5'))
+  assert.ok(calls[0].prompt.includes('Runda 2/10'))
   assert.deepEqual(reportNames(calls), ['14-operator-r2.md', '15-evaluator-r2.md', '17-final-control-r2.md'])
   assert.equal(result.result, 'READY_FOR_INTEGRATION')
 })
@@ -384,17 +384,17 @@ test('R2-3: start=obrona z startRound=2 pisze 16-obrona-r2.md, nie 10-obrona-r2.
   assert.deepEqual(reportNames(calls), ['16-obrona-r2.md', '17-final-control-r2.md'])
 })
 
-test('R2-3: limit 5 obejmuje rundy zużyte wcześniej', async () => {
-  const one = await run({ ...BASE, startRound: 5 }, { fc: [verdict('FAIL', true, 'Wada')] })
-  assert.equal(one.result.result, 'LIMIT-5-EXCEEDED')
-  assert.deepEqual(seq(one.calls), ['op5', 'ev5', 'fc5'])
-  const two = await run({ ...BASE, startRound: 4 }, { fc: Array.from({ length: 3 }, () => verdict('FAIL', true, 'Wada')) })
-  assert.equal(two.result.result, 'LIMIT-5-EXCEEDED')
-  assert.deepEqual(seq(two.calls), ['op4', 'ev4', 'fc4', 'op5', 'ev5', 'fc5'])
+test('R2-3: limit 10 obejmuje rundy zużyte wcześniej', async () => {
+  const one = await run({ ...BASE, startRound: 10 }, { fc: [verdict('FAIL', true, 'Wada')] })
+  assert.equal(one.result.result, 'LIMIT-10-EXCEEDED')
+  assert.deepEqual(seq(one.calls), ['op10', 'ev10', 'fc10'])
+  const two = await run({ ...BASE, startRound: 9 }, { fc: Array.from({ length: 3 }, () => verdict('FAIL', true, 'Wada')) })
+  assert.equal(two.result.result, 'LIMIT-10-EXCEEDED')
+  assert.deepEqual(seq(two.calls), ['op9', 'ev9', 'fc9', 'op10', 'ev10', 'fc10'])
 })
 
-test('R2-3: startRound walidowany (1-5, całkowity) z nazwą argumentu w błędzie, bez agenta; napis "2" działa', async () => {
-  for (const bad of [0, 6, 1.5, -1, 'x', '', null, true]) {
+test('R2-3: startRound walidowany (1-10, całkowity) z nazwą argumentu w błędzie, bez agenta; napis "2" działa', async () => {
+  for (const bad of [0, 11, 1.5, -1, 'x', '', null, true]) {
     const calls = []
     await assert.rejects(run({ ...BASE, startRound: bad }, {}, calls), (e) => /startRound/.test(e.message), `startRound=${JSON.stringify(bad)}`)
     assert.equal(calls.length, 0, `agent wywołany dla startRound=${JSON.stringify(bad)}`)
@@ -467,12 +467,12 @@ test('R3-1: READY tylko przy PASS albo PASS-WITH-NOTES z defenseNeeded=false', a
   }
 })
 
-test('R3-1: PASS-WITH-NOTES z defenseNeeded=true w każdej rundzie → LIMIT-5-EXCEEDED, bez szóstej rundy', async () => {
-  const plan = { fc: Array.from({ length: 5 }, () => verdict('PASS-WITH-NOTES', true, 'Wada')) }
+test('R3-1: PASS-WITH-NOTES z defenseNeeded=true w każdej rundzie → LIMIT-10-EXCEEDED, bez jedenastej rundy', async () => {
+  const plan = { fc: Array.from({ length: 10 }, () => verdict('PASS-WITH-NOTES', true, 'Wada')) }
   const { result, calls } = await run(BASE, plan)
-  assert.equal(result.result, 'LIMIT-5-EXCEEDED')
-  assert.equal(calls.filter((c) => c.role === 'fc').length, 5)
-  assert.ok(!calls.some((c) => c.round === 6), 'szósta runda')
+  assert.equal(result.result, 'LIMIT-10-EXCEEDED')
+  assert.equal(calls.filter((c) => c.role === 'fc').length, 10)
+  assert.ok(!calls.some((c) => c.round === 11), 'jedenasta runda')
 })
 
 // R3-2 po zmianie K3: REPORT-MISSING wymaga pustej treści raportu. Zły reportPath przy pełnej treści → K3 (missingReports).
@@ -648,4 +648,13 @@ test('K7: README opisuje zapisz-raporty.mjs, missingReports, start final-control
   for (const s of ['zapisz-raporty.mjs', 'missingReports', '"start": "final-control"', 'Wytwór do oceny', 'kryterium | pomiar']) {
     assert.ok(doc.includes(s), `README bez: ${s}`)
   }
+})
+
+test('Eskalacja: Haiku w rundach 1-5, od rundy 6 Sonnet medium; inne modele bez zmian', async () => {
+  const plan = { fc: Array.from({ length: 2 }, () => verdict('FAIL', true, 'Wada')) }
+  const a = await run({ ...BASE, workKind: 'nie-3d', effort: 'medium', startRound: 5 }, { fc: [...plan.fc, verdict('PASS', false, '')] })
+  assert.ok(a.calls.filter((c) => c.round === 5).every((c) => c.opts.model === 'haiku'))
+  assert.ok(a.calls.filter((c) => c.round >= 6).every((c) => c.opts.model === 'sonnet' && c.opts.effort === 'medium'))
+  const b = await run({ ...BASE, workKind: '3d', opModel: 'sonnet', effort: 'high', startRound: 6 }, {})
+  assert.ok(b.calls.every((c) => c.opts.model === 'sonnet' && c.opts.effort === 'high'))
 })

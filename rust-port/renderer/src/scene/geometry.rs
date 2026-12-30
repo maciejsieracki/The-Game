@@ -271,8 +271,9 @@ impl PartialEq for dyn GeoBody {
     }
 }
 
-/// Geometry of a mesh node.
-#[derive(Debug, Clone, PartialEq)]
+/// Geometry of a mesh node. Two nodes with one shared body or buffer are
+/// equal without reading it.
+#[derive(Debug, Clone)]
 pub enum Geo {
     /// A parametric Three.js primitive.
     Prim(Prim),
@@ -280,6 +281,17 @@ pub enum Geo {
     Body(Arc<dyn GeoBody>),
     /// A prebuilt CPU buffer (shared by pointer like a three singleton).
     Buffer(Arc<Geometry>),
+}
+
+impl PartialEq for Geo {
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Prim(a), Self::Prim(b)) => a == b,
+            (Self::Body(a), Self::Body(b)) => Arc::ptr_eq(a, b) || **a == **b,
+            (Self::Buffer(a), Self::Buffer(b)) => Arc::ptr_eq(a, b) || a == b,
+            _ => false,
+        }
+    }
 }
 
 impl From<Prim> for Geo {
