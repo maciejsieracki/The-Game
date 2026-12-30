@@ -35,3 +35,9 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Zanim zgłosisz pytanie lub DECISION_REQUIRED, sprawdź web (pin 07d2fbd72: git show/git grep gra/src, gra/data). Jeśli web rozstrzyga, zrób jak w webie i zapisz w raporcie plik:linia; pytanie „czy jak w webie” jest zakazane, także w uwagach „decyzja człowieka”. DECISION_REQUIRED tylko, gdy web nie rozstrzyga albo sprawa jest spoza gry (limit rund, uprawnienia, środowisko, zmiana progu). Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK DZIAŁU 2026-12-30, RUNDA 4 (decyzja techniczna działu)
+- Y2 (zmiana kryterium przez dział): przyczyna z logu albo „nie ustalono” per przebieg obowiązuje dla CZERWONYCH. Dla anulowanych wystarcza jedna zbiorcza pozycja: liczba, sposób policzenia, „przyczyny nie ustalono” (bez hipotezy jako faktu).
+- Y3: tabela kosztu i sumy mają pochodzić z jednego, zapisanego zbioru przebiegów. Zapisz pobrany JSON do pliku w scratchpadzie, policz wszystkie liczby skryptem z tego jednego pliku, podaj w dokumencie granice zbioru i liczbę przebiegów. Nie poprawiaj liczb ręcznie.
+- Liczba rund: limit 10 (nagłówek dispatchu z „1/5” jest nieaktualny).
+- Wymaganie prostoty: usuń powtórzone i nieaktualne objaśnienia zamiast dopisywać kolejne zastrzeżenia.
