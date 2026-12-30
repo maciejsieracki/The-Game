@@ -472,6 +472,19 @@ fn the_panel_and_the_build_mode_copy_no_batch() {
         "off: {:?}",
         made(&list, &start)
     );
+
+    // Badges that change while the panel hides them do not come back old.
+    let panel = state(&json!({ "cityPanel": ROME }));
+    w.main_sends(&panel, generation);
+    w.frame();
+    test_scene_mut(&mut w.world).test_badge = Some(|badge| badge.population += 1.0);
+    w.main_sends(&state(&json!({})), generation);
+    w.frame();
+    let list = w.whole_list();
+    assert!(list == w.exported(None), "changed badges: list == exports");
+    let badges = list.iter().filter(|b| b.label.starts_with("badge:"));
+    let badges: Vec<_> = badges.map(|b| b.label.clone()).collect();
+    assert_eq!(made(&list, &start), badges, "only the badges are new");
 }
 
 /// Only `main`, only whole states with known fields and values.
