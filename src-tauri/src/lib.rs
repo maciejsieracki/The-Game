@@ -688,28 +688,34 @@ fn guarded_commands<R: Runtime>(
     handler
 }
 
+/// The command handler of the app: the guard of the panel page on the main thread first, then the engine
+/// commands on the [`EngineThread`].
+fn shell_commands<R: Runtime>(
+    commands: impl Fn(Invoke<R>) -> bool + Send + Sync + 'static,
+) -> impl Fn(Invoke<R>) -> bool + Send + Sync + 'static {
+    guarded_commands(with_engine_thread(commands))
+}
+
 fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     builder
         .manage(EngineStateHandle::default())
         .manage(MapCache::default())
-        .invoke_handler(guarded_commands(with_engine_thread(
-            tauri::generate_handler![
-                engine_command,
-                render_session,
-                settings::get_language_setting,
-                settings::set_language_setting,
-                get_map_view,
-                set_map_view,
-                focus_map3d,
-                gpu3d_input,
-                save_slots::list_saves,
-                save_slots::write_save,
-                save_slots::read_save,
-                save_slots::delete_save,
-                save_slots::allocate_save_slot,
-                save_slots::set_last_played
-            ],
-        )))
+        .invoke_handler(shell_commands(tauri::generate_handler![
+            engine_command,
+            render_session,
+            settings::get_language_setting,
+            settings::set_language_setting,
+            get_map_view,
+            set_map_view,
+            focus_map3d,
+            gpu3d_input,
+            save_slots::list_saves,
+            save_slots::write_save,
+            save_slots::read_save,
+            save_slots::delete_save,
+            save_slots::allocate_save_slot,
+            save_slots::set_last_played
+        ]))
 }
 
 /// Build and run the desktop shell.  The frontend must invoke `engine_command`.

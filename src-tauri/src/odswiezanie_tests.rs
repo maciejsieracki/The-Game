@@ -169,7 +169,8 @@ fn only_the_engine_commands_leave_the_main_thread() {
 }
 
 /// The wiring itself needs a running event loop, which this crate's tests do not have (Tauri's mock runtime is
-/// not enabled), so its order is read from the source.
+/// not enabled), so its order is read from the source. `tests/bridge_contract.cjs` sends one order through the
+/// registered handler of a copy of this crate with the mock runtime.
 #[test]
 fn the_commands_are_wired_to_the_engine_thread_and_events_go_first() {
     let source: String = include_str!("lib.rs")
@@ -177,8 +178,9 @@ fn the_commands_are_wired_to_the_engine_thread_and_events_go_first() {
         .collect::<Vec<_>>()
         .join(" ");
     assert!(source.contains(
-        ".invoke_handler(guarded_commands(with_engine_thread( tauri::generate_handler![ engine_command, render_session,"
+        ".invoke_handler(shell_commands(tauri::generate_handler![ engine_command, render_session,"
     ));
+    assert!(source.contains("{ guarded_commands(with_engine_thread(commands)) }"));
     let body = source
         .split("fn engine_command<R: Runtime>(")
         .nth(1)
