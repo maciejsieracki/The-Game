@@ -81,3 +81,9 @@ Runda 1 zostawiła rdzeń i niedokończone kryteria. BLOCK nie miał blokady zew
 6. Kolejność względem badań AI (luka 6 z raportu): przyjęta, bo pule i zbiory są rozłączne. Dodaj jeden test, że zamiana kolejności nie zmienia wyniku tury, albo wskaż miejsce, w którym zmienia.
 7. Pomiar PRZED: wystarczy lista testów, które na bazie nie istnieją lub są czerwone; pełny przebieg bazy nie jest wymagany.
 8. Dołącz świeży wip (git fetch i git merge FETCH_HEAD w tym worktree; tests/suites tylko generatorem), potem jeden pełny test silnika, clippy, fmt, testy klienta i node tools/bramki-przed-push.mjs --base <SHA dołączonego wip>. Rust 1.97.0 nie jest wymagany; obowiązują 1.100.1 i check na 1.88.0.
+
+## WZNOWIENIE 2026-12-30 (po limicie użycia; to samo ID i ta sama runda)
+Dołączony wip e5fad4d3f; to jest baza bramek: `node tools/bramki-przed-push.mjs --base e5fad4d3f`. Logów testów nie commituj (streszczenie w raporcie wystarcza).
+Rozstrzygnięcia działu do ustaleń Evaluatora r2:
+1. Kolejność (ustalenie 1): zrób jak web, main.ts:38990 → 39013 → akcje AI: badania AI, krok człowieka, akcje AI, z tym samym cofaniem. Zastępuje punkt 6 dopisku RUNDA 2.
+2. Fotele (ustalenie 2): port ma dziś jednego człowieka (turn_war_inputs.rs:82), a web prowadzi krok badań tylko dla głównego fotela (komentarz main.ts:39005-39011). Mapa per fotel w stanie wystarcza; komendy dla wielu foteli robi poz. 33 HOT-SEAT. Wpisz to jako jawne ograniczenie; nie jest to powód do FAIL.
