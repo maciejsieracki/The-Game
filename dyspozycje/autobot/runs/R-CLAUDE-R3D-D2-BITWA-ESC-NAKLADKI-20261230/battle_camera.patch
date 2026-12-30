@@ -1,0 +1,21 @@
+diff --git a/src-tauri/src/gpu3d/battle_camera.rs b/src-tauri/src/gpu3d/battle_camera.rs
+index ac0fd93f86..f46917e728 100644
+--- a/src-tauri/src/gpu3d/battle_camera.rs
++++ b/src-tauri/src/gpu3d/battle_camera.rs
+@@ -746,8 +746,15 @@ mod tests {
+                             Some((a.bars_visible, a.clock.paused()))
+                         };
+                         let before = look(&mut w);
++                        let (panel, battle) = (w.rig.city_panel_open(), before.is_some());
+                         let to_main = w.command(&scene.focus, &step.sent);
+-                        assert_eq!(to_main, Vec::from_iter(step.event.clone()), "{what}");
++                        let want = super::super::window_keys::keys_for_main(
++                            step.event.as_ref(),
++                            &step.sent,
++                            panel,
++                            battle,
++                        );
++                        assert_eq!(to_main, want, "{what}");
+                         let acts = |name: &str| step.acts.iter().any(|act| act == name);
+                         let after = before.map(|(b, p)| (b != acts("bars"), p != acts("pause")));
+                         assert_eq!(look(&mut w), after, "{what}");
