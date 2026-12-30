@@ -13,6 +13,8 @@ import { setLanguage, t } from '../i18n';
 import { layoutSiegeHud1E, mountSiegeHud1E, setSiegeHudVisible, updateSiegeHud1E } from '../ui/siegeHud1E';
 import type { SiegeHudState } from '../ui/siegeHud1E';
 import type { BattleMinimapViewport } from '../ui/battleMinimap';
+import { mountBattleLayer } from './battleLayer';
+import type { CameraState, CardState, LabelsState } from './battleLayer';
 import { mountTempoMinimap } from './tempoMinimap';
 import type { FieldState, MapUnit, TempoState } from './tempoMinimap';
 
@@ -36,6 +38,12 @@ interface Panels {
   field: FieldState;
   units: MapUnit[];
   viewport: BattleMinimapViewport;
+  turn: number;
+  labels: LabelsState;
+  /** `null` = no label. */
+  camera: CameraState | null;
+  card: CardState | null;
+  cursor: readonly [x: number, y: number] | null;
 }
 
 /** `State` in `panel_window.rs`. */
@@ -72,7 +80,7 @@ function answer(input: Readonly<Record<string, unknown>>): void {
 function report(): void {
   if (!drawn) return;
   const panels = known.siege ? Array.from(document.querySelectorAll<HTMLElement>('[data-siege-panel]')) : [];
-  if (known.tempo) panels.push(minimap.element);
+  if (known.tempo) panels.push(minimap.element, ...layer.shown());
   const rects = panels.map((panel) => {
     const { x, y, width, height } = panel.getBoundingClientRect();
     return { x, y, width, height, input: getComputedStyle(panel).pointerEvents !== 'none' };
@@ -89,12 +97,21 @@ function drawSiege(hud: SiegeHud | null): void {
 
 /** Draws the changed parts; new texts change them all. */
 function draw(news: Partial<Panels>, texts: boolean): void {
-  if (news.battle !== undefined) minimap.reset();
+  if (news.battle !== undefined) {
+    minimap.reset();
+    layer.reset();
+  }
   if (known.siege !== undefined && (texts || news.siege !== undefined)) drawSiege(known.siege);
-  const { tempo, field, units, viewport } = known;
+  const { tempo, field, units, viewport, turn, labels, camera, card, cursor } = known;
   minimap.element.style.display = tempo ? 'flex' : 'none';
   if (tempo && (texts || news.tempo)) minimap.drawTempo(tempo);
   if (field && units && viewport && (news.field || news.units || news.viewport)) minimap.drawMinimap(field, units, viewport);
+  if (tempo && turn !== undefined && (texts || news.tempo || news.turn !== undefined)) layer.drawPause(tempo.paused, turn, tempo.speedMul);
+  if (texts) layer.translate();
+  if (labels && news.labels) layer.drawLabels(labels, camera ?? null);
+  else if (news.camera !== undefined) layer.moveCamera(news.camera);
+  if (card !== undefined && (texts || news.card !== undefined)) layer.drawCard(card);
+  if (cursor !== undefined && news.cursor !== undefined) layer.moveCard(cursor);
 }
 
 function show(state: PanelsState): void {
@@ -118,6 +135,7 @@ layoutSiegeHud1E(LAYOUT);
 setSiegeHudVisible(true);
 const minimap = mountTempoMinimap(overlay, (input) => answer({ kind: 'input', battle: known.battle, input }));
 minimap.element.style.display = 'none';
+const layer = mountBattleLayer(overlay);
 window.addEventListener('resize', report);
 transport
   .listen<PanelsState>(STATE, show)

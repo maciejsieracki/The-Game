@@ -27,7 +27,7 @@
 use std::collections::HashSet;
 
 use super::effects::FrameEffects;
-use super::terrain::{terrain_batches, TerrainBatch};
+use super::terrain::{terrain_batches, TerrainBatch, TerrainLayer};
 use crate::pick::hex::HexCoord;
 use crate::terrain::{
     zero_matrix, TerrainScene, FOG_EXPLORED_BRIGHTNESS, FOG_HIDDEN_HEX, PALETTE_DEEP_OCEAN,
@@ -109,28 +109,12 @@ pub fn apply_fog_of_war(scene: &mut TerrainScene, fog: &FogOfWar) -> bool {
 }
 
 #[allow(clippy::cast_possible_truncation)] // f64 → f32 for the GPU buffer
-fn dim(base: [f64; 3], bri: f64) -> [f32; 3] {
+pub(super) fn dim(base: [f64; 3], bri: f64) -> [f32; 3] {
     [
         (base[0] * bri) as f32,
         (base[1] * bri) as f32,
         (base[2] * bri) as f32,
     ]
-}
-
-/// `applyTerrainFog` on one batch: per instance hex `hexes[i]`, material
-/// colour `material`.
-fn terrain_fog(batch: &mut TerrainBatch, hexes: &[HexCoord], material: [f64; 3], fog: &FogOfWar) {
-    let zero = zero_matrix();
-    for (i, h) in hexes.iter().enumerate() {
-        let bri = fog.brightness(*h);
-        if bri <= 0.0 {
-            if let Some(m) = batch.matrices.get_mut(i) {
-                *m = zero;
-            }
-        } else if let Some(c) = batch.colors.get_mut(i) {
-            *c = dim(material, bri);
-        }
-    }
 }
 
 /// Draw list of a terrain scene under the fog of war. `scene` must already
@@ -143,26 +127,30 @@ pub fn fog_of_war_batches(
     fog: &FogOfWar,
     show_ocean_backdrop: bool,
 ) -> Vec<TerrainBatch> {
-    let mut out = terrain_batches(scene);
-    if !show_ocean_backdrop {
-        out.retain(|b| !b.label.starts_with("backdrop:"));
-    }
-    for b in &mut out {
-        if let Some(v) = b.label.strip_prefix("solid:gora") {
-            if let Some(l) = scene.gora.iter().find(|l| v == l.variant.to_string()) {
-                terrain_fog(b, &l.hexes, [1.0; 3], fog);
-            }
-        } else if let Some(v) = b.label.strip_prefix("solid:wzgorze") {
-            if let Some(l) = scene.wzgorze.iter().find(|l| v == l.variant.to_string()) {
-                terrain_fog(b, &l.hexes, [1.0; 3], fog);
-            }
-        } else if let Some(name) = b.label.strip_prefix("coast:") {
-            if let Some((_, l)) = scene.coast.iter().find(|(k, _)| k.web_name() == name) {
-                terrain_fog(b, &l.hexes, l.material_color, fog);
-            }
-        }
-    }
-    out
+    fogged_layers(scene, show_ocean_backdrop)
+        .iter()
+        .map(|l| l.batch(Some(fog)))
+        .collect()
+}
+
+/// The layers of [`fog_of_war_batches`].
+pub(super) fn fogged_layers(
+    scene: &TerrainScene,
+    show_ocean_backdrop: bool,
+) -> Vec<TerrainLayer<'_>> {
+    let mut layers = TerrainLayer::of(scene);
+    layers.retain(|l| show_ocean_backdrop || !l.is_backdrop());
+    layers
+}
+
+/// The fog of the last frame applied to `scene`, `None` before the first.
+pub(super) fn map_scene_fog(scene: &MapScene) -> Option<FogOfWar> {
+    scene.last_fog().map(|(sets, land_reveal)| FogOfWar {
+        active: sets.fog_on,
+        visible: sets.visible.clone(),
+        explored: sets.explored.clone(),
+        land_reveal,
+    })
 }
 
 /// Terrain draw list of a [`MapScene`] (the `RenderClient` scene of the
@@ -173,16 +161,8 @@ pub fn fog_of_war_batches(
 /// frame (no fog yet) it is the plain [`terrain_batches`].
 #[must_use]
 pub fn map_scene_terrain_batches(scene: &MapScene) -> Vec<TerrainBatch> {
-    match scene.last_fog() {
-        Some((sets, land_reveal)) => {
-            let fog = FogOfWar {
-                active: sets.fog_on,
-                visible: sets.visible.clone(),
-                explored: sets.explored.clone(),
-                land_reveal,
-            };
-            fog_of_war_batches(scene.terrain(), &fog, scene.show_ocean_backdrop())
-        }
+    match map_scene_fog(scene) {
+        Some(fog) => fog_of_war_batches(scene.terrain(), &fog, scene.show_ocean_backdrop()),
         None => terrain_batches(scene.terrain()),
     }
 }
@@ -209,11 +189,12 @@ pub fn map_scene_background(scene: &MapScene) -> [f64; 4] {
 
 /// Number of instances drawn (non-zero matrices) over `batches`.
 #[must_use]
-pub fn drawn_instances(batches: &[TerrainBatch]) -> usize {
+pub fn drawn_instances(batches: &[impl std::borrow::Borrow<TerrainBatch>]) -> usize {
     let zero = zero_matrix();
     batches
         .iter()
-        .map(|b| b.matrices.iter().filter(|m| **m != zero).count())
+        .map(|b| b.borrow().matrices.iter())
+        .map(|m| m.filter(|m| **m != zero).count())
         .sum()
 }
 

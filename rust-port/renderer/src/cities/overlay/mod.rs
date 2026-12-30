@@ -37,6 +37,8 @@ pub mod stat_chip;
 pub mod trace;
 pub mod worker_field;
 
+use std::sync::Arc;
+
 use crate::models::misc::HexKey;
 use crate::raster::Canvas2dLite;
 pub use crate::units::overlay::TextureFilter;
@@ -48,8 +50,9 @@ pub struct CanvasTexture {
     pub width: u32,
     /// Canvas height in device px.
     pub height: u32,
-    /// Straight-alpha RGBA8, row 0 at the top (`getImageData`).
-    pub rgba: Vec<u8>,
+    /// Straight-alpha RGBA8, row 0 at the top (`getImageData`), shared with
+    /// the sprites drawn from this canvas.
+    pub rgba: Arc<Vec<u8>>,
     /// Premultiplied RGBA8 of the canvas (what [`Canvas2dLite`] holds).
     pub premultiplied: Vec<u8>,
     /// FNV-1a 64 of [`Self::premultiplied`] ([`Canvas2dLite::rgba_hash`]).
@@ -78,7 +81,7 @@ impl CanvasTexture {
         CanvasTexture {
             width: c.width(),
             height: c.height(),
-            rgba: c.to_rgba8_straight(),
+            rgba: c.to_rgba8_straight().into(),
             premultiplied: c.pixels_premultiplied().to_vec(),
             hash: c.rgba_hash(),
             min_filter: TextureFilter::Linear,

@@ -16,8 +16,8 @@ use std::thread::JoinHandle;
 use std::time::Instant;
 
 use civ_renderer::gpu::{
-    msaa_support, render_batches_persistent_target, wgpu, GpuContext, GpuFrameCache, MeshBatch,
-    RgbaImage, SceneLights, SKY_LABEL,
+    msaa_support, render_batches_persistent_target, wgpu, GpuContext, GpuFrameCache, RgbaImage,
+    SceneLights, SharedBatch, SKY_LABEL,
 };
 use serde::Serialize;
 
@@ -318,7 +318,7 @@ pub fn solid_frame(width: u32, height: u32) -> RgbaImage {
 
 pub(crate) struct World {
     scene: Option<SessionScene>,
-    objects: Vec<MeshBatch>,
+    objects: Vec<SharedBatch>,
     /// `zoomFlags` the `objects` were built with (`setZoomLod`).
     zoom: ZoomLodFlags,
     image: Option<RgbaImage>,
@@ -366,7 +366,7 @@ pub(crate) struct World {
 /// per-frame billboards (they went at the end of the objects, before the sky).
 #[derive(Default)]
 struct WorldDrawList {
-    batches: Vec<MeshBatch>,
+    batches: Vec<SharedBatch>,
     clear: [f64; 4],
     /// Index of the first sky batch (= end of the objects).
     frame_slot: usize,
@@ -375,7 +375,7 @@ struct WorldDrawList {
 }
 
 impl WorldDrawList {
-    fn build(scene: &SessionScene, objects: &[MeshBatch]) -> Result<Self, String> {
+    fn build(scene: &SessionScene, objects: &[SharedBatch]) -> Result<Self, String> {
         let (batches, clear) = scene.world_batches(objects)?;
         let sky = batches
             .iter()
@@ -393,7 +393,7 @@ impl WorldDrawList {
 
     /// Replaces the object batches `range` (indices into the objects) with
     /// `with` (a move glide frame: only the unit part changes).
-    fn splice_objects(&mut self, range: std::ops::Range<usize>, with: &[MeshBatch]) {
+    fn splice_objects(&mut self, range: std::ops::Range<usize>, with: &[SharedBatch]) {
         let at = self.objects_at;
         let removed = range.len();
         self.batches
@@ -403,7 +403,11 @@ impl WorldDrawList {
 
     /// Runs `draw` on the list with `extra` (this frame's billboards) in
     /// the frame slot, then takes them out again.
-    fn with_frame<T>(&mut self, extra: Vec<MeshBatch>, draw: impl FnOnce(&[MeshBatch]) -> T) -> T {
+    fn with_frame<T>(
+        &mut self,
+        extra: Vec<SharedBatch>,
+        draw: impl FnOnce(&[SharedBatch]) -> T,
+    ) -> T {
         let n = extra.len();
         let at = self.frame_slot;
         self.batches.splice(at..at, extra);
@@ -821,7 +825,7 @@ pub(super) fn publish_guards(world: &World, rig: &CameraRig, stats: &mut LoopSta
 /// `true` when anything changed.
 fn set_hover(
     scene: &mut SessionScene,
-    objects: &mut Vec<MeshBatch>,
+    objects: &mut Vec<SharedBatch>,
     draw: &mut WorldDrawList,
     zoom: &ZoomLodFlags,
     hex: Option<HexCoord>,
@@ -1036,7 +1040,7 @@ pub(crate) fn test_render(
 
 /// The cached draw list of a test world.
 #[cfg(test)]
-pub(super) fn test_draw_list(world: &World) -> &[MeshBatch] {
+pub(super) fn test_draw_list(world: &World) -> &[SharedBatch] {
     &world.draw.batches
 }
 
@@ -1223,16 +1227,13 @@ pub(crate) fn test_draw_is_fresh(world: &World) -> bool {
     let Some(scene) = world.scene.as_ref() else {
         return false;
     };
-    let Ok(objects) = scene.object_batches(&world.zoom) else {
-        return false;
-    };
-    let Ok(fresh) = WorldDrawList::build(scene, &objects) else {
-        return false;
-    };
+    // Not `object_batches`: it answers from the caches under test.
+    let (objects, batches) = scene.exported_batches(&world.zoom);
+    let objects_at = scene.terrain_batch_count();
     objects == world.objects
-        && fresh.batches == world.draw.batches
-        && fresh.frame_slot == world.draw.frame_slot
-        && fresh.objects_at == world.draw.objects_at
+        && batches == world.draw.batches
+        && world.draw.frame_slot == objects_at + objects.len()
+        && world.draw.objects_at == objects_at
 }
 
 /// The glide in flight of a test world.
@@ -2126,7 +2127,7 @@ mod tests {
         fn drawn(&self) -> Drawn {
             use civ_renderer::gpu::{HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL};
             assert!(test_draw_is_fresh(&self.world), "stale draw list");
-            let of = |p: &str| -> Vec<&MeshBatch> {
+            let of = |p: &str| -> Vec<&SharedBatch> {
                 self.world
                     .draw
                     .batches
@@ -2656,10 +2657,454 @@ mod tests {
         camera: &civ_renderer::pick::camera::PickCamera,
         w: u32,
         h: u32,
-    ) -> Vec<MeshBatch> {
+    ) -> Vec<SharedBatch> {
         let mut v = scene.label_batches(camera, w, h).expect("labels");
         v.extend(scene.city_alert_batches(camera, w, h).expect("alerts"));
         v
+    }
+
+    /// The window list of a crowded map as `World` keeps it, and what the
+    /// list had before the last event.
+    struct ListWindow {
+        frames: crate::gpu3d::scene::DenseFrames,
+        zoom: ZoomLodFlags,
+        draw: WorldDrawList,
+        units: std::ops::Range<usize>,
+        /// Billboards of the last frame.
+        extra: Vec<SharedBatch>,
+    }
+
+    impl ListWindow {
+        fn new() -> Self {
+            let mut w = Self {
+                frames: crate::gpu3d::scene::DenseFrames::new(60, 6, 12),
+                zoom: initial_zoom_flags(),
+                draw: WorldDrawList::default(),
+                units: 0..0,
+                extra: Vec::new(),
+            };
+            w.frames.add_wonders_and_alerts();
+            w.compose();
+            w
+        }
+
+        /// `World::reload` / `set_hover` / `set_zoom_lod`.
+        fn compose(&mut self) {
+            let scene = &self.frames.scene;
+            let (objects, units) = scene.object_batches_with_units(&self.zoom).expect("list");
+            self.draw = WorldDrawList::build(scene, &objects).expect("draw");
+            self.units = units;
+        }
+
+        /// A glide frame that moves token number `i`; its id.
+        fn glide(&mut self, i: usize) -> String {
+            let id = self.frames.dto.units[i].id.to_string();
+            let tokens = self.frames.scene.units_mut().expect("units");
+            tokens.set_token_world_position(&id, 3.0, 1.0, 2.0);
+            let part = self.frames.scene.unit_object_batches().expect("units");
+            self.draw.splice_objects(self.units.clone(), &part);
+            self.units.end = self.units.start + part.len();
+            id
+        }
+
+        /// The billboards of `World::render` for a camera moved by `dx`.
+        fn frame(&mut self, dx: f64) {
+            let (w, h) = (320, 200);
+            let mut camera = world_camera((168, 120), w, h);
+            camera.target_x += dx;
+            let scene = &mut self.frames.scene;
+            self.extra = scene.label_batches(&camera, w, h).expect("labels");
+            let alerts = scene.city_alert_batches(&camera, w, h).expect("alerts");
+            self.extra.extend(alerts);
+            let route = scene.route_label_batches(&camera, w, h).expect("route");
+            self.extra.extend(route);
+        }
+
+        /// Checks the list after `event` and returns the labels of the
+        /// batches made for it: the list equals the plain exports, and a batch
+        /// equal to one of `before` IS that batch.
+        fn new_batches(&self, before: &[SharedBatch], event: &str) -> Vec<String> {
+            let (_, exported) = self.frames.scene.exported_batches(&self.zoom);
+            assert!(self.draw.batches == exported, "{event}: list == exports");
+            let mut made = Vec::new();
+            for b in &self.draw.batches {
+                if before.iter().any(|a| Arc::ptr_eq(a, b)) {
+                    continue;
+                }
+                assert!(!before.contains(b), "{event}: {} copied", b.label);
+                made.push(b.label.clone());
+            }
+            made
+        }
+    }
+
+    /// Criteria 1 and 3 of R-CLAUDE-R3D-D1-OKNO-LISTA-PARTII-20261224: after
+    /// a state change, a hover, a zoom level and a glide frame the list holds
+    /// the very batches it had, except the changed ones, and equals the list
+    /// made by the plain exports.
+    #[test]
+    fn window_list_shares_every_batch_that_did_not_change() {
+        use civ_view_model::FogState;
+        let mut w = ListWindow::new();
+        let first = w.draw.batches.clone();
+        for part in [
+            "backdrop:",
+            "prism:",
+            "solid:",
+            "river:",
+            "las:",
+            "improvement:",
+            "wonder:piramidy@",
+            "wonder:stonehenge@",
+            "territory:",
+            "culture-range:",
+            "trade-route@",
+            "unit:",
+            "selection",
+            "highlight",
+            "route#",
+            "plate:",
+            "city:",
+            "outline:",
+            SKY_LABEL,
+        ] {
+            let has = first.iter().any(|b| b.label.starts_with(part));
+            assert!(has, "{part} in the list");
+        }
+        let of = |made: &[String], parts: &[&str]| {
+            assert!(!made.is_empty(), "{parts:?} changed");
+            for l in made {
+                assert!(parts.iter().any(|p| l.starts_with(p)), "{l}: {parts:?}");
+            }
+        };
+
+        w.frames.show();
+        w.compose();
+        let made = w.new_batches(&first, "equal frame");
+        assert!(made.is_empty(), "equal frame: {made:?}");
+
+        w.frames.route_to(20);
+        w.frames.show();
+        w.compose();
+        of(&w.new_batches(&first, "hover"), &["route#"]);
+
+        let before = w.draw.batches.clone();
+        for t in [0.3, 0.5, 0.7, 0.95, 0.0] {
+            w.zoom = zoom_flags_at(t, 0.0, 1.0);
+            w.compose();
+            let made = w.new_batches(&before, "zoom level");
+            assert!(made.is_empty(), "zoom level {t}: {made:?}");
+        }
+
+        let at = w.frames.land[9];
+        w.frames.improve(9, "farma");
+        w.frames.show();
+        w.compose();
+        let hex = format!("{},{}#", at.q, at.r);
+        let one = format!("improvement:{hex}");
+        of(&w.new_batches(&before, "improvement"), &[&one]);
+
+        // One wonder falls into ruin: the other one stays as it is.
+        let before = w.draw.batches.clone();
+        w.frames.dto.wonders[1].ruin = true;
+        w.frames.show();
+        w.compose();
+        of(&w.new_batches(&before, "wonder"), &["wonder:stonehenge@"]);
+
+        // The last trade route gets another end: the other 39 stay.
+        let before = w.draw.batches.clone();
+        let to = w.frames.land[250];
+        let routes = &mut w.frames.dto.overlays.trade_routes;
+        routes.last_mut().expect("route").to = to;
+        w.frames.show();
+        w.compose();
+        let made = w.new_batches(&before, "trade route");
+        of(&made, &["trade-route@"]);
+        assert_eq!(made.len(), 1, "one route: {made:?}");
+
+        // One hex in the fog: only batches with an instance on it (and the
+        // ocean backdrop, which hides while any hex is unknown).
+        let before = w.draw.batches.clone();
+        for state in [FogState::Explored, FogState::Unexplored, FogState::Visible] {
+            let last = w.draw.batches.clone();
+            w.frames.fog(2000, state);
+            w.frames.show();
+            w.compose();
+            let made = w.new_batches(&last, "fog");
+            let hex = w.frames.land[2000];
+            let deposit = format!("deposit:{},{}#", hex.q, hex.r);
+            let parts = ["prism:", "backdrop:", "las:", "solid:", "river:", &deposit];
+            of(&made, &parts);
+            assert!(made.len() < last.len() / 10, "{state:?}: {made:?}");
+        }
+        assert!(w.draw.batches == before, "the fog is gone again");
+
+        // A glide frame moves one token.
+        let before = w.draw.batches.clone();
+        let id = w.glide(3);
+        let own = [format!("unit:{id}#"), format!("plate:{id}/")];
+        let own = own.each_ref().map(String::as_str);
+        of(&w.new_batches(&before, "glide"), &own);
+    }
+
+    /// Criterion 1 for the billboards: a frame with a still camera draws the
+    /// batches of the last one; a moving camera makes the quads again, with
+    /// the textures of the last frame, and keeps the siege models; another
+    /// siege keeps them too.
+    #[test]
+    fn window_billboards_share_batches_and_textures() {
+        let mut w = ListWindow::new();
+        w.frame(0.0);
+        let first = std::mem::take(&mut w.extra);
+        for part in ["badge:", "worker:", "route-turn#", "revolt:", "siege:"] {
+            let has = first.iter().any(|b| b.label.starts_with(part));
+            assert!(has, "{part} in the frame");
+        }
+        w.frame(0.0);
+        assert_eq!(w.extra.len(), first.len());
+        for (a, b) in first.iter().zip(&w.extra) {
+            assert!(Arc::ptr_eq(a, b), "{} made again", b.label);
+        }
+        w.frame(1.0);
+        assert_eq!(w.extra.len(), first.len());
+        let mut models = Vec::new();
+        for (a, b) in first.iter().zip(&w.extra) {
+            match (&a.texture, &b.texture) {
+                (Some(s), Some(t)) => {
+                    assert!(!Arc::ptr_eq(a, b), "{} faces the camera", b.label);
+                    assert!(Arc::ptr_eq(&s.rgba, &t.rgba), "{} copied", b.label);
+                }
+                _ => {
+                    assert!(b.label.starts_with("siege:"), "{}: no canvas", b.label);
+                    assert!(Arc::ptr_eq(a, b), "{} copied", b.label);
+                    models.push(Arc::clone(b));
+                }
+            }
+        }
+        assert!(models.len() > 1, "disc, ring and camp of the siege");
+        w.frames.besiege(4);
+        w.frames.show();
+        w.frame(1.0);
+        assert!(w.extra.len() > first.len(), "the second siege is drawn");
+        for m in &models {
+            let kept = w.extra.iter().any(|b| Arc::ptr_eq(b, m));
+            assert!(kept, "{} made again", m.label);
+        }
+        // The siege pulse of a frame makes the ring and the sprite again and
+        // nothing else; the disc and the camps stay the batches they were.
+        let pulsed = |w: &mut ListWindow, sec: f64| {
+            let before = w.extra.clone();
+            w.frames.scene.set_pulse_time(sec);
+            w.frame(1.0);
+            assert_eq!(w.extra.len(), before.len());
+            let kept = |b: &&SharedBatch| before.iter().any(|a| Arc::ptr_eq(a, b));
+            let made: Vec<_> = w.extra.iter().filter(|b| !kept(b)).cloned().collect();
+            made
+        };
+        pulsed(&mut w, 1.4);
+        let made = pulsed(&mut w, 1.5);
+        let [mut rings, mut glyphs] = [0, 0];
+        for b in &made {
+            assert!(b.label.starts_with("siege:"), "{} made again", b.label);
+            match b.render_order {
+                82 => rings += 1,
+                90 => glyphs += 1,
+                _ => panic!("{} does not pulse", b.label),
+            }
+        }
+        assert_eq!((rings, glyphs), (2, 2), "both sieges pulse");
+        let still = |b: &&SharedBatch| b.label.starts_with("siege:") && b.texture.is_none();
+        let still = w.extra.iter().filter(still).count() - rings;
+        assert!(still > 2, "discs and camps: {still}");
+        // Without a siege the clock changes nothing.
+        w.frames.dto.sieges.clear();
+        w.frames.show();
+        w.frame(1.0);
+        assert!(pulsed(&mut w, 1.6).is_empty(), "no siege, no new batch");
+        // `with_frame` lends the list itself, not a copy of it.
+        let total = w.draw.batches.len();
+        let extra = w.extra.clone();
+        w.draw.with_frame(extra, |list| {
+            let shared = list.iter().filter(|b| Arc::strong_count(b) > 1).count();
+            assert_eq!(shared, list.len(), "every batch has its cache behind it");
+        });
+        assert_eq!(w.draw.batches.len(), total);
+    }
+
+    /// Criterion 3: after a hover the GPU cache uploads the changed batches
+    /// only and keeps the shadow map; a glide frame uploads the moved token.
+    #[test]
+    fn window_gpu_cache_uploads_only_changed_batches() {
+        let mut w = ListWindow::new();
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err) => {
+                eprintln!("SKIPPED [gpu3d list uploads]: {err}");
+                return;
+            }
+        };
+        let mut cache = GpuFrameCache::new();
+        let mut render = |w: &mut ListWindow| {
+            w.frame(0.0);
+            let extra = std::mem::take(&mut w.extra);
+            let effects = w.frames.scene.frame_effects().expect("fx");
+            let camera = world_camera((168, 120), 160, 100);
+            let clear = w.draw.clear;
+            let lights = SceneLights::web_roblox();
+            let drawn = w.draw.with_frame(extra, |list| {
+                render_batches_persistent_target(
+                    &ctx, 160, 100, list, &camera, &lights, clear, &effects, &mut cache,
+                )
+            });
+            drawn.expect("render");
+            cache.stats()
+        };
+        assert!(render(&mut w).uploads > 100, "first frame");
+        w.frames.show();
+        w.compose();
+        let stats = render(&mut w);
+        assert_eq!((stats.uploads, stats.shadow_redrawn), (0, false), "equal");
+        let before = w.draw.batches.clone();
+        w.frames.route_to(20);
+        w.frames.show();
+        w.compose();
+        let made = w.new_batches(&before, "hover").len();
+        let stats = render(&mut w);
+        assert!(!stats.shadow_redrawn, "no caster changed");
+        // The turn number of the route moved with it.
+        assert!(
+            stats.uploads <= made + 1 && stats.uploads > 0,
+            "{} uploads for {made} new batches",
+            stats.uploads
+        );
+        let before = w.draw.batches.clone();
+        w.glide(3);
+        let made = w.new_batches(&before, "glide").len();
+        let uploads = render(&mut w).uploads;
+        assert!(
+            uploads <= made && uploads > 0,
+            "glide: {uploads} uploads for {made} new batches"
+        );
+    }
+
+    /// Cost of the window draw list on a crowded 168x120 map (no GPU): run
+    /// with `cargo test --release --features gpu3d --lib window_list_cost --
+    /// --ignored --nocapture`. One `name;median ms;list length` row per case.
+    #[test]
+    #[ignore = "measurement"]
+    fn window_list_cost_168x120() {
+        use crate::gpu3d::scene::DenseFrames;
+        let mut w = DenseFrames::new(1200, 60, 400);
+        let zoom = initial_zoom_flags();
+        let far = zoom_flags_at(0.95, 0.0, 1.0);
+        let camera = world_camera(w.scene.map_size(), 1280, 800);
+        let build = |w: &DenseFrames, zoom: &ZoomLodFlags| {
+            let (objects, units) = w.scene.object_batches_with_units(zoom).expect("objects");
+            let draw = WorldDrawList::build(&w.scene, &objects).expect("draw");
+            (objects, units, draw)
+        };
+        let mut rows: Vec<(&str, Vec<f64>, usize)> = Vec::new();
+        let mut time = |name: &'static str, f: &mut dyn FnMut() -> usize| {
+            let t = Instant::now();
+            let n = f();
+            let ms = t.elapsed().as_secs_f64() * 1e3;
+            match rows.iter_mut().find(|r| r.0 == name) {
+                Some(r) => r.1.push(ms),
+                None => rows.push((name, vec![ms], n)),
+            }
+        };
+        let (mut objects, mut units, mut draw) = build(&w, &zoom);
+        let token = w.dto.units[3].id.to_string();
+        for i in 0..15_usize {
+            let kind = ["farma", "pastwisko"][i % 2];
+            w.improve(9, kind);
+            time("apply: improvement changed", &mut || {
+                w.show();
+                0
+            });
+            time("list: improvement changed", &mut || {
+                (objects, units, draw) = build(&w, &zoom);
+                draw.batches.len()
+            });
+            w.route_to(5 + i % 2);
+            time("apply: hover", &mut || {
+                w.show();
+                0
+            });
+            time("list: hover", &mut || {
+                (objects, units, draw) = build(&w, &zoom);
+                draw.batches.len()
+            });
+            time("list: zoom level", &mut || {
+                (objects, units, draw) = build(&w, &far);
+                draw.batches.len()
+            });
+            (objects, units, draw) = build(&w, &zoom);
+            let fog = [
+                civ_view_model::FogState::Explored,
+                civ_view_model::FogState::Visible,
+            ][i % 2];
+            w.fog(2000, fog);
+            time("apply: fog of one hex", &mut || {
+                w.show();
+                0
+            });
+            time("list: fog of one hex", &mut || {
+                (objects, units, draw) = build(&w, &zoom);
+                draw.batches.len()
+            });
+            #[allow(clippy::cast_precision_loss)]
+            let x = i as f64 * 0.1;
+            let tokens = w.scene.units_mut().expect("units");
+            tokens.set_token_world_position(&token, x, 1.0, 2.0);
+            time("list: glide frame", &mut || {
+                let part = w.scene.unit_object_batches().expect("units");
+                draw.splice_objects(units.clone(), &part);
+                let new = units.start..units.start + part.len();
+                objects.splice(units.clone(), part);
+                units = new;
+                draw.batches.len()
+            });
+            // The camera of the measured frame stood in the frame before it.
+            w.scene.label_batches(&camera, 1280, 800).expect("labels");
+            w.scene
+                .route_label_batches(&camera, 1280, 800)
+                .expect("route");
+            time("frame: 400 icons, still camera", &mut || {
+                let mut extra = w.scene.label_batches(&camera, 1280, 800).expect("labels");
+                extra.extend(
+                    w.scene
+                        .city_alert_batches(&camera, 1280, 800)
+                        .expect("alerts"),
+                );
+                extra.extend(
+                    w.scene
+                        .route_label_batches(&camera, 1280, 800)
+                        .expect("route"),
+                );
+                draw.with_frame(extra, |b| b.len())
+            });
+            let mut moved = camera;
+            moved.target_x += x + 0.05;
+            time("frame: 400 icons, moving camera", &mut || {
+                let mut extra = w.scene.label_batches(&moved, 1280, 800).expect("labels");
+                extra.extend(
+                    w.scene
+                        .city_alert_batches(&moved, 1280, 800)
+                        .expect("alerts"),
+                );
+                extra.extend(
+                    w.scene
+                        .route_label_batches(&moved, 1280, 800)
+                        .expect("route"),
+                );
+                draw.with_frame(extra, |b| b.len())
+            });
+        }
+        for (name, mut ms, n) in rows {
+            ms.sort_by(f64::total_cmp);
+            println!("LISTA;{name};{:.3};{n}", ms[ms.len() / 2]);
+        }
     }
 
     /// Draw paths compared by [`perf_large_map_frame_times`].
@@ -2674,9 +3119,9 @@ mod tests {
     }
 
     /// Batches, draw calls (non-empty batches) and triangles of a draw list.
-    fn perf_counts(batches: &[MeshBatch]) -> (usize, usize, usize) {
+    fn perf_counts(batches: &[SharedBatch]) -> (usize, usize, usize) {
         use civ_renderer::gpu::draw::BatchTopology;
-        let drawn: Vec<&MeshBatch> = batches
+        let drawn: Vec<&SharedBatch> = batches
             .iter()
             .filter(|b| !b.matrices.is_empty() && !b.indices.is_empty())
             .collect();
@@ -2695,7 +3140,7 @@ mod tests {
         state: &mut PerfState,
         ctx: &GpuContext,
         scene: &SessionScene,
-        objects: &[MeshBatch],
+        objects: &[SharedBatch],
         base: usize,
         camera: &civ_renderer::pick::camera::PickCamera,
         w: u32,
@@ -3014,7 +3459,7 @@ mod tests {
                 &ctx,
                 tw,
                 th,
-                &[],
+                &[] as &[SharedBatch],
                 &camera,
                 &lights,
                 [0.0, 0.0, 0.0, 1.0],
@@ -3116,7 +3561,7 @@ mod tests {
                 &ctx,
                 tw,
                 th,
-                &[],
+                &[] as &[SharedBatch],
                 &camera,
                 &lights,
                 [0.0, 0.0, 0.0, 1.0],
