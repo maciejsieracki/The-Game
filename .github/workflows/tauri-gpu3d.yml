@@ -118,7 +118,7 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
 permissions:
   contents: read
 
-# The manual run (testy_ignorowane=true, job ignorowane, up to 240 min) gets its own
+# The manual run (testy_ignorowane=true, job ignorowane, up to 360 min, the job timeout) gets its own
 # group. Otherwise a push to the same branch would cancel it, and a manual run would
 # cancel a running push gate. On push and pull_request `inputs` is empty, so their
 # group is the "auto" one, as before. A manual run without the flag also joins "auto".
