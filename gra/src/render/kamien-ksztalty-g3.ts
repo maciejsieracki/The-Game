@@ -8,16 +8,18 @@
  *   - modele autorskie w jednostkach „j.a." (czubek głowy ≈ 2,0), grupa
  *     wewnętrzna skaluje je o G3_U; KORZEŃ zostaje w skali 1, bo
  *     UnitRenderer nadpisuje mu skalę (_applyCityTokenStyle),
- *   - kolor wypalany w wierzchołkach → cały żeton to 2–4 materiały, więc
- *     unitStaticMerge scala go do 2–4 wywołań rysowania,
+ *   - kolor wypalany w wierzchołkach → cały żeton to 2–4 materiały; `finish`
+ *     scala go już w builderze do 2–4 meshy (widok bitwy i miniatura karty
+ *     nie wołają mergeUnitStaticParts),
  *   - kolor gracza = osobne materiały (`OWNER`, `OWNER_DK`) bez atrybutu color,
- *   - geometrie = cache modułu wołającego (perTokenGeos puste), wszystkie
+ *   - geometrie (także scalone) = cache modułu wołającego (perTokenGeos puste), wszystkie
  *     z atrybutami position+normal(+color) i indeksem Uint16 (jeden kubełek
  *     scalania), bez lustrzanych skal (determinant > 0).
  */
 
 import * as THREE from 'three';
 import { HEX_R } from './hexutil';
+import { mergeUnitStaticParts } from './unitStaticMerge';
 
 /** Jednostka autorska → świat (czubek głowy 2,0 j.a. ≈ 0,60·HEX_R). */
 export const G3_U = 0.30 * HEX_R;
@@ -372,6 +374,25 @@ export class G3Model {
       g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
       return g;
     });
+  }
+
+  /**
+   * Zamyka model: scala części o wspólnym materiale w jeden mesh (z tablicą
+   * LOD dla SmallPartLod). Scalona geometria nie zależy od koloru gracza, więc
+   * trafia do cache modułu pod kluczem `unit` — każda następna figurka tej
+   * jednostki dostaje tę samą instancję (świeża kopia nie trafia na GPU).
+   */
+  finish(unit: string): THREE.Group {
+    const { merged } = mergeUnitStaticParts(this.root, [], { appendMerged: false });
+    for (const o of this.root.children) {
+      const mesh = o as THREE.Mesh;
+      const i = mesh.isMesh ? merged.indexOf(mesh.geometry as THREE.BufferGeometry) : -1;
+      if (i < 0) continue;
+      const fresh = merged[i]!;
+      const shared = this.cache.get(`merged:${unit}:${i}`, () => fresh);
+      if (shared !== fresh) { mesh.geometry = shared; fresh.dispose(); }
+    }
+    return this.root;
   }
 
   /** Dodaje bryłę do `parent` (pozycja + obrót Eulera). */

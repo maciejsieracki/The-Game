@@ -16,7 +16,8 @@
  *     w skali 1 (skalę nadpisuje UnitRenderer), skala autorska w grupie
  *     wewnętrznej,
  *   - kolor w wierzchołkach: cały żeton to 3 materiały (mat + 2 kolory
- *     gracza), więc unitStaticMerge scala go do 3 wywołań rysowania,
+ *     gracza), więc builder oddaje go scalony do 3 meshy (mapa, bitwa i
+ *     miniatura karty),
  *   - POZA: naciąg PRZY PIERSI (nie przy policzku — przy dużej głowie
  *     cięciwa i przedramię przecinałyby twarz), cel w lewo-przód, twarz
  *     odsłonięta; broń w pięściach.
@@ -139,7 +140,7 @@ const KL_SKIN_EG_DK = 0x8e5128;
 // Sumer: karnacja jaśniejsza (rozróżnialność kultur na mapie)
 const KL_SKIN_SU    = 0xdca36c;
 const KL_SKIN_SU_DK = 0xb67f4e;
-const KL_STUBBLE    = 0xc58e5c;   // ogolona czaszka (cień włosa)
+const KL_STUBBLE    = 0xd59e69;   // ogolona czaszka (ledwie cień włosa — ciemniejsza czytała się jak czapka)
 
 const KL_LINEN      = 0xf1e9d4;
 const KL_LINEN_DK   = 0xcabd9c;
@@ -469,7 +470,7 @@ export function buildEgyptianArcherOpus5(ownerColor_: number): THREE.Group {
 
   bow(m, [[-0.86, -0.19], [-0.74, -0.09], [-0.57, 0.04], [-0.37, 0.1], [-0.18, 0.035], [0, 0], [0.18, 0.035], [0.37, 0.1], [0.57, 0.04], [0.74, -0.09], [0.86, -0.19]], 0.044);
   nockedArrow(m, 'transverse');
-  return m.root;
+  return m.finish('egipski');
 }
 
 // ===========================================================================
@@ -581,7 +582,7 @@ export function buildSumerianArcherOpus5(ownerColor_: number): THREE.Group {
 
   bow(m, [[-0.76, -0.25], [-0.6, -0.135], [-0.38, -0.045], [-0.18, -0.008], [0, 0], [0.18, -0.008], [0.38, -0.045], [0.6, -0.135], [0.76, -0.25]], 0.046);
   nockedArrow(m, 'leaf');
-  return m.root;
+  return m.finish('sumeryjski');
 }
 
 /** Zwolnienie singletonów modułu (konwencja disposeUnitGeometries z units.ts). */

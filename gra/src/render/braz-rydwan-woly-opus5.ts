@@ -1,7 +1,7 @@
 /**
  * R-WEB-GRAFIKA-KAMIEN-20261230-G3: przebudowa w stylu avatara Roblox
  * (bryły z kamien-ksztalty-g3.ts, kolor w wierzchołkach → 4 materiały i 4
- * wywołania rysowania po scaleniu; woźnica jako cała postać).
+ * meshe scalone już w builderze; woźnica jako cała postać).
  *
  * braz-rydwan-woly-opus5.ts — RYDWAN NA WOŁACH (Ox-Drawn Battle Cart),
  * wczesny, ciężki pojazd bojowy późnej EPOKI KAMIENIA (units.json: „Rydwan (woły)",
@@ -70,8 +70,9 @@
  *     przeplatane przez paliki, obrzeże obszyte rzemieniem.
  * R5. KOŁCZAN Z OSZCZEPAMI PRZYPIĘTY Z PRZODU SKRZYNI — charakterystyczny
  *     detal ze Sztandaru z Ur: pojemnik na zapasowe oszczepy przymocowany
- *     rzemieniem do zewnętrznej strony przedniego panelu, oszczepy sterczą
- *     ukośnie do góry, w zasięgu ręki woźnicy.
+ *     rzemieniami na zewnątrz lewej burty przy przednim rogu (nad kołem —
+ *     między przednim panelem a zadami wołów nie ma na niego miejsca),
+ *     oszczepy sterczą do góry, w zasięgu wolnej strony woźnicy.
  * R6. ZAŁOGA — JEDNA POSTAĆ, świadomie (patrz uwaga we wskazówkach zadania:
  *     „jeśli dwie figury nie zmieszczą się w budżecie, zrób samego
  *     woźnicę"). Tu decyduje jednak PRZEDE WSZYSTKIM ZGODNOŚĆ HISTORYCZNA,
@@ -208,6 +209,23 @@ function javelin(m: G3Model, bottom: THREE.Vector3, top: THREE.Vector3): void {
   m.aim(m.body, cyl(0.026, 0.026, 0.035, 8), RW_LEATHER, bottom.clone().addScaledVector(dir, 0.03), dir);
 }
 
+/**
+ * Kołczan z 3 zapasowymi oszczepami: na zewnątrz lewej burty przy przednim
+ * rogu, nad przednim kołem (dno nad oponą, obręcze poza plecionką), na dwóch
+ * rzemieniach.
+ */
+function quiver(m: G3Model): void {
+  const qb = v(0.545, 0.575, -0.005), qt = v(0.565, 1.035, 0.005);
+  const qdir = qt.clone().sub(qb).normalize();
+  m.rod(m.body, qb, qt, 0.064, 0.08, RW_LEATHER, 12);
+  for (const k of [0.04, 0.5, 0.97]) m.aim(m.body, cyl(0.086, 0.086, 0.045, 12, true), RW_LEATHER_DK, qb.clone().lerp(qt, k), qdir);
+  for (const y of [0.69, 0.84]) m.add(m.body, rbox(0.075, 0.028, 0.05, 0.01, 2), RW_LEATHER_DK, 0.454, y, 0);
+  for (const [dx, dz, l] of [[-0.035, 0.015, 0.5], [0.02, -0.01, 0.6], [0.035, 0.035, 0.43]] as [number, number, number][]) {
+    const base = qt.clone().add(v(dx, 0, dz));
+    javelin(m, base.clone().addScaledVector(qdir, -0.2), base.clone().addScaledVector(qdir, l));
+  }
+}
+
 /** Wół pociągowy: krępy, niskie nogi, łeb opuszczony, krótkie rogi. */
 function ox(m: G3Model, x: number, coat: OxCoat, tailSide: number): void {
   const o = m.group(m.body, x, 0, 0);
@@ -319,10 +337,12 @@ function driver(m: G3Model): { rein: THREE.Vector3 } {
   const fl = m.group(d, HL.x, HL.y - 0.004, HL.z + 0.07, 0, 0, Math.PI / 2);
   fist(m, fl, skin, skinDk, 1);
   m.add(left.fore, loft([[left.len * 0.3, 0.095, 0.095], [left.len * 0.78, 0.084, 0.084]], { n: 20, exp: 2.6 }), RW_LEATHER);
-  const grip = v(-0.67, 1.43, 0.14);
+  // pięść wysunięta przed bark, łokieć w tył i w bok, przedramię niemal poziomo:
+  // drzewce (w górę i w dół od chwytu) omija całe ramię, dotyka go tylko pięść
+  const grip = v(-0.6, 1.2, 0.32);
   const axis = v(-0.05, 1, 0.24).normalize();
-  const HR = grip.clone().add(v(0.075, -0.03, -0.035));
-  const ER = elbowIK(SR, HR, [-0.6, -0.8, -0.1], 0.3, 0.28);
+  const HR = grip.clone().add(v(0.02, -0.01, -0.1));
+  const ER = elbowIK(SR, HR, [-0.6, -0.5, -0.7], 0.3, 0.28);
   const right = arm(m, d, SR, ER, HR, skin);
   const fr = m.group(d, grip.x, grip.y, grip.z);
   fr.quaternion.setFromUnitVectors(v(0, 1, 0), axis);
@@ -373,15 +393,7 @@ export function buildRydwanWolyBrazOpus5(ownerColor_: number): THREE.Group {
   m.add(m.body, plate([[0, -0.07], [0.062, 0], [0, 0.07], [-0.062, 0]], 0.014, 0.004), { metal: RW_BRONZE }, 0, 0.945, 0.17);
   for (let i = 0; i < 9; i++) m.add(m.body, rbox(0.022, 0.07, 0.016, 0.006), RW_KAUNAKES, -0.184 + i * 0.046, 0.755, 0.155);
 
-  // ── kołczan z oszczepami na przedniej ściance ──
-  const qb = v(-0.3, 0.52, 0.19), qt = v(-0.37, 0.98, 0.2);
-  const qdir = qt.clone().sub(qb).normalize();
-  m.rod(m.body, qb, qt, 0.064, 0.08, RW_LEATHER, 12);
-  for (const k of [0.04, 0.5, 0.97]) m.aim(m.body, cyl(0.086, 0.086, 0.045, 12, true), RW_LEATHER_DK, qb.clone().lerp(qt, k), qdir);
-  for (const [dx, dz, l] of [[-0.035, 0.015, 0.5], [0.02, -0.01, 0.6], [0.035, 0.035, 0.43]] as [number, number, number][]) {
-    const base = qt.clone().add(v(dx, 0, dz));
-    javelin(m, base.clone().addScaledVector(qdir, -0.2), base.clone().addScaledVector(qdir, l));
-  }
+  quiver(m);
 
   // ── proporzec na tylnym maszcie ──
   m.rod(m.body, v(0.37, FLOOR_TOP - 0.05, -0.83), v(0.39, 1.92, -0.87), 0.028, 0.02, RW_WOOD_LT, 8);
@@ -413,7 +425,7 @@ export function buildRydwanWolyBrazOpus5(ownerColor_: number): THREE.Group {
   for (const s of [-1, 1]) {
     m.add(m.body, sweep([ring, [s * (OX_X - 0.19), 0.98, 1.32], [s * (OX_X - 0.145), 0.63, 1.5]], { w: 0.012, seg: 8, rad: 4 }), RW_LEATHER_DK);
   }
-  return m.root;
+  return m.finish('rydwan');
 }
 
 /** Zwolnienie singletonów modułu (konwencja disposeUnitGeometries z units.ts). */
