@@ -300,7 +300,7 @@ jobs:
       # 0.62 / 0.9872 (medium: 0.17 / 0.9913 and 0.13 / 0.9927);
       # worst ROI SSIM 0.9704 unit@12,5 (medium 0.9674 unit@15,7).
       # Scenes: an explicit list of those measured within the thresholds in
-      # high, today all 61 scenes of `run.sh --list-scenes`. clouds_low and
+      # high, today all 66 scenes of `run.sh --list-scenes`. clouds_low and
       # clouds_medium set their own lower quality, so web and Rust draw them
       # without MSAA: their reference is llvmpipe with 0 samples
       # (reference.mjs). `animals` joined
@@ -361,10 +361,14 @@ jobs:
       # quality, so its reference has MSAA 4x in the medium step too. A missing
       # element, the other palette, no shadow and no fog fail (README, "Battle
       # board").
-      - name: Web compare at quality high (MSAA, llvmpipe reference, 61 scenes)
+      # map_flat, map_flattened, map_hills, map_mountains and map_forest (deposits
+      # and improvements, R-CLAUDE-R3D-D1-SCENY-ZLOZA-ULEPSZENIA-20261224):
+      # 0.28-0.52 / 0.9883-0.9951, worst ROI SSIM 0.9149 zloze_zelazo@15,7; each of
+      # the 91 objects left out alone fails, narrowest wyrab@13,8 (0.8806).
+      - name: Web compare at quality high (MSAA, llvmpipe reference, 66 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |
