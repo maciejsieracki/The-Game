@@ -38,6 +38,7 @@
  */
 import { pinnedBytes } from '../i18n-overlay.mjs';
 import { detectChromium } from './chromium-path.mjs';
+import { pixGate } from './pix-gate.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -50,6 +51,13 @@ import { pluralPortExpander } from './plural-variants.mjs';
 import { k4DomText } from './k4-dom-expand.mjs';
 
 const args = process.argv.slice(2);
+let PIX_GATE;
+try {
+  PIX_GATE = pixGate(args);
+} catch (e) {
+  console.error(e.message);
+  process.exit(2);
+}
 const argOf = (k) => {
   const i = args.indexOf(k);
   return i >= 0 ? args[i + 1] : undefined;
@@ -878,7 +886,7 @@ try {
   const pix = [];
   for (const key of Object.keys(res.web.png)) {
     const eq = !!res.port.png[key] && Buffer.compare(res.web.png[key], res.port.png[key]) === 0;
-    if (!eq) diffs++;
+    if (!eq && !PIX_GATE.reportOnly) diffs++;
     pix.push({ key, eq, bytes: res.web.png[key].length, sha: createHash('sha256').update(res.web.png[key]).digest('hex') });
     if (PNG_DIR) {
       mkdirSync(PNG_DIR, { recursive: true });
@@ -889,6 +897,7 @@ try {
   diffs += errs.length;
   for (const r of results) console.log(`${r.key.padEnd(12)} przypadki=${String(r.n).padStart(5)} różne_wyniki=${String(r.distinct).padStart(5)} różnice=${r.d}${r.coverOk ? '' : ' COVER-FAIL'}${r.first ? ' PIERWSZA ' + r.first : ''}`);
   for (const p of pix) console.log(`PIX ${p.key.padEnd(30)} ${p.eq ? 'identyczny' : 'RÓŻNY'} (PNG ${p.bytes} B, sha256 ${p.sha.slice(0, 16)}…)`);
+  if (PIX_GATE.reportOnly) console.log(`PIX-ZGLOSZONE (nie bramkuje, tryb --pix-report-only): różnych=${pix.filter((p) => !p.eq).length} powód: ${PIX_GATE.reason}`);
   if (full) console.log(`MARKERS ${MARKERS.length - missing.length}/${MARKERS.length}${missing.length ? ' BRAK: ' + missing.join(' | ') : ''}`);
   console.log(`GONE (usunięte w 9b019a7d8): ${stillThere.length ? 'WYSTĘPUJĄ ' + stillThere.join(' | ') : 'brak (OK)'}`);
   for (const [n, ok] of checks) console.log(`ASSERT ${ok ? 'OK ' : 'FAIL'} ${n}`);

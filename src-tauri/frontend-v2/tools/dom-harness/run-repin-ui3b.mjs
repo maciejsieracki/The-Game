@@ -27,7 +27,10 @@
  *
  * Użycie (z `src-tauri/frontend-v2/`):
  *   node tools/dom-harness/run-repin-ui3b.mjs --web-dir <WEB3_DIR> [--src <src>] [--out <plik>] [--png-dir <dir>] [--kinds <lista>]
+ *       [--pix-report-only <powód>]
  * EXIT 0 <=> brak różnic; 1 <=> >= 1 różnica; 2 <=> błąd harnessu.
+ * `--pix-report-only <powód>` (CI, pix-gate.mjs): PIX is printed and reported with the reason, but does not fail the run;
+ * DOM, VEC, ERR and COVER stay gated.
  *
  * Known differences: every observed difference must match one entry of the baseline (scenario + kind + part + id, exact).
  *   --expected <file>   baseline (default: tools/dom-harness/expected-repin-ui3b-diffs.json; `none` = empty baseline).
@@ -47,12 +50,20 @@ import { pluralPortExpander } from './plural-variants.mjs';
 import { k4DomText } from './k4-dom-expand.mjs';
 import { PIX_TEXT_DIVERGENCE, pixCountsAsDiff } from './pix-text-divergence.mjs';
 import { reconcileBaseline } from './baseline-compare.mjs';
+import { pixGate } from './pix-gate.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
   const i = args.indexOf(k);
   return i >= 0 ? args[i + 1] : undefined;
 };
+let PIX_GATE;
+try {
+  PIX_GATE = pixGate(args);
+} catch (e) {
+  console.error(e.message);
+  process.exit(2);
+}
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const WEB_DIR = argOf('--web-dir');
 if (!WEB_DIR) {
@@ -767,10 +778,13 @@ try {
   const baseline = EXPECTED_PATH ? JSON.parse(readFileSync(EXPECTED_PATH, 'utf8')) : { entries: [] };
   const ranScenarios = new Set([...Object.keys(web), ...webShots.map((s) => s.key)]);
   // Matching rule lives in baseline-compare.mjs (unit-tested, baseline-compare.test.mjs).
-  const { unexpected, stale, matched } = reconcileBaseline(observed, baseline, ranScenarios);
+  // Report-only PIX (pix-gate.mjs): PIX records are left out of the reconciliation, the DOM/VEC records stay gated.
+  const ignoreKinds = PIX_GATE.reportOnly ? ['PIX'] : [];
+  const { unexpected, stale, matched } = reconcileBaseline(observed, baseline, ranScenarios, { ignoreKinds });
   for (const r of unexpected) console.log(`NIEOCZEKIWANA ${r.scenario} ${r.kind} ${r.part}${r.web !== undefined ? ` @${r.at} web=${JSON.stringify(r.web)} port=${JSON.stringify(r.port)}` : ''}`);
   for (const e of stale) console.log(`NIEAKTUALNY-WPIS ${e.scenario} ${e.kind} ${e.part} (${e.category})`);
-  console.log(`BAZA-ODSTEPSTW: zaobserwowano=${observed.length} dopasowano=${matched} nieoczekiwanych=${unexpected.length} nieaktualnych=${stale.length}`);
+  console.log(`BAZA-ODSTEPSTW: zaobserwowano=${observed.length} dopasowano=${matched} nieoczekiwanych=${unexpected.length} nieaktualnych=${stale.length}${PIX_GATE.reportOnly ? ' (PIX nie bramkuje)' : ''}`);
+  if (PIX_GATE.reportOnly) console.log(`PIX-ZGLOSZONE (nie bramkuje, tryb --pix-report-only): różnych=${pixDiff} powód: ${PIX_GATE.reason}`);
   diffs += unexpected.length + stale.length;
   const checks = coverage(web);
   const coverFail = checks.filter(([, ok]) => !ok);

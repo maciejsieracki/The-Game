@@ -29,6 +29,7 @@
  * EXIT 0 <=> brak różnic; 1 <=> >= 1 różnica; 2 <=> błąd harnessu.
  */
 import { detectChromium } from './chromium-path.mjs';
+import { pixGate } from './pix-gate.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -40,6 +41,13 @@ import { bundle } from './build.mjs';
 import { pluralPortExpander } from './plural-variants.mjs';
 
 const args = process.argv.slice(2);
+let PIX_GATE;
+try {
+  PIX_GATE = pixGate(args);
+} catch (e) {
+  console.error(e.message);
+  process.exit(2);
+}
 const argOf = (k) => {
   const i = args.indexOf(k);
   return i >= 0 ? args[i + 1] : undefined;
@@ -498,7 +506,8 @@ try {
       if (ps && !eq) writeFileSync(join(PNG_DIR, `port-${ws.key.replace(/[^\w.-]+/g, '_')}.png`), ps.png);
     }
   }
-  diffs += pixDiff;
+  if (PIX_GATE.reportOnly) console.log(`PIX-ZGLOSZONE (nie bramkuje, tryb --pix-report-only): różnych=${pixDiff} powód: ${PIX_GATE.reason}`);
+  else diffs += pixDiff;
   diffs += plural.acc.stale;
   console.log(`ODMIANA_LICZEBNIKA zamian=${plural.acc.n} zostawionych=${plural.acc.kept} błędnych_form=${plural.acc.stale} (klucze: ${Object.keys(plural.acc.byKey).length})`);
   const checks = coverage(web);
