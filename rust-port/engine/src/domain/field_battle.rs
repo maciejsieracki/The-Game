@@ -112,13 +112,19 @@ use crate::domain::ai_turn_attack::{
     fighter, resolve_auto_battle_by_power, roster_field_m, seeded_rng, terrain_label, unit_record,
     AutoWinner, Fighter,
 };
+use crate::domain::brake_war_effects::war_partners;
+use crate::domain::fort_territory::{
+    apply_fort_capture_by_occupation, FortCaptureUnit, OrderedFortNode,
+};
 use crate::domain::pathfinding::ruch_jednostek::stack_group_id_of;
-use crate::domain::playable::{PlayableError, PlayableState};
+use crate::domain::playable::{PlayableError, PlayableFortKind, PlayableState};
 use crate::domain::playable_movement::ruch_jednostka_of as unit_move_of;
 use crate::domain::siege_battle_adapter::is_civilian_unit;
 use crate::domain::siege_battle_apply::{
     difficulty_combat_mult, pick_retreat_target, place_fan_out_group, RosterPos,
 };
+use crate::domain::terrain::{FortImprovementType, FortNode};
+use crate::domain::PlayerId;
 use crate::domain::UnitId;
 
 /// Field battle session waiting for resolution (web: `preBattleInfo` + `atkRosterRef` / `defRosterRef` +
@@ -461,6 +467,7 @@ pub fn resolve_field_battle_auto(
     let dead_atk = apply_losses(state, &atk, result.loss_atk_pct);
     let dead_def = apply_losses(state, &def, result.loss_def_pct);
     apply_movement(state, &battle, winner, &mut rp)?;
+    sweep_fort_captures(state);
     if winner == FieldBattleWinner::Defender {
         state.selected_unit_id = None;
         for unit in &mut state.units {
@@ -477,6 +484,59 @@ pub fn resolve_field_battle_auto(
         dead_attacker_ids: dead_atk,
         dead_defender_ids: dead_def,
     })
+}
+
+/// Web `sweepFortCaptures()` (`main.ts:34615`, logic `applyFortCaptureByOccupation`, `game/fort-territory.ts:331`), called
+/// after `applyPostBattleMap` for every decided battle: a military unit of an owner at war with the fort owner, standing
+/// alone on a fort or outpost hex without units of the owner, takes the fort. Barbarians are not in [`PlayableState`],
+/// so no owner is a barbarian here.
+fn sweep_fort_captures(state: &mut PlayableState) {
+    if state.forts.is_empty() {
+        return;
+    }
+    let mut ordered: Vec<OrderedFortNode> = state
+        .forts
+        .iter()
+        .map(|f| {
+            OrderedFortNode::new(
+                FortNode {
+                    q: f.q,
+                    r: f.r,
+                    owner_id: owner_as_i64(f.owner_id),
+                    kind: match f.kind {
+                        PlayableFortKind::Fort => FortImprovementType::Fort,
+                        PlayableFortKind::Posterunek => FortImprovementType::Posterunek,
+                    },
+                    contested_useless: f.contested_useless,
+                },
+                f.built_at_turn,
+                f.seq,
+            )
+        })
+        .collect();
+    let units: Vec<FortCaptureUnit> = (0..state.units.len())
+        .map(|idx| {
+            let unit = &state.units[idx];
+            FortCaptureUnit {
+                owner_id: owner_as_i64(unit.owner_id),
+                q: i32::from(unit.position.x()),
+                r: i32::from(unit.position.y()),
+                military: !is_civilian_unit_state(state, idx),
+            }
+        })
+        .collect();
+    let war = &state.war;
+    let is_enemy =
+        |unit_owner: i64, fort_owner: i64| war_partners(war, unit_owner).contains(&fort_owner);
+    apply_fort_capture_by_occupation(&mut ordered, &units, &is_enemy, &|_: i64| false);
+    for (fort, node) in state.forts.iter_mut().zip(ordered.iter()) {
+        fort.owner_id =
+            PlayerId::new(u64::try_from(node.fort.owner_id).expect("fort owner id is a player id"));
+    }
+}
+
+fn owner_as_i64(owner: PlayerId) -> i64 {
+    i64::try_from(owner.get()).expect("PlayerId fits in i64")
 }
 
 /// Movement after the battle (web `applyPostBattleMap`, `game/post-battle-map.ts:431-467`, branches without a city on the hex):

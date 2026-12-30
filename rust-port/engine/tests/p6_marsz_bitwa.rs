@@ -13,7 +13,9 @@
 use civ_engine::domain::ai_turn_attack::{resolve_auto_battle_by_power, AutoWinner};
 use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
 use civ_engine::domain::field_battle::{FieldBattleWinner, PlayableFieldBattle};
-use civ_engine::domain::playable::{MovementPoints, PlayableHexImprovement};
+use civ_engine::domain::playable::{
+    MovementPoints, PlayableFort, PlayableFortKind, PlayableHexImprovement,
+};
 use civ_engine::domain::PlayerId;
 use civ_engine::{
     PlayableCity, PlayableError, PlayableGame, PlayableMap, PlayablePlayer, PlayableState,
@@ -641,6 +643,51 @@ fn k3_auto_resolution_closes_window_and_counts_seed() {
     let attacker_alive = unit_pos(&game, MOVER).is_some();
     let defender_alive = unit_pos(&game, TARGET).is_some();
     assert!(attacker_alive || defender_alive, "someone survived");
+}
+
+/// K3 (round 5, web `sweepFortCaptures`, `main.ts:34615`): after a decided field battle an enemy fort on the battle hex
+/// goes to the attacker only when the attacker stands there without units of the owner; otherwise the owner keeps it.
+/// The winner depends on the seed (turn), so the invariant is checked over several turns and a capture must occur.
+#[test]
+fn k3_fort_on_battle_hex_is_captured_only_when_attacker_stands_alone() {
+    let mut captures = 0;
+    for turn in 1..=12 {
+        let mut state = at_war(corridor(4, 1.0, 2));
+        state.turn = turn;
+        // A second human unit on the start hex makes the attacker stronger, so the attacker can win.
+        state.units.push(unit(MATE, HUMAN, 0, 1.0));
+        state.forts.push(PlayableFort {
+            q: 2,
+            r: 0,
+            owner_id: PlayerId::new(ENEMY),
+            kind: PlayableFortKind::Fort,
+            contested_useless: None,
+            built_at_turn: None,
+            seq: None,
+        });
+        let mut game = game(state);
+        game.move_unit_with_attack(MOVER, pos(2), Some(TARGET))
+            .expect("order");
+        game.resolve_field_battle_auto().expect("resolution");
+        let fort_owner = game.state().forts[0].owner_id;
+        let attacker_alone_on_hex =
+            unit_pos(&game, MOVER) == Some(pos(2)) && unit_pos(&game, TARGET) != Some(pos(2));
+        if attacker_alone_on_hex {
+            assert_eq!(
+                fort_owner,
+                PlayerId::new(HUMAN),
+                "turn {turn}: attacker alone on the fort hex takes it"
+            );
+            captures += 1;
+        } else {
+            assert_eq!(
+                fort_owner,
+                PlayerId::new(ENEMY),
+                "turn {turn}: fort keeps its owner"
+            );
+        }
+    }
+    assert!(captures > 0, "at least one seed gives the attacker the hex");
 }
 
 #[test]
