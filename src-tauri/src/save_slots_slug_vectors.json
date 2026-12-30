@@ -1,0 +1,207 @@
+{
+  "pin": "07d2fbd72",
+  "source": "gra/src/game/save.ts",
+  "function": "slotSlugFromLabel",
+  "vectors": [
+    {
+      "label": "Grecja",
+      "nowMs": 1700000000000,
+      "slug": "grecja"
+    },
+    {
+      "label": "Grecja tura 5",
+      "nowMs": 1700000000000,
+      "slug": "grecja-tura-5"
+    },
+    {
+      "label": "  Ala ma kota  ",
+      "nowMs": 1700000000000,
+      "slug": "ala-ma-kota"
+    },
+    {
+      "label": "Za\u017c\u00f3\u0142\u0107 g\u0119\u015bl\u0105 ja\u017a\u0144",
+      "nowMs": 1700000000000,
+      "slug": "zazo-c-gesla-jazn"
+    },
+    {
+      "label": "\u0141\u00f3d\u017a",
+      "nowMs": 1700000000000,
+      "slug": "odz"
+    },
+    {
+      "label": "\u0104\u0119 \u015a\u0142",
+      "nowMs": 1700000000000,
+      "slug": "ae-s"
+    },
+    {
+      "label": "Stra\u00dfe",
+      "nowMs": 1700000000000,
+      "slug": "stra-e"
+    },
+    {
+      "label": "\u00c9COLE \u00c9t\u00e9",
+      "nowMs": 1700000000000,
+      "slug": "ecole-ete"
+    },
+    {
+      "label": "\u0130stanbul",
+      "nowMs": 1700000000000,
+      "slug": "istanbul"
+    },
+    {
+      "label": "\u0131i",
+      "nowMs": 1700000000000,
+      "slug": "i"
+    },
+    {
+      "label": "\u00c6r\u00f8 \u0152uvre \u00d8",
+      "nowMs": 1700000000000,
+      "slug": "r-uvre"
+    },
+    {
+      "label": "\u00d0\u00e6 \u00de",
+      "nowMs": 1700000000000,
+      "slug": "zapis-1700000000000"
+    },
+    {
+      "label": "\u01c4",
+      "nowMs": 1700000000000,
+      "slug": "zapis-1700000000000"
+    },
+    {
+      "label": "Cr\u00e8me br\u00fbl\u00e9e",
+      "nowMs": 1700000000000,
+      "slug": "creme-brulee"
+    },
+    {
+      "label": "e\u0301",
+      "nowMs": 1700000000000,
+      "slug": "e"
+    },
+    {
+      "label": "a\u0308b",
+      "nowMs": 1700000000000,
+      "slug": "ab"
+    },
+    {
+      "label": "\u65e5\u672c\u8a9e",
+      "nowMs": 1700000000000,
+      "slug": "zapis-1700000000000"
+    },
+    {
+      "label": "  ",
+      "nowMs": 1700000000000,
+      "slug": "zapis-1700000000000"
+    },
+    {
+      "label": "",
+      "nowMs": 1700000000000,
+      "slug": "zapis-1700000000000"
+    },
+    {
+      "label": "!!!",
+      "nowMs": 1700000000000,
+      "slug": "zapis-1700000000000"
+    },
+    {
+      "label": "---x---",
+      "nowMs": 1700000000000,
+      "slug": "x"
+    },
+    {
+      "label": "a--b__c",
+      "nowMs": 1700000000000,
+      "slug": "a-b-c"
+    },
+    {
+      "label": "Tura 1: Rzym / Carthage (2026)",
+      "nowMs": 1700000000000,
+      "slug": "tura-1-rzym-carthage-2026"
+    },
+    {
+      "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "nowMs": 1700000000000,
+      "slug": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "label": "ab cd ab cd ab cd ab cd ab cd ab cd ab cd ab cd ab cd ab cd ab cd ab cd ",
+      "nowMs": 1700000000000,
+      "slug": "ab-cd-ab-cd-ab-cd-ab-cd-ab-cd-ab-cd-ab-c"
+    },
+    {
+      "label": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa b",
+      "nowMs": 1700000000000,
+      "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-"
+    },
+    {
+      "label": "Kolonia \u0141-1",
+      "nowMs": 1700000000000,
+      "slug": "kolonia-1"
+    },
+    {
+      "label": "KAPITA\u0141",
+      "nowMs": 1700000000000,
+      "slug": "kapita"
+    },
+    {
+      "label": "\u00a0ok\u3000",
+      "nowMs": 1700000000000,
+      "slug": "ok"
+    },
+    {
+      "label": "Za\u017c\u00f3\u0142\u0107\u0301",
+      "nowMs": 1700000000000,
+      "slug": "zazo-c"
+    },
+    {
+      "label": "\u017f long s",
+      "nowMs": 1700000000000,
+      "slug": "long-s"
+    },
+    {
+      "label": "\u24b6bc",
+      "nowMs": 1700000000000,
+      "slug": "bc"
+    },
+    {
+      "label": "1234",
+      "nowMs": 1700000000000,
+      "slug": "1234"
+    },
+    {
+      "label": "\u0106",
+      "nowMs": 1700000000000,
+      "slug": "c"
+    },
+    {
+      "label": "\u00d1and\u00fa",
+      "nowMs": 1700000000000,
+      "slug": "nandu"
+    },
+    {
+      "label": "Hangul \ud55c\uad6d",
+      "nowMs": 1700000000000,
+      "slug": "hangul"
+    },
+    {
+      "label": "\ufeffAla",
+      "nowMs": 1700000000000,
+      "slug": "ala"
+    },
+    {
+      "label": "Ala\ufeff",
+      "nowMs": 1700000000000,
+      "slug": "ala"
+    },
+    {
+      "label": "emoji \ud83d\ude42 end",
+      "nowMs": 1700000000000,
+      "slug": "emoji-end"
+    },
+    {
+      "label": "\u0141eb\tTab\nNewline",
+      "nowMs": 1700000000000,
+      "slug": "eb-tab-newline"
+    }
+  ]
+}

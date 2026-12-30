@@ -27,6 +27,8 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const DEFAULT_BASE_REF = 'origin/rust-port-wip/civ3-claude-20261220';
+// Prefix of a line a gate prints to say what its green result does not cover (see runGate).
+export const GATE_NOTE = 'UWAGA-BRAMKI: ';
 export const MAP_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), 'bramki-przed-push.map.json');
 const OUTPUT_TAIL_LINES = 40;
 const MAX_LISTED_FILES = 30;
@@ -440,18 +442,26 @@ export function missingGitObjects(root, shas) {
 }
 
 // ctx: { root, baseSha, cargoTarget(): string }. Returns the gate result.
-// A gate with missing inputs is NOT CHECKED with a hint on what to run (gate.podpowiedz), never green.
+// A gate with missing inputs is NOT CHECKED with a hint on what to run, never green. The hint has two
+// sources: gate.podpowiedz (the inputs of the gate, e.g. node_modules) and gate.podpowiedziNarzedzi
+// (one entry per tool, shown only for a tool that is really missing). A gate whose tools are present
+// gets no tool hint at all.
 export function runGate(gate, ctx) {
   const missingPins = missingGitObjects(ctx.root, gate.wymagaObiektowGit ?? []);
+  const narzedzia = missingTools(gate.narzedzia ?? []);
   const missing = [
-    ...missingTools(gate.narzedzia ?? []).map((t) => `brak narzedzia ${t}`),
+    ...narzedzia.map((t) => `brak narzedzia ${t}`),
     ...(gate.wymagaSciezek ?? []).filter((p) => !existsSync(path.join(ctx.root, p))).map((p) => `brak ${p}`),
     ...(missingPins.length > 0
       ? [`brak obiektow commitow: ${missingPins.map((sha) => sha.slice(0, 9)).join(', ')} (git fetch --no-tags --depth=1 origin <pelny sha>)`]
       : []),
   ];
   if (missing.length > 0) {
-    const hint = gate.podpowiedz ? `; co uruchomic: ${gate.podpowiedz}` : '';
+    const hints = [
+      ...(gate.podpowiedz ? [gate.podpowiedz] : []),
+      ...narzedzia.filter((t) => gate.podpowiedziNarzedzi?.[t]).map((t) => `${t}: ${gate.podpowiedziNarzedzi[t]}`),
+    ];
+    const hint = hints.length > 0 ? `; co uruchomic: ${hints.join('; ')}` : '';
     return { status: 'NIE SPRAWDZONO', powod: `${missing.join(', ')}${hint}`, real: 0, user: 0, sys: 0 };
   }
   const cwd = path.join(ctx.root, gate.katalog ?? '.');
@@ -465,9 +475,17 @@ export function runGate(gate, ctx) {
       }
     : process.env;
   const total = { real: 0, user: 0, sys: 0 };
+  const notes = [];
   for (const polecenie of gate.polecenia) {
     const argv = polecenie.map((arg) => arg.replaceAll('{BAZA}', ctx.baseSha));
     const run = runTimed(argv, { cwd, env });
+    // A green gate can say what its green does not cover (e.g. a local browser that differs from CI):
+    // such lines are passed on as the note of the result, so the summary shows them.
+    for (const line of run.output.split(/\r?\n/)) {
+      if (line.startsWith(GATE_NOTE)) {
+        notes.push(line.slice(GATE_NOTE.length).trim());
+      }
+    }
     total.real += run.real;
     total.user += run.user;
     total.sys += run.sys;
@@ -489,7 +507,8 @@ export function runGate(gate, ctx) {
     // and the hint, never red.
     if (gate.kodNieSprawdzono !== undefined && run.code === gate.kodNieSprawdzono) {
       const reason = lastLineMatching(run.output, /^(error: |nie sprawdzono: )/) ?? lastNonEmptyLine(run.output);
-      const hint = gate.podpowiedz ? `; co uruchomic: ${gate.podpowiedz}` : '';
+      // A program that already names what to run (its own "co uruchomic:") is not given a second one.
+      const hint = gate.podpowiedz && !reason.includes('co uruchomic:') ? `; co uruchomic: ${gate.podpowiedz}` : '';
       return { status: 'NIE SPRAWDZONO', powod: `${reason}${hint}`, ...total };
     }
     if (run.code !== 0) {
@@ -502,7 +521,7 @@ export function runGate(gate, ctx) {
       };
     }
   }
-  return { status: 'ZIELONA', ...total };
+  return { status: 'ZIELONA', ...total, ...(notes.length > 0 ? { powod: `uwaga: ${notes.join('; ')}` } : {}) };
 }
 
 function describeCpu() {
