@@ -156,7 +156,6 @@ import {
 import {
   buildImpi as newBuildImpi,
   buildSumerianSpearman as newBuildSumerianSpearman,
-  buildSiegeTower as newBuildSiegeTower,
 } from './jednostki-p57-wlocznie-machiny';
 import {
   buildSuperGreece as newBuildSuperGreece,
@@ -195,7 +194,8 @@ import {
   // T8: bespoke Berserker przeniesiony do serii Z3 (patrz linia dispatchu nizej).
   buildBerserker as buildBerserkerZ3,
 } from './jednostki-z3-plemiona';
-import { buildGalera as newBuildGalera } from './galera-model';
+import { buildGaleraBrazG9 as newBuildGalera } from './braz-g9-galera';
+import { buildWiezaOblezniczaBrazG9 as newBuildSiegeTower } from './braz-g9-wieza';
 
 // ---------------------------------------------------------------------------
 // Terrain top-Y — spójne z scene.ts przez terrainVisualForStyle (Roblox/Civ)
@@ -3697,7 +3697,7 @@ function buildCatapult(ownerColor_: number): THREE.Group {
  * Front +Z.
  */
 function buildSiegeTower(ownerColor_: number): THREE.Group {
-  // GRAFIKA-JEDNOSTKI: deleguje do bespoke modelu (jednostki-p57-wlocznie-machiny.ts).
+  // R-WEB-GRAFIKA-BRAZ-20261230-G9: model klockowy (braz-g9-wieza.ts).
   return newBuildSiegeTower(ownerColor_);
 }
 
@@ -4752,10 +4752,8 @@ function buildCategoryModel(category: string, ownerColor_: number): THREE.Group 
 
     // -----------------------------------------------------------------------
     case 'galera': {
-      // GRAFIKA-JEDNOSTKI 2b: deleguje do bespoke modelu (galera-model.ts) —
-      // oko apotropaiczne, trójzębny taran, żagiel z emblematem gracza, 8
-      // wioseł/burta, 2 marynarzy, aplustre. Stary token (hull/mast/oars
-      // ad-hoc powyżej) zastąpiony 1:1 (interfejs HULL_Y/dziób na -Z bez zmian).
+      // R-WEB-GRAFIKA-BRAZ-20261230-G9: model klockowy (braz-g9-galera.ts) —
+      // długa łódź wiosłowa z załogą; dziób na +Z (zwrot zakładany przez widok bitwy).
       return newBuildGalera(ownerColor_);
     }
 

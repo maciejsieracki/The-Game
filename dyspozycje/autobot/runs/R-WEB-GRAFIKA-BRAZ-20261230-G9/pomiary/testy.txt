@@ -1,0 +1,17 @@
+Testy w gra/ (node tools/<nazwa>.cjs): baza a7150ee5e (git archive) vs worktree tematu (PO).
+npx tsc --noEmit -p .                       baza PASS          PO PASS
+braz-g9-modele-test (nowy)                  baza 6 FAIL        PO 21 PASS / 0 FAIL
+memory-unit-static-merge-test               9/0                9/0
+small-part-lod-test                         24/0               24/0
+unit-renderer-overlay-sync-test             17/0               17/0
+memory-static-material-pool-pixel-test      7/0                7/0
+memory-static-model-pool-pixel-test         6/0                6/0
+memory-static-geometry-pool-test --gra ...  18/0               18/0
+commander-star-emblem-test                  12/0               12/0
+unit-info-card-contract-test                23/0               23/0
+siege-tower-breach-everywhere-test          exit 0             exit 0
+battle-siege-machines-walls-test            exit 0             exit 0
+battle-commander-star-test                  exit 0             exit 0
+map-models-scale-2x-test                    150 PASS/135 FAIL  150 PASS/135 FAIL (lista FAIL identyczna; baza liczona z BASE_REF=HEAD)
+unit-card-3d-preview-coverage-test          exit 1             exit 1 (ten sam błąd budowania: brak loadera .webp w teście)
+memory-static-ascii-bundle-test             NIE URUCHOMIONY (wymaga dwóch zbudowanych dist; zakaz npm run build w gra/)

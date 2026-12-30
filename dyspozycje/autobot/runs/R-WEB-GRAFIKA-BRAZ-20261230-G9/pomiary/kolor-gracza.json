@@ -1,0 +1,52 @@
+[
+ {
+  "n": "Galera",
+  "parts": [
+   {
+    "color": "ffffff",
+    "vertexColors": true,
+    "tris": 26336
+   },
+   {
+    "color": "2f6fe0",
+    "vertexColors": false,
+    "tris": 3476
+   },
+   {
+    "color": "ffffff",
+    "vertexColors": true,
+    "tris": 2952
+   },
+   {
+    "color": "2253ac",
+    "vertexColors": false,
+    "tris": 100
+   }
+  ]
+ },
+ {
+  "n": "Wieża oblężnicza",
+  "parts": [
+   {
+    "color": "ffffff",
+    "vertexColors": true,
+    "tris": 18514
+   },
+   {
+    "color": "ffffff",
+    "vertexColors": true,
+    "tris": 4872
+   },
+   {
+    "color": "2f6fe0",
+    "vertexColors": false,
+    "tris": 1244
+   },
+   {
+    "color": "2253ac",
+    "vertexColors": false,
+    "tris": 72
+   }
+  ]
+ }
+]
