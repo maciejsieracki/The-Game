@@ -418,12 +418,14 @@ export function buildRydwanWolyBrazOpus5(ownerColor_: number): THREE.Group {
   ox(m, -OX_X, OX_RIGHT, -1);
 
   // ── lejce: pięść woźnicy → kółko na jarzmie → kantary obu wołów ──
-  const ring: P3 = [0.07, YOKE_Y + 0.085, YOKE_Z];
+  // od kółka po wewnętrznej stronie łbów: przed rogami i uszami, obok oka,
+  // do bocznego paska kantara tuż nad pyskiem (nic nie przenika)
+  const ring: P3 = [0, YOKE_Y + 0.085, YOKE_Z];
   m.add(m.body, torus(0.038, 0.012, 5, 14), { metal: RW_BRONZE }, ring[0], ring[1] - 0.01, ring[2], 0, Math.PI / 2);
   const rp: P3 = [+rein.x.toFixed(3), +rein.y.toFixed(3), +rein.z.toFixed(3)];
   m.add(m.body, sweep([rp, [0.14, 1.16, 0.42], ring], { w: 0.014, seg: 8, rad: 4 }), RW_LEATHER_DK);
   for (const s of [-1, 1]) {
-    m.add(m.body, sweep([ring, [s * (OX_X - 0.19), 0.98, 1.32], [s * (OX_X - 0.145), 0.63, 1.5]], { w: 0.012, seg: 8, rad: 4 }), RW_LEATHER_DK);
+    m.add(m.body, sweep([ring, [s * 0.062, 1.04, 1.245], [s * 0.163, 0.778, 1.429], [s * 0.221, 0.639, 1.476]], { w: 0.012, seg: 8, rad: 4 }), RW_LEATHER_DK);
   }
   return m.finish('rydwan');
 }

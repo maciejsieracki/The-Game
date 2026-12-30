@@ -290,11 +290,14 @@ function nockedArrow(m: G3Model, headKind: 'transverse' | 'leaf'): void {
   fletching(m, m.body, N.clone().addScaledVector(dir, 0.07), dir, 0.15);
 }
 
-/** Kołczan na plecach (w układzie tułowia) + rzemień przez pierś i plecy. */
-function quiver(m: G3Model, up: THREE.Object3D, t: Torso): void {
+/**
+ * Kołczan na plecach (w układzie tułowia) + rzemień przez pierś i plecy.
+ * `top` = [x, y] górnego końca (lotki muszą ominąć włosy i wstęgi opaski).
+ */
+function quiver(m: G3Model, up: THREE.Object3D, t: Torso, top: readonly [number, number] = [-0.2, 1.47]): void {
   const dz = t[3]![2] + 0.132;
   const B = new THREE.Vector3(0.16, 0.9, -dz + 0.01);
-  const T = new THREE.Vector3(-0.2, 1.47, -dz - 0.02);
+  const T = new THREE.Vector3(top[0], top[1], -dz - 0.02);
   const dir = T.clone().sub(B).normalize();
   m.rod(up, B, T, 0.082, 0.104, KL_LEATHER, 14);
   m.aim(up, ell(0.084, 0.05, 0.084, 12, 8), KL_LEATHER_DK, B, dir);
@@ -402,7 +405,8 @@ export function buildEgyptianArcherOpus5(ownerColor_: number): THREE.Group {
     m.add(up, ell(0.015, 0.033, 0.012, 7, 5), i % 2 ? KL_BEAD_RED : KL_BEAD_TEAL, ...p);
   }
 
-  quiver(m, up, TORSO_EG);
+  // niżej i bardziej w bok niż u Sumeryjczyka: egipskie loki sięgają dalej
+  quiver(m, up, TORSO_EG, [-0.25, 1.36]);
 
   // ── głowa: twarz z kohlem, bródka, czarny „bob" z loków, opaska, pióra ──
   const h = head(m, skin);
@@ -411,7 +415,7 @@ export function buildEgyptianArcherOpus5(ownerColor_: number): THREE.Group {
   for (const s of [-1, 1]) m.add(h, sweep([[s * 0.013, -0.285, 0.305], [s * 0.022, -0.32, 0.318], [0, -0.352, 0.31]], { w: 0.008, rad: 5, seg: 5 }), KL_HAIR_LT);
   m.add(h, rbox(0.645, 0.25, 0.61, 0.12, 6), KL_HAIR, 0, 0.2, -0.015);
   m.add(h, rbox(0.645, 0.47, 0.25, 0.12, 4), KL_HAIR, 0, 0.02, -0.19);
-  for (const s of [-1, 1]) m.add(h, rbox(0.1, 0.42, 0.3, 0.048, 3), KL_HAIR, s * 0.312, 0.0, -0.06);
+  for (const s of [-1, 1]) m.add(h, rbox(0.1, 0.42, 0.3, 0.048, 3), KL_HAIR, s * 0.308, 0.0, -0.06);
   const ring = (th: number, a: number, b: number): [number, number] => {
     const s = Math.sin(th), c = Math.cos(th);
     const k = Math.pow(Math.pow(Math.abs(s), 3.6) + Math.pow(Math.abs(c), 3.6), -1 / 3.6);
