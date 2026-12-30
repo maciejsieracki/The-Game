@@ -55,3 +55,10 @@ Obronę rundy 4 przerwał limit użycia 2026-12-25; jej niezapisane zmiany są w
 1. technologyAdapter.ts: allowlista ROZSZERZONA o ten plik. Zostaje osobny klucz `tar-epoka-podtytul` = „Era:” dla podpisu, a `tar-epoka` = „Era” dla etykiety komórki siatki, bo sąsiednie etykiety („Level”, „Requirements”) nie mają dwukropka. Wycofanie tego klucza w niezapisanych zmianach należy cofnąć.
 2. k05b-karty.ts:176: `.toLowerCase()` ZOSTAJE bez zmian. Tak robi web (pin 07d2fbd72, gra/src/ui/cityPanel.ts:7305), a CSS wyświetla ten napis wielkimi literami. Klucz EN `k05b-karty-epoka` = „Era:”. To nie jest już sprawa do decyzji człowieka.
 3. `bar-epoka` EN = „Era:”.
+
+## DOPISEK 2026-12-30, RUNDA 6 (zgoda właściciela)
+Zgoda właściciela w sesji działu D5, 2026-12-30: „Masz zgodę na kolejną rundę.” (wcześniej także w czacie orkiestratora). Jedna runda ponad limit 5, rundy 7 nie będzie. Modele: haiku, effort medium.
+Zakres wyłącznie:
+- dopisać do src-tauri/frontend-v2/tools/dom-harness/expected-newgame-diffs.json zamierzoną różnicę „Latwy” (web) → „Łatwy” (port), z polami jak w innych wpisach pliku;
+- uruchomić harness:newgame i powtórzyć bramki frontendu.
+Kod gry i teksty bez zmian. Zakres diffu rundy licz od scalenia z wip 3f310b473. Czerwony przebieg: 52713346354 (k4-siatka-dodatkowe, odcisk d376d23c8211b307).
