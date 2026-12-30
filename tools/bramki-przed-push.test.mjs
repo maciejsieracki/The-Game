@@ -442,6 +442,16 @@ test('K3: a change of src-tauri/src/lib.rs selects the engine bridge_contract ga
   assert.equal(gate.katalog, 'rust-port/engine');
 });
 
+test('K3b: changes of the three command-list files select the quick handler-list gate (real map)', () => {
+  for (const file of ['src-tauri/src/lib.rs', 'tests/bridge_contract.cjs', 'rust-port/engine/tests/bridge_contract.rs']) {
+    const plan = planGates([file], map, realGraph);
+    const gate = plan.gates.find((g) => g.nazwa === 'bridge-contract-listy-komend');
+    assert.ok(gate, `bridge-contract-listy-komend selected for ${file}`);
+    assert.equal(gate.szybka, true, `${file}: handler-list gate must be quick`);
+    assert.deepEqual(gate.polecenia, [['node', 'tests/bridge_contract.cjs', '--handlers-only']]);
+  }
+});
+
 test('K4: a change in rust-port/engine/src selects the gates of its real dependents from Cargo.toml', () => {
   const plan = planGates(['rust-port/engine/src/bridge.rs'], map, realGraph);
   const names = plan.gates.map((g) => g.nazwa);
