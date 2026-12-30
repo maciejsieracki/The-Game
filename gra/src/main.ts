@@ -9656,7 +9656,7 @@ async function boot(): Promise<void> {
 
     function selectPlayerResearchSlug(techSlug: string): void {
       const techName = techNameFromSlug(techSlug) ?? humanizeId(techSlug);
-      const ok = setPlayerResearchTarget(player, techName, data.tech, researchGateForOwner(ME()));
+      const ok = setPlayerResearchTarget(player, techName, data.tech, researchGateForOwner(HUMAN_OWNER_PRIMARY));
       if (ok) {
         console.log('[Nauka] Gracz wybrał cel:', techName);
         updateHud();
@@ -20172,7 +20172,7 @@ async function boot(): Promise<void> {
         emitOrDeferNotice('tech-discovery', humanSeats.activeHumanOwnerId, () => showTechDiscoveryNotice({
           techName: eraTechName,
           eraIndex: eraIdx,
-          onOpenTree: () => showTechTreeView(ME()),
+          onOpenTree: () => showTechTreeView(HUMAN_OWNER_PRIMARY),
         }));
       }
     }
@@ -21879,7 +21879,7 @@ async function boot(): Promise<void> {
           // Ten sam widok, który oferuje popup odkrycia epokowego tuż obok emitera karty
           // (`showTechDiscoveryNotice({ onOpenTree: () => showTechTreeView(0) })`,
           // notifyPlayerEraChangeIfAdvanced) — bez wymyślania nowego ekranu „historii epok".
-          showTechTreeView(ME());
+          showTechTreeView(HUMAN_OWNER_PRIMARY);
           return true;
       }
     }
@@ -37838,10 +37838,10 @@ async function boot(): Promise<void> {
     });
 
     // --- Konfiguracja grafu drzewa technologii (siatka 1E — techTreeView) ---
-    // Read-only: te same haki co picker + bramki budynku/ulepszenia (powody blokad).
+    // The full tree displays the primary research state, including its eligibility and costs.
     configureTechTreeView({
       getResearchState: (_ownerId: number) => {
-        const st = getResearchState(player, data.tech, 0, _menuDifficulty);
+        const st = getResearchState(player, data.tech, HUMAN_OWNER_PRIMARY, _menuDifficulty);
         return {
           pula:           st.pula,
           targetId:       st.targetId ? techToSlug(st.targetId) : null,
@@ -37852,21 +37852,21 @@ async function boot(): Promise<void> {
       },
       getResearchedTechs: (_ownerId: number) => Array.from(player.zbadane).map(techToSlug),
       getAvailableTechs: (_ownerId: number) =>
-        availableTechs(data.tech, player.zbadane, researchGateForOwner(0)).map(t =>
+        availableTechs(data.tech, player.zbadane, researchGateForOwner(HUMAN_OWNER_PRIMARY)).map(t =>
           techToSlug((t.Technologia ?? '').trim()),
         ),
-      getNaukaRate: (ownerId: number) => buildHudState(ownerId).naukaRate ?? 0,
+      getNaukaRate: () => buildHudState(HUMAN_OWNER_PRIMARY).naukaRate ?? 0,
       getTempoGry: (_ownerId: number) => player.tempoGry ?? 'standardowa',
       getDifficulty: (_ownerId: number) => _menuDifficulty,
-      isBuildingGateMet: (ownerId: number, techName: string) => {
+      isBuildingGateMet: (_ownerId: number, techName: string) => {
         const def = data.tech.find(t => (t.Technologia ?? '').trim() === techName);
         if (!def) return true;
-        return buildingGateMet(def, researchGateForOwner(ownerId));
+        return buildingGateMet(def, researchGateForOwner(HUMAN_OWNER_PRIMARY));
       },
-      isImprovementGateMet: (ownerId: number, techName: string) => {
+      isImprovementGateMet: (_ownerId: number, techName: string) => {
         const def = data.tech.find(t => (t.Technologia ?? '').trim() === techName);
         if (!def) return true;
-        return improvementGateMet(def, researchGateForOwner(ownerId));
+        return improvementGateMet(def, researchGateForOwner(HUMAN_OWNER_PRIMARY));
       },
       onStartResearch: (techSlug: string) => {
         selectPlayerResearchSlug(techSlug);
@@ -47240,16 +47240,10 @@ async function boot(): Promise<void> {
               }
             }
 
-            // Auto-research: spend banked science on the cheapest available tech.
-            // R-HOTSEAT-ETAP6C-ECONOMY-Q1: `researchGateForOwner(humanOwnerId)` (nie zaszyty
-            // `0`) -- `researchStep(player, ...)` NADAL operuje na singularnym `player`
-            // (== `playerStateByHuman.get(HUMAN_OWNER_PRIMARY)`), więc auto-research/toasty
-            // awansu epoki są w tej rundzie CELOWO NIE uogólnione na drugi fotel człowieka
-            // (patrz raport tej rundy: `player.era`/`setEra`/`showTechTreeView` i cała ścieżka
-            // toastów jest z definicji jednoosobowa, wymaga osobnej rundy UI per-fotel) --
-            // tylko literał `ownerId===0` usunięty, no-op zachowany (`humanOwnerId===0` dziś zawsze).
+            // Auto-research and epoch notifications remain on the primary player state.
+            // The research gate must match that state, regardless of which human seat ended the round.
             const prevPlayerEra = player.era;
-            const step = researchStep(player, data.tech, researchGateForOwner(humanOwnerId), _menuDifficulty);
+            const step = researchStep(player, data.tech, researchGateForOwner(HUMAN_OWNER_PRIMARY), _menuDifficulty);
             // R-EPOKA-CUD-WARUNEK-AWANSU: bramka pełna (komplet tech epoki + cud E) —
             // przeliczana PO researchStep, przed decyzją o notyfikacji awansu.
             reconcilePlayerEraFromResearch();
