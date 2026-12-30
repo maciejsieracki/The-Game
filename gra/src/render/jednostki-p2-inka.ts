@@ -25,16 +25,13 @@
  *   - group.userData['mats'] i ['perTokenGeos'] jak w units.ts, geometrie = singletony modulu.
  *
  * STYL ANDYJSKI (paczka 2):
- *   - tuniki-UNKU: kolory ziemi (ochra/burgund) + wzory geometryczne (szachownica
- *     tokapu, rzedy rombow, pasy graniczne na dole spodnicy),
- *   - nakrycia glowy: opaski llautu z piorami (Chaska, Estolica, Huaracoc),
- *     czapka CHULLO z nausznikami (topornik),
- *   - akcenty: turkus 0x2a9d8f + zloto Inkow 0xe0b53a, zlote kolczyki-krazki (orejones),
+ *   - tuniki-UNKU: ochra + wzory geometryczne (szachownica tokapu, rzedy rombow,
+ *     pasy graniczne na dole spodnicy),
+ *   - nakrycia glowy: opaski llautu z piorami (Chaska, Estolica),
+ *   - akcenty: turkus 0x2a9d8f + zloto Inkow 0xe0b53a,
  *   - bronie: maczuga gwiazdzista z KAMIENNA glowica (gwiazda = 3 skrzyzowane klocki),
- *     estolica-atlatl w gescie zamachu (strzalka na haczyku), topor bradzowy na DLUGIM
- *     stylisku, proca huaraca w ZAMACHU NAD GLOWA.
- *   - kolor gracza JAK W STARYCH: Chaska pole tarczy+2 piora; Estolica pas dolny+pioropusz;
- *     topornik pole tarczy+pioro; Huaracoc pas dolny+klapka sakwy.
+ *     estolica-atlatl w gescie zamachu (strzalka na haczyku).
+ *   - kolor gracza JAK W STARYCH: Chaska pole tarczy+2 piora; Estolica pas dolny+pioropusz.
  */
 
 import * as THREE from 'three';
@@ -55,8 +52,8 @@ function makeMats(): { mats: THREE.Material[]; mat: MatFactory } {
 
 // ── paleta andyjska (ziemia + turkus + zloto; zgodna z units.ts poza turkusem
 //    rozjasnionym 0x1f7a78 -> 0x2a9d8f dla czytelnosci malych klockow) ───────
-const IK_SKIN      = 0xe0ac69;   // skora (Estolica, Huaracoc — jak stare)
-const IK_SKIN_DARK = 0xc89058;   // skora ogorzala (Chaska, topornik, SUPER — jak stare)
+const IK_SKIN      = 0xe0ac69;   // skora (Estolica — jak stara)
+const IK_SKIN_DARK = 0xc89058;   // skora ogorzala (Chaska — jak stara)
 const IK_OCHRE     = 0xc8932e;   // ochra unku
 const IK_RED       = 0xc0392b;   // czerwien tekstylna
 const IK_RED_BAND  = 0xc03530;   // czerwona opaska llautu (jak stare)

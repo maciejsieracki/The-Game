@@ -1,5 +1,5 @@
 /**
- * jednostki-p57-wlocznie-machiny.ts — PACZKA 5+7/8: WLOCZNICY PER-CIV (2) + MACHINY (2)
+ * jednostki-p57-wlocznie-machiny.ts — PACZKA 5+7/8: WLOCZNIK SUMERU (1) + MACHINY (2)
  * ---------------------------------------------------------------------------
  * Zamienniki 1:1 dla starych tokenow z gra-robocza/srcKopiaMaster/render/units.ts:
  *   buildSumerianSpearman(ownerColor) -> units.ts:1992 (dispatch :1151), BRAZ
@@ -37,7 +37,7 @@
  * Gabaryty machin vs stare (token bez skalowania w dispatchu):
  *   taran  stary ~0.31x0.39x0.42 -> nowy ~0.33x0.45x0.44 (+8..15%),
  *   wieza  stara ~0.34x0.54(0.66 z flaga)x0.31 -> nowa ~0.33x0.58(0.72)x0.29.
- * Budzet: Impi ~450 tri, Sumer ~420 tri (humanoid <=460);
+ * Budzet: Sumer ~420 tri (humanoid <=460);
  *   taran ~600 tri, wieza ~680 tri (machiny <=700).
  */
 
@@ -104,7 +104,7 @@ let gWMFoot:    THREE.BoxGeometry | null = null;
 let gWMUpArm:   THREE.BoxGeometry | null = null;
 let gWMForearm: THREE.BoxGeometry | null = null;
 let gWMFist:    THREE.BoxGeometry | null = null;
-// Impi
+// naszyjnik — nieuzywany (getGWMNecklace bez wywolan juz przed G8)
 let gWMNecklace:   THREE.BoxGeometry | null = null;
 // Sumer
 let gWMConeHelm: THREE.CylinderGeometry | null = null;

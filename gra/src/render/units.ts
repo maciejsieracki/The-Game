@@ -1792,11 +1792,10 @@ function buildMaceWarrior(ownerColor_: number): THREE.Group {
 
 // --- Inka: WOJOWNIK Z TOPOREM (Axe Warrior) ----------------------------------
 /**
- * Andyjski wojownik z brązowym toporem (tumi / T-kształt).
- * RÓŻNI SIĘ od Mace Warrior głównie bronią (topór zamiast maczugi)
- * i detalami stroju (mniej geometryczny wzór, inne nakrycie głowy).
- * Wyposażenie: prosta tunika, BRĄZOWY TOPÓR T-kształtny na drzewcu,
- * mała tarcza, pojedyncze pióro na głowie. ownerColor na tarczy/piórze.
+ * Andyjski wojownik z brązowym toporem: pleciony hełm z kitą, pikowany
+ * napierśnik na unku, płaszcz i mała prostokątna tarcza.
+ * ownerColor: kita, płaszcz, pas rąbka, pole tarczy.
+ * Model: braz-g8-inka.ts (R-WEB-GRAFIKA-BRAZ G8).
  */
 function buildAxeWarriorInka(ownerColor_: number): THREE.Group {
   // R-WEB-GRAFIKA-BRAZ G8: model avatara Roblox (braz-g8-inka.ts).

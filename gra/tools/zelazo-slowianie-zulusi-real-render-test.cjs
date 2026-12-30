@@ -212,11 +212,12 @@ const MUTATIONS = [
 
   // R-WEB-GRAFIKA-BRAZ G8: Impi ma nowy model (braz-g8-zulu.ts), wiec samo
   // pomniejszenie tarczy iButho nie robi juz z pary jednej figurki. H7 i prog
-  // bez zmian — mutacja odtwarza „jedna figurke” dispatchem iButho na Impi.
+  // bez zmian — mutacja odtwarza „jedna figurke”: buildImpi zwraca model iButho.
+  // Kierunek odwrotny (iButho -> Impi) czerwienil tez asercje czesci iButho.
   { id: 'M7', cel: 'H7', plik: UNITS_TS,
-    opis: 'iButho dispatchowany do modelu Impi — dwie jednostki, jedna figurka',
-    from: "  if (n.includes('ibutho') || n.includes('butho')) return buildIButho(ownerColor_);",
-    to:   "  if (n.includes('ibutho') || n.includes('butho')) return buildImpi(ownerColor_);" },
+    opis: 'Impi dispatchowany do modelu iButho — dwie jednostki, jedna figurka',
+    from: '  return buildImpiBrazG8(ownerColor_);',
+    to:   '  return buildIButho(ownerColor_);' },
 
   { id: 'M8', cel: 'H8', plik: Z3_TS,
     opis: 'tarcza iButho poza obrys heksu (promien > 0.866)',
