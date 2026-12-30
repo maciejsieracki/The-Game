@@ -16,6 +16,15 @@ import type { CityId, HexCoord, PlayerId, ProductionItemKind, SlotId, UnitId, Vi
 export const CONTRACT_VERSION = 1 as const;
 export const TAURI_ENGINE_COMMAND = 'engine_command' as const;
 export const EVENT_STATE_CHANGED = 'engine_state_changed' as const;
+/** D2-33: one map generation report of a CreateSession call (Rust `map_gen_progress::MAP_GEN_PROGRESS_EVENT`). */
+export const EVENT_MAP_GEN_PROGRESS = 'engine_map_gen_progress' as const;
+/** Payload of {@link EVENT_MAP_GEN_PROGRESS}: web `onProgress(phase, pct, phaseNum, phaseTotal)` in camelCase. */
+export interface MapGenProgressReport {
+  phaseKey: string;
+  pct: number;
+  phaseNum: number;
+  phaseTotal: number;
+}
 /** Komendy Tauri ustawienia języka (`src-tauri/src/settings.rs`; R-CLAUDE-I18N-JEZYK-A-20261221). */
 export const TAURI_GET_LANGUAGE_SETTING = 'get_language_setting' as const;
 export const TAURI_SET_LANGUAGE_SETTING = 'set_language_setting' as const;

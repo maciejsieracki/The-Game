@@ -213,3 +213,6 @@ ng-sum-as-main = { $difficulty } (as main)
 ng-sum-no-preview = Start preview is not available in this version of the game.
 ng-start-blocked = Start blocked
 ng-create-session = Create the game
+# D2-33 GEN-STATUS-EKRAN: generation screen as on web (renderGenStep, gra/src/ui/newGameFlow.ts:2198-2318)
+ng-gen-title = Generating the world…
+ng-gen-status = 🗺 Generating the map hexes…

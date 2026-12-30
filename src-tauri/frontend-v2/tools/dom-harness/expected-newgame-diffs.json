@@ -8,11 +8,6 @@
       "ref": "rozpoznanie d98408f90 (15 ustawień NOT_IMPLEMENTED vs web); newGameFlow.ts (port) `v2-query-warning` ~l.1797",
       "bug": false
     },
-    "RUST_START_STEP": {
-      "desc": "Start w porcie nie wywołuje onStart od razu i nie pokazuje ekranu „Generowanie świata…” z weba: pokazuje krok „Podsumowanie nowej gry” z przyciskiem „Utwórz grę w silniku” (harness klika go i porównuje parametry onStart). Różni się ekran (gen-visual, tytuł, przycisk) i geometria `.content`.",
-      "ref": "newGameFlow.ts (port) ~l.2422 `Utwórz grę w silniku`; rozpoznanie 1194 (krok „Utwórz grę w silniku”)",
-      "bug": false
-    },
     "PORT_ONLY_FIELD": {
       "desc": "Port dokłada do params onStart pole `autoBuildEnabled` (ustawienie `auto_build_enabled`), którego web nie ma — odstępstwo kontraktu startu Rust, nie błąd.",
       "ref": "newGameFlow.ts (port) l.2293 `autoBuildEnabled: settingValue(auto_build_enabled)`; brak w gra/src/ui/newGameFlow.ts @86d510c66",
@@ -79,64 +74,6 @@
       "viewports": [],
       "category": "KNOWN_BUG_Q27",
       "note": "web=ls[civ-new-game-prefs-v1].settings.city_states_count=1 | port=ls[civ-new-game-prefs-v1].settings.city_states_count=0"
-    },
-    {
-      "scenario": "getCivs-start",
-      "kind": "DOM",
-      "part": "body",
-      "id": "a6ff70e7a082faeb",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
-    },
-    {
-      "scenario": "getCivs-start",
-      "kind": "DOM",
-      "part": "body",
-      "id": "bd81f54c8bb3c981",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "NAZWY_Z_KODU_WARIANT_B",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
-    },
-    {
-      "scenario": "getCivs-start",
-      "kind": "DOM",
-      "part": "body",
-      "id": "d29b3abe70d0c073",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej gry\""
-    },
-    {
-      "scenario": "getCivs-start",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "95f179e60965afe2",
-      "viewports": [
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@  | web=content:1134x461 | port=content:874x461"
-    },
-    {
-      "scenario": "getCivs-start",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "dbc27c9ce0672227",
-      "viewports": [
-        "1280x720"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "web=content:1102x601 | port=content:842x601"
     },
     {
       "scenario": "getCivs-start",
@@ -305,64 +242,6 @@
     },
     {
       "scenario": "k4-bitwy-auto",
-      "kind": "DOM",
-      "part": "body",
-      "id": "a6ff70e7a082faeb",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
-    },
-    {
-      "scenario": "k4-bitwy-auto",
-      "kind": "DOM",
-      "part": "body",
-      "id": "bd81f54c8bb3c981",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "NAZWY_Z_KODU_WARIANT_B",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
-    },
-    {
-      "scenario": "k4-bitwy-auto",
-      "kind": "DOM",
-      "part": "body",
-      "id": "d29b3abe70d0c073",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej gry\""
-    },
-    {
-      "scenario": "k4-bitwy-auto",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "95f179e60965afe2",
-      "viewports": [
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@  | web=content:1134x461 | port=content:874x461"
-    },
-    {
-      "scenario": "k4-bitwy-auto",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "dbc27c9ce0672227",
-      "viewports": [
-        "1280x720"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "web=content:1102x601 | port=content:842x601"
-    },
-    {
-      "scenario": "k4-bitwy-auto",
       "kind": "LOG",
       "part": "log",
       "id": "c15662ff20faf32b",
@@ -451,64 +330,6 @@
       ],
       "category": "ODMIANA_LICZEBNIKA",
       "note": "@ div.detail > section.civ-matrix-profile > div.civ-matrix-profile-head > div.civ-matrix-profile-note | web=\"93 wskaźników · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\" | port=\"93 wskaźniki · mediana wszystkich 15 cywilizacji · aktywne domyślnie: 69\""
-    },
-    {
-      "scenario": "k4-fotel2-start",
-      "kind": "DOM",
-      "part": "body",
-      "id": "a6ff70e7a082faeb",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
-    },
-    {
-      "scenario": "k4-fotel2-start",
-      "kind": "DOM",
-      "part": "body",
-      "id": "bd81f54c8bb3c981",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "NAZWY_Z_KODU_WARIANT_B",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
-    },
-    {
-      "scenario": "k4-fotel2-start",
-      "kind": "DOM",
-      "part": "body",
-      "id": "d29b3abe70d0c073",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej gry\""
-    },
-    {
-      "scenario": "k4-fotel2-start",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "95f179e60965afe2",
-      "viewports": [
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@  | web=content:1134x461 | port=content:874x461"
-    },
-    {
-      "scenario": "k4-fotel2-start",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "dbc27c9ce0672227",
-      "viewports": [
-        "1280x720"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "web=content:1102x601 | port=content:842x601"
     },
     {
       "scenario": "k4-fotel2-start",
@@ -614,64 +435,6 @@
     },
     {
       "scenario": "k4-oferty-off",
-      "kind": "DOM",
-      "part": "body",
-      "id": "a6ff70e7a082faeb",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
-    },
-    {
-      "scenario": "k4-oferty-off",
-      "kind": "DOM",
-      "part": "body",
-      "id": "bd81f54c8bb3c981",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "NAZWY_Z_KODU_WARIANT_B",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
-    },
-    {
-      "scenario": "k4-oferty-off",
-      "kind": "DOM",
-      "part": "body",
-      "id": "d29b3abe70d0c073",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej gry\""
-    },
-    {
-      "scenario": "k4-oferty-off",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "95f179e60965afe2",
-      "viewports": [
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@  | web=content:1134x461 | port=content:874x461"
-    },
-    {
-      "scenario": "k4-oferty-off",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "dbc27c9ce0672227",
-      "viewports": [
-        "1280x720"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "web=content:1102x601 | port=content:842x601"
-    },
-    {
-      "scenario": "k4-oferty-off",
       "kind": "LOG",
       "part": "log",
       "id": "0edc195d7a7fe61d",
@@ -705,64 +468,6 @@
       "viewports": [],
       "category": "PORT_ONLY_FIELD",
       "note": "web= | port=onStart.autoBuildEnabled=false"
-    },
-    {
-      "scenario": "k4-siatka-cykle",
-      "kind": "DOM",
-      "part": "body",
-      "id": "a6ff70e7a082faeb",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
-    },
-    {
-      "scenario": "k4-siatka-cykle",
-      "kind": "DOM",
-      "part": "body",
-      "id": "bd81f54c8bb3c981",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "NAZWY_Z_KODU_WARIANT_B",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
-    },
-    {
-      "scenario": "k4-siatka-cykle",
-      "kind": "DOM",
-      "part": "body",
-      "id": "d29b3abe70d0c073",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej gry\""
-    },
-    {
-      "scenario": "k4-siatka-cykle",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "95f179e60965afe2",
-      "viewports": [
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@  | web=content:1134x461 | port=content:874x461"
-    },
-    {
-      "scenario": "k4-siatka-cykle",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "dbc27c9ce0672227",
-      "viewports": [
-        "1280x720"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "web=content:1102x601 | port=content:842x601"
     },
     {
       "scenario": "k4-siatka-cykle",
@@ -802,64 +507,6 @@
     },
     {
       "scenario": "k4-siatka-dodatkowe",
-      "kind": "DOM",
-      "part": "body",
-      "id": "a6ff70e7a082faeb",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
-    },
-    {
-      "scenario": "k4-siatka-dodatkowe",
-      "kind": "DOM",
-      "part": "body",
-      "id": "bd81f54c8bb3c981",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "NAZWY_Z_KODU_WARIANT_B",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
-    },
-    {
-      "scenario": "k4-siatka-dodatkowe",
-      "kind": "DOM",
-      "part": "body",
-      "id": "d29b3abe70d0c073",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej gry\""
-    },
-    {
-      "scenario": "k4-siatka-dodatkowe",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "95f179e60965afe2",
-      "viewports": [
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@  | web=content:1134x461 | port=content:874x461"
-    },
-    {
-      "scenario": "k4-siatka-dodatkowe",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "dbc27c9ce0672227",
-      "viewports": [
-        "1280x720"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "web=content:1102x601 | port=content:842x601"
-    },
-    {
-      "scenario": "k4-siatka-dodatkowe",
       "kind": "LOG",
       "part": "log",
       "id": "c15662ff20faf32b",
@@ -869,140 +516,12 @@
     },
     {
       "scenario": "k4-start-domyslne",
-      "kind": "DOM",
-      "part": "body",
-      "id": "a6ff70e7a082faeb",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
-    },
-    {
-      "scenario": "k4-start-domyslne",
-      "kind": "DOM",
-      "part": "body",
-      "id": "bd81f54c8bb3c981",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "NAZWY_Z_KODU_WARIANT_B",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
-    },
-    {
-      "scenario": "k4-start-domyslne",
-      "kind": "DOM",
-      "part": "body",
-      "id": "d29b3abe70d0c073",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej gry\""
-    },
-    {
-      "scenario": "k4-start-domyslne",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "95f179e60965afe2",
-      "viewports": [
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@  | web=content:1134x461 | port=content:874x461"
-    },
-    {
-      "scenario": "k4-start-domyslne",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "dbc27c9ce0672227",
-      "viewports": [
-        "1280x720"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "web=content:1102x601 | port=content:842x601"
-    },
-    {
-      "scenario": "k4-start-domyslne",
       "kind": "LOG",
       "part": "log",
       "id": "c15662ff20faf32b",
       "viewports": [],
       "category": "PORT_ONLY_FIELD",
       "note": "web= | port=onStart.autoBuildEnabled=false"
-    },
-    {
-      "scenario": "k4-start-domyslne",
-      "kind": "PIX",
-      "part": "png",
-      "id": "png",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "PIX_DERIVED",
-      "note": ""
-    },
-    {
-      "scenario": "k4-typ-pangea",
-      "kind": "DOM",
-      "part": "body",
-      "id": "a6ff70e7a082faeb",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
-    },
-    {
-      "scenario": "k4-typ-pangea",
-      "kind": "DOM",
-      "part": "body",
-      "id": "bd81f54c8bb3c981",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "NAZWY_Z_KODU_WARIANT_B",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
-    },
-    {
-      "scenario": "k4-typ-pangea",
-      "kind": "DOM",
-      "part": "body",
-      "id": "d29b3abe70d0c073",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej gry\""
-    },
-    {
-      "scenario": "k4-typ-pangea",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "95f179e60965afe2",
-      "viewports": [
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@  | web=content:1134x461 | port=content:874x461"
-    },
-    {
-      "scenario": "k4-typ-pangea",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "dbc27c9ce0672227",
-      "viewports": [
-        "1280x720"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "web=content:1102x601 | port=content:842x601"
     },
     {
       "scenario": "k4-typ-pangea",
@@ -1142,64 +661,6 @@
     },
     {
       "scenario": "k4-typ-ziemia-start",
-      "kind": "DOM",
-      "part": "body",
-      "id": "a6ff70e7a082faeb",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
-    },
-    {
-      "scenario": "k4-typ-ziemia-start",
-      "kind": "DOM",
-      "part": "body",
-      "id": "bd81f54c8bb3c981",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "NAZWY_Z_KODU_WARIANT_B",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
-    },
-    {
-      "scenario": "k4-typ-ziemia-start",
-      "kind": "DOM",
-      "part": "body",
-      "id": "d29b3abe70d0c073",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej gry\""
-    },
-    {
-      "scenario": "k4-typ-ziemia-start",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "95f179e60965afe2",
-      "viewports": [
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@  | web=content:1134x461 | port=content:874x461"
-    },
-    {
-      "scenario": "k4-typ-ziemia-start",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "dbc27c9ce0672227",
-      "viewports": [
-        "1280x720"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "web=content:1102x601 | port=content:842x601"
-    },
-    {
-      "scenario": "k4-typ-ziemia-start",
       "kind": "LOG",
       "part": "log",
       "id": "c15662ff20faf32b",
@@ -1275,64 +736,6 @@
       ],
       "category": "PIX_DERIVED",
       "note": ""
-    },
-    {
-      "scenario": "k4-wojna-epoki-off",
-      "kind": "DOM",
-      "part": "body",
-      "id": "a6ff70e7a082faeb",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
-    },
-    {
-      "scenario": "k4-wojna-epoki-off",
-      "kind": "DOM",
-      "part": "body",
-      "id": "bd81f54c8bb3c981",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "NAZWY_Z_KODU_WARIANT_B",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
-    },
-    {
-      "scenario": "k4-wojna-epoki-off",
-      "kind": "DOM",
-      "part": "body",
-      "id": "d29b3abe70d0c073",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej gry\""
-    },
-    {
-      "scenario": "k4-wojna-epoki-off",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "95f179e60965afe2",
-      "viewports": [
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@  | web=content:1134x461 | port=content:874x461"
-    },
-    {
-      "scenario": "k4-wojna-epoki-off",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "dbc27c9ce0672227",
-      "viewports": [
-        "1280x720"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "web=content:1102x601 | port=content:842x601"
     },
     {
       "scenario": "k4-wojna-epoki-off",
@@ -1478,128 +881,12 @@
     },
     {
       "scenario": "k4-zaawansowane-wszystkie",
-      "kind": "DOM",
-      "part": "body",
-      "id": "a6ff70e7a082faeb",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
-    },
-    {
-      "scenario": "k4-zaawansowane-wszystkie",
-      "kind": "DOM",
-      "part": "body",
-      "id": "bd81f54c8bb3c981",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "NAZWY_Z_KODU_WARIANT_B",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
-    },
-    {
-      "scenario": "k4-zaawansowane-wszystkie",
-      "kind": "DOM",
-      "part": "body",
-      "id": "d29b3abe70d0c073",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej gry\""
-    },
-    {
-      "scenario": "k4-zaawansowane-wszystkie",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "95f179e60965afe2",
-      "viewports": [
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@  | web=content:1134x461 | port=content:874x461"
-    },
-    {
-      "scenario": "k4-zaawansowane-wszystkie",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "a2e9ae89339c060f",
-      "viewports": [
-        "1280x720"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "web=content:1086x601 | port=content:826x601"
-    },
-    {
-      "scenario": "k4-zaawansowane-wszystkie",
       "kind": "LOG",
       "part": "log",
       "id": "c15662ff20faf32b",
       "viewports": [],
       "category": "PORT_ONLY_FIELD",
       "note": "web= | port=onStart.autoBuildEnabled=false"
-    },
-    {
-      "scenario": "prefs-v4-start",
-      "kind": "DOM",
-      "part": "body",
-      "id": "a6ff70e7a082faeb",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
-    },
-    {
-      "scenario": "prefs-v4-start",
-      "kind": "DOM",
-      "part": "body",
-      "id": "bd81f54c8bb3c981",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "NAZWY_Z_KODU_WARIANT_B",
-      "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz grę\"</button> | wcześniej kategoria RUST_START_STEP (ten sam wiersz, zmieniony tekst portu)"
-    },
-    {
-      "scenario": "prefs-v4-start",
-      "kind": "DOM",
-      "part": "body",
-      "id": "d29b3abe70d0c073",
-      "viewports": [
-        "1280x720",
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej gry\""
-    },
-    {
-      "scenario": "prefs-v4-start",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "385d7d6921a993fc",
-      "viewports": [
-        "1280x720"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "web=content:1118x601 | port=content:858x601"
-    },
-    {
-      "scenario": "prefs-v4-start",
-      "kind": "DOM",
-      "part": "layout",
-      "id": "95f179e60965afe2",
-      "viewports": [
-        "360x640"
-      ],
-      "category": "RUST_START_STEP",
-      "note": "@  | web=content:1134x461 | port=content:874x461"
     },
     {
       "scenario": "prefs-v4-start",

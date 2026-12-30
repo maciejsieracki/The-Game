@@ -284,3 +284,15 @@ mm-quit = Wyjdź
 mm-load = Wczytaj grę
 mm-about = O grze
 mm-perf = {""} Test wydajności
+# D2-33 GEN-STATUS-EKRAN: etykiety faz generacji mapy z postępem silnika (web MAP_GEN_PHASE_LABELS, gra/src/map/mapGenProgress.ts:12-23)
+mg-phase-prep = Przygotowanie siatki
+mg-phase-terrain = Klimat i teren bazowy
+mg-phase-land-sea = Ląd i ocean
+mg-phase-relief = Relief (góry i wzgórza)
+mg-phase-coast = Płytkie morze
+mg-phase-rivers-main = Rzeki — główne
+mg-phase-rivers-fill = Rzeki — uzupełnianie
+mg-phase-forest = Las i roślinność
+mg-phase-deposits = Złoża mineralne
+mg-phase-starts = Pozycje startowe
+mg-phase-done = Gotowe

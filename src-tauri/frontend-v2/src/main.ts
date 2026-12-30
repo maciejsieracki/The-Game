@@ -1,5 +1,6 @@
 /** Normal frontend-v2 entry point for the Rust-backed New Game flow. */
 import { createController, createTauriTransport, installStaticCatalog, isTauriAvailable } from './controller';
+import type { Unlisten } from './controller';
 import type { StaticCatalogDto } from './viewmodel/types';
 import type { NewGameFlowQueryInput } from './ui/newGameFlow';
 import type { NewGameParams } from './ui/newGameFlow';
@@ -8,8 +9,8 @@ import { createNewGameCatalogReader } from './controller/newGameCatalog.ts';
 import { availabilityMapFromBatch, createRustNewGameQueriesProvider, planCivAvailabilityBatch } from './controller/newGameQueries';
 import type { CivAvailabilityQueryDto, NewGameCatalogDto } from './controller/newGameCatalog.ts';
 import { createSessionEventTransport } from './controller/sessionEvents.ts';
-import { EVENT_STATE_CHANGED, TAURI_ENGINE_COMMAND } from './controller/commands';
-import type { EngineCommand, StartGameParams } from './controller/commands';
+import { EVENT_MAP_GEN_PROGRESS, EVENT_STATE_CHANGED, TAURI_ENGINE_COMMAND } from './controller/commands';
+import type { EngineCommand, MapGenProgressReport, StartGameParams } from './controller/commands';
 import { projectVisibleMap } from './rendering/visibleMap.ts';
 import type { MapCoord } from './rendering/visibleMap.ts';
 import { decodeRenderSession } from './rendering/renderPayload.ts';
@@ -40,6 +41,8 @@ import { createMapUi } from './controller/mapUiState.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
 import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t, tryT } from './i18n';
+import { showMapLoadingOverlay } from './ui/mapLoadingOverlay.ts';
+import type { MapLoadingOverlayHandle } from './ui/mapLoadingOverlay.ts';
 import { createLanguageSetting } from './controller/languageSetting.ts';
 import { createLanguageSwitch, createSettingsPanel } from './ui/languageSwitch.ts';
 import { createStartScreenLock, keepViewState } from './viewRefresh.ts';
@@ -80,6 +83,25 @@ function node<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string): HTM
   const element = document.createElement(tag);
   if (text !== undefined) element.textContent = text;
   return element;
+}
+
+/** D2-33: overlay text of an engine phase key (web MAP_GEN_PHASE_LABELS; `done` = web label 'Gotowe'). */
+function mapGenPhaseText(phaseKey: string): string {
+  const keys: Record<string, string> = {
+    prep: 'mg-phase-prep',
+    terrain: 'mg-phase-terrain',
+    landSea: 'mg-phase-land-sea',
+    relief: 'mg-phase-relief',
+    coast: 'mg-phase-coast',
+    riversMain: 'mg-phase-rivers-main',
+    riversFill: 'mg-phase-rivers-fill',
+    forest: 'mg-phase-forest',
+    deposits: 'mg-phase-deposits',
+    starts: 'mg-phase-starts',
+    done: 'mg-phase-done',
+  };
+  const key = keys[phaseKey];
+  return key ? t(key) : phaseKey;
 }
 
 function errorText(error: unknown): string {
@@ -697,6 +719,18 @@ async function boot(): Promise<void> {
     screen.focus();
   };
 
+  // D2-33: a report reaches the overlay of the current attempt only; without an event API the overlay stays at its start.
+  const listenMapGenProgress = async (attempt: number, loading: MapLoadingOverlayHandle): Promise<Unlisten | undefined> => {
+    try {
+      return await tauriTransport.listen<MapGenProgressReport>(EVENT_MAP_GEN_PROGRESS, (report) => {
+        if (attempt !== latestStartAttempt) return;
+        loading.setProgress(mapGenPhaseText(report.phaseKey), report.pct, report.phaseNum, report.phaseTotal);
+      });
+    } catch {
+      return undefined;
+    }
+  };
+
   const startButton = async (resume?: NewGameParams) => {
     // `newGame.disabled` też chroni okres między kliknięciem a przypisaniem `flow` (await importu): drugi klik nie otwiera drugiego kreatora.
     if (flow || newGame.disabled) return;
@@ -726,7 +760,19 @@ async function boot(): Promise<void> {
           latestStartAttempt = attempt;
           const params = createParams(newGameParams);
           setStatus(() => t('start-sending'));
+          // D2-33: as web doStartGame: the progress overlay opens with the start and follows the engine's reports of
+          // this attempt only. The engine picks the seed and the overlay does not show it, so the seed is 0 here.
+          let loading: MapLoadingOverlayHandle | undefined;
+          let unlistenProgress: Unlisten | undefined;
           try {
+            loading = showMapLoadingOverlay({
+              seed: 0,
+              // The overlay is decorative: a partial params object (test fixtures) must not stop the start.
+              rozmiarLabel: newGameParams.mapSize ?? '',
+              typLabel: newGameParams.worldType ?? '',
+              mode: 'create',
+            });
+            unlistenProgress = await listenMapGenProgress(attempt, loading);
             const response = await controller.send<SessionState>({ kind: 'create_session', params });
             const state = response.result.state;
             if (!state || typeof state.sessionId !== 'string') {
@@ -761,6 +807,9 @@ async function boot(): Promise<void> {
             // The error screen shows no game: no key, no click in the 3D window and no late answer may reach one.
             activeGeneration = 0;
             showNewGameError(error, newGameParams);
+          } finally {
+            unlistenProgress?.();
+            loading?.hide();
           }
         },
       });

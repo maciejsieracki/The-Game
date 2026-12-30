@@ -12,6 +12,7 @@
 pub mod bridge;
 #[cfg(feature = "gpu3d")]
 pub mod gpu3d;
+mod map_gen_progress;
 pub mod render_payload;
 mod save_slots;
 pub mod settings;
@@ -26,6 +27,7 @@ use civ_client::{
     ClientError, MapDetailQuality, RenderClient, RenderFramePayload, RenderMapPayload,
     RenderSource, RenderUiParams, SessionRenderFrame, SessionRenderMap,
 };
+use civ_engine::domain::map_gen_progress::MapGenProgressSink;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Runtime, State};
 
@@ -192,16 +194,24 @@ struct RenderSessionSnapshot {
 /// Runs one request. `siege` gets the answer of a siege battle command
 /// (`true` = `SkipSiegeBattle`) while the engine is still locked: the order of
 /// the calls is the order of the engine.
+/// `progress` receives the map generation reports of a `CreateSession` call (D2-33); other commands do not report.
 fn handle_request(
     engine: &Mutex<EngineBridge<CivEngineAdapter>>,
     request: BridgeRequest,
+    progress: MapGenProgressSink,
     siege: impl FnOnce(bool, &BridgeResponse),
 ) -> Result<BridgeDispatch, BridgeError> {
     let skip = matches!(request.command, EngineCommand::SkipSiegeBattle);
+    let creates_session = matches!(request.command, EngineCommand::CreateSession { .. });
     let mut engine = engine
         .lock()
         .map_err(|_| BridgeError::internal("engine state lock is poisoned"))?;
-    let dispatch = engine.handle(request)?;
+    let dispatch = if creates_session {
+        engine.handle_with_progress(request, progress)?
+    } else {
+        drop(progress);
+        engine.handle(request)?
+    };
     if dispatch.response.siege_battle.is_some() {
         siege(skip, &dispatch.response);
     }
@@ -217,13 +227,18 @@ fn engine_command<R: Runtime>(
     state: State<'_, EngineStateHandle>,
     request: BridgeRequest,
 ) -> Result<BridgeResponse, BridgeError> {
-    let dispatch = handle_request(&state.0, request, |skip, response| {
-        // Feature `gpu3d`: the native 3D window shows and runs the siege battle.
-        #[cfg(feature = "gpu3d")]
-        gpu3d::siege_answer(&app, skip, response);
-        #[cfg(not(feature = "gpu3d"))]
-        let _ = (skip, response);
-    })?;
+    let dispatch = handle_request(
+        &state.0,
+        request,
+        map_gen_progress::forward_to(app.clone()),
+        |skip, response| {
+            // Feature `gpu3d`: the native 3D window shows and runs the siege battle.
+            #[cfg(feature = "gpu3d")]
+            gpu3d::siege_answer(&app, skip, response);
+            #[cfg(not(feature = "gpu3d"))]
+            let _ = (skip, response);
+        },
+    )?;
 
     for event in &dispatch.events {
         app.emit(event.channel(), event)
@@ -527,6 +542,43 @@ mod tests {
             .response
             .session_generation
             .expect("CreateSession response generation")
+    }
+
+    /// D2-33: the real CreateSession reports its generation through the sink, and the last report is `Done 100`.
+    #[test]
+    fn create_session_progress_reaches_the_sink_and_ends_with_done() {
+        use civ_engine::domain::map_gen_progress::{MapGenPhaseKey, MapGenProgress};
+
+        let engine = Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
+        let reports: Arc<Mutex<Vec<MapGenProgress>>> = Arc::new(Mutex::new(Vec::new()));
+        let sink_reports = Arc::clone(&reports);
+        let sink: MapGenProgressSink = Box::new(move |event| {
+            sink_reports.lock().expect("reports lock").push(event);
+        });
+        let dispatch = handle_request(
+            &engine,
+            BridgeRequest::new(
+                "progress-create",
+                EngineCommand::CreateSession {
+                    params: Default::default(),
+                },
+            ),
+            sink,
+            |_, _| {},
+        )
+        .expect("CreateSession with progress");
+        assert!(dispatch.response.session_generation.is_some());
+        let reports = reports.lock().expect("reports lock");
+        let last = reports.last().expect("at least one progress report");
+        assert_eq!(last.phase_key, MapGenPhaseKey::Done);
+        assert_eq!(last.pct, 100);
+        assert_eq!(
+            reports
+                .iter()
+                .filter(|r| r.phase_key == MapGenPhaseKey::Done)
+                .count(),
+            1
+        );
     }
 
     #[test]

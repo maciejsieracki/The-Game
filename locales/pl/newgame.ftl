@@ -232,3 +232,6 @@ ng-sum-no-preview = Podgląd startu niedostępny w tej wersji gry.
 ng-start-blocked = Start zablokowany
 # port
 ng-create-session = Utwórz grę
+# D2-33 GEN-STATUS-EKRAN: ekran generowania jak w webie (renderGenStep, gra/src/ui/newGameFlow.ts:2198-2318)
+ng-gen-title = Generowanie świata…
+ng-gen-status = 🗺 Generowanie heksów mapy…

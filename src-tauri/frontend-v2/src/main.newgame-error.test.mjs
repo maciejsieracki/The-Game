@@ -22,9 +22,15 @@ test.before(() => { console.error = (...args) => logged.push(args); });
 test.after(() => { console.error = consoleError; });
 
 const wizard = (app) => app.$('.civ-newgame');
+/** The wizard renders after its queries answer (async): a step can take longer than one `app.until` budget. */
+async function untilWithin(what, predicate, ms = 10_000) {
+  for (let waited = 0; waited < ms && !predicate(); waited += 10) await new Promise((done) => setTimeout(done, 10));
+  assert.ok(predicate(), `timeout: ${what}`);
+}
 const wizardOpen = (app) => wizard(app) !== null && wizard(app).style.display !== 'none';
 const wizardButton = (app, text) => app.$$('.civ-newgame button').find((b) => b.textContent.includes(text));
-const createButton = (app) => wizardButton(app, pl('ng-create-session')) ?? wizardButton(app, en('ng-create-session'));
+// D2-33: the start is the settings step's button (web „Start gry”); the generation step starts the game by itself.
+const createButton = (app) => wizardButton(app, pl('ng-start-game')) ?? wizardButton(app, en('ng-start-game'));
 const sentParams = (app) => app.requests.filter(([, args]) => engineKind(args) === 'create_session').map(([, args]) => args.request.command.params);
 
 async function press(app, find, what) {
@@ -58,8 +64,8 @@ async function walkWizard(app, change) {
     }
     app.$('.civ-newgame .adv-close').click();
   }
-  await press(app, next, 'step 4');
-  await app.until('step 5', () => createButton(app));
+  // D2-33: the settings step is the last one a walk clicks through; its start button starts the game.
+  await untilWithin('step 4 start button', () => createButton(app));
 }
 
 async function start({ change = false, ...options }) {
@@ -71,7 +77,7 @@ async function start({ change = false, ...options }) {
   return app;
 }
 
-/** Clicks „Utwórz grę” twice; the stored settings are dropped, so the wizard cannot get its choices from there. */
+/** Clicks the start button twice; the stored settings are dropped, so the wizard cannot get its choices from there. */
 function create(app) {
   const button = createButton(app);
   app.W.localStorage.clear();
@@ -258,7 +264,7 @@ test('a changed setting goes into the second try, with a new seed', async () => 
   const speed = app.$$('.civ-newgame .srow').find((row) => row.textContent.includes('Prędkość gry'));
   speed.querySelectorAll('.arr')[1].click();
   await press(app, () => app.$('.civ-newgame .nav .nb.next'), 'step 4');
-  await app.until('step 5', () => createButton(app));
+  await app.until('step 4 start button', () => createButton(app));
   create(app);
   await app.until('game view', () => app.texts('h1').includes('Gra utworzona'));
   const [first, second] = sentParams(app);
@@ -303,7 +309,7 @@ for (const key of ['Enter', 'Escape']) {
     assert.ok(app.$(SCREEN), 'the screen stays');
     send(app.W.document.body);
     await app.until('wizard', () => wizardOpen(app) && createButton(app));
-    assert.equal(createButton(app).textContent, en('ng-create-session'));
+    assert.equal(createButton(app).textContent, en('ng-start-game'));
     send(app.W.document.body);
     assert.ok(wizardOpen(app), 'the key belongs to the screen only');
   });
@@ -349,9 +355,14 @@ test('the wizard resumes with every field of NewGameParams', async () => {
     app.W.localStorage.clear();
     let started = null;
     flow.showNewGameFlow({ prepareQueries, previewAvailable: false, resume, onStart: (params) => { started = params; } });
-    if (resume) await app.until('step 5', () => createButton(app));
+    if (resume) await untilWithin('settings step', () => app.$('.civ-newgame .nav .nb.next'));
     else await walkWizard(app, false);
+    // With a second civilization the settings step leads to the seat 2 screen first (its button reads „Dalej”).
+    if (!createButton(app)) app.$('.civ-newgame .nav .nb.next').click();
+    await untilWithin('step 4 start button', () => createButton(app));
     createButton(app).click();
+    // The step renders after the queries answer (async), and that render starts the game.
+    await untilWithin('generation step starts the game', () => started);
     flow.hideNewGameFlow();
     return started;
   };

@@ -2373,19 +2373,15 @@ function buildGenVisual(): HTMLDivElement {
   return box;
 }
 
-const GEN_STATUS = [
-  '\u{1F5FA} Generowanie heksów mapy…',
-  '\u{1F333} Rozmieszczanie terenu i lasów…',
-  '\u{1F916} Inicjalizacja frakcji AI…',
-  '\u{1F3DB} Rozmieszczanie cywilizacji…',
-  '\u{1F32B} Ustawianie mgły wojennej…',
-  '\u2713 Finalizowanie parametrów…',
-];
-
 function renderGenStep(host: HTMLElement): void {
   const p = buildParams();
   const wrap = el('div', 'gen');
-  wrap.appendChild(el('div', 'gt', t('ng-summary-title')));
+  // D2-33: the same screen as web renderGenStep (gra/src/ui/newGameFlow.ts:2198-2318): visual, ring, title,
+  // first status line, then the summary. The generation starts at once; there is no extra step or button.
+  wrap.appendChild(buildGenVisual());
+  wrap.appendChild(el('div', 'ring'));
+  wrap.appendChild(el('div', 'gt', t('ng-gen-title')));
+  wrap.appendChild(el('div', 'gen-status', t('ng-gen-status')));
   const rows: [string, string][] = [
     [t('ng-sum-civ'), p.civName ? civDisplayName(p.civName) : t('ng-sum-not-selected')],
     [t('ng-sum-epoch'), p.epoch ? epochName(p.epochId) : ''],
@@ -2472,6 +2468,7 @@ function renderGenStep(host: HTMLElement): void {
   gp.innerHTML = rows.map(r => '<div class="pr"><span class="k">' + escHtml(r[0]) + '</span><span class="v">' + escHtml(r[1]) + '</span></div>').join('');
   wrap.appendChild(gp);
   host.appendChild(wrap);
+  // Port-only notices (not on web): they disclose settings this start does not apply, so they stay visible.
   if (cfg?.previewAvailable === false) {
     host.appendChild(el('p', 'v2-query-warning', t('ng-sum-no-preview')));
   }
@@ -2481,22 +2478,24 @@ function renderGenStep(host: HTMLElement): void {
     host.appendChild(notice);
   }
   if (cfg?.startBlockedReason) {
+    // A blocked start does not generate: the alert and a disabled button are shown, as before.
     const blocked = el('p', 'v2-query-error');
     blocked.textContent = cfg.startBlockedReason;
     blocked.setAttribute('role', 'alert');
     host.appendChild(blocked);
+    const blockedStart = el('button', 'nb next', t('ng-start-blocked')) as HTMLButtonElement;
+    blockedStart.type = 'button';
+    blockedStart.disabled = true;
+    host.appendChild(blockedStart);
+    flushNewGamePrefs();
+    return;
   }
-  const start = el('button', 'nb next', cfg?.startBlockedReason ? t('ng-start-blocked') : t('ng-create-session')) as HTMLButtonElement;
-  start.type = 'button';
-  start.disabled = startSubmitted || !!cfg?.startBlockedReason;
-  start.addEventListener('click', () => {
-    if (startSubmitted || !cfg || cfg.startBlockedReason) return;
-    startSubmitted = true;
-    start.disabled = true;
-    void cfg.onStart(p);
-  });
-  host.appendChild(start);
   flushNewGamePrefs();
+  // One start per wizard: startSubmitted is reset only by showNewGameFlow, so a re-render never starts twice.
+  if (!startSubmitted && cfg) {
+    startSubmitted = true;
+    void cfg.onStart(p);
+  }
 }
 
 function mountHeroBackground(host: HTMLElement): void {
@@ -2756,7 +2755,9 @@ function syncSettLayoutHeight(): void {
 
 /** Puts the choices of a failed start back; settings that are not in `NewGameParams` stay as stored. */
 function resumeFromParams(p: NewGameParams): void {
-  curStep = STEP_LABELS.length;
+  // D2-33: the generation step starts the game at once, so a resumed wizard opens on the settings step (its start button
+  // starts the game again) instead of re-running the start by itself.
+  curStep = STEP_LABELS.length - 1;
   resumeSeed = p.seed;
   selEpoch = p.epochId;
   selCiv = p.civId;

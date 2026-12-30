@@ -282,3 +282,15 @@ mm-quit = Quit
 mm-load = Load game
 mm-about = About
 mm-perf = {""} Performance test
+# D2-33 GEN-STATUS-EKRAN: map generation phase labels for the engine progress (web MAP_GEN_PHASE_LABELS, gra/src/map/mapGenProgress.ts:12-23)
+mg-phase-prep = Preparing the grid
+mg-phase-terrain = Climate and base terrain
+mg-phase-land-sea = Land and ocean
+mg-phase-relief = Relief (mountains and hills)
+mg-phase-coast = Shallow sea
+mg-phase-rivers-main = Rivers — main
+mg-phase-rivers-fill = Rivers — filling
+mg-phase-forest = Forest and vegetation
+mg-phase-deposits = Mineral deposits
+mg-phase-starts = Start positions
+mg-phase-done = Done

@@ -283,7 +283,8 @@ try {
     buildStartPreview: (input) => ({ ...provider.buildStartPreview(input), summaryRows: [['<i>K</i>', EVIL + '&amp;']] }),
   };
   v2['controller/newGameQueries.ts'].installNewGameQueries(evilProvider);
-  S.showNewGameFlow({ data: evilData, prepareQueries: async () => evilProvider, onStart: () => {}, onCancel: () => {} });
+  let evilStarts = 0;
+  S.showNewGameFlow({ data: evilData, prepareQueries: async () => evilProvider, onStart: () => { evilStarts += 1; }, onCancel: () => {} });
   await sleep(50);
   await click('.cta-hero'); await click('.nb.next');
   const evilNames = [...document.querySelectorAll('.civ-newgame .card .cn')];
@@ -299,10 +300,12 @@ try {
   const evilRow = prRows.find((r) => r.querySelector('.k')?.textContent === '<i>K</i>');
   report.step5Rows = prRows.map((r) => r.innerHTML);
   check('summary: startPreview.summaryRows row is literal (key and value)', evilRow && evilRow.querySelector('.v').textContent === EVIL + '&amp;' && evilRow.querySelector('b, i') === null, evilRow?.innerHTML, 'dane');
-  // Unblocked start (no startBlockedReason, preview available): the create button is enabled and reads its copy from
-  // locales/pl. Added in R-CLAUDE-D5-HARNESS-RUST-PATH-CI so that a create button wrongly blocked on the normal path turns red.
+  // D2-33: unblocked start (no startBlockedReason): the generation step shows its title and starts the game once, with no
+  // extra create button (web renderGenStep calls onStart at once). A second render must not start a second game.
   const createBtn = [...document.querySelectorAll('.civ-newgame button')].find((b) => b.textContent.includes(ftl('ng-create-session')));
-  check('wizard: create-game button is enabled without a block', createBtn && createBtn.textContent === ftl('ng-create-session') && createBtn.type === 'button' && createBtn.disabled === false, snap(createBtn), 'locale');
+  const genTitle = document.querySelector('.civ-newgame .gen .gt');
+  check('wizard: the generation step has no create button and shows its title', !createBtn && genTitle !== null && genTitle.textContent === ftl('ng-gen-title'), snap(createBtn), 'locale');
+  check('wizard: the generation step starts the game exactly once', evilStarts === 1, evilStarts);
   reset();
   report.jsdomErrors = jsdomErrors;
   if (report.failures.length) exitCode = 1;
