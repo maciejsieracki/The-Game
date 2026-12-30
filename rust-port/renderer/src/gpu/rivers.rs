@@ -106,7 +106,7 @@ impl<'a> RiverFog<'a> {
 
 /// Index of `entry` under `fog` (`applyZoomLodDecor`), `None` when the entry
 /// is not drawn.
-fn entry_index(entry: &RiverEntry, fog: &RiverFog<'_>) -> Option<Vec<u32>> {
+pub(super) fn entry_index(entry: &RiverEntry, fog: &RiverFog<'_>) -> Option<Vec<u32>> {
     let g = &entry.geometry;
     let full = g.indices.clone().unwrap_or_else(|| {
         let n = u32::try_from(g.positions.len() / 3).unwrap_or(0);
@@ -148,43 +148,42 @@ pub fn river_label(i: usize, kind: RiverMaterialKind) -> String {
 /// Draw batches of the river ribbons under `fog`, in the web scene insertion
 /// order (land ribbons, then mouths).
 #[must_use]
-#[allow(clippy::cast_possible_truncation)] // emissive intensity f64 → f32 GPU colour
 pub fn river_batches(ribbons: &RiverRibbons, fog: &RiverFog<'_>) -> Vec<MeshBatch> {
-    let mut out = Vec::new();
-    for (i, entry) in ribbons.entries.iter().enumerate() {
-        let Some(indices) = entry_index(entry, fog) else {
-            continue;
-        };
-        let rm = river_material(entry.material);
-        let Some(mut material) = batch_material(&rm.material) else {
-            continue;
-        };
-        let k = rm.emissive_intensity as f32;
-        material.emissive = material.emissive.map(|c| c * k);
-        let g = &entry.geometry;
-        let n = g.positions.len() / 3;
-        out.push(MeshBatch {
-            label: river_label(i, entry.material),
-            positions: g.positions.clone(),
-            vertex_colors: vec![1.0; n * 3],
-            normals: if g.normals.len() == g.positions.len() {
-                g.normals.clone()
-            } else {
-                Vec::new()
-            },
-            uvs: Vec::new(),
-            indices,
-            topology: BatchTopology::Triangles,
-            texture: None,
-            matrices: vec![IDENTITY],
-            colors: vec![rm.material.linear_color().to_f32()],
-            material,
-            render_order: entry.render_order,
-            sort_center: geometry_bounds_center(&g.positions),
-            sort_point: None,
-        });
-    }
-    out
+    let entries = ribbons.entries.iter().enumerate();
+    entries
+        .filter_map(|(i, entry)| entry_batch(i, entry, entry_index(entry, fog)?))
+        .collect()
+}
+
+/// The draw batch of ribbon `i` with the fogged index `indices`.
+#[allow(clippy::cast_possible_truncation)] // emissive intensity f64 → f32 GPU colour
+pub(super) fn entry_batch(i: usize, entry: &RiverEntry, indices: Vec<u32>) -> Option<MeshBatch> {
+    let rm = river_material(entry.material);
+    let mut material = batch_material(&rm.material)?;
+    let k = rm.emissive_intensity as f32;
+    material.emissive = material.emissive.map(|c| c * k);
+    let g = &entry.geometry;
+    let n = g.positions.len() / 3;
+    Some(MeshBatch {
+        label: river_label(i, entry.material),
+        positions: g.positions.clone(),
+        vertex_colors: vec![1.0; n * 3],
+        normals: if g.normals.len() == g.positions.len() {
+            g.normals.clone()
+        } else {
+            Vec::new()
+        },
+        uvs: Vec::new(),
+        indices,
+        topology: BatchTopology::Triangles,
+        texture: None,
+        matrices: vec![IDENTITY],
+        colors: vec![rm.material.linear_color().to_f32()],
+        material,
+        render_order: entry.render_order,
+        sort_center: geometry_bounds_center(&g.positions),
+        sort_point: None,
+    })
 }
 
 /// River batches of a `RenderClient` [`MapScene`] (the 3D window path,
@@ -203,7 +202,13 @@ pub fn map_scene_river_batches(
     if !zoom_rivers {
         return Vec::new();
     }
-    let fog = match scene.last_fog() {
+    river_batches(ribbons, &map_scene_river_fog(scene, all_hexes))
+}
+
+/// The river fog of the last frame applied to `scene` over the map hexes
+/// `all_hexes`; none before the first frame.
+pub(super) fn map_scene_river_fog<'a>(scene: &'a MapScene, all_hexes: &[HexCoord]) -> RiverFog<'a> {
+    match scene.last_fog() {
         Some((sets, land_reveal)) => RiverFog::from_sets(
             sets,
             all_hexes.iter().copied(),
@@ -211,6 +216,5 @@ pub fn map_scene_river_batches(
             scene.last_river_reveal_keys(),
         ),
         None => RiverFog::off(),
-    };
-    river_batches(ribbons, &fog)
+    }
 }

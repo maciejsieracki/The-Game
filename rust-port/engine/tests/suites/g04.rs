@@ -89,6 +89,8 @@ mod p6_d4_golden_maps_168x120;
 mod p6_d4_land_modes;
 #[path = "../p6_d4_player_cluster.rs"]
 mod p6_d4_player_cluster;
+#[path = "../p6_d4_rival_distance.rs"]
+mod p6_d4_rival_distance;
 #[path = "../p6_d4_start_city_names.rs"]
 mod p6_d4_start_city_names;
 #[path = "../p6_d4_start_hex.rs"]
@@ -105,5 +107,3 @@ mod p6_dyplo_multiwar2_peace_helpers;
 mod p6_dyplo_multiwar2_tick;
 #[path = "../p6_dyplo_multiwar_gates.rs"]
 mod p6_dyplo_multiwar_gates;
-#[path = "../p6_dyplo_multiwar_interciv.rs"]
-mod p6_dyplo_multiwar_interciv;

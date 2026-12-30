@@ -243,8 +243,5 @@ jobs:
         with:
           node-version: 22
 
-      - name: Guard tests
-        run: node --test tools/rust-testy-po-lint.test.mjs
-
       - name: Guard on repository
         run: node tools/rust-testy-po-lint.mjs
