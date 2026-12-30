@@ -4247,3 +4247,16 @@ Konsekwencje dla kolejki:
 - **D2 test pamięci:** `main.newgame-error.test.mjs` ma przechodzić przy domyślnej stercie Node 2 GB (CI dziś zielone, niski priorytet).
 - **Kandydat D2 WINDOWS-KLIK-PRZEZ-PANELE:** test regionu okna bez Windows (`siegeHud1E.ts:109,167`); potwierdzenie na Windows → Q25.
 - **Limit rund:** temat w r5 bez PASS → DECISION_REQUIRED do właściciela, bez r6.
+
+### Decyzje techniczne orkiestratora 2026-12-25 … 12-30
+- **D4-41:** warunek: złote seedy bit w bit jak web; m-60-2 jak port przed zmianą.
+- **D5-60:** nazwa joba MSRV zostaje bez zmian.
+- **D1-41:** poprawka strażnika idzie przez rundę D1 (nie ręcznie).
+- **D6 kolejność:** 75 → 8A → 17 → 47, potem 63. Łańcuch priorytetów: D6-8A → D3-54A → D1-76. D6-52 przed D3-55.
+- **D2 kolejność:** 52B przed 24+25+87; 18+86 scalane w jednej rundzie z 24+25+87 (wspólny konflikt runtime.rs).
+- **Bramki orkiestratora:** do merge'y frontu dochodzą `node tests/bridge_contract.cjs` i `cargo test --test bridge_contract`.
+- **D5 nowe pozycje:** CI-PATHS-DYNAMIC-LOKALNIE oraz strażniki `tools/*.test.mjs` uruchamiane w CI (poz. 99).
+- **Wstrzymanie D3:** zmiany w `render_frame.rs`, `bridge.rs`, `render_payload.rs` scalane tylko po merge-tree D3 (czysto addytywne D4-33, D4-28 dopuszczone).
+- **D3-34 przed D2-33:** `engine_command` poza głównym wątkiem musi wejść przed ekranem postępu generowania (wspólny `lib.rs`; bez D3-34 postęp nie jest widoczny na żywo). D3-34 wchodzi razem ze wspólną gałęzią D3 albo po niej.
+- **D4-28 scalane przed poprawką progu D4-30** (first_city.rs:198 próg 5 → 3 jak web cities.ts:1119); po D4-30 przemiar tabeli limitów razem z poz. 37 LIMITY-PANGEA-ZIEMIA.
+- **Przerwa 2026-12-25 08:22 → 12-30 06:00 UTC:** tygodniowy limit użycia (429); działy wznowione bez utraty pracy.
