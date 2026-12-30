@@ -73,7 +73,7 @@ export const RECIPES = [
     outputs: ['models.json', 'renderer.json'],
   },
   {
-    id: 'decor', dir: 'decor', pin: PIN_NAMES.manifest, klass: 'LOCAL', files: ['decor/gen.ts'],
+    id: 'decor', dir: 'decor', pin: PIN_NAMES.manifest, klass: 'LOCAL', files: ['decor/gen.ts', 'decor/box_sign.mjs'],
     copies: [['decor/gen.ts', 'decor_gen.ts'], ['decor/box_sign.mjs', 'box_sign.mjs']],
     steps: [
       { run: [ESB, 'decor_gen.ts', '--bundle', '--platform=node', '--format=esm', '--outfile=decor_gen.mjs', '--log-level=warning'] },

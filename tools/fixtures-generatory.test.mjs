@@ -12,6 +12,7 @@ import {
   CI_GENERATORS,
   FIXTURES_DIR,
   INVENTORY,
+  HELPERS,
   checkCiGenerators,
   REF_CACHE_DEFAULT,
   checkInventory,
@@ -30,12 +31,21 @@ async function withCopy(fn) {
   }
 }
 
-test('inventory lists all 37 generators of the fixtures tree and nothing else', async () => {
+test('inventory lists all 38 generators and 20 helpers: every script of the fixtures tree and nothing else', async () => {
   const inv = await checkInventory(FIXTURES_DIR);
   assert.deepEqual(inv.problems, []);
-  assert.equal(inv.count, 37);
-  assert.equal(inv.listed, 37);
-  assert.equal(INVENTORY.length, 37);
+  assert.equal(INVENTORY.length, 38);
+  assert.equal(HELPERS.length, 20);
+  assert.equal(inv.count, 58);
+  assert.equal(inv.listed, 58);
+});
+
+test('decor/box_sign.mjs (outside the gen* pattern) is a LOCAL generator in the decor recipe', () => {
+  const e = INVENTORY.find((x) => x.file === 'decor/box_sign.mjs');
+  assert.equal(e?.klass, 'LOCAL');
+  const decor = RECIPES.find((r) => r.id === 'decor');
+  assert.ok(decor.files.includes('decor/box_sign.mjs'), decor.files.join(', '));
+  assert.deepEqual(checkRecipeCoverage(RECIPES), []);
 });
 
 test('CI generators reproduce the committed fixtures byte for byte, tree unchanged', async () => {
@@ -74,7 +84,19 @@ test('a generator that is not in the inventory is red', async () => {
   await withCopy(async (root) => {
     await writeFile(join(root, 'jsnum', 'gen_extra.mjs'), 'process.stdout.write("");\n');
     const inv = await checkInventory(root);
-    assert.deepEqual(inv.problems, ['generator not in inventory (add it to tools/fixtures-generatory.mjs): jsnum/gen_extra.mjs']);
+    assert.deepEqual(inv.problems, [
+      'script not in inventory or helpers (add it to tools/fixtures-generatory.mjs): jsnum/gen_extra.mjs',
+    ]);
+  });
+});
+
+test('a new script outside the gen* pattern (like box_sign.mjs) is red and named', async () => {
+  await withCopy(async (root) => {
+    await writeFile(join(root, 'decor', 'render_extra.mjs'), 'process.stdout.write("");\n');
+    const inv = await checkInventory(root);
+    assert.deepEqual(inv.problems, [
+      'script not in inventory or helpers (add it to tools/fixtures-generatory.mjs): decor/render_extra.mjs',
+    ]);
   });
 });
 

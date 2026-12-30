@@ -2,10 +2,12 @@
 // (topic R-CLAUDE-D5-FIXTURES-GENERATORY-RENDERER-20261230, Rejestr D5 poz. 83).
 //
 // Two checks:
-//  1. Inventory: every gen*.{ts,mjs,sh,js,py} file under rust-port/renderer/tests/fixtures
-//     must be listed in INVENTORY, and every listed file must exist. A generator that is
-//     not in the inventory is red. Each entry states its class (see CLASSES) and why a
-//     generator of a class other than CI is not run here.
+//  1. Inventory: every script file (.mjs .cjs .js .ts .mts .sh .py) under
+//     rust-port/renderer/tests/fixtures must be listed either in INVENTORY (a generator, whatever
+//     its name: box_sign.mjs is one) or in HELPERS (bundler, shim or mutation runner, which writes
+//     no committed fixture). A script in neither list is red, so a new generator is red even when
+//     its name does not match gen*. Every listed file must exist. Each generator states its class
+//     (see CLASSES) and why a generator of a class other than CI is not run here.
 //  2. Reproduction: every generator of class CI is run into a fresh directory outside the
 //     repository, and each output file is compared byte for byte with the committed fixture.
 //     The only bytes masked before the comparison are the node and V8 version strings listed
@@ -25,7 +27,7 @@
 
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,7 +51,7 @@ export const CLASSES = {
   BROWSER: 'needs headless Chromium at a pinned version (chromium-1194 / playwright 1.56.1), not installed; not run here',
 };
 
-// Full inventory: every gen*.{ts,mjs,sh,js,py} file under the fixtures directory (37 files).
+// Full inventory of generators: the 37 gen*.* files plus decor/box_sign.mjs (38 files).
 export const INVENTORY = [
   { file: 'atlas/gen.sh', klass: 'BROWSER', reason: 'bash runner; needs git archive edb8fb56, esbuild, three and headless Chromium 141' },
   { file: 'atlas/gen.ts', klass: 'BROWSER', reason: 'bundled by gen.sh; needs Chromium 141 and the web pin' },
@@ -65,7 +67,8 @@ export const INVENTORY = [
   { file: 'cityoverlay/gen.mjs', klass: 'BROWSER', reason: 'node half of the browser pair; Chromium 141 canvases' },
   { file: 'cityoverlay/gen.ts', klass: 'BROWSER', reason: 'browser half, executed in headless Chromium 141' },
   { file: 'core/gen.ts', klass: 'LOCAL', reason: 'web pin 9b019a7d8; 8/8 outputs identical' },
-  { file: 'decor/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; 6/6 outputs identical' },
+  { file: 'decor/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; 6/6 outputs identical (the 7th recipe output, box_sign.json, is written by box_sign.mjs)' },
+  { file: 'decor/box_sign.mjs', klass: 'LOCAL', reason: 'node only, three@0.169.0 from the recipe scratch dir; writes decor/box_sign.json (README: node box_sign.mjs > box_sign.json); 1/1 output identical' },
   { file: 'geom/gen_fixtures.mjs', klass: 'CI', reason: 'node only; three@0.169.0 tarball from npm, sha256 pinned' },
   { file: 'image/gen.mjs', klass: 'BROWSER', reason: 'Chromium Canvas 2D with bundled fonts; reads gra/src assets' },
   { file: 'improvements/gen.ts', klass: 'REPIN', reason: 'at edb8fb56 without legacy-export.txt 2 of 4 outputs differ; 5/5 identical at origin/main 86d510c66 with the legacy-export line appended (directory README)' },
@@ -88,6 +91,32 @@ export const INVENTORY = [
   { file: 'units_kamien/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; 1/1 output identical' },
   { file: 'units_zelazo/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; 1/1 output identical' },
   { file: 'wonders/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; 3/3 outputs identical' },
+];
+
+// Script files under the fixtures directory that are NOT generators: esbuild bundlers, stubs
+// that the documented bundles import, and mutation runners (they edit a Rust source under src/
+// and restore it; they write no committed fixture). Every entry states its role.
+export const HELPERS = [
+  { file: 'battle3d/build.mjs', role: 'BUNDLER', reason: 'esbuild entry of battle3d/gen.ts; writes gen.mjs (bundle)' },
+  { file: 'battle3d/build_dynamics.mjs', role: 'BUNDLER', reason: 'esbuild entry of battle3d/gen_dynamics.ts; writes a bundle' },
+  { file: 'battle3d/build_field.mjs', role: 'BUNDLER', reason: 'esbuild entry of battle3d/gen_field.ts; writes a bundle' },
+  { file: 'battle3d/build_picking.mjs', role: 'BUNDLER', reason: 'esbuild entry of battle3d/gen_picking.ts; writes a bundle' },
+  { file: 'battle3d/build_units.mjs', role: 'BUNDLER', reason: 'esbuild entry of battle3d/gen_units.ts; writes a bundle' },
+  { file: 'battle3d/dom_stub.ts', role: 'SHIM', reason: 'DOM stub imported by the battle3d bundles' },
+  { file: 'battle3d/three_shim.ts', role: 'SHIM', reason: 'three with WebGLRenderer replaced by an inert recorder; imported by the battle3d bundles' },
+  { file: 'battle3d/mutate.py', role: 'MUTATION', reason: 'mutation run on src/battle/siege_wall.rs; restores the source' },
+  { file: 'battle3d/mutate_dynamics.py', role: 'MUTATION', reason: 'mutation run on the dynamics Rust source; restores the source' },
+  { file: 'battle3d/mutate_field.py', role: 'MUTATION', reason: 'mutation run on src/battle/field.rs; restores the source' },
+  { file: 'battle3d/mutate_picking.py', role: 'MUTATION', reason: 'mutation run on the picking Rust source; restores the source' },
+  { file: 'battle3d/mutate_units.py', role: 'MUTATION', reason: 'mutation run on src/battle/units.rs; restores the source' },
+  { file: 'misc/build.mjs', role: 'BUNDLER', reason: 'esbuild entry of misc/gen.ts; writes a bundle' },
+  { file: 'misc/build_relief.mjs', role: 'BUNDLER', reason: 'esbuild entry of misc/gen_relief.ts; writes a bundle' },
+  { file: 'misc/relief_shim.ts', role: 'SHIM', reason: 'shim used by the bundlers misc/build.mjs and misc/build_relief.mjs' },
+  { file: 'rivers/build.mjs', role: 'BUNDLER', reason: 'esbuild entry of rivers/gen.ts (copied as rivers_gen.ts); writes a bundle' },
+  { file: 'units_braz/build.mjs', role: 'BUNDLER', reason: 'esbuild entry of units_braz/gen.ts; writes a bundle' },
+  { file: 'units_kamien/build.mjs', role: 'BUNDLER', reason: 'esbuild entry of units_kamien/gen.ts; writes a bundle' },
+  { file: 'units_zelazo/build.mjs', role: 'BUNDLER', reason: 'esbuild entry of units_zelazo/gen.ts; writes a bundle' },
+  { file: 'unit_core/build.mjs', role: 'BUNDLER', reason: 'esbuild entry of unit_core/gen.ts; writes a bundle' },
 ];
 
 // Version strings are the only bytes masked before a comparison. Each entry is [regex, replacement].
@@ -135,16 +164,18 @@ export const CI_GENERATORS = [
   },
 ];
 
-const GEN_NAME = /^gen(_[A-Za-z0-9_]+)?\.(ts|mjs|sh|js|py)$/;
+// Script files, whatever their name: a generator outside the gen*.* pattern (decor/box_sign.mjs)
+// must be found as well.
+const SCRIPT_EXT = /\.(mjs|cjs|js|mts|ts|sh|py)$/;
 
-// Lists every gen*.* file under the root, as '/'-separated paths relative to it.
-export async function scanGenerators(root) {
+// Lists every script file under the root, as '/'-separated paths relative to it.
+export async function scanScripts(root) {
   const found = [];
   async function walk(dirAbs) {
     for (const entry of await readdir(dirAbs, { withFileTypes: true })) {
       const abs = join(dirAbs, entry.name);
       if (entry.isDirectory()) await walk(abs);
-      else if (entry.isFile() && GEN_NAME.test(entry.name)) {
+      else if (entry.isFile() && SCRIPT_EXT.test(entry.name)) {
         found.push(relative(root, abs).split(sep).join('/'));
       }
     }
@@ -153,21 +184,22 @@ export async function scanGenerators(root) {
   return found.sort();
 }
 
-// Inventory check. Returns the list of problems (empty when the inventory is complete and exact).
+// Inventory check. Returns the list of problems (empty when every script is classified and every
+// classified file exists). `count` = script files found; `listed` = INVENTORY + HELPERS entries.
 export async function checkInventory(root = FIXTURES_DIR) {
   const problems = [];
-  const listed = INVENTORY.map((e) => e.file);
+  const listed = [...INVENTORY.map((e) => e.file), ...HELPERS.map((e) => e.file)];
   for (const f of new Set(listed.filter((f, i) => listed.indexOf(f) !== i))) {
     problems.push(`inventory lists ${f} twice`);
   }
   for (const e of INVENTORY) {
     if (!CLASSES[e.klass]) problems.push(`${e.file}: unknown class ${e.klass}`);
   }
-  const scanned = await scanGenerators(root);
+  const scanned = await scanScripts(root);
   const listedSet = new Set(listed);
   const scannedSet = new Set(scanned);
   for (const f of scanned) {
-    if (!listedSet.has(f)) problems.push(`generator not in inventory (add it to tools/fixtures-generatory.mjs): ${f}`);
+    if (!listedSet.has(f)) problems.push(`script not in inventory or helpers (add it to tools/fixtures-generatory.mjs): ${f}`);
   }
   for (const f of listed) {
     if (!scannedSet.has(f)) problems.push(`inventory entry has no file: ${f}`);
@@ -199,15 +231,22 @@ function changedKeys(before, after) {
   return changed;
 }
 
-// Downloads three@0.169.0 into workDir and returns the unpacked package root.
-export async function fetchThree(workDir) {
+// Returns the unpacked three@0.169.0 package root (tarball sha256 checked against the pin). The
+// tarball is kept in cacheDir (the same cache as tools/fixtures-repro.mjs, FIXTURES_REPRO_CACHE);
+// it is downloaded with npm pack only when it is not there yet.
+export async function fetchThree(workDir, cacheDir) {
   const packDir = join(workDir, 'three-pack');
   await mkdir(packDir, { recursive: true });
-  await execFileP('npm', ['pack', 'three@0.169.0', '--pack-destination', packDir, '--silent'], {
-    cwd: packDir,
-    timeout: 180000,
-  });
-  const tgz = join(packDir, 'three-0.169.0.tgz');
+  const dest = cacheDir ?? packDir;
+  const tgz = join(dest, 'three-0.169.0.tgz');
+  const cached = await stat(tgz).then(() => true, () => false);
+  if (!cached) {
+    await mkdir(dest, { recursive: true });
+    await execFileP('npm', ['pack', 'three@0.169.0', '--pack-destination', dest, '--silent'], {
+      cwd: dest,
+      timeout: 180000,
+    });
+  }
   const sha = createHash('sha256').update(await readFile(tgz)).digest('hex');
   if (sha !== THREE_TGZ_SHA256) throw new Error(`three tarball sha256 ${sha} differs from the pin`);
   await execFileP('tar', ['-xzf', tgz, '-C', packDir], { timeout: 60000 });
@@ -269,7 +308,7 @@ async function runGenerator(gen, root, workDir, ctx) {
 }
 
 // Runs every CI generator and checks that the fixtures tree did not change during the run.
-export async function checkCiGenerators({ root = FIXTURES_DIR, workDir } = {}) {
+export async function checkCiGenerators({ root = FIXTURES_DIR, workDir, cacheDir } = {}) {
   const ownWork = workDir === undefined;
   const work = ownWork ? await mkdtemp(join(tmpdir(), 'fixtures-generatory-')) : workDir;
   const problems = [];
@@ -277,7 +316,7 @@ export async function checkCiGenerators({ root = FIXTURES_DIR, workDir } = {}) {
   try {
     const before = await snapshotTree(root);
     const ctx = { threeRoot: undefined };
-    if (CI_GENERATORS.some((g) => g.needsThree)) ctx.threeRoot = await fetchThree(work);
+    if (CI_GENERATORS.some((g) => g.needsThree)) ctx.threeRoot = await fetchThree(work, cacheDir);
     for (const gen of CI_GENERATORS) {
       const r = await runGenerator(gen, root, work, ctx);
       results.push(r);
@@ -323,24 +362,27 @@ export function checkRecipeCoverage(recipes, inventory = INVENTORY) {
 
 async function main() {
   const t0 = Date.now();
+  const cacheDir = process.env.FIXTURES_REPRO_CACHE || REF_CACHE_DEFAULT;
   const inv = await checkInventory(FIXTURES_DIR);
-  const ci = await checkCiGenerators({ root: FIXTURES_DIR });
+  const ci = await checkCiGenerators({ root: FIXTURES_DIR, cacheDir });
   const counts = {};
   for (const e of INVENTORY) counts[e.klass] = (counts[e.klass] ?? 0) + 1;
-  console.log(`generators: ${inv.count} found, ${inv.listed} listed; classes ${JSON.stringify(counts)}`);
+  console.log(
+    `scripts: ${inv.count} found, ${inv.listed} listed (${INVENTORY.length} generators, ${HELPERS.length} helpers); classes ${JSON.stringify(counts)}`,
+  );
   for (const r of ci.results) console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.id}: ${r.compared.length} committed output(s) checked`);
   const problems = [...inv.problems, ...ci.problems, ...checkRecipeCoverage(RECIPES)];
 
   let repro;
   const before = await snapshotTree(FIXTURES_DIR);
   try {
-    repro = await runReproduction({
-      root: FIXTURES_DIR,
-      cacheDir: process.env.FIXTURES_REPRO_CACHE || REF_CACHE_DEFAULT,
-    });
+    repro = await runReproduction({ root: FIXTURES_DIR, cacheDir });
   } catch (err) {
     if (!err.unavailable) throw err;
     console.error(`NOT CHECKED (LOCAL/REPIN not checked): ${err.message}`);
+    // The findings collected so far are printed too: a red inventory or CI result is not hidden
+    // behind the not-checked exit code.
+    for (const p of problems) console.error(`::error::${p}`);
     console.error(`::error::fixture reproduction not checked: ${err.message}`);
     process.exitCode = 2;
     return;
