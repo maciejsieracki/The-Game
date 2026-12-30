@@ -53,3 +53,5 @@ R2-4. git diff względem wip poza dyspozycje/ zawiera tylko pliki z allowlisty r
 R2-5. cargo +1.100.1 fmt --check i clippy -D warnings --features gpu w rust-port/renderer rc 0; node tools/bramki-przed-push.mjs rc 0 (node_modules frontend-v2 są zainstalowane).
 ## ALLOWLISTA RUNDY 2
 Jak w rundzie 1 oraz tools/check-web-compare-high.test.mjs.
+## STAN NA 2026-12-30
+Dołączony wip e5fad4d3f (scalenie 49e440974, bez konfliktów). Oceniany jest HEAD gałęzi.
