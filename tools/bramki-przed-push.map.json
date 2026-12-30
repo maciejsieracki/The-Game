@@ -623,7 +623,17 @@
       }
     },
     "rust-lint.yml": {
-      "lokalne": ["view-model-clippy", "view-model-testy", "client-clippy", "client-testy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage", "apt-install-test"]
+      "lokalne": ["view-model-clippy", "view-model-testy", "client-clippy", "client-testy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage", "apt-install-test"],
+      "rozbieznosci": [
+        {
+          "wzorzec": "cargo test --locked --all-targets --no-fail-fast -- --skip",
+          "powod": "Job client-tests: pierwszy krok testow civ-client pomija testy mostu silnika (filtr --skip \"bridge::\"), bo sa wlaczone przez #[path] do szesciu binarek; lokalna bramka client-testy uruchamia wszystkie cele bez filtra, wiec pokrywa ten sam zbior testow. Drugi krok (engine_bridge_renderer \"bridge::\") robi CI raz; lokalnie zob. wpis nizej."
+        },
+        {
+          "wzorzec": "cargo test --locked --test engine_bridge_renderer",
+          "powod": "Job client-tests: jednorazowe uruchomienie testow mostu silnika (filtr \"bridge::\") w binarce engine_bridge_renderer. Lokalna bramka client-testy wykonuje te same testy w ramach --all-targets, wiec zbior nazw jest pokryty lokalnie; CI nie uruchamia ich drugi raz."
+        }
+      ]
     },
     "rust-renderer.yml": {
       "lokalne": ["renderer-clippy", "renderer-testy", "apt-install-test", "rust-testy-po-lint", "web-compare-high-straznik", "web-compare-podsumowanie-testy", "web-compare-podsumowanie-skrypt", "web-compare-pin-testy", "web-pins-testy"],
