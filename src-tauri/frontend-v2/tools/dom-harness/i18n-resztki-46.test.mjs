@@ -145,18 +145,19 @@ test('T5: militia-at-storm label and breach hint keep their wording ("Storm" ter
 
 // R4 (round 4; final control r3 finding 1; evaluator r4 findings 1, 2, 3, 5): one EN era form for every site where the code
 // composes an era NAME after the era label. Label form "Era: X" (colon); the standalone name stays "X Age" (ttvw-braz).
-// SITES is the full list of such compositions in src/ui; the guard below fails on any composition not listed here.
+// SITES lists the template-literal compositions `tx(<epoka key>)} ${name}` that the guard below scans for. The concatenation
+// forms and the full inventory of name and numeric sites are in NAME_SITES and NUMERIC_SITES at the end of this file.
 const SITES = [
-  { file: 'src/ui/entityCards/technologyAdapter.ts', key: 'tar-epoka-podtytul', re: /subtitle: tech\['Epoka'\] \? `\$\{tx\('tar-epoka-podtytul'\)\} \$\{valueLabel\(tech\['Epoka'\]\)\}`/, en: 'Era: Bronze', pl: 'Epoka Brąz' },
-  { file: 'src/ui/entityCards/improvementAdapter.ts', key: 'iar-epoka', re: /`\$\{tx\('iar-epoka'\)\} \$\{valueLabel\(text\(improvement\.epoka\)\)\}`/, en: 'Era: Bronze', pl: 'Epoka Brąz' },
-  { file: 'src/ui/entityCards/wonderAdapter.ts', key: 'war-epoka', re: /`\$\{tx\('war-epoka'\)\} \$\{valueLabel\(text\(wonder\.epokaWejscia\)\)\}`/, en: 'Era: Bronze', pl: 'Epoka Brąz' },
-  { file: 'src/ui/entityCards/buildingAdapter.ts', key: 'bar-epoka', re: /`\$\{tx\('bar-epoka'\)\} \$\{epochLabelNum\(building\.epokaWejscia\)\}`/, en: 'Era: Bronze', pl: 'Epoka Brąz' },
-  { file: 'src/ui/cityPanel/k04b-stock.ts', key: 'k04b-stock-epoka', re: /t\('k04b-stock-epoka'\)\} \$\{valueLabel\(eraName\)\}/, en: 'Era: Bronze', pl: 'Epoka Brąz' },
+  { file: 'src/ui/entityCards/technologyAdapter.ts', key: 'tar-epoka-podtytul', re: /subtitle: tech\['Epoka'\] \? `\$\{tx\('tar-epoka-podtytul'\)\} \$\{valueLabel\(tech\['Epoka'\]\)\}`/, en: 'Era: Bronze', pl: 'Epoka Brąz' }, // i18n-allow: PL value under test (composed era label, see SITES)
+  { file: 'src/ui/entityCards/improvementAdapter.ts', key: 'iar-epoka', re: /`\$\{tx\('iar-epoka'\)\} \$\{valueLabel\(text\(improvement\.epoka\)\)\}`/, en: 'Era: Bronze', pl: 'Epoka Brąz' }, // i18n-allow: PL value under test (composed era label, see SITES)
+  { file: 'src/ui/entityCards/wonderAdapter.ts', key: 'war-epoka', re: /`\$\{tx\('war-epoka'\)\} \$\{valueLabel\(text\(wonder\.epokaWejscia\)\)\}`/, en: 'Era: Bronze', pl: 'Epoka Brąz' }, // i18n-allow: PL value under test (composed era label, see SITES)
+  { file: 'src/ui/entityCards/buildingAdapter.ts', key: 'bar-epoka', re: /`\$\{tx\('bar-epoka'\)\} \$\{epochLabelNum\(building\.epokaWejscia\)\}`/, en: 'Era: Bronze', pl: 'Epoka Brąz' }, // i18n-allow: PL value under test (composed era label, see SITES)
+  { file: 'src/ui/cityPanel/k04b-stock.ts', key: 'k04b-stock-epoka', re: /t\('k04b-stock-epoka'\)\} \$\{valueLabel\(eraName\)\}/, en: 'Era: Bronze', pl: 'Epoka Brąz' }, // i18n-allow: PL value under test (composed era label, see SITES)
   // k05b-karty.ts:176 keeps .toLowerCase() (decision of the department, round 4 addendum 2026-12-30; web parity: gra/src/ui/cityPanel.ts:7305
   // at pin 07d2fbd72, or :7201 at the repin harness pin 9b019a7d8). The card CSS uppercases the line (port k02-styles.ts:801; web
   // cityPanel.ts:2891 at 07d2fbd72, :2808 at 9b019a7d8), so the player sees
-  // "ERA: BRONZE" / "EPOKA BRĄZ". The DOM text keeps the code's case: "Era: bronze".
-  { file: 'src/ui/cityPanel/k05b-karty.ts', key: 'k05b-karty-epoka', re: /\$\{tx\('k05b-karty-epoka'\)\} \$\{epochLabelNum\(def\.epokaWejscia\)\.toLowerCase\(\)\}/, en: 'Era: bronze', pl: 'Epoka brąz', lower: true },
+  // shown uppercase (CSS), so the player reads the era label and name in capitals. The DOM text keeps the code's case: "Era: bronze".
+  { file: 'src/ui/cityPanel/k05b-karty.ts', key: 'k05b-karty-epoka', re: /\$\{tx\('k05b-karty-epoka'\)\} \$\{epochLabelNum\(def\.epokaWejscia\)\.toLowerCase\(\)\}/, en: 'Era: bronze', pl: 'Epoka brąz', lower: true }, // i18n-allow: PL value under test (lower-case composed label, see SITES)
 ];
 const TDNE = { file: 'src/ui/techDiscoveryNotice.ts', key: 'tdne-epoka', count: 3 };
 // Name compositions that are deliberately not "Era: X": spr-epoka is an uppercase SVG header in sciencePicker.ts:938 (ERA BRONZE).
@@ -167,7 +168,7 @@ test('R4: every listed era-name site composes its source text (source pins)', ()
   for (const s of SITES) assert.match(source(s.file), s.re, `${s.file}: composition with ${s.key}`);
 });
 
-test('R4: every listed era-name site reads "Era: Bronze" in EN and "Epoka Brąz" in PL (composed as the code composes it)', () => {
+test('R4: every listed era-name site composes as the code does: "Era: Bronze" in EN, the PL value pinned in SITES', () => {
   const bronze = (tr) => tr('val-bronze');
   for (const s of SITES) {
     const name = (tr) => (s.lower ? bronze(tr).toLowerCase() : bronze(tr));
@@ -218,4 +219,54 @@ test('R4: standalone era names are "X Age" (ttvw-braz); the short name tdne-braz
   assert.equal(en('ttvw-braz'), 'Bronze Age');
   assert.equal(en('tdne-braz'), 'Bronze');
   assert.equal(en('spr-epoka-br-x0105-zu'), 'Bronze Age');
+});
+
+// R4 inventory (round 5, final control r4 finding 2). The era-name sites that the guard above does not match, because they use the
+// concatenation form (tx(key) + valueLabel(name)) or a milestone/gate helper. Each is pinned by its source text (count) and its
+// composed result is asserted with the keys the code uses. Not in the inventory: sciencePicker.ts:938 (uppercase SVG header,
+// GUARD_EXCEPTIONS) and buildModeHud.ts:557 (bmhd-epoka = lower-case "era" with the raw value, not on the allowlist; open residuum).
+const count = (text, re) => (text.match(new RegExp(re.source, 'g')) ?? []).length;
+const NAME_SITES = [
+  { file: 'src/ui/hud.ts', key: 'hd-epoka', count: 1, re: /tx\('hd-epoka'\)\} <b style="color:var\(--gold\)">\x60 \+ valueLabel\(s\.epoka\)/ },
+  { file: 'src/ui/techDiscoveryNotice.ts', key: 'tdne-awans-do-epoki', count: 2, re: /tx\('tdne-awans-do-epoki'\)\} \$\{/ },
+  { file: 'src/ui/techDiscoveryNotice.ts', key: 'tdne-kamien-milowy-awans-do', count: 2, re: /tx\('tdne-kamien-milowy-awans-do'\)\} \$\{(esc\()?milestoneEpoch\)?\}/ },
+  { file: 'src/ui/scienceHubHud.ts', key: 'shhd-awans-do-epoki', count: 1, re: /tx\('shhd-awans-do-epoki'\)\} \x60 \+ valueLabel\(info\.nextEraLabel\)/ },
+  { file: 'src/ui/scienceHubHud.ts', key: 'shhd-technologie-epoki', count: 2, re: /tx\('shhd-technologie-epoki'\)\} \x60\s+\+ esc\(valueLabel\(info\.eraLabel\)\)/ },
+];
+
+test('R4 inventory: every concatenation-form name site is in the source with the expected count', () => {
+  for (const s of NAME_SITES) assert.equal(count(source(s.file), s.re), s.count, `${s.file}: ${s.key} sites`);
+});
+
+test('R4 inventory: composed EN results of the name sites read "Era: Bronze" / "Advance to era: Bronze"', () => {
+  assert.equal(en('hd-epoka') + ' ' + en('val-bronze'), 'Era: Bronze', 'hud.ts:1639 (hd-epoka)');
+  assert.equal(en('tdne-awans-do-epoki') + ' ' + en('tdne-braz'), 'Advance to era: Bronze', 'techDiscoveryNotice.ts:535 / :893');
+  assert.equal(en('tdne-kamien-milowy-awans-do') + ' ' + en('tdne-braz'), 'Milestone — advance to era: Bronze', 'techDiscoveryNotice.ts:554 / :901');
+  assert.equal(en('shhd-awans-do-epoki') + ' ' + en('val-bronze'), 'Advance to era: Bronze', 'scienceHubHud.ts:364');
+  assert.equal(en('shhd-technologie-epoki') + ' ' + en('val-stone') + en('shhd-wszystkie-odkryte'), 'Technologies of the era, Stone: all discovered', 'scienceHubHud.ts:371 (form with a comma, not a second colon)');
+});
+
+test('R4 inventory: composed PL results of the name sites keep the PL labels', () => {
+  assert.equal(pl('hd-epoka') + ' ' + pl('val-bronze'), 'Epoka: Brąz', 'hud.ts:1639 (web parity: gra/src/ui/hud.ts:1611 at 07d2fbd72)'); // i18n-allow: PL value under test (web parity)
+  assert.equal(pl('shhd-awans-do-epoki') + ' ' + pl('val-bronze'), 'Awans do epoki Brąz', 'scienceHubHud.ts:364'); // i18n-allow: PL value under test (composed label)
+});
+
+// Numeric forms: a label followed by an epoch NUMBER, not by a name. They are not inventory items; each is pinned here so that an
+// edit which turns one of them into a name composition fails. The web writes the numeric fallback as 'Epoka ' + era (no colon):
+// gra/src/game/era-gate-ui.ts:30 at 07d2fbd72. The EN labels of these keys are not changed by this round.
+const NUMERIC_SITES = [
+  { file: 'src/ui/cityPanel/k01a-fundament.ts', key: 'k01a-fundament-epoka', count: 1, re: /\$\{tx\('k01a-fundament-epoka'\)\} \$\{n\}/ },
+  { file: 'src/ui/cityPanel/k04b-stock.ts', key: 'k04b-stock-epoka', count: 1, re: /\$\{t\('k04b-stock-epoka'\)\} \$\{input\.epoch\}/ },
+  { file: 'src/ui/cityPanel/k06b-kolejki.ts', key: 'k06b-kolejki-epoka', count: 1, re: /\$\{t\('k06b-kolejki-epoka'\)\} \$\{epoch\}/ },
+  { file: 'src/ui/cityPanel/k07a-fundament.ts', key: 'k07a-fundament-epoka', count: 1, re: /\$\{t\('k07a-fundament-epoka'\)\} \$\{epoch\}/ },
+  { file: 'src/ui/entityCards/buildingAdapter.ts', key: 'bar-epoka', count: 1, re: /\$\{tx\('bar-epoka'\)\} \$\{n\}/ },
+  { file: 'src/ui/cityPanel/k03-cards.ts', key: 'kcs-epoka', count: 1, re: /\$\{tx\('kcs-epoka'\)\} \$\{mp\.epoka\}/ },
+  { file: 'src/ui/cityPanel/k08e-karty-a.ts', key: 'k08e-karty-a-epoka', count: 1, re: /\$\{t\('k08e-karty-a-epoka'\)\} \$\{mp\.epoka\}/ },
+  { file: 'src/ui/cityPanel/k05b-jednostki.ts', key: 'k05b-jednostki-epoka-2', count: 2, re: /\$\{t\('k05b-jednostki-epoka-2'\)\} \$\{(mpSnap\.epoka|epoch)\}/ },
+];
+
+test('R4 inventory: numeric forms are pinned as numbers (not names) and read "Era 3" in EN', () => {
+  for (const s of NUMERIC_SITES) assert.equal(count(source(s.file), s.re), s.count, `${s.file}: ${s.key} numeric sites`);
+  assert.equal(en('k07a-fundament-epoka') + ' ' + 3, 'Era 3', 'k07a-fundament.ts:254 (numeric, no colon)');
+  assert.match(source('src/ui/cityPanel/k03-cards.ts'), /ludki: number; epoka: number;/, 'mp.epoka is a number');
 });
