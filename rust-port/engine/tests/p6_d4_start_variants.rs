@@ -5,13 +5,16 @@
 //! Coverage. The matrix (`m-*`, 444 cases, one Malenki continents map, seed 1234) is the full
 //! product of epoch (3) x player civilization available in that epoch (8 + 14 + 15) x difficulty (3)
 //! x opponent set (4: none, picked up to the limit, one pick, a raw list with the player civ, a civ
-//! outside the epoch pool, an unknown id, duplicates and too many entries). Every value of every axis
-//! occurs with every value of every other axis, so the branches that join two axes are all entered:
-//! the epoch pool filter against the player and against the picks, the player civ against the picks,
-//! and the difficulty against the map (the only place the web reads it before the first city: the
-//! village count of the generator, `generator.ts:678`). The extra cases add other geographies
-//! (`x-*`: islands, pangea, earth) and crowded maps (`c-*`: the type count at the epoch maximum and
-//! above the pool, where `computeClusters` takes `min(requested, pool)`).
+//! outside the epoch pool (stone and bronze only: the iron pool is the whole roster), an unknown id,
+//! duplicates and too many entries). Every value of every axis occurs with every value of every other
+//! axis, so the branches that join two axes are all entered: the epoch pool filter against the player
+//! and against the picks, the player civ against the picks, and the difficulty against the map. Of
+//! the results compared here, the map depends on the difficulty (village count of the generator,
+//! `generator.ts:678`); the spawn plan and the session start plan do not. The start reveal radius
+//! also depends on it (`main.ts:44381`, used before the first city at `:12886-12895`) and is outside
+//! this test. The extra cases add other geographies (`x-*`: islands, pangea, earth) and crowded maps
+//! (`c-*`: the type count at the epoch maximum and above the pool, where `computeClusters` takes
+//! `min(requested, pool)`).
 //!
 //! Every case is checked in this order: `genOpts` built by the session from the wizard DTO, the
 //! session map, the clusters and slots of the spawn plan, the start plan kept by the session. A
