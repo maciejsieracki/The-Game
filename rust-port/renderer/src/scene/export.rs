@@ -27,7 +27,7 @@
 
 use crate::geom::Mat4;
 
-use super::geometry::{Geo, Prim};
+use super::geometry::{FigureLod, Geo, Prim};
 use super::graph::Scene;
 use super::material::Material;
 use super::node::{MatId, NodeId, NodeKind, ROOT};
@@ -68,6 +68,8 @@ pub struct GpuMesh {
     pub uvs: Vec<f32>,
     /// Vertex colours, rgb per vertex (`color` attribute), if any.
     pub colors: Option<Vec<f32>>,
+    /// The far version of a figure mesh (`kamien-roblox-g1.ts`).
+    pub figure_lod: Option<FigureLod>,
     /// Index buffer: the stored index, or `0..n` for a non-indexed geometry.
     pub indices: Vec<u32>,
     /// `geometry.index !== null` (`drawElements` vs `drawArrays`).
@@ -211,6 +213,7 @@ impl Scene {
                     normals: mesh.normals.clone(),
                     uvs: mesh.uvs.clone(),
                     colors: wm.geo.colors().map(<[f32]>::to_vec),
+                    figure_lod: wm.geo.figure_lod().cloned(),
                     indices: mesh.index_buffer(),
                     indexed: mesh.indices.is_some(),
                     material,

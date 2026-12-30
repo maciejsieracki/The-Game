@@ -1,556 +1,1160 @@
-//! Port of `render/braz-rydwan-woly-opus5.ts` (`edb8fb56`):
-//! `buildRydwanWolyBrazOpus5` (Rydwan (woły) / Ox Chariot).
-//!
-//! The lazily created `getRW*` singletons have fixed arguments, so each maps
-//! to one geometry value.
+//! `braz-rydwan-woly-opus5.ts` (`a3e12ef35`): Rydwan (woły), the four-wheeled
+//! ox chariot with its standing driver, in the G3 avatar style
+//! ([`crate::models::units_kamien::ksztalty_g3`]).
 
-use super::kit::{add_scaled, bx, cn, cy, cy_open, stretch, v3, Y_UP};
-use crate::geom::Vec3;
-use crate::jsmath::js_cos;
-use crate::models::unit_core::consts::HEX_R;
-use crate::models::unit_core::model::{Geo, MatId, NodeId, UnitModel, ROOT};
+// Literal values of the web source, some of them close to a `std` constant.
+#![allow(clippy::approx_constant)]
+
 use std::f64::consts::PI;
 
-// ── paleta (`braz-rydwan-woly-opus5.ts:113-131`)
-const RW_WOOD: u32 = 0x7a5c3a;
-const RW_WOOD_DK: u32 = 0x4a3018;
-const RW_WICKER: u32 = 0x9a7a48;
-const RW_WICKER_DK: u32 = 0x6d5230;
-const RW_BRONZE: u32 = 0xbe8b3e;
-const RW_BRONZE_DK: u32 = 0x8a5f28;
-const RW_LEATHER: u32 = 0x6b4a28;
-const RW_LEATHER_DK: u32 = 0x4a331b;
-const RW_SKIN: u32 = 0xad7a4c;
-const RW_SKIN_DK: u32 = 0x7a5636;
-const RW_KAUNAKES: u32 = 0xd0c090;
-const RW_KAUNAKES_DK: u32 = 0xab8f62;
-const RW_EYE: u32 = 0x140f0a;
-const RW_OX_BODY: u32 = 0x8a7458;
-const RW_OX_DK: u32 = 0x5a4a38;
-const RW_OX_HORN: u32 = 0xd6cbad;
-const RW_OX_MUZZLE: u32 = 0x4a3a2c;
+use crate::geom::Vec3;
+use crate::jsmath::{js_cos, js_sin};
+use crate::models::unit_core::model::{NodeId, UnitModel};
+use crate::models::units_kamien::ksztalty_g3::{
+    arm, bx, cyl, elbow_ik, ell_n, ell_seg, face, fist, leg, lo, loft, on_torso, plate, rbox,
+    rbox_n, row, shaved_dome, sweep, torso, torus, tube3, tuft, FaceSpec, G3Model, LoftOpts, Sweep,
+    Tint, Torso, P3,
+};
+use crate::models::units_kamien::three::{add_s, fixed, js_pow, v, yxz};
 
-// ── wymiary wiodące (`:135-182`)
-const RW_WHEEL_R: f64 = 0.062 * HEX_R;
-const RW_TYRE_R: f64 = RW_WHEEL_R + 0.005 * HEX_R;
-const RW_WHEEL_X: f64 = 0.150 * HEX_R;
-const RW_AXLE_ZF: f64 = 0.100 * HEX_R;
-const RW_AXLE_ZR: f64 = -0.140 * HEX_R;
-const RW_FLOOR_ZC: f64 = -0.020 * HEX_R;
-const RW_FLOOR_LEN: f64 = 0.320 * HEX_R;
-const RW_FLOOR_WID: f64 = 0.260 * HEX_R;
-const RW_FLOOR_FZ: f64 = RW_FLOOR_ZC + RW_FLOOR_LEN * 0.5;
-const RW_FLOOR_RZ: f64 = RW_FLOOR_ZC - RW_FLOOR_LEN * 0.5;
-const RW_FRONT_TOP: f64 = 0.260 * HEX_R;
-const RW_TORSO_W: f64 = 0.170 * HEX_R;
-const RW_TORSO_H: f64 = 0.195 * HEX_R;
-const RW_TORSO_D: f64 = 0.095 * HEX_R;
-const RW_NECK_H: f64 = 0.026 * HEX_R;
-const RW_HEAD_S: f64 = 0.118 * HEX_R;
-const RW_DRIVER_Z: f64 = 0.010 * HEX_R;
-const RW_OX_LEG_L: f64 = 0.178 * HEX_R;
-const RW_OX_TORSO_H: f64 = 0.135 * HEX_R;
-const RW_OX_TORSO_W: f64 = 0.108 * HEX_R;
-const RW_OX_TORSO_LEN: f64 = 0.192 * HEX_R;
-const RW_OX_CTR_Y: f64 = RW_OX_LEG_L + RW_OX_TORSO_H * 0.5;
-const RW_OX_X: f64 = 0.098 * HEX_R;
-const RW_OX_Z: f64 = 0.360 * HEX_R;
-const RW_OX_HALF_LEN: f64 = RW_OX_TORSO_LEN * 0.5;
-const RW_YOKE_Y: f64 = RW_OX_CTR_Y + RW_OX_TORSO_H * 0.5 + 0.030 * HEX_R;
-const RW_YOKE_Z: f64 = RW_OX_Z - RW_OX_HALF_LEN * 0.55;
+const RW_WOOD: u32 = 0x8a5e34;
+const RW_WOOD_LT: u32 = 0xab7c46;
+const RW_WOOD_DK: u32 = 0x52331a;
+const RW_WICKER: u32 = 0xcba261;
+const RW_WICKER_DK: u32 = 0x9a763f;
+const RW_BRONZE: u32 = 0xd0953f;
+const RW_BRONZE_DK: u32 = 0x99682a;
+const RW_LEATHER: u32 = 0x76502a;
+const RW_LEATHER_DK: u32 = 0x44291a;
+const RW_SKIN: u32 = 0xc88c58;
+const RW_SKIN_DK: u32 = 0x9c6638;
+const RW_STUBBLE: u32 = 0xa87247;
+const RW_KAUNAKES: u32 = 0xe6dab4;
+const RW_KAUNAKES_DK: u32 = 0xbfa470;
+const RW_BROW: u32 = 0x1e130b;
+const RW_EYE: u32 = 0x15100b;
+const RW_HORN: u32 = 0xf0e5c6;
+const RW_HORN_DK: u32 = 0x6d5a3e;
+const RW_HOOF: u32 = 0x2f241b;
 
-/// Dimensions that depend on `Math.cos` (`RW_AXLE_Y` and everything above
-/// the floor), computed once per build with V8's `cos`.
+/// Coat of an ox.
 #[derive(Clone, Copy)]
-struct Dims {
-    axle_y: f64,
-    floor_y: f64,
-    torso_bot: f64,
-    torso_top: f64,
-    head_ctr: f64,
-    shld_x: f64,
-    shld_y: f64,
+struct OxCoat {
+    body: u32,
+    belly: u32,
+    dk: u32,
+    muzzle: u32,
+    inner: u32,
 }
 
-impl Dims {
-    fn new() -> Self {
-        let axle_y = RW_TYRE_R * js_cos(PI / 10.0);
-        let floor_y = axle_y + 0.036 * HEX_R;
-        let torso_bot = floor_y + 0.240 * HEX_R;
-        let torso_top = torso_bot + RW_TORSO_H;
-        let head_ctr = torso_top + RW_NECK_H + RW_HEAD_S * 0.5;
-        Self {
-            axle_y,
-            floor_y,
-            torso_bot,
-            torso_top,
-            head_ctr,
-            shld_x: RW_TORSO_W * 0.5 + 0.028 * HEX_R,
-            shld_y: torso_top - 0.022 * HEX_R,
-        }
-    }
-}
+const OX_LEFT: OxCoat = OxCoat {
+    body: 0x97603a,
+    belly: 0xba8a5c,
+    dk: 0x633b21,
+    muzzle: 0xdcbf9a,
+    inner: 0xc98d78,
+};
+const OX_RIGHT: OxCoat = OxCoat {
+    body: 0xc3a477,
+    belly: 0xdfc9a2,
+    dk: 0x8d6f49,
+    muzzle: 0xeddcbc,
+    inner: 0xc98d78,
+};
 
-// ── geometrie-singletony (`:233-275`)
-fn g_unit() -> Geo {
-    bx(1.0, 1.0, 1.0)
-}
-fn g_wheel() -> Geo {
-    cy(RW_WHEEL_R, RW_WHEEL_R, 0.026 * HEX_R, 10)
-}
-fn g_tyre() -> Geo {
-    cy_open(RW_TYRE_R, RW_TYRE_R, 0.030 * HEX_R, 10)
-}
-fn g_nave() -> Geo {
-    cy(0.016 * HEX_R, 0.020 * HEX_R, 0.028 * HEX_R, 6)
-}
-fn g_nave_ring() -> Geo {
-    cy_open(0.022 * HEX_R, 0.022 * HEX_R, 0.010 * HEX_R, 6)
-}
-fn g_seam() -> Geo {
-    bx(0.007 * HEX_R, 0.100 * HEX_R, 0.009 * HEX_R)
-}
-fn g_axle() -> Geo {
-    cy(0.011 * HEX_R, 0.011 * HEX_R, 0.330 * HEX_R, 6)
-}
-fn g_floor() -> Geo {
-    bx(RW_FLOOR_WID, 0.018 * HEX_R, RW_FLOOR_LEN)
-}
-fn g_side_rail() -> Geo {
-    bx(0.018 * HEX_R, 0.030 * HEX_R, RW_FLOOR_LEN)
-}
-fn g_rear_wall() -> Geo {
-    bx(RW_FLOOR_WID, 0.100 * HEX_R, 0.018 * HEX_R)
-}
-fn g_front_pan(d: &Dims) -> Geo {
-    bx(RW_FLOOR_WID * 0.94, RW_FRONT_TOP - d.floor_y, 0.020 * HEX_R)
-}
-fn g_front_cap() -> Geo {
-    bx(RW_FLOOR_WID, 0.018 * HEX_R, 0.028 * HEX_R)
-}
-fn g_front_wng(d: &Dims) -> Geo {
-    bx(
-        0.020 * HEX_R,
-        (RW_FRONT_TOP - d.floor_y) * 0.78,
-        0.130 * HEX_R,
-    )
-}
-fn g_lath() -> Geo {
-    bx(RW_FLOOR_WID * 0.88, 0.014 * HEX_R, 0.012 * HEX_R)
-}
-fn g_quiver() -> Geo {
-    bx(0.050 * HEX_R, 0.150 * HEX_R, 0.044 * HEX_R)
-}
-fn g_q_rim() -> Geo {
-    bx(0.058 * HEX_R, 0.016 * HEX_R, 0.052 * HEX_R)
-}
-fn g_q_strap() -> Geo {
-    bx(0.070 * HEX_R, 0.018 * HEX_R, 0.010 * HEX_R)
-}
-fn g_jav_shaft() -> Geo {
-    cy(0.008 * HEX_R, 0.008 * HEX_R, 0.150 * HEX_R, 5)
-}
-fn g_jav_tip() -> Geo {
-    cn(0.013 * HEX_R, 0.042 * HEX_R, 4)
-}
-fn g_yoke_bar() -> Geo {
-    bx(2.0 * RW_OX_X + 0.070 * HEX_R, 0.024 * HEX_R, 0.026 * HEX_R)
-}
-fn g_yoke_fit() -> Geo {
-    cy_open(0.020 * HEX_R, 0.020 * HEX_R, 0.034 * HEX_R, 6)
-}
-fn g_lashing() -> Geo {
-    cy_open(0.022 * HEX_R, 0.022 * HEX_R, 0.018 * HEX_R, 6)
-}
-fn g_mast() -> Geo {
-    bx(0.013 * HEX_R, 0.340 * HEX_R, 0.013 * HEX_R)
-}
-fn g_mast_bar() -> Geo {
-    bx(0.010 * HEX_R, 0.010 * HEX_R, 0.086 * HEX_R)
-}
-fn g_banner() -> Geo {
-    bx(0.008 * HEX_R, 0.058 * HEX_R, 0.078 * HEX_R)
-}
-fn g_torso() -> Geo {
-    bx(RW_TORSO_W, RW_TORSO_H, RW_TORSO_D)
-}
-fn g_neck() -> Geo {
-    bx(0.044 * HEX_R, RW_NECK_H * 1.6, 0.044 * HEX_R)
-}
-fn g_head() -> Geo {
-    bx(RW_HEAD_S, RW_HEAD_S, RW_HEAD_S)
-}
-fn g_jaw() -> Geo {
-    bx(0.080 * HEX_R, 0.032 * HEX_R, 0.036 * HEX_R)
-}
-fn g_eye() -> Geo {
-    bx(0.018 * HEX_R, 0.010 * HEX_R, 0.008 * HEX_R)
-}
-fn g_kaun_a() -> Geo {
-    bx(RW_TORSO_W * 1.10, 0.060 * HEX_R, RW_TORSO_D * 1.15)
-}
-fn g_kaun_b() -> Geo {
-    bx(RW_TORSO_W * 1.02, 0.058 * HEX_R, RW_TORSO_D * 1.08)
-}
-fn g_fist() -> Geo {
-    bx(0.044 * HEX_R, 0.044 * HEX_R, 0.046 * HEX_R)
-}
-fn g_ox_torso() -> Geo {
-    bx(RW_OX_TORSO_W, RW_OX_TORSO_H, RW_OX_TORSO_LEN)
-}
-fn g_ox_skull() -> Geo {
-    bx(0.065 * HEX_R, 0.065 * HEX_R, 0.078 * HEX_R)
-}
-fn g_ox_muzzle() -> Geo {
-    bx(0.055 * HEX_R, 0.045 * HEX_R, 0.043 * HEX_R)
-}
-fn g_ox_ear() -> Geo {
-    bx(0.013 * HEX_R, 0.025 * HEX_R, 0.050 * HEX_R)
-}
-fn g_ox_horn() -> Geo {
-    cn(0.018 * HEX_R, 0.070 * HEX_R, 5)
-}
-fn g_ox_hoof() -> Geo {
-    bx(0.044 * HEX_R, 0.028 * HEX_R, 0.048 * HEX_R)
-}
-fn g_nose_ring() -> Geo {
-    cy_open(0.010 * HEX_R, 0.010 * HEX_R, 0.008 * HEX_R, 6)
-}
+// dimensions (author units; 1 = 0.30 * HEX_R)
+const WHEEL_R: f64 = 0.265;
+const WHEEL_X: f64 = 0.53;
+const AXLE_Z: [f64; 2] = [-0.64, -0.09];
+const FLOOR_TOP: f64 = 0.39;
+const OX_X: f64 = 0.37;
+const YOKE_Z: f64 = 1.13;
+const YOKE_Y: f64 = 1.0;
+const DRIVER_S: f64 = 0.86;
+const DRIVER_Z: f64 = -0.34;
 
-/// `rwStretch(parent, mtl, A, B, w, d)` (`:281-295`).
-#[allow(clippy::too_many_arguments)]
-fn rw_stretch(
-    m: &mut UnitModel,
-    parent: NodeId,
-    mtl: MatId,
-    a: Vec3,
-    b: Vec3,
-    w: f64,
-    d: Option<f64>,
-) {
-    stretch(m, parent, g_unit(), mtl, a, b, w, d);
-}
-
-/// `rwWheel` (`:302-334`).
-#[allow(clippy::too_many_arguments)]
-fn rw_wheel(
-    m: &mut UnitModel,
-    g: NodeId,
-    d: &Dims,
-    sx: f64,
-    z: f64,
-    m_wood: MatId,
-    m_seam: MatId,
-    m_tyre: MatId,
-    m_bronze: MatId,
-) {
-    let x = sx * RW_WHEEL_X;
-    m.add_mesh(g, g_wheel(), m_wood)
-        .rot_z(PI / 2.0)
-        .set_pos(x, d.axle_y, z);
-    m.add_mesh(g, g_tyre(), m_tyre)
-        .rot_z(PI / 2.0)
-        .set_pos(x, d.axle_y, z);
-    for dz in [-0.026, 0.026] {
-        m.add_mesh(g, g_seam(), m_seam)
-            .set_pos(x + sx * 0.015 * HEX_R, d.axle_y, z + dz * HEX_R);
-    }
-    m.add_mesh(g, g_nave(), m_wood)
-        .rot_z(-sx * PI / 2.0)
-        .set_pos(x + sx * 0.025 * HEX_R, d.axle_y, z);
-    m.add_mesh(g, g_nave_ring(), m_bronze)
-        .rot_z(PI / 2.0)
-        .set_pos(x + sx * 0.016 * HEX_R, d.axle_y, z);
-}
-
-/// `rwOx` (`:342-392`): returns the nose-ring point.
-#[allow(clippy::too_many_arguments)]
-fn rw_ox(
-    m: &mut UnitModel,
-    g: NodeId,
-    sx: f64,
-    m_body: MatId,
-    m_dk: MatId,
-    m_horn: MatId,
-    m_muzzle: MatId,
-    m_bronze: MatId,
-) -> Vec3 {
-    let x = sx * RW_OX_X;
-    m.add_mesh(g, g_ox_torso(), m_body)
-        .set_pos(x, RW_OX_CTR_Y, RW_OX_Z);
-    let leg_top_y = RW_OX_CTR_Y - RW_OX_TORSO_H * 0.5;
-    for lz in [
-        RW_OX_Z + RW_OX_HALF_LEN * 0.62,
-        RW_OX_Z - RW_OX_HALF_LEN * 0.62,
-    ] {
-        for lx in [-0.036, 0.036] {
-            rw_stretch(
-                m,
-                g,
-                m_body,
-                v3(x + lx * HEX_R, leg_top_y, lz),
-                v3(x + lx * HEX_R, 0.015 * HEX_R, lz),
-                0.036 * HEX_R,
-                Some(0.040 * HEX_R),
-            );
-            m.add_mesh(g, g_ox_hoof(), m_dk)
-                .set_pos(x + lx * HEX_R, 0.014 * HEX_R, lz);
-        }
-    }
-    let neck_a = v3(
-        x,
-        RW_OX_CTR_Y + RW_OX_TORSO_H * 0.30,
-        RW_OX_Z + RW_OX_HALF_LEN,
+/// A solid three-plank wheel with rim, hub and bronze ring.
+fn wheel(m: &mut G3Model, x: f64, z: f64, spin: f64) {
+    let side = if x > 0.0 { 1.0 } else { -1.0 };
+    let body = m.body;
+    let g = m.group(body, [x, WHEEL_R, z], 0.0, spin, 0.0);
+    let r = WHEEL_R;
+    m.add_r(
+        g,
+        cyl(r - 0.035, r - 0.035, 0.075, 20, false),
+        RW_WOOD_LT,
+        [0.0; 3],
+        [0.0, 0.0, PI / 2.0],
     );
-    let neck_b = v3(x, RW_YOKE_Y - 0.007 * HEX_R, RW_YOKE_Z);
-    rw_stretch(m, g, m_body, neck_a, neck_b, 0.056 * HEX_R, None);
-    let head_c = neck_b.plus(v3(0.0, -0.021 * HEX_R, 0.060 * HEX_R));
-    m.add_mesh(g, g_ox_skull(), m_body).set_pos_v(head_c);
-    m.add_mesh(g, g_ox_muzzle(), m_muzzle)
-        .set_pos_v(head_c.plus(v3(0.0, -0.012 * HEX_R, 0.054 * HEX_R)));
-    let nose_p = head_c.plus(v3(0.0, -0.019 * HEX_R, 0.074 * HEX_R));
-    m.add_mesh(g, g_nose_ring(), m_bronze)
-        .rot_x(PI / 2.0)
-        .set_pos_v(nose_p);
+    // the rim (tanned hide)
+    m.add_r(
+        g,
+        torus(r - 0.038, 0.038, 4, 20),
+        RW_LEATHER_DK,
+        [0.0; 3],
+        [0.0, PI / 2.0, 0.0],
+    );
+    // the joints of the three planks (both faces)
     for s in [-1.0, 1.0] {
-        m.add_mesh(g, g_ox_horn(), m_horn)
-            .rot_z(s * 0.62)
-            .rot_x(-0.30)
-            .set_pos_v(head_c.plus(v3(s * 0.034 * HEX_R, 0.036 * HEX_R, -0.012 * HEX_R)));
-        m.add_mesh(g, g_ox_ear(), m_dk)
-            .rot_z(s * 1.30)
-            .set_pos_v(head_c.plus(v3(s * 0.038 * HEX_R, 0.007 * HEX_R, -0.017 * HEX_R)));
+        for y in [-0.075, 0.075] {
+            let len = fixed(2.0 * ((r - 0.05) * (r - 0.05) - y * y).sqrt(), 3);
+            m.add(g, bx(0.012, 0.013, len), RW_WOOD_DK, [s * 0.037, y, 0.0]);
+        }
     }
-    let tail_a = v3(
-        x,
-        RW_OX_CTR_Y + RW_OX_TORSO_H * 0.30,
-        RW_OX_Z - RW_OX_HALF_LEN,
+    // battens with bronze rivets (outer face)
+    for zz in [-0.115, 0.115] {
+        m.add(
+            g,
+            rbox_n(0.024, 0.25, 0.045, 0.011, 2),
+            RW_WOOD,
+            [side * 0.043, 0.0, zz],
+        );
+        for y in [-0.095, 0.095] {
+            m.add(
+                g,
+                ell_n(0.014, 0.014, 0.014, 5, 3),
+                Tint::Metal(RW_BRONZE_DK),
+                [side * 0.058, y, zz],
+            );
+        }
+    }
+    m.add_r(
+        g,
+        cyl(0.072, 0.072, 0.15, 12, false),
+        RW_WOOD,
+        [side * 0.006, 0.0, 0.0],
+        [0.0, 0.0, PI / 2.0],
     );
-    let tail_b = tail_a.plus(v3(0.0, -0.100 * HEX_R, -0.028 * HEX_R));
-    rw_stretch(m, g, m_dk, tail_a, tail_b, 0.019 * HEX_R, None);
-    nose_p
+    m.add_r(
+        g,
+        torus(0.058, 0.017, 4, 14),
+        Tint::Metal(RW_BRONZE),
+        [side * 0.078, 0.0, 0.0],
+        [0.0, PI / 2.0, 0.0],
+    );
+    m.add(
+        g,
+        ell_n(0.03, 0.04, 0.04, 10, 6),
+        Tint::Metal(RW_BRONZE),
+        [side * 0.09, 0.0, 0.0],
+    );
+    m.add_r(
+        g,
+        rbox_n(0.022, 0.1, 0.024, 0.008, 2),
+        RW_WOOD_DK,
+        [side * 0.105, 0.0, 0.0],
+        [0.5, 0.0, 0.0],
+    );
 }
 
-/// `buildRydwanWolyBrazOpus5(ownerColor)` (`braz-rydwan-woly-opus5.ts:398-597`).
+/// A wickerwork wall: stakes and interwoven withies.
+fn wicker(m: &mut G3Model, stakes: &[Vec3], normal: Vec3, heights: &[f64], rows: u32) {
+    let n = stakes.len();
+    let body = m.body;
+    for (i, p) in stakes.iter().enumerate() {
+        m.rod(
+            body,
+            *p,
+            v(p.x, heights[i] + 0.035, p.z),
+            0.024,
+            0.02,
+            RW_WICKER_DK,
+            6,
+        );
+        m.add(
+            body,
+            ell_n(0.027, 0.022, 0.027, 6, 4),
+            RW_WOOD,
+            [p.x, heights[i] + 0.04, p.z],
+        );
+    }
+    for r in 0..rows {
+        let k = (f64::from(r) + 0.6) / f64::from(rows);
+        let pts: Vec<P3> = stakes
+            .iter()
+            .enumerate()
+            .map(|(i, p)| {
+                let sgn = if !(i + r as usize).is_multiple_of(2) {
+                    1.0
+                } else {
+                    -1.0
+                };
+                let y = p.y + (heights[i] - p.y) * k * 0.97;
+                [
+                    fixed(p.x + normal.x * sgn * 0.024, 3),
+                    fixed(y, 3),
+                    fixed(p.z + normal.z * sgn * 0.024, 3),
+                ]
+            })
+            .collect();
+        let tint = if r % 2 != 0 { RW_WICKER } else { 0xbd9353 };
+        m.add(
+            body,
+            sweep(
+                &pts,
+                &Sweep::w(0.033)
+                    .t(0.014)
+                    .seg((n - 1) * 2)
+                    .rad(4)
+                    .nrm([normal.x, 0.0, normal.z]),
+            ),
+            tint,
+            [0.0; 3],
+        );
+    }
+    // the rim
+    let rim: Vec<P3> = stakes
+        .iter()
+        .enumerate()
+        .map(|(i, p)| [p.x, fixed(heights[i] + 0.012, 3), p.z])
+        .collect();
+    m.add(
+        body,
+        sweep(&rim, &Sweep::w(0.036).t(0.036).seg((n - 1) * 3).rad(6)),
+        RW_LEATHER,
+        [0.0; 3],
+    );
+}
+
+/// A javelin: shaft, leaf-shaped bronze head, wrapping.
+fn javelin(m: &mut G3Model, bottom: Vec3, top: Vec3) {
+    let dir = top.minus(bottom).normalize();
+    let body = m.body;
+    m.rod(body, bottom, top, 0.022, 0.019, RW_WOOD_LT, 7);
+    m.aim(
+        body,
+        plate(
+            &[
+                (-0.018, 0.0),
+                (0.018, 0.0),
+                (0.055, 0.07),
+                (0.0, 0.22),
+                (-0.055, 0.07),
+            ],
+            0.022,
+            0.006,
+        ),
+        Tint::Metal(RW_BRONZE),
+        top,
+        dir,
+        0.0,
+    );
+    m.aim(
+        body,
+        cyl(0.028, 0.028, 0.06, 8, false),
+        RW_LEATHER_DK,
+        add_s(top, dir, -0.02),
+        dir,
+        0.0,
+    );
+    m.aim(
+        body,
+        cyl(0.026, 0.026, 0.035, 8, false),
+        RW_LEATHER,
+        add_s(bottom, dir, 0.03),
+        dir,
+        0.0,
+    );
+}
+
+/// A quiver with 3 spare javelins outside the left side at the front corner.
+fn quiver(m: &mut G3Model) {
+    let qb = v(0.545, 0.575, -0.005);
+    let qt = v(0.565, 1.035, 0.005);
+    let qdir = qt.minus(qb).normalize();
+    let body = m.body;
+    m.rod(body, qb, qt, 0.064, 0.08, RW_LEATHER, 12);
+    for k in [0.04, 0.5, 0.97] {
+        m.aim(
+            body,
+            cyl(0.086, 0.086, 0.045, 12, true),
+            RW_LEATHER_DK,
+            qb.lerp(qt, k),
+            qdir,
+            0.0,
+        );
+    }
+    for y in [0.69, 0.84] {
+        m.add(
+            body,
+            rbox_n(0.075, 0.028, 0.05, 0.01, 2),
+            RW_LEATHER_DK,
+            [0.454, y, 0.0],
+        );
+    }
+    for (dx, dz, l) in [
+        (-0.035, 0.015, 0.5),
+        (0.02, -0.01, 0.6),
+        (0.035, 0.035, 0.43),
+    ] {
+        let base = qt.plus(v(dx, 0.0, dz));
+        javelin(m, add_s(base, qdir, -0.2), add_s(base, qdir, l));
+    }
+}
+
+/// A draught ox: stocky, short legs, lowered head, short horns.
+#[allow(clippy::too_many_lines)]
+fn ox(m: &mut G3Model, x: f64, coat: OxCoat, tail_side: f64) {
+    let body = m.body;
+    let o = m.group(body, [x, 0.0, 0.0], 0.0, 0.0, 0.0);
+    // trunk, withers, belly, rump
+    m.add(
+        o,
+        rbox_n(0.45, 0.48, 0.8, 0.21, 4),
+        coat.body,
+        [0.0, 0.66, 0.68],
+    );
+    m.add(
+        o,
+        ell_seg(0.2, 0.17, 0.22, None, None),
+        coat.body,
+        [0.0, 0.85, 0.9],
+    );
+    m.add(
+        o,
+        ell_seg(0.205, 0.15, 0.32, None, None),
+        coat.belly,
+        [0.0, 0.55, 0.66],
+    );
+    m.add(
+        o,
+        ell_n(0.16, 0.14, 0.13, 10, 6),
+        coat.body,
+        [0.0, 0.77, 0.36],
+    );
+    // legs and hooves
+    for (lx, lz, step) in [
+        (-0.13, 0.91, 0.06),
+        (0.13, 0.91, -0.02),
+        (-0.13, 0.44, -0.04),
+        (0.13, 0.44, 0.05),
+    ] {
+        m.add(
+            o,
+            tube3(
+                v(lx, 0.62, lz),
+                v(
+                    lx * 1.04,
+                    0.31,
+                    lz + step * 0.4 + if lz < 0.6 { -0.035 } else { 0.01 },
+                ),
+                v(lx * 1.06, 0.08, lz + step),
+                &[0.125, 0.092, 0.064, 0.058, 0.055],
+                8,
+            ),
+            coat.body,
+            [0.0; 3],
+        );
+        m.add(
+            o,
+            rbox_n(0.14, 0.11, 0.155, 0.045, 2),
+            RW_HOOF,
+            [lx * 1.06, 0.055, lz + step + 0.012],
+        );
+        m.add(
+            o,
+            bx(0.012, 0.07, 0.02),
+            0x120d09,
+            [lx * 1.06, 0.045, lz + step + 0.09],
+        );
+    }
+    // tail with a tuft
+    m.add(
+        o,
+        sweep(
+            &[
+                [0.0, 0.84, 0.3],
+                [tail_side * 0.06, 0.7, 0.215],
+                [tail_side * 0.09, 0.45, 0.22],
+                [tail_side * 0.1, 0.33, 0.23],
+            ],
+            &Sweep::w(0.033).seg(10).rad(6).taper(&[1.2, 0.9, 0.7, 0.6]),
+        ),
+        coat.body,
+        [0.0; 3],
+    );
+    m.add(
+        o,
+        ell_n(0.052, 0.1, 0.052, 8, 6),
+        coat.dk,
+        [tail_side * 0.1, 0.27, 0.23],
+    );
+    // neck (lowered) and dewlap
+    m.add(
+        o,
+        sweep(
+            &[[0.0, 0.76, 0.94], [0.0, 0.755, 1.14], [0.0, 0.72, 1.32]],
+            &Sweep::w(0.165)
+                .t(0.175)
+                .seg(6)
+                .rad(12)
+                .taper(&[1.1, 0.98, 0.9]),
+        ),
+        coat.body,
+        [0.0; 3],
+    );
+    m.add(
+        o,
+        sweep(
+            &[[0.0, 0.62, 0.98], [0.0, 0.55, 1.15], [0.0, 0.6, 1.31]],
+            &Sweep::w(0.04)
+                .t(0.1)
+                .seg(8)
+                .rad(8)
+                .nrm([0.0, 1.0, 0.0])
+                .taper(&[0.8, 1.0, 0.5]),
+        ),
+        coat.belly,
+        [0.0; 3],
+    );
+    // head
+    let h = m.group(o, [0.0, 0.72, 1.39], 0.0, 0.3, 0.0);
+    m.add(h, rbox_n(0.33, 0.31, 0.27, 0.115, 4), coat.body, [0.0; 3]);
+    m.add(
+        h,
+        rbox_n(0.255, 0.18, 0.2, 0.08, 3),
+        coat.muzzle,
+        [0.0, -0.115, 0.14],
+    );
+    for s in [-1.0, 1.0] {
+        m.add_r(
+            h,
+            ell_n(0.03, 0.022, 0.012, 8, 5),
+            coat.dk,
+            [s * 0.065, -0.085, 0.24],
+            [-0.2, 0.0, 0.0],
+        );
+        // eyes with glint and lid
+        m.cluster(
+            h,
+            &[
+                (ell_n(0.048, 0.052, 0.018, 8, 4), 0xfbf6ea, [0.0; 3]),
+                (
+                    ell_n(0.03, 0.036, 0.012, 7, 4),
+                    RW_EYE,
+                    [-s * 0.003, -0.005, 0.015],
+                ),
+                (
+                    ell_n(0.01, 0.012, 0.006, 6, 4),
+                    0xffffff,
+                    [-s * 0.003 + 0.012, 0.012, 0.026],
+                ),
+            ],
+            [s * 0.095, 0.035, 0.131],
+        );
+        m.add(
+            h,
+            sweep(
+                &[
+                    [s * 0.038, 0.074, 0.14],
+                    [s * 0.095, 0.1, 0.153],
+                    [s * 0.15, 0.074, 0.13],
+                ],
+                &Sweep::w(0.017).t(0.015).seg(6).rad(5).nrm([0.0, 0.0, 1.0]),
+            ),
+            coat.dk,
+            [0.0; 3],
+        );
+        // ears
+        m.add_r(
+            h,
+            ell_n(0.115, 0.055, 0.032, 8, 5),
+            coat.body,
+            [s * 0.245, 0.03, -0.045],
+            [0.0, s * 0.25, s * -0.22],
+        );
+        m.add_r(
+            h,
+            ell_n(0.078, 0.032, 0.014, 8, 5),
+            coat.inner,
+            [s * 0.253, 0.028, -0.014],
+            [0.0, s * 0.25, s * -0.22],
+        );
+        // horns
+        m.add(
+            h,
+            sweep(
+                &[
+                    [s * 0.09, 0.13, -0.02],
+                    [s * 0.21, 0.19, -0.02],
+                    [s * 0.26, 0.29, 0.03],
+                    [s * 0.235, 0.36, 0.1],
+                ],
+                &Sweep::w(0.05).seg(8).rad(7).taper(&[1.1, 0.92, 0.66, 0.16]),
+            ),
+            RW_HORN,
+            [0.0; 3],
+        );
+        m.add_r(
+            h,
+            ell_n(0.014, 0.022, 0.014, 6, 4),
+            RW_HORN_DK,
+            [s * 0.234, 0.362, 0.103],
+            [0.7, 0.0, 0.0],
+        );
+    }
+    // forelock and halter
+    for i in -1i32..=1 {
+        let i = f64::from(i);
+        m.add_r(
+            h,
+            tuft(0.11, 0.038, 0.55),
+            coat.dk,
+            [i * 0.045, 0.175, 0.105],
+            [-0.35, 0.0, i * 0.3],
+        );
+    }
+    m.add_r(
+        h,
+        loft(
+            &[row(-0.022, 0.136, 0.108), row(0.022, 0.136, 0.108)],
+            LoftOpts {
+                t: 0.016,
+                ..lo(16, 3.4)
+            },
+        ),
+        RW_LEATHER,
+        [0.0, -0.105, 0.14],
+        [PI / 2.0 - 0.35, 0.0, 0.0],
+    );
+    for s in [-1.0, 1.0] {
+        m.add(
+            h,
+            sweep(
+                &[
+                    [s * 0.135, -0.09, 0.14],
+                    [s * 0.172, 0.02, 0.04],
+                    [s * 0.165, 0.11, -0.07],
+                ],
+                &Sweep::w(0.016).t(0.01).seg(6).rad(5).nrm([s, 0.0, 0.0]),
+            ),
+            RW_LEATHER,
+            [0.0; 3],
+        );
+    }
+    // a blanket in the owner colour with fringes
+    m.add_r(
+        o,
+        loft(
+            &[row(-0.17, 0.234, 0.246), row(0.17, 0.234, 0.246)],
+            LoftOpts {
+                t: 0.03,
+                ..lo(24, 3.6)
+            },
+        ),
+        Tint::Owner,
+        [0.0, 0.665, 0.62],
+        [PI / 2.0, 0.0, 0.0],
+    );
+    for z in [0.47, 0.77] {
+        m.add_r(
+            o,
+            loft(
+                &[row(-0.02, 0.24, 0.252), row(0.02, 0.24, 0.252)],
+                LoftOpts {
+                    t: 0.02,
+                    ..lo(18, 3.6)
+                },
+            ),
+            Tint::OwnerDk,
+            [0.0, 0.665, z],
+            [PI / 2.0, 0.0, 0.0],
+        );
+    }
+    for s in [-1.0, 1.0] {
+        for i in 0..6 {
+            m.add(
+                o,
+                rbox(0.014, 0.07, 0.022, 0.006),
+                RW_KAUNAKES,
+                [s * 0.236, 0.555 - 0.02, 0.49 + f64::from(i) * 0.052],
+            );
+        }
+    }
+    // yoke collar (a bow under the neck)
+    m.add(
+        o,
+        sweep(
+            &[
+                [-0.19, YOKE_Y, YOKE_Z],
+                [-0.19, 0.76, YOKE_Z],
+                [-0.11, 0.56, YOKE_Z],
+                [0.0, 0.52, YOKE_Z],
+                [0.11, 0.56, YOKE_Z],
+                [0.19, 0.76, YOKE_Z],
+                [0.19, YOKE_Y, YOKE_Z],
+            ],
+            &Sweep::w(0.03).seg(16).rad(6),
+        ),
+        RW_WOOD,
+        [0.0; 3],
+    );
+    for s in [-1.0, 1.0] {
+        m.add(
+            o,
+            ell_n(0.034, 0.03, 0.034, 8, 5),
+            Tint::Metal(RW_BRONZE),
+            [s * 0.19, YOKE_Y + 0.055, YOKE_Z],
+        );
+    }
+}
+
+/// The driver standing in the body: reins in the left hand, a javelin in the
+/// right one. Returns the rein point.
+#[allow(clippy::too_many_lines)]
+fn driver(m: &mut G3Model) -> Vec3 {
+    let body = m.body;
+    let d = m.group(body, [0.0, FLOOR_TOP, DRIVER_Z], 0.0, 0.0, 0.0);
+    m.model.node(d).set_scale_scalar(DRIVER_S);
+    let (skin, skin_dk) = (RW_SKIN, RW_SKIN_DK);
+    // legs apart, bare feet on the boards, ankle straps
+    for (s, fz) in [(1.0, 0.1), (-1.0, -0.1)] {
+        leg(
+            m,
+            d,
+            [s * 0.14, 0.86, 0.0],
+            [s * 0.19, 0.5, fz * 0.8],
+            [s * 0.23, 0.13, fz],
+            s * 0.3,
+            skin,
+            skin_dk,
+            false,
+        );
+        m.add_r(
+            d,
+            torus(0.092, 0.018, 4, 14),
+            RW_LEATHER,
+            [s * 0.22, 0.21, fz * 0.95],
+            [PI / 2.0, 0.0, 0.0],
+        );
+    }
+    let t: Torso = [
+        [0.8, 0.265, 0.17],
+        [0.94, 0.27, 0.178],
+        [1.1, 0.305, 0.19],
+        [1.25, 0.335, 0.19],
+        [1.34, 0.322, 0.178],
+        [1.385, 0.268, 0.148],
+    ];
+    torso(m, d, &t, skin, skin_dk, 20, false);
+    // the kaunakes: 3 rows of fleece tufts
+    m.add(
+        d,
+        rbox_n(0.5, 0.18, 0.32, 0.08, 2),
+        RW_KAUNAKES_DK,
+        [0.0, 0.85, 0.0],
+    );
+    m.add(
+        d,
+        loft(
+            &[
+                row(0.48, 0.345, 0.27),
+                row(0.7, 0.32, 0.245),
+                row(0.96, 0.285, 0.19),
+            ],
+            lo(24, 2.8),
+        ),
+        RW_KAUNAKES_DK,
+        [0.0; 3],
+    );
+    let on_skirt = |th: f64, y: f64| -> P3 {
+        let k2 = (y - 0.48) / 0.48;
+        let a = 0.357 - 0.06 * k2;
+        let b = 0.282 - 0.078 * k2;
+        let (s, c) = (js_sin(th), js_cos(th));
+        let k = js_pow(js_pow(s.abs(), 2.8) + js_pow(c.abs(), 2.8), -1.0 / 2.8);
+        [s * k * a, y, c * k * b]
+    };
+    for (t_, (y, n)) in (0u32..).zip([(0.625, 13u32), (0.775, 12), (0.93, 11)]) {
+        for i in 0..n {
+            let th = ((f64::from(i) + f64::from(t_ % 2) * 0.5) / f64::from(n)) * PI * 2.0;
+            let tint = if t_ % 2 != 0 {
+                RW_KAUNAKES_DK
+            } else {
+                RW_KAUNAKES
+            };
+            let mesh = m.add(d, tuft(0.2, 0.088, 0.45), tint, on_skirt(th, y));
+            let spin = i32::try_from((i * 7) % 5).unwrap_or(0) - 2;
+            m.model
+                .node(mesh)
+                .set_rotation(yxz(-0.18, th, f64::from(spin) * 0.04));
+        }
+    }
+    // the owner belt with a knot and ends at the back
+    m.add(
+        d,
+        loft(
+            &[
+                row(0.915, 0.318, 0.225),
+                row(0.965, 0.32, 0.228),
+                row(1.02, 0.292, 0.205),
+            ],
+            lo(24, 3.0),
+        ),
+        Tint::Owner,
+        [0.0; 3],
+    );
+    m.add(
+        d,
+        rbox(0.11, 0.09, 0.055, 0.025),
+        Tint::Owner,
+        [0.04, 0.965, -0.235],
+    );
+    for s in [-1.0, 1.0] {
+        m.add(
+            d,
+            sweep(
+                &[
+                    [0.04 + s * 0.025, 0.94, -0.245],
+                    [0.04 + s * 0.07, 0.8, -0.305],
+                    [0.04 + s * 0.09, 0.66, -0.33],
+                ],
+                &Sweep::w(0.033)
+                    .t(0.013)
+                    .rad(6)
+                    .nrm([0.0, 0.0, -1.0])
+                    .taper(&[0.8, 1.0, 1.1]),
+            ),
+            Tint::Owner,
+            [0.0; 3],
+        );
+    }
+    // crossed leather straps (front and back)
+    for side in [1.0, -1.0] {
+        for s in [-1.0, 1.0] {
+            let mut pts: Vec<P3> = vec![[s * 0.215, 1.4, side * 0.07]];
+            for i in 0..=5 {
+                let k = f64::from(i) / 5.0;
+                pts.push(on_torso(
+                    &t,
+                    s * (0.2 - 0.38 * k),
+                    1.345 - 0.36 * k,
+                    side,
+                    0.03,
+                ));
+            }
+            m.add(
+                d,
+                sweep(
+                    &pts,
+                    &Sweep::w(0.026).t(0.012).seg(10).rad(4).c([0.0, 1.15, 0.0]),
+                ),
+                RW_LEATHER_DK,
+                [0.0; 3],
+            );
+        }
+    }
+    for side in [1.0, -1.0] {
+        m.add(
+            d,
+            ell_n(0.055, 0.055, 0.022, 9, 5),
+            Tint::Metal(RW_BRONZE),
+            on_torso(&t, 0.01, 1.172, side, 0.045),
+        );
+    }
+    // head: shaved, strong brows, the owner headband
+    let h = m.group(d, [0.0, 1.715, 0.01], 0.0, 0.0, 0.0);
+    m.add(h, rbox_n(0.61, 0.55, 0.55, 0.18, 5), skin, [0.0; 3]);
+    face(
+        m,
+        h,
+        &FaceSpec {
+            skin,
+            skin_dk,
+            lip: 0x9c4f38,
+            iris: 0x4a2a12,
+            line: RW_EYE,
+            brow: RW_BROW,
+            eye: 1.12,
+            brow_w: 0.022,
+            kohl: false,
+            joined: false,
+            smile: 0.006,
+        },
+        0.275,
+    );
+    shaved_dome(m, h, RW_STUBBLE, 16);
+    m.add(
+        h,
+        loft(
+            &[row(0.12, 0.322, 0.292), row(0.2, 0.317, 0.287)],
+            lo(28, 4.0),
+        ),
+        Tint::Owner,
+        [0.0; 3],
+    );
+    m.add(
+        h,
+        rbox(0.1, 0.078, 0.06, 0.025),
+        Tint::Owner,
+        [0.0, 0.158, -0.315],
+    );
+    for s in [-1.0, 1.0] {
+        m.add(
+            h,
+            sweep(
+                &[
+                    [s * 0.02, 0.152, -0.32],
+                    [s * 0.07, 0.05, -0.355],
+                    [s * 0.11, -0.12, -0.34],
+                ],
+                &Sweep::w(0.031)
+                    .t(0.01)
+                    .seg(8)
+                    .rad(6)
+                    .nrm([0.0, 0.0, -1.0])
+                    .taper(&[0.7, 1.0, 1.1]),
+            ),
+            Tint::Owner,
+            [0.0; 3],
+        );
+    }
+
+    // arms: the left holds the reins, the right raises a javelin
+    let sl = v(0.39, 1.29, 0.0);
+    let sr = v(-0.39, 1.29, 0.0);
+    let hl = v(0.27, 1.17, 0.36);
+    let el = elbow_ik(sl, hl, [0.8, -0.6, -0.1], 0.3, 0.28);
+    let left = arm(m, d, sl, el, hl, skin);
+    let fl = m.group(d, [hl.x, hl.y - 0.004, hl.z + 0.07], 0.0, 0.0, PI / 2.0);
+    fist(m, fl, skin, skin_dk, 1.0);
+    m.add(
+        left.0,
+        loft(
+            &[
+                row(left.1 * 0.3, 0.095, 0.095),
+                row(left.1 * 0.78, 0.084, 0.084),
+            ],
+            lo(20, 2.6),
+        ),
+        RW_LEATHER,
+        [0.0; 3],
+    );
+    // the shaft misses the whole arm, only the fist touches it
+    let grip = v(-0.6, 1.2, 0.32);
+    let axis = v(-0.05, 1.0, 0.24).normalize();
+    let hr = grip.plus(v(0.02, -0.01, -0.1));
+    let er = elbow_ik(sr, hr, [-0.6, -0.5, -0.7], 0.3, 0.28);
+    let right = arm(m, d, sr, er, hr, skin);
+    let fr = m.group(d, [grip.x, grip.y, grip.z], 0.0, 0.0, 0.0);
+    m.model
+        .node(fr)
+        .quat_from_unit_vectors(v(0.0, 1.0, 0.0), axis);
+    fist(m, fr, skin, skin_dk, 1.0);
+    m.add_r(
+        right.0,
+        torus(0.09, 0.015, 4, 14),
+        RW_LEATHER,
+        [0.0, right.1 * 0.66, 0.0],
+        [PI / 2.0, 0.0, 0.0],
+    );
+
+    let world = |p: Vec3| p.scale(DRIVER_S).plus(v(0.0, FLOOR_TOP, DRIVER_Z));
+    let gw = world(grip);
+    javelin(m, add_s(gw, axis, -0.62), add_s(gw, axis, 0.66));
+    world(v(hl.x, hl.y, hl.z + 0.07))
+}
+
+/// `buildRydwanWolyBrazOpus5`.
 #[must_use]
 #[allow(clippy::too_many_lines)]
 pub fn build_rydwan_woly_braz_opus5(owner: u32) -> UnitModel {
-    let d = Dims::new();
-    let mut m = UnitModel::new();
-    let g = ROOT;
-    let m_wood = m.mat(RW_WOOD, 0.06, 0.82);
-    let m_wood_dk = m.mat(RW_WOOD_DK, 0.04, 0.88);
-    let m_wicker = m.mat(RW_WICKER, 0.05, 0.86);
-    let m_wicker_dk = m.mat(RW_WICKER_DK, 0.05, 0.88);
-    let m_bronze = m.mat(RW_BRONZE, 0.60, 0.38);
-    let m_bronze_dk = m.mat(RW_BRONZE_DK, 0.55, 0.46);
-    let m_leather = m.mat(RW_LEATHER, 0.05, 0.86);
-    let m_leather_d = m.mat(RW_LEATHER_DK, 0.05, 0.88);
-    let m_skin = m.mat(RW_SKIN, 0.05, 0.80);
-    let m_skin_dk = m.mat(RW_SKIN_DK, 0.05, 0.85);
-    let m_kaun_a = m.mat(RW_KAUNAKES, 0.04, 0.92);
-    let m_kaun_b = m.mat(RW_KAUNAKES_DK, 0.04, 0.92);
-    let m_eye = m.mat(RW_EYE, 0.05, 0.86);
-    let m_ox_body = m.mat(RW_OX_BODY, 0.04, 0.90);
-    let m_ox_dk = m.mat(RW_OX_DK, 0.04, 0.92);
-    let m_ox_horn = m.mat(RW_OX_HORN, 0.10, 0.60);
-    let m_ox_muzzle = m.mat(RW_OX_MUZZLE, 0.05, 0.85);
-    let m_owner = m.mat(owner, 0.12, 0.70);
+    let mut model = G3Model::new(owner);
+    let m = &mut model;
+    let body: NodeId = m.body;
 
-    // ZESPÓŁ JEZDNY
-    for z in [RW_AXLE_ZF, RW_AXLE_ZR] {
-        for sx in [-1.0, 1.0] {
-            rw_wheel(&mut m, g, &d, sx, z, m_wood, m_wood_dk, m_leather, m_bronze);
+    // wheels and axles
+    for (i, z) in AXLE_Z.into_iter().enumerate() {
+        m.rod(
+            body,
+            v(-WHEEL_X, WHEEL_R, z),
+            v(WHEEL_X, WHEEL_R, z),
+            0.038,
+            0.038,
+            RW_WOOD_DK,
+            10,
+        );
+        wheel(m, -WHEEL_X, z, if i != 0 { 0.5 } else { -0.3 });
+        wheel(m, WHEEL_X, z, if i != 0 { -0.55 } else { 0.25 });
+    }
+
+    // frame and plank floor
+    for s in [-1.0, 1.0] {
+        m.add(
+            body,
+            rbox_n(0.08, 0.09, 0.98, 0.028, 2),
+            RW_WOOD_DK,
+            [s * 0.33, FLOOR_TOP - 0.08, -0.38],
+        );
+    }
+    for i in 0..6u32 {
+        let tint = if i % 2 != 0 { RW_WOOD_LT } else { RW_WOOD };
+        m.add(
+            body,
+            bx(0.132, 0.06, 0.94),
+            tint,
+            [-0.345 + f64::from(i) * 0.138, FLOOR_TOP - 0.03, -0.38],
+        );
+    }
+    for z in [-0.845, 0.085] {
+        m.add(
+            body,
+            rbox_n(0.86, 0.085, 0.075, 0.026, 2),
+            RW_WOOD,
+            [0.0, FLOOR_TOP - 0.035, z],
+        );
+    }
+    for s in [-1.0, 1.0] {
+        for z in [-0.845, 0.085] {
+            m.add(
+                body,
+                ell_n(0.022, 0.022, 0.022, 8, 5),
+                Tint::Metal(RW_BRONZE),
+                [
+                    s * 0.38,
+                    FLOOR_TOP - 0.035,
+                    z + if z > 0.0 { 0.042 } else { -0.042 },
+                ],
+            );
         }
-        m.add_mesh(g, g_axle(), m_wood_dk)
-            .rot_z(PI / 2.0)
-            .set_pos(0.0, d.axle_y, z);
     }
 
-    // SKRZYNIA
-    m.add_mesh(g, g_floor(), m_wood)
-        .set_pos(0.0, d.floor_y, RW_FLOOR_ZC);
-    for sx in [-1.0, 1.0] {
-        m.add_mesh(g, g_side_rail(), m_wood).set_pos(
-            sx * RW_FLOOR_WID * 0.5,
-            d.floor_y + 0.024 * HEX_R,
-            RW_FLOOR_ZC,
+    // the high wickerwork front
+    let curve = |i: u32| {
+        let t = (f64::from(i) - 3.0) / 3.0;
+        1.0 - t * t
+    };
+    let front: Vec<Vec3> = (0..7u32)
+        .map(|i| {
+            v(
+                -0.39 + f64::from(i) * 0.13,
+                FLOOR_TOP - 0.02,
+                0.08 + 0.025 * curve(i),
+            )
+        })
+        .collect();
+    let front_h: Vec<f64> = (0..7u32).map(|i| 0.95 + 0.13 * curve(i)).collect();
+    wicker(m, &front, v(0.0, 0.0, 1.0), &front_h, 6);
+    // low sides, the back open
+    for s in [-1.0, 1.0] {
+        let side: Vec<Vec3> = (0..6u32)
+            .map(|i| v(s * 0.4, FLOOR_TOP - 0.02, -0.8 + f64::from(i) * 0.165))
+            .collect();
+        let side_h: Vec<f64> = (0..6u32)
+            .map(|i| 0.62 + if i > 3 { f64::from(i - 3) * 0.12 } else { 0.0 })
+            .collect();
+        wicker(m, &side, v(1.0, 0.0, 0.0), &side_h, 3);
+        // hangings in the owner colour on the sides
+        m.add(
+            body,
+            rbox_n(0.028, 0.21, 0.4, 0.012, 2),
+            Tint::Owner,
+            [s * 0.445, 0.515, -0.4],
+        );
+        for z in [-0.575, -0.225] {
+            m.add(
+                body,
+                rbox(0.012, 0.215, 0.03, 0.005),
+                Tint::OwnerDk,
+                [s * 0.462, 0.515, z],
+            );
+        }
+        m.add(
+            body,
+            ell_n(0.014, 0.045, 0.045, 10, 6),
+            Tint::Metal(RW_BRONZE),
+            [s * 0.462, 0.53, -0.4],
+        );
+        for i in 0..7u32 {
+            m.add(
+                body,
+                rbox(0.016, 0.065, 0.026, 0.006),
+                RW_KAUNAKES,
+                [s * 0.447, 0.385, -0.57 + f64::from(i) * 0.056],
+            );
+        }
+    }
+    // the owner hanging over the front
+    m.add(
+        body,
+        rbox_n(0.42, 0.25, 0.03, 0.012, 3),
+        Tint::Owner,
+        [0.0, 0.91, 0.15],
+    );
+    m.add(
+        body,
+        rbox_n(0.43, 0.055, 0.075, 0.024, 3),
+        Tint::Owner,
+        [0.0, 1.085, 0.115],
+    );
+    m.add(
+        body,
+        rbox(0.425, 0.035, 0.014, 0.006),
+        Tint::OwnerDk,
+        [0.0, 0.835, 0.168],
+    );
+    m.add(
+        body,
+        plate(
+            &[(0.0, -0.07), (0.062, 0.0), (0.0, 0.07), (-0.062, 0.0)],
+            0.014,
+            0.004,
+        ),
+        Tint::Metal(RW_BRONZE),
+        [0.0, 0.945, 0.17],
+    );
+    for i in 0..9u32 {
+        m.add(
+            body,
+            rbox(0.022, 0.07, 0.016, 0.006),
+            RW_KAUNAKES,
+            [-0.184 + f64::from(i) * 0.046, 0.755, 0.155],
         );
     }
-    m.add_mesh(g, g_rear_wall(), m_wood)
-        .set_pos(0.0, d.floor_y + 0.050 * HEX_R, RW_FLOOR_RZ);
 
-    // PRZEDNI PANEL
-    m.add_mesh(g, g_front_pan(&d), m_wicker).set_pos(
+    quiver(m);
+
+    // a pennant on the rear mast
+    m.rod(
+        body,
+        v(0.37, FLOOR_TOP - 0.05, -0.83),
+        v(0.39, 1.92, -0.87),
+        0.028,
+        0.02,
+        RW_WOOD_LT,
+        8,
+    );
+    m.add(
+        body,
+        ell_n(0.038, 0.05, 0.038, 10, 7),
+        Tint::Metal(RW_BRONZE),
+        [0.391, 1.95, -0.871],
+    );
+    m.add_r(
+        body,
+        plate(
+            &[
+                (0.0, 0.0),
+                (0.5, -0.07),
+                (0.36, -0.17),
+                (0.5, -0.28),
+                (0.0, -0.34),
+            ],
+            0.022,
+            0.004,
+        ),
+        Tint::Owner,
+        [0.39, 1.87, -0.872],
+        [0.0, PI / 2.0, 0.0],
+    );
+    m.add_r(
+        body,
+        plate(
+            &[(0.0, -0.14), (0.3, -0.155), (0.3, -0.19), (0.0, -0.21)],
+            0.034,
+            0.003,
+        ),
+        Tint::OwnerDk,
+        [0.39, 1.87, -0.872],
+        [0.0, PI / 2.0, 0.0],
+    );
+    for y in [1.54, 1.86] {
+        m.add_r(
+            body,
+            torus(0.029, 0.011, 4, 10),
+            RW_LEATHER_DK,
+            [0.388, y, -0.868],
+            [PI / 2.0, 0.0, 0.0],
+        );
+    }
+
+    let rein = driver(m);
+
+    // pole and neck yoke
+    let pole_a = v(0.0, FLOOR_TOP - 0.06, 0.08);
+    let pole_b = v(0.0, YOKE_Y - 0.02, YOKE_Z + 0.04);
+    m.rod(body, pole_a, pole_b, 0.05, 0.042, RW_WOOD, 10);
+    m.aim(
+        body,
+        cyl(0.05, 0.054, 0.09, 10, false),
+        Tint::Metal(RW_BRONZE),
+        pole_b,
+        pole_b.minus(pole_a),
         0.0,
-        d.floor_y + (RW_FRONT_TOP - d.floor_y) * 0.5,
-        RW_FLOOR_FZ,
     );
-    m.add_mesh(g, g_front_cap(), m_wood_dk)
-        .set_pos(0.0, RW_FRONT_TOP, RW_FLOOR_FZ);
-    for dy in [-0.055, 0.015] {
-        m.add_mesh(g, g_lath(), m_wicker_dk).set_pos(
-            0.0,
-            RW_FRONT_TOP + dy * HEX_R,
-            RW_FLOOR_FZ + 0.011 * HEX_R,
+    m.add(
+        body,
+        sweep(
+            &[
+                [-0.66, YOKE_Y - 0.03, YOKE_Z],
+                [-OX_X, YOKE_Y + 0.02, YOKE_Z],
+                [0.0, YOKE_Y - 0.01, YOKE_Z],
+                [OX_X, YOKE_Y + 0.02, YOKE_Z],
+                [0.66, YOKE_Y - 0.03, YOKE_Z],
+            ],
+            &Sweep::w(0.052)
+                .seg(16)
+                .rad(7)
+                .taper(&[0.75, 1.1, 0.95, 1.1, 0.75]),
+        ),
+        RW_WOOD_DK,
+        [0.0; 3],
+    );
+    for s in [-1.0, 1.0] {
+        m.add(
+            body,
+            ell_n(0.04, 0.046, 0.046, 8, 6),
+            Tint::Metal(RW_BRONZE),
+            [s * 0.665, YOKE_Y - 0.032, YOKE_Z],
         );
     }
-    m.add_mesh(g, g_front_wng(&d), m_wicker)
-        .rot_y(0.30)
-        .set_pos(
-            -RW_FLOOR_WID * 0.48,
-            d.floor_y + (RW_FRONT_TOP - d.floor_y) * 0.42,
-            RW_FLOOR_FZ - 0.040 * HEX_R,
-        );
-    m.add_mesh(g, g_front_wng(&d), m_owner)
-        .rot_y(-0.30)
-        .set_pos(
-            RW_FLOOR_WID * 0.48,
-            d.floor_y + (RW_FRONT_TOP - d.floor_y) * 0.42,
-            RW_FLOOR_FZ - 0.040 * HEX_R,
-        );
-
-    // KOŁCZAN Z OSZCZEPAMI
-    let qx = -0.078 * HEX_R;
-    let qy = d.floor_y + (RW_FRONT_TOP - d.floor_y) * 0.66;
-    let qz = RW_FLOOR_FZ + 0.026 * HEX_R;
-    m.add_mesh(g, g_quiver(), m_leather)
-        .rot_x(-0.16)
-        .set_pos(qx, qy, qz);
-    m.add_mesh(g, g_q_rim(), m_leather_d).rot_x(-0.16).set_pos(
-        qx,
-        qy + 0.080 * HEX_R,
-        qz - 0.012 * HEX_R,
-    );
-    m.add_mesh(g, g_q_strap(), m_leather_d)
-        .rot_z(PI / 2.0)
-        .set_pos(qx, qy - 0.010 * HEX_R, RW_FLOOR_FZ + 0.001 * HEX_R);
-    for [dx, dz] in [[-0.014, 0.0], [0.006, -0.006], [0.020, -0.012]] {
-        let a = v3(qx + dx * HEX_R, qy + 0.050 * HEX_R, qz + dz * HEX_R);
-        let b = a.plus(v3(dx * 0.35 * HEX_R, 0.150 * HEX_R, -dz * 0.4 * HEX_R));
-        rw_stretch(&mut m, g, m_leather_d, a, b, 0.014 * HEX_R, None);
-        let dir = b.minus(a).normalize();
-        m.add_mesh(g, g_jav_tip(), m_bronze)
-            .quat_from_unit_vectors(Y_UP, dir)
-            .set_pos_v(add_scaled(b, dir, 0.021 * HEX_R));
-    }
-
-    // DYSZEL + JARZMO
-    let pole_a = v3(0.0, d.floor_y + 0.014 * HEX_R, RW_FLOOR_FZ);
-    let pole_b = v3(0.0, RW_YOKE_Y, RW_YOKE_Z);
-    rw_stretch(&mut m, g, m_wood, pole_a, pole_b, 0.026 * HEX_R, None);
-    m.add_mesh(g, g_yoke_fit(), m_bronze_dk)
-        .rot_x(PI / 2.0)
-        .set_pos_v(pole_b);
-    m.add_mesh(g, g_yoke_bar(), m_wood_dk)
-        .set_pos(0.0, RW_YOKE_Y, RW_YOKE_Z);
-    m.add_mesh(g, g_lashing(), m_leather_d)
-        .rot_x(PI / 2.0)
-        .set_pos(0.0, RW_YOKE_Y, RW_YOKE_Z);
-
-    // WOŁY
-    let nose_l = rw_ox(
-        &mut m,
-        g,
-        -1.0,
-        m_ox_body,
-        m_ox_dk,
-        m_ox_horn,
-        m_ox_muzzle,
-        m_bronze,
-    );
-    let nose_r = rw_ox(
-        &mut m,
-        g,
-        1.0,
-        m_ox_body,
-        m_ox_dk,
-        m_ox_horn,
-        m_ox_muzzle,
-        m_bronze,
-    );
-    for sx in [-1.0, 1.0] {
-        let strap_a = v3(sx * RW_OX_X, RW_YOKE_Y, RW_YOKE_Z + 0.006 * HEX_R);
-        let strap_b = strap_a.plus(v3(0.0, -0.048 * HEX_R, 0.014 * HEX_R));
-        rw_stretch(
-            &mut m,
-            g,
-            m_leather_d,
-            strap_a,
-            strap_b,
-            0.020 * HEX_R,
-            None,
+    for i in -1i32..=1 {
+        m.add_r(
+            body,
+            torus(0.058, 0.016, 4, 12),
+            RW_LEATHER,
+            [f64::from(i) * 0.03, YOKE_Y - 0.01, YOKE_Z],
+            [0.0, PI / 2.0, 0.0],
         );
     }
 
-    // WOŹNICA
-    m.add_mesh(g, g_torso(), m_kaun_a)
-        .set_pos(0.0, d.torso_bot + RW_TORSO_H * 0.5, RW_DRIVER_Z);
-    m.add_mesh(g, g_kaun_b(), m_kaun_b)
-        .set_pos(0.0, d.torso_bot - 0.010 * HEX_R, RW_DRIVER_Z);
-    m.add_mesh(g, g_kaun_a(), m_owner)
-        .set_pos(0.0, d.torso_bot + 0.026 * HEX_R, RW_DRIVER_Z);
-    m.add_mesh(g, g_neck(), m_skin)
-        .set_pos(0.0, d.torso_top + RW_NECK_H * 0.5, RW_DRIVER_Z);
-    m.add_mesh(g, g_head(), m_skin)
-        .set_pos(0.0, d.head_ctr, RW_DRIVER_Z);
-    m.add_mesh(g, g_jaw(), m_skin_dk).set_pos(
-        0.0,
-        d.head_ctr - RW_HEAD_S * 0.36,
-        RW_DRIVER_Z + RW_HEAD_S * 0.5 - 0.006 * HEX_R,
+    ox(m, OX_X, OX_LEFT, 1.0);
+    ox(m, -OX_X, OX_RIGHT, -1.0);
+
+    // reins: the driver's fist → the ring on the yoke → both halters
+    let ring: P3 = [0.0, YOKE_Y + 0.085, YOKE_Z];
+    m.add_r(
+        body,
+        torus(0.038, 0.012, 5, 14),
+        Tint::Metal(RW_BRONZE),
+        [ring[0], ring[1] - 0.01, ring[2]],
+        [0.0, PI / 2.0, 0.0],
     );
-    for sx in [-1.0, 1.0] {
-        m.add_mesh(g, g_eye(), m_eye).set_pos(
-            sx * 0.024 * HEX_R,
-            d.head_ctr + 0.012 * HEX_R,
-            RW_DRIVER_Z + RW_HEAD_S * 0.5 + 0.001 * HEX_R,
+    let rp: P3 = [fixed(rein.x, 3), fixed(rein.y, 3), fixed(rein.z, 3)];
+    m.add(
+        body,
+        sweep(
+            &[rp, [0.14, 1.16, 0.42], ring],
+            &Sweep::w(0.014).seg(8).rad(4),
+        ),
+        RW_LEATHER_DK,
+        [0.0; 3],
+    );
+    for s in [-1.0, 1.0] {
+        m.add(
+            body,
+            sweep(
+                &[
+                    ring,
+                    [s * 0.062, 1.04, 1.245],
+                    [s * 0.163, 0.778, 1.429],
+                    [s * 0.221, 0.639, 1.476],
+                ],
+                &Sweep::w(0.012).seg(8).rad(4),
+            ),
+            RW_LEATHER_DK,
+            [0.0; 3],
         );
     }
-
-    // LEWA ręka: lejce
-    let shld_l = v3(d.shld_x, d.shld_y, RW_DRIVER_Z);
-    let hand_l = shld_l.plus(v3(0.030 * HEX_R, -0.150 * HEX_R, 0.110 * HEX_R));
-    let elbow_l = shld_l.lerp(hand_l, 0.52).plus(v3(0.014 * HEX_R, 0.0, 0.0));
-    rw_stretch(&mut m, g, m_skin, shld_l, elbow_l, 0.050 * HEX_R, None);
-    rw_stretch(&mut m, g, m_skin, elbow_l, hand_l, 0.038 * HEX_R, None);
-    m.add_mesh(g, g_fist(), m_skin_dk).set_pos_v(hand_l);
-    rw_stretch(&mut m, g, m_leather, hand_l, nose_l, 0.010 * HEX_R, None);
-    rw_stretch(&mut m, g, m_leather, hand_l, nose_r, 0.010 * HEX_R, None);
-
-    // PRAWA ręka: oszczep
-    let shld_r = v3(-d.shld_x, d.shld_y, RW_DRIVER_Z);
-    let hand_r = shld_r.plus(v3(0.028 * HEX_R, 0.130 * HEX_R, 0.090 * HEX_R));
-    let elbow_r = shld_r
-        .lerp(hand_r, 0.50)
-        .plus(v3(-0.020 * HEX_R, 0.0, 0.010 * HEX_R));
-    rw_stretch(&mut m, g, m_skin, shld_r, elbow_r, 0.050 * HEX_R, None);
-    rw_stretch(&mut m, g, m_skin, elbow_r, hand_r, 0.038 * HEX_R, None);
-    m.add_mesh(g, g_fist(), m_skin_dk).set_pos_v(hand_r);
-    let jav_dir = v3(0.10, 0.86, 0.50).normalize();
-    let jav_tail = add_scaled(hand_r, jav_dir, -0.030 * HEX_R);
-    m.add_mesh(g, g_jav_shaft(), m_leather)
-        .quat_from_unit_vectors(Y_UP, jav_dir)
-        .set_pos_v(add_scaled(jav_tail, jav_dir, 0.075 * HEX_R));
-    m.add_mesh(g, g_jav_tip(), m_bronze)
-        .quat_from_unit_vectors(Y_UP, jav_dir)
-        .set_pos_v(add_scaled(jav_tail, jav_dir, 0.150 * HEX_R + 0.021 * HEX_R));
-
-    // PROPORZEC
-    let mast_base = d.floor_y + 0.100 * HEX_R;
-    m.add_mesh(g, g_mast(), m_wood).set_pos(
-        0.0,
-        mast_base + 0.170 * HEX_R,
-        RW_FLOOR_RZ - 0.006 * HEX_R,
-    );
-    m.add_mesh(g, g_mast_bar(), m_wood).set_pos(
-        0.0,
-        mast_base + 0.350 * HEX_R,
-        RW_FLOOR_RZ - 0.006 * HEX_R,
-    );
-    m.add_mesh(g, g_banner(), m_owner).set_pos(
-        0.004 * HEX_R,
-        mast_base + 0.312 * HEX_R,
-        RW_FLOOR_RZ - 0.006 * HEX_R - 0.039 * HEX_R,
-    );
-    m
+    model.finish()
 }

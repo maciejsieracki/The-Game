@@ -1,11 +1,14 @@
 //! R-CLAUDE-R3D-D1-SCENA-JEDNOSTKI-KOMPLET-20261230: the map model of every unit of
-//! `units.json` against the model the web map builds at the pin `07d2fbd72`.
+//! `units.json` against the model the web map builds at the pin `07d2fbd72`, with the
+//! unit model files of `a3e12ef35` (R-RUST-MODELE-KAMIEN-20261230) on top: the ten
+//! Stone-age units and the ox chariot are the models of that pin.
 //!
 //! Reference: `tests/fixtures/unit_catalog/unit_catalog.json`, written by running the
 //! web `UnitRenderer.sync` (`tests/fixtures/unit_catalog/gen.ts`). The Rust side is the
 //! token of `MapUnitRenderer::sync`, the renderer of the map window. Per mesh, in
 //! traverse order: vertex and triangle count, hash of the vertex data, hash of the world
-//! matrix (`f64` bits) and the material.
+//! matrix (`f64` bits), the `color` attribute, draw range and merged LOD table where the
+//! mesh has them, and the material.
 //!
 //! A new unit in `units.json` fails here until the reference is generated again and the
 //! unit stands in a scene of `UNIT_SETS`.
@@ -18,9 +21,24 @@ use civ_renderer::models::unit_core::category::apply_culture_overrides;
 use civ_renderer::models::unit_core::{Culture, UnitCategory};
 use civ_renderer::pick::hex::HexCoord;
 use civ_renderer::pick::terrain::Terrain;
-use civ_renderer::scene::{geo_hash, Fnv, Material, MaterialKind, Scene, Side, ROOT};
+use civ_renderer::scene::{geo_hash, Fnv, Geo, Material, MaterialKind, Scene, Side, ROOT};
 use civ_view_model as vm;
 use serde_json::Value;
+
+/// The units whose web model changed at `a3e12ef35`, in the order of the reference.
+const REPLACED: [&str; 11] = [
+    "Wojownik",
+    "Oszczepnik",
+    "\u{141}ucznik",
+    "Zwiadowca",
+    "Rydwan (wo\u{142}y)",
+    "Oszczepnik Zulu (Izijula)",
+    "Wojownik z maczug\u{105} (Chaska)",
+    "Oszczepnik (Est\u{f3}lica)",
+    "\u{141}ucznik egipski",
+    "\u{141}ucznik sumeryjski",
+    "Taran",
+];
 
 /// Meshes of one model: `(geometry and matrix, material)`.
 type Parts = Vec<(String, String)>;
@@ -55,7 +73,7 @@ fn web_parts(u: &Value, owner: usize) -> Parts {
 
 fn material_key(m: &Material) -> String {
     assert_eq!(m.kind, MaterialKind::Standard);
-    assert!(m.map.is_none() && !m.vertex_colors && m.polygon_offset.is_none());
+    assert!(m.map.is_none() && m.polygon_offset.is_none());
     // No unit of the web glows (`emissive` 0 in the reference).
     let e = m.emissive;
     let emissive = u8::from([e.r, e.g, e.b] != [0.0; 3]);
@@ -66,7 +84,7 @@ fn material_key(m: &Material) -> String {
     };
     let flag = u8::from;
     format!(
-        "{:06x} {emissive} {} {} {} {} {} {} {} {side}",
+        "{:06x} {emissive} {} {} {} {} {} {} {} {side}{}",
         m.hex(),
         m.metalness,
         m.roughness,
@@ -75,7 +93,41 @@ fn material_key(m: &Material) -> String {
         flag(m.flat_shading),
         flag(m.depth_write),
         flag(m.depth_test),
+        if m.vertex_colors { " vc" } else { "" },
     )
+}
+
+/// `extras` of `gen.ts`: the `color` attribute, the draw range of the far version and
+/// the merged LOD table of a buffer geometry.
+fn extras(geo: &Geo) -> String {
+    let Geo::Buffer(g) = geo else {
+        return String::new();
+    };
+    let len = |n: usize| u32::try_from(n).expect("length");
+    let mut out = String::new();
+    if let Some(colors) = &g.colors {
+        let mut f = Fnv::default();
+        f.u32(len(colors.len()));
+        for &v in colors {
+            f.f32(v);
+        }
+        out.push_str(&format!(" col:{:x}", f.finish()));
+    }
+    if let (Some(lod), Some(full)) = (&g.figure_lod, &g.mesh.indices) {
+        out.push_str(&format!(" draw:{}:{}", lod.far.len(), full.len()));
+    }
+    if let Some(lod) = &g.merged_lod {
+        let mut f = Fnv::default();
+        f.u32(len(lod.diam.len()));
+        for &d in &lod.diam {
+            f.f64(d);
+        }
+        for &e in &lod.ends {
+            f.u32(e);
+        }
+        out.push_str(&format!(" lod:{:x}", f.finish()));
+    }
+    out
 }
 
 /// The meshes of `model`, root at the origin, without the nodes `skip`.
@@ -88,17 +140,18 @@ fn scene_parts(model: &Scene, skip: &[usize]) -> Parts {
         let node = &model.nodes[id];
         assert!(node.visible && node.render_order == 0);
         let mesh = node.mesh().expect("mesh");
-        let g = mesh.geo.build();
+        let g = mesh.geo.web_mesh();
         let mut f = Fnv::default();
         for e in world[id].e {
             f.f64(e);
         }
         let geometry = format!(
-            "{} {} {:x} {:x}",
+            "{} {} {:x} {:x}{}",
             g.vertex_count(),
             g.triangle_count(),
             geo_hash(&g),
-            f.finish()
+            f.finish(),
+            extras(&mesh.geo)
         );
         (geometry, material_key(&model.materials[mesh.material()]))
     })
@@ -269,4 +322,33 @@ fn only_the_mycenaean_and_shang_chariots_share_their_geometry() {
         }
     }
     assert_eq!(pairs, [("Rydwan myke\u{144}ski", "Rydwan Shang")]);
+}
+
+/// The port keeping the model of `07d2fbd72` for one of the units changed at
+/// `a3e12ef35` is red: for each of them the model of today differs from the old web
+/// model (`unit_catalog_replaced.json`), and the reference itself changed.
+#[test]
+fn the_old_model_instead_of_the_new_one_is_a_difference() {
+    let old: Value = serde_json::from_str(include_str!(
+        "fixtures/unit_catalog/unit_catalog_replaced.json"
+    ))
+    .expect("unit_catalog_replaced.json");
+    let old = old["units"].as_array().expect("units");
+    let replaced: Vec<&str> = old.iter().map(name).collect();
+    assert_eq!(replaced, REPLACED);
+    let units = sets::web_units();
+    let owner = owners()[0].0;
+    let rust = rust_models(&units, owner);
+    for o in old {
+        let k = units
+            .iter()
+            .position(|u| name(u) == name(o))
+            .unwrap_or_else(|| panic!("{}: not in the reference", name(o)));
+        let was = web_parts(o, 0);
+        let is = web_parts(&units[k], 0);
+        assert!(!differences(&is, &was).is_empty(), "{}: unchanged", name(o));
+        let d = differences(&rust[k], &was);
+        assert!(!d.is_empty(), "{}: old model", name(o));
+        println!("{}: old model is red ({})", name(o), d[0]);
+    }
 }

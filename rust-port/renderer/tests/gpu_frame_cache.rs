@@ -58,6 +58,7 @@ fn quad(label: &str, x: f32, y: f32, size: f32, color: [f32; 3]) -> MeshBatch {
         render_order: 0,
         sort_center: None,
         sort_point: None,
+        figure_lod: None,
     }
 }
 

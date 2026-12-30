@@ -437,6 +437,63 @@ pub fn torus_geometry(
     b.finish_indexed()
 }
 
+/// `new THREE.LatheGeometry(points, segments)` (`phiStart` 0, `phiLength`
+/// `2π`): the profile `points` `(x, y)` revolved about +y.
+#[must_use]
+pub fn lathe_geometry(points: &[(f64, f64)], segments: u32) -> Mesh {
+    let mut b = Builder::default();
+    let n = points.len();
+    if n < 2 {
+        return b.finish_indexed();
+    }
+    // Normals of the initial meridian (`LatheGeometry.js`).
+    let mut init: Vec<Vec3> = Vec::with_capacity(n);
+    let mut prev = Vec3::default();
+    for j in 0..n {
+        if j == n - 1 {
+            init.push(prev);
+            continue;
+        }
+        let dx = points[j + 1].0 - points[j].0;
+        let dy = points[j + 1].1 - points[j].1;
+        let normal = Vec3::new(dy * 1.0, -dx, dy * 0.0);
+        if j == 0 {
+            prev = normal;
+            init.push(normal.normalize());
+        } else {
+            let sum = Vec3::new(normal.x + prev.x, normal.y + prev.y, normal.z + prev.z);
+            init.push(sum.normalize());
+            prev = normal;
+        }
+    }
+    let inverse = 1.0 / f64::from(segments);
+    for i in 0..=segments {
+        let phi = 0.0 + f64::from(i) * inverse * (PI * 2.0);
+        let sin = js_sin(phi);
+        let cos = js_cos(phi);
+        for (j, &(x, y)) in points.iter().enumerate() {
+            b.pos.extend_from_slice(&[x * sin, y, x * cos]);
+            #[allow(clippy::cast_precision_loss)]
+            b.uv.extend_from_slice(&[
+                f64::from(i) / f64::from(segments),
+                j as f64 / (n - 1) as f64,
+            ]);
+            b.nor
+                .extend_from_slice(&[init[j].x * sin, init[j].y, init[j].x * cos]);
+        }
+    }
+    #[allow(clippy::cast_possible_truncation)]
+    let n32 = n as u32;
+    for i in 0..segments {
+        for j in 0..n32 - 1 {
+            let base = j + i * n32;
+            let (a, bb, c, d) = (base, base + n32, base + n32 + 1, base + 1);
+            b.idx.extend_from_slice(&[a, bb, d, c, d, bb]);
+        }
+    }
+    b.finish_indexed()
+}
+
 /// `new THREE.CircleGeometry(radius, segments, thetaStart, thetaLength)` in
 /// the XY plane; minimum 3 segments.
 #[must_use]

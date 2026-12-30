@@ -167,6 +167,7 @@ fn mesh_batch(
         render_order: mesh.render_order,
         sort_center,
         sort_point: Some(world_sort_point(&mesh.world_f64, sort_center)),
+        figure_lod: mesh.figure_lod.clone(),
     })
 }
 

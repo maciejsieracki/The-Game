@@ -16,6 +16,12 @@
 //! - `WEB_COMPARE_OWNER_LABEL=<type id>=<owner id>`: the colours of another owner.
 //!
 //! The last two take several units, separated with `;`.
+//!
+//! The frames of these scenes are rasterized with the vertical orientation of the web
+//! ([`render`]).
+
+use civ_renderer::gpu::RgbaImage;
+use civ_renderer::pick::three::Mat4;
 
 use super::models::{batch_box, dropped, env_label, index, Boxes, Hex};
 use super::sets::{web_category, web_units, COLUMNS, ROWS, UNIT_SETS};
@@ -30,6 +36,51 @@ const OWNERS: usize = 3;
 const FIRST_ID: u64 = 801;
 /// The only unit of `units.json` that moves on water.
 const SHIP: &str = "Galera";
+
+/// The camera with the y row of its projection negated (R-RUST-MODELE-KAMIEN-20261230).
+struct Upside<'a, C>(&'a C);
+
+impl<C: DrawCamera> DrawCamera for Upside<'_, C> {
+    fn view_matrices(&self, width: u32, height: u32) -> (Mat4, Mat4) {
+        let (world, mut projection) = self.0.view_matrices(width, height);
+        for i in [1, 5, 9, 13] {
+            projection.e[i] = -projection.e[i];
+        }
+        (world, projection)
+    }
+}
+
+/// [`render_batches_with`] rasterized the way the web frame is: GL rasterizes bottom up,
+/// wgpu top down, and the 4x MSAA sample pattern is not symmetric under that flip, so the
+/// same triangles cover other samples at quality high. The frame is drawn upside down (the
+/// renderer swaps the front face of a mirrored camera) and its rows are turned back.
+/// Without this the edges of the small, dense models of `a3e12ef35` alone put five owner
+/// ROIs over the thresholds, although flat pixels differ by 0.04 of 255 on average.
+#[allow(clippy::too_many_arguments)] // the arguments of `render_batches_with`
+pub fn render(
+    ctx: &GpuContext,
+    width: u32,
+    height: u32,
+    batches: &[MeshBatch],
+    cam: &impl DrawCamera,
+    lights: &SceneLights,
+    clear: [f64; 4],
+    effects: &FrameEffects,
+) -> Result<RgbaImage, GpuError> {
+    let mut img = render_batches_with(
+        ctx,
+        width,
+        height,
+        batches,
+        &Upside(cam),
+        lights,
+        clear,
+        effects,
+    )?;
+    let rows = img.data.chunks_exact(width as usize * 4).rev();
+    img.data = rows.flatten().copied().collect();
+    Ok(img)
+}
 
 fn units(scene: &str) -> Option<&'static [&'static str]> {
     let set = UNIT_SETS.iter().find(|(name, _)| *name == scene);

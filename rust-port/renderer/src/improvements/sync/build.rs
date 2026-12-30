@@ -417,7 +417,11 @@ fn translate_child_geometry(scene: &mut Scene, id: usize, dx: f64, dy: f64, dz: 
     let mut mesh = md.geo.build();
     mesh.translate(dx, dy, dz);
     let colors = md.geo.colors().map(<[f32]>::to_vec);
-    md.geo = Geo::Buffer(Arc::new(Geometry { mesh, colors }));
+    md.geo = Geo::Buffer(Arc::new(Geometry {
+        mesh,
+        colors,
+        ..Geometry::default()
+    }));
 }
 
 /// `compactDepositAtEdge(ov, x, z, baseY, rotY, surfaceY)`

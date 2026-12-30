@@ -197,9 +197,10 @@ jobs:
           echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/pw-browsers" >> "$GITHUB_ENV"
 
       # Shallow checkout (default depth 1). build-web.sh archives the web pin 07d2fbd72,
-      # which is not an ancestor of the checked-out ref, so the pin object is fetched by
-      # name with --depth=1 by web-pins.sh (the pins of this job in web-pins.tsv), the
-      # same way rust-engine does it. Measured 2026-12-25 (gh api, read only, 6 runs each):
+      # which is not an ancestor of the checked-out ref, and over it the unit model files
+      # of a3e12ef35 (STONE_PIN), so both pin objects are fetched by name with --depth=1
+      # by web-pins.sh (the pins of this job in web-pins.tsv), the same way rust-engine
+      # does it. Measured 2026-12-25 (gh api, read only, 6 runs each):
       # full-history checkout 76-130 s, shallow checkout 14-44 s; the pin fetch is not measured yet.
       - name: Checkout (shallow; the web pin object is fetched below)
         uses: actions/checkout@v4

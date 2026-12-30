@@ -19,7 +19,8 @@ run are `WEB_COMPARE_SCENES`, default `terrain`, see "Scenes" below):
    map-only scene) in `$CARGO_TARGET_DIR/web_compare/`, copied to
    `$CARGO_TARGET_DIR/web_compare/<scene>/`;
 2. `build-web.sh` → `git archive` of pin `07d2fbd72` (`gra/src`, `gra/data`)
-   into the work dir OUTSIDE the repo, `npm install`, esbuild of `entry.ts`
+   into the work dir OUTSIDE the repo, the unit model files of `a3e12ef35` over
+   it (`STONE_PIN`, see "Stone-age unit models"), `npm install`, esbuild of `entry.ts`
    (calls the web `buildScene(map, canvas)` and renders one frame);
 3. `render-web.mjs` (`WEB_COMPARE_SCENE_JSON=<scene.json>`) → headless
    Chromium (SwiftShader in medium, Mesa llvmpipe in high, see "Reference
@@ -2230,3 +2231,22 @@ Mycenaean one has MAE 9.34 in medium and 13.43 in high there (limit 8), while it
 The 37 owner colours that pass are on units with few owner pixels; 21 of them are orange or pink.
 For every unit at least 3 of the 7 wrong colours fail in each quality, and
 `a_wrong_unit_owner_or_culture_is_a_difference` of the data test catches all of them.
+
+### Stone-age unit models (R-RUST-MODELE-KAMIEN-20261230)
+
+The web rebuilt the ten Stone-age units and `Rydwan (woły)` at `a3e12ef35`. `build-web.sh` lays
+those model files over the pin `07d2fbd72` (they are the same there as at the parent of
+`a3e12ef35`, so this is that commit's change of `gra/src`); every other row of
+`unit_catalog.json` is unchanged. `STONE_PIN=` (empty) builds the bundle with the old models.
+
+**Rasterization.** The new models are dense (hundreds of small parts). The `unit_set_*` frames of
+the port are now drawn with the vertical orientation of the web (`unit_sets::render`: projection
+row y negated, front face swapped, rows turned back). GL rasterizes bottom up, wgpu top down, and
+the 4x MSAA sample pattern is not symmetric under that flip. Without it, at quality high the
+owner ROIs of Wojownik, Taran, Oszczepnik Zulu, Estólica and Rydwan (woły) are over the
+thresholds (SSIM 0.81-0.90 or MAE 8.3-10.3) while flat pixels differ by 0.04 of 255 on average; with it the
+worst ROI of the 77 units in high is SSIM 0.940 (model) / 0.976 (owner), MAE 1.26. Medium has no
+MSAA and is not affected. Thresholds are unchanged. The table above was measured before.
+
+**Old model instead of the new one:** `STONE_PIN= run.sh` with `unit_set_a c d e` fails exactly
+the model and owner ROIs of the eleven rebuilt units, 22 of them, in medium and in high.

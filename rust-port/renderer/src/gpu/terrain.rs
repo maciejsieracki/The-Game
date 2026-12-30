@@ -71,6 +71,7 @@ fn terrain_batch(
         render_order: 0,
         sort_center,
         sort_point: None,
+        figure_lod: None,
     }
 }
 

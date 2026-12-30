@@ -624,7 +624,7 @@ pub fn dump_tree(fs: &FieldScene, root: NodeId, root_is_scene: bool) -> (u32, Ve
             let mid = *mat_ids.entry(slot).or_insert(next);
             r.u32(u32::try_from(mid).expect("mid"));
             r.str(g.three_type());
-            let gh = geo_hash(&g.mesh());
+            let gh = geo_hash(&g.web_mesh());
             r.u32(gh);
             let par = geo_params(g);
             for &v in &par {

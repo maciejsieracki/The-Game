@@ -589,7 +589,7 @@ fn dump_tree(fs: &FieldScene, root: NodeId, root_is_scene: bool) -> (u32, Vec<No
             if code != 9 {
                 let g = geo_of(fs, n).expect("geo");
                 r.str(g.three_type());
-                let gh = geo_hash(&g.mesh());
+                let gh = geo_hash(&g.web_mesh());
                 r.u32(gh);
                 let par = units::geo_parameters(g);
                 for &v in &par {
@@ -688,7 +688,7 @@ fn model_record(fs: &FieldScene, root: NodeId) -> Vec<u32> {
             continue;
         };
         assert!(!is_line);
-        let g = md.geo.mesh();
+        let g = md.geo.web_mesh();
         meshes += 1;
         tris += u32::try_from(g.triangle_count()).expect("tris");
         f.u32(geo_hash(&g));

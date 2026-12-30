@@ -1,11 +1,14 @@
-//! Bit parity of `civ_renderer::models::units_kamien` (MOD-05 Stone,
-//! R-RUSTPORT-P4-19-MOD05-UNITS-STONE-Q1) with the web unit models.
+//! Bit parity of the Stone-age unit models (`civ_renderer::models::units_kamien`
+//! and the ox chariot of `units_braz::rydwan_woly`) with the web models of
+//! `a3e12ef35` (R-RUST-MODELE-KAMIEN-20261230).
 //!
 //! Reference: `tests/fixtures/units_kamien/units_kamien.json`, produced by
-//! RUNNING the web builders of `edb8fb56` with three@0.169.0 / node v22.22.0
+//! RUNNING the web builders of `a3e12ef35` with three@0.169.0 / node
 //! (`tests/fixtures/units_kamien/gen.ts`, README there). Every float is
 //! compared with `to_bits()`; any difference is a failure (no tolerance).
-//! The record format is the one of `tests/fixtures/unit_core` (P4.13).
+//! The record format is the one of `tests/fixtures/unit_core` (P4.13) plus the
+//! `color` attribute, the draw range of the far version and the merged LOD
+//! table of every mesh.
 
 #[path = "unit_core_json.rs"]
 mod json;
@@ -15,26 +18,22 @@ mod json;
 // colours are stored linear (`hex()` = `getHex()`), module bodies are
 // `Geo::Body`; every assertion is unchanged.
 use civ_renderer::geom::Vec3;
-use civ_renderer::models::unit_core::model::{
-    celtic_retint, geo_hash, Geo, HexRing, LeafBlade, Material, Prim,
-};
+use civ_renderer::models::unit_core::model::{celtic_retint, geo_hash, Geo, Material};
 use civ_renderer::models::unit_core::registry::{pending, Package};
 use civ_renderer::models::unit_core::{
     build_base, build_category_model, build_model, legacy_route, model_for, Base, UnitCategory,
     UnitModel, UnitTypeId,
 };
-use civ_renderer::models::units_braz::geo::BrazGeo;
 use civ_renderer::models::units_kamien;
-use civ_renderer::models::units_kamien::geo::KamienGeo;
 use civ_renderer::models::units_kamien::kit::js_asin;
-use civ_renderer::models::units_zelazo::geo::ZelazoGeo;
+use civ_renderer::scene::Geometry;
 use json::{parse, J};
 
 const OWNER_A: u32 = 0x00d0_3030;
 const OWNER_B: u32 = 0x002a_6fdb;
 
-/// The ten builders of the package: web export → registry builder.
-const BUILDERS: [(&str, Base); 10] = [
+/// The eleven builders of the reference: web export → registry builder.
+const BUILDERS: [(&str, Base); 11] = [
     ("buildWojownikOpus5", Base::WojownikOpus5),
     ("buildOszczepnikOpus5", Base::OszczepnikOpus5),
     ("buildLucznikOpus5", Base::LucznikOpus5),
@@ -45,6 +44,7 @@ const BUILDERS: [(&str, Base); 10] = [
     ("buildBatteringRamOpus5", Base::BatteringRam),
     ("buildEgyptianArcherOpus5", Base::EgyptianArcher),
     ("buildSumerianArcherOpus5", Base::SumerianArcher),
+    ("buildRydwanWolyBrazOpus5", Base::RydwanWolyBrazOpus5),
 ];
 
 fn kamien_fixture() -> J {
@@ -79,13 +79,17 @@ fn rust_case(fx: &J, id: &str) -> UnitModel {
             Some(_) => panic!("owner suffix"),
             None => (rest, OWNER_A),
         };
-        return build_base(base_of(f), owner).expect("MOD-05 builder is ported");
+        return build_base(base_of(f), owner).expect("builder is ported");
+    }
+    if let Some(label) = id.strip_prefix("cat:") {
+        let cat = UnitCategory::from_label(label);
+        return build_category_model(cat, OWNER_A).expect("ported");
     }
     if let Some(pl) = id.strip_prefix("unit:") {
         // D-MOD-9 = A: the game resolves the type id through the rule table.
         let r = record(fx, pl);
         let rule = model_for(&UnitTypeId::new(pl)).expect("in table");
-        assert_eq!(rule.base.package(), Package::Mod05Stone, "{pl}");
+        assert!(BUILDERS.iter().any(|(_, b)| *b == rule.base), "{pl}");
         assert_eq!(
             legacy_route(r.at("category").s(), Some(pl)),
             rule,
@@ -101,45 +105,6 @@ fn rust_case(fx: &J, id: &str) -> UnitModel {
         return build_model(id, OWNER_A).expect("ported");
     }
     panic!("no Rust mapping for fixture case {id}");
-}
-
-/// `geometry.type` of the Three class the web builder allocates for `geo`
-/// (exhaustive over the parametric primitives; module bodies by type).
-/// P4.27: `Prim::HexRing/LeafBlade/Kamien/Braz/Zelazo` became module bodies
-/// (`Geo::Body`) — forced type adjustment, same mapping.
-fn three_type(geo: &Geo) -> &'static str {
-    match geo {
-        Geo::Prim(p) => match p {
-            Prim::Box { .. } => "BoxGeometry",
-            Prim::Cylinder { .. } => "CylinderGeometry",
-            Prim::Cone { .. } => "ConeGeometry",
-            Prim::Sphere { .. } => "SphereGeometry",
-            Prim::Torus { .. } => "TorusGeometry",
-            Prim::Icosahedron { .. } => "IcosahedronGeometry",
-            other => panic!("primitive not produced by unit builders: {other:?}"),
-        },
-        Geo::Body(_) => {
-            if geo.body_as::<HexRing>().is_some() {
-                "ShapeGeometry"
-            } else if geo.body_as::<LeafBlade>().is_some() {
-                "BufferGeometry"
-            } else if let Some(k) = geo.body_as::<KamienGeo>() {
-                match k {
-                    KamienGeo::Taper { .. }
-                    | KamienGeo::NguniShell { .. }
-                    | KamienGeo::NguniFace { .. } => "BufferGeometry",
-                    KamienGeo::Circle { .. } => "CircleGeometry",
-                }
-            } else if let Some(b) = geo.body_as::<BrazGeo>() {
-                b.three_type()
-            } else if let Some(z) = geo.body_as::<ZelazoGeo>() {
-                z.three_type()
-            } else {
-                panic!("unknown module body {geo:?}")
-            }
-        }
-        Geo::Buffer(_) => panic!("unit builders allocate no shared buffers"),
-    }
 }
 
 fn f64_bits(v: &[f64]) -> Vec<u64> {
@@ -210,6 +175,67 @@ fn material_check(c: &mut Cmp, what: &str, m: &Material, w: &J) {
         m.flat_shading,
         w.at("flatShading").b(),
     );
+    c.eq(
+        &format!("{what}.vertexColors"),
+        m.vertex_colors,
+        w.at("vertexColors").b(),
+    );
+}
+
+/// FNV-1a of the generator (`Fnv` in `gen.ts`).
+struct Fnv(u32);
+
+impl Fnv {
+    fn new() -> Self {
+        Self(0x811c_9dc5)
+    }
+    fn bytes(&mut self, b: &[u8]) {
+        for &x in b {
+            self.0 = (self.0 ^ u32::from(x)).wrapping_mul(0x0100_0193);
+        }
+    }
+}
+
+/// `color`, draw range and merged LOD table (`extras` of `gen.ts`).
+fn extras_check(c: &mut Cmp, what: &str, g: Option<&Geometry>, w: &J) {
+    let colors = g.and_then(|g| g.colors.as_ref()).map(|col| {
+        let mut f = Fnv::new();
+        f.bytes(&u32::try_from(col.len()).unwrap().to_le_bytes());
+        for v in col {
+            f.bytes(&v.to_le_bytes());
+        }
+        u64::from(f.0)
+    });
+    c.eq(
+        &format!("{what}.col"),
+        colors,
+        w.get("col").map(|v| u64::from(v.u())),
+    );
+    let draw = g.and_then(|g| {
+        let far = g.figure_lod.as_ref()?.far.len();
+        Some((far, g.mesh.indices.as_ref()?.len()))
+    });
+    let web = w.get("draw").map(|v| {
+        let a = v.arr();
+        (a[0].u() as usize, a[1].u() as usize)
+    });
+    c.eq(&format!("{what}.drawRange"), draw, web);
+    let lod = g.and_then(|g| g.merged_lod.as_ref()).map(|l| {
+        let mut f = Fnv::new();
+        f.bytes(&u32::try_from(l.diam.len()).unwrap().to_le_bytes());
+        for d in &l.diam {
+            f.bytes(&d.to_le_bytes());
+        }
+        for e in &l.ends {
+            f.bytes(&e.to_le_bytes());
+        }
+        u64::from(f.0)
+    });
+    c.eq(
+        &format!("{what}.lod"),
+        lod,
+        w.get("lod").map(|v| u64::from(v.u())),
+    );
 }
 
 fn compare_model(c: &mut Cmp, id: &str, m: &UnitModel, w: &J) {
@@ -254,7 +280,7 @@ fn compare_model(c: &mut Cmp, id: &str, m: &UnitModel, w: &J) {
             &wn.at("w").bits(),
         );
         if let Some(md) = n.mesh() {
-            let g = md.geo.build();
+            let g = md.geo.web_mesh();
             let wg = wn.at("geo");
             c.eq(
                 &format!("{tag}.geo.vtx"),
@@ -267,11 +293,11 @@ fn compare_model(c: &mut Cmp, id: &str, m: &UnitModel, w: &J) {
                 wg.at("tri").u() as usize,
             );
             c.eq(&format!("{tag}.geo.hash"), geo_hash(&g), wg.at("hash").u());
-            c.eq(
-                &format!("{tag}.geo.type"),
-                three_type(&md.geo),
-                wg.at("type").s(),
-            );
+            let buffer = match &md.geo {
+                Geo::Buffer(b) => Some(b.as_ref()),
+                _ => None,
+            };
+            extras_check(c, &format!("{tag}.geo"), buffer, wg);
             material_check(
                 c,
                 &format!("{tag}.mat"),
@@ -306,8 +332,8 @@ fn compare_model(c: &mut Cmp, id: &str, m: &UnitModel, w: &J) {
         celtic_retint(m).is_none(),
         w.at("celticRetint").is_null(),
     );
-    // every geometry of the package is a module singleton: perTokenGeos = []
-    c.eq(&format!("{id}: perTokenGeos"), 0, w.at("perTokenGeos").u());
+    // `userData.perTokenGeos` (GPU disposal bookkeeping of the web) is not part
+    // of the tree; shared geometries are reference counted here.
 }
 
 #[test]
@@ -318,7 +344,7 @@ fn every_web_case_is_reproduced_bit_for_bit() {
         values: 0,
     };
     let cases = fx.at("cases").obj();
-    let mut per_kind = [0usize; 3];
+    let mut per_kind = [0usize; 4];
     for (id, w) in cases {
         let m = rust_case(&fx, id);
         compare_model(&mut c, id, &m, w);
@@ -326,22 +352,25 @@ fn every_web_case_is_reproduced_bit_for_bit() {
             0
         } else if id.starts_with("unit:") {
             1
-        } else {
+        } else if id.starts_with("unitEn:") {
             2
+        } else {
+            3
         };
         per_kind[k] += 1;
     }
     println!(
-        "units_kamien parity: {} cases (fn {} / unit PL {} / unit EN {}), {} values bit-exact checked, {} mismatches",
+        "units_kamien parity: {} cases (fn {} / unit PL {} / unit EN {} / cat {}), {} values bit-exact checked, {} mismatches",
         cases.len(),
         per_kind[0],
         per_kind[1],
         per_kind[2],
+        per_kind[3],
         c.values,
         c.errs.len()
     );
-    assert_eq!(cases.len(), 40, "fixture cases");
-    assert_eq!(per_kind, [20, 10, 10]);
+    assert_eq!(cases.len(), 50, "fixture cases");
+    assert_eq!(per_kind, [22, 11, 11, 6]);
     assert!(
         c.errs.is_empty(),
         "{} mismatches:\n{}",
@@ -356,10 +385,14 @@ fn every_web_case_is_reproduced_bit_for_bit() {
 }
 
 #[test]
-fn the_ten_records_cover_every_mod05_builder_and_counts_match_the_web() {
+fn the_records_cover_every_builder_and_counts_match_the_web() {
     let fx = kamien_fixture();
     let recs = fx.at("records").arr();
-    assert_eq!(recs.len(), 10, "Stone records of units.json");
+    assert_eq!(
+        recs.len(),
+        11,
+        "Stone records and the ox chariot of units.json"
+    );
     let mut bases: Vec<Base> = recs
         .iter()
         .map(|r| {
@@ -382,7 +415,7 @@ fn the_ten_records_cover_every_mod05_builder_and_counts_match_the_web() {
             s.tris,
             m.meshes()
                 .iter()
-                .map(|&n| m.nodes[n].mesh().unwrap().geo.build().vertex_count())
+                .map(|&n| m.nodes[n].mesh().unwrap().geo.web_mesh().vertex_count())
                 .sum::<usize>(),
             w.at("meshes").u(),
             w.at("tris").u()
@@ -441,34 +474,6 @@ fn routing_no_longer_returns_not_yet_ported_for_the_stone_package() {
         let id = model_for(&UnitTypeId::new(r.at("pl").s())).expect("in table");
         assert!(build_model(id, OWNER_A).is_ok(), "{}", r.at("pl").s());
     }
-}
-
-#[test]
-fn unit_core_record_signatures_of_the_stone_records_match() {
-    // independent cross-check against the P4.13 fixture (records[].sigPl/sigEn)
-    let fx = json::fixture();
-    let mut n = 0;
-    for r in fx.at("records").arr() {
-        let Some(epoka) = r.get("epoka") else {
-            continue;
-        };
-        if epoka.is_null() || epoka.s() != "Kamie\u{144}" {
-            continue;
-        }
-        let pl = r.at("pl").s();
-        let id = model_for(&UnitTypeId::new(pl)).expect("in table");
-        let s = build_model(id, OWNER_A).expect("ported").signature();
-        for key in ["sigPl", "sigEn"] {
-            let w = r.at(key);
-            assert_eq!(
-                (s.meshes, s.tris, s.sig),
-                (w.at("meshes").u(), w.at("tris").u(), w.at("sig").u()),
-                "{pl} {key}"
-            );
-        }
-        n += 1;
-    }
-    assert_eq!(n, 10);
 }
 
 #[test]

@@ -435,3 +435,19 @@ groundTies}`, `helpers` are byte-identical (`input/picker.ts`: `git diff edb8fb5
 | `picking.json` | the vectors above (A5: 80 890 B; pin file 92 307 B) |
 | `gen_picking.ts`, `build_picking.mjs` | generator and bundler (uses `dom_stub.ts`, `three_shim.ts` of part 2) |
 | `mutate_picking.py` | mutation run (62 mutants of `src/battle/view.rs` / `src/battle/picking.rs`; runs `--lib battle::` and `--test battle3d_picking`; `RANGE=a:b` batches; `EQUIVALENT` = 1 mutant proven equivalent, printed `EQUIV`) — full run = Operator "pomiary" call: 61/61 killed + 1 equivalent on 1.87.0 |
+
+## Stone-age unit models of `a3e12ef35` (R-RUST-MODELE-KAMIEN-20261230)
+
+`units.json`, `dynamics.json` and `picking.json` are generated as above on `86d510c66`, with the
+unit model files of `a3e12ef35` laid over the web copy:
+
+```bash
+git archive a3e12ef35 gra/src/render/kamien-{bazowe,lucznicy,inka,zulu-taran}-opus5.ts \
+  gra/src/render/braz-rydwan-woly-opus5.ts gra/src/render/kamien-{roblox-g1,avatar-g2,ksztalty-g3}.ts \
+  gra/src/render/unitStaticMerge.ts | tar -x -C $S/websrc   # after the archive of the pin
+```
+
+SHA-256: `units.json` `6d7ac6ba…`, `dynamics.json` `967e1fb8…`, `picking.json` `288be848…`
+(`MANIFEST.sha256`); node v22.24.0 (recorded in the files), three@0.169.0, esbuild@0.24.0. Without
+the overlay the same run gives the previous files byte for byte, apart from the node version string
+(v22.22.0 → v22.24.0). `field.json` and `siege_wall.json` hold no unit models and are unchanged.

@@ -26,11 +26,58 @@ pub struct Geometry {
     pub mesh: Mesh,
     /// `geometry.getAttribute('color')`.
     pub colors: Option<Vec<f32>>,
+    /// Far version of the model drawn instead of `mesh.indices` while the
+    /// model is small on screen (`lodMesh` of `kamien-roblox-g1.ts`).
+    /// `mesh.indices` is then the default draw range of the web (the full
+    /// version); the buffers hold the vertices of both.
+    pub figure_lod: Option<FigureLod>,
+    /// `getMergedPartLod(mesh)` of `unitStaticMerge.ts`: the table of a mesh
+    /// merged from several parts, for `SmallPartLod`.
+    pub merged_lod: Option<MergedLod>,
+}
+
+/// The LOD of one figure mesh (`kamien-roblox-g1.ts`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct FigureLod {
+    /// Triangle indices of the far version (the prefix of the web index
+    /// buffer, before the default draw range).
+    pub far: Arc<Vec<u32>>,
+    /// Height of the figure in world units at scale 1 (`FIGURE_H`).
+    pub height: f64,
+}
+
+/// `MergedPartLod` of `unitStaticMerge.ts`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MergedLod {
+    /// Diameters of the parts, largest first (root frame).
+    pub diam: Vec<f64>,
+    /// End of each part's range in the index buffer.
+    pub ends: Vec<u32>,
+}
+
+impl Geometry {
+    /// The buffers as the web allocates them: a mesh with a far version
+    /// (`lodMesh`) holds `far ++ full` in one index buffer, `full` being its
+    /// draw range.
+    #[must_use]
+    pub fn web_mesh(&self) -> Cow<'_, Mesh> {
+        match (&self.figure_lod, &self.mesh.indices) {
+            (Some(lod), Some(full)) => {
+                let mut mesh = self.mesh.clone();
+                mesh.indices = Some(lod.far.iter().chain(full).copied().collect());
+                Cow::Owned(mesh)
+            }
+            _ => Cow::Borrowed(&self.mesh),
+        }
+    }
 }
 
 impl From<Mesh> for Geometry {
     fn from(mesh: Mesh) -> Self {
-        Self { mesh, colors: None }
+        Self {
+            mesh,
+            ..Self::default()
+        }
     }
 }
 
@@ -363,6 +410,33 @@ impl Geo {
     #[must_use]
     pub fn build(&self) -> Mesh {
         self.mesh().into_owned()
+    }
+
+    /// The buffers as the web holds them ([`Geometry::web_mesh`]).
+    #[must_use]
+    pub fn web_mesh(&self) -> Cow<'_, Mesh> {
+        match self {
+            Self::Buffer(g) => g.web_mesh(),
+            _ => self.mesh(),
+        }
+    }
+
+    /// The far LOD of a figure mesh (only shared buffers carry one).
+    #[must_use]
+    pub fn figure_lod(&self) -> Option<&FigureLod> {
+        match self {
+            Self::Buffer(g) => g.figure_lod.as_ref(),
+            _ => None,
+        }
+    }
+
+    /// The merged LOD table (only shared buffers carry one).
+    #[must_use]
+    pub fn merged_lod(&self) -> Option<&MergedLod> {
+        match self {
+            Self::Buffer(g) => g.merged_lod.as_ref(),
+            _ => None,
+        }
     }
 
     /// The `color` vertex attribute (only shared buffers carry one).

@@ -311,8 +311,8 @@ fn compare_model(c: &mut Cmp, id: &str, m: &UnitModel, w: &J) {
 
 /// Expected stubs: case → builder of another package. The MOD-05 Stone
 /// cases (`lucznik`, `oszczepnik`, `zwiadowca`, `obleznicza`, `domyslny`,
-/// `nieznana-kategoria`) are ported since R-RUSTPORT-P4-19-MOD05-UNITS-STONE-Q1
-/// and compared bit for bit like every other case.
+/// `nieznana-kategoria`) are compared bit for bit with the web of `a3e12ef35`
+/// by `units_kamien_web_parity.rs` since R-RUST-MODELE-KAMIEN-20261230.
 /// The last stub, `falanga` (MOD-07), is ported since
 /// R-RUSTPORT-P4-26-MOD07-UNITS-IRON-Q1: no case is expected to be pending.
 fn expected_pending(id: &str) -> Option<Base> {
@@ -357,7 +357,9 @@ fn every_web_case_is_reproduced_bit_for_bit() {
         0,
         "pending stub cases (MOD-07 closed the last one)"
     );
-    assert_eq!(ported, 68, "compared cases (+ cat:falanga since MOD-07)");
+    // The six Stone categories are checked at `a3e12ef35` by
+    // `units_kamien_web_parity.rs`.
+    assert_eq!(ported, 62, "compared cases (+ cat:falanga since MOD-07)");
     assert!(
         c.errs.is_empty(),
         "{} mismatches:\n{}",

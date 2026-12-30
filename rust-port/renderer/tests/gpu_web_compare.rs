@@ -4253,13 +4253,18 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         scene_json["webOnlyAllowed"] = serde_json::json!("WEB_COMPARE_WRONG_RELATION");
     }
     let draw = |effects: &FrameEffects, lights: &SceneLights| {
-        render_batches_with(
+        let render = if unit_sets::draws(&scene) {
+            unit_sets::render
+        } else {
+            render_batches_with
+        };
+        render(
             &ctx, frame_w, frame_h, &batches, &cam, lights, clear, effects,
         )
     };
     if unit_sets::draws(&scene) {
         let alone = |b: &[MeshBatch]| {
-            render_batches_with(&ctx, frame_w, frame_h, b, &cam, &lights, clear, &effects)
+            unit_sets::render(&ctx, frame_w, frame_h, b, &cam, &lights, clear, &effects)
                 .expect("token frame")
                 .data
         };

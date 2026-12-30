@@ -27,7 +27,6 @@ use civ_renderer::models::unit_core::{
     UnitModel, UnitTypeId,
 };
 use civ_renderer::models::units_braz::geo::BrazGeo;
-use civ_renderer::models::units_kamien::geo::KamienGeo;
 use civ_renderer::models::units_zelazo;
 use civ_renderer::models::units_zelazo::geo::ZelazoGeo;
 use json::{parse, J};
@@ -162,7 +161,7 @@ fn web_record<'a>(fx: &'a J, id: &str) -> &'a J {
 
 /// `geometry.type` of the Three class the web builder allocates for `geo`
 /// (exhaustive over the parametric primitives; module bodies by type).
-/// P4.27: `Prim::HexRing/LeafBlade/Kamien/Braz/Zelazo` became module bodies
+/// P4.27: `Prim::HexRing/LeafBlade/Braz/Zelazo` became module bodies
 /// (`Geo::Body`) — forced type adjustment, same mapping.
 fn three_type(geo: &Geo) -> &'static str {
     match geo {
@@ -180,13 +179,6 @@ fn three_type(geo: &Geo) -> &'static str {
                 "ShapeGeometry"
             } else if geo.body_as::<LeafBlade>().is_some() {
                 "BufferGeometry"
-            } else if let Some(k) = geo.body_as::<KamienGeo>() {
-                match k {
-                    KamienGeo::Taper { .. }
-                    | KamienGeo::NguniShell { .. }
-                    | KamienGeo::NguniFace { .. } => "BufferGeometry",
-                    KamienGeo::Circle { .. } => "CircleGeometry",
-                }
             } else if let Some(b) = geo.body_as::<BrazGeo>() {
                 b.three_type()
             } else if let Some(z) = geo.body_as::<ZelazoGeo>() {

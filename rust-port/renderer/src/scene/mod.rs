@@ -30,7 +30,7 @@ pub mod material;
 pub mod node;
 
 pub use export::{GeometryKey, GpuExport, GpuGroup, GpuMesh, GpuSprite, Topology};
-pub use geometry::{DynEq, Geo, GeoBody, Geometry, Prim};
+pub use geometry::{DynEq, FigureLod, Geo, GeoBody, Geometry, MergedLod, Prim};
 pub use graph::{Scene, WorldMesh};
 pub use hash::{geo_hash, Fnv};
 pub use material::{GlyphTexture, Material, MaterialKind, Side, Texture};

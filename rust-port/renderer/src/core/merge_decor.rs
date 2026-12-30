@@ -285,6 +285,7 @@ pub fn build_merged_mesh(group: &Scene) -> Scene {
             ..Mesh::default()
         },
         colors: Some(ix.colors),
+        ..Geometry::default()
     };
     let mut material = Material::new(MaterialKind::Lambert, None);
     material.vertex_colors = true;

@@ -475,7 +475,11 @@ fn geometry(g: &Json) -> Geometry {
         }
         c
     });
-    Geometry { mesh, colors }
+    Geometry {
+        mesh,
+        colors,
+        ..Geometry::default()
+    }
 }
 
 fn material(m: &Json) -> Material {

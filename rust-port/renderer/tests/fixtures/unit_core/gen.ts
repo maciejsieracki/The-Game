@@ -191,7 +191,12 @@ const add = (id: string, call: string, build: () => THREE.Object3D): void => {
 const CATS = ['falanga', 'legion', 'legionary', 'legionista', 'osadnik', 'miecznik', 'wlocznik', 'lucznik',
   'procarz', 'oszczepnik', 'maczuga', 'topor', 'konnica', 'rydwan', 'super', 'zwiadowca', 'robotnik',
   'galera', 'obleznicza', 'domyslny', 'nieznana-kategoria'];
-for (const c of CATS) add(`cat:${c}`, `buildCategoryModel('${c}', OWNER_A)`, () => U.buildCategoryModel(c, OWNER_A));
+// The categories whose builder is a Stone-age model changed at `a3e12ef35` are
+// checked, at that pin, by `../units_kamien` (R-RUST-MODELE-KAMIEN-20261230).
+const STONE_CATS = ['lucznik', 'oszczepnik', 'zwiadowca', 'obleznicza', 'domyslny', 'nieznana-kategoria'];
+for (const c of CATS.filter((c) => !STONE_CATS.includes(c))) {
+  add(`cat:${c}`, `buildCategoryModel('${c}', OWNER_A)`, () => U.buildCategoryModel(c, OWNER_A));
+}
 add('cat:topor@B', `buildCategoryModel('topor', OWNER_B)`, () => U.buildCategoryModel('topor', OWNER_B));
 add('cat:rydwan@B', `buildCategoryModel('rydwan', OWNER_B)`, () => U.buildCategoryModel('rydwan', OWNER_B));
 

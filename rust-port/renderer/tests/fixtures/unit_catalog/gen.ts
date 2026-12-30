@@ -6,6 +6,8 @@
 // origin: `sync` overwrites the position some builders give their group.
 import * as THREE from 'three';
 import { writeFileSync } from 'node:fs';
+// The merged LOD table of `mergeUnitStaticParts`; the web files of both pins have it.
+import { getMergedPartLod } from './render/unitStaticMerge';
 // @ts-ignore -- ownerColor and cultureFromName are exported by build.mjs
 import { UnitRenderer, buildUnitModel, cultureFromName, ownerColor } from './render/units';
 import { categoryOf } from './units/setup';
@@ -53,12 +55,37 @@ function geoHash(g: THREE.BufferGeometry): number {
 const hex = (v: number): string => (v >>> 0).toString(16);
 
 function materialKey(m: THREE.MeshStandardMaterial): string {
-  if (m.type !== 'MeshStandardMaterial' || m.map || m.vertexColors || m.polygonOffset) {
+  if (m.type !== 'MeshStandardMaterial' || m.map || m.polygonOffset) {
     throw new Error(`material outside the record: ${m.type}`);
   }
   return [m.color.getHex().toString(16).padStart(6, '0'), m.emissive.getHex(), m.metalness, m.roughness,
     m.transparent ? 1 : 0, m.opacity, m.flatShading ? 1 : 0, m.depthWrite ? 1 : 0, m.depthTest ? 1 : 0,
-    m.side].join(' ');
+    m.side, ...(m.vertexColors ? ['vc'] : [])].join(' ');
+}
+
+/** What `geo_hash` does not cover: the `color` attribute, a draw range other than the whole
+ * buffer (the far LOD prefix of `kamien-roblox-g1`) and the merged LOD table. Each is
+ * written only when present, so the records of models without them are unchanged. */
+function extras(m: THREE.Mesh): string[] {
+  const out: string[] = [];
+  const colors = m.geometry.getAttribute('color') as THREE.BufferAttribute | undefined;
+  if (colors) {
+    const f = new Fnv();
+    f.u32(colors.array.length);
+    for (const v of colors.array as Float32Array) f.f32(v);
+    out.push(`col:${hex(f.h)}`);
+  }
+  const range = m.geometry.drawRange;
+  if (range.start !== 0 || range.count !== Infinity) out.push(`draw:${range.start}:${range.count}`);
+  const lod = getMergedPartLod(m);
+  if (lod) {
+    const f = new Fnv();
+    f.u32(lod.diam.length);
+    for (const d of lod.diam) f.f64(d);
+    for (const e of lod.ends) f.u32(e);
+    out.push(`lod:${hex(f.h)}`);
+  }
+  return out;
 }
 
 interface Model { mats: string[]; parts: string[] }
@@ -76,7 +103,8 @@ function record(root: THREE.Object3D): Model {
     const f = new Fnv();
     for (const e of m.matrixWorld.elements) f.f64(e);
     const n = m.geometry.getAttribute('position').count;
-    parts.push([n, (m.geometry.index?.count ?? n) / 3, hex(geoHash(m.geometry)), hex(f.h), mats.indexOf(key)].join(' '));
+    parts.push([n, (m.geometry.index?.count ?? n) / 3, hex(geoHash(m.geometry)), hex(f.h), ...extras(m),
+      mats.indexOf(key)].join(' '));
   });
   return { mats, parts };
 }

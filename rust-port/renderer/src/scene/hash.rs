@@ -112,7 +112,8 @@ pub fn signature(m: &Scene) -> Signature {
         let NodeKind::Mesh(md) = &m.nodes[id].kind else {
             continue;
         };
-        let g = md.geo.mesh();
+        // The buffers of the web, including a far version (`Geometry::web_mesh`).
+        let g = md.geo.web_mesh();
         meshes += 1;
         tris += len_u32(g.triangle_count());
         f.u32(geo_hash(&g));

@@ -197,11 +197,14 @@ fn rings(t: &MapToken) -> Vec<Option<Color>> {
         .collect()
 }
 
-/// Whether a lit material of the model (not a ring) has `color`.
+/// Whether a lit material of the model (not a ring) has `color`. The white of a
+/// vertex-coloured material (the body of `kamien-roblox-g1.ts`) is no tint: it
+/// would equal the fallback colour of the barbarians.
 fn model_has(t: &MapToken, color: u32) -> bool {
     t.model
         .materials
         .iter()
+        .filter(|m| !(m.vertex_colors && m.hex() == 0x00ff_ffff))
         .any(|m| m.kind != MaterialKind::Basic && m.color == linear(color))
 }
 

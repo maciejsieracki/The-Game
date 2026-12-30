@@ -77,7 +77,7 @@ fn label_node(label: &str) -> Option<usize> {
 /// invisible object).
 fn retain_parts(batches: &mut Vec<MeshBatch>, scene: &Scene, cutoff: f64) {
     let mut hidden: HashSet<usize> = HashSet::new();
-    for b in batches.iter() {
+    for b in batches.iter_mut() {
         let Some(node) = label_node(&b.label) else {
             continue;
         };
@@ -91,7 +91,21 @@ fn retain_parts(batches: &mut Vec<MeshBatch>, scene: &Scene, cutoff: f64) {
             scale *= s.x.abs().max(s.y.abs()).max(s.z.abs());
             at = scene.nodes[i].parent;
         }
-        if bounding_radius(&b.positions) * scale * 2.0 < cutoff {
+        // A merged mesh draws the prefix of its parts that pass the cut-off
+        // (`setMergedPartsDrawn`, the parts are sorted by diameter).
+        let merged = scene.nodes[node].mesh().and_then(|m| m.geo.merged_lod());
+        if let Some(lod) = merged {
+            let keep = lod
+                .diam
+                .iter()
+                .take_while(|&&d| d * scale >= cutoff)
+                .count();
+            if keep == 0 {
+                hidden.insert(node);
+            } else if keep < lod.diam.len() {
+                b.indices.truncate(lod.ends[keep - 1] as usize);
+            }
+        } else if bounding_radius(&b.positions) * scale * 2.0 < cutoff {
             hidden.insert(node);
         }
     }

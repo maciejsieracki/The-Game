@@ -139,7 +139,11 @@ pub fn merge_river_geometries(geos: &[Arc<Geometry>]) -> Option<Geometry> {
             .flat_map(|g| g.colors.as_deref().unwrap_or(&[]).iter().copied())
             .collect()
     });
-    Some(Geometry { mesh, colors })
+    Some(Geometry {
+        mesh,
+        colors,
+        ..Geometry::default()
+    })
 }
 
 /// `flushRiverBucket(scene, bucket)` (`:100-130`): `None` for an empty bucket

@@ -1,28 +1,34 @@
-//! `models::units_kamien` — MOD-05 "Stone" package of the P4.4 model catalogue
-//! (`R-RUSTPORT-P4-19-MOD05-UNITS-STONE-Q1`): the ten Stone-age unit models
-//! of `render/kamien-bazowe-opus5.ts`, `render/kamien-inka-opus5.ts`,
-//! `render/kamien-lucznicy-opus5.ts` and `render/kamien-zulu-taran-opus5.ts`
-//! (`edb8fb56`), built as the unit-core object tree
-//! ([`UnitModel`]) — no new tree type, no GPU work.
+//! `models::units_kamien` — MOD-05 "Stone" package of the P4.4 model catalogue:
+//! the ten Stone-age unit models of the web at `a3e12ef35`
+//! (R-RUST-MODELE-KAMIEN-20261230), built as the unit-core object tree
+//! ([`UnitModel`]).
 //!
-//! - [`bazowe`] — Wojownik, Oszczepnik, Łucznik, Zwiadowca;
-//! - [`inka`] — Wojownik z maczugą (Chaska), Oszczepnik (Estólica);
-//! - [`lucznicy`] — Łucznik egipski, Łucznik sumeryjski;
-//! - [`zulu_taran`] — Oszczepnik Zulu (Izijula), Taran;
-//! - [`geo`] — the hand-built `BufferGeometry` bodies and `CircleGeometry`
-//!   ([`geo::KamienGeo`], a module body of the one scene type, P4.27);
+//! - [`bazowe`] — Wojownik, Oszczepnik, Łucznik, Zwiadowca
+//!   (`kamien-bazowe-opus5.ts`, workshop [`roblox_g1`]);
+//! - [`inka`] — Wojownik z maczugą (Chaska), Oszczepnik (Estólica)
+//!   (`kamien-inka-opus5.ts`, workshop [`avatar_g2`]);
+//! - [`zulu_taran`] — Oszczepnik Zulu (Izijula), Taran
+//!   (`kamien-zulu-taran-opus5.ts`, workshop [`avatar_g2`]);
+//! - [`lucznicy`] — Łucznik egipski, Łucznik sumeryjski
+//!   (`kamien-lucznicy-opus5.ts`, workshop [`ksztalty_g3`], also the ox
+//!   chariot of [`crate::models::units_braz::rydwan_woly`]);
+//! - [`merge`] — `mergeUnitStaticParts` of the G2 and G3 builders;
+//! - [`three`] — the Three r169 operations of the workshops;
 //! - [`kit`] — shared chain kinematics / IK and the Three.js operations the
-//!   unit-core tree lacks (`rotateOnAxis`, `Euler.setFromQuaternion`,
-//!   V8 `Math.asin`).
+//!   unit-core tree lacks (used by the Bronze and Iron packages).
 //!
 //! The unit-core registry ([`crate::models::unit_core::registry::build_base`])
 //! and `buildCategoryModel` dispatch delegate here through [`build`].
 
+pub mod avatar_g2;
 pub mod bazowe;
-pub mod geo;
 pub mod inka;
 pub mod kit;
+pub mod ksztalty_g3;
 pub mod lucznicy;
+pub mod merge;
+pub mod roblox_g1;
+pub mod three;
 pub mod zulu_taran;
 
 use crate::models::unit_core::model::UnitModel;

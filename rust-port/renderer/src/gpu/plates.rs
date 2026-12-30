@@ -187,6 +187,7 @@ pub fn overlay_batches(
             render_order: n.render_order,
             sort_center,
             sort_point: Some(world_sort_point(&worlds[i].e, sort_center)),
+            figure_lod: None,
         });
     }
     out

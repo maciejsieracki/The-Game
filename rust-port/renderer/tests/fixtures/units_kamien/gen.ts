@@ -1,18 +1,21 @@
-// Reference-vector generator for MOD-05 Stone-age unit models
-// (R-RUSTPORT-P4-19-MOD05-UNITS-STONE-Q1).
+// Reference-vector generator for the Stone-age unit models of
+// R-RUST-MODELE-KAMIEN-20261230 (first version: R-RUSTPORT-P4-19-MOD05).
 //
-// Runs the REAL web builders from `git archive edb8fb56 gra/src gra/data`
+// Runs the REAL web builders from `git archive a3e12ef35 gra/src gra/data`
 // (three@0.169.0, node v22.22.0) and records, for every case, the full object
 // tree the builder returns (no WebGL renderer: only geometries, materials,
 // groups and `updateMatrixWorld(true)`).
 //
-// Web sources are imported UNCHANGED and without any adaptation: the ten
-// builders are exported by `render/kamien-*-opus5.ts`, `buildUnitModel` by
-// `render/units.ts`, `categoryOf` by `units/setup.ts`.
+// Web sources are imported UNCHANGED and without any adaptation: the eleven
+// builders are exported by `render/kamien-*-opus5.ts` and
+// `render/braz-rydwan-woly-opus5.ts`, `buildUnitModel` by `render/units.ts`,
+// `categoryOf` by `units/setup.ts`.
 //
 // The record format (`fullRecord`, `signature`, `geoHash`, `hx`) is the one of
 // `tests/fixtures/unit_core/gen.ts` (P4.13), so the Rust tests compare with
-// `to_bits()` exactly like `unit_core_web_parity.rs`.
+// `to_bits()` exactly like `unit_core_web_parity.rs`. Three.js geometry class
+// names are not recorded (they have no effect on the data drawn); the `color`
+// attribute, the draw range of the far version and the merged LOD table are.
 //
 // Usage: node build.mjs && node gen.mjs <out-dir>
 
@@ -25,6 +28,8 @@ import {
 import { buildMaceWarriorOpus5, buildInkaJavelineerOpus5 } from '../websrc/gra/src/render/kamien-inka-opus5';
 import { buildBatteringRamOpus5, buildZuluJavelineerOpus5 } from '../websrc/gra/src/render/kamien-zulu-taran-opus5';
 import { buildEgyptianArcherOpus5, buildSumerianArcherOpus5 } from '../websrc/gra/src/render/kamien-lucznicy-opus5';
+import { buildRydwanWolyBrazOpus5 } from '../websrc/gra/src/render/braz-rydwan-woly-opus5';
+import { getMergedPartLod } from '../websrc/gra/src/render/unitStaticMerge';
 import { buildUnitModel } from '../websrc/gra/src/render/units';
 import { categoryOf } from '../websrc/gra/src/units/setup';
 import unitsJson from '../websrc/gra/data/units.json';
@@ -103,7 +108,32 @@ function matRec(m: THREE.MeshStandardMaterial): unknown {
     transparent: m.transparent,
     opacity: hx([m.opacity]),
     flatShading: m.flatShading,
+    vertexColors: m.vertexColors,
   };
+}
+
+/** The data `geoHash` does not cover: `color`, the draw range and the merged
+ * LOD table of `mergeUnitStaticParts`. */
+function extras(m: THREE.Mesh): object {
+  const out: { col?: number; draw?: number[]; lod?: number } = {};
+  const colors = m.geometry.getAttribute('color') as THREE.BufferAttribute | undefined;
+  if (colors) {
+    const f = new Fnv();
+    f.u32(colors.array.length);
+    for (const c of colors.array as Float32Array) f.f32(c);
+    out.col = f.h >>> 0;
+  }
+  const range = m.geometry.drawRange;
+  if (range.start !== 0 || range.count !== Infinity) out.draw = [range.start, range.count];
+  const lod = getMergedPartLod(m);
+  if (lod) {
+    const f = new Fnv();
+    f.u32(lod.diam.length);
+    for (const d of lod.diam) f.f64(d);
+    for (const e of lod.ends) f.u32(e);
+    out.lod = f.h >>> 0;
+  }
+  return out;
 }
 
 function signature(root: THREE.Object3D): { meshes: number; tris: number; sig: number } {
@@ -158,7 +188,7 @@ function fullRecord(root: THREE.Object3D): unknown {
       }
       nodes.push({
         ...base,
-        geo: { type: g.type, vtx: pos.count, tri: triCount(g), hash: geoHash(g) },
+        geo: { vtx: pos.count, tri: triCount(g), hash: geoHash(g), ...extras(m) },
         mat: matRec(m.material as THREE.MeshStandardMaterial),
         matIndex: mats.indexOf(m.material as THREE.Material),
       });
@@ -183,7 +213,7 @@ const add = (id: string, call: string, build: () => THREE.Object3D): void => {
   cases[id] = { call, ...(fullRecord(build()) as object) };
 };
 
-// The ten exported builders of the package, both owner colours.
+// The eleven exported builders, both owner colours.
 const BUILDERS: [string, (c: number) => THREE.Group][] = [
   ['buildWojownikOpus5', buildWojownikOpus5],
   ['buildOszczepnikOpus5', buildOszczepnikOpus5],
@@ -195,19 +225,26 @@ const BUILDERS: [string, (c: number) => THREE.Group][] = [
   ['buildBatteringRamOpus5', buildBatteringRamOpus5],
   ['buildEgyptianArcherOpus5', buildEgyptianArcherOpus5],
   ['buildSumerianArcherOpus5', buildSumerianArcherOpus5],
+  ['buildRydwanWolyBrazOpus5', buildRydwanWolyBrazOpus5],
 ];
 for (const [name, f] of BUILDERS) {
   add(`fn:${name}`, `${name}(OWNER_A)`, () => f(OWNER_A));
   add(`fn:${name}@B`, `${name}(OWNER_B)`, () => f(OWNER_B));
 }
 
-// The ten units.json records of the package through the real entry point
+// `buildCategoryModel` of the categories that use a model of the package
+// (`buildUnitModel` without a name).
+for (const c of ['lucznik', 'oszczepnik', 'zwiadowca', 'obleznicza', 'domyslny', 'nieznana-kategoria']) {
+  add(`cat:${c}`, `buildUnitModel('${c}', OWNER_A)`, () => buildUnitModel(c, OWNER_A));
+}
+
+// The ten Stone records and `Rydwan (woły)` (Bronze) through the real entry point
 // (`buildUnitModel(categoryOf(...), owner, name)`), PL and EN name.
 type Row = Record<string, unknown>;
 const rows = unitsJson as unknown as Row[];
 const records: unknown[] = [];
 for (const r of rows) {
-  if (r['Epoka'] !== 'Kamień') continue;
+  if (r['Epoka'] !== 'Kamień' && r['Jednostka'] !== 'Rydwan (woły)') continue;
   const pl = String(r['Jednostka']);
   const en = String(r['Nazwa EN'] ?? '');
   const role = String(r['Rola'] ?? r['Rola (linia)'] ?? '');

@@ -57,6 +57,7 @@ use super::lighting::SceneLights;
 use super::offscreen::{read_texture_rgba8, view_proj_wgpu};
 use crate::pick::camera::PickCamera;
 use crate::pick::three::{Mat4, Vec3};
+use crate::scene::FigureLod;
 
 /// The camera of one mesh pass: three `matrixWorld` + `projectionMatrix`
 /// for a `width × height` target (R-CLAUDE-R3D-BITWA-D). The world map uses
@@ -381,6 +382,10 @@ pub struct MeshBatch {
     /// instance matrices are `f32` in the web too). Code that replaces
     /// `matrices` must reset it.
     pub sort_point: Option<[f64; 3]>,
+    /// The far version of a figure mesh: drawn instead of `indices` in the
+    /// colour pass while the figure is small on screen (`lodMesh`,
+    /// `kamien-roblox-g1.ts`). The shadow pass keeps `indices`, like three.
+    pub figure_lod: Option<FigureLod>,
 }
 
 /// `geometry.computeBoundingSphere().center` of a flat `xyz` position list:
@@ -461,7 +466,36 @@ pub fn det3(m: &[f32; 16]) -> f64 {
         + e(2, 0) * (e(0, 1) * e(1, 2) - e(1, 1) * e(0, 2))
 }
 
+/// Below this height on screen (px) a figure is drawn in its far version
+/// (`DETAIL_MIN_PX`, `kamien-roblox-g1.ts`).
+pub const DETAIL_MIN_PX: f64 = 105.0;
+
 impl MeshBatch {
+    /// The indices the colour pass draws for a `height_px` tall target under
+    /// the camera: the far version of a figure mesh smaller than
+    /// [`DETAIL_MIN_PX`] (`figurePx`: `h * vh / (2 d tan(fov / 2)) * zoom`,
+    /// with `d` the distance from the camera to the mesh origin and `h` the
+    /// figure height under the mesh's largest scale), else `indices`.
+    #[must_use]
+    pub fn colour_indices(&self, camera: &Mat4, projection: &Mat4, height_px: u32) -> &[u32] {
+        let (Some(lod), Some(m)) = (&self.figure_lod, self.matrices.first()) else {
+            return &self.indices;
+        };
+        let w = |i: usize| f64::from(m[i]);
+        let axis = |c: usize| w(c) * w(c) + w(c + 1) * w(c + 1) + w(c + 2) * w(c + 2);
+        let scale = axis(0).max(axis(4)).max(axis(8)).sqrt();
+        let [dx, dy, dz] = [0, 1, 2].map(|k| w(12 + k) - camera.e[12 + k]);
+        let d = (dx * dx + dy * dy + dz * dz).sqrt();
+        // `projection.e[5]` is `zoom / tan(fov / 2)` (negated by a mirrored camera).
+        let cot = projection.e[5].abs();
+        let px = lod.height * scale * f64::from(height_px) * cot / (2.0 * d.max(1e-4));
+        if px < DETAIL_MIN_PX {
+            &lod.far
+        } else {
+            &self.indices
+        }
+    }
+
     fn vertex_bytes(&self) -> Vec<u8> {
         let n = self.positions.len() / 3;
         let mut floats = Vec::with_capacity(n * VERTEX_FLOATS);
@@ -554,7 +588,8 @@ struct PipelineKey {
 }
 
 impl PipelineKey {
-    fn of(b: &MeshBatch, samples: u32) -> Self {
+    /// `mirrored`: the projection flips the frame, which reverses the winding.
+    fn of(b: &MeshBatch, samples: u32, mirrored: bool) -> Self {
         let bias = match (b.topology, b.material.polygon_offset) {
             // wgpu accepts a depth bias on triangle topologies only (and
             // WebGL's POLYGON_OFFSET_FILL does not affect lines either).
@@ -569,7 +604,7 @@ impl PipelineKey {
             topology: b.topology,
             bias,
             side: b.material.side,
-            flipped: b.flipped(),
+            flipped: b.flipped() ^ mirrored,
             transparent: b.material.transparent,
             depth_write: b.material.depth_write,
             depth_test: b.material.depth_test,
@@ -1574,12 +1609,13 @@ pub fn render_batches_cached_target(
         .map(|i| &batches[i])
         .filter(|b| !b.matrices.is_empty() && !b.indices.is_empty())
         .map(|b| {
-            let key = PipelineKey::of(b, samples);
+            let key = PipelineKey::of(b, samples, cam_projection.e[5] < 0.0);
             pipelines
                 .entry(key)
                 .or_insert_with(|| create_pipeline(device, &layout, &module, key));
             let pos = b.vertex_bytes();
-            let idx: Vec<u8> = b.indices.iter().flat_map(|i| i.to_le_bytes()).collect();
+            let drawn = b.colour_indices(&cam_world, &cam_projection, height);
+            let idx: Vec<u8> = drawn.iter().flat_map(|i| i.to_le_bytes()).collect();
             Gpu {
                 key,
                 map: b
@@ -1594,7 +1630,7 @@ pub fn render_batches_cached_target(
                     &b.instance_bytes(),
                     wgpu::BufferUsages::VERTEX,
                 ),
-                index_count: u32::try_from(b.indices.len()).unwrap_or(u32::MAX),
+                index_count: u32::try_from(drawn.len()).unwrap_or(u32::MAX),
                 instance_count: u32::try_from(b.matrices.len()).unwrap_or(u32::MAX),
             }
         })
@@ -1729,13 +1765,13 @@ impl WordHash {
 
 /// Content key of the GPU buffers of `b` (vertices, indices, instances and
 /// map): two batches with the same key upload the same bytes.
-fn mesh_key(b: &MeshBatch) -> u64 {
+fn mesh_key(b: &MeshBatch, indices: &[u32]) -> u64 {
     let mut h = WordHash::new();
     h.floats(&b.positions);
     h.floats(&b.vertex_colors);
     h.floats(&b.normals);
     h.floats(&b.uvs);
-    h.words(&b.indices);
+    h.words(indices);
     h.len(b.matrices.len());
     for m in &b.matrices {
         for v in m {
@@ -2138,12 +2174,13 @@ pub fn render_batches_persistent_target(
         if b.matrices.is_empty() || b.indices.is_empty() {
             continue;
         }
-        let key = PipelineKey::of(b, samples);
+        let key = PipelineKey::of(b, samples, cam_projection.e[5] < 0.0);
         if !shared.pipelines.contains_key(&key) {
             let p = create_pipeline(device, &shared.layout, &shared.module, key);
             shared.pipelines.insert(key, p);
         }
-        let mk = mesh_key(b);
+        let drawn = b.colour_indices(&cam_world, &cam_projection, height);
+        let mk = mesh_key(b, drawn);
         match cache.meshes.get_mut(&mk) {
             Some(m) => {
                 m.used = frame;
@@ -2151,7 +2188,7 @@ pub fn render_batches_persistent_target(
             }
             None => {
                 let pos = b.vertex_bytes();
-                let idx: Vec<u8> = b.indices.iter().flat_map(|i| i.to_le_bytes()).collect();
+                let idx: Vec<u8> = drawn.iter().flat_map(|i| i.to_le_bytes()).collect();
                 let mesh = CachedMesh {
                     map: b.texture.as_ref().map(|t| {
                         map_group(
@@ -2169,7 +2206,7 @@ pub fn render_batches_persistent_target(
                         &b.instance_bytes(),
                         wgpu::BufferUsages::VERTEX,
                     ),
-                    index_count: u32::try_from(b.indices.len()).unwrap_or(u32::MAX),
+                    index_count: u32::try_from(drawn.len()).unwrap_or(u32::MAX),
                     instance_count: u32::try_from(b.matrices.len()).unwrap_or(u32::MAX),
                     used: frame,
                 };
@@ -2306,7 +2343,33 @@ mod tests {
             render_order: order,
             sort_center: None,
             sort_point: None,
+            figure_lod: None,
         }
+    }
+
+    /// `figurePx` of `kamien-roblox-g1.ts`: the far version is drawn while the
+    /// figure is under [`DETAIL_MIN_PX`] on screen.
+    #[test]
+    fn a_small_figure_draws_its_far_version() {
+        let mut camera = Mat4 { e: [0.0; 16] };
+        let mut projection = Mat4 { e: [0.0; 16] };
+        // `1 / tan(45 deg / 2)`.
+        projection.e[5] = 1.0 + std::f64::consts::SQRT_2;
+        let far = vec![9, 9, 9];
+        let mut b = batch(0, false, 0.0);
+        b.figure_lod = Some(crate::scene::FigureLod {
+            far: std::sync::Arc::new(far.clone()),
+            height: 0.66,
+        });
+        // 0.66 * 400 * e[5] / (2 d) = 105 at d = 3.035.
+        for (distance, expected) in [(3.0, vec![0, 1, 2]), (3.1, far.clone())] {
+            camera.e[14] = distance;
+            assert_eq!(b.colour_indices(&camera, &projection, 400), expected);
+        }
+        // A figure without a far version keeps its indices.
+        camera.e[14] = 100.0;
+        b.figure_lod = None;
+        assert_eq!(b.colour_indices(&camera, &projection, 400), [0, 1, 2]);
     }
 
     #[test]

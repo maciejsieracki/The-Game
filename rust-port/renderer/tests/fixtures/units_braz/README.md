@@ -54,3 +54,9 @@ model for that call and compares it in full against the referenced record.
 
 Floats are stored as IEEE-754 binary64 bits (`hx()` in `gen.ts`, 16 hex digits
 per number), compared in Rust with `to_bits()`.
+
+## Ox chariot (R-RUST-MODELE-KAMIEN-20261230)
+
+The web rebuilt `Rydwan (woły)` at `a3e12ef35`. Its five cases of `units_braz.json` are kept but
+superseded: `tests/units_braz_web_parity.rs` skips them, `tests/units_kamien_web_parity.rs` checks
+the builder against `a3e12ef35`.

@@ -9,7 +9,7 @@
 //! groups as Three.js r169):
 //! - [`box_geometry`], [`cylinder_geometry`], [`cone_geometry`],
 //!   [`sphere_geometry`], [`torus_geometry`], [`plane_geometry`],
-//!   [`circle_geometry`], [`ring_geometry`] ([`prims`]);
+//!   [`circle_geometry`], [`ring_geometry`], [`lathe_geometry`] ([`prims`]);
 //! - [`icosahedron_geometry`], [`dodecahedron_geometry`],
 //!   [`octahedron_geometry`], [`tetrahedron_geometry`],
 //!   [`polyhedron_geometry`] ([`polyhedron`]);
@@ -45,8 +45,8 @@ pub use polyhedron::{
     tetrahedron_geometry,
 };
 pub use prims::{
-    box_geometry, circle_geometry, cone_geometry, cylinder_geometry, plane_geometry, ring_geometry,
-    sphere_geometry, torus_geometry,
+    box_geometry, circle_geometry, cone_geometry, cylinder_geometry, lathe_geometry,
+    plane_geometry, ring_geometry, sphere_geometry, torus_geometry,
 };
 pub use shape::{
     extrude_geometry, shape_geometry, shape_geometry_multi, ExtrudeOptions, Path2, Shape,

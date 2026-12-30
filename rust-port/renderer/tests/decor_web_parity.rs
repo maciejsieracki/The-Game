@@ -1447,6 +1447,7 @@ fn rl_geo(kind: &str) -> Arc<Geometry> {
             return Arc::new(Geometry {
                 mesh: m,
                 colors: Some(colors),
+                ..Geometry::default()
             });
         }
         other => panic!("unknown geometry {other}"),

@@ -182,6 +182,7 @@ pub fn river_batches(ribbons: &RiverRibbons, fog: &RiverFog<'_>) -> Vec<MeshBatc
             render_order: entry.render_order,
             sort_center: geometry_bounds_center(&g.positions),
             sort_point: None,
+            figure_lod: None,
         });
     }
     out

@@ -71,6 +71,7 @@ impl Parts {
         Geometry {
             mesh,
             colors: Some(self.col.iter().map(|&v| v as f32).collect()),
+            ..Geometry::default()
         }
     }
 }

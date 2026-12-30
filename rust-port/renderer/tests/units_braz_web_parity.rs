@@ -9,6 +9,10 @@
 //! `tests/fixtures/units_kamien` (P4.19). A case stored as `sameAs` (the
 //! generator found its full web record identical to an earlier case) is
 //! compared, in full, against the referenced web record.
+//!
+//! The ox chariot (`Rydwan (woły)`) was rebuilt on the web at `a3e12ef35`; its
+//! five `edb8fb56` cases are superseded by the `a3e12ef35` reference checked in
+//! `units_kamien_web_parity.rs` (R-RUST-MODELE-KAMIEN-20261230).
 
 #[path = "unit_core_json.rs"]
 mod json;
@@ -27,7 +31,6 @@ use civ_renderer::models::unit_core::{
 };
 use civ_renderer::models::units_braz;
 use civ_renderer::models::units_braz::geo::BrazGeo;
-use civ_renderer::models::units_kamien::geo::KamienGeo;
 use civ_renderer::models::units_zelazo::geo::ZelazoGeo;
 use json::{parse, J};
 
@@ -108,6 +111,15 @@ fn record<'a>(fx: &'a J, pl: &str) -> &'a J {
         .unwrap_or_else(|| panic!("record {pl}"))
 }
 
+/// Cases of the `edb8fb56` ox chariot, superseded by `units_kamien.json`.
+const SUPERSEDED: [&str; 5] = [
+    "fn:buildRydwanWolyBrazOpus5",
+    "fn:buildRydwanWolyBrazOpus5@B",
+    "unit:Rydwan (wo\u{142}y)",
+    "unitB:Rydwan (wo\u{142}y)",
+    "unitEn:Rydwan (wo\u{142}y)",
+];
+
 /// Rust counterpart of every fixture case id.
 fn rust_case(fx: &J, id: &str) -> Result<UnitModel, String> {
     if let Some(rest) = id.strip_prefix("fn:") {
@@ -152,7 +164,7 @@ fn web_record<'a>(fx: &'a J, id: &str) -> &'a J {
 
 /// `geometry.type` of the Three class the web builder allocates for `geo`
 /// (exhaustive over the parametric primitives; module bodies by type).
-/// P4.27: `Prim::HexRing/LeafBlade/Kamien/Braz/Zelazo` became module bodies
+/// P4.27: `Prim::HexRing/LeafBlade/Braz/Zelazo` became module bodies
 /// (`Geo::Body`) — forced type adjustment, same mapping.
 fn three_type(geo: &Geo) -> &'static str {
     match geo {
@@ -170,13 +182,6 @@ fn three_type(geo: &Geo) -> &'static str {
                 "ShapeGeometry"
             } else if geo.body_as::<LeafBlade>().is_some() {
                 "BufferGeometry"
-            } else if let Some(k) = geo.body_as::<KamienGeo>() {
-                match k {
-                    KamienGeo::Taper { .. }
-                    | KamienGeo::NguniShell { .. }
-                    | KamienGeo::NguniFace { .. } => "BufferGeometry",
-                    KamienGeo::Circle { .. } => "CircleGeometry",
-                }
             } else if let Some(b) = geo.body_as::<BrazGeo>() {
                 b.three_type()
             } else if let Some(z) = geo.body_as::<ZelazoGeo>() {
@@ -372,7 +377,12 @@ fn every_web_case_is_reproduced_bit_for_bit() {
     let cases = fx.at("cases").obj();
     let mut per_kind = [0usize; 4];
     let mut same_as = 0usize;
+    let mut superseded = 0usize;
     for (id, w) in cases {
+        if SUPERSEDED.contains(&id.as_str()) {
+            superseded += 1;
+            continue;
+        }
         let web = web_record(&fx, id);
         if w.get("sameAs").is_some() {
             same_as += 1;
@@ -421,7 +431,8 @@ fn every_web_case_is_reproduced_bit_for_bit() {
         }
     }
     assert_eq!(cases.len(), 180, "fixture cases");
-    assert_eq!(per_kind, [60, 40, 40, 40]);
+    assert_eq!(superseded, SUPERSEDED.len(), "superseded cases present");
+    assert_eq!(per_kind, [58, 39, 39, 39]);
     assert!(
         c.errs.is_empty(),
         "{} mismatches:\n{}",
@@ -475,6 +486,9 @@ fn the_records_cover_every_mod06_builder_and_counts_match_the_web() {
     );
     let cases = fx.at("cases");
     for (f, b) in BUILDERS {
+        if b == Base::RydwanWolyBrazOpus5 {
+            continue; // superseded, see `SUPERSEDED`
+        }
         let m = build_base(b, OWNER_A).expect("ported");
         let w = web_record(&fx, &format!("fn:{f}"));
         let s = m.signature();
