@@ -614,6 +614,10 @@
       ],
       "tylkoCI": "Pelny zestaw web_compare (wszystkie sceny, high wg listy, check-reference.sh; tools/web_compare/build-web.sh) robi CI. Lokalnie tylko wybrane sceny: bramka web-compare-lokalnie (--pelne, tools/web-compare-lokalnie.mjs)."
     },
+    "tools-testy.yml": {
+      "lokalne": [],
+      "tylkoCI": "Runs every tools/**/*.test.mjs file (pattern search, one node process per file, zero-test and skipped counts checked). Local runs: node --test <file> for each file; the gates of the single files stay in their entries above."
+    },
     "tauri-gpu3d.yml": {
       "lokalne": [],
       "tylkoCI": "Testy gpu3d i e2e Tauri wymagaja GPU i uruchomienia powloki; robi to CI."
