@@ -12,7 +12,6 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
 # main.cityPanel and main.mapState). gra/src does not appear in the probe log of the measured node steps; the browser steps
 # (Playwright) are not probed. Web sources are read via git show <pin> or git archive, which the probe does not count.
 # src-tauri/src/gpu3d/**: tools/dom-harness/mutate-i18n-panels.mjs copies the whole directory (cpSync).
-# src-tauri/src/lib.rs: src-tauri/frontend-v2/src/controller/saveSlots.test.mjs reads the command list of the Tauri shell from it.
 # .github/workflows/**: tools/check-dom-harness-ci.test.mjs and tools/check-frontend-ci-paths.test.mjs read the workflow files.
 # .github/scripts/apt-install.sh and playwright-deps.sh: bash scripts of the Playwright step (not node, so the probe does not
 # see them; listed by hand, as in rust-renderer.yml).
