@@ -1,0 +1,16 @@
+2026-12-24T21:19:06.3236957Z running 296 tests
+2026-12-24T21:19:09.1515668Z test gpu3d::runtime::tests::move_with_movement_left_hides_range_and_route_until_the_glide_ends ... ok
+2026-12-24T21:19:09.1516788Z test gpu3d::runtime::tests::msaa_follows_preset_unless_overridden ... ok
+2026-12-24T21:19:09.1518253Z test gpu3d::runtime::tests::open_battle_freezes_the_world_camera ... ok
+2026-12-24T21:19:10.7803655Z test gpu3d::runtime::tests::open_battle_keeps_mouse_and_escape_off_the_world ... ok
+2026-12-24T21:19:10.7804739Z test gpu3d::runtime::tests::perf_large_map_frame_times ... ignored, measurement (llvmpipe), run on demand
+2026-12-24T21:19:10.7805829Z test gpu3d::runtime::tests::perf_window_frame_handoff ... ignored, measurement (llvmpipe), run on demand
+2026-12-24T21:19:11.2342475Z test gpu3d::runtime::tests::pick_after_resize_hits_the_same_hex ... ok
+2026-12-24T21:19:11.2344041Z test gpu3d::runtime::tests::render_target_is_css_size_times_limited_pixel_ratio ... ok
+2026-12-24T21:19:11.2345754Z test gpu3d::runtime::tests::resize_sequence_keeps_aspect_and_survives_minimise ... ok
+2026-12-24T21:19:12.4850701Z test gpu3d::runtime::tests::session_pixel_ratio_follows_scale_and_zoom_without_leaking_targets ... ok
+2026-12-24T21:19:12.4851677Z test gpu3d::runtime::tests::solid_frame_is_the_clear_colour_and_tightly_packed ... ok
+2026-12-24T21:19:12.5858092Z test gpu3d::runtime::tests::targets_follow_resizes_without_accumulating ... ok
+2026-12-24T21:19:19.4149856Z test gpu3d::runtime::tests::window_frames_do_not_accumulate_gpu_resources ... ok
+2026-12-24T21:21:56.3303316Z test gpu3d::runtime::tests::window_frames_reach_the_screen_without_leaving_the_gpu ... ok
+2026-12-24T21:21:56.7875196Z test gpu3d::scene::tests::engine_session_maps_to_a_terrain_scene_and_object_batches ... ok
