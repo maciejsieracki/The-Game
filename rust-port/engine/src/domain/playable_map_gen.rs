@@ -37,7 +37,9 @@ use crate::data::civilizations::{
 use crate::domain::hex::HexCoord;
 use crate::domain::map_generator::{generate_map_opts, GenOpts, GeneratedMap, Terrain, WorldType};
 use crate::domain::map_snapshot::RiverPoint;
-use crate::domain::mapgen::cluster_compute::{build_cluster_spawn_plan, BuildClusterSpawnInput};
+use crate::domain::mapgen::cluster_compute::{
+    build_cluster_spawn_plan_player_first, placed_civ_type_count, BuildClusterSpawnInput,
+};
 use crate::domain::mapgen::cluster_mass::find_best_player_start_hex;
 use crate::domain::mapgen::generate::{
     generate, generate_keeping_deleted_deposits, hex_record_to_generated_map, GeneratedWorld,
@@ -457,7 +459,7 @@ fn shift_spawn_plan_owner_ids(plan: &mut ClusterSpawnPlan) {
 }
 
 /// Web `buildClusterStartPlan` (`cluster-start.ts:128`) dla mapy sesji: plan rozmieszczenia klastrow
-/// (`buildClusterSpawnPlan` -> `computeClusters`), przesuniecie id AI +1 i akceptacja slotow z kolizja
+/// (`buildClusterSpawnPlan` -> `computeClusters`, in the player-first variant of the approved deviation), przesuniecie id AI +1 i akceptacja slotow z kolizja
 /// dystansu miast, nazwy miast z globalnym zbiorem uzytych. `None` przy bledzie generatora klastrow
 /// albo gdy stolica gracza z planu nie lezy na przejezdnym heksie mapy sesji.
 pub fn build_session_cluster_start_plan(
@@ -468,7 +470,7 @@ pub fn build_session_cluster_start_plan(
 ) -> Option<ClusterStartPlan> {
     let preferred = (!spec.selected_ai_civ_ids.is_empty()).then_some(spec.selected_ai_civ_ids);
     let pools = city_name_pools();
-    let spawn_plan = build_cluster_spawn_plan(&BuildClusterSpawnInput {
+    let spawn_plan = build_cluster_spawn_plan_player_first(&BuildClusterSpawnInput {
         map: generated,
         civs: civs_data(),
         seed,
@@ -481,7 +483,7 @@ pub fn build_session_cluster_start_plan(
     })
     .ok()?;
     // Brak klastra gracza = zastepcze (0,0) bez slotow: to nie jest plan startu (web: `capitalOf(...) ??
-    // fallbackHex`, `cluster-spawn.ts:248`).
+    // fallbackHex`, `cluster-spawn.ts:248`). Player first: only a map without any land gets here.
     let player_cluster_missing = spawn_plan
         .placement
         .klastry
@@ -513,6 +515,13 @@ pub fn build_session_cluster_start_plan(
         Some(&mut picker),
     )
     .ok()
+}
+
+/// Civilisations other than the player that a session asks the cluster placement for: `civTypesCount`
+/// capped by the roster of the start epoch, without the player.
+pub fn session_foreign_civ_count(epoch_id: &str, civ_types_count: u16) -> usize {
+    let types = placed_civ_type_count(civs_data(), epoch_id, i64::from(civ_types_count));
+    usize::try_from(types.saturating_sub(1)).unwrap_or(0)
 }
 
 /// Web `menuLabelToDims(label)` (`generator.ts:823`): wymiary `(szerokosc, wysokosc)` siatki hex.
