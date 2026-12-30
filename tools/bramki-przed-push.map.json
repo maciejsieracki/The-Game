@@ -155,7 +155,7 @@
       "polecenia": [["node", "--test", "tools/gpu3d-filtr.test.mjs"]]
     },
     "gpu3d-lokalnie": {
-      "opis": "Testy gpu3d lokalnie (tools/gpu3d-filtr.mjs): cargo test --features gpu3d, szeregowo, REQUIRE_GPU=1 (jak tauri-gpu3d.yml); wybiera filtr modulu zmienionego pliku, a dla wspolnego modulu albo wejscia spoza modulu caly zestaw. Brak adaptera (Mesa lavapipe), SKIPPED albo 0 uruchomionych testow = NIE SPRAWDZONO (kod 3), nigdy zielone. Dlugi (kompilacja z cecha gpu3d, zimno kilka minut; caly zestaw ok. 20 min): tylko z --pelne",
+      "opis": "Testy gpu3d lokalnie (tools/gpu3d-filtr.mjs): cargo test --features gpu3d, szeregowo, REQUIRE_GPU=1 (jak tauri-gpu3d.yml); wybiera filtr modulu zmienionego pliku, a dla wspolnego modulu albo wejscia spoza modulu caly zestaw. Brak adaptera (Mesa lavapipe), SKIPPED albo 0 uruchomionych testow = NIE SPRAWDZONO (kod 3), nigdy zielone. Dlugi (kompilacja z cecha gpu3d, zimno kilka minut; caly zestaw ok. 20 min): tylko z --pelne. Nota o zakresie: regula wyboru (naglowek tools/gpu3d-filtr.mjs, pkt 5) daje w tym repo caly zestaw dla 26 z 29 modulow gpu3d, bo modul uzywany przez inne moduly zawsze idzie w caly zestaw; zawezenie wymaga domkniecia zaleznosci przez cechy i inferencje typow, wiec nie jest zrobione; ryzyko resztkowe opisane w naglowku skryptu. Cel cargo: CARGO_TARGET_DIR ustawiony przez bramke (albo --cel-cargo <katalog> przy bramki-przed-push.mjs); bez niego katalog tymczasowy w /tmp",
       "szybka": false,
       "katalog": ".",
       "cargo": true,
