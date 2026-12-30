@@ -32,3 +32,6 @@ Napis w kodzie nie jest dowodem, że gracz go widzi; brak trafienia grep nie jes
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, deployu, zmian w gra/. Agenci nie pushują.
+
+## DOPISEK 2026-12-30 po obronie r1 (rozstrzygnięcie działu)
+K1: w etapie 1 wystarcza dowód na jeden skok (funkcja otaczająca i pierwsze odwołanie) z oznaczeniem NIEROZSTRZYGNIĘTE; pełny łańcuch do ekranu sprawdza się przy zmianie danego tekstu (etap 2). Spis ma to mówić wprost i nie może liczyć takich wpisów jako widocznych. Przydział działów wg plików z ZADANIA-DZIALOW (jak w obronie), client → D2 do potwierdzenia przez orkiestratora.
