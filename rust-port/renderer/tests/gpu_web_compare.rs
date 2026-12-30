@@ -187,6 +187,16 @@
 //! `scene.json` `terrainTriangles`: the triangles `buildScene` must have in every
 //! scene ([`terrain_triangles`]).
 //!
+//! Quality `low` (R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230,
+//! `WEB_COMPARE_QUALITY=low`): the game bundles one map quality into
+//! `renderQuality` and `mapDetailQuality` (`bundledMapQualityPreset`,
+//! `newGameMapDefaults.ts:175-179`), so both sides draw low + low
+//! ([`run_quality`]). `scene.json` `lowQuality` holds the preset of the port and
+//! what the Rust frame really drew; `checkLowQuality` of `entry.ts` compares it
+//! with `resolveRenderPreset` and the scene graph of the web, so a web or Rust
+//! frame that is not low fails. `WEB_COMPARE_LOW=<defect>` ([`LowDefect`]) =
+//! the negative tests.
+//!
 //! Besides `map.json` the test writes `scene.json` (fog sets, cities, units:
 //! the extra input of `tools/web_compare/entry.ts`, `{}` for map-only
 //! scenes).
@@ -260,8 +270,8 @@ use civ_renderer::gpu::{
     fog_hidden_clear_color, fog_of_war_batches, fog_of_war_from_sets, map_object_batches,
     project_to_pixel, receives_fog, receives_shadow, render_batches_with, river_batches,
     session_map_batches, session_sky_batches, unit_batches, unit_overlay_batches,
-    unit_plate_batches, DrawCamera, FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier,
-    RiverFog, HIGHLIGHT_LABEL, RIVER_LABEL, ROUTE_LABEL, SELECTION_LABEL,
+    unit_plate_batches, DrawCamera, FrameEffects, GpuContext, GpuError, MeshBatch, QualityEffects,
+    QualityTier, RiverFog, HIGHLIGHT_LABEL, RIVER_LABEL, ROUTE_LABEL, SELECTION_LABEL,
 };
 use civ_renderer::gpu::{casts_shadow, BatchTopology, Shading, ShadowSettings};
 use civ_renderer::gpu::{
@@ -299,7 +309,7 @@ use civ_renderer::session_map::build_session_terrain;
 use civ_renderer::session_map::objects::{SessionObjects, SessionObjectsFrame};
 use civ_renderer::session_map::rivers::session_river_ribbons;
 use civ_renderer::session_map::session_fog_sets;
-use civ_renderer::terrain::coast::CoastLayerKind;
+use civ_renderer::terrain::coast::{coast_geometry, CoastLayerKind};
 use civ_renderer::terrain::InstanceLayer;
 use civ_renderer::terrain::MapDetailQuality;
 use civ_renderer::units::overlay::bundled::BundledTokenAssets;
@@ -2850,6 +2860,168 @@ fn cloud_scene_preset(scene: &str) -> Option<(QualityTier, MapDetailQuality)> {
     }
 }
 
+/// `(renderQuality, mapDetailQuality)` of `scene` in a run of
+/// `WEB_COMPARE_QUALITY=<run>`: the scene's own preset ([`cloud_scene_preset`]),
+/// else `high`, `low` + `low` (the game bundle, `newGameMapDefaults.ts:175-179`)
+/// or `medium`; `medium` and `high` keep `mapDetailQuality: 'high'`, the default
+/// of `normalizeMapRenderOptions` (`mapRenderStyle.ts:107`).
+fn run_quality(run: &str, scene: &str) -> (QualityTier, MapDetailQuality) {
+    cloud_scene_preset(scene).unwrap_or(match run {
+        "high" => (QualityTier::High, MapDetailQuality::High),
+        "low" => (QualityTier::Low, MapDetailQuality::Low),
+        _ => (QualityTier::Medium, MapDetailQuality::High),
+    })
+}
+
+/// `WEB_COMPARE_LOW=<defect>`: negative tests of a low run, the Rust frame only.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum LowDefect {
+    /// The frame of the medium run (`renderQuality` medium, detail high).
+    Medium,
+    /// The full-detail coast: the coast simplification of low left out.
+    FullCoast,
+    /// 36 clouds: the cloud simplification of low left out.
+    FullClouds,
+    /// The sun shadows of quality high.
+    Shadows,
+    /// MSAA 4x of quality high.
+    Msaa,
+}
+
+fn low_defect(run: &str, tier: QualityTier) -> Option<LowDefect> {
+    let name = std::env::var("WEB_COMPARE_LOW").ok()?;
+    assert!(
+        run == "low" && tier == QualityTier::Low,
+        "WEB_COMPARE_LOW: a scene drawn at quality low in a WEB_COMPARE_QUALITY=low run"
+    );
+    let defect = match name.as_str() {
+        "medium" => LowDefect::Medium,
+        "full-coast" => LowDefect::FullCoast,
+        "full-clouds" => LowDefect::FullClouds,
+        "shadows" => LowDefect::Shadows,
+        "msaa" => LowDefect::Msaa,
+        _ => panic!("WEB_COMPARE_LOW: unknown defect {name:?}"),
+    };
+    report(&format!(
+        "WEB COMPARE: negative test, low run with {name:?} in the Rust frame"
+    ));
+    Some(defect)
+}
+
+/// The settings of the port for `(renderQuality, mapDetailQuality)` on a
+/// `cols x rows` map.
+fn quality_effects(
+    tier: QualityTier,
+    detail: MapDetailQuality,
+    (cols, rows): (u32, u32),
+) -> QualityEffects {
+    let render = match tier {
+        QualityTier::Low => MapDetailQuality::Low,
+        QualityTier::Medium => MapDetailQuality::Medium,
+        QualityTier::High => MapDetailQuality::High,
+    };
+    QualityEffects::new(render, detail, cols, rows)
+}
+
+/// Coast instances drawn with the lite (`low`) and the full strip geometry.
+fn coast_counts(coast: &[(CoastLayerKind, InstanceLayer)]) -> (usize, usize) {
+    let mut counts = (0, 0);
+    for (kind, layer) in coast {
+        if layer.geometry == coast_geometry(*kind, true) {
+            counts.0 += layer.matrices.len();
+        } else {
+            assert!(layer.geometry == coast_geometry(*kind, false), "coast");
+            counts.1 += layer.matrices.len();
+        }
+    }
+    counts
+}
+
+/// `scene.json` `lowQuality`: the preset of the port for low and what the Rust
+/// frame drew (`checkLowQuality` of `entry.ts`).
+fn low_quality_json(
+    preset: &QualityEffects,
+    shadows: bool,
+    antialias: bool,
+    clouds: usize,
+    coast: (usize, usize),
+) -> serde_json::Value {
+    let p = preset.preset;
+    serde_json::json!({
+        "preset": {
+            "robloxLite": p.roblox_lite,
+            "antialias": p.antialias,
+            "pixelRatioMax": p.pixel_ratio_max,
+            "shadowsEnabled": p.shadows_enabled,
+            "shadowMapSize": p.shadow_map_size,
+            "fogFarMul": p.fog_far_mul,
+        },
+        "drawn": {
+            "shadows": shadows,
+            "antialias": antialias,
+            "clouds": clouds,
+            "coastLite": coast.0,
+            "coastFull": coast.1,
+        },
+    })
+}
+
+/// Sky clouds of the batches (`addRobloxSkyDecor`: 5 puffs per cloud).
+fn cloud_count(sky: &[MeshBatch]) -> usize {
+    let puffs: usize = sky.iter().map(|b| b.matrices.len()).sum();
+    puffs / 5
+}
+
+/// R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230: what quality low changes against
+/// medium in the port, data only (no adapter): the lite coast, 14 clouds, pixel
+/// ratio 1; shadows and antialiasing stay off (`resolveRenderPreset`,
+/// `mapRenderStyle.ts:114-160`).
+#[test]
+fn quality_low_of_the_scene_map_is_low() {
+    let full = scene_map(MAP_W, MAP_H);
+    let compact = fixture::compact(&full).compact;
+    let (tier, detail) = run_quality("low", "");
+    assert_eq!((tier, detail), (QualityTier::Low, MapDetailQuality::Low));
+    let medium = run_quality("medium", "");
+    assert_eq!(medium, (QualityTier::Medium, MapDetailQuality::High));
+    let low = quality_effects(tier, detail, (MAP_W, MAP_H));
+    // The `medium` bundle of the game (detail medium) is not lite on this map.
+    let mid = quality_effects(
+        QualityTier::Medium,
+        MapDetailQuality::Medium,
+        (MAP_W, MAP_H),
+    );
+    for q in [&low, &mid] {
+        assert!(!q.preset.shadows_enabled && !q.antialias());
+        assert!(q.frame_effects(true, true).shadow.is_none());
+    }
+    assert!(low.roblox_lite() && !mid.roblox_lite());
+    assert!((low.pixel_ratio(2.0) - 1.0).abs() < 1e-12);
+    assert!((mid.pixel_ratio(2.0) - 2.0).abs() < 1e-12);
+
+    let terrain_of = |d| build_session_terrain(&compact, d).expect("compact map");
+    let (lite, mid_terrain) = (terrain_of(detail), terrain_of(MapDetailQuality::Medium));
+    assert!(lite.scene.roblox_lite && !mid_terrain.scene.roblox_lite);
+    assert_eq!(cloud_count(&session_sky_batches(&lite)), 14);
+    assert_eq!(cloud_count(&session_sky_batches(&mid_terrain)), 36);
+    let (low_coast, mid_coast) = (
+        coast_counts(&lite.scene.coast),
+        coast_counts(&mid_terrain.scene.coast),
+    );
+    assert!(low_coast.0 > 0 && low_coast.1 == 0, "{low_coast:?}");
+    assert!(mid_coast.0 == 0 && mid_coast.1 > 0, "{mid_coast:?}");
+    // Lite leaves the edge strips out.
+    let edges = |t: &[(CoastLayerKind, InstanceLayer)]| {
+        t.iter()
+            .filter(|(k, _)| *k == CoastLayerKind::WaterEdge)
+            .map(|(_, l)| l.matrices.len())
+            .sum::<usize>()
+    };
+    assert_eq!(edges(&lite.scene.coast), 0);
+    assert!(edges(&mid_terrain.scene.coast) > 0);
+    assert!(terrain_triangles(&full, detail) < terrain_triangles(&full, MapDetailQuality::Medium));
+}
+
 const fn web_tier(t: QualityTier) -> &'static str {
     match t {
         QualityTier::Low => "low",
@@ -3549,8 +3721,26 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     // (`mapRenderStyle.ts:113-127`; low → lite, medium → lite above 3000
     // hexes, high → full) and gives 14 or 36 clouds (`robloxCity.ts:278`).
     let cloud_preset = cloud_scene_preset(&scene);
-    let detail = cloud_preset.map_or(MapDetailQuality::High, |p| p.1);
-    let mut terrain = build_session_terrain(&terrain_compact.compact, detail).expect("compact map");
+    // `WEB_COMPARE_QUALITY` = the quality of the run (R-CLAUDE-R3D-ANTYALIASING-
+    // 20261222 high, R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230 low).
+    let run = std::env::var("WEB_COMPARE_QUALITY").unwrap_or_default();
+    let (tier, detail) = run_quality(&run, &scene);
+    let defect = low_defect(&run, tier);
+    // What the Rust frame draws: `tier` / `detail` but for the negative tests.
+    let (drawn_tier, drawn_detail) = match defect {
+        Some(LowDefect::Medium) => run_quality("medium", ""),
+        Some(LowDefect::FullCoast) => (tier, MapDetailQuality::High),
+        _ => (tier, detail),
+    };
+    let mut terrain =
+        build_session_terrain(&terrain_compact.compact, drawn_detail).expect("compact map");
+    match defect {
+        Some(LowDefect::FullCoast) => terrain.scene.roblox_lite = true,
+        Some(LowDefect::FullClouds) => terrain.scene.roblox_lite = false,
+        _ => {}
+    }
+    // Counted before the negative tests that drop or recolour coast layers.
+    let drawn_coast = coast_counts(&terrain.scene.coast);
     if scene == "shore" && drop_object {
         // Negative test of `shore`: the shallow-water pool / edge strips in
         // the deep-sea colour (wrong shallow colour, Rust frame only).
@@ -3649,24 +3839,26 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     // `mapRenderStyle.ts:139-146`) ↔ `QualityTier::High` + MSAA 4×;
     // `WEB_COMPARE_MSAA=0` keeps the Rust frame single-sampled (the
     // measurement before MSAA).
-    let high = cloud_preset.map_or_else(
-        || std::env::var("WEB_COMPARE_QUALITY").is_ok_and(|q| q == "high"),
-        |p| p.0 == QualityTier::High,
-    );
-    let tier = match cloud_preset {
-        Some((t, _)) => t,
-        None if high => QualityTier::High,
-        None => QualityTier::Medium,
-    };
-    let mut effects = FrameEffects::web_roblox(tier, map_w, map_h);
+    let high = tier == QualityTier::High;
+    let drawn = quality_effects(drawn_tier, drawn_detail, (map_w, map_h));
+    let mut effects = FrameEffects::web_roblox(drawn_tier, map_w, map_h);
     assert_eq!(effects.shadow.is_some(), high);
+    assert_eq!(
+        effects.shadow,
+        drawn.frame_effects(true, true).shadow,
+        "shadows of the preset"
+    );
+    if defect == Some(LowDefect::Shadows) {
+        effects.shadow = FrameEffects::web_roblox(QualityTier::High, map_w, map_h).shadow;
+    }
     // `sun.castShadow = zoomFlags.shadows` (`scene.ts:3241-3250`).
     if zoom.as_ref().is_some_and(|z| !z.flags.shadows) {
         effects.shadow = None;
     }
     assert!(effects.fog.is_some());
     let msaa_off = std::env::var("WEB_COMPARE_MSAA").is_ok_and(|v| v == "0");
-    let samples = ctx.set_antialias(high && !msaa_off);
+    let antialias = drawn.antialias() || defect == Some(LowDefect::Msaa);
+    let samples = ctx.set_antialias(antialias && !msaa_off);
     report(&format!(
         "WEB COMPARE quality={tier:?} msaa samples={samples}"
     ));
@@ -3708,6 +3900,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     }
     // The web sky clouds (`addRobloxSkyDecor`, R-CLAUDE-R3D-CHMURY).
     let mut sky = session_sky_batches(&terrain);
+    let drawn_clouds = cloud_count(&sky);
     if scene == "clouds" || cloud_preset.is_some() {
         // One ROI per cloud instance in the frame; the negative test drops
         // the first of them from the Rust frame. `WEB_COMPARE_WRONG_CLOUDS=1`
@@ -3731,12 +3924,6 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             .map(|(bi, mi, bb)| roi_json(&format!("cloud@{bi}#{mi}"), *bb))
             .collect();
         scene_json = serde_json::json!({ "roi": rois });
-        if let Some((t, d)) = cloud_preset {
-            scene_json["opts"] = serde_json::json!({
-                "renderQuality": web_tier(t),
-                "mapDetailQuality": web_detail(d),
-            });
-        }
         if drop_object && !wrong {
             let (bi, mi, _) = clouds[0];
             if sky[bi].colors.len() == sky[bi].matrices.len() {
@@ -4270,6 +4457,22 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         .collect();
     assert!(unlisted.is_empty(), "no web shadow flags for {unlisted:?}");
     scene_json["terrainTriangles"] = ground_triangles.into();
+    // `buildScene` options: the own preset of a cloud scene, or low + low.
+    if cloud_preset.is_some() || tier == QualityTier::Low {
+        scene_json["opts"] = serde_json::json!({
+            "renderQuality": web_tier(tier),
+            "mapDetailQuality": web_detail(detail),
+        });
+    }
+    if tier == QualityTier::Low {
+        scene_json["lowQuality"] = low_quality_json(
+            &quality_effects(tier, detail, (map_w, map_h)),
+            effects.shadow.is_some(),
+            samples > 1,
+            drawn_clouds,
+            drawn_coast,
+        );
+    }
     scene_json["drawOrder"] = draw_order_json(&batches, &cam, (frame_w, frame_h));
     if let Some(name) = CHANGED_OBJECTS_ENV
         .iter()

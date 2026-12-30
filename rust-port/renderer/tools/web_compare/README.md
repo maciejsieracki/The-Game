@@ -37,7 +37,7 @@ Rust pixel not, inside a light web blob — see "Cloud mask and SSIM windows").
 
 | quality | web frame | samples |
 |---|---|---|
-| medium | Chromium on SwiftShader (ANGLE `swiftshader`) | 0 |
+| medium, low | Chromium on SwiftShader (ANGLE `swiftshader`) | 0 |
 | high | Chromium on Mesa llvmpipe (ANGLE `gl-egl`) | 4 |
 | high, scene with its own lower quality (`clouds_low`, `clouds_medium`) | Chromium on Mesa llvmpipe (ANGLE `gl-egl`) | 0 |
 
@@ -2517,3 +2517,38 @@ Measured 2026-12-30 (SwiftShader / llvmpipe references):
 | `wonder_ruins` | 0.13 / 0.02 / 0.9864 | 0.23 / 0.00 / 0.9909 |
 | `wonder_ruins_b` | 0.15 / 0.01 / 0.9847 | 0.18 / 0.00 / 0.9928 |
 | `wonder_ruins_c` | 0.15 / 0.02 / 0.9849 | 0.20 / 0.00 / 0.9924 |
+
+## Quality low (R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230)
+
+The game bundles one map quality into `renderQuality` and `mapDetailQuality`
+(`bundledMapQualityPreset`, `newGameMapDefaults.ts:175-179`).
+`WEB_COMPARE_QUALITY=low` draws both sides at low + low. Against medium, on the
+24 x 16 scene map (web pin `07d2fbd72`):
+
+| web | medium | low | visible here |
+|---|---|---|---|
+| `shadowsEnabled` (`mapRenderStyle.ts:129-160`) | off | off | no difference |
+| `antialias` (`scene.ts:1625`) | off | off | no difference |
+| `pixelRatioMax` (`scene.ts:1630`, `:3243`) | 2 | 1 | only on a screen with a device ratio above 1; the pages here run at 1 |
+| `shadowMapSize` | 1024 | 512 | unused without shadows |
+| `fogFarMul` (`scene.ts:1665`) | 0.9 | 0.72 | unused, the roblox fog replaces it (`scene.ts:3074`) |
+| `robloxLite` (`mapRenderStyle.ts:119-126`) | off (on above 3000 hexes) | on | yes |
+| - coast (`scene.ts:2532-2754`) | 0.038 strips with water edges | 0.028 strips, no water edges, thinner sand | yes |
+| - clouds (`robloxCity.ts:278`) | 36 | 14 | yes |
+| - trees, peaks, hills | instanced, not read | same | no difference |
+| `setImprovementDetailQuality` (`scene.ts:1608`) | stored | stored | no difference, no builder reads it |
+
+The CI step "Web compare at quality low" runs `terrain large rivers fog
+fog_edge fog_objects cities units improvements resources villages coast shore
+clouds map_forest relief_objects` with the same thresholds. The close-up scenes
+hardly show the difference (a low web frame against a medium Rust frame passes
+`rivers`, `cities`, `units`), so the proof that both sides are low is data:
+`scene.json` `lowQuality` and `checkLowQuality` of `entry.ts` compare the
+preset the web resolves and the scene graph it built (shadow lights,
+antialiasing, cloud puffs, lite / full coast geometries) with what the Rust
+frame drew. The web page log prints it (`lowQuality` of `web camera`).
+`quality_low_of_the_scene_map_is_low` checks the port side without an adapter.
+
+Negative tests (`WEB_COMPARE_LOW`, Rust frame only, each FAILs at the web
+render): `medium` (the frame of the medium run), `full-coast`, `full-clouds`,
+`shadows`, `msaa`.

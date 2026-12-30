@@ -385,6 +385,28 @@ jobs:
         if: success() || failure()
         run: tools/web_compare/check-reference.sh "$WEB_COMPARE_WORK" "$CARGO_TARGET_DIR/web_compare/high/terrain"
 
+      # Quality `low` (R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230): the game's
+      # low map quality is renderQuality + mapDetailQuality low on both sides
+      # (lite coast, 14 clouds, pixel ratio 1; no shadows, no MSAA, SwiftShader
+      # reference), with the same compare.mjs thresholds. Representative map
+      # scenes: terrain, rivers, fog, cities, units, map objects, coast, clouds.
+      # checkLowQuality of entry.ts fails a scene whose web or Rust frame is not
+      # low, so a medium frame can not pass here (README, "Quality low").
+      - name: Web compare at quality low (lite coast and clouds, 16 scenes)
+        if: success() || failure()
+        env:
+          WEB_COMPARE_SCENES: terrain large rivers fog fog_edge fog_objects cities units improvements resources villages coast shore clouds map_forest relief_objects
+          WEB_COMPARE_QUALITY: low
+          WEB_COMPARE_OUT: low
+        run: |
+          set -o pipefail
+          tools/web_compare/run.sh "$WEB_COMPARE_WORK" 2>&1 | tee "$RUNNER_TEMP/web-compare-low.log"
+          if grep -q 'SKIPPED \[web_compare\]' "$RUNNER_TEMP/web-compare-low.log"; then
+            echo "::error::gpu_web_compare skipped: no wgpu adapter (lavapipe missing)"
+            exit 1
+          fi
+          grep -q 'WEB COMPARE quality=Low msaa samples=1' "$RUNNER_TEMP/web-compare-low.log" || { echo "::error::low step did not draw quality low"; exit 1; }
+
       # Trend baseline (R-CLAUDE-D5-WEB-COMPARE-TREND-20261225): the metrics.json-only artifact
       # web-compare-baseline-<run_id> of the newest successful push run of this workflow on the wip branch
       # (uploaded by the step "Baseline artifact for the next wip runs"). A failure here leaves a reason in

@@ -104,13 +104,21 @@
 #      WEB_COMPARE_RIVER_OVERLAY=1 (diagnostic of `rivers`: units, selection,
 #      highlight, route and borders over the river on both sides; the draw
 #      order is compared where they overlap, `checkDrawOrder` of entry.ts).
+# WEB_COMPARE_QUALITY=high / low: the web page and the Rust frame at that map
+# quality (unset = medium). `low` is the game bundle renderQuality +
+# mapDetailQuality low; `checkLowQuality` of entry.ts fails a scene whose web
+# or Rust frame is not low. WEB_COMPARE_LOW=medium|full-coast|full-clouds|
+# shadows|msaa (negative tests of a low run): the Rust frame of the medium
+# run, with the full-detail coast, with 36 clouds, with the shadows or with the
+# MSAA of high; each must FAIL (README, "Quality low").
 # ROI scenes (`run.sh --list-roi-scenes`: ROI_SCENES below, plus any scene
 # whose scene.json carries a `roi` key) run compare.mjs with --require-roi: a
 # scene.json without `roi` rectangles fails the scene.
 # `run.sh --list-scenes` / `--list-roi-scenes` print the lists and exit (no
 # work dir needed; used by the CI job).
 # Reference rasteriser of the web frame (reference.mjs,
-# R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223): SwiftShader in medium,
+# R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223): SwiftShader in medium
+# and low,
 # Mesa llvmpipe with MSAA 4x at WEB_COMPARE_QUALITY=high (without MSAA for the
 # scenes with their own lower quality, listed in reference.mjs). The renderer string
 # and sample count are read back from WebGL (web-gl.json, metrics.json
