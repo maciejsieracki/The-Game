@@ -2,9 +2,9 @@
 
 # src/ui/armyStackPrompt.ts
 ast-your-army = your army
-ast-army-here = An army is already on this tile
+ast-army-here = An army is already on this hex
 ast-what-to-do = {"."} What should happen to {""}
-ast-title = Tile occupied
+ast-title = Hex occupied
 ast-keep = Do not merge
 ast-merge = Merge armies
 
@@ -33,7 +33,7 @@ pow-your-power = % (your power { $mine } vs { $theirs })
 pow-col-civ = Civ.
 pow-col-power = Power
 pow-col-cities = Cities
-pow-col-work = Work
+pow-col-work = Labour
 pow-col-queue-empty = Queue ∅
 pow-col-queue-active = Queue ▶
 pow-close = Close
@@ -51,7 +51,7 @@ dpb-rejected = Rejected
 imp-removed = Will be removed: {""}
 imp-title = Replace the improvement?
 imp-build-before = Build {""}
-imp-build-after = {""} on this tile?
+imp-build-after = {""} on this hex?
 imp-cancel = Cancel
 imp-replace = Replace
 
@@ -76,11 +76,11 @@ amg-title = Army merge
 amg-hex = Hex {""}
 amg-separate = Keep separate
 amg-merge = Merge armies
-amg-on-tile-count = On the tile: {""}
+amg-on-tile-count = On the hex: {""}
 amg-joining-count = {""} · Joining: {""}
 amg-total = {""} · Total: {""}
-amg-on-tile-head = On the tile ({ $n })
-amg-on-tile-aria = Units on the tile: {""}
+amg-on-tile-head = On the hex ({ $n })
+amg-on-tile-aria = Units on the hex: {""}
 amg-joins = joins
 amg-arriving-head = Arriving ({ $n })
 amg-arriving-aria = Units joining: {""}
@@ -249,7 +249,7 @@ gpm-units-volume = Unit sound volume
 gpm-units = Unit sounds
 gpm-autobuild-toggle = Build automation ON/OFF
 gpm-autobuild = Build automation
-gpm-autobuild-hint = Automatic buildings and automatic tile improvements for the player. Off by default.
+gpm-autobuild-hint = Automatic buildings and automatic hex improvements for the player. Off by default.
 gpm-autosave-aria = Autosave every how many turns
 gpm-autosave = Autosave every N turns
 gpm-autosave-hint = Rotation: the last 10 autosaves are kept (autosave-1…10).

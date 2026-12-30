@@ -12,8 +12,8 @@ start-opening-wizard = Opening the new-game wizard…
 start-wizard-closed = Wizard closed. No new session.
 start-sending = Creating the new game…
 start-wizard-open-failed = Could not open the wizard: { $message }
-start-notice = The number of rivals cannot be edited: the engine uses the default value 6 and this field does not work yet. The number of city-states stays a separate parameter. The settings "Require resolving offers before ending the turn", "Epoch war involving the player" and "Build automation" are disabled in this wizard and will not be applied to the game. Preview and hot-seat are not available.
-error-missing-epochs = The engine catalogue has no start epochs for civilisation: { $civId }
+start-notice = The number of rivals cannot be edited: the engine uses the default value 6 and this field does not work yet. The number of city-states stays a separate parameter. The settings "Require resolving offers before ending the turn", "Era war involving the player" and "Build automation" are disabled in this wizard and will not be applied to the game. Preview and hot-seat are not available.
+error-missing-epochs = The engine catalogue has no start eras for civilisation: { $civId }
 error-missing-civ = No civilisation entry in the engine catalogue: { $civKey }
 error-no-session-id = The engine returned a response without a session ID; the outcome of the change is ambiguous. Creating the game is not repeated.
 error-no-generation = The engine did not return a session generation number for this change. Creating the game is not repeated.
@@ -33,8 +33,8 @@ session-civ-name = Civilisation (engine response): { $value }
 session-civ-name-missing = no civilisation name in the engine response
 session-turn = Turn: { $turn }
 session-map-summary = The engine returned a { $width } × { $height } map ({ $count } { $countNum ->
-    [one] tile
-   *[other] tiles
+    [one] hex
+   *[other] hexes
   }).
 session-map-count-missing = count missing
 session-map-missing = The response contained no map size.
@@ -52,10 +52,10 @@ session-unsupported-title = Settings the engine does not support yet
 # src/ui/foundFirstCityPanel.ts.
 found-city-own = Player city: { $name }{ $where }.
 found-city-unnamed = unnamed
-found-city-none = You have no city yet. Starting tile: ({ $x }, { $y }){ $capital }.
+found-city-none = You have no city yet. Starting hex: ({ $x }, { $y }){ $capital }.
 found-city-capital = , capital "{ $name }"
 found-city-target-hex = Target: selected hex ({ $q }, { $r }).
-found-city-target-start = Target: starting tile ({ $x }, { $y }); click the map to choose another hex.
+found-city-target-start = Target: starting hex ({ $x }, { $y }); click the map to choose another hex.
 found-city-button = Found city
 found-city-founding = Founding the city…
 found-city-failed = Could not found the city: { $message }
@@ -83,7 +83,7 @@ load-loading = Loading…
 load-failed = Could not load: { $message }
 
 # src/ui/hexInfoPanel.ts.
-hex-title = Tile q={ $q }, r={ $r }
+hex-title = Hex q={ $q }, r={ $r }
 hex-off-map = Hex outside the map.
 hex-visibility = Visibility
 hex-fog-unseen = Undiscovered

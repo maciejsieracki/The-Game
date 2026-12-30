@@ -1,0 +1,15 @@
+CZERWONY src/battlePanels/tempoMinimap.ts 'dx * dx + dy * dy < 36'
+CZERWONY src/battlePanels/tempoMinimap.ts 'dx: dx / rectW'
+CZERWONY src/battlePanels/tempoMinimap.ts '    canvasBox.setPointerCapture(e.pointerId);\n'
+CZERWONY src/battlePanels/tempoMinimap.ts "speedIdx === 0 ? '0.42'"
+CZERWONY src/battlePanels/tempoMinimap.ts '{ active: paused }'
+CZERWONY src/battlePanels/tempoMinimap.ts 'player ? BATTLE_PLAYER : BATTLE_ENEMY'
+CZERWONY src/battlePanels/tempoMinimap.ts 'autoBtn.disabled = true;'
+CZERWONY src/battlePanels/tempoMinimap.ts "right: '16px', bottom: '16px', zIndex: '100060'"
+CZERWONY src/battlePanels/tempoMinimap.ts '    e.preventDefault();\n'
+CZERWONY src/battlePanels/page.ts '  if (news.battle !== undefined) minimap.reset();\n'
+CZERWONY src/battlePanels/page.ts 'if (known.tempo) panels.push(minimap.element);'
+CZERWONY src/battlePanels/page.ts '(news.field || news.units || news.viewport)'
+CZERWONY src/ui/battleMinimap.ts 'viewport.colMax + 1'
+ZIELONY  src/ui/battleMinimap.ts '* 0.32'
+13 / 14

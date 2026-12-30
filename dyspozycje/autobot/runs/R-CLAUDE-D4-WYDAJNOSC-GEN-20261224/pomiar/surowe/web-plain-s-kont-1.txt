@@ -1,0 +1,5 @@
+wall_s=551.570
+user_s=423.89
+sys_s=2.55
+rand_calls=609419
+full=faff441f05861fef

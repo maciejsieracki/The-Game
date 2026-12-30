@@ -1719,6 +1719,12 @@ fn tauri_shell_wires_the_same_command_and_event_contract() {
             "set_map_view",
             "focus_map3d",
             "gpu3d_input",
+            "save_slots::list_saves",
+            "save_slots::write_save",
+            "save_slots::read_save",
+            "save_slots::delete_save",
+            "save_slots::allocate_save_slot",
+            "save_slots::set_last_played",
         ]
     );
     assert!(TAURI_SHELL.contains("event.channel()"));

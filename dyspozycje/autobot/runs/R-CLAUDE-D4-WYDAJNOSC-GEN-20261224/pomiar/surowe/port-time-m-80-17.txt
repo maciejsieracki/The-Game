@@ -1,0 +1,35 @@
+genopts_equal=1
+wall_s=8.950
+user_s=8.74
+sys_s=0.01
+rand_calls=634679
+map=EQUAL
+full=3eabcf89abe33bdb
+phase prep+terrain cpu=0.009 wall=0.010
+phase landSea cpu=0.079 wall=0.079
+phase relief cpu=0.186 wall=0.191
+phase coast cpu=0.020 wall=0.020
+phase riversMain cpu=0.541 wall=0.562
+phase riversFill cpu=7.763 wall=7.914
+phase forest cpu=0.020 wall=0.018
+phase deposits cpu=0.024 wall=0.023
+phase starts cpu=0.117 wall=0.132
+fn aStarRiverToSea calls=11297 wall=0.768
+fn a_star_river_to_target calls=27560 wall=1.485
+fn buildOceanReachableRiverHexKeys calls=1716 wall=2.473
+fn enforceMaxDryLowlandPatches calls=18 wall=4.293
+fn ensureRiverGridAndProximity calls=18 wall=3.359
+fn fillDryLowlandPatches calls=18 wall=4.287
+fn finalizeMediumPath calls=1607 wall=0.812
+fn greedyRiverDrainToSea calls=10706 wall=0.118
+fn growRiverFromCoastInland calls=17323 wall=0.399
+fn growRiverInlandBeforeDrainage calls=11297 wall=0.193
+fn rankNetworkJunctionCandidates calls=1656 wall=0.055
+fn repairRiverPathAdjacency calls=50963 wall=0.152
+fn sanitizeRiverTurnWindow calls=12049 wall=0.149
+fn traceMediumRiver calls=26496 wall=1.536
+fn traceRiver calls=11297 wall=1.464
+fn tryDrainDryPatchFromRelief calls=159 wall=0.633
+fn tryForceCellRiverConnection calls=214 wall=0.077
+fn tryForceRiverThroughDryPatch calls=115 wall=5.272
+fn tryPlaceGridSource calls=1656 wall=6.300
