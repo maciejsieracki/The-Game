@@ -47,3 +47,11 @@ Ewaluację rundy 1 przerwał limit użycia 2026-12-25. Dział dołączył wip e5
 Pytanie „czy workflow_dispatch zadziała bez pliku na main” to sprawa faktu, nie decyzji człowieka. W tym repo zadziałało dla workflow, którego nie ma na main: tauri-windows.yml uruchomiony przez workflow_dispatch na rust-port-wip/civ3-claude-20261220 (2026-12-20) i na rust-port-wip/claude-d5-cargo-lock-fc (2026-12-23), odczyt `gh api repos/{owner}/{repo}/actions/runs?event=workflow_dispatch`. GitHub zna workflow po jego pierwszym przebiegu, a tauri-gpu3d.yml ma ich wiele (stan active). Wybór istniejącego pliku z wejściem jest więc zgodny z G3.
 Faktyczne ręczne uruchomienie z wejściem testy_ignorowane=true wykona dział po wypchnięciu gałęzi -fc, przed zgłoszeniem do integracji. Etapy oceniają G3 z pliku i polecenia; brak przebiegu na GitHubie nie jest podstawą FAIL ani DECISION_REQUIRED, tylko uwagą.
 Pozycja 6 z Final Control r1 (#[ignore] w rust-port/engine) jest poza zakresem; dział zgłosi ją osobno.
+
+## DOPISEK DZIAŁU 2026-12-30, RUNDA 5
+Po FC dział dołączył nowy wip i strażnik poczerwieniał (test „the real list matches the sources”): lista pamięta numery linii testów (T01, T02, T08–T11), a D2 zmieniło te pliki. Tak każda edycja pliku przez inny dział czerwieniłaby CI, choć testy `#[ignore]` się nie zmieniły.
+- R1: przesunięcie linii testu nie czerwieni strażnika. Test jest rozpoznawany po pliku i nazwie funkcji. Czerwone nadal: nowy `#[ignore]` spoza listy, wpis bez testu w kodzie, brak powodu, dwa testy o tej samej nazwie w pliku nierozróżnione.
+- R2: pole `linia` usuń z listy albo uczyń czysto informacyjnym; wszystkie miejsca, które go czytają (runner, podsumowanie, testy), zgodne.
+- R3: test: wstawienie linii nad testem zostawia strażnika zielonym; mutacje G7 nadal czerwone.
+- R4: bramki G8 na bieżącym wip.
+Reszty nie zmieniaj. Zakres diffu licz od df25aaf40.
