@@ -9,7 +9,9 @@
  *  - kolor gracza: materiał w kolorze właściciela ma istotny udział geometrii
  *    i zmienia się razem z kolorem; geometria nie zależy od koloru,
  *  - gabaryt: wysokość <= 0,78·HEX_R (tabliczka jednostki), spód przy podłożu,
- *  - liny galery nie przecinają głów załogi (pozy `plyniecie` i `atak`).
+ *  - liny galery nie przecinają głów załogi (pozy `plyniecie` i `atak`),
+ *  - pokład, platformy i nogi załogi nie wychodzą poza zewnętrzne poszycie
+ *    kadłuba (przekrój klepek płaszczyzną z = const; obie pozy).
  *
  * Usage (z gra/): node tools/braz-g9-modele-test.cjs
  */
@@ -98,6 +100,85 @@ const ok = (cond, msg) => { if (!cond) fails++; console.log((cond ? 'PASS ' : 'F
   const tb = new THREE.Box3().setFromObject(tower);
   ok(-tb.min.z > tb.max.z, `Wieża: pchacze za wieżą (−Z dalej niż +Z: ${(tb.min.z / HEX_R).toFixed(2)} / ${(tb.max.z / HEX_R).toFixed(2)})`);
 
+  // pokład, platformy i nogi załogi w obrysie kadłuba. Zewnętrzne poszycie =
+  // klepki (bez listew, które z definicji odstają). Liczone z geometrii, nie z
+  // formuły linii kadłuba: klepki cięte płaszczyzną z = const, półszerokość na
+  // wysokości y (powyżej nadburcia i poniżej stępki — na skraju przekroju).
+  const hullCheck = (root, poza) => {
+    const toBody = root.children[0].matrixWorld.clone().invert();
+    const triangles = (o) => {
+      const g = o.geometry, p = g.attributes.position;
+      const mat = toBody.clone().multiply(o.matrixWorld);
+      const n = g.index ? g.index.count : p.count;
+      const out = [];
+      for (let i = 0; i < n; i += 3) {
+        out.push([0, 1, 2].map((j) => new THREE.Vector3().fromBufferAttribute(p, g.index ? g.index.getX(i + j) : i + j).applyMatrix4(mat)));
+      }
+      return out;
+    };
+    const hullTris = [];
+    const parts = new Map([['g9:poklad', []], ['g9:platforma', []], ['g9:noga-stojaca', []], ['g9:noga-siedzaca', []]]);
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      if (o.name === 'g9:poszycie') hullTris.push(...triangles(o));
+      else parts.get(o.name)?.push(o);
+    });
+    const slices = new Map();
+    const slice = (z) => {
+      const key = z.toFixed(3);
+      if (slices.has(key)) return slices.get(key);
+      const segs = [];
+      for (const t of hullTris) {
+        const pts = [];
+        for (let i = 0; i < 3; i++) {
+          const a = t[i], b = t[(i + 1) % 3];
+          if ((a.z - z) * (b.z - z) < 0) pts.push(a.clone().lerp(b, (z - a.z) / (b.z - a.z)));
+          else if (a.z === z) pts.push(a);
+        }
+        if (pts.length >= 2) segs.push([pts[0], pts[1]]);
+      }
+      slices.set(key, segs);
+      return segs;
+    };
+    const halfBeam = (z, y, side) => {
+      const segs = slice(z).filter(([a, b]) => side * a.x >= 0 && side * b.x >= 0);
+      if (!segs.length) return 0;
+      const ys = segs.flatMap(([a, b]) => [a.y, b.y]);
+      const yc = Math.min(Math.max(y, Math.min(...ys) + 1e-4), Math.max(...ys) - 1e-4);
+      let best = 0;
+      for (const [a, b] of segs) {
+        if ((a.y - yc) * (b.y - yc) > 0 || a.y === b.y) continue;
+        best = Math.max(best, side * (a.x + (b.x - a.x) * (yc - a.y) / (b.y - a.y)));
+      }
+      return best;
+    };
+    // próbki: wierzchołki i punkty na trójkątach (siatka barycentryczna 1/4)
+    const worst = (meshes) => {
+      let max = -Infinity;
+      const p = new THREE.Vector3();
+      for (const o of meshes) {
+        for (const [a, b, c] of triangles(o)) {
+          for (let i = 0; i <= 4; i++) {
+            for (let j = 0; j <= 4 - i; j++) {
+              p.set(0, 0, 0).addScaledVector(a, i / 4).addScaledVector(b, j / 4).addScaledVector(c, (4 - i - j) / 4);
+              max = Math.max(max, Math.abs(p.x) - halfBeam(p.z, p.y, p.x < 0 ? -1 : 1));
+            }
+          }
+        }
+      }
+      return max;
+    };
+    ok(hullTris.length >= 8 * 80, `Galera ${poza}: poszycie z 8 klepek (${hullTris.length} trójkątów)`);
+    for (const [name, label, count] of [
+      ['g9:poklad', 'deski pokładu', 14], ['g9:platforma', 'platformy i ich progi', 4],
+      ['g9:noga-stojaca', 'nogi i stopy wojownika i sternika', 12], ['g9:noga-siedzaca', 'nogi siedzącej załogi', 52],
+    ]) {
+      const meshes = parts.get(name);
+      const w = worst(meshes);
+      ok(meshes.length === count && w <= 0.002, `Galera ${poza}: ${label} (${meshes.length}/${count}) w obrysie poszycia, największe wyjście ${w.toFixed(3)} j.a. (<= 0,002)`);
+    }
+  };
+
   // liny (sztagi, wanty, szoty) nie przecinają głów załogi galery — obie pozy.
   // Model bez scalania (finish podmieniony), żeby głowy i liny były osobnymi meshami.
   const finish = G3Model.prototype.finish;
@@ -140,6 +221,7 @@ const ok = (cond, msg) => { if (!cond) fails++; console.log((cond ? 'PASS ' : 'F
     });
     ok(heads.length === 15 && ropes.length >= 6, `Galera ${poza}: znaleziono ${heads.length} głów (15) i ${ropes.length} lin (>= 6)`);
     ok(hits.length === 0, `Galera ${poza}: liny nie przecinają głów (${hits.length ? hits.join('; ') : 'brak przecięć'})`);
+    hullCheck(root, poza);
   }
   G3Model.prototype.finish = finish;
 

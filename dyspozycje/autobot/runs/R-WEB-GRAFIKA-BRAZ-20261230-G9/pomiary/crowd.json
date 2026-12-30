@@ -6,7 +6,7 @@
   "tokens": 200,
   "calls": 1143,
   "tris": 84568,
-  "medianMsSwiftShader": 80.4
+  "medianMsSwiftShader": 77.6
  },
  {
   "ver": "po",
@@ -14,8 +14,8 @@
   "lod": false,
   "tokens": 200,
   "calls": 486,
-  "tris": 3631110,
-  "medianMsSwiftShader": 542.3
+  "tris": 3624350,
+  "medianMsSwiftShader": 519
  },
  {
   "ver": "przed",
@@ -24,7 +24,7 @@
   "tokens": 200,
   "calls": 1900,
   "tris": 139600,
-  "medianMsSwiftShader": 91.5
+  "medianMsSwiftShader": 70.3
  },
  {
   "ver": "po",
@@ -32,8 +32,8 @@
   "lod": false,
   "tokens": 200,
   "calls": 800,
-  "tris": 5756600,
-  "medianMsSwiftShader": 696.3
+  "tris": 5746200,
+  "medianMsSwiftShader": 609.3
  },
  {
   "ver": "przed",
@@ -42,7 +42,7 @@
   "tokens": 200,
   "calls": 1143,
   "tris": 84568,
-  "medianMsSwiftShader": 94.6
+  "medianMsSwiftShader": 64.9
  },
  {
   "ver": "po",
@@ -50,8 +50,8 @@
   "lod": true,
   "tokens": 200,
   "calls": 486,
-  "tris": 2304558,
-  "medianMsSwiftShader": 497.3
+  "tris": 2297798,
+  "medianMsSwiftShader": 403.7
  },
  {
   "ver": "przed",
@@ -60,7 +60,7 @@
   "tokens": 200,
   "calls": 1700,
   "tris": 128400,
-  "medianMsSwiftShader": 99.7
+  "medianMsSwiftShader": 57.4
  },
  {
   "ver": "po",
@@ -68,7 +68,7 @@
   "lod": true,
   "tokens": 200,
   "calls": 700,
-  "tris": 2556200,
-  "medianMsSwiftShader": 492
+  "tris": 2545800,
+  "medianMsSwiftShader": 388.2
  }
 ]

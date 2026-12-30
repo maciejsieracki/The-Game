@@ -1,17 +1,26 @@
-Testy w gra/ (node tools/<nazwa>.cjs): baza a7150ee5e (git archive) vs worktree tematu (PO).
+Testy w gra/ (node tools/<nazwa>.cjs). Runda 2 (stan po poprawkach ustaleń Final Control r1).
+"Baza" = a7150ee5e (przed tematem), wyniki bazy z rundy 1; w rundzie 2 baza nie była uruchamiana ponownie.
+
 npx tsc --noEmit -p .                       baza PASS          PO PASS
-braz-g9-modele-test (nowy)                  baza 6 FAIL        PO 21 PASS / 0 FAIL
-memory-unit-static-merge-test               9/0                9/0
-small-part-lod-test                         24/0               24/0
-unit-renderer-overlay-sync-test             17/0               17/0
+braz-g9-modele-test                         —                  PO 35 PASS / 0 FAIL
+  nowe asercje obrysu poszycia na geometrii z rundy 1 (01de8d8c8 + same nazwy meshy): 6 FAIL
+  (deski pokładu 0,053; platformy 0,097; nogi i stopy wojownika 0,055 plyniecie / 0,090 atak; obie pozy)
+memory-unit-static-merge-test               9/0                exit 0
+small-part-lod-test                         24/0               exit 0
+unit-renderer-overlay-sync-test             17/0               exit 0
 memory-static-material-pool-pixel-test      7/0                7/0
 memory-static-model-pool-pixel-test         6/0                6/0
 memory-static-geometry-pool-test --gra ...  18/0               18/0
-commander-star-emblem-test                  12/0               12/0
-unit-info-card-contract-test                23/0               23/0
-siege-tower-breach-everywhere-test          exit 0             exit 0
-battle-siege-machines-walls-test            exit 0             exit 0
-battle-commander-star-test                  exit 0             exit 0
-map-models-scale-2x-test                    150 PASS/135 FAIL  150 PASS/135 FAIL (lista FAIL identyczna; baza liczona z BASE_REF=HEAD)
-unit-card-3d-preview-coverage-test          exit 1             exit 1 (ten sam błąd budowania: brak loadera .webp w teście)
+commander-star-emblem-test                  12/0               exit 0
+unit-info-card-contract-test                23/0               exit 0
+siege-tower-breach-everywhere-test          exit 0             47 ok / 0 fail
+battle-siege-machines-walls-test            exit 0             exit 0 (13 scenariuszy)
+battle-commander-star-test                  exit 0             17/0
+battle-commander-star-reset-test            —                  10/0
+commander-unit-label-test                   —                  5/5
+unit-owner-emblem-ring-civ-color-test       —                  exit 0
+battle-side-colors-3d-test                  —                  exit 0
+naval-water-access-gate-test                —                  exit 0
+map-models-scale-2x-test                    150 PASS/135 FAIL  150 PASS/135 FAIL (te same liczby)
+unit-card-3d-preview-coverage-test          exit 1             exit 1 (test się nie buduje: brak loadera .webp)
 memory-static-ascii-bundle-test             NIE URUCHOMIONY (wymaga dwóch zbudowanych dist; zakaz npm run build w gra/)

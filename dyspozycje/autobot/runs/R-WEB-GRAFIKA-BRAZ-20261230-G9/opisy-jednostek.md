@@ -70,7 +70,11 @@ Dane: nie atakuje; podjeżdża pod mur i daje piechocie wejście na koronę (HP 
 - Galera (obrona r1): sztag rufowy kończy się w środkowej desce aplustre i przechodzi nad głową sternika; ta deska
   jest wyższa i zawija się nad jego głową (przedtem jej koniec wchodził w tył głowy).
 - Galera (obrona r1): wojownik na dziobie stoi obok osi (po lewej burcie, +X), a nie na środku — środkiem idzie
-  sztag dziobowy; włócznię trzyma po prawej stronie liny, tarczę po lewej; stopy ma węziej, żeby nie wystawały za burtę, a w pozie `atak`
-  wysuwa się o 0,06 j.a. do przodu.
+  sztag dziobowy; włócznię trzyma po prawej stronie liny, tarczę po lewej; w pozie `atak` wysuwa się o 0,06 j.a.
+  do przodu.
+- Galera (runda 2): deski pokładu, obie platformy i ich progi zwężają się wg linii kadłuba i kończą w grubości
+  poszycia; wojownik stoi 0,03 j.a. dalej od dziobu niż w rundzie 1, stopy ma zsunięte ku osi względem tułowia
+  i z krótszym wykrokiem (w `atak` jeszcze bliżej osi), sternik ma węższy rozstaw. Pokład, platformy i nogi
+  załogi mieszczą się w obrysie zewnętrznego poszycia w obu pozach (asercje w `braz-g9-modele-test.cjs`).
 - Wieża: cały model przeskalowany o 0,93 (wysokość 0,756·HEX_R; tabliczka jednostki zostaje czytelna); na licu
   pomostu zrzutowego dodany pas w kolorze gracza i okucia z brązu.

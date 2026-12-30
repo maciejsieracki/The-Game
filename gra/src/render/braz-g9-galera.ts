@@ -9,7 +9,7 @@
  * (`dirYaw`). Poprzedni model miał dziób na −Z i w bitwie płynął rufą naprzód.
  */
 import * as THREE from 'three';
-import { G3Model, OWNER, OWNER_DK, ShapeCache, box, cyl, ell, rbox, sweep, type P3, type Tint } from './kamien-ksztalty-g3';
+import { G3Model, OWNER, OWNER_DK, ShapeCache, box, cyl, ell, rbox, sweep, type P3, type Shape, type Tint } from './kamien-ksztalty-g3';
 import { alignY, bronzeHelm, hairBand, man, quadLoft, r3, rope, shield, v, type Quad } from './braz-g9-wspolne';
 
 const CACHE = new ShapeCache();
@@ -50,6 +50,39 @@ function line(k: number, z: number): [number, number] {
 
 const ZS = [-1.45, -1.3, -1.1, -0.85, -0.55, -0.2, 0.2, 0.55, 0.85, 1.1, 1.3, 1.45];
 
+/** Wysunięcie klepek 0..3 poza linie kadłuba. */
+const STRAKE_OUT = [0, 0.004, 0.008, 0.01] as const;
+
+/**
+ * Półszerokość zewnętrznego lica klepek w punkcie (y, z). Klepki to bryły z
+ * przekrojów w `ZS`, więc między stacjami linie kadłuba idą prosto.
+ */
+function shellAt(y: number, z: number): number {
+  const i = Math.max(0, Math.min(ZS.length - 2, ZS.findIndex((s) => s >= z) - 1));
+  const z0 = ZS[i]!, z1 = ZS[i + 1]!, t = (z - z0) / (z1 - z0);
+  const at = (k: number): [number, number] => {
+    const [xa, ya] = line(k, z0), [xb, yb] = line(k, z1);
+    return [xa + (xb - xa) * t, ya + (yb - ya) * t];
+  };
+  let k = 0;
+  while (k < 3 && y > at(k + 1)[1]) k++;
+  const [xa, ya] = at(k), [xb, yb] = at(k + 1);
+  return xa + (xb - xa) * Math.max(0, Math.min(1, (y - ya) / (yb - ya))) + STRAKE_OUT[k]!;
+}
+
+/** Krawędź pokładu chowa się w grubości klepki (0,05) — bez szpary i bez przebić. */
+const DECK_INSET = 0.018;
+
+/** Deska pokładu / platforma od `za` do `zb` w obrysie kadłuba (zwęża się z nim). */
+function deckSlab(za: number, zb: number, y0: number, y1: number): Shape {
+  const zs = [za, ...ZS.filter((z) => z > za && z < zb), zb];
+  const half = (y: number, z: number): number => Math.floor((shellAt(y, z) - DECK_INSET) * 1000) / 1000;
+  return quadLoft(zs.map((z) => {
+    const a = half(y0, z), b = half(y1, z), r = +z.toFixed(3);
+    return [[a, y0, r], [-a, y0, r], [-b, y1, r], [b, y1, r]] as Quad;
+  }));
+}
+
 /** Klepka między liniami `a` i `b` na burcie `side`, wysunięta o `out`, grubości `t`. */
 function strake(m: G3Model, side: 1 | -1, a: number, b: number, tint: Tint, out = 0, t = 0.05): void {
   const rows: Quad[] = ZS.map((z) => {
@@ -59,7 +92,7 @@ function strake(m: G3Model, side: 1 | -1, a: number, b: number, tint: Tint, out 
       [side * Math.max(0.005, xb + out - t), yb, z], [side * Math.max(0.005, xa + out - t), ya, z],
     ].map((p) => p.map((n) => +n.toFixed(3)) as unknown as P3) as unknown as Quad;
   });
-  m.add(m.body, quadLoft(rows), tint);
+  m.add(m.body, quadLoft(rows), tint).name = 'g9:poszycie';
 }
 
 /** Listwa wzdłuż linii `k` (odbojnica, reling). */
@@ -82,10 +115,7 @@ function hull(m: G3Model): void {
     return [[+x.toFixed(3), +y.toFixed(3), z], [+(-x).toFixed(3), +y.toFixed(3), z], [+(-x).toFixed(3), +(y - 0.045).toFixed(3), z], [+x.toFixed(3), +(y - 0.045).toFixed(3), z]] as Quad;
   })), PITCH);
   for (const side of [-1, 1] as const) {
-    strake(m, side, 0, 1, PITCH);
-    strake(m, side, 1, 2, PLANK_D, 0.004);
-    strake(m, side, 2, 3, PLANK, 0.008);
-    strake(m, side, 3, 4, OWNER, 0.01);
+    ([PITCH, PLANK_D, PLANK, OWNER] as const).forEach((tint, k) => strake(m, side, k, k + 1, tint, STRAKE_OUT[k]));
     moulding(m, side, 1, 0.022, 0.022, WALE);
     moulding(m, side, 3, 0.052, 0.05, WALE);
     moulding(m, side, 4, 0.05, 0.085, RAIL);
@@ -98,14 +128,15 @@ function hull(m: G3Model): void {
   // pokład: osobne deski na przemian
   for (let i = 0; i < 14; i++) {
     const z = -1.17 + i * 0.18;
-    const [x] = line(2, z);
-    m.add(m.body, box(+(x * 2 - 0.02).toFixed(3), 0.05, 0.165), i % 2 ? DECK_A : DECK_B, 0, 0.385, z);
+    m.add(m.body, deckSlab(z - 0.0825, z + 0.0825, 0.36, 0.41), i % 2 ? DECK_A : DECK_B).name = 'g9:poklad';
   }
   // platformy dziobowa i rufowa
   for (const [z, d] of [[1.09, 0.4], [-1.1, 0.42]] as const) {
     const [x] = line(3, z);
-    m.add(m.body, rbox(+(x * 2).toFixed(3), 0.08, d, 0.025, 3), DECK_A, 0, 0.66, z);
-    m.add(m.body, box(+(x * 2 - 0.02).toFixed(3), 0.03, 0.04), WALE, 0, 0.705, z - Math.sign(z) * (d / 2 - 0.02));
+    m.add(m.body, deckSlab(z - d / 2, z + d / 2, 0.62, 0.7), DECK_A).name = 'g9:platforma';
+    // próg na krawędzi od śródokręcia
+    const edge = z - Math.sign(z) * (d / 2 - 0.02);
+    m.add(m.body, deckSlab(edge - 0.02, edge + 0.02, 0.69, 0.72), WALE).name = 'g9:platforma';
     for (const sx of [-1, 1]) m.add(m.body, box(0.04, 0.27, 0.04), WOOD, sx * x * 0.7, 0.52, z - Math.sign(z) * d * 0.4);
   }
 }
@@ -272,7 +303,7 @@ function officers(m: G3Model, atak: boolean): void {
   // sternik na rufie — prawa dłoń na rumplu
   man(m, {
     x: -0.02, y: 0.69, z: -1.14, s: 0.43, fullFace: true,
-    handL: [0.14, 1.06, -0.99], handR: [-0.2, 0.99, -1.05],
+    stance: 0.7, handL: [0.14, 1.06, -0.99], handR: [-0.2, 0.99, -1.05],
     tunic: OWNER, sash: 0xe2b25a, headwear: hairBand(m, 0x8a8078),
   });
   // bębniarz na ławce przed platformą rufową — twarzą do wioślarzy (ku +Z)
@@ -291,18 +322,19 @@ function officers(m: G3Model, atak: boolean): void {
     rope(m, [sx * 0.11, hy, -0.69], [sx * 0.04, hy - 0.08, -0.62], 0.015, RAIL);
   }
   // wojownik na dziobie: włócznia w prawej, tarcza w lewej; stoi obok osi (+X),
-  // bo środkiem, na wysokości jego głowy, idzie sztag dziobowy; wąski rozstaw
-  // stóp trzyma go przy burcie, w ataku wysuwa się do przodu
+  // bo środkiem, na wysokości jego głowy, idzie sztag dziobowy. Dziób zwęża się,
+  // więc stopy ma zsunięte ku osi i blisko siebie, na tylnej części platformy.
+  // W ataku wysuwa się o 0,06 (dalej od głów wioślarzy) i jeszcze zsuwa stopy.
   const dz = atak ? 0.06 : 0;
   man(m, {
-    x: 0.175, y: 0.69, z: 1.0 + dz, s: 0.44, stance: 0.45, fullFace: true,
-    handL: [0.24, 1.13, 1.13 + dz], handR: [-0.05, 1.12, 1.11 + dz],
+    x: 0.17, y: 0.69, z: 0.97 + dz, s: 0.44, stance: 0.45, stride: 0.4, footShift: atak ? -0.13 : -0.08, fullFace: true,
+    handL: [0.235, 1.13, 1.1 + dz], handR: [-0.05, 1.12, 1.08 + dz],
     tunic: 0xe7d9b4, sash: OWNER, headwear: bronzeHelm(m, true),
   });
-  shield(m, m.body, 0.24, 1.11, 1.2 + dz, 0.3, 0.18, OWNER, 0x9a5a30);
-  rope(m, [-0.05, 0.72, 1.04 + dz], [-0.05, 1.75, 1.18 + dz], 0.018, WOOD);
-  m.add(m.body, cyl(0.002, 0.045, 0.16, 6), BRONZE_LT, -0.05, 1.83, 1.189 + dz, 0.135);
-  m.add(m.body, cyl(0.026, 0.026, 0.05, 6), BRONZE, -0.05, 1.74, 1.178 + dz, 0.135);
+  shield(m, m.body, 0.235, 1.11, 1.17 + dz, 0.3, 0.18, OWNER, 0x9a5a30);
+  rope(m, [-0.05, 0.72, 1.01 + dz], [-0.05, 1.75, 1.15 + dz], 0.018, WOOD);
+  m.add(m.body, cyl(0.002, 0.045, 0.16, 6), BRONZE_LT, -0.05, 1.83, 1.159 + dz, 0.135);
+  m.add(m.body, cyl(0.026, 0.026, 0.05, 6), BRONZE, -0.05, 1.74, 1.148 + dz, 0.135);
 }
 
 /**
