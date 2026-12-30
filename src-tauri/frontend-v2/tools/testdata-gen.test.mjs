@@ -147,7 +147,12 @@ test('registry: every JSON of the directory is the output of a generator or a ma
   for (const out of outs) assert.ok(jsons.includes(out), `${out}: output of a generator is missing from ${registry.dir}`);
   for (const file of jsons) {
     const owners = [outs.includes(file), manual.includes(file)].filter(Boolean).length;
-    assert.equal(owners, 1, `${file}: must be the output of exactly one generator or a manual entry (${owners} found); add it to the registry`);
+    assert.equal(owners, 1, [
+      `${file}: must be the output of exactly one generator or a manual entry (${owners} found).`,
+      'Add an object to the "manual" list of src-tauri/frontend-v2/tools/testdata-gen.registry.json (the author of this JSON,',
+      'not the test, makes the entry), with the reason why no generator writes it:',
+      `{"file": "${file}", "reason": "<where the file comes from: a committed input, the Rust test or script that writes it, and which tests read it>"}.`,
+    ].join(' '));
   }
   for (const entry of registry.manual) {
     assert.ok(jsons.includes(entry.file), `${entry.file}: manual entry for a file that is not in ${registry.dir}`);
