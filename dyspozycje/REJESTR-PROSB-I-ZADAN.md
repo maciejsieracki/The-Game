@@ -10163,3 +10163,7 @@ Osobna nieblokująca uwaga dokumentacyjna. Komentarz K5 podaje poprzedni próg B
 ## 2026-12-03 — #241, ręczny zapis i wczytanie z menu T16–T30
 
 Operator 2afd9fec, Evaluator 32b50677 i Final Control dba530c6 PASS z uwagami. ROBOCZA FALA 949, seed 4242, rzymska cywilizacja i małe Kontynenty. Zapis i wczytanie przez menu w T16/T20/T25/T30, po jednej rzeczywistej turze, 20/20 zgodnych pól. Brak błędów JS i nieoczekiwanych 404. Integracja wyłącznie dowodów i runnera; deploy N/A. Przebieg nie rozstrzyga pełnej macierzy SAVEMAT ani scenariusza braku żywności. Raporty w R-WEB-SAVE241-RECOVERY-Q1.
+
+## 2026-12-30 · R-WEB-GRAFIKA-KAMIEN-20261230 · ZREALIZOWANE (ROBOCZA F1041)
+
+Prośba właściciela: poprawić grafiki wszystkich jednostek epoki kamienia na 5–6, potem wgrać do gry. Wdrożone na ROBOCZĄ: bundle MD5 `632cc21da3cebc9c435ca088a52b110c`, commit `8d8785849`. Otwarte: ocena właściciela w grze, płynność na GPU, port modeli do Rust 1:1.

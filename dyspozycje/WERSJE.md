@@ -1,3 +1,12 @@
+## ROBOCZA 632cc21d -- 2026-12-30 -- FALA 1041: nowe modele 3D 11 jednostek epoki kamienia (testowa)
+
+- Zakres: `R-WEB-GRAFIKA-KAMIEN-20261230` (G1–G3, T1): Wojownik, Oszczepnik, Łucznik, Zwiadowca, Chaska, Estólica, Oszczepnik Zulu, Taran, łucznicy egipski i sumeryjski, Rydwan (woły); test S2 scalenia wg poziomu main (decyzja właściciela).
+- Źródło: `a3e12ef35a94daebde72cd91a451c2591c348d7a`; commit publikacji na `main`: `8d8785849656e5c496c0193559ccf5fadb08b0ec`.
+- Bundle: MD5 `632cc21da3cebc9c435ca088a52b110c`, SHA-256 `c9e53b71cbe8ccb50a08ef62fcd9f489b67ba71fb9de4142ab5fab23656ec876`, `21708258` B; stempel `2026-12-30 13:29 PL`.
+- Weryfikacja: Final Control G1–G3 i T1 PASS-WITH-NOTES; tsc 0 błędów; verify-robocza-bundle OK; audio-pack 1–3 bez zmian; Chromium (render programowy) ?playtest=walka/mapa/bitwa-duza bez błędów strony; GitHub Raw MD5 bundle, START.html i manifestu zgodne.
+- Ograniczenie: NIE ZMIERZONO płynności na prawdziwej karcie graficznej (modele ok. 20–32 tys. trójkątów); wygląd w grze oceniony tylko na zrzutach z harnessu; bundle POLE-BITWY bez zmian.
+- Rollback: pliki F1040 z commita `0eca8e685`.
+
 ## ROBOCZA f0551e9c -- 2026-12-22 -- FALA 1013: poziomy gęstości rzek i naprawa rzek bez ujścia (testowa)
 
 - Zakres: `R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1` + `R-WEB-INTEG-RIVERS-LEVEL-RIVFIX1-Q1` — poziomy rzek Mało < Normalnie < Dużo, naprawa rzek bez ujścia i sierot; Mało i Ziemia bit-identyczne z F1005 (20/20 haszy map); bez zmian innych mechanik.
