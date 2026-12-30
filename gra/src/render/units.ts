@@ -91,6 +91,13 @@ import { buildWlocznikBrazOpus5 } from './braz-wlocznik-opus5';
 import { buildMiecznikBrazOpus5 } from './braz-miecznik-opus5';
 import { buildProcarzBrazOpus5 } from './braz-procarz-opus5';
 import { buildRydwanWolyBrazOpus5 } from './braz-rydwan-woly-opus5';
+// R-WEB-GRAFIKA-BRAZ-20261230-G4: cztery rydwany kulturowe Brązu w stylu
+// F1041, każdy z własną sylwetką (dotąd: egipski i sumeryjski — stare bryły,
+// mykeński i Shang — generyczny rydwan z jedną tarczą).
+import { buildRydwanEgipskiBraz } from './braz-rydwan-egipski';
+import { buildRydwanSumeryjskiBraz } from './braz-rydwan-sumeryjski';
+import { buildRydwanMykenskiBraz } from './braz-rydwan-mykenski';
+import { buildRydwanShangBraz } from './braz-rydwan-shang';
 // BRĄZ OPUS 5 — RYDWAN KAPADOKIJSKI (jednostka UNIKALNA Hetytów, units.json:
 // „Rydwan Kapadokijski"/„Cappadocian Chariot", Kultura=Nacja=Hetyci). Do
 // 2026-08-06 była to JEDYNA jednostka unikalna epoki Brązu bez własnej grafiki
@@ -1092,6 +1099,31 @@ const SUPER_Z_MODELEM_NAZWANYM =
  *                   pre-existing 2-arg behaviour (no regression for main.ts).
  */
 export function buildUnitModel(category: string, ownerColor_: number, unitName?: string): THREE.Group {
+  return wypalYawKorzenia(buildUnitModelSurowy(category, ownerColor_, unitName));
+}
+
+/**
+ * Kontrakt orientacji: przód żetonu = +Z przy `rotation.y === 0` KORZENIA.
+ * Widok bitwy NADPISUJE `group.rotation.y` kierunkiem marszu (battleScene
+ * `dirYaw`), więc obrót 180° ustawiany przez starsze buildery na korzeniu
+ * (rydwany i kategoria `konnica`, modele zaprojektowane przodem do −Z) w
+ * bitwie ginął i jednostka stała tyłem do wroga (zgłoszenie właściciela
+ * 2026-12-30, rydwan mykeński). Obrót przenosimy na bezpośrednie dzieci:
+ * świat (mapa, miniatura) wygląda identycznie, a korzeń zostaje czysty.
+ */
+function wypalYawKorzenia(g: THREE.Group): THREE.Group {
+  const yaw = g.rotation.y;
+  if (yaw === 0) return g;
+  const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+  for (const c of g.children) {
+    c.position.applyQuaternion(q);
+    c.quaternion.premultiply(q);
+  }
+  g.rotation.set(0, 0, 0);
+  return g;
+}
+
+function buildUnitModelSurowy(category: string, ownerColor_: number, unitName?: string): THREE.Group {
   // Super-units dispatch to per-culture elite guards (visually distinct).
   if (category === 'super' && unitName) {
     // MARTWY KOD — NAPRAWA (2026-08-06): pięć super-jednostek ma w
@@ -1502,9 +1534,8 @@ function buildNamedUnit(n: string, ownerColor_: number): THREE.Group | null {
   if (n.includes('soldurii') || n.includes('soldur')) return buildSoldurii(ownerColor_);
   if (n.includes('gaesatae')) return buildGaesatae(ownerColor_);
   if (n.includes('wojownik celtycki') || (n.includes('celtyck') && n.includes('wojownik'))) return buildCeltWarrior(ownerColor_);
-  // T9: jedyne dwa wywolania z `celtic = true` (nazwa PL nizej i EN dalej).
-  // Mykenski i Shang zostaja na domyslnej sciezce, wiec ich geometria jest
-  // identyczna jak przed T9 — pilnuje tego asercja regresji w tescie tematu.
+  // T9: wywolania `decorateChariot(..., celtic = true)` (nazwa PL nizej i EN
+  // dalej). Mykenski i Shang maja od G4 wlasne modele (braz-rydwan-*.ts).
   if (n.includes('rydwan celtycki') || (n.includes('rydwan') && n.includes('celtyck'))) {
     return decorateChariot(buildCategoryModel('rydwan', ownerColor_), ownerColor_, COLOR_GOLD_BR, COLOR_FOREST, true);
   }
@@ -1535,7 +1566,7 @@ function buildNamedUnit(n: string, ownerColor_: number): THREE.Group | null {
   // BRONZE SPECIALS -------------------------------------------------------
   if (n.includes('wojownik mykensk') || (n.includes('mykensk') && n.includes('wojownik'))) return buildMycenaeanWarrior(ownerColor_);
   if (n.includes('rydwan mykensk') || (n.includes('rydwan') && n.includes('mykensk'))) {
-    return decorateChariot(buildCategoryModel('rydwan', ownerColor_), ownerColor_, COLOR_BRONZE, COLOR_WOAD);
+    return buildRydwanMykenskiBraz(ownerColor_);
   }
   // HETYCI — „Rydwan Kapadokijski" / „Cappadocian Chariot" (jednostka UNIKALNA,
   // Epoka=Brąz;Żelazo). MUSI stać PRZED fallbackiem do generycznego 'rydwan'
@@ -1547,7 +1578,7 @@ function buildNamedUnit(n: string, ownerColor_: number): THREE.Group | null {
   if (n.includes('sherden')) return buildSherden(ownerColor_);
   if (n.includes('halabardnik shang') || (n.includes('shang') && n.includes('halabard'))) return buildShangHalberdier(ownerColor_);
   if (n.includes('rydwan shang') || (n.includes('rydwan') && n.includes('shang'))) {
-    return decorateChariot(buildCategoryModel('rydwan', ownerColor_), ownerColor_, COLOR_LACQUER, COLOR_LACQUER);
+    return buildRydwanShangBraz(ownerColor_);
   }
   if (n.includes('lucznik akadyjski') || n.includes('akadyjsk') || n.includes('akkad')) return buildAkkadianArcher(ownerColor_);
   // ENGLISH display-name aliases (battle now passes EN names in some paths) so a
@@ -1559,14 +1590,10 @@ function buildNamedUnit(n: string, ownerColor_: number): THREE.Group | null {
   if (n.includes('germanic berserker')) return buildBerserkerZ3(ownerColor_);   // T8, jak wyzej
   if (n.includes('germanic warrior')) return buildGermanWarrior(ownerColor_);
   if (n.includes('mycenaean warrior')) return buildMycenaeanWarrior(ownerColor_);
-  if (n.includes('mycenaean chariot')) {
-    return decorateChariot(buildCategoryModel('rydwan', ownerColor_), ownerColor_, COLOR_BRONZE, COLOR_WOAD);
-  }
+  if (n.includes('mycenaean chariot')) return buildRydwanMykenskiBraz(ownerColor_);
   if (n.includes('sherden warrior')) return buildSherden(ownerColor_);
   if (n.includes('shang halberdier')) return buildShangHalberdier(ownerColor_);
-  if (n.includes('shang chariot')) {
-    return decorateChariot(buildCategoryModel('rydwan', ownerColor_), ownerColor_, COLOR_LACQUER, COLOR_LACQUER);
-  }
+  if (n.includes('shang chariot')) return buildRydwanShangBraz(ownerColor_);
   if (n.includes('akkadian archer')) return buildAkkadianArcher(ownerColor_);
   // ZULU -------------------------------------------------------------------
   if (n.includes('impi')) return buildImpi(ownerColor_);
@@ -1574,7 +1601,7 @@ function buildNamedUnit(n: string, ownerColor_: number): THREE.Group | null {
   // SUMER ------------------------------------------------------------------
   if (n.includes('wlocznik sumeryjski') || n.includes('sumerian spearman')) return buildSumerianSpearman(ownerColor_);
   if (n.includes('lucznik sumeryjski') || n.includes('sumerian archer')) return buildSumerianArcher(ownerColor_);
-  if (n.includes('rydwan sumeryjski') || n.includes('sumerian chariot')) return buildSumerianChariot(ownerColor_);
+  if (n.includes('rydwan sumeryjski') || n.includes('sumerian chariot')) return buildRydwanSumeryjskiBraz(ownerColor_);
   // EGIPT ------------------------------------------------------------------
   if (n.includes('lucznik egipski') || n.includes('egyptian archer')) return buildEgyptianArcher(ownerColor_);
   // Łucznik nubijski (Brąz, Egipt, zastępuje Łucznika): dedykowany model
@@ -1582,7 +1609,7 @@ function buildNamedUnit(n: string, ownerColor_: number): THREE.Group | null {
   // długi prosty łuk self-bow wyraźnie dłuższy niż egipski, skórzana przepaska.
   if (n.includes('lucznik nubijski') || n.includes('nubian archer')) return buildNubianArcherOpus5(ownerColor_);
   if (n.includes('wojownik z khopesh') || n.includes('khopesh warrior')) return buildKhopeshWarrior(ownerColor_);
-  if (n.includes('rydwan egipski') || n.includes('egyptian chariot')) return buildEgyptianChariot(ownerColor_);
+  if (n.includes('rydwan egipski') || n.includes('egyptian chariot')) return buildRydwanEgipskiBraz(ownerColor_);
   // INKA -------------------------------------------------------------------
   if (n.includes('oszczepnik') && (n.includes('estolic') || n.includes('estolic'))) return buildInkaJavelineer(ownerColor_);
   if (n.includes('javelineer') && n.includes('estolica')) return buildInkaJavelineer(ownerColor_);
@@ -2197,208 +2224,6 @@ function buildSumerianArcher(ownerColor_: number): THREE.Group {
   return buildSumerianArcherOpus5(ownerColor_);
 }
 
-/**
- * Rydwan sumeryjski — heavy early chariot: SOLID disc wheels (no spokes),
- * onager-pulled look (wide body), copper/fleece accents.  Reuses the chariot
- * group but re-skins disc wheels and adds fleece kaunakes to the driver.
- */
-function buildSumerianChariot(ownerColor_: number): THREE.Group {
-  const group = new THREE.Group();
-  const mats: THREE.Material[] = [];
-  const mat = makeMatFactory(mats);
-  const perGeo: THREE.BufferGeometry[] = [];
-
-  const mWood   = mat(0x6a5020,      0.05, 0.85);  // dark old wood
-  const mBronze = mat(COLOR_BRONZE,  0.42, 0.45);
-  const mBronzL = mat(COLOR_BRONZE_LT,0.50, 0.38);
-  const mOwner  = mat(ownerColor_,   0.10, 0.70);
-  const mHorse  = mat(0x7a5c30,      0.10, 0.80);  // muted dun = onager colour
-  const mMane   = mat(0x3a2c1a,      0.05, 0.85);
-  const mSkin   = mat(COLOR_SKIN,    0.05, 0.80);
-  const mCloth  = mat(COLOR_TEAL,    0.06, 0.80);  // Sumer teal driver
-  const mFleece = mat(0xd8c8a0,      0.04, 0.96);
-  const mDark   = mat(COLOR_TROUSERS,0.05, 0.85);
-
-  // SOLID disc wheels (no spokes) — the Sumerian hallmark.
-  const WHEEL_R = 0.090 * HEX_R;
-  const WHEEL_Y = WHEEL_R;
-  const AXLE_Y  = WHEEL_Y;
-  const CAR_FLOOR_Y = AXLE_Y + WHEEL_R * 0.30;
-
-  for (const [sx, sign] of [[0.190 * HEX_R, 1], [-0.190 * HEX_R, -1]] as [number,number][]) {
-    // Solid disc wheel.
-    const gW = new THREE.CylinderGeometry(WHEEL_R, WHEEL_R, 0.030 * HEX_R, 14, 1);
-    perGeo.push(gW);
-    const mW = new THREE.Mesh(gW, mWood);
-    mW.rotation.z = Math.PI / 2;
-    mW.position.set(sx, WHEEL_Y, -0.005 * HEX_R);
-    group.add(mW);
-    // Bronze rim.
-    const gRim = new THREE.CylinderGeometry(WHEEL_R, WHEEL_R, 0.036 * HEX_R, 14, 1, true);
-    perGeo.push(gRim);
-    const mRim = new THREE.Mesh(gRim, mBronze);
-    mRim.rotation.z = Math.PI / 2;
-    mRim.position.set(sx, WHEEL_Y, -0.005 * HEX_R);
-    group.add(mRim);
-    // Hub cap centre disc (solid wheel detail).
-    const gHub = new THREE.CylinderGeometry(0.025 * HEX_R, 0.025 * HEX_R, 0.040 * HEX_R, 8, 1);
-    perGeo.push(gHub);
-    const mHub = new THREE.Mesh(gHub, mBronzL);
-    mHub.rotation.z = Math.PI / 2;
-    mHub.position.set(sx + sign * 0.012 * HEX_R, WHEEL_Y, -0.005 * HEX_R);
-    group.add(mHub);
-  }
-
-  // Axle.
-  const gAxle = new THREE.BoxGeometry(0.40 * HEX_R, 0.020 * HEX_R, 0.020 * HEX_R);
-  perGeo.push(gAxle);
-  const mAxle = new THREE.Mesh(gAxle, mBronze);
-  mAxle.position.set(0, AXLE_Y, -0.005 * HEX_R);
-  group.add(mAxle);
-
-  // Heavier car body (wider, deeper box).
-  const gFloor = new THREE.BoxGeometry(0.30 * HEX_R, 0.022 * HEX_R, 0.28 * HEX_R);
-  perGeo.push(gFloor);
-  const mFloor = new THREE.Mesh(gFloor, mWood);
-  mFloor.position.set(0, CAR_FLOOR_Y, 0.07 * HEX_R);
-  group.add(mFloor);
-  // Front wall (owner colour).
-  const gFW = new THREE.BoxGeometry(0.30 * HEX_R, 0.12 * HEX_R, 0.022 * HEX_R);
-  perGeo.push(gFW);
-  const mFW = new THREE.Mesh(gFW, mOwner);
-  mFW.position.set(0, CAR_FLOOR_Y + 0.06 * HEX_R, -0.055 * HEX_R);
-  group.add(mFW);
-  // Side walls.
-  for (const sx of [0.140 * HEX_R, -0.140 * HEX_R]) {
-    const gSide = new THREE.BoxGeometry(0.022 * HEX_R, 0.10 * HEX_R, 0.28 * HEX_R);
-    perGeo.push(gSide);
-    const mSide = new THREE.Mesh(gSide, mWood);
-    mSide.position.set(sx, CAR_FLOOR_Y + 0.05 * HEX_R, 0.07 * HEX_R);
-    group.add(mSide);
-  }
-  // Bronze top trim on front wall.
-  const gTrim = new THREE.BoxGeometry(0.32 * HEX_R, 0.018 * HEX_R, 0.024 * HEX_R);
-  perGeo.push(gTrim);
-  const mTrim = new THREE.Mesh(gTrim, mBronze);
-  mTrim.position.set(0, CAR_FLOOR_Y + 0.118 * HEX_R, -0.055 * HEX_R);
-  group.add(mTrim);
-
-  // Draw pole + yoke.
-  const POLE_Z_START = -0.066 * HEX_R;
-  const POLE_Z_END   = -0.32  * HEX_R;
-  const POLE_LEN = Math.abs(POLE_Z_END - POLE_Z_START);
-  const gPole = new THREE.BoxGeometry(0.022 * HEX_R, 0.022 * HEX_R, POLE_LEN);
-  perGeo.push(gPole);
-  const mPole = new THREE.Mesh(gPole, mWood);
-  mPole.position.set(0, CAR_FLOOR_Y, (POLE_Z_START + POLE_Z_END) * 0.5);
-  group.add(mPole);
-  const gYoke = new THREE.BoxGeometry(0.28 * HEX_R, 0.022 * HEX_R, 0.022 * HEX_R);
-  perGeo.push(gYoke);
-  const mYoke = new THREE.Mesh(gYoke, mBronze);
-  mYoke.position.set(0, CAR_FLOOR_Y, POLE_Z_END);
-  group.add(mYoke);
-
-  // TWO onagers (horses with dun colouring) — same buildHorse helper.
-  const HORSE_Z = POLE_Z_END - 0.08 * HEX_R;
-  for (const hx of [0.10 * HEX_R, -0.10 * HEX_R]) {
-    buildHorse(group, mat, mHorse, mMane, mDark, hx, HORSE_Z);
-  }
-
-  // Driver (scaled down, teal + fleece fringe, conical helm).
-  const DRV_SCALE  = 0.82;
-  const DRV_LEG_H  = AV_LEG_H  * DRV_SCALE;
-  const DRV_TRS_H  = AV_TORSO_H * DRV_SCALE;
-  const DRV_TRS_W  = AV_TORSO_W * DRV_SCALE;
-  const DRV_TRS_D  = AV_TORSO_D * DRV_SCALE;
-  const DRV_ARM_W  = AV_ARM_W  * DRV_SCALE;
-  const DRV_ARM_H  = AV_ARM_H  * DRV_SCALE;
-  const DRV_ARM_D  = AV_ARM_D  * DRV_SCALE;
-  const DRV_HEAD_S = AV_HEAD_S * DRV_SCALE;
-  const DRV_ARM_OX = DRV_TRS_W * 0.5 + DRV_ARM_W * 0.5 + 0.002 * HEX_R;
-  const DRV_BASE   = CAR_FLOOR_Y + 0.008 * HEX_R;
-  const DRV_LEG_CTR  = DRV_BASE + DRV_LEG_H * 0.5;
-  const DRV_TRS_BOT  = DRV_BASE + DRV_LEG_H;
-  const DRV_TRS_CTR  = DRV_TRS_BOT + DRV_TRS_H * 0.5;
-  const DRV_TRS_TOP  = DRV_TRS_BOT + DRV_TRS_H;
-  const DRV_ARM_CTR  = DRV_TRS_BOT + DRV_TRS_H * 0.55;
-  const DRV_HEAD_CTR = DRV_TRS_TOP + AV_NECK_H * DRV_SCALE + DRV_HEAD_S * 0.5;
-
-  const driverGroup = new THREE.Group();
-  driverGroup.rotation.y = Math.PI;
-  group.add(driverGroup);
-
-  const gDLL = new THREE.BoxGeometry(AV_LEG_W * DRV_SCALE, DRV_LEG_H, AV_LEG_W * DRV_SCALE);
-  perGeo.push(gDLL);
-  const mDLL = new THREE.Mesh(gDLL, mDark);
-  mDLL.position.set(-(AV_LEG_SEP + AV_LEG_W * DRV_SCALE * 0.5), DRV_LEG_CTR, 0.03 * HEX_R);
-  driverGroup.add(mDLL);
-  const gDLR = new THREE.BoxGeometry(AV_LEG_W * DRV_SCALE, DRV_LEG_H, AV_LEG_W * DRV_SCALE);
-  perGeo.push(gDLR);
-  const mDLR = new THREE.Mesh(gDLR, mDark);
-  mDLR.position.set( (AV_LEG_SEP + AV_LEG_W * DRV_SCALE * 0.5), DRV_LEG_CTR, 0.03 * HEX_R);
-  driverGroup.add(mDLR);
-
-  const gDTrs = new THREE.BoxGeometry(DRV_TRS_W, DRV_TRS_H, DRV_TRS_D);
-  perGeo.push(gDTrs);
-  const mDTrs = new THREE.Mesh(gDTrs, mCloth);
-  mDTrs.position.set(0, DRV_TRS_CTR, 0.03 * HEX_R);
-  driverGroup.add(mDTrs);
-  // Fleece hem below torso.
-  const gFleeceH = new THREE.BoxGeometry(DRV_TRS_W * 1.08, 0.026 * HEX_R, DRV_TRS_D * 1.05);
-  perGeo.push(gFleeceH);
-  const mFleeceH = new THREE.Mesh(gFleeceH, mFleece);
-  mFleeceH.position.set(0, DRV_TRS_BOT - 0.014 * HEX_R, 0.03 * HEX_R);
-  driverGroup.add(mFleeceH);
-  // Owner sash.
-  const gDSash = new THREE.BoxGeometry(DRV_TRS_W * 0.85, DRV_TRS_H * 0.28, 0.012 * HEX_R);
-  perGeo.push(gDSash);
-  const mDSash = new THREE.Mesh(gDSash, mOwner);
-  mDSash.position.set(0, DRV_TRS_CTR, 0.03 * HEX_R + DRV_TRS_D * 0.5 + 0.002 * HEX_R);
-  driverGroup.add(mDSash);
-
-  for (const sx of [-1, 1]) {
-    const gArm = new THREE.BoxGeometry(DRV_ARM_W, DRV_ARM_H, DRV_ARM_D);
-    perGeo.push(gArm);
-    const mArm = new THREE.Mesh(gArm, mCloth);
-    mArm.position.set(sx * DRV_ARM_OX, DRV_ARM_CTR, 0.03 * HEX_R);
-    driverGroup.add(mArm);
-  }
-
-  const gDHead = new THREE.BoxGeometry(DRV_HEAD_S, DRV_HEAD_S, DRV_HEAD_S);
-  perGeo.push(gDHead);
-  const mDHead = new THREE.Mesh(gDHead, mSkin);
-  mDHead.position.set(0, DRV_HEAD_CTR, 0.03 * HEX_R);
-  driverGroup.add(mDHead);
-  // Eyes.
-  const dEyeZ = DRV_HEAD_S * 0.5 + 0.002 * HEX_R;
-  for (const [ex, ey] of [[-0.024, 0.008], [0.024, 0.008]] as [number,number][]) {
-    const gE = new THREE.BoxGeometry(0.015 * HEX_R, 0.011 * HEX_R, 0.008 * HEX_R);
-    perGeo.push(gE);
-    const mE = new THREE.Mesh(gE, mat(COLOR_DARK_EYE, 0.02, 0.95));
-    mE.position.set(ex * HEX_R, DRV_HEAD_CTR + ey * HEX_R, 0.03 * HEX_R + dEyeZ);
-    driverGroup.add(mE);
-  }
-  // Conical copper helm on driver.
-  const gHelm = new THREE.CylinderGeometry(0.020 * HEX_R * DRV_SCALE, 0.072 * HEX_R * DRV_SCALE, 0.085 * HEX_R * DRV_SCALE, 8, 1);
-  perGeo.push(gHelm);
-  const mHelm = new THREE.Mesh(gHelm, mBronze);
-  mHelm.position.set(0, DRV_HEAD_CTR + DRV_HEAD_S * 0.52, 0.03 * HEX_R);
-  driverGroup.add(mHelm);
-
-  // Reins.
-  const gRein = new THREE.BoxGeometry(0.12 * HEX_R, 0.008 * HEX_R, 0.008 * HEX_R);
-  perGeo.push(gRein);
-  const mRein = new THREE.Mesh(gRein, mDark);
-  mRein.rotation.y = Math.PI * 0.5;
-  mRein.position.set(0, DRV_ARM_CTR, 0.03 * HEX_R - DRV_TRS_D * 0.5 - 0.06 * HEX_R);
-  driverGroup.add(mRein);
-
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = perGeo;
-  group.rotation.y = Math.PI;
-  return group;
-}
-
 // --- EGIPT SPECIALS --------------------------------------------------------
 
 /**
@@ -2420,67 +2245,6 @@ function buildEgyptianArcher(ownerColor_: number): THREE.Group {
 function buildKhopeshWarrior(ownerColor_: number): THREE.Group {
   // GRAFIKA-JEDNOSTKI: deleguje do bespoke modelu (jednostki-p4-melee.ts).
   return newBuildKhopeshWarrior(ownerColor_);
-}
-
-/**
- * Rydwan egipski — light 2-horse chariot with ARCHER on board (bow raised),
- * white linen + blue-striped nemes on driver, gold accents.
- */
-function buildEgyptianChariot(ownerColor_: number): THREE.Group {
-  // Start from the generic chariot but override driver appearance.
-  const group = buildCategoryModel('rydwan', ownerColor_);
-  const mats = group.userData['mats'] as THREE.Material[];
-  const perGeo = (group.userData['perTokenGeos'] as THREE.BufferGeometry[]) ?? [];
-  const mat = makeMatFactory(mats);
-
-  // Add a composite bow on the front-right of the car (Egyptian archer carry).
-  const mWood   = mat(0x6e4a24,    0.05, 0.82);
-  const mString = mat(0xe8e0cc,    0.02, 0.95);
-  const mGold   = mat(COLOR_GOLD,  0.55, 0.38);
-  const mBlue   = mat(COLOR_WOAD,  0.05, 0.75);
-
-  // Car was built near Z=0, floor at ~WHEEL_R + WHEEL_R*0.3 above ground.
-  // We'll place a bow held upright on the right side of the car.
-  const WHEEL_R   = 0.085 * HEX_R;
-  const WHEEL_Y   = WHEEL_R;
-  const CAR_FLOOR_Y = WHEEL_Y + WHEEL_R * 0.30;
-
-  const BOW_X = 0.10 * HEX_R;
-  const BOW_Y_CTR = CAR_FLOOR_Y + 0.25 * HEX_R;
-
-  const bowSegs: [number, number, number][] = [
-    [0.18, 0.0, 0.0], [0.14, 0.10, 0.30], [0.14, -0.10, 0.30],
-  ];
-  for (const [h, dy, rot] of bowSegs) {
-    const gSeg = new THREE.BoxGeometry(0.015 * HEX_R, h * HEX_R, 0.015 * HEX_R);
-    perGeo.push(gSeg);
-    const mSeg = new THREE.Mesh(gSeg, mWood);
-    mSeg.rotation.x = rot;
-    mSeg.position.set(BOW_X, BOW_Y_CTR + dy * HEX_R, 0.06 * HEX_R);
-    group.add(mSeg);
-  }
-  const gBStr = new THREE.BoxGeometry(0.005 * HEX_R, 0.36 * HEX_R, 0.005 * HEX_R);
-  perGeo.push(gBStr);
-  const mBStr = new THREE.Mesh(gBStr, mString);
-  mBStr.position.set(BOW_X + 0.015 * HEX_R, BOW_Y_CTR, 0.08 * HEX_R);
-  group.add(mBStr);
-
-  // Gold trim strip on front wall (Egyptian gilt).
-  const gGoldTrim = new THREE.BoxGeometry(0.30 * HEX_R, 0.014 * HEX_R, 0.024 * HEX_R);
-  perGeo.push(gGoldTrim);
-  const mGoldTrimM = new THREE.Mesh(gGoldTrim, mGold);
-  mGoldTrimM.position.set(0, CAR_FLOOR_Y + 0.115 * HEX_R, -0.050 * HEX_R);
-  group.add(mGoldTrimM);
-
-  // Blue stripe on car front panel (over the ownerColor front wall).
-  const gBlueStripe = new THREE.BoxGeometry(0.28 * HEX_R, 0.016 * HEX_R, 0.022 * HEX_R);
-  perGeo.push(gBlueStripe);
-  const mBlueStripe = new THREE.Mesh(gBlueStripe, mBlue);
-  mBlueStripe.position.set(0, CAR_FLOOR_Y + 0.068 * HEX_R, -0.050 * HEX_R);
-  group.add(mBlueStripe);
-
-  group.userData['perTokenGeos'] = perGeo;
-  return group;
 }
 
 // --- INKA SPECIALS ---------------------------------------------------------

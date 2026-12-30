@@ -1,0 +1,34 @@
+[
+ {
+  "ver": "przed",
+  "dist": 9,
+  "tokens": 200,
+  "calls": 1826,
+  "tris": 171448,
+  "medianMsSwiftShader": 115.4
+ },
+ {
+  "ver": "po",
+  "dist": 9,
+  "tokens": 200,
+  "calls": 522,
+  "tris": 3804144,
+  "medianMsSwiftShader": 674.7
+ },
+ {
+  "ver": "przed",
+  "dist": 20,
+  "tokens": 200,
+  "calls": 2950,
+  "tris": 272400,
+  "medianMsSwiftShader": 123.4
+ },
+ {
+  "ver": "po",
+  "dist": 20,
+  "tokens": 200,
+  "calls": 800,
+  "tris": 5846100,
+  "medianMsSwiftShader": 683.3
+ }
+]
