@@ -51,6 +51,29 @@ test('missing baseline object is treated as an empty baseline', () => {
   assert.equal(r.unexpected.length, 1);
 });
 
+test('ignored kind (report-only PIX): an unexpected PIX is not reported, the DOM difference is still unexpected (red)', () => {
+  const baseline = { entries: [entry('s1')] };
+  const observed = [entry('s1'), entry('s1', 'DOM', 'hud', '#1'), entry('s1', 'PIX', 'png', 'x')];
+  const r = reconcileBaseline(observed, baseline, new Set(['s1']), { ignoreKinds: ['PIX'] });
+  assert.equal(r.unexpected.length, 1);
+  assert.equal(r.unexpected[0].kind, 'DOM');
+  assert.equal(r.matched, 1);
+});
+
+test('ignored kind: a stale PIX baseline entry is not reported, a stale DOM entry still is (red)', () => {
+  const baseline = { entries: [entry('s1', 'PIX', 'png', 'p'), entry('s1', 'DOM', 'hud', '#9')] };
+  const r = reconcileBaseline([], baseline, new Set(['s1']), { ignoreKinds: ['PIX'] });
+  assert.equal(r.stale.length, 1);
+  assert.equal(r.stale[0].kind, 'DOM');
+  assert.equal(r.stale[0].id, '#9');
+  assert.equal(r.unexpected.length, 0);
+});
+
+test('without options PIX is gated as before (no ignored kind by default)', () => {
+  const r = reconcileBaseline([entry('s1', 'PIX', 'png', 'x')], { entries: [] }, new Set(['s1']));
+  assert.equal(r.unexpected.length, 1);
+});
+
 test('match is exact on scenario, kind, part and id (a changed hash id is not a match)', () => {
   const baseline = { entries: [entry('s1', 'PIX', 'png', 'aaaa')] };
   const observed = [entry('s1', 'PIX', 'png', 'bbbb')];

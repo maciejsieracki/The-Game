@@ -27,7 +27,10 @@
  *
  * Użycie (z `src-tauri/frontend-v2/`):
  *   node tools/dom-harness/run-repin-ui3b.mjs --web-dir <WEB3_DIR> [--src <src>] [--out <plik>] [--png-dir <dir>] [--kinds <lista>]
+ *       [--pix-report-only <reason>]
  * EXIT 0 <=> brak różnic; 1 <=> >= 1 różnica; 2 <=> błąd harnessu.
+ * `--pix-report-only <reason>` (CI, pix-gate.mjs): PIX is printed and reported with the reason, but does not fail the run;
+ * DOM, VEC, ERR and COVER stay gated.
  *
  * Known differences: every observed difference must match one entry of the baseline (scenario + kind + part + id, exact).
  *   --expected <file>   baseline (default: tools/dom-harness/expected-repin-ui3b-diffs.json; `none` = empty baseline).
@@ -47,12 +50,20 @@ import { pluralPortExpander } from './plural-variants.mjs';
 import { k4DomText } from './k4-dom-expand.mjs';
 import { PIX_TEXT_DIVERGENCE, pixCountsAsDiff } from './pix-text-divergence.mjs';
 import { reconcileBaseline } from './baseline-compare.mjs';
+import { pixGate } from './pix-gate.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
   const i = args.indexOf(k);
   return i >= 0 ? args[i + 1] : undefined;
 };
+let PIX_GATE;
+try {
+  PIX_GATE = pixGate(args);
+} catch (e) {
+  console.error(e.message);
+  process.exit(2);
+}
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const WEB_DIR = argOf('--web-dir');
 if (!WEB_DIR) {
@@ -433,6 +444,11 @@ const NG_SCEN = [
     expect: [['log', '"autoBuildEnabled":true']] },
   { name: 'ng-prefs-zle', ops: [['prefs', 'civ-new-game-prefs-v1', JSON.stringify({ v: 4, settings: { auto_build_enabled: 0 }, settingLabels: { auto_build_enabled: 'Może' } })], ...S4, ['nav'], START], expect: [['log', '"autoBuildEnabled":true']] }, // i18n-allow: fixture value of the Polish UI setting label, same as the other scenario rows
   { name: 'ng-k4-wl-wstecz-dalej', ops: [...S4, ['row', 'Automatyzacja budowy', 1, 1], ['click', '.nav .nb.back'], ['nav'], ['nav'], START], expect: [['log', '"autoBuildEnabled":true']] },
+  // Empty roster data (`civs.cywilizacje = []`) with a non-empty `getCivs` list: both sides take the fallback
+  // `MAX_TYPY_CYWILIZACJI_MENU` (newGameFlow.ts: `civRosterRows().length > 0 ? … : MAX_TYPY_CYWILIZACJI_MENU`) when
+  // "Liczba cywilizacji" is raised above the limit, and must report the same `civTypesCount` in `onStart`.
+  // Changing the constant (mutant N5 in mutate-repin-ui3b.mjs) gives a web/port difference (NIEOCZEKIWANA); parity gives EXIT 0.
+  { name: 'ng-pusta-lista-start', ops: [['showEmpty'], ...S4.slice(1), ['row', 'Liczba cywilizacji', 1, 3], ['nav'], START], expect: [['log', '"civTypesCount":']] },
 ];
 const NG_DRIVER = async (sc) => {
   const G = globalThis.__ng;
@@ -456,6 +472,13 @@ const NG_DRIVER = async (sc) => {
     const [k, a, b, c] = op;
     if (k === 'prefs') localStorage.setItem(a, b);
     else if (k === 'show') G.flow.showNewGameFlow({ data: G.data, onStart, onCancel: () => log.push('onCancel()') });
+    // Source mismatch: `civRosterRows()` (data) is empty, so the fallback `MAX_TYPY_CYWILIZACJI_MENU` applies, while the
+    // selectable list (`civs()`, via `getCivs`) is non-empty, so the wizard can be passed. Without `getCivs` the epoch
+    // step keeps "Dalej" disabled (no civilizations), and the scene never reaches the start step.
+    else if (k === 'showEmpty') G.flow.showNewGameFlow({
+      data: { ...G.data, civs: { ...G.data.civs, cywilizacje: [] } }, onStart, onCancel: () => log.push('onCancel()'),
+      getCivs: () => [{ id: 'rzymianie', name: 'Rzym', styl: 'Wojna', epokaWejscia: 'kamien', epokiStartowe: ['kamien'] }],
+    });
     else if (k === 'click') { const el = $$(a)[b ?? 0]; if (el) el.click(); else missing.push(a + '#' + (b ?? 0)); }
     else if (k === 'nav') { const el = $$('.nav .nb.next')[0]; if (el) el.click(); else missing.push('nav'); }
     else if (k === 'start') {
@@ -767,10 +790,13 @@ try {
   const baseline = EXPECTED_PATH ? JSON.parse(readFileSync(EXPECTED_PATH, 'utf8')) : { entries: [] };
   const ranScenarios = new Set([...Object.keys(web), ...webShots.map((s) => s.key)]);
   // Matching rule lives in baseline-compare.mjs (unit-tested, baseline-compare.test.mjs).
-  const { unexpected, stale, matched } = reconcileBaseline(observed, baseline, ranScenarios);
+  // Report-only PIX (pix-gate.mjs): PIX records are left out of the reconciliation, the DOM/VEC records stay gated.
+  const ignoreKinds = PIX_GATE.reportOnly ? ['PIX'] : [];
+  const { unexpected, stale, matched } = reconcileBaseline(observed, baseline, ranScenarios, { ignoreKinds });
   for (const r of unexpected) console.log(`NIEOCZEKIWANA ${r.scenario} ${r.kind} ${r.part}${r.web !== undefined ? ` @${r.at} web=${JSON.stringify(r.web)} port=${JSON.stringify(r.port)}` : ''}`);
   for (const e of stale) console.log(`NIEAKTUALNY-WPIS ${e.scenario} ${e.kind} ${e.part} (${e.category})`);
-  console.log(`BAZA-ODSTEPSTW: zaobserwowano=${observed.length} dopasowano=${matched} nieoczekiwanych=${unexpected.length} nieaktualnych=${stale.length}`);
+  console.log(`BAZA-ODSTEPSTW: zaobserwowano=${observed.length} dopasowano=${matched} nieoczekiwanych=${unexpected.length} nieaktualnych=${stale.length}${PIX_GATE.reportOnly ? ' (PIX not gated)' : ''}`);
+  if (PIX_GATE.reportOnly) console.log(`PIX-REPORTED (not gated, --pix-report-only): differing=${pixDiff} reason: ${PIX_GATE.reason}`);
   diffs += unexpected.length + stale.length;
   const checks = coverage(web);
   const coverFail = checks.filter(([, ok]) => !ok);
