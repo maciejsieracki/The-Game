@@ -3,7 +3,7 @@
 // on the keys in the same order as the code composes them (the lines named in the assertions); restoring the old composition
 // (`${n} hex`, `t('cac-garrison-count') + ... + t('cac-garrison-units')`, `Era` + era name) makes these tests fail.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { createI18n } from '../../src/i18n/core.ts';
 import { localeSources } from '../../src/i18n/testTranslator.mjs';
@@ -17,6 +17,7 @@ const translatorFor = (lang) => {
 const en = translatorFor('en');
 const pl = translatorFor('pl');
 const source = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8');
+const srcFiles = (rel) => readdirSync(new URL(`../../${rel}`, import.meta.url), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? srcFiles(`${rel}/${e.name}`) : e.name.endsWith('.ts') ? [`${rel}/${e.name}`] : []));
 
 // T1: era name in EN (R4): field label "Era: X", standalone name "X Age". PL unchanged (see the PL test below).
 test('T1: era label in the tech tree zone composes as "Era: Bronze" (techTreeView.ts:615)', () => {
@@ -142,41 +143,79 @@ test('T5: militia-at-storm label and breach hint keep their wording ("Storm" ter
   assert.equal(en('bpan-breach-hint'), 'Storming through the breach ignores the wall bonus.');
 });
 
-// R4 (round 4, final control r3 finding 1): one EN era form across every inline composition site.
-// Label form "Era: X" (colon) where the key is composed before an era name; the standalone name is "X Age".
-test('R4: every inline era composition reads "Era: Bronze" in EN', () => {
-  for (const key of ['tdne-epoka', 'tar-epoka-podtytul', 'iar-epoka', 'war-epoka', 'k04b-stock-epoka']) {
-    assert.equal(en(key) + ' ' + en('val-bronze'), 'Era: Bronze', key);
-  }
-  assert.equal(en('tdne-epoka') + ' ' + en('tdne-kamienia'), 'Era: Stone');
+// R4 (round 4; final control r3 finding 1; evaluator r4 findings 1, 2, 3, 5): one EN era form for every site where the code
+// composes an era NAME after the era label. Label form "Era: X" (colon); the standalone name stays "X Age" (ttvw-braz).
+// SITES is the full list of such compositions in src/ui; the guard below fails on any composition not listed here.
+const SITES = [
+  { file: 'src/ui/entityCards/technologyAdapter.ts', key: 'tar-epoka-podtytul', re: /subtitle: tech\['Epoka'\] \? `\$\{tx\('tar-epoka-podtytul'\)\} \$\{valueLabel\(tech\['Epoka'\]\)\}`/, en: 'Era: Bronze', pl: 'Epoka Brąz' },
+  { file: 'src/ui/entityCards/improvementAdapter.ts', key: 'iar-epoka', re: /`\$\{tx\('iar-epoka'\)\} \$\{valueLabel\(text\(improvement\.epoka\)\)\}`/, en: 'Era: Bronze', pl: 'Epoka Brąz' },
+  { file: 'src/ui/entityCards/wonderAdapter.ts', key: 'war-epoka', re: /`\$\{tx\('war-epoka'\)\} \$\{valueLabel\(text\(wonder\.epokaWejscia\)\)\}`/, en: 'Era: Bronze', pl: 'Epoka Brąz' },
+  { file: 'src/ui/entityCards/buildingAdapter.ts', key: 'bar-epoka', re: /`\$\{tx\('bar-epoka'\)\} \$\{epochLabelNum\(building\.epokaWejscia\)\}`/, en: 'Era: Bronze', pl: 'Epoka Brąz' },
+  { file: 'src/ui/cityPanel/k04b-stock.ts', key: 'k04b-stock-epoka', re: /t\('k04b-stock-epoka'\)\} \$\{valueLabel\(eraName\)\}/, en: 'Era: Bronze', pl: 'Epoka Brąz' },
+  // k05b-karty.ts:176 keeps .toLowerCase() (decision of the department, round 4 addendum 2026-12-30; web parity: gra/src/ui/cityPanel.ts:7305
+  // at pin 07d2fbd72, or :7201 at the repin harness pin 9b019a7d8). The card CSS uppercases the line (port k02-styles.ts:801; web
+  // cityPanel.ts:2891 at 07d2fbd72, :2808 at 9b019a7d8), so the player sees
+  // "ERA: BRONZE" / "EPOKA BRĄZ". The DOM text keeps the code's case: "Era: bronze".
+  { file: 'src/ui/cityPanel/k05b-karty.ts', key: 'k05b-karty-epoka', re: /\$\{tx\('k05b-karty-epoka'\)\} \$\{epochLabelNum\(def\.epokaWejscia\)\.toLowerCase\(\)\}/, en: 'Era: bronze', pl: 'Epoka brąz', lower: true },
+];
+const TDNE = { file: 'src/ui/techDiscoveryNotice.ts', key: 'tdne-epoka', count: 3 };
+// Name compositions that are deliberately not "Era: X": spr-epoka is an uppercase SVG header in sciencePicker.ts:938 (ERA BRONZE).
+const GUARD_EXCEPTIONS = new Map([['spr-epoka', 'sciencePicker.ts:938 SVG header, uppercase by design (evaluator r4: kosmetyka)']]);
+
+test('R4: every listed era-name site composes its source text (source pins)', () => {
+  assert.equal((source(TDNE.file).match(/\btx\('tdne-epoka'\)\} \$\{/g) ?? []).length, TDNE.count, 'techDiscoveryNotice.ts: three tdne-epoka sites');
+  for (const s of SITES) assert.match(source(s.file), s.re, `${s.file}: composition with ${s.key}`);
 });
 
-test('R4: the five sites from the finding still compose the colon key before the era name (source)', () => {
-  const sites = [
-    ['src/ui/techDiscoveryNotice.ts', /tx\('tdne-epoka'\)\} \$\{/g, 3],
-    ['src/ui/entityCards/technologyAdapter.ts', /tx\('tar-epoka-podtytul'\)\} \$\{valueLabel\(/g, 1],
-    ['src/ui/entityCards/improvementAdapter.ts', /tx\('iar-epoka'\)\} \$\{valueLabel\(/g, 1],
-    ['src/ui/entityCards/wonderAdapter.ts', /tx\('war-epoka'\)\} \$\{valueLabel\(/g, 1],
-    ['src/ui/cityPanel/k04b-stock.ts', /t\('k04b-stock-epoka'\)\} \$\{valueLabel\(eraName\)\}/g, 1],
-  ];
-  for (const [file, re, n] of sites) {
-    assert.equal((source(file).match(re) ?? []).length, n, `${file}: composition with the colon key`);
+test('R4: every listed era-name site reads "Era: Bronze" in EN and "Epoka Brąz" in PL (composed as the code composes it)', () => {
+  const bronze = (tr) => tr('val-bronze');
+  for (const s of SITES) {
+    const name = (tr) => (s.lower ? bronze(tr).toLowerCase() : bronze(tr));
+    assert.equal(en(s.key) + ' ' + name(en), s.en, `EN ${s.file} (${s.key})`);
+    assert.equal(pl(s.key) + ' ' + name(pl), s.pl, `PL ${s.file} (${s.key})`);
   }
+  assert.equal(en('tdne-epoka') + ' ' + en('tdne-kamienia'), 'Era: Stone', 'techDiscoveryNotice Stone branch');
+  assert.equal(pl('tdne-epoka') + ' ' + pl('tdne-kamienia'), 'Epoka Kamienia'); // i18n-allow: PL locale value under test (web parity, techDiscoveryNotice.ts:377)
 });
 
-test('R4: tar-epoka stays "Era" as the grid row label (technologyAdapter.ts:347, sibling labels have no colon)', () => {
+test('R4: the k05b-karty era line is uppercase on screen (k02-styles.ts:801), so the on-screen EN text is "ERA: BRONZE"', () => {
+  assert.match(source('src/ui/cityPanel/k02-styles.ts'), /\.civ-cs \.bld-infocard-era\{[^}]*text-transform:uppercase/);
+  assert.equal((en('k05b-karty-epoka') + ' ' + en('val-bronze').toLowerCase()).toUpperCase(), 'ERA: BRONZE');
+});
+
+// Two keys by design (department addendum 2026-12-30, item 1): the grid row label is "Era" (its siblings have no colon), the
+// technology subtitle is "Era:" + name. technologyAdapter.ts is on the allowlist for this round.
+test('R4: tech grid label (tar-epoka, "Era") and tech subtitle (tar-epoka-podtytul, "Era:") are separate keys', () => {
   assert.equal(en('tar-epoka'), 'Era');
-  assert.equal(en('tar-koszt-nauki'), 'Science cost');
+  assert.equal(en('tar-epoka-podtytul'), 'Era:');
+  assert.equal(pl('tar-epoka'), 'Epoka'); // i18n-allow: PL locale value under test (unchanged)
+  assert.equal(pl('tar-epoka-podtytul'), 'Epoka'); // i18n-allow: PL locale value under test (unchanged)
   assert.match(source('src/ui/entityCards/technologyAdapter.ts'), /label: tx\('tar-epoka'\)/);
+  assert.match(source('src/ui/entityCards/technologyAdapter.ts'), /subtitle: tech\['Epoka'\] \? `\$\{tx\('tar-epoka-podtytul'\)\}/);
+});
+
+test('R4 guard: every name composition "tx(epoka-key)} ${name}" in src/ui is listed, and its EN label ends with a colon', () => {
+  const found = new Map();
+  const COMP = /\b(?:tx|t|i18nT)\('([^']*epoka[^']*)'\)\} \$\{([^}]*)\}/g;
+  const NAME = /valueLabel|epochLabelNum|tech\.Epoka|eraName|esc\(/;
+  for (const file of srcFiles('src/ui')) {
+    for (const m of source(file).matchAll(COMP)) {
+      if (NAME.test(m[2])) found.set(m[1], [...(found.get(m[1]) ?? []), file]);
+    }
+  }
+  const expected = new Set([...SITES.map((s) => s.key), 'tdne-epoka', 'ttvw-epoka', ...GUARD_EXCEPTIONS.keys()]); // ttvw-epoka: techTreeView.ts:615 (T1 tests)
+  assert.deepEqual([...found.keys()].sort(), [...expected].sort(), 'name compositions in src/ui (a new one must be listed in SITES or GUARD_EXCEPTIONS)');
+  for (const key of found.keys()) {
+    if (GUARD_EXCEPTIONS.has(key)) continue;
+    assert.ok(en(key).endsWith(':'), `${key} EN "${en(key)}" must end with a colon before the era name`);
+  }
+  for (const file of srcFiles('src/ui')) {
+    assert.doesNotMatch(source(file), /['"`]Era [$']/, `${file}: no literal "Era " before a name`);
+  }
 });
 
 test('R4: standalone era names are "X Age" (ttvw-braz); the short name tdne-braz is only used after a label', () => {
   assert.equal(en('ttvw-braz'), 'Bronze Age');
   assert.equal(en('tdne-braz'), 'Bronze');
   assert.equal(en('spr-epoka-br-x0105-zu'), 'Bronze Age');
-});
-
-test('R4 (PL unchanged): inline era composition in PL keeps the existing form', () => {
-  assert.equal(pl('tdne-epoka') + ' ' + pl('val-bronze'), 'Epoka Brąz'); // i18n-allow: PL locale value under test (web parity, unchanged by R4)
-  assert.equal(pl('tar-epoka-podtytul'), 'Epoka'); // i18n-allow: PL locale value under test (unchanged label)
 });

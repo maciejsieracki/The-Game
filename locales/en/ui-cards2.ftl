@@ -1,7 +1,7 @@
 # UI texts moved to Fluent by the i18n codemod (R-CLAUDE-I18N-TEKSTY-UI-B-20261222); English draft.
 
 # src/ui/entityCards/buildingAdapter.ts
-bar-epoka = Era
+bar-epoka = Era:
 bar-praca = Labour
 bar-pieniadz = Money
 bar-zywnosc = Food
