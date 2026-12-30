@@ -41,9 +41,10 @@
 //
 // Environment equivalents: LANG_LINT_BASE, LANG_LINT_HEAD, LANG_LINT_MODE,
 // LANG_LINT_FALLBACK_BASE, LANG_LINT_OWN_BRANCH. Command-line values win. The own
-// branch is only read from these (never from the checked-out branch). It changes the count
-// when a candidate named like it sits at head: that candidate is then skipped (CI pushes the
-// branch itself and lints it from the default branch), so the own branch must be given explicitly.
+// branch is only read from these (never from the checked-out branch). With an all-zero base
+// it changes the zero base: a candidate named like it that sits at head is then skipped (CI
+// pushes the branch itself and lints it from the default branch), so the own branch must be
+// given explicitly. With a non-zero base it changes nothing.
 //
 // Base all zeros (a new branch or a first push) means there is no previous
 // state to diff against. The script then needs --fallback-base and chooses the
@@ -666,9 +667,9 @@ function chooseZeroBase({ repo, headSha, fallbackBase, candidatePatterns, ownBra
   return { sha: best.sha, notes };
 }
 
-// Shas of the tips of the candidate branches, sorted. The candidate named like the own branch is
-// skipped when its tip is head (see isOwnCandidate); every other candidate counts, also one at head.
-function candidateTips(repo, headSha, candidatePatterns, ownBranch) {
+// Shas of the tips of the candidate branches, sorted. A candidate at head itself is skipped;
+// every other candidate counts, the own branch included.
+function candidateTips(repo, headSha, candidatePatterns) {
   if (candidatePatterns.length === 0) {
     return [];
   }
@@ -679,7 +680,7 @@ function candidateTips(repo, headSha, candidatePatterns, ownBranch) {
       continue;
     }
     const sha = resolved.stdout.trim();
-    if (sha !== headSha || !isOwnCandidate(ref, ownBranch)) {
+    if (sha !== headSha) {
       shas.add(sha);
     }
   }
@@ -689,10 +690,10 @@ function candidateTips(repo, headSha, candidatePatterns, ownBranch) {
 // Shas of the candidate branches whose commits are not counted (already linted
 // on that branch). The branch being pushed is excluded like any other candidate:
 // its remote-tracking tip holds the commits it already pushed, which were linted
-// at that push. The own branch at head itself is never excluded (its pushed commits
-// are checked now); another candidate at head is excluded, so head counts no lines.
-function candidateExclusions({ repo, headSha, candidatePatterns, ownBranch }) {
-  return candidateTips(repo, headSha, candidatePatterns, ownBranch);
+// at that push. A candidate at head itself is never excluded: a push at the wip tip with a
+// non-zero base still counts base..head (CI behaviour, see the H5 test).
+function candidateExclusions({ repo, headSha, candidatePatterns }) {
+  return candidateTips(repo, headSha, candidatePatterns);
 }
 
 // The own commits of base..head: first-parent path of head, merges left out. With merges, the
@@ -1059,7 +1060,7 @@ function lintOneRange({
   const diffFrom = push && !zeroBase ? baseSha : mergeBase;
 
   const excluded = candidateExclusions({
-    repo, headSha, candidatePatterns: baseCandidates, ownBranch,
+    repo, headSha, candidatePatterns: baseCandidates,
   });
   if (excluded.length > 0) {
     notes.push(
@@ -1084,7 +1085,7 @@ function lintOneRange({
   // The wip side of a merge head is looked for among all candidate tips, the own branch
   // included: a merge made on the wip branch starts from its own remote-tracking tip.
   const wipTips = checkMergedSide && ownTip === null && headParents.length > 1
-    ? candidateTips(repo, headSha, baseCandidates, ownBranch)
+    ? candidateTips(repo, headSha, baseCandidates)
     : excluded;
   // A merge head without any wip ref: its wip side cannot be placed, so pickWipSide reports it as
   // NOT CHECKED (exit 3) with the fetch command. Its own range is not linted in the meantime, so the

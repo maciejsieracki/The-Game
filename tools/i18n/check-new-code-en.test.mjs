@@ -1692,6 +1692,25 @@ test('H3 push of the wip branch itself: its own tip at head is still linted from
   assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/old.mjs'], JSON.stringify(json.hits));
 });
 
+test('H5 push at the wip tip with a non-zero base: base..head is counted as before, a Polish line is still a hit', () => {
+  // CI (--push --base <previous tip>) on a branch named otherwise whose head is the wip tip. The
+  // candidate at head is not excluded here, so the commits above the base are linted, as in the
+  // script before the H3 change (the count and the red verdict are unchanged).
+  const { repo, root } = wipRepo();
+  const wipTip = commit(repo, { 'tools/old.mjs': CLEAN_JS + PL_COMMENT }, 'wip: Polish comment, already on wip');
+  git(repo, ['update-ref', WIP_REF, wipTip]);
+  git(repo, ['checkout', '-q', '-b', 'dzial-x', wipTip]);
+
+  const json = lintJson(repo, [
+    '--base', root, '--fallback-base', 'origin/main', '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*',
+    '--own-branch', 'dzial-x', '--push', '--mode', 'error',
+  ]);
+  assert.equal(json.base, root);
+  assert.equal(json.ownCommits, 2, JSON.stringify(json.notes));
+  assert.equal(json.exitCode, 1, JSON.stringify(json.hits));
+  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/old.mjs'], JSON.stringify(json.hits));
+});
+
 test('H4 merge head without any wip ref: NOT CHECKED (exit 3) and the default branch history is not linted', () => {
   const repo = makeRepo();
   const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'root');
