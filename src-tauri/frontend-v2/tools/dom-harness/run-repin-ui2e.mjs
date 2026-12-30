@@ -40,8 +40,10 @@ import { expandDivergence } from '../i18n-overlay.mjs';
 // Port w DOM ma `value` (bez numeru zgłoszenia), web ma `webValue`; przed porównaniem `value` jest zamieniane na
 // `webValue` (tak jak w bramkach bajtowych, i18n-overlay.mjs). Zamienia się tylko zadeklarowane pary, a liczba
 // zamian jest raportowana.
+// `domK4: false` (R-CLAUDE-D5-I18N-RESZTKI-PO-46-20261225, round 4): the entry stays in the file, but it is not replaced in the DOM,
+// the same filter as in k4-dom-expand.mjs. The byte gates in i18n-overlay.mjs are a separate mechanism and keep the entry.
 const K4_DIVERGENCE = JSON.parse(readFileSync(new URL('../i18n-web-divergence.json', import.meta.url), 'utf8'))
-  .entries.filter((e) => e.lang === 'pl');
+  .entries.filter((e) => e.lang === 'pl' && e.domK4 !== false);
 // Zmienne Fluent w `value` (np. `{ $MAX_ULEPSZENIA_P }`) są dopasowywane do dowolnego tekstu w DOM i przepisywane do `webValue`.
 const k4Expand = (html) => expandDivergence(html, K4_DIVERGENCE);
 
