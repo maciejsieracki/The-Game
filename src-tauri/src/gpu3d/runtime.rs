@@ -2599,8 +2599,11 @@ mod tests {
         let mut draw = WorldDrawList::build(&scene, &objects).expect("draw");
         let total = draw.batches.len();
         let (batches, draws, _) = perf_counts(&draw.batches);
+        // As in the web, the meshes of a unit model are merged into a few per
+        // token instead of one per part, so the list is shorter: 211 batches
+        // measured (the lower bound was 400).
         assert!(
-            (400..=600).contains(&batches) && draws <= batches,
+            (150..=600).contains(&batches) && draws <= batches,
             "168x120 draw list: {batches} batches, {draws} draw calls"
         );
         assert!(draw.batches[draw.frame_slot..]
