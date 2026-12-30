@@ -154,7 +154,8 @@ W dispatchach Codex (`multi_agent_v1`) Operator, Evaluator i Final Control MUSZ�
 jawnie używać `model=gpt-6-luna` oraz `reasoning_effort=high`; nie wolno
 polegać na modelu odziedziczonym po orkiestratorze. Integrator używa aktualnie
 skonfigurowanego routingu; ta norma nie narzuca mu modelu ani effortu. Routing Obrony
-i Claude pozostaje zgodny z istniejącymi zasadami per środowisko.
+i Claude pozostaje zgodny z istniejącymi zasadami per środowisko. Od rundy 6 tego samego ID
+(po 5 nieudanych na Luna): Operator i jego Obrona w Codex = `model=gpt-6-terra`, `reasoning_effort=high`.
 
 Maksymalnie cztery tematy mogą być aktywne jednocześnie. W ramach jednego ID role
 działają sekwencyjnie: Operator → Evaluator → Obrona wyłącznie po zarzutach → niezależny
@@ -175,7 +176,7 @@ testów. Raport Operatora uruchamia Evaluatora, a `PASS` prowadzi do Final Contr
 Jedna runda oznacza jeden faktyczny dispatch Operatora wraz z jego Evaluatorem; runda
 początkowa i każda korekta liczą się jawnie, a licznik rośnie przed dispatchiem.
 `FAIL`, techniczny `BLOCK`, `TIMEOUT`, `INFRA`, `ZWIS` i niegotowość Final Control
-wracają do początku obiegu z tym samym ID wyłącznie po guardzie licznika i dla rund 1–10 (rundy 1–5 Operator Haiku, rundy 6–10 Operator Sonnet 5.6 effort medium — drabina modeli, właściciel 2026-12-30, TYLKO Claude Code; w Cursor/Codex nadal rundy 1–5 i `LIMIT-5-EXCEEDED`). `ABC-OCZEKUJE`
+wracają do początku obiegu z tym samym ID wyłącznie po guardzie licznika i dla rund 1–10 (rundy 1–5 Operator Haiku, rundy 6–10 Operator Sonnet 5.6 effort medium — drabina modeli, właściciel 2026-12-30; Codex: rundy 1–5 `gpt-6-luna`, 6–10 `gpt-6-terra`; Cursor: 10 rund bez zmiany modelu). `ABC-OCZEKUJE`
 przed dispatchiem nie zużywa rundy. Po piątej nieudanej/niezamkniętej rundzie na Haiku
 przełącz Operatora na Sonnet 5.6 (medium) i dokończ temat od rundy 6 (numeracja ciągła, bez resetu licznika); po dziesiątej
 nieudanej/niezamkniętej rundzie zatrzymaj kolejny dispatch i zgłoś `LIMIT-10-EXCEEDED`
@@ -286,7 +287,7 @@ zmian, bo jest niezależny od projektu.
 | {model-wykonawcy} / {model-sprawdzajacego} / {model-kontroli-koncowej} — Claude Code, Ścieżka A | Sonnet 5 Medium / Sonnet 5 High / Sonnet 5 High (osobny subagent) | `R-PROC-AUTOBOT.md` §5a; C-062 |
 | — wyjątek graficzny/wizualny | Operator **i** Evaluator → Opus 5 (effort Medium/High); Final Control zostaje Sonnet 5 High | `R-PROC-AUTOBOT.md` §5a, decyzja właściciela 2026-08-22 |
 | — Codex `multi_agent_v1` | Operator/Evaluator/Final Control → `gpt-6-luna`, `reasoning_effort=high`; integrator uses its current configured route; Defense follows existing per-environment route | `R-PROC-AUTOBOT.md` §1, §1a; decyzja właściciela 2026-11-10 |
-| {liczba-podejsc-przed-eskalacja} | Claude Code: **10 rund** na jedno pełne ID (Cursor/Codex: 5 rund) (1–5 Haiku, 6–10 Sonnet 5.6 medium), potem `LIMIT-10-EXCEEDED`; cichy reset = naruszenie | C-050, C-053, `R-PROC-AUTOBOT.md` §3, §3a |
+| {liczba-podejsc-przed-eskalacja} | **10 rund** na jedno pełne ID (wszystkie narzędzia) (1–5 Haiku, 6–10 Sonnet 5.6 medium), potem `LIMIT-10-EXCEEDED`; cichy reset = naruszenie | C-050, C-053, `R-PROC-AUTOBOT.md` §3, §3a |
 | {liczba-tematow-rownoleglych} | pula 6 subagentów. **Jeśli watchdog dzieli z nią limit wątków/procesów — efektywna pojemność to 5 tematów**, szósty slot rezerwowany dla watchdoga. **Jeśli działa poza tą pulą — zapisz to jawnie, nie zakładaj domyślnie** | C-060, `R-PROC-AUTOBOT.md` §5 |
 | {czas-do-uznania-zawieszenia} | ok. **7 minut** ciszy = `ZWIS` | `.cursor/rules/subagent-watchdog.mdc`; §„Ledger i watchdog" wyżej |
 | {limit-rownoleglosci-wywolan} | `min(16, nproc − 2)` — **przeliczaj komendą, nie z pamięci** | `civ-autobot-workflow/SKILL.md` §5 |

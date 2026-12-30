@@ -13081,3 +13081,10 @@ PASS, ambush-c-shape-deploy 50/0, zelazo-gate 24/24, defeat-survivor-retreat-two
 - NIE zmieniono: reguły Cursor/Codex (.cursor/rules — routing GPT, bez Haiku/Sonnet); wykonane wcześniej tematy (RIVFIX1 użył Sonneta po 2 rundach wg dawnej reguły).
 
 - KOREKTA właściciela (2026-12-30): model rund 6–10 to Sonnet 5.6 (nie 5.5), a zmiana obowiązuje TYLKO Claude Code. Dokumenty wspólne (R-PROC-AUTOBOT, INDEX-PROCESU, README, szablon dispatchu) wróciły do limitu 5 rund z dopiskiem o wyjątku dla Claude Code; Cursor i Codex bez zmian. Identyfikator `claude-sonnet-5-6` istnieje (ta sesja Claude Code pracuje na nim); NIE URUCHOMIONO jeszcze agenta Workflow z tym modelem.
+
+
+### 2026-12-30 — DECYZJA WŁAŚCICIELA: 10 rund także w Codex i Cursor
+- „Cursor i Codex też mogą robić 10 rund, ale Codex pięć rund na Luna, a kolejne pięć na Terra.”
+- Limit 10 rund we wszystkich narzędziach (zastępuje korektę „tylko Claude Code”). Codex: rundy 6–10 Operator i Obrona `gpt-6-terra` / high, Evaluator i Final Control zostają na `gpt-6-luna`. Cursor: 10 rund bez zmiany modelu (właściciel nie wskazał). Claude Code bez zmian (Haiku 5.5 → Sonnet 5.6 medium).
+- Zmienione także reguły chronione C-050 i C-053 w playbook.md (na tę decyzję).
+- NIE ZWERYFIKOWANO identyfikatora `gpt-6-terra` (nie było go w repo).

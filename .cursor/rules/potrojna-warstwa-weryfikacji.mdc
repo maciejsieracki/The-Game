@@ -14,8 +14,8 @@ Po Final Control integruje główny orkiestrator GPT-5.6 Luna Medium i dopiero p
 integracji może wystawić `READY_FOR_DEPLOY`. Deploy/push jest osobną bramką. Raport
 Operatora automatycznie uruchamia Evaluatora; `FAIL`, `BLOCK`, `TIMEOUT`,
 `INFRA` i `ZWIS` wracają do tej samej pętli tylko po wspólnym `authorizeDispatch`
-z licznikiem rund i `lastVerdict`. Próba 6 zatrzymuje się statusem
-`LIMIT-5-EXCEEDED`; manual resume wymaga jawnej decyzji i zachowuje `lastVerdict`.
+z licznikiem rund i `lastVerdict`. Próba 11 zatrzymuje się statusem
+`LIMIT-10-EXCEEDED`; manual resume wymaga jawnej decyzji i zachowuje `lastVerdict`.
 C-043/C-044/C-050 obowiązują.
 
 Pełny opis: [`docs/decyzje/R-PROC-AUTOBOT.md`](../../docs/decyzje/R-PROC-AUTOBOT.md).

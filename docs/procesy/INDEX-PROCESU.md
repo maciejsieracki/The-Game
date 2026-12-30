@@ -84,8 +84,8 @@ Evaluator → Obrona wyłącznie po konkretnych zarzutach → niezależny Final 
 Używaj jawnie `gpt-6-luna` / `high` wyłącznie dla Codex Operatora, Evaluatora i Final Control; nie narzucaj integratorowi modelu ani effortu. Routing Obrony i Claude pozostaje bez zmian.
 `FAIL`, techniczny `BLOCK`, `TIMEOUT`, `INFRA`, `ZWIS`, błąd izolacji, brak dowodu albo
 niegotowość Final Control wracają do kolejnej roli Operatora z tym samym ID tylko po
-guardzie rund i wyłącznie dla rund 1–5. Próba 6 zostaje zatrzymana statusem
-`LIMIT-5-EXCEEDED` (wyjątek tylko dla Claude Code: drabina 5 + 5 rund wg `CLAUDE.md`); zachowaj pełne ID. Wznowienie po limicie wymaga jawnej decyzji
+guardzie rund i wyłącznie dla rund 1–10 (drabina 5 + 5 rund (właściciel, 2026-12-30): po 5 nieudanych rundach na modelu podstawowym rundy 6–10 Operator (i jego Obrona) na modelu mocniejszym — Claude Code: Haiku 5.5 → Sonnet 5.6 (medium); Codex: `gpt-6-luna` → `gpt-6-terra` (high); Cursor: 10 rund bez zmiany modelu. Numeracja ciągła, nie jest resetem licznika). Próba 11 zostaje zatrzymana statusem
+`LIMIT-10-EXCEEDED`; zachowaj pełne ID. Wznowienie po limicie wymaga jawnej decyzji
 orkiestratora/właściciela i nie resetuje licznika.
 
 Po Final Control orkiestrator wykonuje integrację `main` → deploy Robocza →
@@ -116,7 +116,7 @@ statusu rejestru i nie oznacza wykonanego deployu.
 Każdy etap zapisuje:
 
 ```text
-STATUS: PASS | PASS-WITH-NOTES | FAIL | BLOCK | TIMEOUT | INFRA | LIMIT-5-EXCEEDED | DECISION_REQUIRED | INTEGRATION_PENDING
+STATUS: PASS | PASS-WITH-NOTES | FAIL | BLOCK | TIMEOUT | INFRA | LIMIT-10-EXCEEDED | DECISION_REQUIRED | INTEGRATION_PENDING
 DOMAIN: GAME | PROCESS | INFRA | INFORMATIONAL
 TEMAT: <pełne ID>
 GOAL: <cel końcowy>

@@ -59,7 +59,7 @@ jawnie z `model="gpt-6-luna"` oraz `reasoning_effort="high"`. Nie wolno
 narzucać integratorowi osobnego modelu ani effortu; orkiestrator używa
 aktualnie skonfigurowanego routingu. Jawny model i effort zapisuje się dla ról Operator,
 Evaluator i Final Control. Ta zmiana dotyczy wyłącznie tych ról Codex; nie zmienia
-konfiguracji Claude ani modelu Obrony per środowisko.
+konfiguracji Claude ani modelu Obrony per środowisko. Wyjątek od rundy 6 tego samego ID (po 5 nieudanych rundach na Luna): Operator i jego Obrona = `model="gpt-6-terra"`, `reasoning_effort="high"`; Evaluator i Final Control zostają na `gpt-6-luna`.
 
 ### Limit czterech tematów i sekwencyjne role
 
@@ -240,10 +240,10 @@ przez wciąż działający wątek** (playbook C-014, C-032, C-033).
 
 ## 3. Pętla domknięcia
 
-**Wyjątek tylko dla Claude Code (właściciel, 2026-12-30):** drabina modeli 5 + 5 rund (rundy 1–5 Operator Haiku 5.5, rundy 6–10 Operator i Obrona Sonnet 5.6 effort medium, limit po 10. rundzie) wg [`CLAUDE.md`](../../CLAUDE.md). Cursor i Codex bez zmian: limit 5 rund.
+**Drabina modeli i limit (wszystkie narzędzia):** drabina 5 + 5 rund (właściciel, 2026-12-30): po 5 nieudanych rundach na modelu podstawowym rundy 6–10 Operator (i jego Obrona) na modelu mocniejszym — Claude Code: Haiku 5.5 → Sonnet 5.6 (medium); Codex: `gpt-6-luna` → `gpt-6-terra` (high); Cursor: 10 rund bez zmiany modelu. Numeracja ciągła, nie jest resetem licznika. Po 10. rundzie bez PASS/PASS-WITH-NOTES: `LIMIT-10-EXCEEDED` i decyzja właściciela. Dispatch rundy 6 podaje werdykty rund 1–5.
 
 Temat zachowuje to samo ID przez wszystkie rundy. Dla jednego pełnego ID obowiązuje
-twardy limit **5 rund Operator→Evaluator**. Runda to jedna faktycznie uruchomiona
+twardy limit **10 rund Operator→Evaluator**. Runda to jedna faktycznie uruchomiona
 próba Operatora oraz przypisany do niej Evaluator: runda początkowa i każda kolejna
 korekta liczą się osobno. Licznik zwiększa się przed dispatchiem Operatora, więc
 techniczny `BLOCK`, `TIMEOUT`, `INFRA` lub `ZWIS` po rozpoczęciu próby także zużywa
@@ -261,9 +261,9 @@ pomija Obronę; lista **niepusta** uruchamia najpierw Operatora w roli Obrony, a
 raporcie Obrony niezależny Final Control (§3c). W żadnym momencie role jednego ID nie
 nakładają się. Werdykt Final Control bez żadnego `NAPRAW` przekazuje temat do integracji.
 Każdy wymieniony wynik negatywny wraca bez czekania do Operatora, Evaluatora, warunkowej
-Obrony i Final Control z tym samym ID tylko dopóty, dopóki kolejna runda ma numer ≤5.
-Gdy po piątej rundzie potrzebna byłaby kolejna próba, nie wolno
-dispatchować Operatora: zgłoś `LIMIT-5-EXCEEDED`, podaj
+Obrony i Final Control z tym samym ID tylko dopóty, dopóki kolejna runda ma numer ≤10.
+Gdy po dziesiątej rundzie potrzebna byłaby kolejna próba, nie wolno
+dispatchować Operatora: zgłoś `LIMIT-10-EXCEEDED`, podaj
 liczbę zużytych rund, ostatni faktyczny werdykt, blokadę oraz decyzję wymaganą od
 orkiestratora/właściciela. Jest to dodatkowa bramka zatrzymująca automatyczny dispatch,
 a nie zamiennik `BLOCK`, `TIMEOUT`, `INFRA` ani `ZWIS` — ostatni z tych statusów nadal
@@ -281,8 +281,8 @@ konfliktu dispatch/kod/testy — nie substytut turnieju C-018 przy wpływie na g
 i **C-057** (rejestr duplikatów tematów tagiem `duplicate_of`/`related_to`/`supersedes` w
 `REJESTR-PROSB-I-ZADAN.md`, sprawdzany przed otwarciem nowego ID).
 
-**Limit rund (Maciej, 2026-08-20):** pętla domknięcia dla jednego ID ma TWARDY limit 5 rund
-(Operator→Evaluator→Final Control, ten sam temat). Po 5. nieudanej rundzie (bez czystego
+**Limit rund (Maciej, 2026-08-20; zmieniony 2026-12-30):** pętla domknięcia dla jednego ID ma TWARDY limit 10 rund
+(Operator→Evaluator→Final Control, ten sam temat). Po 10. nieudanej rundzie (bez czystego
 PASS/PASS-WITH-NOTES) orkiestrator ZATRZYMUJE dalsze automatyczne rundy tego tematu i
 zgłasza przekroczenie limitu wprost właścicielowi, opisując dotychczasowe FAIL-e/BLOCK-i,
 zamiast kontynuować dispatch bez końca. Nie dotyczy to niezależnych tematów ani watchdogu
@@ -422,7 +422,7 @@ Evaluatora od tej daty, także w temacie już otwartym wcześniej.
 Raport etapu zawiera:
 
 ```text
-STATUS: PASS | PASS-WITH-NOTES | FAIL | BLOCK | TIMEOUT | INFRA | LIMIT-5-EXCEEDED | DECISION_REQUIRED | INTEGRATION_PENDING
+STATUS: PASS | PASS-WITH-NOTES | FAIL | BLOCK | TIMEOUT | INFRA | LIMIT-10-EXCEEDED | DECISION_REQUIRED | INTEGRATION_PENDING
 DOMAIN: GAME | PROCESS | INFRA | INFORMATIONAL
 TEMAT: <pełne ID>
 GOAL: <cel końcowy>
@@ -875,7 +875,7 @@ proporcjonalnie do ich liczby. Dziel, gdy progi są przekroczone, nie dlatego,
 (`civ-autobot-workflow/SKILL.md` §5), nie do liczby węzłów.
 
 **ID węzła:** pełne ID rodzica z sufiksem litery — `-a`, `-b`, `-c`. Węzeł nie
-dostaje osobnego wpisu w `REJESTR-PROSB-I-ZADAN.md`. **Licznik 5 rund liczy się
+dostaje osobnego wpisu w `REJESTR-PROSB-I-ZADAN.md`. **Licznik 10 rund (5 + 5) liczy się
 dla całego tematu**, nie osobno dla każdego węzła.
 
 **Jedna fala węzłów (dispatch wszystkich węzłów tego samego tematu naraz) = jedna

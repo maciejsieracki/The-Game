@@ -42,6 +42,9 @@ ustawić `model: "gpt-6-luna"` oraz
 Nie narzucaj integratorowi modelu ani effortu; używa aktualnie skonfigurowanego routingu.
 Raport i `00-dispatch.md` zapisują jawny model i effort dla Operatora, Evaluatora i Final
 Control. Routing Obrony zależy od istniejących zasad per środowisko. Routing Claude pozostaje bez zmian.
+Od rundy 6 tego samego ID (po 5 nieudanych rundach na Luna, właściciel 2026-12-30): Operator i jego Obrona
+w Codex = `gpt-6-terra` / `high`; Evaluator i Final Control zostają na `gpt-6-luna`. Cursor: 10 rund bez
+zmiany modelu.
 
 ## Limit i sekwencja
 
@@ -63,9 +66,9 @@ przekazuje temat do integracji zatwierdzonej allowlisty.
 
 `FAIL`, techniczny `BLOCK`, `TIMEOUT`, `INFRA`, `ZWIS` albo niegotowość Final Control
 wracają do `Operator → Evaluator → [warunkowo Obrona] → niezależny Final Control` z tym samym pełnym ID, ale tylko
-jeżeli następna runda ma numer ≤5. Po piątej nieudanej/niezamkniętej rundzie blokada
+jeżeli następna runda ma numer ≤10. Po dziesiątej nieudanej/niezamkniętej rundzie blokada
 przed kolejnym dispatchiem jest obowiązkowa: raportuj
-`LIMIT-5-EXCEEDED`, liczbę rund, ostatni werdykt, blokadę
+`LIMIT-10-EXCEEDED`, liczbę rund, ostatni werdykt, blokadę
 i decyzję wymaganą od orkiestratora/właściciela. To dodatkowa bramka, nie zamiennik
 statusu BLOCK/TIMEOUT/INFRA/ZWIS. `ABC-OCZEKUJE` przed dispatchiem nie zwiększa
 licznika. Wznowienie/nowy cykl wymaga jawnej decyzji, zachowuje ID i nie resetuje

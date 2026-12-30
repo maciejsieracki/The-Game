@@ -45,7 +45,7 @@ nie z teorii. To jest pole pomijane najczęściej.>
 
 ## PROCEDURA NAPRAWCZA PRZY FAIL
 <Co dokładnie robi Evaluator: wskazuje jeden konkretny defekt i poprawkę; runda N+1
-idzie na TYM SAMYM ID i TEJ SAMEJ gałęzi. Po 5 rundach: `LIMIT-5-EXCEEDED` (Claude Code: drabina 5 + 5 rund wg `CLAUDE.md`).
+idzie na TYM SAMYM ID i TEJ SAMEJ gałęzi. Po 5 nieudanych rundach: Operator i Obrona na mocniejszy model od rundy 6 (Claude Code: Sonnet 5.6 medium; Codex: `gpt-6-terra`; Cursor: bez zmiany modelu); po 10 rundach: `LIMIT-10-EXCEEDED`.
 Przy temacie dzielonym na węzły wraca wyłącznie węzeł wskazany przez Evaluatora (§12).>
 
 ## GRANICE (naruszenie = FAIL)
