@@ -141,10 +141,9 @@ import {
   buildAxeWarriorInka as newBuildAxeWarriorInka,
   buildInkaSlinger as newBuildInkaSlinger,
 } from './jednostki-p2-inka';
-import {
-  buildAkkadianArcher as newBuildAkkadianArcher,
-  buildAssyrianArcher,
-} from './jednostki-p3-dystans';
+import { buildLucznikAkadBraz, buildLucznikAsyrBraz } from './braz-lucznicy-mez';
+import { buildWlocznikSumerBraz, buildGwardiaSumerBraz } from './braz-sumer-jednostki';
+import { buildGwardiaIshtarBraz, buildWojownikBabilonskiBraz } from './braz-babilon-jednostki';
 import {
   buildSherden as newBuildSherden,
   buildTyrrhenian as newBuildTyrrhenian,
@@ -155,7 +154,6 @@ import {
 } from './jednostki-p4-melee';
 import {
   buildImpi as newBuildImpi,
-  buildSumerianSpearman as newBuildSumerianSpearman,
   buildSiegeTower as newBuildSiegeTower,
 } from './jednostki-p57-wlocznie-machiny';
 import {
@@ -164,8 +162,6 @@ import {
 } from './jednostki-p6-super';
 import {
   buildPiechotaHetycka,
-  buildGwardiaIshtar,
-  buildWojownikBabilonski,
   buildWojownikFenicki,
 } from './jednostki-p8a-bliskiwschod';
 import {
@@ -1674,10 +1670,10 @@ function buildNamedUnit(n: string, ownerColor_: number): THREE.Group | null {
   // GRAFIKA-JEDNOSTKI: nowe bespoke modele (p3 Asyria + p8a Bliski Wschod +
   // p8b) — CELOWO przed sekcja Legionu ponizej, zeby "Legion Rzymski"
   // zwrocil wlasny model zanim zadziala linia zabijajaca 'legion'.
-  if (n.includes('lucznik asyryjski') || n.includes('assyrian archer')) return buildAssyrianArcher(ownerColor_);
+  if (n.includes('lucznik asyryjski') || n.includes('assyrian archer')) return buildLucznikAsyrBraz(ownerColor_);
   if (n.includes('piechota hetycka') || n.includes('hittite infantry')) return buildPiechotaHetycka(ownerColor_);
-  if (n.includes('gwardia ishtar') || n.includes('ishtar guard')) return buildGwardiaIshtar(ownerColor_);
-  if (n.includes('wojownik babilonski') || n.includes('babylonian warrior')) return buildWojownikBabilonski(ownerColor_);
+  if (n.includes('gwardia ishtar') || n.includes('ishtar guard')) return buildGwardiaIshtarBraz(ownerColor_);
+  if (n.includes('wojownik babilonski') || n.includes('babylonian warrior')) return buildWojownikBabilonskiBraz(ownerColor_);
   if (n.includes('wojownik fenicki') || n.includes('phoenician warrior')) return buildWojownikFenicki(ownerColor_);
   if (n.includes('straznik bram') || n.includes('gatekeeper') || (n.includes('harap') && n.includes('straznik'))) return buildStraznikHarappy(ownerColor_);
   if (n.includes('piechota induska') || n.includes('indus infantry') || n.includes('indusk')) return buildPiechotaInduska(ownerColor_);
@@ -2178,12 +2174,11 @@ function buildZuluJavelineer(ownerColor_: number): THREE.Group {
 // --- SUMER SPECIALS --------------------------------------------------------
 
 /**
- * Włócznik sumeryjski — tall rectangular tower shield, bronze-tipped spear,
- * fleece-trimmed lower garment (kaunakes), copper conical helm.
+ * Włócznik sumeryjski — wielka prostokątna tarcza z guzami, włócznia w przód, miedziany hełm
+ * z nakarcznikiem, kaunakes (styl Roblox, braz-sumer-jednostki.ts).
  */
 function buildSumerianSpearman(ownerColor_: number): THREE.Group {
-  // GRAFIKA-JEDNOSTKI: deleguje do bespoke modelu (jednostki-p57-wlocznie-machiny.ts).
-  return newBuildSumerianSpearman(ownerColor_);
+  return buildWlocznikSumerBraz(ownerColor_);
 }
 
 /**
@@ -3222,13 +3217,11 @@ function buildShangHalberdier(ownerColor_: number): THREE.Group {
 }
 
 /**
- * Łucznik akadyjski — composite (recurve) bow, conical helmet, long robe; a
- * quiver of arrows on the back.  Distinct from the green generic archer via a
- * pale linen robe + bronze conical helm.
+ * Łucznik akadyjski — łuk refleksyjny w pełnym naciągu, stożkowy hełm, broda w lokach, szal i kołczan
+ * w kolorze gracza (styl Roblox, braz-lucznicy-mez.ts).
  */
 function buildAkkadianArcher(ownerColor_: number): THREE.Group {
-  // GRAFIKA-JEDNOSTKI: deleguje do bespoke modelu (jednostki-p3-dystans.ts).
-  return newBuildAkkadianArcher(ownerColor_);
+  return buildLucznikAkadBraz(ownerColor_);
 }
 
 // ===========================================================================
@@ -4856,147 +4849,11 @@ function buildSuperGreece(ownerColor_: number): THREE.Group {
 
 // --- Sumeryjska Gwardia Królewska (Sumerian Royal Guard / Gwardia Królewska Sumeru) ---
 /**
- * Elitarna gwardia qurubuti — cięższa od zwykłego włócznika sumeryjskiego:
- *  • wysoki STOŻKOWY hełm brązowo-miedziany (wyższy niż u zwykłego włócznika)
- *  • DŁUGA WŁÓCZNIA z liściowatym grotem (dłuższa niż standardowa)
- *  • PROSTOKĄTNA TARCZA WIEŻOWA (duża, ownerColor + miedziany obramek)
- *  • PELERYNA kaunakes (tufts) — ownerColor zamiast tealu
- *  • SIERPOWATY MIECZ (sappara) u biodra — unikalny detal
- *  • naramienniki + nagolenniki miedziane
+ * Elitarna gwardia z grobów w Ur: złoty hełm Meskalamduga, płaszcz w kolorze gracza ze złotymi guzami,
+ * włócznia ze sztandarem super-jednostki i topór z tuleją (styl Roblox, braz-sumer-jednostki.ts).
  */
 function buildSumerianRoyalGuard(ownerColor_: number): THREE.Group {
-  const { group, mats } = buildBaseAvatar(COLOR_SKIN, 0xb06a3a, ownerColor_);
-  const mat = makeMatFactory(mats);
-  const mCopper = mat(0xb06a3a,        0.48, 0.38);   // copper
-  const mCopL   = mat(0xd09848,        0.58, 0.28);   // bright copper
-  const mDark   = mat(0x5a3010,        0.25, 0.65);
-  const mOwner  = mat(ownerColor_,     0.12, 0.66);
-  const mWood   = mat(COLOR_WOOD,      0.05, 0.85);
-  const mSteel  = mat(COLOR_STEEL,     0.50, 0.40);
-  const perGeo: THREE.BufferGeometry[] = [];
-
-  // PELERYNA kaunakes (tufted, ownerColor zamiast teal — wyróżnik gwardii)
-  const gCape = new THREE.BoxGeometry(0.16 * HEX_R, 0.24 * HEX_R, 0.012 * HEX_R);
-  perGeo.push(gCape);
-  const mCape = new THREE.Mesh(gCape, mOwner);
-  mCape.position.set(0, AV_Y_TORSO_CTR - 0.01 * HEX_R, -AV_TORSO_D * 0.5 - 0.008 * HEX_R);
-  mCape.rotation.x = 0.14;
-  group.add(mCape);
-  // Tuft-pasy na pelerynie (ciemne poziome linie)
-  for (const dy of [0.09, 0.03, -0.03, -0.09]) {
-    const gT = new THREE.BoxGeometry(0.16 * HEX_R, 0.014 * HEX_R, 0.014 * HEX_R);
-    perGeo.push(gT);
-    const mT = new THREE.Mesh(gT, mDark);
-    mT.position.set(0, AV_Y_TORSO_CTR + dy * HEX_R, -AV_TORSO_D * 0.5 - 0.009 * HEX_R);
-    group.add(mT);
-  }
-
-  // Miedziany cuirass lamellarowy
-  const mCuir = new THREE.Mesh(getGeoCuirassBox(), mCopper);
-  mCuir.scale.set(1.04, 1.02, 1.04);
-  mCuir.position.set(0, AV_Y_TORSO_CTR, 0);
-  group.add(mCuir);
-  for (const dy of [0.07, 0.0, -0.07]) {
-    const b = new THREE.Mesh(getGeoLoricaBand(), mDark);
-    b.position.set(0, AV_Y_TORSO_CTR + dy * HEX_R, 0.004 * HEX_R);
-    group.add(b);
-  }
-  // Naramienniki
-  for (const sx of [-1, 1]) {
-    const sp = new THREE.Mesh(getGeoShoulderPad(), mCopL);
-    sp.position.set(sx * (AV_ARM_OFFSET_X - 0.005 * HEX_R), AV_Y_TORSO_TOP - 0.015 * HEX_R, 0);
-    group.add(sp);
-  }
-
-  // WYSOKI STOŻKOWY HEŁM miedziano-brązowy (wyższy niż u zwykłego włócznika)
-  // NAPRAWA 2026-08-06 — HEŁM POŁYKAŁ CAŁĄ GŁOWĘ. Stożek przy skali (1.10, 1.45,
-  // 1.10) ma dolny promień 0.094 (głowa: połowa boku 0.065) i spód na y = 0.510,
-  // czyli PONIŻEJ linii oczu (0.525) — z kąta gry widać było brązową bryłę bez
-  // twarzy. Do tego obręcz 0.175 × 0.175 na wysokości oczu dokładała z góry
-  // beżową „płytę" (efekt opisany przy opasce uThulwany).
-  // Teraz stożek jest węższy u podstawy i podniesiony ponad linię oczu, a obręcz
-  // jest płytka i wsunięta w czaszkę.
-  // Hełm w JASNEJ miedzi — kirys jest w miedzi ciemnej, więc głowa odcina się
-  // od korpusu (dawniej oba na mCopper = jednolita brązowa bryła).
-  const mHelm = new THREE.Mesh(getGeoConicalHelm(), mCopL);
-  mHelm.scale.set(0.94, 1.50, 0.94);   // dolny promień 0.080, wysokość 0.135
-  mHelm.position.set(0, AV_Y_HEAD_CTR + 0.100 * HEX_R, 0);
-  group.add(mHelm);
-  // Obręcz hełmu — nad brwiami, płytsza niż głowa.
-  const gBrow = new THREE.BoxGeometry(0.164 * HEX_R, 0.022 * HEX_R, 0.144 * HEX_R);
-  perGeo.push(gBrow);
-  const mBrow = new THREE.Mesh(gBrow, mCopL);
-  mBrow.position.set(0, AV_Y_HEAD_CTR + 0.042 * HEX_R, -0.004 * HEX_R);
-  group.add(mBrow);
-  // Czarna broda sumeryjska — charakterystyczny detal, oddziela twarz od kolczugi.
-  const gBeard = new THREE.BoxGeometry(0.072 * HEX_R, 0.052 * HEX_R, 0.024 * HEX_R);
-  perGeo.push(gBeard);
-  const mBeard = new THREE.Mesh(gBeard, mDark);
-  mBeard.position.set(0, AV_Y_HEAD_CTR - 0.040 * HEX_R, AV_HEAD_S * 0.5 + 0.004 * HEX_R);
-  group.add(mBeard);
-
-  // DŁUGA WŁÓCZNIA (dłuższa od standardowej — pełna wysokość super+)
-  // NAPRAWA 2026-08-06: przy grocie na 0.62 cała sylwetka kończyła się na
-  // 0.661 × HEX_R, czyli poniżej konwencyjnych ~0.75. Drzewce wydłużone
-  // z 0.60 na 0.68 — grot wychodzi ponad hełm i jednostka czyta się jako
-  // włócznik, a nie jako niska bryła.
-  const SP_X = AV_ARM_OFFSET_X + AV_ARM_W * 0.5 + 0.016 * HEX_R;
-  const SP_BOT = AV_Y_LEG_BOT + 0.00 * HEX_R;
-  const gShaft = new THREE.BoxGeometry(0.016 * HEX_R, 0.68 * HEX_R, 0.016 * HEX_R);
-  perGeo.push(gShaft);
-  const mShaft = new THREE.Mesh(gShaft, mWood);
-  mShaft.position.set(SP_X, SP_BOT + 0.34 * HEX_R, 0.01 * HEX_R);
-  group.add(mShaft);
-  const mTip = new THREE.Mesh(getGeoSpearTip(), mCopL);
-  mTip.scale.set(1.2, 1.5, 1.2);
-  mTip.position.set(SP_X, SP_BOT + 0.712 * HEX_R, 0.01 * HEX_R);
-  group.add(mTip);
-  // Kolec stopki
-  const gButt = new THREE.BoxGeometry(0.012 * HEX_R, 0.030 * HEX_R, 0.012 * HEX_R);
-  perGeo.push(gButt);
-  const mButt = new THREE.Mesh(gButt, mCopper);
-  mButt.position.set(SP_X, SP_BOT - 0.015 * HEX_R, 0.01 * HEX_R);
-  group.add(mButt);
-
-  // SIERPOWATY MIECZ (sappara) u biodra — unikalny detal
-  const SWX = AV_ARM_OFFSET_X * 0.3;
-  const gBlade = new THREE.BoxGeometry(0.040 * HEX_R, 0.090 * HEX_R, 0.010 * HEX_R);
-  perGeo.push(gBlade);
-  const mBlade = new THREE.Mesh(gBlade, mSteel);
-  mBlade.rotation.z = -0.45;
-  mBlade.position.set(SWX, AV_Y_TORSO_BOT + 0.04 * HEX_R, AV_TORSO_D * 0.5 + 0.012 * HEX_R);
-  group.add(mBlade);
-
-  // PROSTOKĄTNA TARCZA WIEŻOWA (duża, ownerColor + miedziany obramek)
-  // NAPRAWA 2026-08-06: tarcza stała na z = 0.014, więc chowała się w linii
-  // przedramienia i korpusu; wysunięta przed rękę czyta się jako tarcza.
-  const SH_X = -(AV_ARM_OFFSET_X + AV_ARM_W * 0.5 + 0.022 * HEX_R);
-  const SH_Y = AV_Y_TORSO_CTR + 0.02 * HEX_R;
-  const SH_Z = 0.046 * HEX_R;
-  const gSh = new THREE.BoxGeometry(0.148 * HEX_R, 0.270 * HEX_R, 0.018 * HEX_R);
-  perGeo.push(gSh);
-  const mSh = new THREE.Mesh(gSh, mOwner);
-  mSh.position.set(SH_X, SH_Y, SH_Z);
-  group.add(mSh);
-  for (const [w, h, ox, oy] of [
-    [0.148, 0.018, 0,      0.126], [0.148, 0.018, 0, -0.126],
-    [0.018, 0.270, 0.065,  0   ], [0.018, 0.270, -0.065, 0  ],
-  ] as const) {
-    const gBar = new THREE.BoxGeometry(w * HEX_R, h * HEX_R, 0.022 * HEX_R);
-    perGeo.push(gBar);
-    const mBar = new THREE.Mesh(gBar, mCopL);
-    mBar.position.set(SH_X + ox * HEX_R, SH_Y + oy * HEX_R, SH_Z + 0.004 * HEX_R);
-    group.add(mBar);
-  }
-
-  addGreaves(group, mCopL);
-  addSuperBanner(group, mat(COLOR_POLE_GREY, 0.35, 0.55), mOwner, mCopL, perGeo);
-  addBoots(group, mat(0x5a3c22, 0.06, 0.82));
-  addHands(group, mat(COLOR_SKIN, 0.05, 0.80));
-
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = perGeo;
-  return group;
+  return buildGwardiaSumerBraz(ownerColor_);
 }
 
 // --- Hu Ben Wei (China, Tiger Guard / Gwardia Tygrysa) -------------------

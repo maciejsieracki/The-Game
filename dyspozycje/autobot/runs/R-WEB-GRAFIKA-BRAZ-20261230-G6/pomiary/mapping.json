@@ -1,0 +1,41 @@
+{
+ "razem": 75,
+ "zmienione": [
+  {
+   "name": "Włócznik sumeryjski",
+   "cat": "wlocznik",
+   "epoka": "Brąz",
+   "zmieniony": true
+  },
+  {
+   "name": "Gwardia Królewska Sumeru",
+   "cat": "super",
+   "epoka": "Brąz",
+   "zmieniony": true
+  },
+  {
+   "name": "Łucznik akadyjski",
+   "cat": "lucznik",
+   "epoka": "Brąz",
+   "zmieniony": true
+  },
+  {
+   "name": "Łucznik asyryjski",
+   "cat": "lucznik",
+   "epoka": "Brąz",
+   "zmieniony": true
+  },
+  {
+   "name": "Gwardia Ishtar",
+   "cat": "miecznik",
+   "epoka": "Brąz",
+   "zmieniony": true
+  },
+  {
+   "name": "Wojownik babiloński",
+   "cat": "miecznik",
+   "epoka": "Brąz",
+   "zmieniony": true
+  }
+ ]
+}

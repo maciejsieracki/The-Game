@@ -1,0 +1,50 @@
+[
+ {
+  "ver": "przed",
+  "dist": 9,
+  "tokens": 200,
+  "calls": 1509,
+  "tris": 69192,
+  "medianMs": 61.5
+ },
+ {
+  "ver": "po",
+  "dist": 9,
+  "tokens": 200,
+  "calls": 468,
+  "tris": 1469749,
+  "medianMs": 314.7
+ },
+ {
+  "ver": "kamien",
+  "dist": 9,
+  "tokens": 200,
+  "calls": 313,
+  "tris": 1275798,
+  "medianMs": 279.7
+ },
+ {
+  "ver": "przed",
+  "dist": 20,
+  "tokens": 200,
+  "calls": 2036,
+  "tris": 91920,
+  "medianMs": 56.3
+ },
+ {
+  "ver": "po",
+  "dist": 20,
+  "tokens": 200,
+  "calls": 600,
+  "tris": 1873279,
+  "medianMs": 330.5
+ },
+ {
+  "ver": "kamien",
+  "dist": 20,
+  "tokens": 200,
+  "calls": 400,
+  "tris": 1603902,
+  "medianMs": 240.3
+ }
+]
