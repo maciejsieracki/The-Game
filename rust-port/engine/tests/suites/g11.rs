@@ -7,6 +7,10 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_tower_target.rs"]
+mod p6_tower_target;
+#[path = "../p6_tower_target_wiring.rs"]
+mod p6_tower_target_wiring;
 #[path = "../p6_trade_pin.rs"]
 mod p6_trade_pin;
 #[path = "../p6_tura_ai_a.rs"]
@@ -103,7 +107,3 @@ mod p6_wire_war_view;
 mod p6_wojna_hamulec;
 #[path = "../p6_zapis_era_zapisu.rs"]
 mod p6_zapis_era_zapisu;
-#[path = "../p6_zapis_erawar_counts.rs"]
-mod p6_zapis_erawar_counts;
-#[path = "../p6_zapis_loader_migrate.rs"]
-mod p6_zapis_loader_migrate;
