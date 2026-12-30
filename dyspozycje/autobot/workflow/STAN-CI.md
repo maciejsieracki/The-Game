@@ -15,14 +15,14 @@ Wynik zapisany przy tym odczycie: `dyspozycje/autobot/runs/R-CLAUDE-D5-RAPORT-CI
 ## Jak czytać liczby
 
 - Odczyt tabel (a), (c) i (d): 2026-12-30T18:11:22.076Z (UTC), repo `maciejsieracki/The-Game`, gałąź `rust-port-wip/civ3-claude-20261220`, polecenie `node tools/ci-raport.mjs rust-port-wip/civ3-claude-20261220 --runs 337`. Wynik zapisany w `runs/R-CLAUDE-D5-STAN-CI-ODSWIEZENIE-20261230/` (tylko raport tematu; wynik narzędzia nie jest dołączony do repo).
-- Odczyt kosztu w JSON (suma minut po przebiegach, tabela w punkcie (d)): 2026-12-30T18:18:00Z, to samo polecenie z `--json`. Próba tego odczytu jest o kilka minut późniejsza (5 przebiegów w toku).
+- Odczyt kosztu w JSON (suma minut po przebiegach, tabela w punkcie (d)): 2026-12-30T18:18:00Z, to samo polecenie z `--json`. Próba tego odczytu jest o kilka minut późniejsza (5 przebiegów w toku). Zbiór tego odczytu NIE jest zbiorem z 18:11:22Z; patrz (d), punkt 2.
 - Próba (odczyt tabel): 337 przebiegów (`--runs 337` = 337 najnowszych w chwili 2026-12-30T18:11:22Z), od 2026-12-24T15:07:11Z do 2026-12-30T18:11:08Z. Zakończone: 336. W toku, pominięte: 1. Rozbieżność 337 vs 342: `gh api` z filtrem `created` 2026-12-24T15:07:11Z..2026-12-30T18:11:08Z zwraca `total_count` 342. Powód (arytmetyka po pełnej liście gałęzi, odczyt kontrolny 2026-12-30): 335 przebiegów ściśle po 15:07:11Z plus 7 przebiegów o tej samej sekundzie 15:07:11Z (4 anulowane, 3 zielone). Narzędzie bierze 337 najnowszych, więc do próby weszło 2 z tych 7 (kolejność ex aequo nie jest ustalona), a 5 zostało poza cięciem. Żaden przebieg nie powstał w przedziale 18:11:08Z–18:11:22Z, więc cięcie nie zmienia się w czasie odczytu.
 - Wyniki zakończonych przebiegów: zielone 266, czerwone 10, anulowane 60, inne 0.
 - Poprzedni odczyt (2026-12-24T05:43:08Z) miał inne okno: 337 przebiegów od 2026-12-20T09:40:49Z, zielone 170, czerwone 112, anulowane 54. Okna NIE przylegają: między nimi jest luka (created ściśle między 2026-12-24T06:12:13Z a 2026-12-24T15:07:11Z; 116 przebiegów: 93 zielone, 21 anulowane, 2 czerwone; odczyt `gh api`, pełna lista gałęzi). Opis luki i jej czerwonych przebiegów jest w punkcie (c). Różnice liczb wynikają z przesunięcia okna i z tej luki, nie tylko ze zmiany stanu CI.
 - Reguły liczenia bez zmian: czas joba tylko z jobów zakończonych sukcesem lub porażką; przebieg w toku pominięty; kolumna „Przebiegi” to liczba przebiegów z danym jobem, a kolumny zielone/czerwone/anulowane liczą joby; brak danych jest napisany słowami, nie zerem.
-- Workflow na gałęzi, które w odczycie nie mają wiersza w tabeli (a): `diag-apt.yml` (DIAG apt mirror), `diag-newgame.yml` (DIAG newgame) i `z1-native-tauri.yml`. Nie zmierzono, czy mają przebiegi poza próbą; w tej próbie ich nie ma.
-- Przebiegi z ostatnich minut (po 18:11:08Z, poza próbą tabeli (a)) są w punkcie (a), Y1, z numerami w nawiasach.
-- Przebieg w toku w chwili odczytu tabel (a)/(c) to `tools-testy` 52810139383 (created 18:11:08Z). Późniejszy kontrolny odczyt `gh api` tego przebiegu pokazuje wynik `cancelled`. Dlatego w kontrolnym odczycie okno 337 przebiegów ma 266 success / 10 failure / 61 cancelled, a Tools tests 20 przebiegów (9 anulowanych) zamiast 19 (8). Liczby w tabelach (a), (c) i „Jak czytać” są migawką z 18:11:22Z i nie zostały przeliczone.
+- `diag-apt.yml`, `diag-newgame.yml` i `z1-native-tauri.yml` nie istnieją na gałęzi (sprawdzono listę plików i przebiegów): w `.github/workflows` nie ma ich w commicie 8c6711dc45 (13 plików) ani w origin tip abef54c152, a żaden z 817 przebiegów gałęzi w odczycie 2026-12-30 (pełna lista, paginacja) nie ma ich nazwy workflow. Dlatego nie mają wiersza w tabeli (a).
+- Przebiegi z ostatnich minut (po 18:11:08Z, poza próbą tabeli (a)) są w punkcie (a1) (zielone, z numerami i czasami jobów) oraz w punkcie (c) (czerwony 52810260896).
+- Przebieg w toku w chwili odczytu tabel (a)/(c) to `tools-testy` 52810139383 (created 18:11:08Z). Późniejszy kontrolny odczyt `gh api` tego przebiegu pokazuje wynik `cancelled`. Dlatego w kontrolnym odczycie okno 337 przebiegów ma 266 success / 10 failure / 61 cancelled, a Tools tests 20 przebiegów (9 anulowanych) zamiast 19 (8). Liczby w tabelach (a), (c) i „Jak czytać” są migawką z 18:11:22Z i nie zostały przeliczone. Przeliczenie listy po fakcie (337 najnowszych przebiegów z created ≤ 18:11:08Z, odczyt 2026-12-30T18:41Z): 267 success / 10 failure / 60 cancelled. Różnica jednego przebiegu (success/cancelled) wobec odczytu kontrolnego „266 / 10 / 61” nie została wyjaśniona.
 
 ## (a) Tabela stanu (wynik narzędzia, odczyt 2026-12-30T18:11:22Z)
 
@@ -68,7 +68,7 @@ Wynik zapisany przy tym odczycie: `dyspozycje/autobot/runs/R-CLAUDE-D5-RAPORT-CI
 
 ### (a1) Czasy jobów z 3 ostatnich zielonych przebiegów na gałęzi (Y1)
 
-Źródło: `gh api` (tylko odczyt), `actions/workflows/<id>/runs?branch=…&status=success&per_page=3`, potem `actions/runs/<id>/jobs`. Czas = `completed_at` − `started_at` joba, w formacie m:ss. Przebiegi nr 202, 200, 251, 31 (ostatnie, 2026-12-30T18:11:50Z) są nowsze niż próba tabeli (a) i tam ich nie ma. Wszystkie 37 przebiegów zielonych, 94 joby, conclusion = success. Przebieg tauri-windows.yml (nr 3, `workflow_dispatch`, 2026-12-20) jest jedynym w tym workflow i nie ma nowszego zielonego przebiegu na gałęzi.
+Źródło: `gh api` (tylko odczyt), `actions/workflows/<id>/runs?branch=…&status=success&per_page=3`, potem `actions/runs/<id>/jobs`. Czas = `completed_at` − `started_at` joba, w formacie m:ss. Zapytanie `per_page=3` zwraca 3 najnowsze zielone przebiegi w chwili odczytu, więc partia przebiegów z tej samej sekundy 2026-12-30T18:11:50Z (created 18:11:50Z) jest nowsza niż próba tabeli (a) i w niej jej nie ma. Dopisano z czasami jobów (odczyt metadanych i jobów `gh api`, 2026-12-30): zielone nr 207 (52810260946), 298 (52810260870), 166 (52810260885), 242 (52810260764), 235 (52810260779) oraz już wymienione nr 202, 200, 251, 31; czerwony nr 484 (52810260896) jest w punkcie (c). Przeliczenie: wiersze tabeli (a1) przed dopisaniem zawierały 36 różnych przebiegów (id) i 93 pary przebieg×job; po dopisaniu 5 przebiegów i 17 jobów: 41 przebiegów zielonych, 110 jobów, conclusion = success. Wcześniejsze „37 przebiegów zielonych, 94 joby” było błędne. Przebieg tauri-windows.yml (nr 3, `workflow_dispatch`, 2026-12-20) jest jedynym w tym workflow i nie ma nowszego zielonego przebiegu na gałęzi.
 
 | Workflow | Job | Przebiegi (nr i czas joba, od najnowszego) |
 | --- | --- | --- |
@@ -83,23 +83,23 @@ Wynik zapisany przy tym odczycie: `dyspozycje/autobot/runs/R-CLAUDE-D5-RAPORT-CI
 | rust-renderer.yml | Guard - test steps after a lint step still run | nr 475 (52791791103): 0:51 · nr 469 (52775107391): 0:43 · nr 457 (52735996429): 0:45 |
 | rust-renderer.yml | Format, clippy and tests (no GPU) | nr 475 (52791791103): 15:22 · nr 469 (52775107391): 17:18 · nr 457 (52735996429): 18:22 |
 | rust-renderer.yml | Web vs Rust screenshot comparison (lavapipe + Chromium) | nr 475 (52791791103): 13:10 · nr 469 (52775107391): 12:25 · nr 457 (52735996429): 23:00 |
-| rust-lint.yml | civ-client (fmt, clippy) | nr 233 (52791791008): 0:56 · nr 217 (52762989104): 1:13 · nr 212 (52745993154): 1:43 |
-| rust-lint.yml | civ-client tests (cargo test --all-targets) | nr 233 (52791791008): 11:44 · nr 217 (52762989104): 14:01 · nr 212 (52745993154): 14:22 |
-| rust-lint.yml | Straznik pokrycia fmt/clippy (node --test) | nr 233 (52791791008): 0:19 · nr 217 (52762989104): 0:17 · nr 212 (52745993154): 0:42 |
-| rust-lint.yml | civ-view-model (fmt, clippy) | nr 233 (52791791008): 0:31 · nr 217 (52762989104): 0:31 · nr 212 (52745993154): 0:37 |
-| rust-lint.yml | web-compare-engine-inputs (fmt, clippy) | nr 233 (52791791008): 0:58 · nr 217 (52762989104): 1:06 · nr 212 (52745993154): 0:53 |
-| rust-lint.yml | civ-desktop (fmt, clippy; cechy domyslne i gpu3d) | nr 233 (52791791008): 3:32 · nr 217 (52762989104): 2:36 · nr 212 (52745993154): 3:17 |
-| rust-lint.yml | civ-view-model tests (cargo test --all-targets) | nr 233 (52791791008): 0:35 · nr 217 (52762989104): 1:04 · nr 212 (52745993154): 0:39 |
-| frontend-v2.yml | Typecheck i harness:mapa-duza | nr 288 (52791791030): 8:36 · nr 285 (52781270243): 9:08 · nr 274 (52762989052): 7:43 |
-| tauri-gpu3d.yml | gpu3d tests on lavapipe (serial, no skip) | nr 225 (52789702341): 19:34 · nr 223 (52781270307): 19:18 · nr 211 (52762989248): 18:53 |
-| bridge-contract.yml | bridge contract (handler list, engine test, Tauri shell probe) | nr 198 (52789702378): 13:22 · nr 196 (52781270323): 15:05 · nr 192 (52775107315): 14:13 |
-| msrv.yml | Declaration guard (rust-version and toolchain pins) | nr 156 (52791791061): 0:29 · nr 155 (52789702326): 0:47 · nr 153 (52781270236): 0:46 |
-| msrv.yml | civ-engine on MSRV 1.88 (library and bridge contract target) | nr 156 (52791791061): 2:13 · nr 155 (52789702326): 2:00 · nr 153 (52781270236): 2:05 |
-| msrv.yml | MSRV 1.88 check (rust-port/renderer/tools/web_compare/engine_inputs) | nr 156 (52791791061): 0:50 · nr 155 (52789702326): 1:27 · nr 153 (52781270236): 1:30 |
-| msrv.yml | MSRV 1.88 check (rust-port/i18n) | nr 156 (52791791061): 0:31 · nr 155 (52789702326): 0:56 · nr 153 (52781270236): 0:55 |
-| msrv.yml | MSRV 1.88 check (rust-port/view-model) | nr 156 (52791791061): 0:39 · nr 155 (52789702326): 0:59 · nr 153 (52781270236): 0:58 |
-| msrv.yml | civ-desktop on MSRV 1.88 (default features and gpu3d) | nr 156 (52791791061): 3:44 · nr 155 (52789702326): 2:57 · nr 153 (52781270236): 2:55 |
-| msrv.yml | MSRV 1.88 check (rust-port/client) | nr 156 (52791791061): 1:02 · nr 155 (52789702326): 1:03 · nr 153 (52781270236): 1:29 |
+| rust-lint.yml | civ-client (fmt, clippy) | nr 242 (52810260764): 1:35 · nr 233 (52791791008): 0:56 · nr 217 (52762989104): 1:13 · nr 212 (52745993154): 1:43 |
+| rust-lint.yml | civ-client tests (cargo test --all-targets) | nr 242 (52810260764): 14:21 · nr 233 (52791791008): 11:44 · nr 217 (52762989104): 14:01 · nr 212 (52745993154): 14:22 |
+| rust-lint.yml | Straznik pokrycia fmt/clippy (node --test) | nr 242 (52810260764): 0:43 · nr 233 (52791791008): 0:19 · nr 217 (52762989104): 0:17 · nr 212 (52745993154): 0:42 |
+| rust-lint.yml | civ-view-model (fmt, clippy) | nr 242 (52810260764): 0:37 · nr 233 (52791791008): 0:31 · nr 217 (52762989104): 0:31 · nr 212 (52745993154): 0:37 |
+| rust-lint.yml | web-compare-engine-inputs (fmt, clippy) | nr 242 (52810260764): 0:49 · nr 233 (52791791008): 0:58 · nr 217 (52762989104): 1:06 · nr 212 (52745993154): 0:53 |
+| rust-lint.yml | civ-desktop (fmt, clippy; cechy domyslne i gpu3d) | nr 242 (52810260764): 3:18 · nr 233 (52791791008): 3:32 · nr 217 (52762989104): 2:36 · nr 212 (52745993154): 3:17 |
+| rust-lint.yml | civ-view-model tests (cargo test --all-targets) | nr 242 (52810260764): 1:02 · nr 233 (52791791008): 0:35 · nr 217 (52762989104): 1:04 · nr 212 (52745993154): 0:39 |
+| frontend-v2.yml | Typecheck i harness:mapa-duza | nr 298 (52810260870): 9:47 · nr 288 (52791791030): 8:36 · nr 285 (52781270243): 9:08 · nr 274 (52762989052): 7:43 |
+| tauri-gpu3d.yml | gpu3d tests on lavapipe (serial, no skip) | nr 235 (52810260779): 19:09 · nr 225 (52789702341): 19:34 · nr 223 (52781270307): 19:18 · nr 211 (52762989248): 18:53 |
+| bridge-contract.yml | bridge contract (handler list, engine test, Tauri shell probe) | nr 207 (52810260946): 10:31 · nr 198 (52789702378): 13:22 · nr 196 (52781270323): 15:05 · nr 192 (52775107315): 14:13 |
+| msrv.yml | Declaration guard (rust-version and toolchain pins) | nr 166 (52810260885): 0:41 · nr 156 (52791791061): 0:29 · nr 155 (52789702326): 0:47 · nr 153 (52781270236): 0:46 |
+| msrv.yml | civ-engine on MSRV 1.88 (library and bridge contract target) | nr 166 (52810260885): 2:10 · nr 156 (52791791061): 2:13 · nr 155 (52789702326): 2:00 · nr 153 (52781270236): 2:05 |
+| msrv.yml | MSRV 1.88 check (rust-port/renderer/tools/web_compare/engine_inputs) | nr 166 (52810260885): 1:23 · nr 156 (52791791061): 0:50 · nr 155 (52789702326): 1:27 · nr 153 (52781270236): 1:30 |
+| msrv.yml | MSRV 1.88 check (rust-port/i18n) | nr 166 (52810260885): 0:34 · nr 156 (52791791061): 0:31 · nr 155 (52789702326): 0:56 · nr 153 (52781270236): 0:55 |
+| msrv.yml | MSRV 1.88 check (rust-port/view-model) | nr 166 (52810260885): 0:30 · nr 156 (52791791061): 0:39 · nr 155 (52789702326): 0:59 · nr 153 (52781270236): 0:58 |
+| msrv.yml | civ-desktop on MSRV 1.88 (default features and gpu3d) | nr 166 (52810260885): 3:55 · nr 156 (52791791061): 3:44 · nr 155 (52789702326): 2:57 · nr 153 (52781270236): 2:55 |
+| msrv.yml | MSRV 1.88 check (rust-port/client) | nr 166 (52810260885): 1:28 · nr 156 (52791791061): 1:02 · nr 155 (52789702326): 1:03 · nr 153 (52781270236): 1:29 |
 | tauri-windows-check.yml | Shared direct dependency versions match across lockfiles | nr 199 (52791791145): 0:28 · nr 198 (52789702275): 0:19 · nr 196 (52781270467): 0:46 |
 | tauri-windows-check.yml | cargo check --locked on Windows (default and gpu3d) | nr 199 (52791791145): 4:28 · nr 198 (52789702275): 4:41 · nr 196 (52781270467): 5:20 |
 | code-language.yml | Lint added lines for Polish letters (blocking) | nr 251 (52810262987): 2:30 · nr 238 (52791791024): 3:33 · nr 237 (52789702325): 2:26 |
@@ -123,7 +123,7 @@ Wynik zapisany przy tym odczycie: `dyspozycje/autobot/runs/R-CLAUDE-D5-RAPORT-CI
 
 ## (c) Czerwone i anulowane przebiegi od poprzedniego odczytu (Y2)
 
-Zakres: wszystkie 10 czerwonych przebiegów w próbie (od 2026-12-24T16:12:47Z) jest po poprzednim odczycie (2026-12-24T05:43:08Z), więc wszystkie 10 to „od poprzedniego odczytu”. Lista pochodzi z odczytu narzędzia (sekcja „Czerwone przebiegi z ostatnich 7 dni”, która w tym odczycie obejmuje wszystkie 10). Przyczyny: z logów joba (`gh api actions/jobs/<id>/logs`, odczyt), krok z `conclusion = failure` z `gh api actions/runs/<id>/jobs`.
+Zakres: wszystkie 10 czerwonych przebiegów w próbie (od 2026-12-24T16:12:47Z) jest po poprzednim odczycie (2026-12-24T05:43:08Z), więc wszystkie 10 to „od poprzedniego odczytu”. Lista pochodzi z odczytu narzędzia (sekcja „Czerwone przebiegi z ostatnich 7 dni”, która w tym odczycie obejmuje wszystkie 10). Poza tą listą są dwa przebiegi: 51614562233 (anulowany; job „Format, clippy and tests (no GPU)” ma failure; wiersz poniżej) i 52810260896 (po odczycie; wiersz poniżej). Zasada dla przebiegów anulowanych: przebieg z conclusion `cancelled`, w którym job ma conclusion `failure`, liczy się jako czerwony dla tego joba. Przyczyny: z logów joba (`gh api actions/jobs/<id>/logs`, odczyt), krok z `conclusion = failure` z `gh api actions/runs/<id>/jobs`.
 
 Kody przyczyn nowe w tym odczycie (N1–N3). Kody C1–C11 z poprzedniego odczytu dotyczyły innego okna i nie są tu używane.
 
@@ -143,6 +143,8 @@ Kody przyczyn nowe w tym odczycie (N1–N3). Kody C1–C11 z poprzedniego odczyt
 | 52705425613 | 167 | 7130befa7 | 2026-12-30 07:43 | Bridge contract | Bridge contract (node tests/bridge_contract.cjs) | N1 | Tak: aebcc5908 (zielony) zawiera fba0026e82; 7130befa7 tego commita nie zawiera (merge-base sprawdzony; w tym SHA lista `bridge_contract.cjs` nie ma `save_slots`). |
 | 52714011517 | 261 | 02f740b8f | 2026-12-30 08:41 | Frontend v2 / Typecheck | Check the reads of the node steps against paths | N2 | Tak: aebcc5908 zawiera 669cadd722; 02f740b8f nie zawiera (merge-base sprawdzony). |
 | 52714011577 | 171 | 02f740b8f | 2026-12-30 08:41 | Bridge contract | Bridge contract (node tests/bridge_contract.cjs) | N1 | Jak wyżej (02f740b8f nie zawiera fba0026e82). |
+| 51614562233 | 391 | 9748e0722 | 2026-12-24 15:26 (run anulowany; job failure) | Rust renderer / Format, clippy and tests (no GPU) | Clippy (feature gpu) | N3: `manually filling a slice`, tests/web_compare_marks/mod.rs:652:13, test `gpu_web_compare`, kod wyjścia 101 (log joba 159535072843, 2026-12-24T15:55:55Z) | Tak w sensie jak przy N3: późniejszy zielony przebieg tego joba 52735996429 (nr 457). Commit poprawki nieustalony. |
+| 52810260896 | 484 | fa4c965b5 | 2026-12-30 18:11 (po odczycie tabel (a) i (c)) | Rust renderer / Web vs Rust screenshot comparison (lavapipe + Chromium) | Web compare: scena `map_flat` z FAIL (ROI zloze_sol@16,7#1, SSIM 0,8906; log joba 163469898664, linie 3458 i 3657) | Przyczyna z logu: porównanie zrzutów przekroczyło progi dla sceny `map_flat`. Czy to regresja kodu, czy niestabilność runnera: nie ustalono | Nie; nie naprawiano w tym temacie |
 
 Uwagi do „Naprawiona?”: to stwierdzenie, że późniejszy przebieg tego samego joba jest zielony, z podaniem SHA. Nie jest to dowód przyczynowości. Dla N3 nie ustalono commita poprawki. Commity 669cadd722 i fba0026e82 są z tej samej sesji D3-42 (r5) i zostały sprawdzone w historii git, nie w CI.
 
@@ -306,10 +308,10 @@ Ustalone czym naprawiono (sprawdzone w historii git):
 
 ## (d) Koszt minut (szacunek i suma; odczyt 2026-12-30)
 
-Dwie metody, obie z tej samej próby 337 przebiegów; nie należy ich mieszać:
+Dwie metody z dwóch różnych odczytów i zbiorów; nie należy ich mieszać:
 
 1. **Szacunek per push** (tekst narzędzia, odczyt 2026-12-30T18:11:22Z): suma po workflow mediany kosztu pełnego przebiegu, tylko przebiegi z `event = push` i z danymi o jobach. **Linux 167.4 min, Windows 59.2 min, macOS 0.0 min, inne 0.0 min.** To szacunek kosztu jednego pusha, nie pomiar i nie minuty rozliczeniowe GitHub (czas ścienny jobów z `started_at`/`completed_at`).
-2. **Suma przebiegów** (JSON, odczyt 2026-12-30T18:18:00Z): suma czasów przebiegów z zakończonym wynikiem success lub failure, bez anulowanych. Tabela per workflow poniżej sumuje 276 przebiegów (= 337 − 61 anulowanych w oknie; reguła: anulowane są pomijane w sumie kosztu, bo ich czas nie jest pełnym czasem wykonania). Ta sama reguła dotyczy metody 1. **Linux 10037 min, Windows 3552.5 min.** Pole `cost.perOs` i `cost.byWorkflow` w wyniku JSON.
+2. **Suma przebiegów** (JSON, odczyt 2026-12-30T18:18:00Z; zbiór: 337 najnowszych przebiegów z created ≤ 18:18:00Z, od 2026-12-24T15:26:30Z; zawiera 10 przebiegów z partii 18:11:50Z spoza tabeli (a), nie zawiera przebiegów 2026-12-24T15:07:11Z–15:26:30Z): suma czasów przebiegów z zakończonym wynikiem success lub failure, bez anulowanych. Tabela per workflow poniżej pochodzi z odczytu JSON, który podaje 276 przebiegów (= 337 − 61 anulowanych). Przeliczenie tego zbioru po fakcie (lista przebiegów, 2026-12-30T18:41Z): 270 success + 11 failure + 56 cancelled, czyli 281 przebiegów do sumy, a nie 276. Wartości per workflow i per OS poniżej NIE zostały przeliczone na ten zbiór: traktować jako orientacyjne, do powtórzenia. Reguła: anulowane są pomijane w sumie kosztu, bo ich czas nie jest pełnym czasem wykonania). Ta sama reguła dotyczy metody 1. **Linux 10037 min, Windows 3552.5 min.** Pole `cost.perOs` i `cost.byWorkflow` w wyniku JSON.
 
 Porównanie z poprzednim odczytem (2026-12-24T06:33:18Z, `runs/R-CLAUDE-D5-RAPORT-CI-ZBIORCZY-20261224/ci-raport-koszt-push-odczyt-2.json`, metoda 2, 337 przebiegów, okno 2026-12-20T15:29:28Z–2026-12-24T06:12:13Z): Linux 5669 min, Windows 3207 min. Okna NIE przylegają: poprzednie okno kosztu kończy się 2026-12-24T06:12:13Z, a próba zaczyna się 2026-12-24T15:07:11Z; między nimi jest luka 116 przebiegów (patrz (c)), której koszt NIE ZMIERZONO. Dlatego poniższa różnica NIE jest przyrostem w tym okresie, tylko różnicą dwóch okien rozdzielonych luką: Linux +4368 min (+77%), Windows +345.5 min (+11%). Przyrost w samym okresie luki pozostaje nie zmierzony. Metoda 1 (mediana per push) nie ma zapisanej wartości z poprzedniego odczytu, więc nie da się jej porównać.
 
@@ -339,19 +341,20 @@ Metoda 2, per workflow (przebiegi w sumie to przebiegi użyte do tej sumy; warto
 
 Liczby poniżej pochodzą z odczytu 2026-12-24 (poprzedni stan). Aktualne mediany z odczytu 2026-12-30 (tabela (a)): Public parity 38:44 (było 38:56), Native Windows parity 54:54 (było 26:20; rozrzut 39:56–68:53), Tauri gpu3d 19:41 (było 13:11), Bridge contract 12:04 (było 10:51), Rust renderer MSRV 14:26 (było 8:04). Różnice to w dużej części zmiana okna i obciążenia runnerów, nie tylko zmiana kodu.
 
-1. **Rust engine, Public parity**: mediana 38:56, najdłuższy krok „All engine targets” mediana 37:49. To największy pojedynczy koszt. Propozycja: rozbić cele testów na osobne joby, żeby czerwony cel nie czekał na resztę.
-2. **Rust engine, Native Windows parity**: mediana 26:20, zakres 0:02–83:53, z 77 przebiegów: 40 czerwonych i 29 anulowanych. Propozycja: krótki krok fmt i clippy przed długimi testami (fail-fast). Czerwony fmt nie kosztowałby wtedy 30 minut testów. Osobno: poprawić ścieżkę kroku z ukośnikiem (C6) i problem długiej ścieżki w cargo fmt na Windows (C4).
-3. **Rust renderer**: krok „Tests (feature gpu, on lavapipe, serial; …)” w jobie „Format, clippy and tests (no GPU)” ma mediana kroku 9:11; mediana joba MSRV to 8:04, a mediana joba „Web vs Rust screenshot comparison” to 5:22. Propozycja: sprawdzić, czy job MSRV musi uruchamiać pełne testy, czy wystarczy build. To decyzja zespołu o zakresie, nie zmiana techniczna.
-4. **Tauri gpu3d**: mediana 13:11, z 15 przebiegów 6 anulowanych. Propozycja: ograniczyć do ścieżek, które faktycznie dotyczą gpu3d (zakres `paths:` już to robi, więc sprawdzić, czy nie jest za szeroki).
-5. **Bridge contract**: mediana 10:51, krok testu mediana 9:33. Ostatni przebieg w próbie (51510160030) jest czerwony z powodu C9.
-6. **Anulowane przebiegi**: 54 z 336 zakończonych. Większość workflow ma `cancel-in-progress: true`, więc nowy push anuluje stary przebieg. To zachowanie zamierzone, ale zaniża liczbę zakończonych przebiegów. Nie zmieniać bez decyzji.
-7. **Cache cargo**: temat D5-5 (CI-CACHE-CARGO) jest w toku u innego tematu. Tu nie dublowano tej propozycji.
+1. **Rust engine, Public parity** (dane z 2026-12-24): mediana 38:56, najdłuższy krok „All engine targets” mediana 37:49. To największy pojedynczy koszt. Propozycja: rozbić cele testów na osobne joby, żeby czerwony cel nie czekał na resztę.
+2. **Rust engine, Native Windows parity** (dane z 2026-12-24): mediana 26:20, zakres 0:02–83:53, z 77 przebiegów: 40 czerwonych i 29 anulowanych. Propozycja: krótki krok fmt i clippy przed długimi testami (fail-fast). Czerwony fmt nie kosztowałby wtedy 30 minut testów. Osobno: poprawić ścieżkę kroku z ukośnikiem (C6) i problem długiej ścieżki w cargo fmt na Windows (C4).
+3. **Rust renderer** (dane z 2026-12-24): krok „Tests (feature gpu, on lavapipe, serial; …)” w jobie „Format, clippy and tests (no GPU)” ma mediana kroku 9:11; mediana joba MSRV to 8:04, a mediana joba „Web vs Rust screenshot comparison” to 5:22. Propozycja: sprawdzić, czy job MSRV musi uruchamiać pełne testy, czy wystarczy build. To decyzja zespołu o zakresie, nie zmiana techniczna.
+4. **Tauri gpu3d** (dane z 2026-12-24): mediana 13:11, z 15 przebiegów 6 anulowanych. Propozycja: ograniczyć do ścieżek, które faktycznie dotyczą gpu3d (zakres `paths:` już to robi, więc sprawdzić, czy nie jest za szeroki).
+5. **Bridge contract** (dane z 2026-12-24): mediana 10:51, krok testu mediana 9:33. Ostatni przebieg w próbie (51510160030) jest czerwony z powodu C9.
+6. **Anulowane przebiegi** (dane z 2026-12-24): 54 z 336 zakończonych. Większość workflow ma `cancel-in-progress: true`, więc nowy push anuluje stary przebieg. To zachowanie zamierzone, ale zaniża liczbę zakończonych przebiegów. Nie zmieniać bez decyzji.
+7. **Cache cargo** (stan z 2026-12-24): temat D5-5 (CI-CACHE-CARGO) jest w toku u innego tematu. Tu nie dublowano tej propozycji.
 
 Te propozycje nie są wdrożone. Zmiana zakresu testów albo progów wymaga decyzji właściciela (DECISION_REQUIRED wg granic procesu).
 
 ## Granice i status
 
 - K6: przebieg CI po pushu wykonuje dział. W tym raporcie NIE WYKONANO: nic nie uruchomiono ponownie, nie dodano komentarzy, nie pushowano.
-- Odczyt tylko do odczytu: `gh api -X GET`. Logi jobów pobrano przez endpoint logów (odczyt). Cztery logi zwróciły HTTP 404 i są opisane jako nieustalone (C11).
+- Odczyt tylko do odczytu: `gh api -X GET`. Logi jobów pobrano przez endpoint logów (odczyt). Cztery logi zwróciły HTTP 404 i są opisane jako nieustalone (C11); ten fakt pochodzi z odczytu 2026-12-24, nie z odczytu 2026-12-30.
 - Nie zmieniano `gra/`, workflow, kodu silnika ani rejestru.
 - Odczyt 2026-12-30 (R-CLAUDE-D5-STAN-CI-ODSWIEZENIE-20261230): wyłącznie odczyty `gh api` i `gh api …/logs`; bez rerunów, komentarzy i pushów.
+- Runda 2 obrony (2026-12-30): dodatkowe odczyty wyłącznie `gh api` (GET): metadane i joby przebiegów 52810260946, 52810260870, 52810260885, 52810260764, 52810260779, 52810260896, 51614562233 oraz logi jobów 159535072843 i 163469898664; pełna lista przebiegów gałęzi do przeliczenia zbioru w (d). Bez rerunów, komentarzy i pushów.
