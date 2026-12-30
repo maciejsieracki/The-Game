@@ -46,6 +46,7 @@ import { bundle } from './build.mjs';
 import { pluralPortExpander } from './plural-variants.mjs';
 import { k4DomText } from './k4-dom-expand.mjs';
 import { PIX_TEXT_DIVERGENCE, pixCountsAsDiff } from './pix-text-divergence.mjs';
+import { reconcileBaseline } from './baseline-compare.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -759,14 +760,11 @@ try {
   if (DUMP_DIFFS) writeFileSync(resolve(DUMP_DIFFS), JSON.stringify(observed, null, 1) + '\n');
   const baseline = EXPECTED_PATH ? JSON.parse(readFileSync(EXPECTED_PATH, 'utf8')) : { entries: [] };
   const ranScenarios = new Set([...Object.keys(web), ...webShots.map((s) => s.key)]);
-  const recKey = (r) => [r.scenario, r.kind, r.part, r.id].join('|');
-  const baseKeys = new Set(baseline.entries.map(recKey));
-  const obsKeys = new Set(observed.map(recKey));
-  const unexpected = observed.filter((r) => !baseKeys.has(recKey(r)));
-  const stale = baseline.entries.filter((e) => ranScenarios.has(e.scenario) && !obsKeys.has(recKey(e)));
+  // Matching rule lives in baseline-compare.mjs (unit-tested, baseline-compare.test.mjs).
+  const { unexpected, stale, matched } = reconcileBaseline(observed, baseline, ranScenarios);
   for (const r of unexpected) console.log(`NIEOCZEKIWANA ${r.scenario} ${r.kind} ${r.part}${r.web !== undefined ? ` @${r.at} web=${JSON.stringify(r.web)} port=${JSON.stringify(r.port)}` : ''}`);
   for (const e of stale) console.log(`NIEAKTUALNY-WPIS ${e.scenario} ${e.kind} ${e.part} (${e.category})`);
-  console.log(`BAZA-ODSTEPSTW: zaobserwowano=${observed.length} dopasowano=${observed.length - unexpected.length} nieoczekiwanych=${unexpected.length} nieaktualnych=${stale.length}`);
+  console.log(`BAZA-ODSTEPSTW: zaobserwowano=${observed.length} dopasowano=${matched} nieoczekiwanych=${unexpected.length} nieaktualnych=${stale.length}`);
   diffs += unexpected.length + stale.length;
   const checks = coverage(web);
   const coverFail = checks.filter(([, ok]) => !ok);
