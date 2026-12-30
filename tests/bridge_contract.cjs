@@ -73,6 +73,12 @@ const EXPECTED_TAURI_HANDLERS = [
   'set_map_view',
   'focus_map3d',
   'gpu3d_input',
+  'save_slots::list_saves',
+  'save_slots::write_save',
+  'save_slots::read_save',
+  'save_slots::delete_save',
+  'save_slots::allocate_save_slot',
+  'save_slots::set_last_played',
 ];
 
 function tauriHandlers(shellSource) {
@@ -144,6 +150,13 @@ assert.throws(
   /bridge_contract\.rs handler list differs/,
   'a Rust contract list without engine_command must fail the contract',
 );
+// `--handlers-only`: quick local gate. It exits before the first cargo call, so the Tauri shell
+// probe is neither compiled nor run; this result does not replace a full run of this file.
+if (process.argv.slice(2).includes('--handlers-only')) {
+  console.log('bridge contract handler lists: PASS (--handlers-only)');
+  console.log('tauri shell behavioral probe: NOT RUN (--handlers-only)');
+  process.exit(0);
+}
 const bridge = fs.readFileSync(
   path.join(repository, 'rust-port', 'engine', 'src', 'bridge.rs'),
   'utf8',

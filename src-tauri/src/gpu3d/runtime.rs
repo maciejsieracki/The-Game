@@ -22,18 +22,18 @@ use serde::Serialize;
 use super::arrival::Arrival;
 use super::battle::{world_input_allowed, BattleOverlay};
 use super::battle_camera::{canvas_of, tick_battle_camera};
-use super::camera::{CameraRig, MarchPoint, WindowInput};
+use super::camera::{CameraRig, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
 use super::map_click::{run_click, ClickEffect, ClickTracker, MapMouse};
 use super::map_ui::MapUi;
-use super::move_anim::{capture, detect, ActiveMove};
+use super::move_anim::{capture, detect, marching_unit, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::plate_pick::{hover_badge, map_target};
 use super::present::{read_back, PresentOutcome, Presenter, WindowFrame};
 use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
 use super::siege_end::SiegeEndDesk;
 use super::siege_lead::{BattleKey, SiegeInbox, SiegeLead};
-use super::state_event::MainEvent;
+use super::state_event::{MainEvent, UnitArrived};
 use super::window_keys::BattleSignal;
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
 use civ_renderer::core::zoom_lod::ZoomLodFlags;
@@ -659,6 +659,9 @@ impl World {
             // `run_click` gives orders to this session only.
             self.arrival
                 .order(scene.generation(), moved, &mut self.to_main);
+            if moved {
+                self.arrival.set_marching(marching(scene));
+            }
         }
         if let ClickEffect::CityPick(pick) = &effect {
             self.city_pick_seq = id;
@@ -1070,10 +1073,28 @@ pub(super) fn pulse_plan(plan: FramePlan, world: &World) -> FramePlan {
     }
 }
 
+/// The unit of the march the engine has just run; `scene` still shows the
+/// frame before it.
+fn marching(scene: &SessionScene) -> Option<UnitArrived> {
+    let record = scene.last_player_move().ok().flatten()?;
+    let (unit_id, turn) = marching_unit(scene.last_frame()?, &record)?;
+    Some(UnitArrived {
+        session_generation: scene.generation(),
+        turn,
+        unit_id,
+    })
+}
+
 /// [`World::reload`] plus the camera of the window: a new session gets its
 /// start view and a player without a city cannot drag the map
-/// ([`CameraRig::set_founding`]), a march order of the player focuses the hex the unit leaves
-/// ([`CameraRig::focus_march_start`]), any other refresh keeps the camera.
+/// ([`CameraRig::set_founding`]), any other refresh keeps the camera.
+///
+/// A march order of the player focuses the hex the unit leaves, distance kept
+/// (`focusCameraOnUnit` before `startAnimatedMove`, `main.ts:31541-31542`
+/// @07d2fbd72). An order is a new number of the engine record
+/// (`PlayerMoveRecord::seq`) in the shown session: marches of the end of the
+/// turn (`applyMarchSegmentInstant`), a unit that enters a stormed city, a
+/// loaded game and a selection have none.
 fn reload_world(
     world: &mut World,
     rig: &mut CameraRig,
@@ -1081,16 +1102,18 @@ fn reload_world(
     generation: u64,
     now: f64,
 ) -> Result<Option<String>, String> {
-    // A unit that entered a stormed city made no march.
-    let stormed = world.siege.as_mut().is_some_and(SiegeLead::take_applied);
-    let before = world.scene.as_ref().filter(|_| !stormed);
-    let before = before.and_then(MarchPoint::of);
+    let shown = world.scene.as_ref().map(SessionScene::generation);
+    let seen = world.seen_move_seq;
     let battle_error = world.reload(engine, generation, now)?;
     if let Some(scene) = world.scene.as_ref() {
         let (w, h) = scene.map_size();
         rig.set_map_focus(w, h, generation, scene.start_focus());
         rig.set_founding(scene.awaiting_first_city()?);
-        rig.focus_march_start(before, MarchPoint::of(scene));
+        if shown == Some(generation) && world.seen_move_seq != seen {
+            if let Some(from) = scene.last_player_move()?.map(|march| march.from) {
+                rig.focus_hex(from.x().into(), from.y().into(), None);
+            }
+        }
     }
     Ok(battle_error)
 }
@@ -1223,6 +1246,14 @@ pub(super) fn send_to_main(world: &mut World, to_main: &dyn Fn(MainEvent) -> boo
     }
 }
 
+/// Tells `main` which unit has arrived, after the state event of its march
+/// ([`send_to_main`]).
+pub(super) fn send_arrived(world: &mut World, to_main: &dyn Fn(MainEvent) -> bool) {
+    if let Some(unit) = world.arrival.take_arrived() {
+        to_main(MainEvent::Arrived(unit));
+    }
+}
+
 /// The world while the loop runs. When it is dropped (the loop has ended or a
 /// panic unwinds its thread), the events that still wait go to `main`: nobody
 /// else would send them.
@@ -1287,6 +1318,7 @@ pub(super) fn tick_frame(
     }
     if world.battle.is_open() {
         world.cancel_city_pick();
+        world.arrival.set_marching(None);
     }
     tick_battle_camera(state, &mut world.battle, rig, shown);
     // After the camera, like the minimap of the web (`battleScene.ts:9281`, `:9287`).
@@ -1427,6 +1459,7 @@ fn thread_main(args: ThreadArgs) {
             },
         );
         send_to_main(&mut world, &to_main);
+        send_arrived(&mut world, &to_main);
         last_tick = now;
         let plan = pulse_plan(state.plan(), &world);
         match plan {
