@@ -61,3 +61,7 @@ MODELE 2026-12-30 (zastępuje wcześniejsze przydziały): prace 3D = sonnet, eff
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-esc-nakladki-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/10 (2026-12-30): rozszerzenie allowlisty
+Runda 1 skończyła się BLOCK tylko z powodu testu poza allowlistą (10-operator-r1.md). Allowlista obejmuje teraz także src-tauri/src/gpu3d/battle_camera.rs, wyłącznie blok testów.
+Zadanie: nałóż battle_camera.patch z katalogu runu (git apply z katalogu głównego), scal (git merge --no-ff, bez przebazowania) lokalny origin/rust-port-wip/civ3-claude-20261220, uruchom wszystkie bramki na scalonym drzewie. Zmiana oczekiwania tylko zgodnie z web (gra/src/ui/escapeOverlayStack.ts:59-66), bez usuwania i osłabiania testów. Istniejących commitów nie przepisuj.
