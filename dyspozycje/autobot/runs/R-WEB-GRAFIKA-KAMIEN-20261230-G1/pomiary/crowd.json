@@ -1,0 +1,74 @@
+[
+ {
+  "ver": "przed",
+  "merge": true,
+  "dist": 9,
+  "tokens": 200,
+  "calls": 2352,
+  "tris": 168106,
+  "medianMs": 106.2
+ },
+ {
+  "ver": "przed",
+  "merge": false,
+  "dist": 9,
+  "tokens": 200,
+  "calls": 11313,
+  "tris": 155788,
+  "medianMs": 173
+ },
+ {
+  "ver": "po",
+  "merge": true,
+  "dist": 9,
+  "tokens": 200,
+  "calls": 314,
+  "tris": 1286292,
+  "medianMs": 286.8
+ },
+ {
+  "ver": "po",
+  "merge": false,
+  "dist": 9,
+  "tokens": 200,
+  "calls": 314,
+  "tris": 1286292,
+  "medianMs": 277.5
+ },
+ {
+  "ver": "przed",
+  "merge": true,
+  "dist": 20,
+  "tokens": 200,
+  "calls": 3200,
+  "tris": 222200,
+  "medianMs": 90.9
+ },
+ {
+  "ver": "przed",
+  "merge": false,
+  "dist": 20,
+  "tokens": 200,
+  "calls": 16150,
+  "tris": 222200,
+  "medianMs": 172.3
+ },
+ {
+  "ver": "po",
+  "merge": true,
+  "dist": 20,
+  "tokens": 200,
+  "calls": 400,
+  "tris": 1612350,
+  "medianMs": 249
+ },
+ {
+  "ver": "po",
+  "merge": false,
+  "dist": 20,
+  "tokens": 200,
+  "calls": 400,
+  "tris": 1612350,
+  "medianMs": 335.3
+ }
+]
