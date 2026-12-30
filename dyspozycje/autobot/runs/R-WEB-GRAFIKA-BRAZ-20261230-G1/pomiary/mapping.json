@@ -1,0 +1,20 @@
+[
+ {
+  "name": "Procarz",
+  "cat": "procarz",
+  "epoka": "Brąz",
+  "model": "Procarz"
+ },
+ {
+  "name": "Włócznik",
+  "cat": "wlocznik",
+  "epoka": "Brąz",
+  "model": "Wlocznik"
+ },
+ {
+  "name": "Wojownik z mieczem i tarczą",
+  "cat": "miecznik",
+  "epoka": "Brąz",
+  "model": "Miecznik"
+ }
+]
