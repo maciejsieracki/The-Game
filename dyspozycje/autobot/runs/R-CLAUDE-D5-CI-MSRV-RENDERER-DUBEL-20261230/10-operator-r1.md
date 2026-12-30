@@ -9,7 +9,7 @@ RUNDA: 1/5
 
 ## T1. Który krok to jest (poprawka do rejestru poz. 86)
 
-- Krok powtarzający testy na 1.88 to job `msrv` w `.github/workflows/rust-renderer.yml` (nazwa joba: "MSRV 1.88 build and tests (feature gpu)"), krok "Tests on MSRV with the committed lock (gpu on lavapipe, serial; SKIPPED or crash fails)", linia 166 w gałęzi `claude-wip/d5-msrv-dubel` (linia 132 to analogiczny krok joba `linux` na 1.100.1).
+- Krok powtarzający testy na 1.88 to job `msrv` w `.github/workflows/rust-renderer.yml` (nazwa joba: "MSRV 1.88 build and tests (feature gpu)"), krok "Tests on MSRV with the committed lock (gpu on lavapipe, serial; SKIPPED or crash fails)": nazwa kroku w linii 163, komenda `cargo test` w linii 166, w stanie `13fe78d2cd` (plik `.github/workflows/rust-renderer.yml`). Analogiczny krok joba `linux` na 1.100.1: nazwa kroku w linii 128, komenda `cargo test` w linii 132.
 - Rejestr i dispatch błędnie wskazują `msrv.yml`. `msrv.yml` nie uruchamia testów ani GPU: ma wyłącznie `cargo check --locked` / `cargo check --locked --all-targets` (linie 90, 101, 151, 158, 185) na 1.88 dla engine, src-tauri, libs. Komentarz w `msrv.yml` linia 45 mówi wprost, że job gpu jest w `rust-renderer.yml`.
 - Krok `linux` nie jest "zestawem joba" (854 s w przebiegu 51670077299). Ok. 501 s to krok "Tests (feature gpu, on lavapipe, serial ...)" tego joba. Job `msrv` powtarza ten sam krok testów (flagi identyczne, tylko toolchain 1.88.0 zamiast 1.100.1), bez clippy/fmt i bez kroku CPU osobno (krok gpu obejmuje wszystkie cele, także bez features).
 
@@ -34,8 +34,10 @@ Rozbicie kroku msrv w przebiegu 51670077299 (log joba, `gh run view --job 159720
 - Kompilacja 1.88 (`cargo check --all-targets`) nie uruchamia kodu: nie wykrywa błędów w runtime na 1.88 (zachowanie std/codegen, panika, błąd GPU na lavapipe przy kodzie skompilowanym 1.88) ani błędów linkowania celów testowych.
 - Testy na 1.100.1 (`linux`) nie wykrywają niczego specyficznego dla 1.88.
 - Kluczowe: `msrv.yml` nie kompiluje `rust-port/renderer` wcale. `tools/msrv-spojnosc.mjs` (linia 58) pilnuje tylko deklaracji `rust-version`, a lista `libs` w `msrv.yml` nie zawiera renderera. Jedyna kompilacja civ-renderer na 1.88 to krok msrv w `rust-renderer.yml`. Usunięcie całego joba zlikwidowałoby ten jedyny kontrakt MSRV renderera, nie tylko powtórkę testów.
-- Historia (gh api, ostatnie 100 zakończonych przebiegów `rust-renderer.yml`, 98 z jobem msrv): 91 success, 7 cancelled (anulowanie przez concurrency, nie błąd), 0 failure. Krok testów msrv nigdy nie był czerwony w tym oknie. Wcześniejsze SIGSEGV w gpu (run 51294381557) dotyczyło joba `linux` na 1.100.1; msrv przeszedł w obu próbach (komentarz w workflow).
-- Wniosek: powtórka runtime na 1.88 nie wykryła w tym oknie żadnego defektu, ale ma wartość jako sygnał zgodności runtime, a jej koszt to ok. 490 s na przebieg. Kontrakt kompilacji 1.88 jest natomiast nie do zastąpienia przez inne joby.
+- Historia, okno 1 (gh api, odczyt 2026-12-30 ok. 17:21Z, `repos/maciejsieracki/The-Game/actions/workflows/rust-renderer.yml/runs?per_page=100&status=completed`, najnowsze 100 zakończonych przebiegów, 98 z jobem `MSRV 1.88 build and tests (feature gpu)`): job msrv: 91 success, 7 cancelled, 0 failure. Na poziomie przebiegu w tym oknie: 82 success, 8 cancelled, 10 failure. Job msrv sprawdzono osobno w każdym przebiegu (`actions/runs/<id>/jobs`, wszystkie 478 przebiegów z okna 2): w żadnym jego conclusion nie było `failure`. Przebiegi `failure` na poziomie workflow mają inny job zawodzący (np. `Format, clippy and tests (no GPU)`).
+- Historia, okno 2 (pełna historia zakończonych przebiegów, ten sam odczyt, wszystkie strony API, 478 przebiegów; job msrv istniał w 126 z nich): job msrv: 119 success, 7 cancelled, 0 failure. Krok `Tests on MSRV ...`: 119 success, 2 cancelled, 5 niewykonanych (przebieg anulowany przed krokiem). Czerwony job msrv nie wystąpił w żadnym zakończonym przebiegu. Anulowania traktowane jako przerwane przebiegi (concurrency), nie błąd kodu; nie zweryfikowano pojedynczo, skąd każde anulowanie.
+- Wcześniejsze SIGSEGV w gpu (run 51294381557) dotyczyło joba `linux` na 1.100.1; msrv przeszedł w obu próbach (komentarz w workflow, linie 54–61).
+- Wniosek: powtórka runtime na 1.88 nie wykryła w pełnej historii żadnego defektu, ale ma wartość jako sygnał zgodności runtime, a jej koszt to ok. 490 s na przebieg. Kontrakt kompilacji 1.88 jest natomiast nie do zastąpienia przez inne joby.
 
 ## T3. Warianty (przewidywania oznaczone jako PRZEWIDYWANE, nie zmierzone na CI)
 
@@ -62,8 +64,15 @@ Gotowy diff V1: `dyspozycje/autobot/runs/R-CLAUDE-D5-CI-MSRV-RENDERER-DUBEL-2026
 - `actionlint` na `rust-renderer.yml` oryginalnym i wariancie V1: exit 0 (oba).
 - Lokalny 1.88.0: `check --all-targets --features gpu` exit 0; `test --no-run --all-targets --features gpu` (dokładna komenda V1) exit 0.
 - `git apply --check` na diffie V1 w worktree: OK (diff pasuje do `rust-renderer.yml` na HEAD, nic nie zastosowano).
-- `git diff --cached --check`: zgłasza „trailing whitespace" w dwóch liniach pliku `.diff` (linie 6 i 24). To fałszywy alarm: są to puste linie kontekstowe w formacie patcha (spacja na początku linii), a nie białe znaki w treści zmiany.
+- `git diff --cached --check`: zgłasza „trailing whitespace" w dwóch liniach pliku `.diff` (linie 6 i 24). To fałszywy alarm: są to puste linie kontekstowe w formacie patcha (spacja na początku linii), a nie białe znaki w treści zmiany. Wyjątek od T4 („git diff --check zielone”) dotyczy wyłącznie tych dwóch pustych linii kontekstowych; pozostałe linie diffa są czyste. Po zastosowaniu diffa do kopii `rust-renderer.yml` z HEAD (`patch -p1`, kopia w scratchpad, bez zmian w worktree) nie ma w wyniku żadnych końcowych spacji poza kontekstem patcha.
 - Cargo: po bramkach usunięto `.target` w worktree.
+
+## Decyzje właściciela wynikające z wariantu V1 (korekta po zarzutach, runda 1)
+
+- Nazwa joba `MSRV 1.88 build and tests (feature gpu)` (`rust-renderer.yml`, linia 139) po V1 jest myląca: job nie uruchamia testów. Diff celowo nazwy nie zmienia. Test `tools/msrv-spojnosc.test.mjs:52` używa tej nazwy tylko w syntetycznym fixturze (`makeFixture`, katalog tymczasowy), nie w prawdziwym pliku workflow; detekcja joba MSRV (`tools/msrv-spojnosc.mjs:108`, `/\bMSRV\b/`) nadal działa, bo nowa nazwa też zawiera „MSRV”. Zmiana nazwy nie łamie więc testów, ale to decyzja właściciela (np. nazwa „MSRV 1.88 compile (feature gpu, no run)”).
+- Komentarz nagłówkowy `rust-renderer.yml` linie 43–45 mówi, że joby `linux` i `msrv` instalują Mesa lavapipe. Po V1 dotyczy to już tylko joba `linux`. Diff tego komentarza nie zmienia (ma pozostać mały). Aktualizacja to decyzja właściciela.
+- `git apply --check` na diffie V1 wykonano ponownie w tej rundzie (`patch -p1 --dry-run` na kopii HEAD): diff pasuje do pliku.
+- Test `node --test tools/msrv-spojnosc.test.mjs` w worktree: 24 pass, 0 fail (exit 0).
 
 ## BLOKADY
 
