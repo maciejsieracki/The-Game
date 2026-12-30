@@ -33,3 +33,10 @@ Funkcja, która ma wywołanie, nie jest jeszcze widoczna na ekranie; brak werdyk
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, deployu, zmian w gra/. Agenci nie pushują.
+
+## DOPISEK 2026-12-30, RUNDA 2 (instrukcja działu)
+Sam rozmiar (979) nie jest powodem BLOCK. Rozstrzygaj grupami, od ujść, w tej kolejności:
+1. Spisz ujścia: komendy Tauri w src-tauri i żądania mostu, które frontend-v2 naprawdę wywołuje (invoke w src/), oraz pola odpowiedzi, które kod UI czyta i wstawia do DOM; etykiety i nakładki renderera uruchamiane z src-tauri/gpu3d.
+2. Dla każdego pliku z spisu ustal, czy jego funkcje są osiągalne z tych komend (graf wywołań skryptem po nazwach; nazwy niejednoznaczne = nie da się ustalić). Plik lub funkcja nieosiągalna = NIEWIDOCZNY z podaniem, gdzie łańcuch się kończy.
+3. Dla osiągalnych: które pole DTO niesie tekst i czy frontend je wyświetla, podmienia na klucz albo pomija.
+Zapisz postęp po każdej grupie do plików (commituj częściowo). Zakończ, gdy grupy się skończą; „nie da się ustalić” zostaw tylko z konkretnym powodem per grupa.
