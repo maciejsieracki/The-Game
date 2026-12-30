@@ -37,3 +37,7 @@ Najpierw web: poza zatwierdzonym odstępstwem robisz jak web i podajesz plik:lin
 
 ## OBIEG
 Operator → Evaluator → Obrona → Final Control → push -fc przez kierownika → integracja orkiestratora. Po 5 rundach LIMIT-5-EXCEEDED.
+
+## DOPISEK KIEROWNIKA DZIAŁU 2026-12-30 (runda 2)
+BLOCK rundy 1 wynikał częściowo z błędnej ścieżki w tym dispatchu. Pliki pinu istnieją: gra/src/map/cluster-spawn.ts (nie game/), gra/src/game/cluster-start.ts, gra/src/map/clusters.ts, gra/src/main.ts. Port: playable.rs:1575 wywołuje generate_session_map_with_clusters (playable_map_gen.rs:509), ono build_cluster_spawn_plan (playable_map_gen.rs:379, mapgen/cluster_compute.rs:1343). W allowliście są dodatkowo istniejące pliki rust-port/engine/src/domain/mapgen/{cluster_compute.rs,cluster_layout.rs,cluster_mass.rs} (bez nowych plików w tym katalogu).
+Praca ma być wykonana w tej rundzie, etapami, z commitem po każdym: (1) pomiar PRZED: które konfiguracje nie dają graczowi klastra lub gubią cywilizacje (wektory/pomiar poz. 26 w tests/p6_d4_civ_capacity*), (2) zmiana kolejności „gracz pierwszy”, (3) licznik niezmieszczonych i komunikat, (4) test i mutacje, bramki. BLOCK tylko przy konkretnej, udowodnionej przeszkodzie, nie przy rozmiarze zadania.
