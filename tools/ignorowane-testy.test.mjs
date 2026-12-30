@@ -12,12 +12,14 @@ import {
   czytajCzas,
   formatujPodsumowanie,
   grupaBudowy,
+  LIMIT_LINII_POMIARU,
   LISTA_PLIK,
   ocenWynik,
   porownaj,
   sprawdzListe,
   straznik,
   uruchomWszystkie,
+  wynikBudowy,
   znajdzIgnorowane,
 } from './ignorowane-testy.mjs';
 
@@ -204,4 +206,20 @@ test('the real list matches the sources (guard green on the repository)', () => 
   assert.deepEqual(sprawdzListe(lista), []);
   const wynik = straznik(REPO);
   assert.equal(wynik.kod, 0, wynik.linie.join('\n'));
+});
+
+test('wynikBudowy: a build cut off by its time limit is exit 124 with a named reason', () => {
+  const przekroczony = wynikBudowy({ status: null, signal: 'SIGTERM', error: Object.assign(new Error('spawnSync cargo ETIMEDOUT'), { code: 'ETIMEDOUT' }), stdout: '', stderr: '' }, 3600);
+  assert.equal(przekroczony.kod, 124);
+  assert.match(przekroczony.stderr, /przekroczono limit budowy 3600 s/);
+  assert.deepEqual(wynikBudowy({ status: 0, stdout: 'a', stderr: 'b' }), { kod: 0, stdout: 'a', stderr: 'b' });
+  assert.equal(wynikBudowy({ status: null, signal: 'SIGKILL' }).kod, 1);
+});
+
+test('formatujPodsumowanie: lines over the per-test limit are counted in a marker, not dropped silently', () => {
+  const dlugi = Array.from({ length: LIMIT_LINII_POMIARU + 5 }, (_, i) => `pomiar ${i}`).join('\n');
+  const md = formatujPodsumowanie([{ e: wpis({ id: 'T01', funkcja: 'a', pelnaNazwa: 'gpu3d::a::tests::perf_a' }), wynik: 'OK', powod: '', stdout: dlugi, stderr: '', real: 1, user: 1 }]);
+  assert.match(md, new RegExp(`pomiar ${LIMIT_LINII_POMIARU - 1}\\b`));
+  assert.doesNotMatch(md, new RegExp(`pomiar ${LIMIT_LINII_POMIARU}\\b`));
+  assert.match(md, /\(obcieto 5 linii pomiaru, limit 80 na test\)/);
 });

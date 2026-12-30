@@ -46,6 +46,11 @@ const DOZWOLONE_CRATE = new Set(['src-tauri', 'rust-port/renderer']);
 const DOZWOLONE_FEATURE = new Set(['', 'gpu3d', 'gpu']);
 const DOZWOLONE_PROFIL = new Set(['dev', 'release']);
 const LIMIT_SEKUND_MAX = 3600;
+// Time limit of one test-binary build (cargo test --no-run). A build that hangs
+// turns into a FAIL of its group, so the other groups still run.
+export const LIMIT_BUDOWY_SEKUND = 3600;
+// Measurement lines kept per test in the Step Summary; the rest is counted in a marker.
+export const LIMIT_LINII_POMIARU = 80;
 
 // `#[ignore]` or `#[ignore = "reason"]` as the only text of a (trimmed) line.
 const LINIA_IGNORE = /^#\[ignore(?:\s*=\s*"((?:[^"\\]|\\.)*)")?\]$/;
@@ -244,10 +249,12 @@ export function formatujPodsumowanie(wyniki) {
   for (const w of wyniki) {
     // Tests print measurements with println! (stdout) or eprintln! (stderr), so both
     // streams are read. Cargo and libtest lines are dropped.
-    const pomiary = `${w.stdout}\n${w.stderr}`
+    const wszystkie = `${w.stdout}\n${w.stderr}`
       .split('\n')
-      .filter((l) => l.trim() !== '' && !/^(running |test |test result|Finished|Running |Compiling |Blocking |TIME real )/.test(l.trim()))
-      .slice(0, 80);
+      .filter((l) => l.trim() !== '' && !/^(running |test |test result|Finished|Running |Compiling |Blocking |TIME real )/.test(l.trim()));
+    const pomiary = wszystkie.slice(0, LIMIT_LINII_POMIARU);
+    const obciete = wszystkie.length - pomiary.length;
+    if (obciete > 0) pomiary.push(`(obcieto ${obciete} linii pomiaru, limit ${LIMIT_LINII_POMIARU} na test)`);
     linie.push('');
     linie.push(`<details><summary>${w.e.id} ${w.e.funkcja}: ${w.wynik}</summary>`);
     linie.push('');
@@ -327,19 +334,31 @@ export function straznik(root) {
   };
 }
 
+// Turns the spawnSync result of one build into { kod, stdout, stderr }. A build cut
+// off by its time limit gets exit code 124 (the same as a timed-out test) and a
+// named reason, so the group is red with a readable cause.
+export function wynikBudowy(r, limitSekund = LIMIT_BUDOWY_SEKUND) {
+  if (r.error?.code === 'ETIMEDOUT') {
+    return { kod: 124, stdout: r.stdout ?? '', stderr: `przekroczono limit budowy ${limitSekund} s` };
+  }
+  return { kod: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
+}
+
 // Real runner: spawns cargo. Only used from main().
 function uruchomPrawdziwie(root, lista, tylko) {
   const wybrane = tylko ? lista.filter((e) => e.id === tylko) : lista;
   const srodowisko = { ...process.env, REQUIRE_GPU: '1' };
   const deps = {
     zbuduj(e) {
-      const r = spawnSync(argumentyCargo(e, { tryb: 'build' })[0], argumentyCargo(e, { tryb: 'build' }).slice(1), {
+      const [cmd, ...args] = argumentyCargo(e, { tryb: 'build' });
+      const r = spawnSync(cmd, args, {
         cwd: path.join(root, e.crate),
         env: srodowisko,
         encoding: 'utf8',
         maxBuffer: 1 << 28,
+        timeout: LIMIT_BUDOWY_SEKUND * 1000,
       });
-      return { kod: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
+      return wynikBudowy(r);
     },
     uruchomTest(e) {
       const cargo = argumentyTestu(e);
