@@ -473,6 +473,8 @@ const BYPASS_FORMS = {
   'run in an if condition on one line': { cmd: (c) => `if ${c}; then echo ok; fi` },
   'run in an if condition on its own line': { pre: 'if', cmd: (c) => c, post: 'then echo ok; fi' },
   'run negated as ! ( cargo ... ) group': { cmd: (c) => `! ( ${c} )` },
+  // Round 2 review (Evaluator findings 1-2): && after the command with a later command in the step.
+  'run followed by && echo ok, then a later command': { cmd: (c) => `${c} && echo ok`, post: 'echo done' },
 };
 
 // Forms that must keep counting as coverage (no false alarms).
@@ -514,6 +516,9 @@ const CONTROL_FORMS = {
     pre: 'if [ -n "$RUN_LINT" ]; then',
     post: 'fi',
   },
+  // Round 2 review (Evaluator finding 3): a pipe inside quotes is data, not a pipe.
+  'pipe character inside double quotes is not a pipe': { cmd: (c) => `${c} --skip "a|b"` },
+  'pipe character inside single quotes is not a pipe': { cmd: (c) => `${c} --skip 'a|b'` },
 };
 
 for (const [name, form] of Object.entries(BYPASS_FORMS)) {
@@ -774,4 +779,89 @@ test('no errexit: cargo test as the last command on a Windows runner still cover
   const text = windowsWorkflow('      - name: Tests\n        run: cargo test --locked --all-targets\n');
   assert.deepEqual([...testedDirs([text])], ['rust-port/foo']);
   assert.deepEqual(bypassFindings([{ file: 'win.yml', text }]), []);
+});
+
+// ---- round 2 review: runs-on expression (matrix.os) may be Windows; && after cargo ----
+
+function matrixWorkflow(runSteps, shellLine = '') {
+  return `name: matrix
+"on": push
+jobs:
+  tests:
+    runs-on: \${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: rust-port/foo
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests
+${shellLine}${runSteps}`;
+}
+
+test('no errexit: cargo test before echo done on a runs-on matrix expression does not cover', () => {
+  // The matrix may select windows-latest, whose default shell (pwsh) has no errexit.
+  const text = matrixWorkflow('        run: |\n          cargo test --locked --all-targets\n          echo done\n');
+  assert.deepEqual([...testedDirs([text])], []);
+  const found = bypassFindings([{ file: 'matrix.yml', text }]);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].kind, 'test');
+  assert.match(found[0].reason, /no errexit/);
+});
+
+test('no errexit: a runs-on matrix expression with explicit shell: bash -e {0} still covers', () => {
+  const text = matrixWorkflow(
+    '        run: |\n          cargo test --locked --all-targets\n          echo done\n',
+    '        shell: bash -e {0}\n',
+  );
+  assert.deepEqual([...testedDirs([text])], ['rust-port/foo']);
+  assert.deepEqual(bypassFindings([{ file: 'matrix.yml', text }]), []);
+});
+
+test('no errexit: cargo test as the last command on a runs-on matrix expression still covers', () => {
+  const text = matrixWorkflow('        run: cargo test --locked --all-targets\n');
+  assert.deepEqual([...testedDirs([text])], ['rust-port/foo']);
+  assert.deepEqual(bypassFindings([{ file: 'matrix.yml', text }]), []);
+});
+
+test('&& after cargo: a cargo test && echo ok is covered only when it is the last command', () => {
+  const last = matrixWorkflow('        run: cargo test --locked --all-targets && echo ok\n', '        shell: bash -e {0}\n');
+  assert.deepEqual([...testedDirs([last])], ['rust-port/foo']);
+  assert.deepEqual(bypassFindings([{ file: 'matrix.yml', text: last }]), []);
+  const later = matrixWorkflow(
+    '        run: |\n          cargo test --locked --all-targets && echo ok\n          echo done\n',
+    '        shell: bash -e {0}\n',
+  );
+  assert.deepEqual([...testedDirs([later])], []);
+  const found = bypassFindings([{ file: 'matrix.yml', text: later }]);
+  assert.equal(found.length, 1);
+  assert.match(found[0].reason, /chained with &&/);
+});
+
+test('mutation: runs-on ${{ matrix.os }} plus echo done after the view-model-tests cargo test is reported', () => {
+  const runsOnMatrix = (text) =>
+    text.replace(/(  view-model-tests:\n(?:    .*\n)*?    runs-on: )ubuntu-latest/, '$1${{ matrix.os }}');
+  // Matrix runner alone: the cargo test step is the last command, so it still counts.
+  assert.deepEqual(bypassFindings([{ file: 'rust-lint.yml', text: runsOnMatrix(RUST_LINT) }]), []);
+  const mutated = runsOnMatrix(RUST_LINT).replace(
+    TEST_RUN_LINE,
+    '        run: |\n          cargo test --locked --all-targets --no-fail-fast\n          echo done',
+  );
+  assert.notEqual(mutated, runsOnMatrix(RUST_LINT));
+  const found = bypassFindings([{ file: 'rust-lint.yml', text: mutated }]);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].job, 'view-model-tests');
+  assert.equal(found[0].kind, 'test');
+  assert.match(found[0].reason, /no errexit/);
+});
+
+test('mutation: && echo ok plus echo done after the view-model cargo test is reported', () => {
+  const mutated = RUST_LINT.replace(
+    TEST_RUN_LINE,
+    '        shell: bash -e {0}\n        run: |\n          cargo test --locked --all-targets --no-fail-fast && echo ok\n          echo done',
+  );
+  assert.notEqual(mutated, RUST_LINT);
+  const found = bypassFindings([{ file: 'rust-lint.yml', text: mutated }]);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].job, 'view-model-tests');
+  assert.match(found[0].reason, /chained with &&/);
 });

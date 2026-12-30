@@ -72,6 +72,11 @@ const BACKGROUND_AMP = /(?<![&>|])&(?![&>])/;
 const SEMICOLON_SEPARATOR = /;/;
 // `||` or `&&` before the cargo command on the same logical line: the command may be skipped.
 const BEFORE_CHAIN = /\|\||&&/;
+// `&&` after the cargo command: a failing cargo does not trigger errexit inside an && list,
+// so a later command of the step (`cargo test && echo ok` + `echo done`) lets the step pass.
+const AND_AFTER = /&&/;
+// Quoted strings are data: `--skip "a|b"` contains no pipe.
+const QUOTED = /"[^"]*"|'[^']*'/g;
 // Run script of a step: `run: <command>` on one line, or `run: |` / `run: >` block scalar.
 const RUN_KEY = /^(?: {8}|      - )run:\s*(.*)$/;
 const BLOCK_SCALAR = /^[|>][-+0-9]*(?:\s+#.*)?$/;
@@ -218,8 +223,10 @@ function lastMatch(re, s) {
 //   9. backgrounded with a single & (not &&, 2>&1, >&, &>)
 //  10. piped with | and no pipefail (shell: bash and -eo pipefail count as pipefail)
 //  11. no errexit in the shell (shell: bash {0}, shell: sh {0}, shell: pwsh, the default on
-//      Windows runners) and a later command in the step (echo done, ; echo): only the last
-//      command of the step sets its exit code
+//      Windows runners and on a runs-on expression such as ${{ matrix.os }}) and a later
+//      command in the step (echo done, ; echo): only the last command of the step sets its exit code
+//  12. && after the command and a later command in the step (cargo test && echo ok; echo done):
+//      errexit does not stop the step on a failing && list that is not its last command
 // Not a command at all: cargo in a step name:, with: or env: value (only run scripts count).
 // Known limits of this text-based check (no shell parser): if: expressions other than the
 // literal forms above (e.g. if: 1 == 2), reusable workflows, YAML anchors, $(cargo ...),
@@ -240,7 +247,8 @@ export function analyzeJob(job) {
   const jobPipefail = jobLevel.some((l) => !YAML_COMMENT.test(l) && pipefailShell(l));
   const jobShell = shellValue(jobLevel);
   const runsOn = jobLevel.map((l) => /^\s*runs-on:\s*(.*)$/.exec(l)).find((m) => m !== null)?.[1] ?? '';
-  const windowsRunner = /windows/i.test(runsOn);
+  // A runs-on expression (e.g. ${{ matrix.os }}) may be a Windows runner, whose default shell is pwsh.
+  const windowsRunner = /windows/i.test(runsOn) || runsOn.includes('${{');
   const out = { fmt: new Set(), clippy: new Set(), test: new Set(), bypass: [] };
   for (const step of steps) {
     const sl = step.lines;
@@ -305,7 +313,9 @@ export function analyzeJob(job) {
                 ? 'negated with ! : the step passes when this command fails'
                 : BACKGROUND_AMP.test(afterCargo)
                   ? 'run in background with &: the step does not wait for the command result'
-                  : PIPE.test(l) && !pipefailOn
+                  : AND_AFTER.test(afterCargo) && laterCommand
+                    ? 'chained with && after the command and a later command follows: a failing cargo does not stop the step'
+                    : PIPE.test(l.replace(QUOTED, '""')) && !pipefailOn
                     ? 'piped with | and no pipefail: the exit code of cargo is lost in this step'
                     : !errexit && laterCommand
                       ? 'no errexit in this shell and a later command follows: only that command sets the step exit code'
