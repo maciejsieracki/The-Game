@@ -1,7 +1,7 @@
 # SPIS — tekstów po polsku w rendererze, kliencie i silniku (D5 poz. 88)
 
 TEMAT: R-CLAUDE-D5-I18N-TEKSTY-3D-RUST-SPIS-20261230
-RUNDA: 4/10 (rewizja po ustaleniach Final Control r3: wiersze 1025–1026 i 181–199 dopisane, klucze podciąg poprawione, kolumna „jak powstaje” dla NIE TEKST GRY ujednolicona, §Liczby przeliczone; poprzednie wersje: commit 0c45d143fc (runda 3), 9744e18b1b (runda 1))
+RUNDA: 5/10 (rewizja po ustaleniach Final Control r4: cytat „pozycja 60” (`render_frame.rs`) zastąpiony pozycjami 53, 57, 58 (ZADANIA-DZIALOW.md:239, :243, :244), numery wierszy 1025–1026 w sekcji korekt poprawione na 1368–1369, uzasadnienie kluczy porównań (12 wierszy) w §Korekty względem rundy 5; poprzednia wersja: runda 4. Poprzednie rewizje: rewizja po ustaleniach Final Control r3: wiersze 1025–1026 i 181–199 dopisane, klucze podciąg poprawione, kolumna „jak powstaje” dla NIE TEKST GRY ujednolicona, §Liczby przeliczone; poprzednie wersje: commit 0c45d143fc (runda 3), 9744e18b1b (runda 1))
 BAZA: dbfaf6865a01321d0d68dd3917aaf23a618ec077
 
 ## Zakres i podział na działy
@@ -12,7 +12,7 @@ BAZA: dbfaf6865a01321d0d68dd3917aaf23a618ec077
   - `engine/src/mapgen/**` i `engine/src/domain/mapgen/**` → **D4** MAPGEN (ZADANIA-DZIALOW.md:265);
   - `engine/src/bridge.rs` → **D3** SILNIK-DTO (ZADANIA-DZIALOW.md:184);
   - `engine/src/domain/**` i `engine/src/data/**` (zasady gry) → **D6** ROZGRYWKA (ZADANIA-DZIALOW.md:419), z WYJĄTKIEM producentów DTO/render → **D3** (obrona r4, zarzut 1 Evaluatora r4):
-    - wyjątek wg `dyspozycje/autobot/workflow/DZIALY.md:7` (D3 = „rust-port/engine/src/** (DTO/most dla 3D)”) i `DZIALY.md:11` (D6 = „poza DTO/render (D3)”); potwierdzenie w `ZADANIA-DZIALOW.md` sekcja D3, pozycje 23, 31, 32, 36, 37, 48, 49, 50, 60 (`render_frame.rs`), wiersze 209–264;
+    - wyjątek wg `dyspozycje/autobot/workflow/DZIALY.md:7` (D3 = „rust-port/engine/src/** (DTO/most dla 3D)”) i `DZIALY.md:11` (D6 = „poza DTO/render (D3)”); potwierdzenie w `ZADANIA-DZIALOW.md` sekcja D3, pozycje 23, 31, 32, 36, 37, 48, 49, 50, 53, 57, 58 (`render_frame.rs`; wiersze ZADANIA-DZIALOW.md:239, :243, :244), wiersze 209–264;
     - lista (stała `DTO_D3` w `buduj-wiersze-r4.py`), wg nagłówka `//!` pliku, który deklaruje producenta DTO dla renderera/webview: `engine/src/domain/render_frame.rs` (RenderLayersDto), `dto_bridge.rs` (DTO mgły i fotela), `city_view.rs` (CityViewDto, `//!` linia 1–2), `map_view.rs` (MapViewDto, `//!` 1), `overlays_view.rs` (OverlaysViewDto, `//!` 3), `tile_yield_view.rs` (HexYieldDto, `//!` 1). Razem 44 wiersze tabeli B przeniesione z D6 na D3;
     - NIE do D3 (zostaje D6, z uzasadnieniem): `engine/src/domain/siege_surrender.rs` (wiersze 130, 788–790) — nagłówek `//!` (linia 1–3): „kapitulacja oblezenia - czesc decyzyjna i skutki stanu miasta”, czyli zasady gry; żadna pozycja D3 w ZADANIA-DZIALOW nie wymienia tego pliku; `map_snapshot.rs` (zapis gry, „sejw” w D6, DZIALY.md:11); `state.rs` (stan gry).
 - UWAGA: dispatch podaje „D1/D2/D6”, ale przydział silnika w ZADANIA-DZIALOW to D3/D4/D6. Spis używa przydziału z ZADANIA-DZIALOW i wskazuje to jako pytanie do orkiestratora (patrz §Pytania).
@@ -57,15 +57,23 @@ BAZA: dbfaf6865a01321d0d68dd3917aaf23a618ec077
 
 ## Korekty względem obrony r4 (zarzuty Evaluatora r4)
 
-- Zarzut 1 (K1, ważny, przydział działu): PRZYJMUJĘ, naprawione. Dowód: `dyspozycje/autobot/workflow/DZIALY.md:7` i `:11` (D3 = DTO/most, D6 = poza DTO/render (D3)); `ZADANIA-DZIALOW.md` sekcja D3 (wiersze 209–223 i pozycje 48–50, 60 o `render_frame.rs`).
+- Zarzut 1 (K1, ważny, przydział działu): PRZYJMUJĘ, naprawione. Dowód: `dyspozycje/autobot/workflow/DZIALY.md:7` i `:11` (D3 = DTO/most, D6 = poza DTO/render (D3)); `ZADANIA-DZIALOW.md` sekcja D3 (wiersze 209–223 i pozycje 48–50, 53, 57, 58 o `render_frame.rs`; wiersze ZADANIA-DZIALOW.md:239, :243, :244).
   - Zmieniono kolumnę dział na D3 dla 44 wierszy tabeli B: 20 × `engine/src/domain/render_frame.rs` (np. wiersz 979 = `render_frame.rs:215`, wiersz 698 = `:218`, wiersz 711 = `:679`), 4 × `dto_bridge.rs` (wiersze 568 = `:85`, 969 = `:89`, 968 = `:87`, 569 = `:88`), oraz 20 wierszy producentów DTO z tej samej reguły (`city_view.rs`, `map_view.rs`, `overlays_view.rs`, `tile_yield_view.rs`); decyzja „wg nagłówka pliku” jest jawnie opisana w §Zakres, żeby orkiestrator mógł ją zakwestionować.
   - `siege_surrender.rs` (wiersze 130, 788–790) ROZSTRZYGNIĘTE: zostaje D6 (zasady kapitulacji, nie DTO/render; uzasadnienie w §Zakres).
   - Mapowanie w `buduj-wiersze-r4.py` (`DTO_D3`, `dzial()`, nadpisanie kolumny dla istniejących wierszy) daje te same wartości; przeliczenie: `NEW` 0, `MISSING_IN_SCAN` 0, `KLUCZ_RECL` 25, drugi przebieg bez `--zapisz` zgodny z tabelą.
   - Liczby §Liczby: dział B D3 49, D4 34, D6 899; pozostałe liczby bez zmian (zmieniła się tylko kolumna działu).
 - Zarzut 2 (nit, K1, dowód odwołań): PRZYJMUJĘ, naprawione.
-  - Wiersz 1025 (SPIS.md:1353): pierwsze odwołanie do `evaluate_proposal_with_params` to `engine/src/domain/diplomacy_truce_flow.rs:167` (wywołanie, potwierdzone: `let eval = evaluate_proposal_with_params(` w linii 167); `:24` oznaczono jako import. Dowód: `sed -n 167p` i `sed -n 24p` na `rust-port/engine/src/domain/diplomacy_truce_flow.rs`.
-  - Wiersz 1026 (SPIS.md:1354): odwołanie `engine/src/domain/siege_battle_session.rs:975` (wywołanie `install_body_inputs(&mut body, &scene, [&atk_in, &def_in])?;`, potwierdzone `sed -n 975p`); `:52` to import (`activate_unit_for, ..., install_body_inputs, ...`, potwierdzone `sed -n 52p`) i jest oznaczone jako import.
+  - Wiersz 1025 (SPIS.md:1368): pierwsze odwołanie do `evaluate_proposal_with_params` to `engine/src/domain/diplomacy_truce_flow.rs:167` (wywołanie, potwierdzone: `let eval = evaluate_proposal_with_params(` w linii 167); `:24` oznaczono jako import. Dowód: `sed -n 167p` i `sed -n 24p` na `rust-port/engine/src/domain/diplomacy_truce_flow.rs`.
+  - Wiersz 1026 (SPIS.md:1369): odwołanie `engine/src/domain/siege_battle_session.rs:975` (wywołanie `install_body_inputs(&mut body, &scene, [&atk_in, &def_in])?;`, potwierdzone `sed -n 975p`); `:52` to import (`activate_unit_for, ..., install_body_inputs, ...`, potwierdzone `sed -n 52p`) i jest oznaczone jako import.
   - Status NIEROZSTRZYGNIONE pozostaje: łańcuch do ekranu nie został prześledzony.
+
+## Korekty względem rundy 5 (ustalenia Final Control r4)
+
+- Ustalenie 3 (nit, klasyfikacja „TEKST NIEROZSTRZYGNIĘTE” dla kluczy porównań): PRZYJMUJĘ w części dotyczącej uzasadnienia; klasyfikacja wierszy pozostaje NIEROZSTRZYGNIĘTE (zachowawczo, bez przeklasyfikowania, więc §Liczby bez zmian). Dowody z kodu (`rust-port/`, odczyt r5):
+  - Literały `"Łatwy" | "easy"`, `"Normalny" | "normal"`, `"Trudny" | "hard"` są wzorcami `match` na etykiecie stanu (wejście), a wynikiem jest wartość liczbowa lub enum, nie napis: wiersz 131 (`render_frame.rs:680`, wzorzec w `ai_diff_level`, `engine/src/domain/render_frame.rs:678–684`, wynik `u8` 1/2/3) i wiersze 711 i 712 (`render_frame.rs:679`, `:681`, ta sama funkcja); wiersz 130 (`siege_surrender.rs:380`) oraz wiersze 788 i 789 (`siege_surrender.rs:379`, `:381`, `glod_wojska_hp_frac`, wynik `GameDifficulty`). Dla wszystkich sześciu wierszy wyjście do ekranu idzie przez klucze locales `ng-level-*` (istniejące, kolumna „klucz locales”), nie przez literał w `match`.
+  - Literały `"Zwiadowca"`, `"Osadnik"` są elementami stałej `BATTLE_EXCLUDED_TYPES: [&str; 2]` używanej wyłącznie w `.contains(&…)` jako filtr typu jednostki: wiersze 413 i 414 (`ai_turn_attack.rs:59`, użycie `:126`), wiersze 713 i 714 (`render_frame.rs:751`, użycie `:768`), wiersze 762 i 763 (`siege_battle_adapter_unit.rs:865`, użycie `:892`). Wartość filtra nie jest zwracana ani wyświetlana; wynik to bool.
+  - Wszystkie 12 wierszy: literał jest kluczem porównania, nie tekstem wyświetlanym. Gdyby kiedyś trafił na ekran, wymaga to nowej ścieżki w kodzie, którą trzeba dodać w etapie 2 i wtedy zweryfikować; dla etapu 1 pozostaje to pozycją NIEROZSTRZYGNIĘTE z uzasadnieniem.
+- Ustalenie 1 i 2 (SPIS.md:15, :60, :66–67): PRZYJMUJĘ, naprawione. Cytat „pozycja 60 (`render_frame.rs`)” zastąpiony pozycjami 53, 57, 58 (`ZADANIA-DZIALOW.md:239`, `:243`, `:244`; pozycja 60, FORTYFIKACJA-TABLICZKA, pod `:246`, nie odwołuje się do `render_frame.rs`). Numery wierszy 1025 i 1026 w sekcji korekt poprawione na SPIS.md:1368 i :1369.
 
 ## Korekty względem rundy 4 (ustalenia Final Control r3)
 
