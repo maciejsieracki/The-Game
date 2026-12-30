@@ -167,11 +167,16 @@ export type BridgeErrorCode =
   | 'event_emission'
   | 'internal';
 
+/** D6-52: machine code of a `declare_war` refusal (web: peace / no contact). */
+export type BridgeRefusal = 'peace_locked' | 'no_contact' | 'already_at_war';
+
 export interface BridgeError {
   code: BridgeErrorCode;
   message: string;
   /** D-1I6-ERR: typowany błąd komendy bitwy (tylko `code = engine_rejected`); klucz pomijany poza nim. */
   siegeBattle?: SiegeBattleErrorDto;
+  /** A `declare_war` refusal with a machine code (only `code = engine_rejected`); the key is omitted otherwise. */
+  refusal?: BridgeRefusal;
 }
 
 /** Zdarzenie `BridgeEvent::StateChanged` (bridge.rs:100-110). */

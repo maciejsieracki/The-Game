@@ -66,7 +66,7 @@ import type {
 } from './bridgeTypes';
 import type { NewGameCatalogDto } from './newGameCatalog';
 import type { UnitContextTooltipInput } from '../ui/hexContextTooltip';
-import type { BridgeError, BridgeErrorCode, BridgeRequest, BridgeResponse, StateChangedEvent } from './commands';
+import type { BridgeError, BridgeErrorCode, BridgeRefusal, BridgeRequest, BridgeResponse, StateChangedEvent } from './commands';
 import type {
   FogRevealDto,
   FogStateCode,
@@ -689,8 +689,24 @@ export type _NarrowSiege = Expect<Equal<BridgeResponse['siegeBattle'], SiegeBatt
 export type _NarrowCatalog = Expect<Equal<BridgeResponse['newGameCatalog'], NewGameCatalogDto | undefined>>;
 export type _NarrowSave = Expect<Equal<BridgeResponse['saveGame'], string | undefined>>;
 export type _BridgeError = Expect<
-  Equal<BridgeError, { code: BridgeErrorCode; message: string; siegeBattle?: SiegeBattleErrorDto }>
+  Equal<
+    BridgeError,
+    { code: BridgeErrorCode; message: string; siegeBattle?: SiegeBattleErrorDto; refusal?: BridgeRefusal }
+  >
 >;
+/** D6-52: war refusal with a machine code (bridge.rs `BridgeRefusal`). */
+export const BRIDGE_ERROR_REFUSAL = {
+  code: 'engine_rejected',
+  message: 'declare_war: no contact',
+  refusal: 'no_contact',
+} satisfies BridgeError;
+export const BRIDGE_ERROR_ALREADY_AT_WAR = {
+  code: 'engine_rejected',
+  message: 'declare_war: already at war',
+  refusal: 'already_at_war',
+} satisfies BridgeError;
+// @ts-expect-error — refusal code outside `peace_locked | no_contact | already_at_war`.
+export const BAD_REFUSAL = { code: 'engine_rejected', message: 'x', refusal: 'war' } satisfies BridgeError;
 
 /** Z2: literał (nie identyfikator) — `satisfies` sprawdza nadmiarowe klucze zawężonej koperty. */
 export const SPEED_RESPONSE_NARROW_LITERAL = {

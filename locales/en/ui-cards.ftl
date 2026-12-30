@@ -108,14 +108,14 @@ spr-x25cf-z-x0142-ota = &#x25CF; golden glow = current goal
 spr-nie-udalo-sie-odswiezyc = Could not refresh the tree. Close it and open it again.
 
 # src/ui/techTreeView.ts
-ttvw-kamien = Stone
+ttvw-kamien = Stone Age
 ttvw-poziomy-1-3 = Levels 1–3
-ttvw-braz = Bronze
+ttvw-braz = Bronze Age
 ttvw-poziomy-4-6 = Levels 4–6
 ttvw-zelazo = Iron
 ttvw-poziomy-7-9 = Levels 7–9
-ttvw-awans-do-brazu = advances to Bronze
-ttvw-awans-do-zelaza = advances to Iron
+ttvw-awans-do-brazu = advances to Bronze Age
+ttvw-awans-do-zelaza = advances to Iron Age
 ttvw-awans-epoki = era advance
 ttvw-konczy = ends
 ttvw-antyk = Antiquity
@@ -126,7 +126,7 @@ ttvw-dlugie = long
 ttvw-pn = Science pts
 ttvw-poziom = Level
 ttvw-kliknij-by-podejrzec-karte = click to view the card
-ttvw-epoka = Era
+ttvw-epoka = Era:
 ttvw-kamienia = Stone
 ttvw-brazu = Bronze
 ttvw-zelaza = Iron

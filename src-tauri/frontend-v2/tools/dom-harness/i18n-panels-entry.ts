@@ -474,7 +474,7 @@ export const scenes: Scene[] = [
     module: 'ui/cityPanel/k04b-stock.ts (appendRecruitMilitaryResourceStripK04b, stockResourceText)',
     appWiring: [],
     plExpect: ['Epoka Brąz', 'title: Żelazo — pula państwa'],
-    enExpect: ['Era Bronze', 'title: Iron — state pool'],
+    enExpect: ['Era: Bronze', 'title: Iron — state pool'],
     mount(doc) {
       const root = doc.createElement('div');
       const draw = () => {
