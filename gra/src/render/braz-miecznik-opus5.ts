@@ -87,11 +87,11 @@ function sculptMiecznik(): BrazRig {
   s.add(p, rbox(0.148, 0.075, 0.11, 0.03), B.leather, { y: 0.05 });
   s.add(p, rbox(0.028, 0.042, 0.022, 0.009), B.bone, { y: 0.01, z: 0.06 });
 
-  // pusta pochwa na lewym biodrze (miecz dobyty)
+  // pusta pochwa na lewym biodrze (miecz dobyty); korpus 0,75 — dłuższy niż klinga 0,72
   const sc = s.frame(s.root, V(0.33, 0.8, -0.09), V(0.44, 0.24, -0.36), V(1, 0, 0.3));
-  s.add(sc, rbox(0.07, 0.62, 0.11, 0.028, { mm: [1, 3, 1], def: (v) => { if (v.y > 0) v.z *= 1 - v.y * 0.9; } }), B.leather, { y: 0.33 });
+  s.add(sc, rbox(0.07, 0.75, 0.11, 0.028, { mm: [1, 3, 1], def: (v) => { if (v.y > 0) v.z *= 1 - v.y * 0.74; } }), B.leather, { y: 0.395 });
   for (const y of [0.04, 0.2]) s.add(sc, rbox(0.085, 0.045, 0.13, 0.016), B.leatherDk, { y });
-  s.add(sc, rbox(0.082, 0.09, 0.075, 0.03), B.bone, { y: 0.65 });
+  s.add(sc, rbox(0.082, 0.09, 0.075, 0.03), B.bone, { y: 0.78 });
   s.tube(sc, [V(0, 0.06, 0), V(-0.05, -0.02, 0), V(-0.07, -0.05, 0.02)], B.leatherDk, { w: 0.028, t: 0.012, seg: 5, rad: 4, nrm: V(1, 0, 0) });
 
   // tors: tunika lniana + skórzany napierśnik
@@ -173,7 +173,6 @@ function sculptMiecznik(): BrazRig {
   s.add(g, ell(0.045, 0.04, 0.045, 10, 6), B.bone, { y: 0.418 });
   for (const q of [-1, 1]) {
     s.add(g, rbox(0.05, 0.22, 0.15, 0.024, { def: (v) => { if (v.y < 0) v.z *= 1 + v.y * 2.4; } }), B.leather, { x: q * 0.31, y: 0.05, z: -0.04, rz: q * 0.07 });
-    s.tube(g, [V(q * 0.312, -0.055, -0.04), V(q * 0.3, -0.16, 0.0), V(q * 0.255, -0.24, 0.06)], B.strap, { w: 0.012, t: 0.008, seg: 6, rad: 4, c: V(0, -0.1, 0), detail: true });
   }
   return r;
 }

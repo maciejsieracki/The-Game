@@ -5,7 +5,7 @@
   "tokens": 200,
   "calls": 2550,
   "tris": 176506,
-  "medianMs": 126.5
+  "medianMs": 106.5
  },
  {
   "ver": "po",
@@ -13,7 +13,7 @@
   "tokens": 200,
   "calls": 416,
   "tris": 1263968,
-  "medianMs": 360.6
+  "medianMs": 267.8
  },
  {
   "ver": "przed",
@@ -21,7 +21,7 @@
   "tokens": 200,
   "calls": 3533,
   "tris": 236864,
-  "medianMs": 143.5
+  "medianMs": 80.6
  },
  {
   "ver": "po",
@@ -29,6 +29,6 @@
   "tokens": 200,
   "calls": 534,
   "tris": 1612808,
-  "medianMs": 278
+  "medianMs": 258.7
  }
 ]
