@@ -20,6 +20,8 @@ import { GAME_MAP_RENDER_STYLE, reliefSurfaceSampler } from './render/mapRenderS
 import { HEX_R, axialToWorld, worldToAxial } from './render/hexutil';
 import { isWaterTerrain } from './units/setup';
 import { preservesHillRelief } from './game/relief-preserving-improvements';
+import { ULEPSZENIA_ZYWNOSCIOWE } from './game/auto-improvements';
+import { isImprovementBlockedOnForest } from './map/improvement-build';
 import { Nakladka, TerenBazowy } from './types/hex';
 import { CameraController } from './render/camera';
 import { CityRenderer } from './render/cities';
@@ -150,8 +152,7 @@ function leaderPortraitUrl(civId: string | null | undefined, era: number): strin
 // Rust DTO), `showResourceDepositOverlay = true`, `overlayDepositEra = 1`,
 // `isLamaDepositVisibleForCiv` = true (Rust `ExternalInputs` of the test),
 // no fog. `depositEra` from scene.json (R-CLAUDE-R3D-SCENY-3). `hideDecorAtHex` =
-// the one of `buildScene`, here only for terraces (syncImprovementDecorForHex,
-// main.ts:16883-16886); `hills` uses hills without them.
+// the one of `buildScene`, called by syncImprovementDecorForHex.
 // ---------------------------------------------------------------------------
 // Returns the added groups with their hex keys (`resourceOverlays`,
 // `improvementMeshes`, `villageMeshes`), the input of the fog sync below.
@@ -241,6 +242,22 @@ function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, deposi
     if (foodOnForest) return false;
     return preservesHillRelief(layers);
   }
+  // main.ts:16877-16946
+  function syncImprovementDecorForHex(hexKey: string, layers: readonly string[]): void {
+    if (layers.length === 0) return;
+    const hex = map.hexes[hexKey];
+    if (!hex) return;
+    const elevated = hex.terenBazowy === TerenBazowy.Wzgorza || hex.terenBazowy === TerenBazowy.Gory;
+    const forest = hex.nakladka === Nakladka.Las;
+    if (layers.includes('tarasy') || (forest && layers.some(k => k === 'farma' || k === 'bydlo'))) {
+      hideDecorAtHex(hexKey);
+      return;
+    }
+    if (elevated && keepsReliefUnderImprovement(hexKey, layers)) return;
+    const forestKept = forest && layers.every(k => ULEPSZENIA_ZYWNOSCIOWE.has(k as any)
+      && !isImprovementBlockedOnForest(k, hex.nakladka));
+    if (elevated && !forestKept) hideDecorAtHex(hexKey);
+  }
   function improvementReliefOpts(q: number, r: number, layers: readonly string[]): SectorReliefOpts {
     const hexKey = keyOf(q, r);
     if (!keepsReliefUnderImprovement(hexKey, layers)) return {};
@@ -267,7 +284,7 @@ function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, deposi
     const layers = mergedImprovementLayers(hexKey);
     if (layers.length === 0) continue;
     const hasTarasy = layers.includes('tarasy');
-    if (hasTarasy) hideDecorAtHex(hexKey);
+    syncImprovementDecorForHex(hexKey, layers);
     const sectoredLayers = hasTarasy ? layers.filter(l => l !== 'tarasy') : layers;
     const g = sectoredLayers.length === 0 ? new THREE.Group()
       : buildImprovementSectored(sectoredLayers as any, 0xffd54a, undefined, HEX_R, improvementReliefOpts(q, r, layers), computeRoadMask(q, r, hexHasRoadAt));

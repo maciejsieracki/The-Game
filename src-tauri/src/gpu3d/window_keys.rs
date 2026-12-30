@@ -15,7 +15,11 @@
 //!
 //! While the city panel is open, left, right, comma and period change the city
 //! (web `cityUxFrame.ts:131-146`) and Escape closes the panel
-//! (`escapeOverlayStack.ts:59-66`), also under a battle. The arrows are the copy
+//! (`escapeOverlayStack.ts:59-66`), also under a battle. That stack of the web
+//! asks about no battle for any overlay, so under one Escape always goes to
+//! `main`, marked `overlayOnly` when no city panel is open: `main` closes its
+//! top overlay and does nothing else with it
+//! (R-CLAUDE-R3D-D2-BITWA-ESC-NAKLADKI-20261230). The arrows are the copy
 //! above; comma and period come as the payload of the cameras, which do not use
 //! them, and go to `main` instead. On a layout where such a key is a key of a
 //! camera or of the battle too (Dvorak), it comes twice like an arrow, the
@@ -77,6 +81,14 @@ pub struct MapKey {
     /// Comma or period: does nothing in `main` but change the city.
     #[serde(default, rename = "panelOnly", skip_serializing)]
     panel_only: bool,
+    /// Escape under a battle without the city panel: only for an overlay of
+    /// `main`, never for the map. Set by [`MapKey::route`].
+    #[serde(
+        default,
+        rename = "overlayOnly",
+        skip_serializing_if = "std::ops::Not::not"
+    )]
+    overlay_only: bool,
 }
 
 impl MapKey {
@@ -107,6 +119,7 @@ impl MapKey {
             // Not in the payload; the panel does not read it.
             repeat: false,
             panel_only: true,
+            overlay_only: false,
         })
     }
 
@@ -126,23 +139,25 @@ impl MapKey {
     /// battle covers the map (`isWorldMapUnitMode`, `main.ts:6733`), Space
     /// while a unit moves (`isAnimating`, `:43936`), or comma and period without
     /// the city panel. A key of the open city panel passes: its listeners ask
-    /// about no battle. An Escape that finds the panel closed after all comes
-    /// back from `main`, and under a battle the render thread ignores it.
+    /// about no battle. Nor does the stack of Escape: under a battle it goes on
+    /// marked `overlayOnly`, and `main` drops it when it has no overlay. An
+    /// Escape that finds the panel closed after all comes back from `main`,
+    /// and under a battle the render thread ignores it.
     ///
     /// # Errors
     ///
     /// The error of `emit`.
     pub fn route<E>(
-        self,
+        mut self,
         guards: &LoopStats,
         emit: impl FnOnce(&str, Self) -> Result<(), E>,
     ) -> Result<(), E> {
         let space = self.code == "Space" || self.key == " ";
-        let stopped = if guards.city_panel_open && self.is_for_the_panel() {
-            false
-        } else {
-            guards.battle_open || (space && guards.gliding) || self.panel_only
-        };
+        let for_panel = guards.city_panel_open && self.is_for_the_panel();
+        self.overlay_only = !for_panel && guards.battle_open && self.key == "Escape";
+        let stopped = !for_panel
+            && !self.overlay_only
+            && (guards.battle_open || (space && guards.gliding) || self.panel_only);
         if stopped {
             return Ok(());
         }
@@ -171,6 +186,9 @@ mod tests {
         sent: Value,
         /// Payload of [`KEY_EVENT`]; `None` = the key stays in the 3D window.
         event: Option<Value>,
+        /// Payload of [`KEY_EVENT`] under a battle; `None` = the key stays in
+        /// the 3D window.
+        battle: Option<Value>,
         effect: Option<String>,
         /// Payload of `gpu3d_input` which `main` answers with.
         back: Option<Value>,
@@ -255,8 +273,10 @@ mod tests {
         }
     }
 
+    /// Escape goes on for an overlay of `main` only (web
+    /// `escapeOverlayStack.ts:59-66`), every other key stops.
     #[test]
-    fn a_battle_stops_every_key_and_a_glide_only_space() {
+    fn a_battle_stops_every_key_but_escape_and_a_glide_only_space() {
         let battle = LoopStats {
             battle_open: true,
             ..Default::default()
@@ -268,7 +288,9 @@ mod tests {
         let mut seen = std::collections::BTreeSet::new();
         for step in steps().iter().filter(|s| s.event.is_some()) {
             let sent = &step.sent;
-            assert_eq!(call(WINDOW_LABEL, sent, &battle), (None, vec![]), "{sent}");
+            let want = step.battle.clone().map(|e| (KEY_EVENT.to_owned(), e));
+            assert_eq!(want.is_some(), sent["key"] == "Escape", "{sent}");
+            assert_eq!(call(WINDOW_LABEL, sent, &battle), (want, vec![]), "{sent}");
             let (event, inputs) = call(WINDOW_LABEL, sent, &glide);
             assert_eq!(event.is_none(), sent["key"] == " ", "{sent}");
             assert!(inputs.is_empty(), "{sent}");
@@ -277,11 +299,11 @@ mod tests {
         assert_eq!(Vec::from_iter(seen), ["endTurn", "escape", "space"]);
     }
 
-    /// Escape passes a battle only for the open panel; the copy of a panel key
-    /// (Dvorak) passes only for the panel, also on the map, and shows nothing
-    /// of its mark to `main`.
+    /// Escape passes always, marked for the overlays under a battle without the
+    /// panel; the copy of a panel key (Dvorak) passes only for the panel, also
+    /// on the map, and shows nothing of its mark to `main`.
     #[test]
-    fn escape_and_the_copies_pass_for_the_open_panel_only() {
+    fn escape_passes_and_the_copies_for_the_open_panel_only() {
         let guards = |city_panel_open, battle_open| LoopStats {
             city_panel_open,
             battle_open,
@@ -296,12 +318,30 @@ mod tests {
                 sent["panelOnly"] = true.into();
             }
             for (panel, battle) in [(true, true), (true, false), (false, true), (false, false)] {
-                let passes = panel || !(battle || mark);
-                let want = passes.then(|| (KEY_EVENT.to_owned(), event.clone()));
+                let passes = panel || !mark;
+                let mut told = event.clone();
+                if !mark && battle && !panel {
+                    told["overlayOnly"] = true.into();
+                }
+                let want = passes.then(|| (KEY_EVENT.to_owned(), told));
                 let got = call(WINDOW_LABEL, &sent, &guards(panel, battle));
                 assert_eq!(got, (want, vec![]), "{sent} {panel} {battle}");
             }
         }
+    }
+
+    /// The mark is set by the routing alone, never taken from the page.
+    #[test]
+    fn the_page_cannot_mark_a_key_for_the_overlays() {
+        let sent = serde_json::json!(
+            { "kind": "keyDown", "key": "Escape", "code": "Escape", "repeat": false, "overlayOnly": true }
+        );
+        let event = serde_json::json!({ "key": "Escape", "code": "Escape", "repeat": false });
+        let want = Some((KEY_EVENT.to_owned(), event));
+        assert_eq!(
+            call(WINDOW_LABEL, &sent, &LoopStats::default()),
+            (want, vec![])
+        );
     }
 
     /// Comma and period go to `main` only for the open panel, and a key with
@@ -361,6 +401,30 @@ mod tests {
     }
 }
 
+/// The keys `main` gets for `sent` of a step of `testdata/battle-city-keys.json`:
+/// its `event`, plus the Escape of the 3D window in a battle without the city
+/// panel. The web stack of Escape takes it for any overlay
+/// (`escapeOverlayStack.ts:59-66`); the fixture has no overlay but the panel.
+#[cfg(test)]
+pub(super) fn keys_for_main(
+    event: Option<&serde_json::Value>,
+    sent: &[serde_json::Value],
+    panel: bool,
+    battle: bool,
+) -> Vec<serde_json::Value> {
+    let mut want = Vec::from_iter(event.cloned());
+    let escape = sent
+        .iter()
+        .find(|sent| sent["kind"] == "keyDown" && sent["key"] == "Escape");
+    if let Some(sent) = escape.filter(|_| battle && !panel && want.is_empty()) {
+        let mut key = sent.clone();
+        key.as_object_mut().expect("payload").remove("kind");
+        key["overlayOnly"] = true.into();
+        want.push(key);
+    }
+    want
+}
+
 /// The signal [`BATTLE_EVENT`] over a real storm, in the steps of the loop.
 #[cfg(test)]
 mod battle_signal_tests {
@@ -388,7 +452,7 @@ mod battle_signal_tests {
     use super::super::siege_lead::SiegeInbox;
     use super::super::{UI_WINDOW_LABEL, WINDOW_LABEL};
     use super::tests::call;
-    use super::BattleSignal;
+    use super::{keys_for_main, BattleSignal};
     use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
     use crate::handle_request;
 
@@ -597,12 +661,14 @@ mod battle_signal_tests {
     /// closes the panel and leaves the battle, its speed and the selection.
     /// `main.cityPanel.test.mjs` plays `event` on the real `main.ts` and checks
     /// `closes` and `follows`; `closes`, `drops` and `acts` come from the
-    /// listeners of the web (`gen-battle-city-keys.cjs`).
+    /// listeners of the web (`gen-battle-city-keys.cjs`). An Escape in a battle
+    /// that the panel does not take has no `event` there: it goes to `main`
+    /// marked for the other overlays, which the fixture does not have.
     #[test]
     fn panel_keys_over_a_storm_like_the_web() {
         let scenes: Vec<Scene> =
             serde_json::from_str(include_str!("testdata/battle-city-keys.json")).expect("fixture");
-        let (mut closed, mut dropped, mut speeds) = (0, 0, 0);
+        let (mut closed, mut dropped, mut speeds, mut marked) = (0, 0, 0, 0);
         // The storm ends only by itself.
         let whole = |s: &&Scene| s.steps.iter().all(|step| step.on != "peace");
         for scene in scenes.iter().filter(whole) {
@@ -627,7 +693,9 @@ mod battle_signal_tests {
                         }
                         let (panel, before) = (l.rig.city_panel_open(), l.look());
                         let to_main = l.page(&scene.focus, &step.sent);
-                        assert_eq!(to_main, Vec::from_iter(step.event.clone()), "{what}");
+                        let want = keys_for_main(step.event.as_ref(), &step.sent, panel, battle);
+                        marked += usize::from(want.len() > usize::from(step.event.is_some()));
+                        assert_eq!(to_main, want, "{what}");
                         assert!(l.page(UI_WINDOW_LABEL, &step.follows).is_empty());
                         // Too short for the storm to end.
                         l.tick(0.001);
@@ -649,6 +717,7 @@ mod battle_signal_tests {
         }
         // Both windows.
         assert_eq!((closed, dropped, speeds), (6, 4, 10));
+        assert!(marked > 0, "no Escape for the overlays");
         assert!(scenes.iter().any(|s| s.focus == WINDOW_LABEL));
     }
 

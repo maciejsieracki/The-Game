@@ -21,8 +21,11 @@ fn deal(state: &mut PlayableState, kind: TreatyKind, a: u64, b: u64) {
     let deal = ActiveDeal::new(kind, PlayerId::new(a), PlayerId::new(b), 1, None);
     state.war.diplomacy.add_deal(deal);
 }
+/// Discovered owners of seat 1 (web human 0), written in the web shape `[[humanId, [ownerIds]]]` with web
+/// numbering (web = Rust id - 1), as the save holds them. A flat array would be read as web numbering.
 fn contacts(state: &mut PlayableState, ids: &[u64]) {
-    state.war.opaque.insert("diplomaticallyDiscoveredOwners".to_owned(), json!(ids));
+    let web: Vec<u64> = ids.iter().map(|&id| id - 1).collect();
+    state.war.opaque.insert("diplomaticallyDiscoveredOwners".to_owned(), json!([[0, web]]));
 }
 fn city(state: &mut PlayableState, id: u64, owner: u64, name: &str, at: (i32, i32), capital: bool, population: u32) {
     let city = json!({"id": id, "ownerId": owner, "name": name, "position": {"x": at.0, "y": at.1},
