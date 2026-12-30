@@ -40,9 +40,11 @@ concurrency:
   group: rust-renderer-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# GitHub-hosted ubuntu-latest has no GPU.  The `linux` and `msrv` jobs install
+# GitHub-hosted ubuntu-latest has no GPU.  The `linux` job installs
 # Mesa lavapipe (mesa-vulkan-drivers, a software Vulkan adapter), so the gpu
-# tests run on a real wgpu adapter instead of being skipped.  tests/gpu_probe.rs
+# tests run on a real wgpu adapter instead of being skipped.  The `msrv` job
+# does not run tests at all since R-CLAUDE-D5-CI-MSRV-RENDERER-NO-RUN-20261230:
+# it only compiles the test targets on 1.88 (see its step comment).  tests/gpu_probe.rs
 # writes "SKIPPED ... no GPU adapter" straight to stderr (std::io::stderr, see
 # `report` in tests/gpu_probe.rs) when no adapter exists.  libtest captures the
 # print!/eprint! macros, so the line stays visible in a plain `cargo test` run
@@ -158,11 +160,13 @@ jobs:
           fi
 
   msrv:
-    name: MSRV 1.88 build and tests (feature gpu)
+    name: MSRV 1.88 compile of test targets (feature gpu, no run)
     runs-on: ubuntu-latest
-    # 25 (was 20): baseline 6 min 16 s - 8 min 24 s + apt ~1 min + serial gpu
-    # tests 379 s locally (468 s under load) = up to ~17.2 min; the old 20 min
-    # limit would have left 2.8 min (< 5, R2-1 rule), so 25 min leaves ~7.8 min.
+    # Compile only (R-CLAUDE-D5-CI-MSRV-RENDERER-NO-RUN-20261230): the job no
+    # longer runs the gpu tests on 1.88, so it needs no lavapipe. The limit stays
+    # at 25 min (not lowered here, no CI run of the new job exists yet). The
+    # previous 25 min limit left about 7.8 min of margin above the estimated
+    # total run time (about 17.2 min) of the old job.
     timeout-minutes: 25
     defaults:
       run:
@@ -178,18 +182,13 @@ jobs:
       - name: Install Rust 1.88.0 (common port MSRV, rust-version of civ-renderer)
         uses: dtolnay/rust-toolchain@1.88.0
 
-      - name: Install Mesa lavapipe (Vulkan CPU adapter for the gpu tests)
-        run: |
-          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends mesa-vulkan-drivers libvulkan1
-
-      - name: Tests on MSRV with the committed lock (gpu on lavapipe, serial; SKIPPED or crash fails)
-        run: |
-          set -eo pipefail
-          cargo test --locked --all-targets --features gpu --no-fail-fast -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/gpu-tests.log"
-          if grep -qE 'SKIPPED.*no GPU adapter' "$RUNNER_TEMP/gpu-tests.log"; then
-            echo "::error::gpu tests skipped: no wgpu adapter (lavapipe missing)"
-            exit 1
-          fi
+      # Compile of every renderer test target on 1.88 with the committed lock, not
+      # run: the 1.88 build is the only MSRV check of civ-renderer (msrv.yml does
+      # not build it). No Mesa install: nothing runs here. The runtime gate of the
+      # gpu tests stays on 1.100.1 in the linux job. Decision and measurements:
+      # R-CLAUDE-D5-CI-MSRV-RENDERER-NO-RUN-20261230 (run directory).
+      - name: Compile tests on MSRV with the committed lock (all targets, feature gpu, not run)
+        run: cargo test --locked --all-targets --features gpu --no-run
 
   web-compare:
     name: Web vs Rust screenshot comparison (lavapipe + Chromium)
