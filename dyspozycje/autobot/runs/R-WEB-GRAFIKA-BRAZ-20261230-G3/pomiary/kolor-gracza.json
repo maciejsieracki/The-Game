@@ -1,0 +1,56 @@
+[
+ {
+  "ver": "przed",
+  "jednostka": "Rydwan konny",
+  "meshe": 145,
+  "geometrieWspolne": 145,
+  "mesheWKolorzeGracza": 3,
+  "procPikseliGraczaGraPrzod": 15.7,
+  "procPikseliGracza34Tyl": 4.9
+ },
+ {
+  "ver": "po",
+  "jednostka": "Rydwan konny",
+  "meshe": 4,
+  "geometrieWspolne": 4,
+  "mesheWKolorzeGracza": 2,
+  "procPikseliGraczaGraPrzod": 22.4,
+  "procPikseliGracza34Tyl": 20.1
+ },
+ {
+  "ver": "przed",
+  "jednostka": "Rydwan Kapadokijski",
+  "meshe": 149,
+  "geometrieWspolne": 149,
+  "mesheWKolorzeGracza": 6,
+  "procPikseliGraczaGraPrzod": 13.2,
+  "procPikseliGracza34Tyl": 0.1
+ },
+ {
+  "ver": "po",
+  "jednostka": "Rydwan Kapadokijski",
+  "meshe": 4,
+  "geometrieWspolne": 4,
+  "mesheWKolorzeGracza": 2,
+  "procPikseliGraczaGraPrzod": 17.1,
+  "procPikseliGracza34Tyl": 10.3
+ },
+ {
+  "ver": "przed",
+  "jednostka": "Rydwan (woły)",
+  "meshe": 4,
+  "geometrieWspolne": 4,
+  "mesheWKolorzeGracza": 2,
+  "procPikseliGraczaGraPrzod": 17.6,
+  "procPikseliGracza34Tyl": 17.9
+ },
+ {
+  "ver": "po",
+  "jednostka": "Rydwan (woły)",
+  "meshe": 4,
+  "geometrieWspolne": 4,
+  "mesheWKolorzeGracza": 2,
+  "procPikseliGraczaGraPrzod": 17.6,
+  "procPikseliGracza34Tyl": 17.9
+ }
+]
