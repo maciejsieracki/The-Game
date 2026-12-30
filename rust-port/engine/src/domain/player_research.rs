@@ -23,7 +23,9 @@
 //! `ai_turn_exec::run_ai_phase_after_research`).
 //!
 //! Scope and gaps of this module (see the run report for the full list): the era and money multiplier changes
-//! made by `researchStep` are not stored (D6-36 `AWANS-EPOKI`); the human income from cities is 0 (D6-17); the
+//! made by `researchStep` are not stored (D6-36 `AWANS-EPOKI`: web playerState.ts:444-445, main.ts:39016 and
+//! :39023-39057); the human income from cities is 0 (D6-17: shared source `ai_turn_research::city_economy_science`,
+//! web `aiEcon.nauka`, main.ts:38956 and :38983); the
 //! web credits science to every human seat (main.ts:38896-38900) but runs the research commands and the research
 //! step for the primary seat only (main.ts:8580 and main.ts:39013). This module keeps the state per seat in the map
 //! `economy.human_research_by_owner`, while the commands and the step act on the primary seat (`HUMAN_OWNER_ID`),
