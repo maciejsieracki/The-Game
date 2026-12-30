@@ -1,775 +1,367 @@
 /**
  * braz-lucznik-nubijski-opus5.ts — ŁUCZNIK NUBIJSKI (Nubian Archer), jednostka
  * specjalna Egiptu EPOKI BRĄZU (units.json: „Łucznik nubijski", Epoka=Brąz,
- * Kultura=Egipt, W zamian za=Łucznik). Zastępuje placeholder, który reużywał
- * buildEgyptianArcherOpus5 (kamien-lucznicy-opus5.ts) — model TYMCZASOWY,
- * teraz zastąpiony dedykowanym budowniczym poniżej.
+ * Kultura=Egipt, W zamian za=Łucznik).
+ * R-WEB-GRAFIKA-BRAZ-20261230-G2: przebudowa w stylu avatara Roblox (wzorzec:
+ * łucznicy epoki kamienia z F1041) — bryły z kamien-ksztalty-g3.ts (tylko
+ * import, plik wspólny bez zmian).
  * ---------------------------------------------------------------------------
  * Drop-in:
  *   buildNubianArcherOpus5(ownerColor) : THREE.Group
  *   (wpięcie: units.ts — dispatch 'lucznik nubijski' / 'nubian archer')
  *
- * Konwencje serii (jak kamien-lucznicy-opus5.ts / jednostki-p3-dystans.ts):
- *   - figurka PRZODEM do +Z, stopy na y = 0 grupy,
- *   - układ prawoskrętny: przód = +Z, góra = +Y => LEWA ręka = +X, PRAWA = -X,
- *   - group.userData['mats'] / ['perTokenGeos'] jak w całej serii,
- *   - geometrie wspólne = singletony modułu (perTokenGeos puste),
- *   - wyłącznie MeshStandardMaterial,
- *   - POZA PEŁNEGO NACIĄGU i punkty kotwiczne GRIP/NOCK IDENTYCZNE z
- *     kamien-lucznicy-opus5.ts / jednostki-p3-dystans.ts => cała rodzina
- *     łuczników w grze stoi w tej samej pozie (spójność czytania jednostek),
- *   - BROŃ NA OSI DŁONI (nic nie lewituje), kończyny domykane przez IK,
- *   - anatomia (proporcje torsu/kończyn) identyczna z rodziną KL_.../PD_... —
- *     figurki wymienne 1:1 na mapie.
+ * Konwencje: PRZODEM do +Z, stopy na y = 0, lewa ręka = +X, korzeń w skali 1,
+ * kolor w wierzchołkach (żeton = 4 meshe scalone w builderze), geometrie w
+ * cache modułu (perTokenGeos puste). Poza pełnego naciągu i punkty GRIP/NOCK
+ * jak u łuczników z epoki kamienia (spójność rodziny łuczników).
  *
- * KOLOR GRACZA (slot tintu — jak w Łuczniku egipskim/sumeryjskim): pas na
- * biodrach (nad przepaską) + lotki strzał (na cięciwie i w kołczanie).
+ * KOLOR GRACZA: szarfa na biodrach z końcami + lotki strzał (na cięciwie
+ * i w kołczanie).
  *
  * ===========================================================================
  * ZGODNOŚĆ HISTORYCZNA — DECYZJE I UZASADNIENIA
  * ===========================================================================
- * Ramy: Nubia/Kusz (egipska nazwa krainy „Ta-Seti" = „Kraina Łuku") była
- * w starożytności synonimem łucznictwa — nubijscy łucznicy służyli jako
- * najemnicy i pomocnicy w armii egipskiej od Starego Państwa po Nowe
- * Państwo. Klasyczne źródło ikonograficzne: drewniany model „40 łuczników
- * nubijskich" z grobowca Mesehtiego w Asjut (Średnie Państwo, Muzeum
- * Egipskie w Kairze) — figurki o ciemnej karnacji, w przepaskach biodrowych,
- * z łukami WYRAŹNIE WYŻSZYMI OD SYLWETKI łucznika.
+ * Ramy: Nubia/Kusz („Ta-Seti" = „Kraina Łuku"); wzorzec ikonograficzny —
+ * model „40 łuczników nubijskich" z grobowca Mesehtiego w Asjut (Średnie
+ * Państwo): ciemna karnacja, przepaski biodrowe, łuki wyższe od sylwetki.
  *
- * N1. ŁUK DŁUGI, PROSTY (self bow, jednolity kawałek twardego drewna) —
- *     WYRAŹNIE DŁUŻSZY niż egipski łuk dwuwypukły/kompozytowy. To CECHA
- *     ROZPOZNAWCZA tej jednostki: model z Asjut pokazuje łuki nubijskie
- *     sięgające od stóp po ponad głowę łucznika. Profil ramion PROSTY,
- *     płynnie zwężający się ku końcówkom — BEZ bulwiastego "podwójnie
- *     wypukłego" wygięcia egipskiego łuku rogowego (to byłby anachronizm
- *     wobec charakteru self-bow). Połowa rozpiętości ramienia = 0.42*HEX_R
- *     (Łucznik egipski: 0.292*HEX_R, Sumeryjski: 0.238*HEX_R) — górna
- *     końcówka sięga 0.86*HEX_R (wyraźnie ponad czubek głowy przy 0.60*HEX_R),
- *     dolna niemal do ziemi (0.02*HEX_R) — czytelne z dystansu kamery 52°.
- * N2. GROT BRĄZOWY — jedyny metal w modelu (świadomie, jak w instrukcji
- *     właściciela). Epoka Brązu pozwala na brązowe okucie strzał (drzewce
- *     i reszta uzbrojenia — bez zmian, drewno/skóra/ścięgno). Prosty
- *     listkowy grot brązowy, mniejszy i smuklejszy niż egipskie okucia
- *     ceremonialne — pomocniczy żołnierz, nie gwardzista.
- * N3. KARNACJA WYRAŹNIE CIEMNIEJSZA niż wszystkie istniejące modele w grze
- *     (sprawdzone: Łucznik egipski 0xb9743c, Zulu/Impi — najciemniejsza
- *     dotąd karnacja w grze — 0xb06030). Nubijczyk: 0x5c3620 (cień 0x3d2314)
- *     — zauważalnie ciemniejszy odcień, zgodny z konwencją egipskich
- *     malowideł przedstawiających Nubijczyków (czarno-brązowa karnacja,
- *     kontrastowana z czerwonobrązową Egipcjan i żółtawą Azjatów/Libijczyków
- *     na tzw. „tablicach czterech ras").
- * N4. PRZEPASKA BIODROWA ZE SKÓRY — prosty zawój skórzany z frędzlami przy
- *     dolnej krawędzi (rzemienne paski), spięty węzłem z boku. BEZ metalu,
- *     BEZ zbroi, BEZ fałdowania lnianego (to odróżnia od egipskiego shendytu
- *     — tu surowa wyprawiona skóra, nie tkany len). Kolor jasnego brązu
- *     (0x8a6a42) — wyraźny kontrast z bardzo ciemną karnacją, czytelny jako
- *     osobny element stroju z dystansu.
- * N5. PIÓRO STRUSIA W SKÓRZANEJ OPASCE NA GŁOWIE — pojedyncze pióro
- *     wyprostowane ku górze (nie przechylone jak egipskie dwa pióra opadłe
- *     do tyłu) — inny kąt = inny „podpis" sylwetki głowy. Opaska SKÓRZANA
- *     (nie lniana jak u Egipcjanina), krótkie, gęsto skręcone włosy pod
- *     opaską (bez brody — młody żołnierz pomocniczy, bez oznak rangi).
- * N6. KOŁCZAN SKÓRZANY NA PLECACH — rzemień na pierś (jak u Egipcjanina/
- *     Sumeryjczyka), ale skóra WYPRAWIONA CIEMNIEJ (0x6b4a28) niż jasny len
- *     egipski — zestaw materiałów całej sylwetki jest jednolicie skórzany/
- *     drewniany, bez tkaniny.
- * N7. OCHRANIACZ NA PRZEDRAMIENIU (bracer) na LEWYM (łukowym) ramieniu —
- *     wymóg funkcjonalny (cięciwa przy zwolnieniu uderza w przedramię bez
- *     bracera) i wymóg właściciela. Skórzany, ciemny.
- * N8. MAŁA TARCZA ZE SKÓRY WOŁOWEJ — spięta rzemieniem na plecach, NIE
- *     trzymana (obie dłonie zajęte łukiem) — drugorzędny detal historyczny
- *     (egipscy najemnicy nubijscy bywali wyposażani w lekkie tarcze), mały
- *     rozmiar (0.075*HEX_R promień), umieszczona nisko z tyłu żeby NIE
- *     zaburzać sylwetki łuku — zgodnie z priorytetem właściciela.
- * N9. BOSE STOPY, brak sandałów — pomocniczy żołnierz w marszu (jak reszta
- *     rodziny łuczników epoki Kamienia/Brązu w tej serii).
- * N10. CZEGO ŚWIADOMIE NIE MA: żadnego metalu poza grotem strzały, żadnego
- *     nemes/ureusza (atrybuty władzy egipskiej), żadnych oznaczeń rangi,
- *     żadnej zbroi. To szeregowy łucznik pomocniczy Ta-Seti.
- *
- * -- ROZRÓŻNIALNOŚĆ wobec Łucznika egipskiego (obaj Egipt, ale różne epoki
- *    i różne jednostki w grze — mają czytać się jako oddzielne sylwetki):
- *    ŁUCZNIK EGIPSKI (Kamień): jaśniejsza czerwonobrązowa karnacja, WYSOKI
- *    ale krótszy łuk dwuwypukły (bulwiasty profil), biała lniana przepaska
- *    shendyt w fałdy, DWA pióra przechylone do tyłu, kolorowy naszyjnik
- *    z paciorków, grot krzemienny POPRZECZNY (płaska płytka).
- *    ŁUCZNIK NUBIJSKI (Brąz): dużo CIEMNIEJSZA karnacja, łuk PROSTY i
- *    WYRAŹNIE DŁUŻSZY (sięga od ziemi po ponad głowę), skórzana (nie
- *    lniana) przepaska z frędzlami, JEDNO pióro wyprostowane w skórzanej
- *    opasce, kołczan + mała tarcza na plecach, grot BRĄZOWY listkowy.
- *
- * Budżet (policzony traversem grupy w skrypcie pomocniczym): patrz raport
- * końcowy zadania (liczba mesh / trójkątów / materiałów).
+ * N1. ŁUK DŁUGI, PROSTY (self bow) — od ziemi do ponad głowę, profil płynny,
+ *     bez „podwójnie wypukłego" wygięcia łuku egipskiego.
+ * N2. GROT BRĄZOWY — jedyny metal w modelu.
+ * N3. KARNACJA wyraźnie ciemniejsza niż u pozostałych modeli.
+ * N4. PRZEPASKA BIODROWA ZE SKÓRY z frędzlami i węzłem na boku (nie len).
+ * N5. JEDNO PIÓRO STRUSIA pionowo w skórzanej opasce; krótkie kręcone włosy,
+ *     bez brody.
+ * N6. KOŁCZAN SKÓRZANY na plecach, rzemień przez pierś.
+ * N7. KARWASZ na lewym (łukowym) przedramieniu.
+ * N8. MAŁA TARCZA ze skóry bydlęcej przewieszona nisko na plecach.
+ * N9. BOSE STOPY.
+ * N10. BEZ innego metalu, zbroi, nemesu i oznak rangi.
  */
 
 import * as THREE from 'three';
-import { HEX_R } from './hexutil';
+import {
+  G3Model, ShapeCache, OWNER, OWNER_DK, arm, ell, elbowIK, face, fist, leg, loft, onTorso, plate, rbox,
+  shavedDome, sweep, torso, torus, vec, type P3, type Tint, type Torso,
+} from './kamien-ksztalty-g3';
 
-type MatFactory = (color: number, metalness?: number, roughness?: number,
-                   transparent?: boolean, opacity?: number) => THREE.MeshStandardMaterial;
-
-function makeMats(): { mats: THREE.Material[]; mat: MatFactory } {
-  const mats: THREE.Material[] = [];
-  const mat: MatFactory = (color, metalness = 0.1, roughness = 0.7, transparent = false, opacity = 1.0) => {
-    const m = new THREE.MeshStandardMaterial({ color, metalness, roughness, transparent, opacity });
-    mats.push(m);
-    return m;
-  };
-  return { mats, mat };
-}
+const CACHE = new ShapeCache();
 
 // ── paleta ─────────────────────────────────────────────────────────────────
-// Karnacja: WYRAŹNIE ciemniejsza niż Łucznik egipski (0xb9743c) i niż
-// najciemniejsza dotychczasowa karnacja w grze (Zulu/Impi 0xb06030).
-const NB_SKIN        = 0x5c3620;
-const NB_SKIN_DK      = 0x3d2314;   // cień żuchwy / dłonie / stopy
+const NB_SKIN        = 0x74462a;   // bardzo ciemna karnacja (N3)
+const NB_SKIN_DK     = 0x4c2b19;
+const NB_HIDE        = 0xb48c58;   // skórzana przepaska
+const NB_HIDE_DK     = 0x7c5c36;
+const NB_FRINGE      = 0x5a3f24;
+const NB_LEATHER     = 0x7a532c;   // kołczan / karwasz / rzemienie
+const NB_LEATHER_DK  = 0x4a331b;
+const NB_HEADBAND    = 0x5a3a1c;
+const NB_HAIR        = 0x1c120b;
+const NB_HAIR_LT     = 0x35231a;
+const NB_WOOD_BOW    = 0x7a5229;
+const NB_WOOD_LT     = 0xab7a42;
+const NB_WOOD_SHAFT  = 0xb08a55;
+const NB_STRING      = 0xf0e8d2;
+const NB_SINEW       = 0xd8cba8;
+const NB_BONE        = 0xeae0c8;
+const NB_FEATHER     = 0xf0ead8;
+const NB_FEATHER_DK  = 0x7c6a52;
+const NB_SHIELD      = 0x8a3a26;
+const NB_SHIELD_DK   = 0x5a2416;
+const NB_SHIELD_SPOT = 0xd8c4a0;
+const NB_BRONZE      = 0xd0953f;   // JEDYNY metal — grot strzały (N2)
 
-const NB_HIDE         = 0x8a6a42;   // skóra przepaski biodrowej (jasny brąz)
-const NB_HIDE_DK      = 0x6a4f2e;   // fałd/cień przepaski
-const NB_FRINGE       = 0x5a3f24;   // frędzle rzemienne u dołu przepaski
+// ── wymiary sylwetki (j.a.) ────────────────────────────────────────────────
+const HEAD_Y = 1.72;
+const TORSO_YAW = -0.32;
+const HEAD_YAW = 0.5;
+const AIM = new THREE.Vector3(0.9, 0, 0.436).normalize();
+const NOCK: P3 = [-0.1, 1.25, 0.37];
+const GRIP: P3 = [0.69, 1.16, 0.55];
 
-const NB_LEATHER      = 0x6b4a28;   // kołczan / bracer / rzemienie
-const NB_LEATHER_DK   = 0x4a331b;
-const NB_HEADBAND     = 0x4a331b;   // skórzana opaska na czole
+const TORSO_NB: Torso = [[0.8, 0.232, 0.15], [0.94, 0.234, 0.153], [1.1, 0.272, 0.168], [1.25, 0.31, 0.176], [1.34, 0.298, 0.166], [1.385, 0.248, 0.138]];
 
-const NB_WOOD_BOW     = 0x6f4e2c;   // twarde drewno self-bow (ciemniejsze niż egipskie)
-const NB_WOOD_SHAFT   = 0x9c7748;   // drzewce strzał (jaśniejsze — czytelne)
-const NB_STRING        = 0xe8e0cc;
-const NB_SINEW         = 0xd8cba8;  // oplot ścięgnem
-
-const NB_BRONZE        = 0xcf9234;  // JEDYNY metal — grot strzały (epoka Brązu)
-const NB_BRONZE_LT      = 0xdaa84e;
-
-const NB_HAIR          = 0x150d07;  // krótkie, gęsto skręcone włosy
-const NB_FEATHER        = 0xeae3d2; // pióro strusia
-const NB_FEATHER_DK     = 0x8c7c64;
-
-const NB_SHIELD         = 0x8a3a26; // skóra wołowa tarczy (czerwonawa wyprawa)
-const NB_SHIELD_DK       = 0x5a2416;
-
-const NB_EYE            = 0x14100c;
-const NB_BEAD           = 0xdccfa6;  // koralik z kości/muszli (naszyjnik — skromny, bez metalu)
-
-// ── wymiary sylwetki: TE SAME co rodzina KL_*/PD_* (spójność z resztą serii) ─
-const NB_HIP_Y     = 0.208 * HEX_R;
-const NB_TORSO_W   = 0.180 * HEX_R;
-const NB_TORSO_H   = 0.205 * HEX_R;
-const NB_TORSO_D   = 0.100 * HEX_R;
-const NB_TORSO_BOT = 0.240 * HEX_R;
-const NB_TORSO_CTR = NB_TORSO_BOT + NB_TORSO_H * 0.5;
-const NB_TORSO_TOP = NB_TORSO_BOT + NB_TORSO_H;
-const NB_NECK_H    = 0.028 * HEX_R;
-const NB_HEAD_S    = 0.128 * HEX_R;
-const NB_HEAD_CTR  = NB_TORSO_TOP + NB_NECK_H + NB_HEAD_S * 0.5;
-const NB_HEAD_TOP  = NB_TORSO_TOP + NB_NECK_H + NB_HEAD_S;
-const NB_SHLD_X    = NB_TORSO_W * 0.5 + 0.030 * HEX_R;
-const NB_SHLD_Y    = NB_TORSO_TOP - 0.024 * HEX_R;
-const NB_HIP_X     = 0.052 * HEX_R;
-
-const NB_THIGH_L   = 0.104 * HEX_R;
-const NB_SHIN_L    = 0.096 * HEX_R;
-const NB_UPARM_L   = 0.100 * HEX_R;
-const NB_FOREARM_L = 0.092 * HEX_R;
-
-// ── geometrie-singletony (lazy) ────────────────────────────────────────────
-let gNBTorso:    THREE.BoxGeometry | null = null;
-let gNBChest:    THREE.BoxGeometry | null = null;
-let gNBNeck:     THREE.BoxGeometry | null = null;
-let gNBHead:     THREE.BoxGeometry | null = null;
-let gNBJaw:      THREE.BoxGeometry | null = null;
-let gNBNose:     THREE.BoxGeometry | null = null;
-let gNBEar:      THREE.BoxGeometry | null = null;
-let gNBEye:      THREE.BoxGeometry | null = null;
-let gNBThigh:    THREE.BoxGeometry | null = null;
-let gNBShin:     THREE.BoxGeometry | null = null;
-let gNBSole:     THREE.BoxGeometry | null = null;
-let gNBToes:     THREE.BoxGeometry | null = null;
-let gNBUpArm:    THREE.BoxGeometry | null = null;
-let gNBForearm:  THREE.BoxGeometry | null = null;
-let gNBFist:     THREE.BoxGeometry | null = null;
-let gNBUnit:     THREE.BoxGeometry | null = null;
-// stroj
-let gNBHideWrap: THREE.BoxGeometry | null = null;
-let gNBHidePan:  THREE.BoxGeometry | null = null;
-let gNBFringe:   THREE.BoxGeometry | null = null;
-let gNBBelt:     THREE.BoxGeometry | null = null;
-let gNBKnot:     THREE.BoxGeometry | null = null;
-let gNBBracer:   THREE.BoxGeometry | null = null;
-let gNBHairCap:  THREE.BoxGeometry | null = null;
-let gNBHeadBand: THREE.BoxGeometry | null = null;
-let gNBFeather:  THREE.BoxGeometry | null = null;
-let gNBFeatTip:  THREE.BoxGeometry | null = null;
-let gNBFeatTuft: THREE.BoxGeometry | null = null;
-let gNBShinWrap: THREE.BoxGeometry | null = null;
-// łuk / strzały / kołczan
-let gNBGrip:     THREE.BoxGeometry | null = null;
-let gNBGripWrap: THREE.BoxGeometry | null = null;
-let gNBNock:     THREE.BoxGeometry | null = null;
-let gNBArrowTip: THREE.ConeGeometry | null = null;
-let gNBBinding:  THREE.BoxGeometry | null = null;
-let gNBFletch:   THREE.BoxGeometry | null = null;
-let gNBQuiver:   THREE.BoxGeometry | null = null;
-let gNBQRim:     THREE.BoxGeometry | null = null;
-let gNBQStrap:   THREE.BoxGeometry | null = null;
-let gNBQArrow:   THREE.BoxGeometry | null = null;
-// tarcza (opcjonalna, na plecach)
-let gNBShield:      THREE.CylinderGeometry | null = null;
-let gNBShieldRim:   THREE.CylinderGeometry | null = null;
-let gNBShieldStrap: THREE.BoxGeometry | null = null;
-// biżuteria / detale drugorzędne
-let gNBCord:     THREE.BoxGeometry | null = null;
-let gNBBead:     THREE.BoxGeometry | null = null;
-let gNBAnklet:   THREE.BoxGeometry | null = null;
-
-function getNBTorso():    THREE.BoxGeometry { return (gNBTorso    ||= new THREE.BoxGeometry(NB_TORSO_W, NB_TORSO_H, NB_TORSO_D)); }
-function getNBChest():    THREE.BoxGeometry { return (gNBChest    ||= new THREE.BoxGeometry(NB_TORSO_W * 1.05, 0.072 * HEX_R, NB_TORSO_D * 1.06)); }
-function getNBNeck():     THREE.BoxGeometry { return (gNBNeck     ||= new THREE.BoxGeometry(0.042 * HEX_R, NB_NECK_H * 1.6, 0.042 * HEX_R)); }
-function getNBHead():     THREE.BoxGeometry { return (gNBHead     ||= new THREE.BoxGeometry(NB_HEAD_S, NB_HEAD_S, NB_HEAD_S)); }
-function getNBJaw():      THREE.BoxGeometry { return (gNBJaw      ||= new THREE.BoxGeometry(0.086 * HEX_R, 0.034 * HEX_R, 0.038 * HEX_R)); }
-function getNBNose():     THREE.BoxGeometry { return (gNBNose     ||= new THREE.BoxGeometry(0.019 * HEX_R, 0.026 * HEX_R, 0.016 * HEX_R)); }
-function getNBEar():      THREE.BoxGeometry { return (gNBEar      ||= new THREE.BoxGeometry(0.010 * HEX_R, 0.032 * HEX_R, 0.022 * HEX_R)); }
-function getNBEye():      THREE.BoxGeometry { return (gNBEye      ||= new THREE.BoxGeometry(0.019 * HEX_R, 0.011 * HEX_R, 0.008 * HEX_R)); }
-function getNBThigh():    THREE.BoxGeometry { return (gNBThigh    ||= new THREE.BoxGeometry(0.056 * HEX_R, NB_THIGH_L, 0.060 * HEX_R)); }
-function getNBShin():     THREE.BoxGeometry { return (gNBShin     ||= new THREE.BoxGeometry(0.038 * HEX_R, NB_SHIN_L, 0.042 * HEX_R)); }
-function getNBSole():     THREE.BoxGeometry { return (gNBSole     ||= new THREE.BoxGeometry(0.044 * HEX_R, 0.018 * HEX_R, 0.062 * HEX_R)); }
-function getNBToes():     THREE.BoxGeometry { return (gNBToes     ||= new THREE.BoxGeometry(0.042 * HEX_R, 0.014 * HEX_R, 0.022 * HEX_R)); }
-function getNBUpArm():    THREE.BoxGeometry { return (gNBUpArm    ||= new THREE.BoxGeometry(0.054 * HEX_R, NB_UPARM_L, 0.054 * HEX_R)); }
-function getNBForearm():  THREE.BoxGeometry { return (gNBForearm  ||= new THREE.BoxGeometry(0.040 * HEX_R, NB_FOREARM_L, 0.040 * HEX_R)); }
-function getNBFist():     THREE.BoxGeometry { return (gNBFist     ||= new THREE.BoxGeometry(0.046 * HEX_R, 0.046 * HEX_R, 0.048 * HEX_R)); }
-function getNBUnit():     THREE.BoxGeometry { return (gNBUnit     ||= new THREE.BoxGeometry(1, 1, 1)); }
-function getNBHideWrap(): THREE.BoxGeometry { return (gNBHideWrap ||= new THREE.BoxGeometry(0.206 * HEX_R, 0.088 * HEX_R, 0.126 * HEX_R)); }
-function getNBHidePan():  THREE.BoxGeometry { return (gNBHidePan  ||= new THREE.BoxGeometry(0.084 * HEX_R, 0.070 * HEX_R, 0.014 * HEX_R)); }
-function getNBFringe():   THREE.BoxGeometry { return (gNBFringe   ||= new THREE.BoxGeometry(0.017 * HEX_R, 0.058 * HEX_R, 0.010 * HEX_R)); }
-function getNBBelt():     THREE.BoxGeometry { return (gNBBelt     ||= new THREE.BoxGeometry(0.198 * HEX_R, 0.024 * HEX_R, 0.122 * HEX_R)); }
-function getNBKnot():     THREE.BoxGeometry { return (gNBKnot     ||= new THREE.BoxGeometry(0.036 * HEX_R, 0.032 * HEX_R, 0.019 * HEX_R)); }
-function getNBBracer():   THREE.BoxGeometry { return (gNBBracer   ||= new THREE.BoxGeometry(0.050 * HEX_R, 0.046 * HEX_R, 0.050 * HEX_R)); }
-function getNBHairCap():  THREE.BoxGeometry { return (gNBHairCap  ||= new THREE.BoxGeometry(0.130 * HEX_R, 0.040 * HEX_R, 0.130 * HEX_R)); }
-function getNBHeadBand(): THREE.BoxGeometry { return (gNBHeadBand ||= new THREE.BoxGeometry(0.136 * HEX_R, 0.024 * HEX_R, 0.136 * HEX_R)); }
-function getNBFeather():  THREE.BoxGeometry { return (gNBFeather  ||= new THREE.BoxGeometry(0.020 * HEX_R, 0.100 * HEX_R, 0.010 * HEX_R)); }
-function getNBFeatTip():  THREE.BoxGeometry { return (gNBFeatTip  ||= new THREE.BoxGeometry(0.013 * HEX_R, 0.036 * HEX_R, 0.008 * HEX_R)); }
-function getNBFeatTuft(): THREE.BoxGeometry { return (gNBFeatTuft ||= new THREE.BoxGeometry(0.026 * HEX_R, 0.020 * HEX_R, 0.026 * HEX_R)); }
-function getNBShinWrap(): THREE.BoxGeometry { return (gNBShinWrap ||= new THREE.BoxGeometry(0.042 * HEX_R, 0.020 * HEX_R, 0.046 * HEX_R)); }
-function getNBGrip():     THREE.BoxGeometry { return (gNBGrip     ||= new THREE.BoxGeometry(0.024 * HEX_R, 0.076 * HEX_R, 0.026 * HEX_R)); }
-function getNBGripWrap(): THREE.BoxGeometry { return (gNBGripWrap ||= new THREE.BoxGeometry(0.029 * HEX_R, 0.040 * HEX_R, 0.031 * HEX_R)); }
-function getNBNock():     THREE.BoxGeometry { return (gNBNock     ||= new THREE.BoxGeometry(0.015 * HEX_R, 0.019 * HEX_R, 0.017 * HEX_R)); }
-function getNBArrowTip(): THREE.ConeGeometry{ return (gNBArrowTip ||= new THREE.ConeGeometry(0.012 * HEX_R, 0.044 * HEX_R, 4)); }
-function getNBBinding():  THREE.BoxGeometry { return (gNBBinding  ||= new THREE.BoxGeometry(0.016 * HEX_R, 0.016 * HEX_R, 0.016 * HEX_R)); }
-function getNBFletch():   THREE.BoxGeometry { return (gNBFletch   ||= new THREE.BoxGeometry(0.006 * HEX_R, 0.048 * HEX_R, 0.024 * HEX_R)); }
-function getNBQuiver():   THREE.BoxGeometry { return (gNBQuiver   ||= new THREE.BoxGeometry(0.048 * HEX_R, 0.156 * HEX_R, 0.048 * HEX_R)); }
-function getNBQRim():     THREE.BoxGeometry { return (gNBQRim     ||= new THREE.BoxGeometry(0.056 * HEX_R, 0.018 * HEX_R, 0.056 * HEX_R)); }
-function getNBQStrap():   THREE.BoxGeometry { return (gNBQStrap   ||= new THREE.BoxGeometry(0.026 * HEX_R, 0.230 * HEX_R, 0.010 * HEX_R)); }
-function getNBQArrow():   THREE.BoxGeometry { return (gNBQArrow   ||= new THREE.BoxGeometry(0.009 * HEX_R, 0.090 * HEX_R, 0.009 * HEX_R)); }
-function getNBShield():     THREE.CylinderGeometry { return (gNBShield     ||= new THREE.CylinderGeometry(0.076 * HEX_R, 0.076 * HEX_R, 0.014 * HEX_R, 10, 1)); }
-function getNBShieldRim():  THREE.CylinderGeometry { return (gNBShieldRim  ||= new THREE.CylinderGeometry(0.020 * HEX_R, 0.020 * HEX_R, 0.020 * HEX_R, 8, 1)); }
-function getNBShieldStrap():THREE.BoxGeometry      { return (gNBShieldStrap||= new THREE.BoxGeometry(0.020 * HEX_R, 0.170 * HEX_R, 0.009 * HEX_R)); }
-function getNBCord():     THREE.BoxGeometry { return (gNBCord     ||= new THREE.BoxGeometry(0.150 * HEX_R, 0.010 * HEX_R, 0.092 * HEX_R)); }
-function getNBBead():     THREE.BoxGeometry { return (gNBBead     ||= new THREE.BoxGeometry(0.016 * HEX_R, 0.016 * HEX_R, 0.012 * HEX_R)); }
-function getNBAnklet():   THREE.BoxGeometry { return (gNBAnklet   ||= new THREE.BoxGeometry(0.040 * HEX_R, 0.011 * HEX_R, 0.044 * HEX_R)); }
-
-// ---------------------------------------------------------------------------
-// Kinematyka — konwencja identyczna z kamien-lucznicy-opus5.ts / hastati:
-// theta liczone od pionu w dół, +theta = ku przodowi (+Z).
-// ---------------------------------------------------------------------------
-const NB_Y_UP = new THREE.Vector3(0, 1, 0);
-
-function nbDirDown(theta: number): THREE.Vector3 {
-  return new THREE.Vector3(0, -Math.cos(theta), Math.sin(theta));
-}
-
-function nbSeg(
-  group: THREE.Group, geo: THREE.BufferGeometry, mtl: THREE.MeshStandardMaterial,
-  P: THREE.Vector3, theta: number, len: number,
-): THREE.Vector3 {
-  const dir = nbDirDown(theta);
-  const mesh = new THREE.Mesh(geo, mtl);
-  mesh.rotation.x = Math.PI - theta;
-  mesh.position.copy(P.clone().addScaledVector(dir, len * 0.5));
-  group.add(mesh);
-  return P.clone().addScaledVector(dir, len);
-}
-
-/** Segment stałej geometrii od A wzdłuż kierunku jednostkowego D. */
-function nbSegDir(
-  group: THREE.Group, geo: THREE.BufferGeometry, mtl: THREE.MeshStandardMaterial,
-  A: THREE.Vector3, D: THREE.Vector3, len: number,
-): THREE.Vector3 {
-  const mesh = new THREE.Mesh(geo, mtl);
-  if (D.y < -0.9999) mesh.rotation.x = Math.PI;
-  else mesh.quaternion.setFromUnitVectors(NB_Y_UP, D);
-  mesh.position.copy(A.clone().addScaledVector(D, len * 0.5));
-  group.add(mesh);
-  return A.clone().addScaledVector(D, len);
-}
-
-/** Jednostkowy box rozciągnięty między A i B (cięciwa, strzała, ramię łuku). */
-function nbStretch(
-  parent: THREE.Object3D, mtl: THREE.MeshStandardMaterial,
-  A: THREE.Vector3, B: THREE.Vector3, w: number, d?: number,
-): THREE.Mesh {
-  const v = B.clone().sub(A);
-  const len = v.length();
-  const D = v.clone().normalize();
-  const mesh = new THREE.Mesh(getNBUnit(), mtl);
-  mesh.scale.set(w, len, d ?? w);
-  if (D.y < -0.9999) mesh.rotation.x = Math.PI;
-  else mesh.quaternion.setFromUnitVectors(NB_Y_UP, D);
-  mesh.position.copy(A.clone().addScaledVector(D, len * 0.5));
-  parent.add(mesh);
-  return mesh;
-}
-
-/** Noga: udo + goleń + BOSA stopa (podeszwa + palce) płasko na y = 0. */
-function nbBuildLeg(
-  group: THREE.Group, sx: number, thU: number, thL: number,
-  mSkin: THREE.MeshStandardMaterial, mSkinDk: THREE.MeshStandardMaterial,
-  hipY: number,
-): { ankle: THREE.Vector3; footZ: number } {
-  let P = new THREE.Vector3(sx, hipY, 0);
-  P = nbSeg(group, getNBThigh(), mSkin, P, thU, NB_THIGH_L);
-  P.z -= 0.004 * HEX_R;  P.y += 0.008 * HEX_R;
-  P = nbSeg(group, getNBShin(), mSkin, P, thL, NB_SHIN_L);
-  const footZ = P.z + 0.012 * HEX_R;
-  const sole = new THREE.Mesh(getNBSole(), mSkin);
-  sole.position.set(sx, 0.009 * HEX_R, footZ);
-  group.add(sole);
-  const toes = new THREE.Mesh(getNBToes(), mSkinDk);
-  toes.position.set(sx, 0.007 * HEX_R, footZ + 0.038 * HEX_R);
-  group.add(toes);
-  return { ankle: P, footZ };
-}
-
-/**
- * RAMIĘ PRZEZ IK: bark S -> cel dłoni T, biegun łokcia `pole`.
- * Zwraca pozycję dłoni i oś przedramienia — broń/naramiennik idą NA TEJ OSI.
- */
-function nbArmIK(
-  group: THREE.Group, S: THREE.Vector3, T: THREE.Vector3, pole: THREE.Vector3,
-  mUp: THREE.MeshStandardMaterial, mFore: THREE.MeshStandardMaterial,
-  mFist: THREE.MeshStandardMaterial | null,
-): { hand: THREE.Vector3; axis: THREE.Vector3; elbow: THREE.Vector3 } {
-  const L1 = NB_UPARM_L, L2 = NB_FOREARM_L;
-  const dv = T.clone().sub(S);
-  const dist = Math.min(dv.length(), (L1 + L2) * 0.999);
-  const dn = dv.clone().normalize();
-  const a = (dist * dist + L1 * L1 - L2 * L2) / (2 * dist);
-  const h = Math.sqrt(Math.max(L1 * L1 - a * a, 0));
-  const C = S.clone().addScaledVector(dn, a);
-  const pp = pole.clone().sub(dn.clone().multiplyScalar(pole.dot(dn)));
-  if (pp.lengthSq() < 1e-8) pp.set(0, -1, 0);
-  pp.normalize();
-  const E = C.clone().addScaledVector(pp, h);
-  const dU = E.clone().sub(S).normalize();
-  nbSegDir(group, getNBUpArm(), mUp, S, dU, L1);
-  const elbow = S.clone().addScaledVector(dU, L1);
-  const axis = T.clone().sub(elbow).normalize();
-  const hand = nbSegDir(group, getNBForearm(), mFore, elbow, axis, L2);
-  if (mFist !== null) {
-    const fist = new THREE.Mesh(getNBFist(), mFist);
-    if (axis.y < -0.9999) fist.rotation.x = Math.PI;
-    else fist.quaternion.setFromUnitVectors(NB_Y_UP, axis);
-    fist.position.copy(hand.clone().addScaledVector(axis, 0.012 * HEX_R));
-    group.add(fist);
-  }
-  return { hand, axis, elbow };
-}
-
-/** Tors + klatka + szyja + głowa + żuchwa + nos + uszy. */
-function nbBuildCore(
-  group: THREE.Group,
-  mTorso: THREE.MeshStandardMaterial, mSkin: THREE.MeshStandardMaterial,
-  mSkinDk: THREE.MeshStandardMaterial,
-): void {
-  const torso = new THREE.Mesh(getNBTorso(), mTorso);
-  torso.position.set(0, NB_TORSO_CTR, 0);
-  group.add(torso);
-  const chest = new THREE.Mesh(getNBChest(), mTorso);
-  chest.position.set(0, NB_TORSO_TOP - 0.038 * HEX_R, 0);
-  group.add(chest);
-  const neck = new THREE.Mesh(getNBNeck(), mSkin);
-  neck.position.set(0, NB_TORSO_TOP + NB_NECK_H * 0.5, 0);
-  group.add(neck);
-  const head = new THREE.Mesh(getNBHead(), mSkin);
-  head.position.set(0, NB_HEAD_CTR, 0);
-  group.add(head);
-  const jaw = new THREE.Mesh(getNBJaw(), mSkinDk);
-  jaw.position.set(0, NB_HEAD_CTR - NB_HEAD_S * 0.38, 0.010 * HEX_R);
-  group.add(jaw);
-  const nose = new THREE.Mesh(getNBNose(), mSkin);
-  nose.position.set(0, NB_HEAD_CTR - 0.004 * HEX_R, NB_HEAD_S * 0.5 + 0.006 * HEX_R);
-  group.add(nose);
-  for (const sx of [-1, 1]) {
-    const ear = new THREE.Mesh(getNBEar(), mSkinDk);
-    ear.position.set(sx * (NB_HEAD_S * 0.5 + 0.004 * HEX_R), NB_HEAD_CTR - 0.006 * HEX_R, 0);
-    group.add(ear);
-  }
-}
-
-// ---------------------------------------------------------------------------
-// POZA PEŁNEGO NACIĄGU — kotwice IDENTYCZNE z kamien-lucznicy-opus5.ts /
-// jednostki-p3-dystans.ts, żeby CAŁA rodzina łuczników w grze stała tak samo:
-//   GRIP — lewa (+X) dłoń na rękojeści łuku,
-//   NOCK — prawa (-X) dłoń z nasadą strzały cofnięta za prawy policzek.
-// ---------------------------------------------------------------------------
-const NB_GRIP = new THREE.Vector3(0.088 * HEX_R, 0.442 * HEX_R, 0.185 * HEX_R);
-const NB_NOCK = new THREE.Vector3(-0.052 * HEX_R, 0.458 * HEX_R, -0.020 * HEX_R);
-
-/**
- * ŁUK DŁUGI PROSTY (self bow) z profilu (połowa, lokalnie y = wzdłuż ramion,
- * z = ku celowi). Profil PŁYNNIE ZWĘŻAJĄCY SIĘ, bez bulwiastego wygięcia
- * egipskiego łuku rogowego — cecha "self bow". Połowa rozpiętości = 0.42*HEX_R
- * (Łucznik egipski: 0.292*HEX_R) => górna końcówka ponad głową, dolna niemal
- * przy ziemi — WYRAŹNIE DŁUŻSZY łuk, czytelny z dystansu kamery.
- */
-function nbAddBowLimbs(
-  group: THREE.Group,
-  mBow: THREE.MeshStandardMaterial, mWrap: THREE.MeshStandardMaterial,
-): { tipTop: THREE.Vector3; tipBot: THREE.Vector3 } {
-  const PROFILE: [number, number][] = [
-    [0.040,  0.006],
-    [0.150,  0.014],
-    [0.260,  0.018],
-    [0.350,  0.014],
-    [0.420, -0.010],
-  ];
-  const W = [0.017, 0.015, 0.013, 0.011];
-
-  const dirA = NB_GRIP.clone().sub(NB_NOCK).normalize();
-  const yaw = Math.atan2(dirA.x, dirA.z);
-
-  const bow = new THREE.Group();
-  bow.position.copy(NB_GRIP);
-  bow.rotation.y = yaw;
-
-  const grip = new THREE.Mesh(getNBGrip(), mBow);
-  bow.add(grip);
-  const wrap = new THREE.Mesh(getNBGripWrap(), mWrap);
-  bow.add(wrap);
-
-  for (const sg of [1, -1]) {
-    for (let i = 0; i < PROFILE.length - 1; i++) {
-      const p = PROFILE[i]!, q = PROFILE[i + 1]!;
-      const A = new THREE.Vector3(0, sg * p[0] * HEX_R, p[1] * HEX_R);
-      const B = new THREE.Vector3(0, sg * q[0] * HEX_R, q[1] * HEX_R);
-      nbStretch(bow, mBow, A, B, W[i]! * HEX_R, (W[i]! + 0.003) * HEX_R);
-    }
-    const last = PROFILE[PROFILE.length - 1]!;
-    const nock = new THREE.Mesh(getNBNock(), mBow);
-    nock.position.set(0, sg * last[0] * HEX_R, last[1] * HEX_R);
-    bow.add(nock);
-  }
-  group.add(bow);
-
-  const last = PROFILE[PROFILE.length - 1]!;
-  const rotY = new THREE.Matrix4().makeRotationY(yaw);
-  const tipTop = new THREE.Vector3(0,  last[0] * HEX_R, last[1] * HEX_R).applyMatrix4(rotY).add(NB_GRIP);
-  const tipBot = new THREE.Vector3(0, -last[0] * HEX_R, last[1] * HEX_R).applyMatrix4(rotY).add(NB_GRIP);
-  return { tipTop, tipBot };
-}
-
-/** Cięciwa naciągnięta w V (od obu końcówek łuczyska do nasady w NOCK). */
-function nbAddString(
-  group: THREE.Group, tipTop: THREE.Vector3, tipBot: THREE.Vector3,
-  mString: THREE.MeshStandardMaterial,
-): void {
-  nbStretch(group, mString, tipTop, NB_NOCK, 0.007 * HEX_R);
-  nbStretch(group, mString, tipBot, NB_NOCK, 0.007 * HEX_R);
-}
-
-/** Strzała na osi naciągu: nasada w NOCK, drzewce przez rękojeść, grot BRĄZOWY. */
-function nbAddArrow(
-  group: THREE.Group,
-  mShaft: THREE.MeshStandardMaterial, mBronze: THREE.MeshStandardMaterial,
-  mBronzeLt: THREE.MeshStandardMaterial,
-  mSinew: THREE.MeshStandardMaterial, mFletch: THREE.MeshStandardMaterial,
-): void {
-  const dirA = NB_GRIP.clone().sub(NB_NOCK).normalize();
-  const shaftEnd = NB_GRIP.clone().addScaledVector(dirA, 0.058 * HEX_R);
-  nbStretch(group, mShaft, NB_NOCK, shaftEnd, 0.011 * HEX_R);
-
-  const bind = new THREE.Mesh(getNBBinding(), mSinew);
-  bind.quaternion.setFromUnitVectors(NB_Y_UP, dirA);
-  bind.position.copy(shaftEnd.clone().addScaledVector(dirA, 0.004 * HEX_R));
-  group.add(bind);
-
-  const tip = new THREE.Mesh(getNBArrowTip(), mBronze);
-  tip.quaternion.setFromUnitVectors(NB_Y_UP, dirA);
-  tip.position.copy(shaftEnd.clone().addScaledVector(dirA, 0.024 * HEX_R));
-  group.add(tip);
-  // cienki polysk krawedzi grotu (jasniejszy brąz) — jedyne miejsce w calym
-  // modelu, gdzie metal daje odblysk; reszta uzbrojenia zostaje matowa
-  const edge = new THREE.Mesh(getNBBinding(), mBronzeLt);
-  edge.scale.set(0.55, 1.6, 0.28);
-  edge.quaternion.setFromUnitVectors(NB_Y_UP, dirA);
-  edge.position.copy(shaftEnd.clone().addScaledVector(dirA, 0.034 * HEX_R));
-  group.add(edge);
-
-  for (const rz of [0, Math.PI / 2]) {
-    const fl = new THREE.Mesh(getNBFletch(), mFletch);
-    fl.quaternion.setFromUnitVectors(NB_Y_UP, dirA);
-    fl.rotateY(rz);
-    fl.position.copy(NB_NOCK.clone().addScaledVector(dirA, 0.030 * HEX_R));
-    group.add(fl);
-  }
-}
-
-/** Kołczan na plecach (skóra) + rzemień przez pierś + 3 strzały z lotkami. */
-function nbAddQuiver(
-  group: THREE.Group, mLeath: THREE.MeshStandardMaterial,
-  mLeathDk: THREE.MeshStandardMaterial, mShaft: THREE.MeshStandardMaterial,
-  mFletchOwner: THREE.MeshStandardMaterial,
-): void {
-  const QX = -0.056 * HEX_R;
-  const QZ = -(NB_TORSO_D * 0.5 + 0.032 * HEX_R);
-  const q = new THREE.Mesh(getNBQuiver(), mLeath);
-  q.rotation.x = -0.24;
-  q.rotation.z = 0.22;
-  q.position.set(QX, NB_TORSO_CTR + 0.050 * HEX_R, QZ);
-  group.add(q);
-  const rim = new THREE.Mesh(getNBQRim(), mLeathDk);
-  rim.rotation.x = -0.24;
-  rim.rotation.z = 0.22;
-  rim.position.set(QX - 0.018 * HEX_R, NB_TORSO_CTR + 0.126 * HEX_R, QZ - 0.020 * HEX_R);
-  group.add(rim);
-  const strapB = new THREE.Mesh(getNBQStrap(), mLeathDk);
-  strapB.rotation.set(0.10, 0, -0.62);
-  strapB.position.set(-0.012 * HEX_R, NB_TORSO_CTR + 0.010 * HEX_R, -(NB_TORSO_D * 0.5 + 0.008 * HEX_R));
-  group.add(strapB);
-  const strapF = new THREE.Mesh(getNBQStrap(), mLeath);
-  strapF.rotation.set(-0.10, 0, 0.60);
-  strapF.position.set(-0.010 * HEX_R, NB_TORSO_CTR + 0.008 * HEX_R, NB_TORSO_D * 0.5 + 0.006 * HEX_R);
-  group.add(strapF);
-  for (const [dx, dy] of ([[-0.022, 0.0], [0.002, 0.012], [0.020, -0.006]] as [number, number][])) {
-    const sh = new THREE.Mesh(getNBQArrow(), mShaft);
-    sh.rotation.x = -0.24; sh.rotation.z = 0.22;
-    sh.position.set(QX + dx * HEX_R, NB_TORSO_CTR + (0.140 + dy) * HEX_R, QZ - 0.020 * HEX_R);
-    group.add(sh);
-    const f = new THREE.Mesh(getNBFletch(), mFletchOwner);
-    f.rotation.x = -0.24; f.rotation.z = 0.22;
-    f.scale.set(1.0, 0.66, 0.66);
-    f.position.set(QX + (dx - 0.012) * HEX_R, NB_TORSO_CTR + (0.180 + dy) * HEX_R, QZ - 0.030 * HEX_R);
-    group.add(f);
-  }
-}
-
-/** Mała tarcza ze skóry wołowej — spięta rzemieniem NISKO na plecach (nie
- * trzymana, obie dłonie zajęte łukiem), żeby nie zaburzać sylwetki łuku. */
-function nbAddBackShield(
-  group: THREE.Group, mShield: THREE.MeshStandardMaterial,
-  mShieldDk: THREE.MeshStandardMaterial, mStrap: THREE.MeshStandardMaterial,
-): void {
-  const SX = 0.052 * HEX_R;
-  const SZ = -(NB_TORSO_D * 0.5 + 0.020 * HEX_R);
-  const SY = NB_TORSO_BOT + 0.058 * HEX_R;
-  const face = new THREE.Mesh(getNBShield(), mShield);
-  face.rotation.x = Math.PI / 2 - 0.30;
-  face.rotation.z = 0.10;
-  face.position.set(SX, SY, SZ);
-  group.add(face);
-  const boss = new THREE.Mesh(getNBShieldRim(), mShieldDk);
-  boss.rotation.x = Math.PI / 2 - 0.30;
-  boss.position.set(SX, SY, SZ - 0.012 * HEX_R);
-  group.add(boss);
-  const strap = new THREE.Mesh(getNBShieldStrap(), mStrap);
-  strap.rotation.set(0.06, 0, 0.30);
-  strap.position.set(SX * 0.4, NB_TORSO_CTR - 0.010 * HEX_R, SZ + 0.006 * HEX_R);
-  group.add(strap);
-}
-
-/** Nogi w rozkroku strzeleckim (te same kąty co reszta łuczników serii). */
-function nbArcherLegs(
-  group: THREE.Group, mSkin: THREE.MeshStandardMaterial,
-  mSkinDk: THREE.MeshStandardMaterial,
-): void {
-  const HIP = NB_HIP_Y - 0.006 * HEX_R;
-  nbBuildLeg(group,  NB_HIP_X,  0.30,  0.16, mSkin, mSkinDk, HIP);
-  nbBuildLeg(group, -NB_HIP_X, -0.34, -0.14, mSkin, mSkinDk, HIP);
-  // opaski rzemienne na goleniach (detal wojownika pomocniczego)
-  for (const sx of [-1, 1]) {
-    const wrap = new THREE.Mesh(getNBShinWrap(), mSkinDk);
-    wrap.position.set(sx * NB_HIP_X * 1.05, 0.052 * HEX_R, sx > 0 ? 0.006 * HEX_R : -0.002 * HEX_R);
-    group.add(wrap);
-  }
-}
-
-/** Ramiona w naciągu: lewe (+X) do rękojeści, prawe (-X) do nasady przy policzku. */
-function nbArcherArms(
-  group: THREE.Group, mUp: THREE.MeshStandardMaterial,
-  mFore: THREE.MeshStandardMaterial, mFist: THREE.MeshStandardMaterial,
-): { left: { hand: THREE.Vector3; axis: THREE.Vector3; elbow: THREE.Vector3 };
-     right: { hand: THREE.Vector3; axis: THREE.Vector3; elbow: THREE.Vector3 } } {
-  const left = nbArmIK(group, new THREE.Vector3(NB_SHLD_X, NB_SHLD_Y, 0), NB_GRIP,
-                       new THREE.Vector3(0.55, -0.70, 0.20), mUp, mFore, mFist);
-  const right = nbArmIK(group, new THREE.Vector3(-NB_SHLD_X, NB_SHLD_Y, 0), NB_NOCK,
-                        new THREE.Vector3(-0.55, 0.85, -0.25), mUp, mFore, mFist);
+/** Ramiona w naciągu: lewa pięść na majdanie, prawa na osadzie strzały. */
+function drawArms(m: G3Model, skin: number, skinDk: number): { left: { fore: THREE.Group; len: number }; right: { fore: THREE.Group; len: number } } {
+  const c = Math.cos(TORSO_YAW), s = Math.sin(TORSO_YAW);
+  const SL = new THREE.Vector3(0.385 * c, 1.29, -0.385 * s);
+  const SR = new THREE.Vector3(-0.385 * c, 1.29, 0.385 * s);
+  const G = vec(GRIP);
+  const dirL = G.clone().sub(SL).setY(0).normalize();
+  const HL = G.clone().addScaledVector(dirL, -0.075);
+  const EL = elbowIK(SL, HL, [0.6, -0.8, 0.1], 0.3, 0.29);
+  const left = arm(m, m.body, SL, EL, HL, skin);
+  const fl = m.group(m.body, G.x, G.y, G.z, Math.atan2(dirL.x, dirL.z));
+  fist(m, fl, skin, skinDk, -1);
+  const N = vec(NOCK);
+  const handR = N.clone().add(new THREE.Vector3(-0.01, -0.035, -0.005));
+  const HR = handR.clone().add(new THREE.Vector3(-0.07, 0, -0.035));
+  const ER = elbowIK(SR, HR, [-1, 0.45, -0.25], 0.3, 0.27);
+  const right = arm(m, m.body, SR, ER, HR, skin);
+  const dirR = handR.clone().sub(ER).setY(0).normalize();
+  const fr = m.group(m.body, handR.x, handR.y, handR.z, Math.atan2(dirR.x, dirR.z));
+  fist(m, fr, skin, skinDk, 1);
   return { left, right };
 }
 
-// ===========================================================================
-// ŁUCZNIK NUBIJSKI — OPUS 5 (Egipt, epoka Brązu — Ta-Seti, "Kraina Łuku")
-// Bardzo ciemna karnacja, skórzana przepaska biodrowa z frędzlami, skórzana
-// opaska z JEDNYM wyprostowanym piórem strusia, kołczan skórzany + mała
-// tarcza ze skóry wołowej na plecach, skórzany bracer na lewym przedramieniu.
-// ŁUK DŁUGI PROSTY (self bow) — WYRAŹNIE dłuższy niż egipski łuk rogowy,
-// górna końcówka ponad głową, dolna niemal przy ziemi. Strzała z BRĄZOWYM
-// grotem — jedyny metal w modelu. Boso.
-// ===========================================================================
-export function buildNubianArcherOpus5(ownerColor_: number): THREE.Group {
-  const group = new THREE.Group();
-  const { mats, mat } = makeMats();
-
-  const mSkin     = mat(NB_SKIN,        0.05, 0.82);
-  const mSkinDk   = mat(NB_SKIN_DK,     0.05, 0.85);
-  const mHide     = mat(NB_HIDE,        0.05, 0.86);
-  const mHideDk   = mat(NB_HIDE_DK,     0.05, 0.88);
-  const mFringe   = mat(NB_FRINGE,      0.05, 0.88);
-  const mOwner    = mat(ownerColor_,    0.10, 0.70);
-  const mWood     = mat(NB_WOOD_BOW,    0.05, 0.84);
-  const mShaft    = mat(NB_WOOD_SHAFT,  0.05, 0.84);
-  const mLeath    = mat(NB_LEATHER,     0.06, 0.82);
-  const mLeathDk  = mat(NB_LEATHER_DK,  0.06, 0.86);
-  const mHeadBand = mat(NB_HEADBAND,    0.06, 0.84);
-  const mString   = mat(NB_STRING,      0.02, 0.95);
-  const mSinew    = mat(NB_SINEW,       0.03, 0.92);
-  const mBronze   = mat(NB_BRONZE,      0.55, 0.40);
-  const mBronzeLt = mat(NB_BRONZE_LT,   0.60, 0.34);
-  const mHair     = mat(NB_HAIR,        0.04, 0.90);
-  const mFeath    = mat(NB_FEATHER,     0.03, 0.92);
-  const mFeathDk  = mat(NB_FEATHER_DK,  0.04, 0.90);
-  const mShield   = mat(NB_SHIELD,      0.05, 0.84);
-  const mShieldDk = mat(NB_SHIELD_DK,   0.05, 0.86);
-  const mEye      = mat(NB_EYE,         0.05, 0.86);
-  const mBead     = mat(NB_BEAD,        0.05, 0.70);
-
-  // ═══ KORPUS (naga pierś = bardzo ciemna karnacja) + NOGI ═════════════════
-  nbBuildCore(group, mSkin, mSkin, mSkinDk);
-  nbArcherLegs(group, mSkin, mSkinDk);
-
-  // ═══ TWARZ: proste, czyste oczy (bez kohlu — to atrybut egipski) ═════════
-  for (const sx of [-1, 1]) {
-    const eye = new THREE.Mesh(getNBEye(), mEye);
-    eye.position.set(sx * 0.026 * HEX_R, NB_HEAD_CTR + 0.014 * HEX_R, NB_HEAD_S * 0.5 + 0.002 * HEX_R);
-    group.add(eye);
-  }
-
-  // ═══ WŁOSY KRÓTKIE + SKÓRZANA OPASKA + JEDNO PIÓRO WYPROSTOWANE ══════════
-  const hair = new THREE.Mesh(getNBHairCap(), mHair);
-  hair.position.set(0, NB_HEAD_TOP - 0.020 * HEX_R, 0);
-  group.add(hair);
-  const band = new THREE.Mesh(getNBHeadBand(), mHeadBand);   // SKÓRZANA (nie lniana)
-  band.position.set(0, NB_HEAD_CTR + 0.040 * HEX_R, 0);
-  group.add(band);
-  // pióro WYPROSTOWANE ku górze (nie przechylone jak u Egipcjanina) — inny
-  // "podpis" sylwetki głowy
-  const featTuft = new THREE.Mesh(getNBFeatTuft(), mFeathDk);
-  featTuft.position.set(-0.006 * HEX_R, NB_HEAD_TOP + 0.010 * HEX_R, -0.030 * HEX_R);
-  group.add(featTuft);
-  const feather = new THREE.Mesh(getNBFeather(), mFeath);
-  feather.rotation.x = -0.06;
-  feather.position.set(-0.006 * HEX_R, NB_HEAD_TOP + 0.062 * HEX_R, -0.032 * HEX_R);
-  group.add(feather);
-  const featTip = new THREE.Mesh(getNBFeatTip(), mFeathDk);
-  featTip.rotation.x = -0.06;
-  featTip.position.set(-0.006 * HEX_R, NB_HEAD_TOP + 0.116 * HEX_R, -0.036 * HEX_R);
-  group.add(featTip);
-  // drugie, krótsze piórko za pierwszym — pełniejszy pióropusz, wciąż
-  // wyprostowany (nie przechylony jak u Egipcjanina)
-  const feather2 = new THREE.Mesh(getNBFeather(), mFeath);
-  feather2.rotation.x = 0.10;
-  feather2.scale.set(0.8, 0.62, 0.8);
-  feather2.position.set(0.014 * HEX_R, NB_HEAD_TOP + 0.044 * HEX_R, -0.020 * HEX_R);
-  group.add(feather2);
-  const feather2Tip = new THREE.Mesh(getNBFeatTip(), mFeathDk);
-  feather2Tip.rotation.x = 0.10;
-  feather2Tip.scale.set(0.8, 0.62, 0.8);
-  feather2Tip.position.set(0.014 * HEX_R, NB_HEAD_TOP + 0.076 * HEX_R, -0.022 * HEX_R);
-  group.add(feather2Tip);
-
-  // ═══ SKROMNY NASZYJNIK — rzemyk + koraliki z kości/muszli (bez metalu) ═══
-  const cord = new THREE.Mesh(getNBCord(), mLeathDk);
-  cord.position.set(0, NB_TORSO_TOP - 0.012 * HEX_R, 0);
-  group.add(cord);
+/** Karwasz łuczniczy na lewym przedramieniu. */
+function bracer(m: G3Model, fore: THREE.Group, len: number): void {
+  const a = +(len * 0.2).toFixed(3), b = +(len * 0.86).toFixed(3);
+  m.add(fore, loft([[a, 0.096, 0.096], [(a + b) / 2, 0.104, 0.104], [b, 0.095, 0.095]], { n: 24, exp: 2.8 }), NB_LEATHER_DK);
+  for (const y of [a + 0.012, b - 0.012]) m.add(fore, loft([[y - 0.012, 0.108, 0.108], [y + 0.012, 0.108, 0.108]], { n: 24, exp: 2.8 }), NB_LEATHER);
   for (let i = 0; i < 3; i++) {
-    const t = (i - 1) / 1;                        // -1, 0, 1
-    const bd = new THREE.Mesh(getNBBead(), mBead);
-    bd.position.set(t * 0.052 * HEX_R,
-                    NB_TORSO_TOP - (0.012 + Math.abs(t) * 0.010) * HEX_R,
-                    NB_TORSO_D * 0.5 + 0.012 * HEX_R);
-    group.add(bd);
+    const y = a + 0.04 + i * (b - a - 0.08) / 2;
+    for (const s of [-1, 1]) m.add(fore, rbox(0.085, 0.013, 0.013, 0.005, 2), NB_SINEW, 0, y, 0.104, 0, 0, s * 0.5);
+  }
+}
+
+/** Lotki (3 chorągiewki koloru gracza) na drzewcu od punktu `at` wzdłuż `dir`. */
+function fletching(m: G3Model, parent: THREE.Object3D, at: THREE.Vector3, dir: THREE.Vector3, len: number): void {
+  for (let k = 0; k < 3; k++) {
+    const vane = plate([[0, 0], [0.054, 0.022], [0.054, len * 0.7], [0.012, len], [0, len]], 0.008, 0.002);
+    m.aim(parent, vane, k === 2 ? OWNER_DK : OWNER, at, dir, (k / 3) * Math.PI * 2);
+  }
+}
+
+/** Długi prosty self bow: łęczysko po profilu [wysokość, wychylenie ku celowi]. */
+function bow(m: G3Model): void {
+  const G = vec(GRIP);
+  const profile: readonly (readonly [number, number])[] = [
+    [-1.11, -0.245], [-0.86, -0.14], [-0.56, -0.058], [-0.28, -0.014], [0, 0],
+    [0.28, -0.014], [0.56, -0.058], [0.86, -0.14], [1.15, -0.26],
+  ];
+  const at = (p: readonly [number, number]): P3 => [
+    +(G.x + AIM.x * p[1]).toFixed(3), +(G.y + p[0]).toFixed(3), +(G.z + AIM.z * p[1]).toFixed(3),
+  ];
+  const pts = profile.map(at);
+  const side: P3 = [-AIM.z, 0, AIM.x];
+  const wMax = 0.047;
+  m.add(m.body, sweep(pts, { w: wMax * 0.82, t: wMax, seg: 32, rad: 8, nrm: side, taper: [0.42, 0.66, 0.88, 1, 1.08, 1, 0.88, 0.66, 0.42] }), NB_WOOD_BOW);
+  // jaśniejsza słój-linia na grzbiecie
+  m.add(m.body, sweep(profile.map((p) => at([p[0] * 0.95, p[1] + wMax * 0.74])), { w: wMax * 0.28, t: wMax * 0.28, seg: 24, rad: 4, nrm: side, taper: [0.3, 1, 1, 1, 1, 1, 0.3] }), NB_WOOD_LT);
+  // majdan: owijka skórzana
+  for (let i = 0; i < 6; i++) {
+    const y = -0.13 + i * 0.052;
+    if (Math.abs(y) < 0.085) continue;
+    m.add(m.body, torus(wMax * 1.06, 0.015, 5, 14), i % 2 ? NB_LEATHER : NB_LEATHER_DK, G.x, G.y + y, G.z, Math.PI / 2);
+  }
+  // wzmocnienia ścięgnem na ramionach
+  for (const y of [-0.62, -0.58, 0.58, 0.62]) {
+    const bend = -0.064 - (Math.abs(y) - 0.56) * 0.27;
+    m.add(m.body, torus(wMax * 0.82, 0.009, 4, 12), NB_SINEW, G.x + AIM.x * bend, G.y + y, G.z + AIM.z * bend, Math.PI / 2);
+  }
+  const tips = [pts[0]!, pts[pts.length - 1]!];
+  for (const [i, t] of tips.entries()) {
+    const sgn = i === 0 ? -1 : 1;
+    m.add(m.body, ell(0.026, 0.042, 0.026, 8, 6), NB_BONE, t[0], t[1], t[2]);
+    for (const k of [0.052, 0.082]) m.add(m.body, torus(wMax * 0.55, 0.01, 4, 10), NB_SINEW, t[0] + AIM.x * k * 0.3, t[1] - sgn * k, t[2] + AIM.z * k * 0.3, Math.PI / 2);
+    m.rod(m.body, vec(t), vec(NOCK), 0.0085, 0.0085, NB_STRING, 5);
+  }
+}
+
+/** Strzała na cięciwie: drzewce, oplot, BRĄZOWY grot liściasty, lotki. */
+function nockedArrow(m: G3Model): void {
+  const N = vec(NOCK);
+  const side = new THREE.Vector3(-AIM.z, 0, AIM.x);
+  const rest = vec(GRIP).add(new THREE.Vector3(0, 0.115, 0)).addScaledVector(side, 0.062);
+  const dir = rest.clone().sub(N).normalize();
+  const end = rest.clone().addScaledVector(dir, 0.2);
+  m.rod(m.body, N, end, 0.016, 0.016, NB_WOOD_SHAFT, 6);
+  m.aim(m.body, ell(0.022, 0.028, 0.022, 8, 6), NB_LEATHER_DK, N, dir);
+  for (const k of [-0.035, -0.012]) m.aim(m.body, rbox(0.042, 0.016, 0.042, 0.008, 2), NB_SINEW, end.clone().addScaledVector(dir, k), dir);
+  const blade = plate([[-0.018, 0], [0.018, 0], [0.058, 0.07], [0, 0.19], [-0.058, 0.07]], 0.02, 0.006);
+  m.aim(m.body, blade, { metal: NB_BRONZE }, end, dir, Math.PI / 2);
+  m.aim(m.body, rbox(0.02, 0.13, 0.028, 0.008, 2), { metal: NB_BRONZE }, end.clone().addScaledVector(dir, 0.07), dir);
+  fletching(m, m.body, N.clone().addScaledVector(dir, 0.07), dir, 0.16);
+}
+
+/** Kołczan na plecach (układ tułowia) + rzemień przez pierś i plecy. */
+function quiver(m: G3Model, up: THREE.Object3D): void {
+  const B = new THREE.Vector3(0.11, 1.12, -0.31);
+  const T = new THREE.Vector3(-0.25, 1.45, -0.33);
+  const dir = T.clone().sub(B).normalize();
+  m.rod(up, B, T, 0.078, 0.098, NB_LEATHER, 14);
+  m.aim(up, ell(0.08, 0.048, 0.08, 12, 8), NB_LEATHER_DK, B, dir);
+  const along = (k: number): THREE.Vector3 => B.clone().lerp(T, k);
+  for (const [k, r, tint] of [[0.08, 0.086, NB_LEATHER_DK], [0.5, 0.092, NB_HIDE], [0.98, 0.1, NB_LEATHER_DK]] as [number, number, Tint][]) {
+    m.aim(up, loft([[-0.022, r, r], [0.022, r, r]], { n: 20, exp: 2, t: 0.016 }), tint, along(k), dir);
+  }
+  for (let i = 0; i < 5; i++) {
+    const p = along(0.18 + i * 0.13);
+    m.aim(up, rbox(0.045, 0.011, 0.012, 0.004, 2), NB_SINEW, p.add(new THREE.Vector3(0, 0, -(0.082 + i * 0.004) - 0.004)), dir, i % 2 ? 0.45 : -0.45);
+  }
+  for (const [ox, oz, l] of [[-0.045, 0.0, 0.25], [0.0, -0.04, 0.29], [0.045, 0.0, 0.22], [-0.01, 0.038, 0.27]] as [number, number, number][]) {
+    const base = T.clone().add(new THREE.Vector3(ox * 0.8, ox * 0.65, oz));
+    const tip = base.clone().addScaledVector(dir, l);
+    m.rod(up, base.clone().addScaledVector(dir, -0.08), tip, 0.014, 0.014, NB_WOOD_SHAFT, 5);
+    fletching(m, up, base.clone().addScaledVector(dir, l - 0.14), dir, 0.13);
+    m.aim(up, ell(0.018, 0.022, 0.018, 6, 5), NB_BONE, tip, dir);
+  }
+  // rzemień: prawy bark → lewe biodro (przód i tył)
+  for (const side of [1, -1] as const) {
+    const pts: P3[] = [[-0.2, 1.402, side * 0.075]];
+    for (let i = 0; i <= 6; i++) {
+      const k = i / 6;
+      pts.push(onTorso(TORSO_NB, -0.185 + 0.39 * k, 1.355 - 0.385 * k, side, 0.032 - 0.01 * k));
+    }
+    m.add(up, sweep(pts, { w: 0.03, t: 0.012, seg: 20, rad: 6, c: [0, 1.15, 0] }), NB_LEATHER_DK);
+    const toggle = onTorso(TORSO_NB, -0.035, 1.218, side, 0.048);
+    m.add(up, rbox(0.072, 0.032, 0.026, 0.012, 3), NB_BONE, ...toggle, 0, 0, -0.77 * side);
+  }
+}
+
+/** Mała tarcza z bydlęcej skóry, przewieszona nisko na plecach (N8). */
+function shield(m: G3Model, up: THREE.Object3D): void {
+  const g = m.group(up, 0.075, 0.84, -0.335, 0, 0.06, -0.14);
+  const outline: [number, number][] = [[-0.17, -0.2], [-0.11, -0.25], [0.11, -0.25], [0.17, -0.2], [0.195, 0.04], [0.15, 0.17], [0.07, 0.235], [0, 0.25], [-0.07, 0.235], [-0.15, 0.17], [-0.195, 0.04]];
+  m.add(g, plate(outline, 0.045, 0.012), NB_SHIELD, 0, 0, 0);
+  // obwódka i szwy
+  m.add(g, sweep(outline.map((p) => [p[0], p[1], -0.028] as P3), { w: 0.022, t: 0.018, seg: 30, rad: 5, closed: true, nrm: [0, 0, -1] }), NB_SHIELD_DK);
+  for (const [x, y] of outline) m.add(g, ell(0.011, 0.011, 0.008, 5, 3), NB_SINEW, x * 0.93, y * 0.93, -0.046);
+  m.add(g, sweep([[0, -0.21, -0.038], [0, 0.0, -0.05], [0, 0.21, -0.038]], { w: 0.025, t: 0.016, seg: 10, rad: 6, nrm: [0, 0, -1], taper: [0.5, 1, 0.5] }), NB_SHIELD_DK);
+  for (const [x, y, rx, ry, c] of [[-0.085, 0.08, 0.052, 0.038, NB_SHIELD_SPOT], [0.09, -0.04, 0.04, 0.062, NB_SHIELD_SPOT], [-0.07, -0.13, 0.04, 0.03, NB_SHIELD_DK], [0.08, 0.12, 0.028, 0.026, NB_SHIELD_DK]] as number[][]) {
+    m.add(g, ell(rx!, ry!, 0.012, 10, 6), c!, x!, y!, -0.031);
+  }
+  m.add(g, ell(0.036, 0.036, 0.024, 10, 7), NB_HIDE, 0, 0.005, -0.06);
+}
+
+/** Krótkie, gęsto skręcone włosy: kopuła + drobne loki. */
+function hair(m: G3Model, h: THREE.Group): void {
+  shavedDome(m, h, NB_HAIR);
+  m.add(h, rbox(0.625, 0.3, 0.17, 0.08, 4), NB_HAIR, 0, 0.04, -0.238);
+  for (const s of [-1, 1]) m.add(h, rbox(0.07, 0.17, 0.3, 0.033, 3), NB_HAIR, s * 0.3, 0.12, -0.08);
+  const sup = (th: number, a: number, b: number): [number, number] => {
+    const s = Math.sin(th), c = Math.cos(th);
+    const k = Math.pow(Math.pow(Math.abs(s), 3.2) + Math.pow(Math.abs(c), 3.2), -1 / 3.2);
+    return [s * k * a, c * k * b];
+  };
+  let n = 0;
+  const curl = (x: number, y: number, z: number): void => {
+    m.add(h, ell(0.043, 0.036, 0.043, 6, 3), n++ % 3 === 0 ? NB_HAIR_LT : NB_HAIR, x, y, z);
+  };
+  for (const [y, a, b, count] of [[0.235, 0.31, 0.28, 22], [0.295, 0.265, 0.24, 18], [0.338, 0.17, 0.155, 12]] as number[][]) {
+    for (let i = 0; i < count!; i++) {
+      const [x, z] = sup(((i + 0.5) / count!) * Math.PI * 2, a!, b!);
+      curl(x, y!, z);
+    }
+  }
+  for (let i = 0; i < 7; i++) { const [x, z] = sup((i / 7) * Math.PI * 2, 0.07, 0.065); curl(x, 0.355, z); }
+  curl(0, 0.362, 0);
+  // tył i boki pod opaską
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 9 - r; i++) {
+    const x = -0.27 + i * (0.54 / (8 - r));
+    curl(x, 0.1 - r * 0.078, -0.312 + x * x * 0.45);
+  }
+  for (const s of [-1, 1]) for (const [y, z] of [[0.09, -0.04], [0.09, -0.13], [0.02, -0.15], [0.17, 0.05]] as number[][]) curl(s * 0.322, y!, z!);
+}
+
+export function buildNubianArcherOpus5(ownerColor_: number): THREE.Group {
+  const m = new G3Model(CACHE, ownerColor_);
+  const skin = NB_SKIN, skinDk = NB_SKIN_DK;
+
+  // ── nogi (lewa w przód), bose stopy, rzemyki na kostkach ──
+  const legs: [P3, P3, P3, number][] = [
+    [[0.135, 0.86, 0], [0.165, 0.5, 0.13], [0.19, 0.13, 0.17], 0.3],
+    [[-0.135, 0.86, 0], [-0.175, 0.5, -0.08], [-0.22, 0.13, -0.2], -0.42],
+  ];
+  for (const [H, K, A, yaw] of legs) {
+    leg(m, m.body, H, K, A, yaw, skin, skinDk);
+    const dir = vec(K).sub(vec(A)).normalize();
+    for (const [at, r] of [[0.17, 0.09], [0.24, 0.094]] as [number, number][]) {
+      const band = m.add(m.body, torus(r, 0.015, 4, 14), at < 0.2 ? NB_LEATHER_DK : NB_HIDE);
+      band.position.copy(vec(A)).lerp(vec(K), at);
+      band.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+    }
   }
 
-  // ═══ PRZEPASKA BIODROWA ZE SKÓRY + FRĘDZLE + PAS KOLORU GRACZA ═══════════
-  const wrap = new THREE.Mesh(getNBHideWrap(), mHide);
-  wrap.position.set(0, NB_TORSO_BOT - 0.024 * HEX_R, 0);
-  group.add(wrap);
-  const panel = new THREE.Mesh(getNBHidePan(), mHideDk);      // zakład z przodu
-  panel.rotation.x = -0.08;
-  panel.position.set(0, NB_TORSO_BOT - 0.040 * HEX_R, NB_TORSO_D * 0.5 + 0.020 * HEX_R);
-  group.add(panel);
-  for (const sx of [-0.070, -0.038, -0.006, 0.026, 0.058, 0.084]) {   // frędzle rzemienne
-    const fr = new THREE.Mesh(getNBFringe(), mFringe);
-    fr.position.set(sx * HEX_R, NB_TORSO_BOT - 0.058 * HEX_R, NB_TORSO_D * 0.5 + 0.010 * HEX_R);
-    group.add(fr);
+  const up = m.group(m.body, 0, 0, 0, TORSO_YAW);
+  torso(m, up, TORSO_NB, skin, skinDk);
+
+  // ── skórzana przepaska: zawój, szew, frędzle, węzeł na prawym biodrze ──
+  m.add(up, rbox(0.44, 0.17, 0.28, 0.07), NB_HIDE_DK, 0, 0.85, 0);
+  m.add(up, loft([[0.66, 0.315, 0.238], [0.8, 0.298, 0.218], [0.95, 0.25, 0.168]], { n: 36, exp: 3, fold: 9, amp: 0.018 }), NB_HIDE);
+  m.add(up, loft([[0.66, 0.323, 0.246], [0.695, 0.32, 0.242]], { n: 36, exp: 3, fold: 9, amp: 0.018, t: 0.016 }), NB_HIDE_DK);
+  const rim = (th: number, a: number, b: number): [number, number] => {
+    const s = Math.sin(th), c = Math.cos(th);
+    const k = Math.pow(Math.pow(Math.abs(s), 3) + Math.pow(Math.abs(c), 3), -1 / 3);
+    return [s * k * a, c * k * b];
+  };
+  for (let i = 0; i < 30; i++) {
+    const th = (i / 30) * Math.PI * 2;
+    const [x, z] = rim(th, 0.318, 0.241);
+    const len = 0.11 + (i * 7 % 5) * 0.012;
+    m.add(up, sweep([[x, 0.675, z], [x * 1.05, 0.675 - len * 0.55, z * 1.05], [x * 1.07, 0.675 - len, z * 1.07]], { w: 0.017, t: 0.01, seg: 4, rad: 4, c: [0, 0.6, 0], taper: [1, 0.85, 0.45] }), i % 2 ? NB_FRINGE : NB_HIDE_DK);
   }
-  const belt = new THREE.Mesh(getNBBelt(), mOwner);
-  belt.position.set(0, NB_TORSO_BOT + 0.014 * HEX_R, 0);
-  group.add(belt);
-  const knot = new THREE.Mesh(getNBKnot(), mOwner);
-  knot.position.set(0.030 * HEX_R, NB_TORSO_BOT + 0.008 * HEX_R, NB_TORSO_D * 0.5 + 0.012 * HEX_R);
-  group.add(knot);
+  // ukośny zakład na przedzie
+  m.add(up, sweep([[-0.17, 0.93, 0.176], [0.0, 0.84, 0.215], [0.13, 0.68, 0.245]], { w: 0.022, t: 0.012, seg: 10, rad: 5, nrm: [0, 0, 1] }), NB_HIDE_DK);
+  for (let i = 0; i < 5; i++) m.add(up, rbox(0.042, 0.01, 0.012, 0.004), NB_SINEW, -0.1 + i * 0.048, 0.892 - i * 0.043, 0.212 + i * 0.008, 0, 0, i % 2 ? 0.6 : -0.6);
+  const knot = m.group(up, -0.29, 0.9, 0.06, -1.4);
+  m.add(knot, rbox(0.095, 0.085, 0.06, 0.028), NB_LEATHER);
+  for (const s of [-1, 1]) m.add(knot, sweep([[s * 0.02, -0.02, 0.02], [s * 0.05, -0.16, 0.055], [s * 0.065, -0.3, 0.06]], { w: 0.028, t: 0.012, seg: 8, rad: 6, nrm: [0, 0, 1], taper: [0.8, 1, 0.55] }), NB_FRINGE);
 
-  // ═══ KOSTKI: rzemienne obrączki na obu stopach (detal wojownika) ═════════
-  for (const sx of [-1, 1]) {
-    const an = new THREE.Mesh(getNBAnklet(), mLeathDk);
-    an.position.set(sx * NB_HIP_X, 0.024 * HEX_R, sx > 0 ? 0.028 * HEX_R : -0.022 * HEX_R);
-    group.add(an);
+  // ── szarfa w kolorze gracza z końcami na lewym boku ──
+  m.add(up, loft([[0.905, 0.288, 0.203], [0.955, 0.291, 0.206], [1.005, 0.268, 0.186]], { n: 32, exp: 3 }), OWNER);
+  m.add(up, loft([[0.948, 0.3, 0.214], [0.964, 0.3, 0.214]], { n: 32, exp: 3, t: 0.012 }), OWNER_DK);
+  const sk = m.group(up, 0.275, 0.945, 0.08, 1.15);
+  m.add(sk, rbox(0.105, 0.09, 0.06, 0.028), OWNER);
+  for (const s of [-1, 1]) {
+    m.add(sk, sweep([[s * 0.022, -0.02, 0.025], [s * 0.06, -0.18, 0.1], [s * 0.085, -0.34, 0.1]], { w: 0.036, t: 0.014, seg: 10, rad: 6, nrm: [0, 0, 1], taper: [0.8, 1, 1.15] }), OWNER);
+    m.add(sk, rbox(0.082, 0.022, 0.035, 0.01, 2), OWNER_DK, s * 0.085, -0.345, 0.1);
   }
 
-  // ═══ RAMIONA + SKÓRZANY BRACER na lewym (łukowym) przedramieniu ═════════
-  const arms = nbArcherArms(group, mSkin, mSkin, mSkinDk);
-  const bracer = new THREE.Mesh(getNBBracer(), mLeath);
-  bracer.quaternion.setFromUnitVectors(NB_Y_UP, arms.left.axis);
-  bracer.position.copy(arms.left.hand.clone().addScaledVector(arms.left.axis, -0.040 * HEX_R));
-  group.add(bracer);
-  // skórzana opaska nad bicepsem (ramię łukowe) — drobny detal wojownika
-  const armBand = new THREE.Mesh(getNBBracer(), mLeathDk);
-  armBand.quaternion.setFromUnitVectors(NB_Y_UP, arms.left.axis);
-  armBand.position.copy(arms.left.elbow.clone().lerp(
-    new THREE.Vector3(NB_SHLD_X, NB_SHLD_Y, 0), 0.72));
-  group.add(armBand);
+  // ── naszyjnik z muszli ──
+  const cord: P3[] = [];
+  for (let i = 0; i <= 8; i++) {
+    const k = (i / 8) * 2 - 1;
+    cord.push(onTorso(TORSO_NB, k * 0.165, 1.265 + 0.11 * k * k, 1, 0.026));
+  }
+  m.add(up, sweep(cord, { w: 0.009, rad: 5, seg: 20 }), NB_LEATHER_DK);
+  for (let i = -3; i <= 3; i++) {
+    const x = i * 0.043;
+    m.add(up, ell(0.019, i === 0 ? 0.046 : 0.03, 0.014, 8, 5), i === 0 ? NB_BONE : NB_SHIELD_SPOT, ...onTorso(TORSO_NB, x, 1.25 + 0.11 * (x / 0.165) ** 2 - (i === 0 ? 0.022 : 0), 1, 0.038));
+  }
 
-  // ═══ KOŁCZAN SKÓRZANY NA PLECACH + MAŁA TARCZA ZE SKÓRY WOŁOWEJ ═════════
-  nbAddQuiver(group, mLeath, mLeathDk, mShaft, mOwner);
-  nbAddBackShield(group, mShield, mShieldDk, mLeathDk);
+  quiver(m, up);
+  shield(m, up);
 
-  // ═══ ŁUK DŁUGI PROSTY + CIĘCIWA + STRZAŁA Z GROTEM BRĄZOWYM ═════════════
-  const bow = nbAddBowLimbs(group, mWood, mLeath);
-  nbAddString(group, bow.tipTop, bow.tipBot, mString);
-  nbAddArrow(group, mShaft, mBronze, mBronzeLt, mSinew, mOwner);
+  // ── głowa: twarz, krótkie loki, skórzana opaska, pióro, kolczyki ──
+  const h = m.group(m.body, 0, HEAD_Y, 0.015, HEAD_YAW, -0.02);
+  m.add(h, rbox(0.62, 0.56, 0.56, 0.18, 7), skin);
+  face(m, h, { skin, skinDk, lip: 0x8e4a3c, iris: 0x2c1608, line: 0x120a05, brow: 0x120a05, eye: 1.08, browW: 0.019, smile: 0.006 });
+  hair(m, h);
+  m.add(h, loft([[0.125, 0.352, 0.34, -0.015], [0.2, 0.348, 0.332, -0.015]], { n: 44, exp: 3.4 }), NB_HEADBAND);
+  for (const y of [0.133, 0.192]) m.add(h, loft([[y - 0.007, 0.357, 0.345, -0.015], [y + 0.007, 0.356, 0.343, -0.015]], { n: 44, exp: 3.4, t: 0.012 }), NB_HIDE);
+  for (let i = -3; i <= 3; i++) m.add(h, rbox(0.03, 0.012, 0.008, 0.004), NB_SINEW, i * 0.064, 0.163, 0.328 - Math.abs(i) ** 3 * 0.0012, 0, i * 0.05, i % 2 ? 0.75 : -0.75);
+  m.add(h, rbox(0.1, 0.08, 0.06, 0.025), NB_LEATHER_DK, 0, 0.162, -0.36);
+  for (const s of [-1, 1]) m.add(h, sweep([[s * 0.02, 0.155, -0.368], [s * 0.065, 0.04, -0.375], [s * 0.085, -0.1, -0.345]], { w: 0.026, t: 0.01, seg: 8, rad: 6, nrm: [0, 0, -1], taper: [0.8, 1, 0.8] }), NB_HEADBAND);
 
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = [];
-  return group;
+  // jedno pionowe strusie pióro po prawej stronie opaski
+  const f = m.group(h, -0.27, 0.17, 0.18, -0.4, 0.04, 0.14);
+  const plume = plate([[0, 0], [0.042, 0.07], [0.088, 0.24], [0.096, 0.4], [0.064, 0.52], [0.005, 0.57], [-0.056, 0.5], [-0.066, 0.36], [-0.046, 0.18], [-0.014, 0.05]], 0.032, 0.01);
+  const plumeTip = plate([[0.096, 0.42], [0.064, 0.522], [0.006, 0.574], [-0.058, 0.502], [-0.067, 0.42], [-0.026, 0.46], [0.018, 0.432], [0.058, 0.47]], 0.056, 0.005);
+  m.add(f, plume, NB_FEATHER);
+  m.add(f, plumeTip, NB_FEATHER_DK);
+  for (const z of [0.028, -0.028]) {
+    m.add(f, sweep([[0, -0.03, z], [0.012, 0.26, z], [0.006, 0.47, z]], { w: 0.009, rad: 5, seg: 8, taper: [1.3, 1, 0.4] }), NB_HIDE);
+    for (let i = 0; i < 4; i++) for (const d of [-1, 1]) m.add(f, rbox(0.058, 0.008, 0.006, 0.003, 2), 0xcfc2a4, d * 0.034 + 0.008, 0.12 + i * 0.078, z, 0, 0, d * 0.7);
+  }
+  m.add(h, rbox(0.052, 0.07, 0.05, 0.018), NB_LEATHER, -0.29, 0.17, 0.19, 0, -0.9, 0);
+  // kolczyki z kości słoniowej
+  for (const s of [-1, 1]) m.add(h, torus(0.034, 0.012, 6, 14), NB_BONE, s * 0.348, -0.1, 0, 0, Math.PI / 2);
+
+  // ── ramiona w naciągu, karwasz, bransolety ──
+  const a = drawArms(m, skin, skinDk);
+  bracer(m, a.left.fore, a.left.len);
+  for (const [y, tint] of [[0.66, NB_BONE], [0.77, NB_LEATHER]] as [number, number][]) {
+    m.add(a.right.fore, torus(0.093, 0.016, 5, 16), tint, 0, a.right.len * y, 0, Math.PI / 2);
+  }
+
+  bow(m);
+  nockedArrow(m);
+  return m.finish('nubijski');
 }
 
 /** Zwolnienie singletonów modułu (konwencja disposeUnitGeometries z units.ts). */
 export function disposeBrazLucznikNubijskiOpus5Geometries(): void {
-  const all: (THREE.BufferGeometry | null)[] = [
-    gNBTorso, gNBChest, gNBNeck, gNBHead, gNBJaw, gNBNose, gNBEar, gNBEye,
-    gNBThigh, gNBShin, gNBSole, gNBToes, gNBUpArm, gNBForearm, gNBFist, gNBUnit,
-    gNBHideWrap, gNBHidePan, gNBFringe, gNBBelt, gNBKnot, gNBBracer,
-    gNBHairCap, gNBHeadBand, gNBFeather, gNBFeatTip, gNBFeatTuft, gNBShinWrap,
-    gNBGrip, gNBGripWrap, gNBNock, gNBArrowTip, gNBBinding, gNBFletch,
-    gNBQuiver, gNBQRim, gNBQStrap, gNBQArrow,
-    gNBShield, gNBShieldRim, gNBShieldStrap,
-    gNBCord, gNBBead, gNBAnklet,
-  ];
-  for (const g of all) { g?.dispose(); }
-  gNBTorso = gNBChest = gNBNeck = gNBHead = gNBJaw = gNBNose = gNBEar = gNBEye = null;
-  gNBThigh = gNBShin = gNBSole = gNBToes = gNBUpArm = gNBForearm = gNBFist = gNBUnit = null;
-  gNBHideWrap = gNBHidePan = gNBFringe = gNBBelt = gNBKnot = gNBBracer = null;
-  gNBHairCap = gNBHeadBand = gNBFeather = gNBFeatTip = gNBFeatTuft = gNBShinWrap = null;
-  gNBGrip = gNBGripWrap = gNBNock = gNBArrowTip = gNBBinding = gNBFletch = null;
-  gNBQuiver = gNBQRim = gNBQStrap = gNBQArrow = null;
-  gNBShield = gNBShieldRim = gNBShieldStrap = null;
-  gNBCord = gNBBead = gNBAnklet = null;
+  CACHE.dispose();
 }
