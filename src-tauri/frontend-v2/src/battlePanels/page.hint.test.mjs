@@ -158,6 +158,42 @@ test('a battle takes the message away', (t) => {
   assert.deepEqual(rects(), []);
 });
 
+/** The texts a player sees in the window. */
+function shownTexts() {
+  const walker = W.document.createTreeWalker(W.document.documentElement, W.NodeFilter.SHOW_TEXT);
+  const texts = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const chain = [];
+    for (let el = node.parentElement; el; el = el.parentElement) chain.push(el);
+    if (chain.some((el) => ['HEAD', 'STYLE', 'SCRIPT'].includes(el.tagName))) continue;
+    if (chain.some((el) => getComputedStyle(el).display === 'none')) continue;
+    // `visibility` is inherited, the nearest element which sets it wins.
+    if (chain.find((el) => el.style.visibility)?.style.visibility === 'hidden') continue;
+    const text = node.textContent.trim();
+    if (text) texts.push(text);
+  }
+  return texts;
+}
+
+test('a battle in pause ends without a state, then a message: only the message is seen', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const paused = { paused: true, speedIdx: 0, speedMax: 9, speedMul: 1 };
+  const battle = { turn: 1, labels: { now: 0, list: [] }, camera: null, card: null, cursor: null };
+  send({ siege: null, battle: 7, tempo: paused, ...battle, hint: null });
+  assert.ok(shownTexts().includes('|| PAUZA (P)'), 'the big sign of the pause');
+  assert.ok(shownTexts().includes('|| PAUZA'), 'the small sign of the pause');
+  // The battle is closed and the page is not told (`session_changed`); the next state is that of a message, with the
+  // keys the panels have had set to null (`hint.rs`).
+  const gone = Object.fromEntries(Object.keys(battle).map((key) => [key, null]));
+  const hint = hintOf(cases[0]);
+  send({ ...NO_BATTLE, ...gone, hint });
+  assert.deepEqual(shownTexts(), [cases[0].web]);
+  assert.deepEqual(rects(), [hintRect]);
+  // No timer is left for the next test, and nothing comes back with the message gone.
+  t.mock.timers.tick(cases[0].ms);
+  assert.deepEqual(shownTexts(), []);
+});
+
 test('the message follows the language of the player', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const entry = cases.find((c) => c.key === 'mh-city-no-route');
