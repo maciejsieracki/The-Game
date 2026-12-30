@@ -1,0 +1,86 @@
+[
+ {
+  "ver": "przed",
+  "name": "Piechota hetycka",
+  "przod": 7497,
+  "tyl": 69,
+  "gra blisko (52°, d=5)": 1063
+ },
+ {
+  "ver": "przed",
+  "name": "Wojownik fenicki",
+  "przod": 5305,
+  "tyl": 780,
+  "gra blisko (52°, d=5)": 919
+ },
+ {
+  "ver": "przed",
+  "name": "Piechota induska",
+  "przod": 681,
+  "tyl": 512,
+  "gra blisko (52°, d=5)": 204
+ },
+ {
+  "ver": "przed",
+  "name": "Strażnik bram Harappy",
+  "przod": 2278,
+  "tyl": 529,
+  "gra blisko (52°, d=5)": 486
+ },
+ {
+  "ver": "przed",
+  "name": "Halabardnik Shang",
+  "przod": 289,
+  "tyl": 1586,
+  "gra blisko (52°, d=5)": 105
+ },
+ {
+  "ver": "przed",
+  "name": "Hu Ben Wei (Gwardia Tygrysa)",
+  "przod": 4187,
+  "tyl": 1916,
+  "gra blisko (52°, d=5)": 884
+ },
+ {
+  "ver": "po",
+  "name": "Piechota hetycka",
+  "przod": 6771,
+  "tyl": 6550,
+  "gra blisko (52°, d=5)": 1289
+ },
+ {
+  "ver": "po",
+  "name": "Wojownik fenicki",
+  "przod": 6787,
+  "tyl": 2941,
+  "gra blisko (52°, d=5)": 1285
+ },
+ {
+  "ver": "po",
+  "name": "Piechota induska",
+  "przod": 3641,
+  "tyl": 3105,
+  "gra blisko (52°, d=5)": 843
+ },
+ {
+  "ver": "po",
+  "name": "Strażnik bram Harappy",
+  "przod": 3797,
+  "tyl": 1908,
+  "gra blisko (52°, d=5)": 677
+ },
+ {
+  "ver": "po",
+  "name": "Halabardnik Shang",
+  "przod": 2192,
+  "tyl": 3264,
+  "gra blisko (52°, d=5)": 706
+ },
+ {
+  "ver": "po",
+  "name": "Hu Ben Wei (Gwardia Tygrysa)",
+  "przod": 7050,
+  "tyl": 6784,
+  "gra blisko (52°, d=5)": 1430
+ }
+]
