@@ -42,3 +42,8 @@ R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agen
 
 ## DOPISEK DZIAŁU 2026-12-30 (runda 1, przed Evaluatorem)
 Ewaluację rundy 1 przerwał limit użycia 2026-12-25. Dział dołączył wip e5fad4d3f (poz. 74 jest już na wip) i rozwiązał konflikt w .github/workflows/tauri-gpu3d.yml: obie listy paths, krok „Timing summary” na końcu joba gpu3d, po nim job `ignorowane`. Test K2 wymagał lokalnej bramki dla tools/gpu3d-czasy.mjs, więc dział dodał bramkę `gpu3d-czasy-testy` do mapy. Obie zmiany podlegają ocenie jak praca Operatora. Uwaga o konflikcie z poz. 74 z 10-operator-r1.md jest nieaktualna. Zakres diffu licz względem e5fad4d3f.
+
+## DOPISEK DZIAŁU 2026-12-30, RUNDA 2 (rozstrzygnięcie G3)
+Pytanie „czy workflow_dispatch zadziała bez pliku na main” to sprawa faktu, nie decyzji człowieka. W tym repo zadziałało dla workflow, którego nie ma na main: tauri-windows.yml uruchomiony przez workflow_dispatch na rust-port-wip/civ3-claude-20261220 (2026-12-20) i na rust-port-wip/claude-d5-cargo-lock-fc (2026-12-23), odczyt `gh api repos/{owner}/{repo}/actions/runs?event=workflow_dispatch`. GitHub zna workflow po jego pierwszym przebiegu, a tauri-gpu3d.yml ma ich wiele (stan active). Wybór istniejącego pliku z wejściem jest więc zgodny z G3.
+Faktyczne ręczne uruchomienie z wejściem testy_ignorowane=true wykona dział po wypchnięciu gałęzi -fc, przed zgłoszeniem do integracji. Etapy oceniają G3 z pliku i polecenia; brak przebiegu na GitHubie nie jest podstawą FAIL ani DECISION_REQUIRED, tylko uwagą.
+Pozycja 6 z Final Control r1 (#[ignore] w rust-port/engine) jest poza zakresem; dział zgłosi ją osobno.
