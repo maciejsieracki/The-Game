@@ -1,6 +1,6 @@
 # Stan CI portu Rust (gałąź rust-port-wip/civ3-claude-20261220)
 
-Temat: R-CLAUDE-D5-RAPORT-CI-ZBIORCZY-20261224. Dokument ma jeden cel: liczby pochodzą z odczytanych przebiegów GitHub Actions, a nie z pamięci ani szacunków.
+Temat: R-CLAUDE-D5-RAPORT-CI-ZBIORCZY-20261224; odświeżenie: R-CLAUDE-D5-STAN-CI-ODSWIEZENIE-20261230. Dokument ma jeden cel: liczby pochodzą z odczytanych przebiegów GitHub Actions, a nie z pamięci ani szacunków.
 
 ## Jak odświeżyć (K5)
 
@@ -14,40 +14,95 @@ Wynik zapisany przy tym odczycie: `dyspozycje/autobot/runs/R-CLAUDE-D5-RAPORT-CI
 
 ## Jak czytać liczby
 
-- Odczyt: 2026-12-24T05:43:08.533Z (UTC), repo `maciejsieracki/The-Game`, gałąź `rust-port-wip/civ3-claude-20261220`.
-- Próba: 337 przebiegów (od 2026-12-20T09:40:49Z do 2026-12-24T04:34:11Z). Zakończone: 336. W toku, pominięte: 1.
-- Wyniki przebiegów (zakończone): zielone 170, czerwone 112, anulowane 54, inne 0.
-- Czas joba liczony jest tylko z jobów zakończonych sukcesem lub porażką. Joby anulowane są niepełne, więc nie wchodzą do mediany.
-- Przebieg w toku jest pominięty i policzony osobno.
-- Kolumna „Przebiegi” to liczba przebiegów, w których dany job wystąpił. Kolumny zielone, czerwone i anulowane liczą joby, nie przebiegi.
-- Numer przebiegu („nr”) jest liczony w obrębie jednego workflow. Jednoznaczny jest id runu.
-- Brak danych jest napisany słowami („brak danych”), nie zerem.
-- Nie ma w tym dokumencie stanu „wszystko zielone”. W próbie są czerwone i anulowane przebiegi, a jeden przebieg jest w toku.
+- Odczyt tabel (a), (c) i (d): 2026-12-30T18:11:22.076Z (UTC), repo `maciejsieracki/The-Game`, gałąź `rust-port-wip/civ3-claude-20261220`, polecenie `node tools/ci-raport.mjs rust-port-wip/civ3-claude-20261220 --runs 337`. Wynik zapisany w `runs/R-CLAUDE-D5-STAN-CI-ODSWIEZENIE-20261230/` (tylko raport tematu; wynik narzędzia nie jest dołączony do repo).
+- Odczyt kosztu w JSON (suma minut po przebiegach, tabela w punkcie (d)): 2026-12-30T18:18:00Z, to samo polecenie z `--json`. Próba tego odczytu jest o kilka minut późniejsza (5 przebiegów w toku).
+- Próba (odczyt tabel): 337 przebiegów, od 2026-12-24T15:07:11Z do 2026-12-30T18:11:08Z. Zakończone: 336. W toku, pominięte: 1.
+- Wyniki zakończonych przebiegów: zielone 266, czerwone 10, anulowane 60, inne 0.
+- Poprzedni odczyt (2026-12-24T05:43:08Z) miał inne okno: 337 przebiegów od 2026-12-20T09:40:49Z, zielone 170, czerwone 112, anulowane 54. Okna przylegają do siebie i nie nakładają się, więc różnice liczb to przesunięcie okna, nie sama zmiana stanu CI.
+- Reguły liczenia bez zmian: czas joba tylko z jobów zakończonych sukcesem lub porażką; przebieg w toku pominięty; kolumna „Przebiegi” to liczba przebiegów z danym jobem, a kolumny zielone/czerwone/anulowane liczą joby; brak danych jest napisany słowami, nie zerem.
+- Workflow na gałęzi, które w odczycie nie mają wiersza w tabeli (a): `diag-apt.yml` (DIAG apt mirror), `diag-newgame.yml` (DIAG newgame) i `z1-native-tauri.yml`. Nie zmierzono, czy mają przebiegi poza próbą; w tej próbie ich nie ma.
+- Przebiegi z ostatnich minut (po 18:11:08Z, poza próbą tabeli (a)) są w punkcie (a), Y1, z numerami w nawiasach.
 
-## (a) Tabela stanu (wynik narzędzia)
+## (a) Tabela stanu (wynik narzędzia, odczyt 2026-12-30T18:11:22Z)
 
 | Workflow | Job | Przebiegi | Zielone | Czerwone | Anulowane | Mediana czasu joba | Rozrzut min–maks | Najdłuższy krok (mediana) | Ostatni przebieg (id runu) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |
-| actionlint (składnia workflow) | actionlint (wszystkie .github/workflows) | 16 | 15 | 0 | 1 | 0:44 | 0:18–0:55 | Checkout (0:40) | run 51510160116 (nr 63 w workflow, d4df7c63b) |
-| Bridge contract (engine test, Tauri shell probe, frontend contract) | bridge contract (handler list, engine test, Tauri shell probe) | 8 | 5 | 1 | 2 | 10:51 | 4:39–15:46 | Bridge contract (node tests/bridge_contract.cjs) (9:33) | run 51510160030 (nr 36 w workflow, d4df7c63b) |
-| Cargo --locked guard (workflows + lockfiles) | Every resolving cargo command uses --locked; lockfiles are current | 15 | 14 | 0 | 1 | 0:51 | 0:22–0:58 | Checkout (0:39) | run 51510160158 (nr 59 w workflow, d4df7c63b) |
-| Code language (new lines in English, warn mode) | Lint added lines for Polish diacritics (warn) | 14 | 14 | 0 | 0 | 2:28 | 1:48–2:54 | Run actions/checkout@v4 (1:52) | run 51510160112 (nr 55 w workflow, d4df7c63b) |
-| Frontend v2 (typecheck + harness mapy 168x120 w Chromium) | Typecheck i harness:mapa-duza | 50 | 50 | 0 | 0 | 1:26 | 0:59–9:06 | Harness nowej gry (newgame, Chromium) (1:18) | run 51510160201 (nr 132 w workflow, d4df7c63b) |
-| Rust engine (Linux + Windows parity) | civ-i18n (fmt, test, clippy) | 34 | 32 | 0 | 2 | 0:55 | 0:25–1:09 | Checkout (0:39) | run 51489606892 (nr 1001 w workflow, ee5e0c7d0) |
-| Rust engine (Linux + Windows parity) | Native Windows parity, tests, clippy and benchmarks | 77 | 8 | 40 | 29 | 26:20 | 0:02–83:53 | All engine targets (51:58) | run 51489606892 (nr 1001 w workflow, ee5e0c7d0) |
-| Rust engine (Linux + Windows parity) | Public parity, tests, clippy and benchmarks | 77 | 9 | 38 | 30 | 38:56 | 0:41–64:37 | All engine targets (37:49) | run 51489606892 (nr 1001 w workflow, ee5e0c7d0) |
-| Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia) | civ-client (fmt, clippy) | 18 | 17 | 0 | 1 | 1:31 | 0:46–1:45 | Checkout (0:41) | run 51510160202 (nr 67 w workflow, d4df7c63b) |
-| Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia) | civ-desktop (fmt, clippy; cechy domyslne i gpu3d) | 18 | 16 | 0 | 2 | 3:32 | 2:47–11:29 | Clippy (cechy domyslne) (1:45) | run 51510160202 (nr 67 w workflow, d4df7c63b) |
-| Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia) | civ-view-model (fmt, clippy) | 18 | 17 | 0 | 1 | 0:58 | 0:24–1:10 | Checkout (0:40) | run 51510160202 (nr 67 w workflow, d4df7c63b) |
-| Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia) | Straznik pokrycia fmt/clippy (node --test) | 18 | 17 | 1 | 0 | 0:46 | 0:17–0:53 | Checkout (0:39) | run 51510160202 (nr 67 w workflow, d4df7c63b) |
-| Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia) | web-compare-engine-inputs (fmt, clippy) | 3 | 3 | 0 | 0 | 1:23 | 1:14–1:34 | Checkout (0:39) | run 51510160202 (nr 67 w workflow, d4df7c63b) |
-| Rust renderer (scaffold, CPU + GPU feature build) | Format, clippy and tests (no GPU) | 71 | 27 | 36 | 8 | 5:44 | 1:43–18:19 | Tests (feature gpu, on lavapipe, serial; SKIPPED without adapter fails) (9:11) | run 51510160115 (nr 341 w workflow, d4df7c63b) |
-| Rust renderer (scaffold, CPU + GPU feature build) | MSRV 1.87 build and tests (feature gpu) | 71 | 58 | 7 | 6 | 8:04 | 1:31–16:48 | Tests on MSRV with the committed lock (gpu on lavapipe, serial; SKIPPED or crash fails) (12:32) | run 51510160115 (nr 341 w workflow, d4df7c63b) |
-| Rust renderer (scaffold, CPU + GPU feature build) | Web vs Rust screenshot comparison (lavapipe + Chromium) | 37 | 30 | 3 | 4 | 5:22 | 2:23–12:37 | Web compare at quality high (MSAA, llvmpipe reference, 43 scenes) (4:31) | run 51510160115 (nr 341 w workflow, d4df7c63b) |
-| Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1) | gpu3d tests on lavapipe (serial, no skip) | 15 | 9 | 0 | 6 | 13:11 | 10:14–15:30 | Tests (feature gpu3d, serial, REQUIRE_GPU=1) (12:01) | run 51510160118 (nr 60 w workflow, d4df7c63b) |
-| Tauri Windows cargo check (--locked, default and gpu3d) | cargo check --locked on Windows (default and gpu3d) | 14 | 12 | 0 | 2 | 4:46 | 3:43–5:09 | cargo check --locked (default features) (2:49) | run 51510160176 (nr 50 w workflow, d4df7c63b) |
-| Tauri Windows cargo check (--locked, default and gpu3d) | Shared direct dependency versions match across lockfiles | 14 | 14 | 0 | 0 | 0:45 | 0:18–1:01 | Checkout (0:40) | run 51510160176 (nr 50 w workflow, d4df7c63b) |
-| Tauri Windows x64 | Unsigned MSI and NSIS installers | 1 | 1 | 0 | 0 | 23:44 | 23:44–23:44 | Install pinned Tauri CLI (11:35) | run 50624195667 (nr 3 w workflow, 659faae09) |
+| actionlint (składnia workflow) | actionlint (wszystkie .github/workflows) | 21 | 19 | 0 | 2 | 0:47 | 0:20–0:59 | Checkout (0:37) | run 52791791132 (nr 194 w workflow, e1ca97523) |
+| Bridge contract (engine test, Tauri shell probe, frontend contract) | bridge contract (handler list, engine test, Tauri shell probe) | 33 | 22 | 4 | 7 | 12:04 | 0:53–16:40 | Bridge contract (node tests/bridge_contract.cjs) (10:38) | run 52789702378 (nr 198 w workflow, aebcc5908) |
+| Cargo --locked guard (workflows + lockfiles) | Every resolving cargo command uses --locked; lockfiles are current | 22 | 20 | 0 | 2 | 0:58 | 0:29–1:09 | Checkout (0:39) | run 52791791042 (nr 192 w workflow, e1ca97523) |
+| Code language (new lines in English, blocking) | Lint added lines for Polish letters (blocking) | 38 | 38 | 0 | 0 | 2:03 | 1:28–3:33 | Run actions/checkout@v4 (1:43) | run 52791791024 (nr 238 w workflow, e1ca97523) |
+| Code language (new lines in English, warn mode) | Lint added lines for Polish diacritics (warn) | 5 | 5 | 0 | 0 | 2:14 | 1:54–3:37 | Run actions/checkout@v4 (1:35) | run 51657566802 (nr 133 w workflow, 7ba1ad185) |
+| Frontend v2 (typecheck + harness mapy 168x120 w Chromium) | Typecheck i harness:mapa-duza | 32 | 23 | 5 | 4 | 8:50 | 6:37–10:16 | Testy frontend-v2 (node --test, wszystkie *.test.mjs) (2:49) | run 52791791030 (nr 288 w workflow, e1ca97523) |
+| MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n) | civ-desktop on MSRV 1.88 (default features and gpu3d) | 35 | 29 | 0 | 6 | 3:28 | 2:28–3:59 | Check default features (1:50) | run 52791791061 (nr 156 w workflow, e1ca97523) |
+| MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n) | civ-engine on MSRV 1.88 (library and bridge contract target) | 35 | 29 | 0 | 6 | 1:44 | 1:18–2:25 | Check library (0:48) | run 52791791061 (nr 156 w workflow, e1ca97523) |
+| MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n) | Declaration guard (rust-version and toolchain pins) | 35 | 29 | 0 | 6 | 0:45 | 0:17–0:54 | Checkout (0:38) | run 52791791061 (nr 156 w workflow, e1ca97523) |
+| MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n) | MSRV 1.88 check (rust-port/client) | 35 | 29 | 0 | 6 | 1:12 | 0:49–1:43 | Checkout (0:36) | run 52791791061 (nr 156 w workflow, e1ca97523) |
+| MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n) | MSRV 1.88 check (rust-port/i18n) | 35 | 27 | 0 | 8 | 0:52 | 0:28–1:03 | Checkout (0:37) | run 52791791061 (nr 156 w workflow, e1ca97523) |
+| MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n) | MSRV 1.88 check (rust-port/renderer/tools/web_compare/engine_inputs) | 35 | 28 | 0 | 7 | 1:17 | 0:50–1:32 | Checkout (0:35) | run 52791791061 (nr 156 w workflow, e1ca97523) |
+| MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n) | MSRV 1.88 check (rust-port/view-model) | 35 | 28 | 0 | 7 | 0:56 | 0:28–1:04 | Checkout (0:37) | run 52791791061 (nr 156 w workflow, e1ca97523) |
+| Rust engine (Linux + Windows parity) | civ-i18n (fmt, test, clippy) | 15 | 14 | 0 | 1 | 0:56 | 0:29–1:01 | Checkout (0:38) | run 52791791033 (nr 1132 w workflow, e1ca97523) |
+| Rust engine (Linux + Windows parity) | Guard - test steps after a lint step still run | 9 | 9 | 0 | 0 | 0:44 | 0:18–0:48 | Checkout (0:38) | run 52791791033 (nr 1132 w workflow, e1ca97523) |
+| Rust engine (Linux + Windows parity) | Native Windows parity, tests, clippy and benchmarks | 15 | 12 | 0 | 3 | 54:54 | 39:56–68:53 | All engine targets (43:10) | run 52791791033 (nr 1132 w workflow, e1ca97523) |
+| Rust engine (Linux + Windows parity) | Public parity, tests, clippy and benchmarks | 15 | 12 | 0 | 3 | 38:44 | 31:46–55:11 | All engine targets (30:28) | run 52791791033 (nr 1132 w workflow, e1ca97523) |
+| Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia) | civ-client (fmt, clippy) | 16 | 11 | 0 | 5 | 1:20 | 0:54–1:35 | Checkout (0:34) | run 51700256466 (nr 173 w workflow, 3d49b6c0c) |
+| Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia) | civ-desktop (fmt, clippy; cechy domyslne i gpu3d) | 16 | 12 | 0 | 4 | 3:15 | 2:37–3:34 | Clippy (cechy domyslne) (1:16) | run 51700256466 (nr 173 w workflow, 3d49b6c0c) |
+| Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia) | civ-view-model (fmt, clippy) | 16 | 10 | 0 | 6 | 0:56 | 0:34–1:01 | Checkout (0:38) | run 51700256466 (nr 173 w workflow, 3d49b6c0c) |
+| Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia) | Straznik pokrycia fmt/clippy (node --test) | 16 | 12 | 0 | 4 | 0:42 | 0:17–0:49 | Checkout (0:37) | run 51700256466 (nr 173 w workflow, 3d49b6c0c) |
+| Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia) | web-compare-engine-inputs (fmt, clippy) | 16 | 11 | 0 | 5 | 1:21 | 0:52–1:35 | Checkout (0:37) | run 51700256466 (nr 173 w workflow, 3d49b6c0c) |
+| Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia) | civ-client (fmt, clippy) | 19 | 17 | 0 | 2 | 1:24 | 0:50–1:43 | Checkout (0:37) | run 52791791008 (nr 233 w workflow, e1ca97523) |
+| Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia) | civ-client tests (cargo test --all-targets) | 19 | 16 | 0 | 3 | 12:27 | 8:17–14:22 | Tests (all targets) (11:45) | run 52791791008 (nr 233 w workflow, e1ca97523) |
+| Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia) | civ-desktop (fmt, clippy; cechy domyslne i gpu3d) | 19 | 18 | 0 | 1 | 3:27 | 2:36–3:45 | Clippy (cechy domyslne) (1:37) | run 52791791008 (nr 233 w workflow, e1ca97523) |
+| Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia) | civ-view-model (fmt, clippy) | 19 | 18 | 0 | 1 | 0:52 | 0:29–1:04 | Checkout (0:35) | run 52791791008 (nr 233 w workflow, e1ca97523) |
+| Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia) | civ-view-model tests (cargo test --all-targets) | 19 | 18 | 0 | 1 | 0:56 | 0:29–1:14 | Checkout (0:35) | run 52791791008 (nr 233 w workflow, e1ca97523) |
+| Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia) | Straznik pokrycia fmt/clippy (node --test) | 19 | 17 | 0 | 2 | 0:42 | 0:17–0:50 | Checkout (0:38) | run 52791791008 (nr 233 w workflow, e1ca97523) |
+| Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia) | web-compare-engine-inputs (fmt, clippy) | 19 | 18 | 0 | 1 | 1:13 | 0:48–1:32 | Clippy (0:28) | run 52791791008 (nr 233 w workflow, e1ca97523) |
+| Rust renderer (scaffold, CPU + GPU feature build) | Format, clippy and tests (no GPU) | 20 | 16 | 2 | 2 | 16:11 | 1:45–18:22 | Tests (feature gpu, on lavapipe, serial; SKIPPED without adapter fails) (10:01) | run 52791791103 (nr 475 w workflow, e1ca97523) |
+| Rust renderer (scaffold, CPU + GPU feature build) | Guard - test steps after a lint step still run | 13 | 13 | 0 | 0 | 0:42 | 0:17–0:51 | Checkout (0:37) | run 52791791103 (nr 475 w workflow, e1ca97523) |
+| Rust renderer (scaffold, CPU + GPU feature build) | MSRV 1.88 build and tests (feature gpu) | 20 | 17 | 0 | 3 | 14:26 | 9:45–18:58 | Tests on MSRV with the committed lock (gpu on lavapipe, serial; SKIPPED or crash fails) (13:27) | run 52791791103 (nr 475 w workflow, e1ca97523) |
+| Rust renderer (scaffold, CPU + GPU feature build) | Web vs Rust screenshot comparison (lavapipe + Chromium) | 20 | 17 | 0 | 3 | 12:35 | 9:39–23:00 | Web compare at quality high (MSAA, llvmpipe reference, 61 scenes) (5:22) | run 52791791103 (nr 475 w workflow, e1ca97523) |
+| Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1) | gpu3d tests on lavapipe (serial, no skip) | 34 | 23 | 0 | 11 | 19:41 | 13:04–29:35 | Tests (feature gpu3d, serial, REQUIRE_GPU=1) (18:24) | run 52789702341 (nr 225 w workflow, aebcc5908) |
+| Tauri Windows cargo check (--locked, default and gpu3d) | cargo check --locked on Windows (default and gpu3d) | 27 | 25 | 0 | 2 | 4:18 | 3:09–5:20 | cargo check --locked (default features) (2:23) | run 52791791145 (nr 199 w workflow, e1ca97523) |
+| Tauri Windows cargo check (--locked, default and gpu3d) | Shared direct dependency versions match across lockfiles | 27 | 26 | 0 | 1 | 0:42 | 0:19–0:52 | Checkout (0:37) | run 52791791145 (nr 199 w workflow, e1ca97523) |
+| Tools tests (node --test, every tools/**/*.test.mjs) | Tools tests (node --test, every tools/**/*.test.mjs) | 19 | 11 | 0 | 8 | 1:09 | 1:05–1:27 | Run actions/checkout@v4 (0:41) | run 52809857683 (nr 28 w workflow, ede6ee32f) |
+
+### (a1) Czasy jobów z 3 ostatnich zielonych przebiegów na gałęzi (Y1)
+
+Źródło: `gh api` (tylko odczyt), `actions/workflows/<id>/runs?branch=…&status=success&per_page=3`, potem `actions/runs/<id>/jobs`. Czas = `completed_at` − `started_at` joba, w formacie m:ss. Przebiegi nr 202, 200, 251, 31 (ostatnie, 2026-12-30T18:11:50Z) są nowsze niż próba tabeli (a) i tam ich nie ma. Wszystkie 37 przebiegów zielonych, 94 joby, conclusion = success. Przebieg tauri-windows.yml (nr 3, `workflow_dispatch`, 2026-12-20) jest jedynym w tym workflow i nie ma nowszego zielonego przebiegu na gałęzi.
+
+| Workflow | Job | Przebiegi (nr i czas joba, od najnowszego) |
+| --- | --- | --- |
+| tauri-windows.yml | Unsigned MSI and NSIS installers | nr 3 (50624195667): 23:44 |
+| actionlint.yml | actionlint (wszystkie .github/workflows) | nr 202 (52810260805): 0:23 · nr 194 (52791791132): 0:47 · nr 178 (52728075634): 0:56 |
+| cargo-locked.yml | Every resolving cargo command uses --locked; lockfiles are current | nr 200 (52810260843): 0:57 · nr 192 (52791791042): 1:05 · nr 176 (52728075811): 1:05 |
+| rust-engine.yml | Guard - test steps after a lint step still run | nr 1132 (52791791033): 0:42 · nr 1127 (52775107484): 0:48 · nr 1115 (52735996410): 0:46 |
+| rust-engine.yml | Public parity, tests, clippy and benchmarks | nr 1132 (52791791033): 41:36 · nr 1127 (52775107484): 55:11 · nr 1115 (52735996410): 52:57 |
+| rust-engine.yml | Native Windows parity, tests, clippy and benchmarks | nr 1132 (52791791033): 54:08 · nr 1127 (52775107484): 65:21 · nr 1115 (52735996410): 39:56 |
+| rust-engine.yml | civ-i18n (fmt, test, clippy) | nr 1132 (52791791033): 0:56 · nr 1127 (52775107484): 0:56 · nr 1115 (52735996410): 1:01 |
+| rust-renderer.yml | MSRV 1.88 build and tests (feature gpu) | nr 475 (52791791103): 13:52 · nr 469 (52775107391): 18:58 · nr 457 (52735996429): 15:08 |
+| rust-renderer.yml | Guard - test steps after a lint step still run | nr 475 (52791791103): 0:51 · nr 469 (52775107391): 0:43 · nr 457 (52735996429): 0:45 |
+| rust-renderer.yml | Format, clippy and tests (no GPU) | nr 475 (52791791103): 15:22 · nr 469 (52775107391): 17:18 · nr 457 (52735996429): 18:22 |
+| rust-renderer.yml | Web vs Rust screenshot comparison (lavapipe + Chromium) | nr 475 (52791791103): 13:10 · nr 469 (52775107391): 12:25 · nr 457 (52735996429): 23:00 |
+| rust-lint.yml | civ-client (fmt, clippy) | nr 233 (52791791008): 0:56 · nr 217 (52762989104): 1:13 · nr 212 (52745993154): 1:43 |
+| rust-lint.yml | civ-client tests (cargo test --all-targets) | nr 233 (52791791008): 11:44 · nr 217 (52762989104): 14:01 · nr 212 (52745993154): 14:22 |
+| rust-lint.yml | Straznik pokrycia fmt/clippy (node --test) | nr 233 (52791791008): 0:19 · nr 217 (52762989104): 0:17 · nr 212 (52745993154): 0:42 |
+| rust-lint.yml | civ-view-model (fmt, clippy) | nr 233 (52791791008): 0:31 · nr 217 (52762989104): 0:31 · nr 212 (52745993154): 0:37 |
+| rust-lint.yml | web-compare-engine-inputs (fmt, clippy) | nr 233 (52791791008): 0:58 · nr 217 (52762989104): 1:06 · nr 212 (52745993154): 0:53 |
+| rust-lint.yml | civ-desktop (fmt, clippy; cechy domyslne i gpu3d) | nr 233 (52791791008): 3:32 · nr 217 (52762989104): 2:36 · nr 212 (52745993154): 3:17 |
+| rust-lint.yml | civ-view-model tests (cargo test --all-targets) | nr 233 (52791791008): 0:35 · nr 217 (52762989104): 1:04 · nr 212 (52745993154): 0:39 |
+| frontend-v2.yml | Typecheck i harness:mapa-duza | nr 288 (52791791030): 8:36 · nr 285 (52781270243): 9:08 · nr 274 (52762989052): 7:43 |
+| tauri-gpu3d.yml | gpu3d tests on lavapipe (serial, no skip) | nr 225 (52789702341): 19:34 · nr 223 (52781270307): 19:18 · nr 211 (52762989248): 18:53 |
+| bridge-contract.yml | bridge contract (handler list, engine test, Tauri shell probe) | nr 198 (52789702378): 13:22 · nr 196 (52781270323): 15:05 · nr 192 (52775107315): 14:13 |
+| msrv.yml | Declaration guard (rust-version and toolchain pins) | nr 156 (52791791061): 0:29 · nr 155 (52789702326): 0:47 · nr 153 (52781270236): 0:46 |
+| msrv.yml | civ-engine on MSRV 1.88 (library and bridge contract target) | nr 156 (52791791061): 2:13 · nr 155 (52789702326): 2:00 · nr 153 (52781270236): 2:05 |
+| msrv.yml | MSRV 1.88 check (rust-port/renderer/tools/web_compare/engine_inputs) | nr 156 (52791791061): 0:50 · nr 155 (52789702326): 1:27 · nr 153 (52781270236): 1:30 |
+| msrv.yml | MSRV 1.88 check (rust-port/i18n) | nr 156 (52791791061): 0:31 · nr 155 (52789702326): 0:56 · nr 153 (52781270236): 0:55 |
+| msrv.yml | MSRV 1.88 check (rust-port/view-model) | nr 156 (52791791061): 0:39 · nr 155 (52789702326): 0:59 · nr 153 (52781270236): 0:58 |
+| msrv.yml | civ-desktop on MSRV 1.88 (default features and gpu3d) | nr 156 (52791791061): 3:44 · nr 155 (52789702326): 2:57 · nr 153 (52781270236): 2:55 |
+| msrv.yml | MSRV 1.88 check (rust-port/client) | nr 156 (52791791061): 1:02 · nr 155 (52789702326): 1:03 · nr 153 (52781270236): 1:29 |
+| tauri-windows-check.yml | Shared direct dependency versions match across lockfiles | nr 199 (52791791145): 0:28 · nr 198 (52789702275): 0:19 · nr 196 (52781270467): 0:46 |
+| tauri-windows-check.yml | cargo check --locked on Windows (default and gpu3d) | nr 199 (52791791145): 4:28 · nr 198 (52789702275): 4:41 · nr 196 (52781270467): 5:20 |
+| code-language.yml | Lint added lines for Polish letters (blocking) | nr 251 (52810262987): 2:30 · nr 238 (52791791024): 3:33 · nr 237 (52789702325): 2:26 |
+| tools-testy.yml | Tools tests (node --test, every tools/**/*.test.mjs) | nr 31 (52810260836): 1:16 · nr 28 (52809857683): 1:05 · nr 27 (52809170995): 1:09 |
 
 ## (b) Co sprawdza każdy workflow i kiedy się uruchamia
 
@@ -65,7 +120,40 @@ Wynik zapisany przy tym odczycie: `dyspozycje/autobot/runs/R-CLAUDE-D5-RAPORT-CI
 - **Tauri Windows check** (`tauri-windows-check.yml`): `cargo check --locked` na Windows (cechy domyślne i gpu3d) oraz zgodność wspólnych wersji zależności między lockfile; uruchamia się przy zmianach w `src-tauri/{src,Cargo.toml,Cargo.lock,build.rs,tauri.conf.json,capabilities}`, w `rust-port/{client,engine,renderer,view-model,i18n}/` (`src/**`, `Cargo.toml`, `Cargo.lock`, `engine/data/**`, `renderer/assets/**`), w `locales/**`, w `tools/cargo-lock-wersje*.mjs` i we własnym pliku `tauri-windows-check.yml`, a nie przy zmianach w `src-tauri/frontend-v2/**` (to robi Frontend v2).
 - **Tauri Windows x64** (`tauri-windows.yml`): buduje niepodpisane instalatory MSI i NSIS; uruchamia się ręcznie albo przy pushu na gałąź `autobot/real24-staging`, ale tylko przy zmianie `src-tauri/**` lub własnego pliku `tauri-windows.yml`; w próbie jest jeden przebieg (run 50624195667, nr 3, uruchomiony ręcznie, `workflow_dispatch`), zielony, 23:44.
 
-## (c) Czerwone przebiegi z ostatnich 7 dni
+## (c) Czerwone i anulowane przebiegi od poprzedniego odczytu (Y2)
+
+Zakres: wszystkie 10 czerwonych przebiegów w próbie (od 2026-12-24T16:12:47Z) jest po poprzednim odczycie (2026-12-24T05:43:08Z), więc wszystkie 10 to „od poprzedniego odczytu”. Lista pochodzi z odczytu narzędzia (sekcja „Czerwone przebiegi z ostatnich 7 dni”, która w tym odczycie obejmuje wszystkie 10). Przyczyny: z logów joba (`gh api actions/jobs/<id>/logs`, odczyt), krok z `conclusion = failure` z `gh api actions/runs/<id>/jobs`.
+
+Kody przyczyn nowe w tym odczycie (N1–N3). Kody C1–C11 z poprzedniego odczytu dotyczyły innego okna i nie są tu używane.
+
+- **N1**: `tests/bridge_contract.cjs`, AssertionError „Tauri handler list differs from EXPECTED_TAURI_HANDLERS”. Lista handlerów w `src-tauri` ma 6 pozycji `save_slots::*` (allocate_save_slot, delete_save, list_saves, read_save, set_last_played, write_save), których nie ma w liście oczekiwanej. Asercja: `bridge_contract.cjs:99` (wywołana z linii 117).
+- **N2**: krok `tools/check-frontend-ci-paths.mjs --dynamic`, komunikat „read outside paths: src-tauri/src/lib.rs (read by src/controller/saveSlots.test.mjs)”. Testy node (`# fail 0` we wszystkich pięciu jobach) przeszły; czerwony jest tylko krok sprawdzania ścieżek.
+- **N3**: `cargo clippy` w jobie „Format, clippy and tests (no GPU)”, błąd `manually filling a slice` w teście `gpu_web_compare`, kod wyjścia 101.
+
+| Przebieg (id) | nr w workflow | SHA | Data UTC | Workflow / job | Krok z błędem | Przyczyna (z logu) | Naprawiona? |
+| --- | ---: | --- | --- | --- | --- | --- | --- |
+| 51622272167 | 396 | f97088a64 | 2026-12-24 16:12 | Rust renderer / Format, clippy and tests (no GPU) | Clippy (feature gpu) | N3 | Tak w sensie „późniejszy zielony przebieg tego joba”: 52735996429 (nr 457, 5f18d6efd, 2026-12-30 11:00Z). Commit poprawki nieustalony. |
+| 51739765903 | 248 | d52318cd7 | 2026-12-25 06:29 | Frontend v2 / Typecheck i harness mapy 168x120 | Check the reads of the node steps against paths | N2 | Tak: commit 669cadd722 (2026-12-30 07:48Z, dodaje lib.rs do paths frontend-v2.yml). Zielony od 52762989052 (nr 274, 16de03b37). |
+| 51739766045 | 160 | d52318cd7 | 2026-12-25 06:29 | Bridge contract / bridge contract (handler list…) | Bridge contract (node tests/bridge_contract.cjs) | N1 | Tak: commit fba0026e82 (2026-12-25 07:40Z, D3-42 r5). Zielony od 52789702378 (nr 198, aebcc5908), który zawiera fba0026e82. |
+| 51744067436 | 163 | 9a9e641bf | 2026-12-25 07:02 | Bridge contract | Bridge contract (node tests/bridge_contract.cjs) | N1 | Jak wyżej. |
+| 51744067444 | 251 | 9a9e641bf | 2026-12-25 07:02 | Frontend v2 / Typecheck | Check the reads of the node steps against paths | N2 | Jak wyżej. |
+| 51749781269 | 255 | a1e5bf630 | 2026-12-25 07:45 | Frontend v2 / Typecheck | Check the reads of the node steps against paths | N2 | Jak wyżej. |
+| 51752410247 | 256 | 6bc94828d | 2026-12-25 08:06 | Frontend v2 / Typecheck | Check the reads of the node steps against paths | N2 | Jak wyżej. |
+| 52705425613 | 167 | 7130befa7 | 2026-12-30 07:43 | Bridge contract | Bridge contract (node tests/bridge_contract.cjs) | N1 | Tak: aebcc5908 (zielony) zawiera fba0026e82; 7130befa7 tego commita nie zawiera (merge-base sprawdzony; w tym SHA lista `bridge_contract.cjs` nie ma `save_slots`). |
+| 52714011517 | 261 | 02f740b8f | 2026-12-30 08:41 | Frontend v2 / Typecheck | Check the reads of the node steps against paths | N2 | Tak: aebcc5908 zawiera 669cadd722; 02f740b8f nie zawiera (merge-base sprawdzony). |
+| 52714011577 | 171 | 02f740b8f | 2026-12-30 08:41 | Bridge contract | Bridge contract (node tests/bridge_contract.cjs) | N1 | Jak wyżej (02f740b8f nie zawiera fba0026e82). |
+
+Uwagi do „Naprawiona?”: to stwierdzenie, że późniejszy przebieg tego samego joba jest zielony, z podaniem SHA. Nie jest to dowód przyczynowości. Dla N3 nie ustalono commita poprawki. Commity 669cadd722 i fba0026e82 są z tej samej sesji D3-42 (r5) i zostały sprawdzone w historii git, nie w CI.
+
+Uwaga do N2: w logu jobu z 2026-12-30 (163142986149) widać też linie `not ok` z kroków harnessu (np. `src/main.viewRefresh.error.test.mjs`). Te kroki mają konkluzję success, więc nie są przyczyną czerwieni. Nie analizowano ich dalej.
+
+### Anulowane przebiegi (60 zakończonych w próbie)
+
+- Przyczyna per przebieg: nieustalona. Nie sprawdzono logu każdego z 60 przebiegów.
+- Wszystkie 13 plików workflow w worktree tematu zawiera `cancel-in-progress` (grep). Najbardziej prawdopodobna przyczyna to anulowanie przez nowszy push na tę samą gałąź. To hipoteza, nie stwierdzenie.
+- Dla porównania: poprzedni odczyt miał 54 anulowane z 336 zakończonych; obecny 60 z 336 zakończonych.
+
+### Historia: poprzedni odczyt (2026-12-24T05:43:08Z), czerwone przebiegi z tamtego okna
 
 Próba obejmuje całą historię gałęzi: zapytanie `actions/runs?branch=…&created=<2026-12-20T09:40:49Z` zwraca `total_count` 0 (odczyt kontrolny z 2026-12-24, `runs/R-CLAUDE-D5-RAPORT-CI-ZBIORCZY-20261224/ci-odczyt-kontrolny-historia-2026-12-24.md`). Przebiegi nie pojawiają się wstecz, więc to samo było prawdą w odczycie 05:43:08Z. Najstarszy przebieg w próbie to 2026-12-20T09:40:49Z, więc próba 337 przebiegów (`--runs 337`) nie jest ucięta. Okno 7 dni (od 2026-12-17) jest pokryte w całości, a gałąź ma 4 dni historii. Lista poniżej to czerwone przebiegi z próby na chwilę odczytu 2026-12-24T05:43:08Z (112 czerwonych wśród zakończonych; przebieg 51510160188, nr 1010, był w toku i został pominięty). Gałąź rośnie: w odczycie kontrolnym z 2026-12-24T06:36Z jest 347 przebiegów (178 zielonych, 114 czerwonych, 54 anulowane, 1 w toku). Liczby w tabeli (a) i w tym punkcie nie są odświeżone po odczycie 05:43:08Z.
 
@@ -207,32 +295,40 @@ Ustalone czym naprawiono (sprawdzone w historii git):
 | 51459139336 | 43 | 2026-12-23 23:01 | Rust lint | Straznik pokrycia fmt/clippy (node --test) / Testy strażnika | C9 | Straznik pokrycia fmt/clippy: tak, kolejny zielony run 50 (4ef5487d8, 2026-12-24) |
 | 51510160030 | 36 | 2026-12-24 04:34 | Bridge contract | bridge contract (handler list, engine test, Tauri shell probe) / Bridge contract (node tests/bridge_contract.cjs) | C9 | bridge contract: nie, brak późniejszego zielonego w próbie |
 
-## (d) Koszt minut (szacunek)
+## (d) Koszt minut (szacunek i suma; odczyt 2026-12-30)
 
-- Reguła: koszt to suma po workflow mediany kosztu jego pełnego przebiegu, liczona tylko z przebiegów z wyzwalaczem `push` (pole `event` = `push`) i z danymi o jobach. Przebiegi ręczne (`workflow_dispatch`) i z `pull_request` nie wchodzą do sumy; przebieg bez danych o jobach nie jest próbką (brak danych, nie zero).
-- Dlaczego tak: jeden push, który dotyka wszystkich ścieżek z `paths:`, uruchamia każdy workflow z wyzwalaczem `push` raz, więc suma po workflow to koszt jednego pełnego pusha. Tauri Windows x64 ma wyzwalacz `push` tylko na `autobot/real24-staging`, więc na tej gałęzi nie wchodzi do sumy (zob. niżej).
-- Odczyt: 2026-12-24T06:33:18Z, `node tools/ci-raport.mjs rust-port-wip/civ3-claude-20261220 --runs 337 --json`, zapisany w `runs/R-CLAUDE-D5-RAPORT-CI-ZBIORCZY-20261224/ci-raport-koszt-push-odczyt-2.json` (pola `cost.perOs` i `cost.byWorkflow`). To inne okno niż tabela (a): 337 najnowszych przebiegów, od 2026-12-20T15:29:28Z do 2026-12-24T06:12:13Z.
+Dwie metody, obie z tej samej próby 337 przebiegów; nie należy ich mieszać:
 
-| Workflow | Przebiegi push z jobami | Linux (s) | Windows (s) |
+1. **Szacunek per push** (tekst narzędzia, odczyt 2026-12-30T18:11:22Z): suma po workflow mediany kosztu pełnego przebiegu, tylko przebiegi z `event = push` i z danymi o jobach. **Linux 167.4 min, Windows 59.2 min, macOS 0.0 min, inne 0.0 min.** To szacunek kosztu jednego pusha, nie pomiar i nie minuty rozliczeniowe GitHub (czas ścienny jobów z `started_at`/`completed_at`).
+2. **Suma przebiegów** (JSON, odczyt 2026-12-30T18:18:00Z, 332 zakończone w próbie): suma czasów wszystkich przebiegów w oknie. **Linux 10037 min, Windows 3552.5 min.** Pole `cost.perOs` i `cost.byWorkflow` w wyniku JSON.
+
+Porównanie z poprzednim odczytem (2026-12-24T06:33:18Z, `runs/R-CLAUDE-D5-RAPORT-CI-ZBIORCZY-20261224/ci-raport-koszt-push-odczyt-2.json`, metoda 2, 337 przebiegów, okno 2026-12-20T15:29:28Z–2026-12-24T06:12:13Z): Linux 5669 min, Windows 3207 min. Okna przylegają, mają po 337 przebiegów, więc różnica to przyrost w tym okresie: Linux +4368 min (+77%), Windows +345.5 min (+11%). Metoda 1 (mediana per push) nie ma zapisanej wartości z poprzedniego odczytu, więc nie da się jej porównać.
+
+Metoda 2, per workflow (przebiegi w sumie to przebiegi użyte do tej sumy; wartości w minutach):
+
+| Workflow | Przebiegi | Linux (min) | Windows (min) |
 | --- | ---: | ---: | ---: |
-| actionlint | 16 | 43.5 | 0 |
-| Bridge contract | 7 | 607 | 0 |
-| Cargo --locked guard | 15 | 50 | 0 |
-| Code language | 15 | 141 | 0 |
-| Frontend v2 | 49 | 86 | 0 |
-| Rust engine | 40 | 2608 | 2920 |
-| Rust lint | 17 | 423 | 0 |
-| Rust renderer | 64 | 848.5 | 0 |
-| Tauri gpu3d | 10 | 818 | 0 |
-| Tauri Windows cargo check | 13 | 44 | 287 |
-| **Suma** | | **5669 s = 94.48 min** | **3207 s = 53.45 min** |
+| actionlint (składnia workflow) | 19 | 47 | 0 |
+| Bridge contract (engine test, Tauri shell probe, frontend contract) | 25 | 719 | 0 |
+| Cargo --locked guard (workflows + lockfiles) | 21 | 58 | 0 |
+| Code language (new lines in English, blocking) | 39 | 126 | 0 |
+| Code language (new lines in English, warn mode) | 4 | 129.5 | 0 |
+| Frontend v2 (typecheck + harness mapy 168x120 w Chromium) | 28 | 529.5 | 0 |
+| MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n) | 28 | 602.5 | 0 |
+| Rust engine (Linux + Windows parity) | 12 | 2389.5 | 3293.5 |
+| Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia) | 10 | 441.5 | 0 |
+| Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia) | 15 | 1144 | 0 |
+| Rust renderer (scaffold, CPU + GPU feature build) | 17 | 2562 | 0 |
+| Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1) | 22 | 1177.5 | 0 |
+| Tauri Windows cargo check (--locked, default and gpu3d) | 24 | 42 | 259 |
+| Tools tests (node --test, every tools/**/*.test.mjs) | 12 | 69 | 0 |
 
-- Tauri Windows x64 (poza sumą): 1 przebieg (run 50624195667, nr 3), uruchomiony ręcznie (`workflow_dispatch`), mediana 23:44 (1424 s) z tabeli (a). Nie jest kosztem pusha na tej gałęzi.
-- Poprzednia wersja tego punktu (odczyt 05:43:08Z, bez filtra `push`) dawała Linux 90.8 min i Windows 71.6 min. Składnik Windows 23.7 min pochodził z Tauri Windows x64 i był błędem definicji; nie jest już w sumie.
-- Kierunek błędu: przebiegi, które padły wcześnie, zaniżają medianę (mediana z zakończonych przebiegów bez anulowanych). Zakres `paths:` decyduje, który push uruchamia który workflow, więc koszt pojedynczego pusha zależy od tego, które pliki zmieniono.
-- Szacunek, nie pomiar: czas ścienny jobów z `started_at`/`completed_at`, a nie minuty rozliczeniowe GitHub (zależą od systemu runnera i nie są tu przeliczane).
+- Tauri Windows x64 (`tauri-windows.yml`): poza sumą jak poprzednio. Jedyny przebieg (nr 3, `workflow_dispatch`, 23:44 mediana) nie jest kosztem pusha na tej gałęzi.
+- Kierunek błędu bez zmian: przebiegi, które padły wcześnie, zaniżają medianę (mediana z zakończonych przebiegów bez anulowanych).
 
 ## (e) Co zajmuje najwięcej czasu i co można skrócić (propozycje, bez wdrażania)
+
+Liczby poniżej pochodzą z odczytu 2026-12-24 (poprzedni stan). Aktualne mediany z odczytu 2026-12-30 (tabela (a)): Public parity 38:44 (było 38:56), Native Windows parity 54:54 (było 26:20; rozrzut 39:56–68:53), Tauri gpu3d 19:41 (było 13:11), Bridge contract 12:04 (było 10:51), Rust renderer MSRV 14:26 (było 8:04). Różnice to w dużej części zmiana okna i obciążenia runnerów, nie tylko zmiana kodu.
 
 1. **Rust engine, Public parity**: mediana 38:56, najdłuższy krok „All engine targets” mediana 37:49. To największy pojedynczy koszt. Propozycja: rozbić cele testów na osobne joby, żeby czerwony cel nie czekał na resztę.
 2. **Rust engine, Native Windows parity**: mediana 26:20, zakres 0:02–83:53, z 77 przebiegów: 40 czerwonych i 29 anulowanych. Propozycja: krótki krok fmt i clippy przed długimi testami (fail-fast). Czerwony fmt nie kosztowałby wtedy 30 minut testów. Osobno: poprawić ścieżkę kroku z ukośnikiem (C6) i problem długiej ścieżki w cargo fmt na Windows (C4).
@@ -249,3 +345,4 @@ Te propozycje nie są wdrożone. Zmiana zakresu testów albo progów wymaga decy
 - K6: przebieg CI po pushu wykonuje dział. W tym raporcie NIE WYKONANO: nic nie uruchomiono ponownie, nie dodano komentarzy, nie pushowano.
 - Odczyt tylko do odczytu: `gh api -X GET`. Logi jobów pobrano przez endpoint logów (odczyt). Cztery logi zwróciły HTTP 404 i są opisane jako nieustalone (C11).
 - Nie zmieniano `gra/`, workflow, kodu silnika ani rejestru.
+- Odczyt 2026-12-30 (R-CLAUDE-D5-STAN-CI-ODSWIEZENIE-20261230): wyłącznie odczyty `gh api` i `gh api …/logs`; bez rerunów, komentarzy i pushów.
