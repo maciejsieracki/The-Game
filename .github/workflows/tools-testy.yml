@@ -8,6 +8,29 @@ name: Tools tests (node --test, every tools/**/*.test.mjs)
 # long and would miss the next file that reads something new. The job runs in about
 # 20-45 seconds (measured locally: 20-25 s in a clean clone, up to 45 s on a machine
 # loaded by other jobs), so it runs on every push and every pull request.
+#
+# Duplicate runs (J5 of R-CLAUDE-D5-CI-TESTY-TOOLS-20261230). A test step is removed from its
+# workflow only where this job covers it in full: the same files are read, the runner and the
+# toolchain are not pinned differently, there is no probe environment, and this job's triggers
+# are a superset of that workflow's triggers (this job has no paths filter).
+# Removed:
+#   msrv.yml: "Guard tests" (tools/msrv-spojnosc.test.mjs); the repository guard step stays.
+#   cargo-locked.yml: tools/msrv-spojnosc.test.mjs line of "Guard self-test"; the cargo-locked
+#     self-test line stays (see kept list).
+#   rust-lint.yml: the coverage guard test step (tools/rust-lint-coverage.test.mjs).
+#   rust-engine.yml: "Guard tests" (tools/rust-testy-po-lint.test.mjs).
+#   rust-renderer.yml: "Web pin of build-web.sh is the listed pin" (tools/web-compare-pin.test.mjs);
+#     "Guard tests" in job guard (tools/rust-testy-po-lint.test.mjs).
+#   tauri-windows-check.yml: "Shared direct dependency versions self-test" (tools/cargo-lock-wersje.test.mjs).
+# Kept, with the reason this job does not cover them in full:
+#   code-language.yml: tools/i18n/check-new-code-en.test.mjs and tools/bramki-przed-push.test.mjs.
+#     They are the blocking KOD-EN gate in a job with fetch-depth: 0; this job checks out shallow.
+#     The dispatch also excludes check-new-code-en (poz. 97, a parallel topic) from changes.
+#   cargo-locked.yml: tools/cargo-locked-check.test.mjs. It runs cargo under the pinned Rust 1.100.1;
+#     this job uses the runner's default cargo, so the result could differ.
+#   frontend-v2.yml: tools/check-web-pins-ci.test.mjs with NODE_OPTIONS READ_PROBE and WEB_PINS_PROBE.
+#     The web pin probe log (CI_WEB_PINS_PROBE_LOG) is checked by a later step of the same job;
+#     this job has no probe, so the step cannot be replaced by it.
 "on":
   push:
   pull_request:
@@ -24,6 +47,8 @@ jobs:
   tools-testy:
     name: Tools tests (node --test, every tools/**/*.test.mjs)
     runs-on: ubuntu-latest
+    # 5 min is about 6-12 times the measured run (20-45 s wall, 16-17 s CPU, clean shallow clone;
+    # measurements of R-CLAUDE-D5-CI-TESTY-TOOLS-20261230, rounds 1 and 2).
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4

@@ -132,8 +132,5 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Shared direct dependency versions self-test
-        run: node --test tools/cargo-lock-wersje.test.mjs
-
       - name: Shared direct dependency versions on repository
         run: node tools/cargo-lock-wersje.mjs
