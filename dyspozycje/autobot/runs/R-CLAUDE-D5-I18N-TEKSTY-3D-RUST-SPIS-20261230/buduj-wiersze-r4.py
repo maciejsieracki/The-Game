@@ -265,7 +265,22 @@ def propose(path, t):
     return key
 
 
+# Obrona r4 (zarzut 1 Evaluatora r4): producenci DTO/render w engine/src/domain należą do D3
+# (DZIALY.md:7 „DTO/most dla 3D”; D6 = „poza DTO/render (D3)”, DZIALY.md:11). Lista wg nagłówka
+# pliku (`//!`: producent *Dto dla renderera/webview), nie wg nazwy.
+DTO_D3 = {
+    'engine/src/domain/render_frame.rs',
+    'engine/src/domain/dto_bridge.rs',
+    'engine/src/domain/city_view.rs',
+    'engine/src/domain/map_view.rs',
+    'engine/src/domain/overlays_view.rs',
+    'engine/src/domain/tile_yield_view.rs',
+}
+
+
 def dzial(path):
+    if path in DTO_D3:
+        return 'D3'
     if path.startswith('renderer/'):
         return 'D1'
     if path.startswith('client/'):
@@ -325,6 +340,9 @@ for c in new_rows:
         c[4] = ('NIEROZSTRZYGNIĘTE (funkcja `install_body_inputs`; tekst wchodzi do '
                 '`AdapterError::InvariantViolated` (`engine/src/domain/siege_battle_adapter.rs:57`), '
                 'którego `Display` (`:60`) to `{self:?}`; czy trafia do gracza, nie rozstrzygnięto)')
+for r in rows:
+    if r['cells'][1].split(':')[0] in DTO_D3:
+        r['cells'][10] = 'D3'  # obrona r4, zarzut 1: przydział działu wg DZIALY.md
 for r in rows + [{'cells': c} for c in new_rows]:
     c = r['cells'] if 'cells' in r else r
     if c[4].startswith('NIE TEKST GRY'):
