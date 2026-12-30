@@ -1,5 +1,5 @@
 //! `kamien-avatar-g2.ts` (`a3e12ef35`): the shared blocks of the G2 avatar
-//! figures (Chaska, Estólica, Izijula, the battering ram): rounded boxes,
+//! figures (mace warrior, atlatl and Zulu javelineers, battering ram): rounded boxes,
 //! tubes, sheets, the head with a painted face, limbs and fists, fur.
 //!
 //! One material per colour ([`Palette`]), every geometry indexed with

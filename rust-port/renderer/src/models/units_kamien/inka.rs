@@ -1,5 +1,5 @@
-//! `kamien-inka-opus5.ts` (`a3e12ef35`): Wojownik z maczugą (Chaska) and
-//! Oszczepnik (Estólica) in the G2 avatar style ([`super::avatar_g2`]).
+//! `kamien-inka-opus5.ts` (`a3e12ef35`): the mace warrior (Chaska) and the atlatl
+//! javelineer (Estolica) in the G2 avatar style ([`super::avatar_g2`]).
 
 use std::f64::consts::PI;
 use std::sync::Arc;
@@ -1326,7 +1326,7 @@ pub fn build_mace_warrior_opus5(owner_color: u32) -> UnitModel {
     fig.m
 }
 
-/// 2. Estólica: the javelineer with a spear thrower.
+/// The javelineer with a spear thrower.
 #[must_use]
 #[allow(clippy::too_many_lines)]
 pub fn build_inka_javelineer_opus5(owner_color: u32) -> UnitModel {

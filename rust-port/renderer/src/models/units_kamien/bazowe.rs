@@ -1,5 +1,5 @@
-//! `kamien-bazowe-opus5.ts` (`a3e12ef35`): Wojownik, Oszczepnik, Łucznik and
-//! Zwiadowca, sculpted with [`super::roblox_g1`].
+//! `kamien-bazowe-opus5.ts` (`a3e12ef35`): the warrior, the javelineer, the archer
+//! and the scout, sculpted with [`super::roblox_g1`].
 
 // Literal values of the web source, some of them close to a `std` constant.
 #![allow(clippy::approx_constant)]
@@ -1179,7 +1179,7 @@ fn dir(x: f64, y: f64, z: f64) -> Vec3 {
     v(x, y, z).normalize()
 }
 
-/// Wojownik: a war hammer in the right hand, a round plank shield in the
+/// The warrior: a war hammer in the right hand, a round plank shield in the
 /// left one.
 #[allow(clippy::too_many_lines)]
 fn sculpt_wojownik(low: bool) -> Sculpt {
@@ -1727,7 +1727,7 @@ fn javelin(s: &mut Sculpt, par: NodeId, len: f64) {
     s.add(par, geo, c::STRAP, Add::new().at(0.0, 0.02, 0.0).detail());
 }
 
-/// Oszczepnik: an atlatl with a javelin over the right shoulder, two spare
+/// The javelineer: an atlatl with a javelin over the right shoulder, two spare
 /// javelins in the left hand.
 #[allow(clippy::too_many_lines)]
 fn sculpt_oszczepnik(low: bool) -> Sculpt {
@@ -2013,7 +2013,7 @@ fn sculpt_oszczepnik(low: bool) -> Sculpt {
     sc
 }
 
-/// Łucznik: a side stance at full draw, a long bow, a quiver, a cap.
+/// The archer: a side stance at full draw, a long bow, a quiver, a cap.
 #[allow(clippy::too_many_lines)]
 fn sculpt_lucznik(low: bool) -> Sculpt {
     let mut sc = Sculpt::new(23, low);
@@ -2445,7 +2445,7 @@ fn sculpt_lucznik(low: bool) -> Sculpt {
     sc
 }
 
-/// Zwiadowca: walking, a hand over the eyes, a forked staff, a bear cap, a
+/// The scout: walking, a hand over the eyes, a forked staff, a bear cap, a
 /// grass cloak and a hazel pack frame. No weapon.
 #[allow(clippy::too_many_lines)]
 fn sculpt_zwiadowca(low: bool) -> Sculpt {

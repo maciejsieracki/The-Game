@@ -1,5 +1,5 @@
 //! `kamien-ksztalty-g3.ts` (`a3e12ef35`): the shape workshop of the G3 units
-//! (Łucznik egipski, Łucznik sumeryjski, Rydwan (woły)): rounded blocks,
+//! (the Egyptian and the Sumerian archer, the ox chariot): rounded blocks,
 //! sweeps, shells, cut-outs, the avatar limbs, face and torso.
 //!
 //! Models are authored in units where the top of the head is about 2.0; the

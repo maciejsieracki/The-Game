@@ -1,5 +1,5 @@
 //! `kamien-roblox-g1.ts` (`a3e12ef35`): the workshop of the four basic Stone
-//! figures (Wojownik, Oszczepnik, Łucznik, Zwiadowca).
+//! figures (warrior, javelineer, archer, scout).
 //!
 //! A figure is sculpted in model units (height about 2.0, feet on `y = 0`,
 //! front `+Z`, the figure's left `+X`) and baked once into two geometries,

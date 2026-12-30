@@ -1,5 +1,5 @@
-//! `kamien-lucznicy-opus5.ts` (`a3e12ef35`): Łucznik egipski and Łucznik
-//! sumeryjski in the G3 style ([`super::ksztalty_g3`]).
+//! `kamien-lucznicy-opus5.ts` (`a3e12ef35`): the Egyptian and the Sumerian
+//! archer in the G3 style ([`super::ksztalty_g3`]).
 
 // Literal values of the web source, some of them close to a `std` constant.
 #![allow(clippy::approx_constant)]

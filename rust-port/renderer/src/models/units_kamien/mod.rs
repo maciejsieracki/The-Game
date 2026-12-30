@@ -3,13 +3,13 @@
 //! (R-RUST-MODELE-KAMIEN-20261230), built as the unit-core object tree
 //! ([`UnitModel`]).
 //!
-//! - [`bazowe`] — Wojownik, Oszczepnik, Łucznik, Zwiadowca
+//! - [`bazowe`] — the warrior, javelineer, archer and scout
 //!   (`kamien-bazowe-opus5.ts`, workshop [`roblox_g1`]);
-//! - [`inka`] — Wojownik z maczugą (Chaska), Oszczepnik (Estólica)
+//! - [`inka`] — the mace warrior (Chaska), the atlatl javelineer (Estolica)
 //!   (`kamien-inka-opus5.ts`, workshop [`avatar_g2`]);
-//! - [`zulu_taran`] — Oszczepnik Zulu (Izijula), Taran
+//! - [`zulu_taran`] — the Zulu javelineer (Izijula), the battering ram
 //!   (`kamien-zulu-taran-opus5.ts`, workshop [`avatar_g2`]);
-//! - [`lucznicy`] — Łucznik egipski, Łucznik sumeryjski
+//! - [`lucznicy`] — the Egyptian and the Sumerian archer
 //!   (`kamien-lucznicy-opus5.ts`, workshop [`ksztalty_g3`], also the ox
 //!   chariot of [`crate::models::units_braz::rydwan_woly`]);
 //! - [`merge`] — `mergeUnitStaticParts` of the G2 and G3 builders;

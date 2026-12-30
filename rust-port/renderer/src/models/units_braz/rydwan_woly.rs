@@ -1,4 +1,4 @@
-//! `braz-rydwan-woly-opus5.ts` (`a3e12ef35`): Rydwan (woły), the four-wheeled
+//! `braz-rydwan-woly-opus5.ts` (`a3e12ef35`): the four-wheeled
 //! ox chariot with its standing driver, in the G3 avatar style
 //! ([`crate::models::units_kamien::ksztalty_g3`]).
 
