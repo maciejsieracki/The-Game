@@ -183,3 +183,5 @@ integracji. Historyczne routingi i snapshoty są tylko w
 ## ⚠ LIMIT RUND
 
 **Limit rund od 2026-12-30 (właściciel): 10 rund na jedno ID bez pytania o zgodę; po 10. rundzie `LIMIT-10-EXCEEDED` i decyzja właściciela. Zastępuje wcześniejsze zapisy o limicie 5.**
+
+**Eskalacja modelu (właściciel, 2026-12-30): jeżeli 5 rund na Haiku nie domknęło tematu, rundy 6–10 tego samego ID robi Sonnet 5.6 na poziomie medium (wszystkie role), bez pytania. Prace 3D (Sonnet high) bez zmian.**
