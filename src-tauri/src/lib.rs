@@ -191,39 +191,39 @@ struct RenderSessionSnapshot {
     frame: RenderFramePayload,
 }
 
-/// Runs one request without map generation reports (the `gpu3d` window and its tests call this form).
-#[cfg(feature = "gpu3d")]
+/// Runs one request. `siege` gets the answer of a siege battle command
+/// (`true` = `SkipSiegeBattle`) while the engine is still locked: the order of
+/// the calls is the order of the engine.
 fn handle_request(
     engine: &Mutex<EngineBridge<CivEngineAdapter>>,
     request: BridgeRequest,
     siege: impl FnOnce(bool, &BridgeResponse),
 ) -> Result<BridgeDispatch, BridgeError> {
-    handle_request_with_progress(engine, request, Box::new(|_| {}), siege)
+    let skip = matches!(request.command, EngineCommand::SkipSiegeBattle);
+    let mut engine = engine
+        .lock()
+        .map_err(|_| BridgeError::internal("engine state lock is poisoned"))?;
+    let dispatch = engine.handle(request)?;
+    if dispatch.response.siege_battle.is_some() {
+        siege(skip, &dispatch.response);
+    }
+    Ok(dispatch)
 }
 
-/// Runs one request. `siege` gets the answer of a siege battle command
-/// (`true` = `SkipSiegeBattle`) while the engine is still locked: the order of
-/// the calls is the order of the engine.
-/// `progress` receives the map generation reports of a `CreateSession` call (D2-33); other commands do not report.
-fn handle_request_with_progress(
+/// `CreateSession` with its map generation reports (D2-33): the same lock and siege answer as [`handle_request`];
+/// the engine reports each generation phase into `progress` while it is locked.
+fn handle_create_session(
     engine: &Mutex<EngineBridge<CivEngineAdapter>>,
     request: BridgeRequest,
     progress: MapGenProgressSink,
     siege: impl FnOnce(bool, &BridgeResponse),
 ) -> Result<BridgeDispatch, BridgeError> {
-    let skip = matches!(request.command, EngineCommand::SkipSiegeBattle);
-    let creates_session = matches!(request.command, EngineCommand::CreateSession { .. });
     let mut engine = engine
         .lock()
         .map_err(|_| BridgeError::internal("engine state lock is poisoned"))?;
-    let dispatch = if creates_session {
-        engine.handle_with_progress(request, progress)?
-    } else {
-        drop(progress);
-        engine.handle(request)?
-    };
+    let dispatch = engine.handle_with_progress(request, progress)?;
     if dispatch.response.siege_battle.is_some() {
-        siege(skip, &dispatch.response);
+        siege(false, &dispatch.response);
     }
     Ok(dispatch)
 }
@@ -237,18 +237,24 @@ fn engine_command<R: Runtime>(
     state: State<'_, EngineStateHandle>,
     request: BridgeRequest,
 ) -> Result<BridgeResponse, BridgeError> {
-    let dispatch = handle_request_with_progress(
-        &state.0,
-        request,
-        map_gen_progress::forward_to(app.clone()),
-        |skip, response| {
-            // Feature `gpu3d`: the native 3D window shows and runs the siege battle.
-            #[cfg(feature = "gpu3d")]
-            gpu3d::siege_answer(&app, skip, response);
-            #[cfg(not(feature = "gpu3d"))]
-            let _ = (skip, response);
-        },
-    )?;
+    let siege = |skip: bool, response: &BridgeResponse| {
+        // Feature `gpu3d`: the native 3D window shows and runs the siege battle.
+        #[cfg(feature = "gpu3d")]
+        gpu3d::siege_answer(&app, skip, response);
+        #[cfg(not(feature = "gpu3d"))]
+        let _ = (skip, response);
+    };
+    // D2-33: only `CreateSession` reports its map generation, through the `engine_map_gen_progress` event.
+    let dispatch = if matches!(request.command, EngineCommand::CreateSession { .. }) {
+        handle_create_session(
+            &state.0,
+            request,
+            map_gen_progress::forward_to(app.clone()),
+            siege,
+        )
+    } else {
+        handle_request(&state.0, request, siege)
+    }?;
 
     for event in &dispatch.events {
         app.emit(event.channel(), event)
@@ -565,7 +571,7 @@ mod tests {
         let sink: MapGenProgressSink = Box::new(move |event| {
             sink_reports.lock().expect("reports lock").push(event);
         });
-        let dispatch = handle_request_with_progress(
+        let dispatch = handle_create_session(
             &engine,
             BridgeRequest::new(
                 "progress-create",
