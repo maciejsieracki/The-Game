@@ -172,8 +172,8 @@ impl PlayableGame {
         )
     }
 
-    /// Web `canFoundCity` (`cities.ts:1262-1313`) bez limitu miast i terytorium: poza mapa, morze, gory,
-    /// minimalny dystans (miasto-panstwo ma wlasny, mniejszy prog, `cluster_start_slot` pomija dystans).
+    /// Web `canFoundCity` (`cities.ts:1262-1313`) without the city cap and territory checks: off map, sea,
+    /// mountains, minimum distance (a city-state has its own, smaller threshold; `cluster_start_slot` skips it).
     /// The city-state threshold is `MIN_CITY_DISTANCE_START_CITY_STATE` = 3 (`cities.ts:1119`, `:1303-1305`),
     /// not the cluster spacing `min_dist_start_city_state` = 5 (`clusters.ts:43`).
     fn check_can_found(
