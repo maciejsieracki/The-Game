@@ -62,7 +62,7 @@ const FEATHER     = 0xf6f2e8;
 const EYE_WHITE   = FEATHER;
 const IRIS        = LEATHER_DK;
 const EYE_DK      = HAIR;
-const LIP         = LEATHER;
+const LIP         = LEATHER;   // kreska uśmiechu (Estólica)
 
 interface Ctx {
   p: Palette;
@@ -73,7 +73,8 @@ function face(p: Palette, skin: number, shade: number, grin: boolean): FaceStyle
   return {
     skin: p.m(skin, 0.72), skinShade: p.m(shade, 0.76), brow: p.m(HAIR, 0.9),
     white: p.m(EYE_WHITE, 0.45), iris: p.m(IRIS, 0.4), dark: p.m(EYE_DK, 0.35),
-    lip: p.m(LIP, 0.6), grin,
+    // przy grymasie wargi w cieniu skóry — brązowa górna warga czytała się jak wąs
+    lip: grin ? p.m(shade, 0.76) : p.m(LIP, 0.6), grin, lipHalf: 0.030,
   };
 }
 
@@ -473,8 +474,9 @@ export function buildInkaJavelineerOpus5(ownerColor_: number): THREE.Group {
   fringe(bag, cream, [-0.018, -0.026, 0.008], [0.018, -0.026, 0.008], 5, 0.020);
 
   // ── kołczan trzcinowy na plecach z dwoma pociskami ───────────────────────
-  const qDir = new THREE.Vector3(0.42, 1, -0.10).normalize();
-  const qBase = new THREE.Vector3(-0.052, 0.200, -0.100);
+  // wylot za lewym barkiem: drzewca i wylot mijają kucyk (odstęp ok. 1 cm)
+  const qDir = new THREE.Vector3(0.50, 1, -0.10).normalize();
+  const qBase = new THREE.Vector3(0.012, 0.200, -0.104);
   const q = grp(g, qBase.x, qBase.y, qBase.z);
   alignY(q, qDir);
   add(q, KIT.lathe([[0.001, 0], [0.024, 0.004], [0.028, 0.060], [0.033, 0.200], [0.028, 0.203]], 12), reed);
@@ -492,7 +494,7 @@ export function buildInkaJavelineerOpus5(ownerColor_: number): THREE.Group {
 
   // ── prawa ręka: miotacz w zamachu, oszczep w rowku ───────────────────────
   const armR = avatarArm(KIT, g, skin, [-AV.shoulderX, AV.shoulderY, 0], [-0.176, 0.430, -0.040], [-1, -0.45, -0.35]);
-  const aDir = new THREE.Vector3(-0.13, 0.09, 1).normalize();
+  const aDir = new THREE.Vector3(-0.28, 0.14, 1).normalize();
   avatarFist(KIT, g, skin, shade, armR.hand, aDir, new THREE.Vector3(-1, 0, 0), 1);
   cuff(c, owner, v3([-AV.shoulderX, AV.shoulderY, 0]).addScaledVector(armR.upper, 0.052), armR.upper, 0.038, 0.0085);
   bone(KIT, g, leather, armR.elbow.clone().lerp(armR.hand, 0.30), armR.elbow.clone().lerp(armR.hand, 0.66), 0.067, 0.069, 0.024, 2);

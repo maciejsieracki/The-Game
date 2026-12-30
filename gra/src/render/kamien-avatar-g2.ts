@@ -492,6 +492,8 @@ export interface FaceStyle {
   lip: THREE.Material;
   /** true = grymas bojowy z zębami; false = lekki uśmiech. */
   grin: boolean;
+  /** Połowa szerokości górnej wargi przy grymasie (domyślnie 0,038). */
+  lipHalf?: number;
 }
 
 /**
@@ -529,7 +531,8 @@ export function avatarHead(kit: Kit, parent: THREE.Object3D, f: FaceStyle, yaw =
     add(head, kit.box(0.066, 0.028, 0.008, 0.012, 2, 1.0, 0.72), f.dark, 0, my, fz - 0.0016);
     add(head, kit.box(0.052, 0.0095, 0.006, 0.003, 1), f.white, 0, my + 0.0065, fz + 0.0018);
     add(head, kit.box(0.034, 0.0060, 0.006, 0.002, 1), f.white, 0, my - 0.0085, fz + 0.0018);
-    add(head, kit.tube([[-0.038, my + 0.018, fz - 0.001], [0, my + 0.014, fz + 0.004], [0.038, my + 0.018, fz - 0.001]], 0.0042, 0.0042, 5, 6), f.lip);
+    const lw = f.lipHalf ?? 0.038;
+    add(head, kit.tube([[-lw, my + 0.018, fz - 0.001], [0, my + 0.014, fz + 0.004], [lw, my + 0.018, fz - 0.001]], 0.0042, 0.0042, 5, 6), f.lip);
     add(head, kit.tube([[-0.032, my - 0.010, fz - 0.001], [0, my - 0.018, fz + 0.003], [0.032, my - 0.010, fz - 0.001]], 0.0045, 0.0045, 5, 6), f.lip);
   } else {
     add(head, kit.tube([[-0.034, my + 0.006, fz - 0.001], [0, my - 0.008, fz + 0.004], [0.034, my + 0.006, fz - 0.001]], 0.0052, 0.0052, 5, 8), f.lip);
