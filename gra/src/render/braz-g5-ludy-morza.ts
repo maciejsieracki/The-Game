@@ -10,7 +10,7 @@
  *    pełna broda;
  *  - Szekelesz: czapka z szeroką opaską i frędzlami na karku, napierśnik w odwrócone V, włócznia przy biodrze,
  *    tarcza z umbem, same wąsy.
- * KOLOR GRACZA: Sherden — lico tarczy, chwost i lamówka kiltu; Tyrreńczyk — grzebień, tarcza na plecach, szarfa,
+ * KOLOR GRACZA: Sherden — lico tarczy, chwost, lamówka kiltu i szarfa w pasie; Tyrreńczyk — grzebień, tarcza na plecach, szarfa,
  * chwost topora; Szekelesz — opaska czapki, lico tarczy, lamówka, szarfa.
  */
 import * as THREE from 'three';
@@ -126,6 +126,8 @@ function sculptSherden(): Rig {
     s.tube(hips, [V(i * 0.014, 0.37, 0.338), V(i * 0.028, 0.29, 0.345), V(i * 0.038, 0.21, 0.335)], i % 2 ? TEAM_DK : TEAM,
       { w: 0.018, t: 0.012, seg: 4, rad: 4, nrm: V(0, 0, 1), taper: (u) => 0.9 - 0.3 * u });
   }
+  // szarfa w kolorze gracza dookoła pasa (czytelna także od tyłu), węzeł przy prawym boku
+  sash(s, hips, -0.2, 0.26);
 
   const up = s.grp(s.root, 0, 0, 0, 0.04);
   const t = torso(s, up, SKIN);

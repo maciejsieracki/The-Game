@@ -36,7 +36,7 @@
   zwróconym licem do przodu, nakarczek.
 - **Pancerz:** skórzany, z poziomymi pasami (płyty na piersi), naramiennik, karwasze.
 - **Strój:** tunika morski turkus, kilt z dłuższym trójkątnym klinem pośrodku i chwostem (jak na reliefach),
-  lamówki i chwost w kolorze gracza.
+  lamówki, chwost i szarfa w pasie w kolorze gracza (szarfa dodana po pomiarze widoku z tyłu).
 - **Broń:** długi prosty miecz z brązu — szeroka nasada, długie trójkątne ostrze z żebrem, rękojeść z gałką;
   trzymany wysoko do cięcia z góry.
 - **Tarcza:** okrągła, lico w kolorze gracza, obrzeże brązowe, pierścień brązowych guzów i umbo.
