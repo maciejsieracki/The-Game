@@ -11,8 +11,13 @@ import { expandDivergence } from '../i18n-overlay.mjs';
  * a space at the end of a value is no longer an exception outside the divergence mechanism).
  */
 const asRendered = (s) => s.replaceAll('{" "}', ' ');
+// `domK4: false` (R-CLAUDE-D5-I18N-RESZTKI-PO-46-20261225, rounds 3-4): the entry stays in the divergence file (byte gates and the
+// documentation of the web difference), but the text replacement is not applied in the DOM. Its value is the same text as the
+// difficulty selector label (ng-level-easy), which the web and the port both show with the Polish diacritic; a global replacement
+// changed the selector too and gave 16 false differences in run-repin-ui3b. run-repin-ui2e.mjs skips such entries the same way.
+// The reason of the entry says where the difference is.
 const BASE_ENTRIES = JSON.parse(readFileSync(new URL('../i18n-web-divergence.json', import.meta.url), 'utf8'))
-  .entries.filter((e) => e.lang === 'pl' && e.kind !== 'plural')
+  .entries.filter((e) => e.lang === 'pl' && e.kind !== 'plural' && e.domK4 !== false)
   .map((e) => ({ ...e, value: asRendered(e.value), webValue: asRendered(e.webValue) }));
 /**
  * A text node in the harness DOM may serialise an ASCII `"` as `&quot;` (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224: a value with a closing
