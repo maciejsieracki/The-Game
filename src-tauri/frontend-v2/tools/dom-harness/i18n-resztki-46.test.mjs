@@ -253,7 +253,9 @@ test('R4 inventory: composed PL results of the name sites keep the PL labels', (
 
 // Numeric forms: a label followed by an epoch NUMBER, not by a name. They are not inventory items; each is pinned here so that an
 // edit which turns one of them into a name composition fails. The web writes the numeric fallback as 'Epoka ' + era (no colon):
-// gra/src/game/era-gate-ui.ts:30 at 07d2fbd72. The EN labels of these keys are not changed by this round.
+// gra/src/game/era-gate-ui.ts:30 at 07d2fbd72. The pin fixes the FORM (label + number, no name composition); the EN text of the label
+// is whatever the locale says. In this round k04b-stock-epoka, bar-epoka and k05b-karty-epoka changed EN from "Era" to "Era:", so their
+// numeric forms read "Era: N" in EN, while k01a-fundament-epoka, k06b-kolejki-epoka and k07a-fundament-epoka keep "Era" ("Era N").
 const NUMERIC_SITES = [
   { file: 'src/ui/cityPanel/k01a-fundament.ts', key: 'k01a-fundament-epoka', count: 1, re: /\$\{tx\('k01a-fundament-epoka'\)\} \$\{n\}/ },
   { file: 'src/ui/cityPanel/k04b-stock.ts', key: 'k04b-stock-epoka', count: 1, re: /\$\{t\('k04b-stock-epoka'\)\} \$\{input\.epoch\}/ },

@@ -6784,7 +6784,7 @@
             "odmiana_liczby_klucz": 2
           },
           "uzasadnienia": {
-            "odmiana_liczby_klucz": "LICZBA ZASIĘGU W KLUCZU Z ODMIANA (R-CLAUDE-D5-I18N-RESZTKI-PO-46-20261225, T2): web gra/src/ui/empireOverlayHud.ts:98 (9b019a7d8) składa „N hex” konkatenacją; port wywołuje t('hex-liczba', { count, countNum }), więc PL daje „1 heks”, „2 heksy”, „5 heksów”, a EN „1 hex”, „2 hexes”. Liczba i reszta linii bez zmian; nakładka zapisuje wywołanie jako szablon, stąd dwie linie w onlyPort."
+            "odmiana_liczby_klucz": "LICZBA ZASIĘGU W KLUCZU Z ODMIANA (R-CLAUDE-D5-I18N-RESZTKI-PO-46-20261225, T2): web gra/src/ui/empireOverlayHud.ts:97 (9b019a7d8) składa „N hex” konkatenacją; port wywołuje t('hex-liczba', { count, countNum }), więc PL daje „1 heks”, „2 heksy”, „5 heksów”, a EN „1 hex”, „2 hexes”. Liczba i reszta linii bez zmian; nakładka zapisuje wywołanie jako szablon, stąd dwie linie w onlyPort."
           }
         }
       }

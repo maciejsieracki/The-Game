@@ -45,12 +45,13 @@ DEPLOY/PUSH: NIE WYKONANO
 (b) Składania liczbowe i hud.ts:1639.
 - hud.ts:1639 (hd-epoka + valueLabel(s.epoka)): nazwa, dwukropek już jest w kluczu. Wynik EN „Era: Bronze”, PL „Epoka: Brąz” (zgodny z webem: gra/src/ui/hud.ts:1611 @07d2fbd72, `'Epoka: ' + s.epoka`). Dodany do NAME_SITES. Bez zmiany kodu i kluczy.
 - Liczbowe (etykieta + numer, nie nazwa), 10 miejsc, dodane do NUMERIC_SITES z pinem źródła i liczbą wystąpień:
-  - k01a-fundament.ts:726, k04b-stock.ts:94, k06b-kolejki.ts:419, k07a-fundament.ts:254 (fallbacki liczbowe, bez dwukropka, np. „Era 3”);
+  - k01a-fundament.ts:726 („Era 4”, bez dwukropka: k01a-fundament-epoka EN = „Era”), k06b-kolejki.ts:419 i k07a-fundament.ts:254 („Era 3”, klucze EN = „Era”); k04b-stock.ts:94 daje w EN „Era: 3” (k04b-stock-epoka EN = „Era:” od tej rundy; wcześniejszy zapis „Era 3” bez dwukropka był błędny, poprawka w Obronie r5, zarzut 1b);
   - buildingAdapter.ts:91 (fallback liczbowy z bar-epoka, który po r4 ma dwukropek, więc wynik to „Era: 4”);
   - k03-cards.ts:312 (kcs-epoka, mp.epoka: number, typ z k03-cards.ts:292), k08e-karty-a.ts:124 (k08e-karty-a-epoka, mp.epoka), k05b-jednostki.ts:194 i :196 (k05b-jednostki-epoka-2 + mpSnap.epoka / epoch);
   - buildModeHud.ts:557 (bmhd-epoka + w.epokaWejscia: number, małe „era” w atrybucie title; nie na allowlist, nie zmieniane).
 - Rozstrzygnięcie: liczby nie są nazwami epoki, więc nie dostają dwukropka wymaganego przy nazwie. Podstawa: web wypisuje numeryczny fallback jako `'Epoka ' + era` bez dwukropka (gra/src/game/era-gate-ui.ts:30 @07d2fbd72). Wszystkie te formy mają pin źródła i test „Era 3”.
-- Jawnie odnotowana niekonsekwencja, nieblokująca: fallback buildingAdapter.ts:91 daje „Era: 4” (dwukropek z bar-epoka), a pozostałe fallbacki dają „Era 3” bez dwukropka. Pozostałe miejsca nie zmieniane. Decyzja orkiestratora, czy ujednolicić; nie wpływa na nazwy.
+- Jawnie odnotowana niekonsekwencja, nieblokująca: fallback buildingAdapter.ts:91 daje „Era: 4” (dwukropek z bar-epoka EN = „Era:”), a fallbacki k01a/k06b/k07a dają „Era N” bez dwukropka. Pozostałe miejsca nie zmieniane.
+- Podwójna etykieta (poprawka w Obronie r5, zarzut 1; nieosiągalna przy 3 epokach, EPOCH_LABEL k01a-fundament.ts:721 ma 1–3): fallback liczbowy wchodzi do składania z drugą etykietą. Wynik EN dla epoki spoza zakresu: k04b-stock.ts:97 „Era: Era: 3”; buildingAdapter.ts:336 (`${tx('bar-epoka')} ${epochLabelNum(...)}`) „Era: Era: 4”; k05b-karty.ts:176 przez k01a-fundament.ts:726 „Era: era 4”. Naprawa wymaga zmiany fallbacku na samą liczbę w czterech plikach spoza allowlisty tematu (k04b-stock.ts, buildingAdapter.ts, k05b-karty.ts, k01a-fundament.ts); sama zmiana klucza fallbacku nie wystarcza (k04b-stock.ts:97 dopisuje etykietę ponownie). Nie wykonano w tym temacie — DO DECYZJI CZŁOWIEKA (osobny temat lub rozszerzenie allowlisty).
 
 (c) Komentarz nad SITES był fałszywy (strażnik COMP: tylko forma szablonu `tx(…epoka…)} ${nazwa}`, klucze zawierające „epoka”, nazwa w NAME). Poprawka: komentarz zawęża, co strażnik skanuje; formy konkatenacji i liczbowe są w NAME_SITES i NUMERIC_SITES (pin źródła + liczba). Nie zmieniono zachowania strażnika.
 
