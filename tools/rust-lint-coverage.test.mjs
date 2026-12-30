@@ -401,7 +401,8 @@ const KINDS = ['fmt', 'clippy', 'test'];
 // form.jobAfter is job-level YAML placed after the steps block (valid, and easy to miss).
 function bypassWorkflow(kind, form) {
   const cmd = form.cmd ? form.cmd(CMDS[kind]) : CMDS[kind];
-  const run = form.pre ? `|\n          ${form.pre}\n          ${cmd}` : cmd;
+  const block = [form.pre, cmd, form.post].filter((x) => x !== undefined);
+  const run = block.length > 1 ? `|\n          ${block.join('\n          ')}` : cmd;
   const stepHead = form.dashKey
     ? '      - continue-on-error: true\n        name: Step\n'
     : '      - name: Step\n';
@@ -457,6 +458,21 @@ const BYPASS_FORMS = {
     step: '        shell: bash -e {0}\n',
     cmd: (c) => `${c} 2>&1 | tee out.log`,
   },
+  // Round 2 (Final Control findings 1-4): errexit, background, chains, if conditions, negated groups.
+  'shell: bash {0} (no errexit) then echo done': { step: '        shell: bash {0}\n', post: 'echo done' },
+  'shell: sh {0} (no errexit) then ; echo done': {
+    step: '        shell: sh {0}\n',
+    cmd: (c) => `${c}; echo done`,
+  },
+  'shell: pwsh then echo done': { step: '        shell: pwsh\n', post: 'echo done' },
+  'shell: bash -e {0} with set +e before': { step: '        shell: bash -e {0}\n', pre: 'set +e', post: 'echo done' },
+  'run in background with &': { cmd: (c) => `${c} &` },
+  'run in background with & and wait': { cmd: (c) => `${c} & wait` },
+  'run chained after || on the same line': { cmd: (c) => `true || ${c}` },
+  'run chained after && on the same line': { cmd: (c) => `true && ${c}` },
+  'run in an if condition on one line': { cmd: (c) => `if ${c}; then echo ok; fi` },
+  'run in an if condition on its own line': { pre: 'if', cmd: (c) => c, post: 'then echo ok; fi' },
+  'run negated as ! ( cargo ... ) group': { cmd: (c) => `! ( ${c} )` },
 };
 
 // Forms that must keep counting as coverage (no false alarms).
@@ -479,6 +495,24 @@ const CONTROL_FORMS = {
   'job continue-on-error: false after the steps': { jobAfter: '    continue-on-error: false\n' },
   'step if: (success() || failure()) && ...': {
     step: "        if: (success() || failure()) && steps.rust.outcome == 'success'\n",
+  },
+  // Round 2 controls: redirections that are not background, chains after the command, errexit forms.
+  'run with 2>&1 redirect': { cmd: (c) => `${c} 2>&1` },
+  'run with &> log redirect': { cmd: (c) => `${c} &> out.log` },
+  'run with >& log redirect': { cmd: (c) => `${c} >& out.log` },
+  'run followed by && echo ok': { cmd: (c) => `${c} && echo ok` },
+  'shell: bash {0} with the command as the last command': { step: '        shell: bash {0}\n' },
+  'shell: bash {0} with set -e then echo done': {
+    step: '        shell: bash {0}\n',
+    pre: 'set -e',
+    post: 'echo done',
+  },
+  'shell: bash plain (-eo pipefail) then echo done': { step: '        shell: bash\n', post: 'echo done' },
+  'shell: bash -e {0} then echo done': { step: '        shell: bash -e {0}\n', post: 'echo done' },
+  'shell: sh (sh -e {0}) then echo done': { step: '        shell: sh\n', post: 'echo done' },
+  'run in the body of an if (errexit on)': {
+    pre: 'if [ -n "$RUN_LINT" ]; then',
+    post: 'fi',
   },
 };
 
@@ -644,4 +678,100 @@ test('mutation: job-level if: false placed after the steps of view-model-tests i
     exceptions: NO_TEST_EXC,
   });
   assert.deepEqual(cov.uncovered, ['rust-port/view-model/Cargo.toml']);
+});
+
+// ---- round 2: errexit, background, if conditions, step names, Windows default shell ----
+
+const TEST_RUN_LINE = '        run: cargo test --locked --all-targets --no-fail-fast';
+
+test('mutation: shell: bash {0} with echo done after the view-model cargo test is reported', () => {
+  const mutated = RUST_LINT.replace(
+    TEST_RUN_LINE,
+    '        shell: bash {0}\n        run: |\n          cargo test --locked --all-targets --no-fail-fast\n          echo done',
+  );
+  assert.notEqual(mutated, RUST_LINT);
+  const found = bypassFindings([{ file: 'rust-lint.yml', text: mutated }]);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].job, 'view-model-tests');
+  assert.equal(found[0].kind, 'test');
+  assert.match(found[0].reason, /no errexit/);
+  const cov = checkTestCoverage({
+    crates: [{ manifest: 'rust-port/view-model/Cargo.toml', hasTests: true }],
+    workflowTexts: withRealWorkflow(mutated).map((w) => w.text),
+    exceptions: NO_TEST_EXC,
+  });
+  assert.deepEqual(cov.uncovered, ['rust-port/view-model/Cargo.toml']);
+});
+
+test('mutation: shell: bash {0} with echo done after each real cargo fmt step is reported', () => {
+  const FMT_RUN = /^( {8})run: (cargo fmt --all -- --check)$/gm;
+  const n = (RUST_LINT.match(FMT_RUN) || []).length;
+  assert.ok(n >= 1);
+  const mutated = RUST_LINT.replace(FMT_RUN, '$1shell: bash {0}\n$1run: |\n          $2\n          echo done');
+  const found = bypassFindings([{ file: 'rust-lint.yml', text: mutated }]);
+  assert.equal(found.length, n);
+  assert.ok(found.every((f) => f.kind === 'fmt' && /no errexit/.test(f.reason)));
+});
+
+test('mutation: a & after the view-model cargo test is reported as background', () => {
+  const mutated = RUST_LINT.replace(TEST_RUN_LINE, `${TEST_RUN_LINE} &`);
+  const found = bypassFindings([{ file: 'rust-lint.yml', text: mutated }]);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].job, 'view-model-tests');
+  assert.match(found[0].reason, /background/);
+});
+
+test('names: cargo in a step name, a with: or env: value is not a command and does not cover', () => {
+  const text = `name: names
+"on": push
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust-port/foo
+    steps:
+      - name: cargo fmt --all -- --check; cargo clippy --locked -- -D warnings; cargo test --locked
+        run: echo nothing
+      - name: Tests
+        run: echo nothing
+        env:
+          NOTE: cargo test --locked
+`;
+  const cov = checkCoverage({ manifests: MANIFESTS, workflowTexts: [text], exceptions: NO_EXC });
+  assert.deepEqual(cov.covered, []);
+  assert.deepEqual([...testedDirs([text])], []);
+  assert.deepEqual(bypassFindings([{ file: 'ci.yml', text }]), []);
+});
+
+function windowsWorkflow(runSteps) {
+  return `name: win
+"on": push
+jobs:
+  tests:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: rust-port/foo
+    steps:
+      - uses: actions/checkout@v4
+${runSteps}`;
+}
+
+test('no errexit: cargo test before echo done on a Windows runner (pwsh default) does not cover', () => {
+  // One step with two commands: each step is its own shell, so a second step would not matter.
+  const text = windowsWorkflow(
+    '      - name: Tests\n        run: |\n          cargo test --locked --all-targets\n          echo done\n',
+  );
+  assert.deepEqual([...testedDirs([text])], []);
+  const found = bypassFindings([{ file: 'win.yml', text }]);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].kind, 'test');
+  assert.match(found[0].reason, /no errexit/);
+});
+
+test('no errexit: cargo test as the last command on a Windows runner still covers', () => {
+  const text = windowsWorkflow('      - name: Tests\n        run: cargo test --locked --all-targets\n');
+  assert.deepEqual([...testedDirs([text])], ['rust-port/foo']);
+  assert.deepEqual(bypassFindings([{ file: 'win.yml', text }]), []);
 });

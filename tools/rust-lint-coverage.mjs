@@ -64,8 +64,22 @@ const STEP_NAME_LINE = /^(?: {6}- | {8})name:\s*(.*\S)\s*$/;
 const OR_FALLBACK = /\|\|/;
 // `; true` (or `; :`, `; exit 0`) at the end of the line: the last command decides the exit code.
 const SEMICOLON_SUCCESS_END = /;\s*(?:true\b|:|exit\s+0\b)\s*$/;
-// `! cargo ...` (also after `;`, `&&`, `(`): a negated command passes when cargo fails.
-const NEGATED_CARGO = /!\s*cargo\b/;
+// `! cargo ...` or `! ( ... cargo ... )`: a negated command passes when cargo fails.
+const NEGATED_CARGO = /(?:^|[\s;&|(])!\s*(?:cargo\b|\(\s*(?:[^()]*\s)?cargo\b)/;
+// `&` that puts the command in the background: not `&&`, `&>`, `>&` (2>&1) or `|&`.
+const BACKGROUND_AMP = /(?<![&>|])&(?![&>])/;
+// `;` that runs another command after the cargo command on the same line.
+const SEMICOLON_SEPARATOR = /;/;
+// `||` or `&&` before the cargo command on the same logical line: the command may be skipped.
+const BEFORE_CHAIN = /\|\||&&/;
+// Run script of a step: `run: <command>` on one line, or `run: |` / `run: >` block scalar.
+const RUN_KEY = /^(?: {8}|      - )run:\s*(.*)$/;
+const BLOCK_SCALAR = /^[|>][-+0-9]*(?:\s+#.*)?$/;
+// Keywords that open a condition (if/elif/while/until) and keywords that open its body (then/do).
+const COND_KW = /\b(?:if|elif|while|until)\b/g;
+const BODY_KW = /\b(?:then|do)\b/g;
+// `set -e`, `set -eo pipefail`, `set -o errexit` in the run script turn errexit on.
+const SET_ERREXIT = /\bset\s+(?:-\w*e\w*\b|-o\s+errexit\b)/;
 // A single pipe (not `||`): without pipefail the exit code of cargo is lost.
 const PIPE = /(?<!\|)\|(?!\|)/;
 // Any shell set to bash, and a plain `shell: bash`. A plain `shell: bash` runs
@@ -134,20 +148,51 @@ export function isNonBlockingKey(key, rawValue) {
   return ['false', '0', '', 'null', '~', 'failure()', 'cancelled()'].includes(v);
 }
 
-// Joins a backslash-continued command into one logical line. Returns [{ index, text }],
-// index being the position of the first physical line in the step.
+// Run script of a step: the `run:` value on one line, or the lines of a `run: |` / `run: >` block.
+// Other step keys (name:, with:, env:, shell:) are not commands. Returns [{ index, text }],
+// index being the position of the physical line in the step.
+function runScriptLines(sl) {
+  const out = [];
+  for (let i = 0; i < sl.length; i++) {
+    const m = RUN_KEY.exec(sl[i]);
+    if (!m) continue;
+    const keyCol = sl[i].indexOf('run:');
+    const value = m[1].trim();
+    if (BLOCK_SCALAR.test(value)) {
+      let j = i + 1;
+      while (j < sl.length && (sl[j].trim() === '' || sl[j].search(/\S/) > keyCol)) {
+        if (sl[j].trim() !== '') out.push({ index: j, text: sl[j].trim() });
+        j++;
+      }
+      i = j - 1;
+    } else if (value !== '') {
+      out.push({ index: i, text: value });
+    }
+  }
+  return out;
+}
+
+// Joins a backslash-continued command into one logical line and drops blank lines and shell
+// comments. Returns [{ index, text }], index being the position of the first physical line.
 function logicalGroups(lines) {
   const groups = [];
   for (let j = 0; j < lines.length; j++) {
-    const first = j;
-    let text = lines[j].trimEnd();
+    const first = lines[j].index;
+    let text = lines[j].text;
     while (text.endsWith('\\') && j + 1 < lines.length) {
       j++;
-      text = `${text.slice(0, -1)} ${lines[j].trim()}`;
+      text = `${text.slice(0, -1)} ${lines[j].text}`;
     }
-    groups.push({ index: first, text });
+    if (text !== '' && !text.startsWith('#')) groups.push({ index: first, text });
   }
   return groups;
+}
+
+// Index of the last match of a global regex in s, or -1.
+function lastMatch(re, s) {
+  let idx = -1;
+  for (const m of s.matchAll(re)) idx = m.index;
+  return idx;
 }
 
 // Katalogi, w ktorych zadanie uruchamia fmt i clippy -D warnings.
@@ -160,6 +205,25 @@ function logicalGroups(lines) {
 // after the command, no `; true` at the end, no `! cargo` negation, and no pipe without pipefail.
 // Every such command that is not blocking is also recorded in `bypass` (kind, index into
 // job.lines, reason), and bypassFindings turns those records into failures.
+// Ways a workflow step can pass (or skip) a red check. Each one that applies to a cargo
+// fmt, clippy -D warnings or cargo test command in the run script makes it a BYPASS:
+//   1. continue-on-error on the job or the step (any value other than false)
+//   2. if: false, a falsy if, if: failure() or if: cancelled() on the job or the step
+//   3. set +e, set +o errexit, set +o pipefail
+//   4. || after the command: || true, || :, || exit 0, || echo, || cat log, || (exit 0)
+//   5. ; true, ; :, ; exit 0 at the end of the line
+//   6. ! cargo ..., ! ( ... cargo ... )
+//   7. chained after || or && on the same line (true || cargo, true && cargo: conservative)
+//   8. in the condition of if, elif, while or until (a failure only selects a branch)
+//   9. backgrounded with a single & (not &&, 2>&1, >&, &>)
+//  10. piped with | and no pipefail (shell: bash and -eo pipefail count as pipefail)
+//  11. no errexit in the shell (shell: bash {0}, shell: sh {0}, shell: pwsh, the default on
+//      Windows runners) and a later command in the step (echo done, ; echo): only the last
+//      command of the step sets its exit code
+// Not a command at all: cargo in a step name:, with: or env: value (only run scripts count).
+// Known limits of this text-based check (no shell parser): if: expressions other than the
+// literal forms above (e.g. if: 1 == 2), reusable workflows, YAML anchors, $(cargo ...),
+// eval, and run scripts that build commands from variables.
 export function analyzeJob(job) {
   const { jobLevel, steps } = splitJob(job.lines);
   // Job-level keys (defaults, continue-on-error, if, shell) count wherever they are placed,
@@ -174,6 +238,9 @@ export function analyzeJob(job) {
     return m !== null && isNonBlockingKey(m[1], m[2]);
   });
   const jobPipefail = jobLevel.some((l) => !YAML_COMMENT.test(l) && pipefailShell(l));
+  const jobShell = shellValue(jobLevel);
+  const runsOn = jobLevel.map((l) => /^\s*runs-on:\s*(.*)$/.exec(l)).find((m) => m !== null)?.[1] ?? '';
+  const windowsRunner = /windows/i.test(runsOn);
   const out = { fmt: new Set(), clippy: new Set(), test: new Set(), bypass: [] };
   for (const step of steps) {
     const sl = step.lines;
@@ -200,9 +267,23 @@ export function analyzeJob(job) {
     const pipefailOn =
       (stepShell !== undefined ? pipefailShell(stepShell) : jobPipefail) ||
       sl.some((l) => PIPEFAIL_WORD.test(l));
-    for (const g of logicalGroups(sl)) {
-      const l = g.text;
-      if (!/\bcargo\b/.test(l) || YAML_COMMENT.test(sl[g.index])) continue;
+    // Errexit is decided apart from pipefail. Without errexit (e.g. shell: bash {0}) a failed
+    // command does not stop the step, so only the last command of the step sets its exit code.
+    const groups = logicalGroups(runScriptLines(sl));
+    const errexit =
+      groups.some((g) => SET_ERREXIT.test(g.text)) || shellHasErrexit(shellValue(sl) ?? jobShell, windowsRunner);
+    let condOpen = false; // an if/elif/while/until condition continues onto the next line
+    for (let gi = 0; gi < groups.length; gi++) {
+      const { index: gIndex, text: l } = groups[gi];
+      const p = l.search(/\bcargo\b/);
+      const before = p >= 0 ? l.slice(0, p) : l;
+      const kc = lastMatch(COND_KW, before);
+      const kb = lastMatch(BODY_KW, before);
+      const inCondition = kc >= 0 ? kc > kb : condOpen && kb < 0;
+      const kcAll = lastMatch(COND_KW, l);
+      const kbAll = lastMatch(BODY_KW, l);
+      condOpen = kcAll >= 0 ? kcAll > kbAll : condOpen && kbAll < 0;
+      if (p < 0) continue;
       const kinds = [];
       if (CARGO_FMT.test(l)) kinds.push('fmt');
       if (CARGO_CLIPPY_DENY.test(l)) kinds.push('clippy');
@@ -210,17 +291,26 @@ export function analyzeJob(job) {
       if (kinds.length === 0) continue;
       const mp = MANIFEST_PATH.exec(l);
       const dir = mp ? normalizeDir(path.posix.dirname(stripQuotes(mp[1]))) : base;
-      const afterCargo = l.slice(l.search(/\bcargo\b/));
+      const afterCargo = l.slice(p);
+      const laterCommand = gi < groups.length - 1 || SEMICOLON_SEPARATOR.test(afterCargo);
       const reason =
         stepReason ??
-        (OR_FALLBACK.test(afterCargo) || SEMICOLON_SUCCESS_END.test(l)
-          ? 'a || fallback or a trailing ; true after the command hides its failure'
-          : NEGATED_CARGO.test(l)
-            ? 'negated with ! : the step passes when this command fails'
-            : PIPE.test(l) && !pipefailOn
-              ? 'piped with | and no pipefail: the exit code of cargo is lost in this step'
-              : null);
-      const index = step.start + g.index;
+        (inCondition
+          ? 'in an if, elif, while or until condition: a failure only selects a branch'
+          : OR_FALLBACK.test(afterCargo) || SEMICOLON_SUCCESS_END.test(l)
+            ? 'a || fallback or a trailing ; true after the command hides its failure'
+            : BEFORE_CHAIN.test(before)
+              ? 'chained after || or && on the same line: the command may be skipped and the step may pass'
+              : NEGATED_CARGO.test(l)
+                ? 'negated with ! : the step passes when this command fails'
+                : BACKGROUND_AMP.test(afterCargo)
+                  ? 'run in background with &: the step does not wait for the command result'
+                  : PIPE.test(l) && !pipefailOn
+                    ? 'piped with | and no pipefail: the exit code of cargo is lost in this step'
+                    : !errexit && laterCommand
+                      ? 'no errexit in this shell and a later command follows: only that command sets the step exit code'
+                      : null);
+      const index = step.start + gIndex;
       for (const kind of kinds) {
         if (reason === null) out[kind].add(dir);
         else out.bypass.push({ index, kind, step: stepName, reason });
@@ -263,6 +353,30 @@ function splitJob(lines) {
 // plain `shell: bash`, or a template that names pipefail.
 function pipefailShell(line) {
   return SHELL_PLAIN_BASH.test(line) || (SHELL_BASH.test(line) && PIPEFAIL_WORD.test(line));
+}
+
+// Value of the shell: key among the given lines (quotes and trailing comment removed), or undefined.
+function shellValue(lines) {
+  let value;
+  for (const l of lines) {
+    if (YAML_COMMENT.test(l)) continue;
+    const m = /^\s*(?:-\s+)?shell:\s*(.+?)\s*$/.exec(l);
+    if (m) value = stripQuotes(m[1].replace(/\s+#.*$/, '').trim());
+  }
+  return value;
+}
+
+// Whether a step's shell exits at the first failing command (errexit). Runner defaults:
+// `bash -e {0}` on Linux and macOS, PowerShell on Windows (no errexit for native commands).
+// Plain `shell: bash` is `bash --noprofile --norc -eo pipefail {0}`, plain `shell: sh` is
+// `sh -e {0}`. A bash or sh template has errexit only when its flags before {0} include e
+// (-e, -eo, -o errexit). Any other shell is treated as having no errexit.
+function shellHasErrexit(shell, windowsRunner) {
+  if (shell === undefined) return !windowsRunner;
+  if (!/^(?:bash|sh)\b/.test(shell)) return false;
+  if (!shell.includes('{0}')) return true;
+  const flags = shell.slice(0, shell.indexOf('{0}'));
+  return /(?:^|\s)-[a-zA-Z]*e[a-zA-Z]*(?=\s|$)/.test(flags) || /-o\s+errexit\b/.test(flags);
 }
 
 // Katalogi pokryte przez jedno zadanie: fmt I clippy -D warnings w tym samym zadaniu.
