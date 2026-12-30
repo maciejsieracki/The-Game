@@ -107,3 +107,5 @@ mod p6_8h2_active_access;
 mod p6_8h2_capital_labels;
 #[path = "../p6_8h2_society_inputs.rs"]
 mod p6_8h2_society_inputs;
+#[path = "../p6_8h_access.rs"]
+mod p6_8h_access;
