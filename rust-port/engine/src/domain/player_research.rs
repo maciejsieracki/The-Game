@@ -14,7 +14,7 @@
 //! | reorder plan                | `reorderPlayerResearchQueue` main.ts:8660; the rebuild is main.ts:8674 (`dequeueResearchTarget` for every plan item) and main.ts:8675 (`enqueueResearchTarget` in the new order) | `clearResearchQueue` playerState.ts:656 is NOT called by the web | plan = target + queue, rebuilt in the new order, so the first item becomes the target. The port clears the target and the queue, then enqueues in the new order; the vectors (K3) check that both give the same state |
 //! | start of a new game         | `newGame` main.ts:44933 (`grantTechEpokWczesniejszych`), resets at main.ts:44935-44936 | `grantTechEpokWczesniejszych` research.ts:596 (`braz` grants `Kamień`, `zelazo` grants `Kamień` and `Brąz`, exact label match) | researched set filled once; `playerResearchTargetId`, queue and `badana` start empty                        |
 //! | end of turn (human step)    | `runWorldEndTurn` main.ts:38130; the human step is main.ts:39013 (`researchStep(player, ...)`); called from `endActiveHumanTurn` main.ts:43587 (call at :43733) | `researchStep` playerState.ts:375 (doc comment from :359) | pool += city income (0 until D6-17); tech completed: cost subtracted, tech added to the set, next target from the queue |
-//! | save                        | `main.ts` :37213-37228 (`graczeSave`, no `playerResearchTargetId`) | n/a                                                | `pool`, `badana`, `queue` and researched set are saved; the explicit target is not (web behaviour)            |
+//! | save                        | `main.ts` :37214-37228 (`graczeSave`, no `playerResearchTargetId`) | n/a                                                | `pool`, `badana`, `queue` and researched set are saved; the explicit target is not (web behaviour)            |
 //! | load                        | `restoreGameFromSave` main.ts:46225; fields main.ts:46417-46421 | n/a                                                    | `badana` and queue come back. The target is NOT reset by the web load: the primary seat keeps the live `player` object (main.ts:46415), so in the same page session the target survives. A page reload starts with an empty target. The port builds a new state on load, so its target is empty: it matches the page reload, not the same-session case |
 //!
 //! Order of the end-of-turn research (web `runWorldEndTurn`): AI research selection (main.ts:38990), then the human
@@ -27,8 +27,11 @@
 //! web credits science to every human seat (main.ts:38896-38900) but runs the research commands and the research
 //! step for the primary seat only (main.ts:8580 and main.ts:39013). This module keeps the state per seat in the map
 //! `economy.human_research_by_owner`, while the commands and the step act on the primary seat (`HUMAN_OWNER_ID`),
-//! as in the web. Per-seat commands are a decision for the owner (see the run report). The read-only state is
-//! exposed through the bridge query `get_human_research` (K2).
+//! as in the web.
+//!
+//! Explicit limitation (owner's decision of 2026-12-30, dispatch item 2): the port has one human seat,
+//! `HUMAN_OWNER_ID` (turn_war_inputs.rs:82). The commands, the read and the step act on that seat only. Several
+//! human seats belong to D6-33 HOT-SEAT. The read-only state is exposed through the bridge query `get_human_research` (K2).
 
 use std::collections::BTreeSet;
 use std::fmt;
@@ -57,7 +60,9 @@ pub struct HumanResearchState {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub current: Option<String>,
     /// Explicit target (web `PlayerState.playerResearchTargetId`). The web never saves it, so it is not saved here
-    /// either: after a load the target is empty and `current` carries on, as in the web.
+    /// either. After a page reload the target is empty and `current` carries on. The web keeps the target across a
+    /// load in the same page session (main.ts:46415, the primary seat keeps the live `player`); the port always builds
+    /// a new state on load, so that same-session case is not reproduced (see the module table, row "load").
     #[serde(skip)]
     pub target: Option<String>,
     /// FIFO queue behind the target (web `PlayerState.researchQueue`).

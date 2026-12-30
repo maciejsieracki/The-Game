@@ -373,7 +373,7 @@ fn zapis_sprzed_etapu_2_jest_wyjsciem_generatora_startu() {
         .expect("research entry after the turn");
     assert_eq!(
         research,
-        serde_json::json!({"1": {"current": "Obr\u{f3}bka drewna"}}) // i18n-allow: web tech name from game data (research.ts, tech.json)
+        serde_json::json!({"1": {"current": "Obróbka drewna"}}) // i18n-allow: web tech name from game data (research.ts, tech.json)
     );
     if generated["economy"] == serde_json::json!({}) {
         generated
