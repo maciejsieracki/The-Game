@@ -30,10 +30,10 @@ use civ_renderer::battle::units::{
     build_battle_scene_with_units, BattleSide, BattleUnitsOpts, UnitSpawn,
 };
 use civ_renderer::gpu::{
-    battle_batches, battle_clear_color, battle_effects, battle_instanced_batches,
+    battle_batches, battle_clear_color, battle_effects, battle_instanced_batches, battle_lights,
     battle_overview_camera, battle_shadow, casts_shadow, project_to_pixel, read_texture_rgba8,
-    receives_shadow, render_battle_field, render_battle_field_texture, DrawCamera, GpuContext,
-    GpuError, RgbaImage, SceneFog,
+    receives_shadow, render_batches_with, render_battle_field, render_battle_field_texture,
+    DrawCamera, GpuContext, GpuError, RgbaImage, SceneFog,
 };
 use civ_renderer::pick::three::Vec3;
 
@@ -249,6 +249,44 @@ fn texture_path_matches_the_readback_frame() {
         read.data, image.data,
         "GPU-copy frame differs from readback"
     );
+}
+
+/// R-CLAUDE-R3D-D1-SCENA-BITWA-TEREN-20261224: the battle is antialiased at
+/// every map quality (`new THREE.WebGLRenderer({ antialias: true })`,
+/// `battleScene.ts:3413`), so the MSAA the window sets from the map quality
+/// changes no byte of it.
+#[test]
+fn battle_is_antialiased_whatever_the_map_quality() {
+    let Some(mut ctx) = context_or_skip("battle_is_antialiased_whatever_the_map_quality") else {
+        return;
+    };
+    if ctx.msaa_max < 4 {
+        report("SKIPPED [battle_is_antialiased_whatever_the_map_quality]: adapter without MSAA 4x");
+        return;
+    }
+    let field = build_battle_scene(field_opts());
+    let cam = &field.camera;
+    ctx.set_antialias(false);
+    assert_eq!(ctx.antialiased().msaa_samples, 4);
+    let medium = render_battle_field(&ctx, WIDTH, HEIGHT, &field, cam).expect("medium");
+    let aliased = render_batches_with(
+        &ctx,
+        WIDTH,
+        HEIGHT,
+        &battle_batches(&field.field),
+        cam,
+        &battle_lights(&field.field),
+        battle_clear_color(&field),
+        &battle_effects(&field),
+    )
+    .expect("aliased");
+    ctx.set_antialias(true);
+    let high = render_battle_field(&ctx, WIDTH, HEIGHT, &field, cam).expect("high");
+    assert!(
+        medium.data == high.data,
+        "the map quality changes the battle"
+    );
+    assert!(medium.data != aliased.data, "the battle has aliased edges");
 }
 
 /// R-CLAUDE-R3D-BITWA-D: the sun shadow of `battleScene.ts:3448-3462`.
