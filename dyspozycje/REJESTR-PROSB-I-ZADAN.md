@@ -10171,3 +10171,7 @@ Prośba właściciela: poprawić grafiki wszystkich jednostek epoki kamienia na 
 ## 2026-12-30 · R-WEB-GRAFIKA-BRAZ-20261230 · CZĘŚCIOWO ZREALIZOWANE (ROBOCZA F1043)
 
 Prośba właściciela: przerobić jednostki epoki brązu, po akceptacji web, potem Rust; „wgrywaj wszystkie modele do roboczej”. Wdrożone G1–G3: bundle MD5 `e58370992a443ebd7f6c1606eb1b7614`, commit `c4a700b8185b6b6bab7c258101477c5599b22458`. Otwarte: G4–G9, ocena właściciela w grze, płynność na GPU, port do Rust.
+
+## 2026-12-31 · R-WEB-GRAFIKA-BRAZ-20261230 · CZĘŚCIOWO ZREALIZOWANE (ROBOCZA F1045)
+
+Prośba właściciela: „wgraj G5–G7 do roboczej”, FALA 1045. Wdrożone: bundle MD5 `692e94a623a366d0470e696504bab2c3`, commit `65564cb00`. G8 (kontrola przeszła) oraz G4 i G9 (w toku) → FALA 1046 po osobnej zgodzie. Otwarte: ocena właściciela w grze, płynność na GPU, port do Rust.

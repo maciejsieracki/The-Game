@@ -1,3 +1,12 @@
+## ROBOCZA 692e94a6 -- 2026-12-31 -- FALA 1045: nowe modele 3D jednostek epoki brązu G5-G7 (testowa)
+
+- Zakres: `R-WEB-GRAFIKA-BRAZ-20261230` (G5–G7 i scalenie INT1045): 18 jednostek (m.in. khopesh, Medżaj, mykeński, Sherden, sumeryjskie, babilońskie, Shang, induska, hetycka, fenicka) i poprawka rydwanu mykeńskiego z G5.
+- Źródło: `77e3075e24c1d21b2f5efdedd6a1d94f40e9e303`; commit publikacji na `main`: `65564cb00b0859610a7230467cebe031c6fca6c0`.
+- Bundle: MD5 `692e94a623a366d0470e696504bab2c3`, SHA-256 `f58803851d8db2bbfc3f882e4961a02e3a9b47b581dbf4dfc9b22cff3acfb018`, `21796447` B; stempel `2026-12-31 00:27 PL`.
+- Weryfikacja: Final Control INT1045 PASS-WITH-NOTES; tsc 0 błędów; verify-robocza-bundle OK; audio-pack 1–3 bez zmian; Chromium (render programowy) ?playtest=walka/mapa/bitwa-duza bez błędów strony; GitHub Raw MD5 bundle, START.html i manifestu zgodne.
+- Ograniczenie: NIE ZMIERZONO płynności na prawdziwej karcie graficznej; wygląd w rozgrywce nie oceniony; "Iron Khopesh Warrior" (EN) trafia w model brązowy; bundle POLE-BITWY bez zmian.
+- Rollback: pliki F1044 z commita `e420cfe82`.
+
 ## ROBOCZA e5837099 -- 2026-12-30 -- FALA 1043: nowe modele 3D 8 jednostek epoki brązu (testowa)
 
 - Zakres: `R-WEB-GRAFIKA-BRAZ-20261230` (G1–G3, T1): Miecznik, Włócznik, Procarz, Łucznik nubijski, Konnica (w danych epoka Żelazo), Taran okuty, rydwan konny, rydwan kapadokijski; próg S1 testu scalania wg poziomu main (decyzja właściciela).
