@@ -181,6 +181,7 @@ pub(super) fn entry_batch(i: usize, entry: &RiverEntry, indices: Vec<u32>) -> Op
         colors: vec![rm.material.linear_color().to_f32()],
         material,
         render_order: entry.render_order,
+        group_order: 0,
         sort_center: geometry_bounds_center(&g.positions),
         sort_point: None,
     })
