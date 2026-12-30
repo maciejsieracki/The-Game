@@ -148,9 +148,13 @@ export function porownaj(znalezione, lista) {
 
 // Reads the result of one single-test run. `kod` is the exit code (124 = killed by
 // timeout), `przekroczonoLimit` is set when the runner had to kill it.
-export function ocenWynik({ kod, stdout = '', stderr = '', limitSekund, przekroczonoLimit = false }) {
+export function ocenWynik({ kod, stdout = '', stderr = '', limitSekund, przekroczonoLimit = false, real = null }) {
   const tekst = `${stdout}\n${stderr}`;
-  if (przekroczonoLimit || kod === 124) return { wynik: 'TIMEOUT', powod: `limit ${limitSekund} s` };
+  // A test that ignores SIGTERM is killed by `timeout --kill-after` with SIGKILL and
+  // exits 137. 137 also means an OOM kill, so it counts as a timeout only when the
+  // run took the whole limit (real time is measured around the timeout command).
+  const dobieguLimitu = kod === 137 && real !== null && real >= limitSekund;
+  if (przekroczonoLimit || kod === 124 || dobieguLimitu) return { wynik: 'TIMEOUT', powod: `limit ${limitSekund} s` };
   if (kod !== 0) return { wynik: 'FAIL', powod: `kod wyjscia ${kod}` };
   if (/SKIPPED/.test(tekst)) {
     return { wynik: 'FAIL', powod: 'SKIPPED w wyjsciu (brak adaptera GPU albo pominiety test)' };

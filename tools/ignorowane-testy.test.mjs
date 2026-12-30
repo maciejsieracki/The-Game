@@ -143,6 +143,19 @@ test('ocenWynik: exit code 101, timeout and missing result line', () => {
   assert.equal(bezWyniku.wynik, 'FAIL');
 });
 
+test('ocenWynik: exit 137 after SIGTERM was ignored is a TIMEOUT only when the whole limit ran', () => {
+  // timeout --kill-after: SIGKILL after the limit, exit 137, real time >= limit
+  const poLimicie = ocenWynik({ kod: 137, stdout: OK_STDOUT, limitSekund: 900, real: 930.4 });
+  assert.equal(poLimicie.wynik, 'TIMEOUT');
+  assert.equal(poLimicie.powod, 'limit 900 s');
+  // exit 137 earlier than the limit (e.g. OOM kill): a plain FAIL with the real exit code
+  const przedLimitem = ocenWynik({ kod: 137, stdout: OK_STDOUT, limitSekund: 900, real: 42.1 });
+  assert.equal(przedLimitem.wynik, 'FAIL');
+  assert.equal(przedLimitem.powod, 'kod wyjscia 137');
+  // without a measured time, 137 stays a FAIL (no proof of a timeout)
+  assert.equal(ocenWynik({ kod: 137, stdout: OK_STDOUT, limitSekund: 900 }).wynik, 'FAIL');
+});
+
 test('uruchomWszystkie: one failing test does not stop the others; each gets a verdict', () => {
   const lista = [wpis({ id: 'T01', funkcja: 'a', pelnaNazwa: 'a' }), wpis({ id: 'T02', funkcja: 'b', pelnaNazwa: 'b' }), wpis({ id: 'T03', funkcja: 'c', pelnaNazwa: 'c' })];
   const uruchomione = [];

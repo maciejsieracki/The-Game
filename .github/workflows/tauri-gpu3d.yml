@@ -122,6 +122,9 @@ permissions:
 # group. Otherwise a push to the same branch would cancel it, and a manual run would
 # cancel a running push gate. On push and pull_request `inputs` is empty, so their
 # group is the "auto" one, as before. A manual run without the flag also joins "auto".
+# Two manual runs with the flag share the "reczny" group and cancel-in-progress is
+# true, so the second one cancels the first one still running. Start a manual run
+# only when no other one runs on the same ref.
 concurrency:
   group: tauri-gpu3d-${{ github.workflow }}-${{ github.ref }}-${{ inputs.testy_ignorowane && 'reczny' || 'auto' }}
   cancel-in-progress: true
@@ -273,11 +276,16 @@ jobs:
     name: Ignored gpu3d and renderer tests, one by one (manual)
     if: github.event_name == 'workflow_dispatch' && inputs.testy_ignorowane
     runs-on: ubuntu-latest
-    # 360 min, the hosted-runner maximum. Worst case: 14 tests with a 900 s limit
-    # each = 210 min (the tests are the only part with a fixed limit), plus the
-    # test-binary builds (each capped at 3600 s in tools/ignorowane-testy.mjs), the
-    # apt install and the Rust install. The Step Summary is written only when the
-    # step ends, so a job limit below the worst case would lose it.
+    # 360 min is the hosted-runner maximum. The worst case, summed from the code,
+    # is larger: 14 tests x 900 s limit = 210 min (tools/ignorowane-testy-lista.json),
+    # plus 4 test-binary builds x 3600 s cap = 240 min (one build per group in
+    # tools/ignorowane-testy.mjs: src-tauri gpu3d lib dev; renderer
+    # pick_terrain_accel release; renderer view_frame_objects dev; renderer
+    # view_frame_objects dev with feature gpu), plus the apt install, the Rust
+    # install and the checkout, which have no cap. That is 450 min or more, so 360
+    # does not guarantee the worst case. The Step Summary is written only when the
+    # step ends (main() in tools/ignorowane-testy.mjs), so a run cut off by this
+    # limit loses it.
     timeout-minutes: 360
     env:
       CARGO_TERM_COLOR: always
