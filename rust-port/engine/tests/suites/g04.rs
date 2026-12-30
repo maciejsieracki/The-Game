@@ -7,6 +7,8 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_8h_access.rs"]
+mod p6_8h_access;
 #[path = "../p6_8i_pick.rs"]
 mod p6_8i_pick;
 #[path = "../p6_8i_relief.rs"]
@@ -83,6 +85,8 @@ mod p6_d4_golden_maps_168x120;
 mod p6_d4_land_modes;
 #[path = "../p6_d4_player_cluster.rs"]
 mod p6_d4_player_cluster;
+#[path = "../p6_d4_rival_distance.rs"]
+mod p6_d4_rival_distance;
 #[path = "../p6_d4_start_city_names.rs"]
 mod p6_d4_start_city_names;
 #[path = "../p6_d4_start_hex.rs"]
@@ -103,7 +107,3 @@ mod p6_dyplo_multiwar_gates;
 mod p6_dyplo_multiwar_interciv;
 #[path = "../p6_dyplo_multiwar_peace.rs"]
 mod p6_dyplo_multiwar_peace;
-#[path = "../p6_dyplomacja_multiwar3_d.rs"]
-mod p6_dyplomacja_multiwar3_d;
-#[path = "../p6_dyplomacja_multiwar3_e.rs"]
-mod p6_dyplomacja_multiwar3_e;

@@ -249,7 +249,7 @@ k04b-queue-brakuje-w-magazynie = Missing from storage:
 k04b-queue-nie-spelniono-wymagan-budowy = Construction requirements not met — hover for details
 
 # src/ui/cityPanel/k04b-stock.ts
-k04b-stock-epoka = Era
+k04b-stock-epoka = Era:
 k04b-stock-pula-panstwa = state pool
 
 # src/ui/cityPanel/k04b-surowce.ts

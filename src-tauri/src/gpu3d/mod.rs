@@ -34,6 +34,7 @@
 pub mod arrival;
 pub mod battle;
 pub mod battle_camera;
+pub mod battle_layer;
 pub mod battle_panels;
 pub mod build_ghost;
 pub mod camera;
@@ -1176,6 +1177,11 @@ mod tests {
                 col_max: 1,
                 row_max: 1,
             },
+            turn: 1,
+            labels: Default::default(),
+            camera: None,
+            card: None,
+            cursor: None,
         };
         assert!(to_main(MainEvent::BattlePanels(Some(Box::new(panels)))));
         let battle = state();

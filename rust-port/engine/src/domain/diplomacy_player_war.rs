@@ -14,11 +14,12 @@
 //!   (d) `zarejestrujWypowiedzenie(ME, turn, przyczynaWypowiedzenia({zlamanieRozejmu, casusBelliAktywny}))`
 //!       (`main.ts:13177`).
 //!
-//! Poza zakresem tego modulu (BRAK / NIE_ZMIERZONO, patrz raport): `applyAllianceObligationsOnWar` (`main.ts:13170`),
-//! `diplomacyLayerForOwner` + `playerDiplomacyActionAllowed` (`main.ts:13158-13163`), `pruneTributeNegotiationsBetween`,
-//! `recordWarDeclarationEvent`, `pruneInvalidNegotiations` (`main.ts:13178-13181`), `recordDiploFactor` (tracking
+//! Poza zakresem tego modulu (zrealizowane w `playable.rs` `declare_war_steps`, nie tutaj): `applyAllianceObligationsOnWar`
+//! (`main.ts:13170`, krok (b') przez `after_treaties`), `diplomacyLayerForOwner` + `playerDiplomacyActionAllowed`
+//! (`main.ts:13158-13163`, odmowy kontaktu), `pruneTributeNegotiationsBetween` (`main.ts:13179`), `recordWarDeclarationEvent`
+//! (karta), `pruneInvalidNegotiations` (`main.ts:13181`). Poza zakresem portu: `recordDiploFactor` (tracking
 //! zaufania/respektu), hinty i UI. Guard pokoju (`isPeaceLockedBetween`, `main.ts:13153`) przyjmowany jako wejscie
-//! `peace_locked` od wolajacego (wyliczenie po stronie wolajacego).
+//! `peace_locked` od wolajacego (wyliczenie po stronie wolajacego: `playable.rs`, `facts.peace_locked`).
 //!
 //! ZALOZENIA (adaptacja typow, logika bez zmian):
 //! - Kara N2 i P4 ida do `CredibilityRegistry` (kanoniczny rejestr wiarygodnosci, `wiarygodnoscZdarzeniaByOwner`),
@@ -305,10 +306,14 @@ pub enum PlayerWarOutcome {
     },
 }
 
-/// Wypowiedzenie wojny przez gracza w kolejnosci webu: (a) -> (b) -> (c) -> (d).
+/// Player war declaration in web order: (a) -> (b) -> (b') -> (c) -> (d).
 /// `peace_locked` = wynik `isPeaceLockedBetween` po stronie wolajacego (guard z hintem w webie).
+/// `after_treaties` = krok (b') `applyAllianceObligationsOnWar` (`main.ts:13170`): wolany PO zerwaniu umow (b),
+/// PRZED zmiana relacji (c). Dostaje stan krokow (`state`) i rejestr wiarygodnosci po kroku (a)-(b), zeby
+/// wolajacy mogl zapisac zwrotnie zmiany i wykonac obowiazki sojusznikow na swoim stanie wojny; po nim `state`
+/// must match the caller's war state (the relation in `state.diplomacy` changes only in (c)).
 #[allow(clippy::too_many_arguments)]
-pub fn declare_war_by_player(
+pub fn declare_war_by_player<E>(
     state: &mut TruceDiplomacy,
     cred: &mut CredibilityRegistry,
     aggressor: &mut AggressorEngineState,
@@ -317,18 +322,20 @@ pub fn declare_war_by_player(
     target: PlayerId,
     peace_locked: bool,
     turn: f64,
-) -> PlayerWarOutcome {
+    after_treaties: impl FnOnce(&mut TruceDiplomacy, &CredibilityRegistry) -> Result<(), E>,
+) -> Result<PlayerWarOutcome, E> {
     if peace_locked {
-        return PlayerWarOutcome::PeaceLocked;
+        return Ok(PlayerWarOutcome::PeaceLocked);
     }
     let truce_breach = charge_war_declaration_credibility(state, cred, declarer, target, turn);
     let broken_treaties =
         break_treaties_on_war_by_player(state, cred, difficulty, declarer, target, turn);
+    after_treaties(state, cred)?;
     apply_war_declaration_relation(state, declarer, target);
     let cause = register_player_war_declaration(aggressor, declarer, target, turn, truce_breach);
-    PlayerWarOutcome::Declared {
+    Ok(PlayerWarOutcome::Declared {
         truce_breach,
         broken_treaties,
         cause,
-    }
+    })
 }
