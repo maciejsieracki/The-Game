@@ -9,7 +9,7 @@
 //!   shares, all 7 by default), `D4_MARKER` (generator: 2 = CURRENT, the default; 1 = FAITHFUL,
 //!   used in round 1) and `D4_LIMIT_S` (time limit of one generation in seconds, default 0 = no
 //!   limit; when it is exceeded the row gets status `LIMIT_CZASU`; with a limit, one seed per
-//!   process).
+//!   process), `D4_RULE` (`stored`, the default, or `session`: see `FoundingRule`).
 //!   The `gen` column in the CSV records the generator marker of the given cell.
 //! - `d4_capacity_control_cells` (no #[ignore]): reconstructs selected cells from the saved data
 //!   in `tests/p6_d4_civ_capacity_data/` and fails when the generator output or the cluster
@@ -25,7 +25,8 @@
 //! the check of the player's cluster and of start passability. The city filter replicates
 //! `session_can_found` (a copy of `check_can_found`) in the order of `found_first_city`: the
 //! player's capital, same-type rivals (candidates from `build_same_type_rival_candidate_hexes`,
-//! threshold 5), then the accepted slots (threshold 4 or 5).
+//! city-state threshold), then the accepted slots. Thresholds: see `FoundingRule`; the saved data
+//! were measured with `FoundingRule::StoredData`, the session now founds with `FoundingRule::Session`.
 //! The counts are cities actually placed by this filter, not requested ones.
 //!
 //! Epoch: `kamien` (the wizard's default epoch, `defaulty.start_epoch_id`). The civilization pool
@@ -57,7 +58,8 @@ use civ_engine::domain::playable_map_gen::{
     SESSION_MAP_GENERATOR_CURRENT, SESSION_MAP_GENERATOR_FAITHFUL,
 };
 use civ_engine::domain::start_position::{
-    build_cluster_start_plan, land_hexes_from_terrain, min_city_distance, BuildClusterStartInput,
+    build_cluster_start_plan, land_hexes_from_terrain, min_city_distance,
+    min_city_distance_start_city_state, BuildClusterStartInput, ClusterSpawnSlot,
 };
 use civ_engine::domain::PlayerId;
 
@@ -90,7 +92,7 @@ struct Row {
     /// Same-type rivals of the player (`pending_state_slots`) - planned, without the distance filter at start.
     pend_raw: i64,
     /// Same-type rivals that the session did not place (`rywale_na_klaster` minus placed):
-    /// rejected by `session_can_found` (distance 5 from cities already placed) or no candidate.
+    /// rejected by `session_can_found` (distance from cities already placed) or no candidate.
     pend_kolizje: i64,
     /// `BRAK_KLASTRA_GRACZA`, `START_NIEPRZEJEZDNY`, `OK`, `BLAD_*`, `PANIKA`.
     status: String,
@@ -308,13 +310,57 @@ fn shifted(id: PlayerId) -> PlayerId {
     PlayerId::new(id.get() + OWNER_ID_SHIFT)
 }
 
-/// Copy of `PlayableSession::check_can_found` (playable/first_city.rs:177-216) for a city founded
+/// Which version of the session founding rule the copy below follows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum FoundingRule {
+    /// The rule of the saved CSV data (and of the wizard limits computed from them), from BEFORE the fix
+    /// R-CLAUDE-D4-RYWALE-FILTR-ODLEGLOSCI-20261225: city-state threshold 5 (the cluster spacing), and
+    /// the player's same-type rivals were not city-states when the foreign clusters were founded.
+    StoredData,
+    /// The current session, equal to the web: threshold 3 (`cities.ts:1119`, `:1303-1305`), and the
+    /// rivals are city-states from their founding (`main.ts:11162-11164`).
+    Session,
+}
+
+impl FoundingRule {
+    fn city_state_threshold(self) -> i64 {
+        match self {
+            Self::StoredData => min_dist_start_city_state(),
+            Self::Session => i64::from(min_city_distance_start_city_state()),
+        }
+    }
+
+    fn rivals_are_city_states(self) -> bool {
+        self == Self::Session
+    }
+
+    /// Whether the slot's city is a civilization capital. The plan promotes the first accepted city of a
+    /// cluster whose capital slot it refused (`cluster-start.ts:300-312`), and the session follows
+    /// the plan; the saved data counted such a city as a city-state, by the original slot flag.
+    fn is_capital(self, slot: &ClusterSpawnSlot, cluster_capital_owner_ids: &[PlayerId]) -> bool {
+        match self {
+            Self::StoredData => slot.is_cluster_capital == Some(true),
+            Self::Session => cluster_capital_owner_ids.contains(&slot.owner_id),
+        }
+    }
+
+    fn from_env() -> Self {
+        match env_or("D4_RULE", "stored").as_str() {
+            "stored" => Self::StoredData,
+            "session" => Self::Session,
+            other => panic!("D4_RULE: stored or session, not {other}"),
+        }
+    }
+}
+
+/// Copy of `PlayableGame::check_can_found` (playable/first_city.rs) for a city founded
 /// after the player's capital, without `cluster_start_slot`: outside the map, sea, mountains, then
-/// distance to the cities already placed. Threshold: `min_dist_start_city_state()` (5) when founding
-/// a city-state or when the existing city belongs to a city-state of the plan; otherwise
+/// distance to the cities already placed. Threshold: `rule.city_state_threshold()` when founding
+/// a city-state or when the existing city belongs to a city-state; otherwise
 /// `min_city_distance()` (4).
-/// `placed`: hex and whether the owner of that city is a city-state of the plan.
+/// `placed`: hex and whether the owner of that city is a city-state.
 fn session_can_found(
+    rule: FoundingRule,
     generated: &GeneratedMap,
     placed: &[(HexCoord, bool)],
     hex: HexCoord,
@@ -330,7 +376,7 @@ fn session_can_found(
         return false;
     }
     let normal = i64::from(min_city_distance());
-    let city_state = min_dist_start_city_state();
+    let city_state = rule.city_state_threshold();
     placed.iter().all(|(other, other_is_city_state)| {
         let min_dist = if founding_city_state || *other_is_city_state {
             city_state
@@ -348,6 +394,7 @@ fn measure_combo(
     civs: &CivsFile,
     seed: u32,
     combo: Combo,
+    rule: FoundingRule,
 ) -> Outcome {
     let player = default_player_civ_id();
     let epoch = default_start_epoch_id();
@@ -445,12 +492,12 @@ fn measure_combo(
         }
     };
 
-    // Session filter in the order of `found_first_city` (first_city.rs:105-141): the player's capital,
+    // Session filter in the order of `found_first_city` (first_city.rs): the player's capital,
     // then same-type rivals (`spawn_pending_same_type_rivals`), then the accepted slots
     // (`spawn_pending_foreign_clusters`). Every city passes `session_can_found` relative to the cities
     // already placed. Slots accepted by the plan are only candidates for the session.
-    // City-states of the plan: `ctx.start_city_state_owners` (first_city.rs:116-121) = simplified
-    // diplomacy + type copies from the plan, computed before the rivals, so the rivals are not in it.
+    // City-states of the plan: `ctx.start_city_state_owners` (first_city.rs) = simplified
+    // diplomacy + type copies from the plan; the session adds every rival when it is founded.
     let cs_owners: Vec<PlayerId> = start_plan
         .simplified_diplomacy_owners
         .iter()
@@ -473,8 +520,8 @@ fn measure_combo(
         if rivals_placed >= rivals_target {
             break;
         }
-        if session_can_found(generated, &placed, hex, true) {
-            placed.push((hex, false));
+        if session_can_found(rule, generated, &placed, hex, true) {
+            placed.push((hex, rule.rivals_are_city_states()));
             rivals_placed += 1;
         }
     }
@@ -496,11 +543,11 @@ fn measure_combo(
             continue;
         }
         let owner_is_cs = cs_owners.contains(&slot.owner_id);
-        if !session_can_found(generated, &placed, slot.hex, owner_is_cs) {
+        if !session_can_found(rule, generated, &placed, slot.hex, owner_is_cs) {
             continue;
         }
         placed.push((slot.hex, owner_is_cs));
-        if slot.is_cluster_capital == Some(true) {
+        if rule.is_capital(slot, &start_plan.cluster_capital_owner_ids) {
             civs_placed += 1;
             civ_typs.push(slot.typ.clone());
         } else {
@@ -587,6 +634,7 @@ fn generate_for(
 /// All rows for one map size, world type, land share and seed.
 /// `limit`: time limit of the map generation (`None` = no limit). When it is exceeded, the rows get
 /// status `LIMIT_CZASU` (without placement results), and `gen_ms` = the limit.
+#[allow(clippy::too_many_arguments)]
 fn rows_for_seed(
     size: &str,
     typ: &str,
@@ -595,6 +643,7 @@ fn rows_for_seed(
     combos: &[Combo],
     marker: u8,
     limit: Option<Duration>,
+    rule: FoundingRule,
 ) -> Vec<Row> {
     let civs = parse_civs().expect("civs.json must parse");
     let t_gen = Instant::now();
@@ -628,7 +677,7 @@ fn rows_for_seed(
         .map(|combo| {
             let t_plan = Instant::now();
             let result = catch_unwind(AssertUnwindSafe(|| {
-                measure_combo(&generated, &map, &civs, seed, *combo)
+                measure_combo(&generated, &map, &civs, seed, *combo, rule)
             }));
             let plan_ms = t_plan.elapsed().as_millis();
             let outcome = result.unwrap_or_else(|_| Outcome {
@@ -742,6 +791,7 @@ fn d4_capacity_measure() {
         );
     }
     let out_path = PathBuf::from(std::env::var("D4_OUT").expect("D4_OUT: path of the CSV file"));
+    let rule = FoundingRule::from_env();
     let combos = combos_for(size);
     let lands: Vec<u32> = match std::env::var("D4_LANDS") {
         Ok(list) => list
@@ -760,7 +810,7 @@ fn d4_capacity_measure() {
     for land in lands {
         for seed in seed_from..seed_from + seeds {
             let t = Instant::now();
-            for row in rows_for_seed(size, &typ, land, seed, &combos, marker, limit) {
+            for row in rows_for_seed(size, &typ, land, seed, &combos, marker, limit, rule) {
                 writeln!(out, "{}", row.csv_line()).expect("row write");
             }
             out.flush().expect("flush");
@@ -905,7 +955,8 @@ fn d4_capacity_control_cells() {
             .expect("gen column: 1 or 2");
         let combos = combos_for(size);
         for seed in 1..=2_u32 {
-            for row in rows_for_seed(size, typ, land, seed, &combos, cell_marker, None) {
+            let rule = FoundingRule::StoredData;
+            for row in rows_for_seed(size, typ, land, seed, &combos, cell_marker, None, rule) {
                 let key_vals = [
                     row.size.clone(),
                     row.typ.clone(),
@@ -957,9 +1008,9 @@ fn d4_capacity_control_cells() {
 /// Validation of the filter emulation: a real session (`PlayableGame::new` + `found_first_city`) for the
 /// same parameters as the measurement, one combination (`D4_K`, `D4_C`). Prints `sesja,...` lines with the
 /// number of civilizations (the player plus capitals of foreign types) and city-states (cities that are
-/// neither the capital nor the player's, including the rivals). Compared with the measurement rows for the
-/// same cell (`D4_SIZE`, `D4_TYP`, `D4_LAND`, `D4_SEED_FROM`, `D4_SEEDS`). Slow: one session means
-/// generating the map twice.
+/// neither the capital nor the player's, including the rivals), and requires them to equal the emulation
+/// with `FoundingRule::Session` for the same cell (`D4_SIZE`, `D4_TYP`, `D4_LAND`, `D4_SEED_FROM`,
+/// `D4_SEEDS`). Slow: one session means generating the map twice, and the emulation once more.
 #[test]
 #[ignore = "D4 validation: real session for selected seeds, run in --release"]
 fn d4_capacity_session_check() {
@@ -992,5 +1043,20 @@ fn d4_capacity_session_check() {
             .filter(|city| !city.is_capital && city.owner_id != human)
             .count();
         println!("sesja,{size_key},{typ},{land},{seed},{k},{c},{civs},{cs}");
+        let combo = Combo {
+            k_label: k_label(i64::from(k)),
+            k: i64::from(k),
+            c_label: c_label(i64::from(c)),
+            c: i64::from(c),
+        };
+        let marker = SESSION_MAP_GENERATOR_CURRENT;
+        let rule = FoundingRule::Session;
+        let rows = rows_for_seed(size, &typ, land, seed, &[combo], marker, None, rule);
+        assert_eq!(rows[0].status, "OK", "emulation status: seed {seed}");
+        assert_eq!(
+            (rows[0].civs_placed, rows[0].cs_placed),
+            (civs as i64, cs as i64),
+            "emulation (civilizations, city-states) differs from the session: seed {seed}"
+        );
     }
 }
