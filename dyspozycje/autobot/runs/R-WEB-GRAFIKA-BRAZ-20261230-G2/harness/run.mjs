@@ -1,4 +1,4 @@
-// node run.mjs <katalog-bundla> <katalog-wyników> <co: sheets,po,colors,stats,map> [jednostki]
+// node run.mjs <katalog-bundla> <katalog-wyników> <co: sheets,po,close,colors,stats,map> [jednostki]
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -24,6 +24,7 @@ const save = (f, url) => writeFileSync(path.join(out, f), Buffer.from(url.split(
 if (what.includes('sheets')) for (const u of units) { save(`${u.toLowerCase()}-przed-po.png`, await page.evaluate((u) => window.H.sheet(u), u)); console.log('sheet', u); }
 if (what.includes('przed')) for (const u of units) { save(`${u.toLowerCase()}-przed.png`, await page.evaluate((u) => window.H.sheet(u, window.H.VIEWS.slice(0, 6), 420, 540, ['przed']), u)); }
 if (what.includes('po')) for (const u of units) { save(`${u.toLowerCase()}-po.png`, await page.evaluate((u) => window.H.sheet(u, window.H.VIEWS.slice(0, 6), 420, 540, ['po']), u)); }
+if (what.includes('close')) for (const u of units.filter((u) => u !== 'Nubijczyk')) { save(`${u.toLowerCase()}-zblizenie.png`, await page.evaluate((u) => window.H.close(u), u)); console.log('close', u); }
 if (what.includes('colors')) { save('kolory-gracza.png', await page.evaluate(() => window.H.colors())); console.log('colors'); }
 if (what.includes('stats')) {
   const rows = [];

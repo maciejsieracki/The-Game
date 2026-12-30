@@ -39,7 +39,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffe
 renderer.setPixelRatio(1);
 renderer.toneMapping = THREE.NoToneMapping;
 
-interface View { label: string; yaw: number; elev: number; dist: number; fov: number; ty: number }
+interface View { label: string; yaw: number; elev: number; dist: number; fov: number; ty: number; tx?: number; tz?: number }
 const VIEWS: View[] = [
   { label: 'przod', yaw: 0, elev: 8, dist: 2.3, fov: 24, ty: 0.34 },
   { label: '3/4', yaw: 38, elev: 14, dist: 2.3, fov: 24, ty: 0.34 },
@@ -59,8 +59,9 @@ function renderView(token: THREE.Object3D, v: View, w: number, h: number): void 
   scene.add(token);
   const cam = new THREE.PerspectiveCamera(v.fov, w / h, 0.05, 200);
   const e = (v.elev * Math.PI) / 180, y = (v.yaw * Math.PI) / 180;
-  cam.position.set(Math.sin(y) * Math.cos(e) * v.dist, v.ty + Math.sin(e) * v.dist, Math.cos(y) * Math.cos(e) * v.dist);
-  cam.lookAt(0, v.ty, 0);
+  const tx = v.tx ?? 0, tz = v.tz ?? 0;
+  cam.position.set(tx + Math.sin(y) * Math.cos(e) * v.dist, v.ty + Math.sin(e) * v.dist, tz + Math.cos(y) * Math.cos(e) * v.dist);
+  cam.lookAt(tx, v.ty, tz);
   const game = v.label.startsWith('gra');
   renderer.setSize(game ? 1200 : w, game ? 900 : h);
   if (game) cam.aspect = 1200 / 900;
@@ -92,6 +93,22 @@ function sheet(name: string, views: View[] = VIEWS, cw = 330, ch = 420, which = 
   });
   return c.toDataURL('image/png');
 }
+
+/** Zbliżenia detali (runda 1 Obrony): grzywa konia z boku (bryła konia ma yaw 1,02 rad) i szczyty dachu tarana. */
+const MANE = { elev: 4, dist: 2.3, fov: 9.5, ty: 0.455, tx: 0.135, tz: 0.082 };
+const CLOSE: Record<string, View[]> = {
+  Konnica: [
+    { label: 'grzywa bok lewy', yaw: 148.4, ...MANE },
+    { label: 'grzywa bok prawy', yaw: -31.6, ...MANE },
+    { label: 'grzywa 3/4', yaw: 112, ...MANE, elev: 22 },
+  ],
+  Taran: [
+    { label: 'szczyt tyl', yaw: 180, elev: 6, dist: 2.3, fov: 12, ty: 0.42 },
+    { label: 'szczyt przod', yaw: 0, elev: 6, dist: 2.3, fov: 12, ty: 0.45 },
+    { label: 'szczyt tyl 3/4', yaw: 205, elev: 10, dist: 2.3, fov: 12, ty: 0.42 },
+  ],
+};
+function close(name: string): string { return sheet(name, CLOSE[name]!, 560, 560, ['po']); }
 
 /** Cztery kolory gracza (PO) — dowód działania slotu tintu. */
 function colors(): string {
@@ -190,4 +207,4 @@ function mapping(): unknown[] {
   return out;
 }
 
-(window as unknown as Record<string, unknown>)['H'] = { sheet, stats, crowd, colors, mapping, VIEWS, UNITS };
+(window as unknown as Record<string, unknown>)['H'] = { sheet, close, stats, crowd, colors, mapping, VIEWS, UNITS };

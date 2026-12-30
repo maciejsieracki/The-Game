@@ -229,7 +229,9 @@ export function buildTaranOkutyOpus5(ownerColor_: number): THREE.Group {
       const x = -w + (i + 0.5) * (2 * w / 5);
       m.add(m.body, plate([[-w / 5, 0], [w / 5, 0], [0, -0.09]], 0.03, 0.006), tint === BT_HIDE_A ? BT_HIDE_B : BT_HIDE_A, x, y0, z);
     }
-    for (let i = 0; i < 6; i++) m.add(m.body, rbox(0.012, 0.05, 0.012, 0.004), BT_CREAM, -w * 0.8 + i * w * 0.32, y0 + 0.07, z, 0, 0, i % 2 ? 0.6 : -0.6);
+    // ściegi na ZEWNĘTRZNYM licu: płyta sięga ±0,0295 od z (depth/2 + bevel)
+    const zSew = z + Math.sign(z) * 0.032;
+    for (let i = 0; i < 6; i++) m.add(m.body, rbox(0.012, 0.05, 0.012, 0.004), BT_CREAM, -w * 0.8 + i * w * 0.32, y0 + 0.07, zSew, 0, 0, i % 2 ? 0.6 : -0.6);
   };
   gable(0.36, 1.2, 1.3, -0.73, BT_HIDE_B);
   gable(0.2, 1.42, 1.45, 0.64, BT_HIDE_A);

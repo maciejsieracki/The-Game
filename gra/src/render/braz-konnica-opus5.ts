@@ -89,6 +89,34 @@ function horseLeg(m: G3Model, o: THREE.Object3D, H: P3, K: P3, F: P3, kneeFwd: n
   m.add(o, rbox(0.14, 0.1, 0.16, 0.04, 3), KN_HOOF, f.x, f.y - 0.035, f.z + 0.014, hoofTilt);
 }
 
+/**
+ * Szczecina grzywy jako JEDEN wielokąt w płaszczyźnie (z, y) wzdłuż łuku pasa
+ * grzywy. Wysokości liczone w lokalnych półgrubościach pasa (z jego taperem):
+ * nasada 0,2 i doliny 0,75 leżą wewnątrz pasa, więc pod zębami nie ma
+ * prześwitu i żaden ząb nie wisi w powietrzu. Obrót ry = −π/2: X kształtu → +Z.
+ */
+function maneComb(crest: readonly P3[], t: number, taper: readonly number[]): ReturnType<typeof plate> {
+  const curve = new THREE.CatmullRomCurve3(crest.map((p) => v(...p)), false, 'centripetal');
+  const at = (u: number, off: number, lean = 0): [number, number] => {
+    const p = curve.getPoint(u), tg = curve.getTangent(u);
+    const n = v(0, 0.8, -0.6);
+    n.addScaledVector(tg, -n.dot(tg)).normalize();
+    const x = u * (taper.length - 1), i = Math.min(taper.length - 2, Math.floor(x));
+    const half = t * (taper[i]! + (taper[i + 1]! - taper[i]!) * (x - i));
+    p.addScaledVector(n, half * off).addScaledVector(tg, -lean);
+    return [+p.z.toFixed(4), +p.y.toFixed(4)];
+  };
+  const TEETH = 13, U0 = 0.02, U1 = 0.98, du = (U1 - U0) / TEETH;
+  const pts: [number, number][] = [];
+  for (let k = 0; k <= 8; k++) pts.push(at(U0 + (U1 - U0) * (k / 8), 0.2));
+  for (let i = TEETH; i >= 1; i--) {
+    pts.push(at(U0 + i * du, 0.75));
+    pts.push(at(U0 + (i - 0.5) * du, i % 2 ? 1.75 : 1.6, 0.012));
+  }
+  pts.push(at(U0, 0.75));
+  return plate(pts, 0.02, 0.006);
+}
+
 /** Koń: beczkowaty tułów, gruba szyja, duży łeb, pełna uzda. Zwraca kółka wędzidła. */
 function horse(m: G3Model, o: THREE.Object3D): { bits: THREE.Vector3[] } {
   // tułów
@@ -110,14 +138,11 @@ function horse(m: G3Model, o: THREE.Object3D): { bits: THREE.Vector3[] } {
   // szyja
   m.add(o, sweep([[0, 0.93, 0.42], [0, 1.18, 0.6], [0, 1.38, 0.72], [0, 1.5, 0.79]], { w: 0.15, t: 0.2, seg: 10, rad: 14, taper: [1.18, 0.95, 0.82, 0.78] }), KN_COAT);
   m.add(o, sweep([[0, 0.88, 0.55], [0, 1.08, 0.72], [0, 1.32, 0.83]], { w: 0.09, t: 0.08, seg: 8, rad: 8, taper: [0.6, 1, 0.6] }), KN_COAT_LT);
-  // grzywa stojąca „w szczotkę"
+  // grzywa stojąca „w szczotkę": pas sierści + ciągły ząbkowany grzebień
   const crest: P3[] = [[0, 1.24, 0.34], [0, 1.45, 0.5], [0, 1.64, 0.64], [0, 1.73, 0.76]];
-  m.add(o, sweep(crest, { w: 0.036, t: 0.07, seg: 14, rad: 8, nrm: [0, 0.8, -0.6], taper: [0.55, 1, 1, 0.75] }), KN_MANE);
-  const curve = new THREE.CatmullRomCurve3(crest.map((p) => v(...p)), false, 'centripetal');
-  for (let i = 0; i < 9; i++) {
-    const p = curve.getPoint((i + 0.3) / 9);
-    m.add(o, tuft(0.09, 0.03, 0.55), i % 2 ? KN_MANE : KN_COAT_DK, 0, p.y + 0.06, p.z - 0.038, Math.PI - 0.55);
-  }
+  const maneT = 0.07, maneTaper = [0.55, 1, 1, 0.75];
+  m.add(o, sweep(crest, { w: 0.036, t: maneT, seg: 14, rad: 8, nrm: [0, 0.8, -0.6], taper: maneTaper }), KN_MANE);
+  m.add(o, maneComb(crest, maneT, maneTaper), KN_MANE, 0, 0, 0, 0, -Math.PI / 2);
 
   // łeb (pochylony)
   const h = m.group(o, 0, 1.53, 0.85, 0, 0.5);
