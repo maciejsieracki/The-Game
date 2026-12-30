@@ -32,3 +32,8 @@ Test klucza tłumaczenia to nie test napisu na ekranie: sprawdzaj złożony wyni
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, deployu. Agenci nie pushują.
+
+## DOPISEK DZIAŁU 2026-12-30, przed Evaluatorem r1 (rozstrzygnięcia wg weba, zasada 13)
+1. k05b-karty.ts:176: ZOSTAJE bez zmian. Blok jest bajtową kopią weba (manifest repin-ui2g, rev 9b019a7d8), więc web rozstrzyga. To znany wyjątek od GOAL i E2; numer epoki bez nazwy wymaga epoki spoza 1–3.
+2. techDiscoveryNotice.ts („Advance to era: 4”): ZOSTAJE. To etykieta z wartością, bez podwójnej etykiety, poza zakresem.
+Etapy oceniają GOAL i E2 z tymi dwoma wyjątkami; nie są podstawą FAIL ani DECISION_REQUIRED.
