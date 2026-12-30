@@ -49,3 +49,6 @@ R-PROC-AUTOBOT.md §9. Bez zmian gra/, bez merge do wip, PR, push, parity-v2, de
 
 ## OBIEG
 Operator → Evaluator → Obrona (gdy są zarzuty) → Final Control → push -fc przez kierownika działu → integracja orkiestratora.
+
+## DOPISEK KIEROWNIKA DZIAŁU 2026-12-30 (wznowienie rundy 1)
+Operatora przerwał limit użycia 2026-12-25, przed raportem. Jego niedokończona praca jest zapisana w commicie „praca przerwana” na tej gałęzi, a pliki robocze w /tmp/claude-0/s/130721666475/scratchpad/wf-rywale-odleglosc. To punkt wyjścia, nie dowód: sprawdź ją krok po kroku, w tym czy w src/ i testach nie została żadna mutacja próbna, i powtórz bramki. Dołączono wip e5fad4d3f; zakres sprawdzaj wobec niego. Ta sama runda 1.
