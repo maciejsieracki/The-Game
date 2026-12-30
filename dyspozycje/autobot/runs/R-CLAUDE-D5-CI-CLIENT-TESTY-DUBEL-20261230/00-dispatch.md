@@ -32,3 +32,6 @@ Mniej wykonań nie znaczy „dobrze”: porównuj zbiory nazw, nie liczby.
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, deployu, zmian w gra/. Agenci nie pushują.
+
+## DOPISEK 2026-12-30, RUNDA 2 (rozstrzygnięcie działu, sprawa techniczna)
+Allowlista rozszerzona o tools/bramki-przed-push.map.json i jego test: dodaj ręcznie tylko dwa wpisy „rozbieznosci” dla rust-lint.yml (albo, lepiej, lokalną bramkę odpowiadającą nowym poleceniom), bez przeformatowania pliku. Potem K4 w całości.
