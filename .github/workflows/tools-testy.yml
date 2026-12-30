@@ -77,10 +77,10 @@ jobs:
               echo "::error::Tools test failed: $file"
               failed=1
             fi
-            # Node 22 reports a file with no registered test as one test named after the file.
+            # Node 22 reports a file with no registered test as one test named after the path it was given.
             # That is a file that ran nothing, so it counts as zero tests.
             named_after_file=0
-            if [ "$tests" -eq 1 ] && grep -qxF "ok 1 - $(basename "$file")" "$log"; then
+            if [ "$tests" -eq 1 ] && grep -qxF "ok 1 - $file" "$log"; then
               named_after_file=1
             fi
             if [ "$tests" -eq 0 ] || [ "$named_after_file" -eq 1 ]; then
