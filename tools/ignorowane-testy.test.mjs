@@ -143,14 +143,34 @@ test('porownaj: a new #[ignore] outside the list is red (G7 mutation 1)', () => 
     { plik: 'src-tauri/src/gpu3d/a.rs', linia: 9, nazwa: 'perf_nowy', powod: 'measurement', forma: 'ignore' },
   ];
   const problemy = porownaj(zrodlo, [wpis()]);
-  assert.equal(problemy.length, 1);
-  assert.match(problemy[0], /perf_nowy: #\[ignore\] spoza listy/);
+  assert.match(problemy.join('\n'), /perf_nowy: #\[ignore\] spoza listy/);
+  assert.match(problemy.join('\n'), /liczba #\[ignore\] z nazwa w zrodle \(2\) rozni sie od liczby wpisow na liscie \(1\)/);
 });
 
 test('porownaj: a list entry whose test or attribute is gone is red (G7 mutation 2)', () => {
   const problemy = porownaj([], [wpis()]);
-  assert.equal(problemy.length, 1);
-  assert.match(problemy[0], /wpis z listy bez #\[ignore\] w kodzie/);
+  assert.match(problemy.join('\n'), /wpis z listy bez #\[ignore\] w kodzie/);
+  assert.match(problemy.join('\n'), /liczba #\[ignore\] z nazwa w zrodle \(0\) rozni sie od liczby wpisow na liscie \(1\)/);
+});
+
+test('porownaj: two #[ignore] fns with one name in one file are red, even when the list line matches the second (round-3 objection 1)', () => {
+  // The first is the original at line 3, the second one a copy added above it at line 9
+  // (the list has the line of the second). The name alone cannot tell them apart.
+  const zrodlo = [
+    { plik: 'src-tauri/src/gpu3d/a.rs', linia: 3, nazwa: 'perf_a', powod: 'measurement', forma: 'ignore' },
+    { plik: 'src-tauri/src/gpu3d/a.rs', linia: 9, nazwa: 'perf_a', powod: 'measurement', forma: 'ignore' },
+  ];
+  const problemy = porownaj(zrodlo, [wpis({ linia: 9 })]);
+  assert.match(problemy.join('\n'), /perf_a: nazwa testu niejednoznaczna w pliku \(drugi #\[ignore\] o tej samej nazwie, pierwszy w linii 3\)/);
+  assert.ok(problemy.length >= 1);
+});
+
+test('porownaj: a duplicate name in another file is not a duplicate (keys are file::name)', () => {
+  const zrodlo = [
+    { plik: 'src-tauri/src/gpu3d/a.rs', linia: 3, nazwa: 'perf_a', powod: 'measurement', forma: 'ignore' },
+    { plik: 'src-tauri/src/gpu3d/b.rs', linia: 9, nazwa: 'perf_a', powod: 'measurement', forma: 'ignore' },
+  ];
+  assert.deepEqual(porownaj(zrodlo, [wpis(), wpis({ id: 'T02', plik: 'src-tauri/src/gpu3d/b.rs', linia: 9 })]), []);
 });
 
 test('porownaj: an ignore without a reason is red', () => {

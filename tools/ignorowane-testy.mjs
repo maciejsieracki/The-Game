@@ -181,18 +181,28 @@ export function porownaj(znalezione, lista) {
     wLiscie.set(klucz, e);
   }
   const wKodzie = new Map();
+  let zNazwa = 0;
   for (const z of znalezione) {
     const gdzie = `${z.plik}:${z.linia}`;
     if (z.nazwa === null) {
       problemy.push(`${gdzie}: #[ignore] nie stoi przed funkcja`);
       continue;
     }
+    zNazwa++;
     if (z.forma === 'cfg_attr') {
       problemy.push(`${gdzie}: ${z.nazwa}: #[cfg_attr(..., ignore)] nie jest obslugiwany, uzyj #[ignore = "..."]`);
     } else if (z.powod === null || z.powod.trim() === '') {
       problemy.push(`${gdzie}: ${z.nazwa}: brak powodu w #[ignore = "..."]`);
     }
     const klucz = `${z.plik}::${z.nazwa}`;
+    // Two #[ignore] fns with one name in one file cannot be told apart by name (the
+    // runner selects by name with --exact), so both are red. The second one must not
+    // silently replace the first in the map (round-3 objection 1).
+    if (wKodzie.has(klucz)) {
+      const pierwszy = wKodzie.get(klucz);
+      problemy.push(`${gdzie}: ${z.nazwa}: nazwa testu niejednoznaczna w pliku (drugi #[ignore] o tej samej nazwie, pierwszy w linii ${pierwszy.linia})`);
+      continue;
+    }
     wKodzie.set(klucz, z);
     if (!wLiscie.has(klucz)) problemy.push(`${gdzie}: ${z.nazwa}: #[ignore] spoza listy ${LISTA_PLIK}`);
   }
@@ -203,6 +213,10 @@ export function porownaj(znalezione, lista) {
     } else if (e.linia !== z.linia) {
       problemy.push(`${e.id}: ${klucz}: linia na liscie ${e.linia}, w kodzie ${z.linia} (zaktualizuj pole linia)`);
     }
+  }
+  // Count check: every #[ignore] with a name is one list entry, and the other way round.
+  if (zNazwa !== lista.length) {
+    problemy.push(`liczba #[ignore] z nazwa w zrodle (${zNazwa}) rozni sie od liczby wpisow na liscie (${lista.length})`);
   }
   return problemy;
 }

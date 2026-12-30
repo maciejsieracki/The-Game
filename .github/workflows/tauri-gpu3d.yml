@@ -279,12 +279,13 @@ jobs:
     runs-on: ubuntu-latest
     # 360 min is the hosted-runner maximum. The worst case, summed from the code,
     # is larger: 14 tests x 900 s limit = 210 min (tools/ignorowane-testy-lista.json),
-    # plus 4 test-binary builds x 3600 s cap = 240 min (one build per group in
-    # tools/ignorowane-testy.mjs: src-tauri gpu3d lib dev; renderer
-    # pick_terrain_accel release; renderer view_frame_objects dev; renderer
-    # view_frame_objects dev with feature gpu), plus the apt install, the Rust
-    # install and the checkout, which have no cap. That is 450 min or more, so 360
-    # does not guarantee the worst case. The Step Summary gets each test's section
+    # plus 5 test-binary builds x 3600 s cap = 300 min (one build per group in
+    # tools/ignorowane-testy.mjs: src-tauri gpu3d lib dev; src-tauri gpu3d lib
+    # release (T04-T07, documented with --release); renderer pick_terrain_accel
+    # release; renderer view_frame_objects release; renderer view_frame_objects dev
+    # with feature gpu), plus the apt install, the Rust install and the checkout,
+    # which have no cap. That is 510 min or more, so 360 does not guarantee the
+    # worst case. The Step Summary gets each test's section
     # when that test ends (tools/ignorowane-testy.mjs), so a run cut off by this
     # limit keeps every finished test and names the one that was running.
     timeout-minutes: 360
