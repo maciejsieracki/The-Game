@@ -996,7 +996,8 @@ test('R6-2 zero base: on a tie in commit count the fallback is chosen', () => {
 test('R6-2 zero base: a candidate named like the own branch is a candidate when its tip is not head', () => {
   // Replaces the earlier rule "the own branch is never a candidate": that rule sent a merge made
   // on the wip branch to the default branch and counted the whole wip history (see the regression
-  // test "zero base on the wip branch itself" below). The own-branch flag no longer changes the base.
+  // test "zero base on the wip branch itself" below). The own-branch flag changes the base only when a
+  // candidate named like it sits at head (see the H3 tests).
   const repo = makeRepo();
   commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
   git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-other']);
