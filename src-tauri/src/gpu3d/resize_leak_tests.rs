@@ -671,7 +671,8 @@ fn web_size(step: Step, pixel_ratio: f64) -> (u32, u32) {
     (side(step.window.0), side(step.window.1))
 }
 
-/// Battle: `devicePixelRatio` (`battleScene.ts:3414` @ `07d2fbd72`). Map:
+/// Battle: `devicePixelRatio` without a limit (`battleScene.ts:3414` @
+/// `07d2fbd72`); at scale 3 the limit of the map, 2, shows. Map:
 /// `effectivePixelRatio(2, 1)` near and `(2, 0.35)` far (`zoomLod.ts:117-120`,
 /// preset `medium`), also in the first frame after a battle under which the
 /// camera of the map went elsewhere (`focusAt`).
@@ -683,9 +684,9 @@ fn a_battle_has_the_pixel_ratio_of_the_screen_and_the_map_its_own() {
         return;
     };
     let mut wrong = Vec::new();
-    for scale in [1.0, 1.5, 2.0] {
-        for (zoom, ratio, other, other_ratio) in [(0.0, scale, 1.0, 0.75), (1.0, 0.75, 0.0, scale)]
-        {
+    for scale in [1.0, 1.5, 2.0, 3.0_f64] {
+        let near = scale.min(2.0);
+        for (zoom, ratio, other, other_ratio) in [(0.0, near, 1.0, 0.75), (1.0, 0.75, 0.0, near)] {
             let state = step(240, 144, scale, zoom);
             let before = win.show(state);
             test_open_battle(&mut win.world, &battle());

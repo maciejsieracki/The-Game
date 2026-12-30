@@ -28,6 +28,14 @@ W kolumnie „po bitwie” kamera mapy została w czasie bitwy przestawiona na d
 | 2 | daleko | przed bitwą | 90x54 | 90x54 | 90x54 | ZROBIONE |
 | 2 | daleko | pierwsza klatka bitwy | 240x144 | 90x54 | 240x144 | ZROBIONE |
 | 2 | daleko, potem blisko | pierwsza klatka po bitwie | 240x144 | 90x54 | 240x144 | ZROBIONE |
+| 3 | blisko | przed bitwą | 160x96 | nie mierzono | 160x96 | ZROBIONE |
+| 3 | blisko | pierwsza klatka bitwy | 240x144 | nie mierzono | 240x144 | ZROBIONE |
+| 3 | blisko, potem daleko | pierwsza klatka po bitwie | 60x36 | nie mierzono | 60x36 | ZROBIONE |
+| 3 | daleko | przed bitwą | 60x36 | nie mierzono | 60x36 | ZROBIONE |
+| 3 | daleko | pierwsza klatka bitwy | 240x144 | nie mierzono | 240x144 | ZROBIONE |
+| 3 | daleko, potem blisko | pierwsza klatka po bitwie | 160x96 | nie mierzono | 160x96 | ZROBIONE |
+
+Skala 3 (dodana w Obronie, runda 1) pokazuje różnicę limitów: mapa blisko ma najwyżej 2, bitwa pełne 3.
 
 ## Cały szturm (S), mapa daleko, skala 1,5
 
