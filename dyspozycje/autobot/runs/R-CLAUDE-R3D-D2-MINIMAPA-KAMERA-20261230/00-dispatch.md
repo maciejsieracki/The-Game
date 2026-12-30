@@ -41,55 +41,6 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
 
-## DOPISEK DZIAŁU D5 — RUNDA 2 (24.12, rozstrzygnięcie techniczne po Obronie r1)
-
-1. B7, baza lokalna: polecenie w mapie ma liczyć zakres tak jak CI dla nowej gałęzi: baza zerowa (40 zer) + te same kandydatury i fallback, zamiast `{BAZA}`. Wynik lokalny obejmuje wtedy wszystkie własne commity gałęzi. Przypadek dev2 z raportu Obrony (gałąź od main) ma dać ten sam kod wyjścia co CI; test na tymczasowym repozytorium. Jeżeli test mapy wymaga `{BAZA}`, dostosuj test z powodem. Opis rozbieżności bazy usuń albo popraw do stanu faktycznego (kolejny push w CI sprawdza tylko nowe commity, lokalnie cała gałąź).
-2. B5, istniejące polskie nazwy: port ma wiele polskich nazw w kodzie i danych (np. `koszt_armii`, `ruchLeft`, klucze i18n). Nowa linia, która ich tylko używa, nie może czerwienić. Polskie słowa BEZ znaków diakrytycznych blokują wyłącznie w komentarzach i nazwach testów, i tylko jako zwykłe słowa: nie wewnątrz odwróconych apostrofów i nie jako część nazwy (snake_case, camelCase, kebab-case, ścieżka, wywołanie `nazwa(`, `obiekt.pole`). W kodzie, literałach i komunikatach są ostrzeżeniem, bez wpływu na kod wyjścia. Słowa ZE znakami diakrytycznymi blokują jak dotąd, z tym samym wyjątkiem w komentarzach dla cytatu w odwróconych apostrofach (nazwa z danych gry, np. `Włócznik`).
-3. Powtórz pomiar z NAJPIERW oraz próbki 1266 pojedynczych pushów: ile trafień blokuje, ile ostrzega, w podziale na rodzaje; próbka co najmniej 60 blokujących trafień bez diakrytyków z oceną ręczną i przykładami linii. Próg z B5 (mniej niż 1 pomyłka na 20) dotyczy zbioru blokującego.
-4. W raporcie r2 sprostuj zdanie „160/160 polskie, 0 pomyłek” z r1 i zaktualizuj propozycję 3 zdań dla działów (B8).
-# DISPATCH R-CLAUDE-R3D-D2-MINIMAPA-KAMERA-20261230 (dział D2 OKNO, pozycja D2-78)
-TEMAT: R-CLAUDE-R3D-D2-MINIMAPA-KAMERA-20261230 · RUNDA: 1/10 · DATA: 2026-12-30 · DOMAIN: GAME · ŚCIEŻKA: A (Workflow)
-MODEL + EFFORT: sonnet, high na wszystkich etapach (praca 3D)
-
-## WYZWALACZ
-Przy otwartych oknach modalnych okno 3D nadal może reagować na najazd myszą, zmieniać kursor i przesuwać mapę krawędzią ekranu. W web mapa jest wtedy zablokowana.
-
-## WZORZEC ZACHOWANIA (web, pin 07d2fbd72, tylko git show)
-- gra/src/main.ts:6733-6753 isWorldMapUnitMode (panel miasta, pre-bitwa, bitwa, podsumowanie, łączenie/wybór/podział armii, oblężenie, wybór jednostki miasta).
-- gra/src/main.ts:2180-2220 cameraControllerOpts: blockPointerAt, blockWheelAt (kółko działa także przy zakładaniu miasta i ulepszeń; blokowane tylko nad panelem), edgePanActive.
-- Dalsze użycia tej bramki: main.ts :6789, :6994, :7139, :7313, :32243-32289, :32725, :43936, :44202. Sprawdź CameraController w gra/src, co dokładnie blokuje.
-
-## NAJPIERW
-Stan PRZED: testy gpu3d i frontu dotyczące najazdu, kursora, edge-pan i kółka. Spisz każdy stan z web i jego odpowiednik w porcie (które okna i panele istnieją, jak okno 3D się o nich dowiaduje).
-
-## GOAL
-Otwarte okna zatrzymują w oknie 3D najazd, kursor i przesuwanie krawędzią dokładnie w tych stanach co w web, a po zamknięciu wszystko wraca.
-
-## KRYTERIA KOŃCA (PRAWDA/FAŁSZ)
-1. runs/<ID>/tabela-blokady.md: stan → web (plik:linia; co blokuje: najazd, kursor, edge-pan, kółko, klik) → port przed i po → ZROBIONE / RÓŻNICA (dlaczego) / BRAK OKNA W PORCIE.
-2. Każde istniejące w porcie okno z listy blokuje to samo co w web; nie blokuje więcej (kółko i klawisze jak web).
-3. Po zamknięciu ostatniego okna (także kilku naraz, w dowolnej kolejności) blokada znika; nie zostaje zawieszona po zamknięciu bitwy, wczytaniu gry ani nowej grze.
-4. Test przez prawdziwą pętlę okna 3D i prawdziwą drogę stanu z frontu, czerwienieje po cofnięciu. Istniejące testy nie usunięte ani nie osłabione. Bramki zielone.
-
-## ALLOWLISTA
-src-tauri/src/gpu3d/** (bez scene.rs), src-tauri/src/lib.rs i src-tauri/capabilities (tylko jeśli konieczne), src-tauri/frontend-v2/**, dyspozycje/autobot/runs/R-CLAUDE-R3D-D2-MINIMAPA-KAMERA-20261230/**.
-NIE: scene.rs, renderer, rust-port/engine/src, .github/, gra/.
-
-## IZOLACJA
-Worktree i gałąź claude-wip/d2-blokada-okien, baza 0023b7f57fc450e8d93bbe953a53885e4e417437 (wip). Zakres liczony względem niej. Równolegle D2-92 (runtime.rs), D2-70 (map_click.rs, battle_panels.rs, panel_window.rs, frontend) i D2-91 (window_keys.rs, mapWindowKeys.ts) mogą wejść na wip wcześniej: wypisz próbne scalenie z claude-wip/d2-pixelratio, claude-wip/d2-podpowiedzi i claude-wip/d2-esc-nakladki; zmiany w runtime.rs jak najmniejsze.
-
-## REGUŁA PRZECIW SAMOOSZUKIWANIU
-Test funkcji zwracającej flagę „zablokowane” niczego nie dowodzi, jeśli pętla okna jej nie czyta albo front jej nie wysyła. Natywne okno i Windows: NIE_ZMIERZONO.
-
-## BRAMKI
-src-tauri: cargo test --features gpu3d --lib, clippy z cechą i bez, cargo fmt --check, git diff --check; frontend-v2: tsc, node --test, npm run check, harnessy i18n; node tools/bramki-przed-push.mjs; po zmianie lib.rs także bridge_contract.
-
-## PROCEDURA NAPRAWCZA PRZY FAIL
-Konkretny defekt (plik:linia, poprawka); kolejna runda na tym samym ID i gałęzi; limit 10 rund.
-
-## GRANICE
-R-PROC-AUTOBOT.md §9. Bez natywnego uruchamiania aplikacji. Pliki pomocnicze tylko w worktree tematu lub w katalogu logów.
-
 ## ŚRODOWISKO (ten kontener)
 KAŻDE cargo test/clippy/build poprzedzaj `flock /tmp/claude-0/s/463370339795/scratchpad/cargo.lock` (inne tematy działają równolegle; najwyżej jeden cargo naraz, 4 rdzenie, 15 GB RAM). Niezależne bramki frontu i fmt uruchamiaj równolegle. Poleceń i testów NIE uruchamiaj w głównym checkoucie /home/user/The-Game, tylko w worktree tematu lub własnym świeżym worktree; node --test zawsze z jawną listą plików. Logi i pliki pomocnicze trzymaj poza worktree, w /tmp/claude-0/s/463370339795/scratchpad/log-R-CLAUDE-R3D-D2-MINIMAPA-KAMERA-20261230/. Mutacje cofaj przez kopię pliku, nie przez git checkout. Stopka commita jest dokładnie taka, jak podaje prompt (bez nazwy modelu).
 NIE wykonuj git fetch origin bez nazwy gałęzi (pobiera ok. 2 GB).
