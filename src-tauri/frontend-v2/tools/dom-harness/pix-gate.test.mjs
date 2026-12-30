@@ -13,14 +13,14 @@ test('report-only with a reason: reason is returned trimmed', () => {
 });
 
 test('report-only without a reason is an error (red)', () => {
-  assert.throws(() => pixGate(['--web-dir', 'x', PIX_REPORT_ONLY_FLAG]), /wymaga powodu/);
+  assert.throws(() => pixGate(['--web-dir', 'x', PIX_REPORT_ONLY_FLAG]), /requires a non-empty reason/);
 });
 
 test('report-only with an empty or blank reason is an error (red)', () => {
-  assert.throws(() => pixGate([PIX_REPORT_ONLY_FLAG, '']), /wymaga powodu/);
-  assert.throws(() => pixGate([PIX_REPORT_ONLY_FLAG, '   ']), /wymaga powodu/);
+  assert.throws(() => pixGate([PIX_REPORT_ONLY_FLAG, '']), /requires a non-empty reason/);
+  assert.throws(() => pixGate([PIX_REPORT_ONLY_FLAG, '   ']), /requires a non-empty reason/);
 });
 
 test('report-only followed by another flag is an error, the flag is not taken as a reason (red)', () => {
-  assert.throws(() => pixGate([PIX_REPORT_ONLY_FLAG, '--playwright', 'p']), /wymaga powodu/);
+  assert.throws(() => pixGate([PIX_REPORT_ONLY_FLAG, '--playwright', 'p']), /requires a non-empty reason/);
 });

@@ -32,8 +32,8 @@ Log: kopia `/tmp/claude-0/s/978716030049/scratchpad/fe55.log`, krok „Harnesy r
 
 - `pix-gate.mjs`: `pixGate(argv)` zwraca `{reportOnly, reason}`. Flaga `--pix-report-only` bez niepustego tekstu zaraz po niej kończy harness kodem 2.
 - `baseline-compare.mjs`: `reconcileBaseline(..., {ignoreKinds})` wyłącza rodzaj z obu stron (obserwacje i wpisy bazy). Domyślnie bez zmian.
-- `run-repin-ui3b.mjs`: w trybie raportu PIX nie wchodzi do dopasowania; wypisuje `PIX-ZGLOSZONE (nie bramkuje, …) powód: …`. Wynik `BAZA-ODSTEPSTW` ma dopisek „(PIX nie bramkuje)”. Podsumowanie `PIX_różnych` pozostaje.
-- `run-repin-ui3c.mjs`, `run-repin-ui3d.mjs`: w trybie raportu różnica PNG nie dolicza się do `diffs`; wypisywany jest `PIX-ZGLOSZONE`.
+- `run-repin-ui3b.mjs`: w trybie raportu PIX nie wchodzi do dopasowania; wypisuje `PIX-REPORTED (not gated, --pix-report-only): differing=… reason: …`. Wynik `BAZA-ODSTEPSTW` ma dopisek `(PIX not gated)`. Podsumowanie `PIX_różnych` pozostaje.
+- `run-repin-ui3c.mjs`, `run-repin-ui3d.mjs`: w trybie raportu różnica PNG nie dolicza się do `diffs`; wypisywany jest `PIX-REPORTED`.
 - Krok CI: `--pix-report-only` dla ui3b, ui3c, ui3d (ui2c bez flagi: jego PNG przeszły na CI z 0 różnic). Powód przekazany jako zmienna `pix_reason` w kroku.
 - Komentarz kroku poprawiony: w r1 napisano, że ui2c „had no run in CI”. Log r2 pokazuje, że biegł i przeszedł (0 różnic), więc komentarz to prostuje.
 
@@ -67,17 +67,17 @@ Błąd użycia: `run-repin-ui3b.mjs --web-dir … --pix-report-only` bez powodu 
 - `bash .github/scripts/web-pins.test.sh`: all passed.
 - `actionlint .github/workflows/frontend-v2.yml`: EXIT 0.
 - `git diff --check`: EXIT 0.
-- KOD-EN (`tools/i18n/check-new-code-en.mjs --base b26a56325f2764beceadc4d986d2fb9e2ebfb7b9`) przed commitem: 0 trafień. Ponowny przebieg po commicie: patrz sekcja „Po commicie” niżej.
+- KOD-EN (`tools/i18n/check-new-code-en.mjs --base b26a56325f2764beceadc4d986d2fb9e2ebfb7b9`): pierwszy commit miał 4 trafienia (polskie znaki w komentarzu i w trzech komunikatach konsoli nowych linii). Poprawka po angielsku w kolejnym commicie; wynik po poprawce: patrz sekcja „Po commicie”.
 - Nie uruchamiano (wymagają logów probe z CI, jak w r1): `check-frontend-ci-paths.mjs --dynamic`, `check-web-pins-ci.mjs --job frontend-v2 --log`. Nowe pliki (pix-gate.mjs, pix-gate.test.mjs) leżą w `src-tauri/frontend-v2/tools/dom-harness/**`, objętym `paths:` joba. Piny: bez nowego pinu, krok używa tylko `repin-ui3-9b019a7d`.
 - Cargo: nie używany, katalog `.target` nie powstał.
 
 ## Po commicie
 
-Po commicie powtórzono KOD-EN na nowym SHA (wynik w odpowiedzi strukturalnej i w poniższym wierszu, jeśli różny).
+Po poprawce KOD-EN: patrz wynik w odpowiedzi strukturalnej (pole `summary`).
 
 ## Czego nie wykonano i ryzyka
 
-- Nie zweryfikowano na GitHub Actions: wymaga push, który jest zakazany w tym temacie. Pierwszy przebieg po osobnej autoryzacji pokaże: czas kroku (próg 12 min), czy ui3c i ui3d przechodzą, i czy PIX-ZGLOSZONE zgadza się z lokalnym obrazem.
+- Nie zweryfikowano na GitHub Actions: wymaga push, który jest zakazany w tym temacie. Pierwszy przebieg po osobnej autoryzacji pokaże: czas kroku (próg 12 min), czy ui3c i ui3d przechodzą, i czy PIX-REPORTED zgadza się z lokalnym obrazem.
 - Ryzyko luki: PNG nie są bramkowane na CI dla ui3b, ui3c, ui3d. Regresja wizualna wyłącznie w pikselach nie zaczerwieni kroku. Lokalnie PIX nadal bramkuje (tryb domyślny). Dla pełnej ochrony potrzebny byłby przenośny porównywacz obrazów z tolerancją (poza zakresem: „szeroka tolerancja” jest zakazana) albo zapis zrzutów CI jako artefakt, żeby rozstrzygnąć przypadek `siege-m0-g0-snull@1280x720`. Oba wykraczają poza tę rundę; zgłaszam jako kolejny temat.
 - Sprzeczność z r1 nierozstrzygnięta: nagłówek dispatchu mówi „RUNDA 2/10”, a procedura naprawcza „po 5 rundach LIMIT-5-EXCEEDED”. Nie wpływa na werdykt, do decyzji orkiestratora.
 - Z4 (klik „Utwórz grę”, wpisy RUST_START_STEP): bez zmian w tej rundzie, jak w r1 (zrobione w r1 wg relacji Final Control).

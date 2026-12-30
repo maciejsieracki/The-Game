@@ -897,7 +897,7 @@ try {
   diffs += errs.length;
   for (const r of results) console.log(`${r.key.padEnd(12)} przypadki=${String(r.n).padStart(5)} różne_wyniki=${String(r.distinct).padStart(5)} różnice=${r.d}${r.coverOk ? '' : ' COVER-FAIL'}${r.first ? ' PIERWSZA ' + r.first : ''}`);
   for (const p of pix) console.log(`PIX ${p.key.padEnd(30)} ${p.eq ? 'identyczny' : 'RÓŻNY'} (PNG ${p.bytes} B, sha256 ${p.sha.slice(0, 16)}…)`);
-  if (PIX_GATE.reportOnly) console.log(`PIX-ZGLOSZONE (nie bramkuje, tryb --pix-report-only): różnych=${pix.filter((p) => !p.eq).length} powód: ${PIX_GATE.reason}`);
+  if (PIX_GATE.reportOnly) console.log(`PIX-REPORTED (not gated, --pix-report-only): differing=${pix.filter((p) => !p.eq).length} reason: ${PIX_GATE.reason}`);
   if (full) console.log(`MARKERS ${MARKERS.length - missing.length}/${MARKERS.length}${missing.length ? ' BRAK: ' + missing.join(' | ') : ''}`);
   console.log(`GONE (usunięte w 9b019a7d8): ${stillThere.length ? 'WYSTĘPUJĄ ' + stillThere.join(' | ') : 'brak (OK)'}`);
   for (const [n, ok] of checks) console.log(`ASSERT ${ok ? 'OK ' : 'FAIL'} ${n}`);

@@ -506,7 +506,7 @@ try {
       if (ps && !eq) writeFileSync(join(PNG_DIR, `port-${ws.key.replace(/[^\w.-]+/g, '_')}.png`), ps.png);
     }
   }
-  if (PIX_GATE.reportOnly) console.log(`PIX-ZGLOSZONE (nie bramkuje, tryb --pix-report-only): różnych=${pixDiff} powód: ${PIX_GATE.reason}`);
+  if (PIX_GATE.reportOnly) console.log(`PIX-REPORTED (not gated, --pix-report-only): differing=${pixDiff} reason: ${PIX_GATE.reason}`);
   else diffs += pixDiff;
   diffs += plural.acc.stale;
   console.log(`ODMIANA_LICZEBNIKA zamian=${plural.acc.n} zostawionych=${plural.acc.kept} błędnych_form=${plural.acc.stale} (klucze: ${Object.keys(plural.acc.byKey).length})`);

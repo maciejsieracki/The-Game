@@ -24,7 +24,7 @@ export function pixGate(argv) {
   if (i < 0) return { reportOnly: false, reason: null };
   const reason = argv[i + 1];
   if (typeof reason !== 'string' || reason.trim() === '' || reason.startsWith('--')) {
-    throw new Error(`${PIX_REPORT_ONLY_FLAG} wymaga powodu (niepustego tekstu zaraz po fladze)`);
+    throw new Error(`${PIX_REPORT_ONLY_FLAG} requires a non-empty reason right after the flag`);
   }
   return { reportOnly: true, reason: reason.trim() };
 }

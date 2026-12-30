@@ -27,9 +27,9 @@
  *
  * Użycie (z `src-tauri/frontend-v2/`):
  *   node tools/dom-harness/run-repin-ui3b.mjs --web-dir <WEB3_DIR> [--src <src>] [--out <plik>] [--png-dir <dir>] [--kinds <lista>]
- *       [--pix-report-only <powód>]
+ *       [--pix-report-only <reason>]
  * EXIT 0 <=> brak różnic; 1 <=> >= 1 różnica; 2 <=> błąd harnessu.
- * `--pix-report-only <powód>` (CI, pix-gate.mjs): PIX is printed and reported with the reason, but does not fail the run;
+ * `--pix-report-only <reason>` (CI, pix-gate.mjs): PIX is printed and reported with the reason, but does not fail the run;
  * DOM, VEC, ERR and COVER stay gated.
  *
  * Known differences: every observed difference must match one entry of the baseline (scenario + kind + part + id, exact).
@@ -783,8 +783,8 @@ try {
   const { unexpected, stale, matched } = reconcileBaseline(observed, baseline, ranScenarios, { ignoreKinds });
   for (const r of unexpected) console.log(`NIEOCZEKIWANA ${r.scenario} ${r.kind} ${r.part}${r.web !== undefined ? ` @${r.at} web=${JSON.stringify(r.web)} port=${JSON.stringify(r.port)}` : ''}`);
   for (const e of stale) console.log(`NIEAKTUALNY-WPIS ${e.scenario} ${e.kind} ${e.part} (${e.category})`);
-  console.log(`BAZA-ODSTEPSTW: zaobserwowano=${observed.length} dopasowano=${matched} nieoczekiwanych=${unexpected.length} nieaktualnych=${stale.length}${PIX_GATE.reportOnly ? ' (PIX nie bramkuje)' : ''}`);
-  if (PIX_GATE.reportOnly) console.log(`PIX-ZGLOSZONE (nie bramkuje, tryb --pix-report-only): różnych=${pixDiff} powód: ${PIX_GATE.reason}`);
+  console.log(`BAZA-ODSTEPSTW: zaobserwowano=${observed.length} dopasowano=${matched} nieoczekiwanych=${unexpected.length} nieaktualnych=${stale.length}${PIX_GATE.reportOnly ? ' (PIX not gated)' : ''}`);
+  if (PIX_GATE.reportOnly) console.log(`PIX-REPORTED (not gated, --pix-report-only): differing=${pixDiff} reason: ${PIX_GATE.reason}`);
   diffs += unexpected.length + stale.length;
   const checks = coverage(web);
   const coverFail = checks.filter(([, ok]) => !ok);
