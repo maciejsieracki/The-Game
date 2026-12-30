@@ -32,6 +32,7 @@ for (const key of ['window', 'document', 'navigator', 'localStorage', 'Node', 'E
 W.HTMLCanvasElement.prototype.getContext = () => null;
 
 const steps = JSON.parse(read('../src/gpu3d/testdata/map-keys.json'));
+const CITY_ATTACK = JSON.parse(read('../src/gpu3d/testdata/city-attack.json'));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const fixture = JSON.parse(read('src/rendering/fixtures/render-session-full.json'));
 const catalog = {
@@ -46,7 +47,12 @@ const catalog = {
  * Fake Rust. `log` = what the keys did: changes of the engine state and camera jumps, in order.
  * `hold` = command -> promise: the engine has done the command, its answer waits. `onKey` = every listener of the event.
  */
-const rust = { view: '3d', generation: 0, turn: 1, selected: null, city: true, log: [], hold: {}, refuse: null, onKey: [], fromMain: [] };
+const rust = {
+  view: '3d', generation: 0, turn: 1, selected: null, city: true, log: [], hold: {}, refuse: null, onKey: [], fromMain: [],
+  battle: false, events: new Map(),
+};
+/** An event of Rust to `main`. */
+const emit = (name, payload) => { for (const handler of rust.events.get(name) ?? []) handler({ payload: structuredClone(payload) }); };
 // Order of armies: 12 (1,1), 11 (3,0), 13 (2,2).
 const UNITS = [{ id: 11, q: 3, r: 0 }, { id: 12, q: 1, r: 1 }, { id: 13, q: 2, r: 2 }];
 const state = () => ({
@@ -96,7 +102,8 @@ async function engineCommand({ requestId, contractVersion, command }) {
 function windowInput(sender, input) {
   if (sender === 'map3d') {
     const step = steps.flatMap((s) => [s, ...s.copy ? [s.copy] : []]).find((s) => same(s.sent, input));
-    if (step?.event) for (const handler of rust.onKey) handler({ payload: structuredClone(step.event) });
+    const event = rust.battle ? step?.battle : step?.event; // `battle`: what Rust passes on under a battle
+    if (event) for (const handler of rust.onKey) handler({ payload: structuredClone(event) });
     return;
   }
   rust.fromMain.push(input);
@@ -110,6 +117,7 @@ W.__TAURI__ = {
   event: {
     async listen(name, handler) {
       if (name === 'map3d://key') rust.onKey.push(handler);
+      else rust.events.set(name, [...rust.events.get(name) ?? [], handler]);
       return () => { rust.onKey = rust.onKey.filter((other) => other !== handler); };
     },
   },
@@ -118,6 +126,7 @@ W.__TAURI__ = {
       if (command === 'get_language_setting') return 'pl';
       if (command === 'get_map_view') return { available: true, stored: rust.view, view: rust.view };
       if (command === 'set_map_view') { rust.view = args.view; return { available: true, stored: rust.view, view: rust.view }; }
+      if (command === 'focus_map3d') return { available: true, stored: rust.view, view: rust.view };
       if (command === 'gpu3d_input') { windowInput('main', args.input); return null; }
       if (command === 'render_session') {
         await rust.hold.render_session;
@@ -352,6 +361,78 @@ inBoth('Escape closes the open list first, then drops the selection', async (win
   assert.equal(list().length, 0);
   assert.deepEqual(await logOf(() => press(win, ESCAPE)), ['clear']);
   assert.deepEqual(await logOf(() => press(win, ESCAPE)), [], 'nothing left');
+});
+
+// R-CLAUDE-R3D-D2-BITWA-ESC-NAKLADKI-20261230: a battle of the 3D window, the lists of `main` stay in use. Web
+// `escapeOverlayStack.ts:59-66`: its capture listener closes the top overlay and stops the key, battle or not; with no
+// overlay the listener of the game drops nothing under a battle (`main.ts:7138`, `:6742`).
+const battle = (on) => { rust.battle = on; emit('map3d://battle', on); };
+const openList = async (action, list) => {
+  $(`.civ-map-toolbar [data-act="${action}"]`).click();
+  await until(action, () => $(`${list}.open`));
+  await wait(20);
+};
+const LISTS = [['army', '.civ-army-list-hud'], ['diplo', '.civ-diplo-list-hud'], ['cities', '.civ-city-list-hud']];
+/** Escapes `main` sends to the 3D window: it asks there to drop the selection. */
+const escapesBack = () => rust.fromMain.filter((i) => i.key === 'Escape').length;
+
+test('in a battle Escape of the 3D window closes the open list and nothing else', async () => {
+  await startGame();
+  battle(true);
+  try {
+    for (const [action, list] of LISTS) {
+      await openList(action, list);
+      rust.selected = 12;
+      rust.fromMain = [];
+      assert.deepEqual(await logOf(() => press(map, ESCAPE)), [], action);
+      assert.equal($(`${list}.open`), null, action);
+      assert.deepEqual([escapesBack(), rust.selected], [0, 12], action);
+    }
+  } finally {
+    battle(false);
+  }
+});
+
+test('in a battle Escape of the 3D window without an overlay does nothing, also held', async () => {
+  await startGame();
+  battle(true);
+  const input = W.document.body.appendChild(W.document.createElement('input'));
+  try {
+    rust.selected = 12;
+    rust.fromMain = [];
+    input.focus();
+    assert.deepEqual(await logOf(() => { press(map, ESCAPE); press(map, { ...ESCAPE, repeat: true }); }), []);
+    assert.deepEqual([rust.fromMain, rust.selected], [[], 12]);
+    assert.equal(W.document.activeElement, input, 'the key did not reach the page');
+  } finally {
+    input.remove();
+    battle(false);
+  }
+  // Back on the map the same key drops the selection again.
+  assert.deepEqual(await logOf(() => press(map, ESCAPE)), ['clear']);
+});
+
+test('in a battle one press closes the top overlay only, a repeat the next one, as in the web', async () => {
+  await startGame();
+  const choice = () => $('#civ-city-attack-choice');
+  emit('map3d://city-attack', { ...CITY_ATTACK.event, sessionGeneration: rust.generation });
+  await until('choice', choice);
+  await openList('army', '.civ-army-list-hud');
+  assert.ok(choice(), 'the list leaves the choice open');
+  battle(true);
+  try {
+    rust.selected = 12;
+    rust.fromMain = [];
+    assert.deepEqual(await logOf(() => press(map, ESCAPE)), []);
+    assert.equal($('.civ-army-list-hud.open'), null);
+    assert.ok(choice(), 'one press, one overlay');
+    assert.deepEqual(await logOf(() => press(map, { ...ESCAPE, repeat: true })), []);
+    assert.equal(choice(), null, 'the web does not look at `repeat`');
+    assert.deepEqual(await logOf(() => press(map, ESCAPE)), []);
+    assert.deepEqual([escapesBack(), rust.selected], [0, 12]);
+  } finally {
+    battle(false);
+  }
 });
 
 inBoth('Escape already handled by another listener keeps the selection', async (win) => {

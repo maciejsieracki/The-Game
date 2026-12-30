@@ -30,7 +30,6 @@ const {
   diploListEntries,
   DIPLO_TREATY_KINDS,
   formatDiploCivListLines,
-  GAP_KONTAKTY,
   KNOWN_DIPLO_LIST_GAPS,
   lineInputFromEntry,
   treatyDisplayLabel,
@@ -41,10 +40,9 @@ const { tierLabel } = PANEL;
 
 /**
  * Odpowiedź mostu w kształcie `BridgeResponse.diploList` (camelCase), taka jak daje Rust dla dwóch cywilizacji
- * i miasta-państwa. Wszystkie 12 luk w kolejności `KNOWN_DIPLO_LIST_GAPS`.
+ * and a city-state. All 11 gaps in the order of `KNOWN_DIPLO_LIST_GAPS` (the contacts gap is gone: contacts come from the save).
  */
 const RUST_GAPS = [
-  'kontaktyDyplomatyczne',
   'respektKierunkowy',
   'etykietaKultury',
   'etykietaEpoki',
@@ -108,7 +106,7 @@ function rustKnownGaps(relPath, knownConst) {
 test('lista luk jest zgodna z KNOWN_DIPLO_LIST_GAPS w rust-port/view-model/src/diplo_list.rs (ta sama nazwa i kolejność)', () => {
   const rust = rustKnownGaps('../../../../rust-port/view-model/src/diplo_list.rs', 'KNOWN_DIPLO_LIST_GAPS');
   assert.deepEqual([...KNOWN_DIPLO_LIST_GAPS], rust);
-  assert.equal(KNOWN_DIPLO_LIST_GAPS.length, 12);
+  assert.equal(KNOWN_DIPLO_LIST_GAPS.length, 11);
 });
 
 test('lista rodzajów traktatów jest zgodna z DIPLO_LIST_TREATY_KINDS w rust-port/view-model/src/diplo_list.rs (ta sama nazwa i kolejność)', () => {
@@ -129,10 +127,10 @@ test('decodeDiploListResponse przyjmuje poprawną odpowiedź i zwraca wpisy bez 
   assert.deepEqual(decoded.gaps, KNOWN_DIPLO_LIST_GAPS);
 });
 
-test('decodeDiploListResponse przyjmuje pustą listę z pełnym zestawem luk (brak kontaktów)', () => {
+test('decodeDiploListResponse accepts an empty list without a contacts gap (no discovered contacts)', () => {
   const decoded = decodeDiploListResponse(response(validList({ entries: [] })));
   assert.deepEqual(decoded.entries, []);
-  assert.ok(decoded.gaps.includes(GAP_KONTAKTY), 'pusta lista nie jest dowodem braku kontaktów');
+  assert.ok(!decoded.gaps.includes('kontaktyDyplomatyczne'), 'the engine reads contacts from the save, they are not a gap');
 });
 
 test('decodeDiploListResponse odrzuca odpowiedź bez pola diploList', () => {
