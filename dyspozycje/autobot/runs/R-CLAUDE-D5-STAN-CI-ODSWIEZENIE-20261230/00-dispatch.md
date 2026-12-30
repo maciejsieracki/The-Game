@@ -1,7 +1,7 @@
 # 00-dispatch — R-CLAUDE-D5-STAN-CI-ODSWIEZENIE-20261230
 
 TEMAT: R-CLAUDE-D5-STAN-CI-ODSWIEZENIE-20261230 (niezmienne przez wszystkie rundy)
-RUNDA: 1/5
+RUNDA: 4/10 (dopisek działu 2026-12-30: limit 10; wcześniejsze 1/5 było nieaktualne)
 DATA: 2026-12-30
 DOMAIN: INFRA
 ŚCIEŻKA: A (Workflow; zgoda właściciela wpisana w sesji D5)

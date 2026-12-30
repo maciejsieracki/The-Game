@@ -22,7 +22,7 @@ Wynik zapisany przy tym odczycie: `dyspozycje/autobot/runs/R-CLAUDE-D5-RAPORT-CI
 - Reguły liczenia bez zmian: czas joba tylko z jobów zakończonych sukcesem lub porażką; przebieg w toku pominięty; kolumna „Przebiegi” to liczba przebiegów z danym jobem, a kolumny zielone/czerwone/anulowane liczą joby; brak danych jest napisany słowami, nie zerem.
 - `diag-apt.yml`, `diag-newgame.yml` i `z1-native-tauri.yml` nie istnieją na gałęzi (sprawdzono listę plików i przebiegów): w `.github/workflows` nie ma ich w commicie 8c6711dc45 (13 plików) ani w origin tip abef54c152, a żaden z 817 przebiegów gałęzi w odczycie 2026-12-30 (pełna lista, paginacja) nie ma ich nazwy workflow. Dlatego nie mają wiersza w tabeli (a).
 - Przebiegi z ostatnich minut (po 18:11:08Z, poza próbą tabeli (a)) są w punkcie (a1) (zielone, z numerami i czasami jobów) oraz w punkcie (c) (czerwony 52810260896).
-- Przebieg w toku w chwili odczytu tabel (a)/(c) to `tools-testy` 52810139383 (created 18:11:08Z). Późniejszy kontrolny odczyt `gh api` tego przebiegu pokazuje wynik `cancelled`. Dlatego w kontrolnym odczycie okno 337 przebiegów ma 266 success / 10 failure / 61 cancelled, a Tools tests 20 przebiegów (9 anulowanych) zamiast 19 (8). Liczby w tabelach (a), (c) i „Jak czytać” są migawką z 18:11:22Z i nie zostały przeliczone. Przeliczenie listy po fakcie (337 najnowszych przebiegów z created ≤ 18:11:08Z, odczyt 2026-12-30T18:41Z): 267 success / 10 failure / 60 cancelled. Różnica jednego przebiegu (success/cancelled) wobec odczytu kontrolnego „266 / 10 / 61” nie została wyjaśniona.
+- Przebieg w toku w chwili odczytu tabel (a)/(c) to `tools-testy` 52810139383 (created 18:11:08Z); w tabelach jest pominięty. Liczby w tabelach (a), (c) i „Jak czytać” są migawką z 18:11:22Z i nie zostały przeliczone.
 
 ## (a) Tabela stanu (wynik narzędzia, odczyt 2026-12-30T18:11:22Z)
 
@@ -74,7 +74,7 @@ Znaczniki czasu (a1): wiersz `tools-testy.yml` odczytany 2026-12-30T18:48Z (`gh 
 
 | Workflow | Job | Przebiegi (nr i czas joba, od najnowszego) |
 | --- | --- | --- |
-| tauri-windows.yml | Unsigned MSI and NSIS installers | nr 3 (50624195667): 23:44 |
+| tauri-windows.yml | Unsigned MSI and NSIS installers | nr 3 (50624195667): 23:44; tylko 1 zielony przebieg na gałęzi; wymagane 3 - niespełnione |
 | actionlint.yml | actionlint (wszystkie .github/workflows) | nr 202 (52810260805): 0:23 · nr 194 (52791791132): 0:47 · nr 178 (52728075634): 0:56 |
 | cargo-locked.yml | Every resolving cargo command uses --locked; lockfiles are current | nr 200 (52810260843): 0:57 · nr 192 (52791791042): 1:05 · nr 176 (52728075811): 1:05 |
 | rust-engine.yml | Guard - test steps after a lint step still run | nr 1132 (52791791033): 0:42 · nr 1127 (52775107484): 0:48 · nr 1115 (52735996410): 0:46 |
@@ -125,7 +125,7 @@ Znaczniki czasu (a1): wiersz `tools-testy.yml` odczytany 2026-12-30T18:48Z (`gh 
 
 ## (c) Czerwone i anulowane przebiegi od poprzedniego odczytu (Y2)
 
-Zakres: wszystkie 10 czerwonych przebiegów w próbie (od 2026-12-24T16:12:47Z) jest po poprzednim odczycie (2026-12-24T05:43:08Z), więc wszystkie 10 to „od poprzedniego odczytu”. Lista pochodzi z odczytu narzędzia (sekcja „Czerwone przebiegi z ostatnich 7 dni”, która w tym odczycie obejmuje wszystkie 10). Poza tą listą są dwa przebiegi: 51614562233 (anulowany; job „Format, clippy and tests (no GPU)” ma failure; wiersz poniżej) i 52810260896 (po odczycie; wiersz poniżej). Zasada dla przebiegów anulowanych: przebieg z conclusion `cancelled`, w którym job ma conclusion `failure`, liczy się jako czerwony dla tego joba. Przyczyny: z logów joba (`gh api actions/jobs/<id>/logs`, odczyt), krok z `conclusion = failure` z `gh api actions/runs/<id>/jobs`.
+Zakres: 10 czerwonych przebiegów z próby tabeli (a) (odczyt 2026-12-30T18:11:22Z; wszystkie od 2026-12-24T16:12:47Z, czyli po poprzednim odczycie 2026-12-24T05:43:08Z). Poza tym zbiorem są dwa przebiegi: 51614562233 (anulowany; job „Format, clippy and tests (no GPU)” ma failure; wiersz poniżej) i 52810260896 (po odczycie; wiersz poniżej). Zasada dla przebiegów anulowanych: przebieg z conclusion `cancelled`, w którym job ma conclusion `failure`, liczy się jako czerwony dla tego joba. Przyczyny: z logów joba (`gh api actions/jobs/<id>/logs`, odczyt), krok z `conclusion = failure` z `gh api actions/runs/<id>/jobs`.
 
 Kody przyczyn nowe w tym odczycie (N1–N3). Kody C1–C11 z poprzedniego odczytu dotyczyły innego okna i nie są tu używane.
 
@@ -151,12 +151,6 @@ Kody przyczyn nowe w tym odczycie (N1–N3). Kody C1–C11 z poprzedniego odczyt
 Uwagi do „Naprawiona?”: to stwierdzenie, że późniejszy przebieg tego samego joba jest zielony, z podaniem SHA. Nie jest to dowód przyczynowości. Dla N3 nie ustalono commita poprawki. Commity 669cadd722 i fba0026e82 są z tej samej sesji D3-42 (r5) i zostały sprawdzone w historii git, nie w CI.
 
 Uwaga do N2: w logu jobu z 2026-12-30 (163142986149) widać też linie `not ok` z kroków harnessu (np. `src/main.viewRefresh.error.test.mjs`). Te kroki mają konkluzję success, więc nie są przyczyną czerwieni. Nie analizowano ich dalej.
-
-### Anulowane przebiegi (60 zakończonych w próbie)
-
-- Przyczyna per przebieg: nieustalona. Nie sprawdzono logu każdego z 60 przebiegów.
-- Wszystkie 13 plików workflow w worktree tematu zawiera `cancel-in-progress` (grep). Najbardziej prawdopodobna przyczyna to anulowanie przez nowszy push na tę samą gałąź. To hipoteza, nie stwierdzenie.
-- Dla porównania: poprzedni odczyt miał 54 anulowane z 336 zakończonych; obecny 60 z 336 zakończonych.
 
 **Luka 2026-12-24T05:43:08Z–15:07:11Z (Y2, przyczyny czerwonych przebiegów spoza próby):** od odczytu 2026-12-24T05:43:08Z do początku próby są cztery czerwone przebiegi (wszystkie z created 06:12:13Z–15:01:39Z; odczyt `gh api`, `conclusion = failure`). Przyczyny z logów (`gh api actions/jobs/<id>/logs`):
 - 51524394013 (created 2026-12-24T06:12:13Z, push), job Bridge contract (`159235479123`): **N4** panic w teście Rust `tauri_shell_wires_the_same_command_and_event_contract`, `tests/bridge_contract.rs:1626:9` (59 zaliczonych, 1 nieudany). Treść asercji nie odczytana.
@@ -310,14 +304,14 @@ Ustalone czym naprawiono (sprawdzone w historii git):
 | 51459139336 | 43 | 2026-12-23 23:01 | Rust lint | Straznik pokrycia fmt/clippy (node --test) / Testy strażnika | C9 | Straznik pokrycia fmt/clippy: tak, kolejny zielony run 50 (4ef5487d8, 2026-12-24) |
 | 51510160030 | 36 | 2026-12-24 04:34 | Bridge contract | bridge contract (handler list, engine test, Tauri shell probe) / Bridge contract (node tests/bridge_contract.cjs) | C9 | bridge contract: nie, brak późniejszego zielonego w próbie |
 
-## (d) Koszt minut (odczyt 2026-12-30T18:53:58Z, jeden zbiór)
+## (d) Czas jobów w minutach (odczyt 2026-12-30T18:53:58Z, jeden zbiór)
 
 Wszystkie liczby tej sekcji pochodzą z jednego zapisanego odczytu `gh api` (tylko GET) i są policzone skryptem z tego pliku; nie poprawiano ich ręcznie. Plik odczytu leży poza repo (scratchpad operatora r4).
 
 - Lista: 817 przebiegów gałęzi `rust-port-wip/civ3-claude-20261220` (paginacja, `total_count` 817).
 - Zbiór: przebiegi z `created_at` ≤ 2026-12-30T18:18:00Z, sortowane po `created_at` malejąco, remis po `run_number` malejąco, pierwsze 337. Zakres: od 2026-12-24T15:26:30Z (granica: run 391, id 51614562233; na tej sekundzie w liście jest 9 przebiegów i wchodzi tylko run 391) do 2026-12-30T18:11:50Z. Wynik zbioru: 337 = 269 success + 11 failure + 57 cancelled.
-- Koszt: suma `completed_at − started_at` jobów o wyniku success, failure lub timed_out, dla 280 przebiegów success + failure ze zbioru (wszystkie mają joby). Systemy wg etykiet runnera (`linux`, `windows`, `macos`, `inne`). Anulowane pominięte. Filtr zdarzenia (push/PR/ręczny) nie jest stosowany.
-- Liczba przebiegów w tabeli = 280 (suma kolumny).
+- Czas jobów: suma `completed_at − started_at` jobów o wyniku success, failure lub timed_out, dla 280 przebiegów success + failure ze zbioru (wszystkie mają joby). Systemy wg etykiet runnera (`linux`, `windows`, `macos`, `inne`). Anulowane pominięte. Filtr zdarzenia (push/PR/ręczny) nie jest stosowany.
+- Liczba przebiegów w tabeli = 280 (suma kolumny). Podpis tabeli: czas jobów w minutach, nie minuty rozliczeniowe GitHub; bez mnożników runnera; anulowane pominięte; wartości z jedną cyfrą po przecinku.
 
 | Workflow | Przebiegi | Linux (min) | Windows (min) |
 | --- | ---: | ---: | ---: |
@@ -341,7 +335,7 @@ Y3 (koszt na zbiorze): SPEŁNIONE dla tego odczytu: tabela i sumy są policzone 
 
 Szacunek per push (osobny odczyt narzędzia `tools/ci-raport.mjs`, 2026-12-30T18:11:22Z, mediana per workflow, tylko `event = push`): Linux 167.4 min, Windows 59.2 min. To szacunek, nie pomiar i nie minuty rozliczeniowe GitHub.
 
-Porównanie: poprzedni odczyt kosztu (2026-12-24T06:33:18Z, okno 2026-12-20T15:29:28Z–2026-12-24T06:12:13Z, 337 przebiegów): Linux 5669 min, Windows 3207 min. To inne okno (między nimi luka 116 przebiegów, której koszt nie zmierzono), więc nie jest to przyrost w tym okresie i różnicy nie podaje się jako wniosku.
+Porównanie (ta sama metryka: szacunek per push z `tools/ci-raport.mjs`, mediana pełnego przebiegu na workflow, tylko `event = push`; źródło starego odczytu: `runs/R-CLAUDE-D5-RAPORT-CI-ZBIORCZY-20261224/ci-raport-koszt-push-odczyt-2.json`, pole `cost.perOs`, wartości w sekundach, `ci-raport.mjs` dzieli przez 60): 2026-12-24T06:33:18Z, okno 2026-12-20T15:29:28Z–2026-12-24T06:12:13Z: Linux 5669 s = 94,48 min, Windows 3207 s = 53,45 min (w poprzedniej wersji tego dokumentu podano te wartości jako „min”; to była pomyłka jednostki). 2026-12-30T18:11:22Z (szacunek powyżej): Linux 167,4 min, Windows 59,2 min. Okna są rozłączne (luka 116 przebiegów, której koszt nie zmierzono), więc różnicy (Linux ok. 1,8×, Windows ok. 1,1×) nie przypisuje się zmianom w CI: nie zmierzono, który workflow ją powoduje.
 
 
 ## (e) Co zajmuje najwięcej czasu i co można skrócić (propozycje, bez wdrażania)
