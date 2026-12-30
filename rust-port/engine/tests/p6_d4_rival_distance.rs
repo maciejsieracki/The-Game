@@ -23,23 +23,6 @@ use civ_engine::domain::{PlayerId, PositionDto};
 use serde_json::{json, Value};
 
 const VECTORS: &str = include_str!("p6_d4_rival_distance_vectors/web-rival-distance.json");
-/// Foundings on which the session still differs from the web (map tag, founding mode). Both causes are in
-/// `src/domain/playable/first_city.rs`, outside this topic (BLOCK in its report):
-/// 1. `check_can_found` (`:198`) takes `min_dist_start_city_state()` = 5 (the cluster spacing,
-///    `clusters.ts:43`) where the web takes `MIN_CITY_DISTANCE_START_CITY_STATE` = 3 (`cities.ts:1119`);
-/// 2. `FoundContext::start_city_state_owners` is filled before the same-type city states get their
-///    owners, so a foreign capital next to one of them is checked with 5 instead of 3.
-///
-/// After that fix the list must be empty: an entry that matches the web turns the test red.
-const KNOWN_GAPS: &[(&str, &str)] = &[
-    ("Malenki/pangea/31337/easy/cs4", "rim"),
-    ("Malenki/ziemia/777/hard/cs4", "start"),
-    ("Malenki/ziemia/777/hard/cs4", "far"),
-    ("Malenki/ziemia/31337/easy/cs9", "start"),
-    ("Malenki/ziemia/31337/easy/cs9", "rim"),
-    ("Malenki/wyspy/777/hard/cs4", "start"),
-    ("Malenki/kontynenty/1234/normal/cs4", "near"),
-];
 /// Web `canFoundCity` reason of the distance rule. i18n-allow: web reason text.
 const TOO_CLOSE: &str = "za blisko innego miasta";
 
@@ -61,14 +44,8 @@ fn list<'a>(v: &'a Value, key: &str) -> &'a Vec<Value> {
         .unwrap_or_else(|| panic!("{key}: list expected"))
 }
 
-const VECTORS_ENV: &str = "RIVAL_DISTANCE_VECTORS";
-
-fn is_known_gap(tag: &str, kind: &str) -> bool {
-    std::env::var(VECTORS_ENV).is_err() && KNOWN_GAPS.contains(&(tag, kind))
-}
-
 fn cases() -> Vec<Value> {
-    let raw = match std::env::var(VECTORS_ENV) {
+    let raw = match std::env::var("RIVAL_DISTANCE_VECTORS") {
         Ok(path) => std::fs::read_to_string(path).expect("vectors file"),
         Err(_) => VECTORS.to_owned(),
     };
@@ -246,7 +223,6 @@ fn check_case(case: &Value) -> Vec<String> {
         let kind = text(founding, "kind");
         let at = |i: usize| u16::try_from(founding["hex"][i].as_u64().expect("hex")).expect("u16");
         let core = PositionDto::new(at(0), at(1));
-        let mut found = Vec::new();
         let mut game = session.clone();
         game.found_first_city(Some(core)).expect("first city");
         let cities: Vec<Value> = game
@@ -266,7 +242,7 @@ fn check_case(case: &Value) -> Vec<String> {
         if &cities != web {
             let missing: Vec<&Value> = web.iter().filter(|c| !cities.contains(c)).collect();
             let extra: Vec<&Value> = cities.iter().filter(|c| !web.contains(c)).collect();
-            found.push(format!(
+            errors.push(format!(
                 "{tag}: {kind}: cities: port {} web {}; missing {missing:?}; extra {extra:?}",
                 cities.len(),
                 web.len()
@@ -278,15 +254,8 @@ fn check_case(case: &Value) -> Vec<String> {
             .collect();
         let rejected = port_rejected(&map, &plan, &game, core);
         if rejected != web_rejected {
-            found.push(format!(
-                "{tag}: {kind}: rejected: port {rejected:?} != web {web_rejected:?}"
-            ));
-        }
-        if !is_known_gap(&tag, kind) {
-            errors.extend(found);
-        } else if found.is_empty() {
             errors.push(format!(
-                "{tag}: {kind}: equal to web, remove it from KNOWN_GAPS"
+                "{tag}: {kind}: rejected: port {rejected:?} != web {web_rejected:?}"
             ));
         }
     }
@@ -321,15 +290,4 @@ fn vectors_cover_rejections_and_other_founding_hexes() {
         .filter(|c| !list(c, "planRejected").is_empty())
         .count();
     assert!(plan >= 1, "plan distance rejections: {plan}");
-    // The same coverage without the known gaps, so the compared part is not empty.
-    let compared = cases
-        .iter()
-        .flat_map(|c| list(c, "foundings").iter().map(move |f| (tag(c), f)))
-        .filter(|(tag, f)| !is_known_gap(tag, text(f, "kind")))
-        .filter(|(_, f)| list(f, "rejected").iter().any(|r| r[3] == TOO_CLOSE))
-        .count();
-    assert!(
-        compared >= 3,
-        "compared foundings with a rejection: {compared}"
-    );
 }

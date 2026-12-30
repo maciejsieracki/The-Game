@@ -24,9 +24,7 @@ use crate::domain::city_names::pick_next_city_name;
 use crate::domain::diplomacy::{CivilizationPair, Relation};
 use crate::domain::hex::HexCoord;
 use crate::domain::map_generator::{GeneratedMap, Terrain};
-use crate::domain::mapgen::cluster_rivals::{
-    build_same_type_rival_candidate_hexes, min_dist_start_city_state,
-};
+use crate::domain::mapgen::cluster_rivals::build_same_type_rival_candidate_hexes;
 use crate::domain::playable_map_gen::{session_city_name_pools, session_generated_map};
 use crate::domain::save_migrations::ARMY_STACK_LIMIT;
 use crate::domain::start_diplomacy::{
@@ -39,7 +37,7 @@ use crate::domain::start_found::{
     difficulty_of_override, foreign_city_state_start_unit_count, hex_distance,
     player_start_unit_count, AI_DIFFICULTY_BONUS_UNIT_TYPE, STARTING_SCOUT_UNIT_TYPE,
 };
-use crate::domain::start_position::min_city_distance;
+use crate::domain::start_position::{min_city_distance, min_city_distance_start_city_state};
 use crate::domain::types::Difficulty;
 use crate::domain::{CityId, PlayerId, PositionDto, UnitId};
 
@@ -108,7 +106,7 @@ impl PlayableGame {
         let override_level =
             difficulty_of_override(params.advanced.city_state_difficulty_override.as_deref());
         let generated = session_generated_map(&params, plan.map_generator)?;
-        let ctx = FoundContext {
+        let mut ctx = FoundContext {
             generated,
             difficulty,
             city_state_difficulty: city_state_difficulty(difficulty, override_level),
@@ -139,7 +137,7 @@ impl PlayableGame {
         self.grant_player_start_units(&ctx, start);
 
         let mut plan = plan;
-        self.spawn_pending_same_type_rivals(&ctx, &mut plan, start);
+        self.spawn_pending_same_type_rivals(&mut ctx, &mut plan, start);
         self.spawn_pending_foreign_clusters(&ctx, &mut plan);
         self.state.start_plan = Some(plan);
         // R-CLAUDE-SESJA-AI-C-A-20261221 (D1): nowi wlasciciele (PM/kopie, obce klastry) -> `players`.
@@ -174,8 +172,10 @@ impl PlayableGame {
         )
     }
 
-    /// Web `canFoundCity` (`cities.ts:1163-1220`) bez limitu miast i terytorium: poza mapa, morze, gory,
+    /// Web `canFoundCity` (`cities.ts:1262-1313`) bez limitu miast i terytorium: poza mapa, morze, gory,
     /// minimalny dystans (miasto-panstwo ma wlasny, mniejszy prog, `cluster_start_slot` pomija dystans).
+    /// The city-state threshold is `MIN_CITY_DISTANCE_START_CITY_STATE` = 3 (`cities.ts:1119`, `:1303-1305`),
+    /// not the cluster spacing `min_dist_start_city_state` = 5 (`clusters.ts:43`).
     fn check_can_found(
         &self,
         ctx: &FoundContext,
@@ -195,7 +195,8 @@ impl PlayableGame {
         }
         if !cluster_start_slot {
             let normal = i32::try_from(min_city_distance()).unwrap_or(i32::MAX);
-            let city_state = i32::try_from(min_dist_start_city_state()).unwrap_or(i32::MAX);
+            let city_state =
+                i32::try_from(min_city_distance_start_city_state()).unwrap_or(i32::MAX);
             for city in &self.state.cities {
                 let min_dist = if founding_city_state
                     || ctx.start_city_state_owners.contains(&city.owner_id)
@@ -328,7 +329,7 @@ impl PlayableGame {
     /// Web `spawnPendingSameTypeRivals` (`main.ts:11057-11193`): miasta-panstwa typu gracza wokol stolicy.
     fn spawn_pending_same_type_rivals(
         &mut self,
-        ctx: &FoundContext,
+        ctx: &mut FoundContext,
         plan: &mut PlayableStartPlan,
         core: PositionDto,
     ) {
@@ -394,6 +395,9 @@ impl PlayableGame {
             self.set_relation(HUMAN_PLAYER_ID, owner, relation);
             if self.check_can_found(ctx, at, true, false).is_ok() {
                 self.push_city(owner, at, name, false);
+                // Web `c.startCityState = true` right after `foundCityAt` (`main.ts:11162-11164`): every later
+                // distance check, also of the foreign clusters, treats this city as a city-state.
+                ctx.start_city_state_owners.insert(owner);
                 for _ in 0..city_state_start_unit_count(ctx.city_state_difficulty) {
                     self.spawn_unit(ctx, owner, AI_DIFFICULTY_BONUS_UNIT_TYPE, at);
                 }
