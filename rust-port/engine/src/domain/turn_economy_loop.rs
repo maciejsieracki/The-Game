@@ -30,11 +30,14 @@
 //!   `foodBal.bilansLokalny`); Rust zwraca je w [`CityLoopDiag::y1`] (do porownania z webem).
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::sync::OnceLock;
 
 use serde_json::Value;
 
-use crate::data::buildings_tech::Building;
-use crate::data::civilizations::CivMatrixFile;
+use crate::data::buildings_tech::{parse_buildings, parse_wonders, Building, Wonders};
+use crate::data::civilizations::{parse_civ_matrix, CivMatrixFile};
+use crate::data::terrain_map::{parse_terrain_yields, TerrainYieldsFile};
+use crate::domain::ai_turn_core::{difficulty_level, owner_epoch};
 use crate::domain::building_costs::p6_7b::{
     built_ids_for_spichlerz_yields, SpichlerzCityBonusState,
 };
@@ -58,17 +61,20 @@ use crate::domain::economy_yield::{
     CityBuildingFullInput, CityBuildingInput, CityYieldHeadParams, CityYieldInput, CityYieldParams,
     CityYieldTailParams, WorkedTileImpInput,
 };
-use crate::domain::improvement_build::BuildHex;
+use crate::domain::ids::PlayerId;
+use crate::domain::improvement_build::{BuildHex, BuildMap};
 use crate::domain::improvements::{improvement_keys_for_hex, HexLike, TerrainType};
 use crate::domain::okolica::{
-    is_land_workable_hex, js_floor_nonneg, resolve_worked_tiles, OkolicaYield,
-    ResolveWorkedTilesOpts,
+    compute_lost_to_nearer_sibling_by_city, is_land_workable_hex, js_floor_nonneg,
+    resolve_worked_tiles, OkolicaYield, ResolveWorkedTilesOpts,
 };
+use crate::domain::playable::{PlayableCity, PlayableState};
 use crate::domain::production_units::split_praca;
 use crate::domain::recruitment::manpower::{
     city_manpower_max, civ_manpower_matrix_mults, load_manpower_regen_params, tick_manpower_regen,
     ManpowerCity,
 };
+use crate::domain::render_frame::build_terrain;
 use crate::domain::terrain::city_founding::p6_6b::cities::{
     fresh_wealth_state as city_fresh_wealth_state, normalize_podzial_handlu, City,
     CityPodzialHandlu, CityPodzialPracy, FoodBuffer, WealthState as CityWealthState,
@@ -86,10 +92,16 @@ use crate::domain::turn_economy_advance::{
     advance_city_economy_resources_with_map, advance_city_economy_upkeep_health, owner_era_for,
     AdvanceCityEconomyInput, AdvanceResourceOutcome, UpkeepHealthInput, UpkeepHealthOutcome,
 };
+use crate::domain::turn_economy_inputs_podzial::seed_city_owner_defaults_podzial;
+use crate::domain::turn_economy_inputs_wonders::{
+    build_wonder_city_yields_by_owner_map, PlacedWonderRef,
+};
 use crate::domain::turn_economy_resources::{
     runtime_active_built_ids_for_city, ResourceTickResolvers,
 };
-use crate::domain::turn_economy_territory::{territory_nodes_of, TerrainContext, TerrainInputs};
+use crate::domain::turn_economy_territory::{
+    okolica_city_of, territory_nodes_of, TerrainContext, TerrainInputs,
+};
 
 /// Pola `City` weba, ktorych nie ma w `state::City` (patrz ZALOZENIA).
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -469,6 +481,131 @@ pub struct AdvanceLoopInput<'a> {
     pub data: CityLoopData<'a>,
 }
 
+/// Inputs of one city's base yield (`cityYieldPerTurn` call of the city loop), shared by the full tick and by
+/// the science-only reader of the session state ([`city_science_by_city`]).
+struct CityYieldFacts<'a, 'm> {
+    terrain: &'a TerrainContext<'m>,
+    matrix: &'a CivMatrixFile,
+    yparams: &'a CityYieldParams,
+    catalog: &'a [BuildingLevelCatalogEntry<'a>],
+    buildings: &'a [Building],
+    runtime: &'a [String],
+    spichlerz_state: &'a SpichlerzCityBonusState,
+    owner_civ_key: Option<&'a str>,
+    owner_era: f64,
+    owner_tech: &'a BTreeSet<String>,
+    population: f64,
+    podzial_handlu: CityPodzialHandlu,
+    strata_fraction: f64,
+    waluta_odkryta: bool,
+    ma_mennica: bool,
+    premia_handlu_tras: f64,
+    additional_tax: f64,
+}
+
+/// Web `cityYieldPerTurn` on the worked hexes of one city, before order multipliers and wonders.
+fn city_yield_of_worked(
+    worked: &[&BuildHex],
+    facts: &CityYieldFacts<'_, '_>,
+) -> crate::domain::economy_yield::CityYieldOutput {
+    let keys_store: Vec<Vec<String>> = worked
+        .iter()
+        .map(|h| improvement_keys_for_hex(&hex_like_of(h)))
+        .collect();
+    let tiles: Vec<WorkedTileImpInput<'_>> = worked
+        .iter()
+        .zip(&keys_store)
+        .map(|(h, keys)| WorkedTileImpInput {
+            teren_bazowy: terrain_web_key(h.terrain),
+            nakladka: h.overlay.web_value(),
+            ma_rzeke: h.river_present,
+            ulepszenia_keys: if keys.is_empty() { None } else { Some(keys) },
+            ulepszenie_key: keys.first().map(String::as_str),
+            zloze: h.zloze.as_deref(),
+            wlasciciel_era: Some(facts.owner_era),
+        })
+        .collect();
+
+    let has = |id: &str| facts.runtime.iter().any(|x| x == id);
+    let yield_built_ids = built_ids_for_spichlerz_yields(facts.runtime, facts.spichlerz_state);
+    let yield_refs: Vec<&str> = yield_built_ids.iter().map(String::as_str).collect();
+    let unlocked: HashSet<String> = facts.owner_tech.iter().cloned().collect();
+    let entries = city_building_entries_from_built_ids(
+        &yield_refs,
+        facts.catalog,
+        facts.owner_era,
+        Some(&unlocked),
+    );
+    let buildings: Vec<CityBuildingFullInput<'_>> = entries
+        .iter()
+        .map(|e| {
+            let b = &facts.buildings[e.catalog_index];
+            CityBuildingFullInput {
+                base: CityBuildingInput {
+                    id: b.id.as_str(),
+                    level: e.level,
+                    baza: BuildingYieldsInput {
+                        praca: b.baza.praca as f64,
+                        pieniadz: b.baza.pieniadz as f64,
+                        zywnosc: b.baza.zywnosc as f64,
+                        nauka: b.baza.nauka as f64,
+                        kultura: b.baza.kultura as f64,
+                    },
+                    przyrost: BuildingYieldsInput {
+                        praca: b.przyrost.praca as f64,
+                        pieniadz: b.przyrost.pieniadz as f64,
+                        zywnosc: b.przyrost.zywnosc as f64,
+                        nauka: b.przyrost.nauka as f64,
+                        kultura: b.przyrost.kultura as f64,
+                    },
+                },
+                daje_szczescie: b.daje_szczescie,
+                baza_zadowolenie: Some(b.baza.zadowolenie as f64),
+                przyrost_zadowolenie: b.przyrost.zadowolenie as f64,
+            }
+        })
+        .collect();
+
+    let cy_input = CityYieldInput {
+        civ_key: facts.owner_civ_key,
+        ludnosc: facts.population,
+        procent_nauka: facts.podzial_handlu.procent_nauka,
+        procent_pieniadz: facts.podzial_handlu.procent_pieniadz,
+        procent_luksus: facts.podzial_handlu.procent_luksus,
+        poborca_count: 0,
+        praca_terenu: 0.0,
+        handel_terenu: 0.0,
+        zywnosc_terenu: 0.0,
+        praca_budynkow: 0.0,
+        pieniadz_budynkow: 0.0,
+        pieniadz_portu: 0.0,
+        zywnosc_budynkow: 0.0,
+        nauka_budynkow: 0.0,
+        kultura_budynkow: 0.0,
+        ma_mlyn: has("mlyn"),
+        ma_cegielnia: has("cegielnia"),
+        strata_fraction: facts.strata_fraction,
+        waluta_odkryta: facts.waluta_odkryta,
+        ma_mennica: facts.ma_mennica,
+        ma_biblioteka: has("biblioteka"),
+        ma_akademia: has("akademia"),
+        civ_handel_mult: Some(1.0),
+        premia_handlu_tras: Some(facts.premia_handlu_tras),
+        additional_tax: Some(facts.additional_tax),
+        civ_nauka_mult: Some(1.0),
+        liczba_garncarni: Some(facts.runtime.iter().filter(|x| *x == "garncarnia").count() as f64),
+        wojsko_zuzycie_zywnosci: 0.0,
+    };
+    city_yield_per_turn_from_worked_imp(
+        facts.matrix,
+        facts.terrain.terrain_yields,
+        facts.yparams,
+        &cy_input,
+        &tiles,
+        &buildings,
+    )
+}
+
 /// PRODUKCYJNY WYWOLUJACY petli miast `advanceCityEconomy` (patrz doc modulu).
 /// `input.territory_resource_by_city` / `worked_magazyn_by_city` sa ignorowane (liczone z mapy).
 #[allow(clippy::needless_range_loop)] // indeks `i` laczy `cities`, `resources.per_city` i `zdrowie_by_city`
@@ -576,24 +713,6 @@ pub fn advance_city_economy_loop(
             terrain_inputs.lost_to_sibling_by_city.get(&city_id),
             Some(owner_era_for(input, owner_id)),
         );
-        let keys_store: Vec<Vec<String>> = worked
-            .iter()
-            .map(|h| improvement_keys_for_hex(&hex_like_of(h)))
-            .collect();
-        let tiles: Vec<WorkedTileImpInput<'_>> = worked
-            .iter()
-            .zip(&keys_store)
-            .map(|(h, keys)| WorkedTileImpInput {
-                teren_bazowy: terrain_web_key(h.terrain),
-                nakladka: h.overlay.web_value(),
-                ma_rzeke: h.river_present,
-                ulepszenia_keys: if keys.is_empty() { None } else { Some(keys) },
-                ulepszenie_key: keys.first().map(String::as_str),
-                zloze: h.zloze.as_deref(),
-                wlasciciel_era: Some(owner_era_for(input, owner_id)),
-            })
-            .collect();
-
         let built_ids: &[String] = input
             .built_by_city
             .get(&city_id)
@@ -667,90 +786,35 @@ pub fn advance_city_economy_loop(
         let built_refs: Vec<&str> = built_ids.iter().map(String::as_str).collect();
         let redukcja = corruption_building_reduction(&built_refs);
         let strata_fraction = strata_bazowa * (1.0 - redukcja);
-        let has = |id: &str| runtime.iter().any(|x| x == id);
-
-        let yield_built_ids = built_ids_for_spichlerz_yields(&runtime, &spichlerz_state);
-        let yield_refs: Vec<&str> = yield_built_ids.iter().map(String::as_str).collect();
-        let unlocked: HashSet<String> = owner_tech.iter().cloned().collect();
-        let entries =
-            city_building_entries_from_built_ids(&yield_refs, &catalog, owner_era, Some(&unlocked));
-        let buildings: Vec<CityBuildingFullInput<'_>> = entries
-            .iter()
-            .map(|e| {
-                let b = &lp.data.buildings[e.catalog_index];
-                CityBuildingFullInput {
-                    base: CityBuildingInput {
-                        id: b.id.as_str(),
-                        level: e.level,
-                        baza: BuildingYieldsInput {
-                            praca: b.baza.praca as f64,
-                            pieniadz: b.baza.pieniadz as f64,
-                            zywnosc: b.baza.zywnosc as f64,
-                            nauka: b.baza.nauka as f64,
-                            kultura: b.baza.kultura as f64,
-                        },
-                        przyrost: BuildingYieldsInput {
-                            praca: b.przyrost.praca as f64,
-                            pieniadz: b.przyrost.pieniadz as f64,
-                            zywnosc: b.przyrost.zywnosc as f64,
-                            nauka: b.przyrost.nauka as f64,
-                            kultura: b.przyrost.kultura as f64,
-                        },
-                    },
-                    daje_szczescie: b.daje_szczescie,
-                    baza_zadowolenie: Some(b.baza.zadowolenie as f64),
-                    przyrost_zadowolenie: b.przyrost.zadowolenie as f64,
-                }
-            })
-            .collect();
-
-        let cy_input = CityYieldInput {
-            civ_key: owner_civ_key,
-            ludnosc: cities[i].population,
-            procent_nauka: podzial_handlu.procent_nauka,
-            procent_pieniadz: podzial_handlu.procent_pieniadz,
-            procent_luksus: podzial_handlu.procent_luksus,
-            poborca_count: 0,
-            praca_terenu: 0.0,
-            handel_terenu: 0.0,
-            zywnosc_terenu: 0.0,
-            praca_budynkow: 0.0,
-            pieniadz_budynkow: 0.0,
-            pieniadz_portu: 0.0,
-            zywnosc_budynkow: 0.0,
-            nauka_budynkow: 0.0,
-            kultura_budynkow: 0.0,
-            ma_mlyn: has("mlyn"),
-            ma_cegielnia: has("cegielnia"),
-            strata_fraction,
-            waluta_odkryta,
-            ma_mennica,
-            ma_biblioteka: has("biblioteka"),
-            ma_akademia: has("akademia"),
-            civ_handel_mult: Some(1.0),
-            premia_handlu_tras: Some(
-                maps.trade_route_building_bonus_by_city
+        let cy = city_yield_of_worked(
+            &worked,
+            &CityYieldFacts {
+                terrain,
+                matrix,
+                yparams: &yparams,
+                catalog: &catalog,
+                buildings: lp.data.buildings,
+                runtime: &runtime,
+                spichlerz_state: &spichlerz_state,
+                owner_civ_key,
+                owner_era,
+                owner_tech: &owner_tech,
+                population: cities[i].population,
+                podzial_handlu,
+                strata_fraction,
+                waluta_odkryta,
+                ma_mennica,
+                premia_handlu_tras: maps
+                    .trade_route_building_bonus_by_city
                     .get(&city_id)
                     .copied()
                     .unwrap_or(0.0),
-            ),
-            additional_tax: Some(
-                maps.manual_work_tax_by_city
+                additional_tax: maps
+                    .manual_work_tax_by_city
                     .get(&city_id)
                     .copied()
                     .unwrap_or(0.0),
-            ),
-            civ_nauka_mult: Some(1.0),
-            liczba_garncarni: Some(runtime.iter().filter(|x| *x == "garncarnia").count() as f64),
-            wojsko_zuzycie_zywnosci: 0.0,
-        };
-        let cy = city_yield_per_turn_from_worked_imp(
-            matrix,
-            terrain.terrain_yields,
-            &yparams,
-            &cy_input,
-            &tiles,
-            &buildings,
+            },
         );
         let mut yld = LoopYield {
             praca: cy.praca,
@@ -1019,4 +1083,285 @@ pub fn advance_city_economy_loop(
         out.per_city.push(tick);
     }
     out
+}
+
+// ---------------------------------------------------------------------------------------------
+// R-CLAUDE-D6-ZASADY-PRODUKCJA-PARYTET-20261230: city Science of the session state
+// (web `advanceCityEconomy` `yld.nauka` summed by `sumEconomyForOwner`, pin `07d2fbd72`).
+// ---------------------------------------------------------------------------------------------
+
+/// Web `map.hexes` of the session state, with the improvement layers, deposits and rivers that the yields and
+/// the worked-tile choice read (the terrain conversion is the one of `render_frame::build_terrain`).
+fn session_yield_map(state: &PlayableState) -> BuildMap {
+    let features: BTreeMap<_, _> = state
+        .map
+        .features
+        .hexes
+        .iter()
+        .map(|f| ((f.position.x(), f.position.y()), f))
+        .collect();
+    let mut layers = BTreeMap::new();
+    // The first entry of a hex wins, as in `render_frame::improvement_build_state`.
+    for entry in &state.map.improvements {
+        layers
+            .entry((entry.position.x(), entry.position.y()))
+            .or_insert(entry);
+    }
+    let hexes = state
+        .map
+        .tiles
+        .iter()
+        .map(|tile| {
+            let key = (tile.position.x(), tile.position.y());
+            let (terrain, overlay) = build_terrain(tile.terrain);
+            let mut hex = BuildHex::new(i32::from(key.0), i32::from(key.1), terrain, overlay);
+            if let Some(entry) = layers.get(&key) {
+                hex.ulepszenie = entry.ulepszenie.clone();
+                hex.ulepszenia = entry.ulepszenia.clone();
+            }
+            if let Some(feature) = features.get(&key) {
+                hex.zloze.clone_from(&feature.deposit);
+                hex.river_present = feature.river;
+            }
+            hex
+        })
+        .collect();
+    let paths = state
+        .map
+        .features
+        .river_paths
+        .iter()
+        .map(|path| path.iter().map(|p| (p.q, p.r)).collect())
+        .collect();
+    BuildMap::new(hexes, paths)
+}
+
+/// Static game data of the yields, parsed once.
+struct YieldData {
+    terrain: TerrainYieldsFile,
+    matrix: CivMatrixFile,
+    buildings: Vec<Building>,
+    wonders: Wonders,
+    econ: Value,
+}
+
+fn yield_data() -> &'static YieldData {
+    static DATA: OnceLock<YieldData> = OnceLock::new();
+    DATA.get_or_init(|| YieldData {
+        terrain: parse_terrain_yields().expect("embedded terrain-yields.json"),
+        matrix: parse_civ_matrix().expect("embedded civ-matrix.json"),
+        buildings: parse_buildings().expect("embedded buildings.json"),
+        wonders: parse_wonders().expect("embedded wonders.json"),
+        econ: serde_json::from_str(include_str!("../../data/econ-params.json"))
+            .expect("embedded econ-params.json"),
+    })
+}
+
+fn state_owner_id(owner: PlayerId) -> i64 {
+    i64::try_from(owner.get()).expect("PlayerId fits in i64")
+}
+
+/// Web `ownerCivMap.get(owner)` from the session: the seat's civilization, else the start plan, else (human only)
+/// the web fallback `'grecy'`.
+fn state_owner_civ(state: &PlayableState, owner: PlayerId) -> Option<String> {
+    if let Some(p) = state.players.iter().find(|p| p.id == owner) {
+        if !p.civilization.is_empty() {
+            return Some(p.civilization.clone());
+        }
+    }
+    state.start_plan.as_ref().and_then(|plan| {
+        plan.ai_owners
+            .iter()
+            .find(|a| a.owner_id == owner)
+            .map(|a| a.civ_id.clone())
+    })
+}
+
+/// A session city as a freshly founded web `City` (`cities.ts` `foundCity` / `foundCityAt`): the state keeps only
+/// id, owner, position and population, so every other field has its founding value (rations, work splits,
+/// worked-tile focus `zrownowazone` in auto mode, no manual tiles, no stock).
+fn state_city(c: &PlayableCity) -> City {
+    City {
+        id: c.id.get().to_string(),
+        owner_id: state_owner_id(c.owner_id),
+        q: f64::from(c.position.x()),
+        r: f64::from(c.position.y()),
+        name: c.name.clone(),
+        population: f64::from(c.population),
+        ..City::default()
+    }
+}
+
+/// Trade routes of the city economy. The route state and its recalculation arrive with row 60 of the D6
+/// register; until then the list is empty, as in the web before the trade technology and a contact.
+fn session_trade_route_cash() -> (f64, f64) {
+    (0.0, 0.0)
+}
+
+/// Science per turn of every city of `owner`, keyed by city id (web `tick.nauka` of each of its cities).
+///
+/// Inputs the session state does not have are the web values of a new session: empire default Handel split
+/// (player 20 Nauka, AI 60 Nauka, `main.ts:6212-6236`), no order multipliers (first turn of an order), no manual
+/// Work tax, no trade routes, no administrator, no access to Gold.
+#[must_use]
+pub fn city_science_by_city(state: &PlayableState, owner: PlayerId) -> BTreeMap<u64, f64> {
+    let mut out = BTreeMap::new();
+    if !state.cities.iter().any(|c| c.owner_id == owner) {
+        return out;
+    }
+    let data = yield_data();
+    let cities: Vec<City> = state.cities.iter().map(state_city).collect();
+    let map = session_yield_map(state);
+    let terrain = TerrainContext {
+        map: &map,
+        terrain_yields: &data.terrain,
+    };
+    let owner_id = state_owner_id(owner);
+    let difficulty = match difficulty_level(&state.params.difficulty) {
+        1 => "easy",
+        3 => "hard",
+        _ => "normal",
+    };
+    let params = load_econ_params(&data.econ, difficulty);
+    let yparams = yield_params(&params);
+    let gate_store: Vec<Option<Vec<(String, String)>>> = data
+        .buildings
+        .iter()
+        .map(|b| {
+            b.poziom_tech_gate
+                .as_ref()
+                .map(|g| g.iter().map(|(k, v)| (k.clone(), v.clone())).collect())
+        })
+        .collect();
+    let catalog: Vec<BuildingLevelCatalogEntry<'_>> = data
+        .buildings
+        .iter()
+        .zip(&gate_store)
+        .map(|(b, gate)| BuildingLevelCatalogEntry {
+            id: b.id.as_str(),
+            epoka_wejscia: b.epoka_wejscia as f64,
+            maks_poziom: b.maks_poziom as f64,
+            poziom_tech_gate: gate.as_deref(),
+        })
+        .collect();
+
+    let territory_nodes = territory_nodes_of(&cities);
+    let okolica: Vec<_> = cities.iter().map(okolica_city_of).collect();
+    let lost = compute_lost_to_nearer_sibling_by_city(&okolica, &map);
+    let (capital_coords, city_count) = capital_and_city_count_by_owner(&cities);
+
+    let owner_era = owner_epoch(state, owner);
+    let owner_tech: BTreeSet<String> = state
+        .stores
+        .researched_techs_by_owner
+        .get(&owner.get())
+        .cloned()
+        .unwrap_or_default();
+    let waluta_odkryta = owner_tech.contains("Waluta") || owner_tech.contains("waluta");
+    let owner_civ = state_owner_civ(state, owner);
+    let is_human = state.players.iter().any(|p| p.id == owner && p.is_human);
+    let (mut handlu, mut pracy) = (BTreeMap::new(), BTreeMap::new());
+    let placed: Vec<PlacedWonderRef> = state
+        .placed_world_wonders
+        .iter()
+        .map(|w| PlacedWonderRef {
+            owner_id: state_owner_id(w.owner_id),
+            wonder_id: w.wonder_id.clone(),
+        })
+        .collect();
+    let wonder_yields =
+        build_wonder_city_yields_by_owner_map(&data.wonders, &placed, &[owner_id], &|_| owner_era);
+    let handel_fallback = CityPodzialHandlu {
+        procent_nauka: params.suwak_handel_nauka_default,
+        procent_pieniadz: params.suwak_handel_pieniadz,
+        procent_luksus: params.suwak_handel_luksus,
+    };
+    let no_spichlerz = SpichlerzCityBonusState {
+        ceramika_active: false,
+        sol_active: false,
+        ma_spichlerz_pop: false,
+        ma_spichlerz_ii_pop: false,
+    };
+
+    let mut capital_seen = false;
+    for (city, session) in cities.iter().zip(&state.cities) {
+        if city.owner_id != owner_id {
+            continue;
+        }
+        let is_capital = !capital_seen;
+        capital_seen = true;
+        seed_city_owner_defaults_podzial(city, &|_| is_human, &mut handlu, &mut pracy);
+        let worked = city_worked_hexes(
+            city,
+            &terrain,
+            &territory_nodes,
+            lost.get(&city.id),
+            Some(owner_era),
+        );
+        let built = state
+            .stores
+            .buildings_by_city
+            .get(&session.id.get())
+            .cloned()
+            .unwrap_or_default();
+        let dystans = match capital_coords.get(&owner_id) {
+            Some(&(cq, cr)) if !is_capital => hex_distance(city.q, city.r, cq, cr),
+            _ => 0.0,
+        };
+        let strata_bazowa = corruption_rate(
+            dystans,
+            city_count.get(&owner_id).copied().unwrap_or(1.0),
+            CorruptionParams {
+                wspolczynnik_dystansu: params.korupcja_wspolczynnik_dystansu,
+                wspolczynnik_miast: params.korupcja_wspolczynnik_miast,
+                cap: params.korupcja_cap,
+            },
+        );
+        let built_refs: Vec<&str> = built.iter().map(String::as_str).collect();
+        let strata_fraction = strata_bazowa * (1.0 - corruption_building_reduction(&built_refs));
+        let (land_cash, sea_cash) = session_trade_route_cash();
+        let cy = city_yield_of_worked(
+            &worked,
+            &CityYieldFacts {
+                terrain: &terrain,
+                matrix: &data.matrix,
+                yparams: &yparams,
+                catalog: &catalog,
+                buildings: &data.buildings,
+                runtime: &built,
+                spichlerz_state: &no_spichlerz,
+                owner_civ_key: owner_civ.as_deref(),
+                owner_era,
+                owner_tech: &owner_tech,
+                population: city.population,
+                podzial_handlu: resolve_city_podzial_handlu(
+                    city,
+                    handlu.get(&owner_id),
+                    &handel_fallback,
+                ),
+                strata_fraction,
+                waluta_odkryta,
+                ma_mennica: false,
+                premia_handlu_tras: land_cash + sea_cash,
+                additional_tax: 0.0,
+            },
+        );
+        let mut yld = LoopYield {
+            praca: cy.praca,
+            pieniadz: cy.pieniadz,
+            zywnosc: cy.zywnosc,
+            nauka: cy.nauka,
+            luksus: cy.luksus,
+            kultura: cy.kultura,
+        };
+        apply_wonder_city_yields(&mut yld, wonder_yields.get(&owner_id));
+        out.insert(session.id.get(), yld.nauka);
+    }
+    out
+}
+
+/// Web `sumEconomyForOwner(econ, owner).nauka`: Science of all cities of `owner` (0 without cities).
+#[must_use]
+pub fn city_science_for_owner(state: &PlayableState, owner: PlayerId) -> f64 {
+    city_science_by_city(state, owner).values().sum()
 }
