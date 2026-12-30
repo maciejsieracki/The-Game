@@ -65,6 +65,12 @@ export function createCameraFocus(transport: Pick<Transport, 'invoke'>): CameraF
  */
 export type UnitCycleQueue = 'all' | 'active' | 'moves';
 
+/** A march of the 3D window that is over: the unit that led it and the turn of the order. */
+export interface FinishedMarch {
+  unitId: number;
+  turn: number;
+}
+
 /** City shown in the city panel; `rangeHexes` = its working range from the engine. */
 export interface FocusCity extends HexRef {
   rangeHexes: number;
@@ -81,8 +87,11 @@ export interface CameraFocusHost {
   unitHex(unitId: string): HexRef | null;
   /** A promise = the selection is made by Rust; the camera moves after it. */
   selectUnit(unitId: string): void | Promise<void>;
-  /** Selects the next unit of the queue and returns its hex; `null` = none (the host clears the selection). */
-  cycleUnit(delta: -1 | 1, queue: UnitCycleQueue): HexRef | null | Promise<HexRef | null>;
+  /**
+   * Selects the next unit of the queue and returns its hex; `null` = none (the host clears the selection). With `march`
+   * only when that march used up the moves of the selected army (`:44200-44202`); otherwise nothing changes, `null`.
+   */
+  cycleUnit(delta: -1 | 1, queue: UnitCycleQueue, march?: FinishedMarch): HexRef | null | Promise<HexRef | null>;
   /** World map with no blocking panel, animation or running end of turn (`:43936`). */
   canCycleWithSpace(): boolean;
   /** `null` = the owner has no capital on the map. */
@@ -100,8 +109,8 @@ export interface CameraFocusTriggers {
   onCycleUnit(delta: -1 | 1): void;
   /** Space, `:43931-43939`; for `keydown` of the window. */
   onKeyDown(event: KeyboardEvent): void;
-  /** The selected unit used up its moves (`:44203`) or was set to explore (`:26120`). */
-  onUnitDone(): void;
+  /** A march is over (`:44203`, the host checks whether it used up the moves) or the unit was set to explore (`:26120`). */
+  onUnitDone(march?: FinishedMarch): void;
   /** The player's turn starts with `unitId` selected, `:7133`. */
   onTurnStart(selectedUnitId: string | null): void;
   /** A planned march step starts, `:31541`. */
@@ -139,7 +148,9 @@ export function createCameraFocusTriggers(camera: CameraFocus, host: CameraFocus
   const focus = (hex: HexRef | null, dist?: number): void => {
     if (hex) camera.focusHex(hex, dist);
   };
-  const cycle = (delta: -1 | 1, queue: UnitCycleQueue): void => after(host.cycleUnit(delta, queue), (hex) => focus(hex));
+  const cycle = (delta: -1 | 1, queue: UnitCycleQueue, march?: FinishedMarch): void => (
+    after(host.cycleUnit(delta, queue, march), (hex) => focus(hex))
+  );
   const focusUnit = (unitId: string): void => focus(host.unitHex(unitId));
   const focusCapital = (ownerId: number): void => focus(host.capitalHex(ownerId));
 
@@ -153,7 +164,7 @@ export function createCameraFocusTriggers(camera: CameraFocus, host: CameraFocus
       event.preventDefault();
       cycle(1, 'active');
     },
-    onUnitDone: () => cycle(1, 'moves'),
+    onUnitDone: (march) => cycle(1, 'moves', march),
     onTurnStart: (selectedUnitId) => {
       if (selectedUnitId !== null) focusUnit(selectedUnitId);
     },

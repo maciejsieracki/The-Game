@@ -29,17 +29,19 @@ use super::city_attack::CITY_ATTACK_EVENT;
 use super::city_pick::{answer, CityPickGate, FromMain, ToMain};
 use super::map_ui_tests::{new_game, send, state as map_ui};
 use super::pacing::{FramePlan, LoopCmd, LoopState};
-use super::panel_window::{call_of, Call, FromPage, PanelInput, LABEL};
+use super::panel_window::{
+    call_of, Call, FromPage, PanelInput, LABEL, STATE_EVENT as PANELS_EVENT,
+};
 use super::present::{WindowFrame, TEST_WINDOW_USAGES};
 use super::runtime::{
-    handle_cmd, publish_guards, test_battle, test_reload_world, test_render, test_render_window,
-    test_scene, test_scene_mut, test_siege, test_to_main, test_world, tick_frame, LastEvents,
-    LoopStats, World,
+    handle_cmd, publish_guards, send_arrived, test_battle, test_move_anim, test_reload_world,
+    test_render, test_render_window, test_scene, test_scene_mut, test_siege, test_to_main,
+    test_world, tick_frame, LastEvents, LoopStats, World,
 };
 use super::scene::{initial_zoom_flags, SessionScene};
 use super::siege_end::{self, SiegeEndDesk};
 use super::siege_lead::SiegeInbox;
-use super::state_event::MainEvent;
+use super::state_event::{MainEvent, ARRIVED_EVENT, STATE_EVENT};
 use super::window_keys::MapKey;
 use super::{parse_input, UI_WINDOW_LABEL, WINDOW_LABEL};
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand, WallMs};
@@ -179,6 +181,8 @@ struct Window {
     errors: Vec<String>,
     /// Events sent to `main`.
     told: Vec<MainEvent>,
+    /// Names of all the events, in the order of the loop.
+    names: Vec<&'static str>,
     /// The choice "city or unit?".
     gate: CityPickGate,
     main: MainWindow,
@@ -226,6 +230,7 @@ impl Window {
             checked: 0,
             errors: Vec::new(),
             told: Vec::new(),
+            names: Vec::new(),
             gate: CityPickGate::default(),
             main: MainWindow::Refuses,
             desk,
@@ -266,6 +271,7 @@ impl Window {
     /// Like `thread_main` after a command and after `tick_frame`.
     fn send_to_main(&mut self) {
         for event in test_to_main(&mut self.world, &self.gate) {
+            self.names.push(event.name());
             if let MainEvent::BattlePanels(panels) = event {
                 // Panels lie only over an open battle.
                 assert!(panels.is_none() || test_battle(&mut self.world).is_open());
@@ -372,6 +378,14 @@ impl Window {
             &mut |e| errors.push(e),
         );
         self.send_to_main();
+        let arrived = std::cell::RefCell::new(None);
+        send_arrived(&mut self.world, &|event| {
+            arrived.replace(Some(event));
+            true
+        });
+        let arrived = arrived.into_inner();
+        self.names.extend(arrived.as_ref().map(MainEvent::name));
+        self.told.extend(arrived);
         let plan = self.state.plan();
         if let FramePlan::Reload { generation } = plan {
             let (world, rig) = (&mut self.world, &mut self.rig);
@@ -2978,6 +2992,80 @@ fn inputs_of_the_page_end_with_the_fight() {
     w.frame(16.7);
     assert_eq!(w.boards.last(), Some(&None));
     assert_eq!(w.inbox.panels().take(), Vec::<PanelInput>::new());
+}
+
+// ---- The minimap of a battle and a march on the map (D2-52B with D2-25) ----
+
+/// A storm that opens over a unit on its way: `main` hears of the state and
+/// never of an arrival, so no other army is selected under the battle, and the
+/// page with the minimap gets what it gets without the march. Without a storm
+/// the same march is told once, after its state.
+#[test]
+fn a_storm_over_a_march_keeps_the_minimap_and_tells_no_arrival() {
+    const SCOUT: u64 = 7900;
+    let play = |march: bool, storm: bool| {
+        // Without an own city the click would found one.
+        let mut st = catapult().state().clone();
+        let mut home = st.cities[0].clone();
+        home.id = CityId::new(901);
+        home.owner_id = PlayerId::new(HUMAN);
+        home.position = PositionDto::new(7, 1);
+        st.cities.push(home);
+        let mut scout = st.units[0].clone();
+        scout.id = UnitId::new(SCOUT);
+        scout.position = PositionDto::new(8, 3);
+        scout.movement = 4u8.into();
+        scout.movement_max = 4u8.into();
+        st.units.push(scout);
+        let economy = st.economy.units[&ANCHOR].clone();
+        st.economy.units.insert(SCOUT, economy);
+        st.selected_unit_id = Some(SCOUT);
+        let mut w = Window::new(PlayableGame::from_state(st));
+        w.frame(16.7);
+        if march {
+            let (q, r, dist) = (7, 3, Some(9.0));
+            w.rig.apply(&WindowInput::FocusHex { q, r, dist });
+            for kind in ["mouseDown", "mouseRelease"] {
+                w.input(json!({ "kind": kind, "button": 0, "x": 240, "y": 150 }));
+            }
+        }
+        for _ in 0..2 {
+            w.frame(16.7);
+        }
+        assert_eq!(test_move_anim(&w.world).is_some(), march, "a glide");
+        assert_eq!(w.told.len(), usize::from(march), "only the press");
+        w.told.clear();
+        w.names.clear();
+        if storm {
+            w.ui(START);
+            w.frame(16.7);
+            assert!(w.open());
+            let told: &[_] = if march {
+                &[PANELS_EVENT, STATE_EVENT]
+            } else {
+                &[PANELS_EVENT]
+            };
+            assert_eq!(w.names, told, "the first frame of the battle");
+            w.play_out();
+        }
+        for _ in 0..60 {
+            w.frame(16.7);
+        }
+        assert_eq!(w.errors, Vec::<String>::new());
+        w
+    };
+
+    let marched = play(true, false);
+    assert_eq!(marched.names, [STATE_EVENT, ARRIVED_EVENT]);
+    let arrived = serde_json::to_value(&marched.told[1]).expect("event");
+    assert_eq!(arrived["unitId"], SCOUT);
+
+    let (alone, over) = (play(false, true), play(true, true));
+    // The end of the way and the result of the battle.
+    over.assert_told(2);
+    alone.assert_told(1);
+    assert!(alone.boards.len() > 5, "the minimap has not moved");
+    assert!(alone.boards == over.boards, "another minimap over a march");
 }
 
 // ---- The minimap of a battle and the interface state of the map (D2-52B with D2-56) ----
