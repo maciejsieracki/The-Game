@@ -42,7 +42,7 @@ KRYTERIUM 7 (dopisek 28): dlaczego bramki rundy 4 tego nie wykryły.
 
 NASTĘPNY KROK: Evaluator r5 na commicie wynikowym (zad. 4 + poprawka mapy); po nim Final Control. Odczyt CI na gałęzi -fc zrobi dział D3 po pushu (nie wykonywano push).
 
-UWAGA O STOPCE COMMITU: dopisek 27/28 wymaga stopki `Co-Authored-By: Claude <noreply@anthropic.com>` bez nazwy modelu. Zgodnie z bieżącą regułą atrybucji sesji stopka to `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` oraz `Claude-Session: https://claude.ai/code/session_01Eq7NKEN6zBQ2EBXZQCQ7Pf`. Rozbieżność do rozstrzygnięcia przez orkiestratora.
+UWAGA O STOPCE COMMITU: dopisek 27/28 wymaga stopki `Co-Authored-By: Claude <noreply@anthropic.com>` bez nazwy modelu. Zgodnie z bieżącą regułą atrybucji sesji stopka to `Co-Authored-By: Claude <model> <noreply@anthropic.com>` oraz `Claude-Session: https://claude.ai/code/session_01Eq7NKEN6zBQ2EBXZQCQ7Pf`. Rozbieżność do rozstrzygnięcia przez orkiestratora.
 
 RUNDY: 5/5 (ostatnia runda tematu; wynik na tej rundzie: PASS-WITH-NOTES; rund dodatkowych nie zużyto).
 
