@@ -13,3 +13,5 @@ Sposób pracy i kryteria jak w R-WEB-GRAFIKA-BRAZ-20261230-G1: najpierw bardzo s
 Allowlista: pliki modeli tych jednostek i ich routing w gra/src/render, nowe pliki gra/src/render/braz-*.ts, testy modeli w gra/tools, katalog runu. Zakaz npm run build/dev w gra/, zakaz git add -A. Bez deployu i merge: ocenę robi właściciel.
 
 Model: Sonnet, effort high, wszystkie role.
+
+BŁĄD DO NAPRAWY (zgłoszony przez właściciela 2026-12-30): rydwan mykeński na polu bitwy zawsze stoi końmi odwrotnie do wroga, jakby uciekał. Ustal przyczynę (orientacja modelu a kierunek w widoku bitwy), popraw i pokaż zrzut z bitwy po obu stronach. Sprawdź tak samo wszystkie pozostałe rydwany i jednostki konne; wynik w raporcie. Do allowlisty dochodzi minimalnie kod orientacji w widoku bitwy, jeśli tam leży przyczyna.
