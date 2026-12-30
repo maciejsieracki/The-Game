@@ -18,8 +18,8 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 use civ_renderer::battle::siege_wall::{
-    attach_row_breach_panels, build_siege_wall, build_siege_wall_web_id, geo_parameters, SiegeWall,
-    SiegeWallOpts, WallStyle,
+    attach_row_breach_panels, build_siege_wall, build_siege_wall_style, build_siege_wall_web_id,
+    geo_parameters, SiegeWall, SiegeWallOpts, WallKind, WallStyle, BRICK_RED, WALL_STYLES,
 };
 use civ_renderer::core::bronze::{BronzeCiv, BRONZE_CIVS};
 use civ_renderer::geom::Vec3;
@@ -805,4 +805,38 @@ fn siege_wall_game_rows_quirk() {
     let seg2 = u.wall_seg(2.0).expect("segment 2");
     assert_eq!(u.row_wall(79.0), Some(&[seg2][..]));
     assert_eq!(u.row_wall_meshes.as_ref().map(Vec::len), Some(153));
+}
+
+/// `brickRed` (web pin `07d2fbd72`, `siegeWall.ts:1218-1224`): the same meshes,
+/// every material 0x8b3a2a; the palisade returns before it (`:1202`). The web
+/// side of this is checked by the `battle_siege` scene of `web_compare`.
+#[test]
+fn brick_red_recolours_every_mesh_of_a_wall_but_not_a_palisade() {
+    let opts = SiegeWallOpts::battle(12.0, 1.0);
+    let colors = |w: &SiegeWall| -> Vec<u32> {
+        let nodes = w.scene.meshes();
+        nodes
+            .iter()
+            .map(|&n| {
+                w.scene
+                    .material_of(n)
+                    .expect("material")
+                    .color
+                    .expect("colour")
+                    .to_hex()
+            })
+            .collect()
+    };
+    for style in WALL_STYLES {
+        let stone = build_siege_wall_style(style, &opts);
+        let brick = build_siege_wall_style(style, &opts.with_brick_red(true));
+        assert_eq!(brick.scene.nodes, stone.scene.nodes, "{style:?}");
+        assert!(colors(&brick).iter().all(|&c| c == BRICK_RED), "{style:?}");
+        assert!(colors(&stone).iter().any(|&c| c != BRICK_RED), "{style:?}");
+    }
+    let palisade = opts.with_kind(Some(WallKind::Palisada));
+    assert_eq!(
+        build_siege_wall_style(WallStyle::Rzym, &palisade.with_brick_red(true)),
+        build_siege_wall_style(WallStyle::Rzym, &palisade)
+    );
 }

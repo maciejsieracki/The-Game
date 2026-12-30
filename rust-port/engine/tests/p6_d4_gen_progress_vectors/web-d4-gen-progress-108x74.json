@@ -1,0 +1,4127 @@
+{
+ "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+ "size": "Mały",
+ "cases": [
+  {
+   "typ": "pangea",
+   "seed": 17,
+   "width": 108,
+   "height": 74,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "medium"
+    },
+    "mapSizeMenuLabel": "Mały",
+    "landFraction": 0.6,
+    "difficulty": "normal",
+    "civTypesCount": 6,
+    "cityStatesCount": 6,
+    "villageRewardsEnabled": true
+   },
+   "full": "4f42fb2645d0b1f6",
+   "randCalls": 179812,
+   "progress": [
+    {
+     "key": "prep",
+     "pct": 0,
+     "phaseNum": 1,
+     "phaseTotal": 10
+    },
+    {
+     "key": "prep",
+     "pct": 10,
+     "phaseNum": 1,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 10,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 11,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 11,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 11,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 12,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 12,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 13,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 13,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 13,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 14,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 14,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 15,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 15,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 15,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 16,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 16,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 17,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 17,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 17,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 18,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 18,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 19,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 19,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 19,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 20,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 20,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 20,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "landSea",
+     "pct": 21,
+     "phaseNum": 3,
+     "phaseTotal": 10
+    },
+    {
+     "key": "landSea",
+     "pct": 26,
+     "phaseNum": 3,
+     "phaseTotal": 10
+    },
+    {
+     "key": "landSea",
+     "pct": 30,
+     "phaseNum": 3,
+     "phaseTotal": 10
+    },
+    {
+     "key": "relief",
+     "pct": 31,
+     "phaseNum": 4,
+     "phaseTotal": 10
+    },
+    {
+     "key": "relief",
+     "pct": 38,
+     "phaseNum": 4,
+     "phaseTotal": 10
+    },
+    {
+     "key": "relief",
+     "pct": 40,
+     "phaseNum": 4,
+     "phaseTotal": 10
+    },
+    {
+     "key": "coast",
+     "pct": 42,
+     "phaseNum": 5,
+     "phaseTotal": 10
+    },
+    {
+     "key": "coast",
+     "pct": 50,
+     "phaseNum": 5,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 56,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 56,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 56,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 56,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 56,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 56,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 60,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 60,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 60,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 68,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 69,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 70,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "forest",
+     "pct": 71,
+     "phaseNum": 8,
+     "phaseTotal": 10
+    },
+    {
+     "key": "forest",
+     "pct": 80,
+     "phaseNum": 8,
+     "phaseTotal": 10
+    },
+    {
+     "key": "deposits",
+     "pct": 82,
+     "phaseNum": 9,
+     "phaseTotal": 10
+    },
+    {
+     "key": "deposits",
+     "pct": 90,
+     "phaseNum": 9,
+     "phaseTotal": 10
+    },
+    {
+     "key": "starts",
+     "pct": 91,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    },
+    {
+     "key": "starts",
+     "pct": 97,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    },
+    {
+     "key": "starts",
+     "pct": 100,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    },
+    {
+     "key": "done",
+     "pct": 100,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    }
+   ]
+  },
+  {
+   "typ": "wyspy",
+   "seed": 4711,
+   "width": 108,
+   "height": 74,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "medium"
+    },
+    "mapSizeMenuLabel": "Mały",
+    "landFraction": 0.5,
+    "difficulty": "normal",
+    "civTypesCount": 6,
+    "cityStatesCount": 6,
+    "villageRewardsEnabled": true
+   },
+   "full": "0b86e84506d745f3",
+   "randCalls": 242804,
+   "progress": [
+    {
+     "key": "prep",
+     "pct": 0,
+     "phaseNum": 1,
+     "phaseTotal": 10
+    },
+    {
+     "key": "prep",
+     "pct": 10,
+     "phaseNum": 1,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 10,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 11,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 11,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 11,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 12,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 12,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 13,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 13,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 13,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 14,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 14,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 15,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 15,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 15,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 16,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 16,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 17,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 17,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 17,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 18,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 18,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 19,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 19,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 19,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 20,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 20,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 20,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "landSea",
+     "pct": 21,
+     "phaseNum": 3,
+     "phaseTotal": 10
+    },
+    {
+     "key": "landSea",
+     "pct": 26,
+     "phaseNum": 3,
+     "phaseTotal": 10
+    },
+    {
+     "key": "landSea",
+     "pct": 30,
+     "phaseNum": 3,
+     "phaseTotal": 10
+    },
+    {
+     "key": "relief",
+     "pct": 31,
+     "phaseNum": 4,
+     "phaseTotal": 10
+    },
+    {
+     "key": "relief",
+     "pct": 38,
+     "phaseNum": 4,
+     "phaseTotal": 10
+    },
+    {
+     "key": "relief",
+     "pct": 40,
+     "phaseNum": 4,
+     "phaseTotal": 10
+    },
+    {
+     "key": "coast",
+     "pct": 42,
+     "phaseNum": 5,
+     "phaseTotal": 10
+    },
+    {
+     "key": "coast",
+     "pct": 50,
+     "phaseNum": 5,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 60,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 60,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 60,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 64,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 64,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 64,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 64,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 64,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 64,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 64,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 64,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 68,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 69,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 70,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "forest",
+     "pct": 71,
+     "phaseNum": 8,
+     "phaseTotal": 10
+    },
+    {
+     "key": "forest",
+     "pct": 80,
+     "phaseNum": 8,
+     "phaseTotal": 10
+    },
+    {
+     "key": "deposits",
+     "pct": 82,
+     "phaseNum": 9,
+     "phaseTotal": 10
+    },
+    {
+     "key": "deposits",
+     "pct": 90,
+     "phaseNum": 9,
+     "phaseTotal": 10
+    },
+    {
+     "key": "starts",
+     "pct": 91,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    },
+    {
+     "key": "starts",
+     "pct": 97,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    },
+    {
+     "key": "starts",
+     "pct": 100,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    },
+    {
+     "key": "done",
+     "pct": 100,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    }
+   ]
+  },
+  {
+   "typ": "ziemia",
+   "seed": 86420,
+   "width": 108,
+   "height": 74,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "medium"
+    },
+    "mapSizeMenuLabel": "Mały",
+    "landFraction": 0.2,
+    "difficulty": "normal",
+    "civTypesCount": 6,
+    "cityStatesCount": 6,
+    "villageRewardsEnabled": true
+   },
+   "full": "dfd18b497885a280",
+   "randCalls": 100788,
+   "progress": [
+    {
+     "key": "prep",
+     "pct": 0,
+     "phaseNum": 1,
+     "phaseTotal": 10
+    },
+    {
+     "key": "prep",
+     "pct": 10,
+     "phaseNum": 1,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 10,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 11,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 11,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 11,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 12,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 12,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 13,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 13,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 13,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 14,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 14,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 15,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 15,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 15,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 16,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 16,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 17,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 17,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 17,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 18,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 18,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 19,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 19,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 19,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 20,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 20,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 20,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "landSea",
+     "pct": 21,
+     "phaseNum": 3,
+     "phaseTotal": 10
+    },
+    {
+     "key": "landSea",
+     "pct": 26,
+     "phaseNum": 3,
+     "phaseTotal": 10
+    },
+    {
+     "key": "landSea",
+     "pct": 30,
+     "phaseNum": 3,
+     "phaseTotal": 10
+    },
+    {
+     "key": "relief",
+     "pct": 31,
+     "phaseNum": 4,
+     "phaseTotal": 10
+    },
+    {
+     "key": "relief",
+     "pct": 38,
+     "phaseNum": 4,
+     "phaseTotal": 10
+    },
+    {
+     "key": "relief",
+     "pct": 40,
+     "phaseNum": 4,
+     "phaseTotal": 10
+    },
+    {
+     "key": "coast",
+     "pct": 42,
+     "phaseNum": 5,
+     "phaseTotal": 10
+    },
+    {
+     "key": "coast",
+     "pct": 50,
+     "phaseNum": 5,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 60,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 60,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 60,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 64,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 64,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 68,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 69,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 70,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "forest",
+     "pct": 71,
+     "phaseNum": 8,
+     "phaseTotal": 10
+    },
+    {
+     "key": "forest",
+     "pct": 80,
+     "phaseNum": 8,
+     "phaseTotal": 10
+    },
+    {
+     "key": "deposits",
+     "pct": 82,
+     "phaseNum": 9,
+     "phaseTotal": 10
+    },
+    {
+     "key": "deposits",
+     "pct": 90,
+     "phaseNum": 9,
+     "phaseTotal": 10
+    },
+    {
+     "key": "starts",
+     "pct": 91,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    },
+    {
+     "key": "starts",
+     "pct": 97,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    },
+    {
+     "key": "starts",
+     "pct": 100,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    },
+    {
+     "key": "done",
+     "pct": 100,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    }
+   ]
+  },
+  {
+   "typ": "kontynenty",
+   "seed": 314159,
+   "width": 108,
+   "height": 74,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "medium"
+    },
+    "mapSizeMenuLabel": "Mały",
+    "landFraction": 0.3,
+    "difficulty": "normal",
+    "civTypesCount": 6,
+    "cityStatesCount": 6,
+    "villageRewardsEnabled": true
+   },
+   "full": "e7d2729adcb7ec48",
+   "randCalls": 160382,
+   "progress": [
+    {
+     "key": "prep",
+     "pct": 0,
+     "phaseNum": 1,
+     "phaseTotal": 10
+    },
+    {
+     "key": "prep",
+     "pct": 10,
+     "phaseNum": 1,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 10,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 11,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 11,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 11,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 12,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 12,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 13,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 13,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 13,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 14,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 14,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 15,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 15,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 15,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 16,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 16,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 17,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 17,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 17,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 18,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 18,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 19,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 19,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 19,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 20,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 20,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 20,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "landSea",
+     "pct": 21,
+     "phaseNum": 3,
+     "phaseTotal": 10
+    },
+    {
+     "key": "landSea",
+     "pct": 26,
+     "phaseNum": 3,
+     "phaseTotal": 10
+    },
+    {
+     "key": "landSea",
+     "pct": 30,
+     "phaseNum": 3,
+     "phaseTotal": 10
+    },
+    {
+     "key": "relief",
+     "pct": 31,
+     "phaseNum": 4,
+     "phaseTotal": 10
+    },
+    {
+     "key": "relief",
+     "pct": 38,
+     "phaseNum": 4,
+     "phaseTotal": 10
+    },
+    {
+     "key": "relief",
+     "pct": 40,
+     "phaseNum": 4,
+     "phaseTotal": 10
+    },
+    {
+     "key": "coast",
+     "pct": 42,
+     "phaseNum": 5,
+     "phaseTotal": 10
+    },
+    {
+     "key": "coast",
+     "pct": 50,
+     "phaseNum": 5,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 60,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 60,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 60,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 61,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 64,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 64,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 64,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 68,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 69,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 70,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "forest",
+     "pct": 71,
+     "phaseNum": 8,
+     "phaseTotal": 10
+    },
+    {
+     "key": "forest",
+     "pct": 80,
+     "phaseNum": 8,
+     "phaseTotal": 10
+    },
+    {
+     "key": "deposits",
+     "pct": 82,
+     "phaseNum": 9,
+     "phaseTotal": 10
+    },
+    {
+     "key": "deposits",
+     "pct": 90,
+     "phaseNum": 9,
+     "phaseTotal": 10
+    },
+    {
+     "key": "starts",
+     "pct": 91,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    },
+    {
+     "key": "starts",
+     "pct": 97,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    },
+    {
+     "key": "starts",
+     "pct": 100,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    },
+    {
+     "key": "done",
+     "pct": 100,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    }
+   ]
+  },
+  {
+   "typ": "pangea",
+   "seed": 765432,
+   "width": 108,
+   "height": 74,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "medium"
+    },
+    "mapSizeMenuLabel": "Mały",
+    "landFraction": 0.6,
+    "difficulty": "normal",
+    "civTypesCount": 6,
+    "cityStatesCount": 6,
+    "villageRewardsEnabled": true
+   },
+   "full": "88a2950f65143704",
+   "randCalls": 162168,
+   "progress": [
+    {
+     "key": "prep",
+     "pct": 0,
+     "phaseNum": 1,
+     "phaseTotal": 10
+    },
+    {
+     "key": "prep",
+     "pct": 10,
+     "phaseNum": 1,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 10,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 11,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 11,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 11,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 12,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 12,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 13,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 13,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 13,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 14,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 14,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 15,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 15,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 15,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 16,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 16,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 17,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 17,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 17,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 18,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 18,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 19,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 19,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 19,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 20,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 20,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "terrain",
+     "pct": 20,
+     "phaseNum": 2,
+     "phaseTotal": 10
+    },
+    {
+     "key": "landSea",
+     "pct": 21,
+     "phaseNum": 3,
+     "phaseTotal": 10
+    },
+    {
+     "key": "landSea",
+     "pct": 26,
+     "phaseNum": 3,
+     "phaseTotal": 10
+    },
+    {
+     "key": "landSea",
+     "pct": 30,
+     "phaseNum": 3,
+     "phaseTotal": 10
+    },
+    {
+     "key": "relief",
+     "pct": 31,
+     "phaseNum": 4,
+     "phaseTotal": 10
+    },
+    {
+     "key": "relief",
+     "pct": 38,
+     "phaseNum": 4,
+     "phaseTotal": 10
+    },
+    {
+     "key": "relief",
+     "pct": 40,
+     "phaseNum": 4,
+     "phaseTotal": 10
+    },
+    {
+     "key": "coast",
+     "pct": 42,
+     "phaseNum": 5,
+     "phaseTotal": 10
+    },
+    {
+     "key": "coast",
+     "pct": 50,
+     "phaseNum": 5,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 50,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 51,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 52,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 55,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 56,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 56,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 56,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 56,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 56,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 56,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 56,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 56,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 53,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 54,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 60,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversMain",
+     "pct": 60,
+     "phaseNum": 6,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 60,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 62,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 63,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 68,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 69,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "riversFill",
+     "pct": 70,
+     "phaseNum": 7,
+     "phaseTotal": 10
+    },
+    {
+     "key": "forest",
+     "pct": 71,
+     "phaseNum": 8,
+     "phaseTotal": 10
+    },
+    {
+     "key": "forest",
+     "pct": 80,
+     "phaseNum": 8,
+     "phaseTotal": 10
+    },
+    {
+     "key": "deposits",
+     "pct": 82,
+     "phaseNum": 9,
+     "phaseTotal": 10
+    },
+    {
+     "key": "deposits",
+     "pct": 90,
+     "phaseNum": 9,
+     "phaseTotal": 10
+    },
+    {
+     "key": "starts",
+     "pct": 91,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    },
+    {
+     "key": "starts",
+     "pct": 97,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    },
+    {
+     "key": "starts",
+     "pct": 100,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    },
+    {
+     "key": "done",
+     "pct": 100,
+     "phaseNum": 10,
+     "phaseTotal": 10
+    }
+   ]
+  }
+ ]
+}
