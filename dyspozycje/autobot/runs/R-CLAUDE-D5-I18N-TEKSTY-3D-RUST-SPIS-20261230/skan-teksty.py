@@ -9,6 +9,8 @@ Wyjście: TSV  plik<TAB>linia<TAB>literał
 
 Wykluczenia (każde z uzasadnieniem):
 - komentarze `//`, `///`, `//!`: nie są wyświetlane graczowi;
+- linie atrybutów `#[...]` (runda 3): `#[serde(rename = "...")]` to nazwy pól danych, nie tekst gry;
+  zebrane w SPIS §Wykluczone atrybuty (50 linii w engine/src, 0 w renderer/src i client/src);
 - katalogi `tests`/`test` oraz wszystko od `#[cfg(test)]` w pliku: testy, nie runtime;
 - linie makr logujących (eprintln!, println!, eprint!, print!, log::, tracing::,
   debug!/info!/warn!/error!/trace!) oraz linie ich wieloliniowych wywołań: trafiają do
@@ -67,6 +69,10 @@ for dp, dn, fn in os.walk(root):
             if test_start is not None and i + 1 >= test_start:
                 break
             if s.startswith('//'):
+                continue
+            if s.startswith('#['):
+                # atrybuty (np. #[serde(rename = "...")]): literał to nazwa pola danych
+                # (klucz JSON/serde), nie tekst wyświetlany graczowi; zebrane w SPIS §Wykluczone atrybuty
                 continue
             is_log = bool(LOG_RE.search(l)) or log_depth > 0
             if LOG_RE.search(l):
