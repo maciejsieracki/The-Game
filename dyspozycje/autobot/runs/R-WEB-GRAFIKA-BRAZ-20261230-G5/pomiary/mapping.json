@@ -1,0 +1,80 @@
+[
+ {
+  "name": "Wojownik z khopesh",
+  "cat": "miecznik",
+  "zmieniony": true,
+  "model": "khopesh"
+ },
+ {
+  "name": "Khopesh Warrior",
+  "cat": "miecznik",
+  "zmieniony": true,
+  "model": "khopesh"
+ },
+ {
+  "name": "Medżaj (Gwardia Faraona)",
+  "cat": "super",
+  "zmieniony": true,
+  "model": "medzaj"
+ },
+ {
+  "name": "Medjay (Pharaoh's Guard)",
+  "cat": "super",
+  "zmieniony": true,
+  "model": "medzaj"
+ },
+ {
+  "name": "Wojownik mykeński",
+  "cat": "miecznik",
+  "zmieniony": true,
+  "model": "mykenski"
+ },
+ {
+  "name": "Mycenaean Warrior",
+  "cat": "miecznik",
+  "zmieniony": true,
+  "model": "mykenski"
+ },
+ {
+  "name": "Wojownik Sherden",
+  "cat": "miecznik",
+  "zmieniony": true,
+  "model": "sherden"
+ },
+ {
+  "name": "Sherden Warrior",
+  "cat": "miecznik",
+  "zmieniony": true,
+  "model": "sherden"
+ },
+ {
+  "name": "Wojownik tyrreński",
+  "cat": "topor",
+  "zmieniony": true,
+  "model": "tyrrenski"
+ },
+ {
+  "name": "Tyrrhenian Warrior",
+  "cat": "topor",
+  "zmieniony": true,
+  "model": "tyrrenski"
+ },
+ {
+  "name": "Wojownik szekelesz",
+  "cat": "wlocznik",
+  "zmieniony": true,
+  "model": "szekelesz"
+ },
+ {
+  "name": "Shekelesh Warrior",
+  "cat": "wlocznik",
+  "zmieniony": true,
+  "model": "szekelesz"
+ },
+ {
+  "name": "Iron Khopesh Warrior",
+  "cat": "miecznik",
+  "zmieniony": true,
+  "model": "khopesh"
+ }
+]

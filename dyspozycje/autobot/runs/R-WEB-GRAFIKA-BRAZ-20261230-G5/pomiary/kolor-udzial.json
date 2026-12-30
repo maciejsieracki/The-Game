@@ -1,0 +1,86 @@
+[
+ {
+  "ver": "przed",
+  "key": "mykenski",
+  "przod": 4,
+  "gra52": 4.2,
+  "tyl": 0
+ },
+ {
+  "ver": "przed",
+  "key": "sherden",
+  "przod": 29,
+  "gra52": 19.6,
+  "tyl": 6.8
+ },
+ {
+  "ver": "przed",
+  "key": "khopesh",
+  "przod": 20.7,
+  "gra52": 15.8,
+  "tyl": 4.9
+ },
+ {
+  "ver": "przed",
+  "key": "medzaj",
+  "przod": 9.9,
+  "gra52": 10.7,
+  "tyl": 3.1
+ },
+ {
+  "ver": "przed",
+  "key": "tyrrenski",
+  "przod": 2.6,
+  "gra52": 6.1,
+  "tyl": 25.1
+ },
+ {
+  "ver": "przed",
+  "key": "szekelesz",
+  "przod": 22.5,
+  "gra52": 14.6,
+  "tyl": 6.5
+ },
+ {
+  "ver": "po",
+  "key": "mykenski",
+  "przod": 13.1,
+  "gra52": 12.4,
+  "tyl": 11.3
+ },
+ {
+  "ver": "po",
+  "key": "sherden",
+  "przod": 15.5,
+  "gra52": 11.6,
+  "tyl": 2.4
+ },
+ {
+  "ver": "po",
+  "key": "khopesh",
+  "przod": 11.7,
+  "gra52": 9,
+  "tyl": 4.4
+ },
+ {
+  "ver": "po",
+  "key": "medzaj",
+  "przod": 7.7,
+  "gra52": 6.7,
+  "tyl": 7
+ },
+ {
+  "ver": "po",
+  "key": "tyrrenski",
+  "przod": 10.9,
+  "gra52": 7.9,
+  "tyl": 19.6
+ },
+ {
+  "ver": "po",
+  "key": "szekelesz",
+  "przod": 17.1,
+  "gra52": 16.3,
+  "tyl": 10.6
+ }
+]

@@ -145,14 +145,11 @@ import {
   buildAkkadianArcher as newBuildAkkadianArcher,
   buildAssyrianArcher,
 } from './jednostki-p3-dystans';
-import {
-  buildSherden as newBuildSherden,
-  buildTyrrhenian as newBuildTyrrhenian,
-  buildShekelesh as newBuildShekelesh,
-  buildMycenaeanWarrior as newBuildMycenaeanWarrior,
-  buildShangHalberdier as newBuildShangHalberdier,
-  buildKhopeshWarrior as newBuildKhopeshWarrior,
-} from './jednostki-p4-melee';
+import { buildShangHalberdier as newBuildShangHalberdier } from './jednostki-p4-melee';
+// R-WEB-GRAFIKA-BRAZ-20261230-G5: jednostki cywilizacji epoki brązu w stylu avatara Roblox.
+import { buildMykenskiBrazG5 } from './braz-g5-mykenski';
+import { buildSherdenBrazG5, buildTyrrenskiBrazG5, buildSzekeleszBrazG5 } from './braz-g5-ludy-morza';
+import { buildKhopeshBrazG5, buildMedzajBrazG5 } from './braz-g5-egipt';
 import {
   buildImpi as newBuildImpi,
   buildSumerianSpearman as newBuildSumerianSpearman,
@@ -1923,216 +1920,12 @@ function buildHierosLochos(ownerColor_: number): THREE.Group {
 
 // --- Egipt: MEDŻAJ (Gwardia Faraona / Medjay) -------------------------------
 /**
- * Egipski elitarny gwardzista Medżaj — ochrona faraona.
- * RÓŻNI SIĘ od sumeryjskiej Gwardii Królewskiej (buildSumerianRoyalGuard) sposobem złożenia:
- *   - BRAK bannera standardowego (jednostka bojowa, nie dowódca)
- *   - Skóra LAMPARTA lub pasy nemes-like (pasiaste nakrycie głowy)
- *   - KHOPESH (sierpowaty miecz) w prawej ręce
- *   - OWALNA TARCZA hide (fig-8 / owalna skóra)
- *   - Szeroki złoty kołnierz USEKH (ownerColor)
- *   - Kilt lniany z brązowymi akcentami
- * ownerColor widoczny na kołnierzu usekh i detalu nemes.
+ * Egipski elitarny gwardzista Medżaj — ochrona faraona. units.json: rola dystansowa
+ * („Podstawowa broń to łuk”), więc model to łucznik z włócznią, pałką i sztyletem.
  */
 function buildMedjay(ownerColor_: number): THREE.Group {
-  const { group, mats } = buildBaseAvatar(COLOR_SKIN, COLOR_LINEN, ownerColor_);
-  const mat = makeMatFactory(mats);
-  const perGeo: THREE.BufferGeometry[] = [];
-
-  const mLinen  = mat(COLOR_LINEN,     0.05, 0.84);
-  const mGold   = mat(COLOR_GOLD_BR,   0.55, 0.34);
-  const mBlue   = mat(COLOR_WOAD,      0.10, 0.68);   // nemes niebieskie pasy
-  const mBronze = mat(COLOR_BRONZE,    0.42, 0.44);
-  const mBronzL = mat(COLOR_BRONZE_LT, 0.52, 0.36);
-  const mHide   = mat(COLOR_HIDE_RED,  0.06, 0.84);   // tarcza skórzana
-  const mOwner  = mat(ownerColor_,     0.14, 0.64);   // ownerColor (kołnierz + nemes pasy)
-  const mWood   = mat(COLOR_WOOD,      0.05, 0.85);
-  const mLeath  = mat(COLOR_LEATHER,   0.06, 0.82);
-  const mLeoprd = mat(0x3a2808,        0.05, 0.88);   // ciemna skóra lamparta (kilt)
-
-  // --- KILT LNIANY z akcentami ---
-  const gKilt = new THREE.BoxGeometry(AV_TORSO_W * 1.12, 0.120 * HEX_R, AV_TORSO_D * 1.08);
-  perGeo.push(gKilt);
-  const mKiltM = new THREE.Mesh(gKilt, mLinen);
-  mKiltM.position.set(0, AV_Y_TORSO_BOT - 0.022 * HEX_R, 0);
-  group.add(mKiltM);
-  // Diagonalne cętki lamparta na kilcie (3 małe ciemne plamy)
-  const leopardSpots: [number, number][] = [[-0.04, -0.01], [0.00, -0.04], [0.04, -0.02]];
-  for (const [ldx, ldy] of leopardSpots) {
-    const gSpot = new THREE.BoxGeometry(0.022 * HEX_R, 0.018 * HEX_R, 0.013 * HEX_R);
-    perGeo.push(gSpot);
-    const mSpot = new THREE.Mesh(gSpot, mLeoprd);
-    mSpot.position.set(ldx * HEX_R, AV_Y_TORSO_BOT + ldy * HEX_R - 0.018 * HEX_R, AV_TORSO_D * 0.5 + 0.008 * HEX_R);
-    group.add(mSpot);
-  }
-  // Złoty pas lędźwiowy
-  addBelt(group, mGold, 0.018);
-
-  // --- SZEROKI KOŁNIERZ USEKH (ownerColor — dominujący akcent) ---
-  const gCollW = new THREE.BoxGeometry(AV_TORSO_W * 1.06, 0.048 * HEX_R, AV_TORSO_D * 1.04);
-  perGeo.push(gCollW);
-  const mCollW = new THREE.Mesh(gCollW, mOwner);
-  mCollW.position.set(0, AV_Y_TORSO_TOP - 0.018 * HEX_R, 0.003 * HEX_R);
-  group.add(mCollW);
-  // Złoty obrzeże kołnierza
-  const gCollEdge = new THREE.BoxGeometry(AV_TORSO_W * 1.10, 0.012 * HEX_R, AV_TORSO_D * 1.08);
-  perGeo.push(gCollEdge);
-  const mCollE = new THREE.Mesh(gCollEdge, mGold);
-  mCollE.position.set(0, AV_Y_TORSO_TOP - 0.042 * HEX_R, 0.002 * HEX_R);
-  group.add(mCollE);
-
-  // --- NAKRYCIE GŁOWY: NEMES (chusta) — czapa na CIEMIENIU, twarz odsłonięta ---
-  // NAPRAWA 2026-08-06: poprzednia wersja stawiała bryłę 0.165³ na środku głowy
-  // (AV_HEAD_S = 0.13), więc chusta była SZERSZA i GŁĘBSZA niż głowa i zasłaniała
-  // całą twarz razem z oczami (z = AV_HEAD_S*0.5 + 0.003 = 0.068 < 0.0825 przodu
-  // chusty). Z kąta gry 52° figurka czytała się jako niebieski klocek bez głowy.
-  // Teraz chusta siada na CIEMIENIU (dół 0.535 > linia oczu 0.525), a twarz
-  // obramowują lapety opadające na ramiona — czyli tak, jak nemes wygląda.
-  const NEM_Y = AV_Y_HEAD_CTR + 0.055 * HEX_R;
-  const gNemes = new THREE.BoxGeometry(0.158 * HEX_R, 0.072 * HEX_R, 0.162 * HEX_R);
-  perGeo.push(gNemes);
-  const mNemesM = new THREE.Mesh(gNemes, mBlue);
-  mNemesM.position.set(0, NEM_Y, -0.004 * HEX_R);
-  group.add(mNemesM);
-  // Pasy nemes (ownerColor + złoto) na PRZEDNIEJ ścianie chusty — nad oczami.
-  for (let ni = 0; ni < 2; ni++) {
-    const gStripe = new THREE.BoxGeometry(0.158 * HEX_R, 0.015 * HEX_R, 0.012 * HEX_R);
-    perGeo.push(gStripe);
-    const mStripe = new THREE.Mesh(gStripe, (ni === 0) ? mOwner : mGold);
-    mStripe.position.set(0, NEM_Y + 0.018 * HEX_R - ni * 0.030 * HEX_R, 0.082 * HEX_R);
-    group.add(mStripe);
-  }
-  // Złota opaska czołowa tuż nad brwiami (oddziela chustę od twarzy).
-  const gBand = new THREE.BoxGeometry(0.150 * HEX_R, 0.016 * HEX_R, 0.020 * HEX_R);
-  perGeo.push(gBand);
-  const mBandM = new THREE.Mesh(gBand, mGold);
-  mBandM.position.set(0, AV_Y_HEAD_CTR + 0.040 * HEX_R, AV_HEAD_S * 0.5 + 0.006 * HEX_R);
-  group.add(mBandM);
-  // Lapety nemes — opadają PRZED ramionami i obramowują twarz.
-  for (const sx of [-1, 1]) {
-    const gLap = new THREE.BoxGeometry(0.040 * HEX_R, 0.130 * HEX_R, 0.026 * HEX_R);
-    perGeo.push(gLap);
-    const mLap = new THREE.Mesh(gLap, mBlue);
-    mLap.position.set(sx * (AV_HEAD_S * 0.5 + 0.019 * HEX_R), AV_Y_HEAD_CTR - 0.018 * HEX_R, 0.040 * HEX_R);
-    group.add(mLap);
-  }
-  // Tren chusty z tyłu (warkocz nemes).
-  const gQueue = new THREE.BoxGeometry(0.072 * HEX_R, 0.115 * HEX_R, 0.030 * HEX_R);
-  perGeo.push(gQueue);
-  const mQueue = new THREE.Mesh(gQueue, mBlue);
-  mQueue.position.set(0, AV_Y_HEAD_CTR - 0.010 * HEX_R, -(AV_HEAD_S * 0.5 + 0.022 * HEX_R));
-  group.add(mQueue);
-  // Złoty uraeus (kobra) na czole — nad opaską, przed chustą.
-  const gUra = new THREE.BoxGeometry(0.020 * HEX_R, 0.030 * HEX_R, 0.016 * HEX_R);
-  perGeo.push(gUra);
-  const mUra = new THREE.Mesh(gUra, mGold);
-  mUra.position.set(0, AV_Y_HEAD_CTR + 0.062 * HEX_R, AV_HEAD_S * 0.5 + 0.014 * HEX_R);
-  group.add(mUra);
-  // PIÓRO STRUSIE (znak Medżaja / pióro Maat) — jedyny element, który wynosi
-  // sylwetkę do konwencyjnych ~0.75 × HEX_R; pozostałe supery robią to
-  // pióropuszem (uThulwana, Inka) albo hełmem z kitą (Hu Ben Wei).
-  const gFeat = new THREE.BoxGeometry(0.024 * HEX_R, 0.150 * HEX_R, 0.013 * HEX_R);
-  perGeo.push(gFeat);
-  const mFeat = new THREE.Mesh(gFeat, mat(COLOR_PAINT_WHT, 0.03, 0.94));
-  mFeat.rotation.z = 0.10;
-  mFeat.position.set(0.012 * HEX_R, NEM_Y + 0.108 * HEX_R, -0.016 * HEX_R);
-  group.add(mFeat);
-  const gFeatB = new THREE.BoxGeometry(0.030 * HEX_R, 0.022 * HEX_R, 0.018 * HEX_R);
-  perGeo.push(gFeatB);
-  const mFeatB = new THREE.Mesh(gFeatB, mGold);   // złota tulejka pióra
-  mFeatB.position.set(0.006 * HEX_R, NEM_Y + 0.040 * HEX_R, -0.016 * HEX_R);
-  group.add(mFeatB);
-
-  // --- KHOPESH (sierpowaty miecz) — prawa ręka, PODNIESIONY DO CIOSU ---
-  // NAPRAWA 2026-08-06: dawniej rękojeść siedziała na x = 0.165, czyli OBOK
-  // ramienia (0.093..0.153) — miecz wisiał w powietrzu obok figurki. Teraz oś
-  // broni przechodzi przez dłoń, a klinga idzie w górę ponad bark (tak samo
-  // rozwiązuje to nowszy model p6 „khopesz w ciosie").
-  //
-  // NAPRAWA 2 (2026-08-06, D1 z recenzji Evaluatora): oś X była już dobra, ale
-  // WYSOKOŚĆ nie — KH_Y_BASE = AV_Y_TORSO_CTR + 0.035 stawiało rękojeść na
-  // y = 0.365..0.425 × HEX_R, czyli 0.0995 × HEX_R PONAD dłonią, której środek
-  // addHands() kładzie na y = 0.243 (góra 0.2655). Miecz wisiał więc w
-  // powietrzu przy przedramieniu, a nie w pięści. Ramię zostaje opuszczone
-  // (nie ruszamy zaakceptowanej sylwetki: odsłonięta twarz, czytelna tarcza,
-  // pióro strusie) — zjeżdża sama broń, tak żeby środek rękojeści wypadł na
-  // y = 0.250, czyli WEWNĄTRZ bryły dłoni (0.2205..0.2655). Klinga nadal idzie
-  // w górę, kończąc ~0.46 × HEX_R, czyli ponad barkiem (0.42) — gest ciosu
-  // pozostaje czytelny.
-  // D4 (Evaluator, 2026-08-06): po zjechaniu w dół KH_X=AV_ARM_OFFSET_X sadzał
-  // klingę NA osi samego rękawa (nieprzezroczysty box) — jelec i klinga prosta
-  // znikały w 100% wewnątrz bryły ramienia. Odsunięte na zewnątrz rękawa,
-  // wzorem reszty rodziny (Hu Ben Wei/uThulwana/Sumer stawiają broń przy
-  // krawędzi ramienia, nie na jego osi): AV_ARM_OFFSET_X + AV_ARM_W*0.5 + δ.
-  const KH_X = AV_ARM_OFFSET_X + AV_ARM_W * 0.5 + 0.014 * HEX_R;
-  // Środek dłoni z addHands() — jedno źródło prawdy, żeby broń nie mogła
-  // „odjechać" od pięści przy zmianie proporcji awatara.
-  const KH_HAND_Y = AV_Y_ARM_CTR - AV_ARM_H * 0.5 + 0.022 * HEX_R;   // 0.2430
-  const KH_Y_BASE = KH_HAND_Y - 0.043 * HEX_R;   // rękojeść (base+0.050) → 0.250
-  // Rękojeść
-  const mGrip = new THREE.Mesh(getGeoSwordGrip(), mWood);
-  mGrip.position.set(KH_X, KH_Y_BASE + 0.050 * HEX_R, 0.015 * HEX_R);
-  group.add(mGrip);
-  // Poprzeczka/guard
-  const gGuard = new THREE.BoxGeometry(0.050 * HEX_R, 0.013 * HEX_R, 0.015 * HEX_R);
-  perGeo.push(gGuard);
-  const mGuard = new THREE.Mesh(gGuard, mBronzL);
-  mGuard.position.set(KH_X, KH_Y_BASE + 0.100 * HEX_R, 0.015 * HEX_R);
-  group.add(mGuard);
-  // Prosta część klingi
-  const gShank = new THREE.BoxGeometry(0.020 * HEX_R, 0.120 * HEX_R, 0.010 * HEX_R);
-  perGeo.push(gShank);
-  const mShank = new THREE.Mesh(gShank, mBronze);
-  mShank.position.set(KH_X, KH_Y_BASE + 0.165 * HEX_R, 0.015 * HEX_R);
-  group.add(mShank);
-  // Sierpowaty hak (3 segmenty zakrzywione do przodu)
-  const hookSegs2: [number, number, number, number][] = [
-    [0.022, 0.202, -0.50, 0.062],
-    [0.050, 0.234, -1.05, 0.050],
-    [0.070, 0.234, -1.65, 0.038],
-  ];
-  for (const [dx, dy, rz, len] of hookSegs2) {
-    const gHk = new THREE.BoxGeometry(0.018 * HEX_R, len * HEX_R, 0.010 * HEX_R);
-    perGeo.push(gHk);
-    const mHk = new THREE.Mesh(gHk, mBronze);
-    mHk.rotation.z = rz;
-    mHk.position.set(KH_X + dx * HEX_R, KH_Y_BASE + dy * HEX_R, 0.015 * HEX_R);
-    group.add(mHk);
-  }
-
-  // --- OWALNA TARCZA HIDE (fig-8 / owalna skóra) — lewa ręka ---
-  // NAPRAWA 2026-08-06 — ORIENTACJA TARCZY. getGeoOvalShield() to walec o osi
-  // wzdłuż lokalnego Y. Poprzednie `rotation.z = π/2` kładło tę oś na światowy
-  // X, czyli LICO tarczy patrzyło w bok (±X). Kamera gry stoi na azymucie 0 pod
-  // 52°, więc patrzyła na tarczę DOKŁADNIE KRAWĘDZIĄ — z figurki wystawał tylko
-  // pionowy pasek grubości 0.018 i tarczy w ogóle nie było widać. Poprawne jest
-  // `rotation.x = π/2` (oś walca → światowe +Z, lico do kamery) — dokładnie tak
-  // robi nowszy pakiet modeli (jednostki-p6-super.ts, `face.rotation.x = π/2`).
-  // Przy tej rotacji skala mapuje się: X → szerokość, Z → wysokość, Y → grubość.
-  const SH_X = -(AV_ARM_OFFSET_X + AV_ARM_W * 0.5 + 0.018 * HEX_R);
-  const SH_Z = 0.046 * HEX_R;                      // przed przedramieniem
-  // Górna część fig-8 (węższa)
-  const mShTop = new THREE.Mesh(getGeoOvalShield(), mHide);
-  mShTop.rotation.x = Math.PI / 2;
-  mShTop.scale.set(0.84, 1.0, 1.03);
-  mShTop.position.set(SH_X, AV_Y_TORSO_CTR + 0.072 * HEX_R, SH_Z);
-  group.add(mShTop);
-  // Dolna część fig-8 (szersza)
-  const mShBot = new THREE.Mesh(getGeoOvalShield(), mHide);
-  mShBot.rotation.x = Math.PI / 2;
-  mShBot.scale.set(0.97, 1.0, 1.16);
-  mShBot.position.set(SH_X, AV_Y_TORSO_CTR - 0.055 * HEX_R, SH_Z);
-  group.add(mShBot);
-  // Brązowy boss pośrodku
-  const mBoss = new THREE.Mesh(getGeoShieldBoss(), mBronzL);
-  mBoss.rotation.x = Math.PI / 2;
-  mBoss.position.set(SH_X, AV_Y_TORSO_CTR + 0.010 * HEX_R, SH_Z + 0.012 * HEX_R);
-  group.add(mBoss);
-
-  addBoots(group, mLeath);
-  addHands(group, mat(COLOR_SKIN, 0.05, 0.80));
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = perGeo;
-  return group;
+  // R-WEB-GRAFIKA-BRAZ-20261230-G5: model w braz-g5-egipt.ts.
+  return buildMedzajBrazG5(ownerColor_);
 }
 
 
@@ -2413,13 +2206,12 @@ function buildEgyptianArcher(ownerColor_: number): THREE.Group {
 }
 
 /**
- * Wojownik z khopesh — curved sickle-sword (khopesh) + small round shield,
- * Egyptian white linen kilt + nemes-style headcloth (same headgear family as
- * Egyptian Archer but armed for melee).
+ * Wojownik z khopesh — sierpowaty miecz (khopesh), tarcza egipska, biały kilt,
+ * niebieska korona khepresh.
  */
 function buildKhopeshWarrior(ownerColor_: number): THREE.Group {
-  // GRAFIKA-JEDNOSTKI: deleguje do bespoke modelu (jednostki-p4-melee.ts).
-  return newBuildKhopeshWarrior(ownerColor_);
+  // R-WEB-GRAFIKA-BRAZ-20261230-G5: model w braz-g5-egipt.ts.
+  return buildKhopeshBrazG5(ownerColor_);
 }
 
 /**
@@ -3170,21 +2962,21 @@ function buildBerserker(ownerColor_: number): THREE.Group {
 // --- BRONZE SPECIALS -------------------------------------------------------
 
 /**
- * Wojownik mykeński — figure-8 / tower body shield, boar's-tusk helmet (rows of
- * pale tusk plates), a long bronze spear, bronze scale corslet.
+ * Wojownik mykeński — tarcza ósemkowa, hełm z kłów dzika, pancerz z brązu (wzór z Dendry),
+ * miecz z brązu.
  */
 function buildMycenaeanWarrior(ownerColor_: number): THREE.Group {
-  // GRAFIKA-JEDNOSTKI: deleguje do bespoke modelu (jednostki-p4-melee.ts).
-  return newBuildMycenaeanWarrior(ownerColor_);
+  // R-WEB-GRAFIKA-BRAZ-20261230-G5: model w braz-g5-mykenski.ts.
+  return buildMykenskiBrazG5(ownerColor_);
 }
 
 /**
- * Wojownik Sherden (Sea Peoples) — HORNED helmet (disc + two horns), round
- * shield, straight bronze sword, bronze cuirass.
+ * Wojownik Sherden (Sea Peoples) — hełm z rogami i dyskiem, okrągła tarcza z guzami,
+ * długi miecz z brązu, pancerz w pasy.
  */
 function buildSherden(ownerColor_: number): THREE.Group {
-  // GRAFIKA-JEDNOSTKI: deleguje do bespoke modelu (jednostki-p4-melee.ts).
-  return newBuildSherden(ownerColor_);
+  // R-WEB-GRAFIKA-BRAZ-20261230-G5: model w braz-g5-ludy-morza.ts.
+  return buildSherdenBrazG5(ownerColor_);
 }
 
 
@@ -3192,24 +2984,21 @@ function buildSherden(ownerColor_: number): THREE.Group {
 
 /**
  * Wojownik tyrreński (Ludy Morza — Tursza/Teresz, przodkowie Etrusków).
- * Okrągła brązowa tarcza, oszczep w prawej ręce, miecz u biodra,
- * CZUBATY helm z grzebieniem (pióropusz przód–tył), brązowy napierśnik,
- * tunika w kolorze właściciela na grzebieniu/tarczy.
+ * Szpiczasty hełm z grzebieniem, napierśnik-medalion, topór oburęczny,
+ * tarcza na plecach, broda.
  */
 function buildTyrrhenian(ownerColor_: number): THREE.Group {
-  // GRAFIKA-JEDNOSTKI: deleguje do bespoke modelu (jednostki-p4-melee.ts).
-  return newBuildTyrrhenian(ownerColor_);
+  // R-WEB-GRAFIKA-BRAZ-20261230-G5: model w braz-g5-ludy-morza.ts.
+  return buildTyrrenskiBrazG5(ownerColor_);
 }
 
 /**
  * Wojownik szekelesz (Ludy Morza — Szekelesz, pd. Italia).
- * OKRĄGŁA tarcza, długa WŁÓCZNIA, helm z OPASKĄ/frędzlami (wyraźnie inny
- * niż rogatczykarze Sherden — opaska + pionowe frędzie po bokach),
- * brązowe naramienniki, tunika lniana.
+ * Czapka z opaską i frędzlami, żebrowany napierśnik, włócznia, okrągła tarcza.
  */
 function buildShekelesh(ownerColor_: number): THREE.Group {
-  // GRAFIKA-JEDNOSTKI: deleguje do bespoke modelu (jednostki-p4-melee.ts).
-  return newBuildShekelesh(ownerColor_);
+  // R-WEB-GRAFIKA-BRAZ-20261230-G5: model w braz-g5-ludy-morza.ts.
+  return buildSzekeleszBrazG5(ownerColor_);
 }
 
 /**

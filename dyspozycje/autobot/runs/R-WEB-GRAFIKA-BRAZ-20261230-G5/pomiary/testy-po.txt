@@ -1,0 +1,32 @@
+tools/battle-commander-star-test.cjs EXIT=0 fails=0 17 PASS, 0 FAIL
+tools/battle-side-colors-3d-test.cjs EXIT=0 fails=0 
+tools/commander-star-emblem-test.cjs EXIT=0 fails=0 12 passed, 0 failed
+tools/et-turn-lbl-kontrast-real-render-test.cjs EXIT=0 fails=0 17 pass, 0 fail
+tools/general-hex-ring-outline-test.cjs EXIT=0 fails=0 28 PASS, 0 FAIL
+tools/hotseat-etap6e-render-noop-test.cjs EXIT=2 fails=0 
+tools/improvement-build-highlight-lifecycle-test.cjs EXIT=0 fails=0 39 passed, 0 failed
+tools/memory-static-geometry-pool-test.cjs EXIT=0 fails=0 
+tools/memory-static-material-pool-pixel-test.cjs EXIT=0 fails=0 
+tools/memory-static-model-pool-pixel-test.cjs EXIT=0 fails=0 
+tools/memory-unit-static-merge-test.cjs EXIT=0 fails=0 9 pass, 0 fail
+tools/merge-decor-no-regress-test.cjs EXIT=0 fails=0 49 pass, 0 fail
+tools/render-unit-sharpness-guard.cjs EXIT=0 fails=0 
+tools/small-part-lod-test.cjs EXIT=0 fails=0 24 pass, 0 fail
+tools/unit-context-card-test.cjs EXIT=0 fails=0 29 pass, 0 fail
+tools/unit-deferred-reveal-dim-real-render-test.cjs EXIT=0 fails=0 19 pass / 0 fail
+tools/unit-info-card-contract-test.cjs EXIT=0 fails=0 23 pass, 0 fail
+tools/unit-owner-emblem-ring-civ-color-test.cjs EXIT=0 fails=0 15 passed, 0 failed
+tools/unit-renderer-overlay-sync-test.cjs EXIT=0 fails=0 17 passed, 0 failed
+tools/wpiecie-dispatch-check.cjs EXIT=1 fails=1 
+tools/zelazo-celtowie-miecznik-rydwan-real-render-test.cjs EXIT=1 fails=1 81 pass, 1 fail
+tools/zelazo-celtowie-soldurii-gaesatae-real-render-test.cjs EXIT=1 fails=1 41 pass, 1 fail
+tools/zelazo-falanga-real-render-test.cjs EXIT=0 fails=0 50 pass, 0 fail
+tools/zelazo-germanie-real-render-test.cjs EXIT=1 fails=1 79 pass, 1 fail
+tools/zelazo-jezdziec-oszczepami-real-render-test.cjs EXIT=1 fails=2 55 pass, 2 fail
+tools/zelazo-katapulta-real-render-test.cjs EXIT=1 fails=2 20 pass, 2 fail
+tools/zelazo-konnica-asyryjska-real-render-test.cjs EXIT=1 fails=1 30 pass, 1 fail
+tools/zelazo-mezopotamia-real-render-test.cjs EXIT=0 fails=0 72 pass, 0 fail
+tools/zelazo-slowianie-zulusi-real-render-test.cjs EXIT=1 fails=1 74 pass, 1 fail
+tools/zelazo-srodziemnomorze-real-render-test.cjs EXIT=1 fails=1 82 pass, 1 fail
+tools/zelazo-super-rzym-grecja-real-render-test.cjs EXIT=0 fails=0 92 pass, 0 fail
+DONE
