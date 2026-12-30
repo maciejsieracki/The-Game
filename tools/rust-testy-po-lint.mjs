@@ -18,6 +18,14 @@
 //     test step. The job-level key sits outside `steps:` (before or after it),
 //     so it is searched in all lines of the job.
 //
+// Third rule (topic R-CLAUDE-D5-CI-GPU3D-NAJWOLNIEJSZE-20261225, round 2): a job
+// with a job-level `defaults.run.working-directory` that the checkout creates (any
+// path except `.`, `${{ github.workspace }}` and `${{ runner.temp }}`, which exist
+// before the checkout) must not have a `run:` step placed before that checkout,
+// unless the step sets its own working-directory. Such a step fails at its start
+// with "No such file or directory". actionlint does not check this. Steps after the
+// checkout with `always()` are NOT covered by this rule (see the test file).
+//
 // Usage: node tools/rust-testy-po-lint.mjs [--root <repo dir>]
 // Exit: 0 = no violation, 1 = violation, 2 = configuration or IO error
 // (for example no jobs found, which would make the guard silently green).
@@ -44,6 +52,13 @@ const TEST = /\bcargo\s+(?:\+\S+\s+)?test\b|\bunittest\b|\bmesa-vulkan-drivers\b
 const SUCCESS_OR_FAILURE = /success\(\)\s*\|\|\s*failure\(\)/;
 const OUTCOME_REF = /steps\.([A-Za-z0-9_-]+)\.outcome\s*==\s*'success'/;
 const ALWAYS = /\balways\(\)/;
+const DEFAULTS_KEY = /^ {4}defaults:\s*$/;
+const DEFAULT_WORKING_DIRECTORY = /^ {8}working-directory:\s*(.*)$/;
+const JOB_LEVEL_KEY = /^ {4}[^\s#]/;
+const RUN_KEY = /^ {8}run:/;
+const STEP_WORKING_DIRECTORY = /^ {8}working-directory:/;
+const CHECKOUT = /\bactions\/checkout@/;
+const PRE_CHECKOUT_DIRECTORIES = new Set(['.', '${{ github.workspace }}', '${{ runner.temp }}']);
 
 function unquote(value) {
   return value.trim().replace(/^(["'])(.*)\1$/, '$2');
@@ -138,6 +153,42 @@ function jobSetsContinueOnError(jobLines) {
   });
 }
 
+// The job-level default working-directory, or null. The defaults block sits at 4
+// spaces and its keys at 8 spaces; the block ends at the next job-level key.
+export function jobDefaultWorkingDirectory(jobLines) {
+  const at = jobLines.findIndex((l) => DEFAULTS_KEY.test(l));
+  if (at < 0) return null;
+  for (const line of jobLines.slice(at + 1)) {
+    if (JOB_LEVEL_KEY.test(line)) return null;
+    const m = DEFAULT_WORKING_DIRECTORY.exec(line);
+    if (m) return unquote(m[1].replace(/\s+#.*$/, ''));
+  }
+  return null;
+}
+
+// Third rule: a run step placed before the checkout must set its own
+// working-directory when the job default is a path the checkout creates.
+// steps: the step line lists of the job, in order.
+function checkWorkingDirectory(job, steps, file) {
+  const directory = jobDefaultWorkingDirectory(job.lines);
+  if (directory === null || PRE_CHECKOUT_DIRECTORIES.has(directory)) return [];
+  const checkoutAt = steps.findIndex((lines) => CHECKOUT.test(lines.join('\n')));
+  const violations = [];
+  steps.forEach((stepLines, index) => {
+    if (checkoutAt >= 0 && index >= checkoutAt) return;
+    if (!stepLines.some((l) => RUN_KEY.test(l))) return;
+    if (stepLines.some((l) => STEP_WORKING_DIRECTORY.test(l))) return;
+    const facts = stepFacts(stepLines);
+    violations.push({
+      file,
+      job: job.name,
+      step: facts.name || `step #${index + 1}`,
+      problem: `run step can start before the checkout that creates job working-directory '${directory}'; give the step its own working-directory`,
+    });
+  });
+  return violations;
+}
+
 // Checks one job. Returns { guarded, violations }: guarded counts the test steps
 // that follow a lint step in this job.
 export function checkJob(job, file) {
@@ -146,7 +197,8 @@ export function checkJob(job, file) {
   let lintSeen = false;
   let hasLintOrTest = false;
   const ids = new Set();
-  parseSteps(job.lines).forEach((stepLines, index) => {
+  const steps = parseSteps(job.lines);
+  steps.forEach((stepLines, index) => {
     const facts = stepFacts(stepLines);
     const label = facts.name || `step #${index + 1}`;
     const report = (problem) => violations.push({ file, job: job.name, step: label, problem });
@@ -163,6 +215,7 @@ export function checkJob(job, file) {
     if (isLint) lintSeen = true;
     if (facts.id) ids.add(facts.id);
   });
+  violations.push(...checkWorkingDirectory(job, steps, file));
   if (hasLintOrTest && jobSetsContinueOnError(job.lines)) {
     violations.push({
       file,
