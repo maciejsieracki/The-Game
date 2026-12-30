@@ -176,6 +176,10 @@
 //! and negative tests in [`catalog`]): `map_flat`, `map_flattened`, `map_hills`,
 //! `map_mountains` and `map_forest`, the deposit and improvement models no other scene judges.
 //!
+//! Scenes of R-CLAUDE-R3D-D1-SCENA-JEDNOSTKI-KOMPLET-20261230 (all with ROI, code and
+//! negative tests in [`unit_sets`]): `unit_set_a` to `unit_set_e`, the token of every
+//! unit of `units.json`; `tests/unit_catalog.rs` keeps the list complete.
+//!
 //! `scene.json` `terrainTriangles`: the triangles `buildScene` must have in every
 //! scene ([`terrain_triangles`]).
 //!
@@ -217,6 +221,10 @@ mod marks;
 mod models;
 #[path = "gpu_web_compare/session_move.rs"]
 mod session_move;
+#[path = "unit_catalog/mod.rs"]
+mod sets;
+#[path = "gpu_web_compare/unit_sets.rs"]
+mod unit_sets;
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -1443,7 +1451,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors", "battle_field", "battle_desert", "battle_siege", "battle_field_near", "map_flat", "map_flattened", "map_hills", "map_mountains", "map_forest", "battle_units", "battle_units_siege", "battle_units_move", "battle_units_attack", "fog_sight", "stack_moved", "unit_embarked", "city_entered"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors", "battle_field", "battle_desert", "battle_siege", "battle_field_near", "map_flat", "map_flattened", "map_hills", "map_mountains", "map_forest", "unit_set_a", "unit_set_b", "unit_set_c", "unit_set_d", "unit_set_e", "battle_units", "battle_units_siege", "battle_units_move", "battle_units_attack", "fog_sight", "stack_moved", "unit_embarked", "city_entered"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -3452,6 +3460,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         hexes
     } else if let Some(hexes) = catalog::focus(&scene) {
         hexes
+    } else if let Some(hexes) = unit_sets::focus(&scene) {
+        hexes
     } else if scene == "hills" {
         hill_hexes(&full, map_object_count(&scene))
     } else if scene == SMALL_OBJECTS_SCENE {
@@ -3510,6 +3520,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     }
     models::prepare(&mut full, &scene);
     catalog::prepare(&mut full, &scene);
+    unit_sets::prepare(&mut full, &scene);
     let compact = fixture::compact(&full);
     // Negative test of `coast`: the first coast hex flooded (Rust only).
     let terrain_compact = if scene == "coast" && drop_object {
@@ -3581,6 +3592,10 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         }
         if catalog::draws(&scene) {
             c.cam_dist *= catalog::ZOOM;
+            j["dist"] = serde_json::json!(c.cam_dist);
+        }
+        if unit_sets::draws(&scene) {
+            c.cam_dist *= unit_sets::ZOOM;
             j["dist"] = serde_json::json!(c.cam_dist);
         }
         if scene == SMALL_OBJECTS_SCENE {
@@ -4046,6 +4061,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             Some(models::map_scene(&full, &scene, &cam, &mut batches))
         }
         (None, s) if catalog::draws(s) => Some(catalog::scene(&full, s, &cam)),
+        (None, s) if unit_sets::draws(s) => Some(unit_sets::scene(&compact.compact, s, &cam)),
         _ => None,
     };
     if let Some((objs, mut json)) = models_scene {
@@ -4248,6 +4264,16 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             &ctx, frame_w, frame_h, &batches, &cam, lights, clear, effects,
         )
     };
+    if unit_sets::draws(&scene) {
+        let alone = |b: &[MeshBatch]| {
+            render_batches_with(&ctx, frame_w, frame_h, b, &cam, &lights, clear, &effects)
+                .expect("token frame")
+                .data
+        };
+        let roi = scene_json["roi"].as_array_mut().expect("roi");
+        let details = unit_sets::detail_rois(&compact.compact, &scene, roi, alone);
+        roi.extend(details);
+    }
     let img = draw(&effects, &lights).expect("render");
     let again = draw(&effects, &lights).expect("render 2");
     assert_eq!(img.data, again.data, "deterministic frame");
