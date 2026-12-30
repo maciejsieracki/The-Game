@@ -69,6 +69,24 @@ pub enum PresentOutcome {
     Presented,
     /// Not presented (reason); the surface was reconfigured when needed.
     Skipped(&'static str),
+    /// The surface is gone; it was configured again.
+    Lost,
+}
+
+/// Log lines about pictures that do not come, per cause.
+const MAX_LINES: u64 = 5;
+
+impl PresentOutcome {
+    /// The log line of a frame not shown, the `skipped`-th one. A lost surface
+    /// writes none: it is told once, when the picture is back or the 3D view
+    /// has ended.
+    #[must_use]
+    pub fn skip_line(self, skipped: u64) -> Option<String> {
+        match self {
+            Self::Skipped(why) if skipped <= MAX_LINES => Some(format!("present skipped: {why}")),
+            _ => None,
+        }
+    }
 }
 
 /// How a rendered frame reaches the swap chain (always on the GPU).
@@ -385,11 +403,47 @@ impl WindowFrame {
     }
 }
 
+/// Lost frames in a row after which the surface itself is given up.
+const MAX_LOST_IN_ROW: u32 = 3;
+
+/// Lost frames of one surface.
+#[derive(Debug, Clone, Copy, Default)]
+struct LostFrames {
+    in_row: u32,
+    /// How often the surface came back.
+    healed: u64,
+}
+
+impl LostFrames {
+    /// Configuring the same surface again did not help: a new surface and
+    /// device are needed.
+    const fn dead(self) -> bool {
+        self.in_row >= MAX_LOST_IN_ROW
+    }
+
+    fn lost(&mut self) -> PresentOutcome {
+        self.in_row += 1;
+        PresentOutcome::Lost
+    }
+
+    /// A frame is shown; the log line when frames were lost before it.
+    fn shown(&mut self) -> Option<String> {
+        let frames = std::mem::take(&mut self.in_row);
+        if frames == 0 {
+            return None;
+        }
+        self.healed += 1;
+        (self.healed <= MAX_LINES)
+            .then(|| format!("surface lost, picture back after {frames} lost frame(s)"))
+    }
+}
+
 /// A configured window surface plus the frame it shows.
 pub struct Presenter {
     surface: wgpu::Surface<'static>,
     config: wgpu::SurfaceConfiguration,
     frame: WindowFrame,
+    lost: LostFrames,
 }
 
 impl Presenter {
@@ -424,6 +478,7 @@ impl Presenter {
             surface,
             config,
             frame,
+            lost: LostFrames::default(),
         })
     }
 
@@ -462,6 +517,16 @@ impl Presenter {
         &mut self.frame
     }
 
+    /// Why this surface cannot show anything any more; `None` = it can.
+    #[must_use]
+    pub const fn lost(&self) -> Option<&'static str> {
+        if self.lost.dead() {
+            Some("surface lost")
+        } else {
+            None
+        }
+    }
+
     /// Draws the frame into the next swap-chain texture and presents it.
     pub fn present(&mut self, ctx: &GpuContext) -> PresentOutcome {
         if self.frame.texture().is_none() {
@@ -470,9 +535,13 @@ impl Presenter {
         let target = match self.surface.get_current_texture() {
             wgpu::CurrentSurfaceTexture::Success(t)
             | wgpu::CurrentSurfaceTexture::Suboptimal(t) => t,
-            wgpu::CurrentSurfaceTexture::Outdated | wgpu::CurrentSurfaceTexture::Lost => {
+            wgpu::CurrentSurfaceTexture::Lost => {
                 self.surface.configure(&ctx.device, &self.config);
-                return PresentOutcome::Skipped("surface outdated or lost (reconfigured)");
+                return self.lost.lost();
+            }
+            wgpu::CurrentSurfaceTexture::Outdated => {
+                self.surface.configure(&ctx.device, &self.config);
+                return PresentOutcome::Skipped("surface outdated (reconfigured)");
             }
             wgpu::CurrentSurfaceTexture::Timeout => return PresentOutcome::Skipped("timeout"),
             wgpu::CurrentSurfaceTexture::Occluded => return PresentOutcome::Skipped("occluded"),
@@ -480,6 +549,9 @@ impl Presenter {
         };
         self.frame.draw(ctx, &target.texture);
         ctx.queue.present(target);
+        if let Some(line) = self.lost.shown() {
+            super::runtime::log_line(&line);
+        }
         PresentOutcome::Presented
     }
 }
@@ -545,6 +617,49 @@ mod tests {
             height,
             data,
         }
+    }
+
+    #[test]
+    fn a_surface_lost_again_and_again_is_dead() {
+        let mut lost = LostFrames::default();
+        let mut dead = vec![lost.dead()];
+        for _ in 0..4 {
+            lost.lost();
+            dead.push(lost.dead());
+        }
+        assert_eq!(dead, [false, false, false, true, true]);
+    }
+
+    /// One line per lost surface, after it, and no flood.
+    #[test]
+    fn a_lost_surface_is_told_once_when_the_picture_is_back() {
+        let mut lost = LostFrames::default();
+        assert_eq!(lost.shown(), None);
+        for skipped in 1..=2 {
+            assert_eq!(lost.lost().skip_line(skipped), None);
+        }
+        let line = "surface lost, picture back after 2 lost frame(s)";
+        assert_eq!(lost.shown().as_deref(), Some(line));
+        assert_eq!(lost.shown(), None);
+        assert!(!lost.dead());
+        let again = (0..50).filter(|_| {
+            lost.lost();
+            lost.shown().is_some()
+        });
+        assert_eq!(again.count(), 4, "at most 5 lines for one surface");
+        // The other causes are told as before.
+        let other = PresentOutcome::Skipped("timeout");
+        let line = "present skipped: timeout";
+        assert_eq!(other.skip_line(5).as_deref(), Some(line));
+        assert_eq!(other.skip_line(6), None);
+        assert_eq!(PresentOutcome::Presented.skip_line(1), None);
+        // A real surface needs a window: its use is read from the source.
+        let code = include_str!("present.rs").split_whitespace();
+        let code = code.collect::<Vec<_>>().join(" ");
+        let code = code.split("mod tests").next().expect("code");
+        assert!(code.contains("return self.lost.lost();"));
+        let back = "if let Some(line) = self.lost.shown() { super::runtime::log_line(&line); }";
+        assert!(code.contains(back));
     }
 
     #[test]

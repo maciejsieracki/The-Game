@@ -49,8 +49,8 @@ następcy.
                                                     └─ FAIL | NAPRAW ─┐
 [terminalna P1/P2/P3/P4] -- BLOCK | TIMEOUT | INFRA | ZWIS ──────────┴─> [retry guard R]
 [R] -- round < 5 ─> [Operator: ten sam ID, następna runda]
-[R] -- round = 5 ─> [LIMIT-5-EXCEEDED: blocked]
-[LIMIT-5] -- jawna decyzja ─> [manual resume: ten sam ID/licznik] ─> [Operator]
+[R] -- round = 10 ─> [LIMIT-10-EXCEEDED: blocked]
+[LIMIT-10] -- jawna decyzja ─> [manual resume: ten sam ID/licznik] ─> [Operator]
 [any started phase] -- OWNER_HOLD | DECISION_REQUIRED ─> [blocked successor H]
 [H] -- decyzja/zależność przywrócona ─> [qualified next node]
 [terminal event] → [technical + context readback] → [legal successor]
@@ -61,7 +61,7 @@ Po każdym terminalnym przejściu Kanbana (np. `kanban_complete`, `kanban_block`
 `review_requested` lub `changes_requested`, gdy kończy bieżącą fazę) z obserwowalnym eventem
 wykonaj technical/context readback karty, eventu, grafu, dispatchu i artefaktów. Z grafu idempotentnie utwórz i
 wybudź wyłącznie legalnego sukcesora: `FAIL`/`NAPRAW`/`BLOCK`/`TIMEOUT`/`INFRA`/`ZWIS`
-idą przez R, guard wybiera retry albo `LIMIT-5-EXCEEDED`, a jawna decyzja wznawia ten
+idą przez R, guard wybiera retry albo `LIMIT-10-EXCEEDED`, a jawna decyzja wznawia ten
 sam ID bez resetu licznika. Receipt zapisuje `event_id`, `idempotency_key`, oba
 readbacki oraz wyniki `notify` i `wake`; brak legalnego następcy nie może być zgadywany
 z tytułu, raportu ani statusu. Obrona powstaje tylko przy niepustych, konkretnych
@@ -191,13 +191,14 @@ testów. Raport Operatora uruchamia Evaluatora, a `PASS` prowadzi do Final Contr
 Jedna runda oznacza jeden faktyczny dispatch Operatora wraz z jego Evaluatorem; runda
 początkowa i każda korekta liczą się jawnie, a licznik rośnie przed dispatchiem.
 `FAIL`, techniczny `BLOCK`, `TIMEOUT`, `INFRA`, `ZWIS` i niegotowość Final Control
-wracają do początku obiegu z tym samym ID wyłącznie po guardzie licznika i dla rund 1–5. `ABC-OCZEKUJE`
-przed dispatchiem nie zużywa rundy. Po piątej nieudanej/niezamkniętej rundzie
-zatrzymaj kolejny dispatch i zgłoś `LIMIT-5-EXCEEDED`
+wracają do początku obiegu z tym samym ID wyłącznie po guardzie licznika i dla rund 1–10. `ABC-OCZEKUJE`
+przed dispatchiem nie zużywa rundy. Po dziesiątej nieudanej/niezamkniętej rundzie
+zatrzymaj kolejny dispatch i zgłoś `LIMIT-10-EXCEEDED`
 z liczbą rund, ostatnim faktycznym werdyktem, blokadą i decyzją wymaganą od
 orkiestratora/właściciela. Limit jest dodatkową bramką, nie zamiennikiem BLOCK,
 TIMEOUT, INFRA lub ZWIS. Wznowienie albo nowy cykl wymaga jawnej decyzji i pozostaje
 przy tym samym ID; nie wolno samoczynnie zmieniać ID ani resetować licznika.
+Eskalacja modelu (właściciel, 2026-12-30): jeżeli 5 rund na Haiku nie domknęło tematu, rundy 6–10 tego samego ID robi Sonnet 5.6 na poziomie medium (Operator, Obrona, Evaluator, Final Control), bez pytania. Prace 3D (Sonnet high) bez zmian.
 
 ## Artefakty
 
@@ -297,11 +298,11 @@ zmian, bo jest niezależny od projektu.
 |---|---|---|
 | {prefiks-identyfikatora-tematu} | brak jednego prefiksu — ID opisowe z sufiksem `-Q<n>` (np. `R-PROC-AUTOBOT-PRZEBUDOWA-SZKIELET-Q1`), niezmienne przez wszystkie rundy | praktyka repo, `REJESTR-PROSB-I-ZADAN.md` |
 | {nazwy-domen-raportu} | `GAME` · `PROCESS` · `INFRA` · `INFORMATIONAL` | C-055, `R-PROC-AUTOBOT.md` §4 |
-| {zestaw-statusow-raportu} | `PASS` · `PASS-WITH-NOTES` · `FAIL` · `BLOCK` · `TIMEOUT` · `INFRA` · `LIMIT-5-EXCEEDED` · `DECISION_REQUIRED` · `INTEGRATION_PENDING` | `R-PROC-AUTOBOT.md` §4 |
+| {zestaw-statusow-raportu} | `PASS` · `PASS-WITH-NOTES` · `FAIL` · `BLOCK` · `TIMEOUT` · `INFRA` · `LIMIT-10-EXCEEDED` · `DECISION_REQUIRED` · `INTEGRATION_PENDING` | `R-PROC-AUTOBOT.md` §4 |
 | {model-wykonawcy} / {model-sprawdzajacego} / {model-kontroli-koncowej} — Claude Code, Ścieżka A | Sonnet 5 Medium / Sonnet 5 High / Sonnet 5 High (osobny subagent) | `R-PROC-AUTOBOT.md` §5a; C-062 |
 | — wyjątek graficzny/wizualny | Operator **i** Evaluator → Opus 5 (effort Medium/High); Final Control zostaje Sonnet 5 High | `R-PROC-AUTOBOT.md` §5a, decyzja właściciela 2026-08-22 |
 | — Codex `multi_agent_v1` | Operator/Evaluator/Final Control → `gpt-5.6-luna`, `reasoning_effort=high`; integracja orkiestratora → `gpt-5.6-luna`, `medium` | `R-PROC-AUTOBOT.md` §1, §1a; C-052 |
-| {liczba-podejsc-przed-eskalacja} | **5 rund** na jedno pełne ID, potem `LIMIT-5-EXCEEDED`; cichy reset = naruszenie | C-050, C-053, `R-PROC-AUTOBOT.md` §3, §3a |
+| {liczba-podejsc-przed-eskalacja} | **10 rund** na jedno pełne ID, potem `LIMIT-10-EXCEEDED`; cichy reset = naruszenie | C-050, C-053, `R-PROC-AUTOBOT.md` §3, §3a |
 | {liczba-tematow-rownoleglych} | pula 6 subagentów. **Jeśli watchdog dzieli z nią limit wątków/procesów — efektywna pojemność to 5 tematów**, szósty slot rezerwowany dla watchdoga. **Jeśli działa poza tą pulą — zapisz to jawnie, nie zakładaj domyślnie** | C-060, `R-PROC-AUTOBOT.md` §5 |
 | {czas-do-uznania-zawieszenia} | ok. **7 minut** ciszy = `ZWIS` | `.cursor/rules/subagent-watchdog.mdc`; §„Ledger i watchdog" wyżej |
 | {limit-rownoleglosci-wywolan} | `min(16, nproc − 2)` — **przeliczaj komendą, nie z pamięci** | `civ-autobot-workflow/SKILL.md` §5 |
@@ -315,7 +316,7 @@ zmian, bo jest niezależny od projektu.
 | {jezyk-dokumentacji-i-procesu} | polski wszędzie; nazwy techniczne, ścieżki i identyfikatory po angielsku, bez znaków diakrytycznych | praktyka repo |
 | {miejsce-i-warunek-wlaczenia-do-wersji-obowiazujacej} | `origin/main`, merge `--no-ff` po pozytywnym Final Control, allowlist-only per plik/hunk | C-034, C-059 |
 
-Wartości nietypowe — limit 5 rund zamiast domyślnych 3 w szkielecie, pula 6 zamiast
+Wartości nietypowe — limit 10 rund zamiast domyślnych 3 w szkielecie, pula 6 zamiast
 2, wyjątek graficzny — **pochodzą z decyzji właściciela**, nie z ustawień domyślnych
 szkieletu. Zmiana którejkolwiek wymaga ECHO, nie jest korektą redakcyjną.
 
