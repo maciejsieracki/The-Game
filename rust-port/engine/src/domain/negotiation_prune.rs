@@ -47,6 +47,9 @@ pub struct PrunedNegotiation {
 }
 
 /// World from which the entry's validity is computed (web `NegotiationWorldCtx`).
+///
+/// Numbering: every owner id passed to the closures is a WEB id (player = 0), the same numbering as the entries
+/// `proposerOwnerId` / `responderOwnerId`. The caller converts to its own numbering inside the closures, once.
 pub struct NegotiationWorld<'a> {
     pub turn: f64,
     /// Web `eliminatedOwners.has(...)` dla proposera/respondera (`proposerEliminated`, `responderEliminated`).

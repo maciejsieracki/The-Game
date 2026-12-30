@@ -595,11 +595,13 @@ fn ally_of_victim_refusing_breaks_alliance_in_game() {
 fn ally_of_victim_joins_war_with_player_in_game() {
     // K2 (b') in the game, the other branch: web `joinAllyToWar` (main.ts:23797) through `PlayableGame::declare_war`.
     // The victim's ally honours the obligation (web `aiHonorsAllianceWarObligation`: military ratio >= 0.55, no
-    // active war, trust towards the player >= 20). Expected: (1) the ally joins the war with the declarer, so the
-    // relation ally-player is war; (2) the card `war-{turn}-{ally}-{player}` (web `recordWarDeclarationEvent(ally,
-    // player)`, main.ts:23817) names the ally as the declarer; (3) the ally gets the P5 credibility event
-    // `PomocSojusznikowiRealna` (P5) and no N4 refusal; (4) the second side, the victim, is at war with the player;
-    // (5) the victim-ally alliance survives, because nobody refused.
+    // active war, trust of the ally towards the requesting party, the victim, >= 20; the scenario sets 60).
+    // Expected: (1) the ally joins the war with the declarer, so the relation ally-player is war; (2) the card
+    // `war-{turn}-{ally}-{player}` (web `recordWarDeclarationEvent(ally, player)`, main.ts:23817) names the ally as
+    // the declarer; (3) the ally gets the P5 credibility event `PomocSojusznikowiRealna` (P5) and no N4 refusal;
+    // (4) the second side, the victim, is at war with the player; (5) the victim-ally alliance survives, because
+    // nobody refused; (6) the ally's pact with the player breaks with the AI penalty `zlamana_obietnica_ai`
+    // (web `breakTreatiesOnWar(ally, player, isMe(ally) = false)`, main.ts:23797-23803 and 23688-23702).
     let founded = founded_game();
     let human = human_of(founded.state());
     let ais: Vec<PlayerId> = founded
@@ -620,6 +622,20 @@ fn ally_of_victim_joins_war_with_player_in_game() {
         1,
         None,
     ));
+    // Pact between the ally and the player: web `breakTreatiesOnWar(ally, must = player, false)` breaks it on the join,
+    // with the AI penalty (`zlamana_obietnica_ai`). Relation at peace with trust 20 before the declaration.
+    state.war.diplomacy.set_relation(
+        CivilizationPair::new(human, ally),
+        civ_engine::domain::diplomacy::Relation::new(
+            20.0,
+            0.0,
+            civ_engine::domain::diplomacy::RelationStatus::Peace,
+        ),
+    );
+    state
+        .war
+        .diplomacy
+        .add_deal(ActiveDeal::new(TreatyKind::Nap, human, ally, 1, None));
     // Web `interCivWarBlockedForAi` (main.ts:23739) gates every AI join until turn 40 (R1, `isInterCivWarOpenAtTurn`):
     // the join is only reachable from turn 40, so the scenario starts there.
     state.turn = 40;
@@ -649,6 +665,13 @@ fn ally_of_victim_joins_war_with_player_in_game() {
         "honour input: military ratio of the ally reaches the peaceful threshold (0.75)"
     );
 
+    let przed_pakt = game
+        .state()
+        .war
+        .diplomacy
+        .relation(ally, human)
+        .cloned()
+        .expect("relation of the ally-player pact before the declaration");
     game.declare_war(human.get(), victim.get())
         .expect("declaration of war on the victim");
 
@@ -714,6 +737,36 @@ fn ally_of_victim_joins_war_with_player_in_game() {
             .any(|row| row[0] == Value::String(pair_row_key(ally, victim))
                 && row[1].get("ostatniePrzewinienieWobecNas").is_some()),
         "no offence meta for the ally-victim pair"
+    );
+    // (6) web breakTreatiesOnWar(ally, player, false): the pact breaks, then the penalty `zlamana_obietnica_ai`
+    // (BrokenPromiseByAi, no credibility argument) and the war (DeclareWar), in that order (main.ts:23688-23702).
+    assert!(
+        !st.war.diplomacy.deals.iter().any(|d| {
+            d.kind == TreatyKind::Nap && d.parties == CivilizationPair::new(human, ally)
+        }),
+        "(6) the ally-player pact is broken by the war"
+    );
+    let po_pakt = st
+        .war
+        .diplomacy
+        .relation(ally, human)
+        .cloned()
+        .expect("relation of the ally-player pair after the join");
+    let po_kara = civ_engine::domain::diplomacy::apply_diplomatic_event(
+        &przed_pakt,
+        DiplomaticEvent::BrokenPromiseByAi,
+    );
+    let oczekiwana = civ_engine::domain::diplomacy::apply_diplomatic_event(
+        &po_kara,
+        DiplomaticEvent::DeclareWar,
+    );
+    assert_eq!(
+        po_pakt.trust, oczekiwana.trust,
+        "(6) penalty zlamana_obietnica_ai (BrokenPromiseByAi) on the ally-player pair, then the war"
+    );
+    assert!(
+        po_pakt.trust < przed_pakt.trust,
+        "(6) the AI penalty lowers the trust of the ally-player pair"
     );
 }
 
@@ -798,14 +851,15 @@ fn tribute_prune_between_pair_as_web() {
     opaque.insert(
         KEY_NEGOTIATION_TABLE.to_owned(),
         json!([
-            {"id": "a", "proposerOwnerId": 1, "responderOwnerId": 2, "actionId": "trybut_zadanie", "expiresTurn": 9},
-            {"id": "b", "proposerOwnerId": 2, "responderOwnerId": 1, "actionId": "trybut_oferta", "expiresTurn": 9},
-            {"id": "c", "proposerOwnerId": 1, "responderOwnerId": 2, "actionId": "nap", "expiresTurn": 9},
-            {"id": "d", "proposerOwnerId": 1, "responderOwnerId": 3, "actionId": "trybut_zadanie", "expiresTurn": 9}
+            {"id": "a", "proposerOwnerId": 0, "responderOwnerId": 1, "actionId": "trybut_zadanie", "expiresTurn": 9},
+            {"id": "b", "proposerOwnerId": 1, "responderOwnerId": 0, "actionId": "trybut_oferta", "expiresTurn": 9},
+            {"id": "c", "proposerOwnerId": 0, "responderOwnerId": 1, "actionId": "nap", "expiresTurn": 9},
+            {"id": "d", "proposerOwnerId": 0, "responderOwnerId": 2, "actionId": "trybut_zadanie", "expiresTurn": 9}
         ]),
     );
-    let removed = prune_tribute_between(&mut opaque, 1, 2).expect("prune");
-    assert_eq!(removed, 2, "trybuty 1-2 w obu kierunkach");
+    // Web numbering: the player is 0 (the table holds web ids).
+    let removed = prune_tribute_between(&mut opaque, 0, 1).expect("prune");
+    assert_eq!(removed, 2, "trybuty 0-1 w obu kierunkach");
     let ids: Vec<&str> = opaque[KEY_NEGOTIATION_TABLE]
         .as_array()
         .expect("tablica")
@@ -824,9 +878,9 @@ fn tribute_prune_bad_table_shape_is_error() {
     use civ_engine::domain::negotiation_prune::{prune_tribute_between, KEY_NEGOTIATION_TABLE};
     let mut opaque = Map::new();
     opaque.insert(KEY_NEGOTIATION_TABLE.to_owned(), json!("zle"));
-    assert!(prune_tribute_between(&mut opaque, 1, 2).is_err());
+    assert!(prune_tribute_between(&mut opaque, 0, 1).is_err());
     let mut none = Map::new();
-    assert_eq!(prune_tribute_between(&mut none, 1, 2).expect("none"), 0);
+    assert_eq!(prune_tribute_between(&mut none, 0, 1).expect("none"), 0);
 }
 
 /// Web `pruneInvalidNegotiations` + `negotiationStillValid` (`diplomacy-proposals.ts:2669`): wygasniecie i
@@ -840,13 +894,14 @@ fn invalid_negotiations_prune_as_web() {
     opaque.insert(
         KEY_NEGOTIATION_TABLE.to_owned(),
         json!([
-            {"id": "wygasla", "proposerOwnerId": 1, "responderOwnerId": 2, "actionId": "handel", "expiresTurn": 4},
-            {"id": "wojna_nap", "proposerOwnerId": 1, "responderOwnerId": 3, "actionId": "nap", "expiresTurn": 9},
-            {"id": "wojna_grozba", "proposerOwnerId": 1, "responderOwnerId": 4, "actionId": "ultimatum", "expiresTurn": 9},
-            {"id": "wazna", "proposerOwnerId": 2, "responderOwnerId": 3, "actionId": "handel", "expiresTurn": 9}
+            {"id": "wygasla", "proposerOwnerId": 0, "responderOwnerId": 1, "actionId": "handel", "expiresTurn": 4},
+            {"id": "wojna_nap", "proposerOwnerId": 0, "responderOwnerId": 2, "actionId": "nap", "expiresTurn": 9},
+            {"id": "wojna_grozba", "proposerOwnerId": 0, "responderOwnerId": 3, "actionId": "ultimatum", "expiresTurn": 9},
+            {"id": "wazna", "proposerOwnerId": 1, "responderOwnerId": 2, "actionId": "handel", "expiresTurn": 9}
         ]),
     );
-    let at_war = |a: i64, b: i64| (a == 1 && b == 3) || (a == 3 && b == 1);
+    // Web numbering throughout: the player is 0, and the closures receive the entries' web ids.
+    let at_war = |a: i64, b: i64| (a == 0 && b == 2) || (a == 2 && b == 0);
     let no_city_state = |_: i64| false;
     let no_eliminated = |_: i64| false;
     let world = NegotiationWorld {
@@ -1181,6 +1236,12 @@ fn eliminated_set_survives_save() {
     let (game, _human, ai, _other) = game_with_two_contacts_from_turn();
     let mut state = game.state().clone();
     eliminate_owner(&mut state, &mut Vec::new(), ai.get() as i64).expect("eliminacja");
+    // The save holds WEB numbering (player = 0): the AI is web id `ai - 1`, not the Rust id.
+    assert_eq!(
+        state.war.opaque.get(KEY_ELIMINATED_OWNERS),
+        Some(&json!([web_owner_id(ai.get() as i64)])),
+        "persistent set in web numbering (player = 0)"
+    );
     let text = PlayableGame::from_state(state).save_json().expect("zapis");
     assert!(text.contains(KEY_ELIMINATED_OWNERS), "zapis w kluczu webu");
     let (loaded, _) = PlayableGame::load_json(&text).expect("odczyt");
@@ -1198,12 +1259,18 @@ fn eliminated_negotiation_entry_removed_on_declaration() {
     let (mut game, human, ai_elim, ai_zywy) = game_with_two_contacts_from_turn();
     let mut state = game.state().clone();
     eliminate_owner(&mut state, &mut Vec::new(), ai_elim.get() as i64).expect("eliminacja");
+    // The table holds web ids (player = 0), so the fixture is written in web numbering.
+    let (web_human, web_elim, web_zywy) = (
+        web_owner_id(human.get() as i64),
+        web_owner_id(ai_elim.get() as i64),
+        web_owner_id(ai_zywy.get() as i64),
+    );
     state.war.opaque.insert(
         "negotiationTable".to_owned(),
         json!([
-            {"id": "e_elim", "proposerOwnerId": ai_elim.get(), "responderOwnerId": human.get(),
+            {"id": "e_elim", "proposerOwnerId": web_elim, "responderOwnerId": web_human,
              "actionId": "ultimatum", "expiresTurn": 99.0},
-            {"id": "e_zywy", "proposerOwnerId": human.get(), "responderOwnerId": ai_zywy.get(),
+            {"id": "e_zywy", "proposerOwnerId": web_human, "responderOwnerId": web_zywy,
              "actionId": "ultimatum", "expiresTurn": 99.0}
         ]),
     );
@@ -1220,6 +1287,80 @@ fn eliminated_negotiation_entry_removed_on_declaration() {
         ids,
         vec!["e_zywy"],
         "wpis z wyeliminowanym wygasl, zywy zostal"
+    );
+}
+
+#[test]
+fn negotiation_entries_use_web_numbering_at_declaration() {
+    // Web pruneTributeNegotiationsBetween(ME, owner) (main.ts:13179) and pruneInvalidNegotiations (main.ts:13181)
+    // read the table in WEB ids (player = 0). Entries are written in web numbering, as the save holds them.
+    // The pair player-AI is at war after the declaration, so the peace-type entry `nap` expires; the tribute
+    // entry between the pair is removed first; the ultimatum entry is not on the peace list and stays.
+    let (mut game, human, ai) = game_with_contact_from_turn();
+    let (web_human, web_ai) = (
+        web_owner_id(human.get() as i64),
+        web_owner_id(ai.get() as i64),
+    );
+    let mut state = game.state().clone();
+    state.war.opaque.insert(
+        "negotiationTable".to_owned(),
+        json!([
+            {"id": "trybut_pary", "proposerOwnerId": web_human, "responderOwnerId": web_ai,
+             "actionId": "trybut_zadanie", "expiresTurn": 99.0},
+            {"id": "nap_wojna", "proposerOwnerId": web_ai, "responderOwnerId": web_human,
+             "actionId": "nap", "expiresTurn": 99.0},
+            {"id": "ultimatum_zostaje", "proposerOwnerId": web_human, "responderOwnerId": web_ai,
+             "actionId": "ultimatum", "expiresTurn": 99.0}
+        ]),
+    );
+    game = PlayableGame::from_state(state);
+    game.declare_war(human.get(), ai.get())
+        .expect("declaration with contact");
+    let ids: Vec<&str> = game.state().war.opaque["negotiationTable"]
+        .as_array()
+        .expect("tabela")
+        .iter()
+        .map(|e| e["id"].as_str().expect("id"))
+        .collect();
+    assert_eq!(
+        ids,
+        vec!["ultimatum_zostaje"],
+        "tribute removed by the pair prune, nap expired by the war, ultimatum kept"
+    );
+}
+
+#[test]
+fn empty_saved_discovered_array_counts_as_missing_on_load() {
+    // Web main.ts:46834 `savedDiscoveredRaw.length`: an empty array is the same as a missing key, so the formal
+    // contacts are copied into the discovered set. Web ids: player 0, AI 2 (= Rust 3).
+    let mut opaque = Map::new();
+    opaque.insert(KEY_DISCOVERED_OWNERS.to_owned(), json!([]));
+    opaque.insert(KEY_CONTACT_ESTABLISHED.to_owned(), json!([[0, [2]]]));
+    migrate_contacts_on_load(&mut opaque).expect("migration");
+    assert_eq!(
+        read_discovered(&opaque, 1).expect("sejw"),
+        BTreeSet::from([3_i64]),
+        "formal contacts copied into the discovered set"
+    );
+}
+
+#[test]
+fn saved_discovered_skips_eliminated_owner_on_load() {
+    // Web main.ts:46840: saved discovered owners skip the eliminated ones (`!eliminatedOwners.has(aid)`).
+    // Web ids: player 0; AI 1 (= Rust 2) survives; AI 2 (= Rust 3) is eliminated.
+    let mut opaque = Map::new();
+    opaque.insert(KEY_ELIMINATED_OWNERS.to_owned(), json!([2]));
+    opaque.insert(KEY_DISCOVERED_OWNERS.to_owned(), json!([[0, [2, 1]]]));
+    migrate_contacts_on_load(&mut opaque).expect("migration");
+    assert_eq!(
+        read_discovered(&opaque, 1).expect("sejw"),
+        BTreeSet::from([2_i64]),
+        "eliminated owner dropped from the saved discovered set"
+    );
+    assert_eq!(
+        read_established(&opaque, 1).expect("sejw"),
+        BTreeSet::from([2_i64]),
+        "auto-contact follows the filtered discovered set"
     );
 }
 

@@ -255,7 +255,32 @@ pub fn forget_discovered_owner(
 /// przepisane do odkrytych; potem auto-kontakt: kazdy odkryty staje sie formalnym (zawsze, jak web). Wolane przy
 /// wczytaniu, przed odswiezeniem nie sledzonym ([`PlayableGame::init_diplomatic_discovery`]).
 pub fn migrate_contacts_on_load(opaque: &mut Map<String, Value>) -> Result<(), String> {
-    if !opaque.contains_key(KEY_DISCOVERED_OWNERS) {
+    // Web `savedDiscoveredRaw.length` (main.ts:46834): an EMPTY saved array counts as missing.
+    let saved_nonempty = match opaque.get(KEY_DISCOVERED_OWNERS) {
+        None => false,
+        Some(Value::Array(rows)) => !rows.is_empty(),
+        Some(_) => return Err(format!("{KEY_DISCOVERED_OWNERS}: expected an array")),
+    };
+    if saved_nonempty {
+        // Web main.ts:46840: saved discovered owners skip the eliminated ones (`!eliminatedOwners.has(aid)`).
+        let eliminated = read_eliminated(opaque)?;
+        let rows = read_web_rows(opaque, KEY_DISCOVERED_OWNERS)?;
+        let kept: WebRows = rows
+            .iter()
+            .map(|(human, ids)| {
+                let ids = ids
+                    .iter()
+                    .copied()
+                    .filter(|&id| !eliminated.contains(&rust_owner_id(id)))
+                    .collect();
+                (*human, ids)
+            })
+            .collect();
+        if kept != rows {
+            write_web_rows(opaque, KEY_DISCOVERED_OWNERS, &kept);
+        }
+    } else {
+        // Web main.ts:46859-46867: without saved discovered owners, the formal contacts are copied (unfiltered).
         let formal = read_web_rows(opaque, KEY_CONTACT_ESTABLISHED)?;
         if formal.iter().any(|(_, ids)| !ids.is_empty()) {
             write_web_rows(opaque, KEY_DISCOVERED_OWNERS, &formal);

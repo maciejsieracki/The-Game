@@ -64,7 +64,7 @@ use super::turn_war_epoch::{empire_epoch_for_owner, game_start_era, owner_era_fa
 use super::turn_war_inputs::{
     build_war_inputs, power_raw_for_owner, production_config, start_epoch_number,
 };
-use super::turn_war_inputs::{web_owner_id, HUMAN_OWNER_ID};
+use super::turn_war_inputs::{rust_owner_id, web_owner_id, HUMAN_OWNER_ID};
 use super::turn_war_pipeline::{
     run_war_turn, WarTurnConfig, WarTurnContext, WarTurnError, WarTurnInputs,
 };
@@ -3157,8 +3157,14 @@ impl PlayableGame {
             }
         }
 
-        // Web `pruneTributeNegotiationsBetween(ME, owner)` (main.ts:13179).
-        prune_tribute_between(&mut self.state.war.opaque, me_i, target_i).map_err(to_rejected)?;
+        // Web `pruneTributeNegotiationsBetween(ME, owner)` (main.ts:13179). The negotiation table holds WEB ids,
+        // so both owners are converted from Rust numbering here.
+        prune_tribute_between(
+            &mut self.state.war.opaque,
+            web_owner_id(me_i),
+            web_owner_id(target_i),
+        )
+        .map_err(to_rejected)?;
         // Karta wydarzenia (web `recordWarDeclarationEvent(ME, owner)`, main.ts:13180, bez powodu).
         let at_war_with_me = war_partners(&self.state.war, me_i);
         record_war_card(
@@ -3183,16 +3189,23 @@ impl PlayableGame {
                     .collect()
             })
             .unwrap_or_default();
+        // The closures below receive WEB ids (the entries of the negotiation table). This is the single place
+        // where they are converted to Rust numbering (`rust_owner_id`), for war relations, city-states and eliminations.
         // Web `getDiploRelation(...).status === 'wojna'`; no entry = neutral (not war).
-        let is_at_war = |a: i64, b: i64| {
-            diplomacy
-                .relation(PlayerId::new(a as u64), PlayerId::new(b as u64))
-                .is_some_and(|r| r.status == RelationStatus::War)
+        let is_at_war = |a: i64, b: i64| match (
+            u64::try_from(rust_owner_id(a)),
+            u64::try_from(rust_owner_id(b)),
+        ) {
+            (Ok(a), Ok(b)) => diplomacy
+                .relation(PlayerId::new(a), PlayerId::new(b))
+                .is_some_and(|r| r.status == RelationStatus::War),
+            _ => false,
         };
-        let is_city_state = |owner: i64| city_states.contains(&owner);
-        // Web `eliminatedOwners` (trwaly zbior w sejwie, `eliminacja.rs`); wyeliminowany zostaje w `state.players`.
+        let is_city_state = |owner: i64| city_states.contains(&rust_owner_id(owner));
+        // Web `eliminatedOwners`: the persistent set from the save (`eliminacja.rs` returns Rust ids). As in web,
+        // an eliminated owner stays in `state.players`.
         let eliminated = read_eliminated(&self.state.war.opaque).map_err(to_rejected)?;
-        let is_eliminated = |owner: i64| eliminated.contains(&owner);
+        let is_eliminated = |owner: i64| eliminated.contains(&rust_owner_id(owner));
         prune_invalid(
             &mut self.state.war.opaque,
             &NegotiationWorld {

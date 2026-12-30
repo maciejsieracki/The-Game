@@ -36,11 +36,14 @@ use super::diplomacy::CivilizationPair;
 use super::ids::PlayerId;
 use super::playable::PlayableState;
 use super::player_war_session::forget_discovered_owner;
+use super::turn_war_inputs::{rust_owner_id, web_owner_id};
 
 /// Klucz `war.opaque` z trwalym zbiorem wyeliminowanych (web `eliminatedOwners`).
 pub const KEY_ELIMINATED_OWNERS: &str = "eliminatedOwners";
 
-/// Reads the persistent set of eliminated owners. No key = empty set (old save); bad shape = error.
+/// Reads the persistent set of eliminated owners and returns it in RUST numbering (player = 1).
+/// The save holds WEB numbering (player = 0), converted here via `rust_owner_id`. No key = empty set (old save);
+/// bad shape = error.
 pub fn read_eliminated(opaque: &Map<String, Value>) -> Result<Vec<i64>, String> {
     match opaque.get(KEY_ELIMINATED_OWNERS) {
         None => Ok(Vec::new()),
@@ -48,18 +51,24 @@ pub fn read_eliminated(opaque: &Map<String, Value>) -> Result<Vec<i64>, String> 
             .iter()
             .map(|id| {
                 id.as_i64()
-                    .ok_or_else(|| format!("{KEY_ELIMINATED_OWNERS}: wpis nie jest liczba"))
+                    .map(rust_owner_id)
+                    .ok_or_else(|| format!("{KEY_ELIMINATED_OWNERS}: entry is not a number"))
             })
             .collect(),
-        Some(_) => Err(format!("{KEY_ELIMINATED_OWNERS}: oczekiwano tablicy")),
+        Some(_) => Err(format!("{KEY_ELIMINATED_OWNERS}: expected an array")),
     }
 }
 
-/// Writes the persistent set (insertion order, as `Array.from` in web).
+/// Writes the persistent set in WEB numbering (insertion order, as `Array.from` in web). `ids` are Rust ids;
+/// the conversion `web_owner_id` happens only here.
 fn store_eliminated(opaque: &mut Map<String, Value>, ids: &[i64]) {
     opaque.insert(
         KEY_ELIMINATED_OWNERS.to_owned(),
-        Value::Array(ids.iter().map(|&id| Value::from(id)).collect()),
+        Value::Array(
+            ids.iter()
+                .map(|&id| Value::from(web_owner_id(id)))
+                .collect(),
+        ),
     );
 }
 
