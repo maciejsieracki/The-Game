@@ -701,9 +701,9 @@ mod tests {
         Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())))
     }
 
-    /// The default game after the first city: scout and warrior in Rome.
-    /// A new game with the first city. Its deserts (2 movement points) are made
-    /// plains: the tests below count hexes, not the generated terrain.
+    /// The default game after the first city: scout and warrior in Rome. Its
+    /// deserts (2 movement points) are made plains: the tests below count
+    /// hexes, not the generated terrain.
     fn save() -> Value {
         static SAVE: OnceLock<Value> = OnceLock::new();
         let save = SAVE.get_or_init(|| {
