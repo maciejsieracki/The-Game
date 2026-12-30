@@ -33,3 +33,7 @@ Sonda, która niczego nie zapisała, wygląda jak brak naruszeń.
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, deployu, zmian w gra/. Agenci nie pushują.
+
+## DOPISEK 2026-12-30, RUNDA 2 (rozstrzygnięcie działu, sprawa techniczna)
+BLOCK z rundy 1 (OOM w src/main.newgame-error.test.mjs pod sondą): wybrane B. Naprawa istnieje w poz. 101 i jest dołączona: merge a798de1eeabb4b8799a6c4489669babbe84d6651. Zakres diffu tej pozycji: zmiany po 71d046e13 bez zmian z tego merge.
+Zadanie r2: pełna bramka frontend-v2-testy-node z sondą ma być zielona bez podnoszenia limitu sterty; zmierz czas; wykonaj K2 i K4 na pełnej bramce; K5. Jeśli nadal OOM: zmierz, czy pochodzi z sondy, i napraw w sondzie albo w tym teście (allowlista rozszerzona o tools/check-frontend-ci-paths.probe.mjs i frontend-v2/src/main.newgame-error.test.mjs), bez wyłączania i bez skip.
