@@ -80,3 +80,10 @@ Przed końcem tej rundy dołącz wip: `git fetch -q --depth=400 origin rust-port
 ## WZNOWIENIE 2026-12-30 (po limicie użycia; to samo ID i ta sama runda)
 Dołączony wip e5fad4d3f; to jest baza bramek: `node tools/bramki-przed-push.mjs --base e5fad4d3f`. Logów testów nie commituj (streszczenie w raporcie wystarcza).
 Final Control r2 dał PASS-WITH-NOTES. Runda 3 zamyka jego uwagi 1-8 (kod w 0f99b2616) i potwierdza stan po dołączeniu wip.
+
+## DOPISEK, RUNDA 5 (rozstrzygnięcie działu D6, to samo ID)
+Pytań do właściciela nie ma.
+1. Czerwona bramka bridge-contract-cjs jest naprawiona na wip (commit fba0026e82, D3-42). Dołącz świeży wip (git fetch origin rust-port-wip/civ3-claude-20261220 i git merge FETCH_HEAD; tests/suites tylko generatorem) i pokaż, że bramka jest zielona.
+2. Fort po bitwie: web zdobywa fort przez zajęcie heksa (main.ts:34615 sweepFortCaptures), a port ma funkcję apply_fort_capture_by_occupation (fort_territory.rs:134). Wywołaj ją w ścieżce zwycięstwa w bitwie w polu i dodaj test (web rozstrzyga, bez pytania). Obóz barbarzyńców zostaje nazwaną luką (poz. 8).
+3. Nazwy plików p6_marsz_bitwa* i identyfikatory istniejącego portu w ostrzeżeniach i18n zostają (to nie wada). Skrypt wektorów K3 poza CI zostaje jako uwaga dla integratora.
+4. Na końcu: pełny test silnika, testy klienta, clippy, fmt, node tools/bramki-przed-push.mjs --base <dołączony wip>. Logów nie commituj.
