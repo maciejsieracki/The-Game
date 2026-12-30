@@ -1,928 +1,599 @@
 /**
- * kamien-inka-opus5.ts — WARIANTY PORÓWNAWCZE (OPUS 5) dwóch jednostek
- * inkaskich EPOKI KAMIENIA. Plik NIE jest podpięty do gry — wpięcie robi
- * koordynator centralnie w `units.ts`.
- * ---------------------------------------------------------------------------
- * Drop-in zgodne z builderami z `jednostki-p2-inka.ts`:
- *   buildMaceWarriorOpus5(ownerColor)    ⟷ buildMaceWarrior(ownerColor)
- *   buildInkaJavelineerOpus5(ownerColor) ⟷ buildInkaJavelineer(ownerColor)
- * Ta sama sygnatura `(ownerColor: number) => THREE.Group`, ten sam układ:
- *   - przód = +Z, góra = +Y, układ prawoskrętny ⇒ LEWA ręka = +X (tarcza),
- *     PRAWA = -X (broń); stopy na y = 0; broń ZAWSZE na osi dłoni,
- *   - `group.userData['mats']` + `['perTokenGeos']`, geometrie = singletony modułu,
- *   - `MeshStandardMaterial`, wymiary sylwetki identyczne z rodziną IK_, NI_, HO_,
- *     więc modele są porównywalne 1:1 ze starymi i z Hastati Opus 5.
+ * kamien-inka-opus5.ts — dwie jednostki inkaskie EPOKI KAMIENIA używane przez grę:
+ *   buildMaceWarriorOpus5(ownerColor)    → Wojownik z maczugą (Chaska)
+ *   buildInkaJavelineerOpus5(ownerColor) → Oszczepnik (Estólica)
+ * (wywoływane z `units.ts` przez `buildNamedUnit`).
  *
- * ===========================================================================
- * ZGODNOŚĆ HISTORYCZNA — ANDY, KULTURA MATERIALNA BEZ ŻELAZA
- * ===========================================================================
- * ANACHRONIZM RAMOWY (świadomie przyjęty, decyzja gry): Inkowie jako państwo
- * to XV w. n.e., a gra umieszcza ich w „epoce kamienia". Konwencja gry jest
- * jednak mniej naciągana, niż wygląda: Andy NIGDY nie znały żelaza aż do
- * konkwisty, a brąz arsenowy/cynowy rozpowszechnił się dopiero w horyzoncie
- * Tiwanaku–Wari i u Inków (po ~1000 n.e.). Warstwa „kamienna" kultury
- * andyjskiej (kamienne głowice maczug, obsydianowe/chertowe groty, atlatl,
- * proca, drewno chonta, tkactwo wełniano-bawełniane) jest realna i ciągła od
- * okresu prekeramicznego. Modeluję zatem AUTENTYCZNĄ andyjską kulturę
- * materialną na poziomie przedmetalicznym — nie „generycznego jaskiniowca"
- * i nie renesansowego Inkę w złocie.
+ * R-WEB-GRAFIKA-KAMIEN-20261230-G2: przebudowa do stylu „avatar Roblox” wg
+ * wzorca wojownika (zaokrąglone bryły, malowana twarz, kosmyki, warstwowy
+ * ubiór). Klocki wspólne: `kamien-avatar-g2.ts`.
  *
- * ROZSTRZYGNIĘCIA (pełne uzasadnienia — patrz raport przy pliku):
+ * Układ: przód = +Z, góra = +Y, LEWA ręka = +X (tarcza), PRAWA = -X (broń),
+ * stopy na y = 0, broń zawsze w zamkniętej pięści. `userData['mats']` +
+ * `['perTokenGeos']` (geometrie scalone per żeton, patrz `finishUnit`; bryły
+ * źródłowe są singletonami modułu). Czubek figury
+ * poniżej dolnej krawędzi tabliczki statystyk (0,77 HEX_R).
  *
- *  1. MACZUGA = MACANA / CHAMPI z GWIAŹDZISTĄ GŁOWICĄ KAMIENNĄ.
- *     Głowica gwiaździsta („porra estrellada", star-headed mace) to ikona
- *     andyjska od Chavín/Moche po Inków: krążek z centralnym otworem na
- *     trzonek i 6 (czasem 5–8) promienistymi kolcami, ø ok. 8–12 cm, kuty
- *     i szlifowany w andezycie / diorycie / bazalcie. W epoce imperialnej
- *     odlewano je również z brązu (champi) — TU EPOKA KAMIENIA, więc głowica
- *     jest KAMIENNA (szarozielony andezyt), bez ani jednego metalowego mesha.
- *     Trzonek: twarde ciemne drewno palmy CHONTA (Bactris gasipaes), oplot
- *     rzemienny w chwycie, pętla na nadgarstek (macany noszono na temblaku).
- *  2. UNKU SZACHOWNICOWY (checkerboard tunic) — najlepiej udokumentowany
- *     STRÓJ WOJSKOWY Inków (zachowane egzemplarze m.in. w Dumbarton Oaks):
- *     prostokątna tunika bez rękawów z pól czarno-/brunatno-kremowych, z
- *     czerwonym trójkątnym jarzmem pod szyją. Kwadraty = TOCAPU, pas wzoru
- *     tkackiego. Dlatego Chaska NIE dostaje pikowanego kaftana bawełnianego
- *     (escaupil) — mimo że był autentyczny: statystyka Pancerz 2 to praktycznie
- *     brak ochrony, a kaftan zakryłby najbardziej rozpoznawalny element
- *     sylwetki. Kaftan zostaje propozycją dla jednostek Brązu.
- *  3. HEŁM (chuku) — pleciony z witek/trzciny lub wełniany pikowany, wiązany
- *     pod brodą; poświadczony ikonograficznie (Guamán Poma) i archeologicznie.
- *     Nosi go TYLKO Chaska (piechota wręcz, cel maczug); Estólica — harcownik
- *     o Pancerzu 0/2 i Health 20 — chodzi z gołą głową w samym llautu.
- *     To rozróżnienie sylwetek jest wprost wyprowadzone ze statystyk.
- *  4. TARCZA WALLQANQA/PULLCANCA — mała, PROSTOKĄTNA: rama i deski drewniane,
- *     obicie z tkaniny/skóry jelenia, frędzle u dolnej krawędzi, rzemienny
- *     chwyt. Bez metalowego umba (obecny model gry ma BRĄZOWY boss — patrz
- *     wykaz anachronizmów w raporcie).
- *  5. ESTÓLICA = andyjska nazwa ATLATLA (miotacza oszczepów, propulsora).
- *     Bez niej jednostka nie różni się od zwykłego oszczepnika, więc miotacz
- *     jest tu GŁÓWNYM elementem sylwetki: deska ~50–60 cm z ROWKIEM (dwie
- *     listwy prowadzące), ZACZEPEM/hakiem na tylnym końcu (KOŚĆ lub twarde
- *     drewno — NIE metal), uchwytem z dwoma kołkami/pętlami na palce.
- *     Oszczep leży W ROWKU, ogonem opartym o hak.
- *  6. GROTY — OBSYDIAN / chert, przywiązane rzemieniem do drzewca; lotki
- *     z piór. Zero brązu (obecny model gry ma brązowy grot i brązowy hak
- *     atlatla — anachronizm w epoce kamienia).
- *  7. LLAUTU — pleciona wielobarwna taśma wełniana owinięta wokół głowy,
- *     NIE złota obręcz. Złota opaska z frędzlą (mascapaicha) to insygnium
- *     samego Sapa Inki; obecny model gry daje zwykłemu Chasce złote llautu —
- *     poprawione na plecionkę w barwnikach roślinnych/koszenilowych.
- *     Z tego samego powodu obaj NIE mają złotych kolczyków-krążków: orejones
- *     („uszaci") to szlachta Cuzco, nie szeregowi wojownicy.
- *  8. SANDAŁY USUTA — podeszwa ze skóry lamy/łyka + rzemienie przez podbicie
- *     i kostkę (obecny model gry: jeden klocek-stopa).
- *  9. NASZYJNIK ZE SPONDYLUSA (mullu) — muszla kolczasta z ciepłych wód
- *     Ekwadoru, najcenniejszy przedmiot wymiany w Andach, noszona jako
- *     paciorki. Element drobny, ale mocno „andyjski" kolorystycznie.
- * 10. CHUSPA — tkana sakiewka na liście koki przy pasie; powszechna,
- *     wizualnie czytelna (frędzle).
- * 11. ŚWIADOME POMINIĘCIA:
- *     • PROCA HUARACA — autentyczna i często noszona razem z maczugą, ale
- *       w grze istnieje ODRĘBNA jednostka „Procarz (Huaracoc)", której proca
- *       jest znakiem rozpoznawczym. Dublowanie zatarłoby czytelność ról na
- *       mapie, więc pomijam mimo zgody w zleceniu (uzasadnienie w raporcie).
- *     • MOTYW „CHAKANY" jako świętego symbolu — schodkowy krzyż jest
- *       autentycznym motywem tkackim i architektonicznym, ale jego kult jako
- *       „świętego symbolu Inków" to w dużej mierze konstrukt XX-wieczny.
- *       Używam schodkowo-rombowych pasów jako WZORU TKACKIEGO, nie emblematu.
- *     • ZŁOTO/SREBRO — zero na obu modelach: to metale elit i kultu, nie
- *       wyposażenie szeregowca (patrz pkt 7).
+ * Zgodność historyczna (Andy bez żelaza, bez złota u szeregowych):
+ *  - Chaska: unku w szachownicę (tocapu) z czerwonym jarzmem, macana z
+ *    kamienną głowicą gwiaździstą na drewnie chonta, pleciony hełm chuku,
+ *    llautu, mała prostokątna tarcza wallqanqa, chuspa, spondylus, usuta.
+ *  - Estólica: llautu i pióropusz bez hełmu i tarczy, unku ochrowe z pasami
+ *    tkackimi, miotacz (atlatl) z kościanym hakiem, groty obsydianowe,
+ *    razem 6 pocisków (1 w miotaczu, 3 w lewej ręce, 2 w kołczanie).
  *
- * Budżet docelowy: ~85–90 mesh / ~1100–1200 tri na figurkę
- * (obecne modele gry: Chaska 35 mesh / 420 tri, Estólica 33 mesh / 392 tri;
- *  wzorzec Hastati Opus 5: 92 mesh / 1378 tri).
+ * KOLOR GRACZA — Chaska: peleryna yacolla, lico tarczy, obrzeże unku, boczne
+ * pióra. Estólica: szarfa, pas, dół unku, pióropusz, wiązanie kucyka, kołczan.
  */
 
 import * as THREE from 'three';
 import { HEX_R } from './hexutil';
+import {
+  AV, Kit, Palette, add, alignY, avatarArm, avatarFist, avatarFoot, avatarHead, avatarLeg,
+  band, bone, dome, finishUnit, furPatch, grp, rng, v3, type FaceStyle, type V3,
+} from './kamien-avatar-g2';
 
-type MatFactory = (color: number, metalness?: number, roughness?: number,
-                   transparent?: boolean, opacity?: number) => THREE.MeshStandardMaterial;
+const KIT = new Kit();
 
-function makeMats(): { mats: THREE.Material[]; mat: MatFactory } {
-  const mats: THREE.Material[] = [];
-  const mat: MatFactory = (color, metalness = 0.1, roughness = 0.7, transparent = false, opacity = 1.0) => {
-    const m = new THREE.MeshStandardMaterial({ color, metalness, roughness, transparent, opacity });
-    mats.push(m);
-    return m;
+// ── paleta: barwniki i surowce andyjskie ───────────────────────────────────
+const SKIN        = 0xc8875a;
+const SKIN_SHADE  = 0xa8663f;
+const SKIN_YOUNG  = 0xd69a66;
+const SKIN_Y_SH   = 0xb4764a;
+const HAIR        = 0x231a15;
+const HAIR_HI     = 0x46342a;
+const COCHINEAL   = 0xb52a30;
+const OCHRE       = 0xd39a2c;
+const CREAM       = 0xe8dcc0;
+const BROWN_DK    = 0x4a3324;
+const INDIGO      = 0x2e4a72;
+const TEAL        = 0x2a9d8f;
+const STONE       = 0x8a8c80;
+const STONE_DK    = 0x646a62;
+const OBSIDIAN    = 0x2a2430;
+const CHONTA      = BROWN_DK;
+const WOOD        = 0x8a6238;
+const WOOD_LT     = 0xc29a58;   // trzcina i jasne drewno
+const LEATHER     = 0x7a5230;
+const LEATHER_DK  = 0x46301c;
+const BONE        = CREAM;
+const SPONDYLUS   = 0xe0602c;
+const FEATHER     = 0xf6f2e8;
+const EYE_WHITE   = FEATHER;
+const IRIS        = LEATHER_DK;
+const EYE_DK      = HAIR;
+const LIP         = LEATHER;   // kreska uśmiechu (Estólica)
+
+interface Ctx {
+  p: Palette;
+  g: THREE.Group;
+}
+
+function face(p: Palette, skin: number, shade: number, grin: boolean): FaceStyle {
+  return {
+    skin: p.m(skin, 0.72), skinShade: p.m(shade, 0.76), brow: p.m(HAIR, 0.9),
+    white: p.m(EYE_WHITE, 0.45), iris: p.m(IRIS, 0.4), dark: p.m(EYE_DK, 0.35),
+    // przy grymasie wargi w cieniu skóry — brązowa górna warga czytała się jak wąs
+    lip: grin ? p.m(shade, 0.76) : p.m(LIP, 0.6), grin, lipHalf: 0.030,
   };
-  return { mats, mat };
 }
 
-// ── paleta: barwniki i surowce andyjskie (bez metali szlachetnych) ─────────
-const KI_SKIN       = 0xe0ac69;   // karnacja (Estólica — jak w starym modelu)
-const KI_SKIN_DARK  = 0xc89058;   // karnacja ogorzała (Chaska — jak w starym)
-const KI_SKIN_SHADE = 0xb07c46;   // cień żuchwy / dłonie
-const KI_HAIR       = 0x3c2c20;   // włosy (czerń rozjaśniona do ciemnego brązu — czysta czerń
-                                  //        czyta się z 52° jak dziura w modelu)
-const KI_COCHINEAL  = 0xa8232c;   // czerwień koszenili (Dactylopius coccus)
-const KI_OCHRE      = 0xc8932e;   // ochra / barwnik z chilca
-const KI_CREAM      = 0xe4d8bc;   // niebarwiona wełna alpaki / bawełna
-const KI_BROWN_DK   = 0x5e4632;   // brunat (ciemne pola szachownicy unku)
-const KI_INDIGO     = 0x2e4a6e;   // indygo andyjskie (Indigofera suffruticosa)
-const KI_TEAL       = 0x2a9d8f;   // turkus / chryzokola (akcent serii)
-const KI_STONE_HEAD = 0x77786a;   // andezyt-diorit: głowica maczugi
-const KI_STONE_LT   = 0x8f9084;   // jaśniejsze szlify kolców
-const KI_OBSIDIAN   = 0x2a2430;   // obsydian: groty
-const KI_CHONTA     = 0x3b2a1c;   // twarde drewno palmy chonta (trzonek macany)
-const KI_WOOD       = 0x7a5c3a;   // zwykłe drewno (atlatl, deski tarczy)
-const KI_WOOD_LT    = 0x94724a;   // jaśniejsze drewno (listwy rowka)
-const KI_LEATHER    = 0x6b4a28;   // rzemienie, sandały usuta
-const KI_LEATHER_DK = 0x4e351c;   // ciemny rzemień / oplot
-const KI_BONE       = 0xd8cdb4;   // kość: hak atlatla, paciorki
-const KI_SPONDYLUS  = 0xd85a2e;   // muszla spondylus (mullu)
-const KI_FEATHER    = 0xf4f0e6;   // białe pióro
-const KI_EYE        = 0x1a1008;   // oczy
-
-// ── wymiary sylwetki: IDENTYCZNE z rodziną IK_* (porównywalność 1:1) ───────
-const KI_HIP_Y     = 0.208 * HEX_R;
-const KI_TORSO_W   = 0.180 * HEX_R;
-const KI_TORSO_H   = 0.205 * HEX_R;
-const KI_TORSO_D   = 0.100 * HEX_R;
-const KI_TORSO_BOT = 0.240 * HEX_R;
-const KI_TORSO_CTR = KI_TORSO_BOT + KI_TORSO_H * 0.5;
-const KI_TORSO_TOP = KI_TORSO_BOT + KI_TORSO_H;
-const KI_NECK_H    = 0.028 * HEX_R;
-const KI_HEAD_S    = 0.128 * HEX_R;
-const KI_HEAD_CTR  = KI_TORSO_TOP + KI_NECK_H + KI_HEAD_S * 0.5;
-const KI_HEAD_TOP  = KI_TORSO_TOP + KI_NECK_H + KI_HEAD_S;
-const KI_SHLD_X    = KI_TORSO_W * 0.5 + 0.030 * HEX_R;
-const KI_SHLD_Y    = KI_TORSO_TOP - 0.024 * HEX_R;
-const KI_HIP_X     = 0.052 * HEX_R;
-const KI_THIGH_L   = 0.104 * HEX_R;
-const KI_SHIN_L    = 0.096 * HEX_R;
-const KI_UPARM_L   = 0.100 * HEX_R;
-const KI_FOREARM_L = 0.092 * HEX_R;
-
-// ── geometrie-singletony (lazy) ────────────────────────────────────────────
-// anatomia
-let gKITorso:    THREE.BoxGeometry | null = null;
-let gKIChest:    THREE.BoxGeometry | null = null;
-let gKINeck:     THREE.BoxGeometry | null = null;
-let gKIHead:     THREE.BoxGeometry | null = null;
-let gKIJaw:      THREE.BoxGeometry | null = null;
-let gKINose:     THREE.BoxGeometry | null = null;
-let gKIEye:      THREE.BoxGeometry | null = null;
-let gKIBrow:     THREE.BoxGeometry | null = null;
-let gKIHairBack: THREE.BoxGeometry | null = null;
-let gKIHairFrng: THREE.BoxGeometry | null = null;
-let gKIThigh:    THREE.BoxGeometry | null = null;
-let gKIShin:     THREE.BoxGeometry | null = null;
-let gKIUpArm:    THREE.BoxGeometry | null = null;
-let gKIForearm:  THREE.BoxGeometry | null = null;
-let gKIFist:     THREE.BoxGeometry | null = null;
-// sandały usuta
-let gKISole:     THREE.BoxGeometry | null = null;
-let gKIToes:     THREE.BoxGeometry | null = null;
-let gKIStrapF:   THREE.BoxGeometry | null = null;
-let gKIStrapA:   THREE.BoxGeometry | null = null;
-// tekstylia
-let gKISkirt:    THREE.BoxGeometry | null = null;
-let gKIHemBand:  THREE.BoxGeometry | null = null;
-let gKIBelt:     THREE.BoxGeometry | null = null;
-let gKIBeltPat:  THREE.BoxGeometry | null = null;
-let gKITocapu:   THREE.BoxGeometry | null = null;
-let gKIYoke:     THREE.BoxGeometry | null = null;
-let gKIStripe:   THREE.BoxGeometry | null = null;
-let gKIStepMotif:THREE.BoxGeometry | null = null;
-let gKIDiamond:  THREE.BoxGeometry | null = null;
-let gKIChuspa:   THREE.BoxGeometry | null = null;
-let gKIChuspaFl: THREE.BoxGeometry | null = null;
-let gKIFringe:   THREE.BoxGeometry | null = null;
-let gKIBead:     THREE.BoxGeometry | null = null;
-let gKIArmBand:  THREE.BoxGeometry | null = null;
-// głowa: llautu + hełm chuku + pióra
-let gKILlautu:   THREE.BoxGeometry | null = null;
-let gKILlautuP:  THREE.BoxGeometry | null = null;
-let gKIChukuBowl:THREE.CylinderGeometry | null = null;
-let gKIChukuRing:THREE.CylinderGeometry | null = null;
-let gKIChukuNeck:THREE.BoxGeometry | null = null;
-let gKIChukuTie: THREE.BoxGeometry | null = null;
-let gKIFeather:  THREE.BoxGeometry | null = null;
-let gKIFeatTip:  THREE.BoxGeometry | null = null;
-let gKIPlume:    THREE.BoxGeometry | null = null;
-// macana (maczuga gwiaździsta)
-let gKIHaft:     THREE.CylinderGeometry | null = null;
-let gKIHaftWrap: THREE.CylinderGeometry | null = null;
-let gKIHaftKnob: THREE.CylinderGeometry | null = null;
-let gKIMaceDisc: THREE.CylinderGeometry | null = null;
-let gKIMaceHub:  THREE.CylinderGeometry | null = null;
-let gKIMaceSpike:THREE.ConeGeometry | null = null;
-let gKIThong:    THREE.BoxGeometry | null = null;
-// tarcza wallqanqa
-let gKIShBoard:  THREE.BoxGeometry | null = null;
-let gKIShFace:   THREE.BoxGeometry | null = null;
-let gKIShRail:   THREE.BoxGeometry | null = null;
-let gKIShEdgeV:  THREE.BoxGeometry | null = null;
-let gKIShMotif:  THREE.BoxGeometry | null = null;
-let gKIShGrip:   THREE.BoxGeometry | null = null;
-let gKIShPorpax: THREE.BoxGeometry | null = null;
-// estólica (atlatl) + oszczepy
-let gKIAtlBody:  THREE.BoxGeometry | null = null;
-let gKIAtlRail:  THREE.BoxGeometry | null = null;
-let gKIAtlHook:  THREE.BoxGeometry | null = null;
-let gKIAtlGrip:  THREE.BoxGeometry | null = null;
-let gKIAtlPeg:   THREE.CylinderGeometry | null = null;
-let gKIAtlLoop:  THREE.BoxGeometry | null = null;
-let gKIDartShaft:THREE.CylinderGeometry | null = null;
-let gKIDartFore: THREE.CylinderGeometry | null = null;
-let gKIDartTip:  THREE.ConeGeometry | null = null;
-let gKIDartLash: THREE.BoxGeometry | null = null;
-let gKIFletch:   THREE.BoxGeometry | null = null;
-let gKIQuiverTie:THREE.BoxGeometry | null = null;
-
-function getKITorso():    THREE.BoxGeometry { return (gKITorso    ||= new THREE.BoxGeometry(KI_TORSO_W, KI_TORSO_H, KI_TORSO_D)); }
-function getKIChest():    THREE.BoxGeometry { return (gKIChest    ||= new THREE.BoxGeometry(KI_TORSO_W * 1.04, 0.070 * HEX_R, KI_TORSO_D * 1.06)); }
-function getKINeck():     THREE.BoxGeometry { return (gKINeck     ||= new THREE.BoxGeometry(0.042 * HEX_R, KI_NECK_H * 1.6, 0.042 * HEX_R)); }
-function getKIHead():     THREE.BoxGeometry { return (gKIHead     ||= new THREE.BoxGeometry(KI_HEAD_S, KI_HEAD_S, KI_HEAD_S)); }
-function getKIJaw():      THREE.BoxGeometry { return (gKIJaw      ||= new THREE.BoxGeometry(0.086 * HEX_R, 0.034 * HEX_R, 0.038 * HEX_R)); }
-function getKINose():     THREE.BoxGeometry { return (gKINose     ||= new THREE.BoxGeometry(0.021 * HEX_R, 0.030 * HEX_R, 0.018 * HEX_R)); }
-function getKIEye():      THREE.BoxGeometry { return (gKIEye      ||= new THREE.BoxGeometry(0.020 * HEX_R, 0.012 * HEX_R, 0.008 * HEX_R)); }
-function getKIBrow():     THREE.BoxGeometry { return (gKIBrow     ||= new THREE.BoxGeometry(0.026 * HEX_R, 0.008 * HEX_R, 0.008 * HEX_R)); }
-function getKIHairBack(): THREE.BoxGeometry { return (gKIHairBack ||= new THREE.BoxGeometry(KI_HEAD_S * 1.02, KI_HEAD_S * 0.80, 0.030 * HEX_R)); }
-function getKIHairFrng(): THREE.BoxGeometry { return (gKIHairFrng ||= new THREE.BoxGeometry(KI_HEAD_S * 0.90, 0.018 * HEX_R, KI_HEAD_S * 0.88)); }
-function getKIThigh():    THREE.BoxGeometry { return (gKIThigh    ||= new THREE.BoxGeometry(0.056 * HEX_R, KI_THIGH_L, 0.060 * HEX_R)); }
-function getKIShin():     THREE.BoxGeometry { return (gKIShin     ||= new THREE.BoxGeometry(0.038 * HEX_R, KI_SHIN_L, 0.042 * HEX_R)); }
-function getKIUpArm():    THREE.BoxGeometry { return (gKIUpArm    ||= new THREE.BoxGeometry(0.054 * HEX_R, KI_UPARM_L, 0.054 * HEX_R)); }
-function getKIForearm():  THREE.BoxGeometry { return (gKIForearm  ||= new THREE.BoxGeometry(0.040 * HEX_R, KI_FOREARM_L, 0.040 * HEX_R)); }
-function getKIFist():     THREE.BoxGeometry { return (gKIFist     ||= new THREE.BoxGeometry(0.046 * HEX_R, 0.046 * HEX_R, 0.048 * HEX_R)); }
-function getKISole():     THREE.BoxGeometry { return (gKISole     ||= new THREE.BoxGeometry(0.046 * HEX_R, 0.011 * HEX_R, 0.084 * HEX_R)); }
-function getKIToes():     THREE.BoxGeometry { return (gKIToes     ||= new THREE.BoxGeometry(0.042 * HEX_R, 0.014 * HEX_R, 0.026 * HEX_R)); }
-function getKIStrapF():   THREE.BoxGeometry { return (gKIStrapF   ||= new THREE.BoxGeometry(0.048 * HEX_R, 0.009 * HEX_R, 0.016 * HEX_R)); }
-function getKIStrapA():   THREE.BoxGeometry { return (gKIStrapA   ||= new THREE.BoxGeometry(0.040 * HEX_R, 0.030 * HEX_R, 0.010 * HEX_R)); }
-function getKISkirt():    THREE.BoxGeometry { return (gKISkirt    ||= new THREE.BoxGeometry(0.196 * HEX_R, 0.070 * HEX_R, 0.118 * HEX_R)); }
-function getKIHemBand():  THREE.BoxGeometry { return (gKIHemBand  ||= new THREE.BoxGeometry(0.204 * HEX_R, 0.026 * HEX_R, 0.124 * HEX_R)); }
-function getKIBelt():     THREE.BoxGeometry { return (gKIBelt     ||= new THREE.BoxGeometry(0.190 * HEX_R, 0.030 * HEX_R, 0.112 * HEX_R)); }
-function getKIBeltPat():  THREE.BoxGeometry { return (gKIBeltPat  ||= new THREE.BoxGeometry(0.022 * HEX_R, 0.022 * HEX_R, 0.010 * HEX_R)); }
-function getKITocapu():   THREE.BoxGeometry { return (gKITocapu   ||= new THREE.BoxGeometry(0.042 * HEX_R, 0.042 * HEX_R, 0.010 * HEX_R)); }
-function getKIYoke():     THREE.BoxGeometry { return (gKIYoke     ||= new THREE.BoxGeometry(0.096 * HEX_R, 0.030 * HEX_R, 0.012 * HEX_R)); }
-function getKIStripe():   THREE.BoxGeometry { return (gKIStripe   ||= new THREE.BoxGeometry(0.184 * HEX_R, 0.018 * HEX_R, 0.010 * HEX_R)); }
-function getKIStepMotif():THREE.BoxGeometry { return (gKIStepMotif||= new THREE.BoxGeometry(0.026 * HEX_R, 0.014 * HEX_R, 0.009 * HEX_R)); }
-function getKIDiamond():  THREE.BoxGeometry { return (gKIDiamond  ||= new THREE.BoxGeometry(0.030 * HEX_R, 0.030 * HEX_R, 0.010 * HEX_R)); }
-function getKIChuspa():   THREE.BoxGeometry { return (gKIChuspa   ||= new THREE.BoxGeometry(0.048 * HEX_R, 0.052 * HEX_R, 0.024 * HEX_R)); }
-function getKIChuspaFl(): THREE.BoxGeometry { return (gKIChuspaFl ||= new THREE.BoxGeometry(0.050 * HEX_R, 0.018 * HEX_R, 0.026 * HEX_R)); }
-function getKIFringe():   THREE.BoxGeometry { return (gKIFringe   ||= new THREE.BoxGeometry(0.009 * HEX_R, 0.028 * HEX_R, 0.007 * HEX_R)); }
-function getKIBead():     THREE.BoxGeometry { return (gKIBead     ||= new THREE.BoxGeometry(0.014 * HEX_R, 0.014 * HEX_R, 0.010 * HEX_R)); }
-function getKIArmBand():  THREE.BoxGeometry { return (gKIArmBand  ||= new THREE.BoxGeometry(0.046 * HEX_R, 0.020 * HEX_R, 0.046 * HEX_R)); }
-function getKILlautu():   THREE.BoxGeometry { return (gKILlautu   ||= new THREE.BoxGeometry(0.140 * HEX_R, 0.026 * HEX_R, 0.140 * HEX_R)); }
-function getKILlautuP():  THREE.BoxGeometry { return (gKILlautuP  ||= new THREE.BoxGeometry(0.030 * HEX_R, 0.012 * HEX_R, 0.010 * HEX_R)); }
-function getKIChukuBowl():THREE.CylinderGeometry { return (gKIChukuBowl ||= new THREE.CylinderGeometry(0.046 * HEX_R, 0.068 * HEX_R, 0.054 * HEX_R, 8, 1)); }
-function getKIChukuRing():THREE.CylinderGeometry { return (gKIChukuRing ||= new THREE.CylinderGeometry(0.070 * HEX_R, 0.072 * HEX_R, 0.011 * HEX_R, 8, 1)); }
-function getKIChukuNeck():THREE.BoxGeometry { return (gKIChukuNeck||= new THREE.BoxGeometry(0.124 * HEX_R, 0.016 * HEX_R, 0.044 * HEX_R)); }
-function getKIChukuTie(): THREE.BoxGeometry { return (gKIChukuTie ||= new THREE.BoxGeometry(0.012 * HEX_R, 0.062 * HEX_R, 0.010 * HEX_R)); }
-function getKIFeather():  THREE.BoxGeometry { return (gKIFeather  ||= new THREE.BoxGeometry(0.025 * HEX_R, 0.092 * HEX_R, 0.014 * HEX_R)); }
-function getKIFeatTip():  THREE.BoxGeometry { return (gKIFeatTip  ||= new THREE.BoxGeometry(0.015 * HEX_R, 0.032 * HEX_R, 0.011 * HEX_R)); }
-function getKIPlume():    THREE.BoxGeometry { return (gKIPlume    ||= new THREE.BoxGeometry(0.015 * HEX_R, 0.078 * HEX_R, 0.024 * HEX_R)); }
-function getKIHaft():     THREE.CylinderGeometry { return (gKIHaft     ||= new THREE.CylinderGeometry(0.012 * HEX_R, 0.015 * HEX_R, 0.290 * HEX_R, 6, 1)); }
-function getKIHaftWrap(): THREE.CylinderGeometry { return (gKIHaftWrap ||= new THREE.CylinderGeometry(0.017 * HEX_R, 0.017 * HEX_R, 0.022 * HEX_R, 6, 1)); }
-function getKIHaftKnob(): THREE.CylinderGeometry { return (gKIHaftKnob ||= new THREE.CylinderGeometry(0.019 * HEX_R, 0.014 * HEX_R, 0.018 * HEX_R, 6, 1)); }
-function getKIMaceDisc():THREE.CylinderGeometry { return (gKIMaceDisc ||= new THREE.CylinderGeometry(0.036 * HEX_R, 0.036 * HEX_R, 0.030 * HEX_R, 6, 1)); }
-function getKIMaceHub(): THREE.CylinderGeometry { return (gKIMaceHub  ||= new THREE.CylinderGeometry(0.021 * HEX_R, 0.021 * HEX_R, 0.052 * HEX_R, 6, 1)); }
-function getKIMaceSpike():THREE.ConeGeometry { return (gKIMaceSpike||= new THREE.ConeGeometry(0.019 * HEX_R, 0.048 * HEX_R, 4)); }
-function getKIThong():    THREE.BoxGeometry { return (gKIThong    ||= new THREE.BoxGeometry(0.008 * HEX_R, 0.044 * HEX_R, 0.008 * HEX_R)); }
-function getKIShBoard():  THREE.BoxGeometry { return (gKIShBoard  ||= new THREE.BoxGeometry(0.100 * HEX_R, 0.126 * HEX_R, 0.013 * HEX_R)); }
-function getKIShFace():   THREE.BoxGeometry { return (gKIShFace   ||= new THREE.BoxGeometry(0.092 * HEX_R, 0.118 * HEX_R, 0.008 * HEX_R)); }
-function getKIShRail():   THREE.BoxGeometry { return (gKIShRail   ||= new THREE.BoxGeometry(0.108 * HEX_R, 0.014 * HEX_R, 0.019 * HEX_R)); }
-function getKIShEdgeV():  THREE.BoxGeometry { return (gKIShEdgeV  ||= new THREE.BoxGeometry(0.012 * HEX_R, 0.126 * HEX_R, 0.018 * HEX_R)); }
-function getKIShMotif():  THREE.BoxGeometry { return (gKIShMotif  ||= new THREE.BoxGeometry(0.028 * HEX_R, 0.028 * HEX_R, 0.008 * HEX_R)); }
-function getKIShGrip():   THREE.BoxGeometry { return (gKIShGrip   ||= new THREE.BoxGeometry(0.050 * HEX_R, 0.013 * HEX_R, 0.013 * HEX_R)); }
-function getKIShPorpax(): THREE.BoxGeometry { return (gKIShPorpax ||= new THREE.BoxGeometry(0.066 * HEX_R, 0.018 * HEX_R, 0.010 * HEX_R)); }
-function getKIAtlBody():  THREE.BoxGeometry { return (gKIAtlBody  ||= new THREE.BoxGeometry(0.038 * HEX_R, 0.236 * HEX_R, 0.016 * HEX_R)); }
-function getKIAtlRail():  THREE.BoxGeometry { return (gKIAtlRail  ||= new THREE.BoxGeometry(0.009 * HEX_R, 0.212 * HEX_R, 0.015 * HEX_R)); }
-function getKIAtlHook():  THREE.BoxGeometry { return (gKIAtlHook  ||= new THREE.BoxGeometry(0.014 * HEX_R, 0.026 * HEX_R, 0.016 * HEX_R)); }
-function getKIAtlGrip():  THREE.BoxGeometry { return (gKIAtlGrip  ||= new THREE.BoxGeometry(0.034 * HEX_R, 0.046 * HEX_R, 0.020 * HEX_R)); }
-function getKIAtlPeg():   THREE.CylinderGeometry { return (gKIAtlPeg   ||= new THREE.CylinderGeometry(0.007 * HEX_R, 0.007 * HEX_R, 0.026 * HEX_R, 6, 1)); }
-function getKIAtlLoop():  THREE.BoxGeometry { return (gKIAtlLoop  ||= new THREE.BoxGeometry(0.030 * HEX_R, 0.010 * HEX_R, 0.024 * HEX_R)); }
-function getKIDartShaft():THREE.CylinderGeometry { return (gKIDartShaft||= new THREE.CylinderGeometry(0.0075 * HEX_R, 0.0075 * HEX_R, 0.300 * HEX_R, 6, 1)); }
-function getKIDartFore(): THREE.CylinderGeometry { return (gKIDartFore ||= new THREE.CylinderGeometry(0.0090 * HEX_R, 0.0090 * HEX_R, 0.048 * HEX_R, 6, 1)); }
-function getKIDartTip():  THREE.ConeGeometry { return (gKIDartTip  ||= new THREE.ConeGeometry(0.014 * HEX_R, 0.044 * HEX_R, 4)); }
-function getKIDartLash(): THREE.BoxGeometry { return (gKIDartLash ||= new THREE.BoxGeometry(0.017 * HEX_R, 0.013 * HEX_R, 0.017 * HEX_R)); }
-function getKIFletch():   THREE.BoxGeometry { return (gKIFletch   ||= new THREE.BoxGeometry(0.020 * HEX_R, 0.036 * HEX_R, 0.005 * HEX_R)); }
-function getKIQuiverTie():THREE.BoxGeometry { return (gKIQuiverTie||= new THREE.BoxGeometry(0.024 * HEX_R, 0.014 * HEX_R, 0.048 * HEX_R)); }
-
-// ---------------------------------------------------------------------------
-// Kinematyka łańcuchowa — konwencja IDENTYCZNA z resztą serii:
-// theta liczone od pionu W DÓŁ, +theta = ku przodowi (+Z);
-// mesh o osi Y kładziemy z rotation.x = PI - theta.
-// ---------------------------------------------------------------------------
-function kiDirDown(theta: number): THREE.Vector3 {
-  return new THREE.Vector3(0, -Math.cos(theta), Math.sin(theta));
+/** Sandał usuta: podeszwa + rzemienie przez podbicie i kostkę. */
+function sandal(c: Ctx, skin: THREE.Material, x: number, z: number, yaw: number, ankle: THREE.Vector3): void {
+  const f = avatarFoot(KIT, c.g, skin, x, z, yaw, 0.010);
+  const sole = c.p.m(LEATHER_DK, 0.9), strap = c.p.m(LEATHER, 0.85);
+  add(f, KIT.box(0.086, 0.014, 0.128, 0.007, 1), sole, 0, -0.003, 0.018);
+  add(f, KIT.box(0.082, 0.010, 0.014, 0.004, 1), strap, 0, 0.042, 0.038);
+  add(f, KIT.box(0.008, 0.040, 0.012, 0.003, 1), strap, 0.038, 0.022, 0.038);
+  add(f, KIT.box(0.008, 0.040, 0.012, 0.003, 1), strap, -0.038, 0.022, 0.038);
+  add(f, KIT.tube([[0, 0.046, 0.040], [0, 0.047, 0.062], [0, 0.020, 0.078]], 0.005, 0.004, 5, 4), strap);
+  add(c.g, KIT.ring(0.036, 0.0065, 5, 14), strap, ankle.x, ankle.y + 0.010, ankle.z, Math.PI / 2);
 }
 
-function kiSeg(
-  group: THREE.Group, geo: THREE.BufferGeometry, mtl: THREE.MeshStandardMaterial,
-  P: THREE.Vector3, theta: number, len: number,
-): THREE.Vector3 {
-  const dir = kiDirDown(theta);
-  const mesh = new THREE.Mesh(geo, mtl);
-  mesh.rotation.x = Math.PI - theta;
-  mesh.position.copy(P.clone().addScaledVector(dir, len * 0.5));
-  group.add(mesh);
-  return P.clone().addScaledVector(dir, len);
+/** Pierścień (opaska) wokół kończyny w punkcie `at`, prostopadły do `dir`. */
+function cuff(c: Ctx, mat: THREE.Material, at: THREE.Vector3, dir: THREE.Vector3, r: number, t: number): void {
+  const g = grp(c.g, at.x, at.y, at.z);
+  alignY(g, dir);
+  add(g, KIT.ring(r, t, 5, 14), mat, 0, 0, 0, Math.PI / 2);
 }
 
-/** Noga w wykroku + SANDAŁ USUTA (podeszwa, palce, rzemień podbicia, kostka). */
-function kiBuildLeg(
-  group: THREE.Group, sx: number, thU: number, thL: number,
-  mThigh: THREE.MeshStandardMaterial, mShin: THREE.MeshStandardMaterial,
-  mSole: THREE.MeshStandardMaterial, mStrap: THREE.MeshStandardMaterial,
-  hipY: number,
-): void {
-  let P = new THREE.Vector3(sx, hipY, 0);
-  P = kiSeg(group, getKIThigh(), mThigh, P, thU, KI_THIGH_L);
-  P.z -= 0.004 * HEX_R;  P.y += 0.008 * HEX_R;
-  P = kiSeg(group, getKIShin(), mShin, P, thL, KI_SHIN_L);
-
-  const fz = P.z + 0.016 * HEX_R;
-  const sole = new THREE.Mesh(getKISole(), mSole);
-  sole.position.set(sx, 0.006 * HEX_R, fz);
-  group.add(sole);
-  const toes = new THREE.Mesh(getKIToes(), mSole);        // palce wystają — sandał, nie but
-  toes.position.set(sx, 0.008 * HEX_R, fz + 0.042 * HEX_R);
-  group.add(toes);
-  const sf = new THREE.Mesh(getKIStrapF(), mStrap);       // rzemień przez podbicie
-  sf.rotation.x = 0.22;
-  sf.position.set(sx, 0.018 * HEX_R, fz + 0.014 * HEX_R);
-  group.add(sf);
-  const sa = new THREE.Mesh(getKIStrapA(), mStrap);       // rzemień wokół kostki
-  sa.position.set(sx, 0.026 * HEX_R, fz - 0.024 * HEX_R);
-  group.add(sa);
-}
-
-/** Ramię: bark→łokieć→nadgarstek (+ opcjonalna pięść). Zwraca OŚ przedramienia. */
-function kiBuildArm(
-  group: THREE.Group, sx: number, thU: number, thF: number,
-  mUp: THREE.MeshStandardMaterial, mFore: THREE.MeshStandardMaterial,
-  mFist: THREE.MeshStandardMaterial | null,
-): { wrist: THREE.Vector3; axis: THREE.Vector3 } {
-  let P = new THREE.Vector3(sx, KI_SHLD_Y, 0);
-  P = kiSeg(group, getKIUpArm(), mUp, P, thU, KI_UPARM_L);
-  P.y += 0.010 * HEX_R;
-  const wrist = kiSeg(group, getKIForearm(), mFore, P, thF, KI_FOREARM_L);
-  if (mFist !== null) {
-    const fist = new THREE.Mesh(getKIFist(), mFist);
-    fist.rotation.x = Math.PI - thF;
-    fist.position.copy(wrist.clone().addScaledVector(kiDirDown(thF), 0.014 * HEX_R));
-    group.add(fist);
-  }
-  return { wrist, axis: kiDirDown(thF) };
-}
-
-/** Tors + szyja: wspólny rdzeń obu jednostek. */
-function kiTorso(group: THREE.Group, mTunic: THREE.MeshStandardMaterial,
-                 mSkin: THREE.MeshStandardMaterial): void {
-  const torso = new THREE.Mesh(getKITorso(), mTunic);
-  torso.position.set(0, KI_TORSO_CTR, 0);
-  group.add(torso);
-  const chest = new THREE.Mesh(getKIChest(), mTunic);   // klatka szersza od talii
-  chest.position.set(0, KI_TORSO_TOP - 0.038 * HEX_R, 0);
-  group.add(chest);
-  const neck = new THREE.Mesh(getKINeck(), mSkin);
-  neck.position.set(0, KI_TORSO_TOP + KI_NECK_H * 0.5, 0);
-  group.add(neck);
-}
-
-/**
- * Głowa: czaszka + żuchwa + nos + oczy + brwi + CZARNE WŁOSY (tył + grzywka).
- * Twarze andyjskie zostają ODKRYTE (żadna z tych jednostek nie ma maski).
- */
-function kiHead(
-  group: THREE.Group, mSkin: THREE.MeshStandardMaterial,
-  mSkinDk: THREE.MeshStandardMaterial, mHair: THREE.MeshStandardMaterial,
-  mEye: THREE.MeshStandardMaterial,
-): void {
-  const head = new THREE.Mesh(getKIHead(), mSkin);
-  head.position.set(0, KI_HEAD_CTR, 0);
-  group.add(head);
-  const jaw = new THREE.Mesh(getKIJaw(), mSkinDk);
-  jaw.position.set(0, KI_HEAD_CTR - KI_HEAD_S * 0.38, 0.010 * HEX_R);
-  group.add(jaw);
-  const nose = new THREE.Mesh(getKINose(), mSkin);       // wydatny profil andyjski
-  nose.position.set(0, KI_HEAD_CTR - 0.002 * HEX_R, KI_HEAD_S * 0.5 + 0.007 * HEX_R);
-  group.add(nose);
-  for (const sx of [-1, 1]) {
-    const eye = new THREE.Mesh(getKIEye(), mEye);
-    eye.position.set(sx * 0.026 * HEX_R, KI_HEAD_CTR + 0.014 * HEX_R, KI_HEAD_S * 0.5 + 0.002 * HEX_R);
-    group.add(eye);
-    const brow = new THREE.Mesh(getKIBrow(), mHair);
-    brow.position.set(sx * 0.026 * HEX_R, KI_HEAD_CTR + 0.026 * HEX_R, KI_HEAD_S * 0.5 + 0.002 * HEX_R);
-    group.add(brow);
-  }
-  const hairB = new THREE.Mesh(getKIHairBack(), mHair);
-  hairB.position.set(0, KI_HEAD_CTR - 0.006 * HEX_R, -(KI_HEAD_S * 0.5 + 0.011 * HEX_R));
-  group.add(hairB);
-  const hairF = new THREE.Mesh(getKIHairFrng(), mHair);  // czupryna na czubku, POD llautu
-  hairF.position.set(0, KI_HEAD_CTR + KI_HEAD_S * 0.46, 0.002 * HEX_R);
-  group.add(hairF);
-}
-
-/** Dół unku: spódnica + pas graniczny (obrzeże tkackie) + pas chumpi. */
-function kiSkirtSet(
-  group: THREE.Group, mSkirt: THREE.MeshStandardMaterial,
-  mBorder: THREE.MeshStandardMaterial, mBelt: THREE.MeshStandardMaterial,
-): void {
-  const skirt = new THREE.Mesh(getKISkirt(), mSkirt);
-  skirt.position.set(0, KI_TORSO_BOT - 0.018 * HEX_R, 0);
-  group.add(skirt);
-  const border = new THREE.Mesh(getKIHemBand(), mBorder);
-  border.position.set(0, KI_TORSO_BOT - 0.050 * HEX_R, 0);
-  group.add(border);
-  const belt = new THREE.Mesh(getKIBelt(), mBelt);
-  belt.position.set(0, 0.252 * HEX_R, 0);
-  group.add(belt);
-}
-
-/** CHUSPA — tkana sakiewka na koce/koka przy pasie, z frędzlami. */
-function kiChuspa(
-  group: THREE.Group, sx: number, mBag: THREE.MeshStandardMaterial,
-  mFlap: THREE.MeshStandardMaterial, mFringe: THREE.MeshStandardMaterial,
-): void {
-  const x = sx * (KI_TORSO_W * 0.5 + 0.020 * HEX_R);
-  const bag = new THREE.Mesh(getKIChuspa(), mBag);
-  bag.position.set(x, KI_TORSO_BOT - 0.044 * HEX_R, 0.024 * HEX_R);
-  group.add(bag);
-  const flap = new THREE.Mesh(getKIChuspaFl(), mFlap);
-  flap.position.set(x, KI_TORSO_BOT - 0.012 * HEX_R, 0.024 * HEX_R);
-  group.add(flap);
-  for (const dx of [-0.014, 0.014]) {
-    const fr = new THREE.Mesh(getKIFringe(), mFringe);
-    fr.scale.set(1.0, 0.7, 1.0);
-    fr.position.set(x + dx * HEX_R, KI_TORSO_BOT - 0.080 * HEX_R, 0.024 * HEX_R);
-    group.add(fr);
+/** Frędzle: krótkie sznurki od punktów w dół. */
+function fringe(parent: THREE.Object3D, mat: THREE.Material, from: V3, to: V3, n: number, len: number, r = 0.0042): void {
+  const geo = KIT.tube([[0, 0, 0], [0.0012, -len * 0.55, 0.002], [0, -len, 0]], r, r * 0.55, 4, 2);
+  for (let i = 0; i < n; i++) {
+    const t = n === 1 ? 0.5 : i / (n - 1);
+    add(parent, geo, mat,
+      from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, from[2] + (to[2] - from[2]) * t);
   }
 }
 
-/** Naszyjnik z paciorków SPONDYLUSA (mullu) — 5 krążków pod szyją. */
-function kiSpondylus(group: THREE.Group, mShell: THREE.MeshStandardMaterial): void {
-  let i = 0;
-  for (const dx of [-0.042, -0.021, 0.0, 0.021, 0.042]) {
-    const dip = (dx === 0) ? 0.0 : (Math.abs(dx) < 0.03 ? 0.005 : 0.012);
-    const b = new THREE.Mesh(getKIBead(), mShell);
-    b.rotation.z = (i++ - 2) * 0.22;
-    b.position.set(dx * HEX_R, KI_TORSO_TOP - 0.016 * HEX_R + dip * HEX_R,
-                   KI_TORSO_D * 0.5 + 0.012 * HEX_R);
-    group.add(b);
+/** Oszczep/włócznia: drzewce, grot obsydianowy z wiązaniem, lotki. */
+function dart(c: Ctx, tail: THREE.Vector3, tip: THREE.Vector3, fletch: boolean, fletchColor: number): void {
+  const dir = tip.clone().sub(tail);
+  const len = +dir.length().toFixed(4);
+  const g = grp(c.g, tail.x, tail.y, tail.z);
+  alignY(g, dir);
+  add(g, KIT.tube([[0, 0, 0], [0, len - 0.050, 0]], 0.0075, 0.0068, 7, 1), c.p.m(WOOD_LT, 0.8));
+  add(g, KIT.cyl(0.0105, 0.0105, 0.022, 8), c.p.m(LEATHER_DK, 0.9), 0, len - 0.052, 0);
+  add(g, KIT.cyl(0.0095, 0.0095, 0.006, 8), c.p.m(BONE, 0.7), 0, len - 0.066, 0);
+  add(g, KIT.lathe([[0.001, 0], [0.012, 0.004], [0.0185, 0.018], [0.011, 0.040], [0.0005, 0.062]], 6), c.p.m(OBSIDIAN, 0.28, 0.15), 0, len - 0.045, 0);
+  if (fletch) {
+    const fm = c.p.m(fletchColor, 0.9), wm = c.p.m(FEATHER, 0.9);
+    for (let i = 0; i < 3; i++) {
+      const v = grp(g, 0, 0.012, 0, 0, (i * Math.PI * 2) / 3, 0);
+      add(v, KIT.lock([[0, 0, 0.006], [0, 0.026, 0.018], [0, 0.060, 0.008]], 0.010, 0.2, [1, 0, 0], 5, 5), i === 0 ? wm : fm);
+    }
+    add(g, KIT.cyl(0.0095, 0.0095, 0.010, 8), c.p.m(COCHINEAL, 0.85), 0, 0.074, 0);
   }
 }
 
-/**
- * MACANA — kamienna maczuga gwiaździsta NA OSI przedramienia.
- * Trzonek chonta (cylinder) + oplot rzemienny w chwycie + gałka + pętla na
- * nadgarstek; głowica = piasta + krążek + 6 KOLCÓW rozchodzących się
- * promieniście PROSTOPADLE do trzonka (talerz gwiazdy). Nic nie lewituje:
- * cała grupa siedzi w pięści i dziedziczy jej obrót.
- */
-function kiMacana(
-  group: THREE.Group, fist: THREE.Vector3, thF: number,
-  mWood: THREE.MeshStandardMaterial, mWrap: THREE.MeshStandardMaterial,
-  mStone: THREE.MeshStandardMaterial, mStoneLt: THREE.MeshStandardMaterial,
-): void {
-  const wg = new THREE.Group();
-  wg.position.copy(fist);
-  wg.rotation.x = Math.PI - thF;
-
-  const haft = new THREE.Mesh(getKIHaft(), mWood);
-  haft.position.set(0, 0.098 * HEX_R, 0);
-  wg.add(haft);
-  for (const dy of [-0.014, 0.030]) {                 // oplot rzemienny chwytu
-    const wrap = new THREE.Mesh(getKIHaftWrap(), mWrap);
-    wrap.position.set(0, dy * HEX_R, 0);
-    wg.add(wrap);
+/** Naszyjnik z paciorków spondylusa i kości na piersi. */
+function necklace(c: Ctx, z: number, y: number): void {
+  const a = c.p.m(SPONDYLUS, 0.55), b = c.p.m(BONE, 0.65);
+  for (let i = 0; i < 11; i++) {
+    const t = i / 10;
+    const x = -0.058 + t * 0.116;
+    const sag = Math.sin(t * Math.PI);
+    add(c.g, KIT.ball(0.0085, 0.0085, 0.007, 6, 5), i % 2 ? b : a, x, y - sag * 0.032, z + sag * 0.004);
   }
-  const knob = new THREE.Mesh(getKIHaftKnob(), mWood);   // zgrubienie końca trzonka
-  knob.rotation.x = Math.PI;
-  knob.position.set(0, -0.050 * HEX_R, 0);
-  wg.add(knob);
-  for (const [dx, rz] of [[-0.010, 0.55], [0.010, -0.55]] as [number, number][]) {
-    const th = new THREE.Mesh(getKIThong(), mWrap);      // pętla na nadgarstek
-    th.rotation.z = rz;
-    th.position.set(dx * HEX_R, -0.070 * HEX_R, 0.008 * HEX_R);
-    wg.add(th);
-  }
-
-  // ── głowica gwiaździsta ──────────────────────────────────────────────────
-  const HEAD_Y = 0.222 * HEX_R;
-  const hub = new THREE.Mesh(getKIMaceHub(), mStone);    // piasta obejmująca trzonek
-  hub.position.set(0, HEAD_Y, 0);
-  wg.add(hub);
-  const disc = new THREE.Mesh(getKIMaceDisc(), mStone);  // krążek nośny kolców
-  disc.position.set(0, HEAD_Y, 0);
-  wg.add(disc);
-  const YUP = new THREE.Vector3(0, 1, 0);
-  for (let i = 0; i < 6; i++) {                          // 6 kolców promienistych
-    const az = (i / 6) * Math.PI * 2;
-    const dir = new THREE.Vector3(Math.cos(az), 0, Math.sin(az));
-    const spike = new THREE.Mesh(getKIMaceSpike(), (i % 2 === 0) ? mStone : mStoneLt);
-    spike.quaternion.setFromUnitVectors(YUP, dir);
-    spike.position.set(dir.x * 0.054 * HEX_R, HEAD_Y, dir.z * 0.054 * HEX_R);
-    wg.add(spike);
-  }
-  group.add(wg);
+  add(c.g, KIT.lathe([[0.0005, -0.026], [0.014, -0.008], [0.010, 0.004], [0.0005, 0.008]], 7), a, 0, y - 0.042, z + 0.005);
 }
 
-// ===========================================================================
-// 1. CHASKA — WOJOWNIK Z MACZUGĄ (Inkowie, Kamień) — OPUS 5
-// ---------------------------------------------------------------------------
-// Statystyki (units.json): Atak 8 / Obrona 4 / Pancerz 2 / Ruch 3 / Health 80,
-// Przebicie 6, bonus +25% vs Swordsman, morale 100 „walczy do śmierci".
-// Czytam to jako: SZYBKA, AGRESYWNA piechota bez pancerza, której cała siła
-// siedzi w kruszącej broni obuchowej. Stąd: poza szczytowego zamachu, żadnej
-// zbroi (tylko tkanina), pleciony hełm chuku jako jedyna ochrona, mała tarcza.
-// KOLOR GRACZA: lico tarczy + 2 boczne pióra (dokładnie jak w starym modelu).
-// ===========================================================================
+/** Włosy: czarna masa z tyłu i boków + kosmyki (układ głowy). */
+function hairBase(c: Ctx, head: THREE.Group, seed: number, backLen: number): void {
+  const H = AV.headH, W = AV.headW, D = AV.headD;
+  const hm = c.p.m(HAIR, 0.92), hi = c.p.m(HAIR_HI, 0.92);
+  add(head, KIT.box(W * 1.05, H * 0.74, D * 0.58, 0.052, 3), hm, 0, H * 0.11, -D * 0.25);
+  add(head, dome(KIT, W * 0.515, D * 0.505, 0.066, 0.052), hm, 0, H * 0.27, -0.004);
+  const rand = rng(seed);
+  for (let i = 0; i < 11; i++) {
+    const t = i / 10;
+    const x = -W * 0.46 + t * W * 0.92;
+    const z = -D * 0.50 - Math.sin(t * Math.PI) * 0.010 + 0.006;
+    const l = backLen * (0.85 + rand() * 0.3);
+    add(head, KIT.lock([[x * 0.9, H * 0.18, z + 0.004], [x, -H * 0.18, z - 0.012], [x * 1.04, -H * 0.18 - l, z + 0.002]], 0.020, 0.55, [0, 0, 1]), i % 3 === 1 ? hi : hm);
+  }
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const z = 0.030 - i * 0.030;
+      add(head, KIT.lock([[s * W * 0.48, H * 0.34, z], [s * (W * 0.53 + 0.004), H * 0.02, z - 0.010], [s * W * 0.50, -H * (0.20 + i * 0.10), z - 0.020]], 0.016, 0.55, [1, 0, 0]), i === 1 ? hi : hm);
+    }
+  }
+}
+
+/** Grzywka pod opaską: krótkie kosmyki na czole. */
+function hairFringe(c: Ctx, head: THREE.Group, y: number): void {
+  const D = AV.headD;
+  const hm = c.p.m(HAIR, 0.92), hi = c.p.m(HAIR_HI, 0.92);
+  for (let i = 0; i < 7; i++) {
+    const t = i / 6;
+    const x = -0.078 + t * 0.156;
+    const side = Math.abs(t - 0.5) * 2;
+    const z = D / 2 - 0.004 - side * side * 0.026;
+    add(head, KIT.lock([[x * 0.8, y + 0.020, z - 0.012], [x, y, z + 0.008], [x + 0.012, y - 0.020 - side * 0.012, z + 0.001]], 0.0135, 0.55, [0, 0, 1]), i % 3 === 0 ? hi : hm);
+  }
+}
+
+/** Llautu: pleciona wełniana taśma z rombami wokół głowy. */
+function llautu(c: Ctx, head: THREE.Group, y: number): void {
+  const W = AV.headW, D = AV.headD;
+  const a = W / 2 + 0.006, b = D / 2 + 0.007;
+  add(head, band(KIT, a, b, 0.066, 0.028, 0.007), c.p.m(COCHINEAL, 0.85), 0, y, 0);
+  for (const s of [-1, 1]) add(head, band(KIT, a + 0.003, b + 0.003, 0.068, 0.007, 0.004), c.p.m(OCHRE, 0.85), 0, y + s * 0.012, 0);
+  const cr = c.p.m(CREAM, 0.85), te = c.p.m(TEAL, 0.85);
+  for (let i = 0; i < 4; i++) {
+    for (const s of [-1, 1]) {
+      add(head, KIT.flat(0.012, 0.012, 0.005), i % 2 ? te : cr, -0.033 + i * 0.022, y, s * (b + 0.004), 0, 0, Math.PI / 4);
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 1. CHASKA — Wojownik z maczugą
+// ═══════════════════════════════════════════════════════════════════════════
 export function buildMaceWarriorOpus5(ownerColor_: number): THREE.Group {
-  const group = new THREE.Group();
-  const { mats, mat } = makeMats();
+  const c: Ctx = { p: new Palette(), g: new THREE.Group() };
+  const { p, g } = c;
+  const skin = p.m(SKIN, 0.72), shade = p.m(SKIN_SHADE, 0.76);
+  const owner = p.m(ownerColor_, 0.62);
+  const cream = p.m(CREAM, 0.9), brown = p.m(BROWN_DK, 0.9), red = p.m(COCHINEAL, 0.85);
+  const ochre = p.m(OCHRE, 0.85), leather = p.m(LEATHER, 0.85), leatherDk = p.m(LEATHER_DK, 0.9);
+  const wool = p.m(WOOD_LT, 0.95), bone_ = p.m(BONE, 0.65);
 
-  const mSkin    = mat(KI_SKIN_DARK,  0.05, 0.80);
-  const mSkinDk  = mat(KI_SKIN_SHADE, 0.05, 0.82);
-  const mHair    = mat(KI_HAIR,       0.04, 0.88);
-  const mEye     = mat(KI_EYE,        0.02, 0.95);
-  const mCream   = mat(KI_CREAM,      0.04, 0.86);   // jasne pola szachownicy
-  const mBrown   = mat(KI_BROWN_DK,   0.04, 0.88);   // ciemne pola szachownicy
-  const mRed     = mat(KI_COCHINEAL,  0.05, 0.78);   // jarzmo + akcenty
-  const mOchre   = mat(KI_OCHRE,      0.05, 0.82);
-  const mTeal    = mat(KI_TEAL,       0.06, 0.78);
-  const mIndigo  = mat(KI_INDIGO,     0.05, 0.80);
-  const mStone   = mat(KI_STONE_HEAD, 0.06, 0.88);   // andezyt głowicy
-  const mStoneLt = mat(KI_STONE_LT,   0.06, 0.84);
-  const mChonta  = mat(KI_CHONTA,     0.05, 0.82);   // trzonek z palmy chonta
-  const mWood    = mat(KI_WOOD,       0.05, 0.86);
-  const mLeath   = mat(KI_LEATHER,    0.05, 0.84);
-  const mLeathDk = mat(KI_LEATHER_DK, 0.05, 0.88);
-  const mShell   = mat(KI_SPONDYLUS,  0.08, 0.66);
-  const mFeath   = mat(KI_FEATHER,    0.03, 0.92);
-  const mOwner   = mat(ownerColor_,   0.12, 0.68);
+  // ── nogi i sandały (lewa w przód) ────────────────────────────────────────
+  const legL = avatarLeg(KIT, g, { skin }, [0.047, 0.205, 0], [0.062, 0.122, 0.030], [0.068, 0.048, 0.032]);
+  const legR = avatarLeg(KIT, g, { skin }, [-0.047, 0.205, -0.004], [-0.064, 0.120, -0.004], [-0.074, 0.048, -0.034]);
+  sandal(c, skin, 0.070, 0.036, 0.16, legL.ankle);
+  sandal(c, skin, -0.078, -0.034, -0.34, legR.ankle);
+  for (const l of [legL, legR]) {
+    const up = l.knee.clone().sub(l.ankle).normalize();
+    const at = l.knee.clone().addScaledVector(up, -0.022);
+    cuff(c, red, at, up, 0.037, 0.0075);
+    fringe(g, ochre, [at.x - 0.022, at.y - 0.004, at.z + 0.034], [at.x + 0.022, at.y - 0.004, at.z + 0.034], 4, 0.024);
+  }
 
-  const HIP_Y = KI_HIP_Y - 0.010 * HEX_R;
-
-  // ═══ KORPUS + GŁOWA ══════════════════════════════════════════════════════
-  kiTorso(group, mCream, mSkin);
-  kiHead(group, mSkin, mSkinDk, mHair, mEye);
-
-  // ═══ UNKU SZACHOWNICOWY (tunika wojskowa) ════════════════════════════════
-  // Pola tocapu 3 rzędy × 2 kolumny z przodu + 2 z tyłu; jarzmo pod szyją
-  // czerwone (koszenila) — układ wprost z zachowanych tunik wojskowych.
-  let ri = 0;
-  for (const dy of [0.056, 0.008, -0.040]) {
-    let cj = 0;
-    for (const dx of [-0.043, 0.043]) {
-      const sq = new THREE.Mesh(getKITocapu(), ((ri + cj++) % 2 === 0) ? mBrown : mCream);
-      sq.position.set(dx * HEX_R, KI_TORSO_CTR + dy * HEX_R, KI_TORSO_D * 0.5 + 0.006 * HEX_R);
-      group.add(sq);
+  // ── tułów: unku w szachownicę ────────────────────────────────────────────
+  const TW = AV.torsoW, TD = AV.torsoD;
+  add(g, KIT.box(TW, 0.170, TD, 0.032, 3), cream, 0, 0.302, 0);
+  add(g, KIT.box(TW * 1.07, 0.092, TD * 1.09, 0.022, 2, 0.94, 1.04), cream, 0, 0.196, 0);
+  const tile = KIT.flat(0.028, 0.026, 0.005), dot = KIT.flat(0.010, 0.010, 0.004);
+  for (let row = 0; row < 6; row++) {
+    const y = 0.171 + row * 0.028;
+    if (row === 2) continue;                       // tu biegnie pas chumpi
+    const zf = row < 2 ? TD * 0.545 * 1.0 : TD * 0.5;
+    for (let col = 0; col < 5; col++) {
+      if ((row + col) % 2) continue;
+      const x = (col - 2) * 0.030;
+      add(g, tile, brown, x, y, zf + 0.0005);       // tył zakrywa peleryna
+      if ((col + row) % 4 === 0) add(g, dot, row % 2 ? ochre : red, x, y, zf + 0.0032, 0, 0, Math.PI / 4);
     }
-    ri++;
-  }
-  ri = 0;
-  for (const dy of [0.040, -0.012]) {
-    let cj = 0;
-    for (const dx of [-0.043, 0.043]) {
-      const sq = new THREE.Mesh(getKITocapu(), ((ri + cj++) % 2 === 0) ? mCream : mBrown);
-      sq.position.set(dx * HEX_R, KI_TORSO_CTR + dy * HEX_R, -(KI_TORSO_D * 0.5 + 0.006 * HEX_R));
-      group.add(sq);
+    for (const s of [-1, 1]) {                     // boki
+      for (let k = 0; k < 3; k++) {
+        if ((row + k) % 2) continue;
+        add(g, KIT.flat(0.005, 0.026, 0.028), brown, s * (row < 2 ? TW * 0.535 : TW * 0.5), y, (k - 1) * 0.030);
+      }
     }
-    ri++;
   }
-  const yokeF = new THREE.Mesh(getKIYoke(), mRed);     // czerwone jarzmo (przód)
-  yokeF.position.set(0, KI_TORSO_TOP - 0.020 * HEX_R, KI_TORSO_D * 0.5 + 0.008 * HEX_R);
-  group.add(yokeF);
-  const yokeB = new THREE.Mesh(getKIYoke(), mRed);     // i tył
-  yokeB.position.set(0, KI_TORSO_TOP - 0.020 * HEX_R, -(KI_TORSO_D * 0.5 + 0.008 * HEX_R));
-  group.add(yokeB);
+  // czerwone jarzmo (trójkąt) z ochrową lamówką
+  add(g, KIT.poly([[-0.062, 0.030], [0.062, 0.030], [0, -0.052]], 0.006), red, 0, 0.350, TD / 2 + 0.004);
+  add(g, KIT.tube([[-0.064, 0.381, TD / 2 + 0.006], [-0.032, 0.338, TD / 2 + 0.009], [0, 0.296, TD / 2 + 0.008], [0.032, 0.338, TD / 2 + 0.009], [0.064, 0.381, TD / 2 + 0.006]], 0.0055, 0.0055, 5, 12), ochre);
+  add(g, KIT.box(0.110, 0.018, TD * 1.06, 0.008, 1), red, 0, 0.383, 0);
+  // obrzeże i frędzle u dołu (kolor gracza)
+  add(g, KIT.box(TW * 1.135, 0.020, TD * 1.17, 0.008, 1), owner, 0, 0.153, 0);
+  fringe(g, owner, [-0.092, 0.147, TD * 0.57], [0.092, 0.147, TD * 0.57], 12, 0.022);
 
-  // dół unku + tkany pas chumpi z wzorem + chuspa na prawym biodrze
-  kiSkirtSet(group, mBrown, mRed, mOchre);
-  for (const dx of [-0.048, 0.0, 0.048]) {
-    const p = new THREE.Mesh(getKIBeltPat(), mIndigo);
-    p.rotation.z = Math.PI / 4;
-    p.position.set(dx * HEX_R, 0.252 * HEX_R, KI_TORSO_D * 0.5 + 0.014 * HEX_R);
-    group.add(p);
+  // pas chumpi z rombami i węzłem
+  add(g, KIT.box(TW * 1.11, 0.032, TD * 1.15, 0.012, 1), ochre, 0, 0.229, 0);
+  for (let i = 0; i < 5; i++) {
+    add(g, KIT.flat(0.015, 0.015, 0.006), i % 2 ? p.m(TEAL, 0.85) : red, (i - 2) * 0.037, 0.229, TD * 0.575 + 0.001, 0, 0, Math.PI / 4);
   }
-  kiChuspa(group, -1, mTeal, mRed, mOchre);
-  kiSpondylus(group, mShell);
+  add(g, KIT.ball(0.016, 0.014, 0.012, 10, 7), red, -0.030, 0.229, TD * 0.60);
+  add(g, KIT.lock([[-0.030, 0.225, TD * 0.62], [-0.040, 0.195, TD * 0.66], [-0.044, 0.158, TD * 0.64]], 0.011, 0.45, [0, 0, 1]), ochre);
+  add(g, KIT.lock([[-0.024, 0.225, TD * 0.62], [-0.016, 0.200, TD * 0.66], [-0.014, 0.170, TD * 0.64]], 0.011, 0.45, [0, 0, 1]), red);
 
-  // ═══ NOGI: LEWA (+X) wykroczna, PRAWA (-X) zakroczna; sandały usuta ══════
-  kiBuildLeg(group,  KI_HIP_X,  0.55,  0.30, mBrown, mSkin, mLeath, mLeathDk, HIP_Y);
-  kiBuildLeg(group, -KI_HIP_X, -0.50, -0.18, mBrown, mSkin, mLeath, mLeathDk, HIP_Y);
+  // chuspa na prawym biodrze
+  const bag = grp(g, -0.122, 0.180, 0.022, 0, -0.45, 0.08);
+  add(bag, KIT.box(0.052, 0.058, 0.032, 0.012, 1, 0.88, 1.04), p.m(INDIGO, 0.9), 0, 0, 0);
+  add(bag, KIT.box(0.055, 0.022, 0.035, 0.008, 1), red, 0, 0.022, 0);
+  add(bag, KIT.flat(0.046, 0.008, 0.004), cream, 0, -0.002, 0.017);
+  add(bag, KIT.flat(0.046, 0.008, 0.004), ochre, 0, -0.016, 0.017);
+  fringe(bag, ochre, [-0.020, -0.028, 0.008], [0.020, -0.028, 0.008], 6, 0.022);
+  add(bag, KIT.tube([[0.004, 0.028, 0], [0.020, 0.050, -0.006], [0.030, 0.056, -0.012]], 0.0045, 0.0045, 5, 4), leather);
 
-  // ═══ GŁOWA: llautu + PLECIONY HEŁM CHUKU + 3 pióra ═══════════════════════
-  const llautu = new THREE.Mesh(getKILlautu(), mRed);
-  llautu.position.set(0, KI_HEAD_CTR + 0.034 * HEX_R, 0);
-  group.add(llautu);
-  for (const dx of [-0.034, 0.034]) {                 // wzór plecionki llautu
-    const p = new THREE.Mesh(getKILlautuP(), mOchre);
-    p.position.set(dx * HEX_R, KI_HEAD_CTR + 0.034 * HEX_R, KI_HEAD_S * 0.5 + 0.008 * HEX_R);
-    group.add(p);
+  necklace(c, TD / 2 + 0.012, 0.386);
+
+  // ── peleryna yacolla (kolor gracza) ──────────────────────────────────────
+  const capeFn = (u: number, v: number): V3 => {
+    const halfW = 0.128 - 0.040 * v;
+    const x = halfW * (1 - 2 * u);
+    const y = 0.150 + v * 0.236;
+    const flare = (1 - v) * (1 - v);
+    const z = -0.072 - 0.052 * flare - 0.009 * Math.sin(u * Math.PI * 5) * (1 - v) + 0.010 * Math.pow(Math.abs(2 * u - 1), 2);
+    return [x, y, z];
+  };
+  add(g, KIT.sheet('chaskaCape', 20, 8, 0.008, capeFn), owner);
+  const edge = (v: number, off: number): V3[] => [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1].map((u) => {
+    const q = capeFn(u, v);
+    return [q[0], q[1], q[2] - off];
+  });
+  add(g, KIT.tube(edge(0.02, 0.002), 0.0075, 0.0075, 6, 24), ochre);
+  add(g, KIT.tube(edge(0.17, 0.006), 0.0040, 0.0040, 5, 24), cream);
+  for (let i = 0; i < 9; i++) {
+    const q = capeFn(i / 8, 0.0);
+    add(g, KIT.tube([[0, 0, 0], [0, -0.022, -0.002]], 0.0042, 0.0025, 4, 1), ochre, q[0], q[1], q[2]);
   }
-  const bowl = new THREE.Mesh(getKIChukuBowl(), mWood);
-  bowl.position.set(0, KI_HEAD_TOP + 0.026 * HEX_R, 0);
-  group.add(bowl);
-  for (const dy of [0.000, 0.030]) {                  // obręcze plecionki z witek
-    const ring = new THREE.Mesh(getKIChukuRing(), mLeath);
-    ring.scale.set(1.0 - dy * 4.4, 1.0, 1.0 - dy * 4.4);
-    ring.position.set(0, KI_HEAD_TOP + (0.006 + dy) * HEX_R, 0);
-    group.add(ring);
+  for (const s of [-1, 1]) {
+    add(g, KIT.tube([capeFn(s < 0 ? 1 : 0, 1), [s * 0.092, 0.395, -0.030], [s * 0.070, 0.386, 0.040], [s * 0.020, 0.372, TD / 2 + 0.010]], 0.0095, 0.0070, 6, 10), owner);
   }
-  const nape = new THREE.Mesh(getKIChukuNeck(), mWood);   // nakarczek
-  nape.rotation.x = -0.40;
-  nape.position.set(0, KI_HEAD_TOP - 0.012 * HEX_R, -(KI_HEAD_S * 0.5 + 0.026 * HEX_R));
-  group.add(nape);
-  for (const sx of [-1, 1]) {                            // troki pod brodę
-    const tie = new THREE.Mesh(getKIChukuTie(), mLeathDk);
-    tie.rotation.z = sx * 0.10;
-    tie.position.set(sx * (KI_HEAD_S * 0.5 + 0.005 * HEX_R), KI_HEAD_CTR - 0.018 * HEX_R, 0.008 * HEX_R);
-    group.add(tie);
+  add(g, KIT.ball(0.018, 0.018, 0.011, 10, 7), ochre, -0.052, 0.381, TD / 2 + 0.006);
+  add(g, KIT.ball(0.007, 0.007, 0.006, 8, 5), red, -0.052, 0.381, TD / 2 + 0.018);
+
+  // ── prawa ręka: macana uniesiona w bok ───────────────────────────────────
+  const armR = avatarArm(KIT, g, skin, [-AV.shoulderX, AV.shoulderY, 0], [-0.190, 0.372, 0.078], [-1, -0.7, -0.15]);
+  const haft = new THREE.Vector3(-0.20, 1, -0.12).normalize();
+  avatarFist(KIT, g, skin, shade, armR.hand, haft, new THREE.Vector3(-0.2, 0, 1), 1);
+  cuff(c, red, v3([-AV.shoulderX, AV.shoulderY, 0]).addScaledVector(armR.upper, 0.052), armR.upper, 0.038, 0.0085);
+  bone(KIT, g, leather, armR.elbow.clone().lerp(armR.hand, 0.30), armR.elbow.clone().lerp(armR.hand, 0.70), 0.068, 0.070, 0.024, 1);
+  cuff(c, ochre, armR.elbow.clone().lerp(armR.hand, 0.50), armR.fore, 0.037, 0.0045);
+
+  const mace = grp(g, armR.hand.x, armR.hand.y, armR.hand.z);
+  alignY(mace, haft);
+  add(mace, KIT.tube([[0, -0.078, 0], [0, 0.205, 0]], 0.0125, 0.0150, 9, 1), p.m(CHONTA, 0.6));
+  add(mace, KIT.ball(0.020, 0.018, 0.020, 10, 7), p.m(CHONTA, 0.6), 0, -0.084, 0);
+  for (let i = 0; i < 4; i++) add(mace, KIT.ring(0.0145, 0.0042, 5, 12), leather, 0, -0.052 + i * 0.012, 0, Math.PI / 2, 0, 0.12);
+  for (let i = 0; i < 3; i++) add(mace, KIT.ring(0.0150, 0.0038, 5, 12), leather, 0, 0.040 + i * 0.010, 0, Math.PI / 2);
+  // pętla: opaska na nadgarstku i rzemień od niej do gałki trzonka
+  const wrist = armR.elbow.clone().lerp(armR.hand, 0.64);
+  cuff(c, leatherDk, wrist, armR.fore, 0.0385, 0.0052);
+  const butt = armR.hand.clone().addScaledVector(haft, -0.084);
+  const out = butt.clone().sub(wrist);
+  out.addScaledVector(armR.fore, -out.dot(armR.fore)).normalize();
+  const tie = wrist.clone().addScaledVector(out, 0.040);
+  // łuk na zewnątrz i w przód od pięści, żeby rzemień nie ginął w gałce
+  const side = new THREE.Vector3(-0.8, 0, 0.6);
+  const low = butt.clone().addScaledVector(side, 0.032);
+  const high = tie.clone().addScaledVector(side, 0.030);
+  add(g, KIT.tube([butt.toArray(), low.toArray(), high.toArray(), tie.toArray()], 0.0050, 0.0050, 5, 16), leatherDk);
+  const stone = p.m(STONE, 0.62, 0.05), stoneDk = p.m(STONE_DK, 0.7, 0.05);
+  const mh = grp(mace, 0, 0.202, 0, 0, 0.3, 0);
+  add(mh, KIT.lathe([[0.001, -0.032], [0.026, -0.028], [0.044, -0.008], [0.044, 0.008], [0.026, 0.028], [0.001, 0.032]], 12), stone);
+  add(mh, KIT.ring(0.043, 0.0065, 6, 24), stoneDk, 0, 0, 0, Math.PI / 2);
+  for (let i = 0; i < 6; i++) {
+    const sp = grp(mh, 0, 0, 0, 0, (i * Math.PI) / 3, 0);
+    add(sp, KIT.lathe([[0.001, 0], [0.019, 0.002], [0.0145, 0.016], [0.0005, 0.038]], 7), i % 2 ? stone : stoneDk, 0, 0, 0.037, Math.PI / 2);
   }
-  // 3 pióra w gnieździe hełmu — boczne = KOLOR GRACZA, środkowe białe
-  for (const [fx, rz, colF] of [
-    [-0.046, 0.28, mOwner], [0.0, 0.0, mFeath], [0.046, -0.28, mOwner],
-  ] as [number, number, THREE.MeshStandardMaterial][]) {
-    const f = new THREE.Mesh(getKIFeather(), colF);
-    f.rotation.z = rz;
-    f.position.set(fx * HEX_R + Math.sin(rz) * 0.020 * HEX_R, KI_HEAD_TOP + 0.092 * HEX_R, -0.006 * HEX_R);
-    group.add(f);
-    const ft = new THREE.Mesh(getKIFeatTip(), colF);
-    ft.rotation.z = rz;
-    ft.position.set(fx * HEX_R + Math.sin(rz) * 0.062 * HEX_R, KI_HEAD_TOP + 0.150 * HEX_R, -0.006 * HEX_R);
-    group.add(ft);
+  add(mh, KIT.lathe([[0.001, 0], [0.017, 0.002], [0.013, 0.014], [0.0005, 0.030]], 8), stoneDk, 0, 0.028, 0);
+  for (const s of [-1, 1]) {
+    add(mace, KIT.tube([[s * 0.015, 0.150, 0], [0, 0.172, 0.018], [-s * 0.018, 0.186, 0]], 0.0042, 0.0042, 5, 8), leather);
+    add(mace, KIT.tube([[0, 0.150, s * 0.015], [s * 0.018, 0.172, 0], [0, 0.186, -s * 0.018]], 0.0042, 0.0042, 5, 8), leather);
   }
 
-  // ═══ PRAWE (-X) RAMIĘ + MACANA w zamachu szczytowym ══════════════════════
-  const THF_R = 2.75;
-  const armR = kiBuildArm(group, -KI_SHLD_X, -2.60, THF_R, mCream, mSkin, mSkinDk);
-  const fistR = armR.wrist.clone().addScaledVector(armR.axis, 0.014 * HEX_R);
-  kiMacana(group, fistR, THF_R, mChonta, mLeathDk, mStone, mStoneLt);
-  const bandR = new THREE.Mesh(getKIArmBand(), mOchre);    // tkana opaska na ramieniu
-  bandR.position.set(-KI_SHLD_X, KI_SHLD_Y - 0.062 * HEX_R, 0.008 * HEX_R);
-  group.add(bandR);
+  // ── lewa ręka i tarcza wallqanqa ─────────────────────────────────────────
+  const shYaw = 0.40;
+  const shN = new THREE.Vector3(Math.sin(shYaw), 0, Math.cos(shYaw));
+  const armL = avatarArm(KIT, g, skin, [AV.shoulderX, AV.shoulderY, 0], [0.158, 0.262, 0.068], [1, -0.4, -0.5]);
+  avatarFist(KIT, g, skin, shade, armL.hand, new THREE.Vector3(0, 1, 0), shN, -1);
+  bone(KIT, g, leather, armL.elbow.clone().lerp(armL.hand, 0.25), armL.elbow.clone().lerp(armL.hand, 0.66), 0.068, 0.070, 0.024, 1);
+  const sc = armL.hand.clone().addScaledVector(shN, 0.052);
+  const sh = grp(g, sc.x, sc.y, sc.z, 0, shYaw, 0);
+  const SW = 0.140, SH = 0.196;
+  add(sh, KIT.box(SW, SH, 0.018, 0.009, 2), p.m(WOOD, 0.85), 0, 0, -0.002);
+  add(sh, KIT.box(SW - 0.022, SH - 0.026, 0.008, 0.004, 1), owner, 0, 0, 0.010);
+  for (const s of [-1, 1]) {
+    add(sh, KIT.tube([[s * (SW / 2 - 0.006), -SH / 2 + 0.008, 0.009], [s * (SW / 2 - 0.006), SH / 2 - 0.008, 0.009]], 0.0075, 0.0075, 6, 1), leatherDk);
+    add(sh, KIT.tube([[-SW / 2 + 0.008, s * (SH / 2 - 0.007), 0.009], [SW / 2 - 0.008, s * (SH / 2 - 0.007), 0.009]], 0.0085, 0.0085, 6, 1), leatherDk);
+    for (let i = 0; i < 4; i++) add(sh, KIT.ball(0.0055, 0.0055, 0.0045, 7, 5), bone_, s * (SW / 2 - 0.006), -0.064 + i * 0.043, 0.0175);
+    add(sh, KIT.flat(SW - 0.030, 0.012, 0.004), ochre, 0, s * 0.056, 0.0155);
+  }
+  add(sh, KIT.flat(0.052, 0.052, 0.005), red, 0, 0, 0.0158, 0, 0, Math.PI / 4);
+  add(sh, KIT.flat(0.030, 0.030, 0.006), cream, 0, 0, 0.0175, 0, 0, Math.PI / 4);
+  add(sh, KIT.ball(0.0100, 0.0100, 0.007, 10, 6), red, 0, 0, 0.022);
+  fringe(sh, ochre, [-SW / 2 + 0.014, -SH / 2 - 0.004, 0.004], [SW / 2 - 0.014, -SH / 2 - 0.004, 0.004], 9, 0.028, 0.0048);
+  // tył: poprzeczki i uchwyt
+  for (const y of [-0.050, 0.050]) add(sh, KIT.box(SW - 0.012, 0.016, 0.008, 0.004, 1), p.m(WOOD_LT, 0.85), 0, y, -0.013);
+  add(sh, KIT.tube([[0, -0.050, -0.016], [0, -0.038, -0.050], [0, 0.038, -0.050], [0, 0.050, -0.016]], 0.0085, 0.0085, 7, 10), p.m(CHONTA, 0.6));
 
-  // ═══ LEWE (+X) RAMIĘ + TARCZA WALLQANQA ══════════════════════════════════
-  const armL = kiBuildArm(group, KI_SHLD_X, 0.50, 1.10, mCream, mSkin, null);
-  const sh = new THREE.Group();
-  sh.position.set(armL.wrist.x - 0.014 * HEX_R, armL.wrist.y + 0.028 * HEX_R, armL.wrist.z + 0.036 * HEX_R);
-  sh.rotation.y = -0.20;
-  const board = new THREE.Mesh(getKIShBoard(), mWood);     // deski nośne
-  sh.add(board);
-  const face = new THREE.Mesh(getKIShFace(), mOwner);      // obicie = KOLOR GRACZA
-  face.position.set(0, 0, 0.010 * HEX_R);
-  sh.add(face);
-  for (const dy of [0.064, -0.064]) {                      // rzemienne obszycie góra/dół
-    const rail = new THREE.Mesh(getKIShRail(), mLeath);
-    rail.position.set(0, dy * HEX_R, 0.002 * HEX_R);
-    sh.add(rail);
-  }
-  for (const dx of [-0.052, 0.052]) {                      // listwy boczne ramy
-    const ev = new THREE.Mesh(getKIShEdgeV(), mWood);
-    ev.position.set(dx * HEX_R, 0, 0.002 * HEX_R);
-    sh.add(ev);
-  }
-  for (const [dy, colM] of [[0.030, mRed], [-0.010, mIndigo]] as [number, THREE.MeshStandardMaterial][]) {
-    const mo = new THREE.Mesh(getKIShMotif(), colM);       // wzór tkacki na licu
-    mo.rotation.z = Math.PI / 4;
-    mo.position.set(0, dy * HEX_R, 0.016 * HEX_R);
-    sh.add(mo);
-  }
-  for (const dx of [-0.030, -0.010, 0.010, 0.030]) {       // frędzle dolnej krawędzi
-    const fr = new THREE.Mesh(getKIFringe(), (dx < 0) ? mRed : mOchre);
-    fr.position.set(dx * HEX_R, -0.082 * HEX_R, 0.004 * HEX_R);
-    sh.add(fr);
-  }
-  const porpax = new THREE.Mesh(getKIShPorpax(), mLeathDk);  // opaska na przedramię
-  porpax.position.set(0, 0.010 * HEX_R, -0.020 * HEX_R);
-  sh.add(porpax);
-  const grip = new THREE.Mesh(getKIShGrip(), mWood);         // poprzeczny chwyt
-  grip.position.set(0, -0.022 * HEX_R, -0.026 * HEX_R);
-  sh.add(grip);
-  group.add(sh);
+  // ── naramiennik (lewy bark): pikowana wełna alpaki z futrem ──────────────
+  const pad = grp(g, 0.134, 0.374, -0.002, 0, 0, -0.42);
+  add(pad, KIT.box(0.092, 0.044, 0.108, 0.022, 3), wool, 0, 0, 0);
+  add(pad, KIT.box(0.082, 0.020, 0.114, 0.009, 2), leather, 0.012, -0.022, 0);
+  add(pad, KIT.box(0.086, 0.008, 0.118, 0.003, 1), red, 0.013, -0.030, 0);
+  furPatch(KIT, pad, [cream, cream, p.m(WOOD, 0.95)], [0, -0.004, 0], [0.044, 0.026, 0.052], 24, 0.028, 11, 1.45, 0.5);
+  fringe(pad, leatherDk, [0.050, -0.032, -0.042], [0.050, -0.032, 0.042], 5, 0.022);
 
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = [];
-  return group;
+  // ── głowa ────────────────────────────────────────────────────────────────
+  const fs = face(p, SKIN, SKIN_SHADE, true);
+  const head = avatarHead(KIT, g, fs, 0.05);
+  const H = AV.headH, W = AV.headW, D = AV.headD;
+  for (const s of [-1, 1]) {                       // pasy koszenili na policzkach
+    for (let i = 0; i < 2; i++) {
+      add(head, KIT.tube([[s * 0.056, -0.030 - i * 0.015, D / 2 - 0.001], [s * 0.072, -0.033 - i * 0.015, D / 2 - 0.005], [s * 0.088, -0.035 - i * 0.015, D / 2 - 0.018]], 0.0048, 0.0030, 5, 6, 0.6, [0, 0, 1]), red);
+    }
+  }
+  hairBase(c, head, 31, 0.048);
+  hairFringe(c, head, 0.068);
+  // hełm chuku: pleciona kopuła z obręczami, nakarczek i troki
+  const reed = p.m(WOOD_LT, 0.95), reedDk = p.m(WOOD, 0.95);
+  add(head, dome(KIT, W / 2 + 0.005, D / 2 + 0.006, 0.066, 0.074), reed, 0, 0.074, 0);
+  add(head, band(KIT, W / 2 - 0.001, D / 2, 0.064, 0.009, 0.006), reedDk, 0, 0.108, 0);
+  add(head, band(KIT, W / 2 - 0.017, D / 2 - 0.015, 0.054, 0.008, 0.006), reedDk, 0, 0.128, 0);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + 0.3;
+    add(head, KIT.tube([[Math.sin(a) * 0.108, 0.090, Math.cos(a) * 0.098], [Math.sin(a) * 0.086, 0.130, Math.cos(a) * 0.078], [Math.sin(a) * 0.018, 0.151, Math.cos(a) * 0.016]], 0.0042, 0.0034, 5, 6), reedDk);
+  }
+  llautu(c, head, 0.077);
+  add(head, KIT.sheet('chukuNeck', 14, 3, 0.008, (u, v) => {
+    const t = u * 2 - 1;
+    return [-t * W * 0.50, 0.002 + v * 0.068, -D / 2 - 0.022 + 0.040 * t * t - 0.004 * (1 - v)];
+  }), reedDk);
+  for (const y of [0.020, 0.048]) {
+    add(head, KIT.tube([-1, -0.5, 0, 0.5, 1].map((t) => [-t * W * 0.47, y, -D / 2 - 0.028 + 0.040 * t * t] as V3), 0.0036, 0.0036, 4, 10), ochre);
+  }
+  for (let i = 0; i < 5; i++) {
+    const t = (i - 2) / 2.4;
+    add(head, KIT.flat(0.012, 0.012, 0.005), i % 2 ? red : reed, -t * W * 0.47, 0.034, -D / 2 - 0.028 + 0.040 * t * t, 0, t * 0.6, Math.PI / 4);
+  }
+  fringe(head, red, [-W * 0.42, 0.006, -D / 2 - 0.022], [W * 0.42, 0.006, -D / 2 - 0.022], 9, 0.028);
+  for (const s of [-1, 1]) {
+    add(head, KIT.tube([[s * (W / 2 + 0.008), 0.070, 0.022], [s * (W / 2 + 0.006), -0.030, 0.030], [s * 0.066, -H / 2 - 0.002, 0.052], [0, -H / 2 - 0.012, 0.064]], 0.0048, 0.0048, 5, 12), leather);
+    add(head, KIT.ball(0.012, 0.014, 0.012, 8, 6), red, s * (W / 2 + 0.012), 0.056, 0.020);
+  }
+  add(head, KIT.ball(0.012, 0.012, 0.012, 8, 6), leatherDk, 0, -H / 2 - 0.014, 0.064);
+  // pióra: białe środkowe, boczne w kolorze gracza
+  const white = p.m(FEATHER, 0.9);
+  add(head, KIT.cyl(0.016, 0.022, 0.028, 10), ochre, 0, 0.152, 0.008);
+  add(head, KIT.lock([[0, 0.150, 0.012], [0, 0.212, 0.020], [0, 0.262, -0.004]], 0.024, 0.28, [0, 0, 1], 7, 9), white);
+  add(head, KIT.tube([[0, 0.150, 0.019], [0, 0.212, 0.027], [0, 0.254, 0.006]], 0.0028, 0.0015, 4, 8), reedDk);
+  for (const s of [-1, 1]) {
+    add(head, KIT.lock([[s * 0.008, 0.148, 0.008], [s * 0.040, 0.196, 0.008], [s * 0.066, 0.228, -0.018]], 0.022, 0.28, [0, 0, 1], 7, 9), owner);
+    add(head, KIT.tube([[s * 0.008, 0.148, 0.015], [s * 0.040, 0.196, 0.015], [s * 0.060, 0.222, -0.008]], 0.0026, 0.0014, 4, 8), white);
+  }
+
+  return finishUnit(g, p);
 }
 
-// ===========================================================================
-// 2. ESTÓLICA — OSZCZEPNIK Z MIOTACZEM (Inkowie, Kamień) — OPUS 5
-// ---------------------------------------------------------------------------
-// Statystyki (units.json): Atak dystansowy 4 / zasięg 2 / POCISKÓW 6 /
-// Health 20 / Pancerz 0–2 / meleeAttack 1 / kara z flanki 50%, z tyłu 80%.
-// Czytam to jako: skrajnie lekki harcownik, którego jedyną wartością jest
-// rzut. Stąd: BRAK hełmu i tarczy, goła głowa w llautu, krótsze unku,
-// a cały „ciężar" modelu idzie w ESTÓLICĘ i zapas oszczepów (6 pocisków
-// → 1 na miotaczu + 3 w lewej dłoni + 2 w pęku na plecach = dokładnie 6).
-// KOLOR GRACZA: pas dolny unku + pióropusz (dokładnie jak w starym modelu).
-// ===========================================================================
+// ═══════════════════════════════════════════════════════════════════════════
+// 2. ESTÓLICA — Oszczepnik z miotaczem
+// ═══════════════════════════════════════════════════════════════════════════
 export function buildInkaJavelineerOpus5(ownerColor_: number): THREE.Group {
-  const group = new THREE.Group();
-  const { mats, mat } = makeMats();
+  const c: Ctx = { p: new Palette(), g: new THREE.Group() };
+  const { p, g } = c;
+  const skin = p.m(SKIN_YOUNG, 0.72), shade = p.m(SKIN_Y_SH, 0.76);
+  const owner = p.m(ownerColor_, 0.62);
+  const cream = p.m(CREAM, 0.9), red = p.m(COCHINEAL, 0.85), ochre = p.m(OCHRE, 0.88);
+  const teal = p.m(TEAL, 0.85), indigo = p.m(INDIGO, 0.9), white = p.m(FEATHER, 0.9);
+  const leather = p.m(LEATHER, 0.85), leatherDk = p.m(LEATHER_DK, 0.9), bone_ = p.m(BONE, 0.65);
+  const reed = p.m(WOOD_LT, 0.95);
 
-  const mSkin    = mat(KI_SKIN,       0.05, 0.80);
-  const mSkinDk  = mat(KI_SKIN_SHADE, 0.05, 0.82);
-  const mHair    = mat(KI_HAIR,       0.04, 0.88);
-  const mEye     = mat(KI_EYE,        0.02, 0.95);
-  const mOchre   = mat(KI_OCHRE,      0.05, 0.86);   // unku
-  const mCream   = mat(KI_CREAM,      0.04, 0.86);
-  const mRed     = mat(KI_COCHINEAL,  0.05, 0.78);
-  const mTeal    = mat(KI_TEAL,       0.06, 0.78);
-  const mIndigo  = mat(KI_INDIGO,     0.05, 0.80);
-  const mWood    = mat(KI_WOOD,       0.05, 0.86);   // atlatl + drzewca
-  const mWoodLt  = mat(KI_WOOD_LT,    0.05, 0.84);
-  const mBone    = mat(KI_BONE,       0.10, 0.70);   // hak miotacza, kołki
-  const mObsid   = mat(KI_OBSIDIAN,   0.30, 0.28);   // groty obsydianowe
-  const mLeath   = mat(KI_LEATHER,    0.05, 0.84);
-  const mLeathDk = mat(KI_LEATHER_DK, 0.05, 0.88);
-  const mShell   = mat(KI_SPONDYLUS,  0.08, 0.66);
-  const mFeath   = mat(KI_FEATHER,    0.03, 0.92);
-  const mOwner   = mat(ownerColor_,   0.10, 0.68);
+  // ── nogi (szeroki rozkrok miotacza) ──────────────────────────────────────
+  const legL = avatarLeg(KIT, g, { skin }, [0.045, 0.205, 0.004], [0.062, 0.124, 0.044], [0.068, 0.048, 0.054]);
+  const legR = avatarLeg(KIT, g, { skin }, [-0.045, 0.205, -0.004], [-0.064, 0.118, -0.012], [-0.076, 0.048, -0.050]);
+  sandal(c, skin, 0.070, 0.058, 0.10, legL.ankle);
+  sandal(c, skin, -0.082, -0.050, -0.55, legR.ankle);
+  for (const l of [legL, legR]) {
+    const up = l.knee.clone().sub(l.ankle).normalize();
+    const at = l.knee.clone().addScaledVector(up, -0.022);
+    cuff(c, owner, at, up, 0.037, 0.0075);
+    fringe(g, white, [at.x - 0.020, at.y - 0.004, at.z + 0.035], [at.x + 0.020, at.y - 0.004, at.z + 0.035], 3, 0.022);
+  }
 
-  const HIP_Y = KI_HIP_Y - 0.012 * HEX_R;
-
-  // ═══ KORPUS + GŁOWA ══════════════════════════════════════════════════════
-  kiTorso(group, mOchre, mSkin);
-  kiHead(group, mSkin, mSkinDk, mHair, mEye);
-
-  // ═══ UNKU W PASY + MOTYW SCHODKOWY (wzór tkacki, nie emblemat) ═══════════
-  for (const [dy, colS] of [[0.060, mRed], [-0.048, mIndigo]] as [number, THREE.MeshStandardMaterial][]) {
-    for (const zs of [1, -1]) {
-      const st = new THREE.Mesh(getKIStripe(), colS);
-      st.position.set(0, KI_TORSO_CTR + dy * HEX_R, zs * (KI_TORSO_D * 0.5 + 0.006 * HEX_R));
-      group.add(st);
+  // ── unku ochrowe z pasami tkackimi ───────────────────────────────────────
+  const TW = AV.torsoW * 0.95, TD = AV.torsoD * 0.96;
+  add(g, KIT.box(TW, 0.170, TD, 0.032, 3), ochre, 0, 0.302, 0);
+  add(g, KIT.box(TW * 1.08, 0.092, TD * 1.10, 0.022, 2, 0.93, 1.05), ochre, 0, 0.196, 0);
+  const band = (y: number, h: number, mat: THREE.Material, k = 1.02): void => {
+    add(g, KIT.box(TW * k, h, TD * (k + 0.015), 0.006, 1), mat, 0, y, 0);
+  };
+  band(0.352, 0.016, red, 1.015);
+  band(0.334, 0.008, indigo, 1.012);
+  band(0.276, 0.006, indigo, 1.012);
+  band(0.252, 0.006, red, 1.012);
+  band(0.188, 0.008, indigo, 1.105);
+  for (let i = 0; i < 6; i++) {                    // rząd rombów + motyw schodkowy
+    const x = -0.065 + i * 0.026;
+    for (const s of [1, -1]) {
+      add(g, KIT.flat(0.017, 0.017, 0.005), i % 2 ? teal : red, x, 0.306, s * (TD / 2 + 0.001), 0, 0, Math.PI / 4);
+      add(g, KIT.flat(0.007, 0.007, 0.006), cream, x, 0.306, s * (TD / 2 + 0.002), 0, 0, Math.PI / 4);
+      add(g, KIT.flat(0.012, 0.012, 0.005), i % 2 ? indigo : cream, x, 0.204, s * (TD * 0.55 + 0.001));
+      add(g, KIT.flat(0.006, 0.010, 0.005), i % 2 ? indigo : cream, x + 0.009, 0.213, s * (TD * 0.55 + 0.001));
     }
   }
-  for (const dx of [-0.048, 0.0, 0.048]) {              // rząd rombów tkackich
-    const d = new THREE.Mesh(getKIDiamond(), (dx === 0) ? mRed : mTeal);
-    d.rotation.z = Math.PI / 4;
-    d.position.set(dx * HEX_R, KI_TORSO_CTR + 0.008 * HEX_R, KI_TORSO_D * 0.5 + 0.006 * HEX_R);
-    group.add(d);
-  }
-  for (const dx of [-0.032, 0.032]) {                   // motyw schodkowy nad pasem
-    const s = new THREE.Mesh(getKIStepMotif(), mCream);
-    s.position.set(dx * HEX_R, KI_TORSO_CTR - 0.028 * HEX_R, KI_TORSO_D * 0.5 + 0.006 * HEX_R);
-    group.add(s);
-  }
-  kiSkirtSet(group, mOchre, mOwner, mLeath);            // pas dolny = KOLOR GRACZA
-  kiChuspa(group, 1, mIndigo, mCream, mRed);
-  kiSpondylus(group, mShell);
+  add(g, KIT.box(TW * 1.15, 0.030, TD * 1.19, 0.010, 2), owner, 0, 0.158, 0);       // dół w kolorze gracza
+  add(g, KIT.box(TW * 1.16, 0.006, TD * 1.20, 0.002, 1), white, 0, 0.176, 0);
+  fringe(g, cream, [-0.090, 0.144, TD * 0.57], [0.090, 0.144, TD * 0.57], 11, 0.018, 0.0038);
+  fringe(g, cream, [-0.090, 0.144, -TD * 0.57], [0.090, 0.144, -TD * 0.57], 11, 0.018, 0.0038);
+  add(g, KIT.box(TW * 1.12, 0.028, TD * 1.16, 0.011, 2), owner, 0, 0.228, 0);       // pas
+  for (let i = 0; i < 4; i++) add(g, KIT.flat(0.012, 0.012, 0.005), white, -0.045 + i * 0.030, 0.228, TD * 0.585, 0, 0, Math.PI / 4);
+  add(g, KIT.ball(0.015, 0.014, 0.011, 10, 7), owner, 0.028, 0.228, TD * 0.62);
+  add(g, KIT.lock([[0.028, 0.224, TD * 0.63], [0.040, 0.196, TD * 0.66], [0.042, 0.160, TD * 0.66]], 0.011, 0.45, [0, 0, 1]), owner);
+  add(g, KIT.box(0.094, 0.018, TD * 1.06, 0.008, 2), red, 0, 0.384, 0);             // dekolt
 
-  // ═══ NOGI: głęboki wykrok miotacza ═══════════════════════════════════════
-  kiBuildLeg(group,  KI_HIP_X,  0.62,  0.36, mOchre, mSkin, mLeath, mLeathDk, HIP_Y);
-  kiBuildLeg(group, -KI_HIP_X, -0.55, -0.22, mOchre, mSkin, mLeath, mLeathDk, HIP_Y);
+  // skośna szarfa (lewy bark → prawe biodro), przód i tył
+  const zs = TD / 2 + 0.008;
+  add(g, KIT.tube([[0.068, 0.394, 0.020], [0.052, 0.366, zs], [0, 0.306, zs + 0.004], [-0.062, 0.248, zs + 0.003], [-0.096, 0.226, 0.020]], 0.020, 0.020, 8, 16, 0.30, [0, 0, 1]), owner);
+  add(g, KIT.tube([[0.068, 0.394, -0.020], [0.052, 0.366, -zs], [0, 0.306, -zs - 0.004], [-0.062, 0.248, -zs - 0.003], [-0.096, 0.226, -0.020]], 0.020, 0.020, 8, 16, 0.30, [0, 0, 1]), owner);
+  add(g, KIT.lathe([[0.0005, -0.010], [0.017, -0.004], [0.017, 0.002], [0.0005, 0.010]], 10), bone_, 0.028, 0.338, zs + 0.010, Math.PI / 2);
 
-  // ═══ GŁOWA: samo llautu (bez hełmu) + pióropusz KOLORU GRACZA ════════════
-  const llautu = new THREE.Mesh(getKILlautu(), mRed);
-  llautu.position.set(0, KI_HEAD_CTR + 0.034 * HEX_R, 0);
-  group.add(llautu);
-  for (const dx of [-0.034, 0.0, 0.034]) {
-    const p = new THREE.Mesh(getKILlautuP(), (dx === 0) ? mCream : mIndigo);
-    p.position.set(dx * HEX_R, KI_HEAD_CTR + 0.034 * HEX_R, KI_HEAD_S * 0.5 + 0.008 * HEX_R);
-    group.add(p);
+  necklace(c, TD / 2 + 0.014, 0.388);
+
+  // chuspa na lewym biodrze
+  const bag = grp(g, 0.112, 0.180, 0.012, 0, 0.55, -0.08);
+  add(bag, KIT.box(0.048, 0.054, 0.030, 0.011, 2, 0.88, 1.04), red, 0, 0, 0);
+  add(bag, KIT.box(0.051, 0.020, 0.033, 0.008, 1), indigo, 0, 0.022, 0);
+  add(bag, KIT.flat(0.044, 0.007, 0.004), cream, 0, -0.004, 0.016);
+  add(bag, KIT.flat(0.044, 0.007, 0.004), teal, 0, -0.017, 0.016);
+  fringe(bag, cream, [-0.018, -0.026, 0.008], [0.018, -0.026, 0.008], 5, 0.020);
+
+  // ── kołczan trzcinowy na plecach z dwoma pociskami ───────────────────────
+  // wylot za lewym barkiem: drzewca i wylot mijają kucyk (odstęp ok. 1 cm)
+  const qDir = new THREE.Vector3(0.50, 1, -0.06).normalize();
+  const qBase = new THREE.Vector3(0.012, 0.200, -0.092);
+  const q = grp(g, qBase.x, qBase.y, qBase.z);
+  alignY(q, qDir);
+  add(q, KIT.lathe([[0.001, 0], [0.024, 0.004], [0.028, 0.060], [0.033, 0.200], [0.028, 0.203]], 12), reed);
+  add(q, KIT.ring(0.033, 0.0062, 5, 18), leatherDk, 0, 0.198, 0, Math.PI / 2);
+  add(q, KIT.ring(0.0255, 0.0055, 5, 18), leatherDk, 0, 0.012, 0, Math.PI / 2);
+  add(q, KIT.cyl(0.0322, 0.0306, 0.040, 14, true), owner, 0, 0.132, 0);
+  add(q, KIT.ring(0.0322, 0.0036, 4, 18), white, 0, 0.154, 0, Math.PI / 2);
+  add(q, KIT.ring(0.0308, 0.0036, 4, 18), white, 0, 0.110, 0, Math.PI / 2);
+  fringe(q, leather, [-0.016, 0.110, -0.030], [0.016, 0.110, -0.030], 4, 0.034);
+  for (const k of [-1, 1]) {
+    const a = qBase.clone().addScaledVector(qDir, 0.070).add(new THREE.Vector3(k * 0.012, 0, k * 0.008));
+    const b = qBase.clone().addScaledVector(qDir, 0.400 + k * 0.018).add(new THREE.Vector3(k * 0.030, 0, k * 0.008));
+    dart(c, a, b, false, ownerColor_);
   }
-  const plume = new THREE.Mesh(getKIPlume(), mOwner);
-  plume.rotation.x = -0.12;
-  plume.position.set(0, KI_HEAD_TOP + 0.042 * HEX_R, -0.006 * HEX_R);
-  group.add(plume);
-  const plumeTip = new THREE.Mesh(getKIFeatTip(), mFeath);
-  plumeTip.rotation.x = -0.12;
-  plumeTip.position.set(0, KI_HEAD_TOP + 0.098 * HEX_R, -0.012 * HEX_R);
-  group.add(plumeTip);
-
-  // ═══ PRAWE (-X) RAMIĘ + ESTÓLICA (ATLATL) W ZAMACHU ══════════════════════
-  // Miotacz siedzi NA OSI przedramienia: korpus deski, dwie listwy tworzące
-  // ROWEK, hak kościany na końcu, uchwyt z 2 kołkami na palce, pętla rzemienna.
-  const THF_R = 1.95;
-  const armR = kiBuildArm(group, -KI_SHLD_X, -2.35, THF_R, mOchre, mSkin, mSkinDk);
-  const fistR = armR.wrist.clone().addScaledVector(armR.axis, 0.014 * HEX_R);
-  const wg = new THREE.Group();
-  wg.position.copy(fistR);
-  wg.rotation.x = Math.PI - THF_R;
-  const body = new THREE.Mesh(getKIAtlBody(), mWoodLt);
-  body.position.set(0, 0.062 * HEX_R, 0.008 * HEX_R);
-  wg.add(body);
-  for (const dx of [-0.014, 0.014]) {                    // listwy prowadzące rowka
-    const rail = new THREE.Mesh(getKIAtlRail(), mWood);
-    rail.position.set(dx * HEX_R, 0.066 * HEX_R, 0.017 * HEX_R);
-    wg.add(rail);
-  }
-  const hook = new THREE.Mesh(getKIAtlHook(), mBone);     // ZACZEP — kość, nie metal
-  hook.position.set(0, 0.170 * HEX_R, 0.020 * HEX_R);
-  wg.add(hook);
-  const gripA = new THREE.Mesh(getKIAtlGrip(), mWoodLt);  // pogrubiony uchwyt
-  gripA.position.set(0, -0.024 * HEX_R, 0.006 * HEX_R);
-  wg.add(gripA);
-  for (const dx of [-0.017, 0.017]) {                     // kołki na palce
-    const peg = new THREE.Mesh(getKIAtlPeg(), mBone);
-    peg.rotation.z = Math.PI / 2;
-    peg.position.set(dx * HEX_R, -0.030 * HEX_R, 0.008 * HEX_R);
-    wg.add(peg);
-  }
-  const loop = new THREE.Mesh(getKIAtlLoop(), mLeathDk);  // pętla rzemienna
-  loop.position.set(0, -0.052 * HEX_R, 0.006 * HEX_R);
-  wg.add(loop);
-  group.add(wg);
-
-  // ── oszczep zaparty o hak, leżący w rowku, grot ku wrogowi ───────────────
-  const DART_A = 1.00;                                   // stromy kąt wyrzutu
-  const dartDir = new THREE.Vector3(0, Math.sin(DART_A), Math.cos(DART_A));
-  const tail = fistR.clone().addScaledVector(armR.axis, 0.168 * HEX_R);
-  tail.z += 0.022 * HEX_R;
-  const dartRot = Math.atan2(dartDir.z, dartDir.y);
-  const at = (d: number): THREE.Vector3 => tail.clone().addScaledVector(dartDir, d * HEX_R);
-
-  const shaft = new THREE.Mesh(getKIDartShaft(), mWood);
-  shaft.rotation.x = dartRot;
-  shaft.position.copy(at(0.150));
-  group.add(shaft);
-  const fore = new THREE.Mesh(getKIDartFore(), mWoodLt); // pogrubiony przedni odcinek
-  fore.rotation.x = dartRot;
-  fore.position.copy(at(0.302));
-  group.add(fore);
-  const lash = new THREE.Mesh(getKIDartLash(), mLeathDk); // rzemień mocujący grot
-  lash.rotation.x = dartRot;
-  lash.position.copy(at(0.322));
-  group.add(lash);
-  const tip = new THREE.Mesh(getKIDartTip(), mObsid);     // GROT OBSYDIANOWY
-  tip.rotation.x = dartRot;
-  tip.rotation.y = Math.PI / 4;
-  tip.position.copy(at(0.352));
-  group.add(tip);
-  for (const [ang, colF] of [[0.0, mFeath], [2.09, mFeath], [4.19, mFeath]] as [number, THREE.MeshStandardMaterial][]) {
-    const fl = new THREE.Mesh(getKIFletch(), colF);       // 3 lotki
-    fl.rotation.x = dartRot;
-    fl.rotation.z = ang;
-    fl.position.copy(at(0.028));
-    group.add(fl);
+  // troki: z obu obręczy kołczana do kościanych kołków na szarfie
+  for (const [t, r, peg] of [[0.198, 0.033, [0.047, 0.362, -0.072]], [0.012, 0.0255, [-0.040, 0.268, -0.074]]] as const) {
+    const o = qBase.clone().addScaledVector(qDir, t);
+    const to = v3([...peg]).sub(o);
+    const from = o.addScaledVector(to.addScaledVector(qDir, -to.dot(qDir)).normalize(), r);
+    const mid = from.clone().add(v3([...peg])).multiplyScalar(0.5);
+    add(g, KIT.tube([from.toArray(), [mid.x, mid.y, mid.z - 0.004], [...peg]], 0.0090, 0.0090, 6, 8, 0.38, [0, 0, 1]), leather);
+    add(g, KIT.ball(0.0105, 0.0105, 0.0065, 8, 5), bone_, ...peg);
   }
 
-  // ═══ LEWE (+X) RAMIĘ: 3 zapasowe oszczepy w dłoni ════════════════════════
-  const armL = kiBuildArm(group, KI_SHLD_X, 0.30, 0.85, mOchre, mSkin, mSkinDk);
-  const fistL = armL.wrist.clone().addScaledVector(armL.axis, 0.014 * HEX_R);
-  for (const [dx, dz] of [[-0.014, -0.004], [0.0, 0.010], [0.014, -0.004]] as [number, number][]) {
-    const sd = new THREE.Mesh(getKIDartShaft(), mWood);
-    sd.rotation.x = -0.12;
-    sd.position.set(fistL.x + dx * HEX_R, fistL.y + 0.046 * HEX_R, fistL.z + dz * HEX_R);
-    group.add(sd);
-    const st = new THREE.Mesh(getKIDartTip(), mObsid);
-    st.rotation.x = -0.12;
-    st.rotation.y = Math.PI / 4;
-    st.position.set(fistL.x + dx * HEX_R, fistL.y + 0.217 * HEX_R, fistL.z + (dz - 0.021) * HEX_R);
-    group.add(st);
-    const sl = new THREE.Mesh(getKIFletch(), mFeath);
-    sl.rotation.x = -0.12;
-    sl.position.set(fistL.x + dx * HEX_R, fistL.y - 0.093 * HEX_R, fistL.z + (dz + 0.017) * HEX_R);
-    group.add(sl);
-  }
-  const wrapL = new THREE.Mesh(getKIArmBand(), mIndigo);   // opaska na przedramieniu
-  wrapL.position.set(KI_SHLD_X + 0.006 * HEX_R, KI_SHLD_Y - 0.118 * HEX_R, 0.052 * HEX_R);
-  group.add(wrapL);
+  // ── prawa ręka: miotacz w zamachu, oszczep w rowku ───────────────────────
+  const armR = avatarArm(KIT, g, skin, [-AV.shoulderX, AV.shoulderY, 0], [-0.176, 0.430, -0.040], [-1, -0.45, -0.35]);
+  const aDir = new THREE.Vector3(-0.28, 0.14, 1).normalize();
+  avatarFist(KIT, g, skin, shade, armR.hand, aDir, new THREE.Vector3(-1, 0, 0), 1);
+  cuff(c, owner, v3([-AV.shoulderX, AV.shoulderY, 0]).addScaledVector(armR.upper, 0.052), armR.upper, 0.038, 0.0085);
+  bone(KIT, g, leather, armR.elbow.clone().lerp(armR.hand, 0.30), armR.elbow.clone().lerp(armR.hand, 0.66), 0.067, 0.069, 0.024, 2);
 
-  // ═══ PĘK 2 ZAPASOWYCH OSZCZEPÓW NA PLECACH (razem 6 pocisków) ════════════
-  const tie = new THREE.Mesh(getKIQuiverTie(), mLeath);
-  tie.rotation.x = 0.30;
-  tie.position.set(-0.034 * HEX_R, 0.360 * HEX_R, -(KI_TORSO_D * 0.5 + 0.018 * HEX_R));
-  group.add(tie);
-  for (const dx of [-0.046, -0.024]) {
-    const bs = new THREE.Mesh(getKIDartShaft(), mWoodLt);
-    bs.rotation.x = 0.30;
-    bs.scale.set(1.0, 0.86, 1.0);
-    bs.position.set(dx * HEX_R, 0.372 * HEX_R, -(KI_TORSO_D * 0.5 + 0.030 * HEX_R));
-    group.add(bs);
+  const atl = grp(g, armR.hand.x, armR.hand.y, armR.hand.z);
+  alignY(atl, aDir);                               // lokalne +Y = w przód, lokalne -Z = góra
+  const wood = p.m(WOOD, 0.75), woodLt = p.m(WOOD_LT, 0.75);
+  add(atl, KIT.box(0.022, 0.215, 0.014, 0.006, 2), wood, 0, -0.050, -0.012);
+  add(atl, KIT.tube([[0, -0.035, 0], [0, 0.072, 0]], 0.0115, 0.0125, 8, 1), wood);
+  for (const s of [-1, 1]) add(atl, KIT.tube([[s * 0.0095, -0.150, -0.022], [s * 0.0095, 0.050, -0.022]], 0.0042, 0.0042, 5, 1), woodLt);
+  add(atl, KIT.tube([[0, -0.135, -0.014], [0, -0.163, -0.026], [0, -0.160, -0.052], [0, -0.146, -0.056]], 0.0085, 0.0045, 7, 10), bone_);
+  add(atl, KIT.ring(0.0150, 0.0045, 5, 12), leatherDk, 0, -0.118, -0.012, Math.PI / 2);
+  add(atl, KIT.ring(0.0150, 0.0045, 5, 12), owner, 0, -0.104, -0.012, Math.PI / 2);
+  for (const s of [-1, 1]) add(atl, KIT.ball(0.0085, 0.0085, 0.0085, 8, 6), bone_, s * 0.018, 0.048, 0);
+  // palce przytrzymujące oszczep
+  add(atl, KIT.tube([[-0.020, 0.012, -0.024], [-0.006, 0.014, -0.052], [0.014, 0.014, -0.044]], 0.0085, 0.0070, 6, 8), skin);
+  const up = new THREE.Vector3(0, 1, 0).addScaledVector(aDir, -aDir.y).normalize();
+  const rest = armR.hand.clone().addScaledVector(up, 0.035);
+  dart(c, rest.clone().addScaledVector(aDir, -0.156), rest.clone().addScaledVector(aDir, 0.232), true, ownerColor_);
+
+  // ── lewa ręka z trzema zapasowymi ────────────────────────────────────────
+  const armL = avatarArm(KIT, g, skin, [AV.shoulderX, AV.shoulderY, 0], [0.170, 0.262, 0.074], [1, -0.35, -0.5]);
+  const sDir = new THREE.Vector3(0.14, 1, 0.06).normalize();
+  avatarFist(KIT, g, skin, shade, armL.hand, sDir, new THREE.Vector3(0, 0, 1), -1);
+  bone(KIT, g, leather, armL.elbow.clone().lerp(armL.hand, 0.30), armL.elbow.clone().lerp(armL.hand, 0.66), 0.067, 0.069, 0.024, 2);
+  for (let k = 0; k < 3; k++) {
+    const off = new THREE.Vector3((k - 1) * 0.011, 0, k === 1 ? 0.009 : -0.005);
+    const spread = new THREE.Vector3((k - 1) * 0.030, 0, 0);
+    const a = armL.hand.clone().add(off).addScaledVector(sDir, -0.165);
+    const b = armL.hand.clone().add(off).add(spread).addScaledVector(sDir, 0.285 - (k === 1 ? 0 : 0.022));
+    dart(c, a, b, true, ownerColor_);
   }
 
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = [];
-  return group;
+  // ── naramiennik (lewy bark): pleciona nakładka ze sznurów ────────────────
+  const pad = grp(g, 0.130, 0.376, -0.002, 0, 0, -0.45);
+  add(pad, KIT.box(0.078, 0.028, 0.098, 0.014, 2), reed, 0, 0, 0);
+  for (let i = 0; i < 5; i++) {
+    add(pad, KIT.tube([[-0.038, 0.012, -0.036 + i * 0.018], [0, 0.020, -0.036 + i * 0.018], [0.040, 0.008, -0.036 + i * 0.018]], 0.0075, 0.0070, 6, 6), i % 2 ? red : cream);
+  }
+  add(pad, KIT.box(0.018, 0.024, 0.104, 0.008, 1), owner, 0.038, -0.004, 0);
+  fringe(pad, owner, [0.042, -0.014, -0.040], [0.042, -0.014, 0.040], 6, 0.028);
+
+  // ── głowa ────────────────────────────────────────────────────────────────
+  const fs = face(p, SKIN_YOUNG, SKIN_Y_SH, false);
+  const head = avatarHead(KIT, g, fs, -0.06);
+  const H = AV.headH, W = AV.headW, D = AV.headD;
+  for (const s of [-1, 1]) {
+    add(head, KIT.tube([[s * 0.054, -0.030, D / 2 - 0.001], [s * 0.074, -0.028, D / 2 - 0.006], [s * 0.090, -0.022, D / 2 - 0.018]], 0.0046, 0.0030, 5, 6, 0.6, [0, 0, 1]), white);
+    add(head, KIT.tube([[s * 0.056, -0.043, D / 2 - 0.002], [s * 0.076, -0.043, D / 2 - 0.008], [s * 0.089, -0.040, D / 2 - 0.019]], 0.0046, 0.0030, 5, 6, 0.6, [0, 0, 1]), red);
+  }
+  hairBase(c, head, 77, 0.022);
+  hairFringe(c, head, 0.066);
+  // czubek włosów
+  const hm = p.m(HAIR, 0.92), hi = p.m(HAIR_HI, 0.92);
+  add(head, dome(KIT, W * 0.50, D * 0.50, 0.066, 0.062), hm, 0, 0.078, -0.004);
+  for (let i = 0; i < 9; i++) {
+    const x = -0.074 + i * 0.0185;
+    add(head, KIT.lock([[x * 0.4, 0.140, -0.038], [x, 0.134 - Math.abs(x) * 0.25, 0.022], [x * 1.18, 0.092, 0.078]], 0.015, 0.5, [0, 1, 0]), i % 3 === 1 ? hi : hm);
+  }
+  llautu(c, head, 0.076);
+  // długi kucyk z wiązaniem w kolorze gracza
+  add(head, KIT.ball(0.030, 0.028, 0.026, 10, 7), hm, 0, 0.040, -D / 2 - 0.014);
+  add(head, KIT.ring(0.022, 0.0090, 6, 14), owner, 0, 0.014, -D / 2 - 0.022, Math.PI / 2 - 0.35);
+  for (let i = 0; i < 4; i++) {
+    const x = (i - 1.5) * 0.013;
+    add(head, KIT.lock([[x * 0.5, 0.018, -D / 2 - 0.022], [x * 1.5, -0.050, -D / 2 - 0.042], [x * 1.2, -0.128 - (i % 2) * 0.014, -D / 2 - 0.024]], 0.019, 0.7, [0, 0, 1]), i === 1 ? hi : hm);
+  }
+  // pióropusz w kolorze gracza z białym czubkiem (nad lewą skronią)
+  add(head, KIT.cyl(0.014, 0.018, 0.026, 10), ochre, 0.052, 0.100, D * 0.56);
+  for (const [dx, h, lean] of [[-0.030, 0.214, -0.024], [0, 0.240, 0], [0.030, 0.212, 0.024]] as const) {
+    add(head, KIT.lock([[0.052, 0.106, D * 0.56], [0.052 + dx * 0.6, 0.168, D * 0.52 - 0.010], [0.052 + dx + lean, h, D * 0.34 - 0.012]], 0.022, 0.30, [0, 0, 1], 7, 9), owner);
+    add(head, KIT.ball(0.008, 0.016, 0.005, 8, 6), white, 0.052 + dx + lean, h - 0.008, D * 0.34 - 0.012, -0.5, 0, -dx * 6);
+  }
+  fringe(head, red, [-W * 0.36, 0.064, -D * 0.56], [W * 0.36, 0.064, -D * 0.56], 8, 0.026);
+
+  return finishUnit(g, p);
 }
 
 /** Zwolnienie singletonów modułu (konwencja disposeUnitGeometries z units.ts). */
 export function disposeKamienInkaOpus5Geometries(): void {
-  const all: (THREE.BufferGeometry | null)[] = [
-    gKITorso, gKIChest, gKINeck, gKIHead, gKIJaw, gKINose, gKIEye, gKIBrow,
-    gKIHairBack, gKIHairFrng, gKIThigh, gKIShin, gKIUpArm, gKIForearm, gKIFist,
-    gKISole, gKIToes, gKIStrapF, gKIStrapA,
-    gKISkirt, gKIHemBand, gKIBelt, gKIBeltPat, gKITocapu, gKIYoke, gKIStripe,
-    gKIStepMotif, gKIDiamond, gKIChuspa, gKIChuspaFl, gKIFringe, gKIBead, gKIArmBand,
-    gKILlautu, gKILlautuP, gKIChukuBowl, gKIChukuRing, gKIChukuNeck, gKIChukuTie,
-    gKIFeather, gKIFeatTip, gKIPlume,
-    gKIHaft, gKIHaftWrap, gKIHaftKnob, gKIMaceDisc, gKIMaceHub, gKIMaceSpike, gKIThong,
-    gKIShBoard, gKIShFace, gKIShRail, gKIShEdgeV, gKIShMotif, gKIShGrip, gKIShPorpax,
-    gKIAtlBody, gKIAtlRail, gKIAtlHook, gKIAtlGrip, gKIAtlPeg, gKIAtlLoop,
-    gKIDartShaft, gKIDartFore, gKIDartTip, gKIDartLash, gKIFletch, gKIQuiverTie,
-  ];
-  for (const g of all) { g?.dispose(); }
-  gKITorso = gKIChest = gKINeck = gKIHead = gKIJaw = gKINose = gKIEye = gKIBrow = null;
-  gKIHairBack = gKIHairFrng = gKIThigh = gKIShin = gKIUpArm = gKIForearm = gKIFist = null;
-  gKISole = gKIToes = gKIStrapF = gKIStrapA = null;
-  gKISkirt = gKIHemBand = gKIBelt = gKIBeltPat = gKITocapu = gKIYoke = gKIStripe = null;
-  gKIStepMotif = gKIDiamond = gKIChuspa = gKIChuspaFl = gKIFringe = gKIBead = gKIArmBand = null;
-  gKILlautu = gKILlautuP = gKIChukuNeck = gKIChukuTie = null;
-  gKIChukuBowl = gKIChukuRing = null;
-  gKIFeather = gKIFeatTip = gKIPlume = null;
-  gKIHaft = gKIHaftWrap = gKIHaftKnob = gKIMaceDisc = gKIMaceHub = null;
-  gKIMaceSpike = null;
-  gKIThong = null;
-  gKIShBoard = gKIShFace = gKIShRail = gKIShEdgeV = gKIShMotif = gKIShGrip = gKIShPorpax = null;
-  gKIAtlBody = gKIAtlRail = gKIAtlHook = gKIAtlGrip = gKIAtlLoop = null;
-  gKIAtlPeg = null;
-  gKIDartShaft = gKIDartFore = gKIDartLash = gKIFletch = gKIQuiverTie = null;
-  gKIDartTip = null;
+  KIT.dispose();
 }
