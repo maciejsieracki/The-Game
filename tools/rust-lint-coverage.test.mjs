@@ -398,6 +398,7 @@ const CMDS = {
 const KINDS = ['fmt', 'clippy', 'test'];
 
 // One step in one job runs the command of `kind`, changed by `form` (job / step / run keys).
+// form.jobAfter is job-level YAML placed after the steps block (valid, and easy to miss).
 function bypassWorkflow(kind, form) {
   const cmd = form.cmd ? form.cmd(CMDS[kind]) : CMDS[kind];
   const run = form.pre ? `|\n          ${form.pre}\n          ${cmd}` : cmd;
@@ -415,13 +416,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 ${stepHead}${form.step ?? ''}        run: ${run}
-`;
+${form.jobAfter ?? ''}`;
 }
 
-// fmt and clippy need both commands in one job: a clean step of the other command is appended.
+// fmt and clippy need both commands in one job: a clean step of the other command is appended
+// (before any job-level key placed after the steps).
 function bypassWithClean(kind, form) {
   const other = kind === 'fmt' ? 'clippy' : 'fmt';
-  return bypassWorkflow(kind, form) + `      - name: Clean\n        run: ${CMDS[other]}\n`;
+  const body = bypassWorkflow(kind, { ...form, jobAfter: '' });
+  return body + `      - name: Clean\n        run: ${CMDS[other]}\n` + (form.jobAfter ?? '');
 }
 
 const BYPASS_FORMS = {
@@ -432,13 +435,28 @@ const BYPASS_FORMS = {
   'step if: ${{ false }}': { step: '        if: ${{ false }}\n' },
   'job if: false': { job: '\n    if: false' },
   'step if: failure()': { step: '        if: failure()\n' },
+  'step if: 0': { step: '        if: 0\n' },
+  "step if: ''": { step: "        if: ''\n" },
+  'step if: ${{ 0 }}': { step: '        if: ${{ 0 }}\n' },
+  'step if: null': { step: '        if: null\n' },
+  'job continue-on-error: true after the steps': { jobAfter: '    continue-on-error: true\n' },
+  'job if: false after the steps': { jobAfter: '    if: false\n' },
   'run ends with || true': { cmd: (c) => `${c} || true` },
   'run ends with || :': { cmd: (c) => `${c} || :` },
   'run ends with || exit 0': { cmd: (c) => `${c} || exit 0` },
   'run ends with || echo': { cmd: (c) => `${c} || echo "lint failed"` },
+  'run ends with || cat log.txt': { cmd: (c) => `${c} || cat log.txt` },
+  'run ends with || /bin/true': { cmd: (c) => `${c} || /bin/true` },
+  'run ends with || (exit 0)': { cmd: (c) => `${c} || (exit 0)` },
   'run ends with ; true': { cmd: (c) => `${c}; true` },
+  'run negated with ! ': { cmd: (c) => `! ${c}` },
+  'run negated after ; ': { cmd: (c) => `echo start; ! ${c}` },
   'set +e before the command': { pre: 'set +e' },
   'piped to tee without pipefail': { cmd: (c) => `${c} 2>&1 | tee out.log` },
+  'piped to tee in a step with shell: bash -e {0}': {
+    step: '        shell: bash -e {0}\n',
+    cmd: (c) => `${c} 2>&1 | tee out.log`,
+  },
 };
 
 // Forms that must keep counting as coverage (no false alarms).
@@ -448,7 +466,17 @@ const CONTROL_FORMS = {
     step: '        shell: bash\n',
     cmd: (c) => `${c} 2>&1 | tee out.log`,
   },
+  'piped in a step with shell: "bash"': {
+    step: '        shell: "bash"\n',
+    cmd: (c) => `${c} 2>&1 | tee out.log`,
+  },
+  'piped in a step with shell: bash -eo pipefail {0}': {
+    step: '        shell: bash -eo pipefail {0}\n',
+    cmd: (c) => `${c} 2>&1 | tee out.log`,
+  },
   'step continue-on-error: false': { step: '        continue-on-error: false\n' },
+  'step if: true': { step: '        if: true\n' },
+  'job continue-on-error: false after the steps': { jobAfter: '    continue-on-error: false\n' },
   'step if: (success() || failure()) && ...': {
     step: "        if: (success() || failure()) && steps.rust.outcome == 'success'\n",
   },
@@ -527,4 +555,93 @@ test('mutation: continue-on-error added to the real cargo test steps of rust-lin
   const found = bypassFindings([{ file: 'rust-lint.yml', text: mutated }]);
   assert.equal(found.length, n);
   assert.ok(found.every((f) => f.kind === 'test' && /step-level continue-on-error/.test(f.reason)));
+});
+
+// ---- after-steps placement: job-level keys below the steps block are job-level keys ----
+
+test('after-steps defaults: working-directory placed after the steps still sets the crate directory', () => {
+  const wf = `name: after-steps-defaults
+"on": push
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+    defaults:
+      run:
+        working-directory: rust-port/foo
+`;
+  assert.deepEqual(covered([wf]).covered, MANIFESTS);
+  assert.deepEqual(bypassFindings([{ file: 'ci.yml', text: wf }]), []);
+});
+
+test('after-steps defaults: a shell placed after the steps decides pipefail for the piped step', () => {
+  const steps = `    steps:
+      - uses: actions/checkout@v4
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings 2>&1 | tee out.log
+`;
+  const head = `name: after-steps-shell
+"on": push
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+`;
+  const plain = head + steps + '    defaults:\n      run:\n        shell: bash\n        working-directory: rust-port/foo\n';
+  const noPipefail = head + steps + '    defaults:\n      run:\n        shell: bash -e {0}\n        working-directory: rust-port/foo\n';
+  assert.deepEqual(covered([plain]).covered, MANIFESTS);
+  assert.deepEqual(bypassFindings([{ file: 'ci.yml', text: plain }]), []);
+  const found = bypassFindings([{ file: 'ci.yml', text: noPipefail }]);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].kind, 'clippy');
+  assert.match(found[0].reason, /no pipefail/);
+});
+
+// Appends job-level lines at the end of one job (below its steps block), keeping the rest of the file.
+function appendToJob(text, jobName, extraLines) {
+  const lines = text.split('\n');
+  const job = parseJobs(text).find((j) => j.name === jobName);
+  if (!job) throw new Error(`no job ${jobName}`);
+  const headerIdx = job.headerLine - 1;
+  let end = headerIdx + 1 + job.lines.length;
+  while (end > headerIdx + 1 && lines[end - 1].trim() === '') end--;
+  lines.splice(end, 0, ...extraLines);
+  return lines.join('\n');
+}
+
+function withRealWorkflow(mutated) {
+  return realWorkflows.map((w) => (w.file === 'rust-lint.yml' ? { ...w, text: mutated } : w));
+}
+
+test('mutation: job-level continue-on-error placed after the steps of view-model is reported for fmt and clippy', () => {
+  const mutated = appendToJob(RUST_LINT, 'view-model', ['    continue-on-error: true']);
+  const found = bypassFindings([{ file: 'rust-lint.yml', text: mutated }]).filter((f) => f.job === 'view-model');
+  assert.deepEqual(found.map((f) => f.kind), ['fmt', 'clippy']);
+  assert.ok(found.every((f) => /job-level/.test(f.reason)));
+  const cov = checkCoverage({
+    manifests: ['rust-port/view-model/Cargo.toml'],
+    workflowTexts: withRealWorkflow(mutated).map((w) => w.text),
+  });
+  assert.deepEqual(cov.uncovered, ['rust-port/view-model/Cargo.toml']);
+});
+
+test('mutation: job-level if: false placed after the steps of view-model-tests is reported for test', () => {
+  const mutated = appendToJob(RUST_LINT, 'view-model-tests', ['    if: false']);
+  const found = bypassFindings([{ file: 'rust-lint.yml', text: mutated }]).filter(
+    (f) => f.job === 'view-model-tests',
+  );
+  assert.ok(found.length >= 1);
+  assert.ok(found.every((f) => f.kind === 'test' && /job-level/.test(f.reason)));
+  const cov = checkTestCoverage({
+    crates: [{ manifest: 'rust-port/view-model/Cargo.toml', hasTests: true }],
+    workflowTexts: withRealWorkflow(mutated).map((w) => w.text),
+    exceptions: NO_TEST_EXC,
+  });
+  assert.deepEqual(cov.uncovered, ['rust-port/view-model/Cargo.toml']);
 });

@@ -41,7 +41,6 @@ const JOB_HEADER = /^  ([A-Za-z0-9_.-]+):\s*$/;
 const TOP_LEVEL_KEY = /^[A-Za-z"']/;
 const STEP_HEADER = /^      - /;
 const JOBS_KEY = /^jobs:\s*$/;
-const STEPS_KEY = /^    steps:\s*$/;
 const WORKING_DIR = /^\s*working-directory:\s*(.+?)\s*$/;
 const MANIFEST_PATH = /--manifest-path[=\s]+(\S+)/;
 const CARGO_FMT = /\bcargo\s+(?:\+\S+\s+)?fmt\b/;
@@ -54,16 +53,26 @@ const CARGO_TEST_NO_RUN = /--no-run\b/;
 // #[tokio::test(flavor = "...")] or #[async_std::test], #[rstest], #[test_case(...)].
 const TEST_ATTR = /#\[(?:[A-Za-z_][A-Za-z0-9_]*::)?test\b|#\[(?:rstest|test_case)\b/;
 const YAML_COMMENT = /^\s*#/;
+// A job-level key (exactly four spaces of indentation). Step keys are indented further.
+const JOB_LEVEL_KEY = /^ {4}([A-Za-z_][\w-]*):/;
 // Keys that let a job or step fail without failing the workflow, or never run.
 const JOB_KEY_LINE = /^ {4}(continue-on-error|if):\s*(.*)$/;
 const STEP_KEY_LINE = /^(?: {8}|      - )(continue-on-error|if):\s*(.*)$/;
 const STEP_NAME_LINE = /^(?: {6}- | {8})name:\s*(.*\S)\s*$/;
-// Forms that let a failing cargo command pass a green run (English, see analyzeJob):
-// `|| true`, `|| :`, `|| exit 0`, `|| echo ...`, and `; true` at the end of the command.
-const LINE_FALLBACK = [/\|\|\s*(?:true\b|:|exit\s+0\b|echo\b)/, /;\s*(?:true\b|:|exit\s+0\b)\s*$/];
+// Any `||` after the cargo command on the same logical line hides its failure, e.g.
+// `|| true`, `|| :`, `|| exit 0`, `|| /bin/true`, `|| (exit 0)`, `|| cat log.txt`.
+const OR_FALLBACK = /\|\|/;
+// `; true` (or `; :`, `; exit 0`) at the end of the line: the last command decides the exit code.
+const SEMICOLON_SUCCESS_END = /;\s*(?:true\b|:|exit\s+0\b)\s*$/;
+// `! cargo ...` (also after `;`, `&&`, `(`): a negated command passes when cargo fails.
+const NEGATED_CARGO = /!\s*cargo\b/;
 // A single pipe (not `||`): without pipefail the exit code of cargo is lost.
 const PIPE = /(?<!\|)\|(?!\|)/;
-const SHELL_BASH = /\bshell:\s*bash\b/;
+// Any shell set to bash, and a plain `shell: bash`. A plain `shell: bash` runs
+// `bash --noprofile --norc -eo pipefail {0}`; a template counts only when it names pipefail,
+// so `shell: bash -e {0}` (no pipefail) is not treated as pipefail.
+const SHELL_BASH = /\bshell:\s*["']?bash\b/;
+const SHELL_PLAIN_BASH = /\bshell:\s*["']?bash["']?\s*(?:#.*)?$/;
 const PIPEFAIL_WORD = /\bpipefail\b/;
 // `set +e`, `set +eo pipefail`, `set +o errexit`, `set +o pipefail` turn off the failure check.
 const PIPEFAIL_OFF = /\bset\s+\+\w*e|\bset\s+\+o\s+(?:errexit|pipefail)\b/;
@@ -112,7 +121,8 @@ export function parseJobs(text) {
 
 // True when a continue-on-error / if key makes the job or step unable to fail the
 // workflow, or to run on a green run: continue-on-error with any value other than false,
-// if: false, and if: failure() / cancelled() (they run only after a red or cancelled run).
+// if with a falsy value (false, 0, empty string, null, ~, optionally in ${{ }}),
+// and if: failure() / cancelled() (they run only after a red or cancelled run).
 export function isNonBlockingKey(key, rawValue) {
   const value = rawValue
     .replace(/\s+#.*$/, '')
@@ -121,7 +131,7 @@ export function isNonBlockingKey(key, rawValue) {
     .trim();
   const v = stripQuotes(value).toLowerCase();
   if (key === 'continue-on-error') return v !== 'false';
-  return v === 'false' || v === 'failure()' || v === 'cancelled()';
+  return ['false', '0', '', 'null', '~', 'failure()', 'cancelled()'].includes(v);
 }
 
 // Joins a backslash-continued command into one logical line. Returns [{ index, text }],
@@ -146,34 +156,24 @@ function logicalGroups(lines) {
 // YAML comment lines (starting with #) are not commands.
 // A cargo fmt / clippy -D warnings / cargo test (not --no-run) command counts as coverage only
 // when it can fail a green-or-red run through the workflow: its job and step are not
-// continue-on-error / if: false / if: failure(), no set +e, no `|| true`-style fallback, and no
-// pipe without pipefail. Every such command that is not blocking is also recorded in `bypass`
-// (kind, index into job.lines, reason), and bypassFindings turns those records into failures.
+// continue-on-error / if: false (or other falsy if) / if: failure(), no set +e, no `||`
+// after the command, no `; true` at the end, no `! cargo` negation, and no pipe without pipefail.
+// Every such command that is not blocking is also recorded in `bypass` (kind, index into
+// job.lines, reason), and bypassFindings turns those records into failures.
 export function analyzeJob(job) {
-  const lines = job.lines;
-  const stepsAt = lines.findIndex((l) => STEPS_KEY.test(l));
-  const header = stepsAt < 0 ? lines : lines.slice(0, stepsAt);
+  const { jobLevel, steps } = splitJob(job.lines);
+  // Job-level keys (defaults, continue-on-error, if, shell) count wherever they are placed,
+  // also after the steps block, which is valid YAML.
   let defaultDir = '.';
-  for (const l of header) {
+  for (const l of jobLevel) {
     const m = WORKING_DIR.exec(l);
     if (m) defaultDir = normalizeDir(m[1]);
   }
-  const jobBlocking = !header.some((l) => {
+  const jobBlocking = !jobLevel.some((l) => {
     const m = JOB_KEY_LINE.exec(l);
     return m !== null && isNonBlockingKey(m[1], m[2]);
   });
-  const jobBash = header.some((l) => SHELL_BASH.test(l));
-  const steps = [];
-  if (stepsAt >= 0) {
-    let current = null;
-    for (let i = stepsAt + 1; i < lines.length; i++) {
-      if (STEP_HEADER.test(lines[i])) {
-        current = { start: i, lines: [] };
-        steps.push(current);
-      }
-      if (current) current.lines.push(lines[i]);
-    }
-  }
+  const jobPipefail = jobLevel.some((l) => !YAML_COMMENT.test(l) && pipefailShell(l));
   const out = { fmt: new Set(), clippy: new Set(), test: new Set(), bypass: [] };
   for (const step of steps) {
     const sl = step.lines;
@@ -195,7 +195,11 @@ export function analyzeJob(job) {
         : sl.some((l) => PIPEFAIL_OFF.test(l))
           ? 'set +e or set +o errexit/pipefail in this step turns off the failure check'
           : null;
-    const pipefailOn = jobBash || sl.some((l) => SHELL_BASH.test(l) || PIPEFAIL_WORD.test(l));
+    // A step-level shell (any shell, e.g. pwsh) replaces the job-level one, so it alone decides pipefail.
+    const stepShell = sl.find((l) => !YAML_COMMENT.test(l) && /\bshell:/.test(l));
+    const pipefailOn =
+      (stepShell !== undefined ? pipefailShell(stepShell) : jobPipefail) ||
+      sl.some((l) => PIPEFAIL_WORD.test(l));
     for (const g of logicalGroups(sl)) {
       const l = g.text;
       if (!/\bcargo\b/.test(l) || YAML_COMMENT.test(sl[g.index])) continue;
@@ -206,13 +210,16 @@ export function analyzeJob(job) {
       if (kinds.length === 0) continue;
       const mp = MANIFEST_PATH.exec(l);
       const dir = mp ? normalizeDir(path.posix.dirname(stripQuotes(mp[1]))) : base;
+      const afterCargo = l.slice(l.search(/\bcargo\b/));
       const reason =
         stepReason ??
-        (LINE_FALLBACK.some((re) => re.test(l))
-          ? 'a || true / || : / || exit 0 / || echo / ; true fallback hides the failure of this command'
-          : PIPE.test(l) && !pipefailOn
-            ? 'piped with | and no pipefail: the exit code of cargo is lost in this step'
-            : null);
+        (OR_FALLBACK.test(afterCargo) || SEMICOLON_SUCCESS_END.test(l)
+          ? 'a || fallback or a trailing ; true after the command hides its failure'
+          : NEGATED_CARGO.test(l)
+            ? 'negated with ! : the step passes when this command fails'
+            : PIPE.test(l) && !pipefailOn
+              ? 'piped with | and no pipefail: the exit code of cargo is lost in this step'
+              : null);
       const index = step.start + g.index;
       for (const kind of kinds) {
         if (reason === null) out[kind].add(dir);
@@ -221,6 +228,41 @@ export function analyzeJob(job) {
     }
   }
   return out;
+}
+
+// Splits job.lines into the job-level lines (everything outside the steps block, including
+// keys placed after it) and the steps. Each step is { start, lines } with start an index into
+// job.lines. A job-level key line (four spaces) ends the steps block.
+function splitJob(lines) {
+  const jobLevel = [];
+  const steps = [];
+  let key = null;
+  let current = null;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const k = JOB_LEVEL_KEY.exec(line);
+    if (k) {
+      key = k[1];
+      current = null;
+    }
+    if (key === 'steps') {
+      if (k) continue; // the steps: key itself
+      if (STEP_HEADER.test(line)) {
+        current = { start: i, lines: [] };
+        steps.push(current);
+      }
+      if (current) current.lines.push(line);
+    } else {
+      jobLevel.push(line);
+    }
+  }
+  return { jobLevel, steps };
+}
+
+// True when a shell: line (plain or templated) makes the step run with pipefail:
+// plain `shell: bash`, or a template that names pipefail.
+function pipefailShell(line) {
+  return SHELL_PLAIN_BASH.test(line) || (SHELL_BASH.test(line) && PIPEFAIL_WORD.test(line));
 }
 
 // Katalogi pokryte przez jedno zadanie: fmt I clippy -D warnings w tym samym zadaniu.
