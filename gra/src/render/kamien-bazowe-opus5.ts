@@ -200,10 +200,7 @@ const FP = (x: number, y: number, off = 0.006): THREE.Vector3 => V(x, y, faceZ(x
 function head(s: Sculpt, o: HeadOpts): THREE.Group {
   const g = s.grp(s.root, 0, 1.6, 0.01, o.yaw);
   s.add(g, rbox(HW, HH, HD, HR, { k: 3 }), C.skin);
-  for (const q of [-1, 1]) {
-    s.add(g, rbox(0.06, 0.12, 0.095, 0.028), C.skin, { x: q * 0.292, y: -0.01 });
-    s.add(g, rbox(0.02, 0.055, 0.042, 0.009), C.skinDk, { x: q * 0.322, y: -0.012, detail: true });
-  }
+  // Uszu nie modelujemy: fryzury zakrywają boki głowy, a niepełne ucho przebijało włosy klinem.
   for (const q of [-1, 1]) {
     const x = q * 0.11;
     s.add(g, ell(0.056, 0.066, 0.016, 12, 8), C.eye, { x, y: 0.004, z: 0.255 });
@@ -281,16 +278,18 @@ function hair(s: Sculpt, g: THREE.Object3D, o: HairOpts): void {
       const n = l ? 6 : 7;
       for (let i = 0; i < n; i++) {
         const f = l ? (i - 2.5) / 2.7 : (i - 3) / 3, h = l ? 0.035 : 0, j = s.rr(-0.015, 0.015);
-        lock(s, g, [V(f * 0.235 + j, 0.185 + h, 0.245 - 0.03 * f * f), V(f * 0.27, 0.29 + h - 0.035 * f * f, 0.13), V(f * 0.255, 0.318 + h - 0.05 * f * f, -0.06), V(f * 0.13, 0.285 + h, -0.23), tie.clone().add(V(f * 0.03, 0, 0))],
+        lock(s, g, [V(f * 0.235 + j, 0.205 + h, 0.245 - 0.03 * f * f), V(f * 0.27, 0.29 + h - 0.035 * f * f, 0.13), V(f * 0.255, 0.318 + h - 0.05 * f * f, -0.06), V(f * 0.13, 0.285 + h, -0.23), tie.clone().add(V(f * 0.03, 0, 0))],
           0.058, 0.042, (i + l) % 3 === 1 ? C.hairTip : C.hair, ctr, (u) => 0.55 + 0.5 * Math.sin(Math.min(1, u * 1.25 + 0.12) * Math.PI * 0.8) - 0.25 * u);
       }
     }
+    // boczne kosmyki leżą NAD pasem opaski (opaska: y 0.095…0.185 z boku, z przodu wyżej)
     for (const q of [-1, 1]) for (let i = 0; i < 2; i++) {
-      lock(s, g, [V(q * 0.262, 0.225 - i * 0.06, 0.19), V(q * 0.3, 0.25 - i * 0.07, 0.03), V(q * 0.262, 0.235 - i * 0.075, -0.16), tie.clone().add(V(q * 0.03, -0.01 - i * 0.03, 0.01))],
-        0.068, 0.034, i ? C.hair : C.hairTip, ctr, (u) => 0.6 + 0.45 * Math.sin(u * Math.PI) - 0.2 * u);
+      lock(s, g, [V(q * (0.245 + i * 0.025), 0.262 - i * 0.028, 0.18), V(q * (0.28 + i * 0.02), 0.272 - i * 0.032, 0.03), V(q * (0.248 + i * 0.022), 0.264 - i * 0.03, -0.16), tie.clone().add(V(q * 0.03, -0.005 - i * 0.012, 0.01))],
+        0.046, 0.032, i ? C.hair : C.hairTip, ctr, (u) => 0.6 + 0.45 * Math.sin(u * Math.PI) - 0.2 * u);
     }
     for (const [x, dx, L] of [[-0.2, -0.07, 0.15], [-0.12, -0.06, 0.12], [-0.04, -0.05, 0.095], [0.05, 0.05, 0.1], [0.13, 0.07, 0.125], [0.21, 0.07, 0.16]] as [number, number, number][]) {
-      lock(s, g, [V(x * 0.8, 0.285, 0.13), V(x + dx * 0.3, 0.275, 0.255), V(x + dx * 0.75, 0.245 - L * 0.45, 0.305), V(x + dx * 1.2, 0.245 - L, 0.297)],
+      // grzywka kończy się nad opaską (nie przechodzi przez nią)
+      lock(s, g, [V(x * 0.8, 0.29, 0.13), V(x + dx * 0.3, 0.3, 0.252), V(x + dx * 0.75, 0.28 - L * 0.2, 0.3), V(x + dx * 1.2, 0.264 - L * 0.3, 0.3)],
         0.05, 0.028, C.hair, ctr);
     }
   }
@@ -298,7 +297,8 @@ function hair(s: Sculpt, g: THREE.Object3D, o: HairOpts): void {
   for (let i = 0; i < 9; i++) {
     const a = Math.PI + ((i - 4) / 4) * 1.7, rd = superR(0.285, 0.262, 3.6, a), L = back + 0.03 * Math.sin(i * 2.3) - (i % 8 ? 0 : 0.08);
     const q = (r: number, y: number, d = 0): THREE.Vector3 => V(Math.sin(a + d) * r, y, Math.cos(a + d) * r);
-    s.tube(g, [q(rd - 0.02, 0.12), q(rd + 0.012, 0.02), q(rd + 0.022, 0.12 - L * 0.65, 0.03), q(rd + 0.028, 0.12 - L, 0.08)], i % 3 === 0 ? C.hairTip : C.hair,
+    // gdy jest opaska (pełna fryzura), górny odcinek kosmyka biegnie pod nią
+    s.tube(g, [q(rd - (full ? 0.05 : 0.02), 0.12), q(rd + (full ? -0.008 : 0.012), 0.02), q(rd + 0.022, 0.12 - L * 0.65, 0.03), q(rd + 0.028, 0.12 - L, 0.08)], i % 3 === 0 ? C.hairTip : C.hair,
       { w: 0.1, t: 0.032, seg: 6, rad: 5, nrm: V(Math.sin(a), 0, Math.cos(a)), taper: (u) => u < 0.55 ? 0.85 + 0.15 * Math.sin(u * 2.8) : Math.pow(Math.cos(((u - 0.55) / 0.45) * Math.PI / 2), 0.7) });
   }
 }
@@ -309,8 +309,8 @@ function headband(s: Sculpt, g: THREE.Object3D, tails = true): void {
   hb.rotation.x = -0.09;
   s.add(hb, shell((v) => [0.308, 0.29, 0.007 * Math.sin(v * Math.PI)], -0.045, 0.045, { t: 0.03, N: 32, n: 3.6 }), TEAM);
   for (const y of [-0.034, 0.034]) s.add(hb, shell(() => [0.312, 0.294, 0.003], y - 0.004, y + 0.004, { t: 0.01, N: 24, R: 1, n: 3.6 }), C.linen, { detail: true });
-  s.add(hb, rbox(0.095, 0.085, 0.055, 0.024), TEAM, { z: -0.31 });
   if (tails) {
+    s.add(hb, rbox(0.095, 0.085, 0.055, 0.024), TEAM, { z: -0.31 });
     for (const q of [-1, 1]) {
       s.tube(hb, [V(q * 0.015, 0, -0.32), V(q * 0.085, -0.08, -0.375), V(q * 0.09, -0.2, -0.365), V(q * 0.145, -0.33, -0.4)], q > 0 ? TEAM : TEAM_DK,
         { w: 0.04, t: 0.01, seg: 9, rad: 5, nrm: V(q * 0.15, 0.1, -1), taper: (u) => 0.6 + 0.5 * u });
@@ -716,10 +716,12 @@ function sculptOszczepnik(): Sculpt {
   headband(s, g, false);
   for (let i = 0; i < 6; i++) {
     s.add(g, ell(0.078 - i * 0.007, 0.064, 0.064 - i * 0.005, 8, 6), i % 2 ? C.hair : C.hairTip,
-      { x: i % 2 ? 0.014 : -0.014, y: 0.1 - i * 0.085, z: -0.345 - 0.012 * Math.min(i, 3), rz: i % 2 ? 0.5 : -0.5 });
+      { x: i % 2 ? 0.014 : -0.014, y: 0.1 - i * 0.085, z: -0.378 - 0.012 * Math.min(i, 3), rz: i % 2 ? 0.5 : -0.5 });
   }
-  s.add(g, rbox(0.078, 0.038, 0.072, 0.015), TEAM, { y: -0.39, z: -0.38 });
-  tuft(s, g, V(0, -0.4, -0.38), V(0, -1, 0), V(0, 0, -1), 0.11, 0.04, C.hair);
+  // nasada warkocza NAD opaską; sam warkocz zwisa za nią, nie przez nią
+  s.add(g, ell(0.064, 0.036, 0.07, 8, 5), C.hair, { y: 0.19, z: -0.33 });
+  s.add(g, rbox(0.078, 0.038, 0.072, 0.015), TEAM, { y: -0.39, z: -0.412 });
+  tuft(s, g, V(0, -0.4, -0.412), V(0, -1, 0), V(0, 0, -1), 0.11, 0.04, C.hair);
   feather(s, g, V(-0.1, 0.21, -0.29), -0.4, 0.35, 0.36);
   feather(s, g, V(-0.2, 0.18, -0.28), -0.45, 0.8, 0.3);
   return s;
@@ -992,7 +994,8 @@ function sculptZwiadowca(): Sculpt {
   for (const q of [-1, 1]) {
     s.add(g, ell(0.075, 0.08, 0.042, 10, 6), C.fur, { x: q * 0.2, y: 0.36, z: -0.02 });
     s.add(g, ell(0.042, 0.047, 0.02, 8, 5), C.furTip, { x: q * 0.2, y: 0.357, z: 0.02 });
-    s.tube(g, [V(q * 0.325, 0.15, 0.02), V(q * 0.31, -0.1, 0.09), V(q * 0.23, -0.27, 0.2), V(0, -0.335, 0.24)], C.strap,
+    // pasek idzie PO włosach (kosmyki sięgają tu promienia ok. 0.35), nie przez nie
+    s.tube(g, [V(q * 0.327, 0.15, 0.02), V(q * 0.352, 0.02, 0.05), V(q * 0.345, -0.11, 0.1), V(q * 0.245, -0.27, 0.2), V(0, -0.335, 0.24)], C.strap,
       { w: 0.016, t: 0.01, seg: 12, rad: 4, c: V(0, -0.05, 0) });
   }
   s.add(g, rbox(0.075, 0.062, 0.04, 0.018), TEAM, { y: 0.185, z: 0.326 });
