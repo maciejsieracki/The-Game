@@ -1,0 +1,35 @@
+# 00-dispatch — R-CLAUDE-D5-FIXTURES-GENERATORY-RENDERER-20261230
+
+TEMAT: R-CLAUDE-D5-FIXTURES-GENERATORY-RENDERER-20261230 (niezmienne przez wszystkie rundy)
+RUNDA: 1/10
+DATA: 2026-12-30
+DOMAIN: INFRA
+ŚCIEŻKA: A (Workflow; zgoda właściciela w sesji D5)
+MODEL + EFFORT: rundy 1–5 haiku medium, 6–10 sonnet medium
+BAZA: c96fa1fcdb9fba870b4a805ae6297722815168cc (wip plus -fc poz. 91; zakres diffu licz od tego commitu)
+IZOLACJA: worktree /tmp/claude-0/s/978716030049/scratchpad/wt-fixtures, gałąź claude-wip/d5-fixtures
+
+## WYZWALACZ
+Rejestr D5 poz. 83: generatory w rust-port/renderer/tests/fixtures/*/ nie biegną w żadnym workflow.
+
+## GOAL
+Wiadomo, które generatory odtwarzają fixture bajt w bajt i od czego zależą; odtwarzalne pilnuje test w CI, reszta jest opisana.
+
+## KRYTERIA
+- K1: spis wszystkich generatorów (liczbę zmierz, rejestr mówi 13): polecenie, wejścia, zależności (gra/, node_modules, sieć, GPU), wynik porównania bajt w bajt na kopii w scratch. Przy różnicy: co się różni.
+- K2: generatory i fixtures są plikami działu D1: TYLKO ODCZYT. Żadnych zmian w rust-port/. Niezgodność opisz, nie przegenerowuj.
+- K3: nowy strażnik w tools/ (z testem node) uruchamia odtwarzalne generatory z wyjściem poza repo i porównuje bajty; drzewo repo po przebiegu bez zmian; nie nadpisuje nic w gra/. Nieuruchomiony generator = błąd, nie zielone. Nowy generator spoza spisu = czerwono.
+- K4: krok w istniejącym lekkim workflow (tools-testy.yml) albo bramka w mapie; zmierz czas.
+- K5: mutacja bajtu w kopii fixture czerwieni strażnika; node --test tools/*.test.mjs tools/i18n/*.test.mjs, actionlint, KOD-EN --base c96fa1fcdb9fba870b4a805ae6297722815168cc, git diff --check zielone.
+
+## ALLOWLISTA
+nowe pliki w tools/, .github/workflows/tools-testy.yml, tools/bramki-przed-push.map.json i jego test, katalog runu. Komentarze po angielsku.
+
+## PLAN TESTÓW
+K1, K5. Bez npm run build/dev w gra/. Sprawdź df.
+
+## REGUŁA PRZECIW SAMOOSZUKIWANIU
+Generator, który niczego nie zapisał, porównany z oryginałem wygląda jak zgodny: porównuj świeżo utworzone wyjście w pustym katalogu.
+
+## GRANICE
+R-PROC-AUTOBOT §9. Bez merge do wip, PR, deployu, zmian w gra/. Agenci nie pushują.
