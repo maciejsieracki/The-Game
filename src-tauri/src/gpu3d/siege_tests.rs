@@ -3722,6 +3722,76 @@ fn the_card_opens_follows_and_closes_like_in_the_web() {
     }
 }
 
+/// The window changes its size and DPI in a battle: the card is still that of
+/// the unit under the cursor.
+#[test]
+fn the_card_names_the_unit_under_the_cursor_after_a_resize() {
+    let mut w = Window::new(ram_and_towers());
+    w.ui(START);
+    w.frame(16.0);
+    w.battle_key("p");
+    w.camera_over(12, 77, 30.0);
+    let units = w.answers()[0].setup.clone().expect("setup").units;
+    let sizes = [(480, 300, 1.0), (1280, 400, 1.0), (600, 720, 1.0)];
+    let sizes = sizes.into_iter().chain([(600, 720, 2.0), (480, 300, 1.0)]);
+    let mut before = None;
+    for (width, height, scale) in sizes {
+        w.cmd(LoopCmd::Resize { width, height });
+        w.cmd(LoopCmd::Input(WindowInput::ScaleFactor { scale }));
+        w.frame(10.0);
+        let canvas = canvas_of(&w.rig.client_rect());
+        for i in [1, 3] {
+            let size = format!("unit {i}, {width} x {height} at {scale}");
+            let at = w.point_of(i);
+            let frame = w.last_frame();
+            // The old size would find something else there.
+            if let Some(old) = &before {
+                assert_ne!(unit_at(w.active(), &frame, old, at), Some(i), "{size}");
+            }
+            // The window tells the cursor in physical pixels.
+            w.move_to((at.0 * scale, at.1 * scale));
+            for _ in 0..32 {
+                w.frame(10.0);
+            }
+            let name = units[i].model_name.clone();
+            assert_eq!(w.card(), Some((name, json!([at.0, at.1]))), "{size}");
+            w.move_to((3.0, 3.0));
+            w.frame(10.0);
+            assert_eq!(w.card(), None, "{size}");
+        }
+        before = Some(canvas);
+    }
+    assert_eq!(w.errors, Vec::<String>::new());
+}
+
+/// Real storms: in each frame the page has the turn of the last `Turn` of the
+/// engine (`roundNo`), which places the badge of the pause in the top bar.
+#[test]
+fn the_page_has_the_turn_of_the_engine() {
+    for (name, game) in panel_storms() {
+        let mut w = Window::new(game);
+        w.ui(START);
+        let (mut turn, mut read, mut shown) = (0, 0, BTreeSet::new());
+        loop {
+            w.frame(100.0);
+            let answers = w.answers_from(read);
+            read += answers.len();
+            for action in answers.iter().flat_map(|a| &a.actions) {
+                if let BattleActionKindDto::Turn { round_no } = action.action {
+                    turn = round_no;
+                }
+            }
+            if w.last_frame().finished {
+                break;
+            }
+            assert_eq!(w.board()["turn"], json!(turn), "{name} @{}", w.now);
+            shown.insert(turn);
+        }
+        assert!(shown.len() > 2, "{name}: {shown:?}");
+        assert_eq!(w.errors, Vec::<String>::new());
+    }
+}
+
 /// Cost of the layer in one window frame (`--ignored --nocapture`).
 #[test]
 #[ignore = "measurement"]
