@@ -109,16 +109,17 @@ jobs:
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets --features gpu -- -D warnings
 
-      # The test steps below run after a red format or clippy step, so a lint
-      # failure does not hide the test results; the job still ends red (no
-      # continue-on-error). They need the Rust install to have passed
-      # (steps.rust / steps.lavapipe outcome), so a failed checkout or toolchain
-      # install does not add a second, misleading error. Checked by
-      # tools/rust-testy-po-lint.mjs.
-      - name: Tests (CPU only)
-        if: (success() || failure()) && steps.rust.outcome == 'success'
-        run: cargo test --locked --all-targets
-
+      # There is no separate CPU-only test step: the gpu test step below runs
+      # every test of this job (the 856 CPU test names are a subset of its 1001
+      # names; see R-CLAUDE-D5-CI-RENDERER-TESTY-DWA-RAZY-20261230), and the
+      # clippy step above still compiles the build without the gpu feature.
+      # The test step runs after a red format or clippy step, so a lint failure
+      # does not hide the test results; the job still ends red (no
+      # continue-on-error). It needs the Rust install to have passed (steps.rust
+      # outcome), so a failed checkout or toolchain install does not add a second,
+      # misleading error. It does not need the lavapipe install to pass: without
+      # an adapter every gpu test reports SKIPPED and the grep below fails the
+      # step. Checked by tools/rust-testy-po-lint.mjs.
       - name: Install Mesa lavapipe (Vulkan CPU adapter for the gpu tests)
         id: lavapipe
         if: (success() || failure()) && steps.rust.outcome == 'success'
@@ -126,7 +127,7 @@ jobs:
           bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends mesa-vulkan-drivers libvulkan1
 
       - name: Tests (feature gpu, on lavapipe, serial; SKIPPED without adapter fails)
-        if: (success() || failure()) && steps.lavapipe.outcome == 'success'
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: |
           set -eo pipefail
           cargo test --locked --all-targets --features gpu --no-fail-fast -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/gpu-tests.log"
