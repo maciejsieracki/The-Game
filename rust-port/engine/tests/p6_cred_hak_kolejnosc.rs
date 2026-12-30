@@ -86,7 +86,7 @@ fn declare(
         turn,
         |_, _| Ok::<(), std::convert::Infallible>(()),
     )
-    .expect("bez kroku (b') nie ma bledu")
+    .expect("without step (b') there is no error")
 }
 
 fn declared_parts(out: PlayerWarOutcome) -> (bool, Vec<String>, WarCause) {
@@ -334,7 +334,7 @@ fn guard_pokoju_nie_zmienia_stanu() {
         TURN,
         |_, _| Ok::<(), std::convert::Infallible>(()),
     )
-    .expect("bez kroku (b') nie ma bledu");
+    .expect("without step (b') there is no error");
     assert_eq!(out, PlayerWarOutcome::PeaceLocked);
     assert_eq!(s.status(p(HUMAN), p(AI)), RelationStatus::Peace);
     assert_eq!(s.diplomacy.deals.len(), before.diplomacy.deals.len());

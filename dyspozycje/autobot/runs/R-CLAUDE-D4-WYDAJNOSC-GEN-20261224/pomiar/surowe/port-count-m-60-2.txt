@@ -1,0 +1,66 @@
+genopts_equal=1
+wall_s=786.540
+user_s=623.97
+sys_s=1.14
+rand_calls=18810456
+map=NO_WEB_MAP
+full=323235a11085e2a3
+phase prep+terrain cpu=0.014 wall=0.030
+phase landSea cpu=0.199 wall=0.400
+phase relief cpu=0.276 wall=0.552
+phase coast cpu=0.024 wall=0.051
+phase riversMain cpu=1.351 wall=2.705
+phase riversFill cpu=623.093 wall=782.606
+phase forest cpu=0.020 wall=0.029
+phase deposits cpu=0.024 wall=0.032
+phase starts cpu=0.112 wall=0.134
+count aStarRiverToSea=308825
+count aStarRiverToTarget=842495
+count buildGridRouteCandidates=52123
+count buildOceanReachableRiverHexKeys=54889
+count buildOpenOceanDistanceField=3
+count collectCoastInlandGrowCandidates=100932
+count collectInlandDrainGrowCandidates=3356244
+count collectRiverHexKeys=54889
+count collectRiverPathHexKeys=137614
+count computeRiverProximityStats=599
+count d.enforce_rounds=194
+count d.fill_passes=392
+count d.fill_patch_hexes=43355
+count d.fill_patches=926
+count d.fill_patches_oversized=718
+count d.force_candidates=42914
+count d.force_failed=1833
+count d.medium_reject_start_not_on_main=27986
+count enforceMaxDryLowlandPatches=181
+count ensureRiverGridAndProximity=42
+count estimateLandCentroidFromSeed=1
+count fillDryLowlandPatches=371
+count finalizeCoastAndInlandWater=10
+count finalizeMediumPath=28033
+count generateMediumTributariesFromMainRivers=56
+count generateRivers=1
+count greedyRiverDrainToSea=308825
+count groupLandMassKeys=12
+count growRiverFromCoastInland=17185
+count growRiverInlandBeforeDrainage=308825
+count isPathTooCloseToRiverHexes=277
+count oceanConnectedWaterKeys=77
+count rankNetworkJunctionCandidates=52123
+count repairRiverPathAdjacency=1245795
+count sanitizeRiverTurnWindow=334412
+count topUpRiverGridCoverage=1
+count traceMediumRiver=833968
+count traceRiver=308825
+count traceRiverForGridFill=102989
+count traceRiverFromCoast=17185
+count traceTributary=5244
+count tryDrainDryPatchFromRelief=926
+count tryForceCellRiverConnection=5268
+count tryForceRiverThroughDryPatch=1866
+count tryPlaceGridSource=52123
+count trySubdivideDryPatch=295
+count x.aStarSea_expanded=10456632
+count x.aStarTarget_expanded=172372019
+count x.aStarTarget_found=59068
+count x.centroid_hexes=3456

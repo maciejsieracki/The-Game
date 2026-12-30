@@ -64,7 +64,7 @@ use super::turn_war_epoch::{empire_epoch_for_owner, game_start_era, owner_era_fa
 use super::turn_war_inputs::{
     build_war_inputs, power_raw_for_owner, production_config, start_epoch_number,
 };
-use super::turn_war_inputs::{web_owner_id, HUMAN_OWNER_ID};
+use super::turn_war_inputs::{rust_owner_id, web_owner_id, HUMAN_OWNER_ID};
 use super::turn_war_pipeline::{
     run_war_turn, WarTurnConfig, WarTurnContext, WarTurnError, WarTurnInputs,
 };
@@ -1965,7 +1965,7 @@ impl PlayableGame {
             },
         )?;
         let mut game = Self::from_params_and_plan(params, plan)?;
-        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, A2): web nowa gra = refreshFog, potem migawka
+        // D6-52 (r2, A2): web new game = refreshFog, then snapshot
         // (`main.ts:11008-11009`). Tu: odkrycie bez formalnego kontaktu (patrz `init_diplomatic_discovery`).
         game.init_diplomatic_discovery()?;
         Ok(game)
@@ -2347,7 +2347,7 @@ impl PlayableGame {
                 path,
             });
         }
-        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: web `refreshFog` po ruchu (`updateDiplomaticDiscovery`).
+        // D6-52: web `refreshFog` after a move (`updateDiplomaticDiscovery`).
         self.refresh_diplomatic_discovery()?;
         Ok(())
     }
@@ -2447,8 +2447,8 @@ impl PlayableGame {
         let mut next = self.state.clone();
         match siege_battle_apply::finish(&mut next, battle) {
             Ok(payload) => {
-                // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, K4): zdobycie miasta zmienia widzenie i
-                // wlasciciela miasta; web `refreshMapAfterCityCapture` (`main.ts:36280`) -> `refreshFog` -> kontakty.
+                // D6-52 (r2, K4): capturing a city changes the vision and
+                // the owner of the city; web `refreshMapAfterCityCapture` (`main.ts:36280`) -> `refreshFog` -> contacts.
                 if let Err(error) = refresh_discovered(&mut next, &self.fog, true) {
                     return Err(SiegeBattleError::Producer(error));
                 }
@@ -2974,7 +2974,7 @@ impl PlayableGame {
         self.commit_improvement_turn();
         self.enqueue_turn_phases(self.state.turn);
         self.state.status = format!("Tura {} rozpoczęta.", self.state.turn);
-        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: web `refreshFog` po koncu tury (`main.ts:13475-13479`).
+        // D6-52: web `refreshFog` at end of turn (`main.ts:13475-13479`).
         self.refresh_diplomatic_discovery()?;
         // R-CLAUDE-PM-DISPLAYNAME-A (obrona r2): faza AI zaklada miasta, a zdobycie zmienia wlasciciela;
         // web liczy `ownerDiploLabel` przy kazdym odczycie, wiec cache etykiet odswiezamy po przejsciu tury.
@@ -2982,13 +2982,13 @@ impl PlayableGame {
         Ok(())
     }
 
-    /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: odswiezenie trwalych kontaktow aktywnego fotela
+    /// D6-52: refresh of the persistent contacts of the active seat
     /// (web `refreshFog` -> `updateDiplomaticDiscovery`, `main.ts:22528`). Zwraca `true` przy nowym kontakcie.
     pub fn refresh_diplomatic_discovery(&mut self) -> Result<bool, PlayableError> {
         refresh_discovered(&mut self.state, &self.fog, true).map_err(PlayableError::WarTurn)
     }
 
-    /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, A2/A6): odswiezenie PRZED migawka startu i wczytania
+    /// D6-52 (r2, A2/A6): refresh BEFORE the start and load snapshot
     /// (web `refreshFog` przed `initDiplomaticContactSnapshot`, `main.ts:11008-11009` i `:46152-46153`). Odkrycie
     /// zapisuje sie do `diplomaticallyDiscoveredOwners`, ale NIE tworzy formalnego kontaktu (`tracking` jeszcze
     /// nie gotowe w webie, `checkNewDiplomaticContacts` wraca wczesnie).
@@ -2996,8 +2996,8 @@ impl PlayableGame {
         refresh_discovered(&mut self.state, &self.fog, false).map_err(PlayableError::WarTurn)
     }
 
-    /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: komenda `declare_war` (web `playerDeclareWarOnOwner`,
-    /// pin `07d2fbd72`, `main.ts:13152-13186`). Odmowy (pokoj, brak kontaktu) przed jakakolwiek zmiana stanu;
+    /// D6-52: command `declare_war` (web `playerDeclareWarOnOwner`,
+    /// pin `07d2fbd72`, `main.ts:13152-13186`). Refusals (peace, no contact) come before any state change;
     /// bledy argumentow tez bez zmiany stanu (migawka cofana przy kazdym bledzie).
     pub fn declare_war(&mut self, declarer: u64, target: u64) -> Result<(), PlayerWarError> {
         let me = self.fog.active_seat;
@@ -3021,24 +3021,34 @@ impl PlayableGame {
             }
             Some(player) if player.is_human => {
                 return Err(PlayerWarError::Rejected(format!(
-                    "wlasciciel {target} jest fotelem gracza; wypowiedzenie miedzy fotelami poza zakresem"
+                    "owner {target} is a player seat; declaration between seats is out of scope"
                 )))
             }
             Some(_) => {}
         }
-        // Migawka przed odswiezeniem kontaktow: odmowa nie zostawia zadnej zmiany stanu (takze kontaktow).
+        // Pair already at war: explicit refusal before the snapshot, no state change (K5, round 3 item 1).
+        if self
+            .state
+            .war
+            .diplomacy
+            .relation(me, target_id)
+            .is_some_and(|r| r.status == RelationStatus::War)
+        {
+            return Err(PlayerWarError::Refused(PlayerWarRefusal::AlreadyAtWar));
+        }
+        // No contact refresh before the refusal check (r2, defence objection 7): web `playerDeclareWarOnOwner`
+        // (main.ts:13152-13165) checks `getDiplomaticContacts()`, i.e. the set saved by the last `refreshFog`.
+        // Contacts from the current vision are added at the moments listed (move, founding and capture of a city, end of
+        // turn, load, start), not at the declaration itself. The snapshot restores the state on every refusal.
         let snapshot = self.state.clone();
-        let result = match self.refresh_diplomatic_discovery() {
-            Ok(_) => self.declare_war_steps(me, target_id),
-            Err(error) => Err(PlayerWarError::Rejected(error.to_string())),
-        };
+        let result = self.declare_war_steps(me, target_id);
         if result.is_err() {
             self.state = snapshot;
         }
         result
     }
 
-    /// Kroki webu `playerDeclareWarOnOwner` po walidacji argumentow. Kolejnosc jak w pinie:
+    /// Web steps of `playerDeclareWarOnOwner` after argument validation. Order as in the pin:
     /// odmowa pokoju, odmowa kontaktu, (a) kara i odwet, (b) zerwanie umow, (b') obowiazki sojusznikow,
     /// (c) relacja wojny, (d) przyczyna i flaga agresora, pruneTribute, karta wydarzenia, pruneInvalid.
     /// Kroki (a)-(d) wykonuje wylacznie [`declare_war_by_player`] (`diplomacy_player_war.rs`); tu tylko
@@ -3055,7 +3065,7 @@ impl PlayableGame {
         let facts = Self::alliance_facts(&self.state, &inputs, &config, turn)
             .map_err(|error| to_rejected(error.to_string()))?;
 
-        // Odmowy: web sprawdza najpierw pokoj (main.ts:13153), potem kontakt (main.ts:13158-13165).
+        // Refusals: web checks peace first (main.ts:13153), then contact (main.ts:13158-13165).
         let (me_i, target_i) = (me.get() as i64, target.get() as i64);
         if facts.peace_locked.contains(&pair_key(me_i, target_i)) {
             return Err(PlayerWarError::Refused(PlayerWarRefusal::PeaceLocked));
@@ -3147,8 +3157,14 @@ impl PlayableGame {
             }
         }
 
-        // Web `pruneTributeNegotiationsBetween(ME, owner)` (main.ts:13179).
-        prune_tribute_between(&mut self.state.war.opaque, me_i, target_i).map_err(to_rejected)?;
+        // Web `pruneTributeNegotiationsBetween(ME, owner)` (main.ts:13179). The negotiation table holds WEB ids,
+        // so both owners are converted from Rust numbering here.
+        prune_tribute_between(
+            &mut self.state.war.opaque,
+            web_owner_id(me_i),
+            web_owner_id(target_i),
+        )
+        .map_err(to_rejected)?;
         // Karta wydarzenia (web `recordWarDeclarationEvent(ME, owner)`, main.ts:13180, bez powodu).
         let at_war_with_me = war_partners(&self.state.war, me_i);
         record_war_card(
@@ -3173,16 +3189,23 @@ impl PlayableGame {
                     .collect()
             })
             .unwrap_or_default();
-        // Web `getDiploRelation(...).status === 'wojna'`; brak wpisu = neutralna (nie wojna).
-        let is_at_war = |a: i64, b: i64| {
-            diplomacy
-                .relation(PlayerId::new(a as u64), PlayerId::new(b as u64))
-                .is_some_and(|r| r.status == RelationStatus::War)
+        // The closures below receive WEB ids (the entries of the negotiation table). This is the single place
+        // where they are converted to Rust numbering (`rust_owner_id`), for war relations, city-states and eliminations.
+        // Web `getDiploRelation(...).status === 'wojna'`; no entry = neutral (not war).
+        let is_at_war = |a: i64, b: i64| match (
+            u64::try_from(rust_owner_id(a)),
+            u64::try_from(rust_owner_id(b)),
+        ) {
+            (Ok(a), Ok(b)) => diplomacy
+                .relation(PlayerId::new(a), PlayerId::new(b))
+                .is_some_and(|r| r.status == RelationStatus::War),
+            _ => false,
         };
-        let is_city_state = |owner: i64| city_states.contains(&owner);
-        // Web `eliminatedOwners` (trwaly zbior w sejwie, `eliminacja.rs`); wyeliminowany zostaje w `state.players`.
+        let is_city_state = |owner: i64| city_states.contains(&rust_owner_id(owner));
+        // Web `eliminatedOwners`: the persistent set from the save (`eliminacja.rs` returns Rust ids). As in web,
+        // an eliminated owner stays in `state.players`.
         let eliminated = read_eliminated(&self.state.war.opaque).map_err(to_rejected)?;
-        let is_eliminated = |owner: i64| eliminated.contains(&owner);
+        let is_eliminated = |owner: i64| eliminated.contains(&rust_owner_id(owner));
         prune_invalid(
             &mut self.state.war.opaque,
             &NegotiationWorld {
@@ -3575,7 +3598,7 @@ impl PlayableGame {
             .ok_or(PlayableSaveError::MissingPlayableSession)?;
         let mut state = body.state.clone();
         state.war = snapshot.war_turn_state().clone();
-        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, A6): migracja kontaktow jak web przy wczytaniu.
+        // D6-52 (r2, A6): contact migration as web on load.
         crate::domain::player_war_session::migrate_contacts_on_load(&mut state.war.opaque)
             .map_err(|error| PlayableSaveError::Load(format!("kontakty: {error}")))?;
         // R-CLAUDE-SESJA-AI-C-A-20261221: zapis sprzed zmiany ma 1 gracza + AI tylko w planie.
@@ -3641,10 +3664,10 @@ impl PlayableGame {
                 })
                 .collect(),
         };
-        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, A2/A6): web `refreshFog` po wczytaniu, potem migawka
+        // D6-52 (r2, A2/A6): web `refreshFog` after load, then snapshot
         // (`main.ts:46152-46153`): odkrycie bez formalnego kontaktu (`init_diplomatic_discovery`). Migracja kontaktow
-        // (`main.ts:46820-46867`) jest wyzej. Web tez zmienia zbior odkrytych tym odswiezeniem (`updateDiplomaticDiscovery`,
-        // `main.ts:22528`). Konflikt z `p4_save_load_bridge::stan_wojny_jest_w_state_war_snapshotu_a_nie_w_ciele`: zob. raport r2.
+        // (`main.ts:46820-46867`) is above. Web also changes the discovered set with this refresh (`updateDiplomaticDiscovery`,
+        // `main.ts:22528`). Conflict with `p4_save_load_bridge::stan_wojny_jest_w_state_war_snapshotu_a_nie_w_ciele`: see the report.
         game.init_diplomatic_discovery()
             .map_err(|error| PlayableSaveError::Load(format!("kontakty po wczytaniu: {error}")))?;
         Ok((

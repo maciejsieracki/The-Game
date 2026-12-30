@@ -147,8 +147,8 @@ impl PlayableGame {
         self.state.selected_unit_id = None;
         self.state.status = format!("Miasto {city_name} założone!");
         self.fog = super::PlayableFogSession::for_new_game(&self.state);
-        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, K4): web `tryFoundPlayerCityAt` (`main.ts:16504-16508`)
-        // wola `refreshFog()` po zalozeniu miasta; nowe miasto zmienia widzenie, wiec kontakty z widzenia.
+        // D6-52 (r2, K4): web `tryFoundPlayerCityAt` (`main.ts:16504-16508`)
+        // calls `refreshFog()` after founding a city; a new city changes the vision, so contacts follow from the vision.
         self.refresh_diplomatic_discovery()?;
         Ok(())
     }

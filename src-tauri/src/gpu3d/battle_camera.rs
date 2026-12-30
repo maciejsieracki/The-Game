@@ -11,7 +11,10 @@
 //! drawn with.
 //!
 //! Mouse: the left, the middle and the right button drag the field from the
-//! first pixel, the wheel zooms to the centre of the picture, wherever the
+//! first pixel; the first button held starts the drag, the last one released
+//! ends it (`pointerdown`, `pointerup`; the buttons in between come as
+//! [`WindowInput::ButtonDown`] and [`WindowInput::ButtonUp`] and do nothing
+//! here). The wheel zooms to the centre of the picture, wherever the
 //! cursor is. The left button does not drag while the armies are deployed (it
 //! selects units there, which this window cannot do yet). It does in the
 //! running battle: the engine fights every battle in the AUTO mode
@@ -22,10 +25,17 @@
 //! frame: both follow the refresh rate of the monitor (the surface presents
 //! with Fifo), so on the same monitor the speed is the same. The world camera
 //! differs (`CameraController` scales its step to 60 frames per second).
+//!
+//! Minimap (R-CLAUDE-R3D-D2-BITWA-MINIMAPA-TEMPO-20261224): a click puts the
+//! target on a tile, a drag moves it from where it was at the press
+//! (`:11836-11877`). Neither is held inside the field: the web does not call
+//! `_clampCamTarget` there, only the next pan key or mouse drag does.
 //! While nothing can be shown (minimised or covered window) the web gets no
 //! callbacks and the camera waits; the same holds here (`shown`).
 
-use civ_renderer::battle::field::BattleCamera;
+use std::cell::RefCell;
+
+use civ_renderer::battle::field::{cell_to_world, BattleCamera, BF_COLS, BF_ROWS, TILE_S};
 use civ_renderer::battle::view::{BattleView, Canvas, DragPan};
 use civ_renderer::pick::hex::ClientRect;
 
@@ -46,6 +56,17 @@ pub enum BattlePhase {
     Finished,
 }
 
+/// What the player does on the minimap.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum MinimapMove {
+    /// A press: a drag may begin.
+    Grab,
+    /// The cursor since the press, in widths and heights of the minimap.
+    Drag { dx: f64, dy: f64 },
+    /// A click on a tile.
+    Go { col: f64, row: f64 },
+}
+
 /// Held pan keys, mouse drag and canvas state of one battle. A battle gets a
 /// new one, so nothing is held when it opens (web: `_camPanKeys` and `panning`
 /// are fields of the new `BattleScene`, `:2149-2153`; its listeners live from
@@ -56,6 +77,11 @@ pub struct BattleCameraControl {
     drag: DragPan,
     /// A drag moved the camera since the last frame.
     dragged: bool,
+    /// Moves of the minimap since the last frame.
+    minimap: RefCell<Vec<MinimapMove>>,
+    /// Target of the camera at the press on the minimap
+    /// (`_minimapDragStart.camX`, `.camZ`).
+    grabbed: Option<(f64, f64)>,
 }
 
 impl BattleCameraControl {
@@ -67,6 +93,38 @@ impl BattleCameraControl {
             view: BattleView::new(camera, (0.0, 0.0)),
             drag: DragPan::default(),
             dragged: false,
+            minimap: RefCell::default(),
+            grabbed: None,
+        }
+    }
+
+    /// A move of the minimap for the next frame. In the web it moves the camera
+    /// at once, which nobody sees before that frame.
+    pub fn minimap_move(&self, now: MinimapMove) {
+        self.minimap.borrow_mut().push(now);
+    }
+
+    /// The moves of the minimap on `self.view` (`:11837-11873`).
+    fn move_by_minimap(&mut self) {
+        for now in self.minimap.take() {
+            let target = &mut self.view.camera.target;
+            match now {
+                MinimapMove::Grab => {
+                    self.grabbed = Some((target.x, target.z));
+                    continue;
+                }
+                MinimapMove::Drag { dx, dy } => {
+                    let Some((x, z)) = self.grabbed else {
+                        continue;
+                    };
+                    target.x = x - dx * (f64::from(BF_COLS) * TILE_S);
+                    target.z = z - dy * (f64::from(BF_ROWS) * TILE_S);
+                }
+                MinimapMove::Go { col, row } => {
+                    (target.x, target.z) = cell_to_world(col, row);
+                }
+            }
+            self.view.apply_camera();
         }
     }
 
@@ -134,13 +192,14 @@ impl BattleCameraControl {
         }
     }
 
-    /// One frame of `_startLoop` (`_syncRendererSize`, `_tickZoom`,
+    /// One frame of `_startLoop`, after the moves of the minimap (`_syncRendererSize`, `_tickZoom`,
     /// `_tickCameraPanKeys`; the same in the deploy phase, `:9253-9255`, and
     /// while paused). Returns `true` when the drawn picture changes, also by a
     /// drag since the last frame.
     pub fn frame(&mut self, canvas: &Canvas, drawn: &mut BattleCamera) -> bool {
         let before = (drawn.position, drawn.quaternion);
         self.view.camera = *drawn;
+        self.move_by_minimap();
         self.view.frame(canvas);
         *drawn = self.view.camera;
         std::mem::take(&mut self.dragged) || (drawn.position, drawn.quaternion) != before
@@ -201,7 +260,6 @@ mod tests {
     };
     use super::*;
     use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
-    use civ_renderer::battle::field::{BF_COLS, BF_ROWS};
     use civ_view_model::BattleViewDto;
     use std::sync::{Arc, Mutex};
 
@@ -602,6 +660,9 @@ mod tests {
         pan: (f64, f64),
         #[serde(default)]
         zoom: i32,
+        /// What V, H and P do; the speed is in `window_keys.rs`.
+        #[serde(default)]
+        acts: Vec<String>,
     }
 
     impl Window {
@@ -680,8 +741,16 @@ mod tests {
                             camera.map_or(1.0, |c| c.dist_target)
                         };
                         dist = target(&mut w);
+                        let look = |w: &mut Window| {
+                            let a = test_battle(&mut w.world).active()?;
+                            Some((a.bars_visible, a.clock.paused()))
+                        };
+                        let before = look(&mut w);
                         let to_main = w.command(&scene.focus, &step.sent);
                         assert_eq!(to_main, Vec::from_iter(step.event.clone()), "{what}");
+                        let acts = |name: &str| step.acts.iter().any(|act| act == name);
+                        let after = before.map(|(b, p)| (b != acts("bars"), p != acts("pause")));
+                        assert_eq!(look(&mut w), after, "{what}");
                         dist = target(&mut w) / dist;
                         w.command(UI_WINDOW_LABEL, &step.follows);
                         let open = w.rig.city_panel_open() && test_battle(&mut w.world).is_open();
@@ -1169,6 +1238,62 @@ mod tests {
             }
         }
         assert!(dragged_in_battle > 10, "{dragged_in_battle}");
+    }
+
+    /// One step of `testdata/mouse-buttons.json`, recorded in Chromium (the
+    /// header of `gen-mouse-buttons.cjs`). The node test `map3dInput.test.mjs`
+    /// plays `dom` on the real `input.js` and checks that it sends `sent`.
+    #[derive(serde::Deserialize)]
+    struct ButtonStep {
+        #[serde(rename = "do")]
+        what: String,
+        sent: Vec<serde_json::Value>,
+        /// Way of the target since the start and the distance.
+        map: [f64; 3],
+        /// `camTarget` of the battle.
+        field: Option<[f64; 2]>,
+    }
+
+    #[derive(serde::Deserialize)]
+    struct ButtonCase {
+        name: String,
+        steps: Vec<ButtonStep>,
+    }
+
+    /// The map drags by mouse events: any release ends it (`camera.ts:208`). A
+    /// battle drags by pointer events: from the first press to the last
+    /// release.
+    #[test]
+    fn several_buttons_work_like_in_the_web() {
+        let cases: Vec<ButtonCase> =
+            serde_json::from_str(include_str!("testdata/mouse-buttons.json")).expect("fixture");
+        let mut steps = 0;
+        for case in cases {
+            let mut w = Window::new();
+            w.page_size((1280.0, 800.0), 1.0);
+            let start = w.rig.focus_state().expect("camera");
+            for (i, step) in case.steps.iter().enumerate() {
+                let what = format!("{} {i}: {}", case.name, step.what);
+                match step.what.as_str() {
+                    "battle" => w.battle(Some(&battle_dto(false, "atk"))),
+                    "map" => w.battle(None),
+                    _ => step.sent.iter().for_each(|sent| w.send(sent)),
+                }
+                let now = w.rig.focus_state().expect("camera");
+                let got = [now.x - start.x, now.z - start.z, now.dist];
+                for (got, web) in got.iter().zip(step.map) {
+                    assert!((got - web).abs() < 1e-9, "{what}: map {got} != {web}");
+                }
+                let field = test_battle(&mut w.world).camera().map(|c| c.target);
+                assert_eq!(field.is_some(), step.field.is_some(), "{what}");
+                if let (Some(got), Some(web)) = (field, step.field) {
+                    let off = (got.x - web[0]).abs().max((got.z - web[1]).abs());
+                    assert!(off < 1e-9, "{what}: field {got:?} != {web:?}");
+                }
+                steps += 1;
+            }
+        }
+        assert!(steps > 1000, "{steps}");
     }
 
     /// Pressed in a battle that ends or is replaced before the release.

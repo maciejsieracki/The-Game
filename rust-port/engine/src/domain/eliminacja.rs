@@ -23,10 +23,10 @@
 //!
 //! Wolanie z tur/walki: osobny temat (brak wpiecia tutaj).
 //!
-//! Trwaly zbior `eliminatedOwners` (R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224, poprawka r2): zapisywany w
+//! Trwaly zbior `eliminatedOwners` (D6-52, fix r2): saved in
 //! `war.opaque["eliminatedOwners"]` w ksztalcie webu (`Array.from(eliminatedOwners)`, `main.ts:37437`). Eliminacja
 //! dopisuje tam wlasciciela, usuwa go z trwalych kontaktow WSZYSTKICH ludzkich foteli (web `main.ts:35396-35398`,
-//! `diplomaticallyDiscoveredOwnersByHuman`) i sprzata wpisy `negotiationTable` dopiero przy nastepnym
+//! `diplomaticallyDiscoveredOwnersByHuman`) and clears the `negotiationTable` entries only at the next
 //! `pruneInvalidNegotiations` (jak web; zob. `negotiation_prune.rs`, fakt `eliminated` z tego zbioru).
 //! Wejscie `wyeliminowani` (argument) zachowuje dotychczasowa semantyke: wolajacy trzyma dodatkowy zbior.
 
@@ -36,11 +36,14 @@ use super::diplomacy::CivilizationPair;
 use super::ids::PlayerId;
 use super::playable::PlayableState;
 use super::player_war_session::forget_discovered_owner;
+use super::turn_war_inputs::{rust_owner_id, web_owner_id};
 
 /// Klucz `war.opaque` z trwalym zbiorem wyeliminowanych (web `eliminatedOwners`).
 pub const KEY_ELIMINATED_OWNERS: &str = "eliminatedOwners";
 
-/// Odczyt trwalego zbioru wyeliminowanych. Brak klucza = pusty zbior (stary sejw); zly ksztalt = blad.
+/// Reads the persistent set of eliminated owners and returns it in RUST numbering (player = 1).
+/// The save holds WEB numbering (player = 0), converted here via `rust_owner_id`. No key = empty set (old save);
+/// bad shape = error.
 pub fn read_eliminated(opaque: &Map<String, Value>) -> Result<Vec<i64>, String> {
     match opaque.get(KEY_ELIMINATED_OWNERS) {
         None => Ok(Vec::new()),
@@ -48,18 +51,24 @@ pub fn read_eliminated(opaque: &Map<String, Value>) -> Result<Vec<i64>, String> 
             .iter()
             .map(|id| {
                 id.as_i64()
-                    .ok_or_else(|| format!("{KEY_ELIMINATED_OWNERS}: wpis nie jest liczba"))
+                    .map(rust_owner_id)
+                    .ok_or_else(|| format!("{KEY_ELIMINATED_OWNERS}: entry is not a number"))
             })
             .collect(),
-        Some(_) => Err(format!("{KEY_ELIMINATED_OWNERS}: oczekiwano tablicy")),
+        Some(_) => Err(format!("{KEY_ELIMINATED_OWNERS}: expected an array")),
     }
 }
 
-/// Zapis trwalego zbioru (kolejnosc wstawiania, jak `Array.from` w webie).
+/// Writes the persistent set in WEB numbering (insertion order, as `Array.from` in web). `ids` are Rust ids;
+/// the conversion `web_owner_id` happens only here.
 fn store_eliminated(opaque: &mut Map<String, Value>, ids: &[i64]) {
     opaque.insert(
         KEY_ELIMINATED_OWNERS.to_owned(),
-        Value::Array(ids.iter().map(|&id| Value::from(id)).collect()),
+        Value::Array(
+            ids.iter()
+                .map(|&id| Value::from(web_owner_id(id)))
+                .collect(),
+        ),
     );
 }
 

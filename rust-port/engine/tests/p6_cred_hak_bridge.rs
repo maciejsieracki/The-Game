@@ -1,5 +1,6 @@
 //! R-RUSTPORT-P6-CRED-HAK-WYPOWIEDZENIE-IMPL-Q1: komenda `declare_war` w kontrakcie mostu (`bridge.rs`).
-//! Komenda jest addytywna (tag `kind = "declare_war"`); oba adaptery odrzucaja ja jawnie, bez cichego no-op.
+//! The command is additive (tag `kind = "declare_war"`). Since D6-52 both
+//! adaptery wykonuja ja na sesji (mock jak produkcja); bez sesji mock odrzuca jawnie, bez cichego no-op.
 
 #[path = "../src/bridge.rs"]
 #[allow(dead_code)]
@@ -7,6 +8,7 @@ mod bridge;
 
 use bridge::{
     BridgeErrorCode, BridgeRefusal, CivEngineAdapter, EngineCommand, EnginePort, MockEngineAdapter,
+    StartGameParams,
 };
 use serde_json::json;
 
@@ -28,9 +30,9 @@ fn declare_war_serializuje_sie_jak_pozostale_komendy() {
     assert_eq!(back, declare_cmd());
 }
 
-/// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: wiring wlaczony. Domyslna sesja nie ma kontaktu z
-/// wlascicielem 2 (web `pre_contact`), wiec odmowa jest jawna i niesie kod maszynowy `no_contact`.
-/// (Dawniej ten test przypinal odrzucenie bez wiringu; zmiana jest zamierzona, zob. raport tematu.)
+/// D6-52: wiring enabled. The default session has no contact with
+/// owner 2 (web `pre_contact`), so the refusal is explicit and carries the machine code `no_contact`.
+/// (Earlier this test pinned the refusal without wiring; the change is intended, see the report.)
 #[test]
 fn civ_engine_adapter_odrzuca_declare_war_bez_kontaktu_z_kodem() {
     let mut adapter = CivEngineAdapter::default();
@@ -43,12 +45,13 @@ fn civ_engine_adapter_odrzuca_declare_war_bez_kontaktu_z_kodem() {
 }
 
 #[test]
-fn mock_adapter_odrzuca_declare_war_i_rejestruje_wywolanie() {
+fn mock_adapter_bez_sesji_odrzuca_declare_war_i_rejestruje_wywolanie() {
+    // The mock has no game session (`game: None`), so there is nothing to declare on: explicit refusal, state unchanged.
     let mut adapter = MockEngineAdapter::default();
     let before = adapter.state().clone();
     let err = adapter
         .execute(declare_cmd())
-        .expect_err("mock tez odrzuca declare_war");
+        .expect_err("mock bez sesji odrzuca declare_war");
     assert_eq!(err.code, BridgeErrorCode::EngineRejected);
     assert_eq!(adapter.calls(), &[declare_cmd()]);
     assert_eq!(
@@ -56,4 +59,27 @@ fn mock_adapter_odrzuca_declare_war_i_rejestruje_wywolanie() {
         &before,
         "brak zmiany stanu przy odrzuceniu"
     );
+}
+
+#[test]
+fn mock_adapter_z_sesja_zwraca_ten_sam_kod_odmowy_co_produkcja() {
+    // Zarzut obrony r2 (6): mock podpiety jak `CivEngineAdapter`. Ta sama odmowa `no_contact` z kodem maszynowym
+    // (web `pre_contact`, main.ts:13158-13165) and state unchanged.
+    let create = EngineCommand::CreateSession {
+        params: StartGameParams::default(),
+    };
+    let mut civ = CivEngineAdapter::default();
+    let mut mock = MockEngineAdapter::default();
+    mock.execute(create).expect("mock create");
+    let before = mock.state().clone();
+    let civ_err = civ
+        .execute(declare_cmd())
+        .expect_err("produkcja bez kontaktu odrzuca");
+    let mock_err = mock
+        .execute(declare_cmd())
+        .expect_err("mock z sesja bez kontaktu odrzuca");
+    assert_eq!(mock_err.code, civ_err.code);
+    assert_eq!(mock_err.refusal, Some(BridgeRefusal::NoContact));
+    assert_eq!(mock_err.refusal, civ_err.refusal);
+    assert_eq!(mock.state(), &before, "no state change on refusal");
 }

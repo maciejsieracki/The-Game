@@ -254,15 +254,14 @@ function sufferingStatusLineHtml(opts: {
     const ubytekProc = formatLiczbaPl((1 - opts.statMult) * 100, 1);
     czlony.push(
       `${t('ucss-atak-obrona-hp-bojowe')} ${formatLiczbaPl(opts.statMult, 2)}`
-        + ` ${t('ucss-ubytekproc-wartosci-bojowej-be', { ubytekProc: String(ubytekProc) })} `
-        + `<code>${esc(opts.statMultParam)}</code>${t('ucss-mnoznik')}`,
+        + ` ${t('ucss-ubytekproc-wartosci-bojowej-be', { ubytekProc: String(ubytekProc), param: '<code>' + esc(opts.statMultParam) + '</code>' })}`,
     );
   }
 
   if (typeof opts.hpFrac === 'number' && opts.hpFrac > 0) {
     const procMaxHp = formatLiczbaPl(opts.hpFrac * 100, 1);
     const atrycja = `${t('ucss-procmaxhp-maxhp-na-ture', { procMaxHp: String(procMaxHp) })}`
-      + ` ${t('ucss-parametr')} <code>${esc(opts.hpFracParam)}</code>${t('ucss-ulamek-maxhp')}`;
+      + ` ${t('ucss-parametr', { param: '<code>' + esc(opts.hpFracParam) + '</code>' })}`;
     if (opts.atrycjaAktywna) {
       czlony.push(`${t('ucss-atrycja-hp-trwa')} ${atrycja}`);
     } else if (typeof opts.turDoAtrycji === 'number' && opts.turDoAtrycji > 0) {

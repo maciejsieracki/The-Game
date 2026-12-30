@@ -178,13 +178,13 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.67 / 0.07 / 0.9871 | 0.67 / 0.07 / 0.9871 | unit_figure 2.93 / 2.21 / 0.9395 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9890 | 0.30 / 0.16 / 0.9890 | owce@10,10#0 0.68 / 0.00 / 0.9781 | PASS |
 
-All 56 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 61 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
 `worker_fields`, `token_signs`, `general_ring*`, `move_range`, `relief_objects`, `galley`,
 `herd_oasis`, `roads`, `trade_routes`,
-`siege`, `build_highlight`, `terraces`, `unit_plates`.
+`siege`, `build_highlight`, `terraces`, `unit_plates`, `owner_colors`, `battle_*`.
 
 The `shadow:*` ROIs of the city and unit scenes are not in this table, see
 "Shadow ROIs".
@@ -427,7 +427,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 56 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 61 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -1345,7 +1345,7 @@ Rust `draw_order`; the page compares it with the sorted render lists of three.js
 fails the scene. So does a web object without a Rust counterpart (`webOnly`: no
 object with the same renderOrder and sort point within 1e-3): its pairs would drop
 out of the comparison, and the ROIs do not see a drawn object whose sort point is
-wrong. `webOnly` is 0 in all 56 scenes, in medium and in high. Negative tests that
+wrong. `webOnly` is 0 in all 61 scenes, in medium and in high. Negative tests that
 change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
 `_DROP_LABEL`, `_LABEL_SCALE`, `_WRONG_CLOUDS`) set `webOnlyAllowed` in
 `scene.json`, so they fail by their ROIs. `WEB_COMPARE_DROP_INDEX` does not need
@@ -1490,6 +1490,70 @@ Every negative is rc 1 in both qualities. What two ROIs do not prove:
   rows 8, 9, 12 and 13). The ROI only checks that the port hides it too: with the
   depth test of the torus switched off it fails (SSIM 0.7508 medium, 0.7188 high).
   The attack target is thus proven by pixels on flat land only.
+
+## Owners of the unit tokens (R-CLAUDE-R3D-D1-JEDNOSTKI-KOLOR-20261224)
+
+Web (pin `07d2fbd72`, `main.ts:10336-10386`, `render/units.ts:6008-6043`,
+`:6095-6263`): the model tint, the ring, the frame of the power box and the
+medallion follow the owner of the unit (`setOwnerColorFn`, `setOwnerEmblemResolver`),
+and an enemy or a barbarian gets a second, red ring (`setRingStanceResolver`,
+`WAR_RING_COLOR` `0xff4444`). Alliance, peace, no contact and a city-state look the
+same: no second ring.
+
+Scene `owner_colors`: one unit per kind of owner. The Rust side fills `owners[]` of a
+render frame and goes through `FrameInputs::from_dto` and `MapScene::apply`, as the
+map window does; no resolver is set in the test. The civ colours come from the engine
+(`engine_inputs`), on the web side from `civs.json` with `civColorForOwner`. Every
+colour differs from the fallback palette of the unit renderer for the same owner id
+(asserted). The window is 1280 x 800: in 640 x 400 the rings are 2 px wide and one row
+more or less in medium moved a ROI over the thresholds. ROI per unit: `model`, `frame`
+(right edge of the power box), `emblem` and the middles of the two front ring edges.
+The digits of the power box are in no ROI (font of the web, see "Fonts").
+
+Masked frame: 0.25 / 0.15 / 0.9932 medium, 0.43 / 0.05 / 0.9929 high. Worst ROI: medium
+ring@0#right 0.9063 (one row of the hex edge next to the ring, not the ring), then
+model@-1 0.9560; high model@0 0.9628. Draw order: 69 web objects, 144 overlapping
+pairs, 0 wrong, `webOnly` 0. Values are MAE / BAD% / SSIM; "fallback colours" is
+`WEB_COMPARE_WRONG_COLOR=1`, "relation swapped" `WEB_COMPARE_WRONG_RELATION=1` (war and
+no war swapped; the viewer and the barbarians keep their ring, so theirs must pass):
+
+| ROI | medium | high | fallback colours, medium | fallback colours, high | relation swapped, medium | relation swapped, high |
+|---|---|---|---|---|---|---|
+| ring@0#left (own) | 0.07 / 0.00 / 1.0000 | 0.71 / 0.00 / 0.9902 | 6.55 / 10.56 / 0.5972 FAIL | 6.76 / 10.24 / 0.5996 FAIL | 0.07 / 0.00 / 1.0000 pass | 0.71 / 0.00 / 0.9902 pass |
+| ring@0#right (own) | 0.93 / 1.76 / 0.9063 | 0.66 / 0.00 / 0.9902 | 6.33 / 10.56 / 0.5598 FAIL | 5.83 / 8.80 / 0.6285 FAIL | 0.93 / 1.76 / 0.9063 pass | 0.66 / 0.00 / 0.9902 pass |
+| ring@1#left (war) | 0.31 / 0.48 / 0.9945 | 2.06 / 0.00 / 0.9816 | 2.52 / 0.48 / 0.7475 FAIL | 4.05 / 0.00 / 0.7553 FAIL | 4.53 / 12.00 / 0.9470 pass | 5.85 / 11.84 / 0.9360 pass |
+| ring@1#right (war) | 0.11 / 0.16 / 0.9957 | 0.98 / 0.00 / 0.9883 | 2.72 / 0.16 / 0.6967 FAIL | 3.26 / 0.00 / 0.7234 FAIL | 5.10 / 13.76 / 0.8354 FAIL | 5.58 / 11.68 / 0.8360 FAIL |
+| ring@2#left (alliance) | 0.03 / 0.00 / 1.0000 | 0.88 / 0.00 / 0.9824 | 2.66 / 9.28 / 0.8832 FAIL | 3.03 / 9.28 / 0.8712 FAIL | 4.09 / 10.88 / 0.9423 pass | 4.83 / 8.80 / 0.9252 pass |
+| ring@2#right (alliance) | 0.13 / 0.16 / 1.0000 | 0.56 / 0.00 / 0.9877 | 4.21 / 14.56 / 0.8766 FAIL | 4.20 / 12.00 / 0.8643 FAIL | 6.28 / 16.64 / 0.7954 FAIL | 6.67 / 15.84 / 0.7841 FAIL |
+| ring@3#left (peace) | 0.06 / 0.00 / 1.0000 | 0.83 / 0.00 / 0.9842 | 8.33 / 17.60 / 0.9669 FAIL | 8.68 / 16.48 / 0.9544 FAIL | 8.89 / 0.00 / 0.8117 FAIL | 9.71 / 0.00 / 0.7838 FAIL |
+| ring@3#right (peace) | 0.06 / 0.00 / 1.0000 | 0.95 / 0.00 / 0.9827 | 8.33 / 17.60 / 0.9607 FAIL | 8.74 / 16.96 / 0.9442 FAIL | 7.15 / 0.00 / 0.7796 FAIL | 8.05 / 0.00 / 0.7727 FAIL |
+| ring@4#left (city-state) | 0.09 / 0.00 / 0.9999 | 0.29 / 0.00 / 0.9962 | 5.43 / 13.92 / 0.6615 FAIL | 5.60 / 11.36 / 0.6714 FAIL | 5.90 / 15.84 / 0.8776 FAIL | 6.11 / 13.60 / 0.8823 FAIL |
+| ring@4#right (city-state) | 0.08 / 0.00 / 1.0000 | 0.18 / 0.00 / 0.9957 | 3.88 / 9.92 / 0.7041 FAIL | 3.88 / 9.76 / 0.7230 FAIL | 4.12 / 11.04 / 0.8909 FAIL | 4.19 / 11.04 / 0.8970 FAIL |
+| ring@5#left (no contact) | 0.05 / 0.00 / 0.9999 | 0.81 / 0.00 / 0.9833 | 7.36 / 14.24 / 0.2298 FAIL | 7.90 / 12.32 / 0.2687 FAIL | 5.11 / 16.16 / 0.9981 FAIL | 5.95 / 13.76 / 0.9815 FAIL |
+| ring@5#right (no contact) | 0.08 / 0.00 / 0.9968 | 0.52 / 0.00 / 0.9828 | 7.23 / 13.92 / 0.2595 FAIL | 7.35 / 13.60 / 0.3064 FAIL | 4.95 / 15.52 / 0.9944 FAIL | 5.38 / 12.00 / 0.9812 pass |
+| ring@-1#left (barbarians) | 0.11 / 0.16 / 0.9991 | 1.74 / 0.00 / 0.9786 | 11.63 / 17.44 / 0.2976 FAIL | 12.77 / 16.96 / 0.2911 FAIL | 0.11 / 0.16 / 0.9991 pass | 1.74 / 0.00 / 0.9786 pass |
+| ring@-1#right (barbarians) | 0.10 / 0.00 / 0.9986 | 1.22 / 0.00 / 0.9880 | 11.41 / 16.96 / 0.3044 FAIL | 12.20 / 16.32 / 0.3021 FAIL | 0.10 / 0.00 / 0.9986 pass | 1.22 / 0.00 / 0.9880 pass |
+
+Every negative is rc 1 in both qualities, with the whole frame still within the
+thresholds: with the fallback colours both ring ROIs of all seven owners fail, with the
+relation swapped at least one ring ROI of each of the five owners it changes. The war
+ring is a transparent object, so `WEB_COMPARE_WRONG_RELATION` sets `webOnlyAllowed` in
+this scene. `WEB_COMPARE_WRONG_SIGNS=1` (medallion of the next owner): the medallions of
+all six players fail (SSIM 0.3828-0.8369 medium, 0.3832-0.8349 high);
+`WEB_COMPARE_DROP_OBJECT=1`: model, frame and medallion of the first unit fail.
+
+Why ring@0#right is so close to the threshold in medium (measured,
+R-CLAUDE-R3D-D1-JEDNOSTKI-KOLOR-20261224 round 2): of its 625 pixels 11 differ by more
+than 8 levels, all on the edge between the dark field of the unit and the light field
+next to it, (118, 165, 62) in the web and (53, 115, 28) in Rust; no pixel of the ring
+does. The edge of the field runs under the place of the war ring, so no box can
+hold both rings without it. Tried: one 8 x 8 window on the outer rim of the owner ring
+has no edge in it (worst SSIM 0.97 in high), but with the relation swapped the peace and
+no contact owners then pass; a quarter of the way to the war ring the swap is caught for
+all five owners, but one row of the edge is inside and ring@0#right drops to 0.4200. The
+25 x 25 box stays: it catches both, and one row of the edge costs it less. Other
+positions and camera distances only move the same effect to another ring. If a new
+version of Mesa or SwiftShader makes this ROI fail, look at that edge first.
 
 ## Siege and build marks (R-CLAUDE-R3D-D1-SCENY-NAKLADKI-20261224)
 
@@ -1804,3 +1868,120 @@ The frame MAE fell in every one but `herd_oasis` (0.4385 → 0.4392 in high: ter
 the top edge, rows 0-3, on both sides) and `labels_max` (0.0095 in medium, equal to 4 decimals; the
 plates are 3 px wide). ROIs whose SSIM fell lost at most 0.0017 (plate:104 of `labels_max` in
 high, its MAE rose by 0.02 in medium and 0.01 in high); the MAE of the others fell.
+
+## Battle board (R-CLAUDE-R3D-D1-SCENA-BITWA-TEREN-20261224)
+
+The empty tactical battle (no units). `battle_entry.ts` runs the real
+`BattleScene` of the pin: `new BattleScene(opts)` with two empty armies, with its HTML
+interface in the page. No code of the class is copied or replaced; the page only stands in
+for the browser:
+
+- `requestAnimationFrame` queues the callbacks, so `_startLoop` (`battleScene.ts:9245`)
+  runs exactly the frames asked for, with time 0; the picture is its last frame;
+- the camera moves by real `wheel` / `keydown` events (`script` of `scene.json`), the Rust
+  side sends the same to `BattleView`, frame by frame;
+- `import.meta.glob` (icons of the interface, Vite only) is an empty table in `battle.js`,
+  the second bundle of `build-web.sh`.
+
+The Rust side is the path of the window: `civ-engine` makes the terrain (request `battle`
+of `engine_inputs`), then `battle_view_inputs`, `build_battle_scene_with_units_fort` and
+`render_battle_field`. Both sides get only the same `BattleOpts`. Before the picture the
+page compares, and fails on any difference:
+
+| data | what |
+|---|---|
+| tiles | all 10 608 kinds, web generator against `civ-engine` |
+| settings | background, fog, tone mapping, shadow map, antialiasing, the four lights, the sun shadow camera |
+| objects | every drawn mesh in traverse order: vertices, instances, shadow flags, `renderOrder`, material, colour, opacity, `depthWrite`, hash of the matrices and instance colours (10 621 - 14 135 per scene) |
+| camera | 8 points, at most 0.1 px, at the start and after the script (measured: 0) |
+| draw order | `checkDrawOrder` (`draw_order.ts`, shared with `entry.ts`) |
+
+| scene | board | camera |
+|---|---|---|
+| `battle_field` | meadow, forest, river (`laka` + `las` + `rzeka`), 1920 × 1200 | the start camera of the web |
+| `battle_desert` | `pustynia`, 1280 × 800 | wheel −1800 |
+| `battle_siege` | `rownina`, Roman stone wall, gate, towers, city, deploy zone, 1280 × 800 | wheel −1300, `A` for 8 frames, `W` for 4 |
+| `battle_field_near` | as `battle_field`, 1280 × 800 | wheel −2100 |
+
+**Antialiasing.** The battle has its own renderer, `antialias: true` (`:3413`), and reads
+no quality setting. The port drew it with the MSAA of the map quality, i.e. without any
+below `high`. Now `render_battle_field_texture` takes `GpuContext::antialiased`: the Rust
+frames of medium and high are the same bytes, and the reference has 4 samples in both
+(`reference.mjs`). MAE / BAD% / SSIM of the frame, `WEB_COMPARE_BATTLE=aliased` = before:
+
+| scene | before, medium | now, medium | before, high | now, high |
+|---|---|---|---|---|
+| `battle_field` | 0.64 / 0.12 / 0.9470 | 0.40 / 0.00 / 0.9715 | 0.46 / 0.11 / 0.9604 | 0.18 / 0.00 / 0.9895 |
+| `battle_desert` | 0.95 / 0.20 / 0.9205 | 0.47 / 0.01 / 0.9732 | 0.75 / 0.29 / 0.9156 | 0.21 / 0.01 / 0.9824 |
+| `battle_siege` | 1.30 / 0.34 / 0.9451 | 0.79 / 0.03 / 0.9753 | 0.95 / 0.31 / 0.9486 | 0.32 / 0.02 / 0.9852 |
+| `battle_field_near` | 0.70 / 0.14 / 0.9497 | 0.30 / 0.01 / 0.9901 | 0.61 / 0.14 / 0.9428 | 0.17 / 0.01 / 0.9913 |
+
+("before, high" is the picture without MSAA against the high reference; the port had MSAA
+at `high` already.)
+
+Worst ROI:
+
+| scene | medium, frame | worst ROI | high, frame | worst ROI |
+|---|---|---|---|---|
+| `battle_field` | 0.40 / 0.00 / 0.9715 | tile-river 1.04 / 0.00 / 0.9135 | 0.18 / 0.00 / 0.9895 | frame 0.54 / 0.00 / 0.9535 |
+| `battle_desert` | 0.47 / 0.01 / 0.9732 | shadow:rock 1.36 / 0.13 / 0.9752 | 0.21 / 0.01 / 0.9824 | grass 0.50 / 0.00 / 0.9772 |
+| `battle_siege` | 0.79 / 0.03 / 0.9753 | grass 1.42 / 0.00 / 0.9332 | 0.32 / 0.02 / 0.9852 | shadow:tower 1.25 / 1.25 / 0.9578 |
+| `battle_field_near` | 0.30 / 0.01 / 0.9901 | shadow:crown 2.82 / 1.88 / 0.9704 | 0.17 / 0.01 / 0.9913 | shadow:crown 2.45 / 2.19 / 0.9744 |
+
+ROIs: per kind of element the object nearest to the middle of the frame, by geometry only;
+objects smaller than 8 px (shadows: 24 px) are left to a closer scene. `shadow:*` is measured
+on the shadow layer, in medium too: the battle always has shadows.
+
+The camera of `battle_siege` looks at the wall from the field: with the wall in the middle of
+the frame a tower hides the portcullis (without the gate 77 pixels change there, 3175 here).
+The ROI that depends most on this camera is `shadow:tower` in medium: SSIM 0.8667-0.9408 over
+the 19 cameras tried, 9 of them below 0.90; this one has 0.9408 (high 0.9578). The shadow has the
+same outline on both sides. What differs is the gap between the tiles (0.5 % of a tile, about
+0.2 px): the rasterisers sample it differently and the shadow layer amplifies it, so one light
+line in a black 8 × 8 window takes the SSIM of that window to about 0.
+
+Negative tests (Rust frame only), the lowest SSIM or highest MAE of the ROI that fails,
+medium / high:
+
+| left out (`WEB_COMPARE_DROP_LABEL`) | scene | fails by |
+|---|---|---|
+| `tile-plains`, `tile-rock` | `battle_desert` | 81.40 / 81.55 MAE, 26.73 / 26.87 MAE |
+| `tile-forest` | `battle_field_near` | 11.00 / 10.87 MAE |
+| `water` | `battle_field` | tile-river 9.28 / 8.82 MAE |
+| `crown`, `trunk` | `battle_field_near` | 54.52 / 54.53 MAE, SSIM 0.8737 / 0.8723 |
+| `hill`, `shrub` | `battle_desert` | SSIM 0.6267 / 0.6279, 0.6792 / 0.6793 |
+| `rock`, `pebble`, `bush` | `battle_desert` | SSIM 0.3602 / 0.3585, 0.0497 / 0.0500, 0.0273 / 0.0274 |
+| `grass` | `battle_desert`, `battle_field_near` | SSIM 0.7913 / 0.7913, 0.7779 / 0.7836 |
+| `margin`, `frame`, `ground` | `battle_field` | 65.95 / 66.10 MAE, 18.37 / 18.26 MAE, SSIM 0.5394 / 0.5394 |
+| `wall`, `gate`, `tower` | `battle_siege` | SSIM 0.6245 / 0.6300, 0.3937 / 0.3950, 0.6542 / 0.6570 |
+| `house`, `gable`, `flat-roof` | `battle_siege` | SSIM 0.8164 / 0.8196, 0.1012 / 0.1065, −0.0241 / −0.0277 |
+| `zone-light`, `zone-tiles` | `battle_siege` | zone-player 9.93 / 9.82 MAE, 11.80 / 11.68 MAE |
+| `zone-enemy`, `zone-enemy-grey`, `zone-line` | `battle_siege` | 19.72 / 19.91, 9.24 / 9.06, 14.14 / 14.70 MAE |
+
+| `WEB_COMPARE_BATTLE` | `battle_field` | `battle_desert` | `battle_siege` | `battle_field_near` |
+|---|---|---|---|---|
+| `palette` | fails | fails | fails | fails |
+| `no-shadow` | passes (no shadow ROI) | fails | fails | fails |
+| `no-fog` | fails | passes | passes | passes |
+| `first-fog` (0.012) | fails | passes | fails | passes |
+| `no-tone` | fails | fails | fails | fails |
+| `background` | fails | passes | passes | passes |
+| `no-fill` | passes | passes | passes | passes |
+| `aliased` | fails | fails in medium | fails | passes |
+
+What the picture does not catch, the data comparison does (`WEB_COMPARE_BATTLE_DATA=1`
+keeps it on in a negative test):
+
+- the fill light (0x8090c0 × 0.30): without it the Rust frame changes by a mean of
+  0.19-0.81 levels, far below the thresholds. `settings` fails, and
+  `battle_lights_match_the_web_battle_scene` (`tests/gpu_battle_lights.rs`) checks what the
+  shader gets;
+- the fog in the close scenes: with the camera 8-21 units away the density 0.005 mixes in
+  about 1 % or less in the middle of the frame; `settings` fails;
+- the floor under water (`tile-river` and `tile-ford` fail in medium only) and under the
+  trees at the start camera: `objects` fails;
+- a trunk is almost hidden by its crown (ROI SSIM 0.87).
+
+`brickRed` (city with `mury`: the stone wall in 0x8b3a2a, `siegeWall.ts:1218-1224`) is in
+`SiegeWallOpts`; `battle_siege` compares its colours with the web `buildSiegeWall`. The
+window does not get it yet: `BattleFortDto` has no field for it.

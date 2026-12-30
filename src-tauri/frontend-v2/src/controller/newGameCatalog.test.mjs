@@ -599,7 +599,7 @@ test('Rust query adapter rejects incomplete availability inputs and mismatched o
     /must be supplied together/,
   );
   const reader = createNewGameCatalogReader(controlledTransport);
-  await assert.rejects(reader.load(), /unexpected civilization availability result/);
+  await assert.rejects(reader.load(), /unexpected civilisation availability result/);
   assert.equal(reader.getState().status, 'error');
   assert.equal(calls, 1, 'a mismatched optional result is surfaced without an automatic retry');
 });
@@ -628,7 +628,7 @@ test('civMatrixProfile runtime guard: valid passes, malformed shape is a contrac
     matrixProfile({ cells: [null] }),
   ];
   for (const profile of bad) {
-    await assert.rejects(() => load(profile), /get_new_game_catalog: invalid civilization matrix/);
+    await assert.rejects(() => load(profile), /get_new_game_catalog: invalid civilisation matrix/);
   }
   await assert.rejects(() => load(matrixProfile({ civilizationId: 'other' })), /missing or stale/);
 });
@@ -663,12 +663,12 @@ test('K2: availability batch result must match the request (length, booleans, un
     async listen() { throw new Error('unused'); },
   }, undefined, undefined, undefined, undefined, extras).load();
   const one = { civAvailabilityBatch: [{ startEpochs: ['kamien'], selectedEpochId: 'braz' }] };
-  await assert.rejects(() => load({}, one), /invalid civilization availability batch result/);
-  await assert.rejects(() => load({ civAvailabilityBatch: [true, true] }, one), /invalid civilization availability batch result/);
-  await assert.rejects(() => load({ civAvailabilityBatch: ['yes'] }, one), /invalid civilization availability batch result/);
-  await assert.rejects(() => load({ civAvailabilityBatch: [true] }, {}), /unexpected civilization availability batch result/);
+  await assert.rejects(() => load({}, one), /invalid civilisation availability batch result/);
+  await assert.rejects(() => load({ civAvailabilityBatch: [true, true] }, one), /invalid civilisation availability batch result/);
+  await assert.rejects(() => load({ civAvailabilityBatch: ['yes'] }, one), /invalid civilisation availability batch result/);
+  await assert.rejects(() => load({ civAvailabilityBatch: [true] }, {}), /unexpected civilisation availability batch result/);
   assert.deepEqual((await load({ civAvailabilityBatch: [] }, { civAvailabilityBatch: [] })).civAvailabilityBatch, []);
   assert.throws(() => createNewGameCatalogReader(undefined, undefined, undefined, undefined, undefined, {
     civAvailabilityBatch: [{ startEpochs: [1], selectedEpochId: 'braz' }],
-  }), /invalid civilization availability batch input/);
+  }), /invalid civilisation availability batch input/);
 });

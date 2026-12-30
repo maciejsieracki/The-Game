@@ -194,7 +194,7 @@ test('start: before a game nothing is mounted or read', async () => {
 test('the medallion: web place and tooltip, next to the army; the list of a player who knows nobody', async () => {
   await start(NOBODY);
   assert.deepEqual($$('.civ-map-toolbar .tb').filter((b) => b.style.visibility !== 'hidden').map((b) => [b.dataset.act, b.title]),
-    [['diplo', 'Dyplomacja'], ['army', 'Wojsko']]);
+    [['cities', 'Miasto — lista i produkcja'], ['diplo', 'Dyplomacja'], ['army', 'Wojsko']]);
   assert.equal(medallion().querySelector('.badge'), null);
   const { calls } = await effect(open);
   assert.deepEqual(calls, ['clear_selection', 'get_diplo_list']);

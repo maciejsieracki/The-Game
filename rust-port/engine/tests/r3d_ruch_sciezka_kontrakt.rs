@@ -534,9 +534,9 @@ fn json_po_niedokonczonym_marszu_i_marszu_na_wroga_ma_dokladny_zestaw_pol() {
         "result.state.marchAttackTargets",
         target.as_str(),
     ]);
-    // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: ruch odswieza kontakty (web `refreshFog` po ruchu, K4).
-    // Wrog jest w widzeniu, wiec kontakt trafia do sejwu i `state.war` przestaje byc domyslny: pojawia sie
-    // w odpowiedzi. Pinowany jest dokladnie ten kontakt; reszta zestawu pol jak przed zmiana.
+    // D6-52: a move refreshes contacts (web `refreshFog` after a move, K4).
+    // The enemy is in view, so the contact goes to the save and `state.war` stops being the default: it appears
+    // in the response. This exact contact is pinned; the rest of the key set is as before the change.
     let mut response = serde_json::to_value(&moved.response).expect("json odpowiedzi");
     assert_event_envelope("marsz na wroga", &moved, &response);
     let war = response["result"]["state"]
@@ -544,17 +544,17 @@ fn json_po_niedokonczonym_marszu_i_marszu_na_wroga_ma_dokladny_zestaw_pol() {
         .expect("stan w odpowiedzi")
         .remove("war")
         .expect("kontakt po ruchu: state.war w odpowiedzi");
-    // `WarTurnState::opaque` jest w JSON spłaszczone (klucze web na poziomie `war`).
+    // `WarTurnState::opaque` is flattened in JSON (web keys at the `war` level).
     assert_eq!(
         war["diplomaticallyDiscoveredOwners"],
-        // Numeracja WEBOWA w sejwie (gracz = 0, wrog = id web = rust - 1), zob. `player_war_session` (r2, A3).
+        // WEB numbering in the save (player = 0, enemy = web id = rust - 1), see `player_war_session` (r2, A3).
         serde_json::json!([[
             civ_engine::domain::turn_war_inputs::web_owner_id(HUMAN as i64),
             [civ_engine::domain::turn_war_inputs::web_owner_id(
                 ENEMY as i64
             )]
         ]]),
-        "kontakt gracza z wrogiem po ruchu"
+        "player contact with the enemy after the move"
     );
     assert_response_keys_value("marsz na wroga", &response, &extra);
 

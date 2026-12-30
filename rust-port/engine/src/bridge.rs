@@ -920,8 +920,8 @@ pub struct BridgeError {
         skip_serializing_if = "Option::is_none"
     )]
     pub siege_battle: Option<SiegeBattleErrorDto>,
-    /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: kod maszynowy odmowy `declare_war` (web: pokoj albo brak
-    /// kontaktu), obok tekstu `message`. Absent dla kazdego innego bledu, wiec ich JSON sie nie zmienia.
+    /// D6-52: machine code of a `declare_war` refusal (web: peace or no contact),
+    /// next to the `message` text. Absent for every other error, so their JSON does not change.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub refusal: Option<BridgeRefusal>,
 }
@@ -932,8 +932,10 @@ pub struct BridgeError {
 pub enum BridgeRefusal {
     /// Web `isPeaceLockedBetween` (traktat pokoju / karencja / wojna epoki).
     PeaceLocked,
-    /// Web `pre_contact`: brak kontaktu dyplomatycznego z wlascicielem.
+    /// Web `pre_contact`: no diplomatic contact with the owner.
     NoContact,
+    /// The pair is already at war; the command changes no state.
+    AlreadyAtWar,
 }
 
 impl From<civ_engine::domain::player_war_session::PlayerWarError> for BridgeError {
@@ -944,6 +946,9 @@ impl From<civ_engine::domain::player_war_session::PlayerWarError> for BridgeErro
                 Some(BridgeRefusal::PeaceLocked)
             }
             PlayerWarError::Refused(PlayerWarRefusal::NoContact) => Some(BridgeRefusal::NoContact),
+            PlayerWarError::Refused(PlayerWarRefusal::AlreadyAtWar) => {
+                Some(BridgeRefusal::AlreadyAtWar)
+            }
             PlayerWarError::Rejected(_) => None,
         };
         Self {
@@ -1527,6 +1532,40 @@ where
 
     pub fn adapter_mut(&mut self) -> &mut A {
         &mut self.adapter
+    }
+
+    /// [`EngineBridge::handle`] with the map generation progress of this call (D4 POSTEP-GENERACJI): every
+    /// report the generator makes while the request runs (CreateSession and the other map generations) goes to
+    /// `progress` on the calling thread. The receiver is removed when the call returns or unwinds; `handle`
+    /// alone reports nothing, and the response is the same as without a receiver.
+    ///
+    /// A successful `CreateSession` that reported nothing was answered from the faithful map cache
+    /// (`playable_map_gen.rs`), so the generator did not run. Such a call reports one `Done 100` instead.
+    /// A `CreateSession` that generated the map ends with the generator's own `Done 100` (`generate_inner`),
+    /// also when the call fails after generation has finished. A call that fails before generation sends no
+    /// `Done`, and other commands send `Done` only when they generate a map.
+    ///
+    /// The receiver only forwards the event. It must not call this bridge or the generator on the same thread:
+    /// the report is made from inside the generator while the receiver is borrowed, so a re-entrant call panics.
+    pub fn handle_with_progress(
+        &mut self,
+        request: BridgeRequest,
+        progress: civ_engine::domain::map_gen_progress::MapGenProgressSink,
+    ) -> Result<BridgeDispatch, BridgeError> {
+        let creates_session = matches!(request.command, EngineCommand::CreateSession { .. });
+        let reports = std::rc::Rc::new(std::cell::Cell::new(0_u64));
+        let counter = std::rc::Rc::clone(&reports);
+        let mut progress = progress;
+        let _scope =
+            civ_engine::domain::map_gen_progress::install_progress_sink(Box::new(move |event| {
+                counter.set(counter.get() + 1);
+                progress(event);
+            }));
+        let result = self.handle(request);
+        if creates_session && result.is_ok() && reports.get() == 0 {
+            civ_engine::domain::map_gen_progress::report_generation_done();
+        }
+        result
     }
 
     pub fn handle(&mut self, request: BridgeRequest) -> Result<BridgeDispatch, BridgeError> {
@@ -2220,10 +2259,9 @@ impl EnginePort for CivEngineAdapter {
     }
 
     fn render_layers(&mut self, seat: Option<u64>) -> Result<RenderLayersPayload, BridgeError> {
-        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: zapytanie o warstwy = web `refreshFog` (kontakty).
-        self.game
-            .refresh_diplomatic_discovery()
-            .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+        // D6-52 (r2, defence objection 7): the layers query does NOT refresh
+        // contacts. Web drawing does not call `refreshFog`; contacts arise only at the moments listed below.
+        // (move, founding and capture of a city, end of turn, load, start). See the report (round 2, objection 7).
         civ_engine::domain::dto_bridge::session_render_layers(&mut self.game, seat)
             .map_err(|error| BridgeError::engine_rejected(error.to_string()))
     }
@@ -2240,10 +2278,8 @@ impl EnginePort for CivEngineAdapter {
         ui: Option<RenderUiParams>,
     ) -> Result<RenderFramePayload, BridgeError> {
         let ui = ui.unwrap_or_default();
-        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: klatka = web `refreshFog` (kontakty).
-        self.game
-            .refresh_diplomatic_discovery()
-            .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+        // D6-52 (r2, defence objection 7): the frame does NOT refresh contacts
+        // (as web: drawing does not call `refreshFog`). See the comment in `render_layers`.
         civ_engine::domain::render_frame::session_render_frame(&mut self.game, seat, &ui)
             .map(RenderFramePayload)
             .map_err(|error| BridgeError::engine_rejected(error.to_string()))
@@ -2434,10 +2470,14 @@ impl EnginePort for MockEngineAdapter {
                     "get_new_game_catalog: mock adapter does not provide the Rust catalog",
                 ));
             }
-            EngineCommand::DeclareWar { .. } => {
-                return Err(BridgeError::engine_rejected(
-                    "declare_war: wiring stanu dyplomacji poza zakresem tematu CRED-HAK-WYPOWIEDZENIE-IMPL-Q1",
-                ));
+            // D6-52 (r2, defence objection 6): mock wired as in production
+            // (`CivEngineAdapter`), ta sama odmowa z kodem maszynowym. Bez sesji odmowa jawna.
+            EngineCommand::DeclareWar { declarer, target } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before declaring war")
+                })?;
+                game.declare_war(declarer, target)?;
+                self.state = game.state().clone();
             }
             EngineCommand::GetRenderLayers { seat } => {
                 return self.render_layers(seat).map(|_| self.state.clone());

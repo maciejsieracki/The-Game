@@ -23,6 +23,11 @@ import { t as tx } from '../i18n'; // i18n-overlay
 export type PnBalancePanelData = PnBalancePanelDto;
 
 /** Tooltip nagłówka PW — D-DYPLO-PW-NAZWA (Maciej 2026-07-29). */
+/*
+ * NOT DRAWN: the visible tooltip is rendered through the translation key dabe-exchange-tooltip (PL and EN in locales/).
+ * This literal is only the comparison anchor for the DOM harness (tools/dom-harness/run.mjs) and the i18n overlay;
+ * it is a documented exception to the no-Polish-literal rule (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2, item 4).
+ */
 export const PW_EXCHANGE_TOOLTIP =
   'Punkty wymiany (PW) mierzą bilans oferty na stole negocjacji. '
   + '„My oddajemy” vs „Oni oddają” — dodatni bilans oznacza, że możesz coś wyciągnąć lub przyjąć ofertę; '
@@ -30,6 +35,11 @@ export const PW_EXCHANGE_TOOLTIP =
   + 'To nie jest waluta ¤ ani złoto-surowiec w magazynie.';
 
 /** Tooltip wiersza wpływu Relacji na deal (Maciej 2026-08-04). */
+/*
+ * NOT DRAWN: the visible tooltip is rendered through the translation key dabe-relation-tooltip (PL and EN in locales/).
+ * This literal is only the comparison anchor for the DOM harness (tools/dom-harness/run.mjs) and the i18n overlay;
+ * it is a documented exception to the no-Polish-literal rule (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2, item 4).
+ */
 export const RELATION_DEAL_TOOLTIP =
   'Relacja = Zaufanie + Respekt. Modyfikuje siłę PW tylko po Twojej stronie (max ±90%). '
   + 'Niska Relacja = niższe PW Twojej strony — trzeba dopłacić do bilansu. '
@@ -141,7 +151,7 @@ function pwAmountWithBaseHtml(pw: number, basePw?: number, modPct?: number, extr
       : '';
     return '<span class="' + cls + '">'
       + pwLine
-      + /*q'*/`<span class="da-pn-bal-base" title="${tx('dabe-baza-traktatu')}">${tx('dabe-baza')} ` + basePw + modHint + ')</span>'
+      + /*q'*/`<span class="da-pn-bal-base" title="${tx('dabe-baza-traktatu')}">${tx('dabe-baza', { basePw: String(basePw), modHint })}</span>`
       + '</span>';
   }
   return '<span class="' + cls + '"' + pwTipAttr() + '>' + pw + /*q'*/` ${tx('dabe-pw')}</span>`;
@@ -423,7 +433,7 @@ export function renderPnBalancePanelFromBasket(
     ? (balancePn > 0
       ? /*q'*/`${tx('dabe-partner-prawdopodobnie-przyjmi')} ` + balancePn + /*q'*/` ${tx('dabe-pw')}`
       : tx('dabe-rowno-partner-spelnia-oczekiwa'))
-    : tx('dabe-ponizej-progu-fair-min') + previewFairMin + /*q'*/` ${tx('dabe-pw-ryzyko-odrzucenia')}`;
+    : tx('dabe-ponizej-progu-fair-min', { fairMin: String(previewFairMin) });
 
   return (
     '<div class="da-pn-balance-bar ' + balCls + ' da-pn-balance-bar--basket">'

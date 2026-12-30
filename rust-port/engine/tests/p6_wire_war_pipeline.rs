@@ -298,7 +298,7 @@ fn playable_advance_turn_runs_the_diplomacy_phase_without_ai_owners() {
     );
 }
 
-/// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: sejw kontaktow w ksztalcie webu `[[humanId, [ownerId...]]]`
+/// D6-52: contacts save in web shape `[[humanId, [ownerId...]]]`
 /// (dawniej plaska tablica bez producenta; zob. `player_war_session::read_discovered`).
 #[test]
 fn from_playable_reads_contacts_from_the_raw_war_key() {
@@ -308,7 +308,7 @@ fn from_playable_reads_contacts_from_the_raw_war_key() {
     })
     .expect("scenario");
     let mut war = WarTurnState::default();
-    // Sejw w numeracji WEBOWEJ (gracz = 0, AI = id web = rust - 1), zob. `player_war_session` (r2, A3).
+    // Save in WEB numbering (player = 0, AI = web id = rust - 1), see `player_war_session` (r2, A3).
     war.opaque.insert(
         "diplomaticallyDiscoveredOwners".to_owned(),
         serde_json::json!([[

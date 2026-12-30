@@ -114,3 +114,24 @@ Przed końcem tej rundy dołącz wip: `git fetch -q --depth=400 origin rust-port
 9. diplo_list_view.rs (D3) zostaje poza tematem: dział zgłosi zmianę kształtu listy kontaktów orkiestratorowi dla D3-55. Numeracja pozostałych kluczy (aggressorFlagUntilByOwner i inne) bez zmian: decyzja o migracji id jest wstrzymana do wydania.
 10. Sprawdź mutacją, że test powstawania formalnego kontaktu czerwienieje po usunięciu producenta.
 11. Numeracja w zapisie kontaktów (pytanie D3, rozstrzyga web): oba zbiory zapisują id webowe, `[[idFotela, [idWłaściciela, ...]]]` (main.ts:37305-37314), człowiek = 0. Przeliczanie na id portu (człowiek = 1) tylko przez web_owner_id / rust_owner_id w player_war_session.rs. Każdy czytelnik używa read_discovered / read_established, nigdy surowego JSON. turn_war_pipeline.rs już to robi (ok. 237-241): dopisz test przez advance_turn, że po turze kontakty zostają i że faza wojny widzi kontakt z zapisu zagnieżdżonego.
+12. D3-55 opiera się na `read_discovered(opaque, human) -> Result<BTreeSet<i64>, String>`: nie zmieniaj nazwy, sygnatury ani numeracji wyniku (id portu).
+
+## ROZSTRZYGNIĘCIA PO OBRONIE RUNDY 2 (dział; bez decyzji człowieka)
+A. A4 / K8: w porcie nie ma na ścieżce tury handlu AI z graczem (propozycje i handel z graczem to pozycje 88, 91 i 99), więc A4 sprawdza się tam, gdzie kontakt dziś działa: w nakładkach obrony domowej i odbicia miasta, jak web aiHasContactWith (gra/src/game/ai.ts:3555-3598, 3682). Wystarczy test funkcji nakładki z kontaktem i bez oraz mutacja producenta kontaktów. Pomiar tury 1 (różnica zero) wystarcza; pomiar 10 tur nie jest wymagany.
+B. K2, kolejność obowiązków sojuszników (b') przed zmianą relacji (c): kod ma kolejność webu, przypina ją test hak_b_prim_przed_relacja_c. Obowiązki nie czytają relacji pary wypowiadający–cel, więc kolejności nie widać w wyniku gry. Test gry nie jest wymagany.
+C. Pole `war` w odpowiedzi ruchu, gdy powstał kontakt, jest zmianą addytywną i wynika z webu (main.ts:31657, 13475, 22528). Przyjęte.
+D. Punkty 1-7, 10 i 11 dopisku RUNDA 3, które wykonała już Obrona rundy 2, oceniać na stanie kodu; nie wymagają osobnej rundy.
+
+## ROZSTRZYGNIĘCIA DO RUNDY 3 PO FINAL CONTROL R2 (dział; bez decyzji człowieka)
+E1. Allowlista rozszerzona o rust-port/client/tests/siege_battle_client.rs, tylko test odczyt_w_trakcie_bitwy (FC r2, punkt 2): po wczytaniu oczekiwany stan z dopisanymi widocznymi kontaktami, jak web (main.ts:46152-46153, 22528-22533) i jak w p4_save_load_bridge.rs. Porównanie reszty stanu bez osłabienia. Testy rust-port/client uruchom w całości przed końcem rundy.
+E2. Para już w wojnie (FC r2, punkt 1): web nie dopuszcza powtórnego wypowiedzenia (main.ts:13266-13270), więc komenda odmawia własnym kodem maszynowym i nie zmienia niczego, w tej samej i w następnej turze.
+E3. Skutek obowiązków sojuszników w grze (FC r2, punkt 3) jest wymagany: ofiara z pełnym sojuszem i trzecie państwo AI, przez komendę declare_war; oczekiwanie z kodu webu (applyAllianceObligationsOnWar, main.ts:23867). Punkt B poprzednich rozstrzygnięć dotyczył tylko kolejności kroków.
+E4. Nazwy testów i identyfikatory w nowych liniach po angielsku (FC r2, punkt 4). Nazwy plików i identyfikator tematu zostają.
+E5. Barbarzyńca (FC r2, punkt 5): wystarczy opis w raporcie, bo stan portu nie ma jeszcze barbarzyńców; robi to poz. 9.
+E6. Zmiany sygnatur w istniejących testach (p6_eliminacja, p6_zdobycie_miasta_b, p6_tura_ai_db3, p6_cred_hak_kolejnosc) są przyjęte: wynikają z nowego typu zwracanego, bez zmiany asercji. Wystarczy lista w raporcie.
+E7. Test klienta z E1, lista refreshFog według zdarzeń, test zagnieżdżonego zapisu przez advance_turn i dołączenie sojusznika w grze domyka Obrona tej samej rundy 3.
+
+## WZNOWIENIE 2026-12-30 (po limicie użycia; to samo ID i ta sama runda)
+Dołączony wip e5fad4d3f; to jest baza bramek: `node tools/bramki-przed-push.mjs --base e5fad4d3f`. Logów testów nie commituj (streszczenie w raporcie wystarcza).
+E8. Odświeżenie kontaktów w środku tury (po walkach w fazie AI i po stratach w turze, web main.ts:34168, 38616, 39144): przyjęte jako jawne ograniczenie tego tematu, bo faza AI nie ma dostępu do sesji widzenia. Poprawkę robi poz. 100 KONTAKTY-RESZTA. Punkt 4 dopisku RUNDA 3 jest w tej części zdjęty; nie jest to powód do FAIL.
+E9. Dołączenie sojusznika przed turą 40 blokuje web (main.ts:23739), więc test od tury 40 jest właściwy. Test progu honoru w grze nie jest wymagany; wystarczy test funkcji.
