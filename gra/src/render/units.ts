@@ -196,6 +196,8 @@ import {
   buildBerserker as buildBerserkerZ3,
 } from './jednostki-z3-plemiona';
 import { buildGalera as newBuildGalera } from './galera-model';
+// R-WEB-GRAFIKA-BRAZ-20261230-G7: sześć jednostek cywilizacji epoki brązu w stylu avatara Roblox.
+import { buildBrazG7 } from './braz-g7-jednostki';
 
 // ---------------------------------------------------------------------------
 // Terrain top-Y — spójne z scene.ts przez terrainVisualForStyle (Roblox/Civ)
@@ -1498,6 +1500,11 @@ function decorateChariot(group: THREE.Group, ownerColor_: number, accent: number
 // --- Dispatcher ------------------------------------------------------------
 
 function buildNamedUnit(n: string, ownerColor_: number): THREE.Group | null {
+  // R-WEB-GRAFIKA-BRAZ-20261230-G7 — MUSI stać na początku: przejmuje Piechotę hetycką, Wojownika
+  // fenickiego, Piechotę induską, Strażnika bram Harappy, Halabardnika Shang i Hu Ben Wei (PL i EN).
+  // Starsze gałęzie tych sześciu nazw niżej są przez to nieosiągalne (porządki po scaleniu grup brązu).
+  const g7 = buildBrazG7(n, ownerColor_);
+  if (g7) return g7;
   // CELTS -----------------------------------------------------------------
   if (n.includes('soldurii') || n.includes('soldur')) return buildSoldurii(ownerColor_);
   if (n.includes('gaesatae')) return buildGaesatae(ownerColor_);
