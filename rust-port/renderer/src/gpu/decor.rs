@@ -37,7 +37,7 @@ use super::objects::scene_batches;
 use crate::decor::forest::{las_geometria, las_material};
 use crate::decor::jungle::{djungla_geometria, djungla_material};
 use crate::decor::placement::desert::{DesertKind, DesertPlacement};
-use crate::decor::placement::{ForestKind, ForestLayer, ForestPlacement};
+use crate::decor::placement::{ForestInstanceState, ForestKind, ForestLayer, ForestPlacement};
 use crate::geom::Mat4;
 use crate::improvements::sync::MapObjectsLayer;
 use crate::scene::{Geo, MeshData, Node, NodeKind, Scene, ROOT};
@@ -75,33 +75,61 @@ pub fn forest_layer_label(layer: &ForestLayer) -> String {
 /// the layer's clumps after `applyLasFog` (`fog = None` before the first
 /// `setFog`, every clump at full brightness).
 #[must_use]
-#[allow(clippy::cast_possible_truncation)] // brightness f64 → f32 GPU colour
 pub fn forest_batches(placement: &ForestPlacement, fog: Option<&FogSets>) -> Vec<MeshBatch> {
     let mut out = Vec::new();
     for layer in placement.layers() {
         if layer.hexes.is_empty() {
             continue;
         }
-        let states = placement.apply_las_fog(layer, fog);
-        let label = forest_layer_label(layer);
-        for mut batch in scene_batches(&template(layer), &label) {
-            let base = batch.colors.first().copied().unwrap_or([1.0; 3]);
-            batch.label.clone_from(&label);
-            batch.sort_point = None;
-            batch.matrices = states.iter().map(|s| s.matrix).collect();
-            batch.colors = states
-                .iter()
-                .map(|s| {
-                    // A hidden clump keeps its last colour in the web; with
-                    // a zero matrix it draws nothing, so 1.0 is as good.
-                    let b = s.brightness.unwrap_or(1.0) as f32;
-                    [base[0] * b, base[1] * b, base[2] * b]
-                })
-                .collect();
-            out.push(batch);
-        }
+        out.extend(forest_layer_batch(
+            layer,
+            &placement.apply_las_fog(layer, fog),
+        ));
     }
     out
+}
+
+/// Colour of a clump of material colour `base` in the state `s`. A hidden
+/// clump keeps its last colour in the web; with a zero matrix it draws
+/// nothing, so brightness 1 is as good.
+#[allow(clippy::cast_possible_truncation)] // brightness f64 → f32 GPU colour
+fn clump_color(base: [f32; 3], s: &ForestInstanceState) -> [f32; 3] {
+    let b = s.brightness.unwrap_or(1.0) as f32;
+    [base[0] * b, base[1] * b, base[2] * b]
+}
+
+/// The batch of one forest layer with its clumps in `states`.
+pub(super) fn forest_layer_batch(
+    layer: &ForestLayer,
+    states: &[ForestInstanceState],
+) -> Option<MeshBatch> {
+    let label = forest_layer_label(layer);
+    let mut batch = scene_batches(&template(layer), &label).pop()?;
+    let base = batch.colors.first().copied().unwrap_or([1.0; 3]);
+    batch.label = label;
+    batch.sort_point = None;
+    batch.matrices = states.iter().map(|s| s.matrix).collect();
+    batch.colors = states.iter().map(|s| clump_color(base, s)).collect();
+    Some(batch)
+}
+
+/// Whether `batch`, made earlier by [`forest_layer_batch`] for this layer,
+/// still shows `states` (the geometry follows the label).
+pub(super) fn forest_layer_is_drawn_by(
+    layer: &ForestLayer,
+    states: &[ForestInstanceState],
+    batch: &MeshBatch,
+) -> bool {
+    let material = match layer.kind {
+        ForestKind::Las => las_material(),
+        ForestKind::Djungla => djungla_material(),
+    };
+    let base = material.linear_color().to_f32();
+    let drawn = batch.matrices.iter().zip(&batch.colors);
+    batch.matrices.len() == states.len()
+        && drawn
+            .zip(states)
+            .all(|((m, c), s)| *m == s.matrix && *c == clump_color(base, s))
 }
 
 /// Draw batches of the desert dunes and oases (`styledOverlays` of
@@ -113,37 +141,57 @@ pub fn forest_batches(placement: &ForestPlacement, fog: Option<&FogSets>) -> Vec
 /// colour × fog brightness (`applyFogDimToObject3D`, `:3507-3513`). Labels
 /// `"dune#…"` / `"oasis#…"`.
 #[must_use]
-#[allow(clippy::cast_possible_truncation)] // f64 matrices / brightness → f32 GPU data
 pub fn desert_batches(placement: &DesertPlacement, fog: Option<&FogSets>) -> Vec<MeshBatch> {
     let mut out = Vec::new();
     for (kind, label) in [(DesertKind::Dune, "dune"), (DesertKind::Oasis, "oasis")] {
         let Some(template) = placement.template(kind) else {
             continue;
         };
-        let instances = placement.visible_instances(kind, fog);
-        if instances.is_empty() {
-            continue;
-        }
-        for mut batch in scene_batches(&template, label) {
-            let node = batch.matrices.first().copied().unwrap_or([0.0; 16]);
-            let node = Mat4 {
-                e: node.map(f64::from),
-            };
-            let base = batch.colors.first().copied().unwrap_or([1.0; 3]);
-            batch.sort_point = None;
-            batch.matrices = instances
-                .iter()
-                .map(|(o, _)| o.placement.mul(&node).e.map(|v| v as f32))
-                .collect();
-            batch.colors = instances
-                .iter()
-                .map(|(_, b)| {
-                    let b = *b as f32;
-                    [base[0] * b, base[1] * b, base[2] * b]
-                })
-                .collect();
-            out.push(batch);
-        }
+        let instances = desert_instances(placement, kind, fog);
+        out.extend(desert_kind_batches(&template, label, &instances));
+    }
+    out
+}
+
+/// Placement and fog brightness of every drawn overlay of `kind`.
+pub(super) fn desert_instances(
+    placement: &DesertPlacement,
+    kind: DesertKind,
+    fog: Option<&FogSets>,
+) -> Vec<(Mat4, f64)> {
+    let shown = placement.visible_instances(kind, fog);
+    shown.iter().map(|(o, b)| (o.placement, *b)).collect()
+}
+
+/// The batches of one desert kind: its `template` drawn at `instances`.
+#[allow(clippy::cast_possible_truncation)] // f64 matrices / brightness → f32 GPU data
+pub(super) fn desert_kind_batches(
+    template: &Scene,
+    label: &str,
+    instances: &[(Mat4, f64)],
+) -> Vec<MeshBatch> {
+    if instances.is_empty() {
+        return Vec::new();
+    }
+    let mut out = scene_batches(template, label);
+    for batch in &mut out {
+        let node = batch.matrices.first().copied().unwrap_or([0.0; 16]);
+        let node = Mat4 {
+            e: node.map(f64::from),
+        };
+        let base = batch.colors.first().copied().unwrap_or([1.0; 3]);
+        batch.sort_point = None;
+        batch.matrices = instances
+            .iter()
+            .map(|(at, _)| at.mul(&node).e.map(|v| v as f32))
+            .collect();
+        batch.colors = instances
+            .iter()
+            .map(|(_, b)| {
+                let b = *b as f32;
+                [base[0] * b, base[1] * b, base[2] * b]
+            })
+            .collect();
     }
     out
 }

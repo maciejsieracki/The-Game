@@ -245,6 +245,7 @@ impl SiegeLead {
         } else {
             0.0
         };
+        self.panels.follow_cursor(battle.active());
         self.receive(state, battle, report);
         self.use_panels(battle);
         let Some(led) = self.led.as_mut() else {

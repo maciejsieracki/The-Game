@@ -67,6 +67,18 @@ pub enum MinimapMove {
     Go { col: f64, row: f64 },
 }
 
+/// What the cursor did over the field, for the card of a unit
+/// ([`super::battle_layer`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Pointer {
+    /// `pointermove` at this point, CSS pixels.
+    At(f64, f64),
+    /// `pointermove` while a drag moves the field (`this.panning`).
+    Dragging,
+    /// `pointerleave`.
+    Left,
+}
+
 /// Held pan keys, mouse drag and canvas state of one battle. A battle gets a
 /// new one, so nothing is held when it opens (web: `_camPanKeys` and `panning`
 /// are fields of the new `BattleScene`, `:2149-2153`; its listeners live from
@@ -82,6 +94,8 @@ pub struct BattleCameraControl {
     /// Target of the camera at the press on the minimap
     /// (`_minimapDragStart.camX`, `.camZ`).
     grabbed: Option<(f64, f64)>,
+    /// The cursor since the last frame; events of one kind in a row are one.
+    pointer: RefCell<Vec<Pointer>>,
 }
 
 impl BattleCameraControl {
@@ -95,7 +109,22 @@ impl BattleCameraControl {
             dragged: false,
             minimap: RefCell::default(),
             grabbed: None,
+            pointer: RefCell::default(),
         }
+    }
+
+    /// What the cursor has done since the last call.
+    pub fn take_pointer(&self) -> Vec<Pointer> {
+        self.pointer.take()
+    }
+
+    fn note_pointer(&mut self, now: Pointer) {
+        let pointer = self.pointer.get_mut();
+        let kind = std::mem::discriminant::<Pointer>;
+        if pointer.last().is_some_and(|last| kind(last) == kind(&now)) {
+            pointer.pop();
+        }
+        pointer.push(now);
     }
 
     /// A move of the minimap for the next frame. In the web it moves the camera
@@ -149,6 +178,11 @@ impl BattleCameraControl {
             }
             WindowInput::MouseMove { x, y } => {
                 let (x, y) = rig.css_point(x, y);
+                self.note_pointer(if self.drag.panning {
+                    Pointer::Dragging
+                } else {
+                    Pointer::At(x, y)
+                });
                 self.view.camera = *drawn;
                 let canvas = canvas_of(&rig.client_rect());
                 self.drag.move_to(&mut self.view, x, y, &canvas);
@@ -163,6 +197,7 @@ impl BattleCameraControl {
                     drawn.dist_target = self.view.camera.dist_target;
                 }
             }
+            WindowInput::CursorLeft => self.note_pointer(Pointer::Left),
             _ => self.key(input, drawn),
         }
     }
@@ -199,6 +234,8 @@ impl BattleCameraControl {
     pub fn frame(&mut self, canvas: &Canvas, drawn: &mut BattleCamera) -> bool {
         let before = (drawn.position, drawn.quaternion);
         self.view.camera = *drawn;
+        // Nobody asked: no panels over this battle, or its end.
+        self.pointer.get_mut().clear();
         self.move_by_minimap();
         self.view.frame(canvas);
         *drawn = self.view.camera;
