@@ -841,6 +841,12 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
       // `cities-size` (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223): era per owner,
       // as `_cityRenderOpts.getEra` (main.ts:2949); absent = default 1.
       ...(sc.cityEra ? { getEra: (o: number) => sc.cityEra[String(o)] ?? 1 } : {}),
+      // `walls_*` (R-CLAUDE-R3D-D1-SCENA-MIASTA-MURY-20261230): civ, colour
+      // and wall of `_cityRenderOpts` (main.ts:2955-2978).
+      ...(sc.cityCiv ? { getCiv: (o: number) => sc.cityCiv[String(o)] } : {}),
+      ...(sc.cityColors ? { ownerColorFn: (o: number) => sc.cityColors[String(o)] } : {}),
+      ...(sc.cityWalls ? { getWallKind: (id: string) => sc.cityWalls[id] ?? 'none' } : {}),
+      ...(sc.hideStatChips ? { hideStatChips: true } : {}),
       getMapOutlineKind: (o: number) => (o === 0 ? 'player' : o === 1 ? 'war' : null),
     } as any;
     cities.sync(sc.cities, cityOpts);

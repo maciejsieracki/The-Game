@@ -2411,3 +2411,60 @@ Mycenaean one has MAE 9.34 in medium and 13.43 in high there (limit 8), while it
 The 37 owner colours that pass are on units with few owner pixels; 21 of them are orange or pink.
 For every unit at least 3 of the 7 wrong colours fail in each quality, and
 `a_wrong_unit_owner_or_culture_is_a_difference` of the data test catches all of them.
+
+## City walls (R-CLAUDE-R3D-D1-SCENA-MIASTA-MURY-20261230)
+
+Which model a city gets (`render/cities.ts:232-250` at pin `07d2fbd72`; `wallKind` from the built
+buildings, `main.ts:2961-2965`, `game/city-fortification.ts:29-35`; era `main.ts:2949`; level
+`main.ts:2956-2959`). Rust: `build_settlement_model_for_style` / `city_variant`
+(`models::cities::renderer`), the same rule.
+
+| era | civilisation | `wallKind` | web model | scene with it |
+|---|---|---|---|---|
+| 1 | any | `none` | `buildMiastoKamien(level)` | `cities`, `cities-size` |
+| 1 | any | `stone`, `palisada` | `buildMiastoKamien(level, {mur})`: one Biskupin wall for both | `walls_stone_age` |
+| 2, 3+ | not Rome (Greece and every other) | `none` | `buildMiastoBrazGrecja` | `cities-size` |
+| 2, 3+ | not Rome | `stone` | Cyclopean wall | `walls_greek` |
+| 2, 3+ | not Rome | `palisada` | Biskupin wall (`buildPalisadaWal`) | `walls_greek` |
+| 2, 3+ | Rome | `none` | `buildMiastoBrazRzym` | `cities-size` |
+| 2, 3+ | Rome | `stone` | agger (`walAgger`) | `walls_rome` |
+| 2, 3+ | Rome | `palisada` | Biskupin wall | `walls_rome` |
+
+`tests/city_walls_web_parity.rs` compares 540 port models with the web ones bit for bit (every
+combination of era, civilisation, two owner colours, wall and level 1..10; fixture
+`tests/fixtures/city_walls`).
+
+The three scenes hold six cities each (two wall kinds in the three size phases), owners with civ
+colours, no stat badges. The Rust frame goes through `view::CityInputs` from `owners[]` / `cities[]`
+DTOs. ROIs: `city@q,r`, `wall@q,r#0..2` (left, front and right sector of the wall), `owner@q,r#<i>`
+(one SSIM window around the parts in the owner colour); at high also `shadow:city@q,r`.
+
+| scene | FULL | MASKED | worst ROI | result |
+|---|---|---|---|---|
+| walls_stone_age, medium | 0.17 / 0.08 / 0.9865 | 0.17 / 0.08 / 0.9865 | wall@11,6#0 0.37 / 0.41 / 0.9720 | PASS |
+| walls_greek, medium | 0.17 / 0.10 / 0.9870 | 0.17 / 0.10 / 0.9870 | owner@9,8#0 0.62 / 0.56 / 0.9262 | PASS |
+| walls_rome, medium | 0.17 / 0.07 / 0.9866 | 0.17 / 0.07 / 0.9866 | owner@11,6#0 0.65 / 0.00 / 0.9479 | PASS |
+| walls_stone_age, high | 0.53 / 0.01 / 0.9862 | 0.53 / 0.01 / 0.9862 | wall@10,8#1 1.27 / 0.00 / 0.9597 | PASS |
+| walls_greek, high | 0.51 / 0.01 / 0.9873 | 0.51 / 0.01 / 0.9873 | owner@10,6#0 5.54 / 0.00 / 0.9475 | PASS |
+| walls_rome, high | 0.46 / 0.00 / 0.9873 | 0.46 / 0.00 / 0.9873 | owner@10,6#0 3.68 / 0.00 / 0.9386 | PASS |
+
+Negative tests (`WEB_COMPARE_WALLS`, Rust frame only), failing ROIs of all / cities hit of 6:
+
+| value | scene | medium | high |
+|---|---|---|---|
+| `missing` | walls_stone_age | 27/30, 6 | 32/36, 6 |
+| `missing` | walls_greek | 26/30, 6 | 32/36, 6 |
+| `missing` | walls_rome | 25/30, 6 | 32/36, 6 |
+| `stone_for_palisade` | walls_stone_age | 0/30 (one model, as the web) | 0/36 |
+| `stone_for_palisade` | walls_greek | 14/30, the 3 palisade cities | 17/36, 3 |
+| `stone_for_palisade` | walls_rome | 13/30, 3 | 16/36, 3 |
+| `era` | walls_stone_age | 30/30, 6 | 36/36, 6 |
+| `era` | walls_greek | 30/30, 6 | 35/36, 6 |
+| `era` | walls_rome | 30/30, 6 | 36/36, 6 |
+| `colour` | walls_stone_age | 5/30, 4 | 5/36, 4 |
+| `colour` | walls_greek | 6/30, 6 | 6/36, 6 |
+| `colour` | walls_rome | 6/30, 6 | 5/36, 5 |
+
+Limit: the owner colour covers a few pixels of a model (flag, roof ridge). Some single cities stay
+inside the thresholds with the complementary colour (two in `walls_stone_age`, one in `walls_rome`
+high); the scene fails through the others, and the data test compares the colour of every model.
