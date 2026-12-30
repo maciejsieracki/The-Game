@@ -178,7 +178,7 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.67 / 0.07 / 0.9871 | 0.67 / 0.07 / 0.9871 | unit_figure 2.93 / 2.21 / 0.9395 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9890 | 0.30 / 0.16 / 0.9890 | owce@10,10#0 0.68 / 0.00 / 0.9781 | PASS |
 
-All 999 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 87 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
@@ -429,7 +429,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 999 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 87 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -1348,7 +1348,7 @@ Rust `draw_order`; the page compares it with the sorted render lists of three.js
 fails the scene. So does a web object without a Rust counterpart (`webOnly`: no
 object with the same renderOrder and sort point within 1e-3): its pairs would drop
 out of the comparison, and the ROIs do not see a drawn object whose sort point is
-wrong. `webOnly` is 0 in all 999 scenes, in medium and in high. Negative tests that
+wrong. `webOnly` is 0 in all 87 scenes, in medium and in high. Negative tests that
 change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
 `_DROP_LABEL`, `_LABEL_SCALE`, `_WRONG_CLOUDS`) set `webOnlyAllowed` in
 `scene.json`, so they fail by their ROIs. `WEB_COMPARE_DROP_INDEX` does not need

@@ -237,14 +237,14 @@ mod fixture;
 mod marks;
 #[path = "gpu_web_compare/models.rs"]
 mod models;
-#[path = "gpu_web_compare/session_move.rs"]
-mod session_move;
+#[path = "gpu_web_compare/revolt.rs"]
+mod revolt;
 #[path = "wonder_ruin_sets/mod.rs"]
 mod ruin_sets;
 #[path = "gpu_web_compare/ruins.rs"]
 mod ruins;
-#[path = "gpu_web_compare/revolt.rs"]
-mod revolt;
+#[path = "gpu_web_compare/session_move.rs"]
+mod session_move;
 #[path = "unit_catalog/mod.rs"]
 mod sets;
 #[path = "gpu_web_compare/unit_sets.rs"]

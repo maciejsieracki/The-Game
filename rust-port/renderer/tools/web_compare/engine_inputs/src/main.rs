@@ -60,9 +60,9 @@ use civ_engine::domain::siege_tactics_ranged_forward::{nearest_enemy_forward, Fo
 use civ_engine::domain::society_breakdown::{load_revolt_params, update_revolt_grace};
 use civ_engine::domain::terrain::CityNode;
 use civ_engine::domain::territory::{collect_territory_hex_keys_by_owner, TerritoryNode};
+use civ_engine::domain::types::Difficulty;
 use civ_engine::domain::unit_replace_defs::category_of;
 use civ_engine::{domain::playable::PlayablePlacedWonder, PlayableState, PlayerId};
-use civ_engine::domain::types::Difficulty;
 use serde_json::{json, Value};
 
 fn int(v: &Value, key: &str) -> i32 {
