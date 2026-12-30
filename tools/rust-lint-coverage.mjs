@@ -57,6 +57,16 @@ const YAML_COMMENT = /^\s*#/;
 // Keys that let a job or step fail without failing the workflow, or never run.
 const JOB_KEY_LINE = /^ {4}(continue-on-error|if):\s*(.*)$/;
 const STEP_KEY_LINE = /^(?: {8}|      - )(continue-on-error|if):\s*(.*)$/;
+const STEP_NAME_LINE = /^(?: {6}- | {8})name:\s*(.*\S)\s*$/;
+// Forms that let a failing cargo command pass a green run (English, see analyzeJob):
+// `|| true`, `|| :`, `|| exit 0`, `|| echo ...`, and `; true` at the end of the command.
+const LINE_FALLBACK = [/\|\|\s*(?:true\b|:|exit\s+0\b|echo\b)/, /;\s*(?:true\b|:|exit\s+0\b)\s*$/];
+// A single pipe (not `||`): without pipefail the exit code of cargo is lost.
+const PIPE = /(?<!\|)\|(?!\|)/;
+const SHELL_BASH = /\bshell:\s*bash\b/;
+const PIPEFAIL_WORD = /\bpipefail\b/;
+// `set +e`, `set +eo pipefail`, `set +o errexit`, `set +o pipefail` turn off the failure check.
+const PIPEFAIL_OFF = /\bset\s+\+\w*e|\bset\s+\+o\s+(?:errexit|pipefail)\b/;
 
 function stripQuotes(value) {
   return value.replace(/^["']|["']$/g, '');
@@ -90,7 +100,8 @@ export function parseJobs(text) {
     if (TOP_LEVEL_KEY.test(line)) break; // nastepna sekcja najwyzszego poziomu
     const header = JOB_HEADER.exec(line);
     if (header) {
-      job = { name: header[1], lines: [] };
+      // headerLine: 1-based file line of the job key; job.lines[k] is file line headerLine + 1 + k.
+      job = { name: header[1], lines: [], headerLine: i + 1 };
       jobs.push(job);
       continue;
     }
@@ -100,7 +111,8 @@ export function parseJobs(text) {
 }
 
 // True when a continue-on-error / if key makes the job or step unable to fail the
-// workflow: continue-on-error with any value other than false, or if: false.
+// workflow, or to run on a green run: continue-on-error with any value other than false,
+// if: false, and if: failure() / cancelled() (they run only after a red or cancelled run).
 export function isNonBlockingKey(key, rawValue) {
   const value = rawValue
     .replace(/\s+#.*$/, '')
@@ -109,15 +121,34 @@ export function isNonBlockingKey(key, rawValue) {
     .trim();
   const v = stripQuotes(value).toLowerCase();
   if (key === 'continue-on-error') return v !== 'false';
-  return v === 'false';
+  return v === 'false' || v === 'failure()' || v === 'cancelled()';
+}
+
+// Joins a backslash-continued command into one logical line. Returns [{ index, text }],
+// index being the position of the first physical line in the step.
+function logicalGroups(lines) {
+  const groups = [];
+  for (let j = 0; j < lines.length; j++) {
+    const first = j;
+    let text = lines[j].trimEnd();
+    while (text.endsWith('\\') && j + 1 < lines.length) {
+      j++;
+      text = `${text.slice(0, -1)} ${lines[j].trim()}`;
+    }
+    groups.push({ index: first, text });
+  }
+  return groups;
 }
 
 // Katalogi, w ktorych zadanie uruchamia fmt i clippy -D warnings.
-// Returns { fmt: Set, clippy: Set, test: Set }. fmt and clippy are intersected per job in
-// checkCoverage; test (any cargo test option) is checked separately in checkTestCoverage.
+// Returns { fmt: Set, clippy: Set, test: Set, bypass: [...] }. fmt and clippy are intersected
+// per job in checkCoverage; test (any cargo test option) is checked separately in checkTestCoverage.
 // YAML comment lines (starting with #) are not commands.
-// test counts only blocking jobs and steps that actually run tests (not --no-run, not
-// continue-on-error, not if: false). fmt and clippy are deliberately unchanged here.
+// A cargo fmt / clippy -D warnings / cargo test (not --no-run) command counts as coverage only
+// when it can fail a green-or-red run through the workflow: its job and step are not
+// continue-on-error / if: false / if: failure(), no set +e, no `|| true`-style fallback, and no
+// pipe without pipefail. Every such command that is not blocking is also recorded in `bypass`
+// (kind, index into job.lines, reason), and bypassFindings turns those records into failures.
 export function analyzeJob(job) {
   const lines = job.lines;
   const stepsAt = lines.findIndex((l) => STEPS_KEY.test(l));
@@ -131,37 +162,61 @@ export function analyzeJob(job) {
     const m = JOB_KEY_LINE.exec(l);
     return m !== null && isNonBlockingKey(m[1], m[2]);
   });
+  const jobBash = header.some((l) => SHELL_BASH.test(l));
   const steps = [];
   if (stepsAt >= 0) {
     let current = null;
-    for (const l of lines.slice(stepsAt + 1)) {
-      if (STEP_HEADER.test(l)) {
-        current = [];
+    for (let i = stepsAt + 1; i < lines.length; i++) {
+      if (STEP_HEADER.test(lines[i])) {
+        current = { start: i, lines: [] };
         steps.push(current);
       }
-      if (current) current.push(l);
+      if (current) current.lines.push(lines[i]);
     }
   }
-  const out = { fmt: new Set(), clippy: new Set(), test: new Set() };
+  const out = { fmt: new Set(), clippy: new Set(), test: new Set(), bypass: [] };
   for (const step of steps) {
+    const sl = step.lines;
     let stepDir;
-    for (const l of step) {
+    for (const l of sl) {
       const m = WORKING_DIR.exec(l);
       if (m) stepDir = normalizeDir(m[1]);
     }
     const base = stepDir ?? defaultDir;
-    const stepBlocking = !step.some((l) => {
+    const stepName = sl.map((l) => STEP_NAME_LINE.exec(l)).find((m) => m !== null)?.[1] ?? '(unnamed)';
+    const stepBlocking = !sl.some((l) => {
       const m = STEP_KEY_LINE.exec(l);
       return m !== null && isNonBlockingKey(m[1], m[2]);
     });
-    for (const l of step) {
-      if (!/\bcargo\b/.test(l) || YAML_COMMENT.test(l)) continue;
+    const stepReason = !jobBlocking
+      ? 'job-level continue-on-error or if: lets the job pass or skip without running this check'
+      : !stepBlocking
+        ? 'step-level continue-on-error or if: lets the step pass or skip without running this check'
+        : sl.some((l) => PIPEFAIL_OFF.test(l))
+          ? 'set +e or set +o errexit/pipefail in this step turns off the failure check'
+          : null;
+    const pipefailOn = jobBash || sl.some((l) => SHELL_BASH.test(l) || PIPEFAIL_WORD.test(l));
+    for (const g of logicalGroups(sl)) {
+      const l = g.text;
+      if (!/\bcargo\b/.test(l) || YAML_COMMENT.test(sl[g.index])) continue;
+      const kinds = [];
+      if (CARGO_FMT.test(l)) kinds.push('fmt');
+      if (CARGO_CLIPPY_DENY.test(l)) kinds.push('clippy');
+      if (CARGO_TEST.test(l) && !CARGO_TEST_NO_RUN.test(l)) kinds.push('test');
+      if (kinds.length === 0) continue;
       const mp = MANIFEST_PATH.exec(l);
       const dir = mp ? normalizeDir(path.posix.dirname(stripQuotes(mp[1]))) : base;
-      if (CARGO_FMT.test(l)) out.fmt.add(dir);
-      if (CARGO_CLIPPY_DENY.test(l)) out.clippy.add(dir);
-      if (CARGO_TEST.test(l) && !CARGO_TEST_NO_RUN.test(l) && jobBlocking && stepBlocking) {
-        out.test.add(dir);
+      const reason =
+        stepReason ??
+        (LINE_FALLBACK.some((re) => re.test(l))
+          ? 'a || true / || : / || exit 0 / || echo / ; true fallback hides the failure of this command'
+          : PIPE.test(l) && !pipefailOn
+            ? 'piped with | and no pipefail: the exit code of cargo is lost in this step'
+            : null);
+      const index = step.start + g.index;
+      for (const kind of kinds) {
+        if (reason === null) out[kind].add(dir);
+        else out.bypass.push({ index, kind, step: stepName, reason });
       }
     }
   }
@@ -284,18 +339,41 @@ function gitTrackedFiles(root) {
   return out.split('\0').filter(Boolean);
 }
 
-function readWorkflows(root) {
+function readWorkflowFiles(root) {
   const dir = path.join(root, '.github', 'workflows');
   return readdirSync(dir)
     .filter((f) => /\.ya?ml$/.test(f))
     .sort()
-    .map((f) => readFileSync(path.join(dir, f), 'utf8'));
+    .map((f) => ({ file: `.github/workflows/${f}`, text: readFileSync(path.join(dir, f), 'utf8') }));
 }
 
-// Returns { fmt, tests }: the fmt/clippy rule and the test rule, both over the same manifests.
+// Commands that look like fmt / clippy -D warnings / cargo test but cannot fail a run
+// (see analyzeJob). workflows: [{ file, text }]. Each finding names file, line, job, step, reason.
+export function bypassFindings(workflows) {
+  const found = [];
+  for (const { file, text } of workflows) {
+    for (const job of parseJobs(text)) {
+      for (const b of analyzeJob(job).bypass) {
+        found.push({
+          file,
+          line: job.headerLine + 1 + b.index,
+          job: job.name,
+          step: b.step,
+          kind: b.kind,
+          reason: b.reason,
+        });
+      }
+    }
+  }
+  return found;
+}
+
+// Returns { fmt, tests, bypass }: the fmt/clippy rule, the test rule and the bypass check,
+// all over the same manifests and workflows.
 export function runOnRepo(root) {
   const manifests = trackedCargoManifests(gitTrackedFiles(root));
-  const workflowTexts = readWorkflows(root);
+  const workflowFiles = readWorkflowFiles(root);
+  const workflowTexts = workflowFiles.map((w) => w.text);
   const rustFiles = gitTrackedRustFiles(root);
   const readText = (f) => readFileSync(path.join(root, f), 'utf8');
   return {
@@ -304,7 +382,20 @@ export function runOnRepo(root) {
       crates: testCrates(manifests, rustFiles, readText),
       workflowTexts,
     }),
+    bypass: bypassFindings(workflowFiles),
   };
+}
+
+// English output for the bypass check (new code, see tools/i18n KOD-EN check).
+function formatBypass(findings) {
+  const lines = [];
+  for (const b of findings) {
+    lines.push(
+      `BYPASS    ${b.file}:${b.line} job=${b.job} step="${b.step}" ${b.kind} - ${b.reason}`,
+    );
+  }
+  lines.push(`bypass total: ${findings.length}`);
+  return lines.join('\n');
 }
 
 // English output for the test rule (new code, see tools/i18n KOD-EN check).
@@ -347,8 +438,12 @@ export function main(argv) {
     process.stderr.write(`rust-lint-coverage: blad: ${err.message}\n`);
     return 2;
   }
-  process.stdout.write(formatResult(result.fmt) + '\n' + formatTestResult(result.tests) + '\n');
-  const failed = [result.fmt, result.tests].some((r) => r.uncovered.length > 0 || r.stale.length > 0);
+  process.stdout.write(
+    formatResult(result.fmt) + '\n' + formatTestResult(result.tests) + '\n' + formatBypass(result.bypass) + '\n',
+  );
+  const failed =
+    [result.fmt, result.tests].some((r) => r.uncovered.length > 0 || r.stale.length > 0) ||
+    result.bypass.length > 0;
   return failed ? 1 : 0;
 }
 

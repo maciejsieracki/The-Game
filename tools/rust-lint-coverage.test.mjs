@@ -3,10 +3,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  bypassFindings,
   checkCoverage,
   checkTestCoverage,
   parseJobs,
@@ -384,4 +386,145 @@ test('test rule: cfg(test) and similarly named attributes are not test functions
   };
   const crates = testCrates(manifests, Object.keys(files), (f) => files[f]);
   assert.deepEqual(crates, [{ manifest: 'rust-port/d/Cargo.toml', hasTests: false }]);
+});
+
+// ---- bypass: a command that cannot fail a run is not coverage, and is reported ----
+
+const CMDS = {
+  fmt: 'cargo fmt --all -- --check',
+  clippy: 'cargo clippy --locked --all-targets -- -D warnings',
+  test: 'cargo test --locked --all-targets --no-fail-fast',
+};
+const KINDS = ['fmt', 'clippy', 'test'];
+
+// One step in one job runs the command of `kind`, changed by `form` (job / step / run keys).
+function bypassWorkflow(kind, form) {
+  const cmd = form.cmd ? form.cmd(CMDS[kind]) : CMDS[kind];
+  const run = form.pre ? `|\n          ${form.pre}\n          ${cmd}` : cmd;
+  const stepHead = form.dashKey
+    ? '      - continue-on-error: true\n        name: Step\n'
+    : '      - name: Step\n';
+  return `name: bypass
+"on": push
+jobs:
+  lint:
+    runs-on: ubuntu-latest${form.job ?? ''}
+    defaults:
+      run:
+        working-directory: rust-port/foo
+    steps:
+      - uses: actions/checkout@v4
+${stepHead}${form.step ?? ''}        run: ${run}
+`;
+}
+
+// fmt and clippy need both commands in one job: a clean step of the other command is appended.
+function bypassWithClean(kind, form) {
+  const other = kind === 'fmt' ? 'clippy' : 'fmt';
+  return bypassWorkflow(kind, form) + `      - name: Clean\n        run: ${CMDS[other]}\n`;
+}
+
+const BYPASS_FORMS = {
+  'step continue-on-error: true': { step: '        continue-on-error: true\n' },
+  'step dash-line continue-on-error: true': { dashKey: true },
+  'job continue-on-error: true': { job: '\n    continue-on-error: true' },
+  'step if: false': { step: '        if: false\n' },
+  'step if: ${{ false }}': { step: '        if: ${{ false }}\n' },
+  'job if: false': { job: '\n    if: false' },
+  'step if: failure()': { step: '        if: failure()\n' },
+  'run ends with || true': { cmd: (c) => `${c} || true` },
+  'run ends with || :': { cmd: (c) => `${c} || :` },
+  'run ends with || exit 0': { cmd: (c) => `${c} || exit 0` },
+  'run ends with || echo': { cmd: (c) => `${c} || echo "lint failed"` },
+  'run ends with ; true': { cmd: (c) => `${c}; true` },
+  'set +e before the command': { pre: 'set +e' },
+  'piped to tee without pipefail': { cmd: (c) => `${c} 2>&1 | tee out.log` },
+};
+
+// Forms that must keep counting as coverage (no false alarms).
+const CONTROL_FORMS = {
+  'piped with set -eo pipefail': { pre: 'set -eo pipefail', cmd: (c) => `${c} 2>&1 | tee out.log` },
+  'piped in a step with shell: bash': {
+    step: '        shell: bash\n',
+    cmd: (c) => `${c} 2>&1 | tee out.log`,
+  },
+  'step continue-on-error: false': { step: '        continue-on-error: false\n' },
+  'step if: (success() || failure()) && ...': {
+    step: "        if: (success() || failure()) && steps.rust.outcome == 'success'\n",
+  },
+};
+
+for (const [name, form] of Object.entries(BYPASS_FORMS)) {
+  for (const kind of KINDS) {
+    test(`bypass: ${name} does not cover ${kind} and is reported`, () => {
+      const text = kind === 'test' ? bypassWorkflow(kind, form) : bypassWithClean(kind, form);
+      const crateResult =
+        kind === 'test'
+          ? checkTestCoverage({ crates: FOO_WITH_TESTS, workflowTexts: [text], exceptions: NO_TEST_EXC })
+          : checkCoverage({ manifests: MANIFESTS, workflowTexts: [text], exceptions: NO_EXC });
+      assert.deepEqual(crateResult.covered, []);
+      assert.deepEqual(crateResult.uncovered, MANIFESTS);
+      const kinds = bypassFindings([{ file: 'ci.yml', text }]).map((f) => f.kind);
+      assert.ok(kinds.includes(kind), `no ${kind} bypass finding in: ${kinds}`);
+    });
+  }
+}
+
+for (const [name, form] of Object.entries(CONTROL_FORMS)) {
+  for (const kind of KINDS) {
+    test(`bypass control: ${name} still covers ${kind}`, () => {
+      const text = kind === 'test' ? bypassWorkflow(kind, form) : bypassWithClean(kind, form);
+      const crateResult =
+        kind === 'test'
+          ? checkTestCoverage({ crates: FOO_WITH_TESTS, workflowTexts: [text], exceptions: NO_TEST_EXC })
+          : checkCoverage({ manifests: MANIFESTS, workflowTexts: [text], exceptions: NO_EXC });
+      assert.deepEqual(crateResult.covered, MANIFESTS);
+      assert.deepEqual(bypassFindings([{ file: 'ci.yml', text }]), []);
+    });
+  }
+}
+
+test('bypass: a finding names file, line, job, step and reason', () => {
+  const text = bypassWorkflow('clippy', { step: '        continue-on-error: true\n' });
+  const found = bypassFindings([{ file: '.github/workflows/x.yml', text }]);
+  const lineNo = text.split('\n').findIndex((l) => l.includes('cargo clippy')) + 1;
+  assert.equal(found.length, 1);
+  assert.equal(found[0].file, '.github/workflows/x.yml');
+  assert.equal(found[0].line, lineNo);
+  assert.equal(found[0].job, 'lint');
+  assert.equal(found[0].step, 'Step');
+  assert.equal(found[0].kind, 'clippy');
+  assert.match(found[0].reason, /step-level continue-on-error/);
+});
+
+const REAL_WORKFLOWS_DIR = path.resolve(here, '..', '.github', 'workflows');
+const realWorkflows = readdirSync(REAL_WORKFLOWS_DIR)
+  .filter((f) => /\.ya?ml$/.test(f))
+  .sort()
+  .map((f) => ({ file: f, text: readFileSync(path.join(REAL_WORKFLOWS_DIR, f), 'utf8') }));
+const RUST_LINT = realWorkflows.find((w) => w.file === 'rust-lint.yml').text;
+
+test('bypass: the committed workflows have no bypass finding', () => {
+  assert.deepEqual(bypassFindings(realWorkflows), []);
+});
+
+test('mutation: || true added to the real clippy commands of rust-lint.yml is reported', () => {
+  const mutated = RUST_LINT.replace(/(cargo clippy --locked --all-targets -- -D warnings)/g, '$1 || true');
+  const n = (RUST_LINT.match(/cargo clippy --locked --all-targets -- -D warnings/g) || []).length;
+  assert.ok(n >= 1);
+  const found = bypassFindings([{ file: 'rust-lint.yml', text: mutated }]);
+  assert.equal(found.length, n);
+  assert.ok(found.every((f) => f.kind === 'clippy' && /fallback/.test(f.reason)));
+});
+
+test('mutation: continue-on-error added to the real cargo test steps of rust-lint.yml is reported', () => {
+  const mutated = RUST_LINT.replace(
+    /^( {8})(run: cargo test --locked --all-targets --no-fail-fast)$/gm,
+    '$1continue-on-error: true\n$1$2',
+  );
+  const n = (RUST_LINT.match(/^ {8}run: cargo test --locked --all-targets --no-fail-fast$/gm) || []).length;
+  assert.ok(n >= 1);
+  const found = bypassFindings([{ file: 'rust-lint.yml', text: mutated }]);
+  assert.equal(found.length, n);
+  assert.ok(found.every((f) => f.kind === 'test' && /step-level continue-on-error/.test(f.reason)));
 });
