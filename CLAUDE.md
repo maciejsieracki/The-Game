@@ -179,3 +179,7 @@ DEPLOY/PUSH: WYKONANO albo NIE WYKONANO
 `READY_FOR_DEPLOY` może wystawić wyłącznie orkiestrator po Final Control i faktycznej
 integracji. Historyczne routingi i snapshoty są tylko w
 [`docs/archiwum-procesu/`](docs/archiwum-procesu/).
+
+## ⚠ LIMIT RUND
+
+**Limit rund od 2026-12-30 (właściciel): 10 rund na jedno ID bez pytania o zgodę; po 10. rundzie `LIMIT-10-EXCEEDED` i decyzja właściciela. Zastępuje wcześniejsze zapisy o limicie 5.**
