@@ -41,3 +41,6 @@ R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agen
 - Y3: tabela kosztu i sumy mają pochodzić z jednego, zapisanego zbioru przebiegów. Zapisz pobrany JSON do pliku w scratchpadzie, policz wszystkie liczby skryptem z tego jednego pliku, podaj w dokumencie granice zbioru i liczbę przebiegów. Nie poprawiaj liczb ręcznie.
 - Liczba rund: limit 10 (nagłówek dispatchu z „1/5” jest nieaktualny).
 - Wymaganie prostoty: usuń powtórzone i nieaktualne objaśnienia zamiast dopisywać kolejne zastrzeżenia.
+
+## DOPISEK DZIAŁU 2026-12-30, RUNDA 6 (decyzja techniczna działu)
+Y1 (zmiana kryterium przez dział): dla workflow, który ma na wip mniej niż 3 zielone przebiegi, podaje się wszystkie dostępne z adnotacją „tylko N zielonych przebiegów”; to spełnia Y1. Dotyczy tauri-windows.yml (1). Usuń oznaczenie DECISION_REQUIRED z tego wiersza. Reszty nie zmieniaj. Model rundy 6: sonnet, effort medium (zasada eskalacji).
