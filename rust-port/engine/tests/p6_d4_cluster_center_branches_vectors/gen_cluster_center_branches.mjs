@@ -85,7 +85,12 @@ const MARKERS = [
     `if (playerRepack.stateCities.length > 0 && playerLayout.cities.length === 0) __hit('player.repackAddsCapital');
      if (playerRepack.stateCities.length > 0) {`],
   ['enforceQuarterSpreadOnKlastry', 'k.centrum = newCap;',
-    "k.centrum = newCap; if (relocateKi === 0) __hit('klastry.quarterMovesPlayer');"],
+    `k.centrum = newCap; if (relocateKi === 0) __hit('klastry.quarterMovesPlayer');
+     const __oldSlots = JSON.stringify(k.pendingStateSlots ?? []);`],
+  // Only a change of the slots counts: without city states the list is empty before and after.
+  ['enforceQuarterSpreadOnKlastry', 'seed, mapCenter,\n      );',
+    `seed, mapCenter,\n      );
+      if (JSON.stringify(k.pendingStateSlots) !== __oldSlots) __hit('klastry.quarterMovesPlayerStates');`],
   ['enforceHardCapitalSeparationOnKlastry', 'const fixKi = caps[fixIdx]!.ki;',
     "const fixKi = caps[fixIdx]!.ki; if (fixKi === 0) __hit('klastry.hardSepMovesPlayer');"],
 ];
@@ -319,6 +324,8 @@ const CASES = [
   ['quarters-move-center', () => fuzzCase(199)],
   ['quarters-move-center-states', () => fuzzCase(250)],
   ['quarters-move-capital', () => fuzzCase(212)],
+  ['quarters-move-capital-states', () => fuzzCase(50175)],
+  ['quarters-move-capital-two-states', () => fuzzCase(50162)],
   ['forced-polar', () => fuzzCase(33)],
   ['forced-plain', () => fuzzCase(103510)],
   ['forced-small-mass', () => fuzzCase(284)],

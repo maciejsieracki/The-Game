@@ -46,7 +46,7 @@ const VECTORS: &str =
     include_str!("p6_d4_cluster_center_branches_vectors/web-cluster-center-branches.json");
 
 /// Branches that must stay covered by the vectors.
-const BRANCHES: [&str; 32] = [
+const BRANCHES: [&str; 33] = [
     "compute.hex",
     "compute.massBelowScaledMinimum",
     "compute.none",
@@ -55,6 +55,7 @@ const BRANCHES: [&str; 32] = [
     "dominance.none",
     "dominanceForced.none",
     "klastry.quarterMovesPlayer",
+    "klastry.quarterMovesPlayerStates",
     "layout.fiveAttemptsFail",
     "layout.noOtherCenter",
     "layout.retryMass",
