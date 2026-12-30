@@ -63,3 +63,8 @@ Zasada z wip (D5-72): zmiana w rust-port/client wymaga node tools/bramki-przed-p
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-warstwa-c-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/5 (2026-12-30): wpis w rejestrze danych testów (D5-82)
+Final Control rundy 1: PASS-WITH-NOTES, bez wymaganych poprawek (e8fd58f1b8). Na scaleniu z wip 5f18d6efd7 jedyna czerwona bramka: testdata-gen-testy. Rejestr src-tauri/frontend-v2/tools/testdata-gen.registry.json nie zna testdata/battle-layer.json ani gen-battle-layer.mjs.
+Zadanie: scal (git merge --no-ff, bez przebazowania) lokalny origin/rust-port-wip/civ3-claude-20261220 i opisz oba pliki w rejestrze zgodnie ze stanem faktycznym (generators z prawdziwym poleceniem i trybem, jeśli generator odtwarza plik bajt w bajt; inaczej manual/excluded z prawdziwym powodem po angielsku). Testu rejestru nie osłabiaj; jeśli test widzi tylko gen-*.cjs, możesz zmienić rozszerzenie generatora na .cjs albo opisać go tak, jak test wymaga. Rejestr dopisany do allowlisty. Kodu gry nie zmieniaj.
+Kryterium: testdata-gen-testy zielone z wpisem i czerwone bez niego; node tools/bramki-przed-push.mjs kod 0; gpu3d --lib, front, clippy, KOD-EN zielone na scalonym drzewie (RUSTUP_TOOLCHAIN=1.100.1); git merge-tree z wip bez konfliktu; żaden test nie usunięty ani nie osłabiony. Istniejących commitów nie przepisuj. Stopka jak w poleceniu roli, bez nazwy modelu.
