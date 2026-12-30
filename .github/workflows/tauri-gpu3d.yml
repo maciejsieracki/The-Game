@@ -22,14 +22,64 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
 # czytają jego pliki (camera.rs, render_payload.rs). rust-port/client i
 # rust-port/i18n są path-deps src-tauri (Cargo.toml), więc też wyzwalają.
 #
-# Czas (pomiar lokalny, 4 rdzenie, inne tematy w tle, -j 2; brak cache cargo,
-# więc każdy przebieg to cold build):
-# cold build `cargo test --locked --features gpu3d --no-run`: 12 min 52 s
-# (real, pomiar operatora) i 14 min 43 s (real, pomiar ewaluatora pod
-# większym obciążeniem); testy `cargo test --features gpu3d --
-# --test-threads=1`: 4 min 35 s (przed zmianą) i 5 min 16 s - 5 min 48 s
-# (po zmianie; 121 passed, 1 ignored); apt ok. 1-2 min.
-# Najgorszy pomiar razem: ok. 23 min. Timeout 30 min daje zapas ok. 7 min.
+# Timing. CI runs of this job before the change (gh api, job start to end):
+# 51666097318 = 26.5 min on fd892f9, 51664312003 = 26.7 min on 772bb221.
+# Both runs use the same workflow file (same blob at both commits) and the
+# same 296 tests (287 passed, 9 ignored). Test step of 51666097318: 1512 s =
+# cold build 373 s + tests 1139 s; checkout 39 s, apt 25 s, Rust install 8 s.
+# CI runner: ubuntu-latest. Its core count was NOT read (the API does not give
+# it and the job log does not print it). CI user time was NOT read (the API
+# has no CPU time and the log has no `time` output); the user times below are
+# local, on a shared 4-core machine.
+# Local runs, 4 shared cores, cargo -j 2, Rust 1.100.1, cold build, serial
+# tests, real / user, all on the same 318-test list (308 passed, 10 ignored)
+# at 0654c619c:
+#   - base config (debuginfo on, default opt-level), one session:
+#     build 362 s / 618 s.
+#   - this config (debuginfo off, test opt-level 1), same machine:
+#     build 387 s / 708 s. Build cost of this change: +25 s real, +90 s user.
+#   - isolated opt-level effect, debuginfo off in both (other session):
+#     build 294 s -> 403 s; tests 995 s -> 336-448 s (6 runs, mean 374 s).
+# PREDICTED, not measured on the runner: job about 15.6 min (range 14.8-17.1).
+# Basis: build 373 s x 387/362 = 399 s; tests 1139 s x 318/296 = 1224 s
+# (linear in test count, an assumption) x 374/995 = 460 s (range 413-551 s);
+# overhead 78 s. The same method puts the base at 318 tests at about 27.9 min.
+# Timeout 30 min stays (slack about 14 min predicted) until the first CI run
+# on this code is read with gh api; a lower limit is a threshold decision.
+#
+# Variants considered for the goal (at least 10 min of slack):
+#   (a) split the tests into 2 processes or 2 jobs. NOT measured, NOT used.
+#       The chosen config already predicts about 15.6 min, so the split is not
+#       needed for the goal. PREDICTED only, if it were ever needed: 2 jobs,
+#       each with its own cold build (about 399 s) and half the tests (about
+#       230 s), would take about 11.8 min wall clock, at about twice the
+#       compile CPU time. 2 test processes inside one job were not run on
+#       lavapipe: rust-renderer.yml records SIGSEGV for parallel tests in one
+#       process, and separate processes are unverified. (a) is the next
+#       candidate only if the first CI run on this code leaves less than 10
+#       min of slack.
+#   (b) no debuginfo: part of the chosen config above; its effect alone was
+#       not measured.
+#   (d) other cheap options: none defined, so this item is empty.
+#
+# Per-test timing (R-CLAUDE-D5-CI-GPU3D-NAJWOLNIEJSZE-20261225). The test step
+# pipes cargo through tools/gpu3d-czasy.mjs, which copies every line unchanged
+# and stamps it (tests and log are the same as before). The summary step lists
+# the 10 slowest tests, the sum of test times, the build time and the time left
+# before the limit, and warns once per test over the threshold and once when less
+# than 10 min are left. Test durations are gaps between test end lines (libtest
+# runs tests one after another; see the header of the script).
+# Threshold 30 s per test, in the configuration above. MEASURED: per-test times
+# of six green runs of this workflow before the configuration above (old: debug
+# info on, opt-level 0): 51666097318, 51664312003, 51724287594, 51723273315,
+# 51722158449, 51719664750 (medians per test, gh api job logs). PREDICTED: new
+# time = old time x 0.376 (opt-level factor 374 s / 995 s, local, shared 4 cores;
+# range 0.34-0.45). Slowest test: window_frames_reach_the_screen_without_leaving_
+# the_gpu, 157 s old, about 59 s predicted; the next ones are about 25 s predicted,
+# under the threshold. So the first run should warn about one or two tests; the
+# real values of the first run on this code replace the prediction.
+# Time budget: the summary step reads GPU3D_JOB_START (first step below) and
+# compares it with the 30-min limit; keep the two equal.
 
 "on":
   pull_request:
@@ -42,6 +92,7 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
       - "rust-port/i18n/**"
       - ".github/workflows/tauri-gpu3d.yml"
       - ".github/scripts/apt-install.sh"
+      - "tools/gpu3d-czasy.mjs"
   push:
     paths:
       - "src-tauri/**"
@@ -52,6 +103,7 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
       - "rust-port/i18n/**"
       - ".github/workflows/tauri-gpu3d.yml"
       - ".github/scripts/apt-install.sh"
+      - "tools/gpu3d-czasy.mjs"
   workflow_dispatch:
 
 permissions:
@@ -65,6 +117,8 @@ jobs:
   gpu3d:
     name: gpu3d tests on lavapipe (serial, no skip)
     runs-on: ubuntu-latest
+    # 30 min kept on purpose in this change: the new job time is PREDICTED
+    # only (see Timing above), so a lower limit would rest on no CI run.
     timeout-minutes: 30
     defaults:
       run:
@@ -73,7 +127,24 @@ jobs:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
       CARGO_BUILD_JOBS: 2
+      # No debuginfo for dev and test profiles (as in rust-engine.yml). The
+      # test profile opt-level 1 applies to normal dependencies and workspace
+      # crates (tauri, wgpu, tokio, ...); build scripts and build-dependencies
+      # stay at opt-level 0; civ-engine keeps opt-level 2 from
+      # [profile.dev.package.civ-engine] in Cargo.toml. Locally this cuts the
+      # serial test step by about 60% (see Timing above). Set by environment
+      # only, Cargo.toml is unchanged.
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_PROFILE_TEST_OPT_LEVEL: 1
     steps:
+      # First step: the job start, read by the time budget of the summary step.
+      # It runs before the checkout, so the job default working-directory (src-tauri,
+      # created by the checkout) does not exist yet. The step uses the workspace instead.
+      - name: Job clock start
+        working-directory: ${{ github.workspace }}
+        run: echo "GPU3D_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -82,16 +153,34 @@ jobs:
           bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" build-essential file libssl-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libwebkit2gtk-4.1-0 libwebkit2gtk-4.1-dev mesa-vulkan-drivers libvulkan1
 
       - name: Install Rust 1.100.1
+        id: rust
         uses: dtolnay/rust-toolchain@1.100.1
+
+      # The timing stage (tools/gpu3d-czasy.mjs) runs on node, so node is pinned
+      # like in bridge-contract.yml and msrv.yml instead of relying on the runner image.
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
       - name: Tests (feature gpu3d, serial, REQUIRE_GPU=1)
         env:
           REQUIRE_GPU: "1"
         run: |
+          # The timing stage copies every line unchanged and exits 0 on its own
+          # measurement errors. A closed output pipe (EPIPE, the reader died; checked
+          # locally) makes it exit 1; then pipefail fails this step, so it never turns
+          # a red result green. Otherwise the cargo exit code decides the step, as before.
           set -eo pipefail
-          cargo test --locked --features gpu3d -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/gpu3d-tests.log"
+          cargo test --locked --features gpu3d -- --test-threads=1 2>&1 \
+            | node "$GITHUB_WORKSPACE/tools/gpu3d-czasy.mjs" zmierz --czasy "$RUNNER_TEMP/gpu3d-czasy.tsv" \
+            | tee "$RUNNER_TEMP/gpu3d-tests.log"
 
+      # Reads the test log, so it also runs after a red test step (it names the
+      # failure). It needs the Rust install to have passed, so a failed checkout
+      # or toolchain install does not add a second, misleading error.
       - name: Guard (adapter named, e2e ran, nothing skipped)
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: |
           LOG="$RUNNER_TEMP/gpu3d-tests.log"
           if grep -qE 'SKIPPED.*no GPU adapter' "$LOG"; then
@@ -119,3 +208,33 @@ jobs:
           fi
           grep -E 'e2e: name=' "$LOG"
           grep -E '^test result: ' "$LOG"
+
+      # Timing report (R-CLAUDE-D5-CI-GPU3D-NAJWOLNIEJSZE-20261225). Runs after every
+      # outcome, also after a timeout or a cancel: the stamped file is appended line by
+      # line, so the times measured before the stop are still there. It never fails the
+      # job (continue-on-error), and it does not change the result of the tests. The
+      # limit 30 must equal timeout-minutes above.
+      # It also runs when the checkout, Node or the install failed, so it has its own
+      # working-directory (the workspace always exists) and does not depend on src-tauri.
+      # When the script, node or the times file is missing, it prints one sentence and
+      # exits 0 instead of a second, misleading error.
+      - name: Timing summary (10 slowest tests, time budget)
+        if: always()
+        continue-on-error: true
+        working-directory: ${{ github.workspace }}
+        run: |
+          SCRIPT="$GITHUB_WORKSPACE/tools/gpu3d-czasy.mjs"
+          TIMES="$RUNNER_TEMP/gpu3d-czasy.tsv"
+          if [ ! -f "$SCRIPT" ]; then
+            echo "Timing summary skipped: tools/gpu3d-czasy.mjs is missing (the checkout did not finish)." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if ! command -v node >/dev/null 2>&1; then
+            echo "Timing summary skipped: node is not on PATH." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ ! -s "$TIMES" ]; then
+            echo "Timing summary skipped: no test times were recorded (the test step did not start the tests)." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node "$SCRIPT" podsumuj --czasy "$TIMES" --start-s "$GPU3D_JOB_START" --limit-min 30 --prog-s 30 --md "$GITHUB_STEP_SUMMARY"

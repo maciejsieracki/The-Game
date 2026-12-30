@@ -52,9 +52,19 @@ edpl-koszty = − koszty
 edpl-skarbiec-sie-wyczerpuje = Skarbiec się wyczerpuje
 edpl-koszty-przewyzszaja-wplywy = koszty przewyższają wpływy.
 edpl-przy-zerze-utrzymanie-budynkow = Przy zerze utrzymanie budynków przestaje być pokrywane.
-edpl-handel-handel = +{ $handel } handel
+edpl-handel-handel = +{ $handel } { $handelNum ->
+    [one] handel
+    [few] handlu
+    [many] handlu
+   *[other] handlu
+    }
 edpl-bez-handlu = bez handlu
-edpl-budynki = budynki
+edpl-budynki-licznik = { $count } { $countNum ->
+    [one] budynek
+    [few] budynki
+    [many] budynków
+   *[other] budynków
+    }
 edpl-wplywy-ture = WPŁYWY / TURĘ
 edpl-koszty-ture = KOSZTY / TURĘ
 edpl-skarbiec-imperium-bilans-ture-2 = SKARBIEC IMPERIUM — BILANS / TURĘ
