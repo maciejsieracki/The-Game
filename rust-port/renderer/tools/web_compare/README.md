@@ -2230,3 +2230,45 @@ Mycenaean one has MAE 9.34 in medium and 13.43 in high there (limit 8), while it
 The 37 owner colours that pass are on units with few owner pixels; 21 of them are orange or pink.
 For every unit at least 3 of the 7 wrong colours fail in each quality, and
 `a_wrong_unit_owner_or_culture_is_a_difference` of the data test catches all of them.
+
+## Revolt sprite of a city: `revolt`, `revolt_far` (R-CLAUDE-R3D-D1-SCENA-MIASTO-BUNT-20261230)
+
+Five cities (three revolting, two calm; one on a hill) under the close `cities` camera and under
+the game camera (`CameraController`, distance 24). Whether a city revolts is judged by the engine
+(`update_revolt_grace`, `engine_inputs` kind `revolt`), and the web gets the same ids through
+`getRevolt`. Stat badges, hex outlines and territory border bands of the cities are drawn on both
+sides, so the flame is partly covered: by its own badge (`renderOrder` 12) and by the bands
+(`renderOrder` 6, drawn over the flame, as the web writes no depth with the depth test off).
+Code and ROIs: `tests/gpu_web_compare/revolt.rs`. The data test `tests/cities_revolt_web.rs`
+compares size, position, scale, material and draw order with `sprite_vectors.json`, written by
+running the web (`tests/fixtures/cities_revolt/gen_sprite.mjs <work-dir> [--check]`).
+
+Two ROIs per city on the pixels of the glyph: above the badge (`revolt@q,r` / `calm@q,r`) and
+under it (`cover@q,r`).
+
+Measured with the port difference fixed in this topic (masked MAE / SSIM; worst ROI SSIM):
+
+| scene | medium | high |
+|---|---|---|
+| `revolt` | 0.27 / 0.9915; 0.9866 | 0.59 / 0.9908; 0.9913 |
+| `revolt_far` | 0.21 / 0.9944; 0.9879 | 0.55 / 0.9913; 0.9873 |
+
+Before the fix the port wrote the depth of the flame quad and cut a rectangle out of the bands
+behind it (`cities.ts:821-825`, `depthTest: false`): that is negative `depth-write`.
+
+**Negative tests** (Rust frame only), `WEB_COMPARE_REVOLT=<mode>`; failing ROIs, medium and high
+alike:
+
+| negative | `revolt` | `revolt_far` |
+|---|---|---|
+| `none` (no flame) | 3 of 3 revolting cities | 3 of 3 |
+| `WEB_COMPARE_DROP_OBJECT=1` (first flame) | 1 | 1 |
+| `wrong-city` (flames over the calm cities) | 5 | 5 |
+| `shift` (0.2 world units lower) | 3 | 3 |
+| `scale` (0.75) | 3 | 3 |
+| `on-top` (drawn over the badge) | 5 | 5 |
+| `depth-write` | 3 | 2 |
+
+A depth tested flame is not a negative: nothing in these scenes stands in front of a glyph, so it
+changes no pixel (the tallest of 16 wonder models measured ends 1.25 world units above the ground);
+the data test holds `depthTest: false`.

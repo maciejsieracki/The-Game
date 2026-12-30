@@ -841,6 +841,10 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
       // as `_cityRenderOpts.getEra` (main.ts:2949); absent = default 1.
       ...(sc.cityEra ? { getEra: (o: number) => sc.cityEra[String(o)] ?? 1 } : {}),
       getMapOutlineKind: (o: number) => (o === 0 ? 'player' : o === 1 ? 'war' : null),
+      // `revolt` / `revolt_far` (R-CLAUDE-R3D-D1-SCENA-MIASTO-BUNT-20261230): civ per
+      // owner and `getRevolt` (main.ts:2967-2970) with the ids the engine judged.
+      ...(sc.cityCiv ? { getCiv: (o: number) => sc.cityCiv[String(o)] } : {}),
+      ...(sc.revolt ? { getRevolt: (id: string) => sc.revolt.includes(id) } : {}),
     } as any;
     cities.sync(sc.cities, cityOpts);
     if (zoomed) {
