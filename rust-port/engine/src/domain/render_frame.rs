@@ -282,8 +282,8 @@ pub struct RenderFrameGap {
     pub produced: &'static str,
     /// Powod i temat domkniecia.
     pub reason: &'static str,
-    /// Fragmenty nazw pol, ktorych wedlug `reason` stan nie ma. `tests/ramka_luki_straz.rs` szuka ich w polach
-    /// struktur stanu i czerwienieje, gdy ktores sie pojawi.
+    /// Fragments of field names that, according to `reason`, the state does not have. `tests/ramka_luki_straz.rs`
+    /// looks for them in the fields of the state structs and turns red when one of them appears.
     pub absent: &'static [&'static str],
 }
 
@@ -304,10 +304,10 @@ pub const RENDER_FRAME_GAPS: &[RenderFrameGap] = &[
     },
 ];
 
-/// Pola ramki ze stala zamiast danych stanu (obrona r1 zarzut 5): stan nie niesie faktu, a web w takim stanie
-/// daje te sama wartosc. Wyjatki, w ktorych port rozni sie od webu, sa nazwane w `reason` slowem
-/// "Rozbieznosc". Gdy [`PlayableState`] dostanie fakt, pozycja musi przejsc na producenta: pilnuja tego
-/// [`RenderFrameGap::absent`] i `tests/ramka_luki_straz.rs`.
+/// Frame fields with a constant instead of state data (defence r1, objection 5): the state does not carry the fact,
+/// and the web gives the same value in such a state. The exceptions, where the port differs from the web, are named
+/// in `reason` with the word "Rozbieznosc". When [`PlayableState`] gets the fact, the entry must move to a producer:
+/// [`RenderFrameGap::absent`] and `tests/ramka_luki_straz.rs` guard that.
 pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
     RenderFrameGap {
         field: "cities[].badge kolejka produkcji",
@@ -1214,8 +1214,8 @@ fn build_render_frame_with(
 
     let hex_state = hex_state_of(state, deposit_facts)?;
 
-    // Miasta i wlasciciele: `besieged` = `state.oblegane`, miasta-panstwa z `state.start_plan`; kolejka, bunt i
-    // wzrost na zywo: RENDER_FRAME_STATE_DEFAULTS.
+    // Cities and owners: `besieged` = `state.oblegane`, city-states from `state.start_plan`; the queue, the revolt
+    // and the live growth: RENDER_FRAME_STATE_DEFAULTS.
     let city_states = city_state_facts(state)?;
     let facts: BTreeMap<u64, CityViewCityFacts> = state
         .cities
@@ -1478,8 +1478,8 @@ fn city_nodes_for_owner(state: &PlayableState, owner: PlayerId) -> Vec<CityNode>
         .collect()
 }
 
-/// Web `cities` jako `City` z `cities.ts` w zakresie czytanym przez `canFoundCity`: `ownerId`, `q`, `r`,
-/// `startCityState` (odstep 3 zamiast 5 heksow, `cities.ts:1303-1305`) i `foundedByOwner` (limit miast,
+/// The web `cities` as the `City` of `cities.ts`, limited to what `canFoundCity` reads: `ownerId`, `q`, `r`,
+/// `startCityState` (a distance of 3 hexes instead of 5, `cities.ts:1303-1305`) and `foundedByOwner` (the city limit,
 /// `cities.ts:1122-1124`).
 fn econ_cities_of(
     state: &PlayableState,
@@ -1680,8 +1680,8 @@ pub(crate) const fn build_terrain(terrain: PlayableTerrain) -> (ImprovementTerra
 
 /// One tile of the state as the web map hex read by the building and city-field rules.
 ///
-/// Web ma na kazdym heksie `hex.ulepszenie` (`Ulepszenie.Brak` = "brak"). Tu `None`: reguly czytaja brak pola tak
-/// samo jak "brak", a tekst na kazdym kaflu to 20 tys. alokacji na ramke.
+/// The web has `hex.ulepszenie` on every hex (`Ulepszenie.Brak`). Here it is `None`: the rules read a missing field
+/// the same way as that value, and a string on every tile would be 20 thousand allocations per frame.
 fn build_hex_of(
     tile: &PlayableTile,
     layers: Option<&PlayableHexImprovement>,
