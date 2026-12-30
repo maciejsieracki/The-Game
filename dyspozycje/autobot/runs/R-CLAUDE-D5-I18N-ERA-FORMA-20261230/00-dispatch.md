@@ -1,0 +1,34 @@
+# 00-dispatch — R-CLAUDE-D5-I18N-ERA-FORMA-20261230
+
+TEMAT: R-CLAUDE-D5-I18N-ERA-FORMA-20261230 (niezmienne przez wszystkie rundy)
+RUNDA: 1/10
+DATA: 2026-12-30
+DOMAIN: INFRA
+ŚCIEŻKA: A (Workflow; zgoda właściciela w sesji D5)
+MODEL + EFFORT: rundy 1–5 haiku medium, 6–10 sonnet medium
+BAZA: 1382b18a67cc95356b895a59ea1ba06e91f236c4 (poz. 92 -fc plus wip 154586494; zakres diffu licz od tego commitu)
+IZOLACJA: worktree /tmp/claude-0/s/978716030049/scratchpad/wt-era-forma, gałąź claude-wip/d5-era-forma
+
+## WYZWALACZ
+Rejestr D5 poz. 100 (orkiestrator 2026-12-30): w EN sam numer epoki ma dwie formy, „Era 3” i „Era: 3” (m.in. src/ui/cityPanel/k07a-fundament.ts:254; zapasowe napisy k04b-stock.ts:94 i entityCards/buildingAdapter.ts:91).
+
+## GOAL
+W EN i PL numer epoki bez nazwy ma w każdym miejscu jedną formę, zgodną ze wzorem z locales/pl („Epoka 3”), bez podwójnej etykiety.
+
+## KRYTERIA
+- E1: spis wszystkich miejsc w src/ui, które składają numer epoki, z wynikiem EN i PL przed i po.
+- E2: jedna forma wg PL; napisy zapasowe bez podwójnej etykiety. Formy „Era: <nazwa epoki>” z poz. 92 zostają bez zmian.
+- E3: test złożonego wyniku EN i PL dla każdego miejsca; mutacje czerwienią.
+- E4: typecheck, typecheck:harness, check, harness:i18n i mutate, harness:newgame, repin ui2c/2e/3b/3c/3d, pełny node --test frontendu, KOD-EN z --base 1382b18a67cc95356b895a59ea1ba06e91f236c4, git diff --check zielone. Różnice z webem tylko jawnie w plikach oczekiwanych różnic.
+
+## ALLOWLISTA
+locales/{en,pl}, src-tauri/frontend-v2/src/ui/** (tylko miejsca z E1), src-tauri/frontend-v2/tools (testy, manifesty i listy różnic), katalog runu. Bez zmian w gra/. Komentarze po angielsku.
+
+## PLAN TESTÓW
+E3, E4 (uruchom harness:newgame — poz. 92 padła tylko w CI, bo nikt go nie uruchomił). Cargo niepotrzebne.
+
+## REGUŁA PRZECIW SAMOOSZUKIWANIU
+Test klucza tłumaczenia to nie test napisu na ekranie: sprawdzaj złożony wynik z kodu.
+
+## GRANICE
+R-PROC-AUTOBOT §9. Bez merge do wip, PR, deployu. Agenci nie pushują.
