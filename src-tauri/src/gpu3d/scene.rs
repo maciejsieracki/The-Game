@@ -1519,11 +1519,55 @@ impl SessionScene {
         out.extend(gpu::unit_plate_batches(units));
         out.extend(gpu::city_batches(scene.cities()));
         out.extend(gpu::city_outline_batches(scene.cities()));
+        // The city panel hides the models and outlines of the other cities.
+        out.retain(|b| {
+            let mut kinds = ["city:", "outline:"].iter();
+            let id = kinds.find_map(|k| b.label.strip_prefix(k));
+            id.is_none_or(|l| self.city_shown(l.split('#').next().unwrap_or(l)))
+        });
         let objects = share(out);
         let mut world = share(gpu::map_scene_terrain_batches(scene));
         world.extend_from_slice(&objects);
         world.extend(share(self.quality.sky_batches()));
         (objects, world)
+    }
+
+    /// [`Self::label_batches`] and [`Self::city_alert_batches`] made by the
+    /// plain exports, without any cache and with the revolts of all cities.
+    pub(super) fn exported_labels(&self, camera: &PickCamera, w: u32, h: u32) -> Vec<SharedBatch> {
+        use civ_renderer::gpu::{
+            map_overlays::map_overlay_sprites, sprites::export_sprite_batches,
+        };
+        let scene = self.scene().expect("scene");
+        let (cities, assets) = (scene.cities(), BundledBadgeAssets);
+        let mut sprites = city_badge_sprites(
+            &self.chips,
+            cities,
+            Some(&assets),
+            None,
+            &mut HashMap::new(),
+        )
+        .expect("badges");
+        if let Some(layers) = scene.overlays() {
+            let icons = map_overlay_sprites(&MapOverlays::from(layers), &mut HashMap::new());
+            sprites.extend(icons.expect("icons"));
+        }
+        let mut out: Vec<_> = sprites.iter().map(|s| s.batch(camera, w, h)).collect();
+        for s in scene.revolt().sprites() {
+            let Some(parent) = cities.city(&s.city_id) else {
+                continue;
+            };
+            let input = RevoltCityInput {
+                city_id: s.city_id.clone(),
+                revolt: true,
+                unit_count_on_hex: 0,
+            };
+            let export = scene.revolt().city_overlay_scene(&input, parent);
+            let prefix = format!("revolt:{}", s.city_id);
+            let icon = export_sprite_batches(&export.export_gpu(None), &prefix, camera, w, h);
+            out.extend(icon.expect("revolt"));
+        }
+        share(out)
     }
 
     /// Terrain batches before the objects in the world list.

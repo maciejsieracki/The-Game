@@ -183,15 +183,17 @@ impl OverlayGroupCache {
         self.0.len() == objects.len() && self.0.iter().zip(objects).all(|(e, o)| e.object == *o)
     }
 
-    /// The batches of `group` (`None` = no group); `label` gets the number
-    /// of batches before this one and the object.
+    /// The batches of `group`; `label` gets the number of batches before this
+    /// one and the object. `None` draws nothing and keeps the last group: a
+    /// switch or the city panel hides it and may show it again.
     pub(super) fn batches(
         &mut self,
         group: Option<&OverlayGroup>,
         label: impl Fn(usize, &OverlayObject) -> String,
     ) -> impl Iterator<Item = &SharedBatch> {
+        let shown = group.is_some();
         let objects = group.map_or(&[][..], |g| &g.objects);
-        if !self.shows(objects) {
+        if shown && !self.shows(objects) {
             let mut old = std::mem::take(&mut self.0);
             let mut drawn = 0;
             for object in objects {
@@ -209,7 +211,8 @@ impl OverlayGroupCache {
                 self.0.push(entry);
             }
         }
-        self.0.iter().filter_map(|e| e.batch.as_ref())
+        let shown = self.0.iter().filter(move |_| shown);
+        shown.filter_map(|e| e.batch.as_ref())
     }
 
     /// The territory borders of the last frame
@@ -336,12 +339,12 @@ impl CityBatchCache {
 struct Billboard {
     sprite: SpriteDraw,
     batch: SharedBatch,
-    used: bool,
 }
 
 /// Camera-facing quads by sprite label: a sprite that did not change keeps
-/// its batch while the camera stands. A moving camera makes the four corners
-/// again; the texture is shared either way ([`BatchTexture::rgba`]).
+/// its batch while the camera stands, also when it is left out for a while
+/// (the city panel hides the other cities). A moving camera makes the four
+/// corners again; the texture is shared either way ([`BatchTexture::rgba`]).
 #[derive(Debug, Default)]
 pub struct BillboardCache {
     camera: Option<Mat4>,
@@ -365,9 +368,8 @@ impl BillboardCache {
         }
         let mut out = Vec::new();
         for s in sprites {
-            let known = self.quads.get_mut(&s.label).filter(|q| q.sprite == *s);
+            let known = self.quads.get(&s.label).filter(|q| q.sprite == *s);
             if let Some(q) = known {
-                q.used = true;
                 out.push(Arc::clone(&q.batch));
                 continue;
             }
@@ -376,11 +378,9 @@ impl BillboardCache {
             let quad = Billboard {
                 sprite: s.clone(),
                 batch,
-                used: true,
             };
             self.quads.insert(s.label.clone(), quad);
         }
-        self.quads.retain(|_, q| std::mem::take(&mut q.used));
         out
     }
 }
