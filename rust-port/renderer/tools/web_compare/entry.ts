@@ -26,6 +26,7 @@ import { Nakladka, TerenBazowy } from './types/hex';
 import { CameraController } from './render/camera';
 import { CityRenderer } from './render/cities';
 import { WonderRenderer } from './render/wonderRenderer';
+import { getWonderAbsolutEpoka, getWonderById } from './game/wonders-data';
 import { UnitRenderer } from './render/units';
 import { syncWorkerFieldOverlay } from './render/workerFieldOverlay';
 import { buildCityOkolicaOverlayGroup } from './render/cityOkolicaOverlay';
@@ -962,6 +963,27 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
     // sc.wonders (R-CLAUDE-R3D-CUDA-MODELE-ROI-20261223); default
     // ownerColorFn (OWNER_COLORS), as the Rust scene.
     new WonderRenderer(res.scene, map).sync(sc.wonders);
+  }
+  if (sc.ruins) {
+    // `wonder_ruins*` (R-CLAUDE-R3D-D1-SCENA-CUDA-RUINA-20261230):
+    // syncWonderRender (main.ts:4315-4318) once per era table of sc.ruins, so
+    // the standing wonders turn into ruins on the same renderer, as in the
+    // game. `ruin` = wonderIsRuin (main.ts:4199-4203), colours = civColorFn.
+    const s = sc.ruins;
+    const civColorFn = (o: number) => civColorForOwner(
+      civsJson as any, o, (id) => s.owners.find((x: any) => x.ownerId === id).civ,
+    );
+    const isRuin = (wonderId: string, era: number) => {
+      const wonder = getWonderById(wonderId);
+      return !!wonder && era > getWonderAbsolutEpoka(wonder);
+    };
+    const wonders = new WonderRenderer(res.scene, map);
+    for (const eras of s.eras) {
+      wonders.sync(
+        s.placed.map((p: any) => ({ ...p, ruin: isRuin(p.wonderId, eras[p.ownerId]) })),
+        { ownerColorFn: civColorFn },
+      );
+    }
   }
   // reapplyCityHexDecorHides / reapplyWonderHexDecorHides (main.ts:16209-16212,
   // :4311-4313): `hideDecorAtHex` of the pin scene on every city and wonder hex

@@ -12,17 +12,22 @@
 //!   (`collectTerritoryHexKeysByOwner`) and `civColorForOwner`;
 //! - `battle`: `{teren, worldTerrain, builtBuildingIds}` (web `BattleOpts`, no
 //!   units) → the terrain grid and the fort of the battle setup
-//!   (`battleScene.ts:2776-2817`, `:4158-4176`).
+//!   (`battleScene.ts:2776-2817`, `:4158-4176`);
+//! - `wonders`: `{placed, owners, eras}` → `civColorForOwner` per owner and, per
+//!   entry of `eras` (owner id → era), the `wonders[]` of the engine
+//!   (`placedWonderSnapshot` with `wonderIsRuin`, `main.ts:4199-4210`).
 //!
 //! The web side computes the same from the same request with its own modules
 //! (`tools/web_compare/entry.ts`); no result crosses from one to the other.
 
 use std::collections::BTreeMap;
 
+use civ_engine::data::buildings_tech::parse_wonders;
 use civ_engine::data::civilizations::parse_civs;
 use civ_engine::domain::battle_setup::{setup_battle_field, BattleFieldInput, SiegeFieldInput};
 use civ_engine::domain::battle_setup_terrain::WorldTerrainInput;
 use civ_engine::domain::city_view::civ_color_for_owner;
+use civ_engine::domain::overlays_view::wonder_views_with_era;
 use civ_engine::domain::pathfinding::ruch_jednostek::{
     apply_fog_to_path_plan, build_move_occupancy, compute_reachable_occ, execute_march_step_occ,
     plan_path_turns_occ, PathTurnPlan, PlannedMarchDest, RuchHex, RuchJednostka, RuchMapa,
@@ -31,6 +36,7 @@ use civ_engine::domain::pathfinding::ruch_jednostek::{
 use civ_engine::domain::siege_city_fortification::CityFortificationKind;
 use civ_engine::domain::terrain::CityNode;
 use civ_engine::domain::territory::{collect_territory_hex_keys_by_owner, TerritoryNode};
+use civ_engine::{domain::playable::PlayablePlacedWonder, PlayableState, PlayerId};
 use serde_json::{json, Value};
 
 fn int(v: &Value, key: &str) -> i32 {
@@ -283,6 +289,49 @@ fn battle(req: &Value) -> Value {
     })
 }
 
+/// `wonders[]` of the engine for every era table of the request, in
+/// `placedWorldWonders` order.
+fn wonders(req: &Value) -> Value {
+    let civs = parse_civs().expect("civs.json");
+    let data = parse_wonders().expect("wonders.json");
+    let owner_id = |v: &Value| v["ownerId"].as_u64().expect("ownerId");
+    let colors: Vec<Value> = req["owners"]
+        .as_array()
+        .expect("owners")
+        .iter()
+        .map(|o| {
+            let id = owner_id(o);
+            let civ = o["civ"].as_str().expect("civ");
+            json!({ "ownerId": id, "color": civ_color_for_owner(&civs, id, civ) })
+        })
+        .collect();
+    let mut state = PlayableState::empty();
+    state.placed_world_wonders = req["placed"]
+        .as_array()
+        .expect("placed")
+        .iter()
+        .map(|p| PlayablePlacedWonder {
+            wonder_id: p["wonderId"].as_str().expect("wonderId").to_owned(),
+            q: int(p, "q"),
+            r: int(p, "r"),
+            owner_id: PlayerId::new(owner_id(p)),
+        })
+        .collect();
+    let frames: Vec<Value> = req["eras"]
+        .as_array()
+        .expect("eras")
+        .iter()
+        .map(|eras| {
+            let views = wonder_views_with_era(&state, &data, |owner| {
+                Ok(num(eras, &owner.get().to_string()))
+            })
+            .expect("wonder views");
+            serde_json::to_value(views).expect("wonders json")
+        })
+        .collect();
+    json!({ "colors": colors, "frames": frames })
+}
+
 fn main() {
     let path = std::env::args()
         .nth(1)
@@ -293,6 +342,7 @@ fn main() {
         Some("march") => march(&req),
         Some("territory") => territory(&req),
         Some("battle") => battle(&req),
+        Some("wonders") => wonders(&req),
         other => panic!("unknown request kind {other:?}"),
     };
     println!("{out}");

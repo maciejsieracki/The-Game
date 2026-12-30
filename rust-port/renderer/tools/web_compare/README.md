@@ -178,7 +178,7 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.67 / 0.07 / 0.9871 | 0.67 / 0.07 / 0.9871 | unit_figure 2.93 / 2.21 / 0.9395 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9890 | 0.30 / 0.16 / 0.9890 | owce@10,10#0 0.68 / 0.00 / 0.9781 | PASS |
 
-All 71 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 74 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
@@ -428,7 +428,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 71 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 74 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -2230,3 +2230,41 @@ Mycenaean one has MAE 9.34 in medium and 13.43 in high there (limit 8), while it
 The 37 owner colours that pass are on units with few owner pixels; 21 of them are orange or pink.
 For every unit at least 3 of the 7 wrong colours fail in each quality, and
 `a_wrong_unit_owner_or_culture_is_a_difference` of the data test catches all of them.
+
+## Wonder ruins (R-CLAUDE-R3D-D1-SCENA-CUDA-RUINA-20261230)
+
+The ruin of every one of the 19 wonders. The web changes colours only: `grey`
+(`render/wonderModels.ts:17-26` at pin `07d2fbd72`) mixes every channel of the 20 materials and of
+the owner banner with the mean (`0.45 * c + 0.55 * mean`); geometry and shadow flags stay.
+`ruin` = `wonderIsRuin` (`main.ts:4199-4203`): the era of the owner is past the `absolut` (6) of
+the wonder. `tech.json` stops at era 3, so neither the web nor the port can reach a ruin in a game
+today; the scenes set the era.
+
+`wonder_ruins` (7 wonders), `wonder_ruins_b` (6) and `wonder_ruins_c` (6)
+(`tests/gpu_web_compare/ruins.rs`, lists in `tests/wonder_ruin_sets/`), meadow, camera at
+`ruins::ZOOM` 0.35 of `object_camera`. The Rust frame takes the path of the game window: the engine
+(`engine_inputs`, `wonders`, `wonder_views_with_era`) gives `wonders[]` with every owner in era 3,
+then in era 7; `view::WonderInputs` → `WonderRenderer::sync` → `gpu::WonderBatchCache`, which must
+rebuild. The web computes the same from the same request (`entry.ts`, `sc.ruins`) on one
+`WonderRenderer`. Data parity (geometry, world matrices, shadow flags, materials, placement, scene
+order; bit for bit): `ruins_are_bit_identical_to_web` in `tests/wonders_web_parity.rs` with
+`tests/fixtures/wonder_ruins/`. No difference of the port was found; no renderer change.
+
+ROIs: `ruin:<id>` (the model), `banner:<id>` (the owner banner; grey stone hardly changes, the
+banner does) and `accent:<id>` for `osada_aschaffenburg`, `koloseum` and `brama_narodow`, whose
+banner the camera sees too little of (the roof of the hall, a cell of the arena, the beam).
+Negative tests (`all` or a wonder id): `WEB_COMPARE_DROP_LABEL=<id>` (no ruin),
+`WEB_COMPARE_KEEP_INTACT=<id>` (the standing wonder), `WEB_COMPARE_SWAP_LABEL=<id>=<other>` or
+`all=next` (the ruin of another model). With `all`, every wonder has a red ROI in each of the three
+and in both qualities: missing and other model turn the `ruin:` or `banner:` ROI red; the standing
+wonder turns only `banner:` / `accent:` red, its `ruin:` ROI stays inside the thresholds (worst MAE
+7.5 `petra`). The narrowest standing wonders: `koloseum` accent MAE 8.8 (medium), `ziggurat` banner
+9.5, `osada_aschaffenburg` accent 9.9 (threshold 8).
+
+Measured 2026-12-30 (SwiftShader / llvmpipe references):
+
+| scene | medium: MASKED MAE / BAD% / SSIM | high: MASKED MAE / BAD% / SSIM |
+|---|---|---|
+| `wonder_ruins` | 0.13 / 0.02 / 0.9864 | 0.23 / 0.00 / 0.9909 |
+| `wonder_ruins_b` | 0.15 / 0.01 / 0.9847 | 0.18 / 0.00 / 0.9928 |
+| `wonder_ruins_c` | 0.15 / 0.02 / 0.9849 | 0.20 / 0.00 / 0.9924 |
