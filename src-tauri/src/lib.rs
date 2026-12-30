@@ -675,6 +675,8 @@ mod tests {
         frame.hex_state[9].village_present = true;
         frame.hex_state[9].terraces = true;
         frame.hex_state[9].covering_improvement = true;
+        // The clearing flag alone must make a hex non-default.
+        frame.hex_state[11] = render_payload::default_hex();
         frame.hex_state[11].forest_clearing = true;
         frame.hex_state[last].road_mask = 1;
         frame.fog.state[0] = FogState::Visible;
