@@ -22,3 +22,11 @@ Dwie części, osobne Workflow, B po integracji A.
 - Po pierwszej wersji jedna runda poprawek wg konkretnych uwag i wzorca.
 - Dowód wizualny: zrzuty przed/po (przód i tył) każdej jednostki w grze w przeglądarce, w katalogu runu.
 - Baza: aktualny origin/main. Zakazy z R-PROC-AUTOBOT §9 (m.in. bez `npm run build`/`dev` w `gra/`, bez `git add -A`). Bez deployu i bez merge do main przez dział.
+
+## Dopisek 1 (właściciel 2026-12-30: „po trzech subagentów do tego zadania”)
+Zamiast części A/B: trzy równoległe Workflow z rozłącznymi plikami. Baza: origin/main 0eca8e685.
+- G1 (`…-G1`): `gra/src/render/kamien-bazowe-opus5.ts` — Wojownik, Oszczepnik, Łucznik, Zwiadowca.
+- G2 (`…-G2`): `kamien-inka-opus5.ts`, `kamien-zulu-taran-opus5.ts` — Chaska, Estólica, Oszczepnik Zulu, Taran.
+- G3 (`…-G3`): `kamien-lucznicy-opus5.ts`, `braz-rydwan-woly-opus5.ts` — Łucznik egipski, Łucznik sumeryjski, Rydwan (woły).
+Operator najpierw potwierdza, który builder gra naprawdę wywołuje dla każdej jednostki; jeśli leży w innym pliku, raportuje to. Allowlista: pliki swojej grupy, ewentualny nowy plik pomocniczy z przyrostkiem grupy, katalog runu. `unitStaticMerge.ts` i pliki wspólne tylko do odczytu.
+Zrzuty: bez `npm run build/dev`; osobny harness (esbuild + Playwright, poza `gra/`) renderujący prawdziwe buildery przed i po, przód i tył.
