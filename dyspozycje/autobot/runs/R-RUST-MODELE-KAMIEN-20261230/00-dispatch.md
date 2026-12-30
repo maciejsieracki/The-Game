@@ -28,3 +28,9 @@ Liczba elementów modelu nie może być uproszczona: 1:1 oznacza każdą częś�
 Bramki: cargo test bez cech i z gpu (--test-threads=1), cargo +1.100.1 clippy -D warnings (oba) i fmt --check, run.sh all medium i high, cargo +1.88 check, po zmianie src także src-tauri --features gpu3d i rust-port/client, node tools/check-web-compare-high.mjs, node tools/bramki-przed-push.mjs, git diff --check.
 Reguła KOD-EN: komentarze i nazwy testów po angielsku. Bez push, merge, PR i deployu; gra/ tylko do odczytu; progi bez zmian.
 Pliki robocze: /tmp/claude-0/s/218333677448/scratchpad/tmp-kamien, CARGO_PROFILE_DEV_DEBUG=0 i CARGO_PROFILE_TEST_DEBUG=0, duże katalogi usuń po użyciu (4 rdzenie dzielone).
+
+## DOPISEK RUNDY 2 (zgoda orkiestratora 2026-12-30, rozszerzenie allowlisty)
+Runda 1: Operator BLOCK (commit 6411794c3, raport 10-operator-r1.md); Evaluator i Final Control jeszcze nie pracowali.
+Allowlista rozszerzona o JEDNĄ asercję w src-tauri/src/gpu3d/runtime.rs (test large_map_draw_list_is_cached_and_frames_match): zakres partii 150..=600, z komentarzem po angielsku z powodem (jak w webie meshe jednostek są scalane; zmierzone 211 partii). Reszta pliku bez zmian.
+Zadanie rundy: wprowadzić tę poprawkę, wpisać ją do raportu, powtórzyć bramki (w tym src-tauri --features gpu3d). Potem Evaluator i Final Control normalnie dla całego tematu.
+Uwaga: CI na bazie ma czerwony map_flat (zloze_sol@16,7#1); naprawia go osobny temat, nie ten.
