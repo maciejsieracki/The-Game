@@ -1,0 +1,24 @@
+STATUS: DISPATCH
+DOMAIN: GAME
+TEMAT: R-WEB-GRAFIKA-KAMIEN-20261230
+GOAL: Wszystkie 11 jednostek epoki kamienia ma w grze webowej grafikę o jakości wzorcowego wojownika; po integracji trafia na ROBOCZĄ, potem port Rust 1:1.
+
+## Decyzje właściciela (2026-12-30)
+- Kolejność: najpierw web (`gra/src/render/jednostki-*.ts`), potem port Rust. To świadoma zmiana web — ten temat MA edytować `gra/src/render`.
+- Model: Sonnet (5.6), effort high, wszystkie role.
+- Po poprawkach grafiki mają trafić do gry: po Final Control integracja i deploy WYŁĄCZNIE na ROBOCZĄ (robi orkiestrator).
+
+## Jednostki (units.json, Epoka = Kamień)
+A: Wojownik, Oszczepnik, Łucznik, Zwiadowca, Wojownik z maczugą (Chaska, Inkowie), Oszczepnik (Estólica, Inkowie)
+B: Oszczepnik Zulu (Izijula), Łucznik egipski, Łucznik sumeryjski, Rydwan (woły), Taran
+Dwie części, osobne Workflow, B po integracji A.
+
+## Wymagania
+- Styl: `wzorce/OPIS-ROBLOX-AVATAR.md` + render `wzorce/wojownik-fable-opus-sonnet.png` i kod `wzorce/*.model.js` (styl i poziom szczegółu, nie kopiować sylwetki na inne jednostki).
+- Operator przed kodem pisze dla KAŻDEJ jednostki bardzo szczegółowy opis (sylwetka, proporcje, ubiór, broń i chwyt, kolory, tył, cechy nacji).
+- Broń trzymana w dłoni, nic nie przenika, naramiennik po stronie tarczy, tył dopracowany, kolor gracza czytelny.
+- Wojownik: dwustronny kamienny młot bojowy (nie maczuga). Chaska zachowuje maczugę.
+- Wydajność: do ok. 30 tys. trójkątów na postać i scalanie siatek (`unitStaticMerge.ts`); zmierzyć koszt klatki przed i po.
+- Po pierwszej wersji jedna runda poprawek wg konkretnych uwag i wzorca.
+- Dowód wizualny: zrzuty przed/po (przód i tył) każdej jednostki w grze w przeglądarce, w katalogu runu.
+- Baza: aktualny origin/main. Zakazy z R-PROC-AUTOBOT §9 (m.in. bez `npm run build`/`dev` w `gra/`, bez `git add -A`). Bez deployu i bez merge do main przez dział.
