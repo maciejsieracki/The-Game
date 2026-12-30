@@ -2468,3 +2468,52 @@ Negative tests (`WEB_COMPARE_WALLS`, Rust frame only), failing ROIs of all / cit
 Limit: the owner colour covers a few pixels of a model (flag, roof ridge). Some single cities stay
 inside the thresholds with the complementary colour (two in `walls_stone_age`, one in `walls_rome`
 high); the scene fails through the others, and the data test compares the colour of every model.
+
+## Wonder ruins (R-CLAUDE-R3D-D1-SCENA-CUDA-RUINA-20261230)
+
+The ruin of every one of the 19 wonders. The web changes colours only: `grey`
+(`render/wonderModels.ts:17-26` at pin `07d2fbd72`) mixes every channel of the 20 materials and of
+the owner banner with the mean (`0.45 * c + 0.55 * mean`); geometry and shadow flags stay.
+`ruin` = `wonderIsRuin` (`main.ts:4199-4203`): the era of the owner is past the `absolut` (6) of
+the wonder. `tech.json` stops at era 3, so neither the web nor the port can reach a ruin in a game
+today; the scenes set the era.
+
+`wonder_ruins` (7 wonders), `wonder_ruins_b` (6) and `wonder_ruins_c` (6)
+(`tests/gpu_web_compare/ruins.rs`, lists in `tests/wonder_ruin_sets/`), meadow, camera at
+`ruins::ZOOM` 0.35 of `object_camera`. The Rust frame takes the path of the game window: the engine
+(`engine_inputs`, `wonders`, `wonder_views_with_era`) gives `wonders[]` with every owner in era 3,
+then in era 7; `view::WonderInputs` → `WonderRenderer::sync` → `gpu::WonderBatchCache`, which must
+rebuild. The web computes the same from the same request (`entry.ts`, `sc.ruins`) on one
+`WonderRenderer`. Data parity (geometry, world matrices, shadow flags, materials, placement, scene
+order; bit for bit): `ruins_are_bit_identical_to_web` in `tests/wonders_web_parity.rs` with
+`tests/fixtures/wonder_ruins/`. No difference of the port was found; no renderer change.
+
+ROIs: `ruin:<id>` (the model), `banner:<id>` (the owner banner) and `accent:<id>` on a coloured
+material of the body, for every wonder but `hamonga` (`ACCENTS` in `ruins.rs`: the largest mesh of
+the material, for some only a part of its box). The grey of the ruin hardly changes grey stone, so
+`ruin:` stays inside the thresholds when the body keeps its colours: `accent:` is the ROI that
+judges the body. `hamonga` is `stone` only (no 8x8 window of it goes past MAE 4.1 in such a case,
+threshold 8): its body is held by the data test `ruins_are_bit_identical_to_web` alone, its banner
+by `banner:hamonga`.
+Negative tests (`all` or a wonder id): `WEB_COMPARE_DROP_LABEL=<id>` (no ruin),
+`WEB_COMPARE_KEEP_INTACT=<id>` (the standing wonder), `WEB_COMPARE_KEEP_BODY=<id>` (the body of
+the standing wonder under the grey banner) and `WEB_COMPARE_SWAP_LABEL=<id>=<other>` or
+`all=next` (the ruin of another model). With `all`, in both qualities:
+
+- no ruin, other model: red ROIs for each of the 19 wonders;
+- standing wonder: red for each of the 19 (`accent:` of 18, `banner:` of 16);
+- grey banner only: red `accent:` for each of the 18 (also `banner:wyrocznia`, `banner:petra`);
+  `hamonga` stays green.
+
+No `ruin:` ROI turns red for the standing wonder or for the grey banner only. The narrowest
+`accent:` ROIs of the standing wonder, MAE medium / high (threshold 8): `yerkapi` 8.67 / 8.65,
+`koloseum` 8.81 / 9.91, `ziggurat` 9.25 / 9.02, `dur_sharrukin` 9.50 / 9.20. The grey changes
+their `earth` / `mud` / `sand` by little, hence the small margin (the frames are deterministic).
+
+Measured 2026-12-30 (SwiftShader / llvmpipe references):
+
+| scene | medium: MASKED MAE / BAD% / SSIM | high: MASKED MAE / BAD% / SSIM |
+|---|---|---|
+| `wonder_ruins` | 0.13 / 0.02 / 0.9864 | 0.23 / 0.00 / 0.9909 |
+| `wonder_ruins_b` | 0.15 / 0.01 / 0.9847 | 0.18 / 0.00 / 0.9928 |
+| `wonder_ruins_c` | 0.15 / 0.02 / 0.9849 | 0.20 / 0.00 / 0.9924 |
