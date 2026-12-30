@@ -1033,8 +1033,9 @@ mod tests {
                 assert_eq!(w.selected(), None, "{gesture} @{dpr}");
                 // The release also ends the drag of the camera.
                 let camera = w.rig.focus_state();
-                for x in [10.0, 90.0, 300.0] {
-                    w.page(&json!({ "kind": "mouseMove", "x": x, "y": 20.0 }));
+                // Away from the screen edge, which pans the map by itself.
+                for x in [60.0, 90.0, 300.0] {
+                    w.page(&json!({ "kind": "mouseMove", "x": x, "y": 60.0 }));
                 }
                 w.frame();
                 assert_eq!(w.rig.focus_state(), camera, "{gesture} @{dpr}");
@@ -1115,8 +1116,9 @@ mod tests {
         assert!(reloaded(w.frame()));
         assert_eq!(w.selected(), Some(WARRIOR));
         assert_eq!(w.state_events().len(), 1);
-        w.page(&json!({ "kind": "mouseMove", "x": 10.0, "y": 20.0 }));
-        w.page(&json!({ "kind": "mouseMove", "x": 90.0, "y": 20.0 }));
+        // Away from the screen edge, which pans the map by itself.
+        w.page(&json!({ "kind": "mouseMove", "x": 60.0, "y": 60.0 }));
+        w.page(&json!({ "kind": "mouseMove", "x": 90.0, "y": 60.0 }));
         w.page(&at("mouseRelease", 2));
         w.frame();
         assert_eq!(w.state_events(), [] as [Value; 0]);

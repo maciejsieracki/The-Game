@@ -12,11 +12,12 @@
 //! the sender-checked command `gpu3d_input` with one serialised [`WindowInput`]
 //! (Tauri has no pointer/keyboard window events: they belong to the webview).
 //!
-//! Gate: the native window has no HTML overlays, so only the placement of
-//! the first city blocks the pointer ([`MapGate`]) and nothing blocks the
-//! wheel; edge-pan is off as in the web outside the
-//! unit-command mode (`edgePanActive: () => isWorldMapUnitMode()`,
-//! `main.ts:2219` @07d2fbd72) - the 3D window has no unit mode yet.
+//! Gate ([`MapGate`], web `cameraControllerOpts`, `main.ts:2201-2219`
+//! @07d2fbd72): placing something on the map (the first city, a chosen
+//! improvement or wonder) blocks the pointer; edge-pan runs while the map is in
+//! the unit mode (`isWorldMapUnitMode()`, `:6733-6753`): no city panel, no
+//! "city or unit?" choice, no battle. Nothing blocks the wheel here: the web
+//! blocks it only over the city panel, which is in the other window.
 
 use std::cell::Cell;
 
@@ -311,18 +312,27 @@ pub fn release_pan_keys() -> impl Iterator<Item = WindowInput> {
 /// (`main.ts:16422`, `camCtrl.focusAt(focusPos.x, focusPos.z, 22)`).
 pub const START_FOCUS_DIST: f64 = 22.0;
 
-/// `cameraControllerOpts` of the web map (`main.ts:2201-2217` @07d2fbd72).
+/// `cameraControllerOpts` of the web map (`main.ts:2201-2219` @07d2fbd72).
 struct MapGate {
-    /// `foundCityMode`.
-    founding: bool,
+    /// `foundCityMode || (buildModeOpen && (activeImprovementKey ||
+    /// activeWonderId))`.
+    placing: bool,
+    /// `isWorldMapUnitMode()`.
+    unit_mode: bool,
 }
 
 impl InputGate for MapGate {
-    /// `blockPointerAt`: while the first city is placed a press starts no
-    /// drag (`_onMouseDown`, `render/camera.ts:164-166`), so the map stands
-    /// still and the release founds the city under the cursor.
+    /// `blockPointerAt`: while something is placed a press starts no drag
+    /// (`_onMouseDown`, `render/camera.ts:164-166`), so the map stands still
+    /// and the release founds or builds under the cursor; no edge-pan either
+    /// (`_edgePanDelta`, `:255`).
     fn block_pointer_at(&self, _client_x: f64, _client_y: f64) -> bool {
-        self.founding
+        self.placing
+    }
+
+    /// `edgePanActive` (`main.ts:2219`).
+    fn edge_pan_active(&self) -> bool {
+        self.unit_mode
     }
 
     /// `blockWheelAt`: only the city panel, which this window does not have.
@@ -345,6 +355,12 @@ pub struct CameraRig {
     /// The player places the first city (web `foundCityMode`). A cell,
     /// because the click that founds the city only reads the camera.
     founding: Cell<bool>,
+    /// A build mode that places something (web `activeImprovementKey`,
+    /// `activeWonderId` or `foundCityMode`), from the interface state of
+    /// `main`.
+    placing: Cell<bool>,
+    /// The choice "city or unit?" is open (web `isCityUnitPickOpen`).
+    choosing: Cell<bool>,
     /// What each physical key typed since it was pressed: (`code`, `key`).
     held: Vec<(String, String)>,
 }
@@ -361,6 +377,8 @@ impl CameraRig {
             scale: 1.0,
             saved_focus: None,
             founding: Cell::new(false),
+            placing: Cell::new(false),
+            choosing: Cell::new(false),
             held: Vec::new(),
         }
     }
@@ -433,6 +451,7 @@ impl CameraRig {
             _ => {}
         }
         let typed = self.typed_by(input);
+        let gate = self.gate();
         let Some(controller) = self.controller.as_mut() else {
             return false;
         };
@@ -440,9 +459,6 @@ impl CameraRig {
             controller.apply(&CameraInput::KeyUp(key), &NoGate);
         }
         let before = controller.focus_state();
-        let gate = MapGate {
-            founding: self.founding.get(),
-        };
         for camera_input in to_camera_inputs(input, self.scale) {
             controller.apply(&camera_input, &gate);
         }
@@ -478,6 +494,23 @@ impl CameraRig {
     /// drag of the map ([`MapGate`]); wheel and keys work.
     pub fn set_founding(&self, founding: bool) {
         self.founding.set(founding);
+    }
+
+    /// What the loop knows besides the city panel of this rig: the choice
+    /// "city or unit?" and a build mode that places something. Set before the
+    /// inputs and the frames of the camera.
+    pub fn set_gate(&self, choosing: bool, placing: bool) {
+        self.choosing.set(choosing);
+        self.placing.set(placing);
+    }
+
+    /// The web predicates of the map at this moment. A battle is not one of
+    /// them: the loop does not update the camera of the map under it.
+    fn gate(&self) -> MapGate {
+        MapGate {
+            placing: self.founding.get() || self.placing.get(),
+            unit_mode: !(self.city_panel_open() || self.choosing.get()),
+        }
     }
 
     /// Whether the city panel is open: its camera is remembered
@@ -523,14 +556,15 @@ impl CameraRig {
         controller.focus_state() != before
     }
 
-    /// One frame of continuous pan (WASD/arrows) lasting `dt` seconds.
-    /// Returns `true` when the camera moved.
+    /// One frame of continuous pan (WASD/arrows and the screen edge) lasting
+    /// `dt` seconds. Returns `true` when the camera moved.
     pub fn tick(&mut self, dt: f64) -> bool {
+        let gate = self.gate();
         let Some(controller) = self.controller.as_mut() else {
             return false;
         };
         let before = controller.focus_state();
-        controller.apply(&CameraInput::Frame { dt }, &NoGate);
+        controller.apply(&CameraInput::Frame { dt }, &gate);
         controller.focus_state() != before
     }
 
@@ -790,7 +824,8 @@ mod tests {
     #[test]
     fn change_reports_drive_redraws() {
         let mut rig = rig();
-        assert!(!rig.apply(&WindowInput::MouseMove { x: 5.0, y: 5.0 }));
+        // In the middle: a cursor at the screen edge pans by itself.
+        assert!(!rig.apply(&WindowInput::MouseMove { x: 640.0, y: 400.0 }));
         assert!(rig.apply(&WindowInput::Wheel {
             x: 5.0,
             y: 5.0,

@@ -687,7 +687,10 @@ impl World {
             }
             return Ok(ghost || route);
         }
-        let hex = if scene.selected_unit().is_some() && self.move_anim.is_none() {
+        // Under the city panel the route preview goes (`!isWorldMapUnitMode()`,
+        // `main.ts:32288-32292`).
+        let selected = scene.selected_unit().is_some() && !rig.city_panel_open();
+        let hex = if selected && self.move_anim.is_none() {
             map_target(scene, &camera, &rig.client_rect(), cx, cy)?
         } else {
             None
@@ -892,10 +895,11 @@ fn map_input(
         return;
     }
     let badge = match input {
-        // Not `isWorldMapUnitMode()`: no badge stays hovered under a battle
-        // or the choice "city or unit?" (`main.ts:6742`, `:6748`).
+        // Not `isWorldMapUnitMode()`: no badge stays hovered under a battle,
+        // the choice "city or unit?" or the city panel (`main.ts:6734`,
+        // `:6742`, `:6748`).
         WindowInput::MouseMove { .. } | WindowInput::CursorLeft
-            if world.battle.is_open() || world.city_pick.is_open() =>
+            if world.battle.is_open() || world.city_pick.is_open() || rig.city_panel_open() =>
         {
             hover_badge(world.scene.as_mut(), rig, None)
         }
@@ -1291,10 +1295,19 @@ pub(super) fn handle_cmd(
         siege.session_changed(*generation, &mut world.battle);
     }
     let covered = world.battle.is_open() || world.city_pick.is_open();
+    set_camera_gate(world, rig);
     route_cmd(state, rig, cmd, covered);
     if let Some(input) = input {
         map_input(world, engine, rig, state, &input, report);
     }
+}
+
+/// What the camera of the map may do besides its own inputs
+/// ([`CameraRig::set_gate`]).
+fn set_camera_gate(world: &World, rig: &CameraRig) {
+    let placing = |scene: &SessionScene| scene.build_view().mode().places();
+    let placing = world.scene.as_ref().is_some_and(placing);
+    rig.set_gate(world.city_pick.is_open(), placing);
 }
 
 /// Sends the waiting events to `main`; `to_main` gives `false` when the event
@@ -1407,6 +1420,7 @@ pub(super) fn tick_frame(
     shown: bool,
     report: &mut impl FnMut(String),
 ) {
+    set_camera_gate(world, rig);
     tick_camera(state, rig, dt, world.battle.world_camera_update_allowed());
     tick_battle(state, &mut world.battle, now * 1000.0, &mut *report);
     if let Some(siege) = world.siege.as_mut() {
