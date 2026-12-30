@@ -761,7 +761,9 @@ mod tests {
     use crate::gpu3d::state_event::{MainEvent, PRESS_EVENT, STATE_EVENT};
     use crate::gpu3d::surface::SurfacePhase;
     use crate::gpu3d::window_keys::MapKey;
-    use crate::gpu3d::{parse_input, Gpu3dHandle, SurfaceSlot, UI_WINDOW_LABEL, WINDOW_LABEL};
+    use crate::gpu3d::{
+        parse_input, ways_to_windows, Gpu3dHandle, SurfaceSlot, UI_WINDOW_LABEL, WINDOW_LABEL,
+    };
 
     type SharedEngine = Arc<Mutex<EngineBridge<CivEngineAdapter>>>;
 
@@ -3112,6 +3114,31 @@ mod tests {
         assert_eq!(want.key, "mh-march-stopped-own-unit", "{status}");
         assert_eq!(w.hints(), from_ref(&want));
         assert_is_a_web_case(&want);
+    }
+
+    /// A refused click of the loop, with the way of the app to the window over
+    /// the 3D window ([`ways_to_windows`]): the state for the page carries it.
+    #[test]
+    fn a_refused_click_reaches_the_window_over_the_map() {
+        let a = (128, 60);
+        let mut w = Window::with(&[(WARRIOR, a)]);
+        w.select(WARRIOR);
+        let (over, states) = mpsc::channel();
+        let (show_hint, _) =
+            ways_to_windows(move |state| over.send(state).expect("state"), |_| true);
+        test_show_hint(&mut w.world, show_hint);
+        let hex = (117, 69);
+        w.aim(hex);
+        w.gesture("click");
+        w.drain();
+        assert!(states.try_recv().is_err(), "the loop has not sent yet");
+        w.sent("");
+        let state = states.try_recv().expect("a state").expect("shown");
+        let name = city_name(&w, hex);
+        let want = Hint::city_hidden(&name);
+        assert_eq!(state["hint"]["key"], want.key);
+        assert_eq!(state["hint"]["args"], Value::Object(want.args));
+        assert_eq!(state["hint"]["ms"], want.ms);
     }
 
     /// Two clicks before the loop shows anything: the second message takes the
