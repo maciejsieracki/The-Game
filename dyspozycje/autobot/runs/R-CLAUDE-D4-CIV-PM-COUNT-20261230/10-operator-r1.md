@@ -36,7 +36,8 @@ Linie portu wg commita `bb78e4f36`.
 | brak pola | domyślna dla rozmiaru mapy | domyślna dla „Standardowy” | jak web |
 | `null`, `false`, `0`, `""` | domyślna dla rozmiaru mapy | błąd | jak web |
 | `"5"`, `" 4 "`, `"1e1"`, `"0x5"`, `"7.0"`, `true` | `Number()` | błąd | jak web |
-| `65536`, `70000`, `1e12`, `"Infinity"` | gra startuje (limit puli i mapy) | błąd | przycięte do 65535 |
+| `65536`, `70000`, `1e12` | gra startuje (limit puli i mapy) | błąd | przycięte do 65535 |
+| `"Infinity"`, `"+Infinity"`, `"1e400"`, `1e308` | gra startuje; cel wiosek nieskończony, więc `placeVillages` bierze ląd/140 (8 wiosek, `Malenki`, seed 1234) | błąd | **różne** (nieodwzorowane): przycięte do 65535, 85 wiosek |
 | `-1`, `"abc"`, `"0"`, `"-2"`, `" "` | `buildClusterStartPlan` rzuca, gra nie startuje | błąd | błąd (jak dotąd) |
 
 Domyślna liczba typów nie zależy od epoki startu: web woła `defaultCivTypesFromMapLabel` bez epoki (`main.ts:44429`). Port robi tak samo.
@@ -92,7 +93,7 @@ Mutacje (cofane z kopii pliku, po serii plik identyczny z poprawionym). Wykonane
 
 ## Uwagi
 
-1. Nie odwzorowane: ułamki (np. `2.5`), tablice i obiekty w `civTypesCount`. Web przy `2.5` startuje z mieszanym wynikiem (wioski jak dla 2, klastry jak dla 3), port zwraca błąd jak dotąd. Kreator wysyła wyłącznie liczby całkowite. Tablice w `cityStatesCount` i `rivals` były już wcześniej nieodwzorowane.
+1. Nie odwzorowane: wartości `civTypesCount` dające w webie nieskończony cel wiosek (`Infinity` także jako tekst i `"1e400"`, oraz skończone przepełniające iloczyn, np. `1e308`): port startuje z inną liczbą wiosek (tabela wyżej; kreator wysyła liczbę skończoną, `ui/newGameFlow.ts:2177`). Nie odwzorowane też ułamki (np. `2.5`), tablice i obiekty w `civTypesCount`. Web przy `2.5` startuje z mieszanym wynikiem (wioski jak dla 2, klastry jak dla 3), port zwraca błąd jak dotąd. Kreator wysyła wyłącznie liczby całkowite. Tablice w `cityStatesCount` i `rivals` były już wcześniej nieodwzorowane.
 2. Zapis bez pola `civTypesCount` dałby teraz w stanie `0` zamiast domyślnej „Standardowy”. Pole czyta przy odtwarzaniu tylko generator z markerem 2, a każdy zapis z serializacji `StartGameParams` je zawiera (brak `skip_serializing`).
 3. Poza zakresem, nie zmienione: komentarz w `playable_map_gen.rs:173` („web 0 … is not handled here”) i w `frontend-v2/src/main.ts:98-99` (domyślne `rivals` = 6, faktycznie 0) są nieaktualne.
 4. Obserwacja bez pomiaru skutku: przy `mapSize: ""` sesja przekazuje generatorowi pustą etykietę, web podstawia „Standardowy”. Liczby cywilizacji i miast-państw są zgodne. Kreator takiej wartości nie wysyła.

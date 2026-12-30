@@ -150,7 +150,11 @@ const gameCases = [
 
 // ---- run ------------------------------------------------------------------------------------------
 
-/** Value of the port's `u16` field for a web count: JS `Number()`, saturated at the field's maximum. */
+/**
+ * Value of the port's `u16` field for a web count: JS `Number()`, saturated at the field's maximum.
+ * A count that makes the web village target infinite is not modelled by the port (see
+ * `civ_types_count_or_zero`): the `civ-"Infinity"` case covers the counts only, not the villages.
+ */
 const portCount = (v) => Math.min(Number(v), 65535);
 
 const probe = web.newGame(wizard(), data);

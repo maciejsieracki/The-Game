@@ -276,9 +276,13 @@ where
 
 /// Web `params.civTypesCount || default` (main.ts:44429): a falsy value is missing and gives 0, resolved in
 /// `normalized`. A truthy value reaches the generator and the cluster plan without a clamp. Both read it as
-/// JS `Number(value)`; a count above `u16::MAX` is saturated (both consumers cap it far below that).
+/// JS `Number(value)`; a count above `u16::MAX` is saturated: the cluster plan caps it by the civ pool, and a
+/// large finite village target already takes every free site.
 /// With a value below 1 or `NaN` the web cluster plan throws and the game does not start: an error here.
 /// Fractions, arrays and objects are not modelled (the wizard never sends them): an error as well.
+/// Not modelled either (the wizard sends a finite count, newGameFlow.ts:2177): a count that makes the web
+/// village target infinite (`Infinity`, or a finite value such as 1e308 that overflows the product). Web
+/// `placeVillages` then falls back to land / 140; the port starts with the saturated count and more villages.
 fn civ_types_count_or_zero<'de, D>(deserializer: D) -> Result<u16, D::Error>
 where
     D: serde::Deserializer<'de>,
