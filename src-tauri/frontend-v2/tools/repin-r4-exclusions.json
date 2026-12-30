@@ -2631,9 +2631,9 @@
       "src": "gra/src/ui/entityCards/buildingAdapter.ts",
       "webSha256": "d6051da7288efbdd579d55794303ead094eb4642e296feff1ffa60e8f21ee964",
       "webBytes": 17532,
-      "portSha256": "12336ef352aba84c5076a3a82c9c64ade0c7f38d5b2dec4264970cdcef9e0fa0",
-      "portBytes": 18497,
-      "onlyPortCount": 83,
+      "portSha256": "2dc070e7920c28538dfb9dfde4e43054b46c20c8a707ec662890c286d82f12ad",
+      "portBytes": 18868,
+      "onlyPortCount": 91,
       "onlyPort": [
         [
           "+",
@@ -3049,16 +3049,56 @@
           "−",
           "    { label: 'Co turę', value: formatUpkeepValue(upkeepGold, upkeepResources) },",
           "wyrazenie_logiki_web"
+        ],
+        [
+          "+",
+          "/** Epoch without the label: the name (\"Stone\"), or for an epoch above the named range the number form \"Era 4\" (k07a form). */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "/** Header pill: \"Era: Stone\" for a named epoch; the number form \"Era 4\" already carries its label, so it is not prefixed again. */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "function epochChipLabel(n: number): string {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  return EPOCH_LABEL[n] ? `Epoka ${epochLabelNum(n)}` : epochLabelNum(n);",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "    epochChipLabel(building.epokaWejscia),",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "    `Epoka ${epochLabelNum(building.epokaWejscia)}`,",
+          "kod_portu_lokalny"
         ]
       ],
       "reason": {
         "tekst": "Port DOM z kopii weba (repin-ui2 overlayPortsUI2D, pin 86d510c6): reguły karty budynku z BuildingCardRulesDto i StaticCatalogDto (P5.4, P5-0 §6.11).",
         "klasy": {
-          "komentarze": 7,
+          "komentarze": 9,
           "importy": 18,
-          "struktura_nawiasy": 2,
+          "struktura_nawiasy": 4,
           "typy": 6,
-          "kod_portu_lokalny": 19,
+          "kod_portu_lokalny": 23,
           "katalog_staticCatalog": 1,
           "zapytanie_silnika": 1,
           "odczyt_pola_dto": 10,
