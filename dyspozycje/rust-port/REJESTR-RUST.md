@@ -4261,3 +4261,4 @@ Konsekwencje dla kolejki:
 - **D4-28 scalane przed poprawką progu D4-30** (first_city.rs:198 próg 5 → 3 jak web cities.ts:1119); po D4-30 przemiar tabeli limitów razem z poz. 37 LIMITY-PANGEA-ZIEMIA.
 - **Przerwa 2026-12-25 08:22 → 12-30 06:00 UTC:** tygodniowy limit użycia (429); działy wznowione bez utraty pracy.
 - **D5-92 runda 6 (decyzja właściciela 2026-12-30, ABC „Runda 6 D5-92”):** jednorazowy wyjątek od limitu 5 rund; zakres tylko wpis „Latwy”→„Łatwy” w `tools/dom-harness/expected-newgame-diffs.json` i bramki.
+- **Modele (polecenie właściciela 2026-12-30):** czaty D1–D6 pracują na Sonnecie, subagenci i etapy Workflow na Haiku (effort high), także 3D. Zastępuje regułę „3D = OPUS/low”.
