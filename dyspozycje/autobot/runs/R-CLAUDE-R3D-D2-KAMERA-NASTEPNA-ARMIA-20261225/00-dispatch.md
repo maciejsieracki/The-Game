@@ -76,3 +76,9 @@ Zadanie: scal (git merge --no-ff, bez przebazowania) lokalny origin/rust-port-wi
 Sprawdź kolejność zdarzeń w pętli: stan gry, dojście jednostki, panele bitwy; bitwa otwarta w trakcie marszu nadal nie wysyła dojścia, a minimapa bitwy dostaje stan jak przed scaleniem. Brakujący test dopisz.
 Znane czerwone na wip, niezależne od tematu: bridge_contract (6 komend save_slots z D3-42, poprawia D3). Nie naprawiaj; potwierdź, że to jedyna przyczyna.
 Kryterium: kryteria rund 1 i 2 i testy wszystkich stron zielone na scalonym drzewie, żaden test nie usunięty ani nie osłabiony, git merge-tree z wip bez konfliktu, komplet bramek (RUSTUP_TOOLCHAIN=1.100.1), KOD-EN kod 0. Istniejących commitów nie przepisuj. Stopka jak w poleceniu roli, bez nazwy modelu.
+
+## DOPISEK, RUNDA 4/5 (2026-12-30): wpis next-army.json w rejestrze danych testów
+Final Control rundy 3: PASS. Na scaleniu z wip 975ac6912f jedyna czerwona bramka: testdata-gen-testy (nowa z D5-82, node --test tools/testdata-gen.test.mjs w src-tauri/frontend-v2). Rejestr src-tauri/frontend-v2/tools/testdata-gen.registry.json nie zna src-tauri/src/gpu3d/testdata/next-army.json.
+Zadanie: scal (git merge --no-ff, bez przebazowania) lokalny origin/rust-port-wip/civ3-claude-20261220 (scala się bez konfliktu) i dopisz next-army.json w sekcji manual, z prawdziwym powodem po angielsku: kto plik odtwarza (gpu3d/arrival.rs) i kto czyta (main.nextArmy.test.mjs). Jeśli plik ma jednak generator lub zapis z testu, opisz go zgodnie ze stanem faktycznym. Testu rejestru nie zmieniaj.
+Allowlista tej rundy: ten rejestr oraz runs tematu. Kodu gry nie zmieniaj.
+Kryterium: testdata-gen-testy zielone z wpisem i czerwone bez niego; komplet node tools/bramki-przed-push.mjs kod 0; gpu3d --lib, front, clippy zielone na scalonym drzewie; KOD-EN kod 0; żaden test nie usunięty ani nie osłabiony. Istniejących commitów nie przepisuj. Stopka jak w poleceniu roli, bez nazwy modelu.
