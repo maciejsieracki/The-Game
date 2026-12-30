@@ -62,3 +62,5 @@ Zakres wyłącznie:
 - dopisać do src-tauri/frontend-v2/tools/dom-harness/expected-newgame-diffs.json zamierzoną różnicę „Latwy” (web) → „Łatwy” (port), z polami jak w innych wpisach pliku;
 - uruchomić harness:newgame i powtórzyć bramki frontendu.
 Kod gry i teksty bez zmian. Zakres diffu rundy licz od scalenia z wip 3f310b473. Czerwony przebieg: 52713346354 (k4-siatka-dodatkowe, odcisk d376d23c8211b307).
+
+Model rundy 6 (zmiana zasady na wip 93e2e7736, przekazana przez orkiestratora): sonnet, effort medium, zamiast haiku.
