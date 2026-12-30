@@ -736,7 +736,7 @@ async function boot(): Promise<void> {
               throw new LocalizedError('The engine response has no session generation.', 'error-no-generation');
             }
             const sessionGeneration = response.sessionGeneration;
-            // Argument format 2 = prośba o kompaktowe DTO (R-CLAUDE-RENDER-PAYLOAD), odpowiedź ma układ `WIRE_FORMAT` (4); dekoder przywraca pełne typy, a pełne DTO przechodzi bez zmian.
+            // Argument format 2 = a request for the compact DTO (R-CLAUDE-RENDER-PAYLOAD), the answer has the `WIRE_FORMAT` (4) layout; the decoder restores the full types, and a full DTO passes through unchanged.
             const rendered = decodeRenderSession(await tauriTransport.invoke<unknown>('render_session', {
               sessionGeneration,
               format: 2,

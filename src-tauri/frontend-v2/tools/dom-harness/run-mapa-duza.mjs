@@ -7,9 +7,9 @@
  *   - liczba `<path data-terrain>` == liczba typów terenu obecnych w danych (jedna ścieżka na teren),
  *   - suma `data-tiles` == szerokość × wysokość, brak `<polygon>`,
  *   - brak błędów konsoli i wyjątków strony.
- * Dodatkowo (R-CLAUDE-RENDER-PAYLOAD-B-20261220): ta sama mapa jako pełne DTO `render_session` i jako kompaktowa odpowiedź w układzie `format: 4`
- * (koder JS tylko w harnessie, wg schematu z src-tauri/src/render_payload.rs, `WIRE_FORMAT`) — ROZMIAR JSON obu odpowiedzi (kompakt ≤ 500 kB)
- * oraz czas i poprawność `decodeRenderSession` (głęboka równość z pełnym DTO) w tej samej przeglądarce.
+ * In addition (R-CLAUDE-RENDER-PAYLOAD-B-20261220): the same map as the full `render_session` DTO and as the compact answer in the `format: 4` layout
+ * (the JS encoder is only in the harness, per the schema in src-tauri/src/render_payload.rs, `WIRE_FORMAT`): JSON SIZE of both answers (compact <= 500 kB)
+ * and the time and correctness of `decodeRenderSession` (deep equality with the full DTO) in the same browser.
  * Czas renderu (projekcja + budowa SVG + layout/malowanie) jest tylko ZAPISYWANY (próg informacyjny, nie bramka).
  * Opcje: `--mutate` (wstrzykuje drugą ścieżkę na teren — oczekiwane rc=1), `--chromium <ścieżka>`, `--playwright <katalog>`.
  * EXIT: 0 = OK; 1 = asercja nie przeszła; 2 = błąd harnessu (brak Chromium/Playwright/esbuild).
@@ -151,8 +151,8 @@ try {
       [`suma data-tiles (${res.tileSum}) == ${WIDTH * HEIGHT}`, res.tileSum === WIDTH * HEIGHT],
       [`brak <polygon> (${res.polygons})`, res.polygons === 0],
       [`data-tile-count == ${WIDTH * HEIGHT}`, res.tileCountAttr === String(WIDTH * HEIGHT)],
-      [`odpowiedź kompaktowa format 4 (${compactBytes} B) <= 500 kB (pełna: ${fullBytes} B)`, compactBytes <= 500_000],
-      ['decodeRenderSession(format 4) == pełne DTO (głęboka równość)', res.decodeEqualsFull === true],
+      [`compact answer format 4 (${compactBytes} B) <= 500 kB (full: ${fullBytes} B)`, compactBytes <= 500_000],
+      ['decodeRenderSession(format 4) == full DTO (deep equality)', res.decodeEqualsFull === true],
       [`klik w środek ${res.clickSampleCount} kafli (brzegi + próbka) -> hexSelected = ten sam heks (niezgodności: ${res.clickMismatches})`, res.clickMismatches === 0 && res.clickSampleCount >= 500],
       ['klik poza mapą nie emituje hexSelected', res.outsideEvents === 0],
       [`jeden obrys zaznaczenia (${res.outlineCount}), liczba <path data-terrain> bez zmian (${res.pathsAfter})`, res.outlineCount === 1 && res.pathsAfter === expectedTerrains],

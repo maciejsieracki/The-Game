@@ -17,11 +17,11 @@
 //!   `getCivDisplayName` (`:2996`), `getCityGrowth` (`:3003`);
 //! * emblemat wlasciciela (`ringHex`, `isBarbarian`) = `setOwnerEmblemResolver` (`main.ts:10373-10384`).
 //!
-//! Wejscia podawane jawnie przez wolajacego w [`CityViewInputs`]: kolejka produkcji miasta, stan porzadku
-//! (bunt), oblezenie, wzrost na zywo (`cityGrowthLive`), flaga `startCityState`, zbiory miast-panstw, widocznosc
-//! heksow gracza (mgla) i koszt surowcowy pozycji kolejki. Ktorych z nich ramka nie bierze ze stanu, mowi
-//! `render_frame::RENDER_FRAME_STATE_DEFAULTS`. Brak wpisu miasta w [`CityViewInputs::cities`] = blad
-//! [`CityViewError::MissingCityFacts`].
+//! Inputs the caller passes explicitly in [`CityViewInputs`]: the production queue of the city, the order state
+//! (revolt), the siege, the live growth (`cityGrowthLive`), the `startCityState` flag, the city-state sets, the
+//! visibility of the player's hexes (fog) and the resource cost of the queue item. Which of them the frame does not
+//! take from the state is said by `render_frame::RENDER_FRAME_STATE_DEFAULTS`. A city with no entry in
+//! [`CityViewInputs::cities`] is the error [`CityViewError::MissingCityFacts`].
 //!
 //! Funkcje silnika uzyte jako zrodla (kontrakt §8 1E): `format_city_map_label` (`state.rs:1306`),
 //! `front_item` (`production_queue.rs:28`), `can_afford_building_stock` (`building_costs.rs:582`),
@@ -75,7 +75,7 @@ pub struct CityGrowthLive {
     pub nakarmione: bool,
 }
 
-/// Fakty jednego miasta spoza `PlayableCity` (web: mapy stanu w `main.ts`).
+/// Facts of one city that are outside `PlayableCity` (web: the state maps in `main.ts`).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct CityViewCityFacts {
     /// `cityProd.get(cityId) ?? null` (`main.ts:3451`); `None` = brak kolejki.

@@ -7,10 +7,11 @@
 //! * garnizon: `order_effects_lane::count_law_garrison_on_city_hex` (web `unitsOnCityHexForLaw`, `armyMerge.ts:1207`);
 //! * populacja, nazwa, heks, właściciel: pola `PlayableCity`.
 //!
-//! Czego tu NIE ma, wymienia [`CityPanelDto::gaps`]: plony i bilans żywności (`computeView`, `cityPanel.ts:1283`),
-//! wzrost ludności, kolejka produkcji (stan niesie, podłączenie: D3-31), kultura, religia i budowa
-//! budynków (kolejka budowy). Te dane nie są wyliczane ani zerowane. Lista `built_building_ids` jest,
-//! ale podaje tylko zbudowane budynki (`stores.buildings_by_city`); luka [`GAP_BUDYNKI_BUDOWA`] dotyczy samej budowy.
+//! What is NOT here is listed in [`CityPanelDto::gaps`]: yields and the food balance (`computeView`, `cityPanel.ts:1283`),
+//! population growth, the production queue (the state carries it, wiring: D3-31), culture, religion and the
+//! construction of buildings (the build queue). These data are neither computed nor zeroed. The list `built_building_ids`
+//! exists, but it gives only finished buildings (`stores.buildings_by_city`); the gap [`GAP_BUDYNKI_BUDOWA`] is about
+//! the construction itself.
 //!
 //! Kto może zobaczyć panel, decyduje most (`bridge::city_panel_for_seat`): tylko miasto aktywnego fotela.
 
