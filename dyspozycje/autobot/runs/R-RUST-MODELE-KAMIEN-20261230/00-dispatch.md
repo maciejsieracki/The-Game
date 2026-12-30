@@ -17,3 +17,14 @@ obok siebie dla każdej jednostki; raport AutoBot ze statusem.
 
 Model: Sonnet 5.6, effort HIGH (wszystkie role), bardzo szczegółowe opisy i zrzuty referencyjne. Praca w częściach
 A (bazowe: wojownik, łucznik, oszczepnik, zwiadowca) i B (reszta).
+
+## Uzupełnienie D1 (2026-12-30, zgoda orkiestratora)
+RUNDA: 1/10. Allowlista dodatkowo: .github/scripts/web-pins.tsv (wyłącznie wiersz pinu a3e12ef35), .github/workflows/rust-renderer.yml (tylko to, czego wymagają sceny i pin), dyspozycje/autobot/runs/R-RUST-MODELE-KAMIEN-20261230/.
+IZOLACJA: worktree tematu, gałąź claude-wip/d1-modele-kamien, baza 68d4d78ca921455de2336afb5902b250852baab0 (D1-54 scalone z wip, 71 scen). Przed pracą git log -1 i git status --short; rozbieżność = BLOCK. Mutacje cofaj przez kopię pliku.
+D1-54 (baza) pilnuje wszystkich jednostek względem pinu 07d2fbd72: tests/unit_catalog.rs, fixtures/unit_catalog (gen.ts, build.mjs, README) i sceny unit_set_*. Dla jednostek zmienionych w a3e12ef35 przestaw dane i sceny na a3e12ef35; pozostałe jednostki zostają na 07d2fbd72 i bez zmian bajtowych. Żadna jednostka nie może wypaść z kontroli.
+NAJPIERW: (a) tabela 11 jednostek (rejestr F1041 i git show a3e12ef35): funkcja weba z plik:linia, kto ją woła, odpowiednik w porcie; (b) przeczytaj opisy-jednostek.md i obejrzyj zrzuty z katalogu R-WEB-GRAFIKA-KAMIEN na a3e12ef35, a potem porównuj własne zrzuty web/Rust z bliska (model powiększony) dla każdej jednostki.
+Kryterium dowodowe: test danych (geometria, macierze, materiały, kolory gracza) równy webowi z a3e12ef35 bez ręcznie przepisanych liczb; negatyw „stary model zamiast nowego” czerwony dla każdej jednostki. Zrzuty web/Rust obok siebie zapisz w dyspozycje/autobot/runs/R-RUST-MODELE-KAMIEN-20261230/zrzuty/.
+Liczba elementów modelu nie może być uproszczona: 1:1 oznacza każdą część.
+Bramki: cargo test bez cech i z gpu (--test-threads=1), cargo +1.100.1 clippy -D warnings (oba) i fmt --check, run.sh all medium i high, cargo +1.88 check, po zmianie src także src-tauri --features gpu3d i rust-port/client, node tools/check-web-compare-high.mjs, node tools/bramki-przed-push.mjs, git diff --check.
+Reguła KOD-EN: komentarze i nazwy testów po angielsku. Bez push, merge, PR i deployu; gra/ tylko do odczytu; progi bez zmian.
+Pliki robocze: /tmp/claude-0/s/218333677448/scratchpad/tmp-kamien, CARGO_PROFILE_DEV_DEBUG=0 i CARGO_PROFILE_TEST_DEBUG=0, duże katalogi usuń po użyciu (4 rdzenie dzielone).
