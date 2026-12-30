@@ -53,6 +53,9 @@ const MUTS = [
   ['N2 wiersz poza siatką', NG, 'ng', "    'auto_build_enabled',\n  ]);", '  ]);'],
   ['N3 glif ustawienia', NG, 'ng', "auto_build_enabled: 'Au',", "auto_build_enabled: 'Ab',"],
   ['N4 brak parametru', NG, 'ng', "    autoBuildEnabled: settingValue('auto_build_enabled') === 'Włączona',\n", ''],
+  // Civ-types limit constant (fallback used when the roster data is empty). Detected by scene ng-pusta-lista-start.
+  // The number N4 is also used in mutate-newgame.mjs for another mutant; this N5 belongs to this harness.
+  ['N5 civ-types limit constant (fallback) changed', NG, 'ng', 'const MAX_TYPY_CYWILIZACJI_MENU = staticCatalog().constants.maxTypyCywilizacjiMenu;', 'const MAX_TYPY_CYWILIZACJI_MENU = 2;'],
   ['E1 „Spichlerze II” w liczniku', ED, 'edt', 'Aktywne Spichlerze Królewskie płacące Sól', 'Aktywne Spichlerze II płacące Sól'],
   ['E2 „Spichlerza II” w opisie', ED, 'edt', 'jednego Spichlerza Królewskiego z dostępem', 'jednego Spichlerza II z dostępem'],
   ['E3 źródło „Spichlerz II”', ED, 'edt', "zrodlo: 'Spichlerz Królewski · Sól',", "zrodlo: 'Spichlerz II · Sól',"],
