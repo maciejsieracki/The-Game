@@ -25,15 +25,22 @@
 //! the number of the battle, which the owner of the window may refuse
 //! ([`PanelWindow::new`]).
 //!
+//! The numbers of damage are drawn by the page between its answers and are in
+//! no rectangle: they never take the mouse. The signs of the pause and the card
+//! of a unit are rectangles without input.
+//!
 //! # Platforms
 //!
 //! - X11 with a compositor: input shape of the window.
 //! - X11 without one: a transparent window is black there, so the window is
-//!   also cut to its panels ([`Shape::outline`]).
+//!   also cut to its panels ([`Shape::outline`]); the numbers of damage
+//!   outside them are not seen.
 //! - Wayland: a program cannot place its windows; no panels, one line in the
 //!   log, the battle runs as before.
-//! - Windows: owned window; `SetWindowRgn` as soon as a panel takes the mouse,
-//!   before that the whole window lets it through. Compiled, not measured.
+//! - Windows: owned window, never cut: a region would hide the numbers, the card
+//!   and the signs outside the panels, or give them the mouse. The whole window
+//!   lets the mouse through, except while the cursor is over a panel that takes
+//!   it ([`takes_mouse`]). Not measured.
 //!
 //! This file knows nothing of the game or of the other modules, so the trial
 //! program of the topic runs the same code.
@@ -521,6 +528,8 @@ fn create<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
     });
     #[cfg(target_os = "linux")]
     watch(app, &owner)?;
+    #[cfg(windows)]
+    watch_cursor(app, &window)?;
     Ok(())
 }
 
@@ -643,40 +652,97 @@ fn apply_shape<R: Runtime>(window: &WebviewWindow<R>, rects: &[PanelRect]) -> Re
     Ok(())
 }
 
-/// A region cuts the picture too, also the shadows of the panels, so it is set
-/// only when a panel takes the mouse; then the other panels take it as well.
+/// The mouse is given and taken by [`watch_cursor`]; until it has seen the
+/// cursor over a panel, the window lets the mouse through.
 #[cfg(windows)]
-fn apply_shape<R: Runtime>(window: &WebviewWindow<R>, rects: &[PanelRect]) -> Result<(), String> {
-    use windows::Win32::Graphics::Gdi::{
-        CombineRgn, CreateRectRgn, DeleteObject, SetWindowRgn, HRGN, RGN_OR,
-    };
-    let scale = window.scale_factor().map_err(|e| e.to_string())?;
-    let hwnd = window.hwnd().map_err(|e| e.to_string())?;
-    let through = shape(rects, scale, true).input.is_empty();
-    window
-        .set_ignore_cursor_events(through)
-        .map_err(|e| e.to_string())?;
-    let cuts = shape(rects, scale, false).outline.unwrap_or_default();
-    // SAFETY: plain GDI calls on a live window of this process. A region given
-    // to `SetWindowRgn` belongs to the system unless the call fails.
-    unsafe {
-        let region: Option<HRGN> = (!through).then(|| {
-            let all = CreateRectRgn(0, 0, 0, 0);
-            for [x, y, w, h] in cuts {
-                let one = CreateRectRgn(x, y, x + w, y + h);
-                let _ = CombineRgn(Some(all), Some(all), Some(one), RGN_OR);
-                let _ = DeleteObject(one.into());
-            }
-            all
-        });
-        if SetWindowRgn(hwnd, region, true) == 0 {
-            if let Some(region) = region {
-                let _ = DeleteObject(region.into());
-            }
-            return Err("SetWindowRgn".to_owned());
-        }
+fn apply_shape<R: Runtime>(window: &WebviewWindow<R>, _: &[PanelRect]) -> Result<(), String> {
+    if window.is_visible().unwrap_or(false) {
+        return Ok(());
     }
-    Ok(())
+    window
+        .set_ignore_cursor_events(true)
+        .map_err(|e| e.to_string())
+}
+
+/// Whether a window that is given the mouse as a whole has it now: over a panel
+/// that takes it (`input`, window pixels). With a button held nothing changes,
+/// so a drag ends where it began, on the panel or on the field.
+#[must_use]
+pub fn takes_mouse(now: bool, held: bool, cursor: (f64, f64), input: &[Cut]) -> bool {
+    if held {
+        return now;
+    }
+    let inside = |at: f64, from: i32, size: i32| {
+        at >= f64::from(from) && at < f64::from(from) + f64::from(size)
+    };
+    input
+        .iter()
+        .any(|&[x, y, w, h]| inside(cursor.0, x, w) && inside(cursor.1, y, h))
+}
+
+// The questions of `watch_cursor`, straight to the system: through Tauri each one
+// would wait for the main thread.
+#[cfg(windows)]
+#[allow(non_snake_case)]
+#[link(name = "user32")]
+extern "system" {
+    fn GetAsyncKeyState(key: i32) -> i16;
+    fn GetCursorPos(point: *mut windows::Win32::Foundation::POINT) -> i32;
+    fn ScreenToClient(window: isize, point: *mut windows::Win32::Foundation::POINT) -> i32;
+    fn GetDpiForWindow(window: isize) -> u32;
+}
+
+/// Gives the mouse to the window while the cursor is over a panel that takes it.
+/// A window that lets the mouse through hears nothing of it, so the cursor is
+/// asked for; the thread ends with the window.
+#[cfg(windows)]
+fn watch_cursor<R: Runtime>(app: &AppHandle<R>, window: &WebviewWindow<R>) -> Result<(), String> {
+    let hwnd = window.hwnd().map_err(|e| e.to_string())?.0 as isize;
+    let app = app.clone();
+    let mut now = false;
+    let watch = move || loop {
+        std::thread::sleep(std::time::Duration::from_millis(8));
+        let Some(panels) = desk(&app) else {
+            return;
+        };
+        let (drawn, rects) = {
+            let desk = panels.lock();
+            (desk.drawn, desk.rects.clone())
+        };
+        if !drawn {
+            // Hidden; the next `show` starts with a window that has no mouse.
+            now = false;
+            continue;
+        }
+        let mut at = windows::Win32::Foundation::POINT::default();
+        // SAFETY: plain questions about the cursor and a window; a window that is
+        // gone answers 0.
+        let (known, dpi, held) = unsafe {
+            let known = GetCursorPos(&mut at) != 0 && ScreenToClient(hwnd, &mut at) != 0;
+            // The left, the right and the middle button.
+            let held = [1, 2, 4].into_iter().any(|key| GetAsyncKeyState(key) < 0);
+            (known, GetDpiForWindow(hwnd), held)
+        };
+        if dpi == 0 {
+            return;
+        }
+        if !known {
+            continue;
+        }
+        let input = shape(&rects, f64::from(dpi) / 96.0, true).input;
+        let takes = takes_mouse(now, held, (f64::from(at.x), f64::from(at.y)), &input);
+        if takes == now {
+            continue;
+        }
+        let Some(window) = app.get_webview_window(LABEL) else {
+            return;
+        };
+        if window.set_ignore_cursor_events(!takes).is_ok() {
+            now = takes;
+        }
+    };
+    let thread = std::thread::Builder::new().name("civ-battle-cursor".into());
+    thread.spawn(watch).map(drop).map_err(|e| e.to_string())
 }
 
 /// Elsewhere there is no input shape: the window lets the whole mouse through.
@@ -819,6 +885,23 @@ mod tests {
         let dpi = shape(&rects[..1], 1.5, false);
         assert_eq!(dpi.input, Vec::<Cut>::new());
         assert_eq!(dpi.outline, Some(vec![[24, 171, 354, 256]]));
+    }
+
+    #[test]
+    fn a_window_without_a_shape_has_the_mouse_only_over_its_panels() {
+        let map = shape(&[panel(748.0, 502.0, 236.0, 162.0, true)], 1.5, true).input;
+        assert_eq!(map, [[1122, 753, 354, 243]]);
+        let (on, off) = ((1122.0, 753.0), (1121.9, 800.0));
+        assert!(takes_mouse(false, false, on, &map));
+        assert!(!takes_mouse(true, false, off, &map));
+        assert!(!takes_mouse(true, false, (1476.0, 800.0), &map), "the edge");
+        assert!(
+            takes_mouse(true, true, off, &map),
+            "a drag leaves the panel"
+        );
+        assert!(!takes_mouse(false, true, on, &map), "a drag of the field");
+        let quiet = shape(&[panel(0.0, 0.0, 900.0, 900.0, false)], 1.0, true).input;
+        assert!(!takes_mouse(false, false, (5.0, 5.0), &quiet), "a card");
     }
 
     #[test]

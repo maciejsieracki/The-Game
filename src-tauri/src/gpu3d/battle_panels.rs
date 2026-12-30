@@ -21,6 +21,11 @@
 //! changes. What the player does there comes through [`PanelInbox`] and goes to
 //! the pause, the speed and the camera of the keys and the mouse
 //! ([`super::siege_lead`]).
+//!
+//! The numbers of damage and the card of the unit under the cursor come from
+//! [`super::battle_layer`]. The two signs of the pause (`_togglePause`,
+//! `:10922`) follow [`Tempo::paused`], so they need nothing more than the text
+//! that stands before the second one in the top bar ([`Panels::turn`]).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -36,6 +41,7 @@ use serde::Serialize;
 use serde_json::{json, Value};
 
 use super::battle::ActiveBattle;
+use super::battle_layer::{Card, Labels, Layer};
 use super::panel_window::PanelInput;
 use super::siege_end::setup_unit;
 
@@ -199,6 +205,14 @@ pub struct Panels {
     pub field: Field,
     pub units: Vec<MapUnit>,
     pub viewport: Viewport,
+    /// `roundNo` (`_topTurnLbl`, `:10140`).
+    pub turn: i64,
+    pub labels: Labels,
+    /// Camera of the labels ([`Layer::camera`]).
+    pub camera: Option<[f64; 16]>,
+    pub card: Option<Card>,
+    /// The cursor the card hangs on.
+    pub cursor: Option<(f64, f64)>,
 }
 
 /// The panels as the page gets them ([`super::panel_window::State::panels`]).
@@ -268,6 +282,8 @@ pub struct BattlePanels {
     fight: bool,
     siege: Option<Siege>,
     hud: Option<SiegeHud>,
+    turn: i64,
+    layer: Layer,
     /// The tiles last read and the text made of them.
     field: Option<(Vec<u8>, Field)>,
     now: Option<Panels>,
@@ -320,6 +336,12 @@ impl BattlePanels {
                 self.siege = Some(siege);
             }
         }
+        self.layer.note(battle);
+        for action in &battle.actions {
+            if let BattleActionKindDto::Turn { round_no } = action.action {
+                self.turn = round_no;
+            }
+        }
         if let Some(siege) = &mut self.siege {
             for action in &battle.actions {
                 if siege.act(&action.action) {
@@ -338,7 +360,16 @@ impl BattlePanels {
         self.siege = None;
         self.hud = None;
         self.now = None;
+        self.turn = 0;
+        self.layer = Layer::default();
         self.inbox.open(None);
+    }
+
+    /// The cursor since the last frame ([`Layer::follow_cursor`]).
+    pub fn follow_cursor(&mut self, battle: Option<&ActiveBattle>) {
+        if let Some(battle) = battle.filter(|_| self.fight) {
+            self.layer.follow_cursor(battle);
+        }
     }
 
     /// The battle as this frame shows it on `canvas`, after its camera has
@@ -363,6 +394,8 @@ impl BattlePanels {
                 new
             }
         };
+        self.layer.look(battle, canvas);
+        let card = self.layer.card();
         self.now = Some(Panels {
             siege: self.hud.clone(),
             battle: battle.id,
@@ -375,6 +408,11 @@ impl BattlePanels {
             field,
             units: units.collect(),
             viewport: viewport(battle, canvas),
+            turn: self.turn,
+            labels: self.layer.labels().clone(),
+            camera: self.layer.camera(battle),
+            card: card.map(|(card, _)| card.clone()),
+            cursor: card.map(|(_, at)| at),
         });
     }
 

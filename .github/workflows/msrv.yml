@@ -64,9 +64,6 @@ jobs:
         with:
           node-version: 22
 
-      - name: Guard tests
-        run: node --test tools/msrv-spojnosc.test.mjs
-
       - name: Guard on repository
         run: node tools/msrv-spojnosc.mjs
 

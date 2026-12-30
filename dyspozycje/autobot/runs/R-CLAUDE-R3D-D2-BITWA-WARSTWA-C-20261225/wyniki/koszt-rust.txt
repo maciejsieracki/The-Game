@@ -1,0 +1,16 @@
+Koszt w jednej klatce okna 3D: perf_battle_layer (--ignored), prawdziwy szturm, obraz 480 x 300.
+== bez optymalizacji (test na koncowym kodzie, 2026-12-30)
+0 x V: 16934 frames, 5056 with labels, 3 at once; label messages 94, 23422 B
+labels and camera: median 0.3 us, p99 1.4 us (n=16933)
+unit under the cursor: median 8120.2 us, p99 8526.5 us (n=846)
+5 x V: 1326 frames, 825 with labels, 13 at once; label messages 70, 60540 B
+labels and camera: median 1.6 us, p99 4.6 us (n=1325)
+unit under the cursor: median 8164.8 us, p99 8874.4 us (n=66)
+9 x V: 1351 frames, 852 with labels, 10 at once; label messages 72, 60819 B
+labels and camera: median 1.7 us, p99 4.2 us (n=1350)
+unit under the cursor: median 8379.9 us, p99 9138.7 us (n=67)
+== opt-level 3 (2026-12-25, wczesniejsza wersja pomiaru, tylko predkosc poczatkowa)
+0 x V: 16935 frames, 5056 with labels, 3 at once; label messages 95, 23447 B
+labels and camera: median 0.1 us, p99 0.4 us (n=16934)
+unit under the cursor: median 1709.5 us, p99 2168.2 us (n=846)
+maszyna:  Intel(R) Xeon(R) Processor @ 2.30GHz, 4 rdzenie, kontener bez karty graficznej
