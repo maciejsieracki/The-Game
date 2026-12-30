@@ -92,7 +92,9 @@ use crate::domain::turn_economy_advance::{
     advance_city_economy_resources_with_map, advance_city_economy_upkeep_health, owner_era_for,
     AdvanceCityEconomyInput, AdvanceResourceOutcome, UpkeepHealthInput, UpkeepHealthOutcome,
 };
-use crate::domain::turn_economy_inputs_podzial::seed_city_owner_defaults_podzial;
+use crate::domain::turn_economy_inputs_podzial::{
+    ai_seed_podzial_handlu, fresh_owner_default_podzial_handlu,
+};
 use crate::domain::turn_economy_inputs_wonders::{
     build_wonder_city_yields_by_owner_map, PlacedWonderRef,
 };
@@ -1201,7 +1203,7 @@ fn session_trade_route_cash() -> (f64, f64) {
 /// Science per turn of every city of `owner`, keyed by city id (web `tick.nauka` of each of its cities).
 ///
 /// Inputs the session state does not have are the web values of a new session: empire default Handel split
-/// (player 20 Nauka, AI 60 Nauka, `main.ts:6212-6236`), no order multipliers (first turn of an order), no manual
+/// (player `freshOwnerDefaultPodzialHandlu`, AI `aiSeedPodzialHandlu`, `main.ts:6212-6236`), no order multipliers (first turn of an order), no manual
 /// Work tax, no trade routes, no administrator, no access to Gold.
 #[must_use]
 pub fn city_science_by_city(state: &PlayableState, owner: PlayerId) -> BTreeMap<u64, f64> {
@@ -1260,7 +1262,11 @@ pub fn city_science_by_city(state: &PlayableState, owner: PlayerId) -> BTreeMap<
     let waluta_odkryta = owner_tech.contains("Waluta") || owner_tech.contains("waluta");
     let owner_civ = state_owner_civ(state, owner);
     let is_human = state.players.iter().any(|p| p.id == owner && p.is_human);
-    let (mut handlu, mut pracy) = (BTreeMap::new(), BTreeMap::new());
+    let owner_split = if is_human {
+        fresh_owner_default_podzial_handlu()
+    } else {
+        ai_seed_podzial_handlu()
+    };
     let placed: Vec<PlacedWonderRef> = state
         .placed_world_wonders
         .iter()
@@ -1290,7 +1296,6 @@ pub fn city_science_by_city(state: &PlayableState, owner: PlayerId) -> BTreeMap<
         }
         let is_capital = !capital_seen;
         capital_seen = true;
-        seed_city_owner_defaults_podzial(city, &|_| is_human, &mut handlu, &mut pracy);
         let worked = city_worked_hexes(
             city,
             &terrain,
@@ -1336,7 +1341,7 @@ pub fn city_science_by_city(state: &PlayableState, owner: PlayerId) -> BTreeMap<
                 population: city.population,
                 podzial_handlu: resolve_city_podzial_handlu(
                     city,
-                    handlu.get(&owner_id),
+                    Some(&owner_split),
                     &handel_fallback,
                 ),
                 strata_fraction,

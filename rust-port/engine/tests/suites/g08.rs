@@ -63,6 +63,8 @@ mod p6_power_sources;
 mod p6_produkcja_kolejka;
 #[path = "../p6_produkcja_kolejka_vectors.rs"]
 mod p6_produkcja_kolejka_vectors;
+#[path = "../p6_produkcja_nauka.rs"]
+mod p6_produkcja_nauka;
 #[path = "../p6_r7k7b_zloze_sync.rs"]
 mod p6_r7k7b_zloze_sync;
 #[path = "../p6_r7k7c.rs"]
@@ -105,5 +107,3 @@ mod p6_repin_b2_production;
 mod p6_repin_b3_route;
 #[path = "../p6_repin_b3_wealth.rs"]
 mod p6_repin_b3_wealth;
-#[path = "../p6_repin_b_ration_era.rs"]
-mod p6_repin_b_ration_era;
