@@ -43,7 +43,22 @@
 //!      register D6-50;
 //!    - `defLossesThisTurn`: `game/post-battle-map.ts:316` and `game/post-battle-map.ts:453`;
 //!    - veteran promotion `registerVeteranProgressAfterBattle`: `game/post-battle-map.ts:411`, called at `:441`;
-//!      register D6-56.
+//!      register D6-56;
+//!    - fort capture by occupation: `sweepFortCaptures()` at `main.ts:34615` (function `main.ts:16114`, logic
+//!      `game/fort-territory.ts:331-349` `applyFortCaptureByOccupation`): a military unit of an enemy at war standing on
+//!      a fort or outpost hex takes it, checked over all units after the battle. The port has `fort_territory::apply_fort_capture_by_occupation`
+//!      (`fort_territory.rs:134`), but the battle path does not call it. Outside this position (no register number here);
+//!    - barbarian camp destroyed by a winning attacker entering the battle hex: `checkBarbCampDestroyedAt(battleQ, battleR)`
+//!      at `main.ts:34612` (function `main.ts:32013`). The port has `barbarians::destroy_camp_at` (`barbarians.rs:601`),
+//!      not called on the battle path; the barbarian owner is outside [`PlayableState`] (item 9);
+//!    - `validateActiveSieges()` after the battle at `main.ts:34744` (function `main.ts:18019`): the battle path does not
+//!      call any port validation of sieges (`validate_storm_siege`, `siege_battle_apply.rs:2031`, is used by the storm;
+//!      `validate_active_sieges`, `ai_auto_siege.rs:155`, by the AI turn `ai_turn_exec.rs:748`). After a battle that
+//!      killed the besiegers, `PlayableState::oblegane` keeps the city until the AI turn; the web clears it at once;
+//!    - city militia: `applyMilitiaDestroyedCooldown` at `main.ts:34569-34578`, only when a city stands on the battle hex
+//!      (item 3); the port state has no militia units;
+//!    - loot in resources: `creditOwnerResourceStock` with the cap `ownerResourceCap` at `main.ts:34640-34644`, next to the
+//!      gold credit above (same register D6-55).
 //! 7. The manual battle and the post-battle report: outside the scope (part B). The web hand-off `onBattlefield`
 //!    (`main.ts:33559`) hides the pre-battle window and opens `BattleScene`. The port has no manual battle state; the
 //!    session [`PlayableFieldBattle`] holds only the window data and the automatic resolution.

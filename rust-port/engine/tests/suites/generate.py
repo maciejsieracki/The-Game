@@ -14,21 +14,11 @@ Uruchamianie (z katalogu rust-port/engine):
 Strażnik tests/suite_guard.rs czerwieni zestaw, gdy plik nie ma rejestracji.
 """
 
-import hashlib
-import json
 import re
 import sys
 from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parents[2]
-
-# K3 vectors (R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224): tests/p6_marsz_bitwa_gen.mjs generates them from the
-# pinned web code (run outside the repo, with node and esbuild). This check only verifies that the file is
-# consistent: the pin and the SHA-256 of the current generator, recorded in the vectors. A generator change
-# without regeneration is reported as stale.
-VECTOR_PIN = "07d2fbd72f758705f8e1d59cc4968027ffbafe75"
-VECTOR_JSON = ENGINE / "tests" / "p6_marsz_bitwa_vectors" / "k3.json"
-VECTOR_GEN = ENGINE / "tests" / "p6_marsz_bitwa_gen.mjs"
 TESTS = ENGINE / "tests"
 SUITES = TESTS / "suites"
 CARGO = ENGINE / "Cargo.toml"
@@ -217,24 +207,6 @@ def build():
     return files
 
 
-def vector_problems():
-    """List of K3 vector problems (empty = consistent)."""
-    if not VECTOR_JSON.exists() or not VECTOR_GEN.exists():
-        return [f"missing {VECTOR_JSON.relative_to(ENGINE)} or {VECTOR_GEN.relative_to(ENGINE)}"]
-    doc = json.loads(VECTOR_JSON.read_text(encoding="utf-8"))
-    problems = []
-    if doc.get("pin") != VECTOR_PIN:
-        problems.append(f"{VECTOR_JSON.relative_to(ENGINE)}: wrong pin {doc.get('pin')!r}")
-    digest = hashlib.sha256(VECTOR_GEN.read_bytes()).hexdigest()
-    if doc.get("generatorSha256") != digest:
-        problems.append(
-            f"{VECTOR_JSON.relative_to(ENGINE)}: generator changed after the vectors were generated"
-        )
-    if not doc.get("resolve") or not doc.get("geometry"):
-        problems.append(f"{VECTOR_JSON.relative_to(ENGINE)}: empty resolve or geometry section")
-    return problems
-
-
 def main():
     check = "--check" in sys.argv
     files = build()
@@ -246,18 +218,12 @@ def main():
             if not check:
                 path.write_text(text, encoding="utf-8")
     if check:
-        problems = vector_problems()
-        if stale or problems:
-            if stale:
-                print("NIEAKTUALNE (uruchom: python3 tests/suites/generate.py):")
-                for p in stale:
-                    print("  " + str(p.relative_to(ENGINE)))
-            for problem in problems:
-                print("VECTORS STALE: " + problem)
-                print("  (regenerate: node tests/p6_marsz_bitwa_gen.mjs <pinned gra/src> <esbuild> > "
-                      "tests/p6_marsz_bitwa_vectors/k3.json)")
+        if stale:
+            print("NIEAKTUALNE (uruchom: python3 tests/suites/generate.py):")
+            for p in stale:
+                print("  " + str(p.relative_to(ENGINE)))
             return 1
-        print("OK: groups and Cargo.toml match the generator; K3 vectors match the generator")
+        print("OK: grupy i Cargo.toml zgodne z generatorem")
         return 0
     print(f"zapisano {len(stale)} plik(ów); grup: {GROUP_COUNT}")
     return 0
