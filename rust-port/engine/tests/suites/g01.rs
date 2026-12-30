@@ -75,6 +75,10 @@ mod improvements;
 mod map_generator;
 #[path = "../mapgen_gen_opts.rs"]
 mod mapgen_gen_opts;
+#[path = "../odswiezanie_drogi.rs"]
+mod odswiezanie_drogi;
+#[path = "../odswiezanie_ramka.rs"]
+mod odswiezanie_ramka;
 #[path = "../owner_ref.rs"]
 mod owner_ref;
 #[path = "../p4_1b_map_view.rs"]
@@ -105,5 +109,3 @@ mod p4_1i2_frame;
 mod p4_1i2_frame_fire;
 #[path = "../p4_1i3_actions.rs"]
 mod p4_1i3_actions;
-#[path = "../p4_1i5a_move_shot.rs"]
-mod p4_1i5a_move_shot;

@@ -7,6 +7,8 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p4_1i5a_move_shot.rs"]
+mod p4_1i5a_move_shot;
 #[path = "../p4_1i5b_siege_actions.rs"]
 mod p4_1i5b_siege_actions;
 #[path = "../p4_1i5b_support.rs"]

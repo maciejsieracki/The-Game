@@ -1,0 +1,9 @@
+# DOPISEK DO DISPATCHU r2 (dział D3, 2026-12-25 07:10 UTC)
+Operator rundy 2 został zatrzymany o 06:38 UTC przez dział D3 (pilna poprawka CI innego tematu), a nie z powodu wady. Runda trwa dalej, numer bez zmian.
+Stan zastany: d69ac3047 (scalenie z 3985e1714) i 89c225256 (komentarze i nazwy testów po angielsku, pomiar z trybem budowy), drzewo czyste. W scratchpadzie: odsw-bench-przed i odsw-bench-po, odpowiedzi odsw-out-przed i odsw-out-po, logi odsw-pom2-*.log i odsw-late-*.log, skrypty odsw-kolejka.sh, odsw-mut3.py, odsw-gates2.sh. Bramki i mutacje zostały przerwane sygnałem 15: ich logi nie są wynikiem i trzeba je powtórzyć. Katalogi cargo usunięto.
+Dodatkowo: na koniec, po porównaniu bajtów i pomiarach, dołącz a345804ac (ta sama wspólna gałąź z wip 38e8e9e92; lib.rs zyskał save_slots i zmiany D2 w gpu3d), tests/suites generatorem, i dopiero na tym drzewie uruchom komplet bramek oraz test odswiezanie_*.
+Nie zostawiaj pomiarów ani skryptów w tle po zakończeniu pracy. Stany „późne” PRZED trwają ok. 50 s na ramkę; jedna para wystarczy.
+
+## Wznowienie 2 (2026-12-30 08:25 UTC)
+Przerwa 25-30.12 to limit użycia konta (INFRA); runda 2/5 trwa dalej. Stan: f790f940f (dołączone a345804ac), drzewo czyste. Odpowiedzi odsw-out-* usunięto dla miejsca na dysku; zostały sumy odsw-out-przed.sha256 i odsw-out-po.sha256 (922 pary, 0 różnic) i binarki odsw-bench-przed, odsw-bench-po. Porównanie dotyczyło drzewa sprzed dołączenia a345804ac: po ostatnim scaleniu powtórz je na próbce stanów (co najmniej start, gra i późna, 168x120 i 672x476).
+Zadanie dodatkowe: dołącz commit podany w operatorBrief (wspólna gałąź D3 rundy 3 na świeżym wip), tests/suites generatorem; komplet bramek na tym drzewie. Priorytet: na ten temat czeka D2-33 (postęp generowania świata na żywo), więc sprawdź też, że handle_with_progress z D4-33, jeśli jest na bazie, da się wywołać z wątku silnika bez zmiany kolejności odpowiedzi; samego podpięcia nie rób, opisz w raporcie.
