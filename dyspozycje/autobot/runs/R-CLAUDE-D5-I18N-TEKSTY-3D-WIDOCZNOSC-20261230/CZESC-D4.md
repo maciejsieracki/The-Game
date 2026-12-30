@@ -5,6 +5,12 @@
 - NIE DA SIĘ USTALIĆ (osiągalne w grafie nazw, pole DTO/wyświetlenie nieprześledzone): **29**.
 - Wpisy NIEWIDOCZNE (nieosiągalne z komend) nie trafiają tutaj (K3); są w `WERDYKTY-R2.md`.
 
+## WIDOCZNE (liczba: 0)
+
+Brak wpisów WIDOCZNE w tej rundzie. Wszystkie wpisy tego pliku mają werdykt NIE DA SIĘ USTALIĆ (zob. WERDYKTY-R2.md i WERDYKTY-R3.md; WIDOCZNY = 0 po czterech rundach).
+
+## NIE DA SIĘ USTALIĆ (liczba: 29)
+
 | # | tabela | plik:linia | treść PL | łańcuch (dowód) |
 |---|---|---|---|---|
 | 367 | B | engine/src/domain/mapgen/deposits.rs:175 | `Brak reguły złoża: {}` | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `fmt` (rust-port/engine/src/domain/mapgen/deposits.rs:174); pole DTO i wyświetlenie nieprześledzone |

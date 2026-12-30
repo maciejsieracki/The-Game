@@ -5,6 +5,12 @@
 - NIE DA SIĘ USTALIĆ (osiągalne w grafie nazw, pole DTO/wyświetlenie nieprześledzone): **87**.
 - Wpisy NIEWIDOCZNE (nieosiągalne z komend) nie trafiają tutaj (K3); są w `WERDYKTY-R2.md`.
 
+## WIDOCZNE (liczba: 0)
+
+Brak wpisów WIDOCZNE w tej rundzie. Wszystkie wpisy tego pliku mają werdykt NIE DA SIĘ USTALIĆ (zob. WERDYKTY-R2.md i WERDYKTY-R3.md; WIDOCZNY = 0 po czterech rundach).
+
+## NIE DA SIĘ USTALIĆ (liczba: 87)
+
 | # | tabela | plik:linia | treść PL | łańcuch (dowód) |
 |---|---|---|---|---|
 | 3 | A | renderer/src/cities/overlay/stat_chip.rs:574 | `Miasto` | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `badge_layout` (rust-port/renderer/src/cities/overlay/stat_chip.rs:571); pole DTO i wyświetlenie nieprześledzone |

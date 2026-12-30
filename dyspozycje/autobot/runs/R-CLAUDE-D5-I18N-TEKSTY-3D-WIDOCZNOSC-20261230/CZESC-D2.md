@@ -5,5 +5,11 @@
 - NIE DA SIĘ USTALIĆ (osiągalne w grafie nazw, pole DTO/wyświetlenie nieprześledzone): **0**.
 - Wpisy NIEWIDOCZNE (nieosiągalne z komend) nie trafiają tutaj (K3); są w `WERDYKTY-R2.md`.
 
+## WIDOCZNE (liczba: 0)
+
+Brak wpisów WIDOCZNE w tej rundzie. Wszystkie wpisy tego pliku mają werdykt NIE DA SIĘ USTALIĆ (zob. WERDYKTY-R2.md i WERDYKTY-R3.md; WIDOCZNY = 0 po czterech rundach).
+
+## NIE DA SIĘ USTALIĆ (liczba: 0)
+
 | # | tabela | plik:linia | treść PL | łańcuch (dowód) |
 |---|---|---|---|---|

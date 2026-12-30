@@ -5,17 +5,23 @@
 - NIE DA SIĘ USTALIĆ (osiągalne w grafie nazw, pole DTO/wyświetlenie nieprześledzone): **40**.
 - Wpisy NIEWIDOCZNE (nieosiągalne z komend) nie trafiają tutaj (K3); są w `WERDYKTY-R2.md`.
 
+## WIDOCZNE (liczba: 0)
+
+Brak wpisów WIDOCZNE w tej rundzie. Wszystkie wpisy tego pliku mają werdykt NIE DA SIĘ USTALIĆ (zob. WERDYKTY-R2.md i WERDYKTY-R3.md; WIDOCZNY = 0 po czterech rundach).
+
+## NIE DA SIĘ USTALIĆ (liczba: 40)
+
 | # | tabela | plik:linia | treść PL | łańcuch (dowód) |
 |---|---|---|---|---|
-| 1 | B | engine/src/bridge.rs:1188 | `Łatwy` | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `field_power_for_units` (rust-port/engine/src/bridge.rs:1165); pole DTO i wyświetlenie nieprześledzone |
+| 1 | B | engine/src/bridge.rs:1232 | `Łatwy` | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `field_power_for_units` (rust-port/engine/src/bridge.rs:1165); pole DTO i wyświetlenie nieprześledzone |
 | 11 | B | engine/src/domain/tile_yield_view.rs:167 | `Las (nakładka)` | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `tile_yield_view` (rust-port/engine/src/domain/tile_yield_view.rs:111); pole DTO i wyświetlenie nieprześledzone |
 | 12 | B | engine/src/domain/tile_yield_view.rs:174 | `Rzeka` | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `tile_yield_view` (rust-port/engine/src/domain/tile_yield_view.rs:111); pole DTO i wyświetlenie nieprześledzone |
 | 119 | B | engine/src/domain/city_view.rs:565 | `Jednostka` | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `badge` (rust-port/engine/src/domain/city_view.rs:507); pole DTO i wyświetlenie nieprześledzone |
 | 131 | B | engine/src/domain/render_frame.rs:680 | `Łatwy` | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `ai_diff_level` (rust-port/engine/src/domain/render_frame.rs:677); pole DTO i wyświetlenie nieprześledzone |
-| 370 | B | engine/src/bridge.rs:1190 | `Normalny` | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `field_power_for_units` (rust-port/engine/src/bridge.rs:1165); pole DTO i wyświetlenie nieprześledzone |
-| 371 | B | engine/src/bridge.rs:1191 | `Trudny` | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `field_power_for_units` (rust-port/engine/src/bridge.rs:1165); pole DTO i wyświetlenie nieprześledzone |
-| 372 | B | engine/src/bridge.rs:2145 | `declare_war: wiring stanu dyplomacji poza zakresem tematu CRED-HAK-WYPOWIEDZENI | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `execute` (rust-port/engine/src/bridge.rs:2085); pole DTO i wyświetlenie nieprześledzone |
-| 373 | B | engine/src/bridge.rs:2426 | `declare_war: wiring stanu dyplomacji poza zakresem tematu CRED-HAK-WYPOWIEDZENI | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `execute` (rust-port/engine/src/bridge.rs:2322); pole DTO i wyświetlenie nieprześledzone |
+| 370 | B | engine/src/bridge.rs:1234 | `Normalny` | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `field_power_for_units` (rust-port/engine/src/bridge.rs:1165); pole DTO i wyświetlenie nieprześledzone |
+| 371 | B | engine/src/bridge.rs:1235 | `Trudny` | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `field_power_for_units` (rust-port/engine/src/bridge.rs:1165); pole DTO i wyświetlenie nieprześledzone |
+| 372 | B | engine/src/bridge.rs:2145 | `declare_war: wiring stanu dyplomacji poza zakresem tematu CRED-HAK-WYPOWIEDZENI | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `execute` (rust-port/engine/src/bridge.rs:2085); pole DTO i wyświetlenie nieprześledzone UWAGA r4: cytowany tekst nieobecny w commicie e07bc3c7fa (ostatnia zmiana liczby wystapien: eb158d047a); plik:linia nieweryfikowalny; wpis SPIS.md 372-373 do korekty przez wlasciciela; werdykt bez zmian |
+| 373 | B | engine/src/bridge.rs:2426 | `declare_war: wiring stanu dyplomacji poza zakresem tematu CRED-HAK-WYPOWIEDZENI | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `execute` (rust-port/engine/src/bridge.rs:2322); pole DTO i wyświetlenie nieprześledzone UWAGA r4: cytowany tekst nieobecny w commicie e07bc3c7fa (ostatnia zmiana liczby wystapien: eb158d047a); plik:linia nieweryfikowalny; wpis SPIS.md 372-373 do korekty przez wlasciciela; werdykt bez zmian |
 | 516 | B | engine/src/domain/city_view.rs:143 | `widok miast: wlasciciel {id} spoza players` | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `fmt` (rust-port/engine/src/domain/city_view.rs:141); pole DTO i wyświetlenie nieprześledzone |
 | 517 | B | engine/src/domain/city_view.rs:144 | `widok miast: brak faktow miasta {id}` | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `fmt` (rust-port/engine/src/domain/city_view.rs:141); pole DTO i wyświetlenie nieprześledzone |
 | 518 | B | engine/src/domain/city_view.rs:145 | `widok miast: id {id} > 2^53 - 1` | osiągalne z komend Tauri (graf nazw, build domyślny) przez fn `fmt` (rust-port/engine/src/domain/city_view.rs:141); pole DTO i wyświetlenie nieprześledzone |
