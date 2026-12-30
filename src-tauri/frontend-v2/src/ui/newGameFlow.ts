@@ -935,8 +935,10 @@ function resetSettingsFromParams(): void {
 let rootEl: HTMLDivElement | null = null;
 let curStep = 1;
 let startSubmitted = false;
-/** Seed of the failed start: the first summary after a `resume` keeps it, a later one draws a new seed. */
+/** Seed of the failed start: a start that repeats its settings keeps it; a changed setting draws a new seed. */
 let resumeSeed: number | null = null;
+/** Settings of the failed start (compared without the seed); null outside a resume. */
+let resumeParams: NewGameParams | null = null;
 let selCiv: string | null = null;
 let civProfileCollapsed = true;
 /**
@@ -2309,14 +2311,12 @@ function buildParams(): NewGameParams {
     : undefined;
   // Keep per-game reproducibility internally; only the manual menu override
   // was removed. Persisted saves still carry this generated seed as before.
-  const seed = resumeSeed ?? Math.floor(Math.random() * 1_000_000);
-  resumeSeed = null;
   // R-HOTSEAT-ETAP6F-PART2-DATA-Q1: `selCiv2` nie jest dziś zapisywany przez
   // żaden ekran kreatora (zero UI w tym pod-temacie) — w praktyce zawsze
   // `null`, więc `civId2`/`civName2` są zawsze `undefined` na dzisiejszej
   // ścieżce menu (no-op). Pole istnieje dla przyszłego UI i testów.
   const c2 = selCiv2 ? civs().find(x => x.id === selCiv2) ?? null : null;
-  return {
+  const params: NewGameParams = {
     civId: selCiv ?? DEFAULT_PLAYER_CIV_ID,
     civName: c ? c.name : '',
     civId2: selCiv2 ?? undefined,
@@ -2334,7 +2334,7 @@ function buildParams(): NewGameParams {
     speed: settingValue('game_speed'),
     worldType: worldLabel,
     typSwiata: typSwiataFromMenuLabel(worldLabel),
-    seed,
+    seed: 0,
     mapQualityLabel,
     mapQuality: qualityTierFromLabel(mapQualityLabel),
     renderQualityLabel: bundledLabel,
@@ -2359,6 +2359,28 @@ function buildParams(): NewGameParams {
     playerEpochWarEnabled: settingValue('player_epoch_war') !== 'Wyłączona',
     autoBuildEnabled: settingValue('auto_build_enabled') === 'Włączona',
   };
+  return withStartSeed(params);
+}
+
+/** Deep equality of plain settings objects: key order does not matter, an absent key equals an `undefined` one. */
+function sameSettings(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  return [...keys].every((key) => sameSettings((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]));
+}
+
+/**
+ * Sets the seed of a start. The failed try's seed is kept only when the start repeats its settings, so an
+ * untouched resume starts the same game again and a changed setting goes into a try with a new seed.
+ */
+function withStartSeed(p: NewGameParams): NewGameParams {
+  const repeatsFailedTry = resumeSeed !== null && resumeParams !== null && sameSettings({ ...p, seed: 0 }, { ...resumeParams, seed: 0 });
+  const seed = repeatsFailedTry && resumeSeed !== null ? resumeSeed : Math.floor(Math.random() * 1_000_000);
+  resumeSeed = null;
+  resumeParams = null;
+  return { ...p, seed };
 }
 
 function buildGenVisual(): HTMLDivElement {
@@ -2759,6 +2781,7 @@ function resumeFromParams(p: NewGameParams): void {
   // starts the game again) instead of re-running the start by itself.
   curStep = STEP_LABELS.length - 1;
   resumeSeed = p.seed;
+  resumeParams = p;
   selEpoch = p.epochId;
   selCiv = p.civId;
   selCiv2 = p.civId2 ?? null;
@@ -2813,6 +2836,7 @@ export function showNewGameFlow(config: NewGameFlowConfig): void {
   selEpoch = DEFAULT_START_EPOCH_ID;
   selAiCivIds = [];
   resumeSeed = null;
+  resumeParams = null;
   resetSettingsFromParams();
   loadNewGamePrefs();
   if (config.resume) resumeFromParams(config.resume);

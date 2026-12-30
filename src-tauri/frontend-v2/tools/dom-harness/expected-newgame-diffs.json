@@ -20,7 +20,7 @@
     },
     "PIX_DERIVED": {
       "desc": "Zrzut PNG różny wyłącznie jako skutek różnic DOM tego samego scenariusza (dopuszczalne tylko, gdy scenariusz ma też różnicę DOM).",
-      "ref": "kategorie NOT_IMPLEMENTED_DISABLED / RUST_START_STEP",
+      "ref": "kategoria NOT_IMPLEMENTED_DISABLED (kategoria RUST_START_STEP wycofana w R-CLAUDE-R3D-D2-GEN-STATUS-EKRAN)",
       "bug": false
     },
     "KNOWN_BUG_Q27": {

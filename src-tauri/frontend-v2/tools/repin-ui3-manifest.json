@@ -948,16 +948,16 @@
       "path": "src/ui/newGameFlow.ts",
       "src": "gra/src/ui/newGameFlow.ts",
       "class": "PD",
-      "sha256": "63e4d3410d8c4eaa99677211c52f72d9d87eabd528d38d0fd403fe886ac31633",
-      "bytes": 142340,
+      "sha256": "0b4a656cd329c1cb061f4d9c3b2cb72b95c7d089a9a09cce408ff08937238636",
+      "bytes": 144115,
       "webSha256": "0ecaba855a19197d0b42ba60c0c1b5002ed0da35e8137c2e0a0aca910e67054c",
       "webBytes": 124356,
       "web86": "86d510c667268880414d693532ca012c9310589e",
       "web86Sha256": "dd158388a047fd573919bfe17c08feee06e762008c1320da40fd039c7cf7c4ae",
       "portBase": "dde5e90348c6d85d5530888bac4f68c939689c6c",
       "portBaseSha256": "98441768e3fc000c6951078596288e157682b8931b2464665246667da28db74c",
-      "note": "port DOM P5.7 r2/UI-2-F; UI-3-B: ustawienie auto_build_enabled + NewGameParams.autoBuildEnabled (wiersz z StaticCatalogDto.uiParams; dane Rust = P6, ZAŁOŻENIE U3B-Z4); R-CLAUDE-BUILD-PORZADKI-B-20261220: onlyPort = adaptacje portu po 9b4c95329 (CIV3-08 ścieżka Start Rust: async prepare/retry/Wróć, hot-seat niedostępny w kontrakcie Rust, dane katalogu z newGameQueries; CIV1-A/B: el() z typami przycisków, textContent/escHtml dla danych z Rust) — nie zmiana weba ; R-CLAUDE-KOLORHEX-B-20261220: walidacja kolorHex przez ./kolorHex (safeKolorHex) ; R-CLAUDE-I18N-TEKSTY-UI-A-20261222: onlyPort/onlyWeb = teksty kreatora przez t() i locales/*/newgame.ftl (PL dosłownie jak w webie; dane uiParams tłumaczone tylko przy wyświetlaniu, data.ftl) — nie zmiana weba R-CLAUDE-D5-I18N-MANIFEST-2-20261223: newGameFlow.ts ma znacznik nakładki (// i18n-overlay): sha256/bytes = postać odwrócona (pinnedBytes, t() → tekst PL z locales/pl); onlyPort przeliczony po odwróceniu (N1 r5 (obrona r1): 620 linii netto = 630 wpisów (467 onlyPort + 163 odziedziczone) minus 2×5 par +/− o tej samej treści; metoda: dla każdej treści wpisu pary = min(liczba „+”, liczba „−”), netto = wpisy − 2×pary; wartość 697 z manifestu bazowego nie była bramkowana i nie jest tu używana); onlyPortCount jawny. R-CLAUDE-D5-I18N-MANIFEST-2-20261223 r2 (K3): onlyPortKlasa — klasa dla każdej z 467 linii onlyPort (ta sama kolejność); onlyPortUzasadnienia — konkretny powód dla każdej użytej klasy; klasy RZ-* to kandydaci do rejestru (ustalenia FC 1 i 2). | R-CLAUDE-D5-I18N-TEKSTY-SILNIK r2: klasa I18N-DANE-CYWILIZACJI (tłumaczenie nazw/stylów/jednostek cywilizacji po stronie UI). | R-CLAUDE-D5-I18N-TEKSTY-SILNIK r3: klasa I18N-TEKSTY-SILNIKA (stałe teksty silnika przez dataText; onlyPortUzasadnienia). | R-CLAUDE-D5-REPIN-UI3B-37-20261224 r2 (K4): ponowny zapis prefs po przeliczeniu udziału lądu w zmianie typu świata (9 linii onlyPort: ADAPT-zapis-prefs-po-sync 5, KOMENT 2, STRUKT 2); sha256/bytes po pinnedBytes. | R-CLAUDE-R3D-D2-NOWA-GRA-BLAD-EKRAN-20261224: wznowienie kreatora po nieudanym starcie (52 linii onlyPort: STRUKT-nawiasy-puste 6, KOMENT-komentarze 4, ADAPT-wznowienie-po-bledzie 42).",
-      "onlyPortCount": 566,
+      "note": "port DOM P5.7 r2/UI-2-F; UI-3-B: ustawienie auto_build_enabled + NewGameParams.autoBuildEnabled (wiersz z StaticCatalogDto.uiParams; dane Rust = P6, ZAŁOŻENIE U3B-Z4); R-CLAUDE-BUILD-PORZADKI-B-20261220: onlyPort = adaptacje portu po 9b4c95329 (CIV3-08 ścieżka Start Rust: async prepare/retry/Wróć, hot-seat niedostępny w kontrakcie Rust, dane katalogu z newGameQueries; CIV1-A/B: el() z typami przycisków, textContent/escHtml dla danych z Rust) — nie zmiana weba ; R-CLAUDE-KOLORHEX-B-20261220: walidacja kolorHex przez ./kolorHex (safeKolorHex) ; R-CLAUDE-I18N-TEKSTY-UI-A-20261222: onlyPort/onlyWeb = teksty kreatora przez t() i locales/*/newgame.ftl (PL dosłownie jak w webie; dane uiParams tłumaczone tylko przy wyświetlaniu, data.ftl) — nie zmiana weba R-CLAUDE-D5-I18N-MANIFEST-2-20261223: newGameFlow.ts ma znacznik nakładki (// i18n-overlay): sha256/bytes = postać odwrócona (pinnedBytes, t() → tekst PL z locales/pl); onlyPort przeliczony po odwróceniu (N1 r5 (obrona r1): 620 linii netto = 630 wpisów (467 onlyPort + 163 odziedziczone) minus 2×5 par +/− o tej samej treści; metoda: dla każdej treści wpisu pary = min(liczba „+”, liczba „−”), netto = wpisy − 2×pary; wartość 697 z manifestu bazowego nie była bramkowana i nie jest tu używana); onlyPortCount jawny. R-CLAUDE-D5-I18N-MANIFEST-2-20261223 r2 (K3): onlyPortKlasa — klasa dla każdej z 467 linii onlyPort (ta sama kolejność); onlyPortUzasadnienia — konkretny powód dla każdej użytej klasy; klasy RZ-* to kandydaci do rejestru (ustalenia FC 1 i 2). | R-CLAUDE-D5-I18N-TEKSTY-SILNIK r2: klasa I18N-DANE-CYWILIZACJI (tłumaczenie nazw/stylów/jednostek cywilizacji po stronie UI). | R-CLAUDE-D5-I18N-TEKSTY-SILNIK r3: klasa I18N-TEKSTY-SILNIKA (stałe teksty silnika przez dataText; onlyPortUzasadnienia). | R-CLAUDE-D5-REPIN-UI3B-37-20261224 r2 (K4): ponowny zapis prefs po przeliczeniu udziału lądu w zmianie typu świata (9 linii onlyPort: ADAPT-zapis-prefs-po-sync 5, KOMENT 2, STRUKT 2); sha256/bytes po pinnedBytes. | R-CLAUDE-R3D-D2-NOWA-GRA-BLAD-EKRAN-20261224: wznowienie kreatora po nieudanym starcie (52 linii onlyPort: STRUKT-nawiasy-puste 6, KOMENT-komentarze 4, ADAPT-wznowienie-po-bledzie 42). | R-CLAUDE-R3D-D2-GEN-STATUS-EKRAN-20261230: ekran generowania jak web (renderGenStep: bryła, pierścień, tytuł, pierwszy status, podsumowanie), start od razu, bez kroku z przyciskiem „Utwórz grę”; wznowienie po błędzie na kroku ustawień; sha256/bytes i onlyPort przeliczone po zmianie (onlyPortCount 603; odziedziczone bez zmian).",
+      "onlyPortCount": 603,
       "onlyPort": [
         [
           "+",
@@ -1264,10 +1264,6 @@
           "  if (!data || !selCiv) return null;"
         ],
         [
-          "+",
-          "  });"
-        ],
-        [
           "−",
           "  block.appendChild(el('div', 'kh', '&#9670; Start w klastrze typu'));"
         ],
@@ -1550,18 +1546,6 @@
         [
           "−",
           "  const startPreview = data"
-        ],
-        [
-          "−",
-          "  wrap.appendChild(buildGenVisual());"
-        ],
-        [
-          "−",
-          "  wrap.appendChild(el('div', 'ring'));"
-        ],
-        [
-          "−",
-          "  wrap.appendChild(el('div', 'gt', 'Generowanie świata…'));"
         ],
         [
           "−",
@@ -2309,10 +2293,6 @@
         ],
         [
           "+",
-          "  wrap.appendChild(el('div', 'gt', 'Podsumowanie nowej gry'));"
-        ],
-        [
-          "+",
           "    ['Epoka startowa', p.epoch ? epochName(p.epochId) : ''],"
         ],
         [
@@ -2417,39 +2397,11 @@
         ],
         [
           "+",
-          "  const start = el('button', 'nb next', cfg?.startBlockedReason ? 'Start zablokowany' : 'Utwórz grę') as HTMLButtonElement;"
-        ],
-        [
-          "+",
-          "  start.type = 'button';"
-        ],
-        [
-          "+",
-          "  start.disabled = startSubmitted || !!cfg?.startBlockedReason;"
-        ],
-        [
-          "+",
-          "  start.addEventListener('click', () => {"
-        ],
-        [
-          "+",
-          "    if (startSubmitted || !cfg || cfg.startBlockedReason) return;"
-        ],
-        [
-          "+",
           "    startSubmitted = true;"
         ],
         [
           "+",
-          "    start.disabled = true;"
-        ],
-        [
-          "+",
           "    void cfg.onStart(p);"
-        ],
-        [
-          "+",
-          "  host.appendChild(start);"
         ],
         [
           "+",
@@ -2941,10 +2893,6 @@
         ],
         [
           "+",
-          "  return {"
-        ],
-        [
-          "+",
           "    ...raw,"
         ],
         [
@@ -3049,19 +2997,11 @@
         ],
         [
           "+",
-          "/** Seed of the failed start: the first summary after a `resume` keeps it, a later one draws a new seed. */"
-        ],
-        [
-          "+",
           "let resumeSeed: number | null = null;"
         ],
         [
           "+",
           "  const labels: Record<string, string> = {"
-        ],
-        [
-          "+",
-          "  const seed = resumeSeed ?? Math.floor(Math.random() * 1_000_000);"
         ],
         [
           "+",
@@ -3078,10 +3018,6 @@
         [
           "+",
           "function resumeFromParams(p: NewGameParams): void {"
-        ],
-        [
-          "+",
-          "  curStep = STEP_LABELS.length;"
         ],
         [
           "+",
@@ -3222,6 +3158,218 @@
         [
           "−",
           "  const seed = Math.floor(Math.random() * 1_000_000);"
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          "    // A blocked start does not generate: the alert and a disabled button are shown, as before."
+        ],
+        [
+          "+",
+          "    blockedStart.disabled = true;"
+        ],
+        [
+          "+",
+          "    blockedStart.type = 'button';"
+        ],
+        [
+          "+",
+          "    const blockedStart = el('button', 'nb next', 'Start zablokowany') as HTMLButtonElement;"
+        ],
+        [
+          "+",
+          "    flushNewGamePrefs();"
+        ],
+        [
+          "+",
+          "    host.appendChild(blockedStart);"
+        ],
+        [
+          "+",
+          "    return;"
+        ],
+        [
+          "−",
+          "    seed,"
+        ],
+        [
+          "+",
+          "    seed: 0,"
+        ],
+        [
+          "−",
+          "  '\\u2713 Finalizowanie parametrów…',"
+        ],
+        [
+          "−",
+          "  '\\u{1F32B} Ustawianie mgły wojennej…',"
+        ],
+        [
+          "−",
+          "  '\\u{1F333} Rozmieszczanie terenu i lasów…',"
+        ],
+        [
+          "−",
+          "  '\\u{1F3DB} Rozmieszczanie cywilizacji…',"
+        ],
+        [
+          "−",
+          "  '\\u{1F5FA} Generowanie heksów mapy…',"
+        ],
+        [
+          "−",
+          "  '\\u{1F916} Inicjalizacja frakcji AI…',"
+        ],
+        [
+          "+",
+          "  // D2-33: the generation step starts the game at once, so a resumed wizard opens on the settings step (its start button"
+        ],
+        [
+          "+",
+          "  // D2-33: the same screen as web renderGenStep (gra/src/ui/newGameFlow.ts:2198-2318): visual, ring, title,"
+        ],
+        [
+          "+",
+          "  // One start per wizard: startSubmitted is reset only by showNewGameFlow, so a re-render never starts twice."
+        ],
+        [
+          "+",
+          "  // Port-only notices (not on web): they disclose settings this start does not apply, so they stay visible."
+        ],
+        [
+          "+",
+          "  // first status line, then the summary. The generation starts at once; there is no extra step or button."
+        ],
+        [
+          "+",
+          "  // starts the game again) instead of re-running the start by itself."
+        ],
+        [
+          "+",
+          "  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);"
+        ],
+        [
+          "+",
+          "  const params: NewGameParams = {"
+        ],
+        [
+          "+",
+          "  const repeatsFailedTry = resumeSeed !== null && resumeParams !== null && sameSettings({ ...p, seed: 0 }, { ...resumeParams, seed: 0 });"
+        ],
+        [
+          "+",
+          "  const seed = repeatsFailedTry && resumeSeed !== null ? resumeSeed : Math.floor(Math.random() * 1_000_000);"
+        ],
+        [
+          "+",
+          "  curStep = STEP_LABELS.length - 1;"
+        ],
+        [
+          "+",
+          "  if (!startSubmitted && cfg) {"
+        ],
+        [
+          "+",
+          "  if (Array.isArray(a) !== Array.isArray(b)) return false;"
+        ],
+        [
+          "+",
+          "  if (a === b) return true;"
+        ],
+        [
+          "+",
+          "  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;"
+        ],
+        [
+          "+",
+          "  resumeParams = null;"
+        ],
+        [
+          "+",
+          "  resumeParams = null;"
+        ],
+        [
+          "+",
+          "  resumeParams = p;"
+        ],
+        [
+          "+",
+          "  return [...keys].every((key) => sameSettings((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]));"
+        ],
+        [
+          "+",
+          "  return withStartSeed(params);"
+        ],
+        [
+          "+",
+          "  return { ...p, seed };"
+        ],
+        [
+          "+",
+          "  wrap.appendChild(el('div', 'gen-status', '🗺 Generowanie heksów mapy…'));"
+        ],
+        [
+          "+",
+          "  }"
+        ],
+        [
+          "+",
+          " * Sets the seed of a start. The failed try's seed is kept only when the start repeats its settings, so an"
+        ],
+        [
+          "+",
+          " * untouched resume starts the same game again and a changed setting goes into a try with a new seed."
+        ],
+        [
+          "+",
+          " */"
+        ],
+        [
+          "+",
+          "/**"
+        ],
+        [
+          "+",
+          "/** Deep equality of plain settings objects: key order does not matter, an absent key equals an `undefined` one. */"
+        ],
+        [
+          "+",
+          "/** Seed of the failed start: a start that repeats its settings keeps it; a changed setting draws a new seed. */"
+        ],
+        [
+          "+",
+          "/** Settings of the failed start (compared without the seed); null outside a resume. */"
+        ],
+        [
+          "−",
+          "];"
+        ],
+        [
+          "−",
+          "const GEN_STATUS = ["
+        ],
+        [
+          "+",
+          "function sameSettings(a: unknown, b: unknown): boolean {"
+        ],
+        [
+          "+",
+          "function withStartSeed(p: NewGameParams): NewGameParams {"
+        ],
+        [
+          "+",
+          "let resumeParams: NewGameParams | null = null;"
+        ],
+        [
+          "+",
+          "}"
+        ],
+        [
+          "+",
+          "}"
         ]
       ],
       "onlyPortKlasa": [
@@ -3301,7 +3449,6 @@
         "DOM-adapt-konstrukcja",
         "TR-para-klucz-i18n",
         "KONTRAKT-rust-start",
-        "STRUKT-nawiasy-puste",
         "DOM-adapt-konstrukcja",
         "DOM-adapt-konstrukcja",
         "DOM-adapt-konstrukcja",
@@ -3373,10 +3520,7 @@
         "KONTRAKT-rust-start",
         "DOM-adapt-konstrukcja",
         "KONTRAKT-rust-start",
-        "RZ-renderGenStep",
-        "RZ-renderGenStep",
-        "RZ-renderGenStep",
-        "RZ-renderGenStep",
+        "TR-para-klucz-i18n",
         "ADAPT-dto-tlumaczenie-wartosci",
         "ADAPT-dto-tlumaczenie-wartosci",
         "ADAPT-dto-tlumaczenie-wartosci",
@@ -3562,7 +3706,6 @@
         "DOM-adapt-konstrukcja",
         "DOM-adapt-konstrukcja",
         "DTO-dane-odczyt",
-        "DOM-adapt-konstrukcja",
         "DTO-dane-odczyt",
         "TR-dyn-tlumaczenie",
         "TR-dyn-tlumaczenie",
@@ -3589,15 +3732,8 @@
         "DOM-adapt-konstrukcja",
         "DOM-adapt-konstrukcja",
         "DOM-adapt-konstrukcja",
-        "DOM-adapt-konstrukcja",
+        "DTO-dane-odczyt",
         "KONTRAKT-rust-start",
-        "DOM-adapt-konstrukcja",
-        "KONTRAKT-rust-start",
-        "DTO-dane-odczyt",
-        "DTO-dane-odczyt",
-        "DOM-adapt-konstrukcja",
-        "KONTRAKT-rust-start",
-        "DOM-adapt-konstrukcja",
         "DOM-adapt-konstrukcja",
         "ADAPT-zapytanie-wejscie",
         "ADAPT-zapytanie-wejscie",
@@ -3729,7 +3865,6 @@
         "I18N-TEKSTY-SILNIKA",
         "I18N-TEKSTY-SILNIKA",
         "I18N-TEKSTY-SILNIKA",
-        "I18N-TEKSTY-SILNIKA",
         "STRUKT-nawiasy-puste",
         "STRUKT-nawiasy-puste",
         "KOMENT-komentarze",
@@ -3747,38 +3882,6 @@
         "STRUKT-nawiasy-puste",
         "KOMENT-komentarze",
         "ADAPT-wznowienie-po-bledzie",
-        "KOMENT-komentarze",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "KOMENT-komentarze",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie",
         "ADAPT-wznowienie-po-bledzie",
         "ADAPT-wznowienie-po-bledzie",
         "ADAPT-wznowienie-po-bledzie",
@@ -3790,7 +3893,89 @@
         "ADAPT-wznowienie-po-bledzie",
         "ADAPT-wznowienie-po-bledzie",
         "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie"
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "KOMENT-komentarze",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "STRUKT-nawiasy-puste",
+        "KOMENT-komentarze",
+        "KONTRAKT-rust-start",
+        "KONTRAKT-rust-start",
+        "KONTRAKT-rust-start",
+        "KONTRAKT-rust-start",
+        "KONTRAKT-rust-start",
+        "GUARD-multizbior-return",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "NOOP-martwa-tablica-gen-status",
+        "NOOP-martwa-tablica-gen-status",
+        "NOOP-martwa-tablica-gen-status",
+        "NOOP-martwa-tablica-gen-status",
+        "NOOP-martwa-tablica-gen-status",
+        "NOOP-martwa-tablica-gen-status",
+        "KOMENT-komentarze",
+        "KOMENT-komentarze",
+        "KOMENT-komentarze",
+        "KOMENT-komentarze",
+        "KOMENT-komentarze",
+        "KOMENT-komentarze",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "KONTRAKT-rust-start",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "TR-para-klucz-i18n",
+        "STRUKT-nawiasy-puste",
+        "KOMENT-komentarze",
+        "KOMENT-komentarze",
+        "KOMENT-komentarze",
+        "KOMENT-komentarze",
+        "KOMENT-komentarze",
+        "KOMENT-komentarze",
+        "KOMENT-komentarze",
+        "NOOP-martwa-tablica-gen-status",
+        "NOOP-martwa-tablica-gen-status",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "ADAPT-wznowienie-po-bledzie",
+        "STRUKT-nawiasy-puste",
+        "STRUKT-nawiasy-puste"
       ],
       "onlyPortUzasadnienia": {
         "ADAPT-async-blad-ui": "Reguła przypisania klasy ADAPT-async-blad-ui (reguła z rundy 1, bez zmiany): NOWY EKRAN BŁĘDU (port-only): błąd odczytu danych z Rust (load(), gałąź catch @2544-2562): tekst błędu, przycisk „Ponów odczyt danych” (ponowne render()) i „Wróć” (cancelNewGameFlow). Web nie czyta danych zewnętrznych, więc nie ma tego stanu. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
@@ -3804,27 +3989,27 @@
         "DTO-dane-odczyt": "Reguła przypisania klasy DTO-dane-odczyt (reguła z rundy 1, bez zmiany): odczyt danych DTO / Rust: gameData(), preview.*, cell.*, kolorHex, EPOKI, settingValue z katalogu. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "DTO-typ-kontrakt": "Reguła przypisania klasy DTO-typ-kontrakt (reguła z rundy 1, bez zmiany): interfejsy i pola kontraktu Rust (NewGameFlowQueryInput, callbacki prepareQueries / onStart, typy DTO aliasowane z viewmodel/types). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "FORM-zapis-ta-sama-wartosc": "Reguła przypisania klasy FORM-zapis-ta-sama-wartosc (reguła z rundy 1, bez zmiany): TA SAMA WARTOŚĆ, INNY ZAPIS: konkatenacja i literały w webie (`count + ' cyw.'`, `'15 miast'`, `['10 miast', …]`) vs wywołanie t(klucz, {count}) w porcie (locales/pl/newgame.ftl: `ng-epoch-civ-count = { $count } cyw.` @41, `ng-city-limit-opt = { $count } miast` @146). Bundle Fluent ma useIsolating: false (src-tauri/frontend-v2/src/i18n/core.ts:29), więc wynik tekstowy dla liczb całkowitych jest identyczny. Pary (sprawdzone w obronie r2): web @1614 `count + ' cyw.'` ↔ port @1716 `t('ng-epoch-civ-count', { count: String(count) })`; web @1803 `['10 miast', '15 miast', '20 miast']` ↔ port @1928 `['10', '15', '20'].map((count) => t('ng-city-limit-opt', { count }))`; web @2280-2283 `'15 miast'/'20 miast'/'10 miast'` ↔ port @2408-2411 `t('ng-city-limit-opt', { count: '15' })` i pokrewne. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
-        "GUARD-multizbior-return": "Reguła przypisania klasy GUARD-multizbior-return (reguła z rundy 1, bez zmiany): IDENTYCZNA LINIA `    return;` (wcięcie 4): port ma 4 wystąpienia, web 3, więc w multizbiorze różnica +1. Linia jest strażnikiem bez zwracanej wartości, nie nową logiką; różnica wynika z liczności, nie z zachowania. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "GUARD-multizbior-return": "Reguła przypisania klasy GUARD-multizbior-return (reguła z rundy 1, zaktualizowana w R-CLAUDE-R3D-D2-GEN-STATUS-EKRAN-20261230): IDENTYCZNA LINIA `    return;` (wcięcie 4): port ma 5 wystąpień, web 3, więc w multizbiorze różnica +2 (dwa strażniki bez zwracanej wartości: gałąź zablokowanego startu w renderGenStep i zakończenie renderu zablokowanego startu). Linie są strażnikami bez zwracanej wartości, nie nową logiką; różnica wynika z liczności, nie z zachowania. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "IMP-importy": "Reguła przypisania klasy IMP-importy (reguła z rundy 1, bez zmiany): linie import (tryT, dataText, typy DTO, newGameQueries, staticCatalog). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "KLUCZE-ng-klucze": "Reguła przypisania klasy KLUCZE-ng-klucze (reguła z rundy 1, bez zmiany): klucze ng-* w tablicach i mapach, tłumaczone przy rysowaniu (t(klucz) z pętli lub Record). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "KOMENT-komentarze": "Reguła przypisania klasy KOMENT-komentarze (reguła z rundy 1, bez zmiany): komentarze JSDoc, komentarze adaptacji i notatki DTO. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
-        "KONTRAKT-rust-start": "Reguła przypisania klasy KONTRAKT-rust-start (reguła z rundy 1, bez zmiany): ZAMIERZONA ADAPTACJA KONTRAKTU RUST (udokumentowana komentarzami w porcie): podgląd startu niedostępny (pole konfiguracji previewAvailable: port @551, użycie @1285, @2259, @2433; web NewGameFlowConfig @499-507 nie ma tego pola, grep 0 trafień w @9b019a7d8; podgląd buduje port currentStartPreview @1283 i buildParams @2230); hot-seat niedostępny (pole konfiguracji hotSeatSupported: port @553, użycie @2194-2198; web @499-507 nie ma pola); ustawienia nieobecne w StartGameParams (deals_end_turn_gate, player_epoch_war, auto_build_enabled: unsupportedStartSetting @1810-1826, wyłączone w UI); przycisk startu z onStart async i blokadą podwójnego wysłania (port @2447-2455; web @2306 `if (cfg) cfg.onStart(p);` ↔ port @2454 `void cfg.onStart(p);`). Różnica UI względem weba jest zamierzona; wpisać do rejestru jako znane różnice kontraktu. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "KONTRAKT-rust-start": "Reguła przypisania klasy KONTRAKT-rust-start (reguła z rundy 1, bez zmiany): ZAMIERZONA ADAPTACJA KONTRAKTU RUST (udokumentowana komentarzami w porcie): podgląd startu niedostępny (pole konfiguracji previewAvailable: port @551, użycie @1285, @2259, @2433; web NewGameFlowConfig @499-507 nie ma tego pola, grep 0 trafień w @9b019a7d8; podgląd buduje port currentStartPreview @1283 i buildParams @2230); hot-seat niedostępny (pole konfiguracji hotSeatSupported: port @553, użycie @2194-2198; web @499-507 nie ma pola); ustawienia nieobecne w StartGameParams (deals_end_turn_gate, player_epoch_war, auto_build_enabled: unsupportedStartSetting @1810-1826, wyłączone w UI); przycisk startu z onStart async i blokadą podwójnego wysłania (port @2447-2455; web @2306 `if (cfg) cfg.onStart(p);` ↔ port @2454 `void cfg.onStart(p);`). Różnica UI względem weba jest zamierzona; wpisać do rejestru jako znane różnice kontraktu. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort). | R-CLAUDE-R3D-D2-GEN-STATUS-EKRAN-20261230: start z kroku generowania następuje od razu (renderGenStep wywołuje onStart; guard startSubmitted = jedna próba na kreator, ponowny render nie startuje drugi raz); zablokowany start (startBlockedReason) pokazuje alert i wyłączony przycisk „Start zablokowany” bez generowania; web nie ma tych gałęzi.",
         "RZ-kolejnosc-zapisu-prefs": "Reguła przypisania klasy RZ-kolejnosc-zapisu-prefs (reguła z rundy 1, bez zmiany): RÓŻNICA ZACHOWANIA (kolejność zapisu; stan w pamięci po load() zgodny): web resetAdvLandOnWorldTypeChange (@469-473) ustawia landFractionPercent od razu, port tylko landFractionCustom=false, a wartość przychodzi po snapshot Rust w load(). Handler zmiany typu świata zapisuje prefs przed renderem, więc zapisany landFractionPercent może być nieaktualny (zależy od serializacji advOpts, niepotwierdzone). Web epoch click (@1619-1620) koryguje selCiv przed markNewGamePrefsDirtyAndSave; port (epoch click @1719-1721) zapisuje selCiv przed korektą. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort). Stan po rundzie 2 (R-CLAUDE-D5-REPIN-UI3B-37-20261224): hipoteza „niepotwierdzone” sprawdzona pomiarem (log przy saveNewGamePrefs w kopii, bez commita: zapis przy kliknięciu niósł udział poprzedniego typu); różnica zamknięta przez ponowny zapis prefs, klasa ADAPT-zapis-prefs-po-sync.",
         "RZ-latentny-fallback-epok": "Reguła przypisania klasy RZ-latentny-fallback-epok (reguła z rundy 1, bez zmiany): RÓŻNICA ZACHOWANIA, LATENTNA: web parseEpokiStartowe / parseEpokaWejscia wracają do DEFAULT_CIV_START_EPOCHS ['kamien','braz','zelazo'] oraz 'kamien' (parseEpokiStartowe web @537-546, parseEpokaWejscia web @548-552); port zwraca [] i ''. W webowym katalogu gra/data/civs.json @9b019a7d8 wszystkie 15 cywilizacji ma niepusty epokiStartowe, więc różnica nie jest osiągalna dla obecnych danych. Nie sprawdzono, czy katalog Rust (StaticCatalogDto) pochodzi z tego samego pliku. Zgłoszenie rejestru: potwierdzić kontrakt katalogu. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "NOOP-migracja-legacy-landFraction": "Reguła przypisania klasy NOOP-migracja-legacy-landFraction (reguła z rundy 1, bez zmiany): BEZ RÓŻNICY WYNIKU (no-op; ustalenie Evaluatora r2 pkt 3, potwierdzone): web migrateAdvLandFractionFromLegacy (wywołanie w loadNewGamePrefs @453, definicja @476-481) ustawia landFractionPercent przez syncAdvLandFromWorldType tylko przy !landFractionCustom i landFractionPercent = 20; web @454 wywołuje syncAdvLandFromWorldType() bezwarunkowo po migracji, a ta funkcja ustawia wartość wyłącznie z typu świata (bez zależności od poprzedniej wartości), więc wynik końcowy landFractionPercent jest ten sam. Port load() wywołuje tę samą funkcję (@2536). Linie syncAdvLandFromWorldType (wcięcie 4, web @454 i @479) są w jednej klasie, bo identyczny tekst nie rozstrzyga, które wystąpienie należy do którego miejsca. Kod nie zmieniony. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
-        "RZ-renderGenStep": "Reguła przypisania klasy RZ-renderGenStep (reguła z rundy 1, bez zmiany): RÓŻNICA ZACHOWANIA (zgłoszenie rejestru, obrona r1 pkt 6): renderGenStep w webie (gra/src/ui/newGameFlow.ts @9b019a7d8, linie 2212-2218) dodaje ring, tytuł „Generowanie świata…” i gen-status z GEN_STATUS[0]; port (renderGenStep, linie 2343-2346) tego nie robi, a GEN_STATUS jest w porcie tylko definicją. Istnieje przed tematem (e311a87da). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "STRUKT-nawiasy-puste": "Reguła przypisania klasy STRUKT-nawiasy-puste (reguła z rundy 1, bez zmiany): linie złożone wyłącznie z nawiasów, średników lub pusta (przesunięcie granic bloków po przepisaniu). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "TR-dyn-tlumaczenie": "Reguła przypisania klasy TR-dyn-tlumaczenie (reguła z rundy 1, bez zmiany): tłumaczenie przy rysowaniu: t(zmienna), tryT, dataText, settingOptionText, settingLabelText, settingDescText. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
-        "TR-para-klucz-i18n": "Reguła przypisania klasy TR-para-klucz-i18n (reguła z rundy 1, bez zmiany): TA SAMA TREŚĆ PL, INNA POSTAĆ WIERSZA: web trzyma tekst PL w tablicy lub zmiennej (STEP_LABELS @1173, filtry macierzy @1329-1335, epName @1405, DISTANCE_MODE_LABELS @1589), port trzyma klucz ng-* i tłumaczy przy rysowaniu (t(lbl) @2586, t(label) @1444, epochName @1507, t(DISTANCE_MODE_LABELS[mode]) @1691). Nakładka i18n-overlay odwraca tylko wywołania t('…') z literałem, nie klucze w tablicach, więc linie różnią się w multizbiorze mimo tej samej treści PL. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "TR-para-klucz-i18n": "Reguła przypisania klasy TR-para-klucz-i18n (reguła z rundy 1, bez zmiany): TA SAMA TREŚĆ PL, INNA POSTAĆ WIERSZA: web trzyma tekst PL w tablicy lub zmiennej (STEP_LABELS @1173, filtry macierzy @1329-1335, epName @1405, DISTANCE_MODE_LABELS @1589), port trzyma klucz ng-* i tłumaczy przy rysowaniu (t(lbl) @2586, t(label) @1444, epochName @1507, t(DISTANCE_MODE_LABELS[mode]) @1691). Nakładka i18n-overlay odwraca tylko wywołania t('…') z literałem, nie klucze w tablicach, więc linie różnią się w multizbiorze mimo tej samej treści PL. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort). | D2-33: wiersz gen-status = t('ng-gen-status') z tą samą treścią PL co web GEN_STATUS[0] (gra/src/ui/newGameFlow.ts, renderGenStep); znak mapy (emoji) jest w locales, web ma go jako \\u{1F5FA}.",
         "WALIDACJA-kolorHex": "Reguła przypisania klasy WALIDACJA-kolorHex (reguła z rundy 1, bez zmiany): ZAMIERZONA WALIDACJA (R-CLAUDE-KOLORHEX-B, komentarz @720-724 w porcie): civMedallionBorderDecl przepuszcza do style wyłącznie #rrggbb / #rgb (safeKolorHex). Dla poprawnej wartości wynik identyczny; dla niepoprawnej web wstawia wartość wprost, port pomija deklarację. Różnica tylko dla danych niepoprawnych; wpisać do rejestru jako znaną różnicę. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "WRAP-lamanie-literalow": "Reguła przypisania klasy WRAP-lamanie-literalow (reguła z rundy 1, bez zmiany): łamanie literałów, web wielowierszowy ciąg `'…' +` vs port jednowierszowy (opisy trudności). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "I18N-DANE-CYWILIZACJI": "R-CLAUDE-D5-I18N-TEKSTY-SILNIK (runda 2, K2): nazwy, style i jednostki specjalne cywilizacji z civs.json (dane silnika, PL) są pokazywane w języku interfejsu przez dataText (klucze data-civ-*) zamiast surowego PL; wartość wewnętrzna zostaje PL. Linie nowe (civDisplay*) i zastąpione (escHtml(c.name) → civDisplayName) są adaptacją portu; web nie ma tych kluczy.",
         "I18N-TEKSTY-SILNIKA": "R-CLAUDE-D5-I18N-TEKSTY-SILNIK runda 3 (P2): stałe teksty silnika w kreatorze (nazwa parametru macierzy, status, powód, podpowiedzi menu, wyznanie cywilizacji) przez dataText z kluczami z src/ui/engineTextKeys.ts; komórka macierzy tłumaczona raz przy wejściu (localizeMatrixCell), PL bez zmian (brak kluczy w pl).",
         "ADAPT-zapis-prefs-po-sync": "Reguła przypisania klasy ADAPT-zapis-prefs-po-sync (R-CLAUDE-D5-REPIN-UI3B-37-20261224, runda 2, poprawka K4): ADAPTACJA PORTU bez odpowiednika w webie. Flaga landFractionPrefsResavePending jest ustawiana w resetAdvLandOnWorldTypeChange i zerowana w syncAdvLandFromWorldType, który po przeliczeniu udziału lądu nowego typu zapisuje prefs ponownie. Web zapisuje landFractionPercent nowego typu od razu przy kliknięciu; port przelicza go po renderze, więc bez tego zapisu prefs niosą udział poprzedniego typu (pomiar: zapisy 30/60/50 zamiast nowego typu). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
-        "ADAPT-wznowienie-po-bledzie": "Reguła przypisania klasy ADAPT-wznowienie-po-bledzie (R-CLAUDE-R3D-D2-NOWA-GRA-BLAD-EKRAN-20261224): ADAPTACJA PORTU bez odpowiednika w webie. Web generuje świat na miejscu, więc start nie może się nie udać; w porcie grę tworzy Rust i odpowiedź może być odmową. Pole konfiguracji resume i resumeFromParams otwierają ostatni krok z wyborami nieudanego startu (NewGameParams), a resumeSeed zachowuje ziarno dla pierwszej ponownej próby. Bez resume kreator działa jak dotąd. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort)."
+        "ADAPT-wznowienie-po-bledzie": "ADAPTACJA PORTU bez odpowiednika w webie (R-CLAUDE-R3D-D2-NOWA-GRA-BLAD-EKRAN-20261224; R-CLAUDE-R3D-D2-GEN-STATUS-EKRAN-20261230). Web generuje świat na miejscu, więc start nie może się nie udać; w porcie grę tworzy Rust i odpowiedź może być odmową. Pole konfiguracji resume i resumeFromParams otwierają krok ustawień z wyborami nieudanego startu (NewGameParams); ponowny start wymaga przycisku startu, nie startuje sam. Ziarno nieudanej próby zachowuje withStartSeed tylko dla startu, który powtarza ustawienia (sameSettings, bez ziarna); zmienione ustawienie = nowe ziarno. seed: 0 w buildParams to miejsce ziarna ustalanego w withStartSeed. Bez resume kreator działa jak dotąd. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "NOOP-martwa-tablica-gen-status": "BEZ RÓŻNICY WYNIKU (no-op; R-CLAUDE-R3D-D2-GEN-STATUS-EKRAN-20261230): web definiuje tablicę GEN_STATUS (6 wpisów), a renderGenStep używa wyłącznie GEN_STATUS[0] (web, pin 9b019a7d8, gra/src/ui/newGameFlow.ts:2218, renderGenStep). Port nie ma tablicy: jeden klucz ng-gen-status odpowiada wpisowi [0], a kolejne wpisy nie są w webie czytane. Linie tablicy są więc usunięte z portu bez zmiany wyniku. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort)."
       },
       "odziedziczoneCount": 163,
-      "wylaczeniaRazem": 729,
+      "wylaczeniaRazem": 766,
       "odziedziczoneKlasy": {
         "KOMENT-komentarz-portu": 19,
         "STRUKT-nawiasy-puste": 10,

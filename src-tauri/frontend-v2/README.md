@@ -115,8 +115,8 @@ Expected-differences baseline (R-CLAUDE-HARNESS-NEWGAME-B): the run is classifie
 structured record (scenario, kind LOG/DOM/PIX, part, `id` = SHA-256 of the full web+port content of that single hunk), matched
 STRICTLY — no wildcard per scenario, any change of content or a new viewport is a new difference. Categories (see `categories` in
 the JSON, each with description and reference): `NOT_IMPLEMENTED_DISABLED` (settings the port shows as `disabled`),
-`RUST_START_STEP` (step "Utwórz sesję w Rust" instead of web generation screen; the harness clicks it so the port `onStart(...)`
-params are compared too), `PORT_ONLY_FIELD` (`autoBuildEnabled`), `ASYNC_QUERY_DEFAULT` (land fraction default applied after the
+`RUST_START_STEP` was retired by R-CLAUDE-R3D-D2-GEN-STATUS-EKRAN: the port's generation step is the web one and starts the game at once
+(no "Utwórz sesję w Rust" step, no button), so no entry of that category is left in the baseline; `PORT_ONLY_FIELD` (`autoBuildEnabled`), `ASYNC_QUERY_DEFAULT` (land fraction default applied after the
 async Rust snapshot), `PIX_DERIVED` (PNG differs only where the DOM differs) and `KNOWN_BUG_Q27` (probable port bug: default
 `city_states_count`/`civ_types_count` 0 vs 1/2 — listed separately, tracked by task Q27). Exit: 0 = only expected differences
 (KNOWN_BUG are printed in their own section and do not fail the run; `--fail-on-known-bug` makes them exit 3), 1 = at least one

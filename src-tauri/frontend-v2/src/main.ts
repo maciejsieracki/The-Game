@@ -85,7 +85,7 @@ function node<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string): HTM
   return element;
 }
 
-/** D2-33: overlay text of an engine phase key (web MAP_GEN_PHASE_LABELS; `done` = web label 'Gotowe'). */
+/** D2-33: overlay text of an engine phase key, as the web MAP_GEN_PHASE_LABELS; `done` has the web label of generator.ts:849. */
 function mapGenPhaseText(phaseKey: string): string {
   const keys: Record<string, string> = {
     prep: 'mg-phase-prep',
@@ -361,6 +361,8 @@ async function boot(): Promise<void> {
   let flow: typeof import('./ui/newGameFlow') | null = null;
   let nextStartAttempt = 0;
   let latestStartAttempt = 0;
+  // D2-33: the one progress overlay on screen; a newer start hides the overlay of a superseded attempt first.
+  let shownLoading: MapLoadingOverlayHandle | undefined;
   let activeGeneration = 0;
   let activeAttempt = 0;
   // Pan keys of the 3D camera while this window has the focus; not on the start screen, in the wizard or in the 2D view.
@@ -764,6 +766,9 @@ async function boot(): Promise<void> {
           // this attempt only. The engine picks the seed and the overlay does not show it, so the seed is 0 here.
           let loading: MapLoadingOverlayHandle | undefined;
           let unlistenProgress: Unlisten | undefined;
+          // Only one overlay exists: an abandoned attempt that still waits for Rust must not leave a second one behind.
+          shownLoading?.hide();
+          shownLoading = undefined;
           try {
             loading = showMapLoadingOverlay({
               seed: 0,
@@ -772,6 +777,7 @@ async function boot(): Promise<void> {
               typLabel: newGameParams.worldType ?? '',
               mode: 'create',
             });
+            shownLoading = loading;
             unlistenProgress = await listenMapGenProgress(attempt, loading);
             const response = await controller.send<SessionState>({ kind: 'create_session', params });
             const state = response.result.state;
@@ -809,7 +815,10 @@ async function boot(): Promise<void> {
             showNewGameError(error, newGameParams);
           } finally {
             unlistenProgress?.();
-            loading?.hide();
+            if (loading && shownLoading === loading) {
+              shownLoading = undefined;
+              loading.hide();
+            }
           }
         },
       });

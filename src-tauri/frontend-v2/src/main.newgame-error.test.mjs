@@ -29,7 +29,7 @@ async function untilWithin(what, predicate, ms = 10_000) {
 }
 const wizardOpen = (app) => wizard(app) !== null && wizard(app).style.display !== 'none';
 const wizardButton = (app, text) => app.$$('.civ-newgame button').find((b) => b.textContent.includes(text));
-// D2-33: the start is the settings step's button (web „Start gry”); the generation step starts the game by itself.
+// D2-33: the start is the settings step's button (the web start button); the generation step starts the game by itself.
 const createButton = (app) => wizardButton(app, pl('ng-start-game')) ?? wizardButton(app, en('ng-start-game'));
 const sentParams = (app) => app.requests.filter(([, args]) => engineKind(args) === 'create_session').map(([, args]) => args.request.command.params);
 
@@ -187,6 +187,8 @@ test('the changed walk moves every setting that Rust takes away from its default
 test('the first try is still running: another message, and its late answer changes nothing', async () => {
   let release = null;
   let creates = 0;
+  // A failing assertion below must not leave the first answer pending: that would keep its overlay timer alive.
+  test.after(() => release?.());
   const app = await start({
     answer: async (command, args, next) => {
       if (engineKind(args) === 'create_session' && (creates += 1) === 1) await new Promise((done) => { release = done; });
@@ -263,8 +265,8 @@ test('a changed setting goes into the second try, with a new seed', async () => 
   await app.until('settings', () => app.$('.civ-newgame .sett-layout'));
   const speed = app.$$('.civ-newgame .srow').find((row) => row.textContent.includes('Prędkość gry'));
   speed.querySelectorAll('.arr')[1].click();
-  await press(app, () => app.$('.civ-newgame .nav .nb.next'), 'step 4');
-  await app.until('step 4 start button', () => createButton(app));
+  // D2-33: the settings step is the last one before the start; its start button is the step's own action.
+  await untilWithin('step 4 start button', () => createButton(app));
   create(app);
   await app.until('game view', () => app.texts('h1').includes('Gra utworzona'));
   const [first, second] = sentParams(app);
@@ -338,7 +340,7 @@ test('the wizard resumes with every field of NewGameParams', async () => {
   await bundle(['controller/staticCatalog.ts', 'controller/newGameQueries.ts', 'ui/newGameFlow.ts'].map((f) => join(root, 'src', f)), out, { urlAsHash: true });
   const load = (file) => import(pathToFileURL(join(out, file)).href);
   (await load('controller/staticCatalog.js')).installStaticCatalog(wizardCatalog({}));
-  const { createRustNewGameQueriesProvider, planCivAvailabilityBatch, availabilityMapFromBatch } = await load('controller/newGameQueries.js');
+  const { createMockNewGameQueries, createRustNewGameQueriesProvider, planCivAvailabilityBatch, availabilityMapFromBatch } = await load('controller/newGameQueries.js');
   const flow = await load('ui/newGameFlow.js');
   wizard(app).remove();
 
@@ -349,7 +351,10 @@ test('the wizard resumes with every field of NewGameParams', async () => {
       world_density_labels: input.worldDensityLabels, city_states_count_raw: input.cityStatesCountRaw,
       civ_matrix_civ_key: input.civKey, civ_availability_batch: plan.queries,
     });
-    return createRustNewGameQueriesProvider(catalog, { ...input, epochId: input.startEpochId }, availabilityMapFromBatch(plan.keys, catalog.civAvailabilityBatch));
+    const rust = createRustNewGameQueriesProvider(catalog, { ...input, epochId: input.startEpochId }, availabilityMapFromBatch(plan.keys, catalog.civAvailabilityBatch));
+    // The seat 2 screen asks for the matrix of the second civilization, which this catalogue does not hold: a mock stands in.
+    const mock = createMockNewGameQueries();
+    return { ...rust, civMatrixProfile: (civKey) => (civKey === input.civKey ? rust.civMatrixProfile(civKey) : mock.civMatrixProfile(civKey)) };
   };
   const run = async (resume) => {
     app.W.localStorage.clear();
@@ -357,7 +362,7 @@ test('the wizard resumes with every field of NewGameParams', async () => {
     flow.showNewGameFlow({ prepareQueries, previewAvailable: false, resume, onStart: (params) => { started = params; } });
     if (resume) await untilWithin('settings step', () => app.$('.civ-newgame .nav .nb.next'));
     else await walkWizard(app, false);
-    // With a second civilization the settings step leads to the seat 2 screen first (its button reads „Dalej”).
+    // With a second civilization the settings step leads to the seat 2 screen first (its button is the ng-next label).
     if (!createButton(app)) app.$('.civ-newgame .nav .nb.next').click();
     await untilWithin('step 4 start button', () => createButton(app));
     createButton(app).click();
@@ -398,4 +403,122 @@ test('the wizard resumes with every field of NewGameParams', async () => {
   assert.deepEqual(await run(chosen), chosen, 'and again after another failure');
   // Without `resume` the wizard starts from its defaults: nothing of the failed try leaks.
   assert.deepEqual({ ...await run(undefined), seed: 0 }, { ...defaults, seed: 0 });
+});
+
+// D2-33: the engine's map generation reports (`engine_map_gen_progress`) reach the overlay of the running start.
+const PROGRESS_EVENT = 'engine_map_gen_progress';
+const PHASE_LABELS = {
+  prep: 'mg-phase-prep', terrain: 'mg-phase-terrain', landSea: 'mg-phase-land-sea', relief: 'mg-phase-relief',
+  coast: 'mg-phase-coast', riversMain: 'mg-phase-rivers-main', riversFill: 'mg-phase-rivers-fill', forest: 'mg-phase-forest',
+  deposits: 'mg-phase-deposits', starts: 'mg-phase-starts', done: 'mg-phase-done',
+};
+/** Replaces the fixture's no-op event API: every listener is kept, so the test can emit a report like Rust does. */
+function eventBus(app) {
+  const listeners = new Set();
+  app.W.__TAURI__.event.listen = async (event, handler) => {
+    const entry = { event, handler };
+    listeners.add(entry);
+    return () => listeners.delete(entry);
+  };
+  return {
+    emit: (event, payload) => { for (const entry of [...listeners]) if (entry.event === event) entry.handler({ payload }); },
+    count: () => listeners.size,
+  };
+}
+const overlays = (app) => app.$$('.civ-map-load-overlay');
+const overlayPhase = (app) => app.$('.civ-map-load-phase')?.textContent ?? null;
+test('the engine reports move the overlay of the running start; the overlay closes when the start ends', async () => {
+  let release = null;
+  const app = await start({
+    answer: async (command, args, next) => {
+      if (engineKind(args) === 'create_session') await new Promise((done) => { release = done; });
+      return next();
+    },
+  });
+  test.after(() => release?.());
+  const bus = eventBus(app);
+  create(app);
+  await app.until('overlay of the running start', () => overlays(app).length === 1 && bus.count() === 1);
+  bus.emit(PROGRESS_EVENT, { phaseKey: 'terrain', pct: 40, phaseNum: 2, phaseTotal: 10 });
+  assert.equal(overlayPhase(app), `2/10 · ${pl('mg-phase-terrain')}`);
+  assert.equal(app.$('.civ-map-load-bar').style.width, '40%');
+  bus.emit(PROGRESS_EVENT, { phaseKey: 'done', pct: 100, phaseNum: 10, phaseTotal: 10 });
+  assert.equal(overlayPhase(app), `10/10 · ${pl('mg-phase-done')}`);
+  assert.equal(overlays(app).length, 1, 'the overlay stays until the start ends');
+  release();
+  await app.until('game view', () => app.texts('h1').includes('Gra utworzona'));
+  assert.equal(overlays(app).length, 0, 'the overlay closes with the start');
+  assert.equal(bus.count(), 0, 'the listener is removed with the start');
+});
+
+test('every engine phase has its overlay label; an unknown phase shows its key', async () => {
+  let release = null;
+  const app = await start({
+    answer: async (command, args, next) => {
+      if (engineKind(args) === 'create_session') await new Promise((done) => { release = done; });
+      return next();
+    },
+  });
+  test.after(() => release?.());
+  const bus = eventBus(app);
+  create(app);
+  await app.until('overlay of the running start', () => overlays(app).length === 1 && bus.count() === 1);
+  for (const [index, [phaseKey, label]] of Object.entries(PHASE_LABELS).entries()) {
+    bus.emit(PROGRESS_EVENT, { phaseKey, pct: 10, phaseNum: index + 1, phaseTotal: 10 });
+    assert.equal(overlayPhase(app), `${index + 1}/10 · ${pl(label)}`, phaseKey);
+  }
+  bus.emit(PROGRESS_EVENT, { phaseKey: 'mystery', pct: 5, phaseNum: 1, phaseTotal: 10 });
+  assert.equal(overlayPhase(app), '1/10 · mystery');
+  release();
+  await app.until('game view', () => app.texts('h1').includes('Gra utworzona'));
+});
+
+test('a failed start closes its overlay; a late report of that try opens none', async () => {
+  let creates = 0;
+  let release = null;
+  const app = await start({
+    answer: async (command, args, next) => {
+      if (engineKind(args) === 'create_session' && (creates += 1) === 1) await new Promise((done) => { release = done; });
+      return next();
+    },
+  });
+  test.after(() => release?.());
+  const bus = eventBus(app);
+  create(app);
+  await app.until('overlay of the first try', () => overlays(app).length === 1 && bus.count() === 1);
+  // The first try is still in Rust: the second one is refused, its error screen replaces the overlay.
+  app.$$('.civ-newgame .stepbar .si')[0].click();
+  await press(app, () => app.$('.civ-newgame .cta-menu-back'), 'menu button');
+  app.buttonByText('Nowa gra').click();
+  await walkWizard(app, false);
+  create(app);
+  await app.until('error screen', () => app.$(SCREEN));
+  assert.equal(overlays(app).length, 0, 'the error screen has no overlay');
+  bus.emit(PROGRESS_EVENT, { phaseKey: 'forest', pct: 60, phaseNum: 8, phaseTotal: 10 });
+  assert.equal(overlays(app).length, 0, 'a late report of the first try opens no overlay');
+  assert.ok(app.$(SCREEN), 'and the error screen stays');
+  release();
+});
+
+test('a render of the generation step while its start runs does not start a second game', async () => {
+  let release = null;
+  const app = await start({
+    answer: async (command, args, next) => {
+      if (engineKind(args) === 'create_session') await new Promise((done) => { release = done; });
+      return next();
+    },
+  });
+  test.after(() => release?.());
+  // The start button of the settings step: it is detached once the generation step is drawn, but its handler lives on.
+  const startButton = createButton(app);
+  startButton.click();
+  await app.until('create_session in flight', () => release);
+  const drawn = app.$('.civ-newgame .gen-visual');
+  startButton.click();
+  await app.tick();
+  assert.notEqual(app.$('.civ-newgame .gen-visual'), drawn, 'the generation step was drawn again');
+  assert.equal(sentParams(app).length, 1, 'and it still sent one order');
+  release();
+  await app.until('game view', () => app.texts('h1').includes('Gra utworzona'));
+  assert.equal(sentParams(app).length, 1);
 });
