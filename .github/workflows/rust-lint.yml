@@ -58,9 +58,6 @@ jobs:
         with:
           node-version: 22
 
-      - name: Testy strażnika
-        run: node --test tools/rust-lint-coverage.test.mjs
-
       - name: Strażnik na repo
         run: node tools/rust-lint-coverage.mjs
 

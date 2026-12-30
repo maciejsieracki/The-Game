@@ -1,0 +1,16 @@
+genopts_equal=1
+wall_s=29.932
+user_s=18.13
+sys_s=0.02
+rand_calls=501153
+map=EQUAL
+full=7133f6eacc52934b
+phase prep+terrain cpu=0.042 wall=0.088
+phase landSea cpu=1.042 wall=1.667
+phase relief cpu=2.038 wall=3.361
+phase coast cpu=0.084 wall=0.163
+phase riversMain cpu=0.544 wall=0.849
+phase riversFill cpu=13.204 wall=21.938
+phase forest cpu=0.076 wall=0.152
+phase deposits cpu=0.080 wall=0.162
+phase starts cpu=1.038 wall=1.547

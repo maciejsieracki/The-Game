@@ -52,9 +52,15 @@ edpl-koszty = − costs
 edpl-skarbiec-sie-wyczerpuje = The treasury is running out
 edpl-koszty-przewyzszaja-wplywy = costs exceed income.
 edpl-przy-zerze-utrzymanie-budynkow = At zero, building upkeep is no longer covered.
-edpl-handel-handel = +{ $handel } trade
+edpl-handel-handel = +{ $handel } { $handelNum ->
+    [one] from trade
+   *[other] from trade
+    }
 edpl-bez-handlu = no trade
-edpl-budynki = buildings
+edpl-budynki-licznik = { $count } { $countNum ->
+    [one] building
+   *[other] buildings
+    }
 edpl-wplywy-ture = INCOME / TURN
 edpl-koszty-ture = COSTS / TURN
 edpl-skarbiec-imperium-bilans-ture-2 = IMPERIAL TREASURY — BALANCE / TURN
@@ -136,18 +142,18 @@ edpl-brutto = Gross
 edpl-netto = net
 edpl-ture = / turn
 edpl-nauka-imperium = IMPERIAL SCIENCE
-edpl-pn-ture = SP / turn
-edpl-pn = SP
+edpl-pn-ture = Science pts / turn
+edpl-pn = Science pts
 edpl-nauka-nie-ma-dzis = (Science has no costs today — gross = net)
 edpl-bank-badan = Research bank
-edpl-pn-2 = PN
+edpl-pn-2 = Science pts
 edpl-brak-miast-produkcja-nauki = No cities — Science production will appear once you found settlements.
-edpl-pn-finansowana = SP · funded
+edpl-pn-finansowana = Science pts · funded
 edpl-podatku = of tax
 edpl-tur = turns
 edpl-1-tury = 1 turn
 edpl-badane-teraz = RESEARCHING NOW
-edpl-pn-eta = SP · ETA
+edpl-pn-eta = Science pts · ETA
 edpl-koszt-celu-nieznany-dane = Target cost unknown (tech data mismatched) · bank
 edpl-brak-wybranego-celu = No target selected
 edpl-zrodlo-finansowania = FUNDING SOURCE
@@ -184,7 +190,7 @@ edpl-surowiec-moze-zejsc-z = (a resource may come from another city's stock); fu
 edpl-surowiec-sekcja-surowce-karta = resource: RESOURCES section → resource card → "See consumption details".
 edpl-wiersz-suma-srednia = The “TOTAL / AVERAGE” row
 edpl-na-dole-suma-dla = at the bottom — a sum for each column except
-edpl-wzrost-tam-srednia-z = GROWTH (there an average of the cities whose growth is known).
+edpl-wzrost-tam-srednia-z = GROWTH (an average of the cities whose growth is known).
 edpl-cale-imperium = Whole empire
 edpl-miasta-produkcja = CITIES — PRODUCTION
 edpl-0-miast = 0 cities
@@ -193,7 +199,7 @@ edpl-pkt-ture = pts/turn
 edpl-skarbiec = treasury
 edpl-ture-2 = /turn
 edpl-nauka-3 = science
-edpl-pn-ture-2 = SP/turn
+edpl-pn-ture-2 = Science pts/turn
 edpl-produkowanych-surowcow-imperiu = resources produced (empire)
 edpl-wplywy-do-skarbca = Treasury income
 edpl-podatek-2 = TAX
@@ -206,8 +212,8 @@ edpl-bez-utrzymania-jednostek-to = Without unit upkeep — that is a cost of the
 edpl-pelny-bilans-imperium-zakladka = Full empire balance: Treasury tab.
 edpl-produkcja-nauki = Science production
 edpl-suma-zakresu = Scope total:
-edpl-bank-nauki-imperium = imperial research bank:
-edpl-pn-pasek-udzial-miasta = SP. Bar = the city's share relative to
+edpl-bank-nauki-imperium = imperial science bank:
+edpl-pn-pasek-udzial-miasta = Science pts. Bar = the city's share relative to
 edpl-najsilniejszego-w-zakresie = the strongest one in scope.
 edpl-produkowane-surowce = Produced resources
 edpl-brak-surowcow-z-dodatnia = No resources with positive own production.
@@ -283,7 +289,7 @@ edpl-budynki-zdrowia = HEALTH BUILDINGS
 edpl-cywilizacja = CIVILISATION
 edpl-studnia-akwedukt-laznia-public = Well · Aqueduct · Public bath. They raise Happiness
 edpl-patrz-budynki = (see “Buildings” in the source breakdown below) and the city's population cap.
-edpl-szczescie-zadowolenie = Happiness · contentment
+edpl-szczescie-zadowolenie = Happiness
 edpl-suma-netto-wszystkie-miasta = Net total (all cities)
 edpl-poziom-zadowolenia-pojawi-sie = The happiness level will appear after the first turn.
 edpl-rozbicie-na-zrodla-pojawi = The source breakdown will appear after the first turn.

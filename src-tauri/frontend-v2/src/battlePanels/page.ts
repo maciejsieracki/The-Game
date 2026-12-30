@@ -4,11 +4,19 @@
  * The window belongs to `src-tauri/src/gpu3d/panel_window.rs`. It sends the state of the panels (event `STATE`); this
  * page draws them with the ported panels of the web and answers where they are. The window is shown only after that
  * answer, and only the panels that take the mouse there keep it from the map. No rule of the game is counted here.
+ *
+ * A state carries only the parts of `panels` that changed (all of them for a new page and a new battle). Rust sends the
+ * next one after the answer to the last one, so every state is answered.
  */
 import { createTauriTransport } from '../controller/transport.ts';
 import { setLanguage, t } from '../i18n';
 import { layoutSiegeHud1E, mountSiegeHud1E, setSiegeHudVisible, updateSiegeHud1E } from '../ui/siegeHud1E';
 import type { SiegeHudState } from '../ui/siegeHud1E';
+import type { BattleMinimapViewport } from '../ui/battleMinimap';
+import { mountBattleLayer } from './battleLayer';
+import type { CameraState, CardState, LabelsState } from './battleLayer';
+import { mountTempoMinimap } from './tempoMinimap';
+import type { FieldState, MapUnit, TempoState } from './tempoMinimap';
 
 /** `STATE_EVENT` and `COMMAND` in `panel_window.rs`. */
 const STATE = 'battle-panels://state';
@@ -20,11 +28,29 @@ type SiegeHud = Omit<SiegeHudState, 'cityName' | 'breachLabel'> & {
   wallState: 'gateBreached' | 'segmentDamaged' | 'whole';
 };
 
+/** `for_page` in `battle_panels.rs`. */
+interface Panels {
+  /** `null` = a battle without a wall. */
+  siege: SiegeHud | null;
+  /** Number of the battle, given back with each input. */
+  battle: number;
+  tempo: TempoState;
+  field: FieldState;
+  units: MapUnit[];
+  viewport: BattleMinimapViewport;
+  turn: number;
+  labels: LabelsState;
+  /** `null` = no label. */
+  camera: CameraState | null;
+  card: CardState | null;
+  cursor: readonly [x: number, y: number] | null;
+}
+
 /** `State` in `panel_window.rs`. */
 interface PanelsState {
   seq: number;
   language: string | null;
-  panels: { siege: SiegeHud };
+  panels: Partial<Panels>;
 }
 
 const WALL_STATE = {
@@ -42,6 +68,9 @@ const LAYOUT = { rosterLeftPx: 16, railRightPx: 88, topPanelPx: 68 + 38 + 8, bot
 const transport = createTauriTransport();
 /** Number of the drawn state, 0 = none. */
 let drawn = 0;
+/** The parts received so far. */
+const known: Partial<Panels> = {};
+let language: string | null | undefined;
 
 function answer(input: Readonly<Record<string, unknown>>): void {
   transport.invoke(COMMAND, { input }).catch((error: unknown) => console.error(`[battlePanels] ${String(error)}`));
@@ -50,19 +79,52 @@ function answer(input: Readonly<Record<string, unknown>>): void {
 /** Where the panels are and whether they take the mouse, as the browser sees them. */
 function report(): void {
   if (!drawn) return;
-  const rects = Array.from(document.querySelectorAll<HTMLElement>('[data-siege-panel]'), (panel) => {
+  const panels = known.siege ? Array.from(document.querySelectorAll<HTMLElement>('[data-siege-panel]')) : [];
+  if (known.tempo) panels.push(minimap.element, ...layer.shown());
+  const rects = panels.map((panel) => {
     const { x, y, width, height } = panel.getBoundingClientRect();
     return { x, y, width, height, input: getComputedStyle(panel).pointerEvents !== 'none' };
   });
   answer({ kind: 'layout', seq: drawn, rects });
 }
 
-function show(state: PanelsState): void {
-  setLanguage(state.language ?? navigator.languages);
-  const { wallState, cityName, ...siege } = state.panels.siege;
+function drawSiege(hud: SiegeHud | null): void {
+  setSiegeHudVisible(hud !== null);
+  if (!hud) return;
+  const { wallState, cityName, ...siege } = hud;
   updateSiegeHud1E({ ...siege, cityName: cityName ?? t('bpan-no-data'), breachLabel: t(WALL_STATE[wallState]) });
+}
+
+/** Draws the changed parts; new texts change them all. */
+function draw(news: Partial<Panels>, texts: boolean): void {
+  if (news.battle !== undefined) {
+    minimap.reset();
+    layer.reset();
+  }
+  if (known.siege !== undefined && (texts || news.siege !== undefined)) drawSiege(known.siege);
+  const { tempo, field, units, viewport, turn, labels, camera, card, cursor } = known;
+  minimap.element.style.display = tempo ? 'flex' : 'none';
+  if (tempo && (texts || news.tempo)) minimap.drawTempo(tempo);
+  if (field && units && viewport && (news.field || news.units || news.viewport)) minimap.drawMinimap(field, units, viewport);
+  if (tempo && turn !== undefined && (texts || news.tempo || news.turn !== undefined)) layer.drawPause(tempo.paused, turn, tempo.speedMul);
+  if (texts) layer.translate();
+  if (labels && news.labels) layer.drawLabels(labels, camera ?? null);
+  else if (news.camera !== undefined) layer.moveCamera(news.camera);
+  if (card !== undefined && (texts || news.card !== undefined)) layer.drawCard(card);
+  if (cursor !== undefined && news.cursor !== undefined) layer.moveCard(cursor);
+}
+
+function show(state: PanelsState): void {
+  Object.assign(known, state.panels);
   drawn = state.seq;
-  report();
+  try {
+    const texts = state.language !== language;
+    if (texts) setLanguage(state.language ?? navigator.languages);
+    language = state.language;
+    draw(state.panels, texts);
+  } finally {
+    report();
+  }
 }
 
 // The layer of the web battle (`this.overlay`, `battleScene.ts:2819-2829`), without its dark background.
@@ -71,6 +133,9 @@ Object.assign(overlay.style, { position: 'fixed', inset: '0', zIndex: '9999' });
 mountSiegeHud1E(overlay, {});
 layoutSiegeHud1E(LAYOUT);
 setSiegeHudVisible(true);
+const minimap = mountTempoMinimap(overlay, (input) => answer({ kind: 'input', battle: known.battle, input }));
+minimap.element.style.display = 'none';
+const layer = mountBattleLayer(overlay);
 window.addEventListener('resize', report);
 transport
   .listen<PanelsState>(STATE, show)

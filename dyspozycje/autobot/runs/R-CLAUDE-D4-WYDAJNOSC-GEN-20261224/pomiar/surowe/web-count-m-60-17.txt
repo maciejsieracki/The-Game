@@ -1,0 +1,62 @@
+wall_s=74.258
+user_s=64.81
+sys_s=0.14
+rand_calls=120108
+full=083bd7ae1a0e7a77
+phase prep cpu=0.010 wall=0.024
+phase terrain cpu=0.057 wall=0.104
+phase landSea cpu=0.699 wall=0.957
+phase relief cpu=0.609 wall=0.715
+phase coast cpu=0.062 wall=0.066
+phase riversMain cpu=41.069 wall=44.102
+phase riversFill cpu=21.748 wall=27.715
+phase forest cpu=0.025 wall=0.025
+phase deposits cpu=0.104 wall=0.108
+phase starts cpu=0.424 wall=0.436
+count aStarRiverToSea=1590
+count aStarRiverToTarget=1587
+count buildGridRouteCandidates=55
+count buildOceanReachableRiverHexKeys=114
+count buildOpenOceanDistanceField=3
+count collectCoastInlandGrowCandidates=42098
+count collectInlandDrainGrowCandidates=13985
+count collectRiverHexKeys=114
+count collectRiverPathHexKeys=1217
+count computeRiverProximityStats=58
+count d.fill_passes=45
+count d.fill_patch_hexes=3239
+count d.fill_patches=160
+count d.fill_patches_oversized=26
+count d.force_candidates=55
+count d.medium_reject_start_not_on_main=597
+count enforceMaxDryLowlandPatches=28
+count ensureRiverGridAndProximity=28
+count estimateLandCentroidFromSeed=1590
+count fillDryLowlandPatches=28
+count finalizeCoastAndInlandWater=10
+count finalizeMediumPath=740
+count generateMediumTributariesFromMainRivers=42
+count generateRivers=1
+count greedyRiverDrainToSea=733
+count groupLandMassKeys=12
+count growRiverFromCoastInland=17089
+count growRiverInlandBeforeDrainage=1590
+count isPathTooCloseToRiverHexes=1907
+count oceanConnectedWaterKeys=73
+count rankNetworkJunctionCandidates=55
+count repairRiverPathAdjacency=4102
+count sanitizeRiverTurnWindow=1681
+count topUpRiverGridCoverage=1
+count traceMediumRiver=880
+count traceRiver=1590
+count traceRiverForGridFill=873
+count traceRiverFromCoast=17089
+count traceTributary=572
+count tryDrainDryPatchFromRelief=160
+count tryForceCellRiverConnection=139
+count tryForceRiverThroughDryPatch=19
+count tryPlaceGridSource=55
+count x.aStarSea_expanded=15092
+count x.aStarTarget_expanded=40922
+count x.aStarTarget_found=649
+count x.centroid_hexes=5495040

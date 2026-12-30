@@ -368,6 +368,12 @@ impl BattleOverlay {
         self.active.as_ref()
     }
 
+    /// Tests only (cards on every kind of tile).
+    #[cfg(test)]
+    pub fn test_active_mut(&mut self) -> &mut ActiveBattle {
+        self.active.as_mut().expect("battle")
+    }
+
     /// The camera the shown battle is drawn with (`None` = no battle).
     #[must_use]
     pub fn camera(&self) -> Option<&BattleCamera> {

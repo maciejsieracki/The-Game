@@ -9,6 +9,8 @@
 //! `:2184-2191`: unit model, then terrain), so it goes to whatever is behind
 //! the badge. [`map_target`] is that second pick.
 
+use std::sync::{Arc, LazyLock};
+
 use civ_renderer::cities::overlay::{CanvasTexture, TextureFilter};
 use civ_renderer::cities::CityStatChips;
 use civ_renderer::gpu::SpriteDraw;
@@ -24,10 +26,10 @@ use super::scene::SessionScene;
 
 /// The pixels do not matter for the hit: three's `Sprite.raycast` tests the
 /// whole quad, transparent corners included.
-const NO_PIXELS: CanvasTexture = CanvasTexture {
+static NO_PIXELS: LazyLock<CanvasTexture> = LazyLock::new(|| CanvasTexture {
     width: 1,
     height: 1,
-    rgba: Vec::new(),
+    rgba: Arc::default(),
     premultiplied: Vec::new(),
     hash: 0,
     min_filter: TextureFilter::Linear,
@@ -36,7 +38,7 @@ const NO_PIXELS: CanvasTexture = CanvasTexture {
     srgb: true,
     flip_y: true,
     version: 1,
-};
+});
 
 /// Badges on hexes of one row and height are coplanar: their hit distances
 /// differ only by rounding (web: which one wins is float noise). Such a tie
@@ -164,7 +166,9 @@ mod tests {
     use crate::gpu3d::runtime::{
         test_map_input, test_open_battle, test_scene, test_scene_mut, test_world, World,
     };
-    use civ_renderer::gpu::{project_to_pixel, unit_batches, GpuContext, GpuError, MeshBatch};
+    use civ_renderer::gpu::{
+        project_to_pixel, unit_batches, GpuContext, GpuError, MeshBatch, SharedBatch,
+    };
     use civ_view_model::{CityBadgeDto, CityId};
     use std::sync::{Arc, Mutex};
 
@@ -271,7 +275,7 @@ mod tests {
         }
 
         /// The badge batches of the next frame (`World::render`).
-        fn badges(&mut self) -> Vec<MeshBatch> {
+        fn badges(&mut self) -> Vec<SharedBatch> {
             let camera = self.camera();
             test_scene_mut(&mut self.world)
                 .label_batches(&camera, W, H)
@@ -405,6 +409,37 @@ mod tests {
         }
     }
 
+    /// R-CLAUDE-R3D-D2-MAPA-UI-STAN-OKNO-20261224: under the city panel no
+    /// badge is drawn and none takes the cursor (`isWorldMapUnitMode`,
+    /// `main.ts:6734`, `:32261`); the hex behind it does.
+    #[test]
+    fn a_badge_hidden_by_the_city_panel_is_no_target() {
+        let mut w = Window::new(1.0, &[]);
+        w.select_unit_away_from(OSTIA);
+        w.look_at(OSTIA, 10.0);
+        let [l, t, r, b] = w.badge_px(OSTIA);
+        let (x, y) = ((l + r) / 2.0, (t + b) / 2.0);
+        let generation = w.scene().generation();
+        let panel = |city: serde_json::Value| {
+            let ui = serde_json::json!({
+                "kind": "mapUi", "sessionGeneration": generation, "borders": true,
+                "tradeRoutes": true, "workers": true, "cityPanel": city,
+                "buildMode": { "kind": "off" },
+            });
+            crate::gpu3d::parse_input(crate::gpu3d::UI_WINDOW_LABEL, ui).expect("state")
+        };
+        assert_eq!(w.hover(x, y).as_deref(), Some(OSTIA));
+        w.input(&panel(1.into()));
+        assert!(!w.badges().iter().any(|b| b.label.starts_with("badge:")));
+        assert_eq!(w.hover(x + 1.0, y), None);
+        let (camera, rect) = (w.camera(), w.rig.client_rect());
+        let behind = map_target(w.scene(), &camera, &rect, x + 1.0, y).expect("pick");
+        assert!(behind.is_some() && w.scene().hover_hex() == behind);
+        w.input(&panel(serde_json::Value::Null));
+        assert_eq!(w.expanded(), None, "until the cursor moves");
+        assert_eq!(w.hover(x, y).as_deref(), Some(OSTIA));
+    }
+
     /// A badge wider and higher than its hex: over the neighbour hex the
     /// badge of the city is expanded, while the map target (route preview,
     /// the hex of a web click) is the hex behind the badge.
@@ -477,7 +512,7 @@ mod tests {
         let camera = w.camera();
         let mut badges = w.badges();
         badges.retain(|b| b.label == format!("badge:{OSTIA}"));
-        let frame = |objects: &[MeshBatch]| {
+        let frame = |objects: &[SharedBatch]| {
             w.scene()
                 .render(&ctx, W, H, objects, &camera)
                 .expect("frame")
@@ -518,7 +553,7 @@ mod tests {
         let texture = |w: &mut Window, id: &str| {
             let label = format!("badge:{id}");
             let drawn = w.badges().into_iter().find(|b| b.label == label);
-            let t = drawn.expect("badge").texture.expect("canvas");
+            let t = drawn.expect("badge").texture.clone().expect("canvas");
             (t.width, t.height)
         };
         let plain = w.badge_px(OSTIA);

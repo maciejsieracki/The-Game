@@ -12,7 +12,7 @@ ccn-close = Close
 
 # src/ui/cityAttackChoice.ts
 cac-garrison-count = Garrison: {""}
-cac-garrison-units = {""} units
+cac-garrison-units = {""} unit(s)
 cac-garrison = Garrison
 cac-garrison-empty = Empty garrison
 cac-kicker = Attack on a city
@@ -53,7 +53,7 @@ ufp-info = Information
 ufp-cancel = Cancel
 
 # src/ui/cityUnitPick.ts
-cup-prompt = A city and troops on the same tile
+cup-prompt = A city and troops on the same hex
 cup-population = Population {""}
 cup-movement = Movement {""}
 cup-kicker = Same hex

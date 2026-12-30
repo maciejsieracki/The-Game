@@ -41,10 +41,12 @@ fn units_parses_and_spot_checks() {
         epoki_braz,
         epoki_zelazo
     );
-    // Web 91dc998a: Rydwan (woly) przeniesiony Braz -> Kamien (units.json, zmierzone: 11/39/25; pin edb8fb56: 10/40/25).
+    // Web pin 07d2fbd72 (D6 units repin): `Konnica` (cavalry) and `Jeździec chiński` (Chinese horse rider)
+    // moved from Bronze to Iron (`git show 07d2fbd72:gra/data/units.json`: Stone 11 / Bronze 37 / Iron 27).
+    // Before (pin 91dc998a) 11/39/25.
     assert_eq!(epoki_kamien, 11);
-    assert_eq!(epoki_braz, 39);
-    assert_eq!(epoki_zelazo, 25);
+    assert_eq!(epoki_braz, 37);
+    assert_eq!(epoki_zelazo, 27);
 
     let w = &units[0];
     println!(

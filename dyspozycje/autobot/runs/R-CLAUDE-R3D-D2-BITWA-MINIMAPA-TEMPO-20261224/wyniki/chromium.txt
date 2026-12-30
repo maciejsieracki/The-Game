@@ -1,0 +1,13 @@
+1280x800 DPI 1: 14/14 stanow zgodnych (DOM, prostokaty, style, piksele okna i minimapy, zgloszony uklad); panel x y w h = 1028 622 236 162
+1920x1080 DPI 1: 14/14 stanow zgodnych (DOM, prostokaty, style, piksele okna i minimapy, zgloszony uklad); panel x y w h = 1668 902 236 162
+900x600 DPI 1: 14/14 stanow zgodnych (DOM, prostokaty, style, piksele okna i minimapy, zgloszony uklad); panel x y w h = 648 422 236 162
+640x480 DPI 1: 14/14 stanow zgodnych (DOM, prostokaty, style, piksele okna i minimapy, zgloszony uklad); panel x y w h = 388 302 236 162
+400x260 DPI 1: 14/14 stanow zgodnych (DOM, prostokaty, style, piksele okna i minimapy, zgloszony uklad); panel x y w h = 148 82 236 162
+230x150 DPI 1: 14/14 stanow zgodnych (DOM, prostokaty, style, piksele okna i minimapy, zgloszony uklad); panel x y w h = -22 -28 236 162
+1280x800 DPI 2: 14/14 stanow zgodnych (DOM, prostokaty, style, piksele okna i minimapy, zgloszony uklad); panel x y w h = 1028 622 236 162
+900x600 DPI 2: 14/14 stanow zgodnych (DOM, prostokaty, style, piksele okna i minimapy, zgloszony uklad); panel x y w h = 648 422 236 162
+1280x800 DPI 1.5: 14/14 stanow zgodnych (DOM, prostokaty, style, piksele okna i minimapy, zgloszony uklad); panel x y w h = 1028 622 236 162
+gesty 1280x800 DPI 1: klik=zgodne[20.0,93.0]; klik 5 px obok=zgodne[35.0,78.0]; przeciagniecie=zgodne[26.8,92.0]; przeciagniecie poza panel=zgodne[370.1,1092.1]; ruch po puszczeniu=zgodne[370.1,1092.1]; klik w przycisk nie rusza kamery=zgodne[370.1,1092.1]
+gesty 900x600 DPI 2: klik=zgodne[20.0,93.0]; klik 5 px obok=zgodne[35.0,78.0]; przeciagniecie=zgodne[26.8,92.0]; przeciagniecie poza panel=zgodne[255.8,813.5]; ruch po puszczeniu=zgodne[255.8,813.5]; klik w przycisk nie rusza kamery=zgodne[255.8,813.5]
+gesty 400x260 DPI 1: klik=zgodne[20.0,93.0]; klik 5 px obok=zgodne[35.0,78.0]; przeciagniecie=zgodne[26.8,92.0]; przeciagniecie poza panel=zgodne[105.4,340.0]; ruch po puszczeniu=zgodne[105.4,340.0]; klik w przycisk nie rusza kamery=zgodne[105.4,340.0]
+bledy stron: 0; roznice: 0

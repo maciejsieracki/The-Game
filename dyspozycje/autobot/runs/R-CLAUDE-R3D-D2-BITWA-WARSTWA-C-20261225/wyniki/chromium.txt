@@ -1,0 +1,13 @@
+1280x800 DPI 1: 25 chwil, 42 liczb (najwiecej naraz 5); najwieksza roznica polozenia 0.0000 px
+1920x1080 DPI 1: 25 chwil, 42 liczb (najwiecej naraz 5); najwieksza roznica polozenia 0.0000 px
+900x600 DPI 1.5: 25 chwil, 42 liczb (najwiecej naraz 5); najwieksza roznica polozenia 0.0000 px
+640x400 DPI 2: 25 chwil, 42 liczb (najwiecej naraz 5); najwieksza roznica polozenia 0.0000 px
+mysz nad karta i znacznikiem trafia w tlo strony: true, true; zdarzenia: pointermove:DIV pointerdown:DIV wheel:DIV
+5 liczb, b) kamera stoi, bez wiadomosci: skrypt i pomiar ukladu mediana 0.10 ms, maks. 0.20 ms na klatke; odstep klatek 16.7 ms; wiadomosci 0, 0 B
+5 liczb, kamera w ruchu, wiadomosc co klatke (tak dzialaloby a) zawsze): skrypt i pomiar ukladu mediana 0.20 ms, maks. 4.00 ms na klatke; odstep klatek 16.7 ms; wiadomosci 110, 29634 B
+20 liczb, b) kamera stoi, bez wiadomosci: skrypt i pomiar ukladu mediana 0.10 ms, maks. 0.20 ms na klatke; odstep klatek 16.7 ms; wiadomosci 0, 0 B
+20 liczb, kamera w ruchu, wiadomosc co klatke (tak dzialaloby a) zawsze): skrypt i pomiar ukladu mediana 0.30 ms, maks. 0.40 ms na klatke; odstep klatek 16.7 ms; wiadomosci 110, 29634 B
+60 liczb, b) kamera stoi, bez wiadomosci: skrypt i pomiar ukladu mediana 0.10 ms, maks. 0.20 ms na klatke; odstep klatek 16.7 ms; wiadomosci 0, 0 B
+60 liczb, kamera w ruchu, wiadomosc co klatke (tak dzialaloby a) zawsze): skrypt i pomiar ukladu mediana 0.40 ms, maks. 0.70 ms na klatke; odstep klatek 16.7 ms; wiadomosci 110, 29634 B
+maszyna: Intel(R) Xeon(R) Processor @ 2.30GHz, 4 rdzenie (kontener bez karty graficznej)
+bledy stron: 0; roznice: 0

@@ -1,0 +1,7 @@
+== bez kompozytora
+zmian obrazu 3D 146, znacznika 146, sparowanych 146; odczyt obu pikseli co 0.05 ms
+znacznik za obrazem 3D [ms]: min -3.9 mediana 7.8 p95 15.4 max 19.6
+== z kompozytorem
+zmian obrazu 3D 135, znacznika 135, sparowanych 135; odczyt obu pikseli co 0.02 ms
+znacznik za obrazem 3D [ms]: min -6.5 mediana 15.6 p95 24.3 max 31.0
+maszyna:  Intel(R) Xeon(R) Processor @ 2.30GHz, 4 rdzenie, obciazenie 5.14; WGPU "llvmpipe (LLVM 20.1.2, 256 bits)"
