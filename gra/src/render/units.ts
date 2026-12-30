@@ -5731,7 +5731,7 @@ function attachEmbarkBoat(group: THREE.Group): void {
   const woodDark  = mkMat(0x7a5530);
 
   const boat = new THREE.Group();
-  const Y = 0.06 * HEX_R; // kadłub nisko na kafelku wody (jak galera: HULL_Y)
+  const Y = 0.06 * HEX_R; // kadłub nisko na kafelku wody
 
   // Dno.
   const bottom = new THREE.Mesh(mkBox(0.34, 0.05, 0.62), woodDark);
@@ -5744,7 +5744,7 @@ function attachEmbarkBoat(group: THREE.Group): void {
   const sideR = new THREE.Mesh(mkBox(0.06, 0.12, 0.62), woodLight);
   sideR.position.set(0.17 * HEX_R, Y + 0.06 * HEX_R, 0);
   boat.add(sideR);
-  // Dziób (−Z, jak galera) i rufa (+Z) — uniesione klocki.
+  // Dziób (−Z) i rufa (+Z) — uniesione klocki.
   const bow = new THREE.Mesh(mkBox(0.30, 0.14, 0.10), woodLight);
   bow.position.set(0, Y + 0.05 * HEX_R, -0.33 * HEX_R);
   bow.rotation.x = -0.35;

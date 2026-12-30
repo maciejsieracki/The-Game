@@ -67,5 +67,10 @@ Dane: nie atakuje; podjeżdża pod mur i daje piechocie wejście na koronę (HP 
 - Galera: bębniarz przeniesiony sprzed masztu na rufę (przed masztem zasłaniał go żagiel i nie siedziałby twarzą
   do wioślarzy).
 - Galera: wachlarz aplustre leży w płaszczyźnie burty (czytelny z boku), nie rozkłada się na boki.
+- Galera (obrona r1): sztag rufowy kończy się w środkowej desce aplustre i przechodzi nad głową sternika; ta deska
+  jest wyższa i zawija się nad jego głową (przedtem jej koniec wchodził w tył głowy).
+- Galera (obrona r1): wojownik na dziobie stoi obok osi (po lewej burcie, +X), a nie na środku — środkiem idzie
+  sztag dziobowy; włócznię trzyma po prawej stronie liny, tarczę po lewej; stopy ma węziej, żeby nie wystawały za burtę, a w pozie `atak`
+  wysuwa się o 0,06 j.a. do przodu.
 - Wieża: cały model przeskalowany o 0,93 (wysokość 0,756·HEX_R; tabliczka jednostki zostaje czytelna); na licu
   pomostu zrzutowego dodany pas w kolorze gracza i okucia z brązu.

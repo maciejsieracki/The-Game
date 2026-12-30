@@ -8,7 +8,8 @@
  *    korzeń bez obrotu (widok bitwy nadpisuje `rotation.y`),
  *  - kolor gracza: materiał w kolorze właściciela ma istotny udział geometrii
  *    i zmienia się razem z kolorem; geometria nie zależy od koloru,
- *  - gabaryt: wysokość <= 0,78·HEX_R (tabliczka jednostki), spód przy podłożu.
+ *  - gabaryt: wysokość <= 0,78·HEX_R (tabliczka jednostki), spód przy podłożu,
+ *  - liny galery nie przecinają głów załogi (pozy `plyniecie` i `atak`).
  *
  * Usage (z gra/): node tools/braz-g9-modele-test.cjs
  */
@@ -21,6 +22,8 @@ const esbuild = require(path.join(GRA, 'node_modules', 'esbuild'));
 const entry = `
   export { buildUnitModel } from './src/render/units';
   export { HEX_R } from './src/render/hexutil';
+  export { G3Model } from './src/render/kamien-ksztalty-g3';
+  export { buildGaleraBrazG9 } from './src/render/braz-g9-galera';
   export * as THREE from 'three';
 `;
 
@@ -33,7 +36,7 @@ const ok = (cond, msg) => { if (!cond) fails++; console.log((cond ? 'PASS ' : 'F
     stdin: { contents: entry, resolveDir: GRA, loader: 'ts' }, bundle: true, format: 'cjs', platform: 'node', outfile: out, logLevel: 'error',
     loader: { '.json': 'json', '.png': 'dataurl', '.jpg': 'dataurl', '.webp': 'dataurl', '.mp3': 'dataurl', '.svg': 'dataurl', '.css': 'empty' },
   });
-  const { buildUnitModel, HEX_R, THREE } = require(out);
+  const { buildUnitModel, buildGaleraBrazG9, G3Model, HEX_R, THREE } = require(out);
   fs.unlinkSync(out);
 
   const OWNER = 0x2f6fe0;
@@ -94,6 +97,51 @@ const ok = (cond, msg) => { if (!cond) fails++; console.log((cond ? 'PASS ' : 'F
   const tower = buildUnitModel('obleznicza', OWNER, 'Wieża oblężnicza');
   const tb = new THREE.Box3().setFromObject(tower);
   ok(-tb.min.z > tb.max.z, `Wieża: pchacze za wieżą (−Z dalej niż +Z: ${(tb.min.z / HEX_R).toFixed(2)} / ${(tb.max.z / HEX_R).toFixed(2)})`);
+
+  // liny (sztagi, wanty, szoty) nie przecinają głów załogi galery — obie pozy.
+  // Model bez scalania (finish podmieniony), żeby głowy i liny były osobnymi meshami.
+  const finish = G3Model.prototype.finish;
+  G3Model.prototype.finish = function () { return this.root; };
+  for (const poza of ['plyniecie', 'atak']) {
+    const root = buildGaleraBrazG9(OWNER, poza);
+    root.updateMatrixWorld(true);
+    const heads = [], ropes = [];
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      o.geometry.computeBoundingBox();
+      const s = o.geometry.boundingBox.getSize(new THREE.Vector3());
+      // głowa postaci = klocek 0,6 × 0,55 × 0,54; jej grupa niesie też włosy / hełm
+      if (Math.abs(s.x - 0.6) < 0.005 && Math.abs(s.y - 0.55) < 0.005 && Math.abs(s.z - 0.54) < 0.005) heads.push(o.parent);
+      else if (s.x <= 0.02 && s.z <= 0.02 && s.y >= 0.4) ropes.push(o);
+    });
+    const hits = [];
+    heads.forEach((h) => {
+      const inv = h.matrixWorld.clone().invert();
+      const headBox = new THREE.Box3();
+      h.traverse((o) => {
+        if (!o.isMesh) return;
+        o.geometry.computeBoundingBox();
+        headBox.union(o.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld)));
+      });
+      const scale = h.getWorldScale(new THREE.Vector3()).x;
+      for (const rope of ropes) {
+        const bb = rope.geometry.boundingBox;
+        const toHead = inv.clone().multiply(rope.matrixWorld);
+        const a = new THREE.Vector3(0, bb.min.y, 0).applyMatrix4(toHead);
+        const b = new THREE.Vector3(0, bb.max.y, 0).applyMatrix4(toHead);
+        const radius = (bb.max.x - bb.min.x) / 2 * rope.getWorldScale(new THREE.Vector3()).x / scale;
+        const box = headBox.clone().expandByScalar(radius);
+        const hit = new THREE.Ray(a, b.clone().sub(a).normalize()).intersectBox(box, new THREE.Vector3());
+        if (box.containsPoint(a) || (hit && a.distanceTo(hit) <= a.distanceTo(b))) {
+          const p = new THREE.Vector3().setFromMatrixPosition(root.children[0].matrixWorld.clone().invert().multiply(h.matrixWorld));
+          hits.push(`głowa (${p.toArray().map((n) => n.toFixed(2))})`);
+        }
+      }
+    });
+    ok(heads.length === 15 && ropes.length >= 6, `Galera ${poza}: znaleziono ${heads.length} głów (15) i ${ropes.length} lin (>= 6)`);
+    ok(hits.length === 0, `Galera ${poza}: liny nie przecinają głów (${hits.length ? hits.join('; ') : 'brak przecięć'})`);
+  }
+  G3Model.prototype.finish = finish;
 
   // inne machiny oblężnicze bez zmiany modelu
   const siege = (n) => { let m = 0; buildUnitModel('obleznicza', OWNER, n).traverse((o) => { if (o.isMesh) m++; }); return m; };

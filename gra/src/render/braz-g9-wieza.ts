@@ -241,7 +241,7 @@ function colours(m: G3Model): void {
   for (const side of [-1, 1] as const) {
     shield(m, m.body, side * (wx(1.55) + 0.075), 1.56, -0.19, side * Math.PI / 2, 0.14, OWNER, LACE);
     shield(m, m.body, side * (wx(1.55) + 0.075), 1.56, 0.19, side * Math.PI / 2, 0.14, 0xe4d2a8, OWNER);
-    shield(m, m.body, side * (wx(0.76) + 0.085), 0.78, 0, side * Math.PI / 2, 0.14, 0x9a5a30, OWNER);
+    shield(m, m.body, side * (wx(0.78) + 0.048), 0.78, 0, side * Math.PI / 2, 0.14, 0x9a5a30, OWNER);
     shield(m, m.body, side * 0.53, YTOP + 0.11, 0, side * Math.PI / 2, 0.12, OWNER, 0xd2a56a);
   }
   // proporzec

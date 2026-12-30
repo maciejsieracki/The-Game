@@ -84,6 +84,8 @@ export interface Man {
   /** skala postaci (1 = 2,0 j.a. wzrostu) */
   s: number;
   seated?: boolean;
+  /** rozstaw stóp stojącej postaci (1 = domyślny, mniej = węziej) */
+  stance?: number;
   /** skala samej głowy (wioślarze w szeregu mają mniejsze, żeby było widać tułów) */
   head?: number;
   /** pochylenie tułowia do przodu (rad) */
@@ -120,11 +122,12 @@ export function man(m: G3Model, o: Man): ManPoints {
       m.add(d, rbox(0.19, 0.42, 0.2, 0.08, 2), skin, sx * 0.14, -0.04, 0.46, 0.5);
     }
   } else {
+    const k = o.stance ?? 1;
     for (const [sx, fz] of [[1, 0.14], [-1, -0.16]] as const) {
-      const g = m.frame(d, v(sx * 0.17, 0.1, fz), v(sx * 0.14, hip, 0));
+      const g = m.frame(d, v(sx * 0.17 * k, 0.1, fz), v(sx * 0.14 * k, hip, 0));
       m.add(g.g, rbox(0.22, +(g.len + 0.06).toFixed(3), 0.23, 0.08, 2), skin, 0, g.len / 2, 0);
       m.add(g.g, rbox(0.232, 0.05, 0.242, 0.02, 2), 0x5a361e, 0, 0.1, 0);
-      m.add(d, rbox(0.24, 0.13, 0.34, 0.05, 2), 0x6b4424, sx * 0.17, 0.065, fz + 0.05);
+      m.add(d, rbox(0.24, 0.13, 0.34, 0.05, 2), 0x6b4424, sx * 0.17 * k, 0.065, fz + 0.05);
     }
   }
   // tułów (z pochyleniem) + biodra; postacie drugoplanowe mają rzadsze zaokrąglenia

@@ -145,7 +145,8 @@ function stern(m: G3Model): void {
   // tylnica i aplustre: trzy deski rozchodzące się wachlarzem w płaszczyźnie burty
   m.add(m.body, sweep([[0, 0.6, -1.38], [0, 0.86, -1.54], [0, 1.06, -1.6]], { w: 0.085, t: 0.06, seg: 6, rad: 7, nrm: [0, 0, 1], taper: [1.15, 1.05, 0.95] }), PLANK_D);
   const fans: readonly (readonly [P3, P3, P3, Tint])[] = [
-    [[0, 1.34, -1.63], [0, 1.54, -1.5], [0, 1.53, -1.31], PLANK],
+    // środkowa deska zawija się NAD głową sternika
+    [[0, 1.36, -1.63], [0, 1.62, -1.52], [0, 1.66, -1.33], PLANK],
     [[0.035, 1.24, -1.72], [0.05, 1.4, -1.71], [0.06, 1.45, -1.55], PLANK_D],
     [[-0.035, 1.12, -1.76], [-0.05, 1.21, -1.84], [-0.06, 1.33, -1.83], PLANK_D],
   ];
@@ -209,7 +210,8 @@ function mastAndSail(m: G3Model, atak: boolean): void {
   }
   // olinowanie
   rope(m, [0, 2.12, SAIL_Z], [0, 1.18, 1.46], 0.009, ROPE);
-  rope(m, [0, 2.12, SAIL_Z], [0, 1.3, -1.5], 0.009, ROPE);
+  // sztag rufowy kończy się w środkowej desce aplustre — przechodzi nad głową sternika
+  rope(m, [0, 2.12, SAIL_Z], [0, 1.62, -1.47], 0.009, ROPE);
   for (const sx of [-1, 1]) {
     rope(m, [0, 2.06, SAIL_Z - 0.02], [sx * 0.4, 0.63, SAIL_Z - 0.2], 0.008, ROPE);
     rope(m, [sx * 0.55, 1.1, +belly(sx * 0.55, 1.1).toFixed(3)], [sx * 0.39, 0.66, -0.4], 0.008, ROPE);
@@ -288,16 +290,19 @@ function officers(m: G3Model, atak: boolean): void {
   for (const [sx, hy] of [[1, 0.91], [-1, rh]] as const) {
     rope(m, [sx * 0.11, hy, -0.69], [sx * 0.04, hy - 0.08, -0.62], 0.015, RAIL);
   }
-  // wojownik na dziobie: włócznia w prawej, tarcza w lewej
+  // wojownik na dziobie: włócznia w prawej, tarcza w lewej; stoi obok osi (+X),
+  // bo środkiem, na wysokości jego głowy, idzie sztag dziobowy; wąski rozstaw
+  // stóp trzyma go przy burcie, w ataku wysuwa się do przodu
+  const dz = atak ? 0.06 : 0;
   man(m, {
-    x: 0.01, y: 0.69, z: 1.06, s: 0.44, fullFace: true,
-    handL: [0.19, 1.13, 1.19], handR: [-0.2, 1.12, 1.17],
+    x: 0.175, y: 0.69, z: 1.0 + dz, s: 0.44, stance: 0.45, fullFace: true,
+    handL: [0.24, 1.13, 1.13 + dz], handR: [-0.05, 1.12, 1.11 + dz],
     tunic: 0xe7d9b4, sash: OWNER, headwear: bronzeHelm(m, true),
   });
-  shield(m, m.body, 0.22, 1.11, 1.26, 0.3, 0.18, OWNER, 0x9a5a30);
-  rope(m, [-0.2, 0.72, 1.1], [-0.2, 1.75, 1.24], 0.018, WOOD);
-  m.add(m.body, cyl(0.002, 0.045, 0.16, 6), BRONZE_LT, -0.2, 1.83, 1.249, 0.135);
-  m.add(m.body, cyl(0.026, 0.026, 0.05, 6), BRONZE, -0.2, 1.74, 1.238, 0.135);
+  shield(m, m.body, 0.24, 1.11, 1.2 + dz, 0.3, 0.18, OWNER, 0x9a5a30);
+  rope(m, [-0.05, 0.72, 1.04 + dz], [-0.05, 1.75, 1.18 + dz], 0.018, WOOD);
+  m.add(m.body, cyl(0.002, 0.045, 0.16, 6), BRONZE_LT, -0.05, 1.83, 1.189 + dz, 0.135);
+  m.add(m.body, cyl(0.026, 0.026, 0.05, 6), BRONZE, -0.05, 1.74, 1.178 + dz, 0.135);
 }
 
 /**

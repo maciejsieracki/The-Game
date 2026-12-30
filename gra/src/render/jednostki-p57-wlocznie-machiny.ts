@@ -1,11 +1,10 @@
 /**
- * jednostki-p57-wlocznie-machiny.ts — PACZKA 5+7/8: WLOCZNICY PER-CIV (2) + MACHINY (2)
+ * jednostki-p57-wlocznie-machiny.ts — PACZKA 5+7/8: WLOCZNICY PER-CIV (2) + MACHINY (1)
  * ---------------------------------------------------------------------------
  * Zamienniki 1:1 dla starych tokenow z gra-robocza/srcKopiaMaster/render/units.ts:
  *   buildImpi(ownerColor)             -> units.ts:1835 (dispatch :1148 'impi'), BRAZ
  *   buildSumerianSpearman(ownerColor) -> units.ts:1992 (dispatch :1151), BRAZ
  *   buildBatteringRam(ownerColor)     -> units.ts:3747 (dispatch :1168 + fallback :5830), KAMIEN
- *   buildSiegeTower(ownerColor)       -> units.ts:3973 (dispatch :1170), BRAZ
  * Interfejs i konwencje BEZ ZMIAN (rodzina hastati-falangita.ts):
  *   - token PRZODEM do +Z, podstawa na y = 0, humanoid ~0.55*HEX_R,
  *   - uklad prawoskretny: LEWA reka = +X (tarcza), PRAWA = -X (bron),
@@ -35,17 +34,13 @@
  *   KRAZKACH, dach ze SKOR (patchwork 2 odcienie) na 4 zerdziach, zwis skory
  *   z tylu. Kolor gracza: proporczyk na kalenicy + tarczka na burcie.
  *
- * WIEZA OBLEZNICZA (braz, machina) — wysoka wieza na 4 PELNYCH kolach,
- *   3 kondygnacje (ciemne belki narozne + jasniejsze panele plecionki),
- *   mostek zrzutowy u gory LEKKO UCHYLONY (~25 stopni od pionu) z linami,
- *   TARCZE zawieszone na burtach (2 w kolorze gracza, 2 skorzane),
- *   proporzec gracza na szczycie, otwor wejsciowy z tylu.
+ * WIEZA OBLEZNICZA — model nie mieszka juz w tym pliku: braz-g9-wieza.ts
+ *   (R-WEB-GRAFIKA-BRAZ-20261230-G9).
  *
  * Gabaryty machin vs stare (token bez skalowania w dispatchu):
- *   taran  stary ~0.31x0.39x0.42 -> nowy ~0.33x0.45x0.44 (+8..15%),
- *   wieza  stara ~0.34x0.54(0.66 z flaga)x0.31 -> nowa ~0.33x0.58(0.72)x0.29.
+ *   taran  stary ~0.31x0.39x0.42 -> nowy ~0.33x0.45x0.44 (+8..15%).
  * Budzet: Impi ~450 tri, Sumer ~420 tri (humanoid <=460);
- *   taran ~600 tri, wieza ~680 tri (machiny <=700).
+ *   taran ~600 tri (machiny <=700).
  */
 
 import * as THREE from 'three';
