@@ -8,7 +8,7 @@
  * B = scalenie wlaczone (produkcja). Zetony: wszystkie kategorie + wszystkie nazwy z gra/data/units.json,
  * wlasciciel 0 (wlasny) i 1 (wrogi) -- 194 zetony.
  *   S1 -- scalenie dziala: meshe w zetonach B < 40% A (pomiar; wylaczenie scalenia => FAIL);
- *   S2 -- draw calls B < 40% A;
+ *   S2 -- draw calls B <= 4248 (poziom main @ 0eca8e685, decyzja wlasciciela 2026-12-30; wczesniej B < 40% A);
  *   S3 -- obraz: stanie / marsz (przesuniety korzen, setTokenWorldPosition) / atak (wypad ku sasiedniemu heksowi)
  *         rozne piksele RGBA A vs B <= LIMIT (domyslnie 120 z 1,6 mln, decyzja wlasciciela ~100);
  *   S4 -- picking (`pickUnitIdAt` w srodek kazdego zetonu): ten sam wynik A i B w staniu i marszu, >= 95% trafien;
@@ -188,7 +188,10 @@ const sameArr = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const pb = await page(); const t1 = Date.now(); const B = await pb.evaluate(() => window.run(true)); const tB = Date.now() - t1;
     console.log('  info zetony ' + A.tokens + ', czas run A/B ms ' + tA + '/' + tB);
     ok('S1 meshe w zetonach B < 40% A', B.meshes < 0.4 * A.meshes, { A: A.meshes, B: B.meshes, perTokenA: +(A.meshes / A.tokens).toFixed(1), perTokenB: +(B.meshes / B.tokens).toFixed(1) });
-    ok('S2 draw calls B < 40% A', B.drawCalls < 0.4 * A.drawCalls, { A: A.drawCalls, B: B.drawCalls });
+    // S2: decyzja wlasciciela 2026-12-30 (dispatch R-WEB-GRAFIKA-KAMIEN-20261230, dopisek 2): zamiast progu B < 40% A
+    // sprawdzamy, ze draw calle B nie rosna ponad poziom z main @ 0eca8e685 (4248 w tej samej scenie).
+    const S2_MAIN_B_DRAW_CALLS = 4248;
+    ok('S2 draw calls B <= ' + S2_MAIN_B_DRAW_CALLS + ' (poziom main @ 0eca8e685)', B.drawCalls <= S2_MAIN_B_DRAW_CALLS, { A: A.drawCalls, B: B.drawCalls, limit: S2_MAIN_B_DRAW_CALLS });
     const dIdle = diff(A.idle, B.idle), dMarch = diff(A.march, B.march), dAttack = diff(A.attack, B.attack);
     ok('S3 obraz stanie/marsz/atak A vs B <= ' + LIMIT + ' px z 1,6 mln', dIdle <= LIMIT && dMarch <= LIMIT && dAttack <= LIMIT, { idle: dIdle, march: dMarch, attack: dAttack });
     const hits = A.pickIdle.filter((v, i) => v === 'u' + i).length;

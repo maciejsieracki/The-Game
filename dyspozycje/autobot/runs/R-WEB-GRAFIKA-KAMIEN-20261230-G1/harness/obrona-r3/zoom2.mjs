@@ -1,0 +1,12 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+import { writeFileSync } from 'node:fs';
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage();
+await page.goto('file://' + process.cwd() + '/index.html');
+await page.waitForFunction(() => window.H);
+const SC = await page.evaluate(() => window.H.SC);
+const sheet = async (f, units, vers, lods, views, cw, ch) => writeFileSync(f, Buffer.from((await page.evaluate((a) => window.H.sheet(...a), [units, vers, lods, views, cw, ch])).split(',')[1], 'base64'));
+const vw = (yaws, elev, dist, ty) => yaws.map((yaw) => ({ yaw, elev, dist, ty: ty * SC }));
+await sheet('out1/broda-zblizenie.png', ['Lucznik'], ['po'], ['pelna'], [...vw([320, 90, 60], 4, 0.55, 1.45), ...vw([40], -20, 0.55, 1.45)], 450, 450);
+await sheet('out1/lokiec-zblizenie.png', ['Zwiadowca'], ['po'], ['pelna'], [...vw([60, 110], 10, 0.7, 1.35), ...vw([-60, -130], 10, 0.7, 1.2)], 450, 450);
+await browser.close();
