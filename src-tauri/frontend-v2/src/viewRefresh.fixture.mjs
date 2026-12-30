@@ -25,24 +25,10 @@ const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
  * `answer(command, args, next)` = własna odpowiedź Rust; `next()` daje odpowiedź domyślną tego fixture.
  * Zwraca pomocniki; `cleanup()` usuwa katalog bundla.
  */
-// Windows of the earlier boots of this test process. Their modules stay loaded (the ESM cache keeps every bundle), so their
-// DOM stays reachable. The start screen and the wizard carry a hero image as a data URL (about 2.7–2.9 MB of base64:
-// hero-intro.png 2.72 MB, hero-menu.png 2.90 MB); parse5 builds an attribute value one code point at a time, so each such
-// image held in a kept window keeps a large rope of heap nodes. The earlier windows are not used again after the next boot
-// (`window`/`document` are replaced), so only their image sources go.
-// A test that reads the `src` of an image in an earlier window after the next boot gets an empty value; no current test does.
-const earlierWindows = [];
-function releaseEarlierImages() {
-  for (const earlier of earlierWindows.splice(0)) {
-    for (const img of earlier.document.querySelectorAll('img')) img.removeAttribute('src');
-  }
-}
-
 export async function bootMain({
   failRender = false, failCreate = false, showFails = null, hideFails = false, importFails = false, deferCreate = false,
   deferCreateFails = false, realWizard = false, answer = null,
 } = {}) {
-  releaseEarlierImages();
   const out = mkdtempSync(join(tmpdir(), 'main-refresh-'));
   // Stan atrapy kreatora jest globalny dla procesu testowego: każde uruchomienie zaczyna od czystego stanu.
   globalThis.__showCalls = 0;
@@ -82,7 +68,6 @@ export async function bootMain({
 
   const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { url: 'http://localhost/' });
   const W = dom.window;
-  earlierWindows.push(W);
   for (const key of ['window', 'document', 'navigator', 'localStorage', 'Event', 'CustomEvent', 'MouseEvent', 'HTMLElement', 'MutationObserver', 'Element', 'HTMLButtonElement', 'HTMLDivElement', 'KeyboardEvent', 'Node']) {
     Object.defineProperty(globalThis, key, { value: key === 'window' ? W : W[key], configurable: true, writable: true });
   }
@@ -167,9 +152,12 @@ export async function bootMain({
     },
   };
 
-  // Dwa wejścia, żeby wynik zachował układ `src/` (`main.js` w katalogu głównym).
+  // Two entries, so the output keeps the `src/` layout (`main.js` at the root of the bundle directory).
+  // urlAsHash: the hero images (about 2.7 MB each as base64) become short sha256 data URLs. With base64, parse5 builds
+  // each `src` attribute one code point at a time on every boot, which dominated the heap of this test file.
   await bundle([join(root, 'src/main.ts'), join(root, 'src/i18n/index.ts')], out, {
     language: null,
+    urlAsHash: true,
     alias: realWizard ? [] : [{ from: join(root, 'src/ui/newGameFlow'), to: importFails ? brokenStub : stub }],
   });
   await import(pathToFileURL(join(out, 'main.js')).href);
