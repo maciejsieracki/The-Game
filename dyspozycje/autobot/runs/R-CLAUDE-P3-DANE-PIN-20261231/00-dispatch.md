@@ -1,0 +1,24 @@
+# R-CLAUDE-P3-DANE-PIN-20261231 — dispatch
+
+DOMAIN: GAME · P3 (P3.5–P3.7 dane, P3.13 bramka). Właściciel 2026-12-31: domknąć P3 na 100%.
+BAZA: a1175ba4c. Źródło danych: wyłącznie `git show 07d2fbd72:gra/...` (pin); nie czytaj gra/ z drzewa.
+
+## GOAL
+Każdy plik danych JSON pinu 07d2fbd72 ma w porcie odpowiednik zgodny treścią albo udokumentowany, sprawdzony powód, dlaczego go nie potrzeba.
+
+## Stan z przeliczenia (zweryfikuj sam)
+41 plików JSON pinu; identycznych z rust-port/engine/data: 19. Różne: ai-params, combat-params, counters, econ-params, resources, society-params, tech, terrain-improvements, terrain-yields, ui-params. 12 brakuje (m.in. war-rules, siege-engine, diplomacy-*, civ-music).
+
+## Zakres
+- W zakresie: D6 poz. 51, 62, 64, 65, 66, 67 (opisy w dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md), resources, society-params, terrain-yields i brakujące 12.
+- POZA zakresem: counters.json (D6 poz. 63, w toku) — nie ruszaj pliku ani derived dla counters.
+- Dane pochodne i wektory tylko z generatorów (DEC-10). Gdy generator nie odtwarza formatu — opisz, nie pisz ręcznie.
+- Brakujący plik kopiuj tylko, gdy port go potrzebuje lub wymaga tego kryterium P3; sprawdź, czy wartości nie są wpisane w kod (wtedy wypisz różnice wartości).
+
+## Kryteria końca
+Tabela 41 plików: status zgodny/pominięty z powodem, z poleceniem porównującym; cargo fmt czysto; cargo test --no-fail-fast w rust-port/engine, rust-port/client, src-tauri bez nowych czerwonych (zmiana oczekiwań testów tylko gdy wynika z wartości pinu, z odnośnikiem); zestawy testów z generate.py (+ --check).
+CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0, CARGO_TARGET_DIR w scratch tematu.
+Duży zakres wolno domykać porcjami w kolejnych rundach; status końcowy tylko przy pełnej tabeli.
+
+## Allowlista
+rust-port/engine/**, rust-port/client/** i src-tauri/** (tylko testy/DTO wynikające z danych), generatory w rust-port/tools lub tools (tylko do danych), ten katalog runu. Bez gra/, bez push/merge/deploy.
