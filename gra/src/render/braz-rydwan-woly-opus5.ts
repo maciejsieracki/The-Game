@@ -1,4 +1,8 @@
 /**
+ * R-WEB-GRAFIKA-KAMIEN-20261230-G3: przebudowa w stylu avatara Roblox
+ * (bryły z kamien-ksztalty-g3.ts, kolor w wierzchołkach → 4 materiały i 4
+ * meshe scalone już w builderze; woźnica jako cała postać).
+ *
  * braz-rydwan-woly-opus5.ts — RYDWAN NA WOŁACH (Ox-Drawn Battle Cart),
  * wczesny, ciężki pojazd bojowy późnej EPOKI KAMIENIA (units.json: „Rydwan (woły)",
  * Epoka=Kamień, Kultura=null → dostępny dla WSZYSTKICH cywilizacji,
@@ -8,15 +12,14 @@
  *   buildRydwanWolyBrazOpus5(ownerColor) : THREE.Group
  *   disposeBrazRydwanWolyOpus5Geometries()
  *
- * Konwencje serii (jak braz-taran-opus5.ts / braz-lucznik-nubijski-opus5.ts):
+ * Konwencje serii:
  *   - token PRZODEM do +Z (kierunek jazdy — tam patrzą woły), spód kół i
- *     kopyt na y = 0 grupy,
+ *     kopyt na y = 0 grupy, korzeń w skali 1 (skalę nadpisuje UnitRenderer),
  *   - MeshStandardMaterial, group.userData['mats'] + ['perTokenGeos'],
  *   - geometrie wspólne = singletony modułu (perTokenGeos puste),
  *   - HEX_R = 1.0 z hexutil.ts,
- *   - jeden slot koloru gracza w kilku miejscach (proporzec rufowy, płachta
- *     na prawym skrzydle skrzyni, pas kaunakes woźnicy) — jak w Taranie
- *     okutym, żeby cała rodzina pojazdów Brązu czytała się jako jedna linia.
+ *   - kolor gracza w kilku miejscach: derki obu wołów, płachty na burtach i
+ *     przodzie, proporzec rufowy, przepaska i pas woźnicy.
  *
  * ===========================================================================
  * ZGODNOŚĆ HISTORYCZNA — decyzje i uzasadnienia
@@ -38,13 +41,12 @@
  *     pokazuje ciężki „battle car" na 4 kołach — to definiująca cecha
  *     ikonografii, która odróżnia ten wóz od późniejszych, lekkich rydwanów
  *     2-kołowych w tej samej grze. Dwa koła + wysoka skrzynia wyglądałyby
- *     jak zwykły rydwan koński bez konia — nieczytelne. Zespół jezdny
- *     (4 koła × 6 mesh + 2 osie) to największy pojedynczy koszt budżetu,
- *     tak jak w Taranie okutym — i tak samo uzasadniony.
+ *     jak zwykły rydwan koński bez konia — nieczytelne. Koła mają
+ *     spoiny, łaty z brązowymi nitami, obręcz i piastę.
  * R2. ZAPRZĘG — WOŁY (nie onagry, nie konie). Dane jednostki („Rydwan
  *     (woły)") rozstrzygają wprost. Zwierzęta KRĘPE i NISKONOGIE (krótsze
  *     nogi, głębszy, szerszy tułów niż koń z kon-nowy-model.ts), Z ROGAMI
- *     (2 krótkie, zakrzywione — wół, nie koń), OPUSZCZONY ŁEB pod jarzmem
+ *     (2 zakrzywione — wół, nie koń), OPUSZCZONY ŁEB pod jarzmem
  *     (a nie dumnie wygięta szyja konia bojowego) — mają czytać się jako
  *     powolne i ciężkie, kontrastując z lekkością przyszłych rydwanów
  *     konnych. DWA woły w zaprzęgu (nie cztery, mimo że część reliefów
@@ -64,13 +66,13 @@
  *     nogi), WYSOKI przedni panel osłaniający załogę od pasa w dół (poziom
  *     bioder stojącego woźnicy) — powyżej panelu widoczny cały tors i głowa,
  *     zgodnie z proporcją figur na Sztandarze z Ur, gdzie skrzynia sięga
- *     mniej więcej do pasa. Panel przedni w tonacji plecionki (jaśniejszy
- *     drewniany odcień niż reszta ramy) + pozioma łata jako uproszczony
- *     wzór splotu.
+ *     mniej więcej do pasa. Przód i burty to prawdziwa plecionka: witki
+ *     przeplatane przez paliki, obrzeże obszyte rzemieniem.
  * R5. KOŁCZAN Z OSZCZEPAMI PRZYPIĘTY Z PRZODU SKRZYNI — charakterystyczny
  *     detal ze Sztandaru z Ur: pojemnik na zapasowe oszczepy przymocowany
- *     rzemieniem do zewnętrznej strony przedniego panelu, oszczepy sterczą
- *     ukośnie do góry, w zasięgu ręki woźnicy.
+ *     rzemieniami na zewnątrz lewej burty przy przednim rogu (nad kołem —
+ *     między przednim panelem a zadami wołów nie ma na niego miejsca),
+ *     oszczepy sterczą do góry, w zasięgu wolnej strony woźnicy.
  * R6. ZAŁOGA — JEDNA POSTAĆ, świadomie (patrz uwaga we wskazówkach zadania:
  *     „jeśli dwie figury nie zmieszczą się w budżecie, zrób samego
  *     woźnicę"). Tu decyduje jednak PRZEDE WSZYSTKIM ZGODNOŚĆ HISTORYCZNA,
@@ -83,16 +85,16 @@
  *     na 4-kołowym wozie bojowym w ogóle nie mieści dwóch dorosłych mężczyzn
  *     stojących ramię w ramię — dwie figury byłyby przeciwne ikonografii,
  *     nie tylko budżetowi.
- *     Dolna połowa ciała (biodra w dół) ukryta za wysokim przednim panelem
- *     (pkt R4) — modelowany tylko tors w górę, zgodnie z tym, co faktycznie
- *     widać na reliefie. GOLONA GŁOWA, bez włosów — sumeryjska moda wojskowa
+ *     Woźnica jest CAŁĄ postacią (nogi i stopy na deskach) — z boku i od
+ *     tyłu widać go poza panelem (dawny sam tors wisiał w powietrzu).
+ *     GOLONA GŁOWA, bez włosów — sumeryjska moda wojskowa
  *     Okresu Wczesnodynastycznego (patrz też ogolone głowy żołnierzy na
  *     dolnym panelu Sztandaru z Ur). KAUNAKES — spódniczka z postrzępionej
  *     wełny/skóry warstwami — jedyny strój, zero zbroi (protoplasta późniejszej
  *     zbroi łuskowej jeszcze nie istnieje w tym okresie).
- * R7. BRĄZ OSZCZĘDNIE: groty 3 oszczepów w kołczanie + grot oszczepu w dłoni
- *     woźnicy, okucie czoła dyszla przy jarzmie, pierścień na piaście
- *     każdego koła (jak w Taranie okutym) — reszta drewno/skóra/plecionka.
+ * R7. BRĄZ OSZCZĘDNIE: groty oszczepów (kołczan i dłoń woźnicy) oraz drobne
+ *     okucia (piasty i nity kół, dyszel, jarzmo, gałka masztu, medaliony) —
+ *     reszta drewno/skóra/plecionka.
  * R8. CZEGO ŚWIADOMIE NIE MA: żadnych szprych, żadnych koni, żadnego
  *     chomąta, żadnych kos przy kołach (to perska legenda z epoki Żelaza —
  *     anachronizm w dwie strony: ani technika, ani epoka), żadnych oznaczeń
@@ -101,520 +103,334 @@
  *     okutym), żadnego żelaza.
  *
  * ===========================================================================
- * BUDŻET I WYMIARY — patrz komentarz na końcu pliku (mierzone traversem
- * w dyspozycje/PODGLAD-BRAZ-RYDWAN-WOLY.html) oraz raport końcowy zadania.
+ * BUDŻET I WYMIARY — zmierzone harnessem, patrz raport
+ * dyspozycje/autobot/runs/R-WEB-GRAFIKA-KAMIEN-20261230-G3 (limit 30 tys. tri).
  * ===========================================================================
  */
 
 import * as THREE from 'three';
-import { HEX_R } from './hexutil';
+import {
+  G3Model, ShapeCache, OWNER, OWNER_DK, arm, box, cyl, ell, elbowIK, face, fist, leg, loft, onTorso, plate,
+  rbox, shavedDome, sweep, torso, torus, tube3, tuft, type P3, type Torso,
+} from './kamien-ksztalty-g3';
+
+const CACHE = new ShapeCache();
 
 // ── paleta ─────────────────────────────────────────────────────────────────
-const RW_WOOD        = 0x7a5c3a;   // rama, oś, dyszel
-const RW_WOOD_DK      = 0x4a3018;  // spoiny desek koła / cień
-const RW_WICKER       = 0x9a7a48;  // plecionka przedniego panelu (jaśniejsza)
-const RW_WICKER_DK    = 0x6d5230;  // łaty/pasy plecionki
-const RW_BRONZE       = 0xbe8b3e;  // BRĄZ — piasty, okucia, groty
-const RW_BRONZE_DK    = 0x8a5f28;
-const RW_LEATHER      = 0x6b4a28;  // opony kół, rzemienie, kołczan, lejce
-const RW_LEATHER_DK   = 0x4a331b;
-const RW_SKIN         = 0xad7a4c;  // karnacja woźnicy
-const RW_SKIN_DK      = 0x7a5636;  // cień żuchwy
-const RW_KAUNAKES     = 0xd0c090;  // spódniczka kaunakes (górna warstwa)
-const RW_KAUNAKES_DK  = 0xab8f62;  // dolna warstwa (cień)
-const RW_EYE          = 0x140f0a;
-const RW_OX_BODY      = 0x8a7458;  // krępe ciało wołu (szaro-brązowy)
-const RW_OX_DK        = 0x5a4a38;  // nogi/kopyta/cień
-const RW_OX_HORN      = 0xd6cbad;  // róg — jasny róg/kość
-const RW_OX_MUZZLE    = 0x4a3a2c;  // pysk ciemny
+const RW_WOOD        = 0x8a5e34;   // rama, oś, dyszel
+const RW_WOOD_LT     = 0xab7c46;   // deski podłogi i tarcz kół
+const RW_WOOD_DK     = 0x52331a;   // spoiny desek koła / cień
+const RW_WICKER      = 0xcba261;   // witki plecionki (poziome)
+const RW_WICKER_DK   = 0x9a763f;   // paliki plecionki
+const RW_BRONZE      = 0xd0953f;   // BRĄZ — piasty, okucia, groty
+const RW_BRONZE_DK   = 0x99682a;
+const RW_LEATHER     = 0x76502a;   // rzemienie, kołczan, lejce
+const RW_LEATHER_DK  = 0x44291a;
+const RW_SKIN        = 0xc88c58;   // karnacja woźnicy
+const RW_SKIN_DK     = 0x9c6638;
+const RW_STUBBLE     = 0xa87247;
+const RW_KAUNAKES    = 0xe6dab4;
+const RW_KAUNAKES_DK = 0xbfa470;
+const RW_BROW        = 0x1e130b;
+const RW_EYE         = 0x15100b;
+const RW_HORN        = 0xf0e5c6;
+const RW_HORN_DK     = 0x6d5a3e;
+const RW_HOOF        = 0x2f241b;
 
-// ── wymiary wiodące ────────────────────────────────────────────────────────
-// koła (jak Taran okuty: 10-boczny walec, oś na apotemie opony => bieżnik y=0)
-const RW_WHEEL_R  = 0.062 * HEX_R;
-const RW_TYRE_R   = RW_WHEEL_R + 0.005 * HEX_R;
-const RW_AXLE_Y   = RW_TYRE_R * Math.cos(Math.PI / 10);
-const RW_WHEEL_X  = 0.150 * HEX_R;
-const RW_AXLE_ZF  =  0.100 * HEX_R;   // oś przednia
-const RW_AXLE_ZR  = -0.140 * HEX_R;   // oś tylna
+interface OxCoat { body: number; belly: number; dk: number; muzzle: number; inner: number }
+const OX_LEFT: OxCoat  = { body: 0x97603a, belly: 0xba8a5c, dk: 0x633b21, muzzle: 0xdcbf9a, inner: 0xc98d78 };
+const OX_RIGHT: OxCoat = { body: 0xc3a477, belly: 0xdfc9a2, dk: 0x8d6f49, muzzle: 0xeddcbc, inner: 0xc98d78 };
 
-// skrzynia
-const RW_FLOOR_Y   = RW_AXLE_Y + 0.036 * HEX_R;
-const RW_FLOOR_ZC  = -0.020 * HEX_R;
-const RW_FLOOR_LEN = 0.320 * HEX_R;
-const RW_FLOOR_WID = 0.260 * HEX_R;
-const RW_FLOOR_FZ  = RW_FLOOR_ZC + RW_FLOOR_LEN * 0.5;   // przód skrzyni
-const RW_FLOOR_RZ  = RW_FLOOR_ZC - RW_FLOOR_LEN * 0.5;   // tył skrzyni
-const RW_FRONT_TOP = 0.260 * HEX_R;                       // szczyt wysokiego panelu
+// ── wymiary (j.a.; 1 j.a. = 0,30·HEX_R) ────────────────────────────────────
+const WHEEL_R = 0.265;
+const WHEEL_X = 0.53;
+const AXLE_Z: readonly number[] = [-0.64, -0.09];
+const FLOOR_TOP = 0.39;
+const OX_X = 0.37;
+const YOKE_Z = 1.13;
+const YOKE_Y = 1.0;
+const DRIVER_S = 0.86;
+const DRIVER_Z = -0.34;
 
-// woźnica (proporcje rodziny KL_/NB_, przesunięte o wysokość podłogi —
-// stoi NA PODŁODZE skrzyni, nie na ziemi)
-const RW_TORSO_W   = 0.170 * HEX_R;
-const RW_TORSO_H   = 0.195 * HEX_R;
-const RW_TORSO_D   = 0.095 * HEX_R;
-const RW_TORSO_BOT = RW_FLOOR_Y + 0.240 * HEX_R;
-const RW_TORSO_TOP = RW_TORSO_BOT + RW_TORSO_H;
-const RW_NECK_H    = 0.026 * HEX_R;
-const RW_HEAD_S    = 0.118 * HEX_R;
-const RW_HEAD_CTR  = RW_TORSO_TOP + RW_NECK_H + RW_HEAD_S * 0.5;
-const RW_SHLD_X    = RW_TORSO_W * 0.5 + 0.028 * HEX_R;
-const RW_SHLD_Y    = RW_TORSO_TOP - 0.022 * HEX_R;
-const RW_DRIVER_Z  = 0.010 * HEX_R;
+const v = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
 
-// woły (dwa, w jarzmie, przodem +Z — tam gdzie łby). Rozmiar podniesiony na
-// żądanie koordynatora (2026-07-25): grzbiet MA sięgać co najmniej wysokości
-// górnej krawędzi skrzyni (RW_FRONT_TOP=0.260) — wcześniej wół był niższy niż
-// wóz i czytał się jak cielę. Skalowane WYŁĄCZNIE tu (same zwierzęta, nie
-// cała grupa) — reszta pojazdu (koła/skrzynia/woźnica) bez zmian.
-const RW_OX_LEG_L     = 0.178 * HEX_R;
-const RW_OX_TORSO_H   = 0.135 * HEX_R;
-const RW_OX_TORSO_W   = 0.108 * HEX_R;
-const RW_OX_TORSO_LEN = 0.192 * HEX_R;
-const RW_OX_CTR_Y     = RW_OX_LEG_L + RW_OX_TORSO_H * 0.5;
-const RW_OX_X         = 0.098 * HEX_R;     // rozstaw wołów od osi wozu (rozsunięte, by obie sztuki były czytelne z ujęcia gry)
-const RW_OX_Z         = 0.360 * HEX_R;     // środek tułowia wołu
-const RW_OX_HALF_LEN  = RW_OX_TORSO_LEN * 0.5;
-const RW_YOKE_Y = RW_OX_CTR_Y + RW_OX_TORSO_H * 0.5 + 0.030 * HEX_R;
-const RW_YOKE_Z = RW_OX_Z - RW_OX_HALF_LEN * 0.55;
-
-// ── geometrie-singletony ───────────────────────────────────────────────────
-let gRWUnit:     THREE.BoxGeometry | null = null;   // 1×1×1 — do rwStretch
-let gRWWheel:    THREE.CylinderGeometry | null = null;
-let gRWTyre:     THREE.CylinderGeometry | null = null;
-let gRWNave:     THREE.CylinderGeometry | null = null;
-let gRWNaveRing: THREE.CylinderGeometry | null = null;
-let gRWSeam:     THREE.BoxGeometry | null = null;
-let gRWAxle:     THREE.CylinderGeometry | null = null;
-let gRWFloor:    THREE.BoxGeometry | null = null;
-let gRWSideRail: THREE.BoxGeometry | null = null;
-let gRWRearWall: THREE.BoxGeometry | null = null;
-let gRWFrontPan: THREE.BoxGeometry | null = null;
-let gRWFrontCap: THREE.BoxGeometry | null = null;
-let gRWFrontWng: THREE.BoxGeometry | null = null;
-let gRWLath:     THREE.BoxGeometry | null = null;
-let gRWQuiver:   THREE.BoxGeometry | null = null;
-let gRWQRim:     THREE.BoxGeometry | null = null;
-let gRWQStrap:   THREE.BoxGeometry | null = null;
-let gRWJavShaft: THREE.CylinderGeometry | null = null;
-let gRWJavTip:   THREE.ConeGeometry | null = null;
-let gRWYokeBar:  THREE.BoxGeometry | null = null;
-let gRWYokeFit:  THREE.CylinderGeometry | null = null;
-let gRWLashing:  THREE.CylinderGeometry | null = null;
-let gRWMast:     THREE.BoxGeometry | null = null;
-let gRWMastBar:  THREE.BoxGeometry | null = null;
-let gRWBanner:   THREE.BoxGeometry | null = null;
-// woźnica
-let gRWTorso:    THREE.BoxGeometry | null = null;
-let gRWNeck:     THREE.BoxGeometry | null = null;
-let gRWHead:     THREE.BoxGeometry | null = null;
-let gRWJaw:      THREE.BoxGeometry | null = null;
-let gRWEye:      THREE.BoxGeometry | null = null;
-let gRWKaunA:    THREE.BoxGeometry | null = null;
-let gRWKaunB:    THREE.BoxGeometry | null = null;
-let gRWFist:     THREE.BoxGeometry | null = null;
-// woły
-let gRWOxTorso:  THREE.BoxGeometry | null = null;
-let gRWOxSkull:  THREE.BoxGeometry | null = null;
-let gRWOxMuzzle: THREE.BoxGeometry | null = null;
-let gRWOxEar:    THREE.BoxGeometry | null = null;
-let gRWOxHorn:   THREE.ConeGeometry | null = null;
-let gRWOxHoof:   THREE.BoxGeometry | null = null;
-let gRWNoseRing: THREE.CylinderGeometry | null = null;
-
-function getRWUnit():     THREE.BoxGeometry { return (gRWUnit     ||= new THREE.BoxGeometry(1, 1, 1)); }
-function getRWWheel():    THREE.CylinderGeometry { return (gRWWheel    ||= new THREE.CylinderGeometry(RW_WHEEL_R, RW_WHEEL_R, 0.026 * HEX_R, 10, 1)); }
-function getRWTyre():     THREE.CylinderGeometry { return (gRWTyre     ||= new THREE.CylinderGeometry(RW_TYRE_R, RW_TYRE_R, 0.030 * HEX_R, 10, 1, true)); }
-function getRWNave():     THREE.CylinderGeometry { return (gRWNave     ||= new THREE.CylinderGeometry(0.016 * HEX_R, 0.020 * HEX_R, 0.028 * HEX_R, 6, 1)); }
-function getRWNaveRing(): THREE.CylinderGeometry { return (gRWNaveRing ||= new THREE.CylinderGeometry(0.022 * HEX_R, 0.022 * HEX_R, 0.010 * HEX_R, 6, 1, true)); }
-function getRWSeam():     THREE.BoxGeometry { return (gRWSeam     ||= new THREE.BoxGeometry(0.007 * HEX_R, 0.100 * HEX_R, 0.009 * HEX_R)); }
-function getRWAxle():     THREE.CylinderGeometry { return (gRWAxle     ||= new THREE.CylinderGeometry(0.011 * HEX_R, 0.011 * HEX_R, 0.330 * HEX_R, 6, 1)); }
-function getRWFloor():    THREE.BoxGeometry { return (gRWFloor    ||= new THREE.BoxGeometry(RW_FLOOR_WID, 0.018 * HEX_R, RW_FLOOR_LEN)); }
-function getRWSideRail(): THREE.BoxGeometry { return (gRWSideRail ||= new THREE.BoxGeometry(0.018 * HEX_R, 0.030 * HEX_R, RW_FLOOR_LEN)); }
-function getRWRearWall(): THREE.BoxGeometry { return (gRWRearWall ||= new THREE.BoxGeometry(RW_FLOOR_WID, 0.100 * HEX_R, 0.018 * HEX_R)); }
-function getRWFrontPan(): THREE.BoxGeometry { return (gRWFrontPan ||= new THREE.BoxGeometry(RW_FLOOR_WID * 0.94, RW_FRONT_TOP - RW_FLOOR_Y, 0.020 * HEX_R)); }
-function getRWFrontCap(): THREE.BoxGeometry { return (gRWFrontCap ||= new THREE.BoxGeometry(RW_FLOOR_WID, 0.018 * HEX_R, 0.028 * HEX_R)); }
-function getRWFrontWng(): THREE.BoxGeometry { return (gRWFrontWng ||= new THREE.BoxGeometry(0.020 * HEX_R, (RW_FRONT_TOP - RW_FLOOR_Y) * 0.78, 0.130 * HEX_R)); }
-function getRWLath():     THREE.BoxGeometry { return (gRWLath     ||= new THREE.BoxGeometry(RW_FLOOR_WID * 0.88, 0.014 * HEX_R, 0.012 * HEX_R)); }
-function getRWQuiver():   THREE.BoxGeometry { return (gRWQuiver   ||= new THREE.BoxGeometry(0.050 * HEX_R, 0.150 * HEX_R, 0.044 * HEX_R)); }
-function getRWQRim():     THREE.BoxGeometry { return (gRWQRim     ||= new THREE.BoxGeometry(0.058 * HEX_R, 0.016 * HEX_R, 0.052 * HEX_R)); }
-function getRWQStrap():   THREE.BoxGeometry { return (gRWQStrap   ||= new THREE.BoxGeometry(0.070 * HEX_R, 0.018 * HEX_R, 0.010 * HEX_R)); }
-function getRWJavShaft(): THREE.CylinderGeometry { return (gRWJavShaft ||= new THREE.CylinderGeometry(0.008 * HEX_R, 0.008 * HEX_R, 0.150 * HEX_R, 5, 1)); }
-function getRWJavTip():   THREE.ConeGeometry { return (gRWJavTip   ||= new THREE.ConeGeometry(0.013 * HEX_R, 0.042 * HEX_R, 4)); }
-function getRWYokeBar():  THREE.BoxGeometry { return (gRWYokeBar  ||= new THREE.BoxGeometry(2 * RW_OX_X + 0.070 * HEX_R, 0.024 * HEX_R, 0.026 * HEX_R)); }
-function getRWYokeFit():  THREE.CylinderGeometry { return (gRWYokeFit  ||= new THREE.CylinderGeometry(0.020 * HEX_R, 0.020 * HEX_R, 0.034 * HEX_R, 6, 1, true)); }
-function getRWLashing():  THREE.CylinderGeometry { return (gRWLashing  ||= new THREE.CylinderGeometry(0.022 * HEX_R, 0.022 * HEX_R, 0.018 * HEX_R, 6, 1, true)); }
-function getRWMast():     THREE.BoxGeometry { return (gRWMast     ||= new THREE.BoxGeometry(0.013 * HEX_R, 0.340 * HEX_R, 0.013 * HEX_R)); }
-function getRWMastBar():  THREE.BoxGeometry { return (gRWMastBar  ||= new THREE.BoxGeometry(0.010 * HEX_R, 0.010 * HEX_R, 0.086 * HEX_R)); }
-function getRWBanner():   THREE.BoxGeometry { return (gRWBanner   ||= new THREE.BoxGeometry(0.008 * HEX_R, 0.058 * HEX_R, 0.078 * HEX_R)); }
-function getRWTorso():    THREE.BoxGeometry { return (gRWTorso    ||= new THREE.BoxGeometry(RW_TORSO_W, RW_TORSO_H, RW_TORSO_D)); }
-function getRWNeck():     THREE.BoxGeometry { return (gRWNeck     ||= new THREE.BoxGeometry(0.044 * HEX_R, RW_NECK_H * 1.6, 0.044 * HEX_R)); }
-function getRWHead():     THREE.BoxGeometry { return (gRWHead     ||= new THREE.BoxGeometry(RW_HEAD_S, RW_HEAD_S, RW_HEAD_S)); }
-function getRWJaw():      THREE.BoxGeometry { return (gRWJaw      ||= new THREE.BoxGeometry(0.080 * HEX_R, 0.032 * HEX_R, 0.036 * HEX_R)); }
-function getRWEye():      THREE.BoxGeometry { return (gRWEye      ||= new THREE.BoxGeometry(0.018 * HEX_R, 0.010 * HEX_R, 0.008 * HEX_R)); }
-function getRWKaunA():    THREE.BoxGeometry { return (gRWKaunA    ||= new THREE.BoxGeometry(RW_TORSO_W * 1.10, 0.060 * HEX_R, RW_TORSO_D * 1.15)); }
-function getRWKaunB():    THREE.BoxGeometry { return (gRWKaunB    ||= new THREE.BoxGeometry(RW_TORSO_W * 1.02, 0.058 * HEX_R, RW_TORSO_D * 1.08)); }
-function getRWFist():     THREE.BoxGeometry { return (gRWFist     ||= new THREE.BoxGeometry(0.044 * HEX_R, 0.044 * HEX_R, 0.046 * HEX_R)); }
-function getRWOxTorso():  THREE.BoxGeometry { return (gRWOxTorso  ||= new THREE.BoxGeometry(RW_OX_TORSO_W, RW_OX_TORSO_H, RW_OX_TORSO_LEN)); }
-function getRWOxSkull():  THREE.BoxGeometry { return (gRWOxSkull  ||= new THREE.BoxGeometry(0.065 * HEX_R, 0.065 * HEX_R, 0.078 * HEX_R)); }
-function getRWOxMuzzle(): THREE.BoxGeometry { return (gRWOxMuzzle ||= new THREE.BoxGeometry(0.055 * HEX_R, 0.045 * HEX_R, 0.043 * HEX_R)); }
-function getRWOxEar():    THREE.BoxGeometry { return (gRWOxEar    ||= new THREE.BoxGeometry(0.013 * HEX_R, 0.025 * HEX_R, 0.050 * HEX_R)); }
-function getRWOxHorn():   THREE.ConeGeometry { return (gRWOxHorn   ||= new THREE.ConeGeometry(0.018 * HEX_R, 0.070 * HEX_R, 5)); }
-function getRWOxHoof():   THREE.BoxGeometry { return (gRWOxHoof   ||= new THREE.BoxGeometry(0.044 * HEX_R, 0.028 * HEX_R, 0.048 * HEX_R)); }
-function getRWNoseRing():  THREE.CylinderGeometry { return (gRWNoseRing ||= new THREE.CylinderGeometry(0.010 * HEX_R, 0.010 * HEX_R, 0.008 * HEX_R, 6, 1, true)); }
-
-const RW_Y_UP = new THREE.Vector3(0, 1, 0);
-
-/** Jednostkowy box rozciągnięty między A i B — dyszel, lejce, oszczepy,
- * nogi/szyja/ogon wołów. Skopiowane 1:1 z konwencji nbStretch. */
-function rwStretch(
-  parent: THREE.Object3D, mtl: THREE.MeshStandardMaterial,
-  A: THREE.Vector3, B: THREE.Vector3, w: number, d?: number,
-): THREE.Mesh {
-  const v = B.clone().sub(A);
-  const len = v.length();
-  const D = v.clone().normalize();
-  const mesh = new THREE.Mesh(getRWUnit(), mtl);
-  mesh.scale.set(w, len, d ?? w);
-  if (D.y < -0.9999) mesh.rotation.x = Math.PI;
-  else mesh.quaternion.setFromUnitVectors(RW_Y_UP, D);
-  mesh.position.copy(A.clone().addScaledVector(D, len * 0.5));
-  parent.add(mesh);
-  return mesh;
-}
-
-/**
- * KOŁO TRÓJDZIELNE — 6 mesh, identyczna konstrukcja jak w Taranie okutym
- * (pkt R1): tarcza z desek, opona ze skóry surowej, dwie spoiny desek,
- * wystająca piasta, brązowy pierścień u nasady piasty.
- */
-function rwWheel(
-  group: THREE.Group, sx: number, z: number,
-  mWood: THREE.MeshStandardMaterial, mSeam: THREE.MeshStandardMaterial,
-  mTyre: THREE.MeshStandardMaterial, mBronze: THREE.MeshStandardMaterial,
-): void {
-  const x = sx * RW_WHEEL_X;
-  const disc = new THREE.Mesh(getRWWheel(), mWood);
-  disc.rotation.z = Math.PI / 2;
-  disc.position.set(x, RW_AXLE_Y, z);
-  group.add(disc);
-
-  const tyre = new THREE.Mesh(getRWTyre(), mTyre);
-  tyre.rotation.z = Math.PI / 2;
-  tyre.position.set(x, RW_AXLE_Y, z);
-  group.add(tyre);
-
-  for (const dz of [-0.026, 0.026]) {
-    const seam = new THREE.Mesh(getRWSeam(), mSeam);
-    seam.position.set(x + sx * 0.015 * HEX_R, RW_AXLE_Y, z + dz * HEX_R);
-    group.add(seam);
+/** Pełne koło trójdzielne (3 deski + łaty), obręcz, piasta z brązowym pierścieniem. */
+function wheel(m: G3Model, x: number, z: number, spin: number): void {
+  const side = x > 0 ? 1 : -1;
+  const g = m.group(m.body, x, WHEEL_R, z, 0, spin);
+  const R = WHEEL_R;
+  m.add(g, cyl(R - 0.035, R - 0.035, 0.075, 20), RW_WOOD_LT, 0, 0, 0, 0, 0, Math.PI / 2);
+  // obręcz (garbowana skóra) + czopy
+  m.add(g, torus(R - 0.038, 0.038, 4, 20), RW_LEATHER_DK, 0, 0, 0, 0, Math.PI / 2);
+  // spoiny trzech desek (oba lica)
+  for (const s of [-1, 1]) for (const y of [-0.075, 0.075]) {
+    m.add(g, box(0.012, 0.013, +(2 * Math.sqrt((R - 0.05) ** 2 - y * y)).toFixed(3)), RW_WOOD_DK, s * 0.037, y, 0);
   }
-
-  const nave = new THREE.Mesh(getRWNave(), mWood);
-  nave.rotation.z = -sx * Math.PI / 2;
-  nave.position.set(x + sx * 0.025 * HEX_R, RW_AXLE_Y, z);
-  group.add(nave);
-
-  const ring = new THREE.Mesh(getRWNaveRing(), mBronze);
-  ring.rotation.z = Math.PI / 2;
-  ring.position.set(x + sx * 0.016 * HEX_R, RW_AXLE_Y, z);
-  group.add(ring);
+  // łaty spinające deski z brązowymi nitami (lico zewnętrzne)
+  for (const zz of [-0.115, 0.115]) {
+    m.add(g, rbox(0.024, 0.25, 0.045, 0.011, 2), RW_WOOD, side * 0.043, 0, zz);
+    for (const y of [-0.095, 0.095]) m.add(g, ell(0.014, 0.014, 0.014, 5, 3), { metal: RW_BRONZE_DK }, side * 0.058, y, zz);
+  }
+  m.add(g, cyl(0.072, 0.072, 0.15, 12), RW_WOOD, side * 0.006, 0, 0, 0, 0, Math.PI / 2);
+  m.add(g, torus(0.058, 0.017, 4, 14), { metal: RW_BRONZE }, side * 0.078, 0, 0, 0, Math.PI / 2);
+  m.add(g, ell(0.03, 0.04, 0.04, 10, 6), { metal: RW_BRONZE }, side * 0.09, 0, 0);
+  m.add(g, rbox(0.022, 0.1, 0.024, 0.008, 2), RW_WOOD_DK, side * 0.105, 0, 0, 0.5);
 }
 
-/**
- * WÓŁ — 17 mesh: tułów, szyja opuszczona ku jarzmu, łeb z pyskiem/rogami/
- * uszami, 4 proste nogi + kopyta, ogon, pierścień nosowy (do lejców).
- * Krępy, niskonogi, opuszczony łeb — kontrast z dumną szyją konia
- * z kon-nowy-model.ts (pkt R2). Przodem +Z.
- */
-function rwOx(
-  group: THREE.Group, sx: number,
-  mBody: THREE.MeshStandardMaterial, mDk: THREE.MeshStandardMaterial,
-  mHorn: THREE.MeshStandardMaterial, mMuzzle: THREE.MeshStandardMaterial,
-  mBronze: THREE.MeshStandardMaterial,
-): THREE.Vector3 {
-  const x = sx * RW_OX_X;
-  const torso = new THREE.Mesh(getRWOxTorso(), mBody);
-  torso.position.set(x, RW_OX_CTR_Y, RW_OX_Z);
-  group.add(torso);
-
-  // nogi proste + kopyta (przednie i tylne pary) — grubsze, masywniejsze
-  // (koordynator 2026-07-25: "mają wyglądać ciężko i masywnie")
-  const legTopY = RW_OX_CTR_Y - RW_OX_TORSO_H * 0.5;
-  for (const lz of [RW_OX_Z + RW_OX_HALF_LEN * 0.62, RW_OX_Z - RW_OX_HALF_LEN * 0.62]) {
-    for (const lx of [-0.036, 0.036]) {
-      rwStretch(group, mBody, new THREE.Vector3(x + lx * HEX_R, legTopY, lz),
-        new THREE.Vector3(x + lx * HEX_R, 0.015 * HEX_R, lz), 0.036 * HEX_R, 0.040 * HEX_R);
-      const hoof = new THREE.Mesh(getRWOxHoof(), mDk);
-      hoof.position.set(x + lx * HEX_R, 0.014 * HEX_R, lz);
-      group.add(hoof);
+/** Ściana z plecionki: paliki + witki przeplatane (raz przed, raz za palikiem). */
+function wicker(m: G3Model, stakes: readonly THREE.Vector3[], normal: THREE.Vector3, heights: readonly number[], rows: number): void {
+  const n = stakes.length;
+  stakes.forEach((p, i) => {
+    m.rod(m.body, p, v(p.x, heights[i]! + 0.035, p.z), 0.024, 0.02, RW_WICKER_DK, 6);
+    m.add(m.body, ell(0.027, 0.022, 0.027, 6, 4), RW_WOOD, p.x, heights[i]! + 0.04, p.z);
+  });
+  for (let r = 0; r < rows; r++) {
+    const k = (r + 0.6) / rows;
+    const pts: P3[] = [];
+    for (let i = 0; i < n; i++) {
+      const p = stakes[i]!;
+      const sgn = (i + r) % 2 ? 1 : -1;
+      const y = p.y + (heights[i]! - p.y) * k * 0.97;
+      pts.push([+(p.x + normal.x * sgn * 0.024).toFixed(3), +y.toFixed(3), +(p.z + normal.z * sgn * 0.024).toFixed(3)]);
     }
+    m.add(m.body, sweep(pts, { w: 0.033, t: 0.014, seg: (n - 1) * 2, rad: 4, nrm: [normal.x, 0, normal.z] }), r % 2 ? RW_WICKER : 0xbd9353);
   }
-
-  // szyja: od przodu tułowia w górę-przód do punktu jarzma (opuszczona,
-  // nie wygięta dumnie jak u konia — pkt R2)
-  const neckA = new THREE.Vector3(x, RW_OX_CTR_Y + RW_OX_TORSO_H * 0.30, RW_OX_Z + RW_OX_HALF_LEN);
-  const neckB = new THREE.Vector3(x, RW_YOKE_Y - 0.007 * HEX_R, RW_YOKE_Z);
-  rwStretch(group, mBody, neckA, neckB, 0.056 * HEX_R);
-
-  // łeb: ciągnięty dalej do przodu i lekko w dół spod jarzma
-  const headC = neckB.clone().add(new THREE.Vector3(0, -0.021 * HEX_R, 0.060 * HEX_R));
-  const skull = new THREE.Mesh(getRWOxSkull(), mBody);
-  skull.position.copy(headC);
-  group.add(skull);
-  const muzzle = new THREE.Mesh(getRWOxMuzzle(), mMuzzle);
-  muzzle.position.copy(headC.clone().add(new THREE.Vector3(0, -0.012 * HEX_R, 0.054 * HEX_R)));
-  group.add(muzzle);
-  const ring = new THREE.Mesh(getRWNoseRing(), mBronze);   // pierścień nosowy — punkt lejców
-  ring.rotation.x = Math.PI / 2;
-  const noseP = headC.clone().add(new THREE.Vector3(0, -0.019 * HEX_R, 0.074 * HEX_R));
-  ring.position.copy(noseP);
-  group.add(ring);
-  for (const s of [-1, 1]) {
-    const horn = new THREE.Mesh(getRWOxHorn(), mHorn);     // róg krótki, zakrzywiony na zewnątrz
-    horn.rotation.z = s * 0.62;
-    horn.rotation.x = -0.30;
-    horn.position.copy(headC.clone().add(new THREE.Vector3(s * 0.034 * HEX_R, 0.036 * HEX_R, -0.012 * HEX_R)));
-    group.add(horn);
-    const ear = new THREE.Mesh(getRWOxEar(), mDk);          // ucho zwisające na bok
-    ear.rotation.z = s * 1.30;
-    ear.position.copy(headC.clone().add(new THREE.Vector3(s * 0.038 * HEX_R, 0.007 * HEX_R, -0.017 * HEX_R)));
-    group.add(ear);
-  }
-
-  // ogon zwisający z tyłu tułowia
-  const tailA = new THREE.Vector3(x, RW_OX_CTR_Y + RW_OX_TORSO_H * 0.30, RW_OX_Z - RW_OX_HALF_LEN);
-  const tailB = tailA.clone().add(new THREE.Vector3(0, -0.100 * HEX_R, -0.028 * HEX_R));
-  rwStretch(group, mDk, tailA, tailB, 0.019 * HEX_R);
-
-  return noseP;
+  // obrzeże
+  const rim: P3[] = stakes.map((p, i) => [p.x, +(heights[i]! + 0.012).toFixed(3), p.z] as P3);
+  m.add(m.body, sweep(rim, { w: 0.036, t: 0.036, seg: (n - 1) * 3, rad: 6 }), RW_LEATHER);
 }
 
-// ---------------------------------------------------------------------------
-// RYDWAN NA WOŁACH (Ox-Drawn Battle Cart) — Sztandar z Ur, panel „Wojna".
-// Front = +Z (kierunek zaprzęgu), spód kół/kopyt na y = 0. Cztery koła pełne
-// trójdzielne (pkt R1), para wołów w jarzmie karkowym (pkt R2–R3), wysoka
-// skrzynia z plecionki (pkt R4), kołczan oszczepów na przedzie (pkt R5),
-// jeden woźnica — lejce + oszczep gotowy do rzutu (pkt R6).
-// ---------------------------------------------------------------------------
-export function buildRydwanWolyBrazOpus5(ownerColor_: number): THREE.Group {
-  const group = new THREE.Group();
-  const mats: THREE.Material[] = [];
-  const mat = (color: number, metalness = 0.1, roughness = 0.7): THREE.MeshStandardMaterial => {
-    const m = new THREE.MeshStandardMaterial({ color, metalness, roughness });
-    mats.push(m);
-    return m;
+/** Oszczep: drzewce + brązowy grot w kształcie liścia + oplot. */
+function javelin(m: G3Model, bottom: THREE.Vector3, top: THREE.Vector3): void {
+  const dir = top.clone().sub(bottom).normalize();
+  m.rod(m.body, bottom, top, 0.022, 0.019, RW_WOOD_LT, 7);
+  m.aim(m.body, plate([[-0.018, 0], [0.018, 0], [0.055, 0.07], [0, 0.22], [-0.055, 0.07]], 0.022, 0.006), { metal: RW_BRONZE }, top, dir);
+  m.aim(m.body, cyl(0.028, 0.028, 0.06, 8), RW_LEATHER_DK, top.clone().addScaledVector(dir, -0.02), dir);
+  m.aim(m.body, cyl(0.026, 0.026, 0.035, 8), RW_LEATHER, bottom.clone().addScaledVector(dir, 0.03), dir);
+}
+
+/**
+ * Kołczan z 3 zapasowymi oszczepami: na zewnątrz lewej burty przy przednim
+ * rogu, nad przednim kołem (dno nad oponą, obręcze poza plecionką), na dwóch
+ * rzemieniach.
+ */
+function quiver(m: G3Model): void {
+  const qb = v(0.545, 0.575, -0.005), qt = v(0.565, 1.035, 0.005);
+  const qdir = qt.clone().sub(qb).normalize();
+  m.rod(m.body, qb, qt, 0.064, 0.08, RW_LEATHER, 12);
+  for (const k of [0.04, 0.5, 0.97]) m.aim(m.body, cyl(0.086, 0.086, 0.045, 12, true), RW_LEATHER_DK, qb.clone().lerp(qt, k), qdir);
+  for (const y of [0.69, 0.84]) m.add(m.body, rbox(0.075, 0.028, 0.05, 0.01, 2), RW_LEATHER_DK, 0.454, y, 0);
+  for (const [dx, dz, l] of [[-0.035, 0.015, 0.5], [0.02, -0.01, 0.6], [0.035, 0.035, 0.43]] as [number, number, number][]) {
+    const base = qt.clone().add(v(dx, 0, dz));
+    javelin(m, base.clone().addScaledVector(qdir, -0.2), base.clone().addScaledVector(qdir, l));
+  }
+}
+
+/** Wół pociągowy: krępy, niskie nogi, łeb opuszczony, krótkie rogi. */
+function ox(m: G3Model, x: number, coat: OxCoat, tailSide: number): void {
+  const o = m.group(m.body, x, 0, 0);
+  // tułów, kłąb, brzuch, zad
+  m.add(o, rbox(0.45, 0.48, 0.8, 0.21, 4), coat.body, 0, 0.66, 0.68);
+  m.add(o, ell(0.2, 0.17, 0.22), coat.body, 0, 0.85, 0.9);
+  m.add(o, ell(0.205, 0.15, 0.32), coat.belly, 0, 0.55, 0.66);
+  m.add(o, ell(0.16, 0.14, 0.13, 10, 6), coat.body, 0, 0.77, 0.36);
+  // nogi i racice
+  for (const [lx, lz, step] of [[-0.13, 0.91, 0.06], [0.13, 0.91, -0.02], [-0.13, 0.44, -0.04], [0.13, 0.44, 0.05]] as [number, number, number][]) {
+    m.add(o, tube3(v(lx, 0.62, lz), v(lx * 1.04, 0.31, lz + step * 0.4 + (lz < 0.6 ? -0.035 : 0.01)), v(lx * 1.06, 0.08, lz + step), [0.125, 0.092, 0.064, 0.058, 0.055], 8), coat.body);
+    m.add(o, rbox(0.14, 0.11, 0.155, 0.045, 2), RW_HOOF, lx * 1.06, 0.055, lz + step + 0.012);
+    m.add(o, box(0.012, 0.07, 0.02), 0x120d09, lx * 1.06, 0.045, lz + step + 0.09);
+  }
+  // ogon z chwostem
+  m.add(o, sweep([[0, 0.84, 0.3], [tailSide * 0.06, 0.7, 0.215], [tailSide * 0.09, 0.45, 0.22], [tailSide * 0.1, 0.33, 0.23]], { w: 0.033, seg: 10, rad: 6, taper: [1.2, 0.9, 0.7, 0.6] }), coat.body);
+  m.add(o, ell(0.052, 0.1, 0.052, 8, 6), coat.dk, tailSide * 0.1, 0.27, 0.23);
+  // kark (opuszczony) i podgardle
+  m.add(o, sweep([[0, 0.76, 0.94], [0, 0.755, 1.14], [0, 0.72, 1.32]], { w: 0.165, t: 0.175, seg: 6, rad: 12, taper: [1.1, 0.98, 0.9] }), coat.body);
+  m.add(o, sweep([[0, 0.62, 0.98], [0, 0.55, 1.15], [0, 0.6, 1.31]], { w: 0.04, t: 0.1, seg: 8, rad: 8, nrm: [0, 1, 0], taper: [0.8, 1, 0.5] }), coat.belly);
+  // łeb
+  const h = m.group(o, 0, 0.72, 1.39, 0, 0.3);
+  m.add(h, rbox(0.33, 0.31, 0.27, 0.115, 4), coat.body, 0, 0, 0);
+  m.add(h, rbox(0.255, 0.18, 0.2, 0.08, 3), coat.muzzle, 0, -0.115, 0.14);
+  for (const s of [-1, 1] as const) {
+    m.add(h, ell(0.03, 0.022, 0.012, 8, 5), coat.dk, s * 0.065, -0.085, 0.24, -0.2);
+    // oczy z błyskiem i powieką
+    m.cluster(h, [
+      [ell(0.048, 0.052, 0.018, 8, 4), 0xfbf6ea, 0, 0, 0],
+      [ell(0.03, 0.036, 0.012, 7, 4), RW_EYE, -s * 0.003, -0.005, 0.015],
+      [ell(0.01, 0.012, 0.006, 6, 4), 0xffffff, -s * 0.003 + 0.012, 0.012, 0.026],
+    ], s * 0.095, 0.035, 0.131);
+    m.add(h, sweep([[s * 0.038, 0.074, 0.14], [s * 0.095, 0.1, 0.153], [s * 0.15, 0.074, 0.13]], { w: 0.017, t: 0.015, seg: 6, rad: 5, nrm: [0, 0, 1] }), coat.dk);
+    // uszy
+    m.add(h, ell(0.115, 0.055, 0.032, 8, 5), coat.body, s * 0.245, 0.03, -0.045, 0, s * 0.25, s * -0.22);
+    m.add(h, ell(0.078, 0.032, 0.014, 8, 5), coat.inner, s * 0.253, 0.028, -0.014, 0, s * 0.25, s * -0.22);
+    // rogi
+    m.add(h, sweep([[s * 0.09, 0.13, -0.02], [s * 0.21, 0.19, -0.02], [s * 0.26, 0.29, 0.03], [s * 0.235, 0.36, 0.1]], { w: 0.05, seg: 8, rad: 7, taper: [1.1, 0.92, 0.66, 0.16] }), RW_HORN);
+    m.add(h, ell(0.014, 0.022, 0.014, 6, 4), RW_HORN_DK, s * 0.234, 0.362, 0.103, 0.7);
+  }
+  // czupryna i kantar
+  for (let i = -1; i <= 1; i++) m.add(h, tuft(0.11, 0.038, 0.55), coat.dk, i * 0.045, 0.175, 0.105, -0.35, 0, i * 0.3);
+  m.add(h, loft([[-0.022, 0.136, 0.108], [0.022, 0.136, 0.108]], { n: 16, exp: 3.4, t: 0.016 }), RW_LEATHER, 0, -0.105, 0.14, Math.PI / 2 - 0.35);
+  for (const s of [-1, 1]) m.add(h, sweep([[s * 0.135, -0.09, 0.14], [s * 0.172, 0.02, 0.04], [s * 0.165, 0.11, -0.07]], { w: 0.016, t: 0.01, seg: 6, rad: 5, nrm: [s, 0, 0] }), RW_LEATHER);
+  // derka w kolorze gracza z frędzlami
+  m.add(o, loft([[-0.17, 0.234, 0.246], [0.17, 0.234, 0.246]], { n: 24, exp: 3.6, t: 0.03 }), OWNER, 0, 0.665, 0.62, Math.PI / 2);
+  for (const z of [0.47, 0.77]) m.add(o, loft([[-0.02, 0.24, 0.252], [0.02, 0.24, 0.252]], { n: 18, exp: 3.6, t: 0.02 }), OWNER_DK, 0, 0.665, z, Math.PI / 2);
+  for (const s of [-1, 1]) for (let i = 0; i < 6; i++) m.add(o, rbox(0.014, 0.07, 0.022, 0.006), RW_KAUNAKES, s * 0.236, 0.555 - 0.02, 0.49 + i * 0.052);
+  // obroża jarzmowa (kabłąk pod szyją)
+  m.add(o, sweep([[-0.19, YOKE_Y, YOKE_Z], [-0.19, 0.76, YOKE_Z], [-0.11, 0.56, YOKE_Z], [0, 0.52, YOKE_Z], [0.11, 0.56, YOKE_Z], [0.19, 0.76, YOKE_Z], [0.19, YOKE_Y, YOKE_Z]], { w: 0.03, seg: 16, rad: 6 }), RW_WOOD);
+  for (const s of [-1, 1]) m.add(o, ell(0.034, 0.03, 0.034, 8, 5), { metal: RW_BRONZE }, s * 0.19, YOKE_Y + 0.055, YOKE_Z);
+}
+
+/** Woźnica: cała postać stojąca w skrzyni (lejce w lewej, oszczep w prawej). */
+function driver(m: G3Model): { rein: THREE.Vector3 } {
+  const d = m.group(m.body, 0, FLOOR_TOP, DRIVER_Z);
+  d.scale.setScalar(DRIVER_S);
+  const skin = RW_SKIN, skinDk = RW_SKIN_DK;
+  // nogi w rozkroku, bose stopy na deskach, rzemienie na kostkach
+  for (const [s, fz] of [[1, 0.1], [-1, -0.1]] as [number, number][]) {
+    leg(m, d, [s * 0.14, 0.86, 0], [s * 0.19, 0.5, fz * 0.8], [s * 0.23, 0.13, fz], s * 0.3, skin, skinDk, false);
+    m.add(d, torus(0.092, 0.018, 4, 14), RW_LEATHER, s * 0.22, 0.21, fz * 0.95, Math.PI / 2);
+  }
+  const T: Torso = [[0.8, 0.265, 0.17], [0.94, 0.27, 0.178], [1.1, 0.305, 0.19], [1.25, 0.335, 0.19], [1.34, 0.322, 0.178], [1.385, 0.268, 0.148]];
+  torso(m, d, T, skin, skinDk, 20, false);
+  // kaunakes: 3 rzędy strzępków runa
+  m.add(d, rbox(0.5, 0.18, 0.32, 0.08, 2), RW_KAUNAKES_DK, 0, 0.85, 0);
+  m.add(d, loft([[0.48, 0.345, 0.27], [0.7, 0.32, 0.245], [0.96, 0.285, 0.19]], { n: 24, exp: 2.8 }), RW_KAUNAKES_DK);
+  const onSkirt = (th: number, y: number): P3 => {
+    const k2 = (y - 0.48) / 0.48;
+    const a = 0.357 - 0.06 * k2, b = 0.282 - 0.078 * k2;
+    const s = Math.sin(th), c = Math.cos(th);
+    const k = Math.pow(Math.pow(Math.abs(s), 2.8) + Math.pow(Math.abs(c), 2.8), -1 / 2.8);
+    return [s * k * a, y, c * k * b];
   };
-
-  const mWood     = mat(RW_WOOD,       0.06, 0.82);
-  const mWoodDk   = mat(RW_WOOD_DK,    0.04, 0.88);
-  const mWicker   = mat(RW_WICKER,     0.05, 0.86);
-  const mWickerDk = mat(RW_WICKER_DK,  0.05, 0.88);
-  const mBronze   = mat(RW_BRONZE,     0.60, 0.38);
-  const mBronzeDk = mat(RW_BRONZE_DK,  0.55, 0.46);
-  const mLeather  = mat(RW_LEATHER,    0.05, 0.86);
-  const mLeatherD = mat(RW_LEATHER_DK, 0.05, 0.88);
-  const mSkin     = mat(RW_SKIN,       0.05, 0.80);
-  const mSkinDk   = mat(RW_SKIN_DK,    0.05, 0.85);
-  const mKaunA    = mat(RW_KAUNAKES,   0.04, 0.92);
-  const mKaunB    = mat(RW_KAUNAKES_DK,0.04, 0.92);
-  const mEye      = mat(RW_EYE,        0.05, 0.86);
-  const mOxBody   = mat(RW_OX_BODY,    0.04, 0.90);
-  const mOxDk     = mat(RW_OX_DK,      0.04, 0.92);
-  const mOxHorn   = mat(RW_OX_HORN,    0.10, 0.60);
-  const mOxMuzzle = mat(RW_OX_MUZZLE,  0.05, 0.85);
-  const mOwner    = mat(ownerColor_,   0.12, 0.70);
-
-  // ═══ ZESPÓŁ JEZDNY: 4 KOŁA PEŁNE + 2 OSIE STAŁE (pkt R1) ═════════════════
-  for (const z of [RW_AXLE_ZF, RW_AXLE_ZR]) {
-    for (const sx of [-1, 1]) rwWheel(group, sx, z, mWood, mWoodDk, mLeather, mBronze);
-    const axle = new THREE.Mesh(getRWAxle(), mWoodDk);
-    axle.rotation.z = Math.PI / 2;
-    axle.position.set(0, RW_AXLE_Y, z);
-    group.add(axle);
+  [[0.625, 13], [0.775, 12], [0.93, 11]].forEach(([y, n], t) => {
+    for (let i = 0; i < n!; i++) {
+      const th = ((i + (t % 2) * 0.5) / n!) * Math.PI * 2;
+      const mesh = m.add(d, tuft(0.2, 0.088, 0.45), t % 2 ? RW_KAUNAKES_DK : RW_KAUNAKES, ...onSkirt(th, y!));
+      mesh.rotation.set(-0.18, th, ((i * 7) % 5 - 2) * 0.04, 'YXZ');
+    }
+  });
+  // pas w kolorze gracza z węzłem i końcami z tyłu
+  m.add(d, loft([[0.915, 0.318, 0.225], [0.965, 0.32, 0.228], [1.02, 0.292, 0.205]], { n: 24, exp: 3 }), OWNER);
+  m.add(d, rbox(0.11, 0.09, 0.055, 0.025), OWNER, 0.04, 0.965, -0.235);
+  for (const s of [-1, 1]) m.add(d, sweep([[0.04 + s * 0.025, 0.94, -0.245], [0.04 + s * 0.07, 0.8, -0.305], [0.04 + s * 0.09, 0.66, -0.33]], { w: 0.033, t: 0.013, rad: 6, nrm: [0, 0, -1], taper: [0.8, 1, 1.1] }), OWNER);
+  // skórzane pasy na krzyż (przód i tył)
+  for (const side of [1, -1] as const) for (const s of [-1, 1]) {
+    const pts: P3[] = [];
+    for (let i = 0; i <= 5; i++) pts.push(onTorso(T, s * (0.2 - 0.38 * (i / 5)), 1.345 - 0.36 * (i / 5), side, 0.03));
+    pts.unshift([s * 0.215, 1.4, side * 0.07]);
+    m.add(d, sweep(pts, { w: 0.026, t: 0.012, seg: 10, rad: 4, c: [0, 1.15, 0] }), RW_LEATHER_DK);
   }
+  for (const side of [1, -1] as const) m.add(d, ell(0.055, 0.055, 0.022, 9, 5), { metal: RW_BRONZE }, ...onTorso(T, 0.01, 1.172, side, 0.045));
+  // głowa: ogolona, mocne brwi, przepaska gracza
+  const h = m.group(d, 0, 1.715, 0.01);
+  m.add(h, rbox(0.61, 0.55, 0.55, 0.18, 5), skin);
+  face(m, h, { skin, skinDk, lip: 0x9c4f38, iris: 0x4a2a12, line: RW_EYE, brow: RW_BROW, eye: 1.12, browW: 0.022, smile: 0.006 }, 0.275);
+  shavedDome(m, h, RW_STUBBLE, 16);
+  m.add(h, loft([[0.12, 0.322, 0.292], [0.2, 0.317, 0.287]], { n: 28, exp: 4 }), OWNER);
+  m.add(h, rbox(0.1, 0.078, 0.06, 0.025), OWNER, 0, 0.158, -0.315);
+  for (const s of [-1, 1]) m.add(h, sweep([[s * 0.02, 0.152, -0.32], [s * 0.07, 0.05, -0.355], [s * 0.11, -0.12, -0.34]], { w: 0.031, t: 0.01, seg: 8, rad: 6, nrm: [0, 0, -1], taper: [0.7, 1, 1.1] }), OWNER);
 
-  // ═══ SKRZYNIA: podłoga + boczne listwy + tylna ścianka (pkt R4) ══════════
-  const floor = new THREE.Mesh(getRWFloor(), mWood);
-  floor.position.set(0, RW_FLOOR_Y, RW_FLOOR_ZC);
-  group.add(floor);
-  for (const sx of [-1, 1]) {
-    const rail = new THREE.Mesh(getRWSideRail(), mWood);
-    rail.position.set(sx * RW_FLOOR_WID * 0.5, RW_FLOOR_Y + 0.024 * HEX_R, RW_FLOOR_ZC);
-    group.add(rail);
-  }
-  const rear = new THREE.Mesh(getRWRearWall(), mWood);
-  rear.position.set(0, RW_FLOOR_Y + 0.050 * HEX_R, RW_FLOOR_RZ);
-  group.add(rear);
+  // ramiona: lewa trzyma lejce przed panelem, prawa wznosi oszczep
+  const SL = v(0.39, 1.29, 0), SR = v(-0.39, 1.29, 0);
+  const HL = v(0.27, 1.17, 0.36);
+  const EL = elbowIK(SL, HL, [0.8, -0.6, -0.1], 0.3, 0.28);
+  const left = arm(m, d, SL, EL, HL, skin);
+  const fl = m.group(d, HL.x, HL.y - 0.004, HL.z + 0.07, 0, 0, Math.PI / 2);
+  fist(m, fl, skin, skinDk, 1);
+  m.add(left.fore, loft([[left.len * 0.3, 0.095, 0.095], [left.len * 0.78, 0.084, 0.084]], { n: 20, exp: 2.6 }), RW_LEATHER);
+  // pięść wysunięta przed bark, łokieć w tył i w bok, przedramię niemal poziomo:
+  // drzewce (w górę i w dół od chwytu) omija całe ramię, dotyka go tylko pięść
+  const grip = v(-0.6, 1.2, 0.32);
+  const axis = v(-0.05, 1, 0.24).normalize();
+  const HR = grip.clone().add(v(0.02, -0.01, -0.1));
+  const ER = elbowIK(SR, HR, [-0.6, -0.5, -0.7], 0.3, 0.28);
+  const right = arm(m, d, SR, ER, HR, skin);
+  const fr = m.group(d, grip.x, grip.y, grip.z);
+  fr.quaternion.setFromUnitVectors(v(0, 1, 0), axis);
+  fist(m, fr, skin, skinDk, 1);
+  m.add(right.fore, torus(0.09, 0.015, 4, 14), RW_LEATHER, 0, right.len * 0.66, 0, Math.PI / 2);
 
-  // ═══ WYSOKI PRZEDNI PANEL Z PLECIONKI + SKRZYDEŁKA (pkt R4) ══════════════
-  const front = new THREE.Mesh(getRWFrontPan(), mWicker);
-  front.position.set(0, RW_FLOOR_Y + (RW_FRONT_TOP - RW_FLOOR_Y) * 0.5, RW_FLOOR_FZ);
-  group.add(front);
-  const cap = new THREE.Mesh(getRWFrontCap(), mWoodDk);
-  cap.position.set(0, RW_FRONT_TOP, RW_FLOOR_FZ);
-  group.add(cap);
-  for (const dy of [-0.055, 0.015]) {
-    const lath = new THREE.Mesh(getRWLath(), mWickerDk);   // uproszczony wzór splotu
-    lath.position.set(0, RW_FRONT_TOP + dy * HEX_R, RW_FLOOR_FZ + 0.011 * HEX_R);
-    group.add(lath);
-  }
-  const wngL = new THREE.Mesh(getRWFrontWng(), mWicker);          // lewe skrzydło
-  wngL.rotation.y = 0.30;
-  wngL.position.set(-RW_FLOOR_WID * 0.48, RW_FLOOR_Y + (RW_FRONT_TOP - RW_FLOOR_Y) * 0.42, RW_FLOOR_FZ - 0.040 * HEX_R);
-  group.add(wngL);
-  const wngR = new THREE.Mesh(getRWFrontWng(), mOwner);           // prawe skrzydło = KOLOR GRACZA
-  wngR.rotation.y = -0.30;
-  wngR.position.set(RW_FLOOR_WID * 0.48, RW_FLOOR_Y + (RW_FRONT_TOP - RW_FLOOR_Y) * 0.42, RW_FLOOR_FZ - 0.040 * HEX_R);
-  group.add(wngR);
-
-  // ═══ KOŁCZAN Z OSZCZEPAMI NA PRZEDZIE SKRZYNI (pkt R5) ═══════════════════
-  const QX = -0.078 * HEX_R;
-  const QY = RW_FLOOR_Y + (RW_FRONT_TOP - RW_FLOOR_Y) * 0.66;
-  const QZ = RW_FLOOR_FZ + 0.026 * HEX_R;
-  const quiver = new THREE.Mesh(getRWQuiver(), mLeather);
-  quiver.rotation.x = -0.16;
-  quiver.position.set(QX, QY, QZ);
-  group.add(quiver);
-  const qRim = new THREE.Mesh(getRWQRim(), mLeatherD);
-  qRim.rotation.x = -0.16;
-  qRim.position.set(QX, QY + 0.080 * HEX_R, QZ - 0.012 * HEX_R);
-  group.add(qRim);
-  const qStrap = new THREE.Mesh(getRWQStrap(), mLeatherD);
-  qStrap.rotation.z = Math.PI / 2;
-  qStrap.position.set(QX, QY - 0.010 * HEX_R, RW_FLOOR_FZ + 0.001 * HEX_R);
-  group.add(qStrap);
-  for (const [dx, dz] of [[-0.014, 0.0], [0.006, -0.006], [0.020, -0.012]] as [number, number][]) {
-    const A = new THREE.Vector3(QX + dx * HEX_R, QY + 0.050 * HEX_R, QZ + dz * HEX_R);
-    const B = A.clone().add(new THREE.Vector3(dx * 0.35 * HEX_R, 0.150 * HEX_R, -dz * 0.4 * HEX_R));
-    rwStretch(group, mLeatherD, A, B, 0.014 * HEX_R);
-    const tip = new THREE.Mesh(getRWJavTip(), mBronze);
-    tip.quaternion.setFromUnitVectors(RW_Y_UP, B.clone().sub(A).normalize());
-    tip.position.copy(B.clone().addScaledVector(B.clone().sub(A).normalize(), 0.021 * HEX_R));
-    group.add(tip);
-  }
-
-  // ═══ DYSZEL + JARZMO KARKOWE, NIE CHOMĄTO (pkt R3) ═══════════════════════
-  const poleA = new THREE.Vector3(0, RW_FLOOR_Y + 0.014 * HEX_R, RW_FLOOR_FZ);
-  const poleB = new THREE.Vector3(0, RW_YOKE_Y, RW_YOKE_Z);
-  rwStretch(group, mWood, poleA, poleB, 0.026 * HEX_R);
-  const poleFit = new THREE.Mesh(getRWYokeFit(), mBronzeDk);       // okucie dyszla przy jarzmie
-  poleFit.rotation.x = Math.PI / 2;
-  poleFit.position.copy(poleB);
-  group.add(poleFit);
-  const yokeBar = new THREE.Mesh(getRWYokeBar(), mWoodDk);         // poprzeczka jarzmowa
-  yokeBar.position.set(0, RW_YOKE_Y, RW_YOKE_Z);
-  group.add(yokeBar);
-  const lash = new THREE.Mesh(getRWLashing(), mLeatherD);          // węzeł dyszel-jarzmo
-  lash.rotation.x = Math.PI / 2;
-  lash.position.set(0, RW_YOKE_Y, RW_YOKE_Z);
-  group.add(lash);
-
-  // ═══ PARA WOŁÓW W JARZMIE (pkt R2) — zwraca punkty nosowe do lejców ══════
-  const noseL = rwOx(group, -1, mOxBody, mOxDk, mOxHorn, mOxMuzzle, mBronze);
-  const noseR = rwOx(group,  1, mOxBody, mOxDk, mOxHorn, mOxMuzzle, mBronze);
-  for (const sx of [-1, 1]) {                                       // pasek dociskowy jarzma na karku
-    const strapA = new THREE.Vector3(sx * RW_OX_X, RW_YOKE_Y, RW_YOKE_Z + 0.006 * HEX_R);
-    const strapB = strapA.clone().add(new THREE.Vector3(0, -0.048 * HEX_R, 0.014 * HEX_R));
-    rwStretch(group, mLeatherD, strapA, strapB, 0.020 * HEX_R);
-  }
-
-  // ═══ WOŹNICA: tors w górę (biodra w dół ukryte za panelem, pkt R6) ═══════
-  const torso = new THREE.Mesh(getRWTorso(), mKaunA);
-  torso.position.set(0, RW_TORSO_BOT + RW_TORSO_H * 0.5, RW_DRIVER_Z);
-  group.add(torso);
-  const kaunB = new THREE.Mesh(getRWKaunB(), mKaunB);              // dolna warstwa kaunakes (nad panelem)
-  kaunB.position.set(0, RW_TORSO_BOT - 0.010 * HEX_R, RW_DRIVER_Z);
-  group.add(kaunB);
-  const kaunA = new THREE.Mesh(getRWKaunA(), mOwner);              // górna warstwa = KOLOR GRACZA
-  kaunA.position.set(0, RW_TORSO_BOT + 0.026 * HEX_R, RW_DRIVER_Z);
-  group.add(kaunA);
-  const neck = new THREE.Mesh(getRWNeck(), mSkin);
-  neck.position.set(0, RW_TORSO_TOP + RW_NECK_H * 0.5, RW_DRIVER_Z);
-  group.add(neck);
-  const head = new THREE.Mesh(getRWHead(), mSkin);                 // głowa GOLONA — moda sumeryjska (pkt R6)
-  head.position.set(0, RW_HEAD_CTR, RW_DRIVER_Z);
-  group.add(head);
-  const jaw = new THREE.Mesh(getRWJaw(), mSkinDk);
-  jaw.position.set(0, RW_HEAD_CTR - RW_HEAD_S * 0.36, RW_DRIVER_Z + RW_HEAD_S * 0.5 - 0.006 * HEX_R);
-  group.add(jaw);
-  for (const sx of [-1, 1]) {
-    const eye = new THREE.Mesh(getRWEye(), mEye);
-    eye.position.set(sx * 0.024 * HEX_R, RW_HEAD_CTR + 0.012 * HEX_R, RW_DRIVER_Z + RW_HEAD_S * 0.5 + 0.001 * HEX_R);
-    group.add(eye);
-  }
-
-  // LEWA ręka (+X): lejce nisko-w-przód, ku pierścieniom nosowym wołów
-  const shldL = new THREE.Vector3(RW_SHLD_X, RW_SHLD_Y, RW_DRIVER_Z);
-  const handL = shldL.clone().add(new THREE.Vector3(0.030 * HEX_R, -0.150 * HEX_R, 0.110 * HEX_R));
-  const elbowL = shldL.clone().lerp(handL, 0.52).add(new THREE.Vector3(0.014 * HEX_R, 0, 0));
-  rwStretch(group, mSkin, shldL, elbowL, 0.050 * HEX_R);
-  rwStretch(group, mSkin, elbowL, handL, 0.038 * HEX_R);
-  const fistL = new THREE.Mesh(getRWFist(), mSkinDk);
-  fistL.position.copy(handL);
-  group.add(fistL);
-  rwStretch(group, mLeather, handL, noseL, 0.010 * HEX_R);          // lejec lewy
-  rwStretch(group, mLeather, handL, noseR, 0.010 * HEX_R);          // lejec prawy — z tej samej dłoni
-
-  // PRAWA ręka (-X): oszczep gotowy do rzutu, uniesiony ukośnie w górę-przód
-  const shldR = new THREE.Vector3(-RW_SHLD_X, RW_SHLD_Y, RW_DRIVER_Z);
-  const handR = shldR.clone().add(new THREE.Vector3(0.028 * HEX_R, 0.130 * HEX_R, 0.090 * HEX_R));
-  const elbowR = shldR.clone().lerp(handR, 0.50).add(new THREE.Vector3(-0.020 * HEX_R, 0, 0.010 * HEX_R));
-  rwStretch(group, mSkin, shldR, elbowR, 0.050 * HEX_R);
-  rwStretch(group, mSkin, elbowR, handR, 0.038 * HEX_R);
-  const fistR = new THREE.Mesh(getRWFist(), mSkinDk);
-  fistR.position.copy(handR);
-  group.add(fistR);
-  const javDir = new THREE.Vector3(0.10, 0.86, 0.50).normalize();
-  const javTail = handR.clone().addScaledVector(javDir, -0.030 * HEX_R);
-  const javShaft = new THREE.Mesh(getRWJavShaft(), mLeather);
-  javShaft.quaternion.setFromUnitVectors(RW_Y_UP, javDir);
-  javShaft.position.copy(javTail.clone().addScaledVector(javDir, 0.075 * HEX_R));
-  group.add(javShaft);
-  const javTip = new THREE.Mesh(getRWJavTip(), mBronze);
-  javTip.quaternion.setFromUnitVectors(RW_Y_UP, javDir);
-  javTip.position.copy(javTail.clone().addScaledVector(javDir, 0.150 * HEX_R + 0.021 * HEX_R));
-  group.add(javTip);
-
-  // ═══ PROPORZEC RUFOWY — KOLOR GRACZA (jak w Taranie okutym) ══════════════
-  // Maszt wyraźnie WYŻSZY niż tylna ścianka (0.20), żeby proporzec był
-  // czytelny z dystansu (nie ginął w cieniu skrzyni) — szczyt ~0.54, wciąż
-  // niżej niż głowa woźnicy (~0.68) i uniesiony oszczep (~0.79).
-  const RW_MAST_BASE = RW_FLOOR_Y + 0.100 * HEX_R;
-  const mast = new THREE.Mesh(getRWMast(), mWood);
-  mast.position.set(0, RW_MAST_BASE + 0.170 * HEX_R, RW_FLOOR_RZ - 0.006 * HEX_R);
-  group.add(mast);
-  const mastBar = new THREE.Mesh(getRWMastBar(), mWood);
-  mastBar.position.set(0, RW_MAST_BASE + 0.350 * HEX_R, RW_FLOOR_RZ - 0.006 * HEX_R);
-  group.add(mastBar);
-  const banner = new THREE.Mesh(getRWBanner(), mOwner);
-  banner.position.set(0.004 * HEX_R, RW_MAST_BASE + 0.312 * HEX_R, RW_FLOOR_RZ - 0.006 * HEX_R - 0.039 * HEX_R);
-  group.add(banner);
-
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = [];
-  return group;
+  const world = (p: THREE.Vector3): THREE.Vector3 => p.clone().multiplyScalar(DRIVER_S).add(v(0, FLOOR_TOP, DRIVER_Z));
+  const gw = world(grip);
+  javelin(m, gw.clone().addScaledVector(axis, -0.62), gw.clone().addScaledVector(axis, 0.66));
+  return { rein: world(v(HL.x, HL.y, HL.z + 0.07)) };
 }
 
-// ═══════════════════════════════════════════════════════════════════════════
+export function buildRydwanWolyBrazOpus5(ownerColor_: number): THREE.Group {
+  const m = new G3Model(CACHE, ownerColor_);
+
+  // ── koła i osie ──
+  AXLE_Z.forEach((z, i) => {
+    m.rod(m.body, v(-WHEEL_X, WHEEL_R, z), v(WHEEL_X, WHEEL_R, z), 0.038, 0.038, RW_WOOD_DK, 10);
+    wheel(m, -WHEEL_X, z, i ? 0.5 : -0.3);
+    wheel(m, WHEEL_X, z, i ? -0.55 : 0.25);
+  });
+
+  // ── rama i podłoga z desek ──
+  for (const s of [-1, 1]) m.add(m.body, rbox(0.08, 0.09, 0.98, 0.028, 2), RW_WOOD_DK, s * 0.33, FLOOR_TOP - 0.08, -0.38);
+  for (let i = 0; i < 6; i++) m.add(m.body, box(0.132, 0.06, 0.94), i % 2 ? RW_WOOD_LT : RW_WOOD, -0.345 + i * 0.138, FLOOR_TOP - 0.03, -0.38);
+  for (const z of [-0.845, 0.085]) m.add(m.body, rbox(0.86, 0.085, 0.075, 0.026, 2), RW_WOOD, 0, FLOOR_TOP - 0.035, z);
+  for (const s of [-1, 1]) for (const z of [-0.845, 0.085]) m.add(m.body, ell(0.022, 0.022, 0.022, 8, 5), { metal: RW_BRONZE }, s * 0.38, FLOOR_TOP - 0.035, z + (z > 0 ? 0.042 : -0.042));
+
+  // ── wysoki przód z plecionki ──
+  const front: THREE.Vector3[] = [];
+  for (let i = 0; i < 7; i++) front.push(v(-0.39 + i * 0.13, FLOOR_TOP - 0.02, 0.08 + 0.025 * (1 - ((i - 3) / 3) ** 2)));
+  wicker(m, front, v(0, 0, 1), front.map((_, i) => 0.95 + 0.13 * (1 - ((i - 3) / 3) ** 2)), 6);
+  // ── niskie burty i tył otwarty ──
+  for (const s of [-1, 1]) {
+    const side: THREE.Vector3[] = [];
+    for (let i = 0; i < 6; i++) side.push(v(s * 0.4, FLOOR_TOP - 0.02, -0.8 + i * 0.165));
+    wicker(m, side, v(1, 0, 0), side.map((_, i) => 0.62 + (i > 3 ? (i - 3) * 0.12 : 0)), 3);
+    // płachty w kolorze gracza na burtach
+    m.add(m.body, rbox(0.028, 0.21, 0.4, 0.012, 2), OWNER, s * 0.445, 0.515, -0.4);
+    for (const z of [-0.575, -0.225]) m.add(m.body, rbox(0.012, 0.215, 0.03, 0.005), OWNER_DK, s * 0.462, 0.515, z);
+    m.add(m.body, ell(0.014, 0.045, 0.045, 10, 6), { metal: RW_BRONZE }, s * 0.462, 0.53, -0.4);
+    for (let i = 0; i < 7; i++) m.add(m.body, rbox(0.016, 0.065, 0.026, 0.006), RW_KAUNAKES, s * 0.447, 0.385, -0.57 + i * 0.056);
+  }
+  // płachta gracza przewieszona przez przód
+  m.add(m.body, rbox(0.42, 0.25, 0.03, 0.012, 3), OWNER, 0, 0.91, 0.15);
+  m.add(m.body, rbox(0.43, 0.055, 0.075, 0.024, 3), OWNER, 0, 1.085, 0.115);
+  m.add(m.body, rbox(0.425, 0.035, 0.014, 0.006), OWNER_DK, 0, 0.835, 0.168);
+  m.add(m.body, plate([[0, -0.07], [0.062, 0], [0, 0.07], [-0.062, 0]], 0.014, 0.004), { metal: RW_BRONZE }, 0, 0.945, 0.17);
+  for (let i = 0; i < 9; i++) m.add(m.body, rbox(0.022, 0.07, 0.016, 0.006), RW_KAUNAKES, -0.184 + i * 0.046, 0.755, 0.155);
+
+  quiver(m);
+
+  // ── proporzec na tylnym maszcie ──
+  m.rod(m.body, v(0.37, FLOOR_TOP - 0.05, -0.83), v(0.39, 1.92, -0.87), 0.028, 0.02, RW_WOOD_LT, 8);
+  m.add(m.body, ell(0.038, 0.05, 0.038, 10, 7), { metal: RW_BRONZE }, 0.391, 1.95, -0.871);
+  m.add(m.body, plate([[0, 0], [0.5, -0.07], [0.36, -0.17], [0.5, -0.28], [0, -0.34]], 0.022, 0.004), OWNER, 0.39, 1.87, -0.872, 0, Math.PI / 2);
+  m.add(m.body, plate([[0, -0.14], [0.3, -0.155], [0.3, -0.19], [0, -0.21]], 0.034, 0.003), OWNER_DK, 0.39, 1.87, -0.872, 0, Math.PI / 2);
+  for (const y of [1.54, 1.86]) m.add(m.body, torus(0.029, 0.011, 4, 10), RW_LEATHER_DK, 0.388, y, -0.868, Math.PI / 2);
+
+  // ── woźnica ──
+  const { rein } = driver(m);
+
+  // ── dyszel i jarzmo karkowe ──
+  const poleA = v(0, FLOOR_TOP - 0.06, 0.08), poleB = v(0, YOKE_Y - 0.02, YOKE_Z + 0.04);
+  m.rod(m.body, poleA, poleB, 0.05, 0.042, RW_WOOD, 10);
+  m.aim(m.body, cyl(0.05, 0.054, 0.09, 10), { metal: RW_BRONZE }, poleB, poleB.clone().sub(poleA));
+  m.add(m.body, sweep([[-0.66, YOKE_Y - 0.03, YOKE_Z], [-OX_X, YOKE_Y + 0.02, YOKE_Z], [0, YOKE_Y - 0.01, YOKE_Z], [OX_X, YOKE_Y + 0.02, YOKE_Z], [0.66, YOKE_Y - 0.03, YOKE_Z]], { w: 0.052, seg: 16, rad: 7, taper: [0.75, 1.1, 0.95, 1.1, 0.75] }), RW_WOOD_DK);
+  for (const s of [-1, 1]) m.add(m.body, ell(0.04, 0.046, 0.046, 8, 6), { metal: RW_BRONZE }, s * 0.665, YOKE_Y - 0.032, YOKE_Z);
+  for (let i = -1; i <= 1; i++) m.add(m.body, torus(0.058, 0.016, 4, 12), RW_LEATHER, i * 0.03, YOKE_Y - 0.01, YOKE_Z, 0, Math.PI / 2);
+
+  // ── woły ──
+  ox(m, OX_X, OX_LEFT, 1);
+  ox(m, -OX_X, OX_RIGHT, -1);
+
+  // ── lejce: pięść woźnicy → kółko na jarzmie → kantary obu wołów ──
+  // od kółka po wewnętrznej stronie łbów: przed rogami i uszami, obok oka,
+  // do bocznego paska kantara tuż nad pyskiem (nic nie przenika)
+  const ring: P3 = [0, YOKE_Y + 0.085, YOKE_Z];
+  m.add(m.body, torus(0.038, 0.012, 5, 14), { metal: RW_BRONZE }, ring[0], ring[1] - 0.01, ring[2], 0, Math.PI / 2);
+  const rp: P3 = [+rein.x.toFixed(3), +rein.y.toFixed(3), +rein.z.toFixed(3)];
+  m.add(m.body, sweep([rp, [0.14, 1.16, 0.42], ring], { w: 0.014, seg: 8, rad: 4 }), RW_LEATHER_DK);
+  for (const s of [-1, 1]) {
+    m.add(m.body, sweep([ring, [s * 0.062, 1.04, 1.245], [s * 0.163, 0.778, 1.429], [s * 0.221, 0.639, 1.476]], { w: 0.012, seg: 8, rad: 4 }), RW_LEATHER_DK);
+  }
+  return m.finish('rydwan');
+}
+
 /** Zwolnienie singletonów modułu (konwencja disposeUnitGeometries z units.ts). */
 export function disposeBrazRydwanWolyOpus5Geometries(): void {
-  const all: (THREE.BufferGeometry | null)[] = [
-    gRWUnit, gRWWheel, gRWTyre, gRWNave, gRWNaveRing, gRWSeam, gRWAxle,
-    gRWFloor, gRWSideRail, gRWRearWall, gRWFrontPan, gRWFrontCap, gRWFrontWng,
-    gRWLath, gRWQuiver, gRWQRim, gRWQStrap, gRWJavShaft, gRWJavTip,
-    gRWYokeBar, gRWYokeFit, gRWLashing, gRWMast, gRWMastBar, gRWBanner,
-    gRWTorso, gRWNeck, gRWHead, gRWJaw, gRWEye, gRWKaunA, gRWKaunB, gRWFist,
-    gRWOxTorso, gRWOxSkull, gRWOxMuzzle, gRWOxEar, gRWOxHorn, gRWOxHoof, gRWNoseRing,
-  ];
-  for (const g of all) { g?.dispose(); }
-  gRWUnit = gRWWheel = gRWTyre = gRWNave = gRWNaveRing = gRWSeam = gRWAxle = null;
-  gRWFloor = gRWSideRail = gRWRearWall = gRWFrontPan = gRWFrontCap = gRWFrontWng = null;
-  gRWLath = gRWQuiver = gRWQRim = gRWQStrap = gRWJavShaft = gRWJavTip = null;
-  gRWYokeBar = gRWYokeFit = gRWLashing = gRWMast = gRWMastBar = gRWBanner = null;
-  gRWTorso = gRWNeck = gRWHead = gRWJaw = gRWEye = gRWKaunA = gRWKaunB = gRWFist = null;
-  gRWOxTorso = gRWOxSkull = gRWOxMuzzle = gRWOxEar = gRWOxHorn = gRWOxHoof = gRWNoseRing = null;
+  CACHE.dispose();
 }
-
-// ===========================================================================
-// BUDŻET (mierzone traversem — patrz dyspozycje/PODGLAD-BRAZ-RYDWAN-WOLY.html)
-// i wymiary — patrz raport końcowy zadania.
-// ===========================================================================

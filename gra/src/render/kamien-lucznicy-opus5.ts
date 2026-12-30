@@ -1,26 +1,29 @@
 /**
- * kamien-lucznicy-opus5.ts — WARIANTY PORÓWNAWCZE cywilizacyjnych ŁUCZNIKÓW
- * EPOKI KAMIENIA (nie podpięte do gry — wpięcie robi koordynator).
+ * kamien-lucznicy-opus5.ts — cywilizacyjni ŁUCZNICY EPOKI KAMIENIA
+ * (podpięte: units.ts buildEgyptianArcher / buildSumerianArcher).
+ * R-WEB-GRAFIKA-KAMIEN-20261230-G3: przebudowa w stylu avatara Roblox
+ * (wzorzec: wojownik epoki kamienia) — bryły z kamien-ksztalty-g3.ts.
  * ---------------------------------------------------------------------------
  * Drop-in zgodne z builderami z jednostki-p3-dystans.ts:
  *   buildEgyptianArcherOpus5(ownerColor) -> buildEgyptianArcher(ownerColor)
  *   buildSumerianArcherOpus5(ownerColor) -> buildSumerianArcher(ownerColor)
  *
- * Konwencje serii BEZ ZMIAN:
- *   - figurka PRZODEM do +Z, stopy na y = 0 grupy, wysokosc sylwetki ~0.55*HEX_R
- *     (z lukiem ~0.72*HEX_R — jak modele obecne),
- *   - uklad prawoskretny: przod = +Z, gora = +Y  =>  LEWA reka = +X, PRAWA = -X,
- *   - group.userData['mats'] / ['perTokenGeos'] jak w calej serii,
- *   - geometrie wspolne = singletony modulu (perTokenGeos puste),
- *   - MeshStandardMaterial, wymiary anatomii identyczne z rodzina NI_ oraz PD_,
- *   - POZA PELNEGO NACIAGU i punkty kotwiczne GRIP/NOCK identyczne z
- *     jednostki-p3-dystans.ts => oba modele stoja w tej samej pozie co reszta
- *     lucznikow (spojnosc czytania jednostek na mapie),
- *   - BRON NA OSI DLONI (nic nie lewituje), konczyny domykane przez IK.
+ * Konwencje:
+ *   - figurka PRZODEM do +Z, stopy na y = 0, czubek głowy ~0.60*HEX_R
+ *     (z piórami / łukiem ~0.71*HEX_R),
+ *   - układ prawoskrętny: przód = +Z, góra = +Y  =>  LEWA ręka = +X,
+ *   - group.userData['mats'] / ['perTokenGeos'] jak w całej serii; korzeń
+ *     w skali 1 (skalę nadpisuje UnitRenderer), skala autorska w grupie
+ *     wewnętrznej,
+ *   - kolor w wierzchołkach: cały żeton to 3 materiały (mat + 2 kolory
+ *     gracza), więc builder oddaje go scalony do 3 meshy (mapa, bitwa i
+ *     miniatura karty),
+ *   - POZA: naciąg PRZY PIERSI (nie przy policzku — przy dużej głowie
+ *     cięciwa i przedramię przecinałyby twarz), cel w lewo-przód, twarz
+ *     odsłonięta; broń w pięściach.
  *
- * KOLOR GRACZA (slot tintu — tak jak w modelach obecnych):
- *   Egipt = pas na biodrach + lotki strzal (na cieciwie i w kolczanie),
- *   Sumer = pas nad kaunakesem + lotki strzal.
+ * KOLOR GRACZA: opaska na czole, pas z końcami, (Egipt) fartuszek, pas na
+ * kołczanie, lotki strzał.
  *
  * ===========================================================================
  * ZGODNOSC HISTORYCZNA — DECYZJE I UZASADNIENIA
@@ -40,10 +43,7 @@
  *    >>> NIE luk kompozytowy. Luk kompozytowy (refleksyjny, klejony
  *    drewno+rog+sciegno) wchodzi do Egiptu z HYKSOSAMI ok. 1650 p.n.e. —
  *    czyli ok. 1400 lat PO okresie modelowanym i dwie epoki gry za pozno.
- *    UWAGA DLA WLASCICIELA: pole "Uwagi" w units.json dla Lucznika egipskiego
- *    mowi wprost "luk kompozytowy (luk refleksyjny)" — to ANACHRONIZM na
- *    poziomie DANYCH (opis, nie statystyki). Model swiadomie go NIE realizuje;
- *    rekomendacja: poprawic opis w units.json na "luk dwuwypukly (self bow)".
+ *    Zgodne z polem "Uwagi" w units.json ("luk dwuwypukly (self bow)").
  * 2. STRZALY Z GROTAMI POPRZECZNYMI (transverse / chisel-ended) — plaskie
  *    krzemienne ostrza z SZEROKA KRAWEDZIA TNACA W PRZOD, prostopadla do osi
  *    drzewca. Wyroznik predynastycznego Egiptu (Naqada; setki egzemplarzy z
@@ -121,866 +121,475 @@
  *    jasniejsza karnacja, golona glowa bez zarostu, runo na ramieniu,
  *    liscias­te groty.
  *
- * Budzet (policzony traversem): Egipt 86 mesh / 1032 tri, Sumer 95 mesh /
- * 1136 tri (modele obecne: Egipt 38/452, Sumer 37/460; wzorzec Hastati Opus 5:
- * 92/1378). Wysokosc sylwetki i obrys stopy niezmienione wobec modeli obecnych
- * (Egipt 0.744 vs 0.731, Sumer 0.690 vs 0.701 HEX_R) — tokeny zostaja wymienne.
+ * Budżet (zmierzony harnessem, po scaleniu): patrz raport
+ * dyspozycje/autobot/runs/R-WEB-GRAFIKA-KAMIEN-20261230-G3 (limit 30 tys. tri).
  */
 
 import * as THREE from 'three';
-import { HEX_R } from './hexutil';
+import {
+  G3Model, ShapeCache, OWNER, OWNER_DK, arm, ell, elbowIK, face, fist, leg, loft, onTorso, plate, rbox,
+  shavedDome, sweep, torso, torus, tuft, vec, type LoftRow, type P3, type Tint, type Torso,
+} from './kamien-ksztalty-g3';
 
-type MatFactory = (color: number, metalness?: number, roughness?: number,
-                   transparent?: boolean, opacity?: number) => THREE.MeshStandardMaterial;
-
-function makeMats(): { mats: THREE.Material[]; mat: MatFactory } {
-  const mats: THREE.Material[] = [];
-  const mat: MatFactory = (color, metalness = 0.1, roughness = 0.7, transparent = false, opacity = 1.0) => {
-    const m = new THREE.MeshStandardMaterial({ color, metalness, roughness, transparent, opacity });
-    mats.push(m);
-    return m;
-  };
-  return { mats, mat };
-}
+const CACHE = new ShapeCache();
 
 // ── paleta ─────────────────────────────────────────────────────────────────
-// Egipt: karnacja wg konwencji malarstwa egipskiego (mezczyzna = czerwonobraz)
-const KL_SKIN_EG    = 0xb9743c;
-const KL_SKIN_EG_DK = 0x995c2e;
-// Sumer: karnacja jasniejsza (rozroznialnosc kultur na mapie)
-const KL_SKIN_SU    = 0xdda971;
-const KL_SKIN_SU_DK = 0xba8a58;
+// Egipt: karnacja wg konwencji malarstwa egipskiego (mężczyzna = czerwonobrąz)
+const KL_SKIN_EG    = 0xb8713b;
+const KL_SKIN_EG_DK = 0x8e5128;
+// Sumer: karnacja jaśniejsza (rozróżnialność kultur na mapie)
+const KL_SKIN_SU    = 0xdca36c;
+const KL_SKIN_SU_DK = 0xb67f4e;
+const KL_STUBBLE    = 0xd59e69;   // ogolona czaszka (ledwie cień włosa — ciemniejsza czytała się jak czapka)
 
-const KL_LINEN      = 0xeee6d2;   // len shendyt
-const KL_LINEN_DK   = 0xd2c7ac;   // faldy/cien lnu
-const KL_FLEECE     = 0xe6dcc0;   // runo kaunakes (jasne, kontrast z karnacja)
-const KL_FLEECE_DK  = 0x8f7448;   // co drugi poziom kosmykow (glebia)
-const KL_WOOL_BAND  = 0x8a6a48;   // welniana przepaska na czole (Sumer)
-// Narzuta z runa Sumeru — WELNA BARWIONA (decyzja wlasciciela 2026-07-25,
-// wariant B). Barwienie tkanin jest w Mezopotamii ED poswiadczone (czerwien
-// z marzanny, brazy z barwnikow roslinnych), wiec zmienia sie WYLACZNIE BARWA
-// — kroj (narzuta przez lewe ramie) i material (runo) bez zmian. Odcien
-// terakoty, nie czystej czerwieni: ma dac akcent czytelny z 52 st., ale NIE
-// wchodzic w konflikt ze slotem koloru gracza (pas + lotki), ktory bywa
-// czerwony. Kaunakes zostaje w welnie naturalnej.
-const KL_WOOL_DYED  = 0x8f4a2e;   // terakota/marzanna (narzuta Sumeru)
-const KL_WOOL_DYED_D= 0x6e3722;   // ciemniejszy kosmyk barwionej narzuty
-const KL_WOOD_BOW   = 0x8a6238;   // luczisko
-const KL_WOOD_SHAFT = 0x9c7748;   // drzewce strzal (jasniejsze — czytelne)
-const KL_LEATHER    = 0x6b4a28;
-const KL_LEATHER_DK = 0x4a331b;
-const KL_STRING     = 0xe8e0cc;   // cieciwa
-const KL_SINEW      = 0xd8cba8;   // oplot sciegnem
-const KL_FLINT      = 0x7d8288;   // krzemien (groty, noz)
-const KL_FLINT_LT   = 0x9aa0a6;   // faza tnaca / odbicie na krzemieniu
-const KL_BONE       = 0xe2d8ba;   // kosc / kiel (rekojesc noza)
-const KL_HAIR_DK    = 0x422915;   // wlosy / brodka (ciemny braz — czern robi
-                                  // z 52 st. dziure na czubku glowy)
-const KL_KOHL       = 0x14100c;   // galena (obwodka oczu)
-const KL_EYE_WHITE  = 0xece7db;   // muszla (inkrustacja oka — Sumer)
-const KL_FEATHER    = 0xeae3d2;   // pioro strusia
-const KL_FEATHER_DK = 0x8c7c64;   // cieniowana koncowka piora (strus)
-const KL_BEAD_RED   = 0xa8432a;   // karneol
-const KL_BEAD_TEAL  = 0x2f8f86;   // fajans/turkus
+const KL_LINEN      = 0xf1e9d4;
+const KL_LINEN_DK   = 0xcabd9c;
+const KL_FLEECE     = 0xe9dfc2;
+const KL_FLEECE_DK  = 0xbfa676;
+const KL_FLEECE_BASE= 0xa38a5c;
+// Narzuta Sumeru — wełna barwiona (decyzja właściciela 2026-07-25, wariant B).
+const KL_WOOL_DYED  = 0x964a2c;
+const KL_WOOL_DYED_D= 0x6f321d;
+const KL_WOOD_BOW   = 0x94662f;
+const KL_WOOD_DK    = 0x5e3f1f;
+const KL_WOOD_SHAFT = 0xc09a62;
+const KL_LEATHER    = 0x7d5327;
+const KL_LEATHER_DK = 0x4a2f17;
+const KL_STITCH     = 0xdcc595;
+const KL_STRING     = 0xf0e8d2;
+const KL_SINEW      = 0xd8c795;
+const KL_FLINT      = 0x767e87;
+const KL_FLINT_LT   = 0xaab3bc;
+const KL_BONE       = 0xe8ddbc;
+const KL_HAIR       = 0x241610;
+const KL_HAIR_LT    = 0x3b261a;
+const KL_KOHL       = 0x150f0b;
+const KL_FEATHER    = 0xf4efe1;
+const KL_FEATHER_DK = 0x6e5c46;
+const KL_BEAD_RED   = 0xb4432a;
+const KL_BEAD_TEAL  = 0x2c968b;
+const KL_SHELL      = 0xf3ecdc;
+const KL_LAPIS      = 0x2b52a3;
 
-// ── wymiary sylwetki: TE SAME co rodzina NI_*/PD_* (porownywalnosc 1:1) ────
-const KL_HIP_Y     = 0.208 * HEX_R;
-const KL_TORSO_W   = 0.180 * HEX_R;
-const KL_TORSO_H   = 0.205 * HEX_R;
-const KL_TORSO_D   = 0.100 * HEX_R;
-const KL_TORSO_BOT = 0.240 * HEX_R;
-const KL_TORSO_CTR = KL_TORSO_BOT + KL_TORSO_H * 0.5;
-const KL_TORSO_TOP = KL_TORSO_BOT + KL_TORSO_H;
-const KL_NECK_H    = 0.028 * HEX_R;
-const KL_HEAD_S    = 0.128 * HEX_R;
-const KL_HEAD_CTR  = KL_TORSO_TOP + KL_NECK_H + KL_HEAD_S * 0.5;
-const KL_HEAD_TOP  = KL_TORSO_TOP + KL_NECK_H + KL_HEAD_S;
-const KL_SHLD_X    = KL_TORSO_W * 0.5 + 0.030 * HEX_R;
-const KL_SHLD_Y    = KL_TORSO_TOP - 0.024 * HEX_R;
-const KL_HIP_X     = 0.052 * HEX_R;
+// ── wymiary sylwetki (j.a.) ────────────────────────────────────────────────
+const HEAD_Y = 1.72;
+const TORSO_YAW = -0.32;            // lewy bark w stronę celu
+const HEAD_YAW = 0.5;               // twarz za strzałą
+const AIM = new THREE.Vector3(0.9, 0, 0.436).normalize();
+const NOCK: P3 = [-0.1, 1.25, 0.37];   // nasada strzały (prawa pięść, przed piersią)
+const GRIP: P3 = [0.69, 1.16, 0.55];     // majdan łuku (lewa pięść)
 
-const KL_THIGH_L   = 0.104 * HEX_R;
-const KL_SHIN_L    = 0.096 * HEX_R;
-const KL_UPARM_L   = 0.100 * HEX_R;
-const KL_FOREARM_L = 0.092 * HEX_R;
+const TORSO_EG: Torso = [[0.8, 0.245, 0.155], [0.94, 0.248, 0.158], [1.1, 0.282, 0.172], [1.25, 0.312, 0.178], [1.34, 0.3, 0.168], [1.385, 0.25, 0.14]];
+const TORSO_SU: Torso = [[0.8, 0.275, 0.175], [0.94, 0.28, 0.182], [1.1, 0.305, 0.19], [1.25, 0.33, 0.19], [1.34, 0.318, 0.178], [1.385, 0.265, 0.148]];
 
-// ── geometrie-singletony (lazy) ────────────────────────────────────────────
-// anatomia
-let gKLTorso:   THREE.BoxGeometry | null = null;
-let gKLChest:   THREE.BoxGeometry | null = null;
-let gKLNeck:    THREE.BoxGeometry | null = null;
-let gKLHead:    THREE.BoxGeometry | null = null;
-let gKLJaw:     THREE.BoxGeometry | null = null;
-let gKLNose:    THREE.BoxGeometry | null = null;
-let gKLEar:     THREE.BoxGeometry | null = null;
-let gKLEye:     THREE.BoxGeometry | null = null;
-let gKLEyeBig:  THREE.BoxGeometry | null = null;
-let gKLPupil:   THREE.BoxGeometry | null = null;
-let gKLBrow:    THREE.BoxGeometry | null = null;
-let gKLKohl:    THREE.BoxGeometry | null = null;
-let gKLThigh:   THREE.BoxGeometry | null = null;
-let gKLShin:    THREE.BoxGeometry | null = null;
-let gKLSole:    THREE.BoxGeometry | null = null;
-let gKLToes:    THREE.BoxGeometry | null = null;
-let gKLUpArm:   THREE.BoxGeometry | null = null;
-let gKLForearm: THREE.BoxGeometry | null = null;
-let gKLFist:    THREE.BoxGeometry | null = null;
-let gKLUnit:    THREE.BoxGeometry | null = null;   // jednostkowy box (rozciagany)
-// stroj wspolny
-let gKLBelt:    THREE.BoxGeometry | null = null;
-let gKLKnot:    THREE.BoxGeometry | null = null;
-let gKLBracer:  THREE.BoxGeometry | null = null;
-let gKLArmBand: THREE.BoxGeometry | null = null;
-// Egipt
-let gKLKilt:    THREE.BoxGeometry | null = null;
-let gKLKiltPan: THREE.BoxGeometry | null = null;
-let gKLPleat:   THREE.BoxGeometry | null = null;
-let gKLBandEg:  THREE.BoxGeometry | null = null;
-let gKLFeather: THREE.BoxGeometry | null = null;
-let gKLFeatTip: THREE.BoxGeometry | null = null;
-let gKLBeard:   THREE.BoxGeometry | null = null;
-let gKLHairCap: THREE.BoxGeometry | null = null;
-let gKLCord:    THREE.BoxGeometry | null = null;
-let gKLBead:    THREE.BoxGeometry | null = null;
-let gKLKnife:   THREE.BoxGeometry | null = null;
-let gKLKnifeHlt:THREE.BoxGeometry | null = null;
-let gKLKnifeShe:THREE.BoxGeometry | null = null;
-let gKLStick:   THREE.BoxGeometry | null = null;
-let gKLAnklet:  THREE.BoxGeometry | null = null;
-// Sumer
-let gKLKaunTier:THREE.BoxGeometry | null = null;
-let gKLTuft:    THREE.BoxGeometry | null = null;
-let gKLShawl:   THREE.BoxGeometry | null = null;
-let gKLHeadBand:THREE.BoxGeometry | null = null;
-// luk / strzaly / kolczan
-let gKLGrip:    THREE.BoxGeometry | null = null;
-let gKLGripWrap:THREE.BoxGeometry | null = null;
-let gKLNock:    THREE.BoxGeometry | null = null;
-let gKLTransv:  THREE.BoxGeometry | null = null;   // grot poprzeczny (Egipt)
-let gKLTransvEd:THREE.BoxGeometry | null = null;   // faza tnaca grotu
-let gKLLeafTip: THREE.ConeGeometry | null = null;  // grot lisciasty (Sumer)
-let gKLBinding: THREE.BoxGeometry | null = null;   // oplot sciegnem
-let gKLFletch:  THREE.BoxGeometry | null = null;
-let gKLQuiver:  THREE.BoxGeometry | null = null;
-let gKLQRim:    THREE.BoxGeometry | null = null;
-let gKLQStrap:  THREE.BoxGeometry | null = null;
-let gKLQArrow:  THREE.BoxGeometry | null = null;
-
-function getKLTorso():   THREE.BoxGeometry { return (gKLTorso   ||= new THREE.BoxGeometry(KL_TORSO_W, KL_TORSO_H, KL_TORSO_D)); }
-function getKLChest():   THREE.BoxGeometry { return (gKLChest   ||= new THREE.BoxGeometry(KL_TORSO_W * 1.05, 0.072 * HEX_R, KL_TORSO_D * 1.06)); }
-function getKLNeck():    THREE.BoxGeometry { return (gKLNeck    ||= new THREE.BoxGeometry(0.042 * HEX_R, KL_NECK_H * 1.6, 0.042 * HEX_R)); }
-function getKLHead():    THREE.BoxGeometry { return (gKLHead    ||= new THREE.BoxGeometry(KL_HEAD_S, KL_HEAD_S, KL_HEAD_S)); }
-function getKLJaw():     THREE.BoxGeometry { return (gKLJaw     ||= new THREE.BoxGeometry(0.086 * HEX_R, 0.034 * HEX_R, 0.038 * HEX_R)); }
-function getKLNose():    THREE.BoxGeometry { return (gKLNose    ||= new THREE.BoxGeometry(0.019 * HEX_R, 0.026 * HEX_R, 0.016 * HEX_R)); }
-function getKLEar():     THREE.BoxGeometry { return (gKLEar     ||= new THREE.BoxGeometry(0.010 * HEX_R, 0.032 * HEX_R, 0.022 * HEX_R)); }
-function getKLEye():     THREE.BoxGeometry { return (gKLEye     ||= new THREE.BoxGeometry(0.019 * HEX_R, 0.011 * HEX_R, 0.008 * HEX_R)); }
-function getKLEyeBig():  THREE.BoxGeometry { return (gKLEyeBig  ||= new THREE.BoxGeometry(0.028 * HEX_R, 0.020 * HEX_R, 0.008 * HEX_R)); }
-function getKLPupil():   THREE.BoxGeometry { return (gKLPupil   ||= new THREE.BoxGeometry(0.012 * HEX_R, 0.012 * HEX_R, 0.006 * HEX_R)); }
-function getKLBrow():    THREE.BoxGeometry { return (gKLBrow    ||= new THREE.BoxGeometry(0.034 * HEX_R, 0.010 * HEX_R, 0.010 * HEX_R)); }
-function getKLKohl():    THREE.BoxGeometry { return (gKLKohl    ||= new THREE.BoxGeometry(0.040 * HEX_R, 0.007 * HEX_R, 0.007 * HEX_R)); }
-function getKLThigh():   THREE.BoxGeometry { return (gKLThigh   ||= new THREE.BoxGeometry(0.056 * HEX_R, KL_THIGH_L, 0.060 * HEX_R)); }
-function getKLShin():    THREE.BoxGeometry { return (gKLShin    ||= new THREE.BoxGeometry(0.038 * HEX_R, KL_SHIN_L, 0.042 * HEX_R)); }
-function getKLSole():    THREE.BoxGeometry { return (gKLSole    ||= new THREE.BoxGeometry(0.044 * HEX_R, 0.018 * HEX_R, 0.062 * HEX_R)); }
-function getKLToes():    THREE.BoxGeometry { return (gKLToes    ||= new THREE.BoxGeometry(0.042 * HEX_R, 0.014 * HEX_R, 0.022 * HEX_R)); }
-function getKLUpArm():   THREE.BoxGeometry { return (gKLUpArm   ||= new THREE.BoxGeometry(0.054 * HEX_R, KL_UPARM_L, 0.054 * HEX_R)); }
-function getKLForearm(): THREE.BoxGeometry { return (gKLForearm ||= new THREE.BoxGeometry(0.040 * HEX_R, KL_FOREARM_L, 0.040 * HEX_R)); }
-function getKLFist():    THREE.BoxGeometry { return (gKLFist    ||= new THREE.BoxGeometry(0.046 * HEX_R, 0.046 * HEX_R, 0.048 * HEX_R)); }
-function getKLUnit():    THREE.BoxGeometry { return (gKLUnit    ||= new THREE.BoxGeometry(1, 1, 1)); }
-function getKLBelt():    THREE.BoxGeometry { return (gKLBelt    ||= new THREE.BoxGeometry(0.200 * HEX_R, 0.026 * HEX_R, 0.124 * HEX_R)); }
-function getKLKnot():    THREE.BoxGeometry { return (gKLKnot    ||= new THREE.BoxGeometry(0.038 * HEX_R, 0.034 * HEX_R, 0.020 * HEX_R)); }
-function getKLBracer():  THREE.BoxGeometry { return (gKLBracer  ||= new THREE.BoxGeometry(0.050 * HEX_R, 0.046 * HEX_R, 0.050 * HEX_R)); }
-function getKLArmBand(): THREE.BoxGeometry { return (gKLArmBand ||= new THREE.BoxGeometry(0.058 * HEX_R, 0.018 * HEX_R, 0.058 * HEX_R)); }
-function getKLKilt():    THREE.BoxGeometry { return (gKLKilt    ||= new THREE.BoxGeometry(0.206 * HEX_R, 0.094 * HEX_R, 0.130 * HEX_R)); }
-function getKLKiltPan(): THREE.BoxGeometry { return (gKLKiltPan ||= new THREE.BoxGeometry(0.096 * HEX_R, 0.112 * HEX_R, 0.016 * HEX_R)); }
-function getKLPleat():   THREE.BoxGeometry { return (gKLPleat   ||= new THREE.BoxGeometry(0.020 * HEX_R, 0.078 * HEX_R, 0.012 * HEX_R)); }
-function getKLBandEg():  THREE.BoxGeometry { return (gKLBandEg  ||= new THREE.BoxGeometry(0.136 * HEX_R, 0.022 * HEX_R, 0.136 * HEX_R)); }
-function getKLFeather(): THREE.BoxGeometry { return (gKLFeather ||= new THREE.BoxGeometry(0.020 * HEX_R, 0.086 * HEX_R, 0.010 * HEX_R)); }
-function getKLFeatTip(): THREE.BoxGeometry { return (gKLFeatTip ||= new THREE.BoxGeometry(0.013 * HEX_R, 0.032 * HEX_R, 0.008 * HEX_R)); }
-function getKLBeard():   THREE.BoxGeometry { return (gKLBeard   ||= new THREE.BoxGeometry(0.034 * HEX_R, 0.040 * HEX_R, 0.024 * HEX_R)); }
-function getKLHairCap(): THREE.BoxGeometry { return (gKLHairCap ||= new THREE.BoxGeometry(0.132 * HEX_R, 0.028 * HEX_R, 0.132 * HEX_R)); }
-function getKLCord():    THREE.BoxGeometry { return (gKLCord    ||= new THREE.BoxGeometry(0.168 * HEX_R, 0.012 * HEX_R, 0.104 * HEX_R)); }
-function getKLBead():    THREE.BoxGeometry { return (gKLBead    ||= new THREE.BoxGeometry(0.019 * HEX_R, 0.019 * HEX_R, 0.014 * HEX_R)); }
-function getKLKnife():   THREE.BoxGeometry { return (gKLKnife   ||= new THREE.BoxGeometry(0.016 * HEX_R, 0.048 * HEX_R, 0.007 * HEX_R)); }
-function getKLKnifeHlt():THREE.BoxGeometry { return (gKLKnifeHlt||= new THREE.BoxGeometry(0.018 * HEX_R, 0.022 * HEX_R, 0.011 * HEX_R)); }
-function getKLKnifeShe():THREE.BoxGeometry { return (gKLKnifeShe||= new THREE.BoxGeometry(0.022 * HEX_R, 0.034 * HEX_R, 0.013 * HEX_R)); }
-function getKLStick():   THREE.BoxGeometry { return (gKLStick   ||= new THREE.BoxGeometry(0.014 * HEX_R, 0.120 * HEX_R, 0.012 * HEX_R)); }
-function getKLAnklet():  THREE.BoxGeometry { return (gKLAnklet  ||= new THREE.BoxGeometry(0.042 * HEX_R, 0.012 * HEX_R, 0.046 * HEX_R)); }
-function getKLKaunTier():THREE.BoxGeometry { return (gKLKaunTier||= new THREE.BoxGeometry(0.188 * HEX_R, 0.030 * HEX_R, 0.118 * HEX_R)); }
-function getKLTuft():    THREE.BoxGeometry { return (gKLTuft    ||= new THREE.BoxGeometry(0.042 * HEX_R, 0.038 * HEX_R, 0.032 * HEX_R)); }
-function getKLShawl():   THREE.BoxGeometry { return (gKLShawl   ||= new THREE.BoxGeometry(0.062 * HEX_R, 0.160 * HEX_R, 0.086 * HEX_R)); }
-function getKLHeadBand():THREE.BoxGeometry { return (gKLHeadBand||= new THREE.BoxGeometry(0.136 * HEX_R, 0.030 * HEX_R, 0.136 * HEX_R)); }
-function getKLGrip():    THREE.BoxGeometry { return (gKLGrip    ||= new THREE.BoxGeometry(0.024 * HEX_R, 0.076 * HEX_R, 0.026 * HEX_R)); }
-function getKLGripWrap():THREE.BoxGeometry { return (gKLGripWrap||= new THREE.BoxGeometry(0.029 * HEX_R, 0.038 * HEX_R, 0.031 * HEX_R)); }
-function getKLNock():    THREE.BoxGeometry { return (gKLNock    ||= new THREE.BoxGeometry(0.016 * HEX_R, 0.020 * HEX_R, 0.018 * HEX_R)); }
-function getKLTransv():  THREE.BoxGeometry { return (gKLTransv  ||= new THREE.BoxGeometry(0.034 * HEX_R, 0.022 * HEX_R, 0.007 * HEX_R)); }
-function getKLTransvEd():THREE.BoxGeometry { return (gKLTransvEd||= new THREE.BoxGeometry(0.038 * HEX_R, 0.008 * HEX_R, 0.004 * HEX_R)); }
-function getKLLeafTip(): THREE.ConeGeometry{ return (gKLLeafTip ||= new THREE.ConeGeometry(0.014 * HEX_R, 0.050 * HEX_R, 4)); }
-function getKLBinding(): THREE.BoxGeometry { return (gKLBinding ||= new THREE.BoxGeometry(0.016 * HEX_R, 0.016 * HEX_R, 0.016 * HEX_R)); }
-function getKLFletch():  THREE.BoxGeometry { return (gKLFletch  ||= new THREE.BoxGeometry(0.006 * HEX_R, 0.048 * HEX_R, 0.024 * HEX_R)); }
-function getKLQuiver():  THREE.BoxGeometry { return (gKLQuiver  ||= new THREE.BoxGeometry(0.048 * HEX_R, 0.156 * HEX_R, 0.048 * HEX_R)); }
-function getKLQRim():    THREE.BoxGeometry { return (gKLQRim    ||= new THREE.BoxGeometry(0.056 * HEX_R, 0.018 * HEX_R, 0.056 * HEX_R)); }
-function getKLQStrap():  THREE.BoxGeometry { return (gKLQStrap  ||= new THREE.BoxGeometry(0.026 * HEX_R, 0.230 * HEX_R, 0.010 * HEX_R)); }
-function getKLQArrow():  THREE.BoxGeometry { return (gKLQArrow  ||= new THREE.BoxGeometry(0.009 * HEX_R, 0.090 * HEX_R, 0.009 * HEX_R)); }
-
-// ---------------------------------------------------------------------------
-// Kinematyka — konwencja identyczna z hastati-falangita / jednostki-p3-dystans:
-// theta liczone od pionu W DOL, +theta = ku przodowi (+Z).
-// ---------------------------------------------------------------------------
-const KL_Y_UP = new THREE.Vector3(0, 1, 0);
-
-function klDirDown(theta: number): THREE.Vector3 {
-  return new THREE.Vector3(0, -Math.cos(theta), Math.sin(theta));
-}
-
-function klSeg(
-  group: THREE.Group, geo: THREE.BufferGeometry, mtl: THREE.MeshStandardMaterial,
-  P: THREE.Vector3, theta: number, len: number,
-): THREE.Vector3 {
-  const dir = klDirDown(theta);
-  const mesh = new THREE.Mesh(geo, mtl);
-  mesh.rotation.x = Math.PI - theta;
-  mesh.position.copy(P.clone().addScaledVector(dir, len * 0.5));
-  group.add(mesh);
-  return P.clone().addScaledVector(dir, len);
-}
-
-/** Segment stalej geometrii od A wzdluz kierunku jednostkowego D. */
-function klSegDir(
-  group: THREE.Group, geo: THREE.BufferGeometry, mtl: THREE.MeshStandardMaterial,
-  A: THREE.Vector3, D: THREE.Vector3, len: number,
-): THREE.Vector3 {
-  const mesh = new THREE.Mesh(geo, mtl);
-  if (D.y < -0.9999) mesh.rotation.x = Math.PI;
-  else mesh.quaternion.setFromUnitVectors(KL_Y_UP, D);
-  mesh.position.copy(A.clone().addScaledVector(D, len * 0.5));
-  group.add(mesh);
-  return A.clone().addScaledVector(D, len);
-}
-
-/** Jednostkowy box rozciagniety miedzy A i B (cieciwa, strzala, ramie luku). */
-function klStretch(
-  parent: THREE.Object3D, mtl: THREE.MeshStandardMaterial,
-  A: THREE.Vector3, B: THREE.Vector3, w: number, d?: number,
-): THREE.Mesh {
-  const v = B.clone().sub(A);
-  const len = v.length();
-  const D = v.clone().normalize();
-  const mesh = new THREE.Mesh(getKLUnit(), mtl);
-  mesh.scale.set(w, len, d ?? w);
-  if (D.y < -0.9999) mesh.rotation.x = Math.PI;
-  else mesh.quaternion.setFromUnitVectors(KL_Y_UP, D);
-  mesh.position.copy(A.clone().addScaledVector(D, len * 0.5));
-  parent.add(mesh);
-  return mesh;
-}
-
-/** Noga: udo + golen + BOSA STOPA (podeszwa + palce) plasko na y = 0. */
-function klBuildLeg(
-  group: THREE.Group, sx: number, thU: number, thL: number,
-  mSkin: THREE.MeshStandardMaterial, mSkinDk: THREE.MeshStandardMaterial,
-  hipY: number,
-): { ankle: THREE.Vector3; footZ: number } {
-  let P = new THREE.Vector3(sx, hipY, 0);
-  P = klSeg(group, getKLThigh(), mSkin, P, thU, KL_THIGH_L);
-  P.z -= 0.004 * HEX_R;  P.y += 0.008 * HEX_R;
-  P = klSeg(group, getKLShin(), mSkin, P, thL, KL_SHIN_L);
-  const footZ = P.z + 0.012 * HEX_R;
-  const sole = new THREE.Mesh(getKLSole(), mSkin);
-  sole.position.set(sx, 0.009 * HEX_R, footZ);
-  group.add(sole);
-  const toes = new THREE.Mesh(getKLToes(), mSkinDk);
-  toes.position.set(sx, 0.007 * HEX_R, footZ + 0.038 * HEX_R);
-  group.add(toes);
-  return { ankle: P, footZ };
+/** Twarz + głowa (klocek) — zwraca grupę głowy. */
+function head(m: G3Model, skin: number): THREE.Group {
+  const g = m.group(m.body, 0, HEAD_Y, 0.015, HEAD_YAW, -0.02);
+  m.add(g, rbox(0.62, 0.56, 0.56, 0.18, 7), skin);
+  return g;
 }
 
 /**
- * RAMIE PRZEZ IK (jak pdArmIK): bark S -> cel dloni T, biegun lokcia `pole`.
- * Zwraca pozycje dloni i os przedramienia — bron/naramiennik ida NA TEJ OSI.
+ * Ramiona w naciągu: lewa pięść na majdanie, prawa na osadzie strzały.
+ * Zwraca grupy przedramion (ozdoby).
  */
-function klArmIK(
-  group: THREE.Group, S: THREE.Vector3, T: THREE.Vector3, pole: THREE.Vector3,
-  mUp: THREE.MeshStandardMaterial, mFore: THREE.MeshStandardMaterial,
-  mFist: THREE.MeshStandardMaterial | null,
-): { hand: THREE.Vector3; axis: THREE.Vector3; elbow: THREE.Vector3 } {
-  const L1 = KL_UPARM_L, L2 = KL_FOREARM_L;
-  const dv = T.clone().sub(S);
-  const dist = Math.min(dv.length(), (L1 + L2) * 0.999);
-  const dn = dv.clone().normalize();
-  const a = (dist * dist + L1 * L1 - L2 * L2) / (2 * dist);
-  const h = Math.sqrt(Math.max(L1 * L1 - a * a, 0));
-  const C = S.clone().addScaledVector(dn, a);
-  const pp = pole.clone().sub(dn.clone().multiplyScalar(pole.dot(dn)));
-  if (pp.lengthSq() < 1e-8) pp.set(0, -1, 0);
-  pp.normalize();
-  const E = C.clone().addScaledVector(pp, h);
-  const dU = E.clone().sub(S).normalize();
-  klSegDir(group, getKLUpArm(), mUp, S, dU, L1);
-  const elbow = S.clone().addScaledVector(dU, L1);
-  const axis = T.clone().sub(elbow).normalize();
-  const hand = klSegDir(group, getKLForearm(), mFore, elbow, axis, L2);
-  if (mFist !== null) {
-    const fist = new THREE.Mesh(getKLFist(), mFist);
-    if (axis.y < -0.9999) fist.rotation.x = Math.PI;
-    else fist.quaternion.setFromUnitVectors(KL_Y_UP, axis);
-    fist.position.copy(hand.clone().addScaledVector(axis, 0.012 * HEX_R));
-    group.add(fist);
-  }
-  return { hand, axis, elbow };
+function drawArms(m: G3Model, skin: number, skinDk: number): { left: { fore: THREE.Group; len: number }; right: { fore: THREE.Group; len: number }; upL: [THREE.Vector3, THREE.Vector3]; upR: [THREE.Vector3, THREE.Vector3] } {
+  const c = Math.cos(TORSO_YAW), s = Math.sin(TORSO_YAW);
+  const SL = new THREE.Vector3(0.39 * c, 1.29, -0.39 * s);
+  const SR = new THREE.Vector3(-0.39 * c, 1.29, 0.39 * s);
+  // lewa: nadgarstek tuż za majdanem, pięść pionowo wokół łęczyska
+  const G = vec(GRIP);
+  const dirL = G.clone().sub(SL).setY(0).normalize();
+  const HL = G.clone().addScaledVector(dirL, -0.075);
+  const EL = elbowIK(SL, HL, [0.6, -0.8, 0.1], 0.3, 0.29);
+  const left = arm(m, m.body, SL, EL, HL, skin);
+  const fl = m.group(m.body, G.x, G.y, G.z, Math.atan2(dirL.x, dirL.z));
+  fist(m, fl, skin, skinDk, -1);
+  // prawa: pięść przed piersią, łokieć w bok i w górę
+  const N = vec(NOCK);
+  const handR = N.clone().add(new THREE.Vector3(-0.01, -0.035, -0.005));
+  const HR = handR.clone().add(new THREE.Vector3(-0.07, 0, -0.035));
+  const ER = elbowIK(SR, HR, [-1, 0.45, -0.25], 0.3, 0.27);
+  const right = arm(m, m.body, SR, ER, HR, skin);
+  const dirR = handR.clone().sub(ER).setY(0).normalize();
+  const fr = m.group(m.body, handR.x, handR.y, handR.z, Math.atan2(dirR.x, dirR.z));
+  fist(m, fr, skin, skinDk, 1);
+  return { left, right, upL: [SL, EL], upR: [SR, ER] };
 }
 
-/** Tors + klatka + szyja + glowa + zuchwa + nos + uszy (twarz dodaje kultura). */
-function klBuildCore(
-  group: THREE.Group,
-  mTorso: THREE.MeshStandardMaterial, mSkin: THREE.MeshStandardMaterial,
-  mSkinDk: THREE.MeshStandardMaterial,
-): void {
-  const torso = new THREE.Mesh(getKLTorso(), mTorso);
-  torso.position.set(0, KL_TORSO_CTR, 0);
-  group.add(torso);
-  const chest = new THREE.Mesh(getKLChest(), mTorso);
-  chest.position.set(0, KL_TORSO_TOP - 0.038 * HEX_R, 0);
-  group.add(chest);
-  const neck = new THREE.Mesh(getKLNeck(), mSkin);
-  neck.position.set(0, KL_TORSO_TOP + KL_NECK_H * 0.5, 0);
-  group.add(neck);
-  const head = new THREE.Mesh(getKLHead(), mSkin);
-  head.position.set(0, KL_HEAD_CTR, 0);
-  group.add(head);
-  const jaw = new THREE.Mesh(getKLJaw(), mSkinDk);
-  jaw.position.set(0, KL_HEAD_CTR - KL_HEAD_S * 0.38, 0.010 * HEX_R);
-  group.add(jaw);
-  const nose = new THREE.Mesh(getKLNose(), mSkin);
-  nose.position.set(0, KL_HEAD_CTR - 0.004 * HEX_R, KL_HEAD_S * 0.5 + 0.006 * HEX_R);
-  group.add(nose);
-  for (const sx of [-1, 1]) {
-    const ear = new THREE.Mesh(getKLEar(), mSkinDk);
-    ear.position.set(sx * (KL_HEAD_S * 0.5 + 0.004 * HEX_R), KL_HEAD_CTR - 0.006 * HEX_R, 0);
-    group.add(ear);
+/** Opaska z paciorków / rzemienia obejmująca odcinek kończyny. */
+function band(m: G3Model, A: THREE.Vector3, B: THREE.Vector3, at: number, tint: Tint, R: number, r: number): void {
+  const dir = B.clone().sub(A).normalize();
+  const mesh = m.add(m.body, torus(R, r, 4, 14), tint);
+  mesh.position.copy(A).lerp(B, at);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+}
+
+/** Karwasz łuczniczy na lewym przedramieniu (skóra + obszycia + sznurowanie). */
+function bracer(m: G3Model, fore: THREE.Group, len: number): void {
+  const a = +(len * 0.22).toFixed(3), b = +(len * 0.86).toFixed(3);
+  m.add(fore, loft([[a, 0.096, 0.096], [(a + b) / 2, 0.103, 0.103], [b, 0.095, 0.095]], { n: 24, exp: 2.8 }), KL_LEATHER);
+  for (const y of [a + 0.012, b - 0.012]) m.add(fore, loft([[y - 0.012, 0.106, 0.106], [y + 0.012, 0.106, 0.106]], { n: 24, exp: 2.8 }), KL_LEATHER_DK);
+  for (let i = 0; i < 3; i++) {
+    const y = a + 0.035 + i * (b - a - 0.07) / 2;
+    for (const s of [-1, 1]) m.add(fore, rbox(0.085, 0.012, 0.012, 0.005, 2), KL_STITCH, 0, y, 0.101, 0, 0, s * 0.5);
   }
 }
 
-// ---------------------------------------------------------------------------
-// POZA PELNEGO NACIAGU — kotwice IDENTYCZNE z jednostki-p3-dystans.ts, zeby
-// wszyscy lucznicy serii stali tak samo:
-//   GRIP — lewa (+X) dlon na rekojesci luku, reka wyprostowana przed piersia,
-//   NOCK — prawa (-X) dlon z nasada strzaly cofnieta za prawy policzek.
-// Strzal przekatny w lewo-przod (czytelny z kazdego 3/4 i z 52°).
-// ---------------------------------------------------------------------------
-const KL_GRIP = new THREE.Vector3(0.088 * HEX_R, 0.442 * HEX_R, 0.185 * HEX_R);
-const KL_NOCK = new THREE.Vector3(-0.052 * HEX_R, 0.458 * HEX_R, -0.020 * HEX_R);
+/** Łuk: łęczysko po profilu [wysokość, wychylenie ku celowi], owijka, rogi, cięciwa. */
+function bow(m: G3Model, profile: readonly (readonly [number, number])[], wMax: number): void {
+  const G = vec(GRIP);
+  const at = (p: readonly [number, number]): P3 => [
+    +(G.x + AIM.x * p[1]).toFixed(3), +(G.y + p[0]).toFixed(3), +(G.z + AIM.z * p[1]).toFixed(3),
+  ];
+  const pts = profile.map(at);
+  const side: P3 = [-AIM.z, 0, AIM.x];
+  m.add(m.body, sweep(pts, { w: wMax * 0.82, t: wMax, seg: 32, rad: 7, nrm: side, taper: [0.5, 0.72, 0.92, 1, 1, 1, 0.92, 0.72, 0.5] }), KL_WOOD_BOW);
+  // jaśniejsza słój-linia na grzbiecie
+  m.add(m.body, sweep(profile.map((p) => at([p[0] * 0.94, p[1] + wMax * 0.72])), { w: wMax * 0.3, t: wMax * 0.3, seg: 24, rad: 4, nrm: side, taper: [0.3, 1, 1, 1, 0.3] }), 0xb98a4c);
+  // majdan: owijka skórzana ze zwojami
+  for (let i = 0; i < 7; i++) {
+    const y = -0.165 + i * 0.055;
+    if (Math.abs(y) < 0.1) continue;
+    m.add(m.body, torus(wMax * 1.02, 0.014, 5, 14), i % 2 ? KL_LEATHER : KL_LEATHER_DK, G.x + AIM.x * 0.004, G.y + y, G.z + AIM.z * 0.004, Math.PI / 2);
+  }
+  const tips = [pts[0]!, pts[pts.length - 1]!];
+  for (const [i, t] of tips.entries()) {
+    const sgn = i === 0 ? -1 : 1;
+    m.add(m.body, ell(0.028, 0.045, 0.028, 8, 6), KL_BONE, t[0], t[1], t[2]);
+    for (const k of [0.05, 0.078]) m.add(m.body, torus(wMax * 0.62, 0.009, 4, 10), KL_SINEW, t[0] + AIM.x * k * 0.9, t[1] - sgn * k, t[2] + AIM.z * k * 0.9, Math.PI / 2);
+    m.rod(m.body, vec(t), vec(NOCK), 0.0085, 0.0085, KL_STRING, 5);
+  }
+}
+
+/** Lotki (3 chorągiewki koloru gracza) na drzewcu od punktu `at` wzdłuż `dir`. */
+function fletching(m: G3Model, parent: THREE.Object3D, at: THREE.Vector3, dir: THREE.Vector3, len: number): void {
+  for (let k = 0; k < 3; k++) {
+    const vane = plate([[0, 0], [0.052, 0.022], [0.052, len * 0.7], [0.012, len], [0, len]], 0.008, 0.002);
+    m.aim(parent, vane, OWNER, at, dir, (k / 3) * Math.PI * 2);
+  }
+}
+
+/** Strzała na cięciwie: drzewce, oplot, grot ('transverse' | 'leaf'), lotki. */
+function nockedArrow(m: G3Model, headKind: 'transverse' | 'leaf'): void {
+  const N = vec(NOCK);
+  const side = new THREE.Vector3(-AIM.z, 0, AIM.x);
+  const rest = vec(GRIP).add(new THREE.Vector3(0, 0.115, 0)).addScaledVector(side, 0.06);
+  const dir = rest.clone().sub(N).normalize();
+  const end = rest.clone().addScaledVector(dir, 0.2);
+  m.rod(m.body, N, end, 0.016, 0.016, KL_WOOD_SHAFT, 6);
+  m.aim(m.body, ell(0.022, 0.028, 0.022, 8, 6), KL_WOOD_DK, N, dir);
+  for (const k of [-0.035, -0.012]) m.aim(m.body, rbox(0.042, 0.016, 0.042, 0.008, 2), KL_SINEW, end.clone().addScaledVector(dir, k), dir);
+  const blade = headKind === 'transverse'
+    ? plate([[-0.022, 0], [0.022, 0], [0.066, 0.085], [-0.066, 0.085]], 0.018, 0.004)
+    : plate([[-0.018, 0], [0.018, 0], [0.052, 0.06], [0.0, 0.17], [-0.052, 0.06]], 0.018, 0.005);
+  m.aim(m.body, blade, KL_FLINT, end, dir, Math.PI / 2);
+  if (headKind === 'transverse') {
+    m.aim(m.body, plate([[-0.068, 0], [0.068, 0], [0.068, 0.018], [-0.068, 0.018]], 0.01, 0.002), KL_FLINT_LT, end.clone().addScaledVector(dir, 0.082), dir, Math.PI / 2);
+  }
+  fletching(m, m.body, N.clone().addScaledVector(dir, 0.07), dir, 0.15);
+}
 
 /**
- * LUCZISKO z profilu (polowa, lokalnie: y = wzdluz ramion, z = ku celowi).
- * Profil podawany jako lista [y, z]; ramie dolne = lustro gornego. Luk siedzi
- * w podgrupie obroconej o yaw strzaly, wiec zawsze jest PROSTOPADLY do strzaly.
- * Zwraca swiatowe pozycje obu koncowek (do naciagniecia cieciwy).
+ * Kołczan na plecach (w układzie tułowia) + rzemień przez pierś i plecy.
+ * `top` = [x, y] górnego końca (lotki muszą ominąć włosy i wstęgi opaski).
  */
-function klAddBowLimbs(
-  group: THREE.Group, profile: [number, number][], widths: number[],
-  mBow: THREE.MeshStandardMaterial, mWrap: THREE.MeshStandardMaterial,
-): { tipTop: THREE.Vector3; tipBot: THREE.Vector3; yaw: number } {
-  const dirA = KL_GRIP.clone().sub(KL_NOCK).normalize();
-  const yaw = Math.atan2(dirA.x, dirA.z);
-
-  const bow = new THREE.Group();
-  bow.position.copy(KL_GRIP);
-  bow.rotation.y = yaw;
-
-  // rekojesc + oplot skorzany
-  const grip = new THREE.Mesh(getKLGrip(), mBow);
-  bow.add(grip);
-  const wrap = new THREE.Mesh(getKLGripWrap(), mWrap);
-  bow.add(wrap);
-
-  for (const sg of [1, -1]) {
-    for (let i = 0; i < profile.length - 1; i++) {
-      const p = profile[i]!, q = profile[i + 1]!;
-      const A = new THREE.Vector3(0, sg * p[0] * HEX_R, p[1] * HEX_R);
-      const B = new THREE.Vector3(0, sg * q[0] * HEX_R, q[1] * HEX_R);
-      klStretch(bow, mBow, A, B, widths[i]! * HEX_R, (widths[i]! + 0.004) * HEX_R);
+function quiver(m: G3Model, up: THREE.Object3D, t: Torso, top: readonly [number, number] = [-0.2, 1.47]): void {
+  const dz = t[3]![2] + 0.132;
+  const B = new THREE.Vector3(0.16, 0.9, -dz + 0.01);
+  const T = new THREE.Vector3(top[0], top[1], -dz - 0.02);
+  const dir = T.clone().sub(B).normalize();
+  m.rod(up, B, T, 0.082, 0.104, KL_LEATHER, 14);
+  m.aim(up, ell(0.084, 0.05, 0.084, 12, 8), KL_LEATHER_DK, B, dir);
+  const along = (k: number): THREE.Vector3 => B.clone().lerp(T, k);
+  for (const [k, r, tint] of [[0.06, 0.09, KL_LEATHER_DK], [0.42, 0.096, OWNER], [0.54, 0.099, OWNER], [0.98, 0.106, KL_LEATHER_DK]] as [number, number, Tint][]) {
+    m.aim(up, loft([[-0.025, r, r], [0.025, r, r]], { n: 20, exp: 2, t: 0.016 }), tint, along(k), dir);
+  }
+  m.aim(up, loft([[-0.007, 0.1, 0.1], [0.007, 0.1, 0.1]], { n: 20, exp: 2, t: 0.012 }), KL_STITCH, along(0.48), dir);
+  // szew i frędzle
+  for (let i = 0; i < 6; i++) {
+    const p = along(0.12 + i * 0.05);
+    m.aim(up, rbox(0.05, 0.01, 0.012, 0.004, 2), KL_STITCH, p.add(new THREE.Vector3(0, 0, -(0.084 + i * 0.001) - 0.004)), dir, i % 2 ? 0.4 : -0.4);
+  }
+  for (let i = 0; i < 5; i++) {
+    const p = along(0.42).add(new THREE.Vector3(-0.06 + i * 0.03, -0.02, -0.092));
+    m.rod(up, p, p.clone().add(new THREE.Vector3(0.004 * (i - 2), -0.13 - (i % 2) * 0.03, -0.012)), 0.011, 0.006, i % 2 ? KL_LEATHER : KL_LEATHER_DK, 5);
+  }
+  for (const [ox, oz, l] of [[-0.05, 0.0, 0.25], [0.0, -0.045, 0.29], [0.05, 0.0, 0.23], [-0.012, 0.04, 0.27], [0.025, -0.02, 0.21]] as [number, number, number][]) {
+    const base = T.clone().add(new THREE.Vector3(ox * 0.85, ox * 0.52, oz));
+    const tip = base.clone().addScaledVector(dir, l);
+    m.rod(up, base.clone().addScaledVector(dir, -0.08), tip, 0.014, 0.014, KL_WOOD_SHAFT, 5);
+    fletching(m, up, base.clone().addScaledVector(dir, l - 0.14), dir, 0.13);
+    m.aim(up, ell(0.018, 0.022, 0.018, 6, 5), KL_BONE, tip, dir);
+  }
+  // rzemień: prawy bark → lewe biodro (przód i tył)
+  for (const side of [1, -1] as const) {
+    const pts: P3[] = [];
+    for (let i = 0; i <= 6; i++) {
+      const k = i / 6;
+      pts.push(onTorso(t, -0.19 + 0.4 * k, 1.355 - 0.385 * k, side, 0.034 - 0.012 * k));
     }
-    const last = profile[profile.length - 1]!;
-    const nock = new THREE.Mesh(getKLNock(), mBow);
-    nock.position.set(0, sg * last[0] * HEX_R, last[1] * HEX_R);
-    bow.add(nock);
+    pts.unshift([-0.205, 1.402, side * 0.075]);
+    m.add(up, sweep(pts, { w: 0.03, t: 0.012, seg: 20, rad: 6, c: [0, 1.15, 0] }), KL_LEATHER_DK);
+    const toggle = onTorso(t, -0.04, 1.215, side, 0.05);
+    m.add(up, rbox(0.075, 0.032, 0.026, 0.012, 3), KL_BONE, ...toggle, 0, 0, -0.77 * side);
   }
-  group.add(bow);
-
-  const last = profile[profile.length - 1]!;
-  const rotY = new THREE.Matrix4().makeRotationY(yaw);
-  const tipTop = new THREE.Vector3(0,  last[0] * HEX_R, last[1] * HEX_R).applyMatrix4(rotY).add(KL_GRIP);
-  const tipBot = new THREE.Vector3(0, -last[0] * HEX_R, last[1] * HEX_R).applyMatrix4(rotY).add(KL_GRIP);
-  return { tipTop, tipBot, yaw };
-}
-
-/** Cieciwa naciagnieta w V (od obu koncowek lucziska do nasady w NOCK). */
-function klAddString(
-  group: THREE.Group, tipTop: THREE.Vector3, tipBot: THREE.Vector3,
-  mString: THREE.MeshStandardMaterial,
-): void {
-  klStretch(group, mString, tipTop, KL_NOCK, 0.008 * HEX_R);
-  klStretch(group, mString, tipBot, KL_NOCK, 0.008 * HEX_R);
-}
-
-/**
- * STRZALA NA OSI NACIAGU: nasada w NOCK, drzewce przez rekojesc, grot przed
- * lucziskiem. `head`:
- *   'transverse' — egipski grot POPRZECZNY (plaska plytka, krawedz tnaca w przod),
- *   'leaf'       — mezopotamski grot LISCIASTY (krzemienny ostrosluk).
- */
-function klAddArrow(
-  group: THREE.Group, head: 'transverse' | 'leaf',
-  mShaft: THREE.MeshStandardMaterial, mFlint: THREE.MeshStandardMaterial,
-  mFlintLt: THREE.MeshStandardMaterial, mSinew: THREE.MeshStandardMaterial,
-  mFletch: THREE.MeshStandardMaterial,
-): void {
-  const dirA = KL_GRIP.clone().sub(KL_NOCK).normalize();
-  const yaw = Math.atan2(dirA.x, dirA.z);
-  const shaftEnd = KL_GRIP.clone().addScaledVector(dirA, 0.058 * HEX_R);
-  klStretch(group, mShaft, KL_NOCK, shaftEnd, 0.012 * HEX_R);
-
-  // oplot sciegnem na osadzie grotu
-  const bind = new THREE.Mesh(getKLBinding(), mSinew);
-  bind.quaternion.setFromUnitVectors(KL_Y_UP, dirA);
-  bind.position.copy(shaftEnd.clone().addScaledVector(dirA, 0.004 * HEX_R));
-  group.add(bind);
-
-  if (head === 'transverse') {
-    // plaska plytka krzemienna PROSTOPADLA do lotu + faza tnaca na przodzie
-    const blade = new THREE.Mesh(getKLTransv(), mFlint);
-    blade.rotation.y = yaw;
-    blade.position.copy(shaftEnd.clone().addScaledVector(dirA, 0.022 * HEX_R));
-    group.add(blade);
-    const edge = new THREE.Mesh(getKLTransvEd(), mFlintLt);
-    edge.rotation.y = yaw;
-    edge.position.copy(shaftEnd.clone().addScaledVector(dirA, 0.036 * HEX_R));
-    group.add(edge);
-  } else {
-    const tip = new THREE.Mesh(getKLLeafTip(), mFlint);
-    tip.quaternion.setFromUnitVectors(KL_Y_UP, dirA);
-    tip.position.copy(shaftEnd.clone().addScaledVector(dirA, 0.026 * HEX_R));
-    group.add(tip);
-    const barb = new THREE.Mesh(getKLBinding(), mFlintLt);
-    barb.scale.set(1.4, 0.5, 0.7);
-    barb.quaternion.setFromUnitVectors(KL_Y_UP, dirA);
-    barb.position.copy(shaftEnd.clone().addScaledVector(dirA, 0.012 * HEX_R));
-    group.add(barb);
-  }
-
-  // lotki KOLORU GRACZA (2 chorag., przy nasadzie)
-  for (const rz of [0, Math.PI / 2]) {
-    const fl = new THREE.Mesh(getKLFletch(), mFletch);
-    fl.quaternion.setFromUnitVectors(KL_Y_UP, dirA);
-    fl.rotateY(rz);
-    fl.position.copy(KL_NOCK.clone().addScaledVector(dirA, 0.030 * HEX_R));
-    group.add(fl);
-  }
-}
-
-/** Kolczan na plecach (skora) + rzemien przez piers + 3 strzaly z lotkami. */
-function klAddQuiver(
-  group: THREE.Group, mLeath: THREE.MeshStandardMaterial,
-  mLeathDk: THREE.MeshStandardMaterial, mShaft: THREE.MeshStandardMaterial,
-  mFletchOwner: THREE.MeshStandardMaterial,
-): void {
-  const QX = -0.056 * HEX_R;
-  const QZ = -(KL_TORSO_D * 0.5 + 0.032 * HEX_R);
-  const q = new THREE.Mesh(getKLQuiver(), mLeath);
-  q.rotation.x = -0.24;
-  q.rotation.z = 0.22;
-  q.position.set(QX, KL_TORSO_CTR + 0.050 * HEX_R, QZ);
-  group.add(q);
-  const rim = new THREE.Mesh(getKLQRim(), mLeathDk);
-  rim.rotation.x = -0.24;
-  rim.rotation.z = 0.22;
-  rim.position.set(QX - 0.018 * HEX_R, KL_TORSO_CTR + 0.126 * HEX_R, QZ - 0.020 * HEX_R);
-  group.add(rim);
-  // rzemien: na plecach i przez piers (przez PRAWY bark, zeby nie kolidowal
-  // z cieciwa po lewej)
-  const strapB = new THREE.Mesh(getKLQStrap(), mLeathDk);
-  strapB.rotation.set(0.10, 0, -0.62);
-  strapB.position.set(-0.012 * HEX_R, KL_TORSO_CTR + 0.010 * HEX_R, -(KL_TORSO_D * 0.5 + 0.008 * HEX_R));
-  group.add(strapB);
-  const strapF = new THREE.Mesh(getKLQStrap(), mLeath);
-  strapF.rotation.set(-0.10, 0, 0.60);
-  strapF.position.set(-0.010 * HEX_R, KL_TORSO_CTR + 0.008 * HEX_R, KL_TORSO_D * 0.5 + 0.006 * HEX_R);
-  group.add(strapF);
-  for (const [dx, dy] of ([[-0.022, 0.0], [0.002, 0.012], [0.020, -0.006]] as [number, number][])) {
-    const sh = new THREE.Mesh(getKLQArrow(), mShaft);
-    sh.rotation.x = -0.24; sh.rotation.z = 0.22;
-    sh.position.set(QX + dx * HEX_R, KL_TORSO_CTR + (0.140 + dy) * HEX_R, QZ - 0.020 * HEX_R);
-    group.add(sh);
-    const f = new THREE.Mesh(getKLFletch(), mFletchOwner);
-    f.rotation.x = -0.24; f.rotation.z = 0.22;
-    f.scale.set(1.0, 0.66, 0.66);
-    f.position.set(QX + (dx - 0.012) * HEX_R, KL_TORSO_CTR + (0.180 + dy) * HEX_R, QZ - 0.030 * HEX_R);
-    group.add(f);
-  }
-}
-
-/** Nogi w rozkroku strzeleckim (te same katy co reszta lucznikow serii). */
-function klArcherLegs(
-  group: THREE.Group, mSkin: THREE.MeshStandardMaterial,
-  mSkinDk: THREE.MeshStandardMaterial,
-): void {
-  const HIP = KL_HIP_Y - 0.006 * HEX_R;
-  klBuildLeg(group,  KL_HIP_X,  0.30,  0.16, mSkin, mSkinDk, HIP);
-  klBuildLeg(group, -KL_HIP_X, -0.34, -0.14, mSkin, mSkinDk, HIP);
-}
-
-/** Ramiona w naciagu: lewe (+X) do rekojesci, prawe (-X) do nasady przy policzku. */
-function klArcherArms(
-  group: THREE.Group, mUp: THREE.MeshStandardMaterial,
-  mFore: THREE.MeshStandardMaterial, mFist: THREE.MeshStandardMaterial,
-): { left: { hand: THREE.Vector3; axis: THREE.Vector3; elbow: THREE.Vector3 };
-     right: { hand: THREE.Vector3; axis: THREE.Vector3; elbow: THREE.Vector3 } } {
-  const left = klArmIK(group, new THREE.Vector3(KL_SHLD_X, KL_SHLD_Y, 0), KL_GRIP,
-                       new THREE.Vector3(0.55, -0.70, 0.20), mUp, mFore, mFist);
-  const right = klArmIK(group, new THREE.Vector3(-KL_SHLD_X, KL_SHLD_Y, 0), KL_NOCK,
-                        new THREE.Vector3(-0.55, 0.85, -0.25), mUp, mFore, mFist);
-  return { left, right };
 }
 
 // ===========================================================================
-// LUCZNIK EGIPSKI — OPUS 5
-// Egipt predynastyczny (Naqada II–III). Naga piers, biala przepaska SHENDYT
-// z pasem koloru gracza, kolnierz z paciorkow karneolu i fajansu, opaska z
-// PIOREM strusia, spiczasta brodka, obwiedzione kohlem oczy. LUK DWUWYPUKLY
-// (double-convex self bow) w lewej, strzala z GROTEM POPRZECZNYM na cieciwie.
-// Za pasem krzemienny noz z rekojescia z kla i kij miotany. Boso.
+// ŁUCZNIK EGIPSKI
 // ===========================================================================
 export function buildEgyptianArcherOpus5(ownerColor_: number): THREE.Group {
-  const group = new THREE.Group();
-  const { mats, mat } = makeMats();
+  const m = new G3Model(CACHE, ownerColor_);
+  const skin = KL_SKIN_EG, skinDk = KL_SKIN_EG_DK;
 
-  const mSkin    = mat(KL_SKIN_EG,    0.05, 0.80);
-  const mSkinDk  = mat(KL_SKIN_EG_DK, 0.05, 0.82);
-  const mLinen   = mat(KL_LINEN,      0.04, 0.88);
-  const mLinenDk = mat(KL_LINEN_DK,   0.04, 0.90);
-  const mOwner   = mat(ownerColor_,   0.10, 0.70);
-  const mWood    = mat(KL_WOOD_BOW,   0.05, 0.82);
-  const mShaft   = mat(KL_WOOD_SHAFT, 0.05, 0.84);
-  const mLeath   = mat(KL_LEATHER,    0.06, 0.82);
-  const mLeathDk = mat(KL_LEATHER_DK, 0.06, 0.86);
-  const mString  = mat(KL_STRING,     0.02, 0.95);
-  const mSinew   = mat(KL_SINEW,      0.03, 0.92);
-  const mFlint   = mat(KL_FLINT,      0.20, 0.52);
-  const mFlintLt = mat(KL_FLINT_LT,   0.24, 0.44);
-  const mBone    = mat(KL_BONE,       0.06, 0.76);
-  const mHair    = mat(KL_HAIR_DK,    0.04, 0.90);
-  const mKohl    = mat(KL_KOHL,       0.05, 0.86);
-  const mFeath   = mat(KL_FEATHER,    0.03, 0.92);
-  const mFeathDk = mat(KL_FEATHER_DK, 0.04, 0.90);
-  const mBeadR   = mat(KL_BEAD_RED,   0.12, 0.60);
-  const mBeadT   = mat(KL_BEAD_TEAL,  0.14, 0.55);
-
-  // ═══ KORPUS (naga piers = karnacja) + NOGI ═══════════════════════════════
-  klBuildCore(group, mSkin, mSkin, mSkinDk);
-  klArcherLegs(group, mSkin, mSkinDk);
-
-  // ═══ TWARZ: oczy obwiedzione GALENA (kohl) — kosmetyk od Naqada I ════════
-  for (const sx of [-1, 1]) {
-    const eye = new THREE.Mesh(getKLEye(), mKohl);
-    eye.position.set(sx * 0.026 * HEX_R, KL_HEAD_CTR + 0.014 * HEX_R, KL_HEAD_S * 0.5 + 0.002 * HEX_R);
-    group.add(eye);
-  }
-  const kohl = new THREE.Mesh(getKLKohl(), mKohl);   // przedluzone kreski
-  kohl.position.set(0, KL_HEAD_CTR + 0.020 * HEX_R, KL_HEAD_S * 0.5 + 0.001 * HEX_R);
-  kohl.scale.set(1.6, 1.0, 1.0);
-  group.add(kohl);
-  const beard = new THREE.Mesh(getKLBeard(), mHair);  // krotka SPICZASTA brodka
-  beard.rotation.x = 0.22;
-  beard.position.set(0, KL_HEAD_CTR - 0.056 * HEX_R, KL_HEAD_S * 0.5 - 0.008 * HEX_R);
-  group.add(beard);
-
-  // ═══ WLOSY + OPASKA Z PIOREM (paleta Mysliwych) ══════════════════════════
-  const hair = new THREE.Mesh(getKLHairCap(), mHair);
-  hair.position.set(0, KL_HEAD_TOP - 0.008 * HEX_R, 0);
-  group.add(hair);
-  const band = new THREE.Mesh(getKLBandEg(), mLinen);   // LNIANA opaska — odcina
-  band.position.set(0, KL_HEAD_CTR + 0.036 * HEX_R, 0); // sie od ciemnych wlosow
-  group.add(band);
-  for (const [sx, tilt] of ([[0.032, -0.30], [-0.010, -0.12]] as [number, number][])) {
-    const f = new THREE.Mesh(getKLFeather(), mFeath);
-    f.rotation.z = tilt;
-    f.rotation.x = -0.26;
-    f.position.set(sx * HEX_R, KL_HEAD_TOP + 0.038 * HEX_R, -0.026 * HEX_R);
-    group.add(f);
-    const ft = new THREE.Mesh(getKLFeatTip(), mFeathDk);
-    ft.rotation.z = tilt;
-    ft.rotation.x = -0.26;
-    ft.position.set((sx + 0.024 * Math.sin(-tilt)) * HEX_R, KL_HEAD_TOP + 0.086 * HEX_R, -0.048 * HEX_R);
-    group.add(ft);
-  }
-
-  // ═══ KOLNIERZ Z PACIORKOW (muszla / karneol / fajans) ════════════════════
-  const cord = new THREE.Mesh(getKLCord(), mLeathDk);
-  cord.position.set(0, KL_TORSO_TOP - 0.014 * HEX_R, 0);
-  group.add(cord);
-  for (let i = 0; i < 5; i++) {
-    const bd = new THREE.Mesh(getKLBead(), i % 2 === 0 ? mBeadR : mBeadT);
-    const t = (i - 2) / 2;                      // -1 .. 1
-    bd.position.set(t * 0.058 * HEX_R,
-                    KL_TORSO_TOP - (0.014 + Math.abs(t) * -0.008) * HEX_R,
-                    KL_TORSO_D * 0.5 + (0.014 - Math.abs(t) * 0.008) * HEX_R);
-    group.add(bd);
-  }
-
-  // ═══ SHENDYT: lniana przepaska + zaklad + faldy + PAS KOLORU GRACZA ══════
-  const kilt = new THREE.Mesh(getKLKilt(), mLinen);
-  kilt.position.set(0, KL_TORSO_BOT - 0.026 * HEX_R, 0);
-  group.add(kilt);
-  const panel = new THREE.Mesh(getKLKiltPan(), mLinen);   // trojkatny zaklad z przodu
-  panel.rotation.x = -0.10;
-  panel.position.set(0, KL_TORSO_BOT - 0.038 * HEX_R, KL_TORSO_D * 0.5 + 0.022 * HEX_R);
-  group.add(panel);
-  for (const sx of [-0.062, -0.020, 0.020, 0.062]) {
-    const pl = new THREE.Mesh(getKLPleat(), mLinenDk);
-    pl.position.set(sx * HEX_R, KL_TORSO_BOT - 0.034 * HEX_R, KL_TORSO_D * 0.5 + 0.014 * HEX_R);
-    group.add(pl);
-  }
-  const belt = new THREE.Mesh(getKLBelt(), mOwner);
-  belt.position.set(0, KL_TORSO_BOT + 0.012 * HEX_R, 0);
-  group.add(belt);
-  const knot = new THREE.Mesh(getKLKnot(), mOwner);
-  knot.position.set(0.030 * HEX_R, KL_TORSO_BOT + 0.006 * HEX_R, KL_TORSO_D * 0.5 + 0.012 * HEX_R);
-  group.add(knot);
-
-  // ═══ NOZ KRZEMIENNY (typ Gebel el-Arak: krzemien + rekojesc z kla) ═══════
-  const knX = KL_TORSO_W * 0.5 + 0.008 * HEX_R;
-  const sheath = new THREE.Mesh(getKLKnifeShe(), mLeathDk);
-  sheath.rotation.z = 0.20;
-  sheath.position.set(knX, KL_TORSO_BOT - 0.026 * HEX_R, -0.018 * HEX_R);
-  group.add(sheath);
-  const blade = new THREE.Mesh(getKLKnife(), mFlint);
-  blade.rotation.z = 0.20;
-  blade.position.set(knX + 0.004 * HEX_R, KL_TORSO_BOT - 0.008 * HEX_R, -0.018 * HEX_R);
-  group.add(blade);
-  const hilt = new THREE.Mesh(getKLKnifeHlt(), mBone);
-  hilt.rotation.z = 0.20;
-  hilt.position.set(knX + 0.010 * HEX_R, KL_TORSO_BOT + 0.024 * HEX_R, -0.018 * HEX_R);
-  group.add(hilt);
-
-  // ═══ KIJ MIOTANY za pasem (paleta Mysliwych) ═════════════════════════════
-  const stick = new THREE.Mesh(getKLStick(), mWood);
-  stick.rotation.set(0.24, 0, -0.34);
-  stick.position.set(-(KL_TORSO_W * 0.5 + 0.008 * HEX_R), KL_TORSO_BOT - 0.026 * HEX_R, -0.014 * HEX_R);
-  group.add(stick);
-  const stick2 = new THREE.Mesh(getKLStick(), mWood);      // zagiete ramie kija
-  stick2.scale.set(1.0, 0.55, 1.0);
-  stick2.rotation.set(0.24, 0, -0.88);
-  stick2.position.set(-(KL_TORSO_W * 0.5 + 0.038 * HEX_R), KL_TORSO_BOT - 0.086 * HEX_R, -0.002 * HEX_R);
-  group.add(stick2);
-
-  // ═══ RAMIONA + OZDOBY NARAMIENNE ═════════════════════════════════════════
-  const arms = klArcherArms(group, mSkin, mSkin, mSkinDk);
-  // skorzany OCHRANIACZ na lewym (lukowym) przedramieniu — chroni od cieciwy
-  const bracer = new THREE.Mesh(getKLBracer(), mLeath);
-  bracer.quaternion.setFromUnitVectors(KL_Y_UP, arms.left.axis);
-  bracer.position.copy(arms.left.hand.clone().addScaledVector(arms.left.axis, -0.040 * HEX_R));
-  group.add(bracer);
-  for (const a of [arms.left, arms.right]) {              // opaski nad bicepsem
-    const ab = new THREE.Mesh(getKLArmBand(), mBeadT);
-    ab.quaternion.setFromUnitVectors(KL_Y_UP, a.elbow.clone().sub(new THREE.Vector3(
-      Math.sign(a.hand.x) * KL_SHLD_X, KL_SHLD_Y, 0)).normalize());
-    ab.position.copy(a.elbow.clone().lerp(new THREE.Vector3(
-      Math.sign(a.hand.x) * KL_SHLD_X, KL_SHLD_Y, 0), 0.72));
-    group.add(ab);
-  }
-  // obraczki na kostkach (paciorki) — detal grobowy Naqada
-  for (const sx of [-1, 1]) {
-    const an = new THREE.Mesh(getKLAnklet(), mBeadR);
-    an.position.set(sx * KL_HIP_X, 0.026 * HEX_R, sx > 0 ? 0.030 * HEX_R : -0.024 * HEX_R);
-    group.add(an);
-  }
-
-  // ═══ LUK DWUWYPUKLY + CIECIWA + STRZALA Z GROTEM POPRZECZNYM ═════════════
-  // profil polowy lucziska [y, z] w HEX_R: wypuklosc ku celowi (+z) w polowie
-  // ramienia, koncowka zawracajaca ku cieciwie — sylwetka "rogowa".
-  const EG_PROFILE: [number, number][] = [
-    [0.038,  0.006],
-    [0.116,  0.026],
-    [0.192,  0.032],
-    [0.252,  0.014],
-    [0.292, -0.016],
+  // ── nogi (lewa w przód), bose stopy, paciorki na kostkach ──
+  const legs: [P3, P3, P3, number][] = [
+    [[0.14, 0.86, 0], [0.165, 0.5, 0.12], [0.185, 0.13, 0.15], 0.3],
+    [[-0.14, 0.86, 0], [-0.175, 0.5, -0.075], [-0.215, 0.13, -0.19], -0.42],
   ];
-  const EG_W = [0.019, 0.018, 0.016, 0.014];
-  const eg = klAddBowLimbs(group, EG_PROFILE, EG_W, mWood, mLeath);
-  klAddString(group, eg.tipTop, eg.tipBot, mString);
-  klAddArrow(group, 'transverse', mShaft, mFlint, mFlintLt, mSinew, mOwner);
-  klAddQuiver(group, mLeath, mLeathDk, mShaft, mOwner);
-
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = [];
-  return group;
-}
-
-// ===========================================================================
-// LUCZNIK SUMERYJSKI — OPUS 5
-// Mezopotamia wczesnodynastyczna (ok. 2900–2350 p.n.e.). KAUNAKES: kosmykowa
-// spodnica z runa w 4 poziomach (dominanta sylwetki) + narzuta z runa przez
-// lewe ramie. Glowa GOLONA, twarz ogolona, wielkie inkrustowane oczy i mocne
-// brwi (konwencja Tell Asmar). ZERO METALU (epoka kamienia w grze). Luk prosty
-// krotszy, strzaly z krzemiennymi grotami lisciastymi. Boso.
-// ===========================================================================
-export function buildSumerianArcherOpus5(ownerColor_: number): THREE.Group {
-  const group = new THREE.Group();
-  const { mats, mat } = makeMats();
-
-  const mSkin    = mat(KL_SKIN_SU,    0.05, 0.80);
-  const mSkinDk  = mat(KL_SKIN_SU_DK, 0.05, 0.82);
-  const mFleece  = mat(KL_FLEECE,     0.03, 0.96);
-  const mFleecD  = mat(KL_FLEECE_DK,  0.03, 0.97);
-  const mWoolBd  = mat(KL_WOOL_BAND,  0.03, 0.94);
-  const mDyed    = mat(KL_WOOL_DYED,  0.04, 0.90);
-  const mDyedDk  = mat(KL_WOOL_DYED_D,0.04, 0.92);
-  const mOwner   = mat(ownerColor_,   0.10, 0.70);
-  const mWood    = mat(KL_WOOD_BOW,   0.05, 0.82);
-  const mShaft   = mat(KL_WOOD_SHAFT, 0.05, 0.84);
-  const mLeath   = mat(KL_LEATHER,    0.06, 0.82);
-  const mLeathDk = mat(KL_LEATHER_DK, 0.06, 0.86);
-  const mString  = mat(KL_STRING,     0.02, 0.95);
-  const mSinew   = mat(KL_SINEW,      0.03, 0.92);
-  const mFlint   = mat(KL_FLINT,      0.20, 0.52);
-  const mFlintLt = mat(KL_FLINT_LT,   0.24, 0.44);
-  const mEyeW    = mat(KL_EYE_WHITE,  0.04, 0.72);
-  const mDark    = mat(KL_HAIR_DK,    0.04, 0.90);
-
-  // ═══ KORPUS (naga piers nad kaunakesem) + NOGI ═══════════════════════════
-  klBuildCore(group, mSkin, mSkin, mSkinDk);
-  klArcherLegs(group, mSkin, mSkinDk);
-
-  // ═══ TWARZ: WIELKIE oczy (muszla + lapis) + mocne brwi — Tell Asmar ══════
-  for (const sx of [-1, 1]) {
-    const eye = new THREE.Mesh(getKLEyeBig(), mEyeW);
-    eye.position.set(sx * 0.028 * HEX_R, KL_HEAD_CTR + 0.014 * HEX_R, KL_HEAD_S * 0.5 + 0.002 * HEX_R);
-    group.add(eye);
-    const pup = new THREE.Mesh(getKLPupil(), mDark);
-    pup.position.set(sx * 0.028 * HEX_R, KL_HEAD_CTR + 0.014 * HEX_R, KL_HEAD_S * 0.5 + 0.005 * HEX_R);
-    group.add(pup);
-    const brow = new THREE.Mesh(getKLBrow(), mDark);
-    brow.rotation.z = -sx * 0.16;
-    brow.position.set(sx * 0.028 * HEX_R, KL_HEAD_CTR + 0.032 * HEX_R, KL_HEAD_S * 0.5 + 0.003 * HEX_R);
-    group.add(brow);
+  for (const [H, K, A, yaw] of legs) {
+    leg(m, m.body, H, K, A, yaw, skin, skinDk);
+    band(m, vec(A), vec(K), 0.2, KL_BEAD_RED, 0.09, 0.019);
+    band(m, vec(A), vec(K), 0.3, KL_BEAD_TEAL, 0.097, 0.013);
   }
-  // GLOWA GOLONA: bez wlosow i bez brody (piechota ze Sztandaru z Ur);
-  // jedyne nakrycie to welniana przepaska na czole
-  const scalp = new THREE.Mesh(getKLHairCap(), mSkinDk);   // golona czaszka —
-  scalp.position.set(0, KL_HEAD_TOP - 0.006 * HEX_R, 0);   // czytelna z 52 st.
-  group.add(scalp);
-  const hb = new THREE.Mesh(getKLHeadBand(), mWoolBd);
-  hb.position.set(0, KL_HEAD_CTR + 0.050 * HEX_R, 0);
-  group.add(hb);
 
-  // ═══ KAUNAKES: 4 poziomy kosmykow runa (do polowy lydki) ═════════════════
-  // co drugi poziom ciemniejszy — z 52° czyta sie strzepiasta faktura.
-  const TIER_Y = [0.238, 0.194, 0.150, 0.106];
-  for (let t = 0; t < TIER_Y.length; t++) {
-    const mt = t % 2 === 0 ? mFleece : mFleecD;
-    const s = 1.0 - t * 0.035;
-    const tier = new THREE.Mesh(getKLKaunTier(), mt);
-    tier.scale.set(s, 1.0, s);
-    tier.position.set(0, TIER_Y[t]! * HEX_R, 0);
-    group.add(tier);
-    for (let j = 0; j < 6; j++) {
-      const ang = -Math.PI * 0.5 + (j / 5) * Math.PI * 1.35;   // przod + boki
-      const tuft = new THREE.Mesh(getKLTuft(), mt);
-      tuft.rotation.y = ang;
-      tuft.rotation.x = 0.30;
-      tuft.position.set(
-        Math.sin(ang) * 0.100 * s * HEX_R,
-        (TIER_Y[t]! - 0.018) * HEX_R,
-        Math.cos(ang) * 0.066 * s * HEX_R,
-      );
-      group.add(tuft);
+  const up = m.group(m.body, 0, 0, 0, TORSO_YAW);
+  torso(m, up, TORSO_EG, skin, skinDk);
+
+  // ── shendyt: plisowany len + zakładka + fartuszek w kolorze gracza ──
+  m.add(up, rbox(0.46, 0.17, 0.28, 0.07), KL_LINEN_DK, 0, 0.85, 0);
+  m.add(up, loft([[0.55, 0.352, 0.27], [0.68, 0.325, 0.248], [0.82, 0.295, 0.218], [0.95, 0.262, 0.174]], { n: 54, exp: 3, fold: 18, amp: 0.022 }), KL_LINEN);
+  m.add(up, loft([[0.545, 0.362, 0.28], [0.585, 0.356, 0.274]], { n: 54, exp: 3, fold: 18, amp: 0.022, t: 0.016 }), KL_LINEN_DK);
+  const flap = m.group(up, 0, 0.93, 0.19, 0, -0.245);
+  m.add(flap, plate([[-0.14, 0], [0.07, 0], [0.19, -0.36], [-0.02, -0.39]], 0.022, 0.005), KL_LINEN, -0.02, 0, 0.004);
+  m.add(flap, sweep([[0.05, 0, 0.022], [0.11, -0.18, 0.022], [0.165, -0.355, 0.022]], { w: 0.013, t: 0.008, rad: 5, nrm: [0, 0, 1] }), KL_LINEN_DK);
+  m.add(flap, plate([[-0.085, 0], [0.085, 0], [0.12, -0.35], [-0.12, -0.35]], 0.026, 0.006), OWNER, 0, -0.02, 0.028);
+  for (const y of [-0.25, -0.31]) m.add(flap, rbox(0.226, 0.018, 0.012, 0.005, 2), KL_LINEN, 0, y, 0.05);
+  for (let i = 0; i < 7; i++) m.add(flap, rbox(0.018, 0.05, 0.014, 0.006, 2), i % 2 ? KL_BEAD_TEAL : KL_LINEN, -0.108 + i * 0.036, -0.39, 0.028);
+  // pas w kolorze gracza, węzeł, końce (przód i tył)
+  m.add(up, loft([[0.9, 0.292, 0.205], [0.945, 0.296, 0.208], [0.99, 0.278, 0.19]], { n: 32, exp: 3 }), OWNER);
+  m.add(up, loft([[0.937, 0.303, 0.215], [0.953, 0.303, 0.215]], { n: 32, exp: 3, t: 0.012 }), OWNER_DK);
+  m.add(up, rbox(0.095, 0.075, 0.045, 0.02), KL_BONE, 0, 0.945, 0.225);
+  m.add(up, rbox(0.05, 0.035, 0.02, 0.008, 2), KL_BEAD_TEAL, 0, 0.945, 0.252);
+  for (const s of [-1, 1] as const) {
+    m.add(up, sweep([[s * 0.02, 0.94, -0.215], [s * 0.07, 0.82, -0.255], [s * 0.1, 0.66, -0.29]], { w: 0.032, t: 0.012, rad: 6, nrm: [0, 0, -1], taper: [0.8, 1, 1.2] }), OWNER);
+  }
+  m.add(up, ell(0.05, 0.045, 0.035, 8, 6), OWNER_DK, 0, 0.945, -0.212);
+
+  // ── nóż krzemienny (lewe biodro) i kij miotany za pasem (tył) ──
+  const knife = m.group(up, 0.27, 0.9, 0.195, 0.35, -0.2, 0.2);
+  m.add(knife, rbox(0.075, 0.2, 0.038, 0.017), KL_LEATHER_DK, 0, -0.08, 0);
+  for (const y of [-0.02, -0.12]) m.add(knife, rbox(0.088, 0.022, 0.048, 0.009, 2), KL_LEATHER, 0, y, 0);
+  m.add(knife, ell(0.022, 0.028, 0.022, 8, 6), KL_STITCH, 0, -0.185, 0);
+  m.add(knife, rbox(0.046, 0.11, 0.04, 0.018), KL_BONE, 0, 0.075, 0);
+  m.add(knife, rbox(0.064, 0.026, 0.05, 0.01, 2), KL_FLINT, 0, 0.022, 0);
+  for (const y of [0.06, 0.092]) m.add(knife, rbox(0.052, 0.012, 0.046, 0.005, 2), KL_LEATHER, 0, y, 0);
+  m.add(up, sweep([[-0.27, 0.78, -0.215], [-0.16, 0.91, -0.245], [-0.1, 1.02, -0.23], [-0.14, 1.09, -0.212]], { w: 0.03, t: 0.018, seg: 14, rad: 7, nrm: [0, 0, -1], taper: [0.6, 1, 1.15, 0.85] }), KL_WOOD_BOW);
+
+  // ── kołnierz z paciorków (2 rzędy, dookoła szyi) ──
+  for (const [row, n, rad] of [[0, 26, 0.024], [1, 30, 0.027]] as [number, number, number][]) {
+    for (let i = 0; i < n; i++) {
+      const th = ((i + row * 0.5) / n) * Math.PI * 2;
+      const front = Math.cos(th);
+      const x = Math.sin(th) * (row ? 0.245 : 0.18);
+      const y = (row ? 1.315 : 1.368) - Math.max(0, front) * (row ? 0.055 : 0.03);
+      const side: 1 | -1 = front >= 0 ? 1 : -1;
+      const p: P3 = Math.abs(front) < 0.3 ? [x, y + 0.035, Math.cos(th) * 0.16] : onTorso(TORSO_EG, x, y, side, 0.018);
+      const tint = row ? [KL_BEAD_TEAL, KL_BEAD_TEAL, KL_SHELL][i % 3]! : [KL_BEAD_RED, KL_SHELL][i % 2]!;
+      m.add(up, ell(rad, rad, rad * 0.75, 6, 4), tint, ...p);
     }
   }
-  // PAS KOLORU GRACZA nad kaunakesem + wezel
-  const belt = new THREE.Mesh(getKLBelt(), mOwner);
-  belt.scale.set(0.98, 1.0, 0.98);
-  belt.position.set(0, KL_TORSO_BOT + 0.024 * HEX_R, 0);
-  group.add(belt);
-  const knot = new THREE.Mesh(getKLKnot(), mOwner);
-  knot.position.set(-0.028 * HEX_R, KL_TORSO_BOT + 0.018 * HEX_R, KL_TORSO_D * 0.5 + 0.012 * HEX_R);
-  group.add(knot);
-
-  // ═══ NARZUTA Z RUNA BARWIONEGO przez LEWE (+X) ramie ═════════════════════
-  // Draperia podniesiona tak, by ZAKRYWALA CZUBEK BARKU — z ujecia gry (52 st.)
-  // gorne plaszczyzny czytaja sie najlepiej, a przy pozycji na wysokosci piersi
-  // narzute zaslanialo wyciagniete lewe ramie.
-  const shawl = new THREE.Mesh(getKLShawl(), mDyed);
-  shawl.rotation.z = -0.22;
-  shawl.scale.set(1.0, 0.92, 1.05);
-  shawl.position.set(KL_TORSO_W * 0.5 + 0.004 * HEX_R, KL_TORSO_CTR + 0.044 * HEX_R, -0.004 * HEX_R);
-  group.add(shawl);
-  const cap = new THREE.Mesh(getKLShawl(), mDyed);          // czepiec narzuty NA barku
-  cap.rotation.z = Math.PI / 2 - 0.30;
-  cap.scale.set(0.62, 0.46, 1.02);
-  cap.position.set(KL_SHLD_X - 0.006 * HEX_R, KL_SHLD_Y + 0.020 * HEX_R, -0.002 * HEX_R);
-  group.add(cap);
-  for (let j = 0; j < 3; j++) {
-    const tuft = new THREE.Mesh(getKLTuft(), j % 2 === 0 ? mDyed : mDyedDk);
-    tuft.scale.set(0.72, 0.62, 0.78);
-    tuft.position.set((KL_TORSO_W * 0.5 + 0.012) * HEX_R,
-                      (KL_TORSO_CTR - 0.012 + j * 0.034) * HEX_R,
-                      0.028 * HEX_R);
-    group.add(tuft);
+  for (let i = -3; i <= 3; i++) {
+    const p = onTorso(TORSO_EG, i * 0.052, 1.245 - (3 - Math.abs(i)) * 0.006, 1, 0.026);
+    m.add(up, ell(0.015, 0.033, 0.012, 7, 5), i % 2 ? KL_BEAD_RED : KL_BEAD_TEAL, ...p);
   }
 
-  // ═══ RAMIONA + ochraniacz cieciwy ════════════════════════════════════════
-  const arms = klArcherArms(group, mSkin, mSkin, mSkinDk);
-  const bracer = new THREE.Mesh(getKLBracer(), mLeath);
-  bracer.quaternion.setFromUnitVectors(KL_Y_UP, arms.left.axis);
-  bracer.position.copy(arms.left.hand.clone().addScaledVector(arms.left.axis, -0.040 * HEX_R));
-  group.add(bracer);
-  const armBand = new THREE.Mesh(getKLArmBand(), mLeathDk);
-  armBand.quaternion.setFromUnitVectors(KL_Y_UP, arms.right.axis);
-  armBand.position.copy(arms.right.hand.clone().addScaledVector(arms.right.axis, -0.052 * HEX_R));
-  group.add(armBand);
+  // niżej i bardziej w bok niż u Sumeryjczyka: egipskie loki sięgają dalej
+  quiver(m, up, TORSO_EG, [-0.25, 1.36]);
 
-  // ═══ LUK PROSTY (krotszy, plynny luk) + CIECIWA + STRZALA LISCIASTA ══════
-  const SU_PROFILE: [number, number][] = [
-    [0.036,  0.006],
-    [0.108,  0.022],
-    [0.176,  0.026],
-    [0.238,  0.012],
-  ];
-  const SU_W = [0.020, 0.018, 0.015];
-  const su = klAddBowLimbs(group, SU_PROFILE, SU_W, mWood, mLeath);
-  klAddString(group, su.tipTop, su.tipBot, mString);
-  klAddArrow(group, 'leaf', mShaft, mFlint, mFlintLt, mSinew, mOwner);
-  klAddQuiver(group, mLeath, mLeathDk, mShaft, mOwner);
+  // ── głowa: twarz z kohlem, bródka, czarny „bob" z loków, opaska, pióra ──
+  const h = head(m, skin);
+  face(m, h, { skin, skinDk, lip: 0x9a4a30, iris: 0x3a1d0c, line: KL_KOHL, brow: KL_HAIR, eye: 1.04, browW: 0.016, kohl: true, smile: 0.008 });
+  m.add(h, sweep([[0, -0.222, 0.238], [0, -0.285, 0.272], [0, -0.355, 0.285]], { w: 0.06, t: 0.042, seg: 8, rad: 8, nrm: [0, 0, 1], taper: [0.95, 0.85, 0.25] }), KL_HAIR);
+  for (const s of [-1, 1]) m.add(h, sweep([[s * 0.013, -0.285, 0.305], [s * 0.022, -0.32, 0.318], [0, -0.352, 0.31]], { w: 0.008, rad: 5, seg: 5 }), KL_HAIR_LT);
+  m.add(h, rbox(0.645, 0.25, 0.61, 0.12, 6), KL_HAIR, 0, 0.2, -0.015);
+  m.add(h, rbox(0.645, 0.47, 0.25, 0.12, 4), KL_HAIR, 0, 0.02, -0.19);
+  for (const s of [-1, 1]) m.add(h, rbox(0.1, 0.42, 0.3, 0.048, 3), KL_HAIR, s * 0.308, 0.0, -0.06);
+  const ring = (th: number, a: number, b: number): [number, number] => {
+    const s = Math.sin(th), c = Math.cos(th);
+    const k = Math.pow(Math.pow(Math.abs(s), 3.6) + Math.pow(Math.abs(c), 3.6), -1 / 3.6);
+    return [s * k * a, c * k * b];
+  };
+  const lock = (pts: P3[], w: number, i: number, taper: number[]): void => {
+    m.add(h, sweep(pts, { w, t: w * 0.62, seg: 6, rad: 5, c: [0, 0.02, 0], taper }), i % 3 === 0 ? KL_HAIR_LT : KL_HAIR);
+  };
+  // pukle na czubku: promieniście od wicherka ku opasce
+  for (let i = 0; i < 17; i++) {
+    const th = (i / 17) * Math.PI * 2;
+    const [x1, z1] = ring(th + 0.12, 0.18, 0.17);
+    const [x2, z2] = ring(th + 0.2, 0.31, 0.29);
+    lock([[0, 0.335, -0.035], [x1, 0.335 - (i % 2) * 0.008, z1 - 0.02], [x2, 0.245, z2 - 0.015], [x2 * 1.04, 0.19, z2 * 1.04 - 0.015]], 0.058, i, [0.6, 1.1, 1, 0.6]);
+  }
+  // pukle boczne i z tyłu: do linii żuchwy, z loczkiem na końcu
+  for (let i = 0; i < 15; i++) {
+    const th = Math.PI * (0.44 + 1.12 * (i / 14));
+    const [x, z] = ring(th, 0.338, 0.305);
+    const low = -0.215 - (i % 2) * 0.035;
+    lock([[x * 0.95, 0.16, z * 0.95 - 0.015], [x * 1.03, 0.0, z * 1.03 - 0.015], [x * 1.04, low + 0.07, z * 1.04 - 0.015], [x * 0.99, low, z * 0.99 - 0.015]], 0.047, i, [0.8, 1.05, 1.05, 0.7]);
+    m.add(h, ell(0.046, 0.042, 0.046, 7, 4), i % 2 ? KL_HAIR_LT : KL_HAIR, x * 0.99, low, z * 0.99 - 0.015);
+  }
+  // grzywka
+  for (let i = 0; i < 8; i++) {
+    const x = -0.245 + i * 0.07;
+    lock([[x * 0.85, 0.3, 0.2], [x, 0.29, 0.285], [x + 0.012, 0.232, 0.302]], 0.042, i, [0.8, 1.1, 0.75]);
+  }
+  // opaska lniana z pasem gracza, węzeł i dwie wstęgi na potylicy
+  m.add(h, loft([[0.125, 0.368, 0.338, -0.022], [0.212, 0.358, 0.328, -0.022]], { n: 44, exp: 3.6 }), OWNER);
+  for (const y of [0.133, 0.204]) m.add(h, loft([[y - 0.008, 0.373, 0.343, -0.022], [y + 0.008, 0.372, 0.342, -0.022]], { n: 44, exp: 3.6, t: 0.012 }), KL_LINEN);
+  for (let i = -2; i <= 2; i++) m.add(h, ell(0.02, 0.024, 0.012, 7, 5), i % 2 ? KL_BEAD_TEAL : KL_BEAD_RED, i * 0.085, 0.168, 0.318);
+  m.add(h, rbox(0.11, 0.085, 0.06, 0.025), OWNER, 0, 0.165, -0.375);
+  for (const s of [-1, 1]) m.add(h, sweep([[s * 0.02, 0.16, -0.38], [s * 0.075, 0.05, -0.41], [s * 0.09, -0.1, -0.385], [s * 0.14, -0.21, -0.39]], { w: 0.033, t: 0.01, seg: 12, rad: 6, nrm: [0, 0, -1], taper: [0.7, 1, 1.15] }), OWNER);
+  const plume = plate([[0, 0], [0.04, 0.07], [0.085, 0.24], [0.092, 0.4], [0.06, 0.5], [0.005, 0.535], [-0.05, 0.48], [-0.058, 0.36], [-0.04, 0.18], [-0.012, 0.05]], 0.03, 0.009);
+  const plumeTip = plate([[0.093, 0.4], [0.062, 0.502], [0.006, 0.54], [-0.052, 0.482], [-0.06, 0.4], [-0.02, 0.44], [0.02, 0.415], [0.055, 0.45]], 0.052, 0.005);
+  for (const [x, y, z, rx, rz, s] of [[-0.13, 0.2, -0.24, -0.22, 0.24, 1], [0.08, 0.2, -0.29, -0.42, -0.14, 0.8]] as number[][]) {
+    const f = m.group(h, x!, y!, z!, 0, rx!, rz!);
+    f.scale.setScalar(s!);
+    m.add(f, plume, KL_FEATHER);
+    m.add(f, plumeTip, KL_FEATHER_DK);
+    m.add(f, sweep([[0, -0.02, 0.026], [0.012, 0.24, 0.028], [0.006, 0.44, 0.03]], { w: 0.008, rad: 5, seg: 8, taper: [1.3, 1, 0.4] }), KL_SINEW);
+    for (let i = 0; i < 4; i++) for (const d of [-1, 1]) m.add(f, rbox(0.055, 0.007, 0.006, 0.003, 2), KL_LINEN_DK, d * 0.032 + 0.008, 0.11 + i * 0.075, 0.026, 0, 0, d * 0.7);
+  }
 
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = [];
-  return group;
+  // ── ramiona w naciągu, karwasz, bransolety ──
+  const a = drawArms(m, skin, skinDk);
+  for (const [S, E] of [a.upL, a.upR]) {
+    band(m, S, E, 0.56, KL_BEAD_TEAL, 0.104, 0.019);
+    band(m, S, E, 0.67, KL_SHELL, 0.103, 0.012);
+  }
+  bracer(m, a.left.fore, a.left.len);
+  for (const [y, tint] of [[0.6, KL_BEAD_RED], [0.73, KL_BEAD_TEAL]] as [number, number][]) {
+    m.add(a.right.fore, torus(0.095, 0.017, 4, 14), tint, 0, a.right.len * y, 0, Math.PI / 2);
+  }
+
+  bow(m, [[-0.86, -0.19], [-0.74, -0.09], [-0.57, 0.04], [-0.37, 0.1], [-0.18, 0.035], [0, 0], [0.18, 0.035], [0.37, 0.1], [0.57, 0.04], [0.74, -0.09], [0.86, -0.19]], 0.044);
+  nockedArrow(m, 'transverse');
+  return m.finish('egipski');
 }
 
-/** Zwolnienie singletonow modulu (konwencja disposeUnitGeometries z units.ts). */
-export function disposeKamienLucznicyOpus5Geometries(): void {
-  const all: (THREE.BufferGeometry | null)[] = [
-    gKLTorso, gKLChest, gKLNeck, gKLHead, gKLJaw, gKLNose, gKLEar,
-    gKLEye, gKLEyeBig, gKLPupil, gKLBrow, gKLKohl,
-    gKLThigh, gKLShin, gKLSole, gKLToes, gKLUpArm, gKLForearm, gKLFist, gKLUnit,
-    gKLBelt, gKLKnot, gKLBracer, gKLArmBand,
-    gKLKilt, gKLKiltPan, gKLPleat, gKLBandEg, gKLFeather, gKLFeatTip,
-    gKLBeard, gKLHairCap, gKLCord, gKLBead,
-    gKLKnife, gKLKnifeHlt, gKLKnifeShe, gKLStick, gKLAnklet,
-    gKLKaunTier, gKLTuft, gKLShawl, gKLHeadBand,
-    gKLGrip, gKLGripWrap, gKLNock, gKLTransv, gKLTransvEd, gKLLeafTip,
-    gKLBinding, gKLFletch, gKLQuiver, gKLQRim, gKLQStrap, gKLQArrow,
+// ===========================================================================
+// ŁUCZNIK SUMERYJSKI
+// ===========================================================================
+export function buildSumerianArcherOpus5(ownerColor_: number): THREE.Group {
+  const m = new G3Model(CACHE, ownerColor_);
+  const skin = KL_SKIN_SU, skinDk = KL_SKIN_SU_DK;
+
+  const legs: [P3, P3, P3, number][] = [
+    [[0.14, 0.86, 0], [0.165, 0.5, 0.11], [0.185, 0.13, 0.14], 0.3],
+    [[-0.14, 0.86, 0], [-0.175, 0.5, -0.07], [-0.215, 0.13, -0.175], -0.42],
   ];
-  for (const g of all) { g?.dispose(); }
-  gKLTorso = gKLChest = gKLNeck = gKLHead = gKLJaw = gKLNose = gKLEar = null;
-  gKLEye = gKLEyeBig = gKLPupil = gKLBrow = gKLKohl = null;
-  gKLThigh = gKLShin = gKLSole = gKLToes = gKLUpArm = gKLForearm = gKLFist = gKLUnit = null;
-  gKLBelt = gKLKnot = gKLBracer = gKLArmBand = null;
-  gKLKilt = gKLKiltPan = gKLPleat = gKLBandEg = gKLFeather = gKLFeatTip = null;
-  gKLBeard = gKLHairCap = gKLCord = gKLBead = null;
-  gKLKnife = gKLKnifeHlt = gKLKnifeShe = gKLStick = gKLAnklet = null;
-  gKLKaunTier = gKLTuft = gKLShawl = gKLHeadBand = null;
-  gKLGrip = gKLGripWrap = gKLNock = gKLTransv = gKLTransvEd = null;
-  gKLBinding = gKLFletch = gKLQuiver = gKLQRim = gKLQStrap = gKLQArrow = null;
-  gKLLeafTip = null;
+  for (const [H, K, A, yaw] of legs) {
+    leg(m, m.body, H, K, A, yaw, skin, skinDk);
+    band(m, vec(A), vec(K), 0.22, KL_LEATHER, 0.093, 0.017);
+  }
+
+  const up = m.group(m.body, 0, 0, 0, TORSO_YAW);
+  torso(m, up, TORSO_SU, skin, skinDk);
+
+  // ── kaunakes: baza + 4 rzędy strzępków runa (co drugi ciemniejszy) ──
+  m.add(up, rbox(0.5, 0.18, 0.32, 0.08), KL_FLEECE_BASE, 0, 0.85, 0);
+  const skirt: [number, number, number][] = [[0.34, 0.375, 0.305], [0.55, 0.352, 0.28], [0.76, 0.32, 0.242], [0.96, 0.292, 0.195]];
+  m.add(up, loft(skirt.map((r) => [r[0], r[1], r[2]] as LoftRow), { n: 40, exp: 2.8 }), KL_FLEECE_BASE);
+  const skirtAt = (y: number): [number, number] => {
+    let i = 0;
+    while (i < skirt.length - 2 && y > skirt[i + 1]![0]) i++;
+    const p = skirt[i]!, q = skirt[i + 1]!;
+    const k = Math.min(1, Math.max(0, (y - p[0]) / (q[0] - p[0])));
+    return [p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k];
+  };
+  const onSkirt = (th: number, y: number, off: number): P3 => {
+    const [a, b] = skirtAt(y);
+    const s = Math.sin(th), c = Math.cos(th);
+    const k = Math.pow(Math.pow(Math.abs(s), 2.8) + Math.pow(Math.abs(c), 2.8), -1 / 2.8);
+    return [s * k * (a + off), y, c * k * (b + off)];
+  };
+  const tiers: [number, number, number][] = [[0.475, 0.205, 22], [0.625, 0.2, 21], [0.775, 0.2, 19], [0.93, 0.2, 18]];
+  const tuftA = tuft(0.205, 0.062, 0.45);
+  const tuftB = tuft(0.18, 0.054, 0.45);
+  tiers.forEach(([y, , n], t) => {
+    for (let i = 0; i < n; i++) {
+      const th = ((i + (t % 2) * 0.5) / n) * Math.PI * 2;
+      const mesh = m.add(up, i % 3 === 1 ? tuftB : tuftA, t % 2 ? KL_FLEECE_DK : KL_FLEECE, ...onSkirt(th, y, 0.012));
+      mesh.rotation.set(-0.2 - (i % 2) * 0.05, th, ((i * 7) % 5 - 2) * 0.04, 'YXZ');
+    }
+  });
+  // pas pleciony w kolorze gracza, węzeł, końce z frędzlami (przód i tył)
+  m.add(up, loft([[0.915, 0.33, 0.232], [0.965, 0.332, 0.234], [1.02, 0.302, 0.21]], { n: 32, exp: 3 }), OWNER);
+  m.add(up, loft([[0.955, 0.341, 0.243], [0.973, 0.341, 0.243]], { n: 32, exp: 3, t: 0.012 }), OWNER_DK);
+  for (const [x, z, side] of [[-0.09, 0.245, 1], [0.05, -0.245, -1]] as [number, number, number][]) {
+    m.add(up, rbox(0.11, 0.09, 0.055, 0.025), OWNER, x, 0.965, z);
+    for (const d of [-1, 1]) {
+      m.add(up, sweep([[x + d * 0.025, 0.94, z], [x + d * 0.05, 0.8, z + side * 0.065], [x + d * 0.075, 0.66, z + side * 0.085]], { w: 0.033, t: 0.013, rad: 6, nrm: [0, 0, side], taper: [0.8, 1, 1.1] }), OWNER);
+      for (let i = -1; i <= 1; i++) m.rod(up, new THREE.Vector3(x + d * 0.075 + i * 0.022, 0.665, z + side * 0.085), new THREE.Vector3(x + d * 0.08 + i * 0.03, 0.58, z + side * 0.09), 0.009, 0.004, OWNER_DK, 5);
+    }
+  }
+
+  // ── narzuta z runa barwionego przez lewy bark + frędzle + szpila ──
+  const drape: P3[] = [onTorso(TORSO_SU, -0.04, 1.02, 1, 0.034), onTorso(TORSO_SU, 0.11, 1.15, 1, 0.036), onTorso(TORSO_SU, 0.2, 1.3, 1, 0.038), [0.25, 1.425, 0.06], [0.25, 1.425, -0.07], onTorso(TORSO_SU, 0.19, 1.29, -1, 0.04), onTorso(TORSO_SU, 0.1, 1.15, -1, 0.038), onTorso(TORSO_SU, -0.04, 1.02, -1, 0.036)];
+  m.add(up, sweep(drape, { w: 0.098, t: 0.024, seg: 28, rad: 8, c: [0.02, 1.16, 0], taper: [0.7, 0.95, 1.1, 1.2, 1.2, 1.1, 0.95, 0.7] }), KL_WOOL_DYED);
+  m.add(up, ell(0.15, 0.092, 0.16, 14, 9), KL_WOOL_DYED, 0.385, 1.345, 0);
+  for (let i = 0; i < 14; i++) {
+    const th = (i / 14) * Math.PI * 2;
+    const mesh = m.add(up, tuft(0.115, 0.036, 0.5), i % 2 ? KL_WOOL_DYED_D : KL_WOOL_DYED, 0.385 + Math.sin(th) * 0.138, 1.338, Math.cos(th) * 0.146);
+    mesh.rotation.set(-0.12, th, 0, 'YXZ');
+  }
+  for (const side of [1, -1] as const) {
+    for (let i = 0; i < 6; i++) {
+      const k = i / 5;
+      const x = -0.07 + 0.2 * k, y = 1.0 + 0.27 * k;
+      const mesh = m.add(up, tuft(0.1, 0.032, 0.45), KL_WOOL_DYED_D, ...onTorso(TORSO_SU, x, y, side, 0.04));
+      mesh.rotation.set(0, side > 0 ? 0 : Math.PI, -0.55 * side);
+    }
+  }
+  const pin = onTorso(TORSO_SU, 0.17, 1.27, 1, 0.075);
+  m.add(up, sweep([[pin[0] - 0.09, pin[1] + 0.035, pin[2] - 0.01], [pin[0], pin[1], pin[2] + 0.008], [pin[0] + 0.09, pin[1] - 0.035, pin[2] - 0.02]], { w: 0.018, rad: 6, seg: 8, taper: [0.3, 1, 1.4] }), KL_BONE);
+  // sznurek z tarczką muszlową i paciorkami lapisu
+  const cord: P3[] = [];
+  for (let i = 0; i <= 8; i++) {
+    const k = (i / 8) * 2 - 1;
+    cord.push(onTorso(TORSO_SU, k * 0.19, 1.24 + 0.135 * k * k, 1, 0.016 + 0.024 * Math.max(0, k)));
+  }
+  m.add(up, sweep(cord, { w: 0.01, rad: 5, seg: 20 }), KL_LEATHER_DK);
+  for (const x of [-0.11, -0.055, 0.055]) m.add(up, ell(0.022, 0.022, 0.018, 8, 6), KL_LAPIS, ...onTorso(TORSO_SU, x, 1.24 + 0.135 * (x / 0.19) * (x / 0.19), 1, 0.026));
+  m.add(up, ell(0.052, 0.052, 0.018, 16, 8), KL_SHELL, ...onTorso(TORSO_SU, 0, 1.208, 1, 0.022));
+  m.add(up, ell(0.02, 0.02, 0.012, 8, 6), KL_BEAD_RED, ...onTorso(TORSO_SU, 0, 1.208, 1, 0.042));
+
+  quiver(m, up, TORSO_SU);
+
+  // ── głowa: ogolona czaszka, wielkie oczy, zrośnięte brwi, przepaska ──
+  const h = head(m, skin);
+  face(m, h, { skin, skinDk, lip: 0xa85a40, iris: KL_LAPIS, line: KL_KOHL, brow: 0x1c130d, eye: 1.2, browW: 0.024, joined: true, smile: 0 });
+  // krągła, ogolona czaszka (kopuła nad klockiem głowy)
+  shavedDome(m, h, KL_STUBBLE);
+  m.add(h, loft([[0.122, 0.327, 0.297], [0.205, 0.322, 0.292]], { n: 44, exp: 4 }), OWNER);
+  m.add(h, loft([[0.155, 0.333, 0.303], [0.172, 0.332, 0.302]], { n: 44, exp: 4, t: 0.012 }), OWNER_DK);
+  m.add(h, rbox(0.105, 0.08, 0.06, 0.025), OWNER, 0, 0.16, -0.32);
+  for (const s of [-1, 1]) m.add(h, sweep([[s * 0.02, 0.155, -0.325], [s * 0.07, 0.05, -0.355], [s * 0.085, -0.09, -0.335], [s * 0.125, -0.2, -0.345]], { w: 0.031, t: 0.01, seg: 12, rad: 6, nrm: [0, 0, -1], taper: [0.7, 1, 1.1] }), OWNER);
+  for (const s of [-1, 1]) {
+    m.add(h, torus(0.028, 0.01, 6, 14), KL_SHELL, s * 0.35, -0.085, 0, 0, Math.PI / 2);
+  }
+
+  const a = drawArms(m, skin, skinDk);
+  band(m, a.upR[0], a.upR[1], 0.62, KL_LEATHER_DK, 0.103, 0.018);
+  bracer(m, a.left.fore, a.left.len);
+  for (const y of [0.64, 0.74]) m.add(a.right.fore, torus(0.093, 0.013, 5, 18), KL_LEATHER, 0, a.right.len * y, 0, Math.PI / 2);
+
+  bow(m, [[-0.76, -0.25], [-0.6, -0.135], [-0.38, -0.045], [-0.18, -0.008], [0, 0], [0.18, -0.008], [0.38, -0.045], [0.6, -0.135], [0.76, -0.25]], 0.046);
+  nockedArrow(m, 'leaf');
+  return m.finish('sumeryjski');
+}
+
+/** Zwolnienie singletonów modułu (konwencja disposeUnitGeometries z units.ts). */
+export function disposeKamienLucznicyOpus5Geometries(): void {
+  CACHE.dispose();
 }
