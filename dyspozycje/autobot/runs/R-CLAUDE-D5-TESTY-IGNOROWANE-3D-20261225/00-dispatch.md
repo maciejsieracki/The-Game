@@ -55,3 +55,11 @@ Po FC dział dołączył nowy wip i strażnik poczerwieniał (test „the real l
 - R3: test: wstawienie linii nad testem zostawia strażnika zielonym; mutacje G7 nadal czerwone.
 - R4: bramki G8 na bieżącym wip.
 Reszty nie zmieniaj. Zakres diffu licz od df25aaf40.
+
+## DOPISEK 2026-12-30, RUNDA 6 (zgoda właściciela)
+Właściciel w sesji działu D5, formularz: „A: limit 10” (rundy 6–10 Sonnet medium, 3D Sonnet high). Model rundy 6: sonnet, effort medium.
+Zakres: na scaleniu z wip 3d6991d6a doszły nowe testy #[ignore] (m.in. window_list_cost_168x120 w gpu3d/runtime.rs, perf_battle_layer w gpu3d/siege_tests.rs) spoza tools/ignorowane-testy-lista.json.
+- U1: dopisz każdy nowy #[ignore] do listy (pola jak w innych wpisach; dział właściciela wg rejestru).
+- U2: uruchom każdy dopisany test osobno na lavapipe runnerem (--tylko), wynik i czas w raporcie; niedziałających nie naprawiaj, nazwij.
+- U3: strażnik zielony, node --test tools, actionlint, KOD-EN, git diff --check.
+- U4: opisz w komunikacie strażnika, co autor nowego #[ignore] ma dopisać (plik, pola), jeśli dziś tego nie mówi.
