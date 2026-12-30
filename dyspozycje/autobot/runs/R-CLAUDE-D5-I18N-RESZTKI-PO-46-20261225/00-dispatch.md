@@ -49,3 +49,9 @@ R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agen
 1. T2 w empireOverlayHud.ts:98: wariant A, w tym temacie. Plik przechodzi z pin-manifest do ledgera repin-ui3, tak jak wcześniej inne pliki z odstępstwem (wzór: poz. 40 i 62), z opisaną różnicą. Odmiana „hex” była już rozstrzygnięta przez właściciela (poz. 25, 23.12), więc nie jest to pytanie do niego. Pliki tools/pin-manifest.json i ledger są w allowliście.
 2. dae-na-stole-przyjmij-w (EN): web rozstrzyga tylko tekst PL. Skrót „PN” nie jest w EN nigdzie wyjaśniony, a gracz zna z podpowiedzi „Exchange points (PW)” (dabe-exchange-tooltip) i z sąsiedniego klucza dae-ta-umowa-juz-lezy „use Accept at the PW panel”. EN ma używać terminu, który gra wyjaśnia. Operator podaje wariant, Evaluator ocenia go niezależnie na złożonym ekranie audiencji; tekst działu nie ma pierwszeństwa.
 Reszta wyniku rundy 1 zostaje do oceny Evaluatora bez zmian.
+
+## DOPISEK DZIAŁU 2026-12-30 (Obrona rundy 4)
+Obronę rundy 4 przerwał limit użycia 2026-12-25; jej niezapisane zmiany są w worktree. Dołączony wip e5fad4d3f; zakres diffu licz względem niego. Decyzje techniczne działu:
+1. technologyAdapter.ts: allowlista ROZSZERZONA o ten plik. Zostaje osobny klucz `tar-epoka-podtytul` = „Era:” dla podpisu, a `tar-epoka` = „Era” dla etykiety komórki siatki, bo sąsiednie etykiety („Level”, „Requirements”) nie mają dwukropka. Wycofanie tego klucza w niezapisanych zmianach należy cofnąć.
+2. k05b-karty.ts:176: `.toLowerCase()` ZOSTAJE bez zmian. Tak robi web (pin 07d2fbd72, gra/src/ui/cityPanel.ts:7305), a CSS wyświetla ten napis wielkimi literami. Klucz EN `k05b-karty-epoka` = „Era:”. To nie jest już sprawa do decyzji człowieka.
+3. `bar-epoka` EN = „Era:”.
