@@ -12,11 +12,16 @@
 //     in CI_GENERATORS (versionPatterns). A generator that fails, or writes a different set of
 //     files, is red. The fixtures tree is hashed before and after the run; any change is red.
 //
-// The CI generators need no build step and no browser. Generators of the other classes need
-// a git archive of a web pin (the shallow checkout of tools-testy.yml has no such history) or
-// a Chromium of a pinned version; they are listed here, not run.
+// Round 3 (variant b): the LOCAL and REPIN generators are reproduced by tools/fixtures-repro.mjs
+// (shallow fetch of the web pins, scratch layout of the fixture READMEs, byte-for-byte comparison).
+// The BROWSER generators need a headless Chromium of a pinned version; they are listed here with
+// the reason, and are not run.
+//
+// Exit codes: 0 green; 1 red (a problem was found); 2 not checked (NOT CHECKED: a pin, a
+// dependency or the network is missing; this is never reported as green).
 //
 // Usage (from the repository root): node tools/fixtures-generatory.mjs
+// Optional: FIXTURES_REPRO_CACHE=<dir> keeps the three/esbuild install between runs (CI cache).
 
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -25,8 +30,11 @@ import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { RECIPES, runReproduction } from './fixtures-repro.mjs';
 
 const execFileP = promisify(execFile);
+
+export const REF_CACHE_DEFAULT = join(tmpdir(), 'fixtures-repro-ref-cache');
 
 export const FIXTURES_DIR = fileURLToPath(new URL('../rust-port/renderer/tests/fixtures/', import.meta.url));
 
@@ -36,10 +44,9 @@ export const THREE_TGZ_SHA256 = 'c86d0937570fb425d981e156ddf919c43dbc45d4e91fd7c
 
 export const CLASSES = {
   CI: 'reproduced byte for byte by this guard in CI',
-  LOCAL: 'reproduced byte for byte in a local scratch run (round 2); needs a git archive of the web pin, which the shallow CI checkout does not have',
-  REPIN: 'does not reproduce the committed fixture at the pin named in its gen.ts header, but does at the re-pin (origin/main 86d510c66, and for dynamics also the documented patch) named in the directory README; not regenerated here',
-  NOT_MEASURED: 'not measured in round 2 (open)',
-  BROWSER: 'needs headless Chromium at a pinned version (chromium-1194 / playwright 1.56.1), not installed; not measured',
+  LOCAL: 'reproduced byte for byte by tools/fixtures-repro.mjs in CI (git archive of the web pin named in the README)',
+  REPIN: 'reproduced byte for byte by tools/fixtures-repro.mjs in CI at the re-pin (origin/main 86d510c66, and for dynamics also the documented patch, applied to a scratch copy); does not reproduce at the pin named in the gen.ts header',
+  BROWSER: 'needs headless Chromium at a pinned version (chromium-1194 / playwright 1.56.1), not installed; not run here',
 };
 
 // Full inventory: every gen*.{ts,mjs,sh,js,py} file under the fixtures directory (37 files).
@@ -65,7 +72,7 @@ export const INVENTORY = [
   { file: 'jsmath/gen.mjs', klass: 'CI', reason: 'node only; version fields node and v8 masked; 12/12 .bin identical' },
   { file: 'jsnum/gen_to_fixed.mjs', klass: 'CI', reason: 'node only; header line (version) masked; case lines identical' },
   { file: 'labels/gen.mjs', klass: 'BROWSER', reason: 'DOM/CSS laid out in headless Chromium 141' },
-  { file: 'misc/gen.ts', klass: 'NOT_MEASURED', reason: 'at edb8fb56 models and sync identical, overlays.json differs (tint opacity); the re-pin 86d510c66 named in the directory README was not measured in round 2' },
+  { file: 'misc/gen.ts', klass: 'REPIN', reason: 'at origin/main 86d510c66 models.json, overlays.json and siege.json identical (measured in round 3); at edb8fb56 overlays.json differs (tint opacity)' },
   { file: 'misc/gen_relief.ts', klass: 'REPIN', reason: 'relief_real.json identical at origin/main 86d510c66 (directory README: re-pinned)' },
   { file: 'overlay/gen.mjs', klass: 'BROWSER', reason: 'node half of the browser pair; Chromium 141' },
   { file: 'overlay/gen.ts', klass: 'BROWSER', reason: 'browser half, executed in headless Chromium 141' },
@@ -291,14 +298,61 @@ export async function copyFixtures(dest) {
   return dest;
 }
 
+// Every LOCAL / REPIN inventory entry is covered by a recipe of the same class, and every recipe
+// names only inventory entries of its class. BROWSER entries have no recipe.
+export function checkRecipeCoverage(recipes, inventory = INVENTORY) {
+  const problems = [];
+  const byFile = new Map(inventory.map((e) => [e.file, e]));
+  const covered = new Map();
+  for (const r of recipes) {
+    for (const f of r.files) {
+      const e = byFile.get(f);
+      if (!e) problems.push(`recipe ${r.id} names ${f}, which is not in the inventory`);
+      else if (e.klass !== r.klass) problems.push(`recipe ${r.id} runs ${f} as ${r.klass}, inventory says ${e.klass}`);
+      covered.set(f, r.id);
+    }
+  }
+  for (const e of inventory) {
+    if ((e.klass === 'LOCAL' || e.klass === 'REPIN') && !covered.has(e.file)) {
+      problems.push(`${e.klass} generator has no reproduction recipe: ${e.file}`);
+    }
+    if (e.klass === 'BROWSER' && covered.has(e.file)) problems.push(`BROWSER generator has a recipe: ${e.file}`);
+  }
+  return problems;
+}
+
 async function main() {
+  const t0 = Date.now();
   const inv = await checkInventory(FIXTURES_DIR);
   const ci = await checkCiGenerators({ root: FIXTURES_DIR });
   const counts = {};
   for (const e of INVENTORY) counts[e.klass] = (counts[e.klass] ?? 0) + 1;
   console.log(`generators: ${inv.count} found, ${inv.listed} listed; classes ${JSON.stringify(counts)}`);
   for (const r of ci.results) console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.id}: ${r.compared.length} committed output(s) checked`);
-  const problems = [...inv.problems, ...ci.problems];
+  const problems = [...inv.problems, ...ci.problems, ...checkRecipeCoverage(RECIPES)];
+
+  let repro;
+  const before = await snapshotTree(FIXTURES_DIR);
+  try {
+    repro = await runReproduction({
+      root: FIXTURES_DIR,
+      cacheDir: process.env.FIXTURES_REPRO_CACHE || REF_CACHE_DEFAULT,
+    });
+  } catch (err) {
+    if (!err.unavailable) throw err;
+    console.error(`NOT CHECKED (LOCAL/REPIN not checked): ${err.message}`);
+    console.error(`::error::fixture reproduction not checked: ${err.message}`);
+    process.exitCode = 2;
+    return;
+  }
+  for (const r of repro.results) {
+    console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.id}: ${r.compared.length} output(s) compared; ${(r.ms / 1000).toFixed(1)} s`);
+  }
+  for (const f of changedKeys(before, await snapshotTree(FIXTURES_DIR))) {
+    problems.push(`fixtures tree changed during the reproduction: ${f}`);
+  }
+  problems.push(...repro.problems);
+  console.log(`reproduction: ${repro.results.length} recipes; wall ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   for (const p of problems) console.error(`::error::${p}`);
   process.exitCode = problems.length === 0 ? 0 : 1;
 }

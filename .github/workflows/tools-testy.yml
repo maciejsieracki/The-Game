@@ -139,3 +139,35 @@ jobs:
             exit 1
           fi
           exit "$failed"
+
+  # Fixture generators (R-CLAUDE-D5-FIXTURES-GENERATORY-RENDERER-20261230, round 3, K3 variant b).
+  # tools/fixtures-generatory.mjs runs the CI generators, the LOCAL and REPIN generators (20 recipes of
+  # tools/fixtures-repro.mjs: shallow fetch of the web pins listed in .github/scripts/web-pins.tsv,
+  # three@0.169.0 and esbuild@0.24.0 from npm, cached) and compares every output byte for byte with the
+  # committed fixture. The repository is not written (the fixtures tree is hashed before and after).
+  # Red when a pin, a dependency or a generator is missing (exit 2 = not checked, never green).
+  # Measured round 3 (local, cold npm cache): 138 s wall for the whole guard; with the cache about 2 min.
+  # 10 min is the limit for this job; it is a separate job so the tools-testy job stays at 20-45 s.
+  fixtures-generatory:
+    name: Fixture generators (byte for byte, CI + LOCAL + REPIN)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Cache three and esbuild of the fixture recipes
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/fixtures-repro-ref-cache
+          key: fixtures-three-0.169.0-esbuild-0.24.0-node22
+
+      - name: Reproduce every fixture generator
+        env:
+          FIXTURES_REPRO_CACHE: ${{ runner.temp }}/fixtures-repro-ref-cache
+        run: node tools/fixtures-generatory.mjs

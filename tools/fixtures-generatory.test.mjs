@@ -13,9 +13,12 @@ import {
   FIXTURES_DIR,
   INVENTORY,
   checkCiGenerators,
+  REF_CACHE_DEFAULT,
   checkInventory,
+  checkRecipeCoverage,
   copyFixtures,
 } from './fixtures-generatory.mjs';
+import { RECIPES, runReproduction } from './fixtures-repro.mjs';
 
 async function withCopy(fn) {
   const base = await mkdtemp(join(tmpdir(), 'fixtures-copy-'));
@@ -94,5 +97,40 @@ test('a generator that writes nothing is red', async () => {
     const ci = await checkCiGenerators({ root, workDir: join(base, 'work') });
     assert.equal(ci.ok, false);
     assert.ok(ci.problems.some((p) => p.includes('wrote no output') || p.includes('output set differs')), ci.problems.join('\n'));
+  });
+});
+
+// Round 3 (K3 variant b): LOCAL and REPIN reproduction recipes.
+
+test('recipes cover every LOCAL and REPIN generator of the inventory, and only those', () => {
+  assert.deepEqual(checkRecipeCoverage(RECIPES), []);
+  const withoutCamera = RECIPES.filter((r) => r.id !== 'camera');
+  const problems = checkRecipeCoverage(withoutCamera);
+  assert.ok(problems.some((p) => p.includes('camera/gen.ts')), problems.join('\n'));
+  const extra = [...RECIPES, { ...RECIPES[0], id: 'extra', files: ['jsmath/gen.mjs'], klass: 'LOCAL' }];
+  assert.ok(checkRecipeCoverage(extra).some((p) => p.includes('jsmath/gen.mjs')));
+});
+
+test('reproduction without the pin or the network is not checked (unavailable), never green', async () => {
+  const work = await mkdtemp(join(tmpdir(), 'fixtures-repro-noroot-'));
+  try {
+    await assert.rejects(
+      runReproduction({ root: FIXTURES_DIR, only: ['camera'], work, repoRoot: join(work, 'no-such-repository') }),
+      (err) => err.unavailable === true,
+    );
+  } finally {
+    await rm(work, { recursive: true, force: true });
+  }
+});
+
+test('mutation: one byte of a committed LOCAL output changed in a copy turns the reproduction red', async () => {
+  await withCopy(async (root, base) => {
+    const path = join(root, 'camera', 'camera.json');
+    const bytes = await readFile(path);
+    bytes[Math.floor(bytes.length / 2)] ^= 0x01;
+    await writeFile(path, bytes);
+    const r = await runReproduction({ root, only: ['camera'], work: join(base, 'work'), cacheDir: REF_CACHE_DEFAULT });
+    assert.equal(r.ok, false);
+    assert.ok(r.problems.some((p) => p.startsWith('camera/camera.json')), r.problems.join('\n'));
   });
 });
