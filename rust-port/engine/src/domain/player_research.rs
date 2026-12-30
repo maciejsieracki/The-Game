@@ -12,7 +12,7 @@
 //! | add to plan                 | `enqueueOrSetPlayerResearchSlug` main.ts:8630               | `enqueueResearchTarget` playerState.ts:607 (loose check, duplicates, `RESEARCH_QUEUE_MAX`) | empty plan: new item becomes the target, otherwise appended to the queue                                |
 //! | remove from plan            | `dequeuePlayerResearchSlug` main.ts:8642                    | `dequeueResearchTarget` playerState.ts:640                | removing the target promotes the queue head to the target; removing a queue item keeps the FIFO order          |
 //! | reorder plan                | `reorderPlayerResearchQueue` main.ts:8660; the rebuild is main.ts:8674 (`dequeueResearchTarget` for every plan item) and main.ts:8675 (`enqueueResearchTarget` in the new order) | `clearResearchQueue` playerState.ts:656 is NOT called by the web | plan = target + queue, rebuilt in the new order, so the first item becomes the target. The port clears the target and the queue, then enqueues in the new order; the vectors (K3) check that both give the same state |
-//! | start of a new game         | `newGame` main.ts:44933 (`grantTechEpokWczesniejszych`), resets at main.ts:44935-44936 | `grantTechEpokWczesniejszych` research.ts:596 (`braz` grants `Kamień`, `zelazo` grants `Kamień` and `Brąz`, exact label match) | researched set filled once; `playerResearchTargetId`, queue and `badana` start empty                        |
+//! | start of a new game         | `doStartGame` main.ts:44904 (`grantTechEpokWczesniejszych` at main.ts:44933), resets at main.ts:44935-44936 | `grantTechEpokWczesniejszych` research.ts:596 (`braz` grants `Kamień`, `zelazo` grants `Kamień` and `Brąz`, exact label match) | researched set filled once; `playerResearchTargetId`, queue and `badana` start empty                        |
 //! | end of turn (human step)    | `runWorldEndTurn` main.ts:38130; the human step is main.ts:39013 (`researchStep(player, ...)`); called from `endActiveHumanTurn` main.ts:43587 (call at :43733) | `researchStep` playerState.ts:375 (doc comment from :359) | pool += city income (0 until D6-17); tech completed: cost subtracted, tech added to the set, next target from the queue |
 //! | save                        | `main.ts` :37214-37228 (`graczeSave`, no `playerResearchTargetId`) | n/a                                                | `pool`, `badana`, `queue` and researched set are saved; the explicit target is not (web behaviour)            |
 //! | load                        | `restoreGameFromSave` main.ts:46225; fields main.ts:46417-46421 | n/a                                                    | `badana` and queue come back. The target is NOT reset by the web load: the primary seat keeps the live `player` object (main.ts:46415), so in the same page session the target survives. A page reload starts with an empty target. The port builds a new state on load, so its target is empty: it matches the page reload, not the same-session case |
@@ -32,6 +32,10 @@
 //! Explicit limitation (owner's decision of 2026-12-30, dispatch item 2): the port has one human seat,
 //! `HUMAN_OWNER_ID` (turn_war_inputs.rs:82). The commands, the read and the step act on that seat only. Several
 //! human seats belong to D6-33 HOT-SEAT. The read-only state is exposed through the bridge query `get_human_research` (K2).
+//!
+//! Also not ported (K9, run report): the web messages announcing a completed tech in the human step (main.ts:39023 and
+//! :39057, D6-50 `WPISY-KRONIKI-ZRODLA`), and the research plan panel (`selectPlayerResearchSlug` main.ts:8578,
+//! `buildResearchPlanSnapshot` main.ts:8615, D3 screens). The port has the research commands and the read-only query only.
 
 use std::collections::BTreeSet;
 use std::fmt;
@@ -355,10 +359,22 @@ pub fn reorder(state: &mut PlayableState, from: u64, to: u64) -> Result<(), Play
     Ok(())
 }
 
+#[cfg(test)]
+thread_local! {
+    /// Test seam (F2): makes [`run_turn_step`] fail before it changes anything, to exercise the rollback of `advance_turn`.
+    pub(crate) static FORCE_STEP_ERROR: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 /// End-of-turn research of the human seat (web `researchStep` on `player`, `main.ts` ~:39013).
 /// Income is the shared city source (`city_economy_science`, 0 until D6-17); no difficulty bonus, as in the web.
 /// Atomic: on `Err` the state is unchanged. Returns the completions of this turn.
 pub fn run_turn_step(state: &mut PlayableState) -> Result<Vec<ResearchCompletion>, PlayableError> {
+    #[cfg(test)]
+    if FORCE_STEP_ERROR.with(std::cell::Cell::get) {
+        return Err(PlayableError::HumanResearch(HumanResearchError::Cost(
+            "forced by a test".to_owned(),
+        )));
+    }
     let data = research_data()?;
     let difficulty = replace_difficulty_of(&state.params.difficulty)?;
     let gate = empire_gate_for_owner(state, human_owner_id());

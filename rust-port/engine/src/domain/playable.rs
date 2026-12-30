@@ -2975,10 +2975,23 @@ impl PlayableGame {
                 let researched_ai =
                     crate::domain::ai_turn_exec::run_ai_phase_research(&mut self.state);
                 if let Err(error) = crate::domain::player_research::run_turn_step(&mut self.state) {
+                    // R-CLAUDE-D6-BADANIA-GRACZA-20261224 (round 3, F2): a failed human step rolls back the same snapshots
+                    // as an incomplete phase queue (below). The phases before this one (Diplomacy, the Economy tick of the
+                    // hex clearings and the siege tick) have already changed the map, the clearings, the cities and the
+                    // units, so restoring only the queue, war, economy and stores is not enough. The AI research writes
+                    // `stores` (`ai_research_current_by_owner`), so the whole `stores` snapshot is restored here.
                     self.phase_queue = queue_before;
                     self.state.war = war_before;
                     self.state.economy = economy_before;
                     self.state.stores = stores_before_ai;
+                    self.state.koniec_gry = koniec_before;
+                    self.state.gracz_kiedys_mial_miasto = flag_before;
+                    self.state.player_ever_owned_city = ever_owned_before;
+                    self.state.units = units_before;
+                    self.state.cities = cities_before;
+                    self.state.city_prod_by_city = city_prod_before;
+                    self.state.map = map_before;
+                    self.hex_clearing = clearing_before;
                     return Err(error);
                 }
                 self.last_ai_phase = crate::domain::ai_turn_exec::run_ai_phase_after_research(
@@ -5938,6 +5951,41 @@ mod research_turn_tests {
             game.human_research_view().expect("view").target_id,
             current_before
         );
+    }
+
+    #[test]
+    fn failed_human_step_rolls_back_the_whole_turn() {
+        // F2 (round 3): the Economy phase ticks a hex clearing (turns_left) before the AI phase, where the human step
+        // fails. The failed step must restore the whole turn: the same snapshot set as an incomplete phase queue.
+        let (mut game, tech) = scenario_with_funded_target();
+        game.hex_clearing.push((
+            "1,1".to_owned(),
+            HexClearingState {
+                q: 1,
+                r: 1,
+                turns_left: 3,
+                praca_per_turn: 1,
+                owner_id: HUMAN_OWNER_ID,
+            },
+        ));
+        let before = game.state().clone();
+        let clearing_before = game.hex_clearing.clone();
+
+        crate::domain::player_research::FORCE_STEP_ERROR.with(|flag| flag.set(true));
+        let result = game.advance_turn();
+        crate::domain::player_research::FORCE_STEP_ERROR.with(|flag| flag.set(false));
+
+        let error = result.expect_err("forced human step error");
+        assert!(
+            matches!(error, PlayableError::HumanResearch(_)),
+            "{error:?}"
+        );
+        assert_eq!(
+            game.hex_clearing, clearing_before,
+            "clearing timers restored"
+        );
+        assert_eq!(game.state(), &before, "whole state restored");
+        assert!(!human_researched(&game).is_some_and(|set| set.contains(&tech)));
     }
 
     #[test]
