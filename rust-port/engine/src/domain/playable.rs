@@ -74,7 +74,7 @@ mod first_city;
 
 pub const PLAYABLE_STATE_VERSION: u16 = 1;
 const DEFAULT_SEED: u32 = 42;
-const HUMAN_PLAYER_ID: PlayerId = PlayerId::new(1);
+pub(crate) const HUMAN_PLAYER_ID: PlayerId = PlayerId::new(1);
 const CAPITAL_ID: u64 = 1;
 const STARTING_UNIT_ID: u64 = 1;
 

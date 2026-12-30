@@ -68,7 +68,7 @@ use crate::domain::okolica::{
     compute_lost_to_nearer_sibling_by_city, is_land_workable_hex, js_floor_nonneg,
     resolve_worked_tiles, OkolicaYield, ResolveWorkedTilesOpts,
 };
-use crate::domain::playable::{PlayableCity, PlayableState};
+use crate::domain::playable::{PlayableCity, PlayableState, HUMAN_PLAYER_ID};
 use crate::domain::production_units::split_praca;
 use crate::domain::recruitment::manpower::{
     city_manpower_max, civ_manpower_matrix_mults, load_manpower_regen_params, tick_manpower_regen,
@@ -1163,20 +1163,24 @@ fn state_owner_id(owner: PlayerId) -> i64 {
     i64::try_from(owner.get()).expect("PlayerId fits in i64")
 }
 
-/// Web `ownerCivMap.get(owner)` from the session: the seat's civilization, else the start plan, else (human only)
-/// the web fallback `'grecy'`.
+/// Web `ownerCivMap.get(owner)` from the session (main.ts:38247-38252): the seat's civilization, else the start
+/// plan, else (primary human seat only, main.ts:38249-38251) the fallback `'grecy'`.
 fn state_owner_civ(state: &PlayableState, owner: PlayerId) -> Option<String> {
     if let Some(p) = state.players.iter().find(|p| p.id == owner) {
         if !p.civilization.is_empty() {
             return Some(p.civilization.clone());
         }
     }
-    state.start_plan.as_ref().and_then(|plan| {
-        plan.ai_owners
-            .iter()
-            .find(|a| a.owner_id == owner)
-            .map(|a| a.civ_id.clone())
-    })
+    state
+        .start_plan
+        .as_ref()
+        .and_then(|plan| {
+            plan.ai_owners
+                .iter()
+                .find(|a| a.owner_id == owner)
+                .map(|a| a.civ_id.clone())
+        })
+        .or_else(|| (owner == HUMAN_PLAYER_ID).then(|| "grecy".to_owned()))
 }
 
 /// A session city as a freshly founded web `City` (`cities.ts` `foundCity` / `foundCityAt`): the state keeps only
@@ -1369,4 +1373,25 @@ pub fn city_science_by_city(state: &PlayableState, owner: PlayerId) -> BTreeMap<
 #[must_use]
 pub fn city_science_for_owner(state: &PlayableState, owner: PlayerId) -> f64 {
     city_science_by_city(state, owner).values().sum()
+}
+
+#[cfg(test)]
+mod owner_civ_tests {
+    use super::*;
+    use crate::domain::playable::{PlayableGame, StartGameParams};
+
+    #[test]
+    fn primary_human_without_a_civilization_falls_back_like_the_web() {
+        let game = PlayableGame::new(StartGameParams::default()).expect("new game");
+        let mut state = game.state().clone();
+        for player in &mut state.players {
+            player.civilization.clear();
+        }
+        state.start_plan = None;
+        assert_eq!(
+            state_owner_civ(&state, HUMAN_PLAYER_ID).as_deref(),
+            Some("grecy")
+        );
+        assert_eq!(state_owner_civ(&state, PlayerId::new(2)), None);
+    }
 }
