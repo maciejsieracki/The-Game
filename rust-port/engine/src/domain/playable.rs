@@ -21,6 +21,7 @@ use super::brake_war_effects::{
 use super::building_costs::p6_7b::{
     credit_owner_resource_stock, load_throughput, StockCity, StockRecord,
 };
+use super::economy_city_terrain::js_number_from_str;
 use super::improvement_build::{
     compute_improvement_build_impact, create_improvement_build_api,
     get_improvement_forest_block_hint, get_improvement_meta, hex_key, is_improvement_tech_unlocked,
@@ -266,11 +267,42 @@ where
             value
         }
         serde_json::Value::String(text) if text.is_empty() => return Ok(0),
-        serde_json::Value::String(text) => js_number_from_text(&text),
+        serde_json::Value::String(text) => js_number_from_str(&text),
         // Arrays and objects are truthy; their JS `Number()` is not modelled (the wizard never sends them).
         serde_json::Value::Array(_) | serde_json::Value::Object(_) => f64::NAN,
     };
     Ok(clamp_city_states(number))
+}
+
+/// Web `params.civTypesCount || default` (main.ts:44429): a falsy value is missing and gives 0, resolved in
+/// `normalized`. A truthy value reaches the generator and the cluster plan without a clamp. Both read it as
+/// JS `Number(value)`; a count above `u16::MAX` is saturated (both consumers cap it far below that).
+/// With a value below 1 or `NaN` the web cluster plan throws and the game does not start: an error here.
+/// Fractions, arrays and objects are not modelled (the wizard never sends them): an error as well.
+fn civ_types_count_or_zero<'de, D>(deserializer: D) -> Result<u16, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let value = serde_json::Value::deserialize(deserializer)?;
+    let number = match &value {
+        serde_json::Value::Null | serde_json::Value::Bool(false) => return Ok(0),
+        serde_json::Value::Bool(true) => 1.0,
+        serde_json::Value::Number(number) => match number.as_f64().unwrap_or(f64::NAN) {
+            // Matches -0 too (falsy in JS).
+            0.0 => return Ok(0),
+            other => other,
+        },
+        serde_json::Value::String(text) if text.is_empty() => return Ok(0),
+        serde_json::Value::String(text) => js_number_from_str(text),
+        serde_json::Value::Array(_) | serde_json::Value::Object(_) => f64::NAN,
+    };
+    let capped = number.min(f64::from(u16::MAX));
+    if number.is_nan() || number < 1.0 || capped.fract() != 0.0 {
+        return Err(<D::Error as serde::de::Error>::custom(format!(
+            "civTypesCount must be a positive whole number, got {value}"
+        )));
+    }
+    Ok(capped as u16)
 }
 
 /// Web `parseInt(String(rivals), 10)` (main.ts:44440), read when `cityStatesCount` is falsy. A result of 0 or NaN
@@ -297,15 +329,6 @@ where
 fn clamp_city_states(raw: f64) -> u16 {
     let clamped = super::mapgen::params::clamp_miasta_panstwa_count(raw, false);
     u16::try_from(clamped).unwrap_or(u16::MAX)
-}
-
-/// JS `Number(text)`: surrounding whitespace is ignored, empty text is 0, other non-numeric text is NaN.
-fn js_number_from_text(text: &str) -> f64 {
-    let trimmed = text.trim();
-    if trimmed.is_empty() {
-        return 0.0;
-    }
-    trimmed.parse::<f64>().unwrap_or(f64::NAN)
 }
 
 /// JS `parseInt(text, 10)`: leading whitespace, an optional sign and decimal digits. No digits give NaN.
@@ -381,6 +404,9 @@ pub struct StartGameParams {
     pub render_quality: String,
     pub map_detail_quality_label: String,
     pub map_detail_quality: String,
+    /// Web `civTypesCount`, read by [`civ_types_count_or_zero`]: 0 means falsy (missing), so `normalized`
+    /// takes the default of the map size.
+    #[serde(default, deserialize_with = "civ_types_count_or_zero")]
     pub civ_types_count: u16,
     /// Web `cityStatesCount`, read by [`city_states_count_or_zero`]: the clamped count; 0 means falsy (missing),
     /// so `normalized` falls back to `rivals`.
@@ -475,6 +501,7 @@ impl Default for StartGameParams {
 impl StartGameParams {
     fn normalized(self) -> Self {
         let city_states_count = self.resolved_city_states_count();
+        let civ_types_count = self.resolved_civ_types_count();
         let advanced = self.normalized_advanced();
         Self {
             seed: if self.seed == 0 {
@@ -486,8 +513,28 @@ impl StartGameParams {
             // `rivals` was already read with web rules by its deserializer; this only copies the resolved count.
             rivals: city_states_count,
             city_states_count,
+            civ_types_count,
             advanced,
             ..self
+        }
+    }
+
+    /// Web `_menuMapSize = params.mapSize || 'Standardowy'` (main.ts:44428).
+    fn map_size_or_default(&self) -> &str {
+        if self.map_size.is_empty() {
+            "Standardowy"
+        } else {
+            self.map_size.as_str()
+        }
+    }
+
+    /// Web `_menuCivTypesCount` (main.ts:44429): `civTypesCount || defaultCivTypesFromMapLabel(mapSize)`; the
+    /// web passes no epoch here, so the default is the one of the Stone Age for every start epoch.
+    fn resolved_civ_types_count(&self) -> u16 {
+        if self.civ_types_count != 0 {
+            self.civ_types_count
+        } else {
+            default_civ_types_count(self.map_size_or_default(), "kamien")
         }
     }
 
@@ -515,17 +562,12 @@ impl StartGameParams {
         if self.advanced.city_state_difficulty_override.as_deref() == Some("off") {
             return 0;
         }
-        let map_size = if self.map_size.is_empty() {
-            "Standardowy"
-        } else {
-            self.map_size.as_str()
-        };
         let raw = if self.city_states_count != 0 {
             self.city_states_count
         } else if self.rivals != 0 {
             self.rivals
         } else {
-            default_city_states_count(map_size)
+            default_city_states_count(self.map_size_or_default())
         };
         clamp_city_states(f64::from(raw))
     }
@@ -549,11 +591,6 @@ impl StartGameParams {
         if self.world_type_id.trim().is_empty() {
             return Err(PlayableError::InvalidStartParams(
                 "typSwiata must not be empty".to_owned(),
-            ));
-        }
-        if self.civ_types_count == 0 {
-            return Err(PlayableError::InvalidStartParams(
-                "civTypesCount must be greater than zero".to_owned(),
             ));
         }
         if self.land_fraction_percent > 100 {
