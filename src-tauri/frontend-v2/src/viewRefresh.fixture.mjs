@@ -26,9 +26,10 @@ const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
  * Zwraca pomocniki; `cleanup()` usuwa katalog bundla.
  */
 // Windows of the earlier boots of this test process. Their modules stay loaded (the ESM cache keeps every bundle), so their
-// DOM stays reachable. The start screen and the wizard carry a hero image as a data URL (about 2.7 MB of base64); parse5 builds
-// an attribute value one code point at a time, so each such image held in a kept window costs about 80 MB of heap. The
-// earlier windows are not used again after the next boot (`window`/`document` are replaced), so only their image sources go.
+// DOM stays reachable. The start screen and the wizard carry a hero image as a data URL (about 2.7–2.9 MB of base64:
+// hero-intro.png 2.72 MB, hero-menu.png 2.90 MB); parse5 builds an attribute value one code point at a time, so each such
+// image held in a kept window keeps a large rope of heap nodes. The earlier windows are not used again after the next boot
+// (`window`/`document` are replaced), so only their image sources go.
 // A test that reads the `src` of an image in an earlier window after the next boot gets an empty value; no current test does.
 const earlierWindows = [];
 function releaseEarlierImages() {
