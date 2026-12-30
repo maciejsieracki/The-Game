@@ -1263,9 +1263,17 @@ fn a_storm_closes_the_choice_city_or_unit() {
         w.world.publish_key_guards(&mut guards);
         for (key, code) in [("1", "Digit1"), ("2", "Digit2"), ("Escape", "Escape")] {
             let sent = json!({ "kind": "keyDown", "key": key, "code": code, "repeat": false });
-            let key = MapKey::from_payload(WINDOW_LABEL, &sent).expect("a key for main");
-            let to_main = |_: &str, key| Err(format!("{key:?} went to {UI_WINDOW_LABEL}"));
-            key.route(&guards, to_main).expect("kept");
+            let map_key = MapKey::from_payload(WINDOW_LABEL, &sent).expect("a key for main");
+            let mut told = None;
+            let to_main = |_: &str, key| {
+                told = Some(serde_json::to_value(key)?);
+                Ok::<_, serde_json::Error>(())
+            };
+            map_key.route(&guards, to_main).expect("routed");
+            // Escape alone leaves the window, for an overlay of `main`
+            // (`escapeOverlayStack.ts:59-66`).
+            let want = (key == "Escape").then(|| overlay_escape(false));
+            assert_eq!(told, want, "{key}");
             w.input(sent);
         }
         for key in ["v", "h", "p"] {
@@ -3130,10 +3138,11 @@ fn escape_of_the_city_panel_over_a_storm_does_not_change_the_minimap() {
                     w.input_from(UI_WINDOW_LABEL, json!({ "kind": "restoreFocus" }));
                     assert!(!w.rig.city_panel_open());
                 }
-                // Without the panel it stays in the window; one that found the
-                // panel closed after all comes back from `main`.
+                // Without the panel it goes on for the other overlays only
+                // (`escapeOverlayStack.ts:59-66`); one that found the panel
+                // closed after all comes back from `main`.
                 25 | 55 => {
-                    assert_eq!(w.key_on_map(&escape), None);
+                    assert_eq!(w.key_on_map(&escape), Some(overlay_escape(false)));
                     let back = json!({ "kind": "keyDown", "key": "Escape" });
                     w.input_from(UI_WINDOW_LABEL, back);
                 }
@@ -3162,6 +3171,85 @@ fn escape_of_the_city_panel_over_a_storm_does_not_change_the_minimap() {
     assert_ne!(alone.1[9], alone.1[30], "no drag");
     assert!(alone.0 == with_panel.0, "another minimap after Escape");
     assert!(alone.1 == with_panel.1, "another camera after Escape");
+}
+
+/// What `main` gets for Escape of the 3D window over a battle without the city
+/// panel.
+fn overlay_escape(repeat: bool) -> Value {
+    json!({ "key": "Escape", "code": "Escape", "repeat": repeat, "overlayOnly": true })
+}
+
+/// Escape over a storm without the city panel
+/// (R-CLAUDE-R3D-D2-BITWA-ESC-NAKLADKI-20261230): `main` gets it for its
+/// overlays only, also held, and the battle, its minimap and camera and the
+/// selection do not notice. After the battle it goes as on the map again.
+#[test]
+fn escape_over_a_storm_is_only_for_the_overlays_of_main() {
+    let escape = |repeat: bool| json!({ "kind": "keyDown", "key": "Escape", "code": "Escape", "repeat": repeat });
+    let play = |pressed: bool| {
+        let mut w = Window::new(catapult());
+        w.ui(START);
+        w.frame(16.7);
+        let battle = w.board()["battle"].clone();
+        let mut cameras = Vec::new();
+        for i in 0..40 {
+            let page = match i {
+                10 => Some(json!({ "do": "grab" })),
+                11..=20 => Some(json!({ "do": "drag", "dx": 0.1, "dy": f64::from(i) * -0.01 })),
+                30 => Some(json!({ "do": "pause" })),
+                _ => None,
+            };
+            if let Some(input) = page {
+                w.page(&battle, &input).expect("accepted");
+            }
+            // During the fight, in the drag and in the pause.
+            if pressed && matches!(i, 5 | 15 | 35) {
+                for repeat in [false, true] {
+                    assert_eq!(w.key_on_map(&escape(repeat)), Some(overlay_escape(repeat)));
+                }
+                assert_eq!(
+                    w.key_on_map(&json!({ "kind": "keyUp", "key": "Escape" })),
+                    None
+                );
+            }
+            w.frame(16.7);
+            cameras.push(w.active_camera());
+        }
+        assert_eq!(w.errors, Vec::<String>::new());
+        let selected = w
+            .engine
+            .lock()
+            .expect("lock")
+            .adapter()
+            .state()
+            .selected_unit_id;
+        assert_eq!(selected, Some(ANCHOR), "Escape reached the map");
+        let tempo = w.board()["tempo"].clone();
+        assert_eq!(
+            (&tempo["paused"], &tempo["speedIdx"]),
+            (&json!(true), &json!(0))
+        );
+        (w, cameras)
+    };
+    let ((alone, without), (mut pressed, with)) = (play(false), play(true));
+    assert_ne!(without[9], without[25], "no drag");
+    assert!(
+        alone.boards == pressed.boards,
+        "another minimap after Escape"
+    );
+    assert!(without == with, "another camera after Escape");
+
+    // Unpause, so that the storm can end.
+    let battle = pressed.board()["battle"].clone();
+    pressed
+        .page(&battle, &json!({ "do": "pause" }))
+        .expect("accepted");
+    pressed.play_to_the_end();
+    pressed.frame(16.0);
+    pressed.close_screen();
+    pressed.play_out();
+    let on_the_map = json!({ "key": "Escape", "code": "Escape", "repeat": false });
+    assert_eq!(pressed.key_on_map(&escape(false)), Some(on_the_map));
 }
 
 /// The page of the panels has inputs of its own now, but the interface state
