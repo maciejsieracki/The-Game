@@ -2,13 +2,13 @@
  * jednostki-p2-inka.ts — PACZKA 2/8: INKOWIE, proceduralne modele piechoty
  * (seria render-jednostki; wzorzec: hastati-falangita.ts KOREKTA v2)
  * ---------------------------------------------------------------------------
- * ZAWARTOSC PLIKU (stan 2026-08-06) — CZTERY buildery, wszystkie UZYWANE
+ * ZAWARTOSC PLIKU (stan 2026-12-30) — DWA buildery, oba UZYWANE
  * (wywolania po NAZWIE FUNKCJI, import w units.ts; celowo bez numerow linii —
  * poprzedni naglowek podawal „units.ts:6266" itp. i dawno sie rozjechal):
  *   buildMaceWarrior(ownerColor)     'wojownik z maczuga' / 'chaska'
  *   buildInkaJavelineer(ownerColor)  'oszczepnik' + 'estolica'
- *   buildAxeWarriorInka(ownerColor)  'wojownik z toporem'
- *   buildInkaSlinger(ownerColor)     'procarz' + 'huaracoc'
+ * „Wojownik z toporem” i „Procarz (Huaracoc)” maja modele w braz-g8-inka.ts
+ * (R-WEB-GRAFIKA-BRAZ G8); ich stare buildery usunieto.
  *
  * USUNIETE 2026-08-06 (R-BRAZ-SUPER-DISPATCH-Q1=A, sprzatanie po recenzji):
  * buildSuperInca wraz z geometriami uzywanymi wylacznie przez niego. Po
@@ -58,7 +58,6 @@ function makeMats(): { mats: THREE.Material[]; mat: MatFactory } {
 const IK_SKIN      = 0xe0ac69;   // skora (Estolica, Huaracoc — jak stare)
 const IK_SKIN_DARK = 0xc89058;   // skora ogorzala (Chaska, topornik, SUPER — jak stare)
 const IK_OCHRE     = 0xc8932e;   // ochra unku
-const IK_BURGUNDY  = 0x7e2a30;   // burgund unku topornika
 const IK_RED       = 0xc0392b;   // czerwien tekstylna
 const IK_RED_BAND  = 0xc03530;   // czerwona opaska llautu (jak stare)
 const IK_TEAL      = 0x2a9d8f;   // turkus andyjski (akcent)
@@ -67,7 +66,6 @@ const IK_WOOD      = 0x7a5c3a;   // drewno
 const IK_LEATHER   = 0x6b4a28;   // skora rzemienie/sandaly
 const IK_STONE     = 0x8a8680;   // kamien glowicy maczugi
 const IK_BRONZE    = 0xcf9234;   // braz
-const IK_BRONZE_LT = 0xd0a050;   // jasny braz (krawedz topora)
 const IK_FEATHER   = 0xf4f0e6;   // biale pioro
 const IK_EYE       = 0x1a1008;   // oczy
 
@@ -111,29 +109,16 @@ let gIKFeather: THREE.BoxGeometry | null = null;   // pioro standardowe
 let gIKPlume:   THREE.BoxGeometry | null = null;   // pioropusz plaski
 let gIKDiamond: THREE.BoxGeometry | null = null;   // romb tkacki (rot z 45 st.)
 let gIKCheckSq: THREE.BoxGeometry | null = null;   // kratka tokapu
-let gIKEarSpool:THREE.BoxGeometry | null = null;   // zloty kolczyk-krazek
 // bronie i tarcze
 let gIKMaceHaft:THREE.BoxGeometry | null = null;
 let gIKMaceRay: THREE.BoxGeometry | null = null;   // ramie gwiazdy (x3 skrzyzowane)
-let gIKAxeHaft: THREE.BoxGeometry | null = null;   // DLUGIE stylisko
-let gIKAxeSock: THREE.BoxGeometry | null = null;   // osada glowicy
-let gIKAxeBlade:THREE.BoxGeometry | null = null;
-let gIKAxeEdge: THREE.BoxGeometry | null = null;
 let gIKAtlBoard:THREE.BoxGeometry | null = null;   // deska estoliki
 let gIKAtlHook: THREE.BoxGeometry | null = null;
 let gIKDart:    THREE.BoxGeometry | null = null;
 let gIKDartTip: THREE.ConeGeometry | null = null;
 let gIKFletch:  THREE.BoxGeometry | null = null;
-let gIKCord:    THREE.BoxGeometry | null = null;   // sznur procy
-let gIKPouch:   THREE.BoxGeometry | null = null;   // kieszen procy / sakwa
-let gIKPellet:  THREE.BoxGeometry | null = null;   // pocisk
 let gIKSmallSh: THREE.BoxGeometry | null = null;   // mala kwadratowa tarcza
 let gIKShBoss:  THREE.BoxGeometry | null = null;
-// chullo topornika
-let gIKChullo:  THREE.BoxGeometry | null = null;
-let gIKChStripe:THREE.BoxGeometry | null = null;
-let gIKChFlap:  THREE.BoxGeometry | null = null;
-let gIKChKnob:  THREE.BoxGeometry | null = null;
 
 function getGIKTorso():   THREE.BoxGeometry { return (gIKTorso   ||= new THREE.BoxGeometry(IK_TORSO_W, IK_TORSO_H, IK_TORSO_D)); }
 function getGIKNeck():    THREE.BoxGeometry { return (gIKNeck    ||= new THREE.BoxGeometry(0.042 * HEX_R, IK_NECK_H * 1.6, 0.042 * HEX_R)); }
@@ -154,27 +139,15 @@ function getGIKFeather(): THREE.BoxGeometry { return (gIKFeather ||= new THREE.B
 function getGIKPlume():   THREE.BoxGeometry { return (gIKPlume   ||= new THREE.BoxGeometry(0.014 * HEX_R, 0.080 * HEX_R, 0.024 * HEX_R)); }
 function getGIKDiamond(): THREE.BoxGeometry { return (gIKDiamond ||= new THREE.BoxGeometry(0.032 * HEX_R, 0.032 * HEX_R, 0.010 * HEX_R)); }
 function getGIKCheckSq(): THREE.BoxGeometry { return (gIKCheckSq ||= new THREE.BoxGeometry(0.036 * HEX_R, 0.046 * HEX_R, 0.011 * HEX_R)); }
-function getGIKEarSpool():THREE.BoxGeometry { return (gIKEarSpool||= new THREE.BoxGeometry(0.012 * HEX_R, 0.026 * HEX_R, 0.026 * HEX_R)); }
 function getGIKMaceHaft():THREE.BoxGeometry { return (gIKMaceHaft||= new THREE.BoxGeometry(0.026 * HEX_R, 0.300 * HEX_R, 0.026 * HEX_R)); }
 function getGIKMaceRay(): THREE.BoxGeometry { return (gIKMaceRay ||= new THREE.BoxGeometry(0.098 * HEX_R, 0.019 * HEX_R, 0.019 * HEX_R)); }
-function getGIKAxeHaft(): THREE.BoxGeometry { return (gIKAxeHaft ||= new THREE.BoxGeometry(0.022 * HEX_R, 0.440 * HEX_R, 0.022 * HEX_R)); }
-function getGIKAxeSock(): THREE.BoxGeometry { return (gIKAxeSock ||= new THREE.BoxGeometry(0.030 * HEX_R, 0.052 * HEX_R, 0.034 * HEX_R)); }
-function getGIKAxeBlade():THREE.BoxGeometry { return (gIKAxeBlade||= new THREE.BoxGeometry(0.016 * HEX_R, 0.058 * HEX_R, 0.110 * HEX_R)); }
-function getGIKAxeEdge(): THREE.BoxGeometry { return (gIKAxeEdge ||= new THREE.BoxGeometry(0.012 * HEX_R, 0.048 * HEX_R, 0.030 * HEX_R)); }
 function getGIKAtlBoard():THREE.BoxGeometry { return (gIKAtlBoard||= new THREE.BoxGeometry(0.018 * HEX_R, 0.220 * HEX_R, 0.042 * HEX_R)); }
 function getGIKAtlHook(): THREE.BoxGeometry { return (gIKAtlHook ||= new THREE.BoxGeometry(0.012 * HEX_R, 0.022 * HEX_R, 0.020 * HEX_R)); }
 function getGIKDart():    THREE.BoxGeometry { return (gIKDart    ||= new THREE.BoxGeometry(0.011 * HEX_R, 0.300 * HEX_R, 0.011 * HEX_R)); }
 function getGIKDartTip(): THREE.ConeGeometry{ return (gIKDartTip ||= new THREE.ConeGeometry(0.012 * HEX_R, 0.036 * HEX_R, 4)); }
 function getGIKFletch():  THREE.BoxGeometry { return (gIKFletch  ||= new THREE.BoxGeometry(0.018 * HEX_R, 0.030 * HEX_R, 0.006 * HEX_R)); }
-function getGIKCord():    THREE.BoxGeometry { return (gIKCord    ||= new THREE.BoxGeometry(0.009 * HEX_R, 0.175 * HEX_R, 0.009 * HEX_R)); }
-function getGIKPouch():   THREE.BoxGeometry { return (gIKPouch   ||= new THREE.BoxGeometry(0.042 * HEX_R, 0.026 * HEX_R, 0.030 * HEX_R)); }
-function getGIKPellet():  THREE.BoxGeometry { return (gIKPellet  ||= new THREE.BoxGeometry(0.026 * HEX_R, 0.026 * HEX_R, 0.026 * HEX_R)); }
 function getGIKSmallSh(): THREE.BoxGeometry { return (gIKSmallSh ||= new THREE.BoxGeometry(0.085 * HEX_R, 0.105 * HEX_R, 0.014 * HEX_R)); }
 function getGIKShBoss():  THREE.BoxGeometry { return (gIKShBoss  ||= new THREE.BoxGeometry(0.030 * HEX_R, 0.030 * HEX_R, 0.012 * HEX_R)); }
-function getGIKChullo():  THREE.BoxGeometry { return (gIKChullo  ||= new THREE.BoxGeometry(0.148 * HEX_R, 0.055 * HEX_R, 0.148 * HEX_R)); }
-function getGIKChStripe():THREE.BoxGeometry { return (gIKChStripe||= new THREE.BoxGeometry(0.142 * HEX_R, 0.014 * HEX_R, 0.142 * HEX_R)); }
-function getGIKChFlap():  THREE.BoxGeometry { return (gIKChFlap  ||= new THREE.BoxGeometry(0.024 * HEX_R, 0.062 * HEX_R, 0.046 * HEX_R)); }
-function getGIKChKnob():  THREE.BoxGeometry { return (gIKChKnob  ||= new THREE.BoxGeometry(0.020 * HEX_R, 0.026 * HEX_R, 0.020 * HEX_R)); }
 
 // ── kinematyka lancuchowa (identyczna z hastati-falangita.ts) ───────────────
 function ikDirDown(theta: number): THREE.Vector3 {
@@ -276,15 +249,6 @@ function ikHeadband(group: THREE.Group, mBand: THREE.MeshStandardMaterial): numb
   band.position.set(0, y, 0);
   group.add(band);
   return y;
-}
-
-/** Zlote kolczyki-krazki (orejones) po obu stronach glowy. */
-function ikEarSpools(group: THREE.Group, mGold: THREE.MeshStandardMaterial): void {
-  for (const sx of [-1, 1]) {
-    const e = new THREE.Mesh(getGIKEarSpool(), mGold);
-    e.position.set(sx * (IK_HEAD_S * 0.5 + 0.007 * HEX_R), IK_HEAD_CTR - 0.012 * HEX_R, 0.006 * HEX_R);
-    group.add(e);
-  }
 }
 
 /**
@@ -487,199 +451,4 @@ export function buildInkaJavelineer(ownerColor_: number): THREE.Group {
 /** Biale pioro lotki — maly helper, zeby nie dublowac materialu. */
 function mFeatherOf(mat: MatFactory): THREE.MeshStandardMaterial {
   return mat(IK_FEATHER, 0.03, 0.92);
-}
-
-// ---------------------------------------------------------------------------
-// 3. WOJOWNIK Z TOPOREM (Inkowie, Braz) — POZA ATAKU
-// Burgundowe unku z ochrowym pasem i rombami, czapka CHULLO z nausznikami
-// (ochra + turkusowy pasek) + pioro KOLORU GRACZA, TOPOR BRAZOWY NA DLUGIM
-// STYLISKU w PRAWEJ (-X) dloni w zamachu ciecia (ostrze ku wrogowi w dol),
-// mala kwadratowa tarcza (pole = KOLOR GRACZA) na LEWYM (+X) przedramieniu.
-// ---------------------------------------------------------------------------
-export function buildAxeWarriorInka(ownerColor_: number): THREE.Group {
-  const group = new THREE.Group();
-  const { mats, mat } = makeMats();
-
-  const mBurg  = mat(IK_BURGUNDY, 0.05, 0.82);
-  const mOchre = mat(IK_OCHRE,    0.06, 0.80);
-  const mTeal  = mat(IK_TEAL,     0.06, 0.78);
-  const mBronz = mat(IK_BRONZE,   0.48, 0.40);
-  const mBronL = mat(IK_BRONZE_LT,0.54, 0.32);
-  const mWood  = mat(IK_WOOD,     0.05, 0.85);
-  const mOwner = mat(ownerColor_, 0.12, 0.68);
-  const mLeath = mat(IK_LEATHER,  0.06, 0.82);
-
-  const HIP_Y = IK_HIP_Y - 0.012 * HEX_R;
-
-  const mSkin = ikCore(group, mat, mBurg, IK_SKIN_DARK);
-  ikSkirtSet(group, mBurg, mOchre, mLeath);
-  // ochrowy pas poziomy na klatce + 3 burgundowe romby na pasie
-  const band = new THREE.Mesh(getGIKBelt(), mOchre);   // reuzycie klocka pasa
-  band.scale.set(0.98, 1.30, 0.96);
-  band.position.set(0, IK_TORSO_CTR + 0.036 * HEX_R, 0);
-  group.add(band);
-  for (const dx of [-0.048, 0.0, 0.048]) {
-    const d = new THREE.Mesh(getGIKDiamond(), mBurg);
-    d.rotation.z = Math.PI / 4;
-    d.scale.set(0.78, 0.78, 1.0);
-    d.position.set(dx * HEX_R, IK_TORSO_CTR + 0.036 * HEX_R, IK_TORSO_D * 0.5 + 0.008 * HEX_R);
-    group.add(d);
-  }
-
-  // nogi: wykrok rabiacego
-  ikBuildLeg(group,  IK_HIP_X,  0.60,  0.35, mBurg, mSkin, mLeath, HIP_Y);
-  ikBuildLeg(group, -IK_HIP_X, -0.55, -0.20, mBurg, mSkin, mLeath, HIP_Y);
-
-  // NAKRYCIE GLOWY: CHULLO (ochra, turkusowy pasek, nauszniki, guzik)
-  const cap = new THREE.Mesh(getGIKChullo(), mOchre);
-  cap.position.set(0, IK_HEAD_TOP - 0.004 * HEX_R, 0);
-  group.add(cap);
-  const stripe = new THREE.Mesh(getGIKChStripe(), mTeal);
-  stripe.position.set(0, IK_HEAD_TOP - 0.026 * HEX_R, 0);
-  group.add(stripe);
-  for (const sx of [-1, 1]) {
-    const flap = new THREE.Mesh(getGIKChFlap(), mOchre);
-    flap.position.set(sx * (IK_HEAD_S * 0.5 + 0.006 * HEX_R), IK_HEAD_CTR - 0.024 * HEX_R, 0.004 * HEX_R);
-    group.add(flap);
-  }
-  const knob = new THREE.Mesh(getGIKChKnob(), mTeal);
-  knob.position.set(0, IK_HEAD_TOP + 0.032 * HEX_R, 0);
-  group.add(knob);
-  // pioro KOLORU GRACZA za chullo
-  const f = new THREE.Mesh(getGIKFeather(), mOwner);
-  f.rotation.z = 0.18;
-  f.position.set(0.016 * HEX_R, IK_HEAD_TOP + 0.082 * HEX_R, -0.012 * HEX_R);
-  group.add(f);
-
-  // PRAWE (-X) RAMIE + TOPOR NA DLUGIM STYLISKU: zamach, ostrze w przod-dol
-  const thF = 2.62;
-  const armR = ikBuildArm(group, -IK_SHLD_X, -2.40, thF, mBurg, mSkin, mSkin);
-  const fist = armR.wrist.clone().addScaledVector(armR.axis, 0.014 * HEX_R);
-  const wg = new THREE.Group();
-  wg.position.copy(fist);
-  wg.rotation.x = Math.PI - thF;
-  const haft = new THREE.Mesh(getGIKAxeHaft(), mWood);
-  haft.position.set(0, 0.140 * HEX_R, 0);
-  wg.add(haft);
-  const sock = new THREE.Mesh(getGIKAxeSock(), mBronz);
-  sock.position.set(0, 0.300 * HEX_R, 0);
-  wg.add(sock);
-  const blade = new THREE.Mesh(getGIKAxeBlade(), mBronz);
-  blade.position.set(0, 0.300 * HEX_R, 0.064 * HEX_R);
-  wg.add(blade);
-  const edge = new THREE.Mesh(getGIKAxeEdge(), mBronL);
-  edge.position.set(0, 0.300 * HEX_R, 0.126 * HEX_R);
-  wg.add(edge);
-  group.add(wg);
-
-  // LEWE (+X) RAMIE + MALA TARCZA (pole = KOLOR GRACZA)
-  const armL = ikBuildArm(group, IK_SHLD_X, 0.50, 1.10, mBurg, mSkin, null);
-  const sh = new THREE.Group();
-  sh.position.set(armL.wrist.x - 0.012 * HEX_R, armL.wrist.y + 0.026 * HEX_R, armL.wrist.z + 0.034 * HEX_R);
-  sh.rotation.y = -0.18;
-  const face = new THREE.Mesh(getGIKSmallSh(), mOwner);
-  sh.add(face);
-  const boss = new THREE.Mesh(getGIKShBoss(), mBronL);
-  boss.position.set(0, 0, 0.010 * HEX_R);
-  sh.add(boss);
-  group.add(sh);
-
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = [];
-  return group;
-}
-
-// ---------------------------------------------------------------------------
-// 4. PROCARZ HUARACOC (Inkowie, Braz) — POZA ATAKU
-// Huaraca w ZAMACHU NAD GLOWA: prawa reka wyprostowana w gore, dwa sznury
-// poziomo od piesci do kieszeni z kamieniem (wir nad glowa); lewa reka
-// WSKAZUJE cel. Ochrowe unku, 2 romby, zloty kolnierz i kolczyki-krazki,
-// czerwone llautu + biale piorko, sakwa na biodrze (klapka = KOLOR GRACZA),
-// pas dolny = KOLOR GRACZA. Szeroki zakrok (napiecie przed wyrzutem).
-// ---------------------------------------------------------------------------
-export function buildInkaSlinger(ownerColor_: number): THREE.Group {
-  const group = new THREE.Group();
-  const { mats, mat } = makeMats();
-
-  const mOchre = mat(IK_OCHRE,    0.05, 0.86);
-  const mRed   = mat(IK_RED,      0.06, 0.78);
-  const mTeal  = mat(IK_TEAL,     0.06, 0.78);
-  const mStone = mat(0x8a857c,    0.05, 0.95);
-  const mOwner = mat(ownerColor_, 0.08, 0.70);
-  const mGold  = mat(IK_GOLD,     0.45, 0.40);
-  const mBand  = mat(IK_RED_BAND, 0.05, 0.75);
-  const mLeath = mat(IK_LEATHER,  0.05, 0.85);
-  const mStrap = mat(0x7a5034,    0.05, 0.85);
-  const mFeath = mat(IK_FEATHER,  0.03, 0.92);
-
-  const HIP_Y = IK_HIP_Y - 0.008 * HEX_R;
-
-  const mSkin = ikCore(group, mat, mOchre, IK_SKIN);
-  ikSkirtSet(group, mOchre, mOwner, mLeath);     // pas dolny = KOLOR GRACZA (jak stary)
-  const col = new THREE.Mesh(getGIKCollar(), mGold);
-  col.position.set(0, IK_TORSO_TOP - 0.010 * HEX_R, 0);
-  group.add(col);
-  let di = 0;
-  for (const dx of [-0.032, 0.032]) {
-    const d = new THREE.Mesh(getGIKDiamond(), (di++ === 0) ? mRed : mTeal);
-    d.rotation.z = Math.PI / 4;
-    d.position.set(dx * HEX_R, IK_TORSO_CTR + 0.008 * HEX_R, IK_TORSO_D * 0.5 + 0.006 * HEX_R);
-    group.add(d);
-  }
-
-  // nogi: szeroki zakrok procarza (ciezar na tylnej PRAWEJ)
-  ikBuildLeg(group,  IK_HIP_X,  0.35,  0.20, mOchre, mSkin, mLeath, HIP_Y);
-  ikBuildLeg(group, -IK_HIP_X, -0.60, -0.28, mOchre, mSkin, mLeath, HIP_Y);
-
-  // NAKRYCIE GLOWY: czerwone llautu + biale piorko z tylu + zlote kolczyki
-  ikHeadband(group, mBand);
-  const f = new THREE.Mesh(getGIKFeather(), mFeath);
-  f.scale.set(0.8, 0.72, 1.0);
-  f.rotation.x = -0.35;
-  f.position.set(0, IK_HEAD_TOP + 0.036 * HEX_R, -0.052 * HEX_R);
-  group.add(f);
-  ikEarSpools(group, mGold);
-
-  // PRAWE (-X) RAMIE WYPROSTOWANE W GORE + HUARACA W WIRZE POZIOMYM
-  const armR = ikBuildArm(group, -IK_SHLD_X, -2.85, 3.05, mOchre, mSkin, mSkin);
-  const fist = armR.wrist.clone().addScaledVector(armR.axis, 0.014 * HEX_R);
-  const W = new THREE.Vector3(0.92, 0, -0.39).normalize();    // kierunek wiru (w lewo-bok, widoczny)
-  const YUP = new THREE.Vector3(0, 1, 0);
-  const pouchP = fist.clone().addScaledVector(W, 0.175 * HEX_R);
-  for (const dy of [-0.006, 0.006]) {
-    const cord = new THREE.Mesh(getGIKCord(), mStrap);
-    cord.quaternion.setFromUnitVectors(YUP, W);
-    cord.position.copy(fist.clone().addScaledVector(W, 0.0875 * HEX_R));
-    cord.position.y += dy * HEX_R;
-    group.add(cord);
-  }
-  const pouch = new THREE.Mesh(getGIKPouch(), mLeath);
-  pouch.quaternion.setFromUnitVectors(YUP, W);
-  pouch.position.copy(pouchP);
-  group.add(pouch);
-  const pellet = new THREE.Mesh(getGIKPellet(), mStone);
-  pellet.position.copy(pouchP.clone().addScaledVector(W, 0.014 * HEX_R));
-  group.add(pellet);
-
-  // LEWE (+X) RAMIE WSKAZUJE CEL (wyprostowane w przod)
-  ikBuildArm(group, IK_SHLD_X, 1.55, 1.55, mOchre, mSkin, mSkin);
-
-  // sakwa z pociskami na LEWYM biodrze (klapka = KOLOR GRACZA)
-  const hip = new THREE.Mesh(getGIKPouch(), mLeath);
-  hip.scale.set(1.15, 1.5, 1.2);
-  hip.position.set(IK_TORSO_W * 0.5 + 0.016 * HEX_R, IK_TORSO_BOT - 0.020 * HEX_R, 0.020 * HEX_R);
-  group.add(hip);
-  const flap = new THREE.Mesh(getGIKShBoss(), mOwner);
-  flap.scale.set(1.2, 0.9, 0.8);
-  hipFlapPlace(flap, group);
-
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = [];
-  return group;
-}
-
-/** Klapka sakwy na biodrze (KOLOR GRACZA) — pozycja wspolna. */
-function hipFlapPlace(flap: THREE.Mesh, group: THREE.Group): void {
-  flap.position.set(IK_TORSO_W * 0.5 + 0.016 * HEX_R, IK_TORSO_BOT + 0.004 * HEX_R, 0.028 * HEX_R);
-  group.add(flap);
 }

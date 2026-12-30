@@ -2,7 +2,6 @@
  * jednostki-p57-wlocznie-machiny.ts — PACZKA 5+7/8: WLOCZNICY PER-CIV (2) + MACHINY (2)
  * ---------------------------------------------------------------------------
  * Zamienniki 1:1 dla starych tokenow z gra-robocza/srcKopiaMaster/render/units.ts:
- *   buildImpi(ownerColor)             -> units.ts:1835 (dispatch :1148 'impi'), BRAZ
  *   buildSumerianSpearman(ownerColor) -> units.ts:1992 (dispatch :1151), BRAZ
  *   buildBatteringRam(ownerColor)     -> units.ts:3747 (dispatch :1168 + fallback :5830), KAMIEN
  *   buildSiegeTower(ownerColor)       -> units.ts:3973 (dispatch :1170), BRAZ
@@ -14,13 +13,7 @@
  *   - anatomia lancuchowa wmSeg/wmBuildLeg/wmBuildArm = niSeg/niBuildLeg/
  *     niBuildArm (hastati-falangita.ts), bron NA OSI DLONI.
  *
- * IMPI (Zulu, braz) — POZA: dynamiczny WYPAD z iklwa (pchniecie podreczne).
- *   Wielka owalna tarcza nguni (isihlangu, laciata bydleca bialo-brazowa,
- *   pionowe drzewce mgobo z futrzana kitka) na LEWYM przedramieniu; krotka
- *   assegai iklwa (szeroki lisc) w PRAWEJ na osi dloni; isicoco (czarny
- *   piercien) + 2 piora zurawia; spodnica futrzana isinene (klapa przednia
- *   = KOLOR GRACZA jak stary sash); amashoba (biale kity bydlece) na
- *   ramionach i lydkach; nagi tors. Kolor gracza: klapa + romb na tarczy.
+ * IMPI (Zulu): model przeniesiony do braz-g8-zulu.ts (R-WEB-GRAFIKA-BRAZ G8).
  *
  * WLOCZNIK SUMERYJSKI (braz) — POZA: SCIANA TARCZ (defensywno-pchajaca).
  *   WIELKA prostokatna tarcza pelnej wysokosci (dol ~przy ziemi, pole =
@@ -65,7 +58,6 @@ function makeMats(): { mats: THREE.Material[]; mat: MatFactory } {
 }
 
 // ── kolory serii (paleta units.ts + skory/miedz/kamien) ─────────────────────
-const WM_SKIN_ZULU  = 0xb06030;   // ciepla ciemna skora (jak stary Impi)
 const WM_SKIN       = 0xe0ac69;
 const WM_BRONZE     = 0xcf9234;
 const WM_BRONZE_LT  = 0xd0a050;
@@ -76,16 +68,11 @@ const WM_WOOD_DK    = 0x4a3018;
 const WM_PLANKS     = 0x8a6840;
 const WM_WICKER     = 0xc9a066;   // plecionka wiezy
 const WM_LEATHER    = 0x6b4a28;
-const WM_HIDE_RED   = 0x8a3a26;   // laty bydlece
-const WM_HIDE_WHT   = 0xe8ddc4;   // biala siersc nguni
-const WM_FUR        = 0x5a3c20;   // futro isinene
-const WM_FUR_LT     = 0x7a5230;
 const WM_TEAL       = 0x1f7a78;   // tunika Sumeru (jak stara)
 const WM_FLEECE     = 0xd8c8a0;   // kaunakes
 const WM_STONE      = 0x8a8e94;   // kamienny leb taranu
 const WM_ROPE       = 0x9a8060;
 const WM_BLACK      = 0x171310;
-const WM_CRANE_WHT  = 0xf0ece0;   // piora zurawia
 
 // ── wymiary sylwetki (rodzina NI_* z hastati-falangita.ts) ──────────────────
 const WM_HIP_Y     = 0.208 * HEX_R;
@@ -98,7 +85,6 @@ const WM_TORSO_TOP = WM_TORSO_BOT + WM_TORSO_H;
 const WM_NECK_H    = 0.028 * HEX_R;
 const WM_HEAD_S    = 0.128 * HEX_R;
 const WM_HEAD_CTR  = WM_TORSO_TOP + WM_NECK_H + WM_HEAD_S * 0.5;
-const WM_HEAD_TOP  = WM_TORSO_TOP + WM_NECK_H + WM_HEAD_S;
 const WM_SHLD_X    = WM_TORSO_W * 0.5 + 0.030 * HEX_R;
 const WM_SHLD_Y    = WM_TORSO_TOP - 0.024 * HEX_R;
 const WM_HIP_X     = 0.052 * HEX_R;
@@ -118,22 +104,7 @@ let gWMFoot:    THREE.BoxGeometry | null = null;
 let gWMUpArm:   THREE.BoxGeometry | null = null;
 let gWMForearm: THREE.BoxGeometry | null = null;
 let gWMFist:    THREE.BoxGeometry | null = null;
-let gWMSkirt:   THREE.BoxGeometry | null = null;
 // Impi
-let gWMShoba:   THREE.BoxGeometry | null = null;    // kita amashoba
-let gWMIsicoco: THREE.CylinderGeometry | null = null;
-let gWMFeather: THREE.BoxGeometry | null = null;
-let gWMFringe:  THREE.BoxGeometry | null = null;    // fredzel futra
-let gWMNguniShell: THREE.BufferGeometry | null = null;
-let gWMNguniFace:  THREE.BufferGeometry | null = null;
-let gWMPatchBig:   THREE.BoxGeometry | null = null;
-let gWMPatchSm:    THREE.BoxGeometry | null = null;
-let gWMMgobo:   THREE.BoxGeometry | null = null;    // drzewce tarczy
-let gWMMgoboTuft: THREE.BoxGeometry | null = null;
-let gWMDiamond: THREE.BoxGeometry | null = null;    // romb gracza
-let gWMIklwaShaft: THREE.BoxGeometry | null = null;
-let gWMIklwaBlade: THREE.BoxGeometry | null = null;
-let gWMIklwaTip:   THREE.ConeGeometry | null = null;
 let gWMNecklace:   THREE.BoxGeometry | null = null;
 // Sumer
 let gWMConeHelm: THREE.CylinderGeometry | null = null;
@@ -162,19 +133,6 @@ function getGWMFoot():    THREE.BoxGeometry { return (gWMFoot    ||= new THREE.B
 function getGWMUpArm():   THREE.BoxGeometry { return (gWMUpArm   ||= new THREE.BoxGeometry(0.054 * HEX_R, WM_UPARM_L, 0.054 * HEX_R)); }
 function getGWMForearm(): THREE.BoxGeometry { return (gWMForearm ||= new THREE.BoxGeometry(0.040 * HEX_R, WM_FOREARM_L, 0.040 * HEX_R)); }
 function getGWMFist():    THREE.BoxGeometry { return (gWMFist    ||= new THREE.BoxGeometry(0.046 * HEX_R, 0.046 * HEX_R, 0.048 * HEX_R)); }
-function getGWMSkirt():   THREE.BoxGeometry { return (gWMSkirt   ||= new THREE.BoxGeometry(0.196 * HEX_R, 0.070 * HEX_R, 0.118 * HEX_R)); }
-function getGWMShoba():   THREE.BoxGeometry { return (gWMShoba   ||= new THREE.BoxGeometry(0.062 * HEX_R, 0.046 * HEX_R, 0.062 * HEX_R)); }
-function getGWMIsicoco(): THREE.CylinderGeometry { return (gWMIsicoco ||= new THREE.CylinderGeometry(0.052 * HEX_R, 0.058 * HEX_R, 0.026 * HEX_R, 8, 1, true)); }
-function getGWMFeather(): THREE.BoxGeometry { return (gWMFeather ||= new THREE.BoxGeometry(0.018 * HEX_R, 0.130 * HEX_R, 0.010 * HEX_R)); }
-function getGWMFringe():  THREE.BoxGeometry { return (gWMFringe  ||= new THREE.BoxGeometry(0.044 * HEX_R, 0.052 * HEX_R, 0.014 * HEX_R)); }
-function getGWMPatchBig():THREE.BoxGeometry { return (gWMPatchBig||= new THREE.BoxGeometry(0.052 * HEX_R, 0.088 * HEX_R, 0.010 * HEX_R)); }
-function getGWMPatchSm(): THREE.BoxGeometry { return (gWMPatchSm ||= new THREE.BoxGeometry(0.040 * HEX_R, 0.052 * HEX_R, 0.010 * HEX_R)); }
-function getGWMMgobo():   THREE.BoxGeometry { return (gWMMgobo   ||= new THREE.BoxGeometry(0.016 * HEX_R, 0.500 * HEX_R, 0.016 * HEX_R)); }
-function getGWMMgoboTuft():THREE.BoxGeometry{ return (gWMMgoboTuft||= new THREE.BoxGeometry(0.026 * HEX_R, 0.052 * HEX_R, 0.026 * HEX_R)); }
-function getGWMDiamond(): THREE.BoxGeometry { return (gWMDiamond ||= new THREE.BoxGeometry(0.040 * HEX_R, 0.040 * HEX_R, 0.010 * HEX_R)); }
-function getGWMIklwaShaft(): THREE.BoxGeometry { return (gWMIklwaShaft ||= new THREE.BoxGeometry(0.018 * HEX_R, 0.240 * HEX_R, 0.018 * HEX_R)); }
-function getGWMIklwaBlade(): THREE.BoxGeometry { return (gWMIklwaBlade ||= new THREE.BoxGeometry(0.036 * HEX_R, 0.090 * HEX_R, 0.012 * HEX_R)); }
-function getGWMIklwaTip(): THREE.ConeGeometry { return (gWMIklwaTip ||= new THREE.ConeGeometry(0.016 * HEX_R, 0.044 * HEX_R, 4)); }
 function getGWMNecklace(): THREE.BoxGeometry { return (gWMNecklace ||= new THREE.BoxGeometry(0.150 * HEX_R, 0.022 * HEX_R, 0.085 * HEX_R)); }
 function getGWMConeHelm(): THREE.CylinderGeometry { return (gWMConeHelm ||= new THREE.CylinderGeometry(0.018 * HEX_R, 0.090 * HEX_R, 0.125 * HEX_R, 8, 1)); }
 function getGWMNoseG():   THREE.BoxGeometry { return (gWMNoseG   ||= new THREE.BoxGeometry(0.018 * HEX_R, 0.058 * HEX_R, 0.016 * HEX_R)); }
@@ -193,50 +151,6 @@ function getGWMSpearShaft(): THREE.BoxGeometry { return (gWMSpearShaft ||= new T
 function getGWMSpearTip(): THREE.ConeGeometry { return (gWMSpearTip ||= new THREE.ConeGeometry(0.019 * HEX_R, 0.058 * HEX_R, 4)); }
 function getGWMSpearButt(): THREE.BoxGeometry { return (gWMSpearButt ||= new THREE.BoxGeometry(0.024 * HEX_R, 0.030 * HEX_R, 0.024 * HEX_R)); }
 
-// ── owalna skorupa tarczy nguni (jak scutum hastati: fasetowana elipsa) ─────
-function wmOvalRing(a: number, b: number, c: number, N: number): [number, number, number][] {
-  const pts: [number, number, number][] = [];
-  for (let i = 0; i < N; i++) {
-    const ang = (i / N) * Math.PI * 2 + Math.PI / 2;
-    const x = Math.cos(ang) * a, y = Math.sin(ang) * b;
-    pts.push([x, y, -c * (x / a) * (x / a)]);
-  }
-  return pts;
-}
-
-function wmOvalShell(a: number, b: number, c: number, t: number, N: number): THREE.BufferGeometry {
-  const ring = wmOvalRing(a, b, c, N);
-  const pos: number[] = [];
-  const P = (x: number, y: number, z: number) => { pos.push(x, y, z); };
-  const F = t * 0.5, B = -t * 0.5;
-  for (let i = 0; i < N; i++) {
-    const p = ring[i]!, q = ring[(i + 1) % N]!;
-    P(0, 0, F); P(p[0], p[1], p[2] + F); P(q[0], q[1], q[2] + F);
-    P(0, 0, B); P(q[0], q[1], q[2] + B); P(p[0], p[1], p[2] + B);
-    P(p[0], p[1], p[2] + F); P(p[0], p[1], p[2] + B); P(q[0], q[1], q[2] + B);
-    P(p[0], p[1], p[2] + F); P(q[0], q[1], q[2] + B); P(q[0], q[1], q[2] + F);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.computeVertexNormals();
-  return g;
-}
-
-function wmOvalFace(a: number, b: number, c: number, N: number): THREE.BufferGeometry {
-  const ring = wmOvalRing(a, b, c, N);
-  const pos: number[] = [];
-  for (let i = 0; i < N; i++) {
-    const p = ring[i]!, q = ring[(i + 1) % N]!;
-    pos.push(0, 0, 0, p[0], p[1], p[2], q[0], q[1], q[2]);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.computeVertexNormals();
-  return g;
-}
-
-function getGWMNguniShell(): THREE.BufferGeometry { return (gWMNguniShell ||= wmOvalShell(0.088 * HEX_R, 0.205 * HEX_R, 0.030 * HEX_R, 0.014 * HEX_R, 10)); }
-function getGWMNguniFace():  THREE.BufferGeometry { return (gWMNguniFace  ||= wmOvalFace(0.076 * HEX_R, 0.180 * HEX_R, 0.022 * HEX_R, 10)); }
 
 // ── anatomia lancuchowa (identyczna konwencja co hastati-falangita.ts) ──────
 function wmDirDown(theta: number): THREE.Vector3 {
@@ -306,142 +220,6 @@ function wmBuildCore(
   const head = new THREE.Mesh(getGWMHead(), mSkin);
   head.position.set(0, WM_HEAD_CTR, 0);
   group.add(head);
-}
-
-// ---------------------------------------------------------------------------
-// IMPI (Zulu, BRAZ) — ~460 tri, POZA: dynamiczny wypad z iklwa
-// Nagi tors (ciemna skora), isicoco + 2 piora zurawia, spodnica futrzana
-// (klapa przednia = KOLOR GRACZA), amashoba na ramionach i lydkach, WIELKA
-// owalna tarcza nguni (biala w brazowe laty, drzewce mgobo z kitka, romb
-// gracza) na LEWYM (+X) przedramieniu, krotka iklwa w PRAWEJ (-X) na osi
-// dloni — pchniecie podreczne. Stopy na y = 0.
-// ---------------------------------------------------------------------------
-export function buildImpi(ownerColor_: number): THREE.Group {
-  const group = new THREE.Group();
-  const { mats, mat } = makeMats();
-
-  const mSkin  = mat(WM_SKIN_ZULU, 0.05, 0.80);
-  const mFur   = mat(WM_FUR,       0.04, 0.92);
-  const mFurLt = mat(WM_FUR_LT,    0.04, 0.90);
-  const mWhite = mat(WM_HIDE_WHT,  0.03, 0.90);
-  const mHide  = mat(WM_HIDE_RED,  0.04, 0.88);
-  const mLeath = mat(WM_LEATHER,   0.05, 0.84);
-  const mOwner = mat(ownerColor_,  0.10, 0.68);
-  const mWood  = mat(WM_WOOD,      0.05, 0.85);
-  const mBronz = mat(WM_BRONZE,    0.40, 0.48);
-  const mBlack = mat(WM_BLACK,     0.04, 0.90);
-  const mCrane = mat(WM_CRANE_WHT, 0.03, 0.88);
-
-  const HIP_Y = WM_HIP_Y - 0.014 * HEX_R;   // gleboki wypad
-
-  // korpus: NAGI tors (skora)
-  wmBuildCore(group, mat, mSkin, WM_SKIN_ZULU);
-
-  // spodnica futrzana isinene + przednia klapa w KOLORZE GRACZA + fredzle
-  const skirt = new THREE.Mesh(getGWMSkirt(), mFur);
-  skirt.position.set(0, WM_TORSO_BOT - 0.018 * HEX_R, 0);
-  group.add(skirt);
-  const flap = new THREE.Mesh(getGWMFringe(), mOwner);
-  flap.scale.set(1.30, 1.35, 1.0);
-  flap.position.set(0, WM_TORSO_BOT - 0.046 * HEX_R, 0.062 * HEX_R);
-  group.add(flap);
-  for (const sx of [-1, 1]) {               // futrzane fredzle po bokach klapy
-    const fr = new THREE.Mesh(getGWMFringe(), mFurLt);
-    fr.position.set(sx * 0.066 * HEX_R, WM_TORSO_BOT - 0.042 * HEX_R, 0.056 * HEX_R);
-    group.add(fr);
-  }
-
-  // nogi (nagie): LEWA (+X) wykroczna, PRAWA (-X) zakroczna + amashoba lydek
-  const legL = wmBuildLeg(group,  WM_HIP_X,  0.66,  0.40, mSkin, mSkin, mSkin, HIP_Y);
-  const legR = wmBuildLeg(group, -WM_HIP_X, -0.58, -0.24, mSkin, mSkin, mSkin, HIP_Y);
-  for (const [leg, thL] of [[legL, 0.40], [legR, -0.24]] as [ { knee: THREE.Vector3 }, number ][]) {
-    const shoba = new THREE.Mesh(getGWMShoba(), mWhite);
-    shoba.rotation.x = Math.PI - thL;
-    shoba.position.copy(leg.knee.clone().addScaledVector(wmDirDown(thL), 0.034 * HEX_R));
-    group.add(shoba);
-  }
-
-  // isicoco (czarny piercien) + 2 piora zurawia
-  const coco = new THREE.Mesh(getGWMIsicoco(), mBlack);
-  coco.position.set(0, WM_HEAD_TOP + 0.008 * HEX_R, 0);
-  group.add(coco);
-  for (const s of [-1, 1]) {
-    const f = new THREE.Mesh(getGWMFeather(), mCrane);
-    f.rotation.z = s * 0.14;
-    f.rotation.x = -0.10;
-    f.position.set(s * 0.022 * HEX_R, WM_HEAD_TOP + 0.078 * HEX_R, -0.024 * HEX_R);
-    group.add(f);
-  }
-
-  // PRAWE (-X) RAMIE + IKLWA: pchniecie podreczne, klinga NA OSI przedramienia
-  const armR = wmBuildArm(group, -WM_SHLD_X, 1.00, 1.52, mSkin, mSkin, mSkin);
-  const shR = new THREE.Mesh(getGWMShoba(), mWhite);        // amashoba ramienia
-  shR.rotation.x = Math.PI - 1.00;
-  shR.position.set(-WM_SHLD_X, WM_SHLD_Y - 0.030 * HEX_R, 0.030 * HEX_R);
-  group.add(shR);
-  const ax = armR.axis;
-  const shaft = new THREE.Mesh(getGWMIklwaShaft(), mWood);
-  shaft.rotation.x = Math.PI - 1.52;
-  shaft.position.copy(armR.wrist.clone().addScaledVector(ax, 0.055 * HEX_R));
-  group.add(shaft);
-  const blade = new THREE.Mesh(getGWMIklwaBlade(), mBronz);  // szeroki lisc iklwa
-  blade.rotation.x = Math.PI - 1.52;
-  blade.position.copy(armR.wrist.clone().addScaledVector(ax, 0.225 * HEX_R));
-  group.add(blade);
-  const tip = new THREE.Mesh(getGWMIklwaTip(), mBronz);
-  tip.rotation.x = Math.PI - 1.52;
-  tip.rotation.y = Math.PI / 4;
-  tip.position.copy(armR.wrist.clone().addScaledVector(ax, 0.295 * HEX_R));
-  group.add(tip);
-
-  // LEWE (+X) RAMIE + TARCZA NGUNI przed korpusem + amashoba ramienia
-  const armL = wmBuildArm(group, WM_SHLD_X, 0.50, 1.05, mSkin, mSkin, null);
-  const shL = new THREE.Mesh(getGWMShoba(), mWhite);
-  shL.rotation.x = Math.PI - 0.50;
-  shL.position.set(WM_SHLD_X, WM_SHLD_Y - 0.036 * HEX_R, 0.018 * HEX_R);
-  group.add(shL);
-  const sh = new THREE.Group();
-  sh.position.set(
-    armL.wrist.x - 0.022 * HEX_R,
-    armL.wrist.y + 0.030 * HEX_R,
-    armL.wrist.z + 0.042 * HEX_R,
-  );
-  sh.rotation.y = -0.18;
-  const shell = new THREE.Mesh(getGWMNguniShell(), mLeath);  // rant + plecy
-  sh.add(shell);
-  const face = new THREE.Mesh(getGWMNguniFace(), mWhite);    // biala siersc
-  face.position.set(0, 0, 0.010 * HEX_R);
-  sh.add(face);
-  // brazowe LATY bydlece (2 duze + 1 mala) — laciata krowa nguni
-  const p1 = new THREE.Mesh(getGWMPatchBig(), mHide);
-  p1.rotation.z = 0.30;
-  p1.position.set(-0.030 * HEX_R, 0.088 * HEX_R, 0.016 * HEX_R);
-  sh.add(p1);
-  const p2 = new THREE.Mesh(getGWMPatchBig(), mHide);
-  p2.rotation.z = -0.42;
-  p2.position.set(0.026 * HEX_R, -0.086 * HEX_R, 0.016 * HEX_R);
-  sh.add(p2);
-  const p3 = new THREE.Mesh(getGWMPatchSm(), mHide);
-  p3.rotation.z = 0.55;
-  p3.position.set(0.040 * HEX_R, 0.020 * HEX_R, 0.016 * HEX_R);
-  sh.add(p3);
-  // romb KOLORU GRACZA w centrum
-  const dia = new THREE.Mesh(getGWMDiamond(), mOwner);
-  dia.rotation.z = Math.PI / 4;
-  dia.position.set(0, 0, 0.020 * HEX_R);
-  sh.add(dia);
-  // drzewce mgobo (za tarcza, konce wystaja gora/dol) + futrzana kitka
-  const mgobo = new THREE.Mesh(getGWMMgobo(), mWood);
-  mgobo.position.set(0, 0.010 * HEX_R, -0.014 * HEX_R);
-  sh.add(mgobo);
-  const tuft = new THREE.Mesh(getGWMMgoboTuft(), mFurLt);
-  tuft.position.set(0, 0.278 * HEX_R, -0.014 * HEX_R);
-  sh.add(tuft);
-  group.add(sh);
-
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = [];
-  return group;
 }
 
 // ---------------------------------------------------------------------------
