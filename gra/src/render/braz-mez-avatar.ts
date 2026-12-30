@@ -224,15 +224,14 @@ export function head(s: Sculpt, o: HeadOpts, skin: Skin): THREE.Group {
   return g;
 }
 
-/** Kwadratowa broda w poziomych rzędach loków (Akad, Asyria, Babilon) z wąsem i bokobrodami. */
+/** Kwadratowa broda w poziomych rzędach loków (Akad, Asyria, Babilon) z wąsem; bokobrody daje `napeHair`. */
 export function curledBeard(s: Sculpt, g: THREE.Object3D, rows: 2 | 3): void {
   const len = rows === 3 ? 0.3 : 0.2;
   const top = -0.17;
   // zwarta bryła pod lokami (żeby skóra nie prześwitywała)
   s.add(g, rbox(0.4, len, 0.15, 0.055, { k: 2, def: (v) => { if (v.y < 0) v.x *= 1 + v.y * 0.35; } }), M.hair, { y: top - len / 2, z: 0.21 });
   for (const q of [-1, 1]) {
-    // bokobrody: od skroni po żuchwę
-    s.add(g, rbox(0.075, 0.3, 0.14, 0.035, { k: 2 }), M.hair, { x: q * 0.255, y: -0.09, z: 0.09 });
+    // kąt żuchwy: łączy brodę z bokobrodem
     s.add(g, rbox(0.14, 0.11, 0.11, 0.045), M.hair, { x: q * 0.19, y: -0.19, z: 0.19 });
     // wąs
     s.tube(g, [V(q * 0.008, -0.1, 0.276), V(q * 0.075, -0.1, 0.29), V(q * 0.135, -0.128, 0.272), V(q * 0.175, -0.175, 0.248)], M.hair,
@@ -252,21 +251,97 @@ export function curledBeard(s: Sculpt, g: THREE.Object3D, rows: 2 | 3): void {
   }
 }
 
-/** Włosy z tyłu głowy + pękaty węzeł / kok loków na karku. */
+/** Liczba kolumn powłoki włosów: od linii włosów przy +X przez bok i kark do linii włosów przy −X. */
+const HAIR_N = 22;
+/** Odstęp włosów od skóry. */
+const HAIR_T = 0.022;
+
+/**
+ * Punkt powłoki włosów (układ głowy) w kolumnie `q` (0..HAIR_N, może być ułamkiem) na wysokości `y`.
+ * Powłoka to ten sam zaokrąglony box co głowa, odsunięty o `off` — jest więc wszędzie równoległa do skóry
+ * i nie przecina jej. Z przodu kończy się linią włosów przed skronią, która u dołu schodzi ku brodzie.
+ */
+function hairPoint(q: number, y: number, off: number): THREE.Vector3 {
+  const bx = HW / 2 - HR, by = HH / 2 - HR, bz = HD / 2 - HR;
+  const side = q <= HAIR_N / 2 ? 1 : -1;
+  const u = side > 0 ? q : HAIR_N - q; // 0 = linia włosów, 11 = środek karku
+  const R = HR + off;
+  const rr = Math.sqrt(Math.max(0, R * R - Math.max(0, Math.abs(y) - by) ** 2));
+  const front = 0.13 + 0.035 * Math.min(1, Math.max(0, (-0.05 - y) / 0.15));
+  let x = bx + rr, z = bz;
+  if (u <= 3) { // przedni narożnik (skroń, bokobród)
+    const a = Math.asin(Math.min(1, (front - bz) / rr)) * (1 - u / 3);
+    x = bx + rr * Math.cos(a); z = bz + rr * Math.sin(a);
+  } else if (u <= 5) { // płaski bok
+    z = bz * (1 - (u - 3));
+  } else if (u <= 9) { // tylny narożnik
+    const a = ((u - 5) / 4) * (Math.PI / 2);
+    x = bx + rr * Math.cos(a); z = -bz - rr * Math.sin(a);
+  } else { // potylica
+    x = bx * (1 - (u - 9) / 2); z = -bz - rr;
+  }
+  return V(side * x, y, z);
+}
+
+/** Ciągłe włosy: skronie, bokobrody, boki i kark jako jedna powłoka z domkniętym brzegiem. */
+function hairShell(): THREE.BufferGeometry {
+  const top = 0.17; // chowa się pod rondem hełmu / czapki
+  const rows = [0, 0.08, 0.17, 0.28, 0.5, 0.72, 0.86, 1];
+  const R = rows.length - 1, stride = HAIR_N + 1;
+  const bottom = (j: number): number => -0.21 - 0.04 * Math.min(1, Math.max(0, (Math.min(j, HAIR_N - j) - 5) / 4));
+  const at = (i: number, j: number, off: number): THREE.Vector3 => hairPoint(j, bottom(j) + (top - bottom(j)) * rows[i]!, off);
+  const pos: number[] = [], idx: number[] = [];
+  const push = (p: THREE.Vector3): number => { pos.push(p.x, p.y, p.z); return pos.length / 3 - 1; };
+  for (let i = 0; i <= R; i++) for (let j = 0; j <= HAIR_N; j++) push(at(i, j, HAIR_T));
+  for (let i = 0; i < R; i++) for (let j = 0; j < HAIR_N; j++) {
+    const p = i * stride + j;
+    idx.push(p, p + 1, p + stride, p + 1, p + stride + 1, p + stride);
+  }
+  // brzeg: pas od powłoki do wnętrza głowy (bez prześwitu pod krawędzią)
+  const edge = (list: [number, number][]): void => {
+    for (let k = 0; k + 1 < list.length; k++) {
+      const [i0, j0] = list[k]!, [i1, j1] = list[k + 1]!;
+      const o0 = push(at(i0, j0, HAIR_T)), o1 = push(at(i1, j1, HAIR_T));
+      const n0 = push(at(i0, j0, -0.006)), n1 = push(at(i1, j1, -0.006));
+      idx.push(o0, n0, o1, o1, n0, n1);
+    }
+  };
+  const cols = Array.from({ length: HAIR_N + 1 }, (_, j) => j);
+  const lines = Array.from({ length: R + 1 }, (_, i) => i);
+  edge(cols.map((j): [number, number] => [0, j]));                  // dół
+  edge(cols.map((j): [number, number] => [R, HAIR_N - j]));         // góra
+  edge(lines.map((i): [number, number] => [R - i, 0]));             // linia włosów +X
+  edge(lines.map((i): [number, number] => [i, HAIR_N]));            // linia włosów −X
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Włosy od skroni przez bokobrody do karku + węzeł albo kaskada loków na karku. */
 export function napeHair(s: Sculpt, g: THREE.Object3D, curls: boolean): void {
-  s.add(g, rbox(0.585, 0.42, 0.33, 0.158, { k: 2 }), M.hair, { y: 0.02, z: -0.106 });
+  s.add(g, hairShell(), M.hair);
+  // kosmyki przylegające do powłoki, żeby bok nie był jednolitą plamą
+  for (const [y0, y1] of [[0.1, -0.02], [0.02, -0.11], [-0.07, -0.18]] as [number, number][]) {
+    for (const m of [false, true]) {
+      const pts = [1.5, 3, 4, 5, 6, 7, 8, 9].map((u) => hairPoint(m ? HAIR_N - u : u, y0 + (y1 - y0) * ((u - 1.5) / 7.5), HAIR_T + 0.002));
+      s.tube(g, pts, M.hairTip, { w: 0.011, t: 0.006, seg: 14, rad: 4, c: V(0, y0, 0), detail: true, taper: (u) => 0.4 + 0.6 * Math.sin(Math.PI * u) });
+    }
+  }
   if (curls) {
-    s.add(g, rbox(0.54, 0.22, 0.2, 0.09, { k: 2 }), M.hair, { y: -0.17, z: -0.19 });
+    s.add(g, rbox(0.54, 0.22, 0.2, 0.09, { k: 2 }), M.hair, { y: -0.17, z: -0.18 });
     for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) {
       s.add(g, ell(0.055, 0.052, 0.045, 7, 5), (i + j) % 3 === 0 ? M.hairTip : M.hair,
         { x: -0.225 + i * 0.09, y: -0.14 - j * 0.085, z: -0.285 + Math.abs(i - 2.5) * 0.014, detail: true });
     }
   } else {
-    s.add(g, ell(0.17, 0.13, 0.12, 14, 9), M.hair, { y: -0.13, z: -0.3 });
+    // płaski węzeł wtopiony we włosy (wystaje ok. 0.07 za potylicę)
+    s.add(g, ell(0.18, 0.12, 0.085, 14, 9), M.hair, { y: -0.13, z: -0.265 });
     // pasma opięte na węźle (punkty leżą na jego elipsoidzie, więc nic nie odstaje)
-    for (const dy of [0.045, 0, -0.045]) {
-      const pts = [-0.13, -0.07, 0, 0.07, 0.13].map((x) => V(x, -0.13 + dy, -0.3 - 0.12 * Math.sqrt(Math.max(0, 1 - (x / 0.17) ** 2 - (dy / 0.13) ** 2))));
-      s.tube(g, pts, M.hairTip, { w: 0.011, t: 0.009, seg: 8, rad: 4, c: V(0, -0.13 + dy, -0.3) });
+    for (const dy of [0.04, 0, -0.04]) {
+      const pts = [-0.14, -0.075, 0, 0.075, 0.14].map((x) => V(x, -0.13 + dy, -0.265 - 0.085 * Math.sqrt(Math.max(0, 1 - (x / 0.18) ** 2 - (dy / 0.12) ** 2))));
+      s.tube(g, pts, M.hairTip, { w: 0.011, t: 0.008, seg: 8, rad: 4, c: V(0, -0.13 + dy, -0.265) });
     }
   }
 }

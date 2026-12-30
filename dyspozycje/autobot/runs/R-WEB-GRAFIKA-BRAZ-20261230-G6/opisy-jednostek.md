@@ -115,3 +115,10 @@ Po obejrzeniu zrzutów zmieniłem względem opisu:
    nakarcznik przenikał włosy). Ostrze khopesza obróciłem płaską stroną do przodu i skróciłem, żeby mieściło się w kadrze.
 4. **Sztandar, loki, frędzle:** drobne loki brody, grzywa lwów i frędzle Isztar są tylko w siatce bliskiej
    (LOD daleki poniżej 105 px ich nie rysuje).
+
+## Poprawki Obrony, runda 1
+
+5. **Włosy (Akad, Asyria, Babilon ×2):** osobne bryły bokobrodów i karku zastępuje jedna powłoka równoległa do głowy
+   (od skroni przez bok do karku). Węzeł u Akadyjczyka i Babilończyka jest płaski i wtopiony we włosy.
+6. **Broń a kadr miniatury:** włócznia Gwardii Sumeru ma krótsze drzewce ponad dłonią (fwd 0.82), a dłoń z khopeszem
+   jest nieco niżej.

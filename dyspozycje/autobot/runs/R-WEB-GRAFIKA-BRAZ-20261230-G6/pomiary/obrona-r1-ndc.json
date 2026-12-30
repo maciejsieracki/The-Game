@@ -1,0 +1,35 @@
+{
+ "kamera": "ui/unitMiniPreview.ts placeCamera (fov 32, 80x80)",
+ "maxNdcY": [
+  {
+   "jednostka": "Włócznik sumeryjski",
+   "przed_146c79b14": 0.807,
+   "po": 0.807
+  },
+  {
+   "jednostka": "Gwardia Królewska Sumeru",
+   "przed_146c79b14": 1.048,
+   "po": 0.954
+  },
+  {
+   "jednostka": "Łucznik akadyjski",
+   "przed_146c79b14": 0.915,
+   "po": 0.915
+  },
+  {
+   "jednostka": "Łucznik asyryjski",
+   "przed_146c79b14": 0.996,
+   "po": 0.996
+  },
+  {
+   "jednostka": "Gwardia Ishtar",
+   "przed_146c79b14": 0.97,
+   "po": 0.97
+  },
+  {
+   "jednostka": "Wojownik babiloński",
+   "przed_146c79b14": 1.01,
+   "po": 0.969
+  }
+ ]
+}

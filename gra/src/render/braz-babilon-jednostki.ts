@@ -219,8 +219,8 @@ function sculptBabilon(): Rig {
   s.tube(up, [V(0.22, 1.29, 0.1), V(0.02, 1.13, Bz(1.13) + 0.036), V(-0.26, 0.93, Bz(0.93) + 0.01)], M.leatherDk,
     { w: 0.03, t: 0.014, seg: 10, rad: 5, nrm: V(0, 0, 1) });
 
-  // prawa ręka: khopesz wzniesiony nad głową
-  const S = V(-0.37, 1.23, 0), E = V(-0.66, 1.42, -0.03), H = V(-0.63, 1.68, 0.12);
+  // prawa ręka: khopesz wzniesiony nad głową (dłoń na wysokości, przy której sierp mieści się w kadrze miniatury)
+  const S = V(-0.37, 1.23, 0), E = V(-0.66, 1.40, -0.03), H = V(-0.63, 1.62, 0.12);
   arm(r, S, E, H, V(0, 0, 1), SKIN_BAB, { bracer: M.leather, cuff: undefined });
   const dir = V(-0.2, 0.93, -0.3).normalize();
   // płaz klingi obrócony ku przodowi (sierp czytelny z przodu i z kamery gry)

@@ -219,7 +219,8 @@ function sculptGwardiaSumer(): Rig {
   arm(r, S, E, H, V(0, 0, 1), SKIN_GUARD, { cuff: { m, col: M.gold } });
   const fl = s.frame(s.root, H, H.clone().add(V(0, 1, 0)), H.clone().sub(E));
   fist(s, fl, 1, SKIN_GUARD);
-  spear(r, fl, 0.95, 0.9, 0.3, M.gold, M.goldLt, 3);
+  // drzewce ponad dłonią skrócone, żeby grot mieścił się w kadrze miniatury (`ui/unitMiniPreview.ts`)
+  spear(r, fl, 0.82, 0.9, 0.3, M.gold, M.goldLt, 3);
   // sztandar super-jednostki na drzewcu (na zewnątrz od ciała): płat w kolorze gracza ze złotym
   // sierpem i tarczą księżyca (Nanna z Ur); zastępuje dawny baner `addSuperBanner`
   const flm = metalAt(r, fl);

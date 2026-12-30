@@ -5,15 +5,15 @@
   "tokens": 200,
   "calls": 1509,
   "tris": 69192,
-  "medianMs": 61.5
+  "medianMs": 87.6
  },
  {
   "ver": "po",
   "dist": 9,
   "tokens": 200,
   "calls": 468,
-  "tris": 1469749,
-  "medianMs": 314.7
+  "tris": 1480049,
+  "medianMs": 349.8
  },
  {
   "ver": "kamien",
@@ -21,7 +21,7 @@
   "tokens": 200,
   "calls": 313,
   "tris": 1275798,
-  "medianMs": 279.7
+  "medianMs": 274
  },
  {
   "ver": "przed",
@@ -36,8 +36,8 @@
   "dist": 20,
   "tokens": 200,
   "calls": 600,
-  "tris": 1873279,
-  "medianMs": 330.5
+  "tris": 1886479,
+  "medianMs": 290.4
  },
  {
   "ver": "kamien",
@@ -45,6 +45,6 @@
   "tokens": 200,
   "calls": 400,
   "tris": 1603902,
-  "medianMs": 240.3
+  "medianMs": 236
  }
 ]
