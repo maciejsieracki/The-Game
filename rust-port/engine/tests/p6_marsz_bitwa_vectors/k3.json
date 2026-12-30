@@ -1,7 +1,7 @@
 {
   "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
   "generator": "rust-port/engine/tests/p6_marsz_bitwa_gen.mjs",
-  "generatorSha256": "becd8d732c08c7c22f26b61b32dfdfed2ac9c26bcd92063aed7ab7189d77b055",
+  "generatorSha256": "57930fae6e7cf17fa5c3d1792363fd84388b34ef2e82df83406122e295525213",
   "resolve": [
     {
       "name": "attacker_advantage_no_draw",

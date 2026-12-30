@@ -201,7 +201,7 @@ try {
   const dataDir = path.join(webSrc, '..', 'data');
   const unitsData = JSON.parse(readFileSync(path.join(dataDir, 'units.json'), 'utf8'));
   const aiParams = JSON.parse(readFileSync(path.join(dataDir, 'ai-params.json'), 'utf8'));
-  const warrior = unitsData.find((u) => u['Jednostka'] === 'Wojownik');
+  const warrior = unitsData.find((u) => u['Jednostka'] === 'Wojownik'); // i18n-allow: key of the game-data record in units.json (Polish by design)
   if (!warrior) throw new Error('units.json: no Wojownik record');
   const bonus = (level) => aiParams[`trudnosc_poziom${level}_bonus_walka`].wartosc;
   const difficulty = {};

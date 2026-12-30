@@ -2343,6 +2343,12 @@ fn field_battle_bridge_answers_with_state_and_outcome() {
     let window = serde_json::to_value(state_from(&moved.response.result)).expect("json stanu");
     assert_eq!(window["fieldBattle"]["defenderUnitId"], json!(950));
     assert_eq!(window["fieldBattle"]["canRetreat"], json!(true));
+    // K1 through the bridge: the march plan with force is cleared when the window opens (web `clearPlannedMarch`,
+    // `force = true`, `main.ts:31051-31056`). The key is skipped when the list is empty (`skip_serializing_if`).
+    assert!(
+        window.get("plannedMarches").is_none(),
+        "K1: the march plan is cleared when the battle window opens"
+    );
 
     let resolved = bridge
         .handle(BridgeRequest::new(

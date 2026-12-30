@@ -21,14 +21,14 @@
 //!    (`execute_march_segment_for_unit`, as `tryLaunchMarchAttack` after `refreshFog`). The order itself refuses a
 //!    target hidden by fog ([`PlayableError::AttackTargetHidden`], web `planMarchTo`, `main.ts:31248-31251`).
 //! 2. Embarked anchor: `PlayableUnit` has no `embarked` field (web `atkUnit.embarked === true`, `main.ts:33410-33413`);
-//!    the port reads `RuchJednostka::embarked`, which is empty in the port state.
+//!    the port reads the `embarked` field of the movement record of the unit, which is empty in the port state.
 //! 3. City on the battle hex (K8 item; ruling of the owner's department, point 2): capture of the city, city walls and
 //!    `cityDefenseBreakdownFor` are not ported. Web lines: the city branch of `structureDefenseBonusFor`
 //!    (`main.ts:32962-32968`), `cityWallStatusAtHex` in `effectiveDefenderM` (`main.ts:33846`), the capture
 //!    `applyCityCaptureAfterBattle` (`game/post-battle-map.ts:493`). Register positions D6-53, D6-54 and D6-73.
 //!    The port refuses with [`PlayableError::FieldBattleUnsupported`] before any state change. Fort (+100 %) and
 //!    outpost (+50 %) on the hex are ported (`structureDefenseBonusFor`, `main.ts:32961-32990`).
-//! 4. Window conditions (`cityDefenseBreakdownFor`, `preBattlePlaceInfo`, `main.ts:33351`, `:10812`): the explanatory
+//! 4. Window conditions (`cityDefenseBreakdownFor`, `fieldBattlePlaceInfo`, `main.ts:33351`, `:10812`): the explanatory
 //!    text is not ported. The odds (`preBattleSzanseAtkPct`) are kept in the battle session as
 //!    [`PlayableFieldBattle::pre_battle_szanse_atk_pct`]; the bonus of the hex is [`PlayableFieldBattle::struct_bonus_pct`].
 //! 5. `seaRaider` (anchor contract of cooperation, `diplomacy-barbarian-cooperation.ts:30`): no field in `PlayableUnit`.
@@ -45,7 +45,7 @@
 //!    - veteran promotion `registerVeteranProgressAfterBattle`: `game/post-battle-map.ts:411`, called at `:441`;
 //!      register D6-56;
 //!    - fort capture by occupation: `sweepFortCaptures()` at `main.ts:34615` (function `main.ts:16114`, logic
-//!      `game/fort-territory.ts:331-349` `applyFortCaptureByOccupation`): a military unit of an enemy at war standing on
+//!      `game/fort-territory.ts:360-381` `applyFortCaptureByOccupation`): a military unit of an enemy at war standing on
 //!      a fort or outpost hex takes it, checked over all units after the battle. The port has `fort_territory::apply_fort_capture_by_occupation`
 //!      (`fort_territory.rs:134`), but the battle path does not call it. Outside this position (no register number here);
 //!    - barbarian camp destroyed by a winning attacker entering the battle hex: `checkBarbCampDestroyedAt(battleQ, battleR)`
@@ -65,7 +65,7 @@
 //! 8. The `upset` draw and the seed: deterministic splitmix from (turn, anchor, defender, resolution counter). The
 //!    counter [`PlayableState::field_battles_resolved`] is in the state and in the save (DEC-5).
 //! 9. Cooperation with barbarians (`collectBarbarianAwareBattleRoster`, `main.ts:33248-33262`): the branch is
-//!    unreachable in the port state. The owner of a [`PlayableUnit`] is `owner_id: PlayerId` (`playable.rs:748`), and
+//!    unreachable in the port state. The owner of a [`PlayableUnit`] is `owner_id: PlayerId` (`playable.rs:766`), and
 //!    the barbarian owner lives in a separate domain (`OwnerRef::Barbarian`, `barbarians.rs`) that is not part of
 //!    [`PlayableState`] (`city_view.rs:443` comment). The web therefore returns the base roster in this case.
 //! 10. The set `activeBattleUnitIds` (`diplomacy-barbarian-cooperation.ts:30`) is empty in the port, because a siege
@@ -74,7 +74,7 @@
 //!     compares the numeric `UnitId` (`combat_anchor`). Web ids are random strings (`main.ts:4491`), so the web tie
 //!     result is not reproducible either; this follows from the id system (D6-12).
 //! 12. Fortification (`fortifyFieldScaledDefFor`, `main.ts:33081-33090`; `unitGetsFortifyBonus`, `main.ts:32915-32922`)
-//!     is not ported: the port state has no fortified flag (`playable.rs:746-756`). The same gap is listed for the AI
+//!     is not ported: the port state has no fortified flag (`PlayableUnit` at `playable.rs:764` has no such field). The same gap is listed for the AI
 //!     attack in the header of `ai_turn_attack.rs`.
 //! 13. Marches that reach the target only in a later turn (D6-23): `advance_turn` does not process `planned_marches`,
 //!     so such an order does not open a battle. Web: the planned marches run at the player's end turn in
@@ -84,7 +84,7 @@
 //! 14. Commands while the window is open (the window is modal in web, `ui/preBattle.ts:268` `pushOverlay`): refused
 //!     with [`PlayableError::FieldBattleInProgress`] without a state change: `move_unit_with_attack`, `select_unit`,
 //!     `cancel_planned_march`, `advance_turn`, `add_player`, `found_first_city`, `StartSiegeStorm`
-//!     (`bridge.rs:1439`). `clear_selection` is a no-op (`playable.rs:2213`), as in web. Save from the window
+//!     (`bridge.rs:1464`, `ensure_no_field_battle`). `clear_selection` is a no-op (`playable.rs:2316`, guard at `playable.rs:2318`), as in web. Save from the window
 //!     (`onSave` = `doQuickSave(false)`, `main.ts:33632`) is allowed and does not store the window.
 //! 15. Scenario setters `set_human_treasury`, `set_owner_treasury`, `set_owner_praca_pool`, `set_capital_stock`
 //!     have no UI command in web. They are refused while the window is open, because no web action can change the
