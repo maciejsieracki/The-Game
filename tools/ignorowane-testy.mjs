@@ -61,6 +61,12 @@ const LIMIT_SEKUND_MAX = 3600;
 // Time limit of one test-binary build (cargo test --no-run). A build that hangs
 // turns into a FAIL of its group, so the other groups still run.
 export const LIMIT_BUDOWY_SEKUND = 3600;
+// Fields of one list entry, named in the guard message for a new #[ignore].
+// The "opis" text at the top of the list explains each field.
+export const POLA_WPISU = [
+  'id', 'crate', 'plik', 'funkcja', 'pelnaNazwa', 'cel', 'feature', 'profil',
+  'powod', 'dzial', 'gpu', 'zapisuje', 'srodowisko', 'limitSekund', 'opis',
+];
 // Measurement lines kept per test in the Step Summary; the rest is counted in a marker.
 export const LIMIT_LINII_POMIARU = 80;
 
@@ -204,7 +210,9 @@ export function porownaj(znalezione, lista) {
       continue;
     }
     wKodzie.set(klucz, z);
-    if (!wLiscie.has(klucz)) problemy.push(`${gdzie}: ${z.nazwa}: #[ignore] spoza listy ${LISTA_PLIK}`);
+    if (!wLiscie.has(klucz)) problemy.push(
+      `${gdzie}: ${z.nazwa}: #[ignore] spoza listy ${LISTA_PLIK}. Dopisz wpis do tablicy "testy" w tym pliku, pola: ${POLA_WPISU.join(', ')}`,
+    );
   }
   for (const [klucz, e] of wLiscie) {
     const z = wKodzie.get(klucz);

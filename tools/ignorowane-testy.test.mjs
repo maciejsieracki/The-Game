@@ -15,6 +15,7 @@ import {
   grupaBudowy,
   LIMIT_LINII_POMIARU,
   LISTA_PLIK,
+  POLA_WPISU,
   liniePomiaru,
   liniePowodu,
   main,
@@ -142,6 +143,8 @@ test('porownaj: a new #[ignore] outside the list is red (G7 mutation 1)', () => 
   ];
   const problemy = porownaj(zrodlo, [wpis()]);
   assert.match(problemy.join('\n'), /perf_nowy: #\[ignore\] spoza listy/);
+  // The message tells the author where to add the entry and which fields it needs.
+  assert.match(problemy.join('\n'), /tools\/ignorowane-testy-lista\.json\. Dopisz wpis .*pola: id, crate, plik, funkcja,.*limitSekund, opis/);
   assert.match(problemy.join('\n'), /liczba #\[ignore\] z nazwa w zrodle \(2\) rozni sie od liczby wpisow na liscie \(1\)/);
 });
 
@@ -359,6 +362,12 @@ test('per-test sections: a finished test has its row and measurements before the
   assert.match(startTestu(e), /^W toku: T05 `gpu3d::scene::tests::window_decor` \(limit 900 s\)/);
   assert.match(naglowekPodsumowania(), /^## Testy #\[ignore\]/);
   assert.match(podsumowanieKoncowe([{ e, wynik: 'FAIL', powod: 'x' }]), /Niedzialajace testy \(1\):\n- T05/);
+});
+
+test('the fields named for a new entry are the fields of every real entry', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const lista = JSON.parse(readFileSync(path.join(root, LISTA_PLIK), 'utf8')).testy;
+  for (const e of lista) assert.deepEqual(Object.keys(e).sort(), [...POLA_WPISU].sort(), e.id);
 });
 
 test('the real list matches the sources (guard green on the repository)', () => {

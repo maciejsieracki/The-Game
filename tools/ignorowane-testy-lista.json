@@ -4,7 +4,7 @@
  "srodowiskoWspolne": [
   "REQUIRE_GPU=1: ustawia runner (tools/ignorowane-testy.mjs, uruchomPrawdziwie) dla kazdego testu; czytany przez Gpu::new (resize_leak_tests.rs:219; wpis T03) i e2e_tests.rs:414 (poza lista)",
   "WGPU_* (wgpu 30.x): WGPU_BACKEND, WGPU_POWER_PREF, WGPU_ADAPTER_NAME, WGPU_GL_DEBUG_FNS, WGPU_DX12_* i pozostale WGPU_* czytane przez wgpu przy tworzeniu instancji i adaptera (InstanceDescriptor::new_*_from_env, PowerPreference::from_env, Backend::from_env w crate wgpu-types/wgpu); czytane przez Gpu::new (resize_leak_tests.rs:213, wpis T03), runtime.rs:152, mod.rs:267, 271, 690 oraz renderer rust-port/renderer/src/gpu/context.rs:60-62; ustawiane przez uzytkownika lub CI, testy ich nie zapisuja",
-  "CIV_GPU3D_MSAA: czyta tylko msaa_env_override (runtime.rs:190), wolane z init_gpu (runtime.rs:147) i sync_antialias (runtime.rs:214); oba w thread_main (runtime.rs:1312), ktorego zaden z 14 testow nie wola, wiec zaden wpis nie czyta CIV_GPU3D_MSAA",
+  "CIV_GPU3D_MSAA: czyta tylko msaa_env_override (runtime.rs:190), wolane z init_gpu (runtime.rs:147) i sync_antialias (runtime.rs:214); oba w thread_main (runtime.rs:1312), ktorego zaden z 16 testow nie wola, wiec zaden wpis nie czyta CIV_GPU3D_MSAA",
   "CARGO_*, CARGO_TARGET_DIR: ustawiane przez cargo/workflow, nie czytane przez testy z listy (env! w siege_tests.rs:1580 jest czasu kompilacji)"
  ],
  "testy": [
@@ -252,6 +252,40 @@
    "srodowisko": [],
    "limitSekund": 900,
    "opis": "koszt partii obiektow 168x120 (CPU; test za cfg(feature = gpu), bez adaptera)"
+  },
+  {
+   "id": "T15",
+   "crate": "src-tauri",
+   "plik": "src-tauri/src/gpu3d/runtime.rs",
+   "funkcja": "window_list_cost_168x120",
+   "pelnaNazwa": "gpu3d::runtime::tests::window_list_cost_168x120",
+   "cel": "lib",
+   "feature": "gpu3d",
+   "profil": "release",
+   "powod": "measurement",
+   "dzial": "D2",
+   "gpu": false,
+   "zapisuje": "nie",
+   "srodowisko": [],
+   "limitSekund": 900,
+   "opis": "koszt listy rysowania okna na zatloczonej mapie 168x120 (CPU: DenseFrames, bez adaptera wgpu; potwierdzone przebiegiem bez adaptera)"
+  },
+  {
+   "id": "T16",
+   "crate": "src-tauri",
+   "plik": "src-tauri/src/gpu3d/siege_tests.rs",
+   "funkcja": "perf_battle_layer",
+   "pelnaNazwa": "gpu3d::siege_tests::perf_battle_layer",
+   "cel": "lib",
+   "feature": "gpu3d",
+   "profil": "dev",
+   "powod": "measurement",
+   "dzial": "D2",
+   "gpu": false,
+   "zapisuje": "nie",
+   "srodowisko": [],
+   "limitSekund": 900,
+   "opis": "koszt warstwy bitwy w jednej klatce okna (Window::new: CPU, bez adaptera wgpu; potwierdzone przebiegiem bez adaptera)"
   }
  ]
 }
