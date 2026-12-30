@@ -110,6 +110,7 @@ fn layers() -> vm::RenderLayersDto {
         terraces: false,
         covering_improvement: false,
         road_mask: 0,
+        zloze_ukryte: None,
     };
     vm::RenderLayersDto {
         contract_version: vm::CONTRACT_VERSION,

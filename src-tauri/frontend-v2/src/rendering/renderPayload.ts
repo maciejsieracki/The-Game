@@ -1,7 +1,7 @@
 /**
- * Dekoder kompaktowej odpowiedzi `render_session` (R-CLAUDE-RENDER-PAYLOAD-B-20261220, układ 4:
- * R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223, R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224). Front prosi o nią argumentem `format: 2` ("kompaktowa"),
- * a odpowiedź sama podaje numer układu w polu `format` (`WIRE_FORMAT`).
+ * Decoder of the compact `render_session` answer (R-CLAUDE-RENDER-PAYLOAD-B-20261220, layout 4:
+ * R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223, R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224). The front end asks for it with the argument `format: 2` (compact),
+ * and the answer itself gives the layout number in the `format` field (`WIRE_FORMAT`).
  *
  * Lustro `decode_session` z `src-tauri/src/render_payload.rs` (Rust jest wzorcem; schemat w nagłówku tamtego pliku).
  * Przywraca dotychczasowe kształty `RenderMapDto` / ramki (`hexState`, `fog.state` pełnej długości),
@@ -85,7 +85,7 @@ export function isCompactRenderSession(raw: unknown): boolean {
   return isObj(raw) && raw.format === WIRE_FORMAT;
 }
 
-/** Lista heksów (rzeka, terytorium, pola robotników): indeks -> `{q, r}`; heks spoza mapy (bez indeksu) jest przesłany jako `{q, r}`. */
+/** List of hexes (river, territory, worker fields): index -> `{q, r}`; a hex outside the map (no index) is sent as `{q, r}`. */
 function decodeHexRefs(raw: unknown, width: number, cells: number, what: string): MapCoord[] {
   if (!Array.isArray(raw)) fail(`${what} hexes are not an array`);
   return (raw as unknown[]).map((hex) => {
@@ -184,7 +184,7 @@ export function decodeCompactFrame(raw: unknown, width: number, height: number):
     return { ...owner, hexes: decodeHexRefs(owner.hexes, width, cells, 'territory') };
   });
   if (!isObj(overlays) || !Array.isArray(overlays.workerFields)) fail('overlays.workerFields is malformed');
-  // Jeden wpis = kolejne pola jednego właściciela; właściciel może wystąpić kilka razy, kolejność pól zostaje.
+  // One entry = consecutive fields of one owner; an owner can occur several times, the order of the fields is kept.
   const workerFields = (overlays.workerFields as unknown[]).flatMap((run) => {
     if (!isObj(run)) fail('workerFields entry is not an object');
     const { ownerId } = run;
