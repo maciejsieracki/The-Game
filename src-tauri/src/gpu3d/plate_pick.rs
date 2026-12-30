@@ -9,6 +9,8 @@
 //! `:2184-2191`: unit model, then terrain), so it goes to whatever is behind
 //! the badge. [`map_target`] is that second pick.
 
+use std::sync::{Arc, LazyLock};
+
 use civ_renderer::cities::overlay::{CanvasTexture, TextureFilter};
 use civ_renderer::cities::CityStatChips;
 use civ_renderer::gpu::SpriteDraw;
@@ -24,10 +26,10 @@ use super::scene::SessionScene;
 
 /// The pixels do not matter for the hit: three's `Sprite.raycast` tests the
 /// whole quad, transparent corners included.
-const NO_PIXELS: CanvasTexture = CanvasTexture {
+static NO_PIXELS: LazyLock<CanvasTexture> = LazyLock::new(|| CanvasTexture {
     width: 1,
     height: 1,
-    rgba: Vec::new(),
+    rgba: Arc::default(),
     premultiplied: Vec::new(),
     hash: 0,
     min_filter: TextureFilter::Linear,
@@ -36,7 +38,7 @@ const NO_PIXELS: CanvasTexture = CanvasTexture {
     srgb: true,
     flip_y: true,
     version: 1,
-};
+});
 
 /// Badges on hexes of one row and height are coplanar: their hit distances
 /// differ only by rounding (web: which one wins is float noise). Such a tie
@@ -164,7 +166,9 @@ mod tests {
     use crate::gpu3d::runtime::{
         test_map_input, test_open_battle, test_scene, test_scene_mut, test_world, World,
     };
-    use civ_renderer::gpu::{project_to_pixel, unit_batches, GpuContext, GpuError, MeshBatch};
+    use civ_renderer::gpu::{
+        project_to_pixel, unit_batches, GpuContext, GpuError, MeshBatch, SharedBatch,
+    };
     use civ_view_model::{CityBadgeDto, CityId};
     use std::sync::{Arc, Mutex};
 
@@ -271,7 +275,7 @@ mod tests {
         }
 
         /// The badge batches of the next frame (`World::render`).
-        fn badges(&mut self) -> Vec<MeshBatch> {
+        fn badges(&mut self) -> Vec<SharedBatch> {
             let camera = self.camera();
             let mut labels = test_scene_mut(&mut self.world)
                 .label_batches(&camera, W, H)
@@ -511,7 +515,7 @@ mod tests {
         let camera = w.camera();
         let mut badges = w.badges();
         badges.retain(|b| b.label == format!("badge:{OSTIA}"));
-        let frame = |objects: &[MeshBatch]| {
+        let frame = |objects: &[SharedBatch]| {
             w.scene()
                 .render(&ctx, W, H, objects, &camera)
                 .expect("frame")
@@ -552,7 +556,7 @@ mod tests {
         let texture = |w: &mut Window, id: &str| {
             let label = format!("badge:{id}");
             let drawn = w.badges().into_iter().find(|b| b.label == label);
-            let t = drawn.expect("badge").texture.expect("canvas");
+            let t = drawn.expect("badge").texture.clone().expect("canvas");
             (t.width, t.height)
         };
         let plain = w.badge_px(OSTIA);

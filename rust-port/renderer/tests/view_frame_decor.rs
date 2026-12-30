@@ -663,3 +663,81 @@ fn new_scene_starts_from_the_state_of_its_first_frame() {
     assert_eq!(clumps, new.decor().forests().instance_count());
     assert_eq!(desert, new.decor().desert().overlays.len());
 }
+
+/// R-CLAUDE-R3D-D1-OKNO-LISTA-PARTII-20261224: over a run of fog, city and
+/// improvement events the batch caches of the window equal the plain exports,
+/// and a batch that did not change is the batch of the frame before.
+#[cfg(feature = "gpu")]
+#[test]
+fn window_caches_keep_every_unchanged_batch() {
+    use civ_renderer::gpu::{
+        self, share, DecorBatchCache, MapListCache, MapObjectBatchCache, SharedBatch,
+    };
+    use std::sync::Arc;
+
+    let (map, bare) = dto(&[], None);
+    let statik = MapStatic::from_dto(&map).unwrap();
+    let first = inputs(&statik, &bare);
+    let mut scene = scene_of(&statik, &first);
+    let [hill, mountain, coast, dune, oasis] = kinds(&scene, &first);
+    let fog = |l: &mut vm::RenderLayersDto, h, state| l.fog.state[index(h)] = state;
+
+    let mut frames = vec![("first", bare.clone()), ("equal", bare.clone())];
+    let mut l = bare;
+    for (name, h) in [
+        ("hill", hill),
+        ("mountain", mountain),
+        ("coast", coast),
+        ("dune", dune),
+        ("oasis", oasis),
+    ] {
+        for state in [
+            vm::FogState::Explored,
+            vm::FogState::Unexplored,
+            vm::FogState::Visible,
+        ] {
+            fog(&mut l, h, state);
+            frames.push((name, l.clone()));
+        }
+    }
+    add_city(&mut l, hill);
+    frames.push(("city", l.clone()));
+    state_at(&mut l, coast).ulepszenia = Some(vec!["farma".to_owned()]);
+    frames.push(("farm", l.clone()));
+    l.cities.clear();
+    frames.push(("no city", l));
+
+    let mut lists = MapListCache::default();
+    let mut decor = DecorBatchCache::default();
+    let mut objects = MapObjectBatchCache::default();
+    let mut old: Vec<SharedBatch> = Vec::new();
+    for (i, (name, l)) in frames.iter().enumerate() {
+        let f = inputs(&statik, l);
+        scene.apply(&f).unwrap();
+        let mut list = lists.terrain.batches(&scene).to_vec();
+        list.extend_from_slice(decor.forest(scene.decor(), &f.fog));
+        list.extend_from_slice(decor.desert(scene.decor(), &f.fog));
+        list.extend_from_slice(objects.batches(scene.map_objects()));
+        list.extend(lists.units.batches(scene.units(), true));
+        list.extend(lists.cities.batches(scene.cities()));
+
+        let mut plain = gpu::map_scene_terrain_batches(&scene);
+        plain.extend(gpu::forest_batches(scene.decor().forests(), Some(&f.fog)));
+        plain.extend(gpu::desert_batches(scene.decor().desert(), Some(&f.fog)));
+        plain.extend(gpu::map_object_batches(scene.map_objects().layer()));
+        plain.extend(gpu::city_batches(scene.cities()));
+        plain.extend(gpu::city_outline_batches(scene.cities()));
+        assert!(list == share(plain), "frame {i} {name}: cache == export");
+        let coasts = list.iter().filter(|b| b.label.starts_with("coast:"));
+        assert!(coasts.count() > 1, "coast layers");
+
+        let kept = |b: &&SharedBatch| old.iter().any(|a| Arc::ptr_eq(a, b));
+        let made: Vec<_> = list.iter().filter(|b| !kept(b)).collect();
+        for b in &made {
+            assert!(!old.contains(b), "frame {i} {name}: {} copied", b.label);
+        }
+        let nothing_new = ["equal", "no city"].contains(name);
+        assert_eq!(made.is_empty(), nothing_new, "frame {i} {name}");
+        old = list;
+    }
+}
