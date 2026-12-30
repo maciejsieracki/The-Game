@@ -41,6 +41,10 @@ session-map-missing = The response contained no map size.
 session-unsupported-missing = No list of unsupported features in the engine response.
 session-notice-founded = City founded.
 session-notice-loaded = Game loaded.
+session-unplaced-civs = { $countNum ->
+    [one] { $count } civilisation did not fit on the map.
+   *[other] { $count } civilisations did not fit on the map.
+  }
 session-render-info = Received the { $width } × { $height } map and the first frame of turn { $turn } (session { $generation }).
 session-map-preview = The map below is built from the map preview data. It is an SVG preview, not the native 3D scene.
 session-map-error = Cannot draw the map: { $message }

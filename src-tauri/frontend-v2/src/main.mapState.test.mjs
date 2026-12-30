@@ -72,7 +72,7 @@ const TYPES = { 1: 'Zwiadowca', 2: 'Wojownik' };
 const MOVES = { 1: 3, 2: 2 };
 const NEW_GAME = step('a click outside the start circle').state;
 /** Fake Rust: `own` = the own part of the engine state, as in the fixture. */
-const rust = { generation: 0, turn: 1, own: NEW_GAME, calls: [], inputs: [], inFlight: 0, most: 0, hold: {}, listeners: new Map() };
+const rust = { generation: 0, turn: 1, own: NEW_GAME, calls: [], inputs: [], inFlight: 0, most: 0, hold: {}, listeners: new Map(), unplaced: 0 };
 const state = () => ({
   sessionId: `s-${rust.generation}`,
   turn: rust.turn,
@@ -85,6 +85,8 @@ const state = () => ({
   cities: rust.own.cities.map((c) => ({ id: c.id, ownerId: 1, name: c.name, position: { x: c.hex[0], y: c.hex[1] } })),
   startPlan: {
     playerStartHex: { x: 126, y: 63 }, playerStartCityName: 'Rzym',
+    // As the engine: the count exists only once the capital stands, and only when somebody did not fit.
+    ...(rust.own.cities.length > 0 && rust.unplaced > 0 ? { unplacedCivilizations: rust.unplaced } : {}),
     aiOwners: rust.own.cities.length > 0 ? [{ ownerId: 3, civId: 'grecja', displayName: 'Grecy' }] : [],
   },
 });
@@ -376,6 +378,54 @@ test('the first city founded in the 3D window: the button goes, no second city',
   assert.equal(calls.filter((c) => c === 'found_first_city').length, 1);
   assert.equal(foundButton(), null);
   assert.equal(rust.own.cities.length, 1);
+});
+
+// R-CLAUDE-D4-START-GRACZ-PIERWSZY-20261230: civilisations that did not fit are said once, after the first city.
+test('unplaced civilisations: one message after the first city, from either window, none after a load', async () => {
+  const toast = () => $('#civ-hint-toast');
+  const message = '2 cywilizacje nie zmieściły się na mapie.';
+  const clearToast = () => { if (toast()) toast().textContent = ''; };
+  const said = () => toast()?.textContent ?? '';
+  rust.unplaced = 2;
+  try {
+    // The button of main.
+    await startGame();
+    clearToast();
+    await rebuilt(() => foundButton().click());
+    assert.equal(said(), message);
+    clearToast();
+    await callsOf(() => play(step('a march')));
+    assert.equal(said(), '', 'a later state says it no more');
+    await rebuilt(() => press('n', 'KeyN'));
+    assert.equal(said(), '', 'nor does the next turn');
+
+    // A click in the 3D window.
+    await startGame();
+    clearToast();
+    await callsOf(() => play(step('the first city')));
+    assert.equal(said(), message);
+    clearToast();
+    await callsOf(() => play(step('a march')));
+    assert.equal(said(), '');
+
+    // A loaded game that already has its city.
+    await startWithCity();
+    $('[data-action="save-game"]').click();
+    await until('saved', () => !$('[data-action="load-game"]').disabled);
+    clearToast();
+    await rebuilt(() => $('[data-action="load-game"]').click());
+    assert.equal(rust.unplaced, 2);
+    assert.equal(said(), '', 'a load does not repeat the message');
+
+    // Everybody fits: no message.
+    rust.unplaced = 0;
+    await startGame();
+    clearToast();
+    await rebuilt(() => foundButton().click());
+    assert.equal(said(), '');
+  } finally {
+    rust.unplaced = 0;
+  }
 });
 
 test('founding with the button of main reads once, as before', async () => {
