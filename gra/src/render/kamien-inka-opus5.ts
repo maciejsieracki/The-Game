@@ -302,7 +302,18 @@ export function buildMaceWarriorOpus5(ownerColor_: number): THREE.Group {
   add(mace, KIT.ball(0.020, 0.018, 0.020, 10, 7), p.m(CHONTA, 0.6), 0, -0.084, 0);
   for (let i = 0; i < 4; i++) add(mace, KIT.ring(0.0145, 0.0042, 5, 12), leather, 0, -0.052 + i * 0.012, 0, Math.PI / 2, 0, 0.12);
   for (let i = 0; i < 3; i++) add(mace, KIT.ring(0.0150, 0.0038, 5, 12), leather, 0, 0.040 + i * 0.010, 0, Math.PI / 2);
-  add(mace, KIT.tube([[0.012, -0.070, 0], [0.040, -0.100, 0.006], [0.030, -0.128, 0.004], [0.002, -0.108, 0]], 0.004, 0.004, 5, 14), leatherDk);
+  // pętla: opaska na nadgarstku i rzemień od niej do gałki trzonka
+  const wrist = armR.elbow.clone().lerp(armR.hand, 0.64);
+  cuff(c, leatherDk, wrist, armR.fore, 0.0385, 0.0052);
+  const butt = armR.hand.clone().addScaledVector(haft, -0.084);
+  const out = butt.clone().sub(wrist);
+  out.addScaledVector(armR.fore, -out.dot(armR.fore)).normalize();
+  const tie = wrist.clone().addScaledVector(out, 0.040);
+  // łuk na zewnątrz i w przód od pięści, żeby rzemień nie ginął w gałce
+  const side = new THREE.Vector3(-0.8, 0, 0.6);
+  const low = butt.clone().addScaledVector(side, 0.032);
+  const high = tie.clone().addScaledVector(side, 0.030);
+  add(g, KIT.tube([butt.toArray(), low.toArray(), high.toArray(), tie.toArray()], 0.0050, 0.0050, 5, 16), leatherDk);
   const stone = p.m(STONE, 0.62, 0.05), stoneDk = p.m(STONE_DK, 0.7, 0.05);
   const mh = grp(mace, 0, 0.202, 0, 0, 0.3, 0);
   add(mh, KIT.lathe([[0.001, -0.032], [0.026, -0.028], [0.044, -0.008], [0.044, 0.008], [0.026, 0.028], [0.001, 0.032]], 12), stone);
@@ -475,8 +486,8 @@ export function buildInkaJavelineerOpus5(ownerColor_: number): THREE.Group {
 
   // ── kołczan trzcinowy na plecach z dwoma pociskami ───────────────────────
   // wylot za lewym barkiem: drzewca i wylot mijają kucyk (odstęp ok. 1 cm)
-  const qDir = new THREE.Vector3(0.50, 1, -0.10).normalize();
-  const qBase = new THREE.Vector3(0.012, 0.200, -0.104);
+  const qDir = new THREE.Vector3(0.50, 1, -0.06).normalize();
+  const qBase = new THREE.Vector3(0.012, 0.200, -0.092);
   const q = grp(g, qBase.x, qBase.y, qBase.z);
   alignY(q, qDir);
   add(q, KIT.lathe([[0.001, 0], [0.024, 0.004], [0.028, 0.060], [0.033, 0.200], [0.028, 0.203]], 12), reed);
@@ -490,6 +501,15 @@ export function buildInkaJavelineerOpus5(ownerColor_: number): THREE.Group {
     const a = qBase.clone().addScaledVector(qDir, 0.070).add(new THREE.Vector3(k * 0.012, 0, k * 0.008));
     const b = qBase.clone().addScaledVector(qDir, 0.400 + k * 0.018).add(new THREE.Vector3(k * 0.030, 0, k * 0.008));
     dart(c, a, b, false, ownerColor_);
+  }
+  // troki: z obu obręczy kołczana do kościanych kołków na szarfie
+  for (const [t, r, peg] of [[0.198, 0.033, [0.047, 0.362, -0.072]], [0.012, 0.0255, [-0.040, 0.268, -0.074]]] as const) {
+    const o = qBase.clone().addScaledVector(qDir, t);
+    const to = v3([...peg]).sub(o);
+    const from = o.addScaledVector(to.addScaledVector(qDir, -to.dot(qDir)).normalize(), r);
+    const mid = from.clone().add(v3([...peg])).multiplyScalar(0.5);
+    add(g, KIT.tube([from.toArray(), [mid.x, mid.y, mid.z - 0.004], [...peg]], 0.0090, 0.0090, 6, 8, 0.38, [0, 0, 1]), leather);
+    add(g, KIT.ball(0.0105, 0.0105, 0.0065, 8, 5), bone_, ...peg);
   }
 
   // ── prawa ręka: miotacz w zamachu, oszczep w rowku ───────────────────────
