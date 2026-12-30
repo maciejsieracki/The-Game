@@ -47,6 +47,8 @@ długiej sesji potrafią zniknąć z pola widzenia. Historia incydentu: `playboo
 
 **Limit rund od 2026-12-30 (właściciel): 10 rund na jedno ID bez pytania o zgodę; po 10. rundzie `LIMIT-10-EXCEEDED` i decyzja właściciela. Tematy zatrzymane na dawnym limicie 5 kontynuują od kolejnej rundy bez pytania. Zastępuje wcześniejsze zapisy o limicie 5.**
 
+**Eskalacja modelu (właściciel, 2026-12-30): jeżeli 5 rund na Haiku nie domknęło tematu, rundy 6–10 tego samego ID robi Sonnet 5.6 na poziomie medium (Operator, Obrona, Evaluator, Final Control), bez pytania. Prace 3D (Sonnet high) bez zmian.**
+
 ## Bariery krytyczne
 
 - Każdy temat ma pełne ID, `GOAL`, kryteria końca, allowlistę i izolowany worktree.

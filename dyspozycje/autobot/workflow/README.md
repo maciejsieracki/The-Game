@@ -41,7 +41,7 @@ Pliki w tym katalogu:
 | `webPin` | nie | — | pin web (źródło prawdy), tylko do wpisania w prompt; web czytany wyłącznie przez `git show` |
 | `allowNative` | nie | `false` | `true` = zgoda właściciela na DOKŁADNIE JEDNO natywne uruchomienie Tauri pod Xvfb |
 
-Limit rund jest stały: 10 (§3 R-PROC-AUTOBOT; decyzja właściciela 2026-12-30). Argumentu `maxRounds` nie ma.
+Limit rund jest stały: 10 (§3 R-PROC-AUTOBOT; decyzja właściciela 2026-12-30). Argumentu `maxRounds` nie ma. Eskalacja modelu (właściciel, 2026-12-30): jeżeli 5 rund na Haiku nie domknęło tematu, rundy 6–10 tego samego ID robi Sonnet 5.6 na poziomie medium (Operator, Obrona, Evaluator, Final Control), bez pytania. Prace 3D (Sonnet high) bez zmian.
 
 Trailery: skrypt nie ma żadnej wartości domyślnej dla `claudeSession` ani `coAuthoredBy`. Brak argumentu oznacza brak trailera, nigdy wartość z innej sesji.
 

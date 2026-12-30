@@ -57,6 +57,8 @@ const KIND = KIND_DEFAULTS[A.workKind]
 const OP_MODEL = has('opModel') ? A.opModel : KIND.model
 const EV_MODEL = has('evalModel') ? A.evalModel : OP_MODEL
 const EFFORT = has('effort') ? A.effort : KIND.effort
+// Eskalacja (właściciel 2026-12-30): po 5 nieudanych rundach na Haiku rundy 6-10 robi Sonnet medium.
+const tier = (model, round) => round >= 6 && model === 'haiku' ? { model: 'sonnet', effort: 'medium' } : { model, effort: EFFORT }
 const ID = A.id
 const SHORT = ID.slice(-24)
 const RUN = A.runDir
@@ -189,7 +191,7 @@ Odpowiedź bez dowodu jest nieważna. Brak odpowiedzi na zarzut liczy się jak P
   const w = await agent(`Jesteś ${role} AutoBot. ${COMMON}
 Runda ${round}/${MAX_ROUNDS}. ${body}
 ${COMMIT_RULE}
-${ARTIFACT(path)}`, { label: `${kind} r${round}`, phase: 'Operator/Obrona', model: OP_MODEL, effort: EFFORT, schema: WORK })
+${ARTIFACT(path)}`, { label: `${kind} r${round}`, phase: 'Operator/Obrona', ...tier(OP_MODEL, round), schema: WORK })
   if (w) {
     history.push({ stage: kind, round, ...w })
     checkReport(kind, round, w, path)
@@ -202,7 +204,7 @@ async function runEvaluator(round, evalCommit) {
   const wt = `${A.scratchDir}/eval-${SHORT}-r${round}`
   const ev = await agent(`Jesteś EVALUATOREM AutoBot. ${COMMON}
 Runda ${round}/${MAX_ROUNDS}. Oceniany commit: ${evalCommit} (gałąź ${A.branch}). Nie poprawiasz kodu i nie commitujesz. Sprawdzaj sceptycznie i samodzielnie: zakres diffu względem bazy z dispatchu = allowlista (przeczytaj cały diff), każde kryterium końca z dispatchu i dopisków zmierz sam we WŁASNYM świeżym worktree (\`git worktree add --detach ${wt} ${evalCommit}\`, usuń go na końcu), porównaj z raportami. Wada w zakresie tematu → defenseNeeded=true; każde ustalenie jako pozycja numerowana 1., 2., … w polu findings (plik:linia, oczekiwana poprawka).
-${ARTIFACT(path)}`, { label: `evaluator r${round}`, phase: 'Evaluator', model: EV_MODEL, effort: EFFORT, schema: VERDICT })
+${ARTIFACT(path)}`, { label: `evaluator r${round}`, phase: 'Evaluator', ...tier(EV_MODEL, round), schema: VERDICT })
   if (ev) {
     history.push({ stage: 'evaluator', round, ...ev })
     checkReport('evaluator', round, ev, path)
@@ -226,7 +228,7 @@ ${odpowiedzi === null ? 'brak (nie była potrzebna)' : (odpowiedzi.trim() || 'br
 Oceniasz wyłącznie zarzuty, odpowiedzi, stan repo i wytwór, jeśli podany; katalogu raportów nie czytasz.${art} Zweryfikuj samodzielnie, punkt po punkcie, tezy z zarzutów i odpowiedzi na faktycznym stanie (świeży worktree \`git worktree add --detach ${wt} ${fcCommit}\`, usuń na końcu): merge-base z bazą, zakres = allowlista.
 Kryteria końca (K1): weź z dispatchu podanego wyżej i z wszystkich dopisków rund KAŻDE kryterium końca i zmierz je ponownie na stanie ${fcCommit}. W raporcie podaj tabelę: kryterium | pomiar (polecenie i wynik) | wynik (spełnione / niespełnione). Kryterium, którego nie da się zmierzyć, wymień osobno z powodem. PASS bez takiej tabeli jest zakazany.
 W raporcie orzeknij per zarzut numerem: NAPRAW / ODDAL / DO DECYZJI CZŁOWIEKA. Werdykt PASS / PASS-WITH-NOTES / FAIL. PASS: defenseNeeded=false, bez ustaleń do naprawy. PASS-WITH-NOTES: defenseNeeded=false, gdy uwagi nie wymagają poprawki przed integracją; defenseNeeded=true i findings (co naprawić), gdy wada wymaga kolejnej rundy. FAIL tylko przy realnej wadzie lub fałszywej tezie: defenseNeeded=true i findings opisuje, co naprawić.
-${ARTIFACT(path)}`, { label: `FC r${round}`, phase: 'Final Control', model: EV_MODEL, effort: EFFORT, schema: VERDICT })
+${ARTIFACT(path)}`, { label: `FC r${round}`, phase: 'Final Control', ...tier(EV_MODEL, round), schema: VERDICT })
   if (fc) {
     history.push({ stage: 'final-control', round, ...fc })
     checkReport('final-control', round, fc, path)

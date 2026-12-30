@@ -649,3 +649,12 @@ test('K7: README opisuje zapisz-raporty.mjs, missingReports, start final-control
     assert.ok(doc.includes(s), `README bez: ${s}`)
   }
 })
+
+test('Eskalacja: Haiku w rundach 1-5, od rundy 6 Sonnet medium; inne modele bez zmian', async () => {
+  const plan = { fc: Array.from({ length: 2 }, () => verdict('FAIL', true, 'Wada')) }
+  const a = await run({ ...BASE, workKind: 'nie-3d', effort: 'medium', startRound: 5 }, { fc: [...plan.fc, verdict('PASS', false, '')] })
+  assert.ok(a.calls.filter((c) => c.round === 5).every((c) => c.opts.model === 'haiku'))
+  assert.ok(a.calls.filter((c) => c.round >= 6).every((c) => c.opts.model === 'sonnet' && c.opts.effort === 'medium'))
+  const b = await run({ ...BASE, workKind: '3d', opModel: 'sonnet', effort: 'high', startRound: 6 }, {})
+  assert.ok(b.calls.every((c) => c.opts.model === 'sonnet' && c.opts.effort === 'high'))
+})

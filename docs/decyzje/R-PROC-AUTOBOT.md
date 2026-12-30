@@ -266,7 +266,7 @@ przez wciąż działający wątek** (playbook C-014, C-032, C-033).
 ## 3. Pętla domknięcia
 
 Temat zachowuje to samo ID przez wszystkie rundy. Dla jednego pełnego ID obowiązuje
-twardy limit **10 rund Operator→Evaluator** (właściciel 2026-12-30; wcześniej 5). Runda to jedna faktycznie uruchomiona
+twardy limit **10 rund Operator→Evaluator** (właściciel 2026-12-30; wcześniej 5). Eskalacja modelu (właściciel, 2026-12-30): jeżeli 5 rund na Haiku nie domknęło tematu, rundy 6–10 tego samego ID robi Sonnet 5.6 na poziomie medium (Operator, Obrona, Evaluator, Final Control), bez pytania. Prace 3D (Sonnet high) bez zmian. Runda to jedna faktycznie uruchomiona
 próba Operatora oraz przypisany do niej Evaluator: runda początkowa i każda kolejna
 korekta liczą się osobno. Licznik zwiększa się przed dispatchiem Operatora, więc
 techniczny `BLOCK`, `TIMEOUT`, `INFRA` lub `ZWIS` po rozpoczęciu próby także zużywa
