@@ -68,3 +68,6 @@ Allowlista rozszerzona o: rust-port/engine/src/domain/player_production.rs, rust
 
 ## DOPISEK KIEROWNIKA DZIAŁU 2026-12-30 (runda 3, wznowienie od Final Control)
 Final Control rundy 3 przerwał limit użycia 2026-12-25; Evaluator zakończył PASS-WITH-NOTES bez ustaleń. Dołączono wip e5fad4d3f (konflikty tylko w tests/suites, rozwiązane przez generate.py). Oceniany jest stan po tym scaleniu, zakres wobec e5fad4d3f. Sprawdź też, czy kod z wip od c46267959 nie zakłada 4 terenów. Zmiana wzorca src-tauri/src/gpu3d/testdata/city-panel-march.json, opisana w raporcie Operatora, jest na allowliście.
+
+## DOPISEK KIEROWNIKA DZIAŁU 2026-12-30 (runda 5, po scaleniu z wip)
+Stan po scaleniu: baf49fed5. src-tauri z --features gpu3d: gpu3d::arrival::march_tests::a_finished_march_names_its_unit_once pada deterministycznie (3/3, src/gpu3d/arrival.rs:524). Test i fixture testdata/next-army.json przyszły z wip (D2: b091fc8a4, 75fbf96e4). Hipoteza, do potwierdzenia pomiarem: fixture zakłada dawny teren, jak w ustaleniu FC r3. Popraw tylko test (np. płaski teren w zapisie testowym), bez osłabiania asercji. Allowlista rozszerzona o src-tauri/src/gpu3d/arrival.rs (tylko moduł testów). Po poprawce pełne testy src-tauri z gpu3d. Pełny cargo test silnika uruchamiaj z CARGO_BUILD_JOBS=1 (przy 2 rustc dostał SIGKILL z braku pamięci).
