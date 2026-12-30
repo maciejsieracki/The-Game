@@ -101,7 +101,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 11. KURSOR-TRYBY — [OPUS/low] kursor nad mapą wg trybu (ruch, atak, budowa) jak web.
 12. TOOLTIP-HEKSA-3D — [OPUS/low] podpowiedź heksa po najechaniu w oknie 3D (dane jak hexContextTooltip web).
 13. MENU-KONTEKSTOWE — [OPUS/low] prawy klik na heksie/jednostce jak web.
-14. MINIMAPA-KAMERA — [OPUS/low] minimapa ↔ kamera 3D (klik przesuwa kamerę, prostokąt widoku) jak web.
+14. MINIMAPA-KAMERA — [OPUS/low] minimapa ↔ kamera 3D (klik przesuwa kamerę, prostokąt widoku) jak web. ✅ -fc 6dda2dd29d
 15. FOCUS-UTRATA-OKNA — [OPUS/low] zachowanie pętli przy utracie fokusu/minimalizacji (pauza klatek jak web rAF).
 16. DOUBLE-CLICK-I-DRAG — [OPUS/low] przeciąganie mapy i dwuklik jak web (progi z weba).
 17. EKRAN-LADOWANIA-3D — [OPUS/low] stan ładowania okna 3D (pierwsza klatka) jak web loading.
@@ -180,7 +180,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 90. TEST-BLAD-NOWEJ-GRY-PAMIEC — [HAIKU/high] niski priorytet, po poz. 65+66: src-tauri/frontend-v2/src/main.newgame-error.test.mjs przechodzi przy domyślnym limicie sterty Node 2 GB (dziś przerywa się po 18 z 21 testów); zwalnianie pamięci między przypadkami, pomiar szczytu przed i po, bez usuwania przypadków (z D2-35+56 r3). ⏸ W KOLEJCE
 91. BITWA-ESC-INNE-NAKLADKI — [OPUS/low] po poz. 52 węzeł B: w bitwie bez panelu miasta Escape wciśnięty w oknie 3D zamyka inną otwartą nakładkę w main (np. listę armii) jak web (pin 07d2fbd72, gra/src/ui/escapeOverlayStack.ts:59-66); dziś zatrzymuje go strażnik bitwy w gpu3d/window_keys.rs, a wynik pilnuje siege_tests.rs (z D2-65). ✅ -fc 2bc8bf483e
 92. BITWA-PIXELRATIO — [OPUS/low] po poz. 35+56 na wip: przy otwartej bitwie rozdzielczość okna 3D wynika ze skali ekranu (rig.scale()), a nie z frame_pixel_ratio liczonego z oddalenia mapy (gpu3d/runtime.rs:1372-1376), jak web (pin 07d2fbd72, gra/src/battle/battleScene.ts:3414 devicePixelRatio); test wartości przy oddalonej mapie, przed bitwą, w bitwie i po niej. ✅ -fc d41fbb2289
-93. LOD-OKNO-BRYLY — [3D, SONNET/high] okno map3d od poziomu oddalenia 2 chowa bryły gór i wzgórz oraz dekor brzegu jak web 1:1 (pin 07d2fbd72, gra/src/render/scene.ts:3375 i :3391, progi zoomLod.ts:36-48); dziś src-tauri/src/gpu3d/scene.rs:1359-1370 (world_batches) rysuje je na każdym poziomie; renderer offscreen ma to z D1-60 (retain_terrain_at_zoom, styled_decor w gpu/session_map.rs) (od orkiestratora). ⏸ W KOLEJCE
+93. LOD-OKNO-BRYLY — [3D, SONNET/high] okno map3d od poziomu oddalenia 2 chowa bryły gór i wzgórz oraz dekor brzegu jak web 1:1 (pin 07d2fbd72, gra/src/render/scene.ts:3375 i :3391, progi zoomLod.ts:36-48); dziś src-tauri/src/gpu3d/scene.rs:1359-1370 (world_batches) rysuje je na każdym poziomie; renderer offscreen ma to z D1-60 (retain_terrain_at_zoom, styled_decor w gpu/session_map.rs) (od orkiestratora). ▶ w toku
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
