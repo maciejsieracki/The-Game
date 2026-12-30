@@ -178,14 +178,14 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.67 / 0.07 / 0.9871 | 0.67 / 0.07 / 0.9871 | unit_figure 2.93 / 2.21 / 0.9395 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9890 | 0.30 / 0.16 / 0.9890 | owce@10,10#0 0.68 / 0.00 / 0.9781 | PASS |
 
-All 66 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 71 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
 `worker_fields`, `token_signs`, `general_ring*`, `move_range`, `relief_objects`, `galley`,
 `herd_oasis`, `roads`, `trade_routes`,
 `siege`, `build_highlight`, `terraces`, `unit_plates`, `owner_colors`, `battle_*`,
-`map_flat`, `map_flattened`, `map_hills`, `map_mountains`, `map_forest`.
+`map_flat`, `map_flattened`, `map_hills`, `map_mountains`, `map_forest`, `unit_set_*`.
 
 The `shadow:*` ROIs of the city and unit scenes are not in this table, see
 "Shadow ROIs".
@@ -428,7 +428,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 66 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 71 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -674,7 +674,8 @@ Mesa llvmpipe with MSAA 4×, see "Reference rasteriser"):
 
 The units are small at this zoom (~15 px): the ROI catches a missing unit,
 not reliably a swapped variant of similar size; the variant itself is
-pinned by the K1 table test.
+pinned by the K1 table test, and all units are judged closer in
+"Every unit".
 
 ## City size scene (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223)
 
@@ -1346,7 +1347,7 @@ Rust `draw_order`; the page compares it with the sorted render lists of three.js
 fails the scene. So does a web object without a Rust counterpart (`webOnly`: no
 object with the same renderOrder and sort point within 1e-3): its pairs would drop
 out of the comparison, and the ROIs do not see a drawn object whose sort point is
-wrong. `webOnly` is 0 in all 66 scenes, in medium and in high. Negative tests that
+wrong. `webOnly` is 0 in all 71 scenes, in medium and in high. Negative tests that
 change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
 `_DROP_LABEL`, `_LABEL_SCALE`, `_WRONG_CLOUDS`) set `webOnlyAllowed` in
 `scene.json`, so they fail by their ROIs. `WEB_COMPARE_DROP_INDEX` does not need
@@ -2171,3 +2172,61 @@ keeps it on in a negative test):
 `brickRed` (city with `mury`: the stone wall in 0x8b3a2a, `siegeWall.ts:1218-1224`) is in
 `SiegeWallOpts`; `battle_siege` compares its colours with the web `buildSiegeWall`. The
 window does not get it yet: `BattleFortDto` has no field for it.
+
+## Every unit (R-CLAUDE-R3D-D1-SCENA-JEDNOSTKI-KOMPLET-20261230)
+
+`unit_set_a` to `unit_set_e` (`tests/gpu_web_compare/unit_sets.rs`) show the map token of all 75
+rows of `units.json` and of the civilians `Osadnik` and `Robotnik`, one per hex, on bare meadow
+(the galley on shallow water), 14-16 per scene, owners 0 / 1 / 2 in turn. Both sides go through
+the unit renderer of the map (`UnitRenderer.sync`, `MapUnitRenderer::sync`). The older unit scenes
+showed 13 of them.
+
+**The web model.** `buildUnitModel(cat, ownerColor, typeId)` gives every one of the 77 its own
+model; no unit falls back to a model shared by its category, and `applyCultureOverrides` adds
+nothing to a unit of the game. The nearest to "the same model in another culture" are the chariots of
+`decorateChariot`: the Mycenaean and the Shang one share all geometry and differ by materials.
+
+**Data test.** `tests/unit_catalog.rs` compares each token of the port with the model the web
+`sync` builds at the pin, for two owners: per mesh the vertices, triangles, hash of the vertex data
+and of the world matrix (bit for bit) and the material. The list of units comes from
+`rust-port/engine/data/units.json`: a new row fails until the reference is generated again
+(`tests/fixtures/unit_catalog/README.md`) and the unit has a place in `UNIT_SETS`. The builders
+that set a position on their own group (`buildWlocznikBrazOpus5`, `buildMiecznikBrazOpus5`) lose it
+on both sides: `sync` writes the position of the token there.
+
+**ROIs.** 160, on the model alone:
+
+- `<unit>`: the box of the model below its stat plate, whole 8 x 8 SSIM windows. The bars of the
+  plate are left out: in the third row their edges lie on pixel centres, and SwiftShader and
+  lavapipe round them apart (with them the ROI of six correct units had SSIM 0.836-0.900);
+- `<unit>#owner`: the window (16 x 16 to 8 x 8 px) with the most pixels that follow the owner
+  colour, found by drawing the tokens in black and in white;
+- `<unit>#<other unit>`: the window where the Mycenaean, Shang and Egyptian chariots differ most
+  from each other.
+
+| scene | medium, frame | worst ROI | high, frame | worst ROI |
+|---|---|---|---|---|
+| `unit_set_a` | 0.38 / 0.30 / 0.9835 | Wojownik z mieczem i tarczą 0.95 / 1.35 / 0.9254 | 0.57 / 0.07 / 0.9885 | Wojownik#owner 4.60 / 0.00 / 0.9315 |
+| `unit_set_b` | 0.38 / 0.30 / 0.9839 | Hastati#owner 0.85 / 1.56 / 0.9623 | 0.57 / 0.07 / 0.9887 | Piechota induska#owner 4.72 / 2.34 / 0.9432 |
+| `unit_set_c` | 0.38 / 0.29 / 0.9836 | Triari#owner 0.68 / 0.78 / 0.9337 | 0.56 / 0.07 / 0.9887 | Hu Ben Wei (Gwardia Tygrysa)#owner 3.78 / 1.56 / 0.9350 |
+| `unit_set_d` | 0.38 / 0.29 / 0.9830 | Oszczepnik#owner 4.60 / 0.00 / 0.9410 | 0.54 / 0.07 / 0.9883 | Łucznik nubijski 2.28 / 0.08 / 0.9249 |
+| `unit_set_e` | 0.21 / 0.20 / 0.9893 | Rydwan sumeryjski#owner 0.58 / 0.39 / 0.9413 | 0.60 / 0.06 / 0.9889 | Konnica#owner 4.04 / 0.00 / 0.9449 |
+
+**Negative tests** (Rust frame only; ring and plate stay): `WEB_COMPARE_DROP_LABEL=<unit>`,
+`WEB_COMPARE_SWAP_LABEL=<unit>=<other unit>`, `WEB_COMPARE_OWNER_LABEL=<unit>=<owner id>`; the last
+two take several units separated with `;`, which is how the table was measured (the ROIs of two
+units never overlap). A swap is with every other unit of the same `categoryOf` category (Falanga
+with Hastati, the scout with Wojownik, the two civilians with each other; the galley has no
+other ship), an owner is each of the seven other colours of `OWNER_COLORS`.
+
+| negative | cases | caught, medium | caught, high |
+|---|---|---|---|
+| model missing | 77 | 77 | 77 |
+| model of another unit of the category | 677 | 677 | 677 |
+| colours of another owner | 539 | 538 | 503 |
+
+The swaps closest to passing are the chariots of the third ROI: the Shang one drawn as the
+Mycenaean one has MAE 9.34 in medium and 13.43 in high there (limit 8), while its other ROIs pass.
+The 37 owner colours that pass are on units with few owner pixels; 21 of them are orange or pink.
+For every unit at least 3 of the 7 wrong colours fail in each quality, and
+`a_wrong_unit_owner_or_culture_is_a_difference` of the data test catches all of them.
