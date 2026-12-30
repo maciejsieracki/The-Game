@@ -47,6 +47,9 @@ pub mod map_click;
 pub mod map_ui;
 #[cfg(test)]
 mod map_ui_tests;
+pub mod minimap_view;
+#[cfg(test)]
+mod minimap_view_tests;
 pub mod move_anim;
 pub mod pacing;
 pub mod panel_window;

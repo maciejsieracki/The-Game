@@ -26,6 +26,7 @@ use civ_renderer::pick::hex::ClientRect;
 use serde::Deserialize;
 
 use super::map_ui::MapUi;
+use super::minimap_view::{compute_viewport, MinimapView};
 use super::siege_lead::BattleKey;
 
 /// Former app event of the input (KAMERA-C); now only the name used in
@@ -336,6 +337,8 @@ impl InputGate for MapGate {
 #[derive(Clone, Debug)]
 pub struct CameraRig {
     controller: Option<CameraController>,
+    /// The last view told to the minimap of `main`.
+    minimap_view: Option<MinimapView>,
     map_size: Option<(u32, u32)>,
     session: Option<u64>,
     size: (u32, u32),
@@ -355,6 +358,7 @@ impl CameraRig {
     pub const fn new(width: u32, height: u32) -> Self {
         Self {
             controller: None,
+            minimap_view: None,
             map_size: None,
             session: None,
             size: (width, height),
@@ -538,6 +542,17 @@ impl CameraRig {
     #[must_use]
     pub fn focus_state(&self) -> Option<FocusState> {
         self.controller.as_ref().map(CameraController::focus_state)
+    }
+
+    /// The view for the minimap of `main` when it has changed since the last
+    /// call: other hexes in view or another game (`None` before a map is
+    /// bound, and for a camera that stands still).
+    pub fn take_minimap_view(&mut self) -> Option<MinimapView> {
+        let view = MinimapView {
+            session_generation: self.session?,
+            viewport: compute_viewport(self.map_size?, self.focus_state()?, &self.client_rect()),
+        };
+        (self.minimap_view.replace(view) != Some(view)).then_some(view)
     }
 
     /// The controller (tests, diagnostics).
