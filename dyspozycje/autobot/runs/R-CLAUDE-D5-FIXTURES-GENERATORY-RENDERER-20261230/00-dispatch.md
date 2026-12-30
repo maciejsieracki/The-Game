@@ -33,3 +33,9 @@ Generator, który niczego nie zapisał, porównany z oryginałem wygląda jak zg
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, deployu, zmian w gra/. Agenci nie pushują.
+
+## DOPISEK 2026-12-30, RUNDA 2 (rozstrzygnięcia działu, sprawy techniczne)
+1. Metadane node/V8 w wyjściu: porównuj resztę bajt w bajt, a pola wersji pomijaj jawną listą (plik i pole). Dane muszą być identyczne.
+2. Liczba generatorów: obowiązuje zmierzona (37), rejestr jest nieaktualny. K1 obejmuje wszystkie.
+3. Grupa esbuild: zależności pinowane instaluj w scratch i zmierz. Grupa Chromium z innym pinem przeglądarki: nie instaluj przeglądarek; opisz każdy generator jako „niepilnowany” z powodem i wymaganiem. Strażnik pilnuje odtwarzalnych i czerwienieje na generator spoza spisu.
+Zrób K1, K3, K4, K5.
