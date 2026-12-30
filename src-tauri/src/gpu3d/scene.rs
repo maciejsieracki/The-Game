@@ -64,9 +64,14 @@ use civ_renderer::rivers::{RiverRibbons, DEFAULT_RIVER_RENDER_STAGE};
 use civ_renderer::session_map::rivers::river_ribbons_of_view;
 use civ_renderer::view::{FogSets, MapUiState};
 
-use super::build_ghost::{BuildMode, BuildView};
+use super::build_ghost::BuildView;
+use super::map_ui::{BuildMode, MapUi};
 use crate::bridge::{CivEngineAdapter, EngineBridge};
-use crate::EngineBridgeRenderSource;
+
+#[cfg(test)]
+use super::map_ui_tests::EditedSource as Source;
+#[cfg(not(test))]
+use crate::EngineBridgeRenderSource as Source;
 
 /// Background of the window before the session scene exists (solid frame);
 /// a built scene clears to `map_scene_background` (web `palette.deepOcean` /
@@ -78,7 +83,7 @@ type SharedEngine = Arc<Mutex<EngineBridge<CivEngineAdapter>>>;
 /// The renderer scene of one engine session.
 pub struct SessionScene {
     engine: SharedEngine,
-    client: RenderClient<EngineBridgeRenderSource>,
+    client: RenderClient<Source>,
     generation: u64,
     /// Quality settings of the session resolved for its map.
     quality: QualityEffects,
@@ -349,7 +354,7 @@ impl SessionScene {
         render: QualityTier,
         detail: QualityTier,
     ) -> Result<Self, String> {
-        let source = EngineBridgeRenderSource::new(Arc::clone(&engine), generation);
+        let source = Source::new(Arc::clone(&engine), generation);
         let mut client = RenderClient::new(source, detail);
         client
             .on_session_created_for_generation(generation)
@@ -455,9 +460,8 @@ impl SessionScene {
 
     /// The badge part of `CityRenderer.sync` (`cities.ts:542-610`) after the
     /// city models of the last frame, or `syncStatChips` (`:644-660`) after a
-    /// badge LOD or hover change (`lod_only`). UI state = the web start
-    /// (`MapUiState::WEB_INITIAL`: no city panel, chips shown) plus the
-    /// hovered badge.
+    /// badge LOD or hover change (`lod_only`). UI state = the one of `main`
+    /// ([`Self::set_map_ui`]) plus the hovered badge.
     fn sync_badges(&mut self, lod_only: bool) -> Result<(), String> {
         let cities = self
             .client
@@ -479,7 +483,7 @@ impl SessionScene {
             .cities();
         let ui = MapUiState {
             hover_stat_chip_city_id: self.hover_badge,
-            ..MapUiState::WEB_INITIAL
+            ..self.client.ui().map_ui
         };
         let r = if lod_only {
             self.chips.sync_stat_chips(&cities, models, &ui)
@@ -497,6 +501,40 @@ impl SessionScene {
         self.badge_textures
             .retain(|k, _| cached.contains(&k.as_str()));
         Ok(())
+    }
+
+    /// Shows the map with the interface state of `main` (web
+    /// `applyCityPanelWorldView`, `main.ts:6589-6615`, and the toggles of the
+    /// minimap): the frame in memory is composed again, the engine is not
+    /// asked, except for the hexes of a new build mode
+    /// ([`Self::set_build_mode`]). Returns `true` when the state changed, an
+    /// equal one does nothing. The switches and the city panel keep the hover,
+    /// the selection and the route.
+    ///
+    /// # Errors
+    ///
+    /// When the frame cannot be composed or the engine refuses the build mode.
+    pub fn set_map_ui(&mut self, ui: &MapUi) -> Result<bool, String> {
+        let gates = self.apply_map_ui(ui.renderer())?;
+        Ok(self.set_build_mode(&ui.build_mode)? || gates)
+    }
+
+    fn apply_map_ui(&mut self, map_ui: MapUiState) -> Result<bool, String> {
+        if self.client.ui().map_ui == map_ui {
+            return Ok(false);
+        }
+        self.client
+            .set_map_ui(map_ui)
+            .map_err(|e| format!("map UI state: {e}"))?;
+        self.sync_badges(false)?;
+        Ok(true)
+    }
+
+    /// `isVisible` of `_cityRenderOpts` (`main.ts:2973-2976`): under the city
+    /// panel only its city is on the map.
+    fn city_shown(&self, city_id: &str) -> bool {
+        let panel = self.client.ui().map_ui.city_panel_view_city_id;
+        panel.is_none_or(|id| civ_renderer::view::city_id_string(id) == city_id)
     }
 
     /// Keys of the painted badge textures in memory, sorted.
@@ -671,7 +709,8 @@ impl SessionScene {
         let scene = self.scene()?;
         let paint = |e| format!("city alert glyph: {e:?}");
         let mut out = Vec::new();
-        for s in scene.revolt().sprites() {
+        let revolts = scene.revolt().sprites().iter();
+        for s in revolts.filter(|s| self.city_shown(&s.city_id)) {
             let Some(parent) = scene.cities().city(&s.city_id) else {
                 continue;
             };
@@ -725,13 +764,13 @@ impl SessionScene {
     /// # Errors
     ///
     /// When the engine refuses the frame.
-    pub fn set_build_mode(&mut self, mode: BuildMode) -> Result<bool, String> {
-        if *self.build.mode() == mode {
+    pub fn set_build_mode(&mut self, mode: &BuildMode) -> Result<bool, String> {
+        if self.build.mode() == mode {
             return Ok(false);
         }
         mode.apply(&mut self.client)
             .map_err(|e| format!("build mode {mode:?}: {e}"))?;
-        self.build.set_mode(mode);
+        self.build.set_mode(mode.clone());
         Ok(true)
     }
 
@@ -1061,7 +1100,8 @@ impl SessionScene {
             std::mem::swap(&mut rebuilt.badge_textures, &mut self.badge_textures);
             rebuilt.hover_badge = self.hover_badge;
             rebuilt.pulse_sec = self.pulse_sec;
-            if *self.build.mode() != BuildMode::Closed {
+            rebuilt.apply_map_ui(self.client.ui().map_ui)?;
+            if *self.build.mode() != (BuildMode::Off {}) {
                 rebuilt
                     .client
                     .set_ui(self.client.ui().clone())
@@ -1185,7 +1225,28 @@ impl SessionScene {
     ///
     /// When the scene was not built.
     pub fn object_batches(&self, zoom: &ZoomLodFlags) -> Result<Vec<MeshBatch>, String> {
-        self.object_batches_with_units(zoom).map(|(b, _)| b)
+        self.shown_batches_with_units(zoom).map(|(b, _)| b)
+    }
+
+    /// [`Self::object_batches_with_units`] without the cities that the city
+    /// panel hides: the renderer syncs its cities by the fog alone. The cities
+    /// are after the units, so the range stays right. The marks of the build
+    /// mode and of a siege stay: the web asks no city panel about them.
+    ///
+    /// # Errors
+    ///
+    /// When the scene was not built.
+    pub fn shown_batches_with_units(
+        &self,
+        zoom: &ZoomLodFlags,
+    ) -> Result<(Vec<MeshBatch>, std::ops::Range<usize>), String> {
+        let (mut batches, units) = self.object_batches_with_units(zoom)?;
+        batches.retain(|b| {
+            let label = b.label.strip_prefix("city:");
+            let label = label.or_else(|| b.label.strip_prefix("outline:"));
+            label.is_none_or(|l| self.city_shown(l.split('#').next().unwrap_or(l)))
+        });
+        Ok((batches, units))
     }
 
     /// [`Self::object_batches`] with the index range of the unit part
