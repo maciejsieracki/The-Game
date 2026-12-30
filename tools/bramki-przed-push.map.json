@@ -431,6 +431,7 @@
         "src-tauri/frontend-v2/**",
         "gra/**",
         "src-tauri/src/gpu3d/**",
+        "src-tauri/src/lib.rs",
         "locales/**",
         "rust-port/engine/data/**",
         "rust-port/view-model/src/diplo_list.rs",
