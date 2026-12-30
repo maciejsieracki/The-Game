@@ -163,6 +163,21 @@
       "kodNieSprawdzono": 3,
       "polecenia": [["node", "tools/web-compare-lokalnie.mjs"]]
     },
+    "gpu3d-filtr-testy": {
+      "opis": "Testy lokalnej bramki gpu3d (tools/gpu3d-filtr.test.mjs): regula wyboru modulow, argumenty cargo, klasyfikacja wyniku (zielona, czerwona, NIE SPRAWDZONO), wiazanie z mapa",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/gpu3d-filtr.test.mjs"]]
+    },
+    "gpu3d-lokalnie": {
+      "opis": "Testy gpu3d lokalnie (tools/gpu3d-filtr.mjs): cargo test --features gpu3d, szeregowo, REQUIRE_GPU=1 (jak tauri-gpu3d.yml); wybiera filtr modulu zmienionego pliku, a dla wspolnego modulu albo wejscia spoza modulu caly zestaw. Brak adaptera (Mesa lavapipe), SKIPPED albo 0 uruchomionych testow = NIE SPRAWDZONO (kod 3), nigdy zielone. Dlugi (kompilacja z cecha gpu3d, zimno kilka minut; caly zestaw ok. 20 min): tylko z --pelne. Nota o zakresie: regula wyboru (naglowek tools/gpu3d-filtr.mjs, pkt 5) daje w tym repo caly zestaw dla 26 z 29 modulow gpu3d, bo modul uzywany przez inne moduly zawsze idzie w caly zestaw; zawezenie wymaga domkniecia zaleznosci przez cechy i inferencje typow, wiec nie jest zrobione; ryzyko resztkowe opisane w naglowku skryptu. Cel cargo: CARGO_TARGET_DIR ustawiony przez bramke (albo --cel-cargo <katalog> przy bramki-przed-push.mjs); bez niego katalog tymczasowy w /tmp",
+      "szybka": false,
+      "katalog": ".",
+      "cargo": true,
+      "narzedzia": ["cargo", "node"],
+      "kodNieSprawdzono": 3,
+      "polecenia": [["node", "tools/gpu3d-filtr.mjs", "--baza", "{BAZA}"]]
+    },
     "bridge-contract-engine": {
       "opis": "Test kontraktu mostu: rust-port/engine/tests/bridge_contract.rs (include_str! na src-tauri/src/lib.rs)",
       "szybka": true,
@@ -325,7 +340,7 @@
       ]
     },
     "renderer-testy": {
-      "opis": "Testy renderera (rust-renderer.yml; dlugie)",
+      "opis": "Testy renderera bez cechy gpu (lokalnie; dlugie). W CI osobnego kroku CPU nie ma od R-CLAUDE-D5-CI-RENDERER-TESTY-DWA-RAZY-20261230: te testy biegna w kroku Tests (feature gpu) w rust-renderer.yml, job linux (--all-targets --features gpu)",
       "szybka": false,
       "katalog": "rust-port/renderer",
       "cargo": true,
@@ -524,6 +539,16 @@
       "opis": "pin weba builda web_compare (build-web.sh) i lista pinow (web-pins.tsv): jeden pin, przypisany do web-compare; pobranie pinu w rust-renderer.yml (straznik tools/web-compare-pin*.mjs)",
       "wzorce": ["rust-port/renderer/tools/web_compare/build-web.sh", ".github/scripts/web-pins.tsv", ".github/workflows/rust-renderer.yml", "tools/web-compare-pin*.mjs"],
       "bramki": ["web-compare-pin-testy"]
+    },
+    {
+      "opis": "testy gpu3d lokalnie (tauri-gpu3d.yml): zmiana src-tauri, locales, sciezek workflow albo skryptu czasu wybiera bramke gpu3d-lokalnie; zmiana path-deps src-tauri (rust-port/*) idzie przez graf crate (wpis crate src-tauri). Workflow sam nie ma lokalnych bramek, zob. workflowy",
+      "wzorce": ["src-tauri/**", "locales/**", ".github/workflows/tauri-gpu3d.yml", ".github/scripts/apt-install.sh", "tools/gpu3d-czasy.mjs"],
+      "bramki": ["gpu3d-lokalnie"]
+    },
+    {
+      "opis": "regula wyboru testow gpu3d i ich testy (tools/gpu3d-filtr*.mjs)",
+      "wzorce": ["tools/gpu3d-filtr*.mjs"],
+      "bramki": ["gpu3d-filtr-testy"]
     }
   ],
   "pozaCrate": ["src-tauri/frontend-v2/**"],
@@ -551,7 +576,7 @@
       "powod": "Spike poza workflow z zakresu galezi; brak bramki lokalnej."
     },
     "src-tauri": {
-      "bramki": ["src-tauri-clippy"]
+      "bramki": ["src-tauri-clippy", "gpu3d-lokalnie"]
     }
   },
   "workflowy": {
@@ -630,7 +655,7 @@
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --all-targets --features gpu",
-          "powod": "Testy gpu na Mesa lavapipe, szeregowo, z guardem SKIPPED w CI (job linux i msrv na Rust 1.88); lokalnie brak gwarancji adaptera, SKIPPED przeszedlby jako zielone. Robi CI."
+          "powod": "Testy gpu na Mesa lavapipe, szeregowo, z guardem SKIPPED w CI (job linux na Rust 1.100.1; job msrv na 1.88 tylko kompiluje cele testowe, bez uruchamiania, R-CLAUDE-D5-CI-MSRV-RENDERER-NO-RUN-20261230); lokalnie brak gwarancji adaptera, SKIPPED przeszedlby jako zielone. Robi CI."
         },
         {
           "wzorzec": "web-compare-podsumowanie.mjs --baseline",
@@ -651,7 +676,7 @@
           "powod": "Testy gpu3d szeregowo z REQUIRE_GPU=1 wymagaja adaptera wgpu (Mesa lavapipe w CI). Lokalnie brak gwarancji adaptera, a SKIPPED przeszedlby jako zielone. Robi to CI (job gpu3d)."
         }
       ],
-      "tylkoCI": "Testy gpu3d i e2e Tauri wymagaja GPU i uruchomienia powloki; robi to CI."
+      "tylkoCI": "Pelny zestaw testow gpu3d na Mesa lavapipe (REQUIRE_GPU=1, szeregowo) i pomiar czasu w CI robi CI. Lokalnie testy gpu3d dla zmienionych modulow uruchamia bramka gpu3d-lokalnie (regula w regulach mapy, tylko z --pelne); bez adaptera daje NIE SPRAWDZONO."
     },
     "tauri-windows.yml": {
       "lokalne": [],

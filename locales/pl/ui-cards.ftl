@@ -105,7 +105,7 @@ spr-epoka-kamienia = Epoka Kamienia
 spr-epoka-br-x0105-zu = Epoka Br&#x0105;zu
 spr-epoka-x17b-elaza = Epoka &#x17B;elaza
 spr-x25cf-z-x0142-ota = &#x25CF; z&#x0142;ota po&#x015B;wiata = aktualny cel
-spr-nie-udalo-sie-odswiezyc = Nie udalo sie odswiezyc drzewka. Zamknij i otworz ponownie.
+spr-nie-udalo-sie-odswiezyc = Nie udało się odświeżyć drzewka. Zamknij i otwórz ponownie.
 
 # src/ui/techTreeView.ts
 ttvw-kamien = Kamień
