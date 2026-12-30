@@ -8,8 +8,8 @@ bhte-dystansowe = Ranged
 bhte-lucznicy = Archers
 
 # src/ui/scienceHubHud.ts
-shhd-pn-t = SP/t
-shhd-pn = PN
+shhd-pn-t = Science pts/t
+shhd-pn = Science pts
 shhd-zablokowany = locked
 
 # src/ui/unitRecruitCard.ts
@@ -19,7 +19,7 @@ urcd-tys = k
 # src/ui/empireOverlayHud.ts
 eohd-zamknij = Close
 eohd-imperium = Empire:
-eohd-kultury = culture
+eohd-kultury = Culture pts
 eohd-miast = cities
 eohd-progi-zasiegu = Range thresholds:
 eohd-do-progu = To threshold
@@ -72,7 +72,7 @@ ebe-zywnosc = Food
 ebe-skarbiec = Treasury
 ebe-nauka-zapas = Science (stock)
 ebe-epoka = Era
-ebe-badana = Researched
+ebe-badana = Researching
 
 # src/ui/hexContextTooltip.ts
 hctp-odblok = unlock.
@@ -87,7 +87,6 @@ cupk-hp = HP
 mmu-the-game = THE GAME
 
 # src/ui/diplomacyNegotiationModal.ts
-dnml-szt = pcs)
 dnml-partner = Partner:
 dnml-koszyk = (basket).
 dnml-ponownie = again.

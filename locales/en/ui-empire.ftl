@@ -24,8 +24,7 @@ edpl-teraz-od-zawarcia-umowy = now — from the moment the Trade Agreement is si
 edpl-doliczy-sie-dodatkowo-5 = an extra 5% of THIS route's distance income is added to this city's Tax.
 edpl-5-brak-targowisko = 5% — missing: Market
 edpl-premia-5-za-budynek = 5% bonus for a trade building on both sides of the route: 5% of THIS route's distance income,
-edpl-doliczone-addytywnie-do-podatk = added to this city's Tax (not directly to the treasury — it still goes through
-edpl-przez-korupcje-i-podzial = corruption and the Science/Treasury/Wealth sliders).
+edpl-doliczone-addytywnie-do-podatk = added to this city's Tax (not directly to the treasury — it still goes through corruption and the Science/Treasury/Wealth sliders).
 edpl-5-budynek = 5% building
 edpl-bez-budynku-handlowego-targowi = without a trade building (Market/Port) — you earn the distance income
 edpl-naliczasz-z-nich-normalnie = from them normally, but the 5% bonus waits for a building.
@@ -53,9 +52,15 @@ edpl-koszty = − costs
 edpl-skarbiec-sie-wyczerpuje = The treasury is running out
 edpl-koszty-przewyzszaja-wplywy = costs exceed income.
 edpl-przy-zerze-utrzymanie-budynkow = At zero, building upkeep is no longer covered.
-edpl-handel-handel = +{ $handel } trade
+edpl-handel-handel = +{ $handel } { $handelNum ->
+    [one] from trade
+   *[other] from trade
+    }
 edpl-bez-handlu = no trade
-edpl-budynki = buildings
+edpl-budynki-licznik = { $count } { $countNum ->
+    [one] building
+   *[other] buildings
+    }
 edpl-wplywy-ture = INCOME / TURN
 edpl-koszty-ture = COSTS / TURN
 edpl-skarbiec-imperium-bilans-ture-2 = IMPERIAL TREASURY — BALANCE / TURN
@@ -137,20 +142,19 @@ edpl-brutto = Gross
 edpl-netto = net
 edpl-ture = / turn
 edpl-nauka-imperium = IMPERIAL SCIENCE
-edpl-pn-ture = SP / turn
-edpl-pn = SP
+edpl-pn-ture = Science pts / turn
+edpl-pn = Science pts
 edpl-nauka-nie-ma-dzis = (Science has no costs today — gross = net)
 edpl-bank-badan = Research bank
-edpl-pn-2 = PN
+edpl-pn-2 = Science pts
 edpl-brak-miast-produkcja-nauki = No cities — Science production will appear once you found settlements.
-edpl-pn-finansowana = SP · funded
+edpl-pn-finansowana = Science pts · funded
 edpl-podatku = of tax
 edpl-tur = turns
 edpl-1-tury = 1 turn
 edpl-badane-teraz = RESEARCHING NOW
-edpl-pn-eta = SP · ETA
-edpl-koszt-celu-nieznany-dane = Target cost unknown (tech data
-edpl-niedopasowane-bank = mismatched) · bank
+edpl-pn-eta = Science pts · ETA
+edpl-koszt-celu-nieznany-dane = Target cost unknown (tech data mismatched) · bank
 edpl-brak-wybranego-celu = No target selected
 edpl-zrodlo-finansowania = FUNDING SOURCE
 edpl-podatku-2 = % of tax
@@ -179,47 +183,44 @@ edpl-praca-suma-do-puli = LABOUR = total to the imperial pool and to the city's 
 edpl-pieniadz-wplyw-netto-do = MONEY = net income to the treasury after sliders
 edpl-zywnosc-bilans-lokalny-miasta = FOOD = local city balance (production − rations)
 edpl-wzrost-szacowany-wzrostu-ludno = GROWTH = estimated % population growth (details in the city panel)
-edpl-surowce-zapotrzebowanie-surowc = RESOURCES = resource demand of buildings built IN THIS city / turn (full,
-edpl-bez-klamrowania-do-zapasu = not clamped to the storage stock — see “See consumption details”
-edpl-nizej-obywatele = below) — citizens
+edpl-surowce-zapotrzebowanie-surowc = RESOURCES = resource demand of buildings built IN THIS city / turn (full, not clamped to the storage stock — see “See consumption details” below) — citizens
 edpl-magazyn-centralny-i-wojsko = (central storage) and the army (moving around the map) are civ-wide, not split by city;
 edpl-to-popyt-przypisany-do = this is the DEMAND assigned to the city — the actual storage drain comes from the pool of the WHOLE empire
 edpl-surowiec-moze-zejsc-z = (a resource may come from another city's stock); full breakdown buildings/citizens/army per
 edpl-surowiec-sekcja-surowce-karta = resource: RESOURCES section → resource card → "See consumption details".
 edpl-wiersz-suma-srednia = The “TOTAL / AVERAGE” row
 edpl-na-dole-suma-dla = at the bottom — a sum for each column except
-edpl-wzrost-tam-srednia-z = GROWTH (there an average of the cities whose growth is known).
+edpl-wzrost-tam-srednia-z = GROWTH (an average of the cities whose growth is known).
 edpl-cale-imperium = Whole empire
 edpl-miasta-produkcja = CITIES — PRODUCTION
 edpl-0-miast = 0 cities
-edpl-praca = Labor
+edpl-praca = Labour
 edpl-pkt-ture = pts/turn
 edpl-skarbiec = treasury
 edpl-ture-2 = /turn
 edpl-nauka-3 = science
-edpl-pn-ture-2 = SP/turn
+edpl-pn-ture-2 = Science pts/turn
 edpl-produkowanych-surowcow-imperiu = resources produced (empire)
 edpl-wplywy-do-skarbca = Treasury income
 edpl-podatek-2 = TAX
 edpl-szlaki = ROUTES
 edpl-utrz-bud = BLDG. UPKEEP
-edpl-cala-cywilizacja = WHOLE CIVILIZATION
+edpl-cala-cywilizacja = WHOLE CIVILISATION
 edpl-podatek-wplyw-brutto-miasta = TAX = the city's gross income without trade route income (Money pts/turn)
 edpl-szlaki-dochod-z-tras = ROUTES = income from trade routes · BLDG. UPKEEP = upkeep of this city's buildings.
-edpl-bez-utrzymania-jednostek-to = Without unit upkeep — that is a cost of the whole civilization, not of the city.
+edpl-bez-utrzymania-jednostek-to = Without unit upkeep — that is a cost of the whole civilisation, not of the city.
 edpl-pelny-bilans-imperium-zakladka = Full empire balance: Treasury tab.
 edpl-produkcja-nauki = Science production
 edpl-suma-zakresu = Scope total:
-edpl-bank-nauki-imperium = imperial research bank:
-edpl-pn-pasek-udzial-miasta = SP. Bar = the city's share relative to
+edpl-bank-nauki-imperium = imperial science bank:
+edpl-pn-pasek-udzial-miasta = Science pts. Bar = the city's share relative to
 edpl-najsilniejszego-w-zakresie = the strongest one in scope.
 edpl-produkowane-surowce = Produced resources
 edpl-brak-surowcow-z-dodatnia = No resources with positive own production.
 edpl-w-mag = in stor.
-edpl-cala-cywilizacja-nchecked-z = WHOLE CIVILIZATION · { $nChecked } of
+edpl-cala-cywilizacja-nchecked-z = WHOLE CIVILISATION · { $nChecked } of
 edpl-szt-ture = pcs/turn
-edpl-produkcja-wlasna-ture-teren = OWN production / turn (terrain + converters, without diplomatic
-edpl-dyplomatycznych-liczba-calego = agreements) — a figure for the whole empire: the engine does not split resource production by
+edpl-produkcja-wlasna-ture-teren = OWN production / turn (terrain + converters, without diplomatic agreements) — a figure for the whole empire: the engine does not split resource production by
 edpl-miasta-wiec-ta-sekcja = city, so this section does not change with the scope switch. Unchecking greys the entry out
 edpl-i-wyjmuje-ja-z = and removes it from the total. Storage stocks and consumption: Resources tab.
 edpl-brak-wybudowanych-budynkow-w = No buildings built in scope.
@@ -232,13 +233,11 @@ edpl-buduje-teraz = BUILDING NOW
 edpl-w-kolejce = IN QUEUE
 edpl-pusta = empty
 edpl-wstrzymana = paused
-edpl-pasek-ukonczenie-pozycji-na = Bar = COMPLETION of the item at the front (accumulated progress ÷ its
-edpl-koszt-0-100 = cost, 0-100%) —
+edpl-pasek-ukonczenie-pozycji-na = Bar = COMPLETION of the item at the front (accumulated progress ÷ its cost, 0-100%) —
 edpl-nie = not
 edpl-udzial-wzgledem-innych-miast = a share relative to other cities, unlike the bar in the
 edpl-produkcja-nauki-wygaszony-pase = "Science production" section. A greyed bar = the queue is paused, progress does not grow.
-edpl-procent-dotyczy-wylacznie-pozy = The percentage applies ONLY to the item at the front of the queue (Labour progress
-edpl-zgromadzony-na-tym-budynku = accumulated on that building/unit). “In queue”
+edpl-procent-dotyczy-wylacznie-pozy = The percentage applies ONLY to the item at the front of the queue (Labour progress accumulated on that building/unit). “In queue”
 edpl-liczba-pozycji-za-frontem = = number of items BEHIND the front — their
 edpl-ewentualny-wczesniejszy-postep = possible earlier progress is not shown in this view.
 edpl-brak-aktywnej-produkcji-w = No active production in scope.
@@ -287,11 +286,10 @@ edpl-obca-religia = Foreign religion:
 edpl-wyznawcow-imperium = % of the empire's followers
 edpl-zdrowie = Health
 edpl-budynki-zdrowia = HEALTH BUILDINGS
-edpl-cywilizacja = CIVILIZATION
+edpl-cywilizacja = CIVILISATION
 edpl-studnia-akwedukt-laznia-public = Well · Aqueduct · Public bath. They raise Happiness
-edpl-patrz-budynki = (see “Buildings”
-edpl-w-rozbiciu-zrodel-nizej = in the source breakdown below) and the city's population cap.
-edpl-szczescie-zadowolenie = Happiness · contentment
+edpl-patrz-budynki = (see “Buildings” in the source breakdown below) and the city's population cap.
+edpl-szczescie-zadowolenie = Happiness
 edpl-suma-netto-wszystkie-miasta = Net total (all cities)
 edpl-poziom-zadowolenia-pojawi-sie = The happiness level will appear after the first turn.
 edpl-rozbicie-na-zrodla-pojawi = The source breakdown will appear after the first turn.
@@ -302,8 +300,7 @@ edpl-na-ture-silnik-pomija = to turn (the engine skips sources with value 0) —
 edpl-prawo-i-administracja = Law and administration
 edpl-prawo = LAW
 edpl-budynki-3 = BUILDINGS
-edpl-prawo-udzial-prawa-w = LAW = the share of Law in this city's Order (garrison, Palace,
-edpl-dom-starszyzny-dwor-zarzadcy = Elders' House/Steward's Court/Praetorium/Tribunal/Court — the same number as the city panel).
+edpl-prawo-udzial-prawa-w = LAW = the share of Law in this city's Order (garrison, Palace, Elders' House/Steward's Court/Praetorium/Tribunal/Court — the same number as the city panel).
 edpl-budynki-liczba-budynkow-tej = BUILDINGS = number of buildings of this group.
 edpl-wartosci-prawa-pojawia-sie = Law values will appear after the first turn.
 edpl-racje = RATIONS
@@ -322,8 +319,7 @@ edpl-z-citizenrescount-surowcow-wym = of the { $citizenResCount } { $citizenResC
     [one] resource
    *[other] resources
   } required in this era separately, not their sum. The
-edpl-cywilizacja-to-zuzycie-calego = CIVILIZATION row is the consumption of the whole empire (the engine computes it from the sum of citizens, not city by
-edpl-miescie-rozbicie-per-surowiec = city). Per-resource breakdown: Resources tab → card → "See consumption details".
+edpl-cywilizacja-to-zuzycie-calego = CIVILISATION row is the consumption of the whole empire (the engine computes it from the sum of citizens, not city by city). Per-resource breakdown: Resources tab → card → "See consumption details".
 edpl-pula-rekrutow-imperium = Imperial recruit pool:
 edpl-mozna-werbowac = can recruit:
 edpl-jedn = units
@@ -333,7 +329,7 @@ edpl-max = MAX
 edpl-odnowa = REPLENISH
 edpl-jedn-2 = UNITS
 edpl-razem-imperium = TOTAL (empire)
-edpl-werb-jednostki-zuzywa-rekrutow = Recruiting a unit uses recruits from the pool of the whole civilization (sum of cities).
+edpl-werb-jednostki-zuzywa-rekrutow = Recruiting a unit uses recruits from the pool of the whole civilisation (sum of cities).
 edpl-pasek-wypelnienie-puli-wzglede = Bar = pool filling relative to the empire maximum.
 edpl-jedn-rekruci-miasta-koszt = UNITS = city recruits ÷ unit cost in the current era (for information, not rounded down).
 edpl-produkcja-jednostek = Unit production
@@ -401,14 +397,12 @@ edpl-wojsko-zapotrzebowanie = Army (demand)
 edpl-suma-rozbicia-tej-tury = Total of this turn's breakdown
 edpl-budynki-i-wojsko-pokazuja = Buildings and Army show
 edpl-zapotrzebowanie = demand
-edpl-pelne-bez-klamrowania-do = (full, not clamped to
-edpl-zapasu-przy-niedoborze-magazyn = the stock) — with a storage shortage the total may exceed what actually left the storage. Citizens show
+edpl-pelne-bez-klamrowania-do = (full, not clamped to the stock) — with a storage shortage the total may exceed what actually left the storage. Citizens show
 edpl-drenaz-realny = the actual drain
 edpl-klamrowany-do-dostepnego-zapas = (clamped to the available stock).
 edpl-produkcja-2 = Production:
 edpl-ture-liczona-osobno-od = / turn — counted SEPARATELY from
-edpl-rozbicia-powyzej-rateperturn-t = the breakdown above (“{ $ratePerTurn }/turn” shown on the card is production ± diplomacy,
-edpl-bez-zuzycia = WITHOUT consumption).
+edpl-rozbicia-powyzej-rateperturn-t = the breakdown above (“{ $ratePerTurn }/turn” shown on the card is production ± diplomacy, WITHOUT consumption).
 edpl-surowiec-jeszcze-nie-wdrozony = resource not yet implemented in the game
 edpl-spada = FALLING
 edpl-pelny = FULL
@@ -472,7 +466,7 @@ edpl-co-ture-niezaleznie-od = every turn, regardless of buildings (since T3 trad
 edpl-tyle-tras-nie-ma = That many routes do not yet have a trade building
 edpl-targowisko-port-po-obu = (Market/Port) on both sides of the route — their 5% bonus is not counted.
 edpl-brak-aktywnych-tras-handlowych-2 = No active trade routes. Required: a Trade Agreement
-edpl-szlakow-z-obca-cywilizacja = (of routes) with a foreign civilization, no war with it and a connection between the cities — by land,
+edpl-szlakow-z-obca-cywilizacja = (of routes) with a foreign civilisation, no war with it and a connection between the cities — by land,
 edpl-albo-morska-jesli-ladowej = or by sea if there is no land one (sea requires a Port on BOTH sides). A trade
 edpl-handlowy-nie-jest-juz = building is no longer needed for a route to appear — it only unlocks the 5% bonus.
 edpl-bonus-cudow-swiata = World wonder bonus:
@@ -497,7 +491,7 @@ edpl-typow = types
 edpl-miasto-niedokarmione = city underfed
 edpl-miasta-niedokarmione = cities underfed
 edpl-miast-niedokarmionych = cities underfed
-edpl-uchwaly-cywilizacyjne = CIVILIZATION DECREES
+edpl-uchwaly-cywilizacyjne = CIVILISATION DECREES
 edpl-parametry-globalne = GLOBAL PARAMETERS
 edpl-epoka = Era
 edpl-tura = Turn
@@ -521,7 +515,7 @@ edpl-gospodarcza = Economic
 edpl-militarna = Military
 edpl-ranking = Ranking
 edpl-twoja-pozycja = Your position:
-edpl-cywilizacji-uwzglednia-nieodkr = civilizations (includes undiscovered)
+edpl-cywilizacji-uwzglednia-nieodkr = civilisations (includes undiscovered)
 edpl-respekt-wobec = Respect towards
 edpl-twoja-moc-playerpower-vs = % (your power { $playerPower } vs { $theirPower })
 edpl-praca-pula = Labour (pool)

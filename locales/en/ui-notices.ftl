@@ -1,18 +1,18 @@
 # UI texts moved by tools/i18n-codemod.mjs (R-CLAUDE-I18N-TEKSTY-UI-B-20261222); English draft.
 
 # src/ui/cityCaptureNotice.ts
-ccn-show-all-resources = Show all resources (
+ccn-show-all-resources = Show all resources ({ $n })
 ccn-balance-title = Capture balance
 ccn-elimination = ELIMINATION!
 ccn-city-captured = City captured
-ccn-last-city = — last city taken, civilization eliminated
+ccn-last-city = — last city taken, civilisation eliminated
 ccn-enter-city = Enter city
 ccn-back-to-map = Back to map
 ccn-close = Close
 
 # src/ui/cityAttackChoice.ts
 cac-garrison-count = Garrison: {""}
-cac-garrison-units = {""} units
+cac-garrison-units = {""} unit(s)
 cac-garrison = Garrison
 cac-garrison-empty = Empty garrison
 cac-kicker = Attack on a city
@@ -53,7 +53,7 @@ ufp-info = Information
 ufp-cancel = Cancel
 
 # src/ui/cityUnitPick.ts
-cup-prompt = A city and troops on the same tile
+cup-prompt = A city and troops on the same hex
 cup-population = Population {""}
 cup-movement = Movement {""}
 cup-kicker = Same hex
@@ -69,7 +69,7 @@ hsh-hint = Step away from the screen — click when the player of { $to } is rea
 hsh-continue = Click to continue
 
 # src/ui/triumphCityStateNotice.ts
-tn-your-civ = Your civilization
+tn-your-civ = Your civilisation
 tn-city-fallback = city
 tn-title = TRIUMPH!
 tn-kicker = Triumph
@@ -79,7 +79,7 @@ tn-body-last = The last city-state — { $city } — is now under your rule.
 tn-understood = Understood
 
 # src/ui/civElimNotice.ts
-cen-civ-fallback = Civilization
+cen-civ-fallback = Civilisation
 cen-conquest = Conquest
 cen-diplomacy = Diplomacy
 cen-title = ELIMINATION!

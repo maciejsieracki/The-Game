@@ -79,16 +79,32 @@
 //!   discs whatever the frame carries, until the next `setHighlight` writer
 //!   (`selectPlayerUnit` / `refreshBuildHighlight`).
 //!
+//! Owners (R-CLAUDE-R3D-D1-JEDNOSTKI-KOLOR-20261224): `owners[]` →
+//! [`UnitOwners`] = the three resolvers of `wireUnitRendererRingStance`
+//! (`main.ts:10336-10384`), given to the renderer before every sync, as the
+//! pin closures read the live state at every call. The renderer decides what
+//! a change rebuilds (`units.ts:6120-6151`): a new ring stance or a new unit
+//! owner builds the token again, a new colour of the same owner reaches only
+//! the plate (`:6228-6236`).
+//!
 //! No game rules here: only the order of the pin calls and the conversions.
+
+use std::collections::HashMap;
+use std::sync::Arc;
 
 use civ_view_model as vm;
 
+use super::cities::{owner_emblem_context, CityAdapterError};
 use super::convert::{owner_i64, pick_hex, unit_id_string};
 use super::overlays::MapUiState;
 use crate::map_units::consts::{HIGHLIGHT_OPACITY, IMPROVEMENT_BUILD_HIGHLIGHT_OPACITY};
-use crate::map_units::{MapUnitRenderer, PathRouteOptions, TurnStop};
+use crate::map_units::{
+    default_owner_color, default_ring_stance, MapUnitRenderer, PathRouteOptions, RingStance,
+    TurnStop,
+};
 use crate::models::unit_core::registry::NotYetPorted;
 use crate::pick::hex::HexCoord;
+use crate::units::overlay::emblem::OwnerEmblemContext;
 
 /// Where the single highlight layer of [`MapUnitRenderer`] comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -307,6 +323,90 @@ impl UnitOverlayInputs {
             Some((hexes, opts)) => renderer.set_path_route(hexes, opts),
             None => renderer.clear_path_route(),
         }
+    }
+}
+
+/// `unitRingStanceForPlayer(ownerId)` (`main.ts:10337-10342`): the viewer is
+/// `own`, barbarians and an owner at war are `hostile`, everyone else
+/// (alliance, peace, no contact, city-states) is `neutral`.
+#[must_use]
+pub const fn unit_ring_stance(o: &vm::OwnerViewDto) -> RingStance {
+    if matches!(o.relation_to_viewer, vm::RelationToViewer::Own) {
+        return RingStance::Own;
+    }
+    if o.is_barbarian || matches!(o.relation_to_viewer, vm::RelationToViewer::Wojna) {
+        return RingStance::Hostile;
+    }
+    RingStance::Neutral
+}
+
+/// What the unit renderer asks about one owner.
+#[derive(Debug, Clone, PartialEq)]
+struct UnitOwner {
+    /// `setOwnerColorFn(civColorFn)` (`main.ts:10346`).
+    color: u32,
+    /// `setRingStanceResolver(unitRingStanceForPlayer)` (`:10345`).
+    stance: RingStance,
+    /// `setOwnerEmblemResolver(…)` (`:10373-10384`).
+    emblem: OwnerEmblemContext,
+}
+
+/// `owners[]` as the resolvers of [`MapUnitRenderer`]
+/// (`wireUnitRendererRingStance`, `main.ts:10344-10386`), keyed by the legacy
+/// owner number.
+#[derive(Debug, Clone, PartialEq)]
+pub struct UnitOwners(Arc<HashMap<i64, UnitOwner>>);
+
+impl UnitOwners {
+    /// The table of one frame.
+    ///
+    /// # Errors
+    ///
+    /// - [`CityAdapterError::DuplicateOwner`];
+    /// - [`CityAdapterError::MissingOwner`] for a unit whose owner is not in
+    ///   `owners[]`: its colour and relation would have to be invented.
+    pub fn from_dto(
+        owners: &[vm::OwnerViewDto],
+        units: &[vm::UnitViewDto],
+    ) -> Result<Self, CityAdapterError> {
+        let mut table = HashMap::with_capacity(owners.len());
+        for o in owners {
+            let owner = owner_i64(o.owner_id);
+            let entry = UnitOwner {
+                color: o.color,
+                stance: unit_ring_stance(o),
+                emblem: owner_emblem_context(o),
+            };
+            if table.insert(owner, entry).is_some() {
+                return Err(CityAdapterError::DuplicateOwner { owner });
+            }
+        }
+        for u in units {
+            let owner = owner_i64(u.owner_id);
+            if !table.contains_key(&owner) {
+                return Err(CityAdapterError::MissingOwner { owner });
+            }
+        }
+        Ok(Self(Arc::new(table)))
+    }
+
+    /// Sets the three resolvers. An owner outside `owners[]` (no unit has one,
+    /// [`Self::from_dto`]) keeps the class defaults.
+    pub fn apply(&self, renderer: &mut MapUnitRenderer) {
+        let t = Arc::clone(&self.0);
+        renderer.set_ring_stance_resolver(move |o| {
+            t.get(&o)
+                .map_or_else(|| default_ring_stance(o), |e| e.stance)
+        });
+        let t = Arc::clone(&self.0);
+        renderer.set_owner_color_fn(move |o| {
+            t.get(&o)
+                .map_or_else(|| default_owner_color(o), |e| e.color)
+        });
+        let t = Arc::clone(&self.0);
+        renderer.set_owner_emblem_resolver(Some(Box::new(move |o| {
+            t.get(&o).map(|e| e.emblem.clone())
+        })));
     }
 }
 

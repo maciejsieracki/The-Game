@@ -124,7 +124,7 @@ test('the language of the player, at once', () => {
   assert.match(left(), /Wall integrity.*Wall segment damaged.*catapults are needed/s);
   assert.doesNotMatch(port().textContent, /[ąćęłńóśźż]|\[bpan/i);
   send({ ...state, gateOpen: true }, 'en');
-  assert.match(port().textContent, /Assault points.*Gate breach open.*Defenders on the walls2 units/s);
+  assert.match(port().textContent, /Storm points.*Gate breach open.*Defenders on the walls2 units/s);
   assert.doesNotMatch(port().textContent, /[ąćęłńóśźż]|\[bpan/i);
   send({ ...state, catapults: 0 }, 'pl');
   assert.match(left(), /Integralność murów.*potrzebne katapulty/s);

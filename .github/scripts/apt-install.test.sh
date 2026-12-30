@@ -82,5 +82,17 @@ deps 'deps: count differs from the list' 'Missing system dependencies (3):\n  pk
 deps 'deps: unknown format' 'sudo apt-get install pkg-a pkg-b\n' 0 1 0
 deps 'deps: Playwright failed' '' 1 1 0
 
+# Workflows install system packages only through these scripts: no `--with-deps` (Playwright runs its own apt-get on the
+# default mirror, without the fallback and without a time limit) and no direct `apt-get install` in a workflow line.
+# Comment lines are skipped; the matches are printed with their line numbers.
+for wf in "$here"/../workflows/*.yml; do
+  hits="$(grep -n -e '--with-deps' -e 'apt-get[^#]*install' "$wf" | grep -v ':[[:space:]]*#' || true)"
+  if [ -n "$hits" ]; then
+    echo "FAIL $(basename "$wf"): direct package install, use apt-install.sh or playwright-deps.sh"
+    echo "$hits"
+    failures=1
+  fi
+done
+
 [ "$failures" -eq 0 ] && echo 'apt-install: all tests pass'
 exit "$failures"

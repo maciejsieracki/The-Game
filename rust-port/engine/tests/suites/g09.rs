@@ -7,6 +7,8 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_repin_d2_head.rs"]
+mod p6_repin_d2_head;
 #[path = "../p6_repin_d2_imp.rs"]
 mod p6_repin_d2_imp;
 #[path = "../p6_repin_d2_tail.rs"]
@@ -49,6 +51,8 @@ mod p6_repin_ekonomia_e_spichlerz;
 mod p6_repin_ekonomia_e_terrain_rates;
 #[path = "../p6_repin_ekonomii_era.rs"]
 mod p6_repin_ekonomii_era;
+#[path = "../p6_repin_jednostki.rs"]
+mod p6_repin_jednostki;
 #[path = "../p6_repin_oblezenie_cooldown.rs"]
 mod p6_repin_oblezenie_cooldown;
 #[path = "../p6_repin_oblezenie_limit_cap.rs"]
@@ -103,7 +107,3 @@ mod p6_repin_wojna_c_war_brake;
 mod p6_repin_wojna_d_engage;
 #[path = "../p6_repin_wojna_d_vectors.rs"]
 mod p6_repin_wojna_d_vectors;
-#[path = "../p6_sesja_ai_a.rs"]
-mod p6_sesja_ai_a;
-#[path = "../p6_sesja_ai_b.rs"]
-mod p6_sesja_ai_b;

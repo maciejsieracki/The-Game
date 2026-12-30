@@ -21,10 +21,11 @@ use serde::Serialize;
 
 use super::arrival::Arrival;
 use super::battle::{world_input_allowed, BattleOverlay};
-use super::battle_camera::tick_battle_camera;
+use super::battle_camera::{canvas_of, tick_battle_camera};
 use super::camera::{CameraRig, MarchPoint, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
 use super::map_click::{run_click, ClickEffect, ClickTracker, MapMouse};
+use super::map_ui::MapUi;
 use super::move_anim::{capture, detect, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::plate_pick::{hover_badge, map_target};
@@ -33,6 +34,7 @@ use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene
 use super::siege_end::SiegeEndDesk;
 use super::siege_lead::{BattleKey, SiegeInbox, SiegeLead};
 use super::state_event::MainEvent;
+use super::window_keys::BattleSignal;
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
 use civ_renderer::core::zoom_lod::ZoomLodFlags;
 use civ_renderer::pick::hex::HexCoord;
@@ -112,6 +114,8 @@ pub struct ThreadArgs {
     pub autopilot: Option<Autopilot>,
     /// Sends an event of the map to `main`; `false` = not sent.
     pub to_main: Box<dyn Fn(MainEvent) -> bool + Send>,
+    /// Tells `main` that a battle has covered or left the map.
+    pub battle_to_main: Box<dyn Fn(bool) + Send>,
     /// Called once when the autopilot finished (the app exits from here).
     pub on_done: Option<Box<dyn FnOnce() + Send>>,
 }
@@ -312,6 +316,8 @@ pub(crate) struct World {
     to_main: Vec<MainEvent>,
     /// Events of a march, which wait for its end.
     arrival: Arrival,
+    /// The last interface state sent by `main`; its session may come later.
+    map_ui: Option<MapUi>,
 }
 
 /// [`SessionScene::world_batches`] kept between frames, with the slot of the
@@ -393,6 +399,10 @@ impl World {
             _ => self.scene = Some(SessionScene::load(Arc::clone(engine), generation)?),
         }
         let scene = self.scene.as_mut().ok_or("scene vanished")?;
+        if let Some(ui) = self.map_ui.as_ref().filter(|ui| ui.is_for(scene)) {
+            scene.set_map_ui(ui)?;
+        }
+        scene.set_pulse_time(now);
         scene.set_gliding(false);
         let record = scene.last_player_move()?;
         self.seen_move_seq = record.as_ref().map(|m| m.seq);
@@ -405,13 +415,35 @@ impl World {
             scene.set_gliding(true);
         }
         scene.set_zoom_flags(&self.zoom);
-        let (objects, units) = scene.object_batches_with_units(&self.zoom)?;
+        let (objects, units) = scene.shown_batches_with_units(&self.zoom)?;
         self.objects = objects;
         if self.move_anim.is_some() {
             self.move_units = Some(units);
         }
         self.draw = WorldDrawList::build(scene, &self.objects)?;
         Ok(self.battle.sync_or_report(scene.battle()))
+    }
+
+    /// Takes the interface state of `main` and shows it. A state of an older
+    /// session is dropped, one of a session that is not loaded yet waits for
+    /// it. Returns `true` when the frame changed and must be redrawn.
+    fn set_map_ui(&mut self, ui: &MapUi) -> Result<bool, String> {
+        let shown = self.scene.as_ref().map(SessionScene::generation);
+        let known = self.map_ui.as_ref().map(|known| known.session_generation);
+        if shown.max(known) > Some(ui.session_generation) {
+            return Ok(false);
+        }
+        self.map_ui = Some(ui.clone());
+        let Some(scene) = self.scene.as_mut().filter(|scene| ui.is_for(scene)) else {
+            return Ok(false);
+        };
+        if !scene.set_map_ui(ui)? {
+            return Ok(false);
+        }
+        self.objects = scene.object_batches(&self.zoom)?;
+        self.draw = WorldDrawList::build(scene, &self.objects)?;
+        self.move_units = None;
+        Ok(true)
     }
 
     /// One frame of the move glide at `now` (seconds): moves the stack
@@ -446,7 +478,7 @@ impl World {
                 self.unit_builds += 1;
             }
             _ => {
-                let (objects, range) = scene.object_batches_with_units(&self.zoom)?;
+                let (objects, range) = scene.shown_batches_with_units(&self.zoom)?;
                 self.objects = objects;
                 self.draw = WorldDrawList::build(scene, &self.objects)?;
                 self.move_units = Some(range);
@@ -515,6 +547,7 @@ impl World {
                 extra.extend(scene.city_alert_batches(&camera, size.0, size.1)?);
                 // R-CLAUDE-R3D-ZAZNACZENIE-B: turn numbers over the route preview (per frame).
                 extra.extend(scene.route_label_batches(&camera, size.0, size.1)?);
+                extra.extend(scene.build_mode_batches());
                 let effects = scene.frame_effects()?;
                 let clear = self.draw.clear;
                 let cache = &mut self.gpu_cache;
@@ -570,6 +603,17 @@ impl World {
             return Ok(false);
         };
         let (cx, cy) = rig.css_point(x, y);
+        if scene.build_view().mode().places() {
+            // `handleBuildModeHover`, then `hoverKey = null` (`:32273-32278`).
+            let hex = scene.pick_hex(&camera, &rig.client_rect(), cx, cy)?;
+            let ghost = scene.build_hover(hex)?;
+            let hex = scene.hover_after_cancel(None);
+            let route = set_hover(scene, &mut self.objects, &mut self.draw, &self.zoom, hex)?;
+            if route {
+                self.move_units = None;
+            }
+            return Ok(ghost || route);
+        }
         let hex = if scene.selected_unit().is_some() && self.move_anim.is_none() {
             map_target(scene, &camera, &rig.client_rect(), cx, cy)?
         } else {
@@ -728,7 +772,9 @@ fn set_hover(
 /// battle covers the map (`main.ts:6742`) the cursor only drops the badge
 /// hover, a click does nothing and the input goes to the battle
 /// ([`battle_key`]) and its camera instead, unless the city panel takes it
-/// ([`CameraRig::city_panel_takes`]). Errors are reported, the loop goes on.
+/// ([`CameraRig::city_panel_takes`]). The interface state of `main` changes
+/// the map at any time ([`World::set_map_ui`]). Errors are reported, the loop
+/// goes on.
 fn map_input(
     world: &mut World,
     engine: &SharedEngine,
@@ -737,6 +783,14 @@ fn map_input(
     input: &WindowInput,
     report: impl FnOnce(String),
 ) {
+    if let WindowInput::MapUi(ui) = input {
+        match world.set_map_ui(ui) {
+            Ok(true) => state.camera_changed(),
+            Ok(false) => {}
+            Err(e) => report(e),
+        }
+        return;
+    }
     let click = world.press.on_input(input, rig, world.battle.is_open());
     if let Some(click) = click {
         match world.click(engine, rig, click) {
@@ -845,6 +899,7 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         city_pick_seq: 0,
         to_main: Vec::new(),
         arrival: Arrival::default(),
+        map_ui: None,
     }
 }
 
@@ -907,6 +962,12 @@ pub(crate) fn test_render(
     world.last_image(ctx).expect("image")
 }
 
+/// The cached draw list of a test world.
+#[cfg(test)]
+pub(super) fn test_draw_list(world: &World) -> &[MeshBatch] {
+    &world.draw.batches
+}
+
 /// The scene of a test world.
 #[cfg(test)]
 pub(crate) fn test_scene(world: &World) -> &SessionScene {
@@ -941,7 +1002,9 @@ pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, cover
             rig.apply(input);
             rig.scale() != scale_before
         }
-        LoopCmd::Input(input) if !world_input_allowed(input, covered) => false,
+        LoopCmd::Input(input) if !world_input_allowed(input, covered) && !input.ends_map_drag() => {
+            false
+        }
         LoopCmd::Input(input) => rig.apply(input),
         LoopCmd::Resize { width, height } => rig.apply(&WindowInput::Resize {
             width: *width,
@@ -993,6 +1056,17 @@ pub(crate) fn tick_move(
         Ok(true) => state.camera_changed(),
         Ok(false) => {}
         Err(e) => report(e),
+    }
+}
+
+/// The plan of a window frame with the siege marker pulse: a frame in which
+/// nothing changed is drawn too while a city is besieged and no battle covers
+/// the map.
+pub(super) fn pulse_plan(plan: FramePlan, world: &World) -> FramePlan {
+    let besieged = world.scene.as_ref().is_some_and(SessionScene::besieged);
+    match plan {
+        FramePlan::Present if besieged && !world.battle.is_open() => FramePlan::Redraw,
+        plan => plan,
     }
 }
 
@@ -1149,12 +1223,6 @@ pub(super) fn send_to_main(world: &mut World, to_main: &dyn Fn(MainEvent) -> boo
     }
 }
 
-/// The panels over the battle, when they have changed.
-fn panels_event(siege: &mut SiegeLead) -> Option<MainEvent> {
-    let panels = siege.take_panels()?;
-    Some(MainEvent::BattlePanels(panels.map(Box::new)))
-}
-
 /// The world while the loop runs. When it is dropped (the loop has ended or a
 /// panic unwinds its thread), the events that still wait go to `main`: nobody
 /// else would send them.
@@ -1187,9 +1255,8 @@ impl Drop for LastEvents<'_> {
     fn drop(&mut self) {
         let world = &mut *self.world;
         world.arrival.end(&mut world.to_main);
-        if let Some(siege) = world.siege.as_mut() {
-            siege.close_panels();
-            world.to_main.extend(panels_event(siege));
+        if world.siege.as_mut().is_some_and(SiegeLead::close_panels) {
+            world.to_main.push(MainEvent::BattlePanels(None));
         }
         send_to_main(world, self.to_main);
     }
@@ -1217,12 +1284,20 @@ pub(super) fn tick_frame(
         world.to_main.extend(saved);
         let end = siege.take_events().into_iter().map(MainEvent::SiegeEnd);
         world.to_main.extend(end);
-        world.to_main.extend(panels_event(siege));
     }
     if world.battle.is_open() {
         world.cancel_city_pick();
     }
     tick_battle_camera(state, &mut world.battle, rig, shown);
+    // After the camera, like the minimap of the web (`battleScene.ts:9281`, `:9287`).
+    if let Some(siege) = world.siege.as_mut() {
+        let panels = siege.take_panels(&world.battle, &canvas_of(&rig.client_rect()));
+        let panels = panels.map(|panels| MainEvent::BattlePanels(panels.map(Box::new)));
+        world.to_main.extend(panels);
+    }
+    if let Some(scene) = world.scene.as_mut() {
+        scene.set_pulse_time(now);
+    }
     tick_move(state, world, now, report);
     // A battle stops the glide; a window without an area loads nothing.
     let glide = world.move_anim.as_ref().filter(|_| !world.battle.is_open());
@@ -1245,6 +1320,7 @@ fn thread_main(args: ThreadArgs) {
         stats,
         autopilot,
         to_main,
+        battle_to_main,
         on_done,
     } = args;
     let (mut ctx, adapter) = match init_gpu(&instance, &surface) {
@@ -1309,8 +1385,10 @@ fn thread_main(args: ThreadArgs) {
         city_pick_seq: 0,
         to_main: Vec::new(),
         arrival: Arrival::default(),
+        map_ui: None,
     };
     let mut world = LastEvents::new(&mut world, &to_main);
+    let mut battle_signal = BattleSignal::new(battle_to_main);
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
     let started = Instant::now();
@@ -1350,7 +1428,7 @@ fn thread_main(args: ThreadArgs) {
         );
         send_to_main(&mut world, &to_main);
         last_tick = now;
-        let plan = state.plan();
+        let plan = pulse_plan(state.plan(), &world);
         match plan {
             FramePlan::Exit => break 'frames,
             FramePlan::Idle | FramePlan::Present => {}
@@ -1383,6 +1461,7 @@ fn thread_main(args: ThreadArgs) {
             FramePlan::Redraw => {}
         }
         with_stats(&stats, |s| publish_guards(&world, &rig, s));
+        battle_signal.tell(world.battle.is_open());
         if matches!(plan, FramePlan::Reload { .. } | FramePlan::Redraw) {
             let window = state.size();
             if presenter.size() != window {

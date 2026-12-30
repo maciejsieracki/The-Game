@@ -11,9 +11,24 @@ import { expandDivergence } from '../i18n-overlay.mjs';
  * a space at the end of a value is no longer an exception outside the divergence mechanism).
  */
 const asRendered = (s) => s.replaceAll('{" "}', ' ');
-const ENTRIES = JSON.parse(readFileSync(new URL('../i18n-web-divergence.json', import.meta.url), 'utf8'))
+const BASE_ENTRIES = JSON.parse(readFileSync(new URL('../i18n-web-divergence.json', import.meta.url), 'utf8'))
   .entries.filter((e) => e.lang === 'pl' && e.kind !== 'plural')
   .map((e) => ({ ...e, value: asRendered(e.value), webValue: asRendered(e.webValue) }));
+/**
+ * A text node in the harness DOM may serialise an ASCII `"` as `&quot;` (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224: a value with a closing
+ * ASCII quote, e.g. `„Indywidualne").`). Each value that holds `"` gets a second form with `&quot;`; markup attributes keep the raw form.
+ */
+// Why this does not add masking of other DOM nodes (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224, Evaluator r1 pkt 7): only 2 of the 98 declared
+// non-plural pl pairs hold an ASCII `"` in `value` (bmhd-p-praca-ulepszenia-reczny, edpl-grupy-wg-building-group). QUOTED_FORMS
+// adds no new pair: it is the same declared pair with `"` written as `&quot;`, so it replaces text only where that declared
+// value already matches. The raw form stays too: a global `"` -> `&quot;` replacement was measured to break 4 emp-group diffs
+// (entries whose values sit inside HTML attributes), so the change is limited to the declared pairs.
+const QUOTED_FORMS = BASE_ENTRIES.filter((e) => e.value.includes('"')).map((e) => ({
+  ...e,
+  value: e.value.replaceAll('"', '&quot;'),
+  webValue: e.webValue.replaceAll('"', '&quot;'),
+}));
+const ENTRIES = [...BASE_ENTRIES, ...QUOTED_FORMS];
 
 /** Port text after the declared divergences are replaced by `webValue` (Fluent variables match any text). */
 export const k4DomText = (text) => expandDivergence(text, ENTRIES).out;
