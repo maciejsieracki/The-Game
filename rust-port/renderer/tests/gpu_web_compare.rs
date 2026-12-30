@@ -184,6 +184,10 @@
 //! negative tests in [`unit_sets`]): `unit_set_a` to `unit_set_e`, the token of every
 //! unit of `units.json`; `tests/unit_catalog.rs` keeps the list complete.
 //!
+//! Scenes of R-CLAUDE-R3D-D1-SCENA-MIASTO-BUNT-20261230 (with ROI, code and negative
+//! tests in [`revolt`]): `revolt` and `revolt_far`, the revolt sprite of a city over
+//! the city renderer at two camera distances.
+//!
 //! `scene.json` `terrainTriangles`: the triangles `buildScene` must have in every
 //! scene ([`terrain_triangles`]).
 //!
@@ -239,6 +243,8 @@ mod session_move;
 mod ruin_sets;
 #[path = "gpu_web_compare/ruins.rs"]
 mod ruins;
+#[path = "gpu_web_compare/revolt.rs"]
+mod revolt;
 #[path = "unit_catalog/mod.rs"]
 mod sets;
 #[path = "gpu_web_compare/unit_sets.rs"]
@@ -1471,7 +1477,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors", "battle_field", "battle_desert", "battle_siege", "battle_field_near", "map_flat", "map_flattened", "map_hills", "map_mountains", "map_forest", "unit_set_a", "unit_set_b", "unit_set_c", "unit_set_d", "unit_set_e", "wonder_ruins", "wonder_ruins_b", "wonder_ruins_c", "walls_stone_age", "walls_greek", "walls_rome", "battle_units", "battle_units_siege", "battle_units_move", "battle_units_attack", "fog_sight", "stack_moved", "unit_embarked", "city_entered"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors", "battle_field", "battle_desert", "battle_siege", "battle_field_near", "map_flat", "map_flattened", "map_hills", "map_mountains", "map_forest", "unit_set_a", "unit_set_b", "unit_set_c", "unit_set_d", "unit_set_e", "revolt", "revolt_far", "wonder_ruins", "wonder_ruins_b", "wonder_ruins_c", "walls_stone_age", "walls_greek", "walls_rome", "battle_units", "battle_units_siege", "battle_units_move", "battle_units_attack", "fog_sight", "stack_moved", "unit_embarked", "city_entered"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -2215,12 +2221,13 @@ fn river_overlay(
 /// every object, so the order is checked there in full. Nor is
 /// `WEB_COMPARE_DROP_INDEX`: map objects are opaque, so none of them is in
 /// `drawOrder` (`webOnly` 0 for every index of every map-object scene).
-const CHANGED_OBJECTS_ENV: [&str; 5] = [
+const CHANGED_OBJECTS_ENV: [&str; 6] = [
     "WEB_COMPARE_NO_RIVERS",
     "WEB_COMPARE_DROP_OBJECT",
     "WEB_COMPARE_DROP_LABEL",
     "WEB_COMPARE_LABEL_SCALE",
     "WEB_COMPARE_WRONG_CLOUDS",
+    "WEB_COMPARE_REVOLT",
 ];
 
 /// `drawOrder` of `scene.json`: the river meshes and every transparent object
@@ -3648,6 +3655,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         hexes
     } else if let Some(hexes) = ruins::focus(&scene) {
         hexes
+    } else if let Some(hexes) = revolt::focus(&scene) {
+        hexes
     } else if scene == "hills" {
         hill_hexes(&full, map_object_count(&scene))
     } else if scene == SMALL_OBJECTS_SCENE {
@@ -3709,6 +3718,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     unit_sets::prepare(&mut full, &scene);
     walls::prepare(&mut full, &scene);
     ruins::prepare(&mut full, &scene);
+    revolt::prepare(&mut full, &scene);
     let compact = fixture::compact(&full);
     // Negative test of `coast`: the first coast hex flooded (Rust only).
     let terrain_compact = if scene == "coast" && drop_object {
@@ -3776,6 +3786,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         (s.cam, None)
     } else if scene == marks::SIEGE_SCENE {
         (marks::siege_camera(&full), None)
+    } else if scene == revolt::FAR {
+        (revolt::far_camera(&full), None)
     } else if focus.is_empty() {
         (camera(map_w, map_h), None)
     } else {
@@ -4279,6 +4291,15 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     };
     if let Some((objs, mut json)) = models_scene {
         json["camera"] = cam_json.clone().expect("models camera");
+        scene_json = json;
+        object_batches = objs.len();
+        batches.extend(objs);
+    }
+    if revolt::draws(&scene) {
+        let (objs, mut json) = revolt::scene(&full, &scene, &cam, drop_object);
+        if let Some(cam) = &cam_json {
+            json["camera"] = cam.clone();
+        }
         scene_json = json;
         object_batches = objs.len();
         batches.extend(objs);
