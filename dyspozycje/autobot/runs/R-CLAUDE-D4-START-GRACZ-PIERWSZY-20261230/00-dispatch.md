@@ -44,3 +44,6 @@ Praca ma być wykonana w tej rundzie, etapami, z commitem po każdym: (1) pomiar
 
 ## DOPISEK KIEROWNIKA DZIAŁU 2026-12-30 (runda 3)
 Model Sonnet, effort high (decyzja właściciela z formularza, tylko dla tego tematu). Ustalenia rundy 2 (etap 1, pomiar PRZED): brak klastra gracza w 105 z 540 wierszy (Standardowy/wyspy, L20-40), wyłącznie przy liczbie rywali 0. Prawdopodobna przyczyna to pusty układ miast gracza (cluster_compute.rs ok. :730-790), a nie kolejność przydziału; to hipoteza do sprawdzenia. Pliki pinu jak w dopisku rundy 2. Commit po każdym etapie.
+
+## DOPISEK KIEROWNIKA DZIAŁU 2026-12-30 (runda 4)
+Po DECISION_REQUIRED rundy 3 allowlista zostaje rozszerzona o rust-port/engine/tests/p6_d4_player_cluster.rs oraz rust-port/engine/locales/{pl,en}/session.ftl (tam leżą teksty Fluent; ścieżki z dispatchu były błędne). Powód: zatwierdzone odstępstwo właściciela (REJESTR-RUST.md 2026-12-23 pkt 2) zmienia zachowanie dla map bez klastra gracza. Zmiana testu tylko jak w diffie z raportu 18-operator-r3: dla map z klastrem asercje bez zmian; dla map bez klastra porównania z webem pozostałych kluczy zostają, a w miejsce pustych aiOwners/spawnCities wchodzą asercje odstępstwa; mają sprawdzać także liczbę rywali, nie tylko niepustość. Implementacji nie przerabiaj bez powodu.
