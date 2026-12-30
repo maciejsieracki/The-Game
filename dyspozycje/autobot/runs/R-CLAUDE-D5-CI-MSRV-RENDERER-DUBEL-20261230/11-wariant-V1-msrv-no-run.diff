@@ -3,7 +3,7 @@
 @@ -156,18 +156,11 @@
        - name: Install Rust 1.88.0 (common port MSRV, rust-version of civ-renderer)
          uses: dtolnay/rust-toolchain@1.88.0
- 
+
 -      - name: Install Mesa lavapipe (Vulkan CPU adapter for the gpu tests)
 -        run: |
 -          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends mesa-vulkan-drivers libvulkan1
@@ -21,6 +21,6 @@
 +      # The --locked check is kept.
 +      - name: Compile tests on MSRV (all targets, feature gpu; not run)
 +        run: cargo test --locked --all-targets --features gpu --no-run
- 
+
    web-compare:
      name: Web vs Rust screenshot comparison (lavapipe + Chromium)
