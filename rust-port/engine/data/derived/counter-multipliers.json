@@ -8,8 +8,7 @@
     "pinowane_w_tescie": "NIE: tests/counter_multipliers.rs sprawdza wylacznie ksztalt i kompletnosc",
     "wygenerowano": "R-CLAUDE-D6-DATA-REPIN-COUNTERS-20261225 runda 3",
     "generator": "dyspozycje/autobot/runs/R-RUSTPORT-P3-23-FLATTEN-STAGE3-Q1/gen-counter-web.mjs (run on pin 07d2fbd72)",
-    "adapter": "rust-port/engine/tests/p6_repin_counter_derived_adapter.mjs",
-    "counters_rows": 18
+    "adapter": "rust-port/engine/tests/p6_repin_counter_derived_adapter.mjs"
   },
   "typy": [
     "spearman",

@@ -55,7 +55,6 @@ const meta = {
   zrodlo_web: 'gra/src/game/combat.ts counterMultiplier on gra/data/counters.json at pin 07d2fbd72 (Attack rows, status confirmed)',
   generator: 'dyspozycje/autobot/runs/R-RUSTPORT-P3-23-FLATTEN-STAGE3-Q1/gen-counter-web.mjs (run on pin 07d2fbd72)',
   adapter: 'rust-port/engine/tests/p6_repin_counter_derived_adapter.mjs',
-  counters_rows: gen.liczba_wierszy_counters, // i18n-allow: key name written by the Polish-language generator output
   wygenerowano: 'R-CLAUDE-D6-DATA-REPIN-COUNTERS-20261225 runda 3',
 };
 
@@ -70,4 +69,4 @@ const out = {
 };
 
 writeFileSync(outPath, JSON.stringify(out, null, 2) + '\n', 'utf8');
-console.log(`WRITTEN ${outPath}: pairs=${out.pary.length}, types=${out.typy.length}, rows=${meta.counters_rows}`);
+console.log(`WRITTEN ${outPath}: pairs=${out.pary.length}, types=${out.typy.length}`);
