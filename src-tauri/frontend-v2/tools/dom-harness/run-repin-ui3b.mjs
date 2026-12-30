@@ -444,6 +444,11 @@ const NG_SCEN = [
     expect: [['log', '"autoBuildEnabled":true']] },
   { name: 'ng-prefs-zle', ops: [['prefs', 'civ-new-game-prefs-v1', JSON.stringify({ v: 4, settings: { auto_build_enabled: 0 }, settingLabels: { auto_build_enabled: 'Może' } })], ...S4, ['nav'], START], expect: [['log', '"autoBuildEnabled":true']] }, // i18n-allow: fixture value of the Polish UI setting label, same as the other scenario rows
   { name: 'ng-k4-wl-wstecz-dalej', ops: [...S4, ['row', 'Automatyzacja budowy', 1, 1], ['click', '.nav .nb.back'], ['nav'], ['nav'], START], expect: [['log', '"autoBuildEnabled":true']] },
+  // Empty roster data (`civs.cywilizacje = []`) with a non-empty `getCivs` list: both sides take the fallback
+  // `MAX_TYPY_CYWILIZACJI_MENU` (newGameFlow.ts: `civRosterRows().length > 0 ? … : MAX_TYPY_CYWILIZACJI_MENU`) when
+  // "Liczba cywilizacji" is raised above the limit, and must report the same `civTypesCount` in `onStart`.
+  // Changing the constant (mutant N5 in mutate-repin-ui3b.mjs) gives a web/port difference (NIEOCZEKIWANA); parity gives EXIT 0.
+  { name: 'ng-pusta-lista-start', ops: [['showEmpty'], ...S4.slice(1), ['row', 'Liczba cywilizacji', 1, 3], ['nav'], START], expect: [['log', '"civTypesCount":']] },
 ];
 const NG_DRIVER = async (sc) => {
   const G = globalThis.__ng;
@@ -467,6 +472,13 @@ const NG_DRIVER = async (sc) => {
     const [k, a, b, c] = op;
     if (k === 'prefs') localStorage.setItem(a, b);
     else if (k === 'show') G.flow.showNewGameFlow({ data: G.data, onStart, onCancel: () => log.push('onCancel()') });
+    // Source mismatch: `civRosterRows()` (data) is empty, so the fallback `MAX_TYPY_CYWILIZACJI_MENU` applies, while the
+    // selectable list (`civs()`, via `getCivs`) is non-empty, so the wizard can be passed. Without `getCivs` the epoch
+    // step keeps "Dalej" disabled (no civilizations), and the scene never reaches the start step.
+    else if (k === 'showEmpty') G.flow.showNewGameFlow({
+      data: { ...G.data, civs: { ...G.data.civs, cywilizacje: [] } }, onStart, onCancel: () => log.push('onCancel()'),
+      getCivs: () => [{ id: 'rzymianie', name: 'Rzym', styl: 'Wojna', epokaWejscia: 'kamien', epokiStartowe: ['kamien'] }],
+    });
     else if (k === 'click') { const el = $$(a)[b ?? 0]; if (el) el.click(); else missing.push(a + '#' + (b ?? 0)); }
     else if (k === 'nav') { const el = $$('.nav .nb.next')[0]; if (el) el.click(); else missing.push('nav'); }
     else if (k === 'start') {
