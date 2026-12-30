@@ -25,7 +25,7 @@ mimo że tego dnia też trafiły do playbooka.
 - **C-056** (2026-08-20/21) — czy funkcja jest już wdrożona sprawdzaj komendą `git merge-base --is-ancestor`, nigdy z pamięci „co jest w najnowszej Fali".
 - **C-055** (2026-08-20) — każdy raport etapu dostaje pole `DOMAIN:` (`GAME`/`PROCESS`/`INFRA`/`INFORMATIONAL`) zaraz po `STATUS:`.
 - **C-054** (2026-08-20) — `DECISION_REQUIRED` to nie `BLOCK` i nie zastępuje turnieju ABC (C-018); konflikt z wpływem na gameplay/UX wymaga pełnego turnieju, nie skróconej ścieżki.
-- **C-053** (2026-08-20; limit zmieniony 2026-12-30 na 10 rund = 5 Haiku + 5 Sonnet medium) — po `LIMIT-10-EXCEEDED` ręczny nowy cykl tego samego ID wymaga jawnej decyzji właściciela i raportu porównawczego, nie jest automatyczną rundą 6.
+- **C-053** (2026-08-20) — po `LIMIT-5-EXCEEDED` ręczny nowy cykl tego samego ID wymaga jawnej decyzji właściciela i raportu porównawczego, nie jest automatyczną rundą 6.
 - **C-052** (2026-08-20; routing Codex Operator/Evaluator/Final Control zastąpiony decyzją właściciela 2026-11-10) — historycznie role używały jawnie `gpt-5.6-luna/high`; aktualny routing Codex Operator/Evaluator/Final Control to `gpt-6-luna/high`, opisany w `R-PROC-AUTOBOT.md` §1a. Routing Obrony i Claude pozostaje bez zmian.
 
 ## Zanim cokolwiek zrobisz

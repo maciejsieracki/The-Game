@@ -62,14 +62,14 @@ Limit zużycia schodzi szybko, więc role MAJĄ być zróżnicowane (zasada 2 ni
 
 | Rola | Model |
 |---|---|
-| Operator | **HAIKU 5.5** w rundach 1–5; **SONNET 5.5 (effort medium)** w rundach 6–10 tego samego ID (drabina niżej) |
-| Obrona Operatora | jak Operator danej rundy: HAIKU 5.5 w rundach 1–5, SONNET 5.5 (medium) w rundach 6–10 |
+| Operator | **HAIKU 5.5** w rundach 1–5; **SONNET 5.6 (effort medium)** w rundach 6–10 tego samego ID (drabina niżej) |
+| Obrona Operatora | jak Operator danej rundy: HAIKU 5.5 w rundach 1–5, SONNET 5.6 (medium) w rundach 6–10 |
 | Evaluator | SONNET 5.5 |
 | Final Control | SONNET 5.5 |
 | Integracja orkiestratora (merge-tree, FF, rejestry) | model sesji |
 
-**Drabina modeli Operatora (właściciel, 2026-12-30; zastępuje dawną regułę „Sonnet po 2 nieudanych rundach”):** rundy 1–5 Operator = HAIKU. Jeśli pięć rund Haiku tego samego tematu nie doprowadziło do PASS/PASS-WITH-NOTES (FAIL lub BLOCK bez kodu liczą się jak porażka), orkiestrator NIE zgłasza jeszcze limitu właścicielowi, tylko przełącza Operatora (i jego Obronę) na SONNET 5.5 z effortem medium i dokańcza temat od rundy 6, z kolejnymi pięcioma poprawkami (rundy 6–10). Numeracja jest CIĄGŁA (6, 7, …, 10) — to nie jest reset licznika. Po 10. rundzie bez PASS: `LIMIT-10-EXCEEDED` i decyzja właściciela. Wymagane pisemne uzasadnienie w dispatchu rundy 6 (liczba i werdykty rund 1–5). Nigdy z góry „bo temat trudny”, nigdy „dla pewności”. Rundy integracyjne (merge + bramki), dokumentacyjne i audytowe = Haiku.
-Skrypt Workflow web: `scratchpad/WEB-NEW.js` i generowane z niego `WEB-<ID>.js` (`mkwf.sh`). Skrypt wymusza: Operator = Haiku; Sonnet na Operatorze tylko z `args.haikuFailures >= 5`, `args.round >= 6` i `args.sonnetWhy` (wtedy Obrona też Sonnet, effort medium); w rundach 1–5 Obrona zawsze Haiku (poza Opus dla grafiki/pamięci Rust). Przed każdym `Workflow` sprawdź, że `opModel` = Haiku.
+**Drabina modeli Operatora (właściciel, 2026-12-30; TYLKO Claude Code — Cursor i Codex bez zmian, limit 5 rund; zastępuje dawną regułę „Sonnet po 2 nieudanych rundach”):** rundy 1–5 Operator = HAIKU. Jeśli pięć rund Haiku tego samego tematu nie doprowadziło do PASS/PASS-WITH-NOTES (FAIL lub BLOCK bez kodu liczą się jak porażka), orkiestrator NIE zgłasza jeszcze limitu właścicielowi, tylko przełącza Operatora (i jego Obronę) na SONNET 5.6 z effortem medium i dokańcza temat od rundy 6, z kolejnymi pięcioma poprawkami (rundy 6–10). Numeracja jest CIĄGŁA (6, 7, …, 10) — to nie jest reset licznika. Po 10. rundzie bez PASS: `LIMIT-10-EXCEEDED` i decyzja właściciela. Wymagane pisemne uzasadnienie w dispatchu rundy 6 (liczba i werdykty rund 1–5). Nigdy z góry „bo temat trudny”, nigdy „dla pewności”. Rundy integracyjne (merge + bramki), dokumentacyjne i audytowe = Haiku.
+Skrypt Workflow web: `scratchpad/WEB-NEW.js` i generowane z niego `WEB-<ID>.js` (`mkwf.sh`). Skrypt wymusza: Operator = Haiku; Sonnet na Operatorze tylko z `args.haikuFailures >= 5`, `args.round >= 6` i `args.sonnetWhy` (wtedy `opModel` = `claude-sonnet-5-6`, Obrona też Sonnet, effort medium); w rundach 1–5 Obrona zawsze Haiku (poza Opus dla grafiki/pamięci Rust). Przed każdym `Workflow` sprawdź, że `opModel` = Haiku.
 Nie startuj tematów „dla zapełnienia” slotów, jeśli brak realnej pracy bez zależności od decyzji gameplay — oszczędzaj limit.
 
 ## ⚠ RAPORTOWANIE BACKGROUND TASKÓW (właściciel, 2026-11-12; obowiązkowe w KAŻDYM raporcie statusu)
@@ -155,7 +155,7 @@ GOAL: <cel końcowy>
 ZMIANY/COMMIT: <allowlista, artefakt, SHA albo brak zmian>
 TESTY: <dokładne wyniki albo powód pominięcia>
 BLOKADY: <jawna lista albo brak>
-RUNDY: <nr tej rundy>/<5; po limicie także liczba zużytych rund, ostatni werdykt i decyzja wymagana>
+RUNDY: <nr tej rundy>/<10 (1–5 Haiku, 6–10 Sonnet 5.6 medium); po limicie także liczba zużytych rund, ostatni werdykt i decyzja wymagana>
 NASTĘPNY KROK: <kolejna bramka>
 DEPLOY/PUSH: WYKONANO albo NIE WYKONANO
 ```

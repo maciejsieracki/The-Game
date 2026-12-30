@@ -3,8 +3,8 @@ export const meta = { name: '__TAG__', description: '__DESC__ [Operator=HAIKU ·
 const ID = args.id, TAG = args.tag, MODE = args.mode || 'eval', BR = args.branch, CAND = args.cand
 const H = 'claude-haiku-5-5', S = 'claude-sonnet-5-5'
 const OPM = args.opModel || H
-const OBM = OPM.includes('opus') ? OPM : OPM.includes('sonnet') ? S : H  // drabina 2026-12-30: rundy 6–10 Obrona = Sonnet (medium)
-if (OPM.includes('sonnet') && !(args.sonnetWhy && (args.haikuFailures || 0) >= 5 && (args.round || 1) >= 6)) throw new Error('ZASADA MODELI (CLAUDE.md, drabina 2026-12-30): Operator = HAIKU w rundach 1-5; Sonnet 5.5 (medium) dopiero od rundy 6 po 5 nieudanych rundach Haiku (args.haikuFailures>=5, args.round>=6) i z args.sonnetWhy. Evaluator i FC = Sonnet.')
+const OBM = OPM.includes('opus') || OPM.includes('sonnet') ? OPM : H  // drabina 2026-12-30: rundy 6–10 Obrona = Sonnet (medium)
+if (OPM.includes('sonnet') && !(args.sonnetWhy && (args.haikuFailures || 0) >= 5 && (args.round || 1) >= 6)) throw new Error('ZASADA MODELI (CLAUDE.md, drabina 2026-12-30): Operator = HAIKU w rundach 1-5; Sonnet 5.6 (medium; opModel=claude-sonnet-5-6) dopiero od rundy 6 po 5 nieudanych rundach Haiku (args.haikuFailures>=5, args.round>=6) i z args.sonnetWhy. Evaluator i FC = Sonnet.')
 const sh = m => (m||'').includes('haiku') ? 'Haiku' : (m||'').includes('sonnet') ? 'Sonnet' : (m||'').includes('opus') ? 'Opus' : m
 const D = `dyspozycje/autobot/runs/${ID}`
 const prompt = (role, extra) => `Civ "The Game" — gra 4X (wersja WEBOWA, TypeScript w gra/). Proces AutoBot: Operator -> Evaluator -> Obrona -> Final Control -> integracja orkiestratora.

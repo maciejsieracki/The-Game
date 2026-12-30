@@ -340,7 +340,7 @@ dopuszczenie npm run build / npm run dev (R-PROC-AUTOBOT.md §9 poz. 1).
 
 PROCEDURA NAPRAWCZA PRZY FAIL
 Evaluator wskazuje jeden konkretny defekt i poprawkę; runda N+1 idzie na TYM SAMYM
-ID i TEJ SAMEJ gałęzi, nie na nowej od zera. Po 5 rundach Haiku: Operator → Sonnet 5.5 medium od rundy 6; po 10 rundach: LIMIT-10-EXCEEDED.
+ID i TEJ SAMEJ gałęzi, nie na nowej od zera. Po 5 rundach Haiku: Operator → Sonnet 5.6 medium od rundy 6; po 10 rundach: LIMIT-10-EXCEEDED.
 
 OGRANICZENIA WYJŚCIA
 - maksymalnie ok. 400 słów w raporcie (R-PROC-AUTOBOT.md §11)
