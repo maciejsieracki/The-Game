@@ -1022,6 +1022,7 @@ impl BridgeError {
             code: BridgeErrorCode::WarConsentRequired,
             message: message.into(),
             siege_battle: None,
+            refusal: None,
         }
     }
 
