@@ -14,9 +14,12 @@
 //! the page sends it twice: as a camera key and as a [`MapKey`].
 //!
 //! While the city panel is open, left, right, comma and period change the city
-//! (web `cityUxFrame.ts:131-146`), also under a battle. The arrows are the copy
+//! (web `cityUxFrame.ts:131-146`) and Escape closes the panel
+//! (`escapeOverlayStack.ts:59-66`), also under a battle. The arrows are the copy
 //! above; comma and period come as the payload of the cameras, which do not use
-//! them, and go to `main` instead.
+//! them, and go to `main` instead. On a layout where such a key is a key of a
+//! camera or of the battle too (Dvorak), it comes twice like an arrow, the
+//! second time with `panelOnly`.
 //!
 //! The event leaves the command handler, not the render thread: a key pressed
 //! while a turn is ending reaches `main` before its end of turn is over and is
@@ -72,14 +75,14 @@ pub struct MapKey {
     code: String,
     repeat: bool,
     /// Comma or period: does nothing in `main` but change the city.
-    #[serde(skip)]
+    #[serde(default, rename = "panelOnly", skip_serializing)]
     panel_only: bool,
 }
 
 impl MapKey {
     /// The key of one `gpu3d_input` call; `None` = not a key for `main`.
     /// `input.js` adds `code` and `repeat` only to Space, Escape, N, 1, 2,
-    /// Enter and the second payload of an arrow.
+    /// Enter and the second payload of an arrow or of a key of the city panel.
     #[must_use]
     pub fn from_payload(sender: &str, input: &serde_json::Value) -> Option<Self> {
         if sender != WINDOW_LABEL {
@@ -92,7 +95,8 @@ impl MapKey {
         }
         // Comma and period: a camera payload that no camera uses. One that is
         // also a key of a camera (Dvorak: `,` at `KeyW`, `w` at `Comma`) stays
-        // with the render thread, which asks `city_panel_takes`.
+        // with the render thread, which asks `city_panel_takes`; `main` has
+        // its copy.
         let input = WindowInput::deserialize(input).ok()?;
         let KeyEvent { key, code, .. } = input
             .key_event()
@@ -106,21 +110,24 @@ impl MapKey {
         })
     }
 
-    /// Whether the open city panel changes the city with this key.
-    fn switches_city(&self) -> bool {
-        KeyEvent {
-            down: true,
-            key: &self.key,
-            code: &self.code,
-        }
-        .switches_city()
+    /// Whether the open city panel takes this key: it changes the city, or
+    /// Escape closes the panel.
+    fn is_for_the_panel(&self) -> bool {
+        self.key == "Escape"
+            || KeyEvent {
+                down: true,
+                key: &self.key,
+                code: &self.code,
+            }
+            .switches_city()
     }
 
     /// Hands the key to `emit(event, key)` unless the web would ignore it: a
     /// battle covers the map (`isWorldMapUnitMode`, `main.ts:6733`), Space
     /// while a unit moves (`isAnimating`, `:43936`), or comma and period without
-    /// the city panel. A key of the open city panel passes: its listener asks
-    /// about no battle.
+    /// the city panel. A key of the open city panel passes: its listeners ask
+    /// about no battle. An Escape that finds the panel closed after all comes
+    /// back from `main`, and under a battle the render thread ignores it.
     ///
     /// # Errors
     ///
@@ -131,7 +138,7 @@ impl MapKey {
         emit: impl FnOnce(&str, Self) -> Result<(), E>,
     ) -> Result<(), E> {
         let space = self.code == "Space" || self.key == " ";
-        let stopped = if guards.city_panel_open && self.switches_city() {
+        let stopped = if guards.city_panel_open && self.is_for_the_panel() {
             false
         } else {
             guards.battle_open || (space && guards.gliding) || self.panel_only
@@ -184,7 +191,7 @@ mod tests {
 
     /// What one `gpu3d_input` call does: the event for `main` and the inputs
     /// of the render thread.
-    fn call(
+    pub(super) fn call(
         sender: &str,
         sent: &Value,
         guards: &LoopStats,
@@ -270,6 +277,33 @@ mod tests {
         assert_eq!(Vec::from_iter(seen), ["endTurn", "escape", "space"]);
     }
 
+    /// Escape passes a battle only for the open panel; the copy of a panel key
+    /// (Dvorak) passes only for the panel, also on the map, and shows nothing
+    /// of its mark to `main`.
+    #[test]
+    fn escape_and_the_copies_pass_for_the_open_panel_only() {
+        let guards = |city_panel_open, battle_open| LoopStats {
+            city_panel_open,
+            battle_open,
+            ..Default::default()
+        };
+        let escape = serde_json::json!({ "key": "Escape", "code": "Escape", "repeat": true });
+        let copy = serde_json::json!({ "key": "w", "code": "Comma", "repeat": true });
+        for (event, mark) in [(escape, false), (copy, true)] {
+            let mut sent = event.clone();
+            sent["kind"] = "keyDown".into();
+            if mark {
+                sent["panelOnly"] = true.into();
+            }
+            for (panel, battle) in [(true, true), (true, false), (false, true), (false, false)] {
+                let passes = panel || !(battle || mark);
+                let want = passes.then(|| (KEY_EVENT.to_owned(), event.clone()));
+                let got = call(WINDOW_LABEL, &sent, &guards(panel, battle));
+                assert_eq!(got, (want, vec![]), "{sent} {panel} {battle}");
+            }
+        }
+    }
+
     /// Comma and period go to `main` only for the open panel, and a key with
     /// another job keeps it (web `main.ts:44027`: N by `key`).
     #[test]
@@ -340,6 +374,7 @@ mod battle_signal_tests {
         PlayableTerrain, PlayableUnit, PlayableUnitKind,
     };
     use civ_engine::{CityId, PlayerId, PositionDto, UnitId};
+    use serde_json::Value;
 
     use super::super::camera::CameraRig;
     use super::super::pacing::{FramePlan, LoopCmd, LoopState};
@@ -347,9 +382,12 @@ mod battle_signal_tests {
         handle_cmd, test_battle, test_reload_world, test_siege, test_to_main, test_world,
         tick_frame, World,
     };
+    use super::super::runtime::{publish_guards, LoopStats};
     use super::super::scene::SessionScene;
     use super::super::siege_end::SiegeEndDesk;
     use super::super::siege_lead::SiegeInbox;
+    use super::super::{UI_WINDOW_LABEL, WINDOW_LABEL};
+    use super::tests::call;
     use super::BattleSignal;
     use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
     use crate::handle_request;
@@ -480,9 +518,13 @@ mod battle_signal_tests {
         }
 
         fn frame(&mut self) {
-            self.now += 0.1;
+            self.tick(0.1);
+        }
+
+        fn tick(&mut self, dt: f64) {
+            self.now += dt;
             let (state, world, rig) = (&mut self.state, &mut self.world, &mut self.rig);
-            tick_frame(state, world, rig, (0.1, self.now), true, &mut |e| {
+            tick_frame(state, world, rig, (dt, self.now), true, &mut |e| {
                 panic!("{e}")
             });
             test_to_main(world, &Default::default());
@@ -501,6 +543,113 @@ mod battle_signal_tests {
         fn told(&self) -> Vec<bool> {
             self.told.borrow().clone()
         }
+
+        /// `gpu3d_input` calls of the window `sender`: the keys `main` gets.
+        fn page(&mut self, sender: &str, sent: &[Value]) -> Vec<Value> {
+            let mut to_main = Vec::new();
+            for sent in sent {
+                let mut guards = LoopStats::default();
+                publish_guards(&self.world, &self.rig, &mut guards);
+                let (event, inputs) = call(sender, sent, &guards);
+                to_main.extend(event.map(|(_, key)| key));
+                for input in inputs {
+                    let (state, world, rig) = (&mut self.state, &mut self.world, &mut self.rig);
+                    let cmd = LoopCmd::Input(input);
+                    handle_cmd(state, world, rig, &self.engine, cmd, |e| panic!("{e}"));
+                }
+            }
+            to_main
+        }
+
+        fn selected(&self) -> Option<u64> {
+            let engine = self.engine.lock().expect("lock");
+            engine.adapter().state().selected_unit_id
+        }
+
+        /// Speed, bars and pause of the battle; `None` = no battle.
+        fn look(&mut self) -> Option<(usize, bool, bool)> {
+            let a = test_battle(&mut self.world).active()?;
+            Some((a.clock.speed_idx(), a.bars_visible, a.clock.paused()))
+        }
+    }
+
+    /// One scene of `testdata/battle-city-keys.json`, see `battle_camera.rs`.
+    #[derive(serde::Deserialize)]
+    struct Scene {
+        name: String,
+        focus: String,
+        steps: Vec<Step>,
+    }
+
+    #[derive(Default, serde::Deserialize)]
+    #[serde(default)]
+    struct Step {
+        on: String,
+        sent: Vec<Value>,
+        event: Option<Value>,
+        follows: Vec<Value>,
+        closes: bool,
+        drops: bool,
+        acts: Vec<String>,
+    }
+
+    /// The keys of the fixture over a real storm with a selected unit: Escape
+    /// closes the panel and leaves the battle, its speed and the selection.
+    /// `main.cityPanel.test.mjs` plays `event` on the real `main.ts` and checks
+    /// `closes` and `follows`; `closes`, `drops` and `acts` come from the
+    /// listeners of the web (`gen-battle-city-keys.cjs`).
+    #[test]
+    fn panel_keys_over_a_storm_like_the_web() {
+        let scenes: Vec<Scene> =
+            serde_json::from_str(include_str!("testdata/battle-city-keys.json")).expect("fixture");
+        let (mut closed, mut dropped, mut speeds) = (0, 0, 0);
+        // The storm ends only by itself.
+        let whole = |s: &&Scene| s.steps.iter().all(|step| step.on != "peace");
+        for scene in scenes.iter().filter(whole) {
+            let mut l = Loop::new();
+            l.frame();
+            let mut battle = false;
+            for (i, step) in scene.steps.iter().enumerate() {
+                let what = format!("{}, step {i}: {:?}", scene.name, step.sent);
+                match step.on.as_str() {
+                    "battle" => {
+                        l.storm();
+                        battle = true;
+                    }
+                    "open" | "close" => {
+                        assert!(l.page(UI_WINDOW_LABEL, &step.sent).is_empty());
+                        assert_eq!(l.rig.city_panel_open(), step.on == "open", "{what}");
+                    }
+                    _ => {
+                        if l.selected().is_none() {
+                            l.ui(EngineCommand::SelectUnit { unit_id: ANCHOR });
+                            l.tick(0.001);
+                        }
+                        let (panel, before) = (l.rig.city_panel_open(), l.look());
+                        let to_main = l.page(&scene.focus, &step.sent);
+                        assert_eq!(to_main, Vec::from_iter(step.event.clone()), "{what}");
+                        assert!(l.page(UI_WINDOW_LABEL, &step.follows).is_empty());
+                        // Too short for the storm to end.
+                        l.tick(0.001);
+                        assert_eq!(l.rig.city_panel_open(), panel && !step.closes, "{what}");
+                        assert_eq!(l.selected().is_none(), step.drops, "{what}");
+                        let acts = |name: &str| step.acts.iter().any(|act| act == name);
+                        let want = before.map(|(speed, bars, paused)| {
+                            let speed = speed + usize::from(acts("speed"));
+                            (speed, bars != acts("bars"), paused != acts("pause"))
+                        });
+                        assert_eq!(l.look(), want, "{what}");
+                        closed += usize::from(battle && step.closes);
+                        dropped += usize::from(step.drops);
+                        speeds += usize::from(acts("speed"));
+                    }
+                }
+                assert_eq!(test_battle(&mut l.world).is_open(), battle, "{what}");
+            }
+        }
+        // Both windows.
+        assert_eq!((closed, dropped, speeds), (6, 4, 10));
+        assert!(scenes.iter().any(|s| s.focus == WINDOW_LABEL));
     }
 
     #[test]

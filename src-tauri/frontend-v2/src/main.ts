@@ -36,6 +36,7 @@ import { createCityPick } from './controller/cityPick.ts';
 import { listenMapPress } from './controller/mapPress.ts';
 import { createSiegeEnd } from './controller/siegeEnd.ts';
 import { createMapStateRefresh } from './controller/mapStateEvents.ts';
+import { createMapUi } from './controller/mapUiState.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
 import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t, tryT } from './i18n';
@@ -164,6 +165,7 @@ async function boot(): Promise<void> {
   } as unknown as StaticCatalogDto);
   // After the catalog: a module of the panel reads it when it is evaluated (`ui/leaderPortraits.ts`).
   const { createDiploListPanel } = await import('./controller/diploListMount.ts');
+  const { createCityListPanel } = await import('./controller/cityListMount.ts');
   const shell = node('section');
   shell.style.cssText = 'display:flex;flex-direction:column;gap:12px;padding:24px;min-width:320px;';
   // Ekran startowy jest `inert`, gdy otwarty jest kreator (nakładka zasłania przełącznik; Tab wraca pod spód).
@@ -195,7 +197,10 @@ async function boot(): Promise<void> {
   shell.insertBefore(mapViewToggle.element, newGame);
   // The 3D window was closed or its surface gave up: ask Rust again, because 3D may now be unavailable.
   // Asked once more when the listener is ready, so a change between `load()` and `listen()` is not lost.
-  const reloadMapView = async () => mapViewToggle.update(await mapViewClient.load());
+  const reloadMapView = async () => {
+    mapViewToggle.update(await mapViewClient.load());
+    focusPanels.redrawToolbar();
+  };
   void tauriTransport
     .listen<unknown>(EVENT_MAP_VIEW_CHANGED, () => { void reloadMapView(); })
     .then(reloadMapView)
@@ -298,6 +303,7 @@ async function boot(): Promise<void> {
 
   // Minimap, army list and Space move the 3D camera (R-CLAUDE-R3D-D2-CAMERAFOCUS-MONTAZ-MAIN-20261223).
   const cameraFocus = createCameraFocus(tauriTransport);
+  const mapUi = createMapUi(tauriTransport);
   const diploList = createDiploListPanel({
     send: (command) => controller.send(command),
     sessionGeneration: () => activeGeneration,
@@ -305,14 +311,29 @@ async function boot(): Promise<void> {
     camera: cameraFocus,
     changed: () => focusPanels.redrawToolbar(),
   });
+  // The list of the player's cities (web `createCityListHud`, `main.ts:26530`); its medallion is in `cameraFocusPanels.ts`.
+  const cityList = createCityListPanel({
+    send: (command) => controller.send(command),
+    sessionGeneration: () => activeGeneration,
+    renderSession,
+    openCity: (cityId) => {
+      focusPanels.hideLists();
+      cityPanelHost.open(cityId);
+    },
+    changed: () => focusPanels.redrawToolbar(),
+  });
   const focusPanels = createCameraFocusPanels({
     camera: cameraFocus,
+    mapUi,
+    has3d: () => mapViewToggle.status().available,
     send: (command: FocusCommand) => controller.send(command as EngineCommand),
     renderSession,
     isTurnEnding: () => endTurn.busy,
     isCityPickOpen: () => cityPick.active || siegeEnd.active || cityPanelHost.active,
     closeCityPanel: () => cityPanelHost.close(false),
+    isCityPanelOpen: () => cityPanelHost.active,
     diploList,
+    cityList,
   });
 
   let flow: typeof import('./ui/newGameFlow') | null = null;
@@ -345,6 +366,7 @@ async function boot(): Promise<void> {
     sessionGeneration: () => activeGeneration,
     rendered: () => shownFrame,
     camera: cameraFocus,
+    mapUi,
     panels: focusPanels,
     closeChoices: () => cityPick.close(false),
     coverPage: (covered) => {
@@ -403,6 +425,7 @@ async function boot(): Promise<void> {
       if (panelsDue) {
         cityPanelHost.refresh();
         diploList.refresh();
+        cityList.refresh();
       }
       panelsDue = false;
     },
@@ -450,6 +473,7 @@ async function boot(): Promise<void> {
       keepViewState(document.querySelector<HTMLElement>('.civ-army-list-hud'), () => focusPanels.redraw());
       cityPanelHost.redraw();
       diploList.redraw();
+      cityList.redraw();
     };
     result.append(settingsPanel.element);
     append('p', () => t('session-id', { id: String(state.sessionId) }));
@@ -503,10 +527,12 @@ async function boot(): Promise<void> {
         if (!shouldPresentRenderResult(loadAttempt, latestStartAttempt, outcome.sessionGeneration, outcome.rendered)) return;
         activeGeneration = outcome.sessionGeneration;
         activeAttempt = loadAttempt;
+        mapUi.newSession(activeGeneration); // `prepareSessionForLoad`, `:9792`
         cityPick.close(false); // `resetStuckInteractiveState`, `:9705`
         cityAttack.close(); // `prepareSessionForLoad`, `:9790`
         cityPanelHost.close(false); // `:9704`
         diploList.drop();
+        cityList.drop();
         siegeEnd.drop();
         presentSession(outcome.state, outcome.rendered, 'session-notice-loaded');
       },
@@ -626,6 +652,7 @@ async function boot(): Promise<void> {
     mapState.presented();
     cityPanelHost.refresh();
     diploList.refresh();
+    cityList.refresh();
   };
 
   /** Closes the wizard. A failing `hideNewGameFlow` leaves the overlay visible, so it is hidden directly. */
@@ -650,6 +677,7 @@ async function boot(): Promise<void> {
     cityAttack.close();
     cityPanelHost.close(false);
     diploList.drop();
+    cityList.drop();
     siegeEnd.drop();
     focusPanels.unmount();
     const screen = createNewGameErrorScreen(document, {
@@ -719,10 +747,12 @@ async function boot(): Promise<void> {
             }
             activeGeneration = sessionGeneration;
             activeAttempt = attempt;
+            mapUi.newSession(activeGeneration);
             cityPick.close(false);
             cityAttack.close();
             cityPanelHost.close(false);
             diploList.drop();
+            cityList.drop();
             siegeEnd.drop();
             closeWizard();
             presentSession(state, rendered);

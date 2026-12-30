@@ -1,0 +1,63 @@
+genopts_equal=1
+wall_s=6.502
+user_s=3.78
+sys_s=0.00
+rand_calls=152569
+map=EQUAL
+full=d35139a099faec4e
+phase prep+terrain cpu=0.015 wall=0.025
+phase landSea cpu=0.215 wall=0.427
+phase relief cpu=0.202 wall=0.321
+phase coast cpu=0.012 wall=0.012
+phase riversMain cpu=0.849 wall=1.142
+phase riversFill cpu=2.183 wall=4.054
+phase forest cpu=0.030 wall=0.042
+phase deposits cpu=0.048 wall=0.074
+phase starts cpu=0.231 wall=0.403
+count aStarRiverToSea=2077
+count aStarRiverToTarget=2107
+count buildGridRouteCandidates=79
+count buildOceanReachableRiverHexKeys=143
+count buildOpenOceanDistanceField=3
+count collectCoastInlandGrowCandidates=42875
+count collectInlandDrainGrowCandidates=18282
+count collectRiverHexKeys=143
+count collectRiverPathHexKeys=1202
+count computeRiverProximityStats=42
+count d.fill_passes=34
+count d.fill_patch_hexes=5188
+count d.fill_patches=159
+count d.fill_patches_oversized=38
+count d.force_candidates=79
+count d.medium_reject_start_not_on_main=641
+count enforceMaxDryLowlandPatches=20
+count ensureRiverGridAndProximity=20
+count estimateLandCentroidFromSeed=1
+count fillDryLowlandPatches=20
+count finalizeCoastAndInlandWater=10
+count finalizeMediumPath=814
+count generateMediumTributariesFromMainRivers=30
+count generateRivers=1
+count greedyRiverDrainToSea=1050
+count groupLandMassKeys=12
+count growRiverFromCoastInland=17792
+count growRiverInlandBeforeDrainage=2077
+count isPathTooCloseToRiverHexes=1525
+count oceanConnectedWaterKeys=71
+count rankNetworkJunctionCandidates=79
+count repairRiverPathAdjacency=6162
+count sanitizeRiverTurnWindow=2275
+count topUpRiverGridCoverage=1
+count traceMediumRiver=1264
+count traceRiver=2077
+count traceRiverForGridFill=1031
+count traceRiverFromCoast=17792
+count traceTributary=697
+count tryDrainDryPatchFromRelief=159
+count tryForceCellRiverConnection=148
+count tryForceRiverThroughDryPatch=34
+count tryPlaceGridSource=79
+count x.aStarSea_expanded=35212
+count x.aStarTarget_expanded=80528
+count x.aStarTarget_found=813
+count x.centroid_hexes=3456

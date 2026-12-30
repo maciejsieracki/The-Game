@@ -1,0 +1,62 @@
+wall_s=119.000
+user_s=116.81
+sys_s=0.21
+rand_calls=152569
+full=d35139a099faec4e
+phase prep cpu=0.008 wall=0.006
+phase terrain cpu=0.046 wall=0.050
+phase landSea cpu=0.478 wall=0.482
+phase relief cpu=0.498 wall=0.512
+phase coast cpu=0.067 wall=0.071
+phase riversMain cpu=70.531 wall=72.177
+phase riversFill cpu=44.567 wall=45.028
+phase forest cpu=0.026 wall=0.027
+phase deposits cpu=0.107 wall=0.111
+phase starts cpu=0.476 wall=0.536
+count aStarRiverToSea=2077
+count aStarRiverToTarget=2107
+count buildGridRouteCandidates=79
+count buildOceanReachableRiverHexKeys=143
+count buildOpenOceanDistanceField=3
+count collectCoastInlandGrowCandidates=42875
+count collectInlandDrainGrowCandidates=18282
+count collectRiverHexKeys=143
+count collectRiverPathHexKeys=1348
+count computeRiverProximityStats=42
+count d.fill_passes=34
+count d.fill_patch_hexes=5188
+count d.fill_patches=159
+count d.fill_patches_oversized=38
+count d.force_candidates=79
+count d.medium_reject_start_not_on_main=641
+count enforceMaxDryLowlandPatches=20
+count ensureRiverGridAndProximity=20
+count estimateLandCentroidFromSeed=2077
+count fillDryLowlandPatches=20
+count finalizeCoastAndInlandWater=10
+count finalizeMediumPath=814
+count generateMediumTributariesFromMainRivers=30
+count generateRivers=1
+count greedyRiverDrainToSea=1050
+count groupLandMassKeys=12
+count growRiverFromCoastInland=17792
+count growRiverInlandBeforeDrainage=2077
+count isPathTooCloseToRiverHexes=1525
+count oceanConnectedWaterKeys=71
+count rankNetworkJunctionCandidates=79
+count repairRiverPathAdjacency=6162
+count sanitizeRiverTurnWindow=2275
+count topUpRiverGridCoverage=1
+count traceMediumRiver=1264
+count traceRiver=2077
+count traceRiverForGridFill=1031
+count traceRiverFromCoast=17792
+count traceTributary=697
+count tryDrainDryPatchFromRelief=159
+count tryForceCellRiverConnection=148
+count tryForceRiverThroughDryPatch=34
+count tryPlaceGridSource=79
+count x.aStarSea_expanded=35212
+count x.aStarTarget_expanded=80528
+count x.aStarTarget_found=813
+count x.centroid_hexes=7178112

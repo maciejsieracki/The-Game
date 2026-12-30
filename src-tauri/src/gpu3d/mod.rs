@@ -35,6 +35,7 @@ pub mod arrival;
 pub mod battle;
 pub mod battle_camera;
 pub mod battle_panels;
+pub mod build_ghost;
 pub mod camera;
 pub mod city_attack;
 pub mod city_panel;
@@ -42,6 +43,9 @@ pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
 pub mod map_click;
+pub mod map_ui;
+#[cfg(test)]
+mod map_ui_tests;
 pub mod move_anim;
 pub mod pacing;
 pub mod panel_window;
@@ -316,8 +320,8 @@ fn create_and_spawn<R: Runtime>(
         }
     });
     let to_main = Box::new(move |event: state_event::MainEvent| {
-        if let state_event::MainEvent::BattlePanels(siege) = event {
-            let panels = siege.map(|siege| battle_panels::for_page(&siege));
+        if let state_event::MainEvent::BattlePanels(panels) = event {
+            let panels = panels.map(|panels| battle_panels::for_page(&panels));
             panel_window::update(&app, panels, stored_language(&app));
             return true;
         }
@@ -559,7 +563,8 @@ pub fn input_trace_line(sender: &str, parsed: &Result<WindowInput, String>, coun
 /// ([`WindowInput::is_focus_request`], R-CLAUDE-R3D-D2-FOCUSHEX-UI-20261223)
 /// and send the keys of the cameras and of a battle ([`WindowInput::is_main_key`],
 /// R-CLAUDE-R3D-D2-KLAWISZE-FOKUS-MAIN-20261223) and the Escape that none of
-/// its panels took ([`WindowInput::is_escape`]).
+/// its panels took ([`WindowInput::is_escape`]). The interface state of the
+/// map ([`map_ui::MapUi`]) comes only from `main`.
 ///
 /// # Errors
 ///
@@ -572,7 +577,9 @@ pub fn parse_input(sender: &str, input: serde_json::Value) -> Result<WindowInput
     }
     let input: WindowInput = serde_json::from_value(input)
         .map_err(|e| format!("gpu3d: bad {INPUT_EVENT} payload: {e}"))?;
-    if from_ui && !input.is_focus_request() && !input.is_main_key() && !input.is_escape() {
+    let of_main = matches!(input, WindowInput::MapUi(_));
+    let shared = input.is_focus_request() || input.is_main_key() || input.is_escape();
+    if from_ui != of_main && !(from_ui && shared) {
         return Err(rejected());
     }
     Ok(input)
@@ -739,8 +746,11 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
     // Pointer, wheel and keys: Tauri has no such window events (they belong
     // to the webview), so they arrive through the command `gpu3d_input`
     // ([`accept_input`], sender-checked).
+    let panels = siege.panels().clone();
     app.manage(siege);
-    app.manage(panel_window::PanelWindow::default());
+    app.manage(panel_window::PanelWindow::new(move |battle, input| {
+        panels.accept(battle, input)
+    }));
     app.manage(Gpu3dHandle {
         tx: Mutex::new(tx.clone()),
         join: Mutex::new(join),

@@ -9,8 +9,8 @@
 // below) is the content the range adds. Each added line is then attributed with
 // git blame to the commit that introduced it at head, and it counts only when
 // that commit is an own commit: a non-merge commit on the first-parent path of
-// head that is reachable from neither base, nor a --base-candidate branch (other
-// than --own-branch), nor the fallback base. A line brought in by a merge or by a
+// head that is reachable from neither base, nor a --base-candidate branch tip, nor
+// the fallback base. A line brought in by a merge or by a
 // candidate branch belongs to the branch it was written on, and was linted when
 // that branch was pushed, so it is not counted for the merging author. Known gap:
 // lines a person writes by hand while resolving a merge conflict belong to a
@@ -37,18 +37,22 @@
 //   node tools/i18n/check-new-code-en.mjs --base <rev> [--head <rev>]
 //        [--mode error|warn] [--fallback-base <rev>] [--push]
 //        [--base-candidate <ref-pattern>]... [--own-branch <name>]
-//        [--repo <dir>] [--json]
+//        [--repo <dir>] [--json] [--check-merged-side]
 //
 // Environment equivalents: LANG_LINT_BASE, LANG_LINT_HEAD, LANG_LINT_MODE,
-// LANG_LINT_FALLBACK_BASE, LANG_LINT_OWN_BRANCH. Command-line values win. With no
-// own-branch value the current branch is the own branch (none when HEAD is detached).
+// LANG_LINT_FALLBACK_BASE, LANG_LINT_OWN_BRANCH. Command-line values win. The own
+// branch is accepted for the CI call; it does not change which commits are counted.
 //
 // Base all zeros (a new branch or a first push) means there is no previous
 // state to diff against. The script then needs --fallback-base and chooses the
 // base among the fallback and the --base-candidate refs (glob patterns for
 // git for-each-ref): the candidate with the fewest commits from its merge-base
-// to head wins, a tie goes to the fallback. --own-branch is never a candidate,
-// and a candidate at head itself is skipped.
+// to head wins, a tie goes to the fallback. A candidate at head itself is skipped.
+// A candidate named like --own-branch is a candidate too when its tip is not head:
+// locally that ref is the previous tip of the branch being pushed (the gate runs with
+// the current branch as own branch), and a merge made on that branch starts from it.
+// Its tip is excluded from the counted commits like any other candidate tip, so the
+// commits it already has are not counted again (see candidateExclusions).
 //
 // Severity of a Polish-looking added line (own lines only):
 //   - block (a hit, exit 1 in error mode): a word with diacritics anywhere, except
@@ -79,13 +83,35 @@
 // (SCOPE_PATHSPECS). A rename across the scope boundary keeps both paths in the
 // diff (renamePartnerPathspecs), so it is still a rename and not new code.
 //
+// Merge heads, only with --check-merged-side (the local gate passes it; CI does not).
+// When the head is a merge of two sides, the lines the merge brings in from the side
+// that is not wip are checked too (the first-parent path of the head is checked as
+// before). The wip side is the parent that is exactly a candidate or fallback tip, or
+// else the one parent that lies on the same line of history as a candidate tip (the
+// fallback counts only for an exact match: the default branch is an ancestor of almost
+// every branch, so it cannot tell the sides apart). The other side's own commits (its
+// first-parent path, minus commits reachable from the reference tips) are checked
+// against the lines the merge adds relative to the wip side (git diff wip..head). So a
+// line that is already on wip is not reported, and a line the other branch wrote is.
+// Commits deeper than the head are not checked; the notes say how many. When the wip
+// side cannot be determined, the other side is reported as not checked (exit 3).
+// Without the flag a merge head is linted exactly as on the base revision 0e5c01ce7:
+// its first-parent path only, and the other side is not checked. CI runs without the
+// flag because the other side's lines were linted when their own branch was pushed.
+//
 // Exit codes: 0 = no hits, or hits in warn mode;
 //             1 = hits in error mode (the default);
-//             2 = usage error, configuration error (exception list), or a
-//                 failure of the check itself (missing base object, shallow
-//                 history, no merge base, git error). Each prints one line on
-//                 stderr, never a stack. A failure of the check is not a
-//                 defect in the code, and the message says so.
+//             2 = usage error, configuration error (exception list), or a bug of
+//                 this script (an unexpected exception): red;
+//             3 = the check did not finish, which is not a defect in the code:
+//                 a failure of the check itself (missing base or fallback
+//                 object, shallow history, no merge base, git error), or, with
+//                 --check-merged-side, a merge head whose wip side cannot be
+//                 determined. Each prints one line
+//                 on stderr, never a stack. The caller must show it as NOT
+//                 CHECKED, never as red or green. In error mode hits win: with
+//                 hits the exit code is 1. In warn mode a hit does not block
+//                 (exit 0), but a not-checked side still gives 3.
 //
 // Dependency-free: Node.js 18+ and git only.
 
@@ -308,6 +334,15 @@ export class ConfigError extends LintError {
   }
 }
 
+// An exception this script did not expect (a bug of the script itself, not a clone or git
+// problem). It is red, exit 2: it is never reported as a check that did not finish.
+export class ScriptError extends LintError {
+  constructor(message) {
+    super(message);
+    this.name = 'ScriptError';
+  }
+}
+
 // Returns null when the file is in scope, otherwise the reason it is not.
 // Explicit path exclusions are checked first, so every listed exclusion
 // reports its own id (also for paths outside SCOPE_DIRS such as gra/).
@@ -489,7 +524,7 @@ export function toLintError(err) {
     return new LintError('wyj\u015Bcie git przekroczy\u0142o limit bufora; zaw\u0119\u017A zakres i pon\u00F3w');
   }
   const detail = err && err.message ? err.message : String(err);
-  return new LintError(`nieoczekiwana awaria: ${detail}`);
+  return new ScriptError(`nieoczekiwana awaria: ${detail}`);
 }
 
 // Runs git and returns its status and output. An output over maxBuffer is the
@@ -518,9 +553,14 @@ function resolveCommit(repo, rev, label) {
   }
   const result = git(repo, ['rev-parse', '--verify', '--quiet', `${rev}^{commit}`]);
   if (result.status !== 0) {
+    // A remote-tracking name (origin/main) gets the exact fetch that creates it.
+    const hint = rev.startsWith('origin/')
+      ? `; gotowe polecenie: git fetch --no-tags origin ${rev.slice('origin/'.length)}:refs/remotes/${rev}`
+      : '';
     throw new LintError(
       `${label} "${rev}" nie jest commitem w tym klonie; w p\u0142ytkim klonie pobierz go najpierw ` +
-        '(git fetch --deepen=N albo git fetch origin <rewizja>); mo\u017Cliwe te\u017C, \u017Ce obiekt usuni\u0119to przy force-push',
+        '(git fetch --deepen=N albo git fetch origin <rewizja>); mo\u017Cliwe te\u017C, \u017Ce obiekt usuni\u0119to przy force-push' +
+        hint,
     );
   }
   return result.stdout.trim();
@@ -566,14 +606,10 @@ function listCandidateRefs(repo, patterns) {
 // the closest branch that head was cut from. Ties keep the earlier option; the
 // fallback is first. Without a usable option the fallback is chosen, and the
 // merge-base check later reports any unrelated history.
-function chooseZeroBase({ repo, headSha, fallbackBase, candidatePatterns, ownBranch }) {
+function chooseZeroBase({ repo, headSha, fallbackBase, candidatePatterns }) {
   const fallbackSha = resolveCommit(repo, fallbackBase, '--fallback-base');
-  const ownName = ownBranch ? branchName(ownBranch) : null;
   const options = [{ kind: 'fallback base', label: fallbackBase, sha: fallbackSha }];
   for (const ref of listCandidateRefs(repo, candidatePatterns)) {
-    if (ownName !== null && branchName(ref) === ownName) {
-      continue;
-    }
     const resolved = git(repo, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
     if (resolved.status !== 0) {
       continue;
@@ -611,19 +647,14 @@ function chooseZeroBase({ repo, headSha, fallbackBase, candidatePatterns, ownBra
   return { sha: best.sha, notes };
 }
 
-// Shas of the candidate branches whose commits are not counted (already linted
-// on that branch). The branch being pushed is never excluded, and neither is a
-// candidate at head itself.
-function candidateExclusions({ repo, headSha, candidatePatterns, ownBranch }) {
+// Shas of the tips of the candidate branches, sorted. A candidate at head itself is skipped;
+// every other candidate counts, the own branch included.
+function candidateTips(repo, headSha, candidatePatterns) {
   if (candidatePatterns.length === 0) {
     return [];
   }
-  const ownName = ownBranch ? branchName(ownBranch) : null;
   const shas = new Set();
   for (const ref of listCandidateRefs(repo, candidatePatterns)) {
-    if (ownName !== null && branchName(ref) === ownName) {
-      continue;
-    }
     const resolved = git(repo, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
     if (resolved.status !== 0) {
       continue;
@@ -636,19 +667,61 @@ function candidateExclusions({ repo, headSha, candidatePatterns, ownBranch }) {
   return [...shas];
 }
 
-// The own commits of base..head: first-parent path of head, merges left out.
+// Shas of the candidate branches whose commits are not counted (already linted
+// on that branch). The branch being pushed is excluded like any other candidate:
+// its remote-tracking tip holds the commits it already pushed, which were linted
+// at that push. A candidate at head itself is never excluded.
+function candidateExclusions({ repo, headSha, candidatePatterns }) {
+  return candidateTips(repo, headSha, candidatePatterns);
+}
+
+// The own commits of base..head: first-parent path of head, merges left out. With merges, the
+// merges on that path are listed instead (their shas), so the caller can tell whether head is one.
 function ownCommits(repo, headSha, baseSha, excluded, { merges = false } = {}) {
   const listed = git(repo, [
-    'rev-list', '--first-parent', ...(merges ? ['--merges', '--count'] : ['--no-merges']),
+    'rev-list', '--first-parent', ...(merges ? ['--merges'] : ['--no-merges']),
     headSha, '--not', baseSha, ...excluded,
   ]);
   if (listed.status !== 0) {
     throw new LintError(`nie mo\u017Cna wylistowa\u0107 commit\u00F3w ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)}: ${listed.stderr}`);
   }
-  if (merges) {
-    return Number(listed.stdout.trim());
-  }
   return listed.stdout.split('\n').filter(Boolean);
+}
+
+// Parents of a commit, full shas (empty for a root commit).
+function parentsOf(repo, sha) {
+  const listed = git(repo, ['rev-list', '--parents', '-n', '1', sha]);
+  if (listed.status !== 0) {
+    throw new LintError(`nie mo\u017Cna odczyta\u0107 rodzic\u00F3w commitu ${sha.slice(0, 12)}: ${listed.stderr}`);
+  }
+  return listed.stdout.trim().split(' ').slice(1);
+}
+
+function isAncestor(repo, ancestor, descendant) {
+  return git(repo, ['merge-base', '--is-ancestor', ancestor, descendant]).status === 0;
+}
+
+// The wip side of a merge head. The parent that is exactly a reference tip (a candidate
+// or the fallback) wins. Otherwise the one parent that lies on the same line of history as
+// a candidate tip (either contains it or is contained in it). The fallback is not used for
+// that second test: the default branch is an ancestor of almost every branch, so both
+// sides would look like wip. Anything else is undetermined: { wip: null, other: null, reason }.
+export function pickWipSide(repo, parents, { exact: exactRefs, candidates }) {
+  const exact = parents.filter((parent) => exactRefs.includes(parent));
+  const related = exact.length > 0 ? exact : parents.filter((parent) => candidates.some(
+    (ref) => isAncestor(repo, ref, parent) || isAncestor(repo, parent, ref),
+  ));
+  if (related.length === 1) {
+    const [wip] = related;
+    return { wip, other: parents.find((parent) => parent !== wip), reason: null };
+  }
+  const reason = related.length === 0
+    ? 'nie ustalono strony wip scalenia: \u017Cadna ze stron nie le\u017Cy na linii historii kandydata wip ' +
+      '(w tym klonie brak kandydata albo strony s\u0105 z innej linii; git fetch --no-tags origin <ga\u0142\u0105\u017A wip>:refs/remotes/origin/<ga\u0142\u0105\u017A wip>); ' +
+      'linie drugiej strony nie zosta\u0142y sprawdzone'
+    : 'nie ustalono strony wip scalenia: obie strony pasuj\u0105 do tipu kandydata wip albo domy\u015Blnej ga\u0142\u0119zi ' +
+      'albo le\u017C\u0105 na linii historii kandydata wip; linie drugiej strony nie zosta\u0142y sprawdzone';
+  return { wip: null, other: null, reason };
 }
 
 // True when git's pathspec for the scope (SCOPE_PATHSPECS) selects the file.
@@ -906,8 +979,13 @@ export function judgeAddedLine(file, text) {
 }
 
 // Lints the own lines of base..head (see the header).
-export function lintRange({
-  repo = process.cwd(), base, head = 'HEAD', fallbackBase, baseCandidates = [], ownBranch, push = false,
+// One range of the check. The lines that the range adds to diffFrom are attributed (blame at
+// head) to the own commits: the first-parent path of ownTip (default: head), without the
+// commits in skipOwn. Returns the result, the own commits, the scanned files, the reference
+// tips and the parents of head. lintRange adds the merge side on top of it.
+function lintOneRange({
+  repo = process.cwd(), base, head = 'HEAD', fallbackBase, baseCandidates = [], push = false,
+  ownTip = null, skipOwn = new Set(), checkMergedSide = false,
 } = {}) {
   if (!base) {
     throw new UsageError('--base jest wymagany (albo LANG_LINT_BASE); podaj rewizj\u0119 bazy, np. --base <sha>');
@@ -929,7 +1007,7 @@ export function lintRange({
   let baseSha;
   if (zeroBase) {
     const choice = chooseZeroBase({
-      repo, headSha, fallbackBase, candidatePatterns: baseCandidates, ownBranch,
+      repo, headSha, fallbackBase, candidatePatterns: baseCandidates,
     });
     notes.push(...choice.notes);
     baseSha = choice.sha;
@@ -959,7 +1037,7 @@ export function lintRange({
   const diffFrom = push && !zeroBase ? baseSha : mergeBase;
 
   const excluded = candidateExclusions({
-    repo, headSha, candidatePatterns: baseCandidates, ownBranch,
+    repo, headSha, candidatePatterns: baseCandidates,
   });
   if (excluded.length > 0) {
     notes.push(
@@ -979,8 +1057,23 @@ export function lintRange({
     );
   }
   const excludedAll = [...excluded, ...fallbackExcluded];
-  const commits = ownCommits(repo, headSha, baseSha, excludedAll);
-  const mergesSkipped = ownCommits(repo, headSha, baseSha, excludedAll, { merges: true });
+  const ownFrom = ownTip === null ? headSha : resolveCommit(repo, ownTip, '--own-tip');
+  const headParents = parentsOf(repo, headSha);
+  // The wip side of a merge head is looked for among all candidate tips, the own branch
+  // included: a merge made on the wip branch starts from its own remote-tracking tip.
+  const wipTips = checkMergedSide && ownTip === null && headParents.length > 1
+    ? candidateTips(repo, headSha, baseCandidates)
+    : excluded;
+  const pickRefs = [...wipTips, ...fallbackExcluded];
+  // With the merge pass (--check-merged-side) a merge head is counted by that pass, not as a
+  // merge left unlinted here. Without it the head is one more merge not linted, as on base.
+  const headIsMerge = checkMergedSide && ownTip === null && headParents.length > 1 ? 1 : 0;
+  const commits = ownCommits(repo, ownFrom, baseSha, excludedAll).filter((sha) => !skipOwn.has(sha));
+  const mergesListed = ownCommits(repo, ownFrom, baseSha, excludedAll, { merges: true });
+  // The head merge is left out of the count only when it is listed: a head that an excluded tip
+  // already contains is not in the list, and subtracting it anyway gave -1 (scenario M3).
+  const headCountedByMergePass = headIsMerge === 1 && mergesListed.includes(headSha);
+  const mergesSkipped = mergesListed.length - (headCountedByMergePass ? 1 : 0);
   if (mergesSkipped > 0) {
     notes.push(
       `${mergesSkipped} merge commit(s) on the first-parent path are not linted: ` +
@@ -1007,9 +1100,12 @@ export function lintRange({
     allowed: [],
     hits: [],
     warnings: [],
+    unchecked: [],
   };
   if (commits.length === 0) {
-    return result;
+    return {
+      result, commits, scanned: new Set(), refs: pickRefs, candidateRefs: wipTips, headParents,
+    };
   }
 
   const workDir = makeWorkDir();
@@ -1137,10 +1233,67 @@ export function lintRange({
       };
       (entry.severity === 'block' ? result.hits : result.warnings).push(finding);
     }
-    return result;
+    return {
+      result, commits, scanned: scannedFiles, refs: pickRefs, candidateRefs: wipTips, headParents,
+    };
   } finally {
     fs.rmSync(workDir, { recursive: true, force: true });
   }
+}
+
+// Lints the own lines of base..head (see the header). With checkMergedSide, a merge head's
+// other side is checked as well, against the wip side (see the header, "Merge heads").
+export function lintRange(opts = {}) {
+  const repo = opts.repo ?? process.cwd();
+  const pass = lintOneRange(opts);
+  const { result } = pass;
+  if (!opts.checkMergedSide || pass.headParents.length < 2) {
+    return result;
+  }
+  if (pass.headParents.length > 2) {
+    result.unchecked.push(
+      `scalenie o ${pass.headParents.length} rodzicach: strona wip nie jest ustalona, linie pozosta\u0142ych stron nie zosta\u0142y sprawdzone`,
+    );
+    return result;
+  }
+  const side = pickWipSide(repo, pass.headParents, { exact: pass.refs, candidates: pass.candidateRefs });
+  if (side.reason !== null) {
+    result.unchecked.push(side.reason);
+    return result;
+  }
+  // The other side's own commits, judged against wip: the lines the merge adds to wip
+  // (diff wip..head) that blame to those commits. The head pass already covered its own
+  // first-parent commits, so they are skipped here.
+  const other = lintOneRange({
+    ...opts,
+    head: result.head,
+    base: side.wip,
+    ownTip: side.other,
+    skipOwn: new Set(pass.commits),
+    push: false,
+  });
+  const sideResult = other.result;
+  result.hits.push(...sideResult.hits);
+  result.warnings.push(...sideResult.warnings);
+  result.allowed.push(...sideResult.allowed);
+  for (const key of ['addedLines', 'inScopeAddedLines', 'movedSkipped', 'webSkipped', 'quotedSkipped', 'mergedInSkipped']) {
+    result[key] += sideResult[key];
+  }
+  result.ownCommits += sideResult.ownCommits;
+  result.mergesSkipped += sideResult.mergesSkipped;
+  result.scannedFiles = new Set([...pass.scanned, ...other.scanned]).size;
+  result.notes.push(
+    `merge head ${result.head.slice(0, 12)}: the other side ${side.other.slice(0, 12)} is checked against the wip side ` +
+      `${side.wip.slice(0, 12)}: ${sideResult.ownCommits} own commit(s) not on wip; ` +
+      'lines written by hand to resolve a conflict in the head merge are not checked',
+  );
+  if (sideResult.mergesSkipped > 0) {
+    result.notes.push(
+      `${sideResult.mergesSkipped} merge commit(s) deeper than the head on the other side are not linted: ` +
+        'lines a merge brings in belong to the merged branch',
+    );
+  }
+  return result;
 }
 
 const VALUE_OPTIONS = new Map([
@@ -1164,6 +1317,7 @@ export function parseArgs(argv, env = {}) {
     repo: process.cwd(),
     json: false,
     push: false,
+    checkMergedSide: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -1173,6 +1327,10 @@ export function parseArgs(argv, env = {}) {
     }
     if (arg === '--push') {
       opts.push = true;
+      continue;
+    }
+    if (arg === '--check-merged-side') {
+      opts.checkMergedSide = true;
       continue;
     }
     const key = VALUE_OPTIONS.get(arg);
@@ -1222,6 +1380,13 @@ export function hitMessage(hit) {
 const escapeData = (s) => s.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 const escapeProperty = (s) => escapeData(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
 
+// Exit code of a failure: 2 for the caller's mistakes (usage, exception list) and for a bug of
+// this script (ScriptError), 3 for a check that did not finish because of the clone or git (see
+// the header). The caller reports 2 as red and 3 as not checked.
+export function exitCodeOfFailure(err) {
+  return err instanceof UsageError || err instanceof ConfigError || err instanceof ScriptError ? 2 : 3;
+}
+
 // Maps an error to the one line the CLI prints.
 export function describeFailure(err) {
   if (err instanceof UsageError) {
@@ -1230,19 +1395,23 @@ export function describeFailure(err) {
   if (err instanceof ConfigError) {
     return `error: ${EXCEPTION_LIST_FILE}: ${err.message}`;
   }
+  if (err instanceof ScriptError) {
+    return `error: b\u0142\u0105d samego skryptu kontroli, to nie wynik sprawdzania kodu: ${err.message}`;
+  }
   return `error: awaria kontroli, to nie wina kodu: ${err.message}`;
 }
 
 // The branch checked out in the repository, or undefined when HEAD is detached.
-// CI passes the pushed branch as --own-branch; a local run that gives none uses
-// the current branch, so the same commits are own commits in both places.
+// CI passes the pushed branch as --own-branch. The name no longer changes which commits
+// are counted (its remote-tracking tip is an excluded candidate like any other), so a
+// local run gives the same count with or without it.
 export function currentBranchOf(repo) {
   const res = git(repo, ['symbolic-ref', '--short', '-q', 'HEAD']);
   return res.status === 0 ? res.stdout.trim() || undefined : undefined;
 }
 
-// Runs the CLI and returns { exitCode, stdout, stderr } without exiting. Every
-// failure returns exit code 2 with one line on stderr.
+// Runs the CLI and returns { exitCode, stdout, stderr } without exiting. Every failure is
+// one line on stderr; its exit code is 2 or 3 (see exitCodeOfFailure).
 export function runCli(argv, env = process.env) {
   try {
     const opts = parseArgs(argv, env);
@@ -1250,13 +1419,23 @@ export function runCli(argv, env = process.env) {
       opts.ownBranch = currentBranchOf(opts.repo);
     }
     const result = lintRange(opts);
-    const exitCode = result.hits.length > 0 && opts.mode === 'error' ? 1 : 0;
+    // A not-checked side is never green, in either mode. In error mode a hit wins (1); in warn mode
+    // a hit is only a warning, so it does not replace the not-checked code (3).
+    let exitCode = 0;
+    if (opts.mode === 'error' && result.hits.length > 0) {
+      exitCode = 1;
+    } else if (result.unchecked.length > 0) {
+      exitCode = 3;
+    }
     if (opts.json) {
       return { exitCode, stdout: `${JSON.stringify({ mode: opts.mode, exitCode, ...result }, null, 2)}\n`, stderr: '' };
     }
     let stdout = '';
     for (const note of result.notes) {
       stdout += `note: ${note}\n`;
+    }
+    for (const reason of result.unchecked) {
+      stdout += `nie sprawdzono: ${reason}\n`;
     }
     for (const finding of [...result.hits, ...result.warnings]) {
       const blocking = finding.severity === 'block';
@@ -1276,7 +1455,8 @@ export function runCli(argv, env = process.env) {
       `allowed ${result.allowed.length}; mode=${opts.mode}\n`;
     return { exitCode, stdout, stderr: '' };
   } catch (err) {
-    return { exitCode: 2, stdout: '', stderr: `${describeFailure(toLintError(err))}\n` };
+    const failure = toLintError(err);
+    return { exitCode: exitCodeOfFailure(failure), stdout: '', stderr: `${describeFailure(failure)}\n` };
   }
 }
 
