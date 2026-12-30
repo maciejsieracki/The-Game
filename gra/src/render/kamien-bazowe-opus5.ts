@@ -92,7 +92,16 @@ function arm(
 ): THREE.Group {
   const u = s.frame(s.root, S, E, hint);
   const uL = S.distanceTo(E);
-  s.add(u, rbox(0.21, uL + 0.17, 0.22, 0.09, { k: 2 }), o.upper ?? C.skin, { y: uL / 2 });
+  if (o.upper === undefined) s.add(u, rbox(0.21, uL + 0.17, 0.22, 0.09, { k: 2 }), C.skin, { y: uL / 2 });
+  else {
+    // rękaw kończy się NAD zgięciem łokcia mankietem-pierścieniem; łokieć jest goły, więc
+    // materiał rękawa nie przecina się z przedramieniem (brak ząbkowanego szwu)
+    const end = uL - 0.14, from = end - 0.12;
+    s.add(u, rbox(0.215, 0.2, 0.225, 0.09, { k: 2 }), o.upper, { y: 0.015 });
+    s.add(u, shell(() => [0.115, 0.12], 0.04, end, { t: 0.03, N: 24, R: 1, n: 3.2 }), o.upper);
+    s.add(u, rbox(0.21, uL + 0.085 - from, 0.22, 0.09, { k: 2 }), C.skin, { y: (uL + 0.085 + from) / 2 });
+    s.add(u, shell((v) => [0.124, 0.129, 0.004 * Math.sin(v * Math.PI)], end - 0.022, end + 0.022, { t: 0.026, N: 24, n: 2.8 }), C.hide);
+  }
   if (o.band !== undefined) s.add(u, rbox(0.228, 0.062, 0.238, 0.05), o.band, { y: uL * 0.55 });
   const f = s.frame(s.root, E, H, hint);
   const L = E.distanceTo(H);
@@ -196,6 +205,13 @@ function faceZ(x: number, y: number): number {
 }
 const FP = (x: number, y: number, off = 0.006): THREE.Vector3 => V(x, y, faceZ(x, y) + off);
 
+/** Przybliżony promień powierzchni głowy w kierunku kąta `a` (0 = +Z) na wysokości y. */
+function headR(a: number, y: number): number {
+  const dy = Math.max(0, Math.abs(y) - (HH / 2 - HR));
+  const inset = HR - Math.sqrt(Math.max(0, HR * HR - dy * dy));
+  return superR(HW / 2 - inset, HD / 2 - inset, 3.6, a);
+}
+
 /** Głowa z twarzą (oczy z błyskiem, brwi, nos, usta, pręgi) i opcjonalną brodą. Zwraca grupę głowy. */
 function head(s: Sculpt, o: HeadOpts): THREE.Group {
   const g = s.grp(s.root, 0, 1.6, 0.01, o.yaw);
@@ -239,6 +255,8 @@ function head(s: Sculpt, o: HeadOpts): THREE.Group {
     for (let l = 0; l < (full ? 2 : 1); l++) {
       const n = l ? 8 : 11;
       for (let i = 0; i < n; i++) {
+        // krótka broda bez skrajnych kosmyków: na policzku nie miały połączenia z resztą (plama)
+        if (!full && (i < 2 || i > n - 3)) continue;
         const f = (i / (n - 1) - 0.5) * 2, k = Math.abs(f), sg = Math.sign(f);
         const a = f * (l ? 1.3 : 1.55);
         const rd = superR(0.285, 0.262, 3.6, a);
@@ -248,6 +266,16 @@ function head(s: Sculpt, o: HeadOpts): THREE.Group {
         s.tube(g, [q(rd - 0.035, y0 + 0.005, 0), q(rd + 0.012 + l * 0.012, y0 - len * 0.4, 0.03), q(rd + 0.004 + l * 0.012, y0 - len * 0.75, 0.07), q(rd - 0.035, y0 - len, 0.13 * Math.min(1, k * 3))],
           (i + l) % 3 === 0 ? C.hairTip : C.hair, { w: 0.062, t: 0.027, seg: 5, rad: 5, nrm: V(Math.sin(a), 0.1, Math.cos(a)), taper: bt });
       }
+    }
+    if (!full) {
+      // ciągły pas brody wzdłuż żuchwy: od boków włosów przez brodę; łączy wszystkie kosmyki
+      const jaw: THREE.Vector3[] = [];
+      for (let i = -6; i <= 6; i++) {
+        const a = (i / 6) * 1.58, y = -0.232 + 0.25 * Math.pow(Math.abs(i / 6), 2.4);
+        const rd = Math.max(headR(a, y) + 0.004, superR(0.285, 0.262, 3.6, a) - 0.03);
+        jaw.push(V(Math.sin(a) * rd, y, Math.cos(a) * rd));
+      }
+      s.tube(g, jaw, C.hair, { w: 0.048, t: 0.027, seg: 20, rad: 6, c: V(0, -0.08, 0), taper: (u) => 0.55 + 0.45 * Math.sin(u * Math.PI) });
     }
     for (const q of [-1, 1]) {
       s.tube(g, [V(q * 0.006, -0.102, 0.272), V(q * 0.062, -0.104, 0.285), V(q * 0.118, -0.134, 0.272), V(q * 0.152, -0.185, 0.252)], C.hair,

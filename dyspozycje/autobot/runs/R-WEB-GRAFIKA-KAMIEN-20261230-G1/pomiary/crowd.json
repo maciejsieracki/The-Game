@@ -6,7 +6,7 @@
   "tokens": 200,
   "calls": 2352,
   "tris": 168106,
-  "medianMs": 106.2
+  "medianMs": 151.1
  },
  {
   "ver": "przed",
@@ -15,7 +15,7 @@
   "tokens": 200,
   "calls": 11313,
   "tris": 155788,
-  "medianMs": 173
+  "medianMs": 216.7
  },
  {
   "ver": "po",
@@ -23,8 +23,8 @@
   "dist": 9,
   "tokens": 200,
   "calls": 314,
-  "tris": 1286292,
-  "medianMs": 286.8
+  "tris": 1305824,
+  "medianMs": 312.9
  },
  {
   "ver": "po",
@@ -32,8 +32,8 @@
   "dist": 9,
   "tokens": 200,
   "calls": 314,
-  "tris": 1286292,
-  "medianMs": 277.5
+  "tris": 1305824,
+  "medianMs": 323.4
  },
  {
   "ver": "przed",
@@ -42,7 +42,7 @@
   "tokens": 200,
   "calls": 3200,
   "tris": 222200,
-  "medianMs": 90.9
+  "medianMs": 96.8
  },
  {
   "ver": "przed",
@@ -51,7 +51,7 @@
   "tokens": 200,
   "calls": 16150,
   "tris": 222200,
-  "medianMs": 172.3
+  "medianMs": 306
  },
  {
   "ver": "po",
@@ -59,8 +59,8 @@
   "dist": 20,
   "tokens": 200,
   "calls": 400,
-  "tris": 1612350,
-  "medianMs": 249
+  "tris": 1636750,
+  "medianMs": 291.2
  },
  {
   "ver": "po",
@@ -68,7 +68,7 @@
   "dist": 20,
   "tokens": 200,
   "calls": 400,
-  "tris": 1612350,
-  "medianMs": 335.3
+  "tris": 1636750,
+  "medianMs": 396.7
  }
 ]
