@@ -405,6 +405,37 @@ mod tests {
         }
     }
 
+    /// R-CLAUDE-R3D-D2-MAPA-UI-STAN-OKNO-20261224: under the city panel no
+    /// badge is drawn and none takes the cursor (`isWorldMapUnitMode`,
+    /// `main.ts:6734`, `:32261`); the hex behind it does.
+    #[test]
+    fn a_badge_hidden_by_the_city_panel_is_no_target() {
+        let mut w = Window::new(1.0, &[]);
+        w.select_unit_away_from(OSTIA);
+        w.look_at(OSTIA, 10.0);
+        let [l, t, r, b] = w.badge_px(OSTIA);
+        let (x, y) = ((l + r) / 2.0, (t + b) / 2.0);
+        let generation = w.scene().generation();
+        let panel = |city: serde_json::Value| {
+            let ui = serde_json::json!({
+                "kind": "mapUi", "sessionGeneration": generation, "borders": true,
+                "tradeRoutes": true, "workers": true, "cityPanel": city,
+                "buildMode": { "kind": "off" },
+            });
+            crate::gpu3d::parse_input(crate::gpu3d::UI_WINDOW_LABEL, ui).expect("state")
+        };
+        assert_eq!(w.hover(x, y).as_deref(), Some(OSTIA));
+        w.input(&panel(1.into()));
+        assert!(!w.badges().iter().any(|b| b.label.starts_with("badge:")));
+        assert_eq!(w.hover(x + 1.0, y), None);
+        let (camera, rect) = (w.camera(), w.rig.client_rect());
+        let behind = map_target(w.scene(), &camera, &rect, x + 1.0, y).expect("pick");
+        assert!(behind.is_some() && w.scene().hover_hex() == behind);
+        w.input(&panel(serde_json::Value::Null));
+        assert_eq!(w.expanded(), None, "until the cursor moves");
+        assert_eq!(w.hover(x, y).as_deref(), Some(OSTIA));
+    }
+
     /// A badge wider and higher than its hex: over the neighbour hex the
     /// badge of the city is expanded, while the map target (route preview,
     /// the hex of a web click) is the hex behind the badge.
