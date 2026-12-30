@@ -291,7 +291,7 @@ async function boot(): Promise<void> {
   });
   // Civilisations that did not fit on the map: said once, after the first city (main button or 3D window).
   const unplacedCivsNotice = createUnplacedCivsNotice((count) => {
-    showHintMessage(t('session-unplaced-civs', { count: String(count), countNum: count }), 8000);
+    showHintMessage(t('session-unplaced-civs', { count: String(count) }), 8000);
   });
   // Kolory rywali: `kolorHex` cywilizacji z katalogu Rust (walidowane przez `safeKolorHex`).
   const civColors = civColorsFromCatalog(initialCatalog.civs);

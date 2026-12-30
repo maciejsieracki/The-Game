@@ -383,7 +383,7 @@ test('the first city founded in the 3D window: the button goes, no second city',
 // R-CLAUDE-D4-START-GRACZ-PIERWSZY-20261230: civilisations that did not fit are said once, after the first city.
 test('unplaced civilisations: one message after the first city, from either window, none after a load', async () => {
   const toast = () => $('#civ-hint-toast');
-  const message = '2 cywilizacje nie zmieściły się na mapie.'; // i18n-allow: expected Polish Fluent text
+  const message = 'Cywilizacje, które nie zmieściły się na mapie: 2.'; // i18n-allow: expected Polish Fluent text
   const clearToast = () => { if (toast()) toast().textContent = ''; };
   const said = () => toast()?.textContent ?? '';
   rust.unplaced = 2;

@@ -52,11 +52,9 @@ test('a loaded game with a city says nothing; one saved before the city does aft
   assert.deepEqual(shown, [1, 3]);
 });
 
-test('the message has pl and en texts with plural forms', () => {
-  const text = (language, count) => translator(language)('session-unplaced-civs', { count: String(count), countNum: count });
-  assert.equal(text('pl', 1), '1 cywilizacja nie zmieściła się na mapie.'); // i18n-allow: expected Polish Fluent text
-  assert.equal(text('pl', 3), '3 cywilizacje nie zmieściły się na mapie.'); // i18n-allow: expected Polish Fluent text
-  assert.equal(text('pl', 5), '5 cywilizacji nie zmieściło się na mapie.'); // i18n-allow: expected Polish Fluent text
-  assert.equal(text('en', 1), '1 civilisation did not fit on the map.');
-  assert.equal(text('en', 2), '2 civilisations did not fit on the map.');
+test('the message has pl and en texts that carry the number', () => {
+  const text = (language, count) => translator(language)('session-unplaced-civs', { count: String(count) });
+  assert.equal(text('pl', 1), 'Cywilizacje, które nie zmieściły się na mapie: 1.'); // i18n-allow: expected Polish Fluent text
+  assert.equal(text('pl', 5), 'Cywilizacje, które nie zmieściły się na mapie: 5.'); // i18n-allow: expected Polish Fluent text
+  assert.equal(text('en', 2), 'Civilisations that did not fit on the map: 2.');
 });
