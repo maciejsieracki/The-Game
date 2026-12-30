@@ -201,6 +201,9 @@
 //! `rust.png`). `WEB_COMPARE_SHADOW` = their negative tests
 //! ([`shadow_negative`]).
 //!
+//! - `zoom_*` (`zoom.rs`): both sides of the four zoom-out thresholds
+//!   (R-CLAUDE-R3D-D1-ZOOM-POZIOMY-SCENA-20261230).
+//!
 //! Skip policy as in `gpu_offscreen.rs`: no adapter → PASS with an explicit
 //! `SKIPPED` line on stderr; any other GPU error fails.
 #![cfg(feature = "gpu")]
@@ -215,6 +218,8 @@ mod fixture;
 mod marks;
 #[path = "gpu_web_compare/models.rs"]
 mod models;
+#[path = "gpu_web_compare/zoom.rs"]
+mod zoom;
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -1441,7 +1446,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors", "battle_field", "battle_desert", "battle_siege", "battle_field_near", "map_flat", "map_flattened", "map_hills", "map_mountains", "map_forest"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors", "battle_field", "battle_desert", "battle_siege", "battle_field_near", "map_flat", "map_flattened", "map_hills", "map_mountains", "map_forest", "zoom_one_near", "zoom_one_far", "zoom_two_near", "zoom_two_far", "zoom_three_near", "zoom_three_far", "zoom_four_near", "zoom_four_far"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -3391,6 +3396,11 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     if scene.starts_with(battle::PREFIX) {
         // The battle replaces the map: its own camera, lights and effects.
         battle::run(&ctx, &scene);
+        return;
+    }
+    if scene.starts_with(zoom::PREFIX) {
+        // Its own map, camera distances and window (`zoom.rs`).
+        zoom::run(&mut ctx, &scene);
         return;
     }
     let (map_w, map_h) = if scene == "large" {
