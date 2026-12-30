@@ -1,6 +1,11 @@
 {
  "wersja": 1,
- "opis": "Lista testow #[ignore] gpu3d (src-tauri) i renderera. Straznik tools/ignorowane-testy.mjs porownuje ja z zrodlem; runner uruchamia kazdy test osobno. Pola: plik i funkcja (klucz), pelnaNazwa (--exact), cel (lib albo test:<plik>), feature, profil (dev/release wg komentarza testu), powod (jak w #[ignore]), dzial (wlasciciel wg dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md), gpu (czy wymaga adaptera wgpu), zapisuje, limitSekund.",
+ "opis": "Lista testow #[ignore] gpu3d (src-tauri) i renderera. Straznik tools/ignorowane-testy.mjs porownuje ja z zrodlem; runner uruchamia kazdy test osobno. Pola: plik i funkcja (klucz), pelnaNazwa (--exact), cel (lib albo test:<plik>), feature, profil (dev/release wg komentarza testu), powod (jak w #[ignore]), dzial (wlasciciel wg dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md), gpu (czy wymaga adaptera wgpu), zapisuje (czy zapisuje pliki i od czego zalezy), srodowisko (zmienne i pliki czytane lub zapisywane przez test; wspolne dla calej listy w srodowiskoWspolne), limitSekund.",
+ "srodowiskoWspolne": [
+  "REQUIRE_GPU=1: ustawia runner (tools/ignorowane-testy.mjs, uruchomPrawdziwie) dla kazdego testu; czytany przez Gpu::new (resize_leak_tests.rs:219; wpis T03) i e2e_tests.rs:414 (poza lista)",
+  "CIV_GPU3D_MSAA: czyta tylko msaa_env_override (runtime.rs:190), wolane z init_gpu (runtime.rs:147) i sync_antialias (runtime.rs:214); oba w thread_main (runtime.rs:1312), ktorego zaden z 14 testow nie wola, wiec zaden wpis nie czyta CIV_GPU3D_MSAA",
+  "CARGO_*, CARGO_TARGET_DIR: ustawiane przez cargo/workflow, nie czytane przez testy z listy (env! w siege_tests.rs:1580 jest czasu kompilacji)"
+ ],
  "testy": [
   {
    "id": "T01",
@@ -16,6 +21,7 @@
    "dzial": "D2",
    "gpu": true,
    "zapisuje": "nie",
+   "srodowisko": [],
    "limitSekund": 900,
    "opis": "pomiar klatki na duzej mapie (GpuContext::new_headless; SKIPPED przy braku adaptera)"
   },
@@ -33,6 +39,7 @@
    "dzial": "D2",
    "gpu": true,
    "zapisuje": "nie",
+   "srodowisko": [],
    "limitSekund": 900,
    "opis": "pomiar oddania klatki do okna (GpuContext::new_headless z expect: panika bez adaptera)"
   },
@@ -50,6 +57,9 @@
    "dzial": "D2",
    "gpu": true,
    "zapisuje": "nie",
+   "srodowisko": [
+    "REQUIRE_GPU (odczyt w Gpu::new, resize_leak_tests.rs:219)"
+   ],
    "limitSekund": 900,
    "opis": "wyciek zasobow GPU przy zmianach w bitwie na narysowanej mapie (Gpu::new; REQUIRE_GPU=1 zamienia brak adaptera w blad)"
   },
@@ -67,6 +77,7 @@
    "dzial": "D2",
    "gpu": false,
    "zapisuje": "nie",
+   "srodowisko": [],
    "limitSekund": 900,
    "opis": "koszt UI mapy 168x120 (Window::new z map_ui_tests.rs:148: silnik i scena CPU, bez adaptera wgpu; potwierdzone przebiegiem bez adaptera)"
   },
@@ -84,6 +95,7 @@
    "dzial": "D2",
    "gpu": false,
    "zapisuje": "nie",
+   "srodowisko": [],
    "limitSekund": 900,
    "opis": "koszt dekoracji lasow i obiektow 168x120 (CPU: SessionScene, bez adaptera wgpu; potwierdzic przy VK_ICD_FILENAMES pustym)"
   },
@@ -101,6 +113,7 @@
    "dzial": "D2",
    "gpu": false,
    "zapisuje": "nie",
+   "srodowisko": [],
    "limitSekund": 900,
    "opis": "koszt nakladek okna 168x120 (OverlayWindow::new: silnik i scena CPU, bez adaptera wgpu; potwierdzone przebiegiem bez adaptera)"
   },
@@ -118,6 +131,7 @@
    "dzial": "D2",
    "gpu": false,
    "zapisuje": "nie",
+   "srodowisko": [],
    "limitSekund": 900,
    "opis": "koszt wlascicieli jednostek w oknie 168x120 (OverlayWindow::new: CPU, bez adaptera wgpu; potwierdzone przebiegiem bez adaptera)"
   },
@@ -135,6 +149,7 @@
    "dzial": "D2",
    "gpu": false,
    "zapisuje": "nie",
+   "srodowisko": [],
    "limitSekund": 900,
    "opis": "koszt pasków nad jednostkami przy kamerze (Window::new z siege_tests.rs:199: CPU, bez adaptera wgpu; potwierdzone przebiegiem bez adaptera)"
   },
@@ -151,7 +166,10 @@
    "powod": "measurement",
    "dzial": "D2",
    "gpu": true,
-   "zapisuje": "nie",
+   "zapisuje": "tak, tylko gdy ustawiono CIV_GPU3D_E2E_DIR (siege-perf.png)",
+   "srodowisko": [
+    "CIV_GPU3D_E2E_DIR (zapis siege-perf.png, siege_tests.rs:514)"
+   ],
    "limitSekund": 900,
    "opis": "krok oblezenia i klatka (Screen::new z siege_tests.rs:480: GPU, bez adaptera wypisuje SKIPPED)"
   },
@@ -169,6 +187,7 @@
    "dzial": "D2",
    "gpu": false,
    "zapisuje": "nie",
+   "srodowisko": [],
    "limitSekund": 900,
    "opis": "koszt paneli bitwy (Window::new: CPU, bez adaptera wgpu; potwierdzone przebiegiem bez adaptera)"
   },
@@ -186,6 +205,9 @@
    "dzial": "D2",
    "gpu": false,
    "zapisuje": "tak, tylko gdy ustawiono CIV_STATE_EVENT_DUMP (state.json, render.json)",
+   "srodowisko": [
+    "CIV_STATE_EVENT_DUMP (zapis state.json, render.json, state_event.rs:153)"
+   ],
    "limitSekund": 900,
    "opis": "odczyt stanu i renderu na najwiekszej mapie (CPU, EngineBridge, bez adaptera)"
   },
@@ -203,6 +225,7 @@
    "dzial": "D1",
    "gpu": false,
    "zapisuje": "nie",
+   "srodowisko": [],
    "limitSekund": 900,
    "opis": "czas wyboru terenu 168x120 (CPU; progi avg/p99 < 1 ms w ttescie, do usuniecia przez decyzje wlasciciela, nie w tym temacie)"
   },
@@ -220,6 +243,7 @@
    "dzial": "D1",
    "gpu": false,
    "zapisuje": "nie",
+   "srodowisko": [],
    "limitSekund": 900,
    "opis": "koszt synchronizacji obiektow klatki 168x120 (CPU, asercje sync)"
   },
@@ -237,6 +261,7 @@
    "dzial": "D1",
    "gpu": false,
    "zapisuje": "nie",
+   "srodowisko": [],
    "limitSekund": 900,
    "opis": "koszt partii obiektow 168x120 (CPU; test za cfg(feature = gpu), bez adaptera)"
   }

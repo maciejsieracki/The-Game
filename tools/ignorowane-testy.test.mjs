@@ -16,6 +16,7 @@ import {
   LIMIT_LINII_POMIARU,
   LISTA_PLIK,
   liniePomiaru,
+  liniePowodu,
   main,
   naglowekPodsumowania,
   ocenWynik,
@@ -59,6 +60,7 @@ function wpis(over = {}) {
     dzial: 'D2 OKNO (src-tauri/src/gpu3d)',
     gpu: true,
     zapisuje: 'nie',
+    srodowisko: [],
     limitSekund: 900,
     ...over,
   };
@@ -313,7 +315,10 @@ test('formatujPodsumowanie: names every red test and keeps measurement lines wit
   assert.match(md, /Niedzialajace testy \(1\):/);
   assert.match(md, /T02 `gpu3d::b::tests::perf_b`: FAIL, SKIPPED/);
   assert.match(md, /median 1\.5 ms/);
-  assert.doesNotMatch(md, /running 1 test/);
+  // The proof lines are shown per test: the green T01 has its own `running 1 test`,
+  // the red T02 (no output at all) says that no proof line was found.
+  assert.match(md, /^running 1 test$/m);
+  assert.match(md, /\(brak wierszy "running" i "test result" w wyjsciu testu\)/);
 });
 
 test('per-test sections: a finished test has its row and measurements before the next test starts (objection 2)', () => {
@@ -367,4 +372,48 @@ test('sekcjaTestu: a measurement printed on the test-name line is in the section
   const sekcja = sekcjaTestu({ e, wynik: 'OK', powod: '', stdout: 'running 1 test\ntest gpu3d::a::tests::perf_a ... median 1.5 ms\nok\n', stderr: '', real: 1, user: 1 });
   assert.match(sekcja, /median 1\.5 ms/);
   assert.doesNotMatch(sekcja, /^ok$/m);
+});
+
+test('sprawdzListe: a missing or malformed srodowisko is named (round-3 finding 2)', () => {
+  const bez = { ...wpis() };
+  delete bez.srodowisko;
+  assert.ok(sprawdzListe([bez]).some((p) => p.includes('pole srodowisko')));
+  assert.ok(sprawdzListe([wpis({ srodowisko: 'CIV_GPU3D_E2E_DIR' })]).some((p) => p.includes('pole srodowisko')));
+  assert.ok(sprawdzListe([wpis({ srodowisko: [''] })]).some((p) => p.includes('pole srodowisko')));
+  assert.deepEqual(sprawdzListe([wpis({ srodowisko: ['REQUIRE_GPU'] })]), []);
+});
+
+test('sekcjaTestu: the two libtest proof lines of a green run are in the section (round-3 finding 3)', () => {
+  const e = wpis({ id: 'T04', funkcja: 'map_ui_cost_168x120', pelnaNazwa: 'gpu3d::map_ui_tests::map_ui_cost_168x120' });
+  const sekcja = sekcjaTestu({ e, wynik: 'OK', powod: '', stdout: OK_STDOUT, stderr: '', real: 1, user: 1 });
+  assert.match(sekcja, /^running 1 test$/m);
+  assert.match(sekcja, /^test result: ok\. 1 passed; 0 failed;/m);
+  assert.deepEqual(liniePowodu(OK_STDOUT), ['running 1 test', 'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 1.00s']);
+});
+
+test('sekcjaTestu: a run with no test (running 0 tests) or no proof lines shows that, not a green proof (round-3 finding 3)', () => {
+  const e = wpis({ id: 'T01', funkcja: 'a', pelnaNazwa: 'a' });
+  const zero = sekcjaTestu({ e, wynik: 'FAIL', powod: 'zero testow uruchomionych (zly filtr)', stdout: 'running 0 tests\n\ntest result: ok. 0 passed; 0 failed;\n', stderr: '', real: 1, user: 1 });
+  assert.match(zero, /^running 0 tests$/m);
+  assert.doesNotMatch(zero, /^running 1 test$/m);
+  const pusta = sekcjaTestu({ e, wynik: 'FAIL', powod: 'SKIPPED', stdout: 'SKIPPED [x]: no adapter\n', stderr: '', real: 1, user: 1 });
+  assert.match(pusta, /\(brak wierszy "running" i "test result" w wyjsciu testu\)/);
+});
+
+test('uruchomWszystkie: the "W toku" hook runs after the build and only before a test that runs (round-3 finding 4)', () => {
+  const lista = [wpis({ id: 'T01', funkcja: 'a', pelnaNazwa: 'a' }), wpis({ id: 'T02', funkcja: 'b', pelnaNazwa: 'b', crate: 'rust-port/renderer', cel: 'test:x', feature: '', profil: 'release' })];
+  const zdarzenia = [];
+  uruchomWszystkie(lista, {
+    przed: (e) => zdarzenia.push(`przed ${e.id}`),
+    naWynik: (w) => zdarzenia.push(`wynik ${w.e.id} ${w.wynik}`),
+    zbuduj: (e) => {
+      zdarzenia.push(`zbuduj ${e.id}`);
+      return e.id === 'T01' ? { kod: 0, stdout: jsonBinarki('/t/bin'), stderr: '' } : { kod: 1, stdout: '', stderr: 'error' };
+    },
+    uruchomTest: (e) => {
+      zdarzenia.push(`uruchom ${e.id}`);
+      return { kod: 0, stdout: OK_STDOUT, stderr: '' };
+    },
+  });
+  assert.deepEqual(zdarzenia, ['zbuduj T01', 'przed T01', 'uruchom T01', 'wynik T01 OK', 'zbuduj T02', 'wynik T02 FAIL']);
 });

@@ -164,6 +164,9 @@ export function sprawdzListe(lista) {
       problemy.push(`${gdzie}: limitSekund musi byc calkowity w 1..${LIMIT_SEKUND_MAX}`);
     }
     if (typeof e?.gpu !== 'boolean') problemy.push(`${gdzie}: pole gpu musi byc true albo false`);
+    if (!Array.isArray(e?.srodowisko) || e.srodowisko.some((x) => typeof x !== 'string' || x.trim() === '')) {
+      problemy.push(`${gdzie}: pole srodowisko musi byc tablica tekstow (zmienne srodowiskowe i pliki czytane lub zapisywane przez test; pusta tablica, gdy zadne)`);
+    }
   }
   return problemy;
 }
@@ -257,7 +260,6 @@ export function uruchomWszystkie(lista, deps) {
   const wyniki = [];
   const zbudowane = new Map();
   for (const e of lista) {
-    deps.przed?.(e);
     const grupa = grupaBudowy(e);
     if (!zbudowane.has(grupa)) zbudowane.set(grupa, zbudujGrupe(e, deps));
     const { blad, binarka } = zbudowane.get(grupa);
@@ -265,6 +267,9 @@ export function uruchomWszystkie(lista, deps) {
     if (blad !== null) {
       w = { e, wynik: 'FAIL', powod: blad, stdout: '', stderr: '', real: null, user: null };
     } else {
+      // The "W toku" line is written after the build, right before the test starts,
+      // so it never claims a test is running while cargo is still compiling.
+      deps.przed?.(e);
       let surowy;
       try {
         surowy = deps.uruchomTest(e, binarka);
@@ -366,7 +371,19 @@ export function liniePomiaru(linia) {
   return t;
 }
 
-// Section of one finished test: result row, then its measurement lines (no thresholds).
+// The libtest lines that prove one run: the count line (`running 1 test` is the
+// green case) and the result line (`test result: ok. 1 passed; 0 failed; ...`).
+// They are the same lines ocenWynik reads, shown in the section so the Step Summary
+// carries the proof, not only the verdict.
+export function liniePowodu(stdout) {
+  return String(stdout ?? '')
+    .split('\n')
+    .map((l) => l.replace(/\r$/, '').trim())
+    .filter((l) => /^running \d+ tests?$/.test(l) || /^test result: /.test(l));
+}
+
+// Section of one finished test: result row, then the libtest proof lines, then its
+// measurement lines (no thresholds).
 export function sekcjaTestu(w) {
   const linie = [];
   linie.push(`### ${w.e.id} \`${w.e.pelnaNazwa}\`: ${w.wynik}`);
@@ -374,6 +391,13 @@ export function sekcjaTestu(w) {
   linie.push('| wynik | real s | user s | przyczyna |');
   linie.push('|---|---|---|---|');
   linie.push(`| ${w.wynik} | ${fmt(w.real)} | ${fmt(w.user)} | ${w.powod || '-'} |`);
+  linie.push('');
+  const dowod = liniePowodu(w.stdout);
+  linie.push('Dowod uruchomienia (wiersze libtest z wyjscia testu):');
+  linie.push('');
+  linie.push('```text');
+  linie.push(...(dowod.length ? dowod : ['(brak wierszy "running" i "test result" w wyjsciu testu)']));
+  linie.push('```');
   linie.push('');
   // Tests print measurements with println! (stdout) or eprintln! (stderr), so both
   // streams are read.
