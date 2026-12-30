@@ -44,7 +44,7 @@ use super::draw::{
     geometry_bounds_center, world_sort_point, BatchMaterial, BatchTexture, BatchTopology, FaceSide,
     MeshBatch, Shading,
 };
-use crate::map_units::MapUnitRenderer;
+use crate::map_units::{MapToken, MapUnitRenderer};
 use crate::pick::three::{Mat4, Quat, Vec3};
 use crate::units::overlay::stat_plate::{
     build_stat_plate, render_plate_background, render_power_digit, render_power_frame,
@@ -89,7 +89,7 @@ pub(super) fn overlay_texture(t: &OverlayTexture) -> BatchTexture {
     BatchTexture {
         width: t.width,
         height: t.height,
-        rgba: t.rgba.clone(),
+        rgba: t.rgba.clone().into(),
         srgb: t.srgb,
         flip_y: t.flip_y,
         mipmaps: t.min_filter == TextureFilter::LinearMipmapLinear && t.generate_mipmaps,
@@ -214,12 +214,18 @@ pub fn unit_plate_batches(units: &MapUnitRenderer) -> Vec<MeshBatch> {
     units
         .tokens()
         .filter(|t| t.visible())
-        .flat_map(|t| {
-            let tree = build_stat_plate(t.overlays.plate_owner.as_ref(), &t.overlays.plate_vitals);
-            let world = Mat4 {
-                e: t.model.local_matrix(crate::scene::ROOT).e,
-            };
-            overlay_batches(&tree, &world, &format!("plate:{}", t.id), &mut textures)
-        })
+        .flat_map(|t| token_plate_batches(t, &mut textures))
         .collect()
+}
+
+/// The stat plate of one token under its `matrixWorld`.
+pub(super) fn token_plate_batches(
+    t: &MapToken,
+    textures: &mut dyn FnMut(&TextureRef) -> Option<BatchTexture>,
+) -> Vec<MeshBatch> {
+    let tree = build_stat_plate(t.overlays.plate_owner.as_ref(), &t.overlays.plate_vitals);
+    let world = Mat4 {
+        e: t.model.local_matrix(crate::scene::ROOT).e,
+    };
+    overlay_batches(&tree, &world, &format!("plate:{}", t.id), textures)
 }

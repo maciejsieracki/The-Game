@@ -1,0 +1,63 @@
+--- port/engine/src/domain/mapgen/generate.rs	2026-12-24 21:35:16.456534104 +0000
++++ port-instr/engine/src/domain/mapgen/generate.rs	2026-12-24 21:36:00.937762366 +0000
+@@ -285,9 +285,13 @@
+     gen_opts: Option<&WorldGenOptions>,
+     variant: GenVariant,
+ ) -> MapGenState {
++crate::wprof::phase("prep+terrain");
+     let mut st = prepare_and_classify(width, height, seed, typ, gen_opts, variant);
++crate::wprof::phase("landSea");
+     pass_land_sea(&mut st);
++crate::wprof::phase("relief");
+     pass_relief_and_sanity(&mut st);
++crate::wprof::phase("coast");
+     pass_coast(&mut st);
+     st
+ }
+@@ -928,8 +932,10 @@
+         river_kinds: Vec::new(),
+         sync_deleted_deposits: variant.syncs_deleted_deposits(),
+     };
++crate::wprof::phase("riversMain");
+     pass_rivers(&mut st, &mut b, gen_opts, switch);
+     pass_relief_forest_deposits(&mut st, &mut b, gen_opts);
++crate::wprof::phase("starts");
+     let start_positions = compute_start_positions(
+         &st.hexes,
+         f64::from(st.effective_seed),
+@@ -941,6 +947,7 @@
+     );
+     let villages = pass_villages(&st, &start_positions, gen_opts);
+     pass_final_gates(&mut st, &mut b);
++crate::wprof::phase("end");
+     GeneratedWorld {
+         width,
+         height,
+@@ -1014,7 +1021,7 @@
+         b.river_paths = res.paths;
+         b.river_kinds = res.kinds;
+     }
+-    // generator.ts:515-559
++crate::wprof::phase("riversFill");
+     if on && !main_only {
+         strip_river_marks_from_open_sea(&mut st.hexes);
+         let r = prune_orphan_river_paths(&mut st.hexes, &b.river_paths, &b.river_kinds, w, h);
+@@ -1115,7 +1122,8 @@
+     gen_opts: Option<&WorldGenOptions>,
+ ) {
+     relief_cap_and_floor(st);
+-    // generator.ts:635-636
++crate::wprof::phase("forest");
++
+     let zone_f = st.zone_of_f64();
+     let th = st.terrain_th;
+     reapply_forest_overlay(
+@@ -1130,7 +1138,7 @@
+         &ForestHooks,
+     );
+     forest_coverage(st);
+-    // generator.ts:651-653
++crate::wprof::phase("deposits");
+     let wgn = resolve_world_gen_numbers(gen_opts);
+     place_deposits(
+         &mut st.hexes,

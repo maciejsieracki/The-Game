@@ -25,7 +25,7 @@ const IDENTITY: [f32; 16] = [
     1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
 ];
 
-fn object_batch(label: String, o: &OverlayObject) -> Option<MeshBatch> {
+pub(super) fn object_batch(label: String, o: &OverlayObject) -> Option<MeshBatch> {
     let topology = match o.kind {
         OverlayKind::Mesh | OverlayKind::InstancedMesh => BatchTopology::Triangles,
         OverlayKind::LineSegments | OverlayKind::Line => BatchTopology::Lines,

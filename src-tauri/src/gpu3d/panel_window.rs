@@ -13,20 +13,34 @@
 //! [`sync`]. The window is on the screen only after that answer and only while
 //! the 3D window is ([`placement`]).
 //!
+//! A state carries only the parts of the panels that changed since the last one
+//! the page got, and the next one waits for the answer of the page, so a slow
+//! page gets the newest state and no queue.
+//!
 //! # Input
 //!
 //! Only panels that take the mouse in the web (`pointer-events`) take it here;
-//! everywhere else it goes to the 3D window ([`Shape::input`]).
+//! everywhere else it goes to the 3D window ([`Shape::input`]). What the player
+//! does there comes as [`FromPage::Input`]: a closed list ([`PanelInput`]) with
+//! the number of the battle, which the owner of the window may refuse
+//! ([`PanelWindow::new`]).
+//!
+//! The numbers of damage are drawn by the page between its answers and are in
+//! no rectangle: they never take the mouse. The signs of the pause and the card
+//! of a unit are rectangles without input.
 //!
 //! # Platforms
 //!
 //! - X11 with a compositor: input shape of the window.
 //! - X11 without one: a transparent window is black there, so the window is
-//!   also cut to its panels ([`Shape::outline`]).
+//!   also cut to its panels ([`Shape::outline`]); the numbers of damage
+//!   outside them are not seen.
 //! - Wayland: a program cannot place its windows; no panels, one line in the
 //!   log, the battle runs as before.
-//! - Windows: owned window; `SetWindowRgn` as soon as a panel takes the mouse,
-//!   before that the whole window lets it through. Compiled, not measured.
+//! - Windows: owned window, never cut: a region would hide the numbers, the card
+//!   and the signs outside the panels, or give them the mouse. The whole window
+//!   lets the mouse through, except while the cursor is over a panel that takes
+//!   it ([`takes_mouse`]). Not measured.
 //!
 //! This file knows nothing of the game or of the other modules, so the trial
 //! program of the topic runs the same code.
@@ -86,6 +100,39 @@ pub enum FromPage {
     Ready {},
     /// State `seq` is drawn, or the window has a new size.
     Layout { seq: u64, rects: Vec<PanelRect> },
+    /// The player used a panel of the battle `battle`.
+    Input { battle: u64, input: PanelInput },
+}
+
+/// What the player can do with the panels.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[serde(tag = "do", rename_all = "camelCase", deny_unknown_fields)]
+pub enum PanelInput {
+    /// Button "pause / resume".
+    Pause {},
+    /// Button "-".
+    Slower {},
+    /// Button "+".
+    Faster {},
+    /// Press on the minimap.
+    Grab {},
+    /// The cursor since the press, in widths and heights of the minimap.
+    Drag { dx: f64, dy: f64 },
+    /// Click on this tile of the minimap.
+    Go { col: u32, row: u32 },
+}
+
+impl PanelInput {
+    /// No screen is that many minimaps wide.
+    const FAR: f64 = 1000.0;
+
+    /// The numbers a mouse can give.
+    fn plausible(&self) -> bool {
+        match self {
+            Self::Drag { dx, dy } => dx.abs() <= Self::FAR && dy.abs() <= Self::FAR,
+            _ => true,
+        }
+    }
 }
 
 /// The 3D window at this moment, in physical pixels.
@@ -183,6 +230,29 @@ struct Desk {
     /// The page has drawn a state of this battle.
     drawn: bool,
     rects: Vec<PanelRect>,
+    /// What the page has got, `None` = it needs everything.
+    sent: Option<Sent>,
+    /// The page has answered [`Self::sent`].
+    answered: bool,
+    /// [`sync`] has something to do.
+    moved: bool,
+}
+
+/// The last state sent to the page.
+#[derive(Debug)]
+struct Sent {
+    seq: u64,
+    language: Option<String>,
+    panels: Value,
+}
+
+/// The parts of `now` that are not in `before`.
+fn news(before: Option<&Value>, now: &Value) -> Value {
+    let (Some(before), Some(now)) = (before.and_then(Value::as_object), now.as_object()) else {
+        return now.clone();
+    };
+    let new = now.iter().filter(|(k, v)| before.get(*k) != Some(*v));
+    Value::Object(new.map(|(k, v)| (k.clone(), v.clone())).collect())
 }
 
 impl Desk {
@@ -194,6 +264,8 @@ impl Desk {
         if panels.is_none() {
             self.drawn = false;
             self.rects.clear();
+            self.sent = None;
+            self.moved = true;
             return self.panels.take().is_some();
         }
         self.seq += 1;
@@ -204,9 +276,25 @@ impl Desk {
         true
     }
 
-    /// The message for a page that listens.
-    fn state(&self) -> Option<State> {
-        let panels = self.panels.clone().filter(|_| self.page_ready)?;
+    /// The page does not have what is to be shown.
+    fn behind(&self) -> bool {
+        let sent = self.sent.as_ref();
+        sent.is_none_or(|s| s.seq != self.seq || s.language != self.language)
+    }
+
+    /// The message for a page that listens and has drawn the last one.
+    fn state(&mut self) -> Option<State> {
+        let now = self.panels.as_ref().filter(|_| self.page_ready)?;
+        if !self.behind() || (self.sent.is_some() && !self.answered) {
+            return None;
+        }
+        let panels = news(self.sent.as_ref().map(|s| &s.panels), now);
+        self.sent = Some(Sent {
+            seq: self.seq,
+            language: self.language.clone(),
+            panels: now.clone(),
+        });
+        self.answered = false;
         Some(State {
             seq: self.seq,
             language: self.language.clone(),
@@ -219,26 +307,60 @@ impl Desk {
         match from {
             FromPage::Ready {} => {
                 self.page_ready = true;
+                self.sent = None;
                 true
             }
             FromPage::Layout { seq, rects } => {
                 if self.panels.is_some() && seq >= self.since {
-                    self.drawn = !rects.is_empty();
+                    let drawn = !rects.is_empty();
+                    self.moved |= self.drawn != drawn || self.rects != rects;
+                    self.drawn = drawn;
                     self.rects = rects;
                 }
-                false
+                self.answered |= self.sent.as_ref().is_some_and(|s| s.seq == seq);
+                self.panels.is_some() && self.answered && self.behind()
             }
+            FromPage::Input { .. } => false,
         }
     }
 }
 
+/// Takes an input for the battle with this number, or says why not.
+type Take = dyn Fn(u64, PanelInput) -> Result<(), String> + Send + Sync;
+
 /// Tauri-managed state of the panels.
-#[derive(Debug, Clone, Default)]
-pub struct PanelWindow(Arc<Mutex<Desk>>);
+#[derive(Clone)]
+pub struct PanelWindow {
+    desk: Arc<Mutex<Desk>>,
+    take: Arc<Take>,
+}
 
 impl PanelWindow {
+    /// `take` gets what the player does with the panels; an error goes back to
+    /// the page.
+    pub fn new(
+        take: impl Fn(u64, PanelInput) -> Result<(), String> + Send + Sync + 'static,
+    ) -> Self {
+        Self {
+            desk: Arc::default(),
+            take: Arc::new(take),
+        }
+    }
+
     fn lock(&self) -> MutexGuard<'_, Desk> {
-        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+        self.desk.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// One answer of the page; `true` = it waits for the state.
+    fn hear(&self, from: FromPage) -> Result<bool, String> {
+        if let FromPage::Input { battle, input } = from {
+            if !input.plausible() {
+                return Err(format!("{COMMAND}: {input:?}"));
+            }
+            (self.take)(battle, input)?;
+            return Ok(false);
+        }
+        Ok(self.lock().hear(from))
     }
 }
 
@@ -262,7 +384,7 @@ pub fn update<R: Runtime>(app: &AppHandle<R>, panels: Option<Value>, language: O
     on_main(app, |app| {
         create_once(app);
         send(app);
-        sync(app);
+        sync_moved(app);
     });
 }
 
@@ -271,6 +393,14 @@ pub fn set_language<R: Runtime>(app: &AppHandle<R>, language: Option<String>) {
     if let Some(desk) = desk(app) {
         desk.lock().language = language;
         on_main(app, send);
+    }
+}
+
+/// [`sync`] when the panels have changed their places; the values change much
+/// more often.
+fn sync_moved<R: Runtime>(app: &AppHandle<R>) {
+    if desk(app).is_some_and(|desk| std::mem::take(&mut desk.lock().moved)) {
+        sync(app);
     }
 }
 
@@ -398,6 +528,8 @@ fn create<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
     });
     #[cfg(target_os = "linux")]
     watch(app, &owner)?;
+    #[cfg(windows)]
+    watch_cursor(app, &window)?;
     Ok(())
 }
 
@@ -520,40 +652,97 @@ fn apply_shape<R: Runtime>(window: &WebviewWindow<R>, rects: &[PanelRect]) -> Re
     Ok(())
 }
 
-/// A region cuts the picture too, also the shadows of the panels, so it is set
-/// only when a panel takes the mouse; then the other panels take it as well.
+/// The mouse is given and taken by [`watch_cursor`]; until it has seen the
+/// cursor over a panel, the window lets the mouse through.
 #[cfg(windows)]
-fn apply_shape<R: Runtime>(window: &WebviewWindow<R>, rects: &[PanelRect]) -> Result<(), String> {
-    use windows::Win32::Graphics::Gdi::{
-        CombineRgn, CreateRectRgn, DeleteObject, SetWindowRgn, HRGN, RGN_OR,
-    };
-    let scale = window.scale_factor().map_err(|e| e.to_string())?;
-    let hwnd = window.hwnd().map_err(|e| e.to_string())?;
-    let through = shape(rects, scale, true).input.is_empty();
-    window
-        .set_ignore_cursor_events(through)
-        .map_err(|e| e.to_string())?;
-    let cuts = shape(rects, scale, false).outline.unwrap_or_default();
-    // SAFETY: plain GDI calls on a live window of this process. A region given
-    // to `SetWindowRgn` belongs to the system unless the call fails.
-    unsafe {
-        let region: Option<HRGN> = (!through).then(|| {
-            let all = CreateRectRgn(0, 0, 0, 0);
-            for [x, y, w, h] in cuts {
-                let one = CreateRectRgn(x, y, x + w, y + h);
-                let _ = CombineRgn(Some(all), Some(all), Some(one), RGN_OR);
-                let _ = DeleteObject(one.into());
-            }
-            all
-        });
-        if SetWindowRgn(hwnd, region, true) == 0 {
-            if let Some(region) = region {
-                let _ = DeleteObject(region.into());
-            }
-            return Err("SetWindowRgn".to_owned());
-        }
+fn apply_shape<R: Runtime>(window: &WebviewWindow<R>, _: &[PanelRect]) -> Result<(), String> {
+    if window.is_visible().unwrap_or(false) {
+        return Ok(());
     }
-    Ok(())
+    window
+        .set_ignore_cursor_events(true)
+        .map_err(|e| e.to_string())
+}
+
+/// Whether a window that is given the mouse as a whole has it now: over a panel
+/// that takes it (`input`, window pixels). With a button held nothing changes,
+/// so a drag ends where it began, on the panel or on the field.
+#[must_use]
+pub fn takes_mouse(now: bool, held: bool, cursor: (f64, f64), input: &[Cut]) -> bool {
+    if held {
+        return now;
+    }
+    let inside = |at: f64, from: i32, size: i32| {
+        at >= f64::from(from) && at < f64::from(from) + f64::from(size)
+    };
+    input
+        .iter()
+        .any(|&[x, y, w, h]| inside(cursor.0, x, w) && inside(cursor.1, y, h))
+}
+
+// The questions of `watch_cursor`, straight to the system: through Tauri each one
+// would wait for the main thread.
+#[cfg(windows)]
+#[allow(non_snake_case)]
+#[link(name = "user32")]
+extern "system" {
+    fn GetAsyncKeyState(key: i32) -> i16;
+    fn GetCursorPos(point: *mut windows::Win32::Foundation::POINT) -> i32;
+    fn ScreenToClient(window: isize, point: *mut windows::Win32::Foundation::POINT) -> i32;
+    fn GetDpiForWindow(window: isize) -> u32;
+}
+
+/// Gives the mouse to the window while the cursor is over a panel that takes it.
+/// A window that lets the mouse through hears nothing of it, so the cursor is
+/// asked for; the thread ends with the window.
+#[cfg(windows)]
+fn watch_cursor<R: Runtime>(app: &AppHandle<R>, window: &WebviewWindow<R>) -> Result<(), String> {
+    let hwnd = window.hwnd().map_err(|e| e.to_string())?.0 as isize;
+    let app = app.clone();
+    let mut now = false;
+    let watch = move || loop {
+        std::thread::sleep(std::time::Duration::from_millis(8));
+        let Some(panels) = desk(&app) else {
+            return;
+        };
+        let (drawn, rects) = {
+            let desk = panels.lock();
+            (desk.drawn, desk.rects.clone())
+        };
+        if !drawn {
+            // Hidden; the next `show` starts with a window that has no mouse.
+            now = false;
+            continue;
+        }
+        let mut at = windows::Win32::Foundation::POINT::default();
+        // SAFETY: plain questions about the cursor and a window; a window that is
+        // gone answers 0.
+        let (known, dpi, held) = unsafe {
+            let known = GetCursorPos(&mut at) != 0 && ScreenToClient(hwnd, &mut at) != 0;
+            // The left, the right and the middle button.
+            let held = [1, 2, 4].into_iter().any(|key| GetAsyncKeyState(key) < 0);
+            (known, GetDpiForWindow(hwnd), held)
+        };
+        if dpi == 0 {
+            return;
+        }
+        if !known {
+            continue;
+        }
+        let input = shape(&rects, f64::from(dpi) / 96.0, true).input;
+        let takes = takes_mouse(now, held, (f64::from(at.x), f64::from(at.y)), &input);
+        if takes == now {
+            continue;
+        }
+        let Some(window) = app.get_webview_window(LABEL) else {
+            return;
+        };
+        if window.set_ignore_cursor_events(!takes).is_ok() {
+            now = takes;
+        }
+    };
+    let thread = std::thread::Builder::new().name("civ-battle-cursor".into());
+    thread.spawn(watch).map(drop).map_err(|e| e.to_string())
 }
 
 /// Elsewhere there is no input shape: the window lets the whole mouse through.
@@ -617,9 +806,15 @@ fn from_page<R: Runtime>(app: &AppHandle<R>, body: &InvokeBody) -> Result<(), St
     };
     let input = input.ok_or("no input")?;
     let from = FromPage::deserialize(input).map_err(|e| format!("{COMMAND}: {e}"))?;
-    if let Some(panels) = desk(app) {
-        let asks = panels.lock().hear(from);
-        on_main(app, move |app| if asks { send(app) } else { sync(app) });
+    let Some(panels) = desk(app) else {
+        return Err(format!("{COMMAND}: not running"));
+    };
+    let asks = panels.hear(from)?;
+    if asks || panels.lock().moved {
+        on_main(app, move |app| {
+            send(app);
+            sync_moved(app);
+        });
     }
     Ok(())
 }
@@ -690,6 +885,23 @@ mod tests {
         let dpi = shape(&rects[..1], 1.5, false);
         assert_eq!(dpi.input, Vec::<Cut>::new());
         assert_eq!(dpi.outline, Some(vec![[24, 171, 354, 256]]));
+    }
+
+    #[test]
+    fn a_window_without_a_shape_has_the_mouse_only_over_its_panels() {
+        let map = shape(&[panel(748.0, 502.0, 236.0, 162.0, true)], 1.5, true).input;
+        assert_eq!(map, [[1122, 753, 354, 243]]);
+        let (on, off) = ((1122.0, 753.0), (1121.9, 800.0));
+        assert!(takes_mouse(false, false, on, &map));
+        assert!(!takes_mouse(true, false, off, &map));
+        assert!(!takes_mouse(true, false, (1476.0, 800.0), &map), "the edge");
+        assert!(
+            takes_mouse(true, true, off, &map),
+            "a drag leaves the panel"
+        );
+        assert!(!takes_mouse(false, true, on, &map), "a drag of the field");
+        let quiet = shape(&[panel(0.0, 0.0, 900.0, 900.0, false)], 1.0, true).input;
+        assert!(!takes_mouse(false, false, (5.0, 5.0), &quiet), "a card");
     }
 
     #[test]
@@ -766,5 +978,113 @@ mod tests {
         );
         assert_eq!(read(json!({"kind": "keyDown", "key": "w"})), None);
         assert_eq!(read(json!({"kind": "ready", "x": 1})), None);
+    }
+
+    #[test]
+    fn a_state_carries_only_what_the_page_does_not_have() {
+        let mut desk = Desk::default();
+        let layout = |seq| FromPage::Layout {
+            seq,
+            rects: vec![panel(1.0, 2.0, 3.0, 4.0, true)],
+        };
+        desk.set(Some(json!({"a": 1, "b": [1]})));
+        desk.hear(FromPage::Ready {});
+        assert_eq!(desk.state().expect("all").panels, json!({"a": 1, "b": [1]}));
+        assert_eq!(desk.state(), None, "nothing new");
+        // The page is still drawing: what comes meanwhile waits.
+        desk.set(Some(json!({"a": 2, "b": [1]})));
+        desk.set(Some(json!({"a": 3, "b": [1]})));
+        assert_eq!(desk.state(), None, "a queue in the page");
+        assert!(desk.hear(layout(1)), "the page waits for the newest");
+        let state = desk.state().expect("the newest");
+        assert_eq!((state.seq, state.panels), (3, json!({"a": 3})));
+        assert!(!desk.hear(layout(1)), "a late answer (new size)");
+        assert_eq!(desk.state(), None);
+        assert!(!desk.hear(layout(3)), "the page has everything");
+        // Another language: no part has changed.
+        desk.language = Some("en".to_owned());
+        let state = desk.state().expect("language");
+        assert_eq!(
+            (state.language.as_deref(), state.panels),
+            (Some("en"), json!({}))
+        );
+        desk.hear(layout(3));
+        // A reloaded page and a new battle get everything.
+        assert!(desk.hear(FromPage::Ready {}));
+        assert_eq!(desk.state().expect("all").panels, json!({"a": 3, "b": [1]}));
+        desk.set(None);
+        desk.set(Some(json!({"a": 3, "b": [1]})));
+        assert_eq!(desk.state().expect("all").panels, json!({"a": 3, "b": [1]}));
+    }
+
+    /// The shape of the window is set again only when a panel has moved.
+    #[test]
+    fn new_values_do_not_touch_the_window() {
+        let mut desk = Desk::default();
+        let layout = |seq, x| FromPage::Layout {
+            seq,
+            rects: vec![panel(x, 2.0, 3.0, 4.0, true)],
+        };
+        desk.set(Some(json!(1)));
+        desk.hear(FromPage::Ready {});
+        assert!(!std::mem::take(&mut desk.moved));
+        desk.hear(layout(1, 1.0));
+        assert!(std::mem::take(&mut desk.moved), "the first layout");
+        desk.set(Some(json!(2)));
+        desk.hear(layout(2, 1.0));
+        assert!(!std::mem::take(&mut desk.moved), "only values");
+        desk.hear(layout(2, 5.0));
+        assert!(std::mem::take(&mut desk.moved), "a new place");
+        desk.set(None);
+        assert!(std::mem::take(&mut desk.moved), "the end");
+    }
+
+    #[test]
+    fn inputs_of_the_page_are_a_closed_list() {
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&seen);
+        let window = PanelWindow::new(move |battle, input| {
+            if battle != 7 {
+                return Err("old battle".to_owned());
+            }
+            log.lock().expect("log").push(input);
+            Ok(())
+        });
+        let say = |battle: Value, input: Value| {
+            let from = json!({"kind": "input", "battle": battle, "input": input});
+            let from = FromPage::deserialize(&from).map_err(|e| e.to_string())?;
+            window.hear(from)
+        };
+        for good in [
+            json!({"do": "pause"}),
+            json!({"do": "slower"}),
+            json!({"do": "faster"}),
+            json!({"do": "grab"}),
+            json!({"do": "drag", "dx": -1.5, "dy": 0}),
+            json!({"do": "go", "col": 0, "row": 155}),
+        ] {
+            assert_eq!(say(json!(7), good.clone()), Ok(false), "{good}");
+        }
+        use PanelInput::{Drag, Faster, Go, Grab, Pause, Slower};
+        let (drag, go) = (Drag { dx: -1.5, dy: 0.0 }, Go { col: 0, row: 155 });
+        let all = [Pause {}, Slower {}, Faster {}, Grab {}, drag, go];
+        assert_eq!(*seen.lock().expect("log"), all);
+        for bad in [
+            json!({"do": "skip"}),
+            json!({"do": "pause", "x": 1}),
+            json!({"do": "drag", "dx": 1}),
+            json!({"do": "drag", "dx": null, "dy": 0}),
+            json!({"do": "drag", "dx": 1e9, "dy": 0}),
+            json!({"do": "go", "col": -1, "row": 0}),
+            json!({"do": "go", "col": 1.5, "row": 0}),
+            json!({"kind": "keyDown", "key": "w"}),
+            json!("pause"),
+        ] {
+            assert!(say(json!(7), bad.clone()).is_err(), "{bad}");
+        }
+        for battle in [json!(6), json!(-1), json!(null), json!("7")] {
+            assert!(say(battle.clone(), json!({"do": "pause"})).is_err());
+        }
+        assert_eq!(seen.lock().expect("log").len(), all.len());
     }
 }

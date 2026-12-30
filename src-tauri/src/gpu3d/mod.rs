@@ -34,6 +34,7 @@
 pub mod arrival;
 pub mod battle;
 pub mod battle_camera;
+pub mod battle_layer;
 pub mod battle_panels;
 pub mod build_ghost;
 pub mod camera;
@@ -43,11 +44,15 @@ pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
 pub mod map_click;
+pub mod map_ui;
+#[cfg(test)]
+mod map_ui_tests;
 pub mod move_anim;
 pub mod pacing;
 pub mod panel_window;
 pub mod plate_pick;
 pub mod present;
+pub mod recovery;
 #[cfg(test)]
 mod resize_leak_tests;
 pub mod runtime;
@@ -60,10 +65,11 @@ pub mod state_event;
 pub mod surface;
 pub mod window_keys;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
+use std::time::Duration;
 
 use civ_renderer::gpu::wgpu;
 use tauri::ipc::Invoke;
@@ -191,6 +197,19 @@ struct PendingStart {
 }
 
 impl Gpu3dHandle {
+    /// The render thread gave up: [`is_available`] says no from now on.
+    fn fail(&self, reason: &str) {
+        if let Ok(mut slot) = self.surface.lock() {
+            slot.phase.fail(reason.to_owned());
+        }
+    }
+
+    fn is_available(&self) -> bool {
+        self.surface
+            .lock()
+            .is_ok_and(|slot| slot.phase.is_available())
+    }
+
     /// Sends a command to the render thread (ignored when it already ended).
     pub fn send(&self, cmd: LoopCmd) {
         if let Ok(tx) = self.tx.lock() {
@@ -257,7 +276,7 @@ pub fn siege_answer<R: Runtime>(app: &AppHandle<R>, skip: bool, response: &Bridg
 /// Linux/X11: no display handle on the instance (tao hands out a fresh
 /// `Display*` on each call, so wgpu would report `MismatchingDisplayHandle`;
 /// spike RR-T1 r1/r2). Other platforms keep the window's display handle.
-fn make_instance(window: &WebviewWindow) -> wgpu::Instance {
+fn make_instance<R: Runtime>(window: &WebviewWindow<R>) -> wgpu::Instance {
     #[cfg(target_os = "linux")]
     {
         let _ = window;
@@ -290,6 +309,53 @@ fn window_for(app: &tauri::App, target: Target) -> Result<WebviewWindow, String>
     }
 }
 
+/// Longest wait of the render thread for the main thread.
+const RENEW_TIMEOUT: Duration = Duration::from_secs(2);
+
+/// A new instance and surface of the window `label` after the graphics card
+/// was lost. Called on the render thread; the window handle belongs to the
+/// main thread, so the surface is made there.
+fn renew_surface<R: Runtime>(
+    app: &AppHandle<R>,
+    label: &'static str,
+) -> Result<(wgpu::Instance, wgpu::Surface<'static>), String> {
+    let (tx, rx) = mpsc::channel();
+    let main = app.clone();
+    app.run_on_main_thread(move || {
+        let made = main
+            .get_webview_window(label)
+            .ok_or_else(|| format!("window {label} does not exist"))
+            .and_then(|window| {
+                let instance = make_instance(&window);
+                match instance.create_surface(window) {
+                    Ok(surface) => Ok((instance, surface)),
+                    Err(e) => Err(format!("create_surface({label}): {e}")),
+                }
+            });
+        // Nobody waits any more: the surface is dropped.
+        let _ = tx.send(made);
+    })
+    .map_err(|e| format!("main thread: {e}"))?;
+    rx.recv_timeout(RENEW_TIMEOUT)
+        .map_err(|e| format!("main thread: {e}"))?
+}
+
+/// The render thread has ended for good (`reason`): no 3D in this session.
+fn thread_failed<R: Runtime>(app: &AppHandle<R>, reason: String) {
+    let main = app.clone();
+    let posted = app.run_on_main_thread(move || {
+        if let Some(handle) = main.try_state::<Gpu3dHandle>() {
+            handle.fail(&reason);
+        }
+        if let Some(window) = main.get_webview_window(WINDOW_LABEL) {
+            switch_to_2d(&window, Some(&reason));
+        }
+    });
+    if let Err(e) = posted {
+        log::warn!("gpu3d: main thread: {e}");
+    }
+}
+
 /// Creates the surface of `window` (main thread) and starts the render
 /// thread; a surface failure hands `start` back for a later attempt
 /// (`None` = nothing left to retry with).
@@ -310,6 +376,12 @@ fn create_and_spawn<R: Runtime>(
         }
     };
     let app = window.app_handle().clone();
+    let (renew_app, failed_app) = (app.clone(), app.clone());
+    let label = if window.label() == WINDOW_LABEL {
+        WINDOW_LABEL
+    } else {
+        UI_WINDOW_LABEL
+    };
     let battle_app = app.clone();
     let battle_to_main = Box::new(move |open: bool| {
         if let Err(e) = battle_app.emit_to(UI_WINDOW_LABEL, window_keys::BATTLE_EVENT, open) {
@@ -317,8 +389,8 @@ fn create_and_spawn<R: Runtime>(
         }
     });
     let to_main = Box::new(move |event: state_event::MainEvent| {
-        if let state_event::MainEvent::BattlePanels(siege) = event {
-            let panels = siege.map(|siege| battle_panels::for_page(&siege));
+        if let state_event::MainEvent::BattlePanels(panels) = event {
+            let panels = panels.map(|panels| battle_panels::for_page(&panels));
             panel_window::update(&app, panels, stored_language(&app));
             return true;
         }
@@ -346,6 +418,8 @@ fn create_and_spawn<R: Runtime>(
         autopilot,
         to_main,
         battle_to_main,
+        renew: Box::new(move || renew_surface(&renew_app, label)),
+        on_failed: Box::new(move |reason| thread_failed(&failed_app, reason)),
         on_done,
     })
     .map_err(|e| (None, format!("render thread: {e}")))
@@ -432,9 +506,7 @@ pub fn attempt_surface<R: Runtime>(app: &AppHandle<R>) {
             log::info!("gpu3d: surface of {WINDOW_LABEL} not ready yet")
         }
         AttemptOutcome::GiveUp(reason) => {
-            eprintln!("gpu3d: 3D view disabled, back to 2D: {reason}");
-            log::error!("gpu3d: 3D view disabled, back to 2D: {reason}");
-            switch_to_2d(&window);
+            switch_to_2d(&window, Some(&reason));
         }
     }
 }
@@ -481,9 +553,8 @@ fn raise<R: Runtime>(app: &AppHandle<R>, label: &str) {
 /// Input of the command `gpu3d_input`: accepted from the webview labelled
 /// [`WINDOW_LABEL`], focus requests and camera and battle keys also from [`UI_WINDOW_LABEL`]
 /// (`sender` is the label Tauri gives the command), which also answers the
-/// choice "city or unit?" ([`city_pick::FromMain`]), tells about the end
-/// screen of a battle ([`siege_end::FromMain`]) and about its build panel
-/// ([`build_ghost::FromMain`]) here.
+/// choice "city or unit?" ([`city_pick::FromMain`]) and tells about the end
+/// screen of a battle ([`siege_end::FromMain`]) here.
 ///
 /// # Errors
 ///
@@ -505,12 +576,6 @@ pub fn accept_input<R: Runtime>(
         let desk = handle.map(|h| h.stats().siege_end);
         if let Some(label) = desk.and_then(|desk| siege_end::answer(&desk, from_main)) {
             raise(app, label);
-        }
-        return Ok(());
-    }
-    if let Some(from_main) = build_ghost::FromMain::from_payload(sender, &input) {
-        if let Some(handle) = handle {
-            handle.stats().build_mode.put(from_main);
         }
         return Ok(());
     }
@@ -567,7 +632,8 @@ pub fn input_trace_line(sender: &str, parsed: &Result<WindowInput, String>, coun
 /// ([`WindowInput::is_focus_request`], R-CLAUDE-R3D-D2-FOCUSHEX-UI-20261223)
 /// and send the keys of the cameras and of a battle ([`WindowInput::is_main_key`],
 /// R-CLAUDE-R3D-D2-KLAWISZE-FOKUS-MAIN-20261223) and the Escape that none of
-/// its panels took ([`WindowInput::is_escape`]).
+/// its panels took ([`WindowInput::is_escape`]). The interface state of the
+/// map ([`map_ui::MapUi`]) comes only from `main`.
 ///
 /// # Errors
 ///
@@ -580,7 +646,9 @@ pub fn parse_input(sender: &str, input: serde_json::Value) -> Result<WindowInput
     }
     let input: WindowInput = serde_json::from_value(input)
         .map_err(|e| format!("gpu3d: bad {INPUT_EVENT} payload: {e}"))?;
-    if from_ui && !input.is_focus_request() && !input.is_main_key() && !input.is_escape() {
+    let of_main = matches!(input, WindowInput::MapUi(_));
+    let shared = input.is_focus_request() || input.is_main_key() || input.is_escape();
+    if from_ui != of_main && !(from_ui && shared) {
         return Err(rejected());
     }
     Ok(input)
@@ -589,12 +657,9 @@ pub fn parse_input(sender: &str, input: serde_json::Value) -> Result<WindowInput
 /// Whether the separate 3D window works (loop running, window alive).
 #[must_use]
 pub fn is_available<R: Runtime>(app: &AppHandle<R>) -> bool {
-    let phase_ok = app.try_state::<Gpu3dHandle>().is_some_and(|h| {
-        h.surface
-            .lock()
-            .map(|slot| slot.phase.is_available())
-            .unwrap_or(false)
-    });
+    let phase_ok = app
+        .try_state::<Gpu3dHandle>()
+        .is_some_and(|h| h.is_available());
     phase_ok && app.get_webview_window(WINDOW_LABEL).is_some()
 }
 
@@ -625,16 +690,29 @@ pub fn apply_view<R: Runtime>(app: &AppHandle<R>, view: MapView) -> Result<(), S
     .inspect(|()| panel_window::sync_soon(app))
 }
 
-/// The player closed the 3D window (or its surface failed): hide it, store
-/// 2D and tell `main`.
-fn switch_to_2d<R: Runtime>(window: &WebviewWindow<R>) {
+/// Stores 2D when the player closed the 3D window. After a `failure` the
+/// choice of the player stays: the next start tries 3D again.
+fn store_2d(dir: &Path, failure: Option<&str>) -> Result<(), settings::SettingsError> {
+    if failure.is_some() {
+        return Ok(());
+    }
+    settings::write_map_view(dir, MapView::TwoD.as_str()).map(drop)
+}
+
+/// The player closed the 3D window or it cannot go on (`failure`): hide it,
+/// store the choice of the player ([`store_2d`]) and tell `main`.
+fn switch_to_2d<R: Runtime>(window: &WebviewWindow<R>, failure: Option<&str>) {
+    if let Some(reason) = failure {
+        eprintln!("gpu3d: 3D view off in this session, back to 2D: {reason}");
+        log::error!("gpu3d: 3D view off in this session, back to 2D: {reason}");
+    }
     if let Err(e) = window.hide() {
         log::warn!("gpu3d: hide {WINDOW_LABEL}: {e}");
     }
     let app = window.app_handle();
     panel_window::sync_soon(app);
     if let Ok(dir) = settings::config_dir_of(app) {
-        if let Err(e) = settings::write_map_view(&dir, MapView::TwoD.as_str()) {
+        if let Err(e) = store_2d(&dir, failure) {
             log::warn!("gpu3d: store map view: {}", e.message);
         }
     }
@@ -747,8 +825,11 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
     // Pointer, wheel and keys: Tauri has no such window events (they belong
     // to the webview), so they arrive through the command `gpu3d_input`
     // ([`accept_input`], sender-checked).
+    let panels = siege.panels().clone();
     app.manage(siege);
-    app.manage(panel_window::PanelWindow::default());
+    app.manage(panel_window::PanelWindow::new(move |battle, input| {
+        panels.accept(battle, input)
+    }));
     app.manage(Gpu3dHandle {
         tx: Mutex::new(tx.clone()),
         join: Mutex::new(join),
@@ -823,7 +904,7 @@ fn on_event<R: Runtime>(
         // 3D view can be shown again; the loop ends with the app.
         WindowEvent::CloseRequested { api, .. } if separate => {
             api.prevent_close();
-            switch_to_2d(window);
+            switch_to_2d(window, None);
         }
         WindowEvent::CloseRequested { .. } | WindowEvent::Destroyed => {
             let _ = events_tx.send(LoopCmd::Shutdown);
@@ -946,6 +1027,83 @@ mod tests {
             moved += usize::from(rig.apply(&input));
         }
         assert!(moved > 0, "page input never reached the camera");
+    }
+
+    /// R-CLAUDE-R3D-D2-AWARIA-GPU-20261225: a failure of the 3D window keeps
+    /// the choice of the player, closing the window is a choice.
+    #[test]
+    fn only_the_player_stores_2d() {
+        let dir = std::env::temp_dir().join(format!("civ-gpu3d-2d-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("dir");
+        store_2d(&dir, Some("device lost")).expect("failure");
+        assert_eq!(settings::read_map_view(&dir), None, "no choice yet");
+        settings::write_map_view(&dir, "3d").expect("choice");
+        store_2d(&dir, Some("device lost")).expect("failure");
+        let stored = settings::read_map_view(&dir);
+        assert_eq!(stored, Some(MapView::ThreeD));
+        // This session shows 2D, the next one tries 3D again.
+        let mut phase = SurfacePhase::Ready;
+        phase.fail("device lost".into());
+        let now = MapView::effective(stored, phase.is_available());
+        let next = MapView::effective(stored, SurfacePhase::default().is_available());
+        assert_eq!((now, next), (MapView::TwoD, MapView::ThreeD));
+        store_2d(&dir, None).expect("closed");
+        assert_eq!(settings::read_map_view(&dir), Some(MapView::TwoD));
+        std::fs::remove_dir_all(dir).expect("clean");
+    }
+
+    /// The callers of `switch_to_2d` need a running app, so their arguments
+    /// are read from the source: `None` only for the close button.
+    #[test]
+    fn failures_are_not_reported_as_a_choice_of_the_player() {
+        let source = include_str!("mod.rs").replace("\r\n", "\n");
+        let code = source
+            .split("#[cfg(test)]\nmod tests")
+            .next()
+            .expect("code");
+        let failure = "switch_to_2d(&window, Some(&reason));";
+        assert_eq!(code.matches("switch_to_2d(").count(), 3);
+        assert_eq!(code.matches(failure).count(), 2);
+        let closed = "api.prevent_close();\n            switch_to_2d(window, None);";
+        assert!(code.contains(closed));
+        assert!(!code.contains("write_map_view(&"));
+    }
+
+    /// `main` must not offer a 3D view without a render thread.
+    #[test]
+    fn a_failed_render_thread_ends_the_3d_view_of_the_session() {
+        let handle = Gpu3dHandle {
+            tx: Mutex::new(mpsc::channel().0),
+            join: Mutex::new(None),
+            stats: Arc::default(),
+            surface: Mutex::new(SurfaceSlot {
+                phase: SurfacePhase::Ready,
+                start: None,
+            }),
+        };
+        assert!(handle.is_available());
+        handle.fail("device lost");
+        assert!(!handle.is_available());
+        // The way from the thread to the handle needs a running app.
+        let source = include_str!("mod.rs").replace("\r\n", "\n");
+        let body = |head: &str| {
+            let from = source.split(head).nth(1).expect("function");
+            let body = from.split("\n}\n").next().expect("body");
+            body.split_whitespace().collect::<Vec<_>>().join(" ")
+        };
+        let failed = body("\nfn thread_failed<");
+        let told =
+            "if let Some(handle) = main.try_state::<Gpu3dHandle>() { handle.fail(&reason); }";
+        assert!(failed.contains(told), "{failed}");
+        let asked = body("\npub fn is_available<");
+        assert!(asked.contains(".is_some_and(|h| h.is_available())"));
+        let start = body("\nfn create_and_spawn<");
+        for part in [
+            "renew: Box::new(move || renew_surface(&renew_app, label)),",
+            "on_failed: Box::new(move |reason| thread_failed(&failed_app, reason)),",
+        ] {
+            assert!(start.contains(part), "{part}");
+        }
     }
 
     /// World step of one web frame at `dist`: `keyPanSpeed * (dist / 30)`

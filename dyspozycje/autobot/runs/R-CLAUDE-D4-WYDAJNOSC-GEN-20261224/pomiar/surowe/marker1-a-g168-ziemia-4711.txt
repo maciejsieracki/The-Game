@@ -1,0 +1,16 @@
+genopts_equal=1
+wall_s=16.756
+user_s=15.66
+sys_s=0.03
+rand_calls=501153
+map=villages (port d170b5a2722117a1, web 53e634e6a1f232cf)|full
+full=2b55e5ba74f417d1
+phase prep+terrain cpu=0.047 wall=0.049
+phase landSea cpu=0.739 wall=0.740
+phase relief cpu=1.270 wall=1.272
+phase coast cpu=0.144 wall=0.154
+phase riversMain cpu=0.790 wall=0.830
+phase riversFill cpu=11.747 wall=12.745
+phase forest cpu=0.060 wall=0.060
+phase deposits cpu=0.064 wall=0.065
+phase starts cpu=0.835 wall=0.837

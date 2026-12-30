@@ -27,12 +27,16 @@ use super::draw::{
     MESH_DEPTH_FORMAT, MESH_TARGET_FORMAT, MESH_WGSL,
 };
 use super::error::GpuError;
+use super::fog_of_war::{dim, FogOfWar};
 use super::image::RgbaImage;
 use super::lighting::SceneLights;
 use crate::decor::relief::{relief_geometria, ReliefKind};
 use crate::geom::Mesh;
 use crate::pick::camera::PickCamera;
-use crate::terrain::{InstanceLayer, PlacedMesh, SolidLayer, TerrainScene};
+use crate::pick::terrain::Terrain;
+use crate::terrain::{
+    coast::CoastLayerKind, zero_matrix, InstanceLayer, PlacedMesh, SolidLayer, TerrainScene,
+};
 
 /// Colour format of the terrain target (since R-CLAUDE-R3D-JEDNOSTKI-A
 /// plain RGBA8 with the sRGB encode in the shader, see [`super::draw`]).
@@ -95,92 +99,144 @@ fn white_vertices(mesh: &Mesh) -> Vec<f32> {
     vec![1.0; mesh.positions.len()]
 }
 
-fn layer_batch(label: String, layer: &InstanceLayer) -> TerrainBatch {
-    let white = [1.0f32; 3];
-    let colors = (0..layer.matrices.len())
-        .map(|i| mul_color(layer.material_color, *layer.colors.get(i).unwrap_or(&white)))
-        .collect();
-    terrain_batch(
-        label,
-        layer.geometry.positions.clone(),
-        white_vertices(&layer.geometry),
-        mesh_indices(&layer.geometry),
-        layer.matrices.clone(),
-        colors,
-    )
+/// One drawn layer of a terrain scene: the only place that knows its label,
+/// geometry and instances, for the plain list, the fog of war and
+/// [`super::list_cache::TerrainBatchCache`] alike.
+pub(super) enum TerrainLayer<'a> {
+    /// Ocean plane or a frame bar.
+    Backdrop(String, &'a PlacedMesh, [f64; 3]),
+    /// Hex prisms of one terrain type (their fog is in the layer, `setFog`).
+    Prism(Terrain, &'a InstanceLayer),
+    /// Mountain / hill solid: relief geometry with its vertex colours under
+    /// the white `TEREN_MATERIAL`.
+    Solid(ReliefKind, &'a SolidLayer),
+    /// Coast layer.
+    Coast(CoastLayerKind, &'a InstanceLayer),
 }
 
-fn placed_batch(label: String, mesh: &PlacedMesh, color: [f64; 3]) -> TerrainBatch {
-    terrain_batch(
-        label,
-        mesh.geometry.positions.clone(),
-        white_vertices(&mesh.geometry),
-        mesh_indices(&mesh.geometry),
-        vec![mesh.world.to_f32()],
-        vec![mul_color(color, [1.0; 3])],
-    )
-}
+impl<'a> TerrainLayer<'a> {
+    /// The layers of `scene`, in draw order; empty ones are skipped.
+    pub(super) fn of(scene: &'a TerrainScene) -> Vec<Self> {
+        let mut out = Vec::new();
+        if let Some(b) = &scene.backdrop {
+            let ocean = "backdrop:ocean".to_owned();
+            out.push(Self::Backdrop(ocean, &b.ocean, b.ocean_color));
+            for (i, bar) in b.frame.iter().enumerate() {
+                let label = format!("backdrop:frame{i}");
+                out.push(Self::Backdrop(label, bar, b.frame_color));
+            }
+        }
+        out.extend(scene.prisms.iter().map(|(t, l)| Self::Prism(*t, l)));
+        let solid = |kind| move |l| Self::Solid(kind, l);
+        out.extend(scene.gora.iter().map(solid(ReliefKind::Gora)));
+        out.extend(scene.wzgorze.iter().map(solid(ReliefKind::Wzgorze)));
+        out.extend(scene.coast.iter().map(|(k, l)| Self::Coast(*k, l)));
+        out.retain(|l| l.instances() > 0);
+        out
+    }
 
-/// Mountain / hill solid batch: relief geometry with its vertex colours under
-/// the white `TEREN_MATERIAL`, white instance colour.
-fn solid_batch(label: String, kind: ReliefKind, layer: &SolidLayer) -> TerrainBatch {
-    let geo = relief_geometria(kind, i32::try_from(layer.variant).unwrap_or(0));
-    let mesh = &geo.mesh;
-    let vertex_colors = geo
-        .colors
-        .as_ref()
-        .filter(|c| c.len() == mesh.positions.len())
-        .map_or_else(|| white_vertices(mesh), Clone::clone);
-    terrain_batch(
-        label,
-        mesh.positions.clone(),
-        vertex_colors,
-        mesh_indices(mesh),
-        layer.matrices.clone(),
-        vec![[1.0; 3]; layer.matrices.len()],
-    )
+    /// Batch label.
+    pub(super) fn label(&self) -> String {
+        match self {
+            Self::Backdrop(label, ..) => label.clone(),
+            Self::Prism(t, _) => format!("prism:{t:?}"),
+            Self::Solid(ReliefKind::Gora, l) => format!("solid:gora{}", l.variant),
+            Self::Solid(ReliefKind::Wzgorze, l) => format!("solid:wzgorze{}", l.variant),
+            Self::Coast(kind, _) => format!("coast:{}", kind.web_name()),
+        }
+    }
+
+    /// Whether this is the ocean plane or the frame (`showOceanBackdrop`).
+    pub(super) const fn is_backdrop(&self) -> bool {
+        matches!(self, Self::Backdrop(..))
+    }
+
+    fn instances(&self) -> usize {
+        match self {
+            Self::Backdrop(..) => 1,
+            Self::Solid(_, l) => l.matrices.len(),
+            Self::Prism(_, l) | Self::Coast(_, l) => l.matrices.len(),
+        }
+    }
+
+    /// Matrix and colour of instance `i`; `fog` = `applyTerrainFog` of the
+    /// solids and the coast (a hidden instance gets the zero matrix, a shown
+    /// one the material colour times its brightness).
+    fn instance(&self, i: usize, fog: Option<&FogOfWar>) -> ([f32; 16], [f32; 3]) {
+        const WHITE: [f32; 3] = [1.0; 3];
+        let (matrix, color, material, hex) = match self {
+            Self::Backdrop(_, mesh, color) => {
+                return (mesh.world.to_f32(), mul_color(*color, WHITE));
+            }
+            Self::Solid(_, l) => (l.matrices[i], WHITE, [1.0; 3], l.hexes.get(i)),
+            Self::Prism(_, l) | Self::Coast(_, l) => {
+                let instance = *l.colors.get(i).unwrap_or(&WHITE);
+                let color = mul_color(l.material_color, instance);
+                let hex = matches!(self, Self::Coast(..)).then(|| l.hexes.get(i));
+                (l.matrices[i], color, l.material_color, hex.flatten())
+            }
+        };
+        match fog.zip(hex) {
+            None => (matrix, color),
+            Some((fog, h)) => {
+                let bri = fog.brightness(*h);
+                if bri <= 0.0 {
+                    (zero_matrix(), color)
+                } else {
+                    (matrix, dim(material, bri))
+                }
+            }
+        }
+    }
+
+    /// The draw batch of the layer under `fog`.
+    pub(super) fn batch(&self, fog: Option<&FogOfWar>) -> TerrainBatch {
+        let (matrices, colors) = (0..self.instances()).map(|i| self.instance(i, fog)).unzip();
+        let (positions, vertex_colors, indices) = match self {
+            Self::Backdrop(_, PlacedMesh { geometry, .. }, _)
+            | Self::Prism(_, InstanceLayer { geometry, .. })
+            | Self::Coast(_, InstanceLayer { geometry, .. }) => (
+                geometry.positions.clone(),
+                white_vertices(geometry),
+                mesh_indices(geometry),
+            ),
+            Self::Solid(kind, l) => {
+                let geo = relief_geometria(*kind, i32::try_from(l.variant).unwrap_or(0));
+                let mesh = &geo.mesh;
+                let colors = geo.colors.as_ref();
+                let colors = colors.filter(|c| c.len() == mesh.positions.len());
+                (
+                    mesh.positions.clone(),
+                    colors.map_or_else(|| white_vertices(mesh), Clone::clone),
+                    mesh_indices(mesh),
+                )
+            }
+        };
+        terrain_batch(
+            self.label(),
+            positions,
+            vertex_colors,
+            indices,
+            matrices,
+            colors,
+        )
+    }
+
+    /// Whether `batch`, drawn earlier for this layer, still is its
+    /// [`Self::batch`] under `fog`. Reads the instances only: the geometry of
+    /// a layer never changes.
+    pub(super) fn is_drawn_by(&self, batch: &TerrainBatch, fog: Option<&FogOfWar>) -> bool {
+        batch.matrices.len() == self.instances()
+            && (0..self.instances())
+                .all(|i| (batch.matrices[i], batch.colors[i]) == self.instance(i, fog))
+    }
 }
 
 /// Draw list of a terrain scene, in draw order; empty layers are skipped.
 #[must_use]
 pub fn terrain_batches(scene: &TerrainScene) -> Vec<TerrainBatch> {
-    let mut out = Vec::new();
-    if let Some(b) = &scene.backdrop {
-        out.push(placed_batch(
-            "backdrop:ocean".into(),
-            &b.ocean,
-            b.ocean_color,
-        ));
-        for (i, bar) in b.frame.iter().enumerate() {
-            out.push(placed_batch(
-                format!("backdrop:frame{i}"),
-                bar,
-                b.frame_color,
-            ));
-        }
-    }
-    for (t, layer) in &scene.prisms {
-        out.push(layer_batch(format!("prism:{t:?}"), layer));
-    }
-    for layer in &scene.gora {
-        out.push(solid_batch(
-            format!("solid:gora{}", layer.variant),
-            ReliefKind::Gora,
-            layer,
-        ));
-    }
-    for layer in &scene.wzgorze {
-        out.push(solid_batch(
-            format!("solid:wzgorze{}", layer.variant),
-            ReliefKind::Wzgorze,
-            layer,
-        ));
-    }
-    for (kind, layer) in &scene.coast {
-        out.push(layer_batch(format!("coast:{}", kind.web_name()), layer));
-    }
-    out.retain(|b| !b.matrices.is_empty() && !b.indices.is_empty());
-    out
+    let layers = TerrainLayer::of(scene);
+    layers.iter().map(|l| l.batch(None)).collect()
 }
 
 /// Renders `scene` seen through `camera` under the web world-map lights

@@ -25,7 +25,7 @@ use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::ClientRect;
 use serde::Deserialize;
 
-use super::scene::SessionScene;
+use super::map_ui::MapUi;
 use super::siege_lead::BattleKey;
 
 /// Former app event of the input (KAMERA-C); now only the name used in
@@ -103,6 +103,8 @@ pub enum WindowInput {
     /// The city panel closes: jump back to the remembered camera and forget
     /// it (`main.ts:6600-6603`); nothing remembered = no-op.
     RestoreFocus,
+    /// `main` changed the interface state of the map; not for the camera.
+    MapUi(MapUi),
 }
 
 /// The fields of a `keydown` / `keyup` that the web cameras read.
@@ -267,7 +269,8 @@ pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
         | WindowInput::ScaleFactor { .. }
         | WindowInput::FocusHex { .. }
         | WindowInput::SaveFocus
-        | WindowInput::RestoreFocus => Vec::new(),
+        | WindowInput::RestoreFocus
+        | WindowInput::MapUi(_) => Vec::new(),
         WindowInput::CursorLeft => vec![CameraInput::MouseLeave],
         WindowInput::Resize { width, height } => {
             vec![CameraInput::Resize(client_rect(*width, *height, s))]
@@ -307,34 +310,6 @@ pub fn release_pan_keys() -> impl Iterator<Item = WindowInput> {
 /// Camera distance of the new-game focus on the start hex
 /// (`main.ts:16422`, `camCtrl.focusAt(focusPos.x, focusPos.z, 22)`).
 pub const START_FOCUS_DIST: f64 = 22.0;
-
-/// Where the selected unit stands in the shown frame: compared before and
-/// after a state refresh it tells a march order of the player
-/// ([`CameraRig::focus_march_start`]).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct MarchPoint {
-    generation: u64,
-    turn: u32,
-    unit: u64,
-    hex: (i32, i32),
-}
-
-impl MarchPoint {
-    /// The selected unit of the last frame of `scene`; `None` without a
-    /// selection or while a battle is shown.
-    #[must_use]
-    pub fn of(scene: &SessionScene) -> Option<Self> {
-        let unit = scene.selected_unit()?;
-        let frame = scene.last_frame().filter(|f| f.battle.is_none())?;
-        let hex = frame.units.iter().find(|u| u.id.get() == unit)?.hex;
-        Some(Self {
-            generation: scene.generation(),
-            turn: frame.turn,
-            unit,
-            hex: (hex.q, hex.r),
-        })
-    }
-}
 
 /// `cameraControllerOpts` of the web map (`main.ts:2201-2217` @07d2fbd72).
 struct MapGate {
@@ -563,28 +538,6 @@ impl CameraRig {
     #[must_use]
     pub fn focus_state(&self) -> Option<FocusState> {
         self.controller.as_ref().map(CameraController::focus_state)
-    }
-
-    /// The camera of a march order: web `executeMarchSegmentForUnit` calls
-    /// `focusCameraOnUnit(u)` right before `startAnimatedMove`
-    /// (`main.ts:31541-31542`, `:7108-7112` @07d2fbd72), so the camera jumps
-    /// once to the hex the unit leaves, distance kept, and does not follow
-    /// the glide. The engine moves the unit at once, so the order shows as
-    /// the same selected unit on another hex in the same turn. An end of turn
-    /// (planned marches, scouts: `applyMarchSegmentInstant`, no camera), a
-    /// new session, another selection or a battle moves nothing. Returns
-    /// `true` when the camera moved.
-    pub fn focus_march_start(
-        &mut self,
-        before: Option<MarchPoint>,
-        after: Option<MarchPoint>,
-    ) -> bool {
-        let (Some(from), Some(to)) = (before, after) else {
-            return false;
-        };
-        let same_unit_and_turn =
-            (from.generation, from.turn, from.unit) == (to.generation, to.turn, to.unit);
-        same_unit_and_turn && from.hex != to.hex && self.focus_hex(from.hex.0, from.hex.1, None)
     }
 
     /// The controller (tests, diagnostics).
@@ -832,37 +785,6 @@ mod tests {
             CameraRig::new(1280, 800).tap_map(40, 30).view_proj(),
             "the view moved away from the start camera"
         );
-    }
-
-    /// Only a move of the same selected unit in the same turn and session is
-    /// a march order (`main.ts:31541`); end-of-turn moves are instant and
-    /// leave the camera alone (`applyMarchSegmentInstant`, `:31573-31678`).
-    #[test]
-    fn only_a_march_of_the_same_unit_and_turn_focuses() {
-        let point = |generation, turn, unit, hex| MarchPoint {
-            generation,
-            turn,
-            unit,
-            hex,
-        };
-        let from = point(1, 5, 7, (10, 12));
-        let mut rig = rig();
-        let start = rig.focus_state();
-        for (before, after) in [
-            (Some(from), Some(from)),
-            (Some(from), Some(point(1, 6, 7, (11, 12)))),
-            (Some(from), Some(point(2, 5, 7, (11, 12)))),
-            (Some(from), Some(point(1, 5, 8, (11, 12)))),
-            (Some(from), None),
-            (None, Some(from)),
-        ] {
-            assert!(!rig.focus_march_start(before, after), "{after:?}");
-            assert_eq!(rig.focus_state(), start);
-        }
-        assert!(rig.focus_march_start(Some(from), Some(point(1, 5, 7, (11, 12)))));
-        let mut wanted = self::rig();
-        wanted.focus_hex(10, 12, None);
-        assert_eq!(rig.focus_state(), wanted.focus_state());
     }
 
     #[test]

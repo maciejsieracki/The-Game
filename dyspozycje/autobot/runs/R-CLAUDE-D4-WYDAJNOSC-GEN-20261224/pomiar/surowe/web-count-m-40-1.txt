@@ -1,0 +1,62 @@
+wall_s=34.003
+user_s=32.39
+sys_s=0.13
+rand_calls=97436
+full=ddccfdc702ad85ca
+phase prep cpu=0.006 wall=0.008
+phase terrain cpu=0.055 wall=0.053
+phase landSea cpu=0.490 wall=0.501
+phase relief cpu=0.491 wall=0.484
+phase coast cpu=0.095 wall=0.117
+phase riversMain cpu=12.038 wall=12.972
+phase riversFill cpu=18.727 wall=19.370
+phase forest cpu=0.016 wall=0.016
+phase deposits cpu=0.089 wall=0.093
+phase starts cpu=0.382 wall=0.386
+count aStarRiverToSea=1721
+count aStarRiverToTarget=1441
+count buildGridRouteCandidates=33
+count buildOceanReachableRiverHexKeys=72
+count buildOpenOceanDistanceField=3
+count collectCoastInlandGrowCandidates=16608
+count collectInlandDrainGrowCandidates=16288
+count collectRiverHexKeys=72
+count collectRiverPathHexKeys=1265
+count computeRiverProximityStats=9
+count d.fill_passes=16
+count d.fill_patch_hexes=5490
+count d.fill_patches=168
+count d.fill_patches_oversized=20
+count d.force_candidates=33
+count d.medium_reject_start_not_on_main=768
+count enforceMaxDryLowlandPatches=4
+count ensureRiverGridAndProximity=4
+count estimateLandCentroidFromSeed=1721
+count fillDryLowlandPatches=4
+count finalizeCoastAndInlandWater=10
+count finalizeMediumPath=853
+count generateMediumTributariesFromMainRivers=6
+count generateRivers=1
+count greedyRiverDrainToSea=904
+count groupLandMassKeys=12
+count growRiverFromCoastInland=6884
+count growRiverInlandBeforeDrainage=1721
+count isPathTooCloseToRiverHexes=859
+count oceanConnectedWaterKeys=71
+count rankNetworkJunctionCandidates=33
+count repairRiverPathAdjacency=4530
+count sanitizeRiverTurnWindow=1848
+count topUpRiverGridCoverage=1
+count traceMediumRiver=528
+count traceRiver=1721
+count traceRiverForGridFill=950
+count traceRiverFromCoast=6884
+count traceTributary=754
+count tryDrainDryPatchFromRelief=168
+count tryForceCellRiverConnection=159
+count tryForceRiverThroughDryPatch=18
+count tryPlaceGridSource=33
+count x.aStarSea_expanded=18585
+count x.aStarTarget_expanded=105770
+count x.aStarTarget_found=750
+count x.centroid_hexes=4644979
