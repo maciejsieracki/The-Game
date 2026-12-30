@@ -201,7 +201,7 @@ jobs:
           mkdir -p pw-tool
           cd pw-tool
           npm init -y >/dev/null
-          npm install --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}"
+          npm install --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}" "three@0.169.0"
           # System packages through the same scripts as rust-renderer.yml: playwright-deps.sh asks Playwright which
           # packages are missing and installs them with apt-install.sh (mirror fallback, time limit). `install --with-deps`
           # would run apt-get on the default mirror with neither. Browsers are installed without --with-deps.
@@ -211,6 +211,18 @@ jobs:
           sudo timeout --kill-after=10 120 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update || echo "::warning::apt-get update did not finish in 120 s, the package lists may be stale"
           bash "$GITHUB_WORKSPACE/.github/scripts/playwright-deps.sh" "$PWD/node_modules/playwright/cli.js"
           node "$PWD/node_modules/playwright/cli.js" install chromium
+
+      # Test data generators that need three.js 0.169.0 and Chromium (testdata-gen.test.mjs, R-CLAUDE-D5-TESTDATA-GENERATORY-GPU3D).
+      # The step above installed both outside the repository. The node step "Testy frontend-v2" runs the same file without
+      # CIV_TESTDATA_EXTERNAL, so these two generators are skipped there and run here.
+      - name: Generatory danych testow gpu3d (three, Chromium)
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+          CIV_TESTDATA_EXTERNAL: "1"
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
+          CIV_THREE_DIR: ${{ runner.temp }}/pw-tool/node_modules/three
+        run: node --test tools/testdata-gen.test.mjs
 
       - name: Typecheck
         env:
