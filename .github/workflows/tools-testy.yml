@@ -47,7 +47,7 @@ jobs:
   tools-testy:
     name: Tools tests (node --test, every tools/**/*.test.mjs)
     runs-on: ubuntu-latest
-    # 5 min is about 6-12 times the measured run (20-45 s wall, 16-17 s CPU, clean shallow clone;
+    # 5 min is about 7-15 times the measured run (20-45 s wall, 15-17 s CPU, clean shallow clone;
     # measurements of R-CLAUDE-D5-CI-TESTY-TOOLS-20261230, rounds 1 and 2).
     timeout-minutes: 5
     steps:
