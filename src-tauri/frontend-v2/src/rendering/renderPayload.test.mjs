@@ -64,6 +64,10 @@ test('decoded map has coord derived from the index and sparse fields restored', 
   assert.equal(frame.hexState[11].zlozeUkryte, 'Ruda żelaza — ukryte (widoczne od epoki Żelazo)');
   assert.equal(frame.hexState[11].zloze, null);
   assert.equal(frame.hexState[0].zlozeUkryte, null);
+  assert.equal(frame.hexState[14].forestClearing, true);
+  assert.equal(frame.hexState[14].nakladka, 'las');
+  assert.equal(frame.hexState[3].forestClearing, false);
+  assert.equal(frame.hexState[0].forestClearing, false);
   assert.equal(frame.fog.state.length, 24);
   assert.equal(frame.reveal.revealAllLand, false);
 });
@@ -100,7 +104,7 @@ test('malformed compact payloads are rejected like in the Rust decoder', () => {
   bad((p) => { p.frame.fog[0] = 7; }, /unknown fog code 7/);
   bad((p) => { p.frame.fog.length -= 2; }, /fog runs cover/);
   bad((p) => { p.frame.hexState.hexes[21] = 9; }, /hexState index 24 out of range/);
-  bad((p) => { p.frame.hexState.hexes[1] = 6; }, /hexState dict index 6 out of range/);
+  bad((p) => { p.frame.hexState.hexes[1] = 7; }, /hexState dict index 7 out of range/);
   bad((p) => { p.frame.hexState.hexes[2] = 256; }, /hexState road mask 256 out of range/);
   bad((p) => { p.frame.hexState.hexes.pop(); }, /hexState.hexes length is not a multiple of 3/);
   bad((p) => { p.frame.hexState = [{ i: 3, nakladka: 'las' }]; }, /hexState is malformed/);

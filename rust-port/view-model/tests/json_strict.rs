@@ -59,6 +59,12 @@ const NULLABLE: [(&str, &str); 30] = [
     ("L$", "battle"),
 ];
 
+/// Additive non-`Option` keys: an omitted one reads as `false` (serde default), so it is not required.
+const DEFAULTED_FALSE: [(&str, &str); 2] = [
+    ("$.hexState[*]", "forestClearing"),
+    ("L$.hexState[*]", "forestClearing"),
+];
+
 #[derive(Clone, Debug)]
 enum Seg {
     Key(String),
@@ -267,6 +273,16 @@ fn check_required<T: DeserializeOwned + PartialEq + std::fmt::Debug>(
                 let mut null = v.clone();
                 at_mut(&mut null, &path)[k.as_str()] = Value::Null;
                 let want = serde_json::from_value::<T>(null).unwrap();
+                assert_eq!(
+                    res.unwrap_or_else(|e| panic!("{norm}.{k}: {e}")),
+                    want,
+                    "{norm}.{k}"
+                );
+                optional += 1;
+            } else if DEFAULTED_FALSE.contains(&(norm.as_str(), k.as_str())) {
+                let mut off = v.clone();
+                at_mut(&mut off, &path)[k.as_str()] = Value::Bool(false);
+                let want = serde_json::from_value::<T>(off).unwrap();
                 assert_eq!(
                     res.unwrap_or_else(|e| panic!("{norm}.{k}: {e}")),
                     want,

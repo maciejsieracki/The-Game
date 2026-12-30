@@ -121,6 +121,7 @@ fn fixture_state() -> Vec<vm::HexDynDto> {
             terraces: TERRACES[i],
             covering_improvement: COVERING[i],
             road_mask: 0,
+            forest_clearing: false,
         })
         .collect()
 }

@@ -7,8 +7,7 @@
 //!
 //! `PlayableGame` is read too: it holds the facts of the session the frame gets next to `PlayableState`.
 //!
-//! The entries whose data is already carried (production queue, waits for D3-31; forest clearing in progress, waits
-//! for D3-2) are checked by value.
+//! The entry whose data is already carried (production queue, waits for D3-31) is checked by value.
 #![forbid(unsafe_code)]
 
 use std::collections::BTreeSet;
@@ -16,9 +15,9 @@ use std::collections::BTreeSet;
 use civ_engine::domain::city_capture_apply::{
     PlayableCityProduction, PlayableProductionItem, PlayableProductionKind,
 };
-use civ_engine::domain::playable::{PlayableFogSession, PlayableTerrain};
+use civ_engine::domain::playable::PlayableFogSession;
 use civ_engine::domain::render_frame::{
-    build_render_frame, session_render_frame, RenderFrameGap, RenderUiParams, RENDER_FRAME_GAPS,
+    build_render_frame, RenderFrameGap, RenderUiParams, RENDER_FRAME_GAPS,
     RENDER_FRAME_STATE_DEFAULTS,
 };
 use civ_engine::{PlayableGame, PlayerId, StartGameParams};
@@ -240,20 +239,14 @@ fn no_state_field_carries_a_fact_the_lists_call_missing() {
     }
 }
 
-/// Every entry names what is missing, except the two whose data is already carried.
+/// Every entry names what is missing, except the one whose data is already carried.
 #[test]
 fn every_entry_is_guarded() {
     let unguarded: Vec<&str> = gaps()
         .filter(|g| g.absent.is_empty())
         .map(|g| g.field)
         .collect();
-    assert_eq!(
-        unguarded,
-        [
-            "cities[].badge kolejka produkcji",
-            "hexState[] wycinka w toku"
-        ]
-    );
+    assert_eq!(unguarded, ["cities[].badge kolejka produkcji"]);
 }
 
 /// The guard itself reports a field added to the state (names as D6 would give them).
@@ -319,45 +312,4 @@ fn production_queue_is_still_the_named_gap() {
     let badge = &frame.cities[0].badge;
     assert!(!badge.prod_active && badge.prod_id.is_none(), "{badge:?}");
     assert!(gaps().any(|g| g.field == "cities[].badge kolejka produkcji"));
-}
-
-/// The game carries a forest clearing in progress and the frame does not show it yet: outside the build mode it is
-/// the same frame. When D3-2 connects the mark, this test turns red together with the list entry.
-#[test]
-fn clearing_in_progress_is_still_the_named_gap() {
-    let mut start = PlayableGame::new(StartGameParams {
-        seed: 11,
-        ..StartGameParams::default()
-    })
-    .expect("session");
-    start.found_first_city(None).expect("first city");
-    let city = start.state().cities[0].position;
-    let near: Vec<_> = start
-        .state()
-        .map
-        .tiles
-        .iter()
-        .map(|t| t.position)
-        .filter(|p| *p != city && p.x().abs_diff(city.x()) <= 1 && p.y().abs_diff(city.y()) <= 1)
-        .collect();
-    let ui = RenderUiParams::default();
-    let cleared = near.into_iter().any(|at| {
-        let mut state = start.state().clone();
-        let tile = state.map.tiles.iter_mut().find(|t| t.position == at);
-        tile.expect("tile").terrain = PlayableTerrain::Forest;
-        let mut game = PlayableGame::from_state(state);
-        game.set_owner_praca_pool(1, 1_000_000.0).expect("pool");
-        let before = session_render_frame(&mut game, None, &ui).expect("frame");
-        if game
-            .build_improvement("wyrab", i32::from(at.x()), i32::from(at.y()))
-            .is_err()
-        {
-            return false;
-        }
-        let after = session_render_frame(&mut game, None, &ui).expect("frame");
-        assert_eq!(before, after);
-        true
-    });
-    assert!(cleared, "no hex next to the city takes a clearing");
-    assert!(gaps().any(|g| g.field == "hexState[] wycinka w toku"));
 }

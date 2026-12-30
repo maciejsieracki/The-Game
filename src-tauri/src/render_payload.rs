@@ -183,6 +183,9 @@ pub struct HexPattern {
     /// Omitted when `false`.
     #[serde(default, skip_serializing_if = "is_false")]
     pub covering_improvement: bool,
+    /// Omitted when `false`.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub forest_clearing: bool,
 }
 
 /// One entry of [`CompactTerritory`] or one run of [`CompactOverlays::worker_fields`].
@@ -279,6 +282,7 @@ fn is_default_hex(hex: &HexDynDto) -> bool {
         && !hex.village_present
         && !hex.terraces
         && !hex.covering_improvement
+        && !hex.forest_clearing
         && hex.road_mask == 0
 }
 
@@ -294,6 +298,7 @@ pub(crate) fn default_hex() -> HexDynDto {
         terraces: false,
         covering_improvement: false,
         road_mask: 0,
+        forest_clearing: false,
     }
 }
 
@@ -590,6 +595,7 @@ pub fn encode_frame(frame: &RenderLayersDto, width: u32, height: u32) -> Compact
             village_present: hex.village_present,
             terraces: hex.terraces,
             covering_improvement: hex.covering_improvement,
+            forest_clearing: hex.forest_clearing,
         };
         let position = dict_position(&mut hex_state.dict, &mut positions, &pattern);
         hex_state
@@ -663,6 +669,7 @@ pub fn decode_frame(
             village_present: pattern.village_present,
             terraces: pattern.terraces,
             covering_improvement: pattern.covering_improvement,
+            forest_clearing: pattern.forest_clearing,
             road_mask,
         };
     }
@@ -837,6 +844,7 @@ mod tests {
         hex_state[11]["zlozeUkryte"] = json!("Ruda żelaza — ukryte (widoczne od epoki Żelazo)");
         hex_state[12] = hex_state[10].clone();
         hex_state[14]["nakladka"] = json!("las");
+        hex_state[14]["forestClearing"] = json!(true);
         hex_state[23]["roadMask"] = json!(1);
         let fog: Vec<u8> = (0..24)
             .map(|i| match i {
@@ -891,10 +899,10 @@ mod tests {
     fn repeated_hexes_share_one_dict_entry_and_off_map_river_hexes_survive() {
         let (map, frame) = small_session();
         let packed = encode_session(1, &map, &frame);
-        assert_eq!(packed.frame.hex_state.dict.len(), 6);
+        assert_eq!(packed.frame.hex_state.dict.len(), 7);
         assert_eq!(
             packed.frame.hex_state.hexes,
-            [3, 0, 0, 1, 1, 42, 3, 2, 0, 0, 3, 0, 0, 4, 0, 0, 3, 0, 1, 0, 0, 8, 5, 1]
+            [3, 0, 0, 1, 1, 42, 3, 2, 0, 0, 3, 0, 0, 4, 0, 0, 3, 0, 1, 5, 0, 8, 6, 1]
         );
         assert_eq!(packed.map.river_edges.hexes, [7, 0, 10, 1, 4, 0]);
         assert_eq!(packed.map.river_edges.dict, [vec![0, 3, 5], vec![2]]);
@@ -968,8 +976,8 @@ mod tests {
             "riverEdges.hexes has an odd length",
         );
         bad(
-            &|s| s.frame.hex_state.hexes[1] = 6,
-            "hexState dict index 6 out of range",
+            &|s| s.frame.hex_state.hexes[1] = 7,
+            "hexState dict index 7 out of range",
         );
         bad(
             &|s| s.frame.hex_state.hexes[21] = 9,

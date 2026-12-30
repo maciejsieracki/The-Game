@@ -755,6 +755,7 @@ fn scena() -> Scena {
         ramka(&mut b, fotel_2, &RenderUiParams::default());
     }
     marsz_wieloturowy(&mut b, marsz_1);
+    start_forest_clearing(&mut b, stolica.position);
     ramka(&mut b, FOTEL_1, &RenderUiParams::default());
     ramka(&mut b, fotel_2, &RenderUiParams::default());
     Scena {
@@ -764,6 +765,37 @@ fn scena() -> Scena {
         wolna_1,
         marsz_2,
     }
+}
+
+/// A forest clearing in progress next to the capital (`hexState[].forestClearing`), started by the command
+/// after the last turn, so that the save has to carry it.
+fn start_forest_clearing(b: &mut Most, capital: PositionDto) {
+    let st = stan(b);
+    let at = lad_wokol(st, capital)
+        .into_iter()
+        .find(|&p| {
+            odleglosc(p, capital) == 1
+                && !st.map.improvements.iter().any(|i| i.position == p)
+                && !st.units.iter().any(|u| u.position == p)
+        })
+        .expect("free hex next to the capital");
+    zmien_stan(b, |s| {
+        s.map
+            .tiles
+            .iter_mut()
+            .find(|t| t.position == at)
+            .expect("hex on the map")
+            .terrain = PlayableTerrain::Forest;
+        s.economy.praca_pool_by_owner.insert(FOTEL_1, 1000.0);
+    });
+    wyslij(
+        b,
+        EngineCommand::BuildImprovement {
+            key: "wyrab".to_owned(),
+            q: i32::from(at.x()),
+            r: i32::from(at.y()),
+        },
+    );
 }
 
 /// Heks z `overlays.reachable` najdalszy od `od`.

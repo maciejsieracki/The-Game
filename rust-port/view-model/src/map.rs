@@ -159,6 +159,10 @@ pub struct HexDynDto {
     pub covering_improvement: bool,
     /// `computeRoadMask` — 6 bits (`0..=0x3F`).
     pub road_mask: u8,
+    /// A forest clearing is in progress on the hex (web `hexClearingStates.has`, drawn by `spawnClearingMesh`,
+    /// `main.ts:16958-16974`), for every owner and before fog. Additive: a missing key reads as `false`.
+    #[serde(default)]
+    pub forest_clearing: bool,
 }
 
 /// Fog state of one hex for the viewer. Encoding fixed by the contract

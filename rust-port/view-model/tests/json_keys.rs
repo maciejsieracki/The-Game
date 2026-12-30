@@ -91,6 +91,7 @@ fn map_keys() {
             "terraces",
             "coveringImprovement",
             "roadMask",
+            "forestClearing",
         ],
         "HexDynDto",
     );
@@ -98,6 +99,15 @@ fn map_keys() {
     let none = sample_hex_dyn_none();
     let mut json = serde_json::to_value(&none).expect("json");
     json.as_object_mut().expect("object").remove("zlozeUkryte");
+    assert_eq!(
+        serde_json::from_value::<civ_view_model::HexDynDto>(json).expect("dto"),
+        none
+    );
+    // `forestClearing` is additive too: a missing key reads as `false`.
+    let mut json = serde_json::to_value(&none).expect("json");
+    json.as_object_mut()
+        .expect("object")
+        .remove("forestClearing");
     assert_eq!(
         serde_json::from_value::<civ_view_model::HexDynDto>(json).expect("dto"),
         none

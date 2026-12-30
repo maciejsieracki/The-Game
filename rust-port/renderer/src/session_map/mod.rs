@@ -301,6 +301,7 @@ pub fn default_hex_state() -> vm::HexDynDto {
         terraces: false,
         covering_improvement: false,
         road_mask: 0,
+        forest_clearing: false,
     }
 }
 

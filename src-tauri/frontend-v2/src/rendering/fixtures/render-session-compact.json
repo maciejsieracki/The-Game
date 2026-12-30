@@ -39,6 +39,10 @@
         {
           "zlozeUkryte": "Ruda żelaza — ukryte (widoczne od epoki Żelazo)"
         },
+        {
+          "forestClearing": true,
+          "nakladka": "las"
+        },
         {}
       ],
       "hexes": [
@@ -61,10 +65,10 @@
         3,
         0,
         1,
-        0,
+        5,
         0,
         8,
-        5,
+        6,
         1
       ]
     },

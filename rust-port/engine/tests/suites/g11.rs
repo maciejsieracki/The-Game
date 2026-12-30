@@ -105,5 +105,5 @@ mod p6_wire_war_stores;
 mod p6_wire_war_view;
 #[path = "../p6_wojna_hamulec.rs"]
 mod p6_wojna_hamulec;
-#[path = "../p6_zapis_era_zapisu.rs"]
-mod p6_zapis_era_zapisu;
+#[path = "../p6_wycinka_dto.rs"]
+mod p6_wycinka_dto;

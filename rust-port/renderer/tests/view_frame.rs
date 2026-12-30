@@ -102,6 +102,7 @@ fn hex_state(n: usize) -> Vec<vm::HexDynDto> {
             terraces: false,
             covering_improvement: false,
             road_mask: 0,
+            forest_clearing: false,
         })
         .collect()
 }
