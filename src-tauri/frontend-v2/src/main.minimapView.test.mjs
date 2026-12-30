@@ -249,14 +249,17 @@ test('panels built again for the same game keep the frame without a new view', a
   assert.deepEqual(frame(), framed(event.viewport));
 });
 
+const SAVE_LABEL = 'Zapisz grę'; // i18n-allow: button label of the Polish page under test
+const LOAD_LABEL = 'Wczytaj grę'; // i18n-allow: button label of the Polish page under test
+
 test('a loaded game shows the view that came before its panels, and no view of another game', async () => {
   const [event] = STEP['new-game'].events;
-  byText('Zapisz grę').click();
-  await until('saved', () => byText('Wczytaj grę') && !byText('Wczytaj grę').disabled);
+  byText(SAVE_LABEL).click();
+  await until('saved', () => byText(LOAD_LABEL) && !byText(LOAD_LABEL).disabled);
   // The window shows the loaded game before this window has built its view.
   emit(VIEW_EVENT, { ...event, sessionGeneration: rust.generation + 1 });
   assert.equal(frame(), null, 'the shown game has no view of its own any more');
-  await rebuilt(() => byText('Wczytaj grę').click());
+  await rebuilt(() => byText(LOAD_LABEL).click());
   assert.deepEqual(frame(), framed(event.viewport));
   emit(VIEW_EVENT, { ...event, sessionGeneration: rust.generation - 1 });
   assert.equal(frame(), null, 'a view of a game that is gone');
