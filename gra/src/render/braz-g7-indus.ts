@@ -123,15 +123,14 @@ export function sculptIndus(): BrazRig {
 
   // głowa: włosy w węźle, broda bez wąsów, przepaska z krążkiem
   const g = head(s, { yaw: 0.07, mouth: 'firm' }, ISKIN);
-  // niska zaokrąglona czupryna: powłoka 0,02 j.m. nad bryłą głowy (nie klocek na czubku), zaczesana do węzła
-  s.add(g, rbox(0.612, 0.572, 0.562, 0.186, {
+  // niska zaokrąglona czupryna: powłoka 0,015 j.m. nad bryłą głowy (nie klocek na czubku), zaczesana do węzła
+  s.add(g, rbox(0.612, 0.56, 0.562, 0.18, {
     k: 3, mm: [4, 10, 4],
     def: (v) => {
       // linia włosów: z przodu nad przepaską, po bokach niżej; wszystko pod nią chowa się w głowie
       const d = Math.atan2(Math.abs(v.x), v.z);
       const cut = 0.212 - 0.11 * Math.min(1, Math.max(0, (d - 0.75) / 0.7));
       if (v.y < cut) { v.y = cut - 0.012; v.x *= 0.88; v.z *= 0.88; }
-      else if (v.y > 0.2) v.y += 0.012 * Math.max(0, 1 - (v.x / 0.25) ** 2);
     },
   }), INK, {});
   hairMass(s, g, INK, INK_LT);
@@ -139,8 +138,8 @@ export function sculptIndus(): BrazRig {
   s.tube(g, rimPts(ovalPts(0.1, 0.092, 2, 16, 0.02), -0.405), INK_LT, { w: 0.022, closed: true, seg: 20, rad: 5 });
   // pasma zaczesane od linii włosów przez czubek do węzła (jaśniejsze, żeby czytały się jak włosy, nie futro)
   for (let i = -3; i <= 3; i++) {
-    const hy = 0.3 - 0.0042 * i * i;
-    s.tube(g, [V(i * 0.058, 0.232 - 0.003 * i * i, 0.228 - 0.004 * i * i), V(i * 0.07, hy - 0.016, 0.14), V(i * 0.072, hy, -0.03), V(i * 0.06, hy - 0.04, -0.2), V(i * 0.026, 0.1, -0.325)],
+    const hy = 0.281 - 0.0038 * i * i;
+    s.tube(g, [V(i * 0.058, 0.228 - 0.003 * i * i, 0.228 - 0.004 * i * i), V(i * 0.07, hy - 0.016, 0.14), V(i * 0.072, hy, -0.03), V(i * 0.06, hy - 0.04, -0.2), V(i * 0.026, 0.1, -0.325)],
       Math.abs(i) % 2 ? INK_HI : INK_LT, { w: 0.014, t: 0.009, seg: 14, rad: 4, c: V(0, 0.08, 0) });
   }
   // broda bez wąsów: szeroki policzek od baczka po podbródek
