@@ -37,3 +37,6 @@ R-PROC-AUTOBOT §9. Bez merge do wip, PR, deployu. Agenci nie pushują.
 1. k05b-karty.ts:176: ZOSTAJE bez zmian. Blok jest bajtową kopią weba (manifest repin-ui2g, rev 9b019a7d8), więc web rozstrzyga. To znany wyjątek od GOAL i E2; numer epoki bez nazwy wymaga epoki spoza 1–3.
 2. techDiscoveryNotice.ts („Advance to era: 4”): ZOSTAJE. To etykieta z wartością, bez podwójnej etykiety, poza zakresem.
 Etapy oceniają GOAL i E2 z tymi dwoma wyjątkami; nie są podstawą FAIL ani DECISION_REQUIRED.
+
+## DOPISEK 2026-12-30 po obronie r1 (rozstrzygnięcie działu, zasada 13)
+Zarzut 2 (k06b-kolejki.ts:419/:460): wariant A. Web ma tę samą formę (gra/src/ui/cityPanel.ts:6237, :8768, :8804 przy pinie), a blok k06b jest sprawdzany bajtowo, więc port zostaje jak web. To trzeci wyjątek GOAL obok k05b-karty.ts:176 i techDiscoveryNotice.ts. Bez zmian w kodzie.
