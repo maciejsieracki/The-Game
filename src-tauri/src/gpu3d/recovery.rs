@@ -733,6 +733,9 @@ mod tests {
             "'frames: loop { if let Some(why) = failure.take() {",
             "let recovered = recovery::recover( &why,",
             "Recovered::GaveUp(why) => return world.give_up(why),",
+            // The arrival of a unit follows the state event of its march.
+            "send_to_main(&mut world, &to_main); \
+             send_arrived(&mut world, &to_main); clock.last_tick = now;",
             "failure = watch.failure(&ctx.device, presenter.lost()); \
              if failure.is_some() { continue; }",
             "if let Some(line) = outcome.skip_line(s.frames_skipped)",
