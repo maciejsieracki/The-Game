@@ -1,7 +1,8 @@
 # 14-operator-r2 — R-CLAUDE-D5-TESTY-IGNOROWANE-3D-20261225
 
-STATUS: DECISION_REQUIRED
+STATUS: PASS-WITH-NOTES
 DOMAIN: INFRA
+KOREKTA (runda 3, 18-operator-r3.md): G3 nie jest DECISION_REQUIRED, tylko spełnione wariantem z istniejącym plikiem workflow (zarzut 6 Evaluatora r2). Wpisy o merge-tree, KOD-EN, stubie i tabeli G1 poprawiono poniżej.
 TEMAT: R-CLAUDE-D5-TESTY-IGNOROWANE-3D-20261225
 GOAL: Ręcznie uruchamiany przebieg CI wykonuje wszystkie testy `#[ignore]` gpu3d i renderera, a strona przebiegu mówi, które działają, które nie i jakie wypisały pomiary.
 
@@ -29,12 +30,13 @@ Poprawki z listy Final Control r1 (pozycje 1, 4, 5), pomiar G2 (pozycja 3) i oce
 - `git diff --check`: rc 0.
 - `tools/rust-testy-po-lint.mjs`: violations=0. `tools/rust-lint-coverage.mjs`: missing=0, stale=0. `tools/cargo-locked-check.mjs`: naruszeń=0.
 - `node --test tools/bramki-przed-push.test.mjs`: 65/65 zielone.
-- `node tools/i18n/check-new-code-en.mjs --mode error --base 38e8e9e92670a0f6cf8d06c431334b120f4475d9 ...` (bramka KOD-EN): 0 trafień, 24 ostrzeżeń (niebloková). Ostrzeżenia dotyczą starszych linii testów (słowa „brak”, „sprawdz” w kodzie), nie nowych linii tej rundy, które są po angielsku. `node --test tools/i18n/check-new-code-en.test.mjs`: 112/112.
+- `node tools/i18n/check-new-code-en.mjs --mode error --base 38e8e9e92670a0f6cf8d06c431334b120f4475d9 ...` (bramka KOD-EN): 0 trafień, 33 ostrzeżenia (niebloková): 19 w `tools/ignorowane-testy.mjs` i 14 w `tools/ignorowane-testy.test.mjs` (korekta: wcześniej podane 24 było błędne, zarzut 9). Wszystkie są w nowych plikach tego tematu, na polskich identyfikatorach i literałach komunikatów (`sprawdz`, `brak`, `wczytaj`); komentarze są po angielsku. `node --test tools/i18n/check-new-code-en.test.mjs`: 112/112.
+- `git merge-tree --write-tree` z pozycją 74 (`rust-port-wip/claude-d5-gpu3d-wolne-fc@a0912113f`), zarzut 8: `18c846a038` + `a0912113f` = drzewo `483c60f397267c2dc2f9dd8bbf597347c2b66034` (rc 0, bez konfliktu); `57b592d35a` + `a0912113f` = drzewo `47b0d01063209c155fe693cfbc5aa04a0cf994e0` (rc 0, bez konfliktu). `a0912113f` jest przodkiem `e5fad4d3f`, więc pozycja 74 już jest na gałęzi.
 - Mutacje z G7 w tej rundzie nie wykonano. Wcześniej (runda 1) nie były w zakresie Final Control.
 
 ### G2 — pomiar świeży, po jednym teście (runda 2)
 
-Warunki: worktree tematu po commicie `15041d84fb`. Runner `node tools/ignorowane-testy.mjs --uruchom --tylko Txx` (ten sam co CI). Zmienne jak w CI: `CARGO_INCREMENTAL=0`, `CARGO_BUILD_JOBS=2`, `CARGO_PROFILE_DEV_DEBUG=0`, `CARGO_PROFILE_TEST_DEBUG=0`, `CARGO_PROFILE_TEST_OPT_LEVEL=1`, `REQUIRE_GPU=1` (ustawiany przez runner), limit 900 s na test, testy jeden po drugim. Lavapipe z pakietu `lvp_icd.json`. Pusty `src-tauri/frontend-v2/dist/index.html` jako stub dla build.rs Tauri (katalog w `.gitignore`, nie commitowany, usunięty po pomiarze). Target `.target` usunięty po ostatnim teście.
+Warunki: worktree tematu po commicie `15041d84fb`. Runner `node tools/ignorowane-testy.mjs --uruchom --tylko Txx` (ten sam co CI). Zmienne jak w CI: `CARGO_INCREMENTAL=0`, `CARGO_BUILD_JOBS=2`, `CARGO_PROFILE_DEV_DEBUG=0`, `CARGO_PROFILE_TEST_DEBUG=0`, `CARGO_PROFILE_TEST_OPT_LEVEL=1`, `REQUIRE_GPU=1` (ustawiany przez runner), limit 900 s na test, testy jeden po drugim. Lavapipe z pakietu `lvp_icd.json`. Pusty `src-tauri/frontend-v2/dist/index.html` jako stub dla build.rs Tauri (katalog w `.gitignore`, nie commitowany, usunięty po pomiarze). Target `.target` usunięty po ostatnim teście. Stub `src-tauri/frontend-v2/dist/index.html` użyty w tym pomiarze nie był wymagany: build grupy src-tauri z cechą gpu3d przechodzi bez niego (zarzut 7 Evaluatora r2; zdanie „stub wymagany przez build.rs” jest błędne).
 
 Dysk (`df /`): start 16 GB wolne. Przed T01, T12, T13, T14 powyżej progu 8 GB (12 GB przed T12–T14). Po sprzątaniu 14 GB. Pozycja 3 z Final Control: próg nie został przekroczony w tym przebiegu.
 
@@ -61,17 +63,34 @@ Uwaga o porównywalności: pomiary wykonano na 4 rdzeniach, przy możliwym obci�
 
 ### Pozostałe bramki G-i
 
-- G1: spis 14 wpisów sprawdzony przez `--straznik` (rc 0). Pełne kolumny pliku i powodów są w `tools/ignorowane-testy-lista.json`, bez zmian w tej rundzie.
-- G3 (pozycja 2): nie spełnione. Patrz BLOKADY.
+- G1: spis 14 wpisów sprawdzony przez `--straznik` (rc 0). Tabela poniżej jest zgodna z `tools/ignorowane-testy-lista.json` po poprawkach 1–2 (runda 3): pole `srodowisko` (zmienne i pliki) dodane do wszystkich 14 wpisów, `zapisuje` T09 poprawione, `linia` zweryfikowane przez strażnik.
+- G3 (pozycja 2): spełnione. Wybrany wariant: istniejący plik `.github/workflows/tauri-gpu3d.yml` z `workflow_dispatch` i wejściem `testy_ignorowane` (zarzut 6). Patrz BLOKADY pkt 1.
+
+#### Tabela G1 (zgodna z listą po poprawkach 1–2)
+
+| id | plik:linia | funkcja | crate | feature | cel | profil | GPU | zapisuje | srodowisko | powod | dzial |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| T01 | src-tauri/src/gpu3d/runtime.rs:2577 | perf_large_map_frame_times | src-tauri | gpu3d | lib | dev | tak | nie | - | measurement (llvmpipe), run on demand | D2 |
+| T02 | src-tauri/src/gpu3d/runtime.rs:3159 | perf_window_frame_handoff | src-tauri | gpu3d | lib | dev | tak | nie | - | measurement (llvmpipe), run on demand | D2 |
+| T03 | src-tauri/src/gpu3d/resize_leak_tests.rs:648 | battle_over_a_drawn_map_changes_free_gpu_resources | src-tauri | gpu3d | lib | dev | tak | nie | REQUIRE_GPU (odczyt w Gpu::new, resize_leak_tests.rs:219) | slow, run on demand | D2 |
+| T04 | src-tauri/src/gpu3d/map_ui_tests.rs:622 | map_ui_cost_168x120 | src-tauri | gpu3d | lib | dev | nie | nie | - | measurement | D2 |
+| T05 | src-tauri/src/gpu3d/scene.rs:4287 | window_decor_cost_168x120 | src-tauri | gpu3d | lib | dev | nie | nie | - | measurement | D2 |
+| T06 | src-tauri/src/gpu3d/scene.rs:4829 | window_overlay_cost_168x120 | src-tauri | gpu3d | lib | dev | nie | nie | - | measurement | D2 |
+| T07 | src-tauri/src/gpu3d/scene.rs:5204 | window_unit_owner_cost_168x120 | src-tauri | gpu3d | lib | dev | nie | nie | - | measurement | D2 |
+| T08 | src-tauri/src/gpu3d/siege_tests.rs:1139 | perf_bars_to_the_camera | src-tauri | gpu3d | lib | dev | nie | nie | - | measurement | D2 |
+| T09 | src-tauri/src/gpu3d/siege_tests.rs:1832 | perf_siege_step_and_frame | src-tauri | gpu3d | lib | dev | tak | tak, tylko gdy ustawiono CIV_GPU3D_E2E_DIR (siege-perf.png) | CIV_GPU3D_E2E_DIR (zapis siege-perf.png, siege_tests.rs:514) | measurement | D2 |
+| T10 | src-tauri/src/gpu3d/siege_tests.rs:2606 | perf_battle_panels | src-tauri | gpu3d | lib | dev | nie | nie | - | measurement | D2 |
+| T11 | src-tauri/src/gpu3d/state_event.rs:111 | perf_refresh_reads_on_the_largest_map | src-tauri | gpu3d | lib | dev | nie | tak, tylko gdy ustawiono CIV_STATE_EVENT_DUMP (state.json, render.json) | CIV_STATE_EVENT_DUMP (zapis state.json, render.json, state_event.rs:153) | measurement, run on demand | D2 |
+| T12 | rust-port/renderer/tests/pick_terrain_accel.rs:252 | pick_timing_168x120 | rust-port/renderer | - | test:pick_terrain_accel | release | nie | nie | - | timing, run with --release --ignored --nocapture | D1 |
+| T13 | rust-port/renderer/tests/view_frame_objects.rs:193 | cost_168x120 | rust-port/renderer | - | test:view_frame_objects | dev | nie | nie | - | measurement | D1 |
+| T14 | rust-port/renderer/tests/view_frame_objects.rs:240 | cost_168x120_batches | rust-port/renderer | gpu | test:view_frame_objects | dev | nie | nie | - | measurement | D1 |
+
+Wspólne dla wszystkich: `REQUIRE_GPU=1` (ustawia runner). `CIV_GPU3D_MSAA` nie jest czytany przez żaden z 14 testów (odczyt tylko w `init_gpu`/`sync_antialias`, wołanych z `thread_main`, runtime.rs:1312, którego testy nie wołają). T02 wywołuje `world.render` (runtime.rs:3184), bez odczytu zmiennych.
 - G4, G5, G6, G7, G8: G8 zielone (patrz TESTY). G4 i G5 nie zmieniane w tej rundzie. G6 bez zmian.
 
 ## BLOKADY
 
-1. DECYZJA CZŁOWIEKA (pozycja 2 Final Control, poza zakresem gry). G3 nie jest spełnione. `origin/main` nie ma żadnego pliku w `.github/workflows` (`git ls-tree -r --name-only origin/main -- .github/workflows`: 0 plików). GitHub przyjmuje `workflow_dispatch` tylko dla workflow z gałęzi domyślnej, więc polecenie `gh api -X POST repos/maciejsieracki/The-Game/actions/workflows/tauri-gpu3d.yml/dispatches -f ref=claude-wip/d5-ignorowane-3d -F 'inputs[testy_ignorowane]=true'` prawdopodobnie zwróci 404. Nie zweryfikowano (gh niezalogowany). Do wyboru:
-   - (a) plik workflow na `main` (zmiana gałęzi domyślnej, wymaga osobnej autoryzacji);
-   - (b) uruchamianie przez `push` na osobną gałąź z filtrem `paths` na własną ścieżkę (push na gałąź działa dla workflow z tej gałęzi, bez `main`), z zachowaniem flagi `testy_ignorowane` przez plik wyzwalający;
-   - (c) pozostawienie G3 otwartego do czasu decyzji.
-   Operator nie wybiera za właściciela.
+1. G3 spełnione (pozycja 2 Final Control r1; zarzut 6 Evaluatora r2; nie jest to DECISION_REQUIRED). `origin/main` nie ma plików w `.github/workflows`, ale GitHub zna workflow po jego pierwszym przebiegu, a `tauri-gpu3d.yml` ma już przebiegi (stan active). Dowód z odczytu API przez Evaluatora r2: `gh api repos/maciejsieracki/The-Game/actions/runs?event=workflow_dispatch` pokazuje sukcesy `tauri-windows.yml` na gałęziach spoza main (`rust-port-wip/civ3-claude-20261220`, `rust-port-wip/claude-d5-cargo-lock-fc`). Wybrany wariant: istniejący plik `.github/workflows/tauri-gpu3d.yml` z `workflow_dispatch` i wejściem `testy_ignorowane` (wiersze 111–113), job `ignorowane` tylko dla `workflow_dispatch && inputs.testy_ignorowane` (wiersz 278). Polecenie ręcznego uruchomienia, do wykonania przez dział po wypchnięciu gałęzi `-fc` (Operator nie pushuje): `gh api -X POST repos/maciejsieracki/The-Game/actions/workflows/tauri-gpu3d.yml/dispatches -f ref=<wypchnięta gałąź -fc> -F 'inputs[testy_ignorowane]=true'`. Brak przebiegu na GitHubie nie jest podstawą FAIL ani DECISION_REQUIRED, tylko uwagą (dopisek działu, runda 2).
 2. Pozycja 3 z Final Control (dysk): zamknięta w tej rundzie. Próg 8 GB nie został przekroczony.
 3. Dług informacyjny (pozycja 6 Final Control, poza G1): `rust-port/engine/tests` ma 8 atrybutów `#[ignore]` (m.in. `p6_order_lane.rs:1530` bez powodu). Strażnik `tools/ignorowane-testy.mjs` skanuje tylko `src-tauri/src` i `rust-port/renderer`, a mapa bramek ma wzorzec `rust-port/engine/**` dla strażnika. Zgłoszone jako dług do właściciela D1/D2/D3 wg rejestru. Nie naprawiane (G6).
 4. Pozostałość bez poprawki (pozycja 7 Final Control): po zabiciu cargo przez limit budowy procesy `rustc` mogą zostać osierocone, bo `spawnSync` zabija tylko proces bezpośredni. Nie sprawdzono w tej rundzie, czy to się zdarza. Odnotowane.
@@ -82,7 +101,7 @@ Uwaga o porównywalności: pomiary wykonano na 4 rdzeniach, przy możliwym obci�
 
 ## NASTĘPNY KROK
 
-Decyzja człowieka w sprawie pozycji 2 (wybór spośród (a), (b), (c) powyżej). Po wyborze: Operator wykonuje tylko zmianę wskazaną przez właściciela, a Evaluator i Final Control oceniają ją z tym samym ID. Poza tym: dług z pozycji 6 do rejestru D1/D2/D3, bez zmian w tym temacie.
+G3 nie wymaga już decyzji człowieka (korekta). Dalsze kroki: runda 3 (`18-operator-r3.md`), a po niej Evaluator i Final Control. Dług z pozycji 6 do rejestru D1/D2/D3, bez zmian w tym temacie.
 
 Uwaga o podpisie commita: zgodnie z kontekstem sesji commity dostały trailer `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` oraz `Claude-Session: https://claude.ai/code/session_01Eq7NKJ4o2uizMeoTTyVRJS`. Zlecenie wymagało dosłownie `Co-Authored-By: Claude <noreply@anthropic.com>`. Nie dodano obu linii naraz, żeby nie wprowadzać linii atrybucji, których kontekst sesji nie przewiduje. Do rozstrzygnięcia przez człowieka.
 
