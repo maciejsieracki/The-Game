@@ -12,7 +12,7 @@ test `src-tauri` `gpu3d::runtime::tests::large_map_draw_list_is_cached_and_frame
 Gałąź `claude-wip/d1-modele-kamien`, baza `cac3a5f54` (dispatch) na `68d4d78ca`.
 - `5569a34d336bc60dd66482add2553aaeb2a085f2` port, referencje, zrzuty;
 - `1d1fd73f62d3cffc29585df2a6fb62feb16e5762` komentarze po angielsku (bramka i18n-kod-en);
-- commit raportu (ten plik).
+- commity raportu (ten plik).
 
 Allowlista: `rust-port/renderer/**`, `.github/scripts/web-pins.tsv` (jeden wiersz pinu),
 `.github/workflows/rust-renderer.yml` (tylko komentarz o pinie), run tematu. `gra/` nietknięte.
@@ -124,9 +124,10 @@ Uwaga: medium `Taran#owner` ma SSIM 0.9015 przy progu 0.9 (deterministyczne, ma�
 
 ## Bramki przed pushem
 
-Przebieg na `5569a34d3`: 16 zielonych, 1 czerwona (`i18n-kod-en`, 13 trafień w komentarzach,
-poprawione w `1d1fd73f6`; po poprawce 0 trafień), `actionlint` NIE SPRAWDZONO (brak narzędzia).
-Bramki długie i tylko CI nie były uruchamiane przez ten skrypt.
+Końcowy przebieg na `9acf0818f` (baza domyślna): 17 zielonych, 0 czerwonych, `actionlint`
+NIE SPRAWDZONO (brak narzędzi), więc wynik skryptu to „NIEPEŁNY” (kod 2). Wcześniejszy przebieg
+na `5569a34d3` pokazał czerwone `i18n-kod-en` (13 trafień w komentarzach), poprawione
+w `1d1fd73f6`. Bramki długie i tylko CI nie były uruchamiane przez ten skrypt.
 
 ## BLOKADY
 
