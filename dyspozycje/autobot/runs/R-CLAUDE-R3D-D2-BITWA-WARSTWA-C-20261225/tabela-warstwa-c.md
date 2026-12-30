@@ -31,6 +31,7 @@ Dowód: **R** = test Rust na pętli okna, **J** = jsdom obok pinu, **C** = Chrom
 | miejsce | pole oddziału, `tileTopY + 0,72 + 0,20`; mur 3,2 (BS:9961-9969, 7823-7828) | te same liczby z renderera | ZROBIONE (R; C: 0,0000 px różnicy w 4 oknach) |
 | ruch, znikanie, czas | `y += wiek · 0,00012`, krycie `1 − p²`, 2000 ms (BS:9366-9385) | LY:249, w każdej klatce strony | ZROBIONE (R, J, C) |
 | rzut kamery | `worldToScreen` (BS:20697) | macierz z Rust (BL:235), rzut na stronie (LY:249) | ZROBIONE (J, C) |
+| liczby razem z obrazem pola | ta sama klatka przeglądarki | stan idzie do strony przed rysowaniem klatki 3D, strona rysuje go w swoim oknie | RÓŻNICA: przy ruchu kamery liczby są za polem o ok. 1 klatkę. Zmierzone pod Xvfb (`wyniki/opoznienie.txt`): mediana 7,8 ms i najwięcej 19,6 ms bez kompozytora; 15,6 i 31,0 ms z kompozytorem. Przy stojącej kamerze położenie jest zgodne. Bez różnicy byłoby dopiero przy rysowaniu liczb w rendererze (poza allowlistą) |
 | pauza i prędkość | zegar ścienny | `BattleClock::v_last_wall` | ZROBIONE (R: V × 0, 1, 3 i pauzy w trakcie) |
 | przewijanie do wyniku | nie powstają | odpowiedź „Pomiń” nie niesie ciosów, warstwa znika w tej samej klatce | ZROBIONE (R) |
 | ostatnie liczby pod ekranem końca | dogasają do 2 s, przyciemnione | znikają z końcem walki | RÓŻNICA: okno paneli znika z końcem walki (węzeł A), a kryterium 7 każe usunąć wszystko z końcem bitwy |
@@ -73,5 +74,15 @@ Na równinie web pisze „Obrona broniącego: +50% vs dystans”, bo szuka „la
 |---|---|---|
 | X11 z kompozytorem | znaczniki i karta są prostokątami bez myszy, liczby nie są zgłaszane wcale | ZROBIONE (R, J, C: `pointer-events: none`) |
 | X11 bez kompozytora | znaczniki i karta widoczne; liczby poza panelami nie | RÓŻNICA: przezroczyste okno jest tam czarne, więc jest przycięte do paneli |
-| Windows | bez przycinania okna. Dotąd region obejmował wszystkie panele, więc obciąłby liczby, kartę i znaczniki albo oddał im mysz. Teraz całe okno przepuszcza mysz, a dostaje ją tylko, gdy kursor jest nad minimapą (PW:671, 699) | kompiluje się (PW osobno, cel `x86_64-pc-windows-msvc`); działanie NIESPRAWDZONE |
+| Windows | bez przycinania okna. Dotąd region obejmował wszystkie panele, więc obciąłby liczby, kartę i znaczniki albo oddał im mysz. Teraz całe okno przepuszcza mysz, a dostaje ją tylko, gdy kursor jest nad minimapą (PW:671, 699) | PW osobno przechodzi `cargo check` dla celu `x86_64-pc-windows-msvc`; całość sprawdzi CI `tauri-windows-check.yml`; działanie na Windows NIESPRAWDZONE |
 | Wayland | bez paneli, jak w węźle A | bez zmian |
+
+## f. Dwa sposoby ruchu liczb
+
+| | a) położenia z Rust w każdej klatce | b) liczba raz, strona rusza nią sama (wybrane) |
+|---|---|---|
+| kamera stoi, 20 liczb | wiadomość co klatkę, mediana 0,3 ms na stronie | 0 wiadomości, mediana 0,1 ms |
+| kamera w ruchu | wiadomość co klatkę | jedna wiadomość na klatkę (sama kamera, ok. 270 B), koszt jak w a) |
+| opóźnienie | każdy ruch, także unoszenie, spóźniony o drogę do strony | spóźniony tylko ruch kamery; unoszenie i znikanie liczy strona w każdej swojej klatce |
+
+Koszt po stronie Rust: `wyniki/koszt-rust.txt`; po stronie strony: `wyniki/chromium.txt`; opóźnienie: `wyniki/opoznienie.txt` (`proba/opoznienie.sh`, tylko Xvfb i llvmpipe, nie pulpit gracza).

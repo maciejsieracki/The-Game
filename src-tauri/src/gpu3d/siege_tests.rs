@@ -3441,9 +3441,7 @@ fn every_blow_has_its_number_for_two_seconds() {
         let mut alive: Vec<(Value, f64)> = Vec::new();
         let (mut blows, mut walls, mut fallen, mut most) = (0, 0, 0, 0);
         for i in 0.. {
-            if i % 50 == 20 {
-                w.battle_key("p");
-            } else if i % 50 == 45 {
+            if matches!(i % 50, 20 | 45) {
                 w.battle_key("p");
             }
             w.frame(50.0);
