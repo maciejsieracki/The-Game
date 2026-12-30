@@ -8,6 +8,8 @@
 // frontend-v2 job. Modes "three" (needs three.js 0.169.0) and "browser" (needs Playwright and Chromium) run only with
 // CIV_TESTDATA_EXTERNAL=1, which the CI step after the Playwright install sets; elsewhere they are reported as skipped.
 // Mode "excluded" is a generator whose input comes from a cargo test; it is not run here, and its registry entry gives why.
+// An excluded entry may carry "partial": a generator input that needs no cargo (given in the entry), and the keys of the
+// output that such a run must reproduce. Those keys are compared with the committed JSON in node.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -89,6 +91,16 @@ function generate(entry, tmp) {
   throw new Error(`${entry.gen}: mode "${entry.mode}" is not run by this test`);
 }
 
+/** Runs an excluded generator with the input of its entry `partial`, given as a file, and returns the parsed output. */
+function generatePartial(entry, tmp) {
+  const input = path.join(tmp, 'partial-input.json');
+  writeFileSync(input, entry.partial.input);
+  const stdout = execFileSync(process.execPath, [path.join(DIR, entry.gen), input], {
+    maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'], cwd: path.join(REPO_ROOT, 'src-tauri'), env: cleanEnv(),
+  });
+  return JSON.parse(stdout.toString('utf8'));
+}
+
 // ---- registry: every file of the directory is accounted for ----
 
 test('registry: every generator of the directory is listed, every listed generator exists, and every mode is known', () => {
@@ -96,7 +108,16 @@ test('registry: every generator of the directory is listed, every listed generat
   const gens = files.filter((f) => /^gen-.*\.cjs$/.test(f)).sort();
   const listed = registry.generators.map((g) => g.gen);
   for (const gen of gens) {
-    assert.ok(listed.includes(gen), `${gen}: generator not in tools/testdata-gen.registry.json; add its entry with out, mode, reads and command`);
+    assert.ok(listed.includes(gen), [
+      `${gen}: not listed in src-tauri/frontend-v2/tools/testdata-gen.registry.json.`,
+      'Add an object to its "generators" list (the author of this generator, not the test, makes the entry):',
+      `{"gen": "${gen}", "out": "<name>.json" (the JSON it writes, committed next to it), "mode": "node",`,
+      '"reads": ["<each input: repo file, git show of a pin, or argument>"], "command": "cd src-tauri && node src/gpu3d/testdata/' +
+        `${gen} > src/gpu3d/testdata/<name>.json"}.`,
+      'Modes: "node" runs in every node test run; "three" and "browser" run only with CIV_TESTDATA_EXTERNAL=1 (CI);',
+      '"excluded" needs "reason" and "writer" (the CIV_..._WRITE variable of its cargo test). A generator that copies',
+      'web code needs "webPin" with a row of .github/scripts/web-pins.tsv. Example: the entry of gen-map3d-input.cjs.',
+    ].join(' '));
   }
   assert.equal(new Set(listed).size, listed.length, 'a generator is listed twice in the registry');
   for (const entry of registry.generators) {
@@ -106,8 +127,13 @@ test('registry: every generator of the directory is listed, every listed generat
     assert.ok(typeof entry.command === 'string' && entry.command.length > 0, `${entry.gen}: command must be given`);
     if (entry.mode === 'excluded') {
       assert.ok(entry.reason && entry.reason.length > 0, `${entry.gen}: an excluded generator needs a reason`);
-      const writer = /CIV_BATTLE_PANELS_WRITE/;
-      assert.ok(writer.test(readFileSync(path.join(REPO_ROOT, 'src-tauri/src/gpu3d/siege_tests.rs'), 'utf8')), `${entry.gen}: the writer of its input is gone`);
+      const variable = /CIV_[A-Z_]+_WRITE/.exec(entry.writer ?? '')?.[0];
+      assert.ok(variable, `${entry.gen}: an excluded generator needs "writer" with the variable that makes its cargo test write the input (CIV_..._WRITE)`);
+      assert.ok(readFileSync(path.join(REPO_ROOT, 'src-tauri/src/gpu3d/siege_tests.rs'), 'utf8').includes(variable), `${entry.gen}: the writer ${variable} is gone from src-tauri/src/gpu3d/siege_tests.rs`);
+    }
+    if (entry.partial) {
+      assert.equal(entry.mode, 'excluded', `${entry.gen}: "partial" is only for an excluded generator`);
+      assert.ok(Array.isArray(entry.partial.keys) && entry.partial.keys.length > 0 && typeof entry.partial.input === 'string', `${entry.gen}: partial needs input and keys`);
     }
   }
 });
@@ -164,6 +190,23 @@ for (const entry of registry.generators) {
       const want = readFileSync(path.join(DIR, entry.out));
       const got = generate(entry, tmp);
       assert.ok(want.equals(got), mismatchMessage(entry, want, got));
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+}
+
+// The keys of an excluded generator's output that need no cargo input (its entry `partial`), byte for byte as JSON values.
+for (const entry of registry.generators.filter((g) => g.partial)) {
+  test(`${entry.gen} -> ${entry.out}: without its cargo input, the keys ${entry.partial.keys.join(', ')} are the committed ones`, { timeout: 240000 }, () => {
+    const tmp = mkdtempSync(path.join(os.tmpdir(), 'testdata-gen-'));
+    try {
+      const got = generatePartial(entry, tmp);
+      const want = JSON.parse(readFileSync(path.join(DIR, entry.out), 'utf8'));
+      for (const key of entry.partial.keys) {
+        assert.ok(key in want, `${entry.out}: has no key "${key}" to compare`);
+        assert.deepEqual(got[key], want[key], `${entry.out}: key "${key}" is not the output of ${entry.gen} on its partial input. Reproduce with: ${entry.command}`);
+      }
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }

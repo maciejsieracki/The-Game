@@ -31,6 +31,21 @@
       "command": "cd src-tauri && node src/gpu3d/testdata/gen-battle-city-keys.cjs > src/gpu3d/testdata/battle-city-keys.json"
     },
     {
+      "gen": "gen-battle-minimap.cjs",
+      "out": "battle-minimap.json",
+      "mode": "excluded",
+      "webPin": "repin-r4-07d2fbd7",
+      "reason": "The storms part comes from a file written by the Rust test the_minimap_shows_what_the_web_draws (CIV_BATTLE_MINIMAP_WRITE=<file>, cargo test --features gpu3d). Without that file node cannot make it; the Rust test compares the engine's storms with the committed JSON on every run. The keys window, map and gestures need no cargo input: the web panel is cut from the pin and played in jsdom, so the test named in partial compares them in node.",
+      "writer": "CIV_BATTLE_MINIMAP_WRITE in src-tauri/src/gpu3d/siege_tests.rs",
+      "partial": { "input": "{\"storms\":[]}", "keys": ["window", "map", "gestures"] },
+      "reads": [
+        "argument: storms JSON written by cargo test (CIV_BATTLE_MINIMAP_WRITE); only the keys of partial are checked without it",
+        "git show 07d2fbd72 gra/src/battle: battleScene.ts, battleHudTheme.ts, battleMinimap.ts (pin, cut out of the files)",
+        "esbuild, jsdom (frontend-v2 node_modules)"
+      ],
+      "command": "CIV_BATTLE_MINIMAP_WRITE=STORMS.json cargo test --features gpu3d --lib the_minimap_shows_what_the_web_draws; cd src-tauri && node src/gpu3d/testdata/gen-battle-minimap.cjs STORMS.json > src/gpu3d/testdata/battle-minimap.json"
+    },
+    {
       "gen": "gen-battle-mouse.cjs",
       "out": "battle-mouse.json",
       "mode": "node",
