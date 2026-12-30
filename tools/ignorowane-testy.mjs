@@ -7,14 +7,22 @@
 //   - every #[ignore] in src-tauri/src and rust-port/renderer (*.rs) must give a
 //     reason, #[ignore = "..."], and must have an entry in the list
 //     tools/ignorowane-testy-lista.json;
+//   - the attribute is found also when it shares a line with other attributes
+//     (`#[test] #[ignore = "x"]`); a conditional `#[cfg_attr(..., ignore)]` is red,
+//     because its reason cannot be checked;
 //   - every list entry must still match an #[ignore] in the source (a removed
-//     test or a removed attribute turns the guard red);
+//     test or a removed attribute turns the guard red), and its `linia` must be
+//     the line of that #[ignore] (a moved attribute turns the guard red);
 //   - the list itself must be valid (ids unique, fields present, known crate
 //     and feature values).
 //
 // Runner (--uruchom), needs cargo and a GPU adapter (Mesa lavapipe in CI):
-//   - each listed test runs alone: `cargo test --exact <full name> -- --ignored`,
-//     one process per test, with a time limit per test;
+//   - each group of entries (crate, feature, target, profile) is built once with
+//     `cargo test --no-run --message-format=json`; the test binary is taken from
+//     that JSON;
+//   - each listed test then runs alone: the binary itself with
+//     `--ignored --exact <full name>`, one process per test, with a time limit per
+//     test. Cargo is not in the timed step, so the times are test times only;
 //   - all tests run even when one of them fails;
 //   - a test is green only when its own output shows `running 1 test` and
 //     `test result: ok. 1 passed; 0 failed`, and no SKIPPED line is printed
@@ -22,15 +30,18 @@
 //     prints `running 0 tests`; both are red);
 //   - the runner sets REQUIRE_GPU=1, so the helpers that check that variable
 //     fail instead of skipping;
-//   - the measurement lines of every test go to stdout and, when set, to
-//     $GITHUB_STEP_SUMMARY, without thresholds (thresholds are a separate decision).
+//   - each test writes its own section (table row and measurement lines, no
+//     thresholds) to stdout and, when set, to $GITHUB_STEP_SUMMARY as soon as it
+//     ends, and a "running now" line before it starts, so a run cut off by a time
+//     limit still names the test that was running.
 //
 // Usage:
 //   node tools/ignorowane-testy.mjs [--straznik] [--root <repo dir>]
 //   node tools/ignorowane-testy.mjs --uruchom [--root <repo dir>] [--tylko <id>]
 // Exit: --straznik 0 = ok, 1 = violation, 2 = configuration or IO error;
 //       --uruchom  0 = every listed test green, 1 = at least one test red
-//                  (its name is printed), 2 = configuration error.
+//                  (its name is printed), 2 = configuration error (including an
+//                  unknown or missing --tylko id: an empty run is never green).
 //
 // No external dependencies.
 
@@ -52,37 +63,78 @@ export const LIMIT_BUDOWY_SEKUND = 3600;
 // Measurement lines kept per test in the Step Summary; the rest is counted in a marker.
 export const LIMIT_LINII_POMIARU = 80;
 
-// `#[ignore]` or `#[ignore = "reason"]` as the only text of a (trimmed) line.
-const LINIA_IGNORE = /^#\[ignore(?:\s*=\s*"((?:[^"\\]|\\.)*)")?\]$/;
 const LINIA_FN = /\bfn\s+([A-Za-z_]\w*)\s*[(<]/;
 
+// Splits the attributes at the start of one trimmed line: `#[a] #[b = "x"] rest`
+// gives atrybuty ['a', 'b = "x"'] and reszta 'rest'. A line that does not start
+// with an attribute gives atrybuty [] and reszta = the whole line. An attribute
+// that does not close on this line is left in reszta (treated as code).
+export function czytajAtrybuty(t) {
+  const atrybuty = [];
+  let pos = 0;
+  while (t.startsWith('#[', pos)) {
+    let glebia = 0;
+    let wStringu = false;
+    let koniec = -1;
+    for (let j = pos + 1; j < t.length; j++) {
+      const c = t[j];
+      if (c === '"' && t[j - 1] !== '\\') wStringu = !wStringu;
+      else if (!wStringu && c === '[') glebia++;
+      else if (!wStringu && c === ']') {
+        glebia--;
+        if (glebia === 0) {
+          koniec = j;
+          break;
+        }
+      }
+    }
+    if (koniec === -1) break;
+    atrybuty.push(t.slice(pos + 2, koniec).trim());
+    pos = koniec + 1;
+    while (t[pos] === ' ') pos++;
+  }
+  return { atrybuty, reszta: t.slice(pos).trim() };
+}
+
+// The ignore attribute named by one attribute text, or null.
+// forma 'ignore': `ignore` or `ignore = "reason"` (powod is the reason or null).
+// forma 'cfg_attr': `cfg_attr(..., ignore)`; its reason cannot be checked, so the
+// guard refuses it.
+function klasyfikujAtrybut(tekst) {
+  const m = /^ignore(?:\s*=\s*"((?:[^"\\]|\\.)*)")?$/.exec(tekst);
+  if (m) return { powod: m[1] ?? null, forma: 'ignore' };
+  if (/^cfg_attr\s*\(/.test(tekst) && /\bignore\b/.test(tekst)) return { powod: null, forma: 'cfg_attr' };
+  return null;
+}
+
 // Finds every #[ignore] in one Rust source text. Returns
-// [{ plik, linia, nazwa, powod }]; nazwa is null when no fn follows the attribute,
-// powod is null for a bare #[ignore].
+// [{ plik, linia, nazwa, powod, forma }]; nazwa is null when no fn follows the
+// attribute, powod is null for a bare #[ignore].
 export function znajdzIgnorowane(tekst, plik) {
   const linie = tekst.split('\n');
   const wyniki = [];
   let oczekuje = null;
+  const zamknij = (nazwa) => {
+    wyniki.push({ plik, linia: oczekuje.linia, nazwa, powod: oczekuje.powod, forma: oczekuje.forma });
+    oczekuje = null;
+  };
   for (let i = 0; i < linie.length; i++) {
     const t = linie[i].trim();
-    if (oczekuje !== null) {
-      // Blank lines, comments and other attributes may sit between the
-      // attribute and the fn line.
-      if (t === '' || t.startsWith('//') || (t.startsWith('#[') && !LINIA_IGNORE.test(t))) {
-        continue;
-      }
-      const fn = LINIA_FN.exec(t);
-      wyniki.push({ plik, linia: oczekuje.linia, nazwa: fn ? fn[1] : null, powod: oczekuje.powod });
-      oczekuje = null;
-    }
-    const ign = LINIA_IGNORE.exec(t);
+    if (t === '' || t.startsWith('//')) continue;
+    const { atrybuty, reszta } = czytajAtrybuty(t);
+    const ign = atrybuty.map(klasyfikujAtrybut).find((x) => x !== null);
     if (ign) {
-      oczekuje = { linia: i + 1, powod: ign[1] ?? null };
+      if (oczekuje !== null) zamknij(null);
+      oczekuje = { linia: i + 1, powod: ign.powod, forma: ign.forma };
+    }
+    // Attribute-only lines (#[ignore], #[test], #[allow(...)]) wait for the fn line.
+    if (atrybuty.length > 0 && reszta === '') continue;
+    if (oczekuje !== null) {
+      const fn = LINIA_FN.exec(reszta);
+      zamknij(fn ? fn[1] : null);
     }
   }
-  if (oczekuje !== null) {
-    wyniki.push({ plik, linia: oczekuje.linia, nazwa: null, powod: oczekuje.powod });
-  }
+  if (oczekuje !== null) zamknij(null);
   return wyniki;
 }
 
@@ -101,6 +153,7 @@ export function sprawdzListe(lista) {
     for (const pole of ['plik', 'funkcja', 'pelnaNazwa', 'powod', 'dzial']) {
       if (typeof e?.[pole] !== 'string' || e[pole].trim() === '') problemy.push(`${gdzie}: brak pola ${pole}`);
     }
+    if (!Number.isInteger(e?.linia) || e.linia < 1) problemy.push(`${gdzie}: linia musi byc dodatnia liczba calkowita`);
     if (!DOZWOLONE_CRATE.has(e?.crate)) problemy.push(`${gdzie}: crate spoza ${[...DOZWOLONE_CRATE].join(', ')}`);
     if (!DOZWOLONE_FEATURE.has(e?.feature ?? '')) problemy.push(`${gdzie}: feature spoza dozwolonych`);
     if (!DOZWOLONE_PROFIL.has(e?.profil)) problemy.push(`${gdzie}: profil dev albo release`);
@@ -124,23 +177,28 @@ export function porownaj(znalezione, lista) {
     if (wLiscie.has(klucz)) problemy.push(`duplikat wpisu na liscie: ${klucz}`);
     wLiscie.set(klucz, e);
   }
-  const wKodzie = new Set();
+  const wKodzie = new Map();
   for (const z of znalezione) {
     const gdzie = `${z.plik}:${z.linia}`;
     if (z.nazwa === null) {
       problemy.push(`${gdzie}: #[ignore] nie stoi przed funkcja`);
       continue;
     }
-    if (z.powod === null || z.powod.trim() === '') {
+    if (z.forma === 'cfg_attr') {
+      problemy.push(`${gdzie}: ${z.nazwa}: #[cfg_attr(..., ignore)] nie jest obslugiwany, uzyj #[ignore = "..."]`);
+    } else if (z.powod === null || z.powod.trim() === '') {
       problemy.push(`${gdzie}: ${z.nazwa}: brak powodu w #[ignore = "..."]`);
     }
     const klucz = `${z.plik}::${z.nazwa}`;
-    wKodzie.add(klucz);
+    wKodzie.set(klucz, z);
     if (!wLiscie.has(klucz)) problemy.push(`${gdzie}: ${z.nazwa}: #[ignore] spoza listy ${LISTA_PLIK}`);
   }
   for (const [klucz, e] of wLiscie) {
-    if (!wKodzie.has(klucz)) {
+    const z = wKodzie.get(klucz);
+    if (!z) {
       problemy.push(`${e.id}: ${klucz}: wpis z listy bez #[ignore] w kodzie (test usuniety albo atrybut zdjety)`);
+    } else if (e.linia !== z.linia) {
+      problemy.push(`${e.id}: ${klucz}: linia na liscie ${e.linia}, w kodzie ${z.linia} (zaktualizuj pole linia)`);
     }
   }
   return problemy;
@@ -167,107 +225,193 @@ export function ocenWynik({ kod, stdout = '', stderr = '', limitSekund, przekroc
   return { wynik: 'OK', powod: '' };
 }
 
-// Runs every entry through `deps.uruchomTest` and records each result. A failure
-// or an exception in one test never stops the others. `deps.zbuduj(grupa)` builds
-// the test binaries of one group (crate, feature, cel, profil) once before its tests.
+// Picks the one test binary from the output of `cargo test --no-run
+// --message-format=json`. Zero or several test binaries is a build failure of the group.
+export function wybierzBinarke(tekst) {
+  const binarki = [];
+  for (const linia of String(tekst ?? '').split('\n')) {
+    const t = linia.trim();
+    if (!t.startsWith('{')) continue;
+    let obj;
+    try {
+      obj = JSON.parse(t);
+    } catch {
+      continue;
+    }
+    if (obj.reason === 'compiler-artifact' && obj.profile?.test === true && typeof obj.executable === 'string') {
+      binarki.push(obj.executable);
+    }
+  }
+  if (binarki.length !== 1) {
+    return { blad: `nie znaleziono dokladnie jednej binarki testu (znaleziono ${binarki.length})` };
+  }
+  return { binarka: binarki[0] };
+}
+
+// Runs every entry and records each result. A failure or an exception in one test
+// never stops the others. `deps.zbuduj(e)` builds the test binary of the group of
+// `e` once, before its first test; `deps.uruchomTest(e, binarka)` runs one test.
+// Optional hooks: `deps.przed(e)` before a test starts, `deps.naWynik(w)` after its
+// result is recorded (the runner writes the Step Summary section there).
 export function uruchomWszystkie(lista, deps) {
   const wyniki = [];
   const zbudowane = new Map();
   for (const e of lista) {
+    deps.przed?.(e);
     const grupa = grupaBudowy(e);
-    if (!zbudowane.has(grupa)) {
-      let budowa;
-      try {
-        budowa = deps.zbuduj(e);
-      } catch (err) {
-        budowa = { kod: 1, stdout: '', stderr: String(err?.message ?? err) };
-      }
-      zbudowane.set(grupa, budowa.kod === 0 ? null : `kompilacja nie przeszla (kod ${budowa.kod}): ${ogon(budowa.stderr)}`);
-    }
-    const blad = zbudowane.get(grupa);
+    if (!zbudowane.has(grupa)) zbudowane.set(grupa, zbudujGrupe(e, deps));
+    const { blad, binarka } = zbudowane.get(grupa);
+    let w;
     if (blad !== null) {
-      wyniki.push({ e, wynik: 'FAIL', powod: blad, stdout: '', stderr: '', real: null, user: null });
-      continue;
+      w = { e, wynik: 'FAIL', powod: blad, stdout: '', stderr: '', real: null, user: null };
+    } else {
+      let surowy;
+      try {
+        surowy = deps.uruchomTest(e, binarka);
+      } catch (err) {
+        surowy = { kod: 1, stdout: '', stderr: String(err?.message ?? err), real: null, user: null };
+      }
+      const ocena = ocenWynik({ ...surowy, limitSekund: e.limitSekund });
+      w = {
+        e,
+        ...ocena,
+        stdout: surowy.stdout ?? '',
+        stderr: surowy.stderr ?? '',
+        real: surowy.real ?? null,
+        user: surowy.user ?? null,
+      };
     }
-    let surowy;
-    try {
-      surowy = deps.uruchomTest(e);
-    } catch (err) {
-      surowy = { kod: 1, stdout: '', stderr: String(err?.message ?? err), real: null, user: null };
-    }
-    const ocena = ocenWynik({ ...surowy, limitSekund: e.limitSekund });
-    wyniki.push({
-      e,
-      ...ocena,
-      stdout: surowy.stdout ?? '',
-      stderr: surowy.stderr ?? '',
-      real: surowy.real ?? null,
-      user: surowy.user ?? null,
-    });
+    wyniki.push(w);
+    deps.naWynik?.(w);
   }
   return wyniki;
+}
+
+// Builds one group. Returns { blad, binarka }: blad is null when the group has a test binary.
+function zbudujGrupe(e, deps) {
+  let budowa;
+  try {
+    budowa = deps.zbuduj(e);
+  } catch (err) {
+    budowa = { kod: 1, stdout: '', stderr: String(err?.message ?? err) };
+  }
+  if (budowa.kod !== 0) {
+    return { blad: `kompilacja nie przeszla (kod ${budowa.kod}): ${ogon(budowa.stderr)}`, binarka: null };
+  }
+  const znaleziona = wybierzBinarke(budowa.stdout);
+  if (znaleziona.blad) return { blad: znaleziona.blad, binarka: null };
+  return { blad: null, binarka: znaleziona.binarka };
 }
 
 export function grupaBudowy(e) {
   return [e.crate, e.feature || '-', e.cel, e.profil].join('|');
 }
 
-// The cargo arguments that select the test binary of an entry.
+// The cargo arguments that build the test binary of an entry (tryb 'build') or
+// select it for a check (tryb 'run'; the runner itself runs the binary, not cargo).
 export function argumentyCargo(e, { tryb }) {
   const args = ['cargo', 'test', '--locked'];
   if (e.profil === 'release') args.push('--release');
   if (e.feature) args.push('--features', e.feature);
   args.push(...(e.cel === 'lib' ? ['--lib'] : ['--test', e.cel.slice('test:'.length)]));
-  if (tryb === 'build') args.push('--no-run');
+  if (tryb === 'build') args.push('--no-run', '--message-format=json');
   return args;
 }
 
-export function argumentyTestu(e) {
-  return [...argumentyCargo(e, { tryb: 'run' }), '--', '--ignored', '--exact', e.pelnaNazwa, '--nocapture', '--test-threads=1'];
+// The arguments of the test binary: one test by its full name, with its own output.
+export function argumentyBinarki(e, binarka) {
+  return [binarka, '--ignored', '--exact', e.pelnaNazwa, '--nocapture', '--test-threads=1'];
 }
 
-// Markdown for the Step Summary: one table row per test, the failing names, and the
-// measurement lines of every test without thresholds.
-export function formatujPodsumowanie(wyniki) {
+// `--tylko <id>` narrows the run to one listed test. A missing or unknown id is an
+// error: an empty run must never look green.
+export function wybierzTesty(lista, args) {
+  const i = args.indexOf('--tylko');
+  if (i === -1) return { wybrane: lista };
+  const id = args[i + 1];
+  if (id === undefined || id.startsWith('--')) {
+    return { blad: 'ignorowane-testy: --tylko wymaga id testu z listy (np. --tylko T01)' };
+  }
+  const wybrane = lista.filter((e) => e.id === id);
+  if (wybrane.length === 0) {
+    return { blad: `ignorowane-testy: --tylko ${id}: nie ma takiego id na liscie (dostepne: ${lista.map((e) => e.id).join(', ')})` };
+  }
+  return { wybrane };
+}
+
+// Header of the Step Summary (or of the run log).
+export function naglowekPodsumowania() {
+  return [
+    '## Testy #[ignore] gpu3d i renderera (reczny przebieg)',
+    '',
+    'Kazdy test uruchamiany osobno. Sekcja testu jest dopisywana, gdy test sie skonczy, wiec przerwany przebieg pokazuje, co bylo zrobione i co bylo w toku. Czas real i user w sekundach; kompilacja jest przed startem zegara. Pomiary bez progow.',
+    '',
+  ].join('\n') + '\n';
+}
+
+// Line written before a test starts: if the run is cut off, it names the test that was running.
+export function startTestu(e) {
+  return `W toku: ${e.id} \`${e.pelnaNazwa}\` (limit ${e.limitSekund} s)\n\n`;
+}
+
+// The measurement text of one output line, or null for a cargo/libtest status line.
+// With --nocapture libtest prints `test <name> ... ` before the test's own println!,
+// so a measurement can share a line with that prefix: only the prefix is dropped.
+export function liniePomiaru(linia) {
+  let t = linia.trim();
+  const przedrostek = /^test \S+ \.\.\. (.*)$/.exec(t);
+  if (przedrostek) t = przedrostek[1].trim();
+  if (t === '' || /^(ok|FAILED|ignored)$/.test(t)) return null;
+  if (/^(running |test result|Finished|Running |Compiling |Blocking |TIME real )/.test(t)) return null;
+  return t;
+}
+
+// Section of one finished test: result row, then its measurement lines (no thresholds).
+export function sekcjaTestu(w) {
+  const linie = [];
+  linie.push(`### ${w.e.id} \`${w.e.pelnaNazwa}\`: ${w.wynik}`);
+  linie.push('');
+  linie.push('| wynik | real s | user s | przyczyna |');
+  linie.push('|---|---|---|---|');
+  linie.push(`| ${w.wynik} | ${fmt(w.real)} | ${fmt(w.user)} | ${w.powod || '-'} |`);
+  linie.push('');
+  // Tests print measurements with println! (stdout) or eprintln! (stderr), so both
+  // streams are read.
+  const wszystkie = `${w.stdout}\n${w.stderr}`
+    .split('\n')
+    .map(liniePomiaru)
+    .filter((l) => l !== null);
+  const pomiary = wszystkie.slice(0, LIMIT_LINII_POMIARU);
+  const obciete = wszystkie.length - pomiary.length;
+  if (obciete > 0) pomiary.push(`(obcieto ${obciete} linii pomiaru, limit ${LIMIT_LINII_POMIARU} na test)`);
+  linie.push(`<details><summary>${w.e.id} ${w.e.funkcja}: ${w.wynik}</summary>`);
+  linie.push('');
+  linie.push('```text');
+  linie.push(...(pomiary.length ? pomiary : ['(brak linii pomiaru)']));
+  linie.push('```');
+  linie.push('</details>');
+  return linie.join('\n') + '\n';
+}
+
+// Closing lines: the count of green tests and the names of the red ones.
+export function podsumowanieKoncowe(wyniki) {
   const zielone = wyniki.filter((w) => w.wynik === 'OK').length;
   const linie = [];
-  linie.push('## Testy #[ignore] gpu3d i renderera (reczny przebieg)');
+  linie.push(`Wynik: ${zielone} z ${wyniki.length} zielone.`);
   linie.push('');
-  linie.push(`Wynik: ${zielone} z ${wyniki.length} zielone. Czas real i user w sekundach (user to czas CPU procesu cargo, z testem).`);
-  linie.push('');
-  linie.push('| id | test | wynik | real s | user s | przyczyna |');
-  linie.push('|---|---|---|---|---|---|');
-  for (const w of wyniki) {
-    linie.push(`| ${w.e.id} | \`${w.e.pelnaNazwa}\` | ${w.wynik} | ${fmt(w.real)} | ${fmt(w.user)} | ${w.powod || '-'} |`);
-  }
   const czerwone = wyniki.filter((w) => w.wynik !== 'OK');
-  linie.push('');
   if (czerwone.length === 0) {
     linie.push('Niedzialajacych testow: 0.');
   } else {
     linie.push(`Niedzialajace testy (${czerwone.length}):`);
     for (const w of czerwone) linie.push(`- ${w.e.id} \`${w.e.pelnaNazwa}\`: ${w.wynik}, ${w.powod} (dzial ${w.e.dzial})`);
   }
-  linie.push('');
-  linie.push('### Pomiary (bez progow)');
-  for (const w of wyniki) {
-    // Tests print measurements with println! (stdout) or eprintln! (stderr), so both
-    // streams are read. Cargo and libtest lines are dropped.
-    const wszystkie = `${w.stdout}\n${w.stderr}`
-      .split('\n')
-      .filter((l) => l.trim() !== '' && !/^(running |test |test result|Finished|Running |Compiling |Blocking |TIME real )/.test(l.trim()));
-    const pomiary = wszystkie.slice(0, LIMIT_LINII_POMIARU);
-    const obciete = wszystkie.length - pomiary.length;
-    if (obciete > 0) pomiary.push(`(obcieto ${obciete} linii pomiaru, limit ${LIMIT_LINII_POMIARU} na test)`);
-    linie.push('');
-    linie.push(`<details><summary>${w.e.id} ${w.e.funkcja}: ${w.wynik}</summary>`);
-    linie.push('');
-    linie.push('```text');
-    linie.push(...(pomiary.length ? pomiary : ['(brak linii pomiaru)']));
-    linie.push('```');
-    linie.push('</details>');
-  }
   return linie.join('\n') + '\n';
+}
+
+// The whole Step Summary as one text (header, one section per test, closing lines).
+export function formatujPodsumowanie(wyniki) {
+  return naglowekPodsumowania() + wyniki.map(sekcjaTestu).join('\n') + '\n' + podsumowanieKoncowe(wyniki);
 }
 
 function fmt(x) {
@@ -348,11 +492,12 @@ export function wynikBudowy(r, limitSekund = LIMIT_BUDOWY_SEKUND) {
   return { kod: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
 }
 
-// Real runner: spawns cargo. Only used from main().
-function uruchomPrawdziwie(root, lista, tylko) {
-  const wybrane = tylko ? lista.filter((e) => e.id === tylko) : lista;
+// Real runner: spawns cargo (build) and the test binaries (tests). Only used from main().
+function uruchomPrawdziwie(root, wybrane, { przed, naWynik }) {
   const srodowisko = { ...process.env, REQUIRE_GPU: '1' };
   const deps = {
+    przed,
+    naWynik,
     zbuduj(e) {
       const [cmd, ...args] = argumentyCargo(e, { tryb: 'build' });
       const r = spawnSync(cmd, args, {
@@ -364,14 +509,13 @@ function uruchomPrawdziwie(root, lista, tylko) {
       });
       return wynikBudowy(r);
     },
-    uruchomTest(e) {
-      const cargo = argumentyTestu(e);
-      // $1 = time limit in seconds, the rest is the cargo command. `time` writes
-      // the TIME line to stderr; timeout exits 124 when it kills the command.
+    uruchomTest(e, binarka) {
+      // $1 = time limit in seconds, the rest is the test binary and its arguments.
+      // `time` writes the TIME line to stderr; timeout exits 124 when it kills the command.
       const skrypt = 'TIMEFORMAT="TIME real %R user %U sys %S"; limit="$1"; shift; time timeout --kill-after=30 "$limit" "$@"';
       const r = spawnSync(
         'bash',
-        ['-c', skrypt, 'bash', String(e.limitSekund), ...cargo],
+        ['-c', skrypt, 'bash', String(e.limitSekund), ...argumentyBinarki(e, binarka)],
         {
           cwd: path.join(root, e.crate),
           env: srodowisko,
@@ -410,11 +554,22 @@ export function main(argv, { root = path.resolve(path.dirname(fileURLToPath(impo
       for (const p of bledy) process.stderr.write(`ignorowane-testy: ${p}\n`);
       return 2;
     }
-    const tylko = indeks('--tylko') !== -1 ? args[indeks('--tylko') + 1] : null;
-    const wyniki = uruchomPrawdziwie(root, lista, tylko);
-    const md = formatujPodsumowanie(wyniki);
-    process.stdout.write(md);
-    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
+    const wybor = wybierzTesty(lista, args);
+    if (wybor.blad) {
+      process.stderr.write(`${wybor.blad}\n`);
+      return 2;
+    }
+    const podsumowanie = process.env.GITHUB_STEP_SUMMARY;
+    const emit = (tekst) => {
+      process.stdout.write(tekst);
+      if (podsumowanie) appendFileSync(podsumowanie, tekst);
+    };
+    emit(naglowekPodsumowania());
+    const wyniki = uruchomPrawdziwie(root, wybor.wybrane, {
+      przed: (e) => emit(startTestu(e)),
+      naWynik: (w) => emit(sekcjaTestu(w)),
+    });
+    emit(podsumowanieKoncowe(wyniki));
     const czerwone = wyniki.filter((w) => w.wynik !== 'OK');
     for (const w of czerwone) process.stderr.write(`ignorowane-testy: CZERWONY ${w.e.id} ${w.e.pelnaNazwa}: ${w.wynik}, ${w.powod}\n`);
     return czerwone.length > 0 ? 1 : 0;

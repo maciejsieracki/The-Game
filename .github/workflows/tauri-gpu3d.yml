@@ -270,8 +270,9 @@ jobs:
   # #[ignore] test of the gpu3d feature and of the renderer runs alone, with a
   # time limit, and all of them run even after a red one. A test is green only
   # with its own "running 1 test" and "ok. 1 passed" lines and without SKIPPED.
-  # The measurements go to the Step Summary without thresholds. The job does
-  # not run on push or pull_request, so it blocks no push.
+  # Each test adds its own section to the Step Summary (row, measurements, no
+  # thresholds) as soon as it ends, and a "running now" line before it starts.
+  # The job does not run on push or pull_request, so it blocks no push.
   ignorowane:
     name: Ignored gpu3d and renderer tests, one by one (manual)
     if: github.event_name == 'workflow_dispatch' && inputs.testy_ignorowane
@@ -283,9 +284,9 @@ jobs:
     # pick_terrain_accel release; renderer view_frame_objects dev; renderer
     # view_frame_objects dev with feature gpu), plus the apt install, the Rust
     # install and the checkout, which have no cap. That is 450 min or more, so 360
-    # does not guarantee the worst case. The Step Summary is written only when the
-    # step ends (main() in tools/ignorowane-testy.mjs), so a run cut off by this
-    # limit loses it.
+    # does not guarantee the worst case. The Step Summary gets each test's section
+    # when that test ends (tools/ignorowane-testy.mjs), so a run cut off by this
+    # limit keeps every finished test and names the one that was running.
     timeout-minutes: 360
     env:
       CARGO_TERM_COLOR: always
