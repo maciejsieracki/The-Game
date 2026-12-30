@@ -20,7 +20,7 @@ const RADIUS: i32 = 7;
 /// `(name, civilization, difficulty, seed)` of the new games.
 const GAMES: [(&str, &str, &str, u32); 3] = [
     ("normal-rzymianie", "rzymianie", "Normalny", 11),
-    ("easy-grecy", "grecy", "Łatwy", 7),
+    ("easy-grecy", "grecy", "Łatwy", 7), // i18n-allow: difficulty label of the start params
     ("hard-egipt", "egipt", "Trudny", 3),
 ];
 
@@ -277,7 +277,7 @@ fn advance_turn_adds_the_web_science_to_the_human_pool_and_the_ai_pools() {
         assert_eq!(human_pool(&game), human, "{name}: human pool");
 
         let level = match difficulty {
-            "Łatwy" => 1,
+            "Łatwy" => 1, // i18n-allow: difficulty label of the start params
             "Trudny" => 3,
             _ => 2,
         };
