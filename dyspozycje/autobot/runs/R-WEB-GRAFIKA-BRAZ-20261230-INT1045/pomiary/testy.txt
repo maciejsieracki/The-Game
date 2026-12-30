@@ -1,0 +1,79 @@
+Scalony commit kodu: d50333d0f31af70a3bef8b2ac01102cc335e47b9
+Rodzice: head = ba36284c6 (G5+G7+F1044), g6 = e12b82505
+
+== tsc --noEmit -p gra (scalony): exit 0
+== tsc --noUnusedLocals --noUnusedParameters, liczba diagnostyk: merged 538, head 538, g6 543, base(F1044) 538, g5 543, g7 543; nowych w scalonym: 0
+
+== testy gra/tools, scalony
+braz-g5-modele-test exit=0 pass=74 fail=0 | braz-g5-modele-test: 74 pass, 0 fail
+braz-rydwan-reach-test exit=0 pass=14 fail=0 | 14 PASS, 0 FAIL
+memory-datauri-duplicates-test exit=2 pass=0 fail=0 | usage: --dist <dir> [--json out] [--snapdir dir] [--no-snap]
+memory-datauri-menu-pixel-test exit=2 pass=0 fail=0 | podaj --a <dist> --b <dist>
+memory-growth-improvement-cpu-release-test exit=2 pass=0 fail=0 | podaj --dist <katalog z index.html>
+memory-growth-merge-index-test exit=0 pass=24 fail=0 | WYNIK: 24 OK, 0 FAIL
+memory-growth-visual-parity-test exit=2 pass=0 fail=0 | podaj --a <dist> --b <dist>
+memory-static-ascii-bundle-test exit=2 pass=0 fail=0 | podaj --a <dist> --b <dist> --gra <kopia gra z node_modules>
+memory-static-geometry-pool-test exit=2 pass=0 fail=0 | podaj --gra <kopia gra z node_modules>
+memory-static-material-pool-pixel-test exit=0 pass=7 fail=0 | WYNIK: 7 OK / 0 FAIL
+memory-static-model-pool-pixel-test exit=0 pass=6 fail=0 | WYNIK: 6 OK / 0 FAIL
+memory-unit-static-merge-test exit=0 pass=9 fail=0 | memory-unit-static-merge-test: 9 pass, 0 fail
+small-part-lod-test exit=0 pass=24 fail=0 | small-part-lod-test: 24 pass, 0 fail
+unit-info-card-contract-test exit=0 pass=23 fail=0 | unit-info-card-contract-test: 23 pass, 0 fail
+entity-card-contract-test exit=0 pass=75 fail=0 | THREE.WebGLRenderer: Error creating WebGL context.
+
+== testy, rodzice
+== head
+braz-g5-modele-test exit=0 pass=74 fail=0 | braz-g5-modele-test: 74 pass, 0 fail
+braz-rydwan-reach-test exit=0 pass=14 fail=0 | 14 PASS, 0 FAIL
+memory-datauri-duplicates-test exit=2 pass=0 fail=0 | usage: --dist <dir> [--json out] [--snapdir dir] [--no-snap]
+memory-datauri-menu-pixel-test exit=2 pass=0 fail=0 | podaj --a <dist> --b <dist>
+memory-growth-improvement-cpu-release-test exit=2 pass=0 fail=0 | podaj --dist <katalog z index.html>
+memory-growth-merge-index-test exit=0 pass=24 fail=0 | WYNIK: 24 OK, 0 FAIL
+memory-growth-visual-parity-test exit=2 pass=0 fail=0 | podaj --a <dist> --b <dist>
+memory-static-ascii-bundle-test exit=2 pass=0 fail=0 | podaj --a <dist> --b <dist> --gra <kopia gra z node_modules>
+memory-static-geometry-pool-test exit=2 pass=0 fail=0 | podaj --gra <kopia gra z node_modules>
+memory-static-material-pool-pixel-test exit=0 pass=7 fail=0 | WYNIK: 7 OK / 0 FAIL
+memory-static-model-pool-pixel-test exit=0 pass=6 fail=0 | WYNIK: 6 OK / 0 FAIL
+memory-unit-static-merge-test exit=0 pass=9 fail=0 | memory-unit-static-merge-test: 9 pass, 0 fail
+small-part-lod-test exit=0 pass=24 fail=0 | small-part-lod-test: 24 pass, 0 fail
+unit-info-card-contract-test exit=0 pass=23 fail=0 | unit-info-card-contract-test: 23 pass, 0 fail
+entity-card-contract-test exit=0 pass=75 fail=0 | THREE.WebGLRenderer: Error creating WebGL context.
+== g6
+braz-g5-modele-test.cjs BRAK
+braz-rydwan-reach-test.cjs BRAK
+memory-datauri-duplicates-test exit=2 pass=0 fail=0 | usage: --dist <dir> [--json out] [--snapdir dir] [--no-snap]
+memory-datauri-menu-pixel-test exit=2 pass=0 fail=0 | podaj --a <dist> --b <dist>
+memory-growth-improvement-cpu-release-test exit=2 pass=0 fail=0 | podaj --dist <katalog z index.html>
+memory-growth-merge-index-test exit=0 pass=24 fail=0 | WYNIK: 24 OK, 0 FAIL
+memory-growth-visual-parity-test exit=2 pass=0 fail=0 | podaj --a <dist> --b <dist>
+memory-static-ascii-bundle-test exit=2 pass=0 fail=0 | podaj --a <dist> --b <dist> --gra <kopia gra z node_modules>
+memory-static-geometry-pool-test exit=2 pass=0 fail=0 | podaj --gra <kopia gra z node_modules>
+memory-static-material-pool-pixel-test exit=0 pass=7 fail=0 | WYNIK: 7 OK / 0 FAIL
+memory-static-model-pool-pixel-test exit=0 pass=6 fail=0 | WYNIK: 6 OK / 0 FAIL
+memory-unit-static-merge-test exit=0 pass=9 fail=0 | memory-unit-static-merge-test: 9 pass, 0 fail
+small-part-lod-test exit=0 pass=24 fail=0 | small-part-lod-test: 24 pass, 0 fail
+unit-info-card-contract-test exit=0 pass=23 fail=0 | unit-info-card-contract-test: 23 pass, 0 fail
+entity-card-contract-test exit=0 pass=75 fail=0 | THREE.WebGLRenderer: Error creating WebGL context.
+
+== testy wymagajace --dist/--gra (buildy vite poza repo)
+ascii-bundle-merged: OK=25 FAIL=1 | WYNIK: 25 OK / 1 FAIL
+ascii-s1b-g6: OK=16 FAIL=2 | WYNIK: 16 OK / 2 FAIL
+ascii-s1b-head: OK=16 FAIL=2 | WYNIK: 16 OK / 2 FAIL
+cpu-release-g6: OK=20 FAIL=0 | WYNIK: 20 OK, 0 FAIL
+cpu-release-head: OK=20 FAIL=0 | WYNIK: 20 OK, 0 FAIL
+cpu-release-merged: OK=20 FAIL=0 | WYNIK: 20 OK, 0 FAIL
+duplicates-g6: OK=0 FAIL=0 | memory-datauri-duplicates-test: PASS (14 sprawdzeń)
+duplicates-head: OK=0 FAIL=0 | memory-datauri-duplicates-test: PASS (14 sprawdzeń)
+duplicates-merged: OK=0 FAIL=0 | memory-datauri-duplicates-test: PASS (14 sprawdzeń)
+geometry-pool-g6: OK=18 FAIL=0 | WYNIK: 18 OK / 0 FAIL
+geometry-pool-head: OK=18 FAIL=0 | WYNIK: 18 OK / 0 FAIL
+geometry-pool-merged: OK=18 FAIL=0 | WYNIK: 18 OK / 0 FAIL
+menu-pixel-head-vs-merged: OK=3 FAIL=0 | WYNIK: 3 OK, 0 FAIL
+visual-parity-head-vs-merged: OK=4 FAIL=0 | WYNIK: 4 OK, 0 FAIL
+
+Uwagi:
+- exit=2 wyżej = test wymaga parametrów --dist/--a/--b/--gra; uruchomione osobno (sekcja ostatnia).
+- ascii-bundle-merged: --a = scalony build BEZ wtyczki ascii-only-js, --b = scalony build; jedyny FAIL to S1b
+  (skrypty poza bundlem: 6215704 znaków > próg 8192).
+- ascii-s1b-head / ascii-s1b-g6: ten sam --a, --b = build rodzica; liczy się tylko S1b (identyczny FAIL,
+  te same liczby). Drugi FAIL w tych dwóch biegach to S4, oczekiwany, bo --a i --b mają różny kod.
