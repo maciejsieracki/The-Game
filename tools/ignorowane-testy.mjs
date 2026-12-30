@@ -11,8 +11,9 @@
 //     (`#[test] #[ignore = "x"]`); a conditional `#[cfg_attr(..., ignore)]` is red,
 //     because its reason cannot be checked;
 //   - every list entry must still match an #[ignore] in the source (a removed
-//     test or a removed attribute turns the guard red), and its `linia` must be
-//     the line of that #[ignore] (a moved attribute turns the guard red);
+//     test or a removed attribute turns the guard red). A test is recognised by
+//     its file and its fn name only: moving it inside the file (a line added above
+//     it, for example by another team) does not turn the guard red;
 //   - the list itself must be valid (ids unique, fields present, known crate
 //     and feature values).
 //
@@ -153,7 +154,6 @@ export function sprawdzListe(lista) {
     for (const pole of ['plik', 'funkcja', 'pelnaNazwa', 'powod', 'dzial']) {
       if (typeof e?.[pole] !== 'string' || e[pole].trim() === '') problemy.push(`${gdzie}: brak pola ${pole}`);
     }
-    if (!Number.isInteger(e?.linia) || e.linia < 1) problemy.push(`${gdzie}: linia musi byc dodatnia liczba calkowita`);
     if (!DOZWOLONE_CRATE.has(e?.crate)) problemy.push(`${gdzie}: crate spoza ${[...DOZWOLONE_CRATE].join(', ')}`);
     if (!DOZWOLONE_FEATURE.has(e?.feature ?? '')) problemy.push(`${gdzie}: feature spoza dozwolonych`);
     if (!DOZWOLONE_PROFIL.has(e?.profil)) problemy.push(`${gdzie}: profil dev albo release`);
@@ -210,8 +210,6 @@ export function porownaj(znalezione, lista) {
     const z = wKodzie.get(klucz);
     if (!z) {
       problemy.push(`${e.id}: ${klucz}: wpis z listy bez #[ignore] w kodzie (test usuniety albo atrybut zdjety)`);
-    } else if (e.linia !== z.linia) {
-      problemy.push(`${e.id}: ${klucz}: linia na liscie ${e.linia}, w kodzie ${z.linia} (zaktualizuj pole linia)`);
     }
   }
   // Count check: every #[ignore] with a name is one list entry, and the other way round.

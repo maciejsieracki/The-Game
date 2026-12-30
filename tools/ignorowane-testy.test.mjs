@@ -50,7 +50,6 @@ function wpis(over = {}) {
     id: 'T01',
     crate: 'src-tauri',
     plik: 'src-tauri/src/gpu3d/a.rs',
-    linia: 3,
     funkcja: 'perf_a',
     pelnaNazwa: 'gpu3d::a::tests::perf_a',
     cel: 'lib',
@@ -108,7 +107,7 @@ test('znajdzIgnorowane: #[cfg_attr(..., ignore)] is found and marked as an unsup
   assert.equal(got.length, 1);
   assert.equal(got[0].forma, 'cfg_attr');
   assert.equal(got[0].nazwa, 'perf_cfg');
-  assert.match(porownaj(got, [wpis({ funkcja: 'perf_cfg', plik: 'f.rs', linia: 1 })]).join('\n'), /cfg_attr.*nie jest obslugiwany/);
+  assert.match(porownaj(got, [wpis({ funkcja: 'perf_cfg', plik: 'f.rs' })]).join('\n'), /cfg_attr.*nie jest obslugiwany/);
 });
 
 test('czytajAtrybuty: splits leading attributes and keeps the rest of the line', () => {
@@ -130,11 +129,10 @@ test('sprawdzListe: valid entry passes; broken fields are named', () => {
   assert.ok(sprawdzListe([wpis(), wpis()]).some((p) => p.includes('duplikat id')));
 });
 
-test('sprawdzListe: a missing or non-positive linia is named (objection 4)', () => {
+test('sprawdzListe: the list has no linia field, so its absence is valid (round-5 R2)', () => {
   const bez = { ...wpis() };
   delete bez.linia;
-  assert.ok(sprawdzListe([bez]).some((p) => p.includes('linia musi byc')));
-  assert.ok(sprawdzListe([wpis({ linia: 0 })]).some((p) => p.includes('linia musi byc')));
+  assert.deepEqual(sprawdzListe([bez]), []);
 });
 
 test('porownaj: a new #[ignore] outside the list is red (G7 mutation 1)', () => {
@@ -160,7 +158,7 @@ test('porownaj: two #[ignore] fns with one name in one file are red, even when t
     { plik: 'src-tauri/src/gpu3d/a.rs', linia: 3, nazwa: 'perf_a', powod: 'measurement', forma: 'ignore' },
     { plik: 'src-tauri/src/gpu3d/a.rs', linia: 9, nazwa: 'perf_a', powod: 'measurement', forma: 'ignore' },
   ];
-  const problemy = porownaj(zrodlo, [wpis({ linia: 9 })]);
+  const problemy = porownaj(zrodlo, [wpis()]);
   assert.match(problemy.join('\n'), /perf_a: nazwa testu niejednoznaczna w pliku \(drugi #\[ignore\] o tej samej nazwie, pierwszy w linii 3\)/);
   assert.ok(problemy.length >= 1);
 });
@@ -170,7 +168,7 @@ test('porownaj: a duplicate name in another file is not a duplicate (keys are fi
     { plik: 'src-tauri/src/gpu3d/a.rs', linia: 3, nazwa: 'perf_a', powod: 'measurement', forma: 'ignore' },
     { plik: 'src-tauri/src/gpu3d/b.rs', linia: 9, nazwa: 'perf_a', powod: 'measurement', forma: 'ignore' },
   ];
-  assert.deepEqual(porownaj(zrodlo, [wpis(), wpis({ id: 'T02', plik: 'src-tauri/src/gpu3d/b.rs', linia: 9 })]), []);
+  assert.deepEqual(porownaj(zrodlo, [wpis(), wpis({ id: 'T02', plik: 'src-tauri/src/gpu3d/b.rs' })]), []);
 });
 
 test('porownaj: an ignore without a reason is red', () => {
@@ -184,10 +182,21 @@ test('porownaj: matching source and list gives no problems', () => {
   assert.deepEqual(porownaj(zrodlo, [wpis()]), []);
 });
 
-test('porownaj: a moved attribute (different line than in the list) is red (objection 4)', () => {
-  const zrodlo = [{ plik: 'src-tauri/src/gpu3d/a.rs', linia: 7, nazwa: 'perf_a', powod: 'measurement', forma: 'ignore' }];
-  const problemy = porownaj(zrodlo, [wpis()]);
-  assert.deepEqual(problemy, ['T01: src-tauri/src/gpu3d/a.rs::perf_a: linia na liscie 3, w kodzie 7 (zaktualizuj pole linia)']);
+test('porownaj: a test moved to another line of its file stays green (round-5 R1, R3)', () => {
+  // Another team adds lines above the test. The guard must not depend on line numbers.
+  const przed = 'fn helper() {}\n\n#[ignore = "measurement"]\n#[test]\nfn perf_a() {}\n';
+  const po = '// nowe wstawki\nuse std::io;\n\nfn helper() {}\nfn inny() {}\n\n#[ignore = "measurement"]\n#[test]\nfn perf_a() {}\n';
+  const zPrzed = znajdzIgnorowane(przed, 'src-tauri/src/gpu3d/a.rs');
+  const zPo = znajdzIgnorowane(po, 'src-tauri/src/gpu3d/a.rs');
+  assert.notEqual(zPrzed[0].linia, zPo[0].linia);
+  assert.deepEqual(porownaj(zPrzed, [wpis()]), []);
+  assert.deepEqual(porownaj(zPo, [wpis()]), []);
+});
+
+test('porownaj: a new #[ignore] added above a listed test is still red (round-5 R3)', () => {
+  const po = '#[ignore = "measurement"]\n#[test]\nfn perf_nowy() {}\n\n#[ignore = "measurement"]\n#[test]\nfn perf_a() {}\n';
+  const problemy = porownaj(znajdzIgnorowane(po, 'src-tauri/src/gpu3d/a.rs'), [wpis()]);
+  assert.match(problemy.join('\n'), /perf_nowy: #\[ignore\] spoza listy/);
 });
 
 test('ocenWynik: one test ok with the adapter line in stderr is green', () => {
