@@ -418,19 +418,21 @@ const DATA = { STACKS };
 
 /* ── Scenariusze kreatora (interpreter jak `run-repin-ui2f.mjs`) ───────────────────────────────────────── */
 const S4 = [['show'], ['click', '.cta-hero'], ['nav'], ['nav']];
+// Port only: the start preview step has the create button (t('ng-create-session')); web starts on the last "nav" (see NG_DRIVER).
+const START = ['start'];
 const NG_SCEN = [
   { name: 'ng-k4-ustawienia', ops: S4, shot: true, scrollTo: 'Automatyzacja budowy', expect: [['.sett-grid .srow', 13], ['text', 'Automatyzacja budowy'], ['glyph', 'Au']] },
-  { name: 'ng-k4-start-domyslne', ops: [...S4, ['nav']], expect: [['log', '"autoBuildEnabled":false']] },
+  { name: 'ng-k4-start-domyslne', ops: [...S4, ['nav'], START], expect: [['log', '"autoBuildEnabled":false']] },
   { name: 'ng-k4-autobuild-wl', ops: [...S4, ['row', 'Automatyzacja budowy', 1, 1]], shot: true, scrollTo: 'Automatyzacja budowy', expect: [['text', 'Włączona']] },
-  { name: 'ng-k4-autobuild-wl-start', ops: [...S4, ['row', 'Automatyzacja budowy', 1, 1], ['nav']], expect: [['log', '"autoBuildEnabled":true']] },
-  { name: 'ng-k4-autobuild-2x-start', ops: [...S4, ['row', 'Automatyzacja budowy', 0, 2], ['nav']], expect: [['log', '"autoBuildEnabled":false']] },
-  { name: 'ng-k4-autobuild-lewo-start', ops: [...S4, ['row', 'Automatyzacja budowy', 0, 1], ['nav']], expect: [['log', '"autoBuildEnabled":true']] },
+  { name: 'ng-k4-autobuild-wl-start', ops: [...S4, ['row', 'Automatyzacja budowy', 1, 1], ['nav'], START], expect: [['log', '"autoBuildEnabled":true']] },
+  { name: 'ng-k4-autobuild-2x-start', ops: [...S4, ['row', 'Automatyzacja budowy', 0, 2], ['nav'], START], expect: [['log', '"autoBuildEnabled":false']] },
+  { name: 'ng-k4-autobuild-lewo-start', ops: [...S4, ['row', 'Automatyzacja budowy', 0, 1], ['nav'], START], expect: [['log', '"autoBuildEnabled":true']] },
   { name: 'ng-k4-ziemia', ops: [...S4, ['row', 'Typ świata', 1, 3]], expect: [['.sett-grid .srow', 12], ['text', 'Automatyzacja budowy']] },
   { name: 'ng-k4-zaawansowane', ops: [...S4, ['click', '.btn-adv']], expect: [['.adv-overlay.open', 1]] },
-  { name: 'ng-prefs-wl', ops: [['prefs', 'civ-new-game-prefs-v1', JSON.stringify({ v: 4, selEpoch: 'kamien', settings: {}, settingLabels: { auto_build_enabled: 'Włączona' } })], ...S4, ['nav']],
+  { name: 'ng-prefs-wl', ops: [['prefs', 'civ-new-game-prefs-v1', JSON.stringify({ v: 4, selEpoch: 'kamien', settings: {}, settingLabels: { auto_build_enabled: 'Włączona' } })], ...S4, ['nav'], START], // i18n-allow: fixture value of the Polish UI setting label, same as the other scenario rows
     expect: [['log', '"autoBuildEnabled":true']] },
-  { name: 'ng-prefs-zle', ops: [['prefs', 'civ-new-game-prefs-v1', JSON.stringify({ v: 4, settings: { auto_build_enabled: 0 }, settingLabels: { auto_build_enabled: 'Może' } })], ...S4, ['nav']], expect: [['log', '"autoBuildEnabled":true']] },
-  { name: 'ng-k4-wl-wstecz-dalej', ops: [...S4, ['row', 'Automatyzacja budowy', 1, 1], ['click', '.nav .nb.back'], ['nav'], ['nav']], expect: [['log', '"autoBuildEnabled":true']] },
+  { name: 'ng-prefs-zle', ops: [['prefs', 'civ-new-game-prefs-v1', JSON.stringify({ v: 4, settings: { auto_build_enabled: 0 }, settingLabels: { auto_build_enabled: 'Może' } })], ...S4, ['nav'], START], expect: [['log', '"autoBuildEnabled":true']] }, // i18n-allow: fixture value of the Polish UI setting label, same as the other scenario rows
+  { name: 'ng-k4-wl-wstecz-dalej', ops: [...S4, ['row', 'Automatyzacja budowy', 1, 1], ['click', '.nav .nb.back'], ['nav'], ['nav'], START], expect: [['log', '"autoBuildEnabled":true']] },
 ];
 const NG_DRIVER = async (sc) => {
   const G = globalThis.__ng;
@@ -456,6 +458,10 @@ const NG_DRIVER = async (sc) => {
     else if (k === 'show') G.flow.showNewGameFlow({ data: G.data, onStart, onCancel: () => log.push('onCancel()') });
     else if (k === 'click') { const el = $$(a)[b ?? 0]; if (el) el.click(); else missing.push(a + '#' + (b ?? 0)); }
     else if (k === 'nav') { const el = $$('.nav .nb.next')[0]; if (el) el.click(); else missing.push('nav'); }
+    else if (k === 'start') {
+      // Port: the summary step create button calls onStart (web has no such step, so the op is skipped there).
+      if (G.side === 'port') { const el = $$('.nb.next').find((b) => b.textContent.trim() === 'Utwórz grę'); if (el) el.click(); else missing.push('start'); } // i18n-allow: DOM selector by the Polish button label, the label is the port's text
+    }
     else if (k === 'row') {
       for (let i = 0; i < (c ?? 1); i++) {
         const row = rowsByLabel('.sett-grid .srow', '.sl', a)[0];

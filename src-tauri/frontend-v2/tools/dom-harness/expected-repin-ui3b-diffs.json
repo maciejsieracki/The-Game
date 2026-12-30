@@ -2,15 +2,15 @@
  "topic": "R-CLAUDE-D5-REPIN-UI3B-37-20261224",
  "harness": "tools/dom-harness/run-repin-ui3b.mjs (npm run harness:repin-ui3b)",
  "web": "origin/main 9b019a7d8 (git archive gra/src gra/data), Chromium 159",
- "purpose": "Baza znanych odstępstw repin-ui3b. Dopasowanie ŚCISŁE: scenariusz + rodzaj + część + id (SHA-256 PEŁNEJ treści web i port dla kroku DOM; SHA-256 obu zrzutów PNG dla PIX). Każda różnica spoza bazy = NIEOCZEKIWANA (kod 1); wpis bez różnicy = NIEAKTUALNY (kod 1). Jeden wpis = jedna różnica. Nie edytować hashy ręcznie: po świadomej zmianie portu odświeżyć przez `--dump-diffs` i ponownie sklasyfikować. Ograniczenie pokrycia (nie jest różnicą, patrz RUST_START_STEP): w scenariuszach ng-* driver klika tylko `.nav .nb.next` i nigdy „Utwórz grę”, więc onStart portu nie jest wywoływany i jego parametry (w tym autoBuildEnabled) nie są porównywane; asercje pokrycia (expect) sprawdzają wyłącznie wynik weba. Mutanty N1 i N4 przeżywają z tego powodu. Domknięcie wymaga osobnego tematu (klik startu po stronie portu i ponowna klasyfikacja wpisów RUST_START_STEP).",
+ "purpose": "Baza znanych odstępstw repin-ui3b. Dopasowanie ŚCISŁE: scenariusz + rodzaj + część + id (SHA-256 PEŁNEJ treści web i port dla kroku DOM; SHA-256 obu zrzutów PNG dla PIX). Każda różnica spoza bazy = NIEOCZEKIWANA (kod 1); wpis bez różnicy = NIEAKTUALNY (kod 1). Jeden wpis = jedna różnica. Nie edytować hashy ręcznie: po świadomej zmianie portu odświeżyć przez `--dump-diffs` i ponownie sklasyfikować. Pokrycie parametrów startu (R-CLAUDE-D5-HARNESS-REPIN-CI-20261230): scenariusze ng-* kończące się startem wykonują na porcie op `start` (klik „Utwórz grę”, tylko strona portu), więc onStart portu jest porównywany z onStart weba; asercje expect nadal sprawdzają wyłącznie wynik weba. Mutanty N1 i N4 (mutate-repin-ui3b.mjs, rodzaj ng) muszą czerwienić względem tej bazy.",
  "categories": {
   "NOT_IMPLEMENTED_DISABLED": {
-   "desc": "Wiersz kreatora, który port świadomie blokuje (unsupportedStartSetting: auto_build_enabled, player_epoch_war, deals_end_turn_gate): strzałki `.arr` mają `disabled`, pod wierszem jest `p.v2-query-warning` (ostrzeżenie „Niedostępne w tej wersji…”). Kliknięcia scenariusza nie zmieniają wartości, więc zapis prefs i wartości startu zostają na domyślnych; w PIX przesunięcie układu pod wierszem.",
+   "desc": "Wiersz kreatora, który port świadomie blokuje (unsupportedStartSetting: auto_build_enabled, player_epoch_war, deals_end_turn_gate): strzałki `.arr` mają `disabled`, pod wierszem jest `p.v2-query-warning` (ostrzeżenie „Niedostępne w tej wersji…”). Kliknięcia scenariusza nie zmieniają wartości, więc zapis prefs i wartości startu zostają na domyślnych; w PIX przesunięcie układu pod wierszem. Od R-CLAUDE-D5-HARNESS-REPIN-CI-20261230 widoczne też w parametrach startu: wiersz „Automatyzacja budowy” ma strzałki disabled w porcie (DOM portu), więc onStart portu dostaje autoBuildEnabled:false tam, gdzie web po kliknięciu ma true (wpisy #0 scenariuszy *-start z kliknięciem w strzałkę; wpisy prefs i 2x-start są zgodne).",
    "ref": "Ta sama kategoria w bazie harness:newgame (expected-newgame-diffs.json, topic R-CLAUDE-HARNESS-NEWGAME-B-20261220, rozpoznanie d98408f90); port newGameFlow.ts unsupportedStartSetting (~l.1820) i użycia ~l.1754, ~l.1782, ~l.2055",
    "bug": false
   },
   "RUST_START_STEP": {
-   "desc": "Start w porcie nie wywołuje onStart od razu i nie pokazuje ekranu „Generowanie świata…” z weba: pokazuje krok „Podsumowanie nowej gry” z przyciskiem „Utwórz grę”. Driver run-repin-ui3b.mjs tego przycisku nie klika (tylko `.nav .nb.next`), więc parametry onStart portu NIE są porównywane: to ograniczenie pokrycia (patrz purpose), a nie zgodność. Różni się ekran (gen-visual, tytuł, przycisk) i geometria `.content`.",
+   "desc": "Po kliknięciu „Utwórz grę” (op `start`, tylko strona portu) port wywołuje onStart i jego parametry są porównywane z webem; wpisy tej kategorii dotyczą WYŁĄCZNIE ekranu po onStart. Stub onStart w harnessie nie przełącza kroku, więc port pokazuje nadal „Podsumowanie nowej gry” (z przyciskiem „Utwórz grę”), a web „Generowanie świata…” (gen-visual). Różni się ekran (gen-visual, tytuł, przycisk) i geometria `.content`.",
    "ref": "Ta sama kategoria w bazie harness:newgame (RUST_START_STEP, topic R-CLAUDE-HARNESS-NEWGAME-B-20261220); port newGameFlow.ts l.2456 (przycisk `t('ng-create-session')`, tekst „Utwórz grę”; locales/pl/newgame.ftl l.234)",
    "bug": false
   },
@@ -48,30 +48,6 @@
    "note": "@2727249 web='bliższa cywilizacja, także nieodkryta)\\\\\">\\\\\"ⓘ\\\\\"</span></div><div class=\\\\\"sctl\\\\\"><button class=\\\\\"arr\\\\\">\\\\\"‹\\\\\"</button><div class=\\\\\"sv\\\\\">\\\\\"Włączona\\\\\"</div><button class=\\\\\"arr…' | port='bliższa cywilizacja, także nieodkryta)\\\\\">\\\\\"ⓘ\\\\\"</span></div><div class=\\\\\"sctl\\\\\"><button class=\\\\\"arr\\\\\" disabled=\\\\\"\\\\\">\\\\\"‹\\\\\"</button><div class=\\\\\"sv\\\\\">\\\\\"Włączona\\\\\"</div><butt…'"
   },
   {
-   "scenario": "ng-k4-start-domyslne",
-   "kind": "DOM",
-   "part": "#0",
-   "id": "c3915cecbccd4a69dc95931a32c60b22d8432df55160860026bc63f272b80efa",
-   "category": "RUST_START_STEP",
-   "note": "@9 web='{\"log\":[\"summaryRows=[[\\\\\"Stolica (start)\\\\\",\\\\\"Rzym\\\\\"],[\\\\\"Rywalizujące miasta-państwa\\\\\",\\\\\"6 · Ostia, Kapua, Pompeje, Tarent…\\\\\"],[\\\\\"Cywilizacje na mapie' | port='{\"log\":[\"open=true\"],\"ls\":[\"ls[civ-new-game-prefs-v1]={\\\\\"v\\\\\":4,\\\\\"selEpoch\\\\\":\\\\\"kamien\\\\\",\\\\\"selCiv\\\\\":\\\\\"rzymianie\\\\\",\\\\\"settings\\\\\":{\\\\\"difficulty\\\\\":1,\\\\\"map_'"
-  },
-  {
-   "scenario": "ng-k4-start-domyslne",
-   "kind": "DOM",
-   "part": "#1",
-   "id": "2d475e641b40f6dfdcfd2622ddc30a3bec5e41cbef17e2cd62de8abbae2793ae",
-   "category": "RUST_START_STEP",
-   "note": "@2720629 web='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div class=\\\\\"gen-hex ocean\\\\\" style=\\\\\"animation-delay: 0s;\\\\…' | port='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie nowej gry\\\\\"</div><div class=\\\\\"gp\\\\\"><div class=\\\\\"pr\\\\…'"
-  },
-  {
-   "scenario": "ng-k4-start-domyslne",
-   "kind": "DOM",
-   "part": "#2",
-   "id": "2d475e641b40f6dfdcfd2622ddc30a3bec5e41cbef17e2cd62de8abbae2793ae",
-   "category": "RUST_START_STEP",
-   "note": "@2720629 web='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div class=\\\\\"gen-hex ocean\\\\\" style=\\\\\"animation-delay: 0s;\\\\…' | port='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie nowej gry\\\\\"</div><div class=\\\\\"gp\\\\\"><div class=\\\\\"pr\\\\…'"
-  },
-  {
    "scenario": "ng-k4-autobuild-wl",
    "kind": "DOM",
    "part": "#0",
@@ -96,78 +72,6 @@
    "note": "@2727249 web='bliższa cywilizacja, także nieodkryta)\\\\\">\\\\\"ⓘ\\\\\"</span></div><div class=\\\\\"sctl\\\\\"><button class=\\\\\"arr\\\\\">\\\\\"‹\\\\\"</button><div class=\\\\\"sv\\\\\">\\\\\"Włączona\\\\\"</div><button class=\\\\\"arr…' | port='bliższa cywilizacja, także nieodkryta)\\\\\">\\\\\"ⓘ\\\\\"</span></div><div class=\\\\\"sctl\\\\\"><button class=\\\\\"arr\\\\\" disabled=\\\\\"\\\\\">\\\\\"‹\\\\\"</button><div class=\\\\\"sv\\\\\">\\\\\"Włączona\\\\\"</div><butt…'"
   },
   {
-   "scenario": "ng-k4-autobuild-wl-start",
-   "kind": "DOM",
-   "part": "#0",
-   "id": "d6e82815bad47cfa5f94f898efca330fdd649b309234f640f193ead6357ff906",
-   "category": "RUST_START_STEP",
-   "note": "@9 web='{\"log\":[\"summaryRows=[[\\\\\"Stolica (start)\\\\\",\\\\\"Rzym\\\\\"],[\\\\\"Rywalizujące miasta-państwa\\\\\",\\\\\"6 · Ostia, Kapua, Pompeje, Tarent…\\\\\"],[\\\\\"Cywilizacje na mapie' | port='{\"log\":[\"open=true\"],\"ls\":[\"ls[civ-new-game-prefs-v1]={\\\\\"v\\\\\":4,\\\\\"selEpoch\\\\\":\\\\\"kamien\\\\\",\\\\\"selCiv\\\\\":\\\\\"rzymianie\\\\\",\\\\\"settings\\\\\":{\\\\\"difficulty\\\\\":1,\\\\\"map_'"
-  },
-  {
-   "scenario": "ng-k4-autobuild-wl-start",
-   "kind": "DOM",
-   "part": "#1",
-   "id": "2d475e641b40f6dfdcfd2622ddc30a3bec5e41cbef17e2cd62de8abbae2793ae",
-   "category": "RUST_START_STEP",
-   "note": "@2720629 web='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div class=\\\\\"gen-hex ocean\\\\\" style=\\\\\"animation-delay: 0s;\\\\…' | port='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie nowej gry\\\\\"</div><div class=\\\\\"gp\\\\\"><div class=\\\\\"pr\\\\…'"
-  },
-  {
-   "scenario": "ng-k4-autobuild-wl-start",
-   "kind": "DOM",
-   "part": "#2",
-   "id": "2d475e641b40f6dfdcfd2622ddc30a3bec5e41cbef17e2cd62de8abbae2793ae",
-   "category": "RUST_START_STEP",
-   "note": "@2720629 web='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div class=\\\\\"gen-hex ocean\\\\\" style=\\\\\"animation-delay: 0s;\\\\…' | port='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie nowej gry\\\\\"</div><div class=\\\\\"gp\\\\\"><div class=\\\\\"pr\\\\…'"
-  },
-  {
-   "scenario": "ng-k4-autobuild-2x-start",
-   "kind": "DOM",
-   "part": "#0",
-   "id": "c3915cecbccd4a69dc95931a32c60b22d8432df55160860026bc63f272b80efa",
-   "category": "RUST_START_STEP",
-   "note": "@9 web='{\"log\":[\"summaryRows=[[\\\\\"Stolica (start)\\\\\",\\\\\"Rzym\\\\\"],[\\\\\"Rywalizujące miasta-państwa\\\\\",\\\\\"6 · Ostia, Kapua, Pompeje, Tarent…\\\\\"],[\\\\\"Cywilizacje na mapie' | port='{\"log\":[\"open=true\"],\"ls\":[\"ls[civ-new-game-prefs-v1]={\\\\\"v\\\\\":4,\\\\\"selEpoch\\\\\":\\\\\"kamien\\\\\",\\\\\"selCiv\\\\\":\\\\\"rzymianie\\\\\",\\\\\"settings\\\\\":{\\\\\"difficulty\\\\\":1,\\\\\"map_'"
-  },
-  {
-   "scenario": "ng-k4-autobuild-2x-start",
-   "kind": "DOM",
-   "part": "#1",
-   "id": "2d475e641b40f6dfdcfd2622ddc30a3bec5e41cbef17e2cd62de8abbae2793ae",
-   "category": "RUST_START_STEP",
-   "note": "@2720629 web='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div class=\\\\\"gen-hex ocean\\\\\" style=\\\\\"animation-delay: 0s;\\\\…' | port='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie nowej gry\\\\\"</div><div class=\\\\\"gp\\\\\"><div class=\\\\\"pr\\\\…'"
-  },
-  {
-   "scenario": "ng-k4-autobuild-2x-start",
-   "kind": "DOM",
-   "part": "#2",
-   "id": "2d475e641b40f6dfdcfd2622ddc30a3bec5e41cbef17e2cd62de8abbae2793ae",
-   "category": "RUST_START_STEP",
-   "note": "@2720629 web='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div class=\\\\\"gen-hex ocean\\\\\" style=\\\\\"animation-delay: 0s;\\\\…' | port='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie nowej gry\\\\\"</div><div class=\\\\\"gp\\\\\"><div class=\\\\\"pr\\\\…'"
-  },
-  {
-   "scenario": "ng-k4-autobuild-lewo-start",
-   "kind": "DOM",
-   "part": "#0",
-   "id": "d6e82815bad47cfa5f94f898efca330fdd649b309234f640f193ead6357ff906",
-   "category": "RUST_START_STEP",
-   "note": "@9 web='{\"log\":[\"summaryRows=[[\\\\\"Stolica (start)\\\\\",\\\\\"Rzym\\\\\"],[\\\\\"Rywalizujące miasta-państwa\\\\\",\\\\\"6 · Ostia, Kapua, Pompeje, Tarent…\\\\\"],[\\\\\"Cywilizacje na mapie' | port='{\"log\":[\"open=true\"],\"ls\":[\"ls[civ-new-game-prefs-v1]={\\\\\"v\\\\\":4,\\\\\"selEpoch\\\\\":\\\\\"kamien\\\\\",\\\\\"selCiv\\\\\":\\\\\"rzymianie\\\\\",\\\\\"settings\\\\\":{\\\\\"difficulty\\\\\":1,\\\\\"map_'"
-  },
-  {
-   "scenario": "ng-k4-autobuild-lewo-start",
-   "kind": "DOM",
-   "part": "#1",
-   "id": "2d475e641b40f6dfdcfd2622ddc30a3bec5e41cbef17e2cd62de8abbae2793ae",
-   "category": "RUST_START_STEP",
-   "note": "@2720629 web='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div class=\\\\\"gen-hex ocean\\\\\" style=\\\\\"animation-delay: 0s;\\\\…' | port='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie nowej gry\\\\\"</div><div class=\\\\\"gp\\\\\"><div class=\\\\\"pr\\\\…'"
-  },
-  {
-   "scenario": "ng-k4-autobuild-lewo-start",
-   "kind": "DOM",
-   "part": "#2",
-   "id": "2d475e641b40f6dfdcfd2622ddc30a3bec5e41cbef17e2cd62de8abbae2793ae",
-   "category": "RUST_START_STEP",
-   "note": "@2720629 web='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div class=\\\\\"gen-hex ocean\\\\\" style=\\\\\"animation-delay: 0s;\\\\…' | port='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie nowej gry\\\\\"</div><div class=\\\\\"gp\\\\\"><div class=\\\\\"pr\\\\…'"
-  },
-  {
    "scenario": "ng-k4-ziemia",
    "kind": "DOM",
    "part": "#1",
@@ -198,78 +102,6 @@
    "id": "a5c6d27d649e59f66a89fc5db633e943fbd5895037516311d4954074840653fb",
    "category": "NOT_IMPLEMENTED_DISABLED",
    "note": "@2727249 web='bliższa cywilizacja, także nieodkryta)\\\\\">\\\\\"ⓘ\\\\\"</span></div><div class=\\\\\"sctl\\\\\"><button class=\\\\\"arr\\\\\">\\\\\"‹\\\\\"</button><div class=\\\\\"sv\\\\\">\\\\\"Włączona\\\\\"</div><button class=\\\\\"arr…' | port='bliższa cywilizacja, także nieodkryta)\\\\\">\\\\\"ⓘ\\\\\"</span></div><div class=\\\\\"sctl\\\\\"><button class=\\\\\"arr\\\\\" disabled=\\\\\"\\\\\">\\\\\"‹\\\\\"</button><div class=\\\\\"sv\\\\\">\\\\\"Włączona\\\\\"</div><butt…'"
-  },
-  {
-   "scenario": "ng-prefs-wl",
-   "kind": "DOM",
-   "part": "#0",
-   "id": "5ec114348e78245238dfa0597ec7aa4d86ff8a26d87933f9469c8af76c9e79eb",
-   "category": "RUST_START_STEP",
-   "note": "@9 web='{\"log\":[\"summaryRows=[[\\\\\"Stolica (start)\\\\\",\\\\\"Rzym\\\\\"],[\\\\\"Rywalizujące miasta-państwa\\\\\",\\\\\"6 · Ostia, Kapua, Pompeje, Tarent…\\\\\"],[\\\\\"Cywilizacje na mapie' | port='{\"log\":[\"open=true\"],\"ls\":[\"ls[civ-new-game-prefs-v1]={\\\\\"v\\\\\":4,\\\\\"selEpoch\\\\\":\\\\\"kamien\\\\\",\\\\\"selCiv\\\\\":\\\\\"rzymianie\\\\\",\\\\\"settings\\\\\":{\\\\\"difficulty\\\\\":1,\\\\\"map_'"
-  },
-  {
-   "scenario": "ng-prefs-wl",
-   "kind": "DOM",
-   "part": "#1",
-   "id": "2d475e641b40f6dfdcfd2622ddc30a3bec5e41cbef17e2cd62de8abbae2793ae",
-   "category": "RUST_START_STEP",
-   "note": "@2720629 web='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div class=\\\\\"gen-hex ocean\\\\\" style=\\\\\"animation-delay: 0s;\\\\…' | port='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie nowej gry\\\\\"</div><div class=\\\\\"gp\\\\\"><div class=\\\\\"pr\\\\…'"
-  },
-  {
-   "scenario": "ng-prefs-wl",
-   "kind": "DOM",
-   "part": "#2",
-   "id": "2d475e641b40f6dfdcfd2622ddc30a3bec5e41cbef17e2cd62de8abbae2793ae",
-   "category": "RUST_START_STEP",
-   "note": "@2720629 web='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div class=\\\\\"gen-hex ocean\\\\\" style=\\\\\"animation-delay: 0s;\\\\…' | port='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie nowej gry\\\\\"</div><div class=\\\\\"gp\\\\\"><div class=\\\\\"pr\\\\…'"
-  },
-  {
-   "scenario": "ng-prefs-zle",
-   "kind": "DOM",
-   "part": "#0",
-   "id": "5ec114348e78245238dfa0597ec7aa4d86ff8a26d87933f9469c8af76c9e79eb",
-   "category": "RUST_START_STEP",
-   "note": "@9 web='{\"log\":[\"summaryRows=[[\\\\\"Stolica (start)\\\\\",\\\\\"Rzym\\\\\"],[\\\\\"Rywalizujące miasta-państwa\\\\\",\\\\\"6 · Ostia, Kapua, Pompeje, Tarent…\\\\\"],[\\\\\"Cywilizacje na mapie' | port='{\"log\":[\"open=true\"],\"ls\":[\"ls[civ-new-game-prefs-v1]={\\\\\"v\\\\\":4,\\\\\"selEpoch\\\\\":\\\\\"kamien\\\\\",\\\\\"selCiv\\\\\":\\\\\"rzymianie\\\\\",\\\\\"settings\\\\\":{\\\\\"difficulty\\\\\":1,\\\\\"map_'"
-  },
-  {
-   "scenario": "ng-prefs-zle",
-   "kind": "DOM",
-   "part": "#1",
-   "id": "2d475e641b40f6dfdcfd2622ddc30a3bec5e41cbef17e2cd62de8abbae2793ae",
-   "category": "RUST_START_STEP",
-   "note": "@2720629 web='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div class=\\\\\"gen-hex ocean\\\\\" style=\\\\\"animation-delay: 0s;\\\\…' | port='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie nowej gry\\\\\"</div><div class=\\\\\"gp\\\\\"><div class=\\\\\"pr\\\\…'"
-  },
-  {
-   "scenario": "ng-prefs-zle",
-   "kind": "DOM",
-   "part": "#2",
-   "id": "2d475e641b40f6dfdcfd2622ddc30a3bec5e41cbef17e2cd62de8abbae2793ae",
-   "category": "RUST_START_STEP",
-   "note": "@2720629 web='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div class=\\\\\"gen-hex ocean\\\\\" style=\\\\\"animation-delay: 0s;\\\\…' | port='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie nowej gry\\\\\"</div><div class=\\\\\"gp\\\\\"><div class=\\\\\"pr\\\\…'"
-  },
-  {
-   "scenario": "ng-k4-wl-wstecz-dalej",
-   "kind": "DOM",
-   "part": "#0",
-   "id": "d6e82815bad47cfa5f94f898efca330fdd649b309234f640f193ead6357ff906",
-   "category": "RUST_START_STEP",
-   "note": "@9 web='{\"log\":[\"summaryRows=[[\\\\\"Stolica (start)\\\\\",\\\\\"Rzym\\\\\"],[\\\\\"Rywalizujące miasta-państwa\\\\\",\\\\\"6 · Ostia, Kapua, Pompeje, Tarent…\\\\\"],[\\\\\"Cywilizacje na mapie' | port='{\"log\":[\"open=true\"],\"ls\":[\"ls[civ-new-game-prefs-v1]={\\\\\"v\\\\\":4,\\\\\"selEpoch\\\\\":\\\\\"kamien\\\\\",\\\\\"selCiv\\\\\":\\\\\"rzymianie\\\\\",\\\\\"settings\\\\\":{\\\\\"difficulty\\\\\":1,\\\\\"map_'"
-  },
-  {
-   "scenario": "ng-k4-wl-wstecz-dalej",
-   "kind": "DOM",
-   "part": "#1",
-   "id": "2d475e641b40f6dfdcfd2622ddc30a3bec5e41cbef17e2cd62de8abbae2793ae",
-   "category": "RUST_START_STEP",
-   "note": "@2720629 web='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div class=\\\\\"gen-hex ocean\\\\\" style=\\\\\"animation-delay: 0s;\\\\…' | port='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie nowej gry\\\\\"</div><div class=\\\\\"gp\\\\\"><div class=\\\\\"pr\\\\…'"
-  },
-  {
-   "scenario": "ng-k4-wl-wstecz-dalej",
-   "kind": "DOM",
-   "part": "#2",
-   "id": "2d475e641b40f6dfdcfd2622ddc30a3bec5e41cbef17e2cd62de8abbae2793ae",
-   "category": "RUST_START_STEP",
-   "note": "@2720629 web='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div class=\\\\\"gen-hex ocean\\\\\" style=\\\\\"animation-delay: 0s;\\\\…' | port='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie nowej gry\\\\\"</div><div class=\\\\\"gp\\\\\"><div class=\\\\\"pr\\\\…'"
   },
   {
    "scenario": "ng-k4-ustawienia@1280x720",
@@ -342,6 +174,142 @@
    "id": "beb96aa2d595754c880c2ce5ec128960d099cb4e8dc6846fdb27a9e5e0003128",
    "category": "PIX_TEXT_DIVERGENCE",
    "note": "web PNG sha256 f5a932f6812d21bc… (port PNG: id = sha256(web-sha + port-sha)); odstępstwo tekstu smpl-prebattle-bitwa-z-murem, 360×640"
+  },
+  {
+   "scenario": "ng-k4-start-domyslne",
+   "kind": "DOM",
+   "part": "#1",
+   "id": "f1dccd859d4602b35068c731432749181678c2cf6a7542002f81600ec9362757",
+   "category": "RUST_START_STEP",
+   "note": "@2720629 web=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div cla\" | port=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie n\""
+  },
+  {
+   "scenario": "ng-k4-start-domyslne",
+   "kind": "DOM",
+   "part": "#2",
+   "id": "f1dccd859d4602b35068c731432749181678c2cf6a7542002f81600ec9362757",
+   "category": "RUST_START_STEP",
+   "note": "@2720629 web=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div cla\" | port=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie n\""
+  },
+  {
+   "scenario": "ng-k4-autobuild-wl-start",
+   "kind": "DOM",
+   "part": "#0",
+   "id": "f2ed558ef8c3988d5acb1c9148275258fce5c6cef90d6935f56dd379c216a580",
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@2202 web=\"RewardsEnabled\\\\\":true,\\\\\"dealsEndTurnGate\\\\\":true,\\\\\"playerEpochWarEnabled\\\\\":true,\\\\\"autoBuildEnabled\\\\\":true})\\\",\\\"open=true\\\"]\" | port=\"RewardsEnabled\\\\\":true,\\\\\"dealsEndTurnGate\\\\\":true,\\\\\"playerEpochWarEnabled\\\\\":true,\\\\\"autoBuildEnabled\\\\\":false})\\\",\\\"open=true\\\"\""
+  },
+  {
+   "scenario": "ng-k4-autobuild-wl-start",
+   "kind": "DOM",
+   "part": "#1",
+   "id": "f1dccd859d4602b35068c731432749181678c2cf6a7542002f81600ec9362757",
+   "category": "RUST_START_STEP",
+   "note": "@2720629 web=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div cla\" | port=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie n\""
+  },
+  {
+   "scenario": "ng-k4-autobuild-wl-start",
+   "kind": "DOM",
+   "part": "#2",
+   "id": "f1dccd859d4602b35068c731432749181678c2cf6a7542002f81600ec9362757",
+   "category": "RUST_START_STEP",
+   "note": "@2720629 web=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div cla\" | port=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie n\""
+  },
+  {
+   "scenario": "ng-k4-autobuild-2x-start",
+   "kind": "DOM",
+   "part": "#1",
+   "id": "f1dccd859d4602b35068c731432749181678c2cf6a7542002f81600ec9362757",
+   "category": "RUST_START_STEP",
+   "note": "@2720629 web=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div cla\" | port=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie n\""
+  },
+  {
+   "scenario": "ng-k4-autobuild-2x-start",
+   "kind": "DOM",
+   "part": "#2",
+   "id": "f1dccd859d4602b35068c731432749181678c2cf6a7542002f81600ec9362757",
+   "category": "RUST_START_STEP",
+   "note": "@2720629 web=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div cla\" | port=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie n\""
+  },
+  {
+   "scenario": "ng-k4-autobuild-lewo-start",
+   "kind": "DOM",
+   "part": "#0",
+   "id": "f2ed558ef8c3988d5acb1c9148275258fce5c6cef90d6935f56dd379c216a580",
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@2202 web=\"RewardsEnabled\\\\\":true,\\\\\"dealsEndTurnGate\\\\\":true,\\\\\"playerEpochWarEnabled\\\\\":true,\\\\\"autoBuildEnabled\\\\\":true})\\\",\\\"open=true\\\"]\" | port=\"RewardsEnabled\\\\\":true,\\\\\"dealsEndTurnGate\\\\\":true,\\\\\"playerEpochWarEnabled\\\\\":true,\\\\\"autoBuildEnabled\\\\\":false})\\\",\\\"open=true\\\"\""
+  },
+  {
+   "scenario": "ng-k4-autobuild-lewo-start",
+   "kind": "DOM",
+   "part": "#1",
+   "id": "f1dccd859d4602b35068c731432749181678c2cf6a7542002f81600ec9362757",
+   "category": "RUST_START_STEP",
+   "note": "@2720629 web=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div cla\" | port=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie n\""
+  },
+  {
+   "scenario": "ng-k4-autobuild-lewo-start",
+   "kind": "DOM",
+   "part": "#2",
+   "id": "f1dccd859d4602b35068c731432749181678c2cf6a7542002f81600ec9362757",
+   "category": "RUST_START_STEP",
+   "note": "@2720629 web=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div cla\" | port=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie n\""
+  },
+  {
+   "scenario": "ng-prefs-wl",
+   "kind": "DOM",
+   "part": "#1",
+   "id": "f1dccd859d4602b35068c731432749181678c2cf6a7542002f81600ec9362757",
+   "category": "RUST_START_STEP",
+   "note": "@2720629 web=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div cla\" | port=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie n\""
+  },
+  {
+   "scenario": "ng-prefs-wl",
+   "kind": "DOM",
+   "part": "#2",
+   "id": "f1dccd859d4602b35068c731432749181678c2cf6a7542002f81600ec9362757",
+   "category": "RUST_START_STEP",
+   "note": "@2720629 web=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div cla\" | port=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie n\""
+  },
+  {
+   "scenario": "ng-prefs-zle",
+   "kind": "DOM",
+   "part": "#1",
+   "id": "f1dccd859d4602b35068c731432749181678c2cf6a7542002f81600ec9362757",
+   "category": "RUST_START_STEP",
+   "note": "@2720629 web=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div cla\" | port=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie n\""
+  },
+  {
+   "scenario": "ng-prefs-zle",
+   "kind": "DOM",
+   "part": "#2",
+   "id": "f1dccd859d4602b35068c731432749181678c2cf6a7542002f81600ec9362757",
+   "category": "RUST_START_STEP",
+   "note": "@2720629 web=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div cla\" | port=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie n\""
+  },
+  {
+   "scenario": "ng-k4-wl-wstecz-dalej",
+   "kind": "DOM",
+   "part": "#0",
+   "id": "f2ed558ef8c3988d5acb1c9148275258fce5c6cef90d6935f56dd379c216a580",
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@2202 web=\"RewardsEnabled\\\\\":true,\\\\\"dealsEndTurnGate\\\\\":true,\\\\\"playerEpochWarEnabled\\\\\":true,\\\\\"autoBuildEnabled\\\\\":true})\\\",\\\"open=true\\\"]\" | port=\"RewardsEnabled\\\\\":true,\\\\\"dealsEndTurnGate\\\\\":true,\\\\\"playerEpochWarEnabled\\\\\":true,\\\\\"autoBuildEnabled\\\\\":false})\\\",\\\"open=true\\\"\""
+  },
+  {
+   "scenario": "ng-k4-wl-wstecz-dalej",
+   "kind": "DOM",
+   "part": "#1",
+   "id": "f1dccd859d4602b35068c731432749181678c2cf6a7542002f81600ec9362757",
+   "category": "RUST_START_STEP",
+   "note": "@2720629 web=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div cla\" | port=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie n\""
+  },
+  {
+   "scenario": "ng-k4-wl-wstecz-dalej",
+   "kind": "DOM",
+   "part": "#2",
+   "id": "f1dccd859d4602b35068c731432749181678c2cf6a7542002f81600ec9362757",
+   "category": "RUST_START_STEP",
+   "note": "@2720629 web=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div cla\" | port=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie n\""
   }
  ]
 }
