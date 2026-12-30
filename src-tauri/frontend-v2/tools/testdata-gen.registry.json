@@ -31,6 +31,21 @@
       "command": "cd src-tauri && node src/gpu3d/testdata/gen-battle-city-keys.cjs > src/gpu3d/testdata/battle-city-keys.json"
     },
     {
+      "gen": "gen-battle-layer.mjs",
+      "out": "battle-layer.json",
+      "mode": "excluded",
+      "webPin": "repin-r4-07d2fbd7",
+      "reason": "Input is a file written by the Rust test the_unit_under_the_cursor_is_the_one_of_the_web (CIV_BATTLE_LAYER_WRITE=<file>, cargo test --features gpu3d). It cannot run in node without cargo. With that file the generator gives the committed JSON byte for byte. That Rust test compares the cursors, the units found, the port values of the cards and the port side of the sweep with the committed JSON on every run; it does not compare the labels, the view and the clock of the moments. The web side of the JSON is compared with the real page of the panels by page.layer.test.mjs.",
+      "writer": "CIV_BATTLE_LAYER_WRITE in src-tauri/src/gpu3d/siege_tests.rs",
+      "reads": [
+        "argument: storms JSON written by cargo test (CIV_BATTLE_LAYER_WRITE)",
+        "argument: directory holding node_modules with three@0.169.0 and esbuild@0.24.0 (outside the repository)",
+        "git archive 07d2fbd72 gra/src gra/data (pin, unpacked in a temp directory)",
+        "rust-port/renderer/tests/fixtures/battle3d: dom_stub.ts, three_shim.ts (live files)"
+      ],
+      "command": "cd src-tauri && npm install --prefix DIR three@0.169.0 esbuild@0.24.0; CIV_BATTLE_LAYER_WRITE=STORMS.json cargo test --features gpu3d --lib the_unit_under_the_cursor; node src/gpu3d/testdata/gen-battle-layer.mjs STORMS.json DIR > src/gpu3d/testdata/battle-layer.json"
+    },
+    {
       "gen": "gen-battle-minimap.cjs",
       "out": "battle-minimap.json",
       "mode": "excluded",
@@ -130,6 +145,7 @@
     { "file": "map-keys.json", "reason": "No generator and no writer in the repository (grep of D1). Played by window_keys.rs; read by the mapWindowKeys and siegeEnd tests." },
     { "file": "map-press.json", "reason": "No generator and no writer in the repository (grep of D1). Played by map_click.rs; read by main.mapState.test.mjs." },
     { "file": "map-ui.json", "reason": "No generator and no writer in the repository (grep of D1). Played by map_ui_tests.rs and build_ghost.rs; read by the cityPanel and mapUiState tests." },
+    { "file": "next-army.json", "reason": "No generator and no writer in the repository. Played on the real engine and window by gpu3d/arrival.rs; read by main.nextArmy.test.mjs." },
     { "file": "siege-end.json", "reason": "Written by siege_tests.rs with CIV_SIEGE_END_WRITE=1 (not a generator of this directory); read by the siegeEnd and cityPanel tests." },
     { "file": "state-event.json", "reason": "No generator and no writer in the repository (grep of D1; CIV_STATE_EVENT_DUMP writes other files). Played by map_click.rs; read by main.mapState.test.mjs." },
     { "file": "ui-focus.json", "reason": "No generator and no writer in the repository (grep of D1). Played by mod.rs; read by the cameraFocus test." }

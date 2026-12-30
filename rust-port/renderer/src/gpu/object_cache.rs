@@ -1,17 +1,28 @@
 //! Cache of the improvement / deposit / village draw data of the map window
-//! (R-CLAUDE-R3D-D1-ULEPSZENIA-SESJA-OKNO-20261223): [`map_object_batches`]
-//! exports every group again, while the window composes its object list on
+//! (R-CLAUDE-R3D-D1-ULEPSZENIA-SESJA-OKNO-20261223): [`super::map_object_batches`]
+//! exports every group, while the window composes its object list on
 //! every hover hex and zoom level. The batches are kept until
 //! [`MapObjectsSync::revision`] changes. [`DecorBatchCache`] and
 //! [`WonderBatchCache`] do the same for the forest / desert decor and the
-//! wonders (R-CLAUDE-R3D-D1-OKNO-DEKOR-CUDA-20261223).
+//! wonders (R-CLAUDE-R3D-D1-OKNO-DEKOR-CUDA-20261223). A new revision exports
+//! only the groups that changed; the batches of the others stay the same
+//! ([`SharedBatch`]).
 
+use std::sync::Arc;
+
+use crate::decor::placement::desert::DesertKind;
 use crate::decor::placement::sync::DecorSync;
-use crate::gpu::decor::{desert_batches, forest_batches, map_object_batches};
-use crate::gpu::draw::MeshBatch;
-use crate::gpu::wonders::wonder_batches;
+use crate::geom::Mat4;
+use crate::gpu::decor::{
+    desert_instances, desert_kind_batches, forest_layer_batch, forest_layer_is_drawn_by,
+    forest_layer_label,
+};
+use crate::gpu::draw::SharedBatch;
+use crate::gpu::list_cache::{share, SceneBatchCache, ShadowTags};
+use crate::gpu::wonders::placed_wonder_scene;
 use crate::improvements::sync::MapObjectsSync;
 use crate::models::wonders::WonderRenderer;
+use crate::scene::Scene;
 use crate::view::FogSets;
 
 /// Map object batches of one [`MapObjectsSync`], rebuilt only on a new
@@ -20,15 +31,29 @@ use crate::view::FogSets;
 #[derive(Debug, Default)]
 pub struct MapObjectBatchCache {
     revision: Option<u64>,
-    batches: Vec<MeshBatch>,
+    batches: Vec<SharedBatch>,
+    groups: SceneBatchCache,
     rebuilds: u64,
 }
 
 impl MapObjectBatchCache {
-    /// [`map_object_batches`] of the current groups.
-    pub fn batches(&mut self, objects: &MapObjectsSync) -> &[MeshBatch] {
+    /// [`super::map_object_batches`] of the current groups.
+    pub fn batches(&mut self, objects: &MapObjectsSync) -> &[SharedBatch] {
         if self.revision != Some(objects.revision()) {
-            self.batches = map_object_batches(objects.layer());
+            let layer = objects.layer();
+            self.batches.clear();
+            for (kind, groups) in [
+                ("improvement", layer.improvement_meshes()),
+                ("deposit", layer.resource_overlays()),
+                ("village", layer.village_meshes()),
+            ] {
+                for e in groups {
+                    let label = format!("{kind}:{},{}", e.hex.0, e.hex.1);
+                    let (tags, out) = (ShadowTags::None, &mut self.batches);
+                    self.groups.extend(label, &e.group, tags, out);
+                }
+            }
+            self.groups.sweep();
             self.revision = Some(objects.revision());
             self.rebuilds += 1;
         }
@@ -42,35 +67,75 @@ impl MapObjectBatchCache {
     }
 }
 
+/// The batches of one desert kind and what they were made of.
+#[derive(Debug)]
+struct DesertKindEntry {
+    template: Scene,
+    instances: Vec<(Mat4, f64)>,
+    batches: Vec<SharedBatch>,
+}
+
 /// Forest / jungle and dune / oasis batches of one [`DecorSync`], rebuilt
 /// only on a new revision of their part (a unit step in a forest leaves the
 /// desert alone). Belongs to one scene, as [`MapObjectBatchCache`].
 #[derive(Debug, Default)]
 pub struct DecorBatchCache {
     forest_revision: Option<u64>,
-    forest: Vec<MeshBatch>,
+    forest: Vec<SharedBatch>,
     desert_revision: Option<u64>,
-    desert: Vec<MeshBatch>,
+    desert: Vec<SharedBatch>,
+    desert_kinds: [Option<DesertKindEntry>; 2],
     rebuilds: u64,
 }
 
 impl DecorBatchCache {
-    /// [`forest_batches`] of the current clumps; `fog` is the fog of the
+    /// [`super::forest_batches`] of the current clumps; `fog` is the fog of the
     /// last [`DecorSync::sync`].
-    pub fn forest(&mut self, decor: &DecorSync, fog: &FogSets) -> &[MeshBatch] {
+    pub fn forest(&mut self, decor: &DecorSync, fog: &FogSets) -> &[SharedBatch] {
         if self.forest_revision != Some(decor.forest_revision()) {
-            self.forest = forest_batches(decor.forests(), Some(fog));
+            let placement = decor.forests();
+            let old = std::mem::take(&mut self.forest);
+            for layer in placement.layers().filter(|l| !l.hexes.is_empty()) {
+                let states = placement.apply_las_fog(layer, Some(fog));
+                let label = forest_layer_label(layer);
+                let kept = old.iter().find(|b| b.label == label);
+                self.forest.extend(
+                    match kept.filter(|b| forest_layer_is_drawn_by(layer, &states, b)) {
+                        Some(b) => Some(Arc::clone(b)),
+                        None => forest_layer_batch(layer, &states).map(Arc::new),
+                    },
+                );
+            }
             self.forest_revision = Some(decor.forest_revision());
             self.rebuilds += 1;
         }
         &self.forest
     }
 
-    /// [`desert_batches`] of the current overlays; `fog` as in
+    /// [`super::desert_batches`] of the current overlays; `fog` as in
     /// [`Self::forest`].
-    pub fn desert(&mut self, decor: &DecorSync, fog: &FogSets) -> &[MeshBatch] {
+    pub fn desert(&mut self, decor: &DecorSync, fog: &FogSets) -> &[SharedBatch] {
         if self.desert_revision != Some(decor.desert_revision()) {
-            self.desert = desert_batches(decor.desert(), Some(fog));
+            let placement = decor.desert();
+            self.desert.clear();
+            let kinds = [(DesertKind::Dune, "dune"), (DesertKind::Oasis, "oasis")];
+            for (slot, (kind, label)) in self.desert_kinds.iter_mut().zip(kinds) {
+                let Some(template) = placement.template(kind) else {
+                    *slot = None;
+                    continue;
+                };
+                let instances = desert_instances(placement, kind, Some(fog));
+                let same = |e: &DesertKindEntry| e.instances == instances && e.template == template;
+                if !slot.as_ref().is_some_and(same) {
+                    *slot = Some(DesertKindEntry {
+                        batches: share(desert_kind_batches(&template, label, &instances)),
+                        template,
+                        instances,
+                    });
+                }
+                self.desert
+                    .extend(slot.iter().flat_map(|e| &e.batches).cloned());
+            }
             self.desert_revision = Some(decor.desert_revision());
             self.rebuilds += 1;
         }
@@ -91,20 +156,28 @@ impl DecorBatchCache {
 #[derive(Debug, Default)]
 pub struct WonderBatchCache {
     state: Option<Vec<(String, String, bool)>>,
-    batches: Vec<MeshBatch>,
+    batches: Vec<SharedBatch>,
+    groups: SceneBatchCache,
     rebuilds: u64,
 }
 
 impl WonderBatchCache {
-    /// [`wonder_batches`] of the current wonders.
-    pub fn batches(&mut self, wonders: &WonderRenderer) -> &[MeshBatch] {
+    /// [`super::wonder_batches`] of the current wonders.
+    pub fn batches(&mut self, wonders: &WonderRenderer) -> &[SharedBatch] {
         let state: Vec<_> = wonders
             .wonders()
             .iter()
             .map(|w| (w.key.clone(), w.visual_key.clone(), w.visible()))
             .collect();
         if self.state.as_ref() != Some(&state) {
-            self.batches = wonder_batches(wonders);
+            self.batches.clear();
+            for w in wonders.wonders().iter().filter(|w| w.visible()) {
+                let label = format!("wonder:{}", w.key);
+                let (tags, out) = (ShadowTags::Node, &mut self.batches);
+                let scene = placed_wonder_scene(w);
+                self.groups.extend(label, &scene, tags, out);
+            }
+            self.groups.sweep();
             self.state = Some(state);
             self.rebuilds += 1;
         }

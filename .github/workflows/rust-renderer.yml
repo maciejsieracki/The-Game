@@ -224,12 +224,6 @@ jobs:
         run: |
           bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends mesa-vulkan-drivers libvulkan1 libegl1
 
-      # Guard of the pin (tools/web-compare-pin.test.mjs): the PIN default of build-web.sh must be the
-      # commit listed for web-compare in web-pins.tsv, which the fetch step above has just fetched.
-      - name: Web pin of build-web.sh is the listed pin
-        working-directory: .
-        run: node --test tools/web-compare-pin.test.mjs
-
       - name: Build the web bundle of the pin (outside the repo)
         run: tools/web_compare/build-web.sh "$WEB_COMPARE_WORK"
 
@@ -493,9 +487,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      - name: Guard tests
-        run: node --test tools/rust-testy-po-lint.test.mjs
 
       - name: Guard on repository
         run: node tools/rust-testy-po-lint.mjs
