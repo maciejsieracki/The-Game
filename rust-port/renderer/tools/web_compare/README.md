@@ -2594,3 +2594,34 @@ alike:
 A depth tested flame is not a negative: nothing in these scenes stands in front of a glyph, so it
 changes no pixel (the tallest of 16 wonder models measured ends 1.25 world units above the ground);
 the data test holds `depthTest: false`.
+
+## Large maps (R-CLAUDE-R3D-D1-MAPA-DUZA-UPROSZCZENIA-20261230)
+
+One map on each side of every hex-count threshold of the web
+(`mapRenderStyle.ts:50-54`), a close-up (`camDist` 9) on a river mouth:
+`lite_medium_at` / `_above` (3000 / 3002 hexes, `mapDetailQuality: 'medium'`;
+3001 is prime), `lite_large_at` / `_above` (8000 / 8001), `river_fast_below` /
+`_at` (31992 / 32000). ROIs: the same hex boxes around the mouth on both sides.
+`scene.json` `simplify` carries the coast layers (instances, strip height),
+cloud puffs, river meshes and triangles of the Rust frame; `checkSimplify`
+(`entry.ts`) compares them with the web scene graph, because a thinner strip or
+a river batching changes no pixel that a threshold could see. The map is
+`tests/fixtures/large_maps/mod.rs`; the exact neighbours N / N+1 of every
+threshold are compared as data in `tests/large_map_simplify.rs`. The side
+rivers of the scene maps are `tributary` / `short`, which the default river
+stage does not draw, so the scenes check the merged mouths of the fast path
+but not its land batch size; the data test does (`medium` side rivers).
+
+The two main rivers are listed nearer first: the web draws opaque meshes of one
+material front to back (three `painterSortStable`), the port in insertion order
+(`src/gpu/draw.rs`, `draw_order_by`), and `checkDrawOrder` compares that order
+for river meshes whose screen boxes overlap. The pixels do not depend on it.
+
+Negative tests are source mutations. A threshold moved by 1, `robloxLite` or
+the fast river path switched off and the land batch of 128 set to 32 each make
+`large_map_simplify` fail. Scenes fail too for 3000 → 2999, 8000 → 7999 /
+8001, 32000 → 32001, `robloxLite` off and the fast path off. 3000 → 3001 and
+32000 → 31999 are caught by the data test only (the nearest scenes on that
+side have 3002 and 31992 hexes), as is the batch size. What no check
+sees (decimation, mouth dedup, `scene_build_fast`): see
+`tests/fixtures/large_maps/README.md`.
