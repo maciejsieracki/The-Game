@@ -310,6 +310,22 @@
    "id": "f1dccd859d4602b35068c731432749181678c2cf6a7542002f81600ec9362757",
    "category": "RUST_START_STEP",
    "note": "@2720629 web=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div cla\" | port=\"></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie n\""
+  },
+  {
+   "scenario": "ng-pusta-lista-start",
+   "kind": "DOM",
+   "part": "#1",
+   "id": "d17894b74ae81807543e3199c49cb87a03dd06fe8dd40054bdb149ef4446bc5c",
+   "category": "RUST_START_STEP",
+   "note": "@2720629 web=generation step (gen, animation) | port=summary step (create-game button): same start-step structure as ng-k4-start-domyslne; the difference includes civTypesCount from the empty-roster fallback (ng-pusta-lista-start #0 is equal on both sides)"
+  },
+  {
+   "scenario": "ng-pusta-lista-start",
+   "kind": "DOM",
+   "part": "#2",
+   "id": "d17894b74ae81807543e3199c49cb87a03dd06fe8dd40054bdb149ef4446bc5c",
+   "category": "RUST_START_STEP",
+   "note": "@2720629 web=generation step (gen, animation) | port=summary step (create-game button): same start-step structure as ng-k4-start-domyslne; the difference includes civTypesCount from the empty-roster fallback (ng-pusta-lista-start #0 is equal on both sides)"
   }
  ]
 }

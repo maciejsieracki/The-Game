@@ -18,13 +18,17 @@ export function recKey(r) {
  * @param {Array<object>} observed observed differences of this run
  * @param {{entries: Array<object>}} baseline baseline file content (`{ entries: [] }` = empty baseline)
  * @param {Set<string>} ranScenarios scenario names executed in this run
+ * @param {{ignoreKinds?: string[]}} [opts] kinds that are not gated in this run (both observed and baseline records of
+ *   these kinds are left out; used for PIX in report-only mode, see pix-gate.mjs)
  * @returns {{unexpected: Array<object>, stale: Array<object>, matched: number}}
  */
-export function reconcileBaseline(observed, baseline, ranScenarios) {
-  const entries = baseline && Array.isArray(baseline.entries) ? baseline.entries : [];
+export function reconcileBaseline(observed, baseline, ranScenarios, opts = {}) {
+  const skip = new Set(opts.ignoreKinds ?? []);
+  const entries = (baseline && Array.isArray(baseline.entries) ? baseline.entries : []).filter((e) => !skip.has(e.kind));
+  const gated = observed.filter((r) => !skip.has(r.kind));
   const baseKeys = new Set(entries.map(recKey));
-  const obsKeys = new Set(observed.map(recKey));
-  const unexpected = observed.filter((r) => !baseKeys.has(recKey(r)));
+  const obsKeys = new Set(gated.map(recKey));
+  const unexpected = gated.filter((r) => !baseKeys.has(recKey(r)));
   const stale = entries.filter((e) => ranScenarios.has(e.scenario) && !obsKeys.has(recKey(e)));
-  return { unexpected, stale, matched: observed.length - unexpected.length };
+  return { unexpected, stale, matched: gated.length - unexpected.length };
 }
