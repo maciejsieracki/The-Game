@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Skan literałów z polskim tekstem w katalogu Rust (K2, runda 3).
+"""Skan literałów z polskim tekstem w katalogu Rust (K2, runda 3, obrona r3).
 
 Użycie (z katalogu rust-port/):
-  python3 -I skan-teksty.py renderer/src            -> trafienia TEKST (wynik główny)
+  python3 -I skan-teksty.py renderer/src            -> kandydaci TEKST i KLUCZ (wynik główny)
   python3 -I skan-teksty.py renderer/src --logi      -> trafienia LOG (wykluczone z spisu, do audytu)
 
-Wyjście: TSV  plik<TAB>linia<TAB>literał   (literał po dekodowaniu \\u{...} i escape'ów)
+Wyjście: TSV  plik<TAB>linia<TAB>literał<TAB>klasa
+  klasa = KLUCZ  literał jest argumentem wywołania `.get("...")`, `.get_mut("...")`,
+                 `.contains_key("...")`, `.remove("...")` lub `.entry("...")`, czyli
+                 kluczem danych, nie tekstem wyświetlanym (NIE TEKST GRY, reguła 2);
+  klasa = TEKST  pozostałe trafienia (kandydaci tekstu gry).
+Literał po dekodowaniu \\u{...} i escape'ów; w kolumnie literału surowa forma z pliku.
 
 Zmiany rundy 3 (ustalenie 1 Final Control r2):
 - escape `\\u{...}` i pozostałe escape'y Rust są dekodowane PRZED klasyfikacją;
@@ -14,19 +19,26 @@ Zmiany rundy 3 (ustalenie 1 Final Control r2):
   identyfikatorów); test: każdy token literału (po zdjęciu diakrytyków) należy
   do leksykonu.
 
+Zmiany obrony r3 (zarzut 1 Evaluatora r3, K2):
+- reguła słów funkcyjnych FW: literał zawierający token polskiego słowa funkcyjnego
+  bez diakrytyków (nie, jest, sa, wymaga, zbyt, brak, juz, istnieje, moze, ...) jest
+  kandydatem, nawet gdy nie ma go w leksykonie. Lista FW jest w tym pliku (ponizej).
+- reguła KLUCZ (zarzut 2 Evaluatora r3): argumenty wywołań kluczy danych nie są tekstem.
+
 Wykluczenia (każde z uzasadnieniem):
 - komentarze `//`, `///`, `//!`: nie są wyświetlane graczowi;
-- linie atrybutów `#[...]` (runda 3): `#[serde(rename = "...")]` to nazwy pól danych;
+- linie atrybutów `#[...]`: `#[serde(rename = "...")]` to nazwy pól danych;
   zebrane w SPIS §Wykluczone atrybuty (50 linii w engine/src, 0 w renderer/src i client/src);
 - katalogi `tests`/`test` oraz wszystko od `#[cfg(test)]` w pliku: testy, nie runtime;
 - linie makr logujących (eprintln!, println!, eprint!, print!, log::, tracing::,
   debug!/info!/warn!/error!/trace!) oraz ich wieloliniowe wywołania: stdout/stderr
   lub log diagnostyczny. Zebrane osobno (--logi).
 
-Ograniczenia metody: łapane są literały z polskimi diakrytykami, słowa z `pl_words`
-oraz tokeny z `lexicon.txt`. Polskie słowo spoza leksykonu i bez diakrytyku NIE jest
-łapane. Literały wielowierszowe i `concat!` nie są łapane. Wynik to lista kandydatów,
-nie dowód braku tekstu.
+Ograniczenia metody: łapane są literały z polskimi diakrytykami, słowa z `pl_words`,
+tokeny z `lexicon.txt` oraz tokeny z FW oraz tokeny ze słownika PL projektu (locales/pl, bez słów angielskich
+z en_US). Polskie słowo spoza tych zbiorów, bez
+diakrytyku, NIE jest łapane. Literały wielowierszowe i `concat!` nie są łapane.
+Wynik to lista kandydatów, nie dowód braku tekstu.
 """
 import re
 import os
@@ -51,10 +63,38 @@ lit = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 uesc = re.compile(r'\\u\{([0-9a-fA-F]+)\}')
 esc = re.compile(r'\\(.)')
 LOG_RE = re.compile(r'\b(eprintln!|println!|eprint!|print!|log::|tracing::|debug!|info!|warn!|error!|trace!)')
+KEY_CALL = re.compile(r'\.(get|get_mut|contains_key|remove|entry)\(\s*$')
 FOLD = str.maketrans('ąćęłńóśźżĄĆĘŁŃÓŚŹŻ', 'acelnoszzACELNOSZZ')
 with open(os.path.join(HERE, 'lexicon.txt'), encoding='utf-8') as fh:
     LEX = set(fh.read().split())
+# Słowa funkcyjne polskie (bez diakrytyków) — obrona r3, zarzut 1 Evaluatora r3.
+FW = set('''nie jest sa wymaga wymagana wymagany wymagane wymagani zbyt brak brakuje juz istnieje
+moze moga lub oraz dla przez bez sie ktory ktora ktore jako gdy czy ze masz oferujesz odrzucone
+zablokowana zablokowany zablokowane niska niskie wysoka wysokie dozwolony dozwolona dozwolone
+nieznany nieznana tylko jeszcze przed nad pod miedzy'''.split())
 tok = re.compile(r'[a-z]+')
+# Słownik słów polskich z samego projektu (locales/pl, obrona r3, zarzut 1 Evaluatora r3):
+# tokeny ze źródła tłumaczeń PL, które nie są w słowniku angielskim (en_US, jeśli zainstalowany).
+EN = set()
+if os.path.exists('/usr/share/hunspell/en_US.dic'):
+    with open('/usr/share/hunspell/en_US.dic', encoding='latin-1') as fh:
+        EN = {l.split('/')[0].strip().lower() for l in fh if l.strip()}
+def _ftl_tokens(d):
+    out = set()
+    if os.path.isdir(d):
+        for _f in os.listdir(d):
+            if _f.endswith('.ftl'):
+                with open(os.path.join(d, _f), encoding='utf-8') as fh:
+                    for _l in fh:
+                        out.update(tok.findall(unicodedata.normalize('NFC', _l).translate(FOLD).lower()))
+    return out
+
+
+# VOC = tokeny z locales/pl, które nie są w en_US ani w locales/en (słowa polskie specyficzne dla projektu)
+_ROOT_LOC = os.path.join(HERE, '..', '..', '..', '..', 'locales')
+_EN_LOC = _ftl_tokens(os.path.join(_ROOT_LOC, 'en'))
+VOC = {w for w in _ftl_tokens(os.path.join(_ROOT_LOC, 'pl'))
+       if len(w) >= 3 and w not in EN and w not in _EN_LOC}
 
 
 def decode(t):
@@ -65,12 +105,27 @@ def decode(t):
 IDENT = re.compile(r'^[A-Za-z0-9_\-./:#@%&=+,;()\[\]{}<>|!?*\'\\]+$')
 
 
+def words_of(t):
+    return tok.findall(unicodedata.normalize('NFC', t).translate(FOLD).lower())
+
+
 def lex_hit(t):
     # identyfikatory i klucze danych (bez spacji, małe litery/_/-) nie są tekstem
     if IDENT.match(t) and not t[:1].isupper():
         return False
-    words = tok.findall(unicodedata.normalize('NFC', t).translate(FOLD).lower())
-    return any(w in LEX for w in words)
+    return any(w in LEX for w in words_of(t))
+
+
+def fw_hit(t):
+    if IDENT.match(t) and not t[:1].isupper():
+        return False
+    return any(w in FW for w in words_of(t))
+
+
+def voc_hit(t):
+    if IDENT.match(t) and not t[:1].isupper():
+        return False
+    return any(w in VOC for w in words_of(t))
 
 
 def paren_balance(s):
@@ -113,10 +168,12 @@ for dp, dn, fn in os.walk(root):
             for m in lit.finditer(l):
                 raw = m.group(1)
                 t = decode(raw)
-                if pl_diac.search(t) or pl_words.search(t) or lex_hit(t):
+                if pl_diac.search(t) or pl_words.search(t) or lex_hit(t) or fw_hit(t) or voc_hit(t):
                     kind = 'LOG' if is_log else 'TEKST'
+                    if kind == 'TEKST' and KEY_CALL.search(l[:m.start()]):
+                        kind = 'KLUCZ'
                     if (kind == 'LOG') == want_logs:
-                        out.append((rel, i + 1, raw))
+                        out.append((rel, i + 1, raw, kind))
 
 for r in out:
-    print('\t'.join([r[0], str(r[1]), r[2]]))
+    print('\t'.join([r[0], str(r[1]), r[2], r[3]]))
