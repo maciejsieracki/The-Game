@@ -6,7 +6,8 @@ name: Tools tests (node --test, every tools/**/*.test.mjs)
 # No paths filter on purpose: the test files read files all over the repository
 # (.github/workflows, Cargo.toml, rust-port/, src-tauri/), so a list of paths would be
 # long and would miss the next file that reads something new. The job runs in about
-# a minute, so it runs on every push and every pull request.
+# 20-45 seconds (measured locally: 20-25 s in a clean clone, up to 45 s on a machine
+# loaded by other jobs), so it runs on every push and every pull request.
 "on":
   push:
   pull_request:
@@ -36,8 +37,9 @@ jobs:
       # One node process per file, so every file is counted and its own result is known.
       # Red when: no file is found; the search and the index (git ls-files) disagree on the
       # number of files; a file exits non-zero or reports a failure; a file reports zero
-      # tests (a pattern that matches nothing can look green); a file does not run.
-      # Skipped tests are named in the log, not hidden.
+      # tests (a pattern that matches nothing can look green); a file does not run; a test
+      # is cancelled; the per-status counts do not add up to the total.
+      # Skipped and todo tests are named in the log, not hidden.
       - name: Run every tools test file
         shell: bash
         run: |
@@ -60,6 +62,7 @@ jobs:
           total_tests=0
           total_pass=0
           total_skip=0
+          total_todo=0
           runs=0
           for file in "${files[@]}"; do
             rc=0
@@ -68,13 +71,24 @@ jobs:
             pass=$(awk '$1 == "#" && $2 == "pass" { n = $3 } END { print n + 0 }' "$log")
             fail=$(awk '$1 == "#" && $2 == "fail" { n = $3 } END { print n + 0 }' "$log")
             skip=$(awk '$1 == "#" && $2 == "skipped" { n = $3 } END { print n + 0 }' "$log")
-            echo "$file: exit=$rc tests=$tests pass=$pass fail=$fail skipped=$skip"
+            todo=$(awk '$1 == "#" && $2 == "todo" { n = $3 } END { print n + 0 }' "$log")
+            cancelled=$(awk '$1 == "#" && $2 == "cancelled" { n = $3 } END { print n + 0 }' "$log")
+            echo "$file: exit=$rc tests=$tests pass=$pass fail=$fail skipped=$skip todo=$todo cancelled=$cancelled"
             if [ "$skip" -gt 0 ]; then
               grep -- '# SKIP' "$log" | sed "s|^|  skipped in $file: |" || true
+            fi
+            if [ "$todo" -gt 0 ]; then
+              grep -- '# TODO' "$log" | sed "s|^|  todo in $file: |" || true
             fi
             if [ "$rc" -ne 0 ] || [ "$fail" -ne 0 ]; then
               cat "$log"
               echo "::error::Tools test failed: $file"
+              failed=1
+            fi
+            # Every test must end as pass, fail, skipped or todo, and none may be cancelled.
+            if [ $((pass + fail + skip + todo)) -ne "$tests" ] || [ "$cancelled" -gt 0 ]; then
+              cat "$log"
+              echo "::error::Tools test results do not add up or a test was cancelled: $file"
               failed=1
             fi
             # Node 22 reports a file with no registered test as one test named after the path it was given.
@@ -90,10 +104,11 @@ jobs:
             total_tests=$((total_tests + tests))
             total_pass=$((total_pass + pass))
             total_skip=$((total_skip + skip))
+            total_todo=$((total_todo + todo))
             runs=$((runs + 1))
           done
           rm -f "$log"
-          echo "Files run: $runs of $count. Tests: $total_tests, pass: $total_pass, skipped: $total_skip"
+          echo "Files run: $runs of $count. Tests: $total_tests, pass: $total_pass, skipped: $total_skip, todo: $total_todo"
           if [ "$runs" -ne "$count" ]; then
             echo "::error::Only $runs of $count test files ran"
             exit 1
