@@ -203,14 +203,14 @@
       "polecenia": [["bash", "-c", "set -eo pipefail; root=$(git rev-parse --show-toplevel); pin_dir=$(mktemp -d); trap 'rm -rf \"$pin_dir\"' EXIT; git -C \"$root\" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data | tar -x -C \"$pin_dir\"; npm run harness:newgame-rust-path -- --pin-dir \"$pin_dir\""]]
     },
     "frontend-v2-testy-node": {
-      "opis": "Wszystkie testy node frontendu v2 (*.test.mjs w src/ i tools/), ta sama lista plikow co w frontend-v2.yml, bez tools/check-frontend-ci-paths.test.mjs (ta jest w frontend-ci-sciezki-testy). Pomiar 3 x: ok. 128 s real, 218-231 s CPU; dluga, uruchamiana tylko z --pelne",
+      "opis": "Wszystkie testy node frontendu v2 (*.test.mjs w src/ i tools/), ta sama lista plikow co w frontend-v2.yml, bez tools/check-frontend-ci-paths.test.mjs (ta jest w frontend-ci-sciezki-testy). Pomiar 3 x: ok. 128 s real, 218-231 s CPU; dluga, uruchamiana tylko z --pelne. Od D5-98 te same testy biegna z sonda odczytow (NODE_OPTIONS=--import, jak krok CI), a potem check-frontend-ci-paths.mjs --dynamic; jedno uruchomienie testow, pusty log = czerwono",
       "szybka": false,
       "katalog": "src-tauri/frontend-v2",
       "narzedzia": ["node"],
       "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
       "wymagaObiektowGit": ["86d510c667268880414d693532ca012c9310589e", "9b019a7d89090c7491a4c2ad75278a7a60d42a90", "dde5e90348c6d85d5530888bac4f68c939689c6c", "edb8fb56115e9dec0a58614dfb23ca6173d60c9a", "07d2fbd72f758705f8e1d59cc4968027ffbafe75"],
       "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujace piny: git fetch --no-tags --depth=1 origin <sha>",
-      "polecenia": [["bash", "-c", "set -eo pipefail; files=$(find src tools -name '*.test.mjs' | sort | grep -v '^tools/check-frontend-ci-paths[.]test[.]mjs$' || true); if [ -z \"$files\" ]; then echo 'brak plikow *.test.mjs w src/ i tools/' >&2; exit 1; fi; mapfile -t f <<< \"$files\"; echo \"Testy: ${#f[@]} plikow\"; node --test \"${f[@]}\""]]
+      "polecenia": [["bash", "-c", "set -uo pipefail; files=$(find src tools -name '*.test.mjs' | sort | grep -v '^tools/check-frontend-ci-paths[.]test[.]mjs$' || true); if [ -z \"$files\" ]; then echo 'brak plikow *.test.mjs w src/ i tools/' >&2; exit 1; fi; mapfile -t f <<< \"$files\"; echo \"Testy: ${#f[@]} plikow\"; log=$(mktemp); trap 'rm -f \"$log\"' EXIT; test_rc=0; NODE_OPTIONS=\"--import=$(pwd)/tools/check-frontend-ci-paths.probe.mjs\" CI_PATHS_PROBE_LOG=\"$log\" node --test \"${f[@]}\" || test_rc=$?; echo \"Sonda odczytow: $(wc -l < \"$log\") wpisow\"; guard_rc=0; node tools/check-frontend-ci-paths.mjs --dynamic \"$log\" || guard_rc=$?; if [ \"$test_rc\" -ne 0 ]; then exit \"$test_rc\"; fi; exit \"$guard_rc\""]]
     },
     "frontend-ci-sciezki-testy": {
       "opis": "Strażnik paths frontend-v2.yml: zgodność paths push i pull_request, testy strażnika i jego probe (bez npm ci)",
