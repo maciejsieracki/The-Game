@@ -63,5 +63,5 @@ Pełny cargo +1.100.1 test --locked --no-fail-fast silnika RAZ po ostatniej zmia
 ## WZNOWIENIE 2026-12-30
 Dołączony wip 8806a6b28. Toolchain jawnie cargo +1.100.1. Reguła KOD-EN obowiązuje.
 
-## ROZSTRZYGNIĘCIE DZIAŁU D6 (po obronie r2): K4 i counter-multipliers.json
-To sprawa techniczna działu, nie decyzja o grze (web nie ma takiego pliku pochodnego), więc nie idzie do właściciela. Przyjęty wariant (a): rust-port/engine/data/derived/counter-multipliers.json zostaje bez regeneracji. Warunek zmierzony w obronie r2: typy identyczne i pary 64/64 równe wyjściu generatora na pinie 07d2fbd72; surowe wyjście generatora nie parsuje się (derived.rs, deny_unknown_fields, brak meta). K4 dla tego jednego pliku uznaje się za spełnione z tym wyjątkiem; stare meta.pin_web trafia do raportu jako uwaga. Nie zmieniać derived.rs ani generatora.
+## KOREKTA K4 (runda 3, po ustaleniu FC r2 zarzut 1)
+Wyjątek dla counter-multipliers.json z rozstrzygnięcia po obronie r2 jest COFNIĘTY: bez decyzji właściciela nie zmienia się kryterium K4. Plik counter-multipliers.json jest regenerowany adapterem rust-port/engine/tests/p6_repin_counter_derived_adapter.mjs z wyjścia generatora na pinie 07d2fbd72 (meta: pin_web 07d2fbd72). Nie zmieniać derived.rs ani generatora.
