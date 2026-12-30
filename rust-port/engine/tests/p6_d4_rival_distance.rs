@@ -26,7 +26,7 @@ const VECTORS: &str = include_str!("p6_d4_rival_distance_vectors/web-rival-dista
 /// Foundings on which the session still differs from the web (map tag, founding mode). Both causes are in
 /// `src/domain/playable/first_city.rs`, outside this topic (BLOCK in its report):
 /// 1. `check_can_found` (`:198`) takes `min_dist_start_city_state()` = 5 (the cluster spacing,
-///    `clusters.ts:42`) where the web takes `MIN_CITY_DISTANCE_START_CITY_STATE` = 3 (`cities.ts:1119`);
+///    `clusters.ts:43`) where the web takes `MIN_CITY_DISTANCE_START_CITY_STATE` = 3 (`cities.ts:1119`);
 /// 2. `FoundContext::start_city_state_owners` is filled before the same-type city states get their
 ///    owners, so a foreign capital next to one of them is checked with 5 instead of 3.
 ///
