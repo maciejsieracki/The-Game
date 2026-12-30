@@ -6,9 +6,12 @@
 //! `gen_cluster_center_branches.mjs` (usage in its header). The hexes of the map are part of a vector,
 //! so both sides get the same map. `branches` are markers hit in the traced web code. A map is
 //! synthetic unless its name starts with `game-`; those come from the web generator of a new game.
+//! `place.otherFirst.<phase>`: without a hex for the player, index 0 goes to the first other centre.
 //!
 //! Branches without a vector cannot run in the web:
-//! - `clusters.ts:779`, fallback list with a hex: a hex that passes the player gate is in a mass, so it
+//! - `clusters.ts:3615`, player gates of the top-up loop: it needs an empty list of centres, but phase 5b (`:1364`)
+//!   always places one when there is land;
+//! - `:779`, fallback list with a hex: a hex that passes the player gate is in a mass, so it
 //!   is already in the strict list, which has the same sea gate;
 //! - `:2661`, second forced centre: `:2584` has just made the same choice from the same data;
 //! - `:3859`, a hex from the sea repair: the repair runs only when no hex passes the gates;
@@ -43,7 +46,7 @@ const VECTORS: &str =
     include_str!("p6_d4_cluster_center_branches_vectors/web-cluster-center-branches.json");
 
 /// Branches that must stay covered by the vectors.
-const BRANCHES: [&str; 28] = [
+const BRANCHES: [&str; 32] = [
     "compute.hex",
     "compute.massBelowScaledMinimum",
     "compute.none",
@@ -64,6 +67,10 @@ const BRANCHES: [&str; 28] = [
     "place.balanceMovesPlayer",
     "place.hex",
     "place.none",
+    "place.otherFirst.1",
+    "place.otherFirst.2",
+    "place.otherFirst.5",
+    "place.otherFirst.5b",
     "place.quarterMovesPlayer",
     "player.layout",
     "player.layoutOtherCenter",
@@ -342,7 +349,7 @@ fn vectors_cover_every_reachable_branch() {
     // `place.massBelowScaledMinimum` and `place.polar` describe the chosen hex, not a branch.
     let extra: Vec<&String> = hit
         .difference(&expected)
-        .filter(|b| !b.starts_with("place."))
+        .filter(|b| !matches!(b.as_str(), "place.massBelowScaledMinimum" | "place.polar"))
         .collect();
     let missing: Vec<&String> = expected.difference(&hit).collect();
     assert!(missing.is_empty(), "not covered: {missing:?}");

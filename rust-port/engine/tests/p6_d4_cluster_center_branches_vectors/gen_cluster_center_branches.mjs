@@ -45,6 +45,18 @@ const MARKERS = [
      }
      return fallback[0]?.h ?? null;`],
   ['placeClusterCentersAcrossLandmasses', PICK, site('place')],
+  // Without a hex for the player the first centre of another type takes index 0; `n` = phase that placed it.
+  ['placeClusterCentersAcrossLandmasses', '  // Faza 1:',
+    `let __seen = Boolean(playerCenter);
+     const __first0 = (n: string) => { if (!__seen && centers.length > 0) { __seen = true; __hit('place.otherFirst.' + n); } };
+     // Faza 1:`],
+  ['placeClusterCentersAcrossLandmasses', '  // Faza 2:', "__first0('1');\n  // Faza 2:"],
+  ['placeClusterCentersAcrossLandmasses', '  // Faza 3:', "__first0('2');\n  // Faza 3:"],
+  ['placeClusterCentersAcrossLandmasses', '  // Faza 5b', "__first0('5');\n  // Faza 5b"],
+  ['placeClusterCentersAcrossLandmasses', 'return centers.slice(0, nNeeded);',
+    "__first0('5b'); if (centers.length === 0) __hit('place.noCenter'); return centers.slice(0, nNeeded);"],
+  ['computeClusters', 'if (!cap) break;\n    centrumy.push(cap);',
+    "if (centrumy.length === 0) __hit(cap ? 'topUp.playerHex' : 'topUp.playerNone'); if (!cap) break;\n    centrumy.push(cap);"],
   ['placeClusterCentersAcrossLandmasses', 'centers.push(...balanced);',
     "if (balanced[0].q !== __first.q || balanced[0].r !== __first.r) __hit('place.balanceMovesPlayer'); centers.push(...balanced);"],
   ['placeClusterCentersAcrossLandmasses', 'const balanced = ', 'const __first = { ...centers[0]! }; const balanced = '],
@@ -299,6 +311,8 @@ const CASES = [
   ['no-center-sea-gate', () => fuzzCase(100003)],
   ['no-center-both-gates', () => fuzzCase(56)],
   ['no-center-states-add-capital', () => fuzzCase(240)],
+  ['no-center-other-first-phase-2', () => fuzzCase(3123)],
+  ['no-center-other-first-phase-5', () => fuzzCase(942)],
   ['layout-without-cities', () => fuzzCase(77)],
   ['layout-other-center', otherCenter],
   ['balance-moves-center', () => fuzzCase(97)],
@@ -312,8 +326,9 @@ const CASES = [
   ['forced-region-retries-plain', () => fuzzCase(1493)],
   ['resolved-capital', () => fuzzCase(582)],
   ['resolved-capital-states', () => fuzzCase(851)],
-  // maps of a new game, from `generujSwiat` of the pin
-//REAL
+  // maps of a new game, from `generujSwiat` of the pin (the second one takes minutes)
+  ['game-malenki-ziemia-30-seed1', () => realCase('Malenki', 'ziemia', 30, 1, '0')],
+  ['game-standardowy-wyspy-20-seed1-states', () => realCase('Standardowy', 'wyspy', 20, 1, '1')],
 ];
 
 if (mode === '--fuzz') {
@@ -328,7 +343,9 @@ if (mode === '--fuzz') {
   console.log(JSON.stringify({ real: rest.join('-'), err: r.clusters.error, draws: r.draws, sites: r.sites, hits: Object.keys(r.hits) }));
 } else if (mode === '--write') {
   const cases = CASES.map(([name, make]) => {
+    const start = Date.now();
     const c = make();
+    console.log(`${name}: ${Date.now() - start} ms`);
     const r = compute(gameMap(c.w, c.h, c.codes), c.opts);
     if (r.clusters.error) throw new Error(`${name}: ${r.clusters.error}`);
     return {
