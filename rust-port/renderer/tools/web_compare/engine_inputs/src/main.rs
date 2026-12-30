@@ -9,7 +9,10 @@
 //!   the glide, `main.ts:31213-31298`, `:31477-31544`, `:44084-44194` at pin
 //!   `07d2fbd72`), through `pathfinding::ruch_jednostek`;
 //! - `territory`: `{map, cities, owners}` → hexes per owner
-//!   (`collectTerritoryHexKeysByOwner`) and `civColorForOwner`.
+//!   (`collectTerritoryHexKeysByOwner`) and `civColorForOwner`;
+//! - `battle`: `{teren, worldTerrain, builtBuildingIds}` (web `BattleOpts`, no
+//!   units) → the terrain grid and the fort of the battle setup
+//!   (`battleScene.ts:2776-2817`, `:4158-4176`).
 //!
 //! The web side computes the same from the same request with its own modules
 //! (`tools/web_compare/entry.ts`); no result crosses from one to the other.
@@ -17,12 +20,15 @@
 use std::collections::BTreeMap;
 
 use civ_engine::data::civilizations::parse_civs;
+use civ_engine::domain::battle_setup::{setup_battle_field, BattleFieldInput, SiegeFieldInput};
+use civ_engine::domain::battle_setup_terrain::WorldTerrainInput;
 use civ_engine::domain::city_view::civ_color_for_owner;
 use civ_engine::domain::pathfinding::ruch_jednostek::{
     apply_fog_to_path_plan, build_move_occupancy, compute_reachable_occ, execute_march_step_occ,
     plan_path_turns_occ, PathTurnPlan, PlannedMarchDest, RuchHex, RuchJednostka, RuchMapa,
     TerenBazowy,
 };
+use civ_engine::domain::siege_city_fortification::CityFortificationKind;
 use civ_engine::domain::terrain::CityNode;
 use civ_engine::domain::territory::{collect_territory_hex_keys_by_owner, TerritoryNode};
 use serde_json::{json, Value};
@@ -238,6 +244,45 @@ fn territory(req: &Value) -> Value {
     })
 }
 
+fn battle(req: &Value) -> Value {
+    let world = &req["worldTerrain"];
+    let flag = |key: &str| world[key].as_bool().unwrap_or(false);
+    let field = setup_battle_field(&BattleFieldInput {
+        teren: req["teren"].as_str().expect("teren").to_owned(),
+        world_terrain: world["baza"].as_str().map(|baza| WorldTerrainInput {
+            baza: baza.to_owned(),
+            las: flag("las"),
+            rzeka: flag("rzeka"),
+        }),
+        siege: req["builtBuildingIds"]
+            .as_array()
+            .map(|ids| SiegeFieldInput {
+                built_building_ids: ids
+                    .iter()
+                    .map(|id| id.as_str().expect("building id").to_owned())
+                    .collect(),
+                tower_spacing: None,
+            }),
+        ..BattleFieldInput::default()
+    });
+    // `fort_dto` of `siege_battle_apply.rs`.
+    let (kind, tower) = match field.siege.as_ref().map(|s| s.fort_kind) {
+        None | Some(CityFortificationKind::None) => ("none", None),
+        Some(CityFortificationKind::Palisada) => ("palisada", Some("drewno")),
+        Some(CityFortificationKind::Mur) => ("mur", Some("kamien")),
+    };
+    json!({
+        "grid": {
+            "cols": field.map.cols(), "rows": field.map.rows(), "tiles": field.map.tiles(),
+        },
+        "desertPalette": field.desert_palette,
+        "fort": {
+            "kind": kind, "towerMaterial": tower,
+            "towerRows": field.siege.map(|s| s.tower_rows).unwrap_or_default(),
+        },
+    })
+}
+
 fn main() {
     let path = std::env::args()
         .nth(1)
@@ -247,6 +292,7 @@ fn main() {
     let out = match req["kind"].as_str() {
         Some("march") => march(&req),
         Some("territory") => territory(&req),
+        Some("battle") => battle(&req),
         other => panic!("unknown request kind {other:?}"),
     };
     println!("{out}");

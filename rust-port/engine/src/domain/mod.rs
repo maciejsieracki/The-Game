@@ -90,6 +90,7 @@ mod ids;
 pub mod improvement_build;
 pub mod improvements;
 pub mod js_math;
+pub mod map_gen_progress;
 pub mod map_generator;
 pub mod map_snapshot;
 pub mod map_view;
