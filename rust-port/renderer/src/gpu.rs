@@ -37,6 +37,9 @@
 //! - [`object_cache`] (R-CLAUDE-R3D-D1-ULEPSZENIA-SESJA-OKNO-20261223): the
 //!   improvement / deposit / village batches of the window, kept until the
 //!   groups change;
+//! - [`list_cache`] (R-CLAUDE-R3D-D1-OKNO-LISTA-PARTII-20261224): terrain,
+//!   rivers, borders, units, cities and billboards of the window as
+//!   [`SharedBatch`]es, kept while their source is the same;
 //! - [`effects`] (R-CLAUDE-R3D-CIENIE-MGLA-A): the sun shadow map
 //!   (`PCFSoftShadowMap`) and the scene fog of the web, driven by the render
 //!   quality tier ([`QualityTier`]), through [`render_batches_with`];
@@ -63,6 +66,7 @@ pub mod fog_of_war;
 pub mod image;
 pub mod label_sprites;
 pub mod lighting;
+pub mod list_cache;
 pub mod object_cache;
 pub mod objects;
 pub mod offscreen;
@@ -95,7 +99,7 @@ pub use draw::{
     geometry_bounds_center, render_batches, render_batches_cached,
     render_batches_persistent_target, render_batches_with, BatchMaterial, BatchTexture,
     BatchTopology, DrawCamera, FaceSide, FrameCacheStats, FrameCpuTimes, GpuFrameCache, MeshBatch,
-    Shading,
+    Shading, SharedBatch,
 };
 pub use effects::{
     casts_shadow, pcf_soft, receives_fog, receives_shadow, shadow_scene_key, FrameEffects,
@@ -112,6 +116,7 @@ pub use label_sprites::{
     unit_label_sprites, worker_icon_sprites, yield_label_sprites, UnitLabelTextures,
 };
 pub use lighting::{DirLight, SceneLights};
+pub use list_cache::{share, BillboardCache, MapListCache};
 pub use object_cache::{DecorBatchCache, MapObjectBatchCache, WonderBatchCache};
 pub use objects::{
     city_batches, city_outline_batches, ghost_batches, render_world, scene_batches, unit_batches,

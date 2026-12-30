@@ -370,7 +370,7 @@ fn test_texture(srgb: bool) -> BatchTexture {
     BatchTexture {
         width: 8,
         height: 8,
-        rgba,
+        rgba: rgba.into(),
         srgb,
         flip_y: true,
         mipmaps: true,
