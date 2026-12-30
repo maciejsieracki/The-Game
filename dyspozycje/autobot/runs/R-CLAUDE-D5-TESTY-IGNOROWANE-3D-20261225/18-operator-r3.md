@@ -57,7 +57,7 @@ Pliki nieśledzone `11-evaluator-r1.md`, `13-final-control-r1.md`, `15-evaluator
 - STATUS: był `DECISION_REQUIRED`, jest `PASS-WITH-NOTES` z odsyłaczem do tej rundy. G3 nie jest DECISION_REQUIRED (zarzut 6).
 - ZAKRES/BLOKADY pkt 1: G3 spełnione wariantem z istniejącym plikiem z wejściem `testy_ignorowane`, z poleceniem `gh api -X POST …/dispatches`, do wykonania przez dział po wypchnięciu gałęzi `-fc`.
 - `merge-tree` (zarzut 8): `18c846a038` + `a0912113f` → drzewo `483c60f397267c2dc2f9dd8bbf597347c2b66034`, rc 0. `57b592d35a` + `a0912113f` → drzewo `47b0d01063209c155fe693cfbc5aa04a0cf994e0`, rc 0. Dla commitu tej rundy `2c84f68d1e` + `a0912113f` → drzewo `3b6666623a3c27bc5eb958bd4e9f6681506033fd`, rc 0. `a0912113f` jest przodkiem `e5fad4d3f`.
-- KOD-EN (zarzut 9): 33 ostrzeżenia, nie 24: 19 w `tools/ignorowane-testy.mjs` i 14 w `tools/ignorowane-testy.test.mjs`. Wszystkie w nowych plikach tematu, polskie identyfikatory i literały (nit).
+- KOD-EN (zarzut 9): 43 ostrzeżenia, nie 24 i nie 33 (korekta Obrony r3, zarzut 3 Evaluatora r3): 22 w `tools/ignorowane-testy.mjs` i 21 w `tools/ignorowane-testy.test.mjs`. Pomiar `check-new-code-en.mjs --mode error --base 38e8e9e92670a0f6cf8d06c431334b120f4475d9`: rc 0, `0 hit(s); 43 warning(s)` na `2c84f68d1e`, `d97d58886d` i `18a4bea365`. Wszystkie w nowych plikach tematu, polskie identyfikatory i literały (nit).
 - Stub `src-tauri/frontend-v2/dist/index.html` nie był wymagany (zarzut 7).
 - Dodano tabelę G1 zgodną z listą po poprawkach 1–2.
 
@@ -69,7 +69,7 @@ Wykonane w worktree `/tmp/claude-0/s/978716030049/scratchpad/wt-ignorowane-3d` p
 - `node --test tools/*.test.mjs tools/i18n/*.test.mjs`: 520/520 zielone, rc 0.
 - `node tools/ignorowane-testy.mjs --straznik`: rc 0, „OK: 14 #[ignore] w zrodle, 14 wpisow na liscie, wszystkie z powodem”.
 - `node tools/ignorowane-testy.mjs --uruchom --tylko T99`: rc 2 (pusty filtr nie jest zielony).
-- `node tools/i18n/check-new-code-en.mjs --mode error --base 38e8e9e92670a0f6cf8d06c431334b120f4475d9`: rc 0, `0 hit(s); 33 warning(s)` (19 + 14 jak wyżej).
+- `node tools/i18n/check-new-code-en.mjs --mode error --base 38e8e9e92670a0f6cf8d06c431334b120f4475d9`: rc 0, `0 hit(s); 43 warning(s)` (22 + 21; korekta Obrony r3, patrz KOD-EN wyżej).
 - `git diff --check`: rc 0.
 - `merge-tree` z poz. 74 na commicie kodu: rc 0, czysto (patrz korekta 5).
 - Nie wykonano: `actionlint` (workflow nie zmieniany w tej rundzie), mutacje G7 na nowo (strażnik i testy jednostkowe pokrywają te same przypadki; mutacje M1–M4 z rundy 2 nie były powtarzane), przebieg G2 na lavapipe (poza zakresem poprawek; Evaluator r3 zmierzy). Nie uruchamiano `cargo` w tej rundzie, więc nie było czego usuwać (`.target` nie powstał).
