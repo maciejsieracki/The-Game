@@ -1892,6 +1892,19 @@ meadow around it. On a mountain or a wooded hill a mine or a deposit stands behi
 trees) of its own hex; on some shapes of the solid no pixel of it is left, in the web too, so the
 scenes put them on hexes that show them.
 
+**Ground under a small object** (R-CLAUDE-R3D-D1-CI-MAP-FLAT-20261230). The web draws each hex
+prism with radius `1.008 R` (`render/scene.ts`, Roblox style) and all flat land has one height, so
+two neighbouring hexes share a strip of coplanar top faces, under 2 px wide in these scenes. Which
+colour a pixel of that strip gets is depth fighting: it is not the same in SwiftShader and in
+lavapipe, nor in two lavapipe versions. A ROI of a small object holds only 4 to 6 SSIM windows, so
+where the two hexes differ in colour one such pixel in a flat window decides the verdict. The salt
+marker of `map_flat` stood on meadow next to plain: CI (Mesa 26.2.4) drew one pixel of
+`zloze_sol@16,7#1` in meadow where the web and Mesa 25.2.8 draw plain, SSIM 0.8906 against 0.9973.
+The marker now stands on plain, like the four hexes behind and beside it, and none of its ROIs
+reaches a strip of two colours; `farma@15,8`, on the meadow hex in front, now does (SSIM 0.9391 on
+Mesa 25.2.8, 0.9573 on 26.2.4). Put a new small object where its ROI has one ground colour behind
+it.
+
 Which scene judges which key (pin `07d2fbd72`):
 
 | key | ground | scene |
@@ -1955,13 +1968,13 @@ of the failing ROI. The narrowest is `wyrab`, a few planks between trees.
 | map_flat | droga@15,8 | 0.08 / 0.14 / 0.9934 | 0.71 / 0.00 / 0.9827 | 29.23 / 32.41 / 0.2466 | 30.36 / 33.19 / 0.2746 | 0.6534 / 0.6254 |
 | map_flat | tartak@16,8 | 0.16 / 0.00 / 0.9921 | 0.96 / 0.07 / 0.9821 | 6.25 / 11.40 / 0.6501 | 6.42 / 10.89 / 0.6254 | 0.2499 / 0.2746 |
 | map_flat | irygacja@16,6 | 0.65 / 1.23 / 0.9357 | 2.37 / 0.15 / 0.9475 | 6.04 / 11.60 / 0.7012 | 6.22 / 8.29 / 0.7817 | 0.1988 / 0.1183 |
-| map_flat | farma@15,8 | 0.21 / 0.31 / 0.9873 | 1.46 / 0.10 / 0.9785 | 12.53 / 18.83 / 0.6189 | 13.23 / 19.08 / 0.6275 | 0.2811 / 0.2725 |
+| map_flat | farma@15,8 | 0.91 / 1.94 / 0.9391 | 1.55 / 0.10 / 0.9759 | 13.20 / 20.46 / 0.5978 | 13.28 / 19.03 / 0.6392 | 0.3022 / 0.2608 |
 | map_flat | oboz_lowiecki@16,8 | 1.12 / 2.04 / 0.9209 | 1.21 / 0.07 / 0.9671 | 6.64 / 11.51 / 0.6191 | 6.27 / 9.28 / 0.7301 | 0.2809 / 0.1699 |
 | map_flat | bydlo@15,8 | 0.05 / 0.11 / 0.9995 | 0.75 / 0.11 / 0.9853 | 5.85 / 5.96 / 0.5794 | 6.39 / 6.16 / 0.5804 | 0.3206 / 0.3196 |
 | map_flat | fort@15,8 | 0.32 / 0.21 / 0.9741 | 1.54 / 0.17 / 0.9612 | 17.27 / 27.13 / 0.5802 | 18.95 / 27.21 / 0.5958 | 0.3198 / 0.3042 |
 | map_flat | zloze_gliny@18,5 | 0.27 / 0.00 / 0.9723 | 0.83 / 0.14 / 0.9712 | 4.80 / 8.33 / 0.6468 | 5.11 / 8.33 / 0.6869 | 0.2532 / 0.2131 |
 | map_flat | zloze_rudy@14,6 | 0.74 / 1.77 / 0.9285 | 1.41 / 0.00 / 0.9150 | 4.83 / 9.60 / 0.3476 | 4.13 / 5.56 / 0.4678 | 0.5524 / 0.4322 |
-| map_flat | zloze_sol@16,7 | 1.13 / 1.32 / 0.9392 | 1.62 / 0.22 / 0.9634 | 12.03 / 9.11 / 0.2813 | 10.59 / 9.09 / 0.2989 | 0.6187 / 0.6011 |
+| map_flat | zloze_sol@16,7 | 0.24 / 0.19 / 0.9422 | 0.83 / 0.00 / 0.9703 | 8.32 / 9.11 / 0.3162 | 7.39 / 7.78 / 0.3535 | 0.5838 / 0.5465 |
 | map_flat | zloze_konia@17,7 | 0.81 / 1.27 / 0.9641 | 1.26 / 0.06 / 0.9699 | 8.59 / 15.59 / 0.5053 | 9.36 / 14.71 / 0.5389 | 0.3947 / 0.3611 |
 | map_flat | zloze_konie@14,8 | 0.13 / 0.13 / 0.9941 | 0.94 / 0.22 / 0.9619 | 4.20 / 10.38 / 0.7259 | 4.97 / 9.99 / 0.7251 | 0.1741 / 0.1749 |
 | map_flattened | fort@15,5 | 0.17 / 0.25 / 0.9962 | 1.40 / 0.00 / 0.9768 | 7.95 / 9.40 / 0.6173 | 8.44 / 7.52 / 0.6197 | 0.2827 / 0.2803 |
