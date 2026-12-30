@@ -49,7 +49,7 @@ function defaultWorkflows() {
       { key: 'declaration-guard', name: 'Declaration guard', cargo: false },
     ],
     [`${WF}/rust-renderer.yml`]: [
-      { key: 'msrv-gpu', name: 'MSRV 1.88 build and tests (feature gpu)', pin: `${COMMON_MSRV}.0` },
+      { key: 'msrv-gpu', name: 'MSRV 1.88 compile of test targets (feature gpu, no run)', pin: `${COMMON_MSRV}.0` },
       { key: 'renderer', name: 'Renderer tests', pin: CI_RUST_VERSION },
     ],
     [`${WF}/rust-engine.yml`]: [{ key: 'engine', name: 'Engine tests', pin: CI_RUST_VERSION }],
