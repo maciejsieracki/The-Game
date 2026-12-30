@@ -130,3 +130,8 @@ E4. Nazwy testów i identyfikatory w nowych liniach po angielsku (FC r2, punkt 4
 E5. Barbarzyńca (FC r2, punkt 5): wystarczy opis w raporcie, bo stan portu nie ma jeszcze barbarzyńców; robi to poz. 9.
 E6. Zmiany sygnatur w istniejących testach (p6_eliminacja, p6_zdobycie_miasta_b, p6_tura_ai_db3, p6_cred_hak_kolejnosc) są przyjęte: wynikają z nowego typu zwracanego, bez zmiany asercji. Wystarczy lista w raporcie.
 E7. Test klienta z E1, lista refreshFog według zdarzeń, test zagnieżdżonego zapisu przez advance_turn i dołączenie sojusznika w grze domyka Obrona tej samej rundy 3.
+
+## WZNOWIENIE 2026-12-30 (po limicie użycia; to samo ID i ta sama runda)
+Dołączony wip e5fad4d3f; to jest baza bramek: `node tools/bramki-przed-push.mjs --base e5fad4d3f`. Logów testów nie commituj (streszczenie w raporcie wystarcza).
+E8. Odświeżenie kontaktów w środku tury (po walkach w fazie AI i po stratach w turze, web main.ts:34168, 38616, 39144): przyjęte jako jawne ograniczenie tego tematu, bo faza AI nie ma dostępu do sesji widzenia. Poprawkę robi poz. 100 KONTAKTY-RESZTA. Punkt 4 dopisku RUNDA 3 jest w tej części zdjęty; nie jest to powód do FAIL.
+E9. Dołączenie sojusznika przed turą 40 blokuje web (main.ts:23739), więc test od tury 40 jest właściwy. Test progu honoru w grze nie jest wymagany; wystarczy test funkcji.
