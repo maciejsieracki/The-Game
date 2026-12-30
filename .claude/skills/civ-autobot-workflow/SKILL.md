@@ -114,9 +114,9 @@ export default async function autobotOperatorEvaluator(input) {
   // Guard rundy (C-050): licznik rośnie PRZED dispatchem Operatora i jest
   // prowadzony przez orkiestratora, nie przez ten skrypt — tu tylko sprawdzamy,
   // że w ogóle wolno dispatchować.
-  if (round > 5) {
+  if (round > 10) {
     throw new Error(
-      "LIMIT-5-EXCEEDED — nie dispatchuj przez Workflow; wymagana jawna decyzja właściciela/orkiestratora (playbook C-050, C-053)."
+      "LIMIT-10-EXCEEDED — nie dispatchuj przez Workflow; wymagana jawna decyzja właściciela/orkiestratora (playbook C-050, C-053)."
     );
   }
 
@@ -159,7 +159,7 @@ export default async function autobotOperatorEvaluator(input) {
       operatorReport,
       evaluatorReport,
       nextStep:
-        "Orkiestrator decyduje o kolejnej rundzie poza tym skryptem (guard C-050, max 5 rund).",
+        "Orkiestrator decyduje o kolejnej rundzie poza tym skryptem (guard C-050, max 10 rund: 1–5 Haiku, 6–10 Sonnet medium).",
     };
   }
 
@@ -340,7 +340,7 @@ dopuszczenie npm run build / npm run dev (R-PROC-AUTOBOT.md §9 poz. 1).
 
 PROCEDURA NAPRAWCZA PRZY FAIL
 Evaluator wskazuje jeden konkretny defekt i poprawkę; runda N+1 idzie na TYM SAMYM
-ID i TEJ SAMEJ gałęzi, nie na nowej od zera. Po 5 rundach: LIMIT-5-EXCEEDED.
+ID i TEJ SAMEJ gałęzi, nie na nowej od zera. Po 5 rundach Haiku: Operator → Sonnet 5.5 medium od rundy 6; po 10 rundach: LIMIT-10-EXCEEDED.
 
 OGRANICZENIA WYJŚCIA
 - maksymalnie ok. 400 słów w raporcie (R-PROC-AUTOBOT.md §11)
@@ -391,7 +391,7 @@ NAPRAW/ODDAL/DO DECYZJI CZŁOWIEKA, dla każdej pozycji.
 ```
 
 Pełny opis mechanizmu (kiedy runda Obrony w ogóle się uruchamia, jak liczy się
-do limitu 5 rund, format tabeli śladu dla właściciela): `R-PROC-AUTOBOT.md` §3c.
+do limitu rund (5 Haiku + 5 Sonnet medium), format tabeli śladu dla właściciela): `R-PROC-AUTOBOT.md` §3c.
 
 ### 6a. Czego w prompcie nie może zabraknąć
 
@@ -411,7 +411,7 @@ do limitu 5 rund, format tabeli śladu dla właściciela): `R-PROC-AUTOBOT.md` �
   §9 (granice nienaruszalne), §11 (zasada czystości raportu), §12 (podział na węzły),
   §15 (cztery pola promptu), §16 (checklisty Evaluatora i Final Control)
 - `playbook.md` C-042 (Workflow nie zastępuje AutoBota), C-044 (kanon routingu), C-050
-  (limit 5 rund), C-051 (ledger+watchdog), C-054 (`DECISION_REQUIRED`), C-059
+  (limit 10 rund: 5+5), C-051 (ledger+watchdog), C-054 (`DECISION_REQUIRED`), C-059
   (integracja allowlist-only), C-061 (dwie ścieżki dispatchu, incydent źródłowy)
 - `.claude/skills/civ-autobot/SKILL.md` i `.claude/skills/autobots/SKILL.md` — Ścieżka B
   (różnicowanie wyłącznie przez prompt), używana też przez narzędzia bez koncepcji

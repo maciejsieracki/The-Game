@@ -45,7 +45,7 @@ nie z teorii. To jest pole pomijane najczęściej.>
 
 ## PROCEDURA NAPRAWCZA PRZY FAIL
 <Co dokładnie robi Evaluator: wskazuje jeden konkretny defekt i poprawkę; runda N+1
-idzie na TYM SAMYM ID i TEJ SAMEJ gałęzi. Po 5 rundach: `LIMIT-5-EXCEEDED`.
+idzie na TYM SAMYM ID i TEJ SAMEJ gałęzi. Po 5 rundach Haiku: Operator i Obrona → Sonnet 5.5 effort medium od rundy 6 (numeracja ciągła, pisemne uzasadnienie w dispatchu rundy 6); po 10 rundach: `LIMIT-10-EXCEEDED`.
 Przy temacie dzielonym na węzły wraca wyłącznie węzeł wskazany przez Evaluatora (§12).>
 
 ## GRANICE (naruszenie = FAIL)

@@ -13073,3 +13073,9 @@ PASS, ambush-c-shape-deploy 50/0, zelazo-gate 24/24, defeat-survivor-retreat-two
 - Bundle: MD5 f0551e9ca9979a6c45babd8a968a6476, SHA-256 8838bda9…090b87, 21 595 310 B, stempel 2026-12-22 08:21 PL. Readback GitHub Raw 07:22 UTC: 6/6 SHA-256 zgodne.
 - NIE ZMIERZONO: wygląd rzek w żywej grze (Chromium); czas generatora po scaleniu z F1012; map-gen-regression po r3.
 - LUKA (nie moja): F1009–F1012 nie mają wpisów w WERSJE.md ani odbioru. Rollback F1013 → F1012 (pliki zgodne z BASE 42d1930df).
+
+### 2026-12-30 — DECYZJA WŁAŚCICIELA: drabina modeli Operatora 5 + 5 rund (zmiana zasady AutoBota i skilli)
+- Polecenie: „jeżeli pięć razy nie udało się doprowadzić do końca na Haiku, to zmieniamy na Sonnet 5.5 na poziomie medium, żeby dokończył ten temat od szóstej rundy i miał możliwość ponownie zrobienia kolejnych pięciu poprawek; zmień też zasadę AutoBota i skill”.
+- Reguła: rundy 1–5 Operator HAIKU; po 5 nieudanych rundach Haiku tego samego ID rundy 6–10 Operator (i jego Obrona) SONNET 5.5 effort medium, numeracja ciągła (to nie jest reset licznika, C-053 dotyczy dalej cyklu po limicie); po 10. rundzie LIMIT-10-EXCEEDED i decyzja właściciela. Zastępuje dawną regułę „Sonnet po 2 nieudanych rundach Haiku”.
+- Zmienione: CLAUDE.md; docs/decyzje/R-PROC-AUTOBOT.md (§3 + status); docs/procesy/INDEX-PROCESU.md; README.md (C-053); .claude/skills/civ-autobot i civ-autobot-workflow; dyspozycje/autobot/SZABLON-00-DISPATCH.md; dyspozycje/ZASADA-MODELI-WORKFLOW.md; skrypt WEB-NEW.js (wymusza haikuFailures>=5, round>=6, sonnetWhy; Obrona Sonnet w rundach 6–10; etykieta rundy N/10).
+- NIE zmieniono: reguły Cursor/Codex (.cursor/rules — routing GPT, bez Haiku/Sonnet); wykonane wcześniej tematy (RIVFIX1 użył Sonneta po 2 rundach wg dawnej reguły).

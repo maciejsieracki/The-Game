@@ -62,14 +62,14 @@ Limit zużycia schodzi szybko, więc role MAJĄ być zróżnicowane (zasada 2 ni
 
 | Rola | Model |
 |---|---|
-| Operator | **HAIKU 5.5 — zawsze** |
-| Obrona Operatora | **HAIKU 5.5** |
+| Operator | **HAIKU 5.5** w rundach 1–5; **SONNET 5.5 (effort medium)** w rundach 6–10 tego samego ID (drabina niżej) |
+| Obrona Operatora | jak Operator danej rundy: HAIKU 5.5 w rundach 1–5, SONNET 5.5 (medium) w rundach 6–10 |
 | Evaluator | SONNET 5.5 |
 | Final Control | SONNET 5.5 |
 | Integracja orkiestratora (merge-tree, FF, rejestry) | model sesji |
 
-Sonnet na Operatorze **wyłącznie** po DWÓCH nieudanych rundach Haiku TEGO SAMEGO tematu (FAIL lub BLOCK bez kodu), z pisemnym uzasadnieniem w dispatchu — nigdy z góry „bo temat trudny”, nigdy „dla pewności”. Rundy integracyjne (merge + bramki), dokumentacyjne i audytowe = Haiku.
-Skrypt Workflow web: `scratchpad/WEB-NEW.js` i generowane z niego `WEB-<ID>.js` (`mkwf.sh`). Skrypt wymusza: Operator = Haiku; Sonnet na Operatorze tylko z `args.haikuFailures >= 2` i `args.sonnetWhy`; Obrona zawsze Haiku (poza Opus dla grafiki/pamięci Rust). Przed każdym `Workflow` sprawdź, że `opModel` = Haiku.
+**Drabina modeli Operatora (właściciel, 2026-12-30; zastępuje dawną regułę „Sonnet po 2 nieudanych rundach”):** rundy 1–5 Operator = HAIKU. Jeśli pięć rund Haiku tego samego tematu nie doprowadziło do PASS/PASS-WITH-NOTES (FAIL lub BLOCK bez kodu liczą się jak porażka), orkiestrator NIE zgłasza jeszcze limitu właścicielowi, tylko przełącza Operatora (i jego Obronę) na SONNET 5.5 z effortem medium i dokańcza temat od rundy 6, z kolejnymi pięcioma poprawkami (rundy 6–10). Numeracja jest CIĄGŁA (6, 7, …, 10) — to nie jest reset licznika. Po 10. rundzie bez PASS: `LIMIT-10-EXCEEDED` i decyzja właściciela. Wymagane pisemne uzasadnienie w dispatchu rundy 6 (liczba i werdykty rund 1–5). Nigdy z góry „bo temat trudny”, nigdy „dla pewności”. Rundy integracyjne (merge + bramki), dokumentacyjne i audytowe = Haiku.
+Skrypt Workflow web: `scratchpad/WEB-NEW.js` i generowane z niego `WEB-<ID>.js` (`mkwf.sh`). Skrypt wymusza: Operator = Haiku; Sonnet na Operatorze tylko z `args.haikuFailures >= 5`, `args.round >= 6` i `args.sonnetWhy` (wtedy Obrona też Sonnet, effort medium); w rundach 1–5 Obrona zawsze Haiku (poza Opus dla grafiki/pamięci Rust). Przed każdym `Workflow` sprawdź, że `opModel` = Haiku.
 Nie startuj tematów „dla zapełnienia” slotów, jeśli brak realnej pracy bez zależności od decyzji gameplay — oszczędzaj limit.
 
 ## ⚠ RAPORTOWANIE BACKGROUND TASKÓW (właściciel, 2026-11-12; obowiązkowe w KAŻDYM raporcie statusu)
@@ -79,14 +79,14 @@ Workflow uruchamiaj z czytelną nazwą: `scratchpad/mkwf.sh <ID> "<opis po polsk
 
 ## STAŁE ZASADY ORKIESTRATORA (właściciel przypomina je co sesję — czytaj PRZED każdą decyzją)
 
-1. **Cała praca merytoryczna przez Workflow** (Operator → Evaluator → Obrona → Final Control, max 5 rund,
-   FAIL wraca do TEGO SAMEGO ID). Orkiestrator tylko: pisze dispatch, uruchamia Workflow, czyta wyniki,
+1. **Cała praca merytoryczna przez Workflow** (Operator → Evaluator → Obrona → Final Control, rundy 1–5 Haiku,
+   rundy 6–10 Sonnet medium wg drabiny wyżej; FAIL wraca do TEGO SAMEGO ID). Orkiestrator tylko: pisze dispatch, uruchamia Workflow, czyta wyniki,
    integruje po Final Control, deployuje na ROBOCZĄ, robi `git push`, rejestry i sprzątanie dysku.
    NIGDY nie poprawiam kodu gry ręcznie, nie rozwiązuję konfliktów w kodzie ręcznie, nie „robię szybko sam".
 2. **Model Operatora = HAIKU 5.5 domyślnie** (zwykłe tematy: poprawki, testy, dokumentacja, REPIN z gotową
    tabelą, parametry). SONNET na Operatorze tylko z pisemnym UZASADNIENIEM w dispatchu (temat obiektywnie
-   trudny: synteza dużego diffu, wiele ścieżek, balans AI, kod Rust > 1 partii) albo po 2 nieudanych rundach
-   Haiku. OPUS 5.5 (wszystkie etapy) wyłącznie dla tematów pamięci/GPU/grafiki Rust. Obrona = Haiku;
+   trudny: synteza dużego diffu, wiele ścieżek, balans AI, kod Rust > 1 partii) albo po 5 nieudanych rundach
+   Haiku (rundy 6–10, effort medium, drabina wyżej). OPUS 5.5 (wszystkie etapy) wyłącznie dla tematów pamięci/GPU/grafiki Rust. Obrona = Haiku;
    Evaluator i Final Control = Sonnet. `opModel` w args Workflow ustawiaj ŚWIADOMIE — nie kopiuj
    „claude-sonnet-5-5" z poprzedniego wywołania z rozpędu.
 3. **Decyzje produktowe i liczbowe progi → pytanie ABC do właściciela** (AskUserQuestion, po polsku, opcje
@@ -148,7 +148,7 @@ Workflow uruchamiaj z czytelną nazwą: `scratchpad/mkwf.sh <ID> "<opis po polsk
 Każdy etap zapisuje w `dyspozycje/autobot/runs/<ID>/`:
 
 ```text
-STATUS: PASS | PASS-WITH-NOTES | FAIL | BLOCK | TIMEOUT | INFRA | LIMIT-5-EXCEEDED | DECISION_REQUIRED | INTEGRATION_PENDING
+STATUS: PASS | PASS-WITH-NOTES | FAIL | BLOCK | TIMEOUT | INFRA | LIMIT-10-EXCEEDED | DECISION_REQUIRED | INTEGRATION_PENDING
 DOMAIN: GAME | PROCESS | INFRA | INFORMATIONAL
 TEMAT: <pełne ID>
 GOAL: <cel końcowy>
