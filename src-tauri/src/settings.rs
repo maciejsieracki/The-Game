@@ -101,6 +101,37 @@ pub fn write_language(dir: &Path, language: &str) -> Result<String, SettingsErro
     Ok(lang.to_owned())
 }
 
+/// Language of the native windows: the stored choice, or EN (the fallback)
+/// when there is none. The system language is not known here.
+fn window_language(language: Option<&str>) -> &'static str {
+    civ_i18n::negotiate(language.unwrap_or(civ_i18n::FALLBACK_LANG))
+}
+
+/// Window title from a key of `locales/*/common.ftl`, in the stored language.
+#[must_use]
+pub fn window_title(language: Option<&str>, key: &str) -> String {
+    civ_i18n::Localizer::new(window_language(language)).t(key, &[])
+}
+
+/// Script that sets `lang` of the page's `<html>` element to the stored language.
+#[must_use]
+pub fn set_document_lang_script(language: Option<&str>) -> String {
+    let lang = serde_json::to_string(window_language(language)).unwrap_or_else(|_| "\"en\"".into());
+    format!("document.documentElement.lang = {lang};")
+}
+
+/// Init script of a page: sets `lang` before its scripts run, whether or not
+/// `<html>` exists yet when the script starts.
+#[must_use]
+pub fn document_lang_init_script(language: Option<&str>) -> String {
+    let set = set_document_lang_script(language);
+    format!(
+        "(function () {{ function apply() {{ {set} }} \
+         if (document.documentElement) {{ apply(); }} \
+         else {{ document.addEventListener('DOMContentLoaded', apply); }} }})();"
+    )
+}
+
 /// Stores one key atomically (temp file + rename), keeping the other keys of
 /// an existing valid settings file.
 fn write_key(dir: &Path, key: &str, value: Value) -> Result<(), SettingsError> {
@@ -296,6 +327,65 @@ mod tests {
         }
         assert_eq!(read_language(&dir), Some("pl".to_owned()));
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn window_titles_follow_the_stored_language() {
+        assert_eq!(
+            window_title(Some("pl"), "window-title-map3d"),
+            "Civ The Game - mapa 3D"
+        );
+        assert_eq!(
+            window_title(Some("pl"), "window-title-battle-panels"),
+            "Civ The Game - panele bitwy"
+        );
+        assert_eq!(
+            window_title(Some("en"), "window-title-map3d"),
+            "Civ The Game - 3D map"
+        );
+        assert_eq!(
+            window_title(Some("en"), "window-title-battle-panels"),
+            "Civ The Game - battle panels"
+        );
+    }
+
+    #[test]
+    fn without_a_choice_or_with_an_unknown_one_the_window_is_english() {
+        assert_eq!(
+            window_title(None, "window-title-map3d"),
+            "Civ The Game - 3D map"
+        );
+        assert_eq!(
+            window_title(Some("de"), "window-title-map3d"),
+            "Civ The Game - 3D map"
+        );
+        assert_eq!(
+            set_document_lang_script(None),
+            "document.documentElement.lang = \"en\";"
+        );
+        assert_eq!(
+            set_document_lang_script(Some("de")),
+            "document.documentElement.lang = \"en\";"
+        );
+    }
+
+    #[test]
+    fn page_language_script_names_the_stored_language() {
+        assert_eq!(
+            set_document_lang_script(Some("pl")),
+            "document.documentElement.lang = \"pl\";"
+        );
+        assert_eq!(
+            set_document_lang_script(Some("en")),
+            "document.documentElement.lang = \"en\";"
+        );
+        let init = document_lang_init_script(Some("pl"));
+        assert!(
+            init.contains("document.documentElement.lang = \"pl\";"),
+            "{init}"
+        );
+        assert!(init.contains("DOMContentLoaded"), "{init}");
+        assert!(!init.contains("\"en\""), "{init}");
     }
 
     #[test]

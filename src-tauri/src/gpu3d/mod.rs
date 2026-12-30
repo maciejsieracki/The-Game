@@ -104,6 +104,9 @@ pub const VIEW_CHANGED_EVENT: &str = "map-view://changed";
 /// Command of `settings.rs` that stores the language.
 const LANGUAGE_COMMAND: &str = "set_language_setting";
 
+/// Key of the title of the 3D window in `locales/*/common.ftl`.
+const MAP_TITLE_KEY: &str = "window-title-map3d";
+
 /// Whether the window `label` is the [`input_target`] (its own input only).
 #[must_use]
 pub fn listens_as_input(label: &str) -> bool {
@@ -298,8 +301,10 @@ fn window_for(app: &tauri::App, target: Target) -> Result<WebviewWindow, String>
         Target::SeparateWindow => {
             // Transparent input page (KAMERA-C): DOM listeners -> `gpu3d://input`.
             // Hidden until the stored map view is applied (FRONT-PRZELACZNIK-A).
+            let language = stored_language(app.handle());
             WebviewWindowBuilder::new(app, WINDOW_LABEL, WebviewUrl::App(PAGE_PATH.into()))
-                .title("Civ The Game - 3D map")
+                .title(settings::window_title(language.as_deref(), MAP_TITLE_KEY))
+                .initialization_script(settings::document_lang_init_script(language.as_deref()))
                 .inner_size(1280.0, 800.0)
                 .transparent(true)
                 .visible(false)
@@ -441,10 +446,25 @@ pub fn guarded_commands<R: Runtime>(
         // The command is not `async`: the choice is stored when it returns.
         let known = next(invoke);
         if let Some(app) = app {
-            panel_window::set_language(&app, stored_language(&app));
+            let chosen = stored_language(&app);
+            panel_window::set_language(&app, chosen.clone());
+            set_map_window_language(&app, chosen.as_deref());
         }
         known
     })
+}
+
+/// Title and page language of the 3D window follow the language the player chose.
+fn set_map_window_language<R: Runtime>(app: &AppHandle<R>, language: Option<&str>) {
+    let Some(window) = app.get_webview_window(WINDOW_LABEL) else {
+        return;
+    };
+    if let Err(e) = window.set_title(&settings::window_title(language, MAP_TITLE_KEY)) {
+        log::warn!("gpu3d: {WINDOW_LABEL}: cannot set the title: {e}");
+    }
+    if let Err(e) = window.eval(settings::set_document_lang_script(language)) {
+        log::warn!("gpu3d: {WINDOW_LABEL}: cannot set the page language: {e}");
+    }
 }
 
 /// Lazy path (Linux/GTK): tries to create the surface of the shown 3D window

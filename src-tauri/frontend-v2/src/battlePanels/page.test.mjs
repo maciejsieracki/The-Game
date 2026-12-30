@@ -121,15 +121,19 @@ test('the page tells where the panels are and that the mouse goes through them',
 test('the language of the player, at once', () => {
   const left = () => port().querySelector('[data-siege-panel="left"]').textContent;
   send({ ...state, catapults: 0 }, 'en');
+  assert.equal(W.document.documentElement.lang, 'en', 'page language follows the choice');
   assert.match(left(), /Wall integrity.*Wall segment damaged.*catapults are needed/s);
   assert.doesNotMatch(port().textContent, /[ąćęłńóśźż]|\[bpan/i);
   send({ ...state, gateOpen: true }, 'en');
   assert.match(port().textContent, /Storm points.*Gate breach open.*Defenders on the walls2 units/s);
   assert.doesNotMatch(port().textContent, /[ąćęłńóśźż]|\[bpan/i);
   send({ ...state, catapults: 0 }, 'pl');
+  assert.equal(W.document.documentElement.lang, 'pl', 'page language follows the choice');
   assert.match(left(), /Integralność murów.*potrzebne katapulty/s);
   send(state, 'en');
+  assert.equal(W.document.documentElement.lang, 'en');
   send(state, null);
+  assert.equal(W.document.documentElement.lang, 'pl', 'no choice: language of the system');
   assert.match(left(), /Integralność murów/, 'no choice: language of the system');
 });
 
