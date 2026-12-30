@@ -180,8 +180,9 @@ test('cli: a SCENES token outside the class [a-z_-] fails the run with exit 2, t
 
 test('cli: a scene removed from the high step fails the run (exit 1, the scene named)', () => {
   const workflow = readFileSync(REAL.workflow, 'utf8');
-  assert.equal(workflow.split(' owner_colors\n').length, 2, 'owner_colors must end exactly one list line');
-  const mutated = workflow.replace(' owner_colors\n', '\n');
+  const listed = /^(\s*WEB_COMPARE_SCENES: .*) owner_colors(?= |$)/gm;
+  assert.equal([...workflow.matchAll(listed)].length, 1, 'owner_colors must be in exactly one list line');
+  const mutated = workflow.replace(listed, '$1');
   withFiles({ workflow: mutated }, (paths) => {
     const result = runGuard(['--workflow', paths.workflow]);
     assert.equal(result.status, 1, `${result.stdout}\n${result.stderr}`);
