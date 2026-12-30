@@ -357,7 +357,9 @@ jobs:
       # wonder_ruins, wonder_ruins_b and wonder_ruins_c (the ruin of every wonder,
       # R-CLAUDE-R3D-D1-SCENA-CUDA-RUINA-20261230): 0.18-0.23 / 0.9909-0.9928,
       # worst ROI SSIM 0.9427; a missing ruin, the standing wonder or another model
-      # turns a ROI of every wonder red; tests/wonders_web_parity.rs compares the data.
+      # turns a ROI of every wonder red, a body that keeps its colours under the grey
+      # banner one of 18 wonders (not hamonga, grey stone only);
+      # tests/wonders_web_parity.rs compares the data.
       - name: Web compare at quality high (MSAA, llvmpipe reference, 74 scenes)
         if: success() || failure()
         env:

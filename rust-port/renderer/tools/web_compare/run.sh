@@ -24,8 +24,10 @@
 #      the labels starting with <prefix>, e.g. `stack:`, left out of the Rust
 #      frame only, so their ROI must fail).
 #      WEB_COMPARE_KEEP_INTACT=<wonderId|all> (wonder_ruins*: the standing
-#      wonder instead of its ruin in the Rust frame; there WEB_COMPARE_DROP_LABEL
-#      and _SWAP_LABEL take wonder ids too, README "Wonder ruins").
+#      wonder instead of its ruin in the Rust frame), WEB_COMPARE_KEEP_BODY=
+#      <wonderId|all> (there: the body of the standing wonder under the grey
+#      banner; there WEB_COMPARE_DROP_LABEL and _SWAP_LABEL take wonder ids too,
+#      README "Wonder ruins").
 #      WEB_COMPARE_DROP_LABEL also works in token_signs / general_ring*
 #      (`stars:`, `commander:`, `barracks:`, `forge:`, `owner:`, `general:`;
 #      `stars:` has its own ROIs in token_signs only; general_ring* fail

@@ -73,12 +73,14 @@
 //!   the sea and dry land.
 //!
 //! Scenes of R-CLAUDE-R3D-CUDA-MODELE-ROI-20261223 (all with ROI):
-//! - `wonder_ruins` / `wonder_ruins_b` / `wonder_ruins_c`: the ruin of every
-//!   wonder model, `ruin` from the engine ([`ruins`]);
 //! - `wonders` / `wonders_b` / `wonders_c` / `wonders_d`: the 19 world wonders of pin
 //!   `wonders.json` plus one ruin (`WONDERS`), 5 per scene on flat hexes 2
 //!   apart, closer camera, web `WonderRenderer.sync` (`scene.json` `wonders`), Rust
 //!   `WonderRenderer::sync` → `gpu::wonder_batches`.
+//!
+//! Scenes of R-CLAUDE-R3D-D1-SCENA-CUDA-RUINA-20261230 (all with ROI, code and
+//! negative tests in [`ruins`]): `wonder_ruins` / `wonder_ruins_b` /
+//! `wonder_ruins_c`, the ruin of every wonder model, `ruin` from the engine.
 //!
 //! Scene of R-CLAUDE-R3D-D1-CLAY-ROI-20261223 (with ROI):
 //! - `small_objects`: clay, copper, sheep and ore on unobstructed hexes, close

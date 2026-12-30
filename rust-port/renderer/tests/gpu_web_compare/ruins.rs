@@ -14,17 +14,20 @@
 //! The data of the game never reaches era 7 (`tech.json` stops at era 3), so
 //! this is the only way to see a ruin.
 //!
-//! Two ROIs per wonder: `ruin:<id>` around the model and `banner:<id>` around
-//! the owner banner, where the ruin differs most on grey stone. A third,
-//! `accent:<id>`, for the wonders of [`ACCENTS`]: there the camera sees too
-//! little of the banner, and the standing wonder stays inside the thresholds of
-//! the other two, so the ROI is on the largest mesh of one of its coloured
-//! materials (for `koloseum` the part of the arena the arches leave open).
-//! Negative tests,
-//! each with a wonder id or `all` (the ROIs come from the correct frame):
+//! Three ROIs per wonder: `ruin:<id>` around the model, `banner:<id>` around
+//! the owner banner and `accent:<id>` on a coloured material of the body
+//! ([`ACCENTS`]). The grey of the ruin hardly changes grey stone, so the body
+//! as a whole (`ruin:`) stays inside the thresholds even when it keeps its
+//! colours; the `accent:` ROI is what judges the body. `hamonga` is grey stone
+//! only (no 8x8 window of it goes past MAE 4.1 when it keeps its colours,
+//! threshold 8): no `accent:` ROI, its body is held by the data test
+//! (`ruins_are_bit_identical_to_web`) and its banner by `banner:`.
+//! Negative tests, each with a wonder id or `all` (the ROIs come from the correct frame):
 //! - `WEB_COMPARE_DROP_LABEL=<id>`: the ruin is missing (also
 //!   `WEB_COMPARE_DROP_OBJECT=1`, the first one);
 //! - `WEB_COMPARE_KEEP_INTACT=<id>`: the standing wonder instead of the ruin;
+//! - `WEB_COMPARE_KEEP_BODY=<id>`: the body keeps the standing colours, only
+//!   the banner is grey;
 //! - `WEB_COMPARE_SWAP_LABEL=<id>=<other>`: the ruin of another model
 //!   (`all=next`: each shows the next one of the scene).
 
@@ -45,18 +48,33 @@ const FIRST: Hex = (10, 7);
 /// Camera distance relative to `object_camera`.
 pub const ZOOM: f64 = 0.35;
 
-/// `(wonderId, material, part)` of the `accent:` ROIs: the roof of the hall,
-/// the sand of the arena, the beam of the gate. `part` = `[x0, y0, x1, y1]` as
-/// fractions of the screen box of the mesh; the arches of `koloseum` cover most
-/// of its arena, so only a cell of that box is mostly sand.
-const ACCENTS: [(&str, MaterialSlot, [f64; 4]); 3] = [
-    (
-        "osada_aschaffenburg",
-        MaterialSlot::Thatch,
-        [0.0, 0.0, 1.0, 1.0],
-    ),
+/// The whole screen box of the mesh.
+const WHOLE: [f64; 4] = [0.0, 0.0, 1.0, 1.0];
+
+/// `(wonderId, material, part)` of the `accent:` ROIs: every wonder but
+/// `hamonga`. The ROI is on the largest mesh (screen box) of the material;
+/// `part` = `[x0, y0, x1, y1]` as fractions of that box, where only a part of
+/// it shows the material (the arches of `koloseum` cover most of its arena) or
+/// only a part changes enough in ruin (lit faces).
+const ACCENTS: [(&str, MaterialSlot, [f64; 4]); 18] = [
+    ("piramidy", MaterialSlot::Sand, [0.0, 0.25, 0.75, 0.8]),
+    ("wielka_stela", MaterialSlot::Gold, WHOLE),
+    ("wiszace_ogrody", MaterialSlot::Leaf, WHOLE),
+    ("wyrocznia", MaterialSlot::Gold, WHOLE),
+    ("roquepertuse", MaterialSlot::Thatch, WHOLE),
+    ("stupa_sanchi", MaterialSlot::Gold, WHOLE),
+    ("petra", MaterialSlot::Rock, WHOLE),
+    ("kolos", MaterialSlot::Bronze, WHOLE),
+    ("osada_aschaffenburg", MaterialSlot::Thatch, WHOLE),
+    ("ziggurat", MaterialSlot::Mud, [0.4, 0.0, 0.6, 0.1]),
+    ("mundo_perdido", MaterialSlot::Gold, WHOLE),
+    ("terakotowa_armia", MaterialSlot::Clay, WHOLE),
     ("koloseum", MaterialSlot::Sand, [0.4, 0.25, 0.6, 0.5]),
-    ("brama_narodow", MaterialSlot::Gold, [0.0, 0.0, 1.0, 1.0]),
+    ("dur_sharrukin", MaterialSlot::Mud, [0.1, 0.0, 0.9, 0.5]),
+    ("brama_narodow", MaterialSlot::Gold, WHOLE),
+    ("palac_weiyang", MaterialSlot::Red, WHOLE),
+    ("yerkapi", MaterialSlot::Earth, [0.7, 0.2, 0.8, 0.4]),
+    ("posag_peruna", MaterialSlot::Wood, [0.1, 0.0, 0.9, 0.3]),
 ];
 
 /// Era of every owner in the two frames: the last era of `tech.json`, then one
@@ -163,6 +181,42 @@ fn broken(
         })
         .collect();
     (out, changed)
+}
+
+/// `WEB_COMPARE_KEEP_BODY`: the body of the standing wonder under the banner
+/// of the ruin, i.e. the frame of a port that greys the banner only. Geometry
+/// is the same in both states, so a batch is swapped for the one of its label.
+fn keep_body(
+    out: &mut [MeshBatch],
+    standing: &[MeshBatch],
+    renderer: &WonderRenderer,
+    ids: &[String],
+) {
+    for id in ids {
+        let model = renderer
+            .wonders()
+            .iter()
+            .find(|w| w.key.split('@').next() == Some(id.as_str()))
+            .expect("ruin of the scene");
+        let prefix = format!("wonder:{}#", model.key);
+        let mut swapped = 0;
+        for batch in out.iter_mut() {
+            let Some(rest) = batch.label.strip_prefix(&prefix) else {
+                continue;
+            };
+            let node: usize = rest.split('~').next().unwrap().parse().expect("node");
+            if node + 2 >= model.model.nodes.len() {
+                continue;
+            }
+            *batch = standing
+                .iter()
+                .find(|b| b.label == batch.label)
+                .expect("the same mesh of the standing wonder")
+                .clone();
+            swapped += 1;
+        }
+        assert!(swapped > 0, "{id}: no body mesh");
+    }
 }
 
 /// The wonders of the scene and its frame json.
@@ -280,7 +334,12 @@ pub fn scene(
         assert_eq!(banner.len(), 2, "{id}: pole and flag");
         boxes.push((format!("ruin:{id}"), batch_box(&all, cam)));
         boxes.push((format!("banner:{id}"), batch_box(&banner, cam)));
-        if let Some((_, slot, [x0, y0, x1, y1])) = ACCENTS.iter().find(|a| a.0 == id) {
+        let accent = ACCENTS.iter().find(|a| a.0 == id);
+        assert!(
+            accent.is_some() || id == "hamonga",
+            "{id}: no accent ROI for its body"
+        );
+        if let Some((_, slot, [x0, y0, x1, y1])) = accent {
             let area = |b: &[f64; 4]| (b[2] - b[0]) * (b[3] - b[1]);
             let accent = own
                 .iter()
@@ -317,7 +376,11 @@ pub fn scene(
         }
     }
     let (after, changed) = broken(&ruins, items);
-    let out = if changed { play(&after).1 } else { correct };
+    let mut out = if changed { play(&after).1 } else { correct };
+    let kept = named("WEB_COMPARE_KEEP_BODY", items);
+    if !kept.is_empty() {
+        keep_body(&mut out, &play(&standing).1, &renderer, &kept);
+    }
     let json = serde_json::json!({ "ruins": web, "roi": roi });
     (out, json)
 }

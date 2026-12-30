@@ -2250,16 +2250,27 @@ rebuild. The web computes the same from the same request (`entry.ts`, `sc.ruins`
 order; bit for bit): `ruins_are_bit_identical_to_web` in `tests/wonders_web_parity.rs` with
 `tests/fixtures/wonder_ruins/`. No difference of the port was found; no renderer change.
 
-ROIs: `ruin:<id>` (the model), `banner:<id>` (the owner banner; grey stone hardly changes, the
-banner does) and `accent:<id>` for `osada_aschaffenburg`, `koloseum` and `brama_narodow`, whose
-banner the camera sees too little of (the roof of the hall, a cell of the arena, the beam).
+ROIs: `ruin:<id>` (the model), `banner:<id>` (the owner banner) and `accent:<id>` on a coloured
+material of the body, for every wonder but `hamonga` (`ACCENTS` in `ruins.rs`: the largest mesh of
+the material, for some only a part of its box). The grey of the ruin hardly changes grey stone, so
+`ruin:` stays inside the thresholds when the body keeps its colours: `accent:` is the ROI that
+judges the body. `hamonga` is `stone` only (no 8x8 window of it goes past MAE 4.1 in such a case,
+threshold 8): its body is held by the data test `ruins_are_bit_identical_to_web` alone, its banner
+by `banner:hamonga`.
 Negative tests (`all` or a wonder id): `WEB_COMPARE_DROP_LABEL=<id>` (no ruin),
-`WEB_COMPARE_KEEP_INTACT=<id>` (the standing wonder), `WEB_COMPARE_SWAP_LABEL=<id>=<other>` or
-`all=next` (the ruin of another model). With `all`, every wonder has a red ROI in each of the three
-and in both qualities: missing and other model turn the `ruin:` or `banner:` ROI red; the standing
-wonder turns only `banner:` / `accent:` red, its `ruin:` ROI stays inside the thresholds (worst MAE
-7.5 `petra`). The narrowest standing wonders: `koloseum` accent MAE 8.8 (medium), `ziggurat` banner
-9.5, `osada_aschaffenburg` accent 9.9 (threshold 8).
+`WEB_COMPARE_KEEP_INTACT=<id>` (the standing wonder), `WEB_COMPARE_KEEP_BODY=<id>` (the body of
+the standing wonder under the grey banner) and `WEB_COMPARE_SWAP_LABEL=<id>=<other>` or
+`all=next` (the ruin of another model). With `all`, in both qualities:
+
+- no ruin, other model: red ROIs for each of the 19 wonders;
+- standing wonder: red for each of the 19 (`accent:` of 18, `banner:` of 16);
+- grey banner only: red `accent:` for each of the 18 (also `banner:wyrocznia`, `banner:petra`);
+  `hamonga` stays green.
+
+No `ruin:` ROI turns red for the standing wonder or for the grey banner only. The narrowest
+`accent:` ROIs of the standing wonder, MAE medium / high (threshold 8): `yerkapi` 8.67 / 8.65,
+`koloseum` 8.81 / 9.91, `ziggurat` 9.25 / 9.02, `dur_sharrukin` 9.50 / 9.20. The grey changes
+their `earth` / `mud` / `sand` by little, hence the small margin (the frames are deterministic).
 
 Measured 2026-12-30 (SwiftShader / llvmpipe references):
 
