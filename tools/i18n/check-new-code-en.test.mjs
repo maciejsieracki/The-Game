@@ -1017,7 +1017,7 @@ test('R6-2 zero base: a candidate named like the own branch is a candidate when 
 });
 
 test('zero base on the wip branch itself: its remote-tracking tip is the base, so lines already pushed are not counted', () => {
-  // The local gate runs with --base 000..., --push and the current branch as own branch. The
+  // The local gate runs with --base 000..., --push and no --own-branch. The
   // remote-tracking ref of that branch is its previous tip. With that ref skipped as a candidate the
   // base fell back to the default branch, and every old line of the branch was counted again.
   // Expected: one hit, from the merged branch (feature). The old Polish line on wip is not counted.
@@ -1153,10 +1153,11 @@ test('M3 merge head already inside a candidate tip: no merge is left unlinted (0
   assert.match(run.stdout, /merges not linted 0;/);
 });
 
-// B7: a local run without --own-branch takes the current branch as the own branch, as CI does.
-test('B7 local run: the current branch is the own branch when no --own-branch is given', () => {
-  // The remote-tracking tip of the checked-out branch is its previous tip: it is the zero base for
-  // the local run (as for the explicit --own-branch run), so only the new commit is counted.
+// B7: a local run without --own-branch does not take the current branch as the own branch.
+test('B7 local run: the checked-out branch is not taken as the own branch; its remote-tracking tip is the zero base', () => {
+  // The local gate (map entry, no --own-branch) passes only the remote-tracking candidates. The
+  // remote-tracking tip of the checked-out branch is its previous tip: it is the zero base for the
+  // local run (as for the explicit --own-branch run), so only the new commit is counted.
   const repo = makeRepo();
   commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
   git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-other']);
@@ -1166,9 +1167,10 @@ test('B7 local run: the current branch is the own branch when no --own-branch is
   git(repo, ['update-ref', 'refs/remotes/origin/rust-port-wip/civ3-own', 'HEAD']);
   commit(repo, { 'tools/own2.mjs': CLEAN_JS }, 'new own commit, checked out');
   const args = ['--base', ZERO_SHA, '--fallback-base', 'main',
-    '--base-candidate', 'refs/heads/rust-port-wip/civ3-*', '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*'];
+    '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*'];
   const local = lintJson(repo, args);
   assert.equal(local.mergeBase, oldTip, 'the remote-tracking tip of the checked-out branch is the zero base');
+  assert.equal(local.ownCommits, 1, 'only the new commit is counted');
   const explicit = lintJson(repo, [...args, '--own-branch', 'rust-port-wip/civ3-own']);
   assert.equal(explicit.mergeBase, oldTip);
 });
@@ -1648,6 +1650,32 @@ test('H3 fresh branch at the wip tip: no own lines, the note names the wip SHA, 
   // Control: a Polish line in a commit of the fresh branch itself is still a hit.
   commit(repo, { 'tools/n.mjs': CLEAN_JS + PL_COMMENT }, 'fresh: Polish comment');
   const control = lintJson(repo, WIP_GATE_FLAGS);
+  assert.deepEqual(control.hits.map((hit) => hit.file), ['tools/n.mjs'], JSON.stringify(control.hits));
+});
+
+test('H3 local branch named like the wip branch at the wip tip, no --own-branch: no own lines, wip is the base', () => {
+  // The map gate runs without --own-branch. Checking out a branch with the wip name at the wip tip
+  // used to take that name as the own branch, drop the candidate at head and lint the whole history
+  // from the default branch (17981 hits). Without the flag the candidate at head is the zero base.
+  const { repo } = wipRepo();
+  const wipTip = commit(repo, { 'tools/old.mjs': CLEAN_JS + PL_COMMENT }, 'wip: Polish comment, already on wip');
+  git(repo, ['update-ref', WIP_REF, wipTip]);
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-claude-20261220', wipTip]);
+
+  const json = lintJson(repo, WIP_GATE_FLAGS);
+  assert.equal(json.exitCode, 0, JSON.stringify(json.hits));
+  assert.equal(json.base, wipTip, 'the wip tip is the zero base, not the default branch');
+  assert.equal(json.ownCommits, 0);
+  assert.equal(json.hits.length, 0, JSON.stringify(json.hits));
+  assert.ok(
+    json.notes.some((note) => note.includes(`HEAD ${wipTip.slice(0, 12)} has no commits beyond`) && note.includes('no own lines')),
+    JSON.stringify(json.notes),
+  );
+
+  // Control: a Polish line in a new commit of this branch is still a hit, and the base stays the wip tip.
+  commit(repo, { 'tools/n.mjs': CLEAN_JS + PL_COMMENT }, 'new commit on the wip-named branch: Polish comment');
+  const control = lintJson(repo, WIP_GATE_FLAGS);
+  assert.equal(control.base, wipTip, JSON.stringify(control.notes));
   assert.deepEqual(control.hits.map((hit) => hit.file), ['tools/n.mjs'], JSON.stringify(control.hits));
 });
 

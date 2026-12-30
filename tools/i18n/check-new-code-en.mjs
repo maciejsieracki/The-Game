@@ -41,16 +41,19 @@
 //
 // Environment equivalents: LANG_LINT_BASE, LANG_LINT_HEAD, LANG_LINT_MODE,
 // LANG_LINT_FALLBACK_BASE, LANG_LINT_OWN_BRANCH. Command-line values win. The own
-// branch is accepted for the CI call; it does not change which commits are counted.
+// branch is only read from these (never from the checked-out branch). It changes the count
+// when a candidate named like it sits at head: that candidate is then skipped (CI pushes the
+// branch itself and lints it from the default branch), so the own branch must be given explicitly.
 //
 // Base all zeros (a new branch or a first push) means there is no previous
 // state to diff against. The script then needs --fallback-base and chooses the
 // base among the fallback and the --base-candidate refs (glob patterns for
 // git for-each-ref): the candidate with the fewest commits from its merge-base
-// to head wins, a tie goes to the fallback. A candidate at head itself is skipped.
+// to head wins, a tie goes to the fallback. A candidate at head is skipped only when it
+// is the own branch; another candidate at head is the zero base (no commits to head).
 // A candidate named like --own-branch is a candidate too when its tip is not head:
-// locally that ref is the previous tip of the branch being pushed (the gate runs with
-// the current branch as own branch), and a merge made on that branch starts from it.
+// it is then the previous tip of the branch being pushed, and a merge made on that branch
+// starts from it. The local gate has no --own-branch, so its own branch is not known there.
 // Its tip is excluded from the counted commits like any other candidate tip, so the
 // commits it already has are not counted again (see candidateExclusions).
 //
@@ -1431,23 +1434,14 @@ export function describeFailure(err) {
   return `error: awaria kontroli, to nie wina kodu: ${err.message}`;
 }
 
-// The branch checked out in the repository, or undefined when HEAD is detached.
-// CI passes the pushed branch as --own-branch. The name no longer changes which commits
-// are counted (its remote-tracking tip is an excluded candidate like any other), so a
-// local run gives the same count with or without it.
-export function currentBranchOf(repo) {
-  const res = git(repo, ['symbolic-ref', '--short', '-q', 'HEAD']);
-  return res.status === 0 ? res.stdout.trim() || undefined : undefined;
-}
-
 // Runs the CLI and returns { exitCode, stdout, stderr } without exiting. Every failure is
-// one line on stderr; its exit code is 2 or 3 (see exitCodeOfFailure).
+// one line on stderr; its exit code is 2 or 3 (see exitCodeOfFailure). The own branch is
+// only what --own-branch or LANG_LINT_OWN_BRANCH says (CI passes the pushed branch). It is
+// never taken from the checked-out branch: a local run on a branch whose remote-tracking tip
+// is HEAD then gets that tip as the zero base, so nothing already pushed is counted again.
 export function runCli(argv, env = process.env) {
   try {
     const opts = parseArgs(argv, env);
-    if (!opts.ownBranch) {
-      opts.ownBranch = currentBranchOf(opts.repo);
-    }
     const result = lintRange(opts);
     // A not-checked side is never green, in either mode. In error mode a hit wins (1); in warn mode
     // a hit is only a warning, so it does not replace the not-checked code (3).
