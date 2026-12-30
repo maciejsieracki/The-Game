@@ -1,0 +1,20 @@
+[
+ {
+  "name": "Konnica",
+  "cat": "konnica",
+  "epoka": "Żelazo",
+  "model": "Konnica"
+ },
+ {
+  "name": "Łucznik nubijski",
+  "cat": "lucznik",
+  "epoka": "Brąz",
+  "model": "Nubijczyk"
+ },
+ {
+  "name": "Taran okuty",
+  "cat": "obleznicza",
+  "epoka": "Brąz",
+  "model": "Taran"
+ }
+]

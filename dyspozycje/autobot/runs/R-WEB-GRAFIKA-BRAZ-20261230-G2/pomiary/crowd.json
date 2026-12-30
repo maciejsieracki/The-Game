@@ -1,0 +1,74 @@
+[
+ {
+  "ver": "przed",
+  "dist": 9,
+  "lod": false,
+  "tokens": 150,
+  "calls": 2159,
+  "tris": 176686,
+  "medianMs": 101.4
+ },
+ {
+  "ver": "po",
+  "dist": 9,
+  "lod": false,
+  "tokens": 150,
+  "calls": 502,
+  "tris": 3575302,
+  "medianMs": 571.5
+ },
+ {
+  "ver": "przed",
+  "dist": 9,
+  "lod": true,
+  "tokens": 150,
+  "calls": 2009,
+  "tris": 169546,
+  "medianMs": 101.6
+ },
+ {
+  "ver": "po",
+  "dist": 9,
+  "lod": true,
+  "tokens": 150,
+  "calls": 502,
+  "tris": 2770674,
+  "medianMs": 445.4
+ },
+ {
+  "ver": "przed",
+  "dist": 20,
+  "lod": false,
+  "tokens": 150,
+  "calls": 2650,
+  "tris": 211200,
+  "medianMs": 76.8
+ },
+ {
+  "ver": "po",
+  "dist": 20,
+  "lod": false,
+  "tokens": 150,
+  "calls": 600,
+  "tris": 4166900,
+  "medianMs": 495.2
+ },
+ {
+  "ver": "przed",
+  "dist": 20,
+  "lod": true,
+  "tokens": 150,
+  "calls": 1950,
+  "tris": 140100,
+  "medianMs": 67.8
+ },
+ {
+  "ver": "po",
+  "dist": 20,
+  "lod": true,
+  "tokens": 150,
+  "calls": 550,
+  "tris": 2223500,
+  "medianMs": 277.8
+ }
+]
