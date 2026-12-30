@@ -224,7 +224,7 @@ test('R4: standalone era names are "X Age" (ttvw-braz); the short name tdne-braz
 // R4 inventory (round 5, final control r4 finding 2). The era-name sites that the guard above does not match, because they use the
 // concatenation form (tx(key) + valueLabel(name)) or a milestone/gate helper. Each is pinned by its source text (count) and its
 // composed result is asserted with the keys the code uses. Not in the inventory: sciencePicker.ts:938 (uppercase SVG header,
-// GUARD_EXCEPTIONS) and buildModeHud.ts:557 (bmhd-epoka = lower-case "era" with the raw value, not on the allowlist; open residuum).
+// GUARD_EXCEPTIONS); buildModeHud.ts:557 is a numeric form (epokaWejscia is a number), see NUMERIC_SITES.
 const count = (text, re) => (text.match(new RegExp(re.source, 'g')) ?? []).length;
 const NAME_SITES = [
   { file: 'src/ui/hud.ts', key: 'hd-epoka', count: 1, re: /tx\('hd-epoka'\)\} <b style="color:var\(--gold\)">\x60 \+ valueLabel\(s\.epoka\)/ },
@@ -262,6 +262,7 @@ const NUMERIC_SITES = [
   { file: 'src/ui/entityCards/buildingAdapter.ts', key: 'bar-epoka', count: 1, re: /\$\{tx\('bar-epoka'\)\} \$\{n\}/ },
   { file: 'src/ui/cityPanel/k03-cards.ts', key: 'kcs-epoka', count: 1, re: /\$\{tx\('kcs-epoka'\)\} \$\{mp\.epoka\}/ },
   { file: 'src/ui/cityPanel/k08e-karty-a.ts', key: 'k08e-karty-a-epoka', count: 1, re: /\$\{t\('k08e-karty-a-epoka'\)\} \$\{mp\.epoka\}/ },
+  { file: 'src/ui/buildModeHud.ts', key: 'bmhd-epoka', count: 1, re: /tx\('bmhd-epoka'\)\} \x60 \+ w\.epokaWejscia\)/ },
   { file: 'src/ui/cityPanel/k05b-jednostki.ts', key: 'k05b-jednostki-epoka-2', count: 2, re: /\$\{t\('k05b-jednostki-epoka-2'\)\} \$\{(mpSnap\.epoka|epoch)\}/ },
 ];
 
