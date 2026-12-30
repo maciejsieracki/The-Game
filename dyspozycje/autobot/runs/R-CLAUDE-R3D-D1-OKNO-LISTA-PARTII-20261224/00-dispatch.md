@@ -57,3 +57,19 @@ Jeśli masz pytanie, najpierw sprawdź w kodzie gry webowej (pin 07d2fbd72f75870
 
 ## REGUŁA KOD-EN (od wip 25752064e, blokuje CI: code-language.yml)
 Komentarze i nazwy testów w kodzie po angielsku, bez polskich znaków. Dane gry w kodzie oznacz `i18n-allow: <powód>` albo wpisem w tools/i18n/kod-en-dopuszczenia.tsv (wpis tylko, gdy plik jest na allowliście). Sprawdź krokiem i18n-kod-en w node tools/bramki-przed-push.mjs. Raporty i commity zostają po polsku.
+
+# RUNDA 3/5: scalenie z D2-35+56 (dopisek orkiestracji D1, 2026-12-30)
+## WYZWALACZ
+Runda 2: Operator i Evaluator PASS-WITH-NOTES na 2c0ff2329, a Final Control przerwał limit użycia (bez werdyktu). W tym czasie na wip weszło D2-35+56 (tryb budowy i stan mapy z main przez mapUi, chowanie plakietek przy panelu miasta).
+## BAZA RUNDY
+HEAD gałęzi claude-wip/d1-okno-lista: scalenie 272be17d4dadd14748626854efdf8f5891939eee z wip e5fad4d3f oraz ten dopisek. Konflikt w src-tauri/src/gpu3d/scene.rs rozwiązała ręcznie orkiestracja: city_alert_batches pomija ikony buntu miast schowanych przez city_shown, a shown_batches_with_units zwraca SharedBatch. Oceń to jak każdą inną zmianę. Znany błąd kompilacji testów: src-tauri/src/gpu3d/map_ui_tests.rs:229 (typ partii). To oczekiwany stan wejściowy, nie BLOCK.
+## GOAL RUNDY
+Scalony kod działa: chowanie plakietek i tryb budowy z D2-35+56 zachowują się jak na wip, a niezmienione partie nadal nie są kopiowane.
+## KRYTERIA KOŃCA RUNDY 3
+R3-1. Renderer (z gpu i bez), src-tauri z gpu3d i bez, client i engine_inputs kompilują się; wszystkie testy zielone, testy D2-35+56 bez osłabiania warunków.
+R3-2. Otwarcie i zamknięcie panelu miasta oraz zmiana trybu budowy nie kopiują niezmienionych partii (Arc::ptr_eq); po zamknięciu panelu wracają te same partie. Test czerwienieje po skopiowaniu.
+R3-3. Lista okna z panelem i bez panelu równa się zwykłym eksportom z tym samym filtrem; ikony buntu i plakietki schowanego miasta znikają jak na wip.
+R3-4. Kryteria R2-1 do R2-7 nadal spełnione. Final Control ocenia je teraz pierwszy raz: pomiary Evaluatora rundy 2 można przytoczyć, ale kryteria R2-2, R2-3 i R2-4 zmierz mutacją na HEAD.
+R3-5. run.sh all medium i high rc 0; klatki portu identyczne bajtowo z klatkami wip e5fad4d3f. Pomiar czasu: tylko najechanie, zoom i klatka ruchu, dla potwierdzenia rzędu wielkości.
+## ALLOWLISTA RUNDY 3
+Jak w rundzie 2 oraz src-tauri/src/gpu3d/map_ui_tests.rs (tylko dostosowanie typu).
