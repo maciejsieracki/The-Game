@@ -716,6 +716,23 @@ function menuBundleFromTriple(
   return { opts, descs, domyslny: domyslny >= 0 ? domyslny : 1 };
 }
 
+/** Cywilizacyjne limity mogą zbiec się na puli epoki (np. 7/8/8). Menu pokazuje każdą wartość raz.
+ * / EN: epoch-clamped civ limits can collapse two slots to one count; keep one option per value.
+ */
+function uniqueCivMenuOptions(bundle: RywaleMenuBundle): RywaleMenuBundle {
+  const selected = bundle.opts[bundle.domyslny] ?? bundle.opts[1] ?? '';
+  const opts: string[] = [];
+  const descs: string[] = [];
+  for (let i = 0; i < bundle.opts.length; i++) {
+    const value = bundle.opts[i]!;
+    if (opts.includes(value)) continue;
+    opts.push(value);
+    descs.push(bundle.descs[i] ?? '');
+  }
+  const domyslny = opts.indexOf(selected);
+  return { opts, descs, domyslny: domyslny >= 0 ? domyslny : 0 };
+}
+
 /** Domyślna liczba miast-państw w klastrze (Panel-E → fallback drabinka tier). */
 export function defaultMiastaPanstwaFromMapLabel(menuLabel: string): number {
   const fromE = eStartMiastaPanstwa(menuLabel);
@@ -778,12 +795,12 @@ export function civTypesMenuForMapLabel(
       triple.min = Math.min(triple.min, triple.max);
     }
   }
-  return menuBundleFromTriple(
+  return uniqueCivMenuOptions(menuBundleFromTriple(
     triple,
     'Zalecane dla tej mapy (obce klastry ≥5 hex od stolicy)',
     'Mniej frakcji na mapie',
     'Więcej frakcji na mapie',
-  );
+  ));
 }
 
 /** Pomocnicze: rozmiar menu → wymiary (re-export dla UI). */

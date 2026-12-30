@@ -81,6 +81,15 @@ const W = 1600, H = 1000;
     scene.add(grp);
     models.push({ grp, geos, mats, cx: col, cy: row });
   });
+  // Wartownik kontroli czulosci: dwie wspolplaszczyznowe plytki (zielona, czerwona) i czerwona o wczesniejszym
+  // material.id obok. Zmiana material.id na wspolny odwraca kolejnosc rysowania, wiec kontrola nie zalezy od tego,
+  // czy w modelach gry zostaly jeszcze jakies wspolplaszczyznowe sciany. Lezy za pierwszym rzedem modeli.
+  const wartownik = new THREE.Group();
+  const plytka = new THREE.PlaneGeometry(0.6, 0.6).rotateX(-Math.PI / 2);
+  const barwy = [0xff0000, 0x00ff00, 0xff0000].map((color) => new THREE.MeshBasicMaterial({ color }));
+  barwy.forEach((mat, k) => { const mesh = new THREE.Mesh(plytka, mat); mesh.position.x = k ? 0 : -1; wartownik.add(mesh); });
+  wartownik.position.set(0, 0, -ROWS * CELL / 2 - 1);
+  scene.add(wartownik);
   scene.updateMatrixWorld(true);
   const gl = renderer.getContext();
   const grab = (): Uint8Array => { renderer.render(scene, cam); const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); return px; };
@@ -105,7 +114,7 @@ const W = 1600, H = 1000;
   out.pickSame = pickA.every((v, i) => v === pickB[i]); out.pickHits = pickA.filter((v, i) => v === i).length;
   // X2: kontrola czulosci -- wspolne materialy (identyczny stan) zmieniaja tylko kolejnosc rysowania
   const canon = new Map<string, THREE.Material>();
-  for (const m of models) m.grp.traverse((o: any) => {
+  for (const grp of [...models.map((m) => m.grp), wartownik]) grp.traverse((o: any) => {
     if (!o.isMesh || Array.isArray(o.material) || o.material.map) return;
     const j = o.material.toJSON(); delete j.uuid; const k = JSON.stringify(j);
     const c = canon.get(k); if (c) o.material = c; else canon.set(k, o.material);

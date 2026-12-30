@@ -1,4 +1,4 @@
-// Uzycie: node run.mjs <katalog z bundle.js/index.html> <katalog wynikow> [sheets,po,lineup,colors,stats,orient,battle,konne]
+// Uzycie: node run.mjs <katalog z bundle.js/index.html> <katalog wynikow> [sheets,po,lineup,colors,stats,orient,battle,konne,konnica]
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -75,6 +75,24 @@ if (what.includes('konne')) {
     }
   }
   writeFileSync(join(out, 'bitwa-konne-pozycje.json'), JSON.stringify(info, null, 1));
+}
+if (what.includes('konnica')) {
+  // Runda 2: Konnica z G2 (bryla scalona) po scaleniu z main, obie strony; Jezdziec chinski jako wzorzec „na wprost".
+  // PRZED = origin/main (bez widoku 'bitwa'), PO = drzewo po scaleniu.
+  const army = ['Konnica', 'Jeździec chiński', 'Konnica', 'Konnica', 'Jeździec chiński', 'Konnica'];
+  const info = {};
+  for (const ver of ['przed', 'po']) for (const top of [false, true]) {
+    await ev(([v, a]) => window.H.battle(v, a, a), [ver, army]);
+    await page.waitForTimeout(2500);
+    for (const which of ['atk', 'def']) {
+      const name = `bitwa-konnica-g2-${ver}-${which}${top ? '-z-gory' : ''}`;
+      info[name] = await ev(([w, t]) => window.H.frame(w, 7, t), [which, top]);
+      await page.waitForTimeout(1500);
+      await page.screenshot({ path: join(out, name + '.png') });
+      console.log('konnica', name);
+    }
+  }
+  writeFileSync(join(out, 'bitwa-konnica-g2-pozycje.json'), JSON.stringify(info, null, 1));
 }
 writeFileSync(join(out, 'bledy-strony.txt'), errors.join('\n'));
 await browser.close();

@@ -1,492 +1,340 @@
 /**
  * braz-taran-opus5.ts — TARAN OKUTY (Bronze-Shod Ram), machina oblężnicza
- * EPOKI BRĄZU. Odpowiednik danych: units.json → „Taran okuty" (Epoka=Brąz,
- * Tech=Brązownictwo, Surowiec=Brąz 3, Rola=Oblężnicza).
+ * EPOKI BRĄZU. units.json → „Taran okuty" (Epoka=Brąz, Tech=Brązownictwo,
+ * Surowiec=Brąz 3, Rola=Oblężnicza).
+ * R-WEB-GRAFIKA-BRAZ-20261230-G2: przebudowa w stylu klockowym z F1041
+ * (zaokrąglone bryły, gładkie cieniowanie) — bryły z kamien-ksztalty-g3.ts
+ * (tylko import, plik wspólny bez zmian).
  * ---------------------------------------------------------------------------
- * Drop-in zgodne z rodziną builderów:
+ * Drop-in:
  *   buildTaranOkutyOpus5(ownerColor) : THREE.Group
+ *   disposeBrazTaranOpus5Geometries() : void
  *
- * Konwencje serii (jak kamien-zulu-taran-opus5.ts / hastati-opus5.ts):
- *   - token PRZODEM do +Z, podstawa (spód kół) na y = 0 grupy,
- *   - MeshStandardMaterial, group.userData['mats'] + ['perTokenGeos'],
- *   - geometrie wspólne = singletony modułu (perTokenGeos puste),
- *   - HEX_R = 1.0 z hexutil.ts; token nieskalowany w dispatchu units.ts,
- *   - jeden slot koloru gracza (proporzec + płachta na burcie + 2 oploty
- *     na kłodzie) — CELOWO ten sam zestaw miejsc co w taranie kamiennym,
- *     żeby gracz czytał obie machiny jako tę samą „linię" jednostki.
+ * Konwencje: PRZODEM do +Z, spód kół na y = 0, korzeń w skali 1, kolor w
+ * wierzchołkach (żeton = 4 meshe scalone w builderze), geometrie w cache
+ * modułu (perTokenGeos puste).
  *
- * ===========================================================================
- * ZGODNOŚĆ HISTORYCZNA — decyzje i uzasadnienia
- * ===========================================================================
- *
- * POWÓD ISTNIENIA TEJ JEDNOSTKI. Taran epoki Kamienia
- * (kamien-zulu-taran-opus5.ts, pkt B1) stoi na PŁOZACH, bo koło pojawia się
- * dopiero ~3500 p.n.e. Dane pozwalały mu jednak jeździć przez Brąz i Żelazo —
- * płozowa machina w epoce brązu jest anachronizmem „w drugą stronę". Stąd
- * rozdział: Kamień = sanie, Brąz = wóz. Koło staje się w grze CZYTELNYM
- * ZNAKIEM POSTĘPU EPOKI, a nie przypadkowym detalem.
- *
- * C1. KOŁA — PEŁNE (TARCZOWE), TRÓJDZIELNE, NIE SZPRYCHOWE. To jest
- *     rozstrzygnięcie świadome, nie domyślne:
- *     (a) Koło szprychowe wchodzi do użytku ok. 2000 p.n.e. i jest technologią
- *         LEKKĄ — powstało dla rydwanu, żeby zbić masę wirującą. Machina
- *         oblężnicza jest przeciwieństwem rydwanu: powolna, ciężka, obciążona
- *         zawieszoną kłodą. Szprychy pod takim ładunkiem to konstrukcyjny
- *         nonsens (i tak w ikonografii nie występują).
- *     (b) Koło pełne w Brązie NIE jest jednym krążkiem — to koło TRÓJDZIELNE:
- *         trzy deski spojone kołkami i listwami (Mezopotamia, Ur; Europa —
- *         Ljubljansko barje, Kola koło Bronocic). Dlatego na licu każdego koła
- *         są dwie WIDOCZNE SPOINY desek.
- *     (c) Obręcz: nabijana OPONA ZE SKÓRY SUROWEJ (rawhide) — standardowe
- *         zabezpieczenie wieńca koła przed rozbiciem, tańsze niż okucie.
- *     (d) Piasta wystaje na zewnątrz, u nasady spięta PIERŚCIENIEM BRĄZOWYM.
- *     Oś jest STAŁA (koła na osi, oś związana z ramą) — konstrukcja wozowa,
- *     nie „nowoczesne" łożysko.
- *
- * C2. GŁOWICA OKUTA BRĄZEM — cecha, po której poznaje się tę jednostkę.
- *     Czoło kłody kryje BRĄZOWA NASADKA (tulejka nasunięta na nos kłody,
- *     zwężająca się ku przodowi — czoło uderzenia jest tępe, nie ostre:
- *     taran ma WYBIJAĆ wrota, nie ciąć). Za nasadką pierścień zaciskowy,
- *     a od niego biegną wstecz po kłodzie CZTERY BRĄZOWE LANGIETY (płaskowniki
- *     rozkładające uderzenie na drewno). Głowica w kształcie baraniego łba
- *     (aries) to Asyria/Rzym — ŚWIADOMIE POMINIĘTA (patrz C4).
- *
- * C3. DASZEK/OSŁONA ZAŁOGI — przenośne schronienie ze skór. Najstarsze
- *     przedstawienia taranu (Beni Hasan, Państwo Środka, ~2000–1900 p.n.e.)
- *     to dokładnie to: belka obsługiwana przez ludzi pod przenośną budą.
- *     Model: 4 słupki, dwuspadowe połacie ze skór w dwóch odcieniach (łaty
- *     zszywane), kalenica, łaty gałęziowe, zwis z tyłu i z przodu oraz
- *     płachta boczna. Skóra wybrana zamiast plecionki, bo lepiej czyta się
- *     z 52° i jest zgodna z egipską ikonografią.
- *
- * C4. CZEGO TU NIE MA — WIEŻY. Taran wbudowany w opancerzoną wieżę na kołach
- *     to ASYRIA (IX–VII w. p.n.e.), czyli epoka ŻELAZA. Zostawiony na
- *     przyszłość; w Brązie machina zostaje niska i otwarta.
- *
- * C5. KŁODA ZAWIESZONA NA RZEMIENIACH, NIE „na wózku". Kłoda wisi w dwóch
- *     skórzanych kołyskach i na sześciu pękach lin podwieszonych do kalenicy
- *     kozła — załoga rozbujuje ją wzdłuż osi. Kozioł z dwóch par nóg A,
- *     wszystkie węzły WIĄZANE (brak gwoździ), a cztery narożniki ramy
- *     dodatkowo spięte BRĄZOWYMI OKUCIAMI — to jedyne miejsce, w którym
- *     nowy metal wchodzi w konstrukcję nośną (drogi surowiec idzie tam,
- *     gdzie najbardziej pracuje).
- *
- * C6. KŁODA OCIOSANA, nie surowy pień. W wersji kamiennej kłoda ma korę
- *     i kikuty odciętych konarów (siekiera kamienna = obróbka zgrubna).
- *     Tu drewno jest gładko ociosane — różnica narzędzia (siekiera brązowa)
- *     jest widoczna gołym okiem i wzmacnia czytelność progresji epok.
- *
- * C7. WLECZENIE: z przodu DYSZEL z poprzeczką (załoga ciągnie), z tyłu dwa
- *     drągi do pchania. Kołowa machina nadal porusza się siłą ludzi —
- *     zgodne ze statystyką „Ruch 1" i „budowana podczas oblężenia (1 tura)".
+ * KOLOR GRACZA (te same miejsca co w taranie kamiennym): proporzec rufowy,
+ * płachta na burcie (+X), 2 oploty na kłodzie.
  *
  * ===========================================================================
- * BUDŻET (mierzone traversem — patrz dyspozycje/PODGLAD-BRAZ-TARAN.html):
- *   Taran KAMIEŃ (płozy)  85 mesh / 1244 tri / 14 mat · bbox 0.349 x 0.610 x 0.564
- *   Taran BRĄZ  (koła)   102 mesh / 1600 tri / 12 mat · bbox 0.349 x 0.641 x 0.574
- *   Różnica to niemal w całości ZESPÓŁ JEZDNY (4 koła x 6 mesh + 2 osie = 26
- *   mesh / ~500 tri). Y +5% bo koła podnoszą całą machinę o promień koła;
- *   X identyczny, Z +2% (dyszel z poprzeczką zamiast luźnych lin wleczenia).
- *   Wzorzec szczegółowości: hastati-opus5.ts — 92 mesh / 1378 tri.
+ * ZGODNOŚĆ HISTORYCZNA — DECYZJE
  * ===========================================================================
+ * Kamień = sanie (kamien-zulu-taran-opus5.ts), Brąz = wóz: koło to czytelny
+ * znak postępu epoki.
+ * C1. CZTERY KOŁA PEŁNE, TRÓJDZIELNE (dwie spoiny desek na licu), opona ze
+ *     skóry surowej, wystająca piasta z brązowym pierścieniem, stałe osie.
+ *     Żadnych szprych.
+ * C2. GŁOWICA OKUTA BRĄZEM: tępa nasadka, pierścień zaciskowy i cztery
+ *     brązowe langiety. Bez baraniego łba (to Asyria/Rzym).
+ * C3. PRZENOŚNY DASZEK ZE SKÓR w dwóch odcieniach na kozłach (Beni Hasan,
+ *     Państwo Środka), zwisy z przodu i z tyłu.
+ * C4. BEZ WIEŻY (Asyria, epoka żelaza).
+ * C5. KŁODA ZAWIESZONA na skórzanych kołyskach i linach; węzły wiązane,
+ *     brązowe okucia w narożach ramy.
+ * C6. KŁODA GŁADKO OCIOSANA (siekiera brązowa).
+ * C7. DYSZEL z poprzeczką z przodu, dwa drągi do pchania z tyłu.
  */
 
 import * as THREE from 'three';
-import { HEX_R } from './hexutil';
+import {
+  G3Model, ShapeCache, OWNER, OWNER_DK, box, cyl, ell, loft, plate, rbox, sweep, torus,
+  type P3,
+} from './kamien-ksztalty-g3';
+
+const CACHE = new ShapeCache();
 
 // ── paleta ─────────────────────────────────────────────────────────────────
-const BT_WOOD      = 0x7a5c3a;   // belki obrobione (rama, kozioł, słupki)
-const BT_WOOD_DK   = 0x4a3018;   // kalenica / szprosy / spoiny desek koła
-const BT_LOG       = 0x6d5232;   // kłoda ociosana
-const BT_LOG_DK    = 0x513d24;   // strona cienista kłody
-const BT_BRONZE    = 0xbe8b3e;   // BRĄZ — nasadka głowicy, langiety, okucia
-const BT_BRONZE_DK = 0x8a5f28;   // brąz w cieniu / patyna
-const BT_HIDE_A    = 0x9a6a42;   // skóra daszku (jasna)
-const BT_HIDE_B    = 0x7a5232;   // skóra daszku (ciemna)
-const BT_LEATHER   = 0x6b4a28;   // rzemienie / kołyski / opona koła
-const BT_ROPE      = 0x9a8060;   // liny zawiesia
-const BT_LASH      = 0xb09a72;   // wiązania (jaśniejsze — mają być widoczne)
+const BT_WOOD      = 0x94693c;   // belki obrobione
+const BT_WOOD_LT   = 0xb08250;   // deski kół
+const BT_WOOD_DK   = 0x55381e;   // kalenica, spoiny, piasty
+const BT_LOG       = 0x9a7040;   // kłoda ociosana
+const BT_LOG_DK    = 0x6a4a28;
+const BT_END       = 0xd0a66e;   // czoło (przekrój) drewna
+const BT_BRONZE    = 0xc98f3c;
+const BT_BRONZE_DK = 0x8a5f28;
+const BT_HIDE_A    = 0xb07e50;
+const BT_HIDE_B    = 0x865a36;
+const BT_HIDE_PATCH = 0xc69a6a;
+const BT_LEATHER   = 0x70492a;
+const BT_LEATHER_DK = 0x4a2f19;
+const BT_ROPE      = 0xc2a46e;
+const BT_ROPE_DK   = 0x8f7348;
+const BT_CREAM     = 0xe6d6ac;
 
-// ── wymiary wiodące ────────────────────────────────────────────────────────
-const BT_WHEEL_R  = 0.058 * HEX_R;             // promień tarczy koła
-const BT_TYRE_R   = BT_WHEEL_R + 0.005 * HEX_R; // + opona ze skóry surowej
-// Oś na wysokości APOTEMY opony (koło jest 10-bocznym walcem, nie okręgiem) —
-// dzięki temu płaszczyzna toczna leży dokładnie na y = 0 grupy, zgodnie
-// z konwencją rodziny („stopy/podstawa na y = 0").
-const BT_AXLE_Y   = BT_TYRE_R * Math.cos(Math.PI / 10);
-const BT_WHEEL_X  = 0.130 * HEX_R;
-const BT_AXLE_ZF  =  0.152 * HEX_R;  // oś przednia
-const BT_AXLE_ZR  = -0.164 * HEX_R;  // oś tylna
-const BT_LOG_Y    = 0.268 * HEX_R;   // oś kłody
+// ── wymiary wiodące (j.a.) ─────────────────────────────────────────────────
+const WHEEL_R = 0.27;                 // tarcza; opona dodaje 0,035
+const AXLE_Y = WHEEL_R + 0.035;
+const WHEEL_X = 0.56;
+const AXLE_Z: readonly number[] = [-0.5, 0.46];
+const SILL_Y = 0.46;
+const LOG_Y = 0.86;
+const LOG_R = 0.165;
+const RIDGE_Y = 1.72;
+const EAVE_X = 0.6;
+const EAVE_Y = 1.02;
 
-// ── geometrie-singletony ───────────────────────────────────────────────────
-let gBTWheel:    THREE.CylinderGeometry | null = null;
-let gBTTyre:     THREE.CylinderGeometry | null = null;
-let gBTNave:     THREE.CylinderGeometry | null = null;
-let gBTNaveRing: THREE.CylinderGeometry | null = null;
-let gBTSeam:     THREE.BoxGeometry | null = null;
-let gBTAxle:     THREE.CylinderGeometry | null = null;
-let gBTRail:     THREE.BoxGeometry | null = null;
-let gBTCross:    THREE.BoxGeometry | null = null;
-let gBTBracket:  THREE.BoxGeometry | null = null;
-let gBTLash:     THREE.CylinderGeometry | null = null;
-let gBTLashSm:   THREE.CylinderGeometry | null = null;
-let gBTCollar:   THREE.CylinderGeometry | null = null;
-let gBTLeg:      THREE.BoxGeometry | null = null;
-let gBTRidge:    THREE.BoxGeometry | null = null;
-let gBTBrace:    THREE.BoxGeometry | null = null;
-let gBTLogA:     THREE.CylinderGeometry | null = null;
-let gBTLogB:     THREE.CylinderGeometry | null = null;
-let gBTBand:     THREE.CylinderGeometry | null = null;
-let gBTHead:     THREE.CylinderGeometry | null = null;
-let gBTHeadRing: THREE.CylinderGeometry | null = null;
-let gBTLangetH:  THREE.BoxGeometry | null = null;
-let gBTLangetV:  THREE.BoxGeometry | null = null;
-let gBTCradle:   THREE.CylinderGeometry | null = null;
-let gBTRope:     THREE.BoxGeometry | null = null;
-let gBTPost:     THREE.BoxGeometry | null = null;
-let gBTRoof:     THREE.BoxGeometry | null = null;
-let gBTRoofRdg:  THREE.BoxGeometry | null = null;
-let gBTBatten:   THREE.CylinderGeometry | null = null;
-let gBTDrape:    THREE.BoxGeometry | null = null;
-let gBTSideFlap: THREE.BoxGeometry | null = null;
-let gBTPole:     THREE.BoxGeometry | null = null;
-let gBTPoleBar:  THREE.BoxGeometry | null = null;
-let gBTHandle:   THREE.CylinderGeometry | null = null;
-let gBTMast:     THREE.BoxGeometry | null = null;
-let gBTBanner:   THREE.BoxGeometry | null = null;
-let gBTBannerBar:THREE.BoxGeometry | null = null;
-let gBTPanel:    THREE.BoxGeometry | null = null;
+const v = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
 
-function getBTWheel():    THREE.CylinderGeometry { return (gBTWheel    ||= new THREE.CylinderGeometry(BT_WHEEL_R, BT_WHEEL_R, 0.026 * HEX_R, 10, 1)); }
-function getBTTyre():     THREE.CylinderGeometry { return (gBTTyre     ||= new THREE.CylinderGeometry(BT_TYRE_R, BT_TYRE_R, 0.030 * HEX_R, 10, 1, true)); }
-function getBTNave():     THREE.CylinderGeometry { return (gBTNave     ||= new THREE.CylinderGeometry(0.016 * HEX_R, 0.021 * HEX_R, 0.030 * HEX_R, 6, 1)); }
-function getBTNaveRing(): THREE.CylinderGeometry { return (gBTNaveRing ||= new THREE.CylinderGeometry(0.023 * HEX_R, 0.023 * HEX_R, 0.010 * HEX_R, 6, 1, true)); }
-function getBTSeam():     THREE.BoxGeometry { return (gBTSeam     ||= new THREE.BoxGeometry(0.007 * HEX_R, 0.100 * HEX_R, 0.009 * HEX_R)); }
-function getBTAxle():     THREE.CylinderGeometry { return (gBTAxle     ||= new THREE.CylinderGeometry(0.011 * HEX_R, 0.011 * HEX_R, 0.276 * HEX_R, 6, 1)); }
-function getBTRail():     THREE.BoxGeometry { return (gBTRail     ||= new THREE.BoxGeometry(0.036 * HEX_R, 0.032 * HEX_R, 0.396 * HEX_R)); }
-function getBTCross():    THREE.BoxGeometry { return (gBTCross    ||= new THREE.BoxGeometry(0.296 * HEX_R, 0.024 * HEX_R, 0.030 * HEX_R)); }
-function getBTBracket():  THREE.BoxGeometry { return (gBTBracket  ||= new THREE.BoxGeometry(0.048 * HEX_R, 0.040 * HEX_R, 0.014 * HEX_R)); }
-function getBTLash():     THREE.CylinderGeometry { return (gBTLash     ||= new THREE.CylinderGeometry(0.026 * HEX_R, 0.026 * HEX_R, 0.020 * HEX_R, 6, 1, true)); }
-function getBTLashSm():   THREE.CylinderGeometry { return (gBTLashSm   ||= new THREE.CylinderGeometry(0.020 * HEX_R, 0.020 * HEX_R, 0.016 * HEX_R, 6, 1, true)); }
-function getBTCollar():   THREE.CylinderGeometry { return (gBTCollar   ||= new THREE.CylinderGeometry(0.030 * HEX_R, 0.030 * HEX_R, 0.014 * HEX_R, 6, 1, true)); }
-function getBTLeg():      THREE.BoxGeometry { return (gBTLeg      ||= new THREE.BoxGeometry(0.030 * HEX_R, 0.290 * HEX_R, 0.030 * HEX_R)); }
-function getBTRidge():    THREE.BoxGeometry { return (gBTRidge    ||= new THREE.BoxGeometry(0.036 * HEX_R, 0.034 * HEX_R, 0.340 * HEX_R)); }
-function getBTBrace():    THREE.BoxGeometry { return (gBTBrace    ||= new THREE.BoxGeometry(0.020 * HEX_R, 0.020 * HEX_R, 0.290 * HEX_R)); }
-function getBTLogA():     THREE.CylinderGeometry { return (gBTLogA     ||= new THREE.CylinderGeometry(0.036 * HEX_R, 0.030 * HEX_R, 0.198 * HEX_R, 8, 1)); }
-function getBTLogB():     THREE.CylinderGeometry { return (gBTLogB     ||= new THREE.CylinderGeometry(0.047 * HEX_R, 0.036 * HEX_R, 0.190 * HEX_R, 8, 1)); }
-function getBTBand():     THREE.CylinderGeometry { return (gBTBand     ||= new THREE.CylinderGeometry(0.042 * HEX_R, 0.042 * HEX_R, 0.014 * HEX_R, 8, 1, true)); }
-function getBTHead():     THREE.CylinderGeometry { return (gBTHead     ||= new THREE.CylinderGeometry(0.052 * HEX_R, 0.038 * HEX_R, 0.060 * HEX_R, 10, 1)); }
-function getBTHeadRing(): THREE.CylinderGeometry { return (gBTHeadRing ||= new THREE.CylinderGeometry(0.049 * HEX_R, 0.049 * HEX_R, 0.016 * HEX_R, 10, 1, true)); }
-function getBTLangetH():  THREE.BoxGeometry { return (gBTLangetH  ||= new THREE.BoxGeometry(0.022 * HEX_R, 0.009 * HEX_R, 0.086 * HEX_R)); }
-function getBTLangetV():  THREE.BoxGeometry { return (gBTLangetV  ||= new THREE.BoxGeometry(0.009 * HEX_R, 0.022 * HEX_R, 0.086 * HEX_R)); }
-function getBTCradle():   THREE.CylinderGeometry { return (gBTCradle   ||= new THREE.CylinderGeometry(0.044 * HEX_R, 0.044 * HEX_R, 0.022 * HEX_R, 8, 1, true)); }
-function getBTRope():     THREE.BoxGeometry { return (gBTRope     ||= new THREE.BoxGeometry(0.010 * HEX_R, 0.104 * HEX_R, 0.010 * HEX_R)); }
-function getBTPost():     THREE.BoxGeometry { return (gBTPost     ||= new THREE.BoxGeometry(0.024 * HEX_R, 0.286 * HEX_R, 0.024 * HEX_R)); }
-function getBTRoof():     THREE.BoxGeometry { return (gBTRoof     ||= new THREE.BoxGeometry(0.196 * HEX_R, 0.014 * HEX_R, 0.176 * HEX_R)); }
-function getBTRoofRdg():  THREE.BoxGeometry { return (gBTRoofRdg  ||= new THREE.BoxGeometry(0.034 * HEX_R, 0.028 * HEX_R, 0.356 * HEX_R)); }
-function getBTBatten():   THREE.CylinderGeometry { return (gBTBatten   ||= new THREE.CylinderGeometry(0.008 * HEX_R, 0.008 * HEX_R, 0.190 * HEX_R, 5, 1)); }
-function getBTDrape():    THREE.BoxGeometry { return (gBTDrape    ||= new THREE.BoxGeometry(0.220 * HEX_R, 0.086 * HEX_R, 0.012 * HEX_R)); }
-function getBTSideFlap(): THREE.BoxGeometry { return (gBTSideFlap ||= new THREE.BoxGeometry(0.012 * HEX_R, 0.062 * HEX_R, 0.160 * HEX_R)); }
-function getBTPole():     THREE.BoxGeometry { return (gBTPole     ||= new THREE.BoxGeometry(0.020 * HEX_R, 0.020 * HEX_R, 0.170 * HEX_R)); }
-function getBTPoleBar():  THREE.BoxGeometry { return (gBTPoleBar  ||= new THREE.BoxGeometry(0.130 * HEX_R, 0.014 * HEX_R, 0.014 * HEX_R)); }
-function getBTHandle():   THREE.CylinderGeometry { return (gBTHandle   ||= new THREE.CylinderGeometry(0.012 * HEX_R, 0.014 * HEX_R, 0.120 * HEX_R, 6, 1)); }
-function getBTMast():     THREE.BoxGeometry { return (gBTMast     ||= new THREE.BoxGeometry(0.013 * HEX_R, 0.104 * HEX_R, 0.013 * HEX_R)); }
-function getBTBanner():   THREE.BoxGeometry { return (gBTBanner   ||= new THREE.BoxGeometry(0.088 * HEX_R, 0.062 * HEX_R, 0.008 * HEX_R)); }
-function getBTBannerBar():THREE.BoxGeometry { return (gBTBannerBar||= new THREE.BoxGeometry(0.098 * HEX_R, 0.010 * HEX_R, 0.010 * HEX_R)); }
-function getBTPanel():    THREE.BoxGeometry { return (gBTPanel    ||= new THREE.BoxGeometry(0.010 * HEX_R, 0.086 * HEX_R, 0.150 * HEX_R)); }
-
-/** Wiązanie rzemienne w węźle konstrukcji (oś X / Y / Z). */
-function btLashing(
-  group: THREE.Group, m: THREE.MeshStandardMaterial,
-  x: number, y: number, z: number, axis: 'x' | 'y' | 'z', small = false,
-): void {
-  const l = new THREE.Mesh(small ? getBTLashSm() : getBTLash(), m);
-  if (axis === 'x') l.rotation.z = Math.PI / 2;
-  else if (axis === 'z') l.rotation.x = Math.PI / 2;
-  l.position.set(x * HEX_R, y * HEX_R, z * HEX_R);
-  group.add(l);
-}
-
-/**
- * KOŁO TRÓJDZIELNE (pkt C1) — 6 mesh: tarcza z desek, opona ze skóry surowej
- * na wieńcu, dwie spoiny desek na licu, wystająca piasta, brązowy pierścień
- * u nasady piasty. Oś koła wzdłuż X; `sx` = strona (-1 lewa, +1 prawa).
- */
-function btWheel(
-  group: THREE.Group, sx: number, z: number,
-  mWood: THREE.MeshStandardMaterial, mSeam: THREE.MeshStandardMaterial,
-  mTyre: THREE.MeshStandardMaterial, mBronze: THREE.MeshStandardMaterial,
-): void {
-  const x = sx * BT_WHEEL_X;
-  const disc = new THREE.Mesh(getBTWheel(), mWood);
-  disc.rotation.z = Math.PI / 2;
-  disc.position.set(x, BT_AXLE_Y, z);
-  group.add(disc);
-
-  const tyre = new THREE.Mesh(getBTTyre(), mTyre);       // opona ze skóry surowej
-  tyre.rotation.z = Math.PI / 2;
-  tyre.position.set(x, BT_AXLE_Y, z);
-  group.add(tyre);
-
-  for (const dz of [-0.026, 0.026]) {                    // SPOINY trzech desek
-    const seam = new THREE.Mesh(getBTSeam(), mSeam);
-    seam.position.set(x + sx * 0.016 * HEX_R, BT_AXLE_Y, z + dz * HEX_R);
-    group.add(seam);
+/** Koło pełne trójdzielne: tarcza, opona, 2 spoiny na licu, kołki, piasta. */
+function wheel(m: G3Model, x: number, z: number, spin: number): void {
+  const side = x > 0 ? 1 : -1;
+  const g = m.group(m.body, x, AXLE_Y, z, 0, spin);
+  const R = WHEEL_R;
+  m.add(g, cyl(R, R, 0.13, 24), BT_WOOD_LT, 0, 0, 0, 0, 0, Math.PI / 2);
+  // opona ze skóry surowej i wszycia
+  m.add(g, torus(R, 0.035, 6, 22), BT_LEATHER_DK, 0, 0, 0, 0, Math.PI / 2);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + 0.2;
+    m.add(g, rbox(0.14, 0.02, 0.03, 0.008, 2), BT_ROPE_DK, 0, Math.sin(a) * (R + 0.02), Math.cos(a) * (R + 0.02), -a);
   }
-
-  const nave = new THREE.Mesh(getBTNave(), mWood);       // piasta na zewnątrz
-  nave.rotation.z = -sx * Math.PI / 2;
-  nave.position.set(x + sx * 0.026 * HEX_R, BT_AXLE_Y, z);
-  group.add(nave);
-
-  const ring = new THREE.Mesh(getBTNaveRing(), mBronze); // BRĄZ na nasadzie piasty
-  ring.rotation.z = Math.PI / 2;
-  ring.position.set(x + sx * 0.017 * HEX_R, BT_AXLE_Y, z);
-  group.add(ring);
+  // środkowa deska (inny odcień) i dwie spoiny desek na obu licach
+  for (const s of [-1, 1]) {
+    m.add(g, box(0.008, 0.178, +(2 * Math.sqrt((R - 0.02) ** 2 - 0.09 ** 2)).toFixed(3)), BT_WOOD, s * 0.066, 0, 0);
+    for (const y of [-0.092, 0.092]) {
+      m.add(g, box(0.012, 0.017, +(2 * Math.sqrt((R - 0.02) ** 2 - y * y)).toFixed(3)), BT_WOOD_DK, s * 0.07, y, 0);
+    }
+    // kołki spajające deski
+    for (const zz of [-0.165, 0.165]) for (const y of [-0.14, 0, 0.14]) {
+      m.add(g, ell(0.012, 0.021, 0.021, 7, 4), BT_END, s * 0.069, y, zz * (y === 0 ? 1.15 : 0.82));
+    }
+  }
+  // piasta wystająca na zewnątrz z brązowym pierścieniem
+  m.add(g, cyl(0.082, 0.095, 0.11, 14), BT_WOOD_DK, side * 0.11, 0, 0, 0, 0, -side * Math.PI / 2);
+  m.add(g, torus(0.084, 0.022, 6, 14), { metal: BT_BRONZE }, side * 0.1, 0, 0, 0, Math.PI / 2);
+  m.add(g, cyl(0.04, 0.045, 0.07, 10), BT_END, side * 0.19, 0, 0, 0, 0, Math.PI / 2);
+  m.add(g, rbox(0.03, 0.13, 0.028, 0.01, 2), BT_WOOD_DK, side * 0.2, 0, 0, 0.6);
 }
 
-// ---------------------------------------------------------------------------
-// TARAN OKUTY (Bronze-Shod Ram) — machina oblężnicza epoki Brązu.
-// Front = +Z, spód kół na y = 0. Cztery koła pełne trójdzielne (C1), kłoda
-// ociosana z BRĄZOWĄ nasadką głowicy + langietami (C2), przenośny daszek ze
-// skór (C3), zawiesie na rzemieniach i linach (C5), dyszel + drągi (C7).
-// Kolor gracza: proporzec rufowy, płachta na prawej burcie, 2 oploty kłody.
-// ---------------------------------------------------------------------------
+/** Wiązanie rzemienne: zwoje wokół belki o osi `axis` i krzyż. */
+function lashing(m: G3Model, at: P3, axis: P3, r: number): void {
+  const dir = v(...axis).normalize();
+  for (const i of [-1, 1]) {
+    const ring = m.add(m.body, torus(r, 0.02, 4, 10), i < 0 ? BT_ROPE : BT_ROPE_DK);
+    ring.position.set(...at).addScaledVector(dir, i * 0.022);
+    ring.quaternion.setFromUnitVectors(v(0, 0, 1), dir);
+  }
+}
+
+/** Belka obrobiona od A do B (kwadratowa, zaokrąglona) z jasnymi czołami. */
+function beam(m: G3Model, A: P3, B: P3, w: number, tint: number, ext = 0.04): void {
+  m.limb(m.body, v(...A), v(...B), w, w, tint, ext);
+}
+
+/** Okrągła żerdź od A do B z przekrojami na końcach. */
+function pole(m: G3Model, A: P3, B: P3, r: number, tint: number, ends = true): void {
+  const a = v(...A), b = v(...B);
+  m.rod(m.body, a, b, r, r * 0.94, tint, 10);
+  if (!ends) return;
+  const dir = b.clone().sub(a).normalize();
+  for (const [p, s] of [[a, -1], [b, 1]] as [THREE.Vector3, number][]) {
+    m.aim(m.body, cyl(r * 0.78, r * 0.78, 0.012, 10), BT_END, p.clone().addScaledVector(dir, s * 0.006), dir);
+  }
+}
+
+/** Płachta ze skór: trzy zachodzące płaty na stronie dachu. */
+function roof(m: G3Model, side: 1 | -1): void {
+  const dx = EAVE_X, dy = RIDGE_Y - EAVE_Y;
+  const len = Math.hypot(dx, dy);
+  const ang = Math.atan2(dx, dy);
+  const cx = side * dx / 2, cy = (RIDGE_Y + EAVE_Y) / 2;
+  // grupa połaci: oś Y w górę połaci, oś X = na zewnątrz
+  const slope = m.group(m.body, cx, cy, -0.04, 0, 0, side * ang);
+  const out = side;
+  const panels: [number, number][] = [[-0.45, 0], [0, 1], [0.45, 2]];
+  for (const [z, k] of panels) {
+    const tint = (k + (side > 0 ? 0 : 1)) % 2 ? BT_HIDE_B : BT_HIDE_A;
+    const lift = k === 1 ? 0.028 : 0.012;
+    const drop = k === 1 ? 0.03 : 0;
+    m.add(slope, rbox(0.05, +(len + 0.02 + drop).toFixed(3), 0.49, 0.022, 4), tint, out * lift, -drop / 2, z);
+    // łata i szwy
+    const patchY = k === 0 ? -0.18 : k === 1 ? 0.2 : -0.04;
+    m.add(slope, rbox(0.016, 0.22, 0.17, 0.008, 2), BT_HIDE_PATCH, out * (lift + 0.028), patchY, z + (k - 1) * 0.04);
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
+      m.add(slope, rbox(0.012, 0.014, 0.04, 0.005), BT_CREAM, out * (lift + 0.038), patchY - 0.078 + i * 0.052, z + (k - 1) * 0.04 + s * 0.084, 0.3 * s);
+    }
+    // obszycie przy okapie: trójkątne strzępy skóry
+    for (let i = 0; i < 4; i++) {
+      const tri = plate([[-0.06, 0], [0.06, 0], [0.0, -0.1]], 0.03, 0.006);
+      m.add(slope, tri, tint === BT_HIDE_A ? BT_HIDE_B : BT_HIDE_A, out * (lift + 0.004), -len / 2 - 0.004 - drop, z - 0.18 + i * 0.12, 0, Math.PI / 2);
+    }
+    for (let i = 0; i < 5; i++) m.add(slope, ell(0.012, 0.02, 0.02, 6, 4), BT_LEATHER_DK, out * (lift + 0.03), -len / 2 + 0.06, z - 0.2 + i * 0.1);
+  }
+  // szew łączący płaty
+  for (const z of [-0.23, 0.23]) {
+    m.add(slope, sweep([[out * 0.052, -len / 2 + 0.04, z], [out * 0.056, 0, z + 0.008], [out * 0.052, len / 2 - 0.05, z]], { w: 0.011, seg: 8, rad: 5 }), BT_LEATHER_DK);
+    for (let i = 0; i < 7; i++) m.add(slope, rbox(0.014, 0.012, 0.065, 0.005), BT_CREAM, out * 0.058, -len / 2 + 0.11 + i * 0.122, z, 0.55);
+  }
+}
+
 export function buildTaranOkutyOpus5(ownerColor_: number): THREE.Group {
-  const group = new THREE.Group();
-  const mats: THREE.Material[] = [];
-  const mat = (color: number, metalness = 0.1, roughness = 0.7): THREE.MeshStandardMaterial => {
-    const m = new THREE.MeshStandardMaterial({ color, metalness, roughness });
-    mats.push(m);
-    return m;
+  const m = new G3Model(CACHE, ownerColor_);
+
+  // ── koła i osie (C1) ──
+  AXLE_Z.forEach((z, i) => {
+    m.rod(m.body, v(-WHEEL_X, AXLE_Y, z), v(WHEEL_X, AXLE_Y, z), 0.05, 0.05, BT_WOOD_DK, 12);
+    wheel(m, -WHEEL_X, z, i ? 0.35 : -0.2);
+    wheel(m, WHEEL_X, z, i ? -0.45 : 0.15);
+  });
+
+  // ── rama: podłużnice, poprzeczki, poduszki osi, brązowe okucia (C5) ──
+  for (const s of [-1, 1]) {
+    m.add(m.body, rbox(0.14, 0.13, 1.56, 0.04, 4), BT_WOOD, s * 0.38, SILL_Y, -0.02);
+    for (const z of AXLE_Z) {
+      m.add(m.body, rbox(0.17, 0.16, 0.2, 0.045, 3), BT_WOOD_DK, s * 0.38, AXLE_Y + 0.045, z);
+      lashing(m, [s * 0.38, SILL_Y, z + 0.14], [0, 0, 1], 0.096);
+    }
+  }
+  for (const z of [-0.74, -0.02, 0.7]) {
+    m.add(m.body, rbox(0.92, 0.11, 0.13, 0.035, 3), BT_WOOD, 0, SILL_Y + 0.02, z);
+    for (const s of [-1, 1]) m.add(m.body, rbox(0.02, 0.085, 0.1, 0.008, 2), BT_END, s * 0.468, SILL_Y + 0.02, z);
+  }
+  for (const s of [-1, 1]) for (const z of [-0.76, 0.72]) {
+    m.add(m.body, rbox(0.17, 0.05, 0.17, 0.014, 2), { metal: BT_BRONZE }, s * 0.38, SILL_Y + 0.085, z);
+    m.add(m.body, rbox(0.17, 0.11, 0.035, 0.012, 2), { metal: BT_BRONZE_DK }, s * 0.38, SILL_Y, z + (z > 0 ? 0.075 : -0.075));
+    for (const dx of [-0.05, 0.05]) m.add(m.body, ell(0.018, 0.014, 0.018, 7, 4), { metal: BT_BRONZE_DK }, s * 0.38 + dx, SILL_Y + 0.116, z);
+  }
+
+  // ── kozły A, kalenica, łaty (C3) ──
+  for (const z of [-0.64, 0.56]) {
+    for (const s of [-1, 1]) {
+      beam(m, [s * 0.42, SILL_Y + 0.02, z + s * 0.012], [-s * 0.055, RIDGE_Y + 0.05, z + s * 0.012], 0.105, BT_WOOD);
+      lashing(m, [s * 0.405, SILL_Y + 0.115, z], [-s * 0.36, 0.93, 0], 0.092);
+    }
+    lashing(m, [0, RIDGE_Y - 0.055, z], [0, 0, 1], 0.115);
+    // zastrzał poprzeczny nad kłodą
+    beam(m, [-0.25, 1.3, z], [0.25, 1.3, z], 0.075, BT_WOOD_DK, 0.03);
+  }
+  pole(m, [0, RIDGE_Y - 0.02, -0.82], [0, RIDGE_Y - 0.02, 0.76], 0.062, BT_WOOD_DK);
+  for (const s of [-1, 1]) {
+    pole(m, [s * (EAVE_X - 0.08), EAVE_Y + 0.07, -0.7], [s * (EAVE_X - 0.08), EAVE_Y + 0.07, 0.64], 0.034, BT_WOOD_DK);
+    for (const z of [-0.64, 0.56]) m.rod(m.body, v(s * 0.24, 1.21, z), v(s * (EAVE_X - 0.08), EAVE_Y + 0.07, z), 0.03, 0.03, BT_WOOD_DK, 8);
+    // zastrzały wzdłużne
+    beam(m, [s * 0.4, SILL_Y + 0.08, -0.62], [s * 0.33, 1.02, -0.06], 0.06, BT_WOOD, 0.01);
+    beam(m, [s * 0.4, SILL_Y + 0.08, 0.54], [s * 0.33, 1.02, -0.02], 0.06, BT_WOOD, 0.01);
+  }
+
+  // ── dach ze skór, kalenica z wałkiem skóry i wiązaniami ──
+  roof(m, 1);
+  roof(m, -1);
+  m.add(m.body, cyl(0.066, 0.066, 1.42, 12), BT_LEATHER, 0, RIDGE_Y + 0.05, -0.04, Math.PI / 2);
+  for (const z of [-0.75, 0.67]) m.add(m.body, ell(0.068, 0.068, 0.03, 10, 6), BT_LEATHER_DK, 0, RIDGE_Y + 0.05, z);
+  for (let i = 0; i < 7; i++) m.add(m.body, torus(0.072, 0.015, 4, 10), BT_ROPE, 0, RIDGE_Y + 0.05, -0.64 + i * 0.2);
+
+  // ── zwis z tyłu (szczyt) i krótki z przodu ──
+  const gable = (w: number, y0: number, y1: number, z: number, tint: number): void => {
+    const hw = (y: number): number => (RIDGE_Y - y) * (EAVE_X / (RIDGE_Y - EAVE_Y));
+    m.add(m.body, plate([[-w, y0], [w, y0], [hw(y1), y1], [0, RIDGE_Y - 0.04], [-hw(y1), y1]], 0.035, 0.012), tint, 0, 0, z);
+    for (let i = 0; i < 5; i++) {
+      const x = -w + (i + 0.5) * (2 * w / 5);
+      m.add(m.body, plate([[-w / 5, 0], [w / 5, 0], [0, -0.09]], 0.03, 0.006), tint === BT_HIDE_A ? BT_HIDE_B : BT_HIDE_A, x, y0, z);
+    }
+    // ściegi na ZEWNĘTRZNYM licu: płyta sięga ±0,0295 od z (depth/2 + bevel)
+    const zSew = z + Math.sign(z) * 0.032;
+    for (let i = 0; i < 6; i++) m.add(m.body, rbox(0.012, 0.05, 0.012, 0.004), BT_CREAM, -w * 0.8 + i * w * 0.32, y0 + 0.07, zSew, 0, 0, i % 2 ? 0.6 : -0.6);
   };
+  gable(0.36, 1.2, 1.3, -0.73, BT_HIDE_B);
+  gable(0.2, 1.42, 1.45, 0.64, BT_HIDE_A);
 
-  const mWood   = mat(BT_WOOD,      0.06, 0.82);
-  const mDkWood = mat(BT_WOOD_DK,   0.04, 0.88);
-  const mLog    = mat(BT_LOG,       0.05, 0.86);
-  const mLogDk  = mat(BT_LOG_DK,    0.04, 0.90);
-  const mBronze = mat(BT_BRONZE,    0.62, 0.38);
-  const mBronzD = mat(BT_BRONZE_DK, 0.55, 0.46);
-  const mHideA  = mat(BT_HIDE_A,    0.04, 0.92);
-  const mHideB  = mat(BT_HIDE_B,    0.04, 0.92);
-  const mLeath  = mat(BT_LEATHER,   0.05, 0.88);
-  const mRope   = mat(BT_ROPE,      0.04, 0.90);
-  const mLash   = mat(BT_LASH,      0.03, 0.92);
-  const mOwner  = mat(ownerColor_,  0.12, 0.70);
-
-  // ═══ ZESPÓŁ JEZDNY: 4 KOŁA PEŁNE + 2 OSIE STAŁE (pkt C1) ═════════════════
-  for (const z of [BT_AXLE_ZF, BT_AXLE_ZR]) {
-    for (const sx of [-1, 1]) btWheel(group, sx, z, mWood, mDkWood, mLeath, mBronze);
-    const axle = new THREE.Mesh(getBTAxle(), mDkWood);
-    axle.rotation.z = Math.PI / 2;
-    axle.position.set(0, BT_AXLE_Y, z);
-    group.add(axle);
-  }
-
-  // ═══ RAMA: 2 podłużnice na osiach + 3 poprzeczki + BRĄZOWE OKUCIA (C5) ═══
-  for (const sx of [-1, 1]) {
-    const rail = new THREE.Mesh(getBTRail(), mWood);
-    rail.position.set(sx * 0.126 * HEX_R, 0.086 * HEX_R, -0.006 * HEX_R);
-    group.add(rail);
-  }
-  for (const cz of [-0.176, -0.012, 0.146]) {
-    const cross = new THREE.Mesh(getBTCross(), mWood);
-    cross.position.set(0, 0.114 * HEX_R, cz * HEX_R);
-    group.add(cross);
-  }
-  for (const sx of [-1, 1]) {
-    btLashing(group, mLash, sx * 0.126, 0.108, -0.012, 'y', true);   // węzeł środkowy
-    for (const cz of [-0.176, 0.146]) {                              // 4 narożne okucia
-      const br = new THREE.Mesh(getBTBracket(), mBronze);
-      br.position.set(sx * 0.126 * HEX_R, 0.098 * HEX_R, cz * HEX_R);
-      group.add(br);
+  // ── KŁODA OCIOSANA (C6) ──
+  const LZ0 = -0.92, LZ1 = 0.8;
+  m.add(m.body, cyl(LOG_R, LOG_R * 0.97, LZ1 - LZ0, 22), BT_LOG, 0, LOG_Y, (LZ0 + LZ1) / 2, Math.PI / 2);
+  // ciosy siekierą: płaskie pasy w dwóch odcieniach
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 0.25;
+    for (const [z, l] of [[-0.6 + (i % 3) * 0.06, 0.34], [0.12 - (i % 2) * 0.05, 0.42]] as [number, number][]) {
+      m.add(m.body, rbox(0.05, 0.012, l, 0.006, 2), i % 2 ? BT_LOG_DK : BT_WOOD_LT, Math.cos(a) * LOG_R, LOG_Y + Math.sin(a) * LOG_R, z, 0, 0, a - Math.PI / 2);
     }
   }
+  // tylne czoło: słoje
+  m.add(m.body, cyl(LOG_R * 0.93, LOG_R * 0.93, 0.02, 22), BT_END, 0, LOG_Y, LZ0 - 0.006, Math.PI / 2);
+  for (const r of [0.115, 0.07, 0.028]) m.add(m.body, torus(r, 0.008, 3, 18), BT_LOG_DK, 0, LOG_Y, LZ0 - 0.018);
+  // brązowe opaski kłody
+  for (const z of [-0.8, -0.1, 0.56]) m.add(m.body, loft([[-0.035, LOG_R + 0.016, LOG_R + 0.016], [0.035, LOG_R + 0.016, LOG_R + 0.016]], { n: 26, exp: 2, t: 0.02 }), { metal: BT_BRONZE_DK }, 0, LOG_Y, z, Math.PI / 2);
+  // oploty w kolorze gracza
+  for (const z of [-0.45, 0.28]) {
+    m.add(m.body, loft([[-0.075, LOG_R + 0.02, LOG_R + 0.02], [0.075, LOG_R + 0.02, LOG_R + 0.02]], { n: 26, exp: 2, t: 0.022 }), OWNER, 0, LOG_Y, z, Math.PI / 2);
+    for (const s of [-1, 1]) m.add(m.body, torus(LOG_R + 0.024, 0.014, 4, 20), OWNER_DK, 0, LOG_Y, z + s * 0.078);
+  }
 
-  // ═══ KOZIOŁ: 2 pary nóg A + brązowe obejmy w szczycie + kalenica ═════════
-  for (const sz of [-0.126, 0.110]) {
+  // ── GŁOWICA OKUTA BRĄZEM (C2) ──
+  const hz = 0.8;
+  m.add(m.body, cyl(0.2, 0.19, 0.3, 24), { metal: BT_BRONZE }, 0, LOG_Y, hz + 0.1, Math.PI / 2);
+  m.add(m.body, cyl(0.155, 0.2, 0.15, 24), { metal: BT_BRONZE }, 0, LOG_Y, hz + 0.32, Math.PI / 2);
+  m.add(m.body, ell(0.156, 0.156, 0.1, 22, 12), { metal: BT_BRONZE }, 0, LOG_Y, hz + 0.39);
+  m.add(m.body, ell(0.066, 0.066, 0.045, 12, 8), { metal: BT_BRONZE_DK }, 0, LOG_Y, hz + 0.48);
+  for (const [z, r, th] of [[hz - 0.05, 0.198, 0.034], [hz + 0.08, 0.2, 0.017], [hz + 0.248, 0.197, 0.02]] as [number, number, number][]) {
+    m.add(m.body, torus(r, th, 6, 24), { metal: BT_BRONZE_DK }, 0, LOG_Y, z);
+  }
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    m.add(m.body, ell(0.022, 0.022, 0.022, 7, 5), { metal: BT_BRONZE_DK }, Math.cos(a) * 0.205, LOG_Y + Math.sin(a) * 0.205, hz + 0.16);
+  }
+  // langiety wstecz po kłodzie (góra, dół, boki)
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2;
+    const rr = LOG_R + 0.012;
+    m.add(m.body, rbox(0.085, 0.026, 0.4, 0.012, 3), { metal: BT_BRONZE }, Math.cos(a) * rr, LOG_Y + Math.sin(a) * rr, hz - 0.22, 0, 0, a - Math.PI / 2);
+    for (const z of [hz - 0.36, hz - 0.22, hz - 0.11]) m.add(m.body, ell(0.018, 0.018, 0.018, 7, 4), { metal: BT_BRONZE_DK }, Math.cos(a) * (rr + 0.016), LOG_Y + Math.sin(a) * (rr + 0.016), z);
+  }
+
+  // ── zawiesie: skórzane kołyski i liny do kalenicy (C5) ──
+  for (const z of [-0.26, 0.45]) {
+    m.add(m.body, loft([[-0.05, LOG_R + 0.028, LOG_R + 0.028], [0.05, LOG_R + 0.028, LOG_R + 0.028]], { n: 26, exp: 2, t: 0.026 }), BT_LEATHER, 0, LOG_Y, z, Math.PI / 2);
     for (const s of [-1, 1]) {
-      const leg = new THREE.Mesh(getBTLeg(), mWood);
-      leg.rotation.z = -s * 0.44;
-      leg.position.set(s * 0.062 * HEX_R, 0.258 * HEX_R, sz * HEX_R);
-      group.add(leg);
-      btLashing(group, mLash, s * 0.124, 0.134, sz, 'y', true);      // stopa nogi
-    }
-    btLashing(group, mLash, 0, 0.390, sz, 'z');                      // wiązanie szczytu
-    const collar = new THREE.Mesh(getBTCollar(), mBronzD);           // obejma brązowa
-    collar.rotation.x = Math.PI / 2;
-    collar.position.set(0, 0.390 * HEX_R, sz * HEX_R);
-    group.add(collar);
-  }
-  const ridge = new THREE.Mesh(getBTRidge(), mDkWood);
-  ridge.position.set(0, 0.404 * HEX_R, -0.008 * HEX_R);
-  group.add(ridge);
-  for (const s of [-1, 1]) {                                         // zastrzały wzdłużne
-    const br = new THREE.Mesh(getBTBrace(), mWood);
-    br.rotation.x = 0.52;
-    br.position.set(s * 0.096 * HEX_R, 0.252 * HEX_R, -0.010 * HEX_R);
-    group.add(br);
-  }
-
-  // ═══ KŁODA OCIOSANA (pkt C6) — oś Z, wychylona ku +Z (rozpęd) ════════════
-  const logA = new THREE.Mesh(getBTLogA(), mLog);
-  logA.rotation.x = Math.PI / 2;
-  logA.position.set(0, BT_LOG_Y, -0.072 * HEX_R);
-  group.add(logA);
-  const logB = new THREE.Mesh(getBTLogB(), mLog);
-  logB.rotation.x = Math.PI / 2;
-  logB.position.set(0, BT_LOG_Y, 0.122 * HEX_R);
-  group.add(logB);
-  const logShade = new THREE.Mesh(getBTLogA(), mLogDk);   // pas cienia od spodu
-  logShade.rotation.x = Math.PI / 2;
-  logShade.scale.set(0.98, 1.0, 0.42);
-  logShade.position.set(0, BT_LOG_Y - 0.020 * HEX_R, -0.072 * HEX_R);
-  group.add(logShade);
-  for (const [dz, sc] of [[-0.030, 0.92], [0.078, 1.06]] as [number, number][]) {
-    const band = new THREE.Mesh(getBTBand(), mBronzD);    // BRĄZOWE obręcze kłody
-    band.rotation.x = Math.PI / 2;
-    band.scale.set(sc, 1.0, sc);
-    band.position.set(0, BT_LOG_Y, dz * HEX_R);
-    group.add(band);
-  }
-
-  // ═══ GŁOWICA OKUTA BRĄZEM (pkt C2) ═══════════════════════════════════════
-  const head = new THREE.Mesh(getBTHead(), mBronze);      // nasadka (tulejka)
-  head.rotation.x = -Math.PI / 2;                          // szeroki koniec ku kłodzie
-  head.position.set(0, BT_LOG_Y, 0.232 * HEX_R);
-  group.add(head);
-  const hRing = new THREE.Mesh(getBTHeadRing(), mBronzD); // pierścień zaciskowy
-  hRing.rotation.x = Math.PI / 2;
-  hRing.position.set(0, BT_LOG_Y, 0.196 * HEX_R);
-  group.add(hRing);
-  for (const sy of [-1, 1]) {                             // langiety: góra + dół
-    const lg = new THREE.Mesh(getBTLangetH(), mBronze);
-    lg.position.set(0, BT_LOG_Y + sy * 0.042 * HEX_R, 0.152 * HEX_R);
-    group.add(lg);
-  }
-  for (const sx of [-1, 1]) {                             // langiety: lewy + prawy
-    const lg = new THREE.Mesh(getBTLangetV(), mBronze);
-    lg.position.set(sx * 0.042 * HEX_R, BT_LOG_Y, 0.152 * HEX_R);
-    group.add(lg);
-  }
-
-  // ═══ ZAWIESIE: 2 skórzane kołyski + 3 pary lin do kalenicy (pkt C5) ══════
-  for (const cz of [-0.080, 0.094]) {
-    const cradle = new THREE.Mesh(getBTCradle(), mLeath);
-    cradle.rotation.x = Math.PI / 2;
-    cradle.position.set(0, BT_LOG_Y, cz * HEX_R);
-    group.add(cradle);
-  }
-  for (const [rz, tilt] of [[-0.092, 0.30], [0.006, 0.38], [0.104, 0.46]] as [number, number][]) {
-    for (const s of [-1, 1]) {
-      const rope = new THREE.Mesh(getBTRope(), mRope);
-      rope.rotation.x = tilt;
-      rope.rotation.z = s * 0.10;
-      rope.position.set(s * 0.014 * HEX_R, 0.348 * HEX_R, (rz + 0.014) * HEX_R);
-      group.add(rope);
+      const a: P3 = [s * (LOG_R + 0.012), LOG_Y + 0.06, z];
+      const b: P3 = [s * 0.035, RIDGE_Y - 0.09, z];
+      m.add(m.body, ell(0.034, 0.045, 0.034, 8, 6), { metal: BT_BRONZE }, a[0] + s * 0.02, a[1], a[2]);
+      // lina skręcona z dwóch żył
+      for (const [off, tint] of [[0.011, BT_ROPE], [-0.011, BT_ROPE_DK]] as [number, number][]) {
+        const pts: P3[] = [];
+        for (let i = 0; i <= 8; i++) {
+          const k = i / 8, tw = k * Math.PI * 5 + (off > 0 ? 0 : Math.PI);
+          pts.push([+(a[0] + (b[0] - a[0]) * k + Math.cos(tw) * 0.012).toFixed(3), +(a[1] + (b[1] - a[1]) * k).toFixed(3), +(z + Math.sin(tw) * 0.012).toFixed(3)]);
+        }
+        m.add(m.body, sweep(pts, { w: 0.016, seg: 16, rad: 5 }), tint);
+      }
     }
   }
-  for (const dz of [-0.130, 0.030]) {                     // KOLOR GRACZA na kłodzie
-    const wrap = new THREE.Mesh(getBTBand(), mOwner);
-    wrap.rotation.x = Math.PI / 2;
-    wrap.scale.set(0.94, 1.0, 0.94);
-    wrap.position.set(0, BT_LOG_Y, dz * HEX_R);
-    group.add(wrap);
+
+  // ── płachta na burcie w kolorze gracza (+X) z obszyciem i frędzlami ──
+  const px = EAVE_X + 0.035;
+  m.add(m.body, rbox(0.035, 0.4, 0.72, 0.015, 4), OWNER, px, EAVE_Y - 0.24, -0.04);
+  for (const y of [EAVE_Y - 0.085, EAVE_Y - 0.395]) m.add(m.body, rbox(0.044, 0.045, 0.73, 0.015, 3), OWNER_DK, px, y, -0.04);
+  for (let i = 0; i < 12; i++) m.add(m.body, rbox(0.022, 0.09, 0.03, 0.008), BT_CREAM, px, EAVE_Y - 0.485, -0.37 + i * 0.06);
+  m.add(m.body, plate([[0, -0.11], [0.1, 0], [0, 0.11], [-0.1, 0]], 0.014, 0.004), BT_CREAM, px + 0.022, EAVE_Y - 0.24, -0.04, 0, Math.PI / 2);
+  m.add(m.body, plate([[0, -0.062], [0.056, 0], [0, 0.062], [-0.056, 0]], 0.02, 0.003), { metal: BT_BRONZE }, px + 0.028, EAVE_Y - 0.24, -0.04, 0, Math.PI / 2);
+  for (const z of [-0.33, 0.25]) {
+    m.add(m.body, sweep([[EAVE_X - 0.03, EAVE_Y + 0.02, z], [px + 0.02, EAVE_Y - 0.04, z], [px + 0.022, EAVE_Y - 0.1, z]], { w: 0.018, t: 0.012, seg: 6, rad: 5, nrm: [0, 0, 1] }), BT_LEATHER_DK);
+    m.add(m.body, ell(0.022, 0.022, 0.022, 7, 5), { metal: BT_BRONZE }, px + 0.028, EAVE_Y - 0.1, z);
   }
 
-  // ═══ PRZENOŚNY DASZEK ZE SKÓR na 4 słupkach (pkt C3) ═════════════════════
-  for (const sx of [-0.146, 0.146]) {
-    for (const sz of [-0.144, 0.138]) {
-      const post = new THREE.Mesh(getBTPost(), mWood);
-      post.position.set(sx * HEX_R, 0.270 * HEX_R, sz * HEX_R);
-      group.add(post);
-      btLashing(group, mLash, sx, 0.418, sz, 'y', true);   // wiązanie do okapu
-    }
-  }
+  // ── DYSZEL z poprzeczką (przód) i DRĄGI DO PCHANIA (tył) — C7 ──
+  pole(m, [0, SILL_Y, 0.66], [0, 0.26, 1.24], 0.055, BT_WOOD);
+  pole(m, [-0.38, 0.26, 1.22], [0.38, 0.26, 1.22], 0.043, BT_WOOD);
+  lashing(m, [0, 0.29, 1.17], [0, -0.32, 0.95], 0.064);
+  lashing(m, [0, SILL_Y - 0.01, 0.73], [0, -0.32, 0.95], 0.066);
   for (const s of [-1, 1]) {
-    for (const sz of [-0.084, 0.084]) {
-      const hide = (s * sz > 0) ? mHideA : mHideB;         // szachownica łat
-      const roof = new THREE.Mesh(getBTRoof(), hide);
-      roof.rotation.z = -s * 0.520;
-      roof.position.set(s * 0.086 * HEX_R, 0.470 * HEX_R, sz * HEX_R);
-      group.add(roof);
-    }
-    const bat = new THREE.Mesh(getBTBatten(), mLogDk);     // łata gałęziowa
-    bat.rotation.z = Math.PI / 2 - s * 0.520;
-    bat.position.set(s * 0.086 * HEX_R, 0.478 * HEX_R, 0);
-    group.add(bat);
+    m.add(m.body, torus(0.05, 0.016, 4, 10), BT_ROPE, s * 0.3, 0.26, 1.22, 0, Math.PI / 2);
+    pole(m, [s * 0.32, SILL_Y + 0.02, -0.72], [s * 0.37, 0.72, -1.14], 0.042, BT_WOOD);
+    lashing(m, [s * 0.325, SILL_Y + 0.05, -0.76], [s * 0.12, 0.5, -0.86], 0.052);
   }
-  const roofRidge = new THREE.Mesh(getBTRoofRdg(), mDkWood);
-  roofRidge.position.set(0, 0.522 * HEX_R, 0);
-  group.add(roofRidge);
-  const drape = new THREE.Mesh(getBTDrape(), mHideB);      // zwis z tyłu
-  drape.rotation.x = 0.16;
-  drape.position.set(0, 0.394 * HEX_R, -0.170 * HEX_R);
-  group.add(drape);
-  const drapeF = new THREE.Mesh(getBTDrape(), mHideA);     // krótki zwis z przodu
-  drapeF.rotation.x = -0.16;
-  drapeF.scale.set(0.92, 0.52, 1.0);
-  drapeF.position.set(0, 0.414 * HEX_R, 0.176 * HEX_R);
-  group.add(drapeF);
-  const sideFlap = new THREE.Mesh(getBTSideFlap(), mHideB); // zwis lewej burty
-  sideFlap.position.set(-0.152 * HEX_R, 0.390 * HEX_R, -0.012 * HEX_R);
-  group.add(sideFlap);
+  pole(m, [-0.46, 0.715, -1.13], [0.46, 0.715, -1.13], 0.036, BT_WOOD);
 
-  // ═══ DYSZEL z poprzeczką (dziób) + DRĄGI DO PCHANIA (rufa) — pkt C7 ══════
-  const pole = new THREE.Mesh(getBTPole(), mWood);
-  pole.rotation.x = 0.24;
-  pole.position.set(0, 0.098 * HEX_R, 0.244 * HEX_R);
-  group.add(pole);
-  const poleBar = new THREE.Mesh(getBTPoleBar(), mWood);
-  poleBar.position.set(0, 0.078 * HEX_R, 0.318 * HEX_R);
-  group.add(poleBar);
-  btLashing(group, mLash, 0, 0.114, 0.166, 'y', true);
-  for (const s of [-1, 1]) {
-    const h = new THREE.Mesh(getBTHandle(), mWood);
-    h.rotation.x = -0.50;
-    h.position.set(s * 0.100 * HEX_R, 0.180 * HEX_R, -0.204 * HEX_R);
-    group.add(h);
-    btLashing(group, mLash, s * 0.100, 0.132, -0.182, 'y', true);
-  }
+  // ── proporzec na maszcie z tyłu ──
+  m.rod(m.body, v(0, RIDGE_Y, -0.72), v(0, 2.4, -0.72), 0.03, 0.022, BT_WOOD, 10);
+  m.add(m.body, ell(0.045, 0.06, 0.045, 12, 8), { metal: BT_BRONZE }, 0, 2.44, -0.72);
+  pole(m, [-0.02, 2.33, -0.72], [0.48, 2.33, -0.72], 0.018, BT_WOOD_DK, false);
+  m.add(m.body, plate([[0.02, 0], [0.45, 0], [0.45, -0.34], [0.235, -0.27], [0.02, -0.34]], 0.022, 0.006), OWNER, 0, 2.32, -0.72);
+  m.add(m.body, plate([[0.02, -0.04], [0.45, -0.04], [0.45, -0.075], [0.02, -0.075]], 0.04, 0.003), OWNER_DK, 0, 2.32, -0.72);
+  m.add(m.body, plate([[0, -0.07], [0.062, 0], [0, 0.07], [-0.062, 0]], 0.042, 0.004), BT_CREAM, 0.235, 2.16, -0.72);
+  m.add(m.body, plate([[0, -0.032], [0.028, 0], [0, 0.032], [-0.028, 0]], 0.056, 0.003), OWNER, 0.235, 2.16, -0.72);
+  lashing(m, [0, RIDGE_Y + 0.11, -0.72], [0, 1, 0], 0.035);
 
-  // ═══ KOLOR GRACZA: proporzec rufowy + płachta na prawej burcie ═══════════
-  const mast = new THREE.Mesh(getBTMast(), mWood);
-  mast.position.set(0, 0.588 * HEX_R, -0.156 * HEX_R);
-  group.add(mast);
-  const bar = new THREE.Mesh(getBTBannerBar(), mWood);
-  bar.position.set(0.044 * HEX_R, 0.636 * HEX_R, -0.156 * HEX_R);
-  group.add(bar);
-  const banner = new THREE.Mesh(getBTBanner(), mOwner);
-  banner.position.set(0.046 * HEX_R, 0.600 * HEX_R, -0.156 * HEX_R);
-  group.add(banner);
-  const panel = new THREE.Mesh(getBTPanel(), mOwner);
-  panel.position.set(0.152 * HEX_R, 0.382 * HEX_R, -0.012 * HEX_R);
-  group.add(panel);
-
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = [];
-  return group;
+  return m.finish('taran');
 }
 
-// ═══════════════════════════════════════════════════════════════════════════
 /** Zwolnienie singletonów modułu (konwencja disposeUnitGeometries z units.ts). */
 export function disposeBrazTaranOpus5Geometries(): void {
-  const all: (THREE.BufferGeometry | null)[] = [
-    gBTWheel, gBTTyre, gBTNave, gBTNaveRing, gBTSeam, gBTAxle,
-    gBTRail, gBTCross, gBTBracket, gBTLash, gBTLashSm, gBTCollar,
-    gBTLeg, gBTRidge, gBTBrace, gBTLogA, gBTLogB, gBTBand,
-    gBTHead, gBTHeadRing, gBTLangetH, gBTLangetV,
-    gBTCradle, gBTRope, gBTPost, gBTRoof, gBTRoofRdg, gBTBatten,
-    gBTDrape, gBTSideFlap, gBTPole, gBTPoleBar, gBTHandle,
-    gBTMast, gBTBanner, gBTBannerBar, gBTPanel,
-  ];
-  for (const g of all) { g?.dispose(); }
-  gBTWheel = gBTTyre = gBTNave = gBTNaveRing = gBTAxle = null;
-  gBTLash = gBTLashSm = gBTCollar = gBTLogA = gBTLogB = gBTBand = null;
-  gBTHead = gBTHeadRing = gBTCradle = gBTBatten = gBTHandle = null;
-  gBTSeam = gBTRail = gBTCross = gBTBracket = gBTLeg = gBTRidge = null;
-  gBTBrace = gBTLangetH = gBTLangetV = gBTRope = gBTPost = null;
-  gBTRoof = gBTRoofRdg = gBTDrape = gBTSideFlap = gBTPole = null;
-  gBTPoleBar = gBTMast = gBTBanner = gBTBannerBar = gBTPanel = null;
+  CACHE.dispose();
 }

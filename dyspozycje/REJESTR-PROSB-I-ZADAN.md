@@ -10167,3 +10167,7 @@ Operator 2afd9fec, Evaluator 32b50677 i Final Control dba530c6 PASS z uwagami. R
 ## 2026-12-30 · R-WEB-GRAFIKA-KAMIEN-20261230 · ZREALIZOWANE (ROBOCZA F1041)
 
 Prośba właściciela: poprawić grafiki wszystkich jednostek epoki kamienia na 5–6, potem wgrać do gry. Wdrożone na ROBOCZĄ: bundle MD5 `632cc21da3cebc9c435ca088a52b110c`, commit `8d8785849`. Otwarte: ocena właściciela w grze, płynność na GPU, port modeli do Rust 1:1.
+
+## 2026-12-30 · R-WEB-GRAFIKA-BRAZ-20261230 · CZĘŚCIOWO ZREALIZOWANE (ROBOCZA F1043)
+
+Prośba właściciela: przerobić jednostki epoki brązu, po akceptacji web, potem Rust; „wgrywaj wszystkie modele do roboczej”. Wdrożone G1–G3: bundle MD5 `e58370992a443ebd7f6c1606eb1b7614`, commit `c4a700b8185b6b6bab7c258101477c5599b22458`. Otwarte: G4–G9, ocena właściciela w grze, płynność na GPU, port do Rust.

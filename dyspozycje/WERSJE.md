@@ -1,3 +1,12 @@
+## ROBOCZA e5837099 -- 2026-12-30 -- FALA 1043: nowe modele 3D 8 jednostek epoki brązu (testowa)
+
+- Zakres: `R-WEB-GRAFIKA-BRAZ-20261230` (G1–G3, T1): Miecznik, Włócznik, Procarz, Łucznik nubijski, Konnica (w danych epoka Żelazo), Taran okuty, rydwan konny, rydwan kapadokijski; próg S1 testu scalania wg poziomu main (decyzja właściciela).
+- Źródło: `b77f5fe02250bc22d6126a183c8091c74b0a0552`; commit publikacji na `main`: `c4a700b8185b6b6bab7c258101477c5599b22458`.
+- Bundle: MD5 `e58370992a443ebd7f6c1606eb1b7614`, SHA-256 `b1b75f0710afc8fd344ccc4a49f1c19ab6459257c671acd5bbb606d27cbd88e4`, `21699411` B; stempel `2026-12-30 18:29 PL`.
+- Weryfikacja: Final Control G1–G3 i T1 PASS-WITH-NOTES; tsc 0 błędów; verify-robocza-bundle OK; audio-pack 1–3 bez zmian; Chromium (render programowy) ?playtest=walka/mapa/bitwa-duza bez błędów strony; GitHub Raw MD5 bundle, START.html i manifestu zgodne.
+- Ograniczenie: NIE ZMIERZONO płynności na prawdziwej karcie graficznej (modele ok. 22–30 tys. trójkątów); wygląd w grze oceniony tylko na zrzutach z harnessu; bundle POLE-BITWY bez zmian.
+- Rollback: pliki F1042 z commita `db89b3fef`.
+
 ## ROBOCZA 632cc21d -- 2026-12-30 -- FALA 1041: nowe modele 3D 11 jednostek epoki kamienia (testowa)
 
 - Zakres: `R-WEB-GRAFIKA-KAMIEN-20261230` (G1–G3, T1): Wojownik, Oszczepnik, Łucznik, Zwiadowca, Chaska, Estólica, Oszczepnik Zulu, Taran, łucznicy egipski i sumeryjski, Rydwan (woły); test S2 scalenia wg poziomu main (decyzja właściciela).

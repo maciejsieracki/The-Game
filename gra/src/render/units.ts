@@ -1108,14 +1108,31 @@ export function buildUnitModel(
 }
 
 /**
- * Konnica, obie konnice asyryjskie i Jeździec z oszczepami stoją na
- * wewnętrznym pivocie `pivot34` (obrót 1,02 rad), żeby na mapie koń był
- * widoczny skosem. W bitwie kurs korzenia (`dirYaw`) dodawał się do tego
- * obrotu i jednostka stała ok. 58° od wroga — tu pivot jest zerowany.
+ * Konnica, obie konnice asyryjskie i Jeździec z oszczepami mają ustawienie
+ * 3/4 (obrót 1,02 rad), żeby na mapie koń był widoczny skosem. W bitwie kurs
+ * korzenia (`dirYaw`) dodawał się do tego obrotu i jednostka stała ok. 58° od
+ * wroga — tu ustawienie 3/4 jest cofane. Konie asyryjskie i Jeździec
+ * z oszczepami trzymają je w węźle `pivot34`; Konnica ma bryłę scaloną
+ * (węzeł nie przeżywa scalenia), więc podaje kąt w `userData['yaw34']`.
  */
 function ustawNaWprost(g: THREE.Group): THREE.Group {
   for (const c of g.children) if (c.name === 'pivot34') c.rotation.y = 0;
+  const yaw34 = g.userData['yaw34'] as number | undefined;
+  if (yaw34) obrocDzieci(g, -yaw34);
   return g;
+}
+
+/**
+ * Obraca bezpośrednie dzieci żetonu wokół pionowej osi korzenia. Geometrie
+ * zostają nietknięte (są współdzielone między mapą a bitwą) — zmieniają się
+ * tylko transformacje meshy tego jednego żetonu.
+ */
+function obrocDzieci(g: THREE.Group, yaw: number): void {
+  const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+  for (const c of g.children) {
+    c.position.applyQuaternion(q);
+    c.quaternion.premultiply(q);
+  }
 }
 
 /**
@@ -1130,11 +1147,7 @@ function ustawNaWprost(g: THREE.Group): THREE.Group {
 function wypalYawKorzenia(g: THREE.Group): THREE.Group {
   const yaw = g.rotation.y;
   if (yaw === 0) return g;
-  const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
-  for (const c of g.children) {
-    c.position.applyQuaternion(q);
-    c.quaternion.premultiply(q);
-  }
+  obrocDzieci(g, yaw);
   g.rotation.set(0, 0, 0);
   return g;
 }

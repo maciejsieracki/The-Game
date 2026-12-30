@@ -17,7 +17,8 @@
  *     (czwarta sciezka, mur oblezenia, nie dostaje jednostek konnych),
  * (C) mutacje: (C1) model w ustawieniu mapowym (pivot 3/4) pod kursem bitwy
  *     i (C2) bryla odwrocona o PI — pomiar musi je wykryc,
- * (D) mapa i miniatury (bez widoku 'bitwa') zachowuja ustawienie 3/4.
+ * (D) mapa i miniatury (bez widoku 'bitwa') zachowuja ustawienie 3/4, takze
+ *     po zbudowaniu zetonu bitewnego (wspolne geometrie zostaja nietkniete).
  *
  * Usage (z gra/): node tools/braz-rydwany-orientacja-test.cjs
  */
@@ -28,9 +29,11 @@ const path = require('path');
 const esbuild = require('esbuild');
 
 const GRA = path.resolve(__dirname, '..');
-/** Jednostki z wewnetrznym pivotem 3/4 (`pivot34`) — na mapie stoja skosem celowo. */
+/** Jednostki z ustawieniem 3/4 (wezel `pivot34` albo `userData.yaw34`) — na mapie stoja skosem celowo. */
 const SKOSNE = ['Konnica', 'Konnica lancowa asyryjska', 'Konnica łucznicza asyryjska', 'Jeździec z oszczepami'];
 const TOLERANCJA_DEG = 5;
+/** Kurs ustawienia 3/4 na mapie: 1,02 rad. */
+const SKOS_DEG = 1.02 * 180 / Math.PI;
 
 // Ikony/portrety/muzyka: import.meta.glob Vite, do geometrii niepotrzebne.
 const STUBY = {
@@ -142,7 +145,7 @@ async function main() {
   const identity = (g) => Math.abs(g.quaternion.w) > 0.999999;
   const obrocone = units.filter((u) => !identity(build(u)) || !identity(build(u, 'bitwa'))).map((u) => u['Jednostka']);
   check('(A) korzen modelu bez obrotu dla wszystkich ' + units.length + ' jednostek z units.json', obrocone.length === 0, obrocone);
-  check('(A) jednostki konne: co najmniej 13, w tym cztery z pivotem 3/4',
+  check('(A) jednostki konne: co najmniej 13, w tym cztery z ustawieniem 3/4',
     konne.length >= 13 && SKOSNE.every((n) => konne.some((u) => u['Jednostka'] === n)), konne.length);
 
   // ── (B) prawdziwy BattleScene ──────────────────────────────────────────────
@@ -202,7 +205,7 @@ async function main() {
     const g = build(konne.find((u) => u['Jednostka'] === name)); // ustawienie mapowe = stan sprzed poprawki
     g.rotation.y = Math.PI / 2;
     const e = blad(kurs(g), 90);
-    check('(C1) „' + name + '": pivot 3/4 pod kursem bitwy jest wykrywany', e > 45 && e < 70, { blad: e });
+    check('(C1) „' + name + '": ustawienie 3/4 pod kursem bitwy jest wykrywane', e > 45 && e < 70, { blad: e });
   }
   for (const u of konne) {
     const g = build(u, 'bitwa');
@@ -216,9 +219,10 @@ async function main() {
   // ── (D) mapa i miniatury bez zmian ─────────────────────────────────────────
   for (const name of SKOSNE) {
     const u = konne.find((x) => x['Jednostka'] === name);
-    const yaw = (g) => g.children.filter((c) => c.name === 'pivot34').map((c) => +c.rotation.y.toFixed(2));
-    const mapa = yaw(build(u)), bitwa = yaw(build(u, 'bitwa'));
-    check('(D) „' + name + '": mapa zachowuje 3/4 (1,02 rad), bitwa ma 0', mapa.join() === '1.02' && bitwa.join() === '0', { mapa, bitwa });
+    const bitwa = kurs(build(u, 'bitwa'));
+    const mapa = kurs(build(u)); // po bitewnym: kolejnosc budowy nie moze zmieniac mapy
+    check('(D) „' + name + '": mapa zachowuje 3/4 (1,02 rad), bitwa ma 0',
+      blad(mapa, SKOS_DEG) <= TOLERANCJA_DEG && blad(bitwa, 0) <= TOLERANCJA_DEG, { mapa, bitwa });
   }
 
   console.log('\nbraz-rydwany-orientacja-test: ' + pass + ' pass, ' + fail + ' fail');
