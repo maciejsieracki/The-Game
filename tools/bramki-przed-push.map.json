@@ -605,7 +605,7 @@
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --all-targets --features gpu",
-          "powod": "Testy gpu na Mesa lavapipe, szeregowo, z guardem SKIPPED w CI (job linux i msrv na Rust 1.88); lokalnie brak gwarancji adaptera, SKIPPED przeszedlby jako zielone. Robi CI."
+          "powod": "Testy gpu na Mesa lavapipe, szeregowo, z guardem SKIPPED w CI (job linux na Rust 1.100.1; job msrv na 1.88 tylko kompiluje cele testowe, bez uruchamiania, R-CLAUDE-D5-CI-MSRV-RENDERER-NO-RUN-20261230); lokalnie brak gwarancji adaptera, SKIPPED przeszedlby jako zielone. Robi CI."
         },
         {
           "wzorzec": "web-compare-podsumowanie.mjs --baseline",
