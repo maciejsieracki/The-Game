@@ -14,7 +14,7 @@ use civ_engine::domain::ai_turn_attack::{resolve_auto_battle_by_power, AutoWinne
 use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
 use civ_engine::domain::field_battle::{FieldBattleWinner, PlayableFieldBattle};
 use civ_engine::domain::playable::{
-    MovementPoints, PlayableFort, PlayableFortKind, PlayableHexImprovement,
+    MovementPoints, PlayableFort, PlayableFortKind, PlayableHexImprovement, PlayablePlacedWonder,
 };
 use civ_engine::domain::PlayerId;
 use civ_engine::{
@@ -688,6 +688,58 @@ fn k3_fort_on_battle_hex_is_captured_only_when_attacker_stands_alone() {
         }
     }
     assert!(captures > 0, "at least one seed gives the attacker the hex");
+}
+
+/// K3 (round 5, web `sweepFortCaptures` with `beginWonderTransferWatch` / `settleWonderTransfer`, `main.ts:16116-16124`):
+/// a world wonder on the hex of a captured fort passes with the territory to the attacker; the wonder stays with the
+/// owner when the fort is kept. Same seed sweep as the fort test above.
+#[test]
+fn k3_wonder_on_captured_fort_hex_passes_to_the_attacker() {
+    let mut captures = 0;
+    for turn in 1..=12 {
+        let mut state = at_war(corridor(4, 1.0, 2));
+        state.turn = turn;
+        state.units.push(unit(MATE, HUMAN, 0, 1.0));
+        state.forts.push(PlayableFort {
+            q: 2,
+            r: 0,
+            owner_id: PlayerId::new(ENEMY),
+            kind: PlayableFortKind::Fort,
+            contested_useless: None,
+            built_at_turn: None,
+            seq: None,
+        });
+        state.placed_world_wonders.push(PlayablePlacedWonder {
+            wonder_id: "wonder-on-fort-hex".to_owned(),
+            q: 2,
+            r: 0,
+            owner_id: PlayerId::new(ENEMY),
+        });
+        let mut game = game(state);
+        game.move_unit_with_attack(MOVER, pos(2), Some(TARGET))
+            .expect("order");
+        game.resolve_field_battle_auto().expect("resolution");
+        let fort_owner = game.state().forts[0].owner_id;
+        let wonder_owner = game.state().placed_world_wonders[0].owner_id;
+        if fort_owner == PlayerId::new(HUMAN) {
+            assert_eq!(
+                wonder_owner,
+                PlayerId::new(HUMAN),
+                "turn {turn}: wonder on the captured fort hex moves with the territory"
+            );
+            captures += 1;
+        } else {
+            assert_eq!(
+                wonder_owner,
+                PlayerId::new(ENEMY),
+                "turn {turn}: wonder stays with the owner when the fort is kept"
+            );
+        }
+    }
+    assert!(
+        captures > 0,
+        "at least one seed gives the attacker the fort hex"
+    );
 }
 
 #[test]

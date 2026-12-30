@@ -42,3 +42,8 @@ RUNDY: 5/10 (ta runda). Poprzednio: r4 zakończona obroną, FC r3 i Evaluator r4
 NASTĘPNY KROK: Evaluator r5 (ten sam ID) weryfikuje commit ca0cfd1f97 i merge 3a8c633418, zwłaszcza: (a) sweep fortu zgodny z web (kolejność po rozstrzygnięciu, brak warunku na zwycięzcę), (b) test k3_fort... sprawdza niezmiennik, nie ustawia stanu ręcznie poza zaplanowanym scenariuszem 2 jednostek, (c) bramki pełne zielone na bazie e8115e5f29. Potem Final Control r5. Integracja i READY_FOR_DEPLOY należą do orkiestratora po Final Control.
 
 DEPLOY/PUSH: NIE WYKONANO (brak push, brak PR, brak merge do wip; gra/ nietknięte; WERSJE.md nietknięte).
+
+## UZUPEŁNIENIE (obrona r5, zarzut 3 z Evaluatora r5)
+- Zdanie „Port robi to samo” było prawdziwe dla warunku wywołania sweepu (każde rozstrzygnięcie), ale nie obejmowało skutków zdobycia fortu: cudów świata na terytorium. Web `sweepFortCaptures` (main.ts:16116-16124) owija zdobycie watchem cudów (`beginWonderTransferWatch` przed, `settleWonderTransfer` po zdobyciu). Port dodał to w `sweep_fort_captures` (field_battle.rs, ok. 503-549) przez `wonder_snapshot` i `settle_wonders` z `city_capture_apply.rs`; settle tylko gdy zdobyto co najmniej jeden fort.
+- Skutki sweepu nieprzeniesione do portu (fog, markCityStateDirty, hinty, powiadomienia o cudach) opisano w K8, pozycja 17 nagłówka field_battle.rs.
+- Test: `k3_wonder_on_captured_fort_hex_passes_to_the_attacker` (tests/p6_marsz_bitwa.rs), 12 tur, cud na hexie fortu, asercja przejścia cudu razem z terytorium.

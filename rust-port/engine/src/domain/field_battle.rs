@@ -44,10 +44,6 @@
 //!    - `defLossesThisTurn`: `game/post-battle-map.ts:316` and `game/post-battle-map.ts:453`;
 //!    - veteran promotion `registerVeteranProgressAfterBattle`: `game/post-battle-map.ts:411`, called at `:441`;
 //!      register D6-56;
-//!    - fort capture by occupation: `sweepFortCaptures()` at `main.ts:34615` (function `main.ts:16114`, logic
-//!      `game/fort-territory.ts:360-381` `applyFortCaptureByOccupation`): a military unit of an enemy at war standing on
-//!      a fort or outpost hex takes it, checked over all units after the battle. The port has `fort_territory::apply_fort_capture_by_occupation`
-//!      (`fort_territory.rs:134`), but the battle path does not call it. Outside this position (no register number here);
 //!    - barbarian camp destroyed by a winning attacker entering the battle hex: `checkBarbCampDestroyedAt(battleQ, battleR)`
 //!      at `main.ts:34612` (function `main.ts:32013`). The port has `barbarians::destroy_camp_at` (`barbarians.rs:601`),
 //!      not called on the battle path; the barbarian owner is outside [`PlayableState`] (item 9);
@@ -101,6 +97,18 @@
 //!     the pause menu (`main.ts:26193`, `:26298`, `:44022`); `loadGameFromSlot` (`main.ts:46005`) runs
 //!     `prepareSessionForLoad` (`main.ts:9774`), which does not close the pre-battle window explicitly. The port
 //!     replaces the session; the window is not in the save, so it disappears (test `k5_save_with_window_...`).
+//! 17. Effects of `sweepFortCaptures()` (web `main.ts:16114`, called at `main.ts:34615` after `applyPostBattleMap` for every
+//!     decided battle). Ported: the capture of a fort or outpost by occupation (`apply_fort_capture_by_occupation`,
+//!     `fort_territory.rs:134`, logic `game/fort-territory.ts:331`) and the wonder transfer around it: the snapshot before
+//!     (web `beginWonderTransferWatch()`, `main.ts:16116`) and `settleWonderTransfer` (`main.ts:16124`) only when at least
+//!     one fort was captured, as web `if (evs.length === 0) return 0`; the port helpers are `wonder_snapshot` and
+//!     `settle_wonders` in `city_capture_apply.rs`. Not ported, because the port state has no place for them or the
+//!     effect is UI: (a) `refreshFog()` after a capture that changes the owner of a fort of the human player
+//!     (`main.ts:16134`, R-WEB-FORT-VISION-FOG-Q1); the port computes visibility on request, so nothing is stored;
+//!     (b) `markCityStateDirty()` (`main.ts:16132`) and `refreshTerritoryBorderOverlay()` (`main.ts:16125`), both UI
+//!     caches; (c) the hints `showHintMessage` and the console line (`main.ts:16126-16131`); (d) the wonder notices
+//!     (`showWonderCompletedNoticeDeferred`, `settle_wonders` returns only the ids of the transferred wonders).
+//!     Test: `k3_wonder_on_captured_fort_hex_passes_to_the_attacker`.
 //!
 //! Difficulty multiplier of the defending AI (`difficultyCombatMultForOwner`, `main.ts:9523-9527`): ported, see
 //! `apply_difficulty` in this module; it is not a deviation.
@@ -113,6 +121,7 @@ use crate::domain::ai_turn_attack::{
     AutoWinner, Fighter,
 };
 use crate::domain::brake_war_effects::war_partners;
+use crate::domain::city_capture_apply::{settle_wonders, wonder_snapshot};
 use crate::domain::fort_territory::{
     apply_fort_capture_by_occupation, FortCaptureUnit, OrderedFortNode,
 };
@@ -494,6 +503,8 @@ fn sweep_fort_captures(state: &mut PlayableState) {
     if state.forts.is_empty() {
         return;
     }
+    // Web `beginWonderTransferWatch()` before the capture (`main.ts:16116`): a captured fort changes the territory.
+    let wonder_before = wonder_snapshot(state);
     let mut ordered: Vec<OrderedFortNode> = state
         .forts
         .iter()
@@ -528,10 +539,14 @@ fn sweep_fort_captures(state: &mut PlayableState) {
     let war = &state.war;
     let is_enemy =
         |unit_owner: i64, fort_owner: i64| war_partners(war, unit_owner).contains(&fort_owner);
-    apply_fort_capture_by_occupation(&mut ordered, &units, &is_enemy, &|_: i64| false);
+    let events = apply_fort_capture_by_occupation(&mut ordered, &units, &is_enemy, &|_: i64| false);
     for (fort, node) in state.forts.iter_mut().zip(ordered.iter()) {
         fort.owner_id =
             PlayerId::new(u64::try_from(node.fort.owner_id).expect("fort owner id is a player id"));
+    }
+    // Web `sweepFortCaptures` (`main.ts:16124`): `settleWonderTransfer` only when at least one fort was captured.
+    if !events.is_empty() {
+        settle_wonders(state, wonder_before.as_ref());
     }
 }
 
