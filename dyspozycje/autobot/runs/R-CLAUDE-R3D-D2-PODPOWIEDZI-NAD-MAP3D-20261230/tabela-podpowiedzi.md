@@ -1,6 +1,6 @@
 # Komunikaty po kliknięciu mapy: web (pin 07d2fbd72) i port
 
-Linie web: `gra/src/main.ts`, o ile nie podano innego pliku. „Przed” = baza `84bef02256`: okno 3D nie pokazuje żadnego komunikatu, odmowa trafia tylko do logu. Okno `main` też nie ma odpowiednika `#civ-hint-toast` (grep po `frontend-v2/src`).
+Linie web: `gra/src/main.ts`, o ile nie podano innego pliku. „Przed” = baza `84bef02256`: okno 3D nie pokazuje żadnego komunikatu, odmowa trafia tylko do logu. Okno `main` ma już w bazie `#civ-hint-toast` (`frontend-v2/src/controller/hintToast.ts`, z D2-SZTURM-PRZYCISK); pokazuje komunikaty szturmu, panelu miasta i listy dyplomacji, żadnego z przypadków tej tabeli. `frontend-v2/src/battlePanels/mapHint.ts` to drugi egzemplarz, w oknie nad mapą.
 
 Statusy: ZROBIONE / RÓŻNICA (dlaczego) / BRAK ŹRÓDŁA.
 
