@@ -2631,8 +2631,6 @@ impl PlayableGame {
         Ok(())
     }
 
-    /// P6-WIRE-WAR-R7K7-C: ustawia pule Pracy wlasciciela (takze gracza ludzkiego; `ownerPracaPool`).
-    /// Wartosci NaN i nieskonczone sa odrzucane.
     /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: command `set_research_target` (web `selectPlayerResearchSlug`, main.ts:8578).
     /// Refused (state unchanged) when the tech is unknown, researched, or not available (prerequisites, gates).
     pub fn set_research_target(&mut self, tech_id: &str) -> Result<(), PlayableError> {
@@ -2682,6 +2680,8 @@ impl PlayableGame {
         super::player_research::set_pool_for_scenario(&mut self.state, value);
     }
 
+    /// P6-WIRE-WAR-R7K7-C: ustawia pule Pracy wlasciciela (takze gracza ludzkiego; `ownerPracaPool`).
+    /// Wartosci NaN i nieskonczone sa odrzucane.
     pub fn set_owner_praca_pool(&mut self, owner: u64, value: f64) -> Result<(), PlayableError> {
         if !value.is_finite() {
             return Err(PlayableError::NonFiniteEconomy);
