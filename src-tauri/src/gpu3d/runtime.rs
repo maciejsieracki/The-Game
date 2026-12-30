@@ -21,7 +21,7 @@ use serde::Serialize;
 
 use super::arrival::Arrival;
 use super::battle::{world_input_allowed, BattleOverlay};
-use super::battle_camera::tick_battle_camera;
+use super::battle_camera::{canvas_of, tick_battle_camera};
 use super::camera::{CameraRig, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
 use super::map_click::{run_click, ClickEffect, ClickTracker, MapMouse};
@@ -1254,12 +1254,6 @@ pub(super) fn send_arrived(world: &mut World, to_main: &dyn Fn(MainEvent) -> boo
     }
 }
 
-/// The panels over the battle, when they have changed.
-fn panels_event(siege: &mut SiegeLead) -> Option<MainEvent> {
-    let panels = siege.take_panels()?;
-    Some(MainEvent::BattlePanels(panels.map(Box::new)))
-}
-
 /// The world while the loop runs. When it is dropped (the loop has ended or a
 /// panic unwinds its thread), the events that still wait go to `main`: nobody
 /// else would send them.
@@ -1292,9 +1286,8 @@ impl Drop for LastEvents<'_> {
     fn drop(&mut self) {
         let world = &mut *self.world;
         world.arrival.end(&mut world.to_main);
-        if let Some(siege) = world.siege.as_mut() {
-            siege.close_panels();
-            world.to_main.extend(panels_event(siege));
+        if world.siege.as_mut().is_some_and(SiegeLead::close_panels) {
+            world.to_main.push(MainEvent::BattlePanels(None));
         }
         send_to_main(world, self.to_main);
     }
@@ -1322,13 +1315,18 @@ pub(super) fn tick_frame(
         world.to_main.extend(saved);
         let end = siege.take_events().into_iter().map(MainEvent::SiegeEnd);
         world.to_main.extend(end);
-        world.to_main.extend(panels_event(siege));
     }
     if world.battle.is_open() {
         world.cancel_city_pick();
         world.arrival.set_marching(None);
     }
     tick_battle_camera(state, &mut world.battle, rig, shown);
+    // After the camera, like the minimap of the web (`battleScene.ts:9281`, `:9287`).
+    if let Some(siege) = world.siege.as_mut() {
+        let panels = siege.take_panels(&world.battle, &canvas_of(&rig.client_rect()));
+        let panels = panels.map(|panels| MainEvent::BattlePanels(panels.map(Box::new)));
+        world.to_main.extend(panels);
+    }
     if let Some(scene) = world.scene.as_mut() {
         scene.set_pulse_time(now);
     }

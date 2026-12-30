@@ -1,0 +1,100 @@
+genopts_equal=1
+milestone aStarTarget_expanded=5000000 cpu_s=18.3 wall_s=18.4 aStarSea_expanded=199944 force_candidates=344 force_failed=4
+milestone aStarTarget_expanded=10000000 cpu_s=35.7 wall_s=36.6 aStarSea_expanded=303314 force_candidates=476 force_failed=17
+milestone aStarTarget_expanded=15000000 cpu_s=57.6 wall_s=59.2 aStarSea_expanded=426320 force_candidates=633 force_failed=27
+milestone aStarTarget_expanded=20000000 cpu_s=71.7 wall_s=73.7 aStarSea_expanded=624492 force_candidates=1005 force_failed=35
+milestone aStarTarget_expanded=25000000 cpu_s=84.9 wall_s=87.4 aStarSea_expanded=824416 force_candidates=1390 force_failed=45
+milestone aStarTarget_expanded=30000000 cpu_s=97.8 wall_s=100.7 aStarSea_expanded=1022319 force_candidates=1863 force_failed=56
+milestone aStarTarget_expanded=35000000 cpu_s=117.1 wall_s=120.5 aStarSea_expanded=1212499 force_candidates=2470 force_failed=71
+milestone aStarTarget_expanded=40000000 cpu_s=134.5 wall_s=138.0 aStarSea_expanded=1450253 force_candidates=3467 force_failed=119
+milestone aStarTarget_expanded=45000000 cpu_s=151.7 wall_s=155.6 aStarSea_expanded=1773545 force_candidates=4560 force_failed=153
+milestone aStarTarget_expanded=50000000 cpu_s=171.0 wall_s=174.9 aStarSea_expanded=2190419 force_candidates=6211 force_failed=202
+milestone aStarTarget_expanded=55000000 cpu_s=184.7 wall_s=188.7 aStarSea_expanded=2460477 force_candidates=7130 force_failed=240
+milestone aStarTarget_expanded=60000000 cpu_s=205.1 wall_s=209.2 aStarSea_expanded=3044559 force_candidates=8660 force_failed=289
+milestone aStarTarget_expanded=65000000 cpu_s=220.4 wall_s=224.6 aStarSea_expanded=3656442 force_candidates=10371 force_failed=348
+milestone aStarTarget_expanded=70000000 cpu_s=237.7 wall_s=242.0 aStarSea_expanded=4273952 force_candidates=12069 force_failed=408
+milestone aStarTarget_expanded=75000000 cpu_s=256.3 wall_s=260.7 aStarSea_expanded=5212311 force_candidates=15142 force_failed=497
+milestone aStarTarget_expanded=80000000 cpu_s=271.6 wall_s=276.0 aStarSea_expanded=5469407 force_candidates=17222 force_failed=586
+milestone aStarTarget_expanded=85000000 cpu_s=283.0 wall_s=287.5 aStarSea_expanded=5565305 force_candidates=18039 force_failed=624
+milestone aStarTarget_expanded=90000000 cpu_s=294.2 wall_s=298.7 aStarSea_expanded=5658470 force_candidates=18840 force_failed=663
+milestone aStarTarget_expanded=95000000 cpu_s=305.3 wall_s=309.9 aStarSea_expanded=5753602 force_candidates=19656 force_failed=701
+milestone aStarTarget_expanded=100000000 cpu_s=315.6 wall_s=320.2 aStarSea_expanded=5814402 force_candidates=20349 force_failed=756
+milestone aStarTarget_expanded=105000000 cpu_s=328.8 wall_s=333.4 aStarSea_expanded=5999078 force_candidates=21586 force_failed=859
+milestone aStarTarget_expanded=110000000 cpu_s=346.9 wall_s=351.5 aStarSea_expanded=6805515 force_candidates=24645 force_failed=968
+milestone aStarTarget_expanded=115000000 cpu_s=366.6 wall_s=371.3 aStarSea_expanded=7776177 force_candidates=28302 force_failed=1105
+milestone aStarTarget_expanded=120000000 cpu_s=377.7 wall_s=382.5 aStarSea_expanded=7871441 force_candidates=29126 force_failed=1144
+milestone aStarTarget_expanded=125000000 cpu_s=388.5 wall_s=393.4 aStarSea_expanded=7965318 force_candidates=29927 force_failed=1183
+milestone aStarTarget_expanded=130000000 cpu_s=402.1 wall_s=407.0 aStarSea_expanded=8058746 force_candidates=30743 force_failed=1221
+milestone aStarTarget_expanded=135000000 cpu_s=413.1 wall_s=418.1 aStarSea_expanded=8127914 force_candidates=31463 force_failed=1273
+milestone aStarTarget_expanded=140000000 cpu_s=425.4 wall_s=430.6 aStarSea_expanded=8282710 force_candidates=32558 force_failed=1370
+milestone aStarTarget_expanded=145000000 cpu_s=443.1 wall_s=448.3 aStarSea_expanded=8968959 force_candidates=35258 force_failed=1475
+milestone aStarTarget_expanded=150000000 cpu_s=464.0 wall_s=469.2 aStarSea_expanded=10022991 force_candidates=39109 force_failed=1601
+milestone aStarTarget_expanded=155000000 cpu_s=475.9 wall_s=481.1 aStarSea_expanded=10170789 force_candidates=40210 force_failed=1664
+milestone aStarTarget_expanded=160000000 cpu_s=486.7 wall_s=492.0 aStarSea_expanded=10264203 force_candidates=41011 force_failed=1703
+milestone aStarTarget_expanded=165000000 cpu_s=497.6 wall_s=502.9 aStarSea_expanded=10359520 force_candidates=41827 force_failed=1741
+milestone aStarTarget_expanded=170000000 cpu_s=508.4 wall_s=513.7 aStarSea_expanded=10437545 force_candidates=42576 force_failed=1789
+wall_s=518.449
+user_s=512.32
+sys_s=0.83
+rand_calls=18810456
+map=NO_WEB_MAP
+full=323235a11085e2a3
+phase prep+terrain cpu=0.007 wall=0.010
+phase landSea cpu=0.092 wall=0.089
+phase relief cpu=0.135 wall=0.137
+phase coast cpu=0.008 wall=0.010
+phase riversMain cpu=0.710 wall=0.709
+phase riversFill cpu=512.061 wall=517.351
+phase forest cpu=0.020 wall=0.019
+phase deposits cpu=0.024 wall=0.022
+phase starts cpu=0.100 wall=0.102
+count aStarRiverToSea=308825
+count aStarRiverToTarget=842495
+count buildGridRouteCandidates=52123
+count buildOceanReachableRiverHexKeys=54889
+count buildOpenOceanDistanceField=3
+count collectCoastInlandGrowCandidates=100932
+count collectInlandDrainGrowCandidates=3356244
+count collectRiverHexKeys=54889
+count collectRiverPathHexKeys=137614
+count computeRiverProximityStats=599
+count d.enforce_rounds=194
+count d.fill_passes=392
+count d.fill_patch_hexes=43355
+count d.fill_patches=926
+count d.fill_patches_oversized=718
+count d.force_candidates=42914
+count d.force_failed=1833
+count d.medium_reject_start_not_on_main=27986
+count enforceMaxDryLowlandPatches=181
+count ensureRiverGridAndProximity=42
+count estimateLandCentroidFromSeed=1
+count fillDryLowlandPatches=371
+count finalizeCoastAndInlandWater=10
+count finalizeMediumPath=28033
+count generateMediumTributariesFromMainRivers=56
+count generateRivers=1
+count greedyRiverDrainToSea=308825
+count groupLandMassKeys=12
+count growRiverFromCoastInland=17185
+count growRiverInlandBeforeDrainage=308825
+count isPathTooCloseToRiverHexes=277
+count oceanConnectedWaterKeys=77
+count rankNetworkJunctionCandidates=52123
+count repairRiverPathAdjacency=1245795
+count sanitizeRiverTurnWindow=334412
+count topUpRiverGridCoverage=1
+count traceMediumRiver=833968
+count traceRiver=308825
+count traceRiverForGridFill=102989
+count traceRiverFromCoast=17185
+count traceTributary=5244
+count tryDrainDryPatchFromRelief=926
+count tryForceCellRiverConnection=5268
+count tryForceRiverThroughDryPatch=1866
+count tryPlaceGridSource=52123
+count trySubdivideDryPatch=295
+count x.aStarSea_expanded=10456632
+count x.aStarTarget_expanded=172372019
+count x.aStarTarget_found=59068
+count x.centroid_hexes=3456
