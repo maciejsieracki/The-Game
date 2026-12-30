@@ -16,9 +16,9 @@
 -            echo "::error::gpu tests skipped: no wgpu adapter (lavapipe missing)"
 -            exit 1
 -          fi
-+      # Variant V1 (R-CLAUDE-D5-CI-MSRV-RENDERER-DUBEL-20261230, not applied): the 1.88 job
-+      # only compiles the renderer test targets (no run, no lavapipe). Runtime gate stays on
-+      # 1.100.1 in the linux job. Compile coverage of civ-renderer on 1.88 is unchanged.
++      # MSRV 1.88 job: compile of the renderer test targets only (no run, no lavapipe).
++      # Runtime gate on 1.100.1 stays in the linux job; compile coverage on 1.88 is unchanged.
++      # The --locked check is kept.
 +      - name: Compile tests on MSRV (all targets, feature gpu; not run)
 +        run: cargo test --locked --all-targets --features gpu --no-run
  
