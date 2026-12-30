@@ -7,7 +7,8 @@
  * Dwie SWIEZE strony buduja te sama scene: A = `UnitRenderer.staticMerge = false` (stan sprzed tematu),
  * B = scalenie wlaczone (produkcja). Zetony: wszystkie kategorie + wszystkie nazwy z gra/data/units.json,
  * wlasciciel 0 (wlasny) i 1 (wrogi) -- 194 zetony.
- *   S1 -- scalenie dziala: meshe w zetonach B < 40% A (pomiar; wylaczenie scalenia => FAIL);
+ *   S1 -- scalenie dziala: meshe w zetonach B <= 2729 (poziom main @ db89b3fef, decyzja wlasciciela 2026-12-30, dispatch
+ *         R-WEB-GRAFIKA-BRAZ-20261230-T1; wczesniej B < 40% A; wylaczenie scalenia => FAIL);
  *   S2 -- draw calls B <= 4248 (poziom main @ 0eca8e685, decyzja wlasciciela 2026-12-30; wczesniej B < 40% A);
  *   S3 -- obraz: stanie / marsz (przesuniety korzen, setTokenWorldPosition) / atak (wypad ku sasiedniemu heksowi)
  *         rozne piksele RGBA A vs B <= LIMIT (domyslnie 120 z 1,6 mln, decyzja wlasciciela ~100);
@@ -187,7 +188,10 @@ const sameArr = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const pa = await page(); const t0 = Date.now(); const A = await pa.evaluate(() => window.run(false)); const tA = Date.now() - t0;
     const pb = await page(); const t1 = Date.now(); const B = await pb.evaluate(() => window.run(true)); const tB = Date.now() - t1;
     console.log('  info zetony ' + A.tokens + ', czas run A/B ms ' + tA + '/' + tB);
-    ok('S1 meshe w zetonach B < 40% A', B.meshes < 0.4 * A.meshes, { A: A.meshes, B: B.meshes, perTokenA: +(A.meshes / A.tokens).toFixed(1), perTokenB: +(B.meshes / B.tokens).toFixed(1) });
+    // S1: decyzja wlasciciela 2026-12-30 (dispatch R-WEB-GRAFIKA-BRAZ-20261230-T1): zamiast progu B < 40% A
+    // sprawdzamy, ze meshe B nie rosna ponad poziom z main @ db89b3fef (2729 w tej samej scenie).
+    const S1_MAIN_B_MESHES = 2729;
+    ok('S1 meshe w zetonach B <= ' + S1_MAIN_B_MESHES + ' (poziom main @ db89b3fef)', B.meshes <= S1_MAIN_B_MESHES, { A: A.meshes, B: B.meshes, limit: S1_MAIN_B_MESHES, perTokenA: +(A.meshes / A.tokens).toFixed(1), perTokenB: +(B.meshes / B.tokens).toFixed(1) });
     // S2: decyzja wlasciciela 2026-12-30 (dispatch R-WEB-GRAFIKA-KAMIEN-20261230, dopisek 2): zamiast progu B < 40% A
     // sprawdzamy, ze draw calle B nie rosna ponad poziom z main @ 0eca8e685 (4248 w tej samej scenie).
     const S2_MAIN_B_DRAW_CALLS = 4248;
