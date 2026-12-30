@@ -42,6 +42,7 @@ pub mod city_panel;
 pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
+pub mod hint;
 pub mod map_click;
 pub mod map_ui;
 #[cfg(test)]
@@ -387,10 +388,18 @@ fn create_and_spawn<R: Runtime>(
             log::warn!("gpu3d: battle signal for {UI_WINDOW_LABEL}: {e}");
         }
     });
+    // The window over the 3D window shows the panels and the message.
+    let overlay = hint::Overlay::default();
+    let (hint_app, hint_overlay) = (app.clone(), overlay.clone());
+    let show_hint = Box::new(move |message: hint::Hint| {
+        let state = hint_overlay.hint(&message);
+        panel_window::update(&hint_app, state, stored_language(&hint_app));
+    });
     let to_main = Box::new(move |event: state_event::MainEvent| {
         if let state_event::MainEvent::BattlePanels(panels) = event {
             let panels = panels.map(|panels| battle_panels::for_page(&panels));
-            panel_window::update(&app, panels, stored_language(&app));
+            let state = overlay.panels(panels);
+            panel_window::update(&app, state, stored_language(&app));
             return true;
         }
         let name = event.name();
@@ -417,6 +426,7 @@ fn create_and_spawn<R: Runtime>(
         autopilot,
         to_main,
         battle_to_main,
+        show_hint,
         renew: Box::new(move || renew_surface(&renew_app, label)),
         on_failed: Box::new(move |reason| thread_failed(&failed_app, reason)),
         on_done,
