@@ -52,3 +52,13 @@ Operator → Evaluator → Obrona (gdy są zarzuty) → Final Control → push -
 
 ## DOPISEK KIEROWNIKA DZIAŁU 2026-12-30 (wznowienie rundy 1)
 Operatora przerwał limit użycia 2026-12-25, przed raportem. Jego niedokończona praca jest zapisana w commicie „praca przerwana” na tej gałęzi, a pliki robocze w /tmp/claude-0/s/130721666475/scratchpad/wf-rywale-odleglosc. To punkt wyjścia, nie dowód: sprawdź ją krok po kroku, w tym czy w src/ i testach nie została żadna mutacja próbna, i powtórz bramki. Dołączono wip e5fad4d3f; zakres sprawdzaj wobec niego. Ta sama runda 1.
+
+## RUNDA 2 (2026-12-30, kierownik działu, po BLOCK rundy 1)
+Web rozstrzyga, więc naprawiamy jak web. Allowlista rozszerzona o rust-port/engine/src/domain/playable/first_city.rs (pozycja 7 dodaje tam jedną linię w push_city, poza obszarem tej poprawki; nie ruszaj push_city). Dołączono wip 3c17d28ee; zakres sprawdzaj wobec niego.
+1. Poprawka A: check_can_found używa progu webu MIN_CITY_DISTANCE_START_CITY_STATE = 3 (cities.ts:1119, 1303-1305), z istniejącej funkcji start_position::min_city_distance_start_city_state().
+2. Poprawka B: właściciele miast-państw typu gracza są uznani za miasta-państwa od chwili ich założenia, także przy zakładaniu obcych klastrów i we wszystkich dalszych wywołaniach check_can_found (first_city.rs:460, 566, 618): sprawdź każde z nich w pinie i podaj plik:linia.
+3. Test p6_d4_rival_distance: lista KNOWN_GAPS pusta i usunięta razem z obsługą; wszystkie założenia wymagane jako równe webowi. Mutacje: cofnięcie A, cofnięcie B oraz jedna własna czerwienią test.
+4. Powtórz porównanie na 63 mapach z rundy 1: oczekiwane 0 różnic. Tabela przed i po.
+5. Istniejące testy, które padną przez zmianę liczby miast (sesja, start, AI, render, client): każdą zmienioną asercję wymień i pokaż, że nowa wartość wynika z webu. Uruchom PEŁNY silnik podzielony na niezależne części i client.
+6. rust-port/engine/tests/p6_d4_civ_capacity.rs ma kopię reguły zakładania z progiem portu (5). Dopasuj samą kopię reguły do poprawionej sesji, tak żeby test walidacji sesji był prawdziwy (uruchom go raz jako ignored). NIE przeliczaj danych CSV ani limitów (data/new-game-limits.json): na próbce co najmniej 6 komórek z tabeli limitów (po 5 seedów, w tym Malenki kontynenty 20% i wyspy 20%) policz, o ile rośnie liczba miast mieszczących się po poprawce, i podaj to w raporcie jako materiał do osobnej decyzji.
+Allowlista rozszerzona także o: rust-port/engine/tests/p6_d4_civ_capacity.rs oraz istniejące testy, których asercje zmienia poprawka (wymień je). Reguły zakładania miast poza startem gry (playable.rs, render_frame.rs) nie zmieniasz; jeśli mają ten sam błąd, opisz go z linią jako kandydata.
