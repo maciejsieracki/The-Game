@@ -77,8 +77,14 @@ jobs:
               echo "::error::Tools test failed: $file"
               failed=1
             fi
-            if [ "$tests" -eq 0 ]; then
-              echo "::error::Tools test file reports zero tests (nothing ran): $file"
+            # Node 22 reports a file with no registered test as one test named after the file.
+            # That is a file that ran nothing, so it counts as zero tests.
+            named_after_file=0
+            if [ "$tests" -eq 1 ] && grep -qxF "ok 1 - $(basename "$file")" "$log"; then
+              named_after_file=1
+            fi
+            if [ "$tests" -eq 0 ] || [ "$named_after_file" -eq 1 ]; then
+              echo "::error::Tools test file registers no tests (nothing ran): $file"
               failed=1
             fi
             total_tests=$((total_tests + tests))
