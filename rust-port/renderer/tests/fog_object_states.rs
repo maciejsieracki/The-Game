@@ -275,3 +275,50 @@ fn without_fog_everything_is_drawn_bright() {
     }
     assert!(s.wonders().wonders().iter().all(|w| w.visible()));
 }
+
+/// Whether a batch of `prefix` with a shadow caster stands on `(q, r)`; a
+/// hidden clump keeps its instance with the zero matrix.
+#[cfg(feature = "gpu")]
+fn casts_on(batches: &[civ_renderer::gpu::MeshBatch], prefix: &str, q: i32, r: i32) -> bool {
+    use civ_renderer::gpu::casts_shadow;
+    use civ_renderer::pick::hex::{axial_to_world, HEX_R};
+    let (x, z) = axial_to_world(HexCoord::new(q, r), HEX_R);
+    batches
+        .iter()
+        .filter(|b| b.label.starts_with(prefix) && casts_shadow(b))
+        .flat_map(|b| &b.matrices)
+        .any(|m| {
+            // Parts of a model lie around the centre of its hex.
+            m[5] != 0.0 && (f64::from(m[12]) - x).hypot(f64::from(m[14]) - z) < HEX_R
+        })
+}
+
+#[cfg(feature = "gpu")]
+#[test]
+fn shadow_casters_in_every_fog_state() {
+    use civ_renderer::gpu::{city_batches, forest_batches, unit_batches, wonder_batches};
+    let (s, _) = scene(true);
+    let (fog, _) = s.last_fog().expect("fog");
+    let forests = forest_batches(s.decor().forests(), Some(fog));
+    let wonders = wonder_batches(s.wonders());
+    let cities = city_batches(s.cities());
+    let units = unit_batches(s.units());
+    for (k, state) in STATES.into_iter().enumerate() {
+        let q = column(k);
+        let seen = state == Visible;
+        // `applyLasFog` (`scene.ts:3315-3329`): the clump of an explored hex
+        // keeps its matrix, so it casts as a visible one.
+        let known = state != Unexplored;
+        assert_eq!(casts_on(&forests, "las:", q, FOREST), known, "{state:?}");
+        assert_eq!(casts_on(&forests, "djungla:", q, JUNGLE), known);
+        for row in WONDER {
+            assert_eq!(casts_on(&wonders, "wonder:", q, row), seen, "{state:?}");
+        }
+        assert!(casts_on(&cities, "city:", q, CITY[0]), "own city {state:?}");
+        assert_eq!(casts_on(&cities, "city:", q, CITY[1]), seen, "{state:?}");
+        // The web units never set `castShadow`.
+        for row in UNIT {
+            assert!(!casts_on(&units, "unit:", q, row), "unit {state:?}");
+        }
+    }
+}

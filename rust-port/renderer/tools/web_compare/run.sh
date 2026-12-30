@@ -43,7 +43,7 @@
 #      map_forest (`fort@14,7`, `zloze_sol@16,7`, without the `#<i>` of a deposit ROI);
 #      So it is in fog_sight, stack_moved, unit_embarked and city_entered
 #      (`forest@14,7`, `badge@16,6`, `stack@12,7`); WEB_COMPARE_MOVE=undimmed|
-#      fogless|no-boat|behind|flat-order|mover|forest-kept breaks one rule of
+#      fogless|no-boat|behind|flat-order|mover|forest-kept|no-cast breaks one rule of
 #      the Rust frame there (README, "After a march, under the fog").
 #      WEB_COMPARE_SWAP_LABEL=<label>=<key> draws another improvement or
 #      `zloze` key there.

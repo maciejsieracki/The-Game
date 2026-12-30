@@ -66,8 +66,9 @@ fn roi(scale: u32, label: &str, b: [f64; 4]) -> Value {
 /// - `behind`: the tokens on city hexes behind the city, not in front of it;
 /// - `flat-order`: `renderOrder` of the token groups ignored;
 /// - `mover`: the ordered unit drawn instead of the stack representative;
-/// - `forest-kept`: the forest under the units not hidden.
-const MODES: [&str; 7] = [
+/// - `forest-kept`: the forest under the units not hidden;
+/// - `no-cast`: forests, cities and wonders cast no shadow (high only).
+const MODES: [&str; 8] = [
     "undimmed",
     "fogless",
     "no-boat",
@@ -75,6 +76,7 @@ const MODES: [&str; 7] = [
     "flat-order",
     "mover",
     "forest-kept",
+    "no-cast",
 ];
 
 struct Unit {
@@ -137,7 +139,10 @@ const OWNERS: [(u64, &str, &str, &str); 2] = [
 
 /// The first unit of a scene gets the order.
 const SCENES: [Scene; 4] = [
-    // Rows 4 and 11 of the 16 are the jungle rows (`climateZoneAt`).
+    // Rows 4 and 11 of the 16 are the jungle rows (`climateZoneAt`). Explored
+    // hexes seen before the order (5,8, 6,5, 6,7, 7,4) keep their dimmed ground;
+    // 7,8 and 8,4 are known from the march only, and there the web draws none
+    // (`setFog` repaints what enters or leaves `visible`, `scene.ts:3561-3572`).
     Scene {
         name: "fog_sight",
         fog: true,
@@ -150,7 +155,7 @@ const SCENES: [Scene; 4] = [
         cities: &[
             (1, 0, "Ateny", 4.0, (16, 6)),
             (2, 1, "Rzym", 4.0, (13, 9)),
-            (3, 1, "Ostia", 4.0, (9, 5)),
+            (3, 1, "Ostia", 4.0, (6, 7)),
             (4, 1, "Kapua", 4.0, (6, 10)),
         ],
         wonders: &[
@@ -158,7 +163,7 @@ const SCENES: [Scene; 4] = [
             ("kolos", 0, (5, 8)),
             ("koloseum", 1, (8, 11)),
         ],
-        forests: &[(14, 7), (6, 5), (4, 9), (15, 4), (8, 4), (5, 11)],
+        forests: &[(14, 7), (6, 5), (4, 9), (15, 4), (7, 4), (8, 4), (5, 11)],
         water_from: i32::MAX,
         dest: (11, 6),
         focus: &[(6, 4), (16, 5), (4, 11), (12, 11)],
@@ -649,9 +654,80 @@ fn rois(
     out
 }
 
+/// Shadow ROIs (high) of the forests, cities and wonders of `objects` on hexes
+/// with ground: `shadow:<object>@q,r`, `:hidden` where the fog hides the object.
+/// `ground` = the hexes ever in `visible`; elsewhere nothing receives a shadow
+/// and a ROI could never fail (`tests/fog_object_states.rs` has those states).
+fn object_shadow_rois(
+    s: &Scene,
+    full: &fixture::FullMap,
+    objects: &[Object],
+    all: &[MeshBatch],
+    ground: &dyn Fn(Hex) -> bool,
+    cam: &WebInitialCamera,
+) -> Vec<Value> {
+    // What stands on the ground: without the terrain and the flat overlays.
+    let standing: Vec<MeshBatch> = all
+        .iter()
+        .filter(|b| {
+            [
+                "city:", "wonder:", "unit:", "plate:", "owner:", "badge:", "las:", "djungla:",
+            ]
+            .iter()
+            .any(|p| b.label.starts_with(p))
+        })
+        .filter(|b| !b.label.starts_with("unit:") || b.material.shading != Shading::Unlit)
+        .cloned()
+        .collect();
+    let mut out = Vec::new();
+    for o in objects.iter().filter(|o| ground(o.hex)) {
+        let kind = o.label.split('@').next().expect("kind");
+        if !["forest", "city", "wonder"].contains(&kind) {
+            continue;
+        }
+        let model = part(o, all);
+        if model.is_empty() {
+            // No clump under a unit: `forest-kept` has that negative.
+            assert!(kind == "forest" && !o.drawn, "{}: model", o.label);
+            continue;
+        }
+        assert!(model.iter().any(casts_shadow), "{} casts", o.label);
+        let mut objs = standing.clone();
+        objs.extend(model.into_iter().map(|b| MeshBatch {
+            label: format!("{kind}:0#"),
+            ..b
+        }));
+        let mut roi = shadow_rois(full, &objs, &["0".into()], &[o.hex], cam, kind).remove(0);
+        roi["casts"] = o.drawn.into();
+        if !o.drawn {
+            roi["label"] = format!("shadow:{}:hidden", o.label).into();
+        }
+        for k in ["x", "y", "w", "h"] {
+            roi[k] = (roi[k].as_u64().expect("shadow ROI") * u64::from(s.scale)).into();
+        }
+        out.push(roi);
+    }
+    out
+}
+
 /// `WEB_COMPARE_MOVE` applied to the finished draw list.
 #[allow(clippy::cast_possible_truncation)]
 fn spoil(mode: &str, scene: &MapScene, all: &mut [MeshBatch]) {
+    if mode == "no-cast" {
+        let model = |l: &str| {
+            ["las:", "djungla:", "city:", "wonder:"]
+                .iter()
+                .any(|p| l.starts_with(p))
+        };
+        for b in all
+            .iter_mut()
+            .filter(|b| model(&b.label) && casts_shadow(b))
+        {
+            // The node tag of a `city:` label sets both flags.
+            let tag = if receives_shadow(b) { "~-r" } else { "~--" };
+            b.label = format!("city:no-cast{tag}");
+        }
+    }
     if mode == "flat-order" {
         for b in all.iter_mut() {
             b.group_order = 0;
@@ -830,34 +906,17 @@ pub fn run(ctx: &GpuContext, name: &str) {
     };
     let high = tier == QualityTier::High;
     if high {
-        // What stands on the ground: without the terrain and the flat overlays.
-        let standing: Vec<MeshBatch> = all
-            .iter()
-            .filter(|b| {
-                ["city:", "wonder:", "unit:", "plate:", "owner:", "badge:"]
-                    .iter()
-                    .any(|p| b.label.starts_with(p))
-            })
-            .filter(|b| !b.label.starts_with("unit:") || b.material.shading != Shading::Unlit)
-            .cloned()
-            .collect();
-        let (ids, hexes): (Vec<String>, Vec<Hex>) =
-            s.cities.iter().map(|c| (c.0.to_string(), c.4)).unzip();
-        for (mut r, c) in shadow_rois(&full, &standing, &ids, &hexes, &cam, "city")
-            .into_iter()
-            .zip(s.cities)
-        {
-            let label = format!("city@{}", key(c.4));
-            let drawn = objects.iter().any(|o| o.label == label && o.drawn);
-            if !drawn {
-                r["casts"] = false.into();
-                r["label"] = format!("shadow:{label}:hidden").into();
-            }
-            for k in ["x", "y", "w", "h"] {
-                r[k] = (r[k].as_u64().expect("shadow ROI") * u64::from(s.scale)).into();
-            }
-            boxes.push(r);
-        }
+        // The ground of a hex appears when it enters `visible`.
+        let seen = |(q, r): Hex| {
+            !s.fog
+                || ["before", "after"].iter().any(|k| {
+                    let v = engine[k]["visible"].as_array().expect("visible");
+                    v.iter().any(|h| *h == key((q, r)))
+                })
+        };
+        boxes.extend(object_shadow_rois(s, &full, &objects, &all, &seen, &cam));
+    } else {
+        assert_ne!(mode, "no-cast", "no shadows in medium");
     }
 
     let show = scene.show_ocean_backdrop();

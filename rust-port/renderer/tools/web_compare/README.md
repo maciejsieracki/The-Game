@@ -2198,7 +2198,17 @@ What the web draws on a hex, by fog state (pin `07d2fbd72`, `gra/src`):
 | foreign unit | 1 | no | no | `game/visibility.ts:334` |
 | foreign garrison | no | no | no | `game/visibility.ts:333` |
 | plate, medallion, `×N` | as the token | | | children of the token, `render/units.ts:6228-6307` |
-| shadow of a city or wonder | as the model | | | an invisible group casts nothing |
+| shadow of a forest or jungle (high) | yes | yes | no | `castShadow` `render/scene.ts:1884`, `:1896`; the clump keeps its matrix, `:3315-3329` |
+| shadow of an own city (high) | yes | yes | yes | `render/cities.ts:740-748` |
+| shadow of a foreign city or a wonder (high) | yes | no | no | an invisible group casts nothing; `castShadow` `render/wonderModels.ts:38`, `:49`, `:59` |
+| shadow of a unit | no | no | no | `castShadow` never set in `render/units.ts` |
+
+**Explored without ground.** `setFog` repaints only the hexes that enter or leave
+`visible` (`scene.ts:3561-3572`). A hex known from the march alone
+(`computeVisibleAlongPath`) never does, so on both sides it stays black, like an unknown
+one, while its forest is drawn dimmed. In `fog_sight` those are 8,4 (jungle) and 7,8
+(hidden unit); the explored hexes 5,8, 6,5, 6,7 and 7,4 were visible before the order and
+have their dimmed ground.
 
 An object that is drawn at all is never dimmed, except forests, terrain and the map
 objects of `fog_objects`. An own city or unit always sees its hex, so its last two
@@ -2233,15 +2243,18 @@ with a depth test. ROI `ring_on_badge@11,7` measures both (SSIM before / after: 
 by `no_depth_test_writes_no_depth` of `tests/gpu_materials.rs`).
 
 ROIs: `<object>@q,r[:<fog state>][:hidden]`; `:hidden` = the web draws nothing there. The
-box comes from the same state with the fog off. In high also `shadow:city@q,r`, with
-`:hidden` for a city the fog hides. No ROI on the digits of the power box ("Fonts").
+box comes from the same state with the fog off. In high also `shadow:<forest|city|wonder>@q,r`
+on every hex with ground, with `:hidden` for an object the fog hides. A hex without ground
+has no shadow ROI: nothing there receives a shadow, so it could not fail;
+`shadow_casters_in_every_fog_state` of `tests/fog_object_states.rs` checks the casters of
+every cell of the table instead. No ROI on the digits of the power box ("Fonts").
 
 MASKED, MAE / BAD% / SSIM (2026-12-25):
 
 | scene | ROIs medium / high | medium | worst ROI | high | worst ROI |
 |---|---|---|---|---|---|
-| fog_sight | 40 / 44 | 0.12 / 0.07 / 0.9944 | unit@11,6:visible 0.98 / 0.35 / 0.9619 | 0.16 / 0.02 / 0.9961 | unit@12,7:visible 1.58 / 0.00 / 0.9703 |
-| stack_moved | 17 / 17 | 0.28 / 0.25 / 0.9852 | plate@12,7 1.30 / 2.32 / 0.9185 | 0.30 / 0.11 / 0.9882 | stack@12,7 4.15 / 2.92 / 0.9449 |
+| fog_sight | 41 / 50 | 0.12 / 0.07 / 0.9943 | unit@11,6:visible 0.98 / 0.35 / 0.9619 | 0.16 / 0.02 / 0.9960 | unit@12,7:visible 1.58 / 0.00 / 0.9703 |
+| stack_moved | 17 / 19 | 0.28 / 0.25 / 0.9852 | plate@12,7 1.30 / 2.32 / 0.9185 | 0.30 / 0.11 / 0.9882 | stack@12,7 4.15 / 2.92 / 0.9449 |
 | unit_embarked | 8 / 8 | 0.35 / 0.18 / 0.9926 | stack@13,7 3.79 / 3.48 / 0.9542 | 0.28 / 0.07 / 0.9937 | stack@13,7 4.43 / 3.53 / 0.9459 |
 | city_entered | 19 / 21 | 0.57 / 0.28 / 0.9863 | stack@11,7 4.39 / 3.81 / 0.9325 | 0.46 / 0.15 / 0.9871 | stack@11,7 4.97 / 3.69 / 0.9295 |
 
@@ -2250,8 +2263,9 @@ Negatives: `WEB_COMPARE_DROP_LABEL=<object>@q,r` leaves out one object,
 
 | what | fails by (SSIM medium / high) |
 |---|---|
-| `undimmed` | `forest@6,5` 0.7854 / 0.7930, `forest@8,4` (jungle) 0.7329 / 0.7277 |
-| `fogless` | every `:hidden` ROI, 0.03-0.62 |
+| `undimmed` | `forest@6,5` 0.7445 / 0.7530, `forest@7,4` and `forest@8,4` (jungle) 0.7190 / 0.7201 and 0.7329 / 0.7277 |
+| `fogless` | every `:hidden` ROI (18 / 20), 0.03-0.62; in high `shadow:wonder@5,8` 0.1496, `shadow:city@6,7` 0.5332 |
+| `no-cast` (high only) | every other `shadow:` ROI of `fog_sight`: forests 0.7862 (`14,7`, a faint shadow in the web too) and 0.6260, jungles 0.5428 and 0.5571, `wonder@13,5` 0.2641, cities 0.3944 and 0.4268 |
 | any object left out | its own ROI, at most 0.8889 (`city@11,7`, behind the unit); an outline (one pixel wide) by `drawOrder` only (`webOnly` 2) |
 | `no-boat` | `unit@13,7` 0.4210 / 0.4381 |
 | `×N` left out | `stack@…` 0.37-0.46 |
