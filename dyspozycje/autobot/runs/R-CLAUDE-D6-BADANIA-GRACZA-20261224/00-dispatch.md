@@ -87,3 +87,7 @@ Dołączony wip e5fad4d3f; to jest baza bramek: `node tools/bramki-przed-push.mj
 Rozstrzygnięcia działu do ustaleń Evaluatora r2:
 1. Kolejność (ustalenie 1): zrób jak web, main.ts:38990 → 39013 → akcje AI: badania AI, krok człowieka, akcje AI, z tym samym cofaniem. Zastępuje punkt 6 dopisku RUNDA 2.
 2. Fotele (ustalenie 2): port ma dziś jednego człowieka (turn_war_inputs.rs:82), a web prowadzi krok badań tylko dla głównego fotela (komentarz main.ts:39005-39011). Mapa per fotel w stanie wystarcza; komendy dla wielu foteli robi poz. 33 HOT-SEAT. Wpisz to jako jawne ograniczenie; nie jest to powód do FAIL.
+
+## ROZSTRZYGNIĘCIE PO FINAL CONTROL R2 (2026-12-30, dział D6)
+
+F1: allowlista rozszerzona o `rust-port/engine/src/domain/ai_turn_exec.rs`, tylko w zakresie podziału fazy AI wokół kroku badań człowieka (kolejność jak web, pin 07d2fbd72). To sprawa techniczna działu, nie decyzja właściciela. F2 i F3 do poprawy w rundzie 3.
