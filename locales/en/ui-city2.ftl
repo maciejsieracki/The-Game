@@ -88,7 +88,7 @@ k05b-jednostki-w-kolejce = In queue
 # src/ui/cityPanel/k05b-karty.ts
 k05b-karty-daje = Gives
 k05b-karty-rozbudowa-z = Upgrade from
-k05b-karty-epoka = Era
+k05b-karty-epoka = Era:
 k05b-karty-utrzymanie-co-ture = Upkeep per turn
 k05b-karty-max-makspoziom-poz = max { $maksPoziom } lvl
 k05b-karty-bez-upgrade = no upgrade

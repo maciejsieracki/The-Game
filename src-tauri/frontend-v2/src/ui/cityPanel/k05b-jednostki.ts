@@ -127,11 +127,11 @@ export function _legacyBuildUnitDetailCard(u: UnitDef, data: GameData): HTMLDivE
   fight(t('k05b-jednostki-bonus-szarzy'), unitExtraField(u, 'Bonus szarży'));
   fight(t('k05b-jednostki-atak-dystansowy'), u['Atak dystansowy']);
   fight('HP', u.Health);
-  fight(t('k05b-jednostki-ruch-mapa'), u.Ruch, n => `${n} hex`);
-  fight(t('k05b-jednostki-ruch-bitwa'), u['Ruch w bitwie (heksy)'], n => `${n} hex`);
+  fight(t('k05b-jednostki-ruch-mapa'), u.Ruch, n => t('hex-liczba', { count: String(n), countNum: n }));
+  fight(t('k05b-jednostki-ruch-bitwa'), u['Ruch w bitwie (heksy)'], n => t('hex-liczba', { count: String(n), countNum: n }));
   fight(t('k05b-jednostki-zasieg'), u['Zasięg ataku (hex)']);
   fight(t('k05b-jednostki-pociski'), u['Ilość pocisków']);
-  fight(t('k05b-jednostki-widok-pola'), u['Widok pola'], n => `${n} hex`);
+  fight(t('k05b-jednostki-widok-pola'), u['Widok pola'], n => t('hex-liczba', { count: String(n), countNum: n }));
   fight(t('k05b-jednostki-kara-flanki'), u['Kara obrony z flanki (%)'], n => `${n}%`);
   fight(t('k05b-jednostki-kara-od-tylu'), u['Kara obrony z tyłu (%)'], n => `${n}%`);
   fight(t('k05b-jednostki-prog-dezercji'), u['Próg dezercji (% health)'], n => `${Math.round(n * 100)}% HP`);
