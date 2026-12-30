@@ -278,13 +278,13 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.testy_ignorowane
     runs-on: ubuntu-latest
     # 360 min is the hosted-runner maximum. The worst case, summed from the code,
-    # is larger: 16 tests x 900 s limit = 240 min (tools/ignorowane-testy-lista.json),
+    # is larger: 17 tests x 900 s limit = 255 min (tools/ignorowane-testy-lista.json),
     # plus 5 test-binary builds x 3600 s cap = 300 min (one build per group in
     # tools/ignorowane-testy.mjs: src-tauri gpu3d lib dev; src-tauri gpu3d lib
     # release (T04-T07 and T15, documented with --release); renderer pick_terrain_accel
     # release; renderer view_frame_objects release; renderer view_frame_objects dev
     # with feature gpu), plus the apt install, the Rust install and the checkout,
-    # which have no cap. That is 540 min or more, so 360 does not guarantee the
+    # which have no cap. That is 555 min or more, so 360 does not guarantee the
     # worst case. The Step Summary gets each test's section
     # when that test ends (tools/ignorowane-testy.mjs), so a run cut off by this
     # limit keeps every finished test and names the one that was running.
