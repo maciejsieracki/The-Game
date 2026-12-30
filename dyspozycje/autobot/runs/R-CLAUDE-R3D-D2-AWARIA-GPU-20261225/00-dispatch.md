@@ -62,3 +62,9 @@ Zasada z wip (D5-72): zmiana w rust-port/client wymaga node tools/bramki-przed-p
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-awaria-gpu-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/5 (2026-12-30): scalenie z D2-24+25+87 i wip
+Obrona rundy 1 skończona (52a9a2a1c2), Final Control rundy 1 nie było. Gałąź koliduje z wip i z D2-24+25+87 w src-tauri/src/gpu3d/runtime.rs.
+Zadanie: scal (git merge --no-ff, bez przebazowania) najpierw c598ba6e6a7209e110de8f12329c452b74377975 (D2-24+25+87, po Final Control, wejdzie na wip przed tym tematem), potem aktualny lokalny origin/rust-port-wip/civ3-claude-20261220. Zachowaj obie strony, także w kolejności zdarzeń pętli okna (panele bitwy, stan gry, dojście jednostki).
+Od wip D5-82: każdy nowy *.json i gen-* w src-tauri/src/gpu3d/testdata wymaga wpisu w src-tauri/frontend-v2/tools/testdata-gen.registry.json (rejestr dopisany do allowlisty). Jeśli po scaleniu testdata-gen jest czerwony tylko przez next-army.json, to znany brak naprawiany osobno w D2-24+25+87 r4: dopisz ten wpis tak samo w sekcji manual (powód po angielsku) i zaznacz to w raporcie.
+Kryterium: kryteria rundy 1 i testy wszystkich stron zielone na scalonym drzewie, żaden test nie usunięty ani nie osłabiony, git merge-tree z wip bez konfliktu, node tools/bramki-przed-push.mjs kod 0, gpu3d --lib, clippy, KOD-EN zielone (RUSTUP_TOOLCHAIN=1.100.1). Istniejących commitów nie przepisuj. Stopka jak w poleceniu roli, bez nazwy modelu.
