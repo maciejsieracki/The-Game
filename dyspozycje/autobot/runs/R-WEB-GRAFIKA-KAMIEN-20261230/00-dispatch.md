@@ -30,3 +30,9 @@ Zamiast części A/B: trzy równoległe Workflow z rozłącznymi plikami. Baza: 
 - G3 (`…-G3`): `kamien-lucznicy-opus5.ts`, `braz-rydwan-woly-opus5.ts` — Łucznik egipski, Łucznik sumeryjski, Rydwan (woły).
 Operator najpierw potwierdza, który builder gra naprawdę wywołuje dla każdej jednostki; jeśli leży w innym pliku, raportuje to. Allowlista: pliki swojej grupy, ewentualny nowy plik pomocniczy z przyrostkiem grupy, katalog runu. `unitStaticMerge.ts` i pliki wspólne tylko do odczytu.
 Zrzuty: bez `npm run build/dev`; osobny harness (esbuild + Playwright, poza `gra/`) renderujący prawdziwe buildery przed i po, przód i tył.
+
+## Dopisek 2 (decyzje właściciela 2026-12-30, formularz)
+Temat `…-T1` (test S2): baza `rust-port-wip/web-grafika-kamien-int` @ 3a2168454. Plik allowlisty: tylko `gra/tools/memory-unit-static-merge-test.cjs` + katalog runu.
+S2 (`:191`) ma sprawdzać, że draw calle B nie rosną ponad poziom z main @ 0eca8e685 (liczba bezwzględna: 4248 w tej samej scenie), zamiast progu B < 40% A. Odnośnik do tej decyzji w komentarzu testu.
+Pozostałych asercji nie zmieniać ani nie wyłączać; jeśli S1 lub inna pada, zgłosić. Uruchomić test na bazie main i na gałęzi.
+Deploy: właściciel zgodził się na ROBOCZĄ po naprawie testu („Tak, wgraj”); wykonuje orkiestrator.
