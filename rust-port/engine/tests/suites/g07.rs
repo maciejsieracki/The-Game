@@ -7,6 +7,8 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_m06b1_ocean.rs"]
+mod p6_m06b1_ocean;
 #[path = "../p6_m06b1_overlay.rs"]
 mod p6_m06b1_overlay;
 #[path = "../p6_m06b1_tables.rs"]
@@ -105,5 +107,3 @@ mod p6_m16_gallery;
 mod p6_m16_qualifier;
 #[path = "../p6_m16_rules.rs"]
 mod p6_m16_rules;
-#[path = "../p6_m16_tables.rs"]
-mod p6_m16_tables;
