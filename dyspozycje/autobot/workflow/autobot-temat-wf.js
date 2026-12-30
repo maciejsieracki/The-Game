@@ -1,6 +1,6 @@
 export const meta = {
   name: 'autobot-temat',
-  description: 'AutoBot: Operator → Evaluator → (Obrona) → Final Control dla jednego ID (max 5 rund)',
+  description: 'AutoBot: Operator → Evaluator → (Obrona) → Final Control dla jednego ID (max 10 rund)',
   whenToUse: 'Pętla AutoBot dla tematu z zapisanym dispatchem. Argumenty, przykłady i wznawianie: dyspozycje/autobot/workflow/README.md',
   phases: [
     { title: 'Operator/Obrona', detail: 'model i effort z args (domyślnie z workKind)' },
@@ -11,7 +11,7 @@ export const meta = {
 
 // Stałe procesu (R-PROC-AUTOBOT §3c, §12). Ścieżki, identyfikatory sesji i piny nie są w tym
 // pliku: wszystko przychodzi z args (opis i przykłady: README.md obok tego pliku).
-const MAX_ROUNDS = 5
+const MAX_ROUNDS = 10
 const STARTS = ['operator', 'evaluator', 'obrona', 'final-control']
 const KIND_DEFAULTS = {
   '3d': { model: 'opus', effort: 'low' },
@@ -292,7 +292,7 @@ try {
     stage = 'operator'
     brief = fc.findings
   }
-  return finish('LIMIT-5-EXCEEDED')
+  return finish('LIMIT-10-EXCEEDED')
 } catch (e) {
   if (e instanceof ReportStop) return finish('REPORT-MISSING', { error: e.message })
   throw e

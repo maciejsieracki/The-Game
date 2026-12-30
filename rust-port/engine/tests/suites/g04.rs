@@ -67,6 +67,10 @@ mod p6_cred_wojna_vectors_r2;
 mod p6_credibility;
 #[path = "../p6_d4_civ_capacity.rs"]
 mod p6_d4_civ_capacity;
+#[path = "../p6_d4_cluster_center_branches.rs"]
+mod p6_d4_cluster_center_branches;
+#[path = "../p6_d4_gen_progress.rs"]
+mod p6_d4_gen_progress;
 #[path = "../p6_d4_genopts_session.rs"]
 mod p6_d4_genopts_session;
 #[path = "../p6_d4_golden_maps.rs"]
@@ -103,7 +107,3 @@ mod p6_dyplo_multiwar_peace;
 mod p6_dyplomacja_multiwar3_d;
 #[path = "../p6_dyplomacja_multiwar3_e.rs"]
 mod p6_dyplomacja_multiwar3_e;
-#[path = "../p6_dyplomacja_multiwar3_f.rs"]
-mod p6_dyplomacja_multiwar3_f;
-#[path = "../p6_dyplomacja_multiwar3_g.rs"]
-mod p6_dyplomacja_multiwar3_g;

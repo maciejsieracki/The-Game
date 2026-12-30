@@ -24,7 +24,7 @@ Pliki w tym katalogu:
 | `scratchDir` | tak | — | absolutny katalog na worktree kontrolne Evaluatora i FC (`eval-…`, `fc-…`) |
 | `workKind` | tak | — | `"3d"` albo `"nie-3d"`; ustala domyślne modele i effort |
 | `start` | nie | `operator` | `operator`, `evaluator`, `obrona` albo `final-control` (wznawianie, patrz niżej) |
-| `startRound` | nie | `1` | numer pierwszej rundy tego przebiegu, liczba całkowita 1–5 (inna wartość = błąd z nazwą argumentu). Rundy są bezwzględne: wznowienie po rundach 1–2 podaje `3`; limit 5 obejmuje rundy zużyte wcześniej |
+| `startRound` | nie | `1` | numer pierwszej rundy tego przebiegu, liczba całkowita 1–10 (inna wartość = błąd z nazwą argumentu). Rundy są bezwzględne: wznowienie po rundach 1–2 podaje `3`; limit 5 obejmuje rundy zużyte wcześniej |
 | `opCommit` | warunkowo | — | SHA commita do oceny; wymagany przy `start: "evaluator"` i `start: "final-control"`, opcjonalny przy `obrona` |
 | `defenseBrief` | warunkowo | — | ustalenia do obrony; wymagane przy `start: "obrona"` |
 | `operatorBrief` | nie | — | ustalenia Final Control do poprawki przez Operatora przy `start: "operator"` (np. runda 2 po FAIL FC); bez niego Operator wykonuje dispatch w całości |
@@ -41,7 +41,7 @@ Pliki w tym katalogu:
 | `webPin` | nie | — | pin web (źródło prawdy), tylko do wpisania w prompt; web czytany wyłącznie przez `git show` |
 | `allowNative` | nie | `false` | `true` = zgoda właściciela na DOKŁADNIE JEDNO natywne uruchomienie Tauri pod Xvfb |
 
-Limit rund jest stały: 5 (§12 R-PROC-AUTOBOT). Argumentu `maxRounds` nie ma.
+Limit rund jest stały: 10 (§3 R-PROC-AUTOBOT; decyzja właściciela 2026-12-30). Argumentu `maxRounds` nie ma.
 
 Trailery: skrypt nie ma żadnej wartości domyślnej dla `claudeSession` ani `coAuthoredBy`. Brak argumentu oznacza brak trailera, nigdy wartość z innej sesji.
 
@@ -55,7 +55,7 @@ W jednej rundzie:
 5. `READY_FOR_INTEGRATION` tylko przy `PASS` z `defenseNeeded: false` albo `PASS-WITH-NOTES` z `defenseNeeded: false` (R3-1, §3b). Integracja i deploy nie są częścią skryptu. `PASS` z `defenseNeeded: true` to werdykt sprzeczny i daje `BLOCK`.
 6. `FAIL` Final Control albo `PASS-WITH-NOTES` z `defenseNeeded: true` i konkretnymi ustaleniami zaczyna następną rundę od **Operatora** (z ustaleniami FC w prompcie), potem Evaluator, bez wracania do Obrony; to ta sama procedura dla obu werdyktów. `FAIL` albo `PASS-WITH-NOTES` z `defenseNeeded: true` bez ustaleń daje wynik `BLOCK`, nie kolejną rundę „wykonaj dispatch w całości” (R2-2, R3-1).
 7. `DECISION_REQUIRED` albo `BLOCK` w dowolnym etapie kończy pętlę tym wynikiem.
-8. Limit to 5 rund bezwzględnie: po rundzie 5 wynik to `LIMIT-5-EXCEEDED`, a rundy zużyte w poprzednich przebiegach liczą się do limitu (przez `startRound`).
+8. Limit to 10 rund bezwzględnie: po rundzie 10 wynik to `LIMIT-10-EXCEEDED`, a rundy zużyte w poprzednich przebiegach liczą się do limitu (przez `startRound`).
 
 Numeracja ustaleń (R2-4): każde ustalenie to pozycja numerowana `1.`/`1)`. Wiersz bez numeru w liście z numerami, albo wcięty wiersz, jest kontynuacją poprzedniej pozycji, więc ustalenie wielowierszowe ma jeden numer. Bez żadnych numerów każdy niepusty wiersz to osobny zarzut. Ta sama numeracja idzie do Obrony i do FC, dzięki czemu numer odpowiedzi = numer zarzutu.
 
@@ -88,7 +88,7 @@ done
 - `start: "operator"` + `startRound` + `operatorBrief` — kolejna runda po FAIL Final Control: Operator dostaje ustalenia FC, potem Evaluator i reszta etapów.
 - `start: "final-control"` + `opCommit` (+ opcjonalnie `zarzuty`, `odpowiedzi`, `startRound`) — sam Final Control na istniejącym commicie, bez Operatora, Evaluatora i Obrony (K4). Używane, gdy Final Control trzeba powtórzyć po przerwanym przebiegu. Bez `zarzuty` FC dostaje „brak”. `zarzuty` bez `odpowiedzi` daje FC regułę „zarzut bez odpowiedzi liczy się jak PRZYJMUJĘ”.
 
-We wszystkich wariantach `startRound` podaje numer rundy, od której zaczyna się przebieg (domyślnie 1). Po przebiegu, który zakończył się `FAIL` albo `LIMIT-5-EXCEEDED`, numer kolejnej rundy to numer ostatniej zużytej rundy plus 1 (limit i tak kończy się na rundzie 5).
+We wszystkich wariantach `startRound` podaje numer rundy, od której zaczyna się przebieg (domyślnie 1). Po przebiegu, który zakończył się `FAIL` albo `LIMIT-10-EXCEEDED`, numer kolejnej rundy to numer ostatniej zużytej rundy plus 1 (limit i tak kończy się na rundzie 5).
 
 ## Final Control: kryteria końca i wytwór (K1, K2)
 
