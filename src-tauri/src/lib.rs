@@ -191,11 +191,21 @@ struct RenderSessionSnapshot {
     frame: RenderFramePayload,
 }
 
+/// Runs one request without map generation reports (the `gpu3d` window and its tests call this form).
+#[cfg(feature = "gpu3d")]
+fn handle_request(
+    engine: &Mutex<EngineBridge<CivEngineAdapter>>,
+    request: BridgeRequest,
+    siege: impl FnOnce(bool, &BridgeResponse),
+) -> Result<BridgeDispatch, BridgeError> {
+    handle_request_with_progress(engine, request, Box::new(|_| {}), siege)
+}
+
 /// Runs one request. `siege` gets the answer of a siege battle command
 /// (`true` = `SkipSiegeBattle`) while the engine is still locked: the order of
 /// the calls is the order of the engine.
 /// `progress` receives the map generation reports of a `CreateSession` call (D2-33); other commands do not report.
-fn handle_request(
+fn handle_request_with_progress(
     engine: &Mutex<EngineBridge<CivEngineAdapter>>,
     request: BridgeRequest,
     progress: MapGenProgressSink,
@@ -227,7 +237,7 @@ fn engine_command<R: Runtime>(
     state: State<'_, EngineStateHandle>,
     request: BridgeRequest,
 ) -> Result<BridgeResponse, BridgeError> {
-    let dispatch = handle_request(
+    let dispatch = handle_request_with_progress(
         &state.0,
         request,
         map_gen_progress::forward_to(app.clone()),
@@ -555,7 +565,7 @@ mod tests {
         let sink: MapGenProgressSink = Box::new(move |event| {
             sink_reports.lock().expect("reports lock").push(event);
         });
-        let dispatch = handle_request(
+        let dispatch = handle_request_with_progress(
             &engine,
             BridgeRequest::new(
                 "progress-create",
