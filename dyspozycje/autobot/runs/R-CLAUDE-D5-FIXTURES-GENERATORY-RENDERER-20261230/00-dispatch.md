@@ -39,3 +39,9 @@ R-PROC-AUTOBOT §9. Bez merge do wip, PR, deployu, zmian w gra/. Agenci nie push
 2. Liczba generatorów: obowiązuje zmierzona (37), rejestr jest nieaktualny. K1 obejmuje wszystkie.
 3. Grupa esbuild: zależności pinowane instaluj w scratch i zmierz. Grupa Chromium z innym pinem przeglądarki: nie instaluj przeglądarek; opisz każdy generator jako „niepilnowany” z powodem i wymaganiem. Strażnik pilnuje odtwarzalnych i czerwienieje na generator spoza spisu.
 Zrób K1, K3, K4, K5.
+
+## DOPISEK 2026-12-30, RUNDA 3 (rozstrzygnięcia działu, sprawy techniczne)
+1. Zakres K3: wariant b. Strażnik w CI uruchamia też LOCAL i REPIN: piny pobierane płytko (tylko potrzebne commity, wzorem .github/scripts/web-pins.sh i web-pins.tsv), bez fetch-depth 0; zależności pinowane z cache. Dozwolona edycja .github/workflows/tools-testy.yml (albo osobny job w nim). Brak pinu lub zależności w CI = czerwono, lokalnie jawne NIE SPRAWDZONO z kodem różnym od 0. Zmierz czas; powyżej 10 min osobny job.
+2. misc/gen.ts: zmierz przy re-pinie i sklasyfikuj; nie zostawiaj NOT_MEASURED.
+3. BROWSER (12): zostają niepilnowane z powodem; bez pobierania przeglądarek.
+4. gen_dynamics.ts bez patcha: tylko opisać (pliki D1).
