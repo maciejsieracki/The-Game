@@ -47,7 +47,8 @@
 - **Sylwetka:** lekka, egipska; sierpowaty miecz wysoko nad ramieniem, tarcza o kształcie łuku (płaski dół).
 - **Nakrycie:** niebieska korona wojenna (khepresh) — zachowana, żeby nie rozbić pary z „Wojownikiem z żelaznym
   khopesh”; złota opaska, złote krążki, kobra (ureusz) na czole, wstęgi na karku.
-- **Twarz:** gładko ogolona, oczy obwiedzione czarną kreską (kohl), krótkie czarne włosy nie wystają.
+- **Twarz:** gładko ogolona, oczy obwiedzione czarną kreską (kohl), krótkie czarne włosy nie wystają: równy
+  czepiec na potylicy tuż nad powierzchnią głowy; pod koroną niebieski czepiec (nad opaską nie widać skóry).
 - **Strój:** szeroki kołnierz usekh (złoto, turkus, kolor gracza), skrzyżowane skórzane pasy z brązowymi łuskami
   na torsie, biały plisowany kilt (shendyt) z trapezowym fartuchem, pas i poła w kolorze gracza, sandały.
 - **Broń:** khopesh — rękojeść, prosty trzon, szeroki sierpowaty łuk z ostrzem na wypukłej stronie i czubkiem

@@ -111,7 +111,8 @@ export function arm(
   s.add(u, rbox(0.205, uL + 0.17, 0.215, 0.09, { k: 2 }), skin.base, { y: uL / 2 });
   if (o.sleeve !== undefined) {
     const end = uL * 0.62;
-    s.add(u, rbox(0.235, 0.17, 0.245, 0.092, { k: 2 }), o.sleeve, { y: 0.015 });
+    // nasada rękawa = powłoka 0.015 nad kulistym końcem ramienia (0.205 × 0.215, r 0.09, dół −0.085)
+    s.add(u, rbox(0.235, 0.22, 0.245, 0.105, { k: 2 }), o.sleeve, { y: 0.01 });
     s.add(u, shell((v) => [0.118 + 0.008 * (1 - v), 0.123 + 0.008 * (1 - v)], 0.04, end, { t: 0.03, N: 24, R: 1, n: 3.2 }), o.sleeve);
     if (o.trim !== undefined) s.add(u, shell(() => [0.127, 0.132], end - 0.04, end + 0.008, { t: 0.024, N: 24, R: 1, n: 3.2 }), o.trim);
   }

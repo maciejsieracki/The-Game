@@ -131,26 +131,43 @@ function khepresh(r: Rig, g: THREE.Group): void {
     v.y += up * (0.27 * back - 0.08);
     v.z -= up * 0.05;
   };
-  s.add(g, rbox(0.6, 0.4, 0.56, 0.19, { k: 3, mm: [2, 2, 2], def: shape }), BLUE, { y: 0.34, z: -0.02 });
+  const crown = rbox(0.6, 0.4, 0.56, 0.19, { k: 3, mm: [2, 2, 2], def: shape });
+  s.add(g, crown, BLUE, { y: 0.34, z: -0.02 });
+  // czepiec pod koroną: powłoka tuż nad głową od opaski w górę — bez pasa skóry między opaską a koroną
+  s.add(g, rbox(0.59, 0.55, 0.54, 0.175, { k: 3, def: (v) => { v.y = Math.max(v.y, 0.17); } }), BLUE);
+  // faktyczna powierzchnia korony (po zaokrągleniu i `shape`): punkt i normalna w kierunku od rdzenia bryły
+  const hull = new THREE.Mesh(crown);
+  const ray = new THREE.Raycaster();
+  const onCrown = (x: number, y: number, z: number): THREE.Intersection => {
+    // rdzeń zaokrąglonej bryły = półwymiary minus promień 0.19
+    const core = V(THREE.MathUtils.clamp(x, -0.11, 0.11), THREE.MathUtils.clamp(y, -0.01, 0.01), THREE.MathUtils.clamp(z, -0.09, 0.09));
+    const out = V(x, y, z).sub(core).setLength(0.3).add(core);
+    shape(core);
+    shape(out);
+    ray.set(out, core.sub(out).normalize());
+    return ray.intersectObject(hull)[0]!;
+  };
   // środkowe żebro korony
-  s.tube(g, [V(0, -0.05, 0.285), V(0, 0.11, 0.275), V(0, 0.2, 0.17), V(0, 0.21, 0.0), V(0, 0.19, -0.19), V(0, 0.08, -0.285)].map((p) => { shape(p); return p.add(V(0, 0.34, -0.02)); }),
-    BLUE_DK, { w: 0.026, t: 0.014, seg: 16, rad: 4, c: V(0, 0.34, 0) });
+  s.tube(g, ([[-0.05, 0.285], [0.05, 0.285], [0.13, 0.26], [0.19, 0.2], [0.21, 0.1], [0.21, 0], [0.21, -0.1], [0.18, -0.19], [0.12, -0.26], [0.05, -0.285]] as [number, number][])
+    .map(([y, z]) => { const h = onCrown(0, y, z); return h.point.clone().addScaledVector(h.face!.normal, 0.006).add(V(0, 0.34, -0.02)); }),
+    BLUE_DK, { w: 0.026, t: 0.014, seg: 24, rad: 4, c: V(0, 0.34, 0) });
   s.add(g, shell(() => [0.318, 0.3], 0.135, 0.19, { t: 0.04, N: 40, n: 3.4 }), BLUE_DK);
   const mg = metalAt(r, g);
   m.add(mg, shell(() => [0.33, 0.312], 0.13, 0.17, { t: 0.03, N: 40, R: 1, n: 3.4 }), C.gold);
-  // złote krążki rozsiane po całej koronie (przód, boki, tył)
-  const disc = (x: number, y: number, z: number, ry: number): void => {
-    const p = V(x, y, z);
-    shape(p);
-    m.add(mg, ell(0.02, 0.02, 0.009, 6, 3), C.gold, { x: p.x, y: p.y + 0.34, z: p.z - 0.02, ry, detail: true });
+  // złote krążki rozsiane po całej koronie (przód, boki, tył) — kładzione na faktycznej powierzchni bryły
+  const disc = (x: number, y: number, z: number): void => {
+    const h = onCrown(x, y, z);
+    const d = m.add(mg, ell(0.02, 0.02, 0.009, 6, 3), C.gold, { x: h.point.x, y: h.point.y + 0.34, z: h.point.z - 0.02, detail: true });
+    d.quaternion.setFromUnitVectors(V(0, 0, 1), h.face!.normal);
   };
   for (const [x, y] of [[-0.09, -0.07], [0.09, -0.07], [-0.14, 0.02], [0.14, 0.02], [-0.07, 0.07], [0.07, 0.07]] as [number, number][]) {
-    disc(x, y, 0.284, 0);
-    disc(x, y, -0.284, Math.PI);
+    disc(x, y, 0.284);
+    disc(x, y, -0.284);
   }
   for (const q of [-1, 1]) for (const [y, z] of [[-0.07, 0.11], [-0.07, -0.09], [0.04, 0.02], [0.08, -0.13], [0.06, 0.13]] as [number, number][]) {
-    disc(q * 0.302, y, z, q * Math.PI / 2);
+    disc(q * 0.302, y, z);
   }
+  (hull.material as THREE.Material).dispose();
   // ureusz: kobra z rozdętym kapturem
   m.tube(mg, [V(0, 0.15, 0.315), V(0, 0.23, 0.33), V(0, 0.295, 0.31), V(0, 0.33, 0.355)], C.goldLt,
     { w: 0.022, t: 0.02, seg: 10, rad: 6, nrm: V(1, 0, 0) });
@@ -222,7 +239,8 @@ function sculptKhopesh(): Rig {
 
   const g = head(s, { yaw: 0.06, mouth: 'firm', kohl: true, hairCol: C.hairDk }, skin);
   for (const q of [-1, 1]) s.add(g, ell(0.045, 0.07, 0.04, 10, 7), skin.base, { x: q * 0.292, y: -0.02 });
-  s.add(g, rbox(0.57, 0.3, 0.26, 0.12, { k: 2 }), C.hairDk, { y: 0.04, z: -0.14 });
+  // krótkie włosy: równy czepiec na potylicy, tuż nad powierzchnią głowy (bez przebijania narożnikami)
+  s.add(g, rbox(0.586, 0.546, 0.536, 0.173, { k: 3, def: (v) => { v.y = Math.max(v.y, -0.11); v.z = Math.min(v.z, -0.03); } }), C.hairDk);
   khepresh(r, g);
   return r;
 }
