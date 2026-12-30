@@ -7,8 +7,10 @@
  *
  * Why the switch exists (hypothesis, cause not established): on CI run 52827421726 (ui3b) 10 PNG pairs differed on the
  * runner while DOM and VEC matched. Measured: the same pin scenes give different web PNG bytes on the runner (Chrome for
- * Testing 153.0.8010.12) and locally (HeadlessChrome 159.0.0.0). The suspected cause is the browser build and the system
- * fonts; this is not verified. The reason is mandatory: a report-only run without a written reason is a usage error.
+ * Testing 153.0.8010.12) and locally (HeadlessChrome 159.0.0.0). The suspected cause is the system
+ * fonts or the rendering stack of the runner; this is not verified. Round 3 refuted the browser build alone: local Chrome for
+ * Testing 153.0.8010.12 gives the same web PNG bytes as local HeadlessChrome 159.0.0.0, not the runner's bytes.
+ * The reason is mandatory: a report-only run without a written reason is a usage error.
  * Pure functions: no I/O.
  */
 
