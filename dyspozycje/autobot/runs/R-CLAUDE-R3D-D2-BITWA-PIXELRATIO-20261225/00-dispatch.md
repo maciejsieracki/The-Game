@@ -61,3 +61,8 @@ Zasada z wip (D5-72): zmiana w rust-port/client wymaga node tools/bramki-przed-p
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-pixelratio-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/5 (2026-12-30): samo scalenie z wip
+Final Control rundy 1: PASS (c020798db4). Scalenie z wip 975ac6912f daje konflikt w src-tauri/src/gpu3d/siege_tests.rs (lista importów).
+Zadanie: scal (git merge --no-ff, bez przebazowania) aktualny lokalny origin/rust-port-wip/civ3-claude-20261220; w konflikcie zachowaj obie strony (w szczególności publish_guards i test_render_window). Jeśli na wip jest już D2-24+25+87, zachowaj również jego zmiany w runtime.rs.
+Kryterium: kryteria rundy 1 i testy obu stron zielone na scalonym drzewie, żaden test nie usunięty ani nie osłabiony, git merge-tree z wip bez konfliktu, node tools/bramki-przed-push.mjs kod 0, gpu3d --lib, clippy, bridge_contract, KOD-EN zielone (RUSTUP_TOOLCHAIN=1.100.1). Istniejących commitów nie przepisuj. Stopka jak w poleceniu roli, bez nazwy modelu.
