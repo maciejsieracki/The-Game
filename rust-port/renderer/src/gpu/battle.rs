@@ -35,12 +35,13 @@
 //! `battle/-r`, `battle/--`, see [`super::effects::WEB_SHADOW_FLAGS`]).
 
 use super::context::GpuContext;
-use super::draw::{render_batches_with, render_batches_with_target, DrawCamera, MeshBatch};
+use super::draw::{render_batches_with_target, DrawCamera, MeshBatch};
 use super::effects::{FrameEffects, SceneFog, ShadowSettings};
 use super::error::GpuError;
 use super::image::RgbaImage;
 use super::lighting::{DirLight, SceneLights};
 use super::objects::scene_batches;
+use super::offscreen::read_texture_rgba8;
 use super::wgpu;
 use crate::battle::field::{
     cell_to_world, BattleCamera, BattleField, FieldScene, LightKind, PLAY_MID_COL, PLAY_MID_ROW,
@@ -317,14 +318,12 @@ pub fn battle_clear_color(field: &BattleField) -> [f64; 4] {
     ]
 }
 
-/// Renders the static battle scene (`field.field`) offscreen with the web
-/// battle lights ([`battle_lights`]) and ACES tone mapping on the scene
-/// background, with the battle shadows and fog ([`battle_effects`]); `camera` is normally
-/// `field.camera` ([`BattleCamera`]).
+/// [`render_battle_field_texture`] read back as RGBA bytes: the picture of the
+/// window, for tests and offscreen frames.
 ///
 /// # Errors
 ///
-/// As [`render_batches_with`].
+/// As [`render_battle_field_texture`] and [`read_texture_rgba8`].
 pub fn render_battle_field(
     ctx: &GpuContext,
     width: u32,
@@ -332,22 +331,21 @@ pub fn render_battle_field(
     field: &BattleField,
     camera: &(impl DrawCamera + ?Sized),
 ) -> Result<RgbaImage, GpuError> {
-    render_batches_with(
-        ctx,
-        width,
-        height,
-        &battle_batches(&field.field),
-        camera,
-        &battle_lights(&field.field),
-        battle_clear_color(field),
-        &battle_effects(field),
-    )
+    let texture = render_battle_field_texture(ctx, width, height, field, camera)?;
+    read_texture_rgba8(ctx, &texture, width, height)
 }
 
-/// [`render_battle_field`] without the readback (R-CLAUDE-R3D-BITWA-C): the
-/// same batches, lights and clear colour, left on the GPU as an
-/// `Rgba8Unorm` texture of sRGB-encoded bytes, for the window's GPU-copy
-/// present path (`src-tauri/src/gpu3d`).
+/// Renders the static battle scene (`field.field`) with the web battle lights
+/// ([`battle_lights`]) and ACES tone mapping on the scene background, with the
+/// battle shadows and fog ([`battle_effects`]); `camera` is normally
+/// `field.camera` ([`BattleCamera`]). Always antialiased when the adapter can
+/// ([`GpuContext::antialiased`]): the web battle has its own
+/// `WebGLRenderer({ antialias: true })` (`battleScene.ts:3413`) and reads no map
+/// quality, so `ctx.msaa_samples`, set from it, is not used here.
+///
+/// The picture stays on the GPU (R-CLAUDE-R3D-BITWA-C) as an `Rgba8Unorm`
+/// texture of sRGB-encoded bytes, for the window's GPU-copy present path
+/// (`src-tauri/src/gpu3d`).
 ///
 /// # Errors
 ///
@@ -360,7 +358,7 @@ pub fn render_battle_field_texture(
     camera: &(impl DrawCamera + ?Sized),
 ) -> Result<wgpu::Texture, GpuError> {
     render_batches_with_target(
-        ctx,
+        &ctx.antialiased(),
         width,
         height,
         &battle_batches(&field.field),

@@ -23,22 +23,26 @@ use serde_json::{json, Value};
 
 use super::battle::ActiveBattle;
 use super::battle_camera::canvas_of;
+use super::battle_layer::{card, unit_at, HOVER_TOOLTIP_MS};
 use super::battle_panels::{for_page, BattlePanels, Panels, SiegeHud};
 use super::camera::{CameraRig, WindowInput};
 use super::city_attack::CITY_ATTACK_EVENT;
 use super::city_pick::{answer, CityPickGate, FromMain, ToMain};
 use super::map_ui_tests::{new_game, send, state as map_ui};
 use super::pacing::{FramePlan, LoopCmd, LoopState};
-use super::panel_window::{call_of, Call, FromPage, PanelInput, LABEL};
+use super::panel_window::{
+    call_of, Call, FromPage, PanelInput, LABEL, STATE_EVENT as PANELS_EVENT,
+};
 use super::present::{WindowFrame, TEST_WINDOW_USAGES};
 use super::runtime::{
-    handle_cmd, publish_guards, test_battle, test_reload_world, test_render, test_scene,
-    test_scene_mut, test_siege, test_to_main, test_world, tick_frame, LastEvents, LoopStats, World,
+    handle_cmd, publish_guards, send_arrived, test_battle, test_move_anim, test_reload_world,
+    test_render, test_scene, test_scene_mut, test_siege, test_to_main, test_world, tick_frame,
+    LastEvents, LoopStats, World,
 };
 use super::scene::{initial_zoom_flags, SessionScene};
 use super::siege_end::{self, SiegeEndDesk};
 use super::siege_lead::SiegeInbox;
-use super::state_event::MainEvent;
+use super::state_event::{MainEvent, ARRIVED_EVENT, STATE_EVENT};
 use super::window_keys::MapKey;
 use super::{parse_input, UI_WINDOW_LABEL, WINDOW_LABEL};
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand, WallMs};
@@ -179,6 +183,8 @@ struct Window {
     errors: Vec<String>,
     /// Events sent to `main`.
     told: Vec<MainEvent>,
+    /// Names of all the events, in the order of the loop.
+    names: Vec<&'static str>,
     /// The choice "city or unit?".
     gate: CityPickGate,
     main: MainWindow,
@@ -226,6 +232,7 @@ impl Window {
             checked: 0,
             errors: Vec::new(),
             told: Vec::new(),
+            names: Vec::new(),
             gate: CityPickGate::default(),
             main: MainWindow::Refuses,
             desk,
@@ -266,6 +273,7 @@ impl Window {
     /// Like `thread_main` after a command and after `tick_frame`.
     fn send_to_main(&mut self) {
         for event in test_to_main(&mut self.world, &self.gate) {
+            self.names.push(event.name());
             if let MainEvent::BattlePanels(panels) = event {
                 // Panels lie only over an open battle.
                 assert!(panels.is_none() || test_battle(&mut self.world).is_open());
@@ -372,6 +380,14 @@ impl Window {
             &mut |e| errors.push(e),
         );
         self.send_to_main();
+        let arrived = std::cell::RefCell::new(None);
+        send_arrived(&mut self.world, &|event| {
+            arrived.replace(Some(event));
+            true
+        });
+        let arrived = arrived.into_inner();
+        self.names.extend(arrived.as_ref().map(MainEvent::name));
+        self.told.extend(arrived);
         let plan = self.state.plan();
         if let FramePlan::Reload { generation } = plan {
             let (world, rig) = (&mut self.world, &mut self.rig);
@@ -2905,6 +2921,80 @@ fn inputs_of_the_page_end_with_the_fight() {
     assert_eq!(w.inbox.panels().take(), Vec::<PanelInput>::new());
 }
 
+// ---- The minimap of a battle and a march on the map (D2-52B with D2-25) ----
+
+/// A storm that opens over a unit on its way: `main` hears of the state and
+/// never of an arrival, so no other army is selected under the battle, and the
+/// page with the minimap gets what it gets without the march. Without a storm
+/// the same march is told once, after its state.
+#[test]
+fn a_storm_over_a_march_keeps_the_minimap_and_tells_no_arrival() {
+    const SCOUT: u64 = 7900;
+    let play = |march: bool, storm: bool| {
+        // Without an own city the click would found one.
+        let mut st = catapult().state().clone();
+        let mut home = st.cities[0].clone();
+        home.id = CityId::new(901);
+        home.owner_id = PlayerId::new(HUMAN);
+        home.position = PositionDto::new(7, 1);
+        st.cities.push(home);
+        let mut scout = st.units[0].clone();
+        scout.id = UnitId::new(SCOUT);
+        scout.position = PositionDto::new(8, 3);
+        scout.movement = 4u8.into();
+        scout.movement_max = 4u8.into();
+        st.units.push(scout);
+        let economy = st.economy.units[&ANCHOR].clone();
+        st.economy.units.insert(SCOUT, economy);
+        st.selected_unit_id = Some(SCOUT);
+        let mut w = Window::new(PlayableGame::from_state(st));
+        w.frame(16.7);
+        if march {
+            let (q, r, dist) = (7, 3, Some(9.0));
+            w.rig.apply(&WindowInput::FocusHex { q, r, dist });
+            for kind in ["mouseDown", "mouseRelease"] {
+                w.input(json!({ "kind": kind, "button": 0, "x": 240, "y": 150 }));
+            }
+        }
+        for _ in 0..2 {
+            w.frame(16.7);
+        }
+        assert_eq!(test_move_anim(&w.world).is_some(), march, "a glide");
+        assert_eq!(w.told.len(), usize::from(march), "only the press");
+        w.told.clear();
+        w.names.clear();
+        if storm {
+            w.ui(START);
+            w.frame(16.7);
+            assert!(w.open());
+            let told: &[_] = if march {
+                &[PANELS_EVENT, STATE_EVENT]
+            } else {
+                &[PANELS_EVENT]
+            };
+            assert_eq!(w.names, told, "the first frame of the battle");
+            w.play_out();
+        }
+        for _ in 0..60 {
+            w.frame(16.7);
+        }
+        assert_eq!(w.errors, Vec::<String>::new());
+        w
+    };
+
+    let marched = play(true, false);
+    assert_eq!(marched.names, [STATE_EVENT, ARRIVED_EVENT]);
+    let arrived = serde_json::to_value(&marched.told[1]).expect("event");
+    assert_eq!(arrived["unitId"], SCOUT);
+
+    let (alone, over) = (play(false, true), play(true, true));
+    // The end of the way and the result of the battle.
+    over.assert_told(2);
+    alone.assert_told(1);
+    assert!(alone.boards.len() > 5, "the minimap has not moved");
+    assert!(alone.boards == over.boards, "another minimap over a march");
+}
+
 // ---- The minimap of a battle and the interface state of the map (D2-52B with D2-56) ----
 
 /// The same storm twice, once with the city panel opened, changed, refreshed
@@ -3174,5 +3264,679 @@ fn another_game_during_a_drag_of_the_minimap_ends_the_drag() {
         w.frame(16.7);
         assert_ne!(w.active_camera(), opened, "load {load}: a new press");
         assert_eq!(w.errors, Vec::<String>::new(), "load {load}");
+    }
+}
+
+// ---- The layer over the field: pause, numbers, card (R-CLAUDE-R3D-D2-BITWA-WARSTWA-C-20261225) ----
+
+/// `testdata/battle-layer.json`: what the scene of the web pin finds under the
+/// cursor, writes on its labels and shows on its cards for the moments of real
+/// storms (`gen-battle-layer.mjs`). The node test `page.layer.test.mjs` draws the
+/// same on the real page.
+fn layer_fixture() -> Value {
+    serde_json::from_str(include_str!("testdata/battle-layer.json")).expect("json")
+}
+
+impl Window {
+    /// The camera over `(col, row)` at about `dist`, without time for the battle.
+    fn camera_over(&mut self, col: i32, row: i32, dist: f64) {
+        let battle = self.board()["battle"].clone();
+        let go = json!({ "do": "go", "col": col, "row": row });
+        self.page(&battle, &go).expect("accepted");
+        let now = self.active().scene.field.camera.dist;
+        let step = if now > dist { -100.0 } else { 100.0 };
+        for _ in 0..30 {
+            let camera = self.active().scene.field.camera;
+            if (camera.dist_target - dist).abs() < dist * 0.1 {
+                break;
+            }
+            self.input(json!({ "kind": "wheel", "x": 9.0, "y": 9.0, "deltaY": step }));
+        }
+        for _ in 0..40 {
+            self.frame(0.0);
+        }
+    }
+
+    fn move_to(&mut self, (x, y): (f64, f64)) {
+        self.input(json!({ "kind": "mouseMove", "x": x, "y": y }));
+    }
+}
+
+/// Everything the web scene needs to stand where the port stands.
+fn layer_moment(w: &mut Window, at: usize) -> Value {
+    let canvas = canvas_of(&w.rig.client_rect());
+    let frame = w.last_frame();
+    let board = w.board();
+    let active = w.active();
+    let camera = active.scene.field.camera;
+    let nodes = &active.scene.field.field.scene.nodes;
+    let placed: Vec<_> = active.scene.atk.iter().chain(&active.scene.def).collect();
+    let view = |x: f64, y: f64, z: f64| {
+        let mut view = civ_renderer::battle::view::BattleView::new(camera, (0.0, 0.0));
+        view.update_matrix_world();
+        view.world_to_screen(civ_renderer::pick::three::Vec3 { x, y, z }, &canvas)
+    };
+    let mut cursors: Vec<(f64, f64)> = Vec::new();
+    for (i, unit) in placed.iter().enumerate() {
+        let at = nodes[unit.group].position;
+        let Some((x, y)) = view(at.x, at.y + 0.3, at.z) else {
+            continue;
+        };
+        let on =
+            (0.0..canvas.client_width).contains(&x) && (0.0..canvas.client_height).contains(&y);
+        if on && !unit.removed && cursors.len() < 24 {
+            #[allow(clippy::cast_precision_loss)]
+            let off = (i % 5) as f64 * 3.0 - 6.0;
+            cursors.push((x.round(), y.round()));
+            cursors.push(((x + off).round(), (y - 5.0).round()));
+        }
+    }
+    for (x, y) in [(3.0, 3.0), (240.0, 150.0), (120.0, 220.0), (470.0, 290.0)] {
+        cursors.push((x, y));
+    }
+    let ids: Vec<_> = cursors
+        .iter()
+        .map(|&p| unit_at(active, &frame, &canvas, p).map(|i| placed[i].spawn.id.clone()))
+        .collect();
+    let units: Vec<_> = placed
+        .iter()
+        .zip(&frame.units)
+        .map(|(p, u)| {
+            let node = &nodes[p.group];
+            let at = node.position;
+            json!({
+                "id": p.spawn.id, "q": u.col, "r": u.row, "gone": u.dead || u.removed, "routed": u.routed,
+                "wall": u.on_wall_walkway, "hp": u.hp, "morale": u.morale, "ammo": u.ammo_left,
+                "at": [at.x, at.y, at.z], "yaw": node.rotation.y,
+            })
+        })
+        .collect();
+    let unit = at % placed.len();
+    json!({
+        "camera": [camera.target.x, camera.target.z, camera.dist],
+        "tiles": active.scene.field.grid.tiles.iter().map(ToString::to_string).collect::<String>(),
+        "units": units,
+        "cursors": cursors,
+        "found": ids,
+        "wallNow": active.clock.v_last_wall(),
+        "labels": board["labels"], "view": board["camera"],
+        "card": { "unit": placed[unit].spawn.id, "port": card(active, &frame, unit) },
+    })
+}
+
+/// A card for every kind of tile under a unit of each class.
+fn layer_sweep(w: &mut Window) -> Vec<Value> {
+    let frame = w.last_frame();
+    let ids: Vec<String> = {
+        let scene = &w.active().scene;
+        let units = scene.atk.iter().chain(&scene.def);
+        units.map(|u| u.spawn.id.clone()).collect()
+    };
+    let mut seen = BTreeSet::new();
+    let mut sweep = Vec::new();
+    for (i, id) in ids.iter().enumerate() {
+        let name = card(w.active(), &frame, i).expect("card").name;
+        if !seen.insert((name, frame.units[i].on_wall_walkway)) {
+            continue;
+        }
+        let (col, row) = (frame.units[i].col, frame.units[i].row);
+        // Kinds of `BTerrain`; 8 = plains beside a ford.
+        for kind in 0..=8_u8 {
+            let active = test_battle(&mut w.world).test_active_mut();
+            let before = active.scene.field.grid.tiles.clone();
+            let index = |c: i32, r: i32| usize::try_from(r * 68 + c).expect("tile");
+            for (dc, dr) in [(0, -1), (1, 0), (0, 1), (-1, 0)] {
+                active.scene.field.grid.tiles[index(col + dc, row + dr)] = 0;
+            }
+            active.scene.field.grid.tiles[index(col, row)] = kind % 8;
+            if kind == 8 {
+                active.scene.field.grid.tiles[index(col, row + 1)] = 4;
+            }
+            let card = card(active, &frame, i);
+            active.scene.field.grid.tiles = before;
+            sweep.push(whole_numbers(
+                json!({ "unit": id, "kind": kind, "port": card }),
+            ));
+        }
+    }
+    sweep
+}
+
+/// Real storms: at each moment the port finds the same unit under the cursor as
+/// the web, also in a walk and after a move of the camera, and gives the page the
+/// values of the web card. `CIV_BATTLE_LAYER_WRITE=<file>` writes the input of the
+/// generator.
+#[test]
+fn the_unit_under_the_cursor_is_the_one_of_the_web() {
+    let write = std::env::var_os("CIV_BATTLE_LAYER_WRITE");
+    let fixture = if write.is_some() {
+        Value::Null
+    } else {
+        layer_fixture()
+    };
+    let mut storms = Vec::new();
+    let (mut found, mut walking, mut routed) = (0, 0, 0);
+    for (n, (name, game)) in panel_storms().into_iter().enumerate() {
+        let mut w = Window::new(game);
+        w.ui(START);
+        w.frame(16.7);
+        let start = w.answers()[0].clone();
+        let mut sweep = layer_sweep(&mut w);
+        let mut moments = Vec::new();
+        // Moments of each kind: any, many labels, a unit flees, units walk, the
+        // enemy loses HP.
+        let (mut quota, mut next) = ([4, 3, 4, 4, 3], 0);
+        for i in 0_i32.. {
+            w.frame(100.0);
+            let frame = w.last_frame();
+            if frame.finished {
+                break;
+            }
+            let labels = w.board()["labels"]["list"]
+                .as_array()
+                .expect("list")
+                .clone();
+            let flees = frame.units.iter().any(|u| u.routed && !u.removed);
+            let walks = w.active().playback.moves_in_flight() > 1;
+            let enemy = labels.iter().any(|l| l["kind"] == "enemy");
+            let kinds = [i % 40 == 0, labels.len() > 4, flees, walks, enemy];
+            let Some(kind) = (0..5).find(|&k| kinds[k] && quota[k] > 0 && i >= next) else {
+                continue;
+            };
+            quota[kind] -= 1;
+            next = i + 5;
+            let alive = frame.units.iter().filter(|u| !u.dead && !u.removed);
+            let alive: Vec<_> = alive.collect();
+            let over = alive[moments.len() * 5 % alive.len()];
+            let over = alive.iter().find(|u| u.routed).unwrap_or(&over);
+            let dist = [16.0, 34.0, 60.0][moments.len() % 3];
+            w.camera_over(over.col, over.row, dist);
+            let moment = whole_numbers(layer_moment(&mut w, moments.len()));
+            for (cursor, id) in moment["cursors"]
+                .as_array()
+                .expect("cursors")
+                .iter()
+                .zip(moment["found"].as_array().expect("found"))
+            {
+                let Some(id) = id.as_str() else { continue };
+                found += 1;
+                let units = moment["units"].as_array().expect("units");
+                let unit = units.iter().find(|u| u["id"] == id).expect("unit");
+                let at = unit["at"][0].as_f64().expect("x");
+                walking += usize::from(at.fract() != 0.0);
+                routed += usize::from(unit["routed"] == true);
+                assert_eq!(unit["gone"], false, "{name} @{i}: {cursor}");
+            }
+            if write.is_none() {
+                let web = &fixture["storms"][n]["moments"][moments.len()];
+                assert_eq!(
+                    moment["cursors"], web["cursors"],
+                    "{name} @{i}: another storm"
+                );
+                assert_eq!(moment["found"], web["web"]["found"], "{name} @{i}");
+                assert_eq!(moment["card"]["port"], web["card"]["port"], "{name} @{i}");
+            }
+            moments.push(moment);
+        }
+        assert!(moments.len() > 5, "{name}: {}", moments.len());
+        assert_eq!(w.errors, Vec::<String>::new());
+        if write.is_none() {
+            for (got, web) in sweep
+                .iter_mut()
+                .zip(fixture["storms"][n]["sweep"].as_array().expect("sweep"))
+            {
+                got["web"] = web["web"].clone();
+                assert_eq!(got, web, "{name}");
+            }
+        }
+        storms.push(
+            json!({ "name": name, "setup": start.setup, "sweep": sweep, "moments": moments }),
+        );
+    }
+    if let Some(file) = write {
+        std::fs::write(file, json!({ "storms": storms }).to_string()).expect("write");
+    }
+    assert!(
+        found > 60 && walking > 5 && routed > 0,
+        "{found} {walking} {routed}"
+    );
+}
+
+/// Every blow and every hit of the wall in whole storms, at several speeds:
+/// one number with the loss, the colour and the place of the web, in the frame of
+/// the blow, for 2 s of the wall clock; none after the fight.
+#[test]
+fn every_blow_has_its_number_for_two_seconds() {
+    use BattleActionKindDto as A;
+    for (name, game, speed) in [
+        ("ram", ram_and_towers(), 0),
+        ("ram", ram_and_towers(), 3),
+        ("catapult", catapult(), 1),
+    ] {
+        let mut w = Window::new(game);
+        w.ui(START);
+        w.frame(16.7);
+        for _ in 0..speed {
+            w.battle_key("v");
+        }
+        w.frame(16.7);
+        assert_eq!(w.active().clock.speed_idx(), speed);
+        let setup = w.answers()[0].setup.clone().expect("setup");
+        let side = |id: civ_view_model::UnitId| {
+            setup.units.iter().find(|u| u.id == id).expect("unit").side
+        };
+        let mut read = w.answers().len();
+        let mut before = w.last_frame();
+        // The labels that must be there: id, death.
+        let mut alive: Vec<(Value, f64)> = Vec::new();
+        let (mut blows, mut walls, mut fallen, mut most) = (0, 0, 0, 0);
+        for i in 0.. {
+            if matches!(i % 50, 20 | 45) {
+                w.battle_key("p");
+            }
+            w.frame(50.0);
+            let frame = w.last_frame();
+            if frame.finished {
+                break;
+            }
+            let now = w.active().clock.v_last_wall();
+            alive.retain(|(_, death)| *death > now);
+            let board = w.board();
+            let list = board["labels"]["list"].as_array().expect("list").clone();
+            let (old, new) = list.split_at(alive.len());
+            let ids: Vec<_> = old.iter().map(|l| l["id"].clone()).collect();
+            let want: Vec<_> = alive.iter().map(|(id, _)| id.clone()).collect();
+            assert_eq!(ids, want, "{name} @{i}: a label too long or too short");
+            assert_eq!(board["camera"].is_null(), list.is_empty(), "{name} @{i}");
+
+            let answers = w.answers_from(read);
+            read += answers.len();
+            let actions = answers.iter().flat_map(|a| &a.actions).map(|a| &a.action);
+            let mut want = Vec::new();
+            for action in actions {
+                match action {
+                    A::Damage { target, dmg } => {
+                        blows += 1;
+                        let kind = if side(*target) == setup.player_side {
+                            "own"
+                        } else {
+                            "enemy"
+                        };
+                        let at = |f: &BattleFrameDto| {
+                            let u = f.units.iter().find(|u| u.id == *target).expect("unit");
+                            (f64::from(u.col), f64::from(u.row))
+                        };
+                        want.push((kind, Some(*dmg), vec![at(&before), at(&frame)]));
+                    }
+                    A::WallDamage { row, dmg, .. } => {
+                        walls += 1;
+                        want.push(("wall", Some(*dmg), vec![(40.0, f64::from(*row))]));
+                    }
+                    A::WallBreach { row } => {
+                        fallen += 1;
+                        want.push(("wallFallen", None, vec![(40.0, f64::from(*row))]));
+                    }
+                    _ => {}
+                }
+            }
+            assert_eq!(new.len(), want.len(), "{name} @{i}: {new:?}");
+            for label in new {
+                let loss = label["loss"]
+                    .as_str()
+                    .map(|l| -l.parse::<f64>().expect("a number"));
+                let at: Vec<f64> = serde_json::from_value(label["at"].clone()).expect("place");
+                let found = want.iter().position(|(kind, dmg, cells)| {
+                    label["kind"] == *kind && loss == *dmg && cells.contains(&(at[0], at[2]))
+                });
+                let found = found.unwrap_or_else(|| panic!("{name} @{i}: {label} {want:?}"));
+                want.remove(found);
+                let wall = label["kind"].as_str().expect("kind").starts_with("wall");
+                let grid = &w.active().scene.field.grid;
+                #[allow(clippy::cast_possible_truncation)]
+                let top = civ_renderer::battle::field::tile_top_y(grid, at[0] as i32, at[2] as i32);
+                // `:7827`; `HPBAR_Y + 0.20` over the tile.
+                let y = if wall { 3.2 } else { top + 0.72 + 0.20 };
+                assert!((at[1] - y).abs() < 1e-12, "{name} @{i}: {label}");
+                let start = label["start"].as_f64().expect("start");
+                assert_eq!(start, now, "{name} @{i}: age 0 in the frame of the blow");
+                alive.push((label["id"].clone(), start + 2000.0));
+            }
+            most = most.max(alive.len());
+            before = frame;
+        }
+        assert!(
+            blows > 10 && most > 1,
+            "{name}: {blows} blows, {most} at once"
+        );
+        assert_eq!(name == "catapult", walls > 0, "{name}: {walls}");
+        assert!(name != "catapult" || fallen > 0, "{name}");
+        assert_eq!(w.boards.last(), Some(&None), "{name}: over the end screen");
+        assert_eq!(w.errors, Vec::<String>::new());
+    }
+}
+
+/// The board of a paused battle: nothing is sent while nothing changes, one
+/// message in a frame when the camera moves under the numbers, no camera without
+/// them.
+#[test]
+fn the_page_hears_of_the_layer_only_when_it_changes() {
+    let mut w = Window::new(ram_and_towers());
+    w.ui(START);
+    while w
+        .boards
+        .last()
+        .is_none_or(|b| b.as_ref().is_none_or(|b| b.labels.list.len() < 2))
+    {
+        w.frame(100.0);
+    }
+    w.camera_over(33, 77, 30.0);
+    // The zoom comes to rest.
+    while w.frame(0.0) != FramePlan::Present {}
+    w.battle_key("p");
+    let told = w.boards.len();
+    w.frame(16.0);
+    assert_eq!(w.boards.len(), told + 1, "the pause");
+    assert_eq!(w.board()["tempo"]["paused"], true, "in the same frame");
+    let labels = w.board()["labels"].clone();
+    w.frame(16.0);
+    assert_eq!(
+        w.boards.len(),
+        told + 1,
+        "the page moves the numbers itself"
+    );
+    let camera = w.board()["camera"].clone();
+    w.input(json!({ "kind": "keyDown", "key": "a" }));
+    for i in 2..7 {
+        w.frame(16.0);
+        assert_eq!(w.boards.len(), told + i, "one message in a frame");
+        assert_eq!(w.board()["labels"], labels, "the labels as they were");
+    }
+    assert_ne!(w.board()["camera"], camera);
+    w.input(json!({ "kind": "keyUp", "key": "a" }));
+    for _ in 0..130 {
+        w.frame(16.0);
+    }
+    assert_eq!(
+        w.board()["labels"]["list"],
+        json!([]),
+        "they fade in a pause too"
+    );
+    assert_eq!(w.board()["camera"], Value::Null);
+    let quiet = w.boards.len();
+    for _ in 0..20 {
+        w.frame(16.0);
+    }
+    assert_eq!(w.boards.len(), quiet);
+    w.battle_key("p");
+    w.frame(16.0);
+    assert_eq!(w.board()["tempo"]["paused"], false);
+}
+
+impl Window {
+    /// The canvas point of the model of the unit `i`.
+    fn point_of(&mut self, i: usize) -> (f64, f64) {
+        let canvas = canvas_of(&self.rig.client_rect());
+        let scene = &self.active().scene;
+        let unit = scene.atk.iter().chain(&scene.def).nth(i).expect("unit");
+        let at = scene.field.field.scene.nodes[unit.group].position;
+        let mut view = civ_renderer::battle::view::BattleView::new(scene.field.camera, (0.0, 0.0));
+        view.update_matrix_world();
+        let at = civ_renderer::pick::three::Vec3 {
+            x: at.x,
+            y: at.y + 0.2,
+            z: at.z,
+        };
+        view.world_to_screen(at, &canvas).expect("canvas")
+    }
+
+    /// Name on the open card and its corner.
+    fn card(&self) -> Option<(String, Value)> {
+        let board = self.board();
+        let name = board["card"]["name"].as_str()?.to_owned();
+        Some((name, board["cursor"].clone()))
+    }
+}
+
+/// The card of the web from the first move to the end of the battle
+/// (`_onCanvasHoverMove`, `:12130-12165`).
+#[test]
+fn the_card_opens_follows_and_closes_like_in_the_web() {
+    let start = || {
+        let mut w = Window::new(ram_and_towers());
+        w.ui(START);
+        w.frame(16.0);
+        w.battle_key("p");
+        w.camera_over(12, 77, 30.0);
+        w
+    };
+    let mut w = start();
+    let (one, two) = (w.point_of(1), w.point_of(3));
+    let names: Vec<_> = {
+        let units = w.answers()[0].setup.clone().expect("setup").units;
+        units.iter().map(|u| u.model_name.clone()).collect()
+    };
+    assert_ne!(names[1], names[3]);
+    let near = (one.0 + 1.0, one.1);
+    let frames = |w: &mut Window, ms: f64| {
+        for _ in 0..(ms / 10.0) as usize {
+            w.frame(10.0);
+        }
+    };
+    // The timer runs from the first move, on through the next ones.
+    w.move_to(one);
+    w.frame(10.0);
+    frames(&mut w, HOVER_TOOLTIP_MS - 100.0);
+    w.move_to(near);
+    frames(&mut w, 90.0);
+    assert_eq!(w.card(), None, "too early");
+    frames(&mut w, 10.0);
+    let at = |(x, y): (f64, f64)| json!([x, y]);
+    assert_eq!(
+        w.card(),
+        Some((names[1].clone(), at(one))),
+        "where the cursor came to it"
+    );
+    w.move_to(near);
+    w.frame(10.0);
+    assert_eq!(w.card(), Some((names[1].clone(), at(near))), "it follows");
+    // Another unit: closed at once, open after its own 300 ms.
+    w.move_to(two);
+    w.frame(10.0);
+    assert_eq!(w.card(), None);
+    frames(&mut w, 300.0);
+    assert_eq!(w.card().expect("card").0, names[3]);
+    // The empty field, the edge of the window or a panel, a drag.
+    for away in [
+        json!({ "kind": "mouseMove", "x": 3.0, "y": 3.0 }),
+        json!({ "kind": "cursorLeft" }),
+    ] {
+        w.move_to(two);
+        frames(&mut w, 320.0);
+        assert!(w.card().is_some(), "{away}");
+        w.input(away.clone());
+        w.frame(10.0);
+        assert_eq!(w.card(), None, "{away}");
+        frames(&mut w, 400.0);
+        assert_eq!(w.card(), None, "{away}: the timer goes on");
+    }
+    w.move_to(two);
+    frames(&mut w, 320.0);
+    let press = |kind: &str| json!({ "kind": kind, "button": 2, "x": two.0, "y": two.1 });
+    w.input(press("mouseDown"));
+    w.frame(10.0);
+    assert!(w.card().is_some(), "a press alone does not close it");
+    let camera = w.active().scene.field.camera.target;
+    w.move_to((two.0 + 4.0, two.1));
+    w.frame(10.0);
+    assert_eq!(w.card(), None, "a drag");
+    assert_ne!(
+        w.active().scene.field.camera.target,
+        camera,
+        "the field moves under it"
+    );
+    w.move_to(two);
+    w.input(press("mouseRelease"));
+    frames(&mut w, 400.0);
+    assert_eq!(w.card(), None, "a drag opens none");
+
+    // The unit walks away or the camera does: the card stays till the next move.
+    let mut w = start();
+    let at = w.point_of(1);
+    w.move_to(at);
+    frames(&mut w, 320.0);
+    let card = w.card();
+    assert!(card.is_some());
+    w.battle_key("p");
+    frames(&mut w, 2000.0);
+    assert_eq!(w.card(), card);
+    w.move_to(at);
+    w.frame(10.0);
+    assert_ne!(w.card(), card, "the unit is not there any more");
+
+    // The end of the fight and another game.
+    for new_game in [false, true] {
+        let mut w = start();
+        let at = w.point_of(1);
+        w.move_to(at);
+        frames(&mut w, 320.0);
+        assert!(w.card().is_some());
+        if new_game {
+            let generation = new_session(&w.engine);
+            w.cmd(LoopCmd::SessionChanged { generation });
+        } else {
+            w.ui(EngineCommand::SkipSiegeBattle);
+        }
+        w.frame(10.0);
+        assert_eq!(w.boards.last(), Some(&None));
+        assert_eq!(w.errors, Vec::<String>::new());
+    }
+}
+
+/// The window changes its size and DPI in a battle: the card is still that of
+/// the unit under the cursor.
+#[test]
+fn the_card_names_the_unit_under_the_cursor_after_a_resize() {
+    let mut w = Window::new(ram_and_towers());
+    w.ui(START);
+    w.frame(16.0);
+    w.battle_key("p");
+    w.camera_over(12, 77, 30.0);
+    let units = w.answers()[0].setup.clone().expect("setup").units;
+    let sizes = [(480, 300, 1.0), (1280, 400, 1.0), (600, 720, 1.0)];
+    let sizes = sizes.into_iter().chain([(600, 720, 2.0), (480, 300, 1.0)]);
+    let mut before = None;
+    for (width, height, scale) in sizes {
+        w.cmd(LoopCmd::Resize { width, height });
+        w.cmd(LoopCmd::Input(WindowInput::ScaleFactor { scale }));
+        w.frame(10.0);
+        let canvas = canvas_of(&w.rig.client_rect());
+        for i in [1, 3] {
+            let size = format!("unit {i}, {width} x {height} at {scale}");
+            let at = w.point_of(i);
+            let frame = w.last_frame();
+            // The old size would find something else there.
+            if let Some(old) = &before {
+                assert_ne!(unit_at(w.active(), &frame, old, at), Some(i), "{size}");
+            }
+            // The window tells the cursor in physical pixels.
+            w.move_to((at.0 * scale, at.1 * scale));
+            for _ in 0..32 {
+                w.frame(10.0);
+            }
+            let name = units[i].model_name.clone();
+            assert_eq!(w.card(), Some((name, json!([at.0, at.1]))), "{size}");
+            w.move_to((3.0, 3.0));
+            w.frame(10.0);
+            assert_eq!(w.card(), None, "{size}");
+        }
+        before = Some(canvas);
+    }
+    assert_eq!(w.errors, Vec::<String>::new());
+}
+
+/// Real storms: in each frame the page has the turn of the last `Turn` of the
+/// engine (`roundNo`), which places the badge of the pause in the top bar.
+#[test]
+fn the_page_has_the_turn_of_the_engine() {
+    for (name, game) in panel_storms() {
+        let mut w = Window::new(game);
+        w.ui(START);
+        let (mut turn, mut read, mut shown) = (0, 0, BTreeSet::new());
+        loop {
+            w.frame(100.0);
+            let answers = w.answers_from(read);
+            read += answers.len();
+            for action in answers.iter().flat_map(|a| &a.actions) {
+                if let BattleActionKindDto::Turn { round_no } = action.action {
+                    turn = round_no;
+                }
+            }
+            if w.last_frame().finished {
+                break;
+            }
+            assert_eq!(w.board()["turn"], json!(turn), "{name} @{}", w.now);
+            shown.insert(turn);
+        }
+        assert!(shown.len() > 2, "{name}: {shown:?}");
+        assert_eq!(w.errors, Vec::<String>::new());
+    }
+}
+
+/// Cost of the layer in one window frame (`--ignored --nocapture`).
+#[test]
+#[ignore = "measurement"]
+fn perf_battle_layer() {
+    let print = |name: &str, mut v: Vec<f64>| {
+        v.sort_by(f64::total_cmp);
+        let n = v.len();
+        println!(
+            "{name}: median {:.1} us, p99 {:.1} us (n={n})",
+            v[n / 2],
+            v[n * 99 / 100]
+        );
+    };
+    for presses in [0, 5, 9] {
+        let mut w = Window::new(ram_and_towers());
+        w.ui(START);
+        w.frame(16.7);
+        for _ in 0..presses {
+            w.battle_key("v");
+        }
+        let (mut picks, mut looks, mut frames) = (Vec::new(), Vec::new(), 0);
+        let (mut most, mut with, mut events, mut bytes) = (0, 0, 0, 0);
+        let mut layer = super::battle_layer::Layer::default();
+        while !w.last_frame().finished {
+            let told = w.boards.len();
+            w.frame(16.7);
+            frames += 1;
+            let Some(Some(board)) = w.boards.last().cloned() else {
+                continue;
+            };
+            let n = board.labels.list.len();
+            most = most.max(n);
+            with += usize::from(n > 0);
+            if w.boards.len() > told {
+                let before = told.checked_sub(1).and_then(|i| w.boards[i].clone());
+                if before.is_none_or(|b| b.labels != board.labels) {
+                    events += 1;
+                    bytes += json!(board.labels).to_string().len()
+                        + json!(board.camera).to_string().len();
+                }
+            }
+            let (frame, canvas) = (w.last_frame(), canvas_of(&w.rig.client_rect()));
+            let active = w.active();
+            let t = std::time::Instant::now();
+            layer.look(active, &canvas);
+            std::hint::black_box(layer.camera(active));
+            looks.push(t.elapsed().as_secs_f64() * 1e6);
+            if frames % 20 == 0 {
+                let t = std::time::Instant::now();
+                std::hint::black_box(unit_at(active, &frame, &canvas, (240.0, 150.0)));
+                picks.push(t.elapsed().as_secs_f64() * 1e6);
+            }
+        }
+        println!("{presses} x V: {frames} frames, {with} with labels, {most} at once; label messages {events}, {bytes} B");
+        print("labels and camera", looks);
+        print("unit under the cursor", picks);
     }
 }
