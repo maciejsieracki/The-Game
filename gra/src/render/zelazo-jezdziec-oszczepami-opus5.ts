@@ -30,7 +30,8 @@
  *   - geometrie wspólne = SINGLETONY MODUŁU (lazy), `perTokenGeos` puste,
  *   - `group.userData['mats']` / `['perTokenGeos']` jak w całej serii,
  *   - HEX_R = 1.0 z `hexutil.ts`,
- *   - USTAWIENIE 3/4: cała bryła na wewnętrznym pivocie obróconym o SJ_YAW.
+ *   - USTAWIENIE 3/4: cała bryła na wewnętrznym pivocie obróconym o SJ_YAW
+ *     (w widoku bitwy zerowany: units.ts `buildUnitModel(..., 'bitwa')`).
  *
  * KOLOR GRACZA (trzy sloty):
  *   (1) CZAPRAK/derka pod siodłem + płachty na boki konia — główny nośnik,
@@ -1121,6 +1122,7 @@ export function buildZelazoJezdziecOszczepami(ownerColor_: number): THREE.Group 
   const { mats, mat } = makeMats();
   const root = new THREE.Group();
   root.rotation.y = SJ_YAW;
+  root.name = 'pivot34';   // widok bitwy zeruje ten obrót (units.ts buildUnitModel)
   group.add(root);
 
   const m = sjMakeMaterials(mat, ownerColor_);

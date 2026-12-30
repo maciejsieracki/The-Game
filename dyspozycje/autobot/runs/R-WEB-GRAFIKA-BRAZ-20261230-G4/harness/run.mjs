@@ -1,4 +1,4 @@
-// Uzycie: node run.mjs <katalog z bundle.js/index.html> <katalog wynikow> [sheets,po,lineup,colors,stats,orient,battle]
+// Uzycie: node run.mjs <katalog z bundle.js/index.html> <katalog wynikow> [sheets,po,lineup,colors,stats,orient,battle,konne]
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -42,7 +42,7 @@ if (what.includes('orient')) {
   console.table(odwrocone);
   const konne = rows.filter((r) => r.cat === 'rydwan' || r.cat === 'konnica' || /mount/i.test(String(r.typ)) || r.yawPrzed !== 0).map((r) => r.name);
   console.log('konne/rydwany:', konne.length, konne.join(', '));
-  save('konne-orientacja-bitwa.png', await ev((n) => window.H.mountedSheet(n), konne));
+  save('konne-orientacja-harness.png', await ev((n) => window.H.mountedSheet(n), konne));
 }
 if (what.includes('battle')) {
   const army = ['Rydwan mykeński', 'Rydwan egipski', 'Rydwan sumeryjski', 'Rydwan Shang', 'Konnica', 'Rydwan konny'];
@@ -58,6 +58,23 @@ if (what.includes('battle')) {
     }
   }
   writeFileSync(join(out, 'bitwa-pozycje.json'), JSON.stringify(info, null, 1));
+}
+if (what.includes('konne')) {
+  // Obrona r1: cztery jednostki z pivotem 3/4 (+ rydwan i Jezdziec chinski jako wzorzec), widok z gry i pionowo z gory.
+  const army = ['Konnica', 'Konnica lancowa asyryjska', 'Konnica łucznicza asyryjska', 'Jeździec z oszczepami', 'Rydwan mykeński', 'Jeździec chiński'];
+  const info = {};
+  for (const ver of ['przed', 'po']) for (const top of [false, true]) {
+    await ev(([v, a]) => window.H.battle(v, a, a), [ver, army]);
+    await page.waitForTimeout(2500);
+    for (const which of ['atk', 'def']) {
+      const name = `bitwa-konne-${ver}-${which}${top ? '-z-gory' : ''}`;
+      info[name] = await ev(([w, t]) => window.H.frame(w, 9, t), [which, top]);
+      await page.waitForTimeout(1500);
+      await page.screenshot({ path: join(out, name + '.png') });
+      console.log('konne', name);
+    }
+  }
+  writeFileSync(join(out, 'bitwa-konne-pozycje.json'), JSON.stringify(info, null, 1));
 }
 writeFileSync(join(out, 'bledy-strony.txt'), errors.join('\n'));
 await browser.close();

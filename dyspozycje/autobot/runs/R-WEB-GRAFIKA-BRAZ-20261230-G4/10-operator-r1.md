@@ -29,7 +29,8 @@ Uwaga o zakresie: polecenie zadania mówi „NIE zmieniasz gra/”, a dispatch w
 - **Przyczyna:** starsze buildery projektowały model przodem do −Z i obracały o 180° korzeń grupy (`rotation.y = Math.PI`). `battleScene.ts` nadpisuje `group.rotation.y` kursem (`dirYaw`), więc obrót ginął.
 - **Poprawka:** `buildUnitModel` przenosi obrót korzenia na dzieci (`wypalYawKorzenia` w `units.ts`). `battleScene.ts` bez zmian.
 - **Zakres (75 jednostek z `units.json`, `pomiary/orientacja.json`):** obrót korzenia miało 6 jednostek PRZED, 0 PO. Były to: Rydwan egipski, sumeryjski, mykeński, Shang, celtycki oraz Jeździec chiński.
-- **Sprawdzone jako poprawne już przed zmianą:** Rydwan (woły), Rydwan konny, Rydwan Kapadokijski, Konnica, Konnica lancowa i łucznicza asyryjska, Jeździec z oszczepami (`zrzuty/konne-orientacja-bitwa.png`, strzałka = kierunek na wroga).
+- **Sprawdzone jako poprawne już przed zmianą:** Rydwan (woły), Rydwan konny, Rydwan Kapadokijski.
+- **SPROSTOWANIE (Obrona r1):** wcześniejsza wersja tego raportu zaliczała tu też Konnicę, Konnicę lancową i łuczniczą asyryjską oraz Jeźdźca z oszczepami. To było błędne: w `BattleScene` stały około 58° od kierunku na wroga (wewnętrzny pivot 3/4). Arkusz `konne-orientacja-bitwa.png` nie pochodził z widoku bitwy i został usunięty. Poprawka i dowód z `BattleScene`: `12-obrona-r1.md`, `zrzuty/bitwa-konne-*.png`.
 - **Zrzuty z prawdziwego `BattleScene` (faza rozstawiania), obie strony:** `zrzuty/bitwa-przed-atk.png`, `bitwa-przed-def.png`, `bitwa-po-atk.png`, `bitwa-po-def.png`, `bitwa-*-obie.png`. PRZED rydwany po obu stronach stoją zaprzęgiem od wroga, PO — ku wrogowi. Na kadrach z bliska ukryte są plakietki numerów grup.
 
 ## TESTY

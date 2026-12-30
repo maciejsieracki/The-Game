@@ -31,6 +31,8 @@
  * koń; koń „na wprost" pod kątem 52° to nieczytelna plama (sam łeb i pierś).
  * Obrót jest na PIVOCIE WEWNĘTRZNYM, więc ewentualne rotowanie żetonu przez
  * renderer (units.ts robi to np. w case 'konnica'/'rydwan') go nie kasuje.
+ * WYJĄTEK — WIDOK BITWY: tam koń ma iść na wroga, więc pivot (`pivot34`)
+ * jest zerowany (units.ts `buildUnitModel(..., 'bitwa')`).
  *
  * KOLOR GRACZA (sloty tintu): (1) CZAPRAK — derka pod jeźdźcem wraz z obiema
  * opadającymi płachtami na boki konia (duża, świetnie widoczna z góry przy
@@ -537,6 +539,7 @@ export function buildKonnicaBrazOpus5(ownerColor_: number): THREE.Group {
   // ustawianie group.rotation.y (renderer) nie skasowało ustawienia modelu.
   const root = new THREE.Group();
   root.rotation.y = KN_YAW;
+  root.name = 'pivot34';   // widok bitwy zeruje ten obrót (units.ts buildUnitModel)
   group.add(root);
 
   const mCoat     = mat(KN_COAT,       0.04, 0.86);

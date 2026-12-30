@@ -201,7 +201,7 @@ function orientation(): unknown[] {
   });
 }
 
-/** Modele konne tak, jak je ustawia bitwa: rotation.y NADPISANE na 0 (= twarzą ku +Z). */
+/** Modele konne w harnessie (rzut z boku, rotation.y korzenia = 0, ustawienie mapowe). NIE jest to widok bitwy. */
 function mountedSheet(names: string[]): string {
   const cw = 300, ch = 250, per = 5;
   const c = document.createElement('canvas');
@@ -243,13 +243,14 @@ function battle(ver: Ver, atk: string[], def: string[]): void {
 }
 
 /** Kadr na jedna strone (albo obie) z bliska; zwraca pozycje i obroty zetonow. */
-function frame(which: 'atk' | 'def' | 'obie', dist: number): unknown[] {
+function frame(which: 'atk' | 'def' | 'obie', dist: number, zGory = false): unknown[] {
   const groups = (scene.scene.children as THREE.Object3D[]).filter((o) => o.type === 'Group' && o.userData['mats']);
   const xs = groups.map((g) => g.position.x);
   const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
   const sel = groups.filter((g) => which === 'obie' || (which === 'atk' ? g.position.x < mid : g.position.x > mid));
   const c = sel.reduce((a, g) => a.add(g.position), new THREE.Vector3()).divideScalar(Math.max(1, sel.length));
   scene.camTarget.copy(c);
+  if (zGory) scene.camDir.set(0, 1, 0.001).normalize(); // pionowo z gory: kurs widac bez skrotu perspektywy
   scene.camDistMin = 0.5;
   scene.camDist = dist; scene.camDistTarget = dist;
   scene._applyCamera();

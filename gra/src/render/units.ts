@@ -1097,9 +1097,25 @@ const SUPER_Z_MODELEM_NAZWANYM =
  *                   units of different cultures (and the 7 super-units) look
  *                   clearly DISTINCT.  When omitted, output is identical to the
  *                   pre-existing 2-arg behaviour (no regression for main.ts).
+ * @param widok      'bitwa' zdejmuje ustawienie 3/4 konnych (patrz
+ *                   `ustawNaWprost`); domyślnie 'mapa' (mapa i miniatury).
  */
-export function buildUnitModel(category: string, ownerColor_: number, unitName?: string): THREE.Group {
-  return wypalYawKorzenia(buildUnitModelSurowy(category, ownerColor_, unitName));
+export function buildUnitModel(
+  category: string, ownerColor_: number, unitName?: string, widok: 'mapa' | 'bitwa' = 'mapa',
+): THREE.Group {
+  const g = wypalYawKorzenia(buildUnitModelSurowy(category, ownerColor_, unitName));
+  return widok === 'bitwa' ? ustawNaWprost(g) : g;
+}
+
+/**
+ * Konnica, obie konnice asyryjskie i Jeździec z oszczepami stoją na
+ * wewnętrznym pivocie `pivot34` (obrót 1,02 rad), żeby na mapie koń był
+ * widoczny skosem. W bitwie kurs korzenia (`dirYaw`) dodawał się do tego
+ * obrotu i jednostka stała ok. 58° od wroga — tu pivot jest zerowany.
+ */
+function ustawNaWprost(g: THREE.Group): THREE.Group {
+  for (const c of g.children) if (c.name === 'pivot34') c.rotation.y = 0;
+  return g;
 }
 
 /**
