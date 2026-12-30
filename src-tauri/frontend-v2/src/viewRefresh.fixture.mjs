@@ -25,10 +25,22 @@ const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
  * `answer(command, args, next)` = własna odpowiedź Rust; `next()` daje odpowiedź domyślną tego fixture.
  * Zwraca pomocniki; `cleanup()` usuwa katalog bundla.
  */
+// Windows of the earlier boots of this test process. Their modules stay loaded (the ESM cache keeps every bundle), so their
+// DOM stays reachable. The start screen and the wizard carry a hero image as a data URL (about 2.7 MB of base64); parse5 builds
+// an attribute value one code point at a time, so each such image held in a kept window costs about 80 MB of heap. The
+// earlier windows are not used again after the next boot (`window`/`document` are replaced), so only their image sources go.
+const earlierWindows = [];
+function releaseEarlierImages() {
+  for (const earlier of earlierWindows.splice(0)) {
+    for (const img of earlier.document.querySelectorAll('img')) img.removeAttribute('src');
+  }
+}
+
 export async function bootMain({
   failRender = false, failCreate = false, showFails = null, hideFails = false, importFails = false, deferCreate = false,
   deferCreateFails = false, realWizard = false, answer = null,
 } = {}) {
+  releaseEarlierImages();
   const out = mkdtempSync(join(tmpdir(), 'main-refresh-'));
   // Stan atrapy kreatora jest globalny dla procesu testowego: każde uruchomienie zaczyna od czystego stanu.
   globalThis.__showCalls = 0;
@@ -68,6 +80,7 @@ export async function bootMain({
 
   const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { url: 'http://localhost/' });
   const W = dom.window;
+  earlierWindows.push(W);
   for (const key of ['window', 'document', 'navigator', 'localStorage', 'Event', 'CustomEvent', 'MouseEvent', 'HTMLElement', 'MutationObserver', 'Element', 'HTMLButtonElement', 'HTMLDivElement', 'KeyboardEvent', 'Node']) {
     Object.defineProperty(globalThis, key, { value: key === 'window' ? W : W[key], configurable: true, writable: true });
   }
