@@ -28,7 +28,9 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use civ_renderer::models::misc::add_roblox_sky_decor;
-use civ_renderer::rivers::DEFAULT_RIVER_RENDER_STAGE;
+use civ_renderer::pick::hex::HEX_R;
+use civ_renderer::rivers::land::LandRiverOpts;
+use civ_renderer::rivers::{scene_land_river_opts, DEFAULT_RIVER_RENDER_STAGE};
 use civ_renderer::session_map::{default_hex_state, rivers::river_ribbons_of_view};
 use civ_renderer::terrain::{build_terrain, MapDetailQuality};
 use civ_renderer::view::terrain_data;
@@ -77,7 +79,9 @@ const CASES: [Case; 6] = [
 ];
 
 fn case_map(c: &Case) -> fixture::FullMap {
-    let mut full = large_maps::large_map(c.width, c.height);
+    // Medium side rivers are drawn at the default river stage (2): more than
+    // 32 share a land batch, which the fast path widens to 128.
+    let mut full = large_maps::large_map(c.width, c.height, [vm::RiverKind::Medium; 2]);
     match c.delta {
         1 => {
             let q = i32::try_from(c.width).unwrap();
@@ -248,6 +252,30 @@ fn every_threshold_neighbour_matches_the_web_bit_for_bit() {
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
+/// Land-ribbon options of `buildScene` against the literals of
+/// `scene.ts:2905-2912`. The vectors above cannot see the decimation distance:
+/// consecutive ribbon points of a hex path are at least `0.26 R` apart, so no
+/// distance used by the web drops a point (`fixtures/large_maps/README.md`).
+#[test]
+fn land_river_options_are_the_web_ones() {
+    let opts = |batch_size, tributary_decimate_dist| LandRiverOpts {
+        batch_size,
+        tributary_decimate_dist,
+    };
+    // riverRenderFast && sceneBuildFast (>= 32000 hexes).
+    assert_eq!(
+        scene_land_river_opts(HEX_R, true, true),
+        opts(128, Some(HEX_R * 0.10))
+    );
+    // riverRenderFast alone (dense landmass below 32000 hexes).
+    assert_eq!(
+        scene_land_river_opts(HEX_R, true, false),
+        opts(128, Some(HEX_R * 0.065))
+    );
+    // No opts: `RIVER_BATCH_PATHS`, no decimation.
+    assert_eq!(scene_land_river_opts(HEX_R, false, false), opts(32, None));
+}
+
 /// Counts per coast layer, cloud puffs and river meshes of one web case.
 fn summary(v: &Value) -> (Vec<(String, u64, f64)>, u64, usize, u64) {
     let coast = v["coast"]
@@ -300,6 +328,13 @@ fn each_threshold_changes_what_the_web_draws() {
     let (slow, fast) = (side("high_31999"), side("high_32000"));
     println!("high_31999: {slow:?}\nhigh_32000: {fast:?}");
     assert!(fast.2 < slow.2, "fast path batches the river meshes");
+    // The land ribbons (render order 55): the two main rivers, then the side
+    // rivers in two batches of 32 or one of 128.
+    let land = |name: &str| {
+        let rivers = web["cases"][name]["rivers"].as_array().expect("rivers");
+        rivers.iter().filter(|r| r["renderOrder"] == 55).count()
+    };
+    assert_eq!((land("high_31999"), land("high_32000")), (4, 3), "batches");
     assert_eq!(fast.3, slow.3, "with the same triangles");
     assert_eq!(fast.0, slow.0, "coast unchanged above 8000 hexes");
 }

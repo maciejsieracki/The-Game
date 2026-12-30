@@ -3367,7 +3367,12 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     let mut full = if scene == "rivers" {
         fixture::river_map(map_w, map_h)
     } else if large.is_some() {
-        large_map_fixture::large_map(map_w, map_h)
+        large_map_fixture::large_map(
+            map_w,
+            map_h,
+            // Not drawn at river stage 2 (`fixtures/large_maps/mod.rs`).
+            [vm::RiverKind::Tributary, vm::RiverKind::Short],
+        )
     } else {
         scene_map(map_w, map_h)
     };

@@ -1998,13 +1998,21 @@ cloud puffs, river meshes and triangles of the Rust frame; `checkSimplify`
 (`entry.ts`) compares them with the web scene graph, because a thinner strip or
 a river batching changes no pixel that a threshold could see. The map is
 `tests/fixtures/large_maps/mod.rs`; the exact neighbours N / N+1 of every
-threshold are compared as data in `tests/large_map_simplify.rs`.
+threshold are compared as data in `tests/large_map_simplify.rs`. The side
+rivers of the scene maps are `tributary` / `short`, which the default river
+stage does not draw, so the scenes check the merged mouths of the fast path
+but not its land batch size; the data test does (`medium` side rivers).
 
 The two main rivers are listed nearer first: the web draws opaque meshes of one
 material front to back (three `painterSortStable`), the port in insertion order
 (`src/gpu/draw.rs`, `draw_order_by`), and `checkDrawOrder` compares that order
 for river meshes whose screen boxes overlap. The pixels do not depend on it.
 
-Negative tests are source mutations (a threshold moved by 1, `robloxLite` or
-the fast river path switched off); each makes `large_map_simplify` fail, and
-the scene at the moved side of the threshold fails too.
+Negative tests are source mutations. A threshold moved by 1, `robloxLite` or
+the fast river path switched off and the land batch of 128 set to 32 each make
+`large_map_simplify` fail. Scenes fail too for 3000 → 2999, 8000 → 7999 /
+8001, 32000 → 32001, `robloxLite` off and the fast path off. 3000 → 3001 and
+32000 → 31999 are caught by the data test only (the nearest scenes on that
+side have 3002 and 31992 hexes), as is the batch size. What no check
+sees (decimation, mouth dedup, `scene_build_fast`): see
+`tests/fixtures/large_maps/README.md`.

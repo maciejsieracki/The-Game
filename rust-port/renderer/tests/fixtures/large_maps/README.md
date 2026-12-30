@@ -17,6 +17,29 @@ river mesh in scene order with a digest of its positions and indices.
 thresholds are drawn and compared as screenshots by the `lite_*` and
 `river_fast_*` scenes of `tools/web_compare`.
 
+The data maps have `medium` side rivers, so more than 32 of them share a land
+batch and the batch size of the fast path (128 instead of 32) is checked. The
+scene maps have `tributary` / `short` ones, which river stage 2 does not draw.
+The port side takes its render paths from `fixture::render_paths`, which only
+imitates the web trail of `main` rivers (`medium` ones use
+`trimMediumRenderPathAtMain` and `mediumRiverRenderPath`, `scene.ts:1312-1318`);
+the six data maps match the web bit for bit with it, other maps may not.
+
+## What no check sees
+
+On the hex grid, consecutive points of a land ribbon are at least `0.26 R`
+apart and those of a mouth chain at least `0.06 R` (measured once over every
+path of 2 to 8 adjacent hexes, with and without water under it). So:
+
+- the decimation (`R * 0.10` / `R * 0.065`) drops no point. Only the value
+  returned by `scene_land_river_opts` is checked
+  (`land_river_options_are_the_web_ones`), not that it reaches the ribbons;
+- the mouth dedup (`R * 0.045` / `R * 0.032`, else `R * 0.02`;
+  `rivers/mod.rs`, `render_coastal_mouths`) drops no point either and is not
+  checked at all;
+- `scene_build_fast` of `session_map/rivers.rs` only picks between those
+  values, so passing `false` there changes no geometry and no test fails.
+
 ## Regeneration (outside the repository only)
 
 ```bash
@@ -30,4 +53,4 @@ node tests/fixtures/large_maps/gen.mjs $S/web $S/maps tests/fixtures/large_maps/
 
 `gen_entry.ts` calls `buildScene` unchanged and only reads the scene graph it
 returns. `sha256sum vectors.json` =
-`2854ab626d6e8610200bae4b722b19f0346b873d741e130d10e922095ff43e07`.
+`10cce39976f66033ad85898d121033bf86b966342ef56b7c47afaef6f1ad2a5b`.
