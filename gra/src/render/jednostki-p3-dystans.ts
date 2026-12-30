@@ -1,6 +1,9 @@
 /**
  * jednostki-p3-dystans.ts — proceduralne modele DYSTANSOWYCH per cywilizacja
  * PACZKA 3/8 (render-jednostki, seria MASTER)
+ *
+ * R-WEB-GRAFIKA-BRAZ-20261230-G6: modele lucznika akadyjskiego i asyryjskiego przeniesione (przebudowane w stylu
+ * Roblox) do braz-lucznicy-mez.ts; tutaj ich juz nie ma.
  * ---------------------------------------------------------------------------
  * Zamienniki 1:1 dla starych tokenow z render/units.ts:
  *   buildZuluJavelineer(ownerColor)  -> units.ts:1804 buildZuluJavelineer
@@ -78,7 +81,6 @@ function makeMats(): { mats: THREE.Material[]; mat: MatFactory } {
 const PD_SKIN       = 0xe0ac69;   // skora jasna (Egipt/Sumer/Akad/Asyria)
 const PD_SKIN_ZULU  = 0xb06030;   // skora Zulu (jak stary token)
 const PD_BRONZE     = 0xcf9234;
-const PD_BRONZE_LT  = 0xd0a050;
 const PD_STEEL      = 0xc2cad2;
 const PD_WOOD       = 0x7a5c3a;
 const PD_WOOD_BOW   = 0x8a6238;   // luczisko (jasniejsze niz stare — czytelne na tle stroju)
@@ -94,9 +96,6 @@ const PD_PAINT_WHT  = 0xeae3d2;   // biale platy nguni / piora
 const PD_HAIR_DK    = 0x1a0c06;   // wlosy / broda
 const PD_FUR_DK     = 0x3a2214;   // futro opaski isicoco
 const PD_LOIN_DK    = 0x3a2810;   // przepaska Zulu (jak stara)
-const PD_SCALE      = 0x9a8a5a;   // luska asyryjska (brazowo-plowa)
-const PD_SCALE_DK   = 0x6f6242;   // ciemniejsze rzedy lamelek
-const PD_BOOT_DK    = 0x4a3526;   // wysokie buty asyryjskie
 
 // ── wymiary sylwetki (rodzina NI_* z hastati-falangita.ts) ─────────────────
 const PD_HIP_Y     = 0.208 * HEX_R;
@@ -142,23 +141,15 @@ let gPDQuiver:   THREE.BoxGeometry | null = null;
 let gPDQArrow:   THREE.BoxGeometry | null = null;   // drzewce w kolczanie
 // naglowia
 let gPDConeHelm: THREE.CylinderGeometry | null = null;  // stozek Sumer/Akad
-let gPDTallCone: THREE.CylinderGeometry | null = null;  // wysoki stozek Asyria
-let gPDNasal:    THREE.BoxGeometry | null = null;
-let gPDCrest:    THREE.BoxGeometry | null = null;       // grzebien asyryjski
 let gPDBand:     THREE.BoxGeometry | null = null;       // opaska isicoco / pas nemes
 let gPDFeather:  THREE.BoxGeometry | null = null;
 let gPDNemes:    THREE.BoxGeometry | null = null;       // korona chusty
 let gPDLappet:   THREE.BoxGeometry | null = null;       // klapka nemes
 let gPDBackFlap: THREE.BoxGeometry | null = null;       // ogon chusty na kark
 let gPDBeard:    THREE.BoxGeometry | null = null;
-let gPDBeardLg:  THREE.BoxGeometry | null = null;
 // kultury
 let gPDCollar:   THREE.BoxGeometry | null = null;       // usech
 let gPDFleece:   THREE.BoxGeometry | null = null;       // poziom kaunakes
-let gPDFringe:   THREE.BoxGeometry | null = null;       // lamowka szaty Akadu
-let gPDRobe:     THREE.BoxGeometry | null = null;       // dluga szata Akadu
-let gPDScaleRow: THREE.BoxGeometry | null = null;       // rzad lamelek
-let gPDBootCuff: THREE.BoxGeometry | null = null;       // cholewka buta
 let gPDArmBand:  THREE.BoxGeometry | null = null;       // opaska naramienna
 let gPDTuft:     THREE.BoxGeometry | null = null;       // amashoba (kitki futra)
 let gPDLoin:     THREE.BoxGeometry | null = null;       // przepaska Zulu
@@ -190,22 +181,14 @@ function getGPDFletch():  THREE.BoxGeometry { return (gPDFletch  ||= new THREE.B
 function getGPDQuiver():  THREE.BoxGeometry { return (gPDQuiver  ||= new THREE.BoxGeometry(0.046 * HEX_R, 0.150 * HEX_R, 0.046 * HEX_R)); }
 function getGPDQArrow():  THREE.BoxGeometry { return (gPDQArrow  ||= new THREE.BoxGeometry(0.009 * HEX_R, 0.085 * HEX_R, 0.009 * HEX_R)); }
 function getGPDConeHelm():THREE.CylinderGeometry { return (gPDConeHelm ||= new THREE.CylinderGeometry(0.018 * HEX_R, 0.086 * HEX_R, 0.108 * HEX_R, 8, 1)); }
-function getGPDTallCone():THREE.CylinderGeometry { return (gPDTallCone ||= new THREE.CylinderGeometry(0.013 * HEX_R, 0.082 * HEX_R, 0.135 * HEX_R, 8, 1)); }
-function getGPDNasal():   THREE.BoxGeometry { return (gPDNasal   ||= new THREE.BoxGeometry(0.020 * HEX_R, 0.056 * HEX_R, 0.016 * HEX_R)); }
-function getGPDCrest():   THREE.BoxGeometry { return (gPDCrest   ||= new THREE.BoxGeometry(0.016 * HEX_R, 0.052 * HEX_R, 0.098 * HEX_R)); }
 function getGPDBand():    THREE.BoxGeometry { return (gPDBand    ||= new THREE.BoxGeometry(0.140 * HEX_R, 0.026 * HEX_R, 0.140 * HEX_R)); }
 function getGPDFeather(): THREE.BoxGeometry { return (gPDFeather ||= new THREE.BoxGeometry(0.022 * HEX_R, 0.096 * HEX_R, 0.010 * HEX_R)); }
 function getGPDNemes():   THREE.BoxGeometry { return (gPDNemes   ||= new THREE.BoxGeometry(0.152 * HEX_R, 0.046 * HEX_R, 0.152 * HEX_R)); }
 function getGPDLappet():  THREE.BoxGeometry { return (gPDLappet  ||= new THREE.BoxGeometry(0.034 * HEX_R, 0.092 * HEX_R, 0.024 * HEX_R)); }
 function getGPDBackFlap():THREE.BoxGeometry { return (gPDBackFlap||= new THREE.BoxGeometry(0.062 * HEX_R, 0.100 * HEX_R, 0.020 * HEX_R)); }
 function getGPDBeard():   THREE.BoxGeometry { return (gPDBeard   ||= new THREE.BoxGeometry(0.060 * HEX_R, 0.048 * HEX_R, 0.022 * HEX_R)); }
-function getGPDBeardLg(): THREE.BoxGeometry { return (gPDBeardLg ||= new THREE.BoxGeometry(0.064 * HEX_R, 0.085 * HEX_R, 0.024 * HEX_R)); }
 function getGPDCollar():  THREE.BoxGeometry { return (gPDCollar  ||= new THREE.BoxGeometry(0.190 * HEX_R, 0.030 * HEX_R, 0.108 * HEX_R)); }
 function getGPDFleece():  THREE.BoxGeometry { return (gPDFleece  ||= new THREE.BoxGeometry(0.202 * HEX_R, 0.034 * HEX_R, 0.126 * HEX_R)); }
-function getGPDFringe():  THREE.BoxGeometry { return (gPDFringe  ||= new THREE.BoxGeometry(0.206 * HEX_R, 0.022 * HEX_R, 0.128 * HEX_R)); }
-function getGPDRobe():    THREE.BoxGeometry { return (gPDRobe    ||= new THREE.BoxGeometry(0.198 * HEX_R, 0.150 * HEX_R, 0.122 * HEX_R)); }
-function getGPDScaleRow():THREE.BoxGeometry { return (gPDScaleRow||= new THREE.BoxGeometry(0.186 * HEX_R, 0.015 * HEX_R, 0.106 * HEX_R)); }
-function getGPDBootCuff():THREE.BoxGeometry { return (gPDBootCuff||= new THREE.BoxGeometry(0.050 * HEX_R, 0.036 * HEX_R, 0.054 * HEX_R)); }
 function getGPDArmBand(): THREE.BoxGeometry { return (gPDArmBand ||= new THREE.BoxGeometry(0.058 * HEX_R, 0.022 * HEX_R, 0.058 * HEX_R)); }
 function getGPDTuft():    THREE.BoxGeometry { return (gPDTuft    ||= new THREE.BoxGeometry(0.052 * HEX_R, 0.030 * HEX_R, 0.020 * HEX_R)); }
 function getGPDLoin():    THREE.BoxGeometry { return (gPDLoin    ||= new THREE.BoxGeometry(0.165 * HEX_R, 0.080 * HEX_R, 0.115 * HEX_R)); }
@@ -745,133 +728,6 @@ export function buildSumerianArcher(ownerColor_: number): THREE.Group {
   pdArcherBody(group, mTeal, mSkin, mTeal, mSkin, mSkin, mTeal, mSkin, mLeath);
   pdAddDrawnBow(group, 'simple', mWood, mString, mWood, mBronze, mOwner);
   pdAddQuiver(group, mLeath, mWood, mOwner);
-
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = [];
-  return group;
-}
-
-// ===========================================================================
-// LUCZNIK AKADYJSKI (Akad, Braz) — PELNY NACIAG
-// Dluga mezopotamska szata do goleni z FREDZLA-LAMOWKA koloru gracza,
-// brazowy helm z NOSALEM, dluzsza broda. LUK KOMPOZYTOWY (mocny refleks),
-// KOLCZAN NA PLECACH (znak rozpoznawczy).
-// ===========================================================================
-export function buildAkkadianArcher(ownerColor_: number): THREE.Group {
-  const group = new THREE.Group();
-  const { mats, mat } = makeMats();
-
-  const mSkin   = mat(PD_SKIN,    0.05, 0.80);
-  const mRobe   = mat(PD_LINEN,   0.05, 0.86);
-  const mBronze = mat(PD_BRONZE,  0.42, 0.45);
-  const mBronzL = mat(PD_BRONZE_LT, 0.50, 0.38);
-  const mOwner  = mat(ownerColor_,0.10, 0.70);
-  const mWood   = mat(PD_WOOD_BOW, 0.05, 0.82);
-  const mString = mat(PD_STRING,  0.02, 0.95);
-  const mLeath  = mat(PD_LEATHER, 0.06, 0.82);
-  const mHair   = mat(PD_HAIR_DK, 0.04, 0.90);
-
-  // korpus: lniana szata
-  pdBuildCore(group, mat, mRobe);
-  // dluga szata do goleni + FREDZLA-LAMOWKA koloru gracza (dol szaty)
-  const robe = new THREE.Mesh(getGPDRobe(), mRobe);
-  robe.position.set(0, PD_TORSO_BOT - 0.062 * HEX_R, 0);
-  group.add(robe);
-  const fringe = new THREE.Mesh(getGPDFringe(), mOwner);
-  fringe.position.set(0, PD_TORSO_BOT - 0.140 * HEX_R, 0);
-  group.add(fringe);
-  const belt = new THREE.Mesh(getGPDBelt(), mLeath);
-  belt.scale.set(0.96, 0.85, 0.96);
-  belt.position.set(0, PD_TORSO_BOT + 0.026 * HEX_R, 0);
-  group.add(belt);
-
-  // HELM BRAZOWY Z NOSALEM + broda akadyjska (dluzsza)
-  const helm = new THREE.Mesh(getGPDConeHelm(), mBronze);
-  helm.scale.set(1.10, 1.24, 1.10);
-  helm.position.set(0, PD_HEAD_CTR + 0.060 * HEX_R, 0);
-  group.add(helm);
-  const nasal = new THREE.Mesh(getGPDNasal(), mBronzL);
-  nasal.scale.set(1.3, 1.0, 1.0);
-  nasal.position.set(0, PD_HEAD_CTR + 0.004 * HEX_R, PD_HEAD_S * 0.5 + 0.006 * HEX_R);
-  group.add(nasal);
-  const beard = new THREE.Mesh(getGPDBeard(), mHair);
-  beard.scale.set(1.0, 1.35, 1.0);
-  beard.position.set(0, PD_HEAD_CTR - 0.060 * HEX_R, PD_HEAD_S * 0.5 - 0.004 * HEX_R);
-  group.add(beard);
-
-  // cialo lucznika (rekawy szaty, przedramiona nagie) + LUK KOMPOZYTOWY
-  pdArcherBody(group, mRobe, mSkin, mRobe, mSkin, mSkin, mRobe, mSkin, mLeath);
-  pdAddDrawnBow(group, 'composite', mWood, mString, mWood, mBronzL, mOwner);
-  pdAddQuiver(group, mLeath, mWood, mOwner);
-
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = [];
-  return group;
-}
-
-// ===========================================================================
-// LUCZNIK ASYRYJSKI (Asyria, Braz) — PELNY NACIAG — PIERWSZY WLASNY MODEL
-// (stary token = generyk buildCategoryModel('lucznik')). ZBROJA LUSKOWA
-// (rzedy lamelek na torsie i biodrach), WYSOKI STOZKOWY HELM z grzebieniem
-// luskowym, WYSOKIE BUTY, dluga broda. Luk kompozytowy, kolczan na plecach.
-// KOLOR GRACZA (nowy, spojny wzor): REKAWY tuniki + szarfa pasa + lotki.
-// ===========================================================================
-export function buildAssyrianArcher(ownerColor_: number): THREE.Group {
-  const group = new THREE.Group();
-  const { mats, mat } = makeMats();
-
-  const mSkin   = mat(PD_SKIN,    0.05, 0.80);
-  const mScale  = mat(PD_SCALE,   0.30, 0.55);
-  const mScaleD = mat(PD_SCALE_DK,0.28, 0.60);
-  const mBronze = mat(PD_BRONZE,  0.42, 0.45);
-  const mBronzL = mat(PD_BRONZE_LT, 0.50, 0.38);
-  const mOwner  = mat(ownerColor_,0.10, 0.70);
-  const mWood   = mat(PD_WOOD_BOW, 0.05, 0.82);
-  const mString = mat(PD_STRING,  0.02, 0.95);
-  const mLeath  = mat(PD_LEATHER, 0.06, 0.82);
-  const mBoot   = mat(PD_BOOT_DK, 0.05, 0.88);
-  const mHair   = mat(PD_HAIR_DK, 0.04, 0.90);
-
-  // korpus: pancerz luskowy (tors) + RZEDY LAMELEK (ciemniejsze przekladki)
-  pdBuildCore(group, mat, mScale);
-  for (let i = 0; i < 2; i++) {
-    const row = new THREE.Mesh(getGPDScaleRow(), mScaleD);
-    row.position.set(0, PD_TORSO_TOP - (0.052 + i * 0.072) * HEX_R, 0);
-    group.add(row);
-  }
-  // spodnica luskowa + SZARFA KOLORU GRACZA
-  const skirt = new THREE.Mesh(getGPDSkirt(), mScale);
-  skirt.scale.set(0.98, 0.72, 0.98);
-  skirt.position.set(0, PD_TORSO_BOT - 0.010 * HEX_R, 0);
-  group.add(skirt);
-  const sash = new THREE.Mesh(getGPDBelt(), mOwner);
-  sash.position.set(0, PD_TORSO_BOT + 0.020 * HEX_R, 0);
-  group.add(sash);
-
-  // WYSOKI HELM STOZKOWY z GRZEBIENIEM LUSKOWYM + dluga broda
-  const helm = new THREE.Mesh(getGPDTallCone(), mBronze);
-  helm.scale.set(1.08, 1.18, 1.08);
-  helm.position.set(0, PD_HEAD_CTR + 0.064 * HEX_R, 0);
-  group.add(helm);
-  const crest = new THREE.Mesh(getGPDCrest(), mBronzL);
-  crest.rotation.x = -0.10;
-  crest.position.set(0, PD_HEAD_TOP + 0.066 * HEX_R, -0.006 * HEX_R);
-  group.add(crest);
-  const beard = new THREE.Mesh(getGPDBeardLg(), mHair);
-  beard.position.set(0, PD_HEAD_CTR - 0.072 * HEX_R, PD_HEAD_S * 0.5 - 0.006 * HEX_R);
-  group.add(beard);
-
-  // cialo lucznika: REKAWY = KOLOR GRACZA (tunika pod luska), przedramiona
-  // nagie; golenie = WYSOKIE BUTY (cholewki nad kostke)
-  pdArcherBody(group, mOwner, mSkin, mOwner, mSkin, mSkin, mOwner, mBoot, mBoot);
-  for (const [sx, thL] of [[PD_HIP_X, 0.16], [-PD_HIP_X, -0.14]] as [number, number][]) {
-    const cuff = new THREE.Mesh(getGPDBootCuff(), mBoot);
-    cuff.rotation.x = Math.PI - thL;
-    cuff.position.set(sx, 0.118 * HEX_R, sx > 0 ? 0.052 * HEX_R : -0.050 * HEX_R);
-    group.add(cuff);
-  }
-  pdAddDrawnBow(group, 'composite', mWood, mString, mWood, mBronzL, mOwner);
-  pdAddQuiver(group, mLeath, mWood, mOwner, 1);
 
   group.userData['mats'] = mats;
   group.userData['perTokenGeos'] = [];

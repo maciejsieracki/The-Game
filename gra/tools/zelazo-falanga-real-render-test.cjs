@@ -136,7 +136,9 @@ const BASELINE_INNE = {
   [NAME_WLOCZNIK]: [77, 1228],
   [NAME_THORAKITES]: [32, 430],
   [NAME_HIEROS]: [40, 552],
-  'Włócznik sumeryjski': [36, 448],
+  // R-WEB-GRAFIKA-BRAZ-20261230-G6: nowy model w stylu Roblox (braz-sumer-jednostki.ts),
+  // 3 siatki scalone; liczba trójkątów obejmuje siatkę bliską i daleką (LOD).
+  'Włócznik sumeryjski': [3, 25440],
 };
 const HOPLITA_DORY_LEN = 0.740;   // dawna jednoreczna dory (×HEX_R)
 

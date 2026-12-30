@@ -1,5 +1,8 @@
 /**
  * jednostki-p8a-bliskiwschod.ts — PACZKA 8a/8: BLISKI WSCHOD (4), epoka BRAZU
+ *
+ * R-WEB-GRAFIKA-BRAZ-20261230-G6: modele Gwardii Ishtar i wojownika babilonskiego przeniesione (przebudowane w stylu
+ * Roblox) do braz-babilon-jednostki.ts; tutaj ich juz nie ma.
  * ---------------------------------------------------------------------------
  * Bespoke modele dla 4 jednostek per-civ, ktore DZIS renderuja sie jako jeden
  * generyk buildCategoryModel('domyslny') (units.ts case default ~:5732 —
@@ -64,18 +67,13 @@ function makeMats(): { mats: THREE.Material[]; mat: MatFactory } {
 const BW_SKIN      = 0xe0ac69;
 const BW_BRONZE    = 0xcf9234;
 const BW_BRONZE_LT = 0xd0a050;
-const BW_GOLD      = 0xd8b040;
 const BW_WOOD      = 0x7a5c3a;
 const BW_LEATHER   = 0x6b4a28;
 const BW_LEATHER_DK= 0x53381e;
 const BW_LINEN     = 0xe8e0c8;   // tunika hetycka (anatolijski len)
-const BW_LAPIS     = 0x2450a0;   // lazuryt — Gwardia Ishtar
-const BW_LAPIS_DK  = 0x1a3c7e;
-const BW_BRICK     = 0x9c4a2e;   // cegla mulowa — wojownik babilonski
 const BW_CREAM     = 0xe6d9b8;   // merlony zigzagu / rozeta
 const BW_PURPLE    = 0x7a1f5e;   // purpura tyryjska — Fenicja
 const BW_ROPE      = 0xb89a6a;   // lina konopna
-const BW_DARKHAIR  = 0x2a1a0a;   // broda
 const BW_DARK      = 0x20180f;   // pioropusz/kita
 const BW_STEEL     = 0xc2cad2;
 
@@ -115,32 +113,21 @@ let gBWBelt:    THREE.BoxGeometry | null = null;
 let gBWBeltWide:THREE.BoxGeometry | null = null;   // szeroki pas hetycki
 let gBWSash:    THREE.BoxGeometry | null = null;   // szarfa gracza (skosna)
 let gBWHem:     THREE.BoxGeometry | null = null;   // lamowka spodnicy
-let gBWMerlon:  THREE.BoxGeometry | null = null;   // zabek zigzagu muru
 let gBWCone:    THREE.CylinderGeometry | null = null;  // helm stozkowy (8-kat)
-let gBWConeTall:THREE.CylinderGeometry | null = null;  // wyzszy stozek (Ishtar)
 let gBWCheek:   THREE.BoxGeometry | null = null;   // nausznik
 let gBWPlumeTop:THREE.BoxGeometry | null = null;   // czub pioropusza
 let gBWPlumeFall:THREE.BoxGeometry | null = null;  // opadajacy ogon pioropusza
-let gBWCrestBase:THREE.BoxGeometry | null = null;  // podstawa grzebienia
-let gBWCrestHair:THREE.BoxGeometry | null = null;  // krotki grzebien (Ishtar)
 let gBWBowl:    THREE.CylinderGeometry | null = null;  // misa polkulista (Fenicja)
 let gBWBowlTop: THREE.CylinderGeometry | null = null;  // kopulka misy
 let gBWTuft:    THREE.BoxGeometry | null = null;   // krotka kita fenicka
-let gBWBeard1:  THREE.BoxGeometry | null = null;   // broda klockowa — rzad 1
-let gBWBeard2:  THREE.BoxGeometry | null = null;   // rzad 2
-let gBWBeard3:  THREE.BoxGeometry | null = null;   // rzad 3
 let gBWShFace:  THREE.CylinderGeometry | null = null;  // pole tarczy okraglej
 let gBWShRim:   THREE.CylinderGeometry | null = null;  // rant tarczy (otwarty)
 let gBWShBoss:  THREE.BoxGeometry | null = null;
-let gBWStarRay: THREE.BoxGeometry | null = null;   // ramie gwiazdy Isztar (x4 = 8 promieni)
 let gBWRosPetal:THREE.BoxGeometry | null = null;   // platek rozety (x3 = 6 platkow)
 let gBWSpShaft: THREE.BoxGeometry | null = null;   // wlocznia
 let gBWSpTip:   THREE.ConeGeometry | null = null;
 let gBWSpButt:  THREE.BoxGeometry | null = null;   // sauroter/stopka
 let gBWSpCollar:THREE.BoxGeometry | null = null;   // zlota tuleja pod grotem
-let gBWGrip:    THREE.BoxGeometry | null = null;   // rekojesc sierpowca
-let gBWBladeStr:THREE.BoxGeometry | null = null;   // prosta czesc klingi
-let gBWBladeArc:THREE.BoxGeometry | null = null;   // segment luku sierpa
 let gBWRope:    THREE.TorusGeometry | null = null; // zwoj liny
 let gBWPouch:   THREE.BoxGeometry | null = null;   // sakwa kupiecka
 let gBWFig8Shell: THREE.BufferGeometry | null = null;  // lob tarczy osemkowej (skorupa)
@@ -161,32 +148,21 @@ function getGBWBelt():    THREE.BoxGeometry { return (gBWBelt    ||= new THREE.B
 function getGBWBeltWide():THREE.BoxGeometry { return (gBWBeltWide||= new THREE.BoxGeometry(0.192 * HEX_R, 0.056 * HEX_R, 0.114 * HEX_R)); }
 function getGBWSash():    THREE.BoxGeometry { return (gBWSash    ||= new THREE.BoxGeometry(0.052 * HEX_R, 0.230 * HEX_R, 0.010 * HEX_R)); }
 function getGBWHem():     THREE.BoxGeometry { return (gBWHem     ||= new THREE.BoxGeometry(0.198 * HEX_R, 0.026 * HEX_R, 0.120 * HEX_R)); }
-function getGBWMerlon():  THREE.BoxGeometry { return (gBWMerlon  ||= new THREE.BoxGeometry(0.024 * HEX_R, 0.020 * HEX_R, 0.008 * HEX_R)); }
 function getGBWCone():    THREE.CylinderGeometry { return (gBWCone ||= new THREE.CylinderGeometry(0.040 * HEX_R, 0.098 * HEX_R, 0.115 * HEX_R, 8, 1)); }
-function getGBWConeTall():THREE.CylinderGeometry { return (gBWConeTall ||= new THREE.CylinderGeometry(0.038 * HEX_R, 0.096 * HEX_R, 0.125 * HEX_R, 8, 1)); }
 function getGBWCheek():   THREE.BoxGeometry { return (gBWCheek   ||= new THREE.BoxGeometry(0.020 * HEX_R, 0.052 * HEX_R, 0.044 * HEX_R)); }
 function getGBWPlumeTop():THREE.BoxGeometry { return (gBWPlumeTop||= new THREE.BoxGeometry(0.026 * HEX_R, 0.052 * HEX_R, 0.026 * HEX_R)); }
 function getGBWPlumeFall():THREE.BoxGeometry{ return (gBWPlumeFall||= new THREE.BoxGeometry(0.024 * HEX_R, 0.115 * HEX_R, 0.018 * HEX_R)); }
-function getGBWCrestBase():THREE.BoxGeometry{ return (gBWCrestBase||= new THREE.BoxGeometry(0.018 * HEX_R, 0.022 * HEX_R, 0.092 * HEX_R)); }
-function getGBWCrestHair():THREE.BoxGeometry{ return (gBWCrestHair||= new THREE.BoxGeometry(0.022 * HEX_R, 0.050 * HEX_R, 0.118 * HEX_R)); }
 function getGBWBowl():    THREE.CylinderGeometry { return (gBWBowl ||= new THREE.CylinderGeometry(0.062 * HEX_R, 0.090 * HEX_R, 0.066 * HEX_R, 8, 1, true)); }
 function getGBWBowlTop(): THREE.CylinderGeometry { return (gBWBowlTop ||= new THREE.CylinderGeometry(0.024 * HEX_R, 0.060 * HEX_R, 0.034 * HEX_R, 8, 1)); }
 function getGBWTuft():    THREE.BoxGeometry { return (gBWTuft    ||= new THREE.BoxGeometry(0.022 * HEX_R, 0.048 * HEX_R, 0.052 * HEX_R)); }
-function getGBWBeard1():  THREE.BoxGeometry { return (gBWBeard1  ||= new THREE.BoxGeometry(0.088 * HEX_R, 0.026 * HEX_R, 0.026 * HEX_R)); }
-function getGBWBeard2():  THREE.BoxGeometry { return (gBWBeard2  ||= new THREE.BoxGeometry(0.074 * HEX_R, 0.026 * HEX_R, 0.022 * HEX_R)); }
-function getGBWBeard3():  THREE.BoxGeometry { return (gBWBeard3  ||= new THREE.BoxGeometry(0.056 * HEX_R, 0.026 * HEX_R, 0.018 * HEX_R)); }
 function getGBWShFace():  THREE.CylinderGeometry { return (gBWShFace ||= new THREE.CylinderGeometry(0.112 * HEX_R, 0.088 * HEX_R, 0.030 * HEX_R, 8, 1)); }
 function getGBWShRim():   THREE.CylinderGeometry { return (gBWShRim  ||= new THREE.CylinderGeometry(0.122 * HEX_R, 0.122 * HEX_R, 0.016 * HEX_R, 8, 1, true)); }
 function getGBWShBoss():  THREE.BoxGeometry { return (gBWShBoss  ||= new THREE.BoxGeometry(0.036 * HEX_R, 0.036 * HEX_R, 0.026 * HEX_R)); }
-function getGBWStarRay(): THREE.BoxGeometry { return (gBWStarRay ||= new THREE.BoxGeometry(0.026 * HEX_R, 0.186 * HEX_R, 0.010 * HEX_R)); }
 function getGBWRosPetal():THREE.BoxGeometry { return (gBWRosPetal||= new THREE.BoxGeometry(0.030 * HEX_R, 0.120 * HEX_R, 0.010 * HEX_R)); }
 function getGBWSpShaft(): THREE.BoxGeometry { return (gBWSpShaft ||= new THREE.BoxGeometry(0.019 * HEX_R, 0.560 * HEX_R, 0.019 * HEX_R)); }
 function getGBWSpTip():   THREE.ConeGeometry{ return (gBWSpTip   ||= new THREE.ConeGeometry(0.019 * HEX_R, 0.058 * HEX_R, 4)); }
 function getGBWSpButt():  THREE.BoxGeometry { return (gBWSpButt  ||= new THREE.BoxGeometry(0.022 * HEX_R, 0.048 * HEX_R, 0.022 * HEX_R)); }
 function getGBWSpCollar():THREE.BoxGeometry { return (gBWSpCollar||= new THREE.BoxGeometry(0.030 * HEX_R, 0.026 * HEX_R, 0.030 * HEX_R)); }
-function getGBWGrip():    THREE.BoxGeometry { return (gBWGrip    ||= new THREE.BoxGeometry(0.024 * HEX_R, 0.062 * HEX_R, 0.024 * HEX_R)); }
-function getGBWBladeStr():THREE.BoxGeometry { return (gBWBladeStr||= new THREE.BoxGeometry(0.014 * HEX_R, 0.132 * HEX_R, 0.026 * HEX_R)); }
-function getGBWBladeArc():THREE.BoxGeometry { return (gBWBladeArc||= new THREE.BoxGeometry(0.014 * HEX_R, 0.070 * HEX_R, 0.030 * HEX_R)); }
 function getGBWRope():    THREE.TorusGeometry { return (gBWRope  ||= new THREE.TorusGeometry(0.030 * HEX_R, 0.011 * HEX_R, 3, 7)); }
 function getGBWPouch():   THREE.BoxGeometry { return (gBWPouch   ||= new THREE.BoxGeometry(0.042 * HEX_R, 0.052 * HEX_R, 0.024 * HEX_R)); }
 
@@ -302,15 +278,6 @@ function bwSash(group: THREE.Group, mOwner: THREE.MeshStandardMaterial): void {
 }
 
 /** Broda krecona klockowo (styl babilonski): 1-3 schodkowane rzedy klockow. */
-function bwBeard(group: THREE.Group, mHair: THREE.MeshStandardMaterial, rows: number): void {
-  const z0 = BW_HEAD_S * 0.5 - 0.004 * HEX_R;
-  const geos = [getGBWBeard1(), getGBWBeard2(), getGBWBeard3()];
-  for (let i = 0; i < rows; i++) {
-    const b = new THREE.Mesh(geos[i], mHair);
-    b.position.set(0, BW_HEAD_CTR - (0.052 + i * 0.026) * HEX_R, z0 + (0.012 - i * 0.003) * HEX_R);
-    group.add(b);
-  }
-}
 
 /** Okragla wypukla tarcza: pole (walec zwezany) + rant + opcjonalne umbo. */
 function bwRoundShield(mFace: THREE.MeshStandardMaterial, mRim: THREE.MeshStandardMaterial,
@@ -452,167 +419,6 @@ export function buildPiechotaHetycka(ownerColor_: number): THREE.Group {
     sh.add(face);
   }
   group.add(sh);
-
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = [];
-  return group;
-}
-
-// ---------------------------------------------------------------------------
-// GWARDIA ISHTAR (Babilonia, Braz, ELITA) — POZA: pchniecie NADRECZNE
-// (lokiec nad barkiem, grot w przod lekko w dol). LAZURYT + ZLOTO: zlota
-// tarcza z GWIAZDA ISZTAR (8 promieni = kolor gracza, rant = lapis), helm
-// zloty z krotkim lapisowym grzebieniem, BRODA KRECONA KLOCKOWO (3 rzedy),
-// wlocznia z ozdobna zlota tuleja i stopka.
-// ---------------------------------------------------------------------------
-export function buildGwardiaIshtar(ownerColor_: number): THREE.Group {
-  const group = new THREE.Group();
-  const { mats, mat } = makeMats();
-
-  const mLapis  = mat(BW_LAPIS,     0.10, 0.62);
-  const mLapisD = mat(BW_LAPIS_DK,  0.10, 0.66);
-  const mGold   = mat(BW_GOLD,      0.58, 0.32);
-  const mBronze = mat(BW_BRONZE,    0.35, 0.50);
-  const mOwner  = mat(ownerColor_,  0.14, 0.60);
-  const mWood   = mat(BW_WOOD,      0.05, 0.85);
-  const mLeath  = mat(BW_LEATHER,   0.06, 0.82);
-  const mSkin   = mat(BW_SKIN,      0.05, 0.80);
-  const mHair   = mat(BW_DARKHAIR,  0.05, 0.88);
-
-  const HIP_Y = BW_HIP_Y - 0.012 * HEX_R;   // gleboki wykrok (elita napiera)
-
-  // korpus: lazurytowa tunika, zloty pas i zlota lamowka spodnicy
-  bwBuildCore(group, mat, mLapis);
-  const skirt = new THREE.Mesh(getGBWSkirt(), mLapisD);
-  skirt.position.set(0, BW_TORSO_BOT - 0.018 * HEX_R, 0);
-  group.add(skirt);
-  const hem = new THREE.Mesh(getGBWHem(), mGold);
-  hem.position.set(0, BW_TORSO_BOT - 0.052 * HEX_R, 0);
-  group.add(hem);
-  const belt = new THREE.Mesh(getGBWBelt(), mGold);
-  belt.position.set(0, 0.256 * HEX_R, 0);
-  group.add(belt);
-  bwSash(group, mOwner);
-
-  // nogi
-  bwBuildLeg(group,  BW_HIP_X,  0.58,  0.34, mLapis, mSkin, mLeath, HIP_Y);
-  bwBuildLeg(group, -BW_HIP_X, -0.52, -0.20, mLapis, mSkin, mLeath, HIP_Y);
-
-  // HELM: zloty stozek + krotki lapisowy grzebien przod-tyl + BRODA klockowa
-  const cone = new THREE.Mesh(getGBWConeTall(), mGold);
-  cone.position.set(0, BW_HEAD_CTR + 0.047 * HEX_R, 0);
-  group.add(cone);
-  const crestB = new THREE.Mesh(getGBWCrestBase(), mBronze);
-  crestB.position.set(0, BW_HEAD_TOP + 0.058 * HEX_R, -0.006 * HEX_R);
-  group.add(crestB);
-  const crestH = new THREE.Mesh(getGBWCrestHair(), mLapis);
-  crestH.position.set(0, BW_HEAD_TOP + 0.092 * HEX_R, -0.008 * HEX_R);
-  group.add(crestH);
-  bwBeard(group, mHair, 3);
-
-  // PRAWE (-X) RAMIE + WLOCZNIA NADRECZNIE (lokiec nad barkiem, grot w dol)
-  const armR = bwBuildArm(group, -BW_SHLD_X, -2.55, 1.32, mLapis, mSkin, mLeath);
-  bwSpearUnderhand(group, armR.wrist, armR.axis, mWood, mBronze, mGold, -0.20, mGold);
-
-  // LEWE (+X) RAMIE + ZLOTA TARCZA z gwiazda Isztar (promienie = kolor gracza)
-  const armL = bwBuildArm(group, BW_SHLD_X, 0.52, 1.05, mLapis, mSkin, null);
-  const sh = bwRoundShield(mGold, mLapisD, null, 1.0);
-  for (let i = 0; i < 4; i++) {                        // 4 boxy przez srodek = 8 promieni
-    const ray = new THREE.Mesh(getGBWStarRay(), mOwner);
-    ray.rotation.z = i * Math.PI / 4;
-    ray.position.z = 0.017 * HEX_R;
-    sh.add(ray);
-  }
-  const hub = new THREE.Mesh(getGBWShBoss(), mGold);   // zloty guz na srodku gwiazdy
-  hub.position.z = 0.024 * HEX_R;
-  sh.add(hub);
-  bwMountShield(group, sh, armL.wrist);
-
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = [];
-  return group;
-}
-
-// ---------------------------------------------------------------------------
-// WOJOWNIK BABILONSKI (Babilonia, Braz) — POZA: CIOS SIERPOWCEM Z GORY
-// (ramie wzniesione, sierp wygina sie w przod). Tunika CEGLASTA z lamowka
-// w ZIGZAG MURU (kremowy pas + ceglane merlony), helm stozkowy brazowy,
-// broda klockowa (2 rzedy), tarcza okragla SKROMNIEJSZA (pole = kolor gracza,
-// drewniany rant, bez umba).
-// ---------------------------------------------------------------------------
-export function buildWojownikBabilonski(ownerColor_: number): THREE.Group {
-  const group = new THREE.Group();
-  const { mats, mat } = makeMats();
-
-  const mBrick  = mat(BW_BRICK,     0.05, 0.84);
-  const mCream  = mat(BW_CREAM,     0.06, 0.82);
-  const mBronze = mat(BW_BRONZE,    0.35, 0.50);
-  const mBronzL = mat(BW_BRONZE_LT, 0.55, 0.35);
-  const mOwner  = mat(ownerColor_,  0.14, 0.64);
-  const mWood   = mat(BW_WOOD,      0.05, 0.85);
-  const mLeath  = mat(BW_LEATHER,   0.06, 0.82);
-  const mSkin   = mat(BW_SKIN,      0.05, 0.80);
-  const mHair   = mat(BW_DARKHAIR,  0.05, 0.88);
-
-  const HIP_Y = BW_HIP_Y - 0.010 * HEX_R;
-
-  // korpus: ceglasta tunika + spodnica z KREMOWA lamowka i zigzagiem muru
-  bwBuildCore(group, mat, mBrick);
-  const skirt = new THREE.Mesh(getGBWSkirt(), mBrick);
-  skirt.position.set(0, BW_TORSO_BOT - 0.018 * HEX_R, 0);
-  group.add(skirt);
-  const hem = new THREE.Mesh(getGBWHem(), mCream);
-  hem.position.set(0, BW_TORSO_BOT - 0.052 * HEX_R, 0);
-  group.add(hem);
-  for (const sx of [-1.5, -0.5, 0.5, 1.5]) {           // merlony (zabki muru) z przodu
-    const mer = new THREE.Mesh(getGBWMerlon(), mBrick);
-    mer.position.set(sx * 0.046 * HEX_R, BW_TORSO_BOT - 0.044 * HEX_R, 0.062 * HEX_R);
-    group.add(mer);
-  }
-  const belt = new THREE.Mesh(getGBWBelt(), mLeath);
-  belt.position.set(0, 0.256 * HEX_R, 0);
-  group.add(belt);
-  bwSash(group, mOwner);
-
-  // nogi
-  bwBuildLeg(group,  BW_HIP_X,  0.55,  0.30, mBrick, mSkin, mLeath, HIP_Y);
-  bwBuildLeg(group, -BW_HIP_X, -0.50, -0.16, mBrick, mSkin, mLeath, HIP_Y);
-
-  // HELM STOZKOWY brazowy (bez nausznikow) + broda klockowa (2 rzedy)
-  const cone = new THREE.Mesh(getGBWCone(), mBronze);
-  cone.position.set(0, BW_HEAD_CTR + 0.042 * HEX_R, 0);
-  group.add(cone);
-  bwBeard(group, mHair, 2);
-
-  // PRAWE (-X) RAMIE + SIERPOWIEC (sappara) w CIOSIE Z GORY:
-  // ramie wzniesione w tyl-gore, przedramie w przod-gore; rekojesc na osi
-  // dloni, prosta czesc klingi przedluza os, luk sierpa wygina sie ku +Z.
-  const armR = bwBuildArm(group, -BW_SHLD_X, -2.15, 2.45, mBrick, mSkin, mLeath);
-  const swTh = 2.45;                                   // os klingi = os przedramienia (gora-przod)
-  const sAxis = armR.axis;
-  const grip = new THREE.Mesh(getGBWGrip(), mWood);
-  grip.rotation.x = Math.PI - swTh;
-  grip.position.copy(armR.wrist.clone().addScaledVector(sAxis, 0.016 * HEX_R));
-  group.add(grip);
-  const blade = new THREE.Mesh(getGBWBladeStr(), mBronzL);
-  blade.rotation.x = Math.PI - swTh;
-  blade.position.copy(armR.wrist.clone().addScaledVector(sAxis, 0.110 * HEX_R));
-  group.add(blade);
-  // dwa segmenty luku: kazdy kolejny mocniej pochylony ku przodowi (+Z)
-  const arcBase = armR.wrist.clone().addScaledVector(sAxis, 0.176 * HEX_R);
-  const a1 = new THREE.Mesh(getGBWBladeArc(), mBronzL);
-  a1.rotation.x = Math.PI - (swTh - 0.55);
-  a1.position.copy(arcBase.clone().addScaledVector(bwDirDown(swTh - 0.55), 0.032 * HEX_R));
-  group.add(a1);
-  const arcEnd = arcBase.clone().addScaledVector(bwDirDown(swTh - 0.55), 0.064 * HEX_R);
-  const a2 = new THREE.Mesh(getGBWBladeArc(), mBronzL);
-  a2.rotation.x = Math.PI - (swTh - 1.10);
-  a2.position.copy(arcEnd.clone().addScaledVector(bwDirDown(swTh - 1.10), 0.030 * HEX_R));
-  group.add(a2);
-
-  // LEWE (+X) RAMIE + tarcza skromniejsza (pole gracza, drewniany rant)
-  const armL = bwBuildArm(group, BW_SHLD_X, 0.50, 1.08, mBrick, mSkin, null);
-  bwMountShield(group, bwRoundShield(mOwner, mWood, null, 0.74), armL.wrist);
 
   group.userData['mats'] = mats;
   group.userData['perTokenGeos'] = [];
