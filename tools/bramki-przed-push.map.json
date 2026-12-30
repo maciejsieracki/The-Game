@@ -81,6 +81,14 @@
         ["node", "tools/cargo-lock-wersje.mjs"]
       ]
     },
+    "tauri-windows-check-straznik": {
+      "opis": "Kroki cargo check na Windows: --all-targets dla cech domyslnych i gpu3d, wejscie include_str! w paths (tauri-windows-check.yml, straznik)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [
+        ["node", "--test", "tools/tauri-windows-check.test.mjs"]
+      ]
+    },
     "rust-lint-coverage": {
       "opis": "Pokrycie fmt i clippy dla sledzonych Cargo.toml (rust-lint.yml, straznik)",
       "szybka": true,
@@ -98,6 +106,12 @@
         ["node", "--test", "tools/ignorowane-testy.test.mjs"],
         ["node", "tools/ignorowane-testy.mjs", "--straznik"]
       ]
+    },
+    "gpu3d-czasy-testy": {
+      "opis": "Testy podsumowania czasow gpu3d (tools/gpu3d-czasy.mjs; krok Timing summary w tauri-gpu3d.yml)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/gpu3d-czasy.test.mjs"]]
     },
     "rust-testy-po-lint": {
       "opis": "Kroki testow Rust po fmt/clippy: warunek success() || failure() i outcome instalacji Rust, zeby czerwony lint nie ukrywal wynikow testow (rust-renderer.yml, rust-engine.yml; straznik tools/rust-testy-po-lint.mjs)",
@@ -131,6 +145,23 @@
       "szybka": true,
       "katalog": ".",
       "polecenia": [["node", "--test", "tools/web-compare-podsumowanie.test.mjs"]]
+    },
+    "web-compare-lokalnie-testy": {
+      "opis": "Testy lokalnego web_compare (tools/web-compare-lokalnie.test.mjs): klasyfikacja przebiegu (zielona, czerwona, nie sprawdzono przy braku adaptera GPU, przegladarki albo klatki referencyjnej), preflight, wersja Chromium wzgledem pinu, bledy uzycia",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/web-compare-lokalnie.test.mjs"]]
+    },
+    "web-compare-lokalnie": {
+      "opis": "Lokalny web_compare wybranych scen (domyslnie terrain i cities, medium i high; tools/web-compare-lokalnie.mjs wola run.sh tak jak CI). Zmiana zestawu: WEB_COMPARE_SCENES=\"terrain cities\" (\"all\" = wszystkie sceny run.sh) i WEB_COMPARE_JAKOSCI=\"medium high\" (wskazowka tez w wyjsciu i w --plan). Brak Chromium, Mesa lavapipe, libEGL (high), adaptera GPU albo pinu daje NIE SPRAWDZONO z poleceniem, nigdy zielone. Chromium lokalny moze byc inny niz pin CI: wynik orientacyjny, nie zastepuje CI. Dlugi (kompilacja renderera z cecha gpu, ok. 45 s zimno): tylko z --pelne",
+      "szybka": false,
+      "katalog": ".",
+      "cargo": true,
+      "narzedzia": ["cargo", "npm"],
+      "podpowiedziNarzedzi": {"cargo": "zainstaluj Rust przez rustup (https://rustup.rs)", "npm": "sudo apt-get install -y npm"},
+      "wymagaObiektowGit": ["07d2fbd72f758705f8e1d59cc4968027ffbafe75"],
+      "kodNieSprawdzono": 3,
+      "polecenia": [["node", "tools/web-compare-lokalnie.mjs"]]
     },
     "bridge-contract-engine": {
       "opis": "Test kontraktu mostu: rust-port/engine/tests/bridge_contract.rs (include_str! na src-tauri/src/lib.rs)",
@@ -341,6 +372,11 @@
       "bramki": ["cargo-lock-wersje"]
     },
     {
+      "opis": "straznik krokow cargo check na Windows (tauri-windows-check.yml)",
+      "wzorce": [".github/workflows/tauri-windows-check.yml", "tools/tauri-windows-check*.mjs"],
+      "bramki": ["tauri-windows-check-straznik"]
+    },
+    {
       "opis": "straznik pokrycia fmt/clippy (rust-lint.yml)",
       "wzorce": ["**/Cargo.toml", "tools/rust-lint-coverage*.mjs", ".github/workflows/**"],
       "bramki": ["rust-lint-coverage"]
@@ -356,6 +392,11 @@
       "bramki": ["ignorowane-testy"]
     },
     {
+      "opis": "czasy testow gpu3d (tauri-gpu3d.yml; tools/gpu3d-czasy*)",
+      "wzorce": ["tools/gpu3d-czasy*.mjs", "tools/gpu3d-czasy-probki/**", ".github/workflows/tauri-gpu3d.yml"],
+      "bramki": ["gpu3d-czasy-testy"]
+    },
+    {
       "opis": "lista kroku high web_compare (rust-renderer.yml; plik wyjatkow obok run.sh; straznik tools/check-web-compare-high*.mjs)",
       "wzorce": ["rust-port/renderer/tests/gpu_web_compare.rs", "rust-port/renderer/tools/web_compare/run.sh", "rust-port/renderer/tools/web_compare/high-exceptions.txt", ".github/workflows/rust-renderer.yml", "tools/check-web-compare-high*.mjs"],
       "bramki": ["web-compare-high-straznik", "web-compare-high-testy"]
@@ -364,6 +405,11 @@
       "opis": "podsumowanie web_compare (krok Step Summary w rust-renderer.yml; skrypt tools/web-compare-podsumowanie.mjs czyta SCENES i liste kroku high)",
       "wzorce": ["rust-port/renderer/tests/gpu_web_compare.rs", ".github/workflows/rust-renderer.yml", "tools/web-compare-podsumowanie*.mjs", "tools/check-web-compare-high*.mjs"],
       "bramki": ["web-compare-podsumowanie-testy", "web-compare-podsumowanie-skrypt"]
+    },
+    {
+      "opis": "web_compare lokalnie: skrypt tools/web-compare-lokalnie.mjs i jego testy, pliki katalogu web_compare (bez podkatalogow), test gpu_web_compare.rs i krok web_compare w rust-renderer.yml",
+      "wzorce": ["tools/web-compare-lokalnie*.mjs", "rust-port/renderer/tools/web_compare/*", "rust-port/renderer/tests/gpu_web_compare.rs", ".github/workflows/rust-renderer.yml"],
+      "bramki": ["web-compare-lokalnie-testy", "web-compare-lokalnie"]
     },
     {
       "opis": "kontrakt mostu: src-tauri/src/lib.rs jest czytany przez bridge_contract.rs (include_str!)",
@@ -564,10 +610,10 @@
           "powod": "The Step Summary step of CI passes the trend baseline directory (artifact of the last green wip run; without one the summary says 'No baseline' with the reason). The local gate web-compare-podsumowanie-skrypt runs the script without a baseline; the trend is covered by the samples of web-compare-podsumowanie-testy."
         }
       ],
-      "tylkoCI": "Krok web_compare (tools/web_compare/build-web.sh, check-reference.sh) wymaga zbudowanej strony web."
+      "tylkoCI": "Pelny zestaw web_compare (wszystkie sceny, high wg listy, check-reference.sh; tools/web_compare/build-web.sh) robi CI. Lokalnie tylko wybrane sceny: bramka web-compare-lokalnie (--pelne, tools/web-compare-lokalnie.mjs)."
     },
     "tauri-gpu3d.yml": {
-      "lokalne": ["ignorowane-testy"],
+      "lokalne": ["ignorowane-testy", "gpu3d-czasy-testy"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --features gpu3d",
@@ -603,7 +649,7 @@
       }
     },
     "tauri-windows-check.yml": {
-      "lokalne": ["cargo-lock-wersje"],
+      "lokalne": ["cargo-lock-wersje", "tauri-windows-check-straznik"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo check --locked",
@@ -614,11 +660,11 @@
       "wyjatki": {
         "powod": "Kod i dane kompilowane tylko przez cargo check na Windows (CI); lokalnie brak bramki, sprawdza to CI.",
         "sciezki": [
-          ".github/workflows/tauri-windows-check.yml",
           "src-tauri/src/**",
           "src-tauri/build.rs",
           "src-tauri/tauri.conf.json",
           "src-tauri/capabilities/**",
+          "src-tauri/frontend-v2/public/map3d/input.js",
           "rust-port/client/src/**",
           "rust-port/engine/src/**",
           "rust-port/engine/data/**",

@@ -5,6 +5,8 @@ name: Tauri Windows cargo check (--locked, default and gpu3d)
 # lokalnie (x86_64-pc-windows-msvc, także --features gpu3d) w worktree, w którym
 # dist nie istnieje. Bundle (cargo tauri build) zostaje w tauri-windows.yml.
 #
+# Test code of src-tauri is compiled too (--all-targets). Its include_str! of
+# src-tauri/frontend-v2/public/map3d/input.js (src/gpu3d/camera.rs) is a trigger path.
 # Wyzwalacze obejmują to, co src-tauri kompiluje przez ścieżki: crate'y path
 # (client, engine, renderer, i18n, view-model), dane wbudowane przez include_str!/
 # include_bytes! (rust-port/engine/data, rust-port/renderer/assets, locales/ dla i18n).
@@ -18,6 +20,7 @@ name: Tauri Windows cargo check (--locked, default and gpu3d)
       - "src-tauri/build.rs"
       - "src-tauri/tauri.conf.json"
       - "src-tauri/capabilities/**"
+      - "src-tauri/frontend-v2/public/map3d/input.js"
       - "rust-port/client/src/**"
       - "rust-port/client/Cargo.toml"
       - "rust-port/engine/src/**"
@@ -46,6 +49,7 @@ name: Tauri Windows cargo check (--locked, default and gpu3d)
       - "src-tauri/build.rs"
       - "src-tauri/tauri.conf.json"
       - "src-tauri/capabilities/**"
+      - "src-tauri/frontend-v2/public/map3d/input.js"
       - "rust-port/client/src/**"
       - "rust-port/client/Cargo.toml"
       - "rust-port/engine/src/**"
@@ -103,6 +107,18 @@ jobs:
       - name: cargo check --locked --features gpu3d
         working-directory: src-tauri
         run: cargo check --locked --features gpu3d
+
+      # --all-targets also compiles the test code of src-tauri (cfg(test) modules in
+      # src/gpu3d) for the same feature sets. src-tauri has no [dev-dependencies], so the
+      # feature set is the same as in the plain steps above; the plain steps stay as the
+      # library/binary gate, and the lib unit is reused by the --all-targets step.
+      - name: cargo check --locked --all-targets (default features)
+        working-directory: src-tauri
+        run: cargo check --locked --all-targets
+
+      - name: cargo check --locked --all-targets --features gpu3d
+        working-directory: src-tauri
+        run: cargo check --locked --all-targets --features gpu3d
 
   # Strażnik wersji bezpośrednich zależności wspólnych (K6). Osobny job na Linuksie,
   # bez Rusta: skrypt tylko czyta Cargo.toml i Cargo.lock sześciu crate'ów.
