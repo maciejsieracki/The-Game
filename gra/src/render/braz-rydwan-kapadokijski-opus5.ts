@@ -208,16 +208,17 @@ function spearman(m: G3Model): void {
   c.hand(-1, grip, axis, [-0.6, -0.7, -0.4]);
   const gw = c.world(grip);
   spear(m, gw.clone().addScaledVector(axis, -0.62), gw.clone().addScaledVector(axis, 1.12), CK_WOOD, 1.1);
-  // druga ręka trzyma poręcz z przodu (stabilizacja w pędzie)
-  const brace = v3(0.02, (RAIL_Y - FLOOR_TOP) / CREW_S + 0.02, (BOX_FRONT - BOX_ZC + 0.04) / CREW_S - 0.03);
-  c.hand(1, brace, v3(1, 0, 0), [0.6, -0.5, -0.4]);
+  // druga ręka trzyma uchwyt wystający z poręczy ku załodze (sama poręcz jest
+  // poza zasięgiem ręki: 0,30 + 0,29 od barku)
+  const foot = v3(-0.416, RAIL_Y, BOX_FRONT - 0.02), tip = v3(-0.416, 1.27, BOX_ZC + 0.2);
+  m.rod(m.body, foot, tip, 0.024, 0.022, CK_WOOD_DK, 6);
+  const hold = v3(0.12, 1.0, 0.417);
+  c.hand(1, hold, tip.clone().sub(foot), [0.4, -0.3, 1]);
 }
 
 /** (c) TARCZOWNIK (+X) z wielką tarczą ósemkową wysuniętą przed burtę (K1). */
 function shieldBearer(m: G3Model): void {
   const c = hittite(m, 0.5, BOX_ZC - 0.02, true, 0x3a2414);
-  const brace = v3(-0.06, (RAIL_Y - FLOOR_TOP) / CREW_S + 0.02, (BOX_FRONT - BOX_ZC + 0.02) / CREW_S - 0.03);
-  c.hand(-1, brace, v3(1, 0, 0), [-0.6, -0.5, -0.4]);
 
   const at = v3(0.77, 1.16, BOX_FRONT - 0.04);
   const yaw = 0.42;
@@ -236,9 +237,12 @@ function shieldBearer(m: G3Model): void {
   for (const [x, y] of [[-0.17, -0.3], [0.17, -0.3], [-0.15, 0.27], [0.15, 0.27]] as [number, number][]) {
     m.add(g, ell(0.02, 0.02, 0.016, 6, 4), { metal: BRONZE_DK }, x, y, 0.058);
   }
-  // lewa pięść trzyma uchwyt za tarczą
-  const hold = v3(0.19, 1.0, 0.3);
-  c.hand(1, hold, v3(0, 1, 0), [0.9, -0.5, -0.2]);
+  // obie pięści na poprzecznym uchwycie za tarczą (tarcza trzymana oburącz)
+  const hold = v3(0.19, 1.0, 0.36);
+  const second = v3(0, 1.0, 0.36);
+  c.hand(1, hold, v3(1, 0, 0), [0.9, -0.5, -0.2]);
+  c.hand(-1, second, v3(1, 0, 0), [-0.2, -0.2, 1]);
+  m.rod(m.body, c.world(second.clone().add(v3(-0.1, 0, 0))), c.world(hold), 0.022, 0.022, LEATHER_DK, 6);
   m.rod(m.body, c.world(hold), v3(at.x - 0.03, at.y - 0.02, at.z - 0.03), 0.022, 0.022, LEATHER_DK, 6);
 }
 

@@ -55,9 +55,11 @@ Wymiary w jednostkach autorskich „j.a.” (1 j.a. = 0,30·HEX_R, jak w `kamien
   dwaj walczący z opadającym pióropuszem w kolorze gracza, woźnica bez pióropusza.
 - **Woźnica (środek):** obie pięści na lejcach, bez broni.
 - **Włócznik (strona −X):** długa włócznia z brązowym grotem i stopką, niesiona prawie pionowo
-  z odchyleniem na zewnątrz; lewa ręka trzyma się poręczy.
+  z odchyleniem na zewnątrz (w prawej ręce); lewa ręka trzyma drewniany uchwyt wystający z poręczy
+  ku załodze (sama poręcz jest poza zasięgiem ręki).
 - **Tarczownik (strona +X):** tarcza ósemkowa (skórzana obwódka, lico w kolorze gracza, drewniany grzbiet,
-  brązowy guz) wysunięta przed burtę, od poręczy po brodę; prawa ręka na poręczy.
+  brązowy guz) wysunięta przed burtę, od poręczy po brodę; trzymana oburącz za poprzeczny rzemienny
+  uchwyt za tarczą.
 - **Kolory:** drewno #8a623a / #533620, plecionka #c29a5c, brąz #d39a45, len #ece3c6, skóra #c98a55,
   konie #d9d3c6 i #6e4026.
 - **Kolor gracza:** lico tarczy, szarfy, pióropusze, pas na burcie, czapraki koni.
