@@ -43,6 +43,9 @@ pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
 pub mod map_click;
+pub mod map_ui;
+#[cfg(test)]
+mod map_ui_tests;
 pub mod move_anim;
 pub mod pacing;
 pub mod panel_window;
@@ -317,8 +320,8 @@ fn create_and_spawn<R: Runtime>(
         }
     });
     let to_main = Box::new(move |event: state_event::MainEvent| {
-        if let state_event::MainEvent::BattlePanels(siege) = event {
-            let panels = siege.map(|siege| battle_panels::for_page(&siege));
+        if let state_event::MainEvent::BattlePanels(panels) = event {
+            let panels = panels.map(|panels| battle_panels::for_page(&panels));
             panel_window::update(&app, panels, stored_language(&app));
             return true;
         }
@@ -481,9 +484,8 @@ fn raise<R: Runtime>(app: &AppHandle<R>, label: &str) {
 /// Input of the command `gpu3d_input`: accepted from the webview labelled
 /// [`WINDOW_LABEL`], focus requests and camera and battle keys also from [`UI_WINDOW_LABEL`]
 /// (`sender` is the label Tauri gives the command), which also answers the
-/// choice "city or unit?" ([`city_pick::FromMain`]), tells about the end
-/// screen of a battle ([`siege_end::FromMain`]) and about its build panel
-/// ([`build_ghost::FromMain`]) here.
+/// choice "city or unit?" ([`city_pick::FromMain`]) and tells about the end
+/// screen of a battle ([`siege_end::FromMain`]) here.
 ///
 /// # Errors
 ///
@@ -505,12 +507,6 @@ pub fn accept_input<R: Runtime>(
         let desk = handle.map(|h| h.stats().siege_end);
         if let Some(label) = desk.and_then(|desk| siege_end::answer(&desk, from_main)) {
             raise(app, label);
-        }
-        return Ok(());
-    }
-    if let Some(from_main) = build_ghost::FromMain::from_payload(sender, &input) {
-        if let Some(handle) = handle {
-            handle.stats().build_mode.put(from_main);
         }
         return Ok(());
     }
@@ -567,7 +563,8 @@ pub fn input_trace_line(sender: &str, parsed: &Result<WindowInput, String>, coun
 /// ([`WindowInput::is_focus_request`], R-CLAUDE-R3D-D2-FOCUSHEX-UI-20261223)
 /// and send the keys of the cameras and of a battle ([`WindowInput::is_main_key`],
 /// R-CLAUDE-R3D-D2-KLAWISZE-FOKUS-MAIN-20261223) and the Escape that none of
-/// its panels took ([`WindowInput::is_escape`]).
+/// its panels took ([`WindowInput::is_escape`]). The interface state of the
+/// map ([`map_ui::MapUi`]) comes only from `main`.
 ///
 /// # Errors
 ///
@@ -580,7 +577,9 @@ pub fn parse_input(sender: &str, input: serde_json::Value) -> Result<WindowInput
     }
     let input: WindowInput = serde_json::from_value(input)
         .map_err(|e| format!("gpu3d: bad {INPUT_EVENT} payload: {e}"))?;
-    if from_ui && !input.is_focus_request() && !input.is_main_key() && !input.is_escape() {
+    let of_main = matches!(input, WindowInput::MapUi(_));
+    let shared = input.is_focus_request() || input.is_main_key() || input.is_escape();
+    if from_ui != of_main && !(from_ui && shared) {
         return Err(rejected());
     }
     Ok(input)
@@ -747,8 +746,11 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
     // Pointer, wheel and keys: Tauri has no such window events (they belong
     // to the webview), so they arrive through the command `gpu3d_input`
     // ([`accept_input`], sender-checked).
+    let panels = siege.panels().clone();
     app.manage(siege);
-    app.manage(panel_window::PanelWindow::default());
+    app.manage(panel_window::PanelWindow::new(move |battle, input| {
+        panels.accept(battle, input)
+    }));
     app.manage(Gpu3dHandle {
         tx: Mutex::new(tx.clone()),
         join: Mutex::new(join),

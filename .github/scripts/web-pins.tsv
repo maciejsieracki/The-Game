@@ -6,4 +6,4 @@ newgame-86d510c	86d510c667268880414d693532ca012c9310589e	frontend-v2	newgame (we
 repin-ui3-9b019a7d	9b019a7d89090c7491a4c2ad75278a7a60d42a90	frontend-v2	pin repin-ui3
 portbase-dde5e903	dde5e90348c6d85d5530888bac4f68c939689c6c	frontend-v2	portBase repin-ui3; bramka DELTA portDomUI3B
 pin-manifest	edb8fb56115e9dec0a58614dfb23ca6173d60c9a	frontend-v2	pin-manifest (tools/pin-manifest.json); harness Start Rust (git archive)	gra/index.html
-repin-r4-07d2fbd7	07d2fbd72f758705f8e1d59cc4968027ffbafe75	frontend-v2,rust-engine	repin-r4-exclusions, verify-port-completeness; testy battleScene (rust-engine)	gra/src/battle/battleScene.ts
+repin-r4-07d2fbd7	07d2fbd72f758705f8e1d59cc4968027ffbafe75	frontend-v2,rust-engine,web-compare	repin-r4-exclusions, verify-port-completeness; testy battleScene (rust-engine); web_compare build-web.sh (rust-renderer)	gra/src/battle/battleScene.ts
