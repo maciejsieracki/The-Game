@@ -1,101 +1,101 @@
 {
   "schema": "hutnictwo-git-rc1",
-  "wave": 1042,
-  "releaseState": "ROBOCZA FALA 1042 — STAGED",
-  "releaseScope": "TASK12 — właściciel badań i warunki Pisma w hot-seat",
-  "generatedUTC": "2026-12-30T15:59:00Z",
-  "buildStamp": "2026-12-30 16:59",
-  "source": "0b25fc4d4a129bb550a25ee126b3c1d626fd633b",
+  "wave": 1043,
+  "releaseState": "ROBOCZA FALA 1043 — STAGED",
+  "releaseScope": "Nowe modele 3D 8 jednostek epoki brązu (G1-G3)",
+  "generatedUTC": "2026-12-30T17:29:48Z",
+  "buildStamp": "2026-12-30 18:29",
+  "source": "b77f5fe02250bc22d6126a183c8091c74b0a0552",
   "startHub": "START.html",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "2f23aae43a6bbaca4f455ba646c0dd26",
-      "sizeBytes": 21708259
+      "md5": "e58370992a443ebd7f6c1606eb1b7614",
+      "sizeBytes": 21699411
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "2f23aae43a6bbaca4f455ba646c0dd26",
-      "sizeBytes": 21708259
+      "md5": "e58370992a443ebd7f6c1606eb1b7614",
+      "sizeBytes": 21699411
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=bitwa-duza",
       "label": "Playtest: DUŻA bitwa (pole)",
-      "md5": "2f23aae43a6bbaca4f455ba646c0dd26",
-      "sizeBytes": 21708259
+      "md5": "e58370992a443ebd7f6c1606eb1b7614",
+      "sizeBytes": 21699411
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=oblezenie-duze",
       "label": "Playtest: DUŻE oblężenie (mur)",
-      "md5": "2f23aae43a6bbaca4f455ba646c0dd26",
-      "sizeBytes": 21708259
+      "md5": "e58370992a443ebd7f6c1606eb1b7614",
+      "sizeBytes": 21699411
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=mapa",
       "label": "Playtest: mapa świat",
-      "md5": "2f23aae43a6bbaca4f455ba646c0dd26",
-      "sizeBytes": 21708259
+      "md5": "e58370992a443ebd7f6c1606eb1b7614",
+      "sizeBytes": 21699411
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=miasto",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "2f23aae43a6bbaca4f455ba646c0dd26",
-      "sizeBytes": 21708259
+      "md5": "e58370992a443ebd7f6c1606eb1b7614",
+      "sizeBytes": 21699411
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=walka",
       "label": "Playtest: walka na mapie",
-      "md5": "2f23aae43a6bbaca4f455ba646c0dd26",
-      "sizeBytes": 21708259
+      "md5": "e58370992a443ebd7f6c1606eb1b7614",
+      "sizeBytes": 21699411
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok",
       "label": "Playtest: odskok 3v3",
-      "md5": "2f23aae43a6bbaca4f455ba646c0dd26",
-      "sizeBytes": 21708259
+      "md5": "e58370992a443ebd7f6c1606eb1b7614",
+      "sizeBytes": 21699411
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok-obl",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "2f23aae43a6bbaca4f455ba646c0dd26",
-      "sizeBytes": 21708259
+      "md5": "e58370992a443ebd7f6c1606eb1b7614",
+      "sizeBytes": 21699411
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok-miasto",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "2f23aae43a6bbaca4f455ba646c0dd26",
-      "sizeBytes": 21708259
+      "md5": "e58370992a443ebd7f6c1606eb1b7614",
+      "sizeBytes": 21699411
     }
   ],
   "file": "Gra-ROBOCZA.html",
-  "md5": "2f23aae43a6bbaca4f455ba646c0dd26",
-  "sha256": "d7ad53f6a12602bbbfd13d6cacd221fe41d64de0fee4e4466117dac02314a6ea",
-  "sizeBytes": 21708259,
+  "md5": "e58370992a443ebd7f6c1606eb1b7614",
+  "sha256": "b1b75f0710afc8fd344ccc4a49f1c19ab6459257c671acd5bbb606d27cbd88e4",
+  "sizeBytes": 21699411,
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "2f23aae43a6bbaca4f455ba646c0dd26",
-  "bundleSha256": "d7ad53f6a12602bbbfd13d6cacd221fe41d64de0fee4e4466117dac02314a6ea",
-  "bundleBytes": 21708259,
+  "bundleMd5": "e58370992a443ebd7f6c1606eb1b7614",
+  "bundleSha256": "b1b75f0710afc8fd344ccc4a49f1c19ab6459257c671acd5bbb606d27cbd88e4",
+  "bundleBytes": 21699411,
   "preStamp": {
-    "md5": "1480ce0c891eec8dc69160c112841ac4",
-    "sha256": "add5efbff410011318f3ceda5d418990e10faa4fd0ece6fedd1272eaad51b388",
-    "sizeBytes": 21707845
+    "md5": "4b3b3448e85783b6310f334af79db7ab",
+    "sha256": "83a03ab194621cfcace6fba619859a0243e7d0ecf30bc801da5e3e12293b8438",
+    "sizeBytes": 21698997
   },
   "startMetadata": {
     "file": "START.html",
-    "md5": "9aa345090316ced2d8b0c02961f3e9c5",
-    "sha256": "204aaf538d00a578887561979ccf6435637127a991d2504e2dd145870435d680",
+    "md5": "8760050999ba3b95d663c641fe413bb1",
+    "sha256": "199904631c6c271d8678a27816d98530fd341f0b1c3b0c1b81b0c992bb52bf22",
     "sizeBytes": 7002
   },
   "sidecars": [
@@ -151,31 +151,31 @@
     }
   ],
   "rollbackPlan": {
-    "method": "Restore the pinned F1041 baseline release paths via a new commit",
-    "baselineSource": "0136159e512accfb18a0dfe978b40975bd1c0b7f",
+    "method": "Restore the pinned F1042 baseline release paths via a new commit",
+    "baselineSource": "db89b3fef488278f76f9c7638d2835fde0b49d9c",
     "restore": [
       {
         "file": "Gra-ROBOCZA.html",
-        "md5": "632cc21da3cebc9c435ca088a52b110c",
-        "sha256": "c9e53b71cbe8ccb50a08ef62fcd9f489b67ba71fb9de4142ab5fab23656ec876",
-        "sizeBytes": 21708258
+        "md5": "2f23aae43a6bbaca4f455ba646c0dd26",
+        "sha256": "d7ad53f6a12602bbbfd13d6cacd221fe41d64de0fee4e4466117dac02314a6ea",
+        "sizeBytes": 21708259
       },
       {
         "file": "START.html",
-        "md5": "9de3e00eac34f2fe1c50a7711c7d29fb",
-        "sha256": "1735b977fdbddaf639167d1f3f45db81f3dedb9024896fec165b0f4dec610e7e",
+        "md5": "9aa345090316ced2d8b0c02961f3e9c5",
+        "sha256": "204aaf538d00a578887561979ccf6435637127a991d2504e2dd145870435d680",
         "sizeBytes": 7002
       },
       {
         "file": "ROBOCZA-MANIFEST.json",
-        "md5": "fe6cfa0fc6b136fa71dbb19892e5302c",
-        "sha256": "801ff87d11fbc3b6ed9ed987dc797f9cfedff0b70dc04d48a49d0235a81ccf37",
-        "sizeBytes": 6033
+        "md5": "f8eb9e0d2418ac7b5f6d5ef0db6acf3d",
+        "sha256": "6f8fcad115dc5a2e29ca671f4fcebd247ccd90183136e24272138d40177996b2",
+        "sizeBytes": 6048
       }
     ]
   },
   "publishPlan": {
     "status": "STAGED",
-    "sourceCommit": "a3e12ef35a94daebde72cd91a451c2591c348d7a"
+    "sourceCommit": "b77f5fe02250bc22d6126a183c8091c74b0a0552"
   }
 }
