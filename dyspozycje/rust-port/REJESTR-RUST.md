@@ -4262,3 +4262,4 @@ Konsekwencje dla kolejki:
 - **Przerwa 2026-12-25 08:22 → 12-30 06:00 UTC:** tygodniowy limit użycia (429); działy wznowione bez utraty pracy.
 - **D5-92 runda 6 (decyzja właściciela 2026-12-30, ABC „Runda 6 D5-92”):** jednorazowy wyjątek od limitu 5 rund; zakres tylko wpis „Latwy”→„Łatwy” w `tools/dom-harness/expected-newgame-diffs.json` i bramki.
 - **Modele (polecenie właściciela 2026-12-30):** czaty D1–D6 pracują na Sonnecie, subagenci i etapy Workflow na Haiku (effort high), także 3D. Zastępuje regułę „3D = OPUS/low”.
+- **Modele, doprecyzowanie (właściciel 2026-12-30, „Sonnet dla 3D”):** tematy 3D (także generator map pod 3D) — Sonnet, effort high, wszystkie etapy; nie-3D — Haiku, effort high; czaty działów na Sonnecie. Podstawa: porównanie modelu wojownika (Fable/Opus/Sonnet/Haiku).
