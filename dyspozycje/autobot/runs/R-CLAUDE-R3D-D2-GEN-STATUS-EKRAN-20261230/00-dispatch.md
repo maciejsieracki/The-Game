@@ -62,3 +62,7 @@ Zasada z wip (D5-72): zmiana w rust-port/client wymaga node tools/bramki-przed-p
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-gen-ekran-fc → integracja orkiestratora.
+
+## USTALENIE Z ORKIESTRATOREM (2026-12-30)
+Na wip najpierw wchodzi D3-34 (engine_command poza głównym wątkiem), potem ten temat. Praca może iść wcześniej, ale przed zgłoszeniem -fc gałąź musi mieć scalony wip z D3-34 (merge --no-ff), a bramki powtórzone na tej bazie; Final Control sprawdza to jako warunek PASS, gdy D3-34 jest już na wip.
+Raport ma osobny punkt „POSTĘP NA ŻYWO”: czy w trakcie generowania strona się przerysowuje i pokazuje kolejne fazy, z pomiarem na bazie z D3-34. Czego nie da się zmierzyć bez natywnego uruchomienia aplikacji: NIE_ZMIERZONO, z podaniem, co sprawdzono zamiast tego.
