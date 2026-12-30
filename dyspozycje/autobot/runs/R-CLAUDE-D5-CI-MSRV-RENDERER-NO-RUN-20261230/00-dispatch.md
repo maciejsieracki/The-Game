@@ -33,3 +33,6 @@ X4; lokalnie cargo +1.88.0 test --no-run z tymi samymi flagami (CARGO_BUILD_JOBS
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI.
+
+## DOPISEK DZIAŁU (przed rundą 1): X3
+dyspozycje/rust-port/REJESTR-RUST.md nie istnieje na wip (jest tylko na origin/claude/rust-sivvrn). X3 brzmi teraz: w TYM SAMYM commicie co zmiana workflow dodaj w katalogu runu plik wpis-REJESTR-RUST.md z gotowym wpisem w formacie tamtego pliku (git show origin/claude/rust-sivvrn:dyspozycje/rust-port/REJESTR-RUST.md). Nie twórz REJESTR-RUST.md w tej gałęzi. Miejsce docelowe wpisu wskazuje orkiestrator.
