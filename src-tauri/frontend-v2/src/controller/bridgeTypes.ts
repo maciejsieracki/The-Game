@@ -473,7 +473,12 @@ export interface FieldBattleWindowDto {
   preBattleSzanseAtkPct: number;
 }
 
-/** Game state fields for the field battle (additive): `fieldBattle` only while the window is open, the counter whenever > 0. */
+/**
+ * Game state fields for the field battle (additive): `fieldBattle` only while the window is open, the counter whenever > 0.
+ * Not intersected into a `PlayableState` type: the state shape is outside #411 and this repo has no such TS type
+ * (`EngineBridgeResult<S = unknown>` above, `S` = `PlayableState`). The shape is pinned by
+ * `FIELD_BATTLE_STATE_FIELDS` in `bridgeTypes.typetest.ts`; attach it where the state type is declared.
+ */
 export interface FieldBattleStateFieldsDto {
   fieldBattle?: FieldBattleWindowDto;
   fieldBattlesResolved?: number;

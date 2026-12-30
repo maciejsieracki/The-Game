@@ -2566,6 +2566,7 @@ impl PlayableGame {
         id: &str,
     ) -> Result<(), PlayableError> {
         self.ensure_no_siege_battle()?;
+        self.ensure_no_field_battle()?;
         crate::domain::player_production::enqueue_player_production(
             &mut self.state,
             city_id,
@@ -2581,6 +2582,7 @@ impl PlayableGame {
         index: u64,
     ) -> Result<(), PlayableError> {
         self.ensure_no_siege_battle()?;
+        self.ensure_no_field_battle()?;
         crate::domain::player_production::remove_player_production(&mut self.state, city_id, index)
     }
 
@@ -2591,6 +2593,7 @@ impl PlayableGame {
         index: u64,
     ) -> Result<(), PlayableError> {
         self.ensure_no_siege_battle()?;
+        self.ensure_no_field_battle()?;
         crate::domain::player_production::promote_player_production(&mut self.state, city_id, index)
     }
 
@@ -2602,6 +2605,7 @@ impl PlayableGame {
         paused: bool,
     ) -> Result<(), PlayableError> {
         self.ensure_no_siege_battle()?;
+        self.ensure_no_field_battle()?;
         crate::domain::player_production::set_player_production_paused(
             &mut self.state,
             city_id,
@@ -3681,6 +3685,7 @@ impl PlayableGame {
     /// Web `applyBuildRequest` (`main.ts:16637`): klik na heks z aktywnym ulepszeniem. Wpis tej samej
     /// tury (`pendingImprovementsTurn`) oznacza cofniecie, inaczej budowa. Odmowa nie zmienia stanu.
     pub fn build_improvement(&mut self, key: &str, q: i32, r: i32) -> Result<(), PlayableError> {
+        self.ensure_no_field_battle()?;
         if self.pending_improvements.has(&hex_key(q, r), key) {
             return self.undo_improvement(key, q, r);
         }
@@ -3691,6 +3696,7 @@ impl PlayableGame {
     /// wpisy sa zatwierdzone, wiec cofniecie jest odrzucane (brak wpisu). Praca wraca tylko, gdy
     /// ulepszenie (warstwa albo stan wycinki) jeszcze istnieje.
     pub fn undo_improvement(&mut self, key: &str, q: i32, r: i32) -> Result<(), PlayableError> {
+        self.ensure_no_field_battle()?;
         let hk = hex_key(q, r);
         let entry = self
             .pending_improvements

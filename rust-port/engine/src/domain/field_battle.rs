@@ -30,7 +30,7 @@
 //!    outpost (+50 %) on the hex are ported (`structureDefenseBonusFor`, `main.ts:32961-32990`).
 //! 4. Window conditions (`cityDefenseBreakdownFor`, `fieldBattlePlaceInfo`, `main.ts:33351`, `:10812`): the explanatory
 //!    text is not ported. The odds (`preBattleSzanseAtkPct`) are kept in the battle session as
-//!    [`PlayableFieldBattle::pre_battle_szanse_atk_pct`]; the bonus of the hex is [`PlayableFieldBattle::struct_bonus_pct`].
+//!    [`PlayableFieldBattle::pre_battle_win_atk_pct`]; the bonus of the hex is [`PlayableFieldBattle::struct_bonus_pct`].
 //! 5. `seaRaider` (anchor contract of cooperation, `diplomacy-barbarian-cooperation.ts:30`): no field in `PlayableUnit`.
 //! 6. Effects of `applyMapBattleOutcome` (`main.ts:34431`) that the port state has no place for. Every item gives the
 //!    web code at the pin `07d2fbd72`; none of them is ported here (outside this position or separate D6 positions):
@@ -84,7 +84,15 @@
 //! 14. Commands while the window is open (the window is modal in web, `ui/preBattle.ts:268` `pushOverlay`): refused
 //!     with [`PlayableError::FieldBattleInProgress`] without a state change: `move_unit_with_attack`, `select_unit`,
 //!     `cancel_planned_march`, `advance_turn`, `add_player`, `found_first_city`, `StartSiegeStorm`
-//!     (`bridge.rs:1464`, `ensure_no_field_battle`). `clear_selection` is a no-op (`playable.rs:2316`, guard at `playable.rs:2318`), as in web. Save from the window
+//!     (`bridge.rs:1464`, `ensure_no_field_battle`). The city production and improvement commands are refused the same
+//!     way (`ensure_no_field_battle` in `playable.rs`): `enqueue_city_production`, `remove_city_production`,
+//!     `promote_city_production`, `set_city_production_paused`, `build_improvement`, `undo_improvement`. Web: the window
+//!     is the modal overlay of `showPreBattle` (`ui/preBattle.ts:204-268`: full-screen `.pb-map-scrim`, z-index 9899,
+//!     `pushOverlay('pre-battle')`), and `isWorldMapUnitMode` returns `false` while it is open (`main.ts:6735`). The web
+//!     has no logic guard on the city queue or on `applyBuildRequest` (`main.ts:16637`); the scrim CSS is
+//!     `pointer-events:none` (`ui/preBattle.ts:433`), so this refusal follows the modal convention of the window
+//!     (decision recorded in round 4, D6-38 K5/K8). Test: `k5_production_and_improvements_are_refused_while_window_is_open`.
+//!     `clear_selection` is a no-op (`playable.rs:2316`, guard at `playable.rs:2318`), as in web. Save from the window
 //!     (`onSave` = `doQuickSave(false)`, `main.ts:33632`) is allowed and does not store the window.
 //! 15. Scenario setters `set_human_treasury`, `set_owner_treasury`, `set_owner_praca_pool`, `set_capital_stock`
 //!     have no UI command in web. They are refused while the window is open, because no web action can change the
@@ -106,7 +114,7 @@ use crate::domain::ai_turn_attack::{
 };
 use crate::domain::pathfinding::ruch_jednostek::stack_group_id_of;
 use crate::domain::playable::{PlayableError, PlayableState};
-use crate::domain::playable_movement::ruch_jednostka_of;
+use crate::domain::playable_movement::ruch_jednostka_of as unit_move_of;
 use crate::domain::siege_battle_adapter::is_civilian_unit;
 use crate::domain::siege_battle_apply::{
     difficulty_combat_mult, pick_retreat_target, place_fan_out_group, RosterPos,
@@ -138,7 +146,8 @@ pub struct PlayableFieldBattle {
     /// Web `dStructBonus4` (`structureDefenseBonusFor`, `main.ts:32961-32990`): fort 100, posterunek 50, inaczej 0.
     pub struct_bonus_pct: u32,
     /// Web `szanse4` = `preBattleSzanseAtkPct` (`main.ts:33287`): `autoBattleWinPct(mAtk, mDef)`, cale procenty.
-    pub pre_battle_szanse_atk_pct: u32,
+    #[serde(rename = "preBattleSzanseAtkPct")]
+    pub pre_battle_win_atk_pct: u32,
 }
 
 /// Battle resolution (web `winner` from `resolveAutoBattleByPower`, `auto-battle-power.ts:151`).
@@ -174,7 +183,7 @@ pub fn field_battles_resolved_is_zero(value: &u32) -> bool {
 ///
 /// Called after `clearPlannedMarch(force)` (`main.ts:31132-31143`). The attack anchor = [`combat_anchor`]
 /// (`combatAnchorFor`, `main.ts:33406-33409`); sklad: [`collect_roster`] (`collectBattleRoster`, promien 1);
-/// hex bonus: fort/outpost ([`field_structure_bonus_pct`]); odds: [`pre_battle_szanse_atk_pct`].
+/// hex bonus: fort/outpost ([`field_structure_bonus_pct`]); odds: [`pre_battle_win_atk_pct`].
 /// A city on the hex gives [`PlayableError::FieldBattleUnsupported`] before any state change (deviation 3).
 ///
 /// # Errors
@@ -223,7 +232,7 @@ pub fn open_field_battle(
                 .map(|u| (f.id, i32::from(u.position.x()), i32::from(u.position.y())))
         })
         .collect();
-    let szanse = pre_battle_szanse_atk_pct(&atk_roster, &def_roster, &terrain, struct_bonus_pct);
+    let win_chance = pre_battle_win_atk_pct(&atk_roster, &def_roster, &terrain, struct_bonus_pct);
     state.field_battle = Some(PlayableFieldBattle {
         attacker_unit_id: anchor,
         defender_unit_id: defender,
@@ -235,7 +244,7 @@ pub fn open_field_battle(
         terrain,
         can_retreat: true,
         struct_bonus_pct,
-        pre_battle_szanse_atk_pct: szanse,
+        pre_battle_win_atk_pct: win_chance,
     });
     state.status = format!(
         "Field battle: unit {} against {} (hex {battle_q},{battle_r}).",
@@ -254,12 +263,17 @@ pub fn open_field_battle(
 /// unknown difficulty level (a data error, before any state change).
 fn apply_difficulty(state: &PlayableState, roster: &mut [Fighter]) -> Result<(), PlayableError> {
     for fighter in roster.iter_mut() {
-        let owner = state
+        let unit = state
             .units
             .iter()
             .find(|u| u.id.get() == fighter.id)
-            .map(|u| i64::try_from(u.owner_id.get()).unwrap_or(i64::MAX))
             .ok_or(PlayableError::UnitNotFound(fighter.id))?;
+        let owner = i64::try_from(unit.owner_id.get()).map_err(|_| {
+            PlayableError::FieldBattleUnsupported(format!(
+                "owner id of unit {} is out of the i64 range",
+                fighter.id
+            ))
+        })?;
         let mult = difficulty_combat_mult(state, owner).map_err(|error| {
             PlayableError::FieldBattleUnsupported(format!("difficulty multiplier: {error}"))
         })?;
@@ -277,7 +291,7 @@ fn combat_anchor(state: &PlayableState, attacker: UnitId) -> Result<UnitId, Play
         .iter()
         .find(|u| u.id == attacker)
         .ok_or(PlayableError::UnitNotFound(attacker.get()))?;
-    let own = ruch_jednostka_of(state, unit);
+    let own = unit_move_of(state, unit);
     if !is_civilian_unit(&own.category, own.type_id.as_deref().unwrap_or("")) {
         return Ok(attacker);
     }
@@ -287,16 +301,18 @@ fn combat_anchor(state: &PlayableState, attacker: UnitId) -> Result<UnitId, Play
         if mate.owner_id != unit.owner_id || mate.position != unit.position {
             continue;
         }
-        let rj = ruch_jednostka_of(state, mate);
+        let rj = unit_move_of(state, mate);
         let civilian = is_civilian_unit(&rj.category, rj.type_id.as_deref().unwrap_or(""));
         if civilian || rj.embarked == Some(true) || stack_group_id_of(&rj) != group {
             continue;
         }
-        let score = rj
-            .type_id
-            .as_deref()
-            .and_then(unit_record)
-            .map_or(0.0, |rec| rec.melee_attack as f64);
+        let record = rj.type_id.as_deref().and_then(unit_record).ok_or_else(|| {
+            PlayableError::FieldBattleUnsupported(format!(
+                "no unit record for stack mate {}",
+                mate.id.get()
+            ))
+        })?;
+        let score = record.melee_attack as f64;
         let better = match best {
             None => true,
             Some((id, s)) => score > s || (score == s && mate.id < id),
@@ -330,19 +346,19 @@ fn field_structure_bonus_pct(state: &PlayableState, q: i32, r: i32) -> u32 {
 }
 
 /// Web `preBattleSzanseAtkPct` (`main.ts:33287`) = `autoBattleWinPct(rosterFieldPowerM(atk), effectiveDefenderM(def))`.
-fn pre_battle_szanse_atk_pct(
+fn pre_battle_win_atk_pct(
     atk: &[Fighter],
     def: &[Fighter],
     terrain: &str,
     struct_bonus_pct: u32,
 ) -> u32 {
-    let lead_rola = atk
+    let lead_role = atk
         .first()
         .and_then(|f| unit_record(&f.type_id))
         .map(|rec| rec.rola_linia.clone())
         .unwrap_or_default();
     let m_atk = roster_field_m(atk);
-    let m_def = effective_defender_m_struct(def, terrain, &lead_rola, struct_bonus_pct);
+    let m_def = effective_defender_m_struct(def, terrain, &lead_role, struct_bonus_pct);
     auto_battle_win_pct(m_atk, m_def)
 }
 
@@ -402,14 +418,14 @@ pub fn resolve_field_battle_auto(
         .collect();
     apply_difficulty(state, &mut atk)?;
     apply_difficulty(state, &mut def)?;
-    let lead_rola = atk
+    let lead_role = atk
         .first()
         .and_then(|f| unit_record(&f.type_id))
         .map(|rec| rec.rola_linia.clone())
         .unwrap_or_default();
     let m_atk = roster_field_m(&atk);
     let m_def =
-        effective_defender_m_struct(&def, &battle.terrain, &lead_rola, battle.struct_bonus_pct);
+        effective_defender_m_struct(&def, &battle.terrain, &lead_role, battle.struct_bonus_pct);
     let counter = state.field_battles_resolved;
     let mut rng = seeded_rng(
         state.turn,
@@ -444,7 +460,7 @@ pub fn resolve_field_battle_auto(
     let mut rp = RosterPos::from_positions(state, &battle.atk_roster_ids, &battle.def_roster_ids);
     let dead_atk = apply_losses(state, &atk, result.loss_atk_pct);
     let dead_def = apply_losses(state, &def, result.loss_def_pct);
-    apply_movement(state, &battle, winner, &mut rp);
+    apply_movement(state, &battle, winner, &mut rp)?;
     if winner == FieldBattleWinner::Defender {
         state.selected_unit_id = None;
         for unit in &mut state.units {
@@ -474,7 +490,7 @@ fn apply_movement(
     battle: &PlayableFieldBattle,
     winner: FieldBattleWinner,
     rp: &mut RosterPos,
-) {
+) -> Result<(), PlayableError> {
     let hex = (battle.battle_q, battle.battle_r);
     let anchor = battle.attacker_unit_id.get().to_string();
     let atk_ids: Vec<String> = battle.atk_roster_ids.iter().map(u64::to_string).collect();
@@ -494,7 +510,7 @@ fn apply_movement(
                     place_fan_out_group(state, rp, &def_alive, &lead, hex, dir, None);
                 }
             }
-            move_atk_onto_hex(state, battle, rp, &anchor, &atk_alive, hex);
+            move_atk_onto_hex(state, battle, rp, &anchor, &atk_alive, hex)?;
         }
         FieldBattleWinner::Defender => {
             for id in &atk_alive {
@@ -502,7 +518,7 @@ fn apply_movement(
                 let Some((_, q, r)) = battle.atk_start.iter().find(|(s, _, _)| *s == uid) else {
                     continue;
                 };
-                set_position(state, uid, *q, *r);
+                set_position(state, uid, *q, *r)?;
                 rp.set(id, (*q, *r));
             }
         }
@@ -526,6 +542,7 @@ fn apply_movement(
         FieldBattleWinner::None => {}
     }
     spend_attack_mp(state, battle, &atk_ids);
+    Ok(())
 }
 
 /// Web `moveAtkRosterOntoBattleHex` (`post-battle-map.ts:357-379`): the anchor and the units from its start hex
@@ -537,7 +554,7 @@ fn move_atk_onto_hex(
     anchor: &str,
     atk_alive: &[String],
     hex: (i32, i32),
-) {
+) -> Result<(), PlayableError> {
     let anchor_start = battle
         .atk_start
         .iter()
@@ -562,7 +579,7 @@ fn move_atk_onto_hex(
         if !on_anchor_start {
             continue;
         }
-        set_position(state, uid, hex.0, hex.1);
+        set_position(state, uid, hex.0, hex.1)?;
         rp.set(id, hex);
         moved.push(idx);
     }
@@ -575,6 +592,7 @@ fn move_atk_onto_hex(
             state.units[i].movement = crate::domain::playable::MovementPoints::new(min_left);
         }
     }
+    Ok(())
 }
 
 /// Web `spendAttackMpOnLive` (`post-battle-map.ts:392-402`): living attackers (civilians other than the anchor skipped) lose 1 MP.
@@ -613,16 +631,21 @@ fn position_of_id(state: &PlayableState, id: &str) -> Option<(i32, i32)> {
     ))
 }
 
-fn set_position(state: &mut PlayableState, uid: u64, q: i32, r: i32) {
+/// Moves a unit to `(q, r)`. A coordinate outside `u16` is an error (no silent no-op); the callers pass
+/// positions that were `u16` values when the battle opened, so the error is not reachable from the battle path.
+fn set_position(state: &mut PlayableState, uid: u64, q: i32, r: i32) -> Result<(), PlayableError> {
     let (Ok(x), Ok(y)) = (u16::try_from(q), u16::try_from(r)) else {
-        return;
+        return Err(PlayableError::FieldBattleUnsupported(format!(
+            "position ({q},{r}) of unit {uid} is outside the map coordinate range"
+        )));
     };
     if let Some(unit) = state.units.iter_mut().find(|u| u.id.get() == uid) {
         unit.position = crate::domain::PositionDto::new(x, y);
     }
+    Ok(())
 }
 
 fn is_civilian_unit_state(state: &PlayableState, idx: usize) -> bool {
-    let rj = ruch_jednostka_of(state, &state.units[idx]);
+    let rj = unit_move_of(state, &state.units[idx]);
     is_civilian_unit(&rj.category, rj.type_id.as_deref().unwrap_or(""))
 }

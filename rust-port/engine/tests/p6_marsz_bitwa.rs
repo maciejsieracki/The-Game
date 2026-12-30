@@ -364,6 +364,47 @@ fn k5_scenario_setters_are_refused_while_window_is_open() {
     );
 }
 
+/// K5 (round 4, objection 1): city production and improvement commands are refused while the modal window is open.
+/// Web: `showPreBattle` opens the modal overlay (`ui/preBattle.ts:204-268`, `pushOverlay`); the port refuses with
+/// [`PlayableError::FieldBattleInProgress`] before any state change (`field_battle.rs`, header item 14).
+#[test]
+fn k5_production_and_improvements_are_refused_while_window_is_open() {
+    use civ_engine::domain::city_capture_apply::PlayableProductionKind;
+    let mut game = game(at_war(corridor(4, 1.0, 2)));
+    game.move_unit_with_attack(MOVER, pos(2), Some(TARGET))
+        .expect("order");
+    let before = game.state().clone();
+    assert!(matches!(
+        game.enqueue_city_production(1, PlayableProductionKind::Budynek, "fort"), // i18n-allow: existing wire variant name
+        Err(PlayableError::FieldBattleInProgress { .. })
+    ));
+    assert!(matches!(
+        game.remove_city_production(1, 0),
+        Err(PlayableError::FieldBattleInProgress { .. })
+    ));
+    assert!(matches!(
+        game.promote_city_production(1, 0),
+        Err(PlayableError::FieldBattleInProgress { .. })
+    ));
+    assert!(matches!(
+        game.set_city_production_paused(1, true),
+        Err(PlayableError::FieldBattleInProgress { .. })
+    ));
+    assert!(matches!(
+        game.build_improvement("fort", 0, 0),
+        Err(PlayableError::FieldBattleInProgress { .. })
+    ));
+    assert!(matches!(
+        game.undo_improvement("fort", 0, 0),
+        Err(PlayableError::FieldBattleInProgress { .. })
+    ));
+    assert_eq!(
+        game.state(),
+        &before,
+        "refused production and improvement commands do not change the state"
+    );
+}
+
 #[test]
 fn k5_save_with_window_does_not_contain_battle_as_web() {
     // Web: a save made from the window stores the state after the plan was cleared; the battle is not restored.
@@ -464,18 +505,18 @@ fn k2_fort_and_outpost_give_bonus_and_lower_attacker_odds() {
     assert_eq!(outpost.struct_bonus_pct, 50);
     assert_eq!(fort.struct_bonus_pct, 100);
     assert!(
-        bare.pre_battle_szanse_atk_pct > outpost.pre_battle_szanse_atk_pct,
+        bare.pre_battle_win_atk_pct > outpost.pre_battle_win_atk_pct,
         "bare {} outpost {}",
-        bare.pre_battle_szanse_atk_pct,
-        outpost.pre_battle_szanse_atk_pct
+        bare.pre_battle_win_atk_pct,
+        outpost.pre_battle_win_atk_pct
     );
     assert!(
-        outpost.pre_battle_szanse_atk_pct > fort.pre_battle_szanse_atk_pct,
+        outpost.pre_battle_win_atk_pct > fort.pre_battle_win_atk_pct,
         "outpost {} fort {}",
-        outpost.pre_battle_szanse_atk_pct,
-        fort.pre_battle_szanse_atk_pct
+        outpost.pre_battle_win_atk_pct,
+        fort.pre_battle_win_atk_pct
     );
-    assert!(fort.pre_battle_szanse_atk_pct <= 100);
+    assert!(fort.pre_battle_win_atk_pct <= 100);
 }
 
 /// K2 (round 1 defence, point 3): the attack anchor = `combatAnchorFor` (`game/stack-leader.ts:53`). A combat unit
@@ -557,8 +598,8 @@ fn k2_ai_difficulty_scales_defender_m_and_odds_not_attacker() {
     );
     // Odds at opening are whole percent (`autoBattleWinPct`); a stronger AI never raises the attacker's odds.
     // The exact odds are checked against the M values in the next test.
-    assert!(easy_window.pre_battle_szanse_atk_pct >= normal_window.pre_battle_szanse_atk_pct);
-    assert!(normal_window.pre_battle_szanse_atk_pct >= hard_window.pre_battle_szanse_atk_pct);
+    assert!(easy_window.pre_battle_win_atk_pct >= normal_window.pre_battle_win_atk_pct);
+    assert!(normal_window.pre_battle_win_atk_pct >= hard_window.pre_battle_win_atk_pct);
 }
 
 /// K2 (round 2, point 4): the odds are `autoBattleWinPct(M_atk, M_def)` (`auto-battle-power.ts:138-145`), i.e.
@@ -570,7 +611,7 @@ fn k2_pre_battle_odds_are_auto_battle_win_pct_of_the_same_m() {
         let outcome = game.resolve_field_battle_auto().expect("resolution");
         let expected = (100.0 * outcome.m_atk / (outcome.m_atk + outcome.m_def)).round() as u32;
         assert_eq!(
-            window.pre_battle_szanse_atk_pct, expected,
+            window.pre_battle_win_atk_pct, expected,
             "level {level}: m_atk {} m_def {}",
             outcome.m_atk, outcome.m_def
         );

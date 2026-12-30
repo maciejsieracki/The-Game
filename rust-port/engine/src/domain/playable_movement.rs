@@ -813,6 +813,16 @@ pub fn plan_march_to(
     attack_unit_id: Option<UnitId>,
     fog: &PlayableFogSession,
 ) -> Result<MarchOrderOutcome, PlayableError> {
+    // An order that cannot become an attack (no named target and no unit on the destination hex) runs on `state`
+    // directly: its refusals are all checked before the first mutation (`plan_march_to_inner`, steps 1-5), and the
+    // post-attack checks below are skipped. Only an order that may open a battle works on a copy, because the war
+    // consent and the battle opening can refuse after the march is planned (round 4, objection 6: no clone per order).
+    let may_attack =
+        attack_unit_id.is_some() || state.units.iter().any(|u| u.position == destination);
+    if !may_attack {
+        let (outcome, _) = plan_march_to_inner(state, unit_id, destination, None, fog)?;
+        return Ok(outcome);
+    }
     // The order works on a copy: a refusal (no war, unsupported battle hex) leaves `state` unchanged.
     let mut trial = state.clone();
     let (outcome, attack_target) =
