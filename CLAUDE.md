@@ -43,6 +43,10 @@ któregokolwiek → zgłoszenie zgubione. Ta komenda żyje TAKŻE w
 bo `playbook.md` i `README.md` wymagają świadomego `Read` i po kompaktowaniu
 długiej sesji potrafią zniknąć z pola widzenia. Historia incydentu: `playbook.md` → C-031.
 
+## ⚠ LIMIT RUND
+
+**Limit rund od 2026-12-30 (właściciel): 10 rund na jedno ID bez pytania o zgodę; po 10. rundzie `LIMIT-10-EXCEEDED` i decyzja właściciela. Tematy zatrzymane na dawnym limicie 5 kontynuują od kolejnej rundy bez pytania. Zastępuje wcześniejsze zapisy o limicie 5.**
+
 ## Bariery krytyczne
 
 - Każdy temat ma pełne ID, `GOAL`, kryteria końca, allowlistę i izolowany worktree.
@@ -71,7 +75,7 @@ długiej sesji potrafią zniknąć z pola widzenia. Historia incydentu: `playboo
 Każdy etap zapisuje w `dyspozycje/autobot/runs/<ID>/`:
 
 ```text
-STATUS: PASS | PASS-WITH-NOTES | FAIL | BLOCK | TIMEOUT | INFRA | LIMIT-5-EXCEEDED | DECISION_REQUIRED | INTEGRATION_PENDING
+STATUS: PASS | PASS-WITH-NOTES | FAIL | BLOCK | TIMEOUT | INFRA | LIMIT-10-EXCEEDED | DECISION_REQUIRED | INTEGRATION_PENDING
 DOMAIN: GAME | PROCESS | INFRA | INFORMATIONAL
 TEMAT: <pełne ID>
 GOAL: <cel końcowy>
