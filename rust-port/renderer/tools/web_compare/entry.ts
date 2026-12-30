@@ -778,6 +778,54 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
   (window as any).__TERRAIN = { web: got, rust: want };
   if (got !== want) throw new Error(`web_compare terrain: ${got} triangles in the web scene, ${want} in Rust`);
 }
+// The objects switched by the hex-count thresholds (R-CLAUDE-R3D-D1-MAPA-DUZA-
+// UPROSZCZENIA): coast layers (instances, strip height), cloud puffs, river
+// meshes and triangles of the `buildScene` graph against `scene.json`
+// `simplify` of the large-map scenes (tests/gpu_web_compare/large_maps.rs).
+// A strip height or a river batching that no pixel shows still fails.
+function checkSimplify(scene: THREE.Scene, want: any): unknown {
+  const coast = new Map<string, { instances: number; height: number }>();
+  let clouds = 0, riverMeshes = 0, riverTriangles = 0;
+  const near = (a: number, b: number) => Math.abs(a - b) < 1e-4;
+  scene.traverse((o: any) => {
+    if (!o.isMesh) return;
+    const g = o.geometry as THREE.BufferGeometry & { parameters?: any };
+    const p = g.parameters ?? {};
+    if (o.isInstancedMesh) {
+      // getCoastSharedGeometries (mapRenderStyle.ts:1490-1517), R = HEX_R.
+      const layer = g.type === 'CylinderGeometry' && near(p.radiusTop, HEX_R * 0.91) ? 'waterPool'
+        : g.type === 'CylinderGeometry' && near(p.radiusTop, HEX_R * 0.86) ? 'waterLagoon'
+          : g.type === 'BoxGeometry' && near(p.width, HEX_R * 1.04) ? 'waterEdge'
+            : g.type === 'BoxGeometry' && near(p.width, HEX_R * 0.78) ? 'waterTongue'
+              : g.type === 'BoxGeometry' && near(p.width, HEX_R * 1.02) ? 'landSand' : null;
+      if (!layer) return;
+      if (coast.has(layer)) throw new Error(`web_compare simplify: two ${layer} meshes`);
+      g.computeBoundingBox();
+      coast.set(layer, { instances: o.count, height: g.boundingBox!.max.y - g.boundingBox!.min.y });
+    } else if (g.type === 'IcosahedronGeometry' && (o.material as any).opacity === 0.9) {
+      clouds++; // addRobloxSkyDecor (robloxCity.ts:270-293)
+    } else if ([50, 55, 58].includes(o.renderOrder)) {
+      // River ribbons and mouths (scene.ts:2895-2992).
+      riverMeshes++;
+      riverTriangles += g.index!.count / 3;
+    }
+  });
+  const got = { coast: [...coast].map(([name, v]) => ({ coast: name, ...v })), clouds, riverMeshes, riverTriangles };
+  const bad: string[] = [];
+  const layers = new Set<string>([...coast.keys(), ...want.coast.map((c: any) => c.coast)]);
+  for (const name of layers) {
+    const w = coast.get(name);
+    const r = want.coast.find((c: any) => c.coast === name);
+    if (!w || !r || w.instances !== r.instances || !near(w.height, r.height)) {
+      bad.push(`${name} web ${JSON.stringify(w ?? null)} rust ${JSON.stringify(r ?? null)}`);
+    }
+  }
+  for (const k of ['clouds', 'riverMeshes', 'riverTriangles'] as const) {
+    if (got[k] !== want[k]) bad.push(`${k} web ${got[k]} rust ${want[k]}`);
+  }
+  if (bad.length) throw new Error(`web_compare simplify: ${bad.join('; ')}`);
+  return got;
+}
 // Extra scene input (`scene.json` of tests/gpu_web_compare.rs,
 // R-CLAUDE-R3D-WEB-COMPARE-SCENY): fog sets for `setFog`, cities for
 // `CityRenderer.sync` (models, stat badges, hex outlines), units for
@@ -795,6 +843,7 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
   const opts = sc.opts ? { ...(w.__OPTS ?? {}), ...sc.opts } : w.__OPTS;
   const res = await buildScene(map, canvas, opts);
   if (sc.terrainTriangles !== undefined) checkTerrain(res.scene, sc.terrainTriangles);
+  const simplify = sc.simplify ? checkSimplify(res.scene, sc.simplify) : undefined;
   // `terraces`: terraces built after the scene (syncHexUlepszenieFields).
   for (const hexKey of sc.terracesBuilt ?? []) map.hexes[hexKey].ulepszenia = ['tarasy'];
   if (sc.camera) {
@@ -1042,6 +1091,6 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
   }
   const camInfo = { pos: res.camera.position.toArray() };
   const siegeInfo = sieges ? checkSiegeZoom(res, map, canvas, sieges, sc.siege) : {};
-  w.__CAM = { terrainTriangles: w.__TERRAIN, ...zoomInfo, ...signInfo, ...siegeInfo, drawOrder, ...camInfo, fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
+  w.__CAM = { terrainTriangles: w.__TERRAIN, simplify, ...zoomInfo, ...signInfo, ...siegeInfo, drawOrder, ...camInfo, fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
   w.__DONE = true;
 })().catch(e => { (window as any).__ERR = String(e && e.stack || e); });

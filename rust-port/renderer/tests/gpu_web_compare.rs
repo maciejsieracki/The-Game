@@ -205,6 +205,10 @@
 mod battle;
 #[path = "fixtures/session_map/mod.rs"]
 mod fixture;
+#[path = "fixtures/large_maps/mod.rs"]
+mod large_map_fixture;
+#[path = "gpu_web_compare/large_maps.rs"]
+mod large_maps;
 #[path = "web_compare_marks/mod.rs"]
 mod marks;
 #[path = "gpu_web_compare/models.rs"]
@@ -1435,7 +1439,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors", "battle_field", "battle_desert", "battle_siege", "battle_field_near"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors", "battle_field", "battle_desert", "battle_siege", "battle_field_near", "lite_medium_at", "lite_medium_above", "lite_large_at", "lite_large_above", "river_fast_below", "river_fast_at"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -3354,13 +3358,16 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         battle::run(&ctx, &scene);
         return;
     }
+    let large = large_maps::find(&scene);
     let (map_w, map_h) = if scene == "large" {
         (LARGE_W, LARGE_H)
     } else {
-        (MAP_W, MAP_H)
+        large.map_or((MAP_W, MAP_H), |s| (s.width, s.height))
     };
     let mut full = if scene == "rivers" {
         fixture::river_map(map_w, map_h)
+    } else if large.is_some() {
+        large_map_fixture::large_map(map_w, map_h)
     } else {
         scene_map(map_w, map_h)
     };
@@ -3404,6 +3411,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         object_hexes(&full, &scene)
     } else if let Some(hexes) = models::focus(&scene) {
         hexes
+    } else if let Some(s) = large {
+        large_maps::focus(s)
     } else if scene == "hills" {
         hill_hexes(&full, map_object_count(&scene))
     } else if scene == SMALL_OBJECTS_SCENE {
@@ -3473,7 +3482,10 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     // (`mapRenderStyle.ts:113-127`; low → lite, medium → lite above 3000
     // hexes, high → full) and gives 14 or 36 clouds (`robloxCity.ts:278`).
     let cloud_preset = cloud_scene_preset(&scene);
-    let detail = cloud_preset.map_or(MapDetailQuality::High, |p| p.1);
+    let detail = large.map_or_else(
+        || cloud_preset.map_or(MapDetailQuality::High, |p| p.1),
+        |s| s.detail,
+    );
     let mut terrain = build_session_terrain(&terrain_compact.compact, detail).expect("compact map");
     if scene == "shore" && drop_object {
         // Negative test of `shore`: the shallow-water pool / edge strips in
@@ -3532,6 +3544,10 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         }
         if scene == SMALL_OBJECTS_SCENE {
             c.cam_dist *= SMALL_ZOOM;
+            j["dist"] = serde_json::json!(c.cam_dist);
+        }
+        if large.is_some() {
+            c.cam_dist = large_maps::CAM_DIST;
             j["dist"] = serde_json::json!(c.cam_dist);
         }
         (c, Some(j))
@@ -4060,6 +4076,13 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             "camera": cam_json.clone().expect("shore camera"),
         });
     }
+    if let Some(s) = large {
+        scene_json = serde_json::json!({
+            "roi": large_maps::rois(s, &cam),
+            "camera": cam_json.clone().expect("large map camera"),
+            "opts": { "mapDetailQuality": web_detail(s.detail) },
+        });
+    }
     if scene == "selection" {
         let (all, mut json) = selection_scene(&compact.compact, focus[0], false);
         json["roi"] = serde_json::Value::Array(
@@ -4170,6 +4193,11 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         .collect();
     assert!(unlisted.is_empty(), "no web shadow flags for {unlisted:?}");
     scene_json["terrainTriangles"] = ground_triangles.into();
+    if large.is_some() {
+        let counts = large_maps::draw_counts(&batches);
+        report(&format!("WEB COMPARE: scene {scene:?} simplify {counts}"));
+        scene_json["simplify"] = counts;
+    }
     scene_json["drawOrder"] = draw_order_json(&batches, &cam, (frame_w, frame_h));
     if let Some(name) = CHANGED_OBJECTS_ENV
         .iter()
