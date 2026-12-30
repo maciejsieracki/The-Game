@@ -59,6 +59,10 @@ concurrency:
 # msrv job passed in both attempts.  The crash was not reproduced locally
 # (Mesa 25.2.8); serial tests are a mitigation, not a proven fix.  A crash
 # fails the step and is not retried.
+# Since R-CLAUDE-D5-CI-RENDERER-TESTY-DWA-RAZY-20261230 the linux job has no
+# CPU-only test step: the gpu step is the only test run there. A crash in a
+# binary that mixes CPU and gpu tests hides that binary's CPU results, and the
+# non-gpu build is only compiled and linted (see the comment above the gpu step).
 jobs:
   linux:
     name: Format, clippy and tests (no GPU)
@@ -109,24 +113,42 @@ jobs:
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets --features gpu -- -D warnings
 
-      # The test steps below run after a red format or clippy step, so a lint
-      # failure does not hide the test results; the job still ends red (no
-      # continue-on-error). They need the Rust install to have passed
-      # (steps.rust / steps.lavapipe outcome), so a failed checkout or toolchain
-      # install does not add a second, misleading error. Checked by
-      # tools/rust-testy-po-lint.mjs.
-      - name: Tests (CPU only)
-        if: (success() || failure()) && steps.rust.outcome == 'success'
-        run: cargo test --locked --all-targets
-
+      # There is no separate CPU-only test step: the gpu test step below runs
+      # every test of this job (the 856 CPU test names are a subset of its 1001
+      # names; measured with `cargo test -- --list`, see
+      # dyspozycje/autobot/runs/R-CLAUDE-D5-CI-RENDERER-TESTY-DWA-RAZY-20261230/
+      # 10-operator-r1.md and the key files cpu-keys.txt / gpu-keys.txt there), and the
+      # clippy step above still compiles the build without the gpu feature.
+      # The test step runs after a red format or clippy step, so a lint failure
+      # does not hide the test results; the job still ends red (no
+      # continue-on-error). It needs the Rust install to have passed (steps.rust
+      # outcome), so a failed checkout or toolchain install does not add a second,
+      # misleading error. It does not need the lavapipe install to pass: without
+      # an adapter every gpu test reports SKIPPED and the grep below fails the
+      # step. Checked by tools/rust-testy-po-lint.mjs.
       - name: Install Mesa lavapipe (Vulkan CPU adapter for the gpu tests)
         id: lavapipe
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: |
           bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends mesa-vulkan-drivers libvulkan1
 
+      # Coverage of this step (R-CLAUDE-D5-CI-RENDERER-TESTY-DWA-RAZY-20261230):
+      # - It is the only test run of the linux job. It runs every CPU test name
+      #   (856, same binary and same name; lists in the run directory:
+      #   cpu-keys.txt and gpu-keys.txt, measured by `cargo test -- --list`)
+      #   plus 145 gpu-only names, 1001 in total.
+      # - Build without the gpu feature: no test step runs it. It is compiled
+      #   and linted by "Clippy (CPU only)" (`cargo clippy --locked --all-targets
+      #   -- -D warnings`). The source has no cfg(not(feature = "gpu")) branch.
+      #   tests/cpu_sanity.rs compares gpu_feature_enabled() with
+      #   cfg!(feature = "gpu"); CI runs it only in the gpu build, where it is
+      #   true, so its `false` case is not run by CI any more.
+      # - A SIGSEGV in a test binary that mixes CPU and gpu tests (the gpu::
+      #   unit tests in src/lib.rs, tests/label_zoom_web.rs,
+      #   tests/view_frame_objects.rs) stops the whole binary, so the CPU results
+      #   of that binary are not reported. The step fails in that case.
       - name: Tests (feature gpu, on lavapipe, serial; SKIPPED without adapter fails)
-        if: (success() || failure()) && steps.lavapipe.outcome == 'success'
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: |
           set -eo pipefail
           cargo test --locked --all-targets --features gpu --no-fail-fast -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/gpu-tests.log"
