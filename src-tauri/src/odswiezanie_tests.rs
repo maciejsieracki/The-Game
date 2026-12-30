@@ -4,6 +4,7 @@
 use super::render_payload_fog_tests::{new_session_with, run, Engine};
 use super::*;
 use civ_client::{MapDetailQuality, RenderClient};
+use civ_engine::domain::map_gen_progress::{MapGenPhaseKey, MapGenProgress};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -279,6 +280,78 @@ fn orders_keep_their_order_off_the_sending_thread() {
         want.push((number.to_string(), "answer", turn));
     }
     assert_eq!(got, want);
+}
+
+/// `handle_with_progress` called from the engine thread: the reports come one by one while the map is made,
+/// all of them before the event and the answer of the same command, and the next command waits for its turn.
+#[test]
+fn map_generation_progress_goes_before_the_answer_on_the_engine_thread() {
+    #[derive(Debug, PartialEq)]
+    enum Entry {
+        Progress(MapGenProgress),
+        Event,
+        Answer(&'static str),
+    }
+    let engine = small_session(13_732).0;
+    let worker = EngineThread::spawn();
+    let (log, seen) = mpsc::channel();
+    let request = |id: &str, seed: u32| -> BridgeRequest {
+        serde_json::from_value(serde_json::json!({
+            "contractVersion": 1, "requestId": id,
+            "command": {"kind": "create_session", "params": {"seed": seed, "mapSize": "Malenki"}},
+        }))
+        .expect("request")
+    };
+    // The second creation has the same map: it is answered from the map cache.
+    for (id, seed) in [("generated", 424_243), ("cached", 424_243)] {
+        let (engine, log, request) = (engine.clone(), log.clone(), request(id, seed));
+        worker.run(move || {
+            let reports = log.clone();
+            let sink = Box::new(move |event| reports.send(Entry::Progress(event)).expect("log"));
+            let dispatch = lock_engine(&engine)
+                .expect("lock")
+                .handle_with_progress(request, sink)
+                .expect(id);
+            for _ in &dispatch.events {
+                log.send(Entry::Event).expect("log");
+            }
+            log.send(Entry::Answer(id)).expect("log");
+        });
+    }
+    let last = log;
+    worker.run(move || {
+        let request = BridgeRequest::new("next", EngineCommand::GetState);
+        handle_request(&engine, request, |_, _| {}).expect("get_state");
+        last.send(Entry::Answer("next")).expect("log");
+    });
+
+    let mut got = Vec::new();
+    while let Ok(entry) = seen.recv_timeout(Duration::from_secs(120)) {
+        got.push(entry);
+    }
+    let done = Entry::Progress(MapGenProgress {
+        phase_key: MapGenPhaseKey::Done,
+        pct: 100,
+        phase_num: 10,
+        phase_total: 10,
+    });
+    let reports = got
+        .iter()
+        .take_while(|entry| matches!(entry, Entry::Progress(_)))
+        .count();
+    assert!(reports > 10, "{got:?}");
+    assert_eq!(got[reports - 1], done);
+    assert_eq!(
+        got[reports..],
+        [
+            Entry::Event,
+            Entry::Answer("generated"),
+            done,
+            Entry::Event,
+            Entry::Answer("cached"),
+            Entry::Answer("next"),
+        ]
+    );
 }
 
 #[test]
