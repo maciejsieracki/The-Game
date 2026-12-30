@@ -109,19 +109,19 @@ pub enum EngineCommand {
     /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: web `setPaused` (`ui/cityPanel.ts:9005`): wstrzymuje (`true`)
     /// albo wznawia (`false`) produkcje miasta gracza; kolejka i postep bez zmian.
     SetCityProductionPaused { city_id: u64, paused: bool },
-    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: web `selectPlayerResearchSlug` (`gra/src/main.ts:8578`): sets the explicit
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: web `selectPlayerResearchSlug` (`gra/src/main.ts:8578`): sets the explicit
     /// research target of the human seat. A refusal (unknown, researched, unavailable) leaves the state unchanged.
     /// The client passes only the id.
     SetResearchTarget { tech_id: String },
-    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: web `enqueueOrSetPlayerResearchSlug` (`main.ts:8630`): adds a tech to the
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: web `enqueueOrSetPlayerResearchSlug` (`main.ts:8630`): adds a tech to the
     /// research plan (on an empty plan the tech becomes the target).
     EnqueueResearchTarget { tech_id: String },
-    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: web `dequeuePlayerResearchSlug` (`main.ts:8642`): removes an item from the plan.
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: web `dequeuePlayerResearchSlug` (`main.ts:8642`): removes an item from the plan.
     DequeueResearchTarget { tech_id: String },
-    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: web `reorderPlayerResearchQueue` (`main.ts:8660`): moves a plan item
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: web `reorderPlayerResearchQueue` (`main.ts:8660`): moves a plan item
     /// from index `from_index` to index `to_index` (0 = target); the plan is rebuilt in the new order.
     ReorderResearchPlan { from_index: u64, to_index: u64 },
-    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224 (criterion K2): read-only research view of the human seat (web
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224` (criterion K2): read-only research view of the human seat (web
     /// `getResearchState`, `getResearchPlanSnapshot` and the available techs): pool, target, cost, progress, turns
     /// left, plan and every tech with its state (researched, in plan, available, locked). Answered with `State`
     /// (unchanged state) plus `humanResearch`; no `StateChanged`. Additive: `CONTRACT_VERSION` stays 1.
@@ -862,7 +862,7 @@ pub struct BridgeResponse {
     /// a sibling field like `fieldPower`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tile_yield: Option<HexYieldDto>,
-    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: answer of [`EngineCommand::GetHumanResearch`] next to `result` (`State`);
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: answer of [`EngineCommand::GetHumanResearch`] next to `result` (`State`);
     /// a sibling field like `tileYield`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub human_research: Option<civ_engine::domain::player_research::HumanResearchDto>,
@@ -1058,7 +1058,7 @@ pub trait EnginePort {
         ))
     }
 
-    /// R-CLAUDE-D6-BADANIA-GRACZA-20261224: [`EngineCommand::GetHumanResearch`]: the unchanged state and the research
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: [`EngineCommand::GetHumanResearch`]: the unchanged state and the research
     /// view of the human seat. Adapters without a game session reject it.
     fn human_research(
         &mut self,
@@ -1435,7 +1435,7 @@ fn tile_yield_for_hex(state: &EngineState, q: i32, r: i32) -> Result<HexYieldDto
     })
 }
 
-/// R-CLAUDE-D6-BADANIA-GRACZA-20261224: builder of the research answer of [`EngineCommand::GetHumanResearch`]
+/// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: builder of the research answer of [`EngineCommand::GetHumanResearch`]
 /// (`PlayableGame::human_research_dto`, web `getResearchState` and the plan snapshot). Engine failures are internal.
 fn human_research_for_game(
     game: &PlayableGame,

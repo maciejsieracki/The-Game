@@ -1,24 +1,34 @@
-//! R-CLAUDE-D6-BADANIA-GRACZA-20261224 (D6 item 75): research of the human player driven by engine commands.
+//! `R-CLAUDE-D6-BADANIA-GRACZA-20261224` (D6 item 75): research of the human player driven by engine commands.
 //! Web pin: `07d2fbd72`. The human seat keeps a science pool, the tech being researched (`badana`), an explicit
 //! target and a FIFO queue behind it. The set of researched techs stays ONE set, in
 //! `stores.researched_techs_by_owner` (shared with production and AI, no second copy).
 //!
-//! Web action -> function -> side effects (K1):
+//! Web action -> function -> side effects (K1). Line numbers are of the pin `07d2fbd72`; `main.ts` is
+//! `gra/src/main.ts`, `playerState.ts` is `gra/src/game/playerState.ts`.
 //!
-//! | action (command)            | web `gra/src/main.ts` (pin)                          | web `gra/src/game/playerState.ts` (pin)                  | side effects                                                                                                  |
-//! |-----------------------------|------------------------------------------------------|----------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
-//! | set target                  | `selectPlayerResearchSlug` :8578                     | `setPlayerResearchTarget` :471 (prereqs, epoch gates, `researchGatesMet`) | writes `playerResearchTargetId` only; queue and `badana` unchanged; refusal leaves state unchanged           |
-//! | add to plan                 | `enqueueOrSetPlayerResearchSlug` :8630               | `enqueueResearchTarget` :558 (loose check, duplicates, `RESEARCH_QUEUE_MAX`) | empty plan: new item becomes the target, otherwise appended to the queue                                |
-//! | remove from plan           | `dequeuePlayerResearchSlug` :8642                    | `dequeueResearchTarget` :588                             | removing the target promotes the queue head to the target; removing a queue item keeps the FIFO order          |
-//! | reorder plan                | `reorderPlayerResearchQueue` :8660 (clear and rebuild)| `clearResearchQueue` :604 + `enqueueResearchTarget`      | plan = target + queue; rebuilt in the new order, so the first item becomes the target                          |
-//! | start of a new game         | `newGame` :44932-44940 (`grantTechEpokWczesniejszych`)| (research.ts:596: `braz` grants `Kamień`, `zelazo` grants `Kamień` and `Brąz`, exact label match) | researched set filled once; `playerResearchTargetId`, queue and `badana` start empty                        |
-//! | end of turn (human step)    | `triggerPlayerEndTurn` ~:39013 (`researchStep(player, ...)`) | `researchStep` :362                                | pool += city income (0 until D6-17); tech completed: cost subtracted, tech added to the set, next target from the queue |
-//! | save                        | `main.ts` :37214-37228 (`gracze[]`, no `playerResearchTargetId`) | n/a                                          | `pool`, `badana`, `queue` and researched set are saved; the explicit target is not (web behaviour)            |
-//! | load                        | `main.ts` :46412-46421                               | n/a                                                      | target is `None` after load; `badana` and queue come back                                                     |
+//! | action (command)            | web (pin)                                                   | web helper (pin)                                          | side effects                                                                                                  |
+//! |-----------------------------|-------------------------------------------------------------|-----------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
+//! | set target                  | `selectPlayerResearchSlug` main.ts:8578 (`player`, gate `researchGateForOwner(0)`) | `setPlayerResearchTarget` playerState.ts:509 (prereqs, epoch gates, `researchGatesMet`) | writes `playerResearchTargetId` only; queue and `badana` unchanged; refusal leaves state unchanged           |
+//! | add to plan                 | `enqueueOrSetPlayerResearchSlug` main.ts:8630               | `enqueueResearchTarget` playerState.ts:607 (loose check, duplicates, `RESEARCH_QUEUE_MAX`) | empty plan: new item becomes the target, otherwise appended to the queue                                |
+//! | remove from plan            | `dequeuePlayerResearchSlug` main.ts:8642                    | `dequeueResearchTarget` playerState.ts:640                | removing the target promotes the queue head to the target; removing a queue item keeps the FIFO order          |
+//! | reorder plan                | `reorderPlayerResearchQueue` main.ts:8660; the rebuild is main.ts:8674 (`dequeueResearchTarget` for every plan item) and main.ts:8675 (`enqueueResearchTarget` in the new order) | `clearResearchQueue` playerState.ts:656 is NOT called by the web | plan = target + queue, rebuilt in the new order, so the first item becomes the target. The port clears the target and the queue, then enqueues in the new order; the vectors (K3) check that both give the same state |
+//! | start of a new game         | `newGame` main.ts:44933 (`grantTechEpokWczesniejszych`), resets at main.ts:44935-44936 | `grantTechEpokWczesniejszych` research.ts:596 (`braz` grants `Kamień`, `zelazo` grants `Kamień` and `Brąz`, exact label match) | researched set filled once; `playerResearchTargetId`, queue and `badana` start empty                        |
+//! | end of turn (human step)    | `runWorldEndTurn` main.ts:38130; the human step is main.ts:39013 (`researchStep(player, ...)`); called from `endActiveHumanTurn` main.ts:43587 (call at :43733) | `researchStep` playerState.ts:375 (doc comment from :359) | pool += city income (0 until D6-17); tech completed: cost subtracted, tech added to the set, next target from the queue |
+//! | save                        | `main.ts` :37213-37228 (`graczeSave`, no `playerResearchTargetId`) | n/a                                                | `pool`, `badana`, `queue` and researched set are saved; the explicit target is not (web behaviour)            |
+//! | load                        | `restoreGameFromSave` main.ts:46225; fields main.ts:46417-46421 | n/a                                                    | `badana` and queue come back. The target is NOT reset by the web load: the primary seat keeps the live `player` object (main.ts:46415), so in the same page session the target survives. A page reload starts with an empty target. The port builds a new state on load, so its target is empty: it matches the page reload, not the same-session case |
+//!
+//! Order of the end-of-turn research (web `runWorldEndTurn`): AI research selection (main.ts:38990), then the human
+//! step (main.ts:39013), then the AI phase with recruitment and actions (main.ts:39800 and onward). The port runs
+//! the same order in `advance_turn` (`ai_turn_exec::run_ai_phase_research`, this step, then
+//! `ai_turn_exec::run_ai_phase_after_research`).
 //!
 //! Scope and gaps of this module (see the run report for the full list): the era and money multiplier changes
 //! made by `researchStep` are not stored (D6-36 `AWANS-EPOKI`); the human income from cities is 0 (D6-17); the
-//! read-only state is exposed as a domain view, not yet as a bridge query.
+//! web credits science to every human seat (main.ts:38896-38900) but runs the research commands and the research
+//! step for the primary seat only (main.ts:8580 and main.ts:39013). This module keeps the state per seat in the map
+//! `economy.human_research_by_owner`, while the commands and the step act on the primary seat (`HUMAN_OWNER_ID`),
+//! as in the web. Per-seat commands are a decision for the owner (see the run report). The read-only state is
+//! exposed through the bridge query `get_human_research` (K2).
 
 use std::collections::BTreeSet;
 use std::fmt;

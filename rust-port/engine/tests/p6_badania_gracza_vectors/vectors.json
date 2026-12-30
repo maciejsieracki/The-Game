@@ -1,18 +1,18 @@
 {
  "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
  "node": "v22.24.0",
- "source": "gra/src/game/playerState.ts, research.ts, difficulty-cost.ts, tech-tempo.ts (uruchomione bez zmian); gra/src/main.ts:8660-8679 reorderPlayerResearchQueue (wycinek wykonany w node)",
+ "source": "gra/src/game/playerState.ts, research.ts, difficulty-cost.ts, tech-tempo.ts (run unchanged); gra/src/main.ts:8660-8679 reorderPlayerResearchQueue (extracted piece, executed in node)",
  "techTableDiffs": {
   "idField": 32,
   "odblokowujeBudynek": 5,
   "uwagi": 1,
   "research": 0
  },
- "techTableNote": "pola badan (RESEARCH_FIELDS) i znacznik pieniadza zgodne z danymi silnika Rust; roznice opisowe w techTableDiffs",
+ "techTableNote": "research fields (RESEARCH_FIELDS) and the money flag match the Rust engine data; descriptive differences are in techTableDiffs",
  "queueMax": 4,
  "cases": [
   {
-   "name": "plan-pelny-odmowy-zmiana-kolejnosci",
+   "name": "plan-full-refusals-and-reorder",
    "epoch": "kamien",
    "speed": "standardowa",
    "difficulty": "normal",
@@ -529,7 +529,7 @@
    ]
   },
   {
-   "name": "zbadana-odmowa-i-tura-z-dokladnym-kosztem",
+   "name": "researched-refusal-and-turn-with-exact-cost",
    "epoch": "kamien",
    "speed": "standardowa",
    "difficulty": "normal",
@@ -702,7 +702,7 @@
    ]
   },
   {
-   "name": "zakonczenie-pomija-niespelniony-warunek-w-kolejce",
+   "name": "finish-skips-unmet-queue-item",
    "epoch": "kamien",
    "speed": "standardowa",
    "difficulty": "normal",
@@ -866,7 +866,7 @@
    ]
   },
   {
-   "name": "kilka-technologii-w-jednym-kroku",
+   "name": "several-techs-in-one-step",
    "epoch": "kamien",
    "speed": "standardowa",
    "difficulty": "normal",
@@ -995,7 +995,7 @@
    ]
   },
   {
-   "name": "brak-celu-pierwsza-dostepna",
+   "name": "no-target-first-available",
    "epoch": "kamien",
    "speed": "standardowa",
    "difficulty": "normal",
@@ -1061,7 +1061,7 @@
    ]
   },
   {
-   "name": "zmiana-kolejnosci-wielu-pozycji",
+   "name": "reorder-several-items",
    "epoch": "kamien",
    "speed": "standardowa",
    "difficulty": "normal",
@@ -1302,7 +1302,7 @@
    ]
   },
   {
-   "name": "bramka-budynku-cel-niedostepny-w-turze",
+   "name": "building-gate-target-unavailable-in-turn",
    "epoch": "zelazo",
    "speed": "standardowa",
    "difficulty": "normal",
@@ -1533,7 +1533,7 @@
    ]
   },
   {
-   "name": "start-braz-zbadana-na-starcie",
+   "name": "start-bronze-researched-at-start",
    "epoch": "braz",
    "speed": "standardowa",
    "difficulty": "normal",
@@ -1709,7 +1709,7 @@
    ]
   },
   {
-   "name": "start-zelazo-zbadana-na-starcie",
+   "name": "start-iron-researched-at-start",
    "epoch": "zelazo",
    "speed": "standardowa",
    "difficulty": "normal",
@@ -1892,7 +1892,7 @@
    ]
   },
   {
-   "name": "tempo-szybka-trudnosc-easy",
+   "name": "pace-szybka-difficulty-easy",
    "epoch": "kamien",
    "speed": "szybka",
    "difficulty": "easy",
@@ -2134,7 +2134,7 @@
    ]
   },
   {
-   "name": "tempo-szybka-trudnosc-normal",
+   "name": "pace-szybka-difficulty-normal",
    "epoch": "kamien",
    "speed": "szybka",
    "difficulty": "normal",
@@ -2376,7 +2376,7 @@
    ]
   },
   {
-   "name": "tempo-szybka-trudnosc-hard",
+   "name": "pace-szybka-difficulty-hard",
    "epoch": "kamien",
    "speed": "szybka",
    "difficulty": "hard",
@@ -2618,7 +2618,7 @@
    ]
   },
   {
-   "name": "tempo-standardowa-trudnosc-easy",
+   "name": "pace-standardowa-difficulty-easy",
    "epoch": "kamien",
    "speed": "standardowa",
    "difficulty": "easy",
@@ -2860,7 +2860,7 @@
    ]
   },
   {
-   "name": "tempo-standardowa-trudnosc-normal",
+   "name": "pace-standardowa-difficulty-normal",
    "epoch": "kamien",
    "speed": "standardowa",
    "difficulty": "normal",
@@ -3102,7 +3102,7 @@
    ]
   },
   {
-   "name": "tempo-standardowa-trudnosc-hard",
+   "name": "pace-standardowa-difficulty-hard",
    "epoch": "kamien",
    "speed": "standardowa",
    "difficulty": "hard",
@@ -3344,7 +3344,7 @@
    ]
   },
   {
-   "name": "tempo-dluga-trudnosc-easy",
+   "name": "pace-dluga-difficulty-easy",
    "epoch": "kamien",
    "speed": "dluga",
    "difficulty": "easy",
@@ -3586,7 +3586,7 @@
    ]
   },
   {
-   "name": "tempo-dluga-trudnosc-normal",
+   "name": "pace-dluga-difficulty-normal",
    "epoch": "kamien",
    "speed": "dluga",
    "difficulty": "normal",
@@ -3828,7 +3828,7 @@
    ]
   },
   {
-   "name": "tempo-dluga-trudnosc-hard",
+   "name": "pace-dluga-difficulty-hard",
    "epoch": "kamien",
    "speed": "dluga",
    "difficulty": "hard",

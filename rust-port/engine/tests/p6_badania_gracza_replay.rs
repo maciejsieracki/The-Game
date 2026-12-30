@@ -1,4 +1,4 @@
-//! R-CLAUDE-D6-BADANIA-GRACZA-20261224 (D6 item 75, criterion K3): replay of the vectors generated from the running
+//! `R-CLAUDE-D6-BADANIA-GRACZA-20261224` (D6 item 75, criterion K3): replay of the vectors generated from the running
 //! web code (pin `07d2fbd72`, `tests/p6_badania_gracza_vectors/generator.mjs`).
 //!
 //! Every case starts a normal new game with the case's epoch, pace and difficulty, then applies the recorded actions

@@ -1,5 +1,5 @@
-//! R-CLAUDE-D6-BADANIA-GRACZA-20261224 (D6 item 75): human research driven by engine commands.
-//! Web pin: `07d2fbd72` (`gra/src/main.ts` 8578-8660, `gra/src/game/playerState.ts` 362-670).
+//! `R-CLAUDE-D6-BADANIA-GRACZA-20261224` (D6 item 75): human research driven by engine commands.
+//! Web pin: `07d2fbd72` (`gra/src/main.ts` 8578-8690, `gra/src/game/playerState.ts` 359-670).
 //!
 //! The expected values come from the rules of the web functions, not from a copy of the port code. Tests that
 //! read game data never write a tech name by hand: the ids come from the tech table or from the research view.
@@ -465,8 +465,12 @@ fn save_load_and_the_next_turn_match_the_game_without_save() {
     );
 }
 
+// The web does not save `playerResearchTargetId` (main.ts:37213-37228). A page reload therefore starts with an empty
+// target, which is what this test checks. Within one web page session the target survives the load (the primary
+// seat keeps the live `player` object, main.ts:46415, and the load does not reset the target); the engine load
+// always builds a new state, so that same-session case is not reproduced (see the run report, K6).
 #[test]
-fn explicit_target_that_is_not_current_is_lost_on_load_as_in_the_web() {
+fn explicit_target_that_is_not_current_is_lost_on_load_as_after_a_page_reload() {
     let mut game = new_game_with_city();
     let available = game.human_research_view().expect("view").available;
     let chosen = available[1].clone();
@@ -476,7 +480,7 @@ fn explicit_target_that_is_not_current_is_lost_on_load_as_in_the_web() {
     assert_eq!(
         loaded.human_research_view().expect("view").target_id,
         None,
-        "web does not save playerResearchTargetId"
+        "web does not save playerResearchTargetId; a page reload starts without it"
     );
     // The next turn then differs by design: the reference picks the explicit target, the loaded game the first
     // available tech (both as the web does on the same data).
