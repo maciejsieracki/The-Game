@@ -50,7 +50,7 @@ Nie zmieniono: `rust-port/engine/src/**`, `gra/`, `WERSJE.md`. `Cargo.toml` i `t
 
 - `cargo test --locked --test suite_g06 barbarian_camps_web_vectors` (po zmianach, także po rustfmt): 13 passed, 0 failed.
 - `cargo test --locked --test suite_g06` (pełny): 519 passed, 0 failed, 1 ignored (poprzednio 515 passed; +4 nowe testy/rozdzielenia).
-- Mutacja czerwieni: `rust-port/engine/src/domain/barbarians.rs:490` — `.is_some_and(|tile| tile.terrain.is_passable_land())` → `.is_some_and(|tile| tile.terrain.is_passable_land() || tile.terrain == Terrain::Tundra)` (symulacja naprawy D-1 na pierścieniu 1). Wynik: EXIT=101, `test result: FAILED. 12 passed; 1 failed`, jedyny czerwony test `known_divergence_tick_first_candidate_tundra` (panic `barbarian_camps_web_vectors.rs:433`). Plik przywrócony kopią (`barbarians.rs.orig`), `cmp` potwierdza identyczność z HEAD.
+- Mutacja czerwieni: `rust-port/engine/src/domain/barbarians.rs:490` — `.is_some_and(|tile| tile.terrain.is_passable_land())` → `.is_some_and(|tile| tile.terrain.is_passable_land() || tile.terrain == Terrain::Tundra)` (symulacja naprawy D-1 na pierścieniu 1). Wynik: EXIT=101, `test result: FAILED. 12 passed; 1 failed`, jedyny czerwony test `known_divergence_tick_first_candidate_tundra` (panic `barbarian_camps_web_vectors.rs:444`). Plik przywrócony kopią (`barbarians.rs.orig`), `cmp` potwierdza identyczność z HEAD.
 
 ## Bramki (FC)
 
