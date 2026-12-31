@@ -34,6 +34,8 @@ mod p6_8d_citizen_upkeep;
 mod p6_8e_upkeep_p1;
 #[path = "../p6_adv_q4_pipeline.rs"]
 mod p6_adv_q4_pipeline;
+#[path = "../p6_d4_golden_large.rs"]
+mod p6_d4_golden_large;
 #[path = "../p6_k5doc_t8.rs"]
 mod p6_k5doc_t8;
 #[path = "../p6_k5loop_siege_atk_a.rs"]
