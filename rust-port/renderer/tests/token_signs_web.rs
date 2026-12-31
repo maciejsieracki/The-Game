@@ -170,7 +170,7 @@ fn check_star(b: &MeshBatch, outline: bool) {
     assert_eq!(b.indices.len(), 36 * 3);
     assert_eq!(b.normals.len(), b.positions.len());
     let mut arms = 0;
-    for p in b.positions.chunks_exact(3) {
+    for p in b.positions.as_chunks::<3>().0 {
         let [x, y, z] = [p[0], p[1], p[2]].map(f64::from);
         let r = x.hypot(y);
         assert!(
@@ -212,7 +212,7 @@ fn stars_follow_the_level_and_the_web_geometry() {
         let id = (n + 1).to_string();
         let token = r.token(&id).expect("token").position();
         let own = named(&all, &format!("stars:{id}"));
-        for (pair, x) in own.chunks_exact(2).zip(star_xs(n)) {
+        for (pair, x) in own.as_chunks::<2>().0.iter().zip(star_xs(n)) {
             check_star(pair[0], true);
             check_place(pair[0], token, 1.0, [x, ROW_Y, -0.012], 1.3);
             check_star(pair[1], false);
@@ -611,7 +611,7 @@ fn general_band_is_drawn_around_seven_hexes() {
             near(m[14], 1.5 * row, "z");
             // 18 outline edges, two triangles each: (ai, bi, bj), (ai, bj, aj).
             assert_eq!((b.positions.len(), b.indices.len()), (18 * 18, 18 * 6));
-            for e in b.positions.chunks_exact(18) {
+            for e in b.positions.as_chunks::<18>().0 {
                 let p = |i: usize| [f64::from(e[i * 3]), f64::from(e[i * 3 + 2])];
                 let (ai, bi, bj, aj) = (p(0), p(1), p(2), p(5));
                 assert!(

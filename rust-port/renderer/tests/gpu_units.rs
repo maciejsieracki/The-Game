@@ -339,7 +339,7 @@ fn object_centre(batches: &[MeshBatch], prefix: &str) -> [f32; 3] {
         .filter(|b| b.label.starts_with(prefix) && !b.material.transparent)
     {
         for m in &b.matrices {
-            for p in b.positions.chunks_exact(3) {
+            for p in b.positions.as_chunks::<3>().0 {
                 let w = mul(m, [p[0], p[1], p[2], 1.0]);
                 for k in 0..3 {
                     lo[k] = lo[k].min(w[k]);
@@ -362,7 +362,7 @@ fn screen_rect(vp: &[f32; 16], batches: &[MeshBatch], prefix: &str) -> (u32, u32
         .filter(|b| b.label.starts_with(prefix) && !b.material.transparent)
     {
         for m in &b.matrices {
-            for p in b.positions.chunks_exact(3) {
+            for p in b.positions.as_chunks::<3>().0 {
                 let w = mul(m, [p[0], p[1], p[2], 1.0]);
                 for k in 0..3 {
                     lo[k] = lo[k].min(w[k]);
@@ -439,7 +439,7 @@ fn owner_tints(web: &Objects, alt: &Objects) -> Vec<(Tint, usize)> {
         {
             let e = x.material.emissive.map(f64::from);
             let mut seen: Vec<[u32; 3]> = Vec::new();
-            for vc in x.vertex_colors.chunks_exact(3) {
+            for vc in x.vertex_colors.as_chunks::<3>().0 {
                 let key = [vc[0].to_bits(), vc[1].to_bits(), vc[2].to_bits()];
                 if seen.contains(&key) {
                     continue;

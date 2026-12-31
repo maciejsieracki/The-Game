@@ -1096,9 +1096,13 @@ fn instance_boxes(batches: &[MeshBatch], cam: &WebInitialCamera) -> Vec<[f64; 4]
     batches
         .iter()
         .flat_map(|b| {
-            b.matrices
-                .iter()
-                .filter_map(|m| screen_box(b.positions.chunks_exact(3), m, cam))
+            b.matrices.iter().filter_map(|m| {
+                screen_box(
+                    b.positions.as_chunks::<3>().0.iter().map(|v| v.as_slice()),
+                    m,
+                    cam,
+                )
+            })
         })
         .collect()
 }
@@ -1214,7 +1218,9 @@ fn screen_triangles(
         for m in &b.matrices {
             let px: Vec<Option<[f64; 2]>> = b
                 .positions
-                .chunks_exact(3)
+                .as_chunks::<3>()
+                .0
+                .iter()
                 .map(|v| {
                     let at = |r: usize| {
                         f64::from(m[r]) * f64::from(v[0])
@@ -1226,7 +1232,7 @@ fn screen_triangles(
                     project_to_pixel(Vec3::new(x, y, z), cam, FRAME_W, FRAME_H)
                 })
                 .collect();
-            for t in b.indices.chunks_exact(3) {
+            for t in b.indices.as_chunks::<3>().0 {
                 if let [Some(p0), Some(p1), Some(p2)] = [t[0], t[1], t[2]].map(|i| px[i as usize]) {
                     out.push([p0, p1, p2]);
                 }
@@ -1380,7 +1386,9 @@ fn clump_boxes(batches: &[MeshBatch], cam: &WebInitialCamera) -> Vec<[f64; 4]> {
     for b in batches {
         for (tri, m) in b
             .indices
-            .chunks_exact(3)
+            .as_chunks::<3>()
+            .0
+            .iter()
             .flat_map(|t| b.matrices.iter().map(move |m| (t, m)))
         {
             let vertices = tri.iter().map(|&i| {
@@ -2142,7 +2150,9 @@ fn river_rois(
     for (e, b) in ribbons.entries.iter().zip(rivers) {
         let verts: Vec<[f32; 3]> = b
             .positions
-            .chunks_exact(3)
+            .as_chunks::<3>()
+            .0
+            .iter()
             .map(|p| [p[0], p[1], p[2]])
             .collect();
         if let Some(points) = &e.point_hex {
@@ -2819,7 +2829,9 @@ fn fog_edge_rois(hexes: &[(i32, i32)], cam: &WebInitialCamera) -> serde_json::Va
     ];
     serde_json::Value::Array(
         hexes
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .zip(labels)
             .map(|(pair, label)| {
                 let a = hex_box(pair[0], cam);
@@ -3502,7 +3514,9 @@ fn figure_batches(token: &[MeshBatch]) -> Vec<MeshBatch> {
         let m = &b.matrices[0];
         let (lo, hi) = b
             .positions
-            .chunks_exact(3)
+            .as_chunks::<3>()
+            .0
+            .iter()
             .map(|v| m[1] * v[0] + m[5] * v[1] + m[9] * v[2])
             .fold((f32::MAX, f32::MIN), |(lo, hi), y| (lo.min(y), hi.max(y)));
         hi - lo
@@ -4623,8 +4637,10 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     std::fs::write(dir.join("scene.json"), scene_json.to_string()).expect("scene.json");
     let background = img
         .data
-        .chunks_exact(4)
-        .filter(|p| *p == BACKGROUND)
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .filter(|p| **p == BACKGROUND)
         .count();
     report(&format!(
         "WEB COMPARE: scene {scene:?} map {map_w}x{map_h} frame {frame_w}x{frame_h}, river batches \
@@ -4887,7 +4903,7 @@ fn label_px_box(batches: &[MeshBatch], cam: &WebInitialCamera, (w, h): (u32, u32
     let mut bb = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
     for b in batches {
         for m in &b.matrices {
-            for v in b.positions.chunks_exact(3) {
+            for v in b.positions.as_chunks::<3>().0 {
                 let at = |r: usize| {
                     f64::from(m[r]) * f64::from(v[0])
                         + f64::from(m[4 + r]) * f64::from(v[1])
@@ -5627,7 +5643,7 @@ fn sign_scene(
             continue;
         }
         // Two triangles per outline edge.
-        for (i, edge) in own[0].positions.chunks_exact(18).enumerate() {
+        for (i, edge) in own[0].positions.as_chunks::<18>().0.iter().enumerate() {
             let one = MeshBatch {
                 positions: edge.to_vec(),
                 ..own[0].clone()
@@ -6069,7 +6085,7 @@ fn ring_edges(
         })
         .expect("owner ring");
     let (cx, cz) = axial_to_world(HexCoord::new(q, r), HEX_R);
-    let outer = (ring.positions.chunks_exact(3))
+    let outer = (ring.positions.as_chunks::<3>().0.iter())
         .map(|p| f64::from(p[0]).hypot(f64::from(p[1])))
         .fold(0.0, f64::max);
     let radius = outer * f64::midpoint(1.0, WAR_RING_SCALE);
