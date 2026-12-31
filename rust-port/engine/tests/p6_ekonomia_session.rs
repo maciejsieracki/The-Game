@@ -1,7 +1,5 @@
 //! R-CLAUDE-D6-TURA-EKONOMIA-20261231: the economy tick context built from the session state
-//! (`run_session_economy_tick`, stage A). The `advance_turn` wiring of stage B1 (banking of the human and AI treasuries
-//! and of the city stock in the Economy phase) has no test here yet: its expected values must come from the pinned web
-//! vectors (K2, `gen-ekonomia.mjs`), not from `run_session_economy_tick`; the test was removed until those exist.
+//! (`run_session_economy_tick`). The values of `advance_turn` against the web vectors are in `p6_ekonomia_tury.rs`.
 
 use civ_engine::domain::playable::{PlayableGame, StartGameParams};
 use civ_engine::domain::turn_economy_loop::run_session_economy_tick;

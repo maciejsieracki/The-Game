@@ -25,6 +25,8 @@ mod p6_econ_post_e2e;
 mod p6_econ_post_unit;
 #[path = "../p6_ekonomia_session.rs"]
 mod p6_ekonomia_session;
+#[path = "../p6_ekonomia_tury.rs"]
+mod p6_ekonomia_tury;
 #[path = "../p6_eliminacja.rs"]
 mod p6_eliminacja;
 #[path = "../p6_empirefood_e2e.rs"]
@@ -107,5 +109,3 @@ mod p6_k5loop_siege_atk_b;
 mod p6_k5loop_siege_def;
 #[path = "../p6_k5loop_tags_rest.rs"]
 mod p6_k5loop_tags_rest;
-#[path = "../p6_k5loop_wiring_a.rs"]
-mod p6_k5loop_wiring_a;

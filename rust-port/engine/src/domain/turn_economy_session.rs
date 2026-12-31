@@ -1,0 +1,416 @@
+//! R-CLAUDE-D6-TURA-EKONOMIA-20261231 (D6-104, stages B2 and C): the parts of the web end of turn that follow the
+//! city economy tick. Persisted per city and per owner state (the web keeps them on `City` and in
+//! `empireFoodStates`), the production loop (`main.ts:39765-39800`), the upkeep of the Work pool
+//! (`main.ts:39967-39985`) and the population growth after the central food tick (`main.ts:39930`).
+//!
+//! Web order (`runWorldEndTurn`): tick (`:38356`) -> EmpireFood (`:38569`) -> banking (`:38897-38978`) ->
+//! research step -> per city production (`:39765`) -> population growth (`:39930`) -> Work upkeep (`:39967`).
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use serde::{Deserialize, Serialize};
+
+use crate::domain::city_growth::p6_7a::empire_food::build_empire_food_params;
+use crate::domain::city_growth::p6_7a::growth_v85::{
+    apply_post_central_population_growth_ext, resolve_population_matrix_for_civ_in,
+    PopulationChangeHooks, PostCentralGrowthExt, PostCentralGrowthOpts,
+};
+use crate::domain::city_growth::p6_7a::{
+    game_difficulty_from_web, CityEconomyTick, EconomyTickResult as GrowthEconomy, GameDifficulty,
+    GrowthCity, PopCapParams, SpichlerzCityBonusState,
+};
+use crate::domain::civ_matrix::civ_matrix_param;
+use crate::domain::economy_city_params::load_econ_params;
+use crate::domain::playable::{PlayableState, HUMAN_PLAYER_ID};
+use crate::domain::production_queue::{advance_production, insert_at_front};
+use crate::domain::production_units::{
+    apply_completed_building_ids, praca_imperial_pool_gain, BuildingLinkRow, CityProduction,
+    PracaSplitTick, ProductionKind,
+};
+use crate::domain::terrain::city_founding::p6_6b::cities::{City, FoodBuffer, WealthState};
+use crate::domain::turn_economy_empirefood::food_tick_of;
+use crate::domain::turn_economy_loop::{state_owner_civ, yield_data, SessionEconomyTick};
+
+/// Fields of a web `City` that the economy turn writes and that `PlayableCity` does not keep.
+/// Absent value = the founding value of the web `foundCityAt` (`cities.ts:1384-1407`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct PlayableCityGrowth {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub food_buffer: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub growth_fraction: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hunger_fraction: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unpaid_turns: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ration_level: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ration_migrated: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub development_percent: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wealth_level: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wealth_pool: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wealth_immunity_turns: Option<f64>,
+}
+
+impl PlayableCityGrowth {
+    /// Copies the persisted values over the founding values of `city`.
+    pub(crate) fn overlay(&self, city: &mut City) {
+        if let Some(v) = self.food_buffer {
+            city.magazyn_zywnosci = Some(FoodBuffer::Number(v));
+        }
+        if self.growth_fraction.is_some() {
+            city.wzrost_ulamkowy = self.growth_fraction;
+        }
+        if self.unpaid_turns.is_some() {
+            city.tury_bez_doplaty = self.unpaid_turns;
+        }
+        if self.ration_level.is_some() {
+            city.poziom_racji = self.ration_level;
+        }
+        if self.ration_migrated.is_some() {
+            city.ration_migrated_v114 = self.ration_migrated;
+        }
+        if self.development_percent.is_some() {
+            city.procent_rozwoj = self.development_percent;
+        }
+        if let (Some(poziom), Some(pula)) = (self.wealth_level, self.wealth_pool) {
+            city.wealth_state = Some(WealthState { poziom, pula });
+        }
+        if self.wealth_immunity_turns.is_some() {
+            city.wealth_immunity_remaining = self.wealth_immunity_turns;
+        }
+    }
+
+    /// Reads the values of `city` after the turn; `hunger` is kept by the growth step outside `City`.
+    fn of(city: &City, hunger: Option<f64>) -> Self {
+        let food_buffer = match city.magazyn_zywnosci {
+            Some(FoodBuffer::Number(v)) => Some(v),
+            Some(FoodBuffer::Legacy { aktualny }) => aktualny,
+            _ => None,
+        };
+        Self {
+            food_buffer,
+            growth_fraction: city.wzrost_ulamkowy,
+            hunger_fraction: hunger,
+            unpaid_turns: city.tury_bez_doplaty,
+            ration_level: city.poziom_racji,
+            ration_migrated: city.ration_migrated_v114,
+            development_percent: city.procent_rozwoj,
+            wealth_level: city.wealth_state.map(|w| w.poziom),
+            wealth_pool: city.wealth_state.map(|w| w.pula),
+            wealth_immunity_turns: city.wealth_immunity_remaining,
+        }
+    }
+}
+
+/// Web `empireFoodStates` entry of one owner (`empire-food.ts`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct PlayableEmpireFood {
+    pub state_stock: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub development_percent: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub negative_stock_turns: Option<f64>,
+}
+
+struct NoHooks;
+
+/// Worked tiles of the session cities are computed again on every tick (auto mode, no manual tiles), so the web
+/// rebalance hooks have nothing to do.
+impl PopulationChangeHooks for NoHooks {
+    fn rebalance_workers_after_population_change(
+        &mut self,
+        _city: &mut GrowthCity,
+        _pop_before: f64,
+        _pop_after: f64,
+        _exclude_hex_keys: Option<&BTreeSet<String>>,
+    ) {
+    }
+
+    fn on_city_population_changed(&mut self, _city_id: &str) {}
+}
+
+/// Web `difficultyProductionMultForOwner` (`main.ts:9536`): only a major AI (`ai-difficulty-bonus.ts:18-22`);
+/// the level of a copy of the player's city type is the city-state difficulty (`aiDiffLevelForOwner`, `:9517`).
+fn production_multiplier(state: &PlayableState, owner: u64) -> f64 {
+    let is_human = state
+        .players
+        .iter()
+        .any(|p| p.id.get() == owner && p.is_human);
+    let city_state = state.start_plan.as_ref().is_some_and(|plan| {
+        plan.simplified_diplomacy_owners
+            .iter()
+            .chain(plan.typ_city_copy_owners.iter())
+            .any(|o| o.get() == owner)
+    });
+    if is_human || city_state {
+        return 1.0;
+    }
+    let level = crate::domain::ai_turn_core::difficulty_level(&state.params.difficulty);
+    let fallback = match level {
+        1 => 0.0,
+        2 => 0.1,
+        _ => 0.25,
+    };
+    let key = format!("trudnosc_poziom{level}_bonus_produkcja");
+    1.0 + crate::domain::ai_turn_core::ai_param(&key, fallback).max(0.0)
+}
+
+fn pool_add(state: &mut PlayableState, owner: u64, gain: f64) {
+    if gain > 0.0 {
+        let pool = state
+            .economy
+            .praca_pool_by_owner
+            .entry(owner)
+            .or_insert(0.0);
+        *pool = (*pool + gain).max(0.0);
+    }
+}
+
+fn building_links() -> Vec<BuildingLinkRow> {
+    yield_data()
+        .buildings
+        .iter()
+        .map(|b| BuildingLinkRow {
+            id: b.id.clone(),
+            upgrade_from: b.upgrade_from.clone(),
+            odblokowuje: None,
+        })
+        .collect()
+}
+
+/// Web per city production loop (`main.ts:39765-39800`): queue progress from `doBudynkow`, completion of a
+/// building, imperial Work pool gain from `doPuli` (and the whole split when the queue is empty).
+pub(crate) fn run_city_production(state: &mut PlayableState, tick: &SessionEconomyTick) {
+    let links = building_links();
+    let matrix = &yield_data().matrix;
+    let order: Vec<_> = state.cities.iter().map(|c| (c.id, c.owner_id)).collect();
+    for (city_id, owner) in order {
+        let text = city_id.get().to_string();
+        let Some(city_tick) = tick
+            .outcome
+            .tick
+            .result
+            .per_city
+            .iter()
+            .find(|t| t.city_id == text)
+        else {
+            continue;
+        };
+        let existing = state.city_prod_by_city.get(&city_id);
+        let had_entry = existing.is_some();
+        let prod = existing.map(CityProduction::from).unwrap_or_default();
+        let owner_raw = owner.get();
+        let mult = production_multiplier(state, owner_raw);
+        let paused = prod.wstrzymana == Some(true);
+        let queue_empty = prod.kolejka.is_empty();
+        if !paused {
+            let split = PracaSplitTick {
+                do_budynkow: city_tick.do_budynkow * mult,
+                do_puli: city_tick.do_puli * mult,
+            };
+            pool_add(
+                state,
+                owner_raw,
+                praca_imperial_pool_gain(&split, queue_empty),
+            );
+        }
+        let praca = if !queue_empty && !paused {
+            city_tick.do_budynkow * mult
+        } else {
+            0.0
+        };
+        let bonus = state_owner_civ(state, owner).map_or(0.0, |civ| {
+            civ_matrix_param(matrix, &civ, "prod_szybkosc_budynku_proc")
+        });
+        let result = advance_production(&prod, praca, bonus);
+        let mut next = result.prod;
+        if let Some(gain) = result.overflow_to_pool {
+            pool_add(state, owner_raw, gain);
+        }
+        if let Some(done) = result.completed {
+            if done.kind == ProductionKind::Budynek && !done.id.starts_with("wonder:") {
+                let built = state
+                    .stores
+                    .buildings_by_city
+                    .entry(city_id.get())
+                    .or_default();
+                let refs: Vec<&str> = built.iter().map(String::as_str).collect();
+                *built = apply_completed_building_ids(&refs, &done.id, &links);
+            } else {
+                // Gap: units and wonders cannot be spawned by the session yet; the web puts a blocked item back
+                // in front of the queue (`main.ts:4443-4456`), and the port does the same for these kinds.
+                next = insert_at_front(&next, &done, done.koszt);
+            }
+        }
+        if had_entry || next != CityProduction::default() {
+            state.city_prod_by_city.insert(city_id, (&next).into());
+        }
+    }
+}
+
+/// Web `applyPostCentralPopulationGrowth` (`main.ts:39930`) with the central food result of this tick.
+/// Order multipliers, happiness and citizen upkeep are gaps (the session has no city order state).
+pub(crate) fn run_population_growth(state: &mut PlayableState, tick: &SessionEconomyTick) {
+    let Some(empire_food) = &tick.outcome.empire_food else {
+        return;
+    };
+    let data = yield_data();
+    let difficulty_label =
+        match crate::domain::ai_turn_core::difficulty_level(&state.params.difficulty) {
+            1 => "easy",
+            3 => "hard",
+            _ => "normal",
+        };
+    let difficulty = game_difficulty_from_web(difficulty_label).unwrap_or(GameDifficulty::Normal);
+    let econ_cfg = load_econ_params(&data.econ, difficulty_label);
+    let ration_params = build_empire_food_params(&data.econ, difficulty).ration_params;
+    let per_city: Vec<CityEconomyTick> = tick
+        .outcome
+        .tick
+        .result
+        .per_city
+        .iter()
+        .map(food_tick_of)
+        .collect();
+    let spichlerz: BTreeMap<String, SpichlerzCityBonusState> = per_city
+        .iter()
+        .map(|t| {
+            (
+                t.city_id.clone(),
+                SpichlerzCityBonusState {
+                    ceramika_active: t.spichlerz_ceramika.unwrap_or(false),
+                    sol_active: t.spichlerz_sol.unwrap_or(false),
+                    ma_spichlerz_pop: t.ma_spichlerz.unwrap_or(false),
+                    ma_spichlerz_ii_pop: t.ma_spichlerz_ii.unwrap_or(false),
+                },
+            )
+        })
+        .collect();
+    let owner_civ: BTreeMap<i64, String> = state
+        .cities
+        .iter()
+        .filter_map(|c| {
+            let owner = i64::try_from(c.owner_id.get()).ok()?;
+            state_owner_civ(state, c.owner_id).map(|civ| (owner, civ))
+        })
+        .collect();
+    let population_matrix: BTreeMap<_, _> = owner_civ
+        .iter()
+        .map(|(&o, civ)| {
+            (
+                o,
+                resolve_population_matrix_for_civ_in(&data.matrix, Some(civ)),
+            )
+        })
+        .collect();
+    let built: BTreeMap<String, Vec<String>> = state
+        .stores
+        .buildings_by_city
+        .iter()
+        .map(|(id, b)| (id.to_string(), b.clone()))
+        .collect();
+    let eras: BTreeMap<i64, f64> = state
+        .cities
+        .iter()
+        .filter_map(|c| {
+            let owner = i64::try_from(c.owner_id.get()).ok()?;
+            Some((
+                owner,
+                crate::domain::ai_turn_core::owner_epoch(state, c.owner_id),
+            ))
+        })
+        .collect();
+    let mut cities: Vec<GrowthCity> = tick
+        .cities
+        .iter()
+        .map(|city| {
+            let mut growth = GrowthCity::new(city.clone());
+            let id = city.id.parse::<u64>().ok();
+            growth.hunger_loss_ulamkowy = id
+                .and_then(|id| state.economy.city_growth_by_city.get(&id))
+                .and_then(|g| g.hunger_fraction);
+            growth.manpower = id.and_then(|id| state.economy.manpower_by_city.get(&id).copied());
+            growth
+        })
+        .collect();
+    let mut econ = GrowthEconomy {
+        per_city,
+        growth: tick.outcome.tick.result.growth,
+        starved: tick.outcome.tick.result.starved,
+    };
+    let mut rows = empire_food.ef.per_owner.clone();
+    let opts = PostCentralGrowthOpts {
+        pop_cap_params: PopCapParams {
+            akwedukt_prog_ludnosci: econ_cfg.akwedukt_prog_ludnosci,
+            spichlerz_prog_ludnosci: econ_cfg.spichlerz_prog_ludnosci,
+            spichlerz_ii_prog_ludnosci: Some(econ_cfg.spichlerz_ii_prog_ludnosci),
+            akwedukt_max_ludnosci: econ_cfg.akwedukt_max_ludnosci,
+        },
+        ration_params,
+        owner_civ_by_owner_id: Some(&owner_civ),
+        spichlerz_by_city: Some(&spichlerz),
+        happiness_by_city_id: None,
+        built_by_city: Some(&built),
+        owner_era_by_owner: Some(&eras),
+        difficulty: Some(difficulty),
+        population_matrix_by_owner_id: Some(&population_matrix),
+        civ_bonusy_by_owner: None,
+        citizen_growth_pct_by_city_id: None,
+        exclude_hex_keys_by_city: None,
+    };
+    let ext = PostCentralGrowthExt {
+        pin_matrix: Some(&data.matrix),
+        ..PostCentralGrowthExt::default()
+    };
+    apply_post_central_population_growth_ext(
+        &mut cities,
+        &mut econ,
+        &mut rows,
+        &opts,
+        &ext,
+        &mut NoHooks,
+    );
+    for growth in &cities {
+        let Ok(id) = growth.city.id.parse::<u64>() else {
+            continue;
+        };
+        if let Some(city) = state.cities.iter_mut().find(|c| c.id.get() == id) {
+            if growth.city.population >= 0.0 && growth.city.population <= f64::from(u32::MAX) {
+                // Web population is an integer (`hungerLossUlamkowy` carries the fraction).
+                city.population = growth.city.population as u32;
+            }
+        }
+        if let Some(manpower) = growth.manpower {
+            state.economy.manpower_by_city.insert(id, manpower);
+        }
+        state.economy.city_growth_by_city.insert(
+            id,
+            PlayableCityGrowth::of(&growth.city, growth.hunger_loss_ulamkowy),
+        );
+    }
+}
+
+/// Web Work upkeep of terrain improvements (`main.ts:39967-39985`), once per turn, after the production loop.
+pub(crate) fn pay_praca_upkeep(state: &mut PlayableState, tick: &SessionEconomyTick) {
+    for (&owner, &upkeep) in &tick.outcome.tick.result.praca_upkeep_by_owner {
+        let Ok(owner) = u64::try_from(owner) else {
+            continue;
+        };
+        if upkeep <= 0.0 {
+            continue;
+        }
+        if let Some(pool) = state.economy.praca_pool_by_owner.get_mut(&owner) {
+            *pool = (*pool - upkeep).max(0.0);
+        } else if owner == HUMAN_PLAYER_ID.get() {
+            state.economy.praca_pool_by_owner.insert(owner, 0.0);
+        }
+    }
+}
