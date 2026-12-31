@@ -107,6 +107,9 @@ terrain-morze = Morze
 terrain-pustynia = Pustynia
 terrain-polarny = Polarny
 hex-river = Rzeka
+# Hint of a deposit which the era does not show yet (web resource-access.ts:115); coal has an era without a name.
+hex-hidden-deposit = { $name } — ukryte (widoczne od epoki { $era })
+hex-hidden-deposit-era-number = { $name } — ukryte (widoczne od epoki epoki { $era })
 hex-river-edges = tak (krawędzie: { $edges })
 hex-none = brak
 hex-overlay = Nakładka

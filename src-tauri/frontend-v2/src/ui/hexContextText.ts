@@ -9,6 +9,7 @@
  */
 import { t, tryT } from '../i18n';
 import { dataSlug } from './dataText.ts';
+import { valueLabel } from './i18nValues.ts';
 import { localizeOwnerLabel } from './rivalsPanel.ts';
 import type { HexImprovementLineDto, HexTooltipViewDto, TileYieldDto } from '../viewmodel/types';
 
@@ -34,7 +35,23 @@ const LABEL_KEYS: Readonly<Record<string, string>> = {
   'Lama': 'tile-improvement-lama',
 };
 
+/** Web `resource-access.ts:115` @ `07d2fbd72`: the hint of a deposit which the era does not show yet. */
+const HIDDEN_DEPOSIT = /^(.+) — ukryte \(widoczne od epoki (.+)\)$/; // i18n-allow: label sent by the engine
+
+/** The era part of the hint for an era without a name (web `:114`), which coal (era 8) gets. */
+const UNNAMED_ERA = /^epoki (\d+)$/;
+
+function hiddenDepositText(deposit: string, era: string): string {
+  const name = dataLabelText(deposit);
+  const unnamed = UNNAMED_ERA.exec(era);
+  return unnamed
+    ? t('hex-hidden-deposit-era-number', { name, era: unnamed[1]! })
+    : t('hex-hidden-deposit', { name, era: valueLabel(era) });
+}
+
 export function dataLabelText(label: string): string {
+  const hidden = HIDDEN_DEPOSIT.exec(label);
+  if (hidden) return hiddenDepositText(hidden[1]!, hidden[2]!);
   const key = LABEL_KEYS[label];
   return key ? t(key) : tryT(`data-resource-${dataSlug(label)}`) ?? label;
 }

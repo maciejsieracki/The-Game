@@ -195,6 +195,48 @@ test('sheep, llama and the city-state suffix are English in English and engine t
   assert.ok(!text().includes('['), 'no missing key');
 });
 
+test('deposit, forest, herd and hidden-deposit labels are English in English and engine text in Polish', async () => {
+  // Every label as `resource_labels` of `domain/hex_context_view.rs` sends it; the hints are web `resource-access.ts:115`.
+  const { world, panel } = await setup();
+  const labels = [
+    'Ruda miedzi', // i18n-allow: data name sent by the engine
+    'Las (drewno)', // i18n-allow: data name sent by the engine
+    'Trzoda (krowa/świnia)', // i18n-allow: data name sent by the engine
+    'Konie', // i18n-allow: data name sent by the engine
+    'Bydlo', // i18n-allow: data name sent by the engine
+    'Ruda cyny — ukryte (widoczne od epoki Brąz)', // i18n-allow: label sent by the engine
+    'Ruda żelaza — ukryte (widoczne od epoki Żelazo)', // i18n-allow: label sent by the engine
+    'Węgiel — ukryte (widoczne od epoki epoki 8)', // i18n-allow: label sent by the engine
+  ];
+  world.show(1, 2);
+  world.calls[0].ok(answer(1, 2, { view: { ...answer(1, 2).view, resourceLabels: labels } }));
+  await flush();
+  const icons = () => Array.from(card().querySelectorAll('.cp-res-ic'), (icon) => icon.nextSibling.nodeValue);
+  const shown = (names) => names.map((name, i) => (i < names.length - 1 ? `${name} · ` : name));
+  assert.deepEqual(icons(), shown(labels), 'pl: the engine text');
+  I.setLanguage('en');
+  panel.redraw();
+  assert.deepEqual(icons(), shown([
+    'Copper ore',
+    'Forest (wood)',
+    'Livestock (cow/pig)',
+    'Horses',
+    'Cattle',
+    'Tin ore — hidden (visible from the Bronze Age)',
+    'Iron ore — hidden (visible from the Iron Age)',
+    'Coal — hidden (visible from era 8)',
+  ]));
+  const text = card().textContent;
+  assert.ok(!/[ąćęłńóśźż]/i.test(text), `en: no Polish letters: ${text}`); // i18n-allow: Polish letters which must be absent
+  for (const word of ['Ruda', 'Las', 'Trzoda', 'Konie', 'Bydlo', 'ukryte', 'widoczne', 'epoki']) { // i18n-allow: Polish words which must be absent
+    assert.ok(!new RegExp(`\\b${word}\\b`).test(text), `en: no ${word}: ${text}`);
+  }
+  assert.ok(!text.includes('['), 'no missing key');
+  I.setLanguage('pl');
+  panel.redraw();
+  assert.deepEqual(icons(), shown(labels), 'pl again: unchanged');
+});
+
 test('the panel closes with every map view but 3D', async () => {
   const { world, panel } = await setup();
   const open = async () => {

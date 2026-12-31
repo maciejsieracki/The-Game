@@ -391,3 +391,10 @@ data-unit-gwardzista_z_champi = Champi guard
 data-unit-wojownik_z_zelaznym_khopesh = Iron khopesh warrior
 data-unit-mur_tarcz_sargonid = Shield wall (Sargonid)
 data-unit-miecznik_galijski = Gallic swordsman
+
+# R-CLAUDE-P4-TOOLTIP-HEKSA-3D: resource labels of the hex context panel (get_hex_context). Key = dataSlug of the PL label.
+data-resource-ruda_miedzi = Copper ore
+data-resource-las_drewno = Forest (wood)
+data-resource-trzoda_krowa_swinia = Livestock (cow/pig)
+data-resource-konie = Horses
+data-resource-bydlo = Cattle
