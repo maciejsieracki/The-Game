@@ -1,7 +1,7 @@
 # 00-dispatch — R-CLAUDE-D5-I18N-FORMAT-I-SORTOWANIE-20261231
 
 TEMAT: R-CLAUDE-D5-I18N-FORMAT-I-SORTOWANIE-20261231 (niezmienne przez wszystkie rundy)
-RUNDA: 1/5
+RUNDA: 2/10 (limit 10 wg dopisku właściciela; pierwotne „1/5” skorygowane w rundzie 2)
 DATA: 2026-12-31
 DOMAIN: INFRA
 ŚCIEŻKA: A (Workflow; zgoda właściciela wpisana w sesji D5)
