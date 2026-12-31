@@ -39,6 +39,7 @@ import type {
   TurnEventBridgeDto,
   TurnEventsBridgeDto,
   DiploListBridgeDto,
+  SiegeForecastBridgeDto,
   DiploListEntryBridgeDto,
   HexResourceProductionDto,
   HexYieldDeltaDto,
@@ -112,9 +113,10 @@ const RUST_COMMAND_KINDS = [
   'get_city_panel',
   'get_turn_events',
   'get_diplo_list',
+  'get_siege_forecast',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _TwentySixKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 26>>;
+export type _TwentySevenKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 27>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<
@@ -159,6 +161,8 @@ export const COMMAND_FIXTURES = {
   get_turn_events: [{ kind: 'get_turn_events' }],
   // bridge.rs `handle_answers_the_diplo_list_read_only` (moduł `city_panel_bridge_tests`): `{"kind":"get_diplo_list"}`
   get_diplo_list: [{ kind: 'get_diplo_list' }],
+  // bridge.rs `handle_answers_the_siege_forecast_read_only` (moduł `city_panel_bridge_tests`): `{"kind":"get_siege_forecast","city_id":...}`
+  get_siege_forecast: [{ kind: 'get_siege_forecast', city_id: 1 }],
   advance_turn: [{ kind: 'advance_turn' }],
   // p4_364_render_frame.rs:384
   get_state: [{ kind: 'get_state' }],
@@ -473,6 +477,7 @@ export type _CmdUnitCard = Expect<Equal<Cmd<'get_unit_card'>, { kind: 'get_unit_
 export type _CmdCityPanel = Expect<Equal<Cmd<'get_city_panel'>, { kind: 'get_city_panel'; city_id: number }>>;
 export type _CmdTurnEvents = Expect<Equal<Cmd<'get_turn_events'>, { kind: 'get_turn_events' }>>;
 export type _CmdDiploList = Expect<Equal<Cmd<'get_diplo_list'>, { kind: 'get_diplo_list' }>>;
+export type _CmdSiegeForecast = Expect<Equal<Cmd<'get_siege_forecast'>, { kind: 'get_siege_forecast'; city_id: number }>>;
 export type _CmdAdvanceTurn = Expect<Equal<Cmd<'advance_turn'>, { kind: 'advance_turn' }>>;
 export type _CmdGetState = Expect<Equal<Cmd<'get_state'>, { kind: 'get_state' }>>;
 export type _CmdDeclareWar = Expect<Equal<Cmd<'declare_war'>, { kind: 'declare_war'; declarer: number; target: number }>>;
@@ -616,6 +621,7 @@ export type _EngineResponse = Expect<
       cityPanel?: CityPanelBridgeDto;
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
+      siegeForecast?: SiegeForecastBridgeDto;
     }
   >
 >;
@@ -636,6 +642,7 @@ export type _NarrowResponse = Expect<
       cityPanel?: CityPanelBridgeDto;
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
+      siegeForecast?: SiegeForecastBridgeDto;
     }
   >
 >;

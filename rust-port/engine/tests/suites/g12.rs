@@ -102,3 +102,5 @@ mod p6_ulepszenia_budowa_r2;
 mod p6_wire_war_declare;
 #[path = "../recruitment.rs"]
 mod recruitment;
+#[path = "../siege_forecast_web_vectors.rs"]
+mod siege_forecast_web_vectors;

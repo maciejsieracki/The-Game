@@ -116,6 +116,11 @@ export type EngineCommand =
    * Luki w `gaps`, nie zera.
    */
   | { kind: 'get_diplo_list' }
+  /**
+   * `GetSiegeForecast` (R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231): liczba tur do poddania oblężonego miasta (web
+   * `turnsUntilSiegeSurrender`, `gra/src/game/siege-surrender-forecast.ts:96`). Odpowiedź: `State` (stan bez zmian) + `siegeForecast`.
+   */
+  | { kind: 'get_siege_forecast'; city_id: number }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -419,6 +424,11 @@ export interface EngineBridgeResponse<S = unknown> {
    * → `?:`. Tylko odpowiedź `get_diplo_list`.
    */
   diploList?: DiploListBridgeDto;
+  /**
+   * R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: Rust `BridgeResponse.siege_forecast: Option<SiegeForecastDto>`
+   * (camelCase) → `?:`. Tylko odpowiedź `get_siege_forecast`.
+   */
+  siegeForecast?: SiegeForecastBridgeDto;
 }
 
 // ─── Odpowiedź GetCityPanel (view-model/src/city_panel.rs) ───────────────────
@@ -519,10 +529,27 @@ export interface DiploListBridgeDto {
 }
 
 /**
+ * `SiegeForecastDto` z mostu (camelCase): `turns` = liczba tur do poddania albo `null` (web „poddanie: —”).
+ * Nazwy luk w kolejności tabeli raportu.
+ */
+export interface SiegeForecastBridgeDto {
+  cityId: number;
+  turns: number | null;
+  gaps: string[];
+}
+
+/**
  * `GetDiploList` (R-CLAUDE-R3D-D3-DYPLOMACJA-LISTA-DTO-20261224). Bez parametrów: lista dotyczy aktywnego fotela.
  */
 export function getDiploList(): Extract<EngineCommand, { kind: 'get_diplo_list' }> {
   return { kind: 'get_diplo_list' };
+}
+
+/**
+ * `GetSiegeForecast` (R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231). `city_id` = id miasta (liczba całkowita).
+ */
+export function getSiegeForecast(cityId: number): Extract<EngineCommand, { kind: 'get_siege_forecast' }> {
+  return { kind: 'get_siege_forecast', city_id: cityId };
 }
 
 /**

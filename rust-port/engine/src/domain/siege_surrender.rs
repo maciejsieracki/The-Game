@@ -386,7 +386,11 @@ pub fn glod_wojska_hp_frac(difficulty_label: &str) -> Result<f64, String> {
 
 /// Web `siegeDefenderUnits(units, city, isCivilianUnit)` (`siege-starvation.ts:72-79`) na stanie: indeksy jednostek
 /// wlasciciela miasta na heksie miasta, niecywilnych i bez `hp <= 0` (kolejnosc `units`).
-fn defender_indices(state: &PlayableState, owner: PlayerId, pos: PositionDto) -> Vec<usize> {
+pub(crate) fn defender_indices(
+    state: &PlayableState,
+    owner: PlayerId,
+    pos: PositionDto,
+) -> Vec<usize> {
     state
         .units
         .iter()
@@ -408,7 +412,7 @@ fn defender_indices(state: &PlayableState, owner: PlayerId, pos: PositionDto) ->
         .collect()
 }
 
-fn garrison_of(state: &PlayableState, idx: &[usize]) -> Vec<SiegeGarrisonUnit> {
+pub(crate) fn garrison_of(state: &PlayableState, idx: &[usize]) -> Vec<SiegeGarrisonUnit> {
     idx.iter()
         .map(|&i| {
             let u = &state.units[i];

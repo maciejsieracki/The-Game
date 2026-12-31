@@ -94,3 +94,5 @@ mod p6_siege_tactics_loop;
 mod p6_tura_ai_b;
 #[path = "../p6_zloza_basket.rs"]
 mod p6_zloza_basket;
+#[path = "../siege_forecast_state.rs"]
+mod siege_forecast_state;

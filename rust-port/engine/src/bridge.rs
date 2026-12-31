@@ -11,8 +11,8 @@ pub use civ_engine::domain::siege_battle_apply::{SiegeBattleErrorDto, SiegeBattl
 pub use civ_engine::StartGameParams;
 use civ_engine::{PlayableGame, PlayablePlayer, PlayableState, PositionDto};
 use civ_view_model::{
-    CityPanelDto, DiploListDto, FieldPowerDto, FieldPowerQueryDto, HexYieldDto, TurnEventsDto,
-    UnitCardDto, UnitFieldPowerDto, UnitId as VmUnitId,
+    CityPanelDto, DiploListDto, FieldPowerDto, FieldPowerQueryDto, HexYieldDto, SiegeForecastDto,
+    TurnEventsDto, UnitCardDto, UnitFieldPowerDto, UnitId as VmUnitId,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -206,6 +206,12 @@ pub enum EngineCommand {
     /// oraz pole `diploList`; bez `StateChanged`. Fotel: `fog_session().active_seat` (jak `GetCityPanel`). Luki w `gaps`.
     /// Addytywne: `CONTRACT_VERSION` zostaje 1.
     GetDiploList,
+    /// R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: licznik „za ile tur miasto się podda” (web
+    /// `turnsUntilSiegeSurrender`, `gra/src/game/siege-surrender-forecast.ts:96`, plakietka `siegeSurrenderBadgeFor`,
+    /// `gra/src/main.ts:17539` @ pin `07d2fbd72`). Odpowiedź: `State` (stan bez zmian) + `siegeForecast`; bez
+    /// `StateChanged`, bez wymogu generacji sesji. Miasto nieoblężone daje `turns: null`. Nieznane id = odrzucenie.
+    /// Addytywne: `CONTRACT_VERSION` zostaje 1.
+    GetSiegeForecast { city_id: u64 },
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
     /// [`BridgeEvent::StateChanged`]. The response echoes the exact generation; read-only.
@@ -993,6 +999,10 @@ pub struct BridgeResponse {
     /// (`State`); a sibling field like `turnEvents`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diplo_list: Option<DiploListDto>,
+    /// R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: answer of [`EngineCommand::GetSiegeForecast`] next to `result`
+    /// (`State`); a sibling field like `diploList`. Absent for every other command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub siege_forecast: Option<SiegeForecastDto>,
 }
 
 /// Events produced by a successful mutating command.
@@ -1254,6 +1264,18 @@ pub trait EnginePort {
         ))
     }
 
+    /// R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: [`EngineCommand::GetSiegeForecast`]: the unchanged state and the
+    /// turns-to-surrender forecast. Adapters without a game session reject it.
+    fn siege_forecast(
+        &mut self,
+        city_id: u64,
+    ) -> Result<(EngineState, SiegeForecastDto), BridgeError> {
+        let _ = city_id;
+        Err(BridgeError::engine_rejected(
+            "get_siege_forecast: this adapter does not provide a game session",
+        ))
+    }
+
     /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: [`EngineCommand::GetUnitCard`]: the unchanged state and the
     /// unit card. Adapters without a game session reject it.
     fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
@@ -1434,6 +1456,37 @@ fn diplo_list_for_state(
         .map_err(|e| BridgeError::internal(format!("get_diplo_list: {e}")))?;
     civ_view_model::validate_diplo_list(&dto)
         .map_err(|e| BridgeError::internal(format!("get_diplo_list: {e:?}")))?;
+    Ok(dto)
+}
+
+/// R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: answer of [`EngineCommand::GetSiegeForecast`] (web
+/// `siegeSurrenderBadgeFor`, `main.ts:17539`). The number comes from the engine
+/// (`civ_engine::domain::siege_forecast::siege_surrender_turns_for_city`); the answer is checked by
+/// `validate_siege_forecast` before it leaves. An unknown city is `engine_rejected` (no zero answer).
+fn siege_forecast_for_state(
+    state: &PlayableState,
+    city_id: u64,
+) -> Result<SiegeForecastDto, BridgeError> {
+    use civ_engine::domain::siege_forecast::{siege_surrender_turns_for_city, SiegeForecastError};
+    let turns = siege_surrender_turns_for_city(state, civ_engine::domain::CityId::new(city_id))
+        .map_err(|e| match e {
+            SiegeForecastError::UnknownCity(_) => BridgeError::engine_rejected(format!(
+                "get_siege_forecast: city {city_id} is not available"
+            )),
+            SiegeForecastError::Difficulty(message) => {
+                BridgeError::internal(format!("get_siege_forecast: {message}"))
+            }
+        })?;
+    let dto = SiegeForecastDto {
+        city_id,
+        turns,
+        gaps: civ_view_model::KNOWN_SIEGE_FORECAST_GAPS
+            .iter()
+            .map(|g| (*g).to_owned())
+            .collect(),
+    };
+    civ_view_model::validate_siege_forecast(&dto)
+        .map_err(|e| BridgeError::internal(format!("get_siege_forecast: {e:?}")))?;
     Ok(dto)
 }
 
@@ -1750,6 +1803,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    siege_forecast: None,
                 },
                 events: Vec::new(),
             });
@@ -1778,6 +1832,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    siege_forecast: None,
                 },
                 events: Vec::new(),
             });
@@ -1806,6 +1861,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    siege_forecast: None,
                 },
                 events: Vec::new(),
             });
@@ -1829,6 +1885,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    siege_forecast: None,
                 },
                 events: Vec::new(),
             });
@@ -1852,6 +1909,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    siege_forecast: None,
                 },
                 events: Vec::new(),
             });
@@ -1875,6 +1933,7 @@ where
                     city_panel: Some(city_panel),
                     turn_events: None,
                     diplo_list: None,
+                    siege_forecast: None,
                 },
                 events: Vec::new(),
             });
@@ -1898,6 +1957,7 @@ where
                     city_panel: None,
                     turn_events: Some(turn_events),
                     diplo_list: None,
+                    siege_forecast: None,
                 },
                 events: Vec::new(),
             });
@@ -1921,6 +1981,31 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: Some(diplo_list),
+                    siege_forecast: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if let EngineCommand::GetSiegeForecast { city_id } = &command {
+            // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
+            let (state, siege_forecast) = self.adapter.siege_forecast(*city_id)?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: None,
+                    human_research: None,
+                    unit_card: None,
+                    city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
+                    siege_forecast: Some(siege_forecast),
                 },
                 events: Vec::new(),
             });
@@ -1944,6 +2029,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    siege_forecast: None,
                 },
                 events: Vec::new(),
             });
@@ -1967,6 +2053,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    siege_forecast: None,
                 },
                 events: Vec::new(),
             });
@@ -2095,6 +2182,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    siege_forecast: None,
                 },
                 events: Vec::new(),
             });
@@ -2118,6 +2206,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    siege_forecast: None,
                 },
                 events: Vec::new(),
             });
@@ -2152,6 +2241,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    siege_forecast: None,
                 },
                 events,
             });
@@ -2189,6 +2279,7 @@ where
             city_panel: None,
             turn_events: None,
             diplo_list: None,
+            siege_forecast: None,
         };
         let events = if matches!(command, EngineCommand::GetState) {
             Vec::new()
@@ -2402,6 +2493,9 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::GetDiploList => {
                 self.diplo_list()?;
             }
+            EngineCommand::GetSiegeForecast { city_id } => {
+                self.siege_forecast(city_id)?;
+            }
             EngineCommand::GetRenderMap => {
                 self.render_map()?;
             }
@@ -2472,6 +2566,14 @@ impl EnginePort for CivEngineAdapter {
     fn diplo_list(&mut self) -> Result<(EngineState, DiploListDto), BridgeError> {
         let viewer = self.game.fog_session().active_seat;
         let dto = diplo_list_for_state(self.game.state(), viewer)?;
+        Ok((self.game.state().clone(), dto))
+    }
+
+    fn siege_forecast(
+        &mut self,
+        city_id: u64,
+    ) -> Result<(EngineState, SiegeForecastDto), BridgeError> {
+        let dto = siege_forecast_for_state(self.game.state(), city_id)?;
         Ok((self.game.state().clone(), dto))
     }
 
@@ -2773,6 +2875,9 @@ impl EnginePort for MockEngineAdapter {
             EngineCommand::GetDiploList => {
                 return self.diplo_list().map(|(state, _)| state);
             }
+            EngineCommand::GetSiegeForecast { city_id } => {
+                return self.siege_forecast(city_id).map(|(state, _)| state);
+            }
             EngineCommand::GetRenderMap => {
                 return self.render_map().map(|_| self.state.clone());
             }
@@ -2848,6 +2953,18 @@ impl EnginePort for MockEngineAdapter {
         })?;
         let viewer = game.fog_session().active_seat;
         let dto = diplo_list_for_state(game.state(), viewer)?;
+        Ok((self.state.clone(), dto))
+    }
+
+    fn siege_forecast(
+        &mut self,
+        city_id: u64,
+    ) -> Result<(EngineState, SiegeForecastDto), BridgeError> {
+        self.calls.push(EngineCommand::GetSiegeForecast { city_id });
+        let game = self.game.as_ref().ok_or_else(|| {
+            BridgeError::engine_rejected("get_siege_forecast: mock adapter has no game session")
+        })?;
+        let dto = siege_forecast_for_state(game.state(), city_id)?;
         Ok((self.state.clone(), dto))
     }
 
@@ -3994,6 +4111,59 @@ mod city_panel_bridge_tests {
         let command: EngineCommand =
             serde_json::from_str(r#"{"kind":"get_diplo_list"}"#).expect("wire");
         assert_eq!(command, EngineCommand::GetDiploList);
+    }
+
+    /// R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: wire shape of [`EngineCommand::GetSiegeForecast`].
+    #[test]
+    fn get_siege_forecast_wire_shape() {
+        let command: EngineCommand =
+            serde_json::from_str(r#"{"kind":"get_siege_forecast","city_id":900}"#).expect("wire");
+        assert_eq!(command, EngineCommand::GetSiegeForecast { city_id: 900 });
+    }
+
+    /// R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: `GetSiegeForecast` is read-only (no event, state unchanged). A
+    /// city that is not besieged answers `turns: null` with the known gaps; an unknown id is rejected.
+    #[test]
+    fn handle_answers_the_siege_forecast_read_only() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let fog = adapter.fog_session().clone();
+        let mut state = adapter.state().clone();
+        let city_id = own_city(&mut state, &fog);
+        let mut bridge =
+            EngineBridge::new(CivEngineAdapter::from_game(PlayableGame::from_state(state)));
+        let before = bridge.adapter().state().clone();
+
+        let dispatch = bridge
+            .handle(BridgeRequest::new(
+                "sf-1",
+                EngineCommand::GetSiegeForecast { city_id },
+            ))
+            .expect("siege forecast is answered");
+        let forecast = dispatch
+            .response
+            .siege_forecast
+            .expect("siegeForecast answer");
+        assert_eq!(forecast.city_id, city_id);
+        assert_eq!(
+            forecast.turns, None,
+            "a city that is not besieged has no forecast"
+        );
+        assert_eq!(
+            forecast.gaps.len(),
+            civ_view_model::KNOWN_SIEGE_FORECAST_GAPS.len()
+        );
+        assert!(dispatch.events.is_empty());
+        assert!(dispatch.response.diplo_list.is_none());
+        assert_eq!(bridge.adapter().state(), &before);
+
+        let unknown = bridge.handle(BridgeRequest::new(
+            "sf-2",
+            EngineCommand::GetSiegeForecast { city_id: 999_999 },
+        ));
+        assert!(
+            unknown.is_err(),
+            "an unknown city is rejected, not answered with zero"
+        );
     }
 
     /// Seat 2 is the active seat: the war log is one list for the game (web `warEventLog` is not filtered by owner in

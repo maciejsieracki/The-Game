@@ -36,6 +36,7 @@ pub mod map;
 pub mod overlays;
 pub mod owners;
 pub mod root;
+pub mod siege_forecast;
 pub mod territory_ranges_view;
 pub mod tile_yield;
 pub mod turn_events;
@@ -73,6 +74,10 @@ pub use owners::{
     ViewerDto, WallKind,
 };
 pub use root::{RenderLayersDto, RenderViewDto, CONTRACT_VERSION};
+pub use siege_forecast::{
+    validate_siege_forecast, SiegeForecastDto, SiegeForecastInvalid, GAP_GARNIZON_LICZBA,
+    KNOWN_SIEGE_FORECAST_GAPS,
+};
 pub use territory_ranges_view::{
     territory_ranges_dto, BorderEdgeDto, OwnerBorderEdgesDto, TerritoryFogFilter,
     TerritoryNodeInput, TerritoryNodeOrder, TerritoryRangesDto,
