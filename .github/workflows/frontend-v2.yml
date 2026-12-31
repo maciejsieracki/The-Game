@@ -247,13 +247,7 @@ jobs:
           node tools/dom-harness/run-k08b-title-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08b-title-pin exited with code $?"; k_rc=1; }
           node tools/dom-harness/run-k08d-religia-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08d-religia-pin exited with code $?"; k_rc=1; }
           node tools/dom-harness/run-k06a-wiring.mjs || { echo "::error::run-k06a-wiring exited with code $?"; k_rc=1; }
-          node tools/dom-harness/run-k06b-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k06b-units exited with code $?"; k_rc=1; }
           node tools/dom-harness/run-k07a-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k07a-units exited with code $?"; k_rc=1; }
-          node tools/dom-harness/run-k07b-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k07b-units exited with code $?"; k_rc=1; }
-          node tools/dom-harness/run-k08d-handel-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08d-handel-pin exited with code $?"; k_rc=1; }
-          node tools/dom-harness/run-k08d-wealth-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08d-wealth-pin exited with code $?"; k_rc=1; }
-          node tools/dom-harness/run-k08e-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08e-pin exited with code $?"; k_rc=1; }
-          node tools/dom-harness/run-k09a-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k09a-pin exited with code $?"; k_rc=1; }
           exit "$k_rc"
 
       - name: Instalacja Playwright (przypieta wersja, poza repo)

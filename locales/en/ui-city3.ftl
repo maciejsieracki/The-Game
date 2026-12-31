@@ -158,7 +158,10 @@ k08d-handel-algorytm-podzialu-daninalblgen = { $daninaLblGen } split algorithm (
 k08d-handel-zbierz-daninalblacc-ze-wszystk = Collect { $daninaLblAcc } from all worked hexes + the city centre.
 k08d-handel-targowisko-zwieksza-dochod-ze = A Market increases route income; that revenue goes entirely to the treasury outside the city tax.
 k08d-handel-bez-targowiska-szlaki-nie = Without a Market — routes get no Market bonus.
-k08d-handel-trasy-handlowe-z-budynkiem = Trade routes with a building: +{ $premiaTrasHandlo } to gross trade ({ $aktywneTrasyCoun } active — details of routes and partners in the Trade panel, resource bar token).
+k08d-handel-trasy-handlowe-z-budynkiem = Trade routes with a building: +{ $premiaTrasHandlo } to gross trade ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum ->
+    [one] active
+   *[other] active
+  } — details of routes and partners in the Trade panel, resource bar token).
 k08d-handel-bez-aktywnych-tras-handlowych = No active trade routes with a building — no bonus to gross trade.
 k08d-handel-odejmij-korupcje-dzis-staly = Subtract corruption (today: a fixed { $HANDEL_KORUPCJA_ }% of gross; eventually: distance, cities, limit) → net trade.
 k08d-handel-jesli-bramka-mennica-waluta = If the Mint + Currency + access to Gold gate is active, after corruption the multiplier { $mennicaMnoznikTx } increases the local city tax before the slider split; trade routes are settled separately and are not subject to this multiplier.
@@ -373,7 +376,10 @@ k08e-karty-a-co-widzisz-na-pasku-2 = What you see on the bar
 k08e-karty-a-duza-liczba = Large number
 k08e-karty-a-obywatele-sloty-tego-miasta = citizens (slots) of this city
 k08e-karty-a-ludnosc-absolutna = Absolute population
-k08e-karty-a-osobrazem-osob = ≈ { $osobRazem } people
+k08e-karty-a-osobrazem-osob = ≈ { $osobRazem } { $osobRazemNum ->
+    [one] person
+   *[other] people
+  }
 k08e-karty-a-epoka-2 = Era
 k08e-karty-a-wzrost-ludnosci-2 = Population growth
 k08e-karty-a-wyzywienie = Food supply
@@ -427,7 +433,10 @@ k08e-karty-b-stan-miasta-silnik = City state (engine)
 k08e-karty-b-suma-kultury = Culture total
 k08e-karty-b-przyrost = Growth
 k08e-karty-b-granice = Borders
-k08e-karty-b-borderradius-pierscieni-wokol = +{ $borderRadius } rings around the city
+k08e-karty-b-borderradius-pierscieni-wokol = +{ $borderRadius } { $borderRadiusNum ->
+    [one] ring
+   *[other] rings
+  } around the city
 k08e-karty-b-skad-bierze-sie-kultura = Where culture comes from
 k08e-karty-b-plony-budynki = Yields + buildings
 k08e-karty-b-teatr-swiatynia-cuda-patrz = Theatre, Temple, wonders — see the city card.
@@ -513,7 +522,10 @@ k08e-magazyn-ulamek-ponizej-1-zostaje = A fraction below 1 (fractional growth) s
 k08e-magazyn-brak-wzrostu-przy-glodzie = No growth during starvation — the buffer does not grow until the balance is covered from the central storage.
 k08e-magazyn-wyzywienie-i-wzrost = Food supply and growth
 k08e-magazyn-ludnosc = Population
-k08e-magazyn-osobrazem-osob = ≈ { $osobRazem } people
+k08e-magazyn-osobrazem-osob = ≈ { $osobRazem } { $osobRazemNum ->
+    [one] person
+   *[other] people
+  }
 k08e-magazyn-1-obywatel-osobnaobywatela = (1 citizen = { $osobNaObywatela })
 k08e-magazyn-produkcja = Production
 k08e-magazyn-uprawa-i-hodowla-w = Farming and husbandry in this city (gross)
@@ -611,7 +623,7 @@ k09a-rerender-zarzadca-automatyczny = Automatic steward —
 k09a-rerender-podzial-daninalbl-i-zamoznosc = { $daninaLbl } split and wealth — Treasury / Science / Wealth sliders
 
 # src/ui/cityPanel/k09a-tabs.ts
-k09a-tabs-podzial-pracy-niedostepny-brak = Labour split unavailable (no engine hook).
+k09a-tabs-podzial-pracy-niedostepny-brak = Labour split unavailable (the engine does not support this yet).
 k09a-tabs-brak-danych-spoleczenstwa = No society data
 k09a-tabs-brak-danych-zdrowia = No health data
 k08b-owned-cegielnia = Brickworks

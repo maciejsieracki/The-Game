@@ -224,7 +224,7 @@ k06b-garnizon-zamknij-szczegoly-garnizonu = Close garrison details
 k06b-garnizon-jednostki-w-miescie-wzmacniaja = Units in the city — strengthen law (order) and defend against attack.
 k06b-garnizon-stan = State
 k06b-garnizon-jednostki = Units
-k06b-garnizon-brak-hooka-silnika = (no engine hook)
+k06b-garnizon-brak-hooka-silnika = (no data)
 k06b-garnizon-brak-garnizonu = No garrison
 k06b-garnizon-lista-jednostek = Unit list
 k06b-garnizon-odfortyfikuj-wszystkie = Unfortify all
@@ -238,7 +238,7 @@ k06b-garnizon-wplyw-na-prawo = Effect on Law
 k06b-garnizon-1-jednostka = 1 unit
 k06b-garnizon-20-pkt-prawa-szac = +20 Law pts (est.)
 k06b-garnizon-5-jednostek = 5+ units
-k06b-garnizon-prawpct-do-100-cap = Law % up to 100% (cap)
+k06b-garnizon-prawpct-do-100-cap = Law % up to 100% (limit)
 k06b-garnizon-duze-miasto-bez-wojska = Large city without an army
 k06b-garnizon-kara-prawa-6-mieszk = Law penalty (≥6 residents)
 k06b-garnizon-mechanika = Mechanics
@@ -257,10 +257,16 @@ k06b-garnizon-centrum-miasta = City centre
 k06b-garnizon-plony-z-terenu-bez = Terrain yields without 👤 (like Civ V)
 k06b-garnizon-kultura-i-terytorium = Culture and territory
 k06b-garnizon-granica-kultury = Culture border
-k06b-garnizon-borderr-pierscien-e-poza = +{ $borderR } ring(s) beyond range
+k06b-garnizon-borderr-pierscien-e-poza = +{ $borderR } { $borderRNum ->
+    [one] ring
+   *[other] rings
+  } beyond range
 k06b-garnizon-brak-dodatkowego-pierscienia = No additional ring
 k06b-garnizon-pelny-zasieg = Full range
-k06b-garnizon-total-pol-roboczy-kultura = ~{ $total } hexes (working + culture)
+k06b-garnizon-total-pol-roboczy-kultura = ~{ $total } { $totalNum ->
+    [one] hex
+   *[other] hexes
+  } (working + culture)
 k06b-garnizon-mapa-swiata = World map
 k06b-garnizon-granice-i-pelny-zasieg = Borders and full range visible on the map
 k06b-garnizon-profile-i-tryb = Profiles and mode
@@ -274,7 +280,7 @@ k06b-garnizon-reczny-na-mapie = Manual 👤 on the map
 k06b-garnizon-automatyczny = Automatic
 k06b-garnizon-score-w-zywnosc-w = score = w🌾×food + w🔨×labour + w💰×
 k06b-garnizon-zasieg-r-min-max = Range: r = min(max(5, population), 15)
-k06b-garnizon-auto-przydzial-pol-assignworke = Auto-assign tiles (assignWorkedTiles)
+k06b-garnizon-auto-przydzial-pol-assignworke = Automatic hex assignment
 k06b-garnizon-zbierz-wszystkie-heksy-w = Collect all hexes within radius r of the centre (without the city centre).
 k06b-garnizon-dla-kazdego-pola-oblicz = For each hex compute yields (terrain + river + forest + improvement).
 k06b-garnizon-profil-focus-wagi-score = Profile “{ $focus }”: score weights — e.g. Food 3/0.5/0.5, Balanced 1/1/1.
@@ -475,7 +481,10 @@ k07b-p1-szczescia-prawa-w-miescie = Happiness/Law in the city and changes over t
 k07b-p1-stala-waga-bazowa-mechanizmu = Fixed base weight of the mechanism (difficulty: { $difficultyDlaWag }):
 k07b-p1-szczescie-wagaszpct-prawo-waga = Happiness { $wagaSzPct }% / Law { $wagaPrawPct }%.
 k07b-p1-waga-bazowa-difficultydlawag-s = Base weight ({ $difficultyDlaWag }): Happiness { $wagaSzPct }% / Law { $wagaPrawPct }%
-k07b-p1-grozi-bunt-revoltgraceremai-tu = Revolt threatens · { $revoltGraceRemai } turns
+k07b-p1-grozi-bunt-revoltgraceremai-tu = Revolt threatens · { $revoltGraceRemai } { $revoltGraceRemaiNum ->
+    [one] turn
+   *[other] turns
+  }
 k07b-p1-rebelia-aktywna = Rebellion active
 k07b-p1-zdrowie-miasta = City health
 k07b-p1-razem = = Total

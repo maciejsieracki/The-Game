@@ -222,7 +222,7 @@ export function renderSpoleczenstwo(mount: HTMLElement, city: CityK07, data: Gam
       }
       if (state.revoltWarning && state.revoltGraceRemaining != null) {
         const st = el('div', 'civ-w4-order-banner crit');
-        st.innerHTML = `${cityPanelChipIconWrap('chip-warning', 16)}<span>${tx('k07b-p1-grozi-bunt-revoltgraceremai-tu', { revoltGraceRemai: String(state.revoltGraceRemaining) })}</span>`;
+        st.innerHTML = `${cityPanelChipIconWrap('chip-warning', 16)}<span>${tx('k07b-p1-grozi-bunt-revoltgraceremai-tu', { revoltGraceRemai: String(state.revoltGraceRemaining), revoltGraceRemaiNum: state.revoltGraceRemaining })}</span>`;
         porBlock.appendChild(st);
       } else if (state.rebelState) {
         const st = el('div', 'civ-w4-order-banner rebel');
