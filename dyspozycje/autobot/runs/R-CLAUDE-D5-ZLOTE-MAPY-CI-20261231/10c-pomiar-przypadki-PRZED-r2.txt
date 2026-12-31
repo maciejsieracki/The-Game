@@ -1,0 +1,21 @@
+# Pomiar per przypadek, PRZED (baza ad37b028e5, Cargo.toml == HEAD), runda 2 Obrony
+# Kolumny: wall_s user_s sys_s nazwa_testu. Jeden przebieg na przypadek, --exact, --test-threads=1, bash time.
+# Binarki: build z czystego drzewa (git diff --quiet HEAD -- rust-port/engine/Cargo.toml: zgodne), log budowy: /tmp/claude-0/s/978716030049/scratchpad/zlote-work/build-pre-r2.log
+# Clippy: cargo +1.100.1 clippy --locked --all-targets -- -D warnings, exit 0
+71.803 65.169 0.093 p6_d4_golden_maps_168x120::p6_d4_168x120_seed_17
+9.456 8.980 0.020 p6_d4_golden_maps_168x120::p6_d4_168x120_seed_314159
+10.060 9.603 0.023 p6_d4_golden_maps_168x120::p6_d4_168x120_seed_4711
+62.473 61.243 0.040 p6_d4_golden_maps_168x120::p6_d4_168x120_seed_765432
+25.398 25.063 0.012 p6_d4_golden_maps_168x120::p6_d4_168x120_seed_86420
+2.424 2.406 0.016 p6_d4_golden_maps_108x74::p6_d4_108x74_seed_17
+3.172 3.155 0.012 p6_d4_golden_maps_108x74::p6_d4_108x74_seed_314159
+14.238 14.178 0.004 p6_d4_golden_maps_108x74::p6_d4_108x74_seed_4711
+2.591 2.476 0.108 p6_d4_golden_maps_108x74::p6_d4_108x74_seed_765432
+1.939 1.935 0.001 p6_d4_golden_maps_108x74::p6_d4_108x74_seed_86420
+0.964 0.958 0.005 p6_d4_golden_maps::p6_d4_76x52_seed_17
+0.618 0.613 0.004 p6_d4_golden_maps::p6_d4_76x52_seed_314159
+0.886 0.880 0.004 p6_d4_golden_maps::p6_d4_76x52_seed_4711
+1.057 1.049 0.008 p6_d4_golden_maps::p6_d4_76x52_seed_765432
+1.753 1.745 0.008 p6_d4_golden_maps::p6_d4_76x52_seed_86420
+0.005 0.005 0.000 p6_d4_golden_maps::p6_d4_vectors_cover_5_seeds_and_every_world_type_per_size
+DONE
