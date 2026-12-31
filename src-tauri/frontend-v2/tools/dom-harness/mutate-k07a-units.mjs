@@ -82,7 +82,7 @@ const MUTANTS = [
   ['rs-zloto-src', 'pole', 'skarbiec: pierwszeństwo cfg.getTreasury', 'String(Math.round(empire.zloto ?? cfg.getTreasury?.(city.ownerId) ?? 0)),', 'String(Math.round(cfg.getTreasury?.(city.ownerId) ?? empire.zloto ?? 0)),'],
   ['rs-nauka-branch', 'pole', 'gałąź nauki imperium odwrócona', 'if (empire.nauka != null) {', 'if (empire.nauka == null) {'],
   ['rs-w3-flag', 'pole', 'tryb w3 odwrócony', '  if (w3) {', '  if (!w3) {'],
-  ['rs-manpower-order', 'pole', 'rekruci: bieżący/maks zamienione', '${formatManpower(mpSnap.manpowerBiezacy)}/${formatManpower(mpSnap.manpowerMax)}', '${formatManpower(mpSnap.manpowerMax)}/${formatManpower(mpSnap.manpowerBiezacy)}'],
+  ['rs-manpower-order', 'pole', 'rekruci: bieżący/maks zamienione', '${formatManpowerCompact(mpSnap.manpowerBiezacy)}/${formatManpowerCompact(mpSnap.manpowerMax)}', '${formatManpowerCompact(mpSnap.manpowerMax)}/${formatManpowerCompact(mpSnap.manpowerBiezacy)}'],
   ['rs-order-threshold', 'brzeg', 'porządek: próg 60 → >60', "porPct >= 60 ? 'green' : 'gold'", "porPct > 60 ? 'green' : 'gold'"],
   ['rs-food-zero', 'brzeg', 'żywność netto: zero zielone', "view.zywnoscNetto > 0 ? 'green' : view.zywnoscNetto < 0 ? 'red' : 'gold'", "view.zywnoscNetto >= 0 ? 'green' : view.zywnoscNetto < 0 ? 'red' : 'gold'"],
   // Adaptery K07A-Z3/Z4 (wejścia DTO i akcesory).

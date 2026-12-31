@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+/**
+ * mutate-k08c-literals.mjs — mutacje literałów w kopiach pinu partii K08C (owned/purchase/praca),
+ * R-CLAUDE-D5-HARNESS-CZERWONE-K-B (runda 2). Dla każdej mutacji: w JEDNEJ linii bloku `// pin … ` … `// pin-end`
+ * dopisywany jest znak `~` na końcu PIERWSZEGO literału tekstowego ('…' o długości >= 2, bez `${`).
+ * Uruchomienie odpowiedniego `run-k08c-*.mjs --pin-dir <PIN>`. ZABITA = harness EXIT 1; EXIT 0 = PRZEŻYŁA;
+ * inne = NIE_ZMIERZONO. Pliki są przywracane bajt w bajt po każdej mutacji.
+ *
+ * Użycie (z katalogu `src-tauri/frontend-v2/`): node tools/dom-harness/mutate-k08c-literals.mjs --pin-dir <PIN_DIR> [--batch owned|praca]
+ */
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const args = process.argv.slice(2);
+const argOf = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
+const PIN_DIR = argOf('--pin-dir');
+const BATCH = argOf('--batch') ?? 'owned';
+if (!PIN_DIR) { console.error('Użycie: node tools/dom-harness/mutate-k08c-literals.mjs --pin-dir <PIN_DIR> [--batch owned|praca]'); process.exit(2); }
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const FRONT = resolve(HERE, '../..');
+const CFG = {
+  owned: { harness: 'run-k08c-owned-purchase-pin.mjs', files: ['src/ui/cityPanel/k08b-owned.ts', 'src/ui/cityPanel/k08b-purchase.ts'] },
+  praca: { harness: 'run-k08c-praca-pin.mjs', files: ['src/ui/cityPanel/k08c-praca.ts'] },
+}[BATCH];
+if (!CFG) { console.error(`nieznana partia: ${BATCH}`); process.exit(2); }
+
+const STR_RE = /'([^'\\$]{2,})'/;
+const mutants = [];
+for (const rel of CFG.files) {
+  const path = join(FRONT, rel);
+  const lines = readFileSync(path, 'utf8').split('\n');
+  let inBlock = false;
+  lines.forEach((l, i) => {
+    if (/^\/\/ pin [0-9a-f]+ gra\/src\/ui\/cityPanel\.ts:/.test(l)) inBlock = true;
+    else if (l === '// pin-end') inBlock = false;
+    else if (inBlock && STR_RE.test(l)) mutants.push({ rel, line: i, text: l });
+  });
+}
+
+const run = () => spawnSync(process.execPath, [join(HERE, CFG.harness), '--pin-dir', resolve(PIN_DIR)], { cwd: FRONT, encoding: 'utf8' });
+const base = run();
+if (base.status !== 0) { console.error(`BASELINE FAIL: ${CFG.harness} EXIT ${base.status}`); process.exit(2); }
+
+const results = [];
+const originals = new Map();
+try {
+  for (const [k, m] of mutants.entries()) {
+    const path = join(FRONT, m.rel);
+    if (!originals.has(path)) originals.set(path, readFileSync(path));
+    const orig = originals.get(path).toString('utf8');
+    const lines = orig.split('\n');
+    const mutated = m.text.replace(STR_RE, (s) => s.slice(0, -1) + "~'");
+    lines[m.line] = mutated;
+    writeFileSync(path, lines.join('\n'));
+    const r = run();
+    writeFileSync(path, originals.get(path));
+    const status = r.status === 1 ? 'ZABITA' : r.status === 0 ? 'PRZEZYLA' : 'NIE_ZMIERZONO';
+    results.push({ id: `${m.rel.split('/').pop()}:${m.line + 1}`, status, exit: r.status, text: m.text.trim().slice(0, 120) });
+  }
+} finally {
+  for (const [p, b] of originals) writeFileSync(p, b);
+}
+const count = (s) => results.filter((r) => r.status === s).length;
+console.log(JSON.stringify({ batch: BATCH, mutacji: results.length, zabite: count('ZABITA'), przezyly: count('PRZEZYLA'), nieZmierzone: count('NIE_ZMIERZONO'), wyniki: results }, null, 2));
+process.exit(count('ZABITA') === results.length && results.length > 0 ? 0 : 1);
