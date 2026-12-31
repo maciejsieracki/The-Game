@@ -328,6 +328,7 @@ export const SIEGE_ERROR_FIXTURES = [
   { code: 'city_tile_missing', cityId: 7 },
   { code: 'no_defenders_wall_intact', cityId: 8 },
   { code: 'no_defenders_capture_requested', cityId: 9 },
+  { code: 'city_without_wall', cityId: 10 },
   { code: 'not_finished' },
   { code: 'session', detail: 'AlreadyFinished' },
   { code: 'adapter', detail: 'x' },
@@ -588,6 +589,10 @@ export type _Payload = Expect<
       result?: SiegeBattleResultDto;
       setup?: BattleNestedDto;
       towerShooter?: SiegeTowerShooterDto;
+      noBattleCapture?: {
+        consumedMachines: ('taran' | 'wieza')[];
+        capture: BattleNestedDto;
+      };
       speedIdx?: number;
       speedMul?: number;
     }
@@ -605,6 +610,7 @@ export type _SiegeError = Expect<
     | { code: 'city_tile_missing'; cityId: number }
     | { code: 'no_defenders_wall_intact'; cityId: number }
     | { code: 'no_defenders_capture_requested'; cityId: number }
+    | { code: 'city_without_wall'; cityId: number }
     | { code: 'not_finished' }
     | { code: 'session'; detail: string }
     | { code: 'adapter'; detail: string }

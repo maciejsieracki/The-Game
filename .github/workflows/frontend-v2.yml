@@ -74,7 +74,7 @@ permissions:
 
 # Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
-  group: frontend-v2-${{ github.workflow }}-${{ github.ref }}
+  group: frontend-v2-${{ github.workflow }}-${{ github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 # Playwright NIE jest zaleznoscia frontend-v2 (brak w package.json/package-lock.json),
@@ -162,6 +162,22 @@ jobs:
           NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
         run: npm run check
 
+      # Selftest weryfikatora repin ui3d (R-CLAUDE-D5-CI-BRAMKI-REPIN-20261231): 10 mutacji (PORT-D/DISJ/DUP/DEPS/SHA) musi
+      # czerwienić weryfikator tools/verify-repin-ui3-copies.mjs; kontrola bez naruszenia musi dać EXIT 0. Pin: repin-ui3-9b019a7d
+      # (eksport git archive, jak w kroku harnesów repin). Poza `npm run check`, bo selftest wymaga --web-dir.
+      - name: Selftest weryfikatora repin ui3d (mutacje)
+        timeout-minutes: 5
+        shell: bash
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+        run: |
+          pin_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha repin-ui3-9b019a7d)"
+          pin_dir="$RUNNER_TEMP/pin-selftest-ui3d"
+          rm -rf "$pin_dir"
+          mkdir -p "$pin_dir"
+          git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
+          npm run verify:repin-ui3d:self-test -- --web-dir "$pin_dir"
+
       # Harness i18n (jsdom, bez przegladarki): przelaczanie PL <-> EN na prawdziwych panelach, klucze pl/en,
       # wiring main.ts. Bez continue-on-error: regresja jezyka czerwieni PR.
       - name: Harness i18n (PL <-> EN, jsdom)
@@ -218,9 +234,11 @@ jobs:
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04-units-b2 node tools/dom-harness/run-k04-units-b2.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units-b2 exited with code $?"; k_rc=1; }
           exit "$k_rc"
 
-      # K-series harnesses, batch B (R-CLAUDE-D5-HARNESS-K-CI-B): jsdom, no browser. Wiring harnesses take no pin; the two
-      # pin harnesses run at pin repin-ui3-9b019a7d (listed for this job in web-pins.tsv). Red harnesses stay out of CI, with a
-      # reason and the error line in tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails.
+      # K-series harnesses, batch B (R-CLAUDE-D5-HARNESS-K-CI-B): jsdom, no browser. Five pin harnesses run at pin
+      # repin-ui3-9b019a7d (listed for this job in web-pins.tsv): run-k08c-wiring, run-k08c-podzial-pin, run-k01b,
+      # run-k02-styles, run-k05a-units (K-A: pin edb8fb56 is no longer their reference). The other harnesses in this step
+      # take no pin. Red harnesses stay out of CI, with a reason and the error line in
+      # tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails.
       - name: K-series harnesses B (jsdom, pin repin-ui3-9b019a7d)
         timeout-minutes: 3
         shell: bash
@@ -241,6 +259,9 @@ jobs:
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k09a-deps node tools/dom-harness/run-k09a-deps.mjs || { echo "::error::run-k09a-deps exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k09a-wiring node tools/dom-harness/run-k09a-wiring.mjs || { echo "::error::run-k09a-wiring exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k09b-wiring node tools/dom-harness/run-k09b-wiring.mjs || { echo "::error::run-k09b-wiring exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k01b node tools/dom-harness/run-k01b.mjs --pin-dir "$pin_dir" || { echo "::error::run-k01b exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k02-styles node tools/dom-harness/run-k02-styles.mjs --pin-dir "$pin_dir" || { echo "::error::run-k02-styles exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k05a-units node tools/dom-harness/run-k05a-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k05a-units exited with code $?"; k_rc=1; }
           exit "$k_rc"
 
       - name: Instalacja Playwright (przypieta wersja, poza repo)

@@ -21,6 +21,7 @@ import {
   GAME_MAP_RENDER_STYLE, getCoastSharedGeometries, normalizeMapRenderOptions, reliefSurfaceSampler,
   resolveRenderPreset,
 } from './render/mapRenderStyle';
+import { effectivePixelRatio, zoomLodFlags } from './render/zoomLod';
 import { HEX_R, axialToWorld, worldToAxial } from './render/hexutil';
 import { isWaterTerrain } from './units/setup';
 import { preservesHillRelief } from './game/relief-preserving-improvements';
@@ -436,10 +437,13 @@ function zoomToLimit(res: any, map: any, canvas: HTMLCanvasElement, z: any): Zoo
     maxDist: Math.max(320, mapSpan * 1.2),
     keyPanSpeed: 0.3,
   });
-  for (let i = 0; i < 200; i++) {
-    canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: z.out ? 100 : -100, cancelable: true }));
+  // `free` (`hidpi_*`): the distance of `scene.json` instead of a zoom limit.
+  if (!z.free) {
+    for (let i = 0; i < 200; i++) {
+      canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: z.out ? 100 : -100, cancelable: true }));
+    }
   }
-  ctl.focusAt(z.target[0], z.target[1]);
+  ctl.focusAt(z.target[0], z.target[1], z.free ? z.dist : undefined);
   ctl.dispose();
   res.camera.updateMatrixWorld();
   const { dist } = ctl.getFocusState();
@@ -791,6 +795,80 @@ function checkSigns(units: any, res: any, signs: any, canvas: HTMLCanvasElement)
   if (bad.length) throw new Error(`web_compare signs: ${bad.join('; ')}`);
   return { signs: found.size, signBoxMaxDelta: maxDelta, hiddenParts: hidden };
 }
+// `hidpi_*` (R-CLAUDE-R3D-D1-EKRAN-DPR-20261231): the page has the
+// `deviceScaleFactor` of `scene.json` `hidpi.scale`. Its drawing buffer and
+// badge canvases must have the sizes the port computed, and so must the web
+// code for every device scale, quality and zoom level of the two tables
+// (`devicePixelRatio` overridden while they run).
+function checkHidpi(res: any, map: any, canvas: HTMLCanvasElement, sc: any, cityOpts: any): void {
+  const h = sc.hidpi;
+  const bad: string[] = [];
+  const same = (what: string, web: number[], rust: number[]) => {
+    if (web.join('x') !== rust.join('x')) bad.push(`${what} web ${web.join('x')} rust ${rust.join('x')}`);
+  };
+  const badgeSizes = (root: THREE.Object3D) => {
+    const out: Record<string, number[]> = {};
+    root.traverse((o: any) => {
+      if (o.isSprite && o.userData.cityId !== undefined) {
+        const img = o.material.map.image as HTMLCanvasElement;
+        out[String(o.userData.cityId)] = [img.width, img.height];
+      }
+    });
+    return out;
+  };
+  const sameBadges = (what: string, web: Record<string, number[]>, rust: Record<string, number[]>) => {
+    same(`${what} ids`, Object.keys(web).sort() as any, Object.keys(rust).sort() as any);
+    for (const id of Object.keys(rust)) same(`${what} badge ${id}`, web[id] ?? [], rust[id]!);
+  };
+  const real = window.devicePixelRatio;
+  if (real !== h.scale) bad.push(`devicePixelRatio ${real}, scene ${h.scale}`);
+  same('drawing buffer', [canvas.width, canvas.height], h.buffer);
+  sameBadges('frame', badgeSizes(res.scene), h.badgeCanvas);
+  console.log(`hidpi web: devicePixelRatio ${real} buffer ${canvas.width}x${canvas.height} badge canvases ${JSON.stringify(badgeSizes(res.scene))}`);
+  const setDpr = (d: number) => Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => d });
+  const startRatio = res.renderer.getPixelRatio();
+  const cssW = canvas.clientWidth, cssH = canvas.clientHeight;
+  const hexCount = Object.keys(map.hexes).length;
+  for (const row of h.bufferTable) {
+    setDpr(row.dpr);
+    const preset = resolveRenderPreset(normalizeMapRenderOptions({ renderQuality: row.quality }), hexCount);
+    // scene.ts:1630 at start, :3243 after a zoom level change.
+    const ratio = row.level === 0 ? Math.min(window.devicePixelRatio, preset.pixelRatioMax)
+      : effectivePixelRatio(preset.pixelRatioMax, zoomLodFlags(row.level, preset.shadowsEnabled).pixelRatioMul);
+    res.renderer.setPixelRatio(ratio);
+    res.renderer.setSize(cssW, cssH, false);
+    same(`buffer dpr ${row.dpr} ${row.quality} level ${row.level}`, [canvas.width, canvas.height], row.size);
+  }
+  for (const row of h.badgeTable) {
+    setDpr(row.dpr);
+    const scratch = new THREE.Scene();
+    const cities = new CityRenderer(scratch, map);
+    cities.sync(sc.cities, cityOpts);
+    if (cities.setBadgeZoomLod(row.dist)) cities.syncStatChips(sc.cities, cityOpts);
+    sameBadges(`dpr ${row.dpr} dist ${row.dist}`, badgeSizes(scratch), row.sizes);
+    cities.dispose();
+  }
+  setDpr(real);
+  res.renderer.setPixelRatio(startRatio);
+  res.renderer.setSize(cssW, cssH, false);
+  if (bad.length) throw new Error(`web_compare hidpi: ${bad.join('; ')}`);
+  console.log(`hidpi web: ${h.bufferTable.length} buffer sizes and ${h.badgeTable.length} badge tables equal`);
+}
+// three.js asks `gl.lineWidth(linewidth * pixelRatio)` for every line. The
+// range of D3D11 (ANGLE, WebView2 and Chrome on Windows, the only bundle target
+// of the game) and of SwiftShader is 1..1, so such lines stay 1 buffer pixel
+// wide; Mesa llvmpipe (the high reference) honours the width and would draw
+// them `devicePixelRatio` wide. Held at 1 in the `hidpi_*` scenes only: at
+// pixel ratio 1 three.js asks for 1 itself, the `zoom_*` scenes (`dpr` 2) draw
+// no lines and `labels_max` (pixel ratio 0.75) passes its 0.75 through.
+// Returns the largest width asked for.
+function holdLineWidth(): () => number {
+  let asked = 1;
+  WebGL2RenderingContext.prototype.lineWidth = function (width: number): void {
+    asked = Math.max(asked, width);
+  };
+  return () => asked;
+}
 // The triangles of the scene graph `buildScene` returns against those of the Rust
 // terrain, sky, rivers, desert and forests (`terrainTriangles` of scene.json,
 // R-CLAUDE-R3D-D1-WZGORZE-TABLICZKA-20261224): a hill, coast piece or cloud that one
@@ -804,6 +882,104 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
   });
   (window as any).__TERRAIN = { web: got, rust: want };
   if (got !== want) throw new Error(`web_compare terrain: ${got} triangles in the web scene, ${want} in Rust`);
+}
+// Terrain scenes (R-CLAUDE-R3D-D1-TERENY-KOMPLET-20261231, `scene.json`
+// `terrainKinds` / `terrainHexes` / `terrainPrisms` / `terrainSolids` of
+// tests/gpu_web_compare/terrain_kinds.rs): the kinds with a colour and a height
+// ROI are every `TerenBazowy` of the web, the test hexes carry the kinds they
+// claim, and the prism the web drew on each of them has the surface top and the
+// colour (`material.color` x instance colour, linear) of the Rust one. A hex
+// with a web hill or mountain solid needs a `solid@` ROI too, and its instance
+// matrix, triangle corners and corner colours (`material.color` x instance
+// colour x vertex colour) are those of the Rust one. The exact comparison also
+// catches what the ROI thresholds let pass.
+const TERRAIN_TOL = 1e-5;
+function checkTerrainKinds(res: any, map: any, sc: any): void {
+  const bad: string[] = [];
+  const web = Object.values(TerenBazowy).map(String).sort();
+  const got = [...sc.terrainKinds].sort();
+  if (web.join() !== got.join()) {
+    bad.push(`kinds without a colour and a height ROI: web ${web}, ROIs ${got}`);
+  }
+  const labels = new Set<string>((sc.roi ?? []).map((r: any) => r.label));
+  for (const h of sc.terrainHexes) {
+    const teren = map.hexes[`${h.q},${h.r}`]?.terenBazowy;
+    if (teren !== h.kind) bad.push(`hex ${h.q},${h.r}: web terrain ${teren}, ROI ${h.kind}`);
+    for (const part of ['color', 'height']) {
+      if (got.includes(h.kind) && !labels.has(`${part}@${h.kind}`)) bad.push(`no ROI ${part}@${h.kind}`);
+    }
+  }
+  const prisms = new Map<string, { top: number; color: number[] }>();
+  const solids = new Map<string, { matrix: number[]; positions: number[]; colors: number[] }>();
+  for (const mesh of res.terrainPickMeshes as THREE.InstancedMesh[]) {
+    // The prisms are cylinders, the hill and mountain solids merged buffers.
+    const cylinder = mesh.geometry.type === 'CylinderGeometry';
+    mesh.geometry.computeBoundingBox();
+    const top = mesh.geometry.boundingBox!.max.y;
+    const material = (mesh.material as THREE.MeshLambertMaterial).color;
+    for (let k = 0; k < mesh.count; k++) {
+      const hex = res.resolveTerrainPick(mesh, k);
+      if (!hex) continue;
+      const m = new THREE.Matrix4();
+      mesh.getMatrixAt(k, m);
+      const c = new THREE.Color(1, 1, 1);
+      if (mesh.instanceColor) mesh.getColorAt(k, c);
+      const color = [material.r * c.r, material.g * c.g, material.b * c.b];
+      if (cylinder) {
+        prisms.set(`${hex.q},${hex.r}`, { top: m.elements[13] + top, color });
+        continue;
+      }
+      const position = mesh.geometry.getAttribute('position');
+      const vertex = mesh.geometry.getAttribute('color');
+      const index = mesh.geometry.index;
+      const corners = Array.from({ length: index?.count ?? position.count }, (_, i) => index?.getX(i) ?? i);
+      solids.set(`${hex.q},${hex.r}`, {
+        matrix: m.elements.slice(),
+        positions: corners.flatMap(i => [position.getX(i), position.getY(i), position.getZ(i)]),
+        colors: corners.flatMap(i => [vertex.getX(i), vertex.getY(i), vertex.getZ(i)].map((v, n) => v * color[n])),
+      });
+    }
+  }
+  for (const h of sc.terrainHexes) {
+    if (solids.has(`${h.q},${h.r}`) && !labels.has(`solid@${h.kind}`) && got.includes(h.kind)) {
+      bad.push(`no ROI solid@${h.kind}`);
+    }
+  }
+  if (sc.terrainSolids) {
+    const rust = new Set<string>(sc.terrainSolids.map((p: any) => `${p.q},${p.r}`));
+    for (const h of sc.terrainHexes) {
+      const key = `${h.q},${h.r}`;
+      if (solids.has(key) !== rust.has(key)) bad.push(`${key} solid: web ${solids.has(key)}, Rust ${rust.has(key)}`);
+    }
+  }
+  const same = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= TERRAIN_TOL);
+  for (const p of sc.terrainSolids ?? []) {
+    const w = solids.get(`${p.q},${p.r}`);
+    if (!w) continue;
+    for (const part of ['matrix', 'positions', 'colors'] as const) {
+      if (!same(w[part], p[part])) {
+        const at = w[part].findIndex((v, i) => Math.abs(v - p[part][i]) > TERRAIN_TOL);
+        bad.push(`${p.q},${p.r} solid ${part}: web ${w[part].length} values, Rust ${p[part].length}, first difference at ${at}: ${w[part][at]} / ${p[part][at]}`);
+      }
+    }
+  }
+  for (const p of sc.terrainPrisms ?? []) {
+    const w = prisms.get(`${p.q},${p.r}`);
+    if (!w) {
+      bad.push(`no web prism on ${p.q},${p.r}`);
+      continue;
+    }
+    if (Math.abs(w.top - p.top) > TERRAIN_TOL) bad.push(`${p.q},${p.r} top: web ${w.top}, Rust ${p.top}`);
+    if (w.color.some((v, i) => Math.abs(v - p.color[i]) > TERRAIN_TOL)) {
+      bad.push(`${p.q},${p.r} colour: web ${w.color}, Rust ${p.color}`);
+    }
+  }
+  if (bad.length) throw new Error(`web_compare terrain kinds: ${bad.join('; ')}`);
+  (window as any).__KINDS = {
+    kinds: got.length,
+    prisms: (sc.terrainPrisms ?? []).length,
+    solids: (sc.terrainSolids ?? []).length,
+  };
 }
 // Quality low (R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230, `scene.json`
 // `lowQuality` of tests/gpu_web_compare.rs): both sides must really be low.
@@ -1079,10 +1255,12 @@ function checkRevealData(res: any, want: any): object {
   // `opts` of the cloud scenes per preset (R-CLAUDE-R3D-CHMURY-PRESET):
   // renderQuality + mapDetailQuality (robloxLite → 14 / 36 clouds).
   const opts = sc.opts ? { ...(w.__OPTS ?? {}), ...sc.opts } : w.__OPTS;
+  const askedLineWidth = sc.hidpi ? holdLineWidth() : null;
   const res = await buildScene(map, canvas, opts);
   if (opts?.renderQuality === 'low') checkLowQuality(res, map, opts, sc.lowQuality);
   if (sc.terrainTriangles !== undefined) checkTerrain(res.scene, sc.terrainTriangles);
   const simplify = sc.simplify ? checkSimplify(res.scene, sc.simplify) : undefined;
+  if (sc.terrainKinds !== undefined) checkTerrainKinds(res, map, sc);
   // `terraces`: terraces built after the scene (syncHexUlepszenieFields).
   for (const hexKey of sc.terracesBuilt ?? []) map.hexes[hexKey].ulepszenia = ['tarasy'];
   if (sc.camera) {
@@ -1141,6 +1319,7 @@ function checkRevealData(res: any, want: any): object {
     // cityMapStatChip.ts makeCityMapBadgeSprite); the compared frame is the
     // one after every repaint, as the Rust side paints with all images.
     await new Promise((r) => setTimeout(r, 1500));
+    if (sc.hidpi) checkHidpi(res, map, canvas, sc, cityOpts);
   }
   if (sc.units) {
     const units = new UnitRenderer(res.scene, map);
@@ -1339,6 +1518,9 @@ function checkRevealData(res: any, want: any): object {
   }
   res.renderer.render(res.scene, res.camera);
   w.__PNG = canvas.toDataURL('image/png');
+  if (askedLineWidth) {
+    console.log(`hidpi web: three.js asked for line width ${askedLineWidth()}, held at 1 (range 1..1 of D3D11)`);
+  }
   const zoomInfo = zoomed ? checkLabels(res, zoomed, sc, canvas) : {};
   const drawOrder = sc.drawOrder ? checkDrawOrder(res, sc.drawOrder, sc.webOnlyAllowed) : undefined;
   // What setFog left to draw, against `revealData` of the Rust scene. A
@@ -1377,6 +1559,6 @@ function checkRevealData(res: any, want: any): object {
   }
   const camInfo = { pos: res.camera.position.toArray() };
   const siegeInfo = sieges ? checkSiegeZoom(res, map, canvas, sieges, sc.siege) : {};
-  w.__CAM = { terrainTriangles: w.__TERRAIN, lowQuality: w.__LOW, simplify, ...zoomStepInfo, ...zoomInfo, ...signInfo, ...siegeInfo, drawOrder, revealInfo, ...camInfo, fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
+  w.__CAM = { terrainTriangles: w.__TERRAIN, lowQuality: w.__LOW, terrainKinds: w.__KINDS, simplify, ...zoomStepInfo, ...zoomInfo, ...signInfo, ...siegeInfo, drawOrder, revealInfo, ...camInfo, fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
   w.__DONE = true;
 })().catch(e => { (window as any).__ERR = String(e && e.stack || e); });

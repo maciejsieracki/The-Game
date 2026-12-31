@@ -737,7 +737,8 @@ impl PlayableMapFeatures {
     }
 }
 
-/// Generator fields of one hex (web `hex.rzeka`, `hex.wioska`, `hex.zloze`, `hex.zlozeMinEra`).
+/// Generator fields of one hex (web `hex.rzeka`, `hex.wioska`, `hex.zloze`, `hex.zlozeMinEra` and the
+/// deposit kinds of `hex.nakladka`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlayableHexFeatures {
@@ -754,9 +755,15 @@ pub struct PlayableHexFeatures {
     /// Web `wioska.ludnosc` (the generator writes `1`).
     #[serde(default, skip_serializing_if = "is_zero_u32")]
     pub village_population: u32,
-    /// Web `hex.zloze` (deposit id stored in the `zloze` field; overlay deposits live in the terrain).
+    /// Web `hex.zloze` (deposit id stored in the `zloze` field; overlay deposits are in `overlay_deposit`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub deposit: Option<String>,
+    /// Deposit the web keeps in the hex overlay instead of `zloze` (`hex.nakladka`, e.g. `zloze_gliny` or
+    /// `zloze_konia`; `applyDepositToHex`, `gen-helpers.ts:12329-12346`). The forest is the other overlay
+    /// value and lives in [`PlayableTile::forest`]. Saves made before
+    /// R-CLAUDE-D4-ZLOZA-NAKLADKA-STAN-20261231 load without it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub overlay_deposit: Option<String>,
     /// Web `hex.zlozeMinEra` (era index, `None` = `== null`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub deposit_min_era: Option<i32>,
@@ -2668,11 +2675,27 @@ impl PlayableGame {
             return Err(SiegeBattleError::BattleInProgress { city_id: b.city_id });
         }
         let index = self.siege_battles_started.wrapping_add(1);
-        let mut battle = siege_battle_apply::prepare_storm(&self.state, city_id, unit_id, index)?;
-        let payload = siege_battle_apply::start_payload(&mut battle)?;
-        self.siege_battles_started = index;
-        self.siege_battle = Some(battle);
-        Ok(payload)
+        match siege_battle_apply::prepare_storm_start(&self.state, city_id, unit_id, index)? {
+            siege_battle_apply::StormStart::Battle(mut battle) => {
+                let payload = siege_battle_apply::start_payload(&mut battle)?;
+                self.siege_battles_started = index;
+                self.siege_battle = Some(*battle);
+                Ok(payload)
+            }
+            // Pin `main.ts:36830-36834`: no defenders and the capture gates pass, so the city is taken without a battle.
+            // The capture runs on a copy of the state: a skipped or failed capture changes nothing.
+            siege_battle_apply::StormStart::CaptureWithoutBattle(plan) => {
+                let capture =
+                    crate::domain::city_capture_apply::apply_capture_without_battle_on_copy(
+                        &mut self.state,
+                        &self.fog,
+                        &plan,
+                    )?;
+                Ok(SiegeBattlePayload::captured_without_battle(
+                    city_id, capture,
+                ))
+            }
+        }
     }
 
     /// Komenda `StepSiegeBattle { wall_ms }`: krok czasu rzeczywistego (D-WIR-3).
@@ -4278,7 +4301,14 @@ impl PlayableGame {
             .tile_index_at(q, r)
             .ok_or_else(|| PlayableError::ImprovementRejected("heks poza mapa".to_owned()))?;
         let position = self.state.map.tiles[tile_index].position;
-        let (terrain, overlay) = build_terrain(&self.state.map.tiles[tile_index]);
+        let feature = self
+            .state
+            .map
+            .features
+            .hexes
+            .iter()
+            .find(|f| f.position == position);
+        let (terrain, overlay) = build_terrain(&self.state.map.tiles[tile_index], feature);
         let turn_keys = self.improvement_turn_keys();
         let (build_state, civ_arch) = improvement_build_state(&self.state, &turn_keys)
             .map_err(|error| PlayableError::ImprovementRejected(error.to_string()))?;

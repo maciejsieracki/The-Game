@@ -1200,6 +1200,7 @@ fn pole_mapy(
         village: wioska,
         village_population: u32::from(wioska),
         deposit: zloze.map(str::to_owned),
+        overlay_deposit: None,
         deposit_min_era: era,
     }
 }

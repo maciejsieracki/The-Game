@@ -726,6 +726,26 @@ test('K2 wrapper (review r2, finding 2): the per-file loop of tools-testy.yml ke
   assert.ok(commands.some((t) => t.startsWith('node --test "$file"')), `tools-testy checks: ${commands.join(' | ')}`);
 });
 
+// Review r1, finding 1: a documented difference for a CI step with --pin-dir is accepted by the K2 match
+// on its text alone, so the local gate could drop that step and K2 would stay green. This guard requires
+// every such step to be a step of a local gate chain of its own workflow (run-k01b, run-k02-styles and
+// run-k05a-units are in frontend-v2-harnesy-kb; the same rule covers the part B steps).
+test('K2 pin: every CI harness step with --pin-dir is a step of a local gate chain of its workflow', () => {
+  for (const file of realWorkflowFiles) {
+    const entry = map.workflowy[file];
+    const localText = (entry.lokalne ?? [])
+      .flatMap((name) => (map.bramki[name]?.polecenia ?? []).map((argv) => argv.join(' ')))
+      .join('\n');
+    for (const difference of entry.rozbieznosci ?? []) {
+      if (!difference.wzorzec.includes('--pin-dir')) {
+        continue;
+      }
+      assert.ok(localText.includes(difference.wzorzec),
+        `${file}: CI step "${difference.wzorzec}" has a documented difference but no local gate chain of this workflow runs it`);
+    }
+  }
+});
+
 test('summary: CI-only and long parts are never reported as green (K5)', () => {
   const onlyCi = summarize([{ nazwa: 'tauri-gpu3d.yml (tylko CI)', status: 'NIE URUCHOMIONO', powod: 'GPU' }]);
   assert.equal(onlyCi.exitCode, 0);
@@ -818,13 +838,48 @@ test('B1: the fast frontend gate runs typecheck, typecheck:harness, check, harne
   ]);
 });
 
-test('B1: a change of frontend or locales selects the fast frontend gate and the long node test gate', () => {
-  for (const file of ['src-tauri/frontend-v2/src/main.ts', 'locales/pl/common.ftl']) {
+test('D5-165: a change of frontend, locales or the frontend i18n overlay runs the fast frontend gate and the node test gate by default', () => {
+  for (const file of ['src-tauri/frontend-v2/src/main.ts', 'locales/pl/common.ftl', 'src-tauri/frontend-v2/tools/i18n-overlay.mjs']) {
     const plan = planGates([file], map, realGraph);
     const fast = plan.gates.filter((g) => g.szybka).map((g) => g.nazwa);
     const long = plan.gates.filter((g) => !g.szybka).map((g) => g.nazwa);
     assert.ok(fast.includes('frontend-v2-szybkie'), `${file}: fast gates ${fast.join(', ')}`);
-    assert.ok(long.includes('frontend-v2-testy-node'), `${file}: long gates ${long.join(', ')}`);
+    assert.ok(fast.includes('frontend-v2-testy-node'), `${file}: fast gates ${fast.join(', ')}`);
+    assert.ok(!long.includes('frontend-v2-testy-node'), `${file}: long gates ${long.join(', ')}`);
+  }
+});
+
+test('D5-165: a red node test fails the frontend node test gate (mutation on a fixture; passing fixture is green)', () => {
+  const gate = { ...map.bramki['frontend-v2-testy-node'], wymagaObiektowGit: [] };
+  const root = mkdtempSync(path.join(tmpdir(), 'bramki-front-'));
+  const saved = { NODE_TEST_CONTEXT: process.env.NODE_TEST_CONTEXT, NODE_OPTIONS: process.env.NODE_OPTIONS, CI_PATHS_PROBE_LOG: process.env.CI_PATHS_PROBE_LOG };
+  try {
+    const fe = path.join(root, 'src-tauri', 'frontend-v2');
+    mkdirSync(path.join(fe, 'node_modules'), { recursive: true });
+    mkdirSync(path.join(fe, 'src'), { recursive: true });
+    mkdirSync(path.join(fe, 'tools'), { recursive: true });
+    copyFileSync(path.join(REPO_ROOT, 'src-tauri', 'frontend-v2', 'tools', 'check-frontend-ci-paths.probe.mjs'),
+      path.join(fe, 'tools', 'check-frontend-ci-paths.probe.mjs'));
+    writeFileSync(path.join(fe, 'tools', 'check-frontend-ci-paths.mjs'), 'process.exit(0);\n');
+    writeFileSync(path.join(fe, 'src', 'ok.test.mjs'), "import { test } from 'node:test';\ntest('ok', () => {});\n");
+    // The child node --test must not inherit the test runner's context or probe variables.
+    delete process.env.NODE_TEST_CONTEXT;
+    delete process.env.NODE_OPTIONS;
+    delete process.env.CI_PATHS_PROBE_LOG;
+    const green = runGate(gate, { root, baseSha: 'HEAD', cargoTarget: () => root });
+    assert.equal(green.status, 'ZIELONA', `${green.powod ?? ''}`);
+    writeFileSync(path.join(fe, 'src', 'red.test.mjs'), "import { test } from 'node:test';\ntest('red', () => { throw new Error('mutacja czerwieni'); });\n");
+    const red = runGate(gate, { root, baseSha: 'HEAD', cargoTarget: () => root });
+    assert.equal(red.status, 'CZERWONA', `${red.status} ${red.powod ?? ''}`);
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = value;
+      }
+    }
+    rmSync(root, { recursive: true, force: true });
   }
 });
 
