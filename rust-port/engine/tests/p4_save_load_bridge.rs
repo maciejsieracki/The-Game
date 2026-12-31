@@ -185,6 +185,7 @@ fn siege_state(seed: u32) -> PlayableState {
     .clone();
     for t in &mut st.map.tiles {
         t.terrain = PlayableTerrain::Plains;
+        t.forest = false;
         t.passable = true;
     }
     st.units.clear();
@@ -859,6 +860,7 @@ fn migracja_stosu_przy_wczytaniu_przenosi_jednostki_w_stanie_gry() {
         .clone();
     for t in &mut st.map.tiles {
         t.terrain = PlayableTerrain::Plains;
+        t.forest = false;
         t.passable = true;
     }
     let limit = civ_engine::domain::save_migrations::ARMY_STACK_LIMIT;

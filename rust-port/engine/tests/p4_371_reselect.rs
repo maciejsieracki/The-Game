@@ -43,6 +43,7 @@ fn state() -> PlayableState {
         .clone();
     for t in &mut state.map.tiles {
         t.terrain = PlayableTerrain::Plains;
+        t.forest = false;
         t.passable = t.terrain.is_passable();
     }
     state.units.push(PlayableUnit {

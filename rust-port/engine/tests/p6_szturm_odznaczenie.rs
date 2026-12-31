@@ -86,6 +86,7 @@ fn scenario(seed: u32, machina: Machina, obrona: &[&str]) -> PlayableState {
     st.params.seed = seed;
     for t in &mut st.map.tiles {
         t.terrain = PlayableTerrain::Plains;
+        t.forest = false;
         t.passable = true;
     }
     st.units.clear();

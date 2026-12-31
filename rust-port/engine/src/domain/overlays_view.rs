@@ -1033,6 +1033,7 @@ mod q6_unit_overlays_tests {
                 .map(|x| PlayableTile {
                     position: PositionDto::new(x, 0),
                     terrain: PlayableTerrain::Plains,
+                    forest: false,
                     passable: true,
                 })
                 .collect(),

@@ -3209,7 +3209,17 @@ mod tests {
             let made = w.new_batches(&last, "fog");
             let hex = w.frames.land[2000];
             let deposit = format!("deposit:{},{}#", hex.q, hex.r);
-            let parts = ["prism:", "backdrop:", "las:", "solid:", "river:", &deposit];
+            // `coast:` and `djungla:`: hex 2000 of the generated session map is a jungle on a shore.
+            let parts = [
+                "prism:",
+                "backdrop:",
+                "las:",
+                "solid:",
+                "river:",
+                "coast:",
+                "djungla:",
+                &deposit,
+            ];
             of(&made, &parts);
             assert!(made.len() < last.len() / 10, "{state:?}: {made:?}");
         }

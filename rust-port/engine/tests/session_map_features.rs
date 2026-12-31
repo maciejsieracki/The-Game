@@ -104,8 +104,7 @@ fn session_features_match_generator_and_render_paths_match_full_terrain() {
     let expected_river_hexes = world.hexes.iter().filter(|(_, h)| h.river_present).count();
     assert_eq!(river_hexes, expected_river_hexes);
 
-    // The session keeps a lossy terrain (4 kinds); the render paths it yields must equal the ones
-    // computed on the generator's full terrain.
+    // The render paths from the session's terrain must equal the ones computed on the generator's hexes.
     let dto = render_map(game.state()).expect("render_map");
     let kinds: Vec<_> = dto.rivers.iter().map(|r| r.kind).collect();
     assert!(kinds.iter().all(Option::is_some));

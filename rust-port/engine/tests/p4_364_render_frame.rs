@@ -883,6 +883,7 @@ fn plains_state(water: &[(u16, u16)], hills: &[(u16, u16)]) -> PlayableState {
         } else {
             PlayableTerrain::Plains
         };
+        t.forest = false;
         t.passable = t.terrain.is_passable();
     }
     state

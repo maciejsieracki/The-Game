@@ -136,12 +136,15 @@ impl BarbarianMap {
 /// This value must come from the authoritative raw-owner source; it is never
 /// inferred from city or fort territory.
 ///
-/// This narrow projection supports only session Plains and Hills. Forest and
-/// Water need additional terrain semantics before they can be projected.
+/// This projection supports the land terrains of the session without the forest
+/// overlay. Forest and water need additional semantics (entry cost, embarked
+/// units) before they can be projected.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SessionMapProjectionError {
     MissingRawOwner(HexCoord),
     UnsupportedTerrain(PlayableTerrain),
+    /// A hex with the forest overlay (base terrain given).
+    UnsupportedForest(PlayableTerrain),
     UnsupportedPassability(PlayableTerrain),
 }
 
@@ -162,15 +165,24 @@ pub fn project_session_map_for_barbarians(
             .ok_or(SessionMapProjectionError::MissingRawOwner(coordinate))?;
 
         let terrain = match tile.terrain {
-            PlayableTerrain::Plains if tile.passable => Terrain::Plains,
-            PlayableTerrain::Hills if tile.passable => Terrain::Hills,
-            PlayableTerrain::Plains | PlayableTerrain::Hills => {
-                return Err(SessionMapProjectionError::UnsupportedPassability(
-                    tile.terrain,
-                ));
+            PlayableTerrain::Grassland => Terrain::Grassland,
+            PlayableTerrain::Plains => Terrain::Plains,
+            PlayableTerrain::Hills => Terrain::Hills,
+            PlayableTerrain::Mountains => Terrain::Mountains,
+            PlayableTerrain::Desert => Terrain::Desert,
+            PlayableTerrain::Polar => Terrain::Tundra,
+            PlayableTerrain::ShallowWater | PlayableTerrain::Water => {
+                return Err(SessionMapProjectionError::UnsupportedTerrain(tile.terrain));
             }
-            other => return Err(SessionMapProjectionError::UnsupportedTerrain(other)),
         };
+        if tile.forest {
+            return Err(SessionMapProjectionError::UnsupportedForest(tile.terrain));
+        }
+        if tile.passable != tile.terrain.is_passable() {
+            return Err(SessionMapProjectionError::UnsupportedPassability(
+                tile.terrain,
+            ));
+        }
 
         projected.insert(
             coordinate,

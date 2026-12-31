@@ -808,7 +808,9 @@ mod tests {
         Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())))
     }
 
-    /// The default game after the first city: scout and warrior in Rome.
+    /// The default game after the first city: scout and warrior in Rome. Its
+    /// deserts (2 movement points) are made plains: the tests below count
+    /// hexes, not the generated terrain.
     fn save() -> Value {
         static SAVE: OnceLock<Value> = OnceLock::new();
         let save = SAVE.get_or_init(|| {
@@ -817,7 +819,14 @@ mod tests {
             send(&engine, EngineCommand::CreateSession { params });
             send(&engine, EngineCommand::FoundFirstCity { position: None });
             let save = send(&engine, EngineCommand::SaveGame).save_game;
-            serde_json::from_str(&save.expect("save")).expect("json")
+            let mut save: Value = serde_json::from_str(&save.expect("save")).expect("json");
+            let tiles = save.pointer_mut("/playable/state/map/tiles");
+            for tile in tiles.and_then(Value::as_array_mut).expect("tiles") {
+                if tile["terrain"] == json!("Desert") {
+                    tile["terrain"] = json!("Plains");
+                }
+            }
+            save
         });
         save.clone()
     }
@@ -1685,7 +1694,8 @@ mod tests {
             assert_eq!(w.answer(&want["closed"]), Some(WINDOW_LABEL));
             let unit = want["open"]["pick"]["unitId"].as_u64().expect("unit");
             w.select(unit);
-            let b = (128, 62);
+            // A desert next to the city: both movement points of the warrior.
+            let b = (127, 62);
             assert!(reloaded(w.click(b)));
             assert_eq!((w.unit_at(unit), w.selected()), (b, Some(unit)));
             assert_eq!(w.events(), [] as [Value; 0]);
