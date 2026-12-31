@@ -27,6 +27,16 @@ export const ODSTEPSTWA = {
     { key: 'k06b-garnizon-brak-hooka-silnika', pin: '(brak hooka silnika)', port: '(brak danych)', loc: 'src/ui/cityPanel/k06b-garnizon.ts (buildGarnizonDetailCard, log@6)' },
     { key: 'k06b-garnizon-auto-przydzial-pol-assignworke', pin: 'Auto-przydział pól (assignWorkedTiles)', port: 'Automatyczny przydział pól', loc: 'src/ui/cityPanel/k06b-garnizon.ts (buildOkolicaDetailCard, log@29)' },
   ],
+  // K08C praca (R4): wszystkie wpisy = literały bez zmiennych (klucz rejestru webValue === pin, value === port).
+  'run-k08c-praca-pin': [
+    { key: 'k08c-praca-dobudynkow-round-praca-budynki', pin: 'doBudynkow = round(praca × %Budynki)', port: 'Część na budynki = praca × %Budynki (zaokrąglone)', loc: 'locales/pl/ui-city3.ftl:74 (k08c-praca-dobudynkow-round-praca-budynki; src/ui/cityPanel/k08c-praca.ts:68)' },
+    { key: 'k08c-praca-dopuli-praca-dobudynkow-nigdy', pin: 'doPuli = praca − doBudynkow  (nigdy nie gubi reszty)', port: 'Część do puli = praca − część na budynki (nigdy nie gubi reszty)', loc: 'locales/pl/ui-city3.ftl:75 (src/ui/cityPanel/k08c-praca.ts:69)' },
+    { key: 'k08c-praca-algorytm-splitpraca-production', pin: 'Algorytm (splitPraca + productionProgress)', port: 'Algorytm podziału Pracy i postępu produkcji', loc: 'locales/pl/ui-city3.ftl:84 (src/ui/cityPanel/k08c-praca.ts, buildPracaDetailCard)' },
+    { key: 'k08c-praca-dobudynkow-idzie-do-kolejki', pin: 'doBudynkow idzie do kolejki produkcji (budynki, jednostki) co turę.', port: 'Część na budynki idzie do kolejki produkcji (budynki, jednostki) co turę.', loc: 'locales/pl/ui-city3.ftl:86 (krok algorytmu 2)' },
+    { key: 'k08c-praca-dopuli-trafia-do-zapasu', pin: 'doPuli trafia do zapasu Pracy imperium (nie oznacza automatycznie wydatku na ulepszenia pól).', port: 'Część do puli trafia do zapasu Pracy imperium (nie oznacza automatycznie wydatku na ulepszenia pól).', loc: 'locales/pl/ui-city3.ftl:87 (krok algorytmu 3)' },
+    { key: 'k08c-praca-kolejka-pusta-cala-praca', pin: 'Kolejka pusta: cała Praca miasta (doBudynkow + doPuli) idzie do puli imperium.', port: 'Kolejka pusta: cała Praca miasta (część na budynki + część do puli) idzie do puli imperium.', loc: 'locales/pl/ui-city3.ftl:88 (krok algorytmu 4)' },
+    { key: 'k08c-praca-kolejka-zajeta-postep-dobudynk', pin: 'Kolejka zajęta: postęp += doBudynkow; gdy postęp ≥ koszt → budynek gotowy; reszta → doPuli.', port: 'Kolejka zajęta: postęp rośnie o część na budynki; gdy postęp ≥ koszt → budynek gotowy; reszta → część do puli.', loc: 'locales/pl/ui-city3.ftl:89 (krok algorytmu 5)' },
+  ],
   'run-k09a-pin': [
     { key: 'k09a-tabs-podzial-pracy-niedostepny-brak', pin: 'Podział pracy niedostępny (brak hooka silnika).', port: 'Podział pracy niedostępny (silnik jeszcze tego nie obsługuje).', loc: 'src/ui/cityPanel/k09a-tabs.ts (exec.right.praca.noHook; k09a-paint.ts:141 showCityPanel)' },
   ],

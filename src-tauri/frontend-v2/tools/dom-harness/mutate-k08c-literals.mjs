@@ -2,7 +2,8 @@
 /**
  * mutate-k08c-literals.mjs — mutacje literałów w kopiach pinu partii K08C (owned/purchase/praca),
  * R-CLAUDE-D5-HARNESS-CZERWONE-K-B (runda 2). Dla każdej mutacji: w JEDNEJ linii bloku `// pin … ` … `// pin-end`
- * dopisywany jest znak `~` na końcu PIERWSZEGO literału tekstowego ('…' o długości >= 2, bez `${`).
+ * dopisywany jest znak `~` na końcu PIERWSZEGO literału tekstowego ('…' o długości >= 2, bez `${`, nie będącego
+ * nazwą znacznika HTML, np. 'div' — R4: mutacja nazwy znacznika rzucała wyjątek w el() i dawała EXIT 2 zamiast pomiaru).
  * Uruchomienie odpowiedniego `run-k08c-*.mjs --pin-dir <PIN>`. ZABITA = harness EXIT 1; EXIT 0 = PRZEŻYŁA;
  * inne = NIE_ZMIERZONO. Pliki są przywracane bajt w bajt po każdej mutacji.
  *
@@ -27,7 +28,15 @@ const CFG = {
 }[BATCH];
 if (!CFG) { console.error(`nieznana partia: ${BATCH}`); process.exit(2); }
 
-const STR_RE = /'([^'\\$]{2,})'/;
+// R4: pierwszy literał tekstowy, który NIE jest nazwą znacznika HTML (np. 'div' w el('div', …)). Mutacja nazwy znacznika
+// ('div~') rzuca wyjątek w el() → harness EXIT 2 → mutant NIE_ZMIERZONY (brak pomiaru treści); wcześniej trafiało to w 7 mutantów praca.
+const TAGI = new Set(['div', 'span', 'button', 'label', 'input', 'select', 'option', 'p', 'a', 'b', 'i', 'small', 'strong', 'ul', 'li', 'table', 'tr', 'td', 'img', 'svg', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
+const firstTextLit = (l) => {
+  for (const m of l.matchAll(/'([^'\\$]{2,})'/g)) {
+    if (!TAGI.has(m[1])) return { idx: m.index, lit: m[1] };
+  }
+  return null;
+};
 const mutants = [];
 for (const rel of CFG.files) {
   const path = join(FRONT, rel);
@@ -36,7 +45,7 @@ for (const rel of CFG.files) {
   lines.forEach((l, i) => {
     if (/^\/\/ pin [0-9a-f]+ gra\/src\/ui\/cityPanel\.ts:/.test(l)) inBlock = true;
     else if (l === '// pin-end') inBlock = false;
-    else if (inBlock && STR_RE.test(l)) mutants.push({ rel, line: i, text: l });
+    else if (inBlock && firstTextLit(l)) mutants.push({ rel, line: i, text: l, ...firstTextLit(l) });
   });
 }
 
@@ -52,8 +61,8 @@ try {
     if (!originals.has(path)) originals.set(path, readFileSync(path));
     const orig = originals.get(path).toString('utf8');
     const lines = orig.split('\n');
-    const mutated = m.text.replace(STR_RE, (s) => s.slice(0, -1) + "~'");
-    lines[m.line] = mutated;
+    const cut = m.idx + 1 + m.lit.length; // tuż przed zamykającym apostrofem literału
+    lines[m.line] = m.text.slice(0, cut) + '~' + m.text.slice(cut);
     writeFileSync(path, lines.join('\n'));
     const r = run();
     writeFileSync(path, originals.get(path));
