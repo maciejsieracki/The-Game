@@ -47,18 +47,19 @@ Plansza ładowania jest w GŁÓWNYM oknie gry (`main`, `src/ui/mapLoadingOverlay
 | 1 | Nakładka pełnoekranowa (mapLoadingOverlay.ts:45-48) | nakładka w map3d, pod wgpu | nakładka w `main` (test jsdom: obecna w sesji 3D) | ZROBIONE w DOM; widoczność nad oknem 3D NIE_ZMIERZONO (dwa okna natywne) |
 | 2 | Panel z ramką i cieniem (mapLoadingOverlay.ts:54) | BRAK | panel z tokenów marki `main` | ZROBIONE (kod wspólny z web) |
 | 3 | „Tworzenie świata” (mapLoadingOverlay.ts:185) | BRAK | tytuł z `mlo-create-title` (PL i EN, locales/*/ui-panels.ftl) | ZROBIONE (test jsdom PL) |
-| 4 | „Wczytywanie zapisu” (mapLoadingOverlay.ts:182) | BRAK | tryb `load` przy wczytaniu sejwu (`beginMap3dBoard('load')`) | ZROBIONE w kodzie; test trybu load NIE napisany |
-| 5 | Linia meta: rozmiar · typ mapy (mapLoadingOverlay.ts:186) | BRAK | tylko rozmiar (`4×6`); sesja nie niesie typu mapy | RÓŻNICA: brak typu mapy; pusty separator „ · ” po rozmiarze (ograniczenie: pin mapLoadingOverlay.ts w repin-ui3-manifest) |
+| 4 | „Wczytywanie zapisu” (mapLoadingOverlay.ts:182) | BRAK | tryb `load` przy wczytaniu sejwu (`beginMap3dBoard('load')`, main.ts:606) | ZROBIONE (kod + test jsdom trybu load: `main.map3dBoard.test.mjs`, „loading a save in 3D…”; czerwieni po usunięciu wywołania, mutacja 2026-12-31) |
+| 5 | Linia meta: rozmiar · typ mapy (mapLoadingOverlay.ts:186) | BRAK | tylko rozmiar (`4×6`); sesja nie niesie typu mapy; wiszący separator usunięty w `main.ts` (`dropDanglingTypeSeparator`), test asercji `4×6` | RÓŻNICA: brak typu mapy (DTO sesji go nie niesie); separator usunięty w main.ts, bo plik overlaya jest przypięty kopią weba (sha256 w repin-ui3-manifest.json) |
 | 6 | Faza „Przygotowanie…” (mapLoadingOverlay.ts:188) | BRAK | tekst startowy `main` | ZROBIONE (tekst); postęp fazowy (`setProgress`) nie podłączony |
 | 7 | Licznik „Upłynęło: m:ss” (mapLoadingOverlay.ts:209, 225) | BRAK | licznik `main` co 1 s | ZROBIONE w kodzie wspólnym z web |
 | 8 | Pasek postępu (mapLoadingOverlay.ts:102) | BRAK | 0 %, brak źródła postępu | RÓŻNICA (zawsze 0 %) |
 | 9 | Spinner (mapLoadingOverlay.ts:109) | BRAK | spinner `main` | ZROBIONE |
-| 10 | Zdjęcie nakładki po gotowej scenie (main.ts:92 `loading.hide()`) | BRAK | zdarzenie `map3d://first-frame` z pętli renderu (test jsdom: zdjęcie po zdarzeniu; test Rust: wywołanie w pętli, kontrakt tekstowy) | ZROBIONE (sygnał = pierwsza klatka sesji); test przez prawdziwą pętlę NIE (wymaga GPU) |
+| 10 | Zdjęcie nakładki po gotowej scenie (main.ts:92 `loading.hide()`) | BRAK | zdarzenie `map3d://first-frame` z pętli renderu (test jsdom: zdjęcie po zdarzeniu; test Rust: wywołanie w pętli, kontrakt tekstowy) | ZROBIONE (sygnał = pierwsza klatka sesji); test jsdom po stronie main; po stronie Rust test wywołania w pętli jest KONTRAKTEM TEKSTOWYM (`runtime.rs`, `first_frame_hook_is_called_from_the_render_loop`), a nie wykonaniem pętli; test przez prawdziwą pętlę NIE (wymaga GPU) |
 | 11 | Stan błędu „Spróbuj ponownie” (mapLoadingOverlay.ts:237-252) | BRAK | BRAK (błędy GPU = poz. 18/86, osobne tematy) | BRAK W PORCIE |
 | 12 | Blokada zdarzeń kanwy (mapLoadingOverlay.ts:86-101) | BRAK | blokada kanwy `main` (okno 3D to osobne okno) | NIE_ZMIERZONO |
 
 Próbne scalenie z D2-33 (gałąź claude-d2-gen-ekran, `map_gen_progress.rs`, raporty postępu w `handle_create_session`): D2-33 może zasilić fazę i pasek (wiersze 6 i 8) przez ten sam overlay; ten temat nie dubluje raportów postępu.
 
 Zastrzeżenia:
+- WIDOCZNOŚĆ (blokada READY_FOR_DEPLOY): plansza jest w oknie `main`, pierwsza klatka w oknie `map3d` (osobne okno natywne, bez `parent`, bez `set_position`). Dowód statyczny NIE istnieje i kod mówi przeciwnie: okno 3D jest pokazywane i dostaje fokus (`gpu3d/mod.rs:565` `show()`, `:591` i `:598` `raise()` z `set_focus()`), więc nic w kodzie nie stawia `main` nad nim. Status: NIE_ZMIERZONO (zakaz uruchamiania Tauri). Rozstrzygnięcie: wariant A/B/C z sekcji „Blokada — widoczność” (decyzja właściciela) albo zgoda na natywną weryfikację.
 - Zachowanie przy minimalizacji okna 3D: NIE_ZMIERZONO; ochroną jest limit 90 s w `main.ts`.
 - Ponowne otwarcie 3D bez nowej sesji nie pokazuje planszy, jeśli pierwsza klatka tej sesji już była (haczyk jednorazowy na generację).

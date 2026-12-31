@@ -212,7 +212,16 @@ async function boot(): Promise<void> {
     }
     if (!map3dFirstFramePending || !map3dBoardOptions || map3dBoard) return;
     map3dBoard = showMapLoadingOverlay(map3dBoardOptions);
+    dropDanglingTypeSeparator();
     map3dBoardTimer = window.setTimeout(hideMap3dBoard, MAP3D_BOARD_TIMEOUT_MS);
+  };
+  // The overlay joins size and map type with a separator. The session carries no type label yet, so the
+  // separator would hang after the size. mapLoadingOverlay.ts is a pinned copy of web (repin-ui3-manifest.json),
+  // so the trailing separator is removed here instead of in the copy.
+  const dropDanglingTypeSeparator = () => {
+    document.querySelectorAll<HTMLElement>('.civ-map-load-overlay .civ-map-load-meta').forEach((meta) => {
+      meta.textContent = (meta.textContent ?? '').replace(/\s*·\s*$/u, '');
+    });
   };
   /** A session starts in `main` (new game or load): its board waits for the first frame of this session. */
   const beginMap3dBoard = (mode: MapLoadingOverlayMode, state: SessionState) => {

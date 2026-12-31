@@ -117,6 +117,8 @@ async function boot(settings) {
   Object.assign(rust, { sets: [], listeners: new Map(), onListen: null }, settings);
   globalThis.__flowConfig = null;
   $('#app').replaceChildren();
+  // A board left by a failed test must not leak into the next one (the overlay is mounted outside #app).
+  W.document.querySelectorAll('.civ-map-load-overlay').forEach((el) => el.remove());
   boots += 1;
   await import(`${pathToFileURL(join(out, 'main.js')).href}?boot=${boots}`);
   await until('start screen', () => toggles().length === 1 && byText('Nowa gra'));
@@ -152,8 +154,21 @@ test('a 3D session shows the loading board in the game window until its first fr
   await startGame();
   assert.ok($(BOARD), 'the board is in the game window when the session starts in 3D');
   assert.match($(BOARD).textContent, /Tworzenie świata/, 'the board shows the create title (Fluent PL)'); // i18n-allow: expected PL copy of mlo-create-title
+  assert.equal($(`${BOARD} .civ-map-load-meta`).textContent, '4×6', 'the meta line has no dangling separator without a map type');
   firstFrame();
   assert.equal($(BOARD), null, 'the first frame of the session takes the board down');
+});
+
+test('loading a save in 3D shows the load title until the first frame of the loaded session', async () => {
+  await boot({ stored: null, available: true });
+  await startGame();
+  $('[data-action="save-game"]').click();
+  await until('save stored', () => !$('[data-action="load-game"]').disabled);
+  $('[data-action="load-game"]').click();
+  await until('load title', () => $(BOARD) && /Wczytywanie zapisu/.test($(BOARD).textContent)); // i18n-allow: expected PL copy of mlo-load-title
+  assert.doesNotMatch($(BOARD).textContent, /Tworzenie świata/, 'the load board does not show the create title'); // i18n-allow: expected PL copy of mlo-create-title
+  firstFrame();
+  assert.equal($(BOARD), null, 'the first frame of the loaded session takes the board down');
 });
 
 test('a session started in 2D shows no board; the board waits for the first frame after a switch to 3D', async () => {
