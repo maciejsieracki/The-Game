@@ -61,3 +61,6 @@ Po D1-26 (claude-d1-okno-lista-fc@918de8e55, info D1 dot. D2-49): lista okna trz
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-weteran-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/10
+Runda 1 to sam pomiar (BLOCK) — teraz WDRÓŻ całość wg planu A-E z 10-operator-r1.md: pick gwiazdek w gpu3d, tekst jak gra/src/game/veteran.ts (ustal wins vs stars i pokaż plik:linia; czego ramka nie daje dla obcych, sprawdź, czy da się to dodać w src-tauri, inaczej RÓŻNICA), dymek przy kursorze w warstwie nad mapą (battlePanels, jak podpowiedzi D2-70), test przez prawdziwą pętlę okna, bramki. Możesz wywoływać publiczne funkcje rust-port/renderer; gdy naprawdę potrzebne jest udostępnienie istniejącej funkcji, rust-port/renderer/src/** jest w allowliście (tylko udostępnienie). Sam pomiar nie jest wynikiem rundy.
