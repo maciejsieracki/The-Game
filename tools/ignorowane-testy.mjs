@@ -397,7 +397,7 @@ export function filtrujGrupe(lista, args) {
   if (i === -1) return { wybrane: lista };
   const klucz = args[i + 1];
   if (klucz === undefined || klucz.startsWith('--')) {
-    return { blad: 'ignorowane-testy: --grupa wymaga klucza grupy (patrz --grupy)' };
+    return { blad: 'ignorowane-testy: --grupa needs a group key (see --grupy)' };
   }
   const wybrane = lista.filter((e) => grupaBudowy(e) === klucz);
   if (wybrane.length === 0) {
@@ -598,7 +598,7 @@ export function straznik(root) {
   try {
     tekstYml = readFileSync(path.join(root, WORKFLOW_PLIK), 'utf8');
   } catch (err) {
-    return { kod: 2, linie: [`ignorowane-testy: blad: nie mozna wczytac ${WORKFLOW_PLIK}: ${err.message}`] };
+    return { kod: 2, linie: [`ignorowane-testy: error: cannot read ${WORKFLOW_PLIK}: ${err.message}`] };
   }
   const budzety = sprawdzBudzety(lista, tekstYml);
   if (budzety.length > 0) {
@@ -674,7 +674,7 @@ export function main(argv, { root = path.resolve(path.dirname(fileURLToPath(impo
     try {
       lista = wczytajListe(root);
     } catch (err) {
-      process.stderr.write(`ignorowane-testy: blad: ${err.message}\n`);
+      process.stderr.write(`ignorowane-testy: error: ${err.message}\n`);
       return 2;
     }
     const bledy = sprawdzListe(lista);
