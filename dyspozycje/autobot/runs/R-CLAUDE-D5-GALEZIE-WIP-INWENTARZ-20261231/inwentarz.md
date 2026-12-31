@@ -1,757 +1,779 @@
-# Inwentarz gałęzi rust-port-wip/*-wip i *-fc (R-CLAUDE-D5-GALEZIE-WIP-INWENTARZ-20261231)
+# Inwentarz gałęzi rust-port-wip/*-wip i *-fc (R-CLAUDE-D5-GALEZIE-WIP-INWENTARZ-20261231, runda 2)
 
-Cel tabeli: stan każdej gałęzi względem gałęzi docelowej `rust-port-wip/civ3-claude-20261220`.
-Stan docelowy w chwili ostatniego pomiaru: `513720dfc7` (w trakcie tematu cel przesunął się
-z 831c6d115e przez 99b3709d27 na 513720dfc7; dla gałęzi ANCESTOR w 831c6d115e zapisano 121 pozycji).
+Cel tabeli: stan każdej gałęzi względem gałęzi docelowej `rust-port-wip/civ3-claude-20261220`,
+przypięty do SHA `424b8e198137824b4a8f4d6900fad7c665ce5045` (skrót `424b8e1981`) na chwilę pomiaru.
+Historia: pełny (nie płytki) klon bare `--no-filter` w scratchpadzie; klon usunięty po pomiarze z tabelą.
 
 Kolumny:
-- BRANCH: nazwa zdalna bez prefiksu `origin/` (`git for-each-ref refs/remotes/origin/rust-port-wip/`, filtr `-wip|-fc`).
-- SHA: skrócony SHA tipa gałęzi (`git rev-parse origin/<gałąź>`).
-- STATUS: `ANCESTOR` = tip jest przodkiem celu (`git merge-base --is-ancestor`); `NOT_IN_TARGET` = tip nie jest przodkiem celu.
-- HISTORIA: `HAS_MB` = istnieje wspólny przodek z celem (`git merge-base`); `NO_MB` = brak wspólnej historii; `-` dla gałęzi ANCESTOR.
+- BRANCH: nazwa zdalna bez prefiksu `origin/` (gałęzie `rust-port-wip/*` o nazwie kończącej się `-wip` lub `-fc`).
+- SHA: skrócony SHA tipa gałęzi.
+- STATUS: `ANCESTOR` = tip jest przodkiem celu (`git merge-base --is-ancestor`); `NOT_IN_TARGET` = nie jest przodkiem.
+- HISTORIA: `HAS_MB` = istnieje wspólny przodek z celem (`git merge-base`).
+- AHEAD_NOMERGE: liczba commitów nie-merge w `cel..gałąź` (`git rev-list --no-merges --count`).
+- CHERRY_PLUS: liczba commitów gałęzi bez odpowiednika (po patch-id) w celu (`git cherry cel gałąź`, linie `+`).
+- CONTENT_IN_TARGET: `YES_ANCESTOR` = tip w celu; `YES_PATCHID` = każdy commit gałęzi ma odpowiednik patch-id w celu;
+  `NO` = co najmniej jeden commit bez odpowiednika patch-id (NIE dowodzi, że treść jest poza celem: squash, późniejsze poprawki
+  i rozbieżne konflikty też dają `NO`; wynik to „nie udowodniono”, a nie „brak treści”).
 
-Komenda generująca (lista gałęzi, status względem celu, historia):
+Komenda generująca (na klonie pełnym, cel pinowany):
 ```
-git for-each-ref --format='%(refname:short)' refs/remotes/origin/rust-port-wip/ | sed 's#^origin/##' | grep -E '(-wip|-fc)$'
-T=origin/rust-port-wip/civ3-claude-20261220
-git merge-base --is-ancestor <sha> "$T"   # ANCESTOR, w przeciwnym razie NOT_IN_TARGET
-git merge-base "$T" origin/<gałąź>        # HAS_MB / NO_MB (tylko dla NOT_IN_TARGET)
+git clone --bare https://github.com/maciejsieracki/The-Game d5-full.git
+cd d5-full.git
+T=424b8e198137824b4a8f4d6900fad7c665ce5045
+git for-each-ref --format='%(refname:short)' refs/heads/rust-port-wip/ | grep -E '(-wip|-fc)$' > branches.txt
+while read b; do tip=$(git rev-parse "refs/heads/$b")
+  git merge-base --is-ancestor "$tip" "$T" && st=ANCESTOR || st=NOT_IN_TARGET
+  git merge-base "$T" "$tip" >/dev/null 2>&1 && hist=HAS_MB || hist=NO_MB
+  ahead=$(git rev-list --no-merges --count "$T..$tip")
+  cp=$(git cherry "$T" "$tip" | grep -c '^+')
+  # ANCESTOR: cp=0 (CONTENT_IN_TARGET=YES_ANCESTOR); inaczej YES_PATCHID gdy cp=0, NO gdy cp>0
+done < branches.txt
 ```
+(Skrypt pomiarowy: scratchpad `d5-measure.sh`, wynik surowy `d5-r2-table.tsv`.)
 
-Podsumowanie (stan celu 513720dfc7):
-- razem gałęzi -wip/-fc: 726 (-fc: 692, -wip: 34 — wg pierwszego pomiaru; pełna lista poniżej)
-- ANCESTOR (już w celu): 150
-- NOT_IN_TARGET: 576, z czego HAS_MB: 35, NO_MB (wspólna historia z celem nie istnieje): 541
+Podsumowanie (cel 424b8e1981, 733 gałęzi):
+- razem gałęzi -wip/-fc: 733
+- ANCESTOR (już w celu): 621
+- NOT_IN_TARGET: 112 (wszystkie 733 gałęzie mają HAS_MB, NO_MB: 0)
+- NOT_IN_TARGET z CONTENT_IN_TARGET=YES_PATCHID (wszystkie commity mają odpowiednik patch-id): 7
+- NOT_IN_TARGET z CONTENT_IN_TARGET=NO (nie udowodniono): 105
 
-Ograniczenie: dla 576 gałęzi NOT_IN_TARGET nie ustalono, czy treść jest już w celu
-(brak wspólnej historii uniemożliwia `git cherry`; porównanie patch-id na 252 commitach
-dodanych do celu nie daje rozstrzygnięcia na poziomie gałęzi). Status "treść już jest" NIE jest ustalony.
+Uwaga o zmianie stanu względem rundy 1: r1 mierzyła cel 513720dfc7 i 726 gałęzi; 541 gałęzi NO_MB
+w r1 wynikało z płytkiej historii klona. Na pełnej historii wszystkie gałęzie mają wspólnego przodka z celem.
+Cel przesunął się od r1 (513720dfc7 -> 424b8e1981), a lista gałęzi wzrosła do 733.
 
-| BRANCH | SHA | STATUS | HISTORIA |
-|---|---|---|---|
-| rust-port-wip/364-dto-bridge-r1-fc | 326fd55453 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/403a-fog-reveal-frame-q1-fc | 43512a2c32 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/404-k5exec-t3-move-order-q1-fc | bb92c80fa4 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/405-renderer-lock-q1-fc | 6793a7da44 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/406-tower-due-order-q1-fc | 2c8583731c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/407-fq-speed-bridge-q1-fc | de4eabfe6e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/409-client-api-gaps-q1-fc | 3f98dd2842 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/411-ts-types-q1-fc | ec15e6547e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/412-fq-speed-midchange-vec-q1-fc | 0d0ae34cfe | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/413-fq-speed-midchange-div-q1-fc | 81bf861d24 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/414-fq-speed-midchange-vec-2-q1-fc | 1dedba56cb | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/415-k5exec-t4-attack-orders-q1-fc | 53e4188f23 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/416-k5exec-h3-manual-siege-order-q1-fc | 617185ba89 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/417a-k5exec-h4-manual-mode-state-q1-fc | 707654e47d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/417a-r2-fc | 28f3680c93 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/417a-r2-verified-fc | ab7071b61b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/417a-r4-verified-fc | c77fe18d4d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/8I-fc | e8a2cacb26 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/ADVEC-fc | 28c21a2992 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/AIPEACE-BALANS-fc | 86246ea0d7 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/AIPEACE-V2-MIGRACJA-fc | 7c80b48548 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/BORDER-WIRING-fc | 513385b208 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/BRAKE-INPUTS-r1-fc | 369243fc58 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/BRAKE-INPUTS-r2-fc | a91b3b766b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/BRAKE-VECTORS-fc | 69ba2e2c52 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/BRAKE-VECTORS-r1-fc | 17759ed5cd | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/D4-fc | 403afade14 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/D4-wip | 039b91bc9a | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/DLUG-CFGTEST-fc | d7f9b78dc2 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/DLUG-SIEGE-KOMENT-fc | 24ef0de705 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/DYPL1-fc | 79e51289ff | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/DYPL1-wip | ca78d861cd | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/DYPL2-fc | 5f83250c79 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/DYSTANS-fc | 460f84a057 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/EFOOD-fc | a4b51463c1 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/EFOOD-wip | dbeb7a248c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/HEAL-fc | f79a0f61e3 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/INTEG-B11-fc | 22f7178eff | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/INTEG-B12-fc | f94f471595 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/INTEG-B13-fc | ee435eebe3 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/INTEG-B14A-fc | 70bd9743d8 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/INTEG-B14C-fc | 6131e2dad1 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/INTEG-B15-fc | da50d17535 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/K5I2B2-POKRYCIE-R2-Q1-fc | b69c8bc72b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/KLASYWIRE-fc | 3d7ed90f7b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/M07B3-fc | c3ea6eb8fd | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/M07B4-fc | bc4c63071c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/NFDCCC-fc | e6a815d53d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/ORDER-fc | 94139bc0c0 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/ORDER-wip | 254480ae37 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/POST-fc | c0e8ee7d56 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/POST-wip | 70e24e0617 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/POWER-ARMIA-TERYTORIUM-fc | deac728058 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/POWER-NAN-STRICT-fc | 568e3fe18f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/POWER-NOZEROS-fc | a946f5dfa4 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/POWER-PRODUCERS-fc | 8a98f31fd2 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/POWER-REST-fc | 5e58876fbe | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/POWER-SOURCES-INTEG-fc | 54d4b3e4f3 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/POWER-SOURCES-fc | ab9cc23e28 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/POWER-ULEPSZENIA-WIRING-fc | 9105be231c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/POWER-ULEPSZENIA-fc | f47aa359c1 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/PRACA-FLOOR-LEDGER-Q1-fc | 096b16ab4e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/Q2A-fc | ad99ca68e5 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/Q3-fc | 9a6bf6eee6 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/Q4-fc | fb417eebdc | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/Q4-wip | d41279263a | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/Q5-fc | 13b98d75ab | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/Q5-wip | 401af127e1 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/Q6-fc | b0057c1c93 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P4-0-RENDERER-ARCHITECTURE-Q1-r3-fc | d850c1f5c6 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P4-1-DOC-DEBTS-R2-fc | d3d0f2a667 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P4-1-L12-FOGOFF-VEC-R1-fc | 9605d70509 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P4-1-L12-REVEAL-R1-fc | e385625479 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P4-1-RENDER-DTO-CONTRACT-Q1-fc | 787cb60d21 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P4-364-FOG-SAVE-R1-fc | acf238f599 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P4-364-RENDER-FRAME-R1-fc | 08811fbf26 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P4-364-RENDER-FRAME-R2-fc | c6de53de64 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P4-371-T0-BRIDGE-CONTRACT-ROOT-fc | becfd50366 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-COMBAT-MELEE-VEKTORY-Q1-fc | fc74b6d1ac | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-COMBAT-RESOLVE-PETLA-Q1-fc | 265ee6e095 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-CRED-HAK-WYPOWIEDZENIE-Q1-fc | 203c7d8d4d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-CRED-WOJNA-Q1-fc | 6a4fc2d511 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-CRED-WOJNA-Q1-r2-fc | cc4554ec7b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-CRED-WOJNA-Q1-r3-fc | 8f9410814d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-CRED-WOJNA-Q1-r4-fc | cfa1edd310 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-EKONOMIA-BRAZ-ERA-Q1-r3-fc | 3ad4319668 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-JS-MAX-CONSOLIDATE-Q1-fc | 1fe55766bc | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-JS-MAX-CONSOLIDATE-R2-Q1-fc | f946ee3785 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-K5LOOP-CLOSE-R1-fc | fc5027e536 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-K5LOOP-CLOSE-R2-fc | 7bd030ead3 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-K5LOOP-CLOSE-R3-fc | 97bc32f363 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-K5LOOP-CLOSE-R4-fc | a237d8b9f3 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-K5LOOP-COMPOSE-Q1-fc | 003d53f970 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-K5LOOP-KONTRATAK-Q1-fc | 039066ae15 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-R7K7C-WIRING-Q2-fc | 240dd99f53 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-SLINGER-POKRYCIE-Q1-fc | fc2ed160f7 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-TOWER-TARGET-Q1-fc | a51cd7fb10 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-ZLOZA-B-REST-Q1-r2-fc | d10bbdc9ab | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-ZWYCIESTWO-IMPL-Q1-fc | 8fc46b8d76 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-ZWYCIESTWO-WIRING-Q1-r2-fc | d1ce84a349 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-ZWYCIESTWO-WIRING-Q1-r3-wip | 1e3939b4db | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/R-RUSTPORT-P6-ZWYCIESTWO-WIRING-Q1-r4-fc | 1573860a2c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/REPLAY-DESER-REMOVE-r2-fc | 964e44f58f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/RUI3A-fc | a8a2b8da78 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/RUI3B-fc | 4b613dcd0d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/RUI3C-fc | 3118ab8275 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/RUI3D-fc | 3264b10a7e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SAVELOAD-KOMENTARZ-fc | 86f150e77b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SAVESNAPSHOT-DESER-r1-fc | 991819808e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SAVESNAPSHOT-DESER-r2-fc | b3ea8badf3 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SAVESNAPSHOT-r3-fc | 66170ae444 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-AIAI-TURN-fc | 6914a102df | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-SURRENDER-fc | fae039899f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-AUDYT-fc | 4f16b5a1ff | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-ENDCHECK-fc | 2f5096d996 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K0B-fc | 0bd7fcc99c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K1-fc | 7596215681 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K1B-fc | 7276ed3da6 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K2-fc | c6a253485f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K3-fc | aef5993e12 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K4-fc | a70375e52c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K5-AUDYT-fc | b2336c0052 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K5A-fc | 0804daad02 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K5D-fc | 5dabae57e5 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K5E-fc | 9bba72be52 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K5F-fc | bcb64cead2 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K5G-fc | 1a119b78e0 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K5G0-fc | e40f9c7104 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K5H-fc | 86223e0377 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K5I-fc | ff8688bf91 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K5I2A1-fc | eee18680c9 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K5I2A2-fc | 4b65958767 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K5I2A3-fc | fe3264a396 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K5I2A4-fc | a2bcdbdc62 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K5I2B-fc | f42dddfcd9 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-K5J-fc | bbbc17b6bf | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TAKTYKA-KLASY-fc | de6204fdc5 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TRANSFER-Q3-r1-fc | 973ff73a58 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TRANSFER-Q3-r2-fc | 6cf1bd2822 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TRANSFER-Q5-fc | 70d7a231da | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TRANSFER-Q6-fc | fc45c4797e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TRANSFER-Q7-fc | fd8e8766e3 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TRANSFER-Q8-fc | ee29d79064 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TRANSFER-Q9-fc | d3b11f071c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/SIEGE-TRANSFER-fc | d3c1a8f98e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/STSRC-fc | 40c358d6fb | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/STSRC-wip | 49309e3bea | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/TECON-fc | e0c0a9ac5d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/TERYT-fc | 5bee9c1a2c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/TICKDIPLO-BORDER-EPOCH-r2-fc | 0f8737f9cf | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/TRADE-fc | 3edd67d45e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/TRADE-wip | 8459bbd25e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/UNIT-REPLACE-L1-fc | a5790433d8 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/UNIT-REPLACE-L1-r2-fc | 987c249446 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/UNIT-REPLACE-L2-fc | 82c74289cd | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/UNIT-REPLACE-L3-DEFS-fc | 05aaf39229 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/UNIT-REPLACE-L3-KOSZT-fc | 0fe9b32226 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/UNIT-REPLACE-L3-STAN-fc | 415a7d67f7 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/UNIT-REPLACE-L3-fc | ab116e4927 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/UNIT-REPLACE-PROGRESS-fc | b9a0844cd2 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/VPM-fc | 66df65a1b6 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/VPM-wip | 5214966fff | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/W8-r1-fc | 4c46ee7abf | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/W8-r2-fc | 6a1056b96f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/WAR-STATE-OWNER-fc | 7ed5ffcbc6 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/WIRE-WAR-CRED-fc | 9d4a2c17b6 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/WIRE-WAR-EPOKA-fc | fa480bf2ac | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/WIRE-WAR-PIPELINE-r3-fc | 95bbf99d7f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/WIRE-WAR-PIPELINE-r4-fc | 0b5fc5fb9d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/WIRE-WAR-PIPELINE-r5-fc | 74c8456ff1 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/WIRE-WAR-POP-fc | d11c995e6c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/WIRE-WAR-R7-AUDYT-fc | de92c63fd4 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/WIRE-WAR-R7K7-fc | fb7ac73d17 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/WIRE-WAR-STORES-fc | 9164ab7d7f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/ZAPIS-KOMENTARZE-fc | ce7b154d49 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/ZAPIS-REPLAY-MIGRATE-r2-fc | ca25d6fd2a | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/battle-setup-q1-fc | 4b7af96931 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/bsetupunits-fc | 22b852080d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-braz-G1-wip | 2ef19d4d08 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-braz-G2-wip | 8aa2a754a1 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-braz-G3-wip | d92cdfef1a | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-braz-G4-wip | bc690481e7 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-braz-G5-wip | 454e70af2b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-braz-G6-wip | e12b825053 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-braz-G7-wip | 268d1f2685 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-braz-G8-wip | 61d1e90ac5 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-braz-G9-wip | c2d4438110 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-braz-T1-wip | 0813bf589e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-braz-int1045-wip | 77e3075e2f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-braz-int1046-wip | 631c01dbd3 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-braz-kolejka-wip | a7150ee5ed | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-bridge-a-fc | 36f280e280 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-bridge-narrow-a-fc | 0fa4625e2b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-build-porzadki-b-fc | ddf2f7a371 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-cargo-lock-a-fc | dd59a2ebca | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-chromium-path-fc | 6a9f349c3f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-ci-clippy-fc | c223510f2d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-ci-fmt-fc | dbe9d418d1 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-ci-i18n-fc | 5f4e5ae6cc | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-ci-norm-terrain-fc | b56cf21b4e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-ci-pin-a-fc | d1ec0b5fb6 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-ci-pin-b-fc | 439f301de0 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-ci-timeout-a-fc | 91cc460ea5 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-ci-unicode-a-fc | 04bfdae5ee | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-ci-win-workdir-fc | cb55f704fe | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-ci-windows-a-fc | 322eadb008 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-civmatrix-guard-a-fc | 9579cbde52 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-civmatrix-guard-b-fc | f2e3e08e9e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-clippy-b-fc | 6ed9b1dd49 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d1-ci-map-flat-fc | b35b637136 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d1-cienie-high-roi-fc | d0b1472f48 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d1-clay-roi-fc | c9aae11ade | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d1-coast-waterpool-fc | b45f5fda8c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d1-ekran-dpr-fc | 3346c99900 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d1-etykiety-skala-zoom-fc | 4fa40c7373 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d1-gpu-komunikaty-clouds-fc | 0ecc78bc7f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d1-hide-decor-zrodlo-fc | 23032a5ebf | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d1-jednostki-kolor-fc | 22658678ea | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d1-male-obiekty-fc | dd75ebd383 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d1-mgla-lad-fc | d8177f52a5 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d1-modele-kamien-fc | 8dcd309a6d | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d1-okno-dekor-cuda-fc | 4e45d28323 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d1-okno-lista-fc | 918de8e550 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d1-okno-nakladki-fc | 98d20563ef | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d1-okno-oblezenie-budowa-fc | 5fbd6b9e03 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d1-referencja-high-llvmpipe-fc | af6e9fd756 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d1-rzeki-sort-high-fc | 937e009c01 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d1-scena-bitwa-jednostki-fc | b8fcac2afb | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d1-scena-bitwa-teren-fc | 6a546931a3 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d1-scena-zloza-ulepszenia-fc | 76a9f610dd | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d1-sceny-4-fc | c4d1b09d5f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d1-sceny-mgla-ruch-fc | 52c885521c | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d1-sceny-modele-fc | dd80a53efa | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d1-sceny-nakladki-fc | 5db397cb76 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d1-sceny-paczka-fc | bc3243429d | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d1-sceny-paczka2-fc | f07641507e | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d1-sfera-instancji-cache-fc | 39f220a8cf | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d1-siatka-heksow-fc | 37dea5d019 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d1-ulepszenia-sesja-okno-fc | 251fc25487 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d1-wzgorze-tabliczka-fc | 356e5aeca3 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d1-zasieg-high-fc | d2e9cf24ef | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d1-zeton-przygaszony-fc | d93dd555b0 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d1-zeton-znaczki-fc | d450756103 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-armia-lista-fc | f2db4031e8 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-awaria-gpu-fc | 55572e35a5 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-bitwa-dzwieki-fc | c72a4907b5 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d2-bitwa-f-fc | f09c07a620 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-bitwa-f-r3-fc | 8d133cc46b | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-bitwa-mysz-fc | c4fe16ef22 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-bitwa-panele-fc | 4a771d1d52 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-blokada-okien-fc | 01c2b0bdea | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-camerafocus-ci-fc | 87dcb15a72 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-code-main-fc | 2a497e5594 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-dwuklik-drag-fc | 666943f7d3 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-esc-nakladki-fc | 2bc8bf483e | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-focushex-fc | c8e6c891fa | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-gen-ekran-fc | 1b3f2f2985 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d2-gpu-skalowanie-fc | a5a0757b80 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-kamera-bitwy-fc | 503978e93d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-kamera-podazanie-fc | f3f2df38f5 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-klawiatura-kamera-fc | f9f15063df | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-klawisz-bitwa-fc | 0f393136d0 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-klawisze-code-fc | 0ed5c9d2b2 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-klawisze-main-fc | 7667b57650 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-klawisze-skoku-fc | f967bdc0cc | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-klawisze-zapisu-fc | 1bc51b718c | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-klik-lewy-fc | c99cd7510e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-klik-przez-panele-fc | 876185acf8 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-lista-dyplomacji-fc | e619528a19 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-lista-miast-fc | c5fc049f05 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-lod-bryly-fc | 747b807dd0 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-main-pozycja-fc | 52fe09da27 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-mapa-ui-fc | 9eef965b3d | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-miasto-jednostka-fc | 35db9059f4 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-minimapa-kamera-fc | 6dda2dd29d | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-minimapa-tempo-fc | 37bb6c453a | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-montaz-main-fc | 7f170dbf7f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-montaz-testy-fc | 4049c6c6cf | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-mysz-przewijanie-fc | f1ae6b0abe | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-nastepna-armia-fc | f12f0f55ab | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-nowa-gra-blad-fc | 44842343e5 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-panel-esc-fc | ffd0511c19 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-panel-miasta-fc | 97f4de1fbd | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-panel-miasta-r3-fc | 03490544b7 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-panele-proba-fc | 70278076ef | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-paski-fc | 8ff96aedba | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-pixelratio-fc | d41fbb2289 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-plakietki-fc | d715bbaade | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-podpowiedzi-fc | d050e5928c | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d2-przelacznik-b-fc | 18ab26b866 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-remis-fc | 2f96ba3bb0 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-strzalki-panel-fc | 7b5c016821 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-szturm-przycisk-fc | 1280c5ae35 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-test-e2e-okna-fc | 32f13595b3 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-test-pamiec-fc | a81a4557c8 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d2-testy-adapter-fc | c1c93a35e7 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d2-utrata-okna-fc | de7eb60cde | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d2-warstwa-a-fc | 1fadab8a92 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-warstwa-c-fc | a9618b9a04 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d2-wybor-parytet-fc | b6c86b085f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-wyciek-resize-fc | 3c1869eeb5 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-zaznaczenie-cel-fc | a9a2637e1d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-zdarzenie-stanu-fc | a6a9674ea3 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d2-zrzut-ekranu-fc | 5ad96f8a7e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d3-bitwa-dto-fc | c289b8786b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d3-bunt-oblezenie-fc | 66fc70f54b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d3-clippy-1101-overlays-fc | 467688bdb0 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d3-cytaty-web-linie-fc | fe50b29086 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d3-dto-bench-fc | 120e9dd67f | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d3-dyplomacja-lista-dto-fc | 577e79c778 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d3-hidedecor-ulepszenia-fc | a00dc6464f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d3-hidedecor-ulepszenia-r2-fc | 6fb9960e9d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d3-karta-jednostki-dto-fc | fa77073e72 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d3-katalog-statyczny-dto-fc | a2b1ee7a68 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d3-kontakty-dyplomatyczne-fc | eb48bca8ba | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d3-mgla-rozmiar-fc | 97ecb861ae | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d3-odswiezanie-super-huge-fc | d8478166f0 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d3-panel-miasta-dto-fc | a8f7417d82 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d3-podswietlenie-budowy-fc | 06131e3a1f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d3-prebattle-dto-fc | c2b9391567 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d3-ramka-luki-miasta-panstwa-fc | 06e2ceaef0 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d3-render-payload-wyspy-fc | 34e79a665f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d3-ruch-sciezka-fc | cfef76c385 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d3-sejw-stan-3d-fc | e7f05ee3e0 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d3-sloty-zapisu-fc | b7825f70cc | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d3-sloty-zapisu-r5-fc | 52252a6d9f | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d3-tryb-budowy-wydajnosc-fc | 574658bc28 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d3-ulepszenia-budowa-fc | 9600c41400 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d3-wejscia-modeli-dto-fc | 3bc7866e86 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d3-wydarzenia-tury-dto-fc | aef60566d1 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d3-zloza-era-dto-fc | f01185c345 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d4-biomy-klimat-fc | 3aafa9b3e8 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d4-civ-pm-fc | 1917c659ed | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d4-genopts-generate-fc | d3f913b66a | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d4-gracz-bez-klastra-fc | 4261ceaf78 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d4-klastry-galezie-fc | 520328c994 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d4-kontynenty-wyspy-fc | 515a411251 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d4-limity-kreatora-fc | b4d67a4ade | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d4-macierz-cywilizacji-fc | 6cf994fded | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d4-mapa-zlota-seedy-fc | 546196a29d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d4-nazwy-miast-klaster-fc | 5bba5e8697 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d4-plan-p6-25-fc | 7e79a51c4f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d4-postep-generacji-fc | e2bbe7991f | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d4-rejestr-start-hex-fc | 92c4386a95 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d4-relief-seedy-fc | e0b9f0440f | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d4-rywale-odleglosc-fc | ff2308aafd | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d4-stan-mapgen-fc | 2e0b4d063a | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d4-start-hex-fc | 9731ca97e0 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d4-start-warianty-fc | 644452637e | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d4-tereny-8-fc | 50ba9c4b23 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d4-wydajnosc-gen-fc | 3c5e600752 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d4-zloza-rozklad-fc | 0011b1844a | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-actionlint-fc | c0d09d49c5 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-audyt-fc | 6f0250f0fb | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-bramki-dlugie-fc | 8067d6ab2a | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d5-bramki-frontend-fc | 0e5c01ce76 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-bramki-push-fc | 847785fa1e | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-bridge-cjs-fc | ad57d015e9 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-bridge-szybka-fc | 4899be9ff9 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-cache-node24-fc | 737e7c9834 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-cargo-lock-fc | 3e55584eed | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-chunks-fc | d7d346a815 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d5-ci-bridge-contract-b-fc | 5e6950b633 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-ci-cache-fc | 56bfd95644 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-ci-czasy-fc | a452e7d23f | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-ci-gpu3d-e2e-fc | 8fd08151b5 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-ci-odczyt-stan-fc | 0d065b5548 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-ci-paths-fc | afdc3be2d6 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-ci-testy-wolne-fc | b359c6c73f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-ci-windows-odczyt-fc | 32bfa45006 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-city-attack-locales-fc | 751a7565cc | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-client-dubel-fc | fc8914b373 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-cudzyslowy-fc | 372845a3b1 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-czysc-fc | a9449226f2 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-deps-patch-fc | 55bcee5f49 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d5-deps-tcu-fc | e4a2c3c1b3 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d5-dlugosc-tekstu-fc | cb0da7a0ad | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d5-en-gb-fc | 772bb22177 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-en-przeglad-2-fc | 55c31fa80d | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-env-skrypt-fc | 1865b20b5d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-env-vulkan-fc | b968db9db5 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-era-forma-fc | 72066445a5 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-fix-browser-fc | c67e1dd3c8 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-fixtures-fc | 641d0eda3d | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-fmt-clippy-fc | 34b0eb79fb | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-front-oom-fc | f0bd76b659 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-frontend-sciezki-fc | 04e635fda5 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-gpu3d-czas-fc | 9acda14d32 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-gpu3d-lokalnie-fc | eb61567673 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-gpu3d-punkt4-fc | db656ab023 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-gpu3d-wolne-fc | a0912113f7 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-grupy-stabilne-fc | 8cad745f9b | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-harness-dysk-fc | 579913bec2 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-harness-ka-fc | ab1d44961d | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-harness-kb-fc | 9dd1d3aad6 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-harness-newgame-ci-fc | 3dadf85a6a | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-i18n-en-przeglad-fc | a43552883b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-i18n-format-fc | 263ac0952c | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-i18n-harness-ci-fc | 4abbedc5a5 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-i18n-manifest-2-fc | 0576b393d0 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-i18n-test-pl-en-fc | 419b5ced3c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-ignor-en-fc | 5147ad78cb | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-ignorowane-3d-fc | 625e500a8d | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-inwentarz-fc | 3a89efba86 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-klucze-nieuzywane-fc | 524704e9f2 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d5-kod-en-blokada-fc | f404f87f53 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-kod-en-lokalnie-fc | 2e05c6a124 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-kod-en-luki-fc | ddfbeb6e0d | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-kod-en-ostrz-fc | c711dfd947 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d5-kod-en-regula-fc | 22332c1887 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-kod-en-wip-fc | 77224eaae6 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-kreator-blad-fc | a9e920d05f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-linie-web-fc | 1003aa916e | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-lista-armii-fc | 392f85c5a4 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-lista-high-fc | bb0db3cbdd | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-lock-ujed-fc | c7c67df21f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-macierz-fc | 1fc832d001 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-map-flat-fc | 6db8cdb7a4 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-mapa-fc | 0d01c198a1 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d5-msrv-dubel-fc | 5a5b0ccf99 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d5-msrv-fc | 1041d05cd2 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-msrv-no-run-fc | 7e42c0460c | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-msrv-testy-fc | 7bd17fcef5 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-nawiasy-src-fc | 7ad1707bbe | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-nazwy-z-kodu-fc | a7c9bc4276 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-newgame-stab-fc | d7a57fd699 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-node24-fc | e439c9b459 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-numer-zgl-fc | 2dfd846dc8 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-odmiana-pl-fc | 0bc1f376bb | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-odmiana-reszta-fc | b3b09f118f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-odswiezanie-fc | 88c939a71c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-okna-3d-fc | 4ddefba971 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-opisy-fc | 18bc23d2c7 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-panel-miasta-fc | fea6bcb865 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-parity-ci-fc | 82dfd949d5 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-partia2-fc | bcde3f63a4 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-partia2-testy-fc | e6822f27a6 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d5-persist-fc | f0aa5522f5 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-pin-reszta-fc | aff69b6b9e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-piny-lista-fc | 34beb536ef | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-playwright-serwer-fc | a8924158bc | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-podsumowanie-fc | ac536f8498 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-raport-ci-fc | ec926cc96f | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-renderer-dwa-fc | ff24713250 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-renderer-silnik-fc | f78959718b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-repin-ci-fc | dd3d05caa9 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-repin-png-fc | 24585a844b | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-repin-ui3b-fc | 556a78144e | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-resztki-46-fc | bca6083921 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-rust-path-ci-fc | ed4a9ce442 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-rust-przypiety-fc | 0f7ca556cf | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-shellcheck-fc | 333ae8b0c0 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-spacja-fc | e48c6b6dbc | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-stan-ci-fc | 6e4f8e66aa | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-straznik-luki-fc | bc752f7bae | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-teksty-3d-fc | 0d2a8b1106 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d5-teksty-silnik-fc | ccc7fe6bcd | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-teksty-tech-fc | 8bc9d8c9b7 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-teksty-ui-b-fc | e3c7620658 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-testdata-gen-fc | e290aca8fa | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-testy-client-vm-fc | 88644bb27a | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-testy-engine-binarki-fc | 21a13e1bf1 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-testy-po-clippy-fc | 4f636063b6 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-testy-tools-fc | 6df53e701c | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-vite-analiza-fc | 7ec01a839b | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d5-wc-checkout-fc | c30a582053 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-wc-lokalnie-fc | bff1553172 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-wc-trend-fc | 8732ae63d9 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d5-wf-sciezki-2-fc | 9f58949fd0 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-wf-sciezki-fc | 598793b7dd | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d5-widocznosc-fc | 30dc2cb779 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d5-win-czas-fc | e1155f3385 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d5-windows-testy-fc | e403c165d8 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d6-audyt-mechaniki-gracza-fc | 19ee1749fd | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d6-badania-gracza-fc | 841775da3f | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d6-marsz-bitwa-fc | 3e5b5b77b9 | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-d6-produkcja-fc | 65291b13d7 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d6-produkcja-kolejka-fc | bf30f5384a | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d6-repin-counters-fc | 4409094e34 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d6-repin-jednostki-fc | 0518e50567 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d6-stan-rozgrywka-fc | edaac3529c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d6-szturm-odznaczenie-fc | 7eafd1710f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d6-ulepszenia-fc | 09b1be956b | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d6-ustaw-adv-a-fc | e8111beab1 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d6-wojna-gracza-fc | 41a6f97958 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-d6-wojna-hamulec-fc | fab62157c0 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-d6-work-tax-zero-fc | 0b29204f63 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-data-id-a-fc | 94a26e88fe | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-field-power-a1-fc | 4667e51a7a | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-field-power-b-fc | 1f988bc46c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-field-power-c-fc | 256bf047cb | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-harness-newgame-b-fc | 66570c4fc1 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-i18n-a-fc | 97dfd31afb | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-i18n-b-fc | 504dca5881 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-i18n-jezyk-fc | b8c9c220cc | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-i18n-ui-a-fc | 00dddbc8ef | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-i18n-ui-b-fc | c9e8d94845 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-jezyk-a-fc | 10e5afeb57 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-katalog-a-fc | 32d13d6b0d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-katalog-b-fc | 37b1265bab | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-katalog-k2a-fc | de38814049 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-katalog-k2b-fc | 6df0f4a1ad | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-katalog-payload-fc | 198c2aeb92 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-kolorhex-a-fc | 5fae427491 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-kolorhex-b-fc | 0f5a886167 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-m07c-a-fc | fcfbd3fb63 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-m07c-b-fc | 4adc6e3fea | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-m07d-a-fc | 2fb5875a01 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-m07d-b-fc | 5ea7d76d55 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-m07e1-a-fc | 842c0c08bd | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-m07e1-b-fc | a39e634657 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-m07e2-a-fc | 91fd05afc6 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-m07e2-b-fc | fef80671d2 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-m08-a-fc | 5c4ab25eec | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-m08-b-fc | 3ca02a4885 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-m08-c-fc | 9ff69fd90f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-m13-a-fc | d3d1c19bcd | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-m13-b-fc | 6cea098fca | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-m18-a-fc | 19ab1b6fc9 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-m18-b-fc | ad51e8244d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-mapa-chromium-a-fc | 21ddfe5397 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-mapa-chromium-b-fc | 93b2f9185a | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-mapa-klik-a-fc | b6caea8217 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-mapa-klik-b-fc | 13d707356a | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-mapgen-a-fc | 6af38593c4 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-mapgen-b-fc | e6b6ce9467 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-mapgen-c-fc | db73cb4930 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-mapgen-d1-fc | a360ca3246 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-mapgen-d1b-fc | bba8db4c76 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-mapgen-d2a-fc | 43ca2f1218 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-native-harness-a-fc | 1c4f2d28cf | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-native-mapa-fc | f5dbe5d537 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-natywna-3-fc | 47ef73dcf2 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-orch-partia2-wip | 514eb8103d | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-p3-dane-wip | e6447ebcae | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-p4-3d-domyslnie-fc | 050919b90a | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-p4-3d-domyslnie-wip | 253e3d1e98 | ANCESTOR_LIVE | - |
-| rust-port-wip/claude-p4-tooltip-wip | 5f67b59e5a | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-p6-tura-ekonomia-wip | 6a02f8aa4f | NOT_IN_TARGET | HAS_MB |
-| rust-port-wip/claude-p6-wire-war-diplo-r3-wip | 469ca55471 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-pm-name-a-fc | 13e2647ffd | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-pm-name-b-fc | 5d82e641b7 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-aa-fc | c6b8858a60 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-aap-fc | c403b5d91b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-animruch-fc | 36baa06796 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-bitwa-a-fc | 43cf7bf8e6 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-bitwa-b-fc | ffb638c6f6 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-bitwa-c-fc | 79feca632c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-bitwa-d-fc | 520316ac5f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-bitwa-e-fc | ea097faef5 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-cam-a-fc | 30888d2d59 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-chmury-fc | be8d5d7b77 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-cienie-b-fc | b8166721f7 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-cienie-c-fc | 1bf5d3e7c7 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-cienie-fc | 88832dfb1d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-cihigh-fc | d7116a5c7b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-cuda-fc | 148d117bec | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-dachy-fc | 821202815a | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-decor-a-fc | 630567a117 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-dekor-fc | 8d91e04855 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-etykiety-fc | c013e1b27f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-fixbuild-fc | 7b7ed0e134 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-fonty-fc | 3a2c480d93 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-front-a-fc | 38d3a0fce4 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-granice-fc | 91456a5188 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-granicecache-fc | 9be465c4cf | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-harness4-fc | 1c165f01de | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-hidedecor-fc | 2b3cc0015b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-jakosc-fc | af966c8dde | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-jakosc-integ-fc | e2d38b5fdb | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-jednostki-fc | 05f6794145 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-kamera-b-fc | 5ced883f86 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-kamera-c-fc | de915ca1ae | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-kamera-lim-fc | 490895d80a | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-labels-a-fc | 9ee244ab31 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-labels-b-fc | 5af29d56c6 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-mapa-sesji-a-fc | 1551020b66 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-marszanim-fc | 2c1b5084f0 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-medal-fc | a4d013daaf | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-mgla-a-fc | 2303531122 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-mgla-b-fc | 295528de97 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-mgla-fc | ce9a5ee628 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-mgla-krawedz-fc | a5a639c9f7 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-miasta-fc | 15dba0b129 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-miasto-okno-fc | d25bf76ec7 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-natywna-2-fc | b82793ee95 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-natywna-fc | 019877b23c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-off-a-fc | f366e928bd | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-offb-fc | 318eaaeeea | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-okno-a-fc | 4d65f5dc9b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-okno-b-fc | 9ed354370d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-paski-fc | 1b07872a82 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-perf-fc | cbef8784ff | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-pick-fc | 7cffc08bc3 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-pixelratio-fc | 06fad1839f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-proba4-fc | c742c04dbf | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-resize-fc | 06f0badc95 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-roi-fc | 590d78dd06 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-roissim-fc | bece2021ed | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-ruchsciezka-fc | c634a196fe | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-rzeki-fc | e506c0f0be | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-rzeki-lod-fc | 9ed28d5f3d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-s2high-fc | fb5ec998c0 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-sceny2-fc | 0547f76a8c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-sceny3-fc | 525615d5cd | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-shadow-a-fc | 44a4dc5c84 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-shell-fc | cc20afa962 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-skok-fc | d0f04240ff | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-sort-fc | 7ecb8c18f1 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-start-fc | 88c4a63a0d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-statchips-fc | 6b54b3c651 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-strefy-fc | ed3deb1665 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-surface-b-fc | 7222a8cfab | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-surface-fc | df06fe2835 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-tabl-fc | 89bbe61690 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-teren-a-fc | 15ef517d75 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-teren-b-fc | 5170bd3ef0 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-teren-nat-fc | 51f437acb5 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-tlo-ocean-fc | 9892789f62 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-trasa-fc | d1912c1924 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-units-a-fc | e7b19bcdb6 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-units-b-fc | c5f0e5e786 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-unpin-fc | 0c4b1578c9 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-upper-fc | 35de82a277 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-wcci-fc | 2c84eb6040 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-wcraport-fc | 7afebf2025 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-wcs-fc | 8f8be68190 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-wejscie-diag-fc | c8d6d39070 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-woda-fc | 0f55bf9bb8 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-wonder-a-fc | 5162eea6a5 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-wybrzeze-fc | f0141196df | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-wydajnosc-fc | 3822735665 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-zazn-fc | 8d41c8ffd9 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-r3d-zaznb-fc | 61f7c6e991 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-render-payload-a-fc | af6eed3133 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-render-payload-b-fc | 582281ac7b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-repin-bud-a-fc | 57dc9d8474 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-repin-bud-b-fc | bac05bbd1b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-sesja-ai-a-fc | 2780afed11 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-sesja-ai-b-fc | d08ff96534 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-sesja-ai-b2a-fc | 75901b9ca5 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-sesja-ai-b2b-fc | e9ef9c026c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-sesja-ai-c-a-fc | bca73cb0e1 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-sesja-mapa-a-fc | 9d62af7c33 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-skeleton-fc | 8ccbb48e6b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-spike-fix-fc | 67f553ac24 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-spike-r2-fc | a729b05217 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-spike-rrt1-fc | edbf721b4f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-testy-24-a-fc | 2951ed567c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-testy-kontrakt-a2-fc | b5b4818233 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-tile-yield-a-fc | e5d71aa23e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-tile-yield-a2-fc | bad4460958 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-tile-yield-b-fc | abed3baf51 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-tura-ai-a-fc | 5f14be4aa1 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-tura-ai-b-fc | 8d584d1d6f | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-tura-ai-c-fc | 5eca26c342 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-tura-ai-d-a-fc | 0fe580ed89 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-tura-ai-d-b3-fc | 92753fca3a | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-tura-ai-db-fc | 6cda367593 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-tura-ai-db2-fc | 498d6473a2 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-ustaw-jakosc-a-fc | 84000c7d9a | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-ustaw-szybkosc-a-fc | df8ebde25e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-ustaw-trudnosc-a-fc | 7c59fd840a | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-ustawienia-rz-fc | d98408f904 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/claude-w6s-city-peace-q1-wip | 31cee3102d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/ekonf-r2-fc | 4b4f9e0380 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/ekonf-r4-fc | 9b544302a2 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/fq-speed-q1-fc | 7453aecee5 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/frame-quant-q1-fc | 80b97acc48 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/g5-r2-fc | 02b07a83e6 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/hitat-fq-q1-fc | f9ab226906 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/k5doc-t8-q1-fc | 198d0c0661 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/k5loop-adapter-q1-fc | 421bde1966 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/k5loop-adapter-q1-wip | b721ba7029 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/k5loop-march-incremental-q1-fc | 3e14f9efa4 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/k5loop-pin2-probe-q1-fc | 540be622e6 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/k5loop-pin3-divergence-q1-fc | 241dcc6d40 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/k5loop-wiring-a-q1-fc | 43ecdb1621 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/k5loop-wiring-a-q1-r2-fc | 2e5bf370a4 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/k5loop-wiring-b-q1-fc | 7cb14bf7cd | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/kapitulacja-q1-fc | dcd151dcf1 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/landat-tower-boulder-q1-fc | ee1ceda3eb | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/march-reszta-q1-fc | d831a69a82 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p4-1-g5-norm-opus-r3-fc | 31b5466192 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p4-1c-fog-view-r3-fc | af03b7e983 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p4-1f2-territory-ranges-r1-fc | 1db08c1708 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p4-1i5a-move-shot-fc | 24c8f3b755 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p4-1i5b-siege-fc | a22257a91d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p4-1i6-dlugi-q1-fc | e9c14ff32d | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p4-1i6-siege-battle-client-q1-fc | 899d58ea44 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p4-1q6-2-build-highlight-r1-fc | f263ad77ab | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p4-364-awaiting-seat-r1-fc | 027219cb43 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p4-371-t1-frame-adapter-fc | 38a1fcd65b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p4-371-t2-client-fc | 47f8b2021c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p4-371-t5a-reselect-fc | 053365857e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p4-371-t5b-fc | 789d49bd80 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p6-k5doc-t1-r1-fc | 020b3b7c9b | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p6-k5doc-t4e-r1-fc | 9ff80034d8 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p6-k5doc-t4e-r2-fc | 9381d86356 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p6-k5doc-t4e-r3-fc | 6e9cac95b6 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p6-k5doc-t7a-r1-fc | 750c100063 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p6-k5doc-t7a-r3-fc | 40d04da4e3 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/p6-k5doc-t7b-r3-wip | 61ffc110f9 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/rautoimp-r1-fc | 7d7bc05cdf | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/rautoimp-r3-fc | 07fa33dadb | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/rautoimp-r5-fc | f3e538cc23 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/rdyplo-r2-fc | 5aef0ebdf1 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/rdyplo-r4-fc | 1a6a157bfb | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/rdyplo2-r4-fc | 11ba87fe09 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/rekon-r2-fc | 64324a3b5e | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/roblez-r2-fc | 7b75e90357 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/rust-port-p6-tickdiplo-border-epoch-q1-wip | 08e6eb7cf2 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/save-load-bridge-q1-fc | b8d40d7163 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/siege-atk-a-q1-fc | 83e71f3bfd | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/siege-atk-b-q1-fc | ff93964e96 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/siege-def-q1-fc | 89b351a874 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/t5c-pin-parity-fc | a828ac6bed | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/t7a-r2-fc | c39d97add6 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/tags-rest-q1-fc | 48035d3a7c | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/w7-quote-rounding-r1-fc | b6f6a999bd | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/w7-weariness-repin-r1-fc | 98136c80b6 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/web-grafika-kamien-g1-fc | ce0554a563 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/web-grafika-kamien-g2-fc | b592ffa023 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/web-grafika-kamien-g3-fc | 8b24eacc04 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/zdobycie-miasta-a-q1-fc | a5fdb91b87 | NOT_IN_TARGET | NO_MB |
-| rust-port-wip/zdobycie-miasta-b-q1-fc | a835a2a6e1 | NOT_IN_TARGET | NO_MB |
+| BRANCH | SHA | STATUS | HISTORIA | AHEAD_NOMERGE | CHERRY_PLUS | CONTENT_IN_TARGET |
+|---|---|---|---|---|---|---|
+| 364-dto-bridge-r1-fc | 326fd55453 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| 403a-fog-reveal-frame-q1-fc | 43512a2c32 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| 404-k5exec-t3-move-order-q1-fc | bb92c80fa4 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| 405-renderer-lock-q1-fc | 6793a7da44 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| 406-tower-due-order-q1-fc | 2c8583731c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| 407-fq-speed-bridge-q1-fc | de4eabfe6e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| 409-client-api-gaps-q1-fc | 3f98dd2842 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| 411-ts-types-q1-fc | ec15e6547e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| 412-fq-speed-midchange-vec-q1-fc | 0d0ae34cfe | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| 413-fq-speed-midchange-div-q1-fc | 81bf861d24 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| 414-fq-speed-midchange-vec-2-q1-fc | 1dedba56cb | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| 415-k5exec-t4-attack-orders-q1-fc | 53e4188f23 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| 416-k5exec-h3-manual-siege-order-q1-fc | 617185ba89 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| 417a-k5exec-h4-manual-mode-state-q1-fc | 707654e47d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| 417a-r2-fc | 28f3680c93 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| 417a-r2-verified-fc | ab7071b61b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| 417a-r4-verified-fc | c77fe18d4d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| 8I-fc | e8a2cacb26 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| ADVEC-fc | 28c21a2992 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| AIPEACE-BALANS-fc | 86246ea0d7 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| AIPEACE-V2-MIGRACJA-fc | 7c80b48548 | NOT_IN_TARGET | HAS_MB | 2 | 2 | NO |
+| BORDER-WIRING-fc | 513385b208 | NOT_IN_TARGET | HAS_MB | 3 | 3 | NO |
+| BRAKE-INPUTS-r1-fc | 369243fc58 | NOT_IN_TARGET | HAS_MB | 1 | 1 | NO |
+| BRAKE-INPUTS-r2-fc | a91b3b766b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| BRAKE-VECTORS-fc | 69ba2e2c52 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| BRAKE-VECTORS-r1-fc | 17759ed5cd | NOT_IN_TARGET | HAS_MB | 3 | 3 | NO |
+| D4-fc | 403afade14 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| D4-wip | 039b91bc9a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| DLUG-CFGTEST-fc | d7f9b78dc2 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| DLUG-SIEGE-KOMENT-fc | 24ef0de705 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| DYPL1-fc | 79e51289ff | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| DYPL1-wip | ca78d861cd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| DYPL2-fc | 5f83250c79 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| DYSTANS-fc | 460f84a057 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| EFOOD-fc | a4b51463c1 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| EFOOD-wip | dbeb7a248c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| HEAL-fc | f79a0f61e3 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| INTEG-B11-fc | 22f7178eff | NOT_IN_TARGET | HAS_MB | 1 | 1 | NO |
+| INTEG-B12-fc | f94f471595 | NOT_IN_TARGET | HAS_MB | 2 | 2 | NO |
+| INTEG-B13-fc | ee435eebe3 | NOT_IN_TARGET | HAS_MB | 1 | 1 | NO |
+| INTEG-B14A-fc | 70bd9743d8 | NOT_IN_TARGET | HAS_MB | 1 | 1 | NO |
+| INTEG-B14C-fc | 6131e2dad1 | NOT_IN_TARGET | HAS_MB | 1 | 1 | NO |
+| INTEG-B15-fc | da50d17535 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| K5I2B2-POKRYCIE-R2-Q1-fc | b69c8bc72b | NOT_IN_TARGET | HAS_MB | 3 | 0 | YES_PATCHID |
+| KLASYWIRE-fc | 3d7ed90f7b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| M07B3-fc | c3ea6eb8fd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| M07B4-fc | bc4c63071c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| NFDCCC-fc | e6a815d53d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| ORDER-fc | 94139bc0c0 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| ORDER-wip | 254480ae37 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| POST-fc | c0e8ee7d56 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| POST-wip | 70e24e0617 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| POWER-ARMIA-TERYTORIUM-fc | deac728058 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| POWER-NAN-STRICT-fc | 568e3fe18f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| POWER-NOZEROS-fc | a946f5dfa4 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| POWER-PRODUCERS-fc | 8a98f31fd2 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| POWER-REST-fc | 5e58876fbe | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| POWER-SOURCES-INTEG-fc | 54d4b3e4f3 | NOT_IN_TARGET | HAS_MB | 1 | 1 | NO |
+| POWER-SOURCES-fc | ab9cc23e28 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| POWER-ULEPSZENIA-WIRING-fc | 9105be231c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| POWER-ULEPSZENIA-fc | f47aa359c1 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| PRACA-FLOOR-LEDGER-Q1-fc | 096b16ab4e | NOT_IN_TARGET | HAS_MB | 1 | 1 | NO |
+| Q2A-fc | ad99ca68e5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| Q3-fc | 9a6bf6eee6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| Q4-fc | fb417eebdc | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| Q4-wip | d41279263a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| Q5-fc | 13b98d75ab | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| Q5-wip | 401af127e1 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| Q6-fc | b0057c1c93 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| R-RUSTPORT-P4-0-RENDERER-ARCHITECTURE-Q1-r3-fc | d850c1f5c6 | NOT_IN_TARGET | HAS_MB | 2252 | 2252 | NO |
+| R-RUSTPORT-P4-1-DOC-DEBTS-R2-fc | d3d0f2a667 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| R-RUSTPORT-P4-1-L12-FOGOFF-VEC-R1-fc | 9605d70509 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| R-RUSTPORT-P4-1-L12-REVEAL-R1-fc | e385625479 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| R-RUSTPORT-P4-1-RENDER-DTO-CONTRACT-Q1-fc | 787cb60d21 | NOT_IN_TARGET | HAS_MB | 2843 | 2843 | NO |
+| R-RUSTPORT-P4-364-FOG-SAVE-R1-fc | acf238f599 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| R-RUSTPORT-P4-364-RENDER-FRAME-R1-fc | 08811fbf26 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| R-RUSTPORT-P4-364-RENDER-FRAME-R2-fc | c6de53de64 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| R-RUSTPORT-P4-371-T0-BRIDGE-CONTRACT-ROOT-fc | becfd50366 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| R-RUSTPORT-P6-COMBAT-MELEE-VEKTORY-Q1-fc | fc74b6d1ac | NOT_IN_TARGET | HAS_MB | 4 | 0 | YES_PATCHID |
+| R-RUSTPORT-P6-COMBAT-RESOLVE-PETLA-Q1-fc | 265ee6e095 | NOT_IN_TARGET | HAS_MB | 7 | 0 | YES_PATCHID |
+| R-RUSTPORT-P6-CRED-HAK-WYPOWIEDZENIE-Q1-fc | 203c7d8d4d | NOT_IN_TARGET | HAS_MB | 4 | 4 | NO |
+| R-RUSTPORT-P6-CRED-WOJNA-Q1-fc | 6a4fc2d511 | NOT_IN_TARGET | HAS_MB | 2026 | 2026 | NO |
+| R-RUSTPORT-P6-CRED-WOJNA-Q1-r2-fc | cc4554ec7b | NOT_IN_TARGET | HAS_MB | 3 | 3 | NO |
+| R-RUSTPORT-P6-CRED-WOJNA-Q1-r3-fc | 8f9410814d | NOT_IN_TARGET | HAS_MB | 3 | 3 | NO |
+| R-RUSTPORT-P6-CRED-WOJNA-Q1-r4-fc | cfa1edd310 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| R-RUSTPORT-P6-EKONOMIA-BRAZ-ERA-Q1-r3-fc | 3ad4319668 | NOT_IN_TARGET | HAS_MB | 4 | 4 | NO |
+| R-RUSTPORT-P6-JS-MAX-CONSOLIDATE-Q1-fc | 1fe55766bc | NOT_IN_TARGET | HAS_MB | 2 | 2 | NO |
+| R-RUSTPORT-P6-JS-MAX-CONSOLIDATE-R2-Q1-fc | f946ee3785 | NOT_IN_TARGET | HAS_MB | 3 | 0 | YES_PATCHID |
+| R-RUSTPORT-P6-K5LOOP-CLOSE-R1-fc | fc5027e536 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| R-RUSTPORT-P6-K5LOOP-CLOSE-R2-fc | 7bd030ead3 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| R-RUSTPORT-P6-K5LOOP-CLOSE-R3-fc | 97bc32f363 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| R-RUSTPORT-P6-K5LOOP-CLOSE-R4-fc | a237d8b9f3 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| R-RUSTPORT-P6-K5LOOP-COMPOSE-Q1-fc | 003d53f970 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| R-RUSTPORT-P6-K5LOOP-KONTRATAK-Q1-fc | 039066ae15 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| R-RUSTPORT-P6-R7K7C-WIRING-Q2-fc | 240dd99f53 | NOT_IN_TARGET | HAS_MB | 4 | 4 | NO |
+| R-RUSTPORT-P6-SLINGER-POKRYCIE-Q1-fc | fc2ed160f7 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| R-RUSTPORT-P6-TOWER-TARGET-Q1-fc | a51cd7fb10 | NOT_IN_TARGET | HAS_MB | 3 | 3 | NO |
+| R-RUSTPORT-P6-ZLOZA-B-REST-Q1-r2-fc | d10bbdc9ab | NOT_IN_TARGET | HAS_MB | 2 | 2 | NO |
+| R-RUSTPORT-P6-ZWYCIESTWO-IMPL-Q1-fc | 8fc46b8d76 | NOT_IN_TARGET | HAS_MB | 3 | 0 | YES_PATCHID |
+| R-RUSTPORT-P6-ZWYCIESTWO-WIRING-Q1-r2-fc | d1ce84a349 | NOT_IN_TARGET | HAS_MB | 7 | 7 | NO |
+| R-RUSTPORT-P6-ZWYCIESTWO-WIRING-Q1-r3-wip | 1e3939b4db | NOT_IN_TARGET | HAS_MB | 9 | 9 | NO |
+| R-RUSTPORT-P6-ZWYCIESTWO-WIRING-Q1-r4-fc | 1573860a2c | NOT_IN_TARGET | HAS_MB | 11 | 11 | NO |
+| REPLAY-DESER-REMOVE-r2-fc | 964e44f58f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| RUI3A-fc | a8a2b8da78 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| RUI3B-fc | 4b613dcd0d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| RUI3C-fc | 3118ab8275 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| RUI3D-fc | 3264b10a7e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SAVELOAD-KOMENTARZ-fc | 86f150e77b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SAVESNAPSHOT-DESER-r1-fc | 991819808e | NOT_IN_TARGET | HAS_MB | 1882 | 1882 | NO |
+| SAVESNAPSHOT-DESER-r2-fc | b3ea8badf3 | NOT_IN_TARGET | HAS_MB | 3 | 2 | NO |
+| SAVESNAPSHOT-r3-fc | 66170ae444 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-AIAI-TURN-fc | 6914a102df | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-SURRENDER-fc | fae039899f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-AUDYT-fc | 4f16b5a1ff | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-ENDCHECK-fc | 2f5096d996 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K0B-fc | 0bd7fcc99c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K1-fc | 7596215681 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K1B-fc | 7276ed3da6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K2-fc | c6a253485f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K3-fc | aef5993e12 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K4-fc | a70375e52c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K5-AUDYT-fc | b2336c0052 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K5A-fc | 0804daad02 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K5D-fc | 5dabae57e5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K5E-fc | 9bba72be52 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K5F-fc | bcb64cead2 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K5G-fc | 1a119b78e0 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K5G0-fc | e40f9c7104 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K5H-fc | 86223e0377 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K5I-fc | ff8688bf91 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K5I2A1-fc | eee18680c9 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K5I2A2-fc | 4b65958767 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K5I2A3-fc | fe3264a396 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K5I2A4-fc | a2bcdbdc62 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K5I2B-fc | f42dddfcd9 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-K5J-fc | bbbc17b6bf | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TAKTYKA-KLASY-fc | de6204fdc5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TRANSFER-Q3-r1-fc | 973ff73a58 | NOT_IN_TARGET | HAS_MB | 1 | 1 | NO |
+| SIEGE-TRANSFER-Q3-r2-fc | 6cf1bd2822 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TRANSFER-Q5-fc | 70d7a231da | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TRANSFER-Q6-fc | fc45c4797e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TRANSFER-Q7-fc | fd8e8766e3 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TRANSFER-Q8-fc | ee29d79064 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TRANSFER-Q9-fc | d3b11f071c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| SIEGE-TRANSFER-fc | d3c1a8f98e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| STSRC-fc | 40c358d6fb | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| STSRC-wip | 49309e3bea | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| TECON-fc | e0c0a9ac5d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| TERYT-fc | 5bee9c1a2c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| TICKDIPLO-BORDER-EPOCH-r2-fc | 0f8737f9cf | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| TRADE-fc | 3edd67d45e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| TRADE-wip | 8459bbd25e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| UNIT-REPLACE-L1-fc | a5790433d8 | NOT_IN_TARGET | HAS_MB | 3 | 3 | NO |
+| UNIT-REPLACE-L1-r2-fc | 987c249446 | NOT_IN_TARGET | HAS_MB | 5 | 5 | NO |
+| UNIT-REPLACE-L2-fc | 82c74289cd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| UNIT-REPLACE-L3-DEFS-fc | 05aaf39229 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| UNIT-REPLACE-L3-KOSZT-fc | 0fe9b32226 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| UNIT-REPLACE-L3-STAN-fc | 415a7d67f7 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| UNIT-REPLACE-L3-fc | ab116e4927 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| UNIT-REPLACE-PROGRESS-fc | b9a0844cd2 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| VPM-fc | 66df65a1b6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| VPM-wip | 5214966fff | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| W8-r1-fc | 4c46ee7abf | NOT_IN_TARGET | HAS_MB | 1899 | 1899 | NO |
+| W8-r2-fc | 6a1056b96f | NOT_IN_TARGET | HAS_MB | 3 | 3 | NO |
+| WAR-STATE-OWNER-fc | 7ed5ffcbc6 | NOT_IN_TARGET | HAS_MB | 1 | 1 | NO |
+| WIRE-WAR-CRED-fc | 9d4a2c17b6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| WIRE-WAR-EPOKA-fc | fa480bf2ac | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| WIRE-WAR-PIPELINE-r3-fc | 95bbf99d7f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| WIRE-WAR-PIPELINE-r4-fc | 0b5fc5fb9d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| WIRE-WAR-PIPELINE-r5-fc | 74c8456ff1 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| WIRE-WAR-POP-fc | d11c995e6c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| WIRE-WAR-R7-AUDYT-fc | de92c63fd4 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| WIRE-WAR-R7K7-fc | fb7ac73d17 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| WIRE-WAR-STORES-fc | 9164ab7d7f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| ZAPIS-KOMENTARZE-fc | ce7b154d49 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| ZAPIS-REPLAY-MIGRATE-r2-fc | ca25d6fd2a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| battle-setup-q1-fc | 4b7af96931 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| bsetupunits-fc | 22b852080d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-braz-G1-wip | 2ef19d4d08 | NOT_IN_TARGET | HAS_MB | 5359 | 5359 | NO |
+| claude-braz-G2-wip | 8aa2a754a1 | NOT_IN_TARGET | HAS_MB | 5359 | 5359 | NO |
+| claude-braz-G3-wip | d92cdfef1a | NOT_IN_TARGET | HAS_MB | 5359 | 5359 | NO |
+| claude-braz-G4-wip | bc690481e7 | NOT_IN_TARGET | HAS_MB | 5386 | 5386 | NO |
+| claude-braz-G5-wip | 454e70af2b | NOT_IN_TARGET | HAS_MB | 5361 | 5361 | NO |
+| claude-braz-G6-wip | e12b825053 | NOT_IN_TARGET | HAS_MB | 5363 | 5363 | NO |
+| claude-braz-G7-wip | 268d1f2685 | NOT_IN_TARGET | HAS_MB | 5364 | 5364 | NO |
+| claude-braz-G8-wip | 61d1e90ac5 | NOT_IN_TARGET | HAS_MB | 5363 | 5363 | NO |
+| claude-braz-G9-wip | c2d4438110 | NOT_IN_TARGET | HAS_MB | 5367 | 5367 | NO |
+| claude-braz-T1-wip | 0813bf589e | NOT_IN_TARGET | HAS_MB | 5372 | 5372 | NO |
+| claude-braz-int1045-wip | 77e3075e2f | NOT_IN_TARGET | HAS_MB | 5404 | 5404 | NO |
+| claude-braz-int1046-wip | 631c01dbd3 | NOT_IN_TARGET | HAS_MB | 5431 | 5431 | NO |
+| claude-braz-kolejka-wip | a7150ee5ed | NOT_IN_TARGET | HAS_MB | 5358 | 5358 | NO |
+| claude-bridge-a-fc | 36f280e280 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-bridge-narrow-a-fc | 0fa4625e2b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-build-porzadki-b-fc | ddf2f7a371 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-cargo-lock-a-fc | dd59a2ebca | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-chromium-path-fc | 6a9f349c3f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-ci-clippy-fc | c223510f2d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-ci-fmt-fc | dbe9d418d1 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-ci-i18n-fc | 5f4e5ae6cc | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-ci-norm-terrain-fc | b56cf21b4e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-ci-pin-a-fc | d1ec0b5fb6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-ci-pin-b-fc | 439f301de0 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-ci-timeout-a-fc | 91cc460ea5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-ci-unicode-a-fc | 04bfdae5ee | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-ci-win-workdir-fc | cb55f704fe | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-ci-windows-a-fc | 322eadb008 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-civmatrix-guard-a-fc | 9579cbde52 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-civmatrix-guard-b-fc | f2e3e08e9e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-clippy-b-fc | 6ed9b1dd49 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-bitwa-pociski-fc | 2b57673abd | NOT_IN_TARGET | HAS_MB | 3 | 3 | NO |
+| claude-d1-bitwa-wylom-fc | 4da8eedaaa | NOT_IN_TARGET | HAS_MB | 11 | 11 | NO |
+| claude-d1-ci-map-flat-fc | b35b637136 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-cienie-high-roi-fc | d0b1472f48 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-clay-roi-fc | c9aae11ade | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-coast-waterpool-fc | b45f5fda8c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-ekran-dpr-fc | 3346c99900 | NOT_IN_TARGET | HAS_MB | 4 | 4 | NO |
+| claude-d1-etykiety-skala-zoom-fc | 4fa40c7373 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-gpu-komunikaty-clouds-fc | 0ecc78bc7f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-hide-decor-zrodlo-fc | 23032a5ebf | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-jednostki-kolor-fc | 22658678ea | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-male-obiekty-fc | dd75ebd383 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-mgla-lad-fc | 84b61fd841 | NOT_IN_TARGET | HAS_MB | 5 | 5 | NO |
+| claude-d1-modele-kamien-fc | 8dcd309a6d | NOT_IN_TARGET | HAS_MB | 12 | 12 | NO |
+| claude-d1-okno-dekor-cuda-fc | 4e45d28323 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-okno-lista-fc | 918de8e550 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-okno-nakladki-fc | 98d20563ef | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-okno-oblezenie-budowa-fc | 5fbd6b9e03 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-referencja-high-llvmpipe-fc | af6e9fd756 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-rzeki-sort-high-fc | 937e009c01 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-scena-bitwa-jednostki-fc | b8fcac2afb | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-scena-bitwa-teren-fc | 6a546931a3 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-scena-zloza-ulepszenia-fc | 76a9f610dd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-sceny-4-fc | c4d1b09d5f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-sceny-mgla-ruch-fc | 52c885521c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-sceny-modele-fc | dd80a53efa | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-sceny-nakladki-fc | 5db397cb76 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-sceny-paczka-fc | bc3243429d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-sceny-paczka2-fc | f07641507e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-sfera-instancji-cache-fc | 39f220a8cf | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-siatka-heksow-fc | 37dea5d019 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-tereny-fc | e521681e6f | NOT_IN_TARGET | HAS_MB | 8 | 8 | NO |
+| claude-d1-ulepszenia-sesja-okno-fc | 251fc25487 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-wzgorze-tabliczka-fc | 356e5aeca3 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-zasieg-high-fc | d2e9cf24ef | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d1-zeton-przygaszony-fc | da506625ef | NOT_IN_TARGET | HAS_MB | 10 | 10 | NO |
+| claude-d1-zeton-znaczki-fc | d450756103 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-armia-lista-fc | f2db4031e8 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-awaria-gpu-fc | 55572e35a5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-bitwa-dzwieki-fc | c72a4907b5 | NOT_IN_TARGET | HAS_MB | 11 | 11 | NO |
+| claude-d2-bitwa-f-fc | f09c07a620 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-bitwa-f-r3-fc | 8d133cc46b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-bitwa-mysz-fc | c4fe16ef22 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-bitwa-panele-fc | 4a771d1d52 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-blokada-okien-fc | 01c2b0bdea | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-camerafocus-ci-fc | 87dcb15a72 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-code-main-fc | 2a497e5594 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-dwuklik-drag-fc | 666943f7d3 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-esc-nakladki-fc | 2bc8bf483e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-focushex-fc | c8e6c891fa | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-gen-ekran-fc | 1b3f2f2985 | NOT_IN_TARGET | HAS_MB | 9 | 9 | NO |
+| claude-d2-gpu-skalowanie-fc | a5a0757b80 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-kamera-bitwy-fc | 503978e93d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-kamera-podazanie-fc | f3f2df38f5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-klawiatura-kamera-fc | f9f15063df | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-klawisz-bitwa-fc | 0f393136d0 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-klawisze-code-fc | 0ed5c9d2b2 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-klawisze-main-fc | 7667b57650 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-klawisze-skoku-fc | f967bdc0cc | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-klawisze-zapisu-fc | 1bc51b718c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-klik-lewy-fc | c99cd7510e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-klik-przez-panele-fc | 876185acf8 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-lista-dyplomacji-fc | e619528a19 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-lista-miast-fc | c5fc049f05 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-lod-bryly-fc | 747b807dd0 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-main-pozycja-fc | 52fe09da27 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-mapa-ui-fc | 9eef965b3d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-miasto-jednostka-fc | 35db9059f4 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-minimapa-kamera-fc | 6dda2dd29d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-minimapa-tempo-fc | 37bb6c453a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-montaz-main-fc | 7f170dbf7f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-montaz-testy-fc | 4049c6c6cf | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-mysz-przewijanie-fc | f1ae6b0abe | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-nastepna-armia-fc | f12f0f55ab | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-nowa-gra-blad-fc | 44842343e5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-panel-esc-fc | ffd0511c19 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-panel-miasta-fc | 97f4de1fbd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-panel-miasta-r3-fc | 03490544b7 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-panele-proba-fc | 70278076ef | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-paski-fc | 8ff96aedba | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-pixelratio-fc | d41fbb2289 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-plakietki-fc | d715bbaade | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-podpowiedzi-fc | 3578aa8811 | NOT_IN_TARGET | HAS_MB | 18 | 18 | NO |
+| claude-d2-przelacznik-b-fc | 18ab26b866 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-remis-fc | 2f96ba3bb0 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-strzalki-panel-fc | 7b5c016821 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-szturm-przycisk-fc | 1280c5ae35 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-test-e2e-okna-fc | 32f13595b3 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-test-pamiec-fc | a81a4557c8 | NOT_IN_TARGET | HAS_MB | 2 | 2 | NO |
+| claude-d2-testy-adapter-fc | c1c93a35e7 | NOT_IN_TARGET | HAS_MB | 8 | 8 | NO |
+| claude-d2-utrata-okna-fc | de7eb60cde | NOT_IN_TARGET | HAS_MB | 6 | 6 | NO |
+| claude-d2-warstwa-a-fc | 1fadab8a92 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-warstwa-c-fc | a9618b9a04 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-wybor-parytet-fc | b6c86b085f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-wyciek-resize-fc | 3c1869eeb5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-zaznaczenie-cel-fc | a9a2637e1d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-zdarzenie-stanu-fc | a6a9674ea3 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d2-zrzut-ekranu-fc | 5ad96f8a7e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-bitwa-dto-fc | c289b8786b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-bunt-oblezenie-fc | 66fc70f54b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-clippy-1101-overlays-fc | 467688bdb0 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-cytaty-web-linie-fc | fe50b29086 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-dto-bench-fc | 120e9dd67f | NOT_IN_TARGET | HAS_MB | 71 | 71 | NO |
+| claude-d3-dyplomacja-lista-dto-fc | 577e79c778 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-hidedecor-ulepszenia-fc | a00dc6464f | NOT_IN_TARGET | HAS_MB | 2 | 2 | NO |
+| claude-d3-hidedecor-ulepszenia-r2-fc | 6fb9960e9d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-karta-jednostki-dto-fc | fa77073e72 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-katalog-statyczny-dto-fc | a2b1ee7a68 | NOT_IN_TARGET | HAS_MB | 1 | 1 | NO |
+| claude-d3-kontakty-dyplomatyczne-fc | eb48bca8ba | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-mgla-rozmiar-fc | 97ecb861ae | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-odswiezanie-super-huge-fc | d8478166f0 | NOT_IN_TARGET | HAS_MB | 61 | 61 | NO |
+| claude-d3-panel-miasta-dto-fc | a8f7417d82 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-podswietlenie-budowy-fc | 06131e3a1f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-prebattle-dto-fc | c2b9391567 | NOT_IN_TARGET | HAS_MB | 4 | 4 | NO |
+| claude-d3-ramka-luki-miasta-panstwa-fc | 06e2ceaef0 | NOT_IN_TARGET | HAS_MB | 51 | 51 | NO |
+| claude-d3-render-payload-wyspy-fc | 34e79a665f | NOT_IN_TARGET | HAS_MB | 30 | 30 | NO |
+| claude-d3-ruch-sciezka-fc | cfef76c385 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-sejw-stan-3d-fc | e7f05ee3e0 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-sloty-zapisu-fc | b7825f70cc | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-sloty-zapisu-r5-fc | 52252a6d9f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-tryb-budowy-wydajnosc-fc | 574658bc28 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-ulepszenia-budowa-fc | 9600c41400 | NOT_IN_TARGET | HAS_MB | 57 | 57 | NO |
+| claude-d3-wejscia-modeli-dto-fc | 3bc7866e86 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-wydarzenia-tury-dto-fc | aef60566d1 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-zloza-era-dto-fc | f01185c345 | NOT_IN_TARGET | HAS_MB | 16 | 16 | NO |
+| claude-d4-biomy-klimat-fc | 3aafa9b3e8 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-civ-pm-fc | 1917c659ed | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-genopts-generate-fc | d3f913b66a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-gracz-bez-klastra-fc | 4261ceaf78 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-klastry-galezie-fc | 520328c994 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-kontynenty-wyspy-fc | 515a411251 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-limity-kreatora-fc | b4d67a4ade | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-macierz-cywilizacji-fc | 6cf994fded | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-mapa-zlota-seedy-fc | 546196a29d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-nazwy-miast-klaster-fc | 5bba5e8697 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-plan-p6-25-fc | 7e79a51c4f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-postep-generacji-fc | e2bbe7991f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-rejestr-start-hex-fc | 92c4386a95 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-relief-seedy-fc | e0b9f0440f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-rywale-odleglosc-fc | ff2308aafd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-stan-mapgen-fc | 2e0b4d063a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-start-hex-fc | 9731ca97e0 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-start-warianty-fc | 644452637e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-tereny-8-fc | 50ba9c4b23 | NOT_IN_TARGET | HAS_MB | 24 | 24 | NO |
+| claude-d4-wydajnosc-gen-fc | 3c5e600752 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d4-zloza-rozklad-fc | 0011b1844a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-actionlint-fc | c0d09d49c5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-audyt-fc | 6f0250f0fb | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-bramki-dlugie-fc | 8067d6ab2a | NOT_IN_TARGET | HAS_MB | 4 | 4 | NO |
+| claude-d5-bramki-frontend-fc | 0e5c01ce76 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-bramki-push-fc | 847785fa1e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-bridge-cjs-fc | ad57d015e9 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-bridge-szybka-fc | 4899be9ff9 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-cache-node24-fc | 737e7c9834 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-cargo-lock-fc | 3e55584eed | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-chunks-fc | 2a64399bc3 | NOT_IN_TARGET | HAS_MB | 4 | 4 | NO |
+| claude-d5-ci-bridge-contract-b-fc | 5e6950b633 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-ci-cache-fc | 56bfd95644 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-ci-czasy-fc | a452e7d23f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-ci-gpu3d-e2e-fc | 8fd08151b5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-ci-odczyt-stan-fc | 0d065b5548 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-ci-paths-fc | afdc3be2d6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-ci-testy-wolne-fc | b359c6c73f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-ci-windows-odczyt-fc | 32bfa45006 | NOT_IN_TARGET | HAS_MB | 10 | 10 | NO |
+| claude-d5-city-attack-locales-fc | 751a7565cc | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-client-dubel-fc | fc8914b373 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-cudzyslowy-fc | 372845a3b1 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-czysc-fc | a9449226f2 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-deps-patch-fc | 55bcee5f49 | NOT_IN_TARGET | HAS_MB | 4 | 4 | NO |
+| claude-d5-deps-tcu-fc | e4a2c3c1b3 | NOT_IN_TARGET | HAS_MB | 5 | 5 | NO |
+| claude-d5-dlugosc-tekstu-fc | cb0da7a0ad | NOT_IN_TARGET | HAS_MB | 5 | 5 | NO |
+| claude-d5-en-gb-fc | 772bb22177 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-en-przeglad-2-fc | 55c31fa80d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-env-skrypt-fc | 1865b20b5d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-env-vulkan-fc | b968db9db5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-era-forma-fc | 72066445a5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-fix-browser-fc | c67e1dd3c8 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-fixtures-fc | 641d0eda3d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-fmt-clippy-fc | 34b0eb79fb | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-front-oom-fc | f0bd76b659 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-frontend-sciezki-fc | 04e635fda5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-gpu3d-czas-fc | 9acda14d32 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-gpu3d-lokalnie-fc | eb61567673 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-gpu3d-punkt4-fc | db656ab023 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-gpu3d-wolne-fc | a0912113f7 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-grupy-stabilne-fc | 8cad745f9b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-harness-dysk-fc | 579913bec2 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-harness-ka-fc | ab1d44961d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-harness-kb-fc | 9dd1d3aad6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-harness-newgame-ci-fc | 3dadf85a6a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-i18n-en-przeglad-fc | a43552883b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-i18n-format-fc | 263ac0952c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-i18n-harness-ci-fc | 4abbedc5a5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-i18n-manifest-2-fc | 0576b393d0 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-i18n-test-pl-en-fc | 419b5ced3c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-ignor-en-fc | 5147ad78cb | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-ignorowane-3d-fc | 625e500a8d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-inwentarz-fc | 3a89efba86 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-klucze-nieuzywane-fc | 524704e9f2 | NOT_IN_TARGET | HAS_MB | 7 | 7 | NO |
+| claude-d5-kod-en-blokada-fc | f404f87f53 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-kod-en-lokalnie-fc | 2e05c6a124 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-kod-en-luki-fc | ddfbeb6e0d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-kod-en-ostrz-fc | c711dfd947 | NOT_IN_TARGET | HAS_MB | 4 | 4 | NO |
+| claude-d5-kod-en-regula-fc | 22332c1887 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-kod-en-wip-fc | 77224eaae6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-kreator-blad-fc | a9e920d05f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-linie-web-fc | 1003aa916e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-lista-armii-fc | 392f85c5a4 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-lista-high-fc | bb0db3cbdd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-lock-ujed-fc | c7c67df21f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-macierz-fc | 1fc832d001 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-map-flat-fc | 6db8cdb7a4 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-mapa-fc | 0d01c198a1 | NOT_IN_TARGET | HAS_MB | 4 | 4 | NO |
+| claude-d5-msrv-dubel-fc | 5a5b0ccf99 | NOT_IN_TARGET | HAS_MB | 6 | 6 | NO |
+| claude-d5-msrv-fc | 1041d05cd2 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-msrv-no-run-fc | 7e42c0460c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-msrv-testy-fc | 7bd17fcef5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-nawiasy-src-fc | 7ad1707bbe | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-nazwy-z-kodu-fc | a7c9bc4276 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-newgame-stab-fc | d7a57fd699 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-node24-fc | e439c9b459 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-numer-zgl-fc | 2dfd846dc8 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-odmiana-pl-fc | 0bc1f376bb | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-odmiana-reszta-fc | b3b09f118f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-odswiezanie-fc | 88c939a71c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-okna-3d-fc | 4ddefba971 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-opisy-fc | 18bc23d2c7 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-panel-miasta-fc | fea6bcb865 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-parity-ci-fc | 82dfd949d5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-partia2-fc | bcde3f63a4 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-partia2-testy-fc | e6822f27a6 | NOT_IN_TARGET | HAS_MB | 2 | 1 | NO |
+| claude-d5-persist-fc | f0aa5522f5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-pin-reszta-fc | aff69b6b9e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-piny-lista-fc | 34beb536ef | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-playwright-serwer-fc | a8924158bc | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-podsumowanie-fc | ac536f8498 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-raport-ci-fc | ec926cc96f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-raport-czasow-fc | 6c89c3d03c | NOT_IN_TARGET | HAS_MB | 8 | 8 | NO |
+| claude-d5-rejestr-rust-fc | f3e0c5d207 | NOT_IN_TARGET | HAS_MB | 9 | 9 | NO |
+| claude-d5-rejestr-rust-wip | 7a0f196024 | NOT_IN_TARGET | HAS_MB | 8 | 8 | NO |
+| claude-d5-renderer-dwa-fc | ff24713250 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-renderer-silnik-fc | f78959718b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-repin-ci-fc | dd3d05caa9 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-repin-png-fc | 24585a844b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-repin-ui3b-fc | 556a78144e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-resztki-46-fc | bca6083921 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-rust-path-ci-fc | ed4a9ce442 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-rust-przypiety-fc | 0f7ca556cf | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-shellcheck-fc | 333ae8b0c0 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-spacja-fc | e48c6b6dbc | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-stan-ci-fc | 6e4f8e66aa | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-straznik-luki-fc | bc752f7bae | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-teksty-3d-fc | 0d2a8b1106 | NOT_IN_TARGET | HAS_MB | 14 | 14 | NO |
+| claude-d5-teksty-silnik-fc | ccc7fe6bcd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-teksty-tech-fc | 8bc9d8c9b7 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-teksty-ui-b-fc | e3c7620658 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-testdata-gen-fc | e290aca8fa | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-testy-client-vm-fc | 88644bb27a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-testy-engine-binarki-fc | 21a13e1bf1 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-testy-po-clippy-fc | 4f636063b6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-testy-tools-fc | 6df53e701c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-vite-analiza-fc | 7ec01a839b | NOT_IN_TARGET | HAS_MB | 13 | 13 | NO |
+| claude-d5-vite6-fc | ca97ea0c65 | NOT_IN_TARGET | HAS_MB | 4 | 4 | NO |
+| claude-d5-wc-checkout-fc | c30a582053 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-wc-lokalnie-fc | bff1553172 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-wc-trend-fc | 8732ae63d9 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-wf-sciezki-2-fc | 9f58949fd0 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-wf-sciezki-fc | 598793b7dd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-widocznosc-fc | 30dc2cb779 | NOT_IN_TARGET | HAS_MB | 26 | 26 | NO |
+| claude-d5-win-czas-fc | e1155f3385 | NOT_IN_TARGET | HAS_MB | 3 | 3 | NO |
+| claude-d5-windows-testy-fc | e403c165d8 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d6-audyt-mechaniki-gracza-fc | 19ee1749fd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d6-badania-gracza-fc | 841775da3f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d6-marsz-bitwa-fc | 3e5b5b77b9 | NOT_IN_TARGET | HAS_MB | 29 | 29 | NO |
+| claude-d6-produkcja-fc | 65291b13d7 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d6-produkcja-kolejka-fc | bf30f5384a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d6-repin-counters-fc | 4409094e34 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d6-repin-jednostki-fc | 0518e50567 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d6-stan-rozgrywka-fc | edaac3529c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d6-szturm-odznaczenie-fc | 7eafd1710f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d6-ulepszenia-fc | 09b1be956b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d6-ustaw-adv-a-fc | e8111beab1 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d6-wojna-gracza-fc | 41a6f97958 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d6-wojna-hamulec-fc | fab62157c0 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d6-work-tax-zero-fc | 0b29204f63 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-data-id-a-fc | 94a26e88fe | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-field-power-a1-fc | 4667e51a7a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-field-power-b-fc | 1f988bc46c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-field-power-c-fc | 256bf047cb | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-harness-newgame-b-fc | 66570c4fc1 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-i18n-a-fc | 97dfd31afb | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-i18n-b-fc | 504dca5881 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-i18n-jezyk-fc | b8c9c220cc | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-i18n-ui-a-fc | 00dddbc8ef | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-i18n-ui-b-fc | c9e8d94845 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-jezyk-a-fc | 10e5afeb57 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-katalog-a-fc | 32d13d6b0d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-katalog-b-fc | 37b1265bab | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-katalog-k2a-fc | de38814049 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-katalog-k2b-fc | 6df0f4a1ad | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-katalog-payload-fc | 198c2aeb92 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-kolorhex-a-fc | 5fae427491 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-kolorhex-b-fc | 0f5a886167 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-m07c-a-fc | fcfbd3fb63 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-m07c-b-fc | 4adc6e3fea | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-m07d-a-fc | 2fb5875a01 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-m07d-b-fc | 5ea7d76d55 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-m07e1-a-fc | 842c0c08bd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-m07e1-b-fc | a39e634657 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-m07e2-a-fc | 91fd05afc6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-m07e2-b-fc | fef80671d2 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-m08-a-fc | 5c4ab25eec | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-m08-b-fc | 3ca02a4885 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-m08-c-fc | 9ff69fd90f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-m13-a-fc | d3d1c19bcd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-m13-b-fc | 6cea098fca | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-m18-a-fc | 19ab1b6fc9 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-m18-b-fc | ad51e8244d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-mapa-chromium-a-fc | 21ddfe5397 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-mapa-chromium-b-fc | 93b2f9185a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-mapa-klik-a-fc | b6caea8217 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-mapa-klik-b-fc | 13d707356a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-mapgen-a-fc | 6af38593c4 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-mapgen-b-fc | e6b6ce9467 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-mapgen-c-fc | db73cb4930 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-mapgen-d1-fc | a360ca3246 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-mapgen-d1b-fc | bba8db4c76 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-mapgen-d2a-fc | 43ca2f1218 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-native-harness-a-fc | 1c4f2d28cf | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-native-mapa-fc | f5dbe5d537 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-natywna-3-fc | 47ef73dcf2 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-orch-partia2-wip | 514eb8103d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-p3-dane-wip | e6447ebcae | NOT_IN_TARGET | HAS_MB | 5 | 5 | NO |
+| claude-p4-3d-domyslnie-fc | 050919b90a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-p4-3d-domyslnie-wip | 253e3d1e98 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-p4-tooltip-wip | 5f67b59e5a | NOT_IN_TARGET | HAS_MB | 1 | 1 | NO |
+| claude-p6-tura-ekonomia-wip | 6a02f8aa4f | NOT_IN_TARGET | HAS_MB | 2 | 2 | NO |
+| claude-p6-wire-war-diplo-r3-wip | 469ca55471 | NOT_IN_TARGET | HAS_MB | 1 | 1 | NO |
+| claude-pm-name-a-fc | 13e2647ffd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-pm-name-b-fc | 5d82e641b7 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-aa-fc | c6b8858a60 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-aap-fc | c403b5d91b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-animruch-fc | 36baa06796 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-bitwa-a-fc | 43cf7bf8e6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-bitwa-b-fc | ffb638c6f6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-bitwa-c-fc | 79feca632c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-bitwa-d-fc | 520316ac5f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-bitwa-e-fc | ea097faef5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-cam-a-fc | 30888d2d59 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-chmury-fc | be8d5d7b77 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-cienie-b-fc | b8166721f7 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-cienie-c-fc | 1bf5d3e7c7 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-cienie-fc | 88832dfb1d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-cihigh-fc | d7116a5c7b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-cuda-fc | 148d117bec | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-dachy-fc | 821202815a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-decor-a-fc | 630567a117 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-dekor-fc | 8d91e04855 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-etykiety-fc | c013e1b27f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-fixbuild-fc | 7b7ed0e134 | NOT_IN_TARGET | HAS_MB | 1 | 1 | NO |
+| claude-r3d-fonty-fc | 3a2c480d93 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-front-a-fc | 38d3a0fce4 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-granice-fc | 91456a5188 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-granicecache-fc | 9be465c4cf | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-harness4-fc | 1c165f01de | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-hidedecor-fc | 2b3cc0015b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-jakosc-fc | af966c8dde | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-jakosc-integ-fc | e2d38b5fdb | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-jednostki-fc | 05f6794145 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-kamera-b-fc | 5ced883f86 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-kamera-c-fc | de915ca1ae | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-kamera-lim-fc | 490895d80a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-labels-a-fc | 9ee244ab31 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-labels-b-fc | 5af29d56c6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-mapa-sesji-a-fc | 1551020b66 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-marszanim-fc | 2c1b5084f0 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-medal-fc | a4d013daaf | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-mgla-a-fc | 2303531122 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-mgla-b-fc | 295528de97 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-mgla-fc | ce9a5ee628 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-mgla-krawedz-fc | a5a639c9f7 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-miasta-fc | 15dba0b129 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-miasto-okno-fc | d25bf76ec7 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-natywna-2-fc | b82793ee95 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-natywna-fc | 019877b23c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-off-a-fc | f366e928bd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-offb-fc | 318eaaeeea | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-okno-a-fc | 4d65f5dc9b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-okno-b-fc | 9ed354370d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-paski-fc | 1b07872a82 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-perf-fc | cbef8784ff | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-pick-fc | 7cffc08bc3 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-pixelratio-fc | 06fad1839f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-proba4-fc | c742c04dbf | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-resize-fc | 06f0badc95 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-roi-fc | 590d78dd06 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-roissim-fc | bece2021ed | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-ruchsciezka-fc | c634a196fe | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-rzeki-fc | e506c0f0be | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-rzeki-lod-fc | 9ed28d5f3d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-s2high-fc | fb5ec998c0 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-sceny2-fc | 0547f76a8c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-sceny3-fc | 525615d5cd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-shadow-a-fc | 44a4dc5c84 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-shell-fc | cc20afa962 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-skok-fc | d0f04240ff | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-sort-fc | 7ecb8c18f1 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-start-fc | 88c4a63a0d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-statchips-fc | 6b54b3c651 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-strefy-fc | ed3deb1665 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-surface-b-fc | 7222a8cfab | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-surface-fc | df06fe2835 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-tabl-fc | 89bbe61690 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-teren-a-fc | 15ef517d75 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-teren-b-fc | 5170bd3ef0 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-teren-nat-fc | 51f437acb5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-tlo-ocean-fc | 9892789f62 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-trasa-fc | d1912c1924 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-units-a-fc | e7b19bcdb6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-units-b-fc | c5f0e5e786 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-unpin-fc | 0c4b1578c9 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-upper-fc | 35de82a277 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-wcci-fc | 2c84eb6040 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-wcraport-fc | 7afebf2025 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-wcs-fc | 8f8be68190 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-wejscie-diag-fc | c8d6d39070 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-woda-fc | 0f55bf9bb8 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-wonder-a-fc | 5162eea6a5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-wybrzeze-fc | f0141196df | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-wydajnosc-fc | 3822735665 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-zazn-fc | 8d41c8ffd9 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-r3d-zaznb-fc | 61f7c6e991 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-render-payload-a-fc | af6eed3133 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-render-payload-b-fc | 582281ac7b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-repin-bud-a-fc | 57dc9d8474 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-repin-bud-b-fc | bac05bbd1b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-sesja-ai-a-fc | 2780afed11 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-sesja-ai-b-fc | d08ff96534 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-sesja-ai-b2a-fc | 75901b9ca5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-sesja-ai-b2b-fc | e9ef9c026c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-sesja-ai-c-a-fc | bca73cb0e1 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-sesja-mapa-a-fc | 9d62af7c33 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-skeleton-fc | 8ccbb48e6b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-spike-fix-fc | 67f553ac24 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-spike-r2-fc | a729b05217 | NOT_IN_TARGET | HAS_MB | 1 | 1 | NO |
+| claude-spike-rrt1-fc | edbf721b4f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-testy-24-a-fc | 2951ed567c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-testy-kontrakt-a2-fc | b5b4818233 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-tile-yield-a-fc | e5d71aa23e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-tile-yield-a2-fc | bad4460958 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-tile-yield-b-fc | abed3baf51 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-tura-ai-a-fc | 5f14be4aa1 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-tura-ai-b-fc | 8d584d1d6f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-tura-ai-c-fc | 5eca26c342 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-tura-ai-d-a-fc | 0fe580ed89 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-tura-ai-d-b3-fc | 92753fca3a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-tura-ai-db-fc | 6cda367593 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-tura-ai-db2-fc | 498d6473a2 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-ustaw-jakosc-a-fc | 84000c7d9a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-ustaw-szybkosc-a-fc | df8ebde25e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-ustaw-trudnosc-a-fc | 7c59fd840a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-ustawienia-rz-fc | d98408f904 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-w6s-city-peace-q1-wip | 31cee3102d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| ekonf-r2-fc | 4b4f9e0380 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| ekonf-r4-fc | 9b544302a2 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| fq-speed-q1-fc | 7453aecee5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| frame-quant-q1-fc | 80b97acc48 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| g5-r2-fc | 02b07a83e6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| hitat-fq-q1-fc | f9ab226906 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| k5doc-t8-q1-fc | 198d0c0661 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| k5loop-adapter-q1-fc | 421bde1966 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| k5loop-adapter-q1-wip | b721ba7029 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| k5loop-march-incremental-q1-fc | 3e14f9efa4 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| k5loop-pin2-probe-q1-fc | 540be622e6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| k5loop-pin3-divergence-q1-fc | 241dcc6d40 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| k5loop-wiring-a-q1-fc | 43ecdb1621 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| k5loop-wiring-a-q1-r2-fc | 2e5bf370a4 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| k5loop-wiring-b-q1-fc | 7cb14bf7cd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| kapitulacja-q1-fc | dcd151dcf1 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| landat-tower-boulder-q1-fc | ee1ceda3eb | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| march-reszta-q1-fc | d831a69a82 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| p4-1-g5-norm-opus-r3-fc | 31b5466192 | NOT_IN_TARGET | HAS_MB | 3 | 3 | NO |
+| p4-1c-fog-view-r3-fc | af03b7e983 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| p4-1f2-territory-ranges-r1-fc | 1db08c1708 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| p4-1i5a-move-shot-fc | 24c8f3b755 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| p4-1i5b-siege-fc | a22257a91d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| p4-1i6-dlugi-q1-fc | e9c14ff32d | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| p4-1i6-siege-battle-client-q1-fc | 899d58ea44 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| p4-1q6-2-build-highlight-r1-fc | f263ad77ab | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| p4-364-awaiting-seat-r1-fc | 027219cb43 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| p4-371-t1-frame-adapter-fc | 38a1fcd65b | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| p4-371-t2-client-fc | 47f8b2021c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| p4-371-t5a-reselect-fc | 053365857e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| p4-371-t5b-fc | 789d49bd80 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| p6-k5doc-t1-r1-fc | 020b3b7c9b | NOT_IN_TARGET | HAS_MB | 2 | 2 | NO |
+| p6-k5doc-t4e-r1-fc | 9ff80034d8 | NOT_IN_TARGET | HAS_MB | 3453 | 3453 | NO |
+| p6-k5doc-t4e-r2-fc | 9381d86356 | NOT_IN_TARGET | HAS_MB | 2 | 2 | NO |
+| p6-k5doc-t4e-r3-fc | 6e9cac95b6 | NOT_IN_TARGET | HAS_MB | 3453 | 3453 | NO |
+| p6-k5doc-t7a-r1-fc | 750c100063 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| p6-k5doc-t7a-r3-fc | 40d04da4e3 | NOT_IN_TARGET | HAS_MB | 1 | 1 | NO |
+| p6-k5doc-t7b-r3-wip | 61ffc110f9 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| rautoimp-r1-fc | 7d7bc05cdf | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| rautoimp-r3-fc | 07fa33dadb | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| rautoimp-r5-fc | f3e538cc23 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| rdyplo-r2-fc | 5aef0ebdf1 | NOT_IN_TARGET | HAS_MB | 2 | 0 | YES_PATCHID |
+| rdyplo-r4-fc | 1a6a157bfb | NOT_IN_TARGET | HAS_MB | 5 | 0 | YES_PATCHID |
+| rdyplo2-r4-fc | 11ba87fe09 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| rekon-r2-fc | 64324a3b5e | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| roblez-r2-fc | 7b75e90357 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| rust-port-p6-tickdiplo-border-epoch-q1-wip | 08e6eb7cf2 | NOT_IN_TARGET | HAS_MB | 2 | 2 | NO |
+| save-load-bridge-q1-fc | b8d40d7163 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| siege-atk-a-q1-fc | 83e71f3bfd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| siege-atk-b-q1-fc | ff93964e96 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| siege-def-q1-fc | 89b351a874 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| t5c-pin-parity-fc | a828ac6bed | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| t7a-r2-fc | c39d97add6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| tags-rest-q1-fc | 48035d3a7c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| w7-quote-rounding-r1-fc | b6f6a999bd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| w7-weariness-repin-r1-fc | 98136c80b6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| web-grafika-kamien-g1-fc | ce0554a563 | NOT_IN_TARGET | HAS_MB | 5345 | 5345 | NO |
+| web-grafika-kamien-g2-fc | b592ffa023 | NOT_IN_TARGET | HAS_MB | 5345 | 5345 | NO |
+| web-grafika-kamien-g3-fc | 8b24eacc04 | NOT_IN_TARGET | HAS_MB | 5345 | 5345 | NO |
+| zdobycie-miasta-a-q1-fc | a5fdb91b87 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| zdobycie-miasta-b-q1-fc | a835a2a6e1 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
