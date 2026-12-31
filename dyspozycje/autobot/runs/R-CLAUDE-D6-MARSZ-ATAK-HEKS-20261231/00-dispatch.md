@@ -25,3 +25,8 @@ rust-port/engine/src/domain/{playable_movement.rs,field_battle.rs,playable.rs}, 
 rust-port/engine/Cargo.toml (tylko wpisy [[test]] z generate.py), src-tauri/src/gpu3d/field_battle.rs (tylko test),
 src-tauri/frontend-v2/src/controller/fixtures/field-battle.json, ten katalog runu.
 Zakaz: gra/, DTO/render, mapgen, renderer.
+
+## Dopisek D6 po rundzie 2 (decyzja działu jako autora dispatchu)
+K2: przy ścieżce K4 (web = port, brak poprawki) wymóg „każdy nowy test czerwienieje przed poprawką” nie ma zastosowania;
+testy charakteryzacyjne wystarczają (opcja A). K3: pozycje w silniku; okno 3D (renderer D2) poza zakresem.
+Pliki z merge wip (poza allowlistą) to baza, nie zmiana tematu.
