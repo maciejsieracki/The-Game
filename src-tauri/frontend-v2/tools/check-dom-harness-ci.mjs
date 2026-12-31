@@ -21,6 +21,10 @@ import { join, resolve } from 'node:path';
 
 const NPM_RUN_RE = /npm run ([\w:.-]+)/g;
 const DIRECT_RE = /dom-harness\/([\w.-]+\.mjs)/g;
+// Shell loop in a workflow: `for h in a b c; do ... "tools/dom-harness/$h.mjs" ...; done`. Every listed word is a CI root
+// when the loop body runs the harness through the loop variable (R-CLAUDE-D5-STRAZNIK-HARNESS-PETLA).
+const FOR_LOOP_RE = /\bfor\s+(\w+)\s+in\s+([^;\n]+);\s*do\b([\s\S]*?)\bdone\b/g;
+const WORD_RE = /^[\w.-]+$/;
 const IMPORT_RE = /(?:\bfrom\s+|\bimport\s*\(\s*)['"](?:\.\.?\/)?([\w.-]+\.mjs)['"]/g;
 const QUOTED_RE = /['"](?:[\w.-]+\/)*([\w.-]+\.mjs)['"]/g;
 const RUN_FILE_RE = /^run-.+\.mjs$/;
@@ -86,10 +90,20 @@ export function checkDomHarnessCi({ harnessFiles, readHarness, scripts, workflow
 
   // CI roots: npm scripts invoked by a workflow, and direct dom-harness references in a workflow.
   for (const wf of workflowTexts) {
-    for (const m of wf.matchAll(NPM_RUN_RE)) {
+    // YAML comment lines are not commands: a loop quoted in a comment is not coverage.
+    const code = wf.split('\n').filter((line) => !/^\s*#/.test(line)).join('\n');
+    for (const m of code.matchAll(NPM_RUN_RE)) {
       if (Object.prototype.hasOwnProperty.call(scripts, m[1])) reachFromCommand(scripts[m[1]]);
     }
-    for (const m of wf.matchAll(DIRECT_RE)) reach(m[1]);
+    for (const m of code.matchAll(DIRECT_RE)) reach(m[1]);
+    for (const m of code.matchAll(FOR_LOOP_RE)) {
+      const [, variable, words, body] = m;
+      const runsByVariable = new RegExp(`dom-harness/\\$\\{?${variable}\\}?\\.mjs`);
+      if (!runsByVariable.test(body)) continue;
+      for (const word of words.trim().split(/\s+/)) {
+        if (WORD_RE.test(word)) reach(`${word}.mjs`);
+      }
+    }
   }
   // Transitive closure over execution edges (import or spawned file name) from reached harness files.
   while (queue.length > 0) {

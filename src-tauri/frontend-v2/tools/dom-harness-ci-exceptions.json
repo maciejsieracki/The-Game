@@ -33,14 +33,10 @@
   "run-newgame.mjs": "Historical new-game harness against pin edb8fb56 (npm run harness:newgame:edb8fb56); CI runs run-newgame-current.mjs instead.",
   "run-repin-ui2a.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
   "run-repin-ui2b.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-repin-ui2c.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
   "run-repin-ui2d.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
   "run-repin-ui2e-cycles.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
   "run-repin-ui2e.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
   "run-repin-ui2g.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
   "run-repin-ui3a.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-repin-ui3b.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-repin-ui3c.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-repin-ui3d.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
   "run-repin-ui3e.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic."
 }
