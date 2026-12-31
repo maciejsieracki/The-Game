@@ -611,8 +611,8 @@ export function getGameEnd(): Extract<EngineCommand, { kind: 'get_game_end' }> {
 export type GameEndKindBridge = 'dominacja' | 'nauka' | 'przegrana';
 
 /**
- * `GameEndDto` z mostu (R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231; `view-model/src/game_end.rs`). Pole bez danych jest
- * omitted, and its name is in `gaps` (in the order of `KNOWN_GAME_END_GAPS`). `udzialMocy` only for `dominacja`.
+ * `GameEndDto` from the bridge (R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231; `view-model/src/game_end.rs`). A field without
+ * data is omitted, and its name is in `gaps` (in the order of `KNOWN_GAME_END_GAPS`). `udzialMocy` only for `dominacja`.
  */
 export interface GameEndBridgeDto {
   rodzaj: GameEndKindBridge;

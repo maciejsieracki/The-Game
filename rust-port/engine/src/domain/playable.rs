@@ -3749,7 +3749,9 @@ impl PlayableGame {
         let stats = result.map(|_| GameEndStats {
             tura: state.turn,
             udzial_mocy: power_share(potega, &potegi),
-            epoka: era,
+            // The human era is derived from the start era, not read from state (KNOWN_GAPS[0] in turn_war_epoch.rs),
+            // so no era is stored here and the DTO names `epoka` as a gap. `era` still feeds the victory check above.
+            epoka: None,
             cywilizacja: state
                 .players
                 .iter()
@@ -5144,7 +5146,14 @@ mod unit_replace_error_tests {
         assert_eq!(dto.rodzaj, civ_view_model::GameEndKind::Przegrana);
         assert_eq!(dto.tura, Some(2), "decision turn, not the next one");
         assert_eq!(dto.udzial_mocy, None, "udzial tylko dla dominacji");
-        assert_eq!(dto.epoka.as_deref(), Some("Kamień")); // i18n-allow: game era label from the web table
+        assert_eq!(
+            dto.epoka, None,
+            "era is not tracked: a named gap, not the start era"
+        );
+        assert!(
+            dto.gaps.contains(&"epoka".to_owned()),
+            "epoka named in gaps"
+        );
         assert_eq!(civ_view_model::validate_game_end(&dto), Ok(()));
         let stats = game
             .state
@@ -5152,6 +5161,7 @@ mod unit_replace_error_tests {
             .clone()
             .expect("stats przy koncu");
         assert_eq!(stats.tura, 2);
+        assert_eq!(stats.epoka, None);
     }
 
     /// D3-75: mapping of dominacja and of the named gaps (pin victoryScreen.ts:208-283): the share only for dominacja,
@@ -5168,7 +5178,7 @@ mod unit_replace_error_tests {
         game.state.koniec_gry_stats = Some(GameEndStats {
             tura: 40,
             udzial_mocy: 0.61,
-            epoka: 3,
+            epoka: Some(3),
             cywilizacja: "Rzym".to_owned(),
         });
         let dto = game_end_dto(&game.state).expect("dominacja");
@@ -5181,7 +5191,7 @@ mod unit_replace_error_tests {
         game.state.koniec_gry_stats = Some(GameEndStats {
             tura: 40,
             udzial_mocy: 0.61,
-            epoka: 9,
+            epoka: Some(9),
             cywilizacja: "  ".to_owned(),
         });
         let dto = game_end_dto(&game.state).expect("dominacja z lukami");

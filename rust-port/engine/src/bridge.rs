@@ -211,9 +211,10 @@ pub enum EngineCommand {
     /// oraz pole `diploList`; bez `StateChanged`. Fotel: `fog_session().active_seat` (jak `GetCityPanel`). Luki w `gaps`.
     /// Addytywne: `CONTRACT_VERSION` zostaje 1.
     GetDiploList,
-    /// R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231: end of game (web `showVictoryScreen`, `buildVictoryScreenData`), z `buildVictoryScreenData`,
+    /// R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231: end of game (web `showVictoryScreen` / `buildVictoryScreenData`,
     /// `gra/src/main.ts:43488-43494` @ pin `07d2fbd72`). Answer: `State` (state unchanged) + `gameEnd`, once the game has
-    /// without `gameEnd` the game still runs. No `StateChanged`, no session generation needed. Gaps are listed in `gaps`. Bez `StateChanged`, bez wymogu generacji sesji. Luki w `gaps`.
+    /// ended; without `gameEnd` the game still runs. Read-only: no `StateChanged`, no session generation needed.
+    /// Gaps are listed in `gaps`.
     /// Addytywne: `CONTRACT_VERSION` zostaje 1.
     GetGameEnd,
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
@@ -4154,7 +4155,7 @@ mod city_panel_bridge_tests {
         state.koniec_gry_stats = Some(GameEndStats {
             tura: 7,
             udzial_mocy: 0.0,
-            epoka: 1,
+            epoka: Some(1),
             cywilizacja: "Rzym".to_owned(),
         });
         let mut bridge =

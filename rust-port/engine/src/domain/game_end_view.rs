@@ -8,6 +8,8 @@
 //! Gaps: the web also shows the screen after losing the last city in a battle (`gra/src/main.ts:34027`, a separate
 //! defeat check outside the end-of-turn block). The port has no such call, so that defeat does not appear here until the rule is
 //! wired (gameplay, D6). The `nauka` branch is unreachable because the pin never sets `rakietaWystrzelona`.
+//! The era (`epoka`) is a gap too: `PlayableState` tracks no research, so the human era is only derived from the start
+//! era (`DerivedFromStartEra`, `turn_war_epoch.rs`, KNOWN_GAPS[0]). The stats therefore carry no era, and the DTO names it.
 
 use super::playable::PlayableState;
 use super::victory::VictoryKind;
@@ -23,14 +25,17 @@ pub struct GameEndStats {
     pub tura: u32,
     /// Share of the player's Power, 0..1 (web `powerShare`); always computed, shown in the DTO for dominacja only.
     pub udzial_mocy: f64,
-    /// Era of the player (1 = Stone, web `player.era`): the same value the outcome was decided on.
-    pub epoka: i64,
+    /// Era of the player (1 = Stone, web `player.era`). `None` while `PlayableState` does not track the era: the
+    /// human era is derived from the start era, so it is not stored as if it were the player's state, and the DTO
+    /// names `epoka` as a gap.
+    pub epoka: Option<i64>,
     /// Civilization type of the player (human seat; web `player.civType`).
     pub cywilizacja: String,
 }
 
-// `udzial_mocy` comes from `power_share` over finite powers (zero when the sum is <= 0), so it is finite and
-// `PartialEq` is a true equality. This allows the `Eq` that `PlayableState` requires.
+// `Eq` assumes the Power inputs are not NaN: `power_share` propagates NaN (victory.rs test
+// `power_share_propaguje_nan_jak_math_max`), so a NaN `udzial_mocy` would not equal itself. The Power inputs come
+// from `objective_power_for_owner`; the caller of `impl Eq` relies on that producer staying finite.
 impl Eq for GameEndStats {}
 
 /// Era labels of the web (`victoryScreen.ts:208`, `main.ts:43489`); index 0 is empty, as in the web.
@@ -65,7 +70,7 @@ pub fn game_end_dto(state: &PlayableState) -> Option<GameEndDto> {
 
     let tura = stats.map(|s| s.tura);
     let udzial_mocy = stats.filter(|_| is_dominacja).map(|s| s.udzial_mocy);
-    let epoka = stats.and_then(|s| era_label(s.epoka));
+    let epoka = stats.and_then(|s| s.epoka).and_then(era_label);
     let cywilizacja = stats
         .map(|s| s.cywilizacja.trim().to_owned())
         .filter(|name| !name.is_empty());
