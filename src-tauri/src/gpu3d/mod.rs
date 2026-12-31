@@ -359,6 +359,23 @@ fn thread_failed<R: Runtime>(app: &AppHandle<R>, reason: String) {
     }
 }
 
+/// Tells the 3D window page that its first frame is on screen, so the
+/// loading panel of the page goes (`window.civMap3dFirstFrame`, `public/map3d`).
+fn hide_loading_panel<R: Runtime>(app: &AppHandle<R>, label: &'static str) {
+    let main = app.clone();
+    let posted = app.run_on_main_thread(move || {
+        if let Some(window) = main.get_webview_window(label) {
+            let script = "window.civMap3dFirstFrame && window.civMap3dFirstFrame();";
+            if let Err(e) = window.eval(script) {
+                log::warn!("gpu3d: loading panel of {label}: {e}");
+            }
+        }
+    });
+    if let Err(e) = posted {
+        log::warn!("gpu3d: main thread: {e}");
+    }
+}
+
 /// Creates the surface of `window` (main thread) and starts the render
 /// thread; a surface failure hands `start` back for a later attempt
 /// (`None` = nothing left to retry with).
@@ -385,6 +402,10 @@ fn create_and_spawn<R: Runtime>(
     } else {
         UI_WINDOW_LABEL
     };
+    let first_frame: Option<Box<dyn FnOnce() + Send>> = (label == WINDOW_LABEL).then(|| {
+        let first_app = app.clone();
+        Box::new(move || hide_loading_panel(&first_app, WINDOW_LABEL)) as Box<dyn FnOnce() + Send>
+    });
     let battle_app = app.clone();
     let battle_to_main = Box::new(move |open: bool| {
         if let Err(e) = battle_app.emit_to(UI_WINDOW_LABEL, window_keys::BATTLE_EVENT, open) {
@@ -424,6 +445,7 @@ fn create_and_spawn<R: Runtime>(
         renew: Box::new(move || renew_surface(&renew_app, label)),
         on_failed: Box::new(move |reason| thread_failed(&failed_app, reason)),
         on_done,
+        on_first_frame: first_frame,
     })
     .map_err(|e| (None, format!("render thread: {e}")))
 }

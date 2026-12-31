@@ -129,6 +129,17 @@ pub struct ThreadArgs {
     pub on_failed: Box<dyn FnOnce(String) + Send>,
     /// Called once when the autopilot finished (the app exits from here).
     pub on_done: Option<Box<dyn FnOnce() + Send>>,
+    /// Called once, at the first presented frame of a session (not the solid
+    /// frame shown before one): the 3D window hides its loading panel then.
+    /// `None` = nothing to tell.
+    pub on_first_frame: Option<Box<dyn FnOnce() + Send>>,
+}
+
+/// Calls the first-frame hook once and drops it; later calls do nothing.
+pub(crate) fn notify_first_frame(hook: &mut Option<Box<dyn FnOnce() + Send>>) {
+    if let Some(hook) = hook.take() {
+        hook();
+    }
 }
 
 /// Starts the render thread.
@@ -1508,6 +1519,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         renew,
         on_failed: _,
         on_done,
+        on_first_frame: mut first_frame,
     } = args;
     let mut state = LoopState::new(size.0, size.1);
     let mut world = World {
@@ -1694,6 +1706,8 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
                     with_stats(&stats, |s| s.frames_presented += 1);
                     if world.scene.is_some() {
                         autopilot_frames += 1;
+                        // The solid frame before a session does not count: the panel stays until the map.
+                        notify_first_frame(&mut first_frame);
                     }
                 }
                 PresentOutcome::Skipped(_) | PresentOutcome::Lost => {
@@ -1822,6 +1836,31 @@ mod tests {
         let expected = CLEAR_COLOR.map(|c| (c * 255.0).round() as u8);
         assert_eq!(img.pixel(2, 1), Some(expected));
         assert_eq!(expected[3], 255);
+    }
+
+    #[test]
+    fn first_frame_hook_runs_once_at_the_first_presented_frame() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::Arc;
+        let calls = Arc::new(AtomicUsize::new(0));
+        let counter = Arc::clone(&calls);
+        let mut hook: Option<Box<dyn FnOnce() + Send>> = Some(Box::new(move || {
+            counter.fetch_add(1, Ordering::SeqCst);
+        }));
+        notify_first_frame(&mut hook);
+        assert_eq!(
+            calls.load(Ordering::SeqCst),
+            1,
+            "the first frame hides the panel"
+        );
+        notify_first_frame(&mut hook);
+        assert_eq!(
+            calls.load(Ordering::SeqCst),
+            1,
+            "later frames do not call it again"
+        );
+        let mut none: Option<Box<dyn FnOnce() + Send>> = None;
+        notify_first_frame(&mut none);
     }
 
     #[test]

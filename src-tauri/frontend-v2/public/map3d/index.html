@@ -8,9 +8,52 @@
      whole client area so every pointer/wheel event reaches the listeners. */
   html, body { margin: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; }
   body { cursor: default; user-select: none; touch-action: none; }
+  /* Loading panel until the first frame of the window (web ui/mapLoadingOverlay.ts, create mode;
+     the web colours come from its brand tokens, which this page does not load: close values). */
+  .civ-map-load-overlay { position: fixed; inset: 0; z-index: 3000000; background: rgba(8, 12, 18, .92);
+    display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif;
+    color: #e6e9ef; pointer-events: auto; }
+  .civ-map-load-overlay.civ-map-load-done { display: none; }
+  .civ-map-load-panel { min-width: min(420px, 92vw); padding: 1.75rem 2rem; background: #161c27;
+    border: 1px solid #3a4456; border-radius: 8px; box-shadow: 0 12px 48px rgba(0, 0, 0, .45); text-align: center; }
+  .civ-map-load-title { font-size: 1.35rem; color: #e8d88a; margin: 0 0 .75rem; font-weight: 600; }
+  .civ-map-load-phase { font-size: .95rem; margin: 0 0 .35rem; min-height: 1.4em; }
+  .civ-map-load-elapsed { font-size: .8rem; color: #9aa4b5; margin: 0 0 .75rem; font-variant-numeric: tabular-nums; }
+  .civ-map-load-bar-wrap { height: 8px; background: rgba(255, 255, 255, .08); border-radius: 4px; overflow: hidden; margin-bottom: 1rem; }
+  .civ-map-load-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #a88b3c, #e8d88a); border-radius: 4px; }
+  .civ-map-load-spinner { width: 28px; height: 28px; margin: 0 auto; border: 3px solid rgba(232, 216, 138, .25);
+    border-top-color: #e8d88a; border-radius: 50%; animation: civ-map-load-spin .85s linear infinite; }
+  @keyframes civ-map-load-spin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body tabindex="0">
+<div class="civ-map-load-overlay" id="civ-map-load" aria-live="polite">
+  <div class="civ-map-load-panel">
+    <h2 class="civ-map-load-title">Tworzenie świata</h2> <!-- i18n-allow: web copy mlo-create-title (locales/pl/ui-panels.ftl), page is static and has no i18n -->
+    <p class="civ-map-load-phase" id="civ-map-load-phase">Przygotowanie…</p>
+    <p class="civ-map-load-elapsed" id="civ-map-load-elapsed">Upłynęło: 0:00</p> <!-- i18n-allow: web copy mlo-elapsed-zero (locales/pl/ui-panels.ftl) -->
+    <div class="civ-map-load-bar-wrap"><div class="civ-map-load-bar" id="civ-map-load-bar"></div></div>
+    <div class="civ-map-load-spinner"></div>
+  </div>
+</div>
+<script>
+  // Hidden by the app after the first presented frame: `window.civMap3dFirstFrame()` (gpu3d/mod.rs).
+  (function () {
+    var overlay = document.getElementById('civ-map-load');
+    var elapsedEl = document.getElementById('civ-map-load-elapsed');
+    var startedAt = Date.now();
+    function tick() {
+      var sec = Math.floor((Date.now() - startedAt) / 1000);
+      var s = sec % 60;
+      elapsedEl.textContent = 'Upłynęło: ' + Math.floor(sec / 60) + ':' + (s < 10 ? '0' : '') + s; // i18n-allow: web copy mlo-elapsed (locales/pl/ui-panels.ftl)
+    }
+    var timer = window.setInterval(tick, 1000);
+    window.civMap3dFirstFrame = function () {
+      window.clearInterval(timer);
+      overlay.classList.add('civ-map-load-done');
+    };
+  })();
+</script>
 <script src="./input.js"></script>
 </body>
 </html>
