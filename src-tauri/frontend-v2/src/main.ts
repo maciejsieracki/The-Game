@@ -29,6 +29,7 @@ import { renderSaveLoadPanel } from './ui/saveLoadPanel.ts';
 import { civColorsFromCatalog, renderRivalsPanel } from './ui/rivalsPanel.ts';
 import type { RivalsState } from './ui/rivalsPanel.ts';
 import { createMapViewClient, EVENT_MAP_VIEW_CHANGED } from './controller/mapView.ts';
+import type { MapView } from './controller/mapView.ts';
 import { createMapViewToggle } from './ui/mapViewToggle.ts';
 import { createCameraFocus } from './controller/cameraFocus.ts';
 import { createCityAttack } from './controller/cityAttack.ts';
@@ -191,10 +192,12 @@ async function boot(): Promise<void> {
   // Map view switch 2D SVG <-> 3D window (R-CLAUDE-R3D-FRONT-PRZELACZNIK-A-20261221).
   // The 2D map below stays rendered in both views; 3D lives in the separate `map3d` window.
   const mapViewClient = createMapViewClient(tauriTransport);
+  // Set when the hex panel exists: it belongs to the 3D map and no click could close it over the 2D one.
+  let onMapView: (view: MapView) => void = () => {};
   const mapViewToggle = createMapViewToggle(document, mapViewClient, await mapViewClient.load(), {
     switchTo: (target) => t(target === '3d' ? 'map-view-switch-to-3d' : 'map-view-switch-to-2d'),
     unavailable: () => t('map-view-3d-unavailable'),
-  });
+  }, (status) => onMapView(status.view));
   shell.insertBefore(mapViewToggle.element, newGame);
   // The 3D window was closed or its surface gave up: ask Rust again, because 3D may now be unavailable.
   // Asked once more when the listener is ready, so a change between `load()` and `listen()` is not lost.
@@ -315,16 +318,13 @@ async function boot(): Promise<void> {
     sessionGeneration: () => activeGeneration,
     canShow: () => is3dGame() && !saveLoad.busy && !siegeEnd.active && !cityPanelHost.active && !cityPick.active,
   });
+  onMapView = hexContext.mapViewChanged;
   const diploList = createDiploListPanel({
     send: (command) => controller.send(command),
     sessionGeneration: () => activeGeneration,
     rendered: () => shownFrame,
     camera: cameraFocus,
-    changed: () => {
-      // A side list and the hex panel are never up together (web `dismissToolbarSidePanels`, `main.ts:8502`).
-      if (diploList.isOpen()) hexContext.close();
-      focusPanels.redrawToolbar();
-    },
+    changed: () => focusPanels.redrawToolbar(),
   });
   // The list of the player's cities (web `createCityListHud`, `main.ts:26530`); its medallion is in `cameraFocusPanels.ts`.
   const cityList = createCityListPanel({
@@ -335,10 +335,7 @@ async function boot(): Promise<void> {
       focusPanels.hideLists();
       cityPanelHost.open(cityId);
     },
-    changed: () => {
-      if (cityList.isOpen()) hexContext.close();
-      focusPanels.redrawToolbar();
-    },
+    changed: () => focusPanels.redrawToolbar(),
   });
   const focusPanels = createCameraFocusPanels({
     camera: cameraFocus,
@@ -352,6 +349,7 @@ async function boot(): Promise<void> {
     isCityPanelOpen: () => cityPanelHost.active,
     diploList,
     cityList,
+    closeHexPanel: hexContext.close,
   });
   // The frame on the minimap follows the camera of the 3D window.
   listenMinimapView(tauriTransport, (view) => focusPanels.cameraView(view));

@@ -4,8 +4,12 @@
  *
  * The data names are Polish, as in the web (`ui/hexContextTooltip.ts` @ `07d2fbd72`); they stay the internal
  * values (icons, deduplication) and are translated only for display. A label with no Fluent key stays as it is.
+ * Labels which no Polish message spells the same way are data strings: Polish shows them unchanged, other
+ * languages read `data-*` keys of `locales/<lang>/data.ftl`, like `ui/dataText.ts`.
  */
 import { t, tryT } from '../i18n';
+import { dataSlug } from './dataText.ts';
+import { localizeOwnerLabel } from './rivalsPanel.ts';
 import type { HexImprovementLineDto, HexTooltipViewDto, TileYieldDto } from '../viewmodel/types';
 
 /** Resource labels of the data which have a Fluent key with the same Polish text. */
@@ -26,11 +30,24 @@ const LABEL_KEYS: Readonly<Record<string, string>> = {
   'Żelazo': 'stock-resource-zelazo', // i18n-allow: data name sent by the engine
   'Cegła': 'stock-resource-cegla', // i18n-allow: data name sent by the engine
   'Ceramika': 'stock-resource-ceramika',
+  'Owce': 'tile-improvement-owce',
+  'Lama': 'tile-improvement-lama',
 };
 
 export function dataLabelText(label: string): string {
   const key = LABEL_KEYS[label];
-  return key ? t(key) : label;
+  return key ? t(key) : tryT(`data-resource-${dataSlug(label)}`) ?? label;
+}
+
+/** The city and owner labels of the engine with the civilization name and the city-state suffix translated. */
+export function localizeCityLabels(
+  data: Pick<HexContextDto, 'cityName' | 'cityDisplayLabel' | 'cityOwnerLabel'>,
+): Pick<HexContextDto, 'cityDisplayLabel' | 'cityOwnerLabel'> {
+  const names = data.cityName === null ? [] : [data.cityName];
+  // The suffix is translated only where the engine puts it, as the last part of a label.
+  const localize = (label: string | null): string | null =>
+    label === null ? null : localizeOwnerLabel(label, true, names, tryT);
+  return { cityDisplayLabel: localize(data.cityDisplayLabel), cityOwnerLabel: localize(data.cityOwnerLabel) };
 }
 
 /** One yield row as Rust sends it: the source and, for an improvement, its key. */

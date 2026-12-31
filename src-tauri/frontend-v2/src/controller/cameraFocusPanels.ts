@@ -247,6 +247,12 @@ export interface CameraFocusPanelsDeps {
   isCityPanelOpen(): boolean;
   diploList: Pick<DiploListPanel, 'isOpen' | 'wars' | 'read' | 'open' | 'close'>;
   cityList: Pick<CityListPanel, 'isOpen' | 'read' | 'open' | 'close'>;
+  /**
+   * Web `hideHexContextPanel` (`:13700`) for the actions of these panels which close the hex panel: a list opened from
+   * a medallion (`closeAllMapToolbarModes`, `:8502`), a selected unit (`selectPlayerUnit`, `:7250`) and the borders
+   * button of the minimap (`toggleTerritoryBorderOnMap`, `:15621`).
+   */
+  closeHexPanel(): void;
 }
 
 export interface CameraFocusPanels {
@@ -404,6 +410,7 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
         current.armies.hide();
         return;
       }
+      deps.closeHexPanel(); // `closeAllMapToolbarModes`, `:8502`
       deps.diploList.close(); // `closeAllMapToolbarModes`, `:8486`
       deps.cityList.close(); // `closeAllMapToolbarModes`, `:8488`
       // Units may have moved in the 3D window since the view was built.
@@ -429,6 +436,7 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
         deps.diploList.close();
         return;
       }
+      deps.closeHexPanel(); // `closeAllMapToolbarModes`, `:8502`
       current.armies.hide(); // `closeAllMapToolbarModes`, `:8486`
       deps.cityList.close(); // `closeAllMapToolbarModes`, `:8488`
       deps.closeCityPanel();
@@ -456,6 +464,7 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
         deps.cityList.close();
         return;
       }
+      deps.closeHexPanel(); // `closeAllMapToolbarModes`, `:8502`
       current.armies.hide(); // `closeAllMapToolbarModes`, `:8486`
       deps.diploList.close(); // `closeAllMapToolbarModes`, `:8486`
       const ready = await deps.cityList.read().catch((error: unknown) => {
@@ -478,7 +487,10 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
     selectUnit: async (unitId) => {
       deps.closeCityPanel();
       deps.diploList.close(); // `ensureDiplomacyUiClosed`, `:7241`
-      await enqueue((current) => stateAfter(current, { kind: 'select_unit', unit_id: Number(unitId) }));
+      await enqueue(async (current) => {
+        const state = await stateAfter(current, { kind: 'select_unit', unit_id: Number(unitId) });
+        if (state) deps.closeHexPanel(); // `selectPlayerUnit`, `:7250`
+      });
     },
     cycleUnit: (delta, unitQueue, march) => enqueue(async (current) => {
       const state = await stateAfter(current, { kind: 'get_state' });
@@ -487,7 +499,8 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
       if (march && (deps.isTurnEnding() || deps.isCityPickOpen() || !marchUsedUpMoves(state, march))) return null;
       const next = nextArmy(state, delta, unitQueue);
       const selected = await stateAfter(current, next ? { kind: 'select_unit', unit_id: next.id } : { kind: 'clear_selection' });
-      if (!selected || !next) return null;
+      if (!selected || !next) return null; // no next army: the web only clears the selection, the hex panel stays
+      deps.closeHexPanel(); // `selectPlayerUnit`, `:7250`
       closeSelectionLists(); // `selectPlayerUnit` with `keepListOpen = false`, `:7241`, `:7269`
       return { q: next.position.x, r: next.position.y };
     }),
@@ -526,7 +539,10 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
         // The class `on` changes when the minimap is drawn again. In the web that is so after the trade routes, not after
         // the borders (`:15411-15416`, `:15618-15624`; `minimapDirty`, `ui/hud.ts:1950-1968`).
         layers: {
-          onToggleTerritory: deps.mapUi.toggleBorders,
+          onToggleTerritory: () => {
+            deps.closeHexPanel(); // `toggleTerritoryBorderOnMap`, `:15621`
+            deps.mapUi.toggleBorders();
+          },
           isTerritoryActive: () => deps.mapUi.borders,
           onToggleTradeRoutes: () => {
             deps.mapUi.toggleTradeRoutes();
@@ -568,7 +584,7 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
         const now = await answerAfter(current, { kind: 'get_state' });
         if (!now || !allowed(now.state, now.sessionGeneration)) return;
         deps.closeCityPanel();
-        await stateAfter(current, { kind: 'select_unit', unit_id: unitId });
+        if (await stateAfter(current, { kind: 'select_unit', unit_id: unitId })) deps.closeHexPanel(); // `:7250`
         if (current === view) closeSelectionLists(); // `keepListOpen = false`, `:7241`, `:7269`
       });
     },
@@ -585,6 +601,7 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
         if (!unit) return;
         deps.closeCityPanel(); // `selectPlayerUnit`, `:7245`
         if (!await stateAfter(current, { kind: 'select_unit', unit_id: unit.id })) return;
+        deps.closeHexPanel(); // `selectPlayerUnit`, `:7250`
         closeSelectionLists();
         triggers.onUnitSpawned(String(unit.id)); // `:15000-15002`
       });

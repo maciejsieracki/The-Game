@@ -175,6 +175,41 @@ test('the card is drawn again in English', async () => {
   }
 });
 
+test('sheep, llama and the city-state suffix are English in English and engine text in Polish', async () => {
+  const { world, panel } = await setup();
+  world.show(1, 2);
+  world.calls[0].ok(answer(1, 2, {
+    cityName: 'Kartagina',
+    cityDisplayLabel: 'Kartagina · miasto-państwo',
+    cityOwnerLabel: 'Kartagina · miasto-państwo',
+    cityPopulation: 2,
+    view: { ...answer(1, 2).view, resourceLabels: ['Owce', 'Lama', 'Drewno'] },
+  }));
+  await flush();
+  const text = () => document.querySelector('[data-hex-context]').textContent;
+  for (const word of ['Owce', 'Lama', 'Kartagina · miasto-państwo']) assert.ok(text().includes(word), `pl: ${word}`);
+  I.setLanguage('en');
+  panel.redraw();
+  for (const word of ['Sheep', 'Llama', 'Wood', 'Kartagina · city-state']) assert.ok(text().includes(word), `en: ${word}`);
+  for (const word of ['Owce', 'Lama', 'Drewno', 'miasto-państwo']) assert.ok(!text().includes(word), `en: no ${word}`);
+  assert.ok(!text().includes('['), 'no missing key');
+});
+
+test('the panel closes with every map view but 3D', async () => {
+  const { world, panel } = await setup();
+  const open = async () => {
+    world.show(1, 2);
+    world.calls.at(-1).ok(answer(1, 2));
+    await flush();
+    assert.ok(document.querySelector('[data-hex-context]'));
+  };
+  await open();
+  panel.mapViewChanged('3d');
+  assert.ok(document.querySelector('[data-hex-context]'), '3D: stays');
+  panel.mapViewChanged('2d');
+  assert.equal(document.querySelector('[data-hex-context]'), null);
+});
+
 test('an error of the command closes the card', async (t) => {
   t.mock.method(console, 'error', () => {});
   const { world, panel } = await setup();

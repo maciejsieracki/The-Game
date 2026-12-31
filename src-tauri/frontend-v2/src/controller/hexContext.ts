@@ -13,9 +13,10 @@
 import { t } from '../i18n';
 import { buildHexContextTooltipHtml } from '../ui/hexContextTooltip';
 import { CIV_BRAND_SCOPE_VARS, ensureBrandRootTokens } from '../ui/brandTokenVars';
-import { dataLabelText, localizeHexView, type HexContextDto } from '../ui/hexContextText';
+import { dataLabelText, localizeCityLabels, localizeHexView, type HexContextDto } from '../ui/hexContextText';
 import { unitCardDockBottomCss, unitCardDockWidthCss, unitCardSafeTopCss } from '../ui/minimapLayout';
 import { SIDE_PANEL_LEFT } from '../ui/sidePanelLayout';
+import type { MapView } from './mapView';
 import type { Transport } from './transport';
 
 /** `HEX_CONTEXT_EVENT` in `hex_context.rs`. */
@@ -40,6 +41,8 @@ export interface HexContextPanel {
   readonly active: boolean;
   /** Web `hideHexContextPanel`. */
   close(): void;
+  /** The map view was set: the card belongs to the 3D map, so it closes with any other view. */
+  mapViewChanged(view: MapView): void;
   /** Call after every new state of the shown game. */
   refresh(): void;
   /** Texts again after a language change. */
@@ -135,8 +138,7 @@ export function createHexContextPanel(deps: HexContextDeps): HexContextPanel {
       r: data.r,
       view: localizeHexView(data.view),
       cityName: data.cityName,
-      cityDisplayLabel: data.cityDisplayLabel,
-      cityOwnerLabel: data.cityOwnerLabel,
+      ...localizeCityLabels(data),
       cityPopulation: data.cityPopulation,
       hexWorkedForMagazyn: data.hexWorkedForMagazyn,
       daninaLabel: 'Podatek',
@@ -181,6 +183,7 @@ export function createHexContextPanel(deps: HexContextDeps): HexContextPanel {
   return {
     get active() { return hex !== null; },
     close,
+    mapViewChanged: (view) => { if (view !== '3d') close(); },
     refresh: () => {
       if (!hex) return;
       if (hex.generation !== deps.sessionGeneration()) close();
