@@ -3684,7 +3684,7 @@ mod tests {
                     assert_eq!((last.width, last.height), target, "{what}");
                     let first = &last.data[..4];
                     assert!(
-                        last.data.chunks_exact(4).any(|p| p != first),
+                        last.data.as_chunks::<4>().0.iter().any(|p| p != first),
                         "{what}: blank frame"
                     );
                     if target == window {

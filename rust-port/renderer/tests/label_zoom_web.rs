@@ -335,7 +335,7 @@ fn plate_box(cam: &PickCamera, buffer: (f64, f64), (q, r): (i32, i32)) -> [f64; 
         worlds.push(world);
         if let civ_renderer::units::overlay::NodeKind::Mesh { geometry, .. } = &n.kind {
             assert!(n.visible, "full bars");
-            for v in geometry.mesh().positions.chunks_exact(3) {
+            for v in geometry.mesh().positions.as_chunks::<3>().0 {
                 let p = Vec3::new(f64::from(v[0]), f64::from(v[1]), f64::from(v[2]))
                     .apply_matrix4(&world)
                     .apply_matrix4(&view_m);
@@ -491,7 +491,7 @@ fn unit_label_sprites_are_drawn_with_the_web_values() {
             assert_eq!((t.srgb, t.mipmaps, t.flip_y), (false, true, true));
             assert_eq!(t.width, if order == 10 { 64 } else { 128 });
             assert!(
-                t.rgba.chunks_exact(4).any(|p| p[3] > 0),
+                t.rgba.as_chunks::<4>().0.iter().any(|p| p[3] > 0),
                 "{} painted",
                 s.label
             );
