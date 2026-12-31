@@ -1,0 +1,124 @@
+name: Dependency audit (report only)
+
+# Reports known vulnerabilities of Rust (cargo audit, RustSec advisory-db) and
+# npm (npm audit) dependencies in a separate job. The job never fails because
+# of a finding: it only writes the results to GITHUB_STEP_SUMMARY, so it does
+# not turn PRs or wip branches red. It fails only when the audit tool itself
+# cannot produce a result (missing output, advisory-db fetch error, etc.), so a
+# broken scanner is visible and not silently green.
+#
+# Scope: every tracked Cargo.lock and package-lock.json outside gra/,
+# gra-robocza/ and gra-kanon/. Fixing findings is a separate work item; this
+# job does not change dependencies or lockfiles.
+"on":
+  pull_request:
+    paths:
+      - "**/Cargo.lock"
+      - "**/package-lock.json"
+      - ".github/workflows/dependency-audit.yml"
+      - "!gra/**"
+  push:
+    paths:
+      - "**/Cargo.lock"
+      - "**/package-lock.json"
+      - ".github/workflows/dependency-audit.yml"
+      - "!gra/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-audit-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: cargo audit and npm audit (report only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Pinned scanner version. Bump it deliberately, in its own change.
+      CARGO_AUDIT_VERSION: "0.23.0"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Rust 1.100.1
+        uses: dtolnay/rust-toolchain@1.100.1
+
+      - name: Install cargo-audit (pinned version, locked dependencies)
+        run: |
+          set -euo pipefail
+          cargo install cargo-audit --version "${CARGO_AUDIT_VERSION}" --locked
+          cargo audit --version
+
+      - name: Audit Cargo.lock files (report only)
+        run: |
+          set -uo pipefail
+          mkdir -p audit-out
+          tool_fail=0
+          {
+            echo "### cargo audit (RustSec advisory-db)"
+            echo ""
+            echo "| Lockfile | Vulnerabilities | Warnings | Status |"
+            echo "|---|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          mapfile -t locks < <(git ls-files '*Cargo.lock' | grep -vE '^(gra|gra-robocza|gra-kanon)/')
+          for lock in "${locks[@]}"; do
+            out="audit-out/cargo-$(echo "$lock" | tr '/' '_').json"
+            # cargo audit exits 1 when it finds vulnerabilities; that is a
+            # finding, not a tool failure. Only a missing JSON result is one.
+            rc=0
+            cargo audit --json --file "$lock" > "$out" 2> "$out.err" || rc=$?
+            if ! jq -e '.vulnerabilities.count | numbers' "$out" > /dev/null 2>&1; then
+              echo "| \`$lock\` | - | - | TOOL ERROR (exit $rc) |" >> "$GITHUB_STEP_SUMMARY"
+              echo "::error file=$lock::cargo audit produced no result (exit $rc)"
+              cat "$out.err" >&2
+              tool_fail=1
+              continue
+            fi
+            vuln=$(jq '.vulnerabilities.count' "$out")
+            warn=$(jq '[.warnings[]? | length] | add // 0' "$out")
+            echo "| \`$lock\` | $vuln | $warn | reported |" >> "$GITHUB_STEP_SUMMARY"
+          done
+          if [ "$tool_fail" -ne 0 ]; then
+            echo "::error::cargo audit failed for at least one lockfile"
+            exit 1
+          fi
+
+      - name: Audit package-lock.json files (report only)
+        run: |
+          set -uo pipefail
+          mkdir -p audit-out
+          tool_fail=0
+          {
+            echo ""
+            echo "### npm audit (package-lock.json)"
+            echo ""
+            echo "| Lockfile | Critical | High | Moderate | Low | Status |"
+            echo "|---|---|---|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          mapfile -t npm_locks < <(git ls-files '*package-lock.json' | grep -vE '^(gra|gra-robocza|gra-kanon)/')
+          for lock in "${npm_locks[@]}"; do
+            dir=$(dirname "$lock")
+            out="audit-out/npm-$(echo "$lock" | tr '/' '_').json"
+            # npm audit exits 1 when it finds vulnerabilities; same rule as cargo.
+            rc=0
+            (cd "$dir" && npm audit --package-lock-only --json) > "$out" 2> "$out.err" || rc=$?
+            if ! jq -e '.metadata.vulnerabilities.total | numbers' "$out" > /dev/null 2>&1; then
+              echo "| \`$lock\` | - | - | - | - | TOOL ERROR (exit $rc) |" >> "$GITHUB_STEP_SUMMARY"
+              echo "::error file=$lock::npm audit produced no result (exit $rc)"
+              cat "$out.err" >&2
+              tool_fail=1
+              continue
+            fi
+            counts=$(jq -r '.metadata.vulnerabilities | "\(.critical) | \(.high) | \(.moderate) | \(.low)"' "$out")
+            echo "| \`$lock\` | $counts | reported |" >> "$GITHUB_STEP_SUMMARY"
+          done
+          if [ "$tool_fail" -ne 0 ]; then
+            echo "::error::npm audit failed for at least one lockfile"
+            exit 1
+          fi

@@ -649,6 +649,24 @@
         }
       ]
     },
+    "dependency-audit.yml": {
+      "lokalne": [
+        "actionlint",
+        "cargo-locked"
+      ],
+      "rozbieznosci": [
+        {
+          "wzorzec": "cargo audit --json",
+          "powod": "Vulnerability report (RustSec advisory-db, needs database access) runs only in CI and never fails the job; no local gate, because the result depends on an external database, not on repo code."
+        }
+      ],
+      "wyjatki": {
+        "powod": "package-lock.json has no local gate (npm audit only reports in CI, never fails); a change to this file alone does not run local gates.",
+        "sciezki": [
+          "**/package-lock.json"
+        ]
+      }
+    },
     "frontend-v2.yml": {
       "lokalne": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-harnesy-k", "frontend-v2-harnesy-kb", "frontend-v2-testy-node", "frontend-ci-sciezki-testy", "testdata-gen-testy", "apt-install-test", "web-pins-testy"],
       "rozbieznosci": [
