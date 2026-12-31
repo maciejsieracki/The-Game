@@ -39,3 +39,8 @@ To kontrakt testu, nie decyzja produktowa: tabela odstępstw może obejmować sz
 - Źródłem jest istniejący rejestr tools/i18n-web-divergence.json (klucz, value, webValue, selectors). Harness buduje z niego oczekiwanie: renderuje webValue i value tym samym zestawem zmiennych (lub dopasowuje wzorzec, w którym tylko pola { $x } są wolne i muszą być równe po obu stronach). Żadnych ręcznych regexów łapiących dowolny tekst, żadnych wpisów spoza rejestru.
 - Różnica niewynikająca z rejestru nadal czerwieni. Jeśli to prawdziwa różnica portu od weba (przy pinie), popraw port 1:1.
 - K: k07b-units, k08d-handel-pin, k08d-wealth-pin, k08e-pin EXIT 0 i wpięte w CI; mutacja liczby, zmiennej i tekstu poza rejestrem czerwieni; tools/*.test.mjs 0 fail.
+
+## Dopisek r6 (rozstrzygnięcie D5, po DECISION_REQUIRED z r5)
+Wariant (a): różnice w karcie wealth, które wynikają z decyzji właściciela z poz. 44 (wariant B: zapis z kodu zastąpiony zwykłymi słowami, np. „+=”, „−=”, „×=”, „cap”, „rownowaga(W)”), dostają wpisy w tools/i18n-web-divergence.json z tą decyzją w polu reason. Tekstów portu nie zmieniać, bramki KBLOK nie przepinać.
+- Każda różnica klasyfikowana osobno (plik:linia port i pin). Różnicy, której poz. 44 ani inne zatwierdzone odstępstwo nie tłumaczy, nie wpisywać do rejestru: popraw port 1:1, a jeśli blokuje to bramka, nazwij ją.
+- K: run-k08d-wealth-pin EXIT 0 i wpięty w CI; tools/*.test.mjs 0 fail; mutacja spoza rejestru czerwieni.
