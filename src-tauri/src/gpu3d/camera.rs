@@ -707,6 +707,9 @@ mod tests {
     /// Web `dblclick` (main.ts:32721) moves no camera: two presses in place with a
     /// jitter under the dead zone leave the view unchanged. The 3D window has no
     /// hex panel or world-map unit mode for the web action to open.
+    /// The name says "double click", but `WindowInput` has no `dblclick` variant:
+    /// the input page sends only the two press/release pairs of a double click
+    /// (see `map3dInput.test.mjs`), and this test sends exactly those pairs.
     #[test]
     fn double_click_in_place_does_not_move_the_camera() {
         let mut rig = drag_rig_at_scale_1_5();
@@ -737,6 +740,7 @@ mod tests {
             y: 300.0,
         });
         assert!(!rig.apply(&WindowInput::MouseMove { x: 400.0, y: 300.0 }));
+        assert!(!rig.apply(&WindowInput::MouseMove { x: 420.0, y: 300.0 }));
         rig.apply(&WindowInput::MouseUp);
         assert!(!rig.apply(&WindowInput::MouseMove { x: 500.0, y: 300.0 }));
         assert_eq!(rig.view_proj(), start);
@@ -749,10 +753,40 @@ mod tests {
         rig.apply(&WindowInput::CursorLeft);
         assert!(rig.apply(&WindowInput::MouseMove { x: 360.0, y: 300.0 }));
         rig.apply(&WindowInput::MouseUp);
+        rig.tick(1.0 / 60.0);
+        let after_up = rig.view_proj();
+        assert!(!rig.apply(&WindowInput::MouseMove { x: 420.0, y: 300.0 }));
+        assert!(!rig.apply(&WindowInput::MouseMove { x: 440.0, y: 300.0 }));
+        rig.tick(1.0 / 60.0);
+        assert_eq!(rig.view_proj(), after_up, "no pan after mouseup");
+    }
+
+    /// Web: any button release ends a map drag, not only the one that started it
+    /// (D2-63, `tabela-web.md` in `R-CLAUDE-R3D-D2-MYSZ-I-PRZEWIJANIE-MAIN-20261224`,
+    /// the third-button row). The map's `ButtonUp` input must end the drag like
+    /// `MouseUp` does, so it is tested here on its own path.
+    #[test]
+    fn button_up_of_any_button_ends_the_map_drag() {
+        let mut rig = drag_rig_at_scale_1_5();
+        rig.apply(&WindowInput::ButtonDown {
+            button: 0,
+            x: 300.0,
+            y: 300.0,
+        });
+        // `apply` reports only a change of the view: the arming move (330) does
+        // not pan yet, the next one does.
+        assert!(!rig.apply(&WindowInput::MouseMove { x: 330.0, y: 300.0 }));
+        assert!(rig.apply(&WindowInput::MouseMove { x: 360.0, y: 300.0 }));
+        rig.apply(&WindowInput::ButtonUp {
+            button: 2,
+            x: 360.0,
+            y: 300.0,
+        });
+        rig.tick(1.0 / 60.0);
         let after_up = rig.view_proj();
         assert!(!rig.apply(&WindowInput::MouseMove { x: 420.0, y: 300.0 }));
         rig.tick(1.0 / 60.0);
-        assert_eq!(rig.view_proj(), after_up, "no pan after mouseup");
+        assert_eq!(rig.view_proj(), after_up, "no pan after a ButtonUp");
     }
 
     #[test]
