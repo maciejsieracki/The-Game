@@ -153,7 +153,7 @@
       "polecenia": [["node", "--test", "tools/web-compare-lokalnie.test.mjs"]]
     },
     "web-compare-lokalnie": {
-      "opis": "Lokalny web_compare wybranych scen (domyslnie terrain i cities, medium i high; tools/web-compare-lokalnie.mjs wola run.sh tak jak CI). Zmiana zestawu: WEB_COMPARE_SCENES=\"terrain cities\" (\"all\" = wszystkie sceny run.sh) i WEB_COMPARE_JAKOSCI=\"medium high\" (wskazowka tez w wyjsciu i w --plan). Brak Chromium, Mesa lavapipe, libEGL (high), adaptera GPU albo pinu daje NIE SPRAWDZONO z poleceniem, nigdy zielone. Chromium lokalny moze byc inny niz pin CI: wynik orientacyjny, nie zastepuje CI. Dlugi (kompilacja renderera z cecha gpu, ok. 45 s zimno): tylko z --pelne",
+      "opis": "Lokalny web_compare wybranych scen (domyslnie terrain i cities, medium i high; tools/web-compare-lokalnie.mjs wola run.sh tak jak CI). Zmiana zestawu: WEB_COMPARE_SCENES=\"terrain cities\" (\"all\" = wszystkie sceny run.sh) i WEB_COMPARE_JAKOSCI=\"medium high\" (wskazowka tez w wyjsciu i w --plan). Brak Chromium, Mesa lavapipe, libEGL (high), adaptera GPU albo pinu daje NIE SPRAWDZONO z poleceniem, nigdy zielone. Chromium lokalny moze byc inny niz pin CI: wynik orientacyjny, nie zastepuje CI. Dlugi (kompilacja renderera z cecha gpu, ok. 45 s zimno; nieodtworzone w r2: brak lavapipe i Chromium): tylko z --pelne",
       "szybka": false,
       "katalog": ".",
       "cargo": true,
@@ -170,7 +170,7 @@
       "polecenia": [["node", "--test", "tools/gpu3d-filtr.test.mjs"]]
     },
     "gpu3d-lokalnie": {
-      "opis": "Testy gpu3d lokalnie (tools/gpu3d-filtr.mjs): cargo test --locked --features gpu3d, szeregowo, REQUIRE_GPU=1 (jak tauri-gpu3d.yml); wybiera filtr modulu zmienionego pliku, a dla wspolnego modulu albo wejscia spoza modulu caly zestaw. Brak adaptera (Mesa lavapipe), SKIPPED albo 0 uruchomionych testow = NIE SPRAWDZONO (kod 3), nigdy zielone. Dlugi (kompilacja z cecha gpu3d, zimno kilka minut; caly zestaw ok. 20 min): tylko z --pelne. Nota o zakresie: regula wyboru (naglowek tools/gpu3d-filtr.mjs, pkt 5) daje w tym repo caly zestaw dla 26 z 29 modulow gpu3d, bo modul uzywany przez inne moduly zawsze idzie w caly zestaw; zawezenie wymaga domkniecia zaleznosci przez cechy i inferencje typow, wiec nie jest zrobione; ryzyko resztkowe opisane w naglowku skryptu. Cel cargo: CARGO_TARGET_DIR ustawiony przez bramke (albo --cel-cargo <katalog> przy bramki-przed-push.mjs); bez niego katalog tymczasowy w /tmp",
+      "opis": "Testy gpu3d lokalnie (tools/gpu3d-filtr.mjs): cargo test --locked --features gpu3d, szeregowo, REQUIRE_GPU=1 (jak tauri-gpu3d.yml); wybiera filtr modulu zmienionego pliku, a dla wspolnego modulu albo wejscia spoza modulu caly zestaw. Brak adaptera (Mesa lavapipe), SKIPPED albo 0 uruchomionych testow = NIE SPRAWDZONO (kod 3), nigdy zielone. Dlugi (kompilacja z cecha gpu3d, zimno kilka minut; caly zestaw ok. 20 min; nieodtworzone w r2: brak ICD Mesa lavapipe w srodowisku): tylko z --pelne. Nota o zakresie: regula wyboru (naglowek tools/gpu3d-filtr.mjs, pkt 5) daje w tym repo caly zestaw dla 26 z 29 modulow gpu3d, bo modul uzywany przez inne moduly zawsze idzie w caly zestaw; zawezenie wymaga domkniecia zaleznosci przez cechy i inferencje typow, wiec nie jest zrobione; ryzyko resztkowe opisane w naglowku skryptu. Cel cargo: CARGO_TARGET_DIR ustawiony przez bramke (albo --cel-cargo <katalog> przy bramki-przed-push.mjs); bez niego katalog tymczasowy w /tmp",
       "szybka": false,
       "katalog": ".",
       "cargo": true,
@@ -192,7 +192,7 @@
       "polecenia": [["node", "tests/bridge_contract.cjs", "--handlers-only"]]
     },
     "frontend-v2-szybkie": {
-      "opis": "Lokalnie to, co frontend-v2.yml robi bez przegladarki, w kolejnosci z dispatchu (typecheck pierwszy, ok. 3 s; CI ma inna kolejnosc: check, harness:i18n, typecheck:harness, mutacje, typecheck; wynik i zestaw polecen ten sam): typecheck, typecheck:harness, check, harness:i18n i mutacje harness:i18n (dowod czerwieni). Pomiar 3 x: ok. 113 s real w sumie polecen (mutacje ok. 90 s); w biegu bramki 99-102 s. Wymaga node_modules i obiektow pinow weba",
+      "opis": "Lokalnie to, co frontend-v2.yml robi bez przegladarki, w kolejnosci z dispatchu (typecheck pierwszy, ok. 3 s; CI ma inna kolejnosc: check, harness:i18n, typecheck:harness, mutacje, typecheck; wynik i zestaw polecen ten sam): typecheck, typecheck:harness, check, harness:i18n i mutacje harness:i18n (dowod czerwieni). Pomiar 3 x: ok. 113 s real w sumie polecen (mutacje ok. 90 s); w biegu bramki 99-102 s (nieodtworzone w r2). Pomiar r2 (2026-12-31): typecheck 5,8 s, typecheck:harness 3,9 s, check 21,2 s, harness:i18n 4,0 s, mutacje 118,2 s; razem 153,1 s, rc 0. Wymaga node_modules i obiektow pinow weba",
       "szybka": true,
       "katalog": "src-tauri/frontend-v2",
       "narzedzia": ["npm"],
@@ -208,7 +208,7 @@
       ]
     },
     "frontend-v2-newgame-rust-path": {
-      "opis": "Harness Start Rust kreatora nowej gry (jsdom, bez przegladarki), ten sam krok co frontend-v2.yml: gra/src i gra/data z pinu edb8fb56 przez git archive (tylko odczyt obiektow Git) do katalogu tymczasowego, potem harness z --pin-dir. Pomiar: git archive ok. 0,4 s (65 MB), harness ok. 1,5 s; szybka, bo nie uruchamia niczego w gra/ (bez build i dev).",
+      "opis": "Harness Start Rust kreatora nowej gry (jsdom, bez przegladarki), ten sam krok co frontend-v2.yml: gra/src i gra/data z pinu edb8fb56 przez git archive (tylko odczyt obiektow Git) do katalogu tymczasowego, potem harness z --pin-dir. Pomiar: git archive ok. 0,4 s (65 MB), harness ok. 1,5 s (r2: git archive 0,45 s, harness 2,0 s, bramka razem 2,9 s); szybka, bo nie uruchamia niczego w gra/ (bez build i dev).",
       "szybka": true,
       "katalog": "src-tauri/frontend-v2",
       "narzedzia": ["npm", "git"],
@@ -218,7 +218,7 @@
       "polecenia": [["bash", "-c", "set -eo pipefail; root=$(git rev-parse --show-toplevel); pin_dir=$(mktemp -d); trap 'rm -rf \"$pin_dir\"' EXIT; git -C \"$root\" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data | tar -x -C \"$pin_dir\"; npm run harness:newgame-rust-path -- --pin-dir \"$pin_dir\""]]
     },
     "frontend-v2-testy-node": {
-      "opis": "Wszystkie testy node frontendu v2 (*.test.mjs w src/ i tools/), ta sama lista plikow co krok CI w frontend-v2.yml, z jedna roznica: lokalna lista pomija tools/check-frontend-ci-paths.test.mjs (ta jest w frontend-ci-sciezki-testy); krok CI jej nie wyklucza. Pomiar 3 x: ok. 128 s real, 218-231 s CPU; dluga, uruchamiana tylko z --pelne. Od D5-98 te same testy biegna z sonda odczytow (NODE_OPTIONS=--import, jak krok CI), a potem check-frontend-ci-paths.mjs --dynamic; jedno uruchomienie testow, pusty log = czerwono. Sonda pinow (WEB_PINS_PROBE, drugi wpis NODE_OPTIONS w kroku CI) jest poza ta bramka",
+      "opis": "Wszystkie testy node frontendu v2 (*.test.mjs w src/ i tools/), ta sama lista plikow co krok CI w frontend-v2.yml, z jedna roznica: lokalna lista pomija tools/check-frontend-ci-paths.test.mjs (ta jest w frontend-ci-sciezki-testy); krok CI jej nie wyklucza. Pomiar 3 x: ok. 128 s real, 218-231 s CPU (r2: 149,6 s real, rc 0, sonda 87714 wpisow, check-frontend-ci-paths ok); dluga, uruchamiana tylko z --pelne. Od D5-98 te same testy biegna z sonda odczytow (NODE_OPTIONS=--import, jak krok CI), a potem check-frontend-ci-paths.mjs --dynamic; jedno uruchomienie testow, pusty log = czerwono. Sonda pinow (WEB_PINS_PROBE, drugi wpis NODE_OPTIONS w kroku CI) jest poza ta bramka",
       "szybka": false,
       "katalog": "src-tauri/frontend-v2",
       "narzedzia": ["node"],
@@ -244,7 +244,7 @@
       "polecenia": [["node", "--test", "tools/testdata-gen.test.mjs"]]
     },
     "bridge-contract-cjs": {
-      "opis": "Kontrakt mostu w JS: tests/bridge_contract.cjs (kompiluje probe powloki Tauri, ok. 20 min)",
+      "opis": "Kontrakt mostu w JS: tests/bridge_contract.cjs (kompiluje probe powloki Tauri, ok. 20 min; nieodtworzone w r2: czas poza zakresem tej rundy)",
       "szybka": false,
       "katalog": ".",
       "cargo": true,
@@ -274,14 +274,14 @@
       "polecenia": [["python3", "-m", "unittest", "discover", "-s", "tests/suites", "-p", "test_*.py"], ["python3", "tests/suites/generate.py", "--check"]]
     },
     "view-model-testy": {
-      "opis": "Testy view-modelu: cargo test --locked --all-targets --no-fail-fast (rust-lint.yml, job view-model-tests; pomiar 10,7 s real na zimnym targecie, 160 testow)",
+      "opis": "Testy view-modelu: cargo test --locked --all-targets --no-fail-fast (rust-lint.yml, job view-model-tests; pomiar 10,7 s real na zimnym targecie, nieodtworzony w r2: 14,5 s real wraz z kompilacja crate w .target wspolnym z client; 160 testow, r2: 160 passed)",
       "szybka": true,
       "katalog": "rust-port/view-model",
       "cargo": true,
       "polecenia": [["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]]
     },
     "client-testy": {
-      "opis": "Testy klienta, dwa kroki jak job client-tests w rust-lint.yml: (1) cargo test --locked --all-targets --no-fail-fast -- --skip \"bridge::\" (wszystkie cele bez testow mostu); (2) cargo test --locked --test engine_bridge_renderer \"bridge::\" (testy mostu raz). Most (rust-port/engine/src/bridge.rs) jest wlaczony przez #[path] w szesciu binarkach klienta, wiec bez kroku (2) testy mostu liczylyby sie szesc razy (D5-94, commit 27047333e1). Pomiar cargo test --list (2026-12-31): przed zmiana 293 wykonan testow, w tym 210 testow mostu (35 x 6 binarek); po zmianie 83 + 35 = 118 wykonan. Dlugie: pomiar czasu calosci 11 min 20 s real sprzed zmiany",
+      "opis": "Testy klienta, dwa kroki jak job client-tests w rust-lint.yml: (1) cargo test --locked --all-targets --no-fail-fast -- --skip \"bridge::\" (wszystkie cele bez testow mostu); (2) cargo test --locked --test engine_bridge_renderer \"bridge::\" (testy mostu raz). Most (rust-port/engine/src/bridge.rs) jest wlaczony przez #[path] w szesciu binarkach klienta, wiec bez kroku (2) testy mostu liczylyby sie szesc razy (D5-94, commit 27047333e1). Pomiar cargo test --list (2026-12-31): przed zmiana 293 wykonan testow, w tym 210 testow mostu (35 x 6 binarek); po zmianie 83 + 35 = 118 wykonan. Dlugie: pomiar r2 (2026-12-31, ta sama maszyna, cele testowe skompilowane wczesniej): krok 1 7 min 28 s real (83 testy, 0 failed), krok 2 1 min 43 s real (35 testow, 0 failed), razem 9 min 12 s; 11 min 20 s to pomiar starej komendy (293 testy) sprzed zmiany, nieodtworzony w r2",
       "szybka": false,
       "katalog": "rust-port/client",
       "cargo": true,
