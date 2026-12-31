@@ -78,6 +78,8 @@ export const INVENTORY = [
   { file: 'jsmath/gen.mjs', klass: 'CI', reason: 'node only; version fields node and v8 masked; 12/12 .bin identical' },
   { file: 'jsnum/gen_to_fixed.mjs', klass: 'CI', reason: 'node only; header line (version) masked; case lines identical' },
   { file: 'labels/gen.mjs', klass: 'BROWSER', reason: 'DOM/CSS laid out in headless Chromium 141' },
+  { file: 'large_maps/gen.mjs', klass: 'BROWSER', reason: 'node driver of gen_entry.ts: esbuild bundle, then the web buildScene of pin 07d2fbd72 runs in headless Chromium (playwright-core, SwiftShader, CHROMIUM_PATH); writes vectors.json (sha256 in large_maps/README.md); not installed here' },
+  { file: 'large_maps/gen_entry.ts', klass: 'BROWSER', reason: 'browser half, bundled by large_maps/gen.mjs next to the pin sources (gra/src) and run in headless Chromium; calls buildScene unchanged' },
   { file: 'misc/gen.ts', klass: 'REPIN', reason: 'at origin/main 86d510c66 models.json, overlays.json and siege.json identical (measured in round 3); at edb8fb56 overlays.json differs (tint opacity)' },
   { file: 'misc/gen_relief.ts', klass: 'REPIN', reason: 'relief_real.json identical at origin/main 86d510c66 (directory README: re-pinned)' },
   { file: 'overlay/gen.mjs', klass: 'BROWSER', reason: 'node half of the browser pair; Chromium 141' },
