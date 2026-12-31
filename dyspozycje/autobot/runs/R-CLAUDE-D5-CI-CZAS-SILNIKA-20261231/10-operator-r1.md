@@ -30,7 +30,7 @@ Czasu CPU (user) gh api nie podaje. Dane CI są tylko czasem ściennym.
 
 ## K2: podział na joby (zbiór testów bez zmian)
 
-Zmiana: kroki „Slow engine targets” i „Clippy (slow targets)” wyjęte z jobów linux i windows do nowych, równoległych jobów linux-slow i windows-slow. Komendy bez zmian (--test suite_slow --test p6_d4_relief_seeds). Warunki bez zmian: Slow `(success() || failure()) && steps.rust.outcome == 'success'` (ten sam warunek w Clippy slow, zamiast dawnego `success() || failure()`, bo job ma teraz własny krok rust). Kroki wstępne (disk, checkout, pin, rust, na Windows autocrlf i readback) skopiowane z jobów macierzystych.
+Zmiana: kroki „Slow engine targets” i „Clippy (slow targets)” wyjęte z jobów linux i windows do nowych, równoległych jobów linux-slow i windows-slow. Komendy bez zmian (--test suite_slow --test p6_d4_relief_seeds). Warunki bez zmian względem bazy 61d616a9fb: krok Slow `if: (success() || failure()) && steps.rust.outcome == 'success'`; krok „Clippy (slow targets)” `if: success() || failure()` (w HEAD: rust-engine.yml:287 i :343; w bazie: linie 119 i 254). Nowy warunek w Clippy slow nie został wprowadzony (poprawka rundy 2, pozycja 1 z Final Control). Kroki wstępne (disk, checkout, pin, rust, na Windows autocrlf i readback) skopiowane z jobów macierzystych.
 
 Dowód zbioru celów (skrypt scratchpad cargo-cmds.py, lista poleceń cargo z workflow):
 - PRZED: 16 linii poleceń cargo test/clippy/bench, 15 unikalnych celów; PO: 16 linii, 19 celów w wejściu (ten sam multiset: True). Pliki: scratchpad/cmds-before.txt i scratchpad/cmds-after.txt.
