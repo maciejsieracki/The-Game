@@ -17,8 +17,10 @@
 //!
 //! Mapy sa korytarzem jednego rzedu (`r = 0`), wiec `computePath` ma dokladnie jedna trase.
 
+use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
 use civ_engine::domain::playable::{
-    MovementPoints, PlayableHexImprovement, PlayableMarchStopReason, PlayablePlannedMarch,
+    MovementPoints, PlayableFogSession, PlayableHexImprovement, PlayableMarchStopReason,
+    PlayablePlannedMarch,
 };
 use civ_engine::domain::playable_movement::{
     plan_march_to, preview_path, MarchOrderOutcome, MarchSegmentOutcome,
@@ -241,7 +243,9 @@ fn cel_nieprzejezdny_obok_konczy_sie_wejsciem_kosztem_zero() {
     assert_eq!(unit_of(&game, MOVER).position, pos(1));
     assert_eq!(unit_of(&game, MOVER).movement, MovementPoints::new(2.0));
     assert!(game.state().planned_marches.is_empty());
-    let outcome = plan_march_to(&mut state_for_fn, UnitId::new(MOVER), pos(1), None).expect("ok");
+    let fog = PlayableFogSession::for_new_game(&state_for_fn);
+    let outcome =
+        plan_march_to(&mut state_for_fn, UnitId::new(MOVER), pos(1), None, &fog).expect("ok");
     assert_eq!(
         outcome,
         MarchOrderOutcome::Segment(MarchSegmentOutcome::Moved {
@@ -366,22 +370,25 @@ fn wlasna_jednostka_na_trasie_nie_jest_koncem_segmentu() {
 // --- 7. Cel = wrog: zapis planu, bez bitwy -----------------------------------------------------
 
 #[test]
-fn cel_wrog_zapisuje_plan_ataku_bez_bitwy() {
-    // Wrog na (4,0): `attackTarget` = obca jednostka na celu (`main.ts:31245-31247`) ->
-    // `marchDest.attackUnitId`, `syncMarchAttackTarget` (`:31124-31130`). Bez limitu stosu/miasta.
+fn cel_wrog_ukryty_przy_rozkazie_jest_odrzucany() {
+    // Enemy at (4,0) hidden by fog (the unit sees up to x=2, sight 2): web `planMarchTo` (`main.ts:31248-31251`)
+    // rejects the order (`return false`), leaving no plan and no state change. The P4-1H Q6 pin from before
+    // K1 (defense round 1) assumed no fog and stored the plan; changed with the web rationale.
     let mut state = corridor(&plains(6), 2.0, 2.0);
     state.units.push(unit(950, ENEMY, 4, 1.0, 1.0));
     let mut game = game(state);
-    game.move_unit(MOVER, pos(4)).expect("rozkaz ataku");
-    // Segment (1),(2); cel ataku 2 heksy dalej -> `tryLaunchMarchAttack` falsz (`hexDistance > 1`)
-    // -> `finishMarchSegmentHints` bez dotarcia: plan zostaje.
-    assert_eq!(unit_of(&game, MOVER).position, pos(2));
-    assert_eq!(game.state().planned_marches, vec![plan(4, Some(950))]);
-    assert_eq!(
-        game.state().march_attack_targets.get(&UnitId::new(MOVER)),
-        Some(&UnitId::new(950))
+    let before = game.state().clone();
+    let err = game.move_unit(MOVER, pos(4)).expect_err("cel ukryty mgla");
+    assert!(
+        matches!(
+            err,
+            PlayableError::AttackTargetHidden {
+                target_unit_id: 950
+            }
+        ),
+        "{err:?}"
     );
-    // Wrog nietkniety (bitwa poza zakresem).
+    assert_eq!(game.state(), &before);
     assert_eq!(unit_of(&game, 950).position, pos(4));
 }
 
@@ -391,9 +398,20 @@ fn jawny_attack_unit_id_i_nieistniejacy_cel() {
     let mut state = corridor(&plains(6), 0.0, 2.0);
     state.units.push(unit(950, ENEMY, 5, 1.0, 1.0));
     let mut game = game(state.clone());
-    game.move_unit_with_attack(MOVER, pos(5), Some(950))
-        .expect("rozkaz");
-    assert_eq!(game.state().planned_marches, vec![plan(5, Some(950))]);
+    // Cel na x=5 ukryty mgla (widok 2 z x=0): rozkaz odrzucony (web `planMarchTo`, `main.ts:31248-31251`).
+    let err = game
+        .move_unit_with_attack(MOVER, pos(5), Some(950))
+        .expect_err("cel ukryty");
+    assert!(
+        matches!(
+            err,
+            PlayableError::AttackTargetHidden {
+                target_unit_id: 950
+            }
+        ),
+        "{err:?}"
+    );
+    assert!(game.state().planned_marches.is_empty());
     // Nieistniejacy `attackUnitId` -> `units.find` undefined -> zwykly marsz (bez ataku).
     let mut game = game_from(state);
     game.move_unit_with_attack(MOVER, pos(4), Some(123_456))
@@ -409,11 +427,18 @@ fn game_from(state: PlayableState) -> PlayableGame {
 #[test]
 fn cel_wroga_w_zasiegu_konczy_na_granicy_bitwy() {
     // Wrog obok (1,0), ruch 1: segment (1) (`canOccupy` = cel ataku, `:31504-31506`), `arrived`;
-    // `tryLaunchMarchAttack`: `hexDistance <= 1` -> w webie bitwa i `clearPlannedMarch(force)`.
-    // Bitwa jest poza zakresem: plan z `attackUnitId` zostaje, `finishMarchSegmentHints` nie jest wolane.
+    // `tryLaunchMarchAttack`: `hexDistance <= 1` -> `clearPlannedMarch(force)` i `openPlayerMapUnitAttack`
+    // (`main.ts:31132-31143`, `:33396-33402`). War is required (`withPlayerWarConsent`, `:33397`); the battle
+    // is open in the state (`field_battle`, R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224), the plan is cleared.
     let mut state = corridor(&plains(3), 1.0, 1.0);
     state.units.push(unit(950, ENEMY, 1, 1.0, 1.0));
-    let outcome = plan_march_to(&mut state, UnitId::new(MOVER), pos(1), None).expect("rozkaz");
+    state.war.diplomacy.set_relation(
+        CivilizationPair::new(PlayerId::new(HUMAN), PlayerId::new(ENEMY)),
+        Relation::new(0.0, 0.0, RelationStatus::War),
+    );
+    let fog = PlayableFogSession::for_new_game(&state);
+    let outcome =
+        plan_march_to(&mut state, UnitId::new(MOVER), pos(1), None, &fog).expect("rozkaz");
     assert_eq!(
         outcome,
         MarchOrderOutcome::Segment(MarchSegmentOutcome::Moved {
@@ -425,7 +450,11 @@ fn cel_wroga_w_zasiegu_konczy_na_granicy_bitwy() {
             attack_pending: true,
         })
     );
-    assert_eq!(state.planned_marches, vec![plan(1, Some(950))]);
+    assert!(state.planned_marches.is_empty(), "plan skasowany (force)");
+    assert!(state.march_attack_targets.is_empty());
+    let battle = state.field_battle.as_ref().expect("battle open");
+    assert_eq!(battle.defender_unit_id, UnitId::new(950));
+    assert_eq!((battle.battle_q, battle.battle_r), (1, 0));
 }
 
 // --- 8. Brak MP: plan zapisany, bez segmentu ---------------------------------------------------
@@ -434,7 +463,9 @@ fn cel_wroga_w_zasiegu_konczy_na_granicy_bitwy() {
 fn brak_ruchu_zapisuje_plan_bez_segmentu() {
     let mut state = corridor(&plains(4), 0.0, 2.0);
     let before_units = state.units.clone();
-    let outcome = plan_march_to(&mut state, UnitId::new(MOVER), pos(3), None).expect("rozkaz");
+    let fog = PlayableFogSession::for_new_game(&state);
+    let outcome =
+        plan_march_to(&mut state, UnitId::new(MOVER), pos(3), None, &fog).expect("rozkaz");
     assert_eq!(outcome, MarchOrderOutcome::PlannedWithoutSegment);
     assert_eq!(state.units, before_units, "brak ruchu jednostek");
     assert_eq!(state.planned_marches, vec![plan(3, None)]);
@@ -511,7 +542,8 @@ fn ponowny_rozkaz_zachowuje_miejsce_planu() {
         },
     ];
     state.planned_marches[0].general_target_id = Some("g1".to_owned());
-    plan_march_to(&mut state, UnitId::new(MOVER), pos(4), None).expect("rozkaz");
+    let fog = PlayableFogSession::for_new_game(&state);
+    plan_march_to(&mut state, UnitId::new(MOVER), pos(4), None, &fog).expect("rozkaz");
     // Wpis MOVER na swoim miejscu, nadpisany nowym celem (bez `generalTargetId`, `:31253-31255`).
     assert_eq!(state.planned_marches[0], plan(4, None));
     assert_eq!(state.planned_marches[1].unit_id, UnitId::new(901));
