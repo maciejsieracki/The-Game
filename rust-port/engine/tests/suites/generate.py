@@ -1,19 +1,33 @@
 #!/usr/bin/env python3
-"""Generator grup testów silnika (D5 TESTY-ENGINE-BINARKI).
+"""Generator of the engine test groups (D5 TESTY-ENGINE-BINARKI; D5 TESTY-GRUPY-STABILNE).
 
-Pliki tests/*.rs ZOSTAJĄ na miejscu, bez zmian treści. Pliki bez zależności od
-stanu procesu i bez ścieżek względem korzenia crate'a trafiają jako moduły
-(`#[path]`) do kilku grup tests/suites/gNN.rs, czyli do kilku binarek zamiast
-kilkuset. Pliki niebezpieczne zostają samodzielnymi targetami: wykryte
-(`crate::`, także w plikach dołączanych przez `mod`) albo z listy MANUAL_STANDALONE.
+Files tests/*.rs STAY in place, with unchanged content. Files that do not depend on
+process state and do not use paths relative to the crate root are included as modules
+(`#[path]`) in several groups tests/suites/gNN.rs, i.e. several binaries instead of
+hundreds. Unsafe files stay standalone targets: detected ones (`crate::`, also in files
+loaded through `mod`) or those listed in MANUAL_STANDALONE.
+Slow files (SLOW_TESTS) are all modules of ONE slow binary `suite_slow`
+(tests/suites/slow.rs, `test = false`): the main CI step (`cargo test --all-targets`)
+neither builds nor runs it, and a separate step in rust-engine.yml always runs it
+(with the exceptions below). A slow file that cannot be a module (detected `crate::`)
+stays a standalone target with `test = false` and gets its own step lines in
+rust-engine.yml; that is the only exception (p6_d4_relief_seeds, `crate::` in canon.rs).
 
-Uruchamianie (z katalogu rust-port/engine):
-    python3 tests/suites/generate.py          # zapis: grupy, README, blok w Cargo.toml
-    python3 tests/suites/generate.py --check  # bez zapisu; kod 1 gdy pliki są nieaktualne
+The group of a main file depends only on its name (sha256 hash with a salt, modulo
+GROUP_COUNT). Adding, removing or renaming a file therefore changes at most one group
+(two for a rename), and README and Cargo.toml only when the list of standalone
+targets changes. A new slow file changes SLOW_TESTS (a manual, measured entry) and
+tests/suites/slow.rs only.
 
-Strażnik tests/suite_guard.rs czerwieni zestaw, gdy plik nie ma rejestracji.
+Usage (from rust-port/engine):
+    python3 tests/suites/generate.py          # write: groups, README, block in Cargo.toml
+    python3 tests/suites/generate.py --check  # no write; exit code 1 when files are stale
+
+The guard tests/suite_guard.rs fails when a file has no registration or belongs to
+two CI steps at once.
 """
 
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -27,6 +41,11 @@ BEGIN = "# BEGIN GENERATED TEST TARGETS (tests/suites/generate.py; nie edytować
 END = "# END GENERATED TEST TARGETS"
 
 GROUP_COUNT = 12
+
+# Salt of the group hash, chosen by measuring the largest/smallest group ratio over several
+# candidate salts (criterion G6 of the topic; measurements in 10-operator-r1.md, sections G1/G6).
+# The measurement is a one-off choice; the group sizes are not kept in this file or in the README.
+GROUP_SALT = "d5-grupy-stabilne-2"
 
 # stem -> powód pozostawienia samodzielnego targetu. Tylko przypadki, których generator nie wykrywa sam:
 # stan procesu, wywołanie po nazwie (`--test <stem>`). Pliki z `crate::` wykrywa crate_root_reasons().
@@ -45,6 +64,36 @@ MANUAL_STANDALONE = {
     "p6_m07b_turn": "wywoływany przez skrypt mutacji (`cargo test --test p6_m07b_turn`); nazwa targetu zachowana",
     "p6_m07b3_q3": "wywoływany przez skrypt mutacji (`cargo test --test p6_m07b3_q3`, mutate_m07b3_q3.py); nazwa targetu zachowana",
     "p6_m07b4_q4": "wywoływany przez skrypt mutacji (`cargo test --test p6_m07b4_q4`, mutate_m07b4_q4.py); nazwa targetu zachowana",
+}
+
+# Slow files: stem -> (solo run time in seconds, reason). Measured locally on 2026-12-24 with
+# `--test-threads=1` on a shared 4-core machine: the sum of the case times of each file (see the
+# README). Each one is a module of the slow binary `suite_slow` (tests/suites/slow.rs, `test = false`),
+# unless it is detected as needing its own crate root (`crate::`): then it stays a standalone
+# target with `test = false`. `cargo test --all-targets` skips both, and a separate CI step runs
+# them. Tests are not changed (no #[ignore]).
+# Measured 2026-12-24 (1 thread, solo sum of cases per file): 11 files >= 60 s, the next one 54.4 s.
+# Keys are in ALPHABETICAL order (keep it so when adding). Two branches that add slow files conflict
+# in this block only when the new names are neighbours in that order. Resolve such a conflict by hand:
+# keep BOTH lines, sorted, then run `python3 tests/suites/generate.py`. Dropping a line in a resolution
+# is silent: that file then becomes a main-group module (the guard still passes), so check the list.
+SLOW_GROUP = "slow"  # tests/suites/slow.rs -> binary suite_slow (test = false)
+SLOW_THRESHOLD_S = 60
+SLOW_TESTS = {
+    "p4_1i6_dlugi": (211.2, "suma przypadkow solo, pomiar lokalny"),
+    "p4_407_fq_speed_bridge": (110.5, "suma przypadkow solo, pomiar lokalny"),
+    "p6_d4_golden_maps_168x120": (176.3, "suma przypadkow solo, pomiar lokalny"),
+    # Source: 10-operator-r1.md (R1 local measurement, 2026-12-24): sum of the 24 cases, 1 thread,
+    # 230,0 s; the wall time of the whole binary with 4 threads was 101 s. The 279 s in the dispatch
+    # of round 3 was not reproduced locally (Evaluator r1 and Operator r1 both failed to reproduce it).
+    "p6_d4_relief_seeds": (230.0, "24 przypadki, suma solo, pomiar lokalny; wczesniej w glownym kroku"),
+    "p6_d4_start_city_names": (119.7, "suma przypadkow solo, pomiar lokalny"),
+    "p6_k5loop_wiring_a_pin": (147.6, "suma przypadkow solo, pomiar lokalny"),
+    "p6_sesja_ai_b": (124.6, "suma przypadkow solo, pomiar lokalny"),
+    "p6_sesja_ai_c_players": (78.0, "suma przypadkow solo, pomiar lokalny"),
+    "p6_ustaw_adv_a": (125.8, "suma przypadkow solo, pomiar lokalny"),
+    "p6_ustaw_trudnosc_a": (83.2, "suma przypadkow solo, pomiar lokalny"),
+    "r3d_bitwa_dto_kontrakt": (65.8, "suma przypadkow solo, pomiar lokalny"),
 }
 
 
@@ -90,37 +139,57 @@ def crate_root_source(stem):
 
 
 def standalone_reasons(stems):
-    """stem -> reason: the manual list plus files which need their own crate root (detected)."""
+    """stem -> reason: the manual list, detected files which need their own crate root, and slow
+    files which need one (`test = false` standalone). Other slow files are in suite_slow, see slow_stems()."""
+    for stem, (secs, _) in SLOW_TESTS.items():
+        if secs < SLOW_THRESHOLD_S:
+            raise SystemExit(f"SLOW_TESTS: {stem} takes {secs} s, below the entry threshold of {SLOW_THRESHOLD_S} s")
+    missing = sorted((set(MANUAL_STANDALONE) | set(SLOW_TESTS)) - set(stems))
+    if missing:
+        raise SystemExit(f"MANUAL_STANDALONE/SLOW_TESTS: no tests/*.rs file for: {', '.join(missing)}")
     reasons = {}
     for stem in stems:
         source = crate_root_source(stem)
         if source is not None:
             reasons[stem] = f"wykryte: `crate::` w {source.relative_to(ENGINE).as_posix()} wymaga korzenia crate'a tego pliku"
-    missing = sorted(set(MANUAL_STANDALONE) - set(stems))
-    if missing:
-        raise SystemExit(f"MANUAL_STANDALONE: brak plików tests/*.rs dla: {', '.join(missing)}")
-    return {**reasons, **MANUAL_STANDALONE}
+    slow = {
+        s: f"wolny, {secs} s solo; `test = false`, osobny krok CI (wyjątek od suite_slow): {reasons[s]}"
+        for s, (secs, _) in SLOW_TESTS.items() if s in reasons
+    }
+    return {**reasons, **MANUAL_STANDALONE, **slow}
+
+
+def slow_stems(standalone):
+    """Slow files that are modules of suite_slow: SLOW_TESTS minus the standalone slow targets."""
+    return sorted(s for s in SLOW_TESTS if s not in standalone)
 
 
 def top_level_stems():
     return sorted(p.stem for p in TESTS.glob("*.rs"))
 
 
+def group_of(stem):
+    """Group index (0-based) of a file: a function of its name only, never of other files."""
+    digest = hashlib.sha256(f"{GROUP_SALT}:{stem}".encode("utf-8")).digest()
+    return int.from_bytes(digest[:4], "big") % GROUP_COUNT
+
+
 def group_stems(stems, standalone):
-    rest = [s for s in stems if s not in standalone]
-    size = -(-len(rest) // GROUP_COUNT)  # ceil
-    return {f"g{i + 1:02d}": rest[i * size:(i + 1) * size] for i in range(GROUP_COUNT)}
+    groups = {f"g{i + 1:02d}": [] for i in range(GROUP_COUNT)}
+    for stem in stems:
+        if stem not in standalone:
+            groups[f"g{group_of(stem) + 1:02d}"].append(stem)
+    return {g: sorted(members) for g, members in groups.items()}
 
 
 def render_group(name, stems):
     lines = [
-        "// Wygenerowane przez tests/suites/generate.py. Nie edytować ręcznie.",
-        f"// Binarka suite_{name}: każdy plik poniżej to dawny osobny target,",
-        "// jako moduł o tej samej nazwie. Jeden dawny plik:",
-        f"//   cargo test --test suite_{name} <nazwa_pliku>::",
-        "// Clippy: każdy plik należy dokładnie do jednej grupy (generator tak przydziela),",
-        "// a plik może mieć moduł o nazwie pliku; oba lint",
-        "// dotyczą tylko układu grupy, nie treści testu.",
+        "// Generated by tests/suites/generate.py. Do not edit by hand.",
+        f"// Binary suite_{name}: every file below is a former target of its own, now a",
+        "// module with the same name. To run one of them:",
+        f"//   cargo test --locked --test suite_{name} <file_stem>::",
+        "// Clippy: a file belongs to exactly one group (the generator assigns it) and may",
+        "// hold a module named like the file; both lints are about this layout, not the tests.",
         "#![allow(clippy::duplicate_mod, clippy::module_inception)]",
         "",
     ]
@@ -131,34 +200,68 @@ def render_group(name, stems):
 
 
 def render_readme(groups, standalone):
+    where = {s: g for g, members in groups.items() for s in members}
+    combat_group = where.get("combat", "g01")
     out = [
         "# Grupy testów silnika (D5 TESTY-ENGINE-BINARKI)",
         "",
         "Plik `tests/<stem>.rs` jest albo samodzielnym targetem o nazwie `<stem>`,",
         "albo modułem grupy `suite_gNN`. Mapa: `python3 tests/suites/generate.py`.",
         "",
+        "Przydział do grupy zależy tylko od nazwy pliku (skrót sha256 z solą `GROUP_SALT`",
+        "modulo liczba grup). Gdzie leży plik:",
+        "",
+        "    grep -l '\"../<stem>.rs\"' tests/suites/g*.rs",
+        "",
+        "README nie wypisuje listy plików: zmieniałaby się przy każdym dodaniu testu.",
+        "",
         "Jeden dawny plik testowy:",
         "",
-        "    cargo test --locked --test suite_g01 <stem>::",
+        "    cargo test --locked --test suite_gNN <stem>::",
         "",
-        "Wyjątek `combat`: filtr `combat::` łapie też testy `data_units_combat::` (filtr to podciąg nazwy testu). Dla stemu `combat` dopisz wyłączenie:",
+        f"Wyjątek `combat` (grupa `suite_{combat_group}`): filtr to podciąg nazwy testu, więc `combat::` łapie też testy",
+        "`X_combat::` z tej samej binarki. Sprawdź `cargo test --locked --test suite_gNN combat:: -- --list`",
+        "i w razie potrzeby dopisz `-- --skip <nazwa>::`.",
         "",
-        "    cargo test --locked --test suite_g01 combat:: -- --skip data_units_combat::",
+        "Cała grupa: `cargo test --locked --test suite_gNN`. Samodzielne targety: `cargo test --locked --test <stem>`.",
         "",
-        "(7 testów; bez `--skip` 13.)",
+        "Stare nazwy: przed zgrupowaniem każdy plik był osobnym targetem `<stem>`. Logi w `dyspozycje/rust-port/**` są historyczne i nie były edytowane; wywołanie `--test <stem>` z nich odpowiada dziś `--test suite_gNN <stem>::` (grupa: grep z wyżej) albo samodzielnemu `--test <stem>` z tabeli poniżej.",
         "",
-        "Cała grupa: `cargo test --locked --test suite_g01`. Samodzielne targety: `cargo test --locked --test <stem>`.",
+        "## Wolne testy (osobny krok CI)",
         "",
-        "Stare nazwy: przed zgrupowaniem każdy plik był osobnym targetem `<stem>`. Logi w `dyspozycje/rust-port/**` są historyczne i nie były edytowane; wywołanie `--test <stem>` z nich odpowiada dziś `--test suite_gNN <stem>::` (grupa wg sekcji „Grupy”; dla `combat` z `-- --skip data_units_combat::`, patrz wyżej) albo samodzielnemu `--test <stem>` z tabeli poniżej.",
+        "Wpisy `SLOW_TESTS` w generate.py. Wolne pliki bez `crate::` są modułami JEDNEGO targetu",
+        f"`suite_{SLOW_GROUP}` (`tests/suites/{SLOW_GROUP}.rs`, `test = false`). Wyjątek: wolny plik z `crate::`",
+        "zostaje samodzielnym targetem `test = false` (tabela „Samodzielne targety” poniżej).",
+        "`cargo test --all-targets` (krok „All engine targets”) nie buduje ani nie uruchamia żadnego z nich.",
+        "Krok „Slow engine targets” w rust-engine.yml (Linux i Windows) uruchamia `suite_slow` i wyjątki zawsze",
+        "(`if: always() && !cancelled()`), a krok „Clippy (slow targets)” lintuje je osobnym wywołaniem `--test`.",
+        f"Dodanie wolnego pliku: wpis w SLOW_TESTS (zmierzony czas), plik w `tests/suites/{SLOW_GROUP}.rs`; Cargo.toml,",
+        "kroki CI i mapa bramek bez zmian (wołają `--test suite_slow`), chyba że plik jest wyjątkiem z `crate::`.",
+        "`SLOW_TESTS` jest w porządku alfabetycznym. Konflikt git w tym bloku (dwie gałęzie dodały wolne pliki w "
+        "sąsiednich miejscach) rozwiązuje się RĘCZNIE: zostawić obie linie, posortowane, potem "
+        "`python3 tests/suites/generate.py`. Linia usunięta przy rozwiązaniu po cichu przenosi plik do grupy "
+        "głównej, a strażnik tego nie widzi, więc po scaleniu sprawdź listę.",
+        "Strażnik suite_guard czerwieni, gdy wolny target nie ma dokładnie jednego kroku testów i jednego clippy "
+        "na Linuksie i na Windows, gdy w kroku wolnym stoi nie-wolny target, gdy wolny stoi w kroku głównym, "
+        "albo gdy wolny target należy też do grupy. Osobno sprawdza, że każdy OS ma dokładnie jedną linię "
+        "`cargo test --all-targets` w kroku niewolnym (bez niej główne targety nie biegną w CI).",
+        f"Próg wejścia: {SLOW_THRESHOLD_S} s solo (pomiar lokalny).",
         "",
         "## Koszt przebudowy",
         "",
-        "Pomiar lokalny (operator R1, ta sama współdzielona maszyna; czasy wall obciążone, czas CPU stabilniejszy):",
+        "Pomiary lokalne (operator R1, 10-operator-r1.md; ta sama współdzielona maszyna, czasy wall obciążone):",
         "",
-        "- Przebudowa po edycji jednego pliku testu (`touch tests/p6_m03_centers.rs`, przebudowa celu): PRZED 2,7 s (1 binarka), PO 22 s (przebudowa grupy 48 modułów i linkowanie). Ten koszt przyjęto świadomie w zamian za krótszy bieg w CI.",
-        "- Build od zera (`cargo test --locked --all-targets --no-run`): PRZED real 18m28s, target 3,7 GB; PO real 16m03s, target 1,5 GB.",
-        "- Krok „All engine targets” w CI: PRZED Linux 1779 s, Windows 3345 s (run 51319405355, commit 3e55584ee); PO Linux 919 s, Windows 1486 s (run 51350733561, commit ecfcb2ee7). Pomiar PO pochodzi z rundy 1 układu; runda 2 przesunęła moduły między g04–g12 i p6_d4_start_hex. Ponowny pomiar na bieżącym commicie wymaga osobnej autoryzacji push. Run 51350733561 zakończył się failure na obu jobach (Linux: exit 101, Windows: exit 1) tym samym testem `edge_tax_for_work_amount_bitexact` (tests/p6_repin_d_work_tax_edge.rs, panic w linii 40). Commit ecfcb2ee7 nie zawiera poprawki 9f0fa1973 (src/domain/work_tax.rs), obecnej w 3e55584ee i w bazie wip, więc porównanie czasów przecina commity różniące się źródłem. Na bieżącym commicie ten test przechodzi (pełny bieg, 0 failed).",
-        "- Uzasadnienie 12 grup: przy pomiarze (569 plików, 12 grup po ok. 48) krok testów był 1,94× krótszy (Linux) i 2,25× (Windows) przy progu 1,5×. Więcej grup skraca przebudowę po edycji, ale zwiększa liczbę binarek do linkowania; mniej grup działa odwrotnie. Inna liczba grup nie była mierzona.",
+        "- Build od zera (przed zmianą układu, commit 9ab6cf777): real 7m13s, user 22m30s.",
+        "- Build przyrostowy po zmianie układu (deps już skompilowane): real 4m00s, user 11m47s. Nie jest porównywalny z buildem od zera.",
+        "- Czas przebudowy po edycji jednego pliku testu nie był mierzony w R1.",
+        "- Dodanie jednego pliku testu (probe na kopii, R1): przydział po kolejności alfabetycznej (przed zmianą) zmieniał 13 plików (12 × g*.rs + README) dla nazwy na początku lub w środku alfabetu i 2 dla nazwy na końcu. Przydział po skrócie nazwy (sha256 z solą GROUP_SALT): dodanie zmienia 1 plik g*.rs; zmiana nazwy 2 pliki g*.rs; README i Cargo.toml bez zmian (R1, sekcja G1).",
+        "",
+        "Pomiary CI (branch rust-port-wip/civ3-claude-20261220, stan przed zmianą tematu, krok „All engine targets”; w obu jobach silnika ten krok zakończony failure; cytowane w 10-operator-r1.md):",
+        "",
+        "- run 51536482487 (push 07:30): Linux 2135 s, Windows 2123 s; konkluzja jobów: cancelled.",
+        "- run 51524394030 (push 06:12): Linux 1459 s, Windows 2760 s; konkluzja jobów: failure.",
+        "",
+        "Pomiar CI układu po zmianie: NIE WYKONANO (wymaga push; poza tą rundą).",
         "",
         "## Samodzielne targety",
         "",
@@ -167,21 +270,25 @@ def render_readme(groups, standalone):
     ]
     for s, why in sorted(standalone.items()):
         out.append(f"| `{s}` | {why} |")
-    out += ["", "## Grupy", ""]
-    for g, stems in groups.items():
-        out.append(f"### suite_{g} ({len(stems)} plików)")
-        out.append("")
-        out.append(", ".join(f"`{s}`" for s in stems))
-        out.append("")
-    return "\n".join(out)
+    return "\n".join(out) + "\n"
 
 
-def render_cargo_block(groups, standalone):
+def render_cargo_block(groups, standalone, slow):
     out = [BEGIN, "# Testy: autotests wyłączone; każdy target jawnie. Lista generowana."]
     for s in sorted(standalone):
-        out += ["[[test]]", f'name = "{s}"', f'path = "tests/{s}.rs"', ""]
+        if s in SLOW_TESTS:
+            out.append("# slow target: test = false, so `cargo test --all-targets` skips it; own CI step")
+        out += ["[[test]]", f'name = "{s}"', f'path = "tests/{s}.rs"']
+        if s in SLOW_TESTS:
+            out.append("test = false")
+        out.append("")
     for g in groups:
         out += ["[[test]]", f'name = "suite_{g}"', f'path = "tests/suites/{g}.rs"', ""]
+    if slow:
+        out += [
+            "# slow group: test = false, so `cargo test --all-targets` skips it; own CI step (suite_slow)",
+            "[[test]]", f'name = "suite_{SLOW_GROUP}"', f'path = "tests/suites/{SLOW_GROUP}.rs"', "test = false", "",
+        ]
     out.append(END)
     return "\n".join(out) + "\n"
 
@@ -197,13 +304,16 @@ def splice_cargo(text, block):
 def build():
     stems = top_level_stems()
     standalone = standalone_reasons(stems)
-    groups = group_stems(stems, standalone)
+    slow = slow_stems(standalone)
+    # Slow modules are excluded from the main groups; main files keep their groups (hash of the name).
+    groups = group_stems(stems, {**standalone, **{s: SLOW_GROUP for s in slow}})
     files = {}
     for g, gs in groups.items():
         files[SUITES / f"{g}.rs"] = render_group(g, gs)
+    files[SUITES / f"{SLOW_GROUP}.rs"] = render_group(SLOW_GROUP, slow)
     files[SUITES / "README.md"] = render_readme(groups, standalone)
     cargo_text = CARGO.read_text(encoding="utf-8")
-    files[CARGO] = splice_cargo(cargo_text, render_cargo_block(groups, standalone))
+    files[CARGO] = splice_cargo(cargo_text, render_cargo_block(groups, standalone, slow))
     return files
 
 

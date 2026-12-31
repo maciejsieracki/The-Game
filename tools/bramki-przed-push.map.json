@@ -284,7 +284,8 @@
       "cargo": true,
       "polecenia": [
         ["cargo", "fmt", "--all", "--", "--check"],
-        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"]
+        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"],
+        ["cargo", "clippy", "--locked", "--test", "suite_slow", "--test", "p6_d4_relief_seeds", "--", "-D", "warnings"]
       ]
     },
     "engine-testy": {
@@ -292,7 +293,10 @@
       "szybka": false,
       "katalog": "rust-port/engine",
       "cargo": true,
-      "polecenia": [["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]]
+      "polecenia": [
+        ["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"],
+        ["cargo", "test", "--locked", "--test", "suite_slow", "--test", "p6_d4_relief_seeds", "--no-fail-fast"]
+      ]
     },
     "engine-grupy-testy": {
       "opis": "Grupy testow silnika (rust-port/engine/tests/suites): testy generatora (python3 -m unittest) i zgodnosc grup i Cargo.toml z generatorem (generate.py --check), jak krok Test groups are up to date w jobie linux rust-engine.yml; w jobie windows tego kroku nie ma",
