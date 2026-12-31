@@ -487,7 +487,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 139. DEP-ESBUILD — [HAIKU/medium] moderate: esbuild 0.21.5 (frontend-v2), podatne <=0.24.2, naprawa to 0.28.x (major wg semver). Tylko podbicie w zgodnym zakresie + pełne bramki; major, zmiana w gra/ albo zachowania gry → najpierw zgłoś. (dopisane 2026-12-31) ✅ FC 2026-12-31 (wariant B wybrany przez właściciela), czeka na scalenie: -fc rust-port-wip/claude-d5-vite8-fc
 140. ASYNC-QUERY-DEFAULT — [HAIKU/high] udział lądu w biegu (Q41) — weryfikacja testem silnika. (przejęte z D6-14, orkiestrator 2026-12-31)
 141. I18N-TEKSTY-SILNIK — [HAIKU/high] komunikaty/błędy silnika → klucze Fluent (Q76). (przejęte z D6-15, orkiestrator 2026-12-31)
-142. SYMULACJA-100-TUR — [HAIKU/high] test symulacji 100 tur AI vs AI bez paniki, deterministyczny seed, statystyki. (przejęte z D6-20, orkiestrator 2026-12-31)
+142. SYMULACJA-100-TUR — [HAIKU/high] test symulacji 100 tur AI vs AI bez paniki, deterministyczny seed, statystyki. (przejęte z D6-20, orkiestrator 2026-12-31) ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-sym100-fc
 143. PROFIL-SILNIKA-K5LOOP — [HAIKU/high] profilowanie obliczeń silnika w p6_k5loop_wiring_a_pin (165–178 s CPU) i przyspieszenie bez zmiany wyników (z D5-2). (przejęte z D6-22, orkiestrator 2026-12-31)
 144. HARNESS-CZERWONE-K-A — [HAIKU/medium] naprawić czerwone harnessy run-k01a…k05b z tools/dom-harness-ci-exceptions.json (poz. 124: 10 poza CI), wpiąć i usunąć wyjątki; po scaleniu 124. (dopisane 2026-12-31, orkiestrator)
 145. HARNESS-CZERWONE-K-B — [HAIKU/medium] to samo dla run-k06a…k09b i run-tile-yield (poz. 125: 15 czerwonych w wyjątkach); po scaleniu 125. (dopisane 2026-12-31, orkiestrator)
@@ -502,7 +502,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 159. CLIPPY-ROZNICE-WERSJI — needless_range_loop w tests/cities_revolt_web.rs:230 na lokalnym 1.97 (1.100.1 zielony): usunąć ostrzeżenie bez #[allow] na poziomie crate i opisać, którą wersję przypina CI. ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-clippy-w-fc
 160. PARSE5-DEV — zgłoszenie parse5 (tylko dev): ocena i aktualizacja lockfile, pełne testy frontend-v2.
 161. WEB-ZGLOSZENIA-GRA — tylko raport: zgłoszenia vite/esbuild w gra/ (warianty i ryzyko); bez zmian w gra/ i bez npm run build/dev w gra/.
-162. PINY-BEZ-TOKENU — fixtures-generatory pobiera piny bez tokenu (działa, bo repo publiczne): obsługa tokenu z env w CI i jasny błąd, gdy repo stanie się prywatne; token nigdy w logach.
+162. PINY-BEZ-TOKENU — fixtures-generatory pobiera piny bez tokenu (działa, bo repo publiczne): obsługa tokenu z env w CI i jasny błąd, gdy repo stanie się prywatne; token nigdy w logach. ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-piny-fc
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
@@ -617,6 +617,8 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 106. ZAJECIE-MIASTA-LUKI — [HAIKU/medium] skutki zmiany właściciela miasta jak web (main.ts:36075 onOwnerChanged, pin 07d2fbd72), dziś NOT_APPLIED: seedCityOwnerDefaults, applyLiveSafeRationForCity dla zdobywcy-gracza; oraz flaga inGarnizon jednostek (post-battle-map.ts:535) po dodaniu jej do stanu (poz. 74). Z oceny poz. 53+54.
 107. ROZWIAZANIE-ZWROT-SUROWCOW — port nie zapisuje stockPaid per jednostka (werbunek/zakup), więc disband_unit nie zwraca surowców (web disbandStockRefundCredit, 100%). Zapis stockPaid przy werbunku + zwrot; po D6-29.
 108. MIASTO-FLAGA-PANSTWA-STAN — PlayableCity nie ma startCityState, więc zdobyte miasto-państwo nie gubi flagi startowej (web clearCityStateFlagOnCapture, display-names.ts:88; predykat czytany przed czyszczeniem, post-battle-map.ts:502). Pole per miasto + domyślna dla starych zapisów + wywołanie w obu ścieżkach zdobycia; razem z poz. 105/106.
+109. AUTOEXPLORE-SEJW — [HAIKU/medium] od orkiestratora 2026-12-31 (luki wg D5-155, testy na rust-port-wip/claude-d5-sejw-wip): autoExplore nie przeżywa zapisu (brak pola w PlayableUnit; web trzyma w units[]); po naprawie zdjąć #[ignore].
+110. ZLOZEGRANTS-SEJW — [HAIKU/medium] od orkiestratora 2026-12-31: sprawdzić, czy zlozeGrants jest zapisywane, i naprawić, jeśli nie (jak web, pin 07d2fbd72); zdjąć #[ignore].
 
 ## D1 PRIORYTET 2026-12-30 (właściciel)
 
