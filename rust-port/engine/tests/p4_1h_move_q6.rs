@@ -462,7 +462,8 @@ fn cel_wroga_dalej_z_zapasem_wchodzi_na_heks_wroga() {
     // K2 (D6-112): wrog na (2,0), ruch 3 >= koszt trasy 2 -> segment = cala trasa przez (1,0) na (2,0),
     // `arrived`, `tryLaunchMarchAttack` (`hexDistance` 0 <= 1) i bitwa na heksie wroga. Web: pomiar
     // `executeMarchStep` na 07d2fbd72 (`planned-march.ts:353`, `canOccupy` = cel ataku): movePath
-    // [(1,0),(2,0)], cost 2, arrived=true (pomiar esbuild na pinie, runda 1 D6-112).
+    // [(1,0),(2,0)], cost 2, arrived=true (pomiar esbuild na pinie, scenariusz B w artefakcie
+    // `dyspozycje/autobot/runs/R-CLAUDE-D6-MARSZ-ATAK-HEKS-20261231/k1-measure-web-07d2fbd72.txt`).
     let mut state = corridor(&plains(4), 3.0, 3.0);
     state.units.push(unit(950, ENEMY, 2, 1.0, 1.0));
     state.war.diplomacy.set_relation(

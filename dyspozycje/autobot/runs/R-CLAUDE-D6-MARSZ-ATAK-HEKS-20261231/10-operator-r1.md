@@ -5,15 +5,17 @@ GOAL: Marsz z rozkazem ataku na sąsiedniego wroga/wroga w zasięgu ma zostawia�
 
 ## K1 — zachowanie weba (ustalone przed kodem, pomiar, nie domysł)
 
-Źródło: `git show 07d2fbd72:...` oraz uruchomienie kodu web przez esbuild 0.24.0 (bundle `gra/src/game/planned-march.ts` z pina, `executeMarchStep`, dane z `gra/data`), scenariusze w scratchpadzie `/tmp/claude-0/s/681008379446/scratchpad/k1/entry.ts`.
+Źródło: `git show 07d2fbd72:...` oraz uruchomienie kodu web przez esbuild 0.24.0 na pinie. Artefakt pomiaru (runda 2, ponowny pomiar, wyniki identyczne z rundą 1): `dyspozycje/autobot/runs/R-CLAUDE-D6-MARSZ-ATAK-HEKS-20261231/k1-measure-web-07d2fbd72.txt`, skrypt `dyspozycje/autobot/runs/R-CLAUDE-D6-MARSZ-ATAK-HEKS-20261231/k1-measure-web-07d2fbd72.cjs` (bundle `gra/src/game/planned-march.ts` z `git archive 07d2fbd72 gra`, wywołanie `executeMarchStep`).
 
-Kod web:
-- `gra/src/game/planned-march.ts:154` `isMarchAttackDest` — cel ataku nie jest przeszkodą na trasie.
-- `gra/src/units/setup.ts:1019` `computePath` (wrapper) i `:1030-1035` `computePathImpl` (parametr `occupied` w :1035); cel przechodzi zawsze: `:1141-1153` gałąź `nKey === destKey` („Destination: always passable… do not block due to occupied”), blokada `occupied` dotyczy tylko niecelowych heksów: `:1157` `if (occupied.has(nKey)) continue;`.
-- `gra/src/game/planned-march.ts:353-` `executeMarchStep` — `canOccupy` zwraca true dla celu ataku (`main.ts:31504-31506`), `arrived = last == dest`.
-- `gra/src/main.ts:31213-31298` `planMarchTo` — dla wroga na celu ustawia `attackUnitId`, wykonuje segment tylko gdy `planningStackRuchLeft > 0`.
-- `gra/src/main.ts:31132-31143` `tryLaunchMarchAttack` — po dotarciu, `hexDistance <= 1` (dla celu = atakujący już na heksie wroga, odległość 0) → atak.
-- `gra/tools/planned-march-test.cjs` (na pinie): `occupied enemy dest reachable` / `attackStep.arrived` — zamierzone zachowanie.
+Konwencja cytatów: WSZYSTKIE poniższe numery linii dotyczą PINU `07d2fbd72`, a nie katalogu `gra/` w repo (repo ma inny plik `gra/src/units/setup.ts`: `computePath` w linii 884, pin: 1019).
+
+Kod web (pin `07d2fbd72`):
+- `07d2fbd72:gra/src/game/planned-march.ts:154` `isMarchAttackDest` — cel ataku nie jest przeszkodą na trasie (użycie: `:323`, `:343`).
+- `07d2fbd72:gra/src/units/setup.ts:1019` `computePath` (wrapper) i `:1030-1035` `computePathImpl` (parametr `occupied` w :1035); cel przechodzi zawsze: `:1141-1153` gałąź `nKey === destKey` („Destination: always passable… do not block due to occupied”); blokada `occupied` dotyczy tylko niecelowych heksów: `:1157` `if (occupied.has(nKey)) continue;`. Uwaga: `:1077-1085` to `heapPop` (kolejka priorytetów), nie logika trasy.
+- `07d2fbd72:gra/src/game/planned-march.ts:353` `executeMarchStep` — `arrived = last == dest`; `canOccupy` dla celu ataku: `07d2fbd72:gra/src/main.ts:31504-31506`.
+- `07d2fbd72:gra/src/main.ts:31213` `planMarchTo` — dla wroga na celu ustawia `attackUnitId`; segment wykonywany tylko gdy `planningStackRuchLeft > 0` (warunek w tej funkcji).
+- `07d2fbd72:gra/src/main.ts:31132-31143` `tryLaunchMarchAttack` — po dotarciu, `hexDistance <= 1` (dla celu = atakujący już na heksie wroga, odległość 0) → atak.
+- `07d2fbd72:gra/tools/planned-march-test.cjs:124`: `assert(attackStep.ok && attackStep.arrived, 'occupied enemy dest reachable')` — zamierzone zachowanie potwierdzone testem web.
 
 Pomiar web (movePath / arrived / stop / cost):
 - A: sąsiad (1,0), ruch 2 → `["1,0"]`, arrived=true, cost 1 (atakujący STAJE na heksie wroga).
