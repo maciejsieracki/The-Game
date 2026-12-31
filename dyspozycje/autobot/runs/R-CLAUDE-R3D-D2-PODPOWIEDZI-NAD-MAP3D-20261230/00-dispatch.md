@@ -68,3 +68,6 @@ Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/
 
 ## DOPISEK, RUNDA 3/10
 Integracja: scal aktualny wip do tej gałęzi przez `git merge --no-ff cff160a02de5ea6450b571f2832d9d75fceab182` (bez rebase). Konflikt w src-tauri/src/gpu3d/mod.rs z poz. 78 (blokada okien): zachowaj OBA moduły i obie funkcje. Sprawdź, czy po scaleniu z poz. 78 i 69 podpowiedzi nadal działają (np. przy otwartym oknie modalnym), uruchom pełne bramki. Zmian poza rozwiązaniem konfliktu i koniecznym dopasowaniem nie rób. Baza zakresu dla KOD-EN i przeglądu: cff160a02de5ea6450b571f2832d9d75fceab182.
+
+## DOPISEK, RUNDA 5/10
+Integracja: partia 2 jest na wip. Scal przez `git merge --no-ff 0777f75b8c14ccd9892498b8bef6782bdc94bcf2` (bez rebase). Konflikt w src-tauri/frontend-v2/src/battlePanels/page.ts (z poz. 89, klik przez panele): zachowaj OBIE strony (podpowiedzi i prostokąty dzieci z pointer-events). Uruchom testy obu tematów i pełne bramki. Zmian poza rozwiązaniem konfliktu nie rób. Baza zakresu dla KOD-EN i przeglądu: 0777f75b8c14ccd9892498b8bef6782bdc94bcf2. Znana czerwień bazy rust-testy-po-lint („Slow engine targets”, naprawia D5), jeśli nadal występuje, nie blokuje.
