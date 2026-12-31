@@ -801,12 +801,15 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
   if (got !== want) throw new Error(`web_compare terrain: ${got} triangles in the web scene, ${want} in Rust`);
 }
 // Terrain scenes (R-CLAUDE-R3D-D1-TERENY-KOMPLET-20261231, `scene.json`
-// `terrainKinds` / `terrainHexes` / `terrainPrisms` of
+// `terrainKinds` / `terrainHexes` / `terrainPrisms` / `terrainSolids` of
 // tests/gpu_web_compare/terrain_kinds.rs): the kinds with a colour and a height
 // ROI are every `TerenBazowy` of the web, the test hexes carry the kinds they
 // claim, and the prism the web drew on each of them has the surface top and the
-// colour (`material.color` x instance colour, linear) of the Rust one. The
-// exact comparison also catches what the ROI thresholds let pass.
+// colour (`material.color` x instance colour, linear) of the Rust one. A hex
+// with a web hill or mountain solid needs a `solid@` ROI too, and its instance
+// matrix, triangle corners and corner colours (`material.color` x instance
+// colour x vertex colour) are those of the Rust one. The exact comparison also
+// catches what the ROI thresholds let pass.
 const TERRAIN_TOL = 1e-5;
 function checkTerrainKinds(res: any, map: any, sc: any): void {
   const bad: string[] = [];
@@ -824,9 +827,10 @@ function checkTerrainKinds(res: any, map: any, sc: any): void {
     }
   }
   const prisms = new Map<string, { top: number; color: number[] }>();
+  const solids = new Map<string, { matrix: number[]; positions: number[]; colors: number[] }>();
   for (const mesh of res.terrainPickMeshes as THREE.InstancedMesh[]) {
     // The prisms are cylinders, the hill and mountain solids merged buffers.
-    if (mesh.geometry.type !== 'CylinderGeometry') continue;
+    const cylinder = mesh.geometry.type === 'CylinderGeometry';
     mesh.geometry.computeBoundingBox();
     const top = mesh.geometry.boundingBox!.max.y;
     const material = (mesh.material as THREE.MeshLambertMaterial).color;
@@ -835,12 +839,45 @@ function checkTerrainKinds(res: any, map: any, sc: any): void {
       if (!hex) continue;
       const m = new THREE.Matrix4();
       mesh.getMatrixAt(k, m);
-      const c = new THREE.Color();
-      mesh.getColorAt(k, c);
-      prisms.set(`${hex.q},${hex.r}`, {
-        top: m.elements[13] + top,
-        color: [material.r * c.r, material.g * c.g, material.b * c.b],
+      const c = new THREE.Color(1, 1, 1);
+      if (mesh.instanceColor) mesh.getColorAt(k, c);
+      const color = [material.r * c.r, material.g * c.g, material.b * c.b];
+      if (cylinder) {
+        prisms.set(`${hex.q},${hex.r}`, { top: m.elements[13] + top, color });
+        continue;
+      }
+      const position = mesh.geometry.getAttribute('position');
+      const vertex = mesh.geometry.getAttribute('color');
+      const index = mesh.geometry.index;
+      const corners = Array.from({ length: index?.count ?? position.count }, (_, i) => index?.getX(i) ?? i);
+      solids.set(`${hex.q},${hex.r}`, {
+        matrix: m.elements.slice(),
+        positions: corners.flatMap(i => [position.getX(i), position.getY(i), position.getZ(i)]),
+        colors: corners.flatMap(i => [vertex.getX(i), vertex.getY(i), vertex.getZ(i)].map((v, n) => v * color[n])),
       });
+    }
+  }
+  for (const h of sc.terrainHexes) {
+    if (solids.has(`${h.q},${h.r}`) && !labels.has(`solid@${h.kind}`) && got.includes(h.kind)) {
+      bad.push(`no ROI solid@${h.kind}`);
+    }
+  }
+  if (sc.terrainSolids) {
+    const rust = new Set<string>(sc.terrainSolids.map((p: any) => `${p.q},${p.r}`));
+    for (const h of sc.terrainHexes) {
+      const key = `${h.q},${h.r}`;
+      if (solids.has(key) !== rust.has(key)) bad.push(`${key} solid: web ${solids.has(key)}, Rust ${rust.has(key)}`);
+    }
+  }
+  const same = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= TERRAIN_TOL);
+  for (const p of sc.terrainSolids ?? []) {
+    const w = solids.get(`${p.q},${p.r}`);
+    if (!w) continue;
+    for (const part of ['matrix', 'positions', 'colors'] as const) {
+      if (!same(w[part], p[part])) {
+        const at = w[part].findIndex((v, i) => Math.abs(v - p[part][i]) > TERRAIN_TOL);
+        bad.push(`${p.q},${p.r} solid ${part}: web ${w[part].length} values, Rust ${p[part].length}, first difference at ${at}: ${w[part][at]} / ${p[part][at]}`);
+      }
     }
   }
   for (const p of sc.terrainPrisms ?? []) {
@@ -855,7 +892,11 @@ function checkTerrainKinds(res: any, map: any, sc: any): void {
     }
   }
   if (bad.length) throw new Error(`web_compare terrain kinds: ${bad.join('; ')}`);
-  (window as any).__KINDS = { kinds: got.length, prisms: (sc.terrainPrisms ?? []).length };
+  (window as any).__KINDS = {
+    kinds: got.length,
+    prisms: (sc.terrainPrisms ?? []).length,
+    solids: (sc.terrainSolids ?? []).length,
+  };
 }
 // Quality low (R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230, `scene.json`
 // `lowQuality` of tests/gpu_web_compare.rs): both sides must really be low.

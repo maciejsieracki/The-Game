@@ -3965,7 +3965,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         }
     }
     if terrain_kinds::draws(&scene) {
-        scene_json = terrain_kinds::scene(&scene, &terrain.scene, &sky, &cam);
+        terrain_kinds::break_solids(&scene, &terrain.scene, &mut batches);
+        scene_json = terrain_kinds::scene(&scene, &terrain.scene, &batches, &sky, &cam);
         scene_json["camera"] = cam_json.clone().expect("terrain camera");
     }
     batches.extend(sky);

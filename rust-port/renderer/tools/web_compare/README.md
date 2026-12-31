@@ -2597,7 +2597,8 @@ the data test holds `depthTest: false`.
 
 ## Terrain kinds: `terrain_flat`, `terrain_relief`, `terrain_water` (R-CLAUDE-R3D-D1-TERENY-KOMPLET-20261231)
 
-One colour and one height ROI for each of the 8 `TerenBazowy` kinds. Code and layout:
+One colour and one height ROI for each of the 8 `TerenBazowy` kinds, and a second colour ROI on
+the relief solid of the hill and the mountain. Code and layout:
 `tests/gpu_web_compare/terrain_kinds.rs`; the whole map is one ground (deep sea, or polar land in
 `terrain_water`), without rivers or objects, so each test hex stands alone under the close
 `object_camera` (factor 0.48).
@@ -2614,21 +2615,35 @@ One colour and one height ROI for each of the 8 `TerenBazowy` kinds. Code and la
 | `morze` | `0x5594ad` `:517` | 0.18 `:190` | `terrain_water` |
 
 `color@<kind>` is inside the top face (hill and mountain: inside the front sides of the prism, the
-top is under the solid); `height@<kind>` lies over the back left edge of the surface, against the
-sea or the walls of the polar ring. No ROI is on the overlap of two prisms of different terrain at
-one height, so the z-fighting of another Mesa cannot move a ROI.
+top is under the solid). `solid@<kind>` (hill and mountain) is a 24x16 rectangle that the front
+faces of the solid cover in full (computed from the geometry, the nearest one to the middle of the
+solid).
 
-Besides the ROIs, `checkTerrainKinds` of `entry.ts` compares exactly: the kinds with ROIs against
-`TerenBazowy` of the web, and the surface top and colour of the Rust prism of every test hex against
-the web instance (tolerance 1e-5). The unit tests `every_terrain_kind_has_a_colour_and_a_height_roi`
-and `a_terrain_kind_without_roi_is_reported_missing` hold the completeness without a browser.
+`height@<kind>` lies around the middle of the back left edge of the hex at the nominal surface top.
+On every kind but the hill this is the edge of the prism, against the sea or the walls of the polar
+ring. On the hill the solid covers that edge, so `height@wzgorza` lies on the summit of the solid:
+it judges the height of the solid, not of the prism under it. An error of the hill prism height
+alone is judged by `color@wzgorza` (measured with -0.1, -0.04 and +0.04, medium and high) and by
+the exact comparison. No ROI is on the overlap of two prisms of different terrain at one height, so
+the z-fighting of another Mesa cannot move a ROI.
+
+Besides the ROIs, `checkTerrainKinds` of `entry.ts` compares exactly (tolerance 1e-5): the kinds
+with ROIs against `TerenBazowy` of the web, the surface top and colour of the Rust prism of every
+test hex against the web instance, and the instance matrix, triangle corners and corner colours of
+the hill and mountain solids. A hex with a web solid must have a `solid@` ROI. The unit tests
+`every_terrain_kind_has_a_colour_and_a_height_roi` and
+`a_terrain_kind_without_roi_is_reported_missing` hold the completeness without a browser.
 
 **Negative tests** (`WEB_COMPARE_TERRAIN`, Rust frame only; with `WEB_COMPARE_TERRAIN_ROI_ONLY=1`
 the ROIs alone judge). The whole frame PASSes every one of them; only the ROIs of the broken hex
 FAIL, medium and high:
 
 - `color:<kind>=<other>` (9 pairs, polar included) and `swap:<kind>=<other>` (9 pairs): `color@<kind>`
-  (and `height@<kind>`, except `color:wzgorza`, whose height edge is on the solid).
+  (and `height@<kind>`, except `color:wzgorza`, whose height ROI is on the solid; `color` changes the
+  prism and the coast only, `swap` of the hill and the mountain also fails `solid@<kind>`).
+- `solid:<kind>=<r>,<g>,<b>` (vertex colours of the solid multiplied; `gory` and `wzgorza` with
+  `0.5,0.5,0.5`, `0.3,0.6,0.2` and `0.85,0.85,0.85`): `solid@<kind>` (hill: `height@wzgorza` too).
+  The exact comparison fails it already at `0.99,0.99,0.99`.
 - `height:<kind>=±0.04` (all 8 kinds): `height@<kind>`. `±0.02` too, except `pustynia` at high (the
   exact comparison still fails it, and also `±0.01`).
 - `drop:<kind>`: the web page fails with "kinds without a colour and a height ROI".

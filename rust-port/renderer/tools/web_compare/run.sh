@@ -87,12 +87,13 @@
 #      landSand left out of the Rust frame only, so its ROI must fail).
 #      WEB_COMPARE_NO_RIVERS=1 (negative test of `rivers`: no river in the
 #      Rust frame, so the ribbon ROIs must fail).
-#      WEB_COMPARE_TERRAIN=color:<kind>=<other>|height:<kind>=<dy>|
-#      swap:<kind>=<other>|drop:<kind> (negative tests of terrain_flat,
-#      terrain_relief and terrain_water: colour, height or whole terrain of one
-#      hex wrong in the Rust frame, or a kind without ROI);
-#      WEB_COMPARE_TERRAIN_ROI_ONLY=1 there leaves the exact prism comparison
-#      of entry.ts out, so the ROIs alone judge (README, "Terrain kinds").
+#      WEB_COMPARE_TERRAIN=color:<kind>=<other>|solid:<kind>=<r>,<g>,<b>|
+#      height:<kind>=<dy>|swap:<kind>=<other>|drop:<kind> (negative tests of
+#      terrain_flat, terrain_relief and terrain_water: colour, solid colour,
+#      height or whole terrain of one hex wrong in the Rust frame, or a kind
+#      without ROI); WEB_COMPARE_TERRAIN_ROI_ONLY=1 there leaves the exact
+#      prism and solid comparison of entry.ts out, so the ROIs alone judge
+#      (README, "Terrain kinds").
 #      The negative tests above (and WEB_COMPARE_WRONG_CLOUDS=1), except
 #      WEB_COMPARE_WRONG_SIGNS and, as their objects are opaque and not in the
 #      draw order, WEB_COMPARE_DROP_INDEX and WEB_COMPARE_DROP_COAST, set
