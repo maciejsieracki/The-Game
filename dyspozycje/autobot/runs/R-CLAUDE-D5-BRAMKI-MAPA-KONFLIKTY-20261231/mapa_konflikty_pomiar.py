@@ -5,6 +5,9 @@ oraz symulacja dwoch wariantow formatu na tych samych, zmierzonych konfliktach (
 Uruchomienie (z katalogu worktree tematu):
     python3 -I dyspozycje/autobot/runs/R-CLAUDE-D5-BRAMKI-MAPA-KONFLIKTY-20261231/mapa_konflikty_pomiar.py
 
+Zakres: WSZYSTKIE merge'y historii (`rev-list --all --merges`), nie tylko wip i gałęzie -fc z dispatchu.
+Podział wyników (wip / gałąź z '-fc' / gałąź z 'd5') jest w statystykach.
+
 Metoda K1:
   - kandydat = merge z dwoma rodzicami, w ktorym plik zmieniony jest po OBU stronach
     wzgledem merge-base (jesli tylko jedna strona zmienila plik, git scala go czysto);
@@ -31,7 +34,7 @@ FILE = "tools/bramki-przed-push.map.json"
 WIP_REF = "origin/rust-port-wip/civ3-claude-20261220"
 RUN_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_JSON = os.path.join(RUN_DIR, "mapa-konflikty-wyniki.json")
-SCRATCH = os.environ.get("SCRATCHPAD_TMP") or "/tmp/claude-0/s/978716030049/scratchpad"
+SCRATCH = os.environ.get("SCRATCHPAD_TMP") or tempfile.gettempdir()
 
 
 def run(args, check=True):
@@ -129,13 +132,14 @@ def entries_v2(obj):
 
 
 def v2_conflicts(b, o, t):
-    n = 0
-    for i in set(b) | set(o) | set(t):
+    """Zwraca liste identyfikatorow wpisow, w ktorych obie strony zmienily wpis inaczej niz baza."""
+    out = []
+    for i in sorted(set(b) | set(o) | set(t)):
         bv, ov, tv = b.get(i), o.get(i), t.get(i)
         if ov == tv or ov == bv or tv == bv:
             continue
-        n += 1
-    return n
+        out.append(i)
+    return out
 
 
 def main():
@@ -231,7 +235,9 @@ def main():
             k2["V1_posortowane_klucze_linia_na_element"]["konflikty_razem"] += n1
             if n1 > 0:
                 k2["V1_posortowane_klucze_linia_na_element"]["merge_z_konfliktem"] += 1
-            n2 = v2_conflicts(entries_v2(bj), entries_v2(oj), entries_v2(tj))
+            wpisy2 = v2_conflicts(entries_v2(bj), entries_v2(oj), entries_v2(tj))
+            r["v2_wpisy_konfliktowe"] = wpisy2
+            n2 = len(wpisy2)
             k2["V2_plik_per_wpis"]["konflikty_razem"] += n2
             if n2 > 0:
                 k2["V2_plik_per_wpis"]["merge_z_konfliktem"] += 1

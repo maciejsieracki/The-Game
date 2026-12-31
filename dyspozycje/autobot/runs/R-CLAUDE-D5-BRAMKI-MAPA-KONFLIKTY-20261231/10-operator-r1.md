@@ -24,13 +24,14 @@ TESTY:
   - V0 bazowy (obecny format): 4 merge'y z konfliktem, 4 hunki
   - V1 posortowane klucze słowników, jeden wpis/element listy = jedna linia (kolejność elementów list zachowana): 4 merge'y z konfliktem, 7 hunków
   - V2 "plik per wpis" (tożsamość: klucz bramki / opis reguły / tekst pozaCrate; konflikt tylko gdy obie strony zmieniły ten sam wpis inaczej niż baza): 4 merge'y z konfliktem, 6 konfliktów wpisów
-  - Interpretacja: każdy z 4 konfliktów wygląda na edycję tego samego wpisu po obu stronach. Dowód: V2 zachowuje wszystkie 4 merge'y z konfliktem. Żaden wariant formatu nie zmniejsza liczby konfliktujących merge'ów. Liczby hunków (4/7) i wpisów (6) są w różnych jednostkach i nie są bezpośrednio porównywalne; miarą rozstrzygającą jest liczba merge'ów z konfliktem (4 → 4 → 4).
+  - Interpretacja (poprawiona w R1 po zarzucie Evaluatora): z 4 konfliktów 2 to edycja jednego wpisu po obu stronach (`4f636063b6`: `workflowy/rust-engine.yml`; `ec1b6dbb11`: `workflowy/tauri-gpu3d.yml`). Pozostałe 2 (`403b14af5a`, `0e5c01ce76`) to współedycja powiązanej pary wpisów: `reguly[frontend-v2.yml: kazda sciezka z paths workflow ...]` oraz `workflowy/frontend-v2.yml`, czyli reguła i plik workflow, które muszą być zgodne. Razem V2 daje 6 konfliktów wpisów = 2 + 2 + 1 + 1. Dowód: pole `v2_wpisy_konfliktowe` każdego konfliktu w `mapa-konflikty-wyniki.json` (generowane przez skrypt, nie ręcznie), V2 zachowuje wszystkie 4 merge'y z konfliktem. Żaden wariant formatu nie zmniejsza liczby konfliktujących merge'ów. Liczby hunków (4/7) i wpisów (6) są w różnych jednostkach i nie są bezpośrednio porównywalne; miarą rozstrzygającą jest liczba merge'ów z konfliktem (4 → 4 → 4).
 - K4: `git diff --check --cached` dla trzech nowych plików: czysto. Składnia skryptu sprawdzona (`ast.parse`).
 - Cargo: nie uruchamiano (brak zmian kodu). npm ci: nie uruchamiano. Katalog CARGO_TARGET_DIR nie powstał. Aplikacja Tauri nie była uruchamiana.
 
 K3 — koszt i rekomendacja:
 - Zmiana formatu (V1 lub V2) wymagałaby przepisania `tools/bramki-przed-push.map.json` (ok. 40 KB), dostosowania `tools/bramki-przed-push.mjs` (czyta mapę) i testu `tools/bramki-przed-push.test.mjs`, a V2 dodatkowo własnego sterownika scalania (merge driver w `.gitattributes`) wymagającego testu. Koszt: średni, z testami.
 - Zysk zmierzony na historii: 0 merge'ów mniej z konfliktem (4 → 4).
+- Uzupełnienie R1: w dwóch merge'ach (`403b14af5a`, `0e5c01ce76`) konflikt obejmuje dwa zależne wpisy (reguła `frontend-v2.yml` + plik `workflowy/frontend-v2.yml`). Format per wpis (V2) nie rozdziela ich, bo zmiany są ze sobą powiązane; zostają dwa konflikty w jednym merge'u. Wniosek „nie wdrażać” pozostaje bez zmian (4 → 4).
 - REKOMENDACJA: nie wdrażać żadnego z dwóch wariantów na podstawie tego pomiaru. Premisa "konflikty przy prawie każdym scaleniu paczek" NIE została potwierdzona: 4 z 2451 merge'ów. Stan obecny zostawić, a pozycję D5 poz. 109 zamknąć jako "zmierzone: rzadkie, konflikty to edycje tego samego wpisu, format nie pomaga". Gdyby konflikty wróciły w większej liczbie, ponowić pomiar (skrypt jest powtarzalny) przed decyzją o formacie.
 
 BLOKADY:

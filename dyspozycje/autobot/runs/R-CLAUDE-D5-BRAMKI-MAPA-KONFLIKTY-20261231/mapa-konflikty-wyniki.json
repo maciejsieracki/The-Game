@@ -82,7 +82,10 @@
      "wzorzec"
     ]
    ],
-   "gałąź": "remotes/origin/rust-port-wip/claude-d5-ignorowane-3d-fc~4"
+   "gałąź": "remotes/origin/rust-port-wip/claude-d5-ignorowane-3d-fc~4",
+   "v2_wpisy_konfliktowe": [
+    "workflowy/tauri-gpu3d.yml"
+   ]
   },
   {
    "merge": "4f636063b6c6f355ac607b9b1975aaaec2133a87",
@@ -100,7 +103,10 @@
      "wyjatki"
     ]
    ],
-   "gałąź": "remotes/origin/rust-port-wip/claude-d5-testy-po-clippy-fc"
+   "gałąź": "remotes/origin/rust-port-wip/claude-d5-testy-po-clippy-fc",
+   "v2_wpisy_konfliktowe": [
+    "workflowy/rust-engine.yml"
+   ]
   },
   {
    "merge": "403b14af5a0eeb60802030d04558f190f639d820",
@@ -115,7 +121,11 @@
      "lokalne"
     ]
    ],
-   "gałąź": "remotes/origin/rust-port-wip/claude-d5-piny-lista-fc~1"
+   "gałąź": "remotes/origin/rust-port-wip/claude-d5-piny-lista-fc~1",
+   "v2_wpisy_konfliktowe": [
+    "reguly[frontend-v2.yml: kazda sciezka z paths workflow (src-tauri/frontend-v2 oraz pliki spoza niego czytane przez kroki node: gra/data, gpu3d, locales, rust-port/engine/data, dyspozycje, .github/workflows) oraz sam workflow; bramka strazaca paths to frontend-ci-sciezki-testy]#1",
+    "workflowy/frontend-v2.yml"
+   ]
   },
   {
    "merge": "0e5c01ce764775fc58ace92d04a7aae163a3a126",
@@ -130,7 +140,11 @@
      "lokalne"
     ]
    ],
-   "gałąź": "remotes/origin/rust-port-wip/claude-d5-bramki-frontend-fc"
+   "gałąź": "remotes/origin/rust-port-wip/claude-d5-bramki-frontend-fc",
+   "v2_wpisy_konfliktowe": [
+    "reguly[frontend-v2.yml: kazda sciezka z paths workflow (src-tauri/frontend-v2 oraz pliki spoza niego czytane przez kroki node: gra/data, gpu3d, locales, rust-port/engine/data, dyspozycje, .github/workflows) oraz sam workflow; bramka strazaca paths to frontend-ci-sciezki-testy]#1",
+    "workflowy/frontend-v2.yml"
+   ]
   }
  ]
 }
