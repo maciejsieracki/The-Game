@@ -35,7 +35,7 @@ fn game(epoch_id: &str, seed: u32) -> PlayableGame {
         epoch_id: epoch_id.to_owned(),
         ..StartGameParams::default()
     })
-    .expect("sesja")
+    .expect("session")
 }
 
 /// Researched set of an owner in the state (empty when the owner has no entry).
@@ -51,8 +51,8 @@ fn researched(game: &PlayableGame, owner: u64) -> BTreeSet<String> {
 /// Every AI owner of the start registry must hold exactly the web set of the start epoch.
 fn assert_all_ai_owners_match_web(game: &PlayableGame, epoch_id: &str, ctx: &str) {
     let expected = web_epoch(epoch_id);
-    let plan = game.state().start_plan.as_ref().expect("plan startu");
-    assert!(!plan.ai_owners.is_empty(), "{ctx}: sesja ma AI");
+    let plan = game.state().start_plan.as_ref().expect("start plan");
+    assert!(!plan.ai_owners.is_empty(), "{ctx}: session has AI");
     for entry in &plan.ai_owners {
         assert_eq!(
             researched(game, entry.owner_id.get()),
@@ -90,8 +90,8 @@ fn ai_owners_get_web_start_techs_in_braz_and_zelazo() {
 #[test]
 fn kamien_start_gives_ai_no_techs() {
     let game = game("kamien", 11);
-    let plan = game.state().start_plan.as_ref().expect("plan startu");
-    assert!(!plan.ai_owners.is_empty(), "sesja ma AI");
+    let plan = game.state().start_plan.as_ref().expect("start plan");
+    assert!(!plan.ai_owners.is_empty(), "session has AI");
     for entry in &plan.ai_owners {
         assert!(
             researched(&game, entry.owner_id.get()).is_empty(),
@@ -118,7 +118,7 @@ fn rivals_founded_with_first_city_get_web_start_techs() {
             .state()
             .start_plan
             .as_ref()
-            .expect("plan startu")
+            .expect("start plan")
             .ai_owners
             .len();
         game.found_first_city(None).expect("first city");
@@ -126,7 +126,7 @@ fn rivals_founded_with_first_city_get_web_start_techs() {
             .state()
             .start_plan
             .as_ref()
-            .expect("plan startu")
+            .expect("start plan")
             .ai_owners
             .len();
         assert!(
@@ -142,8 +142,8 @@ fn ai_start_techs_survive_save_round_trip() {
     let mut game = game("zelazo", 11);
     game.found_first_city(None).expect("first city");
     let json = game.save_json().expect("save");
-    let (loaded, _report) = PlayableGame::load_json(&json).expect("wczytanie");
-    let plan = loaded.state().start_plan.as_ref().expect("plan startu");
+    let (loaded, _report) = PlayableGame::load_json(&json).expect("load");
+    let plan = loaded.state().start_plan.as_ref().expect("start plan");
     let expected = web_epoch("zelazo");
     for entry in &plan.ai_owners {
         assert_eq!(

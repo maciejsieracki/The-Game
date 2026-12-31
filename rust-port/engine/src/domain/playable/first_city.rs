@@ -139,9 +139,10 @@ impl PlayableGame {
         let mut plan = plan;
         self.spawn_pending_same_type_rivals(&mut ctx, &mut plan, start);
         self.spawn_pending_foreign_clusters(&ctx, &mut plan);
-        // D4-43 (web `setupAiOwnerEpoch`, main.ts:11132 for rivals and main.ts:10938 for the plan registry):
-        // every AI owner registered by the founding gets the early-epoch techs of the start epoch. Union, so
-        // owners granted at the start (`from_params_and_plan`) are not changed.
+        // D4-43 (web `setupAiOwnerEpoch`, main.ts:11132 in `spawnPendingSameTypeRivals`): rivals registered by
+        // the founding get the early-epoch techs of the start epoch. Owners of the start plan (main.ts:10938 in
+        // `applyClusterStartPlan`, run at new game main.ts:45176) are already granted at session start in
+        // `playable.rs`. Union over the whole registry, so those start grants are not changed.
         let registered_ai_owner_ids: Vec<PlayerId> =
             plan.ai_owners.iter().map(|entry| entry.owner_id).collect();
         crate::domain::player_research::grant_ai_owner_start_techs(
