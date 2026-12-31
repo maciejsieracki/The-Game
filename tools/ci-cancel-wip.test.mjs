@@ -130,7 +130,7 @@ test('the branch-rule workflows key the group by github.sha', () => {
 test('mutation: a per-ref group on the branch is red', () => {
   const workflows = readWorkflows();
   const mutated = withFile(workflows, 'tools-testy.yml', (text) =>
-    text.replace(GROUP_SHA_PART, "}}").replace("github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220' && github.sha || github.ref", 'github.ref'));
+    text.replace(GROUP_SHA_PART, 'github.ref }}'));
   const violations = findGroupViolations(mutated);
   assert.equal(violations.length, 1, violations.join('\n'));
   assert.match(violations[0], /^tools-testy\.yml: concurrency group/);
