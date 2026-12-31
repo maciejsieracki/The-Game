@@ -63,3 +63,6 @@ Zakres: na scaleniu z wip 3d6991d6a doszły nowe testy #[ignore] (m.in. window_l
 - U2: uruchom każdy dopisany test osobno na lavapipe runnerem (--tylko), wynik i czas w raporcie; niedziałających nie naprawiaj, nazwij.
 - U3: strażnik zielony, node --test tools, actionlint, KOD-EN, git diff --check.
 - U4: opisz w komunikacie strażnika, co autor nowego #[ignore] ma dopisać (plik, pola), jeśli dziś tego nie mówi.
+
+## DOPISEK 2026-12-30, RUNDA 7 (nowy test po dołączeniu wip)
+Po merge wip 62a2ddbdf (commit ec1b6dbb1186e0ef968df4c4857a5fb35a895c5c) strażnik jest czerwony: src-tauri/src/gpu3d/resize_leak_tests.rs:737 perf_battle_frame_over_a_distant_map ma #[ignore] spoza listy (17 w źródle, 16 wpisów). Dopisz wpis, uruchom test na lavapipe i zapisz wynik; popraw liczby testów tam, gdzie lista lub workflow je podają (czas joba 360 min: sprawdź, czy nadal wystarcza). Reszty nie zmieniaj. Zakres diffu rundy: od ec1b6dbb1186e0ef968df4c4857a5fb35a895c5c.

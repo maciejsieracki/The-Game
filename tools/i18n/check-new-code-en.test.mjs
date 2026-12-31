@@ -1570,7 +1570,7 @@ test('merge head: merges deeper than the head on the other side are not linted, 
   git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature into wip', 'feature']);
   const run = lint(repo, MERGE_FLAGS);
   assert.equal(run.code, 0, run.stdout + run.stderr);
-  assert.match(run.stdout, /merge commit\(s\) deeper than the head on the other side are not linted/);
+  assert.match(run.stdout, /merge commit\(s\) deeper than the head on the other side: lines a merge brings in/);
 });
 
 test('merge head: the wip parent is behind the candidate tip and no own commit is left: the other side is checked, no crash', () => {
@@ -1727,4 +1727,106 @@ test('H4 merge head without any wip ref: NOT CHECKED (exit 3) and the default br
   assert.doesNotMatch(run.stdout, /::error/);
   assert.match(run.stdout, /^nie sprawdzono: nie ustalono strony wip scalenia/m);
   assert.match(run.stdout, /git fetch --no-tags origin/);
+});
+
+// A merge that stops on a conflict. The caller writes the resolution and commits it with commit(),
+// which concludes the merge. git merge exits non-zero here, so the status is not checked.
+function mergeLeavingConflict(repo, branch) {
+  spawnSync('git', ['-C', repo, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+    '-c', 'commit.gpgsign=false', 'merge', '--no-ff', '-q', '-m', `merge ${branch}`, branch], { encoding: 'utf8' });
+}
+
+test('conflict resolution: a Polish line written by hand in the merge is a hit (plain range, CI shape)', () => {
+  // The merge resolves a conflict with a Polish comment that neither parent has: the merge is the
+  // only commit that added the line, so it is the merger's own line and must block.
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/c.mjs': 'export const a = 1;\n' }, 'root');
+  git(repo, ['update-ref', 'refs/remotes/origin/main', root]);
+  git(repo, ['checkout', '-q', '-b', 'left', root]);
+  commit(repo, { 'tools/c.mjs': 'export const a = 2;\n' }, 'left');
+  git(repo, ['checkout', '-q', '-b', 'right', root]);
+  commit(repo, { 'tools/c.mjs': 'export const a = 3;\n' }, 'right');
+  git(repo, ['checkout', '-q', 'left']);
+  mergeLeavingConflict(repo, 'right');
+  commit(repo, { 'tools/c.mjs': PL_COMMENT + 'export const a = 3;\n' }, 'merge: resolve conflict');
+  const json = lintJson(repo, ['--base', root, '--fallback-base', 'origin/main', '--mode', 'error']);
+  assert.equal(json.exitCode, 1, JSON.stringify(json));
+  assert.deepEqual(json.hits.map((hit) => `${hit.file}:${hit.kind}`), ['tools/c.mjs:comment'], JSON.stringify(json.hits));
+});
+
+test('conflict resolution: a Polish line the resolution keeps from a parent is not counted again', () => {
+  // The Polish comment is in the other side (right), which is not on the first-parent path of the
+  // merge and is not an own commit. The resolution keeps that line, so no parent-free line is added.
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/c.mjs': 'export const a = 1;\n' }, 'root');
+  git(repo, ['update-ref', 'refs/remotes/origin/main', root]);
+  git(repo, ['checkout', '-q', '-b', 'right', root]);
+  commit(repo, { 'tools/c.mjs': PL_COMMENT + 'export const a = 3;\n' }, 'right: Polish comment');
+  git(repo, ['checkout', '-q', '-b', 'left', root]);
+  commit(repo, { 'tools/c.mjs': 'export const a = 2;\n' }, 'left');
+  mergeLeavingConflict(repo, 'right');
+  commit(repo, { 'tools/c.mjs': PL_COMMENT + 'export const a = 3;\n' }, 'merge: keep the other side');
+  const json = lintJson(repo, ['--base', root, '--fallback-base', 'origin/main', '--mode', 'error']);
+  assert.equal(json.exitCode, 0, JSON.stringify(json));
+  assert.equal(json.hits.length, 0, JSON.stringify(json.hits));
+  assert.equal(json.mergedInSkipped, 1, JSON.stringify(json));
+});
+
+test('conflict resolution on wip with --check-merged-side: a Polish line written by hand is a hit', () => {
+  // The head merge has one side at the wip tip (exact match, so the wip side is known). The line the
+  // resolution writes by hand is in no parent: the head pass counts it.
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/c.mjs': 'export const a = 1;\n' }, 'root');
+  git(repo, ['update-ref', 'refs/remotes/origin/main', root]);
+  git(repo, ['checkout', '-q', '-b', 'wip']);
+  const wipTip = commit(repo, { 'tools/c.mjs': 'export const a = 4;\n' }, 'wip work');
+  git(repo, ['update-ref', WIP_REF, wipTip]);
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/c.mjs': 'export const a = 5;\n' }, 'feature: own');
+  mergeLeavingConflict(repo, 'wip');
+  commit(repo, { 'tools/c.mjs': PL_COMMENT + 'export const a = 5;\n' }, 'merge wip: resolve conflict');
+  const json = lintJson(repo, [...WIP_GATE_FLAGS, '--mode', 'error']);
+  assert.equal(json.exitCode, 1, JSON.stringify(json));
+  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/c.mjs'], JSON.stringify(json.hits));
+});
+
+test('zero base with a configured wip pattern and no wip ref in the clone: NOT CHECKED (exit 3) with the fetch', () => {
+  // Without the wip ref the base would be the default branch and its whole history would be linted.
+  // The check must say NOT CHECKED, never red on history and never green.
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'root');
+  git(repo, ['update-ref', 'refs/remotes/origin/main', root]);
+  git(repo, ['checkout', '-q', '-b', 'own', root]);
+  commit(repo, { 'tools/c.mjs': CLEAN_JS + PL_COMMENT }, 'own: Polish comment');
+  const flags = [
+    '--base', ZERO_SHA, '--fallback-base', 'origin/main', '--push', '--mode', 'error',
+    '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*',
+  ];
+  const run = lint(repo, flags);
+  assert.equal(run.code, 3, run.stdout + run.stderr);
+  assert.doesNotMatch(run.stdout, /::error/);
+  assert.match(run.stdout, /^nie sprawdzono: brak refu wip/m);
+  assert.match(run.stdout, /git fetch --no-tags origin/);
+  // Without any configured wip pattern the same range is linted as before (the guard is opt-in by pattern).
+  const plain = lint(repo, ['--base', ZERO_SHA, '--fallback-base', 'origin/main', '--push', '--mode', 'error']);
+  assert.equal(plain.code, 1, plain.stdout + plain.stderr);
+  assert.doesNotMatch(plain.stdout, /nie sprawdzono:/);
+});
+
+test('conflict resolution: a line the merge repeats from a parent (text in a parent) is not counted as the merger\'s own', () => {
+  // The right side has the Polish comment once. The resolution keeps it and repeats it at the end: blame
+  // gives the second copy to the merge, but a parent has that text, so the rule for lines brought in by
+  // the merge applies and nothing blocks.
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/c.mjs': 'export const a = 1;\n' }, 'root');
+  git(repo, ['update-ref', 'refs/remotes/origin/main', root]);
+  git(repo, ['checkout', '-q', '-b', 'right', root]);
+  commit(repo, { 'tools/c.mjs': PL_COMMENT + 'export const a = 3;\n' }, 'right: Polish comment');
+  git(repo, ['checkout', '-q', '-b', 'left', root]);
+  commit(repo, { 'tools/c.mjs': 'export const a = 2;\n' }, 'left');
+  mergeLeavingConflict(repo, 'right');
+  commit(repo, { 'tools/c.mjs': PL_COMMENT + 'export const a = 3;\n' + PL_COMMENT }, 'merge: repeat the line');
+  const json = lintJson(repo, ['--base', root, '--fallback-base', 'origin/main', '--mode', 'error']);
+  assert.equal(json.exitCode, 0, JSON.stringify(json));
+  assert.equal(json.hits.length, 0, JSON.stringify(json.hits));
 });

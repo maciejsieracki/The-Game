@@ -352,12 +352,6 @@
       "bytes": 6550
     },
     {
-      "path": "src/ui/empireOverlayHud.ts",
-      "pin": "edb8fb56:gra/src/ui/empireOverlayHud.ts",
-      "sha256": "c5fd7d46ad939251b35280ae03e13393a2e25e1f9dcc1e982b8159db7fbb95f7",
-      "bytes": 6333
-    },
-    {
       "path": "src/ui/empirePanelSectionMap.ts",
       "pin": "edb8fb56:gra/src/ui/empirePanelSectionMap.ts",
       "sha256": "0ed29bdb871326613f6add9357213fecb6f98389e564786cd7e1a3e3e44c413c",

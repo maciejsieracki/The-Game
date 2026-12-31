@@ -178,14 +178,15 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.67 / 0.07 / 0.9871 | 0.67 / 0.07 / 0.9871 | unit_figure 2.93 / 2.21 / 0.9395 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9890 | 0.30 / 0.16 / 0.9890 | owce@10,10#0 0.68 / 0.00 / 0.9781 | PASS |
 
-All 66 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 74 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
 `worker_fields`, `token_signs`, `general_ring*`, `move_range`, `relief_objects`, `galley`,
 `herd_oasis`, `roads`, `trade_routes`,
 `siege`, `build_highlight`, `terraces`, `unit_plates`, `owner_colors`, `battle_*`,
-`map_flat`, `map_flattened`, `map_hills`, `map_mountains`, `map_forest`.
+`map_flat`, `map_flattened`, `map_hills`, `map_mountains`, `map_forest`,
+`fog_sight`, `stack_moved`, `unit_embarked`, `city_entered`.
 
 The `shadow:*` ROIs of the city and unit scenes are not in this table, see
 "Shadow ROIs".
@@ -428,7 +429,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 66 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 74 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -1346,7 +1347,7 @@ Rust `draw_order`; the page compares it with the sorted render lists of three.js
 fails the scene. So does a web object without a Rust counterpart (`webOnly`: no
 object with the same renderOrder and sort point within 1e-3): its pairs would drop
 out of the comparison, and the ROIs do not see a drawn object whose sort point is
-wrong. `webOnly` is 0 in all 66 scenes, in medium and in high. Negative tests that
+wrong. `webOnly` is 0 in all 70 scenes, in medium and in high. Negative tests that
 change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
 `_DROP_LABEL`, `_LABEL_SCALE`, `_WRONG_CLOUDS`) set `webOnlyAllowed` in
 `scene.json`, so they fail by their ROIs. `WEB_COMPARE_DROP_INDEX` does not need
@@ -2057,7 +2058,7 @@ judged here as an improvement layer, which builds the same group.
 
 ## Battle board (R-CLAUDE-R3D-D1-SCENA-BITWA-TEREN-20261224)
 
-The empty tactical battle (no units). `battle_entry.ts` runs the real
+The empty tactical battle (units: next section). `battle_entry.ts` runs the real
 `BattleScene` of the pin: `new BattleScene(opts)` with two empty armies, with its HTML
 interface in the page. No code of the class is copied or replaced; the page only stands in
 for the browser:
@@ -2171,3 +2172,183 @@ keeps it on in a negative test):
 `brickRed` (city with `mury`: the stone wall in 0x8b3a2a, `siegeWall.ts:1218-1224`) is in
 `SiegeWallOpts`; `battle_siege` compares its colours with the web `buildSiegeWall`. The
 window does not get it yet: `BattleFortDto` has no field for it.
+
+## Battle units (R-CLAUDE-R3D-D1-SCENA-BITWA-JEDNOSTKI-20261225)
+
+The board above with two armies. `battle.rs` names only the type, owner colour, HP, morale
+and ammunition of each unit (`armies`); everything else each side finds by itself:
+
+- web: `new BattleScene(opts)` places and builds the units (`_placeUnits`,
+  `battleScene.ts:5276`, `_placeSiegeDefenders`, `:4442`); morale and ammunition are set on
+  the unit and drawn by `_updateMoraleBar` / `_updateAmmoBar`; a unit with `place` is put
+  there by `_moveDeployUnit`; a step is `_doMove`, a blow `_doMeleeAttack`;
+- Rust: `civ-engine` places the units and gives their turns (`engine_inputs`),
+  `build_battle_scene_with_units_fort` draws them, `BattlePlayback` plays the steps and
+  blows and `billboard_all` turns the bars, all as in the window
+  (`src-tauri/src/gpu3d/battle.rs`: `show`, `play`, `drawn`).
+
+**One moment.** The orders start at whole frames of 16 ms and both sides stop at `now` of
+the scene: the page feeds the class loop frame by frame through its own clock, Rust calls
+`play_until` for the same frames. No random number touches the picture: the battle does not
+start by itself, and the hit roll (`Math.random`, `:8960`) falls 150 ms into a blow, after
+`now`. The other calls are sound.
+
+| scene | shows |
+|---|---|
+| `battle_units` | 12 units of 12 types, both sides, bars from full to 5 %, a shooter without ammunition, a commander (the web draws no mark on it) |
+| `battle_units_siege` | the wall of `battle_siege`: defenders on the walk and behind it, ram, archer and swordsman in front |
+| `battle_units_move` | hills, 592 ms: steps 32-160 ms old, onto a hill, from hill to hill and on the flat, one unit turned to the side |
+| `battle_units_attack` | 864 ms, the player defends: blows 48, 112 and 144 ms old, going out and coming back |
+
+Before the picture the page compares every unit: cell, position, turn, scale, matrices of
+the model and the bars, width, place, visibility and colour of the three bars, and the side
+colour, at most 1e-6 (measured: 7e-18); and, as on the empty board, every drawn object, now
+also with the hash of its vertices, metalness, roughness, emissive colour, side and flags.
+11 041 - 12 614 objects are equal.
+
+MAE / BAD% / SSIM:
+
+| scene | medium, frame | worst unit ROI | high, frame | worst unit ROI |
+|---|---|---|---|---|
+| `battle_units` | 0.34 / 0.11 / 0.9924 | bars@16 4.63 / 9.97 / 0.9477 | 0.21 / 0.10 / 0.9936 | bars@16 4.58 / 9.76 / 0.9480 |
+| `battle_units_siege` | 0.28 / 0.06 / 0.9942 | bars@13 4.37 / 8.47 / 0.9584 | 0.13 / 0.05 / 0.9960 | bars@13 4.22 / 8.12 / 0.9599 |
+| `battle_units_move` | 0.26 / 0.06 / 0.9941 | bars@22 3.68 / 5.28 / 0.9240 | 0.14 / 0.06 / 0.9957 | bars@23 4.12 / 9.46 / 0.9331 |
+| `battle_units_attack` | 0.27 / 0.04 / 0.9935 | bars@22 3.77 / 4.69 / 0.9327 | 0.12 / 0.04 / 0.9957 | bars@21 3.00 / 5.86 / 0.9668 |
+
+ROIs: `unit@<id>` (model), `bars@<id>` (frame and three bars) and `flag@<id>` of every unit
+whose part is whole in the frame. A bar is about 2.5 px high, so the differences there are
+its slanted edges; they are the narrowest margin (BAD% 9.97 of 12).
+
+Negative tests (Rust frame only), ROIs that fail and the lowest SSIM among them, medium /
+high the same number of ROIs:
+
+| test | `battle_units` | `_siege` | `_move` | `_attack` |
+|---|---|---|---|---|
+| `WEB_COMPARE_DROP_LABEL=unit@<id>` | 21: 0.62, 16: 0.40 | 11: 0.44, 25: 0.53 | | |
+| `=hp@22`, `=flag@25`, `=frame@11` | 0.84, 0.63, 0.82 | | | |
+| `WEB_COMPARE_BATTLE=wrong-side` | 25 (flag MAE 30-39) | 11 | 14 | 14 |
+| `=wrong-facing` | 26, 0.21 | 12, 0.28 | 16, 0.38 | 15, 0.30 |
+| `=flat-bars` (not turned to the camera) | 32 | 14 | 17 | 15 |
+| `=other-moment` (48 ms earlier) | | | 16, -0.10 | 12, below 0 |
+| `=wrong-hp` (0.4 of the bar) | 11, 0.83 | 4, 0.86 | | |
+| `=wrong-morale` (0.4 of the bar) | 11, 0.80 | | | |
+| `=wrong-ammo` (the rest for the fill) | 6, 0.83 | | | |
+| `=wrong-owner` | 1, 0.89 | | | |
+
+What the picture does not catch well, the data comparison does (`WEB_COMPARE_BATTLE_DATA=1`:
+all of them fail there):
+
+- the owner colour of the models: it is a small part of a figure and only one ROI fails, by
+  a hair (0.8882 of 0.90); `objects` fails;
+- a small error of a bar: 0.4 of the ammunition bar fails by a hair too, less passes;
+  `units` compares the width to 1e-6.
+
+Not here: death, damage, projectiles, engines, orders and selection have their own topics.
+The web takes a dead unit away at once (`_startFade` -> `_removeUnitFromScene`, `:9910`);
+nothing fills `fadingUnits`, so `_tickFades` never dims anything.
+
+## After a march, under the fog (R-CLAUDE-R3D-D1-SCENY-MGLA-RUCH-20261225)
+
+`fog_sight`, `stack_moved`, `unit_embarked` and `city_entered` show the frame of the
+game after a march order. `scene.json` `sessionMove` holds only the state before the
+order (units, cities, wonders, order); each side computes the rest with its own rules:
+sight and fog, stack representatives and their vitals, the path, embarking, the reach.
+The page (`session_move.ts`) compares its results with those of the port
+(`engine_inputs`, `session_move`) and fails on any difference. The Rust frame goes through
+`FrameInputs` / `MapScene`: the frame before the order, the glide of the whole stack, the
+frame after it, then the batches of the window. The window itself does not draw the
+medallions, the `×N` badges and the band of a general yet (ZADANIA-DZIALOW, D1-27); here
+they come from the same `gpu` functions. Sizes: 1280 × 800, `fog_sight` 1920 × 1200.
+
+What the web draws on a hex, by fog state (pin `07d2fbd72`, `gra/src`):
+
+| object | visible | explored | unknown | source |
+|---|---|---|---|---|
+| forest, jungle | 1 | 0.175 | no | `render/scene.ts:3307-3329`, `render/fogDim.ts:16-26` |
+| own city, outline, badge | 1 | 1 | 1 | `render/cities.ts:740-748` |
+| foreign city, outline, badge | 1 | no | no | `render/cities.ts:749-762`, `main.ts:13082-13086` |
+| wonder, own or foreign | 1 | no | no | `render/wonderRenderer.ts:114-123` |
+| own unit, own garrison | 1 | 1 | 1 | `game/visibility.ts:327-336` |
+| foreign unit | 1 | no | no | `game/visibility.ts:334` |
+| foreign garrison | no | no | no | `game/visibility.ts:333` |
+| plate, medallion, `×N` | as the token | | | children of the token, `render/units.ts:6228-6307` |
+| shadow of a forest or jungle (high) | yes | yes | no | `castShadow` `render/scene.ts:1884`, `:1896`; the clump keeps its matrix, `:3315-3329` |
+| shadow of an own city (high) | yes | yes | yes | `render/cities.ts:740-748` |
+| shadow of a foreign city or a wonder (high) | yes | no | no | an invisible group casts nothing; `castShadow` `render/wonderModels.ts:38`, `:49`, `:59` |
+| shadow of a unit | no | no | no | `castShadow` never set in `render/units.ts` |
+
+**Explored without ground.** `setFog` repaints only the hexes that enter or leave
+`visible` (`scene.ts:3561-3572`). A hex known from the march alone
+(`computeVisibleAlongPath`) never does, so on both sides it stays black, like an unknown
+one, while its forest is drawn dimmed. In `fog_sight` those are 8,4 (jungle) and 7,8
+(hidden unit); the explored hexes 5,8, 6,5, 6,7 and 7,4 were visible before the order and
+have their dimmed ground.
+
+An object that is drawn at all is never dimmed, except forests, terrain and the map
+objects of `fog_objects`. An own city or unit always sees its hex, so its last two
+columns cannot come up in a game: `tests/fog_object_states.rs` checks every cell of the
+table as data, `fog_sight` has a ROI for each cell the rules can produce.
+
+After a move (`main.ts:44084-44194`, `render/units.ts`):
+
+| | what stays | where |
+|---|---|---|
+| stack | one token: the strongest fighting unit, whichever got the order; `×N` and the plate of the whole stack hang on it, the others are hidden | `game/stack-leader.ts:26-41`, `units.ts:6266-6307` |
+| general | the band of seven hexes follows to the new hex | `units.ts:6915-6932` |
+| forest | none under a displayed unit, back again on the hex it left | `main.ts:14554-14562`, `scene.ts:3164-3170` |
+| on water | the token is built again: figure × 0.78, raised by 0.10, in a boat | `units.ts:5709-5757`, `:6120-6151` |
+| in a city | token × 1.22, raised by 0.28 and 0.38 in front of the centre | `units.ts:5982-6002` |
+
+**Group order.** `_applyCityTokenStyle` sets `renderOrder = 55` on the token *group*. three
+passes it to the children as `groupOrder`, which its render lists compare before
+`renderOrder` (`WebGLRenderer.projectObject`); groups inside the token (plate, badge row,
+stars) start again at 0. The siege marker (80) and its camps (85) are the only other groups
+with an order (`siegeMarker.ts:107`, `:208`). So the rings and the `×N` badge of a unit in a city are drawn over
+everything transparent: its own plate, the badge and the outline of the city, the reach
+discs. The port knew only `renderOrder`; before the fix the web drew 25 overlapping pairs of
+`city_entered` in another order and the ring was missing over the badge of the city. Now
+`MeshBatch::group_order` holds it.
+
+**Depth without a depth test.** The badge of a city has `depthTest: false` and the default
+`depthWrite: true`. WebGL writes no depth while `DEPTH_TEST` is disabled, wgpu does, so the
+badge still hid the ring after the fix of the order. The mesh pipeline now writes depth only
+with a depth test. ROI `ring_on_badge@11,7` measures both (SSIM before / after: medium
+0.8755 / 0.9933, high 0.9383 / 0.9978; in high the order is caught by `drawOrder`, the depth
+by `no_depth_test_writes_no_depth` of `tests/gpu_materials.rs`).
+
+ROIs: `<object>@q,r[:<fog state>][:hidden]`; `:hidden` = the web draws nothing there. The
+box comes from the same state with the fog off. In high also `shadow:<forest|city|wonder>@q,r`
+on every hex with ground, with `:hidden` for an object the fog hides. A hex without ground
+has no shadow ROI: nothing there receives a shadow, so it could not fail;
+`shadow_casters_in_every_fog_state` of `tests/fog_object_states.rs` checks the casters of
+every cell of the table instead. No ROI on the digits of the power box ("Fonts").
+
+MASKED, MAE / BAD% / SSIM (2026-12-25):
+
+| scene | ROIs medium / high | medium | worst ROI | high | worst ROI |
+|---|---|---|---|---|---|
+| fog_sight | 41 / 50 | 0.12 / 0.07 / 0.9943 | unit@11,6:visible 0.98 / 0.35 / 0.9619 | 0.16 / 0.02 / 0.9960 | unit@12,7:visible 1.58 / 0.00 / 0.9703 |
+| stack_moved | 17 / 19 | 0.28 / 0.25 / 0.9852 | plate@12,7 1.30 / 2.32 / 0.9185 | 0.30 / 0.11 / 0.9882 | stack@12,7 4.15 / 2.92 / 0.9449 |
+| unit_embarked | 8 / 8 | 0.35 / 0.18 / 0.9926 | stack@13,7 3.79 / 3.48 / 0.9542 | 0.28 / 0.07 / 0.9937 | stack@13,7 4.43 / 3.53 / 0.9459 |
+| city_entered | 19 / 21 | 0.57 / 0.28 / 0.9863 | stack@11,7 4.39 / 3.81 / 0.9325 | 0.46 / 0.15 / 0.9871 | stack@11,7 4.97 / 3.69 / 0.9295 |
+
+Negatives: `WEB_COMPARE_DROP_LABEL=<object>@q,r` leaves out one object,
+`WEB_COMPARE_MOVE=<mode>` breaks a rule (list in `tests/gpu_web_compare/session_move.rs`).
+
+| what | fails by (SSIM medium / high) |
+|---|---|
+| `undimmed` | `forest@6,5` 0.7445 / 0.7530, `forest@7,4` and `forest@8,4` (jungle) 0.7190 / 0.7201 and 0.7329 / 0.7277 |
+| `fogless` | every `:hidden` ROI (18 / 20), 0.03-0.62; in high `shadow:wonder@5,8` 0.1496, `shadow:city@6,7` 0.5332 |
+| `no-cast` (high only) | every other `shadow:` ROI of `fog_sight`: forests 0.7862 (`14,7`, a faint shadow in the web too) and 0.6260, jungles 0.5428 and 0.5571, `wonder@13,5` 0.2641, cities 0.3944 and 0.4268 |
+| any object left out | its own ROI, at most 0.8889 (`city@11,7`, behind the unit); an outline (one pixel wide) by `drawOrder` only (`webOnly` 2) |
+| `no-boat` | `unit@13,7` 0.4210 / 0.4381 |
+| `×N` left out | `stack@…` 0.37-0.46 |
+| `mover` | `unit@12,7` 0.5848 / 0.6015 |
+| `forest-kept` | `unit@12,7` 0.7824 / 0.7587 |
+| `behind` | `unit@11,7` 0.4352 / 0.4501, `city@11,7` 0.3091 / 0.3176 |
+| `flat-order` | `drawOrder`: 25 wrong pairs in both |
+
+Not covered: the web repaints the badge of a foreign city a move has just revealed only at
+the next `syncStatChips` (`syncUnitsRender` runs before `applyFogVisibility`,
+`main.ts:13502-13503`, `cities.ts:643-656`), so it lacks its badge until the next sync; the
+port draws the badge at once. The scenes have no such city.

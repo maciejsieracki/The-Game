@@ -95,7 +95,7 @@ export function showCultureOverlay(data: CultureOverlayData, onClose?: () => voi
   }
   body += /*q'*/`<table><tr><th>${t('eohd-miasto')}</th><th>${t('eohd-kultura')}</th><th>${t('eohd-zasieg')}</th></tr>`;
   for (const c of data.cities) {
-    body += '<tr><td>' + esc(c.name) + '</td><td>' + c.kultura + '</td><td>' + c.borderRadius + ' hex</td></tr>';
+    body += '<tr><td>' + esc(c.name) + '</td><td>' + c.kultura + '</td><td>' + t('hex-liczba', { count: String(c.borderRadius), countNum: c.borderRadius }) + '</td></tr>';
   }
   body += '</table>';
   if (data.sourcesNote) {
