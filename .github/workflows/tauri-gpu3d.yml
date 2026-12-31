@@ -92,6 +92,8 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
       - "rust-port/i18n/**"
       - ".github/workflows/tauri-gpu3d.yml"
       - ".github/scripts/apt-install.sh"
+      - "tools/ignorowane-testy*.mjs"
+      - "tools/ignorowane-testy-lista.json"
       - "tools/gpu3d-czasy.mjs"
   push:
     paths:
@@ -103,14 +105,28 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
       - "rust-port/i18n/**"
       - ".github/workflows/tauri-gpu3d.yml"
       - ".github/scripts/apt-install.sh"
+      - "tools/ignorowane-testy*.mjs"
+      - "tools/ignorowane-testy-lista.json"
       - "tools/gpu3d-czasy.mjs"
   workflow_dispatch:
+    inputs:
+      testy_ignorowane:
+        description: "Run every #[ignore] test of gpu3d and the renderer, one by one (job ignorowane)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+# The manual run (testy_ignorowane=true, job ignorowane, up to 360 min, the job timeout) gets its own
+# group. Otherwise a push to the same branch would cancel it, and a manual run would
+# cancel a running push gate. On push and pull_request `inputs` is empty, so their
+# group is the "auto" one, as before. A manual run without the flag also joins "auto".
+# Two manual runs with the flag share the "reczny" group and cancel-in-progress is
+# true, so the second one cancels the first one still running. Start a manual run
+# only when no other one runs on the same ref.
 concurrency:
-  group: tauri-gpu3d-${{ github.workflow }}-${{ github.ref }}
+  group: tauri-gpu3d-${{ github.workflow }}-${{ github.ref }}-${{ inputs.testy_ignorowane && 'reczny' || 'auto' }}
   cancel-in-progress: true
 
 jobs:
@@ -146,7 +162,18 @@ jobs:
         run: echo "GPU3D_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+
+      # Guard for the #[ignore] tests of gpu3d and the renderer: every ignore has
+      # a reason and an entry in tools/ignorowane-testy-lista.json, and every entry
+      # still exists in the source. It needs no build, so it runs first.
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Guard list of #[ignore] tests
+        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --straznik
 
       - name: Install Tauri system libraries and Mesa lavapipe
         run: |
@@ -159,7 +186,7 @@ jobs:
       # The timing stage (tools/gpu3d-czasy.mjs) runs on node, so node is pinned
       # like in bridge-contract.yml and msrv.yml instead of relying on the runner image.
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
 
@@ -238,3 +265,60 @@ jobs:
             exit 0
           fi
           node "$SCRIPT" podsumuj --czasy "$TIMES" --start-s "$GPU3D_JOB_START" --limit-min 30 --prog-s 30 --md "$GITHUB_STEP_SUMMARY"
+
+  # Manual run only (workflow_dispatch with testy_ignorowane=true). Every
+  # #[ignore] test of the gpu3d feature and of the renderer runs alone, with a
+  # time limit, and all of them run even after a red one. A test is green only
+  # with its own "running 1 test" and "ok. 1 passed" lines and without SKIPPED.
+  # Each test adds its own section to the Step Summary (row, measurements, no
+  # thresholds) as soon as it ends, and a "running now" line before it starts.
+  # The job does not run on push or pull_request, so it blocks no push.
+  ignorowane:
+    name: Ignored gpu3d and renderer tests, one by one (manual)
+    if: github.event_name == 'workflow_dispatch' && inputs.testy_ignorowane
+    runs-on: ubuntu-latest
+    # 360 min is the hosted-runner maximum. The worst case, summed from the code,
+    # is larger: 17 tests x 900 s limit = 255 min (tools/ignorowane-testy-lista.json),
+    # plus 5 test-binary builds x 3600 s cap = 300 min (one build per group in
+    # tools/ignorowane-testy.mjs: src-tauri gpu3d lib dev; src-tauri gpu3d lib
+    # release (T04-T07 and T15, documented with --release); renderer pick_terrain_accel
+    # release; renderer view_frame_objects release; renderer view_frame_objects dev
+    # with feature gpu), plus the apt install, the Rust install and the checkout,
+    # which have no cap. That is 555 min or more, so 360 does not guarantee the
+    # worst case. The Step Summary gets each test's section
+    # when that test ends (tools/ignorowane-testy.mjs), so a run cut off by this
+    # limit keeps every finished test and names the one that was running.
+    timeout-minutes: 360
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_BUILD_JOBS: 2
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_PROFILE_TEST_OPT_LEVEL: 1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Guard list of #[ignore] tests
+        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --straznik
+
+      - name: Install Tauri system libraries and Mesa lavapipe
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" build-essential file libssl-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libwebkit2gtk-4.1-0 libwebkit2gtk-4.1-dev mesa-vulkan-drivers libvulkan1
+
+      - name: Install Rust 1.100.1
+        id: rust
+        uses: dtolnay/rust-toolchain@1.100.1
+
+      # REQUIRE_GPU=1 is set by the runner for every test. Exit 1 when a test is
+      # red (it is named in the log and in the Step Summary); the summary is
+      # written even then.
+      - name: Run every listed #[ignore] test alone (Step Summary)
+        if: steps.rust.outcome == 'success'
+        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --uruchom

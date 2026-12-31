@@ -1,0 +1,158 @@
+// Tests for tools/fixtures-generatory.mjs (guard of the renderer fixture generators).
+// Run: node --test tools/fixtures-generatory.test.mjs
+// The mutation tests run on copies of the fixtures tree in a temporary directory; the
+// repository is not changed.
+
+import assert from 'node:assert/strict';
+import { readFile, rm, mkdir, writeFile, mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import {
+  CI_GENERATORS,
+  FIXTURES_DIR,
+  INVENTORY,
+  HELPERS,
+  checkCiGenerators,
+  REF_CACHE_DEFAULT,
+  checkInventory,
+  checkRecipeCoverage,
+  copyFixtures,
+} from './fixtures-generatory.mjs';
+import { RECIPES, runReproduction } from './fixtures-repro.mjs';
+
+async function withCopy(fn) {
+  const base = await mkdtemp(join(tmpdir(), 'fixtures-copy-'));
+  try {
+    const root = await copyFixtures(join(base, 'fixtures'));
+    return await fn(root, base);
+  } finally {
+    await rm(base, { recursive: true, force: true });
+  }
+}
+
+test('inventory lists all 38 generators and 20 helpers: every script of the fixtures tree and nothing else', async () => {
+  const inv = await checkInventory(FIXTURES_DIR);
+  assert.deepEqual(inv.problems, []);
+  assert.equal(INVENTORY.length, 38);
+  assert.equal(HELPERS.length, 20);
+  assert.equal(inv.count, 58);
+  assert.equal(inv.listed, 58);
+});
+
+test('decor/box_sign.mjs (outside the gen* pattern) is a LOCAL generator in the decor recipe', () => {
+  const e = INVENTORY.find((x) => x.file === 'decor/box_sign.mjs');
+  assert.equal(e?.klass, 'LOCAL');
+  const decor = RECIPES.find((r) => r.id === 'decor');
+  assert.ok(decor.files.includes('decor/box_sign.mjs'), decor.files.join(', '));
+  assert.deepEqual(checkRecipeCoverage(RECIPES), []);
+});
+
+test('CI generators reproduce the committed fixtures byte for byte, tree unchanged', async () => {
+  const ci = await checkCiGenerators({ root: FIXTURES_DIR });
+  assert.deepEqual(ci.problems, []);
+  assert.equal(ci.results.length, CI_GENERATORS.length);
+  for (const r of ci.results) assert.ok(r.compared.length > 0, `${r.id} compared no output`);
+});
+
+test('a changed version string in a fixture is masked (green)', async () => {
+  await withCopy(async (root, base) => {
+    const path = join(root, 'jsmath', 'manifest.json');
+    const text = await readFile(path, 'utf8');
+    await writeFile(path, text.replace(/"node"\s*:\s*"[^"]*"/, '"node": "v0.0.0"'));
+    await mkdir(join(base, 'work'), { recursive: true });
+    const ci = await checkCiGenerators({ root, workDir: join(base, 'work') });
+    assert.deepEqual(ci.problems, []);
+  });
+});
+
+test('one flipped byte in a committed .bin fixture is red and names the file', async () => {
+  await withCopy(async (root, base) => {
+    const path = join(root, 'jsmath', 'sin.bin');
+    const bytes = await readFile(path);
+    bytes[1000] ^= 0x01;
+    await writeFile(path, bytes);
+    await mkdir(join(base, 'work'), { recursive: true });
+    const ci = await checkCiGenerators({ root, workDir: join(base, 'work') });
+    assert.equal(ci.ok, false);
+    assert.ok(ci.problems.some((p) => p.startsWith('jsmath/sin.bin')), ci.problems.join('\n'));
+    assert.equal(ci.problems.length, 1, ci.problems.join('\n'));
+  });
+});
+
+test('a generator that is not in the inventory is red', async () => {
+  await withCopy(async (root) => {
+    await writeFile(join(root, 'jsnum', 'gen_extra.mjs'), 'process.stdout.write("");\n');
+    const inv = await checkInventory(root);
+    assert.deepEqual(inv.problems, [
+      'script not in inventory or helpers (add it to tools/fixtures-generatory.mjs): jsnum/gen_extra.mjs',
+    ]);
+  });
+});
+
+test('a new script outside the gen* pattern (like box_sign.mjs) is red and named', async () => {
+  await withCopy(async (root) => {
+    await writeFile(join(root, 'decor', 'render_extra.mjs'), 'process.stdout.write("");\n');
+    const inv = await checkInventory(root);
+    assert.deepEqual(inv.problems, [
+      'script not in inventory or helpers (add it to tools/fixtures-generatory.mjs): decor/render_extra.mjs',
+    ]);
+  });
+});
+
+test('a listed generator whose file is gone is red (inventory and run)', async () => {
+  await withCopy(async (root, base) => {
+    await rm(join(root, 'jsnum', 'gen_to_fixed.mjs'));
+    const inv = await checkInventory(root);
+    assert.ok(inv.problems.includes('inventory entry has no file: jsnum/gen_to_fixed.mjs'));
+    await mkdir(join(base, 'work'), { recursive: true });
+    const ci = await checkCiGenerators({ root, workDir: join(base, 'work') });
+    assert.equal(ci.ok, false);
+    assert.ok(ci.problems.some((p) => p.startsWith('jsnum/gen_to_fixed: generator failed')), ci.problems.join('\n'));
+  });
+});
+
+test('a generator that writes nothing is red', async () => {
+  await withCopy(async (root, base) => {
+    await writeFile(join(root, 'unit_core', 'gen_trig.mjs'), 'export {};\n');
+    await mkdir(join(base, 'work'), { recursive: true });
+    const ci = await checkCiGenerators({ root, workDir: join(base, 'work') });
+    assert.equal(ci.ok, false);
+    assert.ok(ci.problems.some((p) => p.includes('wrote no output') || p.includes('output set differs')), ci.problems.join('\n'));
+  });
+});
+
+// Round 3 (K3 variant b): LOCAL and REPIN reproduction recipes.
+
+test('recipes cover every LOCAL and REPIN generator of the inventory, and only those', () => {
+  assert.deepEqual(checkRecipeCoverage(RECIPES), []);
+  const withoutCamera = RECIPES.filter((r) => r.id !== 'camera');
+  const problems = checkRecipeCoverage(withoutCamera);
+  assert.ok(problems.some((p) => p.includes('camera/gen.ts')), problems.join('\n'));
+  const extra = [...RECIPES, { ...RECIPES[0], id: 'extra', files: ['jsmath/gen.mjs'], klass: 'LOCAL' }];
+  assert.ok(checkRecipeCoverage(extra).some((p) => p.includes('jsmath/gen.mjs')));
+});
+
+test('reproduction without the pin or the network is not checked (unavailable), never green', async () => {
+  const work = await mkdtemp(join(tmpdir(), 'fixtures-repro-noroot-'));
+  try {
+    await assert.rejects(
+      runReproduction({ root: FIXTURES_DIR, only: ['camera'], work, repoRoot: join(work, 'no-such-repository') }),
+      (err) => err.unavailable === true,
+    );
+  } finally {
+    await rm(work, { recursive: true, force: true });
+  }
+});
+
+test('mutation: one byte of a committed LOCAL output changed in a copy turns the reproduction red', async () => {
+  await withCopy(async (root, base) => {
+    const path = join(root, 'camera', 'camera.json');
+    const bytes = await readFile(path);
+    bytes[Math.floor(bytes.length / 2)] ^= 0x01;
+    await writeFile(path, bytes);
+    const r = await runReproduction({ root, only: ['camera'], work: join(base, 'work'), cacheDir: REF_CACHE_DEFAULT });
+    assert.equal(r.ok, false);
+    assert.ok(r.problems.some((p) => p.startsWith('camera/camera.json')), r.problems.join('\n'));
+  });
+});
