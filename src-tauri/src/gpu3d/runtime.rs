@@ -142,6 +142,18 @@ pub(crate) fn notify_first_frame(hook: &mut Option<Box<dyn FnOnce() + Send>>) {
     }
 }
 
+/// Runs after each present attempt of the render loop: the first-frame hook
+/// fires only for a frame that was really presented while a session scene exists.
+pub(crate) fn after_present(
+    outcome: &PresentOutcome,
+    has_scene: bool,
+    hook: &mut Option<Box<dyn FnOnce() + Send>>,
+) {
+    if matches!(outcome, PresentOutcome::Presented) && has_scene {
+        notify_first_frame(hook);
+    }
+}
+
 /// Starts the render thread.
 ///
 /// # Errors
@@ -1706,9 +1718,9 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
                     with_stats(&stats, |s| s.frames_presented += 1);
                     if world.scene.is_some() {
                         autopilot_frames += 1;
-                        // The solid frame before a session does not count: the panel stays until the map.
-                        notify_first_frame(&mut first_frame);
                     }
+                    // The solid frame before a session does not count: the panel stays until the map.
+                    after_present(&outcome, world.scene.is_some(), &mut first_frame);
                 }
                 PresentOutcome::Skipped(_) | PresentOutcome::Lost => {
                     with_stats(&stats, |s| {
@@ -1838,8 +1850,74 @@ mod tests {
         assert_eq!(expected[3], 255);
     }
 
-    // Covers only the helper contract (runs once, never twice). The call site in
-    // `thread_main` needs a GPU loop and is NOT covered: removing it breaks no test.
+    // Decision of `after_present` for each present outcome; the loop calls it
+    // with the real `PresentOutcome` values.
+    #[test]
+    fn first_frame_hook_fires_only_on_a_presented_session_frame() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::Arc;
+        let run = |outcome: PresentOutcome, has_scene: bool| -> usize {
+            let calls = Arc::new(AtomicUsize::new(0));
+            let counter = Arc::clone(&calls);
+            let mut hook: Option<Box<dyn FnOnce() + Send>> = Some(Box::new(move || {
+                counter.fetch_add(1, Ordering::SeqCst);
+            }));
+            after_present(&outcome, has_scene, &mut hook);
+            calls.load(Ordering::SeqCst)
+        };
+        assert_eq!(
+            run(PresentOutcome::Presented, false),
+            0,
+            "solid frame before a session"
+        );
+        assert_eq!(
+            run(PresentOutcome::Skipped("test"), true),
+            0,
+            "skipped frame is not shown"
+        );
+        assert_eq!(
+            run(PresentOutcome::Lost, true),
+            0,
+            "lost surface is not shown"
+        );
+        assert_eq!(
+            run(PresentOutcome::Presented, true),
+            1,
+            "first session frame"
+        );
+
+        let calls = Arc::new(AtomicUsize::new(0));
+        let counter = Arc::clone(&calls);
+        let mut hook: Option<Box<dyn FnOnce() + Send>> = Some(Box::new(move || {
+            counter.fetch_add(1, Ordering::SeqCst);
+        }));
+        after_present(&PresentOutcome::Presented, true, &mut hook);
+        after_present(&PresentOutcome::Presented, true, &mut hook);
+        assert_eq!(
+            calls.load(Ordering::SeqCst),
+            1,
+            "later frames do not call it again"
+        );
+    }
+
+    // The call site in `thread_main` runs only inside the GPU loop, so it is
+    // checked as text: the call must appear exactly once. The needle is split so
+    // this test's own source does not match it.
+    #[test]
+    fn first_frame_hook_is_called_from_the_render_loop() {
+        let src = include_str!("runtime.rs");
+        let call = concat!(
+            "after_present(&outcome, ",
+            "world.scene.is_some(), &mut first_frame);"
+        );
+        assert_eq!(
+            src.matches(call).count(),
+            1,
+            "the render loop must call after_present once"
+        );
+    }
+
+    // Covers only the helper contract (runs once, never twice).
     #[test]
     fn first_frame_hook_runs_once_when_called() {
         use std::sync::atomic::{AtomicUsize, Ordering};
