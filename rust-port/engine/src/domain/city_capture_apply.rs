@@ -50,8 +50,11 @@ use crate::domain::order_effects_culture::{
     civ_religion_for_key, default_city_religion_state, religion_own_share, total_adherents,
 };
 use crate::domain::order_effects_lane::PostCaptureLawFields;
-use crate::domain::playable::{MovementPoints, PlayableFortKind, PlayableState};
+use crate::domain::playable::{
+    MovementPoints, PlayableFogSession, PlayableFortKind, PlayableState,
+};
 use crate::domain::playable_movement::ruch_jednostka_of;
+use crate::domain::player_war_session::refresh_discovered;
 use crate::domain::production_queue::{filter_queue, sanitize_build_queue};
 use crate::domain::production_units::{CityProduction, ProductionItem, ProductionKind};
 use crate::domain::save_migrations::ARMY_STACK_LIMIT;
@@ -1489,6 +1492,27 @@ pub fn apply_capture_without_battle(
         consumed_machines,
         capture,
     })
+}
+
+/// Storm without battle on a copy of the state (pin `main.ts:36830-36834`): the capture of
+/// [`apply_capture_without_battle`], then the discovered refresh and the owner labels, as after a battle.
+/// `state` is replaced only when every step succeeds, so a skipped or failed capture changes nothing.
+///
+/// # Errors
+/// [`SiegeBattleError::Producer`] when the capture is skipped or the discovered refresh fails.
+pub fn apply_capture_without_battle_on_copy(
+    state: &mut PlayableState,
+    fog: &PlayableFogSession,
+    plan: &CaptureWithoutBattlePlan,
+) -> Result<SiegeNoBattleCaptureDto, SiegeBattleError> {
+    let mut next = state.clone();
+    let capture = apply_capture_without_battle(&mut next, plan)?;
+    if let Err(error) = refresh_discovered(&mut next, fog, true) {
+        return Err(SiegeBattleError::Producer(error));
+    }
+    next.refresh_owner_labels();
+    *state = next;
+    Ok(capture)
 }
 
 /// Konsument haka T8: kroki 1-4 z nagłówka modułu. Wywoływany przez `siege_battle_apply::finish` na kopii stanu

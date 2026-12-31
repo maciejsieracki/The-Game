@@ -2402,16 +2402,12 @@ impl PlayableGame {
             // Pin `main.ts:36830-36834`: no defenders and the capture gates pass, so the city is taken without a battle.
             // The capture runs on a copy of the state: a skipped or failed capture changes nothing.
             siege_battle_apply::StormStart::CaptureWithoutBattle(plan) => {
-                let mut next = self.state.clone();
-                let capture = crate::domain::city_capture_apply::apply_capture_without_battle(
-                    &mut next, &plan,
-                )?;
-                if let Err(error) = refresh_discovered(&mut next, &self.fog, true) {
-                    return Err(SiegeBattleError::Producer(error));
-                }
-                self.state = next;
-                // A capture changes the city owner: refresh the owner labels, as after a battle (`finish_siege_battle`).
-                self.state.refresh_owner_labels();
+                let capture =
+                    crate::domain::city_capture_apply::apply_capture_without_battle_on_copy(
+                        &mut self.state,
+                        &self.fog,
+                        &plan,
+                    )?;
                 Ok(SiegeBattlePayload::captured_without_battle(
                     city_id, capture,
                 ))

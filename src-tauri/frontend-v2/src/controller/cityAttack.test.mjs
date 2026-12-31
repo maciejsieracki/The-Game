@@ -335,8 +335,8 @@ test('a city taken without a battle: the notice of the capture, no 3D check and 
   rust.noBattle = false;
   assert.equal(choice(), null);
   assert.equal(toast(), null);
-  assert.equal($('.civ-ccn-title')?.textContent, 'Miasto zdobyte');
-  assert.equal($('.civ-ccn-name')?.textContent, 'Twierdza');
+  assert.equal($('.civ-ccn-title')?.textContent, 'Miasto zdobyte'); // i18n-allow: the notice title and city name as the Polish UI shows them
+  assert.equal($('.civ-ccn-name')?.textContent, 'Twierdza'); // i18n-allow: the notice title and city name as the Polish UI shows them
   $('.civ-ccn [data-close]').click();
   assert.equal($('.civ-ccn'), null);
 });
@@ -434,7 +434,7 @@ test('own texts have the same keys and variables in both languages', () => {
 // The storm texts as they stood at base 35f34c28a, before the move to locales/: [args, PL, EN].
 const STORM_TEXTS = {
   'storm-wall-intact': [{ city: 'Ur' }, 'Ur: mur/palisada nienaruszone \u2014 bez machin obl\u0119\u017cniczych miasta nie zdob\u0119dziesz (brama lub mur musz\u0105 run\u0105\u0107).', 'Ur: the wall or palisade is intact \u2014 without siege engines you cannot take the city (the gate or the wall has to fall).'],
-  'storm-no-defenders': [{ city: 'Ur' }, 'Ur: miasto nie ma obro\u0144c\u00f3w, a zdobycie go tym szturmem nie jest mo\u017cliwe.', 'Ur: the city has no defenders, but this storm cannot take it.'],
+  'storm-no-defenders': [{ city: 'Ur' }, 'Ur: miasto nie ma obro\u0144c\u00f3w, a zdobycie go tym szturmem nie jest mo\u017cliwe.', 'Ur: the city has no defenders, but this storm cannot take it.'], // i18n-allow: Polish storm text as the locale file holds it
   'storm-target-gone': [{}, 'Szturm: brak miasta lub jednostki atakuj\u0105cej na mapie.', 'Storm: the city or the attacking unit is no longer on the map.'],
   'storm-no-wall': [{}, 'Miasto bez muru \u2014 u\u017cyj zwyk\u0142ej potyczki, nie szturmu.', 'The city has no wall \u2014 fight an ordinary skirmish, not a storm.'],
   'storm-only-besieger': [{}, 'Szturm mo\u017ce rozpocz\u0105\u0107 tylko oblegaj\u0105cy. To obl\u0119\u017cenie wroga \u2014 bro\u0144 miasta (OBLEGAJ / Kontynuuj tur\u0119).', 'Only the besieger can start a storm. This is an enemy siege \u2014 defend the city (BESIEGE / Continue the turn).'],
