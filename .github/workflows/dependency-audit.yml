@@ -69,8 +69,10 @@ jobs:
           mapfile -t locks < <(git ls-files '*Cargo.lock' | grep -vE '^(gra|gra-robocza|gra-kanon)/')
           for lock in "${locks[@]}"; do
             out="audit-out/cargo-$(echo "$lock" | tr '/' '_').json"
-            cargo audit --json --file "$lock" > "$out" 2> "$out.err"
-            rc=$?
+            # cargo audit exits 1 when it finds vulnerabilities; that is a
+            # finding, not a tool failure. Only a missing JSON result is one.
+            rc=0
+            cargo audit --json --file "$lock" > "$out" 2> "$out.err" || rc=$?
             if ! jq -e '.vulnerabilities.count | numbers' "$out" > /dev/null 2>&1; then
               echo "| \`$lock\` | - | - | TOOL ERROR (exit $rc) |" >> "$GITHUB_STEP_SUMMARY"
               echo "::error file=$lock::cargo audit produced no result (exit $rc)"
@@ -103,8 +105,9 @@ jobs:
           for lock in "${npm_locks[@]}"; do
             dir=$(dirname "$lock")
             out="audit-out/npm-$(echo "$lock" | tr '/' '_').json"
-            (cd "$dir" && npm audit --package-lock-only --json) > "$out" 2> "$out.err"
-            rc=$?
+            # npm audit exits 1 when it finds vulnerabilities; same rule as cargo.
+            rc=0
+            (cd "$dir" && npm audit --package-lock-only --json) > "$out" 2> "$out.err" || rc=$?
             if ! jq -e '.metadata.vulnerabilities.total | numbers' "$out" > /dev/null 2>&1; then
               echo "| \`$lock\` | - | - | - | - | TOOL ERROR (exit $rc) |" >> "$GITHUB_STEP_SUMMARY"
               echo "::error file=$lock::npm audit produced no result (exit $rc)"
