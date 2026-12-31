@@ -38,3 +38,16 @@ a) Brąz według epoki: przenieść do portu jak web (poz. 67 rejestru: budynek_
 b) Zbadać 12 BRAK i domknąć ROZNI (ai-params, combat-params, ui-params) wg opisów poz. 51, 62, 64-67. Brakujące logiki nie
    wymyślać; gdy to duży osobny port, opisać z plikiem i linią weba jako "pominięty z powodem + pozycja do rejestru".
 c) 42 testy gpu3d to brak sterownika Vulkan: uruchamiać z VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json.
+
+## Dopisek D6 (DANE-REPIN od orkiestratora, ten sam temat)
+Kryterium dodatkowe: dla tech, combat-params, econ-params, ui-params (nowa_gra.ustawienia), terrain-improvements każda różnica
+wobec pinu jest usunięta (z podpięciem w regułach) albo opisana jako świadomy dodatek portu (np. pola id), a test w repo
+czerwienieje, gdy dane rozjadą się z pinem poza tą listą wyjątków.
+
+## Dopisek D6 po rundzie 5 (rozstrzyga web — bez pytania właściciela ani orkiestratora)
+a) Generatory q4/q4b/q6/empirefood/imp dostosować do pinu 07d2fbd72 (są w rust-port/engine/**, w allowliście); PIN może być na sztywno.
+   Czerwone testy po regeneracji to różnice logiki portu — naprawić port jak web (8 testów ma być zielonych).
+b) Przepustowość brązu: preview jak web turn-economy.ts:1503, advance jak :2484 (dwie różne ścieżki = dwie w porcie).
+c) combat-params (militia_*, regeneracja milicji), ui-params, ai-params: przenieść jak web wg poz. 51, 64, 65; zmiana zachowania
+   walki jest zamierzona, bo web tak działa. Gdy web coś czyta, a port nie ma tej logiki AI w ogóle: wpis "pominięty z powodem".
+d) 12 BRAK: dla każdego sprawdzić, czy port ma wartości wpisane w kod; różnice wartości poprawić, resztę opisać.
