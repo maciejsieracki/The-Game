@@ -95,7 +95,7 @@ const STATE_FIELDS: &[(&str, &str, &str)] = &[
         "PlayableReplaceEconomy",
         PLAYABLE,
         "treasury city_stock units ai_treasury_by_owner praca_pool_by_owner \
-         ai_science_pool_by_owner manpower_by_city",
+         ai_science_pool_by_owner human_research_by_owner manpower_by_city",
     ),
     (
         "PlayableStores",
