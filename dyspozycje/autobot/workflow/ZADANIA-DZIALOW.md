@@ -336,6 +336,11 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 47. NAGRODY-Z-WIOSEK — [HAIKU/high] nagrody z wiosek jak web.  Zakres obejmuje też zniknięcie wioski z mapy po nagrodzie (przejęte z D3-10; checkVillageRewardAt, main.ts:31794): pole wioski wyzerowane i pamięć złupionych wiosek w sejwie (lootedVillageHexKeys), żeby wczytanie jej nie przywracało.  Dołącz dziennik wiosek villageEventLog, limit 6 (main.ts:31955; z D3-27). (przejęte z D6-31, orkiestrator 2026-12-31)
 48. AUTO-EKSPLORACJA — [HAIKU/high] auto-eksploracja jednostek jak web (z D2-21): pole autoExplore w stanie jednostki i sejwie, komenda włączenia i wyłączenia (main.ts:26072-26098), zdejmowanie przy czuwaniu, fortyfikacji i rozkazie ręcznym, wybór celu i ruch na koniec tury (game/scout-auto-explore.ts; pin 07d2fbd72). (przejęte z D6-28, orkiestrator 2026-12-31)
 49. AI-BUDOWA-ULEPSZEN — [HAIKU/high] AI buduje ulepszenia jak web (main.ts:42934-42962, las AI znika od razu, bez stanu wycinki); po poz. 41. (przejęte z D6-42, orkiestrator 2026-12-31)
+50. WIOSKI-SEEDY — [HAIKU/medium] rozmieszczenie wiosek port vs web na tych samych seedach dla kazdego typu mapy, pin 07d2fbd72; roznice z plik:linia.
+51. TERENY-SEEDY-MACIERZ — [HAIKU/medium] udzialy terenow port vs web dla macierzy wielkosc x typ x procent ladu; test wektorowy, roznice z plik:linia.
+52. RZEKI-SEEDY-DUZE — [HAIKU/medium] rzeki na duzych mapach port vs web na seedach; roznice z plik:linia.
+53. ZLOZA-SEEDY — [HAIKU/medium] liczba i rozmieszczenie zloz port vs web dla wszystkich typow map; roznice z plik:linia.
+54. CZAS-GENERACJI — [HAIKU/medium] pomiar czasu generowania duzych map (release) z podzialem na etapy; raport bez zmian w mapie.
 
 ## D5 CI-NARZEDZIA-I18N
 
@@ -503,6 +508,11 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 154. WIOSKI-NAGRODY-SEEDY — [HAIKU/high] po poz. 47: każdy rodzaj nagrody i warunek losowania port vs web (wektory z pinu), w tym wejście AI i człowieka. ✅ FC 2026-12-31 (nagrody wiosek brak w porcie -> D6): -fc rust-port-wip/claude-d5-wioski-fc
 155. SEJW-STAN-MAPY — [HAIKU/high] sejw round-trip całego stanu mapy po turach: złoża, era złóż, wioski, obozy, barbarzyńcy, auto-eksploracja; stary sejw bez tych pól nadal się wczytuje. ✅ FC 2026-12-31 (wariant B; autoExplore i obozy -> D6): -fc rust-port-wip/claude-d5-sejw-fc@d5a6bc304
 156. ZLOTE-MAPY-CI — [HAIKU/medium] czas testów złotych map (w tym poz. 32) w CI silnika; skrócenie bez #[ignore] i bez usuwania przypadków, z pomiarem przed/po. ✅ FC 2026-12-31 (raport; skrócenia nie osiągnięto): -fc rust-port-wip/claude-d5-zlote-fc
+163. CI-ANULOWANIA — [HAIKU/medium] czeste wypchniecia na wip anuluja przebiegi (np. 9b951a538d): sprawdzic ustawienia concurrency i zapewnic, ze ostatni pelny przebieg galezi roboczej sie konczy.
+164. CI-CZAS-SILNIKA — [HAIKU/medium] czas joba Rust engine: rozbicie na kroki i podzial na rownolegle czesci bez pomijania testow.
+165. BRAMKI-FRONT — [HAIKU/medium] skrypt bramek przed wypchnieciem ma obejmowac typecheck i testy node frontu (partia 6 przeszla bramki z czerwonym frontem).
+166. I18N-KLUCZE-BRAKI — [HAIKU/medium] porownac klucze pl.ftl i en.ftl; test lub straznik brakujacych kluczy.
+167. CI-ARTEFAKTY-LOGI — [HAIKU/medium] przy czerwonym jobie zapisywac log testow jako artefakt (dzis trzeba czytac caly log joba).
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
