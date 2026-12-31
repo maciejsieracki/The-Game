@@ -9,7 +9,7 @@ GOAL: Marsz z rozkazem ataku na sąsiedniego wroga/wroga w zasięgu ma zostawia�
 
 Kod web:
 - `gra/src/game/planned-march.ts:154` `isMarchAttackDest` — cel ataku nie jest przeszkodą na trasie.
-- `gra/src/units/setup.ts:1080-1085` `computePath` — cel przechodzi zawsze (`occupied` nie blokuje destynacji).
+- `gra/src/units/setup.ts:1019` `computePath` (wrapper) i `:1030-1035` `computePathImpl` (parametr `occupied` w :1035); cel przechodzi zawsze: `:1141-1153` gałąź `nKey === destKey` („Destination: always passable… do not block due to occupied”), blokada `occupied` dotyczy tylko niecelowych heksów: `:1157` `if (occupied.has(nKey)) continue;`.
 - `gra/src/game/planned-march.ts:353-` `executeMarchStep` — `canOccupy` zwraca true dla celu ataku (`main.ts:31504-31506`), `arrived = last == dest`.
 - `gra/src/main.ts:31213-31298` `planMarchTo` — dla wroga na celu ustawia `attackUnitId`, wykonuje segment tylko gdy `planningStackRuchLeft > 0`.
 - `gra/src/main.ts:31132-31143` `tryLaunchMarchAttack` — po dotarciu, `hexDistance <= 1` (dla celu = atakujący już na heksie wroga, odległość 0) → atak.
