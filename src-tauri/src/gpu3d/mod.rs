@@ -376,11 +376,17 @@ fn thread_failed<R: Runtime>(app: &AppHandle<R>, reason: String) {
     }
 }
 
-/// Tells `main` that the first frame of a session is on screen, so the
-/// loading board of the game window goes (`main/src/main.ts`). Called from the
-/// render thread: emitting an event needs no main thread.
-fn notify_first_frame<R: Runtime>(app: &AppHandle<R>) {
-    if let Err(e) = app.emit_to(UI_WINDOW_LABEL, FIRST_FRAME_EVENT, ()) {
+/// Payload of [`FIRST_FRAME_EVENT`]: the session whose first frame is on screen.
+fn first_frame_payload(session_generation: u64) -> serde_json::Value {
+    serde_json::json!({ "sessionGeneration": session_generation })
+}
+
+/// Tells `main` that the first frame of the session `session_generation` is on
+/// screen, so the loading board of that session goes (`frontend-v2/src/main.ts`).
+/// Called from the render thread: emitting an event needs no main thread.
+fn notify_first_frame<R: Runtime>(app: &AppHandle<R>, session_generation: u64) {
+    let payload = first_frame_payload(session_generation);
+    if let Err(e) = app.emit_to(UI_WINDOW_LABEL, FIRST_FRAME_EVENT, payload) {
         log::warn!("gpu3d: first frame signal for {UI_WINDOW_LABEL}: {e}");
     }
     // The board is gone with the first frame: the 3D window comes back on top
@@ -420,9 +426,10 @@ fn create_and_spawn<R: Runtime>(
     } else {
         UI_WINDOW_LABEL
     };
-    let first_frame: Option<Arc<dyn Fn() + Send + Sync>> = (label == WINDOW_LABEL).then(|| {
+    let first_frame: Option<runtime::FirstFrameHook> = (label == WINDOW_LABEL).then(|| {
         let first_app = app.clone();
-        Arc::new(move || notify_first_frame(&first_app)) as Arc<dyn Fn() + Send + Sync>
+        Arc::new(move |generation| notify_first_frame(&first_app, generation))
+            as runtime::FirstFrameHook
     });
     let battle_app = app.clone();
     let battle_to_main = Box::new(move |open: bool| {
@@ -1173,6 +1180,15 @@ mod tests {
         let closed = "api.prevent_close();\n            switch_to_2d(window, None);";
         assert!(code.contains(closed));
         assert!(!code.contains("write_map_view(&"));
+    }
+
+    /// The shape `main.ts` reads from [`FIRST_FRAME_EVENT`].
+    #[test]
+    fn the_first_frame_signal_carries_the_session_generation() {
+        assert_eq!(
+            first_frame_payload(7),
+            serde_json::json!({ "sessionGeneration": 7 })
+        );
     }
 
     /// The window events call [`board_order::apply`] (the order itself is

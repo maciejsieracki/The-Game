@@ -130,10 +130,14 @@ pub struct ThreadArgs {
     /// Called once when the autopilot finished (the app exits from here).
     pub on_done: Option<Box<dyn FnOnce() + Send>>,
     /// Called at the first presented frame of every session (not the solid
-    /// frame shown before one): `main` takes its loading board down then.
+    /// frame shown before one) with the generation of that session: `main`
+    /// takes the loading board of that session down then.
     /// `None` = nothing to tell.
-    pub on_first_frame: Option<Arc<dyn Fn() + Send + Sync>>,
+    pub on_first_frame: Option<FirstFrameHook>,
 }
+
+/// Hook of the first presented frame; the argument is the session generation.
+pub type FirstFrameHook = Arc<dyn Fn(u64) + Send + Sync>;
 
 /// Runs after each present attempt of the render loop. The first-frame hook
 /// fires only for a frame that was really presented while a session scene
@@ -144,7 +148,7 @@ pub(crate) fn after_present(
     outcome: &PresentOutcome,
     scene_generation: Option<u64>,
     announced: &mut Option<u64>,
-    hook: Option<&(dyn Fn() + Send + Sync)>,
+    hook: Option<&(dyn Fn(u64) + Send + Sync)>,
 ) -> bool {
     let Some(generation) = scene_generation else {
         return false;
@@ -154,7 +158,7 @@ pub(crate) fn after_present(
     }
     *announced = Some(generation);
     if let Some(hook) = hook {
-        hook();
+        hook(generation);
     }
     true
 }
@@ -1908,7 +1912,7 @@ mod tests {
         let run = |outcome: PresentOutcome, generation: Option<u64>| -> usize {
             let calls = Arc::new(AtomicUsize::new(0));
             let counter = Arc::clone(&calls);
-            let hook = move || {
+            let hook = move |_: u64| {
                 counter.fetch_add(1, Ordering::SeqCst);
             };
             let mut announced = None;
@@ -1938,7 +1942,7 @@ mod tests {
 
         let calls = Arc::new(AtomicUsize::new(0));
         let counter = Arc::clone(&calls);
-        let hook = move || {
+        let hook = move |_: u64| {
             counter.fetch_add(1, Ordering::SeqCst);
         };
         let mut announced = None;
@@ -1972,6 +1976,26 @@ mod tests {
         );
     }
 
+    // `main` matches the signal to its board by the generation, so the hook gets
+    // the generation of the scene that was presented.
+    #[test]
+    fn first_frame_hook_gets_the_generation_of_the_presented_session() {
+        use std::sync::{Arc, Mutex};
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&seen);
+        let hook = move |generation: u64| log.lock().expect("log").push(generation);
+        let mut announced = None;
+        for generation in [7, 7, 8] {
+            after_present(
+                &PresentOutcome::Presented,
+                Some(generation),
+                &mut announced,
+                Some(&hook),
+            );
+        }
+        assert_eq!(*seen.lock().expect("log"), [7, 8]);
+    }
+
     // The call site in `thread_main` runs only inside the GPU loop, so it is
     // checked as text: the call must appear exactly once. The needle is split so
     // this test's own source does not match it.
@@ -1999,7 +2023,7 @@ mod tests {
         use std::sync::Arc;
         let calls = Arc::new(AtomicUsize::new(0));
         let counter = Arc::clone(&calls);
-        let hook = move || {
+        let hook = move |_: u64| {
             counter.fetch_add(1, Ordering::SeqCst);
         };
         let mut announced = None;

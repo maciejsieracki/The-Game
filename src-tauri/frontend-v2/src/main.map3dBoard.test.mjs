@@ -51,7 +51,7 @@ const catalog = {
 };
 
 /** Fake Rust side: `stored` = settings.json, `available` = working 3D window. */
-const rust = { stored: null, available: true, language: 'pl', sets: [], board: [], listeners: new Map(), onListen: null };
+const rust = { stored: null, available: true, language: 'pl', sets: [], board: [], listeners: new Map(), onListen: null, onRender: null };
 const mapViewStatus = () => ({
   available: rust.available,
   stored: rust.stored,
@@ -86,7 +86,10 @@ W.__TAURI__ = {
         if (args.input.kind === 'boardUp') rust.board.push(args.input);
         return;
       }
-      if (command === 'render_session') return { ...structuredClone(frame), sessionGeneration: args.sessionGeneration };
+      if (command === 'render_session') {
+        rust.onRender?.(args.sessionGeneration);
+        return { ...structuredClone(frame), sessionGeneration: args.sessionGeneration };
+      }
       assert.equal(command, 'engine_command');
       const { requestId, contractVersion, command: engine } = args.request;
       const response = { contractVersion, requestId, result: { kind: 'state', state: structuredClone(sessionState) } };
@@ -118,7 +121,7 @@ async function until(what, predicate) {
 let boots = 0;
 /** Starts the application (again) and waits for the start screen. */
 async function boot(settings) {
-  Object.assign(rust, { sets: [], board: [], listeners: new Map(), onListen: null }, settings);
+  Object.assign(rust, { sets: [], board: [], listeners: new Map(), onListen: null, onRender: null }, settings);
   globalThis.__flowConfig = null;
   $('#app').replaceChildren();
   // A board left by a failed test must not leak into the next one (the overlay is mounted outside #app).
@@ -149,8 +152,8 @@ async function click(expected) {
 
 const BOARD = '.civ-map-load-overlay';
 /** The Rust side tells `main` that the first frame of the session is on screen (`EVENT_MAP3D_FIRST_FRAME`). */
-function firstFrame() {
-  for (const handler of rust.listeners.get('map3d://first-frame') ?? []) handler({ payload: null });
+function firstFrame(sessionGeneration = generation) {
+  for (const handler of rust.listeners.get('map3d://first-frame') ?? []) handler({ payload: { sessionGeneration } });
 }
 
 test('a 3D session shows the loading board in the game window until its first frame', async () => {
@@ -286,4 +289,53 @@ test('the board is taken down in the window order on a switch to 2D and on the 9
     limit.fn();
     assert.deepEqual(rust.board.at(-1), { kind: 'boardUp', up: false }, 'the limit takes the board down');
   });
+});
+
+// The render thread gets the new session before `main` gets the answer (lib.rs `engine_command`), so the
+// signal may arrive while `main` still waits for `render_session`.
+test('a first frame announced before the new game answer arrives leaves no board', async () => {
+  await boot({ stored: null, available: true });
+  rust.onRender = (sessionGeneration) => firstFrame(sessionGeneration);
+  await startGame();
+  assert.equal($(BOARD), null, 'the map of this session is already on screen');
+  assert.deepEqual(rust.board, [], 'main was never raised over the 3D window');
+});
+
+test('a first frame announced before the load answer arrives leaves no board', async () => {
+  await boot({ stored: null, available: true });
+  await startGame();
+  firstFrame();
+  $('[data-action="save-game"]').click();
+  await until('save stored', () => !$('[data-action="load-game"]').disabled);
+  const before = generation;
+  rust.board.length = 0;
+  let announced = false;
+  rust.onRender = (sessionGeneration) => {
+    if (sessionGeneration === before) return;
+    firstFrame(sessionGeneration);
+    announced = true;
+  };
+  $('[data-action="load-game"]').click();
+  await until('loaded session rendered', () => announced);
+  await new Promise((done) => setTimeout(done, 50));
+  assert.equal(generation, before + 1, 'the load started a new session');
+  assert.equal($(BOARD), null);
+  assert.deepEqual(rust.board, []);
+});
+
+test('a late first frame of an earlier session leaves the board of the new one', async () => {
+  await boot({ stored: null, available: true });
+  await startGame();
+  const earlier = generation;
+  firstFrame();
+  $('[data-action="save-game"]').click();
+  await until('save stored', () => !$('[data-action="load-game"]').disabled);
+  $('[data-action="load-game"]').click();
+  await until('load board', () => $(BOARD));
+  rust.board.length = 0;
+  firstFrame(earlier);
+  assert.ok($(BOARD), 'the signal of the earlier session does not take this board down');
+  assert.deepEqual(rust.board, [], 'main stays over the 3D window');
+  firstFrame();
+  assert.equal($(BOARD), null);
 });

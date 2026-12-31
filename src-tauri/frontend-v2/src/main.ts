@@ -202,11 +202,15 @@ async function boot(): Promise<void> {
   // Loading board of the 3D window (owner decision 2026-12-31, A): it stays in `main` from the start of a
   // 3D session until the first presented frame of that session (`map3d://first-frame`). A switch to 2D, a
   // failure or the timeout hides it; a switch back to 3D shows it again while that frame is still pending.
+  // The signal names its session and may arrive before the answer that starts that session in `main` (the
+  // render thread gets the session first), so every announced generation is remembered.
   const MAP3D_BOARD_TIMEOUT_MS = 90_000;
   let map3dBoard: MapLoadingOverlayHandle | null = null;
   let map3dBoardTimer = 0;
   let map3dBoardOptions: MapLoadingOverlayOptions | null = null;
   let map3dFirstFramePending = false;
+  let map3dBoardGeneration = 0;
+  const map3dShownGenerations = new Set<number>();
   // Rust keeps `main` above the 3D window while the board is up (gpu3d/board_order.rs): the board state goes
   // there with every show and hide, so the 3D window comes back on top when the board is taken down.
   const reportMap3dBoard = (up: boolean) => {
@@ -239,7 +243,7 @@ async function boot(): Promise<void> {
     });
   };
   /** A session starts in `main` (new game or load): its board waits for the first frame of this session. */
-  const beginMap3dBoard = (mode: MapLoadingOverlayMode, state: SessionState) => {
+  const beginMap3dBoard = (mode: MapLoadingOverlayMode, state: SessionState, sessionGeneration: number) => {
     hideMap3dBoard();
     const width = Number(state.map?.width);
     const height = Number(state.map?.height);
@@ -250,7 +254,8 @@ async function boot(): Promise<void> {
       typLabel: '',
       mode,
     };
-    map3dFirstFramePending = true;
+    map3dBoardGeneration = sessionGeneration;
+    map3dFirstFramePending = !map3dShownGenerations.has(sessionGeneration);
     showMap3dBoard(mapViewToggle.status());
   };
   const mapViewClient = createMapViewClient(tauriTransport);
@@ -270,7 +275,12 @@ async function boot(): Promise<void> {
     .then(reloadMapView)
     .catch(() => {});
   void tauriTransport
-    .listen<unknown>(EVENT_MAP3D_FIRST_FRAME, () => {
+    .listen<{ sessionGeneration?: unknown } | null>(EVENT_MAP3D_FIRST_FRAME, (payload) => {
+      const generation = payload?.sessionGeneration;
+      if (!isSessionGeneration(generation)) return;
+      map3dShownGenerations.add(generation);
+      // A late signal of an earlier session leaves the board of the current one.
+      if (generation !== map3dBoardGeneration) return;
       map3dFirstFramePending = false;
       hideMap3dBoard();
     })
@@ -782,7 +792,7 @@ async function boot(): Promise<void> {
     diploList.drop();
     cityList.drop();
     siegeEnd.drop();
-    beginMap3dBoard('load', outcome.state);
+    beginMap3dBoard('load', outcome.state, outcome.sessionGeneration);
     presentSession(outcome.state, outcome.rendered, 'session-notice-loaded');
     return true;
   };
@@ -888,7 +898,7 @@ async function boot(): Promise<void> {
             siegeEnd.drop();
             hideSaveLoadDialog();
             closeWizard();
-            beginMap3dBoard('create', state);
+            beginMap3dBoard('create', state, sessionGeneration);
             presentSession(state, rendered);
           } catch (error) {
             if (attempt !== latestStartAttempt) return;
