@@ -50,6 +50,10 @@ test('parsing: options, comma-separated prefixes and usage errors', () => {
   assert.equal(opts.lista, true);
   assert.throws(() => parseArgs(['--tylko']), /wymaga wartosci/);
   assert.throws(() => parseArgs(['--tylko', '--lista']), /wymaga wartosci/);
+  // An empty prefix list must not mean "no filter" (that would select all 14 long gates).
+  assert.throws(() => parseArgs(['--tylko', '']), /wymaga co najmniej jednego prefiksu/);
+  assert.throws(() => parseArgs(['--tylko', ',']), /wymaga co najmniej jednego prefiksu/);
+  assert.throws(() => parseArgs(['--tylko', ',,']), /wymaga co najmniej jednego prefiksu/);
   assert.throws(() => parseArgs(['--nieznana']), /nieznana opcja/);
 });
 
@@ -121,6 +125,9 @@ test('main: --pomoc prints the usage and exits 0; an unknown gate or option exit
   assert.equal(main(['--bramka', 'nie-ma-takiej'], { map: fixtureMap }), 2);
   assert.equal(main(['--tylko', 'nieistniejacy-prefiks'], { map: fixtureMap }), 2);
   assert.equal(main(['--zle'], { map: fixtureMap }), 2);
+  // An empty --tylko is a usage error (exit 2), not a run of every long gate.
+  assert.equal(main(['--tylko', ''], { map: fixtureMap }), 2);
+  assert.equal(main(['--tylko', ','], { map: fixtureMap }), 2);
 });
 
 test('repository: the real map has long gates for client, bridge and frontend, and --lista exits 0', () => {

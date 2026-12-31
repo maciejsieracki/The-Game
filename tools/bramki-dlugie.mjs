@@ -67,7 +67,12 @@ export function parseArgs(argv) {
     } else if (arg === '--pomoc' || arg === '-h') {
       opts.pomoc = true;
     } else if (arg === '--tylko') {
-      opts.prefiksy.push(...value(arg, i).split(',').filter(Boolean));
+      const prefiksy = value(arg, i).split(',').filter(Boolean);
+      if (prefiksy.length === 0) {
+        // Without this check an empty list would select every long gate (no filter at all).
+        throw new UsageError(`${arg} wymaga co najmniej jednego prefiksu`);
+      }
+      opts.prefiksy.push(...prefiksy);
       i += 1;
     } else if (arg === '--bramka') {
       opts.nazwy.push(value(arg, i));
