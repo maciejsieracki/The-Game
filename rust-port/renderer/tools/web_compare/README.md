@@ -2594,3 +2594,84 @@ alike:
 A depth tested flame is not a negative: nothing in these scenes stands in front of a glyph, so it
 changes no pixel (the tallest of 16 wonder models measured ends 1.25 world units above the ground);
 the data test holds `depthTest: false`.
+
+## Large maps (R-CLAUDE-R3D-D1-MAPA-DUZA-UPROSZCZENIA-20261230)
+
+One map on each side of every hex-count threshold of the web
+(`mapRenderStyle.ts:50-54`), a close-up (`camDist` 9) on a river mouth:
+`lite_medium_at` / `_above` (3000 / 3002 hexes, `mapDetailQuality: 'medium'`;
+3001 is prime), `lite_large_at` / `_above` (8000 / 8001), `river_fast_below` /
+`_at` (31992 / 32000). ROIs: the same hex boxes around the mouth on both sides.
+`scene.json` `simplify` carries the coast layers (instances, strip height),
+cloud puffs, river meshes and triangles of the Rust frame; `checkSimplify`
+(`entry.ts`) compares them with the web scene graph, because a thinner strip or
+a river batching changes no pixel that a threshold could see. The map is
+`tests/fixtures/large_maps/mod.rs`; the exact neighbours N / N+1 of every
+threshold are compared as data in `tests/large_map_simplify.rs`. The side
+rivers of the scene maps are `tributary` / `short`, which the default river
+stage does not draw, so the scenes check the merged mouths of the fast path
+but not its land batch size; the data test does (`medium` side rivers).
+
+The two main rivers are listed nearer first: the web draws opaque meshes of one
+material front to back (three `painterSortStable`), the port in insertion order
+(`src/gpu/draw.rs`, `draw_order_by`), and `checkDrawOrder` compares that order
+for river meshes whose screen boxes overlap. The pixels do not depend on it.
+
+Negative tests are source mutations. A threshold moved by 1, `robloxLite` or
+the fast river path switched off and the land batch of 128 set to 32 each make
+`large_map_simplify` fail. Scenes fail too for 3000 → 2999, 8000 → 7999 /
+8001, 32000 → 32001, `robloxLite` off and the fast path off. 3000 → 3001 and
+32000 → 31999 are caught by the data test only (the nearest scenes on that
+side have 3002 and 31992 hexes), as is the batch size. What no check
+sees (decimation, mouth dedup, `scene_build_fast`): see
+`tests/fixtures/large_maps/README.md`.
+
+## Zoom-out thresholds (R-CLAUDE-R3D-D1-ZOOM-POZIOMY-SCENA-20261230)
+
+The web has five levels by `t = (dist - minDist) / (maxDist - minDist)`
+(`zoomLod.ts:36-48`), applied by `setZoomLod` (`scene.ts:3516-3525`):
+`applyZoomGpuSettings` (`:3241-3250`, pixel ratio, shadows) and
+`applyZoomLodDecor` (`:3252-3513`, decor). On every map up to 144 hexes wide
+`maxDist` is 320 and `minDist` 8/3.
+
+| level | from dist | solids, forest, jungle, dunes, oases, coast (`styledDecor`) | rivers | shadows | pixel ratio (`pixelRatioMul`) |
+|---|---|---|---|---|---|
+| 0 | 8/3 | on | on | preset (`high` only) | 1.0 |
+| 1 | 66.13 | on | on | off | 0.85 |
+| 2 | 129.6 | off | on | off | 0.65 |
+| 3 | 193.07 | off | on | off | 0.5 |
+| 4 | 256.53 | off | off | off | 0.35 |
+
+`forestInst`, `forestTrunkInst`, `terrainDetailInst` and `coastDecorInst` of
+`zoomLodFlags` switch nothing in the game style (`roblox`): their meshes have 0
+instances (`:1804-1857`, `:1940-1985`) and the meadow decor is not built
+(`DEKOR_ENABLED = false`, `:1903-1909`). Improvements, deposits, villages,
+wonders, cities, units, clouds and the ocean are not gated by the level.
+
+`zoom_<one|two|three|four>_near` / `_far` draw both sides of each threshold
+(`tests/gpu_web_compare/zoom.rs`): camera distances that are adjacent `f64`
+values, so the pair differs only by the switch; window 960 x 600 CSS px at
+device pixel ratio 2 (`scene.json` `dpr`), so the drawing buffer is 1920x1200,
+1632x1020, 1248x780, 960x600 and 720x450 from level 0 to 4. The web page bisects
+the thresholds itself and compares, bit for bit, the distances and on both sides
+level, shadows, pixel ratio, buffer, drawn instances per family and shadow
+casters (`entry.ts` `runZoomStep`). Each `_near` web frame is reached from the
+farther side, each `_far` frame from level 0. In `high` the threshold 1 scenes
+also measure the sun visibility (`shadow:*` ROIs, mountains and hills).
+
+Measured 2026-12-30 (Mesa 25.2.8), all eight scenes PASS: worst ROI SSIM
+medium 0.9435 (`river` of `zoom_four_far`), high 0.9485 (`hills` of
+`zoom_two_near`); frame MAE at most 0.13 medium, 0.60 high. Drawn instances
+right before / after each threshold on this map, both sides equal: shadow casters (high) 1380 / 0 at threshold 1; relief solids 280 / 0,
+coast 648 / 0, forest clumps 140 / 0, dunes and oases 75 / 0 at threshold 2;
+rivers 8 / 0 at threshold 4.
+
+Negatives (`WEB_COMPARE_ZOOM`): `late` / `early` (Rust thresholds 1 unit
+farther / closer) and `off` (never leaves level 0) FAIL the data check;
+`keep-decor` and `keep-shadows` (data check off) FAIL the block ROIs resp. the
+`shadow:*` ROIs; `keep-rivers` FAILs the data check only (a ribbon is below a
+pixel at level 4, no ROI sees it).
+
+Not covered by these scenes: the window draws the relief solids and the coast at
+every level (`src-tauri/src/gpu3d/scene.rs` `world_batches` takes no zoom flags,
+and `terrain_pick_scene(true)` picks the solids at every level).

@@ -300,7 +300,7 @@ jobs:
       # 0.62 / 0.9872 (medium: 0.17 / 0.9913 and 0.13 / 0.9927);
       # worst ROI SSIM 0.9704 unit@12,5 (medium 0.9674 unit@15,7).
       # Scenes: an explicit list of those measured within the thresholds in
-      # high, today all 87 scenes of `run.sh --list-scenes`. clouds_low and
+      # high, today all 93 scenes of `run.sh --list-scenes`. clouds_low and
       # clouds_medium set their own lower quality, so web and Rust draw them
       # without MSAA: their reference is llvmpipe with 0 samples
       # (reference.mjs). `animals` joined
@@ -361,10 +361,20 @@ jobs:
       # quality, so its reference has MSAA 4x in the medium step too. A missing
       # element, the other palette, no shadow and no fog fail (README, "Battle
       # board").
+      # lite_medium_at / _above (3000 / 3002 hexes), lite_large_at / _above
+      # (8000 / 8001) and river_fast_below / _at (31992 / 32000),
+      # R-CLAUDE-R3D-D1-MAPA-DUZA-UPROSZCZENIA-20261230: both sides of the
+      # large-map thresholds of mapRenderStyle.ts, with the drawn object counts
+      # compared in entry.ts. Local run of the six, one by one, 4 shared cores,
+      # 2026-12-30: 60 s medium, 61 s high (CI time not measured yet).
       # map_flat, map_flattened, map_hills, map_mountains and map_forest (deposits
       # and improvements, R-CLAUDE-R3D-D1-SCENY-ZLOZA-ULEPSZENIA-20261224):
       # 0.28-0.52 / 0.9883-0.9951, worst ROI SSIM 0.9149 zloze_zelazo@15,7; each of
       # the 91 objects left out alone fails, narrowest wyrab@13,8 (0.8806).
+      # zoom_one..four_near / _far (both sides of the four zoom-out thresholds,
+      # R-CLAUDE-R3D-D1-ZOOM-POZIOMY-SCENA-20261230): 960 x 600 CSS at device
+      # pixel ratio 2, the page also bisects the web thresholds and compares
+      # every switched count with Rust (README, "Zoom-out thresholds").
       # walls_stone_age, walls_greek and walls_rome (walled and palisaded cities,
       # R-CLAUDE-R3D-D1-SCENA-MIASTA-MURY-20261230): 0.46-0.53 / 0.9862-0.9873,
       # worst ROI SSIM 0.9386 owner@10,6#0; no wall, stone instead of the palisade,
@@ -389,10 +399,10 @@ jobs:
       # Each side computes the frame from the state before the order; every object
       # left out or drawn in spite of the fog, a missing boat or stack badge, a
       # token behind its city and the draw order without group orders fail.
-      - name: Web compare at quality high (MSAA, llvmpipe reference, 87 scenes)
+      - name: Web compare at quality high (MSAA, llvmpipe reference, 101 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest unit_set_a unit_set_b unit_set_c unit_set_d unit_set_e revolt revolt_far wonder_ruins wonder_ruins_b wonder_ruins_c walls_stone_age walls_greek walls_rome battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest zoom_one_near zoom_one_far zoom_two_near zoom_two_far zoom_three_near zoom_three_far zoom_four_near zoom_four_far lite_medium_at lite_medium_above lite_large_at lite_large_above river_fast_below river_fast_at unit_set_a unit_set_b unit_set_c unit_set_d unit_set_e revolt revolt_far wonder_ruins wonder_ruins_b wonder_ruins_c walls_stone_age walls_greek walls_rome battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |
