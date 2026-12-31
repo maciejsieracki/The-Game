@@ -449,8 +449,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 121. CI-SHELLCHECK-SKRYPTY — [HAIKU/medium] actionlint.yml:82 sprawdza tylko 3 skrypty; poza kontrolą web-pins.sh, web-pins.test.sh, fmt-check-batches.sh, tools/*.sh. (dopisane 2026-12-31) ✅ GOTOWE DO INTEGRACJI 2026-12-31: -fc rust-port-wip/claude-d5-shellcheck-fc
 122. CI-INSTALATOR-WYZWALACZ — [HAIKU/medium] tauri-windows.yml:3-11 buduje tylko na autobot/real24-staging i przy src-tauri/**; przygotować rozszerzenie z kosztem minut — włączenie dopiero po decyzji właściciela o koszcie. (dopisane 2026-12-31)
 123. CI-INSTALATOR-GPU3D — [HAIKU/medium] instalator powstaje bez cechy gpu3d (src-tauri/Cargo.toml default = []), więc nie ma okna 3D, choć 3D jest domyślne (D2 poz. 7); sprawdzić najpierw, czy trwający temat 3D-domyślne tego nie zmienia. (dopisane 2026-12-31)
-124. HARNESS-K-CI-A — [HAIKU/medium] harnessy run-k01a…k05b poza CI (tools/dom-harness-ci-exceptions.json); wpiąć i usunąć wyjątki. (dopisane 2026-12-31) ▶ W TOKU 2026-12-31
-125. HARNESS-K-CI-B — [HAIKU/medium] run-k06a…k09b i run-tile-yield poza CI (ten sam plik wyjątków). (dopisane 2026-12-31)
+124. HARNESS-K-CI-A — [HAIKU/medium] harnessy run-k01a…k05b poza CI (tools/dom-harness-ci-exceptions.json); wpiąć i usunąć wyjątki. (dopisane 2026-12-31) ✅ GOTOWE DO INTEGRACJI 2026-12-31: -fc rust-port-wip/claude-d5-harness-ka-fc (5 z 15 w CI; 10 czerwonych zostaje w wyjątkach z linią błędu)
+125. HARNESS-K-CI-B — [HAIKU/medium] run-k06a…k09b i run-tile-yield poza CI (ten sam plik wyjątków). (dopisane 2026-12-31) ▶ W TOKU 2026-12-31
 126. HARNESS-P5-CI — [HAIKU/medium] run-level1a, run-level2, run-c4, run-cycles, run-hud-empire, run-cityux poza CI (ten sam plik). (dopisane 2026-12-31)
 127. HARNESS-REPIN-CI-RESZTA — [HAIKU/medium] run-repin-ui2a/2b/2d/2e/2e-cycles/2g/3a/3e poza CI (ten sam plik). (dopisane 2026-12-31)
 128. STRAZNIK-HARNESS-PETLA — [HAIKU/medium] ui2c/3b/3c/3d biegną pętlą w frontend-v2.yml, a są na liście wyjątków: check-dom-harness-ci.mjs nie widzi takiego wywołania. (dopisane 2026-12-31)
