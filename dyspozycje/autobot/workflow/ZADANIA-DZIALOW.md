@@ -578,6 +578,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 105. PODZIAL-HANDLU-STAN — [HAIKU/medium, rundy 6-10 SONNET] od orkiestratora 2026-12-31 (zgłosił D3-40): podział handlu i pracy w stanie sesji: pola w PlayableCity/PlayableState tam, gdzie trzyma je web (z domyślnymi dla starych zapisów), wpięcie w turn_economy_inputs_native i turę ekonomii 1:1 z gra/src (pin 07d2fbd72). Komendy mostu robi potem D3, panel D2; po FC SHA do orkiestratora i D3. Obejmuje pola podziału z poz. 47 i stan z poz. 80; startuje po 104.
 106. ZAJECIE-MIASTA-LUKI — [HAIKU/medium] skutki zmiany właściciela miasta jak web (main.ts:36075 onOwnerChanged, pin 07d2fbd72), dziś NOT_APPLIED: seedCityOwnerDefaults, applyLiveSafeRationForCity dla zdobywcy-gracza; oraz flaga inGarnizon jednostek (post-battle-map.ts:535) po dodaniu jej do stanu (poz. 74). Z oceny poz. 53+54.
 107. ROZWIAZANIE-ZWROT-SUROWCOW — port nie zapisuje stockPaid per jednostka (werbunek/zakup), więc disband_unit nie zwraca surowców (web disbandStockRefundCredit, 100%). Zapis stockPaid przy werbunku + zwrot; po D6-29.
+108. MIASTO-FLAGA-PANSTWA-STAN — PlayableCity nie ma startCityState, więc zdobyte miasto-państwo nie gubi flagi startowej (web clearCityStateFlagOnCapture, display-names.ts:88; predykat czytany przed czyszczeniem, post-battle-map.ts:502). Pole per miasto + domyślna dla starych zapisów + wywołanie w obu ścieżkach zdobycia; razem z poz. 105/106.
 
 ## D1 PRIORYTET 2026-12-30 (właściciel)
 
