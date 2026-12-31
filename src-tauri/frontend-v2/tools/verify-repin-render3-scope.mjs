@@ -18,9 +18,13 @@
 //       block comments (slash-star form) and trailing comments after code are NOT ignored (over-strict: FAIL, never a bypass).
 //       ODLOZONA also checks wiring (`wiringCalls` in wiringDirs): the port functions of gpu/part_lod.rs
 //       (small_part_cutoff, unit_batches_lod, city_batches_lod) must NOT be referenced from production code.
+//       wiringDirs = rust-port/renderer/src, src-tauri/src and the production src of the crates that depend
+//       on the renderer (rust-port/client, view-model, i18n, spike-gpu-embed). ONLY these dirs are scanned;
+//       other crates are not checked for wiring.
 //       A reference = any occurrence of the identifier outside its definition `fn name`: calls, path-qualified
-//       calls, value aliases (`let f = name;`) and `use ... name as x` renames. A plain `use` / `pub use`
-//       import or re-export without `as` is not a call and is not counted.
+//       calls, value aliases (`let f = name;`) and `use ... name as x` renames. A single-line `use` / `pub use`
+//       import or re-export without `as` is not a call and is not counted. A name on its own line of a
+//       multi-line `use x::{ ... };` block IS counted (over-strict: FAIL, never a bypass).
 //       Test code is exempt ONLY under rust-port/renderer/tests/ and src-tauri/tests/ (outside the scanned
 //       src dirs). Test-named files inside src (tests.rs, *_tests.rs, tests/ subdirectory) are NOT exempt.
 //       Known limitations (lexical check, not a compiler): inline #[cfg(test)] blocks inside production files,
@@ -68,8 +72,9 @@ function isTestPath(p) {
 
 /**
  * True if identifier `name` is referenced in production code (src is already codeOnly-filtered):
- * any occurrence outside its definition `fn name`. A line that is a plain `use`/`pub use` import
+ * any occurrence outside its definition `fn name`. A single-line plain `use`/`pub use` import
  * or re-export counts only when it renames the item (`name as x`); that rename is the alias case.
+ * Name lines of a multi-line use block are ordinary lines here and count (over-strict).
  */
 function isWired(src, name) {
   const occ = new RegExp(`(?<!\\bfn\\s+)\\b${name}\\b`);
@@ -142,7 +147,7 @@ export function verify(m, env) {
       // Wiring check: a port function that is called from production code means the frame is wired (update plan).
       for (const dir of a.wiringDirs ?? []) {
         const wfiles = env.list(dir);
-        if (wfiles == null) { errs.push(`C3: ${tag}brak katalogu ${dir} (wiringDirs)`); continue; }
+        if (wfiles == null) { errs.push(`C3: ${tag}missing directory ${dir} (wiringDirs)`); continue; }
         for (const f of wfiles) {
           if (isTestPath(f)) continue;
           const src = codeOnly(env.read(f) ?? '');
