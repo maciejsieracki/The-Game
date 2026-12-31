@@ -1670,6 +1670,8 @@ fn tauri_shell_wires_the_same_command_and_event_contract() {
             "get_map_view",
             "set_map_view",
             "focus_map3d",
+            // R-CLAUDE-P4-TOOLTIP-HEKSA-3D-20261231: read-only data of the hex panel.
+            "get_hex_context",
             "gpu3d_input",
         ]
     );
@@ -1743,6 +1745,7 @@ fn tauri_shell_wires_the_same_command_and_event_contract() {
             "set_map_view",
             "focus_map3d",
             "gpu3d_input",
+            "get_hex_context",
             "save_slots::list_saves",
             "save_slots::write_save",
             "save_slots::read_save",
