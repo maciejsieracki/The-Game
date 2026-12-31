@@ -7,12 +7,6 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
-#[path = "../p6_8h_access.rs"]
-mod p6_8h_access;
-#[path = "../p6_8i_pick.rs"]
-mod p6_8i_pick;
-#[path = "../p6_8i_relief.rs"]
-mod p6_8i_relief;
 #[path = "../p6_8j_guards.rs"]
 mod p6_8j_guards;
 #[path = "../p6_8j_order.rs"]
@@ -39,6 +33,12 @@ mod p6_adv_q6_wire;
 mod p6_ai_peace_city_offer;
 #[path = "../p6_aipeace_balans.rs"]
 mod p6_aipeace_balans;
+#[path = "../p6_badania_gracza.rs"]
+mod p6_badania_gracza;
+#[path = "../p6_badania_gracza_bridge.rs"]
+mod p6_badania_gracza_bridge;
+#[path = "../p6_badania_gracza_replay.rs"]
+mod p6_badania_gracza_replay;
 #[path = "../p6_battle_setup.rs"]
 mod p6_battle_setup;
 #[path = "../p6_battle_setup_units.rs"]
@@ -107,3 +107,5 @@ mod p6_dyplo_multiwar2_tick;
 mod p6_dyplo_multiwar_gates;
 #[path = "../p6_dyplo_multiwar_interciv.rs"]
 mod p6_dyplo_multiwar_interciv;
+#[path = "../p6_dyplo_multiwar_peace.rs"]
+mod p6_dyplo_multiwar_peace;

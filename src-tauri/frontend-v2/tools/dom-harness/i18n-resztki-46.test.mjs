@@ -151,7 +151,7 @@ const SITES = [
   { file: 'src/ui/entityCards/technologyAdapter.ts', key: 'tar-epoka-podtytul', re: /subtitle: tech\['Epoka'\] \? `\$\{tx\('tar-epoka-podtytul'\)\} \$\{valueLabel\(tech\['Epoka'\]\)\}`/, en: 'Era: Bronze', pl: 'Epoka Brąz' }, // i18n-allow: PL value under test (composed era label, see SITES)
   { file: 'src/ui/entityCards/improvementAdapter.ts', key: 'iar-epoka', re: /`\$\{tx\('iar-epoka'\)\} \$\{valueLabel\(text\(improvement\.epoka\)\)\}`/, en: 'Era: Bronze', pl: 'Epoka Brąz' }, // i18n-allow: PL value under test (composed era label, see SITES)
   { file: 'src/ui/entityCards/wonderAdapter.ts', key: 'war-epoka', re: /`\$\{tx\('war-epoka'\)\} \$\{valueLabel\(text\(wonder\.epokaWejscia\)\)\}`/, en: 'Era: Bronze', pl: 'Epoka Brąz' }, // i18n-allow: PL value under test (composed era label, see SITES)
-  { file: 'src/ui/entityCards/buildingAdapter.ts', key: 'bar-epoka', re: /`\$\{tx\('bar-epoka'\)\} \$\{epochLabelNum\(building\.epokaWejscia\)\}`/, en: 'Era: Bronze', pl: 'Epoka Brąz' }, // i18n-allow: PL value under test (composed era label, see SITES)
+  { file: 'src/ui/entityCards/buildingAdapter.ts', key: 'bar-epoka', re: /`\$\{tx\('bar-epoka'\)\} \$\{epochLabelNum\(n\)\}`/, en: 'Era: Bronze', pl: 'Epoka Brąz' }, // i18n-allow: PL value under test (composed era label, see SITES)
   { file: 'src/ui/cityPanel/k04b-stock.ts', key: 'k04b-stock-epoka', re: /t\('k04b-stock-epoka'\)\} \$\{valueLabel\(eraName\)\}/, en: 'Era: Bronze', pl: 'Epoka Brąz' }, // i18n-allow: PL value under test (composed era label, see SITES)
   // k05b-karty.ts:176 keeps .toLowerCase() (decision of the department, round 4 addendum 2026-12-30; web parity: gra/src/ui/cityPanel.ts:7305
   // at pin 07d2fbd72, or :7201 at the repin harness pin 9b019a7d8). The card CSS uppercases the line (port k02-styles.ts:801; web
@@ -254,14 +254,14 @@ test('R4 inventory: composed PL results of the name sites keep the PL labels', (
 // Numeric forms: a label followed by an epoch NUMBER, not by a name. They are not inventory items; each is pinned here so that an
 // edit which turns one of them into a name composition fails. The web writes the numeric fallback as 'Epoka ' + era (no colon):
 // gra/src/game/era-gate-ui.ts:30 at 07d2fbd72. The pin fixes the FORM (label + number, no name composition); the EN text of the label
-// is whatever the locale says. In this round k04b-stock-epoka, bar-epoka and k05b-karty-epoka changed EN from "Era" to "Era:", so their
-// numeric forms read "Era: N" in EN, while k01a-fundament-epoka, k06b-kolejki-epoka and k07a-fundament-epoka keep "Era" ("Era N").
+// is whatever the locale says. Decision of D5-100 (R-CLAUDE-D5-I18N-ERA-FORMA-20261230): every number-only epoch reads "Era N" in EN and
+// "Epoka N" in PL, through k01a-fundament-epoka (no colon). The colon keys (k04b-stock-epoka, bar-epoka, k05b-karty-epoka) stay for the named form only.
 const NUMERIC_SITES = [
   { file: 'src/ui/cityPanel/k01a-fundament.ts', key: 'k01a-fundament-epoka', count: 1, re: /\$\{tx\('k01a-fundament-epoka'\)\} \$\{n\}/ },
-  { file: 'src/ui/cityPanel/k04b-stock.ts', key: 'k04b-stock-epoka', count: 1, re: /\$\{t\('k04b-stock-epoka'\)\} \$\{input\.epoch\}/ },
+  { file: 'src/ui/cityPanel/k04b-stock.ts', key: 'k01a-fundament-epoka', count: 1, re: /\$\{t\('k01a-fundament-epoka'\)\} \$\{input\.epoch\}/ },
   { file: 'src/ui/cityPanel/k06b-kolejki.ts', key: 'k06b-kolejki-epoka', count: 1, re: /\$\{t\('k06b-kolejki-epoka'\)\} \$\{epoch\}/ },
   { file: 'src/ui/cityPanel/k07a-fundament.ts', key: 'k07a-fundament-epoka', count: 1, re: /\$\{t\('k07a-fundament-epoka'\)\} \$\{epoch\}/ },
-  { file: 'src/ui/entityCards/buildingAdapter.ts', key: 'bar-epoka', count: 1, re: /\$\{tx\('bar-epoka'\)\} \$\{n\}/ },
+  { file: 'src/ui/entityCards/buildingAdapter.ts', key: 'k01a-fundament-epoka', count: 1, re: /\$\{tx\('k01a-fundament-epoka'\)\} \$\{n\}/ },
   { file: 'src/ui/cityPanel/k03-cards.ts', key: 'kcs-epoka', count: 1, re: /\$\{tx\('kcs-epoka'\)\} \$\{mp\.epoka\}/ },
   { file: 'src/ui/cityPanel/k08e-karty-a.ts', key: 'k08e-karty-a-epoka', count: 1, re: /\$\{t\('k08e-karty-a-epoka'\)\} \$\{mp\.epoka\}/ },
   { file: 'src/ui/buildModeHud.ts', key: 'bmhd-epoka', count: 1, re: /tx\('bmhd-epoka'\)\} \x60 \+ w\.epokaWejscia\)/ },
