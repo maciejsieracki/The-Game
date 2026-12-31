@@ -273,21 +273,25 @@ jobs:
   # Each test adds its own section to the Step Summary (row, measurements, no
   # thresholds) as soon as it ends, and a "running now" line before it starts.
   # The job does not run on push or pull_request, so it blocks no push.
+  # One matrix job per build group (cargo builds that group's test binary once). The
+  # groups run in parallel, so each job has its own 360 min limit and its own summary.
+  # The matrix is a static list of the build groups (node tools/ignorowane-testy.mjs
+  # --grupy prints the same list); the guard checks that both lists are equal, so a
+  # group cannot be left out of the matrix. The budget of each group is checked by the
+  # guard too: the sum of its tests' limits (900 s each) plus one 3600 s build cap plus
+  # the setup reserve must fit in timeout-minutes. The largest group (src-tauri gpu3d lib
+  # dev, 9 tests) is 255 min of build, tests and setup reserve, so 360 min holds it.
+  # Every finished test writes its section to the Step Summary, so a run cut off by
+  # the limit keeps every finished test and names the one that was running.
   ignorowane:
-    name: Ignored gpu3d and renderer tests, one by one (manual)
+    name: Ignored tests ${{ matrix.grupa }} (manual)
     if: github.event_name == 'workflow_dispatch' && inputs.testy_ignorowane
     runs-on: ubuntu-latest
-    # 360 min is the hosted-runner maximum. The worst case, summed from the code,
-    # is larger: 17 tests x 900 s limit = 255 min (tools/ignorowane-testy-lista.json),
-    # plus 5 test-binary builds x 3600 s cap = 300 min (one build per group in
-    # tools/ignorowane-testy.mjs: src-tauri gpu3d lib dev; src-tauri gpu3d lib
-    # release (T04-T07 and T15, documented with --release); renderer pick_terrain_accel
-    # release; renderer view_frame_objects release; renderer view_frame_objects dev
-    # with feature gpu), plus the apt install, the Rust install and the checkout,
-    # which have no cap. That is 555 min or more, so 360 does not guarantee the
-    # worst case. The Step Summary gets each test's section
-    # when that test ends (tools/ignorowane-testy.mjs), so a run cut off by this
-    # limit keeps every finished test and names the one that was running.
+    strategy:
+      fail-fast: false
+      matrix:
+        grupa:
+          ["src-tauri|gpu3d|lib|dev", "src-tauri|gpu3d|lib|release", "rust-port/renderer|-|test:pick_terrain_accel|release", "rust-port/renderer|-|test:view_frame_objects|release", "rust-port/renderer|gpu|test:view_frame_objects|dev"]
     timeout-minutes: 360
     env:
       CARGO_TERM_COLOR: always
@@ -305,7 +309,9 @@ jobs:
         with:
           node-version: 22
 
-      - name: Guard list of #[ignore] tests
+      # Every job checks the list, the static matrix above (it must name each build
+      # group once) and the time budget of each group against timeout-minutes.
+      - name: Guard list, matrix and time budgets
         run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --straznik
 
       - name: Install Tauri system libraries and Mesa lavapipe
@@ -316,9 +322,11 @@ jobs:
         id: rust
         uses: dtolnay/rust-toolchain@1.100.1
 
-      # REQUIRE_GPU=1 is set by the runner for every test. Exit 1 when a test is
-      # red (it is named in the log and in the Step Summary); the summary is
-      # written even then.
-      - name: Run every listed #[ignore] test alone (Step Summary)
+      # REQUIRE_GPU=1 is set by the runner for every test. Exit 1 when a test of this
+      # group is red (it is named in the log and in the Step Summary); the summary is
+      # written even then. The group comes from the matrix (one build per group).
+      - name: Run the listed #[ignore] tests of this group alone (Step Summary)
         if: steps.rust.outcome == 'success'
-        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --uruchom
+        env:
+          GRUPA: ${{ matrix.grupa }}
+        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --uruchom --grupa "$GRUPA"

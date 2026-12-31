@@ -38,11 +38,16 @@
 //
 // Usage:
 //   node tools/ignorowane-testy.mjs [--straznik] [--root <repo dir>]
-//   node tools/ignorowane-testy.mjs --uruchom [--root <repo dir>] [--tylko <id>]
+//   node tools/ignorowane-testy.mjs --uruchom [--root <repo dir>] [--grupa <klucz>] [--tylko <id>]
+//   node tools/ignorowane-testy.mjs --grupy [--root <repo dir>]
+// The guard also checks the time budget of the manual job (job ignorowane in the
+// workflow): every build group must fit in its timeout-minutes with its build and
+// the setup reserve. --grupy prints the build group keys as a JSON array; the guard checks that the
+// matrix of the workflow names the same keys.
 // Exit: --straznik 0 = ok, 1 = violation, 2 = configuration or IO error;
 //       --uruchom  0 = every listed test green, 1 = at least one test red
 //                  (its name is printed), 2 = configuration error (including an
-//                  unknown or missing --tylko id: an empty run is never green).
+//                  unknown or missing --tylko or --grupa value: an empty run is never green).
 //
 // No external dependencies.
 
@@ -61,6 +66,12 @@ const LIMIT_SEKUND_MAX = 3600;
 // Time limit of one test-binary build (cargo test --no-run). A build that hangs
 // turns into a FAIL of its group, so the other groups still run.
 export const LIMIT_BUDOWY_SEKUND = 3600;
+// The workflow that runs the manual job, and the job whose time budget the guard checks.
+export const WORKFLOW_PLIK = '.github/workflows/tauri-gpu3d.yml';
+export const JOB_IGNOROWANE = 'ignorowane';
+// Reserve for the steps before the build (checkout, Node, apt install, Rust install).
+// Estimate, not a measurement: GitHub puts no cap on these steps.
+export const REZERWA_KONFIGURACJI_SEKUND = 3600;
 // Fields of one list entry, named in the guard message for a new #[ignore].
 // The "opis" text at the top of the list explains each field.
 export const POLA_WPISU = [
@@ -146,7 +157,7 @@ export function znajdzIgnorowane(tekst, plik) {
 }
 
 // Validates the list shape. Returns a list of problem strings (empty = valid).
-export function sprawdzListe(lista) {
+export function checkList(lista) {
   const problemy = [];
   if (!Array.isArray(lista) || lista.length === 0) {
     return ['lista musi byc niepusta tablica wpisow'];
@@ -280,7 +291,7 @@ export function uruchomWszystkie(lista, deps) {
   const wyniki = [];
   const zbudowane = new Map();
   for (const e of lista) {
-    const grupa = grupaBudowy(e);
+    const grupa = buildGroupKey(e);
     if (!zbudowane.has(grupa)) zbudowane.set(grupa, zbudujGrupe(e, deps));
     const { blad, binarka } = zbudowane.get(grupa);
     let w;
@@ -328,8 +339,97 @@ function zbudujGrupe(e, deps) {
   return { blad: null, binarka: znaleziona.binarka };
 }
 
-export function grupaBudowy(e) {
+export function buildGroupKey(e) {
   return [e.crate, e.feature || '-', e.cel, e.profil].join('|');
+}
+
+// Build groups in the order of their first entry. Each group is one matrix job of the
+// workflow, so every entry runs in exactly one job (its group is its build key).
+export function planGroups(lista) {
+  return [...new Set(lista.map(buildGroupKey))];
+}
+
+// Worst case of one group: the time limit of each of its tests plus one capped build.
+export function groupBudget(lista, klucz) {
+  const suma = lista
+    .filter((e) => buildGroupKey(e) === klucz)
+    .reduce((acc, e) => acc + e.limitSekund, 0);
+  return suma + LIMIT_BUDOWY_SEKUND;
+}
+
+// Reads one top-level job of a workflow file (job key at 2 spaces, properties at 4).
+// Returns { limitMinut, blok } or { blad }.
+export function readJob(tekstYml, nazwa) {
+  const linie = tekstYml.split('\n');
+  const start = linie.findIndex((l) => l === `  ${nazwa}:`);
+  if (start === -1) return { blad: `job ${nazwa} not found in ${WORKFLOW_PLIK}` };
+  const blok = [];
+  for (let i = start + 1; i < linie.length && !/^  [A-Za-z0-9_-]+:\s*$/.test(linie[i]); i++) {
+    blok.push(linie[i]);
+  }
+  const trafienie = blok.map((l) => /^    timeout-minutes:\s*(\d+)\s*(#.*)?$/.exec(l)).find(Boolean);
+  if (!trafienie) return { blad: `job ${nazwa}: no timeout-minutes in ${WORKFLOW_PLIK}` };
+  return { limitMinut: Number(trafienie[1]), blok: blok.join('\n') };
+}
+
+// The time budget of the manual job: every group must fit in its timeout with its
+// build and the setup reserve. A red result names the group and the numbers.
+export function checkTimeBudgets(lista, tekstYml) {
+  const job = readJob(tekstYml, JOB_IGNOROWANE);
+  if (job.blad) return [job.blad];
+  const problemy = [];
+  if (!job.blok.includes('--uruchom --grupa')) {
+    problemy.push(`job ${JOB_IGNOROWANE}: the run step must select one build group with --uruchom --grupa`);
+  }
+  const limitSekund = job.limitMinut * 60;
+  for (const klucz of planGroups(lista)) {
+    const razem = groupBudget(lista, klucz) + REZERWA_KONFIGURACJI_SEKUND;
+    if (razem > limitSekund) {
+      problemy.push(`group ${klucz}: timeout-minutes ${job.limitMinut} is too short: tests + build + setup reserve = ${razem} s, limit ${limitSekund} s`);
+    }
+  }
+  return problemy;
+}
+
+// The matrix of the manual job is a static list of the build groups. Each group must
+// appear in it exactly once, and the list must not name a group that is not in the list.
+export function checkMatrix(lista, tekstYml) {
+  const job = readJob(tekstYml, JOB_IGNOROWANE);
+  if (job.blad) return [job.blad];
+  const trafienie = /^\s+grupa:\s*(\[[^\]]*\])/m.exec(job.blok);
+  if (!trafienie) return [`job ${JOB_IGNOROWANE}: strategy.matrix.grupa must be a static list of build groups`];
+  let macierz;
+  try {
+    macierz = JSON.parse(trafienie[1]);
+  } catch (err) {
+    return [`job ${JOB_IGNOROWANE}: strategy.matrix.grupa is not a JSON list: ${err.message}`];
+  }
+  const oczekiwane = planGroups(lista);
+  const problemy = [];
+  for (const klucz of oczekiwane) {
+    const ile = macierz.filter((k) => k === klucz).length;
+    if (ile !== 1) problemy.push(`group ${klucz}: the matrix names it ${ile} times, it must be named exactly once`);
+  }
+  for (const klucz of macierz) {
+    if (!oczekiwane.includes(klucz)) problemy.push(`matrix group ${klucz} is not a build group of the list`);
+  }
+  return problemy;
+}
+
+// `--grupa <klucz>` narrows the run to one build group (keys from --grupy). A missing or
+// unknown key is an error: an empty run must never look green.
+export function filterGroup(lista, args) {
+  const i = args.indexOf('--grupa');
+  if (i === -1) return { wybrane: lista };
+  const klucz = args[i + 1];
+  if (klucz === undefined || klucz.startsWith('--')) {
+    return { blad: 'ignorowane-testy: --grupa needs a group key (see --grupy)' };
+  }
+  const wybrane = lista.filter((e) => buildGroupKey(e) === klucz);
+  if (wybrane.length === 0) {
+    return { blad: `ignorowane-testy: --grupa ${klucz}: no such group (available: ${planGroups(lista).join(', ')})` };
+  }
+  return { wybrane };
 }
 
 // The cargo arguments that build the test binary of an entry (tryb 'build') or
@@ -488,7 +588,7 @@ export function znajdzPliki(katalog, rozszerzenie = '.rs') {
 }
 
 // The list file is an object; the entries are its `testy` array.
-function wczytajListe(root) {
+function loadList(root) {
   const tekst = readFileSync(path.join(root, LISTA_PLIK), 'utf8');
   const dane = JSON.parse(tekst);
   if (!dane || !Array.isArray(dane.testy)) throw new Error(`brak tablicy "testy" w ${LISTA_PLIK}`);
@@ -498,11 +598,11 @@ function wczytajListe(root) {
 export function straznik(root) {
   let lista;
   try {
-    lista = wczytajListe(root);
+    lista = loadList(root);
   } catch (err) {
     return { kod: 2, linie: [`ignorowane-testy: blad: nie mozna wczytac ${LISTA_PLIK}: ${err.message}`] };
   }
-  const bledyListy = sprawdzListe(lista);
+  const bledyListy = checkList(lista);
   if (bledyListy.length > 0) {
     return { kod: 1, linie: bledyListy.map((p) => `ignorowane-testy: ${p}`) };
   }
@@ -519,6 +619,16 @@ export function straznik(root) {
   const problemy = porownaj(znalezione, lista);
   if (problemy.length > 0) {
     return { kod: 1, linie: problemy.map((p) => `ignorowane-testy: ${p}`) };
+  }
+  let tekstYml;
+  try {
+    tekstYml = readFileSync(path.join(root, WORKFLOW_PLIK), 'utf8');
+  } catch (err) {
+    return { kod: 2, linie: [`ignorowane-testy: error: cannot read ${WORKFLOW_PLIK}: ${err.message}`] };
+  }
+  const problemyYml = [...checkMatrix(lista, tekstYml), ...checkTimeBudgets(lista, tekstYml)];
+  if (problemyYml.length > 0) {
+    return { kod: 1, linie: problemyYml.map((p) => `ignorowane-testy: ${p}`) };
   }
   return {
     kod: 0,
@@ -585,20 +695,41 @@ export function main(argv, { root = path.resolve(path.dirname(fileURLToPath(impo
   const args = argv;
   const indeks = (flaga) => args.indexOf(flaga);
   if (indeks('--root') !== -1) root = path.resolve(args[indeks('--root') + 1]);
-  if (args.includes('--uruchom')) {
+  if (args.includes('--grupy')) {
     let lista;
     try {
-      lista = wczytajListe(root);
+      lista = loadList(root);
     } catch (err) {
-      process.stderr.write(`ignorowane-testy: blad: ${err.message}\n`);
+      process.stderr.write(`ignorowane-testy: error: ${err.message}\n`);
       return 2;
     }
-    const bledy = sprawdzListe(lista);
+    const bledy = checkList(lista);
     if (bledy.length > 0) {
       for (const p of bledy) process.stderr.write(`ignorowane-testy: ${p}\n`);
       return 2;
     }
-    const wybor = wybierzTesty(lista, args);
+    process.stdout.write(JSON.stringify(planGroups(lista)) + '\n');
+    return 0;
+  }
+  if (args.includes('--uruchom')) {
+    let lista;
+    try {
+      lista = loadList(root);
+    } catch (err) {
+      process.stderr.write(`ignorowane-testy: blad: ${err.message}\n`);
+      return 2;
+    }
+    const bledy = checkList(lista);
+    if (bledy.length > 0) {
+      for (const p of bledy) process.stderr.write(`ignorowane-testy: ${p}\n`);
+      return 2;
+    }
+    const grupa = filterGroup(lista, args);
+    if (grupa.blad) {
+      process.stderr.write(`${grupa.blad}\n`);
+      return 2;
+    }
+    const wybor = wybierzTesty(grupa.wybrane, args);
     if (wybor.blad) {
       process.stderr.write(`${wybor.blad}\n`);
       return 2;
