@@ -312,7 +312,8 @@ export function buildWiezaOblezniczaBrazG9(ownerColor: number): THREE.Group {
   bridge(m);
   colours(m);
   crew(m);
-  // całość o 7% mniejsza: tabliczka jednostki nad modelem zostaje czytelna
-  m.body.scale.multiplyScalar(0.93);
+  // całość o 9% mniejsza: tabliczka jednostki zostaje czytelna, a z kamery gry
+  // wieża nie jest wyższa od Katapulty (H8 w zelazo-katapulta-real-render-test)
+  m.body.scale.multiplyScalar(0.91);
   return m.finish('g9-wieza');
 }

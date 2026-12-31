@@ -1,26 +1,40 @@
-Testy w gra/ (node tools/<nazwa>.cjs). Runda 2 (stan po poprawkach ustaleń Final Control r1).
-"Baza" = a7150ee5e (przed tematem), wyniki bazy z rundy 1; w rundzie 2 baza nie była uruchamiana ponownie.
+Testy w gra/ (node tools/<nazwa>.cjs). Runda 3 (stan po poprawkach ustaleń Final Control r2).
+"Przed" = e5b069e44 (runda 2). "Baza" = a7150ee5e (przed tematem), wynik z raportu Final Control r2.
 
-npx tsc --noEmit -p .                       baza PASS          PO PASS
-braz-g9-modele-test                         —                  PO 35 PASS / 0 FAIL
-  nowe asercje obrysu poszycia na geometrii z rundy 1 (01de8d8c8 + same nazwy meshy): 6 FAIL
-  (deski pokładu 0,053; platformy 0,097; nogi i stopy wojownika 0,055 plyniecie / 0,090 atak; obie pozy)
-memory-unit-static-merge-test               9/0                exit 0
-small-part-lod-test                         24/0               exit 0
-unit-renderer-overlay-sync-test             17/0               exit 0
-memory-static-material-pool-pixel-test      7/0                7/0
-memory-static-model-pool-pixel-test         6/0                6/0
-memory-static-geometry-pool-test --gra ...  18/0               18/0
-commander-star-emblem-test                  12/0               exit 0
-unit-info-card-contract-test                23/0               exit 0
-siege-tower-breach-everywhere-test          exit 0             47 ok / 0 fail
-battle-siege-machines-walls-test            exit 0             exit 0 (13 scenariuszy)
-battle-commander-star-test                  exit 0             17/0
-battle-commander-star-reset-test            —                  10/0
-commander-unit-label-test                   —                  5/5
-unit-owner-emblem-ring-civ-color-test       —                  exit 0
-battle-side-colors-3d-test                  —                  exit 0
-naval-water-access-gate-test                —                  exit 0
-map-models-scale-2x-test                    150 PASS/135 FAIL  150 PASS/135 FAIL (te same liczby)
-unit-card-3d-preview-coverage-test          exit 1             exit 1 (test się nie buduje: brak loadera .webp)
+zelazo-katapulta-real-render-test
+  baza a7150ee5e   20 pass / 2 fail (H13, M2)
+  przed (e5b069e44) 19 pass / 3 fail (H8, H13, M2); wieża 232 px, Katapulta 228 px
+  po runda 3        20 pass / 2 fail (H13, M2); wieża 226 px, Katapulta 228 px; próg H8 bez zmian
+  H13 po rundzie 3 czerwony tylko przez Tarana (13 meshy, próg > 40), tak samo jak na bazie; M2 wynika z H13.
+  sonda H13 (chwilowy dispatch wieży do buildCatapult, --skip-vite, cofnięta): wieża 48 meshy, ok=false
+
+npx tsc --noEmit -p .                       exit 0
+braz-g9-modele-test                         WSZYSTKO PASS (wieża 0,740 HEX_R)
+memory-unit-static-merge-test               9/0
+small-part-lod-test                         24/0
+unit-renderer-overlay-sync-test             17/0
+memory-static-material-pool-pixel-test      7/0
+memory-static-model-pool-pixel-test         6/0
+memory-static-geometry-pool-test --gra .    18/0
+commander-star-emblem-test                  12/0
+unit-info-card-contract-test                23/0
+siege-tower-breach-everywhere-test          47 ok / 0 fail
+battle-siege-machines-walls-test            exit 0
+siege-engines-built-during-siege-test       33/0
+siege-storm-needs-machines-test             18/0
+battle-commander-star-test                  17/0
+battle-commander-star-reset-test            10/0
+commander-unit-label-test                   5/5
+unit-owner-emblem-ring-civ-color-test       15/0
+battle-side-colors-3d-test                  exit 0
+naval-water-access-gate-test                40/0
+unit-deferred-reveal-dim-real-render-test   19/0
+general-hex-ring-outline-test               28/0
+battle-attack-dir-per-selection-test        exit 0
+battle-cap-500-test                         exit 0
+battle-initial-placement-runtime-test       exit 0
+unit-recruit-nazwa-test                     17/0
+map-models-scale-2x-test                    150 PASS/135 FAIL (te same liczby co w rundach 1 i 2)
+unit-card-3d-preview-coverage-test          exit 1 (test się nie buduje: brak loadera .webp; tak samo na bazie)
 memory-static-ascii-bundle-test             NIE URUCHOMIONY (wymaga dwóch zbudowanych dist; zakaz npm run build w gra/)
+hotseat-etap6e-render-noop-test             NIE URUCHOMIONY

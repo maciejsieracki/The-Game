@@ -44,7 +44,7 @@ Dane: jedyna jednostka morska, ruch 4, atak/obrona 4, walka taranem i abordaż.
 Dane: nie atakuje; podjeżdża pod mur i daje piechocie wejście na koronę (HP 900).
 
 - **Sylwetka:** wysoka, lekko zwężająca się ku górze drewniana wieża na czterech dużych kołach, najwyższa z
-  machin (ok. 0,72·HEX_R z pomostem i proporcem); z daleka czyta się jako: koła, trzy kondygnacje, uchylony
+  machin (ok. 0,74·HEX_R z pomostem i proporcem); z daleka czyta się jako: koła, trzy kondygnacje, uchylony
   pomost zrzutowy z przodu, blanki na szczycie, proporzec.
 - **Podwozie:** ciężkie belki, dwie osie, **4 pełne koła trójdzielne** (deski z widocznymi spoinami,
   poprzeczne listwy, obręcz ze skóry surowej z brązowymi ćwiekami, brązowa piasta).
@@ -76,5 +76,6 @@ Dane: nie atakuje; podjeżdża pod mur i daje piechocie wejście na koronę (HP 
   poszycia; wojownik stoi 0,03 j.a. dalej od dziobu niż w rundzie 1, stopy ma zsunięte ku osi względem tułowia
   i z krótszym wykrokiem (w `atak` jeszcze bliżej osi), sternik ma węższy rozstaw. Pokład, platformy i nogi
   załogi mieszczą się w obrysie zewnętrznego poszycia w obu pozach (asercje w `braz-g9-modele-test.cjs`).
-- Wieża: cały model przeskalowany o 0,93 (wysokość 0,756·HEX_R; tabliczka jednostki zostaje czytelna); na licu
+- Wieża (runda 3): cały model przeskalowany o 0,91 (wysokość 0,740·HEX_R; tabliczka jednostki zostaje czytelna,
+  a z kamery gry wieża nie przewyższa na ekranie Katapulty); na licu
   pomostu zrzutowego dodany pas w kolorze gracza i okucia z brązu.
