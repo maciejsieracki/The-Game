@@ -4,6 +4,10 @@
 // branch the flag stays as it was: true in the workflows that had true, and the event rule in
 // code-language.yml. Each cancel-in-progress line must be the one of this list, not a literal
 // true or false that would silently change the rule.
+// Limit of the GitHub queue (K4): a concurrency group keeps at most one pending run. On the branch the
+// running run finishes, but among several pushes that arrive meanwhile only the newest stays queued, so
+// intermediate SHAs may never get a run. This applies to every workflow with the branch rule (13 files).
+// The description is next to the concurrency block of .github/workflows/tauri-gpu3d.yml.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readWorkflows } from './ci-persist-credentials.mjs';
