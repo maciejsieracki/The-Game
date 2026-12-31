@@ -408,7 +408,7 @@ fn wonders_of(state: &PlayableState) -> Vec<TransferableWonder> {
 }
 
 /// `snapshotWonderTerritoryOwners(placedWorldWonders, territoryOwnerAt)` (`main.ts:4231-4237`); `None` = brak cudów.
-fn wonder_snapshot(state: &PlayableState) -> Option<WonderTerritorySnapshot> {
+pub(crate) fn wonder_snapshot(state: &PlayableState) -> Option<WonderTerritorySnapshot> {
     if state.placed_world_wonders.is_empty() {
         return None;
     }
@@ -420,7 +420,7 @@ fn wonder_snapshot(state: &PlayableState) -> Option<WonderTerritorySnapshot> {
 }
 
 /// `settleWonderTransfer(before)` (`main.ts:4239-4268`) w zakresie stanu; zwraca przekazane cuda.
-fn settle_wonders(
+pub(crate) fn settle_wonders(
     state: &mut PlayableState,
     before: Option<&WonderTerritorySnapshot>,
 ) -> Vec<String> {

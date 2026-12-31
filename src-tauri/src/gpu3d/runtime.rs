@@ -36,6 +36,7 @@ use super::present::{read_back, PresentOutcome, Presenter, WindowFrame};
 use super::recovery::{self, Attempts, Clock, DeviceWatch, Gpu, Recovered};
 use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
 use super::siege_end::SiegeEndDesk;
+use super::siege_labels;
 use super::siege_lead::{BattleKey, SiegeInbox, SiegeLead};
 use super::state_event::{MainEvent, UnitArrived};
 use super::window_keys::BattleSignal;
@@ -664,11 +665,7 @@ impl World {
         // the cached draw list for the frame only, then taken out (the cached objects stay as built).
         let drawn = match (self.scene.as_mut(), camera) {
             (Some(scene), Some(camera)) => {
-                let mut extra = scene.label_batches(&camera, size.0, size.1)?;
-                extra.extend(scene.city_alert_batches(&camera, size.0, size.1)?);
-                // R-CLAUDE-R3D-ZAZNACZENIE-B: turn numbers over the route preview (per frame).
-                extra.extend(scene.route_label_batches(&camera, size.0, size.1)?);
-                extra.extend(scene.build_mode_batches());
+                let extra = frame_billboards(scene, rig, &camera, size)?;
                 let effects = scene.frame_effects()?;
                 let clear = self.draw.clear;
                 let cache = &mut self.gpu_cache;
@@ -869,6 +866,27 @@ impl World {
 pub(super) fn publish_guards(world: &World, rig: &CameraRig, stats: &mut LoopStats) {
     world.publish_key_guards(stats);
     stats.city_panel_open = rig.city_panel_open();
+}
+
+/// The quads of one frame of `camera` at `size` pixels, the ones
+/// [`World::render`] draws over the cached list: city badges, revolt and siege
+/// icons, turn numbers of the route, the build mode and the siege labels.
+pub(super) fn frame_billboards(
+    scene: &mut SessionScene,
+    rig: &CameraRig,
+    camera: &civ_renderer::pick::camera::PickCamera,
+    size: (u32, u32),
+) -> Result<Vec<SharedBatch>, String> {
+    let mut extra = scene.label_batches(camera, size.0, size.1)?;
+    extra.extend(scene.city_alert_batches(camera, size.0, size.1)?);
+    // R-CLAUDE-R3D-ZAZNACZENIE-B: turn numbers over the route preview (per frame).
+    extra.extend(scene.route_label_batches(camera, size.0, size.1)?);
+    extra.extend(scene.build_mode_batches());
+    // Over everything: the web element is above the canvas (`main.ts:17583`).
+    let css = rig.client_rect();
+    let css = (css.width, css.height);
+    extra.extend(scene.siege_label_batches(camera, css, size, &siege_labels::title())?);
+    Ok(extra)
 }
 
 /// Sets the frame hover of `scene` to `hex` when it differs from the
@@ -2957,9 +2975,36 @@ mod tests {
         (engine, generation)
     }
 
+    /// Batches of the deposit overlays (`hex.nakladka`: clay, horses) in `batches`:
+    /// at most one (merged) batch per overlay hex of the frame.
+    fn overlay_deposit_batches(scene: &SessionScene, batches: &[SharedBatch]) -> usize {
+        use civ_view_model::Nakladka;
+        let width = scene.map_size().0 as usize;
+        let frame = scene.last_frame().expect("frame");
+        let overlays: std::collections::HashSet<String> = frame
+            .hex_state
+            .iter()
+            .enumerate()
+            .filter(|(_, d)| !matches!(d.nakladka, Nakladka::Brak | Nakladka::Las))
+            .map(|(i, _)| format!("deposit:{},{}", i % width, i / width))
+            .collect();
+        let mut seen = std::collections::HashSet::new();
+        let mut count = 0;
+        for b in batches {
+            let hex = b.label.split('#').next().unwrap_or_default();
+            if overlays.contains(hex) {
+                assert!(seen.insert(hex.to_owned()), "{hex}: more than one batch");
+                count += 1;
+            }
+        }
+        count
+    }
+
     /// R-CLAUDE-R3D-WYDAJNOSC-DUZA-MAPA-20261222: the window draw list of a
     /// 168x120 session after `FoundFirstCity` (regression bound on batches /
-    /// draw calls: 538 at the time of the change), and the cached GPU path
+    /// draw calls: 538 at the time of the change; the deposit overlays added by
+    /// R-CLAUDE-D4-ZLOZA-NAKLADKA-STAN-20261231 are counted apart, one batch
+    /// per hex), and the cached GPU path
     /// gives the frame of the uncached one while re-uploading only the
     /// per-frame billboards.
     #[test]
@@ -2975,9 +3020,12 @@ mod tests {
         let mut draw = WorldDrawList::build(&scene, &objects).expect("draw");
         let total = draw.batches.len();
         let (batches, draws, _) = perf_counts(&draw.batches);
+        let overlays = overlay_deposit_batches(&scene, &draw.batches);
+        eprintln!("168x120 draw list: {batches} batches, of them {overlays} deposit overlays");
+        assert!(overlays > 0, "the start area has deposit overlays");
         assert!(
-            (400..=600).contains(&batches) && draws <= batches,
-            "168x120 draw list: {batches} batches, {draws} draw calls"
+            (400..=600).contains(&(batches - overlays)) && draws <= batches,
+            "168x120 draw list: {batches} batches ({overlays} deposit overlays), {draws} draw calls"
         );
         assert!(draw.batches[draw.frame_slot..]
             .iter()

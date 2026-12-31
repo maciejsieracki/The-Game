@@ -79,6 +79,7 @@ pub mod economy_yield;
 pub mod eliminacja;
 mod error;
 pub mod events;
+pub mod field_battle;
 pub mod formation_rules;
 pub mod fort_territory;
 pub mod freshwater;

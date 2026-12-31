@@ -72,14 +72,16 @@ try {
   await page.waitForFunction(() => window.__DONE || window.__ERR, null, { timeout: 600000 });
   const err = await page.evaluate(() => window.__ERR);
   if (err) throw new Error(err);
-  const { png, lit, dark, cam, gl, info } = await page.evaluate(() => (
-    { png: window.__PNG, lit: window.__PNG_LIT, dark: window.__PNG_DARK, cam: window.__CAM, gl: window.__GL,
-      info: window.__INFO }));
+  const { png, lit, dark, before, cam, gl, info } = await page.evaluate(() => (
+    { png: window.__PNG, lit: window.__PNG_LIT, dark: window.__PNG_DARK, before: window.__PNG_BEFORE,
+      cam: window.__CAM, gl: window.__GL, info: window.__INFO }));
   const save = (path, url) => writeFileSync(path, Buffer.from(url.split(',')[1], 'base64'));
   save(out, png);
   // Ends of the shadow layer (scenes with a `layer` ROI, see compare.mjs).
   if (lit) save(out.replace(/\.png$/, '_lit.png'), lit);
   if (dark) save(out.replace(/\.png$/, '_dark.png'), dark);
+  // The frame before the breach (battle_breach_*), to look at.
+  if (before) save(out.replace(/\.png$/, '_before.png'), before);
   console.log(`web camera ${JSON.stringify(cam)}`);
   // What the web's own rules computed (march, territory), for the log only.
   if (info) console.log(`web result ${JSON.stringify(info)}`);

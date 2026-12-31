@@ -178,7 +178,7 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.67 / 0.07 / 0.9871 | 0.67 / 0.07 / 0.9871 | unit_figure 2.93 / 2.21 / 0.9395 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9890 | 0.30 / 0.16 / 0.9890 | owce@10,10#0 0.68 / 0.00 / 0.9781 | PASS |
 
-All 104 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 112 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
@@ -430,7 +430,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 104 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 112 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -569,6 +569,13 @@ not of the port. Method now (no threshold changed):
 - a frame or ROI with 0 SSIM windows prints `no SSIM window` and is a FAIL
   (as before, `windows > 0` is part of the pass rule) — never a silent
   PASS; the fix is in the method or the ROI size, not in the thresholds.
+
+A ROI with `cloudMask: false` in `scene.json` skips the mask and is measured on
+every pixel (R-CLAUDE-R3D-D1-TERENY-KOMPLET-20261231). Only the ROIs of the
+terrain scenes set it: polar land (`0xeef2f8`) is itself a light grey blob, so
+the mask would cut every dark Rust pixel on it out of the ROI and judge only the
+correct ones. Those scenes assert that no sky cloud is in front of a ROI. The
+whole frame and the ROIs of all other scenes keep the mask.
 
 Measured then on the same frames (llvmpipe vs Chromium SwiftShader, in high
 too; 13 scenes × medium/high, plus the `WEB_COMPARE_DROP_OBJECT=1` negatives): every verdict
@@ -2739,6 +2746,166 @@ pixel at level 4, no ROI sees it).
 Not covered by these scenes: the window draws the relief solids and the coast at
 every level (`src-tauri/src/gpu3d/scene.rs` `world_batches` takes no zoom flags,
 and `terrain_pick_scene(true)` picks the solids at every level).
+
+## Projectiles (R-CLAUDE-R3D-D1-BITWA-POCISKI-20261231)
+
+The web battle has these projectiles (pin `07d2fbd72`, `battle/battleScene.ts`):
+
+| projectile | web | model | flight |
+|---|---|---|---|
+| arrow (bows, chariot archers, a siege machine shooting a unit, everything unknown) | `projectileKind` `:1661-1671`, `makeProjectileMesh` `:1684-1773` | shaft, iron head, fletching | 380 ms, straight line + `sin(p·π)·0.6`, torso to torso (`tileTopY + 0.5`), +X aimed once at the target |
+| javelin | same | longer, thicker shaft, head | same |
+| pilum (Legionista, Hastati) | same | shaft, iron shank, head | same |
+| sling stone | same | sphere `0.05`, 8 x 6 | same |
+| wall tower shot | `_fireOneTower` `:4223-4266` | kind of the strongest ranged unit of the era | 380 ms from `(x − 0.5, 4.2, z)` |
+| catapult stone at a wall | `_attackWallTile` `:7540-7568`, `_spawnCatapultBoulder` `:7571-7605` | sphere `0.32`, 7 x 7 | 700 ms, `tileTopY + 0.8` → height 1.5, arc `3.5`, no rotation |
+
+The port has every one (`battle/dynamics.rs`, `battle/siege_towers.rs`,
+`battle/playback.rs`). Two scenes show them in flight, each at its own
+progress:
+
+| scene | content, moment |
+|---|---|
+| `battle_shots` | arrow, javelin, pilum, sling stone and the Katapulta shot at a unit, hilly ground; 192 ms (progress 0.25-0.51) |
+| `battle_shots_siege` | catapult stone at a wall tile (progress 0.46) and a tower javelin (0.51); 320 ms |
+
+The page starts them with `_doRangedAttack`, `_attackWallTile` and
+`_fireOneTower`; the port gets `Facing` + `Shot`, `Boulder` and `TowerShot`
+through `BattlePlayback`, with the ammunition frame of the shot. ROIs: a
+window on the tail, the middle and the head of every shaft, the box of every
+stone, and the ground shadow of the catapult stone. The whole frame does not
+see a projectile: with any of them left out the frame still passes and only
+its ROIs fail.
+
+Measured 2026-12-31 (masked MAE / BAD% / SSIM; worst projectile ROI SSIM):
+
+| scene | medium | high |
+|---|---|---|
+| `battle_shots` | 0.28 / 0.09 / 0.9938; 0.9852 | 0.17 / 0.08 / 0.9954; 0.9857 |
+| `battle_shots_siege` | 0.29 / 0.02 / 0.9912; 0.9836 | 0.12 / 0.02 / 0.9940; 0.9838 |
+
+Negatives (every one FAILs, by ROIs; `shot-turned` cannot change the sling
+stone, a sphere):
+
+- `WEB_COMPARE_DROP_LABEL=shot@arrow:11` (`javelin:12`, `pilum:13`,
+  `sling:14`, `arrow:15`, `tower`, `stone`): one projectile left out.
+- `WEB_COMPARE_BATTLE=shot-turned`: turned by 90 degrees.
+- `WEB_COMPARE_BATTLE=shot-flat`: without the arc (a wrong point of the path).
+- `WEB_COMPARE_BATTLE=other-moment`: three frames (48 ms) earlier.
+- With `WEB_COMPARE_BATTLE_DATA=1` the object comparison in the page fails too.
+
+Data at more moments: `tests/battle_projectiles_web.rs` compares launch points,
+model, position and quaternion bit for bit with vectors of the pin methods
+(`tests/battle_projectiles_gen.mjs`, `--check` for drift).
+
+## Terrain kinds: `terrain_flat`, `terrain_relief`, `terrain_water` (R-CLAUDE-R3D-D1-TERENY-KOMPLET-20261231)
+
+One colour and one height ROI for each of the 8 `TerenBazowy` kinds, and a second colour ROI on
+the relief solid of the hill and the mountain. Code and layout:
+`tests/gpu_web_compare/terrain_kinds.rs`; the whole map is one ground (deep sea, or polar land in
+`terrain_water`), without rivers or objects, so each test hex stands alone under the close
+`object_camera` (factor 0.48).
+
+| kind | colour (`mapRenderStyle.ts`) | surface top (`mapRenderStyle.ts`) | scene |
+|---|---|---|---|
+| `laka` | `0x94bf78` `:520`, shades `scene.ts:207` | 0.46 `:192` | `terrain_flat` |
+| `rownina` | `0xb0ca7e` `:521`, shades `scene.ts:208` | 0.46 `:193` | `terrain_flat` |
+| `pustynia` | `0xe0c88e` `:522` | 0.46 `:194` | `terrain_flat` |
+| `polarny` | `0xeef2f8` `:525` | 0.46 `:197` | `terrain_flat` |
+| `wzgorza` | `0x7ea872` `:523` | 0.64 `:195` | `terrain_relief` |
+| `gory` | `0x9da8b4` `:524` | 0.78 `:196` | `terrain_relief` |
+| `plytkie_morze` | `0x82c8e0` `:519` | 0.18 (`seaSurfaceY`, `scene.ts:2265`) | `terrain_water` |
+| `morze` | `0x5594ad` `:517` | 0.18 `:190` | `terrain_water` |
+
+`color@<kind>` is inside the top face (hill and mountain: inside the front sides of the prism, the
+top is under the solid). `solid@<kind>` (hill and mountain) is a 24x16 rectangle that the front
+faces of the solid cover in full (computed from the geometry, the nearest one to the middle of the
+solid).
+
+`height@<kind>` lies around the middle of the back left edge of the hex at the nominal surface top.
+On every kind but the hill this is the edge of the prism, against the sea or the walls of the polar
+ring. On the hill the solid covers that edge, so `height@wzgorza` lies on the summit of the solid:
+it judges the height of the solid, not of the prism under it. An error of the hill prism height
+alone is judged by `color@wzgorza` (measured with -0.1, -0.04 and +0.04, medium and high) and by
+the exact comparison. No ROI is on the overlap of two prisms of different terrain at one height, so
+the z-fighting of another Mesa cannot move a ROI.
+
+Besides the ROIs, `checkTerrainKinds` of `entry.ts` compares exactly (tolerance 1e-5): the kinds
+with ROIs against `TerenBazowy` of the web, the surface top and colour of the Rust prism of every
+test hex against the web instance, and the instance matrix, triangle corners and corner colours of
+the hill and mountain solids. A hex with a web solid must have a `solid@` ROI. The unit tests
+`every_terrain_kind_has_a_colour_and_a_height_roi` and
+`a_terrain_kind_without_roi_is_reported_missing` hold the completeness without a browser.
+
+**Negative tests** (`WEB_COMPARE_TERRAIN`, Rust frame only; with `WEB_COMPARE_TERRAIN_ROI_ONLY=1`
+the ROIs alone judge). The whole frame PASSes every one of them; only the ROIs of the broken hex
+FAIL, medium and high (every terrain ROI has `cloudMask: false`, see "Cloud mask and SSIM
+windows", so polar land is measured like the other kinds):
+
+- `color:<kind>=<other>` (9 pairs, polar included) and `swap:<kind>=<other>` (9 pairs): `color@<kind>`
+  (and `height@<kind>`, except `color:wzgorza`, whose height ROI is on the solid; `color` changes the
+  prism and the coast only, `swap` of the hill and the mountain also fails `solid@<kind>`).
+- `solid:<kind>=<r>,<g>,<b>` (vertex colours of the solid multiplied; `gory` and `wzgorza` with
+  `0.5,0.5,0.5`, `0.3,0.6,0.2` and `0.85,0.85,0.85`): `solid@<kind>` (hill: `height@wzgorza` too).
+  The exact comparison fails it already at `0.99,0.99,0.99`.
+- `height:<kind>=±0.04` (all 8 kinds): `height@<kind>`. `±0.02` too, except `pustynia` at high (the
+  exact comparison still fails it, and also `±0.01`).
+- `patch:<kind>=<scale>` (flat land only): a dark deep sea hexagon, `<scale>` times the hex, on top
+  of it, so only a part of the face has a wrong colour. `color@<kind>` fails; `polarny` 0.35 / 0.45:
+  MAE 74.52 / 111.10 (medium), 74.60 / 111.16 (high). With the cloud mask those two passed with
+  MAE 0.00-0.62. The exact comparison does not see the patch (it keeps the hex of its source), so the
+  ROI alone judges, with or without `WEB_COMPARE_TERRAIN_ROI_ONLY`.
+- `drop:<kind>`: the web page fails with "kinds without a colour and a height ROI".
+
+## Breaches (R-CLAUDE-R3D-D1-BITWA-WYLOM-20261231)
+
+The wall after `_breachWallTile` and the gate after `_breachGate` (`battleScene.ts:7638-7801`).
+The page builds the siege board and calls these two methods of the class; the port takes the
+actions of the engine (`TowerDestroyed`, `WallBreach`, `GateBreach`) through `BattlePlayback`,
+the path of the window.
+
+| scene | what falls | frame |
+|---|---|---|
+| `battle_breach_wall` | stone wall, tiles 74, 81, 73, 82 (74 and 82 carry a tower) | 2400 × 1200 |
+| `battle_breach_gate` | the gate of the stone wall | 2400 × 1200 |
+| `battle_breach_palisade` | palisade, the same four tiles and the gate | 2400 × 1200 |
+
+**The web hides the mirrored segment.** The wall group is turned by `rotation.y = PI / 2`
+(`:4095`), so the local X of a segment maps to world −Z: breaching row `r` puts the rubble on row
+`r` and opens the hole at about row `155 - r` (the middle of the wall is row 77.5). The port does
+the same. The rows come in mirrored pairs (74 / 81, 73 / 82), so every rubble heap lies in a hole.
+
+Besides the data comparison of the battle board (tiles before and after, every drawn object with
+its vertices, material, colour and matrices — rubble count, place, turn and colour, and the hidden
+parts), both sides draw the frame **before and after** the breach: in every ROI of a fallen part
+(`gap@`, `tower@`, `rubble@`, `gate-gone`) at least 5 % of the pixels have to differ by more than
+48, else the run fails (`assert_breach_shows`, `breachShows` of `battle_entry.ts`). The frames
+before are `rust_before.png` / `web_before.png`.
+
+The data of the breaches is also held without a browser by `tests/battle3d_dynamics.rs` and
+`tests/repin3d_a3.rs` (web vectors: rubble node by node, hidden segments, towers, gate).
+
+Measured without any change of the renderer (masked MAE / SSIM; worst ROI of a fallen part):
+
+| scene | medium | high |
+|---|---|---|
+| `battle_breach_wall` | 0.36 / 0.9849; `tower@74` 0.9821 | 0.17 / 0.9901; `tower@74` 0.9845 |
+| `battle_breach_gate` | 0.34 / 0.9854; `gate-gone` 0.9917 | 0.16 / 0.9907; `gate-gone` 0.9943 |
+| `battle_breach_palisade` | 0.41 / 0.9843; `gap@82` 0.9755 | 0.22 / 0.9894; `gap@82` 0.9762 |
+
+**Negative tests** (Rust frame only), `WEB_COMPARE_BATTLE=<mode>`; every one fails a ROI in
+medium and high (the whole frame still passes, so only the ROIs see them):
+
+| mode | scenes | what |
+|---|---|---|
+| `no-rubble` | wall, palisade | no rubble |
+| `rubble-seed` | wall, palisade | the heap of the next row (another `tileJitter` seed) on the fallen tile |
+| `wall-kept` | wall, palisade | the hidden segments left standing |
+| `tower-kept` | wall, palisade | the destroyed towers left standing |
+| `gate-kept` | gate, palisade | the gate and the hidden gate meshes left standing |
+
+With `WEB_COMPARE_BATTLE_DATA=1` the data comparison of the page stays on and fails on the drawn
+objects (checked for `rubble-seed`, `wall-kept`, `gate-kept`, `no-rubble`).
 
 ## Dimmed token of a deferred reveal (R-CLAUDE-R3D-D1-ZETON-PRZYGASZONY-20261230)
 
