@@ -445,6 +445,8 @@ fn hex_dyn_with(
                 terraces: improvement_keys_for_hex(&like).iter().any(|k| k == TARASY),
                 covering_improvement: hex_has_covering_terrain_improvement(&like),
                 road_mask: compute_road_mask(q, r, |nq, nr| hex_has_road_at(&road_keys, nq, nr)),
+                // The map snapshot has no clearing state; the render frame sets it from the session.
+                forest_clearing: false,
             })
         })
         .collect()

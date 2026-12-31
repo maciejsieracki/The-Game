@@ -57,7 +57,7 @@ try {
   const riverHexes = [{ q: 10, r: 10 }, { q: 11, r: 10 }, { q: 12, r: 11 }];
   const map = { width: WIDTH, height: HEIGHT, seed: 1, hexes, rivers: [{ hexes: riverHexes, kind: 'main' }], riverRenderPaths: [riverHexes] };
   // Pełna i kompaktowa odpowiedź `render_session` dla tej mapy (hexState domyślny, mgła: lewa połowa widoczna, reszta nieodkryta).
-  const defaultHex = { nakladka: 'brak', ulepszenie: 'brak', ulepszenia: null, improvementKey: null, zloze: null, zlozeUkryte: null, villagePresent: false, terraces: false, coveringImprovement: false, roadMask: 0 };
+  const defaultHex = { nakladka: 'brak', ulepszenie: 'brak', ulepszenia: null, improvementKey: null, zloze: null, zlozeUkryte: null, villagePresent: false, terraces: false, coveringImprovement: false, forestClearing: false, roadMask: 0 };
   const fogState = hexes.map((h) => (h.coord.q < WIDTH / 2 ? 2 : 0));
   const frameRest = { contractVersion: 2, viewer: { ownerId: 0, fogActive: true }, turn: 1, owners: [], cities: [], units: [], stacks: { visibleIds: [], badgeByRepId: [], starvingRepIds: [], goldDeficitRepIds: [], vitalsByRepId: [] }, sieges: [], wonders: [], territory: { byOwner: [] }, overlays: { cultureRange: null, religionRange: null, tradeRoutes: [], okolica: null, workerFields: [], reachable: [], buildHighlight: { kind: 'foundCity', hexes: [] }, selection: null, pathRoute: null }, battle: null };
   const fullResponse = { sessionGeneration: 1, map, frame: { ...frameRest, hexState: hexes.map(() => ({ ...defaultHex })), fog: { state: fogState } } };

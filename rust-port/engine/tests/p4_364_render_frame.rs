@@ -607,7 +607,6 @@ fn h_jawne_luki_ramki() {
         "units[].armorBadgeLevel",
         "stacks.vitalsByRepId fortyfikacja / garnizon",
         "overlays.buildHighlight zrodla spoza stanu",
-        "hexState[] wycinka w toku",
         "overlays.workerFields wybor pol miasta",
         "overlays.tradeRoutes",
         "battle",

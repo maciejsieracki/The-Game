@@ -388,14 +388,6 @@ pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
         absent: &["wonder_build", "trade_route", "overlay", "nakladka"],
     },
     RenderFrameGap {
-        field: "hexState[] wycinka w toku",
-        produced: "heks lasu bez znaku wycinki (HexDynDto nie ma takiego pola)",
-        reason: "Rozbieznosc z webem: web stawia na heksie model wyrebu na czas wycinki (spawnClearingMesh, \
-                 main.ts:16958-16973, :16982). Stan niesie, podlaczenie: D3-2 (PlayableGame::hex_clearing, D6-21; \
-                 dzis zasila tylko overlays.buildHighlight)",
-        absent: &[],
-    },
-    RenderFrameGap {
         field: "overlays.workerFields wybor pol miasta",
         produced: "worker_fields: wybor automatyczny, okolicaTryb = auto, okolicaFocus = zrownowazone",
         reason: "stan nie ma okolicaTryb / okolicaFocus / okolicaReczne, a port nie ma komend, ktore je zmieniaja; \
@@ -1424,6 +1416,27 @@ fn fog_layers_of(
     })
 }
 
+/// Web `syncClearingMeshesFromState` (`main.ts:16976-16983`): one mark per key of `hexClearingStates`
+/// (`"q,r"`), for every owner; fog is applied later by the renderer, as for the improvement meshes
+/// (`syncImprovementMeshFog`, `main.ts:3322-3328`). `hexState` is in `r`-major, `q`-minor order, so the index
+/// is `r * width + q`. A key that is not a map hex marks nothing (web `spawnClearingMesh` skips it too).
+fn mark_forest_clearing(hex_state: &mut [vm::HexDynDto], width: usize, keys: &BTreeSet<String>) {
+    for key in keys {
+        let Some((q, r)) = key.split_once(',') else {
+            continue;
+        };
+        let (Ok(q), Ok(r)) = (q.parse::<usize>(), r.parse::<usize>()) else {
+            continue;
+        };
+        if q >= width {
+            continue;
+        }
+        if let Some(hex) = hex_state.get_mut(r * width + q) {
+            hex.forest_clearing = true;
+        }
+    }
+}
+
 /// Pelna ramka renderera fotela `seat` (D-R3-4, D-R3-5). Kolejnosc jak gra: najpierw `refreshFog`
 /// (kumuluje eksploracje fotela w `session`, D-OP-1), potem warstwy na zbiorach tej mgly.
 ///
@@ -1480,7 +1493,8 @@ pub fn build_render_frame_with_deposit_facts(
 }
 
 /// Wejscia K6 ulepszen (wycinki w toku, wpisy tury) z `PlayableGame`; bez nich ramka dostaje puste
-/// zbiory (jak `build_render_frame`). Pole DTO `render_session` nie jest dodawane.
+/// zbiory (jak `build_render_frame`).
+/// The clearing keys also set `hexState[].forestClearing`.
 pub(crate) fn build_render_frame_with_keys(
     state: &PlayableState,
     session: &mut PlayableFogSession,
@@ -1518,7 +1532,12 @@ fn build_render_frame_with(
     // riverRevealKeys }`, galaz bez mgly (`:13505-13506`) wola `setFog(ALL_KEYS, ALL_KEYS)` BEZ opcji -> `None`.
     let reveal = fog.fog_active.then(|| fog.reveal.clone());
 
-    let hex_state = hex_state_of(state, deposit_facts)?;
+    let mut hex_state = hex_state_of(state, deposit_facts)?;
+    mark_forest_clearing(
+        &mut hex_state,
+        usize::from(state.map.width),
+        &turn_keys.clearing_hex_keys,
+    );
 
     // Cities and owners: `besieged` = `state.oblegane`, city-states from `state.start_plan`; the queue, the revolt
     // and the live growth: RENDER_FRAME_STATE_DEFAULTS.

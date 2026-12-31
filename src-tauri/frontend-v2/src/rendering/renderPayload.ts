@@ -41,6 +41,7 @@ function defaultHex() {
     villagePresent: false,
     terraces: false,
     coveringImprovement: false,
+    forestClearing: false,
     roadMask: 0,
   };
 }

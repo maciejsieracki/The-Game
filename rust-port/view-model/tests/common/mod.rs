@@ -91,6 +91,7 @@ pub fn sample_hex_dyn_full() -> HexDynDto {
         terraces: true,
         covering_improvement: true,
         road_mask: 0x3F,
+        forest_clearing: true,
     }
 }
 
@@ -106,6 +107,7 @@ pub fn sample_hex_dyn_none() -> HexDynDto {
         terraces: false,
         covering_improvement: false,
         road_mask: 0,
+        forest_clearing: false,
     }
 }
 
@@ -735,6 +737,7 @@ pub fn synthetic_view(s: &Scenario) -> RenderViewDto {
                 village_present: rng.chance(200),
                 terraces: rng.chance(20),
                 covering_improvement: improved,
+                forest_clearing: false,
                 road_mask: if rng.chance(100) {
                     rng.below(64) as u8
                 } else {

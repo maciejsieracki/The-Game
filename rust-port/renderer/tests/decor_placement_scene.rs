@@ -163,6 +163,7 @@ fn load() -> Fixture {
             terraces: false,
             covering_improvement: false,
             road_mask: 0,
+            forest_clearing: false,
         })
         .collect();
     let cities = j["cities"]
