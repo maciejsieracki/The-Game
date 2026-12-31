@@ -27,7 +27,7 @@ use civ_engine::domain::city_capture_apply::{
 };
 use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
 use civ_engine::domain::playable::{
-    PlayableCity, PlayableGame, PlayableMarchStopReason, PlayablePlacedWonder,
+    PlayableCity, PlayableGame, PlayableHexFeatures, PlayableMarchStopReason, PlayablePlacedWonder,
     PlayablePlannedMarch, PlayablePlayer, PlayableReplaceUnit, PlayableSaveError,
     PlayableSiegeMachineKind, PlayableState, PlayableTerrain, PlayableUnit, PlayableUnitKind,
 };
@@ -1171,4 +1171,173 @@ fn cialo_sesji_ignoruje_nieznane_klucze_a_zla_forma_znanego_pola_to_blad() {
     )
     .expect_err("zla forma znanego pola");
     assert!(err.message.contains("load_game:"), "{}", err.message);
+}
+
+// ---------------------------------------------------------------------------------------------
+// D5-155 SEJW-STAN-MAPY: deposits, deposit era, villages and barbarians survive save/load turns
+//
+// K1 scope for this topic (decision B, round 2): deposits, deposit era, villages, barbarians.
+// Out of K1 scope:
+// - auto-explore: engine gap, test `unit_auto_explore_flag_survives_save` (#[ignore]).
+// - barbarian camps (web `meta.barbCamps` and `meta.clearedBarbCampHexes`, `gra/src/main.ts:37460-37467`,
+//   load `main.ts:46718-46735`): engine BLOCK, no round-trip test. In Rust `BarbCamp` exists only in
+//   `src/domain/barbarians.rs`; `spawn_camps` and `tick_camps` have no callers outside that file, and neither
+//   the game state nor the save carries camps, so camps are absent from the production state. Fix assigned to dept D6.
+// ---------------------------------------------------------------------------------------------
+
+const BARBARZYNCY: u64 = 9000;
+
+fn pole_mapy(
+    pozycja: PositionDto,
+    zloze: Option<&str>,
+    era: Option<i32>,
+    wioska: bool,
+) -> PlayableHexFeatures {
+    PlayableHexFeatures {
+        position: pozycja,
+        river: false,
+        river_edges: Vec::new(),
+        village: wioska,
+        village_population: u32::from(wioska),
+        deposit: zloze.map(str::to_owned),
+        deposit_min_era: era,
+    }
+}
+
+/// D5-155 scenario: four hexes with map fields (deposit with era, deposit without era, two villages) and a barbarian
+/// with a unit. Positions taken from fixture tiles so they lie on the map.
+fn stan_mapy_sejw() -> PlayableState {
+    let mut st = PlayableGame::new_with_fixture_map(StartGameParams::default())
+        .expect("gra")
+        .state()
+        .clone();
+    let pozycje: Vec<PositionDto> = st
+        .map
+        .tiles
+        .iter()
+        .map(|t| t.position)
+        .step_by(11)
+        .take(4)
+        .collect();
+    st.map.features.hexes = vec![
+        pole_mapy(pozycje[0], Some("zelazo"), Some(2), false),
+        pole_mapy(pozycje[1], Some("zloto"), None, false),
+        pole_mapy(pozycje[2], None, None, true),
+        pole_mapy(pozycje[3], Some("zloze"), Some(0), true),
+    ];
+    st.players.push(PlayablePlayer {
+        id: PlayerId::new(BARBARZYNCY),
+        name: "barbarzyncy".into(),
+        civilization: "barbarzyncy".into(),
+        is_human: false,
+    });
+    let p = pozycje[1];
+    add_unit(&mut st, 60, BARBARZYNCY, (p.x(), p.y()), "Wojownik");
+    st
+}
+
+fn trzy_tury(b: &mut EngineBridge<CivEngineAdapter>) {
+    for _ in 0..3 {
+        send(b, EngineCommand::AdvanceTurn).expect("tura");
+    }
+}
+
+#[test]
+fn zloza_era_zloz_wioski_i_barbarzynca_przezywaja_tury_zapisu() {
+    let st0 = stan_mapy_sejw();
+    let mut b = bridge_for(st0.clone());
+    trzy_tury(&mut b);
+    let przed = get_state(&mut b);
+    assert!(przed.turn > st0.turn, "po trzech turach gra idzie dalej");
+    assert_eq!(przed.map.features.hexes.len(), 4, "scenariusz ma pola mapy");
+
+    let text = save(&mut b);
+    let (mut loaded, d) = load_in_new_session(&text);
+    assert_eq!(
+        state_of(&d),
+        &expected_after_load(przed.clone()),
+        "stan po wczytaniu = stan przed zapisem"
+    );
+    let po = get_state(&mut loaded);
+    assert_eq!(po, expected_after_load(przed.clone()));
+
+    // Osobne asercje na niepustych danych, zeby wypadniecie jednej z czesci bylo widoczne.
+    let hexy = &po.map.features.hexes;
+    assert_eq!(
+        hexy.iter().filter(|h| h.deposit.is_some()).count(),
+        3,
+        "zloza"
+    );
+    assert!(
+        hexy.iter()
+            .any(|h| h.deposit.as_deref() == Some("zelazo") && h.deposit_min_era == Some(2)),
+        "era zloza"
+    );
+    assert!(
+        hexy.iter()
+            .any(|h| h.deposit.as_deref() == Some("zloto") && h.deposit_min_era.is_none()),
+        "zloze bez ery (null)"
+    );
+    assert_eq!(
+        hexy.iter()
+            .filter(|h| h.village && h.village_population == 1)
+            .count(),
+        2,
+        "wioski"
+    );
+    assert!(
+        po.units
+            .iter()
+            .any(|u| u.owner_id == PlayerId::new(BARBARZYNCY)),
+        "barbarian and its unit"
+    );
+    assert_eq!(
+        save(&mut loaded),
+        text,
+        "zapis -> odczyt -> zapis jest punktem stalym"
+    );
+}
+
+#[test]
+fn zapis_sprzed_pol_mapy_laduje_sie_z_pustymi_polami() {
+    let mut b = bridge_for(stan_mapy_sejw());
+    trzy_tury(&mut b);
+    let przed = get_state(&mut b);
+    let mut zapis = json_of(&save(&mut b));
+    zapis["playable"]["state"]["map"]
+        .as_object_mut()
+        .expect("mapa w ciele playable")
+        .remove("features");
+    assert!(zapis["playable"]["state"]["map"].get("features").is_none());
+
+    let (_, d) = load_in_new_session(&zapis.to_string());
+    let mut oczekiwany = przed;
+    oczekiwany.map.features = Default::default();
+    assert_eq!(state_of(&d), &expected_after_load(oczekiwany));
+}
+
+/// Gap D5-155 (BLOCK, not fixed in this topic; fix assigned to dept D6): the web save writes the
+/// `autoExplore` flag in the `units` array (`gra/src/main.ts:37237` writes `units.slice()`; the flag sits on
+/// the unit object at `main.ts:6925` and `:8245`), while `PlayableUnit` has no such field, so it is lost on save.
+/// The test stays red until the engine fix; run `cargo test -- --ignored`.
+#[test]
+#[ignore = "D5-155 BLOCK: PlayableUnit has no autoExplore field (web units[].autoExplore); fix: dept D6"]
+fn unit_auto_explore_flag_survives_save() {
+    let mut b = bridge_for(stan_mapy_sejw());
+    let mut zapis = json_of(&save(&mut b));
+    zapis["playable"]["state"]["units"]
+        .as_array_mut()
+        .expect("units")
+        .last_mut()
+        .expect("unit")["autoExplore"] = json!(true);
+    let (mut loaded, _) = load_in_new_session(&zapis.to_string());
+    let ponownie = json_of(&save(&mut loaded));
+    assert_eq!(
+        ponownie["playable"]["state"]["units"]
+            .as_array()
+            .expect("units")
+            .last()
+            .expect("unit")["autoExplore"],
+        json!(true)
+    );
 }
