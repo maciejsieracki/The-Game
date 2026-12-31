@@ -3,5 +3,19 @@
   "en:k04c-porzadek-tur-y-na-reakcje": "Odmiana w nawiasie „turn(s)” (liczba mnoga w angielskim tekście), nie wywołanie funkcji.",
   "en:k08e-karty-b-tur-y-na-reakcje": "Odmiana w nawiasie „turn(s)” (liczba mnoga w angielskim tekście), nie wywołanie funkcji.",
   "en:opl-tur-y-na-reakcje": "Odmiana w nawiasie „turn(s)” (liczba mnoga w angielskim tekście), nie wywołanie funkcji.",
-  "en:k07b-p1-pierscien-e": "Odmiana w nawiasie „ring(s)” (liczba mnoga w angielskim tekście), nie wywołanie funkcji."
+  "en:k07b-p1-pierscien-e": "Odmiana w nawiasie „ring(s)” (liczba mnoga w angielskim tekście), nie wywołanie funkcji.",
+  "pl:prr-error": "Perf report diagnostic label: the internal name buildScene is kept verbatim; PL text must stay byte-identical (K1).",
+  "en:prr-error": "Perf report diagnostic label: the internal name buildScene is kept verbatim so EN matches the PL text and the web report.",
+  "pl:prr-river-main": "Perf report diagnostic label: the internal flag riverGenPhase=main is kept verbatim; PL text must stay byte-identical (K1).",
+  "en:prr-river-main": "Perf report diagnostic label: the internal flag riverGenPhase=main is kept verbatim so EN matches the PL text and the web report.",
+  "pl:prr-river-main-medium": "Perf report diagnostic label: the internal flag riverGenPhase=main+medium is kept verbatim; PL text must stay byte-identical (K1).",
+  "en:prr-river-main-medium": "Perf report diagnostic label: the internal flag riverGenPhase=main+medium is kept verbatim so EN matches the PL text and the web report.",
+  "pl:prr-ov-a": "Perf report diagnostic label: internal counter names scalMerge and instances are kept verbatim; PL text must stay byte-identical (K1).",
+  "en:prr-ov-a": "Perf report diagnostic label: internal counter names scalMerge and instances are kept verbatim so EN matches the PL text and the web report.",
+  "pl:prr-ov-b": "Perf report diagnostic label: internal counter names collapsed and skipMerged are kept verbatim; PL text must stay byte-identical (K1).",
+  "en:prr-ov-b": "Perf report diagnostic label: internal counter names collapsed and skipMerged are kept verbatim so EN matches the PL text and the web report.",
+  "pl:prr-ov-c": "Perf report diagnostic label: the internal counter name skipLight is kept verbatim; PL text must stay byte-identical (K1).",
+  "en:prr-ov-c": "Perf report diagnostic label: the internal counter name skipLight is kept verbatim so EN matches the PL text and the web report.",
+  "pl:prr-post-scene": "Perf report diagnostic label: the internal function name finishLoading is kept verbatim; PL text must stay byte-identical (K1).",
+  "en:prr-post-scene": "Perf report diagnostic label: the internal function name finishLoading is kept verbatim so EN matches the PL text and the web report."
 }

@@ -1,0 +1,36 @@
+# 19-evaluator-r3: R-CLAUDE-D5-DEP-VITE-ESBUILD-ANALIZA-20261231
+
+STATUS: PASS-WITH-NOTES
+DOMAIN: INFRA
+TEMAT: R-CLAUDE-D5-DEP-VITE-ESBUILD-ANALIZA-20261231 (poz. 133 vite critical, poz. 139 esbuild moderate)
+GOAL: Niezależna weryfikacja commita 856c23d842c0479df9294e723ec9fd2b7cd011e6 (raport operatora r3, 18-operator-r3.md) względem allowlisty, kryteriów końca K1-K4 z dispatchu oraz poprawek 1-5 z FC r2. Bez poprawek kodu, bez commitu, bez push/merge/PR, bez zmian w gra/.
+ZMIANY/COMMIT: Ocenany commit 856c23d842 dodaje wyłącznie `dyspozycje/autobot/runs/R-CLAUDE-D5-DEP-VITE-ESBUILD-ANALIZA-20261231/18-operator-r3.md` (157 linii, 1 plik, `git diff --name-status` względem bazy ae7cf251dc: same wpisy katalogu runu, zgodne z allowlistą). Ten raport (19-evaluator-r3.md) został zapisany w katalogu runu w głównym checkoutcie, nie jest commitowany. Worktree oceny `eval-ESBUILD-ANALIZA-20261231-r3` (detach @ 856c23d842) usunięty po weryfikacji.
+TESTY (wykonane samodzielnie w świeżym worktree @ 856c23d842, npm ci w src-tauri/frontend-v2, Node v22.24.0):
+- Baza ae7cf251dc (vite 5.4.21 / esbuild 0.21.5): `npm run typecheck` exit 0; `npm run check` exit 0 (verify-port-completeness: src=299 z_odpowiednikiem_w_webie=123 bez_wpisu=0 wyjątków=1); `npm run test:i18n` exit 0; `node --test tools/*.test.mjs`: tests 207, pass 202, fail 0, skipped 5; `vite build` poza repo: exit 0, 59 plików; zgodne z raportem.
+- Wariant A (vite 6.4.6 / esbuild 0.25.12, `npm install -D --save-exact --ignore-scripts`): typecheck 0, check 0, test:i18n 0, node --test pass 202 fail 0 (zgodnie z raportem); vite build exit 0, 59 plików, 9 plików .js w assets.
+- Harness z pinem (`node tools/dom-harness/run.mjs --pin-dir <scratchpad>/k-r1/pin`, pin edb8fb56): baza exit 1, wariant A exit 1, oba `różnic=6`, `kolizji_kategorii=0`, `jsdomErrors=0`, ten sam zestaw (minimapHud, mapLoadingOverlay, saveLoadDialog). Zgodne z raportem: exit 1 to stan bazy, nie regresja.
+- Dist bazy: `@vite/client` = 0 trafień, `import.meta.hot` = 0 trafień (grep -rl po 59 plikach); `__vite__mapDeps` = 6 wystąpień (grep -o) — zgodne z raportem.
+- Składnia ES2020 (16-es-check.mjs, acorn 8.19.2, ecmaVersion 2020): baza 9 plików, niesparsowane 0; wariant A 9 plików, niesparsowane 0; kontrola ujemna ES2019 na bazie: niesparsowane 8 z 9 — zgodne z raportem.
+- npm audit --package-lock-only (frontend-v2, baza): total 3 (critical 1, moderate 1, high 1). vite: 9 zgłoszeń, dokładnie zgodnie z listą raportu (GHSA-p4f5-76q4-ffq7 critical; GHSA-4w7w-66w2-5vf9; GHSA-v6wh-96g9-6wx3; GHSA-698v-4r3x-3vcv; GHSA-r825-w8mm-5pxw; GHSA-587h-7wmj-h5pm; GHSA-9jrq-w75r-8gcw; GHSA-rq7h-c2jc-7f22; GHSA-fx2h-pf6j-xcff). esbuild: GHSA-67mh-4wv8-2f99 (<=0.24.2, moderate). parse5: GHSA-wp8c-jm64-5g84 (zakres 7.0.0-8.1.0) — zgodne z poprawką 4 FC.
+- gra/ (tylko odczyt, npm audit --package-lock-only): critical 1, moderate 1, high 5 — zgodne z raportem. gra/package-lock.json: node_modules/vite 5.4.21, node_modules/vite/node_modules/esbuild 0.21.5, top-level esbuild 0.28.2 — zgodne z K1.
+- Wariant B: `npm install -D --save-exact --package-lock-only vite@8.4.6` przy esbuild 0.21.5 w lockfile bazowym daje ERESOLVE (`Could not resolve dependency`, exit 1) — zgodne z raportem.
+- Manifesty i konfiguracja (sprawdzone w worktree @ 856c23d842): frontend-v2/package.json:70 esbuild 0.21.5, :73 vite 5.4.21; vite.config.ts:15 `target: 'es2020'`, server.host 127.0.0.1, port 1420; tauri.conf.json: beforeDevCommand/beforeBuildCommand cwd frontend-v2, devUrl http://127.0.0.1:1420, frontendDist `frontend-v2/dist` (zgodne z raportem, zakresy linii 7-16 OK); gra/package.json:18 esbuild ^0.28.2, :24 vite ^5.4.10 (zgodne); gra-robocza/konfigiKopiaMaster/package.json:23 vite ^5.4.10 (istnieje, zgodne).
+- Domyślne cele Vite 6.4.6 (`vite-6.4.6/dist/node/constants.js:57-62`, ESBUILD_MODULES_TARGET = es2020, edge88, firefox78, chrome87, safari14): zgodne z tabelą raportu.
+- Liczba zmian w 2cecd57edc dla 10-operator-r1.md: `22 +++...--` (zgodnie z korektą ZMIANY/COMMIT).
+- Dev server HTTP 200 (wymienione w raporcie dla baza/A/B): NIE odtworzone w tej ocenie, brak logu w katalogu runu.
+BLOKADY: Brak blokad technicznych po stronie oceny. Otwarte pozycje zgłaszone w ustaleniach poniżej (K3 MSRV, ślad wejść). Decyzje poza tematem bez zmian: wybór wariantu A/B/C, zakres gra/ i gra-robocza/konfigiKopiaMaster/, limit rund (1/5 w dispatchu i CLAUDE.md, 3/10 w zleceniu rundy).
+RUNDY: 3/10 wg zlecenia rundy; 3/5 wg 00-dispatch.md i CLAUDE.md. Zużyte: 3. Ostatni werdykt: FAIL (FC r2), poprawki r3 wykonane. Decyzja wymagana: limit rund (zarzut 3 FC r2, nierozstrzygnięty; poza zakresem tej oceny).
+NASTĘPNY KROK: Obrona/Operator uzupełnia dwa punkty poniżej (K3 MSRV-przeglądarek/webview albo jawne wyłączenie z zakresu; ślad wejść FC r2). Po tym Final Control. Bez merge, bez push, bez PR.
+DEPLOY/PUSH: NIE WYKONANO
+
+## Ustalenia
+
+1. [defenseNeeded] K3 (kryterium dispatchu): wymóg „wymagany Node i MSRV przeglądarek/webview” jest tylko częściowo spełniony. Raport 18-operator-r3.md (sekcja „Minimalne wymagania przeglądarek i webview”, tabela) podaje wartości domyślne Vite i target `es2020` z vite.config.ts:15, ale oznacza jako NIEZBADANE: mapowanie es2020 na wersje przeglądarek oraz minimum webview Tauri (WebKitGTK/WebView2/WKWebView). Oznaczenie jest uczciwe, ale kryterium K3 wymaga tej odpowiedzi, a rekomendacja K4 (koszt wariantów A/B) zależy od niej w części „cel przeglądarek”. Oczekiwana poprawka: albo zmierzyć mapowanie es2020 → wersje przeglądarek (np. tabela kompatybilności esbuild/browserslist, z podaniem użytej wersji narzędzia i pliku źródłowego) i wskazać minimum webview dla WebKitGTK na Linuksie jako przynajmniej częściowy pomiar, albo wprost zapisać w K4, że kryterium K3 w tej części nie zostało spełnione i dlaczego (np. brak natywnej aplikacji wg zakazu zlecenia), wraz z tym, jak to wpływa na wybór wariantu.
+
+2. [nit, ślad wejść] Raport 18-operator-r3.md (nagłówek, „Zmiany względem r2”, „Pliki wejściowe”) powołuje się na `17-final-control-r2.md` jako źródło poprawek 1-5. Plik nie istnieje w commitach gałęzi claude-wip/d5-vite-analiza ani w historii `git log --all` dla tej ścieżki, i nie jest wymieniony w „Pliki wejściowe i dowody”. Analogicznie 11-evaluator-r1.md, 13-final-control-r1.md, 15-evaluator-r2.md są w katalogu runu w głównym checkoutcie, ale nie są na gałęzi. Oczekiwana poprawka: dodać ścieżkę i stan (commit/nieskomitowany) FC r2 do sekcji „Pliki wejściowe i dowody”, albo zacommitować protokoły FC/ocen do katalogu runu w osobnym commicie (poza tym commitem, zgodnie z allowlistą katalogu runu).
+
+3. [nit, dowody] Linia „Dev server: HTTP 200” dla bazy, wariantu A i B nie ma logu w katalogu runu ani w wymienionych plikach dowodowych (`k-r1/`, `k-r2/`). Oczekiwana poprawka: dopisać log lub oznaczyć jako niezweryfikowane w dowodach.
+
+Ocena zakresu allowlisty: zgodna (wyłącznie katalog runu; brak zmian package.json/lock, gra/ i innych ścieżek w commicie 856c23d842; cała historia gałęzi względem bazy również wyłącznie katalog runu).
+
+Ocena rekomendacji: wniosek „wariant A jako minimalna poprawka, decyzja właściciela na major vite 6” jest zgodny z pomiarami (bramki przechodzą identycznie jak baza; harness różnic 6 bez zmiany; audyt vite/esbuild 0 po A). Nie stwierdzono wady, która zmieniałaby rekomendację.

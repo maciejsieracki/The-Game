@@ -43,14 +43,16 @@ pub fn small_part_cutoff(cam_dist: f64, fov_deg: f64, viewport_h: f64) -> f64 {
 pub(super) fn bounding_radius(positions: &[f32]) -> f64 {
     let mut lo = [f64::INFINITY; 3];
     let mut hi = [f64::NEG_INFINITY; 3];
-    for p in positions.chunks_exact(3) {
+    for p in positions.as_chunks::<3>().0 {
         for k in 0..3 {
             lo[k] = lo[k].min(f64::from(p[k]));
             hi[k] = hi[k].max(f64::from(p[k]));
         }
     }
     positions
-        .chunks_exact(3)
+        .as_chunks::<3>()
+        .0
+        .iter()
         .map(|p| {
             (0..3)
                 .map(|k| {
