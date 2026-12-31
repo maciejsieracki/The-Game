@@ -384,6 +384,20 @@ test('K4: 55 keys, en: 1 and 2 render the expected full text (real @fluent/bundl
   }
 });
 
+// R-CLAUDE-D5-TEKSTY-K04CD (ustalenie 1 Evaluatora r1): en border-ring keys must not read "+1 rings". pl keeps the fixed
+// web text (no selector, K2 parity), so en uses a wording without a count noun: the same text for 1 and 2.
+test('K4: k04c/k04d border-ring keys, en: no "rings" after a number (Radius +1 / Radius +2, Radius +1 around the city)', () => {
+  const rows = [
+    ['k04c-kultura-borderradius-pierscieni', ['Radius +1', 'Radius +2']],
+    ['k04d-kultura-borderradius-pierscieni-wokol', ['Radius +1 around the city', 'Radius +2 around the city']],
+  ];
+  for (const [key, expected] of rows) {
+    [1, 2].forEach((n, i) => {
+      assert.equal(render(EN, key, { borderRadius: d(n) }), expected[i], `${key} en dla ${n}`);
+    });
+  }
+});
+
 // K3: the number as text. A token is a maximal numeric run with an optional sign and decimal separators, so "1000" and
 // "1 000" (space) or "1.000,5" and "1000.5" are different tokens and a changed sign ("−2" vs "2") is a change too.
 const NUM_TOKEN = /[+\u2212-]?\d+(?:[.,]\d+)*/g;
