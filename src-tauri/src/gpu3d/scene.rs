@@ -4058,6 +4058,8 @@ mod tests {
         scene.test_apply(map, layers);
     }
 
+    /// The session map with every fourth flat hex a desert, every fourth a
+    /// forest, all visible: DTO, a dune, an oasis and a jungle hex.
     fn desert_dto(
         scene: &SessionScene,
     ) -> (
