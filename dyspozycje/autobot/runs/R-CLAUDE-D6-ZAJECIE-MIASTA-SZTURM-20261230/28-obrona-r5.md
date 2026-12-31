@@ -41,12 +41,14 @@ Ustalenia 4 i 5 Evaluatora r5 (luki UI D2-53, D6-30, komunikat storm-no-defender
 
 BLOKADY:
 - Bramka --pelne: gpu3d-lokalnie NIE ZALICZONA (4 testy wgpu, środowisko bez adaptera GPU, ten sam wynik na bazie 3b5257c767 wg Evaluatora r3/r5). Nie do naprawy w tym temacie.
-- Numery D6-106 i D6-108: wpis do rejestru po stronie działu.
+- Numery D6-106 i D6-108: wpisy są na wip (dbc15165dc), nie ma ich w kopii rejestru na gałęzi tematu.
 - Harness DOM: 6 różnic w modułach nietkniętych przez temat, ten sam wynik na bazie (Evaluator r5).
 - Weryfikacja w przeglądarce: NIE WYKONANO.
 
 RUNDY: 5/10 (ten sam ID). Poprzedni werdykt Evaluatora r5: FAIL.
 
 NASTĘPNY KROK: Evaluator r6 i Final Control na commicie tej rundy. Orkiestrator decyduje o długu gpu3d (wgpu bez adaptera) i o wpisach D6-106/D6-108. Nie READY_FOR_DEPLOY, nie push, nie PR.
+
+SPROSTOWANIE (runda 6, pomiar Final Control r5 na c25fb1114a): `cargo test --features gpu3d --lib siege_tests` w src-tauri: 49 passed, 4 failed, 4 ignored; na bazie 3b5257c767: 48 passed, 4 failed. Cztery niezaliczone testy wgpu (panika Validation Error, środowisko bez GPU) są te same na bazie, więc nie są regresją. `cargo clippy --lib -- -D warnings` (src-tauri) na c25fb1114a: EXIT 0, pozycja nie jest już niezmierzona. Bramek pełnych (`--pelne`) nie nazywać zielonymi. Wyniki pozostałych bramek zmierzone w rundzie 6: 30-operator-r6.md.
 
 DEPLOY/PUSH: NIE WYKONANO

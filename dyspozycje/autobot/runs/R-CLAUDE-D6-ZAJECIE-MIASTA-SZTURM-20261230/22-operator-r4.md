@@ -42,7 +42,7 @@ TESTY:
 
 BLOKADY:
 - Bramka --pelne r4 NIEPELNA (gpu3d-lokalnie: 4 testy wgpu w środowisku bez adaptera; src-tauri-clippy bez dist). Runda 5 uzupełniła src-tauri-clippy (EXIT 0); gpu3d bez zmian (49 PASS, 4 znane wgpu FAIL), patrz 28-obrona-r5.md.
-- Luki z numerami: D6-106 (13, 18a, 18b), D6-108 (18c), D6-30 (siege_battle_apply.rs:1142-1146), D2-53 (19-20). Wpis D6-106 i D6-108 do rejestru po stronie działu; w repo jeszcze ich nie ma.
+- Luki z numerami: D6-106 (13, 18a, 18b), D6-108 (18c), D6-30 (siege_battle_apply.rs:1142-1146), D2-53 (19-20). Wpis D6-106 i D6-108 do rejestru po stronie działu; w kopii rejestru na gałęzi tematu ich nie ma, są na wip (dbc15165dc).
 - Harness DOM: 6 różnic w trzech modułach nietkniętych przez temat; dług przed-tematowy (Evaluator r5 potwierdził na bazie).
 
 ODPOWIEDZI NA PUNKTY DISPATCHU RUNDY 4:
@@ -54,5 +54,7 @@ ODPOWIEDZI NA PUNKTY DISPATCHU RUNDY 4:
 RUNDY: 4/10 (ten sam ID). Poprzedni werdykt Evaluatora r3: FAIL. Werdykt Evaluatora r5: FAIL (zarzuty 1-3 w 27-evaluator-r5.md; odpowiedzi w 28-obrona-r5.md).
 
 NASTĘPNY KROK: Evaluator r6 i Final Control po rundzie 5 (poprawki K1 z numerami, nazwa testu, raport bramki). Nie READY_FOR_DEPLOY.
+
+SPROSTOWANIE (runda 6, pomiar Final Control r5 na c25fb1114a): `cargo test --features gpu3d --lib siege_tests` w src-tauri: 49 passed, 4 failed, 4 ignored; na bazie 3b5257c767: 48 passed, 4 failed. Cztery niezaliczone testy wgpu (panika Validation Error, środowisko bez GPU) są te same na bazie, więc nie są regresją. `cargo clippy --lib -- -D warnings` (src-tauri) na c25fb1114a: EXIT 0, pozycja nie jest już niezmierzona. Bramek pełnych (`--pelne`) nie nazywać zielonymi. Wyniki pozostałych bramek zmierzone w rundzie 6: 30-operator-r6.md.
 
 DEPLOY/PUSH: NIE WYKONANO
