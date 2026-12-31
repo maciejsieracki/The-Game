@@ -110,6 +110,16 @@
       "command": "cd src-tauri && node src/gpu3d/testdata/gen-map-drag.cjs > src/gpu3d/testdata/map-drag.json"
     },
     {
+      "gen": "gen-map-hint.cjs",
+      "out": "map-hint.json",
+      "mode": "node",
+      "webPin": "repin-r4-07d2fbd7",
+      "reads": [
+        "git show 07d2fbd72 gra/src: main.ts (every showHintMessage call), game/army-stack-limit.ts, game/cities.ts, game/first-player-city.ts, game/planned-march.ts, battle/battleScene.ts"
+      ],
+      "command": "cd src-tauri && node src/gpu3d/testdata/gen-map-hint.cjs > src/gpu3d/testdata/map-hint.json"
+    },
+    {
       "gen": "gen-map3d-input.cjs",
       "out": "map3d-input.json",
       "mode": "node",

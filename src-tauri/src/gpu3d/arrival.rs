@@ -207,7 +207,9 @@ mod march_tests {
 
     /// The default game after the first city, with the own units `armies`:
     /// id, hex, moves left. The game starts with the units 1 and 2; a further
-    /// one is a copy of unit 2.
+    /// one is a copy of unit 2. Its deserts (2 movement points) are made
+    /// plains: the marches of the fixture count hexes, not the generated
+    /// terrain.
     fn save_with(armies: &[(u64, (i32, i32), u8)]) -> String {
         static SAVE: OnceLock<Value> = OnceLock::new();
         let mut save = SAVE
@@ -220,6 +222,12 @@ mod march_tests {
                 serde_json::from_str(&save.expect("save")).expect("json")
             })
             .clone();
+        let tiles = save.pointer_mut("/playable/state/map/tiles");
+        for tile in tiles.and_then(Value::as_array_mut).expect("tiles") {
+            if tile["terrain"] == json!("Desert") {
+                tile["terrain"] = json!("Plains");
+            }
+        }
         for list in ["/state/units", "/playable/state/units"] {
             let units = save.pointer_mut(list).and_then(Value::as_array_mut);
             let units = units.expect("units");

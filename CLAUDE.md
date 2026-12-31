@@ -49,6 +49,10 @@ długiej sesji potrafią zniknąć z pola widzenia. Historia incydentu: `playboo
 
 **Eskalacja modelu (właściciel, 2026-12-30): jeżeli 5 rund na Haiku nie domknęło tematu, rundy 6–10 tego samego ID robi Sonnet 5.6 na poziomie medium (Operator, Obrona, Evaluator, Final Control), bez pytania. Prace 3D (Sonnet high) bez zmian.**
 
+14. **Pytania do właściciela tylko o gameplay i zasady gry (właściciel, 2026-12-31; wiążące).** Pytań technicznych
+    (narzędzia, biblioteki, wersje, build, CI, proces, środowisko) NIE zadajemy — właściciel się na tym nie zna;
+    rozstrzyga je orkiestrator i zapisuje w rejestrze. Deploy i merge do parity-v2 nadal wymagają jego zgody.
+
 ## Bariery krytyczne
 
 - Każdy temat ma pełne ID, `GOAL`, kryteria końca, allowlistę i izolowany worktree.
