@@ -154,9 +154,14 @@ jobs:
   # system dependencies 1-2 min, Chromium download 1-2 min, the guard with cache about 2 min, five browser recipes
   # 2-4 min in total. Sum about 9-12 min against the timeout-minutes limit of 15 min.
   # This job is separate so the tools-testy job stays at 20-45 s.
+  # Round 5 (R-CLAUDE-D5-FIXTURES-BROWSER-CI-20261231): pinned to ubuntu-24.04 instead of ubuntu-latest.
+  # ubuntu-latest moved to Ubuntu 26.04, and playwright 1.56.1 does not support it: its
+  # install-deps --dry-run prints "Cannot install dependencies for ubuntu26.04-x64 with Playwright 1.56.1!"
+  # and playwright-deps.sh fails the job (run 52895116274). 24.04 is in the supported list of 1.56.1.
+  # Revisit when the Playwright pin changes.
   fixtures-generatory:
     name: Fixture generators (byte for byte, CI + LOCAL + REPIN)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
