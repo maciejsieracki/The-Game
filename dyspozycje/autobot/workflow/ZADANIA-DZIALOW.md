@@ -617,6 +617,8 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 106. ZAJECIE-MIASTA-LUKI — [HAIKU/medium] skutki zmiany właściciela miasta jak web (main.ts:36075 onOwnerChanged, pin 07d2fbd72), dziś NOT_APPLIED: seedCityOwnerDefaults, applyLiveSafeRationForCity dla zdobywcy-gracza; oraz flaga inGarnizon jednostek (post-battle-map.ts:535) po dodaniu jej do stanu (poz. 74). Z oceny poz. 53+54.
 107. ROZWIAZANIE-ZWROT-SUROWCOW — port nie zapisuje stockPaid per jednostka (werbunek/zakup), więc disband_unit nie zwraca surowców (web disbandStockRefundCredit, 100%). Zapis stockPaid przy werbunku + zwrot; po D6-29.
 108. MIASTO-FLAGA-PANSTWA-STAN — PlayableCity nie ma startCityState, więc zdobyte miasto-państwo nie gubi flagi startowej (web clearCityStateFlagOnCapture, display-names.ts:88; predykat czytany przed czyszczeniem, post-battle-map.ts:502). Pole per miasto + domyślna dla starych zapisów + wywołanie w obu ścieżkach zdobycia; razem z poz. 105/106.
+109. AUTOEXPLORE-SEJW — [HAIKU/medium] od orkiestratora 2026-12-31 (luki wg D5-155, testy na rust-port-wip/claude-d5-sejw-wip): autoExplore nie przeżywa zapisu (brak pola w PlayableUnit; web trzyma w units[]); po naprawie zdjąć #[ignore].
+110. ZLOZEGRANTS-SEJW — [HAIKU/medium] od orkiestratora 2026-12-31: sprawdzić, czy zlozeGrants jest zapisywane, i naprawić, jeśli nie (jak web, pin 07d2fbd72); zdjąć #[ignore].
 
 ## D1 PRIORYTET 2026-12-30 (właściciel)
 
