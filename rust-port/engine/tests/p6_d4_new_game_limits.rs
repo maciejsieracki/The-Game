@@ -6,7 +6,7 @@
 //! measurement are unchanged, and values above the limit are lowered. Rule:
 //! `src/domain/new_game_limits.rs`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use civ_engine::domain::map_generator::WorldType;
 use civ_engine::domain::mapgen::params;
@@ -32,6 +32,9 @@ const MEASURED_WORLDS: [(WorldType, &str); 2] = [
     (WorldType::Continents, "kontynenty"), // i18n-allow: game data label (measurement key)
     (WorldType::Islands, "wyspy"),         // i18n-allow: game data label (measurement key)
 ];
+
+/// Epochs the wizard offers (rule 7: one limit table serves all of them).
+const WIZARD_EPOCHS: [&str; 3] = ["kamien", "braz", "zelazo"]; // i18n-allow: game data epoch ids
 
 type Cell = (String, String, i64, i64, i64);
 
@@ -69,6 +72,19 @@ fn csv_cells() -> BTreeMap<Cell, f64> {
         );
     }
     cells
+}
+
+/// Rule 4, written independently of the engine: the share of the measured pair with k' >= k and c' >= c that is
+/// nearest (sum of distances, tie: smaller k', then smaller c') in the same size, world type and land share.
+fn nearest_measured_share(cells: &BTreeMap<Cell, f64>, key: &Cell) -> Option<f64> {
+    let (size, world_type, land, k, c) = key;
+    cells
+        .iter()
+        .filter(|((s, t, l, kk, cc), _)| {
+            s == size && t == world_type && l == land && kk >= k && cc >= c
+        })
+        .min_by_key(|((_, _, _, kk, cc), _)| ((kk - k) + (cc - c), *kk, *cc))
+        .map(|(_, share)| *share)
 }
 
 fn land_values() -> Vec<i64> {
@@ -147,44 +163,59 @@ fn d4_limits_table_matches_generator() {
 fn d4_limits_every_offered_pair_has_margin() {
     let cells = csv_cells();
     let mut checked = 0;
+    let mut outside = Vec::new();
+    let mut unmeasured = BTreeSet::new();
     for size in MEASURED_SIZES {
         for (world, world_type) in MEASURED_WORLDS {
             for land in land_values() {
                 let civ_cap = limits::civ_types_max(size, world, land);
-                let civ_menu = params::civ_types_menu_for_map_label_capped(
-                    size,
-                    Some("kamien"), // i18n-allow: game data epoch id (stone)
-                    None,
-                    civ_cap,
-                );
-                for k in ints(&civ_menu.opts) {
-                    let cs_cap = limits::city_states_max(size, world, land, k);
-                    let cs_menu = params::miasta_panstwa_menu_for_map_label_capped(size, cs_cap);
-                    for c in ints(&cs_menu.opts) {
-                        let key = (size.to_owned(), world_type.to_owned(), land, k, c);
-                        let share = cells.get(&key).unwrap_or_else(|| {
-                            panic!(
-                                "offered pair without a measurement (rule 4 is not covered): {key:?}"
-                            )
-                        });
-                        assert!(
-                            *share >= SHARE_THRESHOLD_DECISION,
-                            "offered pair outside the margin: {key:?} share={share}"
-                        );
-                        checked += 1;
+                for epoch in WIZARD_EPOCHS {
+                    let civ_menu = params::civ_types_menu_for_map_label_capped(
+                        size,
+                        Some(epoch),
+                        None,
+                        civ_cap,
+                    );
+                    for k in ints(&civ_menu.opts) {
+                        let cs_cap = limits::city_states_max(size, world, land, k);
+                        let cs_menu =
+                            params::miasta_panstwa_menu_for_map_label_capped(size, cs_cap);
+                        for c in ints(&cs_menu.opts) {
+                            let key = (size.to_owned(), world_type.to_owned(), land, k, c);
+                            let share = cells.get(&key).copied().unwrap_or_else(|| {
+                                unmeasured.insert((size, k, c));
+                                nearest_measured_share(&cells, &key).unwrap_or_else(|| {
+                                    panic!("offered pair without a measurement or a substitute: {key:?}")
+                                })
+                            });
+                            if share < SHARE_THRESHOLD_DECISION {
+                                outside.push(format!("{epoch} {key:?} share={share}"));
+                            }
+                            checked += 1;
+                        }
                     }
                 }
             }
         }
     }
+    assert!(
+        outside.is_empty(),
+        "offered pairs outside the margin: {outside:#?}"
+    );
     assert!(checked > 0, "pairs were checked");
+    // Offered pairs judged by rule 4 (no measurement of their own); they appear only from the bronze epoch on.
+    assert_eq!(
+        unmeasured.into_iter().collect::<Vec<_>>(),
+        vec![("Malenki", 4, 5), ("Mały", 5, 6)], // i18n-allow: game data label of the map-size menu
+        "the set of offered pairs that rest on rule 4 changed"
+    );
 }
 
 #[test]
 fn d4_limits_smallest_pair_always_has_margin() {
     let cells = csv_cells();
     for size in MEASURED_SIZES {
-        let civ_min = *limits::reference_civ_opts(size).first().unwrap();
+        let civ_min = *limits::offered_civ_opts(size).first().unwrap();
         let cs_min = *limits::reference_city_states_opts(size).first().unwrap();
         for (_, world_type) in MEASURED_WORLDS {
             for land in land_values() {
@@ -262,13 +293,13 @@ const NO_LIMIT_MENUS: [(&str, &[&str], &[&str]); 6] = [
 
 #[test]
 fn d4_limits_value_over_cap_lowers_to_highest_allowed() {
-    // Malenki continents 20%: civ up to 4 (menu 2, 3), choice 5 -> 3, default 3 stays.
+    // Malenki stone menu with the limit 4: menu 2, 3, choice 5 -> 3, default 3 stays.
     let civ = params::civ_types_menu_for_map_label_capped("Malenki", Some("kamien"), None, Some(4)); // i18n-allow: game data epoch id (stone)
     assert_eq!(civ.opts, vec!["2", "3"]);
     assert_eq!(civ.domyslny, 1);
     assert_eq!(params::value_under_cap(5, &[2, 3], Some(4)), 3);
     assert_eq!(params::value_under_cap(3, &[2, 3], Some(4)), 3);
-    // Maly islands 20%: menu 3, 4, 6 -> limit 5 removes 6, default 4 stays.
+    // Maly stone menu 3, 4, 6 -> limit 5 removes 6, default 4 stays.
     let civ_maly =
         params::civ_types_menu_for_map_label_capped("Mały", Some("kamien"), None, Some(5)); // i18n-allow: game data label of the map-size menu
     assert_eq!(civ_maly.opts, vec!["3", "4"]);
@@ -303,12 +334,21 @@ fn d4_limits_land_share_lowers_to_measured_value() {
 
 #[test]
 fn d4_limits_bronze_epoch_same_limits() {
-    // Bronze menu for Malenki: 3, 4, 6 -> limit 4 (from the stone table) gives 3, 4.
-    let bronze =
-        params::civ_types_menu_for_map_label_capped("Malenki", Some("braz"), None, Some(4)); // i18n-allow: game data epoch id (bronze)
-    assert_eq!(bronze.opts, vec!["3", "4"]);
+    // One limit table for all epochs, computed over the civ counts of all of them: the count 4 (offered from
+    // the bronze epoch) fails on Malenki continents 20%, and 7 fails on Maly.
     assert_eq!(
         limits::civ_types_max("Malenki", WorldType::Continents, 20),
-        Some(4)
+        Some(3)
     );
+    assert_eq!(
+        limits::civ_types_max("Mały", WorldType::Continents, 20), // i18n-allow: game data label of the map-size menu
+        Some(6)
+    );
+    // Bronze menu for Malenki: 3, 4, 6 -> limit 3 gives 3; Maly: 4, 5, 7 -> limit 6 gives 4, 5.
+    let bronze =
+        params::civ_types_menu_for_map_label_capped("Malenki", Some("braz"), None, Some(3)); // i18n-allow: game data epoch id (bronze)
+    assert_eq!(bronze.opts, vec!["3"]);
+    let bronze_maly =
+        params::civ_types_menu_for_map_label_capped("Mały", Some("braz"), None, Some(6)); // i18n-allow: game data label of the map-size menu
+    assert_eq!(bronze_maly.opts, vec!["4", "5"]);
 }

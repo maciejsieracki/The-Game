@@ -12,8 +12,9 @@ Run (from rust-port/engine):
     python3 tests/p6_d4_new_game_limits_data/generate.py          # write
     python3 tests/p6_d4_new_game_limits_data/generate.py --check  # exit 1 when the file is stale
 
-Reference menu (stone epoch, independent of the chosen epoch): the civ triples come from
-`data/e-start-params.json` (typy_cywilizacji_per_epoka.kamien, a data key name) and the city-state
+The limit table is one for all epochs: the civ counts it checks are the union of the menus of all
+epochs, from `data/e-start-params.json` (typy_cywilizacji_per_epoka, a data key name). The field
+`reference_menu_stone` keeps the stone-epoch menus (the measured epoch). The city-state
 values from `data/e-start-params.json` (miasta_panstwa) together with the thresholds in
 `data/derived/mapgen-nowa-gra.json` (the same as `miasta_panstwa_triple` and
 `civ_types_triple_for_map_label` in the engine).
@@ -35,6 +36,13 @@ SHARE_THRESHOLD = 0.90
 SIZES = ["Malenki", "Mały"]  # i18n-allow: game data labels of the map-size menu
 WORLD_TYPES = ["kontynenty", "wyspy"]  # i18n-allow: game data labels of the world type
 LAND_SHARES = [20, 30, 40, 50, 60, 70, 80]
+EPOCHS = ["kamien", "braz", "zelazo"]  # i18n-allow: game data epoch ids
+
+
+def offered_civ_opts(size, est):
+    """Civ counts the menus of all epochs offer, ascending, without duplicates."""
+    per_epoch = est["skala_mapy"][size]["typy_cywilizacji_per_epoka"]
+    return sorted({per_epoch[e][name] for e in EPOCHS for name in ("min", "default", "max")})
 
 
 def reference_menu_stone(size, est, nowa):
@@ -101,7 +109,7 @@ def build():
         reference[size] = {"civ": civ_opts, "city_states": city_state_opts}
     table = []
     for size in SIZES:
-        civ_opts = reference[size]["civ"]
+        civ_opts = offered_civ_opts(size, est)
         city_state_opts = reference[size]["city_states"]
         for world_type in WORLD_TYPES:
             for land in LAND_SHARES:

@@ -8100,11 +8100,13 @@
    "size": "Malenki",
    "world_type": "kontynenty",
    "land": 20,
-   "civ_max": 4,
+   "civ_max": 3,
    "city_states_max": {
     "2": null,
     "3": 3,
-    "5": 2
+    "4": 2,
+    "5": 2,
+    "6": 2
    }
   },
   {
@@ -8115,7 +8117,9 @@
    "city_states_max": {
     "2": null,
     "3": null,
-    "5": 4
+    "4": 4,
+    "5": 4,
+    "6": 3
    }
   },
   {
@@ -8125,151 +8129,179 @@
    "civ_max": null,
    "city_states_max": {
     "2": null,
-    "3": null,
-    "5": null
-   }
-  },
-  {
-   "size": "Malenki",
-   "world_type": "kontynenty",
-   "land": 50,
-   "civ_max": null,
-   "city_states_max": {
-    "2": null,
-    "3": null,
-    "5": 4
-   }
-  },
-  {
-   "size": "Malenki",
-   "world_type": "kontynenty",
-   "land": 60,
-   "civ_max": null,
-   "city_states_max": {
-    "2": null,
-    "3": null,
-    "5": 4
-   }
-  },
-  {
-   "size": "Malenki",
-   "world_type": "kontynenty",
-   "land": 70,
-   "civ_max": null,
-   "city_states_max": {
-    "2": null,
-    "3": null,
-    "5": null
-   }
-  },
-  {
-   "size": "Malenki",
-   "world_type": "kontynenty",
-   "land": 80,
-   "civ_max": null,
-   "city_states_max": {
-    "2": null,
-    "3": null,
-    "5": null
-   }
-  },
-  {
-   "size": "Malenki",
-   "world_type": "wyspy",
-   "land": 20,
-   "civ_max": 4,
-   "city_states_max": {
-    "2": null,
-    "3": 4,
-    "5": 2
-   }
-  },
-  {
-   "size": "Malenki",
-   "world_type": "wyspy",
-   "land": 30,
-   "civ_max": 4,
-   "city_states_max": {
-    "2": null,
-    "3": null,
-    "5": 2
-   }
-  },
-  {
-   "size": "Malenki",
-   "world_type": "wyspy",
-   "land": 40,
-   "civ_max": 4,
-   "city_states_max": {
-    "2": null,
-    "3": 4,
-    "5": 2
-   }
-  },
-  {
-   "size": "Malenki",
-   "world_type": "wyspy",
-   "land": 50,
-   "civ_max": null,
-   "city_states_max": {
-    "2": null,
-    "3": null,
-    "5": null
-   }
-  },
-  {
-   "size": "Malenki",
-   "world_type": "wyspy",
-   "land": 60,
-   "civ_max": null,
-   "city_states_max": {
-    "2": null,
-    "3": null,
-    "5": null
-   }
-  },
-  {
-   "size": "Malenki",
-   "world_type": "wyspy",
-   "land": 70,
-   "civ_max": null,
-   "city_states_max": {
-    "2": null,
-    "3": null,
-    "5": null
-   }
-  },
-  {
-   "size": "Malenki",
-   "world_type": "wyspy",
-   "land": 80,
-   "civ_max": null,
-   "city_states_max": {
-    "2": null,
-    "3": null,
-    "5": null
-   }
-  },
-  {
-   "size": "Mały",
-   "world_type": "kontynenty",
-   "land": 20,
-   "civ_max": null,
-   "city_states_max": {
     "3": null,
     "4": null,
+    "5": null,
+    "6": 4
+   }
+  },
+  {
+   "size": "Malenki",
+   "world_type": "kontynenty",
+   "land": 50,
+   "civ_max": null,
+   "city_states_max": {
+    "2": null,
+    "3": null,
+    "4": 4,
+    "5": 4,
+    "6": 4
+   }
+  },
+  {
+   "size": "Malenki",
+   "world_type": "kontynenty",
+   "land": 60,
+   "civ_max": null,
+   "city_states_max": {
+    "2": null,
+    "3": null,
+    "4": 4,
+    "5": 4,
+    "6": 3
+   }
+  },
+  {
+   "size": "Malenki",
+   "world_type": "kontynenty",
+   "land": 70,
+   "civ_max": null,
+   "city_states_max": {
+    "2": null,
+    "3": null,
+    "4": null,
+    "5": null,
+    "6": 3
+   }
+  },
+  {
+   "size": "Malenki",
+   "world_type": "kontynenty",
+   "land": 80,
+   "civ_max": null,
+   "city_states_max": {
+    "2": null,
+    "3": null,
+    "4": null,
+    "5": null,
+    "6": 4
+   }
+  },
+  {
+   "size": "Malenki",
+   "world_type": "wyspy",
+   "land": 20,
+   "civ_max": 4,
+   "city_states_max": {
+    "2": null,
+    "3": 4,
+    "4": 3,
+    "5": 2,
+    "6": 2
+   }
+  },
+  {
+   "size": "Malenki",
+   "world_type": "wyspy",
+   "land": 30,
+   "civ_max": 4,
+   "city_states_max": {
+    "2": null,
+    "3": null,
+    "4": 3,
+    "5": 2,
+    "6": 2
+   }
+  },
+  {
+   "size": "Malenki",
+   "world_type": "wyspy",
+   "land": 40,
+   "civ_max": 4,
+   "city_states_max": {
+    "2": null,
+    "3": 4,
+    "4": 3,
+    "5": 2,
+    "6": 2
+   }
+  },
+  {
+   "size": "Malenki",
+   "world_type": "wyspy",
+   "land": 50,
+   "civ_max": null,
+   "city_states_max": {
+    "2": null,
+    "3": null,
+    "4": null,
+    "5": null,
+    "6": 4
+   }
+  },
+  {
+   "size": "Malenki",
+   "world_type": "wyspy",
+   "land": 60,
+   "civ_max": null,
+   "city_states_max": {
+    "2": null,
+    "3": null,
+    "4": null,
+    "5": null,
+    "6": 4
+   }
+  },
+  {
+   "size": "Malenki",
+   "world_type": "wyspy",
+   "land": 70,
+   "civ_max": null,
+   "city_states_max": {
+    "2": null,
+    "3": null,
+    "4": null,
+    "5": null,
+    "6": 4
+   }
+  },
+  {
+   "size": "Malenki",
+   "world_type": "wyspy",
+   "land": 80,
+   "civ_max": null,
+   "city_states_max": {
+    "2": null,
+    "3": null,
+    "4": null,
+    "5": null,
     "6": 4
    }
   },
   {
    "size": "Mały",
    "world_type": "kontynenty",
+   "land": 20,
+   "civ_max": 6,
+   "city_states_max": {
+    "3": null,
+    "4": null,
+    "5": 5,
+    "6": 4,
+    "7": 3
+   }
+  },
+  {
+   "size": "Mały",
+   "world_type": "kontynenty",
    "land": 30,
    "civ_max": null,
    "city_states_max": {
     "3": null,
     "4": null,
-    "6": null
+    "5": null,
+    "6": null,
+    "7": 5
    }
   },
   {
@@ -8280,7 +8312,9 @@
    "city_states_max": {
     "3": null,
     "4": null,
-    "6": null
+    "5": null,
+    "6": null,
+    "7": 5
    }
   },
   {
@@ -8291,7 +8325,9 @@
    "city_states_max": {
     "3": null,
     "4": null,
-    "6": null
+    "5": null,
+    "6": null,
+    "7": 5
    }
   },
   {
@@ -8302,7 +8338,9 @@
    "city_states_max": {
     "3": null,
     "4": null,
-    "6": null
+    "5": null,
+    "6": null,
+    "7": 5
    }
   },
   {
@@ -8313,7 +8351,9 @@
    "city_states_max": {
     "3": null,
     "4": null,
-    "6": null
+    "5": null,
+    "6": null,
+    "7": 5
    }
   },
   {
@@ -8324,7 +8364,9 @@
    "city_states_max": {
     "3": null,
     "4": null,
-    "6": null
+    "5": null,
+    "6": null,
+    "7": 5
    }
   },
   {
@@ -8335,7 +8377,9 @@
    "city_states_max": {
     "3": null,
     "4": 5,
-    "6": 3
+    "5": 4,
+    "6": 3,
+    "7": 3
    }
   },
   {
@@ -8346,7 +8390,9 @@
    "city_states_max": {
     "3": null,
     "4": null,
-    "6": 5
+    "5": 5,
+    "6": 5,
+    "7": 4
    }
   },
   {
@@ -8357,7 +8403,9 @@
    "city_states_max": {
     "3": null,
     "4": null,
-    "6": null
+    "5": null,
+    "6": null,
+    "7": 5
    }
   },
   {
@@ -8368,7 +8416,9 @@
    "city_states_max": {
     "3": null,
     "4": null,
-    "6": null
+    "5": null,
+    "6": null,
+    "7": 5
    }
   },
   {
@@ -8379,7 +8429,9 @@
    "city_states_max": {
     "3": null,
     "4": null,
-    "6": null
+    "5": null,
+    "6": null,
+    "7": 5
    }
   },
   {
@@ -8390,7 +8442,9 @@
    "city_states_max": {
     "3": null,
     "4": null,
-    "6": null
+    "5": null,
+    "6": null,
+    "7": 5
    }
   },
   {
@@ -8401,7 +8455,9 @@
    "city_states_max": {
     "3": null,
     "4": null,
-    "6": null
+    "5": null,
+    "6": null,
+    "7": 5
    }
   }
  ]

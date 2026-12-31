@@ -11,8 +11,8 @@
 //! the result.
 //!
 //! Rule (order of the owner's points):
-//! 1. Civilization limit (`civ_types_max`): the largest count K such that EVERY offered civ count
-//!    `<= K` has a share >= 0.90 at the SMALLEST offered city-state count.
+//! 1. Civilization limit (`civ_types_max`): the largest count K such that EVERY civ count `<= K`
+//!    offered in ANY epoch has a share >= 0.90 at the SMALLEST offered city-state count.
 //! 2. City-state limit (`city_states_max`) depends on the chosen civ count: the largest C such
 //!    that EVERY offered city-state count `<= C` has a share >= 0.90 for that civ count.
 //! 3. The smallest option of each menu always stays (`params::highest_allowed`); the margin may
@@ -23,8 +23,9 @@
 //!    not offered.
 //! 5. Land share: the lower measured value (20..80 in steps of 10); below 20 -> 20, above 80 -> 80.
 //! 6. Pangea and Ziemia, and sizes from Standardowy upwards: no limit (not measured).
-//! 7. The limits are the same in every epoch (the measurement was made in the stone epoch; the
-//!    reference menu is the stone one).
+//! 7. The limits are the same in every epoch (the measurement was made in the stone epoch). The
+//!    civ counts checked are the union of the counts the menus of all epochs offer, so that no
+//!    epoch offers a pair outside the margin (`offered_civ_opts`).
 //! 8. A current or default value above the limit drops to the highest allowed value
 //!    (`value_under_cap`).
 
@@ -94,22 +95,28 @@ pub fn snap_land_percent(land_percent: i64) -> i64 {
     land_percent.clamp(20, 80) / 10 * 10
 }
 
-/// Offered values of the reference menu (stone epoch, rule 7), ascending, without duplicates.
-fn sorted_distinct(triple: TripleRow) -> Vec<i64> {
-    let mut values = vec![triple.min, triple.default, triple.max];
+/// Epochs the wizard offers; each has its own civ menu (rule 7).
+const EPOCH_IDS: [&str; 3] = ["kamien", "braz", "zelazo"]; // i18n-allow: game data epoch ids
+
+/// Values of menu triples, ascending, without duplicates.
+fn sorted_distinct(triples: impl IntoIterator<Item = TripleRow>) -> Vec<i64> {
+    let mut values: Vec<i64> = triples
+        .into_iter()
+        .flat_map(|t| [t.min, t.default, t.max])
+        .collect();
     values.sort_unstable();
     values.dedup();
     values
 }
 
-/// Civ counts offered for a map label (reference menu, stone epoch).
-pub fn reference_civ_opts(menu_label: &str) -> Vec<i64> {
-    sorted_distinct(civ_types_triple_for_map_label(menu_label, Some("kamien"))) // i18n-allow: game data epoch id (stone)
+/// Civ counts offered for a map label by the menus of all epochs.
+pub fn offered_civ_opts(menu_label: &str) -> Vec<i64> {
+    sorted_distinct(EPOCH_IDS.map(|epoch| civ_types_triple_for_map_label(menu_label, Some(epoch))))
 }
 
-/// City-state counts offered for a map label (reference menu).
+/// City-state counts offered for a map label (the same in every epoch).
 pub fn reference_city_states_opts(menu_label: &str) -> Vec<i64> {
-    sorted_distinct(miasta_panstwa_triple_for_map_label(menu_label))
+    sorted_distinct([miasta_panstwa_triple_for_map_label(menu_label)])
 }
 
 /// Whether the pair (k, c) fits the margin: the measured share, or the share of the nearest pair (rule 4).
@@ -142,7 +149,7 @@ fn cap_from_offered(opts: &[i64], ok: impl Fn(i64) -> bool) -> Option<i64> {
 pub fn civ_types_max(menu_label: &str, world: WorldType, land_percent: i64) -> Option<i64> {
     let (size, world_type) = measured_scope(menu_label, world)?;
     let land = snap_land_percent(land_percent);
-    let civ_opts = reference_civ_opts(menu_label);
+    let civ_opts = offered_civ_opts(menu_label);
     let cs_min = *reference_city_states_opts(menu_label).first()?;
     cap_from_offered(&civ_opts, |k| pair_fits(size, world_type, land, k, cs_min))
 }

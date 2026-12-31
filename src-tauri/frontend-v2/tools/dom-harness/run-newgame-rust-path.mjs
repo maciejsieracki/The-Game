@@ -365,7 +365,7 @@ try {
   for (let i = 0; i < 3 && valueOfRow(labelOf('civ_types_count')) !== '5'; i += 1) await arrow(labelOf('civ_types_count'), 'right');
   check('limits: Malenki continents 30%: 5 civilizations selectable', valueOfRow(labelOf('civ_types_count')) === '5', valueOfRow(labelOf('civ_types_count')));
   check('limits: Malenki continents 30%, 5 civilizations: city-states capped at 4 (table)', valueOfRow(labelOf('city_states_count')) === String(LIMITS.table.find((r) => r.size === limitsSize && r.world_type === 'kontynenty' && r.land === 30).city_states_max['5']), valueOfRow(labelOf('city_states_count'))); // i18n-allow: game data label (measurement key)
-  // 20%: civ cap 4, so 5 is lowered to 3; city-states cap for 3 civilizations is 3. Changed on this step, not on next.
+  // 20%: civ cap 3, so 5 is lowered to 3; city-states cap for 3 civilizations is 3. Changed on this step, not on next.
   const landBefore = valueOfRow(landLabel);
   await arrow(landLabel, 'right'); // the pinned web land options run from 80 down to 20: right = 20%
   await sleep(60);
@@ -406,7 +406,7 @@ try {
   const cityMenuIsland = await walkMenu(cityIslandLabel);
   report.limitsIslands = { civDefault: civDefaultIsland, civMenu: civMenuIsland, civExpected: civExpectedIsland, cityMenu: cityMenuIsland, cityExpected: cityExpectedIsland, civNow: civNowIsland, land: valueOfRow(landLabel) };
   check('limits: Malenki islands 20%: default civilization is 3 (table)', civDefaultIsland === '3', civDefaultIsland, 'dane');
-  check('limits: Malenki islands 20%: civilization menu is 2, 3 (table civ_max 4; 5 removed)', JSON.stringify(civMenuIsland) === JSON.stringify(civExpectedIsland), civMenuIsland, 'dane');
+  check('limits: Malenki islands 20%: civilization menu is 2, 3 (table civ_max; 5 removed)', JSON.stringify(civMenuIsland) === JSON.stringify(civExpectedIsland), civMenuIsland, 'dane');
   check('limits: Malenki islands 20%: city-states menu follows the cap of the chosen count (table)', JSON.stringify(cityMenuIsland) === JSON.stringify(cityExpectedIsland), cityMenuIsland, 'dane');
   check('limits: Malenki islands 20%: land share is 20%', (valueOfRow(landLabel) ?? '').includes('20'), valueOfRow(landLabel));
   reset();

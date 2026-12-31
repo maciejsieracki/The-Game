@@ -75,7 +75,7 @@ async function startGame(app) {
 test('preferences over the limit are lowered on the settings step and in the parameters sent', async () => {
   const app = await bootMain({ realWizard: true });
   test.after(() => app.cleanup());
-  // Maly (small map), continents, 20%: civ menu 3, 4, 6 without a cap; 6 civs cap city-states at 4 (menu 4, 5, 6 -> 4).
+  // Maly (small map), continents, 20%: civ cap 6 keeps the stone menu 3, 4, 6; 6 civs cap city-states at 4 (menu 4, 5, 6 -> 4).
   // The preferences hold the first option of the static menus ('7' civs, '6' city-states); the menus are then synced.
   seedPrefs(app, { size: 'Mały', world: 'Kontynenty', landPercent: 20 }); // i18n-allow: game data label of the map-size menu
   await openSettings(app);
@@ -95,7 +95,7 @@ test('a land-share change re-queries the limits on the settings step and lowers 
   await openSettings(app);
   assert.equal(valueOf(app, settingLabel('civ_types_count')), '5');
   assert.equal(valueOf(app, settingLabel('city_states_count')), '4', 'cap of 5 civs at 30% is 4');
-  // 20%: the civ cap is 4, so the choice of 5 is lowered to 3 and the city-states cap for 3 civs is 3.
+  // 20%: the civ cap is 3, so the choice of 5 is lowered to 3 and the city-states cap for 3 civs is 3.
   arrowOf(app, pl('ng-land-share'), 'left').click(); // the stand-in lists land shares ascending: left = 20%
   await settled(app);
   assert.ok(valueOf(app, pl('ng-land-share')).includes('20'), 'land share now 20%');
@@ -166,7 +166,7 @@ test('a map-size change lowers the civilization choice to the limit; a manual ch
   arrowOf(app, settingLabel('map_size'), 'left').click();
   await settled(app);
   assert.equal(valueOf(app, settingLabel('map_size')), 'Malenki'); // i18n-allow: game data label of the map-size menu
-  // Malenki, continents, 20%: civilizations capped at 4 (menu 2, 3), city-states at 3 for 3 civilizations.
+  // Malenki, continents, 20%: civilizations capped at 3 (menu 2, 3), city-states at 3 for 3 civilizations.
   assert.equal(valueOf(app, settingLabel('civ_types_count')), '3', 'map change lowers the civilization choice');
   assert.equal(valueOf(app, settingLabel('city_states_count')), '3');
   // A manual choice of 2 civilizations is taken as chosen (no cap reached); the city-states menu follows it.
