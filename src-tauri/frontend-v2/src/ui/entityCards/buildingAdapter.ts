@@ -158,6 +158,9 @@ function formatYieldDetailValue(baza: number, przyrost: number, level: number, e
   return main;
 }
 
+/** Card value shown when the engine gave no rules for the state (no cache entry). It is not a number. */
+const UNKNOWN_VALUE = '—';
+
 /** 1:1 z `cityPanel.ts::formatBuildingYieldScaleRow`. */
 function formatYieldScaleRow(def: BuildingDef, baza: number, przyrost: number, scale: readonly number[]): string | null {
   if (przyrost === 0 || def.maksPoziom <= 1) return null;
@@ -193,9 +196,10 @@ export const buildingAdapter: EntityCardAdapter<BuildingDefDto> = (buildingRow, 
   const building = buildingRow as BuildingDef;
   const cityState = (ctx.city as BuildingCardCityState | undefined) ?? DEFAULT_CITY_STATE;
   const displayLevel = cityState.displayLevel;
-  // P5.4: jedno zapytanie o wartości karty liczone przez silnik dla tego stanu miasta/gracza.
-  const rules: BuildingCardRulesDto = buildingCardRules(building.id, cityState);
-  const stockResourceLabel = (k: string): string => stockResourceText(k, rules.resourceLabels);
+  // P5.4: card values come from the engine for this city/owner state (prefetched in cityPanelMount).
+  // `null` = the engine gave no value for this state: the card shows `UNKNOWN_VALUE`, never a stand-in number.
+  const rules: BuildingCardRulesDto | null = buildingCardRules(building.id, cityState);
+  const stockResourceLabel = (k: string): string => stockResourceText(k, rules?.resourceLabels ?? {});
 
   // ============================================================================================
   // P-KARTA-PRZEBUDOWA-UKLAD-Q1 — układ zaakceptowany przez właściciela 2026-09-08 (patrz
@@ -264,26 +268,30 @@ export const buildingAdapter: EntityCardAdapter<BuildingDefDto> = (buildingRow, 
 
   // --- 7. EFEKTY/PLONY — 1:1 z dawną sekcją „Plony i efekty" ---------------------------------
   const yieldRows: EntityCardRow[] = [];
-  for (const y of YIELD_BRAND) {
-    const baza = building.baza[y.key] ?? 0;
-    const inc = building.przyrost[y.key] ?? 0;
-    if (baza === 0 && inc === 0) continue;
-    yieldRows.push({ label: y.label, value: formatYieldDetailValue(baza, inc, displayLevel, rules.yieldAtDisplayLevel[y.key] ?? 0) });
-    const scale = formatYieldScaleRow(building, baza, inc, rules.yieldScale[y.key] ?? []);
-    if (scale) yieldRows.push({ label: `${y.label} — ${tx('bar-skala-poziomow')}`, value: scale });
-  }
-  const mnoznikRole = rules.mnoznikRole;
-  if (mnoznikRole) {
-    const cumulative = rules.cumulativeMnoznik;
-    if (cumulative !== 0) {
-      const label = mnoznikRole === 'pancerz'
-        ? tx('bar-pancerz-jednostki-trwale')
-        : tx('bar-parametry-poza-pancerzem-jedno');
-      yieldRows.push({ label, value: `+${cumulative}%` });
+  if (rules === null) {
+    yieldRows.push({ label: tx('bar-efekty'), value: UNKNOWN_VALUE });
+  } else {
+    for (const y of YIELD_BRAND) {
+      const baza = building.baza[y.key] ?? 0;
+      const inc = building.przyrost[y.key] ?? 0;
+      if (baza === 0 && inc === 0) continue;
+      yieldRows.push({ label: y.label, value: formatYieldDetailValue(baza, inc, displayLevel, rules.yieldAtDisplayLevel[y.key] ?? 0) });
+      const scale = formatYieldScaleRow(building, baza, inc, rules.yieldScale[y.key] ?? []);
+      if (scale) yieldRows.push({ label: `${y.label} — ${tx('bar-skala-poziomow')}`, value: scale });
     }
+    const mnoznikRole = rules.mnoznikRole;
+    if (mnoznikRole) {
+      const cumulative = rules.cumulativeMnoznik;
+      if (cumulative !== 0) {
+        const label = mnoznikRole === 'pancerz'
+          ? tx('bar-pancerz-jednostki-trwale')
+          : tx('bar-parametry-poza-pancerzem-jedno');
+        yieldRows.push({ label, value: `+${cumulative}%` });
+      }
+    }
+    const defenseLine = rules.structuralDefenseLine;
+    if (defenseLine) yieldRows.push({ label: tx('bar-obrona-strukturalna'), value: defenseLine });
   }
-  const defenseLine = rules.structuralDefenseLine;
-  if (defenseLine) yieldRows.push({ label: tx('bar-obrona-strukturalna'), value: defenseLine });
   if (yieldRows.length === 0) yieldRows.push({ label: tx('bar-efekty'), value: '—' });
   const yieldSection: EntityCardSection = {
     key: 'yield', title: tx('bar-plony-i-efekty-przychod'), rows: yieldRows,
@@ -293,16 +301,18 @@ export const buildingAdapter: EntityCardAdapter<BuildingDefDto> = (buildingRow, 
 
   // --- 8. KOSZTY — DWIE osobne pod-sekcje: „Koszt budowy" i „Koszt utrzymania" (dotąd jedna
   // sekcja „Koszty budowy i utrzymania" mieszała jednorazowy wydatek z co-turowym) -----------
-  const workCost = rules.workCost;
-  const stockCostDetail = rules.stockCost;
+  const workCost = rules?.workCost;
+  const stockCostDetail = rules?.stockCost ?? {};
   const buildCostRows: EntityCardRow[] = [
-    { label: tx('bar-praca-jednorazowo'), value: `${workCost} ${tx('bar-pkt-pracy')}` },
+    { label: tx('bar-praca-jednorazowo'), value: workCost === undefined ? UNKNOWN_VALUE : `${workCost} ${tx('bar-pkt-pracy')}` },
   ];
   if (building.przyrostKosztu) {
     buildCostRows.push({ label: tx('bar-przyrost-za-poziom'), value: `${tx('bar-przyrostkosztu-pkt-pracy-pozio', { przyrostKosztu: String(building.przyrostKosztu) })}` });
   }
   const stockKeys = Object.keys(stockCostDetail);
-  if (stockKeys.length > 0) {
+  if (rules === null) {
+    buildCostRows.push({ label: tx('bar-surowce-jednorazowo'), value: UNKNOWN_VALUE });
+  } else if (stockKeys.length > 0) {
     buildCostRows.push({
       label: tx('bar-surowce-jednorazowo'),
       value: `${stockKeys.map((k) => `${stockCostDetail[k]} ${stockResourceLabel(k)}`).join(' + ')} — ${tx('bar-z-magazynu-panstwa')}`,
@@ -310,10 +320,11 @@ export const buildingAdapter: EntityCardAdapter<BuildingDefDto> = (buildingRow, 
   }
   sections.push({ key: 'cost-build', title: tx('bar-koszt-budowy'), rows: buildCostRows });
 
-  const upkeepGold = rules.upkeepGold;
-  const upkeepResources = rules.upkeepResources;
   const upkeepCostRows: EntityCardRow[] = [
-    { label: tx('bar-co-ture'), value: formatUpkeepValue(upkeepGold, upkeepResources, stockResourceLabel) },
+    {
+      label: tx('bar-co-ture'),
+      value: rules === null ? UNKNOWN_VALUE : formatUpkeepValue(rules.upkeepGold, rules.upkeepResources, stockResourceLabel),
+    },
   ];
   if (building.przyrostUtrzymania) {
     upkeepCostRows.push({

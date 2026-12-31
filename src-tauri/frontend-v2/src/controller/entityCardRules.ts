@@ -1,45 +1,72 @@
 /**
- * controller/entityCardRules.ts — wartości karty budynku liczone przez silnik (P5.4, P5-0 §6.11
- * `EntityCardDto::Building`: „zapytanie `entity_card(kind, id)` (zależy od trudności/tempa sesji)”).
+ * controller/entityCardRules.ts — building card values computed by the engine (P5.4, P5-0 §6.11
+ * `EntityCardDto::Building`; the values depend on the difficulty and pace of the session).
  *
- * Web liczył je w adapterze karty (`gra/src/ui/entityCards/buildingAdapter.ts:137,152,257-259,267,
- * 278-280,296-297` na pinie `edb8fb56`) funkcjami `game/**` (`buildingEffectAtLevel`, `itemCost`,
- * `buildingWorkCost`, `buildingStockCost`, `stockResourceLabel`, `buildingUpkeep`,
- * `buildingResourceUpkeep`, `mnoznikRoleForBuildingId`, `cumulativeMnoznikForBuildingId`,
- * `buildingStructuralDefenseBonusLine`). W frontend-v2 adapter czyta gotowe pola z dostawcy
- * (wzorzec `unitThumbnails.ts`). Wywołanie jest synchroniczne (karta budowana przy hoverze) —
- * ZAŁOŻENIE P5.4-Z5: kontroler trzyma odpowiedzi Rust w pamięci podręcznej per (id, stan); komenda
- * Rust: NIE_ZMIERZONO.
+ * The web computed them in the card adapter (`gra/src/ui/entityCards/buildingAdapter.ts`, pin `07d2fbd72`)
+ * with `game/**` functions. Here they come from the Rust engine through the `get_building_card_rules`
+ * command (R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231).
  *
- * Atrapa MOCK (domyślny dostawca) zwraca STAŁE zera/puste mapy — niczego nie liczy (P5.13).
+ * The card is built synchronously (on hover), so the engine answers are fetched beforehand (prefetch):
+ * `controller/cityPanelMount.ts` requests them for every catalog building and display level before the city
+ * panel is shown and on every refresh, and stores them with `setBuildingCardRulesCache`. This module reads
+ * the cache only.
+ *
+ * No entry = `null` ("no value"). The adapter then shows an explicit unknown marker and never a number or a
+ * zero standing in for the value. The cache is cleared when the panel closes (`clearBuildingCardRulesCache`)
+ * and replaced as a whole after each prefetch for the current state.
  */
 import type { BuildingCardRulesDto, BuildingCardStateDto } from '../viewmodel/types';
 
-export type BuildingCardRulesProvider = (buildingId: string, state: BuildingCardStateDto) => BuildingCardRulesDto;
+/** Fields of a `get_building_card_rules` query; difficulty and pace come from the session in the engine. */
+export interface BuildingCardRulesQuery {
+  buildingId: string;
+  hasCity: boolean;
+  displayLevel: number;
+  ownerId: number;
+}
 
-/** Fikstura MOCK (stała, nie wyliczona). */
-export const MOCK_BUILDING_CARD_RULES: BuildingCardRulesDto = {
-  yieldAtDisplayLevel: {},
-  yieldScale: {},
-  zadowolenieAtDisplayLevel: null,
-  zadowolenieScale: [],
-  gaps: [],
-  mnoznikRole: null,
-  cumulativeMnoznik: 0,
-  structuralDefenseLine: null,
-  workCost: 0,
-  stockCost: {},
-  upkeepGold: 0,
-  upkeepResources: {},
-  resourceLabels: {},
-};
+/** One cache entry: the engine answer to one query. */
+export interface BuildingCardRulesEntry extends BuildingCardRulesQuery {
+  rules: BuildingCardRulesDto;
+}
 
-let provider: BuildingCardRulesProvider = () => MOCK_BUILDING_CARD_RULES;
+export type BuildingCardRulesProvider = (buildingId: string, state: BuildingCardStateDto) => BuildingCardRulesDto | null;
+
+/** Cache key: exactly the fields that are sent to the engine. */
+export function buildingCardRulesKey(query: BuildingCardRulesQuery): string {
+  return `${query.buildingId}|${query.hasCity ? 1 : 0}|${query.displayLevel}|${query.ownerId}`;
+}
+
+let cache = new Map<string, BuildingCardRulesDto>();
+
+/** Default provider: reads the cache; a missing entry gives `null`. */
+const fromCache: BuildingCardRulesProvider = (buildingId, state) =>
+  cache.get(buildingCardRulesKey({
+    buildingId,
+    hasCity: state.hasCity,
+    displayLevel: state.displayLevel,
+    ownerId: state.ownerId,
+  })) ?? null;
+
+let provider: BuildingCardRulesProvider = fromCache;
 
 export function installBuildingCardRulesProvider(p: BuildingCardRulesProvider): void {
   provider = p;
 }
 
-export function buildingCardRules(buildingId: string, state: BuildingCardStateDto): BuildingCardRulesDto {
+/** Card values for the given state, or `null` when the engine has not given them. */
+export function buildingCardRules(buildingId: string, state: BuildingCardStateDto): BuildingCardRulesDto | null {
   return provider(buildingId, state);
+}
+
+/** Replaces the WHOLE cache with the prefetch answers (entries outside the set disappear). */
+export function setBuildingCardRulesCache(entries: readonly BuildingCardRulesEntry[]): void {
+  const next = new Map<string, BuildingCardRulesDto>();
+  for (const entry of entries) next.set(buildingCardRulesKey(entry), entry.rules);
+  cache = next;
+}
+
+/** Invalidates the cache (panel closed, new game, load, or before a new prefetch for a changed state). */
+export function clearBuildingCardRulesCache(): void {
+  cache = new Map<string, BuildingCardRulesDto>();
 }

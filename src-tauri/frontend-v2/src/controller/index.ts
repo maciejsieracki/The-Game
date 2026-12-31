@@ -18,8 +18,10 @@ export { installStaticCatalog, hasStaticCatalog, staticCatalog, unitCategoryFrom
 export { installPerfDiagnostics, perfDiagnostics } from './diagnostics';
 export type { SaveSlotsService, SaveSlotsStorage } from './saveSlots';
 export { installSaveSlotsService, saveSlotsService, createTauriSaveSlotsService } from './saveSlots';
-export type { BuildingCardRulesProvider } from './entityCardRules';
-export { installBuildingCardRulesProvider, buildingCardRules, MOCK_BUILDING_CARD_RULES } from './entityCardRules';
+export type { BuildingCardRulesProvider, BuildingCardRulesQuery, BuildingCardRulesEntry } from './entityCardRules';
+export {
+  installBuildingCardRulesProvider, buildingCardRules, setBuildingCardRulesCache, clearBuildingCardRulesCache,
+} from './entityCardRules';
 export { MOCK_STATIC_CATALOG, MOCK_PERF_DIAGNOSTICS, MOCK_SAVE_SLOTS, createMockSaveSlotsService } from './mockCatalog';
 // P5.6: zapytania koszyka PW (dyplomacja) i usługa muzyki nakładek.
 export type { DiplomacyQueriesProvider } from './diplomacyQueries';

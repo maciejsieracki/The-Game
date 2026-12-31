@@ -22,16 +22,20 @@ import type { GameMap } from '../ui/cityPanel/k05a-fundament';
 import type { City, K05bRules } from '../ui/cityPanel/k05b-host';
 import { hideCityPanel } from '../ui/cityPanel/k09a-paint';
 import { rerender } from '../ui/cityPanel/k09a-rerender';
-import type { CityRefDto } from '../viewmodel/types';
+import type { BuildingCardRulesDto, CityRefDto } from '../viewmodel/types';
 import { keepViewState } from '../viewRefresh.ts';
-import type { CityPanelBridgeDto, EngineCommand } from './bridgeTypes.ts';
+import { getBuildingCardRules, type CityPanelBridgeDto, type EngineCommand } from './bridgeTypes.ts';
 import { cityPanelFocusDist } from './cameraFocus.ts';
 import type { CameraFocus } from './cameraFocus.ts';
 import type { CameraFocusPanels } from './cameraFocusPanels.ts';
 import { decodeCityPanelResponse } from './cityPanel.ts';
+import {
+  clearBuildingCardRulesCache, setBuildingCardRulesCache, type BuildingCardRulesEntry, type BuildingCardRulesQuery,
+} from './entityCardRules.ts';
 import { createCityPanelPainter } from './cityPanelSections.ts';
 import { cityRefToPanelCity, installCityPanelWiring, showCityPanelFromDto, type CityPanelWiringHost } from './cityPanelWiring';
 import { HUMAN_OWNER_ID } from './foundFirstCity.ts';
+import { staticCatalog } from './staticCatalog';
 import { showHintMessage } from './hintToast.ts';
 import type { MapUi } from './mapUiState.ts';
 
@@ -229,8 +233,36 @@ export function createCityPanelMount(deps: CityPanelMountDeps): CityPanelMount {
     paintSections: createCityPanelPainter(() => shown!),
   });
 
+  /** Building card rules from the engine (`get_building_card_rules`) for every catalog building: each display level
+   * in the player's city, plus the preview without a city. An answer from another session, or an error, leaves no
+   * entry (the card then shows no value). */
+  const primeBuildingCards = async (generation: number): Promise<BuildingCardRulesEntry[]> => {
+    const queries: BuildingCardRulesQuery[] = [];
+    for (const b of staticCatalog().buildings as unknown as ReadonlyArray<{ id: string; maksPoziom?: number }>) {
+      const top = Math.max(1, b.maksPoziom ?? 1);
+      for (let level = 1; level <= top; level++) {
+        queries.push({ buildingId: b.id, hasCity: true, displayLevel: level, ownerId: HUMAN_OWNER_ID });
+      }
+      queries.push({ buildingId: b.id, hasCity: false, displayLevel: 1, ownerId: 0 });
+    }
+    const answers = await Promise.all(queries.map(async (query): Promise<BuildingCardRulesEntry | null> => {
+      try {
+        const response = await deps.send(getBuildingCardRules(query)) as {
+          sessionGeneration?: number; buildingCardRules?: BuildingCardRulesDto;
+        };
+        if (response.sessionGeneration !== generation || !response.buildingCardRules) return null;
+        return { ...query, rules: response.buildingCardRules };
+      } catch (error) {
+        console.warn('city panel: building card rules:', query.buildingId, error);
+        return null;
+      }
+    }));
+    return answers.filter((entry): entry is BuildingCardRulesEntry => entry !== null);
+  };
+
   /** Ends the panel or the order to open it; `hideFrame` = the frame is still on the screen. */
   const end = (focusMap: boolean, hideFrame: boolean): void => {
+    clearBuildingCardRulesCache();
     if (!current) return;
     current = null;
     if (!shown) return;
@@ -286,6 +318,15 @@ export function createCityPanelMount(deps: CityPanelMountDeps): CityPanelMount {
       }
       const dto = decodeCityPanelResponse(response, wanted.cityId);
       if (dto.ownerId !== HUMAN_OWNER_ID) throw new Error(`city ${dto.cityId} is not the player's`);
+      // Building card values for this state (prefetch): invalidate first, then store the new entries.
+      clearBuildingCardRulesCache();
+      const cardEntries = await primeBuildingCards(wanted.generation);
+      if (current !== wanted) return;
+      if (deps.sessionGeneration() !== wanted.generation) {
+        end(false, true);
+        return;
+      }
+      setBuildingCardRulesCache(cardEntries);
       state = response.result.state as CityPanelState;
       const opens = shown === null;
       const moves = shown?.cityId !== dto.cityId;
