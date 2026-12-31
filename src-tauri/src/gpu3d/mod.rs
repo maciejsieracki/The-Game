@@ -70,6 +70,7 @@ pub mod siege_lead;
 mod siege_tests;
 #[cfg(test)]
 mod siege_window_tests;
+mod sign_list;
 pub mod state_event;
 pub mod surface;
 pub mod window_keys;
