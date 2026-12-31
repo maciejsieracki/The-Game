@@ -45,7 +45,16 @@ test('an unlisted action reference is a violation, not a silent pass', () => {
   assert.match(violations[0], /example\/unknown@v1 is not listed/);
 });
 
-test('every listed entry runs on a non-forbidden runtime except the recorded Node 20 ones', () => {
+test('every map entry cites the action.yml of its own tag (evidence is not mismatched)', () => {
+  // Structural check only: each source URL points at the same action and tag as its key.
+  // It does NOT re-fetch action.yml; runs.using values were checked by hand against raw.githubusercontent.com on 2026-12-31.
+  for (const [ref, entry] of Object.entries(ACTION_RUNTIMES)) {
+    const [action, tag] = ref.split('@');
+    assert.ok(entry.source.endsWith(`/${action}/${tag}/action.yml`), `${ref} cites ${entry.source}`);
+  }
+});
+
+test('map snapshot: the recorded runtimes are the expected ones (a regression guard, not an independent proof of runtimes)', () => {
   const node20 = Object.entries(ACTION_RUNTIMES)
     .filter(([, e]) => e.runs_using === 'node20')
     .map(([ref]) => ref)
