@@ -570,8 +570,11 @@ function runCommands(step) {
 // (cargo fetch, cargo install, cargo tauri build, npm ci) and version probes are not checks.
 function checkOf(command) {
   const text = command.replace(/\s+/g, ' ').replace(/ 2>&1.*$/, '').replace(/ \|.*$/, '').replace(/ &&.*$/, '').trim();
-  const argv = text.split(/\s+/);
-  const [tool, sub] = argv;
+  const rawArgv = text.split(/\s+/);
+  const [tool, sub] = rawArgv;
+  // A shell passes "bridge::" to the program without the quotes, so the quotes are dropped here
+  // to compare the CI argv with the argv of the map (the map stores the unquoted token).
+  const argv = rawArgv.map((token) => token.replace(/^"(.*)"$/, '$1'));
   const probe = /(^|\s)(--version|-version|-V)(\s|$)/.test(text);
   let inScope = false;
   if (tool === 'cargo') {
@@ -1165,4 +1168,21 @@ test('L1 real: the i18n gate in a clone without origin/main is NOT CHECKED with 
     rmSync(src, { recursive: true, force: true });
     rmSync(dst, { recursive: true, force: true });
   }
+});
+
+test('D5-94: client-testy runs the two CI steps of client-tests (bridge tests once), and the six #[path] binaries of bridge.rs exist', () => {
+  const gate = map.bramki['client-testy'];
+  assert.deepEqual(gate.polecenia, [
+    ['cargo', 'test', '--locked', '--all-targets', '--no-fail-fast', '--', '--skip', 'bridge::'],
+    ['cargo', 'test', '--locked', '--test', 'engine_bridge_renderer', 'bridge::'],
+  ], 'client-testy must mirror the two steps of rust-lint.yml client-tests');
+  const yml = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'rust-lint.yml'), 'utf8');
+  assert.ok(yml.includes('run: cargo test --locked --all-targets --no-fail-fast -- --skip "bridge::"'), 'CI step 1 text');
+  assert.ok(yml.includes('run: cargo test --locked --test engine_bridge_renderer "bridge::"'), 'CI step 2 text');
+  const testsDir = path.join(REPO_ROOT, 'rust-port', 'client', 'tests');
+  const includes = readdirSync(testsDir)
+    .filter((name) => name.endsWith('.rs'))
+    .filter((name) => readFileSync(path.join(testsDir, name), 'utf8').includes('#[path = "../../engine/src/bridge.rs"]'));
+  assert.equal(includes.length, 6, `bridge.rs is included by ${includes.join(', ')}`);
+  assert.ok(includes.includes('engine_bridge_renderer.rs'), 'the bridge tests run once in engine_bridge_renderer');
 });

@@ -275,11 +275,14 @@
       "polecenia": [["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]]
     },
     "client-testy": {
-      "opis": "Testy klienta (w tym bridge.rs przez #[path] w szesciu binarkach): cargo test --locked --all-targets --no-fail-fast (rust-lint.yml, job client-tests; dlugie: pomiar 11 min 20 s real, 293 testy)",
+      "opis": "Testy klienta, dwa kroki jak job client-tests w rust-lint.yml: (1) cargo test --locked --all-targets --no-fail-fast -- --skip \"bridge::\" (wszystkie cele bez testow mostu); (2) cargo test --locked --test engine_bridge_renderer \"bridge::\" (testy mostu raz). Most (rust-port/engine/src/bridge.rs) jest wlaczony przez #[path] w szesciu binarkach klienta, wiec bez kroku (2) testy mostu liczylyby sie szesc razy (D5-94, commit 27047333e1). Pomiar cargo test --list (2026-12-31): przed zmiana 293 wykonan testow, w tym 210 testow mostu (35 x 6 binarek); po zmianie 83 + 35 = 118 wykonan. Dlugie: pomiar czasu calosci 11 min 20 s real sprzed zmiany",
       "szybka": false,
       "katalog": "rust-port/client",
       "cargo": true,
-      "polecenia": [["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]]
+      "polecenia": [
+        ["cargo", "test", "--locked", "--all-targets", "--no-fail-fast", "--", "--skip", "bridge::"],
+        ["cargo", "test", "--locked", "--test", "engine_bridge_renderer", "bridge::"]
+      ]
     },
     "view-model-clippy": {
       "opis": "fmt i clippy -D warnings view-model (rust-lint.yml)",
@@ -648,17 +651,7 @@
       }
     },
     "rust-lint.yml": {
-      "lokalne": ["view-model-clippy", "view-model-testy", "client-clippy", "client-testy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage", "apt-install-test"],
-      "rozbieznosci": [
-        {
-          "wzorzec": "cargo test --locked --all-targets --no-fail-fast -- --skip",
-          "powod": "Job client-tests: pierwszy krok testow civ-client pomija testy mostu silnika (filtr --skip \"bridge::\"), bo sa wlaczone przez #[path] do szesciu binarek; lokalna bramka client-testy uruchamia wszystkie cele bez filtra, wiec pokrywa ten sam zbior testow. Drugi krok (engine_bridge_renderer \"bridge::\") robi CI raz; lokalnie zob. wpis nizej."
-        },
-        {
-          "wzorzec": "cargo test --locked --test engine_bridge_renderer",
-          "powod": "Job client-tests: jednorazowe uruchomienie testow mostu silnika (filtr \"bridge::\") w binarce engine_bridge_renderer. Lokalna bramka client-testy wykonuje te same testy w ramach --all-targets, wiec zbior nazw jest pokryty lokalnie; CI nie uruchamia ich drugi raz."
-        }
-      ]
+      "lokalne": ["view-model-clippy", "view-model-testy", "client-clippy", "client-testy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage", "apt-install-test"]
     },
     "rust-renderer.yml": {
       "lokalne": ["renderer-clippy", "renderer-testy", "apt-install-test", "rust-testy-po-lint", "web-compare-high-straznik", "web-compare-podsumowanie-testy", "web-compare-podsumowanie-skrypt", "web-compare-pin-testy", "web-pins-testy"],
