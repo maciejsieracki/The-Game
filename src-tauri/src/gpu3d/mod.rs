@@ -33,6 +33,7 @@
 
 pub mod arrival;
 pub mod battle;
+pub mod battle_audio;
 pub mod battle_camera;
 pub mod battle_layer;
 pub mod battle_panels;

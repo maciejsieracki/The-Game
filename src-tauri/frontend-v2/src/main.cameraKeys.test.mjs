@@ -57,8 +57,10 @@ const rust = { view: '3d', generation: 0, sent: [] };
 W.__TAURI__ = {
   event: {
     async listen(name, handler) {
-      if (name === 'map3d://key') rust.onKey = handler;
-      if (name === 'map3d://battle') rust.onBattle = handler;
+      // Tauri calls every listener of an event: the battle audio of `main` listens to the same event as the camera keys.
+      const both = (prev, next) => (payload) => { prev?.(payload); next(payload); };
+      if (name === 'map3d://key') rust.onKey = both(rust.onKey, handler);
+      if (name === 'map3d://battle') rust.onBattle = both(rust.onBattle, handler);
       return () => {};
     },
   },

@@ -273,6 +273,10 @@ impl Window {
     fn send_to_main(&mut self) {
         for event in test_to_main(&mut self.world, &self.gate) {
             self.names.push(event.name());
+            // The sounds of the battle are not a change of the game: `told` keeps the others only.
+            if let MainEvent::BattleAudio(_) = event {
+                continue;
+            }
             if let MainEvent::BattlePanels(panels) = event {
                 // Panels lie only over an open battle.
                 assert!(panels.is_none() || test_battle(&mut self.world).is_open());

@@ -292,6 +292,7 @@ mod tests {
         handle_cmd, test_battle, test_to_main, test_world, tick_frame, World,
     };
     use super::super::scene::SessionScene;
+    use super::super::state_event::MainEvent;
     use super::super::{
         focus_inputs, parse_input, ui_window_inputs, UI_WINDOW_LABEL, WINDOW_LABEL,
     };
@@ -813,6 +814,68 @@ mod tests {
         assert!(taken > 20, "{taken}");
     }
 
+    /// The M key of the map window reaches `main` as a mute, once per press; it
+    /// is not a camera key.
+    #[test]
+    fn mute_key_of_the_map_window_reaches_main() {
+        use super::super::battle_audio::BattleAudioEvent;
+        use super::super::state_event::MainEvent;
+        let mut w = Window::in_battle();
+        let gate = CityPickGate::default();
+        let input = parse_input(
+            WINDOW_LABEL,
+            serde_json::json!({ "kind": "battleKey", "key": "m", "code": "KeyM" }),
+        )
+        .expect("accepted");
+        w.cmd(LoopCmd::Input(input));
+        assert_eq!(
+            test_to_main(&mut w.world, &gate),
+            [MainEvent::BattleAudio(BattleAudioEvent::Mute)]
+        );
+        let other = parse_input(
+            WINDOW_LABEL,
+            serde_json::json!({ "kind": "battleKey", "key": "w", "code": "KeyW" }),
+        )
+        .expect("accepted");
+        w.cmd(LoopCmd::Input(other));
+        assert!(test_to_main(&mut w.world, &gate).is_empty());
+    }
+
+    /// The end of the battle plays in the frame its action comes due, and
+    /// reaches `main` as the victory sound at the speed of the battle.
+    #[test]
+    fn battle_end_reaches_main_as_a_sound() {
+        use super::super::battle_audio::{BattleAudioEvent, Sound, SoundPlay};
+        use super::super::state_event::MainEvent;
+        use civ_view_model::battle::{BattleActionDto, BattleActionKindDto, BattleWinner};
+        let mut w = Window::in_battle();
+        let gate = CityPickGate::default();
+        test_battle(&mut w.world)
+            .push_actions(&[BattleActionDto {
+                t0: 0.0,
+                action: BattleActionKindDto::End {
+                    winner: BattleWinner::Remis,
+                },
+            }])
+            .expect("push");
+        for _ in 0..4 {
+            w.frame();
+        }
+        let speed = test_battle(&mut w.world)
+            .active()
+            .expect("a battle")
+            .clock
+            .speed_mul();
+        let sent = test_to_main(&mut w.world, &gate);
+        assert_eq!(
+            sent,
+            [MainEvent::BattleAudio(BattleAudioEvent::Sound(SoundPlay {
+                sound: Sound::Victory,
+                speed_mul: speed,
+            }))]
+        );
+    }
+
     /// V, H and P act on the battle under the panel too; `v` at the place of
     /// the period (Dvorak) is a key of the panel, so it does not.
     #[test]
@@ -1203,7 +1266,14 @@ mod tests {
                 assert_eq!(w.rig.focus_state(), map, "the map moved: {what}");
                 steps += 1;
             }
-            assert_eq!(test_to_main(&mut w.world, &CityPickGate::default()), []);
+            // The playback of the battle may make sounds for `main` (`battle_audio`); the events of
+            // the camera itself are none.
+            let told = test_to_main(&mut w.world, &CityPickGate::default());
+            let told: Vec<_> = told
+                .into_iter()
+                .filter(|e| !matches!(e, MainEvent::BattleAudio(_)))
+                .collect();
+            assert_eq!(told, []);
         }
         assert!(steps > 1000, "{steps}");
     }

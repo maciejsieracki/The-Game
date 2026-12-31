@@ -23,6 +23,7 @@ use serde::Serialize;
 
 use super::arrival::Arrival;
 use super::battle::{world_input_allowed, BattleOverlay};
+use super::battle_audio::{self, BattleAudioEvent};
 use super::battle_camera::{canvas_of, tick_battle_camera};
 use super::camera::{CameraRig, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
@@ -943,6 +944,12 @@ fn map_input(
         }
         if !rig.city_panel_takes(input) {
             battle_key(world, state, input);
+            // The M key mutes the battle in `main`, which owns the sounds (`battle_audio`).
+            if battle_audio::is_mute_key(input) {
+                world
+                    .to_main
+                    .push(MainEvent::BattleAudio(BattleAudioEvent::Mute));
+            }
             world.battle.camera_input(input, rig);
         }
         return;
@@ -1443,6 +1450,11 @@ pub(super) fn tick_frame(
 ) {
     tick_camera(state, rig, dt, world.battle.world_camera_update_allowed());
     tick_battle(state, &mut world.battle, now * 1000.0, &mut *report);
+    // The sounds the playback has made in this frame, for `main` (`battle_audio`).
+    let sounds = world.battle.take_audio();
+    world
+        .to_main
+        .extend(sounds.into_iter().map(MainEvent::BattleAudio));
     if let Some(siege) = world.siege.as_mut() {
         siege.frame(state, &mut world.battle, dt * 1000.0, report);
         let saved = siege.take_saved().map(MainEvent::state_changed);

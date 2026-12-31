@@ -91,6 +91,8 @@ pub struct ActiveBattle {
     pub bars_visible: bool,
     /// [`BattleOverlay::pixel_ratio`], once it is known.
     pixel_ratio: Option<f64>,
+    /// Scene calls of the playback whose sounds were already sent ([`super::battle_audio::take_new`]).
+    audio_seen: usize,
 }
 
 impl ActiveBattle {
@@ -180,6 +182,7 @@ impl BattleOverlay {
             engine_now,
             bars_visible: true,
             pixel_ratio: None,
+            audio_seen: 0,
         });
         Ok(())
     }
@@ -342,6 +345,16 @@ impl BattleOverlay {
         a.playback
             .push_frame(frame)
             .map_err(|e| format!("battle playback: {e:?}"))
+    }
+
+    /// The sounds of the shown battle that the playback has made since the last call, in order
+    /// ([`super::battle_audio`]). A closed battle has none.
+    pub fn take_audio(&mut self) -> Vec<super::battle_audio::BattleAudioEvent> {
+        let Some(a) = self.active.as_mut() else {
+            return Vec::new();
+        };
+        let speed = a.clock.speed_mul();
+        super::battle_audio::take_new(a.playback.calls(), &mut a.audio_seen, speed)
     }
 
     /// `_setSpeedIdx` of the shown battle; the playback frame follows
@@ -610,6 +623,44 @@ pub(super) mod tests {
         // A closed battle has no clock.
         o.sync(None).expect("close");
         assert!(o.push_actions(&[]).is_err());
+    }
+
+    /// The playback makes the sound of the battle end once, when its action comes due; a second
+    /// look hears nothing new. The speed of the sound is the speed of the battle at that frame.
+    #[test]
+    fn battle_end_is_heard_once_at_the_speed_of_the_battle() {
+        use super::super::battle_audio::{BattleAudioEvent, Sound, SoundPlay};
+        let mut o = BattleOverlay::new();
+        assert!(o.take_audio().is_empty());
+        o.sync(Some(&setup(vm::BattleSide::Atk))).expect("open");
+        assert!(o.take_audio().is_empty());
+        assert_eq!(o.tick(1000.0), Ok(false));
+        o.set_speed_idx(2, true);
+        o.push_actions(&[
+            vm::battle::BattleActionDto {
+                t0: 0.0,
+                action: vm::battle::BattleActionKindDto::Turn { round_no: 1 },
+            },
+            vm::battle::BattleActionDto {
+                t0: 0.0,
+                action: vm::battle::BattleActionKindDto::End {
+                    winner: vm::battle::BattleWinner::Remis,
+                },
+            },
+        ])
+        .expect("push");
+        o.tick(1016.0).expect("tick");
+        let speed = o.active().expect("a").clock.speed_mul();
+        assert_eq!(
+            o.take_audio(),
+            [BattleAudioEvent::Sound(SoundPlay {
+                sound: Sound::Victory,
+                speed_mul: speed,
+            })]
+        );
+        assert!(o.take_audio().is_empty());
+        o.sync(None).expect("close");
+        assert!(o.take_audio().is_empty());
     }
 
     #[test]
