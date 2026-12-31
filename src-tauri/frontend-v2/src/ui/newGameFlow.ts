@@ -52,6 +52,7 @@ import heroIntroUrl from './assets/hero/hero-intro.png?url';
 import { installHudTitleTooltips } from './hudTitleTooltip';
 import { safeKolorHex } from './kolorHex';
 import { t } from '../i18n'; // i18n-overlay
+import { currentLocale } from '../i18n'; // i18n-overlay
 import { tryT } from '../i18n';
 import { dataSlug, dataText, settingDescId, settingLabelId, settingOptionId } from './dataText';
 import { civNameDisplay, civReligionKey, matrixParamKey, matrixReasonKey, matrixStatusKey, menuDescKey } from './engineTextKeys';
@@ -1376,7 +1377,7 @@ function civMatrixCellSearchText(cell: CivMatrixSemanticCell): string {
     cell.statusLabelPl,
     cell.label,
     cell.explanationPl,
-  ].join(' ').toLocaleLowerCase('pl-PL');
+  ].join(' ').toLocaleLowerCase(currentLocale());
 }
 
 function appendCivMatrixCell(parent: HTMLElement, rawCell: CivMatrixSemanticCell): HTMLElement {
@@ -1519,7 +1520,7 @@ function appendCivMatrixProfile(parent: HTMLElement, civKey: string): void {
   box.appendChild(legend);
 
   const refresh = () => {
-    const query = search.value.trim().toLocaleLowerCase('pl-PL');
+    const query = search.value.trim().toLocaleLowerCase(currentLocale());
     const selectedFilter = filter.value;
     let visible = 0;
     let visibleInactive = 0;
