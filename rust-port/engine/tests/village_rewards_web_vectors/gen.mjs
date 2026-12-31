@@ -50,6 +50,37 @@ try {
     }
   }
 
+  // Kotwice galezi nagrod bez wektora (luki G1-G10 z naglowka village_rewards_web_vectors.rs).
+  // Kazda kotwica: tekst jednolinijkowy, UNIKALNY w pliku, w podanej linii pinu. Brak / inna linia -> EXIT 2.
+  // Kotwica pilnuje tylko dryfu pinu; NIE sprawdza zachowania galezi (main.ts nie jest uruchamialny w node).
+  const villageRewardsTs = readFileSync(join(srcDir, 'game', 'villageRewards.ts'), 'utf8');
+  const webAnchors = [
+    { id: 'G1', file: 'gra/src/main.ts', line: 31862, text: "grantGold('brak aktywnych badań, w zamian');" },
+    { id: 'G2', file: 'gra/src/main.ts', line: 31917, text: "grantGold('brak miejsca/jednostki, w zamian');" },
+    { id: 'G3', file: 'gra/src/main.ts', line: 31804, text: 'const isPlayer = ownerId === 0;' },
+    { id: 'G4', file: 'gra/src/main.ts', line: 31643, text: 'if (u.ownerId === humanOwnerId) hutCollected = checkVillageRewardsAlongPath(result.movePath);' },
+    { id: 'G5', file: 'gra/src/main.ts', line: 42537, text: 'checkVillageRewardsAlongPath(path, u.ownerId);' },
+    { id: 'G6', file: 'gra/src/main.ts', line: 43693, text: 'if (checkVillageRewardAt(u.q, u.r)) scoutHutCollected = true;' },
+    { id: 'G7', file: 'gra/src/main.ts', line: 43644, text: 'endTurnAnimHutCollected = checkVillageRewardsAlongPath(anim.pathHexes);' },
+    { id: 'G8', file: 'gra/src/main.ts', line: 44148, text: 'if (isMe(u.ownerId)) hutCollected = checkVillageRewardAt(destQ, destR);' },
+    { id: 'G9', file: 'gra/src/main.ts', line: 44139, text: 'if (isMe(u.ownerId)) hutCollected = checkVillageRewardsAlongPath(pathHexes);' },
+    { id: 'G10', file: 'gra/src/game/villageRewards.ts', line: 200, text: 'if (!canUnitOccupyCityHex(input.ownerId, nq, nr, input.cities)) continue;' },
+  ];
+  const sourceOf = { 'gra/src/main.ts': mainTs, 'gra/src/game/villageRewards.ts': villageRewardsTs };
+  for (const a of webAnchors) {
+    const src = sourceOf[a.file];
+    const first = src.indexOf(a.text);
+    if (first < 0 || src.lastIndexOf(a.text) !== first) {
+      console.error(`${a.id}: kotwica nieobecna lub nieunikalna w ${a.file} (pin ${PIN}): ${a.text}`);
+      process.exit(2);
+    }
+    const lineNo = src.slice(0, first).split('\n').length;
+    if (lineNo !== a.line) {
+      console.error(`${a.id}: ${a.file} linia ${lineNo}, oczekiwano ${a.line} (pin ${PIN})`);
+      process.exit(2);
+    }
+  }
+
   // ---- bundle villageRewards.ts (esbuild) -----------------------------------------------------
   const esbuild = await import(pathToFileURL(join(process.env.ESBUILD, 'lib', 'main.js')).href);
   const entry = join(tmp, 'entry.ts');
@@ -182,6 +213,7 @@ try {
   const out = {
     pin: PIN,
     generator: 'tests/village_rewards_web_vectors/gen.mjs',
+    anchors: webAnchors,
     sources: {
       villageRewards: 'gra/src/game/villageRewards.ts',
       isVillageRewardUnitMilitary: 'gra/src/main.ts:31764-31770',

@@ -27,7 +27,7 @@ Commit: w worktree `/tmp/claude-0/s/978716030049/scratchpad/wt-wioski`, gałąź
 
 - `cargo +1.100.1 test --test suite_g06 village_rewards_web_vectors::` — 6 passed, 0 failed, EXIT 0 (kompilacja: real 3m15s, user 7m02s).
 - `cargo +1.100.1 clippy --test suite_g06 -- -D warnings` — EXIT 0.
-- `rustfmt +1.100.1 --edition 2021 --check rust-port/engine/tests/village_rewards_web_vectors.rs` — EXIT 0 (rustfmt 1.11.0, shim).
+- `rustfmt +1.100.1 --edition 2021 --check rust-port/engine/tests/village_rewards_web_vectors.rs` — EXIT 0; binarka `rustfmt` w katalogu toolchainu 1.100.1 zgłasza `1.11.0-stable`, więc wersja formatera nie potwierdza etykiety 1.100.1 (zob. `16-obrona-r2.md`).
 - `python3 rust-port/engine/tests/suites/generate.py --check` — OK (grupy i Cargo.toml zgodne), EXIT 0. Uwaga: ścieżka generatora to `rust-port/engine/tests/suites/generate.py`, nie `tests/suites/generate.py` z dispatchu.
 - `git diff --check` — EXIT 0.
 - `node tools/i18n/check-new-code-en.mjs --mode error --base 8a8d6d0ba0 --fallback-base origin/main --own-branch claude-wip/d5-wioski` — EXIT 0, 0 trafień blokujących, 4 ostrzeżenia nieblokujące (`jednostka` jako identyfikator z web/portu, zarzut 5).

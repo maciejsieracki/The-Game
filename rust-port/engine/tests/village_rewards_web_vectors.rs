@@ -21,23 +21,31 @@
 //! pinned result against that rule and against hand-worked results. The port has no spawn function yet,
 //! so the scenarios are not run against port code (D6). Fixing the engine is out of scope.
 //!
-//! K1 status: PARTIAL. The vectors cover the category weights, the pick table, gold amount,
+//! K1 status: PARTIAL. Behavioural vectors cover the category weights, the pick table, gold amount,
 //! tech progress, unit per era, the military truth table, the exclusion table and six spawn
-//! scenarios. The following web reward paths have NO vector (pin 07d2fbd72, file:line):
-//! - fallback gold when no research is active: `gra/src/main.ts:31861-31863` (branch lives in
-//!   `main.ts`, which node cannot run, so `gen.mjs` does not reach it);
-//! - fallback gold when no free place or unit: `gra/src/main.ts:31916-31917`;
-//! - owner branches `ownerId` 0 vs >0 in `checkVillageRewardAt`: `gra/src/main.ts:31794`;
-//! - discovery of a hut by a scout: `gra/src/main.ts:43693`;
-//! - human entry after the move animation: `gra/src/main.ts:43644`, and the single-hex entry at
-//!   `gra/src/main.ts:44148`;
-//! - foreign city gap: `gra/src/game/villageRewards.ts:200` (`canUnitOccupyCityHex` with
-//!   `input.cities`); `gen.mjs` passes `cities: []` (`gen.mjs:161`), so the spawn vectors never
-//!   contain a foreign city.
+//! scenarios. The web reward paths listed below have NO behavioural vector (pin 07d2fbd72,
+//! file:line). This list is identical in `10-operator-r1.md` (K1 table) and `16-obrona-r2.md`:
+//! - G1 `gra/src/main.ts:31861-31863` fallback gold when no research is active;
+//! - G2 `gra/src/main.ts:31916-31917` fallback gold when no free place or unit;
+//! - G3 `gra/src/main.ts:31794`, `31804` owner branches `ownerId` 0 vs >0 in `checkVillageRewardAt`;
+//! - G4 `gra/src/main.ts:31643` human entry on the move path;
+//! - G5 `gra/src/main.ts:42537` AI / city-state entry on the move path;
+//! - G6 `gra/src/main.ts:43693` discovery of a hut by a scout;
+//! - G7 `gra/src/main.ts:43644` human entry after the move animation;
+//! - G8 `gra/src/main.ts:44148` human entry, single-hex move end;
+//! - G9 `gra/src/main.ts:44139` human entry, move end without animation;
+//! - G10 `gra/src/game/villageRewards.ts:200` foreign-city gap (`canUnitOccupyCityHex` with
+//!   `input.cities`); `gen.mjs:192` passes `cities: []`, so the spawn vectors never contain a
+//!   foreign city.
+//!
+//! G1-G9 live in `main.ts`, which node cannot run, so no vector reaches them. They are guarded only
+//! by text anchors: `gen.mjs` checks each anchor (unique text, exact pinned line) and writes them to
+//! `vectors.json` as `anchors`; test `web_branch_anchors_cover_every_gap_path` checks that all of
+//! G1-G10 are present. An anchor detects pin drift; it does not verify the behaviour of the branch.
 //!
 //! Hand-written copies of pinned rules in this file (not generated from the pin, unlike the vectors):
 //! `expected_pick`, `expected_exclude`, `spawn_reference`. The generator checks only the text anchors
-//! of `isVillageRewardUnitMilitary` and `lookupUnitDef`. A pin change in the other rules is caught only
+//! of `isVillageRewardUnitMilitary`, `lookupUnitDef` and G1-G10. A pin change in the other rules is caught only
 //! where the vectors disagree with these copies, so update the copies together with the pin.
 
 #[path = "../src/data/units_combat.rs"]
@@ -366,6 +374,44 @@ fn spawn_scenarios_follow_pinned_rule() {
             pinned,
             expected_spawn_by_name(name),
             "{name}: hand-worked result"
+        );
+    }
+}
+
+/// G1-G10: web reward paths without a behavioural vector (see the file header). Each one must have
+/// an anchor in `vectors.json` (written by `gen.mjs` only after it found the text once, on the pinned
+/// line). This test fails if the generator dropped one, or if a path lost its anchor entry.
+#[test]
+fn web_branch_anchors_cover_every_gap_path() {
+    let v = vectors();
+    let anchors = arr(&v, "anchors");
+    let required = [
+        ("G1", "gra/src/main.ts", 31862),
+        ("G2", "gra/src/main.ts", 31917),
+        ("G3", "gra/src/main.ts", 31804),
+        ("G4", "gra/src/main.ts", 31643),
+        ("G5", "gra/src/main.ts", 42537),
+        ("G6", "gra/src/main.ts", 43693),
+        ("G7", "gra/src/main.ts", 43644),
+        ("G8", "gra/src/main.ts", 44148),
+        ("G9", "gra/src/main.ts", 44139),
+        ("G10", "gra/src/game/villageRewards.ts", 200),
+    ];
+    assert_eq!(
+        anchors.len(),
+        required.len(),
+        "one anchor per gap path G1-G10"
+    );
+    for (id, file, line) in required {
+        let a = anchors
+            .iter()
+            .find(|a| a["id"].as_str() == Some(id))
+            .unwrap_or_else(|| panic!("anchor {id} missing in vectors.json"));
+        assert_eq!(a["file"].as_str(), Some(file), "{id}: file");
+        assert_eq!(a["line"].as_u64(), Some(line), "{id}: pinned line");
+        assert!(
+            a["text"].as_str().is_some_and(|t| !t.is_empty()),
+            "{id}: anchor text must be present"
         );
     }
 }

@@ -1,6 +1,68 @@
 {
   "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
   "generator": "tests/village_rewards_web_vectors/gen.mjs",
+  "anchors": [
+    {
+      "id": "G1",
+      "file": "gra/src/main.ts",
+      "line": 31862,
+      "text": "grantGold('brak aktywnych badań, w zamian');"
+    },
+    {
+      "id": "G2",
+      "file": "gra/src/main.ts",
+      "line": 31917,
+      "text": "grantGold('brak miejsca/jednostki, w zamian');"
+    },
+    {
+      "id": "G3",
+      "file": "gra/src/main.ts",
+      "line": 31804,
+      "text": "const isPlayer = ownerId === 0;"
+    },
+    {
+      "id": "G4",
+      "file": "gra/src/main.ts",
+      "line": 31643,
+      "text": "if (u.ownerId === humanOwnerId) hutCollected = checkVillageRewardsAlongPath(result.movePath);"
+    },
+    {
+      "id": "G5",
+      "file": "gra/src/main.ts",
+      "line": 42537,
+      "text": "checkVillageRewardsAlongPath(path, u.ownerId);"
+    },
+    {
+      "id": "G6",
+      "file": "gra/src/main.ts",
+      "line": 43693,
+      "text": "if (checkVillageRewardAt(u.q, u.r)) scoutHutCollected = true;"
+    },
+    {
+      "id": "G7",
+      "file": "gra/src/main.ts",
+      "line": 43644,
+      "text": "endTurnAnimHutCollected = checkVillageRewardsAlongPath(anim.pathHexes);"
+    },
+    {
+      "id": "G8",
+      "file": "gra/src/main.ts",
+      "line": 44148,
+      "text": "if (isMe(u.ownerId)) hutCollected = checkVillageRewardAt(destQ, destR);"
+    },
+    {
+      "id": "G9",
+      "file": "gra/src/main.ts",
+      "line": 44139,
+      "text": "if (isMe(u.ownerId)) hutCollected = checkVillageRewardsAlongPath(pathHexes);"
+    },
+    {
+      "id": "G10",
+      "file": "gra/src/game/villageRewards.ts",
+      "line": 200,
+      "text": "if (!canUnitOccupyCityHex(input.ownerId, nq, nr, input.cities)) continue;"
+    }
+  ],
   "sources": {
     "villageRewards": "gra/src/game/villageRewards.ts",
     "isVillageRewardUnitMilitary": "gra/src/main.ts:31764-31770",
