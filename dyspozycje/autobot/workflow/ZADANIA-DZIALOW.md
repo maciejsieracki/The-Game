@@ -483,6 +483,14 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 141. I18N-TEKSTY-SILNIK — [HAIKU/high] komunikaty/błędy silnika → klucze Fluent (Q76). (przejęte z D6-15, orkiestrator 2026-12-31)
 142. SYMULACJA-100-TUR — [HAIKU/high] test symulacji 100 tur AI vs AI bez paniki, deterministyczny seed, statystyki. (przejęte z D6-20, orkiestrator 2026-12-31)
 143. PROFIL-SILNIKA-K5LOOP — [HAIKU/high] profilowanie obliczeń silnika w p6_k5loop_wiring_a_pin (165–178 s CPU) i przyspieszenie bez zmiany wyników (z D5-2). (przejęte z D6-22, orkiestrator 2026-12-31)
+144. HARNESS-CZERWONE-K-A — [HAIKU/medium] naprawić czerwone harnessy run-k01a…k05b z tools/dom-harness-ci-exceptions.json (poz. 124: 10 poza CI), wpiąć i usunąć wyjątki; po scaleniu 124. (dopisane 2026-12-31, orkiestrator)
+145. HARNESS-CZERWONE-K-B — [HAIKU/medium] to samo dla run-k06a…k09b i run-tile-yield (poz. 125: 15 czerwonych w wyjątkach); po scaleniu 125. (dopisane 2026-12-31, orkiestrator)
+146. CI-ODCZYT-PARTIA2 — [HAIKU/medium] po wypchnięciu partii 2 odczytać wszystkie przebiegi GitHub na wip (gh api, tylko odczyt), czerwone opisać z przyczyną i właścicielem działu. (dopisane 2026-12-31, orkiestrator)
+147. CI-WINDOWS-CHUNKS — [HAIKU/medium] po integracji D5-59 sprawdzić w CI Windows gałęzie cfg(windows), niezmierzone w D5-59. (dopisane 2026-12-31, orkiestrator)
+148. AUDYT-PO-PODBICIACH — [HAIKU/medium] po tematach DEP-* powtórzyć cargo audit i npm audit, raport co zostało; bez zmian kodu. (dopisane 2026-12-31, orkiestrator)
+149. REJESTR-RUST-WPISY — [HAIKU/medium] przygotować gałąź -fc z wpisami do dyspozycje/rust-port/REJESTR-RUST.md: MSRV renderera (wpis-REJESTR-RUST.md w runie R-CLAUDE-D5-CI-MSRV-RENDERER-NO-RUN-20261230) i wyłączenie 3D na macOS (R-CLAUDE-P4-3D-DOMYSLNIE). (dopisane 2026-12-31, orkiestrator)
+150. BRAMKI-DLUGIE-SKRYPT — [HAIKU/medium] jeden skrypt w tools/ uruchamiający długie bramki (client, bridge, frontend) z czasami, z opisem użycia. (dopisane 2026-12-31, orkiestrator)
+151. GALEZIE-WIP-INWENTARZ — [HAIKU/medium] spis gałęzi rust-port-wip/*-wip i *-fc: które są już w wip, które czekają; tylko raport, niczego nie usuwać. (dopisane 2026-12-31, orkiestrator)
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
