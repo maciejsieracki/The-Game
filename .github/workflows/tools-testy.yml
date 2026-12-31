@@ -244,8 +244,11 @@ jobs:
           sudo ln -sfn "$PW_BROWSERS" /opt/pw-browsers
           test -e /opt/node22/lib/node_modules/playwright/package.json || { echo "::error::/opt link to playwright missing"; exit 1; }
 
+      # FIXTURES_PIN_TOKEN lets the pin fetch read a private origin (tools/fixtures-repro.mjs, fetchPins).
+      # The token is passed in the environment of the git process only; the checkout keeps persist-credentials: false.
       - name: Reproduce every fixture generator
         env:
           FIXTURES_REPRO_CACHE: ${{ runner.temp }}/fixtures-repro-ref-cache
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+          FIXTURES_PIN_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node tools/fixtures-generatory.mjs

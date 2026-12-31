@@ -6,13 +6,24 @@
 // Every test works on a temporary tree; the repository is not changed.
 
 import assert from 'node:assert/strict';
+import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { checkRecipeCoverage, openBrowserEntries } from './fixtures-generatory.mjs';
-import { RECIPES, exclusionProblems, runRecipe, withoutKeys } from './fixtures-repro.mjs';
+import {
+  PIN_TOKEN_ENV,
+  RECIPES,
+  exclusionProblems,
+  fetchPins,
+  pinFetchEnv,
+  pinFetchError,
+  runRecipe,
+  withoutKeys,
+} from './fixtures-repro.mjs';
 
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
@@ -214,4 +225,243 @@ test('text exclusion: the recipe lists the 28 code points measured with the pinn
   assert.equal(keys.length, 28);
   assert.equal(new Set(keys).size, 28);
   assert.ok(keys.includes('a7cf') && keys.includes('16ebb') && keys.includes('16ed3'));
+});
+
+// ---- Pin fetch with an optional token (topic R-CLAUDE-D5-PINY-TOKEN-20261231, poz. 162) ----
+// A fake origin is `git http-backend` behind a local HTTP server. When expectedAuth is set, a request
+// without exactly that Authorization header gets 401, so a test shows whether the token was sent.
+
+const basicFor = (token) => `Basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}`;
+
+function gitIn(cwd, args) {
+  return execFileSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-C', cwd, ...args], {
+    encoding: 'utf8',
+  }).trim();
+}
+
+// A bare repository with one pinned commit (gra/src and gra/data) served over smart HTTP.
+async function makeOrigin(root) {
+  const src = join(root, 'src');
+  await mkdir(join(src, 'gra', 'src'), { recursive: true });
+  await mkdir(join(src, 'gra', 'data'), { recursive: true });
+  await writeFile(join(src, 'gra', 'src', 'a.txt'), 'pin source\n');
+  await writeFile(join(src, 'gra', 'data', 'b.txt'), 'pin data\n');
+  gitIn(src, ['init', '--quiet']);
+  gitIn(src, ['add', '-A']);
+  gitIn(src, ['commit', '--quiet', '-m', 'pin']);
+  const served = join(root, 'served');
+  await mkdir(served, { recursive: true });
+  execFileSync('git', ['clone', '--quiet', '--bare', src, join(served, 'pin.git')]);
+  gitIn(join(served, 'pin.git'), ['config', 'uploadpack.allowAnySHA1InWant', 'true']);
+  return { served, pinSha: gitIn(src, ['rev-parse', 'HEAD']) };
+}
+
+// Serves `served` at http://127.0.0.1:<port>/pin.git. Returns the server, its URL and the Authorization
+// header of every request (empty when the request had none).
+async function startOrigin(served, expectedAuth) {
+  const seen = [];
+  const server = createServer((req, res) => {
+    seen.push(req.headers.authorization ?? '');
+    if (expectedAuth !== null && req.headers.authorization !== expectedAuth) {
+      res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="fake origin"' });
+      res.end();
+      return;
+    }
+    const url = new URL(req.url, 'http://127.0.0.1');
+    const cgi = spawn('git', ['http-backend'], {
+      env: {
+        ...process.env,
+        GIT_PROJECT_ROOT: served,
+        GIT_HTTP_EXPORT_ALL: '1',
+        PATH_INFO: url.pathname,
+        QUERY_STRING: url.search.slice(1),
+        REQUEST_METHOD: req.method,
+        CONTENT_TYPE: req.headers['content-type'] ?? '',
+        HTTP_GIT_PROTOCOL: req.headers['git-protocol'] ?? '',
+        REMOTE_USER: 'fake',
+      },
+    });
+    req.pipe(cgi.stdin);
+    const chunks = [];
+    cgi.stdout.on('data', (c) => chunks.push(c));
+    cgi.on('close', () => {
+      const out = Buffer.concat(chunks);
+      const crlf = out.indexOf('\r\n\r\n');
+      const lf = out.indexOf('\n\n');
+      const cut = crlf >= 0 ? crlf : lf;
+      if (cut < 0) {
+        res.writeHead(500);
+        res.end();
+        return;
+      }
+      let status = 200;
+      const headers = {};
+      for (const line of out.subarray(0, cut).toString().split(/\r?\n/)) {
+        const i = line.indexOf(':');
+        if (i < 0) continue;
+        const key = line.slice(0, i).trim();
+        const value = line.slice(i + 1).trim();
+        if (key.toLowerCase() === 'status') status = parseInt(value, 10);
+        else headers[key] = value;
+      }
+      res.writeHead(status, headers);
+      res.end(out.subarray(cut + (crlf >= 0 ? 4 : 2)));
+    });
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  return { server, url: `http://127.0.0.1:${port}/pin.git`, seen };
+}
+
+// Runs fn with the token variable set to `value` (or unset), then restores the previous value.
+async function withToken(value, fn) {
+  const before = process.env[PIN_TOKEN_ENV];
+  if (value === undefined) delete process.env[PIN_TOKEN_ENV];
+  else process.env[PIN_TOKEN_ENV] = value;
+  try {
+    return await fn();
+  } finally {
+    if (before === undefined) delete process.env[PIN_TOKEN_ENV];
+    else process.env[PIN_TOKEN_ENV] = before;
+  }
+}
+
+// A consumer repository whose origin is the fake origin (fetchPins reads the URL of origin).
+async function consumerFor(root, url) {
+  const consumer = join(root, 'consumer');
+  await mkdir(consumer, { recursive: true });
+  gitIn(consumer, ['init', '--quiet']);
+  gitIn(consumer, ['remote', 'add', 'origin', url]);
+  return consumer;
+}
+
+test('pin fetch env: without a token only the terminal prompt is off; the git config is untouched', () => {
+  const env = pinFetchEnv(undefined, { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'a.b', GIT_CONFIG_VALUE_0: 'c' });
+  assert.equal(env.GIT_TERMINAL_PROMPT, '0');
+  assert.equal(env.GIT_CONFIG_COUNT, '1');
+  assert.equal(env.GIT_CONFIG_KEY_1, undefined);
+  assert.equal(env.GIT_CONFIG_VALUE_1, undefined);
+});
+
+test('pin fetch env: with a token the header is appended as basic auth, after entries already set', () => {
+  const env = pinFetchEnv('tok-test-123', { GIT_CONFIG_COUNT: '3', GIT_CONFIG_KEY_2: 'x.y', GIT_CONFIG_VALUE_2: 'z' });
+  assert.equal(env.GIT_CONFIG_COUNT, '4');
+  assert.equal(env.GIT_CONFIG_KEY_2, 'x.y');
+  assert.equal(env.GIT_CONFIG_KEY_3, 'http.extraheader');
+  assert.equal(env.GIT_CONFIG_VALUE_3, `AUTHORIZATION: ${basicFor('tok-test-123')}`);
+  const fresh = pinFetchEnv('tok-test-123', {});
+  assert.equal(fresh.GIT_CONFIG_COUNT, '1');
+  assert.equal(fresh.GIT_CONFIG_KEY_0, 'http.extraheader');
+});
+
+test('pin fetch error: the token value never appears in the message, and a missing token is named', () => {
+  const withTok = pinFetchError('abc', { stderr: 'fatal: refused tok-secret-42\nmore' }, 'tok-secret-42');
+  assert.ok(!withTok.message.includes('tok-secret-42'), withTok.message);
+  assert.match(withTok.message, /<redacted>/);
+  const noTok = pinFetchError('abc', { stderr: 'fatal: could not read Username' }, undefined);
+  assert.match(noTok.message, /FIXTURES_PIN_TOKEN is not set/);
+  assert.match(noTok.message, /may be private/);
+  assert.ok(!noTok.message.includes('\n'));
+});
+
+test('public origin, no token: the pin is fetched as before and no authorization header is sent', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'pin-public-'));
+  try {
+    const { served, pinSha } = await makeOrigin(root);
+    const { server, url, seen } = await startOrigin(served, null);
+    try {
+      const consumer = await consumerFor(root, url);
+      const work = join(root, 'work');
+      await mkdir(work, { recursive: true });
+      const tars = await withToken(undefined, () => fetchPins([pinSha], work, consumer));
+      await access(tars.get(pinSha));
+      assert.ok(seen.length > 0);
+      assert.ok(seen.every((h) => h === ''), JSON.stringify(seen));
+    } finally {
+      server.close();
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('private origin with a token: the token is sent and the pin is fetched', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'pin-token-'));
+  const token = 'tok-good-7f3a';
+  try {
+    const { served, pinSha } = await makeOrigin(root);
+    const { server, url, seen } = await startOrigin(served, basicFor(token));
+    try {
+      const consumer = await consumerFor(root, url);
+      const work = join(root, 'work');
+      await mkdir(work, { recursive: true });
+      const tars = await withToken(token, () => fetchPins([pinSha], work, consumer));
+      await access(tars.get(pinSha));
+      assert.ok(seen.includes(basicFor(token)), 'the token header was not sent');
+      // The token is not written to any git config file (the pin repository or the consumer).
+      for (const cfg of [join(work, 'pins', '.git', 'config'), join(consumer, '.git', 'config')]) {
+        assert.ok(!(await readFile(cfg, 'utf8')).includes(token), cfg);
+      }
+    } finally {
+      server.close();
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('private origin, no token: a clear error that names the variable; the fetch fails (no prompt)', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'pin-notoken-'));
+  try {
+    const { served, pinSha } = await makeOrigin(root);
+    const { server, url } = await startOrigin(served, basicFor('tok-required'));
+    try {
+      const consumer = await consumerFor(root, url);
+      const work = join(root, 'work');
+      await mkdir(work, { recursive: true });
+      await assert.rejects(
+        withToken(undefined, () => fetchPins([pinSha], work, consumer)),
+        (err) => {
+          assert.match(err.message, /cannot fetch pin /);
+          assert.match(err.message, /FIXTURES_PIN_TOKEN is not set/);
+          assert.match(err.message, /may be private/);
+          return true;
+        },
+      );
+    } finally {
+      server.close();
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('a wrong token is refused, the error does not contain the token, and no config holds it', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'pin-wrong-'));
+  const wrong = 'tok-wrong-9c1e';
+  try {
+    const { served, pinSha } = await makeOrigin(root);
+    const { server, url } = await startOrigin(served, basicFor('tok-right-0b2d'));
+    try {
+      const consumer = await consumerFor(root, url);
+      const work = join(root, 'work');
+      await mkdir(work, { recursive: true });
+      await assert.rejects(
+        withToken(wrong, () => fetchPins([pinSha], work, consumer)),
+        (err) => {
+          assert.match(err.message, /token in FIXTURES_PIN_TOKEN was refused/);
+          assert.ok(!err.message.includes(wrong), err.message);
+          assert.ok(!String(err.stack ?? '').includes(wrong));
+          return true;
+        },
+      );
+      for (const cfg of [join(work, 'pins', '.git', 'config'), join(consumer, '.git', 'config')]) {
+        assert.ok(!(await readFile(cfg, 'utf8')).includes(wrong), cfg);
+      }
+    } finally {
+      server.close();
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

@@ -336,6 +336,39 @@ export async function resolvePin(name, repoRoot = REPO_ROOT) {
   return sha;
 }
 
+// Name of the environment variable that carries the token for fetching the pins from origin.
+// In CI it is set from secrets.GITHUB_TOKEN (tools-testy.yml, job fixtures-generatory); without it the
+// fetch runs anonymously, which works only while the repository is public.
+export const PIN_TOKEN_ENV = 'FIXTURES_PIN_TOKEN';
+
+// Environment for the git commands that fetch a pin. The token travels only in the environment of the
+// git process (GIT_CONFIG_* sets http.extraheader): it is not in argv, not in the URL and not written to
+// any git config file. GIT_TERMINAL_PROMPT=0 makes git fail at once instead of waiting for a username.
+// The entry is appended after any GIT_CONFIG_* entries already in the environment (the runner or a
+// wrapper may set some), so they keep their meaning.
+export function pinFetchEnv(token = process.env[PIN_TOKEN_ENV], baseEnv = process.env) {
+  const env = { ...baseEnv, GIT_TERMINAL_PROMPT: '0' };
+  if (token) {
+    const basic = Buffer.from(`x-access-token:${token}`).toString('base64');
+    const n = Number.parseInt(baseEnv.GIT_CONFIG_COUNT ?? '0', 10) || 0;
+    env.GIT_CONFIG_COUNT = String(n + 1);
+    env[`GIT_CONFIG_KEY_${n}`] = 'http.extraheader';
+    env[`GIT_CONFIG_VALUE_${n}`] = `AUTHORIZATION: Basic ${basic}`;
+  }
+  return env;
+}
+
+// Error for a failed pin fetch. The token value never reaches the message. Without a token the message
+// says how to provide one, because the repository may be private.
+export function pinFetchError(sha, err, token = process.env[PIN_TOKEN_ENV]) {
+  let detail = String(err.stderr || err.message || err).split('\n').find((l) => l.trim()) ?? '';
+  if (token) detail = detail.split(token).join('<redacted>');
+  const hint = token
+    ? `the token in ${PIN_TOKEN_ENV} was refused, or the commit is not reachable with it`
+    : `${PIN_TOKEN_ENV} is not set; the repository may be private, so set it to a token that can read it`;
+  return new Error(`cannot fetch pin ${sha} from origin (${hint}). git: ${detail.trim()}`);
+}
+
 // Shallow-fetches the pins (one fetch of depth 1 per SHA) into a throwaway repository and writes
 // `git archive` tarballs of gra/src and gra/data. Returns Map<sha, tarPath>.
 export async function fetchPins(shas, work, repoRoot = REPO_ROOT) {
@@ -344,8 +377,13 @@ export async function fetchPins(shas, work, repoRoot = REPO_ROOT) {
   await git(['init', '--quiet', pinRepo]);
   const { stdout: url } = await git(['-C', repoRoot, 'remote', 'get-url', 'origin']);
   const tars = new Map();
+  const env = pinFetchEnv();
   for (const sha of shas) {
-    await git(['-C', pinRepo, 'fetch', '--no-tags', '--depth=1', url.trim(), sha]);
+    try {
+      await git(['-C', pinRepo, 'fetch', '--no-tags', '--depth=1', url.trim(), sha], { env });
+    } catch (err) {
+      throw pinFetchError(sha, err);
+    }
     await git(['-C', pinRepo, 'cat-file', '-e', `${sha}^{commit}`]);
     const tar = join(work, `pin-${sha}.tar`);
     await execFileP('bash', ['-c', `git -C "$1" archive --format=tar "$2" gra/src gra/data > "$3"`, 'bash', pinRepo, sha, tar], { timeout: 600000 });
