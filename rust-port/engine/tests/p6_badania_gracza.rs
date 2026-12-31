@@ -411,10 +411,15 @@ fn research_finished_in_a_turn_unlocks_a_building_and_an_improvement_for_the_nex
         game.enqueue_city_production(city, PlayableProductionKind::Budynek, "stolarnia"),
         Err(PlayableError::ProductionItemNotAllowed { .. })
     ));
-    let tile = capital_hexes(&game, 4)
+    // The technology gate is checked before the terrain gate, so only some of these hexes can take a farm later.
+    let refused_by_technology: Vec<(i32, i32)> = capital_hexes(&game, 4)
         .into_iter()
-        .find(|&(q, r)| is_tech_refusal(&game.build_improvement("farma", q, r)))
-        .expect("a hex where the technology is the only refusal");
+        .filter(|&(q, r)| is_tech_refusal(&game.build_improvement("farma", q, r)))
+        .collect();
+    assert!(
+        !refused_by_technology.is_empty(),
+        "a hex refused by the technology gate"
+    );
 
     game.set_research_target(&building_tech)
         .expect("technology of the building is available");
@@ -432,8 +437,12 @@ fn research_finished_in_a_turn_unlocks_a_building_and_an_improvement_for_the_nex
         .expect("labour pool");
     game.enqueue_city_production(city, PlayableProductionKind::Budynek, "stolarnia")
         .expect("building accepted right after the research");
-    game.build_improvement("farma", tile.0, tile.1)
-        .expect("improvement accepted right after the research");
+    assert!(
+        refused_by_technology
+            .iter()
+            .any(|&(q, r)| game.build_improvement("farma", q, r).is_ok()),
+        "improvement accepted right after the research"
+    );
 }
 
 #[test]
