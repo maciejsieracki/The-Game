@@ -273,21 +273,50 @@ jobs:
   # Each test adds its own section to the Step Summary (row, measurements, no
   # thresholds) as soon as it ends, and a "running now" line before it starts.
   # The job does not run on push or pull_request, so it blocks no push.
-  ignorowane:
-    name: Ignored gpu3d and renderer tests, one by one (manual)
+  # Plan of the manual run: the build groups of the list (node tools/ignorowane-testy.mjs
+  # --grupy). The guard runs here once, so the matrix jobs below only build and run.
+  ignorowane-plan:
+    name: Plan of ignored gpu3d and renderer tests (manual)
     if: github.event_name == 'workflow_dispatch' && inputs.testy_ignorowane
     runs-on: ubuntu-latest
-    # 360 min is the hosted-runner maximum. The worst case, summed from the code,
-    # is larger: 17 tests x 900 s limit = 255 min (tools/ignorowane-testy-lista.json),
-    # plus 5 test-binary builds x 3600 s cap = 300 min (one build per group in
-    # tools/ignorowane-testy.mjs: src-tauri gpu3d lib dev; src-tauri gpu3d lib
-    # release (T04-T07 and T15, documented with --release); renderer pick_terrain_accel
-    # release; renderer view_frame_objects release; renderer view_frame_objects dev
-    # with feature gpu), plus the apt install, the Rust install and the checkout,
-    # which have no cap. That is 555 min or more, so 360 does not guarantee the
-    # worst case. The Step Summary gets each test's section
-    # when that test ends (tools/ignorowane-testy.mjs), so a run cut off by this
-    # limit keeps every finished test and names the one that was running.
+    timeout-minutes: 10
+    outputs:
+      grupy: ${{ steps.plan.outputs.grupy }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The guard also checks the time budget of job ignorowane: each build group
+      # must fit in its timeout-minutes with its build and the setup reserve.
+      - name: Guard list of #[ignore] tests and time budgets
+        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --straznik
+
+      - name: Build groups (one matrix job each)
+        id: plan
+        run: echo "grupy=$(node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --grupy)" >> "$GITHUB_OUTPUT"
+
+  # One matrix job per build group (cargo builds that group's test binary once). The
+  # groups run in parallel, so each job has its own 360 min limit and its own summary.
+  # The budget of each group is checked by the guard (tools/ignorowane-testy.mjs):
+  # the sum of its tests' limits (900 s each) plus one 3600 s build cap plus the setup
+  # reserve must fit in timeout-minutes. The largest group (src-tauri gpu3d lib dev,
+  # 9 tests) is 195 min of build and tests, so 360 min holds it with the setup.
+  # Every finished test writes its section to the Step Summary, so a run cut off by
+  # the limit keeps every finished test and names the one that was running.
+  ignorowane:
+    name: Ignored tests ${{ matrix.grupa }} (manual)
+    needs: ignorowane-plan
+    if: github.event_name == 'workflow_dispatch' && inputs.testy_ignorowane
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        grupa: ${{ fromJSON(needs.ignorowane-plan.outputs.grupy) }}
     timeout-minutes: 360
     env:
       CARGO_TERM_COLOR: always
@@ -305,9 +334,6 @@ jobs:
         with:
           node-version: 22
 
-      - name: Guard list of #[ignore] tests
-        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --straznik
-
       - name: Install Tauri system libraries and Mesa lavapipe
         run: |
           bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" build-essential file libssl-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libwebkit2gtk-4.1-0 libwebkit2gtk-4.1-dev mesa-vulkan-drivers libvulkan1
@@ -316,9 +342,11 @@ jobs:
         id: rust
         uses: dtolnay/rust-toolchain@1.100.1
 
-      # REQUIRE_GPU=1 is set by the runner for every test. Exit 1 when a test is
-      # red (it is named in the log and in the Step Summary); the summary is
-      # written even then.
-      - name: Run every listed #[ignore] test alone (Step Summary)
+      # REQUIRE_GPU=1 is set by the runner for every test. Exit 1 when a test of this
+      # group is red (it is named in the log and in the Step Summary); the summary is
+      # written even then. The group comes from the matrix (one build per group).
+      - name: Run the listed #[ignore] tests of this group alone (Step Summary)
         if: steps.rust.outcome == 'success'
-        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --uruchom
+        env:
+          GRUPA: ${{ matrix.grupa }}
+        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --uruchom --grupa "$GRUPA"

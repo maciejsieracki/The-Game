@@ -9,12 +9,18 @@ import { fileURLToPath } from 'node:url';
 import {
   argumentyBinarki,
   argumentyCargo,
+  budzetGrupy,
   czytajAtrybuty,
   czytajCzas,
+  czytajJob,
+  filtrujGrupe,
   formatujPodsumowanie,
   grupaBudowy,
+  JOB_IGNOROWANE,
+  LIMIT_BUDOWY_SEKUND,
   LIMIT_LINII_POMIARU,
   LISTA_PLIK,
+  planGrup,
   POLA_WPISU,
   liniePomiaru,
   liniePowodu,
@@ -23,11 +29,14 @@ import {
   ocenWynik,
   podsumowanieKoncowe,
   porownaj,
+  REZERWA_KONFIGURACJI_SEKUND,
   sekcjaTestu,
+  sprawdzBudzety,
   sprawdzListe,
   startTestu,
   straznik,
   uruchomWszystkie,
+  WORKFLOW_PLIK,
   wybierzBinarke,
   wybierzTesty,
   wynikBudowy,
@@ -454,4 +463,61 @@ test('uruchomWszystkie: the "W toku" hook runs after the build and only before a
     },
   });
   assert.deepEqual(zdarzenia, ['zbuduj T01', 'przed T01', 'uruchom T01', 'wynik T01 OK', 'zbuduj T02', 'wynik T02 FAIL']);
+});
+
+function realLista() {
+  return JSON.parse(readFileSync(path.join(REPO, LISTA_PLIK), 'utf8')).testy;
+}
+
+test('planGrup: every entry of the real list is in exactly one build group', () => {
+  const lista = realLista();
+  const grupy = planGrup(lista);
+  assert.equal(new Set(grupy).size, grupy.length, 'group keys are unique');
+  const rozmiary = grupy.map((k) => lista.filter((e) => grupaBudowy(e) === k).length);
+  assert.equal(rozmiary.reduce((a, b) => a + b, 0), lista.length);
+  assert.equal(grupy.length, 5);
+});
+
+test('budzetGrupy: the largest group is 9 tests x 900 s plus one 3600 s build', () => {
+  const lista = realLista();
+  assert.equal(budzetGrupy(lista, 'src-tauri|gpu3d|lib|dev'), 9 * 900 + LIMIT_BUDOWY_SEKUND);
+  assert.equal(budzetGrupy(lista, 'rust-port/renderer|-|test:pick_terrain_accel|release'), 900 + LIMIT_BUDOWY_SEKUND);
+});
+
+test('czytajJob: reads timeout-minutes of the manual job; a missing job or timeout is named', () => {
+  const yml = readFileSync(path.join(REPO, WORKFLOW_PLIK), 'utf8');
+  const job = czytajJob(yml, JOB_IGNOROWANE);
+  assert.equal(job.limitMinut, 360);
+  assert.ok(job.blok.includes('--uruchom --grupa'));
+  assert.ok(czytajJob('jobs:\n  inny:\n    timeout-minutes: 5\n', JOB_IGNOROWANE).blad);
+  assert.ok(czytajJob('jobs:\n  ignorowane:\n    runs-on: x\n', JOB_IGNOROWANE).blad);
+});
+
+test('sprawdzBudzety: the real workflow fits every group in its timeout', () => {
+  const yml = readFileSync(path.join(REPO, WORKFLOW_PLIK), 'utf8');
+  assert.deepEqual(sprawdzBudzety(realLista(), yml), []);
+});
+
+test('sprawdzBudzety: a timeout too short for the largest group is red and names it (mutation)', () => {
+  const yml = readFileSync(path.join(REPO, WORKFLOW_PLIK), 'utf8').replace('    timeout-minutes: 360\n', '    timeout-minutes: 200\n');
+  const problemy = sprawdzBudzety(realLista(), yml);
+  assert.equal(problemy.length, 1, problemy.join('\n'));
+  assert.match(problemy[0], /src-tauri\|gpu3d\|lib\|dev/);
+  assert.match(problemy[0], new RegExp(`${9 * 900 + LIMIT_BUDOWY_SEKUND + REZERWA_KONFIGURACJI_SEKUND}`));
+});
+
+test('sprawdzBudzety: a run step that does not select one group is red (mutation)', () => {
+  const yml = readFileSync(path.join(REPO, WORKFLOW_PLIK), 'utf8').replace('--uruchom --grupa "$GRUPA"', '--uruchom');
+  const problemy = sprawdzBudzety(realLista(), yml);
+  assert.ok(problemy.some((p) => p.includes('--uruchom --grupa')), problemy.join('\n'));
+});
+
+test('filtrujGrupe: a known key selects its entries; an unknown or missing key is an error', () => {
+  const lista = realLista();
+  const wybor = filtrujGrupe(lista, ['--uruchom', '--grupa', 'rust-port/renderer|gpu|test:view_frame_objects|dev']);
+  assert.deepEqual(wybor.wybrane.map((e) => e.id), ['T14']);
+  assert.ok(filtrujGrupe(lista, ['--uruchom', '--grupa', 'nie-ma']).blad);
+  assert.ok(filtrujGrupe(lista, ['--uruchom', '--grupa']).blad);
+  assert.ok(filtrujGrupe(lista, ['--uruchom', '--grupa', '--tylko']).blad);
+  assert.equal(filtrujGrupe(lista, ['--uruchom']).wybrane.length, lista.length);
 });
