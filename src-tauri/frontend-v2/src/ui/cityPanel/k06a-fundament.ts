@@ -23,6 +23,7 @@ import {
   type OkolicaTryb,
 } from './k05a-fundament';
 import { t as tx } from '../../i18n'; // i18n-overlay
+import { currentLocale } from '../../i18n'; // i18n-overlay
 
 // ─── K06A-Z5: lokalne typy (kopie pól pinu) ──────────────────────────────────────────────────────────────────────────
 
@@ -306,7 +307,7 @@ export function ownerCitiesForNav(city: CityK06): CityK06[] {
     const bw = axialToWorld(b.q, b.r, HEX_R);
     if (Math.abs(aw.x - bw.x) > 0.01) return aw.x - bw.x;
     if (Math.abs(aw.z - bw.z) > 0.01) return aw.z - bw.z;
-    return a.name.localeCompare(b.name, 'pl');
+    return a.name.localeCompare(b.name, currentLocale());
   });
 }
 

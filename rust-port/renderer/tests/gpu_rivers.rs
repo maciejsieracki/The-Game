@@ -255,7 +255,13 @@ fn offscreen_frame_draws_the_rivers() {
     assert_eq!(after.data, draw(&with).data, "deterministic");
     let mut changed = 0usize;
     let mut bluish = 0usize;
-    for (a, b) in before.data.chunks_exact(4).zip(after.data.chunks_exact(4)) {
+    for (a, b) in before
+        .data
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(after.data.as_chunks::<4>().0.iter())
+    {
         if a != b {
             changed += 1;
             // River water / delta: blue dominates red.

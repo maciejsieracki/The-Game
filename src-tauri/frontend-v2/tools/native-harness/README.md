@@ -24,6 +24,10 @@ npx vite build
 cd .. && CARGO_TARGET_DIR=/ścieżka/do/target cargo build --locked --features tauri/custom-protocol
 ```
 
+Od 2026-12-31 cecha `gpu3d` jest domyślna (`src-tauri/Cargo.toml`), więc ta binarka ma okno 3D `map3d`
+i pokazuje je po starcie (gdy jest adapter graficzny). Próba „Nowa gra” z oknem 3D: `NIE_ZMIERZONO`.
+Binarka bez okna 3D (jak przed tą zmianą): dodaj `--no-default-features` do `cargo build` z kroku 2.
+
 Alternatywa: `cargo tauri build` (tauri-cli 2.11.5; sam woła `npm run build` z `beforeBuildCommand`).
 Binarka: `$CARGO_TARGET_DIR/debug/civ-desktop` (domyślnie `src-tauri/target/debug/civ-desktop`;
 po `cargo build --release`/`cargo tauri build` — `release/civ-desktop`). Tę ścieżkę podaj jako `NATIVE_APP`.

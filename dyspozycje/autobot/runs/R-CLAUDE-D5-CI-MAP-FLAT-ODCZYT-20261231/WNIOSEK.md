@@ -1,0 +1,12 @@
+# WNIOSEK — map_flat w CI „Web vs Rust screenshot comparison”
+
+Szczegóły, tabela przebiegów i zakresy: `10-operator-r1.md` w tym katalogu (wersja po obronie R1).
+
+- Pierwszy czerwony przebieg z tą sceną: 52797676411 (2026-12-30 17:01:06 UTC, commit 76a9f610dd). Krok medium, ROI zloze_sol@16,7#1, SSIM 0.8906 (próg 0.9).
+- Commit wprowadzający scenę: 2fd3147c23 (D1, sceny złóż i ulepszeń, 2026-12-25). Migawka z 2026-12-31 ok. 02:25 UTC (liczba zmienna w czasie): 23 przebiegi `failure` będące potomkami 2fd3147c23 (sprawdzone `git merge-base --is-ancestor`), każdy z logiem `zloze_sol@16,7#1 SSIM=0.8906 → FAIL`; 2 w toku (queued). Wcześniejsza migawka z R1 dawała 21 czerwonych i 4 w toku. Żaden zielony z 200 ostatnich go nie ma. To jest fakt o wprowadzeniu sceny, NIE dowód, że ten commit przekracza próg.
+- Pierwszy czerwony przebieg CI na commicie 76a9f610dd (scalenie wip do D1); jego drzewo renderera jest identyczne z rodzicem D1 cbc194b783.
+- Zakres czysty e1ca975238..76a9f610dd (ostatni zielony ze sceną nieobecną → pierwszy czerwony): 11 commitów, 1 przebieg CI (na 76a9), 7 plików związanych ze sceną (6 plików renderera +765/−35 oraz workflow `rust-renderer.yml` +7/−3; razem +772/−38). Winny commit w tym zakresie jest NIEUSTALONY: 10 z 11 commitów nie miało przebiegu CI i nie odtworzono lokalnie.
+- Wip civ3: e1ca975238..fa4c965b59 zawiera integrację 92b272394a bez przebiegu CI.
+- Stan wip civ3 (K3, migawka 2026-12-31 ok. 02:30 UTC; wip przesuwa się w czasie): `origin/rust-port-wip/civ3-claude-20261220` = c6cee003da (`git ls-remote`, ta sama wartość po `git fetch`). Wcześniej w tym temacie: 6910d8b446 (R1), 7305ff1d43 (pomiar Evaluatora r2). `fa4c965b59` jest przodkiem c6cee003da (246 commitów później); `2fd3147c23` też jest przodkiem c6cee003da. Ostatni przebieg wip: 62a2ddbdfd (52863553585, failure, 2026-12-30 23:38 UTC). Ostatni zielony wip: e1ca975238 (52791791103, success, 2026-12-30 16:28 UTC). Commity 6910d8b446, 7305ff1d43 i c6cee003da nie mają przebiegu w 200 ostatnich przebiegach `rust-renderer.yml`.
+- Przyczyna (mechanizm) NIEPOTWIERDZONA. Hipoteza: zmiana web-side w entry.ts (syncImprovementDecorForHex) i scena dają inną referencję w medium (SwiftShader) niż w high (llvmpipe); w high ten sam ROI ma SSIM 0.9508 (PASS).
+- Decyzja dla D1: czy poprawić próg/ROI dla medium, czy przenieść scenę do high-only. Wymaga właściciela; lokalne odtworzenie (runda 2) da dowód przyczyny.

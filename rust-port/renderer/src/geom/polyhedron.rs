@@ -23,7 +23,7 @@ pub fn polyhedron_geometry(vertices: &[f64], indices: &[u32], radius: f64, detai
     };
 
     // subdivide
-    for tri in indices.chunks_exact(3) {
+    for tri in indices.as_chunks::<3>().0 {
         let a = get(tri[0]);
         let b = get(tri[1]);
         let c = get(tri[2]);
@@ -31,7 +31,7 @@ pub fn polyhedron_geometry(vertices: &[f64], indices: &[u32], radius: f64, detai
     }
 
     // applyRadius
-    for p in vb.chunks_exact_mut(3) {
+    for p in vb.as_chunks_mut::<3>().0 {
         let v = Vec3::new(p[0], p[1], p[2]).normalize().scale(radius);
         p[0] = v.x;
         p[1] = v.y;
@@ -39,7 +39,7 @@ pub fn polyhedron_geometry(vertices: &[f64], indices: &[u32], radius: f64, detai
     }
 
     // generateUVs
-    for p in vb.chunks_exact(3) {
+    for p in vb.as_chunks::<3>().0 {
         let v = Vec3::new(p[0], p[1], p[2]);
         let u = azimuth(v) / 2.0 / PI + 0.5;
         let w = inclination(v) / PI + 0.5;
@@ -50,7 +50,7 @@ pub fn polyhedron_geometry(vertices: &[f64], indices: &[u32], radius: f64, detai
     // correctUVs
     {
         let mut j = 0;
-        for p in vb.chunks_exact(9) {
+        for p in vb.as_chunks::<9>().0 {
             let a = Vec3::new(p[0], p[1], p[2]);
             let b = Vec3::new(p[3], p[4], p[5]);
             let c = Vec3::new(p[6], p[7], p[8]);
@@ -67,7 +67,7 @@ pub fn polyhedron_geometry(vertices: &[f64], indices: &[u32], radius: f64, detai
     }
 
     // correctSeam
-    for f in uvb.chunks_exact_mut(6) {
+    for f in uvb.as_chunks_mut::<6>().0 {
         let (x0, x1, x2) = (f[0], f[2], f[4]);
         let max = js_max3(x0, x1, x2);
         let min = js_min3(x0, x1, x2);

@@ -53,6 +53,7 @@ import { bundle } from './build.mjs';
 import { pluralPortExpander } from './plural-variants.mjs';
 import { k4DomText } from './k4-dom-expand.mjs';
 import { pixGate } from './pix-gate.mjs';
+import { writePngEvidence } from './png-evidence.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -806,11 +807,11 @@ try {
       else pixReported++;
     }
     pixRows.push({ k, eq, odm, bytes: res.web.png[k].length, sha: createHash('sha256').update(res.web.png[k]).digest('hex') });
-    if (PNG_DIR) {
-      mkdirSync(PNG_DIR, { recursive: true });
-      writeFileSync(join(PNG_DIR, `web-${k}.png`), res.web.png[k]);
-      if (!eq) writeFileSync(join(PNG_DIR, `port-${k}.png`), res.port.png[k]);
-    }
+  }
+  // PNG evidence: differing pairs only (png-evidence.mjs); a run without differences writes no directory.
+  if (PNG_DIR) {
+    const ev = writePngEvidence(PNG_DIR, Object.keys(res.web.png).map((k) => ({ name: k, web: res.web.png[k], port: res.port.png[k] })));
+    console.log(`PNG-EVIDENCE written=${ev.written.length} skipped_over_bound=${ev.skipped} bytes=${ev.bytes}`);
   }
   if (PIX_GATE.reportOnly) console.log(`PIX-REPORTED (not gated, --pix-report-only): differing=${pixReported} reason: ${PIX_GATE.reason}`);
   if (consoleErrors.length) diffs++;

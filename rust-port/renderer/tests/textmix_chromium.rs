@@ -237,7 +237,7 @@ fn textmix_baselines_match_chromium() {
 /// Sums of straight RGBA over the probe canvas (as `gen.mjs`).
 fn probe_sums(c: &Canvas2dLite) -> [u64; 4] {
     let mut s = [0u64; 4];
-    for px in c.to_rgba8_straight().chunks_exact(4) {
+    for px in c.to_rgba8_straight().as_chunks::<4>().0 {
         for k in 0..4 {
             s[k] += u64::from(px[k]);
         }
@@ -347,7 +347,8 @@ fn textmix_stroke_probe_matches_chromium() {
 /// transparent canvas, with or without colour glyphs.
 #[test]
 fn textmix_aa_controls_localise_the_m01_m15_exception() {
-    let alpha_mass = |px: &[u8]| -> u64 { px.chunks_exact(4).map(|p| u64::from(p[3])).sum() };
+    let alpha_mass =
+        |px: &[u8]| -> u64 { px.as_chunks::<4>().0.iter().map(|p| u64::from(p[3])).sum() };
     println!("control | mean_abs | px>16 % | ssim | alpha mass chromium/rust");
     let mut bad = Vec::new();
     for (key, text, w) in [
