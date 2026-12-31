@@ -1,0 +1,501 @@
+{
+  "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+  "generator": "tests/village_rewards_web_vectors/gen.mjs",
+  "sources": {
+    "villageRewards": "gra/src/game/villageRewards.ts",
+    "isVillageRewardUnitMilitary": "gra/src/main.ts:31764-31770",
+    "lookupUnitDef": "gra/src/main.ts:33003",
+    "checkVillageRewardAt": "gra/src/main.ts:31794-31993"
+  },
+  "constants": {
+    "weightGold": 0.5,
+    "weightTech": 0.3,
+    "weightUnit": 0.2,
+    "goldBaseMin": 20,
+    "goldBaseMax": 50,
+    "goldEraMult": 1,
+    "techScienceBase": 25,
+    "techEraMult": 1,
+    "spawnMaxRadius": 2,
+    "unitByEra": {
+      "1": "Zwiadowca",
+      "2": "Włócznik"
+    }
+  },
+  "pick": [
+    {
+      "roll": -0.5,
+      "excludeUnit": false,
+      "kind": "zloto"
+    },
+    {
+      "roll": -0.5,
+      "excludeUnit": true,
+      "kind": "zloto"
+    },
+    {
+      "roll": 0,
+      "excludeUnit": false,
+      "kind": "zloto"
+    },
+    {
+      "roll": 0,
+      "excludeUnit": true,
+      "kind": "zloto"
+    },
+    {
+      "roll": 0.1,
+      "excludeUnit": false,
+      "kind": "zloto"
+    },
+    {
+      "roll": 0.1,
+      "excludeUnit": true,
+      "kind": "zloto"
+    },
+    {
+      "roll": 0.4999999,
+      "excludeUnit": false,
+      "kind": "zloto"
+    },
+    {
+      "roll": 0.4999999,
+      "excludeUnit": true,
+      "kind": "zloto"
+    },
+    {
+      "roll": 0.5,
+      "excludeUnit": false,
+      "kind": "tech"
+    },
+    {
+      "roll": 0.5,
+      "excludeUnit": true,
+      "kind": "zloto"
+    },
+    {
+      "roll": 0.55,
+      "excludeUnit": false,
+      "kind": "tech"
+    },
+    {
+      "roll": 0.55,
+      "excludeUnit": true,
+      "kind": "zloto"
+    },
+    {
+      "roll": 0.79999,
+      "excludeUnit": false,
+      "kind": "tech"
+    },
+    {
+      "roll": 0.79999,
+      "excludeUnit": true,
+      "kind": "tech"
+    },
+    {
+      "roll": 0.8,
+      "excludeUnit": false,
+      "kind": "jednostka"
+    },
+    {
+      "roll": 0.8,
+      "excludeUnit": true,
+      "kind": "tech"
+    },
+    {
+      "roll": 0.9,
+      "excludeUnit": false,
+      "kind": "jednostka"
+    },
+    {
+      "roll": 0.9,
+      "excludeUnit": true,
+      "kind": "tech"
+    },
+    {
+      "roll": 0.999999999,
+      "excludeUnit": false,
+      "kind": "jednostka"
+    },
+    {
+      "roll": 0.999999999,
+      "excludeUnit": true,
+      "kind": "tech"
+    },
+    {
+      "roll": 1,
+      "excludeUnit": false,
+      "kind": "jednostka"
+    },
+    {
+      "roll": 1,
+      "excludeUnit": true,
+      "kind": "tech"
+    },
+    {
+      "roll": 2,
+      "excludeUnit": false,
+      "kind": "jednostka"
+    },
+    {
+      "roll": 2,
+      "excludeUnit": true,
+      "kind": "tech"
+    }
+  ],
+  "gold": [
+    {
+      "era": 0,
+      "rand": 0,
+      "amount": 20
+    },
+    {
+      "era": 0,
+      "rand": 0.5,
+      "amount": 35
+    },
+    {
+      "era": 0,
+      "rand": 0.999999,
+      "amount": 50
+    },
+    {
+      "era": 1,
+      "rand": 0,
+      "amount": 20
+    },
+    {
+      "era": 1,
+      "rand": 0.5,
+      "amount": 35
+    },
+    {
+      "era": 1,
+      "rand": 0.999999,
+      "amount": 50
+    },
+    {
+      "era": 2,
+      "rand": 0,
+      "amount": 40
+    },
+    {
+      "era": 2,
+      "rand": 0.5,
+      "amount": 70
+    },
+    {
+      "era": 2,
+      "rand": 0.999999,
+      "amount": 100
+    },
+    {
+      "era": 3,
+      "rand": 0,
+      "amount": 60
+    },
+    {
+      "era": 3,
+      "rand": 0.5,
+      "amount": 105
+    },
+    {
+      "era": 3,
+      "rand": 0.999999,
+      "amount": 150
+    },
+    {
+      "era": 4,
+      "rand": 0,
+      "amount": 80
+    },
+    {
+      "era": 4,
+      "rand": 0.5,
+      "amount": 140
+    },
+    {
+      "era": 4,
+      "rand": 0.999999,
+      "amount": 200
+    }
+  ],
+  "tech": [
+    {
+      "era": 0,
+      "progress": 25
+    },
+    {
+      "era": 1,
+      "progress": 25
+    },
+    {
+      "era": 2,
+      "progress": 50
+    },
+    {
+      "era": 3,
+      "progress": 75
+    },
+    {
+      "era": 4,
+      "progress": 100
+    }
+  ],
+  "unitForEra": [
+    {
+      "era": 0,
+      "typeId": "Zwiadowca"
+    },
+    {
+      "era": 1,
+      "typeId": "Zwiadowca"
+    },
+    {
+      "era": 2,
+      "typeId": "Włócznik"
+    },
+    {
+      "era": 3,
+      "typeId": null
+    },
+    {
+      "era": 4,
+      "typeId": null
+    },
+    {
+      "era": 2.7,
+      "typeId": "Włócznik"
+    }
+  ],
+  "military": [
+    {
+      "era": 1,
+      "typeId": "Zwiadowca",
+      "unitEpoka": "Kamień",
+      "unitKultura": null,
+      "unitTyp": "Civilian",
+      "militaryFlag": false
+    },
+    {
+      "era": 2,
+      "typeId": "Włócznik",
+      "unitEpoka": "Brąz",
+      "unitKultura": null,
+      "unitTyp": "Spearman",
+      "militaryFlag": true
+    }
+  ],
+  "excludeTable": [
+    {
+      "hasSpawnHex": false,
+      "spawnHexOwnerId": null,
+      "playerOwnerId": 0,
+      "rewardUnitIsMilitary": false,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": false,
+      "spawnHexOwnerId": null,
+      "playerOwnerId": 0,
+      "rewardUnitIsMilitary": true,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": false,
+      "spawnHexOwnerId": null,
+      "playerOwnerId": 1,
+      "rewardUnitIsMilitary": false,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": false,
+      "spawnHexOwnerId": null,
+      "playerOwnerId": 1,
+      "rewardUnitIsMilitary": true,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": false,
+      "spawnHexOwnerId": 0,
+      "playerOwnerId": 0,
+      "rewardUnitIsMilitary": false,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": false,
+      "spawnHexOwnerId": 0,
+      "playerOwnerId": 0,
+      "rewardUnitIsMilitary": true,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": false,
+      "spawnHexOwnerId": 0,
+      "playerOwnerId": 1,
+      "rewardUnitIsMilitary": false,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": false,
+      "spawnHexOwnerId": 0,
+      "playerOwnerId": 1,
+      "rewardUnitIsMilitary": true,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": false,
+      "spawnHexOwnerId": 1,
+      "playerOwnerId": 0,
+      "rewardUnitIsMilitary": false,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": false,
+      "spawnHexOwnerId": 1,
+      "playerOwnerId": 0,
+      "rewardUnitIsMilitary": true,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": false,
+      "spawnHexOwnerId": 1,
+      "playerOwnerId": 1,
+      "rewardUnitIsMilitary": false,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": false,
+      "spawnHexOwnerId": 1,
+      "playerOwnerId": 1,
+      "rewardUnitIsMilitary": true,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": true,
+      "spawnHexOwnerId": null,
+      "playerOwnerId": 0,
+      "rewardUnitIsMilitary": false,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": true,
+      "spawnHexOwnerId": null,
+      "playerOwnerId": 0,
+      "rewardUnitIsMilitary": true,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": true,
+      "spawnHexOwnerId": null,
+      "playerOwnerId": 1,
+      "rewardUnitIsMilitary": false,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": true,
+      "spawnHexOwnerId": null,
+      "playerOwnerId": 1,
+      "rewardUnitIsMilitary": true,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": true,
+      "spawnHexOwnerId": 0,
+      "playerOwnerId": 0,
+      "rewardUnitIsMilitary": false,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": true,
+      "spawnHexOwnerId": 0,
+      "playerOwnerId": 0,
+      "rewardUnitIsMilitary": true,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": true,
+      "spawnHexOwnerId": 0,
+      "playerOwnerId": 1,
+      "rewardUnitIsMilitary": false,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": true,
+      "spawnHexOwnerId": 0,
+      "playerOwnerId": 1,
+      "rewardUnitIsMilitary": true,
+      "exclude": true
+    },
+    {
+      "hasSpawnHex": true,
+      "spawnHexOwnerId": 1,
+      "playerOwnerId": 0,
+      "rewardUnitIsMilitary": false,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": true,
+      "spawnHexOwnerId": 1,
+      "playerOwnerId": 0,
+      "rewardUnitIsMilitary": true,
+      "exclude": true
+    },
+    {
+      "hasSpawnHex": true,
+      "spawnHexOwnerId": 1,
+      "playerOwnerId": 1,
+      "rewardUnitIsMilitary": false,
+      "exclude": false
+    },
+    {
+      "hasSpawnHex": true,
+      "spawnHexOwnerId": 1,
+      "playerOwnerId": 1,
+      "rewardUnitIsMilitary": true,
+      "exclude": false
+    }
+  ],
+  "spawn": [
+    {
+      "name": "ring1-tie-break-q-r",
+      "result": {
+        "q": 2,
+        "r": 3
+      }
+    },
+    {
+      "name": "explored-preferred-in-ring",
+      "result": {
+        "q": 2,
+        "r": 4
+      }
+    },
+    {
+      "name": "ring1-impassable-goes-to-ring2",
+      "result": {
+        "q": 1,
+        "r": 3
+      }
+    },
+    {
+      "name": "occupied-skipped-garnizon-ignored",
+      "result": {
+        "q": 2,
+        "r": 4
+      }
+    },
+    {
+      "name": "stack-limit-own-units-block-hex",
+      "result": {
+        "q": 2,
+        "r": 4
+      }
+    },
+    {
+      "name": "nothing-free-within-radius",
+      "result": null
+    }
+  ]
+}
