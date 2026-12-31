@@ -56,3 +56,9 @@ Zarzut 2 nie wymaga decyzji właściciela: web po zdobyciu bez bitwy pokazuje ko
 2. Allowlista locales: pliki locales/{pl,en}/city-attack.ftl w korzeniu repo są potwierdzone.
 3. Luki UI (przycisk "Wejdź do miasta", bilans, "ELIMINACJA!", odświeżenie mapy) są przyjęte jako jawne luki D2-53; nie implementuj ich.
 4. Luka K1 inGarnizon: web kasuje inGarnizon jednostkom zdobywcy (gra/src/game/post-battle-map.ts:535 @07d2fbd72). Sprawdź w webie i odwzoruj w city_capture_apply.rs z testem, jeśli port ma to pole; jeśli nie ma, zapisz lukę.
+
+## DOPISEK, RUNDA 4 (to samo ID; decyzje działu D6)
+1. clearCityStateFlagOnCapture: web czyści flagę miasta-państwa przy zdobyciu (przez onOwnerChanged, pin 07d2fbd72). Odwzoruj w ścieżce zdobycia bez bitwy (city_capture_apply.rs) istniejącą funkcją, z testem; sprawdź też, czy ścieżka po bitwie ją woła.
+2. seedCityOwnerDefaults, applyLiveSafeRationForCity, inGarnizon: jawne luki, pozycja rejestru D6-106 (dział wpisuje). D2-53 (UI) i D6-30 (bunt): przyjęte luki.
+3. Ostrzeżenia i18n (cityAttack.test.mjs:338, :437) są nieblokujące; nic nie zmieniaj.
+4. Dokończ i zapisz w raporcie: npm run harness (z --pin-dir, wg bramki-przed-push), node tools/bramki-przed-push.mjs --base 3b5257c767, cargo test engine i client, clippy. Długie komendy uruchamiaj w tle z limitem czasu i czekaj na wynik przed oddaniem raportu.
