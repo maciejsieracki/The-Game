@@ -1,0 +1,34 @@
+START 02:54:10 load=7.70
+
+running 1 test
+test p6_d4_golden_large::p6_d4_large_full_maps_match_web has been running for over 60 seconds
+p6_d4 240x168 kontynenty/17: 89005 ms
+p6_d4_golden_large: checked 240x168-kontynenty
+p6_d4 240x168 pangea/4711: 21522 ms
+p6_d4_golden_large: checked 240x168-pangea
+p6_d4 240x168 wyspy/86420: 125714 ms
+p6_d4_golden_large: checked 240x168-wyspy
+p6_d4 240x168 ziemia/314159: 69871 ms
+p6_d4_golden_large: checked 240x168-ziemia
+p6_d4 336x238 kontynenty/17: 720612 ms
+p6_d4_golden_large: checked 336x238-kontynenty
+p6_d4 336x238 pangea/4711: 84619 ms
+p6_d4_golden_large: checked 336x238-pangea
+p6_d4 336x238 wyspy/86420: 729134 ms
+p6_d4_golden_large: checked 336x238-wyspy
+p6_d4 336x238 ziemia/314159: 743231 ms
+p6_d4_golden_large: checked 336x238-ziemia
+p6_d4 672x476 kontynenty/17: 277730 ms
+p6_d4_golden_large: checked 672x476-kontynenty
+p6_d4 672x476 pangea/4711: 778986 ms
+p6_d4_golden_large: checked 672x476-pangea
+p6_d4 672x476 wyspy/86420: 936942 ms
+p6_d4_golden_large: checked 672x476-wyspy
+p6_d4 672x476 ziemia/314159: 238535 ms
+p6_d4_golden_large: checked 672x476-ziemia
+test p6_d4_golden_large::p6_d4_large_full_maps_match_web ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 384 filtered out; finished in 4817.67s
+
+cpu=4590.718s wall=4817.678s
+rc=0 END 04:14:27

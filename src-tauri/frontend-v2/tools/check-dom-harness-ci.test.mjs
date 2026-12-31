@@ -169,3 +169,70 @@ test('an imported helper is followed; a runner that only the helper mentions in 
   }));
   assert.deepEqual(result.uncovered, ['run-doc.mjs']);
 });
+
+const LOOP_WORKFLOW = [
+  'run: |',
+  '  for h in run-a run-b; do',
+  '    node "tools/dom-harness/$h.mjs" --flag || { echo "::error::$h"; rc=1; }',
+  '  done',
+].join('\n');
+
+test('a workflow loop that runs the harness by its loop variable is CI coverage', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: { 'run-a.mjs': '', 'run-b.mjs': '' },
+    workflows: [LOOP_WORKFLOW],
+  }));
+  assert.deepEqual(result.uncovered, []);
+  assert.deepEqual(result.errors, []);
+});
+
+test('a workflow loop whose body does not run the harness by the loop variable is not coverage', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: { 'run-a.mjs': '', 'run-b.mjs': '' },
+    workflows: ['run: |\n  for h in run-a run-b; do echo "$h"; done'],
+  }));
+  assert.deepEqual(result.uncovered, ['run-a.mjs', 'run-b.mjs']);
+});
+
+test('a loop quoted in a YAML comment line is not coverage', () => {
+  const commented = LOOP_WORKFLOW.split('\n').map((line) => `# ${line}`).join('\n');
+  const result = checkDomHarnessCi(fixture({
+    files: { 'run-a.mjs': '', 'run-b.mjs': '' },
+    workflows: [commented],
+  }));
+  assert.deepEqual(result.uncovered, ['run-a.mjs', 'run-b.mjs']);
+});
+
+test('real repo: the repin harnesses of the four-harness CI loop are run by CI and have no exception', () => {
+  const inputs = loadRepoInputs();
+  const result = checkDomHarnessCi(inputs);
+  for (const f of ['run-repin-ui2c.mjs', 'run-repin-ui3b.mjs', 'run-repin-ui3c.mjs', 'run-repin-ui3d.mjs']) {
+    assert.ok(result.covered.includes(f), `${f} must be covered by CI`);
+    assert.ok(!Object.prototype.hasOwnProperty.call(inputs.exceptions, f), `${f} must not keep an exception`);
+  }
+});
+
+test('a loop that only echoes the harness path through the loop variable is not coverage', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: { 'run-a.mjs': '', 'run-b.mjs': '' },
+    workflows: ['run: |\n  for h in run-a run-b; do echo "tools/dom-harness/$h.mjs"; done'],
+  }));
+  assert.deepEqual(result.uncovered, ['run-a.mjs', 'run-b.mjs']);
+});
+
+test('a loop-variable path after a trailing YAML comment on the node line is still coverage', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: { 'run-a.mjs': '' },
+    workflows: ['run: |\n  for h in run-a; do\n    node "tools/dom-harness/$h.mjs" --x # runs the harness\n  done'],
+  }));
+  assert.deepEqual(result.uncovered, []);
+});
+
+test('a file name only in a trailing YAML comment is not coverage', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: { 'run-a.mjs': '' },
+    workflows: ['run: npm run other # tools/dom-harness/run-a.mjs'],
+    scripts: { other: 'echo nothing' },
+  }));
+  assert.deepEqual(result.uncovered, ['run-a.mjs']);
+});

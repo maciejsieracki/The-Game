@@ -274,6 +274,9 @@ export function mountBattleLayer(overlay: HTMLElement): BattleLayer {
     reset(): void {
       for (const { el } of labels.values()) el.remove();
       labels.clear();
+      // A battle can end while paused; the next state may not draw the signs (a message of the map).
+      pauseHud.style.display = 'none';
+      pauseBadge.style.display = 'none';
     },
     drawPause(paused, turn, speedMul): void {
       pauseHud.textContent = t('bpan-paused-key');

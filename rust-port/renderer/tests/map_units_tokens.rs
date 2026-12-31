@@ -684,3 +684,87 @@ fn pick_models_come_from_visible_tokens() {
     };
     assert_eq!(ray_to_unit(&miss, &models), None);
 }
+
+/// Deferred dim (`_applyDeferredDim`, `units.ts:6060-6086`) never accumulates
+/// over repeated dim / restore cycles and never leaks into another token of
+/// the same type and owner: the other token stays bit-identical, a restored
+/// token is bit-identical to the one before dimming.
+#[test]
+fn deferred_dim_does_not_accumulate_or_leak_to_other_tokens() {
+    let mut r = renderer();
+    let mut units = vec![unit(1, player(0), 0, 0), unit(2, player(0), -1, 0)];
+    r.sync(&units, None).unwrap();
+    let full = |r: &MapUnitRenderer, id: &str| r.token(id).unwrap().model.clone();
+    let (one, two) = (full(&r, "1"), full(&r, "2"));
+    let mut dimmed_one = None;
+    for cycle in 0..3 {
+        for (on, other) in [(0, 1), (1, 0)] {
+            units[on].dimmed = true;
+            units[other].dimmed = false;
+            for _ in 0..3 {
+                r.sync(&units, None).unwrap();
+            }
+            let id = (on + 1).to_string();
+            let t = r.token(&id).unwrap();
+            assert!(t.deferred_dim(), "cycle {cycle}");
+            for &m in &t.token_materials() {
+                assert!(t.model.materials[m].opacity <= DEFERRED_TOKEN_OPACITY);
+            }
+            if on == 0 {
+                let first = dimmed_one.get_or_insert_with(|| t.model.clone());
+                assert_eq!(*first, t.model, "same dimmed state in cycle {cycle}");
+                assert_ne!(*first, one);
+            }
+            let (other_id, before) = [("1", &one), ("2", &two)][other];
+            assert!(!r.token(other_id).unwrap().deferred_dim());
+            assert_eq!(full(&r, other_id), *before, "cycle {cycle}");
+        }
+    }
+    units[0].dimmed = false;
+    units[1].dimmed = false;
+    r.sync(&units, None).unwrap();
+    assert_eq!(full(&r, "1"), one);
+    assert_eq!(full(&r, "2"), two);
+    assert_eq!(r.token_builds(), 2, "dimming never rebuilds a token");
+}
+
+/// A token rebuilt inside the dim window (here: embarked) is dimmed from its
+/// fresh materials, boat included, and restores to a fresh embarked token;
+/// the war ring of a hostile owner stays under the ceiling.
+#[test]
+fn deferred_dim_survives_a_rebuild_without_a_stale_base() {
+    let mut r = renderer();
+    r.set_ring_stance_resolver(|_| RingStance::Hostile);
+    let mut u = unit(1, player(1), 0, 0);
+    u.dimmed = true;
+    r.sync(std::slice::from_ref(&u), None).unwrap();
+    u.embarked = true;
+    r.sync(std::slice::from_ref(&u), None).unwrap();
+    assert_eq!(r.token_builds(), 2);
+
+    let mut fresh = renderer();
+    fresh.set_ring_stance_resolver(|_| RingStance::Hostile);
+    let undimmed = vm::UnitViewDto {
+        dimmed: false,
+        ..u.clone()
+    };
+    fresh.sync(std::slice::from_ref(&undimmed), None).unwrap();
+    let base = &fresh.token("1").unwrap().model;
+
+    let t = r.token("1").unwrap();
+    assert!(t.deferred_dim());
+    assert_eq!(t.token_materials().len(), base.tracked().len());
+    for &m in &t.token_materials() {
+        let (dim, full) = (&t.model.materials[m], &base.materials[m]);
+        assert!(dim.transparent);
+        assert_eq!(dim.opacity, full.opacity.min(DEFERRED_TOKEN_OPACITY));
+    }
+    let ring = |k: usize| {
+        let mat = t.model.nodes[t.owner_rings[k]].mesh().unwrap().material();
+        t.model.materials[mat].opacity
+    };
+    assert_eq!((ring(0), ring(1)), (OWNER_RING_OPACITY, WAR_RING_OPACITY));
+
+    r.sync(std::slice::from_ref(&undimmed), None).unwrap();
+    assert_eq!(r.token("1").unwrap().model, *base);
+}

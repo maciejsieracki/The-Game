@@ -22,9 +22,10 @@ name: Rust engine (Linux + Windows parity)
 permissions:
   contents: read
 
+# Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
   group: rust-engine-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 # Windows parity is intentionally a separate, owner-authorized job.  The Linux
 # job keeps its bounded contract; the Windows job is the native parity gate.
@@ -56,7 +57,7 @@ jobs:
           df -h /
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       # The web pin commit is not an ancestor of the checked-out ref and the
       # checkout is shallow, so tests that read pinned web sources via
@@ -68,8 +69,9 @@ jobs:
 
       - name: Install Rust 1.100.1 with quality tools
         id: rust
-        uses: dtolnay/rust-toolchain@1.100.1
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
         with:
+          toolchain: 1.100.1
           components: rustfmt, clippy
 
       - name: Format check
@@ -100,9 +102,22 @@ jobs:
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo test --locked --all-targets --no-fail-fast
 
+      # Slow targets (test = false: suite_slow and p6_d4_relief_seeds, which needs its own
+      # crate root; SLOW_TESTS in tests/suites/generate.py) are not built or run by the step
+      # above. This step runs them on every run, also when the step above failed; only a
+      # cancelled job or a failed Rust install skips it (tools/rust-testy-po-lint.mjs).
+      - name: Slow engine targets
+        if: (success() || failure()) && steps.rust.outcome == 'success'
+        run: cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast
+
       - name: Clippy
         if: success() || failure()
         run: cargo clippy --locked --all-targets -- -D warnings
+
+      # Clippy --all-targets skips test = false targets, so the slow targets are linted here.
+      - name: Clippy (slow targets)
+        if: success() || failure()
+        run: cargo clippy --locked --test suite_slow --test p6_d4_relief_seeds -- -D warnings
 
       - name: Benchmark profile compile
         if: success() || failure()
@@ -130,12 +145,15 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
 
       - name: Install Rust 1.100.1 with quality tools
         id: rust
-        uses: dtolnay/rust-toolchain@1.100.1
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
         with:
+          toolchain: 1.100.1
           components: rustfmt, clippy
 
       - name: Format check (i18n)
@@ -153,6 +171,8 @@ jobs:
   windows:
     name: Native Windows parity, tests, clippy and benchmarks
     runs-on: windows-latest
+    # 90 min is unchanged. The job time after the suite_slow split is not measured yet: it needs a CI
+    # run after the push (D5 GRUPY-STABILNE, criterion G8). Change the limit only on that measurement.
     timeout-minutes: 90
     defaults:
       run:
@@ -172,7 +192,7 @@ jobs:
         run: git config --global core.autocrlf false
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       # The web pin commit is not an ancestor of the checked-out ref and the
       # checkout is shallow, so tests that read pinned web sources via
@@ -184,8 +204,9 @@ jobs:
 
       - name: Install Rust 1.100.1 with quality tools
         id: rust
-        uses: dtolnay/rust-toolchain@1.100.1
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
         with:
+          toolchain: 1.100.1
           components: rustfmt, clippy
 
       - name: Windows runner and toolchain readback
@@ -216,9 +237,22 @@ jobs:
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo test --locked --all-targets --no-fail-fast
 
+      # Slow targets (test = false: suite_slow and p6_d4_relief_seeds, which needs its own
+      # crate root; SLOW_TESTS in tests/suites/generate.py) are not built or run by the step
+      # above. This step runs them on every run, also when the step above failed; only a
+      # cancelled job or a failed Rust install skips it (tools/rust-testy-po-lint.mjs).
+      - name: Slow engine targets
+        if: (success() || failure()) && steps.rust.outcome == 'success'
+        run: cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast
+
       - name: Clippy
         if: success() || failure()
         run: cargo clippy --locked --all-targets -- -D warnings
+
+      # Clippy --all-targets skips test = false targets, so the slow targets are linted here.
+      - name: Clippy (slow targets)
+        if: success() || failure()
+        run: cargo clippy --locked --test suite_slow --test p6_d4_relief_seeds -- -D warnings
 
       - name: Benchmark profile compile
         if: success() || failure()
@@ -236,10 +270,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
 

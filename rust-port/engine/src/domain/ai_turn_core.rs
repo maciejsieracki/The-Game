@@ -1063,11 +1063,17 @@ impl<'a> Ctx<'a> {
         my.iter().any(|c| c.pop >= min_pop)
     }
 
-    /// Web `hexCityScore` (bez rzek, zloz i polarnych).
+    /// Web `hexCityScore` (bez rzek, zloz i premii lasu przy niedoborze drewna).
     fn hex_city_score(&self, terrain: PlayableTerrain, q: i32, r: i32, enemy: &[&CCity]) -> f64 {
         let label = match terrain {
-            PlayableTerrain::Hills => "Wzgórza",
-            _ => "Równina",
+            PlayableTerrain::Grassland => "Łąka", // i18n-allow: key of terrain-yields.json
+            PlayableTerrain::Plains => "Równina", // i18n-allow: key of terrain-yields.json
+            PlayableTerrain::Hills => "Wzgórza",  // i18n-allow: key of terrain-yields.json
+            PlayableTerrain::Mountains => "Góry", // i18n-allow: key of terrain-yields.json
+            PlayableTerrain::Desert => "Pustynia", // i18n-allow: key of terrain-yields.json
+            PlayableTerrain::Polar => "Polarny",  // i18n-allow: key of terrain-yields.json
+            PlayableTerrain::ShallowWater => "Wybrzeże", // i18n-allow: key of terrain-yields.json
+            PlayableTerrain::Water => "Morze",    // i18n-allow: key of terrain-yields.json
         };
         let yields = parse_terrain_yields().expect("embedded terrain-yields.json must parse");
         let (food, work, trade) = yields
@@ -1096,6 +1102,37 @@ impl<'a> Ctx<'a> {
         score
     }
 
+    /// Web `aiPolarNeighbourhoodPenalty` (`ai.ts:5791`): full penalty for a polar hex within 1, half
+    /// within 2. It changes the ranking only, not the `ekspansja_min_score_hex` threshold.
+    fn polar_neighbourhood_penalty(&self, q: i32, r: i32, penalty: f64) -> f64 {
+        if penalty <= 0.0 {
+            return 0.0;
+        }
+        let mut nearest = i64::MAX;
+        for dq in -2..=2 {
+            for dr in -2..=2 {
+                let (nq, nr) = (q + dq, r + dr);
+                let d = dist(q, r, nq, nr);
+                if d == 0 || d > 2 || d >= nearest {
+                    continue;
+                }
+                let polar = u16::try_from(nq)
+                    .ok()
+                    .zip(u16::try_from(nr).ok())
+                    .and_then(|(x, y)| self.state.map.tile(crate::domain::PositionDto::new(x, y)))
+                    .is_some_and(|tile| tile.terrain == PlayableTerrain::Polar);
+                if polar {
+                    nearest = d;
+                }
+            }
+        }
+        match nearest {
+            1 => penalty,
+            2 => penalty / 2.0,
+            _ => 0.0,
+        }
+    }
+
     /// Web `findCityFoundingHex`.
     fn find_city_founding_hex(
         &self,
@@ -1117,8 +1154,12 @@ impl<'a> Ctx<'a> {
         let power_goal = self.power_goal_turn(power_goal_founding_interval(self.expansiveness()));
         let mut best_score = f64::NEG_INFINITY;
         let mut best: Option<(i32, i32)> = None;
+        // Web: a polar hex is only the last resort of an owner without any city.
+        let polar_penalty = ai_param("ekspansja_kara_polarna_sasiedztwo", 8.0);
+        let mut best_polar_score = f64::NEG_INFINITY;
+        let mut best_polar: Option<(i32, i32)> = None;
         for tile in &self.state.map.tiles {
-            if tile.terrain == PlayableTerrain::Water {
+            if !tile.terrain.is_open_land() {
                 continue;
             }
             let q = i32::from(tile.position.x());
@@ -1144,12 +1185,20 @@ impl<'a> Ctx<'a> {
             if score < min_score {
                 continue;
             }
-            if score > best_score {
-                best_score = score;
+            if tile.terrain == PlayableTerrain::Polar {
+                if score > best_polar_score {
+                    best_polar_score = score;
+                    best_polar = Some((q, r));
+                }
+                continue;
+            }
+            let rank = score - self.polar_neighbourhood_penalty(q, r, polar_penalty);
+            if rank > best_score {
+                best_score = rank;
                 best = Some((q, r));
             }
         }
-        best
+        best.or(if my.is_empty() { best_polar } else { None })
     }
 
     /// Web `planCityFounding` + petla `aiMaxFoundingPerTurn`.

@@ -1,4 +1,4 @@
-name: Tauri Windows cargo check (--locked, default and gpu3d)
+name: Tauri Windows cargo check (--locked, default, gpu3d and no default features)
 
 # Tylko `cargo check` na natywnym Windows, bez bundla i bez frontendu.
 # `cargo check` nie wymaga katalogu src-tauri/frontend-v2/dist: check przechodzi
@@ -75,13 +75,14 @@ name: Tauri Windows cargo check (--locked, default and gpu3d)
 permissions:
   contents: read
 
+# Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
   group: tauri-windows-check-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 jobs:
   check:
-    name: cargo check --locked on Windows (default and gpu3d)
+    name: cargo check --locked on Windows (default, gpu3d, no default features)
     runs-on: windows-latest
     timeout-minutes: 60
     env:
@@ -89,10 +90,14 @@ jobs:
       CARGO_INCREMENTAL: 0
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
 
       - name: Install Rust 1.100.1
-        uses: dtolnay/rust-toolchain@1.100.1
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
+        with:
+          toolchain: 1.100.1
 
       - name: Read back native toolchain
         shell: pwsh
@@ -120,6 +125,17 @@ jobs:
         working-directory: src-tauri
         run: cargo check --locked --all-targets --features gpu3d
 
+      # Since 2026-12-31 `gpu3d` is in `default` (src-tauri/Cargo.toml), so the
+      # steps above compile the 3D window. Only the two steps below compile the
+      # build without it (cfg(not(feature = "gpu3d"))).
+      - name: cargo check --locked --no-default-features
+        working-directory: src-tauri
+        run: cargo check --locked --no-default-features
+
+      - name: cargo check --locked --all-targets --no-default-features
+        working-directory: src-tauri
+        run: cargo check --locked --all-targets --no-default-features
+
   # Strażnik wersji bezpośrednich zależności wspólnych (K6). Osobny job na Linuksie,
   # bez Rusta: skrypt tylko czyta Cargo.toml i Cargo.lock sześciu crate'ów.
   # Wpięty tutaj, a nie w cargo-locked.yml: cargo-locked.yml nie jest na allowliście
@@ -130,7 +146,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
 
       - name: Shared direct dependency versions on repository
         run: node tools/cargo-lock-wersje.mjs

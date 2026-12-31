@@ -468,7 +468,9 @@ fn libm_disagreements() -> Vec<(f64, f64, f64)> {
         );
         std::fs::read(&path)
             .unwrap_or_else(|e| panic!("{path}: {e}"))
-            .chunks_exact(16)
+            .as_chunks::<16>()
+            .0
+            .iter()
             .map(|r| {
                 (
                     f64::from_le_bytes(r[..8].try_into().expect("8 bytes")),

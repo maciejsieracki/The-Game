@@ -1,5 +1,5 @@
-//! Native wgpu 3D window of the game (feature `gpu3d`, OFF by default;
-//! R-CLAUDE-R3D-OKNO-A-20261221).
+//! Native wgpu 3D window of the game (feature `gpu3d`, ON by default since
+//! R-CLAUDE-P4-3D-DOMYSLNIE-20261231; R-CLAUDE-R3D-OKNO-A-20261221).
 //!
 //! # Layer architecture (decision)
 //!
@@ -43,6 +43,7 @@ pub mod city_panel;
 pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
+pub mod hint;
 #[cfg(test)]
 mod map_block_tests;
 pub mod map_click;
@@ -66,6 +67,8 @@ pub mod siege_end;
 pub mod siege_lead;
 #[cfg(test)]
 mod siege_tests;
+#[cfg(test)]
+mod siege_window_tests;
 pub mod state_event;
 pub mod surface;
 pub mod window_keys;
@@ -108,6 +111,9 @@ pub const VIEW_CHANGED_EVENT: &str = "map-view://changed";
 
 /// Command of `settings.rs` that stores the language.
 const LANGUAGE_COMMAND: &str = "set_language_setting";
+
+/// Key of the title of the 3D window in `locales/*/common.ftl`.
+const MAP_TITLE_KEY: &str = "window-title-map3d";
 
 /// Whether the window `label` is the [`input_target`] (its own input only).
 #[must_use]
@@ -303,11 +309,17 @@ fn window_for(app: &tauri::App, target: Target) -> Result<WebviewWindow, String>
         Target::SeparateWindow => {
             // Transparent input page (KAMERA-C): DOM listeners -> `gpu3d://input`.
             // Hidden until the stored map view is applied (FRONT-PRZELACZNIK-A).
-            WebviewWindowBuilder::new(app, WINDOW_LABEL, WebviewUrl::App(PAGE_PATH.into()))
-                .title("Civ The Game - 3D map")
-                .inner_size(1280.0, 800.0)
-                .transparent(true)
-                .visible(false)
+            let language = stored_language(app.handle());
+            let builder =
+                WebviewWindowBuilder::new(app, WINDOW_LABEL, WebviewUrl::App(PAGE_PATH.into()))
+                    .title(settings::window_title(language.as_deref(), MAP_TITLE_KEY))
+                    .initialization_script(settings::document_lang_init_script(language.as_deref()))
+                    .inner_size(1280.0, 800.0)
+                    .visible(false);
+            // Not on macOS (needs `macos-private-api`); 3D is off there, [`supported`].
+            #[cfg(not(target_os = "macos"))]
+            let builder = builder.transparent(true);
+            builder
                 .build()
                 .map_err(|e| format!("create window {WINDOW_LABEL}: {e}"))
         }
@@ -361,6 +373,33 @@ fn thread_failed<R: Runtime>(app: &AppHandle<R>, reason: String) {
     }
 }
 
+/// How the render thread shows the message of a click ([`ThreadArgs::show_hint`]).
+type ShowHint = Box<dyn Fn(hint::Hint) + Send>;
+
+/// How it sends an event of the loop ([`ThreadArgs::to_main`]).
+type ToWindows = Box<dyn Fn(state_event::MainEvent) -> bool + Send>;
+
+/// The ways of the render thread to the windows. The message of a click and the
+/// panels of a battle share one [`hint::Overlay`], whose states `over` gives to
+/// the window over the 3D window; `emit` gets the events for `main`.
+fn ways_to_windows(
+    over: impl Fn(Option<serde_json::Value>) + Clone + Send + 'static,
+    emit: impl Fn(state_event::MainEvent) -> bool + Send + 'static,
+) -> (ShowHint, ToWindows) {
+    let overlay = hint::Overlay::default();
+    let (shown, over_hint) = (overlay.clone(), over.clone());
+    let show_hint = Box::new(move |message: hint::Hint| over_hint(shown.hint(&message)));
+    let to_main = Box::new(move |event: state_event::MainEvent| {
+        if let state_event::MainEvent::BattlePanels(panels) = event {
+            let panels = panels.map(|panels| battle_panels::for_page(&panels));
+            over(overlay.panels(panels));
+            return true;
+        }
+        emit(event)
+    });
+    (show_hint, to_main)
+}
+
 /// Creates the surface of `window` (main thread) and starts the render
 /// thread; a surface failure hands `start` back for a later attempt
 /// (`None` = nothing left to retry with).
@@ -393,17 +432,16 @@ fn create_and_spawn<R: Runtime>(
             log::warn!("gpu3d: battle signal for {UI_WINDOW_LABEL}: {e}");
         }
     });
-    let to_main = Box::new(move |event: state_event::MainEvent| {
-        if let state_event::MainEvent::BattlePanels(panels) = event {
-            let panels = panels.map(|panels| battle_panels::for_page(&panels));
-            panel_window::update(&app, panels, stored_language(&app));
-            return true;
-        }
-        let name = event.name();
-        app.emit_to(UI_WINDOW_LABEL, name, event)
-            .map_err(|e| log::warn!("gpu3d: {name} for {UI_WINDOW_LABEL}: {e}"))
-            .is_ok()
-    });
+    let over_app = app.clone();
+    let (show_hint, to_main) = ways_to_windows(
+        move |state| panel_window::update(&over_app, state, stored_language(&over_app)),
+        move |event| {
+            let name = event.name();
+            app.emit_to(UI_WINDOW_LABEL, name, event)
+                .map_err(|e| log::warn!("gpu3d: {name} for {UI_WINDOW_LABEL}: {e}"))
+                .is_ok()
+        },
+    );
     let PendingStart {
         instance,
         engine,
@@ -423,6 +461,7 @@ fn create_and_spawn<R: Runtime>(
         autopilot,
         to_main,
         battle_to_main,
+        show_hint,
         renew: Box::new(move || renew_surface(&renew_app, label)),
         on_failed: Box::new(move |reason| thread_failed(&failed_app, reason)),
         on_done,
@@ -446,10 +485,35 @@ pub fn guarded_commands<R: Runtime>(
         // The command is not `async`: the choice is stored when it returns.
         let known = next(invoke);
         if let Some(app) = app {
-            panel_window::set_language(&app, stored_language(&app));
+            let chosen = stored_language(&app);
+            panel_window::set_language(&app, chosen.clone());
+            set_map_window_language(&app, chosen.as_deref());
         }
         known
     })
+}
+
+/// The frontend reported the language of the system (`settings::set_system_language`).
+/// Without a stored choice the open 3D window takes it; with a choice nothing changes.
+pub fn system_language_changed<R: Runtime>(app: &AppHandle<R>) {
+    let chosen = stored_language(app);
+    if chosen.is_none() {
+        set_map_window_language(app, None);
+        panel_window::set_language(app, None);
+    }
+}
+
+/// Title and page language of the 3D window follow the language the player chose.
+fn set_map_window_language<R: Runtime>(app: &AppHandle<R>, language: Option<&str>) {
+    let Some(window) = app.get_webview_window(WINDOW_LABEL) else {
+        return;
+    };
+    if let Err(e) = window.set_title(&settings::window_title(language, MAP_TITLE_KEY)) {
+        log::warn!("gpu3d: {WINDOW_LABEL}: cannot set the title: {e}");
+    }
+    if let Err(e) = window.eval(settings::set_document_lang_script(language)) {
+        log::warn!("gpu3d: {WINDOW_LABEL}: cannot set the page language: {e}");
+    }
 }
 
 /// Lazy path (Linux/GTK): tries to create the surface of the shown 3D window
@@ -740,7 +804,17 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// Whether the 3D view is offered on this system. Not on macOS: a transparent
+/// webview needs Tauri's `macos-private-api`, and the window was never run there.
+fn supported(macos: bool) -> Result<(), String> {
+    if macos {
+        return Err("the 3D window is not offered on macOS".to_owned());
+    }
+    Ok(())
+}
+
 fn try_setup(app: &mut tauri::App) -> Result<(), String> {
+    supported(cfg!(target_os = "macos"))?;
     let target = Target::parse(std::env::var("CIV_GPU3D_TARGET").ok().as_deref());
     let autopilot = parse_autopilot(
         std::env::var("CIV_GPU3D_AUTOPILOT").ok().as_deref(),
@@ -931,6 +1005,13 @@ mod tests {
         assert_eq!(Target::MainWindow.label(), "main");
     }
 
+    /// macOS keeps the 2D map; Windows and Linux offer the 3D window.
+    #[test]
+    fn the_3d_view_is_not_offered_on_macos() {
+        assert_eq!(supported(false), Ok(()));
+        assert!(supported(true).unwrap_err().contains("macOS"));
+    }
+
     #[test]
     fn input_command_rejects_foreign_senders_and_bad_payloads() {
         let ok = serde_json::json!({ "kind": "keyDown", "key": "w" });
@@ -1108,6 +1189,84 @@ mod tests {
             "on_failed: Box::new(move |reason| thread_failed(&failed_app, reason)),",
         ] {
             assert!(start.contains(part), "{part}");
+        }
+    }
+
+    /// A message of a click and the panels of a battle reach the window over
+    /// the 3D window through one state; every other event goes to `main`.
+    #[test]
+    fn a_message_and_the_panels_reach_the_window_over_the_map() {
+        use battle_panels::{Field, Panels, Tempo, Viewport};
+        use state_event::MainEvent;
+
+        let (over, states) = mpsc::channel();
+        let (emit, emitted) = mpsc::channel();
+        let (show_hint, to_main) = ways_to_windows(
+            move |state| over.send(state).expect("state"),
+            move |event| emit.send(event).is_ok(),
+        );
+        let state = || states.try_recv().expect("a state").expect("shown");
+
+        show_hint(hint::Hint::target_hidden());
+        let first = state();
+        assert_eq!(first["hint"]["key"], "mh-target-hidden");
+        // No battle: the message stays on the screen.
+        assert!(to_main(MainEvent::BattlePanels(None)));
+        assert_eq!(state()["hint"], first["hint"]);
+
+        let panels = Panels {
+            siege: None,
+            battle: 4,
+            tempo: Tempo {
+                paused: false,
+                speed_idx: 1,
+                speed_max: 3,
+                speed_mul: 1.0,
+            },
+            field: Field {
+                cols: 1,
+                rows: 1,
+                terrain: "0".into(),
+            },
+            units: Vec::new(),
+            viewport: Viewport {
+                col_min: 0,
+                row_min: 0,
+                col_max: 1,
+                row_max: 1,
+            },
+            turn: 1,
+            labels: Default::default(),
+            camera: None,
+            card: None,
+            cursor: None,
+        };
+        assert!(to_main(MainEvent::BattlePanels(Some(Box::new(panels)))));
+        let battle = state();
+        assert_eq!(battle["battle"], 4);
+        assert!(battle["hint"].is_null(), "the battle covers the message");
+
+        assert!(emitted.try_recv().is_err(), "nothing of this for main");
+        assert!(to_main(MainEvent::state_changed(7)));
+        assert_eq!(emitted.try_recv(), Ok(MainEvent::state_changed(7)));
+        assert!(states.try_recv().is_err(), "not a state of the window");
+    }
+
+    /// Both ways need a running app, so what [`create_and_spawn`] gives to them
+    /// and to the render thread is read from the source.
+    #[test]
+    fn the_render_thread_gets_the_ways_to_both_windows() {
+        let source = include_str!("mod.rs").replace("\r\n", "\n");
+        let from = source.split("\nfn create_and_spawn<").nth(1);
+        let body = from.expect("function").split("\n}\n").next().expect("body");
+        let body = body.split_whitespace().collect::<Vec<_>>().join(" ");
+        for part in [
+            "let (show_hint, to_main) = ways_to_windows(",
+            "move |state| panel_window::update(&over_app, state, stored_language(&over_app)),",
+            "app.emit_to(UI_WINDOW_LABEL, name, event)",
+            "autopilot, to_main, battle_to_main, show_hint, renew:",
+        ] {
+            assert!(body.contains(part), "{part}");
         }
     }
 

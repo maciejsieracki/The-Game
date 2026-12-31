@@ -1,6 +1,8 @@
 name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
 
 # Testy cechy `gpu3d` crate src-tauri (R-CLAUDE-D5-CI-GPU3D-E2E-20261223).
+# Since 2026-12-31 (R-CLAUDE-P4-3D-DOMYSLNIE) `gpu3d` is a default feature;
+# `--features gpu3d` stays explicit, so the run does not depend on `default`.
 # Do tej pory żaden workflow nie uruchamiał testów src-tauri ani z cechą,
 # ani bez niej (tauri-windows.yml tylko buduje instalatory). Test
 # gpu3d::e2e_tests::new_game_move_end_turn_frames potrzebuje adaptera wgpu.
@@ -122,12 +124,17 @@ permissions:
 # group. Otherwise a push to the same branch would cancel it, and a manual run would
 # cancel a running push gate. On push and pull_request `inputs` is empty, so their
 # group is the "auto" one, as before. A manual run without the flag also joins "auto".
-# Two manual runs with the flag share the "reczny" group and cancel-in-progress is
-# true, so the second one cancels the first one still running. Start a manual run
-# only when no other one runs on the same ref.
+# Two manual runs with the flag share the "reczny" group. On every ref except
+# rust-port-wip/civ3-claude-20261220 cancel-in-progress is true, so the second one
+# cancels the first one still running. On that ref it is false and the second one
+# waits instead. Start a manual run only when no other one runs on the same ref.
+# GitHub keeps at most one pending (queued) run per concurrency group. On rust-port-wip/civ3-claude-20261220
+# (cancel-in-progress false) the running run finishes, but if several pushes arrive meanwhile only the newest
+# one stays queued, so intermediate SHAs may never get a run. This is GitHub's queue behaviour, not a setting here.
+# Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
   group: tauri-gpu3d-${{ github.workflow }}-${{ github.ref }}-${{ inputs.testy_ignorowane && 'reczny' || 'auto' }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 jobs:
   gpu3d:
@@ -162,13 +169,15 @@ jobs:
         run: echo "GPU3D_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
 
       # Guard for the #[ignore] tests of gpu3d and the renderer: every ignore has
       # a reason and an entry in tools/ignorowane-testy-lista.json, and every entry
       # still exists in the source. It needs no build, so it runs first.
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
 
@@ -181,12 +190,14 @@ jobs:
 
       - name: Install Rust 1.100.1
         id: rust
-        uses: dtolnay/rust-toolchain@1.100.1
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
+        with:
+          toolchain: 1.100.1
 
       # The timing stage (tools/gpu3d-czasy.mjs) runs on node, so node is pinned
       # like in bridge-contract.yml and msrv.yml instead of relying on the runner image.
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
 
@@ -302,10 +313,12 @@ jobs:
       CARGO_PROFILE_TEST_OPT_LEVEL: 1
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
 
@@ -320,7 +333,9 @@ jobs:
 
       - name: Install Rust 1.100.1
         id: rust
-        uses: dtolnay/rust-toolchain@1.100.1
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
+        with:
+          toolchain: 1.100.1
 
       # REQUIRE_GPU=1 is set by the runner for every test. Exit 1 when a test of this
       # group is red (it is named in the log and in the Step Summary); the summary is
