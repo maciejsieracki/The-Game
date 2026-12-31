@@ -16,6 +16,9 @@
  */
 import * as esbuild from 'esbuild';
 import { i18nPlugin } from './build.mjs';
+import { rawPlugin, brandGlobPlugin } from './esbuild-vite-plugins.mjs';
+import { readFileSync } from 'node:fs';
+
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
@@ -45,7 +48,7 @@ try {
     `import ${JSON.stringify(setupSrc)};\nexport * from ${JSON.stringify(K06A)};\nexport * from ${JSON.stringify(ENTRY)};\n`,
   );
   const probeBundle = join(tmp, 'probe.mjs');
-  await esbuild.build({ plugins: [i18nPlugin], entryPoints: [probeSrc], outfile: probeBundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
+  await esbuild.build({ plugins: [i18nPlugin, rawPlugin, brandGlobPlugin], entryPoints: [probeSrc], outfile: probeBundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
   const P = await import(pathToFileURL(probeBundle).href);
   const W = P;
 

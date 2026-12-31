@@ -22,6 +22,20 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pinFileLabel, rangeForPinDir } from './repin-ui2g-rev.mjs'; // REPIN-UI-2-G r2 (Z6): etykieta = rewizja faktycznego --pin-dir
 import * as esbuild from 'esbuild';
 import { i18nPlugin } from './build.mjs';
+import { rawPlugin, brandGlobPlugin } from './esbuild-vite-plugins.mjs';
+
+/** Plugin: `../uiParams` w porcie -> stub z JSON-em pinu (ten sam zestaw parametrow po obu stronach; jak run-k06a-units). */
+const uiParamsStub = {
+  name: 'uiparams-stub',
+  setup(build) {
+    build.onResolve({ filter: /(^|\/)uiParams$/ }, (a) => ({ path: a.path, namespace: 'uistub' }));
+    build.onLoad({ filter: /.*/, namespace: 'uistub' }, () => ({
+      contents: `export const UI_PARAMS = ${JSON.stringify(PIN_UI_PARAMS)};`,
+      loader: 'js',
+    }));
+  },
+};
+
 import { JSDOM } from 'jsdom';
 
 const args = process.argv.slice(2);
@@ -338,7 +352,7 @@ try {
     ].join('\n'),
   );
   const v2Bundle = join(tmp, 'v2.mjs');
-  await esbuild.build({ plugins: [i18nPlugin], entryPoints: [v2Entry], outfile: v2Bundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
+  await esbuild.build({ plugins: [i18nPlugin, uiParamsStub, rawPlugin, brandGlobPlugin], entryPoints: [v2Entry], outfile: v2Bundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
 
   globalThis.__K06B_FIX = makeFixture({});
   const P = await import(pathToFileURL(pinBundle).href);
