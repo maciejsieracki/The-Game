@@ -524,7 +524,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 174. CI-KOLEJKA — [HAIKU/medium] czas oczekiwania jobów w kolejce (renderer, MSRV, lint) i propozycja skrócenia bez utraty pokrycia. ▶ W TOKU 2026-12-31
 175. BRAMKI-SKRYPT — [HAIKU/medium] jeden skrypt w tools/ uruchamiający wszystkie lokalne bramki integracji, z czytelnym podsumowaniem i kodem wyjścia.
 176. TESTY-CZAS-SILNIKA — [HAIKU/medium] 10 najwolniejszych testów silnika i skrócenie bez #[ignore].
-177. EN-PARYTET-RAPORT — [HAIKU/medium] 362 klucze tylko-en w data.ftl: potwierdzić, że wyjątek jest opisany i pilnowany testem.
+177. EN-PARYTET-RAPORT — [HAIKU/medium] 362 klucze tylko-en w data.ftl: potwierdzić, że wyjątek jest opisany i pilnowany testem. ▶ W TOKU 2026-12-31
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
