@@ -117,13 +117,33 @@ export function decodeCompactMap(raw: unknown): RenderMapDto {
   };
 }
 
+/** `hexOverlays`: `[nakladka, [hexIndex, ...]]` for hexes that differ from the default only by a deposit. */
+function applyHexOverlays(groups: unknown, hexState: unknown[], listed: Set<number>): void {
+  if (!Array.isArray(groups)) fail('frame.hexOverlays is not an array');
+  for (const group of groups as unknown[]) {
+    if (!Array.isArray(group) || group.length !== 2) fail('hexOverlays entry is malformed');
+    const [nakladka, indices] = group as unknown[];
+    if (typeof nakladka !== 'string' || !nakladka.startsWith('zloze_')) fail('hexOverlays lists an overlay that is not a deposit');
+    let previous = -1;
+    for (const index of uintArray(indices, 'hexOverlays indices')) {
+      if (index <= previous) fail('hexOverlays indices are not strictly ascending');
+      previous = index;
+      if (index >= hexState.length) fail(`hexOverlays index ${index} out of range`);
+      if (listed.has(index)) fail(`hexOverlays index ${index} is already set`);
+      listed.add(index);
+      hexState[index] = { ...defaultHex(), nakladka };
+    }
+  }
+}
+
 /** Dekoduje ramkę kompaktową (`cells` = `width * height` pasującej mapy) do pełnej ramki. */
 export function decodeCompactFrame(raw: unknown, cells: number): RenderFrameDto {
   if (!isObj(raw)) fail('frame is not an object');
-  const { hexState: sparse, fog, ...rest } = raw;
+  const { hexState: sparse, hexOverlays = [], fog, ...rest } = raw;
   if (!Array.isArray(sparse)) fail('frame.hexState is not an array');
   const hexState: unknown[] = new Array(cells);
   for (let i = 0; i < cells; i += 1) hexState[i] = defaultHex();
+  const listed = new Set<number>();
   let previous = -1;
   for (const entry of sparse as unknown[]) {
     if (!isObj(entry)) fail('hexState entry is not an object');
@@ -134,7 +154,9 @@ export function decodeCompactFrame(raw: unknown, cells: number): RenderFrameDto 
     if (index >= cells) fail(`hexState index ${index} out of range`);
     // Pola nieobecne w wpisie = wartości domyślne (Rust pomija je przy kodowaniu).
     hexState[index] = { ...defaultHex(), ...fields };
+    listed.add(index);
   }
+  applyHexOverlays(hexOverlays, hexState, listed);
   const state = expandRuns(uintArray(fog, 'frame.fog'), cells, 'fog runs', (code) => {
     if (code > 2) fail(`unknown fog code ${code}`);
     return code;

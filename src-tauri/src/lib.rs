@@ -694,8 +694,15 @@ mod tests {
             .filter(|hex| **hex != render_payload::default_hex())
             .count();
         assert!(non_default >= 4, "the test hexes above are non-default");
+        let overlay_only: usize = packed
+            .frame
+            .hex_overlays
+            .iter()
+            .map(|(_, indices)| indices.len())
+            .sum();
+        assert!(overlay_only > 0, "the session has overlay deposits");
         assert_eq!(
-            packed.frame.hex_state.len(),
+            packed.frame.hex_state.len() + overlay_only,
             non_default,
             "exactly the non-default hexes are sent"
         );

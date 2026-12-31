@@ -179,7 +179,7 @@ fn overlay_deposits_match_web_on_golden_seeds_76x52() {
 
 #[test]
 fn overlay_deposits_match_web_on_golden_seeds_108x74() {
-    check_size("Mały");
+    check_size("Mały"); // i18n-allow: map size label (game data)
 }
 
 #[test]
@@ -249,10 +249,7 @@ fn remove_overlay_deposits(value: &mut Value) -> usize {
     match value {
         Value::Object(map) => {
             let own = usize::from(map.remove("overlayDeposit").is_some());
-            own + map
-                .values_mut()
-                .map(remove_overlay_deposits)
-                .sum::<usize>()
+            own + map.values_mut().map(remove_overlay_deposits).sum::<usize>()
         }
         Value::Array(items) => items.iter_mut().map(remove_overlay_deposits).sum(),
         _ => 0,

@@ -215,12 +215,7 @@ fn build_map_of(state: &PlayableState) -> BuildMap {
         .features
         .hexes
         .iter()
-        .map(|f| {
-            (
-                (i64::from(f.position.x()), i64::from(f.position.y())),
-                f,
-            )
-        })
+        .map(|f| ((i64::from(f.position.x()), i64::from(f.position.y())), f))
         .collect();
     let hexes = state
         .map
