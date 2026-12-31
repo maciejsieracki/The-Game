@@ -51,6 +51,11 @@ export interface SaveLoadDeps {
 }
 
 export interface SaveOutcome { bytes: number }
+export interface SavedGame<S> {
+  text: string;
+  /** The state the engine saved. */
+  state: S;
+}
 export interface LoadOutcome<S> {
   state: S;
   rendered: RenderSessionSnapshot;
@@ -80,23 +85,28 @@ export function createSaveLoadActions(deps: SaveLoadDeps) {
     promise.then(clear, clear);
     return promise;
   };
+  /** One `save_game`; the text becomes the last save. */
+  const takeSave = async <S>(): Promise<SavedGame<S>> => {
+    const response = await deps.send({ kind: 'save_game' });
+    const text = response.saveGame;
+    if (typeof text !== 'string' || text.length === 0) {
+      throw new LocalizedError('The engine returned a game-saving response without the save text; nothing was saved.', 'err-save-no-text');
+    }
+    deps.store.set(text);
+    return { text, state: response.result?.state as S };
+  };
   return {
     get busy(): boolean { return inFlight !== null; },
     hasSave(): boolean { return deps.store.get() !== null; },
     save(): Promise<SaveOutcome> {
-      return guard(async () => {
-        const response = await deps.send({ kind: 'save_game' });
-        const text = response.saveGame;
-        if (typeof text !== 'string' || text.length === 0) {
-          throw new LocalizedError('The engine returned a game-saving response without the save text; nothing was saved.', 'err-save-no-text');
-        }
-        deps.store.set(text);
-        return { bytes: text.length };
-      });
+      return guard(async () => ({ bytes: (await takeSave()).text.length }));
     },
-    load<S>(): Promise<LoadOutcome<S>> {
+    /** The save of the quick save key: like the web one it holds nothing up, so `busy` stays as it was. */
+    snapshot: takeSave,
+    /** `text` = the save of a slot; without it the last save. */
+    load<S>(text?: string): Promise<LoadOutcome<S>> {
       return guard(async () => {
-        const save = deps.store.get();
+        const save = text ?? deps.store.get();
         if (save === null) throw new NoSaveError();
         const response = await deps.send({ kind: 'load_game', save });
         const state = response.result?.state;

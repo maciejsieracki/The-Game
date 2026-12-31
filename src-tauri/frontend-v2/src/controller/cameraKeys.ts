@@ -54,6 +54,11 @@ export function markReplayed(event: KeyboardEvent): KeyboardEvent {
   return event;
 }
 
+/** The key was pressed in the map window. */
+export function isReplayed(event: KeyboardEvent): boolean {
+  return replayed.has(event);
+}
+
 /**
  * Call once per window. `canPan` = a game is on and the 3D map is the view in use; in the 2D view the keys only
  * scroll the page.
