@@ -512,7 +512,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 163. CI-ANULOWANIA — [HAIKU/medium] czeste wypchniecia na wip anuluja przebiegi (np. 9b951a538d): sprawdzic ustawienia concurrency i zapewnic, ze ostatni pelny przebieg galezi roboczej sie konczy.
 164. CI-CZAS-SILNIKA — [HAIKU/medium] czas joba Rust engine: rozbicie na kroki i podzial na rownolegle czesci bez pomijania testow.
 165. BRAMKI-FRONT — [HAIKU/medium] skrypt bramek przed wypchnieciem ma obejmowac typecheck i testy node frontu (partia 6 przeszla bramki z czerwonym frontem). ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-bfront-fc
-166. I18N-KLUCZE-BRAKI — [HAIKU/medium] porownac klucze pl.ftl i en.ftl; test lub straznik brakujacych kluczy.
+166. I18N-KLUCZE-BRAKI — [HAIKU/medium] porownac klucze pl.ftl i en.ftl; test lub straznik brakujacych kluczy. ✅ FC 2026-12-31 (strażnik istnieje, raport): -fc rust-port-wip/claude-d5-klucze-fc
 167. CI-ARTEFAKTY-LOGI — [HAIKU/medium] przy czerwonym jobie zapisywac log testow jako artefakt (dzis trzeba czytac caly log joba).
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
