@@ -72,7 +72,7 @@ pub struct BuildingCardQuery<'a> {
 /// Error of the building card query.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BuildingCardError {
-    /// Brak budynku o tym id w `buildings.json`.
+    /// No building with this id in `buildings.json`.
     UnknownBuilding(String),
     /// Difficulty or pace outside the known set (inconsistent session state).
     UnknownSetting(String),
@@ -95,7 +95,7 @@ struct Embedded {
     buildings: Vec<Building>,
     production: ProductionData,
     lookups: Vec<MnoznikBuildingLookup>,
-    miasto: MiastoParams,
+    city_params: MiastoParams,
     econ: Value,
 }
 
@@ -103,7 +103,7 @@ fn embedded() -> Result<&'static Embedded, BuildingCardError> {
     static DATA: OnceLock<Result<Embedded, String>> = OnceLock::new();
     DATA.get_or_init(|| {
         let buildings = parse_buildings().map_err(|e| format!("buildings.json: {e}"))?;
-        let miasto = parse_miasto_params().map_err(|e| format!("miasto-params.json: {e}"))?;
+        let city_params = parse_miasto_params().map_err(|e| format!("miasto-params.json: {e}"))?;
         let econ: Value = serde_json::from_str(include_str!("../../data/econ-params.json"))
             .map_err(|e| format!("econ-params.json: {e}"))?;
         let production = ProductionData {
@@ -122,7 +122,7 @@ fn embedded() -> Result<&'static Embedded, BuildingCardError> {
             buildings,
             production,
             lookups,
-            miasto,
+            city_params,
             econ,
         })
     })
@@ -161,15 +161,15 @@ fn difficulty_of(label: &str) -> Result<Difficulty, BuildingCardError> {
         .map_err(|_| BuildingCardError::UnknownSetting(format!("difficulty {label}")))
 }
 
-/// `miasto-params` value for the structural defence key (web `buildingStructuralDefenseBonusLine` reads it from that file).
-fn structural_raw_value(miasto: &MiastoParams, building_id: &str) -> Option<f64> {
+/// `miasto-params.json` value for the structural defence key (web `buildingStructuralDefenseBonusLine` reads it from that file).
+fn structural_raw_value(city_params: &MiastoParams, building_id: &str) -> Option<f64> {
     let key = structural_defense_param_key(building_id)?;
     let wartosc = match key {
-        "bonus_obrona_palisada_proc" => miasto.bonus_obrona_palisada_proc.wartosc,
-        "bonus_obrona_mur_proc" => miasto.bonus_obrona_mur_proc.wartosc,
-        "bonus_obrona_mur_kamienny_proc" => miasto.bonus_obrona_mur_kamienny_proc.wartosc,
-        "bonus_obrona_cytadela_proc" => miasto.bonus_obrona_cytadela_proc.wartosc,
-        _ => miasto.bonus_obrona_baszta_proc.wartosc,
+        "bonus_obrona_palisada_proc" => city_params.bonus_obrona_palisada_proc.wartosc,
+        "bonus_obrona_mur_proc" => city_params.bonus_obrona_mur_proc.wartosc,
+        "bonus_obrona_mur_kamienny_proc" => city_params.bonus_obrona_mur_kamienny_proc.wartosc,
+        "bonus_obrona_cytadela_proc" => city_params.bonus_obrona_cytadela_proc.wartosc,
+        _ => city_params.bonus_obrona_baszta_proc.wartosc,
     };
     Some(wartosc as f64)
 }
@@ -331,7 +331,7 @@ pub fn building_card_rules(
 
     let structural_defense_line = building_structural_defense_bonus_line(
         query.building_id,
-        structural_raw_value(&data.miasto, query.building_id),
+        structural_raw_value(&data.city_params, query.building_id),
     );
 
     // Koszt pracy (web `buildingWorkCost(itemCost('budynek', id, …, 1), civBonusy, pace, owner, difficulty)`).
