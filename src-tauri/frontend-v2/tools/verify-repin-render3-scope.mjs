@@ -17,10 +17,15 @@
 //       For ODLOZONA only code lines count: lines starting with `//` are ignored (codeOnly);
 //       block comments (slash-star form) and trailing comments after code are NOT ignored (over-strict: FAIL, never a bypass).
 //       ODLOZONA also checks wiring (`wiringCalls` in wiringDirs): the port functions of gpu/part_lod.rs
-//       (small_part_cutoff, unit_batches_lod, city_batches_lod) must NOT be called from production code.
-//       A call = name followed by `(` that is not preceded by `fn` (definition). Files named tests.rs,
-//       *_tests.rs, *_test.rs or inside a tests/ directory are not production and are ignored.
-//       Known limitation (over-strict): inline #[cfg(test)] blocks inside production files are NOT excluded.
+//       (small_part_cutoff, unit_batches_lod, city_batches_lod) must NOT be referenced from production code.
+//       A reference = any occurrence of the identifier outside its definition `fn name`: calls, path-qualified
+//       calls, value aliases (`let f = name;`) and `use ... name as x` renames. A plain `use` / `pub use`
+//       import or re-export without `as` is not a call and is not counted.
+//       Test code is exempt ONLY under rust-port/renderer/tests/ and src-tauri/tests/ (outside the scanned
+//       src dirs). Test-named files inside src (tests.rs, *_tests.rs, tests/ subdirectory) are NOT exempt.
+//       Known limitations (lexical check, not a compiler): inline #[cfg(test)] blocks inside production files,
+//       trailing comments and block comments are counted (over-strict: FAIL); a port reached through a macro
+//       expansion or a name built at compile time is NOT detected.
 //
 // Usage: node tools/verify-repin-render3-scope.mjs [--self-test]
 // --self-test: mutates the manifest/anchors in memory; each mutation MUST yield FAIL (result: killed/total).
@@ -56,14 +61,24 @@ function codeOnly(src) {
     .join('\n');
 }
 
-/** True for a path that is test code (not production): tests.rs, *_tests.rs, *_test.rs, or inside tests/. */
+/** True only for test code outside the scanned src dirs: rust-port/renderer/tests/ and src-tauri/tests/. */
 function isTestPath(p) {
-  return /(^|\/)tests\.rs$|_tests?\.rs$/.test(p) || /(^|\/)tests\//.test(p);
+  return /^(rust-port\/renderer|src-tauri)\/tests\//.test(p);
 }
 
-/** Call sites of `name(` in production code: not preceded by an identifier char and not a `fn name(` definition. */
-function callRe(name) {
-  return new RegExp(`(?<!\\bfn\\s+)(?<![A-Za-z0-9_])${name}\\s*\\(`);
+/**
+ * True if identifier `name` is referenced in production code (src is already codeOnly-filtered):
+ * any occurrence outside its definition `fn name`. A line that is a plain `use`/`pub use` import
+ * or re-export counts only when it renames the item (`name as x`); that rename is the alias case.
+ */
+function isWired(src, name) {
+  const occ = new RegExp(`(?<!\\bfn\\s+)\\b${name}\\b`);
+  const plainUse = /^(pub(\([^)]*\))?\s+)?use\s/;
+  const renamed = new RegExp(`\\b${name}\\s+as\\b`);
+  return src.split('\n').some((line) => {
+    const t = line.trim();
+    return plainUse.test(t) ? renamed.test(t) : occ.test(line);
+  });
 }
 
 function walk(dir, out = []) {
@@ -132,7 +147,7 @@ export function verify(m, env) {
           if (isTestPath(f)) continue;
           const src = codeOnly(env.read(f) ?? '');
           for (const name of a.wiringCalls ?? []) {
-            if (callRe(name).test(src)) errs.push(`C3: ${tag}ODLOZONA, ale ${f} wywołuje "${name}(" poza definicją (port podpięty w produkcji? zaktualizuj plan/status)`);
+            if (isWired(src, name)) errs.push(`C3: ${tag}ODLOZONA, but ${f} references "${name}" outside its definition and import (port wired in production? update plan/status)`);
           }
         }
       }
@@ -216,15 +231,15 @@ function addFile(env, dir, rel, text) {
 
 function selfTest(env) {
   const clone = () => JSON.parse(JSON.stringify(manifest));
-  // Negative controls (each MUST yield no FAIL): comments, test-only calls, definitions are not wiring.
+  // Negative controls (each MUST yield no FAIL): comments, definitions, plain re-exports and
+  // test code outside the scanned src dirs are not wiring.
   const negatives = [
     ['comment citing smallPartLod (not a port)',(m) => [m, readPatch(env, 'gpu/part_lod.rs', 'pub const BUCKET_BASE', '// cites smallPartLod.ts\npub const BUCKET_BASE')]],
     ['indented /// doc comment citing apply_small_part_lod (not a port)', (m) => [m, readPatch(env, 'core/merge_decor.rs', 'pub fn build_merged_mesh', '    /// cites apply_small_part_lod\npub fn build_merged_mesh')]],
-    ['port call only in a tests.rs file of src (test code)', (m) => [m, addFile(env, 'rust-port/renderer/src', 'scene/tests.rs', 'fn t() { let _ = unit_batches_lod(&u, 1.0); }')]],
-    ['port call only in a *_tests.rs file of src-tauri (test code)', (m) => [m, addFile(env, 'src-tauri/src', 'probe_tests.rs', 'fn t() { let _ = city_batches_lod(&c, 1.0); }')]],
-    ['port call only under a tests/ directory in src (test code)', (m) => [m, addFile(env, 'rust-port/renderer/src', 'tests/probe.rs', 'fn t() { let _ = small_part_cutoff(1.0, 60.0, 900.0); }')]],
-    ['port name only in a // comment in src (not a call)', (m) => [m, readPatch(env, 'core/merge_decor.rs', 'pub fn build_merged_mesh', '// see unit_batches_lod(&u, 1.0)\npub fn build_merged_mesh')]],
-    ['port definition only (fn small_part_cutoff, not a call)', (m) => [m, addFile(env, 'rust-port/renderer/src', 'gpu/probe_def.rs', 'pub fn small_part_cutoff(d: f64) -> f64 { d }')]],
+    ['port name only in a // comment in src (not a reference)', (m) => [m, readPatch(env, 'core/merge_decor.rs', 'pub fn build_merged_mesh', '// see unit_batches_lod(&u, 1.0)\npub fn build_merged_mesh')]],
+    ['port definition only (fn small_part_cutoff, not a reference)', (m) => [m, addFile(env, 'rust-port/renderer/src', 'gpu/probe_def.rs', 'pub fn small_part_cutoff(d: f64) -> f64 { d }')]],
+    ['plain pub use re-export in src (exposes the port, no call)', (m) => [m, addFile(env, 'rust-port/renderer/src', 'gpu/probe_reexport.rs', 'pub use super::part_lod::{unit_batches_lod, city_batches_lod};')]],
+    ['port call in tests/ outside the scanned src dirs (test code, not scanned)', (m) => [m, addFile(env, 'rust-port/renderer/tests', 'probe.rs', 'fn t() { let _ = unit_batches_lod(&u, 1.0); }')]],
   ];
   let negOk = 0;
   for (const [name, f] of negatives) {
@@ -255,6 +270,11 @@ function selfTest(env) {
     ['L3 wiring: production call unit_batches_lod (renderer src)', (m) => [m, readPatch(env, 'core/merge_decor.rs', 'pub fn build_merged_mesh', 'pub fn wiring_probe() { let _ = unit_batches_lod(&u, 1.0); }\npub fn build_merged_mesh')]],
     ['L3 wiring: path-qualified call small_part_cutoff (renderer src)', (m) => [m, readPatch(env, 'core/merge_decor.rs', 'pub fn build_merged_mesh', 'pub fn wiring_probe() { let _ = crate::gpu::part_lod::small_part_cutoff(1.0, 60.0, 900.0); }\npub fn build_merged_mesh')]],
     ['L3 wiring: production call city_batches_lod (src-tauri src)', (m) => [m, addFile(env, 'src-tauri/src', 'probe_wiring.rs', 'fn w() { let _ = city_batches_lod(&c, 1.0); }')]],
+    ['L3 wiring: production call in src tests.rs-named file (not exempt)', (m) => [m, addFile(env, 'rust-port/renderer/src', 'scene/probe_tests.rs', 'fn t() { let _ = unit_batches_lod(&u, 1.0); }')]],
+    ['L3 wiring: production call under src tests/ directory (not exempt)', (m) => [m, addFile(env, 'rust-port/renderer/src', 'tests/probe.rs', 'fn t() { let _ = small_part_cutoff(1.0, 60.0, 900.0); }')]],
+    ['L3 wiring: production call in src-tauri *_tests.rs file (not exempt)', (m) => [m, addFile(env, 'src-tauri/src', 'probe_tests.rs', 'fn t() { let _ = city_batches_lod(&c, 1.0); }')]],
+    ['L3 wiring: alias by value reference (let f = path::unit_batches_lod)', (m) => [m, addFile(env, 'rust-port/renderer/src', 'gpu/alias_probe.rs', 'fn a() { let f = crate::gpu::part_lod::unit_batches_lod; let _ = f(&u, 1.0); }')]],
+    ['L3 wiring: alias by use-rename (use ... as ulod)', (m) => [m, addFile(env, 'rust-port/renderer/src', 'gpu/rename_probe.rs', 'use crate::gpu::part_lod::unit_batches_lod as ulod;')]],
     ['L3 wiring: wiringCalls removed from manifest', (m) => { m.rustAnchors[2].wiringCalls = []; return [m, env]; }],
     ['unknown status', (m) => { m.rustAnchors[2].status = 'ZAMKNIETA?'; return [m, env]; }],
     ['render dir in frontend-v2', (m) => [m, { ...env, hasRenderDir: true }]],
