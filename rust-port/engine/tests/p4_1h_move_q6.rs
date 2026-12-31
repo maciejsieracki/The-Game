@@ -457,6 +457,72 @@ fn cel_wroga_w_zasiegu_konczy_na_granicy_bitwy() {
     assert_eq!((battle.battle_q, battle.battle_r), (1, 0));
 }
 
+#[test]
+fn cel_wroga_dalej_z_zapasem_wchodzi_na_heks_wroga() {
+    // K2 (D6-112): wrog na (2,0), ruch 3 >= koszt trasy 2 -> segment = cala trasa przez (1,0) na (2,0),
+    // `arrived`, `tryLaunchMarchAttack` (`hexDistance` 0 <= 1) i bitwa na heksie wroga. Web: pomiar
+    // `executeMarchStep` na 07d2fbd72 (`planned-march.ts:353`, `canOccupy` = cel ataku): movePath
+    // [(1,0),(2,0)], cost 2, arrived=true (pomiar esbuild na pinie, runda 1 D6-112).
+    let mut state = corridor(&plains(4), 3.0, 3.0);
+    state.units.push(unit(950, ENEMY, 2, 1.0, 1.0));
+    state.war.diplomacy.set_relation(
+        CivilizationPair::new(PlayerId::new(HUMAN), PlayerId::new(ENEMY)),
+        Relation::new(0.0, 0.0, RelationStatus::War),
+    );
+    let fog = PlayableFogSession::for_new_game(&state);
+    let outcome = plan_march_to(
+        &mut state,
+        UnitId::new(MOVER),
+        pos(2),
+        Some(UnitId::new(950)),
+        &fog,
+    )
+    .expect("rozkaz");
+    assert_eq!(
+        outcome,
+        MarchOrderOutcome::Segment(MarchSegmentOutcome::Moved {
+            to: pos(2),
+            path: vec![pos(1), pos(2)],
+            cost: 2.0,
+            arrived: true,
+            stop_reason: None,
+            attack_pending: true,
+        })
+    );
+    assert!(state.planned_marches.is_empty(), "plan skasowany (force)");
+    assert!(state.march_attack_targets.is_empty());
+    let battle = state.field_battle.as_ref().expect("battle open");
+    assert_eq!(battle.defender_unit_id, UnitId::new(950));
+    assert_eq!((battle.battle_q, battle.battle_r), (2, 0));
+}
+
+#[test]
+fn cel_wroga_dalej_bez_zapasu_zapisuje_plan_bez_segmentu() {
+    // K2 (D6-112): wrog na (2,0), ruch 0 -> web `planMarchTo` zapisuje plan i nie wola
+    // `executeMarchSegmentForUnit` (warunek `planningStackRuchLeft(stack) > 0` w `planMarchTo`).
+    // Brak ruchu, brak bitwy, plan z `attackUnitId` zostaje.
+    let mut state = corridor(&plains(4), 0.0, 3.0);
+    state.units.push(unit(950, ENEMY, 2, 1.0, 1.0));
+    state.war.diplomacy.set_relation(
+        CivilizationPair::new(PlayerId::new(HUMAN), PlayerId::new(ENEMY)),
+        Relation::new(0.0, 0.0, RelationStatus::War),
+    );
+    let before_units = state.units.clone();
+    let fog = PlayableFogSession::for_new_game(&state);
+    let outcome = plan_march_to(
+        &mut state,
+        UnitId::new(MOVER),
+        pos(2),
+        Some(UnitId::new(950)),
+        &fog,
+    )
+    .expect("rozkaz");
+    assert_eq!(outcome, MarchOrderOutcome::PlannedWithoutSegment);
+    assert_eq!(state.units, before_units, "brak ruchu jednostek");
+    assert_eq!(state.planned_marches, vec![plan(2, Some(950))]);
+    assert!(state.field_battle.is_none(), "brak bitwy bez zapasu ruchu");
+}
+
 // --- 8. Brak MP: plan zapisany, bez segmentu ---------------------------------------------------
 
 #[test]
