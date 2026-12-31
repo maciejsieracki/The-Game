@@ -71,3 +71,5 @@ Integracja: scal aktualny wip do tej gałęzi przez `git merge --no-ff cff160a02
 
 ## DOPISEK, RUNDA 5/10
 Integracja: partia 2 jest na wip. Scal przez `git merge --no-ff 0777f75b8c14ccd9892498b8bef6782bdc94bcf2` (bez rebase). Konflikt w src-tauri/frontend-v2/src/battlePanels/page.ts (z poz. 89, klik przez panele): zachowaj OBIE strony (podpowiedzi i prostokąty dzieci z pointer-events). Uruchom testy obu tematów i pełne bramki. Zmian poza rozwiązaniem konfliktu nie rób. Baza zakresu dla KOD-EN i przeglądu: 0777f75b8c14ccd9892498b8bef6782bdc94bcf2. Znana czerwień bazy rust-testy-po-lint („Slow engine targets”, naprawia D5), jeśli nadal występuje, nie blokuje.
+
+Aktualizacja (partia 3 na wip): zamiast SHA podanego wyżej scalaj i licz zakres od e42bc9cf781b87836a7b83613d75d25bf7d20cee. Po tym scaleniu konflikty mogą być inne niż wymienione: rozwiąż wszystkie, zachowując obie strony.
