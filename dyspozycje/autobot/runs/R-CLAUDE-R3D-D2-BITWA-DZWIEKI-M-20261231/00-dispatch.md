@@ -71,3 +71,12 @@ Runda 1 (10-operator-r1.md) zrobiła tylko pomiar i tabelę; BLOCK nie ma przycz
 3. Moduł syntezy w frontend-v2 z parametrami 1:1, klawisz M w main i w oknie 3D, sprzątanie po bitwie, testy na atrapie AudioContext.
 4. Wszystkie bramki z dispatchu, commit kodu i raportu.
 Stopka commita DOKŁADNIE jak w prompcie: `Co-Authored-By: Claude <noreply@anthropic.com>`, bez nazwy modelu (reguła działu; nie ma tu konfliktu do rozstrzygania).
+
+## DOPISEK, RUNDA 3/10 (podłączenie)
+Moduł battleAudio.ts i testy są gotowe (48705cc80b po poprawce stopki: patrz git log). Zostało podłączenie; bez niego w grze nadal panuje cisza.
+1. Rust: kanał zdarzeń dźwiękowych z okna 3D. Znajdź, gdzie src-tauri/src/gpu3d konsumuje SceneCall z playbacku (rust-port/renderer/src/battle/playback.rs tylko czytaj), i wyślij stamtąd zdarzenie (wzór: gpu3d/state_event.rs, MainEvent, battle_layer.rs) z rodzajem dźwięku dla: LungeStart, UnitProjectile, TowerProjectile, KillUnit, RoutSfx, RamStart, BoulderLaunch, WallHit oraz koniec bitwy (zwycięstwo).
+2. Front: odbiór w prawdziwym kodzie (page.ts albo main.ts), start przy geście, teardown po bitwie; klawisz M w oknie main i 3D raz na naciśnięcie.
+3. Test przez prawdziwą pętlę okna (zdarzenie bitwy → send) i test frontu przez prawdziwy odbiór; oba czerwienieją po cofnięciu.
+4. Zaktualizuj tabelę dźwięków (kolumna „port po”). Uruchom WSZYSTKIE bramki z dispatchu (cargo także), check-new-code-en: tools/i18n/check-new-code-en.mjs istnieje w katalogu głównym worktree.
+Jeżeli czegoś nie da się zrobić w allowliście, opisz konkretny plik i linię.
+Stopka commita: `Co-Authored-By: Claude <noreply@anthropic.com>`, bez nazwy modelu (decyzja działu, obowiązuje w tym repo).
