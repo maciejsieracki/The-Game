@@ -6,7 +6,7 @@ ZMIANY/COMMIT:
   - 54893038889613c2c1ad68eeaa76cc9ff5334c75 — runda 3, krok (c): front podpięty wariantem prefetch (dispatch r3 pkt 1). Gałąź claude-wip/d3-karta-budynku, worktree /tmp/claude-0/s/895838939024/scratchpad/wt-karta. Commit przed poprawką języka był 5489303888 (poprawiony przez --amend, ten sam temat).
   - Pliki (allowlista tematu: src-tauri/frontend-v2/src, runs/ tego ID; poza nią tylko tools/ opisane niżej): src/controller/cityPanelMount.ts (prefetch i unieważnienie), src/controller/entityCardRules.ts (dostawca czyta pamięć podręczną; brak wpisu = null; MOCK usunięty), src/controller/index.ts (eksporty), src/controller/buildingCardRules.test.mjs (nowy), src/ui/entityCards/buildingAdapter.ts (stan „brak wartości” = „—”), tools/repin-r4-exclusions.json (ledger buildingAdapter: 83 → 124 wyłączeń, aktualizacja wymagana przez verify-repin-r4-exclusions), tools/verify-repin-r4-exclusions.test.mjs (oczekiwana liczba wyłączeń 2296 → 2337), tools/dom-harness/mutate-c4.mjs (wzorce mutacji C4, C7, C9 dopasowane do nowego tekstu adaptera; C9 etykieta po angielsku).
   - Nie zmieniono rust-port/ ani src-tauri/src (0 plików). Nie zmieniono gra/, WERSJE.md, playbook.json, reguł D6. Nie użyto git add -A.
-  - Stopka commitu: Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com> oraz Claude-Session, zgodnie z regułą atrybucji sesji (dispatch podawał „Claude <noreply@anthropic.com>"; przyjęto regułę sesji).
+  - Stopka commitu: Co-Authored-By: Claude <model> <noreply@anthropic.com> oraz Claude-Session, zgodnie z regułą atrybucji sesji (dispatch podawał „Claude <noreply@anthropic.com>"; przyjęto regułę sesji).
   - Ten raport: commit osobny po nim (raport jest zapisany w runs/ tego ID).
 
 MECHANIZM (prefetch):

@@ -43,7 +43,7 @@ BLOKADY:
   - civBonusy: luka nazwana, bez implementacji (pkt 9).
   - Zarzut 4 (zakres): decyzja FC (pkt 4).
   - Pre-existing (nie z tej rundy): repin-ui2d 318 różnic przed zmianą (wg Operatora, nie zweryfikowano ponownie).
-  - Uwaga o atrybucji: system zlecił stopkę „Co-Authored-By: Claude Haiku 5.5”; treść zlecenia (workflow) podawała „Co-Authored-By: Claude <noreply@anthropic.com>”. Zastosowano stopkę z reguły atrybucji sesji (Haiku 5.5) oraz Claude-Session.
+  - Uwaga o atrybucji: system zlecił stopkę „Co-Authored-By: Claude <model>”; treść zlecenia (workflow) podawała „Co-Authored-By: Claude <noreply@anthropic.com>”. Zastosowano stopkę z reguły atrybucji sesji (<model>) oraz Claude-Session.
 
 TESTY (podsumowanie): harness:i18n PASS (kod 0); harness:i18n:mutate kod 0 (32 CZERWONE oczekiwane); npm run check kod 0; node --test 863 pass / 0 fail / 6 skipped; tsc kod 0; buildingCardRules.test.mjs 7/7 (mutacja: 2 fail, przywrócono bajtowo); verify-repin-r4-exclusions.test.mjs 54/54; cargo (engine, view-model, client, renderer, src-tauri --lib) test kod 0; fmt --check kod 0; clippy -D warnings kod 0; cargo +1.88.0 check --locked kod 0; bramki-przed-push (szybkie) kod 0; git diff --check kod 0; harness:c4 kod 1 (213 różnic, pkt 2/8/BLOKADY); harness:repin-ui2d kod 1 (390 różnic, pkt 8).
 
