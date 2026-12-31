@@ -242,7 +242,9 @@ fn screen_vertices(b: &MeshBatch, zoom: &LabelZoom, size: (u32, u32)) -> Vec<Vec
         .iter()
         .map(|m| {
             b.positions
-                .chunks_exact(3)
+                .as_chunks::<3>()
+                .0
+                .iter()
                 .map(|v| {
                     let at = |r: usize| {
                         f64::from(m[r]) * f64::from(v[0])
@@ -294,7 +296,7 @@ pub fn lines(
             .unwrap_or("")
             .to_owned();
         for px in screen_vertices(b, zoom, size) {
-            for s in b.indices.chunks_exact(2) {
+            for s in b.indices.as_chunks::<2>().0 {
                 let (p, q) = (px[s[0] as usize], px[s[1] as usize]);
                 edges
                     .entry(city.clone())
