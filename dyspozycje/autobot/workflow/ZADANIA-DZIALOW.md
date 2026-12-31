@@ -336,11 +336,6 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 47. NAGRODY-Z-WIOSEK — [HAIKU/high] nagrody z wiosek jak web.  Zakres obejmuje też zniknięcie wioski z mapy po nagrodzie (przejęte z D3-10; checkVillageRewardAt, main.ts:31794): pole wioski wyzerowane i pamięć złupionych wiosek w sejwie (lootedVillageHexKeys), żeby wczytanie jej nie przywracało.  Dołącz dziennik wiosek villageEventLog, limit 6 (main.ts:31955; z D3-27). (przejęte z D6-31, orkiestrator 2026-12-31)
 48. AUTO-EKSPLORACJA — [HAIKU/high] auto-eksploracja jednostek jak web (z D2-21): pole autoExplore w stanie jednostki i sejwie, komenda włączenia i wyłączenia (main.ts:26072-26098), zdejmowanie przy czuwaniu, fortyfikacji i rozkazie ręcznym, wybór celu i ruch na koniec tury (game/scout-auto-explore.ts; pin 07d2fbd72). (przejęte z D6-28, orkiestrator 2026-12-31)
 49. AI-BUDOWA-ULEPSZEN — [HAIKU/high] AI buduje ulepszenia jak web (main.ts:42934-42962, las AI znika od razu, bez stanu wycinki); po poz. 41. (przejęte z D6-42, orkiestrator 2026-12-31)
-152. OBOZY-PARYTET-SEEDY — [HAIKU/high] po poz. 45: rozmieszczenie i tick obozów barbarzyńców port vs web na seedach (wektory z pinu, game/barbarians.ts), różnice z plik:linia.
-153. BARBARZYNCY-RUCH-SEEDY — [HAIKU/high] po poz. 46: 20 tur ruchu i ataków barbarzyńców port vs web na tych samych seedach; test wektorowy.
-154. WIOSKI-NAGRODY-SEEDY — [HAIKU/high] po poz. 47: każdy rodzaj nagrody i warunek losowania port vs web (wektory z pinu), w tym wejście AI i człowieka.
-155. SEJW-STAN-MAPY — [HAIKU/high] sejw round-trip całego stanu mapy po turach: złoża, era złóż, wioski, obozy, barbarzyńcy, auto-eksploracja; stary sejw bez tych pól nadal się wczytuje.
-156. ZLOTE-MAPY-CI — [HAIKU/medium] czas testów złotych map (w tym poz. 32) w CI silnika; skrócenie bez #[ignore] i bez usuwania przypadków, z pomiarem przed/po.
 
 ## D5 CI-NARZEDZIA-I18N
 
@@ -503,6 +498,11 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 160. PARSE5-DEV — zgłoszenie parse5 (tylko dev): ocena i aktualizacja lockfile, pełne testy frontend-v2.
 161. WEB-ZGLOSZENIA-GRA — tylko raport: zgłoszenia vite/esbuild w gra/ (warianty i ryzyko); bez zmian w gra/ i bez npm run build/dev w gra/.
 162. PINY-BEZ-TOKENU — fixtures-generatory pobiera piny bez tokenu (działa, bo repo publiczne): obsługa tokenu z env w CI i jasny błąd, gdy repo stanie się prywatne; token nigdy w logach. ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-piny-fc
+152. OBOZY-PARYTET-SEEDY — [HAIKU/high] po poz. 45: rozmieszczenie i tick obozów barbarzyńców port vs web na seedach (wektory z pinu, game/barbarians.ts), różnice z plik:linia.
+153. BARBARZYNCY-RUCH-SEEDY — [HAIKU/high] po poz. 46: 20 tur ruchu i ataków barbarzyńców port vs web na tych samych seedach; test wektorowy.
+154. WIOSKI-NAGRODY-SEEDY — [HAIKU/high] po poz. 47: każdy rodzaj nagrody i warunek losowania port vs web (wektory z pinu), w tym wejście AI i człowieka.
+155. SEJW-STAN-MAPY — [HAIKU/high] sejw round-trip całego stanu mapy po turach: złoża, era złóż, wioski, obozy, barbarzyńcy, auto-eksploracja; stary sejw bez tych pól nadal się wczytuje.
+156. ZLOTE-MAPY-CI — [HAIKU/medium] czas testów złotych map (w tym poz. 32) w CI silnika; skrócenie bez #[ignore] i bez usuwania przypadków, z pomiarem przed/po.
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
