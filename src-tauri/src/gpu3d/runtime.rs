@@ -2654,7 +2654,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err) => {
-                eprintln!("SKIPPED [gpu3d large map cache]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d large map cache", &err);
                 return;
             }
         };
@@ -2977,7 +2977,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err) => {
-                eprintln!("SKIPPED [gpu3d list uploads]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d list uploads", &err);
                 return;
             }
         };
@@ -3249,7 +3249,7 @@ mod tests {
         let mut ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err) => {
-                eprintln!("SKIPPED [gpu3d perf]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d perf", &err);
                 return;
             }
         };
@@ -3471,7 +3471,7 @@ mod tests {
         let mut ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err) => {
-                eprintln!("SKIPPED [gpu3d resize targets]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d resize targets", &err);
                 return;
             }
         };
@@ -3575,7 +3575,7 @@ mod tests {
         let mut ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err) => {
-                eprintln!("SKIPPED [gpu3d pixel ratio targets]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d pixel ratio targets", &err);
                 return;
             }
         };
@@ -3625,7 +3625,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err) => {
-                eprintln!("SKIPPED [gpu3d window frames]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d window frames", &err);
                 return;
             }
         };
@@ -3730,7 +3730,7 @@ mod tests {
         let adapter = match pollster::block_on(instance.request_adapter(&options)) {
             Ok(adapter) => adapter,
             Err(err) => {
-                eprintln!("SKIPPED [gpu3d window resources]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d window resources", &err);
                 return;
             }
         };

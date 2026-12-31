@@ -502,7 +502,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(e @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d badge pixels]: no GPU adapter ({e})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d badge pixels", &e);
                 return;
             }
             Err(e) => panic!("{e}"),

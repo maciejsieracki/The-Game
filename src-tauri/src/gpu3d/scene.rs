@@ -1814,7 +1814,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d scene render]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d scene render", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
@@ -1905,7 +1905,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d window frame]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d window frame", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
@@ -2071,7 +2071,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d labels frame]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d labels frame", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
@@ -2176,7 +2176,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d window rivers]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d window rivers", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
@@ -2284,7 +2284,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d quality presets]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d quality presets", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
@@ -2443,7 +2443,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d city models]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d city models", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
@@ -2593,7 +2593,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d city alerts]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d city alerts", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
@@ -2734,7 +2734,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d selection frame]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d selection frame", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
@@ -2944,7 +2944,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d route turn labels frame]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d route turn labels frame", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
@@ -3105,7 +3105,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d start view]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d start view", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
@@ -3251,7 +3251,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d territory]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d territory", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
@@ -3731,7 +3731,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d map objects]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d map objects", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
@@ -4682,7 +4682,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d decor]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d decor", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
@@ -5070,7 +5070,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d overlays]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d overlays", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
@@ -5454,7 +5454,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => Some(ctx),
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d unit rings]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d unit rings", &err);
                 None
             }
             Err(other) => panic!("unexpected GPU error: {other}"),

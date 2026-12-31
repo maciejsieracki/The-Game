@@ -1,0 +1,92 @@
+# Tabela: test gpu3d bez adaptera, sposób pomijania PRZED i PO
+
+Pomiar PRZED: `REQUIRE_GPU=1`, wymuszony brak adaptera (`WGPU_BACKEND=vulkan VK_ICD_FILENAMES=/nonexistent/icd.json`), baza `5173292df`, `cargo test --features gpu3d --lib gpu3d` (log: `log-…/before-forced-require.log`): 304 zdanych, 10 niezdanych, 14 ignorowanych. 39 testów przechodzi CICHO (linia `SKIPPED` na stderr, wynik `ok`).
+
+Pomiar PO: ten sam tryb, zmiana w worktree (log: `log-…/after-forced-require.log`): 268 zdanych, 49 niezdanych, 14 ignorowanych (+3 nowe testy `gpu3d::test_gpu`, łącznie 331 uruchomionych). Każdy z 39 testów z grupy A kończy się błędem `GPU adapter required [...]`; 10 niezdanych z PRZED pozostaje niezdanych bez zmian. Liczba cichych pominięć: 39 → 0.
+
+Pomocnik: `src-tauri/src/gpu3d/test_gpu.rs`, funkcja `no_adapter(what, err)`. Bez `REQUIRE_GPU=1`: wiersz `SKIPPED [what]: no GPU adapter (err)` na prawdziwym stderr (przed zmianą część linii szła przez `eprintln!`, którego libtest nie pokazuje dla testu zdanego, więc CI nie widziało pominięcia). Z `REQUIRE_GPU=1`: panika `GPU adapter required [what]`.
+
+## Grupa A: pominięcie CICHE przed, błąd PO (39 testów)
+
+| Test | Plik:linia PRZED | PRZED przy REQUIRE_GPU=1 | PO |
+|---|---|---|---|
+| scene::tests::session_renders_offscreen_when_a_gpu_exists | scene.rs:1817 | ok (SKIPPED) | błąd |
+| scene::tests::window_frame_hides_unknown_relief_and_shows_known_land | scene.rs:1908 | ok (SKIPPED) | błąd |
+| scene::tests::window_labels_plates_and_city_badges_follow_fog_and_camera | scene.rs:2074 | ok (SKIPPED) | błąd |
+| scene::tests::window_rivers_follow_fog_reveal_keys_and_zoom_lod | scene.rs:2179 | ok (SKIPPED) | błąd |
+| scene::tests::quality_presets_drive_window_effects | scene.rs:2287 | ok (SKIPPED) | błąd |
+| scene::tests::window_draws_city_models_of_the_live_session | scene.rs:2446 | ok (SKIPPED) | błąd |
+| scene::tests::window_draws_revolt_and_siege_icons_over_the_city | scene.rs:2596 | ok (SKIPPED) | błąd |
+| scene::tests::window_frame_shows_selection_reachable_range_and_route | scene.rs:2737 | ok (SKIPPED) | błąd |
+| scene::tests::window_route_turn_labels_hover_pick_and_clear_selection | scene.rs:2947 | ok (SKIPPED) | błąd |
+| scene::tests::window_start_view_focuses_the_start_circle_like_the_web | scene.rs:3108 | ok (SKIPPED) | błąd |
+| scene::tests::window_draws_territory_borders_of_the_live_session | scene.rs:3254 | ok (SKIPPED) | błąd |
+| scene::tests::window_frame_shows_the_map_objects | scene.rs:3734 | ok (SKIPPED) | błąd |
+| scene::tests::window_frame_shows_the_decor_and_wonders | scene.rs:4685 | ok (SKIPPED) | błąd |
+| scene::tests::window_frame_shows_the_map_overlays | scene.rs:5073 | ok (SKIPPED) | błąd |
+| scene::tests::window_unit_ring_follows_a_change_of_relation | scene.rs:5457 | ok (SKIPPED) | błąd |
+| present::tests::equal_size_keeps_the_bytes_on_every_surface_format | present.rs:796 | ok (SKIPPED) | błąd |
+| present::tests::gpu_copy_reproduces_the_offscreen_bytes | present.rs:696 | ok (SKIPPED) | błąd |
+| present::tests::next_frame_replaces_the_shown_one | present.rs:826 | ok (SKIPPED) | błąd |
+| present::tests::smaller_frame_is_stretched_like_the_web_canvas | present.rs:903 | ok (SKIPPED) | błąd |
+| runtime::tests::large_map_draw_list_is_cached_and_frames_match | runtime.rs:2657 | ok (SKIPPED) | błąd |
+| runtime::tests::window_gpu_cache_uploads_only_changed_batches | runtime.rs:2980 | ok (SKIPPED) | błąd |
+| runtime::tests::targets_follow_resizes_without_accumulating | runtime.rs:3474 | ok (SKIPPED) | błąd |
+| runtime::tests::session_pixel_ratio_follows_scale_and_zoom_without_leaking_targets | runtime.rs:3578 | ok (SKIPPED) | błąd |
+| runtime::tests::window_frames_reach_the_screen_without_leaving_the_gpu | runtime.rs:3628 | ok (SKIPPED) | błąd |
+| runtime::tests::window_frames_do_not_accumulate_gpu_resources | runtime.rs:3733 | ok (SKIPPED) | błąd |
+| battle_camera::tests::moved_camera_changes_the_battle_picture | battle_camera.rs:1396 | ok (SKIPPED) | błąd |
+| battle_camera::tests::bars_of_every_drawn_frame_face_the_camera_like_the_web | battle_camera.rs:1508 | ok (SKIPPED) | błąd |
+| battle_camera::tests::the_first_picture_after_a_move_has_the_turned_bars | battle_camera.rs:1597 | ok (SKIPPED) | błąd |
+| plate_pick::tests::every_painted_badge_pixel_is_a_hit | plate_pick.rs:505 | ok (SKIPPED) | błąd |
+| map_ui_tests::the_state_of_main_changes_the_picture (helper `Gpu::new`) | map_ui_tests.rs:280 | ok (SKIPPED) | błąd |
+| build_ghost::tests::the_messages_of_main_reach_the_picture (helper `headless`) | build_ghost.rs:967 | ok (SKIPPED) | błąd |
+| build_ghost::tests::window_picture_shows_the_build_mode (helper `headless`) | build_ghost.rs:967 | ok (SKIPPED) | błąd |
+| build_ghost::tests::window_picture_shows_the_city_ghosts (helper `headless`) | build_ghost.rs:967 | ok (SKIPPED) | błąd |
+| build_ghost::tests::window_picture_shows_the_siege_pulse (helper `headless`) | build_ghost.rs:967 | ok (SKIPPED) | błąd |
+| siege_tests::a_storm_over_a_distant_map_is_drawn_at_the_scale_of_the_screen (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | błąd |
+| siege_tests::bars_face_the_camera_through_a_whole_storm (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | błąd |
+| siege_tests::storm_with_a_catapult_runs_from_the_start_to_the_map (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | błąd |
+| siege_tests::storm_with_a_ram_and_towers_runs_from_the_start_to_the_map (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | błąd |
+| siege_tests::the_city_panel_over_a_storm_changes_only_the_map_under_it (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | błąd |
+
+Wiersze z helperami wskazują miejsce wywołania pomocnika (`Gpu::new`, `headless`, `Screen::new`), z którego test korzysta.
+
+## Grupa A2: test ignorowany (`#[ignore]`, uruchamiany na żądanie)
+
+| Test | Plik:linia PRZED | PRZED | PO |
+|---|---|---|---|
+| runtime::tests::perf_large_map_frame_times | runtime.rs:3252 | SKIPPED, ok (przy `--ignored`) | błąd przy REQUIRE_GPU=1, SKIPPED bez niego (ten sam pomocnik; nie uruchamiano z `--ignored`, bo to pomiar) |
+
+## Grupa B: już PRZED błąd przy REQUIRE_GPU=1 (zachowanie bez zmian, ta sama ścieżka pomocnika lub panika)
+
+| Test | Plik:linia PRZED | PRZED | PO |
+|---|---|---|---|
+| e2e_tests::new_game_move_end_turn_frames | e2e_tests.rs:414 | błąd (panika) | błąd (`no_adapter` z REQUIRE_GPU=1) |
+| recovery::tests::a_failure_closes_the_battle_and_tells_main | recovery.rs:296 (`open_headless`) | błąd (panika) | błąd |
+| recovery::tests::battle_comes_back_on_a_new_device_where_it_was | recovery.rs:296 | błąd (panika) | błąd |
+| recovery::tests::errors_of_the_device_do_not_panic_and_end_it | recovery.rs:296 | błąd (panika) | błąd |
+| recovery::tests::map_comes_back_on_a_new_device | recovery.rs:296 | błąd (panika) | błąd |
+| resize_leak_tests::a_battle_has_the_pixel_ratio_of_the_screen_and_the_map_its_own | resize_leak_tests.rs:215 | błąd (assert) | błąd |
+| resize_leak_tests::battle_window_changes_free_gpu_resources | resize_leak_tests.rs:215 | błąd (assert) | błąd |
+| resize_leak_tests::map_window_changes_free_gpu_resources | resize_leak_tests.rs:215 | błąd (assert) | błąd |
+| resize_leak_tests::one_kept_resource_per_change_is_a_leak | resize_leak_tests.rs:215 | błąd (assert) | błąd |
+| resize_leak_tests::turns_of_map_and_battle_free_gpu_resources | resize_leak_tests.rs:215 | błąd (assert) | błąd |
+
+Uwaga: `recovery.rs` i `resize_leak_tests.rs` mają własne pomocniki (`open_headless`, `Gpu::new`); po zmianie wywołują `no_adapter`, a w trybie REQUIRE_GPU=1 panikują przez nie. Komunikat błędu jest ujednolicony.
+
+## Grupa C: poza zakresem (panika bez pomijania, nie zmieniono)
+
+| Miejsce | Powód |
+|---|---|
+| runtime.rs:3826 `perf_window_frame_handoff`, resize_leak_tests.rs:739 `perf_battle_frame_over_a_distant_map` (`expect("adapter")`) | Testy ignorowane; bez adaptera zawsze panikują, nie pomijają. |
+| runtime.rs:188 `init_gpu` oraz mod.rs:775 | Kod produkcyjny, nie test. |
+
+## Zgodność z konwencją rust-port
+
+`rust-port/renderer/tests/gpu_probe.rs` pomija test wyłącznie przy `RequestAdapterError::NotFound`, a każdy inny błąd kończy się niepowodzeniem; zmiennej `REQUIRE_GPU` nie czyta żaden plik `.rs` w `rust-port/`. Konwencja `REQUIRE_GPU` istnieje tylko w `src-tauri/src/gpu3d` (e2e, recovery, resize_leak) i w `.github/workflows/tauri-gpu3d.yml`. Zmiana dotyczy tylko `src-tauri/src/gpu3d`, zgodnie z allowlistą.
+
+## Dowody mutacji (tryb sprawdzający)
+
+1. Usunięty warunek paniki w `no_adapter_line` (`if false && require`): `require_gpu_turns_a_missing_adapter_into_a_failure` pada. Plik przywrócony z kopii.
+2. Jedno wywołanie `no_adapter` w `present.rs:826` zamienione z powrotem na `eprintln!("SKIPPED …")`: `skips_go_through_the_one_helper` pada z lokalizacją `present.rs:826`. Plik przywrócony z kopii.

@@ -66,6 +66,8 @@ pub mod siege_lead;
 mod siege_tests;
 pub mod state_event;
 pub mod surface;
+#[cfg(test)]
+mod test_gpu;
 pub mod window_keys;
 
 use std::path::{Path, PathBuf};
