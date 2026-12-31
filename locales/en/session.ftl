@@ -83,6 +83,18 @@ save-failed = Could not save: { $message }
 load-loading = Loading…
 load-failed = Could not load: { $message }
 
+# src/controller/saveKeys.ts and saveLabel.ts: Ctrl+S and Ctrl+L. Web pin 07d2fbd72: main.ts:37515-37523,
+# :26198, :46028, :46160, :46185; game/save-label.ts.
+quicksave-done = Quick save (turn { $turn })
+quicksave-failed = Save failed: { $message }
+quickload-done = Loaded: «{ $label }» (turn { $turn })
+quickload-missing = This save cannot be loaded.
+quickload-failed = The save could not be loaded.
+savelabel-quick = Quick save
+savelabel-year = { $year } BC
+savelabel-turn = turn { $turn }
+savelabel-game = Game
+
 # src/ui/hexInfoPanel.ts.
 hex-title = Hex q={ $q }, r={ $r }
 hex-off-map = Hex outside the map.

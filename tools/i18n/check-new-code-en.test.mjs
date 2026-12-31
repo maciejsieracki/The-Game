@@ -996,7 +996,8 @@ test('R6-2 zero base: on a tie in commit count the fallback is chosen', () => {
 test('R6-2 zero base: a candidate named like the own branch is a candidate when its tip is not head', () => {
   // Replaces the earlier rule "the own branch is never a candidate": that rule sent a merge made
   // on the wip branch to the default branch and counted the whole wip history (see the regression
-  // test "zero base on the wip branch itself" below). The own-branch flag no longer changes the base.
+  // test "zero base on the wip branch itself" below). The own-branch flag changes the base only when a
+  // candidate named like it sits at head (see the H3 tests).
   const repo = makeRepo();
   commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
   git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-other']);
@@ -1017,7 +1018,7 @@ test('R6-2 zero base: a candidate named like the own branch is a candidate when 
 });
 
 test('zero base on the wip branch itself: its remote-tracking tip is the base, so lines already pushed are not counted', () => {
-  // The local gate runs with --base 000..., --push and the current branch as own branch. The
+  // The local gate runs with --base 000..., --push and no --own-branch. The
   // remote-tracking ref of that branch is its previous tip. With that ref skipped as a candidate the
   // base fell back to the default branch, and every old line of the branch was counted again.
   // Expected: one hit, from the merged branch (feature). The old Polish line on wip is not counted.
@@ -1153,10 +1154,11 @@ test('M3 merge head already inside a candidate tip: no merge is left unlinted (0
   assert.match(run.stdout, /merges not linted 0;/);
 });
 
-// B7: a local run without --own-branch takes the current branch as the own branch, as CI does.
-test('B7 local run: the current branch is the own branch when no --own-branch is given', () => {
-  // The remote-tracking tip of the checked-out branch is its previous tip: it is the zero base for
-  // the local run (as for the explicit --own-branch run), so only the new commit is counted.
+// B7: a local run without --own-branch does not take the current branch as the own branch.
+test('B7 local run: the checked-out branch is not taken as the own branch; its remote-tracking tip is the zero base', () => {
+  // The local gate (map entry, no --own-branch) passes only the remote-tracking candidates. The
+  // remote-tracking tip of the checked-out branch is its previous tip: it is the zero base for the
+  // local run (as for the explicit --own-branch run), so only the new commit is counted.
   const repo = makeRepo();
   commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
   git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-other']);
@@ -1166,9 +1168,10 @@ test('B7 local run: the current branch is the own branch when no --own-branch is
   git(repo, ['update-ref', 'refs/remotes/origin/rust-port-wip/civ3-own', 'HEAD']);
   commit(repo, { 'tools/own2.mjs': CLEAN_JS }, 'new own commit, checked out');
   const args = ['--base', ZERO_SHA, '--fallback-base', 'main',
-    '--base-candidate', 'refs/heads/rust-port-wip/civ3-*', '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*'];
+    '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*'];
   const local = lintJson(repo, args);
   assert.equal(local.mergeBase, oldTip, 'the remote-tracking tip of the checked-out branch is the zero base');
+  assert.equal(local.ownCommits, 1, 'only the new commit is counted');
   const explicit = lintJson(repo, [...args, '--own-branch', 'rust-port-wip/civ3-own']);
   assert.equal(explicit.mergeBase, oldTip);
 });
@@ -1567,7 +1570,7 @@ test('merge head: merges deeper than the head on the other side are not linted, 
   git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature into wip', 'feature']);
   const run = lint(repo, MERGE_FLAGS);
   assert.equal(run.code, 0, run.stdout + run.stderr);
-  assert.match(run.stdout, /merge commit\(s\) deeper than the head on the other side are not linted/);
+  assert.match(run.stdout, /merge commit\(s\) deeper than the head on the other side: lines a merge brings in/);
 });
 
 test('merge head: the wip parent is behind the candidate tip and no own commit is left: the other side is checked, no crash', () => {
@@ -1620,4 +1623,210 @@ test('fallback base missing from the clone: NOT CHECKED (exit 3) with the fetch 
   const run = lint(repo, ['--base', ZERO_SHA, '--fallback-base', 'origin/main', '--push']);
   assert.equal(run.code, 3, run.stdout + run.stderr);
   assert.match(run.stderr, /gotowe polecenie: git fetch --no-tags origin main:refs\/remotes\/origin\/main/);
+});
+
+// H3 (wip tip, R1 of the wip gate): a branch at the wip tip that has no commits of its own. The wip
+// tip is a candidate at head, so it is the zero base and nothing is counted; the note says so.
+const WIP_GATE_FLAGS = [
+  '--base', ZERO_SHA, '--fallback-base', 'origin/main',
+  '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*', '--push', '--check-merged-side',
+];
+
+test('H3 fresh branch at the wip tip: no own lines, the note names the wip SHA, wip lines are not counted', () => {
+  const { repo } = wipRepo();
+  const wipTip = commit(repo, { 'tools/old.mjs': CLEAN_JS + PL_COMMENT }, 'wip: Polish comment, already on wip');
+  git(repo, ['update-ref', WIP_REF, wipTip]);
+  git(repo, ['checkout', '-q', '-b', 'fresh', wipTip]);
+
+  const json = lintJson(repo, WIP_GATE_FLAGS);
+  assert.equal(json.exitCode, 0, JSON.stringify(json.hits));
+  assert.equal(json.base, wipTip, 'the wip tip is the zero base');
+  assert.equal(json.ownCommits, 0);
+  assert.equal(json.hits.length, 0, JSON.stringify(json.hits));
+  assert.ok(
+    json.notes.some((note) => note.includes(`HEAD ${wipTip.slice(0, 12)} has no commits beyond`) && note.includes('no own lines')),
+    JSON.stringify(json.notes),
+  );
+
+  // Control: a Polish line in a commit of the fresh branch itself is still a hit.
+  commit(repo, { 'tools/n.mjs': CLEAN_JS + PL_COMMENT }, 'fresh: Polish comment');
+  const control = lintJson(repo, WIP_GATE_FLAGS);
+  assert.deepEqual(control.hits.map((hit) => hit.file), ['tools/n.mjs'], JSON.stringify(control.hits));
+});
+
+test('H3 local branch named like the wip branch at the wip tip, no --own-branch: no own lines, wip is the base', () => {
+  // The map gate runs without --own-branch. Checking out a branch with the wip name at the wip tip
+  // used to take that name as the own branch, drop the candidate at head and lint the whole history
+  // from the default branch (17981 hits). Without the flag the candidate at head is the zero base.
+  const { repo } = wipRepo();
+  const wipTip = commit(repo, { 'tools/old.mjs': CLEAN_JS + PL_COMMENT }, 'wip: Polish comment, already on wip');
+  git(repo, ['update-ref', WIP_REF, wipTip]);
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-claude-20261220', wipTip]);
+
+  const json = lintJson(repo, WIP_GATE_FLAGS);
+  assert.equal(json.exitCode, 0, JSON.stringify(json.hits));
+  assert.equal(json.base, wipTip, 'the wip tip is the zero base, not the default branch');
+  assert.equal(json.ownCommits, 0);
+  assert.equal(json.hits.length, 0, JSON.stringify(json.hits));
+  assert.ok(
+    json.notes.some((note) => note.includes(`HEAD ${wipTip.slice(0, 12)} has no commits beyond`) && note.includes('no own lines')),
+    JSON.stringify(json.notes),
+  );
+
+  // Control: a Polish line in a new commit of this branch is still a hit, and the base stays the wip tip.
+  commit(repo, { 'tools/n.mjs': CLEAN_JS + PL_COMMENT }, 'new commit on the wip-named branch: Polish comment');
+  const control = lintJson(repo, WIP_GATE_FLAGS);
+  assert.equal(control.base, wipTip, JSON.stringify(control.notes));
+  assert.deepEqual(control.hits.map((hit) => hit.file), ['tools/n.mjs'], JSON.stringify(control.hits));
+});
+
+test('H3 push of the wip branch itself: its own tip at head is still linted from the default branch', () => {
+  // CI sets --own-branch to the pushed branch. Its remote-tracking ref already points at head, so
+  // the pushed commits must be counted (a new wip branch has no previous tip).
+  const { repo, root } = wipRepo();
+  const wipTip = commit(repo, { 'tools/old.mjs': CLEAN_JS + PL_COMMENT }, 'wip: Polish comment, pushed now');
+  git(repo, ['update-ref', WIP_REF, wipTip]);
+
+  const json = lintJson(repo, [...WIP_GATE_FLAGS, '--own-branch', 'rust-port-wip/civ3-claude-20261220']);
+  assert.equal(json.base, root, 'the default branch is the base for the pushed wip branch');
+  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/old.mjs'], JSON.stringify(json.hits));
+});
+
+test('H5 push at the wip tip with a non-zero base: base..head is counted as before, a Polish line is still a hit', () => {
+  // CI (--push --base <previous tip>) on a branch named otherwise whose head is the wip tip. The
+  // candidate at head is not excluded here, so the commits above the base are linted, as in the
+  // script before the H3 change (the count and the red verdict are unchanged).
+  const { repo, root } = wipRepo();
+  const wipTip = commit(repo, { 'tools/old.mjs': CLEAN_JS + PL_COMMENT }, 'wip: Polish comment, already on wip');
+  git(repo, ['update-ref', WIP_REF, wipTip]);
+  git(repo, ['checkout', '-q', '-b', 'dzial-x', wipTip]);
+
+  const json = lintJson(repo, [
+    '--base', root, '--fallback-base', 'origin/main', '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*',
+    '--own-branch', 'dzial-x', '--push', '--mode', 'error',
+  ]);
+  assert.equal(json.base, root);
+  assert.equal(json.ownCommits, 2, JSON.stringify(json.notes));
+  assert.equal(json.exitCode, 1, JSON.stringify(json.hits));
+  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/old.mjs'], JSON.stringify(json.hits));
+});
+
+test('H4 merge head without any wip ref: NOT CHECKED (exit 3) and the default branch history is not linted', () => {
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'root');
+  git(repo, ['update-ref', 'refs/remotes/origin/main', root]);
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/b.mjs': CLEAN_JS }, 'feature');
+  git(repo, ['checkout', '-q', '-b', 'own', root]);
+  commit(repo, { 'tools/c.mjs': CLEAN_JS + PL_COMMENT }, 'own: Polish comment');
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature', 'feature']);
+
+  const flags = [...WIP_GATE_FLAGS, '--mode', 'error'];
+  const run = lint(repo, flags);
+  assert.equal(run.code, 3, run.stdout + run.stderr);
+  assert.doesNotMatch(run.stdout, /::error/);
+  assert.match(run.stdout, /^nie sprawdzono: nie ustalono strony wip scalenia/m);
+  assert.match(run.stdout, /git fetch --no-tags origin/);
+});
+
+// A merge that stops on a conflict. The caller writes the resolution and commits it with commit(),
+// which concludes the merge. git merge exits non-zero here, so the status is not checked.
+function mergeLeavingConflict(repo, branch) {
+  spawnSync('git', ['-C', repo, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+    '-c', 'commit.gpgsign=false', 'merge', '--no-ff', '-q', '-m', `merge ${branch}`, branch], { encoding: 'utf8' });
+}
+
+test('conflict resolution: a Polish line written by hand in the merge is a hit (plain range, CI shape)', () => {
+  // The merge resolves a conflict with a Polish comment that neither parent has: the merge is the
+  // only commit that added the line, so it is the merger's own line and must block.
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/c.mjs': 'export const a = 1;\n' }, 'root');
+  git(repo, ['update-ref', 'refs/remotes/origin/main', root]);
+  git(repo, ['checkout', '-q', '-b', 'left', root]);
+  commit(repo, { 'tools/c.mjs': 'export const a = 2;\n' }, 'left');
+  git(repo, ['checkout', '-q', '-b', 'right', root]);
+  commit(repo, { 'tools/c.mjs': 'export const a = 3;\n' }, 'right');
+  git(repo, ['checkout', '-q', 'left']);
+  mergeLeavingConflict(repo, 'right');
+  commit(repo, { 'tools/c.mjs': PL_COMMENT + 'export const a = 3;\n' }, 'merge: resolve conflict');
+  const json = lintJson(repo, ['--base', root, '--fallback-base', 'origin/main', '--mode', 'error']);
+  assert.equal(json.exitCode, 1, JSON.stringify(json));
+  assert.deepEqual(json.hits.map((hit) => `${hit.file}:${hit.kind}`), ['tools/c.mjs:comment'], JSON.stringify(json.hits));
+});
+
+test('conflict resolution: a Polish line the resolution keeps from a parent is not counted again', () => {
+  // The Polish comment is in the other side (right), which is not on the first-parent path of the
+  // merge and is not an own commit. The resolution keeps that line, so no parent-free line is added.
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/c.mjs': 'export const a = 1;\n' }, 'root');
+  git(repo, ['update-ref', 'refs/remotes/origin/main', root]);
+  git(repo, ['checkout', '-q', '-b', 'right', root]);
+  commit(repo, { 'tools/c.mjs': PL_COMMENT + 'export const a = 3;\n' }, 'right: Polish comment');
+  git(repo, ['checkout', '-q', '-b', 'left', root]);
+  commit(repo, { 'tools/c.mjs': 'export const a = 2;\n' }, 'left');
+  mergeLeavingConflict(repo, 'right');
+  commit(repo, { 'tools/c.mjs': PL_COMMENT + 'export const a = 3;\n' }, 'merge: keep the other side');
+  const json = lintJson(repo, ['--base', root, '--fallback-base', 'origin/main', '--mode', 'error']);
+  assert.equal(json.exitCode, 0, JSON.stringify(json));
+  assert.equal(json.hits.length, 0, JSON.stringify(json.hits));
+  assert.equal(json.mergedInSkipped, 1, JSON.stringify(json));
+});
+
+test('conflict resolution on wip with --check-merged-side: a Polish line written by hand is a hit', () => {
+  // The head merge has one side at the wip tip (exact match, so the wip side is known). The line the
+  // resolution writes by hand is in no parent: the head pass counts it.
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/c.mjs': 'export const a = 1;\n' }, 'root');
+  git(repo, ['update-ref', 'refs/remotes/origin/main', root]);
+  git(repo, ['checkout', '-q', '-b', 'wip']);
+  const wipTip = commit(repo, { 'tools/c.mjs': 'export const a = 4;\n' }, 'wip work');
+  git(repo, ['update-ref', WIP_REF, wipTip]);
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/c.mjs': 'export const a = 5;\n' }, 'feature: own');
+  mergeLeavingConflict(repo, 'wip');
+  commit(repo, { 'tools/c.mjs': PL_COMMENT + 'export const a = 5;\n' }, 'merge wip: resolve conflict');
+  const json = lintJson(repo, [...WIP_GATE_FLAGS, '--mode', 'error']);
+  assert.equal(json.exitCode, 1, JSON.stringify(json));
+  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/c.mjs'], JSON.stringify(json.hits));
+});
+
+test('zero base with a configured wip pattern and no wip ref in the clone: NOT CHECKED (exit 3) with the fetch', () => {
+  // Without the wip ref the base would be the default branch and its whole history would be linted.
+  // The check must say NOT CHECKED, never red on history and never green.
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'root');
+  git(repo, ['update-ref', 'refs/remotes/origin/main', root]);
+  git(repo, ['checkout', '-q', '-b', 'own', root]);
+  commit(repo, { 'tools/c.mjs': CLEAN_JS + PL_COMMENT }, 'own: Polish comment');
+  const flags = [
+    '--base', ZERO_SHA, '--fallback-base', 'origin/main', '--push', '--mode', 'error',
+    '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*',
+  ];
+  const run = lint(repo, flags);
+  assert.equal(run.code, 3, run.stdout + run.stderr);
+  assert.doesNotMatch(run.stdout, /::error/);
+  assert.match(run.stdout, /^nie sprawdzono: brak refu wip/m);
+  assert.match(run.stdout, /git fetch --no-tags origin/);
+  // Without any configured wip pattern the same range is linted as before (the guard is opt-in by pattern).
+  const plain = lint(repo, ['--base', ZERO_SHA, '--fallback-base', 'origin/main', '--push', '--mode', 'error']);
+  assert.equal(plain.code, 1, plain.stdout + plain.stderr);
+  assert.doesNotMatch(plain.stdout, /nie sprawdzono:/);
+});
+
+test('conflict resolution: a line the merge repeats from a parent (text in a parent) is not counted as the merger\'s own', () => {
+  // The right side has the Polish comment once. The resolution keeps it and repeats it at the end: blame
+  // gives the second copy to the merge, but a parent has that text, so the rule for lines brought in by
+  // the merge applies and nothing blocks.
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/c.mjs': 'export const a = 1;\n' }, 'root');
+  git(repo, ['update-ref', 'refs/remotes/origin/main', root]);
+  git(repo, ['checkout', '-q', '-b', 'right', root]);
+  commit(repo, { 'tools/c.mjs': PL_COMMENT + 'export const a = 3;\n' }, 'right: Polish comment');
+  git(repo, ['checkout', '-q', '-b', 'left', root]);
+  commit(repo, { 'tools/c.mjs': 'export const a = 2;\n' }, 'left');
+  mergeLeavingConflict(repo, 'right');
+  commit(repo, { 'tools/c.mjs': PL_COMMENT + 'export const a = 3;\n' + PL_COMMENT }, 'merge: repeat the line');
+  const json = lintJson(repo, ['--base', root, '--fallback-base', 'origin/main', '--mode', 'error']);
+  assert.equal(json.exitCode, 0, JSON.stringify(json));
+  assert.equal(json.hits.length, 0, JSON.stringify(json.hits));
 });

@@ -56,7 +56,7 @@ jobs:
           df -h /
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # The web pin commit is not an ancestor of the checked-out ref and the
       # checkout is shallow, so tests that read pinned web sources via
@@ -130,7 +130,7 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Rust 1.100.1 with quality tools
         id: rust
@@ -172,7 +172,7 @@ jobs:
         run: git config --global core.autocrlf false
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # The web pin commit is not an ancestor of the checked-out ref and the
       # checkout is shallow, so tests that read pinned web sources via
@@ -236,15 +236,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
-
-      - name: Guard tests
-        run: node --test tools/rust-testy-po-lint.test.mjs
 
       - name: Guard on repository
         run: node tools/rust-testy-po-lint.mjs

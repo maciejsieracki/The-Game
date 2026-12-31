@@ -47,6 +47,11 @@
       "desc": "Zmiana tekstu portu wynikająca z decyzji właściciela 2026-12-23 (poz. 44 rejestru D5, wariant B: nazwy z kodu w tekstach dla gracza zastąpione zwykłymi słowami, R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą z kodu (np. „Utwórz sesję w Rust”, „PorPct”); różnica jest jawna, a DOM/LOG reszty ekranu bez zmian. Port pokazuje wartość z locales/pl po zmianie.",
       "ref": "R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224; locales/pl (143 klucze, 10b-k1-tabela-przed-po-r1.md); tools/i18n-web-divergence.json (rodzaj nazwa-z-kodu)",
       "bug": false
+    },
+    "POPRAWKA_DIAKRYTYKI": {
+      "desc": "Poprawa polskich znaków w porcie (R-CLAUDE-D5-I18N-RESZTKI-PO-46-20261225, T4): wiersz podsumowania „Barbarzyncy” dla poziomu latwy pokazuje w porcie „Łatwy”, a web „Latwy”. Zmieniony wyłącznie znak diakrytyczny w jednym słowie.",
+      "ref": "R-CLAUDE-D5-I18N-RESZTKI-PO-46-20261225; locales/pl/newgame.ftl ng-sum-easy; tools/i18n-web-divergence.json (klucz ng-sum-easy, rodzaj diakrytyki); gra/src/ui/newGameFlow.ts @86d510c66 ~l.2236 `? 'Latwy'`",
+      "bug": false
     }
   },
   "entries": [
@@ -857,6 +862,18 @@
       ],
       "category": "RUST_START_STEP",
       "note": "web=content:1102x601 | port=content:842x601"
+    },
+    {
+      "scenario": "k4-siatka-dodatkowe",
+      "kind": "DOM",
+      "part": "body",
+      "id": "d376d23c8211b307",
+      "viewports": [
+        "1280x720",
+        "360x640"
+      ],
+      "category": "POPRAWKA_DIAKRYTYKI",
+      "note": "@ div.gen > div.gp > div.pr > span.v | web=\"Latwy\" | port=\"Łatwy\""
     },
     {
       "scenario": "k4-siatka-dodatkowe",

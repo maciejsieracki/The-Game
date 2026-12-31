@@ -38,17 +38,16 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Rust 1.100.1
         uses: dtolnay/rust-toolchain@1.100.1
 
-      # The toolchain pin guard (msrv-spojnosc) runs in these steps too: it scans every
-      # workflow, so it must trigger on workflow changes, which this workflow's paths cover.
+      # The toolchain pin guard (msrv-spojnosc) repository check runs in the step below. Its self-test
+      # runs in tools-testy.yml, which covers every tools/**/*.test.mjs file.
       - name: Guard self-test
         run: |
           node --test tools/cargo-locked-check.test.mjs
-          node --test tools/msrv-spojnosc.test.mjs
 
       - name: Guard on repository
         run: |

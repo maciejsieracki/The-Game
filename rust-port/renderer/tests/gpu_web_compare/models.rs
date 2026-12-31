@@ -32,8 +32,8 @@ use civ_renderer::models::wonders::PlacedWonder;
 use civ_renderer::terrain::TerrainScene;
 use std::slice::from_ref;
 
-type Hex = (i32, i32);
-type Boxes = Vec<(String, [f64; 4])>;
+pub type Hex = (i32, i32);
+pub type Boxes = Vec<(String, [f64; 4])>;
 
 pub const RELIEF: &str = "relief_objects";
 pub const GALLEY: &str = "galley";
@@ -113,7 +113,7 @@ const ROAD_HEXES: [(Hex, bool); 10] = [
     ((19, 13), false),
 ];
 
-fn index(full: &fixture::FullMap, (q, r): Hex) -> usize {
+pub fn index(full: &fixture::FullMap, (q, r): Hex) -> usize {
     usize::try_from(r * i32::try_from(full.view.width).unwrap() + q).unwrap()
 }
 
@@ -227,30 +227,30 @@ fn road_links() -> Vec<(Hex, Hex, usize)> {
     out
 }
 
-fn at(kind: &str, (q, r): Hex) -> String {
+pub fn at(kind: &str, (q, r): Hex) -> String {
     format!("{kind}@{q},{r}")
 }
 
-fn batch_box(batches: &[MeshBatch], cam: &WebInitialCamera) -> [f64; 4] {
+pub fn batch_box(batches: &[MeshBatch], cam: &WebInitialCamera) -> [f64; 4] {
     batches_box(batches, cam).expect("object drawn")
 }
 
 /// ROI label of `WEB_COMPARE_DROP_LABEL` / `WEB_COMPARE_KEEP_DECOR`.
-fn env_label(name: &str) -> Option<String> {
+pub fn env_label(name: &str) -> Option<String> {
     let v = std::env::var(name).ok()?;
     report(&format!("WEB COMPARE: negative test, {name}={v}"));
     Some(v)
 }
 
 /// The label left out of the Rust frame; it must be one of `boxes`.
-fn dropped(boxes: &Boxes) -> Option<String> {
+pub fn dropped(boxes: &Boxes) -> Option<String> {
     let first = || std::env::var_os("WEB_COMPARE_DROP_OBJECT").map(|_| boxes[0].0.clone());
     let label = env_label("WEB_COMPARE_DROP_LABEL").or_else(first)?;
     assert!(boxes.iter().any(|b| b.0 == label), "no ROI {label}");
     Some(label)
 }
 
-fn rois(boxes: &Boxes) -> serde_json::Value {
+pub fn rois(boxes: &Boxes) -> serde_json::Value {
     for (l, b) in boxes {
         let inside =
             b[0] >= 0.0 && b[1] >= 0.0 && b[2] <= f64::from(FRAME_W) && b[3] <= f64::from(FRAME_H);

@@ -51,15 +51,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
-
-      - name: Testy strażnika
-        run: node --test tools/rust-lint-coverage.test.mjs
 
       - name: Strażnik na repo
         run: node tools/rust-lint-coverage.mjs
@@ -78,7 +75,7 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Rust 1.100.1 with quality tools
         id: rust
@@ -107,7 +104,7 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Rust 1.100.1 with quality tools
         id: rust
@@ -142,7 +139,7 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Rust 1.100.1
         uses: dtolnay/rust-toolchain@1.100.1
@@ -168,7 +165,7 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Rust 1.100.1
         uses: dtolnay/rust-toolchain@1.100.1
@@ -192,7 +189,7 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Rust 1.100.1 with quality tools
         id: rust
@@ -221,7 +218,7 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # Biblioteki systemowe WebKitGTK/Tauri - ta sama lista co tools/cloud-setup.sh.
       - name: Biblioteki systemowe Tauri (Linux)
@@ -231,7 +228,7 @@ jobs:
             libayatana-appindicator3-dev libxdo-dev build-essential file
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm

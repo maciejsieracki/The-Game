@@ -27,7 +27,7 @@ jobs:
       CARGO_BUILD_JOBS: 2
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Rust 1.100.1
         uses: dtolnay/rust-toolchain@1.100.1
@@ -44,7 +44,7 @@ jobs:
           rustup show active-toolchain
 
       - name: Install Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
@@ -62,7 +62,7 @@ jobs:
         run: cargo tauri build --bundles msi,nsis --ci -- --locked
 
       - name: Upload unsigned MSI and NSIS artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: civ-the-game-windows-x64-installers
           path: |

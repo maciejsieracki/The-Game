@@ -107,3 +107,5 @@ mod p6_5b_format;
 mod p6_5b_manpower;
 #[path = "../p6_5b_replenish.rs"]
 mod p6_5b_replenish;
+#[path = "../p6_5b_tables.rs"]
+mod p6_5b_tables;

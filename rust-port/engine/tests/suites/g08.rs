@@ -107,3 +107,5 @@ mod p6_repin_b_ration_era;
 mod p6_repin_b_recompute_era;
 #[path = "../p6_repin_budynki_b_obrona_web.rs"]
 mod p6_repin_budynki_b_obrona_web;
+#[path = "../p6_repin_c_construction.rs"]
+mod p6_repin_c_construction;

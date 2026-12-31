@@ -43,7 +43,9 @@
 //! - the primitive topology ([`BatchTopology`]): triangles or line segments
 //!   (`THREE.LineLoop` closed into a segment list, 1 px wide like WebGL).
 
+use std::borrow::Borrow;
 use std::collections::HashMap;
+use std::sync::Arc;
 use std::time::Instant;
 
 use super::context::GpuContext;
@@ -198,8 +200,9 @@ pub struct BatchTexture {
     pub width: u32,
     /// Height in texels.
     pub height: u32,
-    /// RGBA8 texels, row 0 = top row of the image.
-    pub rgba: Vec<u8>,
+    /// RGBA8 texels, row 0 = top row of the image. Shared: a clone of the
+    /// texture (a billboard turned to the camera every frame) copies no texel.
+    pub rgba: Arc<Vec<u8>>,
     /// `texture.colorSpace === SRGBColorSpace`: texels are decoded from sRGB
     /// when sampled; otherwise (`NoColorSpace`, three's default for a
     /// `CanvasTexture`) they are used as they are.
@@ -249,7 +252,7 @@ impl BatchTexture {
             };
             (g.clamp(0.0, 1.0) * 255.0).round() as u8
         };
-        let mut out = vec![(self.width, self.height, self.rgba.clone())];
+        let mut out = vec![(self.width, self.height, self.rgba.to_vec())];
         if !self.mipmaps {
             return out;
         }
@@ -363,6 +366,13 @@ pub struct MeshBatch {
     pub material: BatchMaterial,
     /// `object.renderOrder`.
     pub render_order: i32,
+    /// `renderOrder` of the nearest `THREE.Group` over the object, 0 without
+    /// one: three r169 `projectObject` hands it down as `groupOrder`, which its
+    /// render lists compare before `renderOrder` (`WebGLRenderLists.js`,
+    /// `painterSortStable` / `reversePainterSortStable`). The web map sets it
+    /// for the tokens on city hexes (`units.ts:5999-6002`) and the siege markers
+    /// with their camps (`siegeMarker.ts:107`, `:208`).
+    pub group_order: i32,
     /// Local-space point whose view depth orders this batch among the
     /// transparent ones: three r169 `projectObject` takes
     /// `geometry.boundingSphere.center` for a `Mesh` / `Line` (the centre of
@@ -381,6 +391,18 @@ pub struct MeshBatch {
     /// instance matrices are `f32` in the web too). Code that replaces
     /// `matrices` must reset it.
     pub sort_point: Option<[f64; 3]>,
+}
+
+/// A [`MeshBatch`] shared by the export caches, the object list and the draw
+/// list of the map window: a three mesh lives in the scene until it changes,
+/// so a batch that did not change is never copied, only counted
+/// (R-CLAUDE-R3D-D1-OKNO-LISTA-PARTII-20261224). The draw functions take
+/// lists of `MeshBatch` and of `SharedBatch` alike.
+pub type SharedBatch = Arc<MeshBatch>;
+
+/// The batches of a list, whichever way it holds them.
+fn batch_refs<B: Borrow<MeshBatch>>(batches: &[B]) -> Vec<&MeshBatch> {
+    batches.iter().map(Borrow::borrow).collect()
 }
 
 /// `geometry.computeBoundingSphere().center` of a flat `xyz` position list:
@@ -571,7 +593,9 @@ impl PipelineKey {
             side: b.material.side,
             flipped: b.flipped(),
             transparent: b.material.transparent,
-            depth_write: b.material.depth_write,
+            // WebGL writes no depth while the depth test is disabled
+            // (`WebGLState.js`, `setTest`), whatever `depthWrite` says; wgpu does.
+            depth_write: b.material.depth_write && b.material.depth_test,
             depth_test: b.material.depth_test,
             samples,
         }
@@ -886,7 +910,7 @@ fn encode_shadow_pass(
     encoder: &mut wgpu::CommandEncoder,
     view: &wgpu::TextureView,
     shadow: Option<&ShadowSettings>,
-    batches: &[MeshBatch],
+    batches: &[&MeshBatch],
 ) {
     let device = &ctx.device;
     let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
@@ -909,6 +933,7 @@ fn encode_shadow_pass(
     };
     let casters: Vec<&MeshBatch> = batches
         .iter()
+        .copied()
         .filter(|b| casts_shadow(b) && !b.matrices.is_empty() && !b.indices.is_empty())
         .collect();
     if casters.is_empty() {
@@ -1208,12 +1233,12 @@ impl InstanceSphereCache {
     /// reused, those of batches no longer drawn are dropped.
     fn draw_order<T: Copy + Into<f64>>(
         &mut self,
-        batches: &[MeshBatch],
+        batches: &[&MeshBatch],
         view_proj: &[T; 16],
     ) -> Vec<usize> {
         self.frame += 1;
         self.computed = 0;
-        let order = draw_order_by(batches, view_proj, |i| self.point(&batches[i]));
+        let order = draw_order_by(batches, view_proj, |i| self.point(batches[i]));
         let frame = self.frame;
         self.spheres.retain(|s| s.used == frame);
         order
@@ -1245,35 +1270,35 @@ impl InstanceSphereCache {
 /// uniform matrix gives the same order except for depths closer than its
 /// precision.
 #[must_use]
-pub fn draw_order<T: Copy + Into<f64>>(batches: &[MeshBatch], view_proj: &[T; 16]) -> Vec<usize> {
-    draw_order_by(batches, view_proj, |i| instanced_sort_point(&batches[i]))
+pub fn draw_order<T: Copy + Into<f64>, B: Borrow<MeshBatch>>(
+    batches: &[B],
+    view_proj: &[T; 16],
+) -> Vec<usize> {
+    let batches = &batch_refs(batches);
+    draw_order_by(batches, view_proj, |i| instanced_sort_point(batches[i]))
 }
 
 /// [`draw_order`] with the instance bounding sphere centre of batch `i`
 /// supplied by `instance_point` (called only for transparent batches with
 /// more than one instance and a [`MeshBatch::sort_center`]).
 fn draw_order_by<T: Copy + Into<f64>>(
-    batches: &[MeshBatch],
+    batches: &[&MeshBatch],
     view_proj: &[T; 16],
     mut instance_point: impl FnMut(usize) -> Option<[f64; 3]>,
 ) -> Vec<usize> {
     let mut opaque: Vec<usize> = (0..batches.len())
         .filter(|&i| !batches[i].material.transparent)
         .collect();
-    opaque.sort_by_key(|&i| batches[i].render_order);
+    let order = |i: usize| (batches[i].group_order, batches[i].render_order);
+    opaque.sort_by_key(|&i| order(i));
     let mut transparent: Vec<(usize, f64)> = (0..batches.len())
         .filter(|&i| batches[i].material.transparent)
         .map(|i| {
-            let depth = view_depth(view_proj, &batches[i], || instance_point(i));
+            let depth = view_depth(view_proj, batches[i], || instance_point(i));
             (i, depth)
         })
         .collect();
-    transparent.sort_by(|a, b| {
-        batches[a.0]
-            .render_order
-            .cmp(&batches[b.0].render_order)
-            .then(b.1.total_cmp(&a.1))
-    });
+    transparent.sort_by(|a, b| order(a.0).cmp(&order(b.0)).then(b.1.total_cmp(&a.1)));
     opaque.extend(transparent.into_iter().map(|(i, _)| i));
     opaque
 }
@@ -1290,7 +1315,7 @@ pub fn render_batches(
     ctx: &GpuContext,
     width: u32,
     height: u32,
-    batches: &[MeshBatch],
+    batches: &[impl Borrow<MeshBatch>],
     camera: &(impl DrawCamera + ?Sized),
     lights: &SceneLights,
     clear_color: [f64; 4],
@@ -1327,7 +1352,7 @@ pub fn render_batches_with(
     ctx: &GpuContext,
     width: u32,
     height: u32,
-    batches: &[MeshBatch],
+    batches: &[impl Borrow<MeshBatch>],
     camera: &(impl DrawCamera + ?Sized),
     lights: &SceneLights,
     clear_color: [f64; 4],
@@ -1364,7 +1389,7 @@ pub fn render_batches_with_target(
     ctx: &GpuContext,
     width: u32,
     height: u32,
-    batches: &[MeshBatch],
+    batches: &[impl Borrow<MeshBatch>],
     camera: &(impl DrawCamera + ?Sized),
     lights: &SceneLights,
     clear_color: [f64; 4],
@@ -1396,7 +1421,7 @@ pub fn render_batches_cached(
     ctx: &GpuContext,
     width: u32,
     height: u32,
-    batches: &[MeshBatch],
+    batches: &[impl Borrow<MeshBatch>],
     camera: &(impl DrawCamera + ?Sized),
     lights: &SceneLights,
     clear_color: [f64; 4],
@@ -1432,13 +1457,14 @@ pub fn render_batches_cached_target(
     ctx: &GpuContext,
     width: u32,
     height: u32,
-    batches: &[MeshBatch],
+    batches: &[impl Borrow<MeshBatch>],
     camera: &(impl DrawCamera + ?Sized),
     lights: &SceneLights,
     clear_color: [f64; 4],
     effects: &FrameEffects,
     cache: &mut ShadowMapCache,
 ) -> Result<wgpu::Texture, GpuError> {
+    let batches = &batch_refs(batches);
     check_size(ctx, width, height)?;
     if let Some(s) = &effects.shadow {
         check_size(ctx, s.map_size, s.map_size)?;
@@ -1549,7 +1575,7 @@ pub fn render_batches_cached_target(
         &BatchTexture {
             width: 1,
             height: 1,
-            rgba: vec![255; 4],
+            rgba: vec![255; 4].into(),
             srgb: false,
             flip_y: false,
             mipmaps: false,
@@ -1571,7 +1597,7 @@ pub fn render_batches_cached_target(
         .spheres
         .draw_order(batches, &sort_view_proj(&cam_world, &cam_projection))
         .into_iter()
-        .map(|i| &batches[i])
+        .map(|i| batches[i])
         .filter(|b| !b.matrices.is_empty() && !b.indices.is_empty())
         .map(|b| {
             let key = PipelineKey::of(b, samples);
@@ -1946,7 +1972,7 @@ fn mesh_pass_shared(ctx: &GpuContext) -> MeshPassShared {
         &BatchTexture {
             width: 1,
             height: 1,
-            rgba: vec![255; 4],
+            rgba: vec![255; 4].into(),
             srgb: false,
             flip_y: false,
             mipmaps: false,
@@ -2009,7 +2035,7 @@ pub fn render_batches_persistent_target(
     ctx: &GpuContext,
     width: u32,
     height: u32,
-    batches: &[MeshBatch],
+    batches: &[impl Borrow<MeshBatch>],
     camera: &(impl DrawCamera + ?Sized),
     lights: &SceneLights,
     clear_color: [f64; 4],
@@ -2017,6 +2043,7 @@ pub fn render_batches_persistent_target(
     cache: &mut GpuFrameCache,
 ) -> Result<wgpu::Texture, GpuError> {
     let t_setup = Instant::now();
+    let batches = &batch_refs(batches);
     check_size(ctx, width, height)?;
     if let Some(s) = &effects.shadow {
         check_size(ctx, s.map_size, s.map_size)?;
@@ -2134,7 +2161,7 @@ pub fn render_batches_persistent_target(
     let t_meshes = Instant::now();
     stats.instance_spheres = cache.shadow.spheres.computed();
     for i in order {
-        let b = &batches[i];
+        let b = batches[i];
         if b.matrices.is_empty() || b.indices.is_empty() {
             continue;
         }
@@ -2304,6 +2331,7 @@ mod tests {
                 ..BatchMaterial::lambert_flat()
             },
             render_order: order,
+            group_order: 0,
             sort_center: None,
             sort_point: None,
         }
@@ -2325,6 +2353,11 @@ mod tests {
             batch(-1, true, 0.1),
         ];
         assert_eq!(draw_order(&b, &id), vec![2, 1, 4, 3, 0]);
+        // `groupOrder` wins over `renderOrder` (three r169 `WebGLRenderLists.js`).
+        let mut in_group = b;
+        in_group[4].group_order = 55;
+        in_group[2].group_order = 55;
+        assert_eq!(draw_order(&in_group, &id), vec![1, 2, 3, 0, 4]);
     }
 
     #[test]
@@ -2512,7 +2545,7 @@ mod tests {
             }
             let all = std::slice::from_ref(b);
             for repeat in 0..5 {
-                let order = cache.draw_order(all, &id);
+                let order = cache.draw_order(&batch_refs(all), &id);
                 assert_eq!(order, vec![0]);
                 let expected = usize::from(repeat == 0);
                 assert_eq!(cache.computed(), expected, "case {n} frame {repeat}");
@@ -2525,7 +2558,7 @@ mod tests {
         let mut tinted = cases[4].0.clone();
         tinted.colors[0] = [0.5; 3];
         tinted.material.opacity = 0.25;
-        cache.draw_order(&[tinted], &id);
+        cache.draw_order(&[&tinted], &id);
         assert_eq!(cache.computed(), 0);
     }
 

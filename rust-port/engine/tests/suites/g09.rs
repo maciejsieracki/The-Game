@@ -7,8 +7,6 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
-#[path = "../p6_repin_c_construction.rs"]
-mod p6_repin_c_construction;
 #[path = "../p6_repin_d2_full.rs"]
 mod p6_repin_d2_full;
 #[path = "../p6_repin_d2_head.rs"]
@@ -107,3 +105,7 @@ mod p6_repin_wojna_b_army_consolidation;
 mod p6_repin_wojna_c_move_range;
 #[path = "../p6_repin_wojna_c_war_brake.rs"]
 mod p6_repin_wojna_c_war_brake;
+#[path = "../p6_repin_wojna_d_engage.rs"]
+mod p6_repin_wojna_d_engage;
+#[path = "../p6_repin_wojna_d_vectors.rs"]
+mod p6_repin_wojna_d_vectors;
