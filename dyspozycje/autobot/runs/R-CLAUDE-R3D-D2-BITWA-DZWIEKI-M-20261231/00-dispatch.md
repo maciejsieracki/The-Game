@@ -63,3 +63,11 @@ Po D1-26 (claude-d1-okno-lista-fc@918de8e55, info D1 dot. D2-49): lista okna trz
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-bitwa-dzwieki-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/10 (wdrożenie)
+Runda 1 (10-operator-r1.md) zrobiła tylko pomiar i tabelę; BLOCK nie ma przyczyny zewnętrznej. W tej rundzie WDRÓŻ temat do końca, nie kończ na analizie.
+1. Doczytaj web: battleScene.ts obwiednie taranu i katapulty (ok. :7366-7390, :7608-7625), koniec bitwy (ok. :10673), pozostałe wywołania _sfx*.
+2. Łącznik zdarzeń bitwy z gpu3d do frontu (wzór: zdarzenia map3d://..., gpu3d/state_event.rs i battle_layer.rs); playback w rendererze czytaj, nie zmieniaj (rust-port/** poza allowlistą — czego nie da się dostać, wpisz jako BRAK ŹRÓDŁA).
+3. Moduł syntezy w frontend-v2 z parametrami 1:1, klawisz M w main i w oknie 3D, sprzątanie po bitwie, testy na atrapie AudioContext.
+4. Wszystkie bramki z dispatchu, commit kodu i raportu.
+Stopka commita DOKŁADNIE jak w prompcie: `Co-Authored-By: Claude <noreply@anthropic.com>`, bez nazwy modelu (reguła działu; nie ma tu konfliktu do rozstrzygania).
