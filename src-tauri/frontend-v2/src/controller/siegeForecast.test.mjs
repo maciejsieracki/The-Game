@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   decodeSiegeForecastResponse,
-  GAP_GARNIZON_LICZBA,
+  GAP_CITY_GARRISON_COUNT,
+  GAP_CITY_OWNER_DIFFICULTY,
   KNOWN_SIEGE_FORECAST_GAPS,
   pluralTurPl,
   SiegeForecastDecodeError,
@@ -10,7 +11,7 @@ import {
 } from './siegeForecast.ts';
 import { getSiegeForecast } from './bridgeTypes.ts';
 
-/** Teksty plakietki z realnego `siegeSurrenderBadgeText` @ pin 07d2fbd72 (esbuild, Node 22). Ręczna kopia. */
+/** Badge texts from the real `siegeSurrenderBadgeText` @ pin 07d2fbd72 (esbuild, Node 22). Hand-written copy. */
 const WEB_BADGE_TEXT = [
   [1, 'poddanie za 1 turę'],
   [2, 'poddanie za 2 tury'],
@@ -49,7 +50,7 @@ const WEB_BADGE_TEXT = [
   [null, 'poddanie: —'],
 ];
 
-const okDto = { cityId: 7, turns: 3, gaps: [GAP_GARNIZON_LICZBA] };
+const okDto = { cityId: 7, turns: 3, gaps: [GAP_CITY_GARRISON_COUNT, GAP_CITY_OWNER_DIFFICULTY] };
 
 test('badge text matches the web function at the pin for every sampled count', () => {
   for (const [turns, text] of WEB_BADGE_TEXT) {
@@ -86,7 +87,7 @@ test('decode refuses a gaps list that differs from the known list', () => {
 });
 
 test('known gap list mirrors the Rust table', () => {
-  assert.deepEqual([...KNOWN_SIEGE_FORECAST_GAPS], ['garnizonLiczbaMiasta']);
+  assert.deepEqual([...KNOWN_SIEGE_FORECAST_GAPS], ['cityGarrisonCount', 'cityOwnerDifficulty']);
 });
 
 test('the command factory uses the snake_case wire shape of the Rust command', () => {

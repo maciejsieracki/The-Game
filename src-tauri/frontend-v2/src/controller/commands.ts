@@ -156,7 +156,7 @@ export interface BridgeResponse<S = unknown> {
   turnEvents?: TurnEventsBridgeDtoT;
   /** `GetDiploList` → `diplo_list: Option<DiploListDto>` (`skip_serializing_if`, więc opcjonalne). */
   diploList?: DiploListBridgeDtoT;
-  /** `GetSiegeForecast` → `siege_forecast: Option<SiegeForecastDto>` (`skip_serializing_if`, więc opcjonalne). */
+  /** `GetSiegeForecast` → `siege_forecast: Option<SiegeForecastDto>` (`skip_serializing_if`, so optional). */
   siegeForecast?: SiegeForecastBridgeDtoT;
 }
 

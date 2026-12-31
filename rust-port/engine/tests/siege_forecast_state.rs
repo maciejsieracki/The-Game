@@ -1,7 +1,7 @@
-//! R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: odczyt prognozy poddania ze stanu playable
-//! ([`siege_surrender_turns_for_city`]). Wartości z czystej funkcji `turns_until_siege_surrender` (wektory weba w
-//! `siege_forecast_web_vectors.rs`); tu sprawdzamy, że wejścia są zebrane tak jak w webie: garnizon = jednostki
-//! właściciela na heksie miasta (bez cywilów i bez `hp <= 0`), zapasy = `getCityFood`, start głodu i pending z miasta.
+//! R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: reading the surrender forecast from the playable state
+//! ([`siege_surrender_turns_for_city`]). Values come from the pure function `turns_until_siege_surrender` (web vectors
+//! in `siege_forecast_web_vectors.rs`); here we check that the inputs are collected as on the web: garrison = the
+//! owner's units on the city hex (no civilians and no `hp <= 0`), food = `getCityFood`, hunger start and pending from the city.
 
 use civ_engine::domain::playable::{
     PlayableCity, PlayableGame, PlayablePlayer, PlayableReplaceUnit, PlayableState, PlayableUnit,
@@ -104,7 +104,7 @@ fn unknown_city_is_an_error_not_a_zero() {
 
 #[test]
 fn empty_city_with_no_food_surrenders_in_two_turns() {
-    // Web: bez garnizonu, zapasy 0 -> 2 (flaga + nastepny tick).
+    // Web: no garrison, food 0 -> 2 (flag + next tick).
     let mut st = base_state();
     besiege(&mut st, 0.0, false, None);
     assert_eq!(forecast(&st), Some(2));
@@ -119,7 +119,7 @@ fn pending_capitulation_is_one_turn() {
 
 #[test]
 fn food_is_counted_against_population_only_without_garrison_flag() {
-    // Web: zapasy 10, zuzycie 4 (ludnosc 4, garnizon 0), bez garnizonu -> ceil(10/4)+1 = 4.
+    // Web: food 10, consumption 4 (population 4, garrison 0), no garrison -> ceil(10/4)+1 = 4.
     let mut st = base_state();
     besiege(&mut st, 10.0, false, None);
     assert_eq!(forecast(&st), Some(4));
@@ -127,7 +127,7 @@ fn food_is_counted_against_population_only_without_garrison_flag() {
 
 #[test]
 fn garrison_hunger_matches_the_pure_forecast_with_the_same_inputs() {
-    // Garnizon: jednostka wlasciciela na heksie miasta (pelne HP) oraz wrogi i martwy, ktorzy nie licza sie.
+    // Garrison: an owner unit on the city hex (full HP), plus an enemy and a dead unit that must not count.
     let mut st = base_state();
     add_unit(&mut st, 10, OWNER, 4, 4, 10.0, 10.0);
     add_unit(&mut st, 11, ENEMY, 4, 4, 10.0, 10.0);
@@ -161,7 +161,7 @@ fn garrison_hunger_matches_the_pure_forecast_with_the_same_inputs() {
 
 #[test]
 fn recorded_hunger_start_is_used_as_the_surrender_base() {
-    // Start glodu zapisany (100 HP), obecne 10 HP z 10 -> sumaHP/start = 0,1 < 0,5: kapitulacja w pierwszym ticku.
+    // Hunger start recorded (100 HP), current 10 HP of 10 -> sumHP/start = 0.1 < 0.5: surrender on the first tick.
     let mut st = base_state();
     add_unit(&mut st, 10, OWNER, 4, 4, 10.0, 10.0);
     besiege(&mut st, 0.0, false, Some(100.0));

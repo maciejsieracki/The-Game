@@ -1,23 +1,27 @@
-//! R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: prognoza „za ile tur miasto się podda” (licznik plakietki
-//! oblężenia), port `turnsUntilSiegeSurrender` z `gra/src/game/siege-surrender-forecast.ts:96` @ pin `07d2fbd72`,
-//! wywołanie: `siegeSurrenderBadgeFor` (`gra/src/main.ts:17539-17555`).
+//! R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: the "turns until the city surrenders" forecast (the siege
+//! marker counter), a port of `turnsUntilSiegeSurrender` from `gra/src/game/siege-surrender-forecast.ts:96` @ pin
+//! `07d2fbd72`; called from `siegeSurrenderBadgeFor` (`gra/src/main.ts:17539-17555`).
 //!
-//! Dwie warstwy:
-//! * [`turns_until_siege_surrender`] = czysta funkcja webowa (bez stanu gry), wejścia jak w webie;
-//! * [`siege_surrender_turns_for_city`] = odczyt ze stanu playable: `ctx.food` = `getCityFood` ([`city_food_of`]),
-//!   `hpFrac` = `glodWojskaHpFrac` ([`glod_wojska_hp_frac`]), `garrison` = `siegeDefenderUnits` (ta sama reguła co
-//!   tick oblężenia, [`defender_indices`]) z `hpMax ?? getMaxHp(typeId)`, `siegeStarveStartMaxHp` i
-//!   `siegeCapitulationPending` z [`PlayableCitySiege`].
+//! Two layers:
+//! * [`turns_until_siege_surrender`] = the pure web function (no game state), inputs as on the web;
+//! * [`siege_surrender_turns_for_city`] = reads the playable state: `ctx.food` = `getCityFood` ([`city_food_of`]),
+//!   `hpFrac` = `glodWojskaHpFrac` ([`glod_wojska_hp_frac`]), `garrison` = `siegeDefenderUnits` (same rule as the
+//!   siege tick, [`defender_indices`]) with `hpMax ?? getMaxHp(typeId)`, and `siegeStarveStartMaxHp` and
+//!   `siegeCapitulationPending` from [`PlayableCitySiege`].
 //!
-//! Odstępstwa i założenia:
-//! * Zawsze ścieżka „z listą jednostek” (web: `ctx.garrison != null`). Gałąź ułamkowa (`hungerTicksFractional`, brak
-//!   listy) nie jest potrzebna: wywołujący silnika zawsze podaje garnizon. Nie jest portowana.
-//! * Zużycie = `ludność + garnizon`; `garnizon` = 0 (luka `GAP_GARNIZON_LICZBA` w view-model, stan playable nie
-//!   niesie `inGarnizon`). Tak samo liczy tick ekonomii w porcie (`turn_economy_loop.rs`, galąź oblężenia).
-//! * Ludność stała (web też zakłada to: plakietka jest odświeżana co turę).
-//! * Brak filtru mgły: web rysuje plakietkę każdemu oblężonemu miastu (`refreshSiegeHtmlLabels`, `main.ts:17565`).
-//!   Zwracana jest tylko liczba tur, bez hp jednostek.
-//! * Reguły rozgrywki nie są zmieniane (to zakres D6): funkcje tylko odczytują stan.
+//! Deviations and assumptions:
+//! * Always the "unit list" path (web: `ctx.garrison != null`). The fractional branch (`hungerTicksFractional`, no
+//!   list) is not needed: the engine caller always passes the garrison. It is not ported.
+//! * Consumption = `population + garrison`; `garrison` = 0 (gap [`GAP_CITY_GARRISON_COUNT`] in the view-model; the
+//!   playable state does not carry `inGarnizon`). The economy tick in the port counts it the same way
+//!   (`turn_economy_loop.rs`, siege branch).
+//! * Population is constant (the web assumes this too: the badge is refreshed every turn).
+//! * No fog filter: the web draws the badge for every besieged city (`refreshSiegeHtmlLabels`, `main.ts:17565`).
+//!   Only the turn count is returned, not unit hp.
+//! * Gap [`GAP_CITY_OWNER_DIFFICULTY`]: `hpFrac` uses the menu difficulty (`state.params.difficulty`) for every
+//!   owner. The web uses the owner's difficulty (city-state copies use `menuCityStateDifficulty`). The siege tick
+//!   has the same simplification (existing debt, `siege_surrender.rs`).
+//! * Game rules are not changed (that is the D6 scope): the functions only read the state.
 
 use crate::domain::playable::PlayableState;
 use crate::domain::siege_starvation::SIEGE_SURRENDER_BELOW_FRAC;
@@ -26,10 +30,10 @@ use crate::domain::siege_surrender::{
 };
 use crate::domain::CityId;
 
-/// Maksymalna liczba ticków symulacji atrycji (web `k <= 1000`).
+/// Maximum number of attrition simulation ticks (web `k <= 1000`).
 const HUNGER_TICK_LIMIT: u32 = 1000;
 
-/// Pola miasta czytane przez prognozę (web `SiegeForecastCity`).
+/// City fields read by the forecast (web `SiegeForecastCity`).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ForecastCity {
     pub population: f64,
@@ -39,37 +43,37 @@ pub struct ForecastCity {
     pub oblegane: bool,
     /// Web `siegeCapitulationPending === true`.
     pub siege_capitulation_pending: bool,
-    /// Web `siegeStarveStartMaxHp` (`None` = nie zapisano startu głodu).
+    /// Web `siegeStarveStartMaxHp` (`None` = no hunger start recorded).
     pub siege_starve_start_max_hp: Option<f64>,
 }
 
-/// Jednostka garnizonu z już rozwiązanym `hpMax` (web `{ hp, hpMax }`).
+/// Garrison unit with `hpMax` already resolved (web `{ hp, hpMax }`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ForecastUnit {
-    /// Web `hp` (`None` = pole nieustawione, wtedy pełne `hpMax`).
+    /// Web `hp` (`None` = field not set, then full `hpMax`).
     pub hp: Option<f64>,
-    /// Web `hpMax` (już po `?? getMaxHp(typeId)`).
+    /// Web `hpMax` (already after `?? getMaxHp(typeId)`).
     pub hp_max: f64,
 }
 
-/// Kontekst prognozy (web `SiegeForecastCtx`, wszystkie pola podane).
+/// Forecast context (web `SiegeForecastCtx`, all fields given).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ForecastCtx {
     /// Web `food` (`getCityFood`).
     pub food: f64,
     /// Web `hpFrac` (`glodWojskaHpFrac`).
     pub hp_frac: f64,
-    /// Web `garrison` (`siegeDefenderUnits` po mapowaniu).
+    /// Web `garrison` (`siegeDefenderUnits` after mapping).
     pub garrison: Vec<ForecastUnit>,
 }
 
-/// JS `!(x > 0)`: prawda dla NaN i dla wartości <= 0.
+/// JS `!(x > 0)`: true for NaN and for values <= 0.
 fn not_positive(x: f64) -> bool {
     x.is_nan() || x <= 0.0
 }
 
-/// Web `hungerTicksSimulated` (`siege-surrender-forecast.ts:64`): ile ticków atrycji do HP < 50% startu.
-/// `None` = brak wyniku (zły `hpFrac` albo limit ticków).
+/// Web `hungerTicksSimulated` (`siege-surrender-forecast.ts:64`): number of attrition ticks until HP < 50% of the start.
+/// `None` = no result (bad `hpFrac` or tick limit reached).
 #[must_use]
 pub fn hunger_ticks_simulated(
     garrison: &[ForecastUnit],
@@ -114,8 +118,8 @@ pub fn hunger_ticks_simulated(
     None
 }
 
-/// Web `turnsUntilSiegeSurrender` (`siege-surrender-forecast.ts:96`): liczba końców tur do przejęcia miasta,
-/// `None` gdy miasto nie jest oblężone albo zapasy nie maleją.
+/// Web `turnsUntilSiegeSurrender` (`siege-surrender-forecast.ts:96`): number of turn ends until the city is taken,
+/// `None` when the city is not besieged or the food does not fall.
 #[must_use]
 pub fn turns_until_siege_surrender(city: &ForecastCity, ctx: &ForecastCtx) -> Option<i64> {
     if !city.oblegane {
@@ -138,7 +142,7 @@ pub fn turns_until_siege_surrender(city: &ForecastCity, ctx: &ForecastCtx) -> Op
     let start_recorded = matches!(city.siege_starve_start_max_hp, Some(s) if s > 0.0);
 
     if garrison_count == 0 && !start_recorded {
-        // Miasto bez garnizonu: ścieżka historyczna (flaga + następny tick).
+        // City without a garrison: the legacy path (flag + next tick).
         if food <= 0.0 {
             return Some(2);
         }
@@ -167,20 +171,20 @@ pub fn turns_until_siege_surrender(city: &ForecastCity, ctx: &ForecastCtx) -> Op
     Some((to_start + n).max(1))
 }
 
-/// Błąd odczytu prognozy ze stanu.
+/// Error reading the forecast from the state.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SiegeForecastError {
-    /// Id miasta nie istnieje w stanie.
+    /// The city id does not exist in the state.
     UnknownCity(u64),
-    /// Trudność gry bez wpisu w tabeli ekonomii (jak w ticku oblężenia).
+    /// Game difficulty with no economy table entry (as in the siege tick).
     Difficulty(String),
 }
 
-/// Prognoza tur do poddania miasta ze stanu playable (web `siegeSurrenderBadgeFor`, `main.ts:17539`).
-/// Miasto nieoblężone daje `Ok(None)`; nieznane id to błąd.
+/// Turns-until-surrender forecast for a city from the playable state (web `siegeSurrenderBadgeFor`, `main.ts:17539`).
+/// A city that is not besieged gives `Ok(None)`; an unknown id is an error.
 ///
 /// # Errors
-/// [`SiegeForecastError::UnknownCity`] dla nieznanego miasta, [`SiegeForecastError::Difficulty`] dla złej trudności.
+/// [`SiegeForecastError::UnknownCity`] for an unknown city, [`SiegeForecastError::Difficulty`] for an invalid difficulty.
 pub fn siege_surrender_turns_for_city(
     state: &PlayableState,
     city_id: CityId,
@@ -192,11 +196,12 @@ pub fn siege_surrender_turns_for_city(
         .ok_or(SiegeForecastError::UnknownCity(city_id.get()))?;
     let oblegane = state.oblegane.contains(&city_id);
     if !oblegane {
-        // Web: `turnsUntilSiegeSurrender` zwraca null dla miasta nieoblężonego, zanim czyta cokolwiek innego.
+        // Web: `turnsUntilSiegeSurrender` returns null for a city that is not besieged, before it reads anything else.
         return Ok(None);
     }
     let siege = state.siege_city.get(&city_id);
     let food = city_food_of(siege);
+    // Gap GAP_CITY_OWNER_DIFFICULTY (see module docs): menu difficulty is used for every owner, as in the tick.
     let hp_frac =
         glod_wojska_hp_frac(&state.params.difficulty).map_err(SiegeForecastError::Difficulty)?;
     let idx = defender_indices(state, city.owner_id, city.position);

@@ -161,7 +161,7 @@ export const COMMAND_FIXTURES = {
   get_turn_events: [{ kind: 'get_turn_events' }],
   // bridge.rs `handle_answers_the_diplo_list_read_only` (moduł `city_panel_bridge_tests`): `{"kind":"get_diplo_list"}`
   get_diplo_list: [{ kind: 'get_diplo_list' }],
-  // bridge.rs `handle_answers_the_siege_forecast_read_only` (moduł `city_panel_bridge_tests`): `{"kind":"get_siege_forecast","city_id":...}`
+  // bridge.rs `handle_answers_the_siege_forecast_read_only` (module `city_panel_bridge_tests`): `{"kind":"get_siege_forecast","city_id":...}`
   get_siege_forecast: [{ kind: 'get_siege_forecast', city_id: 1 }],
   advance_turn: [{ kind: 'advance_turn' }],
   // p4_364_render_frame.rs:384

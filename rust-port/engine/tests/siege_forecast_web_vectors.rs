@@ -1,16 +1,16 @@
-//! R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: wektory z kodu weba dla `turnsUntilSiegeSurrender`
-//! (`gra/src/game/siege-surrender-forecast.ts:96` @ pin `07d2fbd72`, uruchomione przez esbuild i Node 22 na realnym
-//! pliku pinu). Każdy wiersz: (oblężone, pending, ludność, zapasy, start głodu, indeks garnizonu, indeks hpFrac,
-//! oczekiwane tury; -1 = `null` weba). Garnizony: `[]`, jedna pełna, trzy pełne, częściowe z `hp` i bez,
-//! zerowe `hpMax`, cztery duże. Wejście `hp: undefined` = `None`.
+//! R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: web vectors for `turnsUntilSiegeSurrender`
+//! (`gra/src/game/siege-surrender-forecast.ts:96` @ pin `07d2fbd72`, run through esbuild and Node 22 on the real
+//! pin file). Each row: (besieged, pending, population, food, hunger start, garrison index, hpFrac index,
+//! expected turns; -1 = the web's `null`). Garrisons: `[]`, one full, three full, partial with and without `hp`,
+//! zero `hpMax`, four large. Input `hp: undefined` = `None`.
 //!
-//! Test stoi na prawdziwym wyniku weba, nie na przepisanym wzorze. Mutacja w kopii portu musi go wywrócić.
+//! The test relies on the real web result, not on a rewritten formula. A mutation in a copy of the port must break it.
 
 use civ_engine::domain::siege_forecast::{
     turns_until_siege_surrender, ForecastCity, ForecastCtx, ForecastUnit,
 };
 
-/// Garnizony: (hp, hpMax); `None` hp = pole nieustawione (web `hp` undefined).
+/// Garrisons: (hp, hpMax); `None` hp = field not set (web `hp` undefined).
 const GARRISONS: [&[(Option<f64>, f64)]; 6] = [
     &[],
     &[(Some(10.0), 10.0)],
@@ -20,7 +20,7 @@ const GARRISONS: [&[(Option<f64>, f64)]; 6] = [
     &[(None, 100.0), (None, 100.0), (None, 60.0), (None, 30.0)],
 ];
 
-/// `hpFrac` (web `hpFrac`): 0,06 / 0,08 (domyślna) / 0,10.
+/// `hpFrac` (web `hpFrac`): 0.06 / 0.08 (default) / 0.10.
 const HP_FRACS: [f64; 3] = [0.06, 0.08, 0.1];
 
 /// Web row: `(oblegane, pending, population, food, siegeStarveStartMaxHp, garnizon, hpFrac, expected)`.

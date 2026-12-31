@@ -117,8 +117,8 @@ export type EngineCommand =
    */
   | { kind: 'get_diplo_list' }
   /**
-   * `GetSiegeForecast` (R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231): liczba tur do poddania oblężonego miasta (web
-   * `turnsUntilSiegeSurrender`, `gra/src/game/siege-surrender-forecast.ts:96`). Odpowiedź: `State` (stan bez zmian) + `siegeForecast`.
+   * `GetSiegeForecast` (R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231): number of turns until a besieged city surrenders (web
+   * `turnsUntilSiegeSurrender`, `gra/src/game/siege-surrender-forecast.ts:96`). Answer: `State` (state unchanged) + `siegeForecast`.
    */
   | { kind: 'get_siege_forecast'; city_id: number }
   /** `AdvanceTurn`. */
@@ -426,7 +426,7 @@ export interface EngineBridgeResponse<S = unknown> {
   diploList?: DiploListBridgeDto;
   /**
    * R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: Rust `BridgeResponse.siege_forecast: Option<SiegeForecastDto>`
-   * (camelCase) → `?:`. Tylko odpowiedź `get_siege_forecast`.
+   * (camelCase) → `?:`. Only the `get_siege_forecast` answer.
    */
   siegeForecast?: SiegeForecastBridgeDto;
 }
@@ -529,8 +529,8 @@ export interface DiploListBridgeDto {
 }
 
 /**
- * `SiegeForecastDto` z mostu (camelCase): `turns` = liczba tur do poddania albo `null` (web „poddanie: —”).
- * Nazwy luk w kolejności tabeli raportu.
+ * `SiegeForecastDto` from the bridge (camelCase): `turns` = number of turns until surrender, or `null` (web badge `poddanie: —`).
+ * Gap names in the report table order.
  */
 export interface SiegeForecastBridgeDto {
   cityId: number;
@@ -546,7 +546,7 @@ export function getDiploList(): Extract<EngineCommand, { kind: 'get_diplo_list' 
 }
 
 /**
- * `GetSiegeForecast` (R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231). `city_id` = id miasta (liczba całkowita).
+ * `GetSiegeForecast` (R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231). `city_id` = city id (integer).
  */
 export function getSiegeForecast(cityId: number): Extract<EngineCommand, { kind: 'get_siege_forecast' }> {
   return { kind: 'get_siege_forecast', city_id: cityId };

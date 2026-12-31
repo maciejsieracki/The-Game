@@ -1,46 +1,53 @@
-//! R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: licznik „za ile tur miasto się podda” dla znacznika oblężenia
-//! (web `turnsUntilSiegeSurrender`, `gra/src/game/siege-surrender-forecast.ts:96`, wywołanie w plakietce
+//! R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: the "turns until the city surrenders" counter for the siege
+//! marker (web `turnsUntilSiegeSurrender`, `gra/src/game/siege-surrender-forecast.ts:96`, called from the badge
 //! `siegeSurrenderBadgeFor`, `gra/src/main.ts:17539-17555` @ pin `07d2fbd72`).
 //!
-//! DTO niesie LICZBĘ TUR (`turns`) albo `null` (web `null` = „poddanie: —”: miasto nie jest oblężone albo zapasy
-//! nie maleją). Tekst plakietki (`poddanie za N tur`, odmiana PL) i tooltip formatuje FRONT, tak jak web.
-//! Luki, których stan silnika nie niesie, są w `gaps` (nazwy stałe poniżej); nigdy nie zastępujemy ich zerem.
+//! The DTO carries the NUMBER OF TURNS (`turns`) or `null` (web `null` = badge shows `poddanie: —`: the city is not
+//! besieged or its food does not fall). The badge text (`poddanie za N tur`, Polish plural forms) and the tooltip
+//! are formatted by the FRONT, as on the web.
+//! Gaps the engine state does not carry are listed in `gaps` (constant names below); we never replace them with zero.
 
 use serde::{Deserialize, Serialize};
 
-/// Luka: liczba garnizonu miasta (web `city.garnizon`, `syncGarnizonForCity` = jednostki `inGarnizon` na heksie).
-/// Stan playable nie trzyma flagi `inGarnizon` (zawsze `false`, `playable_movement.rs`), więc składnik zużycia
-/// `ludność + garnizon` wynosi tylko ludność. Ta sama wartość jest używana przez tick ekonomii w porcie.
-pub const GAP_GARNIZON_LICZBA: &str = "garnizonLiczbaMiasta";
+/// Gap: the city's garrison count (web `city.garnizon`, `syncGarnizonForCity` = units with `inGarnizon` on the hex).
+/// The playable state does not keep the `inGarnizon` flag (always `false`, `playable_movement.rs`), so the consumption
+/// term `population + garrison` is only the population. The economy tick in the port uses the same value.
+pub const GAP_CITY_GARRISON_COUNT: &str = "cityGarrisonCount";
 
-/// Wszystkie znane nazwy luk licznika poddania. [`validate_siege_forecast`] wymaga dokładnie tej listy w `gaps`.
-pub const KNOWN_SIEGE_FORECAST_GAPS: [&str; 1] = [GAP_GARNIZON_LICZBA];
+/// Gap: the hunger HP fraction (`hpFrac`) is taken from the menu difficulty, not from the city owner's difficulty.
+/// The web (`main.ts:17548`) uses `effectiveGameDifficultyForOwner(city.ownerId)`, which for city-state owners
+/// (`typCityCopyOwnerIds`) returns `menuCityStateDifficulty`. The playable state has no city-state difficulty.
+pub const GAP_CITY_OWNER_DIFFICULTY: &str = "cityOwnerDifficulty";
 
-/// Odpowiedź `GetSiegeForecast`: prognoza tur do poddania jednego miasta.
+/// All known gap names of the surrender counter. [`validate_siege_forecast`] requires exactly this list in `gaps`.
+pub const KNOWN_SIEGE_FORECAST_GAPS: [&str; 2] =
+    [GAP_CITY_GARRISON_COUNT, GAP_CITY_OWNER_DIFFICULTY];
+
+/// Answer to `GetSiegeForecast`: the forecast of turns until one city surrenders.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SiegeForecastDto {
-    /// Id miasta (engine `CityId`).
+    /// City id (engine `CityId`).
     pub city_id: u64,
-    /// Liczba końców tur do przejęcia miasta (web `turnsUntilSiegeSurrender`, zawsze >= 1), albo `null`.
+    /// Number of turn ends until the city is taken (web `turnsUntilSiegeSurrender`, always >= 1), or `null`.
     pub turns: Option<i64>,
-    /// Nazwy luk (zawsze pełna lista [`KNOWN_SIEGE_FORECAST_GAPS`]).
+    /// Gap names (always the full list [`KNOWN_SIEGE_FORECAST_GAPS`]).
     pub gaps: Vec<String>,
 }
 
-/// Powód odrzucenia odpowiedzi licznika poddania.
+/// Reason for rejecting a surrender counter answer.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SiegeForecastInvalid {
-    /// Pole, które naruszyło warunek.
+    /// The field that broke the condition.
     pub field: String,
-    /// Powód odrzucenia.
+    /// The reason for rejection.
     pub reason: &'static str,
 }
 
-/// Sprawdza kształt odpowiedzi: liczba tur >= 1 albo `null`, a `gaps` równe [`KNOWN_SIEGE_FORECAST_GAPS`].
+/// Checks the shape of the answer: turns >= 1 or `null`, and `gaps` equal to [`KNOWN_SIEGE_FORECAST_GAPS`].
 ///
 /// # Errors
-/// Zwraca pierwszy naruszony warunek (pole i powód).
+/// Returns the first broken condition (field and reason).
 pub fn validate_siege_forecast(dto: &SiegeForecastDto) -> Result<(), SiegeForecastInvalid> {
     if let Some(turns) = dto.turns {
         if turns < 1 {

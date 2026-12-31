@@ -206,10 +206,10 @@ pub enum EngineCommand {
     /// oraz pole `diploList`; bez `StateChanged`. Fotel: `fog_session().active_seat` (jak `GetCityPanel`). Luki w `gaps`.
     /// Addytywne: `CONTRACT_VERSION` zostaje 1.
     GetDiploList,
-    /// R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: licznik „za ile tur miasto się podda” (web
-    /// `turnsUntilSiegeSurrender`, `gra/src/game/siege-surrender-forecast.ts:96`, plakietka `siegeSurrenderBadgeFor`,
-    /// `gra/src/main.ts:17539` @ pin `07d2fbd72`). Odpowiedź: `State` (stan bez zmian) + `siegeForecast`; bez
-    /// `StateChanged`, bez wymogu generacji sesji. Miasto nieoblężone daje `turns: null`. Nieznane id = odrzucenie.
+    /// R-CLAUDE-R3D-D3-LICZNIK-PODDANIA-DTO-20261231: the "turns until the city surrenders" counter (web
+    /// `turnsUntilSiegeSurrender`, `gra/src/game/siege-surrender-forecast.ts:96`, badge `siegeSurrenderBadgeFor`,
+    /// `gra/src/main.ts:17539` @ pin `07d2fbd72`). Answer: `State` (state unchanged) + `siegeForecast`; no
+    /// `StateChanged`, no session generation required. A city that is not besieged gives `turns: null`. Unknown id = rejection.
     /// Addytywne: `CONTRACT_VERSION` zostaje 1.
     GetSiegeForecast { city_id: u64 },
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).

@@ -20,3 +20,5 @@ rust-port/engine/tests/p6_wojna_gracza.rs	(1, "Wybuchła wojna — warunki strac
 src-tauri/frontend-v2/src/main.cityList.test.mjs	[['cities', 'Miasto — lista i produkcja'], ['diplo', 'Dyplomacja'], ['army', 'Wojsko']]);	expected UI text of the medallion title (Polish UI value of the game)
 src-tauri/frontend-v2/src/main.cityList.test.mjs	assert.equal(list().querySelector('.sl-title').textContent, 'Miasta');	expected UI title of the list (Polish UI value of the game)
 src-tauri/frontend-v2/src/main.diploList.test.mjs	[['cities', 'Miasto — lista i produkcja'], ['diplo', 'Dyplomacja'], ['army', 'Wojsko']]);	expected UI text of the medallion title (Polish UI value of the game)
+src-tauri/frontend-v2/src/controller/siegeForecast.ts	if (n === 1) return 'turę';	tekst gry po polsku (biernik „za 1 turę” plakietki licznika poddania, zgodny z webem turnsAccusativePl); nie jest kodem ani komentarzem
+src-tauri/frontend-v2/src/controller/siegeForecast.test.mjs	[1, 'poddanie za 1 turę'],	tekst gry po polsku (oczekiwany tekst plakietki z weba @ 07d2fbd72); nie jest kodem ani komentarzem

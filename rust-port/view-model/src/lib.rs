@@ -75,8 +75,8 @@ pub use owners::{
 };
 pub use root::{RenderLayersDto, RenderViewDto, CONTRACT_VERSION};
 pub use siege_forecast::{
-    validate_siege_forecast, SiegeForecastDto, SiegeForecastInvalid, GAP_GARNIZON_LICZBA,
-    KNOWN_SIEGE_FORECAST_GAPS,
+    validate_siege_forecast, SiegeForecastDto, SiegeForecastInvalid, GAP_CITY_GARRISON_COUNT,
+    GAP_CITY_OWNER_DIFFICULTY, KNOWN_SIEGE_FORECAST_GAPS,
 };
 pub use territory_ranges_view::{
     territory_ranges_dto, BorderEdgeDto, OwnerBorderEdgesDto, TerritoryFogFilter,
