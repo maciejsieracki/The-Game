@@ -62,3 +62,6 @@ Po D1-26 (claude-d1-okno-lista-fc@918de8e55, info D1 dot. D2-49): lista okna trz
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-testy-adapter-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/10
+Plik siege_tests.rs jest zajęty: dział D6 go zmienia i do czasu scalenia D2 go nie edytuje. Cofnij swoją zmianę w siege_tests.rs do stanu z bazy. Strażnik w test_gpu.rs ma mieć jawny, nazwany wyjątek dla tego jednego miejsca (z powodem po angielsku), który zacznie czerwienieć, gdy miejsce przestanie istnieć w tej formie albo pojawi się drugie. Tabela: 5 testów siege jako BRAK (czeka na D6). To nie wymaga decyzji właściciela.
