@@ -15,10 +15,10 @@
 //!   (`battleScene.ts:2776-2817`, `:4158-4176`); with `armies` also the spawned
 //!   units (`_placeUnits`, `:5276-5553`: cell, facing, wall walk, category,
 //!   morale and ammunition) and the turns of `timeline` (`_updateFacing`,
-//!   `:8334`, `_doMeleeAttack`, `:9104`), and with a walled siege
-//!   `towerShooter` (`_placeSiegeTowers`, `:4167`); a `volley` step of the
-//!   timeline gives `volley`, the shots of `_fireSiegeTowers` (`:4208-4219`,
-//!   `_fireOneTower`, `:4223-4232`);
+//!   `:8334`, `_doMeleeAttack`, `:9104`, `_doRangedAttack`, `:9184`), and with
+//!   a walled siege `towerShooter` (`_placeSiegeTowers`, `:4167`); a `volley`
+//!   step of the timeline gives `volley`, the shots of `_fireSiegeTowers`
+//!   (`:4208-4219`, `_fireOneTower`, `:4223-4232`);
 //! - `move`: a stack march with cities, embarking and fog ([`session_move`]);
 //! - `wonders`: `{placed, owners, eras}` → `civColorForOwner` per owner and, per
 //!   entry of `eras` (owner id → era), the `wonders[]` of the engine
@@ -509,8 +509,13 @@ fn units(req: &Value, field: &BattleField) -> (Value, Value) {
     let facings: Vec<Value> = steps
         .iter()
         .map(|step| {
-            // A tower order turns nobody.
-            if step["destroy"].is_array() || step["volley"] == true || step["tower"].is_array() {
+            // A catapult stone (`_attackWallTile`) and the tower orders (a shot,
+            // a broken tower, the volley) turn nobody.
+            if step["stone"].is_array()
+                || step["tower"].is_array()
+                || step["destroy"].is_array()
+                || step["volley"] == true
+            {
                 return Value::Null;
             }
             let num = |v: &Value| v.as_f64().expect("number");
@@ -527,8 +532,13 @@ fn units(req: &Value, field: &BattleField) -> (Value, Value) {
                     nearest_enemy_forward(&all[me], &all).expect("enemy").tile,
                 )
             } else {
-                let target = find(&step["melee"][1]);
-                (find(&step["melee"][0]), state[target].2.tile)
+                let pair = if step["shot"].is_array() {
+                    &step["shot"]
+                } else {
+                    &step["melee"]
+                };
+                let target = find(&pair[1]);
+                (find(&pair[0]), state[target].2.tile)
             };
             let from = state[me].2.tile;
             let dir = facing_toward(

@@ -23,11 +23,20 @@
 //! `_destroyTowerAtRow` / `_fireSiegeTowers` of the class. ROIs only on the
 //! towers, their shadows and the projectiles ([`tower_rois`]); the positions of
 //! towers and projectiles and which tower is hidden are compared as data too.
+//!
+//! `battle_breach_*` (R-CLAUDE-R3D-D1-BITWA-WYLOM-20261231): wall tiles and the
+//! gate fall. The port takes the actions of the engine through
+//! [`BattlePlayback`], the page calls `_breachWallTile` / `_breachGate` of the
+//! class. Both sides draw the board before and after, and every ROI of a fallen
+//! part must change, so a pair that did not breach at all can not pass.
 
 use super::*;
 
+use std::f64::consts::PI;
+
 use civ_renderer::battle::dynamics::{
-    billboard_all, ProjectileKind, BLOW_HIT_T, MOVE_STEP_MS, RANGED_FLY_MS,
+    billboard_all, breach_wall_tile, ProjectileKind, BLOW_HIT_T, BOULDER_ARC, BOULDER_MS,
+    MOVE_STEP_MS, PROJECTILE_ARC, RANGED_FLY_MS,
 };
 use civ_renderer::battle::field::{
     cell_to_world, BattleField, FieldGeo, LightKind, BF_COLS, PLAY_COL0, PLAY_COL1, PLAY_MID_COL,
@@ -45,7 +54,9 @@ use civ_renderer::battle::view::{BattleView, Canvas};
 use civ_renderer::gpu::{battle_batches, render_battle_field};
 use civ_renderer::scene::{MaterialKind, NodeKind};
 use civ_renderer::view::battle_view_inputs;
-use civ_view_model::battle::{BattleActionDto, BattleActionKindDto};
+use civ_view_model::battle::{
+    BattleActionDto, BattleActionKindDto, BattleFrameDto, BattleFrameUnitDto, BattleFrameWallDto,
+};
 use serde_json::{json, Value};
 
 /// One camera step: wheel `deltaY` (0 = none), held key, frames.
@@ -104,8 +115,14 @@ enum Order {
     Move(u64, i32, i32),
     /// `_doMeleeAttack(attacker, target)`.
     Melee(u64, u64),
+    /// `_doRangedAttack(attacker, target)`: one projectile.
+    Shot(u64, u64),
+    /// `_attackWallTile(catapult, wallRow)`: the catapult stone.
+    Stone(u64, i32),
     /// `_fireOneTower` of the tower of wall row `row` at unit `target`
-    /// (`TowerShot` of the engine).
+    /// (`TowerShot` of the engine). The web picks the target itself
+    /// (`pickTowerTarget`); `target` is what the port is told, so a different
+    /// pick shows up in the object comparison.
     Tower(i32, u64),
     /// `_destroyTowerAtRow(row)` (`TowerDestroyed`).
     TowerDown(i32),
@@ -132,6 +149,26 @@ struct Board {
     /// Orders with their start (whole frames of 16 ms), and the moment shown.
     orders: &'static [(f64, Order)],
     now: f64,
+    /// What falls after the camera has arrived, in this order.
+    breach: &'static [Breach],
+}
+
+/// A part of the fortification that falls.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Breach {
+    /// `_breachWallTile(row)`: a wall or palisade tile.
+    Tile(i32),
+    /// `_breachGate()`.
+    Gate,
+}
+
+/// What one [`Breach`] did to the scene of the port.
+struct Fallen {
+    kind: Breach,
+    /// Nodes with `visible` turned off: wall segments, the tower, the gate.
+    hidden: Vec<usize>,
+    /// Nodes the breach appended: the rubble.
+    added: Vec<usize>,
 }
 
 /// The camera of the tower scenes: the wall from the field side, near the gate.
@@ -161,13 +198,32 @@ const EMPTY: Board = Board {
     player: "atk",
     orders: &[],
     now: 0.0,
+    breach: &[],
 };
+
+/// The camera of the breach scenes: the wall from the field side, at the gate.
+const BREACH_SCRIPT: &[Step] = &[
+    (-1500.0, None, 80),
+    (0.0, Some("KeyA"), 6),
+    (0.0, Some("KeyS"), 4),
+];
+
+/// Two mirrored pairs about the middle of the wall, 74 / 81 and 73 / 82 (74 and
+/// 82 carry a tower): the web opens the hole of one tile where the rubble of
+/// the other falls (`rotation.y = PI / 2` of the wall group,
+/// `battleScene.ts:4095`), so every heap lies in a hole.
+const BREACH_ROWS: &[Breach] = &[
+    Breach::Tile(74),
+    Breach::Tile(81),
+    Breach::Tile(73),
+    Breach::Tile(82),
+];
 
 /// Owner colours of the units; not the two side colours (`sideColor`).
 const GOLD: u32 = 0x00ff_d54a;
 const GREEN: u32 = 0x0030_9050;
 
-const BOARDS: [Board; 12] = [
+const BOARDS: [Board; 17] = [
     // The start camera of the web, without any input (13 px per tile).
     Board {
         name: "battle_field",
@@ -340,6 +396,44 @@ const BOARDS: [Board; 12] = [
         now: 864.0,
         ..EMPTY
     },
+    // Four tiles of the stone wall fall, two of them under a tower.
+    Board {
+        name: "battle_breach_wall",
+        css: (2400, 1200),
+        world: ("rownina", false, false),
+        siege: Some(("rzym", "mury_kamienne")),
+        script: BREACH_SCRIPT,
+        breach: BREACH_ROWS,
+        ..EMPTY
+    },
+    // The gate of the stone wall is broken.
+    Board {
+        name: "battle_breach_gate",
+        css: (2400, 1200),
+        world: ("rownina", false, false),
+        siege: Some(("rzym", "mury_kamienne")),
+        script: BREACH_SCRIPT,
+        breach: &[Breach::Gate],
+        ..EMPTY
+    },
+    // The palisade: the same four tiles and the gate.
+    Board {
+        name: "battle_breach_palisade",
+        css: (2400, 1200),
+        world: ("rownina", false, false),
+        siege: Some(("rzym", "palisada")),
+        script: BREACH_SCRIPT,
+        breach: &[
+            Breach::Tile(74),
+            Breach::Tile(81),
+            Breach::Tile(73),
+            Breach::Tile(82),
+            Breach::Gate,
+        ],
+        ..EMPTY
+    },
+    SHOTS,
+    SHOTS_SIEGE,
     // The wall towers as the siege starts: stone towers on the city wall.
     Board {
         name: "battle_towers_stone",
@@ -389,6 +483,62 @@ const BOARDS: [Board; 12] = [
         ..EMPTY
     },
 ];
+
+/// Every projectile of `_doRangedAttack` in flight at once, each at its own
+/// progress: an arrow (bow), a javelin, a pilum (Hastati), a sling stone and the
+/// shot of a siege machine at a unit (the pin draws it as an arrow). Hilly
+/// ground, so some flights are pitched.
+const SHOTS: Board = Board {
+    name: "battle_shots",
+    css: (1920, 1200),
+    world: ("wzgorza", false, false),
+    script: &[(-2550.0, None, 80)],
+    atk: &[
+        soldier(11, "Łucznik", GOLD, 1.0, 1.0).at(30, 75), // i18n-allow: units.json type
+        soldier(12, "Oszczepnik", GOLD, 1.0, 1.0).at(37, 76), // i18n-allow: units.json type
+        soldier(13, "Hastati", GOLD, 1.0, 1.0).at(30, 78),
+        soldier(14, "Procarz", GOLD, 1.0, 1.0).at(33, 73), // i18n-allow: units.json type
+        soldier(15, "Katapulta", GOLD, 1.0, 1.0).at(37, 79), // i18n-allow: units.json type
+    ],
+    def: &[
+        soldier(21, "Falanga", GREEN, 1.0, 1.0).at(35, 75),
+        soldier(22, "Falanga", GREEN, 1.0, 1.0).at(32, 77),
+        soldier(23, "Falanga", GREEN, 1.0, 1.0).at(34, 79),
+        soldier(24, "Falanga", GREEN, 1.0, 1.0).at(33, 80),
+        soldier(25, "Falanga", GREEN, 1.0, 1.0).at(33, 78),
+    ],
+    orders: &[
+        (0.0, Order::Shot(11, 21)),
+        (16.0, Order::Shot(12, 22)),
+        (48.0, Order::Shot(13, 23)),
+        (64.0, Order::Shot(14, 24)),
+        (96.0, Order::Shot(15, 25)),
+    ],
+    now: 192.0,
+    ..EMPTY
+};
+
+/// The siege: the catapult stone at a wall tile and the shot of a wall tower
+/// (the javelin of the strongest ranged unit of the era, from the tower top).
+const SHOTS_SIEGE: Board = Board {
+    name: "battle_shots_siege",
+    css: (1920, 1200),
+    world: ("rownina", false, false),
+    siege: Some(("rzym", "mury_kamienne")),
+    script: &[
+        (-1800.0, None, 70),
+        (0.0, Some("KeyD"), 40),
+        (0.0, Some("KeyS"), 26),
+    ],
+    atk: &[
+        soldier(11, "Łucznik", GOLD, 1.0, 1.0).at(38, 82), // i18n-allow: units.json type
+        soldier(12, "Katapulta", GOLD, 1.0, 1.0).at(36, 84), // i18n-allow: units.json type
+    ],
+    def: &[soldier(21, "Łucznik", GREEN, 1.0, 1.0).at(43, 76)], // i18n-allow: units.json type
+    orders: &[(0.0, Order::Stone(12, 80)), (128.0, Order::Tower(82, 11))],
+    now: 320.0,
+    ..EMPTY
+};
 
 /// `WEB_COMPARE_BATTLE=<name>`: a wrong setting of the Rust frame only.
 const NEGATIVE_ENV: &str = "WEB_COMPARE_BATTLE";
@@ -480,14 +630,17 @@ fn build(b: &Board) -> (BattleScene3, Value, Vec<Flight>) {
     (scene, opts, flights)
 }
 
-/// One projectile in flight at the moment shown.
+/// One projectile still in flight at `now`: its ROI label and root node.
 struct Flight {
-    /// ROI label, `shot@tower:<row>`.
     name: String,
     node: usize,
-    t0: f64,
-    from: [f64; 3],
-    to: [f64; 3],
+    /// A catapult stone (a single sphere, casts a ground shadow worth an ROI).
+    stone: bool,
+    /// Height of the arc at `now` (`sin(prog · PI) · 0.6`, stone `· 3.5`).
+    arc: f64,
+    /// `t0`, `from` and `to` of a projectile (`towerData`); `None` for a
+    /// catapult stone, whose ends the renderer keeps private.
+    path: Option<(f64, [f64; 3], [f64; 3])>,
 }
 
 /// The orders of the board with [`Order::Volley`] replaced by the shots of
@@ -519,7 +672,7 @@ fn expanded(b: &Board, volley: Option<&Value>) -> Vec<(usize, f64, Order)> {
 
 /// The orders of the board up to `now` through the playback of the window, frame
 /// by frame; `facings` = the `Dir` the engine gives after each order (`null`
-/// for a tower order). Returns the projectiles still in flight.
+/// for an order that turns nobody). Returns the projectiles still in flight.
 fn play(
     b: &Board,
     scene: &mut BattleScene3,
@@ -528,14 +681,20 @@ fn play(
     tower_projectile: Option<ProjectileKind>,
 ) -> Vec<Flight> {
     let id = |n: u64| vm::UnitId::try_new(n).expect("unit id");
-    let cell = |s: &BattleScene3, n: u64| {
+    let placed = |s: &BattleScene3, n: u64| -> PlacedUnit {
         let name = n.to_string();
         let mut all = s.atk.iter().chain(&s.def);
-        let u = all.find(|u| u.spawn.id == name).expect("unit");
+        all.find(|u| u.spawn.id == name).expect("unit").clone()
+    };
+    let cell = |s: &BattleScene3, n: u64| {
+        let u = placed(s, n);
         (u.col, u.row)
     };
     let mut cells = std::collections::HashMap::new();
     let mut actions = Vec::new();
+    // The ammunition after each shot (`ammoLeft -= 1`), sent as the engine does
+    // it, in a frame beside the actions.
+    let mut after_shot: Vec<BattleFrameUnitDto> = Vec::new();
     for (k, at, order) in expanded(b, volley) {
         #[allow(clippy::cast_possible_truncation)]
         let facing = |unit: u64| BattleActionKindDto::Facing {
@@ -563,6 +722,35 @@ fn play(
                 };
                 vec![facing(attacker), blow]
             }
+            Order::Shot(attacker, target) => {
+                let u = placed(scene, attacker);
+                if u.spawn.ammo_left.is_finite() {
+                    after_shot.push(BattleFrameUnitDto {
+                        id: id(attacker),
+                        col: u.col,
+                        row: u.row,
+                        facing: 0,
+                        hp: u.spawn.hp,
+                        morale: u.spawn.morale,
+                        ammo_left: Some(u.spawn.ammo_left - 1.0),
+                        routed: false,
+                        dead: false,
+                        removed: false,
+                        on_wall_walkway: u.on_wall_walkway,
+                    });
+                }
+                let shot = BattleActionKindDto::Shot {
+                    attacker: id(attacker),
+                    target: id(target),
+                    land_at: at + RANGED_FLY_MS,
+                };
+                vec![facing(attacker), shot]
+            }
+            Order::Stone(unit, row) => vec![BattleActionKindDto::Boulder {
+                id: id(unit),
+                row,
+                land_at: at + BOULDER_MS,
+            }],
             Order::Tower(row, target) => vec![BattleActionKindDto::TowerShot {
                 row,
                 target: id(target),
@@ -592,37 +780,363 @@ fn play(
         playback.play_until(scene, now, now).expect("playback");
         now += PIN_FRAME_MS;
     }
-    flights(&playback)
+    if !after_shot.is_empty() {
+        let frame = BattleFrameDto {
+            v_now: end,
+            round_no: 1,
+            units: after_shot,
+            wall: BattleFrameWallDto {
+                tile_hp: vec![],
+                gate_hp: 0.0,
+                gate_open: false,
+                ever_breached: false,
+                towers_destroyed: vec![],
+            },
+            finished: false,
+        };
+        playback.apply_frame(scene, &frame).expect("ammo frame");
+    }
+    flights(&playback, end)
 }
 
-/// The projectiles of `playback` still in flight, one per tower shot, in launch
-/// order.
-fn flights(playback: &BattlePlayback) -> Vec<Flight> {
-    let names: Vec<String> = playback
-        .calls()
-        .iter()
-        .filter_map(|c| match c {
-            SceneCall::TowerProjectile { row, .. } => Some(format!("shot@tower:{row}")),
-            _ => None,
-        })
-        .collect();
+/// The projectiles of `playback` in flight at `end`: one per launch call, in
+/// launch order (the catapult stones last).
+fn flights(playback: &BattlePlayback, end: f64) -> Vec<Flight> {
+    let mut names = Vec::new();
+    let mut stones = Vec::new();
+    for call in playback.calls() {
+        match call {
+            SceneCall::UnitProjectile {
+                attacker, kind, t0, ..
+            } => names.push((format!("shot@{}:{}", kind.web_name(), attacker.get()), *t0)),
+            SceneCall::TowerProjectile { row, t0, .. } => {
+                names.push((format!("shot@tower:{row}"), *t0));
+            }
+            SceneCall::BoulderLaunch { id, t0, .. } => {
+                stones.push((format!("shot@stone:{}", id.get()), *t0));
+            }
+            _ => {}
+        }
+    }
     let shots = playback.projectiles();
+    let boulders = playback.boulders();
     assert_eq!(
-        shots.len(),
-        names.len(),
-        "every tower shot of the scene is in flight at `now`"
+        (shots.len(), boulders.len()),
+        (names.len(), stones.len()),
+        "every projectile of the scene is in flight at `now`"
     );
-    names
+    let arc = |t0: f64, dur: f64, height: f64| (((end - t0) / dur).min(1.0) * PI).sin() * height;
+    let mut out: Vec<Flight> = names
         .into_iter()
         .zip(shots)
-        .map(|(name, p)| Flight {
+        .map(|((name, t0), p)| Flight {
             name,
             node: p.node,
-            t0: p.t0,
-            from: [p.from.x, p.from.y, p.from.z],
-            to: [p.to.x, p.to.y, p.to.z],
+            stone: false,
+            arc: arc(t0, RANGED_FLY_MS, PROJECTILE_ARC),
+            path: Some((
+                p.t0,
+                [p.from.x, p.from.y, p.from.z],
+                [p.to.x, p.to.y, p.to.z],
+            )),
+        })
+        .collect();
+    out.extend(
+        stones
+            .into_iter()
+            .zip(boulders)
+            .map(|((name, t0), b)| Flight {
+                name,
+                node: b.node,
+                stone: true,
+                arc: arc(t0, BOULDER_MS, BOULDER_ARC),
+                path: None,
+            }),
+    );
+    out
+}
+
+/// Every node of every projectile, for `WEB_COMPARE_DROP_LABEL`.
+fn flight_nodes(s: &BattleScene3, flights: &[Flight]) -> Vec<(String, usize)> {
+    let scene = &s.field.field.scene;
+    flights
+        .iter()
+        .flat_map(|f| {
+            let all = scene.subtree(f.node).into_iter();
+            all.map(|(n, _)| (f.name.clone(), n))
         })
         .collect()
+}
+
+/// The ROIs of one projectile: for a sphere (sling, stone) its box; for a
+/// shaft a window at the tail, in the middle and at the head, on the pixels
+/// along the group's +X axis. The stone also has its ground shadow.
+fn flight_rois(
+    s: &BattleScene3,
+    view: &BattleView,
+    canvas: &Canvas,
+    css: (u32, u32),
+    f: &Flight,
+) -> Vec<Value> {
+    let scene = &s.field.field.scene;
+    let world = scene.world_matrices(None);
+    let meshes: Vec<usize> = scene
+        .subtree(f.node)
+        .into_iter()
+        .map(|(n, _)| n)
+        .filter(|&n| matches!(scene.nodes[n].kind, NodeKind::Mesh(_)))
+        .collect();
+    let points: Vec<[f64; 3]> = meshes
+        .iter()
+        .flat_map(|&n| world_vertices(s, &world, n))
+        .flatten()
+        .collect();
+    let project = |pts: &mut dyn Iterator<Item = [f64; 3]>| {
+        pts.map(|p| pixel(view, canvas, p)).fold(
+            [f64::MAX, f64::MAX, f64::MIN, f64::MIN],
+            |b, p| {
+                [
+                    b[0].min(p[0]),
+                    b[1].min(p[1]),
+                    b[2].max(p[0]),
+                    b[3].max(p[1]),
+                ]
+            },
+        )
+    };
+    let inside = |b: &[f64; 4]| {
+        b[0] > 4.0 && b[1] > 4.0 && b[2] < f64::from(css.0) - 4.0 && b[3] < f64::from(css.1) - 4.0
+    };
+    let whole = project(&mut points.iter().copied());
+    assert!(inside(&whole), "{} is off the frame: {whole:?}", f.name);
+    let mut out = Vec::new();
+    if meshes.len() == 1 {
+        out.push(windows(&f.name, whole, css));
+    } else {
+        let m = &world[f.node].e;
+        let at = [m[12], m[13], m[14]];
+        let axis = [m[0], m[1], m[2]];
+        let along = |p: &[f64; 3]| (0..3).map(|i| (p[i] - at[i]) * axis[i]).sum::<f64>();
+        let ends = points.iter().map(along);
+        let (lo, hi) = ends.fold((f64::MAX, f64::MIN), |(a, b), t| (a.min(t), b.max(t)));
+        for (part, t) in [("tail", lo), ("mid", (lo + hi) / 2.0), ("head", hi)] {
+            let p = [
+                at[0] + axis[0] * t,
+                at[1] + axis[1] * t,
+                at[2] + axis[2] * t,
+            ];
+            let [x, y] = pixel(view, canvas, p);
+            let b = [x - 4.0, y - 4.0, x + 4.0, y + 4.0];
+            out.push(windows(&format!("{}/{part}", f.name), b, css));
+        }
+    }
+    if f.stone {
+        // Shadow of a point on the plane y = 0 (the sun of `_initScene`).
+        let sun = [20.0, 70.0, -30.0];
+        let cast = |p: [f64; 3]| {
+            let k = p[1].max(0.0) / sun[1];
+            [p[0] - sun[0] * k, 0.0, p[2] - sun[2] * k]
+        };
+        let b = project(&mut points.iter().map(|&p| cast(p)));
+        if inside(&b) {
+            let mut r = windows(&format!("shadow:{}", f.name), b, css);
+            r["layer"] = "shadow".into();
+            r["casts"] = true.into();
+            out.push(r);
+        }
+    }
+    out
+}
+
+/// The breaches of the board as the engine sends them (`TowerDestroyed` before
+/// the `WallBreach` of a tile with a live tower, `breach_wall_tile` of
+/// `siege_tactics_loop.rs`), through the playback of the window.
+fn breach(b: &Board, scene: &mut BattleScene3) -> Vec<Fallen> {
+    let mut playback = BattlePlayback::new(scene, PlaybackOpts::default());
+    let mut out = Vec::new();
+    for &kind in b.breach {
+        let before: Vec<bool> = scene
+            .field
+            .field
+            .scene
+            .nodes
+            .iter()
+            .map(|n| n.visible)
+            .collect();
+        let actions = match kind {
+            Breach::Tile(row) => {
+                let towers = &scene.wall.as_ref().expect("wall").towers;
+                let tower = towers.iter().any(|t| t.row == row && !t.destroyed);
+                let destroyed = tower.then_some(BattleActionKindDto::TowerDestroyed { row });
+                destroyed
+                    .into_iter()
+                    .chain([BattleActionKindDto::WallBreach { row }])
+                    .collect()
+            }
+            Breach::Gate => vec![BattleActionKindDto::GateBreach {}],
+        };
+        let actions: Vec<_> = actions
+            .into_iter()
+            .map(|action| BattleActionDto { t0: 0.0, action })
+            .collect();
+        playback.push_actions(&actions).expect("breach actions");
+        playback.play_until(scene, 0.0, 0.0).expect("breach");
+        let nodes = &scene.field.field.scene.nodes;
+        out.push(Fallen {
+            kind,
+            hidden: (0..before.len())
+                .filter(|&n| before[n] && !nodes[n].visible)
+                .collect(),
+            added: (before.len()..nodes.len()).collect(),
+        });
+    }
+    out
+}
+
+/// The ROIs of the fallen parts, `breach: true`: the gap of a tile (its hidden
+/// segment), the tower, the rubble, and the hole of the gate; each clipped to
+/// the frame.
+fn breach_rois(
+    s: &BattleScene3,
+    view: &BattleView,
+    canvas: &Canvas,
+    css: (u32, u32),
+    fallen: &[Fallen],
+) -> Vec<Value> {
+    let scene = &s.field.field.scene;
+    let world = scene.world_matrices(None);
+    let towers: Vec<usize> = tower_roots(s).into_iter().map(|(_, n)| n).collect();
+    let mut out = Vec::new();
+    for f in fallen {
+        let (tower, rest): (Vec<usize>, Vec<usize>) =
+            f.hidden.iter().partition(|n| towers.contains(n));
+        let parts = match f.kind {
+            Breach::Tile(row) => vec![
+                (format!("gap@{row}"), rest),
+                (format!("tower@{row}"), tower),
+                (format!("rubble@{row}"), f.added.clone()),
+            ],
+            Breach::Gate => vec![("gate-gone".to_owned(), rest)],
+        };
+        for (label, nodes) in parts {
+            let pixels: Vec<[f64; 2]> = nodes
+                .iter()
+                .flat_map(|&n| scene.subtree(n))
+                .flat_map(|(n, _)| world_vertices(s, &world, n))
+                .flatten()
+                .map(|p| pixel(view, canvas, p))
+                .collect();
+            if pixels.is_empty() {
+                // A tile without a segment or without a tower.
+                continue;
+            }
+            let b = pixels
+                .iter()
+                .fold([f64::MAX, f64::MAX, f64::MIN, f64::MIN], |b, p| {
+                    [
+                        b[0].min(p[0]),
+                        b[1].min(p[1]),
+                        b[2].max(p[0]),
+                        b[3].max(p[1]),
+                    ]
+                });
+            // A tall tower reaches out of the frame: the part inside it.
+            let (w, h) = (f64::from(css.0), f64::from(css.1));
+            let b = [b[0].max(0.0), b[1].max(0.0), b[2].min(w), b[3].min(h)];
+            assert!(
+                b[2] - b[0] >= 16.0 && b[3] - b[1] >= 16.0,
+                "{label} is not in the frame: {b:?}"
+            );
+            let mut roi = windows(&label, b, css);
+            roi["breach"] = true.into();
+            out.push(roi);
+        }
+    }
+    out
+}
+
+/// Share of the pixels of a fallen ROI that differ by more than `BAD_DELTA` of
+/// compare.mjs (48) between the frames before and after; `battle_entry.ts`
+/// measures the web frames the same way and with the same minimum.
+const BREACH_MIN_CHANGED: f64 = 0.05;
+
+fn assert_breach_shows(rois: &[Value], before: &[u8], after: &[u8], width: u32) {
+    let fallen = rois.iter().filter(|r| r["breach"] == true);
+    let mut seen = 0;
+    for r in fallen {
+        let at = |k: &str| usize::try_from(r[k].as_f64().expect("roi") as i64).expect("roi");
+        let (x0, y0, w, h) = (at("x"), at("y"), at("w"), at("h"));
+        let mut changed = 0;
+        for y in y0..y0 + h {
+            for x in x0..x0 + w {
+                let p = (y * width as usize + x) * 4;
+                let delta = (0..3).map(|c| before[p + c].abs_diff(after[p + c])).max();
+                changed += usize::from(delta > Some(48));
+            }
+        }
+        let share = changed as f64 / (w * h) as f64;
+        report(&format!(
+            "WEB COMPARE: breach {} changed {:.3} of the ROI",
+            r["label"], share
+        ));
+        assert!(
+            share >= BREACH_MIN_CHANGED,
+            "the breach does not show at {r}: {share}"
+        );
+        seen += 1;
+    }
+    assert!(seen > 0, "no breach ROI");
+}
+
+/// The negative tests of the breach scenes: the Rust frame only.
+fn spoil_breach(s: &mut BattleScene3, fallen: &[Fallen], mode: &str) {
+    let towers: Vec<usize> = tower_roots(s).into_iter().map(|(_, n)| n).collect();
+    let mut touched = 0;
+    for f in fallen {
+        let scene = &mut s.field.field.scene;
+        match (mode, f.kind) {
+            ("no-rubble", Breach::Tile(_)) => {
+                for &n in &f.added {
+                    scene.nodes[n].visible = false;
+                    touched += 1;
+                }
+            }
+            ("wall-kept", Breach::Tile(_)) | ("tower-kept", Breach::Tile(_)) => {
+                let tower = mode == "tower-kept";
+                for &n in f.hidden.iter().filter(|n| towers.contains(n) == tower) {
+                    scene.nodes[n].visible = true;
+                    touched += 1;
+                }
+            }
+            ("gate-kept", Breach::Gate) => {
+                for &n in &f.hidden {
+                    scene.nodes[n].visible = true;
+                    touched += 1;
+                }
+            }
+            // The heap of the next row (another seed of `tileJitter`), moved
+            // back onto the fallen tile.
+            ("rubble-seed", Breach::Tile(row)) => {
+                for &n in &f.added {
+                    scene.nodes[n].visible = false;
+                }
+                let mut wall = s.wall.clone().expect("wall");
+                wall.user_data.row_wall_meshes = None;
+                let mut grid = s.field.grid.clone();
+                let wall_col = s.field.siege.as_ref().expect("siege").wall_col;
+                let (rubble, _) =
+                    breach_wall_tile(scene, &mut grid, Some(&wall), wall_col, row + 1, 0.0);
+                let (_, z) = cell_to_world(f64::from(wall_col), f64::from(row));
+                let (_, next) = cell_to_world(f64::from(wall_col), f64::from(row + 1));
+                for &n in &rubble {
+                    scene.nodes[n].position.z += z - next;
+                    touched += 1;
+                }
+            }
+            _ => {}
+        }
+    }
+    assert!(touched > 0, "{mode}: nothing of the board to spoil");
 }
 
 /// The negative tests of the units: a wrong input of the Rust side.
@@ -715,6 +1229,8 @@ fn steps(b: &Board) -> Vec<Value> {
     let step = |(at, order): &(f64, Order)| match order {
         Order::Move(id, c, r) => json!({ "at": at, "move": [id, c, r] }),
         Order::Melee(a, d) => json!({ "at": at, "melee": [a, d] }),
+        Order::Shot(a, d) => json!({ "at": at, "shot": [a, d] }),
+        Order::Stone(id, row) => json!({ "at": at, "stone": [id, row] }),
         Order::Tower(row, target) => json!({ "at": at, "tower": [row, target] }),
         Order::TowerDown(row) => json!({ "at": at, "destroy": [row] }),
         Order::Volley => json!({ "at": at, "volley": true }),
@@ -813,7 +1329,7 @@ fn named_nodes(s: &BattleScene3) -> Vec<(String, usize)> {
 }
 
 /// The negative tests of the Rust frame (module docs of the run script).
-fn spoil(s: &mut BattleScene3, flights: &[Flight]) -> Option<String> {
+fn spoil(s: &mut BattleScene3, fallen: &[Fallen], flights: &[Flight]) -> Option<String> {
     if let Ok(prefix) = std::env::var("WEB_COMPARE_DROP_LABEL") {
         let drop: Vec<usize> = named_nodes(s)
             .into_iter()
@@ -853,8 +1369,9 @@ fn spoil(s: &mut BattleScene3, flights: &[Flight]) -> Option<String> {
         "no-fill" => directional(s, false),
         "no-tone" => s.field.renderer.tone_mapping = 0,
         "background" => s.field.env.background = s.field.env.background.scale(8.0),
-        // A broken tower that stays in sight.
-        "tower-kept" => {
+        // A broken tower that stays in sight; on a breach board the tower of a
+        // fallen tile (`spoil_breach`).
+        "tower-kept" if fallen.is_empty() => {
             let kept: Vec<usize> = tower_roots(s)
                 .into_iter()
                 .filter(|&(_, n)| !s.field.field.scene.nodes[n].visible)
@@ -865,9 +1382,25 @@ fn spoil(s: &mut BattleScene3, flights: &[Flight]) -> Option<String> {
                 s.field.field.scene.nodes[n].visible = true;
             }
         }
+        "no-rubble" | "wall-kept" | "tower-kept" | "gate-kept" | "rubble-seed" => {
+            spoil_breach(s, fallen, &mode);
+        }
         // Wrong before the scene was built or posed.
         "wrong-side" | "wrong-hp" | "wrong-morale" | "wrong-ammo" | "wrong-owner"
         | "other-moment" | "flat-bars" => {}
+        // Projectiles: turned by 90 degrees, or at the straight line
+        // without the arc (a wrong point of the trajectory).
+        "shot-turned" => {
+            for f in flights {
+                let node = &mut s.field.field.scene.nodes[f.node];
+                node.rot_y(node.rotation.y + PI / 2.0);
+            }
+        }
+        "shot-flat" => {
+            for f in flights {
+                s.field.field.scene.nodes[f.node].position.y -= f.arc;
+            }
+        }
         "wrong-facing" => {
             for u in s.atk.iter().chain(&s.def) {
                 let node = &mut s.field.field.scene.nodes[u.group];
@@ -1095,18 +1628,6 @@ fn tower_roots(s: &BattleScene3) -> Vec<(i32, usize)> {
     towers.map(|t| (t.row, t.mesh.expect("tower"))).collect()
 }
 
-/// Every node of every projectile, for `WEB_COMPARE_DROP_LABEL`.
-fn flight_nodes(s: &BattleScene3, flights: &[Flight]) -> Vec<(String, usize)> {
-    let scene = &s.field.field.scene;
-    flights
-        .iter()
-        .flat_map(|f| {
-            let all = scene.subtree(f.node).into_iter();
-            all.map(|(n, _)| (f.name.clone(), n))
-        })
-        .collect()
-}
-
 /// The ROIs of the tower scenes: every tower wholly in the frame (`tower@<row>`,
 /// a broken one `gone@<row>`: where it stood) with its ground shadow, and each
 /// projectile at its tail, middle and head along the group's +X axis.
@@ -1169,19 +1690,20 @@ fn tower_rois(
         }
     }
     for f in flights {
-        let points = vertices(f.node);
-        let m = &world[f.node].e;
-        let at = [m[12], m[13], m[14]];
-        let axis = [m[0], m[1], m[2]];
-        let along = |p: &[f64; 3]| (0..3).map(|i| (p[i] - at[i]) * axis[i]).sum::<f64>();
-        let ends = points.iter().map(along);
-        let (lo, hi) = ends.fold((f64::MAX, f64::MIN), |(a, b), t| (a.min(t), b.max(t)));
-        for (part, t) in [("tail", lo), ("mid", (lo + hi) / 2.0), ("head", hi)] {
-            let p = [0, 1, 2].map(|i| at[i] + axis[i] * t);
-            let [x, y] = pixel(view, canvas, p);
-            let b = [x - 4.0, y - 4.0, x + 4.0, y + 4.0];
-            assert!(inside(&b), "{} {part} is off the frame: {b:?}", f.name);
-            out.push(windows(&format!("{}/{part}", f.name), b, css));
+        out.extend(flight_rois(s, view, canvas, css, f));
+    }
+    out
+}
+
+/// Per node: it and every ancestor are `visible`.
+fn visible_nodes(s: &BattleScene3) -> Vec<bool> {
+    let scene = &s.field.field.scene;
+    let mut out = vec![false; scene.nodes.len()];
+    let mut stack = vec![0usize];
+    while let Some(n) = stack.pop() {
+        if scene.nodes[n].visible {
+            out[n] = true;
+            stack.extend(&scene.nodes[n].children);
         }
     }
     out
@@ -1208,7 +1730,8 @@ fn tower_data(s: &BattleScene3, flights: &[Flight]) -> Value {
     let shots: Vec<Value> = flights
         .iter()
         .map(|f| {
-            json!({ "t0": f.t0, "from": f.from, "to": f.to, "pos": at(f.node),
+            let (t0, from, to) = f.path.expect("a tower shot");
+            json!({ "t0": t0, "from": from, "to": to, "pos": at(f.node),
                 "visible": scene.nodes[f.node].visible })
         })
         .collect();
@@ -1219,9 +1742,21 @@ fn tower_data(s: &BattleScene3, flights: &[Flight]) -> Value {
 /// of the frame that lies in it completely; surfaces larger than the frame
 /// (margin, zones, grass field) a fixed box on them; and the ground shadows of
 /// the casters, by geometry only (`shadow:` on the shadow layer).
-fn rois(s: &BattleScene3, view: &BattleView, canvas: &Canvas, css: (u32, u32)) -> Vec<Value> {
+fn rois(
+    s: &BattleScene3,
+    view: &BattleView,
+    canvas: &Canvas,
+    css: (u32, u32),
+    breached: bool,
+    flights: &[Flight],
+) -> Vec<Value> {
     let world = s.field.field.scene.world_matrices(None);
-    let nodes = named_nodes(s);
+    let mut nodes = named_nodes(s);
+    if breached {
+        // A fallen part has no ROI of its own kind.
+        let visible = visible_nodes(s);
+        nodes.retain(|(_, n)| visible[*n]);
+    }
     let (fw, fh) = (f64::from(css.0), f64::from(css.1));
     let bounds = |pts: &mut dyn Iterator<Item = [f64; 3]>| {
         pts.map(|p| pixel(view, canvas, p)).fold(
@@ -1376,6 +1911,9 @@ fn rois(s: &BattleScene3, view: &BattleView, canvas: &Canvas, css: (u32, u32)) -
             out.push(r);
         }
     }
+    for f in flights {
+        out.extend(flight_rois(s, view, canvas, css, f));
+    }
     out
 }
 
@@ -1416,6 +1954,13 @@ pub fn run(ctx: &GpuContext, scene: &str) {
     view.frame(&canvas);
     view.render();
     s.field.camera = view.camera;
+    // The tiles before the breach; `tilesAfter` below.
+    let tiles = s.field.grid.tiles.clone();
+    let before = (!b.breach.is_empty()).then(|| {
+        let f = &s.field;
+        render_battle_field(ctx, b.css.0, b.css.1, f, &f.camera).expect("render")
+    });
+    let fallen = breach(b, &mut s);
     if negative().as_deref() != Some("flat-bars") {
         // `BattleOverlay::drawn`: every frame before it is drawn.
         let eye = view.camera.position;
@@ -1433,11 +1978,21 @@ pub fn run(ctx: &GpuContext, scene: &str) {
         .zip(start.iter().zip(at(&view)))
         .map(|(p, (a, b))| json!({ "at": p, "start": a, "end": b }))
         .collect();
-    let roi = if b.name.starts_with(TOWERS_PREFIX) {
+    let mut roi = if b.name.starts_with(TOWERS_PREFIX) {
         tower_rois(&s, &view, &canvas, b.css, &flights)
     } else {
-        rois(&s, &view, &canvas, b.css)
+        rois(&s, &view, &canvas, b.css, !b.breach.is_empty(), &flights)
     };
+    if let Some(before) = before {
+        roi.extend(breach_rois(&s, &view, &canvas, b.css, &fallen));
+        // On the clean frame, before a negative test spoils it.
+        let f = &s.field;
+        let after = render_battle_field(ctx, b.css.0, b.css.1, f, &f.camera).expect("render");
+        assert_breach_shows(&roi, &before.data, &after.data, b.css.0);
+        before
+            .save_png(&out_dir().join("rust_before.png"))
+            .expect("png");
+    }
     let mut ctx = ctx.clone();
     if negative().as_deref() == Some("aliased") {
         // As an adapter without MSAA: the picture the port drew at map quality
@@ -1447,7 +2002,7 @@ pub fn run(ctx: &GpuContext, scene: &str) {
     let ctx = &ctx;
     let mut json = json!({
         "frame": [b.css.0, b.css.1],
-        "battle": { "opts": opts, "tiles": s.field.grid.tiles },
+        "battle": { "opts": opts, "tiles": tiles },
         "script": script,
         "points": points,
         "roi": roi,
@@ -1455,7 +2010,15 @@ pub fn run(ctx: &GpuContext, scene: &str) {
     if b.siege.is_some() {
         json["brickWall"] = brick_wall();
     }
-    if let Some(name) = spoil(&mut s, &flights) {
+    if !b.breach.is_empty() {
+        let step = |br: &Breach| match *br {
+            Breach::Tile(row) => json!({ "row": row }),
+            Breach::Gate => json!({ "gate": true }),
+        };
+        json["breach"] = b.breach.iter().map(step).collect();
+        json["battle"]["tilesAfter"] = json!(s.field.grid.tiles);
+    }
+    if let Some(name) = spoil(&mut s, &fallen, &flights) {
         // The page compares the data first; a negative test of the picture has to
         // get past it, a test of the data (`WEB_COMPARE_BATTLE_DATA=1`) not.
         if std::env::var_os("WEB_COMPARE_BATTLE_DATA").is_none() {

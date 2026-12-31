@@ -335,6 +335,7 @@ mod tests {
                 village_population: 0,
                 deposit: Some("miedz".to_owned()),
                 deposit_min_era: None,
+                overlay_deposit: None,
             });
         }
         PlayableGame::from_state(state)

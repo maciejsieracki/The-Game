@@ -125,6 +125,8 @@ pub enum PanelInput {
     Drag { dx: f64, dy: f64 },
     /// Click on this tile of the minimap.
     Go { col: u32, row: u32 },
+    /// Any press on the panels: the gesture of the battle audio (`battleScene.ts:3523`).
+    Gesture {},
 }
 
 impl PanelInput {
@@ -1077,12 +1079,21 @@ mod tests {
             json!({"do": "grab"}),
             json!({"do": "drag", "dx": -1.5, "dy": 0}),
             json!({"do": "go", "col": 0, "row": 155}),
+            json!({"do": "gesture"}),
         ] {
             assert_eq!(say(json!(7), good.clone()), Ok(false), "{good}");
         }
-        use PanelInput::{Drag, Faster, Go, Grab, Pause, Slower};
+        use PanelInput::{Drag, Faster, Gesture, Go, Grab, Pause, Slower};
         let (drag, go) = (Drag { dx: -1.5, dy: 0.0 }, Go { col: 0, row: 155 });
-        let all = [Pause {}, Slower {}, Faster {}, Grab {}, drag, go];
+        let all = [
+            Pause {},
+            Slower {},
+            Faster {},
+            Grab {},
+            drag,
+            go,
+            Gesture {},
+        ];
         assert_eq!(*seen.lock().expect("log"), all);
         for bad in [
             json!({"do": "skip"}),

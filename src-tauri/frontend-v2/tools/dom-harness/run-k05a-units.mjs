@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
  * run-k05a-units.mjs — harness porównania wartości/tekstu: jednostki K05A (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1,
- * runda 2) — port (`src/ui/cityPanel/k05a-fundament.ts`) vs pin web `edb8fb56` (`gra/src/ui/cityPanel.ts`).
+ * runda 2) — port (`src/ui/cityPanel/k05a-fundament.ts`) vs pin web `9b019a7d8` (`gra/src/ui/cityPanel.ts`).
+ * R2 (K-A): referencja zmieniona z edb8fb56 na 9b019a7d8 (repin-ui3-9b019a7d, jak krok CI K-series B). Dowód: pin edb8fb56
+ * daje EXIT 1 (roznic=53, recruitUnit/productionCtxForCity: port po UI-3-E czyta isCityUnderSiege), pin 9b019a7d8 EXIT 0 (roznic=0).
  *
  * Jednostki pinu wyciągane PO NAZWIE (od `function NAME`/`const NAME` w kolumnie 0 do końca bloku). Każda jednostka
  * z pinu i z portu jest wywoływana na tym samym zestawie wejść; wynik (wartość lub tekst HTML) musi być identyczny.
@@ -12,7 +14,7 @@
  *
  * Użycie (z katalogu `src-tauri/frontend-v2/`):
  *   node tools/dom-harness/run-k05a-units.mjs --pin-dir <PIN_DIR> [--v2 <plik-portu>]
- *   <PIN_DIR> = katalog poza repo z `git archive edb8fb56 gra/src gra/data`.
+ *   <PIN_DIR> = katalog poza repo z `git archive 9b019a7d8 gra/src gra/data`.
  *   --v2 podmienia plik portu (używane przez mutate-k05a-units.mjs).
  * EXIT 0 <=> 0 różnic; 1 <=> >=1 różnica; 2 <=> błąd harnessu.
  */
@@ -30,7 +32,7 @@ const argOf = (k) => {
 };
 const PIN_DIR = argOf('--pin-dir');
 if (!PIN_DIR) {
-  console.error('Użycie: node tools/dom-harness/run-k05a-units.mjs --pin-dir <katalog z gra/src i gra/data z edb8fb56> [--v2 <plik>]');
+  console.error('Użycie: node tools/dom-harness/run-k05a-units.mjs --pin-dir <katalog z gra/src i gra/data z 9b019a7d8> [--v2 <plik>]');
   process.exit(2);
 }
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
@@ -254,11 +256,46 @@ const uiParamsStub = {
   },
 };
 
+/** Wtyczka esbuild: importy `*.svg?raw` (ikony v2) jako tekst — tak jak w buildzie Vite (K05A: scienceOwlIcon, brandAssets). */
+const rawPlugin = {
+  name: 'raw-text',
+  setup(build) {
+    build.onResolve({ filter: /\?raw$/ }, (a) => ({ path: resolve(a.resolveDir, a.path.replace(/\?raw$/, '')), namespace: 'raw-text' }));
+    build.onLoad({ filter: /.*/, namespace: 'raw-text' }, (a) => ({ contents: readFileSync(a.path, 'utf8'), loader: 'text' }));
+  },
+};
+
+/**
+ * Atrapa `icons/brandAssets`: zawiera `import.meta.glob` (konstrukcja Vite, nie esbuild). Atrapa jest IDENTYCZNA po obu
+ * stronach porównania; K05A nie porównuje treści ikon (NIE_ZMIERZONO), więc nie wpływa na wynik.
+ */
+const brandStub = {
+  name: 'brand-stub',
+  setup(b) {
+    b.onResolve({ filter: /(^|\/)brandAssets$/ }, (a) => ({ path: a.path, namespace: 'bstub' }));
+    b.onLoad({ filter: /.*/, namespace: 'bstub' }, () => ({
+      contents: [
+        `export function brandIconSvg(id, size) { return '<svg data-brand="' + id + '" data-size="' + size + '"></svg>'; }`,
+        `export function mapResourceIconSvg(key, size) { return '<svg data-map="' + key + '" data-size="' + size + '"></svg>'; }`,
+        `export function improvementIconSvg(key, size) { return '<svg data-impr="' + key + '"></svg>'; }`,
+        `export function terrainIconSvg(key, size) { return '<svg data-terrain="' + key + '"></svg>'; }`,
+        `export function buildingIconSvg(def, id) { return '<svg data-building="' + id + '"></svg>'; }`,
+        `export function unitIconSvg(u, id) { return '<svg data-unit="' + id + '"></svg>'; }`,
+        `export function civIconSvg(id, size) { return '<svg data-civ="' + id + '"></svg>'; }`,
+        `export function epochIconSvg(id, size) { return '<svg data-epoch="' + id + '"></svg>'; }`,
+        `export function settingIconSvg(key, size) { return '<svg data-setting="' + key + '"></svg>'; }`,
+        '',
+      ].join('\n'),
+      loader: 'js',
+    }));
+  },
+};
+
 try {
   const pinProbe = join(tmp, 'pin-probe.ts');
   writeFileSync(pinProbe, probeSrc);
   await esbuild.build({ plugins: [i18nPlugin], entryPoints: [pinProbe], outfile: join(tmp, 'pin.mjs'), bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
-  await esbuild.build({ entryPoints: [V2_FILE], outfile: join(tmp, 'v2.mjs'), bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error', plugins: [i18nPlugin, uiParamsStub] });
+  await esbuild.build({ entryPoints: [V2_FILE], outfile: join(tmp, 'v2.mjs'), bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error', plugins: [i18nPlugin, uiParamsStub, rawPlugin, brandStub] });
   const P = await import(pathToFileURL(join(tmp, 'pin.mjs')).href);
   const V = await import(pathToFileURL(join(tmp, 'v2.mjs')).href);
 

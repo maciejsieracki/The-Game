@@ -1,0 +1,6864 @@
+{
+ "pin": "07d2fbd72",
+ "generator": "rust-port/engine/tests/barbarian_moves_gen_web_vectors.mjs",
+ "params": {
+  "startTurn": 5,
+  "maxCamps": 3,
+  "minDistFromCity": 3,
+  "campSpacing": 4,
+  "spawnInterval": 2,
+  "unitsPerCamp": 2,
+  "campControlRadius": 2,
+  "aggroRadius": 6,
+  "retreatHpFrac": 0.3,
+  "unitTypeId": "Wojownik",
+  "orphanedChaseTurnLimit": 10
+ },
+ "map": {
+  "qMin": -4,
+  "qMax": 12,
+  "rMin": -4,
+  "rMax": 8,
+  "terrain": "Plains"
+ },
+ "scenarios": [
+  {
+   "seed": 1,
+   "steps": [
+    {
+     "turn": 6,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": -1,
+       "r": 1,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 5,
+       "r": -1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "202",
+       "q": 5,
+       "r": -2,
+       "ownerId": 0
+      },
+      {
+       "id": "203",
+       "q": 6,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": -1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": -1,
+       "r": 2
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "attack",
+       "unitId": "103",
+       "targetUnitId": "202"
+      }
+     ]
+    },
+    {
+     "turn": 7,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": -1,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 5,
+       "r": -1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "203",
+       "q": 6,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 0,
+       "r": 2
+      },
+      {
+       "kind": "attack",
+       "unitId": "103",
+       "targetUnitId": "203"
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 2
+      }
+     ]
+    },
+    {
+     "turn": 8,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 5,
+       "r": -1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 6,
+       "r": -1
+      }
+     ]
+    },
+    {
+     "turn": 9,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 6,
+       "r": -1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": -2
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 3
+      }
+     ]
+    },
+    {
+     "turn": 10,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": -2,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": -1
+      }
+     ]
+    },
+    {
+     "turn": 11,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": -1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "attack",
+       "unitId": "103",
+       "targetUnitId": "201"
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 3
+      }
+     ]
+    },
+    {
+     "turn": 12,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": -1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": 0
+      }
+     ]
+    },
+    {
+     "turn": 13,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": -1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 3
+      }
+     ]
+    },
+    {
+     "turn": 14,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": -1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": -2
+      }
+     ]
+    },
+    {
+     "turn": 15,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": -2,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": -1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 3
+      }
+     ]
+    },
+    {
+     "turn": 16,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": -1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": 0
+      }
+     ]
+    },
+    {
+     "turn": 17,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": -1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 3
+      }
+     ]
+    },
+    {
+     "turn": 18,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": -1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": -2
+      }
+     ]
+    },
+    {
+     "turn": 19,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": -2,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": -1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 3
+      }
+     ]
+    },
+    {
+     "turn": 20,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": -1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": 0
+      }
+     ]
+    },
+    {
+     "turn": 21,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": -1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 3
+      }
+     ]
+    },
+    {
+     "turn": 22,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": -1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": -2
+      }
+     ]
+    },
+    {
+     "turn": 23,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": -2,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": -1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 3
+      }
+     ]
+    },
+    {
+     "turn": 24,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": -1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": 0
+      }
+     ]
+    },
+    {
+     "turn": 25,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 2,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 7,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": -2,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": -1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 2,
+   "steps": [
+    {
+     "turn": 6,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 4,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 2,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": -2,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 0,
+       "r": 0,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "202",
+       "q": 3,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "203",
+       "q": 5,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": -1,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 1,
+       "r": 4
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 0,
+       "r": 1
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 6,
+       "r": -1
+      }
+     ]
+    },
+    {
+     "turn": 7,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 6,
+       "r": -1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 0,
+       "r": 1,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "202",
+       "q": 3,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "203",
+       "q": 5,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 0,
+       "r": 4
+      },
+      {
+       "kind": "attack",
+       "unitId": "103",
+       "targetUnitId": "203"
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 1
+      }
+     ]
+    },
+    {
+     "turn": 8,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 6,
+       "r": -1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 1,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "202",
+       "q": 3,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 5,
+       "r": 0
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 1
+      }
+     ]
+    },
+    {
+     "turn": 9,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 5,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 1,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "202",
+       "q": 3,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 1
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 4,
+       "r": 1
+      }
+     ]
+    },
+    {
+     "turn": 10,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 4,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 1,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "202",
+       "q": 3,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "attack",
+       "unitId": "103",
+       "targetUnitId": "202"
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 1
+      }
+     ]
+    },
+    {
+     "turn": 11,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 4,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 1,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 2
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 5,
+       "r": 1
+      }
+     ]
+    },
+    {
+     "turn": 12,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 5,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 6,
+       "r": 1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 2
+      }
+     ]
+    },
+    {
+     "turn": 13,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 6,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 2
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": 1
+      }
+     ]
+    },
+    {
+     "turn": 14,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 8,
+       "r": 1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 2
+      }
+     ]
+    },
+    {
+     "turn": 15,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 8,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 2
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "attack",
+       "unitId": "103",
+       "targetUnitId": "201"
+      }
+     ]
+    },
+    {
+     "turn": 16,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 8,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": 1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 2
+      }
+     ]
+    },
+    {
+     "turn": 17,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 2
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": 0
+      }
+     ]
+    },
+    {
+     "turn": 18,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": 1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 2
+      }
+     ]
+    },
+    {
+     "turn": 19,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 2
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": 0
+      }
+     ]
+    },
+    {
+     "turn": 20,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": 1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 2
+      }
+     ]
+    },
+    {
+     "turn": 21,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 2
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": 0
+      }
+     ]
+    },
+    {
+     "turn": 22,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": 1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 2
+      }
+     ]
+    },
+    {
+     "turn": 23,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 2
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": 0
+      }
+     ]
+    },
+    {
+     "turn": 24,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 1,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": 1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 2,
+       "r": 2
+      }
+     ]
+    },
+    {
+     "turn": 25,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": -1,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 0,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 9,
+       "r": 1,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 0,
+       "r": 2,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": -1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 1,
+       "r": 2
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 0,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 3,
+   "steps": [
+    {
+     "turn": 6,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 3,
+       "r": 2,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 5,
+       "r": 5,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 6,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "202",
+       "q": 4,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "203",
+       "q": 7,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 4,
+       "r": 5
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 3,
+       "r": 2
+      },
+      {
+       "kind": "attack",
+       "unitId": "103",
+       "targetUnitId": "203"
+      }
+     ]
+    },
+    {
+     "turn": 7,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 3,
+       "r": 2,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 4,
+       "r": 5,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 6,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "202",
+       "q": 4,
+       "r": 2,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 3,
+       "r": 5
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 3,
+       "r": 2
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 5,
+       "r": 1
+      }
+     ]
+    },
+    {
+     "turn": 8,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 3,
+       "r": 2,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 5,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 5,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "202",
+       "q": 4,
+       "r": 2,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 3,
+       "r": 4
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 3,
+       "r": 2
+      },
+      {
+       "kind": "attack",
+       "unitId": "103",
+       "targetUnitId": "202"
+      }
+     ]
+    },
+    {
+     "turn": 9,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 3,
+       "r": 2,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 5,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 3,
+       "r": 2
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 4,
+       "r": 2
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 6,
+       "r": 1
+      }
+     ]
+    },
+    {
+     "turn": 10,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 4,
+       "r": 2,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 6,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 2,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 3,
+       "r": 2
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 5,
+       "r": 2
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": 1
+      }
+     ]
+    },
+    {
+     "turn": 11,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 5,
+       "r": 2,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 3,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "attack",
+       "unitId": "103",
+       "targetUnitId": "201"
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 2
+      }
+     ]
+    },
+    {
+     "turn": 12,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 4,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 4,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 5,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": 2
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 5,
+       "r": 2
+      }
+     ]
+    },
+    {
+     "turn": 13,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 5,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": 2,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 8,
+       "r": 1
+      }
+     ]
+    },
+    {
+     "turn": 14,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 4,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 8,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 5,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 8,
+       "r": 0
+      }
+     ]
+    },
+    {
+     "turn": 15,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 5,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 8,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 8,
+       "r": -1
+      }
+     ]
+    },
+    {
+     "turn": 16,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 4,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 8,
+       "r": -1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 5,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": -2
+      }
+     ]
+    },
+    {
+     "turn": 17,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 5,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": -2,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": -1
+      }
+     ]
+    },
+    {
+     "turn": 18,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 4,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": -1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 5,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 8,
+       "r": 0
+      }
+     ]
+    },
+    {
+     "turn": 19,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 5,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 8,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": 1
+      }
+     ]
+    },
+    {
+     "turn": 20,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 4,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 5,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": 2
+      }
+     ]
+    },
+    {
+     "turn": 21,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 5,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": 2,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 8,
+       "r": 1
+      }
+     ]
+    },
+    {
+     "turn": 22,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 4,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 8,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 5,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 8,
+       "r": 0
+      }
+     ]
+    },
+    {
+     "turn": 23,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 5,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 8,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 8,
+       "r": -1
+      }
+     ]
+    },
+    {
+     "turn": 24,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 4,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 8,
+       "r": -1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 5,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": -2
+      }
+     ]
+    },
+    {
+     "turn": 25,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 5,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": -2,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 7,
+       "r": 2,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 9,
+       "r": -2,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 4,
+       "r": 1,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "101",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 4,
+   "steps": [
+    {
+     "turn": 6,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 5,
+       "r": 2,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 3,
+       "r": 5,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "202",
+       "q": 6,
+       "r": -1,
+       "ownerId": 0
+      },
+      {
+       "id": "203",
+       "q": 5,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 3,
+       "r": 4
+      },
+      {
+       "kind": "attack",
+       "unitId": "103",
+       "targetUnitId": "203"
+      }
+     ]
+    },
+    {
+     "turn": 7,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 5,
+       "r": 2,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 3,
+       "r": 4,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "202",
+       "q": 6,
+       "r": -1,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 5,
+       "r": 1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      }
+     ]
+    },
+    {
+     "turn": 8,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 5,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 4,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "202",
+       "q": 6,
+       "r": -1,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 5,
+       "r": 0
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 5,
+       "r": 2
+      }
+     ]
+    },
+    {
+     "turn": 9,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 5,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 2,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "202",
+       "q": 6,
+       "r": -1,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "attack",
+       "unitId": "103",
+       "targetUnitId": "202"
+      }
+     ]
+    },
+    {
+     "turn": 10,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 5,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 4,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 6,
+       "r": 0
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 5,
+       "r": 3
+      }
+     ]
+    },
+    {
+     "turn": 11,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 6,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 7,
+       "r": 0
+      }
+     ]
+    },
+    {
+     "turn": 12,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 7,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 4,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 8,
+       "r": 0
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 5,
+       "r": 3
+      }
+     ]
+    },
+    {
+     "turn": 13,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 8,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 8,
+       "r": 1
+      }
+     ]
+    },
+    {
+     "turn": 14,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 8,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 4,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": 1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 5,
+       "r": 3
+      }
+     ]
+    },
+    {
+     "turn": 15,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [
+      {
+       "id": "201",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      }
+     ],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "attack",
+       "unitId": "103",
+       "targetUnitId": "201"
+      }
+     ]
+    },
+    {
+     "turn": 16,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 4,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 10,
+       "r": 0
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 5,
+       "r": 3
+      }
+     ]
+    },
+    {
+     "turn": 17,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 10,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": 1
+      }
+     ]
+    },
+    {
+     "turn": 18,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 4,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 8,
+       "r": 1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 5,
+       "r": 3
+      }
+     ]
+    },
+    {
+     "turn": 19,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 8,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": 1
+      }
+     ]
+    },
+    {
+     "turn": 20,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 4,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 10,
+       "r": 0
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 5,
+       "r": 3
+      }
+     ]
+    },
+    {
+     "turn": 21,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 10,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": 1
+      }
+     ]
+    },
+    {
+     "turn": 22,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 4,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 8,
+       "r": 1
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 5,
+       "r": 3
+      }
+     ]
+    },
+    {
+     "turn": 23,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 8,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": 1
+      }
+     ]
+    },
+    {
+     "turn": 24,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 9,
+       "r": 1,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 4,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 10,
+       "r": 0
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 5,
+       "r": 3
+      }
+     ]
+    },
+    {
+     "turn": 25,
+     "barbUnits": [
+      {
+       "id": "101",
+       "q": 2,
+       "r": 3,
+       "healthFrac": 1,
+       "campId": "1"
+      },
+      {
+       "id": "102",
+       "q": 1,
+       "r": 3,
+       "healthFrac": 0.2,
+       "campId": "1"
+      },
+      {
+       "id": "103",
+       "q": 10,
+       "r": 0,
+       "healthFrac": 1,
+       "campId": "2"
+      },
+      {
+       "id": "104",
+       "q": 5,
+       "r": 3,
+       "healthFrac": 1
+      }
+     ],
+     "enemies": [],
+     "cities": [
+      {
+       "id": "301",
+       "q": 10,
+       "r": 0,
+       "ownerId": 0
+      },
+      {
+       "id": "302",
+       "q": 8,
+       "r": 1,
+       "ownerId": 0
+      }
+     ],
+     "camps": [
+      {
+       "id": "1",
+       "q": 3,
+       "r": 3,
+       "spawnCooldown": 0
+      },
+      {
+       "id": "2",
+       "q": 6,
+       "r": 0,
+       "spawnCooldown": 0
+      }
+     ],
+     "expected": [
+      {
+       "kind": "move",
+       "unitId": "102",
+       "q": 2,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "104",
+       "q": 4,
+       "r": 3
+      },
+      {
+       "kind": "move",
+       "unitId": "103",
+       "q": 9,
+       "r": 1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

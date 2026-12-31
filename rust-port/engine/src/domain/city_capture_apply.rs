@@ -50,15 +50,18 @@ use crate::domain::order_effects_culture::{
     civ_religion_for_key, default_city_religion_state, religion_own_share, total_adherents,
 };
 use crate::domain::order_effects_lane::PostCaptureLawFields;
-use crate::domain::playable::{MovementPoints, PlayableFortKind, PlayableState};
+use crate::domain::playable::{
+    MovementPoints, PlayableFogSession, PlayableFortKind, PlayableState,
+};
 use crate::domain::playable_movement::ruch_jednostka_of;
+use crate::domain::player_war_session::refresh_discovered;
 use crate::domain::production_queue::{filter_queue, sanitize_build_queue};
 use crate::domain::production_units::{CityProduction, ProductionItem, ProductionKind};
 use crate::domain::save_migrations::ARMY_STACK_LIMIT;
 use crate::domain::siege_battle_adapter::is_civilian_unit;
 use crate::domain::siege_battle_apply::{
-    end_map_siege, enter_city_hex_after_atk_win, validate_storm_siege, ApplyRosters,
-    CityCaptureRequested, SiegeBattleError,
+    end_map_siege, enter_city_hex_after_atk_win, validate_storm_siege, ApplyRosters, AtkWinEntry,
+    CaptureWithoutBattlePlan, CityCaptureRequested, SiegeBattleError, SiegeNoBattleCaptureDto,
 };
 use crate::domain::siege_capital_plunder::{
     is_barbarian, js_max0, oldest_city_of_owner, run_capital_capture_plunder, OwnerResourceAccess,
@@ -408,7 +411,7 @@ fn wonders_of(state: &PlayableState) -> Vec<TransferableWonder> {
 }
 
 /// `snapshotWonderTerritoryOwners(placedWorldWonders, territoryOwnerAt)` (`main.ts:4231-4237`); `None` = brak cudów.
-fn wonder_snapshot(state: &PlayableState) -> Option<WonderTerritorySnapshot> {
+pub(crate) fn wonder_snapshot(state: &PlayableState) -> Option<WonderTerritorySnapshot> {
     if state.placed_world_wonders.is_empty() {
         return None;
     }
@@ -420,7 +423,7 @@ fn wonder_snapshot(state: &PlayableState) -> Option<WonderTerritorySnapshot> {
 }
 
 /// `settleWonderTransfer(before)` (`main.ts:4239-4268`) w zakresie stanu; zwraca przekazane cuda.
-fn settle_wonders(
+pub(crate) fn settle_wonders(
     state: &mut PlayableState,
     before: Option<&WonderTerritorySnapshot>,
 ) -> Vec<String> {
@@ -1453,21 +1456,105 @@ pub fn apply_capture_production(
         .insert(cid, PlayableCityProduction::from(&filtered));
 }
 
+/// Storm without battle (pin `main.ts:36830-36834`): `consumeReadyMachines(city)` and then the same capture consumer
+/// as [`apply_storm_capture`] (D-ZMA-2), so the capture effects are not written a second time. No battle happened, so
+/// the step that moves the roster onto the city hex after a battle (with its stack movement minimum,
+/// `post-battle-map.ts:377`) is not run: each unit enters and pays 1 movement on its own
+/// (`applyCityCaptureAfterBattle`, `post-battle-map.ts:493-595`). A skipped capture is an
+/// error; the caller applies the plan to a copy of the state, so an error changes nothing.
+///
+/// # Errors
+/// [`SiegeBattleError::Producer`] when the capture is skipped; errors of [`apply_storm_capture`].
+pub fn apply_capture_without_battle(
+    state: &mut PlayableState,
+    plan: &CaptureWithoutBattlePlan,
+) -> Result<SiegeNoBattleCaptureDto, SiegeBattleError> {
+    let consumed_machines = state
+        .siege_machines_ready
+        .remove(&CityId::new(plan.city_id))
+        .unwrap_or_default();
+    let rosters = ApplyRosters {
+        city_id: plan.city_id,
+        anchor_unit_id: plan.anchor_unit_id,
+        atk_roster: &plan.atk_roster,
+        def_roster: &[],
+    };
+    let request = CityCaptureRequested {
+        city_id: plan.city_id,
+        attacker_owner_id: plan.attacker_owner_id,
+        anchor_unit_id: plan.anchor_unit_id,
+    };
+    let capture = apply_capture_to_map(state, &rosters, &request, CaptureEntry::WithoutBattle)?;
+    if !capture.captured {
+        return Err(SiegeBattleError::Producer(format!(
+            "capture without battle skipped: {:?}",
+            capture.skipped
+        )));
+    }
+    Ok(SiegeNoBattleCaptureDto {
+        consumed_machines,
+        capture,
+    })
+}
+
+/// Storm without battle on a copy of the state (pin `main.ts:36830-36834`): the capture of
+/// [`apply_capture_without_battle`], then the discovered refresh and the owner labels, as after a battle.
+/// `state` is replaced only when every step succeeds, so a skipped or failed capture changes nothing.
+///
+/// # Errors
+/// [`SiegeBattleError::Producer`] when the capture is skipped or the discovered refresh fails.
+pub fn apply_capture_without_battle_on_copy(
+    state: &mut PlayableState,
+    fog: &PlayableFogSession,
+    plan: &CaptureWithoutBattlePlan,
+) -> Result<SiegeNoBattleCaptureDto, SiegeBattleError> {
+    let mut next = state.clone();
+    let capture = apply_capture_without_battle(&mut next, plan)?;
+    if let Err(error) = refresh_discovered(&mut next, fog, true) {
+        return Err(SiegeBattleError::Producer(error));
+    }
+    next.refresh_owner_labels();
+    *state = next;
+    Ok(capture)
+}
+
+/// How the attackers reached the city before the capture steps.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CaptureEntry {
+    /// Won battle: step 1 (`applyPostBattleMap` win branch) runs first.
+    AfterBattle,
+    /// Storm without battle (`captureCityWithoutBattle`): no `applyPostBattleMap`.
+    WithoutBattle,
+}
+
 /// Konsument haka T8: kroki 1-4 z nagłówka modułu. Wywoływany przez `siege_battle_apply::finish` na kopii stanu
 /// (błąd = bitwa `Aborted`, stan bez zmian, D-WIRB-8).
 ///
 /// # Errors
 /// [`SiegeBattleError::CityNotFound`], [`SiegeBattleError::Producer`] (AI↔AI D-ZMA-7, właściciel 0 D-ZMA-5, dane mocy,
 /// zła meta pary).
-#[allow(clippy::too_many_lines)]
 pub fn apply_storm_capture(
     state: &mut PlayableState,
     battle: &ApplyRosters<'_>,
     req: &CityCaptureRequested,
 ) -> Result<CityCaptureResultDto, SiegeBattleError> {
+    apply_capture_to_map(state, battle, req, CaptureEntry::AfterBattle)
+}
+
+/// Steps 1-4 of [`apply_storm_capture`]; step 1 runs only after a battle.
+#[allow(clippy::too_many_lines)]
+fn apply_capture_to_map(
+    state: &mut PlayableState,
+    battle: &ApplyRosters<'_>,
+    req: &CityCaptureRequested,
+    entry_kind: CaptureEntry,
+) -> Result<CityCaptureResultDto, SiegeBattleError> {
     let cid = CityId::new(req.city_id);
     // Krok 1: wejście na heks miasta (`post-battle-map.ts:445-448`).
-    let entry = enter_city_hex_after_atk_win(state, battle)?;
+    let entry = match entry_kind {
+        CaptureEntry::AfterBattle => enter_city_hex_after_atk_win(state, battle)?,
+        CaptureEntry::WithoutBattle => AtkWinEntry::default(),
+    };
     let city = state
         .cities
         .iter()

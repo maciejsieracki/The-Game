@@ -16,9 +16,10 @@
 // (`teren`, `zlozaNakladka`), wiec test sprawdza tez, ze sesja portu ma te sama mape
 // (pod miastami bez lasu).
 //
-// LUKA D4-21: generator weba zapisuje czesc gliny i konie w nakladce (`Nakladka.ZlozeGliny`, `.ZlozeKonia`), a stan
-// sesji zna tylko las. `wynik` to zawsze web na jego prawdziwej mapie. Gdy web bez tych nakladek daje inny zbior, ten drugi
-// zbior jest w `bezNakladekZloz` i to jego oczekuje test od portu; roznice test sprawdza osobno.
+// The web generator keeps part of the clay and the horses in the overlay (`Nakladka.ZlozeGliny`, `.ZlozeKonia`);
+// the session state keeps them too (D4-21). `wynik` is always the web on its real map. When the web without
+// those overlays gives another set, that set is in `bezNakladekZloz`: the test expects it from the port with the
+// overlay deposits removed from the state.
 
 import fs from 'node:fs';
 import os from 'node:os';

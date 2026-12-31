@@ -6,6 +6,8 @@
 // hold a module named like the file; both lints are about this layout, not the tests.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../barbarian_camps_web_vectors.rs"]
+mod barbarian_camps_web_vectors;
 #[path = "../city_panel_web_vectors.rs"]
 mod city_panel_web_vectors;
 #[path = "../data_buildings_tech.rs"]
@@ -118,3 +120,5 @@ mod playable_slice;
 mod structure_defense_max;
 #[path = "../view_overlays_siege_wonder.rs"]
 mod view_overlays_siege_wonder;
+#[path = "../village_rewards_web_vectors.rs"]
+mod village_rewards_web_vectors;

@@ -156,7 +156,9 @@ test('clicks and drags send what the web would do', () => {
         box.dispatchEvent(dom);
         assert.equal(dom.defaultPrevented, event.on === 'pointerdown', 'the press keeps the focus where it is');
       }
-      const want = event.sent.map((input) => ['battle_panels', { input: { kind: 'input', battle: 1, input } }]);
+      // Every press on the panels is also the gesture of the battle audio, before what the panel does with it.
+      const sent = event.on === 'pointerdown' ? [{ do: 'gesture' }, ...event.sent] : event.sent;
+      const want = sent.map((input) => ['battle_panels', { input: { kind: 'input', battle: 1, input } }]);
       assert.deepEqual(rust.calls, want, step.name);
       messages += want.length;
     }
@@ -234,7 +236,8 @@ test('another game takes the panel away in the middle of a drag', async (t) => {
   assert.deepEqual(rust.calls, []);
   event('pointerdown', 300, 200);
   event('pointermove', 310, 200);
-  assert.deepEqual(rust.calls.map(([, { input }]) => [input.battle, input.input.do]), [[6, 'grab'], [6, 'drag']]);
+  const done = rust.calls.map(([, { input }]) => [input.battle, input.input.do]);
+  assert.deepEqual(done, [[6, 'gesture'], [6, 'grab'], [6, 'drag']]);
   event('pointerup', 310, 200);
 });
 
