@@ -35,6 +35,14 @@ function git(args) {
   }
 }
 
+/** Drops whole-line Rust comments (`//`, `///`, `//!`); keeps code lines unchanged. */
+function codeOnly(src) {
+  return src
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('//'))
+    .join('\n');
+}
+
 function walk(dir, out = []) {
   for (const n of readdirSync(dir)) {
     const p = join(dir, n);
@@ -87,7 +95,8 @@ export function verify(m, env) {
       const files = env.list(a.absentDir);
       if (files == null) { errs.push(`C3: ${tag}brak katalogu ${a.absentDir}`); continue; }
       for (const f of files) {
-        const src = env.read(f) ?? '';
+        // Only code counts: doc comments that cite the web source (e.g. `smallPartLod.ts:19`) are not a port.
+        const src = codeOnly(env.read(f) ?? '');
         for (const p of a.absentPatterns) {
           if (src.includes(p)) errs.push(`C3: ${tag}ODLOZONA, ale ${f} zawiera "${p}" (luka podjęta? zaktualizuj plan/manifest)`);
         }
@@ -161,6 +170,18 @@ function readPatch(env, rel, from, to, after = '') {
 
 function selfTest(env) {
   const clone = () => JSON.parse(JSON.stringify(manifest));
+  // Negative control: a comment that cites the web name must NOT count as an L3 port.
+  const negatives = [
+    ['comment citing smallPartLod (not a port)',(m) => [m, readPatch(env, 'gpu/part_lod.rs', 'pub const BUCKET_BASE', '// cites smallPartLod.ts\npub const BUCKET_BASE')]],
+  ];
+  let negOk = 0;
+  for (const [name, f] of negatives) {
+    const [m, e] = f(clone());
+    const { errs } = verify(m, e);
+    const ok = errs.length === 0;
+    if (ok) negOk++;
+    console.log(`${ok ? 'OK     ' : 'BLAD   '}  ${name} (oczekiwany brak FAIL)`);
+  }
   const muts = [
     ['base SHA zmieniony', (m) => { m.files[0].base = '0'.repeat(40); return [m, env]; }],
     ['target SHA zmieniony', (m) => { m.files[8].target = '0'.repeat(40); return [m, env]; }],
@@ -192,8 +213,8 @@ function selfTest(env) {
     if (ok) killed++;
     console.log(`${ok ? 'ZABITY ' : 'PRZEŻYŁ'}  ${name}${ok ? '' : ''}`);
   }
-  console.log(`self-test: ${killed}/${muts.length}`);
-  return killed === muts.length;
+  console.log(`self-test: ${killed}/${muts.length} zabitych, negatywy ${negOk}/${negatives.length}`);
+  return killed === muts.length && negOk === negatives.length;
 }
 
 const env = realEnv();
