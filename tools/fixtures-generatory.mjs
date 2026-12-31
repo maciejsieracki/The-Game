@@ -93,6 +93,30 @@ export const INVENTORY = [
   { file: 'wonders/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; 3/3 outputs identical' },
 ];
 
+// Pin of the browser generators (overlay/README.md, labels, image, text, raster: Chromium 141.0.7390.37
+// from playwright 1.56.1, installed as chromium-1194). Not installed by this guard.
+export const BROWSER_PIN = {
+  playwright: '1.56.1',
+  chromium: '141.0.7390.37',
+  build: 'chromium-1194',
+};
+
+// The BROWSER entries of the inventory (12 generators, none of them run by this guard yet).
+export function browserEntries(inventory = INVENTORY) {
+  return inventory.filter((e) => e.klass === 'BROWSER');
+}
+
+// Preflight of the browser pin: returns the list of problems (empty = the pinned build directory exists).
+// It checks only the presence of the build directory; the generators are not run here.
+export async function checkBrowserPrereqs(browsersPath = process.env.PLAYWRIGHT_BROWSERS_PATH) {
+  if (!browsersPath) {
+    return [`PLAYWRIGHT_BROWSERS_PATH is not set (need ${BROWSER_PIN.build} of playwright ${BROWSER_PIN.playwright})`];
+  }
+  const dir = join(browsersPath, BROWSER_PIN.build);
+  const isDir = await stat(dir).then((s) => s.isDirectory(), () => false);
+  return isDir ? [] : [`${BROWSER_PIN.build} not found in ${browsersPath} (playwright ${BROWSER_PIN.playwright})`];
+}
+
 // Script files under the fixtures directory that are NOT generators: esbuild bundlers, stubs
 // that the documented bundles import, and mutation runners (they edit a Rust source under src/
 // and restore it; they write no committed fixture). Every entry states its role.
@@ -395,8 +419,18 @@ async function main() {
   }
   problems.push(...repro.problems);
   console.log(`reproduction: ${repro.results.length} recipes; wall ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  // BROWSER generators: the pinned build is checked, but they are not reproduced by this guard yet.
+  // Exit 2 (not checked) even when the build is present, so this guard is never green with them unrun.
+  const browserProblems = await checkBrowserPrereqs();
+  problems.push(...browserProblems);
+  const browserCount = browserEntries(INVENTORY).length;
   for (const p of problems) console.error(`::error::${p}`);
-  process.exitCode = problems.length === 0 ? 0 : 1;
+  if (problems.length > 0) {
+    process.exitCode = 1;
+    return;
+  }
+  console.error(`NOT CHECKED (BROWSER: ${browserCount} generators not reproduced by this guard)`);
+  process.exitCode = 2;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

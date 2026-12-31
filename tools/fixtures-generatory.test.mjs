@@ -18,6 +18,9 @@ import {
   checkInventory,
   checkRecipeCoverage,
   copyFixtures,
+  BROWSER_PIN,
+  browserEntries,
+  checkBrowserPrereqs,
 } from './fixtures-generatory.mjs';
 import { RECIPES, runReproduction } from './fixtures-repro.mjs';
 
@@ -38,6 +41,50 @@ test('inventory lists all 38 generators and 20 helpers: every script of the fixt
   assert.equal(HELPERS.length, 20);
   assert.equal(inv.count, 58);
   assert.equal(inv.listed, 58);
+});
+
+test('K1: the 12 BROWSER generators are listed by file, each with a reason and a file on disk', async () => {
+  const browser = browserEntries().map((e) => e.file).sort();
+  assert.deepEqual(browser, [
+    'atlas/gen.sh',
+    'atlas/gen.ts',
+    'atlas/gen_gl.mjs',
+    'cityoverlay/gen.mjs',
+    'cityoverlay/gen.ts',
+    'image/gen.mjs',
+    'labels/gen.mjs',
+    'overlay/gen.mjs',
+    'overlay/gen.ts',
+    'raster/gen.mjs',
+    'text/gen.mjs',
+    'textmix/gen.mjs',
+  ]);
+  for (const e of browserEntries()) assert.ok(e.reason.length > 0, e.file);
+  const inv = await checkInventory(FIXTURES_DIR);
+  assert.deepEqual(inv.problems, []);
+});
+
+test('K1: the browser pin is Playwright 1.56.1 with chromium-1194 (Chromium 141)', () => {
+  assert.equal(BROWSER_PIN.playwright, '1.56.1');
+  assert.equal(BROWSER_PIN.build, 'chromium-1194');
+  assert.match(BROWSER_PIN.chromium, /^141\./);
+});
+
+test('K2 preflight: no PLAYWRIGHT_BROWSERS_PATH, or no pinned build in it, is a problem (never green)', async () => {
+  // '' stands for "not set": undefined would fall back to the environment default.
+  const none = await checkBrowserPrereqs('');
+  assert.equal(none.length, 1);
+  assert.match(none[0], /PLAYWRIGHT_BROWSERS_PATH is not set/);
+  const base = await mkdtemp(join(tmpdir(), 'fixtures-browsers-'));
+  try {
+    const missing = await checkBrowserPrereqs(base);
+    assert.equal(missing.length, 1);
+    assert.match(missing[0], /chromium-1194 not found/);
+    await mkdir(join(base, 'chromium-1194'));
+    assert.deepEqual(await checkBrowserPrereqs(base), []);
+  } finally {
+    await rm(base, { recursive: true, force: true });
+  }
 });
 
 test('decor/box_sign.mjs (outside the gen* pattern) is a LOCAL generator in the decor recipe', () => {
