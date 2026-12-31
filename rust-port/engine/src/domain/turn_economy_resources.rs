@@ -46,7 +46,19 @@ pub struct ConverterRecipe {
     pub output_amount: f64,
     pub throughput_param_key: &'static str,
     pub throughput_fallback: f64,
+    /// Web `throughputEraParamKeys` (`converters.ts`): `(epoka, klucz)` jawnych wierszy przepustowosci
+    /// wg epoki WLASCICIELA; pusta tablica = brak (wtedy `throughput_param_key` + skalowanie epoka).
+    pub throughput_era_param_keys: &'static [(u32, &'static str)],
 }
+
+/// Brak jawnych wierszy per epoka (web: pole `throughputEraParamKeys` nieobecne).
+pub const NO_ERA_PARAM_KEYS: &[(u32, &str)] = &[];
+
+/// Brąz: jawne przepustowosci per epoka (R-WEB-BRONZE-OUTPUT-50-75-Q1; web `converters.ts:99-102`).
+pub const BRAZ_ERA_PARAM_KEYS: &[(u32, &str)] = &[
+    (2, "budynek_huta_braz_epoka2_przepustowosc"),
+    (3, "budynek_huta_braz_epoka3_przepustowosc"),
+];
 
 /// Web `DEFAULT_CONVERTER_RECIPES` (`converters.ts:81-101`), w tej samej kolejnosci.
 pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
@@ -58,6 +70,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 2.0,
         throughput_param_key: "budynek_cegielnia_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: NO_ERA_PARAM_KEYS,
     },
     ConverterRecipe {
         id: "garncarnia",
@@ -67,6 +80,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 1.0,
         throughput_param_key: "budynek_garncarnia_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: NO_ERA_PARAM_KEYS,
     },
     ConverterRecipe {
         id: "huta",
@@ -76,6 +90,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 1.0,
         throughput_param_key: "budynek_huta_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: NO_ERA_PARAM_KEYS,
     },
     ConverterRecipe {
         id: "odlewnia_brazu",
@@ -85,6 +100,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 1.0,
         throughput_param_key: "budynek_huta_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: BRAZ_ERA_PARAM_KEYS,
     },
     ConverterRecipe {
         id: "odlewnia_zelaza__braz",
@@ -94,6 +110,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 1.0,
         throughput_param_key: "budynek_huta_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: BRAZ_ERA_PARAM_KEYS,
     },
     ConverterRecipe {
         id: "odlewnia_zelaza__zelazo",
@@ -103,6 +120,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 1.0,
         throughput_param_key: "budynek_odlewnia_zelaza_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: NO_ERA_PARAM_KEYS,
     },
     ConverterRecipe {
         id: "wielka_odlewnia__braz",
@@ -112,6 +130,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 1.0,
         throughput_param_key: "budynek_huta_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: BRAZ_ERA_PARAM_KEYS,
     },
     ConverterRecipe {
         id: "wielka_odlewnia__zelazo",
@@ -121,6 +140,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 1.0,
         throughput_param_key: "budynek_odlewnia_zelaza_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: NO_ERA_PARAM_KEYS,
     },
     ConverterRecipe {
         id: "wielka_odlewnia__stal",
@@ -130,6 +150,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 1.0,
         throughput_param_key: "budynek_wielka_odlewnia_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: NO_ERA_PARAM_KEYS,
     },
 ];
 
@@ -141,18 +162,40 @@ pub fn default_converter_recipes() -> &'static [ConverterRecipe] {
 /// Web `CONVERTER_ERA_SCALING_PCT`.
 pub const CONVERTER_ERA_SCALING_PCT: f64 = 0.10;
 
+/// Web `converterThroughputEraParamKey` (`converters.ts:177-185`): wiersz z najwyzsza konfigurowana
+/// epoka `<= e` (e = floor(era) gdy era > 1, inaczej 1); gdy zadnej nie ma, pierwsza konfigurowana.
+/// `None` = receptura bez jawnych wierszy.
+pub fn converter_throughput_era_param_key(
+    recipe: &ConverterRecipe,
+    era: f64,
+) -> Option<&'static str> {
+    let rows = recipe.throughput_era_param_keys;
+    if rows.is_empty() {
+        return None;
+    }
+    let e: u32 = if era.is_finite() && era > 1.0 {
+        era.floor() as u32
+    } else {
+        1
+    };
+    rows.iter()
+        .filter(|(n, _)| *n <= e)
+        .max_by_key(|(n, _)| *n)
+        .or_else(|| rows.iter().min_by_key(|(n, _)| *n))
+        .map(|(_, key)| *key)
+}
+
 /// Web `converterBuildingIdForRecipe`.
 pub fn converter_building_id_for_recipe(recipe: &ConverterRecipe) -> &'static str {
     recipe.building_id.unwrap_or(recipe.id)
 }
 
-/// Web `CONVERTER_FOUNDRY_ERA_RECIPE_IDS` (`converters.ts:147`): odlewnie skaluja cykle mnoznikiem
-/// m(e) (R-WEB-FOUNDRY-THROUGHPUT-X2-ERA-MULT-Q1). `huta` NIE nalezy do zbioru (plaska).
-pub const CONVERTER_FOUNDRY_ERA_RECIPE_IDS: [&str; 6] = [
-    "odlewnia_brazu",
-    "odlewnia_zelaza__braz",
+/// Web `CONVERTER_FOUNDRY_ERA_RECIPE_IDS` (`converters.ts:148-152`, pin 07d2fbd72): odlewnie zelaza/stali
+/// skaluja cykle mnoznikiem m(e) (R-WEB-FOUNDRY-THROUGHPUT-X2-ERA-MULT-Q1). Odlewnie BRAZU NIE naleza do
+/// zbioru: ich przepustowosc idzie wprost z jawnych wierszy per epoka (`throughput_era_param_keys`,
+/// R-WEB-BRONZE-OUTPUT-50-75-Q1). `huta` tez plaska.
+pub const CONVERTER_FOUNDRY_ERA_RECIPE_IDS: [&str; 3] = [
     "odlewnia_zelaza__zelazo",
-    "wielka_odlewnia__braz",
     "wielka_odlewnia__zelazo",
     "wielka_odlewnia__stal",
 ];
@@ -355,16 +398,21 @@ pub fn converter_throughputs_for_era(
 ) -> BTreeMap<String, f64> {
     let mut out = BTreeMap::new();
     for recipe in default_converter_recipes() {
+        // Web `converterThroughputEraParamKey` + ramka z `converterThroughputsForEra`: gdy receptura ma
+        // jawne wiersze per epoka, bierzemy je wprost (bez mnoznika epoki); inaczej skalowanie epoka.
+        let era_key = converter_throughput_era_param_key(recipe, era);
         let base = load_throughput(
             raw,
-            recipe.throughput_param_key,
+            era_key.unwrap_or(recipe.throughput_param_key),
             difficulty,
             recipe.throughput_fallback,
         );
-        out.insert(
-            recipe.id.to_owned(),
-            converter_throughput_for_era(recipe.id, base, era),
-        );
+        let value = if recipe.throughput_era_param_keys.is_empty() {
+            converter_throughput_for_era(recipe.id, base, era)
+        } else {
+            base
+        };
+        out.insert(recipe.id.to_owned(), value);
         // Web `converterThroughputsForEra`: mnoznik wyjscia pod kluczem `<id>#outMult` tylko gdy != 1.
         let m = converter_output_multiplier_for_era(recipe.id, era);
         if m != 1.0 {
