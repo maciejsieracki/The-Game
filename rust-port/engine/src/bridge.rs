@@ -4013,10 +4013,6 @@ mod city_panel_bridge_tests {
         assert_eq!(bridge.adapter().state(), &before, "state unchanged");
     }
 
-    /// The list is built for the ACTIVE seat (web `ME()`), and the perspective reaches the bridge answer. Owners 2 and 3
-    /// are at war with each other; seat 1 is at war with owner 3. Seat 1 sees both war partners of owner 3; seat 2 is itself a contact
-    /// (not listed to itself) and sees only its own war with owner 3, because owner 1 is neither seat 2 nor a contact.
-    /// So the war partners of owner 3 differ per seat: `[1, 2]` for seat 1 and `[2]` for seat 2.
     /// R-CLAUDE-R3D-D3-LISTA-ARMII-DTO-20261231: `GetArmyList` is read-only (no `StateChanged`, state unchanged),
     /// its wire kind is `get_army_list`, and the answer carries the camelCase `armyList` with all known gaps.
     #[test]
@@ -4080,6 +4076,10 @@ mod city_panel_bridge_tests {
         );
     }
 
+    /// The list is built for the ACTIVE seat (web `ME()`), and the perspective reaches the bridge answer. Owners 2 and 3
+    /// are at war with each other; seat 1 is at war with owner 3. Seat 1 sees both war partners of owner 3; seat 2 is itself a contact
+    /// (not listed to itself) and sees only its own war with owner 3, because owner 1 is neither seat 2 nor a contact.
+    /// So the war partners of owner 3 differ per seat: `[1, 2]` for seat 1 and `[2]` for seat 2.
     #[test]
     fn diplo_list_follows_the_active_seat() {
         let mut state = civ_engine::PlayableGame::new(civ_engine::StartGameParams::default())
