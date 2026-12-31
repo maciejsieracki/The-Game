@@ -1,0 +1,110 @@
+// Tests of the test-log guard (tools/ci-logi-guard.mjs) and the wrapper it checks
+// (.github/scripts/run-logged.sh). R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { findViolations, readWorkflows, scriptViolations } from './ci-logi-guard.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const WRAPPER = path.join(ROOT, '.github', 'scripts', 'run-logged.sh');
+
+const UPLOAD = `      - name: Test logs (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: test-logs-\${{ github.job }}-\${{ github.run_id }}-\${{ github.run_attempt }}
+          path: \${{ runner.temp }}/test-logs/
+          retention-days: 7
+          if-no-files-found: ignore
+`;
+const WRAPPED = '        run: ${{ github.workspace }}/.github/scripts/run-logged.sh tests cargo test --locked\n';
+const head = (run) => `name: fixture
+on: push
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Tests
+${run}`;
+const fixture = (body) => new Map([['fixture.yml', body]]);
+
+function runWrapper(args, env = {}) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'run-logged-test-'));
+  try {
+    const result = spawnSync('bash', [WRAPPER, ...args], {
+      encoding: 'utf8',
+      env: { PATH: process.env.PATH, RUNNER_TEMP: dir, ...env },
+    });
+    const logPath = path.join(dir, 'test-logs', `${args[0]}.log`);
+    let log = null;
+    try {
+      log = readFileSync(logPath, 'utf8');
+    } catch {
+      log = null;
+    }
+    return { status: result.status, stderr: result.stderr, log };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('the repository workflows pass the test-log guard', () => {
+  assert.deepEqual(findViolations(readWorkflows(ROOT)), []);
+  assert.deepEqual(scriptViolations(ROOT), []);
+});
+
+test('the wrapper keeps the exit status and the output of the command', () => {
+  const failed = runWrapper(['fail-case', 'bash', '-c', 'echo first; echo oops >&2; exit 3']);
+  assert.equal(failed.status, 3);
+  assert.match(failed.log, /first/);
+  assert.match(failed.log, /oops/);
+  const passed = runWrapper(['pass-case', 'bash', '-c', 'echo fine']);
+  assert.equal(passed.status, 0);
+  assert.equal(passed.log, 'fine\n');
+});
+
+test('the wrapper rejects a missing command and an unsafe log name', () => {
+  assert.equal(runWrapper(['only-name']).status, 2);
+  const unsafe = runWrapper(['a/b', 'true']);
+  assert.equal(unsafe.status, 2);
+  assert.match(unsafe.stderr, /NAME must be non-empty/);
+});
+
+test('an unwrapped test command is a violation', () => {
+  const body = head('        run: cargo test --locked\n') + UPLOAD;
+  const v = findViolations(fixture(body));
+  assert.equal(v.length, 1);
+  assert.match(v[0], /not wrapped by run-logged\.sh/);
+});
+
+test('a test command in a block run is checked too', () => {
+  const body = head('        run: |\n          node --test tools/x.test.mjs\n') + UPLOAD;
+  assert.equal(findViolations(fixture(body)).length, 1);
+});
+
+test('a wrapped test command without the failure-only upload is a violation', () => {
+  const v = findViolations(fixture(head(WRAPPED)));
+  assert.equal(v.length, 1);
+  assert.match(v[0], /no failure\(\)-only test-logs upload/);
+});
+
+test('an upload that is not the last step is a violation', () => {
+  const body = head(WRAPPED) + UPLOAD + '      - name: Later\n        run: echo late\n';
+  const v = findViolations(fixture(body));
+  assert.equal(v.length, 1);
+  assert.match(v[0], /not its last step/);
+});
+
+test('a wrapped job with the upload as its last step passes', () => {
+  assert.deepEqual(findViolations(fixture(head(WRAPPED) + UPLOAD)), []);
+});
+
+test('--no-run compile steps and comments are not test commands', () => {
+  const body = head('        run: cargo test --locked --no-run\n          # cargo test is described here\n');
+  assert.deepEqual(findViolations(fixture(body)), []);
+});

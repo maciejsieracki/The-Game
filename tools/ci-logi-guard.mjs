@@ -1,0 +1,153 @@
+#!/usr/bin/env node
+// ci-logi-guard.mjs - guard: a test command in a workflow keeps its log for a red job.
+// Topic: R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231.
+//
+// Rule 1: a line that runs a test command (cargo test, node --test, node tests/...,
+// bash *.test.sh, npm run harness:*, node tools/dom-harness/*; not cargo test --no-run) goes through .github/scripts/run-logged.sh,
+// so its output is kept in ${RUNNER_TEMP}/test-logs/. Files in EXEMPT_FILES keep their
+// own logs and are not checked.
+// Rule 2: a job with a wrapped line has, as its LAST step, an upload-artifact step
+// that runs only on failure(), uses the pinned SHA, and uploads
+// ${{ runner.temp }}/test-logs/. The last step matters: a step after it could fail
+// without an upload.
+// Rule 3: the wrapper script exists and is executable (checked with --root).
+//
+// Usage: node tools/ci-logi-guard.mjs [--root <repo dir>]
+// Exit: 0 = no violation, 1 = violation, 2 = configuration or IO error.
+// No external dependencies; the YAML reading follows the layout of this repository
+// (jobs at 2 spaces, steps start with "      - ").
+
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+export const WRAPPER = '.github/scripts/run-logged.sh';
+export const UPLOAD_SHA = 'actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f';
+export const EXEMPT_FILES = new Map([
+  ['rust-renderer.yml', 'tees its own GPU log to $RUNNER_TEMP; uploaded by if: always() steps'],
+  ['tauri-gpu3d.yml', 'tees its own GPU log to $RUNNER_TEMP; uploaded by a failure()-only step of job gpu3d'],
+  ['tools-testy.yml', 'writes a log per tools test file and prints the failing output itself'],
+]);
+
+const JOB_HEADER = /^  ([A-Za-z0-9_.-]+):\s*$/;
+const STEP_HEADER = /^      - /;
+const TEST_COMMAND = /^(?:run:\s*)?(?:cargo(?:\s+\+\S+)?\s+test\b|node\s+--test\b|node\s+tests\/|bash\s+\S*\.test\.sh\b|npm\s+run\s+harness:|node\s+"?tools\/dom-harness\/)/;
+const UPLOAD_PATH = /path:\s*\$\{\{\s*runner\.temp\s*\}\}\/test-logs\//;
+
+// The trimmed text of a line that runs a test command (no comments, no --no-run), or null.
+function testCommand(line) {
+  const trimmed = line.trim();
+  if (trimmed.startsWith('#') || /--no-run\b/.test(trimmed)) return null;
+  return TEST_COMMAND.test(trimmed) ? trimmed : null;
+}
+
+// Jobs of a workflow text: [{ id, lines: [{ no, text }] }] with 1-based line numbers.
+export function parseJobs(text) {
+  const all = text.split('\n');
+  const jobs = [];
+  let inJobs = false;
+  let current = null;
+  all.forEach((text, i) => {
+    if (/^jobs:\s*$/.test(text)) {
+      inJobs = true;
+      return;
+    }
+    if (!inJobs) return;
+    if (/^\S/.test(text)) {
+      inJobs = false;
+      current = null;
+      return;
+    }
+    const header = JOB_HEADER.exec(text);
+    if (header) {
+      current = { id: header[1], lines: [] };
+      jobs.push(current);
+      return;
+    }
+    if (current) current.lines.push({ no: i + 1, text });
+  });
+  return jobs;
+}
+
+// Steps of a job: arrays of lines, each step starting at a "      - " line.
+function stepsOf(job) {
+  const steps = [];
+  for (const line of job.lines) {
+    if (STEP_HEADER.test(line.text)) steps.push([line]);
+    else if (steps.length > 0) steps.at(-1).push(line);
+  }
+  return steps;
+}
+
+export function findViolations(workflows) {
+  const violations = [];
+  for (const [file, text] of workflows) {
+    const exempt = EXEMPT_FILES.has(file);
+    for (const job of parseJobs(text)) {
+      let wrapped = false;
+      for (const line of job.lines) {
+        if (line.text.includes('run-logged.sh')) wrapped = true;
+        const command = testCommand(line.text);
+        if (command === null || exempt) continue;
+        if (!line.text.includes(WRAPPER.split('/').pop())) {
+          violations.push(`${file}:${line.no}: test command in job ${job.id} is not wrapped by run-logged.sh: ${command}`);
+        }
+      }
+      if (!wrapped || exempt) continue;
+      const steps = stepsOf(job);
+      const last = steps.at(-1) ?? [];
+      const uploadIndex = steps.findIndex((step) => {
+        const body = step.map((l) => l.text).join('\n');
+        return body.includes(UPLOAD_SHA) && /if:\s*failure\(\)/.test(body) && UPLOAD_PATH.test(body);
+      });
+      if (uploadIndex === -1) {
+        violations.push(`${file}: job ${job.id} runs a wrapped test command but has no failure()-only test-logs upload step`);
+      } else if (steps[uploadIndex] !== last) {
+        violations.push(`${file}: the test-logs upload in job ${job.id} is not its last step`);
+      }
+    }
+  }
+  return violations;
+}
+
+export function readWorkflows(root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')) {
+  const dir = path.join(root, '.github', 'workflows');
+  const files = readdirSync(dir).filter((f) => f.endsWith('.yml')).sort();
+  if (files.length === 0) throw new Error(`no workflow files in ${dir}`);
+  return new Map(files.map((f) => [f, readFileSync(path.join(dir, f), 'utf8')]));
+}
+
+export function scriptViolations(root) {
+  const file = path.join(root, WRAPPER);
+  try {
+    if ((statSync(file).mode & 0o111) === 0) return [`${WRAPPER} is not executable`];
+  } catch {
+    return [`${WRAPPER} is missing`];
+  }
+  return [];
+}
+
+function main(argv) {
+  const rootIndex = argv.indexOf('--root');
+  const root = rootIndex === -1 ? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..') : path.resolve(argv[rootIndex + 1] ?? '');
+  let workflows;
+  try {
+    workflows = readWorkflows(root);
+  } catch (error) {
+    console.error(`ci-logi-guard: ${error.message}`);
+    return 2;
+  }
+  const jobs = [...workflows.values()].flatMap((text) => parseJobs(text));
+  if (jobs.length === 0) {
+    console.error('ci-logi-guard: no jobs found (the guard would be silently green)');
+    return 2;
+  }
+  const violations = [...findViolations(workflows), ...scriptViolations(root)];
+  for (const v of violations) console.error(`ci-logi-guard: ${v}`);
+  if (violations.length === 0) console.log(`ci-logi-guard: ok (${workflows.size} workflows, ${jobs.length} jobs)`);
+  return violations.length === 0 ? 0 : 1;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  process.exitCode = main(process.argv.slice(2));
+}

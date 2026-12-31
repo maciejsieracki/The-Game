@@ -277,6 +277,16 @@ jobs:
           fi
           node "$SCRIPT" podsumuj --czasy "$TIMES" --start-s "$GPU3D_JOB_START" --limit-min 30 --prog-s 30 --md "$GITHUB_STEP_SUMMARY"
 
+      # Test log (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231): the gpu3d test step tees its output here; uploaded only on failure.
+      - name: Test log (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: test-logs-gpu3d-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gpu3d-tests.log
+          retention-days: 7
+          if-no-files-found: ignore
+
   # Manual run only (workflow_dispatch with testy_ignorowane=true). Every
   # #[ignore] test of the gpu3d feature and of the renderer runs alone, with a
   # time limit, and all of them run even after a red one. A test is green only

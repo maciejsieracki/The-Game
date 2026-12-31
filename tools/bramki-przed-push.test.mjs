@@ -508,7 +508,7 @@ test('Tylko CI: a fixture workflow with a CI-only reason is listed only for its 
 test('K2: every single-file node --test step of a workflow is a local gate of that workflow', () => {
   for (const file of realWorkflowFiles) {
     const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', file), 'utf8');
-    for (const m of text.matchAll(/run:\s*node --test\s+(\S+)/g)) {
+    for (const m of unwrapLogged(text).matchAll(/run:\s*node --test\s+(\S+)/g)) {
       const testFile = m[1];
       const local = (map.workflowy[file]?.lokalne ?? []).map((name) => map.bramki[name]);
       const covered = local.some((gate) => (gate?.polecenia ?? []).some((argv) => argv.join(' ') === `node --test ${testFile}`));
@@ -589,8 +589,15 @@ function checkOf(command) {
 
 // All checks of a workflow: { job, dir, command: { text, argv } }. dir is the repo-relative working
 // directory ('.' by default); steps whose directory is a runner path (${{ ... }}) are skipped.
+// The run-logged.sh wrapper (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231) sits in front of a test command;
+// the command itself is what these checks compare, so the prefix is removed first.
+const LOGGED_PREFIX = /\$\{\{ github\.workspace \}\}\/\.github\/scripts\/run-logged\.sh \S+ /g;
+function unwrapLogged(text) {
+  return text.replace(LOGGED_PREFIX, '');
+}
+
 function workflowChecks(text) {
-  const lines = text.split(/\r?\n/);
+  const lines = unwrapLogged(text).split(/\r?\n/);
   const jobs = [];
   for (const line of lines.slice(lines.indexOf('jobs:') + 1)) {
     const header = line.match(/^  ([A-Za-z0-9_-]+):\s*$/);
@@ -1210,8 +1217,9 @@ test('D5-94: client-testy runs the two CI steps of client-tests (bridge tests on
     ['cargo', 'test', '--locked', '--test', 'engine_bridge_renderer', 'bridge::'],
   ], 'client-testy must mirror the two steps of rust-lint.yml client-tests');
   const yml = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'rust-lint.yml'), 'utf8');
-  assert.ok(yml.includes('run: cargo test --locked --all-targets --no-fail-fast -- --skip "bridge::"'), 'CI step 1 text');
-  assert.ok(yml.includes('run: cargo test --locked --test engine_bridge_renderer "bridge::"'), 'CI step 2 text');
+  const ci = unwrapLogged(yml);
+  assert.ok(ci.includes('run: cargo test --locked --all-targets --no-fail-fast -- --skip "bridge::"'), 'CI step 1 text');
+  assert.ok(ci.includes('run: cargo test --locked --test engine_bridge_renderer "bridge::"'), 'CI step 2 text');
   const testsDir = path.join(REPO_ROOT, 'rust-port', 'client', 'tests');
   const includes = readdirSync(testsDir)
     .filter((name) => name.endsWith('.rs'))
