@@ -487,7 +487,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 139. DEP-ESBUILD — [HAIKU/medium] moderate: esbuild 0.21.5 (frontend-v2), podatne <=0.24.2, naprawa to 0.28.x (major wg semver). Tylko podbicie w zgodnym zakresie + pełne bramki; major, zmiana w gra/ albo zachowania gry → najpierw zgłoś. (dopisane 2026-12-31) ✅ FC 2026-12-31 (wariant B wybrany przez właściciela), czeka na scalenie: -fc rust-port-wip/claude-d5-vite8-fc
 140. ASYNC-QUERY-DEFAULT — [HAIKU/high] udział lądu w biegu (Q41) — weryfikacja testem silnika. (przejęte z D6-14, orkiestrator 2026-12-31)
 141. I18N-TEKSTY-SILNIK — [HAIKU/high] komunikaty/błędy silnika → klucze Fluent (Q76). (przejęte z D6-15, orkiestrator 2026-12-31)
-142. SYMULACJA-100-TUR — [HAIKU/high] test symulacji 100 tur AI vs AI bez paniki, deterministyczny seed, statystyki. (przejęte z D6-20, orkiestrator 2026-12-31)
+142. SYMULACJA-100-TUR — [HAIKU/high] test symulacji 100 tur AI vs AI bez paniki, deterministyczny seed, statystyki. (przejęte z D6-20, orkiestrator 2026-12-31) ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-sym100-fc
 143. PROFIL-SILNIKA-K5LOOP — [HAIKU/high] profilowanie obliczeń silnika w p6_k5loop_wiring_a_pin (165–178 s CPU) i przyspieszenie bez zmiany wyników (z D5-2). (przejęte z D6-22, orkiestrator 2026-12-31)
 144. HARNESS-CZERWONE-K-A — [HAIKU/medium] naprawić czerwone harnessy run-k01a…k05b z tools/dom-harness-ci-exceptions.json (poz. 124: 10 poza CI), wpiąć i usunąć wyjątki; po scaleniu 124. (dopisane 2026-12-31, orkiestrator)
 145. HARNESS-CZERWONE-K-B — [HAIKU/medium] to samo dla run-k06a…k09b i run-tile-yield (poz. 125: 15 czerwonych w wyjątkach); po scaleniu 125. (dopisane 2026-12-31, orkiestrator)
