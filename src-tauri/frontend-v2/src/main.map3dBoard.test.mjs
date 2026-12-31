@@ -51,7 +51,7 @@ const catalog = {
 };
 
 /** Fake Rust side: `stored` = settings.json, `available` = working 3D window. */
-const rust = { stored: null, available: true, language: 'pl', sets: [], listeners: new Map(), onListen: null };
+const rust = { stored: null, available: true, language: 'pl', sets: [], board: [], listeners: new Map(), onListen: null };
 const mapViewStatus = () => ({
   available: rust.available,
   stored: rust.stored,
@@ -81,6 +81,10 @@ W.__TAURI__ = {
         rust.sets.push(args.view);
         rust.stored = args.view;
         return mapViewStatus();
+      }
+      if (command === 'gpu3d_input') {
+        if (args.input.kind === 'boardUp') rust.board.push(args.input);
+        return;
       }
       if (command === 'render_session') return { ...structuredClone(frame), sessionGeneration: args.sessionGeneration };
       assert.equal(command, 'engine_command');
@@ -114,7 +118,7 @@ async function until(what, predicate) {
 let boots = 0;
 /** Starts the application (again) and waits for the start screen. */
 async function boot(settings) {
-  Object.assign(rust, { sets: [], listeners: new Map(), onListen: null }, settings);
+  Object.assign(rust, { sets: [], board: [], listeners: new Map(), onListen: null }, settings);
   globalThis.__flowConfig = null;
   $('#app').replaceChildren();
   // A board left by a failed test must not leak into the next one (the overlay is mounted outside #app).
@@ -259,5 +263,27 @@ test('the first frame clears the pending 90 s limit', async () => {
       0,
       'the first frame clears the 90 s limit',
     );
+  });
+});
+
+test('the board is reported to the window order: up while it is shown, down with the first frame', async () => {
+  await boot({ stored: null, available: true });
+  await startGame();
+  assert.deepEqual(rust.board.at(-1), { kind: 'boardUp', up: true }, 'the board is up in the game window');
+  firstFrame();
+  assert.deepEqual(rust.board.at(-1), { kind: 'boardUp', up: false }, 'the first frame takes the board down');
+});
+
+test('the board is taken down in the window order on a switch to 2D and on the 90 s limit', async () => {
+  await boot({ stored: null, available: true });
+  await withRecordedTimers(async (timers) => {
+    await startGame();
+    await click(IN_2D);
+    assert.deepEqual(rust.board.at(-1), { kind: 'boardUp', up: false }, 'the switch to 2D takes the board down');
+    await click(IN_3D);
+    assert.deepEqual(rust.board.at(-1), { kind: 'boardUp', up: true }, 'the board is up again while the frame is pending');
+    const [limit] = [...timers.values()].filter((timer) => timer.ms === LIMIT_MS);
+    limit.fn();
+    assert.deepEqual(rust.board.at(-1), { kind: 'boardUp', up: false }, 'the limit takes the board down');
   });
 });

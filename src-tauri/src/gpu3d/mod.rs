@@ -36,6 +36,7 @@ pub mod battle;
 pub mod battle_camera;
 pub mod battle_layer;
 pub mod battle_panels;
+pub mod board_order;
 pub mod build_ghost;
 pub mod camera;
 pub mod city_attack;
@@ -369,6 +370,13 @@ fn notify_first_frame<R: Runtime>(app: &AppHandle<R>) {
     if let Err(e) = app.emit_to(UI_WINDOW_LABEL, FIRST_FRAME_EVENT, ()) {
         log::warn!("gpu3d: first frame signal for {UI_WINDOW_LABEL}: {e}");
     }
+    // The board is gone with the first frame: the 3D window comes back on top
+    // with the focus (window calls belong to the main thread).
+    let front_app = app.clone();
+    let posted = app.run_on_main_thread(move || board_order::set_board_up(&front_app, false));
+    if let Err(e) = posted {
+        log::warn!("gpu3d: first frame order: {e}");
+    }
 }
 
 /// Creates the surface of `window` (main thread) and starts the render
@@ -553,8 +561,20 @@ fn create_autopilot_session(app: &tauri::App) -> Result<u64, String> {
 }
 
 /// Brings the window `label` to the front with the keyboard focus. The 3D
-/// window is hidden in the 2D view and stays so.
+/// window is hidden in the 2D view and stays so. While the loading board of
+/// `main` is up, the 3D window does not come in front of `main`
+/// ([`board_order`]).
 fn raise<R: Runtime>(app: &AppHandle<R>, label: &str) {
+    if label == WINDOW_LABEL {
+        board_order::front(app);
+    } else {
+        show_and_focus(app, label);
+    }
+}
+
+/// Shows, unminimizes and focuses the window `label`; the 3D window only when
+/// it is already shown (see [`raise`]).
+fn show_and_focus<R: Runtime>(app: &AppHandle<R>, label: &str) {
     let Some(window) = app.get_webview_window(label) else {
         return;
     };
@@ -585,6 +605,12 @@ pub fn accept_input<R: Runtime>(
     input: serde_json::Value,
 ) -> Result<(), String> {
     let handle = app.try_state::<Gpu3dHandle>();
+    if let Some(board_order::FromMain::BoardUp { up }) =
+        board_order::FromMain::from_payload(sender, &input)
+    {
+        board_order::set_board_up(app, up);
+        return Ok(());
+    }
     if let Some(from_main) = city_pick::FromMain::from_payload(sender, &input) {
         let gate = handle.map(|h| h.stats().city_pick);
         if let Some(label) = gate.and_then(|gate| city_pick::answer(&gate, from_main)) {
@@ -694,17 +720,19 @@ pub fn apply_view<R: Runtime>(app: &AppHandle<R>, view: MapView) -> Result<(), S
         .get_webview_window(WINDOW_LABEL)
         .ok_or_else(|| format!("window {WINDOW_LABEL} does not exist"))?;
     match view {
-        MapView::ThreeD => window
-            .show()
-            .and_then(|()| window.unminimize())
-            .and_then(|()| window.set_focus())
-            .map(|()| {
-                // Lazy surface: the show request is handled by the event loop
-                // later, so try after it (and again on window events).
-                let app = app.clone();
-                let _ = window.run_on_main_thread(move || attempt_surface(&app));
-            }),
-        MapView::TwoD => window.hide(),
+        MapView::ThreeD => window.show().and_then(|()| window.unminimize()).map(|()| {
+            // The order of the windows follows the loading board of `main`
+            // (`board_order`): `main` stays on top until the first frame.
+            board_order::front(app);
+            // Lazy surface: the show request is handled by the event loop
+            // later, so try after it (and again on window events).
+            let app = app.clone();
+            let _ = window.run_on_main_thread(move || attempt_surface(&app));
+        }),
+        MapView::TwoD => {
+            board_order::clear();
+            window.hide().map(|()| show_and_focus(app, UI_WINDOW_LABEL))
+        }
     }
     .map_err(|e| format!("{WINDOW_LABEL}: {e}"))
     .inspect(|()| panel_window::sync_soon(app))
@@ -730,6 +758,9 @@ fn switch_to_2d<R: Runtime>(window: &WebviewWindow<R>, failure: Option<&str>) {
         log::warn!("gpu3d: hide {WINDOW_LABEL}: {e}");
     }
     let app = window.app_handle();
+    // Without the 3D window `main` keeps the focus, whatever the board did.
+    board_order::clear();
+    show_and_focus(app, UI_WINDOW_LABEL);
     panel_window::sync_soon(app);
     if let Ok(dir) = settings::config_dir_of(app) {
         if let Err(e) = store_2d(&dir, failure) {

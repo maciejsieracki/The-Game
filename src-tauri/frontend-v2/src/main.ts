@@ -200,10 +200,17 @@ async function boot(): Promise<void> {
   let map3dBoardTimer = 0;
   let map3dBoardOptions: MapLoadingOverlayOptions | null = null;
   let map3dFirstFramePending = false;
+  // Rust keeps `main` above the 3D window while the board is up (gpu3d/board_order.rs): the board state goes
+  // there with every show and hide, so the 3D window comes back on top when the board is taken down.
+  const reportMap3dBoard = (up: boolean) => {
+    tauriTransport.invoke<void>('gpu3d_input', { input: { kind: 'boardUp', up } }).catch(() => {});
+  };
   const hideMap3dBoard = () => {
     window.clearTimeout(map3dBoardTimer);
-    map3dBoard?.hide();
+    if (!map3dBoard) return;
+    map3dBoard.hide();
     map3dBoard = null;
+    reportMap3dBoard(false);
   };
   const showMap3dBoard = (status: MapViewStatus) => {
     if (status.view !== '3d') {
@@ -213,6 +220,7 @@ async function boot(): Promise<void> {
     if (!map3dFirstFramePending || !map3dBoardOptions || map3dBoard) return;
     map3dBoard = showMapLoadingOverlay(map3dBoardOptions);
     dropDanglingTypeSeparator();
+    reportMap3dBoard(true);
     map3dBoardTimer = window.setTimeout(hideMap3dBoard, MAP3D_BOARD_TIMEOUT_MS);
   };
   // The overlay joins size and map type with a separator. The session carries no type label yet, so the

@@ -79,3 +79,31 @@ Warianty dla właściciela (wybór wymagany przed READY_FOR_DEPLOY):
 
 Rekomendacja Operatora: V3, a potem V1 lub V2 zależnie od wyniku. Operator nie wybiera wariantu sam, bo wybór zmienia wejście klawiatury (kryterium właściciela).
 - Ponowne otwarcie 3D bez nowej sesji nie pokazuje planszy, jeśli pierwsza klatka tej sesji już była (haczyk jednorazowy na generację).
+
+## Runda 5: wariant V1 (dopisek rundy 5, decyzja właściciela A)
+
+Zmiana kodu (ta runda): kolejność okien zależy od planszy `main` w nowym module `gpu3d/board_order.rs`.
+- Plansza w `main` podnosi stan do Rust przez `gpu3d_input` z `{kind: "boardUp", up}` (`main.ts`: `reportMap3dBoard`, przy każdym pokazaniu i zdjęciu planszy). Komenda istniejąca; `lib.rs` i `rust-port/` bez zmian.
+- Plansza podniesiona (`up: true`): `apply_view(ThreeD)`, `raise()` dla okna 3D i `raise` z `city_pick`/`siege_end` stawiają `main` na wierzchu i dają mu fokus (`board_order::front`, `stacking_order(true, true)` = [3D, main]).
+- Pierwsza klatka sesji (`notify_first_frame`) zdejmuje stan na głównym wątku (`set_board_up(false)`), a `main` dostaje zdarzenie `map3d://first-frame` i zdejmuje planszę (`reportMap3dBoard(false)`). Okno 3D wraca na wierzch z fokusem (`stacking_order(false, true)` = [main, 3D]).
+- Limit 90 s, przejście na 2D i awaria: zdjęcie planszy (`up: false`) ustawia kolejność; przy 2D `board_order::clear()` i fokus `main` (`apply_view(TwoD)`, `switch_to_2d`).
+
+| Element | Port przed rundą 5 | Port po rundzie 5 | Status |
+|---|---|---|---|
+| Kolejność okien przy planszy | okno 3D pokazywane i fokusowane, `main` nie podnoszone | `main` ponad oknem 3D do pierwszej klatki (`board_order::front`) | ZROBIONE (kod + test czystej funkcji `stacking_order`); natywny z-order NIE_ZMIERZONO |
+| Powrót 3D po pierwszej klatce | brak | `notify_first_frame` → `set_board_up(false)` na głównym wątku + `reportMap3dBoard(false)` | ZROBIONE (kod); test JS `the board is reported to the window order ... first frame` i Rust `after_the_board_the_3d_window_is_raised_last` |
+| Limit 90 s | brak zmiany kolejności | `reportMap3dBoard(false)` przy `hideMap3dBoard` | ZROBIONE (kod + test JS `the board is taken down in the window order on a switch to 2D and on the 90 s limit`) |
+| Przejście na 2D i awaria | fokus zostawał w oknie ukrytym | `board_order::clear()` + `show_and_focus(main)` | ZROBIONE (kod); fokus natywnie NIE_ZMIERZONO |
+| Fokus klawiatury przy `main` na wierzchu | brak | `main` dostaje fokus przy planszy (`show_and_focus`) | ZROBIONE (kod); efekt wejścia NIE_ZMIERZONO |
+
+Testy rundy 5:
+- Rust: `cargo test --features gpu3d --lib`: 407 passed, 0 failed, 14 ignored (w tym 5 nowych: `board_order::tests::*`). Log: `/tmp/claude-0/s/463370339795/scratchpad/log-R-CLAUDE-R3D-D2-EKRAN-LADOWANIA-3D-20261231/test-r5.log`.
+- Mutacja Rust: `stacking_order(true, true)` zamienione na [main, 3D] → `while_the_board_is_up_main_is_raised_last` FAILED (4 pass / 1 fail); plik przywrócony (cmp OK). Log: `test-r5-mut.log`.
+- Mutacja JS: usunięte `reportMap3dBoard(false)` w `hideMap3dBoard` → 2 testy czerwone (pass 8 / fail 2); plik przywrócony (cmp OK). Log: `node-r5-mut.log`.
+- Node: `main.map3dBoard.test.mjs` + `main.mapView.test.mjs`: 18/18 pass. Log: `node-r5.log`.
+- Clippy z cechą i bez (`-D warnings`): rc=0, 0 ostrzeżeń. Logi: `clippy-feat-r5.log`, `clippy-nofeat-r5.log`.
+- `cargo fmt --check`: rc=0 (po rustfmt na zmienionych plikach).
+- frontend-v2: `typecheck`, `check`, `harness:i18n`, `typecheck:harness`, `test:i18n`: rc=0 (log: `npm-summary-r5.log`).
+- `git diff --check`: rc=0; brak polskich znaków w dodanych liniach.
+
+Czego nie da się zmierzyć bez natywnego okna (NIE_ZMIERZONO): wizualna kolejność okien na Windows i Linux, to, które okno dostaje fokus w praktyce (WM może odrzucić `set_focus`), oraz zachowanie przy minimalizacji okna 3D. Test „przez prawdziwą obsługę okien” jest więc ograniczony do decyzji kolejności (czysta funkcja używana przez `front`) i do zdarzeń `main.ts`; sama wywołanie `set_focus` na prawdziwym oknie nie jest w teście.
