@@ -103,7 +103,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 12. TOOLTIP-HEKSA-3D — [OPUS/low] podpowiedź heksa po najechaniu w oknie 3D (dane jak hexContextTooltip web). ▶ przejęte przez orkiestratora (R-CLAUDE-P4-TOOLTIP-HEKSA-3D), D2 nie zaczyna
 13. MENU-KONTEKSTOWE — [OPUS/low] prawy klik na heksie/jednostce jak web.
 14. MINIMAPA-KAMERA — [OPUS/low] minimapa ↔ kamera 3D (klik przesuwa kamerę, prostokąt widoku) jak web. ✅ -fc 6dda2dd29d
-15. FOCUS-UTRATA-OKNA — [OPUS/low] zachowanie pętli przy utracie fokusu/minimalizacji (pauza klatek jak web rAF).
+15. FOCUS-UTRATA-OKNA — [OPUS/low] zachowanie pętli przy utracie fokusu/minimalizacji (pauza klatek jak web rAF). ▶ w toku
 16. DOUBLE-CLICK-I-DRAG — [OPUS/low] przeciąganie mapy i dwuklik jak web (progi z weba).
 17. EKRAN-LADOWANIA-3D — [OPUS/low] stan ładowania okna 3D (pierwsza klatka) jak web loading.
 18. BLEDY-GPU — [OPUS/low] obsługa utraty urządzenia GPU (device lost) i fallback do 2D jak web context lost. — ✅ -fc
@@ -130,7 +130,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 39. BITWA-PASKI-DO-KAMERY — [OPUS/low] paski nad jednostkami obracają się do kamery bitwy jak web battleScene.ts:9258, :9289 (renderer billboard_all, brak wywołania w oknie) (z D2-29). ✅ na wip 95066a56a (FC PASS, runda 1)
 40. BITWA-STRZALKI-PANEL-MIASTA — [OPUS/low] panel miasta otwarty pod bitwą zabiera strzałki lewo/prawo jak web (publiczna metoda w camera.rs) (z D2-29). ✅ na wip 7ba1ad185 (FC PASS-WITH-NOTES, runda 1)
 41. BITWA-MINIMAPA-KAMERA — [OPUS/low] minimapa bitwy przesuwa kamerę bitwy jak web battleScene.ts:11835-11875 (z D2-29). ✅ na wip 9a9e641bf (FC PASS-WITH-NOTES, runda 3)
-42. TESTY-GPU3D-BEZ-ADAPTERA — [OPUS/low] niski priorytet, po poz. 37: 18 testów gpu3d (scene.rs, runtime.rs, present.rs, plate_pick.rs) po cichu pomija się bez adaptera; przy REQUIRE_GPU=1 mają dawać błąd, jak w kroku CI tauri-gpu3d.yml (z D5-35).
+42. TESTY-GPU3D-BEZ-ADAPTERA — [OPUS/low] niski priorytet, po poz. 37: 18 testów gpu3d (scene.rs, runtime.rs, present.rs, plate_pick.rs) po cichu pomija się bez adaptera; przy REQUIRE_GPU=1 mają dawać błąd, jak w kroku CI tauri-gpu3d.yml (z D5-35). ▶ w toku
 43. OKNO-MIASTO-CZY-JEDNOSTKA — [OPUS/low] WYSOKI PRIORYTET, po D2-34: klik własnego miasta z jednostkami w oknie 3D otwiera okno wyboru „miasto czy jednostka” jak web (frontend-v2 ui/cityUnitPick.ts); dziś nie da się zaznaczyć jednostki stojącej w mieście, także startowych (z D2-34). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-miasto-jednostka-fc@35db9059f, scalone na wip
 44. SZTURM-PRZYCISK — [OPUS/low] po poz. 8: przycisk szturmu miasta we froncie wysyła StartSiegeStorm, 1:1 z webem (pin 07d2fbd72); dziś nikt nie wysyła tej komendy (z D2-8). ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-szturm-przycisk-fc@1280c5ae3, scalone na wip
 45. BITWA-PANELE — [OPUS/low] po poz. 8: panele HTML bitwy jak web (statystyki oddziałów, ekran końca, łup), 1:1 z webem (pin 07d2fbd72) (z D2-8). ✅ ZROBIONE 2026-12-24 FC PASS (runda 2) -fc rust-port-wip/claude-d2-bitwa-panele-fc@4a771d1d5, scalone na wip
