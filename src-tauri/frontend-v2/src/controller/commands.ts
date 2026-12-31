@@ -45,6 +45,7 @@ import type {
   TurnEventsBridgeDto as TurnEventsBridgeDtoT,
   DiploListBridgeDto as DiploListBridgeDtoT,
   PreBattleBridgeDto as PreBattleBridgeDtoT,
+  ArmyListBridgeDto as ArmyListBridgeDtoT,
 } from './bridgeTypes';
 import type { NewGameCatalogDto } from './newGameCatalog';
 export type {
@@ -160,6 +161,8 @@ export interface BridgeResponse<S = unknown> {
   preBattle?: PreBattleBridgeDtoT;
   /** `GetStaticCatalog` → `static_catalog: Option<StaticCatalogDto>` (`skip_serializing_if`, so optional). */
   staticCatalog?: StaticCatalogBridgeDto;
+  /** `GetArmyList` → `army_list: Option<ArmyListDto>` (`skip_serializing_if`, so optional). */
+  armyList?: ArmyListBridgeDtoT;
 }
 
 /** `BridgeErrorCode` (bridge.rs:122-129). */

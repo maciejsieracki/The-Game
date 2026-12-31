@@ -28,6 +28,7 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+pub mod army_list;
 pub mod battle;
 pub mod city_panel;
 pub mod diplo_list;
@@ -45,6 +46,9 @@ pub mod unit_card;
 pub mod units;
 pub mod validate;
 
+pub use army_list::{
+    validate_army_list, ArmyListDto, ArmyListEntryDto, ArmyListInvalid, KNOWN_ARMY_LIST_GAPS,
+};
 pub use battle::{
     BattleFortDto, BattleGridDto, BattleSetupDto, BattleSide, BattleUnitSpawnDto, BattleViewDto,
     FortKind, TowerMaterial,

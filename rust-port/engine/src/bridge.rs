@@ -12,8 +12,8 @@ use civ_engine::domain::static_catalog_view::StaticCatalogDto;
 pub use civ_engine::StartGameParams;
 use civ_engine::{PlayableGame, PlayablePlayer, PlayableState, PositionDto};
 use civ_view_model::{
-    CityPanelDto, DiploListDto, FieldPowerDto, FieldPowerQueryDto, HexYieldDto, PreBattleDto,
-    TurnEventsDto, UnitCardDto, UnitFieldPowerDto, UnitId as VmUnitId,
+    ArmyListDto, CityPanelDto, DiploListDto, FieldPowerDto, FieldPowerQueryDto, HexYieldDto,
+    PreBattleDto, TurnEventsDto, UnitCardDto, UnitFieldPowerDto, UnitId as VmUnitId,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -226,6 +226,11 @@ pub enum EngineCommand {
     /// equal to the pin `07d2fbd72`, constants and labels; gaps in `gaps`). Answer: `State` (light, as in
     /// `GetNewGameCatalog`) and the field `staticCatalog`; no `StateChanged`, no session. Additive: `CONTRACT_VERSION` stays 1.
     GetStaticCatalog,
+    /// R-CLAUDE-R3D-D3-LISTA-ARMII-DTO-20261231: army list of the active seat (web `buildPlayerArmyListEntries`,
+    /// `gra/src/main.ts:8218` @ pin `07d2fbd72`). Answer: `State` (state unchanged) plus the `armyList` field; no
+    /// `StateChanged`. Seat: `fog_session().active_seat` (as `GetDiploList`). Gaps are listed in `gaps`.
+    /// Additive: `CONTRACT_VERSION` stays 1.
+    GetArmyList,
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
     /// [`BridgeEvent::StateChanged`]. The response echoes the exact generation; read-only.
@@ -1031,6 +1036,10 @@ pub struct BridgeResponse {
     /// (`State`); a sibling field like `preBattle`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub static_catalog: Option<StaticCatalogDto>,
+    /// R-CLAUDE-R3D-D3-LISTA-ARMII-DTO-20261231: answer of [`EngineCommand::GetArmyList`] next to `result`
+    /// (`State`); a sibling field like `diploList`. Absent for every other command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub army_list: Option<ArmyListDto>,
 }
 
 /// Events produced by a successful mutating command.
@@ -1305,6 +1314,14 @@ pub trait EnginePort {
         ))
     }
 
+    /// R-CLAUDE-R3D-D3-LISTA-ARMII-DTO-20261231: [`EngineCommand::GetArmyList`]: the unchanged state and the army
+    /// list. Adapters without a game session reject it.
+    fn army_list(&mut self) -> Result<(EngineState, ArmyListDto), BridgeError> {
+        Err(BridgeError::engine_rejected(
+            "get_army_list: this adapter does not provide a game session",
+        ))
+    }
+
     /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: [`EngineCommand::GetUnitCard`]: the unchanged state and the
     /// unit card. Adapters without a game session reject it.
     fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
@@ -1478,6 +1495,19 @@ fn turn_events_for_state(state: &EngineState) -> Result<TurnEventsDto, BridgeErr
     let dto = civ_engine::domain::turn_events_view::turn_events_dto(state);
     civ_view_model::validate_turn_events(&dto)
         .map_err(|e| BridgeError::internal(format!("get_turn_events: {e:?}")))?;
+    Ok(dto)
+}
+
+/// R-CLAUDE-R3D-D3-LISTA-ARMII-DTO-20261231: answer of [`EngineCommand::GetArmyList`] for the ACTIVE seat (web
+/// `buildPlayerArmyListEntries`, `main.ts:8218`). The list is built by the engine
+/// (`civ_engine::domain::army_list_view::army_list_dto`); the answer is checked by `validate_army_list` before it leaves.
+fn army_list_for_state(
+    state: &EngineState,
+    viewer: civ_engine::domain::PlayerId,
+) -> Result<ArmyListDto, BridgeError> {
+    let dto = civ_engine::domain::army_list_view::army_list_dto(state, viewer);
+    civ_view_model::validate_army_list(&dto)
+        .map_err(|e| BridgeError::internal(format!("get_army_list: {e:?}")))?;
     Ok(dto)
 }
 
@@ -1878,6 +1908,7 @@ where
                     diplo_list: None,
                     pre_battle: None,
                     static_catalog: None,
+                    army_list: None,
                 },
                 events: Vec::new(),
             });
@@ -1908,6 +1939,7 @@ where
                     diplo_list: None,
                     pre_battle: None,
                     static_catalog: None,
+                    army_list: None,
                 },
                 events: Vec::new(),
             });
@@ -1938,6 +1970,7 @@ where
                     diplo_list: None,
                     pre_battle: None,
                     static_catalog: None,
+                    army_list: None,
                 },
                 events: Vec::new(),
             });
@@ -1963,6 +1996,7 @@ where
                     diplo_list: None,
                     pre_battle: None,
                     static_catalog: None,
+                    army_list: None,
                 },
                 events: Vec::new(),
             });
@@ -1988,6 +2022,7 @@ where
                     diplo_list: None,
                     pre_battle: None,
                     static_catalog: None,
+                    army_list: None,
                 },
                 events: Vec::new(),
             });
@@ -2013,6 +2048,7 @@ where
                     diplo_list: None,
                     pre_battle: None,
                     static_catalog: None,
+                    army_list: None,
                 },
                 events: Vec::new(),
             });
@@ -2038,6 +2074,7 @@ where
                     diplo_list: None,
                     pre_battle: None,
                     static_catalog: None,
+                    army_list: None,
                 },
                 events: Vec::new(),
             });
@@ -2066,6 +2103,7 @@ where
                     diplo_list: None,
                     pre_battle: None,
                     static_catalog: Some(catalog),
+                    army_list: None,
                 },
                 events: Vec::new(),
             });
@@ -2091,6 +2129,7 @@ where
                     diplo_list: Some(diplo_list),
                     pre_battle: None,
                     static_catalog: None,
+                    army_list: None,
                 },
                 events: Vec::new(),
             });
@@ -2116,6 +2155,33 @@ where
                     diplo_list: None,
                     pre_battle: Some(pre_battle),
                     static_catalog: None,
+                    army_list: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if matches!(command, EngineCommand::GetArmyList) {
+            // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
+            let (state, army_list) = self.adapter.army_list()?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: None,
+                    human_research: None,
+                    unit_card: None,
+                    city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
+                    pre_battle: None,
+                    static_catalog: None,
+                    army_list: Some(army_list),
                 },
                 events: Vec::new(),
             });
@@ -2141,6 +2207,7 @@ where
                     diplo_list: None,
                     pre_battle: None,
                     static_catalog: None,
+                    army_list: None,
                 },
                 events: Vec::new(),
             });
@@ -2166,6 +2233,7 @@ where
                     diplo_list: None,
                     pre_battle: None,
                     static_catalog: None,
+                    army_list: None,
                 },
                 events: Vec::new(),
             });
@@ -2296,6 +2364,7 @@ where
                     diplo_list: None,
                     pre_battle: None,
                     static_catalog: None,
+                    army_list: None,
                 },
                 events: Vec::new(),
             });
@@ -2321,6 +2390,7 @@ where
                     diplo_list: None,
                     pre_battle: None,
                     static_catalog: None,
+                    army_list: None,
                 },
                 events: Vec::new(),
             });
@@ -2357,6 +2427,7 @@ where
                     diplo_list: None,
                     pre_battle: None,
                     static_catalog: None,
+                    army_list: None,
                 },
                 events,
             });
@@ -2396,6 +2467,7 @@ where
             diplo_list: None,
             pre_battle: None,
             static_catalog: None,
+            army_list: None,
         };
         let events = if matches!(command, EngineCommand::GetState) {
             Vec::new()
@@ -2621,6 +2693,9 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::GetPreBattle { unit_id, target } => {
                 self.pre_battle(unit_id, target)?;
             }
+            EngineCommand::GetArmyList => {
+                self.army_list()?;
+            }
             EngineCommand::GetRenderMap => {
                 self.render_map()?;
             }
@@ -2700,6 +2775,12 @@ impl EnginePort for CivEngineAdapter {
         target: PreBattleTarget,
     ) -> Result<(EngineState, PreBattleDto), BridgeError> {
         let dto = pre_battle_for_seat(&self.game, unit_id, target)?;
+        Ok((self.game.state().clone(), dto))
+    }
+
+    fn army_list(&mut self) -> Result<(EngineState, ArmyListDto), BridgeError> {
+        let viewer = self.game.fog_session().active_seat;
+        let dto = army_list_for_state(self.game.state(), viewer)?;
         Ok((self.game.state().clone(), dto))
     }
 
@@ -3031,6 +3112,9 @@ impl EnginePort for MockEngineAdapter {
             EngineCommand::GetPreBattle { unit_id, target } => {
                 return self.pre_battle(unit_id, target).map(|(state, _)| state);
             }
+            EngineCommand::GetArmyList => {
+                return self.army_list().map(|(state, _)| state);
+            }
             EngineCommand::GetRenderMap => {
                 return self.render_map().map(|_| self.state.clone());
             }
@@ -3096,6 +3180,16 @@ impl EnginePort for MockEngineAdapter {
             BridgeError::engine_rejected("get_turn_events: mock adapter has no game session")
         })?;
         let dto = turn_events_for_state(game.state())?;
+        Ok((self.state.clone(), dto))
+    }
+
+    fn army_list(&mut self) -> Result<(EngineState, ArmyListDto), BridgeError> {
+        self.calls.push(EngineCommand::GetArmyList);
+        let game = self.game.as_ref().ok_or_else(|| {
+            BridgeError::engine_rejected("get_army_list: mock adapter has no game session")
+        })?;
+        let viewer = game.fog_session().active_seat;
+        let dto = army_list_for_state(game.state(), viewer)?;
         Ok((self.state.clone(), dto))
     }
 
@@ -4193,6 +4287,69 @@ mod city_panel_bridge_tests {
         assert!(dispatch.events.is_empty(), "read-only: no StateChanged");
         assert!(dispatch.response.turn_events.is_none());
         assert_eq!(bridge.adapter().state(), &before, "state unchanged");
+    }
+
+    /// R-CLAUDE-R3D-D3-LISTA-ARMII-DTO-20261231: `GetArmyList` is read-only (no `StateChanged`, state unchanged),
+    /// its wire kind is `get_army_list`, and the answer carries the camelCase `armyList` with all known gaps.
+    #[test]
+    fn get_army_list_wire_shape_and_read_only_answer() {
+        use civ_engine::domain::playable::{MovementPoints, PlayableUnit, PlayableUnitKind};
+        use civ_engine::domain::types::PositionDto;
+        use civ_engine::domain::{PlayerId, UnitId};
+
+        let command: EngineCommand =
+            serde_json::from_str(r#"{"kind":"get_army_list"}"#).expect("wire");
+        assert_eq!(command, EngineCommand::GetArmyList);
+
+        let mut state = CivEngineAdapter::with_fixture_map().state().clone();
+        state.units = vec![
+            PlayableUnit {
+                id: UnitId::new(900_001),
+                owner_id: PlayerId::new(1),
+                kind: PlayableUnitKind::Warrior,
+                position: PositionDto::new(3, 4),
+                movement: MovementPoints::new(1.0),
+                movement_max: MovementPoints::new(2.0),
+                selected: false,
+            },
+            PlayableUnit {
+                id: UnitId::new(900_002),
+                owner_id: PlayerId::new(1),
+                kind: PlayableUnitKind::Warrior,
+                position: PositionDto::new(3, 4),
+                movement: MovementPoints::new(2.0),
+                movement_max: MovementPoints::new(2.0),
+                selected: false,
+            },
+        ];
+        let before = state.clone();
+        let mut bridge =
+            EngineBridge::new(CivEngineAdapter::from_game(PlayableGame::from_state(state)));
+        let dispatch = bridge
+            .handle(BridgeRequest::new("al-wire", EngineCommand::GetArmyList))
+            .expect("answered");
+        assert!(dispatch.events.is_empty(), "read-only: no StateChanged");
+        match &dispatch.response.result {
+            BridgeResult::State { state } => assert_eq!(state, &before, "state unchanged"),
+            other => panic!("expected State result, got {other:?}"),
+        }
+        let list = dispatch.response.army_list.expect("armyList answer");
+        assert!(dispatch.response.diplo_list.is_none());
+        let v = serde_json::to_value(&list).expect("json");
+        assert_eq!(v["viewerOwnerId"], serde_json::json!(1));
+        assert_eq!(v["entries"][0]["id"], serde_json::json!(900_001));
+        assert_eq!(v["entries"][0]["unitCount"], serde_json::json!(2));
+        assert_eq!(
+            v["entries"][0]["unitTypeIds"],
+            serde_json::json!(["Wojownik"])
+        );
+        assert_eq!(v["entries"][0]["ruchLeft"], serde_json::json!(1.0));
+        assert_eq!(v["entries"][0]["ruchMax"], serde_json::json!(2.0));
+        assert_eq!(v["gaps"].as_array().map(Vec::len), Some(9));
+        assert!(
+            v["entries"][0].get("hp").is_none(),
+            "unknown fields are omitted, never zeroed"
+        );
     }
 
     /// The list is built for the ACTIVE seat (web `ME()`), and the perspective reaches the bridge answer. Owners 2 and 3

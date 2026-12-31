@@ -44,6 +44,7 @@ import type {
   StaticCatalogBridgeDto,
   PreBattleTargetBridge,
   PreBattleUnitBridgeDto,
+  ArmyListBridgeDto,
   HexResourceProductionDto,
   HexYieldDeltaDto,
   HexYieldDto,
@@ -119,9 +120,10 @@ const RUST_COMMAND_KINDS = [
   'get_pre_battle',
   'get_static_catalog',
   'disband_unit',
+  'get_army_list',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _TwentyNineKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 29>>;
+export type _ThirtyKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 30>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<
@@ -175,6 +177,8 @@ export const COMMAND_FIXTURES = {
   ],
   // bridge_contract.rs `command_index`: `{"kind":"get_static_catalog"}` (no parameters)
   get_static_catalog: [{ kind: 'get_static_catalog' }],
+  // GetArmyList (R-CLAUDE-R3D-D3-LISTA-ARMII-DTO-20261231): `{"kind":"get_army_list"}`
+  get_army_list: [{ kind: 'get_army_list' }],
   advance_turn: [{ kind: 'advance_turn' }],
   // p4_364_render_frame.rs:384
   get_state: [{ kind: 'get_state' }],
@@ -493,6 +497,7 @@ export type _CmdPreBattle = Expect<
   Equal<Cmd<'get_pre_battle'>, { kind: 'get_pre_battle'; unit_id: number; target: PreBattleTargetBridge }>
 >;
 export type _CmdStaticCatalog = Expect<Equal<Cmd<'get_static_catalog'>, { kind: 'get_static_catalog' }>>;
+export type _CmdArmyList = Expect<Equal<Cmd<'get_army_list'>, { kind: 'get_army_list' }>>;
 export type _CmdAdvanceTurn = Expect<Equal<Cmd<'advance_turn'>, { kind: 'advance_turn' }>>;
 export type _CmdGetState = Expect<Equal<Cmd<'get_state'>, { kind: 'get_state' }>>;
 export type _CmdDeclareWar = Expect<Equal<Cmd<'declare_war'>, { kind: 'declare_war'; declarer: number; target: number }>>;
@@ -638,6 +643,7 @@ export type _EngineResponse = Expect<
       diploList?: DiploListBridgeDto;
       preBattle?: PreBattleBridgeDto;
       staticCatalog?: StaticCatalogBridgeDto;
+      armyList?: ArmyListBridgeDto;
     }
   >
 >;
@@ -660,6 +666,7 @@ export type _NarrowResponse = Expect<
       diploList?: DiploListBridgeDto;
       preBattle?: PreBattleBridgeDto;
       staticCatalog?: StaticCatalogBridgeDto;
+      armyList?: ArmyListBridgeDto;
     }
   >
 >;
