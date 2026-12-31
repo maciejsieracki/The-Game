@@ -27,7 +27,7 @@ Tauri (src-tauri/tauri.conf.json:7-16): beforeDevCommand/beforeBuildCommand uruc
 
 Wniosek dotyczący zakresu:
 - Wszystkie zgłoszenia vite i esbuild dotyczą serwera deweloperskiego (`vite`, `vite dev`, `npm run dev`, `--host`) lub narzędzi dev (launch-editor, middleware dev). Nie dotyczą kodu wydawanego.
-- Wydawana aplikacja to `frontend-v2/dist` (Tauri frontendDist). Vite i esbuild są devDependencies i nie trafiają do `dist` jako pakiety. Build (`vite build`) używa ich tylko jako narzędzi; w dist nie ma binariów ani modułów vite/esbuild jako takich. Grep wzorców dev-klienta vite (`vite/dist/client|__vite_|@vite/client|import.meta.hot`) trafia w ten sam plik bundla przed i po zmianie na vite 8, więc to nie jest efekt zmiany wersji; nie badano szczegółowo, skąd pochodzi.
+- Wydawana aplikacja to `frontend-v2/dist` (Tauri frontendDist). Vite i esbuild są devDependencies i nie trafiają do `dist` jako pakiety. Build (`vite build`) używa ich tylko jako narzędzi; w dist nie ma binariów ani modułów vite/esbuild jako takich. Doprecyzowanie (Obrona r1, dowód): trafienia grepu w `dist/assets/index-*.js` pochodzą od helpera preloadu dynamicznych importów, który emituje sam `vite build`: funkcja `ge` z `modulepreload`, zdarzeniem `vite:preloadError` i argumentem `__vite__mapDeps([...])` oraz `import.meta.url` (base: 50 wystąpień `import.meta.url`, 6 `__vite__mapDeps`, 1 `vite:preloadError`; ten sam wzorzec w dist vite 6.4.6 i 8.4.6). W `dist` nie ma kodu klienta dev vite: `@vite/client` = 0 trafień, `import.meta.hot` = 0 trafień (base, A, B). Wniosek: `dist` nie zawiera kodu dev-servera vite (HMR, @vite/client); zawiera wygenerowany przez build runtime preloadu, który nie jest objęty zgłoszeniami. Logi: `/tmp/claude-0/s/978716030049/scratchpad/k-r1/dist-base/`, `dist-A/`, `dist-B/`.
 - Ekspozycja: dev server bindowany na 127.0.0.1 (vite.config.ts:server.host). Wektory z `--host 0.0.0.0` / zdalnej sieci są realne tylko, gdy ktoś tak uruchomi serwer. Ryzyko dotyczy stacji deweloperskiej, nie gry u gracza.
 - gra/ ma ten sam problem dev-only (vite 5 + zagnieżdżony esbuild 0.21.5). Nie jest w zakresie zmiany tego tematu.
 
@@ -43,7 +43,7 @@ Wniosek dotyczący zakresu:
 - `npx vite build --outDir <scratchpad>` (poza repo): exit 0, built in 2.07 s (real 2.5 s, user 3.4 s); 59 plików.
 - `npm run harness:i18n`: exit 0, real 3.5 s.
 - `npm run harness:newgame`: exit 0, real 58.9 s, user 22.3 s; `run-repin-ui2f-baza: oczekiwane=140 known_bug=6 nieoczekiwane=0 nieaktualne=0`.
-- `npm run harness` bez --pin-dir: exit 2 (wymaga katalogu pinu z gra/src i gra/data edb8fb56); nie uruchomiono z pinem, bo nie wymagane dla rozstrzygnięcia tematu i pin wymagałby pobrania z web przez git archive.
+- `npm run harness` bez --pin-dir: exit 2 (usage; wymaga katalogu pinu). Z pinem: patrz „Obrona r1" poniżej.
 - Dev server (`npx vite --host 127.0.0.1 --port …`): HTTP 200 (ready 173 ms, z vite 8).
 
 ### PO, wariant B: vite 8.4.6 + esbuild 0.28.2 (cel `npm audit fix --force`)
@@ -66,6 +66,24 @@ Wniosek dotyczący zakresu:
 - harness:newgame: exit 0, `oczekiwane=140 known_bug=6 nieoczekiwane=0 nieaktualne=0`.
 - Dev server: HTTP 200.
 - npm audit po: total 1 (high parse5, jak wyżej). vite i esbuild: 0 zgłoszeń.
+
+### Obrona r1: harness z pinem i zgodność target/ES (dowody)
+
+Pin: `git archive edb8fb56 gra/src gra/data | tar -x -C <scratchpad>/k-r1/pin`; komenda: `node tools/dom-harness/run.mjs --pin-dir <scratchpad>/k-r1/pin` w `src-tauri/frontend-v2`. Każdy wariant po `npm ci`/`npm install` z dokładnymi wersjami; pliki package.json/lock po każdym wariancie przywrócone z kopii i zweryfikowane (`cmp`), `npm ci` na bazie.
+
+| Wariant | exit | wynik harnessa z pinem | zestaw różnic |
+|---|---|---|---|
+| baza (vite 5.4.21 / esbuild 0.21.5) | 1 | `pin=edb8fb56 modułów=15 przypadków=3861 różnic=6` | minimapHud (2), mapLoadingOverlay formatCaughtError (2), saveLoadDialog (2) |
+| B (vite 8.4.6 / esbuild 0.28.2) | 1 | jak wyżej, `różnic=6` | ten sam zestaw (diff linii „RÓŻNICA" identyczny z bazą) |
+| A (vite 6.4.6 / esbuild 0.25.12) | 1 | jak wyżej, `różnic=6` | ten sam zestaw (diff identyczny z bazą) |
+
+Wniosek: 6 różnic harnessa z pinem istnieje już na bazie ae7cf251dc/076ecc77a6 i nie zmienia się przez wariant A ani B. Pozostałe harnessy (`harness:i18n`, `harness:newgame`) wykonane wcześniej; `harness:newgame` nie jest zastępowany pinowym. Logi: `<scratchpad>/k-r1/harness-base.log`, `harness-A.log`, `harness-B.log`.
+
+Target i składnia webview (`vite.config.ts`: `build.target: 'es2020'`, bez zmian w wariantach A/B; `git diff` pliku pusty): zbudowano bundle do katalogu poza repo i sparsowano każdy `.js` w `assets/` parserem acorn (ecmaVersion 2020, sourceType module), skrypt `<scratchpad>/k-r1/tools/es-check.mjs`:
+- baza: 9 plików, ES2020 OK, ES2021 OK;
+- A (vite 6.4.6): 9 plików, ES2020 OK, ES2021 OK;
+- B (vite 8.4.6): 10 plików, ES2020 OK, ES2021 OK.
+Dodatkowo grep po `??=`, `||=`, `&&=`, `static {`, separatorach liczb (`1_000`) w `dist-B` nie dał trafień. Ograniczenie: sprawdzono składnię, nie API przeglądarki (np. nowe metody wbudowane); zachowania webview w natywnej aplikacji nie uruchamiano (poza zakresem zlecenia). Node: vite 8 `engines` = `^20.19.0 || >=22.12.0`.
 
 Mutacje cofnięto z kopii: `vite-bak/package.json` i `vite-bak/package-lock.json` przywrócono do worktree. `git status --short` w worktree: czysto; `git diff --stat` na frontend-v2: puste.
 
