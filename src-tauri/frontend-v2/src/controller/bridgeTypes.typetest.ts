@@ -577,7 +577,7 @@ export type _SiegeError = Expect<
     | { code: 'city_tile_missing'; cityId: number }
     | { code: 'no_defenders_wall_intact'; cityId: number }
     | { code: 'no_defenders_capture_requested'; cityId: number }
-  | { code: 'city_without_wall'; cityId: number }
+    | { code: 'city_without_wall'; cityId: number }
     | { code: 'not_finished' }
     | { code: 'session'; detail: string }
     | { code: 'adapter'; detail: string }

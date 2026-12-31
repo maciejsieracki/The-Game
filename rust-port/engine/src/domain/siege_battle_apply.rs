@@ -972,10 +972,7 @@ pub fn prepare_storm(
 /// właściciela miasta (milicja, `main.ts:34768-34771`) od epoki obrońcy (`defRosterRef[0].ownerId`, `:36999`).
 ///
 /// # Errors
-/// Jak [`prepare_storm`].
-///
-/// # Errors
-/// Jak [`prepare_storm`]; a storm that needs no battle (no defenders, capture allowed) is reported as
+/// As [`prepare_storm`]; a storm that needs no battle (no defenders, capture allowed) is reported as
 /// [`SiegeBattleError::NoDefendersCaptureRequested`] (use [`prepare_storm_start_with_eras`] to run it).
 pub fn prepare_storm_with_eras(
     state: &PlayableState,
@@ -998,7 +995,7 @@ pub fn prepare_storm_with_eras(
 /// [`prepare_storm`] with the storm start split into a battle or a capture without battle (pin `main.ts:36830-36834`).
 ///
 /// # Errors
-/// Jak [`prepare_storm`], except that the no-defender capture is returned as [`StormStart::CaptureWithoutBattle`].
+/// As [`prepare_storm`], except that the no-defender capture is returned as [`StormStart::CaptureWithoutBattle`].
 pub fn prepare_storm_start(
     state: &PlayableState,
     city_id: u64,
@@ -1018,7 +1015,7 @@ pub fn prepare_storm_start(
 /// [`prepare_storm_start`] with explicit era facts (see [`prepare_storm_with_eras`]).
 ///
 /// # Errors
-/// Jak [`prepare_storm`].
+/// As [`prepare_storm`].
 #[allow(clippy::too_many_lines)]
 pub fn prepare_storm_start_with_eras(
     state: &PlayableState,
@@ -1140,8 +1137,9 @@ pub fn prepare_storm_start_with_eras(
             if inp.ready_machines.is_empty() && !has_siege_unit {
                 return Err(SiegeBattleError::NoDefendersWallIntact { city_id });
             }
-            // The city owner must be a player of the state (the battle path needs its owner context as well, see
-            // `def_civ_none_nieosiagalne_przez_most`); otherwise the storm stays refused as before.
+            // The city owner must be a player of the state: the battle path needs its owner context too (see the
+            // owner-outside-players test in tests/p4_1i6_dlugi.rs). A city owned outside the players (rebel faction,
+            // owner -99) therefore stays refused here: documented gap, register item D6-30 (city rebellion).
             if !state.players.iter().any(|p| p.id == city.owner_id) {
                 return Err(SiegeBattleError::NoDefendersCaptureRequested { city_id });
             }
