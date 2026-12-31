@@ -1,5 +1,5 @@
 //! R-CLAUDE-D6-ROZWIAZANIE-JEDNOSTKI-20261231: disbanding one human unit, port of web
-//! `disbandPlayerUnit` (`gra/src/main.ts:7327-7392` @ `07d2fbd72`).
+//! `disbandPlayerUnit` (`gra/src/main.ts:7327-7388` @ `07d2fbd72`).
 //!
 //! Effects mirrored on [`PlayableState`]:
 //! - manpower of the unit's recruitment cost goes back to the empire pool with the web
@@ -86,17 +86,17 @@ pub fn refuse_during_siege_battle(battle: Option<&ActiveSiegeBattle>) -> Result<
 /// Web `refundManpowerToEmpire(cities, 0, ep, mpRefund, maxMult)` with `mpRefund` taken from the unit type.
 /// Only a non-zero refund rewrites the per-city manpower record (web writes `c.manpower` in the same loop).
 fn refund_unit_manpower(state: &mut PlayableState, type_id: &str) {
-    let epoka = owner_epoch(state, HUMAN_PLAYER_ID);
+    let epoch = owner_epoch(state, HUMAN_PLAYER_ID);
     let max_mult = civ_manpower_max_mult(None);
     let cost_mult = civ_manpower_mults(None).0;
-    let refund = unit_manpower_cost_for_type(Some(type_id), epoka, max_mult, cost_mult);
+    let refund = unit_manpower_cost_for_type(Some(type_id), epoch, max_mult, cost_mult);
     if refund <= 0.0 {
         return;
     }
     let owner = i64::try_from(HUMAN_PLAYER_ID.get()).unwrap_or(i64::MAX);
     let city_ids: Vec<u64> = state.cities.iter().map(|city| city.id.get()).collect();
     let mut cities: Vec<ManpowerCity> = manpower_cities(state);
-    refund_manpower_to_empire(&mut cities, owner, epoka, refund, max_mult);
+    refund_manpower_to_empire(&mut cities, owner, epoch, refund, max_mult);
     for (city_id, row) in city_ids.iter().zip(&cities) {
         match row.manpower {
             Some(value) => {
@@ -225,14 +225,14 @@ mod tests {
 
         disband_player_unit(&mut state, DISBANDED).expect("own unit disbands");
 
-        let epoka = owner_epoch(&state, HUMAN_PLAYER_ID);
-        let cost = unit_manpower_cost_for_type(Some("Wojownik"), epoka, 1.0, 1.0);
+        let epoch = owner_epoch(&state, HUMAN_PLAYER_ID);
+        let cost = unit_manpower_cost_for_type(Some("Wojownik"), epoch, 1.0, 1.0); // i18n-allow: fixture data from the game catalogue
         assert!(cost > 0.0, "warrior has a manpower cost in the data");
         let total_cap: f64 = state
             .cities
             .iter()
             .filter(|city| city.owner_id == HUMAN_PLAYER_ID)
-            .map(|city| city_manpower_max(f64::from(city.population), epoka, 1.0))
+            .map(|city| city_manpower_max(f64::from(city.population), epoch, 1.0))
             .sum();
         let total_after: f64 = cities
             .iter()

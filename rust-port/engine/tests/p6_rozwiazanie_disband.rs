@@ -1,5 +1,5 @@
 //! R-CLAUDE-D6-ROZWIAZANIE-JEDNOSTKI-20261231: disbanding a human unit through the game command and
-//! the bridge, compared with web `disbandPlayerUnit` (`gra/src/main.ts:7327-7392` @ `07d2fbd72`).
+//! the bridge, compared with web `disbandPlayerUnit` (`gra/src/main.ts:7327-7388` @ `07d2fbd72`).
 //!
 //! Scenarios: own unit removed with its planned march and selection (K2); foreign and unknown units refused
 //! with the state unchanged (K2); the state after a disband survives a JSON round trip (K3); the CivEngine
@@ -163,12 +163,14 @@ fn bridge_adapters_share_the_disband_contract() {
     mock.execute(create).expect("mock create");
 
     let unknown = EngineCommand::DisbandUnit { unit_id: 999_999 };
+    let civ_before = civ.state().clone();
+    let mock_before = mock.state().clone();
     let civ_err = civ.execute(unknown.clone()).expect_err("civ unknown");
     let mock_err = mock.execute(unknown).expect_err("mock unknown");
     assert_eq!(civ_err, mock_err);
     assert_eq!(civ_err.message, "unit 999999 does not exist");
-    let civ_before = civ.state().clone();
-    assert_eq!(civ.state(), &civ_before);
+    assert_eq!(civ.state(), &civ_before, "civ state is unchanged");
+    assert_eq!(mock.state(), &mock_before, "mock state is unchanged");
 
     let target = *human_unit_ids(civ.state())
         .first()

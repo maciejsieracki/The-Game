@@ -2304,7 +2304,7 @@ impl PlayableGame {
         self.state.selected_unit_id = None;
     }
 
-    /// R-CLAUDE-D6-ROZWIAZANIE-JEDNOSTKI-20261231: web `disbandPlayerUnit` (`main.ts:7327`) for a human unit.
+    /// R-CLAUDE-D6-ROZWIAZANIE-JEDNOSTKI-20261231: web `disbandPlayerUnit` (`main.ts:7327-7388`) for a human unit.
     /// Refuses an unknown unit (`UnitNotFound`) or a foreign one (`UnitNotOwned`) and leaves the state unchanged.
     /// Deliberate divergence from web (no guard there): during an active siege battle the disband is refused with
     /// `SiegeBattleInProgress`; the guard and its test live in `domain::unit_disband`.
