@@ -454,7 +454,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 14. ASYNC-QUERY-DEFAULT — [HAIKU/high] udział lądu w biegu (Q41) — weryfikacja testem silnika.
 15. I18N-TEKSTY-SILNIK — [HAIKU/high] komunikaty/błędy silnika → klucze Fluent (Q76).
 16. ZASADY-WALKA-PARYTET — [HAIKU/high] formuły walki vs web (test tabelaryczny na pinie).  Kandydaci do sprawdzenia na pinie (z D3 BITWA-DTO): (1) zwrot atakującego w stanie walki zmienia się 160 ms później niż w webie, możliwy wpływ na łuk trafienia; (2) trafienie wieży w okrążoną jednostkę w trakcie jej aktywacji gubi 10 morale.
-17. ZASADY-PRODUKCJA-PARYTET — [HAIKU/high] produkcja/wzrost miast vs web (test tabelaryczny).  ▶ W TOKU (na gałęzi po 75)
+17. ZASADY-PRODUKCJA-PARYTET — [HAIKU/high] produkcja/wzrost miast vs web (test tabelaryczny).  ✅ FC PASS-WITH-NOTES (etap A: nauka z miast; produkcja i wzrost w poz. 104) -fc rust-port-wip/claude-d6-produkcja-fc@65291b13d7
 18. ZASADY-NAUKA-PARYTET — [HAIKU/high] koszty i drzewo technologii vs web.
 19. ZASADY-DYPLOMACJA-PARYTET — [HAIKU/high] dyplomacja AI vs web.
 20. SYMULACJA-100-TUR — [HAIKU/high] test symulacji 100 tur AI vs AI bez paniki, deterministyczny seed, statystyki.
