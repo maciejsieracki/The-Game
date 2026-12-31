@@ -128,14 +128,14 @@ function classifyAttribute(text) {
 }
 
 // Finds every #[ignore] in one Rust source text. Returns
-// [{ plik, line, name, powod, form }]; name is null when no fn follows the
-// attribute, powod is null for a bare #[ignore].
+// [{ plik, line, name, reason, form }]; name is null when no fn follows the
+// attribute, reason is null for a bare #[ignore].
 export function findIgnored(text, plik) {
   const lines = text.split('\n');
   const found = [];
   let pending = null;
   const close = (name) => {
-    found.push({ plik, line: pending.line, name, powod: pending.powod, form: pending.form });
+    found.push({ plik, line: pending.line, name, reason: pending.reason, form: pending.form });
     pending = null;
   };
   for (let i = 0; i < lines.length; i++) {
@@ -145,7 +145,7 @@ export function findIgnored(text, plik) {
     const ign = attributes.map(classifyAttribute).find((x) => x !== null);
     if (ign) {
       if (pending !== null) close(null);
-      pending = { line: i + 1, powod: ign.reason, form: ign.form };
+      pending = { line: i + 1, reason: ign.reason, form: ign.form };
     }
     // Attribute-only lines (#[ignore], #[test], #[allow(...)]) wait for the fn line.
     if (attributes.length > 0 && rest === '') continue;
@@ -210,7 +210,7 @@ export function compareWithList(found, list) {
     named++;
     if (z.form === 'cfg_attr') {
       problems.push(`${where}: ${z.name}: #[cfg_attr(..., ignore)] is not supported, use #[ignore = "..."]`);
-    } else if (z.powod === null || z.powod.trim() === '') {
+    } else if (z.reason === null || z.reason.trim() === '') {
       problems.push(`${where}: ${z.name}: missing reason in #[ignore = "..."]`);
     }
     const key = `${z.plik}::${z.name}`;

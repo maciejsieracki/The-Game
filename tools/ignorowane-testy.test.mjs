@@ -94,8 +94,8 @@ test('findIgnored: bare and reasoned attributes, fn after tests and comments', (
   ].join('\n');
   const got = findIgnored(src, 'f.rs');
   assert.deepEqual(got, [
-    { plik: 'f.rs', line: 3, name: 'perf_a', powod: 'measurement, run on demand', form: 'ignore' },
-    { plik: 'f.rs', line: 8, name: 'no_reason', powod: null, form: 'ignore' },
+    { plik: 'f.rs', line: 3, name: 'perf_a', reason: 'measurement, run on demand', form: 'ignore' },
+    { plik: 'f.rs', line: 8, name: 'no_reason', reason: null, form: 'ignore' },
   ]);
 });
 
@@ -108,8 +108,8 @@ test('findIgnored: an ignore with no fn after it gives name null', () => {
 test('findIgnored: an attribute sharing a line with other attributes is found (objection 5)', () => {
   const src = ['#[test] #[ignore = "same line"]', 'fn perf_same() {', '}', '#[ignore = "fn on the same line"] fn perf_inline() {}'].join('\n');
   assert.deepEqual(findIgnored(src, 'f.rs'), [
-    { plik: 'f.rs', line: 1, name: 'perf_same', powod: 'same line', form: 'ignore' },
-    { plik: 'f.rs', line: 4, name: 'perf_inline', powod: 'fn on the same line', form: 'ignore' },
+    { plik: 'f.rs', line: 1, name: 'perf_same', reason: 'same line', form: 'ignore' },
+    { plik: 'f.rs', line: 4, name: 'perf_inline', reason: 'fn on the same line', form: 'ignore' },
   ]);
 });
 
@@ -148,8 +148,8 @@ test('checkList: the list has no linia field, so its absence is valid (round-5 R
 
 test('compareWithList: a new #[ignore] outside the list is red (G7 mutation 1)', () => {
   const source = [
-    { plik: 'src-tauri/src/gpu3d/a.rs', line: 3, name: 'perf_a', powod: 'measurement', form: 'ignore' },
-    { plik: 'src-tauri/src/gpu3d/a.rs', line: 9, name: 'perf_nowy', powod: 'measurement', form: 'ignore' },
+    { plik: 'src-tauri/src/gpu3d/a.rs', line: 3, name: 'perf_a', reason: 'measurement', form: 'ignore' },
+    { plik: 'src-tauri/src/gpu3d/a.rs', line: 9, name: 'perf_nowy', reason: 'measurement', form: 'ignore' },
   ];
   const problems = compareWithList(source, [entry()]);
   assert.match(problems.join('\n'), /perf_nowy: #\[ignore\] not in/);
@@ -168,8 +168,8 @@ test('compareWithList: two #[ignore] fns with one name in one file are red, even
   // The first is the original at line 3, the second one a copy added above it at line 9
   // (the list has the line of the second). The name alone cannot tell them apart.
   const source = [
-    { plik: 'src-tauri/src/gpu3d/a.rs', line: 3, name: 'perf_a', powod: 'measurement', form: 'ignore' },
-    { plik: 'src-tauri/src/gpu3d/a.rs', line: 9, name: 'perf_a', powod: 'measurement', form: 'ignore' },
+    { plik: 'src-tauri/src/gpu3d/a.rs', line: 3, name: 'perf_a', reason: 'measurement', form: 'ignore' },
+    { plik: 'src-tauri/src/gpu3d/a.rs', line: 9, name: 'perf_a', reason: 'measurement', form: 'ignore' },
   ];
   const problems = compareWithList(source, [entry()]);
   assert.match(problems.join('\n'), /perf_a: test name ambiguous in file \(second #\[ignore\] with the same name, first at line 3\)/);
@@ -178,20 +178,20 @@ test('compareWithList: two #[ignore] fns with one name in one file are red, even
 
 test('compareWithList: a duplicate name in another file is not a duplicate (keys are file::name)', () => {
   const source = [
-    { plik: 'src-tauri/src/gpu3d/a.rs', line: 3, name: 'perf_a', powod: 'measurement', form: 'ignore' },
-    { plik: 'src-tauri/src/gpu3d/b.rs', line: 9, name: 'perf_a', powod: 'measurement', form: 'ignore' },
+    { plik: 'src-tauri/src/gpu3d/a.rs', line: 3, name: 'perf_a', reason: 'measurement', form: 'ignore' },
+    { plik: 'src-tauri/src/gpu3d/b.rs', line: 9, name: 'perf_a', reason: 'measurement', form: 'ignore' },
   ];
   assert.deepEqual(compareWithList(source, [entry(), entry({ id: 'T02', plik: 'src-tauri/src/gpu3d/b.rs' })]), []);
 });
 
 test('compareWithList: an ignore without a reason is red', () => {
-  const source = [{ plik: 'src-tauri/src/gpu3d/a.rs', line: 3, name: 'perf_a', powod: null, form: 'ignore' }];
+  const source = [{ plik: 'src-tauri/src/gpu3d/a.rs', line: 3, name: 'perf_a', reason: null, form: 'ignore' }];
   const problems = compareWithList(source, [entry()]);
   assert.deepEqual(problems, ['src-tauri/src/gpu3d/a.rs:3: perf_a: missing reason in #[ignore = "..."]']);
 });
 
 test('compareWithList: matching source and list gives no problems', () => {
-  const source = [{ plik: 'src-tauri/src/gpu3d/a.rs', line: 3, name: 'perf_a', powod: 'measurement', form: 'ignore' }];
+  const source = [{ plik: 'src-tauri/src/gpu3d/a.rs', line: 3, name: 'perf_a', reason: 'measurement', form: 'ignore' }];
   assert.deepEqual(compareWithList(source, [entry()]), []);
 });
 
