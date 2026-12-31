@@ -100,7 +100,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 9. ULEPSZENIA-BUDOWA-OKNO — [OPUS/low] modele ulepszeń w trakcie budowy i zmiana po turze w oknie (po D3-ULEPSZENIA-BUDOWA-DTO). ⛔ BLOK czeka na D3-2 (ULEPSZENIA-BUDOWA-DTO); D6-21 już na wip
 10. KLAWIATURA-KAMERA — [OPUS/low] skróty klawiszowe kamery (WASD/strzałki/zoom) jak web. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-klawiatura-kamera-fc@9c61b9e45, scalone na wip
 11. KURSOR-TRYBY — [OPUS/low] kursor nad mapą wg trybu (ruch, atak, budowa) jak web.
-12. TOOLTIP-HEKSA-3D — [OPUS/low] podpowiedź heksa po najechaniu w oknie 3D (dane jak hexContextTooltip web).
+12. TOOLTIP-HEKSA-3D — [OPUS/low] podpowiedź heksa po najechaniu w oknie 3D (dane jak hexContextTooltip web). ▶ przejęte przez orkiestratora (R-CLAUDE-P4-TOOLTIP-HEKSA-3D), D2 nie zaczyna
 13. MENU-KONTEKSTOWE — [OPUS/low] prawy klik na heksie/jednostce jak web.
 14. MINIMAPA-KAMERA — [OPUS/low] minimapa ↔ kamera 3D (klik przesuwa kamerę, prostokąt widoku) jak web. ✅ -fc 6dda2dd29d
 15. FOCUS-UTRATA-OKNA — [OPUS/low] zachowanie pętli przy utracie fokusu/minimalizacji (pauza klatek jak web rAF).
