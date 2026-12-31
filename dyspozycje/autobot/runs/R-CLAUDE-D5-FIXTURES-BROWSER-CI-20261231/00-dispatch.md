@@ -1,0 +1,34 @@
+# 00-dispatch — R-CLAUDE-D5-FIXTURES-BROWSER-CI-20261231
+
+TEMAT: R-CLAUDE-D5-FIXTURES-BROWSER-CI-20261231 (niezmienne przez wszystkie rundy)
+RUNDA: 1/10
+DATA: 2026-12-31
+DOMAIN: INFRA
+ŚCIEŻKA: A (Workflow; zgoda właściciela w sesji D5)
+MODEL + EFFORT: rundy 1–5 haiku medium, 6–10 sonnet medium
+BAZA: 641d0eda3d26824f9006fe7b95e012e5b2e7188f (poz. 83 -fc; zakres diffu licz od tego commitu)
+IZOLACJA: worktree /tmp/claude-0/s/978716030049/scratchpad/wt-fix-browser, gałąź claude-wip/d5-fix-browser
+
+## WYZWALACZ
+Rejestr D5 poz. 111: 12 generatorów przeglądarkowych z poz. 83 jest niepilnowanych (wymagają Chromium z pinu, chromium-1194 / Playwright 1.56.1).
+
+## GOAL
+Generatory przeglądarkowe są sprawdzane w CI bajt w bajt albo każdy ma zmierzony, konkretny powód, czemu nie.
+
+## KRYTERIA
+- K1: spis 12 generatorów i ich wymagań (z INVENTORY w tools/fixtures-generatory.mjs).
+- K2: krok w CI instaluje pin Playwright/Chromium w jobie fixtures-generatory (lub osobnym) i uruchamia je; fixtures D1 tylko do odczytu; brak przeglądarki = czerwono w CI, lokalnie NIE SPRAWDZONO.
+- K3: lokalnie nie instaluj przeglądarek przez playwright install; co da się sprawdzić z istniejącą przeglądarką w scratch, opisz jako pomiar orientacyjny, nie dowód.
+- K4: test strażnika, mutacja, actionlint, node --test tools, KOD-EN, git diff --check; czas kroku oszacowany.
+
+## ALLOWLISTA
+tools/fixtures-*.mjs i testy, .github/workflows/tools-testy.yml, katalog runu.
+
+## PLAN TESTÓW
+K4; pierwszy przebieg CI sprawdzi dział po wypchnięciu.
+
+## REGUŁA PRZECIW SAMOOSZUKIWANIU
+Generator nieuruchomiony nie jest zgodny.
+
+## GRANICE
+R-PROC-AUTOBOT §9. Bez merge do wip, PR, deployu, zmian w gra/ i rust-port/. Agenci nie pushują. Komentarze po angielsku.
