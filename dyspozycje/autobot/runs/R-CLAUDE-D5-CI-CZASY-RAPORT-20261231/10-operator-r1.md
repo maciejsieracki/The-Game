@@ -2,7 +2,7 @@ STATUS: PASS-WITH-NOTES
 DOMAIN: INFORMATIONAL
 TEMAT: R-CLAUDE-D5-CI-CZASY-RAPORT-20261231
 GOAL: Raport czasów jobów CI i czekania w kolejce (48 h), z propozycjami zrównoleglenia lub ograniczenia. Bez zmian w workflow.
-ZMIANY/COMMIT: allowlista = katalog runu. Dodany tylko ten plik raportu. Zmian w `gra/`, workflow, `.github/` ani kodzie brak. SHA: fa7f343c53 (gałąź claude-wip/d5-ci-czasy).
+ZMIANY/COMMIT: allowlista = katalog runu. Dodany tylko ten plik raportu. Zmian w `gra/`, workflow, `.github/` ani kodzie brak. Commit tematu na gałęzi claude-wip/d5-ci-czasy (SHA nie jest podany w treści, bo ten plik jest częścią tego commita; bieżący SHA: `git log -1 claude-wip/d5-ci-czasy`).
 TESTY: K1–K2 z `gh api` (tylko odczyt), skrypt w scratchpadzie (`/tmp/claude-0/s/978716030049/scratchpad/ci-czasy/analyze.py`), dane surowe w tym samym katalogu (`runs48h.tsv`, `runs_sha.tsv`, `jobs48h.tsv`). K4: `git diff --check` (wynik w sekcji poniżej). Cargo i npm nie były potrzebne, katalog `.target` nie powstał.
 BLOKADY: (1) endpoint `actions/runners` zwraca 403 z proxy, więc nie podano liczby runnerów. (2) Pomiar PO nie przeliczył statystyk od nowa: nie było zmian w workflow, a zbiór danych jest zamrożony na chwilę PRZED. Zrobiono tylko kontrolę stanu (sekcja PO). (3) 101 z 2414 jobów nie miało jeszcze conclusion w chwili pobrania (in-progress), wykluczono je ze statystyk czasu trwania.
 RUNDY: 1/10
@@ -16,7 +16,7 @@ DEPLOY/PUSH: NIE WYKONANO
 ## Metoda i próba
 
 - Źródło: `gh api repos/maciejsieracki/The-Game/actions/runs` (filtr `created>=`), potem `actions/runs/{id}/jobs` dla każdego przebiegu. Tylko odczyt.
-- Próba: **954 przebiegi**, **2414 jobów**, 13 workflow.
+- Próba: **954 przebiegi**, **2414 jobów**. Przebiegi miały 12 z 13 plików workflow w `.github/workflows/`. Pominięty: `tauri-windows.yml` (nazwa „Tauri Windows x64”, wyzwalacze push i workflow_dispatch), który w oknie 48 h nie miał żadnego przebiegu, więc nie występuje w tabelach. Sprawdzono w `runs48h.tsv` (kolumna nazwy workflow: 12 unikalnych nazw, suma 954).
 - Czas trwania joba = `completed_at − started_at`. Czas w kolejce = `started_at − created_at` (job). Czas przebiegu = `updated_at − run_started_at` (tylko zakończone).
 - Minuty wall = suma czasów trwania jobów. Billing: Windows liczony x2 (założenie standardowego mnożnika, do potwierdzenia przez właściciela).
 - Liczebność jest podana przy każdej liczbie. Czas w kolejce nie jest czasem trwania i jest raportowany osobno.
@@ -29,6 +29,8 @@ python3 analyze.py   # statystyki, mediany, p90, max, kolejka wg godziny
 ```
 
 ## K1: runy per workflow (48 h, mediana/max czasu przebiegu w min)
+
+Kolumny sukces / failure / cancelled liczą tylko zakończone runy (status `completed`). Różnica do kolumny „runy” to runy w toku, w kolejce lub `pending` w chwili pobrania. Przykład: Tools tests 129 − (92 + 0 + 31) = 6 = 5 queued + 1 pending. Łącznie: 954 − 913 completed = 41 = 29 queued + 11 in_progress + 1 pending.
 
 | workflow | runy | sukces | failure | cancelled | mediana | max |
 |---|---|---|---|---|---|---|
@@ -96,13 +98,13 @@ Per job (najdroższe, 48 h, n = joby z czasem):
 
 - Przebiegów na gałęziach `*-fc`: **748 z 954 (78%)**.
 - Commitów w próbie: 172. Commit na >1 gałęzi: **0** (ten sam sha nie biegnie na `-fc` i na gałęzi bazowej).
-- Ten sam sha i ten sam workflow więcej niż raz: **3 przypadki** (wszystkie w Tauri gpu3d). To nie jest systemowe podwójne uruchamianie.
-- Wszystkie workflow mają `pull_request` i `push` z filtrem ścieżek. Dla commita z PR może więc dojść do podwójnego uruchomienia. Nie widać go w tej próbie (3 przypadki), co sugeruje brak PR-ów na gałęziach `-fc`. Nie potwierdzono tego w API PR, więc to wniosek z danych, nie z dowodu.
-- Wniosek: nie ma dowodu na podwójne uruchamianie tego samego commita w oknie 48 h. Głównym obciążeniem są pushe na gałęziach `-fc`, już filtrowane ścieżkami.
+- Ten sam sha i ten sam workflow więcej niż raz: **3 przypadki** (wszystkie w Tauri gpu3d). Przy pushach nie widać systemowego podwójnego uruchamiania.
+- Hipoteza podwójnego uruchomienia przez PR jest **NIESPRAWDZONA**. Próba nie zawiera ani jednego zdarzenia `pull_request` (951 `push`, 3 `workflow_dispatch`), więc podwójne uruchomienie przez PR nie było mierzalne. Nie wiadomo, czy na gałęziach `-fc` istnieją PR-y, bo nie sprawdzono tego w API PR. Workflow mają wyzwalacz `pull_request` i `push` z filtrem ścieżek, więc takie uruchomienie jest możliwe, ale nie zmierzone.
+- Wniosek: dla pushów nie ma dowodu na podwójne uruchamianie tego samego commita w oknie 48 h. Dla PR wniosek jest nierozstrzygnięty. Głównym obciążeniem są pushe na gałęziach `-fc`, już filtrowane ścieżkami.
 
 ### Anulowania (concurrency)
 
-- 13 workflow ma blok `concurrency`, 12 z nich z `cancel-in-progress: true`.
+- 13 z 13 workflow ma blok `concurrency`. 12 ma literalnie `cancel-in-progress: true`. `code-language.yml` ma warunek `${{ github.event_name == 'pull_request' }}`, czyli true dla PR i false dla push. To celowe i nie jest brakiem.
 - Anulowane przebiegi: Tools tests 31, Rust lint 6, MSRV 5, Rust engine 5, Tauri gpu3d 4. Anulowania oszczędzają minuty przy nadpisanych pushach.
 
 ## K3: propozycje (bez zmian workflow w tym temacie)
@@ -111,11 +113,10 @@ Każda propozycja ma szacunek i ryzyko. Szacunki są oznaczone jako szacunek, ni
 
 1. **Rozbicie Rust engine (Native Windows i Public parity) na shardy.** Joby trwają ok. 44–56 min (p90 do 71 min). Podział testów na 2–3 shardy mógłby skrócić czas joba do ok. 20–25 min (szacunek). Koszt: więcej minut, bo każdy shard dokłada narzut kompilacji (szacunek +15–30% minut tych jobów). Ryzyko: pokrycie testów musi być zachowane. Decyzja właściciela (koszt minut).
 2. **Zawężenie Windows parity do zmian w engine/i18n/client.** Obecnie job Windows (3324 min wall) biegnie przy każdej zmianie ścieżki. Warunek na pełny wariant tylko dla PR do wip zmniejszyłby minuty, ale opóźnia wykrycie błędów Windows. Ryzyko wysokie dla parity. Decyzja właściciela.
-3. **Dopięcie `cancel-in-progress` w workflow bez niego.** Jeden z 13 workflow nie ma `cancel-in-progress: true`. Zysk mały, ryzyko niskie. Do sprawdzenia przy kolejnej zmianie workflow.
-4. **Pula runnerów na piki 14:00 i 01:00 UTC.** Kolejka mediana 20–24 min w pikach. Rozwiązania: więcej runnerów albo większe runnery, albo przesunięcie ciężkich workflow (Rust engine, gpu3d) poza piki. To decyzja właściciela (koszt i konfiguracja poza repo). Pomiar runnerów nie był możliwy (403).
-5. **Przeniesienie gpu3d i Web vs Rust compare na drugi plan (np. nightly albo po scaleniu).** gpu3d to 1329 min wall, a compare to 1013 min. Ryzyko: regresje wizualne wychodzą później. Decyzja właściciela.
+3. **Pula runnerów na piki 14:00 i 01:00 UTC.** Kolejka mediana 20–24 min w pikach. Rozwiązania: więcej runnerów albo większe runnery, albo przesunięcie ciężkich workflow (Rust engine, gpu3d) poza piki. To decyzja właściciela (koszt i konfiguracja poza repo). Pomiar runnerów nie był możliwy (403).
+4. **Przeniesienie gpu3d i Web vs Rust compare na drugi plan (np. nightly albo po scaleniu).** gpu3d to 1329 min wall, a compare to 1013 min. Ryzyko: regresje wizualne wychodzą później. Decyzja właściciela.
 
-Czego nie proponuję: zmian w triggerach `-fc` (brak dowodu na podwójne uruchomienie) i zmian w Tools tests (mediana 1.1 min, koszt pomijalny).
+Czego nie proponuję: zmian w triggerach `-fc` (hipoteza podwójnego uruchomienia przez PR jest niesprawdzona w próbie bez zdarzeń `pull_request`) i zmian w Tools tests (mediana 1.1 min, koszt pomijalny).
 
 ## PO (pomiar kontrolny)
 
@@ -125,4 +126,4 @@ Czego nie proponuję: zmian w triggerach `-fc` (brak dowodu na podwójne uruchom
 ## K4
 
 - Zmieniono tylko plik raportu w katalogu runu. `git diff --check`: czysto (rc=0).
-- Commit: fa7f343c53 (gałąź claude-wip/d5-ci-czasy). Nie pushowano, nie tworzono PR, nie mergowano, nie uruchamiano ani nie anulowano przebiegów.
+- Commit: commit tematu na gałęzi claude-wip/d5-ci-czasy (bieżący SHA: `git log -1 claude-wip/d5-ci-czasy`; SHA nie jest wpisany w treść, bo plik jest jego częścią). Nie pushowano, nie tworzono PR, nie mergowano, nie uruchamiano ani nie anulowano przebiegów.
