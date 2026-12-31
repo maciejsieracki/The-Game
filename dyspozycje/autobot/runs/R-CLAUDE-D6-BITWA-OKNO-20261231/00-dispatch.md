@@ -14,3 +14,6 @@ K5: brak czerwonych: cargo test src-tauri `--features gpu3d`, npm testy frontu, 
 
 ## Allowlista
 src-tauri/frontend-v2/src/**, src-tauri/src/** (nowy plik okna i minimalne wpięcia), ten katalog runu. Silnik tylko gdy brakuje danych okna (minimalnie). Bez gra/, bez push/merge/deploy. Pliki zgłoszone przez D2 jako zajęte: ominąć albo minimalne wpięcie.
+
+## Uwagi D2 (2026-12-31)
+Niescalone u D2: map_click.rs (D2-70, D2-15), frontend main.ts (D2-81, D2-17; też controller/mapView.ts), battlePanels/page.ts (D2-70), gpu3d/runtime.rs i mod.rs. Nowy kod w field_battle.rs z testami obok; w map_click.rs / runtime.rs / mod.rs / main.ts tylko kilka linii wpięcia (wzór city_attack). Przed pracą scal najświeższy wip. Testy gpu3d bez adaptera: użyj test_gpu::no_adapter (po D2-42), nie własnego „SKIPPED”.
