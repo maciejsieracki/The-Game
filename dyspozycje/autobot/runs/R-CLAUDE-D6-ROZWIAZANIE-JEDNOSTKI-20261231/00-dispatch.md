@@ -47,7 +47,7 @@ R-PROC-AUTOBOT §9; bez zmian gra/, bez merge do wip, PR, parity-v2, deployu, pu
 
 ## Dopisek działu D6 po rundzie 1 (rozstrzygnięcie zarzutów 1, 4, 5 — nie jest to decyzja właściciela)
 
-1. GOAL w tym temacie jest CZĘŚCIOWY co do surowców: zwrot 100% surowców werbunku (web `disbandStockRefundCredit`) wymaga zapisu `stockPaid` przy werbunku, którego port nie ma. To jawna luka (K1), przeniesiona do rejestru D6 jako poz. 107. Zasady webu się nie zmienia.
+1. GOAL w tym temacie jest CZĘŚCIOWY co do surowców: zwrot 100% surowców werbunku (web `disbandStockRefundCredit`) wymaga zapisu `stockPaid` przy werbunku, którego port nie ma. To jawna luka (K1). Nie jest jeszcze zapisana w rejestrze repo: `dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md` poz. 107 to inny wpis (BRAMKI-OPISY-NIEAKTUALNE). Wpis tej luki (zależność od D6-29) zapisuje orkiestrator, bo plik jest poza allowlistą tematu. Zasady webu się nie zmienia.
 2. Guard `ensure_no_siege_battle` zostaje jako udokumentowane ograniczenie portu (test odmowy).
 4. Ostrzeżenia i18n z pełnego ID tematu — przyjęte.
 5. `domain/mod.rs`, `tests/bridge_contract.rs` i guard+wywołanie w `playable.rs` — dopisane do allowlisty.

@@ -17,10 +17,10 @@
 //!   which is also the web result for a unit without a trace;
 //! - garrison sync (web `syncGarnizonForCity`): the port state has no garrison flag;
 //! - siege besieger fallback (web `siegeBesiegerByCity`): only `oblegajacyOwnerId` is read;
-//! - siege battle guard (NOT in web `disbandPlayerUnit`): `PlayableGame::disband_unit` refuses with
+//! - siege battle guard (NOT in web `disbandPlayerUnit`): [`refuse_during_siege_battle`] refuses with
 //!   `SiegeBattleInProgress` while a siege battle is active, because the port keeps the battle as its own
 //!   state (`ActiveSiegeBattle`: `anchor_unit_id`, attacker/defender rosters) that a removed unit would leave
-//!   dangling. This is a deliberate divergence, not a parity claim; the orchestrator may instead drop the guard.
+//!   dangling. This is a deliberate divergence, not a parity claim; the owner may instead drop the guard.
 //! - UI hints and the stack/army refresh of the web view (no UI in the engine).
 
 use crate::domain::ai_turn_core::owner_epoch;
@@ -31,6 +31,7 @@ use crate::domain::recruitment::manpower::{
     civ_manpower_max_mult, civ_manpower_mults, refund_manpower_to_empire,
     unit_manpower_cost_for_type, ManpowerCity,
 };
+use crate::domain::siege_battle_apply::ActiveSiegeBattle;
 use crate::domain::CityId;
 
 /// Web `disbandPlayerUnit(unitId)`: removes a human unit and returns its manpower to the empire pool.
@@ -68,6 +69,18 @@ pub fn disband_player_unit(state: &mut PlayableState, unit_id: u64) -> Result<()
         end_siege_if_unattended(state, city_id);
     }
     Ok(())
+}
+
+/// Guard of `PlayableGame::disband_unit`: while a siege battle is active the disband is refused with
+/// `SiegeBattleInProgress` (the same error as the other map commands gated by the siege battle).
+/// Deliberate divergence from web, see the module header (gaps).
+pub fn refuse_during_siege_battle(battle: Option<&ActiveSiegeBattle>) -> Result<(), PlayableError> {
+    match battle {
+        Some(battle) => Err(PlayableError::SiegeBattleInProgress {
+            city_id: battle.city_id,
+        }),
+        None => Ok(()),
+    }
 }
 
 /// Web `refundManpowerToEmpire(cities, 0, ep, mpRefund, maxMult)` with `mpRefund` taken from the unit type.
@@ -154,8 +167,12 @@ fn end_siege_if_unattended(state: &mut PlayableState, city_id: CityId) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
     use crate::domain::playable::{
         MovementPoints, PlayableGame, PlayableUnit, PlayableUnitKind, StartGameParams,
+    };
+    use crate::domain::playable::{
+        PlayableCity, PlayablePlayer, PlayableReplaceUnit, PlayableTerrain,
     };
     use crate::domain::recruitment::manpower::city_manpower_max;
     use crate::domain::siege_surrender::PlayableCitySiege;
@@ -164,6 +181,7 @@ mod tests {
 
     const DISBANDED: u64 = 5_001;
     const ENEMY: u64 = 9_002;
+    const CITY: u64 = 900;
 
     fn start_state() -> PlayableState {
         PlayableGame::new_with_founded_start_city(StartGameParams::default())
@@ -282,5 +300,84 @@ mod tests {
         disband_player_unit(&mut state, DISBANDED).expect("own unit disbands");
 
         assert!(state.oblegane.contains(&city));
+    }
+
+    fn add_unit(st: &mut PlayableState, id: u64, owner: u64, pos: (u16, u16)) {
+        st.units.push(PlayableUnit {
+            id: UnitId::new(id),
+            owner_id: PlayerId::new(owner),
+            kind: PlayableUnitKind::Warrior,
+            position: PositionDto::new(pos.0, pos.1),
+            movement: 1u8.into(),
+            movement_max: 1u8.into(),
+            selected: false,
+        });
+        st.economy.units.insert(
+            id,
+            PlayableReplaceUnit {
+                type_id: Some("Wojownik".to_owned()), // i18n-allow: fixture data from the game catalogue
+                ..PlayableReplaceUnit::default()
+            },
+        );
+    }
+
+    fn storm_game() -> PlayableGame {
+        let mut st = PlayableGame::new(StartGameParams {
+            seed: 11,
+            ..StartGameParams::default()
+        })
+        .expect("start")
+        .state()
+        .clone();
+        for t in &mut st.map.tiles {
+            t.terrain = PlayableTerrain::Plains;
+            t.passable = true;
+        }
+        st.units.clear();
+        st.economy.units.clear();
+        st.players.push(PlayablePlayer {
+            id: PlayerId::new(101),
+            name: "wrog".into(), // i18n-allow: fixture data from the game catalogue
+            civilization: "rzymianie".into(), // i18n-allow: fixture data from the game catalogue
+            is_human: false,
+        });
+        st.war.diplomacy.set_relation(
+            CivilizationPair::new(PlayerId::new(1), PlayerId::new(101)),
+            Relation::new(50.0, 50.0, RelationStatus::War),
+        );
+        st.cities.push(PlayableCity {
+            id: CityId::new(CITY),
+            owner_id: PlayerId::new(101),
+            name: "Twierdza".into(), // i18n-allow: fixture data from the game catalogue
+            position: PositionDto::new(4, 3),
+            is_capital: false,
+            population: 3,
+            culture: 0,
+        });
+        st.stores
+            .buildings_by_city
+            .insert(CITY, vec!["palisada".to_owned()]); // i18n-allow: fixture data from the game catalogue
+        st.oblegane.insert(CityId::new(CITY));
+        for i in 0..5 {
+            add_unit(&mut st, 7001 + i, 1, (5, 3));
+        }
+        add_unit(&mut st, 8001, 101, (4, 3));
+        PlayableGame::from_state(st)
+    }
+
+    #[test]
+    fn disband_refused_during_siege_battle_leaves_state_unchanged() {
+        let mut g = storm_game();
+        g.start_siege_storm(CITY, 7001).expect("start");
+        assert!(g.siege_battle().is_some(), "siege battle is active");
+        let before = g.state().clone();
+        let e = g
+            .disband_unit(7002)
+            .expect_err("disband is refused during a siege battle");
+        assert!(
+            matches!(e, PlayableError::SiegeBattleInProgress { city_id: CITY }),
+            "{e:?}"
+        );
+        assert_eq!(g.state(), &before, "state is unchanged");
     }
 }

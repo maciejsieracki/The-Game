@@ -182,6 +182,29 @@ fn bridge_adapters_share_the_disband_contract() {
 }
 
 #[test]
+fn bridge_adapters_refuse_a_foreign_unit_and_keep_the_state() {
+    let state = state_with_enemy();
+    let before = PlayableGame::from_state(state.clone()).state().clone();
+    let mut civ = CivEngineAdapter::from_game(PlayableGame::from_state(state.clone()));
+    let mut mock = MockEngineAdapter::from_game(PlayableGame::from_state(state));
+    let foreign = EngineCommand::DisbandUnit { unit_id: 9_001 };
+
+    let civ_err = civ
+        .execute(foreign.clone())
+        .expect_err("civ refuses a foreign unit");
+    let mock_err = mock
+        .execute(foreign)
+        .expect_err("mock refuses a foreign unit");
+    assert_eq!(civ_err, mock_err);
+    assert_eq!(
+        civ_err.message,
+        "unit 9001 is not owned by the human player"
+    );
+    assert_eq!(civ.state(), &before, "civ state is unchanged");
+    assert_eq!(mock.state(), &before, "mock state is unchanged");
+}
+
+#[test]
 fn disband_command_wire_shape_is_snake_case() {
     let command = EngineCommand::DisbandUnit { unit_id: 7 };
     let value = serde_json::to_value(&command).expect("command serializes");

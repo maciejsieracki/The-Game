@@ -2434,6 +2434,15 @@ impl Default for MockEngineAdapter {
 }
 
 impl MockEngineAdapter {
+    /// Mock whose session is the given game (the mock counterpart of [`CivEngineAdapter::from_game`]).
+    pub fn from_game(game: PlayableGame) -> Self {
+        Self {
+            state: game.state().clone(),
+            game: Some(game),
+            calls: Vec::new(),
+        }
+    }
+
     pub fn calls(&self) -> &[EngineCommand] {
         &self.calls
     }
