@@ -33,6 +33,8 @@ mod combat;
 mod combat_ai_multipliers;
 #[path = "../counter_multipliers.rs"]
 mod counter_multipliers;
+#[path = "../d5_sym100_tury.rs"]
+mod d5_sym100_tury;
 #[path = "../data_buildings_tech.rs"]
 mod data_buildings_tech;
 #[path = "../data_civilizations.rs"]
@@ -107,5 +109,3 @@ mod p4_1i2_frame_fire;
 mod p4_1i3_actions;
 #[path = "../p4_1i5a_move_shot.rs"]
 mod p4_1i5a_move_shot;
-#[path = "../p4_1i5b_siege_actions.rs"]
-mod p4_1i5b_siege_actions;
