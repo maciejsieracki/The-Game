@@ -105,7 +105,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 12. TOOLTIP-HEKSA-3D — [OPUS/low] podpowiedź heksa po najechaniu w oknie 3D (dane jak hexContextTooltip web). ▶ przejęte przez orkiestratora (R-CLAUDE-P4-TOOLTIP-HEKSA-3D), D2 nie zaczyna
 13. MENU-KONTEKSTOWE — [OPUS/low] prawy klik na heksie/jednostce jak web.
 14. MINIMAPA-KAMERA — [OPUS/low] minimapa ↔ kamera 3D (klik przesuwa kamerę, prostokąt widoku) jak web. ✅ -fc 6dda2dd29d
-15. FOCUS-UTRATA-OKNA — [OPUS/low] zachowanie pętli przy utracie fokusu/minimalizacji (pauza klatek jak web rAF). ▶ w toku
+15. FOCUS-UTRATA-OKNA — [OPUS/low] zachowanie pętli przy utracie fokusu/minimalizacji (pauza klatek jak web rAF). ✅ -fc de7eb60cde
 16. DOUBLE-CLICK-I-DRAG — [OPUS/low] przeciąganie mapy i dwuklik jak web (progi z weba). ✅ -fc 666943f7d3
 17. EKRAN-LADOWANIA-3D — [OPUS/low] stan ładowania okna 3D (pierwsza klatka) jak web loading. ▶ w toku
 18. BLEDY-GPU — [OPUS/low] obsługa utraty urządzenia GPU (device lost) i fallback do 2D jak web context lost. — ✅ -fc
