@@ -40,7 +40,7 @@ COMMIT KODU: 888c0432f959d396c6f44e0f9e34be36a4c5f393 (claude-wip/d5-wioski; baz
    - `rustfmt +1.100.1` (rustup run) → to samo `1.11.0-stable`.
    Wniosek: formatter dostarczany z toolchainu 1.100.1 w tej maszynie sam zgłasza 1.11.0. Nie jest to shim. Etykieta „fmt 1.100.1” nie jest więc potwierdzona przez wersję formatera; zapisane w `10-operator-r1.md` i `14-operator-r2.md`. Wynik `rustfmt --edition 2021 --check` na pliku testu: EXIT 0 (po ręcznym zawinięciu jednej asercji w `web_branch_anchors_cover_every_gap_path`, rustfmt zgłosił dokładnie tę różnicę; po poprawce 0 różnic).
 
-4. PRZYJMUJĘ. Jedna aktualna liczba: `node tools/i18n/check-new-code-en.mjs --mode error --base 8a8d6d0ba0 --fallback-base origin/main --own-branch claude-wip/d5-wioski` → `new-code-en: 0 hit(s); 4 warning(s)`, EXIT 0. Ostrzeżenia (wszystkie nieblokujące): `village_rewards_web_vectors.rs:69` (komentarz `jednostka`), `:84` (literał `"jednostka"`), `:154` (literał `"jednostka"` w tabeli), `:209` (`u.jednostka`). W `10-operator-r1.md` i `14-operator-r2.md` wpisana liczba 4. Liczba 3 z rundy 1 dotyczyła wcześniejszego stanu kodu.
+4. PRZYJMUJĘ. Jedna aktualna liczba: `node tools/i18n/check-new-code-en.mjs --mode error --base 8a8d6d0ba0 --fallback-base origin/main --own-branch claude-wip/d5-wioski` → `new-code-en: 0 hit(s); 4 warning(s)`, EXIT 0. Ostrzeżenia (wszystkie nieblokujące): `village_rewards_web_vectors.rs:77` (komentarz `jednostka`), `:92` (literał `"jednostka"`), `:162` (literał `"jednostka"` w tabeli), `:217` (`u.jednostka`). W `10-operator-r1.md` i `14-operator-r2.md` wpisana liczba 4. Liczba 3 z rundy 1 dotyczyła wcześniejszego stanu kodu.
 
 ## Zmiany w tej rundzie (allowlista: rust-port/engine/tests/**, katalog runu)
 

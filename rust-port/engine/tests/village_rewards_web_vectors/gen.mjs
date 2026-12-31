@@ -218,7 +218,7 @@ try {
       villageRewards: 'gra/src/game/villageRewards.ts',
       isVillageRewardUnitMilitary: 'gra/src/main.ts:31764-31770',
       lookupUnitDef: 'gra/src/main.ts:33003',
-      checkVillageRewardAt: 'gra/src/main.ts:31794-31993',
+      checkVillageRewardAt: 'gra/src/main.ts:31794-31972',
     },
     constants: {
       weightGold: web.VILLAGE_REWARD_WEIGHT_GOLD,
