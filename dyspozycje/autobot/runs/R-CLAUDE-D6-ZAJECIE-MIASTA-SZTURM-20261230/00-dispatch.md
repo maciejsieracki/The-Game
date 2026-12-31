@@ -50,3 +50,9 @@ R-PROC-AUTOBOT §9; bez zmian gra/, bez merge do wip, PR, parity-v2, deployu, pu
 
 ## DOPISEK, RUNDA 2 (rozstrzygnięcie działu D6, to samo ID)
 Zarzut 2 nie wymaga decyzji właściciela: web po zdobyciu bez bitwy pokazuje komunikat (gra/src/main.ts przy captureCityWithoutBattle, pin 07d2fbd72), więc port robi to samo. Allowlista rozszerzona o src-tauri/frontend-v2/src/controller/cityAttack.ts (i jego test/harness), src-tauri/frontend-v2/locales lub src/i18n z plikami city-attack.ftl (pl i en). Teksty jak w webie, z linią pinu w raporcie; nieprawdziwy tekst ftl usuń lub popraw. Bez zmian DTO klatki i renderera. Po zmianie: typecheck i szybkie bramki frontu (npm ci w src-tauri/frontend-v2 tego worktree).
+
+## DOPISEK, RUNDA 3 (to samo ID; decyzje działu D6 i orkiestratora)
+1. Zgoda orkiestratora (2026-12-31): zmień src-tauri/src/gpu3d/siege_tests.rs i src-tauri/src/gpu3d/testdata/city-attack.json, TYLKO dwa przypadki: "no defenders, a catapult" przenieś z odmów do zdobyć (nowy właściciel, zużycie machin), "the wall is gone" na kod city_without_wall. Nie osłabiaj asercji; w raporcie linia weba. Reszta gpu3d nadal zakazana. Uruchom ten test.
+2. Allowlista locales: pliki locales/{pl,en}/city-attack.ftl w korzeniu repo są potwierdzone.
+3. Luki UI (przycisk "Wejdź do miasta", bilans, "ELIMINACJA!", odświeżenie mapy) są przyjęte jako jawne luki D2-53; nie implementuj ich.
+4. Luka K1 inGarnizon: web kasuje inGarnizon jednostkom zdobywcy (gra/src/game/post-battle-map.ts:535 @07d2fbd72). Sprawdź w webie i odwzoruj w city_capture_apply.rs z testem, jeśli port ma to pole; jeśli nie ma, zapisz lukę.
