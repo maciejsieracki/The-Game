@@ -341,6 +341,14 @@ export async function resolvePin(name, repoRoot = REPO_ROOT) {
 // fetch runs anonymously, which works only while the repository is public.
 export const PIN_TOKEN_ENV = 'FIXTURES_PIN_TOKEN';
 
+// Copy of an environment without the pin token. Used for every child process except the pin fetch
+// (generators, npm, tar, git archive), so none of them inherits the token from process.env.
+export function withoutPinToken(base = process.env) {
+  const env = { ...base };
+  delete env[PIN_TOKEN_ENV];
+  return env;
+}
+
 // Environment for the git commands that fetch a pin. The token travels only in the environment of the
 // git process (GIT_CONFIG_* sets http.extraheader): it is not in argv, not in the URL and not written to
 // any git config file. GIT_TERMINAL_PROMPT=0 makes git fail at once instead of waiting for a username.
@@ -386,7 +394,7 @@ export async function fetchPins(shas, work, repoRoot = REPO_ROOT) {
     }
     await git(['-C', pinRepo, 'cat-file', '-e', `${sha}^{commit}`]);
     const tar = join(work, `pin-${sha}.tar`);
-    await execFileP('bash', ['-c', `git -C "$1" archive --format=tar "$2" gra/src gra/data > "$3"`, 'bash', pinRepo, sha, tar], { timeout: 600000 });
+    await execFileP('bash', ['-c', `git -C "$1" archive --format=tar "$2" gra/src gra/data > "$3"`, 'bash', pinRepo, sha, tar], { timeout: 600000, env: withoutPinToken(process.env) });
     tars.set(sha, tar);
   }
   return tars;
@@ -410,7 +418,7 @@ export async function prepareRef(cacheDir) {
   if (!(await ok())) {
     await mkdir(cacheDir, { recursive: true });
     await writeFile(join(cacheDir, 'package.json'), JSON.stringify({ name: 'ref', private: true }));
-    await execFileP('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', `three@${THREE_VERSION}`, `esbuild@${ESBUILD_VERSION}`], { cwd: cacheDir, timeout: 300000 });
+    await execFileP('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', `three@${THREE_VERSION}`, `esbuild@${ESBUILD_VERSION}`], { cwd: cacheDir, timeout: 300000, env: withoutPinToken(process.env) });
   }
   if (!(await ok())) throw new Error(`ref: three@${THREE_VERSION} / esbuild@${ESBUILD_VERSION} do not match the pinned integrity`);
 }
@@ -428,9 +436,7 @@ function expand(s, ctx) {
 // Environment for the generator child processes (recipe steps, including the browser ones). The pin token
 // is removed: it is needed only by the git fetch of the pins (pinFetchEnv), never by a generator.
 export function generatorEnv(base, nodePath, extraEnv = {}) {
-  const env = { ...base, NODE_PATH: nodePath, ...extraEnv };
-  delete env[PIN_TOKEN_ENV];
-  return env;
+  return { ...withoutPinToken(base), NODE_PATH: nodePath, ...extraEnv };
 }
 
 async function runStep(argv, cwd, ctx, stdoutTo, extraEnv = {}) {

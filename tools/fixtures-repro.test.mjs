@@ -20,6 +20,7 @@ import {
   exclusionProblems,
   fetchPins,
   generatorEnv,
+  withoutPinToken,
   pinFetchEnv,
   pinFetchError,
   runRecipe,
@@ -353,6 +354,15 @@ test('pin fetch env: with a token the header is appended as basic auth, after en
   const fresh = pinFetchEnv('tok-test-123', {});
   assert.equal(fresh.GIT_CONFIG_COUNT, '1');
   assert.equal(fresh.GIT_CONFIG_KEY_0, 'http.extraheader');
+});
+
+test('without pin token: the copy has no token and the parent environment is not changed', () => {
+  const base = { PATH: process.env.PATH, FIXTURES_PIN_TOKEN: 'tok-wpt-3d8' };
+  const env = withoutPinToken(base);
+  assert.equal(env.FIXTURES_PIN_TOKEN, undefined);
+  assert.equal(env.PATH, process.env.PATH);
+  assert.equal(base.FIXTURES_PIN_TOKEN, 'tok-wpt-3d8');
+  assert.ok(!('FIXTURES_PIN_TOKEN' in env));
 });
 
 test('generator env: the pin token is not passed to a generator child process; other variables are', () => {
