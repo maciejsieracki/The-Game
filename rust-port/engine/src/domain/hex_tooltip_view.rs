@@ -93,10 +93,11 @@ pub struct HexTooltipDto {
     /// Lines of the web tooltip the engine cannot answer yet, by name. They are omitted, not zeroed, and each is
     /// reported in the round report. Names: `improvementUnlocks` (web `labelsForImprovementUnlock` gives display text
     /// only), `possibleImprovements` (web `listTerrainPossibleImprovements`, no single engine function),
-    /// `workedMagazyn` (web `hexWorkedForMagazyn`, the "przy 👤" rows), `lamaDeposit` (web `isLamaDepositVisibleForCiv`,
-    /// no engine counterpart), `irrigation` (web `hexHasRiverAccess`, the engine helper is private),
-    /// `cityOwnerLabel` (web `ownerDiploLabel`, a diplomacy text), `cityStateFlag` (web `startCityState`),
-    /// `hiddenDepositEra` (the era name of a hidden deposit is only in the Polish hint text).
+    /// `workedMagazyn` (web `hexWorkedForMagazyn`, the "przy 👤" rows), `lamaDeposit` (web `isLamaDepositVisibleForCiv`
+    /// delegates to `isIncaCiv`; `is_inca_civ` exists, but `deposit_of` does not call it and makes no Inca lama row),
+    /// `irrigation` (web `hexHasRiverAccess`, the engine helper is private), `cityOwnerLabel` (web `ownerDiploLabel`,
+    /// a diplomacy text), `cityStateFlag` (web `startCityState`), `hiddenDepositEra` (the era name of a hidden
+    /// deposit is only in the Polish hint text).
     pub gaps: Vec<String>,
 }
 
