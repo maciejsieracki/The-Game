@@ -65,3 +65,5 @@ Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/
 
 ## DOPISEK, RUNDA 2/10
 Integracja: scal aktualny wip przez `git merge --no-ff 1a0a5c76d233de68aff8369cabe970c025715718` (bez rebase). Konflikty: locales/pl/common.ftl, locales/en/common.ftl, src-tauri/src/gpu3d/mod.rs: zachowaj OBIE strony. Po scaleniu uruchom pełne bramki (testy gpu3d, w tym strażnik test_gpu jeśli jest w wip: nowe pomijanie bez adaptera przez test_gpu::no_adapter). Zmian poza rozwiązaniem konfliktów i koniecznym dopasowaniem nie rób. Baza zakresu dla KOD-EN i przeglądu: 1a0a5c76d233de68aff8369cabe970c025715718. Znana czerwień bazy rust-testy-po-lint (naprawia D5), jeśli występuje, nie blokuje.
+
+Aktualizacja (partia 3 na wip): zamiast SHA podanego wyżej scalaj i licz zakres od e42bc9cf781b87836a7b83613d75d25bf7d20cee. Po tym scaleniu konflikty mogą być inne niż wymienione: rozwiąż wszystkie, zachowując obie strony.
