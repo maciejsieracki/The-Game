@@ -455,9 +455,11 @@ impl PlayableGame {
         let pools = session_city_name_pools();
         let credibility = starting_credibility(ctx.difficulty);
         let mut bonus_granted: HashSet<PlayerId> = HashSet::new();
-        // R-CLAUDE-D4-STOLICA-PIERWSZA-20261231: typy, ktorych stolica stoi na mapie. Spawn list ma stolice
-        // przed miastami-panstwami swojego typu (`cluster_compute.rs` `cities_with_state`), wiec miasto-panstwo
-        // typu bez stojacej stolicy tego typu nie powstaje (web `cluster-spawn.ts:335-402` usuwa caly typ).
+        // R-CLAUDE-D4-STOLICA-PIERWSZA-20261231: civilisation types whose capital stands on the map. The spawn
+        // list puts the capital of a type before its city states (`cluster_compute.rs` `cities_with_state`, and
+        // the substitute capital of the promotion in `start_position.rs`), so a city state of a type without a
+        // standing capital is skipped (web `cluster-spawn.ts:335-402` removes the whole type). Asserted by the
+        // spawn-order test in `tests/p6_d4_capital_first.rs`.
         let mut standing_capital_types: HashSet<String> = HashSet::new();
         for spawn in to_spawn {
             let is_city_state = plan.simplified_diplomacy_owners.contains(&spawn.owner_id)

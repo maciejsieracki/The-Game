@@ -42,8 +42,10 @@ fn civ_of(game: &PlayableGame, owner: PlayerId) -> String {
         .expect("every AI owner has a civilisation")
 }
 
-/// Every city that is not a capital belongs to a civilisation whose capital stands on the map.
+/// Every city state (a city that is not a capital, of a city-state owner) belongs to a civilisation whose
+/// capital stands on the map.
 fn assert_no_city_without_its_capital(game: &PlayableGame) {
+    let plan = start_plan(game);
     let standing: HashSet<String> = game
         .state()
         .cities
@@ -51,7 +53,11 @@ fn assert_no_city_without_its_capital(game: &PlayableGame) {
         .filter(|city| city.is_capital)
         .map(|city| civ_of(game, city.owner_id))
         .collect();
-    for city in game.state().cities.iter().filter(|city| !city.is_capital) {
+    for city in game.state().cities.iter().filter(|city| {
+        !city.is_capital
+            && (plan.simplified_diplomacy_owners.contains(&city.owner_id)
+                || plan.typ_city_copy_owners.contains(&city.owner_id))
+    }) {
         let civ = civ_of(game, city.owner_id);
         assert!(
             standing.contains(&civ),
@@ -76,6 +82,7 @@ fn city_states_of_a_civilisation_are_not_founded_without_its_capital() {
     let mut refused_capitals = 0;
     for seed in 1..=12 {
         let mut game = PlayableGame::new(island_params("Malenki", seed, 8, 4)).expect("new game"); // i18n-allow: map size label of the wizard
+        assert_capital_precedes_its_city_states(&game);
         game.found_first_city(None)
             .expect("first city on the start");
         assert_no_city_without_its_capital(&game);
@@ -100,4 +107,104 @@ fn seed_three_keeps_the_unplaced_count_with_the_city_states_of_the_refused_type_
         1,
         "one capital is refused on seed 3"
     );
+}
+
+/// Parameters of the matrix: map size, world type, land share (`None` = the default share), seed.
+fn matrix_params(
+    map_size: &str,
+    world: &str,
+    land: Option<u8>,
+    seed: u32,
+    civ_types: u16,
+    city_states: u16,
+) -> StartGameParams {
+    let mut params = StartGameParams {
+        map_size: map_size.to_owned(),
+        world_type_id: world.to_owned(),
+        seed,
+        civ_types_count: civ_types,
+        city_states_count: city_states,
+        ..StartGameParams::default()
+    };
+    if let Some(percent) = land {
+        params.land_fraction_percent = percent;
+        params.advanced.land_fraction_custom = true;
+    }
+    params
+}
+
+/// Each city state of a civilisation comes after the capital of that civilisation in the spawn list, so the
+/// capital's founding decides whether its city states are founded (the promotion of a substitute capital too).
+fn assert_capital_precedes_its_city_states(game: &PlayableGame) {
+    let plan = start_plan(game);
+    let is_city_state = |owner: PlayerId| {
+        plan.simplified_diplomacy_owners.contains(&owner)
+            || plan.typ_city_copy_owners.contains(&owner)
+    };
+    for (index, city) in plan.spawn_cities.iter().enumerate() {
+        if !is_city_state(city.owner_id) {
+            continue;
+        }
+        let civ = civ_of(game, city.owner_id);
+        let capital_before = plan.spawn_cities[..index].iter().any(|earlier| {
+            plan.cluster_capital_owner_ids.contains(&earlier.owner_id)
+                && civ_of(game, earlier.owner_id) == civ
+        });
+        assert!(
+            capital_before,
+            "city state {} of civilisation {civ} is listed before its capital",
+            city.name
+        );
+    }
+}
+
+/// City states of the spawn list whose civilisation has no standing capital (the approved deviation).
+/// `plan` is the start plan taken before the first city: `found_first_city` empties `spawn_cities`.
+fn dropped_city_states(game: &PlayableGame, plan: &PlayableStartPlan) -> usize {
+    let standing: HashSet<String> = game
+        .state()
+        .cities
+        .iter()
+        .filter(|city| city.is_capital)
+        .map(|city| civ_of(game, city.owner_id))
+        .collect();
+    plan.spawn_cities
+        .iter()
+        .filter(|city| {
+            (plan.simplified_diplomacy_owners.contains(&city.owner_id)
+                || plan.typ_city_copy_owners.contains(&city.owner_id))
+                && !standing.contains(&civ_of(game, city.owner_id))
+        })
+        .count()
+}
+
+#[test]
+fn no_city_state_without_its_capital_on_the_matrix() {
+    let worlds: [(&str, Option<u8>); 4] = [
+        ("wyspy", Some(20)),
+        ("wyspy", None),
+        ("kontynenty", None),
+        ("pangea", None),
+    ];
+    let (mut games, mut refused, mut dropped) = (0_usize, 0_usize, 0_usize);
+    let map_sizes = ["Malenki", "Mały"]; // i18n-allow: map size labels of the wizard
+    for map_size in map_sizes {
+        for (world, land) in worlds {
+            for seed in 1..=6 {
+                let mut game = PlayableGame::new(matrix_params(map_size, world, land, seed, 8, 4))
+                    .expect("new game");
+                assert_capital_precedes_its_city_states(&game);
+                let plan = start_plan(&game).clone();
+                game.found_first_city(None)
+                    .expect("first city on the start");
+                assert_no_city_without_its_capital(&game);
+                let requested = usize::from(game.state().params.civ_types_count) - 1;
+                refused += requested.saturating_sub(founded_foreign_capitals(&game));
+                dropped += dropped_city_states(&game, &plan);
+                games += 1;
+            }
+        }
+    }
+    println!("matrix: {games} games, {refused} refused capitals, {dropped} dropped city states in the plan");
+    assert!(refused > 0, "the matrix must include a refused capital");
 }

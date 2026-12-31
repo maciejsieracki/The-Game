@@ -162,8 +162,6 @@ fn plan_json(plan: &PlayableStartPlan) -> Value {
     })
 }
 
-/// Positions the session refused, in the order of the web calls: same-type candidates, then the planned
-/// foreign cities.
 /// Owner of the human seat (the player's capital is founded first, `found_first_city`).
 const HUMAN_OWNER: PlayerId = PlayerId::new(1);
 
@@ -201,6 +199,8 @@ fn is_dropped_city_state(
         && civ_of(game, plan, owner).is_some_and(|civ| !standing.contains(&civ))
 }
 
+/// Positions the session refused, in the order of the web calls: same-type candidates, then the planned
+/// foreign cities.
 fn port_rejected(
     map: &GeneratedMap,
     plan: &PlayableStartPlan,
@@ -279,21 +279,34 @@ fn check_case(case: &Value) -> Vec<String> {
             .collect();
         let web = list(founding, "cities");
         let standing = standing_capital_civs(&game, &plan);
-        if &cities != web {
-            let missing: Vec<&Value> = web
-                .iter()
-                .filter(|c| !cities.contains(c))
-                .filter(|c| {
-                    let owner = PlayerId::new(c[0].as_u64().expect("owner") + OWNER_ID_SHIFT);
-                    !is_dropped_city_state(&game, &plan, &standing, owner)
-                })
-                .collect();
-            let extra: Vec<&Value> = cities.iter().filter(|c| !web.contains(c)).collect();
-            if !missing.is_empty() || !extra.is_empty() {
+        // Exact comparison, order and multiplicity included, with the web list minus the approved deviation.
+        let expected: Vec<Value> = web
+            .iter()
+            .filter(|c| {
+                let owner = PlayerId::new(c[0].as_u64().expect("owner") + OWNER_ID_SHIFT);
+                !is_dropped_city_state(&game, &plan, &standing, owner)
+            })
+            .cloned()
+            .collect();
+        if cities != expected {
+            errors.push(format!(
+                "{tag}: {kind}: cities: port {cities:?} != web without dropped city states {expected:?}"
+            ));
+        }
+        // Invariant of R-CLAUDE-D4-STOLICA-PIERWSZA-20261231: every city state (not a capital) belongs to a
+        // civilisation whose capital stands on the map. Same-type rival cities are not city states.
+        for city in game.state().cities.iter().filter(|c| {
+            !c.is_capital
+                && (plan.simplified_diplomacy_owners.contains(&c.owner_id)
+                    || plan.typ_city_copy_owners.contains(&c.owner_id))
+        }) {
+            let guarded =
+                civ_of(&game, &plan, city.owner_id).is_some_and(|c| standing.contains(&c));
+            if !guarded {
                 errors.push(format!(
-                    "{tag}: {kind}: cities: port {} web {}; missing {missing:?}; extra {extra:?}",
-                    cities.len(),
-                    web.len()
+                    "{tag}: {kind}: city state {} of owner {} stands without the capital of its type",
+                    city.name,
+                    web_owner(city.owner_id)
                 ));
             }
         }
