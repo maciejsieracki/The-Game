@@ -106,7 +106,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 13. MENU-KONTEKSTOWE — [OPUS/low] prawy klik na heksie/jednostce jak web.
 14. MINIMAPA-KAMERA — [OPUS/low] minimapa ↔ kamera 3D (klik przesuwa kamerę, prostokąt widoku) jak web. ✅ -fc 6dda2dd29d
 15. FOCUS-UTRATA-OKNA — [OPUS/low] zachowanie pętli przy utracie fokusu/minimalizacji (pauza klatek jak web rAF). ▶ w toku
-16. DOUBLE-CLICK-I-DRAG — [OPUS/low] przeciąganie mapy i dwuklik jak web (progi z weba). ▶ w toku
+16. DOUBLE-CLICK-I-DRAG — [OPUS/low] przeciąganie mapy i dwuklik jak web (progi z weba). ✅ -fc 666943f7d3
 17. EKRAN-LADOWANIA-3D — [OPUS/low] stan ładowania okna 3D (pierwsza klatka) jak web loading. ▶ w toku
 18. BLEDY-GPU — [OPUS/low] obsługa utraty urządzenia GPU (device lost) i fallback do 2D jak web context lost. — ✅ -fc
 19. ZRZUT-EKRANU — [OPUS/low] zrzut okna 3D (jeśli web ma screenshot) lub nie dotyczy. ✅ ZROBIONE 2026-12-23 FC PASS (nie dotyczy, bez kodu) -fc rust-port-wip/claude-d2-zrzut-ekranu-fc@749cef05d, scalone na wip
