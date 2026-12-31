@@ -60,3 +60,8 @@ esbuild dla generatora: /tmp/claude-0/s/681008379446/scratchpad/esb/node_modules
 - 9 czerwonych testów (K5): każdy napraw — albo błąd w porcie, albo oczekiwanie przypinające starą lukę (brak ekonomii w turze). Zmiana oczekiwania tylko z wyrocznią z pinu (generator, nie ręcznie) albo linią webu w komentarzu; żadnych #[ignore] i osłabiania asercji. Zmiany w tych plikach testów są w allowliście.
 - Kolejność: B2 i C w fazie Economy → K2 generator i wektory → K3 test N tur → naprawa testów → pełne bramki. Commit po każdym kroku; co niezrobione, wypisz do następnej rundy.
 - Trailer commita: Co-Authored-By zgodnie ze zleceniem etapu.
+
+## Dopisek D6 po rundzie 6 (decyzja działu)
+Allowlista rozszerzona o jeden wiersz zależności `serde_json` w `rust-port/engine/Cargo.toml` (`features = ["float_roundtrip"]`).
+Powód: web (JSON.parse) odtwarza liczby dokładnie, więc zapis/wczytanie musi być bajt w bajt. To część zakresu D6-44 wykonana tutaj.
+Tolerancję 1e-9 w teście K4 można zastąpić porównaniem dokładnym.
