@@ -22,10 +22,12 @@ Brak zmian w `rust-port/engine/**` i w `src-tauri/frontend-v2/**`, więc bramki 
 
 Wszystkie liczby: `rg` po `rust-port/engine/src` z pominięciem linii testowych; numery linii z tego samego stanu bazy `e8a3b6a290`.
 
-Kanał 1 — linia statusu gry (`state.status`, `PlayableState.status`, `playable.rs:1149`): 11 przypisań z polskim tekstem:
-- `domain/playable/first_city.rs:149` (`Miasto {city_name} założone!`); stałe `REASON_SEA` / `REASON_MOUNTAINS` (`first_city.rs:48-49`)
-- `domain/playable.rs:2184, 2438, 3049, 3243` (np. `Wybrano jednostkę {}. Kliknij sąsiedni heks.`, `Tura {} rozpoczęta.`)
-- `domain/playable_movement.rs:516, 689, 711, 749, 753, 893` (ruch, marsz, cel ataku)
+Kanał 1 — linia statusu gry (`state.status`, `PlayableState.status`, `playable.rs:1149`): **13 przypisań** `state.status =` z polskim tekstem (korekta r2: było „11"; lista plik:linia):
+- `domain/playable_movement.rs:516, 656, 689, 711, 749, 753, 893` (ruch, marsz, cel ataku; `:656` to stała `MARCH_NO_MOVEMENT_HINT`)
+- `domain/playable.rs:2184, 2418, 2438, 3049, 3243` (np. `Wybrano jednostkę {}. Kliknij sąsiedni heks.`, `Tura {} rozpoczęta.`, `Dodano gracza testowego.`)
+- `domain/playable/first_city.rs:149` (`Miasto {city_name} założone!`); stałe `REASON_SEA` / `REASON_MOUNTAINS` (`first_city.rs:48-49`) są zwracane jako błąd, nie jako `state.status`
+- plus literał pola `playable.rs:1781` (`status: "Brak aktywnej sesji."`)
+- Widoczność (r2): `PlayableState` ma `#[serde(rename_all = "camelCase")]` bez `skip` na `status` (`playable.rs:1131-1149`), więc pole jest serializowane do DTO; frontend-v2 nie czyta `state.status` jako tekstu; jedyny odczyt w Rust to `gpu3d/map_click.rs:290` → `Hint::of_march_stop` (dopasowanie prefiksu, zwraca klucz `mh-march-*`). Szczegóły w `12-obrona-r1.md`, zarzut 2.
 - Nie zweryfikowano w tej rundzie, czy pole `status` trafia do frontu w ramce renderu; stąd status „do potwierdzenia” w pozycji 1 kolejki.
 
 Kanał 2 — powiadomienia (`effects.notify`): 3 wywołania w `domain/general_quick_follow.rs:137, 146, 150` (`Brak dostępnego {genitive} do dołączenia.`, `Nie można wyznaczyć trasy do {genitive}.`).
@@ -38,7 +40,7 @@ Kanał 5 — stałe i opisy błędów z polskim tekstem: `turn_economy.rs:1822` 
 
 Kanał 6 — pola DTO z sufiksem `_pl` (tekst do wyświetlenia): `domain/civ_matrix.rs:922-925` (`status_label_pl`, `status_reason_pl`, `explanation_pl`, `difficulty_behavior_pl`) i `:955` (`blocked_reason_pl`). Te pola są już obsługiwane po stronie UI przez `engineTextKeys.ts` (klucz z PL) i z tego względu są poza „nowym” zakresem; `data/civilizations.rs:1340` (`nazwa_pl`) to dane, nie tekst pokazywany wprost.
 
-Razem (kanały 1–5, bez kanału 6): około 130 miejsc z polskim tekstem w logice silnika, plus stałe i formaty w ~186 plikach `.rs` zawierających polskie znaki (z tego większość to klucze serde i nazwy danych, nie komunikaty).
+Razem (kanały 1–5, bez kanału 6): około 130 miejsc z polskim tekstem w logice silnika, plus stałe i formaty w 183 plikach `.rs` zawierających polskie znaki (korekta r2: zmierzone `rg -l` po `rust-port/engine/src`, wcześniej „~186") (z tego większość to klucze serde i nazwy danych, nie komunikaty).
 
 ## POMIAR PO
 

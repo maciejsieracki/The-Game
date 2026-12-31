@@ -11,24 +11,24 @@ BAZA: 1b2bf03006a8aa28d5bc4f6d3a30fbbd724786aa (HEAD gałęzi claude-wip/d5-teks
 
 1. PRZYJMUJĘ — K1 uzupełnione. Kompletne listy plik:linia po kanałach są w sekcji „LISTY PLIK:LINIA" poniżej (generowane `rg` z podanymi komendami, nie z pamięci). Stan po uzupełnieniu:
    - Kanał 1 (linia statusu, `PlayableState.status`): 13 przypisań `state.status =` (poprawka do „11", zob. zarzut 3) + 1 inicjalizacja pola w literale `playable.rs:1781`. Wszystkie 13 przypisań niesie polski tekst (literał, `format!` lub stała). Widoczność: patrz zarzut 2.
-   - Kanał 2 (powiadomienia `effects.notify`): 3 wywołania w `domain/general_quick_follow.rs:137, 146, 150`. Linia 108 to deklaracja traitu, nie tekst. Widoczność: tekst idzie przez trait `effects` (implementacja poza tym zakresem; nie ustalono konsumenta w tej rundzie).
+   - Kanał 2 (powiadomienia `effects.notify`): 3 wywołania w `domain/general_quick_follow.rs:137, 146, 150`. Linia 108 to deklaracja traitu, nie tekst. Widoczność (korekta r2, ustalona): konsument ustalony — w całym repo nie ma produkcyjnej implementacji traitu `GeneralQuickFollowEffects` ani produkcyjnego wywołania `issue_general_quick_follow`; jedyna implementacja to `MockEffects` w `rust-port/engine/tests/p6_repin_wojna_2_generals.rs:372` (wywołanie testowe `:409`). Wniosek: 3 `notify` NIE docierają do gracza w obecnym buildzie (martwy kod produkcyjny).
    - Kanał 3 (uzasadnienia dyplomacji, `ProposalEvaluation::reject/accept`): 66 wywołań w `domain/diplomacy.rs` (lista poniżej). Uwaga: przy wywołaniach wieloliniowych (np. `diplomacy.rs:3327, 3473, 3502, 3567, 3718, 3796, 3812, 3846, 3941, 3963`) literał jest w następnych liniach; lista podaje linię otwarcia wywołania. Widoczność: zarzut 2.
    - Kanał 4 (`reason: Some(...)`): 39 miejsc. Korekta do operatora: tylko 9 z nich niesie polski tekst (`diplomacy.rs:2354, 2370, 2383, 2409, 2446, 2454, 2468`; `diplomacy_war_peace_profile.rs:643, 661`). `state.rs:428, 457, 515, 527` to szablony `fill(texts.*)` z danych (PL w danych, nie w Rust). `okolica/manual.rs` (12 linii) to identyfikatory snake_case (`"juz_obsadzone"` itd.), nie tekst. `diplomacy.rs` 2596–4198 (7 linii), `recruitment.rs` (4) i `pathfinding.rs` (3) to enumy/zmienne, nie tekst. Stąd operatorowe „diplomacy.rs 14" = 7 PL + 7 enumów.
-   - Kanał 5 (stałe i błędy): wszystkie 11 stałych z polskim literałem w `rust-port/engine/src` podane poniżej (pełne). Literały w wywołaniach błędów (`format!`/`to_owned` w `Err`, `hint`, `message`) NIE są wyliczone w pełni w tej rundzie: wymagają klasyfikacji ręcznej per pod-temat (zob. propozycja podziału, zarzut 5). Ten punkt przyjmuję jako niedomknięty, nie jako kompletny.
+   - Kanał 5 (stałe i błędy): lista stałych podana poniżej; korekta r2: z 11 pozycji 2 to klucze, nie tekst (`KEY_PROG_WZROSTU`, `ZDROWIE_AI_PARAM_KEY`), a `FIRST_CITY_START_REVEAL_DENIED` występuje dwa razy (duplikat). Stałych tekstowych jest 8 unikalnych (+1 duplikat). Pełna lista kandydatów na literały błędów/hintów/message: sekcja „KANAŁ 5b" na końcu. Literały w wywołaniach błędów (`format!`/`to_owned` w `Err`, `hint`, `message`) NIE są wyliczone w pełni w tej rundzie: wymagają klasyfikacji ręcznej per pod-temat (zob. propozycja podziału, zarzut 5). Ten punkt przyjmuję jako niedomknięty, nie jako kompletny.
    - Poz. 43 → poz. 141: w r1 przeniesiono 0 tekstów (brak zmian kodu), więc lista przeniesień jest pusta.
 
 2. PRZYJMUJĘ — ścieżki dowodowe bridge → viewmodel → UI, ustalone w drzewie `claude-wip/d5-teksty` (HEAD 1b2bf03006):
    - Kanał 1, `state.status` (playable.rs:1149):
      - frontend-v2/src: brak odczytu pola `status` ze stanu rozgrywki (`rg '\bstatus\b' src-tauri/frontend-v2/src --glob '*.ts'` daje tylko statusy UI: `statusLabel`, `statusNote`, `status: 'idle'/'loading'`, `tileYield.status`, `fieldPower.status`, `responder`/`statusNote` itd.). Wniosek: TS nie wyświetla `state.status` jako tekstu.
      - src-tauri/src (Rust, kod nie-testowy): jedyne odczyty `state().status` to `src-tauri/src/gpu3d/map_click.rs:290` → `Hint::of_march_stop` (`src-tauri/src/gpu3d/hint.rs:107-125`). Ta funkcja NIE pokazuje tekstu: dopasowuje prefiks `STOPPED_PREFIX` (`hint.rs:26`, „Marsz przerwany: ") i porównuje resztę z tekstami danych (`ruch_jednostek_params().marsz.teksty`), po czym zwraca klucz Fluent `mh-march-*`. Czyli polski tekst jest tu tokenem protokołu, nie komunikatem.
-     - Pełny stan JSON (`get_state`, `gpu3d/state_event.rs:167`) zawiera pole, ale nie znalazłem jego odczytu w TS.
+     - Serializacja (korekta r2): `gpu3d/state_event.rs:167` jest linią w `#[cfg(test)] mod tests` (moduł od `state_event.rs:~125`), więc NIE jest dowodem produkcyjnym. Dowód produkcyjny: `PlayableState` ma `#[derive(Serialize)]` + `#[serde(rename_all = "camelCase")]` i komentarz „state DTO sent to the Tauri frontend after every command" (`rust-port/engine/src/domain/playable.rs:1131-1132`), a pole `pub status: String` (`playable.rs:1149`) nie ma atrybutu `skip`. Odczyt `get_state` idzie przez `bridge.rs:2084`. Wniosek: pole trafia do JSON; brak odczytu w TS (poniżej).
      - Wniosek: DO FRONTU TEKST `state.status` NIE DOCHODZI jako tekst; widoczny dla gracza jest tylko klucz `mh-march-*` z `hint.rs`. Zmiana tekstów kanału 1 wymaga równoległej zmiany dopasowań w `hint.rs` (poza allowlistą, zob. propozycja).
    - Kanał 3, `ProposalEvaluation.reason` (diplomacy.rs:3032):
      - Producenci: `evaluate_proposal`/`evaluate_proposal_with_params` (diplomacy.rs:3260, 3273) wołane tylko z `diplomacy_truce_flow.rs:167` (`propose`). `.propose(` w `rust-port/engine/src` poza testami: 0 wywołań (jedyne w `rust-port/engine/tests/p6_repin_rozejm_silnik.rs`).
      - Konsument UI: `responderPreview.reason` (diplomacyAudience.ts:352, 2176; diplomacyAcceptanceBalance.ts:244, 345). Źródło `responderPreview` to hak `cfg.previewNegotiation` (diplomacyAudience.ts:392, 609, 1802, 2368). Żaden plik w `src-tauri/frontend-v2/src` nie przypisuje `previewNegotiation` (grep: tylko typ i odczyty). Funkcja `showDiplomacyAudience` (diplomacyAudience.ts:2473) nie ma wywołania poza definicją w `src/`. Dlatego hak jest fail-open (diplomacyAudience.ts:1796-1802: bez haka brak ostrzeżenia).
      - Wniosek: w obecnym buildzie uzasadnienia dyplomacji (66 miejsc) do gracza NIE DOCHODZĄ. Ścieżka martwa po stronie UI.
    - Kanał 4 (`reason` DTO): `PeaceGateVerdict`/`reason` (diplomacy_war_peace_profile.rs:643, 661) i `FoundCityAffordance.reason` (state.rs:428-527): brak konsumenta w `rust-port/view-model`, `src-tauri/src` i `src-tauri/frontend-v2/src` (rg po nazwach typów: 0 trafień poza silnikiem). Pola `reason` z `okolica/manual.rs` to ID; ich konsument (`data/derived.rs`, `city_growth.rs`) NIE ustalony w tej rundzie.
-   - Kanał 2 (`notify`): konsument nie ustalony w tej rundzie (implementacja traitu poza zakresem r1).
+   - Kanał 2 (`notify`): konsument ustalony w r2 — brak produkcyjnej implementacji traitu i brak produkcyjnego wywołania `issue_general_quick_follow` (tylko `MockEffects` w testach, `rust-port/engine/tests/p6_repin_wojna_2_generals.rs:372-409`). Nie dochodzi do gracza.
    - Kanał 5 (błędy): ścieżka ogólna istnieje: błąd bridge z polem `message` trafia do UI przez `refusal(error, ...)` (`src-tauri/frontend-v2/src/controller/cityAttack.ts:70-`) i `showHintMessage` (`controller/hintToast.ts:20`). Które konkretne stałe z kanału 5 tą drogą docierają — NIE ustalono per stała w tej rundzie.
 
 3. PRZYJMUJĘ — poprawiona liczba: `rg -n "state\.status\s*=" rust-port/engine/src/domain` daje 13 przypisań (nie 11):
@@ -46,7 +46,7 @@ BAZA: 1b2bf03006a8aa28d5bc4f6d3a30fbbd724786aa (HEAD gałęzi claude-wip/d5-teks
 
 Podział wg kanałów; kolejność od najmniejszego ryzyka. Każdy pod-temat: własne ID, GOAL, allowlista, K1–K3.
 
-- D5-141a — kanał 5, stałe i błędy silnika (11 stałych + literały błędów wg klasyfikacji). Allowlista: `rust-port/engine/src/**`, `rust-port/engine/tests/**`, `rust-port/i18n/**`, `locales/**`, katalog runu. Zakres widoczności: tylko te stałe/błędy, które potwierdzono w ścieżce bridge → UI (zarzut 2).
+- D5-141a — kanał 5, stałe i błędy silnika (8 unikalnych stałych tekstowych + literały błędów wg klasyfikacji KANAŁ 5b). Allowlista: `rust-port/engine/src/**`, `rust-port/engine/tests/**`, `rust-port/i18n/**`, `locales/**`, katalog runu. Zakres widoczności: tylko te stałe/błędy, które potwierdzono w ścieżce bridge → UI (zarzut 2).
 - D5-141b — kanał 1, linia statusu (13 przypisań + `playable.rs:1781`). Allowlista: `rust-port/engine/src/domain/playable*.rs`, `rust-port/engine/src/domain/playable/**`, `rust-port/engine/tests/**`, `rust-port/i18n/**`, `locales/**`, katalog runu, PLUS `src-tauri/src/gpu3d/hint.rs` i `src-tauri/src/gpu3d/map_click.rs` (protokół `STOPPED_PREFIX`, `hint.rs:26`, i dopasowania `hint.rs:114-122`). UWAGA: `src-tauri/src/**` jest POZA dotychczasową allowlistą dispatchu; rozszerzenie wymaga decyzji orkiestratora.
 - D5-141c — kanał 4, pola `reason` z polskim tekstem (diplomacy.rs ×7, diplomacy_war_peace_profile.rs ×2). Allowlista: `rust-port/engine/src/domain/diplomacy*.rs`, `rust-port/engine/tests/**`, `rust-port/i18n/**`, `locales/**`, katalog runu. Najpierw ustalić konsumenta (zarzut 2: brak konsumenta w UI).
 - D5-141d — kanał 3, uzasadnienia dyplomacji (66 wywołań `reject/accept`). Allowlista: `rust-port/engine/src/domain/diplomacy*.rs`, `rust-port/engine/tests/**`, `rust-port/i18n/**`, `locales/**`, `src-tauri/frontend-v2/{src,tools}/**`, katalog runu. Warunek wstępny: najpierw decyzja, czy hak `previewNegotiation` ma być wpięty (w obecnym buildzie zmiana tekstów nie zmienia nic dla gracza). Proponuję ostatni.
@@ -209,17 +209,52 @@ Evaluator r2 weryfikuje odpowiedzi 1–5 i listy poniżej. Orkiestrator: (a) dec
 
 Klasyfikacja kanału 4: PL-tekst = diplomacy.rs 2354, 2370, 2383, 2409, 2446, 2454, 2468; diplomacy_war_peace_profile.rs 643, 661. Szablon z danych = state.rs 428, 457, 515, 527. ID = okolica/manual.rs (12). Enumy/zmienne = diplomacy.rs 2596, 2603, 2647, 2662, 4176, 4188, 4198; recruitment.rs (4); pathfinding.rs 2149, 2249, 2391.
 
-### KANAŁ 5 — stałe z polskim literałem (11, pełne)
-- ./domain/start_reveal.rs:36:pub const FIRST_CITY_START_REVEAL_DENIED: &str = "poza oświetlonym obszarem startu";
-- ./domain/economy_city_params.rs:48:const KEY_PROG_WZROSTU: &str = "próg_wzrostu_wspolczynnik";
-- ./domain/diplomacy_war_peace_profile.rs:55:pub const ZDROWIE_AI_PARAM_KEY: &str = "dyplomacja_zdrowie_armii_pokój";
-- ./domain/playable/first_city.rs:47:const REASON_OUT_OF_MAP: &str = "Poza mapą";
-- ./domain/playable/first_city.rs:48:const REASON_SEA: &str = "Nie można założyć miasta na morzu";
-- ./domain/playable/first_city.rs:49:const REASON_MOUNTAINS: &str = "Nie można założyć miasta w górach";
-- ./domain/playable_movement.rs:394:pub const MARCH_NO_MOVEMENT_HINT: &str = "Marsz przerwany: brak punktów ruchu";
-- ./domain/auto_improvements/auto_build_gate.rs:20:pub const AUTO_BUILD_DISABLED_HINT: &str = "Włącz automatyzację budowy w Ustawieniach";
-- ./domain/player.rs:91:pub const FIRST_CITY_START_REVEAL_DENIED: &str = "poza oświetlonym obszarem startu";
-- ./domain/turn_economy.rs:1822:    pub const UNIT_RECRUIT_STOCK_ONLY_HINT: &str = "Za mało surowca w magazynie państwa";
-- ./domain/resource_access.rs:47:pub const ZLOTO_LABEL: &str = "Złoto";
+### KANAŁ 5 — stałe z polskim literałem (korekta r2: 11 pozycji na liście = 9 tekstowych + 1 duplikat + 2 klucze poza tekstem; wycofane pozycje oznaczone)
+- ./domain/start_reveal.rs:36:pub const FIRST_CITY_START_REVEAL_DENIED: &str = "poza oświetlonym obszarem startu"; (tekst; DUPLIKAT z player.rs:91, używany w `start_reveal.rs:98` jako `reason`)
+- ./domain/economy_city_params.rs:48:const KEY_PROG_WZROSTU: &str = "próg_wzrostu_wspolczynnik"; **[WYCOFANE r2: klucz JSON, nie tekst dla gracza]**
+- ./domain/diplomacy_war_peace_profile.rs:55:pub const ZDROWIE_AI_PARAM_KEY: &str = "dyplomacja_zdrowie_armii_pokój"; **[WYCOFANE r2: klucz parametru, nie tekst dla gracza]**
+- ./domain/playable/first_city.rs:47:const REASON_OUT_OF_MAP: &str = "Poza mapą"; (tekst; zwracany jako `Err` w `first_city.rs:207`, owinięty w `playable.rs:1971` „Nie można założyć pierwszego miasta: {reason}")
+- ./domain/playable/first_city.rs:48:const REASON_SEA: &str = "Nie można założyć miasta na morzu"; (tekst; `first_city.rs:210`, jw.)
+- ./domain/playable/first_city.rs:49:const REASON_MOUNTAINS: &str = "Nie można założyć miasta w górach"; (tekst; jw.)
+- ./domain/playable_movement.rs:394:pub const MARCH_NO_MOVEMENT_HINT: &str = "Marsz przerwany: brak punktów ruchu"; (tekst; `playable_movement.rs:656` → `state.status`, kanał 1)
+- ./domain/auto_improvements/auto_build_gate.rs:20:pub const AUTO_BUILD_DISABLED_HINT: &str = "Włącz automatyzację budowy w Ustawieniach"; (tekst; w engine/src tylko definicja; używany w `rust-port/engine/tests/p6_repin_autoimpr_terrain.rs:294-295` jako wartość w JSON `constants` — konsument UI nieustalony)
+- ./domain/player.rs:91:pub const FIRST_CITY_START_REVEAL_DENIED: &str = "poza oświetlonym obszarem startu"; (DUPLIKAT z start_reveal.rs:36; użycie `player.rs:135` jako `Err`)
+- ./domain/turn_economy.rs:1822: `UNIT_RECRUIT_STOCK_ONLY_HINT` = "Za mało surowca w magazynie państwa" (tekst; zwracany przez `turn_economy.rs:1900` jako hint)
+- ./domain/resource_access.rs:47:pub const ZLOTO_LABEL: &str = "Złoto"; (tekst-etykieta; komentarz mówi o użyciu w `building-resource-gate.ts` — konsument nieustalony w tej rundzie)
+
+Liczba unikalnych stałych tekstowych: 8 (+1 duplikat, +2 klucze wycofane). Widoczność dla gracza tych stałych: NIEUSTALONA per stała; ścieżka ogólna istnieje (`BridgeError.message` → UI, zob. zarzut 2 kanał 5).
+
+### KANAŁ 5b — kandydaci na literały błędów/hintów/message (korekta r2, nowe)
+Metoda (powtarzalna): `rg -n --type rust "\"[^\"]*[ąćęłńóśźż…]…\""` w `rust-port/engine/src`, filtr słów kluczowych (`hint|message|err|reason|notify|error|detail|blocked|brak|nie |Wymaga|zbyt|poza`), odrzucenie linii w `#[cfg(test)]` i w plikach `tests/`. Wynik: 98 linii. **Lista NIE jest kompletna**: literały wieloliniowe, w których słowo kluczowe i polski znak są w różnych liniach (np. `diplomacy.rs:3327-3340`, `diplomacy_locks.rs`), i literały bez słowa kluczowego nie są wyliczone; pełna klasyfikacja wymaga parsera (AST) lub ręcznego przeglądu per pod-temat.
+
+Klasy: [TEKST] = tekst dla gracza (kandydat); [DANE] = nazwa danych/serde/i18n-allow/klucz; [ID] = identyfikator; [DEV] = tekst deweloperski/mapgen/test-helper.
+
+- [TEKST] domain/production_units.rs:214, 2092; domain/turn_economy.rs:1822 (stała, zob. wyżej)
+- [TEKST] domain/mapgen/rivers_d/checks.rs:161 [DEV]; domain/mapgen/deposits.rs:175 (`Brak reguły złoża: {}`, Display) [DEV/nieustalone]
+- [TEKST] domain/siege_sortie.rs:136, 139, 171, 174, 198, 221 (`none("brak oblegającego" …)`, powód wypadu; widoczność nieustalona — zależy od `none()` i konsumenta `SortieDecision`)
+- [TEKST] domain/siege_battle_apply.rs:1449 (`bad(format!("wiersz wieży {r}"))`) [DEV]
+- [TEKST] domain/turn_economy_tick.rs:149 (nagłówek danych) [DANE]
+- [TEKST] domain/pathfinding.rs:2460 (`własna jednostka na trasie — brak wolnego heksu w zasięgu`; widoczność nieustalona)
+- [TEKST] domain/improvement_build.rs:1216, 1219, 1800 (`Some("Poza mapą.")`, `Some("Droga stoi tylko…")`, `Some("Poza terytorium…")`; `Option<&str>` — powód blokady budowy; konsument nieustalony)
+- [TEKST] domain/playable_movement.rs:398 (`Armia nie może mieć więcej niż {limit} jednostek`), 750 (`dotarła do celu ataku (bitwa poza zakresem tego wycinka)` — w `state.status`, kanał 1)
+- [TEKST] domain/start_reveal.rs:36, player.rs:91 (stała, duplikat)
+- [TEKST] domain/negotiation_prune.rs:139 (`Propozycja wygasła — brak odpowiedzi w terminie`; `Ok(Some(...))`; konsument nieustalony)
+- [DEV] domain/civ_names.rs:267 (`duplikaty we wspólnej liście nazwMiast`; walidacja danych)
+- [TEKST] domain/siege_capture_events.rs:176 (`Wchłonięta dyplomatycznie u{2014} kliknij po szczegóły`), 238 (`… ostatnie miasto przejęte, cywilizacja wyeliminowana`) — komunikaty zdarzeń; widoczność nieustalona (kanał zdarzeń)
+- [TEKST] domain/auto_improvements/auto_build_gate.rs:20 (stała, zob. wyżej)
+- [TEKST] domain/diplomacy_war_weariness_tick.rs:406 (`pokój z wyczerpania {a}-{b} …`; zdarzenie/log; widoczność nieustalona)
+- [TEKST] domain/city_capture_apply.rs:2308, 2313, 2320, 2339 (`przepadł — barbarzyńcy nie dziedziczą zdobyczy`, raport łupu `"brak"`, `"przepadła — …"`; wiersze raportu; widoczność nieustalona — raport zdobycia miasta)
+- [TEKST] domain/trade.rs:1572, 1582, 1586 (`brak wspólnej granicy lądowej z {label}`, `brak fizycznego połączenia…`; `Some(format!(…))` — powód niedostępnej trasy; widoczność nieustalona)
+- [TEKST] domain/diplomacy.rs:1915 (`Oswojenie zwierząt` — nazwa technologii/danych) [DANE]; 2383, 2409, 2468 (`reason: Some(…)` — kanał 4); 3328, 3330 (`Rozejm/Pokój — brak trwającej wojny`, kanał 3); 3345, 3414, 3425, 3458–3462, 3474, 3494, 3512, 3525, 3548, 3557, 3640, 3654, 3758, 3797, 3813, 3847, 3880, 3891, 3942, 3958, 3964, 3973 (kanał 3: `ProposalEvaluation::reject/accept` lub `reason`; do gracza NIE dochodzą wg zarzutu 2)
+- [TEKST] domain/diplomacy_locks.rs:260, 263, 297, 317, 323 (`locked("zablokowana — …")`; blokady przycisków dyplomacji; widoczność nieustalona — sprawdzić konsumenta `locked()` w UI)
+- [TEKST] domain/diplomacy_war_peace_profile.rs:644, 662 (kanał 4, `reason`; brak konsumenta w UI wg zarzutu 2)
+- [TEKST] domain/general_quick_follow.rs:138, 146 (kanał 2; martwy kod produkcyjny, zarzut 2)
+- [TEKST] domain/playable.rs:486 (`map_detail_quality_label: "Średnia"` — etykieta ustawienia, widoczność nieustalona; wartość w DTO) ; 1971 (`Nie można założyć pierwszego miasta: {reason}` — Display; ścieżka bridge)
+- [TEKST] domain/brake_power_army.rs:34 (`rola_linia == Some("Oblężnicza")`) [DANE]
+- [TEKST] domain/siege_battle_apply.rs:1449 [DEV] (duplikat wpisu wyżej)
+- [DANE] domain/ai_turn_core.rs:1069–1075 (`// i18n-allow: key of terrain-yields.json`); domain/economy_city_terrain.rs:24–28, 155, 159 (klucze terenu/pola danych); data/civilizations.rs:775, 872; data/units_combat.rs:75, 169; data/terrain_map.rs:187, 195, 210, 218 (`#[serde(rename)]` nagłówki arkuszy)
+- [DANE] domain/siege_capture_events.rs: (linia 176 i 238 wyżej)
+
+Podsumowanie kanału 5b (kandydaci, nie pełny wykaz): linie oznaczone [TEKST] wymagają klasyfikacji widoczności per literał w pod-temacie 141a; linie [DANE]/[DEV]/[ID] do wykluczenia z zakresu. Liczba 98 dotyczy wyniku filtra, nie liczby literałów gracza. Dla żadnej z tych linii w r2 nie ustalono pełnej ścieżki bridge → UI; ścieżka ogólna (`BridgeError.message` z `src-tauri/frontend-v2/src/controller/cityAttack.ts:70` i `hintToast.ts:20`) jest potwierdzona na poziomie mechanizmu, nie per literał.
 
 Kanał 5, literały w wywołaniach błędów: NIEDOMKNIĘTE (zob. BLOKADY 2 i propozycja 141a). Przykłady podane przez operatora r1 (NIE re-weryfikowane w tej rundzie poza playable.rs:1781 i first_city.rs:149): playable.rs:1781, 1971, 4242, 4599, 5873; turn_economy.rs:1822; unit_replace_wiring.rs:23; mapgen/deposits.rs:175; trade.rs:1572.
