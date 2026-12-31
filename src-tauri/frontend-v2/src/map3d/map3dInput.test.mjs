@@ -211,6 +211,33 @@ test('held key: every repeat is sent, as the web camera listener takes them', ()
   assert.deepEqual(plain(calls.map((c) => c.args.input)), Array(3).fill({ kind: 'keyDown', key: 'd' }));
 });
 
+// Web dblclick (main.ts:32721) moves no camera. input.js does not listen for
+// 'dblclick': a double click reaches the window as two press/release pairs
+// (browser order: pointerdown, mousedown, pointerup, mouseup), and the dblclick
+// event itself sends nothing. Coordinates at dpr 1.5.
+test('a double click sends two press/release pairs and no dblclick input', async () => {
+  const { win, doc, calls } = load();
+  const at = { button: 0, clientX: 100, clientY: 40 };
+  for (let i = 0; i < 2; i += 1) {
+    doc.fire('pointerdown', { ...at, buttons: 1 });
+    doc.fire('mousedown', { ...at, buttons: 1 });
+    doc.fire('pointerup', { ...at, buttons: 0 });
+    doc.fire('mouseup', { ...at, buttons: 0 });
+  }
+  doc.fire('dblclick', { ...at, buttons: 0, detail: 2 });
+  await tick();
+  assert.deepEqual(
+    plain(calls.map((c) => c.args.input)),
+    [
+      { kind: 'mouseDown', button: 0, x: 150, y: 60 },
+      { kind: 'mouseRelease', button: 0, x: 150, y: 60 },
+      { kind: 'mouseDown', button: 0, x: 150, y: 60 },
+      { kind: 'mouseRelease', button: 0, x: 150, y: 60 },
+    ]
+  );
+  assert.equal(plain(win.civMap3dInput.stats()).sent, 4);
+});
+
 test('rejected invokes are counted as err with the message', async () => {
   const { win, doc } = load({ fail: true });
   doc.fire('pointerup', {});
