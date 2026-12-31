@@ -10,7 +10,7 @@ import {
   readWorkflows,
 } from './ci-persist-credentials.mjs';
 
-const CHECKOUT_LINE = '      - uses: actions/checkout@v4\n';
+const CHECKOUT_LINE = '      - uses: actions/checkout@v5\n';
 const PERSIST_LINE = '          persist-credentials: false\n';
 
 // A copy of the repository workflows with one file's text replaced.
@@ -23,6 +23,9 @@ function withFile(workflows, file, edit) {
   copy.set(file, after);
   return copy;
 }
+
+// The job that a step appended at the end of a workflow text belongs to.
+const lastJobId = (text) => parseWorkflow(text).at(-1).id;
 
 test('the repository workflows pass the guard', () => {
   const workflows = readWorkflows();
@@ -72,7 +75,8 @@ test('mutation: a new git fetch in a job without the token is red', () => {
   const mutated = withFile(workflows, 'tools-testy.yml', (text) =>
     `${text}      - name: Fetch\n        run: git fetch --depth=1 origin main\n`);
   const violations = findViolations(mutated);
-  assert.ok(violations.some((v) => v.startsWith('tools-testy.yml#tools-testy: runs git against origin but is not listed')), violations.join('\n'));
+  const prefix = `tools-testy.yml#${lastJobId(mutated.get('tools-testy.yml'))}: runs git against origin but is not listed`;
+  assert.ok(violations.some((v) => v.startsWith(prefix)), violations.join('\n'));
 });
 
 test('mutation: every network git form in a job without the token is red', () => {
@@ -92,7 +96,8 @@ test('mutation: every network git form in a job without the token is red', () =>
     const mutated = withFile(workflows, 'tools-testy.yml', (text) =>
       `${text}      - name: Network\n        run: ${form}\n`);
     const violations = findViolations(mutated);
-    assert.ok(violations.some((v) => v.startsWith('tools-testy.yml#tools-testy: runs git against origin but is not listed')), `${form}\n${violations.join('\n')}`);
+    const prefix = `tools-testy.yml#${lastJobId(mutated.get('tools-testy.yml'))}: runs git against origin but is not listed`;
+    assert.ok(violations.some((v) => v.startsWith(prefix)), `${form}\n${violations.join('\n')}`);
   }
 });
 
