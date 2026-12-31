@@ -2,3 +2,8 @@
   VITE v5.4.21  ready in 292 ms
 
   ➜  Local:   http://127.0.0.1:1420/
+
+--- Pomiar uzupełniający r4 (ten sam stan bazy ae7cf251dc, vite 5.4.21, ./node_modules/.bin/vite --host 127.0.0.1 --port 1420 --strictPort) ---
+GET http://127.0.0.1:1420/ -> HTTP 200
+GET http://127.0.0.1:1420/src/main.ts -> HTTP 200
+Serwer zatrzymany po pomiarze (SIGTERM, potwierdzony brak procesu, port zwolniony).

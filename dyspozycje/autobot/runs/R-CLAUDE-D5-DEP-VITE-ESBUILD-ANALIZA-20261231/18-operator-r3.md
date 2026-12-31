@@ -46,7 +46,7 @@ Co dotyczy czego:
 - `vite build` do katalogu poza repo: exit 0; 59 plików.
 - `npm run harness:i18n`: exit 0.
 - `npm run harness:newgame`: exit 0; `run-repin-ui2f-baza: oczekiwane=140 known_bug=6 nieoczekiwane=0 nieaktualne=0`.
-- Dev server: HTTP 200 — zmierzone w r3 (vite 5.4.21, `./node_modules/.bin/vite --host 127.0.0.1 --port 1420 --strictPort`, `GET /` i `GET /src/main.ts` = 200), log: `18-dev-server-base-r3.txt` w katalogu runu.
+- Dev server: start zmierzony w r3 (vite 5.4.21, `./node_modules/.bin/vite --host 127.0.0.1 --port 1420 --strictPort`, log: `18-dev-server-base-r3.txt`). Kody HTTP nie były zalogowane w r3; zalogowane w r4 w tym samym pliku, sekcja „Pomiar uzupełniający r4”: `GET /` = 200, `GET /src/main.ts` = 200.
 
 ### Główny harness z pinem — dla bazy i wariantów
 Pin: `git archive edb8fb56 gra/src gra/data`, rozpakowany do `<scratchpad>/k-r1/pin`. Komenda w `src-tauri/frontend-v2` po `npm ci`/`npm install` danego wariantu: `node tools/dom-harness/run.mjs --pin-dir <scratchpad>/k-r1/pin`.
@@ -140,7 +140,7 @@ Dowody są sprzeczne: `00-dispatch.md` ma `RUNDA: 1/5` i zdanie "Po 5 rundach LI
 - gra/package.json:18,24; gra/package-lock.json (vite/node_modules/esbuild 0.21.5)
 - gra-robocza/konfigiKopiaMaster/package.json (vite ^5.4.10); package-lock.json (node_modules/vite 5.4.21, node_modules/esbuild 0.21.5)
 - Dowody w katalogu runu: `16-es-check.mjs`, `16-es-check.txt`, `16-obrona-r2.md` (tabela minimów, źródło `constants.js:57-62`, `node.js:12464-12470`).
-- Ślad wejść FC r2: `17-final-control-r2.md` jest w katalogu runu na gałęzi roboczej (dopisany osobnym commitem przed tym raportem, bo wcześniej był tylko untracked). Pliki `11-evaluator-r1.md`, `13-final-control-r1.md`, `15-evaluator-r2.md`, `19-evaluator-r3.md` istnieją tylko jako untracked w głównym checkoutcie `/home/user/The-Game/dyspozycje/autobot/runs/R-CLAUDE-D5-DEP-VITE-ESBUILD-ANALIZA-20261231/`; nie są powołane w tym raporcie i nie zostały zacommitowane w tej rundzie.
+- Ślad wejść FC r2: `17-final-control-r2.md` jest w katalogu runu na gałęzi roboczej (dopisany osobnym commitem `04cc9c47d8`, po raporcie operatora r3 `856c23d842`; wcześniej był tylko untracked). Pliki `11-evaluator-r1.md`, `13-final-control-r1.md`, `15-evaluator-r2.md`, `19-evaluator-r3.md` istnieją tylko jako untracked w głównym checkoutcie `/home/user/The-Game/dyspozycje/autobot/runs/R-CLAUDE-D5-DEP-VITE-ESBUILD-ANALIZA-20261231/`; nie są powołane w tym raporcie i nie zostały zacommitowane w tej rundzie.
 - Dowód dev servera base (r3): `18-dev-server-base-r3.txt` w katalogu runu (VITE v5.4.21 ready, port 1420; `GET /` i `GET /src/main.ts` = HTTP 200).
 - Logi poza repo: `<scratchpad>/k-r1/` (harness-*.log, dist-*/), `<scratchpad>/k-r2/eres/` (ERESOLVE), `<scratchpad>/k-r2/vt/` (tarballe vite 6.4.6 i 8.4.6), `<scratchpad>/vite-trial6/`, `<scratchpad>/vite-trial8/`.
 
