@@ -18,6 +18,9 @@
 //! the summit of the solid, so a height error of the hill prism alone does not
 //! move it (`color@wzgorza` and the exact prism comparison judge that one). No
 //! ROI touches the overlap of two prisms of different terrain at one height.
+//! Every ROI has `cloudMask: false`: `compare.mjs` would take the light grey
+//! polar land for a cloud and drop the dark Rust pixels on it ([`scene`] keeps
+//! the sky clouds off the ROIs).
 //!
 //! `scene.json` also carries what the Rust frame drew on each test hex
 //! (`terrainPrisms`: surface top and colour; `terrainSolids`: instance matrix
@@ -32,6 +35,8 @@
 //! - `solid:<kind>=<r>,<g>,<b>`: the vertex colours of the hill or mountain
 //!   solid multiplied by these factors;
 //! - `height:<kind>=<dy>`: the hex raised by `<dy>` world units;
+//! - `patch:<kind>=<scale>`: a dark deep sea hexagon, `<scale>` times the hex,
+//!   on top of the flat land hex of `<kind>` (wrong colour on part of a face);
 //! - `swap:<kind>=<other>`: the Rust map has `<other>` on that hex;
 //! - `drop:<kind>`: no ROI of `<kind>` (the completeness check must fail).
 //!
@@ -126,6 +131,7 @@ enum Defect {
     Color(vm::Terrain, vm::Terrain),
     Solid(vm::Terrain, [f32; 3]),
     Height(vm::Terrain, f64),
+    Patch(vm::Terrain, f32),
     Swap(vm::Terrain, vm::Terrain),
     Drop(vm::Terrain),
 }
@@ -146,6 +152,13 @@ fn defect() -> Option<Defect> {
             Defect::Solid(kind, factor.try_into().expect("<r>,<g>,<b>"))
         }
         "height" => Defect::Height(kind, value.parse().expect("height offset")),
+        "patch" => {
+            assert!(
+                pick_terrain(kind).is_dry_land() && !has_solid(kind),
+                "{ENV}: {rest:?} is not a flat land hex"
+            );
+            Defect::Patch(kind, value.parse().expect("patch scale"))
+        }
         "swap" => Defect::Swap(kind, kind_of(value)),
         "drop" => Defect::Drop(kind),
         _ => panic!("{ENV}: unknown mode {mode:?}"),
@@ -206,6 +219,42 @@ fn prism_color(terrain: &TerrainScene, hex: Hex) -> ([f64; 3], [f32; 3]) {
         .expect("prism of the hex")
 }
 
+/// How far the top of the `patch:` hexagon stands above the surface of its hex.
+const PATCH_LIFT: f32 = 0.02;
+
+/// `WEB_COMPARE_TERRAIN=patch:<kind>=<scale>`: a copy of one deep sea prism,
+/// `scale` times as wide, with its top just above the hex of `kind`. The copy
+/// keeps the hex of its source, so the exact prism comparison does not see it
+/// and the ROIs alone judge.
+fn add_patch(terrain: &mut TerrainScene, hex: Hex, kind: vm::Terrain, scale: f32) {
+    let (x, z) = axial_to_world(HexCoord::new(hex.0, hex.1), HEX_R);
+    let (_, layer) = terrain
+        .prisms
+        .iter_mut()
+        .find(|(t, _)| *t == Terrain::Morze)
+        .expect("deep sea prisms");
+    let top = layer
+        .geometry
+        .positions
+        .chunks_exact(3)
+        .map(|p| p[1])
+        .fold(f32::MIN, f32::max);
+    let mut m = layer.matrices[0];
+    for i in [0, 1, 2, 8, 9, 10] {
+        m[i] *= scale;
+    }
+    #[allow(clippy::cast_possible_truncation)]
+    {
+        m[12] = x as f32;
+        m[13] = surface_top(kind) as f32 + PATCH_LIFT - m[5] * top;
+        m[14] = z as f32;
+    }
+    let (color, at) = (layer.colors[0], layer.hexes[0]);
+    layer.matrices.push(m);
+    layer.colors.push(color);
+    layer.hexes.push(at);
+}
+
 /// The terrain of the Rust frame: `terrain` of the map of both sides, broken
 /// by `WEB_COMPARE_TERRAIN` when set.
 pub fn rust_terrain(
@@ -248,6 +297,10 @@ pub fn rust_terrain(
                     l.colors[k] = color;
                 });
             }
+            (terrain, compact)
+        }
+        Some(Defect::Patch(kind, scale)) => {
+            add_patch(&mut terrain.scene, hex_of(kind), kind, scale);
             (terrain, compact)
         }
         Some(Defect::Height(kind, dy)) => {
@@ -461,7 +514,8 @@ fn roi(label: String, b: [f64; 4]) -> serde_json::Value {
         x0 >= 0.0 && y0 >= 0.0 && x0 + w <= f64::from(FRAME_W) && y0 + h <= f64::from(FRAME_H),
         "{label} inside the frame: {b:?}"
     );
-    serde_json::json!({ "label": label, "x": x0, "y": y0, "w": w, "h": h })
+    // `cloudMask: false`: see the module docs.
+    serde_json::json!({ "label": label, "x": x0, "y": y0, "w": w, "h": h, "cloudMask": false })
 }
 
 /// The ROIs of one scene: `color@<kind>` and `height@<kind>` for every test
@@ -530,6 +584,13 @@ fn every_terrain_kind_has_a_colour_and_a_height_roi() {
     assert!(missing.is_empty(), "terrain kinds without ROI: {missing:?}");
     for name in SCENES {
         assert!(super::SCENES.contains(&name), "{name} in the scene list");
+        for (_, r) in scene_rois(name, &scene_camera(name)) {
+            assert_eq!(
+                r["cloudMask"], false,
+                "{} is judged on every pixel",
+                r["label"]
+            );
+        }
     }
 }
 

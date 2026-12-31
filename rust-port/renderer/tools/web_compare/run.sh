@@ -88,10 +88,10 @@
 #      WEB_COMPARE_NO_RIVERS=1 (negative test of `rivers`: no river in the
 #      Rust frame, so the ribbon ROIs must fail).
 #      WEB_COMPARE_TERRAIN=color:<kind>=<other>|solid:<kind>=<r>,<g>,<b>|
-#      height:<kind>=<dy>|swap:<kind>=<other>|drop:<kind> (negative tests of
-#      terrain_flat, terrain_relief and terrain_water: colour, solid colour,
-#      height or whole terrain of one hex wrong in the Rust frame, or a kind
-#      without ROI); WEB_COMPARE_TERRAIN_ROI_ONLY=1 there leaves the exact
+#      height:<kind>=<dy>|patch:<kind>=<scale>|swap:<kind>=<other>|drop:<kind>
+#      (negative tests of terrain_flat, terrain_relief and terrain_water:
+#      colour, solid colour, height, colour of a part of a face or whole
+#      terrain of one hex wrong in the Rust frame, or a kind without ROI); WEB_COMPARE_TERRAIN_ROI_ONLY=1 there leaves the exact
 #      prism and solid comparison of entry.ts out, so the ROIs alone judge
 #      (README, "Terrain kinds").
 #      The negative tests above (and WEB_COMPARE_WRONG_CLOUDS=1), except

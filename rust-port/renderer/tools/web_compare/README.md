@@ -569,6 +569,13 @@ not of the port. Method now (no threshold changed):
   (as before, `windows > 0` is part of the pass rule) — never a silent
   PASS; the fix is in the method or the ROI size, not in the thresholds.
 
+A ROI with `cloudMask: false` in `scene.json` skips the mask and is measured on
+every pixel (R-CLAUDE-R3D-D1-TERENY-KOMPLET-20261231). Only the ROIs of the
+terrain scenes set it: polar land (`0xeef2f8`) is itself a light grey blob, so
+the mask would cut every dark Rust pixel on it out of the ROI and judge only the
+correct ones. Those scenes assert that no sky cloud is in front of a ROI. The
+whole frame and the ROIs of all other scenes keep the mask.
+
 Measured then on the same frames (llvmpipe vs Chromium SwiftShader, in high
 too; 13 scenes × medium/high, plus the `WEB_COMPARE_DROP_OBJECT=1` negatives): every verdict
 unchanged except `borders` / high FAIL → PASS (that ROI: MAE 2.66, BAD% 0,
@@ -2636,7 +2643,8 @@ the hill and mountain solids. A hex with a web solid must have a `solid@` ROI. T
 
 **Negative tests** (`WEB_COMPARE_TERRAIN`, Rust frame only; with `WEB_COMPARE_TERRAIN_ROI_ONLY=1`
 the ROIs alone judge). The whole frame PASSes every one of them; only the ROIs of the broken hex
-FAIL, medium and high:
+FAIL, medium and high (every terrain ROI has `cloudMask: false`, see "Cloud mask and SSIM
+windows", so polar land is measured like the other kinds):
 
 - `color:<kind>=<other>` (9 pairs, polar included) and `swap:<kind>=<other>` (9 pairs): `color@<kind>`
   (and `height@<kind>`, except `color:wzgorza`, whose height ROI is on the solid; `color` changes the
@@ -2646,4 +2654,9 @@ FAIL, medium and high:
   The exact comparison fails it already at `0.99,0.99,0.99`.
 - `height:<kind>=±0.04` (all 8 kinds): `height@<kind>`. `±0.02` too, except `pustynia` at high (the
   exact comparison still fails it, and also `±0.01`).
+- `patch:<kind>=<scale>` (flat land only): a dark deep sea hexagon, `<scale>` times the hex, on top
+  of it, so only a part of the face has a wrong colour. `color@<kind>` fails; `polarny` 0.35 / 0.45:
+  MAE 74.52 / 111.10 (medium), 74.60 / 111.16 (high). With the cloud mask those two passed with
+  MAE 0.00-0.62. The exact comparison does not see the patch (it keeps the hex of its source), so the
+  ROI alone judges, with or without `WEB_COMPARE_TERRAIN_ROI_ONLY`.
 - `drop:<kind>`: the web page fails with "kinds without a colour and a height ROI".
