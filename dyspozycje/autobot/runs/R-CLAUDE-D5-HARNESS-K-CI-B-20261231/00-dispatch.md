@@ -27,3 +27,7 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Zanim zgłosisz pytanie lub DECISION_REQUIRED, sprawdź web (pin 07d2fbd72: git show/git grep gra/src, gra/data). Jeśli web rozstrzyga, zrób jak w webie i zapisz w raporcie plik:linia; pytanie „czy jak w webie” jest zakazane, także w uwagach „decyzja człowieka”. DECISION_REQUIRED tylko, gdy web nie rozstrzyga albo sprawa jest spoza gry (limit rund, uprawnienia, środowisko, zmiana progu). Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK działu (po rundzie 1, 2026-12-31) — sprawa techniczna, wariant (a)
+Nagłówek run-k08c-podzial-pin.mjs podaje nieaktualny pin (edb8fb56), a harness jest napisany i zielony przy 9b019a7d8. Allowlista rozszerzona WYŁĄCZNIE o komentarz nagłówkowy tego pliku (linia z nazwą pinu): poprawić na 9b019a7d8. Kodu, zakresów i oczekiwań harnessu nie zmieniać. Komentarz pozostaje w języku, w którym jest; jeśli check-new-code-en go zgłosi, przepisać tę linię po angielsku.
+Numeracja rund: limit 10 (decyzja właściciela w sesji D5).
