@@ -141,9 +141,9 @@ test('checkList: valid entry passes; broken fields are named', () => {
 });
 
 test('checkList: the list has no linia field, so its absence is valid (round-5 R2)', () => {
-  const bez = { ...entry() };
-  delete bez.linia;
-  assert.deepEqual(checkList([bez]), []);
+  const withoutLinia = { ...entry() };
+  delete withoutLinia.linia;
+  assert.deepEqual(checkList([withoutLinia]), []);
 });
 
 test('compareWithList: a new #[ignore] outside the list is red (G7 mutation 1)', () => {
@@ -423,9 +423,9 @@ test('testSection: a measurement printed on the test-name line is in the section
 });
 
 test('checkList: a missing or malformed srodowisko is named (round-3 finding 2)', () => {
-  const bez = { ...entry() };
-  delete bez.srodowisko;
-  assert.ok(checkList([bez]).some((p) => p.includes('field srodowisko')));
+  const withoutEnvironment = { ...entry() };
+  delete withoutEnvironment.srodowisko;
+  assert.ok(checkList([withoutEnvironment]).some((p) => p.includes('field srodowisko')));
   assert.ok(checkList([entry({ srodowisko: 'CIV_GPU3D_E2E_DIR' })]).some((p) => p.includes('field srodowisko')));
   assert.ok(checkList([entry({ srodowisko: [''] })]).some((p) => p.includes('field srodowisko')));
   assert.deepEqual(checkList([entry({ srodowisko: ['REQUIRE_GPU'] })]), []);
