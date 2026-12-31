@@ -1,4 +1,11 @@
 {
+ "derived": {
+  "army-consolidation-params.json": "c34e90cce6f2c004",
+  "diplomacy-aggressor-params.json": "f0ee0babffbbac47",
+  "diplomacy-tick-params.json": "438e96ec03a1cf8a",
+  "diplomacy-war-peace-params.json": "db04633646464ec3",
+  "war-allin-params.json": "0f5953c9b2c5f32f"
+ },
  "files": {
   "ai-params.json": {
    "bytes": "937760ab550d14c4"

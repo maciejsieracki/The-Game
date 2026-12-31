@@ -9,6 +9,7 @@ Czyta wylacznie `git show 07d2fbd72:gra/data/*.json`. Dla kazdego pliku weba, kt
 Pliki bez odpowiednika sa na liscie `missing` z powodem (tabela w raporcie runu).
 """
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -19,6 +20,14 @@ OUT = Path(__file__).with_name("manifest.json")
 PORT = ROOT / "rust-port/engine/data"
 # Pliki, w ktorych port ma celowa warstwe `id` (DATA-ID-A).
 ID_LAYER = ["resources.json", "society-params.json", "tech.json"]
+# Pliki weba trzymane w porcie tylko jako tabele `data/derived/` (te same wartosci; komentarze/opisy moga sie roznic).
+DERIVED = [
+    "army-consolidation-params.json",
+    "diplomacy-aggressor-params.json",
+    "diplomacy-tick-params.json",
+    "diplomacy-war-peace-params.json",
+    "war-allin-params.json",
+]
 
 
 def fnv1a(data: bytes) -> str:
@@ -51,8 +60,19 @@ def port_only_ids(pin, port, path, out):
         raise SystemExit(f"rozna wartosc: {path}: pin={pin!r} port={port!r}")
 
 
+def values_only(value):
+    """Usuwa komentarze (`_*`) oraz `opis`/`sekcja` - porownanie samych wartosci."""
+    if isinstance(value, dict):
+        return {k: values_only(v) for k, v in value.items() if not k.startswith("_") and k not in ("opis", "sekcja")}
+    if isinstance(value, list):
+        return [values_only(v) for v in value]
+    return value
+
+
 def canonical(value) -> bytes:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    text = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    # serde_json zapisuje wykladnik bez zera wiodacego (1e-9), Python z zerem (1e-09).
+    return re.sub(r"(?<=[0-9])e-0(?=[0-9])", "e-", text).encode()
 
 
 def main() -> int:
@@ -60,12 +80,14 @@ def main() -> int:
         ["git", "-C", str(ROOT), "ls-tree", "-r", "--name-only", PIN, "gra/data"], text=True
     ).split()
     names = sorted(n[len("gra/data/") :] for n in names if n.endswith(".json"))
-    manifest = {"pin": PIN, "pin_json_count": len(names), "files": {}, "missing": []}
+    manifest = {"pin": PIN, "pin_json_count": len(names), "files": {}, "derived": {}, "missing": []}
     for name in names:
         raw = show(f"gra/data/{name}")
         local = PORT / name
         if not local.exists():
             manifest["missing"].append(name)
+            if name in DERIVED:
+                manifest["derived"][name] = fnv1a(canonical(values_only(json.loads(raw))))
         elif name in ID_LAYER:
             ids = []
             port_only_ids(json.loads(raw), json.loads(local.read_text(encoding="utf-8")), "", ids)

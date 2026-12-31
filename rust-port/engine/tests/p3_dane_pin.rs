@@ -2,7 +2,8 @@
 //!
 //! Manifest (`p3_dane_pin/manifest.json`) powstaje z `git show` pinu przez `p3_dane_pin/gen_manifest.py`
 //! (`--check` sprawdza, czy manifest odpowiada pinowi i plikom). Wyjatki: warstwa `id` w `resources`,
-//! `society-params` i `tech` (sciezki pol w manifescie) oraz 12 plikow bez odpowiednika (`missing`).
+//! `society-params` i `tech` (sciezki pol w manifescie) oraz 12 plikow bez odpowiednika w `data/` (`missing`);
+//! piec z nich ma tabele w `data/derived/` i te sprawdzamy po wartosciach (`derived`).
 
 use serde_json::Value;
 use std::path::Path;
@@ -57,6 +58,18 @@ fn remove_port_id(root: &mut Value, pointer: &str) {
     assert!(target.remove(key).is_some(), "brak pola portu {pointer}");
 }
 
+/// Usuwa komentarze (`_*`) oraz `opis`/`sekcja`, jak `values_only` w generatorze.
+fn values_only(v: &mut Value) {
+    match v {
+        Value::Object(map) => {
+            map.retain(|k, _| !k.starts_with('_') && k != "opis" && k != "sekcja");
+            map.values_mut().for_each(values_only);
+        }
+        Value::Array(items) => items.iter_mut().for_each(values_only),
+        _ => {}
+    }
+}
+
 #[test]
 fn engine_data_matches_the_web_pin_except_listed_exceptions() {
     let manifest: Value = serde_json::from_str(MANIFEST).expect("manifest");
@@ -72,10 +85,27 @@ fn engine_data_matches_the_web_pin_except_listed_exceptions() {
         let name = name.as_str().expect("name");
         assert!(!data.join(name).exists(), "{name}: dopisz do manifestu");
     }
+    for (name, hash) in manifest["derived"].as_object().expect("derived") {
+        let raw = std::fs::read(data.join("derived").join(name))
+            .unwrap_or_else(|e| panic!("derived/{name}: {e}"));
+        let mut value: Value = serde_json::from_slice(&raw).expect("json");
+        values_only(&mut value);
+        let mut text = String::new();
+        canonical(&value, &mut text);
+        assert_eq!(
+            fnv1a(text.as_bytes()),
+            hash.as_str().expect("hash"),
+            "derived/{name}: rozjazd wartosci z pinem"
+        );
+    }
     for (name, rule) in files {
         let raw = std::fs::read(data.join(name)).unwrap_or_else(|e| panic!("{name}: {e}"));
         if let Some(hash) = rule.get("bytes") {
-            assert_eq!(fnv1a(&raw), hash.as_str().expect("hash"), "{name}: rozjazd z pinem");
+            assert_eq!(
+                fnv1a(&raw),
+                hash.as_str().expect("hash"),
+                "{name}: rozjazd z pinem"
+            );
         } else {
             let mut value: Value = serde_json::from_slice(&raw).expect("json");
             for pointer in rule["port_ids"].as_array().expect("port_ids") {
