@@ -17,6 +17,7 @@ const perfPath = join(here, '../ui/perfReport.ts');
 const shim = join(work, 'i18n-shim.mjs');
 writeFileSync(shim, `
 import { createI18n, sourcesFromGlob } from ${q(corePath)};
+import { setLocaleLanguageSource } from ${q(join(here, 'locale.ts'))};
 import { readdirSync, readFileSync } from 'node:fs';
 const dir = ${q(localesDir)};
 const glob = {};
@@ -27,7 +28,9 @@ for (const lang of readdirSync(dir)) {
 }
 const i18n = createI18n(sourcesFromGlob(glob), 'pl');
 export const t = (key, args) => i18n.t(key, args);
-export const setTestLanguage = (l) => i18n.setLanguage(l);
+let language = 'pl';
+setLocaleLanguageSource(() => language);
+export const setTestLanguage = (l) => { language = l; i18n.setLanguage(l); };
 `);
 const catalogStub = join(work, 'catalog-stub.mjs');
 writeFileSync(catalogStub, 'export const staticCatalog = () => ({ constants: { mapGenPhaseLabels: {} } });\n');
