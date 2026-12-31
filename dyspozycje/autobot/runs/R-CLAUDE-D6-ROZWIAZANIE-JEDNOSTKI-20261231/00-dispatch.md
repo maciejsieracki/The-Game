@@ -44,3 +44,10 @@ R-PROC-AUTOBOT §9; bez zmian gra/, bez merge do wip, PR, parity-v2, deployu, pu
 - PINY WEBA (od wip 36fc9e5e6): nowy pin weba użyty w teście lub narzędziu frontu wymaga wiersza w .github/scripts/web-pins.tsv oraz wpisu w tools/bramki-przed-push.map.json i FRONTEND_CI_PINS (frontend-v2); inaczej CI jest czerwone.
 - CI (od wip 3a3faac48): nowy krok `cargo test` po fmt/Clippy w tym samym jobie musi mieć taki sam warunek `if:` jak pozostałe (strażnik tools/rust-testy-po-lint.mjs).
 - TESTY KLIENTA (od wip efeaf1f8a): zmiana w rust-port/engine uruchamia w CI testy client (ok. 12 min) i view-model. Przed końcem etapu Operatora uruchom raz `cargo +1.100.1 test --locked` w rust-port/client; bramki-przed-push robią to tylko z --pelne.
+
+## Dopisek działu D6 po rundzie 1 (rozstrzygnięcie zarzutów 1, 4, 5 — nie jest to decyzja właściciela)
+
+1. GOAL w tym temacie jest CZĘŚCIOWY co do surowców: zwrot 100% surowców werbunku (web `disbandStockRefundCredit`) wymaga zapisu `stockPaid` przy werbunku, którego port nie ma. To jawna luka (K1), przeniesiona do rejestru D6 jako poz. 107. Zasady webu się nie zmienia.
+2. Guard `ensure_no_siege_battle` zostaje jako udokumentowane ograniczenie portu (test odmowy).
+4. Ostrzeżenia i18n z pełnego ID tematu — przyjęte.
+5. `domain/mod.rs`, `tests/bridge_contract.rs` i guard+wywołanie w `playable.rs` — dopisane do allowlisty.
