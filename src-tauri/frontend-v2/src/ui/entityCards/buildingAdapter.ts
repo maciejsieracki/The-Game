@@ -87,8 +87,14 @@ export interface BuildingCardCityState extends BuildingCardStateDto {
 
 const EPOCH_LABEL: Record<number, string> = { 1: 'Kamień', 2: 'Brąz', 3: 'Żelazo' };
 
+/** Epoch without the label: the name ("Stone"), or for an epoch above the named range the number form "Era 4" (k07a form). */
 function epochLabelNum(n: number): string {
-  return valueLabel(EPOCH_LABEL[n]) ?? `${tx('bar-epoka')} ${n}`;
+  return valueLabel(EPOCH_LABEL[n]) ?? `${tx('k01a-fundament-epoka')} ${n}`;
+}
+
+/** Header pill: "Era: Stone" for a named epoch; the number form "Era 4" already carries its label, so it is not prefixed again. */
+function epochChipLabel(n: number): string {
+  return EPOCH_LABEL[n] ? `${tx('bar-epoka')} ${epochLabelNum(n)}` : epochLabelNum(n);
 }
 
 function text(value: unknown): string {
@@ -333,7 +339,7 @@ export const buildingAdapter: EntityCardAdapter<BuildingDefDto> = (buildingRow, 
   // --- 1. NAGŁÓWEK — POZIOM/EPOKA jako pigułki na górze (pkt 6: poziom opuszcza
   // Charakterystykę, bo już jest tutaj) ------------------------------------------------------
   const headerChips = [
-    `${tx('bar-epoka')} ${epochLabelNum(building.epokaWejscia)}`,
+    epochChipLabel(building.epokaWejscia),
     building.maksPoziom > 1
       ? `${tx('bar-poziom-l-displaylevel', { displayLevel: String(cityState.hasCity ? displayLevel : 1) })}${building.maksPoziom}`
       : tx('bar-jeden-poziom'),

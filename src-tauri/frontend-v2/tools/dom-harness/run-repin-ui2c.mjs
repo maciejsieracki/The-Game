@@ -24,6 +24,9 @@
  *       `StaticCatalogDto`, `EmpireQueriesProvider`, `PerfDiagnosticsDto`, `UnitCardBadgesDto`, pola snapshotu v2) grają
  *       funkcje i dane TEGO SAMEGO weba (jak `run-hud-empire.mjs`, tylko na `origin/main`).
  *
+ * `--pix-report-only <reason>` (CI, pix-gate.mjs): PNG differences are printed and reported with the reason, but do not fail
+ * the run; VEC, DOM, ERR and COVER stay gated.
+ *
  * Porównanie (EXIT 0 <=> wszystko zgodne):
  *   VEC   wyniki funkcji/HTML dla każdego wektora web === port (granice 999/1000/1001, 999 949/999 950, NaN, ujemne, …);
  *   DOM   `innerHTML` po parsowaniu przeglądarki + log akcji (kliknięcia, `input`/`change`, `confirm`) web === port;
@@ -49,12 +52,20 @@ import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
 import { pluralPortExpander } from './plural-variants.mjs';
 import { k4DomText } from './k4-dom-expand.mjs';
+import { pixGate } from './pix-gate.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
   const i = args.indexOf(k);
   return i >= 0 ? args[i + 1] : undefined;
 };
+let PIX_GATE;
+try {
+  PIX_GATE = pixGate(args);
+} catch (e) {
+  console.error(e.message);
+  process.exit(2);
+}
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const WEB_DIR = argOf('--web-dir');
 if (!WEB_DIR) {
@@ -776,6 +787,7 @@ try {
     results.push({ key, n: w.length, distinct, diffs: d, throws, coverOk, first });
   }
   const pixRows = [];
+  let pixReported = 0;
   // R-CLAUDE-D5-I18N-ODMIANA-RESZTA-20261223 (runda 3): sceny, których PNG różni się WYŁĄCZNIE tekstem odmiany liczebnika:
   // port pokazuje poprawną formę („Pracy”, „tury”), web formę z webValue („Praca”, „tur”). Porównanie DOM po zamianie
   // wariantów (plural-variants.mjs) jest równe, więc różnica jest tylko w pikselach tego tekstu. Lista jawna; wpis, którego
@@ -788,7 +800,11 @@ try {
   for (const k of Object.keys(res.web.png)) {
     const eq = Buffer.compare(res.web.png[k], res.port.png[k]) === 0;
     const odm = PIX_PLURAL_TEXT.get(k);
-    if (odm === undefined ? !eq : eq) diffs++;
+    // `--pix-report-only <reason>` (pix-gate.mjs): a PNG difference does not fail the run; a stale plural entry (eq with odm) still counts.
+    if (odm === undefined ? !eq : eq) {
+      if (odm !== undefined || !PIX_GATE.reportOnly) diffs++;
+      else pixReported++;
+    }
     pixRows.push({ k, eq, odm, bytes: res.web.png[k].length, sha: createHash('sha256').update(res.web.png[k]).digest('hex') });
     if (PNG_DIR) {
       mkdirSync(PNG_DIR, { recursive: true });
@@ -796,6 +812,7 @@ try {
       if (!eq) writeFileSync(join(PNG_DIR, `port-${k}.png`), res.port.png[k]);
     }
   }
+  if (PIX_GATE.reportOnly) console.log(`PIX-REPORTED (not gated, --pix-report-only): differing=${pixReported} reason: ${PIX_GATE.reason}`);
   if (consoleErrors.length) diffs++;
   diffs += plural.acc.stale;
   console.log(`ODMIANA_LICZEBNIKA zamian=${plural.acc.n} zostawionych=${plural.acc.kept} błędnych_form=${plural.acc.stale} (klucze: ${Object.keys(plural.acc.byKey).length})`);

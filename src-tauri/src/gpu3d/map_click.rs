@@ -2619,7 +2619,10 @@ mod tests {
             }
             let sent = std::cell::RefCell::new(Vec::new());
             let to_main = |event| {
-                sent.borrow_mut().push(event);
+                // Not the view of the camera (`minimap_view_tests`).
+                if !matches!(event, MainEvent::Minimap(_)) {
+                    sent.borrow_mut().push(event);
+                }
                 true
             };
             let (state, rig, now) = (&mut w.state, &mut w.rig, w.now);

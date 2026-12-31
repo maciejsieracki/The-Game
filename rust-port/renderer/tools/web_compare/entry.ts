@@ -17,7 +17,10 @@ import { buildTarasy, tarasyWariantDlaHeksa } from './render/tarasy-model';
 import { buildWioska, buildObozBarbarzyncow, WIOSKA_OBOZ_LAYOUT } from './render/wioska-oboz';
 import { buildImprovementSectored, SECTOR_R_ELEVATED, type SectorReliefOpts } from './render/improvements';
 import { foodLayerFromAnimalDeposit, hexSuppressesDepositOverlay, improvementKeysForHex } from './game/terrain-improvements';
-import { GAME_MAP_RENDER_STYLE, reliefSurfaceSampler } from './render/mapRenderStyle';
+import {
+  GAME_MAP_RENDER_STYLE, getCoastSharedGeometries, normalizeMapRenderOptions, reliefSurfaceSampler,
+  resolveRenderPreset,
+} from './render/mapRenderStyle';
 import { HEX_R, axialToWorld, worldToAxial } from './render/hexutil';
 import { isWaterTerrain } from './units/setup';
 import { preservesHillRelief } from './game/relief-preserving-improvements';
@@ -27,6 +30,7 @@ import { Nakladka, TerenBazowy } from './types/hex';
 import { CameraController } from './render/camera';
 import { CityRenderer } from './render/cities';
 import { WonderRenderer } from './render/wonderRenderer';
+import { getWonderAbsolutEpoka, getWonderById } from './game/wonders-data';
 import { UnitRenderer } from './render/units';
 import { syncWorkerFieldOverlay } from './render/workerFieldOverlay';
 import { buildCityOkolicaOverlayGroup } from './render/cityOkolicaOverlay';
@@ -796,6 +800,44 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
   (window as any).__TERRAIN = { web: got, rust: want };
   if (got !== want) throw new Error(`web_compare terrain: ${got} triangles in the web scene, ${want} in Rust`);
 }
+// Quality low (R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230, `scene.json`
+// `lowQuality` of tests/gpu_web_compare.rs): both sides must really be low.
+// Checked on the web: the preset `buildScene` resolves for these options
+// (`resolveRenderPreset`, mapRenderStyle.ts:114-160) against the preset of the
+// port, then the scene graph it built (shadows, antialiasing, clouds of
+// `addRobloxSkyDecor`, lite coast geometries of `getCoastSharedGeometries`)
+// against what the Rust frame drew. A frame drawn at low without this data
+// fails, so a medium frame can not pass as low.
+function checkLowQuality(res: any, map: any, opts: any, want: any): void {
+  if (!want) throw new Error('web_compare low quality: no `lowQuality` in scene.json for a low frame');
+  const bad: string[] = [];
+  const differs = (name: string, web: unknown, rust: unknown) => {
+    if (web !== rust) bad.push(`${name}: web ${web}, Rust ${rust}`);
+  };
+  differs('mapDetailQuality', opts.mapDetailQuality, 'low');
+  const preset: any = resolveRenderPreset(normalizeMapRenderOptions(opts), Object.keys(map.hexes).length);
+  for (const key of Object.keys(want.preset)) differs(`preset.${key}`, preset[key], want.preset[key]);
+  let shadowLights = 0;
+  let puffs = 0;
+  let coastLite = 0;
+  let coastFull = 0;
+  const lite = new Set<unknown>(Object.values(getCoastSharedGeometries(true)));
+  const full = new Set<unknown>(Object.values(getCoastSharedGeometries(false)));
+  res.scene.traverse((o: any) => {
+    if (o.isDirectionalLight && o.castShadow) shadowLights++;
+    if (!o.isMesh) return;
+    if (o.geometry.type === 'IcosahedronGeometry' && o.material.transparent && o.material.opacity === 0.9) puffs++;
+    if (lite.has(o.geometry)) coastLite += o.count;
+    if (full.has(o.geometry)) coastFull += o.count;
+  });
+  differs('shadows', res.renderer.shadowMap.enabled || shadowLights > 0, want.drawn.shadows);
+  differs('antialias', res.renderer.getContext().getContextAttributes().antialias, want.drawn.antialias);
+  differs('clouds', puffs / 5, want.drawn.clouds);
+  differs('lite coast instances', coastLite, want.drawn.coastLite);
+  differs('full coast instances', coastFull, want.drawn.coastFull);
+  (window as any).__LOW = { preset, shadowLights, clouds: puffs / 5, coastLite, coastFull };
+  if (bad.length) throw new Error(`web_compare low quality: ${bad.join('; ')}`);
+}
 // Extra scene input (`scene.json` of tests/gpu_web_compare.rs,
 // R-CLAUDE-R3D-WEB-COMPARE-SCENY): fog sets for `setFog`, cities for
 // `CityRenderer.sync` (models, stat badges, hex outlines), units for
@@ -812,6 +854,7 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
   // renderQuality + mapDetailQuality (robloxLite → 14 / 36 clouds).
   const opts = sc.opts ? { ...(w.__OPTS ?? {}), ...sc.opts } : w.__OPTS;
   const res = await buildScene(map, canvas, opts);
+  if (opts?.renderQuality === 'low') checkLowQuality(res, map, opts, sc.lowQuality);
   if (sc.terrainTriangles !== undefined) checkTerrain(res.scene, sc.terrainTriangles);
   // `terraces`: terraces built after the scene (syncHexUlepszenieFields).
   for (const hexKey of sc.terracesBuilt ?? []) map.hexes[hexKey].ulepszenia = ['tarasy'];
@@ -841,7 +884,17 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
       // `cities-size` (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223): era per owner,
       // as `_cityRenderOpts.getEra` (main.ts:2949); absent = default 1.
       ...(sc.cityEra ? { getEra: (o: number) => sc.cityEra[String(o)] ?? 1 } : {}),
+      // `walls_*` (R-CLAUDE-R3D-D1-SCENA-MIASTA-MURY-20261230): civ, colour
+      // and wall of `_cityRenderOpts` (main.ts:2955-2978).
+      ...(sc.cityCiv ? { getCiv: (o: number) => sc.cityCiv[String(o)] } : {}),
+      ...(sc.cityColors ? { ownerColorFn: (o: number) => sc.cityColors[String(o)] } : {}),
+      ...(sc.cityWalls ? { getWallKind: (id: string) => sc.cityWalls[id] ?? 'none' } : {}),
+      ...(sc.hideStatChips ? { hideStatChips: true } : {}),
       getMapOutlineKind: (o: number) => (o === 0 ? 'player' : o === 1 ? 'war' : null),
+      // `revolt` / `revolt_far` (R-CLAUDE-R3D-D1-SCENA-MIASTO-BUNT-20261230): civ per
+      // owner and `getRevolt` (main.ts:2967-2970) with the ids the engine judged.
+      ...(sc.cityCiv ? { getCiv: (o: number) => sc.cityCiv[String(o)] } : {}),
+      ...(sc.revolt ? { getRevolt: (id: string) => sc.revolt.includes(id) } : {}),
     } as any;
     cities.sync(sc.cities, cityOpts);
     if (zoomed) {
@@ -964,6 +1017,27 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
     // ownerColorFn (OWNER_COLORS), as the Rust scene.
     new WonderRenderer(res.scene, map).sync(sc.wonders);
   }
+  if (sc.ruins) {
+    // `wonder_ruins*` (R-CLAUDE-R3D-D1-SCENA-CUDA-RUINA-20261230):
+    // syncWonderRender (main.ts:4315-4318) once per era table of sc.ruins, so
+    // the standing wonders turn into ruins on the same renderer, as in the
+    // game. `ruin` = wonderIsRuin (main.ts:4199-4203), colours = civColorFn.
+    const s = sc.ruins;
+    const civColorFn = (o: number) => civColorForOwner(
+      civsJson as any, o, (id) => s.owners.find((x: any) => x.ownerId === id).civ,
+    );
+    const isRuin = (wonderId: string, era: number) => {
+      const wonder = getWonderById(wonderId);
+      return !!wonder && era > getWonderAbsolutEpoka(wonder);
+    };
+    const wonders = new WonderRenderer(res.scene, map);
+    for (const eras of s.eras) {
+      wonders.sync(
+        s.placed.map((p: any) => ({ ...p, ruin: isRuin(p.wonderId, eras[p.ownerId]) })),
+        { ownerColorFn: civColorFn },
+      );
+    }
+  }
   // reapplyCityHexDecorHides / reapplyWonderHexDecorHides (main.ts:16209-16212,
   // :4311-4313): `hideDecorAtHex` of the pin scene on every city and wonder hex
   // (R-CLAUDE-R3D-D1-SCENY-MODELE-20261224).
@@ -1061,6 +1135,6 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
   }
   const camInfo = { pos: res.camera.position.toArray() };
   const siegeInfo = sieges ? checkSiegeZoom(res, map, canvas, sieges, sc.siege) : {};
-  w.__CAM = { terrainTriangles: w.__TERRAIN, ...zoomInfo, ...signInfo, ...siegeInfo, drawOrder, ...camInfo, fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
+  w.__CAM = { terrainTriangles: w.__TERRAIN, lowQuality: w.__LOW, ...zoomInfo, ...signInfo, ...siegeInfo, drawOrder, ...camInfo, fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
   w.__DONE = true;
 })().catch(e => { (window as any).__ERR = String(e && e.stack || e); });

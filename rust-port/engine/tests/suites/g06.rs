@@ -7,10 +7,6 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
-#[path = "../p6_k5loop_siege_def.rs"]
-mod p6_k5loop_siege_def;
-#[path = "../p6_k5loop_tags_rest.rs"]
-mod p6_k5loop_tags_rest;
 #[path = "../p6_k5loop_wiring_a.rs"]
 mod p6_k5loop_wiring_a;
 #[path = "../p6_k5loop_wiring_a_pin.rs"]
@@ -107,3 +103,9 @@ mod p6_m06a7_annular;
 mod p6_m06a8_landsea;
 #[path = "../p6_m06a8_pomiary.rs"]
 mod p6_m06a8_pomiary;
+#[path = "../p6_m06a9_edge.rs"]
+mod p6_m06a9_edge;
+#[path = "../p6_m06a9_landsea.rs"]
+mod p6_m06a9_landsea;
+#[path = "../p6_m06a_landsea.rs"]
+mod p6_m06a_landsea;

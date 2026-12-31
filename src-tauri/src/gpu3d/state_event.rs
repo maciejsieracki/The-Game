@@ -12,7 +12,8 @@
 //! One event per accepted order, for a march when it is over
 //! ([`super::arrival`]). A refused order, hover, the camera and a reload after
 //! a command of `main` give none, so the two windows cannot wake each other in
-//! a circle. An order added to the window later gives the event to
+//! a circle. The camera has its own event for the minimap
+//! ([`super::minimap_view`]). An order added to the window later gives the event to
 //! `Arrival::order` right after the engine has accepted it, with the
 //! generation of the answer; the loop sends the events after `handle_cmd` and
 //! `tick_frame`.
@@ -33,6 +34,7 @@ use super::battle_panels::Panels;
 use super::city_attack::{CityAttack, CITY_ATTACK_EVENT};
 use super::city_panel::{CityPanelClick, CITY_PANEL_EVENT};
 use super::city_pick::{ToMain, CITY_PICK_EVENT};
+use super::minimap_view::{MinimapView, VIEWPORT_EVENT};
 use super::panel_window;
 use super::siege_end::{self, SIEGE_END_EVENT};
 
@@ -83,6 +85,8 @@ pub enum MainEvent {
     State(StateChanged),
     Arrived(UnitArrived),
     Press(MapPressed),
+    /// The hexes the camera of the window sees, for the minimap of `main`.
+    Minimap(MinimapView),
     SiegeEnd(siege_end::ToMain),
     /// `None` = no panels.
     BattlePanels(Option<Box<Panels>>),
@@ -111,6 +115,7 @@ impl MainEvent {
             Self::State(_) => STATE_EVENT,
             Self::Arrived(_) => ARRIVED_EVENT,
             Self::Press(_) => PRESS_EVENT,
+            Self::Minimap(_) => VIEWPORT_EVENT,
             Self::SiegeEnd(_) => SIEGE_END_EVENT,
             Self::BattlePanels(_) => panel_window::STATE_EVENT,
         }
