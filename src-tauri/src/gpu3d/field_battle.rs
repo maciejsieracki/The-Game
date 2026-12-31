@@ -24,6 +24,7 @@ pub fn covers_map(state: &PlayableState) -> bool {
 mod tests {
     use std::sync::{Arc, Mutex};
 
+    use civ_engine::domain::playable::PlayableGame;
     use serde_json::{json, Map, Value};
 
     use crate::bridge::{
@@ -79,9 +80,8 @@ mod tests {
     }
 
     /// The default game after the first city, at war with owner 30, after the
-    /// march of the warrior (`selected` or not) on the enemy unit; and its
-    /// generation.
-    fn with_battle(selected: bool) -> (SharedEngine, u64) {
+    /// march of the warrior on the enemy unit; and its generation.
+    fn with_battle() -> (SharedEngine, u64) {
         let first = new_engine();
         send(&first, &json!({ "kind": "create_session" }));
         send(&first, &json!({ "kind": "found_first_city" }));
@@ -104,10 +104,8 @@ mod tests {
         let engine = new_engine();
         let load = json!({ "kind": "load_game", "save": save.to_string() });
         let generation = send(&engine, &load).session_generation.expect("generation");
-        if selected {
-            let select = json!({ "kind": "select_unit", "unit_id": WARRIOR });
-            send(&engine, &select);
-        }
+        let select = json!({ "kind": "select_unit", "unit_id": WARRIOR });
+        send(&engine, &select);
         let march = json!({
             "kind": "move_unit", "unit_id": WARRIOR,
             "destination": { "x": 131, "y": 60 }, "attack_unit_id": FOE,
@@ -143,7 +141,7 @@ mod tests {
     /// `CIV_FIELD_BATTLE_WRITE` = a path, the present values are left there.
     #[test]
     fn the_fixture_of_the_window_comes_from_the_engine() {
-        let (engine, generation) = with_battle(true);
+        let (engine, generation) = with_battle();
         let before = state(&engine);
         let window = &before["fieldBattle"];
         let mut cards = Map::new();
@@ -189,9 +187,15 @@ mod tests {
     fn the_map_waits_for_the_answer_and_works_after_it() {
         let select = json!({ "kind": "select_unit", "unit_id": SCOUT });
         for answer in ["resolve", "cancel"] {
-            // With a unit selected the click is a march, which the engine
-            // refuses itself.
-            let (engine, generation) = with_battle(false);
+            // The warrior stays selected, so a click on Rome is a march, which
+            // the engine refuses. Without a selection only the map itself
+            // keeps the panel closed (like the choice of a walled city, which
+            // is no order either).
+            let (engine, generation) = with_battle();
+            let mut game = engine.lock().expect("lock").adapter().state().clone();
+            game.selected_unit_id = None;
+            *engine.lock().expect("lock").adapter_mut() =
+                CivEngineAdapter::from_game(PlayableGame::from_state(game));
             let before = state(&engine);
             assert_eq!(
                 click_rome(&engine, generation),
