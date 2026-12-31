@@ -445,7 +445,7 @@ fn k2_battle_data_in_state_dto_is_additive() {
     assert_eq!(battle["battleR"], serde_json::json!(0));
     assert_eq!(battle["atkRosterIds"], serde_json::json!([MOVER]));
     assert_eq!(battle["defRosterIds"], serde_json::json!([TARGET]));
-    assert_eq!(battle["terrain"], serde_json::json!("Równina")); // i18n-allow: game data terrain label (terrain-combat table)
+    assert_eq!(battle["terrain"], serde_json::json!("rownina")); // web `terenBazowy` (`main.ts:42635`)
     assert_eq!(battle["canRetreat"], serde_json::json!(true));
 }
 
