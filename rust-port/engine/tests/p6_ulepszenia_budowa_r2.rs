@@ -49,6 +49,7 @@ use civ_engine::domain::improvement_build::{
 use civ_engine::domain::improvements::TerrainType;
 use civ_engine::domain::playable::{PlayableCity, PlayableTerrain};
 use civ_engine::domain::start_position::Overlay;
+use civ_engine::domain::turn_economy_loop::run_session_economy_tick;
 use civ_engine::{CityId, PlayableGame, PlayerId, PositionDto, StartGameParams};
 use serde_json::Value;
 
@@ -112,6 +113,21 @@ struct Snap {
     pool: f64,
     forest: usize,
     wood: f64,
+}
+
+/// Wood the city economy of the next turn adds (or takes) by itself. The web runs `advanceCityEconomy`
+/// (`main.ts:38356`) before the clearing tick (`:38710`) in the same turn, so a clearing grant is the measured change
+/// of the stock minus this. The economy itself is checked against the web vectors in `p6_ekonomia_tury.rs`.
+fn economy_wood(game: &PlayableGame) -> f64 {
+    let tick = run_session_economy_tick(game.state());
+    let after: f64 = tick
+        .cities
+        .iter()
+        .zip(&game.state().cities)
+        .filter(|(_, c)| c.owner_id.get() == HUMAN_OWNER)
+        .filter_map(|(city, _)| city.surowce.as_ref()?.get("drewno").copied())
+        .sum();
+    after - snapshot(game).wood
 }
 
 fn snapshot(game: &PlayableGame) -> Snap {
@@ -476,12 +492,13 @@ fn k3_wycinka_koszt_startu_cofniecie_plon_i_koniec_lasu() {
     // Ponowny start i koniec tury: plon drewna z danych (`praca_per_tura`), las znika.
     game.build_improvement("wyrab", q, r)
         .expect("ponowny start");
+    let economy = economy_wood(&game);
     game.advance_turn().expect("koniec tury: plon wycinki");
     let finished = snapshot(&game);
     assert!(
-        (finished.wood - before.wood - 50.0).abs() < 1e-9,
+        (finished.wood - before.wood - economy - 50.0).abs() < 1e-9,
         "plon wycinki: oczekiwano 50 drewna, jest {}",
-        finished.wood - before.wood
+        finished.wood - before.wood - economy
     );
     assert_eq!(
         finished.forest,
@@ -502,10 +519,11 @@ fn k3_zakonczona_wycinka_nie_plynie_ponownie() {
     game.build_improvement("wyrab", q, r).expect("start");
     game.advance_turn().expect("koniec tury");
     let after_first = snapshot(&game);
+    let economy = economy_wood(&game);
     game.advance_turn().expect("kolejna tura");
     assert_eq!(
         snapshot(&game).wood,
-        after_first.wood,
+        after_first.wood + economy,
         "zakonczona wycinka nie moze dawac drewna w kolejnych turach"
     );
 }
@@ -579,6 +597,7 @@ fn k4_zapis_w_srodku_wycinki_daje_ten_sam_dalszy_przebieg() {
         snapshot(&game),
         "odczyt zmienil stan wycinki"
     );
+    let economy = economy_wood(&game);
     game.advance_turn().expect("tura oryginalu");
     loaded.advance_turn().expect("tura wczytanego zapisu");
     assert_eq!(
@@ -587,7 +606,7 @@ fn k4_zapis_w_srodku_wycinki_daje_ten_sam_dalszy_przebieg() {
         "wczytany zapis w srodku wycinki prowadzi inaczej niz oryginal"
     );
     assert!(
-        (snapshot(&loaded).wood - snapshot(&base).wood - 50.0).abs() < 1e-9,
+        (snapshot(&loaded).wood - snapshot(&base).wood - economy - 50.0).abs() < 1e-9,
         "wczytana wycinka nie dala plonu"
     );
 }
@@ -703,15 +722,18 @@ fn k7_wycinka_zgodna_z_wektorami_weba() {
     game.build_improvement("wyrab", q, r)
         .expect("start wycinki");
     let mut expected_wood = before.wood;
+    let mut economy_total = 0.0;
     for grant in &grants {
+        let economy = economy_wood(&game);
+        economy_total += economy;
         game.advance_turn().expect("tura");
-        expected_wood += grant;
+        expected_wood += grant + economy;
         assert!(
             (snapshot(&game).wood - expected_wood).abs() < 1e-9,
             "plon tury nie zgadza sie z webem (oczekiwano {expected_wood})"
         );
     }
-    assert!((snapshot(&game).wood - before.wood - web_total).abs() < 1e-9);
+    assert!((snapshot(&game).wood - before.wood - economy_total - web_total).abs() < 1e-9);
     assert_eq!(snapshot(&game).forest, before.forest - 1, "las po wycince");
 }
 

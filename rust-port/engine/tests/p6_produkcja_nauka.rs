@@ -331,7 +331,6 @@ fn research_ends_from_city_science_alone() {
     let target = game.human_research_view().expect("view").available[0].clone();
     game.set_research_target(&target).expect("target");
     let cost = f64::from(game.human_research_view().expect("view").target_cost);
-    let turns = (cost / science).ceil() as u32;
     let has = |g: &PlayableGame| {
         g.state()
             .stores
@@ -339,14 +338,21 @@ fn research_ends_from_city_science_alone() {
             .get(&HUMAN)
             .is_some_and(|set| set.contains(&target))
     };
-    for turn in 1..=turns {
+    // D6-104: the city grows during these turns, so the Science of a turn changes. The web banks the Science of the
+    // tick before the growth of the same turn (`main.ts:38897-39013`, growth `:39930`), so the research ends in the
+    // first turn whose summed pre-turn city Science reaches the cost.
+    let mut pool = 0.0;
+    let mut turn = 0;
+    while pool < cost {
+        turn += 1;
         assert!(!has(&game), "researched before turn {turn}");
+        assert!(turn <= 200, "the research never ends");
+        pool += city_science_by_city(game.state(), PlayerId::new(HUMAN))
+            .values()
+            .sum::<f64>();
         game.advance_turn().expect("turn");
     }
-    assert!(
-        has(&game),
-        "{target} costs {cost}, science {science}, {turns} turns"
-    );
+    assert!(has(&game), "{target} costs {cost}, {turn} turns");
 }
 
 #[test]

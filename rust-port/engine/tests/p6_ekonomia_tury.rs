@@ -28,11 +28,17 @@ const QUEUE_CANDIDATES: [&str; 8] = [
     "garncarnia",
 ];
 
+/// The start of `p6_unit_replace_l3_state` (fixture map, unit 1 moved one hex right before the turn).
+const FIXTURE_START: &str = "fixture-start";
+
 /// `(name, civilization, difficulty, seed, queue a building)`.
-const GAMES: [(&str, &str, &str, u32, bool); 3] = [
+const GAMES: [(&str, &str, &str, u32, bool); 5] = [
     ("normal-rzymianie-build", "rzymianie", "Normalny", 11, true),
     ("easy-grecy-idle", "grecy", "Łatwy", 7, false), // i18n-allow: difficulty label of the start params
     ("hard-egipt-build", "egipt", "Trudny", 3, true), // i18n-allow: difficulty label of the start params
+    (FIXTURE_START, "rzymianie", "Normalny", 7, false),
+    // `StartGameParams::default()` (seed 42): the ordinary new game of `p6_produkcja_kolejka`.
+    ("default-build", "rzymianie", "Normalny", 42, true),
 ];
 
 fn params(civ_id: &str, difficulty: &str, seed: u32) -> StartGameParams {
@@ -55,7 +61,22 @@ fn human_city_id(state: &PlayableState) -> u64 {
 }
 
 /// A new game whose first city was founded by the player command, with a building queued by command.
-fn start(civ: &str, difficulty: &str, seed: u32, queue: bool) -> (PlayableGame, Option<String>) {
+fn start(
+    name: &str,
+    civ: &str,
+    difficulty: &str,
+    seed: u32,
+    queue: bool,
+) -> (PlayableGame, Option<String>) {
+    if name == FIXTURE_START {
+        let mut game =
+            PlayableGame::new_with_fixture_map(params(civ, difficulty, seed)).expect("fixture");
+        let from = game.state().units[0].position;
+        game.select_unit(1).expect("select");
+        game.move_unit(1, PositionDto::new(from.x() + 1, from.y()))
+            .expect("move");
+        return (game, None);
+    }
     let mut game = PlayableGame::new(params(civ, difficulty, seed)).expect("new game");
     game.found_first_city(None).expect("first city");
     let mut queued = None;
@@ -177,8 +198,8 @@ fn techs_by_turn(mut game: PlayableGame) -> Vec<BTreeSet<String>> {
         .collect()
 }
 
-fn scenario_inputs(civ: &str, difficulty: &str, seed: u32, queue: bool) -> Value {
-    let (game, _) = start(civ, difficulty, seed, queue);
+fn scenario_inputs(name: &str, civ: &str, difficulty: &str, seed: u32, queue: bool) -> Value {
+    let (game, _) = start(name, civ, difficulty, seed, queue);
     let mut inputs = inputs_of(&game);
     inputs["techsByTurn"] = json!(techs_by_turn(game));
     inputs
@@ -237,7 +258,7 @@ fn live_session_matches_the_oracle_inputs() {
     let committed: Value = serde_json::from_str(INPUTS).expect("inputs json");
     for (name, civ, difficulty, seed, queue) in GAMES {
         assert_eq!(
-            scenario_inputs(civ, difficulty, seed, queue),
+            scenario_inputs(name, civ, difficulty, seed, queue),
             committed[name],
             "{name}"
         );
@@ -247,7 +268,7 @@ fn live_session_matches_the_oracle_inputs() {
 #[test]
 fn advance_turn_gives_the_web_population_treasury_and_build_queue_every_turn() {
     for (name, civ, difficulty, seed, queue) in GAMES {
-        let (mut game, _) = start(civ, difficulty, seed, queue);
+        let (mut game, _) = start(name, civ, difficulty, seed, queue);
         let city = human_city_id(game.state());
         let web = expected(name);
         let web = web.as_array().expect("turns");
@@ -266,7 +287,7 @@ fn advance_turn_gives_the_web_population_treasury_and_build_queue_every_turn() {
 #[test]
 fn a_save_in_the_middle_gives_the_same_following_turns() {
     for (name, civ, difficulty, seed, queue) in GAMES {
-        let (mut continued, _) = start(civ, difficulty, seed, queue);
+        let (mut continued, _) = start(name, civ, difficulty, seed, queue);
         for _ in 0..4 {
             continued.advance_turn().expect("turn");
         }
@@ -296,7 +317,7 @@ fn dump_ekonomia_inputs() {
         .map(|&(name, civ, difficulty, seed, queue)| {
             (
                 name.to_owned(),
-                scenario_inputs(civ, difficulty, seed, queue),
+                scenario_inputs(name, civ, difficulty, seed, queue),
             )
         })
         .collect();

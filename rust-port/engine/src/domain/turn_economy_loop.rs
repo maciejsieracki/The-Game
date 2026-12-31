@@ -1498,6 +1498,10 @@ pub fn run_session_economy_tick(state: &PlayableState) -> SessionEconomyTick {
 
     let mut def_handlu = init_owner_default_podzial_handlu(&human_list, &ai_owners);
     let mut def_pracy = init_owner_default_podzial_pracy(&human_list, &ai_owners);
+    // Web `aiSeedPodzialHandlu` (`ai.ts:7634`, pin `07d2fbd72`) for every AI owner, as `city_science_by_city` does.
+    for &ai in &ai_owners {
+        def_handlu.insert(ai, ai_seed_podzial_handlu());
+    }
     for city in &cities {
         seed_city_owner_defaults_podzial(
             city,

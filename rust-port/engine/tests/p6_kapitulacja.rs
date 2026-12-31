@@ -243,8 +243,28 @@ fn assert_snapshot(name: &str, turn: usize, st: &PlayableState, snap: &Value) {
 
 /// Obrona r1 (Z1): stan kroków przejęcia (wykonanych z tekstu pinu) po turze. `full = false` (E2E przez
 /// `advance_turn`): faza Diplomacy tej samej tury może zmienić wojny i metę par, więc te dwa pola są pomijane.
-#[allow(clippy::too_many_lines)]
 fn assert_capture_steps(name: &str, turn: usize, st: &PlayableState, snap: &Value, full: bool) {
+    assert_capture_steps_with(name, turn, st, snap, full, &Economy::default());
+}
+
+/// Treasury and Work pool changes of the city economy up to a turn, by web owner (the pinned N3 run has none).
+#[derive(Debug, Default)]
+struct Economy {
+    treasury: BTreeMap<i64, f64>,
+    work: BTreeMap<i64, f64>,
+    /// Population change of the growth step by city id, on top of the pinned N3 population.
+    population: BTreeMap<u64, f64>,
+}
+
+#[allow(clippy::too_many_lines)]
+fn assert_capture_steps_with(
+    name: &str,
+    turn: usize,
+    st: &PlayableState,
+    snap: &Value,
+    full: bool,
+    economy: &Economy,
+) {
     let ctx = format!("{name} tura {turn}");
     // Stolice (`capitalCityIdByOwner` ↔ `is_capital`).
     let mut rust_cap: Vec<(i64, u64)> = st
@@ -300,7 +320,7 @@ fn assert_capture_steps(name: &str, turn: usize, st: &PlayableState, snap: &Valu
         };
         assert_eq!(
             rust_tr,
-            pin_tr.get(o).copied().unwrap_or(0.0),
+            pin_tr.get(o).copied().unwrap_or(0.0) + economy.treasury.get(o).copied().unwrap_or(0.0),
             "{ctx}: skarbiec {o}"
         );
         assert_eq!(
@@ -309,7 +329,7 @@ fn assert_capture_steps(name: &str, turn: usize, st: &PlayableState, snap: &Valu
                 .get(&so)
                 .copied()
                 .unwrap_or(0.0),
-            pin_pr.get(o).copied().unwrap_or(0.0),
+            pin_pr.get(o).copied().unwrap_or(0.0) + economy.work.get(o).copied().unwrap_or(0.0),
             "{ctx}: pula Pracy {o}"
         );
     }
@@ -430,6 +450,18 @@ fn assert_snapshot_opts(
     snap: &Value,
     check_ever: bool,
 ) {
+    assert_snapshot_with(name, turn, st, snap, check_ever, &Economy::default());
+}
+
+/// Like [`assert_snapshot_opts`], with the city economy of `advance_turn` added to the pinned N3 values.
+fn assert_snapshot_with(
+    name: &str,
+    turn: usize,
+    st: &PlayableState,
+    snap: &Value,
+    check_ever: bool,
+    economy: &Economy,
+) {
     let ctx = format!("{name} tura {turn}");
     for c in snap["cities"].as_array().expect("cities") {
         let cid = CityId::new(id_of(&c["id"]));
@@ -440,8 +472,9 @@ fn assert_snapshot_opts(
             "{ctx}: wlasciciel"
         );
         assert_eq!(
-            u64::from(rc.population),
-            c["population"].as_u64().expect("pop"),
+            f64::from(rc.population),
+            c["population"].as_u64().expect("pop") as f64
+                + economy.population.get(&cid.get()).copied().unwrap_or(0.0),
             "{ctx}: ludnosc"
         );
         assert_eq!(
@@ -662,6 +695,75 @@ fn no_city_ends_siege_only() {
 }
 
 /// E2E przez produkcyjny tick: `PlayableGame::advance_turn` (faza Economy) — tura 1 flaga, tura 2 przejęcie.
+/// D6-104: `advance_turn` also runs the city economy (web `main.ts:38356` tick, `:38897-38978` banking,
+/// `:39765` production), which the pinned N3 run does not. The values come from the web functions of the pin,
+/// see `p6_ekonomia_vectors/gen-kapitulacja.mjs`.
+fn web_economy(turn: usize) -> Economy {
+    let all: Value = serde_json::from_str(include_str!(
+        "p6_ekonomia_vectors/kapitulacja-expected.json"
+    ))
+    .expect("oracle json");
+    let map = |k: &str| -> BTreeMap<i64, f64> {
+        all["turns"][turn][k]
+            .as_object()
+            .expect(k)
+            .iter()
+            .map(|(o, v)| (o.parse().expect("owner"), v.as_f64().expect("value")))
+            .collect()
+    };
+    let population = all["turns"][turn]["population"]
+        .as_object()
+        .expect("population")
+        .iter()
+        .map(|(id, v)| {
+            (
+                id.strip_prefix("city").unwrap_or(id).parse().expect("city"),
+                v.as_f64().expect("delta"),
+            )
+        })
+        .collect();
+    Economy {
+        treasury: map("treasury"),
+        work: map("work"),
+        population,
+    }
+}
+
+fn map_inputs() -> Value {
+    let state = build_state(&vectors()["tickCases"][0]);
+    let near = |p: PositionDto| p.x() <= 12 && p.y() <= 12;
+    serde_json::json!({
+        "tiles": state.map.tiles.iter().filter(|t| near(t.position))
+            .map(|t| serde_json::json!([t.position.x(), t.position.y(), format!("{:?}", t.terrain)]))
+            .collect::<Vec<_>>(),
+        "features": state.map.features.hexes.iter().filter(|f| near(f.position))
+            .map(|f| serde_json::json!([f.position.x(), f.position.y(), f.river, f.deposit]))
+            .collect::<Vec<_>>(),
+        "improvements": state.map.improvements.iter().filter(|i| near(i.position))
+            .map(|i| serde_json::json!([i.position.x(), i.position.y(), i.ulepszenie, i.ulepszenia]))
+            .collect::<Vec<_>>(),
+    })
+}
+
+#[test]
+fn live_map_matches_the_economy_oracle_inputs() {
+    let committed: Value =
+        serde_json::from_str(include_str!("p6_ekonomia_vectors/kapitulacja-inputs.json"))
+            .expect("inputs json");
+    assert_eq!(map_inputs(), committed);
+}
+
+/// Writes the map for `gen-kapitulacja.mjs`: `cargo test --test suite_gNN dump_kapitulacja_map -- --ignored`.
+#[test]
+#[ignore = "writes the oracle inputs"]
+fn dump_kapitulacja_map() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/p6_ekonomia_vectors/kapitulacja-inputs.json"
+    );
+    std::fs::write(path, map_inputs().to_string()).expect("write inputs");
+}
+
 #[test]
 fn advance_turn_runs_capitulation_end_to_end() {
     let v = vectors();
@@ -690,8 +792,22 @@ fn advance_turn_runs_capitulation_end_to_end() {
             .map(|x| x.as_str().expect("s"))
             .collect();
         assert_eq!(steps, pin_log, "advance_turn tura {t}");
-        assert_snapshot_opts("advance_turn", t, game.state(), snap, false);
-        assert_capture_steps("advance_turn", t, game.state(), snap, false);
+        assert_snapshot_with(
+            "advance_turn",
+            t,
+            game.state(),
+            snap,
+            false,
+            &web_economy(t),
+        );
+        assert_capture_steps_with(
+            "advance_turn",
+            t,
+            game.state(),
+            snap,
+            false,
+            &web_economy(t),
+        );
     }
     let cap = game.last_siege_tick().entries[0]
         .capitulation

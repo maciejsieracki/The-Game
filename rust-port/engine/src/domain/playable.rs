@@ -2908,6 +2908,18 @@ impl PlayableGame {
         // P6-WIRE-R7K7C (zarzut obrony r1): migawka ekonomii cofa przyrosty skarbcow/pul Pracy zastosowane przez
         // faze Diplomacy, gdy tura nie zostanie zaliczona (kolejka niekompletna).
         let economy_before = self.state.economy.clone();
+        // D6-104: web keeps the human treasuries apart from `aiSkarbiecByOwner`, so an entry of a seat that is human
+        // now (it was AI before) is not read by the web and is dropped here.
+        let humans: Vec<u64> = self
+            .state
+            .players
+            .iter()
+            .filter(|p| p.is_human)
+            .map(|p| p.id.get())
+            .collect();
+        for owner in humans {
+            self.state.economy.ai_treasury_by_owner.remove(&owner);
+        }
         // R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (K3): tick wycinek zmienia mape (las) i stan wycinek;
         // niekompletna kolejka faz cofa tez te zmiany.
         let map_before = self.state.map.clone();
@@ -2972,6 +2984,12 @@ impl PlayableGame {
                     eprintln!("[Oblezenie] Blad atrycji (miasto {}): {error}", city.get());
                 }
                 self.last_siege_tick = report;
+            }
+            // D6-104: web banks the treasuries after the siege tick.
+            if entry.phase() == TurnPhase::Economy {
+                if let Some(tick) = city_turn.as_ref() {
+                    self.bank_city_economy(tick);
+                }
             }
             // P6-ZWYCIESTWO-WIRING: sprawdzenie zwyciestwa/porazki gracza na fazie Victory (pin main.ts:43441-43483).
             // Semantyka bledu jak w pinie: blad sprawdzenia jest logowany (pin: console.error w catch) i tura
@@ -4164,28 +4182,12 @@ impl PlayableGame {
     }
 
     /// R-CLAUDE-D6-TURA-EKONOMIA-20261231 (D6-104): web `advanceCityEconomy` (`main.ts:38356`) with the central food
-    /// block (`:38569`) and its banking (human `:38897-38905`, AI `:38950-38978`, `OwnerBank::apply_treasury`) in the
-    /// Economy phase. Writes the human treasury, the AI treasuries (a missing entry reads as 0, web `?? 0`,
-    /// `main.ts:38958`), the city stock and the central food states. Science is not banked here: it belongs to
-    /// `ai_turn_research` / `player_research`. The returned tick drives production and growth later in the turn.
+    /// block (`:38569`) in the Economy phase. Writes the city stock and the central food states before the hex
+    /// clearings (`:38710`); the treasuries are banked after the siege tick (`bank_city_economy`). Science is not
+    /// banked here: it belongs to `ai_turn_research` / `player_research`. The returned tick drives banking,
+    /// production and growth later in the turn.
     fn run_city_economy_phase(&mut self) -> crate::domain::turn_economy_loop::SessionEconomyTick {
         let tick = crate::domain::turn_economy_loop::run_session_economy_tick(&self.state);
-        for bank in &tick.outcome.banks {
-            let Ok(owner) = u64::try_from(bank.owner_id) else {
-                continue;
-            };
-            if bank.is_human && owner == HUMAN_PLAYER_ID.get() {
-                self.state.economy.treasury = bank.apply_treasury(self.state.economy.treasury);
-            } else if !bank.is_human {
-                let treasury = self
-                    .state
-                    .economy
-                    .ai_treasury_by_owner
-                    .entry(owner)
-                    .or_insert(0.0);
-                *treasury = bank.apply_treasury(*treasury);
-            }
-        }
         for city in &tick.cities {
             if let (Ok(id), Some(stock)) = (city.id.parse::<u64>(), &city.surowce) {
                 self.state.economy.city_stock.insert(id, stock.clone());
@@ -4198,6 +4200,29 @@ impl PlayableGame {
                 .insert(*owner, food.clone());
         }
         tick
+    }
+
+    /// Web banking of the treasuries (human `main.ts:38897-38905`, AI `:38950-38978`), after the siege tick
+    /// (`:38808-38872`). The human sum was taken before the siege (`playerEcon`); the AI owners are those that own a
+    /// city now (`aiOwnerIds`, `:38950`), and a missing AI treasury reads as 0 (web `?? 0`, `:38958`).
+    fn bank_city_economy(&mut self, tick: &crate::domain::turn_economy_loop::SessionEconomyTick) {
+        for bank in &tick.outcome.banks {
+            let Ok(owner) = u64::try_from(bank.owner_id) else {
+                continue;
+            };
+            if bank.is_human && owner == HUMAN_PLAYER_ID.get() {
+                self.state.economy.treasury = bank.apply_treasury(self.state.economy.treasury);
+            } else if !bank.is_human && self.state.cities.iter().any(|c| c.owner_id.get() == owner)
+            {
+                let treasury = self
+                    .state
+                    .economy
+                    .ai_treasury_by_owner
+                    .entry(owner)
+                    .or_insert(0.0);
+                *treasury = bank.apply_treasury(*treasury);
+            }
+        }
     }
 
     /// Web tick wycinek w turze (`main.ts:38710-38755`, faza Economy): wlasciciel-czlowiek dostaje plon
@@ -5424,6 +5449,28 @@ mod clearing_city_tests {
                         - wood_in_stock(game.state.economy.city_stock.get(&id))
                 })
                 .sum();
+        // Web per city production (`main.ts:39765-39779`): a city with an empty queue puts its whole Work into the
+        // imperial pool, so the turn adds that gain (and pays the improvement upkeep, `:39967`); a refund of the
+        // clearing cost would come on top of it.
+        let tick = crate::domain::turn_economy_loop::run_session_economy_tick(&game.state);
+        let human = HUMAN_OWNER_ID;
+        let city_work: f64 = tick
+            .outcome
+            .tick
+            .result
+            .per_city
+            .iter()
+            .filter(|city| city.owner_id == human)
+            .map(|city| city.do_budynkow + city.do_puli)
+            .sum();
+        let upkeep = tick
+            .outcome
+            .tick
+            .result
+            .praca_upkeep_by_owner
+            .get(&human)
+            .copied()
+            .unwrap_or(0.0);
 
         game.advance_turn().expect("koniec tury");
 
@@ -5433,7 +5480,7 @@ mod clearing_city_tests {
         );
         assert_eq!(
             game.praca_pool(),
-            pool_after_start,
+            (pool_after_start + city_work - upkeep).max(0.0),
             "miasto nie moze zwracac Pracy"
         );
         assert_eq!(game.state.map.tiles[index].terrain, PlayableTerrain::Plains);

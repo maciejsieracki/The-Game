@@ -334,6 +334,12 @@ pub(crate) fn run_population_growth(state: &mut PlayableState, tick: &SessionEco
         .map(|city| {
             let mut growth = GrowthCity::new(city.clone());
             let id = city.id.parse::<u64>().ok();
+            // The web passes the live cities: the siege tick between the tick and the growth may have changed the
+            // population and the owner of a city (`applyCapturePopulationLoss`).
+            if let Some(live) = id.and_then(|id| state.cities.iter().find(|c| c.id.get() == id)) {
+                growth.city.population = f64::from(live.population);
+                growth.city.owner_id = i64::try_from(live.owner_id.get()).unwrap_or(-1);
+            }
             growth.hunger_loss_ulamkowy = id
                 .and_then(|id| state.economy.city_growth_by_city.get(&id))
                 .and_then(|g| g.hunger_fraction);
