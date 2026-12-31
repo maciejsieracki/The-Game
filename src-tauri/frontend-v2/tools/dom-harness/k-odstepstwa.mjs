@@ -67,6 +67,10 @@ export const ODSTEPSTWA = {
     { key: 'k08d-wealth-podzial-daninalblgen-handel-za', loc: 'tools/i18n-web-divergence.json (klucz); tekst w wyjściu pinu run-k08d-wealth-pin' },
     { key: 'k08d-wealth-koszt-utrzymania-rownowaga-w', loc: 'tools/i18n-web-divergence.json (klucz); tekst w wyjściu pinu run-k08d-wealth-pin' },
     { key: 'k08d-wealth-utrzymanie-rownowaga-w-pieniad', loc: 'tools/i18n-web-divergence.json (klucz); tekst w wyjściu pinu run-k08d-wealth-pin' },
+    // R6 (wariant a, poz. 44 rejestru: nazwy z kodu → zwykłe słowa): etykieta karty, „Pula +=” i krok algorytmu „cap/−=/×=”.
+    { key: 'k08d-wealth-rownowaga-w', loc: 'src/ui/cityPanel/k08d-wealth.ts:176 (etykieta „Procent równowagi”; pin cityPanel.ts:5013 „Równowaga W”)' },
+    { key: 'k08d-wealth-pula-wplyw-z-daninalblgen', loc: 'src/ui/cityPanel/k08d-wealth.ts:182 (krok „Kolejność ticku”; pin cityPanel.ts:5019 „Pula +=”)' },
+    { key: 'k08d-wealth-cap-w-1-pula', loc: 'src/ui/cityPanel/k08d-wealth.ts:183 (krok „Kolejność ticku”; pin cityPanel.ts:5020 „W < cap … −= … ×=”)' },
   ],
   'run-k08e-pin': [
     { key: 'k08e-magazyn-ulamek-ponizej-1-zostaje', loc: 'tools/i18n-web-divergence.json (klucz); tekst w wyjściu pinu run-k08e-pin' },
