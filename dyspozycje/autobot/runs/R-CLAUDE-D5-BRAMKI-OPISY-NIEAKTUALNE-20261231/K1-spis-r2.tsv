@@ -18,7 +18,7 @@ lp	wpis	pole	werdykt	dowod (polecenie i wynik / miejsce w CI)
 17	bramki.rust-testy-po-lint	opis	ZGODNE	rust-renderer.yml (10) i rust-engine.yml (14) zawieraja `success() || failure()`
 18	bramki.web-compare-high-straznik	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
 19	bramki.web-compare-high-testy	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
-20	bramki.web-compare-podsumowanie-skrypt	opis	ZGODNE	rust-renderer.yml:486-489 krok "Web compare summary" uruchamia `node tools/web-compare-podsumowanie.mjs --baseline`; okreslenie "Step Summary" oznacza zapis do podsumowania kroku (zgodne z CI, nazwa kroku w CI rozni sie); bez zmiany tekstu
+20	bramki.web-compare-podsumowanie-skrypt	opis	ZAKTUALIZOWANE	rust-renderer.yml:486-489 krok "Web compare summary (every scene of medium and high)" uruchamia `node tools/web-compare-podsumowanie.mjs --baseline`; r2 poprawka: "Step Summary" (krok, ktorego CI nie ma) zastapione nazwa kroku z CI, tekst opisu map:138 i :445, powod :677; asercja D5-OPISY w bramki-przed-push.test.mjs (68/68)
 21	bramki.web-compare-podsumowanie-testy	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
 22	bramki.web-compare-lokalnie-testy	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
 23	bramki.web-compare-lokalnie	opis	NIEODTWORZONE-OZNACZONE	tools/web-compare-lokalnie.mjs:44,51 domyslne sceny/jakosci (r1); czas ok. 45 s zimno NIEODTWORZONY (brak lavapipe i Chromium w srodowisku), oznaczony w opisie

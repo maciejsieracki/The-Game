@@ -1186,3 +1186,13 @@ test('D5-94: client-testy runs the two CI steps of client-tests (bridge tests on
   assert.equal(includes.length, 6, `bridge.rs is included by ${includes.join(', ')}`);
   assert.ok(includes.includes('engine_bridge_renderer.rs'), 'the bridge tests run once in engine_bridge_renderer');
 });
+
+test('D5-OPISY: the descriptions name the CI step of the web compare summary as it is named in rust-renderer.yml, and no description names a step that does not exist', () => {
+  const stepName = 'Web compare summary (every scene of medium and high)';
+  const yml = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'rust-renderer.yml'), 'utf8');
+  assert.ok(yml.includes(`- name: ${stepName}\n`), 'CI step name of the web compare summary');
+  const mapText = readFileSync(path.join(REPO_ROOT, 'tools', 'bramki-przed-push.map.json'), 'utf8');
+  assert.ok(!mapText.includes('Step Summary'), 'no description names the step "Step Summary", which CI does not have');
+  const cited = mapText.split('Web compare summary w rust-renderer.yml (linie 486-489)').length - 1;
+  assert.equal(cited, 3, 'the three descriptions cite the step by its CI name and the lines of the step');
+});
