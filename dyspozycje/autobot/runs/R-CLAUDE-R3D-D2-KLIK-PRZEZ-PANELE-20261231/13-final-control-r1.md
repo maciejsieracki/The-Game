@@ -1,0 +1,30 @@
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
+TEMAT: R-CLAUDE-R3D-D2-KLIK-PRZEZ-PANELE-20261231 (D2-89), runda 1/10, Final Control
+GOAL: Panele bitwy z pointer-events: none nie wchodzą do obszaru kliku okna paneli i pozostają widoczne (Windows i Linux); element z pointer-events: auto w panelu none bierze mysz.
+ZMIANY/COMMIT: Ocenione: e14208e7d4 (gałąź claude-wip/d2-klik-przez-panele), baza b1402c97892deb138acb7979d6a86fd6f33d4fd0. Zakres względem bazy = allowlista: src-tauri/frontend-v2/src/battlePanels/page.ts, page.test.mjs, dyspozycje/.../R-CLAUDE-R3D-D2-KLIK-PRZEZ-PANELE-20261231/ (00-dispatch.md, tabela-paneli.md). Brak zmian w gra/, rust-port/engine/src, .github/, gpu3d/scene.rs, gpu3d/runtime.rs, panel_window.rs. Commity 6a50548f5e (kod + test + tabela) i e14208e7d4 (poprawka tabeli). Test-only zmiana: w page.test.mjs 0 usuniętych linii (diff: tylko dodane). Worktree tymczasowy usunięty; node_modules tylko symlink w nim.
+TESTY:
+Kryteria końca (K1), pomiar na e14208e7d4:
+| kryterium | pomiar (polecenie i wynik) | wynik |
+|---|---|---|
+| K1.1 tabela paneli: panel, pointer-events w web (plik:linia), w porcie, bierze mysz, widoczny | Otwarta tabela-paneli.md (9 wierszy, kolumny zgodne). Sprawdzone cytaty przez git show 07d2fbd72 i grep w porcie: web siegeHud1E.ts:109 i :167 (pointer-events none, potwierdzone), battleScene.ts:11759-11765 (styl wrap bez pointerEvents), battleHudTheme.ts:337 (deklaracja) i :338-346 (styl), battleScene.ts:2905, 2971, 3248 (auto), 3400, 7818, 9948 (none). Port: siegeHud1E.ts:110 i :168, battleLayer.ts:178, 188, 222, 241, tempoMinimap.ts:58-63 (bez pointerEvents). Nazwy testów i linie page.test.mjs:102, 121-134; page.layer.test.mjs:89, 198; page.minimap.test.mjs:194 zgodne z tabelą. | spełnione |
+| K1.2 test: panele none nie wchodzą do obszaru kliku; dane z prawdziwych modułów i strony; test czerwieni po cofnięciu | node --test src/battlePanels/page.test.mjs page.minimap.test.mjs page.layer.test.mjs: 29/29 pass, rc=0. Mutacja: page.ts:106 `return [own, ...inside];` zamieniona na `return [own];` -> page.test.mjs: "not ok 5 - a button inside a panel that does not take the mouse takes it..." (fail 1, pass 6). Plik przywrócony z kopii, cmp zgodny. Dane przez send(state) i getBoundingClientRect strony, bez ręcznego input=false. | spełnione |
+| K1.3 element pointer-events: auto w panelu none bierze mysz, jak w web | Test "a button inside a panel..." przechodzi (page.test.mjs:121-134, wejście [20, true]). Dowód jest na syntetycznym przycisku dopisanym w teście; realny element auto w porcie nie istnieje (wiersz 8 tabeli: górny pasek bez przycisków). | spełnione w zakresie mechanizmu; NIEPOTWIERDZONE na realnym elemencie |
+| K1.4a istniejące testy nie usunięte ani nie osłabione | git diff b1402c97..e14208e7d4 -- page.test.mjs | grep '^-[^-]' -> 0 linii. | spełnione |
+| K1.4b bramki zielone | node tools/bramki-przed-push.mjs: rc=0, "Zielone: git-diff-check, i18n-kod-en, frontend-v2-szybkie, frontend-v2-newgame-rust-path, frontend-ci-sciezki-testy"; "Czerwone: -". Osobno: npm run typecheck (tsc) rc=0; npm run check rc=0; npm run test:i18n rc=0; npm run harness:i18n rc=0 (WYNIK: PASS); npm run harness:i18n:mutate: wszystkie mutanty CZERWONY (oczekiwane), w tym M22-M27; npm run typecheck:harness (tsc) bez błędów; node tools/i18n/check-new-code-en.mjs --base b1402c97 --head HEAD: 0 trafień, 46 dodanych linii w 2 plikach, rc=0; git diff --check rc=0. | spełnione dla bramek frontu; patrz BLOKADY (cargo, długie bramki) |
+| K1.5 Windows: panele nie wycinają obszaru kliku, mysz przez okno | Nie mierzono (brak Windows w kontenerze). panel_window.rs (doc „Platforms”, linie 32-43) opisuje Windows jako nieprzycinane okno z takes_mouse i zapisuje „Not measured”. | nie da się zmierzyć tutaj: potwierdzi próba właściciela (Q25) |
+
+Zarzuty:
+1. Cytaty tabeli (battleScene.ts:11768, battleHudTheme.ts:337). W e14208e7d4 już poprawione: wiersz 3 cytuje battleScene.ts:11759-11765 (styl wrap; grep po "11768" w runs/ pusty) oraz battleHudTheme.ts:338-346 ze wskazaniem, że :337 to deklaracja funkcji. Zweryfikowane na git show 07d2fbd72. Wniosek (brak pointer-events, czyli auto) prawdziwy.
+2. Syntetyczny przycisk dla kryterium 3. Prawdziwe: dowód to element zastępczy (page.test.mjs:125). Tabela opisuje to wprost w sekcji „Kryterium 3 ... zakres dowodu” i w wierszu 8. Wymóg „opisać wprost” spełniony.
+3. Kaskada w Chromium nie sprawdzona. Tabela mówi wprost „NIE SPRAWDZONO”. Uzasadnienie w tabeli sprawdzone: w przeglądarce pointer-events dziedziczy się, więc potomek bez jawnej wartości dostaje none i jest odrzucany; w jsdom wartość jest pusta i też odrzucana; przycisk z auto daje auto w obu środowiskach. Test w tym przypadku nie zależy od różnicy. Zastrzeżenie techniczne (nie blokuje): w przeglądarce potomkowie elementu auto też dziedziczą auto i trafią do listy prostokątów (nadmiarowo, bez szkody dla trafień), czego jsdom nie pokaże.
+
+Werdykt per zarzut: 1 — NAPRAW (już wprowadzone w e14208e7d4); 2 — NAPRAW (już opisane w tabeli); 3 — NAPRAW (już opisane w tabeli; uzasadnienie zgodne z kodem).
+
+Nie uruchomiono przez FC: cargo test --features gpu3d --lib, clippy (z cechą i bez), cargo fmt --check, bridge_contract, gpu3d-lokalnie, harness:mapa-duza, harness:newgame (Chromium/Playwright). Powód: w zakresie nie ma zmian w Rust ani w lib.rs; długie i CI-only bramki wg wyniku bramki-przed-push, zrobi CI. Do potwierdzenia przed integracją, jeśli operator chce pełnej kontroli.
+
+BLOKADY: Brak blokad kodu. Otwarte: (a) realny element auto w porcie (pasek bitwy, wiersz 8) jeszcze nie istnieje, więc kryterium 3 jest potwierdzone tylko na elemencie zastępczym; (b) zachowanie na Windows NIE_ZMIERZONO (Q25, DO DECYZJI CZŁOWIEKA / próba właściciela); (c) Chromium nie sprawdzony; (d) cargo i długie bramki nie uruchomione przez FC.
+
+RUNDY: 1/10. Werdykt: PASS-WITH-NOTES. Zarzuty 1-3 nie wymagają kolejnej rundy.
+NASTĘPNY KROK: Integracja orkiestratora (bez zmian kodu). Przed READY_FOR_DEPLOY: potwierdzenie cargo/CI oraz (a) i (b) jako uwagi dla właściciela; nie rozstrzygam ich tutaj.
+DEPLOY/PUSH: NIE WYKONANO

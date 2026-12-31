@@ -6,7 +6,7 @@ import { JSDOM } from 'jsdom';
 import { createI18n, sourcesFromGlob } from '../i18n/core.ts';
 import { createSettingsPanel, createLanguageSwitch } from '../ui/languageSwitch.ts';
 import { presentHexInfo } from './hexInfoPresenter.ts';
-import { createLanguageSetting } from './languageSetting.ts';
+import { createLanguageSetting, reportSystemLanguage } from './languageSetting.ts';
 
 // The same repo-level catalogs the app loads through Vite.
 const localesDir = new URL('../../../../locales/', import.meta.url);
@@ -218,4 +218,16 @@ test('hex panel redraws in the new language without new engine queries; stale se
   i18n.setLanguage('pl');
   redraw();
   assert.equal(failed(), 'Could not load the yields: engine says no');
+});
+
+test('the system language is reported at start, never stored as the choice', async () => {
+  const transport = backend();
+  await reportSystemLanguage(transport, 'pl');
+  assert.deepEqual(transport.calls, [['set_system_language', { language: 'pl' }]]);
+  assert.equal(transport.settings.language, null, 'no choice is written');
+});
+
+test('a failed system-language report is only logged and never rejects', async () => {
+  const failing = { invoke: async () => { throw { code: 'io', message: 'boom' }; } };
+  await reportSystemLanguage(failing, 'en');
 });

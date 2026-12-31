@@ -34,9 +34,10 @@ name: "MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n
 permissions:
   contents: read
 
+# Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
   group: msrv-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 # The common port MSRV is 1.88 (tools/msrv-spojnosc.mjs, COMMON_MSRV). Every Rust job
 # below installs exactly that toolchain and runs `cargo check --locked --all-targets`
@@ -58,6 +59,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v5
@@ -81,6 +84,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Install Rust 1.88.0 (common port MSRV)
         id: rust
@@ -101,7 +106,7 @@ jobs:
         run: cargo check --locked --all-targets
 
   src-tauri:
-    name: civ-desktop on MSRV 1.88 (default features and gpu3d)
+    name: civ-desktop on MSRV 1.88 (default features, gpu3d, no default features)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -114,6 +119,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       # Same Tauri/WebKitGTK package list as rust-lint.yml (src-tauri job).
       - name: Tauri system libraries (Linux)
@@ -143,8 +150,9 @@ jobs:
 
       # ordered-float is pinned to 5.4.0 in src-tauri/Cargo.lock (decision D4).
       # 5.5.1 requires rustc 1.90 and is pulled in only by wgpu-hal under the
-      # gpu3d feature. If the pin is raised, the gpu3d check below fails on 1.88
-      # with the "requires rustc 1.90 or newer" error from cargo.
+      # gpu3d feature (part of the default features since 2026-12-31). If the pin
+      # is raised, the default and gpu3d checks below fail on 1.88 with the
+      # "requires rustc 1.90 or newer" error from cargo.
       # --all-targets: the crate's test and bench targets are compiled on 1.88 too
       # (D5 MSRV-TESTY-SILNIKA; measured green on 1.88.0 for default and gpu3d).
       - name: Check default features
@@ -156,6 +164,12 @@ jobs:
       - name: Check feature gpu3d
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo check --locked --all-targets --features gpu3d
+
+      # The build without the 3D window: the cfg(not(feature = "gpu3d")) branches
+      # of src/lib.rs, which the default features no longer compile.
+      - name: Check without default features (no 3D window)
+        if: (success() || failure()) && steps.rust.outcome == 'success'
+        run: cargo check --locked --all-targets --no-default-features
 
   libs:
     name: MSRV 1.88 check (${{ matrix.crate }})
@@ -176,6 +190,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Install Rust 1.88.0 (common port MSRV)
         uses: dtolnay/rust-toolchain@1.88.0

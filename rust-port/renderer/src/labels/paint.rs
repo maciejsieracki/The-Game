@@ -42,7 +42,7 @@ impl LabelTexture {
     #[must_use]
     pub fn to_straight(&self) -> Vec<u8> {
         let mut out = self.rgba.clone();
-        for p in out.chunks_exact_mut(4) {
+        for p in out.as_chunks_mut::<4>().0 {
             let a = u32::from(p[3]);
             if a != 0 && a != 255 {
                 for c in &mut p[..3] {
@@ -234,7 +234,12 @@ fn ring_inner_ccw(c: &mut Canvas2dLite, x0: f64, y0: f64, x1: f64, y1: f64, r: f
 
 /// Source-over of premultiplied `src` onto premultiplied `dst` (same size).
 fn over(dst: &mut [u8], src: &[u8]) {
-    for (d, s) in dst.chunks_exact_mut(4).zip(src.chunks_exact(4)) {
+    for (d, s) in dst
+        .as_chunks_mut::<4>()
+        .0
+        .iter_mut()
+        .zip(src.as_chunks::<4>().0.iter())
+    {
         let sa = u32::from(s[3]);
         if sa == 0 {
             continue;
@@ -385,7 +390,7 @@ mod tests {
         l.text_shadows = vec![layer("#ff0000"), layer("#0000ff")];
         let t = render_label(&l, 1.0, 1.0);
         let (mut red, mut blue) = (0usize, 0usize);
-        for p in t.rgba.chunks_exact(4) {
+        for p in t.rgba.as_chunks::<4>().0 {
             if p[3] == 255 && p[0] == 255 && p[2] == 0 {
                 red += 1;
             }

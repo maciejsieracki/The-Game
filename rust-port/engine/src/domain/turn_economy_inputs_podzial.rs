@@ -27,6 +27,21 @@ fn ai_podzial_handlu() -> CityPodzialHandlu {
     }
 }
 
+/// Web `aiSeedPodzialHandlu` (`ai.ts:7634-7641`, pin `07d2fbd72`): the start split of an AI owner always adds up
+/// to 100 (Science 60, Luxury 20, money the rest). `init_owner_default_podzial_handlu` and
+/// `seed_city_owner_defaults_podzial` above keep the older split of pin `4bbef081d`.
+pub fn ai_seed_podzial_handlu() -> CityPodzialHandlu {
+    let procent_nauka = ai_fixed_procent_nauki().min(100.0);
+    let procent_luksus = default_podzial_handlu()
+        .procent_luksus
+        .min(100.0 - procent_nauka);
+    CityPodzialHandlu {
+        procent_nauka,
+        procent_luksus,
+        procent_pieniadz: 100.0 - procent_nauka - procent_luksus,
+    }
+}
+
 fn ai_podzial_pracy() -> CityPodzialPracy {
     CityPodzialPracy {
         procent_budynki: ai_fixed_procent_budynki(),

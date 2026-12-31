@@ -1,0 +1,22 @@
+Dowód pomiaru czasu joba MSRV przed zmianą (runda 3, odczyt 2026-12-31, gh api).
+
+Polecenie (zakres ids z wpisu 2026-12-30, workflow rust-renderer.yml):
+  gh api 'repos/maciejsieracki/The-Game/actions/workflows/rust-renderer.yml/runs?per_page=100&status=completed' --paginate -q '.workflow_runs[] | select(.id>=51657566815 and .id<=51677271171) | [.id, .head_sha[0:10], .created_at] | @tsv'
+  -> 8 przebiegów (51657566815, 51659917698, 51662447338, 51664311903, 51670077299, 51670608257, 51675582025, 51677271171)
+
+Polecenie (czas joba MSRV dla każdego przebiegu, wall = completed_at - started_at):
+  gh api "repos/maciejsieracki/The-Game/actions/runs/{id}/jobs?per_page=100" --paginate -q '.jobs[] | select(.name|startswith("MSRV")) | [.name, (.conclusion // "null"), .started_at, .completed_at, (((.completed_at|fromdateiso8601)-(.started_at|fromdateiso8601))|tostring)] | @tsv'
+
+Wynik (job „MSRV 1.88 build and tests (feature gpu)”):
+  run_id          conclusion  started_at            completed_at          wall_s
+  51657566815     success     2026-12-24T20:08:21Z  2026-12-24T20:19:50Z  689
+  51659917698     success     2026-12-24T20:19:43Z  2026-12-24T20:32:26Z  763
+  51662447338     success     2026-12-24T20:34:56Z  2026-12-24T20:52:43Z  1067
+  51664311903     success     2026-12-24T21:06:29Z  2026-12-24T21:19:11Z  762
+  51670077299     success     2026-12-24T21:28:10Z  2026-12-24T21:40:52Z  762
+  51670608257     success     2026-12-24T21:36:22Z  2026-12-24T21:47:41Z  679
+  51675582025     success     2026-12-24T22:08:52Z  2026-12-24T22:18:35Z  583
+  51677271171     success     2026-12-24T22:21:19Z  2026-12-24T22:33:53Z  754
+
+Podsumowanie: 8 przebiegów, wall 583–1067 s, mediana 758 s; 689 s i 754 s zgodne z zapisem Final Control.
+Uwaga: zapis 2026-12-30 mówił o 6 przebiegach i zakresie 588–1078 s; zakres ids daje 8 przebiegów i 583–1067 s. Które 6 przebiegów miał na myśli zapis, nie ustalono.
