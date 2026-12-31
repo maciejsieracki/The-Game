@@ -45,7 +45,7 @@ import { createMapUi } from './controller/mapUiState.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
 import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t, tryT } from './i18n';
-import { createLanguageSetting } from './controller/languageSetting.ts';
+import { createLanguageSetting, reportSystemLanguage } from './controller/languageSetting.ts';
 import { createLanguageSwitch, createSettingsPanel } from './ui/languageSwitch.ts';
 import { createStartScreenLock, keepViewState } from './viewRefresh.ts';
 import { LocalizedError } from './controller/localizedError.ts';
@@ -147,6 +147,8 @@ async function boot(): Promise<void> {
   const controller = createController(commandTransport);
   // Language (R-CLAUDE-I18N-WYBOR-JEZYKA-A): stored choice before the first translated view,
   // otherwise the system language (EN fallback).
+  // The system language, before any stored choice is applied (the 3D window title follows it).
+  await reportSystemLanguage(tauriTransport, getLanguage());
   const languageSetting = createLanguageSetting(tauriTransport, { availableLanguages, getLanguage, setLanguage });
   await languageSetting.load();
   const languageSwitchOptions = {

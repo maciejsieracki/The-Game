@@ -49,6 +49,8 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+
+use crate::settings;
 use tauri::ipc::{Invoke, InvokeBody};
 use tauri::{
     AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, Runtime, WebviewUrl,
@@ -63,6 +65,9 @@ pub const OWNER: &str = "map3d";
 
 /// Page of the window (second entry of `frontend-v2/vite.config.ts`).
 pub const PAGE: &str = "battle-panels.html";
+
+/// Key of the title of this window in `locales/*/common.ftl`.
+pub const TITLE_KEY: &str = "window-title-battle-panels";
 
 /// The only command of the page; argument `input` = [`FromPage`].
 pub const COMMAND: &str = "battle_panels";
@@ -390,6 +395,11 @@ pub fn update<R: Runtime>(app: &AppHandle<R>, panels: Option<Value>, language: O
 
 /// The player chose another language.
 pub fn set_language<R: Runtime>(app: &AppHandle<R>, language: Option<String>) {
+    if let Some(window) = app.get_webview_window(LABEL) {
+        if let Err(e) = window.set_title(&settings::window_title(language.as_deref(), TITLE_KEY)) {
+            log::warn!("gpu3d: {LABEL}: cannot set the title: {e}");
+        }
+    }
     if let Some(desk) = desk(app) {
         desk.lock().language = language;
         on_main(app, send);
@@ -493,8 +503,10 @@ fn create<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
     let owner = app
         .get_webview_window(OWNER)
         .ok_or_else(|| format!("window {OWNER} does not exist"))?;
+    let language = super::stored_language(app);
     let builder = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App(PAGE.into()))
-        .title("Civ The Game - battle panels")
+        .title(settings::window_title(language.as_deref(), TITLE_KEY))
+        .initialization_script(settings::document_lang_init_script(language.as_deref()))
         .visible(false)
         .decorations(false)
         .shadow(false)
