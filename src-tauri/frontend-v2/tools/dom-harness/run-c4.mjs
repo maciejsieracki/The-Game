@@ -53,7 +53,7 @@ const C4 = [
 const PIN_REF = [
   'units/setup.ts', 'game/production.ts', 'game/building-stock-cost.ts', 'game/economy-upkeep.ts',
   'game/unit-building-bonuses.ts', 'game/building-upgrades.ts', 'game/difficulty-cost.ts',
-  'game/improvement-tech.ts', 'game/playerState.ts', 'ui/scienceHubSnapshotLogic.ts',
+  'game/improvement-tech.ts', 'game/playerState.ts', 'ui/scienceHubSnapshotLogic.ts', 'game/economy.ts',
 ];
 const V2_CTRL = ['controller/staticCatalog.ts', 'controller/entityCardRules.ts'];
 
@@ -144,6 +144,7 @@ try {
   const EU = pin['game/economy-upkeep.ts'];
   const UB = pin['game/unit-building-bonuses.ts'];
   const BU = pin['game/building-upgrades.ts'];
+  const EC = pin['game/economy.ts'];
   const YK = ['praca', 'pieniadz', 'zywnosc', 'nauka', 'kultura', 'zadowolenie', 'obrona'];
   let rulesCalls = 0;
   v2['controller/entityCardRules.ts'].installBuildingCardRulesProvider((id, st) => {
@@ -169,6 +170,9 @@ try {
       structuralDefenseLine: BU.buildingStructuralDefenseBonusLine(id),
       workCost: PR.buildingWorkCost(baseWork, undefined, st.buildCostPace, st.ownerId, st.difficulty),
       stockCost, upkeepGold: EU.buildingUpkeep(def, 1), upkeepResources, resourceLabels,
+      // R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231 (runda 4): Szczęście z silnika (`buildingHappinessAtLevel`), null = bez Szczęścia.
+      zadowolenieAtDisplayLevel: EC.buildingGivesHappiness(def) ? EC.buildingHappinessAtLevel(def, st.displayLevel) : null,
+      zadowolenieScale: EC.buildingGivesHappiness(def) ? Array.from({ length: Math.max(0, def.maksPoziom) }, (_, i) => EC.buildingHappinessAtLevel(def, i + 1)) : [],
     };
   });
   for (const m of C4) v2['ui/' + m] = await imp(v2Out, 'ui/' + m);

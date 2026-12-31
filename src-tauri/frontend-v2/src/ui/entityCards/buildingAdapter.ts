@@ -161,6 +161,18 @@ function formatYieldDetailValue(baza: number, przyrost: number, level: number, e
 /** Card value shown when the engine gave no rules for the state (no cache entry). It is not a number. */
 const UNKNOWN_VALUE = '—';
 
+/** Wiersz Szczęścia z wartości silnika (`zadowolenieAtDisplayLevel`); web 07d2fbd72 `formatHappinessDetailValue`
+ * podaje `+eff pkt/turę` (ryczałt i rozbicie na zadowolenie nie są w DTO, więc wiersz niesie samą wartość). */
+function formatHappinessDetailValue(effect: number): string {
+  return `${effect >= 0 ? '+' : ''}${effect} ${tx('bar-pkt-ture')}`;
+}
+
+/** Skala Szczęścia wg silnika; `null` gdy wartość nie zmienia się między poziomami (web `formatHappinessScaleRow`). */
+function formatHappinessScaleRow(scale: readonly number[]): string | null {
+  if (scale.length === 0 || scale.every((v) => v === scale[0])) return null;
+  return scale.map((v, i) => `L${i + 1}: ${v >= 0 ? '+' : ''}${v}`).join(' · ');
+}
+
 /** 1:1 z `cityPanel.ts::formatBuildingYieldScaleRow`. */
 function formatYieldScaleRow(def: BuildingDef, baza: number, przyrost: number, scale: readonly number[]): string | null {
   if (przyrost === 0 || def.maksPoziom <= 1) return null;
@@ -272,6 +284,17 @@ export const buildingAdapter: EntityCardAdapter<BuildingDefDto> = (buildingRow, 
     yieldRows.push({ label: tx('bar-efekty'), value: UNKNOWN_VALUE });
   } else {
     for (const y of YIELD_BRAND) {
+      if (y.key === 'zadowolenie') {
+        // Szczęście z silnika (`zadowolenieAtDisplayLevel`, ryczałt dajeSzczescie + baza/przyrost), nie z reguły
+        // plonu: web 07d2fbd72 `formatHappinessDetailValue` / `formatHappinessScaleRow`. `null` = budynek bez
+        // Szczęścia → brak wiersza (web: `if (!buildingGivesHappiness) continue`).
+        const happiness = rules.zadowolenieAtDisplayLevel;
+        if (happiness === null) continue;
+        yieldRows.push({ label: y.label, value: formatHappinessDetailValue(happiness) });
+        const happinessScale = formatHappinessScaleRow(rules.zadowolenieScale);
+        if (happinessScale) yieldRows.push({ label: `${y.label} — ${tx('bar-skala-poziomow')}`, value: happinessScale });
+        continue;
+      }
       const baza = building.baza[y.key] ?? 0;
       const inc = building.przyrost[y.key] ?? 0;
       if (baza === 0 && inc === 0) continue;

@@ -188,10 +188,10 @@ const MUTATIONS = [
   },
   {
     id: 'M20',
-    title: 'cofnięte tłumaczenie surowca w karcie budynku (buildingAdapter.ts:197) — etykieta DTO po polsku w EN (r5, F2)',
+    title: 'cofnięte tłumaczenie surowca w karcie budynku (buildingAdapter.ts:202) — etykieta DTO po polsku w EN (r5, F2)',
     file: 'src/ui/entityCards/buildingAdapter.ts',
-    from: 'const stockResourceLabel = (k: string): string => stockResourceText(k, rules.resourceLabels);',
-    to: 'const stockResourceLabel = (k: string): string => rules.resourceLabels[k] ?? k;',
+    from: 'const stockResourceLabel = (k: string): string => stockResourceText(k, rules?.resourceLabels ?? {});',
+    to: 'const stockResourceLabel = (k: string): string => rules?.resourceLabels?.[k] ?? k;',
   },
   {
     id: 'M21',

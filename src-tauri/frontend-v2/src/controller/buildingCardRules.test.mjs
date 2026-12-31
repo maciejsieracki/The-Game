@@ -87,3 +87,24 @@ test('setting the cache replaces the previous entries as a whole', () => {
   rules.setBuildingCardRulesCache([]);
   assert.equal(rules.buildingCardRules(building.id, cityState), null);
 });
+
+// R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231 (runda 4, zarzut 2 i 6): the Szczęście row and its scale come from the
+// engine's `zadowolenieAtDisplayLevel` / `zadowolenieScale`, never from the yield rule `yieldAtDisplayLevel.zadowolenie`.
+test('Szczęście row reads zadowolenieAtDisplayLevel, not the yield rule for zadowolenie', () => {
+  const happinessRules = { ...ENGINE_RULES, zadowolenieAtDisplayLevel: 3, zadowolenieScale: [3, 4], yieldAtDisplayLevel: { praca: 4, zadowolenie: 9 } };
+  rules.setBuildingCardRulesCache([{ buildingId: building.id, hasCity: true, displayLevel: 1, ownerId: 1, rules: happinessRules }]);
+  const yieldRows = sectionRows(adapter(building, { city: cityState }), 'yield');
+  const happinessRow = yieldRows.find((r) => r.value.startsWith('+3 '));
+  assert.ok(happinessRow, 'Szczęście row shows the engine value 3');
+  assert.equal(yieldRows.some((r) => r.value.startsWith('+9 ')), false, 'no value from the yield rule 9');
+  const scaleRow = yieldRows.find((r) => r.value === 'L1: +3 · L2: +4');
+  assert.ok(scaleRow, 'Szczęście scale comes from zadowolenieScale');
+});
+
+test('Szczęście row is omitted when the engine gives no happiness for the building', () => {
+  const noHappiness = { ...ENGINE_RULES, zadowolenieAtDisplayLevel: null, zadowolenieScale: [], yieldAtDisplayLevel: { praca: 4, zadowolenie: 9 } };
+  rules.setBuildingCardRulesCache([{ buildingId: building.id, hasCity: true, displayLevel: 1, ownerId: 1, rules: noHappiness }]);
+  const yieldRows = sectionRows(adapter(building, { city: cityState }), 'yield');
+  assert.equal(yieldRows.some((r) => r.value.startsWith('+9 ')), false, 'no value from the yield rule 9');
+  assert.equal(yieldRows.some((r) => r.value.startsWith('+0 ')), false, 'no zero standing in for the value');
+});

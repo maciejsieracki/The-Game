@@ -2631,9 +2631,9 @@
       "src": "gra/src/ui/entityCards/buildingAdapter.ts",
       "webSha256": "d6051da7288efbdd579d55794303ead094eb4642e296feff1ffa60e8f21ee964",
       "webBytes": 17532,
-      "portSha256": "cf1167f5aa45bec8c4a7e5f591bc64acc9da48fa967681379c829f8164de7fe2",
-      "portBytes": 19043,
-      "onlyPortCount": 124,
+      "portSha256": "f045538dcf8a0a0e8a48d697d016b45823fc8f2563352e7516290baa61f2af5e",
+      "portBytes": 20528,
+      "onlyPortCount": 147,
       "onlyPort": [
         [
           "+",
@@ -2669,6 +2669,16 @@
           "+",
           "import { buildingCardRules } from '../../controller/entityCardRules';",
           "importy"
+        ],
+        [
+          "+",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "",
+          "struktura_nawiasy"
         ],
         [
           "+",
@@ -2792,6 +2802,16 @@
         ],
         [
           "+",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
           "function formatYieldDetailValue(baza: number, przyrost: number, level: number, effect: number): string {",
           "kod_portu_lokalny"
         ],
@@ -2808,6 +2828,46 @@
         [
           "+",
           "const UNKNOWN_VALUE = '—';",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "/** Wiersz Szczęścia z wartości silnika (`zadowolenieAtDisplayLevel`); web 07d2fbd72 `formatHappinessDetailValue`",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * podaje `+eff pkt/turę` (ryczałt i rozbicie na zadowolenie nie są w DTO, więc wiersz niesie samą wartość). */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "function formatHappinessDetailValue(effect: number): string {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  return `${effect >= 0 ? '+' : ''}${effect} pkt/turę`;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "/** Skala Szczęścia wg silnika; `null` gdy wartość nie zmienia się między poziomami (web `formatHappinessScaleRow`). */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "function formatHappinessScaleRow(scale: readonly number[]): string | null {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  if (scale.length === 0 || scale.every((v) => v === scale[0])) return null;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  return scale.map((v, i) => `L${i + 1}: ${v >= 0 ? '+' : ''}${v}`).join(' · ');",
           "kod_portu_lokalny"
         ],
         [
@@ -2887,6 +2947,66 @@
         ],
         [
           "+",
+          "      if (y.key === 'zadowolenie') {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "        // Szczęście z silnika (`zadowolenieAtDisplayLevel`, ryczałt dajeSzczescie + baza/przyrost), nie z reguły",
+          "komentarze"
+        ],
+        [
+          "+",
+          "        // plonu: web 07d2fbd72 `formatHappinessDetailValue` / `formatHappinessScaleRow`. `null` = budynek bez",
+          "komentarze"
+        ],
+        [
+          "+",
+          "        // Szczęścia → brak wiersza (web: `if (!buildingGivesHappiness) continue`).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "        const happiness = rules.zadowolenieAtDisplayLevel;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "        if (happiness === null) continue;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "        yieldRows.push({ label: y.label, value: formatHappinessDetailValue(happiness) });",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "        const happinessScale = formatHappinessScaleRow(rules.zadowolenieScale);",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "        if (happinessScale) yieldRows.push({ label: `${y.label} — skala poziomów`, value: happinessScale });",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "        continue;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "      }",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "      }",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
           "      const baza = building.baza[y.key] ?? 0;",
           "kod_portu_lokalny"
         ],
@@ -2954,11 +3074,6 @@
           "+",
           "        yieldRows.push({ label, value: `+${cumulative}%` });",
           "kod_portu_lokalny"
-        ],
-        [
-          "+",
-          "      }",
-          "struktura_nawiasy"
         ],
         [
           "+",
@@ -3259,14 +3374,14 @@
       "reason": {
         "tekst": "Port DOM z kopii weba (repin-ui2 overlayPortsUI2D, pin 86d510c6): reguły karty budynku z BuildingCardRulesDto i StaticCatalogDto (P5.4, P5-0 §6.11).",
         "klasy": {
-          "komentarze": 9,
+          "komentarze": 15,
           "importy": 18,
-          "struktura_nawiasy": 8,
+          "struktura_nawiasy": 13,
           "typy": 6,
-          "kod_portu_lokalny": 57,
+          "kod_portu_lokalny": 68,
           "katalog_staticCatalog": 1,
           "zapytanie_silnika": 0,
-          "odczyt_pola_dto": 6,
+          "odczyt_pola_dto": 7,
           "wywolanie_logiki_web": 13,
           "wyrazenie_logiki_web": 6
         },
@@ -3275,7 +3390,7 @@
           "importy": "IMPORTY: linie importów (także wieloliniowe bloki importów) po obu stronach. Web importuje z game/*, map/*, render/*, types/*, data/* albo audio/* (zakaz check-no-logic-imports w v2); port importuje typy z viewmodel/types, katalog z controller/staticCatalog, kontrolery albo lokalne moduły. Wyłączenie dotyczy różnicy importów, nie ich użycia.",
           "struktura_nawiasy": "STRUKTURA: wiersze złożone wyłącznie z nawiasów, przecinków, średników lub pustych linii, czyli przesunięcie granic bloków po zmianie treści; nie zawierają kodu wykonywalnego ani tekstu widocznego w UI.",
           "typy": "TYPY: deklaracje interface, type i aliasy przepisane na typy DTO z viewmodel/types albo na lokalne aliasy string; kształt danych podaje Rust, a nie logika web.",
-          "kod_portu_lokalny": "LOKALNE FORMATERY I POLA TYPÓW KARTY BUDYNKU: sygnatury i ciała formatYieldDetailValue, formatYieldScaleRow i formatUpkeepValue oraz pola lokalnego typu BuildingDef (nazwa, epoka, poziomy, plony, utrzymanie) i pole civBonusy; przepisane tak, by przyjmowały wartości z BuildingCardRulesDto (rules.*) zamiast wywołań game/*. Gałąź `rules === null` (brak wpisu w pamięci podręcznej) pokazuje stałą UNKNOWN_VALUE zamiast liczby.",
+          "kod_portu_lokalny": "LOKALNE FORMATERY I POLA TYPÓW KARTY BUDYNKU: sygnatury i ciała formatYieldDetailValue, formatYieldScaleRow, formatUpkeepValue, formatHappinessDetailValue i formatHappinessScaleRow oraz pola lokalnego typu BuildingDef (nazwa, epoka, poziomy, plony, utrzymanie) i pole civBonusy; przepisane tak, by przyjmowały wartości z BuildingCardRulesDto (rules.*) zamiast wywołań game/*. Gałąź zadowolenia (runda 4) bierze Szczęście z DTO (zadowolenieAtDisplayLevel, zadowolenieScale) zamiast reguły plonu i pomija wiersz przy null, jak web (brak Szczęścia = brak wiersza). Gałąź `rules === null` (brak wpisu w pamięci podręcznej) pokazuje stałą UNKNOWN_VALUE zamiast liczby.",
           "katalog_staticCatalog": "KATALOG: stałe i etykiety, które web czyta z modułów game/*, odczytywane w porcie z StaticCatalogDto przez staticCatalog() (ZAŁOŻENIE P5.2-Z1: katalog zainstalowany przed ewaluacją modułu).",
           "zapytanie_silnika": "ZAPYTANIE SILNIKA: wywołanie zapytania z controller/ (np. empireQueries, buildingCardRules) zastępuje wywołanie reguły web; wynik liczy silnik Rust i podaje go jako DTO.",
           "odczyt_pola_dto": "ODCZYT POLA DTO: wyrażenie czyta pole snapshotu lub DTO policzone przez Rust (np. view.*, rules.*, st.*, u.*) w miejscu, gdzie web liczy wartość albo czyta stan z game/*.",

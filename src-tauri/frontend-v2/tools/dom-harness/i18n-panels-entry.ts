@@ -34,7 +34,14 @@ import { appendBuildActionButtonsK04b } from '../../src/ui/cityPanel/k04b-queue.
 import { setK05aFromDto, stockResourceLabel as k05aStockResourceLabel } from '../../src/ui/cityPanel/k05a-fundament.ts';
 import { renderMassRecruitmentSection } from '../../src/ui/empireDetailPanel.ts';
 import { buildingAdapter } from '../../src/ui/entityCards/buildingAdapter.ts';
-import { installBuildingCardRulesProvider, MOCK_BUILDING_CARD_RULES } from '../../src/controller/entityCardRules.ts';
+import { installBuildingCardRulesProvider } from '../../src/controller/entityCardRules.ts';
+/** Lokalny obiekt testowy odpowiedzi silnika dla sceny harnessu (R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231, runda 4:
+ * MOCK_BUILDING_CARD_RULES usunięto z src/, a scena ma własne pola). Pola zgodne z BuildingCardRulesDto. */
+const HARNESS_BUILDING_CARD_RULES = {
+  zadowolenieAtDisplayLevel: null, zadowolenieScale: [], gaps: [], yieldAtDisplayLevel: {}, yieldScale: {},
+  mnoznikRole: null, cumulativeMnoznik: 0, structuralDefenseLine: null, workCost: 0, stockCost: {},
+  upkeepGold: 0, upkeepResources: {}, resourceLabels: {},
+};
 
 /** Odpowiednik odczytu tekstów w module: `redraw` czyta teksty ponownie (w bieżącym języku). */
 export interface SceneMount {
@@ -572,7 +579,7 @@ export const scenes: Scene[] = [
       const root = doc.createElement('div');
       const draw = () => {
         installBuildingCardRulesProvider(() => ({
-          ...MOCK_BUILDING_CARD_RULES, stockCost: { braz: 1, zelazo: 2 },
+          ...HARNESS_BUILDING_CARD_RULES, stockCost: { braz: 1, zelazo: 2 },
           resourceLabels: { braz: stockLabelDto('braz'), zelazo: stockLabelDto('zelazo') },
         }));
         const fixture = {
@@ -586,7 +593,7 @@ export const scenes: Scene[] = [
         root.textContent = last.value;
       };
       draw();
-      return { root, redraw: draw, destroy: () => installBuildingCardRulesProvider(() => MOCK_BUILDING_CARD_RULES) };
+      return { root, redraw: draw, destroy: () => installBuildingCardRulesProvider(() => null) };
     },
   },
 ];
