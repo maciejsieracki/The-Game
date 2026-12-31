@@ -26,3 +26,11 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Zanim zgłosisz pytanie lub DECISION_REQUIRED, sprawdź web (pin 07d2fbd72: git show/git grep gra/src, gra/data). Jeśli web rozstrzyga, zrób jak w webie i zapisz w raporcie plik:linia; pytanie „czy jak w webie” jest zakazane, także w uwagach „decyzja człowieka”. DECISION_REQUIRED tylko, gdy web nie rozstrzyga albo sprawa jest spoza gry (limit rund, uprawnienia, środowisko, zmiana progu). Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK działu (po rundzie 1, 2026-12-31) — sprawa techniczna, wariant A
+Operator zgłosił, że 7 miejsc leży w plikach spiętych z pinem. Rozstrzygnięcie: rozszerzyć tools/i18n-overlay.mjs (istniejący mechanizm, którym wcześniejsze tematy i18n odwracały t()) o odwracanie DOKŁADNIE tych wywołań locale do literału z pinu. Oczekiwań, manifestów pinów i progów nie zmieniać (żadnej nowej linii bazowej).
+- Reguły wąskie: tylko konkretne formy wywołań; każda zliczana; test strażniczy, że inna zmiana w tym samym pliku nadal czerwieni bramkę (mutacja).
+- Zrobić wszystkie pozostałe miejsca z K1. perfReport: tylko format daty; polskie napisy to osobna poz. 132, nie ruszać.
+- Gdyby któregoś miejsca nie dało się odwrócić regułą bez zmiany oczekiwań: zostawić je i opisać; to nie blokuje reszty.
+- K2: sprawdzić testem, że po zmianie języka miejsca sortujące i formatujące dają nowy wynik przy następnym renderze.
+Numeracja rund: obowiązuje limit 10 (decyzja właściciela w sesji D5).
