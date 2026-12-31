@@ -33,3 +33,19 @@ RUNDY: 2/10 (ostatni werdykt: runda 1 Evaluator i Obrona; ta runda wykonuje dopi
 NASTĘPNY KROK: Evaluator r2 weryfikuje commit 3cd5b7d57d86d5cdffea396174a495f756915c8c (tabela, wyjątek strażnika, brak zmian w siege_tests.rs względem bazy, mutacja), następnie Final Control. Integracja po Final Control poza zakresem Operatora.
 
 DEPLOY/PUSH: NIE WYKONANO
+
+## Próbne scalenia (odpowiedź na zarzut 1 Evaluatora, runda 2)
+
+Polecenie: `git merge-tree --write-tree --messages claude-wip/d2-testy-adapter <gałąź>` (commit 9377e42cf5, worktree tematu; bez zmian w drzewie roboczym i bez commitów kodu). Kod wyjścia 0 = czyste, 1 = konflikty. Dopasowanie ID do gałęzi wzięte z listy zadań orkiestratora (nazwa tematu zgodna z nazwą gałęzi); gałęzie D2-70, D2-81, D2-93 i D2-15 nie mają wpisu ID→gałąź w repo, więc przypisanie jest wnioskowane z nazwy.
+
+| ID | Gałąź (ref) | Wynik | Konflikty | Konflikty w src-tauri/src/gpu3d |
+|---|---|---|---|---|
+| D2-15 (FOCUS-UTRATA-OKNA) | claude-wip/d2-utrata-okna (f2b1fbe18e) | kod 0 | 0 | 0 (runtime.rs: auto-merge) |
+| D2-70 (PODPOWIEDZI-NAD-MAP3D) | origin/rust-port-wip/claude-d2-podpowiedzi-fc (d050e5928c) | kod 0 | 0 | 0 (runtime.rs: auto-merge) |
+| D2-78 (BLOKADA-MAPY-POD-OKNAMI) | origin/rust-port-wip/claude-d2-blokada-okien-fc (01c2b0bdea) | kod 0 | 0 | 0 (runtime.rs: auto-merge) |
+| D2-81 (BITWA-DZWIEKI-M) | origin/rust-port-wip/claude-d2-bitwa-dzwieki-fc (c72a4907b5) | kod 0 | 0 | 0 (runtime.rs: auto-merge) |
+| D2-93 (LOD-OKNO-BRYLY) | origin/rust-port-wip/claude-d2-lod-bryly-fc (747b807dd0) | kod 0 | 0 | 0 (runtime.rs: auto-merge) |
+
+Uzupełnienie: próbne scalenie ze wszystkimi zdalnymi gałęziami `origin/rust-port-wip/claude-d*` (63 gałęzie): kod 0 w 60, kod 1 w 3 (`claude-d2-gen-ekran-fc`: konflikty tylko w `src-tauri/frontend-v2/tools/dom-harness/expected-newgame-diffs.json` i `expected-repin-ui3b-diffs.json`; `claude-d3-odswiezanie-super-huge-fc` i `claude-d3-prebattle-dto-fc`: konflikty poza gpu3d, w `rust-port/`, `src-tauri/src/lib.rs`). Żaden konflikt nie dotyka `src-tauri/src/gpu3d`. Surowe wyniki: `/tmp/claude-0/s/463370339795/scratchpad/log-R-CLAUDE-R3D-D2-TESTY-GPU3D-ADAPTER-20261231/proby-scalen-r2.tsv`.
+
+Wniosek: na tej bazie nie ma konfliktów z gałęziami D2-15, D2-70, D2-78, D2-81, D2-93 w miejscach pomijania testów gpu3d. Konflikty na integracji mogą wystąpić dopiero po zmianie bazy lub przy innych plikach niż zmieniane tutaj. Próbne scalenia nie zmieniły kodu tematu.
