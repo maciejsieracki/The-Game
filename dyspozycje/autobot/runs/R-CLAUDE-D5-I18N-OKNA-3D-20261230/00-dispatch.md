@@ -33,3 +33,6 @@ Klucz w locales nie znaczy, że okno go używa; test ma sprawdzać wartość prz
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, deployu, zmian w gra/. Agenci nie pushują.
+
+## DOPISEK 2026-12-31, RUNDA 2 (decyzja orkiestratora: wariant A)
+Zasada z I18N-WYBOR-JEZYKA: domyślnie język systemu, fallback EN; tytuł okna 3D bez zapisanego wyboru ma się do niej stosować. Allowlista rozszerzona o src-tauri/src/lib.rs i kontrakt komend: tylko nowa komenda przekazująca język z frontendu przy starcie, bez zmian Cargo.toml/Cargo.lock. Zmiana w lib.rs ma być mała (orkiestrator równolegle zmienia src-tauri). Nowa komenda nie zapisuje wyboru gracza. Kontrakt komend (bridge_contract i listy komend) zielony; test tytułu dla braku wyboru z językiem systemu PL i EN, mutacja czerwieni.
