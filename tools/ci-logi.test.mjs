@@ -1,0 +1,156 @@
+// Tests of the test-log guard (tools/ci-logi-guard.mjs) and the wrapper it checks
+// (.github/scripts/run-logged.sh). R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { findViolations, readWorkflows, scriptViolations } from './ci-logi-guard.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const WRAPPER = path.join(ROOT, '.github', 'scripts', 'run-logged.sh');
+
+const UPLOAD = `      - name: Test logs (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: test-logs-\${{ github.job }}-\${{ github.run_id }}-\${{ github.run_attempt }}
+          path: \${{ runner.temp }}/test-logs/
+          retention-days: 7
+          if-no-files-found: ignore
+`;
+const WRAPPED = '        run: ${{ github.workspace }}/.github/scripts/run-logged.sh tests cargo test --locked\n';
+const head = (run) => `name: fixture
+on: push
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Tests
+${run}`;
+const fixture = (body) => new Map([['fixture.yml', body]]);
+
+function runWrapper(args, env = {}) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'run-logged-test-'));
+  try {
+    const result = spawnSync('bash', [WRAPPER, ...args], {
+      encoding: 'utf8',
+      env: { PATH: process.env.PATH, RUNNER_TEMP: dir, ...env },
+    });
+    const logPath = path.join(dir, 'test-logs', `${args[0]}.log`);
+    let log = null;
+    try {
+      log = readFileSync(logPath, 'utf8');
+    } catch {
+      log = null;
+    }
+    return { status: result.status, stderr: result.stderr, log };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('the repository workflows pass the test-log guard', () => {
+  assert.deepEqual(findViolations(readWorkflows(ROOT)), []);
+  assert.deepEqual(scriptViolations(ROOT), []);
+});
+
+test('the wrapper keeps the exit status and the output of the command', () => {
+  const failed = runWrapper(['fail-case', 'bash', '-c', 'echo first; echo oops >&2; exit 3']);
+  assert.equal(failed.status, 3);
+  assert.match(failed.log, /first/);
+  assert.match(failed.log, /oops/);
+  const passed = runWrapper(['pass-case', 'bash', '-c', 'echo fine']);
+  assert.equal(passed.status, 0);
+  assert.equal(passed.log, 'fine\n');
+});
+
+test('the wrapper rejects a missing command and an unsafe log name', () => {
+  assert.equal(runWrapper(['only-name']).status, 2);
+  const unsafe = runWrapper(['a/b', 'true']);
+  assert.equal(unsafe.status, 2);
+  assert.match(unsafe.stderr, /NAME must be non-empty/);
+});
+
+test('an unwrapped test command is a violation', () => {
+  const body = head('        run: cargo test --locked\n') + UPLOAD;
+  const v = findViolations(fixture(body));
+  assert.equal(v.length, 1);
+  assert.match(v[0], /not wrapped by run-logged\.sh/);
+});
+
+test('a test command in a block run is checked too', () => {
+  const body = head('        run: |\n          node --test tools/x.test.mjs\n') + UPLOAD;
+  assert.equal(findViolations(fixture(body)).length, 1);
+});
+
+test('a wrapped test command without the failure-only upload is a violation', () => {
+  const v = findViolations(fixture(head(WRAPPED)));
+  assert.equal(v.length, 1);
+  assert.match(v[0], /no failure\(\)-only test-logs upload/);
+});
+
+test('an upload that is not the last step is a violation', () => {
+  const body = head(WRAPPED) + UPLOAD + '      - name: Later\n        run: echo late\n';
+  const v = findViolations(fixture(body));
+  assert.equal(v.length, 1);
+  assert.match(v[0], /not its last step/);
+});
+
+test('a wrapped job with the upload as its last step passes', () => {
+  assert.deepEqual(findViolations(fixture(head(WRAPPED) + UPLOAD)), []);
+});
+
+const winHead = (run) => head(run).replace('runs-on: ubuntu-latest', 'runs-on: windows-latest');
+const WRAPPED_BASH = '        shell: bash\n        run: bash ../../.github/scripts/run-logged.sh tests cargo test --locked\n';
+
+test('a windows job wrapped step without shell: bash is a violation', () => {
+  const v = findViolations(fixture(winHead(WRAPPED) + UPLOAD));
+  assert.equal(v.length, 1);
+  assert.match(v[0], /runs on windows .* no shell: bash/);
+});
+
+test('a windows job wrapped step with shell: bash and the upload last passes', () => {
+  assert.deepEqual(findViolations(fixture(winHead(WRAPPED_BASH) + UPLOAD)), []);
+});
+
+test('the shell rule does not apply to a linux job', () => {
+  assert.deepEqual(findViolations(fixture(head(WRAPPED) + UPLOAD)), []);
+});
+
+test('--no-run compile steps and comments are not test commands', () => {
+  const body = head('        run: cargo test --locked --no-run\n          # cargo test is described here\n');
+  assert.deepEqual(findViolations(fixture(body)), []);
+});
+
+// The manual ignored-tests job (tauri-gpu3d.yml, job ignorowane): its quoted workspace path is a test command.
+const IGNOROWANE_UNWRAPPED = '        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --uruchom --grupa "$GRUPA"\n';
+const IGNOROWANE_WRAPPED = '        run: ${{ github.workspace }}/.github/scripts/run-logged.sh ignorowane-tests node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --uruchom --grupa "$GRUPA"\n';
+const GPU3D_LINE = '          cargo test --locked --features gpu3d -- --test-threads=1 2>&1 \\\n';
+const asJob = (text, job) => text.replace('\n  t:\n', `\n  ${job}:\n`);
+
+test('an unwrapped ignored-tests run with the quoted workspace path is a violation', () => {
+  const v = findViolations(fixture(head(IGNOROWANE_UNWRAPPED) + UPLOAD));
+  assert.equal(v.length, 1);
+  assert.match(v[0], /not wrapped by run-logged\.sh/);
+  assert.match(v[0], /ignorowane-testy\.mjs/);
+});
+
+test('a wrapped ignored-tests run with the failure-only upload as last step passes', () => {
+  assert.deepEqual(findViolations(fixture(head(IGNOROWANE_WRAPPED) + UPLOAD)), []);
+});
+
+test('the ignored-tests list guard (--straznik) is not a test command', () => {
+  const straznik = '        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --straznik\n';
+  assert.deepEqual(findViolations(fixture(head(straznik))), []);
+});
+
+test('the gpu3d test line is exempt only in job gpu3d of tauri-gpu3d.yml', () => {
+  const body = head(`        run: |\n${GPU3D_LINE}`);
+  assert.deepEqual(findViolations(new Map([['tauri-gpu3d.yml', asJob(body, 'gpu3d')]])), []);
+  assert.equal(findViolations(new Map([['tauri-gpu3d.yml', body]])).length, 1);
+  assert.equal(findViolations(new Map([['other.yml', asJob(body, 'gpu3d')]])).length, 1);
+});
