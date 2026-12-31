@@ -1,0 +1,474 @@
+//! Scenes of R-CLAUDE-R3D-D1-TERENY-KOMPLET-20261231: one colour and one
+//! height ROI per terrain kind (`TerenBazowy`, the polar one included).
+//!
+//! - `terrain_flat`: meadow, plains, desert and polar hexes, each alone in deep
+//!   sea;
+//! - `terrain_relief`: a hill and a mountain alone in deep sea;
+//! - `terrain_water`: a shallow and a deep sea hex, each ringed by polar land.
+//!
+//! `color@<kind>` is a rectangle inside one face: the top of a flat or water
+//! hex, the front sides of a hill or mountain prism (their top is under the
+//! solid). `height@<kind>` is a rectangle over the back left edge of the hex,
+//! which moves with the height of the surface: against the sea (land) or against
+//! the walls of the land ring (water). No ROI touches the overlap of two prisms
+//! of different terrain at one height.
+//!
+//! `scene.json` also carries what the Rust frame drew on each test hex
+//! (`terrainPrisms`: surface top and colour) and the kinds of all three scenes
+//! (`terrainKinds`); `checkTerrainKinds` of `entry.ts` compares both with the web.
+//!
+//! Negative tests, `WEB_COMPARE_TERRAIN=<mode>:<kind>[=<value>]` (the web side
+//! is unchanged):
+//! - `color:<kind>=<other>`: the colour of `<other>` on the hex of `<kind>`;
+//! - `height:<kind>=<dy>`: the hex raised by `<dy>` world units;
+//! - `swap:<kind>=<other>`: the Rust map has `<other>` on that hex;
+//! - `drop:<kind>`: no ROI of `<kind>` (the completeness check must fail).
+//!
+//! `WEB_COMPARE_TERRAIN_ROI_ONLY=1` leaves `terrainPrisms` out of `scene.json`,
+//! so a wrong colour or height is judged by the ROIs alone.
+
+use super::models::{index, Hex};
+use super::*;
+use civ_renderer::session_map::SessionTerrain;
+use civ_renderer::terrain::{InstanceLayer, TerrainScene};
+
+const FLAT: &str = "terrain_flat";
+const RELIEF: &str = "terrain_relief";
+const WATER: &str = "terrain_water";
+
+pub const SCENES: [&str; 3] = [FLAT, RELIEF, WATER];
+
+const KINDS: [vm::Terrain; 8] = [
+    Laka,
+    Rownina,
+    Wzgorza,
+    Gory,
+    PlytkieMorze,
+    Morze,
+    Pustynia,
+    Polarny,
+];
+
+/// Camera distance relative to `object_camera`.
+pub const ZOOM: f64 = 0.48;
+
+pub const ENV: &str = "WEB_COMPARE_TERRAIN";
+const ENV_ROI_ONLY: &str = "WEB_COMPARE_TERRAIN_ROI_ONLY";
+
+use vm::Terrain::{Gory, Laka, Morze, PlytkieMorze, Polarny, Pustynia, Rownina, Wzgorza};
+
+/// `(ground of the whole map, test hexes)`.
+fn layout(scene: &str) -> Option<(vm::Terrain, &'static [(Hex, vm::Terrain)])> {
+    match scene {
+        FLAT => Some((
+            Morze,
+            &[
+                ((10, 7), Rownina),
+                ((13, 7), Polarny),
+                ((9, 9), Laka),
+                ((12, 9), Pustynia),
+            ],
+        )),
+        RELIEF => Some((Morze, &[((10, 8), Wzgorza), ((13, 8), Gory)])),
+        WATER => Some((Polarny, &[((10, 8), PlytkieMorze), ((13, 8), Morze)])),
+        _ => None,
+    }
+}
+
+pub fn draws(scene: &str) -> bool {
+    layout(scene).is_some()
+}
+
+pub fn focus(scene: &str) -> Option<Vec<Hex>> {
+    layout(scene).map(|(_, hexes)| hexes.iter().map(|h| h.0).collect())
+}
+
+/// The web string of a terrain kind. The match is exhaustive: a new variant
+/// does not compile until it is named here and in [`Terrain::ALL`].
+const fn kind_id(t: vm::Terrain) -> &'static str {
+    match t {
+        Laka => "laka",
+        Rownina => "rownina",
+        Wzgorza => "wzgorza",
+        Gory => "gory",
+        PlytkieMorze => "plytkie_morze",
+        Morze => "morze",
+        Pustynia => "pustynia",
+        Polarny => "polarny",
+    }
+}
+
+fn kind_of(id: &str) -> vm::Terrain {
+    KINDS
+        .into_iter()
+        .find(|&t| kind_id(t) == id)
+        .unwrap_or_else(|| panic!("{ENV}: unknown terrain kind {id:?}"))
+}
+
+/// The renderer terrain of a kind.
+fn pick_terrain(t: vm::Terrain) -> Terrain {
+    Terrain::from_web_id(kind_id(t)).expect("renderer terrain")
+}
+
+/// One negative test.
+enum Defect {
+    Color(vm::Terrain, vm::Terrain),
+    Height(vm::Terrain, f64),
+    Swap(vm::Terrain, vm::Terrain),
+    Drop(vm::Terrain),
+}
+
+fn defect() -> Option<Defect> {
+    let v = models::env_label(ENV)?;
+    let (mode, rest) = v.split_once(':').expect("<mode>:<kind>[=<value>]");
+    let (kind, value) = rest.split_once('=').unwrap_or((rest, ""));
+    let kind = kind_of(kind);
+    Some(match mode {
+        "color" => Defect::Color(kind, kind_of(value)),
+        "height" => Defect::Height(kind, value.parse().expect("height offset")),
+        "swap" => Defect::Swap(kind, kind_of(value)),
+        "drop" => Defect::Drop(kind),
+        _ => panic!("{ENV}: unknown mode {mode:?}"),
+    })
+}
+
+fn set(full: &mut fixture::FullMap, hex: Hex, t: vm::Terrain) {
+    let i = index(full, hex);
+    full.terrain[i] = t;
+    full.view.hexes[i].teren_bazowy = t;
+}
+
+/// The whole map of both sides: one ground, no rivers, no objects, the test
+/// hexes on it.
+pub fn prepare(full: &mut fixture::FullMap, scene: &str) {
+    let Some((ground, hexes)) = layout(scene) else {
+        return;
+    };
+    for i in 0..full.view.hexes.len() {
+        let c = full.view.hexes[i].coord;
+        set(full, (c.q, c.r), ground);
+        full.view.hexes[i].rzeka_krawedzie.clear();
+        full.hex_state[i] = civ_renderer::session_map::default_hex_state();
+    }
+    full.view.rivers.clear();
+    full.view.river_render_paths.clear();
+    for &(hex, t) in hexes {
+        set(full, hex, t);
+    }
+}
+
+/// The test hex of `kind` in this scene.
+fn hex_of_kind(scene: &str, kind: vm::Terrain) -> Option<Hex> {
+    let (_, hexes) = layout(scene)?;
+    hexes.iter().find(|h| h.1 == kind).map(|h| h.0)
+}
+
+/// Calls `f` for every instance of `hex` in one layer.
+fn each_at(layer: &mut InstanceLayer, hex: Hex, mut f: impl FnMut(&mut InstanceLayer, usize)) {
+    let at = HexCoord::new(hex.0, hex.1);
+    for k in 0..layer.hexes.len() {
+        if layer.hexes[k] == at {
+            f(layer, k);
+        }
+    }
+}
+
+/// `(material, instance colour)` of the prism of `hex`.
+fn prism_color(terrain: &TerrainScene, hex: Hex) -> ([f64; 3], [f32; 3]) {
+    let at = HexCoord::new(hex.0, hex.1);
+    terrain
+        .prisms
+        .iter()
+        .find_map(|(_, l)| {
+            let k = l.hexes.iter().position(|&h| h == at)?;
+            Some((l.material_color, l.colors[k]))
+        })
+        .expect("prism of the hex")
+}
+
+/// The terrain of the Rust frame: `terrain` of the map of both sides, broken
+/// by `WEB_COMPARE_TERRAIN` when set.
+pub fn rust_terrain(
+    full: &fixture::FullMap,
+    scene: &str,
+    terrain: SessionTerrain,
+    detail: MapDetailQuality,
+) -> (SessionTerrain, fixture::Compact) {
+    let build = |scene: &str, hex: Hex, t: vm::Terrain| {
+        let mut wrong = scene_map(full.view.width, full.view.height);
+        prepare(&mut wrong, scene);
+        set(&mut wrong, hex, t);
+        fixture::compact(&wrong)
+    };
+    let mut terrain = terrain;
+    let compact = fixture::compact(full);
+    let hex_of = |kind| hex_of_kind(scene, kind).expect("kind of this scene");
+    match defect() {
+        None | Some(Defect::Drop(_)) => (terrain, compact),
+        Some(Defect::Swap(kind, other)) => {
+            let wrong = build(scene, hex_of(kind), other);
+            let t = build_session_terrain(&wrong.compact, detail).expect("compact map");
+            (t, wrong)
+        }
+        Some(Defect::Color(kind, other)) => {
+            let hex = hex_of(kind);
+            let wrong = build(scene, hex, other);
+            let wrong = build_session_terrain(&wrong.compact, detail).expect("compact map");
+            let (material, color) = prism_color(&wrong.scene, hex);
+            for (_, layer) in &mut terrain.scene.prisms {
+                each_at(layer, hex, |l, k| {
+                    l.material_color = material;
+                    l.colors[k] = color;
+                });
+            }
+            for (_, layer) in &mut terrain.scene.coast {
+                each_at(layer, hex, |l, k| {
+                    l.material_color = material;
+                    l.colors[k] = color;
+                });
+            }
+            (terrain, compact)
+        }
+        Some(Defect::Height(kind, dy)) => {
+            let hex = hex_of(kind);
+            #[allow(clippy::cast_possible_truncation)]
+            let dy = dy as f32;
+            let s = &mut terrain.scene;
+            let layers = s.prisms.iter_mut().map(|(_, l)| l);
+            for layer in layers.chain(s.coast.iter_mut().map(|(_, l)| l)) {
+                each_at(layer, hex, |l, k| l.matrices[k][13] += dy);
+            }
+            let at = HexCoord::new(hex.0, hex.1);
+            for solid in s.gora.iter_mut().chain(s.wzgorze.iter_mut()) {
+                for (m, h) in solid.matrices.iter_mut().zip(&solid.hexes) {
+                    if *h == at {
+                        m[13] += dy;
+                    }
+                }
+            }
+            (terrain, compact)
+        }
+    }
+}
+
+/// The nominal top of the surface of `kind` (`vis.height + vis.yOffset` on land,
+/// `seaSurfaceY` on water, `scene.ts:2257-2265`).
+fn surface_top(kind: vm::Terrain) -> f64 {
+    let t = pick_terrain(kind);
+    if t.is_dry_land() {
+        t.top_y()
+    } else {
+        Terrain::Morze.top_y()
+    }
+}
+
+/// Half sizes of the ROIs in pixels.
+const HEIGHT_HALF: [f64; 2] = [12.0, 8.0];
+
+fn pixel(cam: &WebInitialCamera, x: f64, y: f64, z: f64) -> [f64; 2] {
+    project_to_pixel(Vec3::new(x, y, z), cam, FRAME_W, FRAME_H).expect("in frame")
+}
+
+fn bounds(points: &[[f64; 2]]) -> [f64; 4] {
+    points
+        .iter()
+        .fold([f64::MAX, f64::MAX, f64::MIN, f64::MIN], |b, p| {
+            [
+                b[0].min(p[0]),
+                b[1].min(p[1]),
+                b[2].max(p[0]),
+                b[3].max(p[1]),
+            ]
+        })
+}
+
+/// `color@<kind>`: inside the top face, or inside the two front sides of a hill
+/// or mountain prism.
+fn color_box(cam: &WebInitialCamera, hex: Hex, kind: vm::Terrain) -> [f64; 4] {
+    let (cx, cz) = axial_to_world(HexCoord::new(hex.0, hex.1), HEX_R);
+    let top = surface_top(kind);
+    if matches!(kind, Wzgorza | Gory) {
+        // Front vertex at `z + R`; the sides fall towards it from both side
+        // vertices.
+        let p = |dx: f64, y: f64| {
+            let dz = 1.0 - dx.abs() * 0.577;
+            pixel(cam, cx + dx, y, cz + dz * HEX_R)
+        };
+        let sea = Terrain::Morze.top_y();
+        let (hi, lo) = (top - 0.04, sea + 0.04);
+        bounds(&[p(-0.3, hi), p(0.3, hi), p(-0.3, lo), p(0.3, lo)])
+    } else {
+        let p = |dx: f64, dz: f64| pixel(cam, cx + dx, top, cz + dz);
+        bounds(&[p(-0.4, -0.35), p(0.4, -0.35), p(-0.4, 0.35), p(0.4, 0.35)])
+    }
+}
+
+/// `height@<kind>`: around the middle of the back left edge of the surface,
+/// which crosses the rectangle, so a height error moves it in every window.
+fn height_box(cam: &WebInitialCamera, hex: Hex, kind: vm::Terrain) -> [f64; 4] {
+    let (cx, cz) = axial_to_world(HexCoord::new(hex.0, hex.1), HEX_R);
+    // Halfway from the back vertex `(0, -R)` to the left one `(-R·√3/2, -R/2)`.
+    let p = pixel(
+        cam,
+        cx - HEX_R * 0.433,
+        surface_top(kind),
+        cz - HEX_R * 0.75,
+    );
+    [
+        p[0] - HEIGHT_HALF[0],
+        p[1] - HEIGHT_HALF[1],
+        p[0] + HEIGHT_HALF[0],
+        p[1] + HEIGHT_HALF[1],
+    ]
+}
+
+fn roi(label: String, b: [f64; 4]) -> serde_json::Value {
+    let (x0, y0) = (b[0].round(), b[1].round());
+    let (w, h) = ((b[2].round() - x0).max(10.0), (b[3].round() - y0).max(10.0));
+    assert!(
+        x0 >= 0.0 && y0 >= 0.0 && x0 + w <= f64::from(FRAME_W) && y0 + h <= f64::from(FRAME_H),
+        "{label} inside the frame: {b:?}"
+    );
+    serde_json::json!({ "label": label, "x": x0, "y": y0, "w": w, "h": h })
+}
+
+/// The ROIs of one scene, `color@<kind>` and `height@<kind>` for every test hex.
+fn scene_rois(scene: &str, cam: &WebInitialCamera) -> Vec<(vm::Terrain, serde_json::Value)> {
+    let (_, hexes) = layout(scene).expect("terrain scene");
+    hexes
+        .iter()
+        .flat_map(|&(hex, kind)| {
+            let id = kind_id(kind);
+            [
+                (kind, roi(format!("color@{id}"), color_box(cam, hex, kind))),
+                (
+                    kind,
+                    roi(format!("height@{id}"), height_box(cam, hex, kind)),
+                ),
+            ]
+        })
+        .collect()
+}
+
+/// The labels of the ROIs of all three scenes, without those of `dropped`.
+fn all_labels(dropped: Option<vm::Terrain>) -> Vec<String> {
+    SCENES
+        .iter()
+        .flat_map(|s| scene_rois(s, &scene_camera(s)))
+        .filter(|(k, _)| Some(*k) != dropped)
+        .map(|(_, r)| r["label"].as_str().expect("label").to_owned())
+        .collect()
+}
+
+/// The kinds of [`Terrain::ALL`] without a `color@` or a `height@` ROI among
+/// `labels`.
+fn missing_kinds(labels: &[String]) -> Vec<&'static str> {
+    Terrain::ALL
+        .into_iter()
+        .filter_map(|t| {
+            let kind = KINDS.into_iter().find(|&k| pick_terrain(k) == t);
+            let id = kind_id(kind.expect("view model kind of every renderer kind"));
+            let has = |part: &str| labels.contains(&format!("{part}@{id}"));
+            (!has("color") || !has("height")).then_some(id)
+        })
+        .collect()
+}
+
+/// The camera of a scene, the same as `web_compare_scene_exports_rust_frame_and_map`.
+fn scene_camera(scene: &str) -> WebInitialCamera {
+    let focus = focus(scene).expect("terrain scene");
+    let (mut cam, _) = object_camera(MAP_W, MAP_H, &focus);
+    cam.cam_dist *= ZOOM;
+    cam
+}
+
+#[test]
+fn every_terrain_kind_has_a_colour_and_a_height_roi() {
+    let missing = missing_kinds(&all_labels(None));
+    assert!(missing.is_empty(), "terrain kinds without ROI: {missing:?}");
+    for name in SCENES {
+        assert!(super::SCENES.contains(&name), "{name} in the scene list");
+    }
+}
+
+#[test]
+fn a_terrain_kind_without_roi_is_reported_missing() {
+    for t in [Polarny, Morze] {
+        assert_eq!(missing_kinds(&all_labels(Some(t))), [kind_id(t)]);
+    }
+}
+
+/// The ROIs and the frame json of a terrain scene. `terrain` is what the Rust
+/// frame draws, `sky` its sky clouds.
+pub fn scene(
+    scene: &str,
+    terrain: &TerrainScene,
+    sky: &[MeshBatch],
+    cam: &WebInitialCamera,
+) -> serde_json::Value {
+    let drop = match defect() {
+        Some(Defect::Drop(k)) => Some(k),
+        _ => None,
+    };
+    let rois: Vec<serde_json::Value> = scene_rois(scene, cam)
+        .into_iter()
+        .filter(|(k, _)| Some(*k) != drop)
+        .map(|(_, r)| r)
+        .collect();
+    // No cloud in front of a ROI: the ROI would judge the cloud.
+    for (_, _, c) in visible_clouds(sky, cam) {
+        for r in &rois {
+            let f = |k: &str| r[k].as_f64().expect("roi field");
+            let apart = c[2] <= f("x")
+                || c[0] >= f("x") + f("w")
+                || c[3] <= f("y")
+                || c[1] >= f("y") + f("h");
+            assert!(apart, "cloud {c:?} over {}", r["label"]);
+        }
+    }
+    let (_, hexes) = layout(scene).expect("terrain scene");
+    let test_hexes: Vec<serde_json::Value> = hexes
+        .iter()
+        .map(|&((q, r), kind)| serde_json::json!({ "q": q, "r": r, "kind": kind_id(kind) }))
+        .collect();
+    let missing = missing_kinds(&all_labels(drop));
+    let covered: Vec<&str> = KINDS
+        .into_iter()
+        .map(kind_id)
+        .filter(|id| !missing.contains(id))
+        .collect();
+    let mut json = serde_json::json!({
+        "roi": rois,
+        "terrainKinds": covered,
+        "terrainHexes": test_hexes,
+    });
+    if std::env::var_os(ENV_ROI_ONLY).is_none() {
+        let prisms: Vec<serde_json::Value> = hexes
+            .iter()
+            .map(|&(hex, _)| {
+                let at = HexCoord::new(hex.0, hex.1);
+                let (layer, k) = terrain
+                    .prisms
+                    .iter()
+                    .find_map(|(_, l)| Some((l, l.hexes.iter().position(|&h| h == at)?)))
+                    .expect("prism of the hex");
+                let top = layer
+                    .geometry
+                    .positions
+                    .chunks_exact(3)
+                    .map(|p| p[1])
+                    .fold(f32::MIN, f32::max);
+                let color: Vec<f64> = (0..3)
+                    .map(|c| layer.material_color[c] * f64::from(layer.colors[k][c]))
+                    .collect();
+                serde_json::json!({
+                    "q": hex.0, "r": hex.1,
+                    "top": f64::from(layer.matrices[k][13]) + f64::from(top),
+                    "color": color,
+                })
+            })
+            .collect();
+        json["terrainPrisms"] = prisms.into();
+    }
+    json
+}

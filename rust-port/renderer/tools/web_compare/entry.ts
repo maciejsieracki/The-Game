@@ -800,6 +800,63 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
   (window as any).__TERRAIN = { web: got, rust: want };
   if (got !== want) throw new Error(`web_compare terrain: ${got} triangles in the web scene, ${want} in Rust`);
 }
+// Terrain scenes (R-CLAUDE-R3D-D1-TERENY-KOMPLET-20261231, `scene.json`
+// `terrainKinds` / `terrainHexes` / `terrainPrisms` of
+// tests/gpu_web_compare/terrain_kinds.rs): the kinds with a colour and a height
+// ROI are every `TerenBazowy` of the web, the test hexes carry the kinds they
+// claim, and the prism the web drew on each of them has the surface top and the
+// colour (`material.color` x instance colour, linear) of the Rust one. The
+// exact comparison also catches what the ROI thresholds let pass.
+const TERRAIN_TOL = 1e-5;
+function checkTerrainKinds(res: any, map: any, sc: any): void {
+  const bad: string[] = [];
+  const web = Object.values(TerenBazowy).map(String).sort();
+  const got = [...sc.terrainKinds].sort();
+  if (web.join() !== got.join()) {
+    bad.push(`kinds without a colour and a height ROI: web ${web}, ROIs ${got}`);
+  }
+  const labels = new Set<string>((sc.roi ?? []).map((r: any) => r.label));
+  for (const h of sc.terrainHexes) {
+    const teren = map.hexes[`${h.q},${h.r}`]?.terenBazowy;
+    if (teren !== h.kind) bad.push(`hex ${h.q},${h.r}: web terrain ${teren}, ROI ${h.kind}`);
+    for (const part of ['color', 'height']) {
+      if (got.includes(h.kind) && !labels.has(`${part}@${h.kind}`)) bad.push(`no ROI ${part}@${h.kind}`);
+    }
+  }
+  const prisms = new Map<string, { top: number; color: number[] }>();
+  for (const mesh of res.terrainPickMeshes as THREE.InstancedMesh[]) {
+    // The prisms are cylinders, the hill and mountain solids merged buffers.
+    if (mesh.geometry.type !== 'CylinderGeometry') continue;
+    mesh.geometry.computeBoundingBox();
+    const top = mesh.geometry.boundingBox!.max.y;
+    const material = (mesh.material as THREE.MeshLambertMaterial).color;
+    for (let k = 0; k < mesh.count; k++) {
+      const hex = res.resolveTerrainPick(mesh, k);
+      if (!hex) continue;
+      const m = new THREE.Matrix4();
+      mesh.getMatrixAt(k, m);
+      const c = new THREE.Color();
+      mesh.getColorAt(k, c);
+      prisms.set(`${hex.q},${hex.r}`, {
+        top: m.elements[13] + top,
+        color: [material.r * c.r, material.g * c.g, material.b * c.b],
+      });
+    }
+  }
+  for (const p of sc.terrainPrisms ?? []) {
+    const w = prisms.get(`${p.q},${p.r}`);
+    if (!w) {
+      bad.push(`no web prism on ${p.q},${p.r}`);
+      continue;
+    }
+    if (Math.abs(w.top - p.top) > TERRAIN_TOL) bad.push(`${p.q},${p.r} top: web ${w.top}, Rust ${p.top}`);
+    if (w.color.some((v, i) => Math.abs(v - p.color[i]) > TERRAIN_TOL)) {
+      bad.push(`${p.q},${p.r} colour: web ${w.color}, Rust ${p.color}`);
+    }
+  }
+  if (bad.length) throw new Error(`web_compare terrain kinds: ${bad.join('; ')}`);
+  (window as any).__KINDS = { kinds: got.length, prisms: (sc.terrainPrisms ?? []).length };
+}
 // Quality low (R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230, `scene.json`
 // `lowQuality` of tests/gpu_web_compare.rs): both sides must really be low.
 // Checked on the web: the preset `buildScene` resolves for these options
@@ -856,6 +913,7 @@ function checkLowQuality(res: any, map: any, opts: any, want: any): void {
   const res = await buildScene(map, canvas, opts);
   if (opts?.renderQuality === 'low') checkLowQuality(res, map, opts, sc.lowQuality);
   if (sc.terrainTriangles !== undefined) checkTerrain(res.scene, sc.terrainTriangles);
+  if (sc.terrainKinds !== undefined) checkTerrainKinds(res, map, sc);
   // `terraces`: terraces built after the scene (syncHexUlepszenieFields).
   for (const hexKey of sc.terracesBuilt ?? []) map.hexes[hexKey].ulepszenia = ['tarasy'];
   if (sc.camera) {
@@ -1135,6 +1193,6 @@ function checkLowQuality(res: any, map: any, opts: any, want: any): void {
   }
   const camInfo = { pos: res.camera.position.toArray() };
   const siegeInfo = sieges ? checkSiegeZoom(res, map, canvas, sieges, sc.siege) : {};
-  w.__CAM = { terrainTriangles: w.__TERRAIN, lowQuality: w.__LOW, ...zoomInfo, ...signInfo, ...siegeInfo, drawOrder, ...camInfo, fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
+  w.__CAM = { terrainTriangles: w.__TERRAIN, terrainKinds: w.__KINDS, lowQuality: w.__LOW, ...zoomInfo, ...signInfo, ...siegeInfo, drawOrder, ...camInfo, fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
   w.__DONE = true;
 })().catch(e => { (window as any).__ERR = String(e && e.stack || e); });

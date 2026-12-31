@@ -2594,3 +2594,41 @@ alike:
 A depth tested flame is not a negative: nothing in these scenes stands in front of a glyph, so it
 changes no pixel (the tallest of 16 wonder models measured ends 1.25 world units above the ground);
 the data test holds `depthTest: false`.
+
+## Terrain kinds: `terrain_flat`, `terrain_relief`, `terrain_water` (R-CLAUDE-R3D-D1-TERENY-KOMPLET-20261231)
+
+One colour and one height ROI for each of the 8 `TerenBazowy` kinds. Code and layout:
+`tests/gpu_web_compare/terrain_kinds.rs`; the whole map is one ground (deep sea, or polar land in
+`terrain_water`), without rivers or objects, so each test hex stands alone under the close
+`object_camera` (factor 0.48).
+
+| kind | colour (`mapRenderStyle.ts`) | surface top (`mapRenderStyle.ts`) | scene |
+|---|---|---|---|
+| `laka` | `0x94bf78` `:520`, shades `scene.ts:207` | 0.46 `:192` | `terrain_flat` |
+| `rownina` | `0xb0ca7e` `:521`, shades `scene.ts:208` | 0.46 `:193` | `terrain_flat` |
+| `pustynia` | `0xe0c88e` `:522` | 0.46 `:194` | `terrain_flat` |
+| `polarny` | `0xeef2f8` `:525` | 0.46 `:197` | `terrain_flat` |
+| `wzgorza` | `0x7ea872` `:523` | 0.64 `:195` | `terrain_relief` |
+| `gory` | `0x9da8b4` `:524` | 0.78 `:196` | `terrain_relief` |
+| `plytkie_morze` | `0x82c8e0` `:519` | 0.18 (`seaSurfaceY`, `scene.ts:2265`) | `terrain_water` |
+| `morze` | `0x5594ad` `:517` | 0.18 `:190` | `terrain_water` |
+
+`color@<kind>` is inside the top face (hill and mountain: inside the front sides of the prism, the
+top is under the solid); `height@<kind>` lies over the back left edge of the surface, against the
+sea or the walls of the polar ring. No ROI is on the overlap of two prisms of different terrain at
+one height, so the z-fighting of another Mesa cannot move a ROI.
+
+Besides the ROIs, `checkTerrainKinds` of `entry.ts` compares exactly: the kinds with ROIs against
+`TerenBazowy` of the web, and the surface top and colour of the Rust prism of every test hex against
+the web instance (tolerance 1e-5). The unit tests `every_terrain_kind_has_a_colour_and_a_height_roi`
+and `a_terrain_kind_without_roi_is_reported_missing` hold the completeness without a browser.
+
+**Negative tests** (`WEB_COMPARE_TERRAIN`, Rust frame only; with `WEB_COMPARE_TERRAIN_ROI_ONLY=1`
+the ROIs alone judge). The whole frame PASSes every one of them; only the ROIs of the broken hex
+FAIL, medium and high:
+
+- `color:<kind>=<other>` (9 pairs, polar included) and `swap:<kind>=<other>` (9 pairs): `color@<kind>`
+  (and `height@<kind>`, except `color:wzgorza`, whose height edge is on the solid).
+- `height:<kind>=±0.04` (all 8 kinds): `height@<kind>`. `±0.02` too, except `pustynia` at high (the
+  exact comparison still fails it, and also `±0.01`).
+- `drop:<kind>`: the web page fails with "kinds without a colour and a height ROI".
