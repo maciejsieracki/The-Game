@@ -1,14 +1,14 @@
 # OPERATOR — runda 5/10 — R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224
 
-STATUS: PASS-WITH-NOTES
+STATUS: DECISION_REQUIRED
 DOMAIN: GAME
 TEMAT: R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224
 GOAL: Korekty raportu po ustaleniach Final Control rundy 4 (pkt 1–5 z 25-final-control-r4.md). Bez zmiany kodu. Stan wyjściowy: a7512953c9 (gałąź claude-wip/d3-luki2). Zmiana tej rundy: wyłącznie ten raport.
 ZMIANY/COMMIT: Jedyny nowy plik: runs/.../26-operator-r5.md. Commit tej rundy na gałęzi claude-wip/d3-luki2 (SHA: w komunikacie `git log` i w polu commit wyniku). Kod wyniku bez zmian względem a7512953c9. Nie zmieniano 22-operator-r4.md, gra/, WERSJE.md, playbook.json.
-TESTY: Brak nowego przebiegu bramek: r5 nie zmienia kodu, a dispatch r5 wymaga bramek tylko przy zmianie kodu. Wyniki bramek (K2a–K2i) są mierzone przez FC na a7512953c9 (25-final-control-r4.md, tabela sekcja 3); ten raport się do nich odwołuje. Pomiary r5 (tylko git, bez kompilacji): ancestry, pochodzenie blobów, merge-file, rozmiar delty wip. Wyniki w sekcjach 1–5.
-BLOKADY: (1) wip 5c865be13283 NIE jest w wyniku a7512953c9 (rozstrzygnięcie w sekcji 5). (2) Git widzi dla scalenia D3-34 dwie bazy wspólne (criss-cross): aeb0006e22 i b446423a56 (sekcja 1). Brak innych blokad.
+TESTY: Brak nowego przebiegu bramek: r5 nie zmienia kodu, a dispatch r5 wymaga bramek tylko przy zmianie kodu. Wyniki bramek (K2a–K2i) są mierzone przez FC na a7512953c9 (25-final-control-r4.md, tabela sekcja 3); ten raport się do nich odwołuje. Pomiary r5 (tylko git, bez kompilacji): ancestry, pochodzenie blobów, merge-file, rozmiar delty wip. Wyniki w sekcjach 1–5. Komendy i wyniki powtarzalne: sekcja 7.
+BLOKADY: (1) DECISION_REQUIRED: wip 5c865be13283 NIE jest w wyniku a7512953c9 (stan z chwili pomiaru operatora; tip zdalny w chwili obrony r5 jest inny, sekcja 5). Wybór wariantu (a)/(b) należy do właściciela/orkiestratora; ten raport go nie dokonuje. (2) Git widzi dla scalenia D3-34 dwie bazy wspólne (criss-cross): aeb0006e22 i b446423a56 (sekcja 1). (3) Bramki cargo/npm nie zostały ponownie uruchomione w r5 (brak zmian kodu względem a7512953c9; pełny pomiar wymaga osobnego zlecenia). Brak innych blokad.
 RUNDY: 5/10
-NASTĘPNY KROK: Evaluator r5 weryfikuje ten raport (tabela z sekcji 1, korekta z sekcji 2, decyzja z sekcji 5), potem Final Control. READY_FOR_DEPLOY dopiero po integracji orkiestratora (decyzja z sekcji 5 jest jej wejściem).
+NASTĘPNY KROK: Właściciel/orkiestrator wybiera wariant (a) albo (b) z sekcji 5. Do tego czasu temat nie wchodzi do integracji ani do READY_FOR_DEPLOY. Po wyborze: Evaluator i Final Control zgodnie z wybranym wariantem.
 DEPLOY/PUSH: NIE WYKONANO
 
 ## 0. Stan repozytorium (pomiar)
@@ -21,7 +21,7 @@ DEPLOY/PUSH: NIE WYKONANO
 
 ## 1. Punkt 1 FC: tabela plików zmienionych po obu stronach (scalenie D3-34)
 
-Baza: aeb0006e22 (`git merge-base b9f14aba4f d8478166f0`). Strona nasza b9f14aba4f: 448 plików zmienionych względem bazy. Strona D3-34 d8478166f0: 144. Wspólne: 129 (zweryfikowane `comm`). Żaden ze wspólnych plików nie leży w dyspozycje/ (w zestawie 129 jest 0 ścieżek pod dyspozycje/; liczba 79 z ustaleń FC nie odpowiada tej bazie i nie jest używana w tym raporcie).
+Baza: aeb0006e22 (`git merge-base b9f14aba4f d8478166f0`). Strona nasza b9f14aba4f: 448 plików zmienionych względem bazy. Strona D3-34 d8478166f0: 144. Wspólne: 129 (zweryfikowane `comm`). W zestawie 129 wspólnych plików jest 50 ścieżek pod dyspozycje/ (identyczne w obu stronach albo wynik = strona nasza; wszystkie 50 wymienione w tabeli poniżej); 79 pozostałych to kod, testy i fixtures.
 
 Klasyfikacja porównuje blob pliku w da89388ab7 z blobem strony naszej (b9f14aba4f) i strony D3-34 (d8478166f0). Dla każdego wiersza podano, jak plik trafił do wyniku.
 
@@ -92,7 +92,7 @@ Dwie bazy wspólne (criss-cross): `git merge-base --all b9f14aba4f d8478166f0` z
 | rust-port/engine/src/domain/city_panel.rs | wynik = strona nasza (blob); identyczna zmiana w obu stronach |
 | rust-port/engine/src/domain/city_view.rs | wynik = strona nasza (blob); identyczna zmiana w obu stronach |
 | rust-port/engine/src/domain/map_view.rs | wynik = strona nasza (blob); identyczna zmiana w obu stronach |
-| rust-port/engine/src/domain/mod.rs | wynik = strona nasza (blob); linia pub mod pre_battle_view; z D3-34 obecna jednokrotnie |
+| rust-port/engine/src/domain/mod.rs | wynik = strona nasza (blob) po rozwiązaniu konfliktu. `git merge-file -p` (ours b9f14aba4f, base aeb0006e22, theirs d8478166f0) daje exit 1: konflikt na `pub mod player_war_session;` i `pub mod pre_battle_view;` (sąsiednie linie). Rozwiązanie: obie linie zachowane w kolejności alfabetycznej, player_war_session przed pre_battle_view (w da89388ab7 wiersze 114–115); linia pub mod pre_battle_view; z D3-34 obecna jednokrotnie |
 | rust-port/engine/src/domain/pre_battle_view.rs | wynik = strona nasza (blob); identyczna zmiana w obu stronach |
 | rust-port/engine/src/domain/render_frame.rs | wynik = strona D3-34 (blob); scalenie czyste wobec bazy b446423a56 (wynik = merge-file), 24 linie strony nasza zawarte |
 | rust-port/engine/src/domain/siege_battle_apply.rs | wynik = strona nasza (blob); identyczna zmiana w obu stronach |
@@ -195,13 +195,25 @@ Poza konfliktami i poleceniem generatora nie wykonano innych zmian. Nie zmienion
 
 ## 5. Punkt 5 FC: stan wip i rozstrzygnięcie
 
-- Tip wip zdalnego: 5c865be13283 (przodek: 553337ec2a jest jego przodkiem). Delta 553337ec2a → 5c865be13283: 152 pliki, +17573 / −405. Pod rust-port/engine/: 27 plików (m.in. bridge.rs, domain/mod.rs, domain/ai_turn_exec.rs, domain/ai_turn_research.rs, domain/player_research.rs, domain/playable.rs, tests/bridge_contract.rs, tests/p6_badania_gracza*). Dodatkowo .github/workflows/frontend-v2.yml, rust-renderer.yml, src-tauri/, rust-port/renderer/.
+- Tip wip zdalny NIE jest stały. Pomiar operatora r5: 5c865be13283 (stan z chwili pomiaru operatora). Pomiar obrony r5, 2026-12-31T06:55Z UTC, `git ls-remote origin refs/heads/rust-port-wip/civ3-claude-20261220`: efba908e7198d4899d14549e9e9d1bf1f01650b8. Pomiar Evaluatora r5 (wg 27-evaluator-r5.md): ea830e90812dad0d618f6cfe6c821a3c3ff6fa00. Oba zdalne tipy zawierają 5c865be13283 (`git merge-base --is-ancestor`), więc 5c865be13283 jest wspólnym przodkiem obu. Integracja musi odczytać tip ponownie przed wyborem wariantu.
+- Delta 553337ec2a → 5c865be13283: 152 pliki, +17573 / −405. Delta 553337ec2a → efba908e7198: 152 pliki, +17579 / −410 (pomiar obrony). Pod rust-port/engine/ w obu przypadkach: 27 plików (m.in. bridge.rs, domain/mod.rs, domain/ai_turn_exec.rs, domain/ai_turn_research.rs, domain/player_research.rs, domain/playable.rs, tests/bridge_contract.rs, tests/p6_badania_gracza*). Dodatkowo .github/workflows/frontend-v2.yml, rust-renderer.yml, src-tauri/, rust-port/renderer/.
 - 5c865be13283 NIE jest przodkiem a7512953c9 ani wyniku.
-- ROZSTRZYGNIĘCIE OPERATORA (r5): akceptacja z wpisem. Wynik a7512953c9 jest zamrożony jako scalenie z 553337ec2a (wip zawierający 3f90114a7). Delta 553337ec2a → 5c865be13283 nie jest w wyniku i nie jest sprawdzona bramkami. Ponowne scalenie nie wykonano w r5, bo r5 wg dispatchu zmienia wyłącznie raport; ponowne scalenie oznacza nową rundę kodu z pełnym przebiegiem bramek.
-- Dla integracji orkiestratora: przed READY_FOR_DEPLOY należy wybrać jedno: (a) nowa runda kodu ze scaleniem 5c865be13283 i pełnymi bramkami, albo (b) przyjęcie wyniku a7512953c9 z tą deltą jako niezintegrowaną, z wpisem w dokumentacji wydania. Operator nie wybiera za właściciela; rozstrzygnięcie techniczne w tej rundzie to (b) dla wyniku tego tematu.
+- STATUS DECYZJI: DECISION_REQUIRED. Operator r5 nie rozstrzyga wariantu; wybór należy do właściciela/orkiestratora (ABC pauzuje temat). Wynik a7512953c9 jest scaleniem z 553337ec2a (wip zawierający 3f90114a7). Delta 553337ec2a → tip wip nie jest w wyniku i nie jest sprawdzona bramkami.
+- Warianty do wyboru:
+  (a) nowa runda kodu: scalenie tipu wip (5c865be13283 albo aktualny tip zdalny) do claude-wip/d3-luki2, potem pełne bramki K2a–K2i i pomiar K3 na nowym wyniku. Koszt: nowa runda Operator → Evaluator → Final Control, pomiar bramek powyżej 2 h, ryzyko kolejnych zmian tipu w trakcie.
+  (b) przyjęcie wyniku a7512953c9 bez delty 553337ec2a → tip wip. Koszt: 152 pliki (27 pod rust-port/engine/, m.in. bridge.rs, domain/mod.rs, domain/ai_turn_exec.rs, domain/ai_turn_research.rs, domain/player_research.rs, domain/playable.rs, tests/bridge_contract.rs, tests/p6_badania_gracza*; dodatkowo .github/workflows/frontend-v2.yml, rust-renderer.yml, src-tauri/, rust-port/renderer/) pozostaje poza wynikiem i poza bramkami; wymagany wpis w dokumentacji wydania.
+- Do czasu decyzji temat nie wchodzi do integracji i nie dostaje READY_FOR_DEPLOY.
 
 ## 6. Dane pomocnicze
 
 - Zbiór wspólnych plików (129) i klasyfikacja: lista w tabeli sekcji 1, wyliczona z `git diff --name-only aeb0006e22 b9f14aba4f` i `… aeb0006e22 d8478166f0`.
 - Worktree tematu: /tmp/claude-0/s/895838939024/scratchpad/wt-luki2 (nieusuwany). Notatki pomiarowe r5: /tmp/claude-0/s/895838939024/scratchpad/luki-r5/.
 - Nie uruchomiono cargo ani npm (brak zmian kodu). Nie uruchomiono natywnej aplikacji Tauri. Nie wykonano push, merge, PR.
+
+## 7. Komendy pomiarów r5 (powtarzalne, z korzenia worktree)
+
+- Ancestry: `git merge-base --is-ancestor 3f90114a7 <tip>`, `git merge-base --is-ancestor 5c865be13283 <tip>`, `git merge-base --is-ancestor 553337ec2a 5c865be13283`, gdzie `<tip>` to a7512953c9, efba908e7198 lub ea830e90812d.
+- Zbiory zmian: `git diff --name-only aeb0006e22 b9f14aba4f | sort` (448), `git diff --name-only aeb0006e22 d8478166f0 | sort` (144), `comm -12` obu list (129); ścieżki pod dyspozycje/ w części wspólnej: `grep -c '^dyspozycje/'` (50).
+- Konflikt domain/mod.rs: `git show <commit>:rust-port/engine/src/domain/mod.rs` dla b9f14aba4f, aeb0006e22, d8478166f0 do plików tymczasowych, potem `git merge-file -p ours base theirs` (exit 1); wynik da89388ab7 porównany `cmp` z plikiem po ręcznym rozwiązaniu.
+- Delta wip: `git diff --shortstat 553337ec2a 5c865be13283` (152 / +17573 / −405) oraz `git diff --shortstat 553337ec2a origin/rust-port-wip/civ3-claude-20261220` (152 / +17579 / −410; 27 pod rust-port/engine/).
+- Tip zdalny: `git ls-remote origin refs/heads/rust-port-wip/civ3-claude-20261220` (2026-12-31T06:55Z UTC: efba908e7198). Uwaga: `git fetch --dry-run origin <gałąź>` w tym pomiarze zaktualizował ref `origin/rust-port-wip/civ3-claude-20261220` do efba908e71.
