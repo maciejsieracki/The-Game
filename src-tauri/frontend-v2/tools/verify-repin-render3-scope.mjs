@@ -30,6 +30,9 @@
 //       Known limitations (lexical check, not a compiler): inline #[cfg(test)] blocks inside production files,
 //       trailing comments and block comments are counted (over-strict: FAIL); a port reached through a macro
 //       expansion or a name built at compile time is NOT detected.
+//       A single-line `use` on the same line as code (`use x::f; fn w() { f(..) }`) is checked for the code
+//       part, so the call is counted. codeOnly drops every line that starts with `//`, including such lines
+//       inside a multi-line raw string literal (lenient only for text that is not compiled Rust code).
 //
 // Usage: node tools/verify-repin-render3-scope.mjs [--self-test]
 // --self-test: mutates the manifest/anchors in memory; each mutation MUST yield FAIL (result: killed/total).
@@ -79,10 +82,14 @@ function isTestPath(p) {
 function isWired(src, name) {
   const occ = new RegExp(`(?<!\\bfn\\s+)\\b${name}\\b`);
   const plainUse = /^(pub(\([^)]*\))?\s+)?use\s/;
+  const useStmt = /^(pub(\([^)]*\))?\s+)?use\s[^;]*;/;
   const renamed = new RegExp(`\\b${name}\\s+as\\b`);
   return src.split('\n').some((line) => {
     const t = line.trim();
-    return plainUse.test(t) ? renamed.test(t) : occ.test(line);
+    if (!plainUse.test(t)) return occ.test(line);
+    // Strip the single-line import first, so code after its `;` on the same line is still checked.
+    const rest = t.replace(useStmt, '');
+    return renamed.test(t) || occ.test(rest);
   });
 }
 
@@ -280,6 +287,7 @@ function selfTest(env) {
     ['L3 wiring: production call in src-tauri *_tests.rs file (not exempt)', (m) => [m, addFile(env, 'src-tauri/src', 'probe_tests.rs', 'fn t() { let _ = city_batches_lod(&c, 1.0); }')]],
     ['L3 wiring: alias by value reference (let f = path::unit_batches_lod)', (m) => [m, addFile(env, 'rust-port/renderer/src', 'gpu/alias_probe.rs', 'fn a() { let f = crate::gpu::part_lod::unit_batches_lod; let _ = f(&u, 1.0); }')]],
     ['L3 wiring: alias by use-rename (use ... as ulod)', (m) => [m, addFile(env, 'rust-port/renderer/src', 'gpu/rename_probe.rs', 'use crate::gpu::part_lod::unit_batches_lod as ulod;')]],
+    ['L3 wiring: one-line use + call on the same line (use ...; fn w() { unit_batches_lod(..) })', (m) => [m, addFile(env, 'rust-port/renderer/src', 'gpu/oneline_probe.rs', 'use crate::gpu::part_lod::unit_batches_lod; fn w(u: &MapUnitRenderer) { let _ = unit_batches_lod(u, 1.0); }')]],
     ['L3 wiring: wiringCalls removed from manifest', (m) => { m.rustAnchors[2].wiringCalls = []; return [m, env]; }],
     ['unknown status', (m) => { m.rustAnchors[2].status = 'ZAMKNIETA?'; return [m, env]; }],
     ['render dir in frontend-v2', (m) => [m, { ...env, hasRenderDir: true }]],

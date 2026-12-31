@@ -38,6 +38,13 @@ ZMIANY/COMMIT: a575bca31 (gałąź claude-wip/d1-render3-scope, baza c519f10448,
 | 2. verify rc=0 | spełnione |
 | 3. negatyw czerwony, pokazany | spełnione (sondy powyżej, self-test 29/29) |
 | 4. komentarze w rendererze: cargo fmt i clippy | N/A (brak zmian w rust-port w gałęzi) |
+| 5. (uzupełnienie Obrony r4) baza błędu „strażnik, nie komentarze” | rust-port/renderer/src/gpu/part_lod.rs:1, :8, :25, :31 (`smallPartLod` w `//!` i `///`) oraz rust-port/renderer/src/gpu/token_signs.rs:174, :182 (tylko komentarze `///`). Wszystkie te linie zaczynają się od `//` (po trimStart), więc filtr codeOnly (mjs:61-68) je odrzuca. Filtr ignoruje wyłącznie linie zaczynające się od `//`. |
+
+## Uzupełnienie Obrony r4 (zarzuty Evaluatora r4)
+
+- Zarzut 1 (isWired, jednoliniowe `use` + wywołanie w tej samej linii) przyjęty i naprawiony w `src-tauri/frontend-v2/tools/verify-repin-render3-scope.mjs` (isWired, mjs:82-94): dla linii `use` najpierw usuwany jest import `use ...;`, a dopiero reszta jest sprawdzana pod kątem wywołania. Dodano mutację self-testu „L3 wiring: one-line use + call on the same line”. Przed poprawką: PRZEŻYŁ; po poprawce: ZABITY.
+- Zarzut 2 przyjęty: dopisano wiersz 5 powyżej (plik:linia bazowego błędu).
+- Zarzut 3 przyjęty: nagłówek mjs:33-35 dopisuje ograniczenie codeOnly dla linii `//` w literałach wieloliniowych.
 
 ## Uwagi
 
