@@ -254,11 +254,46 @@ const uiParamsStub = {
   },
 };
 
+/** Wtyczka esbuild: importy `*.svg?raw` (ikony v2) jako tekst — tak jak w buildzie Vite (K05A: scienceOwlIcon, brandAssets). */
+const rawPlugin = {
+  name: 'raw-text',
+  setup(build) {
+    build.onResolve({ filter: /\?raw$/ }, (a) => ({ path: resolve(a.resolveDir, a.path.replace(/\?raw$/, '')), namespace: 'raw-text' }));
+    build.onLoad({ filter: /.*/, namespace: 'raw-text' }, (a) => ({ contents: readFileSync(a.path, 'utf8'), loader: 'text' }));
+  },
+};
+
+/**
+ * Atrapa `icons/brandAssets`: zawiera `import.meta.glob` (konstrukcja Vite, nie esbuild). Atrapa jest IDENTYCZNA po obu
+ * stronach porównania; K05A nie porównuje treści ikon (NIE_ZMIERZONO), więc nie wpływa na wynik.
+ */
+const brandStub = {
+  name: 'brand-stub',
+  setup(b) {
+    b.onResolve({ filter: /(^|\/)brandAssets$/ }, (a) => ({ path: a.path, namespace: 'bstub' }));
+    b.onLoad({ filter: /.*/, namespace: 'bstub' }, () => ({
+      contents: [
+        `export function brandIconSvg(id, size) { return '<svg data-brand="' + id + '" data-size="' + size + '"></svg>'; }`,
+        `export function mapResourceIconSvg(key, size) { return '<svg data-map="' + key + '" data-size="' + size + '"></svg>'; }`,
+        `export function improvementIconSvg(key, size) { return '<svg data-impr="' + key + '"></svg>'; }`,
+        `export function terrainIconSvg(key, size) { return '<svg data-terrain="' + key + '"></svg>'; }`,
+        `export function buildingIconSvg(def, id) { return '<svg data-building="' + id + '"></svg>'; }`,
+        `export function unitIconSvg(u, id) { return '<svg data-unit="' + id + '"></svg>'; }`,
+        `export function civIconSvg(id, size) { return '<svg data-civ="' + id + '"></svg>'; }`,
+        `export function epochIconSvg(id, size) { return '<svg data-epoch="' + id + '"></svg>'; }`,
+        `export function settingIconSvg(key, size) { return '<svg data-setting="' + key + '"></svg>'; }`,
+        '',
+      ].join('\n'),
+      loader: 'js',
+    }));
+  },
+};
+
 try {
   const pinProbe = join(tmp, 'pin-probe.ts');
   writeFileSync(pinProbe, probeSrc);
   await esbuild.build({ plugins: [i18nPlugin], entryPoints: [pinProbe], outfile: join(tmp, 'pin.mjs'), bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
-  await esbuild.build({ entryPoints: [V2_FILE], outfile: join(tmp, 'v2.mjs'), bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error', plugins: [i18nPlugin, uiParamsStub] });
+  await esbuild.build({ entryPoints: [V2_FILE], outfile: join(tmp, 'v2.mjs'), bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error', plugins: [i18nPlugin, uiParamsStub, rawPlugin, brandStub] });
   const P = await import(pathToFileURL(join(tmp, 'pin.mjs')).href);
   const V = await import(pathToFileURL(join(tmp, 'v2.mjs')).href);
 
