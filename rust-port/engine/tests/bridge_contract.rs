@@ -2268,3 +2268,170 @@ fn get_city_panel_rejects_an_unknown_city_without_a_state_change() {
         "state unchanged after a rejected query"
     );
 }
+
+// R-CLAUDE-R3D-D3-PODPOWIEDZ-HEKSA-DTO-20261231 (D3-66, round 3, objections 1 and 2): `GetHexTooltip` through the real
+// adapter (`CivEngineAdapter::from_game`) on a real `PlayableGame`, with the fog session in three states. The web
+// tooltip has no fog rule (pin 07d2fbd72, `gra/src/main.ts:6788-6820`), so the answer must not change with the fog.
+
+/// Four hexes in one row: plains (0,0), hills (1,0), forest with a river (2,0), plains with a gold deposit (3,0).
+fn tooltip_bridge_state() -> civ_engine::domain::playable::PlayableState {
+    use civ_engine::domain::playable::{
+        PlayableHexFeatures, PlayableMap, PlayableMapFeatures, PlayableState, PlayableTerrain,
+        PlayableTile, StartGameParams as PlayableStartGameParams,
+    };
+    use civ_engine::domain::types::PositionDto;
+    use civ_engine::PlayableGame;
+
+    let game = PlayableGame::new(PlayableStartGameParams {
+        seed: 3,
+        epoch_id: "kamien".to_owned(),
+        ..PlayableStartGameParams::default()
+    })
+    .expect("game");
+    let mut state: PlayableState = game.state().clone();
+    let tile = |x: u16, terrain: PlayableTerrain| PlayableTile {
+        position: PositionDto::new(x, 0),
+        terrain,
+        passable: true,
+    };
+    let feature = |x: u16, river: bool, deposit: Option<&str>| PlayableHexFeatures {
+        position: PositionDto::new(x, 0),
+        river,
+        river_edges: Vec::new(),
+        village: false,
+        village_population: 0,
+        deposit: deposit.map(str::to_owned),
+        deposit_min_era: None,
+    };
+    let features = PlayableMapFeatures {
+        hexes: vec![feature(2, true, None), feature(3, false, Some("zloto"))],
+        ..PlayableMapFeatures::default()
+    };
+    state.map = PlayableMap {
+        width: 4,
+        height: 1,
+        tiles: vec![
+            tile(0, PlayableTerrain::Plains),
+            tile(1, PlayableTerrain::Hills),
+            tile(2, PlayableTerrain::Forest),
+            tile(3, PlayableTerrain::Plains),
+        ],
+        improvements: Vec::new(),
+        features,
+    };
+    state
+}
+
+/// A game over [`tooltip_bridge_state`] with the fog session set to one of the three states of hex (0,0):
+/// `visible` (web `revealAllLand`, the land is in view), `explored` (seen before, not in view) or `unexplored`.
+fn tooltip_bridge_game(visible: bool, explored: bool) -> civ_engine::PlayableGame {
+    let mut game = civ_engine::PlayableGame::from_state(tooltip_bridge_state());
+    {
+        let (_, fog) = game.fog_session_parts();
+        fog.reveal_all_land = visible;
+        if explored {
+            let seat = fog.active_seat;
+            fog.explored_by_human
+                .entry(seat)
+                .or_default()
+                .insert((0, 0));
+        }
+        // The session is set as the test intends (the bridge does not expose the fog session for writing).
+        let seat = fog.active_seat;
+        let seen = fog
+            .explored_by_human
+            .get(&seat)
+            .is_some_and(|set| set.contains(&(0, 0)));
+        assert_eq!(seen, explored, "explored set of hex (0,0)");
+        assert_eq!(fog.reveal_all_land, visible, "revealAllLand");
+    }
+    game
+}
+
+fn hex_tooltip_through_bridge(
+    game: civ_engine::PlayableGame,
+    q: i32,
+    r: i32,
+) -> Result<civ_engine::domain::hex_tooltip_view::HexTooltipDto, bridge::BridgeError> {
+    let mut bridge = EngineBridge::new(CivEngineAdapter::from_game(game));
+    let dispatch = bridge.handle(BridgeRequest::new(
+        format!("tooltip-{q}-{r}"),
+        EngineCommand::GetHexTooltip { q, r },
+    ))?;
+    Ok(dispatch
+        .response
+        .hex_tooltip
+        .expect("GetHexTooltip answers hex_tooltip"))
+}
+
+#[test]
+fn get_hex_tooltip_answers_the_real_hex_through_the_bridge() {
+    use civ_engine::domain::tile_yield_view::tile_yield_view;
+    use civ_engine::domain::types::PositionDto;
+
+    let game = tooltip_bridge_game(false, false);
+    let expected_yield =
+        tile_yield_view(game.state(), PositionDto::new(0, 0), None).expect("yield");
+
+    // Plains (0,0): terrain key, the yield of the tile panel (rownina food 2, stone 2 in the web yield table).
+    let plain = hex_tooltip_through_bridge(game, 0, 0).expect("plain hex");
+    assert_eq!(plain.terrain_label_key, "hctp-rownina");
+    assert_eq!(plain.tile_yield, expected_yield);
+    assert_eq!(plain.tile_yield.total.food, 2.0);
+    assert_eq!(plain.tile_yield.total.stone, 2.0);
+    assert!(plain.deposit.is_none());
+    assert!(plain.city.is_none());
+}
+
+#[test]
+fn get_hex_tooltip_reports_forest_river_and_deposit_through_the_bridge() {
+    let forest =
+        hex_tooltip_through_bridge(tooltip_bridge_game(false, false), 2, 0).expect("forest hex");
+    assert!(forest.forest, "forest overlay of (2,0)");
+    assert!(forest.river, "river of (2,0)");
+
+    let deposit =
+        hex_tooltip_through_bridge(tooltip_bridge_game(false, false), 3, 0).expect("deposit hex");
+    assert_eq!(
+        deposit.deposit.expect("deposit line").resource_key,
+        "zloto",
+        "deposit of (3,0)"
+    );
+    assert!(!deposit.forest);
+    assert!(!deposit.river);
+}
+
+#[test]
+fn get_hex_tooltip_rejects_off_map_hexes_through_the_bridge() {
+    let mut bridge = EngineBridge::new(CivEngineAdapter::from_game(tooltip_bridge_game(
+        false, false,
+    )));
+    for (q, r) in [(9, 9), (-1, 0), (0, -1)] {
+        let err = bridge
+            .handle(BridgeRequest::new(
+                format!("off-map-{q}-{r}"),
+                EngineCommand::GetHexTooltip { q, r },
+            ))
+            .expect_err("off map");
+        assert_eq!(err.code, BridgeErrorCode::EngineRejected, "hex ({q},{r})");
+    }
+}
+
+#[test]
+fn hex_tooltip_through_the_bridge_is_the_same_in_each_fog_state() {
+    // Three fog states of hex (0,0): visible, explored-only, unexplored. The answer must be identical in all three.
+    let visible =
+        hex_tooltip_through_bridge(tooltip_bridge_game(true, true), 0, 0).expect("visible");
+    let explored =
+        hex_tooltip_through_bridge(tooltip_bridge_game(false, true), 0, 0).expect("explored");
+    let unexplored =
+        hex_tooltip_through_bridge(tooltip_bridge_game(false, false), 0, 0).expect("unexplored");
+    assert_eq!(
+        visible, explored,
+        "visible and explored-only answers differ"
+    );
+    assert_eq!(
+        explored, unexplored,
+        "explored-only and unexplored answers differ"
+    );
+}
