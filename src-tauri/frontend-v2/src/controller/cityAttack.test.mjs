@@ -77,6 +77,7 @@ async function engineCommand({ requestId, contractVersion, command }) {
   else if (kind === 'start_siege_storm') {
     rust.log.push(command);
     if (rust.refusal) throw rust.refusal; // Tauri rejects with the plain object
+    if (rust.noBattle) extra.siegeBattle = { cityId: command.city_id, phase: 'applied', actions: [], noBattleCapture: { consumedMachines: [], capture: { captured: true, oldOwnerId: 101, newOwnerId: 1 } } };
   } else if (kind === 'abort_siege_battle') rust.log.push(kind);
   else if (kind === 'get_state') rust.reads += 1;
   else if (kind === 'get_diplo_list') extra.diploList = NOBODY_KNOWN;
@@ -163,7 +164,7 @@ const pressInMap = (key) => {
 const click = (generation = rust.generation) => emit('map3d://city-attack', { ...FIXTURE.event, sessionGeneration: generation });
 const STARTED = [FIXTURE.command, 'focus'];
 async function startGame() {
-  Object.assign(rust, { view: IN_3D, focused: null, refusal: null, failing: null, hold: {} });
+  Object.assign(rust, { view: IN_3D, focused: null, refusal: null, failing: null, hold: {}, noBattle: false });
   const before = $('#app > section');
   void globalThis.__flowConfig.onStart({ civId: 'grecja' });
   await until('session view', () => $('#app > section') !== before && $('.civ-minimap-hud'));
@@ -327,6 +328,19 @@ test('every refusal of the engine is explained and nothing stays open', async ()
   }
 });
 
+test('a city taken without a battle: the notice of the capture, no 3D check and no abort', async () => {
+  await ask();
+  rust.noBattle = true;
+  assert.deepEqual(await effect(() => button('storm').click()), [FIXTURE.command]);
+  rust.noBattle = false;
+  assert.equal(choice(), null);
+  assert.equal(toast(), null);
+  assert.equal($('.civ-ccn-title')?.textContent, 'Miasto zdobyte');
+  assert.equal($('.civ-ccn-name')?.textContent, 'Twierdza');
+  $('.civ-ccn [data-close]').click();
+  assert.equal($('.civ-ccn'), null);
+});
+
 test('another game: the click of the old one opens nothing, the open choice sends nothing', async () => {
   await ask();
   await effect(() => press('Escape'));
@@ -420,7 +434,7 @@ test('own texts have the same keys and variables in both languages', () => {
 // The storm texts as they stood at base 35f34c28a, before the move to locales/: [args, PL, EN].
 const STORM_TEXTS = {
   'storm-wall-intact': [{ city: 'Ur' }, 'Ur: mur/palisada nienaruszone \u2014 bez machin obl\u0119\u017cniczych miasta nie zdob\u0119dziesz (brama lub mur musz\u0105 run\u0105\u0107).', 'Ur: the wall or palisade is intact \u2014 without siege engines you cannot take the city (the gate or the wall has to fall).'],
-  'storm-no-defenders': [{ city: 'Ur' }, 'Ur: miasto nie ma obro\u0144c\u00f3w. Zaj\u0119cia miasta bez bitwy jeszcze nie ma w tej wersji gry.', 'Ur: the city has no defenders. Taking a city without a battle is not in this version of the game yet.'],
+  'storm-no-defenders': [{ city: 'Ur' }, 'Ur: miasto nie ma obro\u0144c\u00f3w, a zdobycie go tym szturmem nie jest mo\u017cliwe.', 'Ur: the city has no defenders, but this storm cannot take it.'],
   'storm-target-gone': [{}, 'Szturm: brak miasta lub jednostki atakuj\u0105cej na mapie.', 'Storm: the city or the attacking unit is no longer on the map.'],
   'storm-no-wall': [{}, 'Miasto bez muru \u2014 u\u017cyj zwyk\u0142ej potyczki, nie szturmu.', 'The city has no wall \u2014 fight an ordinary skirmish, not a storm.'],
   'storm-only-besieger': [{}, 'Szturm mo\u017ce rozpocz\u0105\u0107 tylko oblegaj\u0105cy. To obl\u0119\u017cenie wroga \u2014 bro\u0144 miasta (OBLEGAJ / Kontynuuj tur\u0119).', 'Only the besieger can start a storm. This is an enemy siege \u2014 defend the city (BESIEGE / Continue the turn).'],

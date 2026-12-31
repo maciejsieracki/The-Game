@@ -17,7 +17,8 @@
  */
 import { t } from '../i18n';
 import { hideCityAttackChoice, showCityAttackChoice } from '../ui/cityAttackChoice';
-import type { EngineCommand, SiegeBattleErrorDto } from './bridgeTypes.ts';
+import { showCaptureReportNotice } from '../ui/cityCaptureNotice';
+import type { EngineCommand, SiegeBattleErrorDto, SiegeBattlePayload } from './bridgeTypes.ts';
 import { startSiegeStorm } from './bridgeTypes.ts';
 import type { CameraFocusPanels } from './cameraFocusPanels.ts';
 import { EVENT_CITY_PICK } from './cityPick.ts';
@@ -144,10 +145,17 @@ export function createCityAttack(deps: CityAttackDeps): CityAttack {
       showHintMessage(t('storm-outdated', { city: attack.cityName }), 5000);
       return;
     }
+    let sent: unknown;
     try {
-      await deps.send(startSiegeStorm(attack.cityId, attack.attacker.id));
+      sent = await deps.send(startSiegeStorm(attack.cityId, attack.attacker.id));
     } catch (error) {
       showHintMessage(...refusal(error, attack.cityName));
+      return;
+    }
+    // No defenders and ready machines: the engine has taken the city at once, there is no scene (web:
+    // `captureCityWithoutBattle`, `main.ts:36368`, and its notice `showCityCaptureNotice`). Nothing goes to the battle.
+    if ((sent as { siegeBattle?: SiegeBattlePayload } | undefined)?.siegeBattle?.noBattleCapture) {
+      showCaptureReportNotice({ title: t('ccn-city-captured'), cityName: attack.cityName, rows: [] });
       return;
     }
     // Now V, H and P go to the battle.
