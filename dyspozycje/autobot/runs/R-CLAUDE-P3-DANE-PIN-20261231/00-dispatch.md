@@ -22,3 +22,11 @@ Duży zakres wolno domykać porcjami w kolejnych rundach; status końcowy tylko 
 
 ## Allowlista
 rust-port/engine/**, rust-port/client/** i src-tauri/** (tylko testy/DTO wynikające z danych), generatory w rust-port/tools lub tools (tylko do danych), ten katalog runu. Bez gra/, bez push/merge/deploy.
+
+## Dopisek działu D6 (temat przejęty od orkiestratora 2026-12-31)
+
+Po r2 operatora brak Evaluatora i FC. Wip scalony do gałęzi (commit 94fa12b48b; counters.json z D6-63 jest już na wip — tabela 41 plików ma go liczyć jako zgodny, jeśli jest zgodny).
+Rozstrzygnięcia według webu (pin), bez pytania właściciela:
+1. lodzie_rybackie 2/3/3 -> 6/6/6 wraz z wektorami ekonomii (regeneracja z pinu).
+2. 5 wierszy tech.json z pinu wraz z wektorami p6_1b i p6_tura_ai_c (regeneracja z pinu).
+Potem domknij tabelę 41 plików (ostatnie przeliczenie: 9 różnych, 12 brakujących — zweryfikuj). ui-params/ai-params/combat-params/econ-params (D6 poz. 51, 64-67) są w zakresie tego tematu zgodnie z dispatchem.
