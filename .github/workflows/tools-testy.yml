@@ -31,6 +31,10 @@ name: Tools tests (node --test, every tools/**/*.test.mjs)
 #   frontend-v2.yml: tools/check-web-pins-ci.test.mjs with NODE_OPTIONS READ_PROBE and WEB_PINS_PROBE.
 #     The web pin probe log (CI_WEB_PINS_PROBE_LOG) is checked by a later step of the same job;
 #     this job has no probe, so the step cannot be replaced by it.
+# Shell test (D5 item 120, R-CLAUDE-D5-CI-TEST-CZYSZCZENIA-BINAREK-20261231): tools/clean-test-binaries.test.sh
+# was in no workflow. The step below runs it as root, because three of its tests (T12, T12b, T12c) need root and
+# user nobody through setpriv. The step fails on any SKIP. The guard tools/test-sh-uruchomione.test.mjs (a *.test.mjs,
+# so this job runs it) fails when a tracked *.test.sh is run by no workflow step and no local gate.
 "on":
   push:
   pull_request:
@@ -39,9 +43,10 @@ name: Tools tests (node --test, every tools/**/*.test.mjs)
 permissions:
   contents: read
 
+# Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
   group: tools-testy-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 jobs:
   tools-testy:
@@ -140,17 +145,55 @@ jobs:
           fi
           exit "$failed"
 
+      # Requirements of the runner: bash, flock and setpriv (util-linux), passwordless sudo (the test runs as root),
+      # cargo for T10d (ubuntu-latest has it; without cargo T10d is a SKIP and the step fails).
+      # sudo-rs on Ubuntu 26.04 does not support -E ("preserving the entire environment is not supported, '-E' is
+      # ignored"), so HOME and the CARGO_*/RUST* variables of the runner would be lost and rustup would look in /root.
+      # They are passed explicitly through env, which runs after sudo; env also sets PATH after sudo's secure_path,
+      # so the runner's cargo is found. The CARGO*/RUST* list is taken from the runner's environment at run time.
+      # Time of this step (measured 2026-12-31 in the sandbox, as root, not on a GitHub runner, machine load 5.5 on 4 cores,
+      # after the change): 14.1 s wall (evaluator) and 17.2 s wall (operator), 85 ok, 0 FAIL, 0 SKIP each time. The T10d cargo build is a crate with no
+      # dependencies and no registry access (--offline), so a cold cargo cache adds little. The job timeout (5 min)
+      # covers this step plus the step above (20-45 s); the measured total is far below it.
+      - name: Test clean-test-binaries.sh (as root; a SKIP fails the step)
+        shell: bash
+        run: |
+          set -euo pipefail
+          log=$(mktemp)
+          # Zmienne CARGO*/RUST* z runnera (np. RUSTUP_TOOLCHAIN, RUSTFLAGS, CARGO_TARGET_DIR), ktore sudo -E
+          # przekazywalo; sudo-rs ignoruje -E, wiec przekazujemy je jawnie. NUL-owe rozdzielenie chroni wartosci.
+          mapfile -d '' -t rustenv < <(env -0 | grep -zE '^(CARGO|RUST)[A-Za-z0-9_]*=' || true)
+          sudo env "PATH=$PATH" "HOME=$HOME" "${rustenv[@]}" \
+            bash tools/clean-test-binaries.test.sh 2>&1 | tee "$log"
+          if grep -q '^  SKIP' "$log"; then
+            echo "::error::clean-test-binaries.test.sh skipped a test; a skip is not a green result"
+            exit 1
+          fi
+          rm -f "$log"
+
   # Fixture generators (R-CLAUDE-D5-FIXTURES-GENERATORY-RENDERER-20261230, round 3, K3 variant b).
   # tools/fixtures-generatory.mjs runs the CI generators, the LOCAL and REPIN generators (the recipes of
   # tools/fixtures-repro.mjs: shallow fetch of the web pins listed in .github/scripts/web-pins.tsv,
   # three@0.169.0 and esbuild@0.24.0 from npm, cached) and compares every output byte for byte with the
   # committed fixture. The repository is not written (the fixtures tree is hashed before and after).
-  # Red when a pin, a dependency or a generator is missing (exit 2 = not checked, never green).
-  # Measured round 3 (local, cold npm cache): 138 s wall for the whole guard; with the cache about 2 min.
-  # 10 min is the limit for this job; it is a separate job so the tools-testy job stays at 20-45 s.
+  # Red when a pin, a dependency, a browser build or a generator is missing or a committed byte differs.
+  # Exit 1 = a problem was found; exit 2 = not checked (a recipe's pin or dependency, or the pinned browser
+  # build: the BROWSER recipes are then not started). Both fail this job. BROWSER generators with no
+  # recipe are listed as OPEN and do not change the exit code (round 4).
+  # Measured round 3 (local, cold npm cache): 138 s wall for the whole guard, without the browser steps; with the cache about 2 min.
+  # Estimate for round 4, NOT measured (no GitHub runner here; the first CI run measures it): checkout and setup-node
+  # 0.5 min, cache restore 0.5 min, npm install of playwright 0.5 min, apt-get update up to 2 min (timeout), playwright
+  # system dependencies 1-2 min, Chromium download 1-2 min, the guard with cache about 2 min, five browser recipes
+  # 2-4 min in total. Sum about 9-12 min against the timeout-minutes limit of 15 min.
+  # This job is separate so the tools-testy job stays at 20-45 s.
+  # Round 5 (R-CLAUDE-D5-FIXTURES-BROWSER-CI-20261231): pinned to ubuntu-24.04 instead of ubuntu-latest.
+  # ubuntu-latest moved to Ubuntu 26.04, and playwright 1.56.1 does not support it: its
+  # install-deps --dry-run prints "Cannot install dependencies for ubuntu26.04-x64 with Playwright 1.56.1!"
+  # and playwright-deps.sh fails the job (run 52895116274). 24.04 is in the supported list of 1.56.1.
+  # Revisit when the Playwright pin changes.
   fixtures-generatory:
     name: Fixture generators (byte for byte, CI + LOCAL + REPIN)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
@@ -167,7 +210,47 @@ jobs:
           path: ${{ runner.temp }}/fixtures-repro-ref-cache
           key: fixtures-three-0.169.0-esbuild-0.24.0-node22
 
+      # Round 3 (R-CLAUDE-D5-FIXTURES-BROWSER-CI-20261231): the BROWSER generators need Chromium 141 from
+      # playwright 1.56.1 (chromium-1194). Installed the same way as frontend-v2.yml (outside the repository).
+      # Round 4 (R-CLAUDE-D5-FIXTURES-BROWSER-CI-20261231): the five BROWSER recipes (labels, raster, text,
+      # textmix, image) run the generators with this Chromium. The other eleven BROWSER generators are OPEN
+      # (listed by the guard, not errors). A recipe that does not reproduce its committed bytes is red.
+      - name: Install Playwright 1.56.1 and Chromium 141 (outside the repository)
+        working-directory: ${{ runner.temp }}
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+          PLAYWRIGHT_VERSION: "1.56.1"
+        run: |
+          mkdir -p pw-tool
+          cd pw-tool
+          npm init -y >/dev/null
+          # Only playwright is installed here: the browser generators import no other package by its bare name
+          # (labels takes three from the ref cache through THREE_DIR; the other recipes build nothing with esbuild).
+          npm install --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}"
+          sudo timeout --kill-after=10 120 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update || echo "::warning::apt-get update did not finish in 120 s, the package lists may be stale"
+          bash "$GITHUB_WORKSPACE/.github/scripts/playwright-deps.sh" "$PWD/node_modules/playwright/cli.js"
+          node "$PWD/node_modules/playwright/cli.js" install chromium
+          test -d "$PLAYWRIGHT_BROWSERS_PATH/chromium-1194" || { echo "::error::chromium-1194 not installed"; exit 1; }
+
+      # The BROWSER generators read /opt paths written into their code (createRequire, NODE_PATH, PLAYWRIGHT_BROWSERS_PATH).
+      # The scripts are not changed: the job links those paths to the install above (sudo, this CI job only).
+      - name: Symlinks to /opt for the browser generators (this CI job only)
+        env:
+          PW_TOOL: ${{ runner.temp }}/pw-tool
+          PW_BROWSERS: ${{ runner.temp }}/pw-browsers
+        run: |
+          sudo mkdir -p /opt/node22/lib /opt/node-tools
+          sudo ln -sfn "$PW_TOOL/node_modules" /opt/node22/lib/node_modules
+          sudo ln -sfn "$PW_TOOL/node_modules" /opt/node-tools/node_modules
+          sudo ln -sfn "$PW_BROWSERS" /opt/pw-browsers
+          test -e /opt/node22/lib/node_modules/playwright/package.json || { echo "::error::/opt link to playwright missing"; exit 1; }
+
+      # FIXTURES_PIN_TOKEN lets the pin fetch read a private origin (tools/fixtures-repro.mjs, fetchPins).
+      # The token is used only by the git fetch of the pins (pinFetchEnv: GIT_CONFIG header, not argv or a config file);
+      # no other child process does either (generators, npm, tar, git init/remote/cat-file/archive, web-pins.sh: generatorEnv, withoutPinToken, git() default env, extractPin, resolvePin); the checkout keeps persist-credentials: false.
       - name: Reproduce every fixture generator
         env:
           FIXTURES_REPRO_CACHE: ${{ runner.temp }}/fixtures-repro-ref-cache
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+          FIXTURES_PIN_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node tools/fixtures-generatory.mjs

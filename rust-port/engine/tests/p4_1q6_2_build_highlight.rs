@@ -48,6 +48,7 @@ fn corridor(n: u16) -> PlayableState {
             .map(|x| PlayableTile {
                 position: PositionDto::new(x, 0),
                 terrain: PlayableTerrain::Plains,
+                forest: false,
                 passable: true,
             })
             .collect(),

@@ -118,3 +118,5 @@ mod playable_slice;
 mod structure_defense_max;
 #[path = "../view_overlays_siege_wonder.rs"]
 mod view_overlays_siege_wonder;
+#[path = "../village_rewards_web_vectors.rs"]
+mod village_rewards_web_vectors;

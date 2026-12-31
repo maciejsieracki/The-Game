@@ -50,8 +50,9 @@ fn state_with_hills() -> PlayableState {
         .flat_map(|r| (0..20).map(move |q| (q, r)))
         .map(|(q, r)| PlayableTile {
             position: position((q, r)),
+            forest: (q, r) == FARMA_LAS || (q, r) == TARTAK_LAS,
             terrain: if (q, r) == FARMA_LAS || (q, r) == TARTAK_LAS {
-                PlayableTerrain::Forest
+                PlayableTerrain::Plains
             } else if (3..=17).contains(&q) && (5..=7).contains(&r) {
                 PlayableTerrain::Hills
             } else {

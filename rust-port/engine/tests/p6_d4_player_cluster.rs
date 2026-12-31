@@ -4,16 +4,16 @@
 //!
 //! When no hex passes the player gates (`pickPlayerClusterCenter`, `clusters.ts:752`) and there are no
 //! city states, the web leaves the player cluster empty (`clusters.ts:3788`) and `buildClusterSpawnPlan`
-//! returns the start (0,0) without any AI slot (`cluster-spawn.ts:229-243`). The port must give the same.
+//! returns the start (0,0) without any AI slot (`cluster-spawn.ts:229-243`). The port's web-faithful
+//! `build_cluster_spawn_plan` must give the same.
 //!
 //! Vectors: `p6_d4_player_cluster_vectors/web-player-cluster.json`, written by
 //! `gen_player_cluster.mjs` (usage in its header). Every case is checked in this order: `genOpts`
 //! built by the session from the wizard DTO, the session map, the clusters, the spawn plan, the start
 //! plan. The first difference names the phase; a different map stops the case.
 //!
-//! Known limit, not asserted here: for a case without a player cluster the session does not start at
-//! the web's (0,0) but at `find_best_player_start_hex` (`playable_map_gen.rs`,
-//! `build_session_cluster_start_plan` returns `None`).
+//! Approved deviation (R-CLAUDE-D4-START-GRACZ-PIERWSZY-20261230): for a case without a player cluster
+//! the session gives the player a start and then places the rivals; the web has start (0,0) and no rival.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -288,9 +288,59 @@ fn check(name: &str) -> bool {
         .is_some_and(|k| !k.miasta.is_empty());
     let session = session_start(game.state());
     for (key, port) in session.as_object().expect("object") {
-        if has_cluster || !matches!(key.as_str(), "start" | "startCityName") {
+        let player_first = matches!(
+            key.as_str(),
+            "start" | "startCityName" | "aiOwners" | "spawnCities"
+        );
+        if has_cluster || !player_first {
             compare(&format!("session {key}"), port, &case[key]);
         }
+    }
+    if !has_cluster {
+        // The twin case is the same map with city states on: there the web has a player cluster, so
+        // the session must take its start and put every other civilisation on its web capital.
+        let twin_name = name.replace("-off", "-default");
+        let twin = vectors["cases"]
+            .as_array()
+            .expect("cases")
+            .iter()
+            .find(|c| c["name"] == twin_name.as_str())
+            .unwrap_or_else(|| panic!("no case {twin_name}"));
+        // The goody huts alone depend on the number of city states.
+        for part in ["terrain", "forest", "river", "deposit"] {
+            assert_eq!(twin["map"][part], case["map"][part], "{name}: {part}");
+        }
+        compare(
+            "session start of the twin",
+            &session["start"],
+            &twin["start"],
+        );
+        let rivals: Vec<(&Value, &Value)> = twin["clusters"]
+            .as_array()
+            .expect("clusters")
+            .iter()
+            .filter(|c| c[0] != twin["playerTypIndex"])
+            .map(|c| {
+                let cities = c[3].as_array().expect("cities");
+                let capital = cities.iter().find(|m| m[2] == true).expect("capital");
+                (&c[1], capital)
+            })
+            .collect();
+        let foreign = usize::from(params.civ_types_count) - 1;
+        assert_eq!(rivals.len(), foreign, "{name}: rival clusters of the web");
+        let owners: Value = (1..)
+            .zip(&rivals)
+            .map(|(id, (civ, _))| json!([id, civ]))
+            .collect();
+        compare("session rival owners", &session["aiOwners"], &owners);
+        let capitals: Value = (1..)
+            .zip(&rivals)
+            .map(|(id, (_, at))| json!([at[0], at[1], id]))
+            .collect();
+        // One city per rival: these cases have no city states.
+        let cities = session["spawnCities"].as_array().expect("spawnCities");
+        let port_capitals: Value = cities.iter().map(|c| json!([c[0], c[1], c[2]])).collect();
+        compare("session rival capitals", &port_capitals, &capitals);
     }
     assert!(game.state().cities.is_empty() && game.state().units.is_empty());
     // The first city of the web needs a hex inside the start circle that `canFoundCity` accepts.

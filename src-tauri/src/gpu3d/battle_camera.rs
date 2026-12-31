@@ -1776,4 +1776,48 @@ mod tests {
         assert!(moved != start);
         assert!(shot(&mut w) == moved, "the bars turn after the picture");
     }
+
+    /// A minimised window plays no battle: the web playback runs in
+    /// `requestAnimationFrame` (`battleScene.ts:9247`, `:9293`) and stands still
+    /// in a hidden window. The first frame after it is back counts at most
+    /// 100 ms (`_scaledWallDelta`).
+    #[test]
+    fn a_minimised_window_does_not_play_the_battle() {
+        fn clock_ms(w: &mut Window) -> f64 {
+            test_battle(&mut w.world)
+                .active()
+                .expect("battle")
+                .clock
+                .v_now()
+        }
+        let mut w = Window::in_battle();
+        w.frame();
+        w.frame();
+        w.frame();
+        let shown = clock_ms(&mut w);
+        assert!(shown > 0.0, "the battle plays in a shown window");
+        w.cmd(LoopCmd::Resize {
+            width: 0,
+            height: 0,
+        });
+        let minimised = clock_ms(&mut w);
+        for _ in 0..60 {
+            assert_eq!(w.frame(), FramePlan::Idle);
+        }
+        assert_eq!(
+            clock_ms(&mut w),
+            minimised,
+            "no battle time while minimised"
+        );
+        w.cmd(LoopCmd::Resize {
+            width: 1280,
+            height: 800,
+        });
+        w.frame();
+        let back = clock_ms(&mut w) - minimised;
+        assert!(
+            back > 0.0 && back <= 100.0 + 1e-9,
+            "the first frame back: {back}"
+        );
+    }
 }

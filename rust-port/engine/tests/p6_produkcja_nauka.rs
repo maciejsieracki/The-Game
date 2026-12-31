@@ -117,7 +117,14 @@ fn inputs_of(state: &PlayableState) -> Value {
         .tiles
         .iter()
         .filter(|t| near(t.position))
-        .map(|t| json!([t.position.x(), t.position.y(), format!("{:?}", t.terrain)]))
+        .map(|t| {
+            json!([
+                t.position.x(),
+                t.position.y(),
+                format!("{:?}", t.terrain),
+                t.forest
+            ])
+        })
         .collect();
     let features: Vec<Value> = state
         .map
@@ -367,7 +374,7 @@ fn a_loaded_save_continues_like_the_game_without_save() {
     );
 }
 
-/// Writes the oracle inputs: `cargo test --test g08 dump_nauka_inputs -- --ignored`, then run
+/// Writes the oracle inputs: `cargo test --test suite_g10 dump_nauka_inputs -- --ignored`, then run
 /// `node tests/p6_produkcja_vectors/gen-nauka.mjs` (see its header).
 #[test]
 #[ignore = "writes the oracle inputs"]

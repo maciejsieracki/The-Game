@@ -17,6 +17,8 @@ import type { RenderSessionSnapshot } from './rendering/renderPayload.ts';
 import { renderVisibleMapSvg } from './rendering/visibleMapSvg.ts';
 import { attachHexSelection } from './controller/hexSelection.ts';
 import { createFoundFirstCityAction, foundFirstCityAvailability } from './controller/foundFirstCity.ts';
+import { showHintMessage } from './controller/hintToast.ts';
+import { createUnplacedCivsNotice } from './controller/unplacedCivsNotice.ts';
 import { renderFoundFirstCityPanel, setFoundCityTarget } from './ui/foundFirstCityPanel.ts';
 import { presentHexInfo } from './controller/hexInfoPresenter.ts';
 import { tileIcon } from './ui/hexTileYieldIcons.ts';
@@ -28,7 +30,6 @@ import { createSaveLoadActions, createSaveStore } from './controller/saveLoad.ts
 import type { LoadOutcome } from './controller/saveLoad.ts';
 import { createSaveKeys } from './controller/saveKeys.ts';
 import { createTauriSaveSlotsService } from './controller/saveSlots.ts';
-import { showHintMessage } from './controller/hintToast.ts';
 import { hideSaveLoadDialog } from './ui/saveLoadDialog';
 import { renderSaveLoadPanel } from './ui/saveLoadPanel.ts';
 import { civColorsFromCatalog, renderRivalsPanel } from './ui/rivalsPanel.ts';
@@ -46,7 +47,7 @@ import { createMapUi } from './controller/mapUiState.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
 import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t, tryT } from './i18n';
-import { createLanguageSetting } from './controller/languageSetting.ts';
+import { createLanguageSetting, reportSystemLanguage } from './controller/languageSetting.ts';
 import { createLanguageSwitch, createSettingsPanel } from './ui/languageSwitch.ts';
 import { createStartScreenLock, keepViewState } from './viewRefresh.ts';
 import { LocalizedError } from './controller/localizedError.ts';
@@ -148,6 +149,8 @@ async function boot(): Promise<void> {
   const controller = createController(commandTransport);
   // Language (R-CLAUDE-I18N-WYBOR-JEZYKA-A): stored choice before the first translated view,
   // otherwise the system language (EN fallback).
+  // The system language, before any stored choice is applied (the 3D window title follows it).
+  await reportSystemLanguage(tauriTransport, getLanguage());
   const languageSetting = createLanguageSetting(tauriTransport, { availableLanguages, getLanguage, setLanguage });
   await languageSetting.load();
   const languageSwitchOptions = {
@@ -214,12 +217,20 @@ async function boot(): Promise<void> {
 
   // Views built from `t()` are re-read in place on a language change; the session and its DOM stay.
   let refreshSessionView: () => void = () => {};
+  // The perf report chip (perfReport.ts) sets its labels at creation; refresh them here without changing the pinned file.
+  const refreshPerfReportChip = () => {
+    const chip = document.getElementById('civ-perf-chip');
+    if (!chip) return;
+    chip.textContent = t('prr-title-short');
+    chip.title = t('prr-chip-title');
+  };
   const refreshTranslatedViews = () => {
     document.documentElement.lang = getLanguage();
     for (const draw of startRedraws) draw();
     startLanguageSwitch.refresh();
     mapViewToggle.update(mapViewToggle.status());
     refreshSessionView();
+    refreshPerfReportChip();
   };
   refreshTranslatedViews();
   onLanguageChange(refreshTranslatedViews);
@@ -302,6 +313,10 @@ async function boot(): Promise<void> {
     send: (command) => controller.send<SessionState>(command),
     renderSession: (sessionGeneration) => tauriTransport.invoke<unknown>('render_session', { sessionGeneration, format: 2 }),
     store: createSaveStore(saveStorage),
+  });
+  // Civilisations that did not fit on the map: said once, after the first city (main button or 3D window).
+  const unplacedCivsNotice = createUnplacedCivsNotice((count) => {
+    showHintMessage(t('session-unplaced-civs', { count: String(count) }), 8000);
   });
   // Kolory rywali: `kolorHex` cywilizacji z katalogu Rust (walidowane przez `safeKolorHex`).
   const civColors = civColorsFromCatalog(initialCatalog.civs);
@@ -494,6 +509,7 @@ async function boot(): Promise<void> {
     const sessionGeneration = activeGeneration;
     const attempt = activeAttempt;
     shownFrame = rendered;
+    unplacedCivsNotice(state, sessionGeneration);
     focusPanels.unmount();
     const unsupported = Array.isArray(state.params?.unsupportedFeatures)
       ? state.params.unsupportedFeatures.map(String).join('\n')
@@ -669,6 +685,7 @@ async function boot(): Promise<void> {
       rendered = nextRendered;
       shownFrame = rendered;
       panelsDue = true;
+      unplacedCivsNotice(state, activeGeneration);
       const availability = foundFirstCityAvailability(state);
       if (availability.available !== foundAvailability.available) {
         foundAvailability = availability;

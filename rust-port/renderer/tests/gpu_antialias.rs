@@ -99,7 +99,9 @@ fn render(ctx: &GpuContext) -> RgbaImage {
 
 fn colours(img: &RgbaImage) -> HashSet<[u8; 4]> {
     img.data
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .map(|p| [p[0], p[1], p[2], p[3]])
         .collect()
 }
@@ -137,8 +139,10 @@ fn antialias_on_blends_edges_keeps_interior() {
     let set = colours(&on);
     let changed = off
         .data
-        .chunks_exact(4)
-        .zip(on.data.chunks_exact(4))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(on.data.as_chunks::<4>().0.iter())
         .filter(|(a, b)| a != b)
         .count();
     let total = (WIDTH * HEIGHT) as usize;

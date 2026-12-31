@@ -172,7 +172,7 @@ impl Producer {
 pub fn unpremultiply(premul: &[u8]) -> Vec<u8> {
     assert_eq!(premul.len() % 4, 0, "RGBA8");
     let mut out = Vec::with_capacity(premul.len());
-    for px in premul.chunks_exact(4) {
+    for px in premul.as_chunks::<4>().0 {
         let a = px[3];
         if a == 0 {
             out.extend_from_slice(&[0, 0, 0, 0]);

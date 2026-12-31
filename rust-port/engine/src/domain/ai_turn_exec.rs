@@ -62,7 +62,7 @@ use crate::domain::pathfinding::ruch_jednostek::{
     compute_path, end_blocked_keys, terrain_move_cost,
 };
 use crate::domain::playable::{
-    PlayableCity, PlayableState, PlayableTerrain, FOUNDING_CITY_POPULATION,
+    PlayableCity, PlayableState, PlayableTerrain, PlayableTile, FOUNDING_CITY_POPULATION,
 };
 use crate::domain::playable_map_gen::session_city_name_pools;
 use crate::domain::playable_movement::{city_hex_refs, occupied_for_move, PlayableMoveModel};
@@ -147,11 +147,19 @@ pub fn ai_owner_list(state: &PlayableState) -> Vec<PlayerId> {
     out
 }
 
-fn ai_terrain(terrain: PlayableTerrain) -> Terrain {
-    match terrain {
+/// Terrain of the simplified planner input ([`build_ai_turn_input`], no caller in the session turn). That
+/// planner has no overlay: a forest on flat land is its `Forest` (cost 2), a forest on hills stays `Hills`
+/// (cost 2, web 3).
+fn ai_terrain(tile: &PlayableTile) -> Terrain {
+    match tile.terrain {
+        PlayableTerrain::Grassland | PlayableTerrain::Plains if tile.forest => Terrain::Forest,
+        PlayableTerrain::Grassland => Terrain::Grassland,
         PlayableTerrain::Plains => Terrain::Plains,
         PlayableTerrain::Hills => Terrain::Hills,
-        PlayableTerrain::Forest => Terrain::Forest,
+        PlayableTerrain::Mountains => Terrain::Mountains,
+        PlayableTerrain::Desert => Terrain::Desert,
+        PlayableTerrain::Polar => Terrain::Tundra,
+        PlayableTerrain::ShallowWater => Terrain::ShallowWater,
         PlayableTerrain::Water => Terrain::Ocean,
     }
 }
@@ -191,12 +199,13 @@ fn position_of(q: i32, r: i32) -> Option<PositionDto> {
 }
 
 fn ai_map_of(state: &PlayableState) -> AiMap {
-    AiMap::from_tiles(state.map.tiles.iter().map(|tile| {
-        (
-            hex_of(tile.position),
-            MapTile::new(ai_terrain(tile.terrain)),
-        )
-    }))
+    AiMap::from_tiles(
+        state
+            .map
+            .tiles
+            .iter()
+            .map(|tile| (hex_of(tile.position), MapTile::new(ai_terrain(tile)))),
+    )
 }
 
 /// Katalog produkcji AI z prawdziwych danych: budynki epoki 1 bez wymagan surowcowych/budynkowych i bez
@@ -544,7 +553,7 @@ fn exec_move(
 }
 
 /// Web `foundCityAt` (`main.ts:42551`): afordancja, minimalny dystans do WSZYSTKICH miast (`canFoundCity`),
-/// teren (nie woda). Koszt: Praca z puli wlasciciela i ludnosc miasta-zrodla.
+/// teren (nie woda i nie gory). Koszt: Praca z puli wlasciciela i ludnosc miasta-zrodla.
 fn exec_found_city(state: &mut PlayableState, owner: PlayerId, q: i32, r: i32) -> bool {
     let Some(position) = position_of(q, r) else {
         return false;
@@ -555,7 +564,7 @@ fn exec_found_city(state: &mut PlayableState, owner: PlayerId, q: i32, r: i32) -
     let Some(tile) = state.map.tile(position) else {
         return false;
     };
-    if !tile.terrain.is_passable() {
+    if !tile.terrain.is_open_land() {
         return false;
     }
     let min_dist = crate::domain::start_position::min_city_distance();
@@ -601,6 +610,7 @@ fn exec_found_city(state: &mut PlayableState, owner: PlayerId, q: i32, r: i32) -
         population: FOUNDING_CITY_POPULATION,
         culture: 0,
     });
+    state.map.clear_forest_under_city(position);
     state.record_ever_owned_city(owner);
     state.record_city_founder(id, owner);
     true

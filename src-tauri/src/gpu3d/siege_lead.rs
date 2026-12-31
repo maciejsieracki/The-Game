@@ -268,7 +268,9 @@ impl SiegeLead {
                 led.wall_acc += wall_ms;
             }
             // Every command copies the whole state: none without a new frame.
-            if led.wall_acc >= BATTLE_FRAME_WALL_MS {
+            // A frame without time (a minimised window) steps nothing, not
+            // even a step kept from an earlier failed command.
+            if led.wall_acc >= BATTLE_FRAME_WALL_MS && wall_ms > 0.0 {
                 step = Some(led.wall_acc);
             }
         } else {

@@ -39,10 +39,9 @@ use crate::domain::diplomacy_siege_war_gate::{
     SiegeBattleSideOwners, SiegeCity, SiegeUnit,
 };
 use crate::domain::playable::{
-    MovementPoints, PlayableReplaceUnit, PlayableState, PlayableTerrain, PlayableUnit,
-    PlayableUnitKind,
+    MovementPoints, PlayableReplaceUnit, PlayableState, PlayableUnit, PlayableUnitKind,
 };
-use crate::domain::playable_movement::ruch_jednostka_of;
+use crate::domain::playable_movement::{ruch_jednostka_of, teren_of};
 use crate::domain::recruitment::manpower::ManpowerHealUnit;
 use crate::domain::siege_battle_adapter::{
     append_ready_machines_to_roster, city_has_defenders, collect_atk_roster_near_city,
@@ -254,18 +253,14 @@ fn strength_unit(state: &PlayableState, unit_id: &str) -> Option<SiegeStrengthUn
     })
 }
 
-/// Web `terenBazowy` of the city hex in the session terrain model.
+/// Web `dHex ? String(dHex.terenBazowy) : 'Rownina'` (`main.ts:18309`).
 fn base_terrain(state: &PlayableState, city_id: CityId) -> &'static str {
     let tile = state
         .cities
         .iter()
         .find(|c| c.id == city_id)
         .and_then(|c| state.map.tile(c.position));
-    match tile.map(|t| t.terrain) {
-        Some(PlayableTerrain::Hills) => "Wzgorza",
-        Some(PlayableTerrain::Water) => "Morze",
-        _ => "Rownina",
-    }
+    tile.map_or("Rownina", |t| teren_of(t.terrain).web_value())
 }
 
 /// Web `buildSiegeCityFromRuntime`: the garrison is every unit of the city owner within one hex.

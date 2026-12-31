@@ -172,6 +172,7 @@ fn base_state() -> PlayableState {
             state.map.tiles.push(PlayableTile {
                 position: pos(x, y),
                 terrain: PlayableTerrain::Plains,
+                forest: false,
                 passable: true,
             });
         }

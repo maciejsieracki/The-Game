@@ -27,6 +27,7 @@ use super::battle_audio::{self, BattleAudioEvent};
 use super::battle_camera::{canvas_of, tick_battle_camera};
 use super::camera::{CameraRig, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
+use super::hint::Hint;
 use super::map_click::{run_click, ClickEffect, ClickTracker, MapMouse};
 use super::map_ui::MapUi;
 use super::move_anim::{capture, detect, marching_unit, ActiveMove};
@@ -124,6 +125,8 @@ pub struct ThreadArgs {
     pub to_main: Box<dyn Fn(MainEvent) -> bool + Send>,
     /// Tells `main` that a battle has covered or left the map.
     pub battle_to_main: Box<dyn Fn(bool) + Send>,
+    /// Shows the message of a click over the map.
+    pub show_hint: Box<dyn Fn(Hint) + Send>,
     /// A new surface after the graphics card was lost.
     pub renew: Renew,
     /// Called once when the 3D view cannot go on, with the reason.
@@ -363,6 +366,9 @@ pub(crate) struct World {
     arrival: Arrival,
     /// The last interface state sent by `main`; its session may come later.
     map_ui: Option<MapUi>,
+    /// The message of the last click, shown by the loop ([`send_to_main`]).
+    hint: Option<Hint>,
+    show_hint: Box<dyn Fn(Hint) + Send>,
 }
 
 /// [`SessionScene::world_batches`] kept between frames, with the slot of the
@@ -772,7 +778,7 @@ impl World {
             return Ok(ClickEffect::None);
         }
         let id = self.city_pick_seq + 1;
-        let effect = run_click(scene, engine, rig, click, id)?;
+        let effect = run_click(scene, engine, rig, click, id, &mut self.hint)?;
         self.march_sent = effect == ClickEffect::Changed { moved: true };
         if let ClickEffect::Changed { moved } = effect {
             // `run_click` gives orders to this session only.
@@ -1035,6 +1041,8 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         to_main: Vec::new(),
         arrival: Arrival::default(),
         map_ui: None,
+        hint: None,
+        show_hint: Box::new(drop),
     }
 }
 
@@ -1052,6 +1060,12 @@ pub(crate) fn test_to_main(world: &mut World, gate: &CityPickGate) -> Vec<MainEv
         true
     });
     sent.into_inner()
+}
+
+/// Where a test world shows the messages of its clicks.
+#[cfg(test)]
+pub(crate) fn test_show_hint(world: &mut World, show: Box<dyn Fn(Hint) + Send>) {
+    world.show_hint = show;
 }
 
 /// [`map_input`] for tests (errors panic).
@@ -1170,6 +1184,14 @@ pub fn tick_battle(
     wall_ms: f64,
     report: impl FnOnce(String),
 ) {
+    // The web playback runs in `requestAnimationFrame` (`battleScene.ts:9247`,
+    // `:9293`), which stands still in a hidden window: a minimised window
+    // advances no time of this plain battle clock. The siege battle is held
+    // back the same way in `tick_frame`. The first frame back counts at most
+    // 100 ms (`BattleClock`, `_scaledWallDelta`).
+    if !state.drawable() {
+        return;
+    }
     match battle.tick(wall_ms + 1.0) {
         Ok(true) => state.camera_changed(),
         Ok(false) => {}
@@ -1329,9 +1351,13 @@ pub(super) fn test_render_window(
 /// One frame of continuous camera pan (held keys) lasting `dt` seconds;
 /// a move marks a redraw. Web `main.ts:44285`
 /// `if (!isBattleSceneOpen()) camCtrl.update();`: nothing while a battle is
-/// open (`update_allowed = false`).
+/// open (`update_allowed = false`). The web runs this inside its
+/// `requestAnimationFrame` loop (`main.ts:44052`), which stops in a hidden
+/// window: a minimised window (no area) does not pan either, so the first
+/// frame after it is back starts from the same camera (`dt` is capped in the
+/// controller, as the web caps its `dt` at 0.1 s).
 pub fn tick_camera(state: &mut LoopState, rig: &mut CameraRig, dt: f64, update_allowed: bool) {
-    if update_allowed && rig.tick(dt) {
+    if update_allowed && state.drawable() && rig.tick(dt) {
         state.camera_changed();
     }
 }
@@ -1374,8 +1400,11 @@ fn set_camera_gate(world: &World, rig: &CameraRig) {
 }
 
 /// Sends the waiting events to `main`; `to_main` gives `false` when the event
-/// was not sent.
+/// was not sent. A waiting message of the map is shown with them.
 pub(super) fn send_to_main(world: &mut World, to_main: &dyn Fn(MainEvent) -> bool) {
+    if let Some(hint) = world.hint.take() {
+        (world.show_hint)(hint);
+    }
     for event in world.to_main.drain(..) {
         let asks = matches!(event, MainEvent::CityPick(_));
         let ends = matches!(event, MainEvent::SiegeEnd(_));
@@ -1492,7 +1521,10 @@ pub(super) fn tick_frame(
         .to_main
         .extend(sounds.into_iter().map(MainEvent::BattleAudio));
     if let Some(siege) = world.siege.as_mut() {
-        siege.frame(state, &mut world.battle, dt * 1000.0, report);
+        // The siege battle plays on the window frames like the plain battle
+        // (`tick_battle`): a window without an area advances no battle time.
+        let wall_ms = if state.drawable() { dt * 1000.0 } else { 0.0 };
+        siege.frame(state, &mut world.battle, wall_ms, report);
         if siege.take_gesture() {
             world
                 .to_main
@@ -1555,6 +1587,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         autopilot,
         to_main,
         battle_to_main,
+        show_hint,
         renew,
         on_failed: _,
         on_done,
@@ -1592,6 +1625,8 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         to_main: Vec::new(),
         arrival: Arrival::default(),
         map_ui: None,
+        hint: None,
+        show_hint,
     };
     let mut world = LastEvents::of_loop(&mut world, &engine, &to_main);
     let mut battle_signal = BattleSignal::new(battle_to_main);
@@ -3202,7 +3237,17 @@ mod tests {
             let made = w.new_batches(&last, "fog");
             let hex = w.frames.land[2000];
             let deposit = format!("deposit:{},{}#", hex.q, hex.r);
-            let parts = ["prism:", "backdrop:", "las:", "solid:", "river:", &deposit];
+            // `coast:` and `djungla:`: hex 2000 of the generated session map is a jungle on a shore.
+            let parts = [
+                "prism:",
+                "backdrop:",
+                "las:",
+                "solid:",
+                "river:",
+                "coast:",
+                "djungla:",
+                &deposit,
+            ];
             of(&made, &parts);
             assert!(made.len() < last.len() / 10, "{state:?}: {made:?}");
         }
@@ -4015,7 +4060,7 @@ mod tests {
                     assert_eq!((last.width, last.height), target, "{what}");
                     let first = &last.data[..4];
                     assert!(
-                        last.data.chunks_exact(4).any(|p| p != first),
+                        last.data.as_chunks::<4>().0.iter().any(|p| p != first),
                         "{what}: blank frame"
                     );
                     if target == window {

@@ -8,6 +8,12 @@
       "katalog": ".",
       "polecenia": [["node", "--test", "tools/bramki-przed-push.test.mjs"]]
     },
+    "bramki-dlugie-testy": {
+      "opis": "Testy runnera dlugich bramek (tools/bramki-dlugie.mjs): wybor, lista, kod wyjscia, mutacja czerwieni na atrapach",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/bramki-dlugie.test.mjs"]]
+    },
     "web-pins-testy": {
       "opis": "Testy listy pinow weba (web-pins.sh na plytkim klonie) i straznika pinow CI (check-web-pins-ci.mjs, jego probe)",
       "szybka": true,
@@ -72,6 +78,19 @@
         ["shellcheck", ".github/scripts/apt-install.sh", ".github/scripts/playwright-deps.sh", ".github/scripts/apt-install.test.sh"],
         ["bash", ".github/scripts/apt-install.test.sh"]
       ]
+    },
+    "clean-test-binaries-testy": {
+      "opis": "Tests of tools/clean-test-binaries.sh (run as root in tools-testy.yml; here as the current user, so the root tests SKIP and this gate is not a full check)",
+      "szybka": true,
+      "katalog": ".",
+      "narzedzia": ["flock"],
+      "polecenia": [["bash", "tools/clean-test-binaries.test.sh"]]
+    },
+    "test-sh-uruchomione-testy": {
+      "opis": "Guard: every tracked *.test.sh is run by a workflow step or a local gate (tools/test-sh-uruchomione.test.mjs)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/test-sh-uruchomione.test.mjs"]]
     },
     "msrv-spojnosc": {
       "opis": "Rust toolchain pins: MSRV jobs on the common MSRV, every other job on the CI Rust version, no moving channel, cargo only after an install step (msrv.yml, cargo-locked.yml)",
@@ -433,6 +452,11 @@
       "bramki": ["cargo-locked"]
     },
     {
+      "opis": "clean-test-binaries.sh and its tests; the guard for shell tests (tools-testy.yml)",
+      "wzorce": ["tools/clean-test-binaries*", "tools/test-sh-uruchomione*", ".github/workflows/**"],
+      "bramki": ["clean-test-binaries-testy", "test-sh-uruchomione-testy"]
+    },
+    {
       "opis": "skrypty instalacji pakietow CI (actionlint.yml)",
       "wzorce": [".github/scripts/apt-install*.sh", ".github/scripts/playwright-deps.sh"],
       "bramki": ["apt-install-test"]
@@ -574,6 +598,11 @@
       "opis": "testy skryptu bramek i jego mapy",
       "wzorce": ["tools/bramki-przed-push*", ".github/scripts/web-pins.tsv"],
       "bramki": ["bramki-testy"]
+    },
+    {
+      "opis": "runner dlugich bramek (tools/bramki-dlugie.mjs) i jego testy",
+      "wzorce": ["tools/bramki-dlugie*"],
+      "bramki": ["bramki-dlugie-testy"]
     },
     {
       "opis": "lista pinow weba CI i straznik pinow (web-pins.tsv, web-pins.sh, check-web-pins-ci)",
