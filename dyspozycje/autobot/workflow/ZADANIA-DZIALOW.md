@@ -343,6 +343,14 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 52. RZEKI-SEEDY-DUZE — [HAIKU/medium] rzeki na duzych mapach port vs web na seedach; roznice z plik:linia.
 53. ZLOZA-SEEDY — [HAIKU/medium] liczba i rozmieszczenie zloz port vs web dla wszystkich typow map; roznice z plik:linia.
 54. CZAS-GENERACJI — [HAIKU/medium] pomiar czasu generowania duzych map (release) z podzialem na etapy; raport bez zmian w mapie.
+178. LAMY-INKOW-STAN — [HAIKU/medium] lama Inków w nakładce (web game/inca-llama-seed.ts) nie jest w stanie sesji (kandydat z raportu poz. 21); w stanie, sejwie i ramce 3D jak web. (dopisane 2026-12-31 na prośbę orkiestratora)
+179. AI-EPOKA-Z-BADAN — [HAIKU/medium] web podnosi epokę AI z badań (syncOwnerEraFromResearch, initOwnerEra), port nie (raport poz. 43); jak web. (dopisane 2026-12-31 na prośbę orkiestratora)
+180. BARBARZYNCY-RUCH-KOSZT — [HAIKU/medium] różnice ruchu z D5-153: koszty terenu, wybór kroku przy remisie ścieżki, all-in, pamięć miast (web game/barbarians.ts:455, port domain/barbarians.rs); po poz. 46, wydzielone z jej zakresu. (dopisane 2026-12-31 na prośbę orkiestratora)
+181. BARBARZYNCY-MIASTA — [HAIKU/medium] port nie blokuje obcych miast (web barbarians.ts:1957 vs barbarians.rs:826, D5-153); wejście do pustego miasta i blokada przez obrońców jak web (barbarians.ts:361, 395, 499); po poz. 46. (dopisane 2026-12-31 na prośbę orkiestratora)
+182. BARBARZYNCY-ZBIORKA-SEEDY — [HAIKU/medium] zbiórka oddziałów obozu (web planBarbarianRally, barbarians.ts:841; port plan_barbarian_rally): wektory z pinu na seedach, różnice z plik:linia; po poz. 46. (dopisane 2026-12-31 na prośbę orkiestratora)
+183. BARBARZYNCY-EPOKI-POZIOM — [HAIKU/medium] typy jednostek barbarzyńców wg epoki, wzmocnienie Ludów Morza w części lądowej i poziom z kreatora w sesji (barbarians.ts:575, 634, 703, 732): pomiar port vs web, naprawa przy różnicy; po poz. 45. (dopisane 2026-12-31 na prośbę orkiestratora)
+184. SESJA-GENOPTS-DUZE-MAPY — [HAIKU/medium] czy droga sesji (session_web_gen_options) buduje ten sam genOpts co web dla map Duży, Ogromny i Superogromny (niesprawdzone w poz. 32); test. (dopisane 2026-12-31 na prośbę orkiestratora)
+185. PANEL-HEKSU-NAKLADKA — [HAIKU/medium] panel heksu pokazuje surową wartość nakładki (np. zloze_gliny, las; raport poz. 21): etykiety jak web, klucze Fluent pl i en. (dopisane 2026-12-31 na prośbę orkiestratora)
 
 ## D5 CI-NARZEDZIA-I18N
 
