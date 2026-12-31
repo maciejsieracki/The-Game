@@ -47,7 +47,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::buildings_tech::{parse_tech, Technologia};
 use crate::domain::ai_turn_research::{city_economy_science, empire_gate_for_owner};
-use crate::domain::playable::{replace_difficulty_of, PlayableError, PlayableState};
+use crate::domain::playable::{
+    replace_difficulty_of, PlayableError, PlayableState, PlayableStores,
+};
 use crate::domain::player::{
     clear_research_queue, dequeue_research_target, get_research_plan_snapshot,
     research_plan_length, PlayerRules, PlayerState, ResearchCompletion,
@@ -529,6 +531,29 @@ pub fn starting_researched_techs(epoch_id: &str) -> Result<BTreeSet<String>, Pla
         .filter(|tech| !tech.technologia.is_empty() && labels.contains(&tech.epoka.as_str()))
         .map(|tech| tech.technologia.clone())
         .collect())
+}
+
+/// AI owners get the same early-epoch techs as the human at the start (web `setupAiOwnerEpoch`,
+/// `main.ts:2582-2586`, which calls `grantTechEpokWczesniejszych` for every AI owner of the start epoch).
+/// Union into the owner's researched set, so a repeated call for the same owner changes nothing.
+/// Owners get a stored entry only when the set is not empty (`kamien` grants nothing).
+pub fn grant_ai_owner_start_techs(
+    stores: &mut PlayableStores,
+    owners: &[PlayerId],
+    epoch_id: &str,
+) -> Result<(), PlayableError> {
+    let techs = starting_researched_techs(epoch_id)?;
+    if techs.is_empty() {
+        return Ok(());
+    }
+    for owner in owners {
+        stores
+            .researched_techs_by_owner
+            .entry(owner.get())
+            .or_default()
+            .extend(techs.iter().cloned());
+    }
+    Ok(())
 }
 
 /// Scenario setter for tests: puts `value` into the human pool directly (not produced by a turn).
