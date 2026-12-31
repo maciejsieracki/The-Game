@@ -88,3 +88,5 @@ Dopisek orkiestratora do rundy 5 (2026-12-31): czerwień rust-testy-po-lint (6 n
 
 ## DOPISEK, RUNDA 7/10
 Integracja: scal wip przez `git merge --no-ff 4cdff8dbfb9e00b310c771c9f947ed87b432f7ec` (bez rebase). Konflikt w src-tauri/src/gpu3d/runtime.rs (i ewentualne inne): zachowaj OBIE strony. Po scaleniu uruchom pełne bramki. Zmian poza rozwiązaniem konfliktów i koniecznym dopasowaniem nie rób. Baza zakresu dla KOD-EN i przeglądu: 4cdff8dbfb9e00b310c771c9f947ed87b432f7ec. Znana czerwień bazy rust-testy-po-lint (naprawia D5), jeśli występuje, nie blokuje.
+
+Aktualizacja (partia 6 na wip): zamiast SHA z rundy 7 scalaj i licz zakres od 546483fb5d65590c05958953a5e6a65c7609ec6f; rozwiąż wszystkie konflikty, zachowując obie strony.
