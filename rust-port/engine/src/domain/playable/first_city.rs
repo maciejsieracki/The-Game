@@ -455,6 +455,10 @@ impl PlayableGame {
         let pools = session_city_name_pools();
         let credibility = starting_credibility(ctx.difficulty);
         let mut bonus_granted: HashSet<PlayerId> = HashSet::new();
+        // R-CLAUDE-D4-STOLICA-PIERWSZA-20261231: typy, ktorych stolica stoi na mapie. Spawn list ma stolice
+        // przed miastami-panstwami swojego typu (`cluster_compute.rs` `cities_with_state`), wiec miasto-panstwo
+        // typu bez stojacej stolicy tego typu nie powstaje (web `cluster-spawn.ts:335-402` usuwa caly typ).
+        let mut standing_capital_types: HashSet<String> = HashSet::new();
         for spawn in to_spawn {
             let is_city_state = plan.simplified_diplomacy_owners.contains(&spawn.owner_id)
                 || plan.typ_city_copy_owners.contains(&spawn.owner_id);
@@ -464,6 +468,9 @@ impl PlayableGame {
                 .find(|entry| entry.owner_id == spawn.owner_id)
                 .map(|entry| entry.civ_id.clone())
                 .unwrap_or_default();
+            if is_city_state && !standing_capital_types.contains(&civ_id) {
+                continue;
+            }
             let name = if civ_id.is_empty() {
                 spawn.name.clone()
             } else {
@@ -509,6 +516,9 @@ impl PlayableGame {
                 }
             }
             self.push_city(spawn.owner_id, spawn.position, name, is_capital);
+            if is_capital {
+                standing_capital_types.insert(civ_id.clone());
+            }
             if plan.cluster_capital_owner_ids.contains(&spawn.owner_id)
                 && bonus_granted.insert(spawn.owner_id)
             {
