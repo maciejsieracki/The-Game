@@ -33,3 +33,9 @@ Zatwierdzone wcześniej odstępstwa i18n portu od weba (nazwy z kodu, odmiana li
 - Harnessy porównują z pinem po zastosowaniu jawnej tabeli odstępstw (wzór: tools/dom-harness/k08d-subs.mjs). Każdy wpis tabeli wskazuje istniejące odstępstwo (rejestr/test, plik:linia). Bez wpisów „bo się różni”; nie wolno maskować różnic spoza rejestru.
 - K: tools/*.test.mjs 0 fail, wszystkie wpięte harnessy K-series EXIT 0, mutacja tekstu objętego tabelą i spoza tabeli czerwieni.
 - Niedomknięte mutacje k08c-literals: domknąć albo nazwać każdy przeżywający mutant z powodem.
+
+## Dopisek r5 (rozstrzygnięcie techniczne D5, po DECISION_REQUIRED z r4)
+To kontrakt testu, nie decyzja produktowa: tabela odstępstw może obejmować szablony Fluent ze zmiennymi i odmianą.
+- Źródłem jest istniejący rejestr tools/i18n-web-divergence.json (klucz, value, webValue, selectors). Harness buduje z niego oczekiwanie: renderuje webValue i value tym samym zestawem zmiennych (lub dopasowuje wzorzec, w którym tylko pola { $x } są wolne i muszą być równe po obu stronach). Żadnych ręcznych regexów łapiących dowolny tekst, żadnych wpisów spoza rejestru.
+- Różnica niewynikająca z rejestru nadal czerwieni. Jeśli to prawdziwa różnica portu od weba (przy pinie), popraw port 1:1.
+- K: k07b-units, k08d-handel-pin, k08d-wealth-pin, k08e-pin EXIT 0 i wpięte w CI; mutacja liczby, zmiennej i tekstu poza rejestrem czerwieni; tools/*.test.mjs 0 fail.
