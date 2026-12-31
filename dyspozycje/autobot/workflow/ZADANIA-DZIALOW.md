@@ -87,6 +87,15 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 78. I18N-TEKSTY-3D-D1 — [HAIKU/medium] 87 kandydatów na polskie teksty na stałe w plikach działu; czy gracz EN je widzi, nie jest rozstrzygnięte: sprawdzić przy zmianie, widoczne przenieść na klucze (PL dosłownie z weba). Lista: rust-port-wip/claude-d5-widocznosc-fc:dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-TEKSTY-3D-WIDOCZNOSC-20261230/CZESC-D1.md (od D5 poz. 88, decyzja orkiestratora 2026-12-30).
 79. SCENA-BITWA-UCIECZKA — [SONNET/high] scena web_compare oddziału, który załamał morale: odwrócenie ku własnej krawędzi, krok ucieczki i zniknięcie, z ROI (brak takiej klatki w tests/gpu_web_compare/battle.rs:142-279); web gra/src/battle/battleScene.ts:9799, :9845. (dopisane 2026-12-31)
 80. SCENA-BITWA-WSPINACZKA — [SONNET/high] scena web_compare wejścia piechoty z wieży oblężniczej na mur; akcja ClimbWall jest w renderer/src/battle/playback.rs:1219, żadna scena battle_* jej nie pokazuje; web gra/src/battle/battleScene.ts:8022, :8056. (dopisane 2026-12-31)
+81. MODELE-BRAZ-G1 — [SONNET/high] modele jednostek epoki brązu z partii G1 (zaakceptowane, wgrane w wersji webowej na main) przenieść 1:1 do rust-port/renderer; dowód obrazowy web_compare jak przy MODELE-KAMIEN.
+82. MODELE-BRAZ-G2 — [SONNET/high] modele jednostek epoki brązu z partii G2 (zaakceptowane, wgrane w wersji webowej na main) przenieść 1:1 do rust-port/renderer; dowód obrazowy web_compare jak przy MODELE-KAMIEN.
+83. MODELE-BRAZ-G3 — [SONNET/high] modele jednostek epoki brązu z partii G3 (zaakceptowane, wgrane w wersji webowej na main) przenieść 1:1 do rust-port/renderer; dowód obrazowy web_compare jak przy MODELE-KAMIEN.
+84. MODELE-BRAZ-G4 — [SONNET/high] modele jednostek epoki brązu z partii G4 (zaakceptowane, wgrane w wersji webowej na main) przenieść 1:1 do rust-port/renderer; dowód obrazowy web_compare jak przy MODELE-KAMIEN.
+85. MODELE-BRAZ-G5 — [SONNET/high] modele jednostek epoki brązu z partii G5 (zaakceptowane, wgrane w wersji webowej na main) przenieść 1:1 do rust-port/renderer; dowód obrazowy web_compare jak przy MODELE-KAMIEN.
+86. MODELE-BRAZ-G6 — [SONNET/high] modele jednostek epoki brązu z partii G6 (zaakceptowane, wgrane w wersji webowej na main) przenieść 1:1 do rust-port/renderer; dowód obrazowy web_compare jak przy MODELE-KAMIEN.
+87. MODELE-BRAZ-G7 — [SONNET/high] modele jednostek epoki brązu z partii G7 (zaakceptowane, wgrane w wersji webowej na main) przenieść 1:1 do rust-port/renderer; dowód obrazowy web_compare jak przy MODELE-KAMIEN.
+88. MODELE-BRAZ-G8 — [SONNET/high] modele jednostek epoki brązu z partii G8 (zaakceptowane, wgrane w wersji webowej na main) przenieść 1:1 do rust-port/renderer; dowód obrazowy web_compare jak przy MODELE-KAMIEN.
+89. MODELE-BRAZ-G9 — [SONNET/high] modele jednostek epoki brązu z partii G9 (zaakceptowane, wgrane w wersji webowej na main) przenieść 1:1 do rust-port/renderer; dowód obrazowy web_compare jak przy MODELE-KAMIEN.
 
 ## D2 OKNO (src-tauri/src/gpu3d/**, frontend-v2 tylko wywołania 3D)
 
@@ -321,6 +330,11 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 42. I18N-TEKSTY-3D-D4 — [HAIKU/medium] 29 kandydatów na polskie teksty na stałe w plikach działu; czy gracz EN je widzi, nie jest rozstrzygnięte: sprawdzić przy zmianie, widoczne przenieść na klucze (PL dosłownie z weba). Lista: rust-port-wip/claude-d5-widocznosc-fc:dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-TEKSTY-3D-WIDOCZNOSC-20261230/CZESC-D4.md (od D5 poz. 88, decyzja orkiestratora 2026-12-30).
 43. AI-TECHY-EPOKI-STARTU — [HAIKU/medium] przy starcie w późniejszej epoce technologie wcześniejszych epok dostaje tylko człowiek (engine/src/domain/playable.rs:2110-2117); web daje je każdemu AI (gra/src/main.ts:2582-2594), także rywalom i miastom powstającym po pierwszym mieście. (dopisane 2026-12-31)
 44. USTAWIENIA-KREATORA-DO-SESJI — [HAIKU/medium] autoBuildEnabled, dealsEndTurnGate, playerEpochWarEnabled i fogRevealKeyFEnabled z kreatora nie trafiają do sesji (frontend-v2/src/main.ts:97 createParams); przenieść do parametrów, stanu i sejwu; web gra/src/main.ts:44906-44913. (dopisane 2026-12-31)
+45. OBOZY-BARBARZYNCOW — [HAIKU/high] obozy w stanie sesji: spawn/tick w advance_turn jak web, sejw (zgoda właściciela 2026-12-23 na prace spoza 3D).  Zakres obejmuje rzutowanie mapy sesji na BarbarianMap (przejęte z D4-35): obecne project_session_map_for_barbarians (barbarians.rs:151) odrzuca wszystko poza równiną i wzgórzami, więc na zwykłej mapie nie działa; przerobić według pinu albo zastąpić, razem z testem barbarian_session_map_projection.rs. Teren zakazany dla obozów i ruchu barbarzyńców jak web: tylko woda i góry (gra/src/game/barbarians.ts:781, 1057); port wyklucza też Tundra, a test terrain_movement_fix.rs:108 to przypina.  ⏸ czeka na D4-7 TERENY-8 (bez gór i tundry w stanie sesji obozów nie da się wyznaczyć jak web; Operator r1 bez kodu, 2026-12-30) (przejęte z D6-8, orkiestrator 2026-12-31)
+46. BARBARZYNCY-JEDNOSTKI — [HAIKU/high] barbarzyńcy jako jednostki stanu sesji (ai_auto_siege.rs:21) jak web. (przejęte z D6-9, orkiestrator 2026-12-31)
+47. NAGRODY-Z-WIOSEK — [HAIKU/high] nagrody z wiosek jak web.  Zakres obejmuje też zniknięcie wioski z mapy po nagrodzie (przejęte z D3-10; checkVillageRewardAt, main.ts:31794): pole wioski wyzerowane i pamięć złupionych wiosek w sejwie (lootedVillageHexKeys), żeby wczytanie jej nie przywracało.  Dołącz dziennik wiosek villageEventLog, limit 6 (main.ts:31955; z D3-27). (przejęte z D6-31, orkiestrator 2026-12-31)
+48. AUTO-EKSPLORACJA — [HAIKU/high] auto-eksploracja jednostek jak web (z D2-21): pole autoExplore w stanie jednostki i sejwie, komenda włączenia i wyłączenia (main.ts:26072-26098), zdejmowanie przy czuwaniu, fortyfikacji i rozkazie ręcznym, wybór celu i ruch na koniec tury (game/scout-auto-explore.ts; pin 07d2fbd72). (przejęte z D6-28, orkiestrator 2026-12-31)
+49. AI-BUDOWA-ULEPSZEN — [HAIKU/high] AI buduje ulepszenia jak web (main.ts:42934-42962, las AI znika od razu, bez stanu wycinki); po poz. 41. (przejęte z D6-42, orkiestrator 2026-12-31)
 
 ## D5 CI-NARZEDZIA-I18N
 
@@ -465,6 +479,10 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 137. DEP-COOKIE — [HAIKU/medium] cookie 0.18.2, RUSTSEC-2026-0594. Tylko podbicie w zgodnym zakresie + pełne bramki; major, zmiana w gra/ albo zachowania gry → najpierw zgłoś. (dopisane 2026-12-31)
 138. DEP-URL — [HAIKU/medium] url 2.5.8, RUSTSEC-2026-0592. Tylko podbicie w zgodnym zakresie + pełne bramki; major, zmiana w gra/ albo zachowania gry → najpierw zgłoś. (dopisane 2026-12-31)
 139. DEP-ESBUILD — [HAIKU/medium] moderate: esbuild 0.21.5 (frontend-v2), podatne <=0.24.2, naprawa to 0.28.x (major wg semver). Tylko podbicie w zgodnym zakresie + pełne bramki; major, zmiana w gra/ albo zachowania gry → najpierw zgłoś. (dopisane 2026-12-31) ▶ W TOKU 2026-12-31: analiza razem z 133
+140. ASYNC-QUERY-DEFAULT — [HAIKU/high] udział lądu w biegu (Q41) — weryfikacja testem silnika. (przejęte z D6-14, orkiestrator 2026-12-31)
+141. I18N-TEKSTY-SILNIK — [HAIKU/high] komunikaty/błędy silnika → klucze Fluent (Q76). (przejęte z D6-15, orkiestrator 2026-12-31)
+142. SYMULACJA-100-TUR — [HAIKU/high] test symulacji 100 tur AI vs AI bez paniki, deterministyczny seed, statystyki. (przejęte z D6-20, orkiestrator 2026-12-31)
+143. PROFIL-SILNIKA-K5LOOP — [HAIKU/high] profilowanie obliczeń silnika w p6_k5loop_wiring_a_pin (165–178 s CPU) i przyspieszenie bez zmiany wyników (z D5-2). (przejęte z D6-22, orkiestrator 2026-12-31)
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
@@ -477,30 +495,30 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 5. USTAW-ADV-B — [HAIKU/high] koszty, ruch, battleAlwaysManual (Q9-B).
 6. USTAW-SZYBKOSC-TRUDNOSC-B — [HAIKU/high] (Q18).
 7. USTAW-JAKOSC-B — [HAIKU/high] nit playable.rs:144-145 + klucze top-level sejwu jak web (Q46).
-8. OBOZY-BARBARZYNCOW — [HAIKU/high] obozy w stanie sesji: spawn/tick w advance_turn jak web, sejw (zgoda właściciela 2026-12-23 na prace spoza 3D).  Zakres obejmuje rzutowanie mapy sesji na BarbarianMap (przejęte z D4-35): obecne project_session_map_for_barbarians (barbarians.rs:151) odrzuca wszystko poza równiną i wzgórzami, więc na zwykłej mapie nie działa; przerobić według pinu albo zastąpić, razem z testem barbarian_session_map_projection.rs. Teren zakazany dla obozów i ruchu barbarzyńców jak web: tylko woda i góry (gra/src/game/barbarians.ts:781, 1057); port wyklucza też Tundra, a test terrain_movement_fix.rs:108 to przypina.  ⏸ czeka na D4-7 TERENY-8 (bez gór i tundry w stanie sesji obozów nie da się wyznaczyć jak web; Operator r1 bez kodu, 2026-12-30)
-9. BARBARZYNCY-JEDNOSTKI — [HAIKU/high] barbarzyńcy jako jednostki stanu sesji (ai_auto_siege.rs:21) jak web.
+8. OBOZY-BARBARZYNCOW — ✅ ZAMKNIĘTE w D6: przekazane do D4 (2026-12-31).
+9. BARBARZYNCY-JEDNOSTKI — ✅ ZAMKNIĘTE w D6: przekazane do D4 (2026-12-31).
 10. SAVE-MIGRACJA-ID-A — migracja id w sejwach (po DATA-ID).  ⛔ BLOK decyzja właściciela 2026-12-23: bez migracji przed wydaniem
 11. SAVE-MIGRACJA-ID-B.  ⛔ BLOK decyzja właściciela 2026-12-23: bez migracji przed wydaniem
 12. DATA-ID-B — [HAIKU/high] units/civs id tylko w entity-ids.json (G3).
 13. TILE-YIELD-DTO — [HAIKU/high] plony kafla i Moc pola + nazwa miasta w CityViewDto (Q64).
-14. ASYNC-QUERY-DEFAULT — [HAIKU/high] udział lądu w biegu (Q41) — weryfikacja testem silnika.
-15. I18N-TEKSTY-SILNIK — [HAIKU/high] komunikaty/błędy silnika → klucze Fluent (Q76).
+14. ASYNC-QUERY-DEFAULT — ✅ ZAMKNIĘTE w D6: przekazane do D5 (2026-12-31).
+15. I18N-TEKSTY-SILNIK — ✅ ZAMKNIĘTE w D6: przekazane do D5 (2026-12-31).
 16. ZASADY-WALKA-PARYTET — [HAIKU/high] formuły walki vs web (test tabelaryczny na pinie).  Kandydaci do sprawdzenia na pinie (z D3 BITWA-DTO): (1) zwrot atakującego w stanie walki zmienia się 160 ms później niż w webie, możliwy wpływ na łuk trafienia; (2) trafienie wieży w okrążoną jednostkę w trakcie jej aktywacji gubi 10 morale.
 17. ZASADY-PRODUKCJA-PARYTET — [HAIKU/high] produkcja/wzrost miast vs web (test tabelaryczny).  ✅ FC PASS-WITH-NOTES (etap A: nauka z miast; produkcja i wzrost w poz. 104) -fc rust-port-wip/claude-d6-produkcja-fc@65291b13d7
 18. ZASADY-NAUKA-PARYTET — [HAIKU/high] koszty i drzewo technologii vs web.
 19. ZASADY-DYPLOMACJA-PARYTET — [HAIKU/high] dyplomacja AI vs web.
-20. SYMULACJA-100-TUR — [HAIKU/high] test symulacji 100 tur AI vs AI bez paniki, deterministyczny seed, statystyki.
+20. SYMULACJA-100-TUR — ✅ ZAMKNIĘTE w D6: przekazane do D5 (2026-12-31).
 21. ULEPSZENIA-BUDOWA-SILNIK — [HAIKU/high] PILNE (blokuje D3-2): komendy budowy/cofnięcia ulepszenia i wieloturowa wycinka lasu jak web (main.ts:16172-16173, 16199-16200: start, 3 tury, koniec, cofnięcie, wcześniejszy koniec przez założenie miasta), zapis map.improvements, stan w sejwie.  ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES (r5) R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223, -fc rust-port-wip/claude-d6-ulepszenia-fc@09b1be956, scalone na wip f97088a64
-22. PROFIL-SILNIKA-K5LOOP — [HAIKU/high] profilowanie obliczeń silnika w p6_k5loop_wiring_a_pin (165–178 s CPU) i przyspieszenie bez zmiany wyników (z D5-2).
+22. PROFIL-SILNIKA-K5LOOP — ✅ ZAMKNIĘTE w D6: przekazane do D5 (2026-12-31).
 23. MARSZE-KONIEC-TURY — [HAIKU/high] silnik kontynuuje zaplanowane marsze w advance_turn jak web runPlannedMarchesAtPlayerEndTurn/applyMarchSegmentInstant (main.ts:31684-31700); dziś execute_march_segment_for_unit tylko z plan_march_to (playable_movement.rs:902).  Dołącz wpis wydarzenia march-stop-* (main.ts:31442; z D3-27).
 24. MAX0-AUDYT — [HAIKU/high] ~110 linii .max(0.0) w 34 plikach silnika (najwięcej diplomacy.rs) — czy -0 dociera do wyników/JSON; gdzie tak, js_max0 jak web Math.max. Lista: runs/R-CLAUDE-D6-WORK-TAX-ZERO-20261223/logs/k5-candidates.txt.
 25. SZTURM-ODZNACZENIE — [HAIKU/high] po szturmie zakończonym zdobyciem/remisem web odznacza jednostkę; silnik nie (siege_battle_apply::finish). (uwaga D2-3)  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d6-szturm-odznaczenie-fc@7eafd1710; scalone na wip f596948ec
 26. MARSZ-STOP-MGLA — [HAIKU/high] zatrzymanie marszu na granicy mgły jak web + powód zatrzymania w PlayerMoveRecord (po D6-23). (uwaga D2-3)
 27. AUDYT-MECHANIKI-GRACZA — [HAIKU/high] co z listy D2-21 już jest w porcie, szkice dispatchów.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d6-audyt-mechaniki-gracza-fc@19ee1749f; scalone na wip
-28. AUTO-EKSPLORACJA — [HAIKU/high] auto-eksploracja jednostek jak web (z D2-21): pole autoExplore w stanie jednostki i sejwie, komenda włączenia i wyłączenia (main.ts:26072-26098), zdejmowanie przy czuwaniu, fortyfikacji i rozkazie ręcznym, wybór celu i ruch na koniec tury (game/scout-auto-explore.ts; pin 07d2fbd72).
+28. AUTO-EKSPLORACJA — ✅ ZAMKNIĘTE w D6: przekazane do D4 (2026-12-31).
 29. PRODUKCJA-REKRUTACJA-GRACZA — [HAIKU/high] produkcja i rekrutacja gracza (po poz. 17). Część b: zamówienie rekrutacji przez gracza komendą mostu, z kosztem, Manpower i limitem stosu (main.ts:4610-4806), osobna kolejka rekrutacji miasta oraz ukończenie i powstanie jednostki gracza w turze (main.ts:39790-39880; dziś complete_ai_recruitment działa tylko dla AI). Część c: postęp i ukończenie budowy.  ▶ CZĘŚĆ A ✅ na wip 7ba1ad185 (R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223, FC PASS-WITH-NOTES r5); części b (rekrutacja) i c w kolejce
 30. BUNT-MIASTA — [HAIKU/high] bunt miasta jak web.  Dołącz ostrzeżenie i kartę buntu w wydarzeniach (main.ts:18865, 18875; z D3-27).
-31. NAGRODY-Z-WIOSEK — [HAIKU/high] nagrody z wiosek jak web.  Zakres obejmuje też zniknięcie wioski z mapy po nagrodzie (przejęte z D3-10; checkVillageRewardAt, main.ts:31794): pole wioski wyzerowane i pamięć złupionych wiosek w sejwie (lootedVillageHexKeys), żeby wczytanie jej nie przywracało.  Dołącz dziennik wiosek villageEventLog, limit 6 (main.ts:31955; z D3-27).
+31. NAGRODY-Z-WIOSEK — ✅ ZAMKNIĘTE w D6: przekazane do D4 (2026-12-31).
 32. UKONCZENIE-CUDU — [HAIKU/high] zdarzenie ukończenia cudu.
 33. HOT-SEAT — [HAIKU/high] drugi fotel gracza (hot seat) jak web.
 34. PORZADEK-W-TURZE — [HAIKU/high] compute_order_lane w turze sesji jak web (z D3-5), zmiana testu, który przypina lukę; po poz. 17 albo wcześniej, jeśli nie koliduje plikami.
@@ -511,7 +529,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 39. DATA-REPIN-JEDNOSTKI — [HAIKU/high] WYSOKI PRIORYTET: rust-port/engine/data/units.json i dane pochodne do pinu 07d2fbd72 (DEC-10, wektory tylko z generatorów). Pomiar 2026-12-23: 75 jednostek, 35 różnych; liczby walki tylko Falanga (5/10/2 → 7/12/4), Moc pola 9, technologia 27, epoka 2. Diff wszystkich, potem testy walki i GetFieldPower; bez gra/ (z D3).  ✅ ZROBIONE 2026-12-25 FC PASS-WITH-NOTES (r4) R-CLAUDE-D6-DATA-REPIN-JEDNOSTKI-20261223, na wip c9efce268
 40. PANCERZ-BONUS-BUDYNKI — [HAIKU/high] pancerzBonusProc w stanie jednostki, sejwie i przy narodzinach jak web (unit-building-bonuses.ts:363-415, main.ts:4513, 39851); dziś tylko w adapterze bitwy, render_frame.rs:331 zapisuje brak. Potrzebne karcie jednostki D3-25.
 41. ULEPSZENIA-FORT-STADNINA — [HAIKU/high] budowa fortu, posterunku i stadniny przez gracza jak web (main.ts:16735-16790: węzeł fortu, mgła, 50 koni); dziś jawna odmowa; po poz. 21.  Warunek (z D4): stadnina poza złożem koni wymaga własnej stadniny na sąsiednim heksie (improvement-build.ts:1149 na pinie) i komunikat getStadninaBuildBlockReason; w porcie brak.  Po dodaniu warunku stadniny test r3d_podswietlenie_budowy (D3-23) celowo sczerwienieje: w tym samym temacie usunąć z niego wyjątek known_rule_gap (z FC D3-23).
-42. AI-BUDOWA-ULEPSZEN — [HAIKU/high] AI buduje ulepszenia jak web (main.ts:42934-42962, las AI znika od razu, bez stanu wycinki); po poz. 41.
+42. AI-BUDOWA-ULEPSZEN — ✅ ZAMKNIĘTE w D6: przekazane do D4 (2026-12-31).
 43. ULEPSZENIA-LISTA-BLOKADY — [HAIKU/high] listTypes (lista ulepszeń do panelu budowy z powodem blokady) i getImprovementLockHint jak web; po poz. 41 (z D4).
 44. SEJW-UŁAMKI — [HAIKU/high] zapis i odczyt nie zmienia ułamków (np. HP): serde_json w rust-port/engine, rust-port/client i src-tauri bez cechy float_roundtrip, renderer i view-model (testy) już ją mają; test zapis → odczyt co do bitu (z D3-18, K1).
 45. SEJW-OBLĘŻENIA-PO-WCZYTANIU — [HAIKU/high] po wczytaniu zdjąć nieważne oblężenia jak web (validateActiveSieges w restoreGameFromSave, main.ts:47326); w porcie validate_active_sieges istnieje (ai_auto_siege.rs:155), ale odczyt go nie woła (z D3-18, K2).
