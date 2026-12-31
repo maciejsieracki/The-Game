@@ -67,19 +67,16 @@ fn sesja_ma_wymiary_i_teren_z_generatora_dla_tego_samego_seeda() {
         );
         assert_eq!(
             tile.terrain,
-            playable_terrain_of(source.terrain, source.forest),
+            playable_terrain_of(source.terrain),
             "teren heksa ({}, {}) pochodzi z generatora",
             source.coord.q,
             source.coord.r
         );
+        assert_eq!(tile.forest, source.forest);
         assert_eq!(tile.passable, tile.terrain.is_passable());
     }
     // Realna mapa generatora ma i ladowe, i wodne heksy (placeholder tez, ale nie takiej skali).
-    let water = map
-        .tiles
-        .iter()
-        .filter(|t| t.terrain == PlayableTerrain::Water)
-        .count();
+    let water = map.tiles.iter().filter(|t| t.terrain.is_water()).count();
     assert!(
         water > 100 && water < map.tiles.len() - 100,
         "woda: {water}"
@@ -178,44 +175,23 @@ fn typ_swiata_z_kreatora_trafia_do_generatora() {
         .tiles
         .iter()
         .zip(&expected.tiles)
-        .all(|(t, s)| t.terrain == playable_terrain_of(s.terrain, s.forest)));
+        .all(|(t, s)| t.terrain == playable_terrain_of(s.terrain) && t.forest == s.forest));
 }
 
 #[test]
 fn rzutowanie_terenu_generatora_na_teren_sesji() {
-    assert_eq!(
-        playable_terrain_of(Terrain::Sea, false),
-        PlayableTerrain::Water
-    );
-    assert_eq!(
-        playable_terrain_of(Terrain::ShallowSea, false),
-        PlayableTerrain::Water
-    );
-    assert_eq!(
-        playable_terrain_of(Terrain::Grassland, true),
-        PlayableTerrain::Forest
-    );
-    assert_eq!(
-        playable_terrain_of(Terrain::Plains, false),
-        PlayableTerrain::Plains
-    );
-    assert_eq!(
-        playable_terrain_of(Terrain::Desert, false),
-        PlayableTerrain::Plains
-    );
-    assert_eq!(
-        playable_terrain_of(Terrain::Hills, false),
-        PlayableTerrain::Hills
-    );
-    assert_eq!(
-        playable_terrain_of(Terrain::Mountains, false),
-        PlayableTerrain::Hills
-    );
-    // Woda z flaga lasu (nie wystepuje w generatorze) nadal jest woda.
-    assert_eq!(
-        playable_terrain_of(Terrain::Sea, true),
-        PlayableTerrain::Water
-    );
+    for (source, expected) in [
+        (Terrain::Sea, PlayableTerrain::Water),
+        (Terrain::ShallowSea, PlayableTerrain::ShallowWater),
+        (Terrain::Grassland, PlayableTerrain::Grassland),
+        (Terrain::Plains, PlayableTerrain::Plains),
+        (Terrain::Desert, PlayableTerrain::Desert),
+        (Terrain::Hills, PlayableTerrain::Hills),
+        (Terrain::Mountains, PlayableTerrain::Mountains),
+        (Terrain::Polar, PlayableTerrain::Polar),
+    ] {
+        assert_eq!(playable_terrain_of(source), expected);
+    }
 }
 
 #[test]

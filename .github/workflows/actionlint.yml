@@ -14,17 +14,20 @@ name: actionlint (składnia workflow)
   push:
     paths:
       - ".github/**"
+      - "tools/**/*.sh"
   pull_request:
     paths:
       - ".github/**"
+      - "tools/**/*.sh"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
   group: actionlint-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 jobs:
   actionlint:
@@ -39,7 +42,7 @@ jobs:
       ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
 
@@ -75,9 +78,13 @@ jobs:
       - name: Lint wszystkich workflow
         run: actionlint -no-color
 
+      # K3: the script list comes from git ls-files inside the script (not a
+      # hand-kept list), so a new tracked .sh under .github/ or tools/ is
+      # checked automatically.
+      - name: Shellcheck all tracked scripts under .github and tools
+        run: bash .github/scripts/shellcheck-sledzone.sh
+
       # apt-install.sh is used by several workflows; the test runs on stubs
       # of sudo and apt-get, so it needs no network and takes seconds.
       - name: Test apt-install.sh and playwright-deps.sh
-        run: |
-          shellcheck .github/scripts/apt-install.sh .github/scripts/playwright-deps.sh .github/scripts/apt-install.test.sh
-          bash .github/scripts/apt-install.test.sh
+        run: bash .github/scripts/apt-install.test.sh

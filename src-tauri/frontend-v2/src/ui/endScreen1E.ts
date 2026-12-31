@@ -8,7 +8,7 @@
  * from Fluent, loot that the engine does not count (`lootGold` missing) and a replay that it cannot do (`onReplay`
  * missing) are shown as unavailable.
  */
-import { t } from '../i18n';
+import { currentLocale, t } from '../i18n';
 import {
   BATTLE_ENEMY_TEXT,
   BATTLE_FONT,
@@ -104,7 +104,7 @@ function statTileHtml(
  */
 export function formatEndLoss(v: number): string {
   const n = Number.isFinite(v) ? Math.max(0, Math.round(v)) : 0;
-  return n.toLocaleString('pl-PL');
+  return n.toLocaleString(currentLocale());
 }
 
 export function showEndScreen1E(

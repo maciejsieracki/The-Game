@@ -81,7 +81,8 @@ use crate::domain::freshwater::FreshwaterCtx;
 use crate::domain::improvement_build::{hex_key, BuildHex, BuildMap};
 use crate::domain::improvements::TerrainType;
 use crate::domain::playable::{
-    base_type_id, PlayableBankedBuildingProgress, PlayableCity, PlayableError, PlayableState,
+    base_type_id, PlayableBankedBuildingProgress, PlayableCity, PlayableError, PlayableHexFeatures,
+    PlayableState,
 };
 use crate::domain::production_queue::{dequeue, enqueue, promote_to_front, PostepBudynkowUsuniete};
 use crate::domain::production_units::{
@@ -209,17 +210,12 @@ fn owner_cost_markers(matrix: &CivMatrixFile, civ_key: &str) -> Vec<CostMarker<'
 /// Kafel mapy jako heks `BuildMap` (ta sama konwersja co `render_frame::improvement_build_state`,
 /// ale z pelna lista `riverPaths`, bo to jej czyta `hasRiverWaterAccess`).
 fn build_map_of(state: &PlayableState) -> BuildMap {
-    let river_cells: BTreeMap<(i64, i64), bool> = state
+    let features: BTreeMap<(i64, i64), &PlayableHexFeatures> = state
         .map
         .features
         .hexes
         .iter()
-        .map(|f| {
-            (
-                (i64::from(f.position.x()), i64::from(f.position.y())),
-                f.river,
-            )
-        })
+        .map(|f| ((i64::from(f.position.x()), i64::from(f.position.y())), f))
         .collect();
     let hexes = state
         .map
@@ -228,12 +224,10 @@ fn build_map_of(state: &PlayableState) -> BuildMap {
         .map(|tile| {
             let q = i32::from(tile.position.x());
             let r = i32::from(tile.position.y());
-            let (terrain, overlay) = build_terrain(tile.terrain);
+            let feature = features.get(&(i64::from(q), i64::from(r))).copied();
+            let (terrain, overlay) = build_terrain(tile, feature);
             let mut hex = BuildHex::new(q, r, terrain, overlay);
-            hex.river_present = river_cells
-                .get(&(i64::from(q), i64::from(r)))
-                .copied()
-                .unwrap_or(false);
+            hex.river_present = feature.is_some_and(|f| f.river);
             hex
         })
         .collect();

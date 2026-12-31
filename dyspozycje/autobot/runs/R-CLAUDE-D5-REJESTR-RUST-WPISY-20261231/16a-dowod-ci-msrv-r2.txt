@@ -1,0 +1,12 @@
+Dowód liczb CI (odczyt 2026-12-31, gh api). Polecenia:
+1) gh api 'repos/maciejsieracki/The-Game/actions/workflows/rust-renderer.yml/runs?per_page=100&status=completed' --paginate -q '.workflow_runs[].id'  -> 540 identyfikatorów (total_count=542 bez filtra statusu)
+2) dla każdego id: gh api 'repos/maciejsieracki/The-Game/actions/runs/{id}/jobs?per_page=100' --paginate -q '.jobs[] | select(.name|startswith("MSRV")) | [.name, (.conclusion // "null")] | @tsv'  (xargs -P 8)
+3) zliczenie nazwa + conclusion (uniq -c):
+   Wynik (482 wierszy jobów MSRV):
+      6 MSRV 1.87 build and tests (feature gpu) | cancelled
+     79 MSRV 1.87 build and tests (feature gpu) | failure
+    209 MSRV 1.87 build and tests (feature gpu) | success
+      7 MSRV 1.88 build and tests (feature gpu) | cancelled
+    145 MSRV 1.88 build and tests (feature gpu) | success
+     36 MSRV 1.88 compile of test targets (feature gpu, no run) | success
+Uwaga: wpis 119/7/0 z 126 przebiegów (odczyt 2026-12-30) nie dał się odtworzyć; zapis źródłowy nie zawierał polecenia.

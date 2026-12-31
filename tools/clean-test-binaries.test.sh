@@ -83,6 +83,9 @@ gone() { [ ! -e "$1" ] && [ ! -L "$1" ]; }
 WORK=$(mktemp -d)
 # Uzytkownik nobody (T12) musi moc wejsc do katalogu testu.
 chmod 755 -- "$WORK"
+# FIFO do blokowania procesow trzymajacych binarki (patrz start_hold).
+HOLDFIFO="$WORK/holdfifo"
+mkfifo -- "$HOLDFIFO"
 HELD_PID=""
 LOCK_PID=""
 CARGO_PID=""
@@ -98,16 +101,51 @@ stop_lock() {
   fi
   LOCK_PID=""
 }
-# Procesy builda cargo (build-script-build, rustc dla build.rs) maja w cmdline katalog
+# Procesy builda cargo (build-script-build albo build_script_build, rustc dla build.rs) maja w cmdline katalog
 # target albo katalog zrodel testowego crate. Po SIGKILL samego cargo (nie moze juz
 # zaspawnowac kolejnych procesow) osierocone potomki (PID 1) zabijamy wzorcem sciezki
 # z CARGO_PATS. Zwraca 1, gdy po 5 s zostal zywy proces pasujacy do wzorca.
+# Potomkowie (rekurencyjnie) PID-a: build-script-build (lub build_script_build) leży pod cargo niezaleznie od
+# tego, czy build-dir jest w target (domyslnie), czy osobno (CARGO_BUILD_BUILD_DIR /
+# build.build-dir w konfiguracji runnera). Wzorzec sciezki nie zalezy od layoutu.
+descendants() {
+  local c
+  for c in $(pgrep -P "$1" 2>/dev/null); do
+    echo "$c"
+    descendants "$c"
+  done
+}
+# 0, gdy pod cargo (CARGO_PID) zyje proces build-script-build. Nazwa zalezy od toolchainu:
+# cargo bywa z myslnikami (build-script-build), bywa z podkreslnikami (build_script_build).
+# Oba warianty sa dopasowywane. 2>/dev/null przed "<" (bez tego bash wypisuje
+# "No such file" przy procesie, ktory zdazyl zniknac).
+build_script_alive() {
+  local p
+  for p in $(descendants "$CARGO_PID"); do
+    if 2>/dev/null tr '\0' ' ' <"/proc/$p/cmdline" | grep -Eq 'build[-_]script[-_]build'; then
+      return 0
+    fi
+  done
+  return 1
+}
+# Diagnostyka: pid, ppid i cmdline samego CARGO_PID oraz jego potomkow (bez procesow hosta).
+diag_cargo_tree() {
+  local p ppid cmd
+  for p in "$CARGO_PID" $(descendants "$CARGO_PID"); do
+    ppid=$(sed 's/.*) //' "/proc/$p/stat" 2>/dev/null | awk '{print $2}')
+    cmd=$(2>/dev/null tr '\0' ' ' <"/proc/$p/cmdline")
+    echo "pid=$p ppid=${ppid:-?} ${cmd:-<brak cmdline>}"
+  done
+}
 CARGO_PATS=()
 stop_cargo() {
-  local pat left
+  local pat left kids
   if [ -n "$CARGO_PID" ]; then
+    kids=$(descendants "$CARGO_PID")
     kill -KILL "$CARGO_PID" 2>/dev/null
     wait "$CARGO_PID" 2>/dev/null
+    # shellcheck disable=SC2086  # PID-y rozdzielone spacja, celowo bez cudzyslowu
+    [ -n "$kids" ] && kill -KILL $kids 2>/dev/null
   fi
   CARGO_PID=""
   for _ in $(seq 50); do
@@ -138,6 +176,18 @@ NOW=$(date +%s)
 setage() { touch -d "@$(( NOW - $2 * 60 ))" -- "$1"; }
 mkbin() { printf 'bin\n' >"$1"; chmod 755 "$1"; setage "$1" "$2"; }
 mkaux() { printf 'dep\n' >"$1"; setage "$1" "$2"; }
+
+# Proces trzymajacy binarke. Nie kopiujemy /bin/sleep: na Ubuntu 26.04 coreutils to uutils
+# (multicall, applet wybierany z argv[0]), wiec kopia o nazwie held-... konczy sie od razu
+# ("unknown applet") i test nie ma czego trzymac. Kopia bash dziala pod dowolna nazwa.
+# Test nie zalezy od sleep: blokuje sie w read na FIFO (limit 600 s), a jego exe to kopia bash.
+HOLD_SRC=$(readlink -f -- "$(command -v bash)")
+mkhold() { cp -L -- "$HOLD_SRC" "$1"; chmod 755 -- "$1"; }
+# Uruchamia binarke $1 w tle; ustawia HELD_PID.
+start_hold() {
+  "$1" -c 'read -r -t 600 _ <&9' 9<>"$HOLDFIFO" </dev/null >/dev/null 2>&1 &
+  HELD_PID=$!
+}
 
 # Uruchomienie jako nobody (T12): wymaga roota i setpriv; inaczej T12 jest pominiety.
 NOBODY=(setpriv --reuid=65534 --regid=65534 --clear-groups)
@@ -174,8 +224,7 @@ build_fixture() {
   mkbin "$d/bar-aaaaaaaaaaaaaaaa" 100; mkaux "$d/bar-aaaaaaaaaaaaaaaa.d" 100
   mkbin "$d/bar-bbbbbbbbbbbbbbbb" 10
   # held: stara, ale uruchomiona w tej chwili -> zostaje.
-  cp -L /bin/sleep "$d/held-cccccccccccccccc"
-  chmod 755 "$d/held-cccccccccccccccc"
+  mkhold "$d/held-cccccccccccccccc"
   setage "$d/held-cccccccccccccccc" 5000
   mkbin "$d/held-dddddddddddddddd" 10
   # rlib/rmeta i build-script nie sa binarkami testowymi z deps.
@@ -198,8 +247,7 @@ build_fixture() {
   ln -s "$OUT/rel" "$ROOT/rel"
 
   # Proces trzymajacy binarke held-cccc (stara, w uzyciu).
-  "$d/held-cccccccccccccccc" 600 </dev/null >/dev/null 2>&1 &
-  HELD_PID=$!
+  start_hold "$d/held-cccccccccccccccc"
   sleep 0.2
 }
 
@@ -383,12 +431,19 @@ if command -v cargo >/dev/null 2>&1; then
   if [ "$busy" -eq 1 ]; then
     # Czekamy, az build.rs usypiajacy proces wystartuje (build-script-build jako potomek cargo),
     # zeby sprawdzic, ze sprzatanie po tescie obejmuje takze ten proces, a nie tylko cargo.
+    # Szukamy go wsrod potomkow cargo (nie po sciezce w $ROOT): przy osobnym build-dir
+    # (CARGO_BUILD_BUILD_DIR, build.build-dir) build/ nie leży w $ROOT/debug.
     bs=0
     for _ in $(seq 300); do
-      if pgrep -f -- "$ROOT/debug/build/.*/build-script-build" >/dev/null 2>&1; then bs=1; break; fi
+      if build_script_alive; then bs=1; break; fi
       sleep 0.1
     done
-    check "prawdziwy cargo build: proces build-script-build wystartowal" [ "$bs" -eq 1 ]
+    if [ "$bs" -eq 0 ]; then
+      echo "  diag  drzewo procesow cargo (pid $CARGO_PID):"
+      diag_cargo_tree | sed 's/^/  diag    /'
+      echo "  diag  katalogi build: ${CARGO_BUILD_BUILD_DIR:-<domyslnie w target>}; \$ROOT/debug/build: $(find "$ROOT/debug/build" -mindepth 1 -maxdepth 1 2>/dev/null | wc -l) wpisow"
+    fi
+    check "prawdziwy cargo build: proces build-script (build-script-build albo build_script_build) wystartowal" [ "$bs" -eq 1 ]
     run bash "$SCRIPT" --delete "$ROOT"
     check "prawdziwy cargo build w toku: --delete kod 2" [ "$RC" -eq 2 ]
     check "prawdziwy cargo build w toku: komunikat KOMPILACJA W TOKU" grep -q 'KOMPILACJA W TOKU' "$OUTF"
@@ -443,10 +498,8 @@ if can_nobody; then
   build_fixture
   stop_held
   chmod 666 -- "$ROOT/debug/.cargo-lock"
-  cp -L /bin/sleep "$OUT/outsider"
-  chmod 755 -- "$OUT/outsider"
-  "$OUT/outsider" 600 </dev/null >/dev/null 2>&1 &
-  HELD_PID=$!
+  mkhold "$OUT/outsider"
+  start_hold "$OUT/outsider"
   sleep 0.2
   chown -R 65534:65534 -- "$ROOT"
   cp -- "$SCRIPT" "$WORK/clean-copy.sh"
@@ -471,8 +524,7 @@ if can_nobody; then
   LNK="$WORK/fx$FX/alias"
   ln -s -- "$ROOT" "$LNK"
   chmod 666 -- "$ROOT/debug/.cargo-lock"
-  "$LNK/debug/deps/held-cccccccccccccccc" 600 </dev/null >/dev/null 2>&1 &
-  HELD_PID=$!
+  start_hold "$LNK/debug/deps/held-cccccccccccccccc"
   sleep 0.2
   chown -R 65534:65534 -- "$ROOT"
   cp -- "$SCRIPT" "$WORK/clean-copy.sh"

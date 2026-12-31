@@ -36,7 +36,7 @@
 //     ends, and a "running now" line before it starts, so a run cut off by a time
 //     limit still names the test that was running.
 //
-// Usage:
+// Usage (the flags are fixed: the workflow calls them):
 //   node tools/ignorowane-testy.mjs [--straznik] [--root <repo dir>]
 //   node tools/ignorowane-testy.mjs --uruchom [--root <repo dir>] [--grupa <klucz>] [--tylko <id>]
 //   node tools/ignorowane-testy.mjs --grupy [--root <repo dir>]
@@ -56,215 +56,217 @@ import { appendFileSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const LISTA_PLIK = 'tools/ignorowane-testy-lista.json';
-export const KATALOGI_RUST = ['src-tauri/src', 'rust-port/renderer'];
-const POMIJANE_KATALOGI = new Set(['target', '.target', 'node_modules', 'dist']);
-const DOZWOLONE_CRATE = new Set(['src-tauri', 'rust-port/renderer']);
-const DOZWOLONE_FEATURE = new Set(['', 'gpu3d', 'gpu']);
-const DOZWOLONE_PROFIL = new Set(['dev', 'release']);
-const LIMIT_SEKUND_MAX = 3600;
+// File names, workflow job name and JSON keys are data shared with the list file and
+// the workflow, so their values stay as they are; only the JS names are English.
+export const LIST_FILE = 'tools/ignorowane-testy-lista.json';
+export const RUST_DIRS = ['src-tauri/src', 'rust-port/renderer'];
+const SKIPPED_DIRS = new Set(['target', '.target', 'node_modules', 'dist']);
+const ALLOWED_CRATES = new Set(['src-tauri', 'rust-port/renderer']);
+const ALLOWED_FEATURES = new Set(['', 'gpu3d', 'gpu']);
+const ALLOWED_PROFILES = new Set(['dev', 'release']);
+const SECONDS_MAX = 3600;
 // Time limit of one test-binary build (cargo test --no-run). A build that hangs
 // turns into a FAIL of its group, so the other groups still run.
-export const LIMIT_BUDOWY_SEKUND = 3600;
+export const BUILD_LIMIT_SECONDS = 3600;
 // The workflow that runs the manual job, and the job whose time budget the guard checks.
-export const WORKFLOW_PLIK = '.github/workflows/tauri-gpu3d.yml';
+export const WORKFLOW_FILE = '.github/workflows/tauri-gpu3d.yml';
 export const JOB_IGNOROWANE = 'ignorowane';
 // Reserve for the steps before the build (checkout, Node, apt install, Rust install).
 // Estimate, not a measurement: GitHub puts no cap on these steps.
-export const REZERWA_KONFIGURACJI_SEKUND = 3600;
+export const SETUP_RESERVE_SECONDS = 3600;
 // Fields of one list entry, named in the guard message for a new #[ignore].
 // The "opis" text at the top of the list explains each field.
-export const POLA_WPISU = [
+export const ENTRY_FIELDS = [
   'id', 'crate', 'plik', 'funkcja', 'pelnaNazwa', 'cel', 'feature', 'profil',
   'powod', 'dzial', 'gpu', 'zapisuje', 'srodowisko', 'limitSekund', 'opis',
 ];
 // Measurement lines kept per test in the Step Summary; the rest is counted in a marker.
-export const LIMIT_LINII_POMIARU = 80;
+export const MEASUREMENT_LINE_LIMIT = 80;
 
-const LINIA_FN = /\bfn\s+([A-Za-z_]\w*)\s*[(<]/;
+const FN_LINE = /\bfn\s+([A-Za-z_]\w*)\s*[(<]/;
 
 // Splits the attributes at the start of one trimmed line: `#[a] #[b = "x"] rest`
-// gives atrybuty ['a', 'b = "x"'] and reszta 'rest'. A line that does not start
-// with an attribute gives atrybuty [] and reszta = the whole line. An attribute
-// that does not close on this line is left in reszta (treated as code).
-export function czytajAtrybuty(t) {
-  const atrybuty = [];
+// gives attributes ['a', 'b = "x"'] and rest 'rest'. A line that does not start
+// with an attribute gives attributes [] and rest = the whole line. An attribute
+// that does not close on this line is left in rest (treated as code).
+export function readAttributes(t) {
+  const attributes = [];
   let pos = 0;
   while (t.startsWith('#[', pos)) {
-    let glebia = 0;
-    let wStringu = false;
-    let koniec = -1;
+    let depth = 0;
+    let inString = false;
+    let end = -1;
     for (let j = pos + 1; j < t.length; j++) {
       const c = t[j];
-      if (c === '"' && t[j - 1] !== '\\') wStringu = !wStringu;
-      else if (!wStringu && c === '[') glebia++;
-      else if (!wStringu && c === ']') {
-        glebia--;
-        if (glebia === 0) {
-          koniec = j;
+      if (c === '"' && t[j - 1] !== '\\') inString = !inString;
+      else if (!inString && c === '[') depth++;
+      else if (!inString && c === ']') {
+        depth--;
+        if (depth === 0) {
+          end = j;
           break;
         }
       }
     }
-    if (koniec === -1) break;
-    atrybuty.push(t.slice(pos + 2, koniec).trim());
-    pos = koniec + 1;
+    if (end === -1) break;
+    attributes.push(t.slice(pos + 2, end).trim());
+    pos = end + 1;
     while (t[pos] === ' ') pos++;
   }
-  return { atrybuty, reszta: t.slice(pos).trim() };
+  return { attributes, rest: t.slice(pos).trim() };
 }
 
 // The ignore attribute named by one attribute text, or null.
-// forma 'ignore': `ignore` or `ignore = "reason"` (powod is the reason or null).
-// forma 'cfg_attr': `cfg_attr(..., ignore)`; its reason cannot be checked, so the
+// form 'ignore': `ignore` or `ignore = "reason"` (reason is the reason or null).
+// form 'cfg_attr': `cfg_attr(..., ignore)`; its reason cannot be checked, so the
 // guard refuses it.
-function klasyfikujAtrybut(tekst) {
-  const m = /^ignore(?:\s*=\s*"((?:[^"\\]|\\.)*)")?$/.exec(tekst);
-  if (m) return { powod: m[1] ?? null, forma: 'ignore' };
-  if (/^cfg_attr\s*\(/.test(tekst) && /\bignore\b/.test(tekst)) return { powod: null, forma: 'cfg_attr' };
+function classifyAttribute(text) {
+  const m = /^ignore(?:\s*=\s*"((?:[^"\\]|\\.)*)")?$/.exec(text);
+  if (m) return { reason: m[1] ?? null, form: 'ignore' };
+  if (/^cfg_attr\s*\(/.test(text) && /\bignore\b/.test(text)) return { reason: null, form: 'cfg_attr' };
   return null;
 }
 
 // Finds every #[ignore] in one Rust source text. Returns
-// [{ plik, linia, nazwa, powod, forma }]; nazwa is null when no fn follows the
-// attribute, powod is null for a bare #[ignore].
-export function znajdzIgnorowane(tekst, plik) {
-  const linie = tekst.split('\n');
-  const wyniki = [];
-  let oczekuje = null;
-  const zamknij = (nazwa) => {
-    wyniki.push({ plik, linia: oczekuje.linia, nazwa, powod: oczekuje.powod, forma: oczekuje.forma });
-    oczekuje = null;
+// [{ file, line, name, reason, form }]; name is null when no fn follows the
+// attribute, reason is null for a bare #[ignore].
+export function findIgnored(text, file) {
+  const lines = text.split('\n');
+  const found = [];
+  let pending = null;
+  const close = (name) => {
+    found.push({ file, line: pending.line, name, reason: pending.reason, form: pending.form });
+    pending = null;
   };
-  for (let i = 0; i < linie.length; i++) {
-    const t = linie[i].trim();
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim();
     if (t === '' || t.startsWith('//')) continue;
-    const { atrybuty, reszta } = czytajAtrybuty(t);
-    const ign = atrybuty.map(klasyfikujAtrybut).find((x) => x !== null);
+    const { attributes, rest } = readAttributes(t);
+    const ign = attributes.map(classifyAttribute).find((x) => x !== null);
     if (ign) {
-      if (oczekuje !== null) zamknij(null);
-      oczekuje = { linia: i + 1, powod: ign.powod, forma: ign.forma };
+      if (pending !== null) close(null);
+      pending = { line: i + 1, reason: ign.reason, form: ign.form };
     }
     // Attribute-only lines (#[ignore], #[test], #[allow(...)]) wait for the fn line.
-    if (atrybuty.length > 0 && reszta === '') continue;
-    if (oczekuje !== null) {
-      const fn = LINIA_FN.exec(reszta);
-      zamknij(fn ? fn[1] : null);
+    if (attributes.length > 0 && rest === '') continue;
+    if (pending !== null) {
+      const fn = FN_LINE.exec(rest);
+      close(fn ? fn[1] : null);
     }
   }
-  if (oczekuje !== null) zamknij(null);
-  return wyniki;
+  if (pending !== null) close(null);
+  return found;
 }
 
 // Validates the list shape. Returns a list of problem strings (empty = valid).
-export function checkList(lista) {
-  const problemy = [];
-  if (!Array.isArray(lista) || lista.length === 0) {
-    return ['lista musi byc niepusta tablica wpisow'];
+export function checkList(list) {
+  const problems = [];
+  if (!Array.isArray(list) || list.length === 0) {
+    return ['the list must be a non-empty array of entries'];
   }
   const ids = new Set();
-  for (const [n, e] of lista.entries()) {
-    const gdzie = `wpis ${n + 1} (${e?.id ?? 'bez id'})`;
-    if (typeof e?.id !== 'string' || e.id === '') problemy.push(`${gdzie}: brak id`);
-    else if (ids.has(e.id)) problemy.push(`${gdzie}: duplikat id`);
+  for (const [n, e] of list.entries()) {
+    const where = `entry ${n + 1} (${e?.id ?? 'no id'})`;
+    if (typeof e?.id !== 'string' || e.id === '') problems.push(`${where}: missing id`);
+    else if (ids.has(e.id)) problems.push(`${where}: duplicate id`);
     else ids.add(e.id);
-    for (const pole of ['plik', 'funkcja', 'pelnaNazwa', 'powod', 'dzial']) {
-      if (typeof e?.[pole] !== 'string' || e[pole].trim() === '') problemy.push(`${gdzie}: brak pola ${pole}`);
+    for (const field of ['plik', 'funkcja', 'pelnaNazwa', 'powod', 'dzial']) {
+      if (typeof e?.[field] !== 'string' || e[field].trim() === '') problems.push(`${where}: missing field ${field}`);
     }
-    if (!DOZWOLONE_CRATE.has(e?.crate)) problemy.push(`${gdzie}: crate spoza ${[...DOZWOLONE_CRATE].join(', ')}`);
-    if (!DOZWOLONE_FEATURE.has(e?.feature ?? '')) problemy.push(`${gdzie}: feature spoza dozwolonych`);
-    if (!DOZWOLONE_PROFIL.has(e?.profil)) problemy.push(`${gdzie}: profil dev albo release`);
+    if (!ALLOWED_CRATES.has(e?.crate)) problems.push(`${where}: crate not in ${[...ALLOWED_CRATES].join(', ')}`);
+    if (!ALLOWED_FEATURES.has(e?.feature ?? '')) problems.push(`${where}: feature not in the allowed set`);
+    if (!ALLOWED_PROFILES.has(e?.profil)) problems.push(`${where}: profil must be dev or release`);
     if (e?.cel !== 'lib' && !(typeof e?.cel === 'string' && /^test:[A-Za-z_][\w]*$/.test(e.cel))) {
-      problemy.push(`${gdzie}: cel musi byc "lib" albo "test:<nazwa pliku testu>"`);
+      problems.push(`${where}: cel must be "lib" or "test:<test file name>"`);
     }
-    if (!Number.isInteger(e?.limitSekund) || e.limitSekund <= 0 || e.limitSekund > LIMIT_SEKUND_MAX) {
-      problemy.push(`${gdzie}: limitSekund musi byc calkowity w 1..${LIMIT_SEKUND_MAX}`);
+    if (!Number.isInteger(e?.limitSekund) || e.limitSekund <= 0 || e.limitSekund > SECONDS_MAX) {
+      problems.push(`${where}: limitSekund must be an integer in 1..${SECONDS_MAX}`);
     }
-    if (typeof e?.gpu !== 'boolean') problemy.push(`${gdzie}: pole gpu musi byc true albo false`);
+    if (typeof e?.gpu !== 'boolean') problems.push(`${where}: field gpu must be true or false`);
     if (!Array.isArray(e?.srodowisko) || e.srodowisko.some((x) => typeof x !== 'string' || x.trim() === '')) {
-      problemy.push(`${gdzie}: pole srodowisko musi byc tablica tekstow (zmienne srodowiskowe i pliki czytane lub zapisywane przez test; pusta tablica, gdy zadne)`);
+      problems.push(`${where}: field srodowisko must be an array of strings (environment variables and files read or written by the test; empty array when none)`);
     }
   }
-  return problemy;
+  return problems;
 }
 
 // Compares the #[ignore] found in the source with the list. Returns problems.
-export function porownaj(znalezione, lista) {
-  const problemy = [];
-  const wLiscie = new Map();
-  for (const e of lista) {
-    const klucz = `${e.plik}::${e.funkcja}`;
-    if (wLiscie.has(klucz)) problemy.push(`duplikat wpisu na liscie: ${klucz}`);
-    wLiscie.set(klucz, e);
+export function compareWithList(found, list) {
+  const problems = [];
+  const inList = new Map();
+  for (const e of list) {
+    const key = `${e.plik}::${e.funkcja}`;
+    if (inList.has(key)) problems.push(`duplicate list entry: ${key}`);
+    inList.set(key, e);
   }
-  const wKodzie = new Map();
-  let zNazwa = 0;
-  for (const z of znalezione) {
-    const gdzie = `${z.plik}:${z.linia}`;
-    if (z.nazwa === null) {
-      problemy.push(`${gdzie}: #[ignore] nie stoi przed funkcja`);
+  const inCode = new Map();
+  let named = 0;
+  for (const z of found) {
+    const where = `${z.file}:${z.line}`;
+    if (z.name === null) {
+      problems.push(`${where}: #[ignore] is not in front of a fn`);
       continue;
     }
-    zNazwa++;
-    if (z.forma === 'cfg_attr') {
-      problemy.push(`${gdzie}: ${z.nazwa}: #[cfg_attr(..., ignore)] nie jest obslugiwany, uzyj #[ignore = "..."]`);
-    } else if (z.powod === null || z.powod.trim() === '') {
-      problemy.push(`${gdzie}: ${z.nazwa}: brak powodu w #[ignore = "..."]`);
+    named++;
+    if (z.form === 'cfg_attr') {
+      problems.push(`${where}: ${z.name}: #[cfg_attr(..., ignore)] is not supported, use #[ignore = "..."]`);
+    } else if (z.reason === null || z.reason.trim() === '') {
+      problems.push(`${where}: ${z.name}: missing reason in #[ignore = "..."]`);
     }
-    const klucz = `${z.plik}::${z.nazwa}`;
+    const key = `${z.file}::${z.name}`;
     // Two #[ignore] fns with one name in one file cannot be told apart by name (the
     // runner selects by name with --exact), so both are red. The second one must not
     // silently replace the first in the map (round-3 objection 1).
-    if (wKodzie.has(klucz)) {
-      const pierwszy = wKodzie.get(klucz);
-      problemy.push(`${gdzie}: ${z.nazwa}: nazwa testu niejednoznaczna w pliku (drugi #[ignore] o tej samej nazwie, pierwszy w linii ${pierwszy.linia})`);
+    if (inCode.has(key)) {
+      const first = inCode.get(key);
+      problems.push(`${where}: ${z.name}: test name ambiguous in file (second #[ignore] with the same name, first at line ${first.line})`);
       continue;
     }
-    wKodzie.set(klucz, z);
-    if (!wLiscie.has(klucz)) problemy.push(
-      `${gdzie}: ${z.nazwa}: #[ignore] spoza listy ${LISTA_PLIK}. Dopisz wpis do tablicy "testy" w tym pliku, pola: ${POLA_WPISU.join(', ')}`,
+    inCode.set(key, z);
+    if (!inList.has(key)) problems.push(
+      `${where}: ${z.name}: #[ignore] not in ${LIST_FILE}. Add an entry to the "testy" array in that file, fields: ${ENTRY_FIELDS.join(', ')}`,
     );
   }
-  for (const [klucz, e] of wLiscie) {
-    const z = wKodzie.get(klucz);
+  for (const [key, e] of inList) {
+    const z = inCode.get(key);
     if (!z) {
-      problemy.push(`${e.id}: ${klucz}: wpis z listy bez #[ignore] w kodzie (test usuniety albo atrybut zdjety)`);
+      problems.push(`${e.id}: ${key}: list entry without #[ignore] in the code (test removed or attribute dropped)`);
     }
   }
   // Count check: every #[ignore] with a name is one list entry, and the other way round.
-  if (zNazwa !== lista.length) {
-    problemy.push(`liczba #[ignore] z nazwa w zrodle (${zNazwa}) rozni sie od liczby wpisow na liscie (${lista.length})`);
+  if (named !== list.length) {
+    problems.push(`number of #[ignore] with a name in the source (${named}) differs from the number of list entries (${list.length})`);
   }
-  return problemy;
+  return problems;
 }
 
-// Reads the result of one single-test run. `kod` is the exit code (124 = killed by
-// timeout), `przekroczonoLimit` is set when the runner had to kill it.
-export function ocenWynik({ kod, stdout = '', stderr = '', limitSekund, przekroczonoLimit = false, real = null }) {
-  const tekst = `${stdout}\n${stderr}`;
+// Reads the result of one single-test run. `code` is the exit code (124 = killed by
+// timeout), `timedOut` is set when the runner had to kill it.
+export function judgeResult({ code, stdout = '', stderr = '', limitSekund, timedOut = false, real = null }) {
+  const text = `${stdout}\n${stderr}`;
   // A test that ignores SIGTERM is killed by `timeout --kill-after` with SIGKILL and
   // exits 137. 137 also means an OOM kill, so it counts as a timeout only when the
   // run took the whole limit (real time is measured around the timeout command).
-  const dobieguLimitu = kod === 137 && real !== null && real >= limitSekund;
-  if (przekroczonoLimit || kod === 124 || dobieguLimitu) return { wynik: 'TIMEOUT', powod: `limit ${limitSekund} s` };
-  if (kod !== 0) return { wynik: 'FAIL', powod: `kod wyjscia ${kod}` };
-  if (/SKIPPED/.test(tekst)) {
-    return { wynik: 'FAIL', powod: 'SKIPPED w wyjsciu (brak adaptera GPU albo pominiety test)' };
+  const hitLimit = code === 137 && real !== null && real >= limitSekund;
+  if (timedOut || code === 124 || hitLimit) return { result: 'TIMEOUT', reason: `limit ${limitSekund} s` };
+  if (code !== 0) return { result: 'FAIL', reason: `exit code ${code}` };
+  if (/SKIPPED/.test(text)) {
+    return { result: 'FAIL', reason: 'SKIPPED in output (no GPU adapter or the test was skipped)' };
   }
-  if (/^running 0 tests?$/m.test(stdout)) return { wynik: 'FAIL', powod: 'zero testow uruchomionych (zly filtr)' };
-  if (!/^running 1 test$/m.test(stdout)) return { wynik: 'FAIL', powod: 'nie uruchomiono dokladnie jednego testu' };
+  if (/^running 0 tests?$/m.test(stdout)) return { result: 'FAIL', reason: 'zero tests ran (bad filter)' };
+  if (!/^running 1 test$/m.test(stdout)) return { result: 'FAIL', reason: 'not exactly one test ran' };
   if (!/^test result: ok\. 1 passed; 0 failed;/m.test(stdout)) {
-    return { wynik: 'FAIL', powod: 'brak wyniku "ok. 1 passed; 0 failed"' };
+    return { result: 'FAIL', reason: 'no "ok. 1 passed; 0 failed" result line' };
   }
-  return { wynik: 'OK', powod: '' };
+  return { result: 'OK', reason: '' };
 }
 
 // Picks the one test binary from the output of `cargo test --no-run
 // --message-format=json`. Zero or several test binaries is a build failure of the group.
-export function wybierzBinarke(tekst) {
-  const binarki = [];
-  for (const linia of String(tekst ?? '').split('\n')) {
-    const t = linia.trim();
+export function pickTestBinary(text) {
+  const binaries = [];
+  for (const line of String(text ?? '').split('\n')) {
+    const t = line.trim();
     if (!t.startsWith('{')) continue;
     let obj;
     try {
@@ -273,70 +275,70 @@ export function wybierzBinarke(tekst) {
       continue;
     }
     if (obj.reason === 'compiler-artifact' && obj.profile?.test === true && typeof obj.executable === 'string') {
-      binarki.push(obj.executable);
+      binaries.push(obj.executable);
     }
   }
-  if (binarki.length !== 1) {
-    return { blad: `nie znaleziono dokladnie jednej binarki testu (znaleziono ${binarki.length})` };
+  if (binaries.length !== 1) {
+    return { error: `expected exactly one test binary (found ${binaries.length})` };
   }
-  return { binarka: binarki[0] };
+  return { binary: binaries[0] };
 }
 
 // Runs every entry and records each result. A failure or an exception in one test
-// never stops the others. `deps.zbuduj(e)` builds the test binary of the group of
-// `e` once, before its first test; `deps.uruchomTest(e, binarka)` runs one test.
-// Optional hooks: `deps.przed(e)` before a test starts, `deps.naWynik(w)` after its
+// never stops the others. `deps.build(e)` builds the test binary of the group of
+// `e` once, before its first test; `deps.runTest(e, binary)` runs one test.
+// Optional hooks: `deps.before(e)` before a test starts, `deps.onResult(r)` after its
 // result is recorded (the runner writes the Step Summary section there).
-export function uruchomWszystkie(lista, deps) {
-  const wyniki = [];
-  const zbudowane = new Map();
-  for (const e of lista) {
-    const grupa = buildGroupKey(e);
-    if (!zbudowane.has(grupa)) zbudowane.set(grupa, zbudujGrupe(e, deps));
-    const { blad, binarka } = zbudowane.get(grupa);
-    let w;
-    if (blad !== null) {
-      w = { e, wynik: 'FAIL', powod: blad, stdout: '', stderr: '', real: null, user: null };
+export function runAll(list, deps) {
+  const results = [];
+  const built = new Map();
+  for (const e of list) {
+    const group = buildGroupKey(e);
+    if (!built.has(group)) built.set(group, buildGroup(e, deps));
+    const { error, binary } = built.get(group);
+    let r;
+    if (error !== null) {
+      r = { e, result: 'FAIL', reason: error, stdout: '', stderr: '', real: null, user: null };
     } else {
-      // The "W toku" line is written after the build, right before the test starts,
+      // The "running now" line is written after the build, right before the test starts,
       // so it never claims a test is running while cargo is still compiling.
-      deps.przed?.(e);
-      let surowy;
+      deps.before?.(e);
+      let raw;
       try {
-        surowy = deps.uruchomTest(e, binarka);
+        raw = deps.runTest(e, binary);
       } catch (err) {
-        surowy = { kod: 1, stdout: '', stderr: String(err?.message ?? err), real: null, user: null };
+        raw = { code: 1, stdout: '', stderr: String(err?.message ?? err), real: null, user: null };
       }
-      const ocena = ocenWynik({ ...surowy, limitSekund: e.limitSekund });
-      w = {
+      const judged = judgeResult({ ...raw, limitSekund: e.limitSekund });
+      r = {
         e,
-        ...ocena,
-        stdout: surowy.stdout ?? '',
-        stderr: surowy.stderr ?? '',
-        real: surowy.real ?? null,
-        user: surowy.user ?? null,
+        ...judged,
+        stdout: raw.stdout ?? '',
+        stderr: raw.stderr ?? '',
+        real: raw.real ?? null,
+        user: raw.user ?? null,
       };
     }
-    wyniki.push(w);
-    deps.naWynik?.(w);
+    results.push(r);
+    deps.onResult?.(r);
   }
-  return wyniki;
+  return results;
 }
 
-// Builds one group. Returns { blad, binarka }: blad is null when the group has a test binary.
-function zbudujGrupe(e, deps) {
-  let budowa;
+// Builds one group. Returns { error, binary }: error is null when the group has a test binary.
+function buildGroup(e, deps) {
+  let build;
   try {
-    budowa = deps.zbuduj(e);
+    build = deps.build(e);
   } catch (err) {
-    budowa = { kod: 1, stdout: '', stderr: String(err?.message ?? err) };
+    build = { code: 1, stdout: '', stderr: String(err?.message ?? err) };
   }
-  if (budowa.kod !== 0) {
-    return { blad: `kompilacja nie przeszla (kod ${budowa.kod}): ${ogon(budowa.stderr)}`, binarka: null };
+  if (build.code !== 0) {
+    return { error: `build failed (exit code ${build.code}): ${tail(build.stderr)}`, binary: null };
   }
-  const znaleziona = wybierzBinarke(budowa.stdout);
-  if (znaleziona.blad) return { blad: znaleziona.blad, binarka: null };
-  return { blad: null, binarka: znaleziona.binarka };
+  const found = pickTestBinary(build.stdout);
+  if (found.error) return { error: found.error, binary: null };
+  return { error: null, binary: found.binary };
 }
 
 export function buildGroupKey(e) {
@@ -345,147 +347,147 @@ export function buildGroupKey(e) {
 
 // Build groups in the order of their first entry. Each group is one matrix job of the
 // workflow, so every entry runs in exactly one job (its group is its build key).
-export function planGroups(lista) {
-  return [...new Set(lista.map(buildGroupKey))];
+export function planGroups(list) {
+  return [...new Set(list.map(buildGroupKey))];
 }
 
 // Worst case of one group: the time limit of each of its tests plus one capped build.
-export function groupBudget(lista, klucz) {
-  const suma = lista
-    .filter((e) => buildGroupKey(e) === klucz)
+export function groupBudget(list, key) {
+  const sum = list
+    .filter((e) => buildGroupKey(e) === key)
     .reduce((acc, e) => acc + e.limitSekund, 0);
-  return suma + LIMIT_BUDOWY_SEKUND;
+  return sum + BUILD_LIMIT_SECONDS;
 }
 
 // Reads one top-level job of a workflow file (job key at 2 spaces, properties at 4).
-// Returns { limitMinut, blok } or { blad }.
-export function readJob(tekstYml, nazwa) {
-  const linie = tekstYml.split('\n');
-  const start = linie.findIndex((l) => l === `  ${nazwa}:`);
-  if (start === -1) return { blad: `job ${nazwa} not found in ${WORKFLOW_PLIK}` };
-  const blok = [];
-  for (let i = start + 1; i < linie.length && !/^  [A-Za-z0-9_-]+:\s*$/.test(linie[i]); i++) {
-    blok.push(linie[i]);
+// Returns { limitMinutes, block } or { error }.
+export function readJob(ymlText, name) {
+  const lines = ymlText.split('\n');
+  const start = lines.findIndex((l) => l === `  ${name}:`);
+  if (start === -1) return { error: `job ${name} not found in ${WORKFLOW_FILE}` };
+  const block = [];
+  for (let i = start + 1; i < lines.length && !/^  [A-Za-z0-9_-]+:\s*$/.test(lines[i]); i++) {
+    block.push(lines[i]);
   }
-  const trafienie = blok.map((l) => /^    timeout-minutes:\s*(\d+)\s*(#.*)?$/.exec(l)).find(Boolean);
-  if (!trafienie) return { blad: `job ${nazwa}: no timeout-minutes in ${WORKFLOW_PLIK}` };
-  return { limitMinut: Number(trafienie[1]), blok: blok.join('\n') };
+  const hit = block.map((l) => /^    timeout-minutes:\s*(\d+)\s*(#.*)?$/.exec(l)).find(Boolean);
+  if (!hit) return { error: `job ${name}: no timeout-minutes in ${WORKFLOW_FILE}` };
+  return { limitMinutes: Number(hit[1]), block: block.join('\n') };
 }
 
 // The time budget of the manual job: every group must fit in its timeout with its
 // build and the setup reserve. A red result names the group and the numbers.
-export function checkTimeBudgets(lista, tekstYml) {
-  const job = readJob(tekstYml, JOB_IGNOROWANE);
-  if (job.blad) return [job.blad];
-  const problemy = [];
-  if (!job.blok.includes('--uruchom --grupa')) {
-    problemy.push(`job ${JOB_IGNOROWANE}: the run step must select one build group with --uruchom --grupa`);
+export function checkTimeBudgets(list, ymlText) {
+  const job = readJob(ymlText, JOB_IGNOROWANE);
+  if (job.error) return [job.error];
+  const problems = [];
+  if (!job.block.includes('--uruchom --grupa')) {
+    problems.push(`job ${JOB_IGNOROWANE}: the run step must select one build group with --uruchom --grupa`);
   }
-  const limitSekund = job.limitMinut * 60;
-  for (const klucz of planGroups(lista)) {
-    const razem = groupBudget(lista, klucz) + REZERWA_KONFIGURACJI_SEKUND;
-    if (razem > limitSekund) {
-      problemy.push(`group ${klucz}: timeout-minutes ${job.limitMinut} is too short: tests + build + setup reserve = ${razem} s, limit ${limitSekund} s`);
+  const limitSekund = job.limitMinutes * 60;
+  for (const key of planGroups(list)) {
+    const total = groupBudget(list, key) + SETUP_RESERVE_SECONDS;
+    if (total > limitSekund) {
+      problems.push(`group ${key}: timeout-minutes ${job.limitMinutes} is too short: tests + build + setup reserve = ${total} s, limit ${limitSekund} s`);
     }
   }
-  return problemy;
+  return problems;
 }
 
 // The matrix of the manual job is a static list of the build groups. Each group must
 // appear in it exactly once, and the list must not name a group that is not in the list.
-export function checkMatrix(lista, tekstYml) {
-  const job = readJob(tekstYml, JOB_IGNOROWANE);
-  if (job.blad) return [job.blad];
-  const trafienie = /^\s+grupa:\s*(\[[^\]]*\])/m.exec(job.blok);
-  if (!trafienie) return [`job ${JOB_IGNOROWANE}: strategy.matrix.grupa must be a static list of build groups`];
-  let macierz;
+export function checkMatrix(list, ymlText) {
+  const job = readJob(ymlText, JOB_IGNOROWANE);
+  if (job.error) return [job.error];
+  const hit = /^\s+grupa:\s*(\[[^\]]*\])/m.exec(job.block);
+  if (!hit) return [`job ${JOB_IGNOROWANE}: strategy.matrix.grupa must be a static list of build groups`];
+  let matrix;
   try {
-    macierz = JSON.parse(trafienie[1]);
+    matrix = JSON.parse(hit[1]);
   } catch (err) {
     return [`job ${JOB_IGNOROWANE}: strategy.matrix.grupa is not a JSON list: ${err.message}`];
   }
-  const oczekiwane = planGroups(lista);
-  const problemy = [];
-  for (const klucz of oczekiwane) {
-    const ile = macierz.filter((k) => k === klucz).length;
-    if (ile !== 1) problemy.push(`group ${klucz}: the matrix names it ${ile} times, it must be named exactly once`);
+  const expected = planGroups(list);
+  const problems = [];
+  for (const key of expected) {
+    const count = matrix.filter((k) => k === key).length;
+    if (count !== 1) problems.push(`group ${key}: the matrix names it ${count} times, it must be named exactly once`);
   }
-  for (const klucz of macierz) {
-    if (!oczekiwane.includes(klucz)) problemy.push(`matrix group ${klucz} is not a build group of the list`);
+  for (const key of matrix) {
+    if (!expected.includes(key)) problems.push(`matrix group ${key} is not a build group of the list`);
   }
-  return problemy;
+  return problems;
 }
 
 // `--grupa <klucz>` narrows the run to one build group (keys from --grupy). A missing or
 // unknown key is an error: an empty run must never look green.
-export function filterGroup(lista, args) {
+export function filterGroup(list, args) {
   const i = args.indexOf('--grupa');
-  if (i === -1) return { wybrane: lista };
-  const klucz = args[i + 1];
-  if (klucz === undefined || klucz.startsWith('--')) {
-    return { blad: 'ignorowane-testy: --grupa needs a group key (see --grupy)' };
+  if (i === -1) return { selected: list };
+  const key = args[i + 1];
+  if (key === undefined || key.startsWith('--')) {
+    return { error: 'ignorowane-testy: --grupa needs a group key (see --grupy)' };
   }
-  const wybrane = lista.filter((e) => buildGroupKey(e) === klucz);
-  if (wybrane.length === 0) {
-    return { blad: `ignorowane-testy: --grupa ${klucz}: no such group (available: ${planGroups(lista).join(', ')})` };
+  const selected = list.filter((e) => buildGroupKey(e) === key);
+  if (selected.length === 0) {
+    return { error: `ignorowane-testy: --grupa ${key}: no such group (available: ${planGroups(list).join(', ')})` };
   }
-  return { wybrane };
+  return { selected };
 }
 
-// The cargo arguments that build the test binary of an entry (tryb 'build') or
-// select it for a check (tryb 'run'; the runner itself runs the binary, not cargo).
-export function argumentyCargo(e, { tryb }) {
+// The cargo arguments that build the test binary of an entry (mode 'build') or
+// select it for a check (mode 'run'; the runner itself runs the binary, not cargo).
+export function cargoArgs(e, { mode }) {
   const args = ['cargo', 'test', '--locked'];
   if (e.profil === 'release') args.push('--release');
   if (e.feature) args.push('--features', e.feature);
   args.push(...(e.cel === 'lib' ? ['--lib'] : ['--test', e.cel.slice('test:'.length)]));
-  if (tryb === 'build') args.push('--no-run', '--message-format=json');
+  if (mode === 'build') args.push('--no-run', '--message-format=json');
   return args;
 }
 
 // The arguments of the test binary: one test by its full name, with its own output.
-export function argumentyBinarki(e, binarka) {
-  return [binarka, '--ignored', '--exact', e.pelnaNazwa, '--nocapture', '--test-threads=1'];
+export function binaryArgs(e, binary) {
+  return [binary, '--ignored', '--exact', e.pelnaNazwa, '--nocapture', '--test-threads=1'];
 }
 
 // `--tylko <id>` narrows the run to one listed test. A missing or unknown id is an
 // error: an empty run must never look green.
-export function wybierzTesty(lista, args) {
+export function selectTests(list, args) {
   const i = args.indexOf('--tylko');
-  if (i === -1) return { wybrane: lista };
+  if (i === -1) return { selected: list };
   const id = args[i + 1];
   if (id === undefined || id.startsWith('--')) {
-    return { blad: 'ignorowane-testy: --tylko wymaga id testu z listy (np. --tylko T01)' };
+    return { error: 'ignorowane-testy: --tylko needs a test id from the list (e.g. --tylko T01)' };
   }
-  const wybrane = lista.filter((e) => e.id === id);
-  if (wybrane.length === 0) {
-    return { blad: `ignorowane-testy: --tylko ${id}: nie ma takiego id na liscie (dostepne: ${lista.map((e) => e.id).join(', ')})` };
+  const selected = list.filter((e) => e.id === id);
+  if (selected.length === 0) {
+    return { error: `ignorowane-testy: --tylko ${id}: no such id in the list (available: ${list.map((e) => e.id).join(', ')})` };
   }
-  return { wybrane };
+  return { selected };
 }
 
 // Header of the Step Summary (or of the run log).
-export function naglowekPodsumowania() {
+export function summaryHeader() {
   return [
-    '## Testy #[ignore] gpu3d i renderera (reczny przebieg)',
+    '## #[ignore] tests gpu3d and renderer (manual run)',
     '',
-    'Kazdy test uruchamiany osobno. Sekcja testu jest dopisywana, gdy test sie skonczy, wiec przerwany przebieg pokazuje, co bylo zrobione i co bylo w toku. Czas real i user w sekundach; kompilacja jest przed startem zegara. Pomiary bez progow.',
+    'Each test runs on its own. Its section is appended when the test ends, so an interrupted run shows what was done and what was running. Real and user time in seconds; the build is before the clock starts. Measurements without thresholds.',
     '',
   ].join('\n') + '\n';
 }
 
 // Line written before a test starts: if the run is cut off, it names the test that was running.
-export function startTestu(e) {
-  return `W toku: ${e.id} \`${e.pelnaNazwa}\` (limit ${e.limitSekund} s)\n\n`;
+export function testStartLine(e) {
+  return `Running now: ${e.id} \`${e.pelnaNazwa}\` (limit ${e.limitSekund} s)\n\n`;
 }
 
 // The measurement text of one output line, or null for a cargo/libtest status line.
 // With --nocapture libtest prints `test <name> ... ` before the test's own println!,
 // so a measurement can share a line with that prefix: only the prefix is dropped.
-export function liniePomiaru(linia) {
-  let t = linia.trim();
-  const przedrostek = /^test \S+ \.\.\. (.*)$/.exec(t);
-  if (przedrostek) t = przedrostek[1].trim();
+export function measurementLine(line) {
+  let t = line.trim();
+  const prefix = /^test \S+ \.\.\. (.*)$/.exec(t);
+  if (prefix) t = prefix[1].trim();
   if (t === '' || /^(ok|FAILED|ignored)$/.test(t)) return null;
   if (/^(running |test result|Finished|Running |Compiling |Blocking |TIME real )/.test(t)) return null;
   return t;
@@ -493,9 +495,9 @@ export function liniePomiaru(linia) {
 
 // The libtest lines that prove one run: the count line (`running 1 test` is the
 // green case) and the result line (`test result: ok. 1 passed; 0 failed; ...`).
-// They are the same lines ocenWynik reads, shown in the section so the Step Summary
+// They are the same lines judgeResult reads, shown in the section so the Step Summary
 // carries the proof, not only the verdict.
-export function liniePowodu(stdout) {
+export function proofLines(stdout) {
   return String(stdout ?? '')
     .split('\n')
     .map((l) => l.replace(/\r$/, '').trim())
@@ -504,254 +506,254 @@ export function liniePowodu(stdout) {
 
 // Section of one finished test: result row, then the libtest proof lines, then its
 // measurement lines (no thresholds).
-export function sekcjaTestu(w) {
-  const linie = [];
-  linie.push(`### ${w.e.id} \`${w.e.pelnaNazwa}\`: ${w.wynik}`);
-  linie.push('');
-  linie.push('| wynik | real s | user s | przyczyna |');
-  linie.push('|---|---|---|---|');
-  linie.push(`| ${w.wynik} | ${fmt(w.real)} | ${fmt(w.user)} | ${w.powod || '-'} |`);
-  linie.push('');
-  const dowod = liniePowodu(w.stdout);
-  linie.push('Dowod uruchomienia (wiersze libtest z wyjscia testu):');
-  linie.push('');
-  linie.push('```text');
-  linie.push(...(dowod.length ? dowod : ['(brak wierszy "running" i "test result" w wyjsciu testu)']));
-  linie.push('```');
-  linie.push('');
+export function testSection(r) {
+  const lines = [];
+  lines.push(`### ${r.e.id} \`${r.e.pelnaNazwa}\`: ${r.result}`);
+  lines.push('');
+  lines.push('| result | real s | user s | reason |');
+  lines.push('|---|---|---|---|');
+  lines.push(`| ${r.result} | ${fmt(r.real)} | ${fmt(r.user)} | ${r.reason || '-'} |`);
+  lines.push('');
+  const proof = proofLines(r.stdout);
+  lines.push('Proof of the run (libtest lines from the test output):');
+  lines.push('');
+  lines.push('```text');
+  lines.push(...(proof.length ? proof : ['(no "running" or "test result" lines in the test output)']));
+  lines.push('```');
+  lines.push('');
   // Tests print measurements with println! (stdout) or eprintln! (stderr), so both
   // streams are read.
-  const wszystkie = `${w.stdout}\n${w.stderr}`
+  const all = `${r.stdout}\n${r.stderr}`
     .split('\n')
-    .map(liniePomiaru)
+    .map(measurementLine)
     .filter((l) => l !== null);
-  const pomiary = wszystkie.slice(0, LIMIT_LINII_POMIARU);
-  const obciete = wszystkie.length - pomiary.length;
-  if (obciete > 0) pomiary.push(`(obcieto ${obciete} linii pomiaru, limit ${LIMIT_LINII_POMIARU} na test)`);
-  linie.push(`<details><summary>${w.e.id} ${w.e.funkcja}: ${w.wynik}</summary>`);
-  linie.push('');
-  linie.push('```text');
-  linie.push(...(pomiary.length ? pomiary : ['(brak linii pomiaru)']));
-  linie.push('```');
-  linie.push('</details>');
-  return linie.join('\n') + '\n';
+  const measurements = all.slice(0, MEASUREMENT_LINE_LIMIT);
+  const cut = all.length - measurements.length;
+  if (cut > 0) measurements.push(`(cut ${cut} measurement lines, limit ${MEASUREMENT_LINE_LIMIT} per test)`);
+  lines.push(`<details><summary>${r.e.id} ${r.e.funkcja}: ${r.result}</summary>`);
+  lines.push('');
+  lines.push('```text');
+  lines.push(...(measurements.length ? measurements : ['(no measurement lines)']));
+  lines.push('```');
+  lines.push('</details>');
+  return lines.join('\n') + '\n';
 }
 
 // Closing lines: the count of green tests and the names of the red ones.
-export function podsumowanieKoncowe(wyniki) {
-  const zielone = wyniki.filter((w) => w.wynik === 'OK').length;
-  const linie = [];
-  linie.push(`Wynik: ${zielone} z ${wyniki.length} zielone.`);
-  linie.push('');
-  const czerwone = wyniki.filter((w) => w.wynik !== 'OK');
-  if (czerwone.length === 0) {
-    linie.push('Niedzialajacych testow: 0.');
+export function finalSummary(results) {
+  const green = results.filter((r) => r.result === 'OK').length;
+  const lines = [];
+  lines.push(`Result: ${green} of ${results.length} green.`);
+  lines.push('');
+  const red = results.filter((r) => r.result !== 'OK');
+  if (red.length === 0) {
+    lines.push('Failing tests: 0.');
   } else {
-    linie.push(`Niedzialajace testy (${czerwone.length}):`);
-    for (const w of czerwone) linie.push(`- ${w.e.id} \`${w.e.pelnaNazwa}\`: ${w.wynik}, ${w.powod} (dzial ${w.e.dzial})`);
+    lines.push(`Failing tests (${red.length}):`);
+    for (const r of red) lines.push(`- ${r.e.id} \`${r.e.pelnaNazwa}\`: ${r.result}, ${r.reason} (owner ${r.e.dzial})`);
   }
-  return linie.join('\n') + '\n';
+  return lines.join('\n') + '\n';
 }
 
 // The whole Step Summary as one text (header, one section per test, closing lines).
-export function formatujPodsumowanie(wyniki) {
-  return naglowekPodsumowania() + wyniki.map(sekcjaTestu).join('\n') + '\n' + podsumowanieKoncowe(wyniki);
+export function formatSummary(results) {
+  return summaryHeader() + results.map(testSection).join('\n') + '\n' + finalSummary(results);
 }
 
 function fmt(x) {
   return x === null || x === undefined ? '-' : x.toFixed(1);
 }
 
-function ogon(tekst, n = 12) {
-  return String(tekst ?? '').trim().split('\n').slice(-n).join(' | ');
+function tail(text, n = 12) {
+  return String(text ?? '').trim().split('\n').slice(-n).join(' | ');
 }
 
 // Reads `TIME real X user Y sys Z` (bash `time` with TIMEFORMAT) from stderr.
-export function czytajCzas(stderr) {
+export function readTime(stderr) {
   const m = /^TIME real ([\d.]+) user ([\d.]+) sys ([\d.]+)$/m.exec(String(stderr ?? ''));
   return m ? { real: Number(m[1]), user: Number(m[2]) } : { real: null, user: null };
 }
 
-export function znajdzPliki(katalog, rozszerzenie = '.rs') {
-  const wynik = [];
-  const idz = (dir) => {
-    for (const ent of readdirSync(dir, { withFileTypes: true })) {
+export function findFiles(dir, extension = '.rs') {
+  const out = [];
+  const walk = (current) => {
+    for (const ent of readdirSync(current, { withFileTypes: true })) {
       if (ent.isDirectory()) {
-        if (!POMIJANE_KATALOGI.has(ent.name)) idz(path.join(dir, ent.name));
-      } else if (ent.isFile() && ent.name.endsWith(rozszerzenie)) {
-        wynik.push(path.join(dir, ent.name));
+        if (!SKIPPED_DIRS.has(ent.name)) walk(path.join(current, ent.name));
+      } else if (ent.isFile() && ent.name.endsWith(extension)) {
+        out.push(path.join(current, ent.name));
       }
     }
   };
-  idz(katalog);
-  return wynik.sort();
+  walk(dir);
+  return out.sort();
 }
 
 // The list file is an object; the entries are its `testy` array.
 function loadList(root) {
-  const tekst = readFileSync(path.join(root, LISTA_PLIK), 'utf8');
-  const dane = JSON.parse(tekst);
-  if (!dane || !Array.isArray(dane.testy)) throw new Error(`brak tablicy "testy" w ${LISTA_PLIK}`);
-  return dane.testy;
+  const text = readFileSync(path.join(root, LIST_FILE), 'utf8');
+  const data = JSON.parse(text);
+  if (!data || !Array.isArray(data.testy)) throw new Error(`missing "testy" array in ${LIST_FILE}`);
+  return data.testy;
 }
 
-export function straznik(root) {
-  let lista;
+export function guard(root) {
+  let list;
   try {
-    lista = loadList(root);
+    list = loadList(root);
   } catch (err) {
-    return { kod: 2, linie: [`ignorowane-testy: blad: nie mozna wczytac ${LISTA_PLIK}: ${err.message}`] };
+    return { code: 2, lines: [`ignorowane-testy: error: cannot read ${LIST_FILE}: ${err.message}`] };
   }
-  const bledyListy = checkList(lista);
-  if (bledyListy.length > 0) {
-    return { kod: 1, linie: bledyListy.map((p) => `ignorowane-testy: ${p}`) };
+  const listProblems = checkList(list);
+  if (listProblems.length > 0) {
+    return { code: 1, lines: listProblems.map((p) => `ignorowane-testy: ${p}`) };
   }
-  const znalezione = [];
-  for (const katalog of KATALOGI_RUST) {
-    for (const plik of znajdzPliki(path.join(root, katalog))) {
-      const rel = path.relative(root, plik).split(path.sep).join('/');
-      znalezione.push(...znajdzIgnorowane(readFileSync(plik, 'utf8'), rel));
+  const found = [];
+  for (const dir of RUST_DIRS) {
+    for (const file of findFiles(path.join(root, dir))) {
+      const rel = path.relative(root, file).split(path.sep).join('/');
+      found.push(...findIgnored(readFileSync(file, 'utf8'), rel));
     }
   }
-  if (znalezione.length === 0) {
-    return { kod: 2, linie: ['ignorowane-testy: blad: w zrodle nie znaleziono zadnego #[ignore] (zla sciezka?)'] };
+  if (found.length === 0) {
+    return { code: 2, lines: ['ignorowane-testy: error: no #[ignore] found in the source (wrong path?)'] };
   }
-  const problemy = porownaj(znalezione, lista);
-  if (problemy.length > 0) {
-    return { kod: 1, linie: problemy.map((p) => `ignorowane-testy: ${p}`) };
+  const problems = compareWithList(found, list);
+  if (problems.length > 0) {
+    return { code: 1, lines: problems.map((p) => `ignorowane-testy: ${p}`) };
   }
-  let tekstYml;
+  let ymlText;
   try {
-    tekstYml = readFileSync(path.join(root, WORKFLOW_PLIK), 'utf8');
+    ymlText = readFileSync(path.join(root, WORKFLOW_FILE), 'utf8');
   } catch (err) {
-    return { kod: 2, linie: [`ignorowane-testy: error: cannot read ${WORKFLOW_PLIK}: ${err.message}`] };
+    return { code: 2, lines: [`ignorowane-testy: error: cannot read ${WORKFLOW_FILE}: ${err.message}`] };
   }
-  const problemyYml = [...checkMatrix(lista, tekstYml), ...checkTimeBudgets(lista, tekstYml)];
-  if (problemyYml.length > 0) {
-    return { kod: 1, linie: problemyYml.map((p) => `ignorowane-testy: ${p}`) };
+  const ymlProblems = [...checkMatrix(list, ymlText), ...checkTimeBudgets(list, ymlText)];
+  if (ymlProblems.length > 0) {
+    return { code: 1, lines: ymlProblems.map((p) => `ignorowane-testy: ${p}`) };
   }
   return {
-    kod: 0,
-    linie: [`ignorowane-testy: OK: ${znalezione.length} #[ignore] w zrodle, ${lista.length} wpisow na liscie, wszystkie z powodem`],
+    code: 0,
+    lines: [`ignorowane-testy: OK: ${found.length} #[ignore] in the source, ${list.length} list entries, all with a reason`],
   };
 }
 
-// Turns the spawnSync result of one build into { kod, stdout, stderr }. A build cut
+// Turns the spawnSync result of one build into { code, stdout, stderr }. A build cut
 // off by its time limit gets exit code 124 (the same as a timed-out test) and a
 // named reason, so the group is red with a readable cause.
-export function wynikBudowy(r, limitSekund = LIMIT_BUDOWY_SEKUND) {
+export function buildResult(r, limitSekund = BUILD_LIMIT_SECONDS) {
   if (r.error?.code === 'ETIMEDOUT') {
-    return { kod: 124, stdout: r.stdout ?? '', stderr: `przekroczono limit budowy ${limitSekund} s` };
+    return { code: 124, stdout: r.stdout ?? '', stderr: `build time limit of ${limitSekund} s exceeded` };
   }
-  return { kod: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
+  return { code: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
 }
 
 // Real runner: spawns cargo (build) and the test binaries (tests). Only used from main().
-function uruchomPrawdziwie(root, wybrane, { przed, naWynik }) {
-  const srodowisko = { ...process.env, REQUIRE_GPU: '1' };
+function runReal(root, selected, { before, onResult }) {
+  const env = { ...process.env, REQUIRE_GPU: '1' };
   const deps = {
-    przed,
-    naWynik,
-    zbuduj(e) {
-      const [cmd, ...args] = argumentyCargo(e, { tryb: 'build' });
+    before,
+    onResult,
+    build(e) {
+      const [cmd, ...args] = cargoArgs(e, { mode: 'build' });
       const r = spawnSync(cmd, args, {
         cwd: path.join(root, e.crate),
-        env: srodowisko,
+        env,
         encoding: 'utf8',
         maxBuffer: 1 << 28,
-        timeout: LIMIT_BUDOWY_SEKUND * 1000,
+        timeout: BUILD_LIMIT_SECONDS * 1000,
       });
-      return wynikBudowy(r);
+      return buildResult(r);
     },
-    uruchomTest(e, binarka) {
+    runTest(e, binary) {
       // $1 = time limit in seconds, the rest is the test binary and its arguments.
       // `time` writes the TIME line to stderr; timeout exits 124 when it kills the command.
-      const skrypt = 'TIMEFORMAT="TIME real %R user %U sys %S"; limit="$1"; shift; time timeout --kill-after=30 "$limit" "$@"';
+      const script = 'TIMEFORMAT="TIME real %R user %U sys %S"; limit="$1"; shift; time timeout --kill-after=30 "$limit" "$@"';
       const r = spawnSync(
         'bash',
-        ['-c', skrypt, 'bash', String(e.limitSekund), ...argumentyBinarki(e, binarka)],
+        ['-c', script, 'bash', String(e.limitSekund), ...binaryArgs(e, binary)],
         {
           cwd: path.join(root, e.crate),
-          env: srodowisko,
+          env,
           encoding: 'utf8',
           maxBuffer: 1 << 28,
           timeout: (e.limitSekund + 120) * 1000,
         },
       );
-      const czas = czytajCzas(r.stderr);
+      const time = readTime(r.stderr);
       return {
-        kod: r.status,
+        code: r.status,
         stdout: r.stdout ?? '',
         stderr: r.stderr ?? '',
-        przekroczonoLimit: r.signal !== null && r.status === null,
-        ...czas,
+        timedOut: r.signal !== null && r.status === null,
+        ...time,
       };
     },
   };
-  return uruchomWszystkie(wybrane, deps);
+  return runAll(selected, deps);
 }
 
 export function main(argv, { root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..') } = {}) {
   const args = argv;
-  const indeks = (flaga) => args.indexOf(flaga);
-  if (indeks('--root') !== -1) root = path.resolve(args[indeks('--root') + 1]);
+  const indexOf = (flag) => args.indexOf(flag);
+  if (indexOf('--root') !== -1) root = path.resolve(args[indexOf('--root') + 1]);
   if (args.includes('--grupy')) {
-    let lista;
+    let list;
     try {
-      lista = loadList(root);
+      list = loadList(root);
     } catch (err) {
       process.stderr.write(`ignorowane-testy: error: ${err.message}\n`);
       return 2;
     }
-    const bledy = checkList(lista);
-    if (bledy.length > 0) {
-      for (const p of bledy) process.stderr.write(`ignorowane-testy: ${p}\n`);
+    const problems = checkList(list);
+    if (problems.length > 0) {
+      for (const p of problems) process.stderr.write(`ignorowane-testy: ${p}\n`);
       return 2;
     }
-    process.stdout.write(JSON.stringify(planGroups(lista)) + '\n');
+    process.stdout.write(JSON.stringify(planGroups(list)) + '\n');
     return 0;
   }
   if (args.includes('--uruchom')) {
-    let lista;
+    let list;
     try {
-      lista = loadList(root);
+      list = loadList(root);
     } catch (err) {
-      process.stderr.write(`ignorowane-testy: blad: ${err.message}\n`);
+      process.stderr.write(`ignorowane-testy: error: ${err.message}\n`);
       return 2;
     }
-    const bledy = checkList(lista);
-    if (bledy.length > 0) {
-      for (const p of bledy) process.stderr.write(`ignorowane-testy: ${p}\n`);
+    const problems = checkList(list);
+    if (problems.length > 0) {
+      for (const p of problems) process.stderr.write(`ignorowane-testy: ${p}\n`);
       return 2;
     }
-    const grupa = filterGroup(lista, args);
-    if (grupa.blad) {
-      process.stderr.write(`${grupa.blad}\n`);
+    const group = filterGroup(list, args);
+    if (group.error) {
+      process.stderr.write(`${group.error}\n`);
       return 2;
     }
-    const wybor = wybierzTesty(grupa.wybrane, args);
-    if (wybor.blad) {
-      process.stderr.write(`${wybor.blad}\n`);
+    const choice = selectTests(group.selected, args);
+    if (choice.error) {
+      process.stderr.write(`${choice.error}\n`);
       return 2;
     }
-    const podsumowanie = process.env.GITHUB_STEP_SUMMARY;
-    const emit = (tekst) => {
-      process.stdout.write(tekst);
-      if (podsumowanie) appendFileSync(podsumowanie, tekst);
+    const summaryFile = process.env.GITHUB_STEP_SUMMARY;
+    const emit = (text) => {
+      process.stdout.write(text);
+      if (summaryFile) appendFileSync(summaryFile, text);
     };
-    emit(naglowekPodsumowania());
-    const wyniki = uruchomPrawdziwie(root, wybor.wybrane, {
-      przed: (e) => emit(startTestu(e)),
-      naWynik: (w) => emit(sekcjaTestu(w)),
+    emit(summaryHeader());
+    const results = runReal(root, choice.selected, {
+      before: (e) => emit(testStartLine(e)),
+      onResult: (r) => emit(testSection(r)),
     });
-    emit(podsumowanieKoncowe(wyniki));
-    const czerwone = wyniki.filter((w) => w.wynik !== 'OK');
-    for (const w of czerwone) process.stderr.write(`ignorowane-testy: CZERWONY ${w.e.id} ${w.e.pelnaNazwa}: ${w.wynik}, ${w.powod}\n`);
-    return czerwone.length > 0 ? 1 : 0;
+    emit(finalSummary(results));
+    const red = results.filter((r) => r.result !== 'OK');
+    for (const r of red) process.stderr.write(`ignorowane-testy: RED ${r.e.id} ${r.e.pelnaNazwa}: ${r.result}, ${r.reason}\n`);
+    return red.length > 0 ? 1 : 0;
   }
-  const wynik = straznik(root);
-  for (const l of wynik.linie) (wynik.kod === 0 ? process.stdout : process.stderr).write(l + '\n');
-  return wynik.kod;
+  const result = guard(root);
+  for (const l of result.lines) (result.code === 0 ? process.stdout : process.stderr).write(l + '\n');
+  return result.code;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

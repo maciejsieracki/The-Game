@@ -29,6 +29,7 @@ use civ_view_model::overlays::{PathRouteDto, PathTurnStopDto};
 use crate::domain::army_follow_auto_merge::{
     can_join_stack_at, trim_path_to_stack_room, FollowAutoMergeUnit,
 };
+use crate::domain::dto_bridge::fog_inputs_of;
 use crate::domain::pathfinding::ruch_jednostek::{
     apply_fog_to_path_plan, build_move_occupancy, execute_march_step_occ, hex_distance, path_cost,
     plan_path_turns_occ, stack_group_id_of, Klucz, MarchStopReason, MoveOccupancy, PathTurnPlan,
@@ -38,10 +39,11 @@ use crate::domain::pathfinding::{
     add_foreign_city_block_coords, can_unit_occupy_city_hex, CityHexRef,
 };
 use crate::domain::playable::{
-    base_type_id, MovementPoints, PlayableError, PlayableMarchStopReason, PlayablePlannedMarch,
-    PlayableState, PlayableTerrain, PlayableTile, PlayableUnit,
+    base_type_id, MovementPoints, PlayableError, PlayableFogSession, PlayableMarchStopReason,
+    PlayablePlannedMarch, PlayableState, PlayableTerrain, PlayableTile, PlayableUnit,
 };
 use crate::domain::save_migrations::ARMY_STACK_LIMIT;
+use crate::domain::terrain::visibility::fog_view::current_visible;
 use crate::domain::unit_replace_defs::category_of;
 use crate::domain::{PlayerId, PositionDto, UnitId};
 
@@ -50,34 +52,27 @@ pub fn klucz_of(position: PositionDto) -> Klucz {
     (i32::from(position.x()), i32::from(position.y()))
 }
 
-/// `PlayableTerrain` -> (`TerenBazowy`, las = web `hex.nakladka === Nakladka.Las`).
-///
-/// `PlayableTerrain` to uproszczony teren slice'a (4 warianty), bez bezposredniego odpowiednika w
-/// webie; odwzorowanie wybrane tak, by koszt ruchu byl kosztem pinu dla tego samego terenu:
-/// - `Plains` -> `Rownina` (koszt 1, `terrain-movement.json` `Rownina: 1`; ta sama etykieta
-///   `rownina` co `Terrain::Plains` w `mapgen` i `TerrainType::Plains` w ekonomii);
-/// - `Hills` -> `Wzgorza` (koszt 2, `Wzgorza: 2`);
-/// - `Forest` -> `Rownina` + las (koszt `1 + forestExtra` = 2, `setup.ts:651-654`): w webie las jest
-///   nakladka na teren bazowy, nie terenem bazowym;
-/// - `Water` -> `Morze` (koszt `99 >= 90` = `Infinity`, `setup.ts:443`; ta sama decyzja co
-///   `Water -> TradeTerrain::Ocean` w `turn_war_inputs`).
-pub const fn teren_of(terrain: PlayableTerrain) -> (TerenBazowy, bool) {
+/// Session terrain -> web `terenBazowy`, one to one; `TerenBazowy::web_value` gives the web string.
+pub const fn teren_of(terrain: PlayableTerrain) -> TerenBazowy {
     match terrain {
-        PlayableTerrain::Plains => (TerenBazowy::Rownina, false),
-        PlayableTerrain::Hills => (TerenBazowy::Wzgorza, false),
-        PlayableTerrain::Forest => (TerenBazowy::Rownina, true),
-        PlayableTerrain::Water => (TerenBazowy::Morze, false),
+        PlayableTerrain::Grassland => TerenBazowy::Laka,
+        PlayableTerrain::Plains => TerenBazowy::Rownina,
+        PlayableTerrain::Hills => TerenBazowy::Wzgorza,
+        PlayableTerrain::Mountains => TerenBazowy::Gory,
+        PlayableTerrain::Desert => TerenBazowy::Pustynia,
+        PlayableTerrain::Polar => TerenBazowy::Polarny,
+        PlayableTerrain::ShallowWater => TerenBazowy::PlytkieMorze,
+        PlayableTerrain::Water => TerenBazowy::Morze,
     }
 }
 
 /// Heks modelu ruchu dla kafla stanu. Warstwy ulepszen (`map.improvements`, web `hex.ulepszenie` /
-/// `hex.ulepszenia`) przechodza 1:1 - czyta je `applyRoadMovementModifier` (drogi). Pol, ktorych
-/// `PlayableState` nie ma, adapter nie zgaduje: `rzeka = false` (brak rzek w stanie), `wioska = false`
-/// (brak wiosek), `ma_wlasciciela = false` (brak wlasciciela heksa w stanie).
+/// `hex.ulepszenia`) przechodza 1:1 - czyta je `applyRoadMovementModifier` (drogi).
+/// The state holds rivers and villages in `map.features`, but movement does not read them yet
+/// (`rzeka = false`, `wioska = false`; topics D4-8 and D4-9). `ma_wlasciciela = false`: the state has no hex owner.
 pub fn ruch_hex_of(state: &PlayableState, tile: &PlayableTile) -> RuchHex {
-    let (teren, las) = teren_of(tile.terrain);
-    let mut hex = RuchHex::new(teren);
-    hex.las = las;
+    let mut hex = RuchHex::new(teren_of(tile.terrain));
+    hex.las = tile.forest;
     if let Some(layers) = state
         .map
         .improvements
@@ -632,6 +627,7 @@ pub enum MarchSegmentOutcome {
 pub fn execute_march_segment_for_unit(
     state: &mut PlayableState,
     unit_id: UnitId,
+    fog: &PlayableFogSession,
 ) -> MarchSegmentOutcome {
     let Some(plan) = state
         .planned_marches
@@ -742,20 +738,28 @@ pub fn execute_march_segment_for_unit(
         unit.movement = left;
     }
     // `main.ts:44180-44194`: atak po dotarciu albo `finishMarchSegmentHints`.
+    // Web `currentVisible()` (`main.ts:13007`) computed after the move, as `refreshFog` before
+    // `tryLaunchMarchAttack` (`main.ts:31652-31654`). Stan mgly sesji = `PlayableGame::fog_session`.
+    let visible = {
+        let map = ruch_mapa_from_state(state);
+        current_visible(state, &map, &fog_inputs_of(fog, fog.active_seat))
+    };
     let attack_pending = state
         .march_attack_targets
         .get(&unit_id)
         .and_then(|target| state.units.iter().find(|u| u.id == *target))
         .is_some_and(|target| {
-            // `tryLaunchMarchAttack` (`:31132-31143`): `currentVisible()` - brak widocznosci w
-            // `PlayableState` (P4-1C), NIE_ZMIERZONO: warunek widocznosci pominiety.
+            // `tryLaunchMarchAttack` (`main.ts:31132-31143`): cel widoczny (`currentVisible().has`)
+            // and `hexDistance <= 1`; a hidden target means no battle and the plan stays (as `return false`).
             let (tq, tr) = klucz_of(target.position);
-            hex_distance(last.0, last.1, tq, tr) <= 1
+            visible.contains(&klucz_of(target.position))
+                && hex_distance(last.0, last.1, tq, tr) <= 1
         });
     if attack_pending {
-        state.status = format!(
-            "Jednostka {unit_id} dotarła do celu ataku (bitwa poza zakresem tego wycinka)."
-        );
+        // Web `tryLaunchMarchAttack` (`main.ts:31132-31143`): `clearPlannedMarch(unitId, force=true)` przed
+        // `openPlayerMapUnitAttack`. Opening the battle itself is done by [`plan_march_to`] (war, hex, session).
+        state.clear_planned_march_for_unit(unit_id, true);
+        state.status = format!("Unit {unit_id} reached the attack target.");
     } else {
         state.status = format!("Jednostka {unit_id} ruszyła na {to}.");
         finish_march_segment_hints(
@@ -783,7 +787,7 @@ pub fn execute_march_segment_for_unit(
 ///    unitWithPlanningStackRuch(u, stack)` (`:31239-31241`);
 /// 2. `attackTarget` = jednostka o `attackUnitId` (gdy podane; nieistniejaca -> brak ataku) albo obca
 ///    jednostka na celu (`!isMe(x.ownerId) && x.ownerId !== u.ownerId`, `:31243-31247`); widocznosc
-///    celu (`:31248-31251`) - brak widocznosci w `PlayableState` (P4-1C), NIE_ZMIERZONO, pominieta;
+///    target (`:31248-31251`); the target's visibility (`currentVisible`) is checked at arrival (K1 of round 1 defence);
 /// 3. `marchPathPlan(mover, dest, occ, perTurnMoveForUnit(u), planningStackRuchLeft(stack), ...)`
 ///    (`:31257-31266`); `fullPath` puste -> [`PlayableError::MarchNoRoute`] (`:31267-31270`);
 /// 4. bez ataku: `!canOccupyHexForUnit` -> [`PlayableError::MarchForeignCity`] (`:31271-31277`);
@@ -800,7 +804,63 @@ pub fn plan_march_to(
     unit_id: UnitId,
     destination: PositionDto,
     attack_unit_id: Option<UnitId>,
+    fog: &PlayableFogSession,
 ) -> Result<MarchOrderOutcome, PlayableError> {
+    // An order that cannot become an attack (no named target and no unit on the destination hex) runs on `state`
+    // directly: its refusals are all checked before the first mutation (`plan_march_to_inner`, steps 1-5), and the
+    // post-attack checks below are skipped. Only an order that may open a battle works on a copy, because the war
+    // consent and the battle opening can refuse after the march is planned (round 4, objection 6: no clone per order).
+    let may_attack =
+        attack_unit_id.is_some() || state.units.iter().any(|u| u.position == destination);
+    if !may_attack {
+        let (outcome, _) = plan_march_to_inner(state, unit_id, destination, None, fog)?;
+        return Ok(outcome);
+    }
+    // The order works on a copy: a refusal (no war, unsupported battle hex) leaves `state` unchanged.
+    let mut trial = state.clone();
+    let (outcome, attack_target) =
+        plan_march_to_inner(&mut trial, unit_id, destination, attack_unit_id, fog)?;
+    if let MarchOrderOutcome::Segment(MarchSegmentOutcome::Moved {
+        attack_pending: true,
+        ..
+    }) = outcome
+    {
+        // Web `openPlayerMapUnitAttack` (`main.ts:33396-33402`): an attack on another owner requires war
+        // (`withPlayerWarConsent`); odmowa z kodem maszynowym, bez zmiany stanu.
+        let defender = attack_target.ok_or(PlayableError::NoFieldBattle)?;
+        let defender_owner = trial
+            .units
+            .iter()
+            .find(|u| u.id == defender)
+            .map(|u| u.owner_id)
+            .ok_or(PlayableError::UnitNotFound(defender.get()))?;
+        let attacker_owner = trial
+            .units
+            .iter()
+            .find(|u| u.id == unit_id)
+            .map(|u| u.owner_id)
+            .ok_or(PlayableError::UnitNotFound(unit_id.get()))?;
+        if defender_owner != attacker_owner
+            && !crate::domain::ai_turn_attack::is_war(&trial, attacker_owner, defender_owner)
+        {
+            return Err(PlayableError::WarConsentRequired {
+                defender_owner_id: defender_owner.get(),
+            });
+        }
+        crate::domain::field_battle::open_field_battle(&mut trial, unit_id, defender)?;
+    }
+    *state = trial;
+    Ok(outcome)
+}
+
+/// Body of [`plan_march_to`] on the given state (no copy); also returns the attack target of the order.
+fn plan_march_to_inner(
+    state: &mut PlayableState,
+    unit_id: UnitId,
+    destination: PositionDto,
+    attack_unit_id: Option<UnitId>,
+    fog: &PlayableFogSession,
+) -> Result<(MarchOrderOutcome, Option<UnitId>), PlayableError> {
     let model = PlayableMoveModel::from_state(state);
     let unit = model
         .jednostka(unit_id)
@@ -827,6 +887,27 @@ pub fn plan_march_to(
         }),
     }
     .map(|target| target.id);
+
+    // Web `planMarchTo` (`main.ts:31248-31251`): `currentVisible().has(cel)` przy rozkazie; niewidoczny cel =
+    // refusal without a state change (K1 of round 1 defence). Visibility is computed on the state before the move, as in the pin.
+    if let Some(target_id) = attack_target {
+        let target_pos = state
+            .units
+            .iter()
+            .find(|u| u.id == target_id)
+            .map(|u| u.position);
+        let visible = {
+            let map = ruch_mapa_from_state(state);
+            current_visible(state, &map, &fog_inputs_of(fog, fog.active_seat))
+        };
+        if let Some(target_pos) = target_pos {
+            if !visible.contains(&klucz_of(target_pos)) {
+                return Err(PlayableError::AttackTargetHidden {
+                    target_unit_id: target_id.get(),
+                });
+            }
+        }
+    }
 
     let per_turn = per_turn_move_for_unit(unit);
     let plan = apply_fog_to_path_plan(
@@ -898,11 +979,10 @@ pub fn plan_march_to(
         }
     }
     state.status = format!("Jednostka {unit_id}: marsz do {destination}.");
-    if planning_ruch > 0.0 {
-        Ok(MarchOrderOutcome::Segment(execute_march_segment_for_unit(
-            state, unit_id,
-        )))
+    let outcome = if planning_ruch > 0.0 {
+        MarchOrderOutcome::Segment(execute_march_segment_for_unit(state, unit_id, fog))
     } else {
-        Ok(MarchOrderOutcome::PlannedWithoutSegment)
-    }
+        MarchOrderOutcome::PlannedWithoutSegment
+    };
+    Ok((outcome, attack_target))
 }

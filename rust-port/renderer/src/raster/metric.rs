@@ -31,7 +31,7 @@ pub struct ImageDiff {
 #[must_use]
 pub fn premultiply_straight(straight: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(straight.len());
-    for p in straight.chunks_exact(4) {
+    for p in straight.as_chunks::<4>().0 {
         let a = u32::from(p[3]);
         let m = |c: u8| ((u32::from(c) * a + 127) / 255) as u8;
         out.extend_from_slice(&[m(p[0]), m(p[1]), m(p[2]), p[3]]);
@@ -50,7 +50,7 @@ pub fn compare_premultiplied(a: &[u8], b: &[u8], w: usize, h: usize) -> ImageDif
     let mut max_abs = 0u8;
     let mut sum = 0u64;
     let mut over = 0usize;
-    for (pa, pb) in a.chunks_exact(4).zip(b.chunks_exact(4)) {
+    for (pa, pb) in a.as_chunks::<4>().0.iter().zip(b.as_chunks::<4>().0.iter()) {
         let mut px_max = 0u8;
         for c in 0..4 {
             let d = pa[c].abs_diff(pb[c]);

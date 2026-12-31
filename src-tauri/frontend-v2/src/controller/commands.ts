@@ -19,6 +19,8 @@ export const EVENT_STATE_CHANGED = 'engine_state_changed' as const;
 /** Komendy Tauri ustawienia języka (`src-tauri/src/settings.rs`; R-CLAUDE-I18N-JEZYK-A-20261221). */
 export const TAURI_GET_LANGUAGE_SETTING = 'get_language_setting' as const;
 export const TAURI_SET_LANGUAGE_SETTING = 'set_language_setting' as const;
+/** System language reported once at start (`settings::set_system_language`); not the player's choice. */
+export const TAURI_SET_SYSTEM_LANGUAGE = 'set_system_language' as const;
 // Save slots (`src-tauri/src/save_slots.rs`, R-CLAUDE-R3D-D3-SLOTY-ZAPISU-KOMENDY-20261224).
 export const TAURI_LIST_SAVES = 'list_saves' as const;
 export const TAURI_WRITE_SAVE = 'write_save' as const;
@@ -42,6 +44,7 @@ import type {
   CityPanelBridgeDto as CityPanelBridgeDtoT,
   TurnEventsBridgeDto as TurnEventsBridgeDtoT,
   DiploListBridgeDto as DiploListBridgeDtoT,
+  FieldBattleOutcomeDto as FieldBattleOutcomeDtoT,
 } from './bridgeTypes';
 import type { NewGameCatalogDto } from './newGameCatalog';
 export type {
@@ -153,10 +156,18 @@ export interface BridgeResponse<S = unknown> {
   turnEvents?: TurnEventsBridgeDtoT;
   /** `GetDiploList` → `diplo_list: Option<DiploListDto>` (`skip_serializing_if`, więc opcjonalne). */
   diploList?: DiploListBridgeDtoT;
+  /** `ResolveFieldBattle` → `field_battle: Option<FieldBattleOutcome>` (`skip_serializing_if`, so optional). */
+  fieldBattle?: FieldBattleOutcomeDtoT;
 }
 
 /** `BridgeErrorCode` (bridge.rs:122-129). */
-export type BridgeErrorCode = 'invalid_request' | 'unsupported_version' | 'engine_rejected' | 'event_emission' | 'internal';
+export type BridgeErrorCode =
+  | 'invalid_request'
+  | 'unsupported_version'
+  | 'engine_rejected'
+  | 'war_consent_required'
+  | 'event_emission'
+  | 'internal';
 
 /** D6-52: machine code of a `declare_war` refusal (web: peace / no contact). */
 export type BridgeRefusal = 'peace_locked' | 'no_contact' | 'already_at_war';

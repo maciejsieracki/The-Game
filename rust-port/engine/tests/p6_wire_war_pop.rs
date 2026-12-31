@@ -22,6 +22,7 @@ fn plains_map(w: u16, h: u16) -> PlayableMap {
             tiles.push(PlayableTile {
                 position: PositionDto::new(x, y),
                 terrain: PlayableTerrain::Plains,
+                forest: false,
                 passable: true,
             });
         }

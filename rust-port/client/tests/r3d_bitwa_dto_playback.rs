@@ -42,6 +42,7 @@ fn siege_bridge(built: &[&str], machine: bool, atk: &[&str], def: &[&str]) -> Br
         .clone();
     for t in &mut st.map.tiles {
         t.terrain = PlayableTerrain::Hills;
+        t.forest = false;
         t.passable = true;
     }
     st.params.seed = 155;

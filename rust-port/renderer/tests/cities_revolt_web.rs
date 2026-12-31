@@ -227,13 +227,9 @@ fn revolt_sprite_position_and_size_match_the_web() {
         );
         for s in port.export(id) {
             let at = floats::<3>(&web["worldPosition"]);
-            for k in 0..3 {
+            for (k, want) in at.into_iter().enumerate() {
                 let got = f64::from(s.world[12 + k]);
-                assert!(
-                    close(got, at[k]),
-                    "city {id}: world[{k}] {got} vs {}",
-                    at[k]
-                );
+                assert!(close(got, want), "city {id}: world[{k}] {got} vs {want}");
             }
             let size = floats::<2>(&web["worldScale"]);
             for (k, want) in size.into_iter().enumerate() {

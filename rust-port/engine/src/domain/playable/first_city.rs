@@ -9,7 +9,7 @@
 //!
 //! Swiadome ograniczenia (zob. raport): AI nie wchodzi do `state.players` (decyzja SESJA-AI-A: tura AI nie jest
 //! wpieta), jednostki AI/PM to `PlayableUnitKind::Warrior` z typem w `economy.units` (jak po zamianie),
-//! teren do sprawdzenia zakladania pochodzi z odtworzonego `GeneratedMap` (mapa sesji gubi gory/polar).
+//! the founding check reads its terrain from the `GeneratedMap` rebuilt from the session parameters.
 
 use std::collections::{BTreeMap, HashSet};
 use std::sync::OnceLock;
@@ -26,7 +26,9 @@ use crate::domain::diplomacy::{CivilizationPair, Relation};
 use crate::domain::hex::HexCoord;
 use crate::domain::map_generator::{GeneratedMap, Terrain};
 use crate::domain::mapgen::cluster_rivals::build_same_type_rival_candidate_hexes;
-use crate::domain::playable_map_gen::{session_city_name_pools, session_generated_map};
+use crate::domain::playable_map_gen::{
+    session_city_name_pools, session_foreign_civ_count, session_generated_map,
+};
 use crate::domain::save_migrations::ARMY_STACK_LIMIT;
 use crate::domain::start_diplomacy::{
     apply_credibility_d4_to_relation, start_relation_for_ai_major_same_civ_city_state,
@@ -89,6 +91,8 @@ impl PlayableGame {
     /// miast-panstw oraz AI z planu klastra. Odrzuca: sesje bez planu startu, ponowne zalozenie pierwszego
     /// miasta oraz heks, na ktorym `canFoundCity` mowi nie.
     pub fn found_first_city(&mut self, position: Option<PositionDto>) -> Result<(), PlayableError> {
+        // The pre-battle window is modal (K5, defense round 1): founding a city waits until it closes.
+        self.ensure_no_field_battle()?;
         if let Some(result) = self.state.koniec_gry {
             return Err(PlayableError::GameAlreadyOver(result));
         }
@@ -140,6 +144,7 @@ impl PlayableGame {
         let mut plan = plan;
         self.spawn_pending_same_type_rivals(&mut ctx, &mut plan, start);
         self.spawn_pending_foreign_clusters(&ctx, &mut plan);
+        plan.unplaced_civilizations = self.count_unplaced_civilizations(&plan);
         self.state.start_plan = Some(plan);
         // R-CLAUDE-SESJA-AI-C-A-20261221 (D1): nowi wlasciciele (PM/kopie, obce klastry) -> `players`.
         self.state.sync_ai_players_from_plan();
@@ -150,6 +155,19 @@ impl PlayableGame {
         // calls `refreshFog()` after founding a city; a new city changes the vision, so contacts follow from the vision.
         self.refresh_diplomatic_discovery()?;
         Ok(())
+    }
+
+    /// Civilisations the session asked for (the player excluded) that have no capital on the map: the
+    /// plan found no place for them or the founding rules refused their capital.
+    fn count_unplaced_civilizations(&self, plan: &PlayableStartPlan) -> u32 {
+        let params = &self.state.params;
+        let requested = session_foreign_civ_count(&params.epoch_id, params.civ_types_count);
+        let placed = plan
+            .cluster_capital_owner_ids
+            .iter()
+            .filter(|owner| self.state.cities.iter().any(|c| c.owner_id == **owner))
+            .count();
+        u32::try_from(requested.saturating_sub(placed)).unwrap_or(u32::MAX)
     }
 
     fn next_city_id(&self) -> CityId {
@@ -241,6 +259,7 @@ impl PlayableGame {
             population: FOUNDING_CITY_POPULATION,
             culture: 0,
         });
+        self.state.map.clear_forest_under_city(position);
         id
     }
 

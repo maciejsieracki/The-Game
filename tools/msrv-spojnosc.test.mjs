@@ -313,7 +313,7 @@ test('rust-renderer.yml: msrv job compiles the test targets on 1.88, no run, no 
   const rest = text.slice(start + 1);
   const end = rest.indexOf('\n  web-compare:\n');
   const job = end === -1 ? rest : rest.slice(0, end);
-  assert.match(job, /dtolnay\/rust-toolchain@1\.88\.0/);
+  assert.match(job, /dtolnay\/rust-toolchain@b0370f15e7a32973a9170f1a645263f87c5f1d19 # 1\.88\.0/);
   assert.equal(
     job.split(/\r?\n/).filter((l) => /^\s+run: cargo test --locked --all-targets --features gpu --no-run$/.test(l)).length,
     1,

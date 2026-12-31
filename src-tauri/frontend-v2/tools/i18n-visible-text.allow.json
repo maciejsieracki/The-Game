@@ -55,6 +55,7 @@
   "Złoto"
  ],
  "src/ui/cityPanel/k05a-fundament.ts": [
+  "gory",
   "morze",
   "niski",
   "polarny",
@@ -242,6 +243,7 @@
  "src/ui/hexContextTooltip.ts": [
   "drewno",
   "glina",
+  "gory",
   "handel",
   "kamien",
   "kamień",
