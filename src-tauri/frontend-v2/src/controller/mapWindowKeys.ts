@@ -11,6 +11,7 @@
  */
 import type { RenderSessionSnapshot } from '../rendering/renderPayload.ts';
 import { isCityUnitPickOpen } from '../ui/cityUnitPick';
+import { isEscapeOverlayStackActive } from '../ui/escapeOverlayStack';
 import type { EngineCommand } from './bridgeTypes.ts';
 import { isTextInput } from './cameraFocus.ts';
 import { markReplayed } from './cameraKeys.ts';
@@ -26,6 +27,8 @@ interface MapKey {
   key: string;
   code: string;
   repeat: boolean;
+  /** Escape under a battle: only for an overlay of this window, never for the map. */
+  overlayOnly?: boolean;
 }
 
 /** Keys the web listener handles before N; they matter where the layout puts another letter on the N key. */
@@ -55,8 +58,10 @@ export function attachGameKeys(actions: GameKeyActions): void {
 
 /** Call once per window. `canUse` = a game is on and the 3D map is the view in use. */
 export function listenMapKeys(transport: Pick<Transport, 'listen'>, canUse: () => boolean): void {
-  transport.listen<MapKey>(EVENT_MAP_KEY, ({ key, code, repeat }) => {
-    if (!canUse()) return;
+  transport.listen<MapKey>(EVENT_MAP_KEY, ({ key, code, repeat, overlayOnly }) => {
+    // The stack of the web closes its top overlay and stops the key (`escapeOverlayStack.ts:59-66`); with no overlay
+    // the listener of the game does nothing under a battle (`dismissPlayerUnitSelectionIfAny`, `main.ts:7138`).
+    if (!canUse() || (overlayOnly && !isEscapeOverlayStackActive())) return;
     const init = { key, code, repeat, cancelable: true };
     const choosing = isCityUnitPickOpen();
     if (key.startsWith('Arrow')) {

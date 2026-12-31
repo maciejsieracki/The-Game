@@ -14,6 +14,7 @@ if [ ! -d "$WORK/gra/node_modules/three" ]; then
   (cd "$WORK/gra" && npm install --no-save --no-audit --no-fund --ignore-scripts >/dev/null && node node_modules/esbuild/install.js >/dev/null)
 fi
 cp "$HERE/draw_order.ts" "$WORK/gra/src/__web_compare_draw_order.ts"
+cp "$HERE/session_move.ts" "$WORK/gra/src/__web_compare_session_move.ts"
 cp "$HERE/entry.ts" "$WORK/gra/src/__web_compare_entry.ts"
 cp "$HERE/battle_entry.ts" "$WORK/gra/src/__web_compare_battle_entry.ts"
 bundle() {
