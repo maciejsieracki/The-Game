@@ -514,7 +514,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 164. CI-CZAS-SILNIKA — [HAIKU/medium] czas joba Rust engine: rozbicie na kroki i podzial na rownolegle czesci bez pomijania testow.
 165. BRAMKI-FRONT — [HAIKU/medium] skrypt bramek przed wypchnieciem ma obejmowac typecheck i testy node frontu (partia 6 przeszla bramki z czerwonym frontem). ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-bfront-fc
 166. I18N-KLUCZE-BRAKI — [HAIKU/medium] porownac klucze pl.ftl i en.ftl; test lub straznik brakujacych kluczy. ✅ FC 2026-12-31 (strażnik istnieje, raport): -fc rust-port-wip/claude-d5-klucze-fc
-167. CI-ARTEFAKTY-LOGI — [HAIKU/medium] przy czerwonym jobie zapisywac log testow jako artefakt (dzis trzeba czytac caly log joba).
+167. CI-ARTEFAKTY-LOGI — [HAIKU/medium] przy czerwonym jobie zapisywac log testow jako artefakt (dzis trzeba czytac caly log joba). ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-logi-fc
 168. BLEDY-I18N-UI — [HAIKU/medium] po D3-81: UI tłumaczy BridgeError po key+args (newGameFlow.ts, hexFieldPower.ts, hexTileYield.ts, mapLoadingOverlay.ts), teksty PL 1:1 z webem.
 169. HARNESS-K01A-K03 — [HAIKU/medium] naprawić czerwone k01a i k03 (pozostałość D5-144) albo nazwać przyczynę i właściciela.
 170. HARNESS-K04B — [HAIKU/medium] naprawić czerwony k04b (pozostałość D5-144).
