@@ -14,6 +14,8 @@
 //       R-RUSTPORT-REPIN-WEB-RENDER-3-RUST-Q1 `460705906`; stan po zamknięciu obecny, stan luki nieobecny —
 //       regres = FAIL), ODLOZONA (L3 — wzorce portu smallPartLod nieobecne w rust-port/renderer/src; pojawienie
 //       się = FAIL, zaktualizuj plan), brak statusu = OTWARTA (dawna semantyka).
+//       Dla ODLOZONA liczą się tylko wiersze kodu: wiersze zaczynające się od `//` są pomijane (codeOnly);
+//       bloki (forma slash-gwiazdka) i komentarze końcowe po kodzie NIE są pomijane (over-strict: FAIL, nigdy ominięcie).
 //
 // Użycie: node tools/verify-repin-render3-scope.mjs [--self-test]
 // --self-test: mutacje manifestu/kotwic w pamięci; każda MUSI dać FAIL (wynik: zabite/razem).
@@ -35,7 +37,13 @@ function git(args) {
   }
 }
 
-/** Drops whole-line Rust comments (`//`, `///`, `//!`); keeps code lines unchanged. */
+/**
+ * Drops whole-line Rust comments (`//`, `///`, `//!`); keeps code lines unchanged.
+ * Known limitation (over-strict, never a bypass): block comments (slash-star form)
+ * and trailing comments after code are NOT stripped, so a pattern inside them still
+ * counts as code and yields FAIL. A line that starts with `//` is never Rust code,
+ * so the filter cannot hide real code.
+ */
 function codeOnly(src) {
   return src
     .split('\n')
