@@ -38,7 +38,7 @@ permissions:
 
 # Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
-  group: rust-renderer-${{ github.workflow }}-${{ github.ref }}
+  group: rust-renderer-${{ github.workflow }}-${{ github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 # GitHub-hosted ubuntu-latest has no GPU.  The `linux` job installs
