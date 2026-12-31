@@ -91,10 +91,24 @@ export function parseBlocks(text, file) {
   return blocks;
 }
 
+/**
+ * Pin lines that the port removes on purpose (R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231, round 6). Each entry must
+ * occur exactly once in its block of the pin; the port block must equal the pin block without that line.
+ */
+export const REMOVED_PIN_LINES = [
+  // The card adapter does not read `civBonusy`: the engine prices the building for the owner's civilization.
+  { a: 7639, b: 7667, line: '    civBonusy: cfg.getCivBonusy?.(ownerId),' },
+];
+
 /** Porównanie bloku z zakresem pinu; zwraca listę błędów (pusta = OK). */
 export function compareBlock(block, pinLines) {
   const errs = [];
   const want = pinLines.slice(block.a - 1, block.b);
+  for (const gone of REMOVED_PIN_LINES.filter((r) => r.a === block.a && r.b === block.b)) {
+    const hits = want.filter((l) => l === gone.line).length;
+    if (hits !== 1) errs.push(`removed pin line occurs ${hits} times (expected 1): ${JSON.stringify(gone.line)}`);
+    else want.splice(want.indexOf(gone.line), 1);
+  }
   while (want.length && want[want.length - 1].trim() === '') want.pop();
   if (want.length !== block.lines.length) {
     errs.push(`długość: pin ${want.length} linii, port ${block.lines.length}`);

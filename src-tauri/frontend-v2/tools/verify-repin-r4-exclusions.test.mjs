@@ -51,7 +51,8 @@ test('stan bieżący: 12 plików DECYZJA-4 + 21 plików D5-33, zero błędów z 
   // R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: +81 lines of classes tekst_i18n/komentarze (text composition in 9 files, comments in diplomacyAcceptanceBalance) -> 2296.
   // R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231 r3: buildingAdapter.ts 83 -> 124 exclusions (the card reads values from the prefetch cache; no value = unknown marker, never a mock zero) -> 2337.
   // r4 (findings 2/3): happiness row from zadowolenieAtDisplayLevel (happiness formatters, web 07d2fbd72): buildingAdapter.ts 124 -> 147 exclusions (+6 komentarze, +5 struktura_nawiasy, +11 kod_portu_lokalny, +1 odczyt_pola_dto) -> 2360.
-  assert.equal(r.wyl, 2360);
+  // R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231 r6: dead `civBonusy` removed from buildingAdapter.ts, 147 -> 144 (-2 komentarze, -1 kod_portu_lokalny) -> 2357.
+  assert.equal(r.wyl, 2357);
 });
 
 test('D5-33: 21 nowych plików ma sekcję brak-wpisu-manifestu i nie ma ich w żadnym manifeście', () => {

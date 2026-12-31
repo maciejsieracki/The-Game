@@ -24,13 +24,7 @@ import { ENTITY_CARD_BUILDING_STYLE_ID } from './k05a-fundament';
 import { appendBuildingRequirementChipSections as appendBuildingRequirementChipSectionsK02, fillIconElement, makeBuildingThumb as makeBuildingThumbK02, techIconHintSpan } from './k02-units';
 import { playerFacingNote } from './k03-model';
 import { buildingAdapter as buildingAdapterDto } from '../entityCards/buildingAdapter';
-import type { BuildingCardCityState as BuildingCardCityStateD } from '../entityCards/buildingAdapter';
-/**
- * REPIN-UI-2-G r2 (K05B-Z5, lokalny typ): web 86d510c66 przekazuje `civBonusy` w stanie miasta karty budynku
- * (`buildBuildingDetailCardViaEntityCard`). Pole w `BuildingCardCityState` dodaje partia UI-2-D (#24 `entityCards/buildingAdapter.ts`);
- * do tego czasu lokalny typ dopuszcza pole (adapter v2 go jeszcze nie czyta — ZAŁOŻENIE G-Z7).
- */
-type BuildingCardCityState = BuildingCardCityStateD & { readonly civBonusy?: readonly unknown[] };
+import type { BuildingCardCityState } from '../entityCards/buildingAdapter';
 import type { BuildingDefDto } from '../../viewmodel/types';
 import { ENTITY_CARD_CSS, openEntityCard, renderEntityCard } from '../entityCards/renderer';
 import { resolveTechnologyRow, technologyIdFromName } from '../entityCards/registry';
@@ -368,7 +362,6 @@ export function buildBuildingDetailCardViaEntityCard(def: BuildingDef, data: Gam
     buildCostPace: cfg.getBuildingCostPace?.() ?? 'niski',
     difficulty: cfg.getDifficulty?.() ?? 'normal',
     ownerId,
-    civBonusy: cfg.getCivBonusy?.(ownerId),
   };
   const built = buildingAdapter(def, { city: cityState });
   const card = renderEntityCard(built) as HTMLDivElement;

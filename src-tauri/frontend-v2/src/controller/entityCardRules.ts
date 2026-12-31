@@ -6,16 +6,20 @@
  * with `game/**` functions. Here they come from the Rust engine through the `get_building_card_rules`
  * command (R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231).
  *
- * The card is built synchronously (on hover), so the engine answers are fetched beforehand (prefetch):
- * `controller/cityPanelMount.ts` requests them for every catalog building and display level before the city
- * panel is shown and on every refresh, and stores them with `setBuildingCardRulesCache`. This module reads
- * the cache only.
+ * The card is built synchronously (on hover), so the engine answers are read from a cache, filled two ways:
+ * - `controller/cityPanelMount.ts` prefetches them for every catalog building and display level before the city
+ *   panel is shown and on every refresh, and stores them with `setBuildingCardRulesCache`;
+ * - a card opened anywhere else (link from a technology card, dialog, hover, side card) misses the cache; the miss
+ *   itself fetches that one query through the installed `BuildingCardRulesSource` and then redraws the card. Every
+ *   entry builds the card through the adapter, which reads this module, so no entry can skip the fetch.
  *
  * No entry = `null` ("no value"). The adapter then shows an explicit unknown marker and never a number or a
- * zero standing in for the value. The cache is cleared when the panel closes (`clearBuildingCardRulesCache`)
- * and replaced as a whole after each prefetch for the current state.
+ * zero standing in for the value; it stays when the engine gives no answer. The cache is cleared when the panel
+ * closes (`clearBuildingCardRulesCache`), replaced as a whole after each prefetch for the current state, and dropped
+ * when the game session changes.
  */
 import type { BuildingCardRulesDto, BuildingCardStateDto } from '../viewmodel/types';
+import { getBuildingCardRules, type EngineCommand } from './bridgeTypes.ts';
 import { HUMAN_OWNER_ID } from './foundFirstCity';
 
 /** Owner id of the human seat in the web copies of the card (`HUMAN_OWNER_PRIMARY === 0`): the card adapter, pinned to
@@ -49,16 +53,108 @@ export function buildingCardRulesKey(query: BuildingCardRulesQuery): string {
   return `${query.buildingId}|${query.hasCity ? 1 : 0}|${query.displayLevel}|${query.ownerId}`;
 }
 
-let cache = new Map<string, BuildingCardRulesDto>();
+/** Where a missed card gets its values from. Installed once per window (`cityPanelHost.ts`). */
+export interface BuildingCardRulesSource {
+  /** Generation of the shown session, 0 = none. */
+  sessionGeneration(): number;
+  send(command: EngineCommand): Promise<unknown>;
+  /** Draws the values again in a card that is on the screen; the cache holds the answer for `state`. */
+  redraw(card: Element, buildingId: string, state: BuildingCardStateDto): Promise<void>;
+}
 
-/** Default provider: reads the cache; a missing entry gives `null`. */
-const fromCache: BuildingCardRulesProvider = (buildingId, state) =>
-  cache.get(buildingCardRulesKey({
+let cache = new Map<string, BuildingCardRulesDto>();
+let source: BuildingCardRulesSource | null = null;
+/** Session generation the cache entries belong to. */
+let cacheGeneration = 0;
+/** Fetches of missed cards that are still running, by generation and cache key. */
+const pending = new Map<string, Promise<BuildingCardRulesDto | null>>();
+
+export function installBuildingCardRulesSource(next: BuildingCardRulesSource | null): void {
+  source = next;
+  cacheGeneration = 0;
+  pending.clear();
+  clearBuildingCardRulesCache();
+}
+
+/** Drops the entries of another game. */
+function syncGeneration(): void {
+  if (!source || source.sessionGeneration() === cacheGeneration) return;
+  cacheGeneration = source.sessionGeneration();
+  cache = new Map<string, BuildingCardRulesDto>();
+}
+
+/** One engine query; `null` = the engine refused it or answered for another session. */
+export async function requestBuildingCardRules(
+  send: BuildingCardRulesSource['send'], generation: number, query: BuildingCardRulesQuery,
+): Promise<BuildingCardRulesDto | null> {
+  try {
+    const response = await send(getBuildingCardRules(query)) as {
+      sessionGeneration?: number; buildingCardRules?: BuildingCardRulesDto;
+    };
+    return response.sessionGeneration === generation ? response.buildingCardRules ?? null : null;
+  } catch (error) {
+    console.warn('building card rules:', query.buildingId, error);
+    return null;
+  }
+}
+
+/** A card waiting for its values is marked with the query it waits for. */
+const WAIT_ATTRIBUTE = 'data-rules-wait';
+
+/** The cards of this building on the screen that show no value and wait for no other query yet. */
+function claimCards(buildingId: string, key: string): void {
+  for (const card of Array.from(document.querySelectorAll('.entity-card[data-entity-kind="building"]'))) {
+    if (card.getAttribute('data-entity-id') !== buildingId || card.hasAttribute(WAIT_ATTRIBUTE)) continue;
+    const cost = card.querySelector('[data-section-key="cost-build"] .entity-card-row-value');
+    if (cost?.textContent === '—') card.setAttribute(WAIT_ATTRIBUTE, key);
+  }
+}
+
+/** A card was built without its values: fetch them, then draw them into that card. */
+function fetchOnOpen(query: BuildingCardRulesQuery, state: BuildingCardStateDto): void {
+  const from = source;
+  const generation = from?.sessionGeneration() ?? 0;
+  if (!from || generation === 0) return;
+  const key = buildingCardRulesKey(query);
+  const id = `${generation}|${key}`;
+  let answer = pending.get(id);
+  if (!answer) {
+    answer = requestBuildingCardRules((command) => from.send(command), generation, query);
+    pending.set(id, answer);
+    void answer.finally(() => pending.delete(id));
+  }
+  const wanted = answer;
+  // The caller puts the card on the screen in the same task, so it is there in the microtask.
+  queueMicrotask(async () => {
+    if (typeof document === 'undefined') return;
+    claimCards(query.buildingId, key);
+    const rules = await wanted;
+    if (source !== from || from.sessionGeneration() !== generation) return;
+    const cards = Array.from(document.querySelectorAll(`[${WAIT_ATTRIBUTE}="${key}"]`));
+    for (const card of cards) card.removeAttribute(WAIT_ATTRIBUTE);
+    if (!rules) return; // the unknown marker stays; the next opening asks again
+    syncGeneration();
+    cache.set(key, rules); // kept also when the card was closed meanwhile
+    for (const card of cards) {
+      await from.redraw(card, query.buildingId, state).catch((error: unknown) => console.warn('building card:', error));
+    }
+  });
+}
+
+/** Default provider: reads the cache; a missing entry gives `null` and starts its fetch. */
+const fromCache: BuildingCardRulesProvider = (buildingId, state) => {
+  syncGeneration();
+  const query: BuildingCardRulesQuery = {
     buildingId,
     hasCity: state.hasCity,
     displayLevel: state.displayLevel,
     ownerId: engineOwnerId(state.ownerId),
-  })) ?? null;
+  };
+  const hit = cache.get(buildingCardRulesKey(query));
+  if (hit) return hit;
+  fetchOnOpen(query, { ...state });
+  return null;
+};
 
 let provider: BuildingCardRulesProvider = fromCache;
 
@@ -76,6 +172,7 @@ export function setBuildingCardRulesCache(entries: readonly BuildingCardRulesEnt
   const next = new Map<string, BuildingCardRulesDto>();
   for (const entry of entries) next.set(buildingCardRulesKey(entry), entry.rules);
   cache = next;
+  cacheGeneration = source?.sessionGeneration() ?? 0;
 }
 
 /** Invalidates the cache (panel closed, new game, load, or before a new prefetch for a changed state). */

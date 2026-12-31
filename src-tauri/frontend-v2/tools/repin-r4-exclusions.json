@@ -2631,9 +2631,9 @@
       "src": "gra/src/ui/entityCards/buildingAdapter.ts",
       "webSha256": "d6051da7288efbdd579d55794303ead094eb4642e296feff1ffa60e8f21ee964",
       "webBytes": 17532,
-      "portSha256": "a22ffb3db3e16052f955daa8fffe8d06b7f47ef3cdee56182fdb13aad4b2dc5d",
-      "portBytes": 20550,
-      "onlyPortCount": 147,
+      "portSha256": "45ffeba1ae979287192db9191aa253ff4e5eb2042ce59dd4c866e482df882b65",
+      "portBytes": 20116,
+      "onlyPortCount": 144,
       "onlyPort": [
         [
           "+",
@@ -2657,7 +2657,7 @@
         ],
         [
           "+",
-          "import type { BuildingDefDto, BuildingCardRulesDto, BuildingCardStateDto, CivBonusLiteDto } from '../../viewmodel/types';",
+          "import type { BuildingDefDto, BuildingCardRulesDto, BuildingCardStateDto } from '../../viewmodel/types';",
           "importy"
         ],
         [
@@ -2784,21 +2784,6 @@
           "+",
           "export interface BuildingCardCityState extends BuildingCardStateDto {",
           "typy"
-        ],
-        [
-          "+",
-          "  /** REPIN UI-2-D (main `86d510c66` `:70`): web `readonly CivBonusLite[]` (`game/production`) → `CivBonusLiteDto[]`;",
-          "komentarze"
-        ],
-        [
-          "+",
-          "   * Rust podaje je do `buildingWorkCost` (`BuildingCardRulesDto.workCost`, main `:279`). */",
-          "komentarze"
-        ],
-        [
-          "+",
-          "  civBonusy?: readonly unknown[]; // integracja UI-2-D×G: blok K05B (cityPanel/k05b-karty.ts:369) podaje `readonly unknown[]` (`cfg.getCivBonusy`); typ CivBonusLiteDto nieużywany tu poza kontraktem DTO",
-          "kod_portu_lokalny"
         ],
         [
           "+",
@@ -3374,11 +3359,11 @@
       "reason": {
         "tekst": "Port DOM z kopii weba (repin-ui2 overlayPortsUI2D, pin 86d510c6): reguły karty budynku z BuildingCardRulesDto i StaticCatalogDto (P5.4, P5-0 §6.11).",
         "klasy": {
-          "komentarze": 15,
+          "komentarze": 13,
           "importy": 18,
           "struktura_nawiasy": 13,
           "typy": 6,
-          "kod_portu_lokalny": 68,
+          "kod_portu_lokalny": 67,
           "katalog_staticCatalog": 1,
           "zapytanie_silnika": 0,
           "odczyt_pola_dto": 7,
@@ -3390,7 +3375,7 @@
           "importy": "IMPORTY: linie importów (także wieloliniowe bloki importów) po obu stronach. Web importuje z game/*, map/*, render/*, types/*, data/* albo audio/* (zakaz check-no-logic-imports w v2); port importuje typy z viewmodel/types, katalog z controller/staticCatalog, kontrolery albo lokalne moduły. Wyłączenie dotyczy różnicy importów, nie ich użycia.",
           "struktura_nawiasy": "STRUKTURA: wiersze złożone wyłącznie z nawiasów, przecinków, średników lub pustych linii, czyli przesunięcie granic bloków po zmianie treści; nie zawierają kodu wykonywalnego ani tekstu widocznego w UI.",
           "typy": "TYPY: deklaracje interface, type i aliasy przepisane na typy DTO z viewmodel/types albo na lokalne aliasy string; kształt danych podaje Rust, a nie logika web.",
-          "kod_portu_lokalny": "LOKALNE FORMATERY I POLA TYPÓW KARTY BUDYNKU: sygnatury i ciała formatYieldDetailValue, formatYieldScaleRow, formatUpkeepValue, formatHappinessDetailValue i formatHappinessScaleRow oraz pola lokalnego typu BuildingDef (nazwa, epoka, poziomy, plony, utrzymanie) i pole civBonusy; przepisane tak, by przyjmowały wartości z BuildingCardRulesDto (rules.*) zamiast wywołań game/*. Gałąź zadowolenia (runda 4) bierze Szczęście z DTO (zadowolenieAtDisplayLevel, zadowolenieScale) zamiast reguły plonu i pomija wiersz przy null, jak web (brak Szczęścia = brak wiersza). Gałąź `rules === null` (brak wpisu w pamięci podręcznej) pokazuje stałą UNKNOWN_VALUE zamiast liczby.",
+          "kod_portu_lokalny": "LOKALNE FORMATERY I POLA TYPÓW KARTY BUDYNKU: sygnatury i ciała formatYieldDetailValue, formatYieldScaleRow, formatUpkeepValue, formatHappinessDetailValue i formatHappinessScaleRow oraz pola lokalnego typu BuildingDef (nazwa, epoka, poziomy, plony, utrzymanie); przepisane tak, by przyjmowały wartości z BuildingCardRulesDto (rules.*) zamiast wywołań game/*. Gałąź zadowolenia (runda 4) bierze Szczęście z DTO (zadowolenieAtDisplayLevel, zadowolenieScale) zamiast reguły plonu i pomija wiersz przy null, jak web (brak Szczęścia = brak wiersza). Gałąź `rules === null` (brak wpisu w pamięci podręcznej) pokazuje stałą UNKNOWN_VALUE zamiast liczby.",
           "katalog_staticCatalog": "KATALOG: stałe i etykiety, które web czyta z modułów game/*, odczytywane w porcie z StaticCatalogDto przez staticCatalog() (ZAŁOŻENIE P5.2-Z1: katalog zainstalowany przed ewaluacją modułu).",
           "zapytanie_silnika": "ZAPYTANIE SILNIKA: wywołanie zapytania z controller/ (np. empireQueries, buildingCardRules) zastępuje wywołanie reguły web; wynik liczy silnik Rust i podaje go jako DTO.",
           "odczyt_pola_dto": "ODCZYT POLA DTO: wyrażenie czyta pole snapshotu lub DTO policzone przez Rust (np. view.*, rules.*, st.*, u.*) w miejscu, gdzie web liczy wartość albo czyta stan z game/*.",

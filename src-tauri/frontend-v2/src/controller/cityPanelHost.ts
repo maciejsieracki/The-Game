@@ -8,6 +8,7 @@
 import { t } from '../i18n';
 import { EVENT_CITY_ATTACK } from './cityAttack.ts';
 import type { CityPanelMount, CityPanelMountDeps } from './cityPanelMount';
+import { installBuildingCardRulesSource } from './entityCardRules.ts';
 import { EVENT_CITY_PICK } from './cityPick.ts';
 import { showHintMessage } from './hintToast.ts';
 import { EVENT_MAP_KEY } from './mapWindowKeys.ts';
@@ -53,6 +54,15 @@ const NO_TABLES = {
 export function createCityPanelHost(deps: CityPanelHostDeps): CityPanelHost {
   let mount: CityPanelMount | null = null;
   let loading: Promise<CityPanelMount> | null = null;
+  // Building cards opened outside the panel fetch their values from the same engine command. The redraw module is
+  // loaded only then: it reads the card modules, which read the catalog when they are evaluated.
+  installBuildingCardRulesSource({
+    sessionGeneration: () => deps.sessionGeneration(),
+    send: (command) => deps.send(command),
+    redraw: async (card, buildingId, state) => {
+      (await import('./buildingCardRedraw.ts')).redrawBuildingCard(card, buildingId, state);
+    },
+  });
   /** The city to open when the panel is loaded. */
   let waiting: { cityId: number; generation: number; fromMap: boolean } | null = null;
 

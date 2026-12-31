@@ -36,7 +36,7 @@
 // `economy-upkeep`, `economy`, `building-stock-cost`, `unit-building-bonuses`, `building-upgrades`) →
 // `BuildingCardRulesDto` z silnika (`controller/entityCardRules.ts`, P5-0 §6.11, ROZSZ. Z4-1); dane
 // statyczne z `StaticCatalogDto` (D-UI-4). Kształt `BuildingDef` = podzbiór pól czytanych niżej.
-import type { BuildingDefDto, BuildingCardRulesDto, BuildingCardStateDto, CivBonusLiteDto } from '../../viewmodel/types';
+import type { BuildingDefDto, BuildingCardRulesDto, BuildingCardStateDto } from '../../viewmodel/types';
 import { staticCatalog } from '../../controller/staticCatalog';
 import { buildingCardRules } from '../../controller/entityCardRules';
 import { buildingIconSvg } from '../icons/brandAssets';
@@ -80,9 +80,6 @@ export interface BuildingCardCityState extends BuildingCardStateDto {
   difficulty: GameDifficulty;
   /** Owner of the city used to resolve price effects. */
   ownerId: number;
-  /** REPIN UI-2-D (main `86d510c66` `:70`): web `readonly CivBonusLite[]` (`game/production`) → `CivBonusLiteDto[]`;
-   * Rust podaje je do `buildingWorkCost` (`BuildingCardRulesDto.workCost`, main `:279`). */
-  civBonusy?: readonly unknown[]; // integracja UI-2-D×G: blok K05B (cityPanel/k05b-karty.ts:369) podaje `readonly unknown[]` (`cfg.getCivBonusy`); typ CivBonusLiteDto nieużywany tu poza kontraktem DTO
 }
 
 const EPOCH_LABEL: Record<number, string> = { 1: 'Kamień', 2: 'Brąz', 3: 'Żelazo' };

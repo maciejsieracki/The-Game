@@ -22,15 +22,16 @@ import type { GameMap } from '../ui/cityPanel/k05a-fundament';
 import type { City, K05bRules } from '../ui/cityPanel/k05b-host';
 import { hideCityPanel } from '../ui/cityPanel/k09a-paint';
 import { rerender } from '../ui/cityPanel/k09a-rerender';
-import type { BuildingCardRulesDto, CityRefDto } from '../viewmodel/types';
+import type { CityRefDto } from '../viewmodel/types';
 import { keepViewState } from '../viewRefresh.ts';
-import { getBuildingCardRules, type CityPanelBridgeDto, type EngineCommand } from './bridgeTypes.ts';
+import type { CityPanelBridgeDto, EngineCommand } from './bridgeTypes.ts';
 import { cityPanelFocusDist } from './cameraFocus.ts';
 import type { CameraFocus } from './cameraFocus.ts';
 import type { CameraFocusPanels } from './cameraFocusPanels.ts';
 import { decodeCityPanelResponse } from './cityPanel.ts';
 import {
-  clearBuildingCardRulesCache, setBuildingCardRulesCache, type BuildingCardRulesEntry, type BuildingCardRulesQuery,
+  clearBuildingCardRulesCache, requestBuildingCardRules, setBuildingCardRulesCache, type BuildingCardRulesEntry,
+  type BuildingCardRulesQuery,
 } from './entityCardRules.ts';
 import { createCityPanelPainter } from './cityPanelSections.ts';
 import { cityRefToPanelCity, installCityPanelWiring, showCityPanelFromDto, type CityPanelWiringHost } from './cityPanelWiring';
@@ -246,16 +247,8 @@ export function createCityPanelMount(deps: CityPanelMountDeps): CityPanelMount {
       queries.push({ buildingId: b.id, hasCity: false, displayLevel: 1, ownerId: HUMAN_OWNER_ID });
     }
     const answers = await Promise.all(queries.map(async (query): Promise<BuildingCardRulesEntry | null> => {
-      try {
-        const response = await deps.send(getBuildingCardRules(query)) as {
-          sessionGeneration?: number; buildingCardRules?: BuildingCardRulesDto;
-        };
-        if (response.sessionGeneration !== generation || !response.buildingCardRules) return null;
-        return { ...query, rules: response.buildingCardRules };
-      } catch (error) {
-        console.warn('city panel: building card rules:', query.buildingId, error);
-        return null;
-      }
+      const rules = await requestBuildingCardRules((command) => deps.send(command), generation, query);
+      return rules ? { ...query, rules } : null;
     }));
     return answers.filter((entry): entry is BuildingCardRulesEntry => entry !== null);
   };

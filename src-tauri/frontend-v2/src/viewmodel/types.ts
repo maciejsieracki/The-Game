@@ -1548,12 +1548,6 @@ export interface BuildingCardStateDto {
   buildCostPace: string;
   difficulty: string;
   ownerId: number;
-  /**
-   * REPIN UI-2-D (main `86d510c66` `entityCards/buildingAdapter.ts:70,279`): bonusy cywilizacji właściciela —
-   * web podaje je do `buildingWorkCost(baseWork, civBonusy, pace, ownerId, difficulty)` (na pinie `undefined`).
-   * Opcjonalne (addytywnie): brak = jak pin.
-   */
-  civBonusy?: readonly unknown[]; // integracja UI-2-D×G: K05B (cityPanel) podaje `readonly unknown[]` (jak `buildingWorkCost` w k05b-host)
 }
 
 /**
@@ -1578,7 +1572,7 @@ export interface BuildingCardRulesDto {
   cumulativeMnoznik: number;
   /** `buildingStructuralDefenseBonusLine(id)`. */
   structuralDefenseLine: string | null;
-  /** `buildingWorkCost(itemCost('budynek', id, …, 1), undefined, pace, ownerId, difficulty)`; REPIN UI-2-D: drugi argument = `state.civBonusy`. */
+  /** `buildingWorkCost(itemCost('budynek', id, …, 1), undefined, pace, ownerId, difficulty)`; drugi argument (bonusy cywilizacji) silnik bierze z cywilizacji właściciela. */
   workCost: number;
   /** `buildingStockCost(def)` (kolejność kluczy = web). */
   stockCost: Readonly<Record<string, number>>;
