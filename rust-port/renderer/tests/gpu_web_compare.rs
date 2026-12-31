@@ -2236,7 +2236,7 @@ fn river_overlay(
 /// every object, so the order is checked there in full. Nor is
 /// `WEB_COMPARE_DROP_INDEX`: map objects are opaque, so none of them is in
 /// `drawOrder` (`webOnly` 0 for every index of every map-object scene).
-const CHANGED_OBJECTS_ENV: [&str; 6] = [
+const CHANGED_OBJECTS_ENV: [&str; 7] = [
     "WEB_COMPARE_NO_RIVERS",
     "WEB_COMPARE_DROP_OBJECT",
     "WEB_COMPARE_DROP_LABEL",
