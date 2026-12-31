@@ -1,0 +1,858 @@
+{
+  "click": {
+    "hex": [
+      30,
+      20
+    ],
+    "sent": {
+      "kind": "focusHex",
+      "q": 30,
+      "r": 20
+    }
+  },
+  "map": [
+    168,
+    120
+  ],
+  "steps": [
+    {
+      "camera": {
+        "dist": 22.0,
+        "x": 272.798002,
+        "z": 94.5
+      },
+      "canvas": [
+        1280.0,
+        800.0
+      ],
+      "events": [
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 13,
+            "x": 120,
+            "y": 56
+          }
+        }
+      ],
+      "name": "start"
+    },
+    {
+      "camera": {
+        "dist": 22.0,
+        "x": 272.798002,
+        "z": 94.5
+      },
+      "canvas": [
+        1280.0,
+        800.0
+      ],
+      "events": [],
+      "name": "idle"
+    },
+    {
+      "camera": {
+        "dist": 34.617426,
+        "x": 272.798002,
+        "z": 94.5
+      },
+      "canvas": [
+        1280.0,
+        800.0
+      ],
+      "events": [
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 23,
+            "w": 19,
+            "x": 117,
+            "y": 52
+          }
+        }
+      ],
+      "name": "zoom-far"
+    },
+    {
+      "camera": {
+        "dist": 54.47119,
+        "x": 272.798002,
+        "z": 94.5
+      },
+      "canvas": [
+        1280.0,
+        800.0
+      ],
+      "events": [
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 35,
+            "w": 31,
+            "x": 111,
+            "y": 46
+          }
+        }
+      ],
+      "name": "zoom-farther"
+    },
+    {
+      "camera": {
+        "dist": 85.711472,
+        "x": 272.798002,
+        "z": 94.5
+      },
+      "canvas": [
+        1280.0,
+        800.0
+      ],
+      "events": [
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 55,
+            "w": 47,
+            "x": 103,
+            "y": 36
+          }
+        }
+      ],
+      "name": "zoom-farthest"
+    },
+    {
+      "camera": {
+        "dist": 23.870729,
+        "x": 272.798002,
+        "z": 94.5
+      },
+      "canvas": [
+        1280.0,
+        800.0
+      ],
+      "events": [
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 15,
+            "x": 119,
+            "y": 56
+          }
+        }
+      ],
+      "name": "zoom-back"
+    },
+    {
+      "camera": {
+        "dist": 23.870729,
+        "x": 287.120439,
+        "z": 94.5
+      },
+      "canvas": [
+        1280.0,
+        800.0
+      ],
+      "events": [
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 120,
+            "y": 55
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 14,
+            "x": 120,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 120,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 15,
+            "x": 120,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 121,
+            "y": 55
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 14,
+            "x": 121,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 121,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 15,
+            "x": 121,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 122,
+            "y": 55
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 14,
+            "x": 122,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 122,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 15,
+            "x": 122,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 123,
+            "y": 55
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 14,
+            "x": 123,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 123,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 15,
+            "x": 123,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 124,
+            "y": 55
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 14,
+            "x": 124,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 124,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 15,
+            "x": 124,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 125,
+            "y": 55
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 14,
+            "x": 125,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 125,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 15,
+            "x": 125,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 126,
+            "y": 55
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 14,
+            "x": 126,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 126,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 15,
+            "x": 126,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 127,
+            "y": 55
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 14,
+            "x": 127,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 127,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 15,
+            "x": 127,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 128,
+            "y": 55
+          }
+        }
+      ],
+      "name": "keys"
+    },
+    {
+      "camera": {
+        "dist": 23.870729,
+        "x": 303.734466,
+        "z": 105.576018
+      },
+      "canvas": [
+        1280.0,
+        800.0
+      ],
+      "events": [
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 128,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 15,
+            "x": 128,
+            "y": 56
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 15,
+            "x": 128,
+            "y": 57
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 129,
+            "y": 57
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 15,
+            "x": 129,
+            "y": 58
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 15,
+            "x": 129,
+            "y": 58
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 130,
+            "y": 58
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 130,
+            "y": 59
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 131,
+            "y": 59
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 131,
+            "y": 60
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 15,
+            "x": 131,
+            "y": 60
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 132,
+            "y": 60
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 14,
+            "x": 132,
+            "y": 61
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 132,
+            "y": 61
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 15,
+            "x": 132,
+            "y": 62
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 133,
+            "y": 62
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 14,
+            "x": 133,
+            "y": 63
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 133,
+            "y": 63
+          }
+        },
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 16,
+            "w": 14,
+            "x": 134,
+            "y": 63
+          }
+        }
+      ],
+      "name": "drag"
+    },
+    {
+      "camera": {
+        "dist": 14.315165,
+        "x": 0.0,
+        "z": 0.0
+      },
+      "canvas": [
+        1280.0,
+        800.0
+      ],
+      "events": [
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 5,
+            "w": 5,
+            "x": 0,
+            "y": 0
+          }
+        }
+      ],
+      "name": "edge-start"
+    },
+    {
+      "camera": {
+        "dist": 14.315165,
+        "x": 392.309508,
+        "z": 178.5
+      },
+      "canvas": [
+        1280.0,
+        800.0
+      ],
+      "events": [
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 5,
+            "w": 5,
+            "x": 163,
+            "y": 115
+          }
+        }
+      ],
+      "name": "edge-end"
+    },
+    {
+      "camera": {
+        "dist": 14.315165,
+        "x": -519.615242,
+        "z": -300.0
+      },
+      "canvas": [
+        1280.0,
+        800.0
+      ],
+      "events": [
+        {
+          "sessionGeneration": 1,
+          "viewport": null
+        }
+      ],
+      "name": "off-map"
+    },
+    {
+      "camera": {
+        "dist": 14.315165,
+        "x": 69.282032,
+        "z": 30.0
+      },
+      "canvas": [
+        1280.0,
+        800.0
+      ],
+      "events": [
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 9,
+            "w": 9,
+            "x": 26,
+            "y": 16
+          }
+        }
+      ],
+      "name": "click"
+    },
+    {
+      "camera": {
+        "dist": 14.315165,
+        "x": 69.282032,
+        "z": 30.0
+      },
+      "canvas": [
+        720.0,
+        1000.0
+      ],
+      "events": [
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 9,
+            "w": 3,
+            "x": 29,
+            "y": 16
+          }
+        }
+      ],
+      "name": "resize-tall"
+    },
+    {
+      "camera": {
+        "dist": 14.315165,
+        "x": 69.282032,
+        "z": 30.0
+      },
+      "canvas": [
+        360.0,
+        500.0
+      ],
+      "events": [],
+      "name": "dpi"
+    },
+    {
+      "camera": {
+        "dist": 14.315165,
+        "x": 69.282032,
+        "z": 30.0
+      },
+      "canvas": [
+        640.0,
+        400.0
+      ],
+      "events": [
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 9,
+            "w": 9,
+            "x": 26,
+            "y": 16
+          }
+        }
+      ],
+      "name": "resize-back"
+    },
+    {
+      "camera": {
+        "dist": 22.0,
+        "x": 25.980762,
+        "z": 15.0
+      },
+      "canvas": [
+        640.0,
+        400.0
+      ],
+      "events": [
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 15,
+            "w": 13,
+            "x": 4,
+            "y": 3
+          }
+        }
+      ],
+      "name": "city-open"
+    },
+    {
+      "camera": {
+        "dist": 14.315165,
+        "x": 69.282032,
+        "z": 30.0
+      },
+      "canvas": [
+        640.0,
+        400.0
+      ],
+      "events": [
+        {
+          "sessionGeneration": 1,
+          "viewport": {
+            "h": 9,
+            "w": 9,
+            "x": 26,
+            "y": 16
+          }
+        }
+      ],
+      "name": "city-closed"
+    },
+    {
+      "camera": {
+        "dist": 22.0,
+        "x": 272.798002,
+        "z": 94.5
+      },
+      "canvas": [
+        640.0,
+        400.0
+      ],
+      "events": [
+        {
+          "sessionGeneration": 2,
+          "viewport": {
+            "h": 15,
+            "w": 13,
+            "x": 120,
+            "y": 56
+          }
+        }
+      ],
+      "name": "new-game"
+    }
+  ]
+}

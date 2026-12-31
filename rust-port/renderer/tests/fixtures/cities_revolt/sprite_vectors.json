@@ -1,0 +1,231 @@
+{
+ "pin": "07d2fbd72",
+ "sources": {
+  "gra/src/render/cities.ts": "9ea31d8e83286acd40b2c6bc540af3ea6cd21a05e2fc6db15ecbf47137a633c4",
+  "gra/src/render/cityMapStatChip.ts": "1ec229376843125763bda690a6dda56910657d4345c8c59c6347deca77a7f8ed"
+ },
+ "canvasCalls": [
+  {
+   "width": 64,
+   "height": 64,
+   "font": "48px serif",
+   "textAlign": "center",
+   "textBaseline": "middle",
+   "fillStyle": "#000000",
+   "codePoint": 128293,
+   "x": 32,
+   "y": 36
+  }
+ ],
+ "cities": [
+  {
+   "id": "11",
+   "q": 0,
+   "r": 0,
+   "terrain": "laka",
+   "ownerId": 0,
+   "population": 10,
+   "era": 2,
+   "civ": "rzym",
+   "revolt": true,
+   "hidden": false,
+   "sprite": {
+    "position": [
+     0,
+     1.35,
+     0
+    ],
+    "scale": [
+     0.9,
+     0.9,
+     1
+    ],
+    "center": [
+     0.5,
+     0.5
+    ],
+    "worldPosition": [
+     0,
+     2.331,
+     0
+    ],
+    "worldScale": [
+     1.242,
+     1.242
+    ],
+    "renderOrder": 0,
+    "groupRenderOrder": 0,
+    "groupVisible": true,
+    "material": {
+     "type": "SpriteMaterial",
+     "transparent": true,
+     "depthTest": false,
+     "depthWrite": true,
+     "opacity": 1,
+     "color": 16777215,
+     "toneMapped": true,
+     "fog": true,
+     "sizeAttenuation": true,
+     "rotation": 0
+    },
+    "texture": {
+     "width": 64,
+     "height": 64,
+     "colorSpace": "",
+     "flipY": true,
+     "generateMipmaps": true,
+     "mipmapMinFilter": true
+    }
+   },
+   "badge": {
+    "renderOrder": 12,
+    "depthTest": false,
+    "positionY": 0.92
+   }
+  },
+  {
+   "id": "12",
+   "q": 1,
+   "r": 0,
+   "terrain": "wzgorza",
+   "ownerId": 1,
+   "population": 4,
+   "era": 1,
+   "civ": "grecja",
+   "revolt": true,
+   "hidden": false,
+   "sprite": {
+    "position": [
+     0,
+     1.35,
+     0
+    ],
+    "scale": [
+     0.9,
+     0.9,
+     1
+    ],
+    "center": [
+     0.5,
+     0.5
+    ],
+    "worldPosition": [
+     1.7320508075688772,
+     2.511,
+     0
+    ],
+    "worldScale": [
+     1.242,
+     1.242
+    ],
+    "renderOrder": 0,
+    "groupRenderOrder": 0,
+    "groupVisible": true,
+    "material": {
+     "type": "SpriteMaterial",
+     "transparent": true,
+     "depthTest": false,
+     "depthWrite": true,
+     "opacity": 1,
+     "color": 16777215,
+     "toneMapped": true,
+     "fog": true,
+     "sizeAttenuation": true,
+     "rotation": 0
+    },
+    "texture": {
+     "width": 64,
+     "height": 64,
+     "colorSpace": "",
+     "flipY": true,
+     "generateMipmaps": true,
+     "mipmapMinFilter": true
+    }
+   },
+   "badge": {
+    "renderOrder": 12,
+    "depthTest": false,
+    "positionY": 0.92
+   }
+  },
+  {
+   "id": "13",
+   "q": 2,
+   "r": 0,
+   "terrain": "laka",
+   "ownerId": 2,
+   "population": 7,
+   "era": 2,
+   "civ": "egipt",
+   "revolt": false,
+   "hidden": false,
+   "sprite": null,
+   "badge": {
+    "renderOrder": 12,
+    "depthTest": false,
+    "positionY": 0.92
+   }
+  },
+  {
+   "id": "14",
+   "q": 3,
+   "r": 0,
+   "terrain": "rownina",
+   "ownerId": 0,
+   "population": 2,
+   "era": 1,
+   "civ": "grecja",
+   "revolt": true,
+   "hidden": true,
+   "sprite": {
+    "position": [
+     0,
+     1.35,
+     0
+    ],
+    "scale": [
+     0.9,
+     0.9,
+     1
+    ],
+    "center": [
+     0.5,
+     0.5
+    ],
+    "worldPosition": [
+     5.196152422706632,
+     2.331,
+     0
+    ],
+    "worldScale": [
+     1.242,
+     1.242
+    ],
+    "renderOrder": 0,
+    "groupRenderOrder": 0,
+    "groupVisible": false,
+    "material": {
+     "type": "SpriteMaterial",
+     "transparent": true,
+     "depthTest": false,
+     "depthWrite": true,
+     "opacity": 1,
+     "color": 16777215,
+     "toneMapped": true,
+     "fog": true,
+     "sizeAttenuation": true,
+     "rotation": 0
+    },
+    "texture": {
+     "width": 64,
+     "height": 64,
+     "colorSpace": "",
+     "flipY": true,
+     "generateMipmaps": true,
+     "mipmapMinFilter": true
+    }
+   },
+   "badge": null
+  }
+ ]
+}

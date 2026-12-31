@@ -40,9 +40,11 @@ concurrency:
   group: rust-renderer-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# GitHub-hosted ubuntu-latest has no GPU.  The `linux` and `msrv` jobs install
+# GitHub-hosted ubuntu-latest has no GPU.  The `linux` job installs
 # Mesa lavapipe (mesa-vulkan-drivers, a software Vulkan adapter), so the gpu
-# tests run on a real wgpu adapter instead of being skipped.  tests/gpu_probe.rs
+# tests run on a real wgpu adapter instead of being skipped.  The `msrv` job
+# does not run tests at all since R-CLAUDE-D5-CI-MSRV-RENDERER-NO-RUN-20261230:
+# it only compiles the test targets on 1.88 (see its step comment).  tests/gpu_probe.rs
 # writes "SKIPPED ... no GPU adapter" straight to stderr (std::io::stderr, see
 # `report` in tests/gpu_probe.rs) when no adapter exists.  libtest captures the
 # print!/eprint! macros, so the line stays visible in a plain `cargo test` run
@@ -59,6 +61,10 @@ concurrency:
 # msrv job passed in both attempts.  The crash was not reproduced locally
 # (Mesa 25.2.8); serial tests are a mitigation, not a proven fix.  A crash
 # fails the step and is not retried.
+# Since R-CLAUDE-D5-CI-RENDERER-TESTY-DWA-RAZY-20261230 the linux job has no
+# CPU-only test step: the gpu step is the only test run there. A crash in a
+# binary that mixes CPU and gpu tests hides that binary's CPU results, and the
+# non-gpu build is only compiled and linted (see the comment above the gpu step).
 jobs:
   linux:
     name: Format, clippy and tests (no GPU)
@@ -88,7 +94,7 @@ jobs:
       CARGO_BUILD_JOBS: 2
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Rust 1.100.1 with quality tools
         id: rust
@@ -109,24 +115,42 @@ jobs:
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets --features gpu -- -D warnings
 
-      # The test steps below run after a red format or clippy step, so a lint
-      # failure does not hide the test results; the job still ends red (no
-      # continue-on-error). They need the Rust install to have passed
-      # (steps.rust / steps.lavapipe outcome), so a failed checkout or toolchain
-      # install does not add a second, misleading error. Checked by
-      # tools/rust-testy-po-lint.mjs.
-      - name: Tests (CPU only)
-        if: (success() || failure()) && steps.rust.outcome == 'success'
-        run: cargo test --locked --all-targets
-
+      # There is no separate CPU-only test step: the gpu test step below runs
+      # every test of this job (the 856 CPU test names are a subset of its 1001
+      # names; measured with `cargo test -- --list`, see
+      # dyspozycje/autobot/runs/R-CLAUDE-D5-CI-RENDERER-TESTY-DWA-RAZY-20261230/
+      # 10-operator-r1.md and the key files cpu-keys.txt / gpu-keys.txt there), and the
+      # clippy step above still compiles the build without the gpu feature.
+      # The test step runs after a red format or clippy step, so a lint failure
+      # does not hide the test results; the job still ends red (no
+      # continue-on-error). It needs the Rust install to have passed (steps.rust
+      # outcome), so a failed checkout or toolchain install does not add a second,
+      # misleading error. It does not need the lavapipe install to pass: without
+      # an adapter every gpu test reports SKIPPED and the grep below fails the
+      # step. Checked by tools/rust-testy-po-lint.mjs.
       - name: Install Mesa lavapipe (Vulkan CPU adapter for the gpu tests)
         id: lavapipe
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: |
           bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends mesa-vulkan-drivers libvulkan1
 
+      # Coverage of this step (R-CLAUDE-D5-CI-RENDERER-TESTY-DWA-RAZY-20261230):
+      # - It is the only test run of the linux job. It runs every CPU test name
+      #   (856, same binary and same name; lists in the run directory:
+      #   cpu-keys.txt and gpu-keys.txt, measured by `cargo test -- --list`)
+      #   plus 145 gpu-only names, 1001 in total.
+      # - Build without the gpu feature: no test step runs it. It is compiled
+      #   and linted by "Clippy (CPU only)" (`cargo clippy --locked --all-targets
+      #   -- -D warnings`). The source has no cfg(not(feature = "gpu")) branch.
+      #   tests/cpu_sanity.rs compares gpu_feature_enabled() with
+      #   cfg!(feature = "gpu"); CI runs it only in the gpu build, where it is
+      #   true, so its `false` case is not run by CI any more.
+      # - A SIGSEGV in a test binary that mixes CPU and gpu tests (the gpu::
+      #   unit tests in src/lib.rs, tests/label_zoom_web.rs,
+      #   tests/view_frame_objects.rs) stops the whole binary, so the CPU results
+      #   of that binary are not reported. The step fails in that case.
       - name: Tests (feature gpu, on lavapipe, serial; SKIPPED without adapter fails)
-        if: (success() || failure()) && steps.lavapipe.outcome == 'success'
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: |
           set -eo pipefail
           cargo test --locked --all-targets --features gpu --no-fail-fast -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/gpu-tests.log"
@@ -136,11 +160,13 @@ jobs:
           fi
 
   msrv:
-    name: MSRV 1.88 build and tests (feature gpu)
+    name: MSRV 1.88 compile of test targets (feature gpu, no run)
     runs-on: ubuntu-latest
-    # 25 (was 20): baseline 6 min 16 s - 8 min 24 s + apt ~1 min + serial gpu
-    # tests 379 s locally (468 s under load) = up to ~17.2 min; the old 20 min
-    # limit would have left 2.8 min (< 5, R2-1 rule), so 25 min leaves ~7.8 min.
+    # Compile only (R-CLAUDE-D5-CI-MSRV-RENDERER-NO-RUN-20261230): the job no
+    # longer runs the gpu tests on 1.88, so it needs no lavapipe. The limit stays
+    # at 25 min (not lowered here, no CI run of the new job exists yet). The
+    # previous 25 min limit left about 7.8 min of margin above the estimated
+    # total run time (about 17.2 min) of the old job.
     timeout-minutes: 25
     defaults:
       run:
@@ -151,23 +177,18 @@ jobs:
       CARGO_BUILD_JOBS: 2
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Rust 1.88.0 (common port MSRV, rust-version of civ-renderer)
         uses: dtolnay/rust-toolchain@1.88.0
 
-      - name: Install Mesa lavapipe (Vulkan CPU adapter for the gpu tests)
-        run: |
-          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends mesa-vulkan-drivers libvulkan1
-
-      - name: Tests on MSRV with the committed lock (gpu on lavapipe, serial; SKIPPED or crash fails)
-        run: |
-          set -eo pipefail
-          cargo test --locked --all-targets --features gpu --no-fail-fast -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/gpu-tests.log"
-          if grep -qE 'SKIPPED.*no GPU adapter' "$RUNNER_TEMP/gpu-tests.log"; then
-            echo "::error::gpu tests skipped: no wgpu adapter (lavapipe missing)"
-            exit 1
-          fi
+      # Compile of every renderer test target on 1.88 with the committed lock, not
+      # run: the 1.88 build is the only MSRV check of civ-renderer (msrv.yml does
+      # not build it). No Mesa install: nothing runs here. The runtime gate of the
+      # gpu tests stays on 1.100.1 in the linux job. Decision and measurements:
+      # R-CLAUDE-D5-CI-MSRV-RENDERER-NO-RUN-20261230 (run directory).
+      - name: Compile tests on MSRV with the committed lock (all targets, feature gpu, not run)
+        run: cargo test --locked --all-targets --features gpu --no-run
 
   web-compare:
     name: Web vs Rust screenshot comparison (lavapipe + Chromium)
@@ -202,7 +223,7 @@ jobs:
       # same way rust-engine does it. Measured 2026-12-25 (gh api, read only, 6 runs each):
       # full-history checkout 76-130 s, shallow checkout 14-44 s; the pin fetch is not measured yet.
       - name: Checkout (shallow; the web pin object is fetched below)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Fetch web pin object (build-web.sh archives it)
         shell: bash
@@ -212,7 +233,7 @@ jobs:
       - name: Install Rust 1.100.1
         uses: dtolnay/rust-toolchain@1.100.1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
 
@@ -279,7 +300,7 @@ jobs:
       # 0.62 / 0.9872 (medium: 0.17 / 0.9913 and 0.13 / 0.9927);
       # worst ROI SSIM 0.9704 unit@12,5 (medium 0.9674 unit@15,7).
       # Scenes: an explicit list of those measured within the thresholds in
-      # high, today all 66 scenes of `run.sh --list-scenes`. clouds_low and
+      # high, today all 93 scenes of `run.sh --list-scenes`. clouds_low and
       # clouds_medium set their own lower quality, so web and Rust draw them
       # without MSAA: their reference is llvmpipe with 0 samples
       # (reference.mjs). `animals` joined
@@ -340,14 +361,48 @@ jobs:
       # quality, so its reference has MSAA 4x in the medium step too. A missing
       # element, the other palette, no shadow and no fog fail (README, "Battle
       # board").
+      # lite_medium_at / _above (3000 / 3002 hexes), lite_large_at / _above
+      # (8000 / 8001) and river_fast_below / _at (31992 / 32000),
+      # R-CLAUDE-R3D-D1-MAPA-DUZA-UPROSZCZENIA-20261230: both sides of the
+      # large-map thresholds of mapRenderStyle.ts, with the drawn object counts
+      # compared in entry.ts. Local run of the six, one by one, 4 shared cores,
+      # 2026-12-30: 60 s medium, 61 s high (CI time not measured yet).
       # map_flat, map_flattened, map_hills, map_mountains and map_forest (deposits
       # and improvements, R-CLAUDE-R3D-D1-SCENY-ZLOZA-ULEPSZENIA-20261224):
       # 0.28-0.52 / 0.9883-0.9951, worst ROI SSIM 0.9149 zloze_zelazo@15,7; each of
       # the 91 objects left out alone fails, narrowest wyrab@13,8 (0.8806).
-      - name: Web compare at quality high (MSAA, llvmpipe reference, 66 scenes)
+      # zoom_one..four_near / _far (both sides of the four zoom-out thresholds,
+      # R-CLAUDE-R3D-D1-ZOOM-POZIOMY-SCENA-20261230): 960 x 600 CSS at device
+      # pixel ratio 2, the page also bisects the web thresholds and compares
+      # every switched count with Rust (README, "Zoom-out thresholds").
+      # walls_stone_age, walls_greek and walls_rome (walled and palisaded cities,
+      # R-CLAUDE-R3D-D1-SCENA-MIASTA-MURY-20261230): 0.46-0.53 / 0.9862-0.9873,
+      # worst ROI SSIM 0.9386 owner@10,6#0; no wall, stone instead of the palisade,
+      # the wrong age and a wrong owner colour fail (README, "City walls").
+      # unit_set_a to unit_set_e (every unit of units.json,
+      # R-CLAUDE-R3D-D1-SCENA-JEDNOSTKI-KOMPLET-20261230): 0.54-0.60 / 0.9883-0.9889,
+      # worst ROI SSIM 0.9249; each of the 77 models left out or drawn as another unit
+      # of its category fails; tests/unit_catalog.rs keeps the list equal to units.json.
+      # revolt and revolt_far (revolt sprite of a city at two camera distances,
+      # R-CLAUDE-R3D-D1-SCENA-MIASTO-BUNT-20261230): 0.55-0.59 / 0.9908-0.9913,
+      # worst ROI SSIM 0.9873; a missing, misplaced, mis-scaled or wrongly covered
+      # flame or one over a calm city fails.
+      # wonder_ruins, wonder_ruins_b and wonder_ruins_c (the ruin of every wonder,
+      # R-CLAUDE-R3D-D1-SCENA-CUDA-RUINA-20261230): 0.18-0.23 / 0.9909-0.9928,
+      # worst ROI SSIM 0.9427; a missing ruin, the standing wonder or another model
+      # turns a ROI of every wonder red, a body that keeps its colours under the grey
+      # banner one of 18 wonders (not hamonga, grey stone only);
+      # tests/wonders_web_parity.rs compares the data.
+      # fog_sight, stack_moved, unit_embarked and city_entered (the frame after a
+      # march, R-CLAUDE-R3D-D1-SCENY-MGLA-RUCH-20261225): 0.16-0.46 /
+      # 0.9871-0.9961, worst ROI SSIM 0.9295 stack@11,7.
+      # Each side computes the frame from the state before the order; every object
+      # left out or drawn in spite of the fog, a missing boat or stack badge, a
+      # token behind its city and the draw order without group orders fail.
+      - name: Web compare at quality high (MSAA, llvmpipe reference, 101 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest zoom_one_near zoom_one_far zoom_two_near zoom_two_far zoom_three_near zoom_three_far zoom_four_near zoom_four_far lite_medium_at lite_medium_above lite_large_at lite_large_above river_fast_below river_fast_at unit_set_a unit_set_b unit_set_c unit_set_d unit_set_e revolt revolt_far wonder_ruins wonder_ruins_b wonder_ruins_c walls_stone_age walls_greek walls_rome battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |
@@ -364,6 +419,28 @@ jobs:
       - name: Missing llvmpipe driver is an error (negative test of the high reference)
         if: success() || failure()
         run: tools/web_compare/check-reference.sh "$WEB_COMPARE_WORK" "$CARGO_TARGET_DIR/web_compare/high/terrain"
+
+      # Quality `low` (R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230): the game's
+      # low map quality is renderQuality + mapDetailQuality low on both sides
+      # (lite coast, 14 clouds, pixel ratio 1; no shadows, no MSAA, SwiftShader
+      # reference), with the same compare.mjs thresholds. Representative map
+      # scenes: terrain, rivers, fog, cities, units, map objects, coast, clouds.
+      # checkLowQuality of entry.ts fails a scene whose web or Rust frame is not
+      # low, so a medium frame can not pass here (README, "Quality low").
+      - name: Web compare at quality low (lite coast and clouds, 16 scenes)
+        if: success() || failure()
+        env:
+          WEB_COMPARE_SCENES: terrain large rivers fog fog_edge fog_objects cities units improvements resources villages coast shore clouds map_forest relief_objects
+          WEB_COMPARE_QUALITY: low
+          WEB_COMPARE_OUT: low
+        run: |
+          set -o pipefail
+          tools/web_compare/run.sh "$WEB_COMPARE_WORK" 2>&1 | tee "$RUNNER_TEMP/web-compare-low.log"
+          if grep -q 'SKIPPED \[web_compare\]' "$RUNNER_TEMP/web-compare-low.log"; then
+            echo "::error::gpu_web_compare skipped: no wgpu adapter (lavapipe missing)"
+            exit 1
+          fi
+          grep -q 'WEB COMPARE quality=Low msaa samples=1' "$RUNNER_TEMP/web-compare-low.log" || { echo "::error::low step did not draw quality low"; exit 1; }
 
       # Trend baseline (R-CLAUDE-D5-WEB-COMPARE-TREND-20261225): the metrics.json-only artifact
       # web-compare-baseline-<run_id> of the newest successful push run of this workflow on the wip branch
@@ -423,7 +500,7 @@ jobs:
 
       - name: Upload screenshots, diff and metrics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: web-compare-${{ github.run_id }}
           path: |
@@ -469,7 +546,7 @@ jobs:
       - name: Upload baseline artifact (green push on wip only)
         if: success() && github.event_name == 'push' && github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220' && steps.baseline-out.outputs.scenes > 0
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: web-compare-baseline-${{ github.run_id }}
           path: ${{ runner.temp }}/web-compare-baseline-out
@@ -485,10 +562,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
 
