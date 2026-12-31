@@ -125,6 +125,15 @@ build_script_alive() {
   done
   return 1
 }
+# Diagnostyka: pid, ppid i cmdline samego CARGO_PID oraz jego potomkow (bez procesow hosta).
+diag_cargo_tree() {
+  local p ppid cmd
+  for p in "$CARGO_PID" $(descendants "$CARGO_PID"); do
+    ppid=$(sed 's/.*) //' "/proc/$p/stat" 2>/dev/null | awk '{print $2}')
+    cmd=$(2>/dev/null tr '\0' ' ' <"/proc/$p/cmdline")
+    echo "pid=$p ppid=${ppid:-?} ${cmd:-<brak cmdline>}"
+  done
+}
 CARGO_PATS=()
 stop_cargo() {
   local pat left kids
@@ -428,7 +437,7 @@ if command -v cargo >/dev/null 2>&1; then
     done
     if [ "$bs" -eq 0 ]; then
       echo "  diag  drzewo procesow cargo (pid $CARGO_PID):"
-      pgrep -a -f 'cargo|rustc|build-script|build_script' 2>/dev/null | head -20 | sed 's/^/  diag    /'
+      diag_cargo_tree | sed 's/^/  diag    /'
       echo "  diag  katalogi build: ${CARGO_BUILD_BUILD_DIR:-<domyslnie w target>}; \$ROOT/debug/build: $(find "$ROOT/debug/build" -mindepth 1 -maxdepth 1 2>/dev/null | wc -l) wpisow"
     fi
     check "prawdziwy cargo build: proces build-script-build wystartowal" [ "$bs" -eq 1 ]
