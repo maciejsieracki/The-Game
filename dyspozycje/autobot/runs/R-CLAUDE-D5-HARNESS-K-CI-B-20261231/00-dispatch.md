@@ -31,3 +31,8 @@ R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agen
 ## DOPISEK działu (po rundzie 1, 2026-12-31) — sprawa techniczna, wariant (a)
 Nagłówek run-k08c-podzial-pin.mjs podaje nieaktualny pin (edb8fb56), a harness jest napisany i zielony przy 9b019a7d8. Allowlista rozszerzona WYŁĄCZNIE o komentarz nagłówkowy tego pliku (linia z nazwą pinu): poprawić na 9b019a7d8. Kodu, zakresów i oczekiwań harnessu nie zmieniać. Komentarz pozostaje w języku, w którym jest; jeśli check-new-code-en go zgłosi, przepisać tę linię po angielsku.
 Numeracja rund: limit 10 (decyzja właściciela w sesji D5).
+
+## DOPISEK działu (po obronie rundy 2, 2026-12-31) — rozstrzygnięcia
+- Pkt 2 (trailer): istniejące commity zostają bez zmian; to nie jest wada tematu i nie wymaga amend.
+- Pkt 4 (nagłówki 15 czerwonych harnessów): wariant (b) — nie ruszać w tym temacie; należą do ewentualnego tematu repinu.
+Obie sprawy są zamknięte, nie są decyzją człowieka. Następny etap: Final Control.
