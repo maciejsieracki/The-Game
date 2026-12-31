@@ -233,6 +233,9 @@ pub fn run_click(
         return Ok(ClickEffect::None);
     }
     let adapter = engine.adapter();
+    if super::field_battle::covers_map(adapter.state()) {
+        return Ok(ClickEffect::None);
+    }
     let visible = |h: HexCoord| hex_visible(scene, h);
     let order = click_order(
         adapter.state(),
@@ -1391,8 +1394,10 @@ mod tests {
         w.select(WARRIOR);
         assert!(reloaded(w.click(foe)));
         assert_eq!(w.unit_at(WARRIOR), (130, 60), "next to the target");
-        let plan = w.plan_of(WARRIOR).expect("plan");
-        assert_eq!(plan, (foe, Some(FOE)), "with the attack");
+        // Web `tryLaunchMarchAttack` (`main.ts:31132-31143` @ `07d2fbd72`): the segment ends next to the
+        // target, so the plan is cleared (`clearPlannedMarch(id, true)`) and the battle window opens at once.
+        assert_eq!(w.plan_of(WARRIOR), None, "plan consumed by the attack");
+        assert!(w.read(|s| s.field_battle.is_some()), "with the attack");
 
         place(&mut war, &[(WARRIOR, (130, 60))]);
         let mut w = Window::load(&war, 1.0);
