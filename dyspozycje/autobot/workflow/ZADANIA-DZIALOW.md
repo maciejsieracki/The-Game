@@ -293,7 +293,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 4. M07E1 — dokończenie M07E1 (jeśli niedomknięte).  ✅ ZROBIONE przed działem D4, potwierdzone przez FC poz. 1 2026-12-23: na wip 0f7e9f60d, b812be34e
 5. M18 — moduł M18 wg planu.  ✅ ZROBIONE przed działem D4, potwierdzone przez FC poz. 1 2026-12-23: na wip 7404302d1, 09d087b3e
 6. GENOPTS-GENERATE — pełne genOpts → generate_map (wszystkie opcje z kreatora jak web).  ✅ ZROBIONE 2026-12-23 FC PASS (runda 2) na wip 552b823b9, -fc rust-port-wip/claude-d4-genopts-generate-fc@d3f913b66
-7. TERENY-8 — [OPUS/low] 8 terenów w PlayableTerrain + forest, migracja „Forest” (Q54 / MAPGEN-E1).  ✅ FC PASS-WITH-NOTES (r5), -fc rust-port-wip/claude-d4-tereny-8-fc@50ba9c4b23, do integracji
+7. TERENY-8 — [OPUS/low] 8 terenów w PlayableTerrain + forest, migracja „Forest” (Q54 / MAPGEN-E1).  ✅ FC PASS-WITH-NOTES (r5), -fc rust-port-wip/claude-d4-tereny-8-fc@5bd068d55a, do integracji
 8. RZEKI-ZLOZA-PLONY — [OPUS/low] wpływ rzek/złóż na plony i ruch jak web (MAPGEN-D2-B). Bez zapisu gliny/koni w stanie i bez ery złóż: to poz. 21 i 22.
 9. WIOSKI-ZDEJMOWANIE — [OPUS/low] zdejmowanie wiosek przy generacji/starcie jak web. Bez marszu AI do wiosek: to poz. 23.  ➡ SCALONE w poz. 47 (orkiestrator 2026-12-31): nie podejmować osobno.
 10. CIV-PM-COUNT — [OPUS/low] civTypesCount/cityStatesCount przekazane do generatora jak web. + „Trudność miast-państw: Wyłączone” ma blokować powstanie PM jak web (uwaga STAN-MAPGEN; main.ts:44436-44438).  ✅
