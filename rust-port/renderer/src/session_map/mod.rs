@@ -176,7 +176,7 @@ fn expand_runs<T: Copy>(
         return Err(SessionMapError::OddRuns(field));
     }
     let mut out = Vec::with_capacity(expected);
-    for pair in runs.chunks_exact(2) {
+    for pair in runs.as_chunks::<2>().0 {
         let v = value(pair[0])?;
         let len = usize::try_from(pair[1]).unwrap_or(usize::MAX);
         if len == 0 {

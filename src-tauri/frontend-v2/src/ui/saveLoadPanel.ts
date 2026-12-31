@@ -44,18 +44,22 @@ export function renderSaveLoadPanel<S>(doc: Document, options: SaveLoadPanelOpti
     statusText = text;
     status.textContent = text();
   };
+  /** A save or a load of these buttons is running. */
+  let busy = false;
+  // The enabled state is read again too: the quick save key may have made the first save.
   const draw = () => {
     saveButton.textContent = t('save-game');
     loadButton.textContent = t('load-game');
+    saveButton.disabled = busy;
+    loadButton.disabled = busy || !actions.hasSave();
     loadButton.title = actions.hasSave() ? '' : t('save-none');
     status.textContent = statusText();
   };
-  loadButton.disabled = !actions.hasSave();
   draw();
   registerRedraw?.(draw);
-  const setBusy = (busy: boolean) => {
-    saveButton.disabled = busy;
-    loadButton.disabled = busy || !actions.hasSave();
+  const setBusy = (value: boolean) => {
+    busy = value;
+    draw();
   };
   saveButton.addEventListener('click', () => {
     if (actions.busy) return;

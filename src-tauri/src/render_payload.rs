@@ -511,7 +511,7 @@ pub fn decode_map(map: &CompactMap) -> Result<MapViewDto, DecodeError> {
         return err("terrain.runs has an odd length");
     }
     let mut hexes: Vec<HexStaticDto> = Vec::with_capacity(cells);
-    for pair in map.terrain.runs.chunks_exact(2) {
+    for pair in map.terrain.runs.as_chunks::<2>().0 {
         let Some(terrain) = map.terrain.dict.get(pair[0] as usize).copied() else {
             return err(format!("terrain dict index {} out of range", pair[0]));
         };
@@ -677,7 +677,7 @@ pub fn decode_frame(
         return err("fog has an odd length");
     }
     let mut state: Vec<FogState> = Vec::with_capacity(cells);
-    for pair in frame.fog.chunks_exact(2) {
+    for pair in frame.fog.as_chunks::<2>().0 {
         let Some(fog) = u8::try_from(pair[0]).ok().and_then(FogState::from_code) else {
             return err(format!("unknown fog code {}", pair[0]));
         };

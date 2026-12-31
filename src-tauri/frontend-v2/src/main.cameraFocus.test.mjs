@@ -29,7 +29,29 @@ for (const key of ['window', 'document', 'navigator', 'localStorage', 'Node', 'E
   'KeyboardEvent', 'HTMLElement']) {
   Object.defineProperty(globalThis, key, { value: key === 'window' ? W : W[key], configurable: true, writable: true });
 }
-W.HTMLCanvasElement.prototype.getContext = () => null; // no canvas in jsdom; a click needs only its size
+// No pixels in jsdom. The context only records the dots of the minimap: each arc filled with its colour, once the
+// test has given the canvas an `arcs` list.
+W.HTMLCanvasElement.prototype.getContext = function getContext() {
+  const canvas = this;
+  return new Proxy({}, {
+    set: (target, name, value) => {
+      if (name === 'fillStyle') canvas.fillColor = value;
+      target[name] = value;
+      return true;
+    },
+    get: (_, name) => {
+      if (name === 'then') return undefined; // not a thenable: `await` on the context must not hang
+      if (name === 'arc') return (x, y, r) => { canvas.arc = { x, y, r }; };
+      if (name === 'fill') {
+        return () => {
+          if (canvas.arcs && canvas.arc) canvas.arcs.push({ ...canvas.arc, color: canvas.fillColor });
+          canvas.arc = null;
+        };
+      }
+      return () => {};
+    },
+  });
+};
 W.HTMLCanvasElement.prototype.getBoundingClientRect = () => ({ left: 0, top: 0, width: 280, height: 170 });
 
 const fixture = JSON.parse(readFileSync(join(root, 'src/rendering/fixtures/render-session-full.json'), 'utf8'));
@@ -151,6 +173,17 @@ function clickMinimap(q, r) {
     clientY: 85 + (1.5 * r + pad - spanY / 2) * scale,
   }));
 }
+/** Canvas pixel of the centre of a hex on the minimap: the point `clickMinimap` clicks. */
+function minimapPoint(q, r) {
+  const S = Math.sqrt(3);
+  const pad = 0.55 * S;
+  const spanX = S * (COLS - 1 + (ROWS - 1) / 2) + 2 * pad;
+  const spanY = 1.5 * (ROWS - 1) + 2 * pad;
+  const scale = Math.min(280 / spanX, 170 / spanY);
+  return { x: 140 + (S * (q + r / 2) + pad - spanX / 2) * scale, y: 85 + (1.5 * r + pad - spanY / 2) * scale };
+}
+const OWN_UNIT_COLOR = '#3b7dd8'; // the colour of owner 1 in `rendered`
+const near = (dot, point) => Math.hypot(dot.x - point.x, dot.y - point.y) < 2;
 const armyButton = () => {
   assert.equal($$('.civ-map-toolbar').length, 1, 'exactly one toolbar');
   return $('.civ-map-toolbar [data-act="army"]');
@@ -208,6 +241,18 @@ test('army list shows units where the 3D window moved them', async () => {
   await openArmies();
   assert.match(row('Zwiadowca').textContent, /\(5, 0\).*Ruch wykorzystany w tej turze/);
   assert.deepEqual(await focusOf(() => row('Zwiadowca').click()), [hex(5, 0)]);
+});
+
+test('army list opened: the minimap draws the units where the 3D window moved them', async () => {
+  await startGame();
+  const canvas = $('.civ-minimap-hud canvas');
+  // The 3D window moves a unit without a message to main: the minimap keeps the old hex until the list opens.
+  Object.assign(rust.units.find((u) => u.id === 11), { q: 5, r: 0 });
+  canvas.arcs = [];
+  await openArmies();
+  const own = canvas.arcs.filter((dot) => dot.color === OWN_UNIT_COLOR);
+  assert.ok(own.some((dot) => near(dot, minimapPoint(5, 0))), 'the unit on its new hex');
+  assert.ok(!own.some((dot) => near(dot, minimapPoint(3, 0))), 'no unit on its old hex');
 });
 
 test('Space goes round the armies with moves and closes the list', async () => {

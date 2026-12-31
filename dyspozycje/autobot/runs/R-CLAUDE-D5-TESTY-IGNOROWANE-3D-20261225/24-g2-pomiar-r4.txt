@@ -1,0 +1,526 @@
+# G2 r4 - pomiar lavapipe, 14 testow #[ignore], jeden po drugim (node tools/ignorowane-testy.mjs --uruchom --tylko Txx), commit 77b9806155 + poprawka listy (WGPU_* / runtime.rs:3064)
+# env: CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=2 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_TEST_OPT_LEVEL=1 RUSTUP_TOOLCHAIN=1.100.1 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json REQUIRE_GPU=1 (runner); limit 900 s; kompilacja w kroku budowy runnera, przed zegarem testu
+
+=== T01
+## Testy #[ignore] gpu3d i renderera (reczny przebieg)
+
+Kazdy test uruchamiany osobno. Sekcja testu jest dopisywana, gdy test sie skonczy, wiec przerwany przebieg pokazuje, co bylo zrobione i co bylo w toku. Czas real i user w sekundach; kompilacja jest przed startem zegara. Pomiary bez progow.
+
+W toku: T01 `gpu3d::runtime::tests::perf_large_map_frame_times` (limit 900 s)
+
+### T01 `gpu3d::runtime::tests::perf_large_map_frame_times`: OK
+
+| wynik | real s | user s | przyczyna |
+|---|---|---|---|
+| OK | 32.0 | 31.8 | - |
+
+Dowod uruchomienia (wiersze libtest z wyjscia testu):
+
+```text
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 374 filtered out; finished in 31.89s
+```
+
+<details><summary>T01 perf_large_map_frame_times: OK</summary>
+
+```text
+| kadr | preset | sciezka | CPU batche ms | CPU+GPU klatka ms | batche | draw calle | trojkaty |
+| start | Low | legacy | 2.0 | 199.5 | 544 | 544 | 443852 |
+| start | Low | cached | 0.3 | 40.3 | 544 | 544 | 443852 |
+| start | Medium | legacy | 2.2 | 205.4 | 544 | 544 | 443852 |
+| start | Medium | cached | 0.3 | 36.9 | 544 | 544 | 443852 |
+| start | High | legacy | 2.1 | 211.9 | 544 | 544 | 443852 |
+| start | High | cached | 0.3 | 45.5 | 544 | 544 | 443852 |
+| maxZoom | Low | legacy | 2.3 | 210.0 | 544 | 544 | 443852 |
+| maxZoom | Low | cached | 0.4 | 37.3 | 544 | 544 | 443852 |
+| maxZoom | Medium | legacy | 2.2 | 210.9 | 544 | 544 | 443852 |
+| maxZoom | Medium | cached | 0.4 | 37.2 | 544 | 544 | 443852 |
+| maxZoom | High | legacy | 2.2 | 209.2 | 544 | 544 | 443852 |
+| maxZoom | High | cached | 0.3 | 47.5 | 544 | 544 | 443852 |
+```
+</details>
+Wynik: 1 z 1 zielone.
+
+Niedzialajacych testow: 0.
+
+=== T02
+## Testy #[ignore] gpu3d i renderera (reczny przebieg)
+
+Kazdy test uruchamiany osobno. Sekcja testu jest dopisywana, gdy test sie skonczy, wiec przerwany przebieg pokazuje, co bylo zrobione i co bylo w toku. Czas real i user w sekundach; kompilacja jest przed startem zegara. Pomiary bez progow.
+
+W toku: T02 `gpu3d::runtime::tests::perf_window_frame_handoff` (limit 900 s)
+
+### T02 `gpu3d::runtime::tests::perf_window_frame_handoff`: OK
+
+| wynik | real s | user s | przyczyna |
+|---|---|---|---|
+| OK | 86.3 | 95.4 | - |
+
+Dowod uruchomienia (wiersze libtest z wyjscia testu):
+
+```text
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 374 filtered out; finished in 86.24s
+```
+
+<details><summary>T02 perf_window_frame_handoff: OK</summary>
+
+```text
+adapter: name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+| Rgba8UnormSrgb | (960, 540) | battle=false | render+oddanie 42.47 ms |
+| Rgba8UnormSrgb | (960, 540) | battle=true | render+oddanie 1384.99 ms |
+| Rgba8UnormSrgb | (960, 540) | samo oddanie klatki 7.71 ms |
+| Bgra8UnormSrgb | (960, 540) | battle=false | render+oddanie 44.96 ms |
+| Bgra8UnormSrgb | (960, 540) | battle=true | render+oddanie 1383.40 ms |
+| Bgra8UnormSrgb | (960, 540) | samo oddanie klatki 7.98 ms |
+| Bgra8Unorm | (960, 540) | battle=false | render+oddanie 38.46 ms |
+| Bgra8Unorm | (960, 540) | battle=true | render+oddanie 1404.88 ms |
+| Bgra8Unorm | (960, 540) | samo oddanie klatki 4.23 ms |
+| Bgra8UnormSrgb | (1920, 1080) | battle=false | render+oddanie 45.53 ms |
+| Bgra8UnormSrgb | (1920, 1080) | battle=true | render+oddanie 1111.20 ms |
+| Bgra8UnormSrgb | (1920, 1080) | samo oddanie klatki 7.07 ms |
+```
+</details>
+Wynik: 1 z 1 zielone.
+
+Niedzialajacych testow: 0.
+
+=== T03
+## Testy #[ignore] gpu3d i renderera (reczny przebieg)
+
+Kazdy test uruchamiany osobno. Sekcja testu jest dopisywana, gdy test sie skonczy, wiec przerwany przebieg pokazuje, co bylo zrobione i co bylo w toku. Czas real i user w sekundach; kompilacja jest przed startem zegara. Pomiary bez progow.
+
+W toku: T03 `gpu3d::resize_leak_tests::battle_over_a_drawn_map_changes_free_gpu_resources` (limit 900 s)
+
+### T03 `gpu3d::resize_leak_tests::battle_over_a_drawn_map_changes_free_gpu_resources`: OK
+
+| wynik | real s | user s | przyczyna |
+|---|---|---|---|
+| OK | 49.2 | 51.2 | - |
+
+Dowod uruchomienia (wiersze libtest z wyjscia testu):
+
+```text
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 374 filtered out; finished in 49.18s
+```
+
+<details><summary>T03 battle_over_a_drawn_map_changes_free_gpu_resources: OK</summary>
+
+```text
+leak: battle GpuCopy map=true: llvmpipe (LLVM 20.1.2, 256 bits) ["buffers", "textures", "views", "bind groups", "pipelines", "shaders", "samplers"], then allocations and bytes of [buffers, textures], hal counters UNAVAILABLE (all 0: wgpu feature `counters` is off)
+leak: battle GpuCopy map=true c1 (320, 180) x1 z0.1: [1696, 5, 0, 22, 9, 1, 3] Some([(1699, 6092080), (26, 9853184)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c1 (200, 200) x1.5 z0.3: [1696, 5, 0, 22, 9, 1, 3] Some([(1699, 6092080), (26, 9725184)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c1 (241, 133) x2 z0.55: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9587968)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c1 (96, 160) x1 z0.95: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9492224)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c1 (400, 225) x1.5 z0.1: [1696, 5, 0, 22, 9, 1, 3] Some([(1699, 6092080), (26, 10121984)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c2 (320, 180) x1 z0.1: [1696, 5, 0, 22, 9, 1, 3] Some([(1699, 6092080), (26, 9853184)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c2 (200, 200) x1.5 z0.3: [1696, 5, 0, 22, 9, 1, 3] Some([(1699, 6092080), (26, 9725184)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c2 (241, 133) x2 z0.55: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9587968)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c2 (96, 160) x1 z0.95: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9492224)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c2 (400, 225) x1.5 z0.1: [1696, 5, 0, 22, 9, 1, 3] Some([(1699, 6092080), (26, 10121984)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c3 (320, 180) x1 z0.1: [1696, 5, 0, 22, 9, 1, 3] Some([(1699, 6092080), (26, 9853184)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c3 (200, 200) x1.5 z0.3: [1696, 5, 0, 22, 9, 1, 3] Some([(1699, 6092080), (26, 9725184)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c3 (241, 133) x2 z0.55: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9587968)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c3 (96, 160) x1 z0.95: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9492224)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c3 (400, 225) x1.5 z0.1: [1696, 5, 0, 22, 9, 1, 3] Some([(1699, 6092080), (26, 10121984)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c4 (320, 180) x1 z0.1: [1696, 5, 0, 22, 9, 1, 3] Some([(1699, 6092080), (26, 9853184)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c4 (200, 200) x1.5 z0.3: [1696, 5, 0, 22, 9, 1, 3] Some([(1699, 6092080), (26, 9725184)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c4 (241, 133) x2 z0.55: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9587968)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c4 (96, 160) x1 z0.95: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9492224)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuCopy map=true c4 (400, 225) x1.5 z0.1: [1696, 5, 0, 22, 9, 1, 3] Some([(1699, 6092080), (26, 10121984)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true: llvmpipe (LLVM 20.1.2, 256 bits) ["buffers", "textures", "views", "bind groups", "pipelines", "shaders", "samplers"], then allocations and bytes of [buffers, textures], hal counters UNAVAILABLE (all 0: wgpu feature `counters` is off)
+leak: battle GpuBlit map=true c1 (320, 180) x1 z0.1: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9853184)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c1 (200, 200) x1.5 z0.3: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9725184)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c1 (241, 133) x2 z0.55: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9587968)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c1 (96, 160) x1 z0.95: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9492224)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c1 (400, 225) x1.5 z0.1: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 10121984)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c2 (320, 180) x1 z0.1: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9853184)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c2 (200, 200) x1.5 z0.3: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9725184)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c2 (241, 133) x2 z0.55: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9587968)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c2 (96, 160) x1 z0.95: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9492224)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c2 (400, 225) x1.5 z0.1: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 10121984)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c3 (320, 180) x1 z0.1: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9853184)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c3 (200, 200) x1.5 z0.3: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9725184)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c3 (241, 133) x2 z0.55: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9587968)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c3 (96, 160) x1 z0.95: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9492224)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c3 (400, 225) x1.5 z0.1: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 10121984)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c4 (320, 180) x1 z0.1: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9853184)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c4 (200, 200) x1.5 z0.3: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9725184)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c4 (241, 133) x2 z0.55: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9587968)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c4 (96, 160) x1 z0.95: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 9492224)]) [0, 0, 0, 0, 0, 0, 0, 0]
+leak: battle GpuBlit map=true c4 (400, 225) x1.5 z0.1: [1696, 5, 0, 23, 9, 1, 3] Some([(1699, 6092080), (26, 10121984)]) [0, 0, 0, 0, 0, 0, 0, 0]
+```
+</details>
+Wynik: 1 z 1 zielone.
+
+Niedzialajacych testow: 0.
+
+=== T04
+## Testy #[ignore] gpu3d i renderera (reczny przebieg)
+
+Kazdy test uruchamiany osobno. Sekcja testu jest dopisywana, gdy test sie skonczy, wiec przerwany przebieg pokazuje, co bylo zrobione i co bylo w toku. Czas real i user w sekundach; kompilacja jest przed startem zegara. Pomiary bez progow.
+
+W toku: T04 `gpu3d::map_ui_tests::map_ui_cost_168x120` (limit 900 s)
+
+### T04 `gpu3d::map_ui_tests::map_ui_cost_168x120`: OK
+
+| wynik | real s | user s | przyczyna |
+|---|---|---|---|
+| OK | 19.3 | 19.2 | - |
+
+Dowod uruchomienia (wiersze libtest z wyjscia testu):
+
+```text
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 374 filtered out; finished in 19.27s
+```
+
+<details><summary>T04 map_ui_cost_168x120: OK</summary>
+
+```text
+borders: median 8.90 ms, max 13.70 ms
+trade routes: median 8.59 ms, max 9.91 ms
+city panel: median 8.55 ms, max 9.09 ms
+equal state: median 0.00 ms, max 0.00 ms
+```
+</details>
+Wynik: 1 z 1 zielone.
+
+Niedzialajacych testow: 0.
+
+=== T05
+## Testy #[ignore] gpu3d i renderera (reczny przebieg)
+
+Kazdy test uruchamiany osobno. Sekcja testu jest dopisywana, gdy test sie skonczy, wiec przerwany przebieg pokazuje, co bylo zrobione i co bylo w toku. Czas real i user w sekundach; kompilacja jest przed startem zegara. Pomiary bez progow.
+
+W toku: T05 `gpu3d::scene::tests::window_decor_cost_168x120` (limit 900 s)
+
+### T05 `gpu3d::scene::tests::window_decor_cost_168x120`: OK
+
+| wynik | real s | user s | przyczyna |
+|---|---|---|---|
+| OK | 19.8 | 19.7 | - |
+
+Dowod uruchomienia (wiersze libtest z wyjscia testu):
+
+```text
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 374 filtered out; finished in 19.80s
+```
+
+<details><summary>T05 window_decor_cost_168x120: OK</summary>
+
+```text
+1330 forests, 1127 batches
+1 decor: first sync: median 18.686 ms
+2 decor: equal frame: median 0.066 ms
+3 decor: one hex cleared: median 0.419 ms
+4 list: first export: median 17.215 ms
+5 list: equal frame: median 15.109 ms
+6 list: equal frame, no forest / desert: median 14.227 ms
+7 apply: equal frame: median 6.123 ms
+8 apply: one hex cleared: median 6.008 ms
+9 list: one hex cleared: median 14.544 ms
+```
+</details>
+Wynik: 1 z 1 zielone.
+
+Niedzialajacych testow: 0.
+
+=== T06
+## Testy #[ignore] gpu3d i renderera (reczny przebieg)
+
+Kazdy test uruchamiany osobno. Sekcja testu jest dopisywana, gdy test sie skonczy, wiec przerwany przebieg pokazuje, co bylo zrobione i co bylo w toku. Czas real i user w sekundach; kompilacja jest przed startem zegara. Pomiary bez progow.
+
+W toku: T06 `gpu3d::scene::tests::window_overlay_cost_168x120` (limit 900 s)
+
+### T06 `gpu3d::scene::tests::window_overlay_cost_168x120`: OK
+
+| wynik | real s | user s | przyczyna |
+|---|---|---|---|
+| OK | 19.6 | 19.6 | - |
+
+Dowod uruchomienia (wiersze libtest z wyjscia testu):
+
+```text
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 374 filtered out; finished in 19.62s
+```
+
+<details><summary>T06 window_overlay_cost_168x120: OK</summary>
+
+```text
+no overlay: equal frame 12.078 ms, object list 16.139 ms, labels per frame 0.055 ms
+world overlays: equal frame 12.278 ms, object list 16.382 ms, labels per frame 1.349 ms
+city panel: equal frame 12.764 ms, object list 16.697 ms, labels per frame 0.261 ms
+```
+</details>
+Wynik: 1 z 1 zielone.
+
+Niedzialajacych testow: 0.
+
+=== T07
+## Testy #[ignore] gpu3d i renderera (reczny przebieg)
+
+Kazdy test uruchamiany osobno. Sekcja testu jest dopisywana, gdy test sie skonczy, wiec przerwany przebieg pokazuje, co bylo zrobione i co bylo w toku. Czas real i user w sekundach; kompilacja jest przed startem zegara. Pomiary bez progow.
+
+W toku: T07 `gpu3d::scene::tests::window_unit_owner_cost_168x120` (limit 900 s)
+
+### T07 `gpu3d::scene::tests::window_unit_owner_cost_168x120`: OK
+
+| wynik | real s | user s | przyczyna |
+|---|---|---|---|
+| OK | 30.5 | 29.9 | - |
+
+Dowod uruchomienia (wiersze libtest z wyjscia testu):
+
+```text
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 374 filtered out; finished in 30.48s
+```
+
+<details><summary>T07 window_unit_owner_cost_168x120: OK</summary>
+
+```text
+640 units: equal frame 17.501 ms, object list 275.786 ms
+```
+</details>
+Wynik: 1 z 1 zielone.
+
+Niedzialajacych testow: 0.
+
+=== T08
+## Testy #[ignore] gpu3d i renderera (reczny przebieg)
+
+Kazdy test uruchamiany osobno. Sekcja testu jest dopisywana, gdy test sie skonczy, wiec przerwany przebieg pokazuje, co bylo zrobione i co bylo w toku. Czas real i user w sekundach; kompilacja jest przed startem zegara. Pomiary bez progow.
+
+W toku: T08 `gpu3d::siege_tests::perf_bars_to_the_camera` (limit 900 s)
+
+### T08 `gpu3d::siege_tests::perf_bars_to_the_camera`: OK
+
+| wynik | real s | user s | przyczyna |
+|---|---|---|---|
+| OK | 20.1 | 20.0 | - |
+
+Dowod uruchomienia (wiersze libtest z wyjscia testu):
+
+```text
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 374 filtered out; finished in 20.05s
+```
+
+<details><summary>T08 perf_bars_to_the_camera: OK</summary>
+
+```text
+bars ram: 12 units, 3.3 us per frame (CPU)
+bars both: 8 units, 2.2 us per frame (CPU)
+bars catapult: 8 units, 2.3 us per frame (CPU)
+```
+</details>
+Wynik: 1 z 1 zielone.
+
+Niedzialajacych testow: 0.
+
+=== T09
+## Testy #[ignore] gpu3d i renderera (reczny przebieg)
+
+Kazdy test uruchamiany osobno. Sekcja testu jest dopisywana, gdy test sie skonczy, wiec przerwany przebieg pokazuje, co bylo zrobione i co bylo w toku. Czas real i user w sekundach; kompilacja jest przed startem zegara. Pomiary bez progow.
+
+W toku: T09 `gpu3d::siege_tests::perf_siege_step_and_frame` (limit 900 s)
+
+### T09 `gpu3d::siege_tests::perf_siege_step_and_frame`: OK
+
+| wynik | real s | user s | przyczyna |
+|---|---|---|---|
+| OK | 30.4 | 31.2 | - |
+
+Dowod uruchomienia (wiersze libtest z wyjscia testu):
+
+```text
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 374 filtered out; finished in 30.34s
+```
+
+<details><summary>T09 perf_siege_step_and_frame: OK</summary>
+
+```text
+tick 1x: median/max (0.04, 1.64) ms (n=400)
+render 1x name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)": (967.4, 973.8) ms
+tick 16x: median/max (0.05, 2.53) ms (n=400)
+render 16x name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)": (767.1, 913.8) ms
+tick 512x: median/max (0.07, 2.82) ms (n=400)
+render 512x name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)": (970.9, 1009.9) ms
+copy of a state with 20160 tiles: 0.49 ms
+engine step 1x: median/max (0.032, 0.993) ms
+```
+</details>
+Wynik: 1 z 1 zielone.
+
+Niedzialajacych testow: 0.
+
+=== T10
+## Testy #[ignore] gpu3d i renderera (reczny przebieg)
+
+Kazdy test uruchamiany osobno. Sekcja testu jest dopisywana, gdy test sie skonczy, wiec przerwany przebieg pokazuje, co bylo zrobione i co bylo w toku. Czas real i user w sekundach; kompilacja jest przed startem zegara. Pomiary bez progow.
+
+W toku: T10 `gpu3d::siege_tests::perf_battle_panels` (limit 900 s)
+
+### T10 `gpu3d::siege_tests::perf_battle_panels`: OK
+
+| wynik | real s | user s | przyczyna |
+|---|---|---|---|
+| OK | 22.1 | 22.1 | - |
+
+Dowod uruchomienia (wiersze libtest z wyjscia testu):
+
+```text
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 374 filtered out; finished in 22.10s
+```
+
+<details><summary>T10 perf_battle_panels: OK</summary>
+
+```text
+panels: 88501 B in 442 messages
+panels without a change: median 0.67 us, p99 0.96 us (n=16493)
+panels with a change: median 9.42 us, p99 23.50 us (n=442)
+```
+</details>
+Wynik: 1 z 1 zielone.
+
+Niedzialajacych testow: 0.
+
+=== T11
+## Testy #[ignore] gpu3d i renderera (reczny przebieg)
+
+Kazdy test uruchamiany osobno. Sekcja testu jest dopisywana, gdy test sie skonczy, wiec przerwany przebieg pokazuje, co bylo zrobione i co bylo w toku. Czas real i user w sekundach; kompilacja jest przed startem zegara. Pomiary bez progow.
+
+W toku: T11 `gpu3d::state_event::tests::perf_refresh_reads_on_the_largest_map` (limit 900 s)
+
+### T11 `gpu3d::state_event::tests::perf_refresh_reads_on_the_largest_map`: OK
+
+| wynik | real s | user s | przyczyna |
+|---|---|---|---|
+| OK | 355.5 | 354.8 | - |
+
+Dowod uruchomienia (wiersze libtest z wyjscia testu):
+
+```text
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 374 filtered out; finished in 355.44s
+```
+
+<details><summary>T11 perf_refresh_reads_on_the_largest_map: OK</summary>
+
+```text
+Standardowy: get_state 47.0 ms, 33465 B; render_session 130.2 ms, 355981 B
+Standardowy: get_state 35.4 ms, 33465 B; render_session 129.8 ms, 355981 B
+Standardowy: get_state 34.1 ms, 33465 B; render_session 127.3 ms, 355981 B
+Standardowy: get_state 35.7 ms, 33465 B; render_session 128.5 ms, 355981 B
+Standardowy: get_state 35.1 ms, 33465 B; render_session 128.2 ms, 355981 B
+Super Huge: get_state 629.3 ms, 33714 B; render_session 2374.9 ms, 3123157 B
+Super Huge: get_state 470.4 ms, 33714 B; render_session 2353.1 ms, 3123157 B
+Super Huge: get_state 463.6 ms, 33714 B; render_session 2311.9 ms, 3123157 B
+Super Huge: get_state 463.0 ms, 33714 B; render_session 2313.8 ms, 3123157 B
+Super Huge: get_state 464.7 ms, 33714 B; render_session 2327.0 ms, 3123157 B
+```
+</details>
+Wynik: 1 z 1 zielone.
+
+Niedzialajacych testow: 0.
+
+=== T12
+## Testy #[ignore] gpu3d i renderera (reczny przebieg)
+
+Kazdy test uruchamiany osobno. Sekcja testu jest dopisywana, gdy test sie skonczy, wiec przerwany przebieg pokazuje, co bylo zrobione i co bylo w toku. Czas real i user w sekundach; kompilacja jest przed startem zegara. Pomiary bez progow.
+
+W toku: T12 `pick_timing_168x120` (limit 900 s)
+
+### T12 `pick_timing_168x120`: OK
+
+| wynik | real s | user s | przyczyna |
+|---|---|---|---|
+| OK | 0.2 | 0.2 | - |
+
+Dowod uruchomienia (wiersze libtest z wyjscia testu):
+
+```text
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.18s
+```
+
+<details><summary>T12 pick_timing_168x120: OK</summary>
+
+```text
+| siatka | instancje | budowa indeksu ms | pick grid sr. ms | p99 ms | max ms | pick brute-force sr. ms | promienie |
+| 168x120 | 25565 | 3.02 | 0.0022 | 0.0057 | 0.0424 | 0.766 | 5040 | (sink 291624)
+```
+</details>
+Wynik: 1 z 1 zielone.
+
+Niedzialajacych testow: 0.
+
+=== T13
+## Testy #[ignore] gpu3d i renderera (reczny przebieg)
+
+Kazdy test uruchamiany osobno. Sekcja testu jest dopisywana, gdy test sie skonczy, wiec przerwany przebieg pokazuje, co bylo zrobione i co bylo w toku. Czas real i user w sekundach; kompilacja jest przed startem zegara. Pomiary bez progow.
+
+W toku: T13 `cost_168x120` (limit 900 s)
+
+### T13 `cost_168x120`: OK
+
+| wynik | real s | user s | przyczyna |
+|---|---|---|---|
+| OK | 4.9 | 4.8 | - |
+
+Dowod uruchomienia (wiersze libtest z wyjscia testu):
+
+```text
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 4.91s
+```
+
+<details><summary>T13 cost_168x120: OK</summary>
+
+```text
+from_dto: median 0.573 ms
+first sync: median 427.739 ms
+equal frame: median 0.881 ms
+one hex changed: median 1.972 ms
+full sync_snapshot: median 511.340 ms
+```
+</details>
+Wynik: 1 z 1 zielone.
+
+Niedzialajacych testow: 0.
+
+=== T14
+## Testy #[ignore] gpu3d i renderera (reczny przebieg)
+
+Kazdy test uruchamiany osobno. Sekcja testu jest dopisywana, gdy test sie skonczy, wiec przerwany przebieg pokazuje, co bylo zrobione i co bylo w toku. Czas real i user w sekundach; kompilacja jest przed startem zegara. Pomiary bez progow.
+
+W toku: T14 `cost_168x120_batches` (limit 900 s)
+
+### T14 `cost_168x120_batches`: OK
+
+| wynik | real s | user s | przyczyna |
+|---|---|---|---|
+| OK | 0.8 | 0.6 | - |
+
+Dowod uruchomienia (wiersze libtest z wyjscia testu):
+
+```text
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.77s
+```
+
+<details><summary>T14 cost_168x120_batches: OK</summary>
+
+```text
+batches: 3121, export median 20.285 ms, cached copy median 14.939 ms
+```
+</details>
+Wynik: 1 z 1 zielone.
+
+Niedzialajacych testow: 0.
