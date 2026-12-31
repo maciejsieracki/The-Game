@@ -350,15 +350,16 @@ async function boot(): Promise<void> {
   let latestStartAttempt = 0;
   let activeGeneration = 0;
   let activeAttempt = 0;
-  // Pan keys of the 3D camera while this window has the focus; not on the start screen, in the wizard or in the 2D view.
   const is3dGame = () => activeGeneration > 0 && mapViewToggle.status().view === '3d';
-  attachCameraKeys(tauriTransport, is3dGame);
+  /** Re-reads the save buttons of the session view on the screen. */
+  let redrawSaveButtons = (): void => {};
   // Ctrl or Meta with S and L: quick save and the list of saves.
   const saveKeys = createSaveKeys<SessionState>({
     actions: saveLoad,
     slots: createTauriSaveSlotsService(tauriTransport),
     sessionGeneration: () => activeGeneration,
     showLoaded: (outcome) => showLoaded(outcome),
+    lastSaveChanged: () => redrawSaveButtons(),
     mapWindow: {
       bringMainForward: () => { tauriTransport.invoke<void>('gpu3d_input', { input: { kind: 'loadListShown' } }).catch(() => {}); },
       focus: () => { if (is3dGame()) mapViewClient.focus3d().catch(() => {}); },
@@ -367,6 +368,9 @@ async function boot(): Promise<void> {
     tryT,
     hint: showHintMessage,
   });
+  // Pan keys of the 3D camera while this window has the focus; not on the start screen, in the wizard or in the 2D view.
+  // The list of saves follows the battle signal too.
+  attachCameraKeys(tauriTransport, is3dGame, (open) => saveKeys.battleChanged(open));
   // Escape, N and the save keys of the game; the same keys and Space pressed in the 3D window.
   attachGameKeys({
     quickSave: () => { void saveKeys.quickSave(); },
@@ -551,7 +555,10 @@ async function boot(): Promise<void> {
     const saveLoadPanel = renderSaveLoadPanel<SessionState>(document, {
       actions: saveLoad,
       t,
-      registerRedraw: (draw) => { redraws.push(draw); },
+      registerRedraw: (draw) => {
+        redraws.push(draw);
+        redrawSaveButtons = draw;
+      },
       isCurrent: () => attempt === latestStartAttempt,
       onLoaded: (outcome) => { showLoaded(outcome); },
     });

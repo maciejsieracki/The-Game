@@ -39,7 +39,8 @@ Zapis i wczytanie w main przed zmianą: tylko przyciski „Zapisz grę” / „W
 | 14 | Ekran startowy / kreator, Ctrl+L | `openLoadGameDialog(true)` nad menu, wczytanie działa | lista, wczytanie pokazuje sesję i zamyka kreator | nie dotyczy | ZROBIONE |
 | 15 | Panel miasta, listy HUD, „miasto czy jednostka?” | `:44013` bez warunków; wczytanie czyści stan (`prepareSessionForLoad` `:9774`) | to samo; wczytanie zamyka panele i wybór | to samo | ZROBIONE |
 | 16 | Bitwa (szturm w 3D), Ctrl+S | zapisuje stan mapy (brak blokady bitwy) | klawisz dochodzi; silnik odmawia `save_game` w bitwie (DL-SLB-1) -> „Zapis nieudany: …” | jak main; kamera bitwy przesuwa się jak w web | RÓŻNICA: silnik, pozycja D6-46 |
-| 17 | Bitwa, Ctrl+L | lista nad bitwą, wczytanie ją kończy | działa | działa (klawisz przechodzi strażnika bitwy) | ZROBIONE |
+| 17 | Bitwa, Ctrl+L | lista powstaje POD sceną bitwy (`z-index:520`, `ui/saveLoadDialog.ts:63`; bitwa 9999, `battle/battleScene.ts:2820-2830`): nie widać jej i nie da się w nią kliknąć, Esc ją zamyka, po bitwie jest na ekranie | lista w main ukryta do końca bitwy (`map3d://battle`), potem widoczna | klawisz przechodzi strażnika bitwy; main NIE wychodzi na wierzch w trakcie bitwy, dopiero po niej (jeśli lista nadal otwarta) | ZROBIONE |
+| 17a | Bitwa: reszta okna main | warstwa bitwy przykrywa całą stronę | widok sesji i jego przyciski (też „Wczytaj grę”) działają w bitwie jak przed tematem | bitwa zajmuje okno 3D, nie main | RÓŻNICA: bitwa jest w osobnym oknie i nie przykrywa main; poza tym tematem (klawisze) |
 | 18 | Jednostka w marszu (animacja) | brak warunku | działa | działa (strażnik marszu dotyczy tylko spacji) | ZROBIONE |
 | 19 | W trakcie końca tury | brak warunku | działa; zapis nie blokuje N | działa | ZROBIONE |
 | 20 | Lista już otwarta: Ctrl+L / Ctrl+S / Esc | Ctrl+L rysuje listę od nowa; Ctrl+S zapisuje; Esc zamyka (`:43912`, `escapeOverlayStack`) | to samo | to samo (Esc istniejącą drogą) | ZROBIONE |
@@ -52,6 +53,6 @@ Zapis i wczytanie w main przed zmianą: tylko przyciski „Zapisz grę” / „W
 ## Czego ten temat nie zmienia
 
 - Przyciski „Zapisz grę” / „Wczytaj grę” w widoku sesji: nadal „ostatni zapis” w stronie. Szybki zapis ustawia też
-  ten ostatni zapis, więc przycisk „Wczytaj grę” wczytuje go tak samo. Webowe „Zapisz grę” z menu pauzy (okno z nazwą)
-  nie jest zamontowane.
+  ten ostatni zapis i od razu odświeża przyciski (bez wcześniejszego zapisu „Wczytaj grę” staje się aktywne), więc
+  przycisk wczytuje go tak samo. Webowe „Zapisz grę” z menu pauzy (okno z nazwą) nie jest zamontowane.
 - Natywne okno i Windows (w tym faktyczne zachowanie skrótów WebView2): NIE_ZMIERZONO.

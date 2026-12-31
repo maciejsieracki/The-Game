@@ -6,6 +6,10 @@
  * name, then a hint. L is `openLoadGameDialog(true)` (`:26193-26214`): the list of saves (`ui/saveLoadDialog.ts`), or
  * a hint when there is none; the pick is loaded at once (`loadGameFromSlot`, `:46005`). The slots are those of the
  * shell (`save_slots.rs`), the save and the load go through `saveLoad.ts` like the buttons of this window.
+ *
+ * Under a battle the web draws the list (z-index 520, `ui/saveLoadDialog.ts:63`) below the battle layer (9999,
+ * `battle/battleScene.ts:2820-2830`): it can be neither seen nor clicked, Escape still closes it, and it is there once
+ * the battle is over. The battle here is in the 3D window, so the list is hidden and no window is moved until then.
  */
 import type { TryTranslate } from '../ui/dataText.ts';
 import type { Translate } from '../ui/hexTileYieldSection.ts';
@@ -27,6 +31,8 @@ export interface SaveKeyDeps<S> {
   sessionGeneration(): number;
   /** Shows a loaded game; `false` = a newer start has taken its place. */
   showLoaded(outcome: LoadOutcome<S>): boolean;
+  /** The quick save is now the last save: the buttons of this window read it. */
+  lastSaveChanged(): void;
   /** For a list asked for in the 3D window: it opens in this window, the keyboard goes back to the map afterwards. */
   mapWindow: { bringMainForward(): void; focus(): void };
   t: Translate;
@@ -37,6 +43,8 @@ export interface SaveKeyDeps<S> {
 export interface SaveKeys {
   quickSave(): Promise<void>;
   openLoadList(fromMap: boolean): Promise<void>;
+  /** `map3d://battle`: a battle covers the map, or the map is back. */
+  battleChanged(open: boolean): void;
 }
 
 /** Call once per window. */
@@ -46,6 +54,12 @@ export function createSaveKeys<S extends SaveLabelState>(deps: SaveKeyDeps<S>): 
   /** The list is being read: a second one would be drawn into the first. */
   let opening = false;
   let returnToMap = false;
+  let battle = false;
+
+  const coverList = (): void => {
+    const list = document.querySelector<HTMLElement>('.civ-sl');
+    if (list) list.style.visibility = battle ? 'hidden' : '';
+  };
 
   const backToMap = (): void => {
     if (returnToMap) deps.mapWindow.focus();
@@ -81,6 +95,7 @@ export function createSaveKeys<S extends SaveLabelState>(deps: SaveKeyDeps<S>): 
       if (deps.sessionGeneration() === 0) return;
       try {
         const { text, state } = await actions.snapshot<S>();
+        deps.lastSaveChanged();
         await slots.write(AUTOSAVE_SLOT_ID, text, quickSaveLabel(state, t, deps.tryT));
         await slots.setLastPlayed(AUTOSAVE_SLOT_ID).catch(() => {});
         hint(t('quicksave-done', { turn: String(state.turn) }), 3000);
@@ -98,17 +113,24 @@ export function createSaveKeys<S extends SaveLabelState>(deps: SaveKeyDeps<S>): 
           return;
         }
         returnToMap = fromMap || (returnToMap && isSaveLoadDialogOpen());
-        if (fromMap) deps.mapWindow.bringMainForward();
         await showLoadGameDialog({
           onLoad: (slot) => { void loadSlot(slot).finally(backToMap); },
           onCancel: backToMap,
         });
+        coverList();
+        if (fromMap && !battle) deps.mapWindow.bringMainForward();
       } catch (error) {
         console.warn('[Load]', error);
         hint(t('quickload-failed'), 3000);
       } finally {
         opening = false;
       }
+    },
+    battleChanged(open) {
+      battle = open;
+      coverList();
+      // The map is in front again: a list asked for there comes forward now.
+      if (!open && returnToMap && isSaveLoadDialogOpen()) deps.mapWindow.bringMainForward();
     },
   };
 }

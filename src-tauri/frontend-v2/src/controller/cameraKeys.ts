@@ -61,11 +61,15 @@ export function isReplayed(event: KeyboardEvent): boolean {
 
 /**
  * Call once per window. `canPan` = a game is on and the 3D map is the view in use; in the 2D view the keys only
- * scroll the page.
+ * scroll the page. `battleChanged` = whoever else in this window follows `EVENT_BATTLE`.
  */
-export function attachCameraKeys(transport: Pick<Transport, 'invoke' | 'listen'>, canPan: () => boolean): void {
+export function attachCameraKeys(transport: Pick<Transport, 'invoke' | 'listen'>, canPan: () => boolean,
+  battleChanged?: (open: boolean) => void): void {
   let battle = false;
-  transport.listen<boolean>(EVENT_BATTLE, (open) => { battle = open; }).catch(() => {});
+  transport.listen<boolean>(EVENT_BATTLE, (open) => {
+    battle = open;
+    battleChanged?.(open);
+  }).catch(() => {});
   const inBattle = (): boolean => battle && canPan();
   /**
    * Pan keys sent as pressed, physical key -> its `key`. Their release is sent even when a text field has the focus

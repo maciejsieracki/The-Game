@@ -23,7 +23,7 @@ const read = (path) => readFileSync(join(root, path), 'utf8');
 const stub = join(out, 'newGameFlowStub.ts');
 writeFileSync(stub, [
   'export function showNewGameFlow(config: unknown): void { (globalThis as any).__flowConfig = config; }',
-  'export function hideNewGameFlow(): void {}',
+  'export function hideNewGameFlow(): void { (globalThis as any).__flowHidden += 1; }',
   '',
 ].join('\n'));
 
@@ -50,7 +50,7 @@ const catalog = {
  * shell (`save_slots.rs`). `hold` = command -> promise: the command is done, its answer waits.
  */
 const rust = {
-  view: '3d', generation: 0, turn: 1, log: [], hold: {}, refuse: null, onKey: [], fromMain: [], battle: false,
+  view: '3d', generation: 0, turn: 1, log: [], hold: {}, refuse: null, onKey: [], onBattle: [], fromMain: [],
   slots: new Map(), lastPlayed: null,
 };
 const state = () => ({
@@ -130,6 +130,7 @@ W.__TAURI__ = {
   event: {
     async listen(name, handler) {
       if (name === 'map3d://key') rust.onKey.push(handler);
+      if (name === 'map3d://battle') rust.onBattle.push(handler);
       return () => { rust.onKey = rust.onKey.filter((other) => other !== handler); };
     },
   },
@@ -215,6 +216,10 @@ async function startGame() {
   clearToast();
 }
 const resetSlots = () => { rust.slots.clear(); rust.lastPlayed = null; };
+const loadButton = () => $('[data-action="load-game"]');
+const saveButton = () => $('[data-action="save-game"]');
+/** `map3d://battle`, as the render loop tells it. */
+const battle = (open) => { for (const handler of rust.onBattle) handler({ payload: open }); };
 /** The same test for a key of either window. */
 const inBoth = (name, run) => {
   for (const [label, win] of [['3D window', map], ['main', W]]) test(`${label}: ${name}`, () => run(win, win === map));
@@ -236,10 +241,19 @@ test('Ctrl+L under the wizard loads a game from the list, as the web loads over 
   await until('wizard', () => globalThis.__flowConfig);
   rust.slots.set('autosave', { content: '{"turn":5}', label: 'x', savedAt: '2026-12-31T00:00:00.000Z' });
   assert.deepEqual(await logOf(() => press(W, CTRL_L)), []);
+  globalThis.__flowHidden = 0;
   const log = await logOf(() => dialogButton('load').click());
   assert.deepEqual(log, ['read autosave', 'load 5', 'last autosave']);
   await until('session view', () => shownTurn() === '5' && $('.civ-minimap-hud'));
+  assert.equal(globalThis.__flowHidden, 1, 'the wizard does not stay over the loaded game');
+  // No last save in this page yet: the button reads the first quick save at once.
+  assert.equal(W.localStorage.getItem('civ.frontend-v2.lastSave'), null);
+  assert.equal(loadButton().disabled, true);
+  assert.equal(loadButton().title, translator('pl')('save-none'));
   assert.deepEqual(await logOf(() => press(W, CTRL_S)), SAVED, 'the loaded game is a game like any other');
+  assert.equal(loadButton().disabled, false);
+  assert.equal(loadButton().title, '');
+  assert.deepEqual(await logOf(() => loadButton().click()), ['load 5']);
 });
 
 test('fixture: DOM key of the map window -> its payloads -> the effect in main, once', async () => {
@@ -286,7 +300,7 @@ inBoth('Ctrl+S writes the engine save into the slot autosave under the web name 
   // The button of this window loads the same save.
   press(W, N);
   await until('turn 2', () => shownTurn() === '2');
-  assert.deepEqual(await logOf(() => $('[data-action="load-game"]').click()), ['load 1']);
+  assert.deepEqual(await logOf(() => loadButton().click()), ['load 1']);
 });
 
 inBoth('Ctrl+L lists the slots; the pick is read, loaded and shown', async (win, fromMap) => {
@@ -369,6 +383,62 @@ test('a quick save holds nothing up: N right after it ends the turn', async () =
   });
   assert.deepEqual(log, ['save', 'turn', 'write autosave', 'last autosave']);
   assert.equal(shownTurn(), '2');
+});
+
+test('a quick save leaves the buttons of a running save disabled', async () => {
+  await startGame();
+  resetSlots();
+  let release;
+  rust.hold.save_game = new Promise((done) => { release = done; });
+  saveButton().click();
+  await wait(20);
+  delete rust.hold.save_game;
+  assert.deepEqual(await logOf(() => press(map, CTRL_S)), SAVED);
+  assert.deepEqual([saveButton().disabled, loadButton().disabled], [true, true]);
+  release();
+  await until('saved', () => !saveButton().disabled);
+  assert.equal(loadButton().disabled, false);
+});
+
+test('a load by the button closes an open list, as every load of the web does', async () => {
+  await startGame();
+  resetSlots();
+  await logOf(() => press(W, CTRL_S));
+  await logOf(() => press(W, CTRL_L));
+  assert.equal(dialogs().length, 1);
+  await logOf(() => loadButton().click());
+  assert.equal(dialogs().length, 0);
+});
+
+inBoth('under a battle the list is out of sight and no window is moved until it is over', async (win, fromMap) => {
+  await startGame();
+  resetSlots();
+  rust.slots.set('autosave', { content: '{"turn":5}', label: 'x', savedAt: '2026-12-31T00:00:00.000Z' });
+  battle(true);
+  assert.deepEqual(await logOf(() => press(win, CTRL_L)), []);
+  assert.equal(dialogs().length, 1);
+  assert.equal(dialogs()[0].style.visibility, 'hidden');
+  // Another press draws the list anew, still under the battle.
+  assert.deepEqual(await logOf(() => press(win, CTRL_L)), []);
+  assert.equal(dialogs().length, 1);
+  assert.equal(dialogs()[0].style.visibility, 'hidden');
+  assert.deepEqual(await logOf(() => battle(false)), fromMap ? ['raise'] : []);
+  assert.equal(dialogs()[0].style.visibility, '');
+  await cancel();
+});
+
+test('a battle that begins hides an open list; Escape closes it there, as in the web', async () => {
+  await startGame();
+  resetSlots();
+  rust.slots.set('autosave', { content: '{"turn":5}', label: 'x', savedAt: '2026-12-31T00:00:00.000Z' });
+  await logOf(() => press(map, CTRL_L));
+  battle(true);
+  assert.equal(dialogs()[0].style.visibility, 'hidden');
+  // The Escape of the map window under a battle reaches the overlays of `main` only.
+  const escape = { key: 'Escape', code: 'Escape', repeat: false, overlayOnly: true };
+  assert.deepEqual(await logOf(() => { for (const handler of rust.onKey) handler({ payload: escape }); }), ['focus map']);
+  assert.equal(dialogs().length, 0);
+  assert.deepEqual(await logOf(() => battle(false)), []);
 });
 
 test('a failed save and a failed load say so and change nothing', async () => {
