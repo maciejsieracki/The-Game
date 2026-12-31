@@ -53,3 +53,10 @@ esbuild dla generatora: /tmp/claude-0/s/681008379446/scratchpad/esb/node_modules
 - PINY WEBA (od wip 36fc9e5e6): nowy pin weba użyty w teście lub narzędziu frontu wymaga wiersza w .github/scripts/web-pins.tsv oraz wpisu w tools/bramki-przed-push.map.json i FRONTEND_CI_PINS (frontend-v2); inaczej CI jest czerwone.
 - CI (od wip 3a3faac48): nowy krok `cargo test` po fmt/Clippy w tym samym jobie musi mieć taki sam warunek `if:` jak pozostałe (strażnik tools/rust-testy-po-lint.mjs).
 - TESTY KLIENTA (od wip efeaf1f8a): zmiana w rust-port/engine uruchamia w CI testy client (ok. 12 min) i view-model. Przed końcem etapu Operatora uruchom raz `cargo +1.100.1 test --locked` w rust-port/client; bramki-przed-push robią to tylko z --pelne.
+
+## Dopisek działu D6 przed rundą 5 (rozstrzygnięcia wg weba, pin 07d2fbd72 — nie pytaj o to ponownie)
+
+- L12 (skarbiec AI bez wpisu): jak web `main.ts:38958` (`?? 0`). Oczekiwania testów portu (np. p6_kapitulacja), które przypinają inne zachowanie, popraw z odnośnikiem do linii webu.
+- 9 czerwonych testów (K5): każdy napraw — albo błąd w porcie, albo oczekiwanie przypinające starą lukę (brak ekonomii w turze). Zmiana oczekiwania tylko z wyrocznią z pinu (generator, nie ręcznie) albo linią webu w komentarzu; żadnych #[ignore] i osłabiania asercji. Zmiany w tych plikach testów są w allowliście.
+- Kolejność: B2 i C w fazie Economy → K2 generator i wektory → K3 test N tur → naprawa testów → pełne bramki. Commit po każdym kroku; co niezrobione, wypisz do następnej rundy.
+- Trailer commita: Co-Authored-By zgodnie ze zleceniem etapu.
