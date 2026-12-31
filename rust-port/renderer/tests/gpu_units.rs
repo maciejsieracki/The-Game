@@ -47,7 +47,7 @@ use std::path::PathBuf;
 use civ_renderer::camera::CameraController;
 use civ_renderer::gpu::{
     camera_view_proj_wgpu, city_batches, city_outline_batches, render_world, unit_batches,
-    BatchTopology, GpuContext, GpuError, MeshBatch, RgbaImage, Shading,
+    unit_batches_lod, BatchTopology, GpuContext, GpuError, MeshBatch, RgbaImage, Shading,
 };
 use civ_renderer::map_units::MapUnitRenderer;
 use civ_renderer::models::cities::outline::CityMapOutlineKind;
@@ -938,4 +938,71 @@ fn city_shadow_flags_per_mesh_as_web() {
         "roofs no longer receive the sun shadow"
     );
     assert_eq!(outside, 0, "world map unchanged outside the roofs");
+}
+
+/// `SmallPartLod` on a merged mesh draws the prefix of its parts that pass the
+/// cut-off (`setMergedPartsDrawn`): `unit_batches_lod` cuts the indices of the
+/// batch to `ends[keep - 1]`. No GPU needed.
+#[test]
+fn unit_batches_lod_cuts_a_merged_mesh_to_its_visible_parts() {
+    let hex = HexCoord::new(0, 0);
+    let mut units = MapUnitRenderer::new([(hex, Terrain::Laka)]);
+    let cart = vm::UnitViewDto {
+        id: vm::UnitId::try_new(1).expect("id"),
+        owner_id: vm::OwnerRef::Player(vm::PlayerId::try_new(1).expect("player")),
+        type_id: "Rydwan (woły)".to_owned(),
+        category: "rydwan".to_owned(),
+        hex: vm::HexCoord::new(hex.q, hex.r),
+        ruch_max: 2.0,
+        ruch_left: 2.0,
+        hp: 10.0,
+        hp_max: Some(10.0),
+        embarked: false,
+        in_garnizon: false,
+        is_general: false,
+        veteran_stars: 0,
+        armor_badge_level: 0,
+        soft_badge_level: 0,
+        dimmed: false,
+    };
+    units.sync(&[cart], None).expect("sync");
+    let full = unit_batches(&units);
+    let token = units.tokens().next().expect("token");
+    let nodes = &token.model.nodes;
+    let mut checked = 0;
+    for (node, n) in nodes.iter().enumerate() {
+        let Some(lod) = n.mesh().and_then(|m| m.geo.merged_lod()) else {
+            continue;
+        };
+        let mut scale = 1.0;
+        let mut at = Some(node);
+        while let Some(i) = at {
+            let s = nodes[i].scale;
+            scale *= s.x.abs().max(s.y.abs()).max(s.z.abs());
+            at = nodes[i].parent;
+        }
+        let label = format!("unit:{}#{node}", token.id);
+        let whole = full
+            .iter()
+            .find(|b| b.label == label)
+            .expect("merged batch");
+        assert_eq!(
+            Some(&u32::try_from(whole.indices.len()).expect("len")),
+            lod.ends.last()
+        );
+        for keep in 1..lod.diam.len() {
+            if lod.diam[keep - 1] <= lod.diam[keep] {
+                continue;
+            }
+            // The smallest part that is still drawn sits on the cut-off.
+            let cut = unit_batches_lod(&units, lod.diam[keep - 1] * scale);
+            let batch = cut.iter().find(|b| b.label == label).expect("cut batch");
+            let end = lod.ends[keep - 1] as usize;
+            assert_eq!(batch.indices.len(), end, "{label}: {keep} parts");
+            assert_eq!(batch.indices, whole.indices[..end], "{label}: prefix");
+            checked += 1;
+        }
+    }
+    assert!(checked > 0, "no merged mesh with an intermediate cut-off");
+    println!("merged LOD cut-offs checked: {checked}");
 }

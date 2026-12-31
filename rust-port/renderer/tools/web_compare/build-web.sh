@@ -28,7 +28,8 @@ if [ ! -d "$WORK/gra/node_modules/three" ]; then
 fi
 if [ -n "$STONE_PIN" ]; then
   git -C "$REPO" archive "$STONE_PIN" "${STONE_FILES[@]}" | tar -x -C "$WORK"
-elif [ -e "$WORK/gra/src/render/kamien-roblox-g1.ts" ]; then
+elif [ -e "$WORK/gra/src/render/kamien-roblox-g1.ts" ] &&
+  ! git -C "$REPO" cat-file -e "$PIN:gra/src/render/kamien-roblox-g1.ts" 2>/dev/null; then
   echo "build-web.sh: STONE_PIN is empty, but $WORK has the overlay; use a fresh work dir" >&2
   exit 2
 fi

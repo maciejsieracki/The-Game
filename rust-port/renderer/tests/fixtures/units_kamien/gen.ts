@@ -2,7 +2,7 @@
 // R-RUST-MODELE-KAMIEN-20261230 (first version: R-RUSTPORT-P4-19-MOD05).
 //
 // Runs the REAL web builders from `git archive a3e12ef35 gra/src gra/data`
-// (three@0.169.0, node v22.22.0) and records, for every case, the full object
+// (three@0.169.0, node v22.24.0) and records, for every case, the full object
 // tree the builder returns (no WebGL renderer: only geometries, materials,
 // groups and `updateMatrixWorld(true)`).
 //

@@ -9,15 +9,17 @@
 #![cfg(feature = "gpu")]
 
 use std::io::Write as _;
+use std::sync::Arc;
 
 use civ_renderer::gpu::draw::render_batches_with_target;
 use civ_renderer::gpu::effects::QualityTier;
 use civ_renderer::gpu::{
     geometry_bounds_center, read_texture_rgba8, render_batches_cached,
-    render_batches_persistent_target, BatchMaterial, BatchTopology, FrameEffects, GpuContext,
-    GpuError, GpuFrameCache, MeshBatch, SceneLights, ShadowMapCache,
+    render_batches_persistent_target, render_batches_with, BatchMaterial, BatchTopology,
+    FrameEffects, GpuContext, GpuError, GpuFrameCache, MeshBatch, SceneLights, ShadowMapCache,
 };
 use civ_renderer::pick::camera::PickCamera;
+use civ_renderer::scene::FigureLod;
 
 const WIDTH: u32 = 96;
 const HEIGHT: u32 = 64;
@@ -224,4 +226,69 @@ fn instance_spheres_are_computed_once_per_content() {
     }
     frame(&batches, 1, "new geometry");
     frame(&batches, 0, "after the new geometry");
+}
+
+/// A figure with a far version (`lodMesh` of `kamien-roblox-g1.ts`) on the
+/// window path: at both camera distances the cached frame equals
+/// `render_batches_with`, and it shows the far version only while the figure
+/// is small on screen.
+#[test]
+fn cached_frames_draw_the_far_version_of_a_small_figure() {
+    let Some(ctx) = context_or_skip("figure_lod") else {
+        return;
+    };
+    let full = quad("figure", 0.0, 0.0, 5.0, [0.6, 0.5, 0.3]);
+    // The far version keeps one of the two triangles.
+    let mut far = full.clone();
+    far.indices = vec![0, 1, 2];
+    let mut figure = full.clone();
+    // 64 px tall target, fov 50 deg: the figure is 105 px at a distance of
+    // about 19.6.
+    figure.figure_lod = Some(FigureLod {
+        far: Arc::new(far.indices.clone()),
+        height: 30.0,
+    });
+    let image = |batch: &MeshBatch, dist: f64| {
+        render_batches_with(
+            &ctx,
+            WIDTH,
+            HEIGHT,
+            std::slice::from_ref(batch),
+            &PickCamera { dist, ..camera() },
+            &SceneLights::web_roblox(),
+            CLEAR,
+            &FrameEffects::NONE,
+        )
+        .expect("uncached frame")
+        .data
+    };
+    let mut cache = GpuFrameCache::new();
+    // Near, far and near again with one cache: a change of version uploads the
+    // index buffer again.
+    for (dist, version, other) in [
+        (12.0, &full, &far),
+        (30.0, &far, &full),
+        (12.0, &full, &far),
+    ] {
+        let expected = image(version, dist);
+        assert_ne!(expected, image(other, dist), "{dist}: the versions differ");
+        assert_eq!(image(&figure, dist), expected, "{dist}: uncached");
+        for uploads in [1, 0] {
+            let t = render_batches_persistent_target(
+                &ctx,
+                WIDTH,
+                HEIGHT,
+                std::slice::from_ref(&figure),
+                &PickCamera { dist, ..camera() },
+                &SceneLights::web_roblox(),
+                CLEAR,
+                &FrameEffects::NONE,
+                &mut cache,
+            )
+            .expect("cached frame");
+            let got = read_texture_rgba8(&ctx, &t, WIDTH, HEIGHT).expect("readback");
+            assert_eq!(got.data, expected, "{dist}: window path");
+            assert_eq!(cache.stats().uploads, uploads, "{dist}");
+        }
+    }
 }
