@@ -720,7 +720,7 @@
         {"wzorzec": "node tools/dom-harness/run-tile-yield.mjs", "powod": "Krok CI tile-yield (headless Chromium z Playwright instalowanego w jobie, PLAYWRIGHT_DIR/PLAYWRIGHT_BROWSERS_PATH). Lokalnie wymaga Chromium i Playwright, ktorych bramka nie gwarantuje; wykonanie lokalne jest w raporcie, nie w bramce."},
         {
           "wzorzec": "node --test \"${files[@]}\"",
-          "powod": "Ta sama lista plikow (find src tools, *.test.mjs) jest w bramce frontend-v2-testy-node, bez tools/check-frontend-ci-paths.test.mjs (ten plik ma frontend-ci-sciezki-testy, zeby nie biegl dwa razy). Argv bramki to bash -c, wiec tekst polecenia rozni sie od kroku CI. Bramka dluga: NIE URUCHOMIONO bez --pelne."
+          "powod": "Ta sama lista plikow (find src tools, *.test.mjs) jest w bramce frontend-v2-testy-node, bez tools/check-frontend-ci-paths.test.mjs (ten plik ma frontend-ci-sciezki-testy, zeby nie biegl dwa razy). Argv bramki to bash -c, wiec tekst polecenia rozni sie od kroku CI. Bramka szybka (szybka: true od D5-165): uruchamiana domyslnie przy zmianie frontendu."
         },
         {
           "wzorzec": "node tools/check-frontend-ci-paths.mjs --dynamic",
