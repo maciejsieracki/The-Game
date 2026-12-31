@@ -236,7 +236,9 @@ fn add_patch(terrain: &mut TerrainScene, hex: Hex, kind: vm::Terrain, scale: f32
     let top = layer
         .geometry
         .positions
-        .chunks_exact(3)
+        .as_chunks::<3>()
+        .0
+        .iter()
         .map(|p| p[1])
         .fold(f32::MIN, f32::max);
     let mut m = layer.matrices[0];
@@ -455,7 +457,9 @@ fn solid_box(cam: &WebInitialCamera, terrain: &SessionTerrain, hex: Hex) -> [f64
     let m = batch.matrices[k].map(f64::from);
     let screen: Vec<[f64; 2]> = batch
         .positions
-        .chunks_exact(3)
+        .as_chunks::<3>()
+        .0
+        .iter()
         .map(|p| {
             let v = [f64::from(p[0]), f64::from(p[1]), f64::from(p[2])];
             let at = |r: usize| m[r] * v[0] + m[4 + r] * v[1] + m[8 + r] * v[2] + m[12 + r];
@@ -464,7 +468,7 @@ fn solid_box(cam: &WebInitialCamera, terrain: &SessionTerrain, hex: Hex) -> [f64
         .collect();
     let (w, h) = (FRAME_W as usize, FRAME_H as usize);
     let mut covered = vec![false; w * h];
-    for t in batch.indices.chunks_exact(3) {
+    for t in batch.indices.as_chunks::<3>().0 {
         let [a, b, c] = [t[0], t[1], t[2]].map(|i| screen[i as usize]);
         let edge = |p: [f64; 2], q: [f64; 2], x: f64, y: f64| {
             (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0])
@@ -664,7 +668,9 @@ pub fn scene(
                 let top = layer
                     .geometry
                     .positions
-                    .chunks_exact(3)
+                    .as_chunks::<3>()
+                    .0
+                    .iter()
                     .map(|p| p[1])
                     .fold(f32::MIN, f32::max);
                 let color: Vec<f64> = (0..3)
