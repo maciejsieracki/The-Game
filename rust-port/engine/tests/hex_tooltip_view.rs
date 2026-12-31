@@ -107,9 +107,10 @@ fn hex_without_features_gets_full_data() {
 }
 
 #[test]
-fn river_hex_yield_carries_the_river_row_and_the_web_total() {
+fn river_hex_yield_carries_the_river_row_and_the_food_labor_tax_total() {
     // x0 plains (base 2/2/1 food/labor/tax) with a river. Web `fullTileYield` passes `maRzeke`, so the total gets the
     // `Rzeka` modifier (food +3, labor +2, tax +3 in terrain-yields.json), and `yieldParts` adds the `rzeka` row.
+    // Clay (`glina`) from the same modifier is not asserted: `HexYieldDeltaDto` carries only food, labor and tax.
     let mut state = state_with("kamien", &[(0, PlayableTerrain::Plains, None)]);
     state.map.features.hexes = vec![feature(0, true, None)];
     let dto = hex_tooltip_view(&state, PositionDto::new(0, 0)).expect("tooltip");
