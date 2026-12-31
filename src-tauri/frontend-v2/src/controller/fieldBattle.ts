@@ -102,10 +102,10 @@ export interface FieldBattle {
   redraw(): void;
 }
 
-/** `terrain_label` (`ai_turn_attack.rs`) → key of the terrain name; a label without a key is shown as it is. */
+/** `terrain_label` (`ai_turn_attack.rs`, web `terenBazowy`; `Rownina` off the map) → key of the terrain name. */
 const TERRAIN_KEY: Readonly<Record<string, string>> = {
-  Równina: 'terrain-rownina', Wzgórza: 'terrain-wzgorza', Morze: 'terrain-morze', // i18n-allow: engine values
-  Las: 'k07a-fundament-las', // i18n-allow: engine value; `locales/` has no `terrain-` key for it
+  laka: 'terrain-laka', rownina: 'terrain-rownina', Rownina: 'terrain-rownina', wzgorza: 'terrain-wzgorza', gory: 'terrain-gory',
+  plytkie_morze: 'terrain-plytkie_morze', morze: 'terrain-morze', pustynia: 'terrain-pustynia', polarny: 'terrain-polarny',
 };
 
 /** Web `HEX_NEIGHBORS` (`units/setup.ts:595`). */

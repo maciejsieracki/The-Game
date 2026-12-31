@@ -43,6 +43,7 @@ fn tile(x: u16, terrain: PlayableTerrain) -> PlayableTile {
     PlayableTile {
         position: PositionDto::new(x, 0),
         terrain,
+        forest: false,
         passable: terrain.is_passable(),
     }
 }

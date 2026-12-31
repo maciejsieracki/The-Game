@@ -263,7 +263,7 @@
       "defenderUnitId": 3,
       "preBattleSzanseAtkPct": 50,
       "structBonusPct": 0,
-      "terrain": "Równina"
+      "terrain": "rownina"
     },
     "ownerLabels": [
       {"baseName": "Grecy", "isCityState": false, "label": "Grecy", "ownerId": 2},

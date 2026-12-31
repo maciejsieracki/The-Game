@@ -68,6 +68,7 @@ fn besieged(built: &[&str], machine: bool, atk: &[&str], def: &[&str]) -> Playab
         .clone();
     for t in &mut st.map.tiles {
         t.terrain = PlayableTerrain::Hills;
+        t.forest = false;
         t.passable = true;
     }
     st.params.seed = 155;

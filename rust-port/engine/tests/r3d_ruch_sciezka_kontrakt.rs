@@ -81,6 +81,7 @@ fn scenario(width: u16, height: u16, water: &[PositionDto], movement: f64) -> Pl
             tiles.push(PlayableTile {
                 position: pos(x, y),
                 terrain,
+                forest: false,
                 passable: terrain.is_passable(),
             });
         }

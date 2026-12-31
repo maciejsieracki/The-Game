@@ -52,34 +52,27 @@ pub fn klucz_of(position: PositionDto) -> Klucz {
     (i32::from(position.x()), i32::from(position.y()))
 }
 
-/// `PlayableTerrain` -> (`TerenBazowy`, las = web `hex.nakladka === Nakladka.Las`).
-///
-/// `PlayableTerrain` to uproszczony teren slice'a (4 warianty), bez bezposredniego odpowiednika w
-/// webie; odwzorowanie wybrane tak, by koszt ruchu byl kosztem pinu dla tego samego terenu:
-/// - `Plains` -> `Rownina` (koszt 1, `terrain-movement.json` `Rownina: 1`; ta sama etykieta
-///   `rownina` co `Terrain::Plains` w `mapgen` i `TerrainType::Plains` w ekonomii);
-/// - `Hills` -> `Wzgorza` (koszt 2, `Wzgorza: 2`);
-/// - `Forest` -> `Rownina` + las (koszt `1 + forestExtra` = 2, `setup.ts:651-654`): w webie las jest
-///   nakladka na teren bazowy, nie terenem bazowym;
-/// - `Water` -> `Morze` (koszt `99 >= 90` = `Infinity`, `setup.ts:443`; ta sama decyzja co
-///   `Water -> TradeTerrain::Ocean` w `turn_war_inputs`).
-pub const fn teren_of(terrain: PlayableTerrain) -> (TerenBazowy, bool) {
+/// Session terrain -> web `terenBazowy`, one to one; `TerenBazowy::web_value` gives the web string.
+pub const fn teren_of(terrain: PlayableTerrain) -> TerenBazowy {
     match terrain {
-        PlayableTerrain::Plains => (TerenBazowy::Rownina, false),
-        PlayableTerrain::Hills => (TerenBazowy::Wzgorza, false),
-        PlayableTerrain::Forest => (TerenBazowy::Rownina, true),
-        PlayableTerrain::Water => (TerenBazowy::Morze, false),
+        PlayableTerrain::Grassland => TerenBazowy::Laka,
+        PlayableTerrain::Plains => TerenBazowy::Rownina,
+        PlayableTerrain::Hills => TerenBazowy::Wzgorza,
+        PlayableTerrain::Mountains => TerenBazowy::Gory,
+        PlayableTerrain::Desert => TerenBazowy::Pustynia,
+        PlayableTerrain::Polar => TerenBazowy::Polarny,
+        PlayableTerrain::ShallowWater => TerenBazowy::PlytkieMorze,
+        PlayableTerrain::Water => TerenBazowy::Morze,
     }
 }
 
 /// Heks modelu ruchu dla kafla stanu. Warstwy ulepszen (`map.improvements`, web `hex.ulepszenie` /
-/// `hex.ulepszenia`) przechodza 1:1 - czyta je `applyRoadMovementModifier` (drogi). Pol, ktorych
-/// `PlayableState` nie ma, adapter nie zgaduje: `rzeka = false` (brak rzek w stanie), `wioska = false`
-/// (brak wiosek), `ma_wlasciciela = false` (brak wlasciciela heksa w stanie).
+/// `hex.ulepszenia`) przechodza 1:1 - czyta je `applyRoadMovementModifier` (drogi).
+/// The state holds rivers and villages in `map.features`, but movement does not read them yet
+/// (`rzeka = false`, `wioska = false`; topics D4-8 and D4-9). `ma_wlasciciela = false`: the state has no hex owner.
 pub fn ruch_hex_of(state: &PlayableState, tile: &PlayableTile) -> RuchHex {
-    let (teren, las) = teren_of(tile.terrain);
-    let mut hex = RuchHex::new(teren);
-    hex.las = las;
+    let mut hex = RuchHex::new(teren_of(tile.terrain));
+    hex.las = tile.forest;
     if let Some(layers) = state
         .map
         .improvements

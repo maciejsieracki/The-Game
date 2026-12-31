@@ -617,26 +617,84 @@ impl StartGameParams {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// Base terrain of a session hex: the eight web `TerenBazowy` values (pin `07d2fbd72`, `types/hex.ts:15-27`).
+/// The forest is an overlay ([`PlayableTile::forest`]), not a terrain. `Water` is the deep sea (`Morze`); it
+/// keeps the name used by older saves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum PlayableTerrain {
+    Grassland,
     Plains,
     Hills,
-    Forest,
+    Mountains,
+    Desert,
+    Polar,
+    ShallowWater,
     Water,
 }
 
 impl PlayableTerrain {
+    pub const ALL: [Self; 8] = [
+        Self::Grassland,
+        Self::Plains,
+        Self::Hills,
+        Self::Mountains,
+        Self::Desert,
+        Self::Polar,
+        Self::ShallowWater,
+        Self::Water,
+    ];
+
+    /// Web `isWaterTerrain` (`units/setup.ts:664`).
+    pub const fn is_water(self) -> bool {
+        matches!(self, Self::Water | Self::ShallowWater)
+    }
+
+    /// Web `terrainMoveCost` is finite for a hex without a river (`units/setup.ts:639`,
+    /// `terrain-movement.json`): mountains, polar and water block land units.
     pub const fn is_passable(self) -> bool {
-        !matches!(self, Self::Water)
+        !self.is_water() && !matches!(self, Self::Mountains | Self::Polar)
+    }
+
+    /// Terrain rule of web `mapHexPassableForUnit` (`main.ts:33769`) and `canFoundCity`
+    /// (`game/cities.ts:1288-1293`): only water and mountains are closed, polar is open.
+    pub const fn is_open_land(self) -> bool {
+        !self.is_water() && !matches!(self, Self::Mountains)
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", from = "SavedPlayableTile")]
 pub struct PlayableTile {
     pub position: PositionDto,
     pub terrain: PlayableTerrain,
+    /// Web `hex.nakladka === Nakladka.Las`. Skipped on save when absent.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub forest: bool,
     pub passable: bool,
+}
+
+/// Saved form of [`PlayableTile`]. Saves made before R-CLAUDE-D4-TERENY-8-20261223 hold the forest as the
+/// terrain `"Forest"`; it loads as plains with the forest overlay.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SavedPlayableTile {
+    position: PositionDto,
+    terrain: super::types::SavedTerrain<PlayableTerrain>,
+    #[serde(default)]
+    forest: bool,
+    passable: bool,
+}
+
+impl From<SavedPlayableTile> for PlayableTile {
+    fn from(saved: SavedPlayableTile) -> Self {
+        let (terrain, forest) = saved.terrain.split(PlayableTerrain::Plains, saved.forest);
+        Self {
+            position: saved.position,
+            terrain,
+            forest,
+            passable: saved.passable,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -754,6 +812,49 @@ impl PlayableMap {
         }
         let index = usize::from(position.y()) * usize::from(self.width) + usize::from(position.x());
         self.tiles.get(index)
+    }
+
+    /// Web `clearForestUnderCity` (`city-hex-clear.ts:56`): a city hex never keeps its forest. As in web
+    /// `enforceNoForestUnderCities` (`main.ts:16193`), improvements that need the forest go with it.
+    pub(crate) fn clear_forest_under_city(&mut self, position: PositionDto) {
+        if !self.tile(position).is_some_and(|tile| tile.forest) {
+            return;
+        }
+        let index = usize::from(position.y()) * usize::from(self.width) + usize::from(position.x());
+        self.tiles[index].forest = false;
+        self.strip_forest_improvements(position);
+    }
+
+    /// Web `stripForestDependentImprovements` (`main.ts:16994`) with `syncHexUlepszenieFields` (`:16275`).
+    fn strip_forest_improvements(&mut self, position: PositionDto) {
+        let Some(index) = self
+            .improvements
+            .iter()
+            .position(|entry| entry.position == position)
+        else {
+            return;
+        };
+        let entry = &mut self.improvements[index];
+        let layers = entry.ulepszenia.as_deref().unwrap_or_default();
+        let kept = super::improvement_build::strip_improvements_when_forest_removed(layers);
+        if kept.len() == layers.len() {
+            return;
+        }
+        let Some(top) = kept.last() else {
+            self.improvements.remove(index);
+            return;
+        };
+        // Web `improvementKeyToUlepszenie` (`main.ts:16261`); any other top layer leaves the field as it is.
+        let value = match top.as_str() {
+            "farma" | "irygacja" | "droga" | "pastwisko" => Some(top.as_str()),
+            "kopalnia_zelaza" => Some("kopalnia"),
+            "bydlo" | "owce" | "lama" => Some("pastwisko"),
+            _ => None,
+        };
+        if let Some(value) = value {
+            entry.ulepszenie = Some(value.to_owned());
+        }
+        entry.ulepszenia = Some(kept);
     }
 
     pub const fn contains(&self, position: PositionDto) -> bool {
@@ -1270,6 +1371,10 @@ pub struct PlayableStartPlan {
     /// load as `0` (legacy core), so founding the first city regenerates the map they were started on.
     #[serde(default)]
     pub map_generator: u8,
+    /// Deviation from the web (owner decision 2026-12-23): requested civilisations that have no capital
+    /// on the map, counted when the first city is founded; absent in the JSON while 0 (also before that).
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub unplaced_civilizations: u32,
 }
 
 fn position_of_hex(hex: super::hex::HexCoord) -> PositionDto {
@@ -1301,6 +1406,7 @@ impl PlayableStartPlan {
                 pending_same_type_rival_hexes: Vec::new(),
                 pending_same_type_rival_owner_ids: Vec::new(),
                 map_generator: super::playable_map_gen::SESSION_MAP_GENERATOR_CURRENT,
+                unplaced_civilizations: 0,
             };
         };
         let ai_owners = plan
@@ -1357,6 +1463,7 @@ impl PlayableStartPlan {
                 .collect(),
             pending_same_type_rival_owner_ids: plan.pending_same_type_rival_owner_ids.clone(),
             map_generator: super::playable_map_gen::SESSION_MAP_GENERATOR_CURRENT,
+            unplaced_civilizations: 0,
         }
     }
 }
@@ -1505,6 +1612,14 @@ impl PlayableState {
     pub(crate) fn drop_unit_records(&mut self, unit_id: u64) {
         self.economy.units.remove(&unit_id);
         self.oblega_city_by_unit.remove(&UnitId::new(unit_id));
+    }
+
+    /// Web `enforceNoForestUnderCities` (`main.ts:16193`), called after a load (`:16210`) and at the turn
+    /// boundary (`:38173`).
+    pub(crate) fn clear_forest_under_cities(&mut self) {
+        for city in &self.cities {
+            self.map.clear_forest_under_city(city.position);
+        }
     }
 
     /// Web `foundCity` (`cities.ts`): a new city records its founder (`foundedBy`).
@@ -2109,6 +2224,7 @@ impl PlayableGame {
             population: FOUNDING_CITY_POPULATION,
             culture: 0,
         });
+        self.state.map.clear_forest_under_city(start);
         self.state.units.push(PlayableUnit {
             id: UnitId::new(STARTING_UNIT_ID),
             owner_id: HUMAN_PLAYER_ID,
@@ -2406,6 +2522,15 @@ impl PlayableGame {
             unit.selected = false;
         }
         self.state.selected_unit_id = None;
+    }
+
+    /// R-CLAUDE-D6-ROZWIAZANIE-JEDNOSTKI-20261231: web `disbandPlayerUnit` (`main.ts:7327-7388`) for a human unit.
+    /// Refuses an unknown unit (`UnitNotFound`) or a foreign one (`UnitNotOwned`) and leaves the state unchanged.
+    /// Deliberate divergence from web (no guard there): during an active siege battle the disband is refused with
+    /// `SiegeBattleInProgress`; the guard and its test live in `domain::unit_disband`.
+    pub fn disband_unit(&mut self, unit_id: u64) -> Result<(), PlayableError> {
+        crate::domain::unit_disband::refuse_during_siege_battle(self.siege_battle.as_ref())?;
+        crate::domain::unit_disband::disband_player_unit(&mut self.state, unit_id)
     }
 
     /// Komenda `move_unit { unit_id, destination }` bez jawnego celu ataku; patrz
@@ -3197,6 +3322,7 @@ impl PlayableGame {
         self.state.selected_unit_id = None;
         // P4-1H Q4: web `movedByPlayerThisTurn.clear()` tuz przed odnowieniem ruchu (`main.ts:38144-38146`).
         self.state.moved_by_player_this_turn.clear();
+        self.state.clear_forest_under_cities();
         for unit in &mut self.state.units {
             unit.selected = false;
             unit.movement = unit.movement_max;
@@ -3682,12 +3808,16 @@ pub fn playable_state_projection(
         .iter()
         .map(|tile| {
             let terrain = match tile.terrain {
+                PlayableTerrain::Grassland => TerrainDto::Grassland,
                 PlayableTerrain::Plains => TerrainDto::Plains,
                 PlayableTerrain::Hills => TerrainDto::Hills,
-                PlayableTerrain::Forest => TerrainDto::Forest,
+                PlayableTerrain::Mountains => TerrainDto::Mountains,
+                PlayableTerrain::Desert => TerrainDto::Desert,
+                PlayableTerrain::Polar => TerrainDto::Polar,
+                PlayableTerrain::ShallowWater => TerrainDto::ShallowWater,
                 PlayableTerrain::Water => TerrainDto::Water,
             };
-            TileDto::new(tile.position, terrain)
+            TileDto::new(tile.position, terrain).with_forest(tile.forest)
         })
         .collect();
     let map = MapDto::new(state.map.width, state.map.height, tiles).map_err(|e| err(&e))?;
@@ -3850,6 +3980,7 @@ impl PlayableGame {
             .map_err(|error| PlayableSaveError::Load(format!("kontakty: {error}")))?;
         // R-CLAUDE-SESJA-AI-C-A-20261221: zapis sprzed zmiany ma 1 gracza + AI tylko w planie.
         state.sync_ai_players_from_plan();
+        state.clear_forest_under_cities();
         for id in &migration.moved_units {
             let moved = snapshot.state().units().iter().find(|u| u.id() == *id);
             let unit = state.units.iter_mut().find(|u| u.id == *id);
@@ -4147,7 +4278,7 @@ impl PlayableGame {
             .tile_index_at(q, r)
             .ok_or_else(|| PlayableError::ImprovementRejected("heks poza mapa".to_owned()))?;
         let position = self.state.map.tiles[tile_index].position;
-        let tile_terrain = self.state.map.tiles[tile_index].terrain;
+        let (terrain, overlay) = build_terrain(&self.state.map.tiles[tile_index]);
         let turn_keys = self.improvement_turn_keys();
         let (build_state, civ_arch) = improvement_build_state(&self.state, &turn_keys)
             .map_err(|error| PlayableError::ImprovementRejected(error.to_string()))?;
@@ -4164,7 +4295,7 @@ impl PlayableGame {
         let is_clearing = get_improvement_meta(key).is_some_and(|meta| meta.typ == "wycinka");
         if is_clearing {
             // Web `applyBuildRequest`, galaz wycinki (`main.ts:16651-16685`): przed technologia i cywilizacja.
-            if tile_terrain != PlayableTerrain::Forest {
+            if overlay != Overlay::Las {
                 return Err(PlayableError::ImprovementRejected(
                     "wycinka wymaga lasu na tym heksie".to_owned(),
                 ));
@@ -4237,9 +4368,8 @@ impl PlayableGame {
             )));
         }
         let prev = self.hex_layers(position);
-        let (teren, overlay) = build_terrain(tile_terrain);
         let impact =
-            compute_improvement_build_impact(key, teren, overlay, &prev).ok_or_else(|| {
+            compute_improvement_build_impact(key, terrain, overlay, &prev).ok_or_else(|| {
                 PlayableError::ImprovementRejected(if overlay == Overlay::Las {
                     get_improvement_forest_block_hint(key)
                 } else {
@@ -4258,8 +4388,9 @@ impl PlayableGame {
             ));
         }
         // Wszystkie bramki przeszly - od tego miejsca mutacja (brak odmowy po czesciowej zmianie).
-        if impact.removes_forest && tile_terrain == PlayableTerrain::Forest {
-            self.set_tile_terrain(tile_index, PlayableTerrain::Plains);
+        // Web `main.ts:16799`: only the overlay goes, the terrain stays.
+        if impact.removes_forest {
+            self.state.map.tiles[tile_index].forest = false;
         }
         let mut next = kept;
         next.push(key.to_owned());
@@ -4426,14 +4557,13 @@ impl PlayableGame {
         }
     }
 
-    /// Web `finalizeHexClearing` (`main.ts:17008-17017`): las znika z heksu, ulepszenia zalezne od lasu
-    /// (`stripImprovementsWhenForestRemoved`) tez. Brak lasu w silniku = `Plains` (jak w budowie z usunieciem lasu).
+    /// Web `finalizeHexClearing` (`main.ts:17008-17017`): the forest goes from the hex, with the
+    /// improvements that need it (`stripImprovementsWhenForestRemoved`). Only the overlay goes
+    /// (`hex.nakladka = Nakladka.Brak`); the terrain under the forest stays.
     fn finalize_hex_clearing(&mut self, q: i32, r: i32) {
         let position = PositionDto::new(q as u16, r as u16);
         if let Some(index) = self.tile_index_at(q, r) {
-            if self.state.map.tiles[index].terrain == PlayableTerrain::Forest {
-                self.set_tile_terrain(index, PlayableTerrain::Plains);
-            }
+            self.state.map.tiles[index].forest = false;
         }
         let layers = self.hex_layers(position);
         let next = strip_improvements_when_forest_removed(&layers);
@@ -4444,10 +4574,8 @@ impl PlayableGame {
     }
 
     /// Web `finalizeCityFounding` (`main.ts:16172-16173`) i `enforceNoForestUnderCities` (`:16199-16200`).
-    /// ZAKRES ZREALIZOWANY: heks z miastem, na ktorym trwa wycinka, konczy ja wczesniej (bez zwrotu Pracy),
-    /// a jego las znika przez `finalize_hex_clearing`. NIE jest realizowany zwykly las pod miastem (web
-    /// `clearForestUnderCity`, `game/city-hex-clear.ts`, R-WEB-CITY-CLEARS-FOREST-Q1, macierz B): kandydat
-    /// na osobna pozycje (raport obrony r3).
+    /// A city on a hex being cleared ends the clearing early, with no Work refund. The forest under every city
+    /// goes in `PlayableMap::clear_forest_under_city` (web `clearForestUnderCity`, `game/city-hex-clear.ts`).
     fn end_clearings_under_cities(&mut self) {
         let under_city: Vec<(String, i32, i32)> = self
             .hex_clearing
@@ -4555,10 +4683,6 @@ impl PlayableGame {
         {
             entry.ulepszenie = Some(ulepszenie.to_owned());
         }
-    }
-
-    fn set_tile_terrain(&mut self, tile_index: usize, terrain: PlayableTerrain) {
-        self.state.map.tiles[tile_index].terrain = terrain;
     }
 }
 
@@ -5259,6 +5383,7 @@ mod siege_battle_exit_tests {
         .clone();
         for t in &mut st.map.tiles {
             t.terrain = PlayableTerrain::Plains;
+            t.forest = false;
             t.passable = true;
         }
         st.units.clear();
@@ -5462,7 +5587,8 @@ mod clearing_city_tests {
         let index = game
             .tile_index_at(target.0, target.1)
             .expect("indeks heksu");
-        game.state.map.tiles[index].terrain = PlayableTerrain::Forest;
+        game.state.map.tiles[index].terrain = PlayableTerrain::Grassland;
+        game.state.map.tiles[index].forest = true;
         game.set_owner_praca_pool(HUMAN_OWNER_ID.unsigned_abs(), 1_000.0)
             .expect("pula");
         game.build_improvement("wyrab", target.0, target.1)
@@ -5508,7 +5634,11 @@ mod clearing_city_tests {
             pool_after_start,
             "miasto nie moze zwracac Pracy"
         );
-        assert_eq!(game.state.map.tiles[index].terrain, PlayableTerrain::Plains);
+        let tile = &game.state.map.tiles[index];
+        assert_eq!(
+            (tile.terrain, tile.forest),
+            (PlayableTerrain::Grassland, false)
+        );
         let wood_after: f64 = game
             .state
             .economy
@@ -5557,7 +5687,8 @@ mod clearing_city_tests {
             .position;
         let (cq, cr) = (i32::from(capital.x()), i32::from(capital.y()));
         let index = game.tile_index_at(cq, cr).expect("heks stolicy");
-        game.state.map.tiles[index].terrain = PlayableTerrain::Forest;
+        game.state.map.tiles[index].terrain = PlayableTerrain::Grassland;
+        game.state.map.tiles[index].forest = true;
         game.hex_clearing.push((
             hex_key(cq, cr),
             HexClearingState {
@@ -5588,7 +5719,11 @@ mod clearing_city_tests {
             game.hex_clearing.is_empty(),
             "wycinka po trzech turach nie wygasla"
         );
-        assert_eq!(game.state.map.tiles[index].terrain, PlayableTerrain::Plains);
+        let tile = &game.state.map.tiles[index];
+        assert_eq!(
+            (tile.terrain, tile.forest),
+            (PlayableTerrain::Grassland, false)
+        );
     }
 }
 

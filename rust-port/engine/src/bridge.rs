@@ -92,6 +92,10 @@ pub enum EngineCommand {
     /// `main.ts:31051-31056` @ `07d2fbd72`). `force=false` keeps a march-then-attack plan; no plan is
     /// `Ok` without changes; an unknown or foreign unit is rejected (`UnitNotFound` / `UnitNotOwned`).
     CancelPlannedMarch { unit_id: u64, force: bool },
+    /// R-CLAUDE-D6-ROZWIAZANIE-JEDNOSTKI-20261231: web `disbandPlayerUnit` (`main.ts:7327`) of one human unit.
+    /// The unit leaves the state and its manpower returns to the empire pool; an unknown or foreign unit is
+    /// rejected with `UnitNotFound` / `UnitNotOwned` and the state is unchanged.
+    DisbandUnit { unit_id: u64 },
     /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: web `addItem` (`ui/cityPanel.ts:6454`) dla miasta gracza
     /// `city_id`: dodaje do kolejki budowy pozycje `id` rodzaju `item_kind` (`budynek`; `jednostka` jest odrzucana).
     /// Klient podaje tylko rodzaj i id; dozwolone pozycje i koszt liczy silnik (`available_production`).
@@ -2390,6 +2394,10 @@ impl EnginePort for CivEngineAdapter {
                 .game
                 .cancel_planned_march(unit_id, force)
                 .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::DisbandUnit { unit_id } => self
+                .game
+                .disband_unit(unit_id)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
             EngineCommand::EnqueueCityProduction {
                 city_id,
                 item_kind,
@@ -2628,6 +2636,15 @@ impl Default for MockEngineAdapter {
 }
 
 impl MockEngineAdapter {
+    /// Mock whose session is the given game (the mock counterpart of [`CivEngineAdapter::from_game`]).
+    pub fn from_game(game: PlayableGame) -> Self {
+        Self {
+            state: game.state().clone(),
+            game: Some(game),
+            calls: Vec::new(),
+        }
+    }
+
     pub fn calls(&self) -> &[EngineCommand] {
         &self.calls
     }
@@ -2708,6 +2725,14 @@ impl EnginePort for MockEngineAdapter {
                     BridgeError::engine_rejected("create session before cancelling a march")
                 })?;
                 game.cancel_planned_march(unit_id, force)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::DisbandUnit { unit_id } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before disbanding a unit")
+                })?;
+                game.disband_unit(unit_id)
                     .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
                 self.state = game.state().clone();
             }

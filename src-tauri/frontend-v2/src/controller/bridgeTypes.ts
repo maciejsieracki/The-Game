@@ -73,6 +73,8 @@ export type EngineCommand =
   | { kind: 'move_unit'; unit_id: number; destination: PositionDto; attack_unit_id?: number }
   /** `CancelPlannedMarch { unit_id: u64, force: bool }` (oba wymagane). */
   | { kind: 'cancel_planned_march'; unit_id: number; force: boolean }
+  /** `DisbandUnit { unit_id: u64 }` (R-CLAUDE-D6-ROZWIAZANIE-JEDNOSTKI-20261231): disband one human unit. */
+  | { kind: 'disband_unit'; unit_id: number }
   /**
       * `ResolveFieldBattle` (R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224; web `onAuto` -> `doMapAutoResolve`): resolves the
       * field battle waiting after a march attack. Answer: `State` + `fieldBattle`. Without an open window: `engine_rejected`.

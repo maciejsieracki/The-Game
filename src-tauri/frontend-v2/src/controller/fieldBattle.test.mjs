@@ -33,6 +33,7 @@ W.HTMLCanvasElement.prototype.getContext = () => null;
 
 const pl = translator('pl');
 const FIXTURE = JSON.parse(read('src/controller/fixtures/field-battle.json'));
+const PLAIN = 'Równina'; // i18n-allow: the name of the fixture terrain `rownina`
 const WINDOW = FIXTURE.state.fieldBattle;
 const frameFixture = JSON.parse(read('src/rendering/fixtures/render-session-full.json'));
 const civs = JSON.parse(read('../../rust-port/engine/data/civs.json'));
@@ -189,8 +190,8 @@ test('K1: the state with a battle opens the window with the values of the engine
   await openBattle();
   const chance = WINDOW.preBattleSzanseAtkPct;
   assert.ok(text('.pb-lbl').startsWith(`${pl('pbe-szansa-zwyciestwa')}: ${chance}% ${pl('pbe-ty')}${100 - chance}${pl('pbe-wrog-2')}`));
-  assert.equal(text('.pb-ttl'), `Atakujesz: ${WINDOW.terrain}`);
-  assert.match(text('.pb-meta'), new RegExp(`Teren: ${WINDOW.terrain}·Tura 1`));
+  assert.equal(text('.pb-ttl'), `Atakujesz: ${PLAIN}`);
+  assert.match(text('.pb-meta'), new RegExp(`Teren: ${PLAIN}·Tura 1`));
   // The player is owner 1 here: without `isMe` both sides would be the enemy.
   assert.ok(text('.pb-cmd.pb-you .pb-role').startsWith(`${label(1)} · ${pl('pbe-atakujacy')} — ${pl('pbe-ty')}`), text('.pb-cmd.pb-you .pb-role'));
   assert.ok(text('.pb-cmd.pb-foe .pb-role').startsWith(`${label(30)} · ${pl('pbe-obronca')}`), text('.pb-cmd.pb-foe .pb-role'));
@@ -444,17 +445,18 @@ test('the open window follows a change of the language', async () => {
   assert.equal(W.document.querySelectorAll('.pb-overlay').length, 1);
   assert.equal(button('deploy').disabled, true);
   await choose('pl');
-  assert.equal(text('.pb-ttl'), `Atakujesz: ${WINDOW.terrain}`);
+  assert.equal(text('.pb-ttl'), `Atakujesz: ${PLAIN}`);
   // Every other label of `terrain_label` (`ai_turn_attack.rs`); the battle of the fixture is on a plain.
   const en = translator('en');
   const { terrain } = WINDOW;
   try {
     for (const [name, key] of [
-      ['Las', 'k07a-fundament-las'], ['Wzgórza', 'terrain-wzgorza'], ['Morze', 'terrain-morze'], // i18n-allow: engine values
+      ['laka', 'terrain-laka'], ['wzgorza', 'terrain-wzgorza'], ['gory', 'terrain-gory'], ['plytkie_morze', 'terrain-plytkie_morze'], // i18n-allow: engine values
+      ['morze', 'terrain-morze'], ['pustynia', 'terrain-pustynia'], ['polarny', 'terrain-polarny'], // i18n-allow: engine values
     ]) {
       WINDOW.terrain = name;
       marched();
-      await until(name, () => text('.pb-ttl') === `Atakujesz: ${name}`);
+      await until(name, () => text('.pb-ttl') === `Atakujesz: ${translator('pl')(key)}`);
       await choose('en');
       assert.notEqual(en(key), name);
       assert.ok(text('.pb-ttl').endsWith(`: ${en(key)}`), text('.pb-ttl'));
@@ -465,7 +467,7 @@ test('the open window follows a change of the language', async () => {
     WINDOW.terrain = terrain;
   }
   marched();
-  await until('the battle of the fixture', () => text('.pb-ttl') === `Atakujesz: ${terrain}`);
+  await until('the battle of the fixture', () => text('.pb-ttl') === `Atakujesz: ${PLAIN}`);
   await wait(10);
   button('auto').click();
   await until('summary', summary);

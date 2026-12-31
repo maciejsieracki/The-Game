@@ -1,0 +1,142 @@
+[
+ {
+  "size": "1280x800",
+  "message": "short",
+  "key": "mh-city-no-route",
+  "identicalPixels": true,
+  "web": {
+   "x": 540.421875,
+   "y": 740.609375,
+   "w": 199.15625,
+   "h": 35.390625,
+   "font": "12px / 17.4px \"Segoe UI\", Tahoma, sans-serif",
+   "pe": "none",
+   "z": "320",
+   "hit": ""
+  },
+  "port": {
+   "x": 540.421875,
+   "y": 740.609375,
+   "w": 199.15625,
+   "h": 35.390625,
+   "font": "12px / 17.4px \"Segoe UI\", Tahoma, sans-serif",
+   "pe": "none",
+   "z": "320",
+   "hit": ""
+  },
+  "portLayout": [
+   {
+    "x": 540.421875,
+    "y": 740.609375,
+    "width": 199.15625,
+    "height": 35.390625,
+    "input": false
+   }
+  ]
+ },
+ {
+  "size": "1280x800",
+  "message": "long",
+  "key": "mh-march-foreign-city",
+  "identicalPixels": true,
+  "web": {
+   "x": 425.4375,
+   "y": 740.609375,
+   "w": 429.125,
+   "h": 35.390625,
+   "font": "12px / 17.4px \"Segoe UI\", Tahoma, sans-serif",
+   "pe": "none",
+   "z": "320",
+   "hit": ""
+  },
+  "port": {
+   "x": 425.4375,
+   "y": 740.609375,
+   "w": 429.125,
+   "h": 35.390625,
+   "font": "12px / 17.4px \"Segoe UI\", Tahoma, sans-serif",
+   "pe": "none",
+   "z": "320",
+   "hit": ""
+  },
+  "portLayout": [
+   {
+    "x": 425.4375,
+    "y": 740.609375,
+    "width": 429.125,
+    "height": 35.390625,
+    "input": false
+   }
+  ]
+ },
+ {
+  "size": "640x480",
+  "message": "short",
+  "key": "mh-city-no-route",
+  "identicalPixels": true,
+  "web": {
+   "x": 220.421875,
+   "y": 420.609375,
+   "w": 199.15625,
+   "h": 35.390625,
+   "font": "12px / 17.4px \"Segoe UI\", Tahoma, sans-serif",
+   "pe": "none",
+   "z": "320",
+   "hit": ""
+  },
+  "port": {
+   "x": 220.421875,
+   "y": 420.609375,
+   "w": 199.15625,
+   "h": 35.390625,
+   "font": "12px / 17.4px \"Segoe UI\", Tahoma, sans-serif",
+   "pe": "none",
+   "z": "320",
+   "hit": ""
+  },
+  "portLayout": [
+   {
+    "x": 220.421875,
+    "y": 420.609375,
+    "width": 199.15625,
+    "height": 35.390625,
+    "input": false
+   }
+  ]
+ },
+ {
+  "size": "640x480",
+  "message": "long",
+  "key": "mh-march-foreign-city",
+  "identicalPixels": true,
+  "web": {
+   "x": 160,
+   "y": 403.21875,
+   "w": 320,
+   "h": 52.78125,
+   "font": "12px / 17.4px \"Segoe UI\", Tahoma, sans-serif",
+   "pe": "none",
+   "z": "320",
+   "hit": ""
+  },
+  "port": {
+   "x": 160,
+   "y": 403.21875,
+   "w": 320,
+   "h": 52.78125,
+   "font": "12px / 17.4px \"Segoe UI\", Tahoma, sans-serif",
+   "pe": "none",
+   "z": "320",
+   "hit": ""
+  },
+  "portLayout": [
+   {
+    "x": 160,
+    "y": 403.21875,
+    "width": 320,
+    "height": 52.78125,
+    "input": false
+   }
+  ]
+ }
+]
