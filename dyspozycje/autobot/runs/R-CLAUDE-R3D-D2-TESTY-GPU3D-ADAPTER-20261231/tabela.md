@@ -2,11 +2,13 @@
 
 Pomiar PRZED: `REQUIRE_GPU=1`, wymuszony brak adaptera (`WGPU_BACKEND=vulkan VK_ICD_FILENAMES=/nonexistent/icd.json`), baza `5173292df`, `cargo test --features gpu3d --lib gpu3d` (log: `log-…/before-forced-require.log`): 304 zdanych, 10 niezdanych, 14 ignorowanych. 39 testów przechodzi CICHO (linia `SKIPPED` na stderr, wynik `ok`).
 
-Pomiar PO: ten sam tryb, zmiana w worktree (log: `log-…/after-forced-require.log`): 269 zdanych, 49 niezdanych, 14 ignorowanych (+4 nowe testy `gpu3d::test_gpu`, łącznie 332 uruchomione; runda 2: strażnik liczy wywołania żądań adaptera). Każdy z 39 testów z grupy A kończy się błędem `GPU adapter required [...]`; 10 niezdanych z PRZED pozostaje niezdanych bez zmian. Liczba cichych pominięć: 39 → 0.
+Pomiar PO (runda 2): ten sam tryb, zmiana w worktree (log: `log-…/after-forced-require-r2.log`): 275 zdanych, 44 niezdanych, 14 ignorowanych, łącznie 333 uruchomione (+5 testów `gpu3d::test_gpu`). Bez `REQUIRE_GPU` (log: `log-…/after-forced-noreq-r2.log`): 319 zdanych, 0 niezdanych, 14 ignorowanych. 34 testy z grupy A kończą się błędem `GPU adapter required [...]`; 10 niezdanych z PRZED pozostaje niezdanych bez zmian (grupa B). Liczba cichych pominięć: 39 → 5; pozostałe 5 to testy siege w grupie BRAK (poniżej), czekające na D6.
+
+Runda 2 (dopisek właściciela): `siege_tests.rs` wrócił do stanu z bazy `5173292df` (zajęty przez D6). Jego miejsce pomijania (`siege_tests.rs:521`, `Screen::new`) zostaje ciche do scalenia D2 z D6. Strażnik w `test_gpu.rs` ma nazwany wyjątek `UNMIGRATED_SITE` (dwie linie: `match GpuContext::new_headless() {` i `eprintln!` z `SKIPPED [siege battle picture]`), które muszą wystąpić dokładnie raz (test `unmigrated_site_occurs_once`); wyjątek omija tylko te dwie linie w obu strażnikach. Mutacja: zmiana tekstu miejsca w `siege_tests.rs` (plik przywrócony z kopii) daje czerwień `unmigrated_site_occurs_once` i `skips_go_through_the_one_helper` (log: `log-…/r2-mutant-exception.log`).
 
 Pomocnik: `src-tauri/src/gpu3d/test_gpu.rs`, funkcja `no_adapter(what, err)`. Bez `REQUIRE_GPU=1`: wiersz `SKIPPED [what]: no GPU adapter (err)` na prawdziwym stderr (przed zmianą część linii szła przez `eprintln!`, którego libtest nie pokazuje dla testu zdanego, więc CI nie widziało pominięcia). Z `REQUIRE_GPU=1`: panika `GPU adapter required [what]`.
 
-## Grupa A: pominięcie CICHE przed, błąd PO (39 testów)
+## Grupa A: pominięcie CICHE przed (39 testów): 34 błąd PO, 5 BRAK (siege, czeka na D6)
 
 | Test | Plik:linia PRZED | PRZED przy REQUIRE_GPU=1 | PO |
 |---|---|---|---|
@@ -44,11 +46,11 @@ Pomocnik: `src-tauri/src/gpu3d/test_gpu.rs`, funkcja `no_adapter(what, err)`. Be
 | build_ghost::tests::window_picture_shows_the_build_mode (helper `headless`) | build_ghost.rs:967 | ok (SKIPPED) | błąd |
 | build_ghost::tests::window_picture_shows_the_city_ghosts (helper `headless`) | build_ghost.rs:967 | ok (SKIPPED) | błąd |
 | build_ghost::tests::window_picture_shows_the_siege_pulse (helper `headless`) | build_ghost.rs:967 | ok (SKIPPED) | błąd |
-| siege_tests::a_storm_over_a_distant_map_is_drawn_at_the_scale_of_the_screen (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | błąd |
-| siege_tests::bars_face_the_camera_through_a_whole_storm (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | błąd |
-| siege_tests::storm_with_a_catapult_runs_from_the_start_to_the_map (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | błąd |
-| siege_tests::storm_with_a_ram_and_towers_runs_from_the_start_to_the_map (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | błąd |
-| siege_tests::the_city_panel_over_a_storm_changes_only_the_map_under_it (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | błąd |
+| siege_tests::a_storm_over_a_distant_map_is_drawn_at_the_scale_of_the_screen (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | BRAK (czeka na D6): ciche pominięcie zostaje, plik nie jest edytowany w D2 |
+| siege_tests::bars_face_the_camera_through_a_whole_storm (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | BRAK (czeka na D6): ciche pominięcie zostaje, plik nie jest edytowany w D2 |
+| siege_tests::storm_with_a_catapult_runs_from_the_start_to_the_map (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | BRAK (czeka na D6): ciche pominięcie zostaje, plik nie jest edytowany w D2 |
+| siege_tests::storm_with_a_ram_and_towers_runs_from_the_start_to_the_map (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | BRAK (czeka na D6): ciche pominięcie zostaje, plik nie jest edytowany w D2 |
+| siege_tests::the_city_panel_over_a_storm_changes_only_the_map_under_it (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | BRAK (czeka na D6): ciche pominięcie zostaje, plik nie jest edytowany w D2 |
 
 Wiersze z helperami wskazują miejsce wywołania pomocnika (`Gpu::new`, `headless`, `Screen::new`), z którego test korzysta.
 
