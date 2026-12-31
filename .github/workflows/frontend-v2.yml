@@ -162,6 +162,22 @@ jobs:
           NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
         run: npm run check
 
+      # Selftest weryfikatora repin ui3d (R-CLAUDE-D5-CI-BRAMKI-REPIN-20261231): 10 mutacji (PORT-D/DISJ/DUP/DEPS/SHA) musi
+      # czerwienić weryfikator tools/verify-repin-ui3-copies.mjs; kontrola bez naruszenia musi dać EXIT 0. Pin: repin-ui3-9b019a7d
+      # (eksport git archive, jak w kroku harnesów repin). Poza `npm run check`, bo selftest wymaga --web-dir.
+      - name: Selftest weryfikatora repin ui3d (mutacje)
+        timeout-minutes: 5
+        shell: bash
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+        run: |
+          pin_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha repin-ui3-9b019a7d)"
+          pin_dir="$RUNNER_TEMP/pin-selftest-ui3d"
+          rm -rf "$pin_dir"
+          mkdir -p "$pin_dir"
+          git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
+          npm run verify:repin-ui3d:self-test -- --web-dir "$pin_dir"
+
       # Harness i18n (jsdom, bez przegladarki): przelaczanie PL <-> EN na prawdziwych panelach, klucze pl/en,
       # wiring main.ts. Bez continue-on-error: regresja jezyka czerwieni PR.
       - name: Harness i18n (PL <-> EN, jsdom)
