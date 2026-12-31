@@ -948,16 +948,16 @@
       "path": "src/ui/newGameFlow.ts",
       "src": "gra/src/ui/newGameFlow.ts",
       "class": "PD",
-      "sha256": "63e4d3410d8c4eaa99677211c52f72d9d87eabd528d38d0fd403fe886ac31633",
-      "bytes": 142340,
+      "sha256": "e5a5a1fa371f08075ceea0b44fe2a40947cdae5253d9259acae4f8e9b64f467d",
+      "bytes": 143605,
       "webSha256": "0ecaba855a19197d0b42ba60c0c1b5002ed0da35e8137c2e0a0aca910e67054c",
       "webBytes": 124356,
       "web86": "86d510c667268880414d693532ca012c9310589e",
       "web86Sha256": "dd158388a047fd573919bfe17c08feee06e762008c1320da40fd039c7cf7c4ae",
       "portBase": "dde5e90348c6d85d5530888bac4f68c939689c6c",
       "portBaseSha256": "98441768e3fc000c6951078596288e157682b8931b2464665246667da28db74c",
-      "note": "port DOM P5.7 r2/UI-2-F; UI-3-B: ustawienie auto_build_enabled + NewGameParams.autoBuildEnabled (wiersz z StaticCatalogDto.uiParams; dane Rust = P6, ZAŁOŻENIE U3B-Z4); R-CLAUDE-BUILD-PORZADKI-B-20261220: onlyPort = adaptacje portu po 9b4c95329 (CIV3-08 ścieżka Start Rust: async prepare/retry/Wróć, hot-seat niedostępny w kontrakcie Rust, dane katalogu z newGameQueries; CIV1-A/B: el() z typami przycisków, textContent/escHtml dla danych z Rust) — nie zmiana weba ; R-CLAUDE-KOLORHEX-B-20261220: walidacja kolorHex przez ./kolorHex (safeKolorHex) ; R-CLAUDE-I18N-TEKSTY-UI-A-20261222: onlyPort/onlyWeb = teksty kreatora przez t() i locales/*/newgame.ftl (PL dosłownie jak w webie; dane uiParams tłumaczone tylko przy wyświetlaniu, data.ftl) — nie zmiana weba R-CLAUDE-D5-I18N-MANIFEST-2-20261223: newGameFlow.ts ma znacznik nakładki (// i18n-overlay): sha256/bytes = postać odwrócona (pinnedBytes, t() → tekst PL z locales/pl); onlyPort przeliczony po odwróceniu (N1 r5 (obrona r1): 620 linii netto = 630 wpisów (467 onlyPort + 163 odziedziczone) minus 2×5 par +/− o tej samej treści; metoda: dla każdej treści wpisu pary = min(liczba „+”, liczba „−”), netto = wpisy − 2×pary; wartość 697 z manifestu bazowego nie była bramkowana i nie jest tu używana); onlyPortCount jawny. R-CLAUDE-D5-I18N-MANIFEST-2-20261223 r2 (K3): onlyPortKlasa — klasa dla każdej z 467 linii onlyPort (ta sama kolejność); onlyPortUzasadnienia — konkretny powód dla każdej użytej klasy; klasy RZ-* to kandydaci do rejestru (ustalenia FC 1 i 2). | R-CLAUDE-D5-I18N-TEKSTY-SILNIK r2: klasa I18N-DANE-CYWILIZACJI (tłumaczenie nazw/stylów/jednostek cywilizacji po stronie UI). | R-CLAUDE-D5-I18N-TEKSTY-SILNIK r3: klasa I18N-TEKSTY-SILNIKA (stałe teksty silnika przez dataText; onlyPortUzasadnienia). | R-CLAUDE-D5-REPIN-UI3B-37-20261224 r2 (K4): ponowny zapis prefs po przeliczeniu udziału lądu w zmianie typu świata (9 linii onlyPort: ADAPT-zapis-prefs-po-sync 5, KOMENT 2, STRUKT 2); sha256/bytes po pinnedBytes. | R-CLAUDE-R3D-D2-NOWA-GRA-BLAD-EKRAN-20261224: wznowienie kreatora po nieudanym starcie (52 linii onlyPort: STRUKT-nawiasy-puste 6, KOMENT-komentarze 4, ADAPT-wznowienie-po-bledzie 42).",
-      "onlyPortCount": 566,
+      "note": "port DOM P5.7 r2/UI-2-F; UI-3-B: ustawienie auto_build_enabled + NewGameParams.autoBuildEnabled (wiersz z StaticCatalogDto.uiParams; dane Rust = P6, ZAŁOŻENIE U3B-Z4); R-CLAUDE-BUILD-PORZADKI-B-20261220: onlyPort = adaptacje portu po 9b4c95329 (CIV3-08 ścieżka Start Rust: async prepare/retry/Wróć, hot-seat niedostępny w kontrakcie Rust, dane katalogu z newGameQueries; CIV1-A/B: el() z typami przycisków, textContent/escHtml dla danych z Rust) — nie zmiana weba ; R-CLAUDE-KOLORHEX-B-20261220: walidacja kolorHex przez ./kolorHex (safeKolorHex) ; R-CLAUDE-I18N-TEKSTY-UI-A-20261222: onlyPort/onlyWeb = teksty kreatora przez t() i locales/*/newgame.ftl (PL dosłownie jak w webie; dane uiParams tłumaczone tylko przy wyświetlaniu, data.ftl) — nie zmiana weba R-CLAUDE-D5-I18N-MANIFEST-2-20261223: newGameFlow.ts ma znacznik nakładki (// i18n-overlay): sha256/bytes = postać odwrócona (pinnedBytes, t() → tekst PL z locales/pl); onlyPort przeliczony po odwróceniu (N1 r5 (obrona r1): 620 linii netto = 630 wpisów (467 onlyPort + 163 odziedziczone) minus 2×5 par +/− o tej samej treści; metoda: dla każdej treści wpisu pary = min(liczba „+”, liczba „−”), netto = wpisy − 2×pary; wartość 697 z manifestu bazowego nie była bramkowana i nie jest tu używana); onlyPortCount jawny. R-CLAUDE-D5-I18N-MANIFEST-2-20261223 r2 (K3): onlyPortKlasa — klasa dla każdej z 467 linii onlyPort (ta sama kolejność); onlyPortUzasadnienia — konkretny powód dla każdej użytej klasy; klasy RZ-* to kandydaci do rejestru (ustalenia FC 1 i 2). | R-CLAUDE-D5-I18N-TEKSTY-SILNIK r2: klasa I18N-DANE-CYWILIZACJI (tłumaczenie nazw/stylów/jednostek cywilizacji po stronie UI). | R-CLAUDE-D5-I18N-TEKSTY-SILNIK r3: klasa I18N-TEKSTY-SILNIKA (stałe teksty silnika przez dataText; onlyPortUzasadnienia). | R-CLAUDE-D5-REPIN-UI3B-37-20261224 r2 (K4): ponowny zapis prefs po przeliczeniu udziału lądu w zmianie typu świata (9 linii onlyPort: ADAPT-zapis-prefs-po-sync 5, KOMENT 2, STRUKT 2); sha256/bytes po pinnedBytes. | R-CLAUDE-R3D-D2-NOWA-GRA-BLAD-EKRAN-20261224: wznowienie kreatora po nieudanym starcie (52 linii onlyPort: STRUKT-nawiasy-puste 6, KOMENT-komentarze 4, ADAPT-wznowienie-po-bledzie 42). | R-CLAUDE-D4-LIMITY-KREATORA-20261224 (runda 2): limity kreatora (pozycja 28): klasa D4-LIMITY-KREATORA dla nowego kodu limitów; komentarze KOMENT-komentarze, puste linie STRUKT-nawiasy-puste; sha256/bytes po pinnedBytes.",
+      "onlyPortCount": 588,
       "onlyPort": [
         [
           "+",
@@ -1102,10 +1102,6 @@
         [
           "+",
           "  }"
-        ],
-        [
-          "+",
-          "    }"
         ],
         [
           "+",
@@ -1438,10 +1434,6 @@
         [
           "−",
           "    ec.innerHTML = '<div class=\"ec-icon\">' + epochMedallionHtml(e.id, selEpoch === e.id) + '</div><div class=\"en\">' + e.name + '</div><div class=\"bdg\">' + badge + '</div><div class=\"fl\">' + e.flavor + '</div>';"
-        ],
-        [
-          "−",
-          "        ensureSelCivForEpoch();"
         ],
         [
           "−",
@@ -2605,51 +2597,11 @@
         ],
         [
           "+",
-          "      const requested = currentQueryInput();"
-        ],
-        [
-          "+",
-          "      const firstProvider = await prepare(requested);"
-        ],
-        [
-          "+",
           "      if (generation !== renderGeneration || rootEl === null) return;"
-        ],
-        [
-          "+",
-          "      if (generation !== renderGeneration || rootEl === null) return;"
-        ],
-        [
-          "+",
-          "      installNewGameQueries(firstProvider);"
-        ],
-        [
-          "+",
-          "      ensureSelCivForEpoch();"
-        ],
-        [
-          "+",
-          "      syncAdvLandFromWorldType();"
-        ],
-        [
-          "+",
-          "      const synchronized = currentQueryInput();"
-        ],
-        [
-          "+",
-          "      if (JSON.stringify(requested) !== JSON.stringify(synchronized)) {"
-        ],
-        [
-          "+",
-          "        const selectedProvider = await prepare(synchronized);"
         ],
         [
           "+",
           "        if (generation !== renderGeneration || rootEl === null) return;"
-        ],
-        [
-          "+",
-          "        installNewGameQueries(selectedProvider);"
         ],
         [
           "+",
@@ -3222,6 +3174,142 @@
         [
           "−",
           "  const seed = Math.floor(Math.random() * 1_000_000);"
+        ],
+        [
+          "+",
+          "  landFractionPercent: number;"
+        ],
+        [
+          "+",
+          "    }"
+        ],
+        [
+          "+",
+          "  /** Current land share (advanced option); the Rust wizard limits depend on it. */"
+        ],
+        [
+          "+",
+          "  /** Chosen civilization count; `undefined` when the setting holds no number. */"
+        ],
+        [
+          "+",
+          "  civTypesCount?: number;"
+        ],
+        [
+          "+",
+          "          if (key === 'landFraction') render();"
+        ],
+        [
+          "+",
+          "  // Engine limits of the installed snapshot (D4); absent when the snapshot carries none."
+        ],
+        [
+          "+",
+          "  const wizardLimits = newGameQueries().newGameLimits?.();"
+        ],
+        [
+          "+",
+          "      wizardLimits?.civTypesEffective ?? Number.POSITIVE_INFINITY,"
+        ],
+        [
+          "+",
+          "    cityStatesCount: Math.min("
+        ],
+        [
+          "+",
+          "      clampMiastaPanstwaCount(Number.isFinite(cityStatesCount) ? cityStatesCount : cityDefault),"
+        ],
+        [
+          "+",
+          "      wizardLimits?.cityStatesEffective ?? Number.POSITIVE_INFINITY,"
+        ],
+        [
+          "+",
+          "    landFractionPercent: advOpts.landFractionPercent,"
+        ],
+        [
+          "+",
+          "/** Rounds of \"prepare, sync menus and land share, prepare again if the input moved\" before giving up. */"
+        ],
+        [
+          "+",
+          "const MAX_QUERY_SNAPSHOT_ROUNDS = 4;"
+        ],
+        [
+          "+",
+          "  const civCount = Number.parseInt(get('civ_types_count', '0'), 10);"
+        ],
+        [
+          "+",
+          "    civTypesCount: Number.isFinite(civCount) ? civCount : undefined,"
+        ],
+        [
+          "+",
+          "      let requested = currentQueryInput();"
+        ],
+        [
+          "+",
+          "      let provider = await prepare(requested);"
+        ],
+        [
+          "+",
+          "      // Each round installs the snapshot of the current input and lets the menus and the land share follow it."
+        ],
+        [
+          "+",
+          "      // A moved input (a lowered count, the land share of a new world type) gets its own snapshot before the step"
+        ],
+        [
+          "+",
+          "      // is drawn, so the limits always belong to the values that are shown and sent."
+        ],
+        [
+          "+",
+          "      for (let round = 1; ; round += 1) {"
+        ],
+        [
+          "+",
+          "        installNewGameQueries(provider);"
+        ],
+        [
+          "+",
+          "        syncMapScaleOptions();"
+        ],
+        [
+          "+",
+          "        syncAdvLandFromWorldType();"
+        ],
+        [
+          "+",
+          "        const synchronized = currentQueryInput();"
+        ],
+        [
+          "+",
+          "        if (JSON.stringify(requested) === JSON.stringify(synchronized)) break;"
+        ],
+        [
+          "+",
+          "        if (round >= MAX_QUERY_SNAPSHOT_ROUNDS) throw new Error('new-game query snapshot does not settle');"
+        ],
+        [
+          "+",
+          "        requested = synchronized;"
+        ],
+        [
+          "+",
+          "        provider = await prepare(requested);"
+        ],
+        [
+          "−",
+          "    cityStatesCount: clampMiastaPanstwaCount("
+        ],
+        [
+          "−",
+          "      Number.isFinite(cityStatesCount) ? cityStatesCount : cityDefault,"
+        ],
+        [
+          "−",
+          "      syncMapScaleOptions();"
         ]
       ],
       "onlyPortKlasa": [
@@ -3242,7 +3330,6 @@
         "STRUKT-nawiasy-puste",
         "STRUKT-nawiasy-puste",
         "IMP-importy",
-        "STRUKT-nawiasy-puste",
         "STRUKT-nawiasy-puste",
         "STRUKT-nawiasy-puste",
         "STRUKT-nawiasy-puste",
@@ -3345,7 +3432,6 @@
         "TR-para-klucz-i18n",
         "FORM-zapis-ta-sama-wartosc",
         "DOM-adapt-konstrukcja",
-        "RZ-kolejnosc-zapisu-prefs",
         "ADAPT-async-load-web",
         "DOM-adapt-konstrukcja",
         "DOM-adapt-konstrukcja",
@@ -3636,18 +3722,8 @@
         "DOM-adapt-konstrukcja",
         "ADAPT-async-flow-port",
         "ADAPT-async-flow-port",
-        "ADAPT-async-flow-port",
-        "ADAPT-async-flow-port",
         "ADAPT-async-wyscig-guard",
         "ADAPT-async-wyscig-guard",
-        "DTO-dane-odczyt",
-        "ADAPT-async-flow-port",
-        "ADAPT-async-flow-port",
-        "ADAPT-async-flow-port",
-        "ADAPT-async-flow-port",
-        "ADAPT-async-flow-port",
-        "ADAPT-async-wyscig-guard",
-        "DTO-dane-odczyt",
         "ADAPT-async-flow-port",
         "ADAPT-async-blad-ui",
         "DOM-adapt-konstrukcja",
@@ -3790,7 +3866,41 @@
         "ADAPT-wznowienie-po-bledzie",
         "ADAPT-wznowienie-po-bledzie",
         "ADAPT-wznowienie-po-bledzie",
-        "ADAPT-wznowienie-po-bledzie"
+        "ADAPT-wznowienie-po-bledzie",
+        "D4-LIMITY-KREATORA",
+        "STRUKT-nawiasy-puste",
+        "KOMENT-komentarze",
+        "KOMENT-komentarze",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "KOMENT-komentarze",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "KOMENT-komentarze",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "KOMENT-komentarze",
+        "KOMENT-komentarze",
+        "KOMENT-komentarze",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA",
+        "D4-LIMITY-KREATORA"
       ],
       "onlyPortUzasadnienia": {
         "ADAPT-async-blad-ui": "Reguła przypisania klasy ADAPT-async-blad-ui (reguła z rundy 1, bez zmiany): NOWY EKRAN BŁĘDU (port-only): błąd odczytu danych z Rust (load(), gałąź catch @2544-2562): tekst błędu, przycisk „Ponów odczyt danych” (ponowne render()) i „Wróć” (cancelNewGameFlow). Web nie czyta danych zewnętrznych, więc nie ma tego stanu. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
@@ -3821,10 +3931,11 @@
         "I18N-DANE-CYWILIZACJI": "R-CLAUDE-D5-I18N-TEKSTY-SILNIK (runda 2, K2): nazwy, style i jednostki specjalne cywilizacji z civs.json (dane silnika, PL) są pokazywane w języku interfejsu przez dataText (klucze data-civ-*) zamiast surowego PL; wartość wewnętrzna zostaje PL. Linie nowe (civDisplay*) i zastąpione (escHtml(c.name) → civDisplayName) są adaptacją portu; web nie ma tych kluczy.",
         "I18N-TEKSTY-SILNIKA": "R-CLAUDE-D5-I18N-TEKSTY-SILNIK runda 3 (P2): stałe teksty silnika w kreatorze (nazwa parametru macierzy, status, powód, podpowiedzi menu, wyznanie cywilizacji) przez dataText z kluczami z src/ui/engineTextKeys.ts; komórka macierzy tłumaczona raz przy wejściu (localizeMatrixCell), PL bez zmian (brak kluczy w pl).",
         "ADAPT-zapis-prefs-po-sync": "Reguła przypisania klasy ADAPT-zapis-prefs-po-sync (R-CLAUDE-D5-REPIN-UI3B-37-20261224, runda 2, poprawka K4): ADAPTACJA PORTU bez odpowiednika w webie. Flaga landFractionPrefsResavePending jest ustawiana w resetAdvLandOnWorldTypeChange i zerowana w syncAdvLandFromWorldType, który po przeliczeniu udziału lądu nowego typu zapisuje prefs ponownie. Web zapisuje landFractionPercent nowego typu od razu przy kliknięciu; port przelicza go po renderze, więc bez tego zapisu prefs niosą udział poprzedniego typu (pomiar: zapisy 30/60/50 zamiast nowego typu). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
-        "ADAPT-wznowienie-po-bledzie": "Reguła przypisania klasy ADAPT-wznowienie-po-bledzie (R-CLAUDE-R3D-D2-NOWA-GRA-BLAD-EKRAN-20261224): ADAPTACJA PORTU bez odpowiednika w webie. Web generuje świat na miejscu, więc start nie może się nie udać; w porcie grę tworzy Rust i odpowiedź może być odmową. Pole konfiguracji resume i resumeFromParams otwierają ostatni krok z wyborami nieudanego startu (NewGameParams), a resumeSeed zachowuje ziarno dla pierwszej ponownej próby. Bez resume kreator działa jak dotąd. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort)."
+        "ADAPT-wznowienie-po-bledzie": "Reguła przypisania klasy ADAPT-wznowienie-po-bledzie (R-CLAUDE-R3D-D2-NOWA-GRA-BLAD-EKRAN-20261224): ADAPTACJA PORTU bez odpowiednika w webie. Web generuje świat na miejscu, więc start nie może się nie udać; w porcie grę tworzy Rust i odpowiedź może być odmową. Pole konfiguracji resume i resumeFromParams otwierają ostatni krok z wyborami nieudanego startu (NewGameParams), a resumeSeed zachowuje ziarno dla pierwszej ponownej próby. Bez resume kreator działa jak dotąd. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "D4-LIMITY-KREATORA": "R-CLAUDE-D4-LIMITY-KREATORA-20261224 (runda 2): limity kreatora nowej gry (pozycja 28, decyzja wlasciciela 2026-12-23/24, zapas 0,90). Port liczy zapytanie o limity przez silnik, obniza wybor ponad limit i ponawia zapytanie przy zmianie ustawien. Odstepstwo od webu zatwierdzone przez wlasciciela."
       },
       "odziedziczoneCount": 163,
-      "wylaczeniaRazem": 729,
+      "wylaczeniaRazem": 751,
       "odziedziczoneKlasy": {
         "KOMENT-komentarz-portu": 19,
         "STRUKT-nawiasy-puste": 10,

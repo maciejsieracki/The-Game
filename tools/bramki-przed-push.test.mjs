@@ -570,8 +570,11 @@ function runCommands(step) {
 // (cargo fetch, cargo install, cargo tauri build, npm ci) and version probes are not checks.
 function checkOf(command) {
   const text = command.replace(/\s+/g, ' ').replace(/ 2>&1.*$/, '').replace(/ \|.*$/, '').replace(/ &&.*$/, '').trim();
-  const argv = text.split(/\s+/);
-  const [tool, sub] = argv;
+  const rawArgv = text.split(/\s+/);
+  const [tool, sub] = rawArgv;
+  // A shell passes "bridge::" to the program without the quotes, so the quotes are dropped here
+  // to compare the CI argv with the argv of the map (the map stores the unquoted token).
+  const argv = rawArgv.map((token) => token.replace(/^"(.*)"$/, '$1'));
   const probe = /(^|\s)(--version|-version|-V)(\s|$)/.test(text);
   let inScope = false;
   if (tool === 'cargo') {
@@ -805,6 +808,39 @@ test('B1: the node test gate finds the same test files as frontend-v2.yml, witho
   assert.ok(script.includes("find src tools -name '*.test.mjs'"), script);
   assert.ok(script.includes("grep -v '^tools/check-frontend-ci-paths[.]test[.]mjs$'"), script);
   assert.ok(script.includes('node --test'), script);
+});
+
+test('D5 space path: the node test gate loads its read probe from a repository path with a space (map command as written)', () => {
+  // Real command of the map, run from a frontend-v2 directory whose path contains a space.
+  // The probe must load and log at least one read; a broken NODE_OPTIONS quoting makes node exit before any test.
+  // Found by content, not by position: the gate's command is the one whose script sets NODE_OPTIONS.
+  const withProbe = map.bramki['frontend-v2-testy-node'].polecenia.filter((p) => typeof p[2] === 'string' && p[2].includes('NODE_OPTIONS='));
+  assert.equal(withProbe.length, 1, 'exactly one command of the gate sets NODE_OPTIONS for the read probe');
+  const script = withProbe[0][2];
+  const root = mkdtempSync(path.join(tmpdir(), 'bramki space '));
+  try {
+    const fe = path.join(root, 'repo with space', 'src-tauri', 'frontend-v2');
+    mkdirSync(path.join(fe, 'src'), { recursive: true });
+    mkdirSync(path.join(fe, 'tools'), { recursive: true });
+    copyFileSync(path.join(REPO_ROOT, 'src-tauri', 'frontend-v2', 'tools', 'check-frontend-ci-paths.probe.mjs'),
+      path.join(fe, 'tools', 'check-frontend-ci-paths.probe.mjs'));
+    writeFileSync(path.join(fe, 'tools', 'check-frontend-ci-paths.mjs'), 'process.exit(0);\n');
+    // The test reads its own file with the sync fs call the probe records.
+    writeFileSync(path.join(fe, 'src', 'space.test.mjs'),
+      "import { test } from 'node:test';\nimport { readFileSync } from 'node:fs';\n"
+      + "test('space', () => { readFileSync(new URL(import.meta.url)); });\n");
+    // Without NODE_TEST_CONTEXT the child node --test would skip its files as recursive; the probe variables are the caller's.
+    const env = { ...process.env };
+    delete env.NODE_TEST_CONTEXT;
+    delete env.NODE_OPTIONS;
+    delete env.CI_PATHS_PROBE_LOG;
+    const run = spawnSync('bash', ['-c', script], { cwd: fe, encoding: 'utf8', env });
+    assert.equal(run.status, 0, `${run.stdout}${run.stderr}`);
+    const logged = /Sonda odczytow: (\d+) wpisow/.exec(run.stdout);
+    assert.ok(logged && Number(logged[1]) > 0, `probe logged no read: ${run.stdout}`);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('B1: the newgame-rust-path gate reads the pin from the repository root, runs the harness with --pin-dir, and never builds gra/', () => {
@@ -1165,4 +1201,31 @@ test('L1 real: the i18n gate in a clone without origin/main is NOT CHECKED with 
     rmSync(src, { recursive: true, force: true });
     rmSync(dst, { recursive: true, force: true });
   }
+});
+
+test('D5-94: client-testy runs the two CI steps of client-tests (bridge tests once), and the six #[path] binaries of bridge.rs exist', () => {
+  const gate = map.bramki['client-testy'];
+  assert.deepEqual(gate.polecenia, [
+    ['cargo', 'test', '--locked', '--all-targets', '--no-fail-fast', '--', '--skip', 'bridge::'],
+    ['cargo', 'test', '--locked', '--test', 'engine_bridge_renderer', 'bridge::'],
+  ], 'client-testy must mirror the two steps of rust-lint.yml client-tests');
+  const yml = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'rust-lint.yml'), 'utf8');
+  assert.ok(yml.includes('run: cargo test --locked --all-targets --no-fail-fast -- --skip "bridge::"'), 'CI step 1 text');
+  assert.ok(yml.includes('run: cargo test --locked --test engine_bridge_renderer "bridge::"'), 'CI step 2 text');
+  const testsDir = path.join(REPO_ROOT, 'rust-port', 'client', 'tests');
+  const includes = readdirSync(testsDir)
+    .filter((name) => name.endsWith('.rs'))
+    .filter((name) => readFileSync(path.join(testsDir, name), 'utf8').includes('#[path = "../../engine/src/bridge.rs"]'));
+  assert.equal(includes.length, 6, `bridge.rs is included by ${includes.join(', ')}`);
+  assert.ok(includes.includes('engine_bridge_renderer.rs'), 'the bridge tests run once in engine_bridge_renderer');
+});
+
+test('D5-OPISY: the descriptions name the CI step of the web compare summary as it is named in rust-renderer.yml, and no description names a step that does not exist', () => {
+  const stepName = 'Web compare summary (every scene of medium and high)';
+  const yml = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'rust-renderer.yml'), 'utf8');
+  assert.ok(yml.includes(`- name: ${stepName}\n`), 'CI step name of the web compare summary');
+  const mapText = readFileSync(path.join(REPO_ROOT, 'tools', 'bramki-przed-push.map.json'), 'utf8');
+  assert.ok(!mapText.includes('Step Summary'), 'no description names the step "Step Summary", which CI does not have');
+  const cited = mapText.split('Web compare summary w rust-renderer.yml (linie 486-489)').length - 1;
+  assert.equal(cited, 3, 'the three descriptions cite the step by its CI name and the lines of the step');
 });

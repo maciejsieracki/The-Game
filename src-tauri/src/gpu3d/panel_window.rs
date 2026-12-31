@@ -493,15 +493,18 @@ fn create<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
     let owner = app
         .get_webview_window(OWNER)
         .ok_or_else(|| format!("window {OWNER} does not exist"))?;
-    let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App(PAGE.into()))
+    let builder = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App(PAGE.into()))
         .title("Civ The Game - battle panels")
         .visible(false)
-        .transparent(true)
         .decorations(false)
         .shadow(false)
         .skip_taskbar(true)
         .focusable(false)
-        .focused(false)
+        .focused(false);
+    // Not on macOS: there the 3D window is off (`super::supported`).
+    #[cfg(not(target_os = "macos"))]
+    let builder = builder.transparent(true);
+    let window = builder
         .parent(&owner)
         .and_then(WebviewWindowBuilder::build)
         .map_err(|e| format!("create window {LABEL}: {e}"))?;

@@ -104,7 +104,7 @@
     {"event":"frame","map":[7.199999999999999,1.2,30]},
     {"event":"pointerup","dom":{"button":0,"clientX":480,"clientY":380},"sent":{"kind":"mouseRelease","button":0,"x":480,"y":380},"map":[7.199999999999999,1.2,30]},
     {"event":"pointermove","dom":{"clientX":0,"clientY":0},"sent":{"kind":"mouseMove","x":0,"y":0},"map":[7.199999999999999,1.2,30]},
-    {"event":"frame","map":[7.199999999999999,1.2,30]}
+    {"event":"frame","map":[6.8999999999999995,0.8999999999999999,30]}
   ]},
   {"name": "two battles in one drag", "dpr": 1.5, "steps": [
     {"event":"pointerdown","dom":{"button":0,"clientX":640,"clientY":400},"sent":{"kind":"mouseDown","button":0,"x":960,"y":600},"map":[0,0,30]},
@@ -123,7 +123,7 @@
     {"event":"frame","map":[7.199999999999999,1.2,30]},
     {"event":"pointerup","dom":{"button":0,"clientX":480,"clientY":380},"sent":{"kind":"mouseRelease","button":0,"x":720,"y":570},"map":[7.199999999999999,1.2,30]},
     {"event":"pointermove","dom":{"clientX":0,"clientY":0},"sent":{"kind":"mouseMove","x":0,"y":0},"map":[7.199999999999999,1.2,30]},
-    {"event":"frame","map":[7.199999999999999,1.2,30]}
+    {"event":"frame","map":[6.8999999999999995,0.8999999999999999,30]}
   ]},
   {"name": "pressed before the battle, dragged only in it", "dpr": 1, "steps": [
     {"event":"pointerdown","dom":{"button":0,"clientX":640,"clientY":400},"sent":{"kind":"mouseDown","button":0,"x":640,"y":400},"map":[0,0,30]},

@@ -1,4 +1,4 @@
-name: Tauri Windows cargo check (--locked, default and gpu3d)
+name: Tauri Windows cargo check (--locked, default, gpu3d and no default features)
 
 # Tylko `cargo check` na natywnym Windows, bez bundla i bez frontendu.
 # `cargo check` nie wymaga katalogu src-tauri/frontend-v2/dist: check przechodzi
@@ -81,7 +81,7 @@ concurrency:
 
 jobs:
   check:
-    name: cargo check --locked on Windows (default and gpu3d)
+    name: cargo check --locked on Windows (default, gpu3d, no default features)
     runs-on: windows-latest
     timeout-minutes: 60
     env:
@@ -89,7 +89,7 @@ jobs:
       CARGO_INCREMENTAL: 0
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Rust 1.100.1
         uses: dtolnay/rust-toolchain@1.100.1
@@ -120,6 +120,17 @@ jobs:
         working-directory: src-tauri
         run: cargo check --locked --all-targets --features gpu3d
 
+      # Since 2026-12-31 `gpu3d` is in `default` (src-tauri/Cargo.toml), so the
+      # steps above compile the 3D window. Only the two steps below compile the
+      # build without it (cfg(not(feature = "gpu3d"))).
+      - name: cargo check --locked --no-default-features
+        working-directory: src-tauri
+        run: cargo check --locked --no-default-features
+
+      - name: cargo check --locked --all-targets --no-default-features
+        working-directory: src-tauri
+        run: cargo check --locked --all-targets --no-default-features
+
   # Strażnik wersji bezpośrednich zależności wspólnych (K6). Osobny job na Linuksie,
   # bez Rusta: skrypt tylko czyta Cargo.toml i Cargo.lock sześciu crate'ów.
   # Wpięty tutaj, a nie w cargo-locked.yml: cargo-locked.yml nie jest na allowliście
@@ -130,7 +141,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Shared direct dependency versions on repository
         run: node tools/cargo-lock-wersje.mjs

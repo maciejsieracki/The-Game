@@ -48,6 +48,13 @@ fn all_tech_ids() -> Vec<String> {
         .collect()
 }
 
+fn city_science(game: &PlayableGame) -> f64 {
+    civ_engine::domain::ai_turn_research::city_economy_science(
+        game.state(),
+        PlayerId::new(HUMAN_OWNER),
+    )
+}
+
 fn snapshot(game: &PlayableGame) -> String {
     serde_json::to_string(game.state()).expect("state json")
 }
@@ -228,6 +235,10 @@ fn turn_completes_target_with_exact_cost_and_moves_to_the_next_plan_item() {
 
     // Scenario value, not produced by a turn: the pool covers the first tech and a half.
     game.set_human_research_pool_for_scenario(f64::from(cost) + 0.5);
+    // The city adds its Science before the research step (web `main.ts:38900` `hState.nauka += hEcon.nauka`,
+    // then `researchStep` at `main.ts:39013`).
+    let income = city_science(&game);
+    assert!(income > 0.0);
     game.advance_turn().expect("advance turn");
 
     let view = game.human_research_view().expect("view");
@@ -238,7 +249,8 @@ fn turn_completes_target_with_exact_cost_and_moves_to_the_next_plan_item() {
         .get(&HUMAN_OWNER)
         .is_some_and(|set| set.contains(&first)));
     assert_eq!(
-        view.pool, 0.5,
+        view.pool,
+        0.5 + income,
         "exactly the cost of the first tech is spent"
     );
     assert_eq!(view.target_id.as_deref(), Some(second.as_str()));
@@ -247,8 +259,8 @@ fn turn_completes_target_with_exact_cost_and_moves_to_the_next_plan_item() {
 
 #[test]
 fn turn_without_science_completes_nothing_and_keeps_the_target() {
+    // No city, so no Science (web `sumEconomyForOwner` of an owner without cities is 0).
     let mut game = new_game();
-    game.found_first_city(None).expect("first city");
     let first = game.human_research_view().expect("view").available[0].clone();
     game.set_research_target(&first).expect("target");
     game.advance_turn().expect("advance turn");
@@ -265,6 +277,21 @@ fn turn_without_science_completes_nothing_and_keeps_the_target() {
         .researched_techs_by_owner
         .get(&HUMAN_OWNER)
         .is_none_or(|set| !set.contains(&first)));
+}
+
+#[test]
+fn turn_with_one_city_adds_its_science_and_keeps_the_target() {
+    let mut game = new_game();
+    game.found_first_city(None).expect("first city");
+    let first = game.human_research_view().expect("view").available[0].clone();
+    game.set_research_target(&first).expect("target");
+    let income = city_science(&game);
+    assert!(income > 0.0);
+    game.advance_turn().expect("advance turn");
+    let view = game.human_research_view().expect("view");
+    assert_eq!(view.pool, income, "web `main.ts:38900`");
+    assert_eq!(view.target_id.as_deref(), Some(first.as_str()));
+    assert!(view.turns_left.is_some(), "income gives a turns estimate");
 }
 
 #[test]
