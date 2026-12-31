@@ -83,8 +83,9 @@ use crate::domain::playable::{
     MovementPoints, PlayableReplaceUnit, PlayableSiegeMachineKind, PlayableState, PlayableTerrain,
 };
 use crate::domain::siege_battle_adapter::{
-    collect_atk_roster_near_city, collect_siege_rosters, is_civilian_unit, unit_def_index,
-    AdapterError, RosterUnit, SiegeRosterInput, BATTLE_MAX_PER_SIDE,
+    append_ready_machines_to_roster, collect_atk_roster_near_city, collect_siege_rosters,
+    is_civilian_unit, unit_def_index, AdapterError, RosterUnit, SiegeRosterInput,
+    BATTLE_MAX_PER_SIDE,
 };
 use crate::domain::siege_battle_adapter_body::clamp_era;
 use crate::domain::siege_battle_adapter_playable::{
@@ -136,6 +137,9 @@ pub enum SiegeBattleError {
     /// Pin `:36830-36834`: brak obrońców przy gotowych machinach = `consumeReadyMachines` + `captureCityWithoutBattle`
     /// (zdobycie bez bitwy) — hak T8 (#354), bez zmian stanu tutaj.
     NoDefendersCaptureRequested { city_id: u64 },
+    /// Pin `main.ts:36814-36817` (`!city.maMur`): the city has no wall, so a storm is refused and a normal skirmish is
+    /// used instead. Typed here (not the generic adapter error) so the bridge can report its own code.
+    CityWithoutWall { city_id: u64 },
     /// Błąd sesji (tryb ręczny, faza, dane, pętla poza zakresem).
     Session(SessionError),
     /// Błąd adaptera rosterów (dane jednostek, NaN/Inf...).
@@ -187,6 +191,10 @@ impl std::fmt::Display for SiegeBattleError {
             Self::NoDefendersCaptureRequested { city_id } => write!(
                 f,
                 "siege storm: city {city_id} has no defenders (capture without battle = T8 #354)"
+            ),
+            Self::CityWithoutWall { city_id } => write!(
+                f,
+                "siege storm: city {city_id} has no wall (a normal skirmish is used instead)"
             ),
             Self::Session(e) => write!(f, "siege battle: {e}"),
             Self::Adapter(e) => write!(f, "siege battle roster: {e}"),
@@ -270,6 +278,8 @@ pub enum SiegeBattleErrorDto {
     NoDefendersWallIntact { city_id: u64 },
     /// [`SiegeBattleError::NoDefendersCaptureRequested`].
     NoDefendersCaptureRequested { city_id: u64 },
+    /// [`SiegeBattleError::CityWithoutWall`] (pin `main.ts:36814-36817`).
+    CityWithoutWall { city_id: u64 },
     /// `SiegeBattleError::Session(SessionError::NotFinished)`: `Finish` przed końcem bitwy.
     NotFinished,
     /// Inny błąd sesji (`detail` = opis `SessionError`).
@@ -322,6 +332,9 @@ impl From<&SiegeBattleError> for SiegeBattleErrorDto {
             }
             SiegeBattleError::NoDefendersCaptureRequested { city_id } => {
                 Self::NoDefendersCaptureRequested { city_id: *city_id }
+            }
+            SiegeBattleError::CityWithoutWall { city_id } => {
+                Self::CityWithoutWall { city_id: *city_id }
             }
             SiegeBattleError::Session(SessionError::NotFinished) => Self::NotFinished,
             SiegeBattleError::Session(s) => Self::Session {
@@ -401,6 +414,9 @@ impl SiegeBattleErrorDto {
             }
             Self::NoDefendersCaptureRequested { city_id } => {
                 SiegeBattleError::NoDefendersCaptureRequested { city_id: *city_id }
+            }
+            Self::CityWithoutWall { city_id } => {
+                SiegeBattleError::CityWithoutWall { city_id: *city_id }
             }
             Self::NotEnemyCity { city_id } => SiegeBattleError::NotEnemyCity { city_id: *city_id },
             Self::NotAdjacent { unit_id, city_id } => SiegeBattleError::NotAdjacent {
@@ -520,6 +536,17 @@ pub struct SiegeBattleResultDto {
     pub siege_ended: bool,
 }
 
+/// Storm without battle (pin `main.ts:36830-36834`): machines consumed and the capture result. Only the
+/// `StartSiegeStorm` response carries it (additive key); the battle phase is `Applied` (no scene).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SiegeNoBattleCaptureDto {
+    /// `consumeReadyMachines(city)` (`main.ts:36831`), applied before the capture.
+    pub consumed_machines: Vec<PlayableSiegeMachineKind>,
+    /// Result of the capture (the same consumer as the battle capture, D-ZMA-2).
+    pub capture: crate::domain::city_capture_apply::CityCaptureResultDto,
+}
+
 /// Odpowiedź komend bitwy oblężniczej mostu (pole `siegeBattle` odpowiedzi).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -545,6 +572,10 @@ pub struct SiegeBattlePayload {
     /// `StartSiegeStorm`). `None` = brak wieży albo brak strzelca (pin: brak strzałów wieży).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tower_shooter: Option<SiegeTowerShooterDto>,
+    /// Storm without battle (pin `main.ts:36830-36834`): set only by `StartSiegeStorm` when the city had no defenders
+    /// and the capture gates passed. Additive: other responses omit the key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub no_battle_capture: Option<SiegeNoBattleCaptureDto>,
     /// R-RUSTPORT-P4-407-FQ-SPEED-BRIDGE-Q1 (D-407-1): `speedIdx` sceny po komendzie `SetSiegeBattleSpeed`
     /// (`battleScene.ts:2554`, indeks w `SPEED_STEPS` `:2551`). Tylko odpowiedź tej komendy; addytywne: odpowiedzi
     /// pozostałych komend bez klucza.
@@ -583,6 +614,26 @@ impl SiegeBattlePayload {
             result: None,
             setup: None,
             tower_shooter: None,
+            no_battle_capture: None,
+            speed_idx: None,
+            speed_mul: None,
+        }
+    }
+
+    /// Response of `StartSiegeStorm` for a capture without battle: phase `Applied` (the result is in the state, there is
+    /// no scene), no units, no actions, no frame.
+    #[must_use]
+    pub fn captured_without_battle(city_id: u64, capture: SiegeNoBattleCaptureDto) -> Self {
+        Self {
+            city_id,
+            phase: SiegeBattlePhaseDto::Applied,
+            units: Vec::new(),
+            actions: Vec::new(),
+            frame: None,
+            result: None,
+            setup: None,
+            tower_shooter: None,
+            no_battle_capture: Some(capture),
             speed_idx: None,
             speed_mul: None,
         }
@@ -922,7 +973,10 @@ pub fn prepare_storm(
 ///
 /// # Errors
 /// Jak [`prepare_storm`].
-#[allow(clippy::too_many_lines)]
+///
+/// # Errors
+/// Jak [`prepare_storm`]; a storm that needs no battle (no defenders, capture allowed) is reported as
+/// [`SiegeBattleError::NoDefendersCaptureRequested`] (use [`prepare_storm_start_with_eras`] to run it).
 pub fn prepare_storm_with_eras(
     state: &PlayableState,
     city_id: u64,
@@ -931,6 +985,49 @@ pub fn prepare_storm_with_eras(
     facts: &OwnerEraFacts,
     start_era: f64,
 ) -> Result<ActiveSiegeBattle, SiegeBattleError> {
+    match prepare_storm_start_with_eras(state, city_id, unit_id, battle_index, facts, start_era)? {
+        StormStart::Battle(battle) => Ok(*battle),
+        StormStart::CaptureWithoutBattle(plan) => {
+            Err(SiegeBattleError::NoDefendersCaptureRequested {
+                city_id: plan.city_id,
+            })
+        }
+    }
+}
+
+/// [`prepare_storm`] with the storm start split into a battle or a capture without battle (pin `main.ts:36830-36834`).
+///
+/// # Errors
+/// Jak [`prepare_storm`], except that the no-defender capture is returned as [`StormStart::CaptureWithoutBattle`].
+pub fn prepare_storm_start(
+    state: &PlayableState,
+    city_id: u64,
+    unit_id: u64,
+    battle_index: u32,
+) -> Result<StormStart, SiegeBattleError> {
+    prepare_storm_start_with_eras(
+        state,
+        city_id,
+        unit_id,
+        battle_index,
+        &owner_era_facts(state),
+        game_start_era(&state.params.epoch_id),
+    )
+}
+
+/// [`prepare_storm_start`] with explicit era facts (see [`prepare_storm_with_eras`]).
+///
+/// # Errors
+/// Jak [`prepare_storm`].
+#[allow(clippy::too_many_lines)]
+pub fn prepare_storm_start_with_eras(
+    state: &PlayableState,
+    city_id: u64,
+    unit_id: u64,
+    battle_index: u32,
+    facts: &OwnerEraFacts,
+    start_era: f64,
+) -> Result<StormStart, SiegeBattleError> {
     let data = session_data()?;
     let city = state
         .cities
@@ -1040,11 +1137,20 @@ pub fn prepare_storm_with_eras(
         // Pin `:36825-36834`: bez obrońców — mur nienaruszony bez machin (komunikat), z machinami zdobycie bez bitwy.
         Err(AdapterError::NoDefenders(_)) => {
             let has_siege_unit = attacker_roster_has_siege_unit(&inp, unit_id, &data.unit_rows);
-            return Err(if inp.ready_machines.is_empty() && !has_siege_unit {
-                SiegeBattleError::NoDefendersWallIntact { city_id }
-            } else {
-                SiegeBattleError::NoDefendersCaptureRequested { city_id }
-            });
+            if inp.ready_machines.is_empty() && !has_siege_unit {
+                return Err(SiegeBattleError::NoDefendersWallIntact { city_id });
+            }
+            // The city owner must be a player of the state (the battle path needs its owner context as well, see
+            // `def_civ_none_nieosiagalne_przez_most`); otherwise the storm stays refused as before.
+            if !state.players.iter().any(|p| p.id == city.owner_id) {
+                return Err(SiegeBattleError::NoDefendersCaptureRequested { city_id });
+            }
+            return Ok(StormStart::CaptureWithoutBattle(
+                capture_without_battle_plan(&inp, state, city_id, unit_id)?,
+            ));
+        }
+        Err(AdapterError::CityWithoutWall(_)) => {
+            return Err(SiegeBattleError::CityWithoutWall { city_id });
         }
         Err(e) => return Err(e.into()),
     };
@@ -1070,7 +1176,7 @@ pub fn prepare_storm_with_eras(
             rzeka: false,
         }),
     };
-    Ok(ActiveSiegeBattle {
+    Ok(StormStart::Battle(Box::new(ActiveSiegeBattle {
         city_id,
         anchor_unit_id: unit_id,
         start_state: Box::new(state.clone()),
@@ -1081,6 +1187,73 @@ pub fn prepare_storm_with_eras(
         pending: Vec::new(),
         live_key: next_live_key(),
         abort_requested: AtomicBool::new(false),
+    })))
+}
+
+/// Plan of a storm that needs no battle: the city has no defenders, the wall is breached by machines or a siege unit,
+/// so `consumeReadyMachines` + `captureCityWithoutBattle` (pin `main.ts:36830-36834`) run instead of a battle.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CaptureWithoutBattlePlan {
+    /// City taken without a battle.
+    pub city_id: u64,
+    /// Anchor unit (the human besieger that started the storm).
+    pub anchor_unit_id: u64,
+    /// Owner of the anchor unit (the new owner of the city).
+    pub attacker_owner_id: u64,
+    /// Attacker roster incl. ready machines (`appendReadyMachinesToRoster`, peek).
+    pub atk_roster: Vec<RosterUnit>,
+}
+
+/// Start of a storm: a battle session, or a capture without battle.
+pub enum StormStart {
+    /// Defenders present: the battle scene starts.
+    Battle(Box<ActiveSiegeBattle>),
+    /// No defenders and the capture gates pass: the city is taken without a battle.
+    CaptureWithoutBattle(CaptureWithoutBattlePlan),
+}
+
+/// Builds the capture-without-battle plan from the gate inputs (roster as `collectSiegeAtkRoster` + machines).
+fn capture_without_battle_plan(
+    inp: &PlayableSiegeInputs,
+    state: &PlayableState,
+    city_id: u64,
+    unit_id: u64,
+) -> Result<CaptureWithoutBattlePlan, SiegeBattleError> {
+    let anchor_roster = inp
+        .units
+        .iter()
+        .find(|u| u.id == unit_id.to_string())
+        .ok_or(SiegeBattleError::UnitNotFound(unit_id))?;
+    let attacker_owner_id = state
+        .units
+        .iter()
+        .find(|u| u.id.get() == unit_id)
+        .map(|u| u.owner_id.get())
+        .ok_or(SiegeBattleError::UnitNotFound(unit_id))?;
+    let owners = crate::domain::diplomacy_siege_war_gate::siege_battle_side_owners(
+        anchor_roster.owner_id,
+        inp.city.owner_id,
+        inp.units.iter().map(|u| u.owner_id),
+        |a, b| inp.relations.are_enemies(a, b),
+        |a, b| inp.relations.allied(a, b),
+    );
+    let atk_roster = append_ready_machines_to_roster(
+        &collect_atk_roster_near_city(
+            (inp.city.q, inp.city.r),
+            anchor_roster,
+            &inp.units,
+            Some(&owners.attacker),
+        ),
+        &inp.city,
+        anchor_roster.owner_id,
+        inp.turn,
+        &inp.ready_machines,
+    );
+    Ok(CaptureWithoutBattlePlan {
+        city_id,
+        anchor_unit_id: unit_id,
+        attacker_owner_id,
+        atk_roster,
     })
 }
 
@@ -1233,6 +1406,7 @@ fn payload(
         result: None,
         setup: None,
         tower_shooter: None,
+        no_battle_capture: None,
         speed_idx: None,
         speed_mul: None,
     })
@@ -1547,6 +1721,7 @@ pub fn set_speed(
         result: None,
         setup: None,
         tower_shooter: None,
+        no_battle_capture: None,
         speed_idx: Some(speed_idx as u64),
         speed_mul: Some(speed_mul),
     };
@@ -2155,6 +2330,7 @@ pub fn finish(
         result: Some(result),
         setup: None,
         tower_shooter: None,
+        no_battle_capture: None,
         speed_idx: None,
         speed_mul: None,
     })

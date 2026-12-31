@@ -58,7 +58,7 @@ use crate::domain::save_migrations::ARMY_STACK_LIMIT;
 use crate::domain::siege_battle_adapter::is_civilian_unit;
 use crate::domain::siege_battle_apply::{
     end_map_siege, enter_city_hex_after_atk_win, validate_storm_siege, ApplyRosters,
-    CityCaptureRequested, SiegeBattleError,
+    CaptureWithoutBattlePlan, CityCaptureRequested, SiegeBattleError, SiegeNoBattleCaptureDto,
 };
 use crate::domain::siege_capital_plunder::{
     is_barbarian, js_max0, oldest_city_of_owner, run_capital_capture_plunder, OwnerResourceAccess,
@@ -1451,6 +1451,44 @@ pub fn apply_capture_production(
     state
         .city_prod_by_city
         .insert(cid, PlayableCityProduction::from(&filtered));
+}
+
+/// Storm without battle (pin `main.ts:36830-36834`): `consumeReadyMachines(city)` and then the same capture consumer
+/// as [`apply_storm_capture`] (D-ZMA-2), so the capture effects are not written a second time. A skipped capture is an
+/// error; the caller applies the plan to a copy of the state, so an error changes nothing.
+///
+/// # Errors
+/// [`SiegeBattleError::Producer`] when the capture is skipped; errors of [`apply_storm_capture`].
+pub fn apply_capture_without_battle(
+    state: &mut PlayableState,
+    plan: &CaptureWithoutBattlePlan,
+) -> Result<SiegeNoBattleCaptureDto, SiegeBattleError> {
+    let consumed_machines = state
+        .siege_machines_ready
+        .remove(&CityId::new(plan.city_id))
+        .unwrap_or_default();
+    let rosters = ApplyRosters {
+        city_id: plan.city_id,
+        anchor_unit_id: plan.anchor_unit_id,
+        atk_roster: &plan.atk_roster,
+        def_roster: &[],
+    };
+    let request = CityCaptureRequested {
+        city_id: plan.city_id,
+        attacker_owner_id: plan.attacker_owner_id,
+        anchor_unit_id: plan.anchor_unit_id,
+    };
+    let capture = apply_storm_capture(state, &rosters, &request)?;
+    if !capture.captured {
+        return Err(SiegeBattleError::Producer(format!(
+            "capture without battle skipped: {:?}",
+            capture.skipped
+        )));
+    }
+    Ok(SiegeNoBattleCaptureDto {
+        consumed_machines,
+        capture,
+    })
 }
 
 /// Konsument haka T8: kroki 1-4 z nagłówka modułu. Wywoływany przez `siege_battle_apply::finish` na kopii stanu

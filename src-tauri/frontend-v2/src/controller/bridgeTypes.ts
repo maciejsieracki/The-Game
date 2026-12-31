@@ -296,6 +296,13 @@ export interface CityCaptureRequestedDto {
   anchorUnitId: number;
 }
 
+/** `SiegeNoBattleCaptureDto` (camelCase): a city taken without a battle (`StartSiegeStorm`, pin `main.ts:36830-36834`). */
+export interface SiegeNoBattleCaptureDto {
+  consumedMachines: SiegeBattleMachineKindDto[];
+  /** `CityCaptureResultDto`, not expanded (as in `SiegeBattleResultDto.capture`). */
+  capture: BattleNestedDto;
+}
+
 /** `SiegeBattleResultDto` (camelCase): wynik `FinishSiegeBattle`. */
 export interface SiegeBattleResultDto {
   winner: BattleWinnerDto;
@@ -330,6 +337,8 @@ export interface SiegeBattlePayload {
   result?: SiegeBattleResultDto;
   setup?: BattleNestedDto;
   towerShooter?: SiegeTowerShooterDto;
+  /** Capture without a battle (only the `StartSiegeStorm` response, phase `applied`, no scene). */
+  noBattleCapture?: SiegeNoBattleCaptureDto;
   speedIdx?: number;
   speedMul?: number;
 }
@@ -347,6 +356,7 @@ export type SiegeBattleErrorDto =
   | { code: 'city_tile_missing'; cityId: number }
   | { code: 'no_defenders_wall_intact'; cityId: number }
   | { code: 'no_defenders_capture_requested'; cityId: number }
+  | { code: 'city_without_wall'; cityId: number }
   | { code: 'not_finished' }
   | { code: 'session'; detail: string }
   | { code: 'adapter'; detail: string }
