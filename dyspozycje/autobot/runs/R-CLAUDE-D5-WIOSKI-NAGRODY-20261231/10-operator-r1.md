@@ -70,6 +70,8 @@ Nic w `gra/`, `src/`, `docs/`, `WERSJE.md` nie zmienione.
 - `python3 tests/suites/generate.py --check` — OK (grupy i Cargo.toml zgodne).
 - `cargo clippy --test suite_g06 -- -D warnings` — EXIT 0, bez ostrzeżeń.
 - `rustfmt --edition 2021 --check` na nowym pliku — OK (formatowanie wykonane na kopii z odtworzoną ścieżką `src/data/`, żeby rustfmt nie przeformatował `units_combat.rs`).
+- Uzupełnienie po Final Control r1 (punkt 2), toolchain 1.100.1: `cargo +1.100.1 clippy --test suite_g06 -- -D warnings` — EXIT 0; `rustfmt +1.100.1 --edition 2021 --check rust-port/engine/tests/village_rewards_web_vectors.rs` — EXIT 0 (rustfmt zgłasza wersję 1.11.0 — shim, nie 1.100.1 bezpośrednio).
+- Stan K1: CZĘŚCIOWE. Tabela K1 powyżej opisuje pokrycie wektorowe; ścieżki bez wektora (fallback złota przy braku badań `main.ts:31861-31863`, przy braku miejsca/jednostki `main.ts:31916-31917`, gałęzie ownerId 0 vs >0 `main.ts:31794`, odkrycie przez zwiadowcę `main.ts:43693`, wejście po animacji `main.ts:43644` i pojedynczy heks `main.ts:44148`, miasto obce `villageRewards.ts:200` / `gen.mjs:161`) są wymienione w nagłówku `village_rewards_web_vectors.rs`.
 - `git diff --check` — OK (także po commicie).
 - `node tools/i18n/check-new-code-en.mjs --mode error --base 8a8d6d0ba0 --fallback-base origin/main --own-branch claude-wip/d5-wioski` — EXIT 0, 0 trafień blokujących, 3 ostrzeżenia nieblokujące (literał `"jednostka"` = nazwa kategorii z web i pole `.jednostka` z portowego `UnitRecord`). Pierwsza wersja commita miała komentarze i literały po polsku (9 trafień blokujących); poprawiono je i commit poprawiono (amend własnego, niewypchniętego commita na gałęzi tematu).
 - Mutacje (kopia pliku wektorów, przywrócona, `cmp` potwierdza):

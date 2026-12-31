@@ -21,6 +21,20 @@
 //! pinned result against that rule and against hand-worked results. The port has no spawn function yet,
 //! so the scenarios are not run against port code (D6). Fixing the engine is out of scope.
 //!
+//! K1 status: PARTIAL. The vectors cover the category weights, the pick table, gold amount,
+//! tech progress, unit per era, the military truth table, the exclusion table and six spawn
+//! scenarios. The following web reward paths have NO vector (pin 07d2fbd72, file:line):
+//! - fallback gold when no research is active: `gra/src/main.ts:31861-31863` (branch lives in
+//!   `main.ts`, which node cannot run, so `gen.mjs` does not reach it);
+//! - fallback gold when no free place or unit: `gra/src/main.ts:31916-31917`;
+//! - owner branches `ownerId` 0 vs >0 in `checkVillageRewardAt`: `gra/src/main.ts:31794`;
+//! - discovery of a hut by a scout: `gra/src/main.ts:43693`;
+//! - human entry after the move animation: `gra/src/main.ts:43644`, and the single-hex entry at
+//!   `gra/src/main.ts:44148`;
+//! - foreign city gap: `gra/src/game/villageRewards.ts:200` (`canUnitOccupyCityHex` with
+//!   `input.cities`); `gen.mjs` passes `cities: []` (`gen.mjs:161`), so the spawn vectors never
+//!   contain a foreign city.
+//!
 //! Hand-written copies of pinned rules in this file (not generated from the pin, unlike the vectors):
 //! `expected_pick`, `expected_exclude`, `spawn_reference`. The generator checks only the text anchors
 //! of `isVillageRewardUnitMilitary` and `lookupUnitDef`. A pin change in the other rules is caught only
