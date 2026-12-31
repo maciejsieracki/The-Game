@@ -61,9 +61,9 @@ fn file_name_of(file: &Path) -> String {
 // ===== POZYTYW =====
 
 #[test]
-fn loads_all_29_files_from_data_dir() {
+fn loads_all_30_files_from_data_dir() {
     let set = load_all(&data_dir()).expect("all data files must load");
-    assert_eq!(DATA_FILES.len(), 29);
+    assert_eq!(DATA_FILES.len(), 30);
     assert_eq!(set.civs.cywilizacje.len(), 15);
     assert_eq!(set.civs.start_gry.len(), 11);
     assert_eq!(set.civ_matrix.param_defs.len(), 93);
@@ -104,8 +104,8 @@ fn neg_missing_file_is_file_missing() {
 
 #[test]
 fn neg_every_listed_file_is_required_by_load_all() {
-    // Usunięcie KAŻDEGO z 29 plików po kolei: `load_all` musi zgłosić FileMissing
-    // z nazwą właśnie usuniętego pliku (dowód, że wszystkie są czytane).
+    // Remove EACH of the 30 files in turn: `load_all` must report FileMissing with the name of
+    // the removed file (proof that all of them are read).
     for name in DATA_FILES.iter() {
         let tmp = TempDir::with_all_data_files("each");
         fs::remove_file(tmp.path().join(name)).expect("remove");

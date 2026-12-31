@@ -12,10 +12,13 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 [build-dependencies]
 tauri-build = { version = "=2.6.3", features = [] }
 
-# `gpu3d` (OFF by default, R-CLAUDE-R3D-OKNO-A): native wgpu 3D map window next to
-# the HTML window. Without it the game is byte-for-byte the same as before.
+# `gpu3d` (R-CLAUDE-R3D-OKNO-A): native wgpu 3D map window next to the HTML window.
+# ON by default since R-CLAUDE-P4-3D-DOMYSLNIE (owner decision 2026-12-31), so a
+# plain build and the Windows installers of CI open the game in 3D. Without a GPU
+# the game stays in 2D (gpu3d/mod.rs). A build without the 3D window and without
+# the GPU stack: `cargo build --no-default-features`. Not offered on macOS.
 [features]
-default = []
+default = ["gpu3d"]
 gpu3d = ["dep:civ-renderer", "dep:pollster", "dep:gtk", "dep:windows"]
 
 [dependencies]
@@ -49,8 +52,8 @@ opt-level = 2
 
 [lints.clippy]
 # Switched on by rust-version 1.88. Count with clippy 1.100.1: 34 places with
-# `--features gpu3d --all-targets` (2 in the default lib build); same exception and
-# reason as in rust-port/renderer/Cargo.toml.
+# `--features gpu3d --all-targets` (2 in the lib build without it); same exception
+# and reason as in rust-port/renderer/Cargo.toml.
 chunks_exact_to_as_chunks = "allow"
 
 [lints.rust]

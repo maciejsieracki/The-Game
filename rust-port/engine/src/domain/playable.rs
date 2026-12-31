@@ -6328,9 +6328,16 @@ mod research_turn_tests {
     fn complete_turn_spends_the_exact_cost_and_records_the_tech() {
         let (mut game, tech) = scenario_with_funded_target();
         let cost = f64::from(game.human_research_view().expect("view").target_cost);
+        // The founded city adds its Science to the pool before the research step (web `main.ts:38900`,
+        // `hState.nauka += hEcon.nauka`, then `researchStep` at `main.ts:39013`).
+        let income = crate::domain::ai_turn_research::city_economy_science(
+            game.state(),
+            PlayerId::new(HUMAN_OWNER_ID.unsigned_abs()),
+        );
+        assert!(income > 0.0);
         game.advance_turn().expect("turn");
         assert!(human_researched(&game).is_some_and(|set| set.contains(&tech)));
-        assert_eq!(human_pool(&game), 0.5, "exactly the cost is spent");
+        assert_eq!(human_pool(&game), 0.5 + income, "exactly the cost is spent");
         assert!(cost > 0.0);
     }
 

@@ -51,6 +51,7 @@ import { k4DomText } from './k4-dom-expand.mjs';
 import { PIX_TEXT_DIVERGENCE, pixCountsAsDiff } from './pix-text-divergence.mjs';
 import { reconcileBaseline } from './baseline-compare.mjs';
 import { pixGate } from './pix-gate.mjs';
+import { writePngEvidence } from './png-evidence.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -766,11 +767,11 @@ try {
       observed.push({ scenario: ws.key, kind: 'PIX', part: 'png', id: sha256Hex(`${createHash('sha256').update(ws.png).digest('hex')}\u0000${pngPort}`) });
     }
     console.log(`PIX ${ws.key.padEnd(44)} ${eq ? 'identyczny' : 'RÓŻNY'} (PNG ${ws.png.length} B, sha256 ${createHash('sha256').update(ws.png).digest('hex').slice(0, 16)}…)${div !== undefined ? ` [odstępstwo tekstu: ${div}]` : ''}`);
-    if (PNG_DIR) {
-      mkdirSync(PNG_DIR, { recursive: true });
-      writeFileSync(join(PNG_DIR, `web-${ws.key.replace(/[^\w.-]+/g, '_')}.png`), ws.png);
-      if (ps && !eq) writeFileSync(join(PNG_DIR, `port-${ws.key.replace(/[^\w.-]+/g, '_')}.png`), ps.png);
-    }
+  }
+  // PNG evidence: differing pairs only (png-evidence.mjs); a run without differences writes no directory.
+  if (PNG_DIR) {
+    const ev = writePngEvidence(PNG_DIR, webShots.map((ws) => ({ name: ws.key, web: ws.png, port: shots.find((s) => s.side === 'port' && s.key === ws.key)?.png })));
+    console.log(`PNG-EVIDENCE written=${ev.written.length} skipped_over_bound=${ev.skipped} bytes=${ev.bytes}`);
   }
   diffs += plural.acc.stale;
   console.log(`ODMIANA_LICZEBNIKA zamian=${plural.acc.n} zostawionych=${plural.acc.kept} błędnych_form=${plural.acc.stale} (klucze: ${Object.keys(plural.acc.byKey).length})`);
