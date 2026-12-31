@@ -165,6 +165,8 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       # Guard for the #[ignore] tests of gpu3d and the renderer: every ignore has
       # a reason and an entry in tools/ignorowane-testy-lista.json, and every entry
@@ -305,6 +307,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v5

@@ -36,11 +36,19 @@ const SLOW_OSES: [&str; 2] = ["linux", "windows"];
 /// "Slow engine targets" and "Clippy (slow targets)" in rust-engine.yml.
 const SLOW_STEP_MARK: &str = "slow";
 
-/// The `if:` conditions accepted on a slow step. Both mean "run unless the job was cancelled":
-/// `always() && !cancelled()` runs after a failed earlier step, and `success() || failure()`
-/// covers the success and failure cases. A plain `success()` would skip the slow step after a
+/// The `if:` conditions accepted on a slow step, compared literally. Each one still runs the step
+/// after a failed earlier step and skips it on a cancelled job:
+/// `always() && !cancelled()`, `success() || failure()`, and
+/// `(success() || failure()) && steps.rust.outcome == 'success'`, which also skips the step when
+/// the Rust install (step id `rust`) did not pass. The last one is what rust-engine.yml uses,
+/// because tools/rust-testy-po-lint.mjs requires it and forbids `always()`. A plain `success()`
+/// (also implied by `steps.rust.outcome == 'success'` alone) would skip the slow step after a
 /// failed build, so it is rejected.
-const RUN_UNLESS_CANCELLED: [&str; 2] = ["always() && !cancelled()", "success() || failure()"];
+const RUN_UNLESS_CANCELLED: [&str; 3] = [
+    "always() && !cancelled()",
+    "success() || failure()",
+    "(success() || failure()) && steps.rust.outcome == 'success'",
+];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum CiTool {
@@ -239,7 +247,7 @@ fn check(layout: &Layout) -> Result<(), String> {
         // stop running in CI. Checked per cargo line, so every slow step is covered.
         if slow_step && !RUN_UNLESS_CANCELLED.contains(&run.condition.as_str()) {
             ci_problems.push(format!(
-                "slow step '{}' (job {}) must run unless cancelled: `if: always() && !cancelled()` (found: '{}')",
+                "slow step '{}' (job {}) must run unless cancelled: `if: (success() || failure()) && steps.rust.outcome == 'success'` (found: '{}')",
                 run.step, run.job, run.condition
             ));
         }
@@ -728,18 +736,40 @@ fn set_condition(layout: &mut Layout, step: &str, condition: &str) {
 
 #[test]
 fn guard_rejects_slow_step_that_is_skipped_after_a_failed_build() {
-    // Mutation of rust-engine.yml: `if: always() && !cancelled()` -> `if: success()`.
+    // Mutation of rust-engine.yml: the accepted condition of the slow step -> `if: success()`.
     let mut layout = with_slow_target();
     set_condition(&mut layout, "Slow engine targets", "success()");
     let err = check(&layout).expect_err("a slow step with `if: success()` must fail");
     assert!(
         err.contains(
-            "slow step 'Slow engine targets' (job linux) must run unless cancelled: `if: always() && !cancelled()` (found: 'success()')"
+            "slow step 'Slow engine targets' (job linux) must run unless cancelled: `if: (success() || failure()) && steps.rust.outcome == 'success'` (found: 'success()')"
         ),
         "{err}"
     );
     assert!(err.contains("(job windows)"), "{err}");
     assert!(err.contains("rust-engine.yml"), "{err}");
+}
+
+#[test]
+fn guard_accepts_slow_step_gated_on_the_rust_install_only_with_status_check() {
+    let mut layout = with_slow_target();
+    set_condition(
+        &mut layout,
+        "Slow engine targets",
+        "(success() || failure()) && steps.rust.outcome == 'success'",
+    );
+    assert_eq!(check(&layout), Ok(()));
+    // Without a status check function GitHub implies `success()`, so a failed build skips the step.
+    set_condition(
+        &mut layout,
+        "Slow engine targets",
+        "steps.rust.outcome == 'success'",
+    );
+    let err = check(&layout).expect_err("the outcome check alone must fail");
+    assert!(
+        err.contains("(found: 'steps.rust.outcome == 'success'')"),
+        "{err}"
+    );
 }
 
 #[test]

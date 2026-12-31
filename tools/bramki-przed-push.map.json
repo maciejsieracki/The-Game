@@ -73,6 +73,19 @@
         ["bash", ".github/scripts/apt-install.test.sh"]
       ]
     },
+    "clean-test-binaries-testy": {
+      "opis": "Tests of tools/clean-test-binaries.sh (run as root in tools-testy.yml; here as the current user, so the root tests SKIP and this gate is not a full check)",
+      "szybka": true,
+      "katalog": ".",
+      "narzedzia": ["flock"],
+      "polecenia": [["bash", "tools/clean-test-binaries.test.sh"]]
+    },
+    "test-sh-uruchomione-testy": {
+      "opis": "Guard: every tracked *.test.sh is run by a workflow step or a local gate (tools/test-sh-uruchomione.test.mjs)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/test-sh-uruchomione.test.mjs"]]
+    },
     "msrv-spojnosc": {
       "opis": "Rust toolchain pins: MSRV jobs on the common MSRV, every other job on the CI Rust version, no moving channel, cargo only after an install step (msrv.yml, cargo-locked.yml)",
       "szybka": true,
@@ -431,6 +444,11 @@
       "opis": "--locked i spojnosc Cargo.lock (cargo-locked.yml)",
       "wzorce": ["**/Cargo.toml", "**/Cargo.lock", ".github/workflows/**", "tools/cargo-locked-check*.mjs"],
       "bramki": ["cargo-locked"]
+    },
+    {
+      "opis": "clean-test-binaries.sh and its tests; the guard for shell tests (tools-testy.yml)",
+      "wzorce": ["tools/clean-test-binaries*", "tools/test-sh-uruchomione*", ".github/workflows/**"],
+      "bramki": ["clean-test-binaries-testy", "test-sh-uruchomione-testy"]
     },
     {
       "opis": "skrypty instalacji pakietow CI (actionlint.yml)",

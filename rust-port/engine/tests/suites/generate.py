@@ -233,8 +233,10 @@ def render_readme(groups, standalone):
         f"`suite_{SLOW_GROUP}` (`tests/suites/{SLOW_GROUP}.rs`, `test = false`). Wyjątek: wolny plik z `crate::`",
         "zostaje samodzielnym targetem `test = false` (tabela „Samodzielne targety” poniżej).",
         "`cargo test --all-targets` (krok „All engine targets”) nie buduje ani nie uruchamia żadnego z nich.",
-        "Krok „Slow engine targets” w rust-engine.yml (Linux i Windows) uruchamia `suite_slow` i wyjątki zawsze",
-        "(`if: always() && !cancelled()`), a krok „Clippy (slow targets)” lintuje je osobnym wywołaniem `--test`.",
+        "Krok „Slow engine targets” w rust-engine.yml (Linux i Windows) uruchamia `suite_slow` i wyjątki także po",
+        "nieudanym wcześniejszym kroku (`if: (success() || failure()) && steps.rust.outcome == 'success'`); pomija go",
+        "tylko anulowany job albo instalacja Rust, która nie przeszła. Krok „Clippy (slow targets)” lintuje te targety",
+        "osobnym wywołaniem `--test`.",
         f"Dodanie wolnego pliku: wpis w SLOW_TESTS (zmierzony czas), plik w `tests/suites/{SLOW_GROUP}.rs`; Cargo.toml,",
         "kroki CI i mapa bramek bez zmian (wołają `--test suite_slow`), chyba że plik jest wyjątkiem z `crate::`.",
         "`SLOW_TESTS` jest w porządku alfabetycznym. Konflikt git w tym bloku (dwie gałęzie dodały wolne pliki w "
