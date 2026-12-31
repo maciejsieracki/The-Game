@@ -32,7 +32,7 @@ pub fn decode_jpeg(bytes: &[u8]) -> Result<RasterImage, ImageError> {
         return Err(ImageError::InvalidSize);
     }
     let mut rgba = Vec::with_capacity(rgb.len() / 3 * 4);
-    for p in rgb.chunks_exact(3) {
+    for p in rgb.as_chunks::<3>().0 {
         rgba.extend_from_slice(&[p[0], p[1], p[2], 255]);
     }
     RasterImage::from_straight_rgba8(w, h, &rgba).map_err(|_| ImageError::InvalidSize)

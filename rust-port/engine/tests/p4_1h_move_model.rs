@@ -36,6 +36,7 @@ fn tile(x: u16, y: u16, terrain: PlayableTerrain) -> PlayableTile {
     PlayableTile {
         position: PositionDto::new(x, y),
         terrain,
+        forest: false,
         passable: terrain.is_passable(),
     }
 }
@@ -86,7 +87,10 @@ fn test_map_state() -> PlayableState {
         tiles: vec![
             tile(0, 0, PlayableTerrain::Plains),
             tile(1, 0, PlayableTerrain::Hills),
-            tile(2, 0, PlayableTerrain::Forest),
+            PlayableTile {
+                forest: true,
+                ..tile(2, 0, PlayableTerrain::Plains)
+            },
             tile(3, 0, PlayableTerrain::Water),
             tile(0, 1, PlayableTerrain::Plains),
             tile(1, 1, PlayableTerrain::Hills),
@@ -132,28 +136,16 @@ fn koszt_terenu_rowny_recznie_policzonym_wartosciom_pinu() {
 
 #[test]
 fn odwzorowanie_terenu_i_kompletnosc_mapy() {
-    assert_eq!(
-        teren_of(PlayableTerrain::Plains),
-        (TerenBazowy::Rownina, false)
-    );
-    assert_eq!(
-        teren_of(PlayableTerrain::Hills),
-        (TerenBazowy::Wzgorza, false)
-    );
-    assert_eq!(
-        teren_of(PlayableTerrain::Forest),
-        (TerenBazowy::Rownina, true)
-    );
-    assert_eq!(
-        teren_of(PlayableTerrain::Water),
-        (TerenBazowy::Morze, false)
-    );
+    assert_eq!(teren_of(PlayableTerrain::Plains), TerenBazowy::Rownina);
+    assert_eq!(teren_of(PlayableTerrain::Hills), TerenBazowy::Wzgorza);
+    assert_eq!(teren_of(PlayableTerrain::Water), TerenBazowy::Morze);
     let state = test_map_state();
     let mapa = ruch_mapa_from_state(&state);
     assert_eq!(mapa.hexes.len(), 8);
     for tile in &state.map.tiles {
         let key = (i32::from(tile.position.x()), i32::from(tile.position.y()));
         let hex = mapa.get(key).expect("kazdy kafel jest heksem");
+        assert_eq!(hex.las, tile.forest);
         // Pola, ktorych stan nie ma, sa web-falsy (setup.ts:640 `rzeka?.obecna === true` -> false).
         assert!(!hex.rzeka && !hex.wioska && !hex.ma_wlasciciela);
     }
@@ -172,12 +164,14 @@ fn startowa_mapa_slice_ma_koszt_pinu_dla_kazdego_kafla() {
     assert_eq!(mapa.hexes.len(), state.map.tiles.len());
     for tile in &state.map.tiles {
         let key = (i32::from(tile.position.x()), i32::from(tile.position.y()));
-        let expected = match tile.terrain {
-            PlayableTerrain::Plains => 1.0,          // Rownina 1
-            PlayableTerrain::Hills => 2.0,           // Wzgorza 2
-            PlayableTerrain::Forest => 2.0,          // Rownina 1 + forestExtra 1
-            PlayableTerrain::Water => f64::INFINITY, // Morze 99 -> Infinity
-        };
+        let forest_extra = f64::from(u8::from(tile.forest)); // forestExtra 1
+        let expected = forest_extra
+            + match tile.terrain {
+                PlayableTerrain::Grassland | PlayableTerrain::Plains => 1.0, // Laka 1, Rownina 1
+                PlayableTerrain::Hills | PlayableTerrain::Desert => 2.0, // Wzgorza 2, Pustynia 2
+                // Gory, Polarny, Wybrzeze, Morze 99 -> Infinity
+                _ => f64::INFINITY,
+            };
         assert_eq!(
             terrain_move_cost(mapa.get(key).unwrap()),
             expected,

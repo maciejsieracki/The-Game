@@ -71,14 +71,15 @@ fn sorted_rq(set: &BTreeSet<Klucz>) -> Vec<Klucz> {
     out
 }
 
-fn terrain_of(name: &str) -> PlayableTerrain {
-    match name {
-        "Plains" => PlayableTerrain::Plains,
+/// Vector terrain name -> (base terrain, forest overlay).
+fn terrain_of(name: &str) -> (PlayableTerrain, bool) {
+    let terrain = match name {
+        "Plains" | "Forest" => PlayableTerrain::Plains,
         "Hills" => PlayableTerrain::Hills,
-        "Forest" => PlayableTerrain::Forest,
         "Water" => PlayableTerrain::Water,
         other => panic!("teren {other}"),
-    }
+    };
+    (terrain, name == "Forest")
 }
 
 fn base_state() -> PlayableState {
@@ -151,10 +152,11 @@ fn scenario(sc: &Value) -> Scenario {
         .expect("tiles")
         .iter()
         .map(|t| {
-            let terrain = terrain_of(t["t"].as_str().expect("t"));
+            let (terrain, forest) = terrain_of(t["t"].as_str().expect("t"));
             PlayableTile {
                 position: PositionDto::new(u16_of(&t["q"]), u16_of(&t["r"])),
                 terrain,
+                forest,
                 passable: terrain.is_passable(),
             }
         })
@@ -581,6 +583,7 @@ fn f2_state(sc: &Value, dq: i32, dr: i32) -> PlayableState {
             .map(|&(q, r)| PlayableTile {
                 position: pos(q, r),
                 terrain: PlayableTerrain::Plains,
+                forest: false,
                 passable: true,
             })
             .collect(),

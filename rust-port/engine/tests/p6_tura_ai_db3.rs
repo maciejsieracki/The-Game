@@ -52,6 +52,7 @@ fn plain_state(size: u16) -> PlayableState {
             state.map.tiles.push(PlayableTile {
                 position: PositionDto::new(x, y),
                 terrain: PlayableTerrain::Plains,
+                forest: false,
                 passable: true,
             });
         }

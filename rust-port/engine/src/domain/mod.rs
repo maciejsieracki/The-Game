@@ -95,6 +95,7 @@ pub mod map_snapshot;
 pub mod map_view;
 pub mod mapgen;
 pub mod negotiation_prune;
+pub mod new_game_limits;
 pub mod okolica;
 pub mod order_effects_culture;
 pub mod order_effects_lane;
@@ -118,6 +119,7 @@ pub mod production_units;
 pub mod recruitment;
 pub mod render_frame;
 pub mod tile_yield_view;
+pub mod unit_disband;
 // Wymagane: replay.rs używa `civ_engine::`, a tests/replay.rs włącza go przez #[path]; lib test nie ma tej ścieżki.
 #[cfg(not(test))]
 pub mod replay;

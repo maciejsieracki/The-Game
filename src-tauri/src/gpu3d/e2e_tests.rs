@@ -362,7 +362,7 @@ impl Window {
 /// Not a blank and not a nearly uniform picture.
 fn assert_picture(image: &RgbaImage) {
     let mut colours: HashMap<&[u8], usize> = HashMap::new();
-    for px in image.data.chunks_exact(4) {
+    for px in image.data.as_chunks::<4>().0 {
         *colours.entry(px).or_default() += 1;
     }
     let pixels = image.data.len() / 4;
@@ -382,10 +382,12 @@ fn near(p: (f64, f64), q: (f64, f64)) -> bool {
 /// Pixels that differ clearly between two frames.
 fn changed_pixels(a: &RgbaImage, b: &RgbaImage) -> Vec<(f64, f64)> {
     assert_eq!((a.width, a.height), (b.width, b.height));
-    let differs = |(p, q): (&[u8], &[u8])| p.iter().zip(q).any(|(x, y)| x.abs_diff(*y) > 24);
+    let differs = |(p, q): (&[u8; 4], &[u8; 4])| p.iter().zip(q).any(|(x, y)| x.abs_diff(*y) > 24);
     a.data
-        .chunks_exact(4)
-        .zip(b.data.chunks_exact(4))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(b.data.as_chunks::<4>().0.iter())
         .enumerate()
         .filter(|(_, pair)| differs(*pair))
         .map(|(i, _)| {

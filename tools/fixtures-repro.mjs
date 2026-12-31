@@ -1,5 +1,11 @@
 // Reproduction of the LOCAL and REPIN renderer fixture generators (topic
-// R-CLAUDE-D5-FIXTURES-GENERATORY-RENDERER-20261230, round 3, variant b of K3).
+// R-CLAUDE-D5-FIXTURES-GENERATORY-RENDERER-20261230, round 3, variant b of K3), and of the five BROWSER
+// generators with a recipe (topic R-CLAUDE-D5-FIXTURES-BROWSER-CI-20261231, round 4): labels, raster, text,
+// textmix, image. A BROWSER recipe runs its generator in the fixture layout (scratch copy of the fixture
+// directory, assets linked to the repository, outputs written there). Its node and chromium version fields are
+// masked and checked against the pin range (node 22.x, Chromium 141.x); see VERSION_FIELDS and textMasks.
+// A BROWSER recipe needs the pinned browser build. This module does not check for it: the guard
+// (tools/fixtures-generatory.mjs) leaves these recipes out (`only`) when it is missing, as NOT CHECKED.
 //
 // Each recipe reproduces the steps written in the fixture directory README (the scratch layout
 // $S/{ref,websrc,refscript,out}), runs the generator in a fresh directory outside the repository,
@@ -42,6 +48,36 @@ const PIN_PREFIX = {
   'repin-r4-07d2fbd7': '07d2fbd7',
   'newgame-86d510c': '86d510c6',
 };
+
+// Browser recipes (round 4) run the generator with the NODE_PATH of the CI job: one directory holding
+// playwright (textmix builds its require() path from NODE_PATH, so it must be one path). The browser
+// generators import no other package by its bare name: labels takes three from THREE_DIR of the ref.
+export const BROWSER_NODE_PATH = process.env.FIXTURES_BROWSER_NODE_PATH ?? '/opt/node22/lib/node_modules';
+
+// versions.txt is written by the browser generators. The node and chromium values are masked and must be
+// inside the pin range: node 22.x and Chromium 141.x (chromium-1194). In the userAgent line only the Chrome
+// version token is masked and checked against the same range; the rest of the string is compared.
+// playwright, font-render-hinting and the other lines are compared byte for byte.
+const VERSION_FIELDS = {
+  'versions.txt': {
+    keys: ['node', 'chromium'],
+    range: { node: /^v22\./, chromium: /^141\./ },
+    ua: { key: 'userAgent', token: /Chrome\/(\S+)/, range: /^141\./ },
+  },
+};
+
+// upper.tsv (text recipe): 28 code points that the JS toUpperCase of the pinned Node 22.x (ICU 78.3,
+// Unicode 17.0) maps to upper case but the committed table does not list. Measured with node v22.24.0; the
+// round 4 operator measured the same 28 with v22.22.0 (ICU 78.3 in both), so the difference is the Unicode
+// data of the committed table, not the node patch version. They are excluded by number; exclusionProblems()
+// requires the excluded set to equal exactly the set of lines that differ, so any other difference, or a
+// stale entry, is red.
+const UPPER_EXCLUDED = [
+  'a7cf', 'a7d3', 'a7d5',
+  '16ebb', '16ebc', '16ebd', '16ebe', '16ebf', '16ec0', '16ec1', '16ec2', '16ec3', '16ec4', '16ec5',
+  '16ec6', '16ec7', '16ec8', '16ec9', '16eca', '16ecb', '16ecc', '16ecd', '16ece', '16ecf', '16ed0',
+  '16ed1', '16ed2', '16ed3',
+];
 
 const ESB = '{ref}/node_modules/.bin/esbuild';
 const BUNDLE = ['--bundle', '--platform=node', '--format=esm', '--log-level=warning'];
@@ -237,19 +273,114 @@ export const RECIPES = [
     steps: [{ run: ['node', 'build.mjs', '../websrc', '{out}/ruins.json'] }],
     outputs: ['ruins.json'],
   },
+  // Browser recipes (round 4). `layout: 'fixtures'`: the generator runs in its fixture directory layout
+  // (S/layout/rust-port/renderer/tests/fixtures/<dir>, assets linked to the repository) and writes its
+  // outputs there. `runIn: 'pin'`: the steps run inside the pin repository (git show of the pin).
+  // `outputs` entries ending in '/' mean every file below that directory (ref/, input/).
+  {
+    id: 'labels', dir: 'labels', pin: PIN_NAMES.manifest, klass: 'BROWSER', layout: 'fixtures', runIn: 'pin',
+    files: ['labels/gen.mjs'],
+    copies: [['labels/gen.mjs', 'gen.mjs'], ['labels/golden.tsv', 'golden.tsv']],
+    env: { THREE_DIR: '{ref}/node_modules/three' },
+    steps: [{ run: ['node', '{refscript}/gen.mjs'] }],
+    outputs: ['scenes.tsv', 'sweep.tsv', 'layout.tsv', 'anchors.tsv', 'float.tsv', 'consts.tsv', 'versions.txt', 'MANIFEST.sha256', 'ref/'],
+    versionFields: VERSION_FIELDS,
+  },
+  {
+    id: 'raster', dir: 'raster', pin: null, klass: 'BROWSER', layout: 'fixtures',
+    files: ['raster/gen.mjs'],
+    copies: [['raster/gen.mjs', 'gen.mjs']],
+    steps: [{ run: ['node', '{refscript}/gen.mjs'] }],
+    outputs: ['scenes.tsv', 'colors.tsv', 'versions.txt', 'MANIFEST.sha256', 'ref/'],
+    versionFields: VERSION_FIELDS,
+  },
+  {
+    id: 'text', dir: 'text', pin: PIN_NAMES.manifest, klass: 'BROWSER', layout: 'fixtures', runIn: 'pin',
+    files: ['text/gen.mjs'],
+    copies: [['text/gen.mjs', 'gen.mjs']],
+    steps: [{ run: ['node', '{refscript}/gen.mjs'] }],
+    outputs: ['scenes.tsv', 'widths.tsv', 'truncate.tsv', 'baselines.tsv', 'fontparse.tsv', 'upper.tsv', 'city_names.txt', 'versions.txt', 'MANIFEST.sha256', 'ref/'],
+    versionFields: VERSION_FIELDS,
+    // upper.tsv header: "...; node v22.22.0" (the generator writes process.version into the text).
+    textMasks: { 'upper.tsv': { pattern: /; node (v\S+)/, range: /^v22\./ } },
+    textExclusions: { 'upper.tsv': { keys: UPPER_EXCLUDED } },
+  },
+  {
+    id: 'textmix', dir: 'textmix', pin: null, klass: 'BROWSER', layout: 'fixtures',
+    files: ['textmix/gen.mjs'],
+    copies: [['textmix/gen.mjs', 'gen.mjs']],
+    steps: [{ run: ['node', '{refscript}/gen.mjs'] }],
+    outputs: ['scenes.tsv', 'widths.tsv', 'baselines.tsv', 'probes.tsv', 'versions.txt', 'MANIFEST.sha256', 'ref/'],
+    versionFields: VERSION_FIELDS,
+  },
+  {
+    id: 'image', dir: 'image', pin: PIN_NAMES.manifest, klass: 'BROWSER', layout: 'fixtures', runIn: 'pin',
+    files: ['image/gen.mjs'],
+    copies: [['image/gen.mjs', 'gen.mjs']],
+    steps: [{ run: ['node', '{refscript}/gen.mjs'] }],
+    outputs: ['input/', 'prepare.tsv', 'edge-svgs.tsv', 'scenes.tsv', 'widths.tsv', 'baselines.tsv', 'versions.txt', 'MANIFEST.sha256', 'ref/'],
+    versionFields: VERSION_FIELDS,
+  },
 ];
 
+// git without the pin token by default. The pin fetch passes its own env (pinFetchEnv) in opts, which overrides this.
 async function git(args, opts = {}) {
-  return execFileP('git', args, { maxBuffer: 64 * 1024 * 1024, timeout: 600000, ...opts });
+  return execFileP('git', args, { maxBuffer: 64 * 1024 * 1024, timeout: 600000, env: withoutPinToken(process.env), ...opts });
 }
 
-// Resolves a pin name to its full SHA with web-pins.sh and checks the expected prefix.
+// Unpacks a pin tarball (from fetchPins) into dir. Runs without the pin token.
+export async function extractPin(tarPath, dir) {
+  await execFileP('tar', ['-xf', tarPath, '-C', dir], { timeout: 600000, env: withoutPinToken(process.env) });
+}
+
+// Resolves a pin name to its full SHA with web-pins.sh and checks the expected prefix. Runs without the pin token.
 export async function resolvePin(name, repoRoot = REPO_ROOT) {
-  const { stdout } = await execFileP('bash', ['.github/scripts/web-pins.sh', 'sha', name], { cwd: repoRoot, timeout: 60000 });
+  const { stdout } = await execFileP('bash', ['.github/scripts/web-pins.sh', 'sha', name], { cwd: repoRoot, timeout: 60000, env: withoutPinToken(process.env) });
   const sha = stdout.trim();
   if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(`pin ${name}: not a full SHA: '${sha}'`);
   if (!sha.startsWith(PIN_PREFIX[name])) throw new Error(`pin ${name}: ${sha} does not start with ${PIN_PREFIX[name]}`);
   return sha;
+}
+
+// Name of the environment variable that carries the token for fetching the pins from origin.
+// In CI it is set from secrets.GITHUB_TOKEN (tools-testy.yml, job fixtures-generatory); without it the
+// fetch runs anonymously, which works only while the repository is public.
+export const PIN_TOKEN_ENV = 'FIXTURES_PIN_TOKEN';
+
+// Copy of an environment without the pin token. Used for every child process except the pin fetch
+// (generators, npm, tar, git archive), so none of them inherits the token from process.env.
+export function withoutPinToken(base = process.env) {
+  const env = { ...base };
+  delete env[PIN_TOKEN_ENV];
+  return env;
+}
+
+// Environment for the git commands that fetch a pin. The token travels only in the environment of the
+// git process (GIT_CONFIG_* sets http.extraheader): it is not in argv, not in the URL and not written to
+// any git config file. GIT_TERMINAL_PROMPT=0 makes git fail at once instead of waiting for a username.
+// The entry is appended after any GIT_CONFIG_* entries already in the environment (the runner or a
+// wrapper may set some), so they keep their meaning.
+export function pinFetchEnv(token = process.env[PIN_TOKEN_ENV], baseEnv = process.env) {
+  const env = { ...baseEnv, GIT_TERMINAL_PROMPT: '0' };
+  if (token) {
+    const basic = Buffer.from(`x-access-token:${token}`).toString('base64');
+    const n = Number.parseInt(baseEnv.GIT_CONFIG_COUNT ?? '0', 10) || 0;
+    env.GIT_CONFIG_COUNT = String(n + 1);
+    env[`GIT_CONFIG_KEY_${n}`] = 'http.extraheader';
+    env[`GIT_CONFIG_VALUE_${n}`] = `AUTHORIZATION: Basic ${basic}`;
+  }
+  return env;
+}
+
+// Error for a failed pin fetch. The token value never reaches the message. Without a token the message
+// says how to provide one, because the repository may be private.
+export function pinFetchError(sha, err, token = process.env[PIN_TOKEN_ENV]) {
+  let detail = String(err.stderr || err.message || err).split('\n').find((l) => l.trim()) ?? '';
+  if (token) detail = detail.split(token).join('<redacted>');
+  const hint = token
+    ? `the token in ${PIN_TOKEN_ENV} was refused, or the commit is not reachable with it`
+    : `${PIN_TOKEN_ENV} is not set; the repository may be private, so set it to a token that can read it`;
+  return new Error(`cannot fetch pin ${sha} from origin (${hint}). git: ${detail.trim()}`);
 }
 
 // Shallow-fetches the pins (one fetch of depth 1 per SHA) into a throwaway repository and writes
@@ -260,11 +391,16 @@ export async function fetchPins(shas, work, repoRoot = REPO_ROOT) {
   await git(['init', '--quiet', pinRepo]);
   const { stdout: url } = await git(['-C', repoRoot, 'remote', 'get-url', 'origin']);
   const tars = new Map();
+  const env = pinFetchEnv();
   for (const sha of shas) {
-    await git(['-C', pinRepo, 'fetch', '--no-tags', '--depth=1', url.trim(), sha]);
+    try {
+      await git(['-C', pinRepo, 'fetch', '--no-tags', '--depth=1', url.trim(), sha], { env });
+    } catch (err) {
+      throw pinFetchError(sha, err);
+    }
     await git(['-C', pinRepo, 'cat-file', '-e', `${sha}^{commit}`]);
     const tar = join(work, `pin-${sha}.tar`);
-    await execFileP('bash', ['-c', `git -C "$1" archive --format=tar "$2" gra/src gra/data > "$3"`, 'bash', pinRepo, sha, tar], { timeout: 600000 });
+    await execFileP('bash', ['-c', `git -C "$1" archive --format=tar "$2" gra/src gra/data > "$3"`, 'bash', pinRepo, sha, tar], { timeout: 600000, env: withoutPinToken(process.env) });
     tars.set(sha, tar);
   }
   return tars;
@@ -288,7 +424,7 @@ export async function prepareRef(cacheDir) {
   if (!(await ok())) {
     await mkdir(cacheDir, { recursive: true });
     await writeFile(join(cacheDir, 'package.json'), JSON.stringify({ name: 'ref', private: true }));
-    await execFileP('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', `three@${THREE_VERSION}`, `esbuild@${ESBUILD_VERSION}`], { cwd: cacheDir, timeout: 300000 });
+    await execFileP('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', `three@${THREE_VERSION}`, `esbuild@${ESBUILD_VERSION}`], { cwd: cacheDir, timeout: 300000, env: withoutPinToken(process.env) });
   }
   if (!(await ok())) throw new Error(`ref: three@${THREE_VERSION} / esbuild@${ESBUILD_VERSION} do not match the pinned integrity`);
 }
@@ -303,7 +439,13 @@ function expand(s, ctx) {
   return s.replaceAll('{ref}', ctx.ref).replaceAll('{out}', ctx.out).replaceAll('{refscript}', ctx.refscript);
 }
 
-async function runStep(argv, cwd, ctx, stdoutTo) {
+// Environment for the generator child processes (recipe steps, including the browser ones). The pin token
+// is removed: it is needed only by the git fetch of the pins (pinFetchEnv), never by a generator.
+export function generatorEnv(base, nodePath, extraEnv = {}) {
+  return { ...withoutPinToken(base), NODE_PATH: nodePath, ...extraEnv };
+}
+
+async function runStep(argv, cwd, ctx, stdoutTo, extraEnv = {}) {
   const [cmd0, ...args0] = argv.map((a) => expand(a, ctx));
   const cmd = cmd0 === 'node' ? process.execPath : cmd0;
   try {
@@ -312,7 +454,7 @@ async function runStep(argv, cwd, ctx, stdoutTo) {
       timeout: 900000,
       maxBuffer: 512 * 1024 * 1024,
       encoding: 'buffer',
-      env: { ...process.env, NODE_PATH: ctx.nodePath },
+      env: generatorEnv(process.env, ctx.nodePath, extraEnv),
     });
     if (stdoutTo) await writeFile(expand(stdoutTo, ctx), stdout);
   } catch (err) {
@@ -321,24 +463,159 @@ async function runStep(argv, cwd, ctx, stdoutTo) {
   }
 }
 
+function expandEnv(env, ctx) {
+  return Object.fromEntries(Object.entries(env ?? {}).map(([k, v]) => [k, expand(v, ctx)]));
+}
+
+// Lists the regular files below dir (recursively), as '/'-separated paths relative to dir, sorted.
+// Symbolic links are not listed.
+async function listFiles(dir, prefix = '') {
+  const found = [];
+  for (const entry of await readdir(join(dir, prefix), { withFileTypes: true })) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) found.push(...(await listFiles(dir, rel)));
+    else if (entry.isFile()) found.push(rel);
+  }
+  return found.sort();
+}
+
+// Expands the recipe outputs: a name ending in '/' is every file below that directory of the committed tree.
+async function expandOutputs(outputs, committedDir) {
+  const names = [];
+  for (const o of outputs) {
+    if (o.endsWith('/')) names.push(...(await listFiles(committedDir, o.slice(0, -1))));
+    else names.push(o);
+  }
+  return names.sort();
+}
+
+// The browser generators read the bundled fonts from ../../../assets (renderer/assets). The scratch
+// layout links that directory to the repository (read only).
+async function linkAssets(S, root) {
+  const dir = join(S, 'layout', 'rust-port', 'renderer');
+  await mkdir(dir, { recursive: true });
+  await symlink(join(root, '..', '..', 'assets'), join(dir, 'assets')).catch((err) => {
+    if (err.code !== 'EEXIST') throw err;
+  });
+}
+
+// Masks the value of each listed key ("key value" lines of versions.txt); in the ua line only the Chrome
+// version token is replaced.
+export function maskVersionLines(text, spec) {
+  return text
+    .split('\n')
+    .map((line) => {
+      const sp = line.indexOf(' ');
+      if (sp <= 0) return line;
+      const key = line.slice(0, sp);
+      if (spec.keys.includes(key)) return `${key} <VERSION>`;
+      if (spec.ua && key === spec.ua.key) return line.replace(spec.ua.token, (m, v) => m.replace(v, '<VERSION>'));
+      return line;
+    })
+    .join('\n');
+}
+
+// Table lines of a text output keyed by their first column (the code point); '#' header lines are not keys.
+function keyedLines(text) {
+  const map = new Map();
+  for (const line of text.split('\n')) {
+    if (line && !line.startsWith('#')) map.set(line.split('\t')[0], line);
+  }
+  return map;
+}
+
+// The excluded keys must be exactly the keys whose lines differ (generated against committed, both ways).
+export function exclusionProblems(id, name, generated, committed, excluded) {
+  const ga = keyedLines(generated);
+  const cb = keyedLines(committed);
+  const differing = [...new Set([...ga.keys(), ...cb.keys()])].filter((k) => ga.get(k) !== cb.get(k));
+  const set = new Set(excluded);
+  const unexpected = differing.filter((k) => !set.has(k));
+  const stale = excluded.filter((k) => !differing.includes(k));
+  // A listed code point must be an addition: present in the generated table, absent from the committed one.
+  const notAddition = excluded.filter((k) => differing.includes(k) && !(ga.has(k) && !cb.has(k)));
+  const problems = [];
+  if (unexpected.length) {
+    problems.push(`${id}: ${name} differs at ${unexpected.length} code point(s) not on the exclusion list (first: ${unexpected.slice(0, 5).join(', ')})`);
+  }
+  if (stale.length) {
+    problems.push(`${id}: ${name} exclusion list holds ${stale.length} code point(s) that no longer differ (first: ${stale.slice(0, 5).join(', ')}); remove them`);
+  }
+  if (notAddition.length) {
+    problems.push(`${id}: ${name} exclusion list holds ${notAddition.length} code point(s) that are not an addition of the generator (first: ${notAddition.slice(0, 5).join(', ')})`);
+  }
+  return problems;
+}
+
+// The text without the lines of the excluded keys (header lines are kept).
+export function withoutKeys(text, excluded) {
+  const set = new Set(excluded);
+  return text
+    .split('\n')
+    .filter((line) => !(line && !line.startsWith('#') && set.has(line.split('\t')[0])))
+    .join('\n');
+}
+
+// Masks the sha256 of the listed files in a MANIFEST.sha256 ("<sha>  <name>" lines).
+function maskManifest(text, files) {
+  return text
+    .split('\n')
+    .map((line) => {
+      const hit = files.find((f) => line.endsWith(`  ${f}`));
+      return hit ? `<SHA256-MASKED>  ${hit}` : line;
+    })
+    .join('\n');
+}
+
+// Values of the masked fields must be inside the pin range (for example node 22.x, chromium 141.x).
+export function versionProblems(id, name, text, spec = {}) {
+  const problems = [];
+  const range = spec.range ?? {};
+  for (const line of text.split('\n')) {
+    const sp = line.indexOf(' ');
+    if (sp <= 0) continue;
+    const key = line.slice(0, sp);
+    const value = line.slice(sp + 1);
+    if (spec.ua && key === spec.ua.key) {
+      const m = value.match(spec.ua.token);
+      if (!m) problems.push(`${id}: ${name} ${key} has no Chrome version token`);
+      else if (!spec.ua.range.test(m[1])) problems.push(`${id}: ${name} ${key} Chrome version '${m[1]}' is outside the pin (${spec.ua.range})`);
+      continue;
+    }
+    if (range[key] && !range[key].test(value)) {
+      problems.push(`${id}: ${name} ${key} '${value}' is outside the pin (${range[key]})`);
+    }
+  }
+  return problems;
+}
+
 // Runs one recipe in the scratch tree S (S/ref must exist). Returns { id, ok, problems, compared, ms }.
-export async function runRecipe(recipe, { S, root, tars }) {
+// `pinRepo`: the repository holding the pin commits (git show of the browser generators; runIn 'pin').
+export async function runRecipe(recipe, { S, root, tars, pinRepo }) {
   const t0 = Date.now();
   const problems = [];
-  const refscript = join(S, 'refscript');
+  const layout = recipe.layout === 'fixtures';
+  const refscript = layout ? join(S, 'layout', 'rust-port', 'renderer', 'tests', 'fixtures', recipe.dir) : join(S, 'refscript');
   const websrc = join(S, 'websrc');
-  const out = join(S, 'out', recipe.id);
+  const out = layout ? refscript : join(S, 'out', recipe.id);
   await rm(refscript, { recursive: true, force: true });
   await rm(websrc, { recursive: true, force: true });
   await rm(out, { recursive: true, force: true });
   await mkdir(refscript, { recursive: true });
   await mkdir(out, { recursive: true });
   await mkdir(websrc, { recursive: true });
-  const ctx = { ref: join(S, 'ref'), out, refscript, nodePath: join(S, 'ref', 'node_modules') };
+  const ctx = {
+    ref: join(S, 'ref'),
+    out,
+    refscript,
+    nodePath: layout ? BROWSER_NODE_PATH : join(S, 'ref', 'node_modules'),
+    pinRepo,
+  };
   let compared = [];
   try {
-    await execFileP('tar', ['-xf', tars.get(recipe.pinSha), '-C', websrc], { timeout: 600000 });
-    await runStepsLinks(S, refscript);
+    if (recipe.pin) await extractPin(tars.get(recipe.pinSha), websrc);
+    if (layout) await linkAssets(S, root);
+    else await runStepsLinks(S, refscript);
     for (const [from, to] of recipe.copies) await cp(join(root, from), join(refscript, to));
     for (const [from, to] of recipe.append ?? []) {
       await appendFile(join(websrc, to), await readFile(join(root, from)));
@@ -346,22 +623,56 @@ export async function runRecipe(recipe, { S, root, tars }) {
     if (recipe.patch) {
       await runStep(['patch', '-p1', '--forward', '-i', join(root, recipe.patch)], refscript, ctx);
     }
+    const stepCwd = recipe.runIn === 'pin' ? ctx.pinRepo : refscript;
+    const stepEnv = expandEnv(recipe.env, ctx);
     for (const step of recipe.steps) {
-      await runStep(step.run, refscript, ctx, step.stdoutTo);
+      await runStep(step.run, stepCwd, ctx, step.stdoutTo, stepEnv);
     }
-    const generated = (await readdir(out)).sort();
-    const expected = [...recipe.outputs].sort();
+    // Copies of inputs (generator, pinned golden file) are not outputs: they are excluded from the set.
+    const copied = new Set((recipe.copies ?? []).map(([, to]) => to));
+    const generated = (await listFiles(out)).filter((f) => !copied.has(f));
+    const expected = await expandOutputs(recipe.outputs, join(root, recipe.dir));
     if (generated.join('\n') !== expected.join('\n')) {
       problems.push(`${recipe.id}: output set differs (generated ${generated.join(', ') || 'none'}; expected ${expected.join(', ')})`);
     }
+    const vf = recipe.versionFields ?? {};
+    const maskedNames = [...Object.keys(vf), ...Object.keys(recipe.textMasks ?? {}), ...Object.keys(recipe.textExclusions ?? {})];
     for (const name of expected) {
       if (!generated.includes(name)) continue;
       let a = await readFile(join(out, name));
       let b = await readFile(join(root, recipe.dir, name));
-      if ((recipe.maskNode ?? []).includes(name)) {
+      if (vf[name]) {
+        // Masked version fields; the masked values are checked against the pin range first.
+        problems.push(...versionProblems(recipe.id, name, a.toString('latin1'), vf[name]));
+        a = Buffer.from(maskVersionLines(a.toString('latin1'), vf[name]), 'latin1');
+        b = Buffer.from(maskVersionLines(b.toString('latin1'), vf[name]), 'latin1');
+      } else if (name === 'MANIFEST.sha256' && maskedNames.length > 0) {
+        // The manifest holds the sha256 of the masked files: their lines are masked as well.
+        a = Buffer.from(maskManifest(a.toString('latin1'), maskedNames), 'latin1');
+        b = Buffer.from(maskManifest(b.toString('latin1'), maskedNames), 'latin1');
+      } else if (recipe.textMasks?.[name]) {
+        // One version value inside a text file (a header line): masked, and checked against the pin range.
+        const { pattern, range } = recipe.textMasks[name];
+        const ma = a.toString('latin1').match(pattern);
+        const mb = b.toString('latin1').match(pattern);
+        if (!ma) problems.push(`${recipe.id}: ${name} has no version field matching ${pattern}`);
+        else if (range && !range.test(ma[1])) problems.push(`${recipe.id}: ${name} version '${ma[1]}' is outside the pin (${range})`);
+        a = Buffer.from(a.toString('latin1').replace(pattern, (m, v) => m.replace(v, '<VERSION>')), 'latin1');
+        b = Buffer.from(b.toString('latin1').replace(pattern, (m, v) => m.replace(v, '<VERSION>')), 'latin1');
+        if (!mb) problems.push(`${recipe.dir}/${name}: committed file has no version field matching ${pattern}`);
+      } else if ((recipe.maskNode ?? []).includes(name)) {
         // Only the node version string is masked (the same rule as the CI generators' JSON_VERSIONS).
         a = Buffer.from(a.toString('latin1').replace(/"node":"[^"]*"/g, '"node":"<VERSION>"'), 'latin1');
         b = Buffer.from(b.toString('latin1').replace(/"node":"[^"]*"/g, '"node":"<VERSION>"'), 'latin1');
+      }
+      if (recipe.textExclusions?.[name]) {
+        // Listed code points (ICU data, see UPPER_EXCLUDED) are left out of both sides; any other difference is red.
+        const keys = recipe.textExclusions[name].keys;
+        const sa = a.toString('latin1');
+        const sb = b.toString('latin1');
+        problems.push(...exclusionProblems(recipe.id, name, sa, sb, keys));
+        a = Buffer.from(withoutKeys(sa, keys), 'latin1');
+        b = Buffer.from(withoutKeys(sb, keys), 'latin1');
       }
       if (!a.equals(b)) problems.push(`${recipe.dir}/${name}: differs from the generator output at byte ${firstDiff(a, b)}`);
       else compared.push(name);
@@ -402,7 +713,7 @@ export async function runReproduction({ root, only, work, cacheDir, repoRoot = R
     }
     let shas;
     try {
-      const names = [...new Set(recipes.map((r) => r.pin))];
+      const names = [...new Set(recipes.map((r) => r.pin).filter(Boolean))];
       const resolved = new Map();
       for (const name of names) resolved.set(name, await resolvePin(name, repoRoot));
       shas = resolved;
@@ -413,7 +724,7 @@ export async function runReproduction({ root, only, work, cacheDir, repoRoot = R
     }
     let tars;
     try {
-      tars = await fetchPins([...new Set(shas.values())], W, repoRoot);
+      tars = shas.size > 0 ? await fetchPins([...new Set(shas.values())], W, repoRoot) : new Map();
     } catch (err) {
       err.unavailable = true;
       err.message = `pin fetch failed: ${err.message.split('\n')[0]}`;
@@ -429,8 +740,8 @@ export async function runReproduction({ root, only, work, cacheDir, repoRoot = R
       throw err;
     }
     for (const recipe of recipes) {
-      const pinSha = shas.get(recipe.pin);
-      const r = await runRecipe({ ...recipe, pinSha }, { S, root, tars: new Map([[pinSha, tars.get(pinSha)]]) });
+      const pinSha = recipe.pin ? shas.get(recipe.pin) : undefined;
+      const r = await runRecipe({ ...recipe, pinSha }, { S, root, tars, pinRepo: join(W, 'pins') });
       results.push(r);
     }
     const problems = results.flatMap((r) => r.problems);

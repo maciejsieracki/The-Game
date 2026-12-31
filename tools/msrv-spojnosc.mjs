@@ -93,12 +93,16 @@ export function readPackageRustVersion(tomlText) {
   return null;
 }
 
+// dtolnay/rust-toolchain pin: either a numeric tag (@1.88.0) or a full SHA followed by the
+// version comment (@<40 hex> # 1.88.0). The version is group 1 (tag) or group 2 (SHA form comment).
+const DTOLNAY_PIN = /dtolnay\/rust-toolchain@(?:(\d+\.\d+(?:\.\d+)?)\b|[0-9a-f]{40}\s+#\s*(\d+\.\d+(?:\.\d+)?)\b)/;
+
 // Return every numeric toolchain pin in a workflow file as { line, version }.
 export function readNumericToolchainPins(workflowText) {
   const pins = [];
   workflowText.split(/\r?\n/).forEach((text, index) => {
-    const match = /dtolnay\/rust-toolchain@(\d+\.\d+(?:\.\d+)?)\b/.exec(text);
-    if (match) pins.push({ line: index + 1, version: match[1] });
+    const match = DTOLNAY_PIN.exec(text);
+    if (match) pins.push({ line: index + 1, version: match[1] ?? match[2] });
   });
   return pins;
 }
@@ -149,8 +153,8 @@ export function readWorkflowJobs(workflowText) {
     const nameMatch = /^    name:\s*["']?(.+?)["']?\s*$/.exec(text);
     if (nameMatch && current.name === null) current.name = nameMatch[1];
     if (isCommentLine(text)) return;
-    const pin = /uses:\s*["']?dtolnay\/rust-toolchain@([^\s"']+)/.exec(text);
-    if (pin) current.pins.push({ line: lineNo, ref: pin[1] });
+    const pin = /uses:\s*["']?dtolnay\/rust-toolchain@(?:[0-9a-f]{40}\s+#\s*(\S+)|([^\s"']+))/.exec(text);
+    if (pin) current.pins.push({ line: lineNo, ref: pin[1] ?? pin[2] });
     const other = /uses:\s*["']?(actions-rs\/toolchain|actions-rust-lang\/setup-rust-toolchain)@/.exec(text);
     if (other) current.otherActions.push({ line: lineNo, action: other[1] });
     if (!/^\s*(-\s+)?name:/.test(text) && /\brustup\b[^#]*\b(stable|beta|nightly)\b/.test(text)) {

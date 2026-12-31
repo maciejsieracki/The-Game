@@ -15,7 +15,9 @@ fn px(c: &Canvas2dLite, x: u32, y: u32) -> [u8; 4] {
 
 fn alpha_sum(c: &Canvas2dLite) -> f64 {
     c.pixels_premultiplied()
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .map(|p| f64::from(p[3]) / 255.0)
         .sum()
 }
@@ -136,7 +138,9 @@ fn vertical_gradient_hits_control_points() {
     assert!(gch(255) >= 252, "{:?}", px(&c, 0, 255));
     assert!(c
         .pixels_premultiplied()
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .all(|p| p[3] == 255));
 }
 

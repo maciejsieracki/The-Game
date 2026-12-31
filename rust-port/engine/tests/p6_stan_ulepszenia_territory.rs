@@ -59,16 +59,17 @@ fn state_of(case: &serde_json::Value, drop_order: bool, reverse_seq: bool) -> Pl
         .map(|(i, ch)| {
             let x = (i % usize::from(w)) as u16;
             let y = (i / usize::from(w)) as u16;
+            let forest = ch == 'F';
             let terrain = match ch {
                 'W' => PlayableTerrain::Water,
-                'F' => PlayableTerrain::Forest,
-                'P' => PlayableTerrain::Plains,
+                'P' | 'F' => PlayableTerrain::Plains,
                 other => panic!("nieznany teren {other}"),
             };
             let passable = !matches!(terrain, PlayableTerrain::Water);
             PlayableTile {
                 position: PositionDto::new(x, y),
                 terrain,
+                forest,
                 passable,
             }
         })
@@ -244,6 +245,7 @@ fn foreign_and_contested_forts_do_not_add_territory() {
         .map(|(x, y)| PlayableTile {
             position: PositionDto::new(x, y),
             terrain: PlayableTerrain::Plains,
+            forest: false,
             passable: true,
         })
         .collect();

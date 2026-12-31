@@ -405,7 +405,8 @@ fn terrain(
     let (col, row) = (unit.col, unit.row);
     let kind = grid.at(col, row);
     // No battle of the port lies in mountains (`presetForWorldTerrain`, base
-    // "gory"): the map of the engine has none (`hex_terrain`).
+    // "gory"): the only battle is a city storm, and no city stands on mountains
+    // (`canFoundCity`).
     let name = combat_name_of(Some(kind), false);
     let beside = [(0, -1), (1, 0), (0, 1), (-1, 0)];
     if kind == bterrain::FORD {

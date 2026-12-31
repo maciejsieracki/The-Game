@@ -403,16 +403,62 @@ fn capital_only_cluster(typ_index: usize, typ: String, cap: HexCoord) -> TypeClu
     }
 }
 
+fn start_epochs_of(civs: &CivsFile) -> Vec<Vec<&str>> {
+    civs.cywilizacje
+        .iter()
+        .map(|c| c.epoki_startowe.iter().map(String::as_str).collect())
+        .collect()
+}
+
+fn civ_entry_rows<'a>(civs: &'a CivsFile, startowe: &'a [Vec<&'a str>]) -> Vec<CivEntryRow<'a>> {
+    civs.cywilizacje
+        .iter()
+        .zip(startowe.iter())
+        .map(|(c, s)| CivEntryRow {
+            ikona_id: Some(c.ikona_id.as_str()),
+            epoka_wejscia: Some(c.epoka_wejscia.as_str()),
+            epoki_startowe: Some(s.as_slice()),
+        })
+        .collect()
+}
+
+fn roster_cap(epoch_roster: &[String]) -> i64 {
+    let len = if epoch_roster.is_empty() {
+        roster_klucze().len()
+    } else {
+        epoch_roster.len()
+    };
+    i64::try_from(len).unwrap_or(i64::MAX)
+}
+
+/// Civilisation types [`compute_clusters`] places for a request (`requestedTypy`, player included):
+/// the request capped by the roster of the start epoch.
+pub fn placed_civ_type_count(civs: &CivsFile, start_epoch_id: &str, requested: i64) -> i64 {
+    let startowe = start_epochs_of(civs);
+    let rows = civ_entry_rows(civs, &startowe);
+    let epoch_roster = roster_klucze_for_start_epoch(Some(&rows), Some(start_epoch_id));
+    requested.min(roster_cap(&epoch_roster))
+}
+
 // ---------------------------------------------------------------------------------------------
 // computeClusters (clusters.ts:3362-4250)
 // ---------------------------------------------------------------------------------------------
 
 /// Web `computeClusters` (`clusters.ts:3373`): rozmieszczenie klastrow typow na mapie.
 /// `Err` odpowiada `TypeError` weba (patrz [`ClusterComputeError`]).
-#[allow(clippy::too_many_lines)]
 pub fn compute_clusters(
     map: &GeneratedMap,
     opts: &ComputeClustersOpts<'_>,
+) -> Result<ClusterPlacement, ClusterComputeError> {
+    compute_clusters_inner(map, opts, false)
+}
+
+/// `player_first` = the approved deviation of [`build_cluster_spawn_plan_player_first`].
+#[allow(clippy::too_many_lines)]
+fn compute_clusters_inner(
+    map: &GeneratedMap,
+    opts: &ComputeClustersOpts<'_>,
+    player_first: bool,
 ) -> Result<ClusterPlacement, ClusterComputeError> {
     let tbl = mapgen_cluster_compute();
     let seed = opts.seed.unwrap_or(DEFAULT_SEED);
@@ -455,12 +501,7 @@ pub fn compute_clusters(
         .aktywne_typy
         .unwrap_or_else(|| aktywne_typy_from_size(rozmiar_mapy));
     let epoch_roster = roster_klucze_for_start_epoch(opts.civ_roster, opts.start_epoch_id);
-    let roster_cap = if epoch_roster.is_empty() {
-        roster_klucze().len()
-    } else {
-        epoch_roster.len()
-    } as i64;
-    let n_typy = requested_typy.min(roster_cap);
+    let n_typy = requested_typy.min(roster_cap(&epoch_roster));
 
     // REPIN-DELTA-4 hunk 23 (`clusters.ts:3525-3530` @23dd158e9): powierzchnia zamieszkiwalnego ladu (jak
     // `ladowePlayer`: bez Morza, Gor i Plytkiego Morza) - baza sufitu wykonalnosci sep stolic.
@@ -929,6 +970,13 @@ pub fn compute_clusters(
         };
     }
 
+    // Deviation (player first): no hex passed the player gates and there are no city states, so the
+    // web leaves this cluster empty (`clusters.ts:3788`). The capital goes where the repack above puts it
+    // when city states are on; the other clusters are then separated from it like from any capital.
+    if player_first && st.layout.cities.is_empty() {
+        st.layout = Layout::single_capital(player_capital_pos);
+    }
+
     klastry.push(TypeCluster {
         typ_index: 0,
         typ: active_klucze
@@ -1339,9 +1387,26 @@ fn single_capital_result(cap: HexCoord) -> ClusterCitiesWithCentrum {
 
 /// Web `buildClusterSpawnPlan` (`cluster-spawn.ts:216`): rozmieszcza klastry i przypisuje nazwy +
 /// ownerId (deterministycznie). `Err` jak w [`compute_clusters`].
-#[allow(clippy::too_many_lines)]
 pub fn build_cluster_spawn_plan(
     input: &BuildClusterSpawnInput<'_>,
+) -> Result<ClusterSpawnPlan, ClusterComputeError> {
+    spawn_plan_inner(input, false)
+}
+
+/// The plan of a game session (approved deviation from the web, owner decision 2026-12-23): the
+/// player always takes a start place first and the other civilisations are placed after. Where the web
+/// finds a player cluster the result is that of [`build_cluster_spawn_plan`], including the random
+/// stream; where it does not (start (0,0), no rivals), the player gets a capital before the rest.
+pub fn build_cluster_spawn_plan_player_first(
+    input: &BuildClusterSpawnInput<'_>,
+) -> Result<ClusterSpawnPlan, ClusterComputeError> {
+    spawn_plan_inner(input, true)
+}
+
+#[allow(clippy::too_many_lines)]
+fn spawn_plan_inner(
+    input: &BuildClusterSpawnInput<'_>,
+    player_first: bool,
 ) -> Result<ClusterSpawnPlan, ClusterComputeError> {
     let BuildClusterSpawnInput {
         map,
@@ -1356,23 +1421,10 @@ pub fn build_cluster_spawn_plan(
     } = *input;
     let civ_defs: Vec<CivNamesDef> = civ_names_defs_from_file(civs);
 
-    let startowe: Vec<Vec<&str>> = civs
-        .cywilizacje
-        .iter()
-        .map(|c| c.epoki_startowe.iter().map(String::as_str).collect())
-        .collect();
-    let roster: Vec<CivEntryRow<'_>> = civs
-        .cywilizacje
-        .iter()
-        .zip(startowe.iter())
-        .map(|(c, s)| CivEntryRow {
-            ikona_id: Some(c.ikona_id.as_str()),
-            epoka_wejscia: Some(c.epoka_wejscia.as_str()),
-            epoki_startowe: Some(s.as_slice()),
-        })
-        .collect();
+    let startowe = start_epochs_of(civs);
+    let roster = civ_entry_rows(civs, &startowe);
 
-    let placement = compute_clusters(
+    let placement = compute_clusters_inner(
         map,
         &ComputeClustersOpts {
             seed: Some(seed),
@@ -1384,6 +1436,7 @@ pub fn build_cluster_spawn_plan(
             preferred_civ_ids,
             ..ComputeClustersOpts::default()
         },
+        player_first,
     )?;
 
     let fallback_hex = HexCoord::new(0, 0);

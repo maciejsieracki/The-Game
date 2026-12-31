@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 39] = [
+const COMMAND_KINDS: [&str; 40] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -71,6 +71,7 @@ const COMMAND_KINDS: [&str; 39] = [
     "dequeue_research_target",
     "reorder_research_plan",
     "get_human_research",
+    "disband_unit",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -116,6 +117,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::DequeueResearchTarget { .. } => 36,
         EngineCommand::ReorderResearchPlan { .. } => 37,
         EngineCommand::GetHumanResearch => 38,
+        EngineCommand::DisbandUnit { .. } => 39,
     }
 }
 
@@ -196,6 +198,7 @@ fn every_command() -> Vec<EngineCommand> {
             civ_start_epochs: None,
             civ_selected_epoch_id: None,
             civ_availability_batch: None,
+            new_game_limits: None,
         },
         EngineCommand::FoundFirstCity {
             position: Some(civ_engine::PositionDto::new(3, 4)),
@@ -248,6 +251,7 @@ fn every_command() -> Vec<EngineCommand> {
             to_index: 1,
         },
         EngineCommand::GetHumanResearch,
+        EngineCommand::DisbandUnit { unit_id: 1 },
     ]
 }
 
@@ -503,6 +507,7 @@ fn new_game_catalog_query_returns_confirmed_city_state_menu_helpers() {
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         ))
         .expect("read-only catalog query succeeds");
@@ -567,6 +572,7 @@ fn assert_civ_roster_query_matches_canonical_helpers(map_label: &str, epoch_id: 
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         ))
         .expect("read-only roster query succeeds for a supported epoch");
@@ -646,6 +652,7 @@ fn assert_world_queries_match_canonical_helpers(
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         ))
         .expect("world query returns canonical helper results");
@@ -729,6 +736,7 @@ fn get_new_game_catalog_omits_absent_optional_world_inputs_on_the_wire() {
             civ_start_epochs: None,
             civ_selected_epoch_id: None,
             civ_availability_batch: None,
+            new_game_limits: None,
         },
     );
     let encoded = serde_json::to_value(&request).expect("request serializes");
@@ -755,6 +763,7 @@ fn new_game_catalog_clamps_city_state_count_with_provider_default_and_remains_re
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         ))
         .expect("read-only clamp query succeeds");
@@ -790,6 +799,7 @@ fn new_game_catalog_clamps_city_state_count_with_provider_default_and_remains_re
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         ))
         .expect("default clamp query handles zero input");
@@ -825,6 +835,7 @@ fn new_game_catalog_civ_matrix_profile_matches_canonical_builder_for_known_and_u
                     civ_start_epochs: None,
                     civ_selected_epoch_id: None,
                     civ_availability_batch: None,
+                    new_game_limits: None,
                 },
             ))
             .expect("read-only civ matrix profile query succeeds");
@@ -930,6 +941,7 @@ fn new_game_catalog_civ_availability_uses_only_start_epoch_list_and_matches_cano
                     civ_start_epochs: Some(epoki_startowe.to_vec()),
                     civ_selected_epoch_id: Some(epoch_id.to_owned()),
                     civ_availability_batch: None,
+                    new_game_limits: None,
                 },
             ))
             .expect("paired availability query succeeds");
@@ -1013,6 +1025,7 @@ fn new_game_catalog_civ_availability_batch_equals_single_queries_in_one_call() {
             civ_start_epochs,
             civ_selected_epoch_id,
             civ_availability_batch: batch,
+            new_game_limits: None,
         }
     }
 
@@ -1133,6 +1146,7 @@ fn new_game_catalog_civ_availability_rejects_unpaired_inputs() {
                     civ_start_epochs,
                     civ_selected_epoch_id,
                     civ_availability_batch: None,
+                    new_game_limits: None,
                 },
             ))
             .expect_err("half-present availability inputs are rejected");
@@ -1739,6 +1753,7 @@ fn tauri_shell_wires_the_same_command_and_event_contract() {
             "render_session",
             "settings::get_language_setting",
             "settings::set_language_setting",
+            "settings::set_system_language",
             "get_map_view",
             "set_map_view",
             "focus_map3d",
@@ -1777,6 +1792,7 @@ fn new_game_catalog_response_is_light_without_map_tiles() {
                 civ_start_epochs: with_queries.then(|| vec!["starozytnosc".to_owned()]),
                 civ_selected_epoch_id: with_queries.then(|| "starozytnosc".to_owned()),
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         )
     };
@@ -2126,14 +2142,14 @@ fn get_tile_yield_command_wire_shape_and_response() {
         "old responses unchanged"
     );
 
-    // One hex per distinct terrain of the fixture map: the bridge answer equals the engine builder.
+    // One hex per distinct terrain and overlay of the fixture map: the bridge answer equals the engine builder.
     let mut seen = Vec::new();
     let mut forest_checked = false;
     for tile in &created_state.map.tiles {
-        if seen.contains(&tile.terrain) {
+        if seen.contains(&(tile.terrain, tile.forest)) {
             continue;
         }
-        seen.push(tile.terrain);
+        seen.push((tile.terrain, tile.forest));
         let (q, r) = (i32::from(tile.position.x()), i32::from(tile.position.y()));
         let dispatch = bridge
             .handle(BridgeRequest::new(
@@ -2161,7 +2177,7 @@ fn get_tile_yield_command_wire_shape_and_response() {
         assert_eq!(keys, ["era", "hex", "parts", "production", "total"]);
         assert_eq!(json["tileYield"]["hex"], json!({"q": q, "r": r}));
         assert_eq!(json["tileYield"]["parts"][0]["kind"], json!("terrain"));
-        if tile.terrain == civ_engine::domain::playable::PlayableTerrain::Forest {
+        if tile.forest {
             // The forest row is the `Las (nakładka)` modifier of `terrain-yields.json` (food -1, labor +3,
             // tax +2), not the wrong web constants of `hexContextTooltip.ts:110-111` (R-WEB).
             assert_eq!(json["tileYield"]["parts"][1]["kind"], json!("forest"));

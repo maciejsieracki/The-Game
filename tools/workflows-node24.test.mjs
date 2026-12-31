@@ -68,14 +68,15 @@ test('real repo: no forbidden runtime and at least one uses: reference', () => {
   assert.ok(result.refs > 0);
 });
 
-test('mutation on the real repo: cache@v5 back to cache@v4 in tools-testy.yml turns it red', () => {
+test('mutation on the real repo: cache SHA back to cache@v4 in tools-testy.yml turns it red', () => {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'wf-node24-'));
   try {
     cpSync(path.join(repoRoot, '.github/workflows'), path.join(tmp, '.github/workflows'), { recursive: true });
     const file = path.join(tmp, '.github/workflows/tools-testy.yml');
     const original = readFileSync(file, 'utf8');
-    assert.match(original, /uses: actions\/cache@v5/, 'fixture precondition: tools-testy.yml pins cache@v5');
-    writeFileSync(file, original.replace('uses: actions/cache@v5', 'uses: actions/cache@v4'));
+    const pinned = 'uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25';
+    assert.ok(original.includes(pinned), 'fixture precondition: tools-testy.yml pins cache to its SHA');
+    writeFileSync(file, original.replace(pinned, 'uses: actions/cache@v4'));
     const result = checkRepo(tmp);
     assert.equal(result.violations.length, 1);
     assert.match(result.violations[0], /tools-testy\.yml:\d+: actions\/cache@v4 runs on node20/);

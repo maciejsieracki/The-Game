@@ -30,6 +30,9 @@ use save_load::{
 use serde_json::{json, Value};
 use snapshot::decode_snapshot_str;
 
+#[path = "p6_d4_terrain8_vectors/old_forest.rs"]
+mod old_forest;
+
 const NEW_KEYS: [&str; 3] = ["oblegane", "siegeMachinesReady", "placedWorldWonders"];
 
 const SAVE_PRE_STORES: &str = include_str!("p6_wire_war_stores_vectors/save_pre_stores.json");
@@ -130,11 +133,11 @@ fn golden_state_files_reserialize_byte_identical() {
     let state: PlayableState = serde_json::from_str(SAVE_PRE_STORES).expect("save_pre_stores");
     let again = serde_json::to_string_pretty(&serde_json::to_value(&state).expect("value"))
         .expect("pretty");
-    assert_eq!(again, SAVE_PRE_STORES.trim_end_matches('\n'));
+    assert_eq!(again, old_forest::migrated_sorted_text(SAVE_PRE_STORES));
 
     let state: PlayableState = serde_json::from_str(PRE_ETAP2_STATE).expect("pre-etap2");
     let again = serde_json::to_string_pretty(&state).expect("pretty");
-    assert_eq!(again, PRE_ETAP2_STATE.trim_end_matches('\n'));
+    assert_eq!(again, old_forest::migrated_struct_text(PRE_ETAP2_STATE));
 
     for (name, text) in [
         ("save_pre_stores", SAVE_PRE_STORES),
