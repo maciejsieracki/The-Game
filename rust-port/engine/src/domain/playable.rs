@@ -27,6 +27,7 @@ use super::diplomacy::RelationStatus;
 use super::diplomacy_aggressor::AggressorEngineState;
 use super::diplomacy_player_war::declare_war_by_player;
 use super::diplomacy_truce_flow::TruceDiplomacy;
+use super::economy_city_terrain::js_number_from_str;
 use super::eliminacja::read_eliminated;
 use super::improvement_build::{
     compute_improvement_build_impact, create_improvement_build_api,
@@ -277,11 +278,46 @@ where
             value
         }
         serde_json::Value::String(text) if text.is_empty() => return Ok(0),
-        serde_json::Value::String(text) => js_number_from_text(&text),
+        serde_json::Value::String(text) => js_number_from_str(&text),
         // Arrays and objects are truthy; their JS `Number()` is not modelled (the wizard never sends them).
         serde_json::Value::Array(_) | serde_json::Value::Object(_) => f64::NAN,
     };
     Ok(clamp_city_states(number))
+}
+
+/// Web `params.civTypesCount || default` (main.ts:44429): a falsy value is missing and gives 0, resolved in
+/// `normalized`. A truthy value reaches the generator and the cluster plan without a clamp. Both read it as
+/// JS `Number(value)`; a count above `u16::MAX` is saturated: the cluster plan caps it by the civ pool, and a
+/// large finite village target already takes every free site.
+/// With a value below 1 or `NaN` the web cluster plan throws and the game does not start: an error here.
+/// Fractions, arrays and objects are not modelled (the wizard never sends them): an error as well.
+/// Not modelled either (the wizard sends a finite count, newGameFlow.ts:2177): a count that makes the web
+/// village target infinite (`Infinity`, or a finite value such as 1e308 that overflows the product). Web
+/// `placeVillages` then falls back to land / 140; the port starts with the saturated count and more villages.
+fn civ_types_count_or_zero<'de, D>(deserializer: D) -> Result<u16, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let value = serde_json::Value::deserialize(deserializer)?;
+    let number = match &value {
+        serde_json::Value::Null | serde_json::Value::Bool(false) => return Ok(0),
+        serde_json::Value::Bool(true) => 1.0,
+        serde_json::Value::Number(number) => match number.as_f64().unwrap_or(f64::NAN) {
+            // Matches -0 too (falsy in JS).
+            0.0 => return Ok(0),
+            other => other,
+        },
+        serde_json::Value::String(text) if text.is_empty() => return Ok(0),
+        serde_json::Value::String(text) => js_number_from_str(text),
+        serde_json::Value::Array(_) | serde_json::Value::Object(_) => f64::NAN,
+    };
+    let capped = number.min(f64::from(u16::MAX));
+    if number.is_nan() || number < 1.0 || capped.fract() != 0.0 {
+        return Err(<D::Error as serde::de::Error>::custom(format!(
+            "civTypesCount must be a positive whole number, got {value}"
+        )));
+    }
+    Ok(capped as u16)
 }
 
 /// Web `parseInt(String(rivals), 10)` (main.ts:44440), read when `cityStatesCount` is falsy. A result of 0 or NaN
@@ -308,15 +344,6 @@ where
 fn clamp_city_states(raw: f64) -> u16 {
     let clamped = super::mapgen::params::clamp_miasta_panstwa_count(raw, false);
     u16::try_from(clamped).unwrap_or(u16::MAX)
-}
-
-/// JS `Number(text)`: surrounding whitespace is ignored, empty text is 0, other non-numeric text is NaN.
-fn js_number_from_text(text: &str) -> f64 {
-    let trimmed = text.trim();
-    if trimmed.is_empty() {
-        return 0.0;
-    }
-    trimmed.parse::<f64>().unwrap_or(f64::NAN)
 }
 
 /// JS `parseInt(text, 10)`: leading whitespace, an optional sign and decimal digits. No digits give NaN.
@@ -392,6 +419,9 @@ pub struct StartGameParams {
     pub render_quality: String,
     pub map_detail_quality_label: String,
     pub map_detail_quality: String,
+    /// Web `civTypesCount`, read by [`civ_types_count_or_zero`]: 0 means falsy (missing), so `normalized`
+    /// takes the default of the map size.
+    #[serde(default, deserialize_with = "civ_types_count_or_zero")]
     pub civ_types_count: u16,
     /// Web `cityStatesCount`, read by [`city_states_count_or_zero`]: the clamped count; 0 means falsy (missing),
     /// so `normalized` falls back to `rivals`.
@@ -486,6 +516,7 @@ impl Default for StartGameParams {
 impl StartGameParams {
     fn normalized(self) -> Self {
         let city_states_count = self.resolved_city_states_count();
+        let civ_types_count = self.resolved_civ_types_count();
         let advanced = self.normalized_advanced();
         Self {
             seed: if self.seed == 0 {
@@ -497,8 +528,28 @@ impl StartGameParams {
             // `rivals` was already read with web rules by its deserializer; this only copies the resolved count.
             rivals: city_states_count,
             city_states_count,
+            civ_types_count,
             advanced,
             ..self
+        }
+    }
+
+    /// Web `_menuMapSize = params.mapSize || 'Standardowy'` (main.ts:44428).
+    fn map_size_or_default(&self) -> &str {
+        if self.map_size.is_empty() {
+            "Standardowy"
+        } else {
+            self.map_size.as_str()
+        }
+    }
+
+    /// Web `_menuCivTypesCount` (main.ts:44429): `civTypesCount || defaultCivTypesFromMapLabel(mapSize)`; the
+    /// web passes no epoch here, so the default is the one of the Stone Age for every start epoch.
+    fn resolved_civ_types_count(&self) -> u16 {
+        if self.civ_types_count != 0 {
+            self.civ_types_count
+        } else {
+            default_civ_types_count(self.map_size_or_default(), "kamien")
         }
     }
 
@@ -526,17 +577,12 @@ impl StartGameParams {
         if self.advanced.city_state_difficulty_override.as_deref() == Some("off") {
             return 0;
         }
-        let map_size = if self.map_size.is_empty() {
-            "Standardowy"
-        } else {
-            self.map_size.as_str()
-        };
         let raw = if self.city_states_count != 0 {
             self.city_states_count
         } else if self.rivals != 0 {
             self.rivals
         } else {
-            default_city_states_count(map_size)
+            default_city_states_count(self.map_size_or_default())
         };
         clamp_city_states(f64::from(raw))
     }
@@ -562,11 +608,6 @@ impl StartGameParams {
                 "typSwiata must not be empty".to_owned(),
             ));
         }
-        if self.civ_types_count == 0 {
-            return Err(PlayableError::InvalidStartParams(
-                "civTypesCount must be greater than zero".to_owned(),
-            ));
-        }
         if self.land_fraction_percent > 100 {
             return Err(PlayableError::InvalidStartParams(
                 "landFractionPercent must be between 0 and 100".to_owned(),
@@ -576,26 +617,84 @@ impl StartGameParams {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// Base terrain of a session hex: the eight web `TerenBazowy` values (pin `07d2fbd72`, `types/hex.ts:15-27`).
+/// The forest is an overlay ([`PlayableTile::forest`]), not a terrain. `Water` is the deep sea (`Morze`); it
+/// keeps the name used by older saves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum PlayableTerrain {
+    Grassland,
     Plains,
     Hills,
-    Forest,
+    Mountains,
+    Desert,
+    Polar,
+    ShallowWater,
     Water,
 }
 
 impl PlayableTerrain {
+    pub const ALL: [Self; 8] = [
+        Self::Grassland,
+        Self::Plains,
+        Self::Hills,
+        Self::Mountains,
+        Self::Desert,
+        Self::Polar,
+        Self::ShallowWater,
+        Self::Water,
+    ];
+
+    /// Web `isWaterTerrain` (`units/setup.ts:664`).
+    pub const fn is_water(self) -> bool {
+        matches!(self, Self::Water | Self::ShallowWater)
+    }
+
+    /// Web `terrainMoveCost` is finite for a hex without a river (`units/setup.ts:639`,
+    /// `terrain-movement.json`): mountains, polar and water block land units.
     pub const fn is_passable(self) -> bool {
-        !matches!(self, Self::Water)
+        !self.is_water() && !matches!(self, Self::Mountains | Self::Polar)
+    }
+
+    /// Terrain rule of web `mapHexPassableForUnit` (`main.ts:33769`) and `canFoundCity`
+    /// (`game/cities.ts:1288-1293`): only water and mountains are closed, polar is open.
+    pub const fn is_open_land(self) -> bool {
+        !self.is_water() && !matches!(self, Self::Mountains)
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", from = "SavedPlayableTile")]
 pub struct PlayableTile {
     pub position: PositionDto,
     pub terrain: PlayableTerrain,
+    /// Web `hex.nakladka === Nakladka.Las`. Skipped on save when absent.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub forest: bool,
     pub passable: bool,
+}
+
+/// Saved form of [`PlayableTile`]. Saves made before R-CLAUDE-D4-TERENY-8-20261223 hold the forest as the
+/// terrain `"Forest"`; it loads as plains with the forest overlay.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SavedPlayableTile {
+    position: PositionDto,
+    terrain: super::types::SavedTerrain<PlayableTerrain>,
+    #[serde(default)]
+    forest: bool,
+    passable: bool,
+}
+
+impl From<SavedPlayableTile> for PlayableTile {
+    fn from(saved: SavedPlayableTile) -> Self {
+        let (terrain, forest) = saved.terrain.split(PlayableTerrain::Plains, saved.forest);
+        Self {
+            position: saved.position,
+            terrain,
+            forest,
+            passable: saved.passable,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -713,6 +812,49 @@ impl PlayableMap {
         }
         let index = usize::from(position.y()) * usize::from(self.width) + usize::from(position.x());
         self.tiles.get(index)
+    }
+
+    /// Web `clearForestUnderCity` (`city-hex-clear.ts:56`): a city hex never keeps its forest. As in web
+    /// `enforceNoForestUnderCities` (`main.ts:16193`), improvements that need the forest go with it.
+    pub(crate) fn clear_forest_under_city(&mut self, position: PositionDto) {
+        if !self.tile(position).is_some_and(|tile| tile.forest) {
+            return;
+        }
+        let index = usize::from(position.y()) * usize::from(self.width) + usize::from(position.x());
+        self.tiles[index].forest = false;
+        self.strip_forest_improvements(position);
+    }
+
+    /// Web `stripForestDependentImprovements` (`main.ts:16994`) with `syncHexUlepszenieFields` (`:16275`).
+    fn strip_forest_improvements(&mut self, position: PositionDto) {
+        let Some(index) = self
+            .improvements
+            .iter()
+            .position(|entry| entry.position == position)
+        else {
+            return;
+        };
+        let entry = &mut self.improvements[index];
+        let layers = entry.ulepszenia.as_deref().unwrap_or_default();
+        let kept = super::improvement_build::strip_improvements_when_forest_removed(layers);
+        if kept.len() == layers.len() {
+            return;
+        }
+        let Some(top) = kept.last() else {
+            self.improvements.remove(index);
+            return;
+        };
+        // Web `improvementKeyToUlepszenie` (`main.ts:16261`); any other top layer leaves the field as it is.
+        let value = match top.as_str() {
+            "farma" | "irygacja" | "droga" | "pastwisko" => Some(top.as_str()),
+            "kopalnia_zelaza" => Some("kopalnia"),
+            "bydlo" | "owce" | "lama" => Some("pastwisko"),
+            _ => None,
+        };
+        if let Some(value) = value {
+            entry.ulepszenie = Some(value.to_owned());
+        }
+        entry.ulepszenia = Some(kept);
     }
 
     pub const fn contains(&self, position: PositionDto) -> bool {
@@ -930,6 +1072,10 @@ pub struct PlayableReplaceEconomy {
     /// wlasciciela AI. Brak wpisu = 0 (web `?? 0`). Zasila ja faza AI (`ai_turn_research`).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub ai_science_pool_by_owner: BTreeMap<u64, f64>,
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: research state of each human seat (pool, current tech, target, queue);
+    /// the researched set stays in `stores.researched_techs_by_owner`. Empty entries are not stored.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub human_research_by_owner: BTreeMap<u64, super::player_research::HumanResearchState>,
     /// R-CLAUDE-TURA-AI-D-A-20261221: Manpower miast (web `City.manpower`), klucz: id miasta. Brak wpisu =
     /// web `manpower === undefined` = pelny limit (`city_manpower_current`). Zmienia sie tylko przy zakupie
     /// jednostki (`ai_turn_purchase`).
@@ -1212,6 +1358,10 @@ pub struct PlayableStartPlan {
     /// load as `0` (legacy core), so founding the first city regenerates the map they were started on.
     #[serde(default)]
     pub map_generator: u8,
+    /// Deviation from the web (owner decision 2026-12-23): requested civilisations that have no capital
+    /// on the map, counted when the first city is founded; absent in the JSON while 0 (also before that).
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub unplaced_civilizations: u32,
 }
 
 fn position_of_hex(hex: super::hex::HexCoord) -> PositionDto {
@@ -1243,6 +1393,7 @@ impl PlayableStartPlan {
                 pending_same_type_rival_hexes: Vec::new(),
                 pending_same_type_rival_owner_ids: Vec::new(),
                 map_generator: super::playable_map_gen::SESSION_MAP_GENERATOR_CURRENT,
+                unplaced_civilizations: 0,
             };
         };
         let ai_owners = plan
@@ -1299,6 +1450,7 @@ impl PlayableStartPlan {
                 .collect(),
             pending_same_type_rival_owner_ids: plan.pending_same_type_rival_owner_ids.clone(),
             map_generator: super::playable_map_gen::SESSION_MAP_GENERATOR_CURRENT,
+            unplaced_civilizations: 0,
         }
     }
 }
@@ -1447,6 +1599,14 @@ impl PlayableState {
     pub(crate) fn drop_unit_records(&mut self, unit_id: u64) {
         self.economy.units.remove(&unit_id);
         self.oblega_city_by_unit.remove(&UnitId::new(unit_id));
+    }
+
+    /// Web `enforceNoForestUnderCities` (`main.ts:16193`), called after a load (`:16210`) and at the turn
+    /// boundary (`:38173`).
+    pub(crate) fn clear_forest_under_cities(&mut self) {
+        for city in &self.cities {
+            self.map.clear_forest_under_city(city.position);
+        }
     }
 
     /// Web `foundCity` (`cities.ts`): a new city records its founder (`foundedBy`).
@@ -1652,6 +1812,8 @@ impl PlayableState {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PlayableError {
     InvalidStartParams(String),
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: refusal of a research command or a research data failure.
+    HumanResearch(super::player_research::HumanResearchError),
     UnitNotFound(u64),
     UnitNotOwned(u64),
     UnitNotSelected(u64),
@@ -1735,6 +1897,7 @@ impl fmt::Display for PlayableError {
             Self::InvalidStartParams(message) => {
                 write!(formatter, "invalid start params: {message}")
             }
+            Self::HumanResearch(error) => write!(formatter, "research: {error}"),
             Self::UnitNotFound(id) => write!(formatter, "unit {id} does not exist"),
             Self::UnitNotOwned(id) => {
                 write!(formatter, "unit {id} is not owned by the human player")
@@ -2007,6 +2170,7 @@ impl PlayableGame {
             population: FOUNDING_CITY_POPULATION,
             culture: 0,
         });
+        self.state.map.clear_forest_under_city(start);
         self.state.units.push(PlayableUnit {
             id: UnitId::new(STARTING_UNIT_ID),
             owner_id: HUMAN_PLAYER_ID,
@@ -2099,6 +2263,15 @@ impl PlayableGame {
         // P6-ZWYCIESTWO-WIRING: flaga startowa = miasto gracza zalozone przy starcie (pin main.ts:16508 /
         // nowa gra main.ts:45645-45646 dodaja fotel do zbioru miast). Nie jest sztywnym `true`.
         let gracz_kiedys_mial_miasto = cities.iter().any(|city| city.owner_id == HUMAN_PLAYER_ID);
+        // `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: technologies of the earlier epochs at the start (web `newGame`, main.ts:44933).
+        let starting_researched =
+            super::player_research::starting_researched_techs(&params.epoch_id)?;
+        let mut starting_stores = PlayableStores::default();
+        if !starting_researched.is_empty() {
+            starting_stores
+                .researched_techs_by_owner
+                .insert(HUMAN_OWNER_ID.unsigned_abs(), starting_researched);
+        }
         let status = if plan.web_start {
             format!(
                 "Sesja {} · {} · mapa {}. Załóż pierwsze miasto.",
@@ -2124,7 +2297,7 @@ impl PlayableGame {
             last_advanced_phases: Vec::new(),
             status,
             war,
-            stores: PlayableStores::default(),
+            stores: starting_stores,
             economy: PlayableReplaceEconomy::default(),
             forts: Vec::new(),
             gracz_kiedys_mial_miasto,
@@ -2286,6 +2459,15 @@ impl PlayableGame {
             unit.selected = false;
         }
         self.state.selected_unit_id = None;
+    }
+
+    /// R-CLAUDE-D6-ROZWIAZANIE-JEDNOSTKI-20261231: web `disbandPlayerUnit` (`main.ts:7327-7388`) for a human unit.
+    /// Refuses an unknown unit (`UnitNotFound`) or a foreign one (`UnitNotOwned`) and leaves the state unchanged.
+    /// Deliberate divergence from web (no guard there): during an active siege battle the disband is refused with
+    /// `SiegeBattleInProgress`; the guard and its test live in `domain::unit_disband`.
+    pub fn disband_unit(&mut self, unit_id: u64) -> Result<(), PlayableError> {
+        crate::domain::unit_disband::refuse_during_siege_battle(self.siege_battle.as_ref())?;
+        crate::domain::unit_disband::disband_player_unit(&mut self.state, unit_id)
     }
 
     /// Komenda `move_unit { unit_id, destination }` bez jawnego celu ataku; patrz
@@ -2653,6 +2835,55 @@ impl PlayableGame {
         Ok(())
     }
 
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: command `set_research_target` (web `selectPlayerResearchSlug`, main.ts:8578).
+    /// Refused (state unchanged) when the tech is unknown, researched, or not available (prerequisites, gates).
+    pub fn set_research_target(&mut self, tech_id: &str) -> Result<(), PlayableError> {
+        self.ensure_no_siege_battle()?;
+        super::player_research::set_target(&mut self.state, tech_id)
+    }
+
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: command `enqueue_research_target` (web `enqueueOrSetPlayerResearchSlug`).
+    pub fn enqueue_research_target(&mut self, tech_id: &str) -> Result<(), PlayableError> {
+        self.ensure_no_siege_battle()?;
+        super::player_research::enqueue(&mut self.state, tech_id)
+    }
+
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: command `dequeue_research_target` (web `dequeuePlayerResearchSlug`).
+    pub fn dequeue_research_target(&mut self, tech_id: &str) -> Result<(), PlayableError> {
+        self.ensure_no_siege_battle()?;
+        super::player_research::dequeue(&mut self.state, tech_id)
+    }
+
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: command `reorder_research_plan` (web `reorderPlayerResearchQueue`).
+    pub fn reorder_research_plan(
+        &mut self,
+        from_index: u64,
+        to_index: u64,
+    ) -> Result<(), PlayableError> {
+        self.ensure_no_siege_battle()?;
+        super::player_research::reorder(&mut self.state, from_index, to_index)
+    }
+
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: read-only research view of the human seat.
+    pub fn human_research_view(
+        &self,
+    ) -> Result<super::player_research::HumanResearchView, PlayableError> {
+        super::player_research::view(&self.state)
+    }
+
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: read-only answer of `get_human_research` (criterion K2).
+    pub fn human_research_dto(
+        &self,
+    ) -> Result<super::player_research::HumanResearchDto, PlayableError> {
+        super::player_research::dto(&self.state)
+    }
+
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: scenario setter for tests; puts the pool value directly (not produced
+    /// by a turn). Tests that use it must say so.
+    pub fn set_human_research_pool_for_scenario(&mut self, value: f64) {
+        super::player_research::set_pool_for_scenario(&mut self.state, value);
+    }
+
     /// P6-WIRE-WAR-R7K7-C: ustawia pule Pracy wlasciciela (takze gracza ludzkiego; `ownerPracaPool`).
     /// Wartosci NaN i nieskonczone sa odrzucane.
     pub fn set_owner_praca_pool(&mut self, owner: u64, value: f64) -> Result<(), PlayableError> {
@@ -2867,6 +3098,9 @@ impl PlayableGame {
         let units_before = self.state.units.clone();
         let cities_before = self.state.cities.clone();
         let city_prod_before = self.state.city_prod_by_city.clone();
+        // `R-CLAUDE-D6-BADANIA-GRACZA-20261224` (K7): the human research step writes the researched set; an incomplete
+        // turn (or a failed step) restores it. The research pool and plan live in `economy`, restored by `economy_before`.
+        let researched_before = self.state.stores.researched_techs_by_owner.clone();
         let mut phases = Vec::with_capacity(PHASE_COUNT);
         while let Some(entry) = self.phase_queue.peek_next() {
             if entry.turn() != current_turn {
@@ -2935,8 +3169,39 @@ impl PlayableGame {
             // adapter stanu -> planista -> wykonawca (budowa, ruch, zalozenie miasta, koniec tury).
             // Zakres i odstepstwa od weba: naglowek `ai_turn_exec.rs` (czesc B: atak, marsz, zakup, badania).
             if entry.phase() == TurnPhase::Ai {
-                self.last_ai_phase =
-                    crate::domain::ai_turn_exec::run_ai_phase_session(&mut self.state);
+                // Order of the end-of-turn research as in the web (`runWorldEndTurn`): the AI research selection
+                // (main.ts:38990), then the human research step (`researchStep` on the human seat, main.ts:39013),
+                // then the AI phase with recruitment and actions (main.ts:39800 and onward).
+                // `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: the AI research step was moved out of `run_ai_phase_session`
+                // to make this order explicit. The AI research step writes the AI pools and the AI research state
+                // (`stores`), so on a failed human step the AI research changes are rolled back with the rest.
+                let stores_before_ai = self.state.stores.clone();
+                let researched_ai =
+                    crate::domain::ai_turn_exec::run_ai_phase_research(&mut self.state);
+                if let Err(error) = crate::domain::player_research::run_turn_step(&mut self.state) {
+                    // R-CLAUDE-D6-BADANIA-GRACZA-20261224 (round 3, F2): a failed human step rolls back the same snapshots
+                    // as an incomplete phase queue (below). The phases before this one (Diplomacy, the Economy tick of the
+                    // hex clearings and the siege tick) have already changed the map, the clearings, the cities and the
+                    // units, so restoring only the queue, war, economy and stores is not enough. The AI research writes
+                    // `stores` (`ai_research_current_by_owner`), so the whole `stores` snapshot is restored here.
+                    self.phase_queue = queue_before;
+                    self.state.war = war_before;
+                    self.state.economy = economy_before;
+                    self.state.stores = stores_before_ai;
+                    self.state.koniec_gry = koniec_before;
+                    self.state.gracz_kiedys_mial_miasto = flag_before;
+                    self.state.player_ever_owned_city = ever_owned_before;
+                    self.state.units = units_before;
+                    self.state.cities = cities_before;
+                    self.state.city_prod_by_city = city_prod_before;
+                    self.state.map = map_before;
+                    self.hex_clearing = clearing_before;
+                    return Err(error);
+                }
+                self.last_ai_phase = crate::domain::ai_turn_exec::run_ai_phase_after_research(
+                    &mut self.state,
+                    researched_ai,
+                );
                 // Web `finalizeCityFounding` (`main.ts:16172`): miasto zalozone w fazie AI konczy wycinke na heksie.
                 self.end_clearings_under_cities();
             }
@@ -2952,6 +3217,7 @@ impl PlayableGame {
             self.state.gracz_kiedys_mial_miasto = flag_before;
             self.state.player_ever_owned_city = ever_owned_before;
             self.state.economy = economy_before;
+            self.state.stores.researched_techs_by_owner = researched_before;
             self.state.units = units_before;
             self.state.cities = cities_before;
             self.state.city_prod_by_city = city_prod_before;
@@ -2968,6 +3234,7 @@ impl PlayableGame {
         self.state.selected_unit_id = None;
         // P4-1H Q4: web `movedByPlayerThisTurn.clear()` tuz przed odnowieniem ruchu (`main.ts:38144-38146`).
         self.state.moved_by_player_this_turn.clear();
+        self.state.clear_forest_under_cities();
         for unit in &mut self.state.units {
             unit.selected = false;
             unit.movement = unit.movement_max;
@@ -3453,12 +3720,16 @@ pub fn playable_state_projection(
         .iter()
         .map(|tile| {
             let terrain = match tile.terrain {
+                PlayableTerrain::Grassland => TerrainDto::Grassland,
                 PlayableTerrain::Plains => TerrainDto::Plains,
                 PlayableTerrain::Hills => TerrainDto::Hills,
-                PlayableTerrain::Forest => TerrainDto::Forest,
+                PlayableTerrain::Mountains => TerrainDto::Mountains,
+                PlayableTerrain::Desert => TerrainDto::Desert,
+                PlayableTerrain::Polar => TerrainDto::Polar,
+                PlayableTerrain::ShallowWater => TerrainDto::ShallowWater,
                 PlayableTerrain::Water => TerrainDto::Water,
             };
-            TileDto::new(tile.position, terrain)
+            TileDto::new(tile.position, terrain).with_forest(tile.forest)
         })
         .collect();
     let map = MapDto::new(state.map.width, state.map.height, tiles).map_err(|e| err(&e))?;
@@ -3619,6 +3890,7 @@ impl PlayableGame {
             .map_err(|error| PlayableSaveError::Load(format!("kontakty: {error}")))?;
         // R-CLAUDE-SESJA-AI-C-A-20261221: zapis sprzed zmiany ma 1 gracza + AI tylko w planie.
         state.sync_ai_players_from_plan();
+        state.clear_forest_under_cities();
         for id in &migration.moved_units {
             let moved = snapshot.state().units().iter().find(|u| u.id() == *id);
             let unit = state.units.iter_mut().find(|u| u.id == *id);
@@ -3914,7 +4186,7 @@ impl PlayableGame {
             .tile_index_at(q, r)
             .ok_or_else(|| PlayableError::ImprovementRejected("heks poza mapa".to_owned()))?;
         let position = self.state.map.tiles[tile_index].position;
-        let tile_terrain = self.state.map.tiles[tile_index].terrain;
+        let (terrain, overlay) = build_terrain(&self.state.map.tiles[tile_index]);
         let turn_keys = self.improvement_turn_keys();
         let (build_state, civ_arch) = improvement_build_state(&self.state, &turn_keys)
             .map_err(|error| PlayableError::ImprovementRejected(error.to_string()))?;
@@ -3931,7 +4203,7 @@ impl PlayableGame {
         let is_clearing = get_improvement_meta(key).is_some_and(|meta| meta.typ == "wycinka");
         if is_clearing {
             // Web `applyBuildRequest`, galaz wycinki (`main.ts:16651-16685`): przed technologia i cywilizacja.
-            if tile_terrain != PlayableTerrain::Forest {
+            if overlay != Overlay::Las {
                 return Err(PlayableError::ImprovementRejected(
                     "wycinka wymaga lasu na tym heksie".to_owned(),
                 ));
@@ -4004,9 +4276,8 @@ impl PlayableGame {
             )));
         }
         let prev = self.hex_layers(position);
-        let (teren, overlay) = build_terrain(tile_terrain);
         let impact =
-            compute_improvement_build_impact(key, teren, overlay, &prev).ok_or_else(|| {
+            compute_improvement_build_impact(key, terrain, overlay, &prev).ok_or_else(|| {
                 PlayableError::ImprovementRejected(if overlay == Overlay::Las {
                     get_improvement_forest_block_hint(key)
                 } else {
@@ -4025,8 +4296,9 @@ impl PlayableGame {
             ));
         }
         // Wszystkie bramki przeszly - od tego miejsca mutacja (brak odmowy po czesciowej zmianie).
-        if impact.removes_forest && tile_terrain == PlayableTerrain::Forest {
-            self.set_tile_terrain(tile_index, PlayableTerrain::Plains);
+        // Web `main.ts:16799`: only the overlay goes, the terrain stays.
+        if impact.removes_forest {
+            self.state.map.tiles[tile_index].forest = false;
         }
         let mut next = kept;
         next.push(key.to_owned());
@@ -4193,14 +4465,13 @@ impl PlayableGame {
         }
     }
 
-    /// Web `finalizeHexClearing` (`main.ts:17008-17017`): las znika z heksu, ulepszenia zalezne od lasu
-    /// (`stripImprovementsWhenForestRemoved`) tez. Brak lasu w silniku = `Plains` (jak w budowie z usunieciem lasu).
+    /// Web `finalizeHexClearing` (`main.ts:17008-17017`): the forest goes from the hex, with the
+    /// improvements that need it (`stripImprovementsWhenForestRemoved`). Only the overlay goes
+    /// (`hex.nakladka = Nakladka.Brak`); the terrain under the forest stays.
     fn finalize_hex_clearing(&mut self, q: i32, r: i32) {
         let position = PositionDto::new(q as u16, r as u16);
         if let Some(index) = self.tile_index_at(q, r) {
-            if self.state.map.tiles[index].terrain == PlayableTerrain::Forest {
-                self.set_tile_terrain(index, PlayableTerrain::Plains);
-            }
+            self.state.map.tiles[index].forest = false;
         }
         let layers = self.hex_layers(position);
         let next = strip_improvements_when_forest_removed(&layers);
@@ -4211,10 +4482,8 @@ impl PlayableGame {
     }
 
     /// Web `finalizeCityFounding` (`main.ts:16172-16173`) i `enforceNoForestUnderCities` (`:16199-16200`).
-    /// ZAKRES ZREALIZOWANY: heks z miastem, na ktorym trwa wycinka, konczy ja wczesniej (bez zwrotu Pracy),
-    /// a jego las znika przez `finalize_hex_clearing`. NIE jest realizowany zwykly las pod miastem (web
-    /// `clearForestUnderCity`, `game/city-hex-clear.ts`, R-WEB-CITY-CLEARS-FOREST-Q1, macierz B): kandydat
-    /// na osobna pozycje (raport obrony r3).
+    /// A city on a hex being cleared ends the clearing early, with no Work refund. The forest under every city
+    /// goes in `PlayableMap::clear_forest_under_city` (web `clearForestUnderCity`, `game/city-hex-clear.ts`).
     fn end_clearings_under_cities(&mut self) {
         let under_city: Vec<(String, i32, i32)> = self
             .hex_clearing
@@ -4322,10 +4591,6 @@ impl PlayableGame {
         {
             entry.ulepszenie = Some(ulepszenie.to_owned());
         }
-    }
-
-    fn set_tile_terrain(&mut self, tile_index: usize, terrain: PlayableTerrain) {
-        self.state.map.tiles[tile_index].terrain = terrain;
     }
 }
 
@@ -5026,6 +5291,7 @@ mod siege_battle_exit_tests {
         .clone();
         for t in &mut st.map.tiles {
             t.terrain = PlayableTerrain::Plains;
+            t.forest = false;
             t.passable = true;
         }
         st.units.clear();
@@ -5229,7 +5495,8 @@ mod clearing_city_tests {
         let index = game
             .tile_index_at(target.0, target.1)
             .expect("indeks heksu");
-        game.state.map.tiles[index].terrain = PlayableTerrain::Forest;
+        game.state.map.tiles[index].terrain = PlayableTerrain::Grassland;
+        game.state.map.tiles[index].forest = true;
         game.set_owner_praca_pool(HUMAN_OWNER_ID.unsigned_abs(), 1_000.0)
             .expect("pula");
         game.build_improvement("wyrab", target.0, target.1)
@@ -5275,7 +5542,11 @@ mod clearing_city_tests {
             pool_after_start,
             "miasto nie moze zwracac Pracy"
         );
-        assert_eq!(game.state.map.tiles[index].terrain, PlayableTerrain::Plains);
+        let tile = &game.state.map.tiles[index];
+        assert_eq!(
+            (tile.terrain, tile.forest),
+            (PlayableTerrain::Grassland, false)
+        );
         let wood_after: f64 = game
             .state
             .economy
@@ -5324,7 +5595,8 @@ mod clearing_city_tests {
             .position;
         let (cq, cr) = (i32::from(capital.x()), i32::from(capital.y()));
         let index = game.tile_index_at(cq, cr).expect("heks stolicy");
-        game.state.map.tiles[index].terrain = PlayableTerrain::Forest;
+        game.state.map.tiles[index].terrain = PlayableTerrain::Grassland;
+        game.state.map.tiles[index].forest = true;
         game.hex_clearing.push((
             hex_key(cq, cr),
             HexClearingState {
@@ -5355,7 +5627,11 @@ mod clearing_city_tests {
             game.hex_clearing.is_empty(),
             "wycinka po trzech turach nie wygasla"
         );
-        assert_eq!(game.state.map.tiles[index].terrain, PlayableTerrain::Plains);
+        let tile = &game.state.map.tiles[index];
+        assert_eq!(
+            (tile.terrain, tile.forest),
+            (PlayableTerrain::Grassland, false)
+        );
     }
 }
 
@@ -6049,6 +6325,211 @@ mod brake_war_advance_tests {
             relation_status(&game),
             RelationStatus::War,
             "relacja obu stron = War"
+        );
+    }
+}
+
+#[cfg(test)]
+mod research_turn_tests {
+    //! `R-CLAUDE-D6-BADANIA-GRACZA-20261224` (criteria K5 and K7): the human research step of the turn is part of the
+    //! turn transaction, and it does not depend on the order of the AI research step.
+    use super::*;
+    use crate::domain::events::EventQueue;
+
+    fn human_pool(game: &PlayableGame) -> f64 {
+        game.human_research_view().expect("research view").pool
+    }
+
+    fn human_researched(game: &PlayableGame) -> Option<std::collections::BTreeSet<String>> {
+        game.state()
+            .stores
+            .researched_techs_by_owner
+            .get(&HUMAN_OWNER_ID.unsigned_abs())
+            .cloned()
+    }
+
+    /// A session with the first city, the first available tech as target and a pool that pays for it exactly.
+    fn scenario_with_funded_target() -> (PlayableGame, String) {
+        let mut game = PlayableGame::new_with_founded_start_city(StartGameParams {
+            seed: 7,
+            ..StartGameParams::default()
+        })
+        .expect("scenario: session with the first city");
+        let view = game.human_research_view().expect("research view");
+        let tech = view.available[0].clone();
+        game.set_research_target(&tech).expect("target");
+        let cost = game
+            .human_research_view()
+            .expect("research view")
+            .target_cost;
+        // Scenario value, not produced by a turn: the pool covers the target and a half.
+        game.set_human_research_pool_for_scenario(f64::from(cost) + 0.5);
+        (game, tech)
+    }
+
+    #[test]
+    fn complete_turn_spends_the_exact_cost_and_records_the_tech() {
+        let (mut game, tech) = scenario_with_funded_target();
+        let cost = f64::from(game.human_research_view().expect("view").target_cost);
+        // The founded city adds its Science to the pool before the research step (web `main.ts:38900`,
+        // `hState.nauka += hEcon.nauka`, then `researchStep` at `main.ts:39013`).
+        let income = crate::domain::ai_turn_research::city_economy_science(
+            game.state(),
+            PlayerId::new(HUMAN_OWNER_ID.unsigned_abs()),
+        );
+        assert!(income > 0.0);
+        game.advance_turn().expect("turn");
+        assert!(human_researched(&game).is_some_and(|set| set.contains(&tech)));
+        assert_eq!(human_pool(&game), 0.5 + income, "exactly the cost is spent");
+        assert!(cost > 0.0);
+    }
+
+    #[test]
+    fn incomplete_turn_rolls_back_the_human_research_step() {
+        let (mut game, tech) = scenario_with_funded_target();
+        let turn = game.state().turn;
+        // The research step runs in the AI phase; the victory phase is missing, so the phase queue is incomplete
+        // after the step ran. The step must be rolled back with the rest of the turn.
+        let missing = TurnPhase::Victory;
+        assert!(missing.order_index() > TurnPhase::Ai.order_index());
+        game.phase_queue = EventQueue::new();
+        for phase in TurnPhase::all() {
+            if *phase != missing {
+                game.phase_queue
+                    .enqueue(turn, *phase, event_for_phase(turn, *phase));
+            }
+        }
+        let pool_before = human_pool(&game);
+        let researched_before = human_researched(&game);
+        let current_before = game.human_research_view().expect("view").target_id;
+
+        let error = game.advance_turn().expect_err("incomplete phase queue");
+        assert!(
+            matches!(error, PlayableError::TurnPhaseQueueIncomplete { .. }),
+            "{error:?}"
+        );
+        assert_eq!(game.state().turn, turn, "the turn does not advance");
+        assert_eq!(human_pool(&game), pool_before, "pool restored");
+        assert_eq!(
+            human_researched(&game),
+            researched_before,
+            "researched set restored"
+        );
+        assert!(!human_researched(&game).is_some_and(|set| set.contains(&tech)));
+        assert_eq!(
+            game.human_research_view().expect("view").target_id,
+            current_before
+        );
+    }
+
+    #[test]
+    fn failed_human_step_rolls_back_the_whole_turn() {
+        // F2 (round 3): the Economy phase ticks a hex clearing (turns_left) before the AI phase, where the human step
+        // fails. The failed step must restore the whole turn: the same snapshot set as an incomplete phase queue.
+        let (mut game, tech) = scenario_with_funded_target();
+        game.hex_clearing.push((
+            "1,1".to_owned(),
+            HexClearingState {
+                q: 1,
+                r: 1,
+                turns_left: 3,
+                praca_per_turn: 1,
+                owner_id: HUMAN_OWNER_ID,
+            },
+        ));
+        let before = game.state().clone();
+        let clearing_before = game.hex_clearing.clone();
+
+        crate::domain::player_research::FORCE_STEP_ERROR.with(|flag| flag.set(true));
+        let result = game.advance_turn();
+        crate::domain::player_research::FORCE_STEP_ERROR.with(|flag| flag.set(false));
+
+        let error = result.expect_err("forced human step error");
+        assert!(
+            matches!(error, PlayableError::HumanResearch(_)),
+            "{error:?}"
+        );
+        assert_eq!(
+            game.hex_clearing, clearing_before,
+            "clearing timers restored"
+        );
+        assert_eq!(game.state(), &before, "whole state restored");
+        assert!(!human_researched(&game).is_some_and(|set| set.contains(&tech)));
+    }
+
+    #[test]
+    fn human_and_ai_research_steps_commute_in_the_turn() {
+        let (game, tech) = scenario_with_funded_target();
+        let mut state = game.state().clone();
+        // AI science: scenario value for the first AI owner, so the AI research step has work to do too.
+        let ai_owner = state
+            .players
+            .iter()
+            .find(|player| !player.is_human)
+            .map(|player| player.id.get())
+            .expect("an AI owner in the start plan");
+        // The AI research selection works for owners with a city, so the scenario gives the AI owner one.
+        state.cities.push(PlayableCity {
+            id: CityId::new(900),
+            owner_id: PlayerId::new(ai_owner),
+            name: "ai-city".to_owned(),
+            position: PositionDto::new(5, 5),
+            is_capital: true,
+            population: FOUNDING_CITY_POPULATION,
+            culture: 0,
+        });
+        state
+            .economy
+            .ai_science_pool_by_owner
+            .insert(ai_owner, 5_000.0);
+        let ai_before = state
+            .stores
+            .researched_techs_by_owner
+            .get(&ai_owner)
+            .cloned();
+
+        // Order of `advance_turn` (web order): the AI research selection, the human research step, then the AI phase.
+        let mut web_order = state.clone();
+        let researched = crate::domain::ai_turn_exec::run_ai_phase_research(&mut web_order);
+        crate::domain::player_research::run_turn_step(&mut web_order).expect("human step");
+        crate::domain::ai_turn_exec::run_ai_phase_after_research(&mut web_order, researched);
+        // The order before this change: the human research step first, then the whole AI phase.
+        let mut human_first = state.clone();
+        crate::domain::player_research::run_turn_step(&mut human_first).expect("human step");
+        crate::domain::ai_turn_exec::run_ai_phase_session(&mut human_first);
+        // Reversed order: the whole AI phase, then the human research step.
+        let mut ai_first = state.clone();
+        crate::domain::ai_turn_exec::run_ai_phase_session(&mut ai_first);
+        crate::domain::player_research::run_turn_step(&mut ai_first).expect("human step");
+
+        assert!(web_order
+            .stores
+            .researched_techs_by_owner
+            .get(&HUMAN_OWNER_ID.unsigned_abs())
+            .is_some_and(|set| set.contains(&tech)));
+        assert_ne!(
+            web_order
+                .stores
+                .researched_techs_by_owner
+                .get(&ai_owner)
+                .cloned(),
+            ai_before,
+            "the AI research step did work in this scenario"
+        );
+        assert!(
+            researched > 0,
+            "the AI research count is reported to the AI phase"
+        );
+        let web_json = serde_json::to_string(&web_order).expect("state json");
+        assert_eq!(
+            web_json,
+            serde_json::to_string(&human_first).expect("state json"),
+            "the web order and the former human-first order give the same turn"
+        );
+        assert_eq!(
+            web_json,
+            serde_json::to_string(&ai_first).expect("state json"),
+            "the web order and the reversed order give the same turn"
         );
     }
 }

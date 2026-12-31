@@ -556,7 +556,7 @@ k07b-p1-wyzywienie-poziomracji-postep = Food supply { $poziomRacji } · progress
 
 # src/ui/cityPanel/k07b-p2.ts
 k07b-p2-zyw = Food
-k07b-p2-prod = Prod.
+k07b-p2-prod = Production
 k07b-p2-podat = Taxes
 k07b-p2-zrown = Balan.
 k07b-p2-wzrost = Growth

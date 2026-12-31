@@ -27,7 +27,12 @@ struct Tally {
 impl Tally {
     fn add(&mut self, got: &[u8], exp: &[u8]) {
         assert_eq!(got.len(), exp.len());
-        for (g, e) in got.chunks_exact(4).zip(exp.chunks_exact(4)) {
+        for (g, e) in got
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(exp.as_chunks::<4>().0.iter())
+        {
             self.texels += 1;
             let d = g
                 .iter()
@@ -259,9 +264,11 @@ fn unpremultiply_matches_chromium_upload() {
     let (mut exact, mut total, mut max_d) = (0u64, 0u64, 0u8);
     let (mut exact_g, mut alpha_ok) = (0u64, true);
     for ((g, s), d) in got
-        .chunks_exact(4)
-        .zip(straight.chunks_exact(4))
-        .zip(gid.chunks_exact(4))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(straight.as_chunks::<4>().0.iter())
+        .zip(gid.as_chunks::<4>().0.iter())
     {
         alpha_ok &= g[3] == s[3];
         if s[3] == 0 {

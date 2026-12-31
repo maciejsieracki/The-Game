@@ -419,8 +419,11 @@ fn focus_map3d<R: Runtime>(app: AppHandle<R>) -> Result<MapViewStatus, settings:
     Ok(status)
 }
 
-/// Pointer/wheel/key input of the 3D window. Tauri sets `webview` to the
-/// real sender, so only the `map3d` window steers the camera.
+/// Input of the 3D window. Tauri sets `webview` to the real sender: `map3d`
+/// sends its pointer, wheel and keys; `main` sends camera focus requests, the
+/// keys of the cameras and of a battle, Escape, the interface state of the map
+/// and the answers about its own dialogs; the rest is refused
+/// (`gpu3d::accept_input`).
 #[tauri::command]
 fn gpu3d_input<R: Runtime>(
     app: AppHandle<R>,
@@ -457,6 +460,7 @@ fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             render_session,
             settings::get_language_setting,
             settings::set_language_setting,
+            settings::set_system_language,
             get_map_view,
             set_map_view,
             focus_map3d,
@@ -734,6 +738,14 @@ mod tests {
             rejected.is_err(),
             "unknown format is refused before any work"
         );
+    }
+
+    /// Owner decision 2026-12-31: a plain build and the Windows installers of CI
+    /// (no feature flags) contain the 3D window.
+    #[test]
+    fn the_3d_window_is_a_default_feature() {
+        let manifest = include_str!("../Cargo.toml").replace("\r\n", "\n");
+        assert!(manifest.contains("\ndefault = [\"gpu3d\"]\n"));
     }
 
     #[test]

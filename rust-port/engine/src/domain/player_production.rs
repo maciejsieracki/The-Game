@@ -228,7 +228,7 @@ fn build_map_of(state: &PlayableState) -> BuildMap {
         .map(|tile| {
             let q = i32::from(tile.position.x());
             let r = i32::from(tile.position.y());
-            let (terrain, overlay) = build_terrain(tile.terrain);
+            let (terrain, overlay) = build_terrain(tile);
             let mut hex = BuildHex::new(q, r, terrain, overlay);
             hex.river_present = river_cells
                 .get(&(i64::from(q), i64::from(r)))

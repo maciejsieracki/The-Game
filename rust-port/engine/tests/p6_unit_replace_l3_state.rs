@@ -11,6 +11,9 @@ use civ_engine::domain::unit_replace::UnitReplaceFail;
 use civ_engine::domain::unit_replace_wiring::{ReplaceUnitDef, UNKNOWN_NEW_TYPE_DETAIL};
 use std::collections::BTreeMap;
 
+#[path = "p6_d4_terrain8_vectors/old_forest.rs"]
+mod old_forest;
+
 const PRE_ETAP2_STATE: &str = include_str!("p6_unit_replace_l3_state_vectors/pre-etap2-state.json");
 const HUMAN_UNIT: u64 = 1;
 
@@ -168,7 +171,7 @@ fn zapis_sprzed_etapu_2_laduje_sie_bez_zmian() {
         before.economy.is_default(),
         "brak pola economy = stan domyslny"
     );
-    let old: serde_json::Value = serde_json::from_str(PRE_ETAP2_STATE).expect("json");
+    let old = old_forest::migrated(PRE_ETAP2_STATE);
     let reserialized = serde_json::to_value(&before).expect("json");
     assert_eq!(reserialized, old, "ponowny zapis nie zmienia formatu");
 }
@@ -354,8 +357,8 @@ fn wartosc_niesko_nczona_w_ekonomii_jest_odrzucana() {
 #[test]
 fn zapis_sprzed_etapu_2_jest_wyjsciem_generatora_startu() {
     // Dowod pochodzenia fixture: start (seed 7), wybor i ruch jednostki 1 o jeden heks w prawo,
-    // potem jedno przejscie tury (turn 2, PlayerActions). Kod po zmianie daje ten sam JSON
-    // (wartosci); pole economy jest pominiete, wiec zapis sprzed etapu 2 ma ten sam ksztalt.
+    // then one turn change (turn 2, PlayerActions). The generated state equals the pre-change fixture apart from the
+    // humanResearchByOwner entry that the turn adds (R-CLAUDE-D6-BADANIA-GRACZA: web researchStep sets badana).
     // Sekwencja ustalona eksperymentalnie (bez niej fixture rozni sie pozycja jednostki).
     let mut started = game();
     let from = started.state().units[0].position;
@@ -363,8 +366,25 @@ fn zapis_sprzed_etapu_2_jest_wyjsciem_generatora_startu() {
     started.select_unit(HUMAN_UNIT).expect("wybor jednostki");
     started.move_unit(HUMAN_UNIT, to).expect("ruch jednostki");
     started.advance_turn().expect("tura 1");
-    let generated = serde_json::to_value(started.state()).expect("json");
-    let old: serde_json::Value = serde_json::from_str(PRE_ETAP2_STATE).expect("json");
+    let mut generated = serde_json::to_value(started.state()).expect("json");
+    // R-CLAUDE-D6-BADANIA-GRACZA: the turn adds the research entry (web researchStep sets badana). The old save has
+    // no such key, so the entry is checked on its own and removed before the comparison with the pre-change save.
+    let research = generated["economy"]
+        .as_object_mut()
+        .expect("economy object")
+        .remove("humanResearchByOwner")
+        .expect("research entry after the turn");
+    assert_eq!(
+        research,
+        serde_json::json!({"1": {"current": "Obróbka drewna"}}) // i18n-allow: web tech name from game data (research.ts, tech.json)
+    );
+    if generated["economy"] == serde_json::json!({}) {
+        generated
+            .as_object_mut()
+            .expect("state object")
+            .remove("economy");
+    }
+    let old = old_forest::migrated(PRE_ETAP2_STATE);
     assert_eq!(
         generated, old,
         "fixture = wyjscie generatora startu sprzed zmiany"

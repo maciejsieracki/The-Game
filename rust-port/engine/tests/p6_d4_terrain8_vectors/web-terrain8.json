@@ -1,0 +1,2443 @@
+{
+ "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+ "terrains": [
+  {
+   "teren": "laka",
+   "las": false,
+   "moveCost": 1,
+   "canFoundCity": true,
+   "siegeDefence": 1,
+   "battleDefenceInfantry": 1,
+   "battleDefenceRanged": 1
+  },
+  {
+   "teren": "laka",
+   "las": true,
+   "moveCost": 2,
+   "canFoundCity": true,
+   "siegeDefence": 1,
+   "battleDefenceInfantry": 1,
+   "battleDefenceRanged": 1
+  },
+  {
+   "teren": "rownina",
+   "las": false,
+   "moveCost": 1,
+   "canFoundCity": true,
+   "siegeDefence": 1,
+   "battleDefenceInfantry": 1,
+   "battleDefenceRanged": 1
+  },
+  {
+   "teren": "rownina",
+   "las": true,
+   "moveCost": 2,
+   "canFoundCity": true,
+   "siegeDefence": 1,
+   "battleDefenceInfantry": 1,
+   "battleDefenceRanged": 1
+  },
+  {
+   "teren": "wzgorza",
+   "las": false,
+   "moveCost": 2,
+   "canFoundCity": true,
+   "siegeDefence": 1.5,
+   "battleDefenceInfantry": 1.5,
+   "battleDefenceRanged": 1.5
+  },
+  {
+   "teren": "wzgorza",
+   "las": true,
+   "moveCost": 3,
+   "canFoundCity": true,
+   "siegeDefence": 1.5,
+   "battleDefenceInfantry": 1.5,
+   "battleDefenceRanged": 1.5
+  },
+  {
+   "teren": "gory",
+   "las": false,
+   "moveCost": null,
+   "canFoundCity": false,
+   "siegeDefence": 1.75,
+   "battleDefenceInfantry": 1.75,
+   "battleDefenceRanged": 1.75
+  },
+  {
+   "teren": "gory",
+   "las": true,
+   "moveCost": null,
+   "canFoundCity": false,
+   "siegeDefence": 1.75,
+   "battleDefenceInfantry": 1.75,
+   "battleDefenceRanged": 1.75
+  },
+  {
+   "teren": "plytkie_morze",
+   "las": false,
+   "moveCost": null,
+   "canFoundCity": false,
+   "siegeDefence": 1,
+   "battleDefenceInfantry": 1,
+   "battleDefenceRanged": 1
+  },
+  {
+   "teren": "plytkie_morze",
+   "las": true,
+   "moveCost": null,
+   "canFoundCity": false,
+   "siegeDefence": 1,
+   "battleDefenceInfantry": 1,
+   "battleDefenceRanged": 1
+  },
+  {
+   "teren": "morze",
+   "las": false,
+   "moveCost": null,
+   "canFoundCity": false,
+   "siegeDefence": 1,
+   "battleDefenceInfantry": 1,
+   "battleDefenceRanged": 1
+  },
+  {
+   "teren": "morze",
+   "las": true,
+   "moveCost": null,
+   "canFoundCity": false,
+   "siegeDefence": 1,
+   "battleDefenceInfantry": 1,
+   "battleDefenceRanged": 1
+  },
+  {
+   "teren": "pustynia",
+   "las": false,
+   "moveCost": 2,
+   "canFoundCity": true,
+   "siegeDefence": 1,
+   "battleDefenceInfantry": 1,
+   "battleDefenceRanged": 1
+  },
+  {
+   "teren": "pustynia",
+   "las": true,
+   "moveCost": 3,
+   "canFoundCity": true,
+   "siegeDefence": 1,
+   "battleDefenceInfantry": 1,
+   "battleDefenceRanged": 1
+  },
+  {
+   "teren": "polarny",
+   "las": false,
+   "moveCost": null,
+   "canFoundCity": true,
+   "siegeDefence": 1,
+   "battleDefenceInfantry": 1,
+   "battleDefenceRanged": 1
+  },
+  {
+   "teren": "polarny",
+   "las": true,
+   "moveCost": null,
+   "canFoundCity": true,
+   "siegeDefence": 1,
+   "battleDefenceInfantry": 1,
+   "battleDefenceRanged": 1
+  }
+ ],
+ "founding": [
+  {
+   "turn": 16,
+   "praca": 500,
+   "grid": [
+    "rWCCGRWLlXSGWS",
+    "WGLWWWlCXrRLPP",
+    "LXClrlSPXGGGGC",
+    "SXWXRlWWlPPGGC",
+    "CWSClwXrwlRCSX",
+    "PlrlCwGGrlXlRl",
+    "GwGrwwCGPwCrGC",
+    "SGRLRwPRrrGWLw",
+    "SClCWlWlwrrWXX",
+    "GSSRCSrSSXPLrG",
+    "rGGWPPSCPSXSww",
+    "XRXPCXRCSGrPrS",
+    "LSPllrSGSrRCRS",
+    "GCGWwWGSLCXXPR"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     11,
+     1
+    ]
+   ]
+  },
+  {
+   "turn": 8,
+   "praca": 500,
+   "grid": [
+    "RXXXXXXPXRXRXX",
+    "XXGGXXGRXXXXGX",
+    "XGGXXXWXPRXWWW",
+    "XXXGWXXXPXWRGX",
+    "GXXRXPRXRXXRPW",
+    "XXXXXGGXXXXXWR",
+    "XGXXGXXXRXRRXX",
+    "WWXXXXXXGXXXPW",
+    "XWWXXXXRWWXXGX",
+    "GXXXXWRXGGGRXR",
+    "GGPRRXRGPPRRXX",
+    "XWXGGXRRWPXXRX",
+    "GXXXGXXXXXWXPX",
+    "RRWXXGPXPPWGGX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     8,
+     10
+    ]
+   ]
+  },
+  {
+   "turn": 8,
+   "praca": 500,
+   "grid": [
+    "GXXXXXXXXXGXXX",
+    "XXXXXXXXXXXXGX",
+    "XXXXXXXGXXXGXX",
+    "XXXGXXXXGXXXXX",
+    "XXXXXXXXXXXXGX",
+    "XXXXGXGXXXXXXX",
+    "XGXXXXXXXXXXXX",
+    "XXXXXXXXXGXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXGXXXXXXXX",
+    "XXXXXXGXXXXXXX",
+    "XXXXXXXXXGXXXX",
+    "XXXGXXXXXXXXXX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     7,
+     0
+    ]
+   ]
+  },
+  {
+   "turn": 60,
+   "praca": 500,
+   "grid": [
+    "PXSPPPPPPPPPPP",
+    "PXPPPPPXPXPPPG",
+    "SXGGGXXXGGSPPS",
+    "PPGPGGPXPXGSXX",
+    "SXXPPSPPGPPSPG",
+    "PGPSPPPXXPPSGP",
+    "SSPSSXGSPPGGGS",
+    "PPXPGXSSPPPSPG",
+    "PXPGPSSGSPPSPG",
+    "PSXPPXSPPPXPPS",
+    "PXGPSSPGGPSPSP",
+    "PPPPGPPGPPPPSX",
+    "XPGPPPPXXPXPSX",
+    "SPPXPPPXPGGSPS"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     12,
+     0
+    ]
+   ]
+  },
+  {
+   "turn": 32,
+   "praca": 500,
+   "grid": [
+    "LXXXXXXLXXXXXX",
+    "XXLXXXXLXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXLXXXXXXXXXXX",
+    "XXXXLXXXXXXXLX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXLXXXXX",
+    "XXXLXXXXXXXXLX",
+    "LXXXXXXXXXXLXX",
+    "XXXXXXXXXXXXXL",
+    "XXLXLXXXXXXXXX",
+    "XXXXLXXXXXXLXX",
+    "XXXXXXXXXXXXXL",
+    "LXXXXXLXXLLXXX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     7,
+     0
+    ]
+   ]
+  },
+  {
+   "turn": 60,
+   "praca": 500,
+   "grid": [
+    "GCCGCGPCSGCGPP",
+    "PGwSPPCPSGwGPS",
+    "CCwCGPCPCGwPCC",
+    "GGGwGSPGwCGCPP",
+    "PGPCCwSwPGSSCC",
+    "CSCCCwwSCSCGCP",
+    "CPGSGSwGPSwGwC",
+    "SwSCSCwwwGwwwC",
+    "SSPwCGCPCPPwPC",
+    "wSPPGPwGSwSGCS",
+    "CCGwCCGSGPGGww",
+    "PPCCGCGCSSCwPP",
+    "wPGCSwGSGPwSSP",
+    "CGwGCPSCSSSPwC"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     10,
+     1
+    ]
+   ]
+  },
+  {
+   "turn": 44,
+   "praca": 500,
+   "grid": [
+    "XlPLXPWGGlWPPP",
+    "XRlWPXLwrRwXWX",
+    "LWXRLLWlLrGXGW",
+    "XRSXRGXCWXSLXW",
+    "RXWPRLWRRwWLrL",
+    "rWSCWXWRLrRGwC",
+    "GSLlWWWGSGrWXG",
+    "SlrWCPSXCPXXRC",
+    "rSSlSGWwlPPPwS",
+    "LGWRwLGXlrGXPl",
+    "LlSCWXPrLPRlSr",
+    "LLCLwGwXRlXLRC",
+    "CSWSWwCRrPSXww",
+    "PGWSLWwSPlPPGP"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     9,
+     0
+    ],
+    [
+     2,
+     6
+    ]
+   ]
+  },
+  {
+   "turn": 48,
+   "praca": 500,
+   "grid": [
+    "PXXXXRWRXXXXWX",
+    "XWPXXWPXXWXXRX",
+    "XRPXXRPXPXXWGX",
+    "WRGWWGXXPXRXXP",
+    "GRRXXXXXXXXGPW",
+    "RXRXXXPGXPXXRR",
+    "XGXGRXRWWRGPPX",
+    "XXXXWXXXRXXXXX",
+    "XGPXGXGXGPXXXX",
+    "PXXGXXXWXXWXPX",
+    "RXXRGXXPPXXXGR",
+    "PXXWXXGXWXGGWG",
+    "XXRXWPPGPXWXXX",
+    "XGGRPRPXRXXGRP"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     5,
+     13
+    ],
+    [
+     13,
+     4
+    ]
+   ]
+  },
+  {
+   "turn": 40,
+   "praca": 500,
+   "grid": [
+    "XXXXXXXXXXXXXX",
+    "XGXXXXGXXXGXXX",
+    "XXXXXXGXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXGXXXXXXXX",
+    "XXXXXGXGXXXXXX",
+    "XXXXGXXXXXXXXX",
+    "XXXXXXGXXXXGXX",
+    "XGXXXXXXXXXXXX",
+    "XXXXXXXXXXXGXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXGXXXXXGX",
+    "XXXGXXXXGXXXXX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": []
+  },
+  {
+   "turn": 44,
+   "praca": 500,
+   "grid": [
+    "SSGSSPPXPGPPGP",
+    "GPPGGGGPPPSPXP",
+    "SSSSPPGSSPSPSX",
+    "SPSSPSPGGPPXPX",
+    "PPPGPXPPGSPPPP",
+    "GSPPPGGGSSXPGP",
+    "XXPPPGSXXPXSGP",
+    "SXSPGPSSSPPXXX",
+    "PGSPPSSPPPSPPX",
+    "GPSSGPPPPPPGPP",
+    "PXPXPPPSPSSPPP",
+    "PSSSGGPXXPPPPG",
+    "PPPGPXGPGPGPPP",
+    "SPPPPPXPSPXXSG"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     10,
+     0
+    ],
+    [
+     9,
+     1
+    ]
+   ]
+  },
+  {
+   "turn": 24,
+   "praca": 500,
+   "grid": [
+    "XXXLXXLXXXLXXL",
+    "XXXXXXXXXLXXXL",
+    "XXXXXXXXXXXXLX",
+    "XXXXXXXXXXXXXX",
+    "XLXXXXXXXXXXXX",
+    "XXXXXXLXXXXXXX",
+    "XXXXXLXXXXXXXX",
+    "LXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXLXXXXXLXXXX",
+    "XXXXXXXLXXLXXL",
+    "XXXXXXXXXXXXXX",
+    "XXLXXXXXXXXXXX",
+    "XXXLXXXXXXXXXX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     10,
+     0
+    ],
+    [
+     13,
+     0
+    ]
+   ]
+  },
+  {
+   "turn": 16,
+   "praca": 500,
+   "grid": [
+    "PPwGSPPSGSSGwP",
+    "wSSCSwSSCwGGGC",
+    "CwwwGGwwCCCPCP",
+    "GwwSGCPSwPGPGC",
+    "GSPGCSSPPSPGGC",
+    "CwGwSPSGSPPGGS",
+    "CPGCGCCPCSPSCS",
+    "PwwPSPCPCwGSGw",
+    "SSGwwwwSSSwSSG",
+    "PGSwSCGwSGGPwG",
+    "PCPCwSwSwGGSCP",
+    "CCSPwGGPPSwPwP",
+    "SGGCwCSCwPGPwC",
+    "GwPSCPGSPSPPSS"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     12,
+     0
+    ],
+    [
+     9,
+     1
+    ]
+   ]
+  },
+  {
+   "turn": 12,
+   "praca": 500,
+   "grid": [
+    "WSLPRXClwWXCRl",
+    "RwSwPGlRLWWPrW",
+    "wSXCrPRRWwLlXP",
+    "SWWGLWGRWXlPSr",
+    "WGCWCXGSPlrSCG",
+    "LRGSLGlRRlrRGX",
+    "RPWPWSllwWLSwR",
+    "WXrWWWWRGlGrwS",
+    "wPGPPCPlCCCPLX",
+    "GwCSWWXllCCRXw",
+    "GrWXlXGCWPwwlr",
+    "XXWLWGLXGXWwXR",
+    "RlWWCRwlXRGlWl",
+    "LlRLGLlGPCRLwS"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     6,
+     6
+    ]
+   ]
+  },
+  {
+   "turn": 48,
+   "praca": 500,
+   "grid": [
+    "PXWXXXRXXXRXWP",
+    "XPXXXWRGPXPXRX",
+    "PXPGXRXXWWXGXP",
+    "GPRGWXXRPGXRXX",
+    "RGXXXGRXXRXPRX",
+    "RPRGWXXRXRRWXP",
+    "XPRXXXXPXXXGPR",
+    "GXRXWXXWWXXPRX",
+    "PXRGPWXGXPXXRX",
+    "RWRRXGXXGXXXXP",
+    "XPWXPXGRXXXXRX",
+    "XXWXXXXXXPGWXX",
+    "XWXWPPXPXGRRRX",
+    "XGXPXXRRXRXXXX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     2,
+     9
+    ]
+   ]
+  },
+  {
+   "turn": 44,
+   "praca": 500,
+   "grid": [
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXGXXXXXX",
+    "XXXXXGXXXXXXXX",
+    "GXXXXXXXXXGXXX",
+    "XXXGXXGXXXGXGX",
+    "XXXXXXGGGXXXXX",
+    "GXXXXXXXGXGXGX",
+    "XXXXXXXXXGGXXX",
+    "XXXXXGXXXXXXXX",
+    "XXGXGXXXXXXXXX",
+    "XXGXGXXXGXXXXX",
+    "XXXXXXXXXXXXXG",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     7,
+     0
+    ]
+   ]
+  },
+  {
+   "turn": 28,
+   "praca": 500,
+   "grid": [
+    "XPPSPGXGPSPPPG",
+    "XPSPPPPPPPPXXS",
+    "PPXPPGPPGGGPGP",
+    "PPPXPPPGSSPPPS",
+    "GPXXGPPPPGPXGP",
+    "SPGXSSXGPXPPPS",
+    "XSSPPXPPXSPXPG",
+    "PXXPPPGGPXGPPP",
+    "PXPPGPGPGPPPSS",
+    "PSXSPXPPSPGSPS",
+    "PGGSPSPGPGPXGS",
+    "SPSPPSPPXPGXGG",
+    "PSSPSPXPSSSPPG",
+    "PPPGPSGPPPSPPP"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     8,
+     1
+    ]
+   ]
+  },
+  {
+   "turn": 40,
+   "praca": 500,
+   "grid": [
+    "LXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXL",
+    "LXXXXXXXXXXXLX",
+    "LXXXXXXXXXXXXX",
+    "XXXXXXXXXXXLXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXLXXXXXXX",
+    "LXXXXXXXXXLXXX",
+    "XXXXXXLXXXXLXL",
+    "XXXXXXXXXXXXXX",
+    "XLXXXXXXXXXLXX",
+    "XXXXXXXXXXXXXX",
+    "XXLXXXXXXLXXXL",
+    "XXXXXLXXXXLLXX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     13,
+     1
+    ]
+   ]
+  },
+  {
+   "turn": 40,
+   "praca": 500,
+   "grid": [
+    "PSCCCCCPGCGPCP",
+    "GSwPGPCCCSGCwC",
+    "PwGwGwCGPwGGSG",
+    "wGCPSSSSSGGSwG",
+    "CCwGSGGwGwSPGC",
+    "SSGSGGSGSwPPCS",
+    "PSPGPCwGSPSSwP",
+    "wSCGwSGCSSPGCw",
+    "CCGPGSCGSCwSPC",
+    "CGwPwCwGSSCGSG",
+    "CwGGPSCSPSPCCP",
+    "GPwSwwCGGwPCCC",
+    "SSwSwwCPGSPPGw",
+    "PPPwPPGPPGwCCS"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     12,
+     1
+    ]
+   ]
+  },
+  {
+   "turn": 56,
+   "praca": 500,
+   "grid": [
+    "PWWLWCrSLrPPPW",
+    "XLWWCXSlCSXwWL",
+    "rSWGLLLPLCRwLX",
+    "CLWLLXCWrGSwrW",
+    "SWRlWWPXlRCLGL",
+    "LLPWPRrXXPrRSw",
+    "PrrSWXwRRXwClC",
+    "RXPwLWSrCWlllC",
+    "PCCwWSGSwGlRLX",
+    "wlSCGlPLLlWSWl",
+    "RwrPrWGWwrwlWl",
+    "LSPwWWWRrwWSRl",
+    "CCCGLwrlRwXlXL",
+    "XRGXLCXCSWRlLw"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     8,
+     0
+    ],
+    [
+     12,
+     6
+    ]
+   ]
+  },
+  {
+   "turn": 8,
+   "praca": 500,
+   "grid": [
+    "WXRXXXXXXXWXPX",
+    "WGGGWXXGRXWXRG",
+    "XXRXWXXXXGPRXX",
+    "PRXGRGGXRGXGXX",
+    "XXPXPGRXPXPGXX",
+    "WXWRRWXWRXPXXX",
+    "RXXXXGRGXRXPPG",
+    "WXPGGXXGWXWGXX",
+    "XXRXGXPRXXXPXX",
+    "PGXXPXGRGRXXPP",
+    "WPXXXWRXWXWRPX",
+    "RPXXXXXXXXXPGX",
+    "PXXGXXXXXXGXWX",
+    "XXGXXXGXWXPPXW"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     10
+    ]
+   ]
+  },
+  {
+   "turn": 60,
+   "praca": 500,
+   "grid": [
+    "XGXXGXXXXXXXXX",
+    "XXXGXXGGXXGXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXGXXGXXXXXGX",
+    "XXXXXXXXXXXXXX",
+    "XXGXXXXXXXXXXX",
+    "XXXXXXGXXXXXXX",
+    "XXXGXXXXGXXXXX",
+    "XXXGXXXXXXXXXX",
+    "XXXXXXXXXXXXGX",
+    "XXXXXGXXXXXGXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXGXXXXXXXX",
+    "XXXGXXXXXGXXXX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": []
+  },
+  {
+   "turn": 60,
+   "praca": 500,
+   "grid": [
+    "PPPSPSPGGPPPPX",
+    "PPPSSPGPSPGPXP",
+    "GXSGPPSPPXSSXG",
+    "PSPPXPSPXXXSPP",
+    "GGPPGSXSXPXPSS",
+    "PGPPPXGSPGPPGP",
+    "PXGPGPGPPXSSSS",
+    "SXPPSGPXGPPPPX",
+    "PPSPGXXPPPPGPP",
+    "GPXPXSPSPGXPGX",
+    "SGXXPPPSPPPPXP",
+    "PPPPPXPPGSPGSP",
+    "GPGPXPSPGPPPSP",
+    "GPPXPXPPGXPXSG"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     7,
+     1
+    ],
+    [
+     4,
+     0
+    ]
+   ]
+  },
+  {
+   "turn": 8,
+   "praca": 500,
+   "grid": [
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXLXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXLXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXLXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXLXXXX",
+    "XXXXXLXXXXXXXX",
+    "XXLXXXXLXXLXXX",
+    "XXXLLXXXXXXXXX",
+    "XXXXXXXXXXXXLX",
+    "XLXXXXXXXXXXXX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     3,
+     4
+    ],
+    [
+     2,
+     10
+    ]
+   ]
+  },
+  {
+   "turn": 40,
+   "praca": 500,
+   "grid": [
+    "CwCSCGSPwCSPwP",
+    "CSCPCCCwPSPwCP",
+    "PwwPwGCCwPwSGP",
+    "CPPGCwCGCCGGwS",
+    "CwwSCSwGGwSSSP",
+    "CSCwCGPCCPwGCG",
+    "wPwPGCSCPGGSSG",
+    "wwwSwwSPCGPSSC",
+    "SwSGwSPwGwwGCw",
+    "CPwPGwPGSwCCSG",
+    "CGSGSwwSSSSPGS",
+    "CSCwPGwwGGGGPS",
+    "wPSwCCwGCwPSww",
+    "SwPPPGPCwGPCGP"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     8,
+     0
+    ],
+    [
+     12,
+     0
+    ]
+   ]
+  },
+  {
+   "turn": 24,
+   "praca": 500,
+   "grid": [
+    "rXRWlWrXSwLwwP",
+    "RLLRSPClWCrGCP",
+    "lPPlXrrwSRSGWS",
+    "lwlSGPGRrLCLCW",
+    "llXSSRXrSWlrPP",
+    "XlwSrlSPWGwSRG",
+    "lCPwLwrlRCrwLS",
+    "RPGWwrLXXLlPGw",
+    "LWRXLXPLGSLPCW",
+    "LXCSCCPLGCCrRC",
+    "wPrLwrXPwGPWGC",
+    "rWSLClGLCrPPlw",
+    "XGLCwLrWXWLGwX",
+    "WLPLXGGCLXSCSC"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     10,
+     0
+    ]
+   ]
+  },
+  {
+   "turn": 28,
+   "praca": 500,
+   "grid": [
+    "XXGPXXXXXGWRXW",
+    "XXXXXXWRXXRWXR",
+    "XXWXPPGXWGGRXX",
+    "XXXRPXWGWGXGGR",
+    "XWXXWGXXXPXXRW",
+    "RXRGXXWXPXXXWW",
+    "XXGXRXXRGXWWWR",
+    "XXXXWWRXXXXXXX",
+    "XWPWXPXXRWPXPX",
+    "GPXXXXRXXXXXXX",
+    "GXWWXRRXRXPXXP",
+    "GXPGXGXRXRWXRP",
+    "PXRXXXXRPXXXXW",
+    "RXGPWGGXXGRXWR"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     13,
+     13
+    ]
+   ]
+  },
+  {
+   "turn": 44,
+   "praca": 500,
+   "grid": [
+    "XXXXXXXXXXXXXX",
+    "XXGXGXXXXXXXXG",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXGXXX",
+    "XGXXXXXGGXXXXX",
+    "XXXXXXXGXXGGGX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXGXXXX",
+    "XXXXXXXXGXXXGX",
+    "XXXXXXXXXGXXXX",
+    "XXXXXXXXGXGXXX",
+    "XGXXXXXXXXXXXX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     7,
+     0
+    ]
+   ]
+  },
+  {
+   "turn": 28,
+   "praca": 500,
+   "grid": [
+    "XPXSPPSSPSXPPP",
+    "XSGGPPGPGGPPSP",
+    "GPPPSPPGPGPXPS",
+    "PXSGXGPPPGSPSP",
+    "PPSXXSGPPSXXXP",
+    "XSPPXPPPPPSPSP",
+    "GPPPPPPSPPPXXG",
+    "SPGPPGXXSPSPPP",
+    "SPXXGSPXXGPGGG",
+    "GPSPSSPSGXSPPP",
+    "XXPXSPPPXPPPPS",
+    "GPPGPPPPPGGPXX",
+    "PGPPXPPPGPPPSP",
+    "PPSPGPPPXXGPGP"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     7,
+     1
+    ]
+   ]
+  },
+  {
+   "turn": 40,
+   "praca": 500,
+   "grid": [
+    "LXXXXXXXXXXXXX",
+    "XXXXXLXXXLXXXX",
+    "XXXXXXXXXLLXXX",
+    "XXXXXXXLXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXLXXXXXX",
+    "XXLXXXXXXXXXLX",
+    "LXXXXXXLLXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "LXXXLXXXXXXXXX",
+    "XXXXXXXLXXXLXX",
+    "XXXXXXXXXXXXXX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     9,
+     1
+    ]
+   ]
+  },
+  {
+   "turn": 36,
+   "praca": 500,
+   "grid": [
+    "PCGPPwPPCSSGwS",
+    "PPCSSPGPwSPCGS",
+    "PPGCCPSCSSCPwP",
+    "SwPCCCwGGwCCSC",
+    "SSPSPSwGCGwwCP",
+    "CPPGCSCGGGSCwS",
+    "wSCPCGGGwCPCCw",
+    "SGGwGCPGwSCCSP",
+    "CGwPwGGwPwSPSG",
+    "GPCSPPGSPGwGCw",
+    "wwCGSSSPSSwPwC",
+    "SGSGGSwGCwPSwP",
+    "GCCPSwPSPSPGPw",
+    "GGwwCPGGSGPCCC"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     12,
+     0
+    ]
+   ]
+  },
+  {
+   "turn": 52,
+   "praca": 500,
+   "grid": [
+    "lLSlSSXrRwRlPP",
+    "SPWCSLPPRlClLl",
+    "wRwRLRLWGGCRwG",
+    "lPWCXrlwRrlPRR",
+    "WRGSLXlClPrrLr",
+    "CGCRGSLRPXSGCG",
+    "PPXRwrGRPWRrLW",
+    "rlCLCXLlSLXCrW",
+    "LPGPSLPrXlWGSG",
+    "SXSrRLSRrSClGl",
+    "rXPGCSRPPPXXRL",
+    "RLGwwrXlGGSCCX",
+    "CRRSSCwRRLXPlS",
+    "rClSXRWXLPXlLL"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     11,
+     0
+    ],
+    [
+     9,
+     1
+    ]
+   ]
+  },
+  {
+   "turn": 12,
+   "praca": 500,
+   "grid": [
+    "GRWXXXXXPXRXRX",
+    "RRXRXXXGXXRPGP",
+    "XXGXWRGWRRXPXX",
+    "WXRWXGXXWXGGXX",
+    "PGXXRXGXXGRXWR",
+    "RWPXRGPPPXXRWX",
+    "GWRPXGRRXWWWPP",
+    "PRXXXXXWXPGPXP",
+    "GGRXXPXXWXXXPG",
+    "XWPXRGXXGWXXPX",
+    "RGXXXGGWGGWXXP",
+    "GWXPXRXXXXXWPP",
+    "XGWXXXGXXRXXPW",
+    "XGPXRPXWXXRXXG"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     1,
+     6
+    ],
+    [
+     11,
+     6
+    ]
+   ]
+  },
+  {
+   "turn": 44,
+   "praca": 500,
+   "grid": [
+    "XXGXXXXXXGXGXX",
+    "XXXXXXXXGXXXXX",
+    "XXXXXXXXXXXGXX",
+    "GXGXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXGXGXXXXXX",
+    "XXGXXXGXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXGXXXGXXXXXXX",
+    "XXXXXGGXXXXXXX",
+    "XXXGGXXXXXGXXX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": []
+  },
+  {
+   "turn": 20,
+   "praca": 500,
+   "grid": [
+    "PXPPPPPXPPSSPP",
+    "PGGPPPXXXGSPXP",
+    "PXPXSSPXPGXPPG",
+    "PPXPXGXGXPPGXS",
+    "XPPPPPSXGPGXXX",
+    "PPSXPXSPPSGSPP",
+    "PXSPPPPPXPPPXP",
+    "PGSPPXXSGSGSPG",
+    "XXGPGSPXXPPPPG",
+    "GGPGPPPPPPSSPP",
+    "PPPPSGXGPSXPGS",
+    "PPSPPGPSGXPPXP",
+    "GGGXXPPGGPPPPG",
+    "PSSXPSPPXPXPPX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     2,
+     10
+    ],
+    [
+     0,
+     11
+    ]
+   ]
+  },
+  {
+   "turn": 48,
+   "praca": 500,
+   "grid": [
+    "XXXLXXXLXXXXXX",
+    "XXXXXXXXLXXXXX",
+    "XXXLXXXXXXXXXX",
+    "XXXXXXXLXXXXXX",
+    "XXXXXXXXLXXLXX",
+    "XXXXXXXXXXXLXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXLXXXXX",
+    "XXXXXXXLXXXXXX",
+    "XXXXXXXXXXXXXL",
+    "XXXXXXXXXLXXXX",
+    "XXXXXXXXXXXXLX",
+    "LXXXXLLXXXXXXX",
+    "XLXXLXXXXXXXXX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     7,
+     0
+    ],
+    [
+     8,
+     1
+    ]
+   ]
+  },
+  {
+   "turn": 44,
+   "praca": 500,
+   "grid": [
+    "PSGCSGGwwGwSSw",
+    "wSSwwCSGCPPSww",
+    "SGCCCSCCPSGPGS",
+    "PSPwCGwwCCCSwC",
+    "wGSCCCGSCPwPCP",
+    "CSwCPPCwGGCSPG",
+    "PSCCGCGwwGCPwP",
+    "wCGCGPPSPCPwCG",
+    "SSSSwPwSPwwGGG",
+    "CwwwGCwSSSGGCw",
+    "SGwGwPSPCCGwCP",
+    "GPGGPGCCGCwCSC",
+    "CwGSPSwGCCCGPw",
+    "SwwCwSwwwGwSPw"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     7,
+     0
+    ],
+    [
+     8,
+     0
+    ]
+   ]
+  },
+  {
+   "turn": 40,
+   "praca": 500,
+   "grid": [
+    "PlCXrXPlXlGSXW",
+    "LGWwXwWRXCCGRL",
+    "LGLWGlPrrlSLPS",
+    "rPSSRGLrRLClPR",
+    "XrCWlXCLrWCLPX",
+    "PCLGlRPlPlLWrL",
+    "XRWrCSXWGXCXGL",
+    "wRRClGlSPXGPlG",
+    "PLWRSwlSlRWwCL",
+    "PwRGRXlWSWwrLL",
+    "rrRXLGGrlXGCLl",
+    "LlSRSSSwrrRSrr",
+    "rPSlRRWCRPGRGW",
+    "RGRrlCSCLLCwRG"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     9,
+     3
+    ]
+   ]
+  },
+  {
+   "turn": 28,
+   "praca": 500,
+   "grid": [
+    "XXXPRPPPWXXXWX",
+    "XRWXXGXXPPWGGP",
+    "WPPXXXGPPRWGXX",
+    "XPXXRGXXWGXRXX",
+    "XPXXXXXXXXXWRR",
+    "PWXXWXXXXGRGGW",
+    "XPPGXPWXPXPPGR",
+    "WPWXRXXXXGRXXX",
+    "PPGRGXXXWXRXGX",
+    "XXXXXPRRPXXXRP",
+    "GXXXGPXXXWWXGP",
+    "RWGWWXWWXWXPWX",
+    "WXWXGRGXRXXXXR",
+    "XXWRWXXXPXPXRG"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     9,
+     2
+    ]
+   ]
+  },
+  {
+   "turn": 48,
+   "praca": 500,
+   "grid": [
+    "XXXXXXXGGXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXGXXXXXGX",
+    "XXXXXXXGXXXXXX",
+    "XXXXXXXXGXXXXX",
+    "XXXGXXXXXXGXXX",
+    "XXXXXXXGXXXXXX",
+    "XXXXXXXXXXXGXX",
+    "GXXXXXXXXXXXXX",
+    "XXXXXXXXXGGXGX",
+    "XXGXGXXXXXXXXX",
+    "XXXGGXXGXXXXXX",
+    "GXXXXXXXXXXXXX",
+    "XXXXXXXGXXXGXX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     9,
+     0
+    ]
+   ]
+  },
+  {
+   "turn": 12,
+   "praca": 500,
+   "grid": [
+    "PPSGPPGPPPGPPP",
+    "PXPPGSSPPPPGPP",
+    "PXPGSGPSSPPPXP",
+    "GPPPGPSSPPPPPX",
+    "XXSPSPPPPPSGXG",
+    "SPXXPPGPGPGPPP",
+    "GPPXGXPSGXPPXS",
+    "PGGPSGPPSXPPPP",
+    "SPXSPPPPSPPSPG",
+    "PPGSPPGXPXGGSS",
+    "SXXPSSPPPGPSPP",
+    "PSPPGPXPXPXPPP",
+    "PPSPSPXXXXPXPX",
+    "XXXGPPSGPPSPPX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     7,
+     0
+    ]
+   ]
+  },
+  {
+   "turn": 36,
+   "praca": 500,
+   "grid": [
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXLXXXXXXXXXXL",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXLXXXX",
+    "XXXXXXXXXXLXXX",
+    "XLXXXXXXXXXXXL",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "LXLXXXXXXLXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXLXXX",
+    "XXXXXXXXXXXXXX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     13,
+     3
+    ]
+   ]
+  },
+  {
+   "turn": 60,
+   "praca": 500,
+   "grid": [
+    "SPCwwGPGSSCPCG",
+    "GSwSSPPPwGCCww",
+    "GPwCwGCwGPwwPC",
+    "wPSwPSCCCGSwGG",
+    "CwGPPPwPGwCPPw",
+    "PPCwwGPCCCCPwP",
+    "PwPwPGSGCCSwCG",
+    "wPSPSGPPCPPSSC",
+    "wSwSCPGwwPPCSw",
+    "SPwwCwPSSPCGwP",
+    "CwSCSPCGSGCCGP",
+    "wGGwSSGwwSSGCC",
+    "wwPPPGSPwPwGwP",
+    "wPPPSPPCwCPCGP"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     8,
+     1
+    ]
+   ]
+  },
+  {
+   "turn": 44,
+   "praca": 500,
+   "grid": [
+    "wlCCPlPLrLCGlC",
+    "rClRllCRrWwGGw",
+    "SPLrLCwRPwGlRX",
+    "rlLWLRGWrPPlWG",
+    "CXCLGRXRCLwRlR",
+    "XPGlwRrRPCXWwX",
+    "rClXlGRCwCPlWG",
+    "GPWPWCSLrWXLXC",
+    "rwrXLWWRRPwwwr",
+    "rLlwCGXLLrwrLP",
+    "lGPCSwGXlGPPXL",
+    "PwlCXWSRrCrGrG",
+    "rGwRWrRCSSCSXG",
+    "lllLRSSrRLPrlX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     7,
+     0
+    ],
+    [
+     9,
+     0
+    ]
+   ]
+  },
+  {
+   "turn": 32,
+   "praca": 500,
+   "grid": [
+    "XPWWXWGPGXXXRX",
+    "XRRWWGXXRXXXXW",
+    "GXXXXXXGGXGXXG",
+    "XXXRXRGWGXWPWX",
+    "XGWXXRRXXXGPWX",
+    "XWWWPXPXXPXGRP",
+    "WPPRXWXRPRRGRG",
+    "XGXRXXGXPXGPRX",
+    "XXXXGXPXXXGXGX",
+    "GPPWGPXWXRPWXR",
+    "XPGPXGGXRXXGXG",
+    "XXXXXWPRPXXWXR",
+    "XXXGXWGGWXPWPX",
+    "GRXXXXRXXXPXXW"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     12,
+     6
+    ],
+    [
+     12,
+     0
+    ]
+   ]
+  },
+  {
+   "turn": 32,
+   "praca": 500,
+   "grid": [
+    "XXXXGXXXXGXXXX",
+    "XXXXXXXXGXXXGG",
+    "XXXXXGXXXXXXGX",
+    "GXXXXGXXXXXXXG",
+    "XXXXXXXXXXGGXX",
+    "XXXGXXXXXXGXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXG",
+    "XXXXXXXXGXXGXX",
+    "XXXGXXGXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXGXXXXXXXXG",
+    "XXXXXXXXXXGXXX",
+    "GXXXXXXXXXXXXX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": []
+  },
+  {
+   "turn": 12,
+   "praca": 500,
+   "grid": [
+    "PPPPPSPGXGXGPP",
+    "SPGPGGPPPSPXPP",
+    "GXXXSPSGSGPPPG",
+    "SGXGSPPGPSSXSS",
+    "GPPXGPPXPPPPPP",
+    "GPSGGPSGPPSXPP",
+    "SPPPXSXXGPPPPP",
+    "XPPSPPXSGXXSPG",
+    "PPPXGXPPPPPPSP",
+    "XSGPSSPXPPSGPP",
+    "GPSGXGGPPSGPSP",
+    "PSXPSPPPPPGPSP",
+    "XPGPGPPPXPPPGP",
+    "GPPPPXGXPPPXXP"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     13,
+     6
+    ],
+    [
+     13,
+     8
+    ]
+   ]
+  },
+  {
+   "turn": 44,
+   "praca": 500,
+   "grid": [
+    "XXXXLXXXXXXXXX",
+    "XXXXLLXXXXXXXX",
+    "XXXXXXXXXXXXXL",
+    "XXXXXXXXXXLXXL",
+    "XXXXXXXLXXXXXX",
+    "LXXXXXLXXXXXLL",
+    "LXXXLXXXXLXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXL",
+    "XXXXXLXXLXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XLXLXXXXXXXXXL",
+    "XXLXXXXXXXXXXX"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     13,
+     2
+    ],
+    [
+     10,
+     3
+    ]
+   ]
+  },
+  {
+   "turn": 32,
+   "praca": 500,
+   "grid": [
+    "wwGwSGPCCCwPCG",
+    "SwSGCCwCGPGwSC",
+    "SGCwwGPwCwGwSP",
+    "SGPwSPPGPGPwGC",
+    "PSSSwwwPSPwwCC",
+    "PGPCwwCwwSPSPw",
+    "wGGwwCGGSGCPGS",
+    "PGPPwGGwSGGwPP",
+    "SSCCSCSCSwPwGP",
+    "PGGCGCwwPGPCwS",
+    "PwSwPGwGGPSGGP",
+    "SCGPCGPSCPSGww",
+    "wSSGPCSGSPCCwG",
+    "GGSCCPCSCCCwCw"
+   ],
+   "cities": [
+    [
+     11,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     2,
+     7,
+     7,
+     20
+    ]
+   ],
+   "units": [
+    [
+     1,
+     2,
+     7,
+     7
+    ]
+   ],
+   "web": [
+    [
+     10,
+     0
+    ],
+    [
+     6,
+     1
+    ]
+   ]
+  }
+ ]
+}

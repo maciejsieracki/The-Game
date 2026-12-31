@@ -1,0 +1,22 @@
+# Dev server, wariant B (vite 8.4.6 + esbuild 0.28.2), obrona r5 (zarzut 2 Evaluatora)
+
+Komenda: kopia src-tauri/frontend-v2 (bez node_modules w worktree, poza repo) w <scratchpad>/k5-devB; npm install -D --save-exact vite@8.4.6 esbuild@0.28.2 (w kopii, nie w worktree); potem:
+  ./node_modules/.bin/vite --host 127.0.0.1 --port 1420 --strictPort > dev-B-r5.log 2>&1 & VP=$!; sleep 6
+  curl -s -o /dev/null -w 'GET / -> HTTP %{http_code}\n' http://127.0.0.1:1420/
+  curl -s -o /dev/null -w 'GET /src/main.ts -> HTTP %{http_code}\n' http://127.0.0.1:1420/src/main.ts
+  kill -TERM $VP
+
+Surowe wyjście (bez edycji):
+GET / -> HTTP 200
+GET /src/main.ts -> HTTP 200
+[1]+  Exit 143                ./node_modules/.bin/vite --host 127.0.0.1 --port 1420 --strictPort > $LOG 2>&1
+PROCESS GONE
+after stop: 000
+
+Log serwera (dev-B-r5.log, bez edycji):
+
+  VITE v8.4.6  ready in 179 ms
+
+  ➜  Local:   http://127.0.0.1:1420/
+
+Wersja: vite/8.4.6 linux-x64 node-v22.24.0

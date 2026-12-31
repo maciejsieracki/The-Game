@@ -8,7 +8,7 @@
  * `gra/src/main.ts` @07d2fbd72.
  */
 import type { RenderSessionSnapshot } from '../rendering/renderPayload.ts';
-import { getLanguage, t, tryT } from '../i18n';
+import { currentLocale, t, tryT } from '../i18n';
 import { createArmyListHud, setArmyListSelectedId } from '../ui/armyListHud';
 import type { ArmyListEntry, ArmyListHudApi } from '../ui/armyListHud';
 import { formatArmiaLabel } from '../ui/formatPlI18n';
@@ -21,6 +21,7 @@ import type { EngineCommand } from './bridgeTypes.ts';
 import { createCameraFocusTriggers } from './cameraFocus.ts';
 import type { CityListPanel } from './cityListMount.ts';
 import type { CameraFocus, FinishedMarch, HexRef, UnitCycleQueue } from './cameraFocus.ts';
+import type { MinimapView } from './mapStateEvents.ts';
 import type { DiploListPanel } from './diploListMount.ts';
 import { HUMAN_OWNER_ID } from './foundFirstCity.ts';
 import { showHintMessage } from './hintToast.ts';
@@ -74,7 +75,7 @@ const MINIMAP_FOG = ['hidden', 'explored', 'visible'] as const;
 
 /**
  * Web `getMinimapData` (`map/minimap.ts`) from the map and frame of `render_session`. Without `viewport`: the
- * camera position of the 3D window does not reach this window (topic D2 MINIMAPA-KAMERA).
+ * camera is in the 3D window, its view is added by the panels (`CameraFocusPanels.cameraView`).
  */
 export function minimapData({ map, frame: rawFrame }: RenderSessionSnapshot): MinimapData {
   const frame = rawFrame as unknown as Frame;
@@ -155,7 +156,7 @@ export function armyEntries(rendered: RenderSessionSnapshot): ArmyListEntry[] {
       inGarnizon: lead.inGarnizon,
       status: lead.inGarnizon ? 'garrison' : null,
     };
-  }).sort((a, b) => a.name.localeCompare(b.name, getLanguage()));
+  }).sort((a, b) => a.name.localeCompare(b.name, currentLocale()));
 }
 
 /** Part of `PlayableState` (`playable.rs:681`) read here; empty siege fields are left out by Rust. */
@@ -269,6 +270,11 @@ export interface CameraFocusPanels {
   /** A march of the 3D window is over: web end of the animation, `:44197-44204`. */
   marchFinished(march: FinishedMarch): void;
   /**
+   * What the camera of the 3D window sees now, for the frame on the minimap; kept for the panels of later session
+   * views of the same game (the window sends a view only when it changes).
+   */
+  cameraView(view: MinimapView): void;
+  /**
    * After an end of turn: selects a new unit of the player and moves the camera to it (`flushDeferredPlayerUnitReveals`,
    * `:15009`). `before` = the view of the turn that has ended.
    */
@@ -301,6 +307,13 @@ interface Mounted {
 export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocusPanels {
   let view: Mounted | null = null;
   let unitHexes = new Map<string, HexRef>();
+  /** The last view of the 3D camera. */
+  let camera3d: MinimapView | null = null;
+  /** The frame of the game shown by `rendered`; none while the 3D window does not work. */
+  const viewportOf = (rendered: RenderSessionSnapshot): MinimapData['viewport'] => (
+    deps.has3d() && camera3d?.sessionGeneration === rendered.sessionGeneration ? camera3d.viewport ?? undefined : undefined
+  );
+  const drawViewport = (): void => { view?.minimap.updateViewport(viewportOf(view.rendered)); };
 
   /** One action at a time, so that quick keys and clicks each start from the result of the previous one. */
   let queue: Promise<unknown> = Promise.resolve();
@@ -508,7 +521,7 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
         onClose: () => { if (view) drawToolbar(view); },
       });
       const minimap = createMinimapHud({
-        getMinimapData: () => view?.minimapData ?? data,
+        getMinimapData: () => ({ ...(view?.minimapData ?? data), viewport: viewportOf(view?.rendered ?? rendered) }),
         onMinimapClick: triggers.onMinimapClick,
         // The class `on` changes when the minimap is drawn again. In the web that is so after the trade routes, not after
         // the borders (`:15411-15416`, `:15618-15624`; `minimapDirty`, `ui/hud.ts:1950-1968`).
@@ -598,7 +611,15 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
       asked.dismissed = true;
       hideLists();
     },
-    redrawToolbar() { if (view) drawToolbar(view); },
+    cameraView(next) {
+      camera3d = next;
+      drawViewport();
+    },
+    redrawToolbar() {
+      if (!view) return;
+      drawViewport(); // the 3D window may have stopped to work
+      drawToolbar(view);
+    },
     redraw() {
       if (!view) return;
       view.minimap.update();

@@ -25,7 +25,9 @@ pub(crate) fn shadow_from_layer(
     blur: f64,
 ) -> Vec<u8> {
     let mut alpha: Vec<f32> = layer
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .map(|p| f32::from(p[3]) / 255.0)
         .collect();
     let sigma = (blur / 2.0) as f32;
@@ -36,7 +38,7 @@ pub(crate) fn shadow_from_layer(
     }
     let (cr, cg, cb, ca) = (color.r, color.g, color.b, color.a);
     let mut out = vec![0u8; w * h * 4];
-    for (o, a) in out.chunks_exact_mut(4).zip(alpha) {
+    for (o, a) in out.as_chunks_mut::<4>().0.iter_mut().zip(alpha) {
         let aa = (a * ca).clamp(0.0, 1.0);
         let q = |v: f32| (v * aa * 255.0 + 0.5) as u8;
         o[0] = q(cr);

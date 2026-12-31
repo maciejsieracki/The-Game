@@ -1,7 +1,7 @@
 // Tests for tools/msrv-spojnosc.mjs. Run: node --test tools/msrv-spojnosc.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,7 +49,7 @@ function defaultWorkflows() {
       { key: 'declaration-guard', name: 'Declaration guard', cargo: false },
     ],
     [`${WF}/rust-renderer.yml`]: [
-      { key: 'msrv-gpu', name: 'MSRV 1.88 build and tests (feature gpu)', pin: `${COMMON_MSRV}.0` },
+      { key: 'msrv-gpu', name: 'MSRV 1.88 compile of test targets (feature gpu, no run)', pin: `${COMMON_MSRV}.0` },
       { key: 'renderer', name: 'Renderer tests', pin: CI_RUST_VERSION },
     ],
     [`${WF}/rust-engine.yml`]: [{ key: 'engine', name: 'Engine tests', pin: CI_RUST_VERSION }],
@@ -300,4 +300,30 @@ test('readWorkflowJobs: job names, pins, cargo lines; ~/.cargo paths and CARGO_*
   assert.equal(second.name, null);
   assert.deepEqual(second.pins, []);
   assert.deepEqual(second.cargoLines, [19]);
+});
+
+// R-CLAUDE-D5-CI-MSRV-RENDERER-NO-RUN-20261230: the msrv job of rust-renderer.yml
+// compiles the renderer test targets on the MSRV (1.88) and never runs them.
+// Removing that compile step, or adding a run of the tests or a lavapipe install
+// back to the job, turns this test red.
+test('rust-renderer.yml: msrv job compiles the test targets on 1.88, no run, no lavapipe', () => {
+  const text = readFileSync(path.join(repoRoot, WF, 'rust-renderer.yml'), 'utf8');
+  const start = text.indexOf('\n  msrv:\n');
+  assert.notEqual(start, -1, 'job msrv is missing in rust-renderer.yml');
+  const rest = text.slice(start + 1);
+  const end = rest.indexOf('\n  web-compare:\n');
+  const job = end === -1 ? rest : rest.slice(0, end);
+  assert.match(job, /dtolnay\/rust-toolchain@b0370f15e7a32973a9170f1a645263f87c5f1d19 # 1\.88\.0/);
+  assert.equal(
+    job.split(/\r?\n/).filter((l) => /^\s+run: cargo test --locked --all-targets --features gpu --no-run$/.test(l)).length,
+    1,
+    'msrv job must compile the test targets once (cargo test --locked --all-targets --features gpu --no-run)',
+  );
+  const cargoTestLines = job.split(/\r?\n/).filter((l) => /\bcargo test\b/.test(l));
+  assert.ok(
+    cargoTestLines.every((l) => /--no-run$/.test(l)),
+    'msrv job must not run cargo test without --no-run (every cargo test line must end with --no-run)',
+  );
+  assert.doesNotMatch(job, /--no-fail-fast|--test-threads|mesa-vulkan-drivers/);
+  assert.match(job, /^\s+name: MSRV 1\.88\b/m, 'job name must keep the MSRV marker (msrv-spojnosc pins it)');
 });

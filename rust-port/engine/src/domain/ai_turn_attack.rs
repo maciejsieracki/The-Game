@@ -42,7 +42,7 @@ use crate::domain::city_capture_apply::apply_storm_capture;
 use crate::domain::diplomacy::RelationStatus;
 use crate::domain::pathfinding::ruch_jednostek::hex_distance;
 use crate::domain::playable::PlayableState;
-use crate::domain::playable_movement::ruch_jednostka_of;
+use crate::domain::playable_movement::{ruch_jednostka_of, teren_of};
 use crate::domain::recruitment::manpower::ManpowerHealUnit;
 use crate::domain::siege_battle_adapter::{
     city_has_defenders, is_civilian_unit, MilitiaParams, RosterUnit,
@@ -276,18 +276,14 @@ fn city_is_fortified(state: &PlayableState, city_id: u64) -> bool {
         })
 }
 
+/// Web `hexObj ? hexObj.terenBazowy : 'Rownina'` (`main.ts:42635`): the base terrain only, so the forest
+/// overlay gives no defence bonus in a map battle.
 fn terrain_label(state: &PlayableState, q: i32, r: i32) -> &'static str {
-    use crate::domain::playable::PlayableTerrain;
     let tile = u16::try_from(q)
         .ok()
         .zip(u16::try_from(r).ok())
         .and_then(|(x, y)| state.map.tile(crate::domain::PositionDto::new(x, y)));
-    match tile.map(|t| t.terrain) {
-        Some(PlayableTerrain::Hills) => "Wzgórza",
-        Some(PlayableTerrain::Water) => "Morze",
-        Some(PlayableTerrain::Forest) => "Las",
-        _ => "Równina",
-    }
+    tile.map_or("Rownina", |t| teren_of(t.terrain).web_value())
 }
 
 /// Web `collectBattleRoster` (`units/battleRoster.ts:92`): wlasne jednostki w promieniu 1 od kotwicy, kotwica

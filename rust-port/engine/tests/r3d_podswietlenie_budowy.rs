@@ -2,9 +2,15 @@
 //! `GetRenderFrame` bierze zloza i rzeki z `map.features`, jak web z `hex.zloze`, `hex.rzeka` i
 //! `map.riverPaths` (pin `07d2fbd72`, `main.ts:16290-16396`, `map/improvement-build.ts`).
 //!
-//! Wektory: `r3d_podswietlenie_budowy_vectors/web.json`, wynik URUCHOMIONEGO weba (generator obok). Web sam
-//! generuje mape; test buduje te sama sesje z seeda i sprawdza, ze zloza, rzeki i sciezki sa identyczne, wiec
-//! wejscie nie jest przepisane z portu.
+//! Vectors: `r3d_podswietlenie_budowy_vectors/web.json`, output of the RUNNING web code (generator next to it).
+//! The web generates the map itself and computes on its real terrain; the test builds the same session from the
+//! seed and checks that terrain, forest, deposits, rivers and paths are equal, so the input is not copied from
+//! the port.
+//!
+//! Known gap (D4-21): clay and horses that the web keeps in the hex overlay (`Nakladka.ZlozeGliny`,
+//! `.ZlozeKonia`) do not exist in the session state. The test then expects the web result without those
+//! overlays (`bezNakladekZloz`), and [`overlay_deposit_gap_has_a_measured_extent`] checks what differs and on
+//! which hexes.
 
 #[path = "../src/bridge.rs"]
 #[allow(dead_code)]
@@ -15,7 +21,7 @@ mod render_session;
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
 
 use bridge::{
@@ -26,7 +32,7 @@ use civ_engine::domain::improvement_build::{hex_key, BuildHex, BuildMap};
 use civ_engine::domain::improvements::TerrainType;
 use civ_engine::domain::playable::{
     PlayableFogSession, PlayableFort, PlayableFortKind, PlayableHexImprovement, PlayablePlayer,
-    PlayableTerrain, PlayableUnit, PlayableUnitKind,
+    PlayableTerrain, PlayableTile, PlayableUnit, PlayableUnitKind,
 };
 use civ_engine::domain::render_frame::build_render_frame;
 use civ_engine::domain::start_position::Overlay;
@@ -146,6 +152,12 @@ fn base_state(m: &Value) -> PlayableState {
             culture: 0,
         })
         .collect();
+    // The cities are inserted, not founded, so the web rule (`clearForestUnderCity`) is applied here.
+    for city in &state.cities {
+        let tile = state.map.tiles.iter_mut();
+        tile.filter(|t| t.position == city.position)
+            .for_each(|t| t.forest = false);
+    }
     state.map.improvements = list(&m["ulepszenia"])
         .iter()
         .map(|u| PlayableHexImprovement {
@@ -224,9 +236,16 @@ fn hexes(dto: &BuildHighlightDto) -> Vec<Hex> {
     dto.hexes.iter().map(|h| (h.q, h.r)).collect()
 }
 
+/// Web result on the map the session state can hold: without overlay deposits where they change the result.
 fn expected(case: &Value, key: &str) -> Vec<Hex> {
+    let gap = &case["bezNakladekZloz"];
+    let has_gap = gap.as_object().expect("obiekt").contains_key(key);
+    web_hexes(if has_gap { gap } else { &case["wynik"] }, key)
+}
+
+fn web_hexes(results: &Value, key: &str) -> Vec<Hex> {
     // `null` = web zdjal warstwe; pusty zbior i brak warstwy to ten sam brak podswietlenia.
-    case["wynik"][key]["hexes"]
+    results[key]["hexes"]
         .as_array()
         .map(|l| l.iter().map(|h| hex(text(h))).collect())
         .unwrap_or_default()
@@ -285,11 +304,47 @@ fn compare(
     }
 }
 
-/// Mapa sesji = mapa weba: zloza (z `zlozeMinEra`), heksy rzek i sciezki.
+/// Letter of the vector field `teren`: base terrain, upper case = forest.
+fn terrain_letter(tile: &PlayableTile) -> char {
+    let letter = match tile.terrain {
+        PlayableTerrain::Grassland => 'l',
+        PlayableTerrain::Plains => 'r',
+        PlayableTerrain::Hills => 'w',
+        PlayableTerrain::Mountains => 'g',
+        PlayableTerrain::Desert => 'p',
+        PlayableTerrain::Polar => 'b',
+        PlayableTerrain::ShallowWater => 's',
+        PlayableTerrain::Water => 'm',
+    };
+    if tile.forest {
+        letter.to_ascii_uppercase()
+    } else {
+        letter
+    }
+}
+
+/// Session map = web map: terrain with forest, deposits (with `zlozeMinEra`), river hexes and paths.
 #[test]
-fn mapa_sesji_ma_zloza_i_rzeki_weba() {
+fn session_map_has_the_web_terrain_deposits_and_rivers() {
     for m in list(&vectors()["mapy"]) {
         let state = base_state(m);
+        let rows: Vec<&[u8]> = list(&m["teren"])
+            .iter()
+            .map(|r| text(r).as_bytes())
+            .collect();
+        assert_eq!(
+            rows.iter().map(|r| r.len()).sum::<usize>(),
+            state.map.tiles.len()
+        );
+        for tile in &state.map.tiles {
+            let (q, r) = (tile.position.x(), tile.position.y());
+            assert_eq!(
+                terrain_letter(tile),
+                char::from(rows[usize::from(r)][usize::from(q)]),
+                "{} teren {q},{r}",
+                m["nazwa"]
+            );
+        }
         let features = &state.map.features;
         let strings = |v: &Value| -> BTreeSet<String> {
             list(v).iter().map(|s| text(s).to_owned()).collect()
@@ -346,6 +401,48 @@ fn podswietlenie_rowne_webowi_dla_kazdego_ulepszenia() {
             });
         }
     }
+}
+
+/// Gap D4-21 measured: the web on the full map differs from what the port is expected to give only on hexes
+/// with an overlay deposit. There the port does not offer the clay pit (clay) or the stud farm (horses), and it
+/// offers sheep, which the web rules out (`isOwceBaseTerrain`, `improvement-build.ts:523`). No other key changes.
+#[test]
+fn overlay_deposit_gap_has_a_measured_extent() {
+    let mut keys_with_gap = BTreeSet::new();
+    for m in list(&vectors()["mapy"]) {
+        let overlays: BTreeMap<Hex, &str> = list(&m["zlozaNakladka"])
+            .iter()
+            .map(|z| {
+                let (at, overlay) = text(z).split_once(':').expect("q,r:nakladka");
+                (hex(at), overlay)
+            })
+            .collect();
+        for case in list(&m["przypadki"]) {
+            for key in case["bezNakladekZloz"].as_object().expect("obiekt").keys() {
+                let label = name(m, case, key);
+                let web: BTreeSet<Hex> = web_hexes(&case["wynik"], key).into_iter().collect();
+                let port: BTreeSet<Hex> = expected(case, key).into_iter().collect();
+                assert_ne!(web, port, "{label}");
+                for at in web.difference(&port) {
+                    let want = match key.as_str() {
+                        "glinianka" => "zloze_gliny",
+                        "stadnina" => "zloze_konia",
+                        _ => panic!("{label}: port nie wskazuje {at:?}"),
+                    };
+                    assert_eq!(overlays.get(at), Some(&want), "{label} {at:?}");
+                }
+                for at in port.difference(&web) {
+                    assert_eq!(key, "owce", "{label}: port wskazuje ponad web {at:?}");
+                    assert!(overlays.contains_key(at), "{label} {at:?}");
+                }
+                keys_with_gap.insert(key.clone());
+            }
+        }
+    }
+    assert_eq!(
+        keys_with_gap.iter().map(String::as_str).collect::<Vec<_>>(),
+        ["glinianka", "owce", "stadnina"]
+    );
 }
 
 /// To samo przez most: zapis stanu -> `LoadGame` -> `GetRenderFrame` w trybie budowy.
@@ -428,7 +525,12 @@ fn late_state(m: &Value) -> PlayableState {
         .map
         .tiles
         .iter()
-        .filter(|t| t.terrain != PlayableTerrain::Water)
+        .filter(|t| {
+            !matches!(
+                t.terrain,
+                PlayableTerrain::Water | PlayableTerrain::ShallowWater
+            )
+        })
         .map(|t| t.position)
         .collect();
     for &position in &land {

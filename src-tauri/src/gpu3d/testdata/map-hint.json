@@ -1,0 +1,156 @@
+{
+ "limit": 500,
+ "city": "Rzym",
+ "cases": [
+  {
+   "name": "off the map",
+   "key": "mh-found-off-map",
+   "args": {},
+   "ms": 2500,
+   "web": "Kliknij w heks lądu (podświetlony obszar startu)"
+  },
+  {
+   "name": "out of map",
+   "key": "mh-found-out-of-map",
+   "args": {},
+   "ms": 2500,
+   "web": "Nie można założyć: poza mapa"
+  },
+  {
+   "name": "sea",
+   "key": "mh-found-sea",
+   "args": {},
+   "ms": 2500,
+   "web": "Nie można założyć: morze"
+  },
+  {
+   "name": "mountains",
+   "key": "mh-found-mountains",
+   "args": {},
+   "ms": 2500,
+   "web": "Nie można założyć: gory"
+  },
+  {
+   "name": "too close",
+   "key": "mh-found-too-close",
+   "args": {},
+   "ms": 2500,
+   "web": "Nie można założyć: za blisko innego miasta"
+  },
+  {
+   "name": "outside the start circle",
+   "key": "mh-found-outside-start",
+   "args": {},
+   "ms": 2500,
+   "web": "Nie można założyć: poza oświetlonym obszarem startu"
+  },
+  {
+   "name": "no route",
+   "key": "mh-march-no-route",
+   "args": {},
+   "ms": 3500,
+   "web": "Marsz przerwany: brak trasy do celu"
+  },
+  {
+   "name": "a foreign city",
+   "key": "mh-march-foreign-city",
+   "args": {},
+   "ms": 3800,
+   "web": "Obce miasto — stój na sąsiednim heksie i kliknij miasto, aby atakować."
+  },
+  {
+   "name": "stack limit",
+   "key": "mh-stack-limit",
+   "args": {
+    "limit": 500
+   },
+   "ms": 3800,
+   "web": "Armia nie może mieć więcej niż 500 jednostek (limit bitwy)."
+  },
+  {
+   "name": "stopped, stack limit",
+   "key": "mh-march-stopped-stack-limit",
+   "args": {
+    "limit": 500
+   },
+   "ms": 3800,
+   "web": "Marsz przerwany: Armia nie może mieć więcej niż 500 jednostek (limit bitwy)."
+  },
+  {
+   "name": "stopped, no movement",
+   "key": "mh-march-stopped-no-movement",
+   "args": {},
+   "ms": 3500,
+   "web": "Marsz przerwany: brak punktów ruchu"
+  },
+  {
+   "name": "stopped, a foreign city",
+   "key": "mh-march-stopped-foreign-city",
+   "args": {},
+   "ms": 3500,
+   "web": "Marsz przerwany: obce miasto na trasie"
+  },
+  {
+   "name": "stopped, an own unit",
+   "key": "mh-march-stopped-own-unit",
+   "args": {},
+   "ms": 3500,
+   "web": "Marsz przerwany: własna jednostka na trasie — brak wolnego heksu w zasięgu"
+  },
+  {
+   "name": "the unit besieges",
+   "key": "mh-unit-besieges",
+   "args": {
+    "city": "Rzym"
+   },
+   "ms": 4000,
+   "web": "Rzym: jednostka oblega — Odwrót lub Szturm (klik miasto)."
+  },
+  {
+   "name": "the unit besieges, no name",
+   "key": "mh-unit-besieges-unnamed",
+   "args": {},
+   "ms": 4000,
+   "web": "Miasto: jednostka oblega — Odwrót lub Szturm (klik miasto)."
+  },
+  {
+   "name": "target in the fog",
+   "key": "mh-target-hidden",
+   "args": {},
+   "ms": 3500,
+   "web": "Cel niewidoczny (mgła)."
+  },
+  {
+   "name": "city in the fog",
+   "key": "mh-city-hidden",
+   "args": {
+    "city": "Rzym"
+   },
+   "ms": 3500,
+   "web": "Rzym — cel niewidoczny (mgła)."
+  },
+  {
+   "name": "no route to the city",
+   "key": "mh-city-no-route",
+   "args": {
+    "city": "Rzym"
+   },
+   "ms": 3500,
+   "web": "Rzym — brak trasy do miasta."
+  },
+  {
+   "name": "no movement",
+   "key": "mh-no-movement",
+   "args": {},
+   "ms": 3500,
+   "web": "Brak ruchu — zakończ turę lub wybierz inną jednostkę."
+  },
+  {
+   "name": "no route to the enemy",
+   "key": "mh-enemy-no-route",
+   "args": {},
+   "ms": 3500,
+   "web": "Brak trasy do wroga — cel zablokowany."
+  }
+ ]
+}

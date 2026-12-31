@@ -10,27 +10,59 @@
 //!   `07d2fbd72`), through `pathfinding::ruch_jednostek`;
 //! - `territory`: `{map, cities, owners}` → hexes per owner
 //!   (`collectTerritoryHexKeysByOwner`) and `civColorForOwner`;
-//! - `battle`: `{teren, worldTerrain, builtBuildingIds}` (web `BattleOpts`, no
-//!   units) → the terrain grid and the fort of the battle setup
-//!   (`battleScene.ts:2776-2817`, `:4158-4176`).
+//! - `battle`: `{teren, worldTerrain, builtBuildingIds}` (web `BattleOpts`)
+//!   → the terrain grid and the fort of the battle setup
+//!   (`battleScene.ts:2776-2817`, `:4158-4176`); with `armies` also the spawned
+//!   units (`_placeUnits`, `:5276-5553`: cell, facing, wall walk, category,
+//!   morale and ammunition) and the turns of `timeline` (`_updateFacing`,
+//!   `:8334`, `_doMeleeAttack`, `:9104`);
+//! - `move`: a stack march with cities, embarking and fog ([`session_move`]);
+//! - `wonders`: `{placed, owners, eras}` → `civColorForOwner` per owner and, per
+//!   entry of `eras` (owner id → era), the `wonders[]` of the engine
+//!   (`placedWonderSnapshot` with `wonderIsRuin`, `main.ts:4199-4210`);
+//! - `revolt`: `{cities: [{id, porPct, revoltGraceRemaining}]}` → the ids whose
+//!   `getRevolt` (`main.ts:2967-2970`) is true, by the grace rule of the engine
+//!   (`update_revolt_grace`, web `updateRevoltGrace`); the migration revolt
+//!   (`bunt`) is a random event of the turn loop and is not drawn here.
 //!
 //! The web side computes the same from the same request with its own modules
 //! (`tools/web_compare/entry.ts`); no result crosses from one to the other.
 
+mod session_move;
+
 use std::collections::BTreeMap;
 
+use civ_engine::data::buildings_tech::parse_wonders;
 use civ_engine::data::civilizations::parse_civs;
-use civ_engine::domain::battle_setup::{setup_battle_field, BattleFieldInput, SiegeFieldInput};
+use civ_engine::data::derived::SOCIETY_PARAMS_JSON;
+use civ_engine::data::units_combat::UNITS_JSON;
+use civ_engine::domain::battle_setup::{
+    setup_battle_field, BattleField, BattleFieldInput, SiegeFieldInput,
+};
 use civ_engine::domain::battle_setup_terrain::WorldTerrainInput;
+use civ_engine::domain::battle_setup_units::{place_units_on_field, SetupUnit, Side};
 use civ_engine::domain::city_view::civ_color_for_owner;
+use civ_engine::domain::overlays_view::wonder_views_with_era;
 use civ_engine::domain::pathfinding::ruch_jednostek::{
     apply_fog_to_path_plan, build_move_occupancy, compute_reachable_occ, execute_march_step_occ,
     plan_path_turns_occ, PathTurnPlan, PlannedMarchDest, RuchHex, RuchJednostka, RuchMapa,
     TerenBazowy,
 };
+use civ_engine::domain::siege_battle_adapter::{find_unit_row, stat_rows_from_json};
+use civ_engine::domain::siege_battle_adapter_unit::{
+    unit_health_of, AdapterBattleUnit, DEFENDER_MORALE_MULT,
+};
 use civ_engine::domain::siege_city_fortification::CityFortificationKind;
+use civ_engine::domain::siege_tactics_end::BattleSide;
+use civ_engine::domain::siege_tactics_inputs_pos::{facing_toward, JsVal};
+use civ_engine::domain::siege_tactics_inputs_unit::{StatRow, UVal};
+use civ_engine::domain::siege_tactics_ranged_forward::{nearest_enemy_forward, ForwardUnit};
+use civ_engine::domain::society_breakdown::{load_revolt_params, update_revolt_grace};
 use civ_engine::domain::terrain::CityNode;
 use civ_engine::domain::territory::{collect_territory_hex_keys_by_owner, TerritoryNode};
+use civ_engine::domain::types::Difficulty;
+use civ_engine::domain::unit_replace_defs::category_of;
+use civ_engine::{domain::playable::PlayablePlacedWonder, PlayableState, PlayerId};
 use serde_json::{json, Value};
 
 fn int(v: &Value, key: &str) -> i32 {
@@ -271,7 +303,8 @@ fn battle(req: &Value) -> Value {
         Some(CityFortificationKind::Palisada) => ("palisada", Some("drewno")),
         Some(CityFortificationKind::Mur) => ("mur", Some("kamien")),
     };
-    json!({
+    let units = req["armies"].is_object().then(|| units(req, &field));
+    let mut out = json!({
         "grid": {
             "cols": field.map.cols(), "rows": field.map.rows(), "tiles": field.map.tiles(),
         },
@@ -280,7 +313,212 @@ fn battle(req: &Value) -> Value {
             "kind": kind, "towerMaterial": tower,
             "towerRows": field.siege.map(|s| s.tower_rows).unwrap_or_default(),
         },
-    })
+    });
+    if let Some((units, facings)) = units {
+        out["units"] = units;
+        out["facings"] = facings;
+    }
+    out
+}
+
+/// One army of the request: `BattleUnit`s of the types in `units.json`, as
+/// `runtimeToBattleUnit` (`main.ts:33158`) makes them for units without any
+/// progress; `hp` is the fraction of `health`.
+fn army(req: &Value, side: Side, rows: &[StatRow]) -> Vec<AdapterBattleUnit> {
+    let list = req["armies"][if side == Side::Atk { "atk" } else { "def" }].as_array();
+    list.expect("army")
+        .iter()
+        .map(|u| {
+            let name = u["type"].as_str().expect("type");
+            let row = find_unit_row(rows, name).unwrap_or_else(|| panic!("no unit type {name}"));
+            let text = |key: &str| match row.get(key) {
+                Some(UVal::Str(s)) => Some(s.as_str()),
+                _ => None,
+            };
+            let max_hp = unit_health_of(row);
+            AdapterBattleUnit {
+                id: u["id"].to_string(),
+                owner_id: 0,
+                side,
+                nazwa: name.to_owned(),
+                kategoria: category_of(
+                    name,
+                    text("Rola (linia)").unwrap_or(""), // i18n-allow: units.json key
+                    text("Super-jednostka") == Some("TAK"),
+                    text("Typ"),
+                )
+                .to_owned(),
+                stats: row.clone(),
+                hp: max_hp * u["hp"].as_f64().expect("hp"),
+                max_hp,
+                is_army_commander: u["commander"].as_bool().unwrap_or(false),
+                pancerz_bonus_frac: 0.0,
+                parametry_bonus_frac: 0.0,
+                veteran_bonus_frac: 0.0,
+                fortified_in_field: false,
+                army_hungry: false,
+                gold_deficit: false,
+                army_leader_morale_bonus_frac: 0.0,
+                difficulty_combat_mult: 1.0,
+                civ_bonusy: Vec::new(),
+            }
+        })
+        .collect()
+}
+
+/// `armies` placed on `field` in the web spawn order, as `BattleUnitSpawnDto`s
+/// without the owner colour, and the `Dir` after each step of `timeline`.
+#[allow(clippy::cast_precision_loss)]
+fn units(req: &Value, field: &BattleField) -> (Value, Value) {
+    let rows = serde_json::from_str(UNITS_JSON).expect("units.json");
+    let rows = stat_rows_from_json(&rows).expect("unit rows");
+    let armies = [Side::Atk, Side::Def].map(|side| army(req, side, &rows));
+    let [atk, def] = armies.each_ref().map(|a| {
+        a.iter()
+            .map(AdapterBattleUnit::setup_unit)
+            .collect::<Vec<SetupUnit>>()
+    });
+    let player = match req["playerSide"].as_str() {
+        Some("def") => Side::Def,
+        _ => Side::Atk,
+    };
+    let placed = place_units_on_field(field, false, player, &atk, &def);
+    let siege = field.siege.is_some();
+    let mut out = Vec::new();
+    let mut state = Vec::new();
+    for p in placed.atk.iter().chain(&placed.def) {
+        let bu = &armies[usize::from(p.side == Side::Def)][p.index];
+        let def = p.side == Side::Def;
+        let morale = bu.morale_base_for()
+            * if siege && def {
+                DEFENDER_MORALE_MULT
+            } else {
+                1.0
+            };
+        let ammo = Some(bu.ammo_count()).filter(|a| a.is_finite());
+        let id: u64 = bu.id.parse().expect("id");
+        out.push(json!({
+            "id": id, "side": if def { "def" } else { "atk" },
+            "category": bu.kategoria, "modelName": bu.nazwa,
+            "col": p.col, "row": p.row, "facing": p.facing as u8,
+            "onWallWalkway": p.on_wall_walkway, "hp": bu.hp, "maxHp": bu.max_hp,
+            "morale": morale, "moraleMax": morale, "ammoLeft": ammo, "ammoMax": ammo,
+        }));
+        state.push((
+            id,
+            f64::from(p.facing as u8),
+            ForwardUnit {
+                tile: (p.col as f64, p.row as f64),
+                side: if def {
+                    BattleSide::Defender
+                } else {
+                    BattleSide::Attacker
+                },
+                range: 0.0,
+                move_left: 0.0,
+                dead: false,
+                fading_out: false,
+                routed: false,
+                removed: false,
+                mounted: false,
+                siege: false,
+            },
+        ));
+    }
+    let steps = req["timeline"].as_array().map_or(&[][..], Vec::as_slice);
+    let facings: Vec<Value> = steps
+        .iter()
+        .map(|step| {
+            let num = |v: &Value| v.as_f64().expect("number");
+            let find = |id: &Value| {
+                let id = id.as_u64().expect("unit id");
+                state.iter().position(|s| s.0 == id).expect("unit")
+            };
+            let (me, target) = if step["move"].is_array() {
+                let me = find(&step["move"][0]);
+                state[me].2.tile = (num(&step["move"][1]), num(&step["move"][2]));
+                let all: Vec<ForwardUnit> = state.iter().map(|s| s.2).collect();
+                (
+                    me,
+                    nearest_enemy_forward(&all[me], &all).expect("enemy").tile,
+                )
+            } else {
+                let target = find(&step["melee"][1]);
+                (find(&step["melee"][0]), state[target].2.tile)
+            };
+            let from = state[me].2.tile;
+            let dir = facing_toward(
+                &JsVal::Num(target.0 - from.0),
+                &JsVal::Num(target.1 - from.1),
+                &JsVal::Num(state[me].1),
+            );
+            let JsVal::Num(dir) = dir else {
+                panic!("facing {dir:?}")
+            };
+            state[me].1 = dir;
+            json!(dir)
+        })
+        .collect();
+    (out.into(), facings.into())
+}
+
+/// `wonders[]` of the engine for every era table of the request, in
+/// `placedWorldWonders` order.
+fn wonders(req: &Value) -> Value {
+    let civs = parse_civs().expect("civs.json");
+    let data = parse_wonders().expect("wonders.json");
+    let owner_id = |v: &Value| v["ownerId"].as_u64().expect("ownerId");
+    let colors: Vec<Value> = req["owners"]
+        .as_array()
+        .expect("owners")
+        .iter()
+        .map(|o| {
+            let id = owner_id(o);
+            let civ = o["civ"].as_str().expect("civ");
+            json!({ "ownerId": id, "color": civ_color_for_owner(&civs, id, civ) })
+        })
+        .collect();
+    let mut state = PlayableState::empty();
+    state.placed_world_wonders = req["placed"]
+        .as_array()
+        .expect("placed")
+        .iter()
+        .map(|p| PlayablePlacedWonder {
+            wonder_id: p["wonderId"].as_str().expect("wonderId").to_owned(),
+            q: int(p, "q"),
+            r: int(p, "r"),
+            owner_id: PlayerId::new(owner_id(p)),
+        })
+        .collect();
+    let frames: Vec<Value> = req["eras"]
+        .as_array()
+        .expect("eras")
+        .iter()
+        .map(|eras| {
+            let views = wonder_views_with_era(&state, &data, |owner| {
+                Ok(num(eras, &owner.get().to_string()))
+            })
+            .expect("wonder views");
+            serde_json::to_value(views).expect("wonders json")
+        })
+        .collect();
+    json!({ "colors": colors, "frames": frames })
+}
+
+fn revolt(req: &Value) -> Value {
+    let society: Value = serde_json::from_str(SOCIETY_PARAMS_JSON).expect("society-params.json");
+    let params = load_revolt_params(Some(&society), Difficulty::Normal);
+    let ids: Vec<&Value> = req["cities"]
+        .as_array()
+        .expect("cities")
+        .iter()
+        .filter(|c| {
+            let grace = c["revoltGraceRemaining"].as_f64();
+            update_revolt_grace(grace, num(c, "porPct"), params).revolt_warning
+        })
+        .map(|c| &c["id"])
+        .collect();
+    json!({ "revolt": ids, "criticalPorPct": params.critical_por_pct })
 }
 
 fn main() {
@@ -293,6 +531,9 @@ fn main() {
         Some("march") => march(&req),
         Some("territory") => territory(&req),
         Some("battle") => battle(&req),
+        Some("move") => session_move::session_move(&req),
+        Some("wonders") => wonders(&req),
+        Some("revolt") => revolt(&req),
         other => panic!("unknown request kind {other:?}"),
     };
     println!("{out}");

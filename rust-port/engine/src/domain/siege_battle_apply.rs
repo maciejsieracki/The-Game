@@ -80,8 +80,9 @@ use crate::domain::city_view::ikona_id_to_bronze_civ;
 use crate::domain::civ_bonuses::civ_matrix_bonusy_for_civ_key;
 use crate::domain::diplomacy::RelationStatus;
 use crate::domain::playable::{
-    MovementPoints, PlayableReplaceUnit, PlayableSiegeMachineKind, PlayableState, PlayableTerrain,
+    MovementPoints, PlayableReplaceUnit, PlayableSiegeMachineKind, PlayableState,
 };
+use crate::domain::playable_movement::teren_of;
 use crate::domain::siege_battle_adapter::{
     append_ready_machines_to_roster, collect_atk_roster_near_city, collect_siege_rosters,
     is_civilian_unit, unit_def_index, AdapterError, RosterUnit, SiegeRosterInput,
@@ -872,17 +873,6 @@ pub fn siege_inputs_with_deals(
     Ok(inp)
 }
 
-/// Teren heksa jako `terenBazowy` + `worldTerrainFromHex` (`main.ts:1934-1943`); mapowanie terenu stanu jak
-/// `render_frame::terrain_labels` (las = nakładka na równinie, brak rzek w stanie).
-fn hex_terrain(t: PlayableTerrain) -> (&'static str, bool) {
-    match t {
-        PlayableTerrain::Plains => ("rownina", false),
-        PlayableTerrain::Hills => ("wzgorza", false),
-        PlayableTerrain::Forest => ("rownina", true),
-        PlayableTerrain::Water => ("morze", false),
-    }
-}
-
 /// Web `difficultyCombatMultForOwner(ownerId)` (`main.ts:9523-9527`) w modelu stanu jak `render_frame`
 /// (`render_frame.rs:644-663`): fotel główny = 1, AI = `1 + bonusWalka` poziomu trudności gry.
 fn difficulty_combat_mult(state: &PlayableState, owner: i64) -> Result<f64, SiegeBattleError> {
@@ -1096,7 +1086,8 @@ pub fn prepare_storm_start_with_eras(
         .map
         .tile(city.position)
         .ok_or(SiegeBattleError::CityTileMissing(city_id))?;
-    let (teren, las) = hex_terrain(tile.terrain);
+    // `terenBazowy` + `worldTerrainFromHex` (`main.ts:1934-1943`).
+    let (teren, las) = (teren_of(tile.terrain).web_value(), tile.forest);
     let era = |owner: i64| {
         empire_epoch_for_owner(owner, facts, start_era)
             .map(|(e, _)| e)
@@ -1763,8 +1754,7 @@ fn retreat_hex_passable(state: &PlayableState, q: i32, r: i32) -> bool {
     let Some(tile) = state.map.tile(p) else {
         return false;
     };
-    // Teren stanu nie ma gór; woda = `isWaterTerrain`.
-    if matches!(tile.terrain, PlayableTerrain::Water) {
+    if !tile.terrain.is_open_land() {
         return false;
     }
     !state

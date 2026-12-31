@@ -8,6 +8,8 @@ import type {
 } from '../viewmodel/types';
 import { staticCatalog } from '../controller/staticCatalog';
 import { perfDiagnostics } from '../controller/diagnostics';
+import { t } from '../i18n'; // i18n-overlay
+import { currentLocale } from '../i18n/locale'; // i18n-overlay
 
 // P5.2 (D-UI-7, rozstrzygnięcie tymczasowe: tylko typy/struktura, bez sond WebGL): stan, który web
 // czytał z `buildInfo.ts` i `map/riverGenSwitch.ts`, dostarcza powłoka (`PerfDiagnosticsDto`);
@@ -59,7 +61,7 @@ function slugLabel(label: string): string {
     .toLowerCase()
     .replace(/ł/g, 'l')
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'nieznany';
+    .replace(/^-+|-+$/g, '') || t('prr-file-unknown');
 }
 
 function formatTimestamp(): string {
@@ -69,8 +71,8 @@ function formatTimestamp(): string {
 }
 
 export function buildPerfReportFilename(opts: PerfReportPersistOptions): string {
-  const roz = slugLabel(opts.rozmiarLabel ?? 'mapa');
-  const ksz = slugLabel(opts.ksztaltLabel ?? opts.typLabel ?? 'swiat');
+  const roz = slugLabel(opts.rozmiarLabel ?? t('prr-file-size-default'));
+  const ksz = slugLabel(opts.ksztaltLabel ?? opts.typLabel ?? t('prr-file-shape-default'));
   return `civ-perf-${roz}-${ksz}-${formatTimestamp()}.txt`;
 }
 
@@ -79,96 +81,96 @@ export function buildPerfReportText(opts: PerfReportPersistOptions): string {
   const gen = opts.mapGen;
   const lines: string[] = [];
 
-  lines.push('=== Civ — raport czasów ładowania mapy ===');
-  lines.push(`Data: ${new Date().toLocaleString('pl-PL')}`);
+  lines.push(t('prr-title'));
+  lines.push(`${t('prr-date', { value: new Date().toLocaleString(currentLocale()) })}`);
 
   const metaParts: string[] = [];
-  if (opts.rozmiarLabel) metaParts.push(`rozmiar: ${opts.rozmiarLabel}`);
+  if (opts.rozmiarLabel) metaParts.push(`${t('prr-meta-size', { label: opts.rozmiarLabel })}`);
   const ksztalt = opts.ksztaltLabel ?? opts.typLabel;
-  if (ksztalt) metaParts.push(`kształt: ${ksztalt}`);
+  if (ksztalt) metaParts.push(`${t('prr-meta-shape', { label: ksztalt })}`);
   if (metaParts.length) lines.push(metaParts.join(' · '));
   if (s.hexCount > 0) {
-    lines.push(`${s.hexCount} heksów · nakładek ${s.overlayTotal}`);
+    lines.push(`${t('prr-hexes-line', { hexes: String(s.hexCount), overlays: String(s.overlayTotal) })}`);
   }
 
   if (opts.error) {
     lines.push('');
-    lines.push(`BŁĄD buildScene: ${opts.error}`);
+    lines.push(`${t('prr-error', { error: opts.error })}`);
   }
 
   lines.push('');
-  lines.push('GENERATOR (ms):');
+  lines.push(t('prr-gen-head'));
   if (!getRiverGenEnabled()) {
-    lines.push('  Rzeki (gen): WYŁĄCZONE');
+    lines.push(t('prr-river-off'));
   } else if (getRiverGenPhase() === 'main') {
-    lines.push('  Rzeki (gen): TYLKO GŁÓWNE (riverGenPhase=main)');
+    lines.push(t('prr-river-main'));
   } else if (getRiverGenPhase() === 'main+medium') {
-    lines.push('  Rzeki (gen): GŁÓWNE + ŚREDNIE (riverGenPhase=main+medium)');
+    lines.push(t('prr-river-main-medium'));
   }
   if (gen) {
     for (const [k, label] of Object.entries(staticCatalog().constants.mapGenPhaseLabels) as [keyof MapGenPhaseTimings, string][]) {
       if (k !== 'total') lines.push(`  ${label}: ${gen[k]} ms`);
     }
-    lines.push(`  RAZEM: ${gen.total} ms`);
+    lines.push(`  ${t('prr-sum', { ms: String(gen.total) })}`);
   } else {
-    lines.push('  (brak danych)');
+    lines.push(t('prr-no-data'));
   }
 
   lines.push('');
-  lines.push('SCENA (ms):');
-  lines.push(`  Heksy: ${s.hexes} ms`);
-  lines.push(`  Brzeg: ${s.coast} ms`);
-  lines.push(`  Nakładki: ${s.overlays} ms`);
-  lines.push(`  Rzeki: ${s.rivers} ms`);
-  lines.push(`  Finał: ${s.tail} ms`);
-  lines.push(`  RAZEM: ${s.total} ms`);
+  lines.push(t('prr-scene-head'));
+  lines.push(`  ${t('prr-scene-hexes', { ms: String(s.hexes) })}`);
+  lines.push(`  ${t('prr-scene-coast', { ms: String(s.coast) })}`);
+  lines.push(`  ${t('prr-scene-overlays', { ms: String(s.overlays) })}`);
+  lines.push(`  ${t('prr-scene-rivers', { ms: String(s.rivers) })}`);
+  lines.push(`  ${t('prr-scene-tail', { ms: String(s.tail) })}`);
+  lines.push(`  ${t('prr-sum', { ms: String(s.total) })}`);
 
   const d = s.detail;
   if (d) {
     const h = d.heksy;
     lines.push('');
-    lines.push('Heksy — podetapy (ms):');
-    lines.push(`  alokacja=${h.alokacja} pryzmy=${h.pryzmy} relief=${h.instancjeReliefu}`);
-    lines.push(`  styled=${h.styledWPetli} brzeg=${h.brzegWPetli} pustynia=${h.pustynia} fin=${h.finalizacja}`);
+    lines.push(t('prr-hexes-detail-head'));
+    lines.push(`  ${t('prr-hexes-alloc', { alloc: String(h.alokacja), prisms: String(h.pryzmy), relief: String(h.instancjeReliefu) })}`);
+    lines.push(`  ${t('prr-hexes-loop', { styled: String(h.styledWPetli), coast: String(h.brzegWPetli), desert: String(h.pustynia), fin: String(h.finalizacja) })}`);
     const n = d.nakladki;
     lines.push('');
-    lines.push('Nakładki — podetapy (ms):');
-    lines.push(`  scalMerge=${n.scalMerge} instancje=${n.instancjePlazaWydmy}`
-      + ` collapsed=${n.scalMergeCollapsed ?? 0} skipMerged=${n.scalMergeSkippedMerged ?? 0}`
-      + ` skipLight=${n.scalMergeSkippedLight ?? 0}`);
+    lines.push(t('prr-overlays-detail-head'));
+    lines.push(`  ${t('prr-ov-a', { merge: String(n.scalMerge), instances: String(n.instancjePlazaWydmy) })}`
+      + ` ${t('prr-ov-b', { collapsed: String(n.scalMergeCollapsed ?? 0), skipMerged: String(n.scalMergeSkippedMerged ?? 0) })}`
+      + ` ${t('prr-ov-c', { skipLight: String(n.scalMergeSkippedLight ?? 0) })}`);
   }
 
   lines.push('');
-  lines.push(`RAZEM (generator + scena): ${(gen?.total ?? 0) + s.total} ms`);
+  lines.push(`${t('prr-sum-all', { ms: String((gen?.total ?? 0) + s.total) })}`);
 
   const handoff = opts.mapGenHandoffMs ?? 0;
   const postScene = opts.postSceneMs ?? 0;
   const wall = opts.wallClockMs ?? 0;
   if (handoff > 0 || postScene > 0 || wall > 0) {
     lines.push('');
-    lines.push('PO SCENIE / CAŁOŚĆ (ms):');
-    if (handoff > 0) lines.push(`  Przekazanie z workera (ponad fazy gen): ${handoff} ms`);
-    if (postScene > 0) lines.push(`  Po scenie / finishLoading: ${postScene} ms`);
-    if (wall > 0) lines.push(`  WALL-CLOCK (Nowa gra → hide overlay): ${wall} ms`);
+    lines.push(t('prr-post-head'));
+    if (handoff > 0) lines.push(`  ${t('prr-handoff', { ms: String(handoff) })}`);
+    if (postScene > 0) lines.push(`  ${t('prr-post-scene', { ms: String(postScene) })}`);
+    if (wall > 0) lines.push(`  ${t('prr-wall', { ms: String(wall) })}`);
     const measured = (gen?.total ?? 0) + s.total + handoff + postScene;
     if (wall > 0 && wall > measured + 50) {
-      lines.push(`  Niemierzone (wall − suma faz): ${wall - measured} ms`);
+      lines.push(`  ${t('prr-unmeasured', { ms: String(wall - measured) })}`);
     }
   }
 
   const steps = opts.postSceneSteps;
   if (steps?.length) {
     lines.push('');
-    lines.push('POST-SCENE — podkroki (ms):');
+    lines.push(t('prr-steps-head'));
     for (const st of steps) {
       lines.push(`  ${st.label}: ${st.ms} ms`);
     }
     const sumSteps = steps.reduce((a, st) => a + st.ms, 0);
-    lines.push(`  RAZEM podkroki: ${sumSteps} ms`);
+    lines.push(`  ${t('prr-sum-steps', { ms: String(sumSteps) })}`);
   }
 
   lines.push('');
-  lines.push(`Stempel builda: ${perfDiagnostics().buildStamp}`);
+  lines.push(`${t('prr-build-stamp', { stamp: perfDiagnostics().buildStamp })}`);
 
   return lines.join('\n');
 }
@@ -273,15 +275,15 @@ export function showPerfReportModal(text?: string): void {
   backdrop.id = MODAL_ID;
   backdrop.className = 'civ-perf-modal-backdrop';
   backdrop.innerHTML = `
-    <div class="civ-perf-modal" role="dialog" aria-label="Czasy ostatniej mapy">
+    <div class="civ-perf-modal" role="dialog" aria-label="${t('prr-title-short')}">
       <div class="civ-perf-modal-head">
-        <span>Czasy ostatniej mapy</span>
-        <button type="button" class="civ-perf-modal-close" aria-label="Zamknij">×</button>
+        <span>${t('prr-title-short')}</span>
+        <button type="button" class="civ-perf-modal-close" aria-label="${t('prr-close')}">×</button>
       </div>
       <pre class="civ-perf-modal-body"></pre>
       <div class="civ-perf-modal-foot">
-        <button type="button" class="civ-perf-modal-btn" data-action="download">Pobierz ponownie</button>
-        <button type="button" class="civ-perf-modal-btn" data-action="close">Zamknij</button>
+        <button type="button" class="civ-perf-modal-btn" data-action="download">${t('prr-download')}</button>
+        <button type="button" class="civ-perf-modal-btn" data-action="close">${t('prr-close')}</button>
       </div>
     </div>`;
 
@@ -292,7 +294,7 @@ export function showPerfReportModal(text?: string): void {
   backdrop.querySelector('[data-action="close"]')?.addEventListener('click', closePerfReportModal);
   backdrop.querySelector('[data-action="download"]')?.addEventListener('click', () => {
     const fn = localStorage.getItem(PERF_REPORT_FILENAME_KEY)
-      ?? `civ-perf-raport-${formatTimestamp()}.txt`;
+      ?? `${t('prr-file-prefix')}${formatTimestamp()}.txt`;
     downloadTextFile(body, fn);
   });
   backdrop.addEventListener('click', (ev) => {
@@ -314,8 +316,8 @@ export function ensurePerfReportChip(): void {
     chip.id = CHIP_ID;
     chip.type = 'button';
     chip.className = 'civ-perf-chip';
-    chip.textContent = 'Czasy ostatniej mapy';
-    chip.title = 'Pokaż raport czasów ładowania mapy';
+    chip.textContent = t('prr-title-short');
+    chip.title = t('prr-chip-title');
     chip.addEventListener('click', () => showPerfReportModal());
     document.documentElement.appendChild(chip);
   }

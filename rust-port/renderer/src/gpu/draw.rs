@@ -366,6 +366,13 @@ pub struct MeshBatch {
     pub material: BatchMaterial,
     /// `object.renderOrder`.
     pub render_order: i32,
+    /// `renderOrder` of the nearest `THREE.Group` over the object, 0 without
+    /// one: three r169 `projectObject` hands it down as `groupOrder`, which its
+    /// render lists compare before `renderOrder` (`WebGLRenderLists.js`,
+    /// `painterSortStable` / `reversePainterSortStable`). The web map sets it
+    /// for the tokens on city hexes (`units.ts:5999-6002`) and the siege markers
+    /// with their camps (`siegeMarker.ts:107`, `:208`).
+    pub group_order: i32,
     /// Local-space point whose view depth orders this batch among the
     /// transparent ones: three r169 `projectObject` takes
     /// `geometry.boundingSphere.center` for a `Mesh` / `Line` (the centre of
@@ -407,7 +414,7 @@ fn batch_refs<B: Borrow<MeshBatch>>(batches: &[B]) -> Vec<&MeshBatch> {
 pub fn geometry_bounds_center(positions: &[f32]) -> Option<[f64; 3]> {
     let mut min = [f32::INFINITY; 3];
     let mut max = [f32::NEG_INFINITY; 3];
-    for p in positions.chunks_exact(3) {
+    for p in positions.as_chunks::<3>().0 {
         for k in 0..3 {
             min[k] = min[k].min(p[k]);
             max[k] = max[k].max(p[k]);
@@ -586,7 +593,9 @@ impl PipelineKey {
             side: b.material.side,
             flipped: b.flipped(),
             transparent: b.material.transparent,
-            depth_write: b.material.depth_write,
+            // WebGL writes no depth while the depth test is disabled
+            // (`WebGLState.js`, `setTest`), whatever `depthWrite` says; wgpu does.
+            depth_write: b.material.depth_write && b.material.depth_test,
             depth_test: b.material.depth_test,
             samples,
         }
@@ -1055,7 +1064,7 @@ fn encode_shadow_pass(
 fn geometry_sphere(positions: &[f32]) -> Option<([f64; 3], f64)> {
     let c = geometry_bounds_center(positions)?;
     let mut r2 = 0.0f64;
-    for p in positions.chunks_exact(3) {
+    for p in positions.as_chunks::<3>().0 {
         let d: f64 = (0..3)
             .map(|k| {
                 let x = f64::from(p[k]) - c[k];
@@ -1280,7 +1289,8 @@ fn draw_order_by<T: Copy + Into<f64>>(
     let mut opaque: Vec<usize> = (0..batches.len())
         .filter(|&i| !batches[i].material.transparent)
         .collect();
-    opaque.sort_by_key(|&i| batches[i].render_order);
+    let order = |i: usize| (batches[i].group_order, batches[i].render_order);
+    opaque.sort_by_key(|&i| order(i));
     let mut transparent: Vec<(usize, f64)> = (0..batches.len())
         .filter(|&i| batches[i].material.transparent)
         .map(|i| {
@@ -1288,12 +1298,7 @@ fn draw_order_by<T: Copy + Into<f64>>(
             (i, depth)
         })
         .collect();
-    transparent.sort_by(|a, b| {
-        batches[a.0]
-            .render_order
-            .cmp(&batches[b.0].render_order)
-            .then(b.1.total_cmp(&a.1))
-    });
+    transparent.sort_by(|a, b| order(a.0).cmp(&order(b.0)).then(b.1.total_cmp(&a.1)));
     opaque.extend(transparent.into_iter().map(|(i, _)| i));
     opaque
 }
@@ -1738,11 +1743,11 @@ impl WordHash {
     }
     fn bytes(&mut self, v: &[u8]) {
         self.len(v.len());
-        let mut chunks = v.chunks_exact(4);
-        for c in &mut chunks {
-            self.word(u32::from_le_bytes([c[0], c[1], c[2], c[3]]));
+        let (chunks, rest) = v.as_chunks::<4>();
+        for c in chunks {
+            self.word(u32::from_le_bytes(*c));
         }
-        for b in chunks.remainder() {
+        for b in rest {
             self.word(u32::from(*b));
         }
     }
@@ -2326,6 +2331,7 @@ mod tests {
                 ..BatchMaterial::lambert_flat()
             },
             render_order: order,
+            group_order: 0,
             sort_center: None,
             sort_point: None,
         }
@@ -2347,6 +2353,11 @@ mod tests {
             batch(-1, true, 0.1),
         ];
         assert_eq!(draw_order(&b, &id), vec![2, 1, 4, 3, 0]);
+        // `groupOrder` wins over `renderOrder` (three r169 `WebGLRenderLists.js`).
+        let mut in_group = b;
+        in_group[4].group_order = 55;
+        in_group[2].group_order = 55;
+        assert_eq!(draw_order(&in_group, &id), vec![1, 2, 3, 0, 4]);
     }
 
     #[test]

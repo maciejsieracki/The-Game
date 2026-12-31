@@ -98,7 +98,7 @@ impl Mesh {
             cb.cross(ab)
         };
         if let Some(index) = &self.indices {
-            for tri in index.chunks_exact(3) {
+            for tri in index.as_chunks::<3>().0 {
                 let (v_a, v_b, v_c) = (tri[0] as usize, tri[1] as usize, tri[2] as usize);
                 let cb = face(v_a, v_b, v_c);
                 // Read all three accumulators before writing (Three's order;

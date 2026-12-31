@@ -45,6 +45,7 @@ session-map-missing = Odpowiedź nie zawierała rozmiaru mapy.
 session-unsupported-missing = Brak listy nieobsługiwanych funkcji w odpowiedzi silnika.
 session-notice-founded = Miasto założone.
 session-notice-loaded = Gra wczytana.
+session-unplaced-civs = Cywilizacje, które nie zmieściły się na mapie: { $count }.
 session-render-info = Odebrano mapę { $width } × { $height } i pierwszą ramkę tury { $turn } (sesja { $generation }).
 session-map-preview = Mapa poniżej jest zbudowana z danych podglądu mapy. To podgląd SVG, nie obraz natywnej sceny 3D.
 session-map-error = Nie można narysować mapy: { $message }
@@ -87,6 +88,18 @@ save-saved = Gra zapisana ({ $count } { $countNum ->
 save-failed = Nie udało się zapisać: { $message }
 load-loading = Wczytywanie…
 load-failed = Nie udało się wczytać: { $message }
+
+# src/controller/saveKeys.ts and saveLabel.ts: Ctrl+S and Ctrl+L. Web pin 07d2fbd72: main.ts:37515-37523,
+# :26198, :46028, :46160, :46185; game/save-label.ts.
+quicksave-done = Szybki zapis (tura { $turn })
+quicksave-failed = Zapis nieudany: { $message }
+quickload-done = Wczytano: «{ $label }» (tura { $turn })
+quickload-missing = Nie można wczytać tego zapisu.
+quickload-failed = Błąd wczytywania zapisu.
+savelabel-quick = Szybki zapis
+savelabel-year = rok { $year } p.n.e.
+savelabel-turn = tura { $turn }
+savelabel-game = Gra
 
 # src/ui/hexInfoPanel.ts (terrain names = web pin map/terrain-names.ts).
 hex-title = Kafel q={ $q }, r={ $r }

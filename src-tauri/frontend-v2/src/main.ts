@@ -6,7 +6,7 @@ import type { NewGameParams } from './ui/newGameFlow';
 import type { NewGameCatalogReader } from './controller/newGameCatalog.ts';
 import { createNewGameCatalogReader } from './controller/newGameCatalog.ts';
 import { availabilityMapFromBatch, createRustNewGameQueriesProvider, planCivAvailabilityBatch } from './controller/newGameQueries';
-import type { CivAvailabilityQueryDto, NewGameCatalogDto } from './controller/newGameCatalog.ts';
+import type { CivAvailabilityQueryDto, NewGameCatalogDto, NewGameLimitsRequestDto } from './controller/newGameCatalog.ts';
 import { createSessionEventTransport } from './controller/sessionEvents.ts';
 import { EVENT_STATE_CHANGED, TAURI_ENGINE_COMMAND } from './controller/commands';
 import type { EngineCommand, StartGameParams } from './controller/commands';
@@ -17,6 +17,8 @@ import type { RenderSessionSnapshot } from './rendering/renderPayload.ts';
 import { renderVisibleMapSvg } from './rendering/visibleMapSvg.ts';
 import { attachHexSelection } from './controller/hexSelection.ts';
 import { createFoundFirstCityAction, foundFirstCityAvailability } from './controller/foundFirstCity.ts';
+import { showHintMessage } from './controller/hintToast.ts';
+import { createUnplacedCivsNotice } from './controller/unplacedCivsNotice.ts';
 import { renderFoundFirstCityPanel, setFoundCityTarget } from './ui/foundFirstCityPanel.ts';
 import { presentHexInfo } from './controller/hexInfoPresenter.ts';
 import { tileIcon } from './ui/hexTileYieldIcons.ts';
@@ -24,6 +26,10 @@ import type { FirstCityState } from './controller/foundFirstCity.ts';
 import { attachCameraKeys } from './controller/cameraKeys.ts';
 import { attachGameKeys, createEndTurn, listenMapKeys } from './controller/mapWindowKeys.ts';
 import { createSaveLoadActions, createSaveStore } from './controller/saveLoad.ts';
+import type { LoadOutcome } from './controller/saveLoad.ts';
+import { createSaveKeys } from './controller/saveKeys.ts';
+import { createTauriSaveSlotsService } from './controller/saveSlots.ts';
+import { hideSaveLoadDialog } from './ui/saveLoadDialog';
 import { renderSaveLoadPanel } from './ui/saveLoadPanel.ts';
 import { civColorsFromCatalog, renderRivalsPanel } from './ui/rivalsPanel.ts';
 import type { RivalsState } from './ui/rivalsPanel.ts';
@@ -35,12 +41,12 @@ import { createCityPanelHost } from './controller/cityPanelHost.ts';
 import { createCityPick } from './controller/cityPick.ts';
 import { listenMapPress } from './controller/mapPress.ts';
 import { createSiegeEnd } from './controller/siegeEnd.ts';
-import { createMapStateRefresh, listenUnitArrived } from './controller/mapStateEvents.ts';
+import { createMapStateRefresh, listenMinimapView, listenUnitArrived } from './controller/mapStateEvents.ts';
 import { createMapUi } from './controller/mapUiState.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
 import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t, tryT } from './i18n';
-import { createLanguageSetting } from './controller/languageSetting.ts';
+import { createLanguageSetting, reportSystemLanguage } from './controller/languageSetting.ts';
 import { createLanguageSwitch, createSettingsPanel } from './ui/languageSwitch.ts';
 import { createStartScreenLock, keepViewState } from './viewRefresh.ts';
 import { LocalizedError } from './controller/localizedError.ts';
@@ -52,7 +58,7 @@ type SessionState = FirstCityState & RivalsState & {
   selectedUnitId?: number | null;
   // R-CLAUDE-KATALOG-PAYLOAD-B: odpowiedz State nie niesie `tiles` (mapa idzie przez render_session), tylko `tileCount`.
   map?: { width?: unknown; height?: unknown; tileCount?: unknown };
-  params?: { civId?: unknown; civName?: unknown; unsupportedFeatures?: unknown };
+  params?: { civId?: unknown; civName?: unknown; unsupportedFeatures?: unknown; mapSize?: unknown; difficulty?: unknown };
 };
 
 
@@ -142,6 +148,8 @@ async function boot(): Promise<void> {
   const controller = createController(commandTransport);
   // Language (R-CLAUDE-I18N-WYBOR-JEZYKA-A): stored choice before the first translated view,
   // otherwise the system language (EN fallback).
+  // The system language, before any stored choice is applied (the 3D window title follows it).
+  await reportSystemLanguage(tauriTransport, getLanguage());
   const languageSetting = createLanguageSetting(tauriTransport, { availableLanguages, getLanguage, setLanguage });
   await languageSetting.load();
   const languageSwitchOptions = {
@@ -208,12 +216,20 @@ async function boot(): Promise<void> {
 
   // Views built from `t()` are re-read in place on a language change; the session and its DOM stay.
   let refreshSessionView: () => void = () => {};
+  // The perf report chip (perfReport.ts) sets its labels at creation; refresh them here without changing the pinned file.
+  const refreshPerfReportChip = () => {
+    const chip = document.getElementById('civ-perf-chip');
+    if (!chip) return;
+    chip.textContent = t('prr-title-short');
+    chip.title = t('prr-chip-title');
+  };
   const refreshTranslatedViews = () => {
     document.documentElement.lang = getLanguage();
     for (const draw of startRedraws) draw();
     startLanguageSwitch.refresh();
     mapViewToggle.update(mapViewToggle.status());
     refreshSessionView();
+    refreshPerfReportChip();
   };
   refreshTranslatedViews();
   onLanguageChange(refreshTranslatedViews);
@@ -230,6 +246,7 @@ async function boot(): Promise<void> {
       civStartEpochs?: readonly string[];
       civSelectedEpochId?: string;
       civAvailabilityBatch?: readonly CivAvailabilityQueryDto[];
+      newGameLimits?: NewGameLimitsRequestDto;
     };
   };
   const readCatalog = (
@@ -256,8 +273,16 @@ async function boot(): Promise<void> {
     if (!selected) throw new Error(t('error-missing-civ', { civKey: input.civKey }));
     // K2: cała macierz cywilizacja×epoka w JEDNYM żądaniu (`civ_availability_batch`), razem z resztą katalogu kreatora.
     const plan = planCivAvailabilityBatch(input.civilizations, input.epochIds);
+    // D4 wizard limits: the land share and the chosen civ count are part of the request, so they are part of the key too.
+    const limitsRequest: NewGameLimitsRequestDto = {
+      worldTypeMenuLabel: input.worldTypeLabel,
+      landFractionPercent: input.landFractionPercent,
+      ...(input.civTypesCount === undefined ? {} : { civTypesCount: input.civTypesCount }),
+      cityStatesCount: input.cityStatesCountRaw,
+    };
     const baseKey = JSON.stringify(['base', input.mapSizeLabel, input.startEpochId, input.worldTypeLabel,
-      input.worldDensityLabels, input.cityStatesCountRaw, input.civKey, plan.queries]);
+      input.worldDensityLabels, input.cityStatesCountRaw, input.landFractionPercent, input.civTypesCount,
+      input.civKey, plan.queries]);
     const base = await readCatalog(baseKey, {
       map: input.mapSizeLabel,
       epoch: input.startEpochId,
@@ -267,6 +292,7 @@ async function boot(): Promise<void> {
         cityStatesCountRaw: input.cityStatesCountRaw,
         civMatrixCivKey: input.civKey,
         civAvailabilityBatch: plan.queries,
+        newGameLimits: limitsRequest,
       },
     });
     const availability = availabilityMapFromBatch(plan.keys, base.civAvailabilityBatch);
@@ -286,6 +312,10 @@ async function boot(): Promise<void> {
     send: (command) => controller.send<SessionState>(command),
     renderSession: (sessionGeneration) => tauriTransport.invoke<unknown>('render_session', { sessionGeneration, format: 2 }),
     store: createSaveStore(saveStorage),
+  });
+  // Civilisations that did not fit on the map: said once, after the first city (main button or 3D window).
+  const unplacedCivsNotice = createUnplacedCivsNotice((count) => {
+    showHintMessage(t('session-unplaced-civs', { count: String(count) }), 8000);
   });
   // Kolory rywali: `kolorHex` cywilizacji z katalogu Rust (walidowane przez `safeKolorHex`).
   const civColors = civColorsFromCatalog(initialCatalog.civs);
@@ -339,17 +369,39 @@ async function boot(): Promise<void> {
     diploList,
     cityList,
   });
+  // The frame on the minimap follows the camera of the 3D window.
+  listenMinimapView(tauriTransport, (view) => focusPanels.cameraView(view));
 
   let flow: typeof import('./ui/newGameFlow') | null = null;
   let nextStartAttempt = 0;
   let latestStartAttempt = 0;
   let activeGeneration = 0;
   let activeAttempt = 0;
-  // Pan keys of the 3D camera while this window has the focus; not on the start screen, in the wizard or in the 2D view.
   const is3dGame = () => activeGeneration > 0 && mapViewToggle.status().view === '3d';
-  attachCameraKeys(tauriTransport, is3dGame);
-  // Escape and N of the game; the same keys and Space pressed in the 3D window.
+  /** Re-reads the save buttons of the session view on the screen. */
+  let redrawSaveButtons = (): void => {};
+  // Ctrl or Meta with S and L: quick save and the list of saves.
+  const saveKeys = createSaveKeys<SessionState>({
+    actions: saveLoad,
+    slots: createTauriSaveSlotsService(tauriTransport),
+    sessionGeneration: () => activeGeneration,
+    showLoaded: (outcome) => showLoaded(outcome),
+    lastSaveChanged: () => redrawSaveButtons(),
+    mapWindow: {
+      bringMainForward: () => { tauriTransport.invoke<void>('gpu3d_input', { input: { kind: 'loadListShown' } }).catch(() => {}); },
+      focus: () => { if (is3dGame()) mapViewClient.focus3d().catch(() => {}); },
+    },
+    t,
+    tryT,
+    hint: showHintMessage,
+  });
+  // Pan keys of the 3D camera while this window has the focus; not on the start screen, in the wizard or in the 2D view.
+  // The list of saves follows the battle signal too.
+  attachCameraKeys(tauriTransport, is3dGame, (open) => saveKeys.battleChanged(open));
+  // Escape, N and the save keys of the game; the same keys and Space pressed in the 3D window.
   attachGameKeys({
+    quickSave: () => { void saveKeys.quickSave(); },
+    openLoadList: (fromMap) => { void saveKeys.openLoadList(fromMap); },
     dismissSelection: () => {
       if (siegeEnd.active) return; // `isBattleSceneOpen`
       // Pressed before the choice is on the screen; later the window itself takes Escape.
@@ -455,6 +507,7 @@ async function boot(): Promise<void> {
     const sessionGeneration = activeGeneration;
     const attempt = activeAttempt;
     shownFrame = rendered;
+    unplacedCivsNotice(state, sessionGeneration);
     focusPanels.unmount();
     const unsupported = Array.isArray(state.params?.unsupportedFeatures)
       ? state.params.unsupportedFeatures.map(String).join('\n')
@@ -530,24 +583,12 @@ async function boot(): Promise<void> {
     const saveLoadPanel = renderSaveLoadPanel<SessionState>(document, {
       actions: saveLoad,
       t,
-      registerRedraw: (draw) => { redraws.push(draw); },
-      isCurrent: () => attempt === latestStartAttempt,
-      onLoaded: (outcome) => {
-        // Wczytanie zastępuje sesję: nowa generacja, nowa „próba” (unieważnia wyniki starej sesji).
-        const loadAttempt = ++nextStartAttempt;
-        latestStartAttempt = loadAttempt;
-        if (!shouldPresentRenderResult(loadAttempt, latestStartAttempt, outcome.sessionGeneration, outcome.rendered)) return;
-        activeGeneration = outcome.sessionGeneration;
-        activeAttempt = loadAttempt;
-        mapUi.newSession(activeGeneration); // `prepareSessionForLoad`, `:9792`
-        cityPick.close(false); // `resetStuckInteractiveState`, `:9705`
-        cityAttack.close(); // `prepareSessionForLoad`, `:9790`
-        cityPanelHost.close(false); // `:9704`
-        diploList.drop();
-        cityList.drop();
-        siegeEnd.drop();
-        presentSession(outcome.state, outcome.rendered, 'session-notice-loaded');
+      registerRedraw: (draw) => {
+        redraws.push(draw);
+        redrawSaveButtons = draw;
       },
+      isCurrent: () => attempt === latestStartAttempt,
+      onLoaded: (outcome) => { showLoaded(outcome); },
     });
     result.append(saveLoadPanel);
     redraws.push(() => {
@@ -642,6 +683,7 @@ async function boot(): Promise<void> {
       rendered = nextRendered;
       shownFrame = rendered;
       panelsDue = true;
+      unplacedCivsNotice(state, activeGeneration);
       const availability = foundFirstCityAvailability(state);
       if (availability.available !== foundAvailability.available) {
         foundAvailability = availability;
@@ -665,6 +707,27 @@ async function boot(): Promise<void> {
     cityPanelHost.refresh();
     diploList.refresh();
     cityList.refresh();
+  };
+
+  /** A loaded game takes the place of the shown one (web `loadGameFromSlot`), also from the start screen. */
+  const showLoaded = (outcome: LoadOutcome<SessionState>): boolean => {
+    // Wczytanie zastępuje sesję: nowa generacja, nowa „próba” (unieważnia wyniki starej sesji).
+    const loadAttempt = ++nextStartAttempt;
+    latestStartAttempt = loadAttempt;
+    if (!shouldPresentRenderResult(loadAttempt, latestStartAttempt, outcome.sessionGeneration, outcome.rendered)) return false;
+    activeGeneration = outcome.sessionGeneration;
+    activeAttempt = loadAttempt;
+    mapUi.newSession(activeGeneration); // `prepareSessionForLoad`, `:9792`
+    hideSaveLoadDialog(); // `:9702`
+    closeWizard(); // `hideNewGameFlow`, `:9703`
+    cityPick.close(false); // `resetStuckInteractiveState`, `:9705`
+    cityAttack.close(); // `prepareSessionForLoad`, `:9790`
+    cityPanelHost.close(false); // `:9704`
+    diploList.drop();
+    cityList.drop();
+    siegeEnd.drop();
+    presentSession(outcome.state, outcome.rendered, 'session-notice-loaded');
+    return true;
   };
 
   /** Closes the wizard. A failing `hideNewGameFlow` leaves the overlay visible, so it is hidden directly. */
@@ -766,6 +829,7 @@ async function boot(): Promise<void> {
             diploList.drop();
             cityList.drop();
             siegeEnd.drop();
+            hideSaveLoadDialog();
             closeWizard();
             presentSession(state, rendered);
           } catch (error) {

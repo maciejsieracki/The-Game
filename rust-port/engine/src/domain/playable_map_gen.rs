@@ -17,8 +17,6 @@
 //! ([`session_web_gen_options`], marker [`SESSION_MAP_GENERATOR_WEB_OPTIONS`]).
 //!
 //! Luki wzgledem webu (NIE zgadywane, opisane w raporcie):
-//! - `PlayableTerrain` ma 4 warianty (Plains/Hills/Forest/Water); generator ma 8 terenow + las. Rzutowanie
-//!   jest stratne (patrz [`playable_terrain_of`]), kontrakt DTO bez zmian;
 //! - (D2-A) rzeki, wioski i zloza generatora sa w [`PlayableMap::features`]; `startPositions`
 //!   generatora nadal nie sa w stanie sesji;
 //! - (MAPGEN-C) stolica = `find_best_player_start_hex` (port `startScoring.ts:102`, uzywany przez web
@@ -37,7 +35,9 @@ use crate::data::civilizations::{
 use crate::domain::hex::HexCoord;
 use crate::domain::map_generator::{generate_map_opts, GenOpts, GeneratedMap, Terrain, WorldType};
 use crate::domain::map_snapshot::RiverPoint;
-use crate::domain::mapgen::cluster_compute::{build_cluster_spawn_plan, BuildClusterSpawnInput};
+use crate::domain::mapgen::cluster_compute::{
+    build_cluster_spawn_plan_player_first, placed_civ_type_count, BuildClusterSpawnInput,
+};
 use crate::domain::mapgen::cluster_mass::find_best_player_start_hex;
 use crate::domain::mapgen::generate::{
     generate, generate_keeping_deleted_deposits, hex_record_to_generated_map, GeneratedWorld,
@@ -221,8 +221,9 @@ fn marker_1_gen_options(params: &StartGameParams) -> WorldGenOptions {
 
 /// Session `GeneratedMap` for the wizard parameters, from the generator that `map_generator` names
 /// (`SESSION_MAP_GENERATOR_*`). Deterministic: a saved session regenerates with its own marker the map
-/// it was started on. The session map (`PlayableMap`) loses mountains, polar and grassland, while the
-/// first-city command needs the full terrain (`canFoundCity`, `landHexesFromMap`).
+/// it was started on. The first-city command needs it because the map of a save made before
+/// R-CLAUDE-D4-TERENY-8-20261223 lacks mountains, polar and grassland (`canFoundCity`,
+/// `landHexesFromMap`).
 pub fn session_generated_map(
     params: &StartGameParams,
     map_generator: u8,
@@ -457,7 +458,7 @@ fn shift_spawn_plan_owner_ids(plan: &mut ClusterSpawnPlan) {
 }
 
 /// Web `buildClusterStartPlan` (`cluster-start.ts:128`) dla mapy sesji: plan rozmieszczenia klastrow
-/// (`buildClusterSpawnPlan` -> `computeClusters`), przesuniecie id AI +1 i akceptacja slotow z kolizja
+/// (`buildClusterSpawnPlan` -> `computeClusters`, in the player-first variant of the approved deviation), przesuniecie id AI +1 i akceptacja slotow z kolizja
 /// dystansu miast, nazwy miast z globalnym zbiorem uzytych. `None` przy bledzie generatora klastrow
 /// albo gdy stolica gracza z planu nie lezy na przejezdnym heksie mapy sesji.
 pub fn build_session_cluster_start_plan(
@@ -468,7 +469,7 @@ pub fn build_session_cluster_start_plan(
 ) -> Option<ClusterStartPlan> {
     let preferred = (!spec.selected_ai_civ_ids.is_empty()).then_some(spec.selected_ai_civ_ids);
     let pools = city_name_pools();
-    let spawn_plan = build_cluster_spawn_plan(&BuildClusterSpawnInput {
+    let spawn_plan = build_cluster_spawn_plan_player_first(&BuildClusterSpawnInput {
         map: generated,
         civs: civs_data(),
         seed,
@@ -481,7 +482,7 @@ pub fn build_session_cluster_start_plan(
     })
     .ok()?;
     // Brak klastra gracza = zastepcze (0,0) bez slotow: to nie jest plan startu (web: `capitalOf(...) ??
-    // fallbackHex`, `cluster-spawn.ts:248`).
+    // fallbackHex`, `cluster-spawn.ts:248`). Player first: only a map without any land gets here.
     let player_cluster_missing = spawn_plan
         .placement
         .klastry
@@ -515,6 +516,13 @@ pub fn build_session_cluster_start_plan(
     .ok()
 }
 
+/// Civilisations other than the player that a session asks the cluster placement for: `civTypesCount`
+/// capped by the roster of the start epoch, without the player.
+pub fn session_foreign_civ_count(epoch_id: &str, civ_types_count: u16) -> usize {
+    let types = placed_civ_type_count(civs_data(), epoch_id, i64::from(civ_types_count));
+    usize::try_from(types.saturating_sub(1)).unwrap_or(0)
+}
+
 /// Web `menuLabelToDims(label)` (`generator.ts:823`): wymiary `(szerokosc, wysokosc)` siatki hex.
 pub fn session_map_dimensions(map_size: &str) -> (u16, u16) {
     let (w, h) = menu_label_to_dims(map_size);
@@ -535,19 +543,17 @@ pub fn world_type_of(world_type_id: &str) -> WorldType {
     }
 }
 
-/// Rzutowanie terenu generatora na 4-wariantowy teren sesji (stratne, kontrakt DTO bez zmian):
-/// - `Sea`/`ShallowSea` -> `Water`;
-/// - ladowy heks z flaga lasu -> `Forest` (web: las = nakladka na teren bazowy, nie teren bazowy);
-/// - `Hills` -> `Hills`; `Mountains` -> `Hills` (LUKA: sesja nie ma gor; najblizszy przejezdny teren);
-/// - `Grassland`/`Plains`/`Desert`/`Polar` -> `Plains` (LUKA: sesja nie rozroznia tych terenow).
-pub const fn playable_terrain_of(terrain: Terrain, forest: bool) -> PlayableTerrain {
+/// Generator terrain -> session terrain, one to one (the forest overlay is copied separately).
+pub const fn playable_terrain_of(terrain: Terrain) -> PlayableTerrain {
     match terrain {
-        Terrain::Sea | Terrain::ShallowSea => PlayableTerrain::Water,
-        _ if forest => PlayableTerrain::Forest,
-        Terrain::Hills | Terrain::Mountains => PlayableTerrain::Hills,
-        Terrain::Grassland | Terrain::Plains | Terrain::Desert | Terrain::Polar => {
-            PlayableTerrain::Plains
-        }
+        Terrain::Sea => PlayableTerrain::Water,
+        Terrain::ShallowSea => PlayableTerrain::ShallowWater,
+        Terrain::Grassland => PlayableTerrain::Grassland,
+        Terrain::Plains => PlayableTerrain::Plains,
+        Terrain::Desert => PlayableTerrain::Desert,
+        Terrain::Hills => PlayableTerrain::Hills,
+        Terrain::Mountains => PlayableTerrain::Mountains,
+        Terrain::Polar => PlayableTerrain::Polar,
     }
 }
 
@@ -559,12 +565,13 @@ pub fn playable_map_from_generated(generated: &GeneratedMap) -> Result<PlayableM
         .tiles
         .iter()
         .map(|tile| {
-            let terrain = playable_terrain_of(tile.terrain, tile.forest);
+            let terrain = playable_terrain_of(tile.terrain);
             let x = u16::try_from(tile.coord.q).map_err(|_| too_big(generated))?;
             let y = u16::try_from(tile.coord.r).map_err(|_| too_big(generated))?;
             Ok(PlayableTile {
                 position: PositionDto::new(x, y),
                 terrain,
+                forest: tile.forest,
                 passable: terrain.is_passable(),
             })
         })
@@ -832,21 +839,22 @@ pub fn fixture_session_map(map_size: &str, seed: u32) -> SessionMapPlan {
     for y in 0..height {
         for x in 0..width {
             state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-            let terrain = if (x == 0 && y == 0) || (x == 0 && y == 1) {
-                PlayableTerrain::Water
+            let (terrain, forest) = if (x == 0 && y == 0) || (x == 0 && y == 1) {
+                (PlayableTerrain::Water, false)
             } else if y == 1 && x <= MOVE_TARGET_X + 1 {
-                PlayableTerrain::Plains
+                (PlayableTerrain::Plains, false)
             } else {
                 match state % 10 {
-                    0 => PlayableTerrain::Water,
-                    1..=2 => PlayableTerrain::Hills,
-                    3..=4 => PlayableTerrain::Forest,
-                    _ => PlayableTerrain::Plains,
+                    0 => (PlayableTerrain::Water, false),
+                    1..=2 => (PlayableTerrain::Hills, false),
+                    3..=4 => (PlayableTerrain::Plains, true),
+                    _ => (PlayableTerrain::Plains, false),
                 }
             };
             tiles.push(PlayableTile {
                 position: PositionDto::new(x, y),
                 terrain,
+                forest,
                 passable: terrain.is_passable(),
             });
         }
