@@ -2,7 +2,7 @@
 
 Pomiar PRZED: `REQUIRE_GPU=1`, wymuszony brak adaptera (`WGPU_BACKEND=vulkan VK_ICD_FILENAMES=/nonexistent/icd.json`), baza `5173292df`, `cargo test --features gpu3d --lib gpu3d` (log: `log-…/before-forced-require.log`): 304 zdanych, 10 niezdanych, 14 ignorowanych. 39 testów przechodzi CICHO (linia `SKIPPED` na stderr, wynik `ok`).
 
-Pomiar PO: ten sam tryb, zmiana w worktree (log: `log-…/after-forced-require.log`): 268 zdanych, 49 niezdanych, 14 ignorowanych (+3 nowe testy `gpu3d::test_gpu`, łącznie 331 uruchomionych). Każdy z 39 testów z grupy A kończy się błędem `GPU adapter required [...]`; 10 niezdanych z PRZED pozostaje niezdanych bez zmian. Liczba cichych pominięć: 39 → 0.
+Pomiar PO: ten sam tryb, zmiana w worktree (log: `log-…/after-forced-require.log`): 269 zdanych, 49 niezdanych, 14 ignorowanych (+4 nowe testy `gpu3d::test_gpu`, łącznie 332 uruchomione; runda 2: strażnik liczy wywołania żądań adaptera). Każdy z 39 testów z grupy A kończy się błędem `GPU adapter required [...]`; 10 niezdanych z PRZED pozostaje niezdanych bez zmian. Liczba cichych pominięć: 39 → 0.
 
 Pomocnik: `src-tauri/src/gpu3d/test_gpu.rs`, funkcja `no_adapter(what, err)`. Bez `REQUIRE_GPU=1`: wiersz `SKIPPED [what]: no GPU adapter (err)` na prawdziwym stderr (przed zmianą część linii szła przez `eprintln!`, którego libtest nie pokazuje dla testu zdanego, więc CI nie widziało pominięcia). Z `REQUIRE_GPU=1`: panika `GPU adapter required [what]`.
 

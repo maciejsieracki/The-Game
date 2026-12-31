@@ -44,10 +44,10 @@ fn without_require_gpu_a_missing_adapter_is_a_skip_line() {
     );
 }
 
-#[test]
-fn skips_go_through_the_one_helper() {
+/// Source files of `src/gpu3d` except this one, with their text.
+fn gpu3d_sources() -> Vec<(std::path::PathBuf, String)> {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/gpu3d");
-    let mut offenders = Vec::new();
+    let mut files = Vec::new();
     for entry in std::fs::read_dir(&dir).expect("read src/gpu3d") {
         let path = entry.expect("dir entry").path();
         let is_rs = path.extension().and_then(|e| e.to_str()) == Some("rs");
@@ -55,6 +55,28 @@ fn skips_go_through_the_one_helper() {
             continue;
         }
         let text = std::fs::read_to_string(&path).expect("read source file");
+        files.push((path, text));
+    }
+    files
+}
+
+/// True when a line asks for a GPU adapter: a headless context or a raw
+/// `request_adapter` call.
+fn requests_adapter(line: &str) -> bool {
+    line.contains("new_headless()") || line.contains("request_adapter(")
+}
+
+/// True when a request fails loudly by itself, so it needs no skip path:
+/// an ignored measurement with `expect("adapter")`, or production code that
+/// returns the error (the call ends the line; the `match` is on the next).
+fn fails_loudly(line: &str) -> bool {
+    line.contains(".expect(\"adapter\")") || line.ends_with("(&options))")
+}
+
+#[test]
+fn skips_go_through_the_one_helper() {
+    let mut offenders = Vec::new();
+    for (path, text) in gpu3d_sources() {
         for (number, line) in text.lines().enumerate() {
             if line.contains("SKIPPED [") || line.contains("var(\"REQUIRE_GPU\")") {
                 offenders.push(format!("{}:{}", path.display(), number + 1));
@@ -64,5 +86,22 @@ fn skips_go_through_the_one_helper() {
     assert!(
         offenders.is_empty(),
         "skip lines and REQUIRE_GPU checks belong in test_gpu::no_adapter: {offenders:?}"
+    );
+}
+
+#[test]
+fn every_adapter_request_is_a_skip_site_or_fails_loudly() {
+    let (mut requests, mut helper_calls) = (0_usize, 0_usize);
+    for (_, text) in gpu3d_sources() {
+        for line in text.lines().map(str::trim) {
+            helper_calls += line.matches("no_adapter(").count();
+            if requests_adapter(line) && !fails_loudly(line) {
+                requests += 1;
+            }
+        }
+    }
+    assert_eq!(
+        requests, helper_calls,
+        "every adapter request in src/gpu3d must call test_gpu::no_adapter on its missing-adapter path, or fail loudly"
     );
 }
