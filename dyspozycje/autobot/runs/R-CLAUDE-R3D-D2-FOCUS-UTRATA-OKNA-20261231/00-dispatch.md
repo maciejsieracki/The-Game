@@ -61,3 +61,6 @@ Po D1-26 (claude-d1-okno-lista-fc@918de8e55, info D1 dot. D2-49): lista okna trz
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-utrata-okna-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/10
+Decyzja właściciela (2026-12-31, formularz, odpowiedź A): marsz jednostki w zminimalizowanym oknie 3D idzie dalej jak dziś (główne okno ma od razu dostać nową pozycję). Test „minimised on the way: the glide goes on” zostaje bez zmian. Wpisz to w tabela.md jako świadomą różnicę wobec web (decyzja właściciela). GOAL „bez skoku animacji” nie obejmuje marszu. Poza tym runda 2 to weryfikacja commita 15b2ea9230 (Evaluator i Final Control); zmieniaj kod tylko przy realnym błędzie.
