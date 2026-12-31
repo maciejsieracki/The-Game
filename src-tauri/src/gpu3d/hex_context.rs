@@ -2,9 +2,10 @@
 //! the hex context panel of `main` (web pin `07d2fbd72`).
 //!
 //! The web opens the panel with a double click on the map (`main.ts:32721-32732`,
-//! no hover and no delay) and closes it with a left click (`:32421`) or the
-//! right button (`:32219-32231`). The window sends only the hex; `main` reads
-//! the data with the command `get_hex_context`.
+//! no hover and no delay) and closes it with a left click on the map
+//! (`:32421`; off the map it stays, `:32384-32421`) or the right button
+//! (`:32219-32231`). The window sends only the hex; `main` reads the data with
+//! the command `get_hex_context`.
 
 use civ_renderer::pick::hex::HexCoord;
 use serde::Serialize;

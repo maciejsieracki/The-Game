@@ -4,8 +4,8 @@
  *
  * Web (pin `07d2fbd72`): a double click on a hex opens the card of the clicked hex in the left dock
  * (`main.ts:32721-32732`, `showHexContextPanel` `:13688`, `ui/sidePanelHud.ts` `buildContextCardHtml`); a single
- * left click, the right button and other panels close it (`hideHexContextPanel` `:13700`); it is rebuilt with
- * every new state. There is no delay and nothing opens on hover.
+ * left click on the map (not beside it, `:32384-32421`), the right button and other panels close it
+ * (`hideHexContextPanel` `:13700`); it is rebuilt with every new state. There is no delay and nothing opens on hover.
  *
  * The map window reports the double click and the clicks which close the panel
  * (`src-tauri/src/gpu3d/hex_context.rs`); the data comes from the command `get_hex_context`.

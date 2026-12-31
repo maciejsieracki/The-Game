@@ -765,11 +765,19 @@ impl World {
             return Ok(ClickEffect::None);
         }
         let id = self.city_pick_seq + 1;
-        // Web `mouseup` (`main.ts:32361-32421`): every click which is no drag
-        // (a placement in the build mode counts as a click) closes the panel.
+        // Web `mouseup` (`main.ts:32361-32421`): a click which is no drag (a
+        // placement in the build mode counts as a click) closes the panel, but
+        // only on a map target (`pickMapTarget`, the pick of `run_click`): off
+        // the map the handler returns before `hexDetailHex = null`.
         if !click.drag || scene.build_view().mode().places() {
-            self.to_main
-                .extend(self.hex_context.hide(scene.generation()));
+            let target = match rig.pick_camera() {
+                Some(camera) => map_target(scene, &camera, &rig.client_rect(), click.x, click.y)?,
+                None => None,
+            };
+            if target.is_some() {
+                self.to_main
+                    .extend(self.hex_context.hide(scene.generation()));
+            }
         }
         let effect = run_click(scene, engine, rig, click, id)?;
         self.march_sent = effect == ClickEffect::Changed { moved: true };

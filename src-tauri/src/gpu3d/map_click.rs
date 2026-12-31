@@ -2712,8 +2712,8 @@ mod tests {
     }
 
     /// R-CLAUDE-P4-TOOLTIP-HEKSA-3D-20261231: web `dblclick` on the map
-    /// (`main.ts:32721-32732`); a click which is no drag (`:32361-32421`) and
-    /// the right button (`:32219-32231`) close the panel.
+    /// (`main.ts:32721-32732`); a click on the map which is no drag
+    /// (`:32361-32421`) and the right button (`:32219-32231`) close the panel.
     #[test]
     fn a_double_click_opens_the_hex_panel_and_a_click_or_the_right_button_closes_it() {
         let hex = (128, 60);
@@ -2812,6 +2812,27 @@ mod tests {
         w.aim(hex);
         w.double_click();
         assert_eq!(w.hex_events(), [w.show_of(hex)]);
+    }
+
+    /// Off the map the web `mouseup` returns before `hexDetailHex = null`
+    /// (`main.ts:32384-32421`), so the panel stays; the right button closes it
+    /// there too (`:32219-32231`).
+    #[test]
+    fn a_left_click_off_the_map_leaves_the_hex_panel_open() {
+        let hex = (128, 60);
+        for dpr in [1.0, 1.5] {
+            let mut w = Window::load(&save(), dpr);
+            w.aim(hex);
+            w.double_click();
+            assert_eq!(w.hex_events(), [w.show_of(hex)], "@{dpr}");
+            w.aim_off_map();
+            w.gesture("click");
+            w.frame();
+            assert_eq!(w.hex_events(), [] as [Value; 0], "click @{dpr}");
+            w.gesture("right");
+            w.frame();
+            assert_eq!(w.hex_events(), [w.hide_of()], "right @{dpr}");
+        }
     }
 
     /// The right button which ends the build mode leaves the panel
