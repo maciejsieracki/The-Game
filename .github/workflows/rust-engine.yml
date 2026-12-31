@@ -284,7 +284,7 @@ jobs:
 
       # Clippy --all-targets skips test = false targets, so the slow targets are linted here.
       - name: Clippy (slow targets)
-        if: (success() || failure()) && steps.rust.outcome == 'success'
+        if: success() || failure()
         run: cargo clippy --locked --test suite_slow --test p6_d4_relief_seeds -- -D warnings
 
   # Wolne cele (test = false: suite_slow i p6_d4_relief_seeds) maja wlasna prace na tym samym
@@ -340,7 +340,7 @@ jobs:
 
       # Clippy --all-targets skips test = false targets, so the slow targets are linted here.
       - name: Clippy (slow targets)
-        if: (success() || failure()) && steps.rust.outcome == 'success'
+        if: success() || failure()
         run: cargo clippy --locked --test suite_slow --test p6_d4_relief_seeds -- -D warnings
 
   # Guard: the test steps above keep their condition after a red lint step.
