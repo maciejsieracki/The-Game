@@ -10,12 +10,12 @@
 //       Gdy ref webu niedostępny lokalnie -> SKIP (jawnie), nie PASS.
 //   C3  kotwice luk w rust-port/renderer (L1 pixel_ratio_max medium 1.5, L2 non-indexed merge)
 //       nadal obecne — jeżeli luka zostanie zamknięta w Rust, weryfikator to zgłosi (aktualizacja planu).
-//       R-RUSTPORT-REPIN-WEB-UI-3-INTEGRACJA-Q1: kotwice mają `status`: ZAMKNIETA (L1, L2 — zamknięte w
-//       R-RUSTPORT-REPIN-WEB-RENDER-3-RUST-Q1 `460705906`; stan po zamknięciu obecny, stan luki nieobecny —
-//       regres = FAIL), ODLOZONA (L3 — wzorce portu smallPartLod nieobecne w rust-port/renderer/src; pojawienie
-//       się = FAIL, zaktualizuj plan), brak statusu = OTWARTA (dawna semantyka).
-//       Dla ODLOZONA liczą się tylko wiersze kodu: wiersze zaczynające się od `//` są pomijane (codeOnly);
-//       bloki (forma slash-gwiazdka) i komentarze końcowe po kodzie NIE są pomijane (over-strict: FAIL, nigdy ominięcie).
+//       R-RUSTPORT-REPIN-WEB-UI-3-INTEGRACJA-Q1: anchors carry a `status`: ZAMKNIETA (L1, L2 - closed in
+//       R-RUSTPORT-REPIN-WEB-RENDER-3-RUST-Q1 `460705906`; the closed state must be present and the gap state absent,
+//       regression = FAIL), ODLOZONA (L3 - smallPartLod port patterns absent in rust-port/renderer/src; their
+//       appearance = FAIL, update the plan), no status = OTWARTA (previous semantics).
+//       For ODLOZONA only code lines count: lines starting with `//` are ignored (codeOnly);
+//       block comments (slash-star form) and trailing comments after code are NOT ignored (over-strict: FAIL, never a bypass).
 //
 // Użycie: node tools/verify-repin-render3-scope.mjs [--self-test]
 // --self-test: mutacje manifestu/kotwic w pamięci; każda MUSI dać FAIL (wynik: zabite/razem).
@@ -188,7 +188,7 @@ function selfTest(env) {
     const { errs } = verify(m, e);
     const ok = errs.length === 0;
     if (ok) negOk++;
-    console.log(`${ok ? 'OK     ' : 'BLAD   '}  ${name} (oczekiwany brak FAIL)`);
+    console.log(`${ok ? 'OK     ' : 'ERR    '}  ${name} (expected: no FAIL)`);
   }
   const muts = [
     ['base SHA zmieniony', (m) => { m.files[0].base = '0'.repeat(40); return [m, env]; }],
