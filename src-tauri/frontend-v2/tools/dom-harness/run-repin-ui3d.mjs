@@ -30,6 +30,7 @@
  */
 import { detectChromium } from './chromium-path.mjs';
 import { pixGate } from './pix-gate.mjs';
+import { writePngEvidence } from './png-evidence.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -500,11 +501,11 @@ try {
     const eq = !!ps && Buffer.compare(ws.png, ps.png) === 0;
     if (!eq) pixDiff++;
     console.log(`PIX ${ws.key.padEnd(26)} ${eq ? 'identyczny' : 'RÓŻNY'} (PNG ${ws.png.length} B, sha256 ${createHash('sha256').update(ws.png).digest('hex').slice(0, 16)}…)`);
-    if (PNG_DIR) {
-      mkdirSync(PNG_DIR, { recursive: true });
-      writeFileSync(join(PNG_DIR, `web-${ws.key.replace(/[^\w.-]+/g, '_')}.png`), ws.png);
-      if (ps && !eq) writeFileSync(join(PNG_DIR, `port-${ws.key.replace(/[^\w.-]+/g, '_')}.png`), ps.png);
-    }
+  }
+  // PNG evidence: differing pairs only (png-evidence.mjs); a run without differences writes no directory.
+  if (PNG_DIR) {
+    const ev = writePngEvidence(PNG_DIR, webShots.map((ws) => ({ name: ws.key, web: ws.png, port: shots.find((s) => s.side === 'port' && s.key === ws.key)?.png })));
+    console.log(`PNG-EVIDENCE written=${ev.written.length} skipped_over_bound=${ev.skipped} bytes=${ev.bytes}`);
   }
   if (PIX_GATE.reportOnly) console.log(`PIX-REPORTED (not gated, --pix-report-only): differing=${pixDiff} reason: ${PIX_GATE.reason}`);
   else diffs += pixDiff;

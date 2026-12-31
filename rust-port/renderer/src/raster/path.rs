@@ -137,7 +137,7 @@ impl CanvasPath {
         let pow2 = conic_quad_pow2(p0, p1, p2, w);
         let mut out = Vec::with_capacity(2 << pow2);
         subdivide_conic([p0, p1, p2], w, pow2, &mut out);
-        for q in out.chunks_exact(2) {
+        for q in out.as_chunks::<2>().0 {
             self.quad_dev(q[0], q[1]);
         }
     }

@@ -277,7 +277,7 @@ fn world_centre(batches: &[MeshBatch], prefix: &str, hex_centre: Option<(f64, f6
                     continue;
                 }
             }
-            for p in b.positions.chunks_exact(3) {
+            for p in b.positions.as_chunks::<3>().0 {
                 let w = transform(m, [p[0], p[1], p[2]]);
                 for k in 0..3 {
                     lo[k] = lo[k].min(w[k]);
@@ -505,7 +505,9 @@ fn every_decoration_is_visible_and_deterministic() {
 fn albedos(b: &MeshBatch) -> Vec<[f64; 3]> {
     let mut verts: Vec<[u32; 3]> = b
         .vertex_colors
-        .chunks_exact(3)
+        .as_chunks::<3>()
+        .0
+        .iter()
         .map(|c| [c[0].to_bits(), c[1].to_bits(), c[2].to_bits()])
         .collect();
     verts.sort_unstable();

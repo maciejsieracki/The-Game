@@ -80,6 +80,8 @@ language-label = Język
 language-name-pl = Polski
 language-name-en = English
 language-save-error = Nie udało się zapisać wyboru języka: { $message }
+window-title-map3d = Civ The Game - mapa 3D
+window-title-battle-panels = Civ The Game - panele bitwy
 
 # Label over a besieged city in the 3D window (R-CLAUDE-R3D-D2-NAPISY-OBLEZENIA-20261231);
 # Polish text copied from web pin 07d2fbd72 (gra/src/main.ts:17574).
